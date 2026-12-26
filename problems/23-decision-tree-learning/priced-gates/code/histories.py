@@ -141,6 +141,34 @@ def swaps():
     return dict(counts)
 
 
+def charge_test():
+    # With one symmetric class a majority-of-three can require all
+    # three inputs. Each request costs one even when their individual
+    # charges are 2, 3 and 1. The worst path pays the full fee sum.
+    from budget import separator
+    parts = build(((2, 4), (3, 3), (1, 2)))
+    rows = ((3, 5, 6),)*2
+    group = (7,)
+    records = []
+    for cap in (2, 3):
+        log = Counter()
+        rule = separator(rows, parts, cap, log, group)
+        plan = optimize(rows, parts, cap, 3, log, group)
+        if cap == 2:
+            demand(rule is None and plan is None, "charged only once for a class")
+        else:
+            demand(rule is not None and plan is not None and plan[0] == 9,
+                   "wrong minimum charge or continuation fee")
+            physical, loss = expand(Plan(7, plan[1], (), 9, 1), 3)
+            demand(not loss, "partial majority")
+            for x in range(8):
+                answer = int(x.bit_count() >= 2)
+                demand(predict(rule, x) == answer and predict(physical, x) == answer,
+                       "charged majority returned wrong label")
+        records.append(dict(cap=cap, fee=plan[0] if plan else None, **log))
+    return records
+
+
 def survived_screen():
     # Edges of the nine-cycle. Omit the negative prime complementary
     # to every third vertex. Its maximal independent set has no
@@ -157,12 +185,14 @@ def survived_screen():
              not any(p & x == p for p in partial[1])]
     demand(holes == [7], "cycle hole")
     records = []
-    for spec in (("1",)*9, ((1, 2),)*3 + ("1",)*6):
+    for spec in (("1",)*9, ((1, 2),)*4 + ("1",)*5):
         parts = build(spec)
         st = Counter()
-        groups, point = resolve(partial, parts, 3, st)
+        groups, point = resolve(partial, parts, 4, st)
         demand(groups is None and point == 7 and not st["orbit_gaps"]
                and st["grid_gaps"] == 1, "wrong fallback")
+        if spec[0] != "1":
+            demand(st["separator_states"] > 1, "mixed slice never branched")
         records.append(dict(st))
     return dict(holes=holes, negative=partial[0], runs=records)
 
@@ -191,5 +221,5 @@ def grid_test():
 
 if __name__ == "__main__":
     print(json.dumps(dict(grid=grid_test(), masks=swaps(), plans=budget_trials(),
-                          cycle=survived_screen()),
+                          cycle=survived_screen(), prices=charge_test()),
                      indent=2, sort_keys=True))

@@ -19,6 +19,26 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: problems/23-decision-tree-learning
+      - name: Reproduce the seven price and orbit checks
+        working-directory: problems/23-decision-tree-learning/priced-gates/code
+        run: |
+          set -euo pipefail
+          python3 --version
+          failed=0
+          for tool in clocks projection census traces hidden family histories; do
+            out="$RUNNER_TEMP/$tool.json"
+            if ! python3 -BO "$tool.py" > "$out" 2> "$out.err"; then
+              echo "::error title=$tool failed::$(tail -c 1600 "$out.err" | tr '\n' ' ')"
+              failed=1
+            elif ! cmp "$tool.json" "$out"; then
+              diff -U1 "$tool.json" "$out" > "$out.diff" || true
+              echo "::error title=$tool output changed::$(head -c 1650 "$out.diff" | tr '\n' ' ')"
+              failed=1
+            else
+              echo "::notice title=Reproduced $tool::$(wc -c < "$out") bytes identical"
+            fi
+          done
+          test "$failed" = 0
       - name: Rebuild the certificates from source
         working-directory: problems/23-decision-tree-learning/direct
         run: |
@@ -104,10 +124,6 @@ jobs:
             python3 -BO "../three-inputs/code/$tool.py" | cmp - "../three-inputs/code/$tool.json"
           done
           echo "::notice title=Slice outputs::8 output files reproduced"
-          for tool in clocks projection census traces hidden family histories; do
-            python3 -BO "../priced-gates/code/$tool.py" | cmp - "../priced-gates/code/$tool.json"
-          done
-          echo "::notice title=Budget outputs::7 output files reproduced"
           echo "::notice title=Checked input::$(git rev-parse HEAD) on $(uname -s)"
       - uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64
         with:
