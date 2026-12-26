@@ -1,5 +1,25 @@
 # Cone duals and the moment-curve subfamily
 
+## Four-cycle cuts and the choice of an apex
+
+[Preprint](../four-cycle-cuts.pdf) · [Programs, repair certificates and exact example](../quadrangles/)
+
+Three modules address two parts of the proof.
+
+- [AngularCharges.lean](geometry/AngularCharges.lean) uses positive real sector angles measured in half-turns. In a cyclic list of at least five sectors with sum at most two, at most two consecutive pairs can each have sum at least one. If there are two, their spoke indices are consecutive.
+- [RepairChoices.lean](geometry/RepairChoices.lean) derives the constraints on charging failed sides to their ends. Given the cyclic angle data, an order on spokes, eligible vertices and a certificate branching on failed omissions, `AngularCharges.choose_repairs` yields a witness for which every omission has a side passing both strict angle tests.
+- [BoundarySearch.lean](geometry/BoundarySearch.lean) proves the branch rule for changing the cone vertex. `PolytopeGeometry.BoundarySearch.mesh_of_plan` concludes existence of a [HamiltonianMesh](geometry/PolytopeGeometry.lean) in real three-space. Its inputs are the extreme vertex set, a finite halfspace description, the triangulated boundary with its supports, incidence and connectivity of the diagonals within facets, a deletion budget respected by these diagonals, and the decision tree. The paths in the tree are orders of surface triangles. Coverage of the whole solid, full-dimensional tetrahedra, pairwise intersections, distinctness and all steps of the dual path follow using [SurfaceCone.lean](geometry/SurfaceCone.lean).
+
+With Lean 4.19.0 and the pinned mathlib, run from this directory
+
+```sh
+cd geometry
+lake build RepairChoices BoundarySearch
+lake env lean -j 1 -s 40000 -DwarningAsError=true CheckQuadrangles.lean
+```
+
+[CheckQuadrangles.lean](geometry/CheckQuadrangles.lean) imports the modules and prints the axiom dependencies of all 20 results. They were checked both directly and after import with the locally built pinned modules. Their dependencies are confined to `propext`, `Classical.choice` and `Quot.sound`. This verifies the stated implications. The geometric construction of the sector data, the topological reduction, the production and completeness of the finite inputs, and the unrestricted statement remain outside this formalization.
+
 ## Parallel paths and marked insertion
 
 [Preprint](../parallel-passages.pdf) · [Exact checks](../slits/)
