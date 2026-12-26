@@ -434,5 +434,29 @@ if __name__ == "__main__":
            "B.powerset.card > 2*V f", TYPE_ERROR)
     reject("EdgeGateAcceptance.lean", "k i) ≤ 512*n",
            "k i) > 512*n", TYPE_ERROR)
+    reject("SliceAcceptance.lean", "(∏ x ∈ Yᶜ, p x)^9",
+           "(∏ x ∈ Yᶜ, p x)^10", TYPE_ERROR)
+    reject("SliceAcceptance.lean", "(8*M)^(exponent a) :=\n  interpolation",
+           "(7*M)^(exponent a) :=\n  interpolation", TYPE_ERROR)
+    reject("SliceAcceptance.lean", "(8*M)^(exponent a) :=\n  last_two",
+           "(7*M)^(exponent a) :=\n  last_two", TYPE_ERROR)
+    reject("SliceAcceptance.lean", "A.card ≤ (8*M)",
+           "A.card < (8*M)", TYPE_ERROR)
+    reject("SliceAcceptance.lean", "j ≤ t → r j = j",
+           "j ≤ t → r j = j+1", TYPE_ERROR)
+    reject("SliceAcceptance.lean", "u.coeff ≠ 0",
+           "u.coeff = 0", TYPE_ERROR)
+    reject("SliceAcceptance.lean", "v = u ∨ v = w",
+           "v = u ∧ v = w", TYPE_ERROR)
+    reject("SliceAcceptance.lean", "v i) ≤ 16*k*V :=",
+           "v i) ≤ 15*k*V :=", TYPE_ERROR)
+    reject("SliceAcceptance.lean", "D*(2048*k*V)",
+           "D*(1024*k*V)", TYPE_ERROR)
+    reject("SliceAcceptance.lean", "(2048*k*V)^(9*Q)",
+           "(2048*k*V)^(8*Q)", TYPE_ERROR)
+    reject("SliceAcceptance.lean", "2*D*(16*massAt",
+           "3*D*(16*massAt", TYPE_ERROR)
+    reject("SliceAcceptance.lean", "bill s) ≤ D*",
+           "bill s) < D*", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))
