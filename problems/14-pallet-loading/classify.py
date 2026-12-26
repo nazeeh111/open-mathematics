@@ -23,6 +23,7 @@ from gap_return import gap_plan, gap_upper, verify_gap
 from groups import drift_exclusion, grouped_threshold
 from large import BUDGET, large_decide, separated_obstruction
 from layers import layers, verify_layers
+from multiples import bounds as multiple_bounds, verify as verify_multiple
 from one_change import bounds as change_bounds, verify as verify_change
 from one_tile import last_tile, phase_exclusion, paired_threshold
 from one_vacancy import find_hole, one_vacancy_grids
@@ -206,6 +207,14 @@ def classify(A, B, a, b, n):
             if not verify_change(*original, plan):
                 raise ArithmeticError("one-change certificate failed")
             return Answer("YES", "one change in each line capacity", board, plan)
+    upper, plan = multiple_bounds(*original[:4])
+    if plan is not None:
+        if n > upper:
+            return Answer("NO", "multiples of the long side", board)
+        if n <= plan.count:
+            if not verify_multiple(*original, plan):
+                raise ArithmeticError("multiple-period certificate failed")
+            return Answer("YES", "multiples of the long side", board, plan)
     band_plan=exchanges(W,H,a,b,n)
     if band_plan is False:
         return Answer("NO", "two column slopes", board)

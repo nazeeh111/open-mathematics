@@ -1,5 +1,7 @@
 # 14 · Binary pallet loading
 
+**[Multiples of the long side](long-multiples.pdf) gives exact optima on a family where both period counts can be exponential.** For $8\times17$ tiles, increasing the pallet from $221\times493$ to $221\times629$ adds room for 222 tiles, although the added strip holds only 221. The [verifier](multiples.py) checks a linear-bit record by arithmetic. [Lean](lean/Returns.lean) verifies a staircase that can return to earlier columns, including the optimum of 4,658 tiles of size $16\times49$ on a square of side 1,911. [Decision ranges and replay](verification.md#multiples-of-the-long-side) · [Formal scope](lean/README.md#multiples-of-the-long-side)
+
 **[One change in each line capacity](one-change.pdf) gives an interval of at most two consecutive counts and exact decisions for several families.** On a $425\times425$ square, area permits 602 tiles of size $12\times25$, but only 601 fit. On $1007\times381$, 17 grids fit 575 tiles of size $18\times37$. [Lean](lean/TwoSplit.lean) proves this second optimum for a whole family. The [algorithm](one_change.py) also decides every profile in the paper with remainder one, including cases where both walls, both tile sides and the number of groups grow exponentially in the input length. It can find any specified tile without listing the groups. [Exact ranges and checks](verification.md#one-change-in-each-line-capacity) · [Lean scope](lean/README.md#one-change-in-each-line-capacity)
 
 **[Projected columns and matched intervals](matched-intervals.pdf) gives an exact decision on more binary inputs even when the number of tile groups is exponential.** Four grids fit 68 tiles of size $11\times15$ on a $118\times97$ pallet. A 69th tile would require four separated groups of interval starts where only three exist. [Lean](lean/FourArms.lean) proves the optimum throughout a family containing this example. A separate [one-sample formula](lean/OneSample.lean) gives 328 tiles of size $14\times67$ on $1139\times271$. The [verifier](packet_bounds.py) checks the long-strip schedules without expanding them. [Exact ranges and checks](verification.md#matched-intervals) · [Lean scope](lean/README.md#matched-intervals)
@@ -28,6 +30,7 @@
 
 | Paper | Files |
 | --- | --- |
+| Pallet loading on multiples of the long side | [PDF](long-multiples.pdf) · [LaTeX](long-multiples.tex) · [arXiv source bundle](long-multiples-arxiv.tar.gz) |
 | Pallet loading with one change in each line capacity | [PDF](one-change.pdf) · [LaTeX](one-change.tex) · [arXiv source bundle](one-change-arxiv.tar.gz) |
 | Projected columns and matched intervals in pallet loading | [PDF](matched-intervals.pdf) · [LaTeX](matched-intervals.tex) · [arXiv source bundle](matched-intervals-arxiv.tar.gz) |
 | Sample order and exact counts in pallet loading | [PDF](sample-order.pdf) · [LaTeX](sample-order.tex) · [arXiv source bundle](sample-order-arxiv.tar.gz) |
@@ -50,6 +53,7 @@ Divide the tile sides by their gcd, and floor the two scaled wall lengths. Write
 
 | Domain | Result | Proof or implementation |
 | --- | --- | --- |
+| $b=da+1$, both walls multiples of $b$ and at least $ab$ | The area bound or one less. Theorems 1.2 and 1.4 decide specified cases even with unbounded period counts. | [Paper](long-multiples.tex) · [Verifier](multiples.py) · [Audit](audit_multiples.py) |
 | One increase from zero to one in the extra short-side count on each axis, as in (1) of the paper | Polynomial bit-time bounds at most one apart. Exact decisions include the entire case with remainder one. | [Paper](one-change.tex) · [Verifier](one_change.py) · [Audit](audit_changes.py) |
 | $H=(d+k)a+\beta b$ with $d=\lfloor b/a\rfloor$, $2\le\beta<a$, $1\le k\le d$ | Polynomial bit-time decisions on the long strips specified in Theorems 1.2 and 9.1. Theorem 1.1, Theorem 8.3 and Corollary 8.4 need no extra width threshold. | [Paper](matched-intervals.tex) · [Search](packet_cost.py) · [Verifier](packet_bounds.py) · [Audit](audit_packets.py) |
 | Unique height filling with $2b<\alpha a<3b$, or the one-sample case of Theorem 1.1 | Exact polynomial bit-time optimization under the [size conditions](sample-order.tex). The six-grid family in Theorem 1.2 has its own width range. | [Verifier](pass_bounds.py) · [Paired advances](paired_pass.py) · [Ordered test](ordered_columns.py) · [Audit](audit_order.py) |
@@ -299,6 +303,8 @@ python3 profile_gap.py
 The tests compare the thin solver with a cell-mask placement search for pallet dimensions through 7 and tile dimensions through 5, check signed floor sums against direct summation, and exercise the equality counterexample and a thousand-bit count. The frontier solver is separately compared with exhaustive placements through width 7 and height 4, a scaled pinwheel instance, and large binary dimensions. The profile script checks both marginal lists, the color counts and eight explicit placements. The proofs above provide the universal statements.
 
 ## Lean 4 verification scope
+
+[LongMultiples](lean/LongMultiples.lean) proves the interval for [multiples of the long side](long-multiples.pdf). [StepRun](lean/StepRun.lean) and [Returns](lean/Returns.lean) prove equality under the staircase conditions, including the optima 1,178 and 4,658. [Formal scope](lean/README.md#multiples-of-the-long-side)
 
 [CapacityRange](lean/CapacityRange.lean) proves the one-tile interval for the line capacities in (1) of [the paper](one-change.pdf). [TwoSplit](lean/TwoSplit.lean) proves the exact result for the 17-grid family. See the [formal scope](lean/README.md#one-change-in-each-line-capacity) for the boundary between Lean and the written proofs.
 

@@ -1,0 +1,441 @@
+"""Phase transfers when both walls are multiples of the long tile side.
+
+See long-multiples.tex. Coordinates returned by tile_at are in normalized
+units, with the original pallet axes. Tile indices start at zero.
+"""
+from dataclasses import dataclass
+
+from cyclic import Grid, normalized
+from one_change import bounds as one_change
+
+
+def _single(i, x, y, w, h, columns):
+    row, col = divmod(i, columns)
+    return Grid(x+col*w, y+row*h, w, h, 1, 1)
+
+
+@dataclass(frozen=True)
+class _Stair:
+    """Three grids per step and five per return to an earlier column."""
+    a: int
+    d: int
+    s: int
+    t: int
+    k: int
+
+    @property
+    def m(self):
+        return self.s*self.t//self.a
+
+    @property
+    def returns(self):
+        if self.m == self.k:
+            return 0
+        return (self.m-2)//(self.k-1)
+
+    @property
+    def height(self):
+        return (self.t+1+self.returns*self.a)*(self.d*self.a+1)-1
+
+    @property
+    def count(self):
+        a, d, k = self.a, self.d, self.k
+        b = d*a+1
+        return ((self.t+1)*(k*b+self.s*d)
+                + self.returns*(k*a+self.s)*b+self.m-k)
+
+    def read(self, i):
+        a, d, s, t, k = self.a, self.d, self.s, self.t, self.k
+        b = d*a+1
+        stride = k*b+s*d
+        if i < (t+1)*stride:
+            step, r = divmod(i, stride)
+            consumed = min(step*d*s, self.m*b)
+            laps = 0 if consumed <= k*b else 1+(consumed-k*b-1)//((k-1)*b)
+            off = min(self.m-k, laps*(k-1))
+            left = consumed-off*b
+            y = (step+laps*a)*b
+            if r < left:
+                return Grid(r*a, y-1, a, b, 1, 1)
+            if r < left+s*d:
+                return _single(r-left, left*a, y, b, a, s)
+            return Grid((r-s*d)*a+s*b, y, a, b, 1, 1)
+
+        # Return j has (ka+s)b plus gain tiles. Only the last return
+        # can have gain smaller than k-1.
+        j, r = divmod(i-(t+1)*stride, (k*a+s)*b+k-1)
+        off = j*(k-1)
+        gain = min(k-1, self.m-k-off)
+        step = (k+off)*b//(d*s)
+        left = step*d*s-off*b
+        y = (step+j*a+1)*b-1
+        x0 = (left-gain*b)*a
+        x1 = x0+s*b
+        x2 = left*a+s*b
+        for x, h, w, length, cols, rows in (
+                (0, y, a, b, left-gain*b, a),
+                (x0, y, b, a, s, b),
+                (x1, y, b, a, gain*a, b-d),
+                (x1, y+(b-d)*a, a, b, gain*b, 1),
+                (x2, y+1, a, b, k*b-left, a)):
+            if r < rows*cols:
+                return _single(r, x, h, w, length, cols)
+            r -= rows*cols
+        raise ArithmeticError("missing return tile")
+
+
+# Each tuple in a word is a run of columns. E and L denote vertical
+# tiles starting at a marker or one unit later. Horizontal groups are
+# 0 (right), 1 (left), 2 (the group moving backward in phase).
+def _early(n):
+    return ("E", n)
+
+
+def _late(n):
+    return ("L", n)
+
+
+@dataclass(frozen=True)
+class _Wave:
+    a: int
+    d: int
+    s: int
+    t: int
+
+    @property
+    def u(self):
+        return self.a-self.t
+
+    @property
+    def b(self):
+        return self.d*self.a+1
+
+    @property
+    def M(self):
+        return self.s*self.t//self.a+1
+
+    @property
+    def n(self):
+        return self.d*self.M+1
+
+    @property
+    def gap(self):
+        return self.d-self.u+1
+
+    @property
+    def widths(self):
+        w = self.s-self.M
+        return ((w+1)//2, w//2, self.M)
+
+    @property
+    def extra(self):
+        j = self.u-2
+        return self.need(j, 1-j%2) > 0
+
+    @property
+    def last(self):
+        return (self.u-1)*(self.a-1)+self.a*self.extra
+
+    @property
+    def before(self):
+        return self.a-1
+
+    @property
+    def height(self):
+        return self.mark(self.last)+1+(self.a-1)*self.b
+
+    @property
+    def count(self):
+        return (self.height*(self.a+self.s)-1)//self.a
+
+    def quota(self, j, side):
+        """Late columns supplied to this side by the first j backward moves."""
+        visits = (j+1-side)//2
+        return visits*self.n+(self.gap if not side and visits else 0)
+
+    def progress(self, j, side):
+        """Total phase advances before move j in the alternating schedule."""
+        width = self.widths[side]
+        return min(self.t, self.quota(j, side)//(self.d*width)) if width else 0
+
+    def need(self, j, side):
+        return self.widths[side]*self.d*(self.t-self.progress(j, side))
+
+    def residue(self, j, side):
+        return self.quota(j, side)-self.widths[side]*self.d*self.progress(j, side)
+
+    def mark(self, i):
+        return (self.before+i)*self.b
+
+    def state(self, i):
+        """Word after marker i, backward move count, two forward counts."""
+        a, b, t, d, u, n = self.a, self.b, self.t, self.d, self.u, self.n
+        widths = self.widths
+        if i < 0:
+            return [(1, widths[1]), _early(b), (2, self.M), (0, widths[0])], 0, (0, 0)
+        j = min(i//(a-1), u-2)
+        offset = i-j*(a-1)
+        # Reflect the description on alternate steps. In local coordinates
+        # r always receives the new late columns from the backward move.
+        r, left = j%2, 1-j%2
+        rr, rl = self.residue(j, r), self.residue(j, left)
+        A, R, C = (2, self.M), (r, widths[r]), (left, widths[left])
+        phase = [self.progress(j, k) for k in (0, 1)]
+
+        def answer(word, back=j+1):
+            return (word if r == 0 else word[::-1]), back, tuple(phase)
+
+        step = n+(self.gap if j == 0 else 0)
+        v = b-rl-rr-step
+        if i >= self.last:
+            phase = [t, t]
+            if self.extra:
+                return answer([_late(rl), C, A, _late(n), R, _late(rr+v)], u)
+            return answer([_late(rl), C, _late(n), A, R,
+                           _late(rr+step-self.need(j, r))], u)
+
+        if j == u-2 and self.extra:
+            # The last forward moves are needed on both sides or on the
+            # opposite side alone. Use one more circuit of the phases.
+            z, y = self.need(j, left), self.need(j, r)
+            if offset < a-1:
+                if offset < j+phase[r]:
+                    return answer([_late(rl), C, _early(v), A, _late(n), R, _late(rr)])
+                old = phase[r]
+                phase[r] = min(t, offset-j)
+                used = (phase[r]-old)*d*widths[r]
+                return answer([_late(rl), C, _early(v), A, _late(z), _early(used),
+                               R, _late(rr+n-z-used)])
+            phase[r] = t
+            offset -= a-1
+            if offset == 0:
+                return answer([_late(rl), C, _early(v), _late(z), A, _early(y), R, _late(rr+v)])
+            if offset < u+phase[left]:
+                return answer([_late(rl), C, _early(v), _late(z), _early(y), A, R, _late(rr+v)])
+            old = phase[left]
+            phase[left] = offset-u+1
+            used = (phase[left]-old)*d*widths[left]
+            return answer([_late(rl), _early(v+used), C, _late(z-used),
+                           _early(y), A, R, _late(rr+v)])
+
+        if offset < j+phase[r]:
+            return answer([_late(rl), C, A, _early(v), _late(step), R, _late(rr)])
+        old = phase[r]
+        phase[r] = min(offset-j, self.progress(j+1, r))
+        used = (phase[r]-old)*d*widths[r]
+        return answer([_late(rl), C, A, _early(v+used), R, _late(rr+step-used)])
+
+    def read(self, i):
+        b, a, u, t = self.b, self.a, self.u, self.t
+        vertical = (self.before+self.last+a-1)*b
+        if i < vertical:
+            layer, k = divmod(i, b)
+            z = layer-self.before
+            word, _, _ = self.state(z)
+            x = 0
+            for name, width in word:
+                if name in ("E", "L"):
+                    if k < width:
+                        return Grid(x+k*a, self.mark(z)+int(name == "L"), a, b, 1, 1)
+                    k -= width
+                    x += width*a
+                else:
+                    x += width*b
+            raise ArithmeticError("missing vertical column")
+        i -= vertical
+        for packet, width in enumerate(self.widths):
+            rows = (self.height+(u if packet == 2 else -t))//a
+            if i >= width*rows:
+                i -= width*rows
+                continue
+            line, k = divmod(i, width)
+            # Last marker at which at most 'line' rows have begun
+            # strictly below it. Count using the old signed shift.
+            lo, hi = -1, self.last+1
+            while hi-lo > 1:
+                mid = (lo+hi)//2
+                _, moves, progress = self.state(mid-1)
+                shift = -moves if packet == 2 else progress[packet]
+                before = (self.mark(mid)-1-shift)//a+1
+                if before <= line:
+                    lo = mid
+                else:
+                    hi = mid
+            word, moves, progress = self.state(lo)
+            shift = -moves if packet == 2 else progress[packet]
+            y = line*a+shift
+            x = 0
+            for name, length in word:
+                if name == packet:
+                    return Grid(x+k*b, y, b, a, 1, 1)
+                x += length*(a if name in ("E", "L") else b)
+        raise ArithmeticError("missing horizontal column")
+
+
+@dataclass(frozen=True)
+class _Three(_Wave):
+    """The three backward moves with d >= 3, starting in the late state."""
+
+    @property
+    def M(self):
+        return self.s-2
+
+    @property
+    def widths(self):
+        return (1, 1, self.M)
+
+    @property
+    def extra(self):
+        return False
+
+    @property
+    def before(self):
+        return 1
+
+    @property
+    def last(self):
+        return 3*(self.a-1)
+
+    def mark(self, i):
+        return (i+1)*self.b-1
+
+    def state(self, i):
+        a, d, t, n, b = self.a, self.d, self.t, self.n, self.b
+        R, C, A = (0, 1), (1, 1), (2, self.M)
+        p = self.M+1
+        if i < a-1:
+            y = min(p, max(0, i+1))
+            return [C, _late(b-p*d), A, _early(y*d), R, _late((p-y)*d)], 0, (y, 0)
+        if i < 2*(a-1):
+            y = min(t, i-(a-1))
+            return [_late(b-p*d+n-y*d), C, _early(d-1+y*d), A, R], 1, (p, y)
+        z = b-p*d+n-t*d
+        v = d*t+d-1-n
+        h = i-2*(a-1)
+        if h < p+1:
+            return [_late(z), C, A, _early(v), _late(n), R], 2, (p, t)
+        y = min(t, h-1)
+        rem = n-d*(y-p)
+        if i < self.last:
+            return [_late(z), C, A, _early(v+d*(y-p)), R, _late(rem)], 2, (y, t)
+        return [_late(z), C, _late(v+d*(y-p)), A, R, _late(rem)], 3, (t, t)
+
+
+@dataclass(frozen=True)
+class Plan:
+    """Four core lengths, two period counts, a choice of construction and axes."""
+    a: int
+    d: int
+    s: int
+    t: int
+    k: int
+    periods: int
+    mode: str
+    transpose: bool
+
+    def _core(self):
+        """Return the indexed part and its width and height."""
+        a, d, s, t = self.a, self.d, self.s, self.t
+        b = d*a+1
+        if self.mode == "stair":
+            step = _Stair(a, d, s, t, min(s*t//a, self.k))
+            return step, (step.k*a+s)*b, step.height
+        if self.mode in ("backward", "three"):
+            P = _Wave if self.mode == "backward" else _Three
+            step = P(a, d, s, t)
+            return step, (a+s)*b, step.height
+        if self.mode == "period":
+            return one_change((a+s)*b, (a+t)*b, a, b)[1], (a+s)*b, (a+t)*b
+        raise ValueError("invalid construction")
+
+    @property
+    def count(self):
+        a, b = self.a, self.d*self.a+1
+        W = (self.k*a+self.s)*b
+        H = (self.periods*a+self.t)*b
+        obj, width, height = self._core()
+        return obj.count+(W*H-width*height)//(a*b)
+
+    def tile_at(self, i):
+        a, b = self.a, self.d*self.a+1
+        obj, width, height = self._core()
+        if type(i) is not int or not 0 <= i < self.count:
+            raise IndexError(i)
+        if i < obj.count:
+            g = obj.tile_at(i) if self.mode == "period" else obj.read(i)
+        else:
+            i -= obj.count
+            above = ((self.periods*a+self.t)*b-height)//a*(width//b)
+            if i < above:
+                g = _single(i, 0, height, b, a, width//b)
+            else:
+                cols = ((self.k*a+self.s)*b-width)//a
+                g = _single(i-above, width, 0, a, b, cols)
+        return Grid(g.y, g.x, g.h, g.w, 1, 1) if self.transpose else g
+
+
+def _possible(k, l, s, t, a, d, m):
+    """Necessary conditions when all vacancies occur on one row sample.
+
+    This test is used only in the unfilled unit-remainder cases.
+    """
+    if l == 1:
+        return k >= m and d >= m
+    if k == 1:
+        u = a-t
+        if l < u or d < u-1:
+            return False
+        if u == 3 and l == 3 and d == 2 and s == m+2:
+            return False
+    # Formula from horizontal ends. On each of the two intervals for v
+    # the weakest test takes the smallest v with floor(r/a) = 0.
+    if l+t <= a-1:
+        return ((d >= m and (k-1)*l+1 >= m)
+                or (d >= m+a-s-t and k*l+1 >= m+a-s-t))
+    return d >= min(m, m+a-s-t)
+
+
+def bounds(A, B, u, v):
+    """An upper bound and a canonical plan, or two None values off domain."""
+    W, H, a, b, _ = normalized(A, B, u, v, 1)
+    a, b = sorted((a, b))
+    d, c = divmod(b, a)
+    if c != 1 or W % b or H % b or min(W, H) < a*b:
+        return None, None
+    k, s = divmod(W//b, a)
+    l, t = divmod(H//b, a)
+    m, e = divmod(s*t, a)
+    top = (W//b)*H//a
+    plan = Plan(a, d, s, t, k, l, "period", False)
+    if plan.count == top:
+        return top, plan
+    orders = ((k, l, s, t, False), (l, k, t, s, True))
+    for K, L, S, T, flip in orders:
+        if d*e >= m and (K-1)*L+1 >= m:
+            return top, Plan(a, d, S, T, K, L, "stair", flip)
+    if e == 1:
+        for K, L, S, T, flip in orders:
+            back = a-T
+            if back <= m and L >= back and d >= back-1:
+                if back == 3 and S == m+2 and d >= 3:
+                    return top, Plan(a, d, S, T, K, L, "three", flip)
+                if L >= back+_Wave(a, d, S, T).extra:
+                    return top, Plan(a, d, S, T, K, L, "backward", flip)
+        if not any(_possible(K, L, S, T, a, d, m) for K, L, S, T, _ in orders):
+            top -= 1
+    elif e*b < min(s*t, (a-s)*(a-t)) or k == l == 1:
+        top -= 1
+    return top, plan
+
+
+def verify(A, B, u, v, n, plan):
+    """Verify against all five inputs without reading a tile or running a search."""
+    normalized(A, B, u, v, n)
+    if type(plan) is not Plan:
+        return False
+    fields = vars(plan)
+    if fields.keys() != Plan.__annotations__.keys():
+        return False
+    if any(type(fields[key]) is not typ for key, typ in Plan.__annotations__.items()):
+        return False
+    return plan == bounds(A, B, u, v)[1] and n <= plan.count
