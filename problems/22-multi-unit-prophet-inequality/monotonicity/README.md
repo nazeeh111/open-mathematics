@@ -10,6 +10,8 @@ $$
 
 This gives an affirmative answer to [ORdős Problem 58](https://github.com/ordos-problems/ordos-problems.github.io/blob/main/api/problems/kunit-prophet-iid-monotonicity-in-T.json). In particular, the infimum over all horizons equals the limit $\beta_k$, and $v_{k,T}\ge\beta_k+\sqrt{k}/(1000T)$.
 
+The [formal supplement to the uniform lower bound](lean/MARGINS.md) counts the finite set left by the previous analytic estimates and proves strict decrease on its complement. Lean verifies coverage by the recorded rectangles and regions. The validity of the cost bounds throughout those regions uses external calculations.
+
 The [affine comparison](../cutoff-envelope/) keeps the finite selection budget and charges at interior visits. It gives an exact recursion and a sufficient test on its root lines. Two finite examples test restrictions on possible uniform upper bounds for the uncharged cost. [Formal scope](../cutoff-envelope/review.md)
 
 The [multiplier paper](../independent-multipliers/split.pdf) varies the split at a common binary history. It charges the shortfall at each layer to the mean and determines the best leading coefficient within the class of independent multipliers. [Scope and verification](../independent-multipliers/review.md)

@@ -117,6 +117,10 @@ Import `Prophet58.QuartComplete`. The [direct statements](../../four-choice-kern
 * [RebateSpace](Prophet58/RebateSpace.lean) and [RebateTime](Prophet58/RebateTime.lean) control interpolation. [RebateMove](Prophet58/RebateMove.lean) handles transitions, [RebateCost](Prophet58/RebateCost.lean) bounds the terminal cost and [RebatePool](Prophet58/RebatePool.lean) charges the forced visits.
 * [RebateFinish](Prophet58/RebateFinish.lean) gives the long-horizon comparison. [QuartData](Prophet58/QuartData.lean) and [RebateData](Prophet58/RebateData.lean) check the finite and interpolation data in the kernel.
 
+## A finite set and local tests for the uniform lower bound
+
+[MarginWindow](Prophet58/MarginWindow.lean) proves a finite equivalence and the strict comparison on the complement. [MarginComplete](Prophet58/MarginComplete.lean) gives explicit alternatives at each pair, with [138 dependency reports](../verified/margins.txt). The [verification guide](MARGINS.md) gives the exact conditions, coverage and replay commands. The local cost estimates use external arithmetic.
+
 ## An affine recursion with both budgets
 
 [PolarComplete](Prophet58/PolarComplete.lean) gives a sufficient comparison at the root of the calibrated tree. [PolarOriginal](Prophet58/PolarOriginal.lean) applies it to the original infima for deterministic and independently randomized policies. A single choice of the tree works for all charges and every shorter law.

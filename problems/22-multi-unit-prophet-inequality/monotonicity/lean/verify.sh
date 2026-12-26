@@ -84,6 +84,8 @@ for n in check walk count roots shortfall fourier intensity maximum alternate
 do
     python3 -I -B "../../cutoff-envelope/anc/$n.py"
 done
+python3 -I -B make_margins.py check
+python3 -I -B verify_margins.py --sources
 lake build
 lake env lean --version
 python3 -I -B - <<'PY'

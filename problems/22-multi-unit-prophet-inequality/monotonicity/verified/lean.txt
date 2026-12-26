@@ -231,6 +231,33 @@ Prophet58.Polar.actual160 :
       (∀ (C : Calibration 1 156),
           1 / 20 < C.p ∧ 2 * (1 - IID.ratioInf 2 160) + 27 / 1000 < sSup (Gate.attainable 2 156 C.p)) ∧
         1 / (200 * 160 ^ 2) ≤ IID.ratioInf 2 159 - IID.ratioInf 2 160
+Prophet58.IID.restrict_weak :
+  (∀ (k n : ℕ), 1 ≤ k → k ≤ n → IID.ratioInf k (n + 1) ≤ IID.ratioInf k n) ↔
+    ∀ (m k : ℕ), ⟨m, k⟩ ∈ Margin.pairs → IID.ratioInf k (k + m) ≤ IID.ratioInf k (k + m - 1)
+Prophet58.IID.outer_strict {k n : ℕ} (hk : 1 ≤ k) (ht : k ≤ n) (h : 22496 ≤ k ∨ 127551 ≤ n + 1 ∨ 125000 ≤ n + 1 - k) :
+  IID.ratioInf k (n + 1) < IID.ratioInf k n
+Prophet58.IID.outer_private {k n : ℕ} {Ω : Type} [MeasurableSpace Ω] (ν : MeasureTheory.Measure Ω)
+  [MeasureTheory.IsProbabilityMeasure ν] (hk : 1 ≤ k) (ht : k ≤ n)
+  (h : 22496 ≤ k ∨ 127551 ≤ n + 1 ∨ 125000 ≤ n + 1 - k) : IID.seededValue ν k (n + 1) < IID.seededValue ν k n
+Prophet58.IID.polynomial_reduction {k n : ℕ} (hk : 1 ≤ k) (ht : k ≤ n) :
+  1 / (400 * ↑n) * √(↑k / ((↑n + 1) * (↑n + 1 - ↑k))) < IID.ratioInf k n - IID.ratioInf k (n + 1) ∨
+    Margin.Excess Margin.boxes5 Margin.boxes16 k n ∧ Margin.Rejected Margin.boxes5 Margin.boxes16 k n
+Prophet58.IID.strict_or_rejected {k n : ℕ} (hk : 1 ≤ k) (ht : k ≤ n) :
+  IID.ratioInf k (n + 1) < IID.ratioInf k n ∨
+    ⟨n + 1 - k, k⟩ ∈ Margin.pairs ∧
+      Margin.Failure Margin.boxes5 Margin.boxes16 k n ∧ Margin.Rejected Margin.boxes5 Margin.boxes16 k n
+Prophet58.IID.seeded_or_rejected {Ω : Type} [MeasurableSpace Ω] (ν : MeasureTheory.Measure Ω)
+  [MeasureTheory.IsProbabilityMeasure ν] {k n : ℕ} (hk : 1 ≤ k) (ht : k ≤ n) :
+  IID.seededValue ν k (n + 1) < IID.seededValue ν k n ∨
+    ⟨n + 1 - k, k⟩ ∈ Margin.pairs ∧
+      Margin.Failure Margin.boxes5 Margin.boxes16 k n ∧ Margin.Rejected Margin.boxes5 Margin.boxes16 k n
+Prophet58.Margin.number_of_pairs : Margin.pairs.card = 373891935
+Prophet58.Margin.necessary {i j : ℕ} {b : ℝ} (C : Calibration i j) (hk : 4 ≤ i + 1) (hm : 4 ≤ j + 2)
+  (hb : b ≤ Affine.allowed (↑i + 1) (↑j + 2))
+  (h : IID.ratioInf (i + 1) (i + j + 2) ≤ IID.ratioInf (i + 1) (i + j + 3)) :
+  b + Affine.size (↑i + 1) (↑j + 2) / 400 +
+      (↑i + 1) * (↑j + 2) * (IID.ratioInf (i + 1) (i + j + 3) / IID.ratioInf (i + 1) (i + j + 2) - 1) <
+    cost (↑j + 2) C.t
 Prophet58.IID.moment_loss {k N : ℕ} (hk : 4 ≤ k) (hn : k + 4 ≤ N) :
   Moment.estimate (↑k) (↑N - ↑k) < ↑k * (1 - IID.ratioInf k N)
 Prophet58.IID.moment_seeded {k N : ℕ} {Ω : Type} [MeasurableSpace Ω] (ν : MeasureTheory.Measure Ω)
@@ -394,12 +421,12 @@ Prophet58.Ledger.tables (k M : ℕ) (hk : 1 ≤ k) (hm : 2 ≤ M) : Ledger.Bound
 Prophet58.limit_corollary {k : ℕ} (hk : 0 < k) (step : ∀ (n : ℕ), k ≤ n → requested k n ≤ val k n - val k (n + 1)) :
   (StrictAnti fun i => val k (k + i)) ∧
     Filter.Tendsto (val k) Filter.atTop (nhds (beta k)) ∧ ∀ (n : ℕ), k ≤ n → beta k + tailGain k n ≤ val k n
-Kernel traversal of 1424 declarations gives [propext, Quot.sound, Classical.choice]
-Verified joint dependencies for 1424 declarations
+Kernel traversal of 1557 declarations gives [propext, Quot.sound, Classical.choice]
+Verified joint dependencies for 1557 declarations
 
-The kernel traversal above checks all 1424 declarations together.
-Individual #print axioms results below include 1354 from the preceding library
-and 70 from the new standalone application, with identical imported sources.
+The kernel traversal above checks all 1557 declarations together.
+Individual #print axioms results below include 1424 from the preceding library
+and 133 from the new standalone application, with identical imported sources.
 'Prophet58.Beta.benchmark' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Prophet58.Beta.split_benchmark' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Prophet58.Beta.slice_split' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1824,5 +1851,138 @@ and 70 from the new standalone application, with identical imported sources.
 'Prophet58.Polar.price160' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Prophet58.Polar.separate160' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Prophet58.Polar.actual160' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.tests' depends on axioms: [propext, Quot.sound]
+'Prophet58.Margin.areas_ok' does not depend on any axioms
+'Prophet58.Margin.wide' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.select_area' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.T_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.H_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Area.scalar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.quotient_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.quotient_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.quotient_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.small_coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.half_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.large_coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Area.bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.row_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.cover_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Box.bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Box.corner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.strict_balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.compared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.excess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.alternative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.first_k' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.ratio_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.correction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.necessary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.localize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.last_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.short_domain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.wide_rejections' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.restrict_domain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.mem_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.subtotal_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.card_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.total_checked' does not depend on any axioms
+'Prophet58.Margin.number_of_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.endpoints' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.outside_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.outer_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.outer_private' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.restrict_weak' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.extend_start' depends on axioms: [propext, Quot.sound]
+'Prophet58.Margin.join' depends on axioms: [propext, Quot.sound]
+'Prophet58.Margin.boxes5_ok' does not depend on any axioms
+'Prophet58.Margin.boxes16p0_ok' does not depend on any axioms
+'Prophet58.Margin.boxes16p1_ok' does not depend on any axioms
+'Prophet58.Margin.boxes16p2_ok' does not depend on any axioms
+'Prophet58.Margin.boxes16p3_ok' does not depend on any axioms
+'Prophet58.Margin.boxes16p4_ok' does not depend on any axioms
+'Prophet58.Margin.boxes16p5_ok' does not depend on any axioms
+'Prophet58.Margin.boxes16p6_ok' does not depend on any axioms
+'Prophet58.Margin.boxes16p7_ok' does not depend on any axioms
+'Prophet58.Margin.boxes16_ok' depends on axioms: [propext, Quot.sound]
+'Prophet58.Margin.density_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.density_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.average_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.add_selection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.add_rejection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.clamped_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.clamped_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.clamped_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.clamped_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.change_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.aggregate_clamped' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.polynomial_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.hinge_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.left_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.hinge_bill' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Curve.H_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Curve.H_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Curve.H_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Curve.H_convex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Curve.H_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Menu.order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Menu.B_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Menu.B_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Menu.pays' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Menu.locate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Menu.interpolate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Menu.weights' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Menu.certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Menu.permit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Column.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Column.base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Column.chord_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.jump_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.charge_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.charge_above' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.reduced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.pooled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.tail_lower_rejections' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.positive_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.cutoff_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.bill_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.priced_program' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Box.positive' depends on axioms: [propext]
+'Prophet58.Margin.size_corner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Box.loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.cap_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Box.rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Box.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Box.gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Menu.point_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Menu.node_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Menu.program' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Box.grid_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Box.grid_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.interior_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Interior.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Interior.gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.profile_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.Curve.full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.profile_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.witness_failure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.explicit_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.Margin.rejected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.receipt_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.receipt_seeded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.local_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.local_tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.strict_or_missing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.seeded_or_missing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.polynomial_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.strict_or_rejected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.seeded_or_rejected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.strict_or_cost_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Prophet58.IID.seeded_or_cost_error' depends on axioms: [propext, Classical.choice, Quot.sound]
 
-Validated 1424 axiom reports
+Validated 1557 axiom reports

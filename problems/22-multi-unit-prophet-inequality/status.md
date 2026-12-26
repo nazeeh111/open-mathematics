@@ -199,3 +199,9 @@ The [affine representation](cutoff-envelope/) applies to the charged comparison,
 At two selections and 160 draws even the actual calibrated cutoff allows the relaxed cost to exceed the loss by more than $27/1000$. The separate infima still decrease by at least $1/(200\cdot160^2)$.
 
 At six selections and 34 rejections, the uncharged value divided by the square root of the expected number of successes in 34 trials at probability $1/20$ exceeds $0.143724$. This rules out using the asymptotic coefficient at every finite budget. At $M=20$ and cutoff $3/100$ the count polynomial has a nonreal zero at the initial state. The [integer evidence and scope](cutoff-envelope/review.md) distinguish that question from the decrease of the original infima.
+
+## Formal reduction for the uniform lower bound, 21 December 2026
+
+The [Lean supplement](monotonicity/lean/MARGINS.md) proves that the weak assertion is equivalent to checking it on 373,891,935 specified pairs. It also proves strict decrease on the complement. The formulation is in terms of separate infima over the online to prophet ratio.
+
+At the remaining pairs the new [local alternatives](monotonicity/lean/Prophet58/MarginComplete.lean) describe what a failure would imply about the two cost computations. The kernel checks the coverage and allowance inequalities using both outputs for 21,118 rectangles and 58 regions. Mathematical justification of the actual cost bounds uses the [arithmetic replays](uniform-lower-bound/review.md).
