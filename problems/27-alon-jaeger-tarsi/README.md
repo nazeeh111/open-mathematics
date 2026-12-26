@@ -1,6 +1,10 @@
 # 27 · Alon–Jaeger–Tarsi nowhere-zero vectors
 
-**Partial resolution, 26 December 2026.** In every dimension over every finite field of order at least four **other than five**, each invertible matrix sends some nowhere-zero vector to a nowhere-zero vector. Over the five-element field the result here reaches **dimension 26**, including arbitrary forbidden values at every input and output coordinate. With one additional nonzero linear form, homogeneous avoidance holds through rank 22. The first unresolved matrix case here is dimension 27 over F₅. [Lean 4 theorem outside F₅](formal/Sharp/Field.lean) · [Replay record](formal/replay.txt) · [Verification and credits](verification.md)
+**Partial resolution, 26 December 2026.** In every dimension over every finite field of order at least four **other than five**, each invertible matrix sends some nowhere-zero vector to a nowhere-zero vector. Over the five-element field the result here reaches **dimension 27**, including arbitrary forbidden values at every input and output coordinate. With one additional nonzero linear form, homogeneous avoidance holds through rank 22. The first unresolved matrix case here is dimension 28 over F₅. [Lean 4 theorem outside F₅](formal/Sharp/Field.lean) · [Replay record](formal/replay.txt) · [Verification and credits](verification.md)
+
+[Dividing products and nowhere-zero vectors in dimension twenty-seven](division.pdf) · [LaTeX](division.tex) · [Source and checks](division-arxiv.zip) · [Lean bounds](division/Bounds.lean) · [Coordinate cancellation](division/Coordinate.lean) · [Affine lines](division/Fibres.lean)
+
+**Order 27 over F₅.** The proof uses fourth-degree conditions in a system of eleven checks. In the system of eight checks, a rank calculation on short lists and a geometric exchange argument permit division by successive linear factors. The [replay guide](division/) distinguishes the proof, finite computations and formal coverage.
 
 [Joining annihilator tests and nowhere-zero vectors over the five-element field](joining.pdf) · [LaTeX](joining.tex) · [Source and checks](joining-arxiv.zip) · [Lean row argument](joining/Rows.lean) · [Lean bounds](joining/Counts.lean)
 
@@ -62,7 +66,7 @@ For every irredundant cover of a finite abelian group G by m ≥ 2 cosets, the i
 
 ### The remaining field
 
-At five the new ratio 5/2 exceeds √5. Proposition 2.2 of the [seven-element paper](seven.pdf) proves that this ratio is optimal under its narrow-sector condition. The [order-26 proof](columns.pdf) uses simultaneous restrictions on the shifts of short codes. No counterexample has been found here.
+At five the new ratio 5/2 exceeds √5. Proposition 2.2 of the [seven-element paper](seven.pdf) proves that this ratio is optimal under its narrow-sector condition. The [order-27 proof](division.pdf) uses bounded projection profiles and simultaneous restrictions on the shifts of short codes. No counterexample has been found here.
 
 ### Earlier matrix constructions
 
