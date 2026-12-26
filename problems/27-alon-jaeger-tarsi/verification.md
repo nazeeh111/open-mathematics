@@ -1,4 +1,30 @@
-# Verification and status, 21 December 2026
+# Verification and status, 26 December 2026
+
+[Polar forms and one extra linear form in the Alon–Jaeger–Tarsi problem](polar.pdf) by Nazeeh Abdul-Hadi · [LaTeX](polar.tex) · [Source and checks](polar-arxiv.zip) · [Lean branching proof](polar/Branch.lean) · [Lean spanning criterion](polar/Witness.lean) · [Lean bounds](polar/Numbers.lean)
+
+## One extra form through rank 21
+
+For every invertible matrix `A` over F₅ of order at most 21, the vectors `x` for which `x` and `Ax` are nowhere zero span the whole space. Equivalently, for each prescribed nonzero linear form `b` there exists such an `x` with `bx ≠ 0`. The [paper](polar.pdf) proves the stronger list assertion under the bound of `2r+1` labels in every subspace of dimension `r`. Its other two results apply to 25 labels of rank 11 or 34 of rank 16 with at most `2r` in each **proper** subspace. These strengthen [the previous rank bounds](critical.pdf). Without the extra form, the [affine theorem](cubic.pdf) reaches order 25.
+
+### Reproduction and independent audit
+
+The [archive](polar-arxiv.zip) contains the paper source and [replay instructions](polar/). Three passes of pdfLaTeX with shell escape disabled built the 37-page paper from an extraction. The rendered pages were inspected. Eleven bounded internal reviews used fresh Codex sessions with separate pinned inputs. These were project checks, not outside peer review.
+
+* The [four-variable search](polar/four.cpp) made 26,515,737 prefix visits. The five rows agree with a separate calculation by truncated multiplication. The rank bound is six in every row with a zero product.
+* The [plane enumeration](polar/shapes.h) gives 611, 79,224 and 26,760 representatives at lengths 13, 14 and 15. Independent checks used binary-cubic interpolation and orbit counting. The [polar search](polar/plane.cpp) ended with zero deferred cases at lengths 13 and 14 and in both codimensions at length 15. An independent solver covered all shorter representatives and one word in each of the 134 length-15 support orbits in both codimensions. The full length-15 search used the supplied algorithm.
+* The short lengths exposed a real obstruction to a weaker argument. Review corrected an early cutoff that dropped terms with too many zero evaluations for the leading test but few enough for a later test. Even with correct coefficients, the polynomial conditions alone admit spaces on 2 and 698 shapes at lengths 13 and 14. Polarizing at vectors known to lie in the shift space forces relations in the **original** relation space. Each nonzero such relation must have weight at least five. This additional condition eliminates all 700 cases. The [length-14 example](polar/examples.py) computes a forced row of weight three.
+* Two implementations of the [quadrangle search](polar/groups.cpp) agreed on all 38 rows. Of the 119, 2,261 and 9,434 records in the three cases, no compatible triple survived. Review caught and corrected eight transcribed entries in the Python replay table. The [three-check calculation](polar/three.cpp) has 56,992 direct successes and 80 cases with five triples on a line. A second calculation used determinants and direct polynomial multiplication. The [driver](polar/replay.py) builds all four programs and verifies the tables and deferred counts. In testing it rejected 62 altered or incomplete outputs.
+* [Direct tests](polar/examples.py) covered all 480 invertible matrices of order two at five with all 24 nonzero rows, detected a failure at three and found witness bases on eight fixed-seed matrices at each of orders 11, 15, 16 and 21. These examples check the interpretation of the proof.
+
+### Formal scope
+
+Lean 4.19.0 checked 17 declarations in the three files. [Branch.lean](polar/Branch.lean) proves the product rank bound, the estimate on the radical of a symmetric form and the intersection rule for the search. [Witness.lean](polar/Witness.lean) proves the spanning equivalence for the given matrix. [Numbers.lean](polar/Numbers.lean) verifies numerical implications, including the pencil and four-list checks with no axioms. All other printed dependencies are contained in `propext`, `Classical.choice` and `Quot.sound`. There is no unproved problem-specific axiom. The geometry, independent-face cohomology and exhaustive programs remain outside Lean. The [all-dimensional theorem for fields other than five](formal/Sharp/Field.lean) is separate.
+
+### Status and contributions
+
+The December 26 search included [Jafari's graded injectivity paper](https://hexagonmath.org/2612.04439), [Wu and Peng's independent-face argument](https://github.com/zxcipo753/alon-jaeger-tarsi-f7-independent-face-cohomology/blob/3fdc5c9445b754c335da6ae91cc9be8dd455ae05/main.tex), [TCSExam](https://moonshotai.github.io/TCSExam/tasks/alon-jaeger-tarsi/), [MathOverflow](https://mathoverflow.net/questions/311958/a-nowhere-zero-point-in-a-linear-mapping-conjecture), [the public errata thread](https://github.com/BoundlessResearch/OpenProblems/issues/1151), [the formal statement](https://github.com/google-deepmind/formal-conjectures/commit/25a24031ff6bea625311c85585e4a2b77025a098), public proof discussions, papers and repository histories. It found further work on primes at least seven and no verified unrestricted proof at five or prior proof of the three stated improvements. This search cannot establish priority.
+
+Nazeeh Abdul-Hadi initiated and directed the investigation, specified the dimension-15 starting point and the one-extra-form reduction to ranks 11 and 12, and requested independent audit and formal verification. OpenAI Codex developed the mathematical arguments, code, formal checks and manuscript.
 
 [Cubic conditions and nowhere-zero vectors in dimension twenty-five](cubic.pdf) by Nazeeh Abdul-Hadi · [LaTeX](cubic.tex) · [Source and checks](cubic-arxiv.zip) · [Lean certificates](cubic/Verify.lean) · [Derivative equations](cubic/Equations.lean) · [Excess bound](cubic/Excess.lean)
 
