@@ -12,6 +12,14 @@ from tempfile import NamedTemporaryFile
 BASE = Path(__file__).resolve().parent
 FLAGS = ['lean', '-j1', '-DwarningAsError=true']
 CHANGES = {
+    'postpone': ('2^m * w i ≤ 2*v', '2^m * w i < 2*v'),
+    'one_projection': ('    i = j :=', '    i ≠ j :='),
+    'spare_units': ('2^(k+a+b+14) ≤ v^18', '2^(k+a+b+14) = v^18'),
+    'large_slot': ('2^(k+a+b+12) ≤ w^2', '2^(k+a+b+12) < w^2'),
+    'raw_to_slots': ('q ≤ max 1 t.cherries', 'q < max 1 t.cherries'),
+    'ranked_slots': ('.card ≤ (Ranked.capacity', '.card < (Ranked.capacity'),
+    'fit_paths': ('.powerset ⊆ keep', '.powerset = keep'),
+    'known_positions': (': i ∈ M :=', ': i ∉ M :='),
     'reserve_path': ('c ≤ l :=', 'c < l :='),
     'merge_reserves': ('≤ Reserve.w A B :=', '< Reserve.w A B :='),
     'profile_cost': ('≤ Reserve.bill w q s :=', '< Reserve.bill w q s :='),

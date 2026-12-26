@@ -27,3 +27,8 @@ import Monotone.Committed
 import Monotone.Frontier
 import Monotone.Reserves
 import Monotone.SixRows
+import Monotone.Ranked
+import Monotone.Slot
+import Monotone.Shortlist
+import Monotone.Defer
+import Monotone.Phases
