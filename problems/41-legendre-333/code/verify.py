@@ -338,6 +338,8 @@ def verify():
     import exchange_lifts, exchange_check
     exchange_lifts.verify()
     exchange_check.verify()
+    import symmetric_parity
+    symmetric_parity.verify()
     import mask_control
     mask_control.verify()
     import residue_five

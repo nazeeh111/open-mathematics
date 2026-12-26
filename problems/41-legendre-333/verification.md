@@ -1051,3 +1051,30 @@ three-class totals, and the number passing the spectral test. The
 295 intervals for the first program and 292 for the second need only
 agree in aggregate. The orderings, field generators and choices of
 which coefficient to normalize differ.
+
+## The remaining group of order twelve
+
+For a reflected disagreement mask and its inverse both fixed by all
+units modulo nine and both signs modulo 37, the
+[separate parity tests](paper/symmetric-parity.tex) bound the number
+of classes in the last order-twelve case by 15,337,528,490,470.
+These are necessary tests. They do not construct signs or exclude the
+group. The computations use one common first parameter, then count
+compatible choices for the other two by grouping equal sets of residues.
+
+```sh
+python3 -B code/symmetric_parity.py
+python3 -B code/symmetric_parity.py --cache /path/to/local/cache --sample
+python3 -B code/symmetric_parity.py --cache /path/to/local/cache
+```
+
+Each [record](evidence/symmetric-parity.json) starts with two endpoints,
+the subgroup size, the weighted number of triples, the weighted number
+of pairs passing the separate test and the weighted number of triples
+passing the joined test. The remaining four numbers are two checksums
+per program. These depend on a choice of basis and are compared only
+against the same program. The two programs agree on the integer counts
+of every interval and subgroup. The first command checks the partition,
+orbit sizes, and arithmetic of inclusion and exclusion. The second
+recomputes five subgroup counts and three intervals in both programs.
+The third runs all 7,321 cases per program, reusing completed intervals.

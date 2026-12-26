@@ -248,7 +248,10 @@ Several conclusions hold even when both groups are trivial.
   If all twelve units fix both masks individually, each sign word
   has sums on classes 1 and 2 modulo three differing by 4 modulo 8.
   This [Lean proof](lean/AxisSigns.lean) excludes the smaller
-  order-three powers 64 and 256 under that hypothesis.
+  order-three powers 64 and 256 under that hypothesis. The
+  [combined parity tests](paper/symmetric-parity.tex) leave at most
+  15,337,528,490,470 of the 500,394,224,531,964 possible mask classes.
+  No assignment of signs satisfying all lags has been established.
 - The Hamming distance in either orientation and every relative shift
   lies between **8 and 326**. Neither Fourier coefficient vanishes
   at a nonprincipal character. A rational multiple of $\pi$ as the
@@ -446,7 +449,9 @@ cross-correlation parity argument in the article. The interchange
 review independently compared the variation equations with the sign
 equations and motivated the lag-111 test input. The circle review
 reconstructed both ideal counts and identified the need to distinguish
-the Lucas certificates from the smaller prime tests.
+the Lucas certificates from the smaller prime tests. The review of
+the order-twelve mask bound checked the subgroup counts at 7, 9 and
+63 by a direct system in 54 variables.
 The [references and acknowledgments](paper/references.tex) distinguish
 prior mathematical results and searches, including the contributors to
 the original multiplier exclusions.
