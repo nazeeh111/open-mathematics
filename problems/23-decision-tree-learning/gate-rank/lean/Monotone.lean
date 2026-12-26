@@ -22,3 +22,8 @@ import Monotone.Cone
 import Monotone.Bill
 import Monotone.Leader
 import Monotone.Selector
+import Monotone.ClassSum
+import Monotone.Committed
+import Monotone.Frontier
+import Monotone.Reserves
+import Monotone.SixRows

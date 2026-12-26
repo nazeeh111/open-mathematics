@@ -1,5 +1,41 @@
 # Cone duals and the moment-curve subfamily
 
+## Two triangles forming a cut
+
+[Preprint](../fan-trees.pdf) · [Examples and checks](../fans/)
+
+[HingedSection.lean](geometry/HingedSection.lean) uses the real [HamiltonianMesh](geometry/PolytopeGeometry.lean) predicate. For a vertex at the origin, a `Wing` records a triangle cut from the hull by the intersection of a plane with a closed halfspace. The two triangles use forms $L,R$ in opposite orders. Their planes can meet other parts of the mesh. The assumptions include the full half-plane cuts and a point of each triangle strictly on the appropriate side of the other plane. Noncollinear radial spokes give such a description in the paper.
+
+- `keep_corner` uses barycentric coordinates and the intersection equality for cells. A point in a convex combination with a positive contribution from a corner cannot lie in a face missing that corner.
+- `inside_of_point` shows that a cell meeting the open sector lies in its closure. `across` shows that a change of side must use a triangle of the cut. `same_side` proves that a path using both triangles has its endpoints on the same side.
+- `third_impossible` rules out a third owner of a triangular face. A `Sector` has two designated faces with all remaining faces on supporting planes. At an internal visit `forced` proves that a designated face must be used. The theorem `PolytopeGeometry.HingedSection.endpoints` combines the forced steps and the cut result for two such retained cells.
+
+[RetainedSection.lean](geometry/RetainedSection.lean) now proves `owner_unique_at` directly for two owners strictly on the same side of a plane. The previous full-section lemma follows with its original statement. From this directory, with Lean 4.19.0 and the pinned mathlib, run
+
+```sh
+cd geometry
+lake build RetainedSection HingedSection
+```
+
+Direct compilation and a separate import reported only the standard Lean axioms for all 19 printed declarations of these two files. The formal proofs take the actual plane and mesh data as hypotheses. The projection establishing those data, the collinear case of the two-triangle argument, the local replacement orders, the global loss counts and the rational realizations are written proofs.
+
+## Crossings in a disk
+
+[Preprint](../disk-crossings.pdf) · [Exact computations](../crossings/)
+
+[DiskCrossing.lean](DiskCrossing.lean) proves that a bounded family of intervals with the flagged joining rule misses an integer (`uncovered`). The arithmetic induction `repeatedBound` turns the one-occurrence estimate into a bound for any number of occurrences given the shortening rule. The embedded walks, existence of the switches and verification of these rules in the cover are proved on paper. The metric argument uses a discrete geodesic space with the tree four-point inequality and a depth function specified by two distant points. The results `depthDrop`, `balls` and `orbitStep` give the intersection and displacement inequalities for the next assigned representative, given the source distance bounds and target translations.
+
+[PortGeometry.lean](PortGeometry.lean) uses integer homogeneous rows. It checks the determinants on the ten points, the supporting triples and corner lists, the degree constraints and the signed face and adjacency tests for the displayed cycle with five retained ports. The interpretation as a geometric filling, the topological arguments about the disk, the spanning construction and the complete census of meshes are outside these two modules.
+
+Run from this directory with Lean 4.19.0 and its standard library.
+
+```sh
+lean -j 1 -s 40000 DiskCrossing.lean
+lean -j 1 -s 40000 PortGeometry.lean
+```
+
+The direct checks and a separate import give identical axiom reports for the thirteen printed declarations. No declaration in these reports uses axioms beyond `propext`, `Classical.choice` and `Quot.sound`.
+
 ## Polygonal facets and retained sections
 
 [Preprint](../polygonal-stars.pdf) · [Mesh certificates and exact replay](../attachments/)

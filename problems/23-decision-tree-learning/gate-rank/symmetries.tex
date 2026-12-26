@@ -1,0 +1,1499 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage[expansion=false]{microtype}
+\hypersetup{
+ pdftitle={Hidden symmetries and restrictions in monotone decision tree learning},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Proper learning under the uniform distribution},
+ pdfkeywords={Monotone functions, partial symmetry, membership queries, decision trees}}
+\setlength{\textwidth}{34pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\cl}[1]{\lceil #1\rceil}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\ee}{\mathbb E}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Class}{\mathcal C}
+\newcommand{\Rep}{\mathcal R}
+\newcommand{\ax}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\title[Hidden symmetries and restrictions]{Hidden symmetries and restrictions\\in monotone decision tree learning}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 68Q17, 06E30}
+\keywords{Decision trees, partial symmetry, monotone functions, membership queries}
+\begin{document}
+
+\begin{abstract}
+We give a deterministic exact learner for increasing Boolean functions
+with hidden groups of interchangeable bits. Under the promise of an
+ordinary tree with $s$ leaves, it runs in polynomial time if each
+group has at least logarithmic size and every threshold used in that
+group stays a fixed fraction away from the endpoints. The rule
+combining group counts is unrestricted. We bound both the search and
+the fully expanded tree by a sum over sets of groups, using a comparison
+that permits arbitrary interleaving of the bits.
+
+On the same learnable class we show a limitation of describing the
+remaining function by overwriting bits in a few sets. Even if each
+set can be any clique of the interaction graph, no fixed number
+suffices for small weighted discrepancy at all accuracies. We
+allow complete changes of the positions and values and polynomial
+growth in tree size. A six-variable calculation, a composition
+argument and an estimate for stopped paths give the separation.
+The general monotone learning question remains open.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+A learner has membership access to an increasing function
+$f\colon\bits^n\to\bits$. An ordinary decision tree makes
+single-coordinate tests and gives a Boolean label at each leaf.
+The learner is told that some such tree for $f$ has at most $s$
+leaves. Every occurrence counts, including copies made when a
+subproblem has several uses. Can it return a tree of uniform error
+at most $\eps$ in time polynomial in $n,s,1/\eps$, with probability
+at least $2/3$? Growth in size and a nonmonotone hypothesis are
+allowed. This is the monotone-target milestone of Blanc, Lange,
+Qiao and Tan~\cite[Section~4]{problem}.
+
+For a simple example, replace each input of an arbitrary increasing
+function by the majority of a fresh group of $m$ bits. There are
+$N$ groups, $m$ is odd, and the learner is told neither the grouping
+nor the function on the $N$ inputs. When $m$ is at least a positive
+constant times $\log(2N)$, we obtain exact polynomial-time learning.
+The number of groups can be much larger than $\log s$. The reason
+is that a tree reaching a decision about a group must pay for many
+possible answer strings. We show how this observation can be used
+when the groups are still only partially distinguished and even
+when their thresholds depend on other inputs.
+
+There is another reason to study this example. A proposed way
+of constructing a small tree is to store restrictions of $f$,
+then use them to describe the functions needed at later nodes.
+We construct examples of exactly the above form on which a
+large collection of possible descriptions fails. We make no
+assumption about how that collection was found. Its restriction
+is on the sets of coordinates that can be used together.
+The upper bound succeeds by organizing the computation by
+group counts.
+
+\subsection{An exact learner}
+
+Two coordinates are interchangeable if their transposition
+preserves $f$. This is an equivalence relation, by conjugation
+of transpositions. Use any partition $\Class$ of the relevant
+coordinates into groups of interchangeable coordinates. The
+maximal such groups give one choice. A coordinate is relevant
+if flipping it can change the function. Throughout, logs are binary.
+
+For $C\in\Class$, write $m_C=|C|$. When we fix all other
+coordinates, the remaining function is constant or a threshold
+on the number of ones in $C$. Let $T_C\subseteq\{1,\ldots,m_C\}$
+be the nonempty set of thresholds used, with threshold $t$
+meaning acceptance at $t$ or more ones. Define
+\begin{align}
+ a_C&=\min T_C-1,\qquad b_C=m_C-\max T_C,\nonumber\\
+ W_C&=\binom{a_C+b_C}{a_C},\qquad
+ Q_C=1+\sum_{t\in T_C}\binom{m_C+1}{t},\label{eq:weights}\\
+ A(\Class,s)&=\sum_{\substack{J\subseteq\Class\\
+                       \prod_{C\in J} W_C\le s}}
+                       \ \prod_{C\in J} Q_C .\label{eq:sum}
+\end{align}
+Empty products are one. We call $W_C$ the reserve. It counts
+ways to see $a_C$ ones and $b_C$ zeros while every possible
+threshold outcome is still attainable. The role of $Q_C$ is
+to pay for writing a scan of a group as a binary tree.
+
+\begin{theorem}\label{th:learn}
+Given $n,s$ and membership queries, a deterministic algorithm
+writes an exact ordinary tree with at most $A(\Class,s)$ leaves
+in time $\poly(n,s,A(\Class,s))$. The same algorithm has this
+guarantee for every partition above. It needs no partition,
+thresholds or additional parameters.
+\end{theorem}
+
+The number of leaves of \emph{each failed proposal} satisfies
+the same bound. The running time counts these proposals, the
+search for them and every actual copy of every subtree.
+
+\begin{corollary}\label{co:main}
+For every real $p\ge0$,
+\begin{equation}\label{eq:gen}
+ A(\Class,s)\le s^p\prod_{C\in\Class}
+                         (1+Q_C/W_C^p).
+\end{equation}
+In particular, each of the following hypotheses gives polynomial
+time for fixed positive constants $\eta,\delta$.
+\begin{enumerate}
+\item There are $N$ groups. Each has size at least
+$\eta\log(2N)$ and all thresholds of a group of size $m$
+lie in $[\delta m,(1-\delta)m]$.
+\item There are $N$ groups. Each has size at least
+$N^\eta$ and uses only threshold two.
+\end{enumerate}
+One may also include additional groups for which the sum of
+$\log Q_C$ is $O(\log(2ns))$, in particular logarithmically
+many unrestricted individual bits.
+\end{corollary}
+
+\begin{proof}
+In each summand of~\eqref{eq:sum} insert the factor
+$(s/\prod_{C\in J} W_C)^p\ge1$ and include the other summands
+in the product expansion. For the first assertion about learning,
+$a_C,b_C\ge\fl{\delta m/2}$ once $m\ge 2/\delta$.
+Thus $\log W_C=\Omega_\delta(m)$ by the central binomial
+coefficient bound, while $Q_C\le 1+2^{m+1}$. Take $p$ large
+enough that $Q_C/W_C^p\le1/N$ for all sufficiently large $N$.
+For bounded $N$ the ratios remain bounded by constants depending
+on $\eta,\delta$ and $p$. For threshold two,
+$W_C=m-1$ and $Q_C=1+\binom{m+1}{2}$. Here take $p>2+1/\eta$.
+Extra groups contribute at most $\prod_C(1+Q_C)$ over those
+groups, polynomial by the stated condition and $Q_C\ge2$.
+\end{proof}
+
+For an odd majority with $m=2u+1$ the reserve is
+$\binom{2u}{u}$ and $Q_C\le 5W_C$. If $u/\log(2N)$ tends to
+infinity, taking $p=1+\log(5N)/\log W_C$ in~\eqref{eq:gen}
+bounds the leaf count by $\exp(1)s^{1+o(1)}$ for equal group sizes.
+Our results count bit operations, with the usual additional cost
+of reading numerical inputs. The exact algorithm never needs
+an accuracy parameter.
+
+\subsection{An obstruction on the learnable class}
+
+For a partial assignment $\pi$, also called a set of pins, write
+$f_\pi$ for the function on the original cube that overwrites
+those bits before evaluating $f$. Write
+$\dist(f,g)=\Prb[f(X)\ne g(X)]$ for uniform $X$.
+Two positions interact if some fixing of the other coordinates
+leaves AND or OR of those positions. Use these edges to form
+the interaction graph $I(f)$. For an integer $k\ge0$, let
+\[
+ \Rep_k(f)=\{f_\rho:\operatorname{dom}\rho
+         \text{ is covered by at most }k\text{ cliques of }I(f)\}.
+\]
+The empty assignment is allowed. For comparison with predictors
+we put $\overline\Rep_k(f)=\Rep_k(f)\cup\{0,1\}$, adjoining the
+two constants. Use $\dist(g,\mathcal A)=\min_{a\in\mathcal A}
+\dist(g,a)$. The assignment $\rho$ may ignore the actual
+history, change values and use previously unqueried bits.
+
+The interest of cliques is that they include the following sets.
+\begin{itemize}
+\item The coordinates of a minimal certificate. In the increasing
+case such a certificate has a single sign. Leave two bits of
+the certificate free and set every outside bit adverse to the
+sign. Minimality gives AND or OR.
+\item Any subset of a term with nonzero coefficient in the real
+multilinear polynomial of $f$. Each mixed derivative on a pair
+in the term is nonzero as a polynomial and hence at some Boolean
+vertex. This gives an interaction by monotonicity.
+\item Any set $S$ that every exact decision tree has to read
+together on at least one path. For a missing edge leave its two
+ends until last. At most one then needs reading. This also shows
+that a set forced in this sense on any face with $S$ free is a
+clique of the original graph.
+\end{itemize}
+Thus a choice of faces made using previous membership answers
+cannot bring sets outside the graph into the last category.
+
+We also consider the following search objective. A plan is a finite
+binary tree with a designated function $g_v$ at each node. At an
+internal root designate $f$, at other internal nodes use members of
+$\overline\Rep_k(f)$, and at leaves designate their constant
+labels. At an internal node $v$ test a position $i_v$. Define its
+total cost, including an initial discrepancy at root $o$, by
+\begin{equation}\label{eq:cost}
+ \dist(f,g_o)+\sum_{v\ {\rm internal}}\sum_{b=0}^1
+  2^{-\operatorname{depth}(vb)}
+            \dist((g_v)_{i_v=b},g_{vb}),
+\end{equation}
+where $vb$ is the corresponding child. Repetition of tests is
+permitted. The weights always halve on descent. The comparison
+is on the whole cube after overwriting. The first term vanishes
+except for a single leaf, whose cost is its direct loss against $f$.
+
+\begin{theorem}\label{th:bad}
+For every fixed $k\ge1$ there is a sequence of increasing
+functions $f$ and leaf budgets $s\to\infty$ with the following
+properties. Each $f$ has an exact tree of at most $s$ leaves,
+on $n\le s$ variables. It is a function of $N$ disjoint
+majorities of equal odd length $J$, with
+\[
+      N/\log s\longrightarrow\infty,\qquad
+      J/\log N\longrightarrow\infty.
+\]
+There is $\xi\to0$ with $\log(1/\xi)=o(\log s)$ such that,
+for any fixed $C\ge1$, eventually both assertions below hold.
+\begin{enumerate}
+\item Let $h$ be any ordinary tree with at most $s^C$ leaves
+and $\dist(f,h)\le\xi$. There is an antichain of internal
+nodes of $h$ reached with total probability at least $\xi$.
+At each such node, with actual history $\pi$, both
+$f_\pi$ and $h_\pi$ have distance at least $\xi$ from
+$\overline\Rep_k(f)$. Moreover the probability-weighted sum
+over the antichain of the smaller of the two distances is
+at least $\xi$.
+\item Every plan with at most $s^C$ leaf occurrences has
+cost at least $\xi$ in~\eqref{eq:cost}, including the direct
+loss convention for a single leaf.
+\end{enumerate}
+Alternatively one can take $\xi=1/\log s$ if the condition
+$N/\log s\to\infty$ is dropped.
+\end{theorem}
+
+For example, ask for error $\eps=\xi^2$. Then any fixed
+polynomial in $n,s,1/\eps$ is bounded by $s^C$ for some $C$.
+The weighted discrepancy cannot be $O(\eps)$. Yet
+Theorem~\ref{th:learn} learns these targets exactly in polynomial
+time. The conclusion about \eqref{eq:cost} concerns a sufficient
+condition for assembling a tree. It gives no lower bound on the
+prediction quality of a plan with a large cost. And the
+antichain assertion does not exclude arbitrary computations
+using a table of restricted functions.
+
+\subsection{Prior work}
+
+Blanc, Lange, Qiao and Tan~\cite{blqt} give a learner with a
+stronger constraint on the size of the returned tree and
+almost-polynomial running time. For increasing targets their
+algorithm can use random examples. O'Donnell and Servedio~\cite{os}
+obtain polynomial time at fixed accuracy with a Fourier predictor.
+Wang~\cite[Theorem~1.1 and Appendix~B]{wang} gives a conditional
+obstruction for unrestricted targets. That reduction uses signed
+comparisons and does not settle the increasing case.
+
+Interchangeability and count vectors occur in studies of partial
+symmetry~\cite{bwy} and simple games~\cite{games}. The recovery
+of formulas with threshold gates by membership queries goes back
+at least to Bshouty, Hancock, Hellerstein and Karpinski~\cite{bhhk}.
+In our first result the function of the group counts is unknown
+and may be arbitrary subject to monotonicity and the ordinary
+leaf bound. It need not be a threshold function. Earlier work
+on hidden gates~\cite[Theorem~1.1]{gates} bounds the time
+in terms of the number of classes at each gate and uses a
+partial-list symmetry test. Here we charge individual classes
+even if their number in the given partition is large. Different
+groups can also have adjacent thresholds. The key points are
+the contribution of the reserve to arbitrary interleaved
+comparisons and the control of the search sum when several
+groups temporarily appear to be one. Related arguments with
+unfinished lists and disjoint blocks appear in~\cite{cert}.
+For weighted query arguments under composition see also
+Dahiya and Mahajan~\cite{dm}.
+
+Wang~\cite[Lemma~I.1]{wang} gives a general assembly method.
+His Theorem~V.2 allows the pins to change and obstructs
+approximation of the remaining hypothesis by restrictions to
+unions of minimal certificates. His error and probability are
+constant, with a growing number of certificates allowed.
+The examples in~\cite{restrictions} obstruct covering actual
+query histories by a bounded number of interaction cliques,
+but allow replacement by a different history. The separation
+in~\cite{faces} concerns a catalogue of sampling laws fixed
+before seeing the target. Theorem~\ref{th:bad} allows arbitrary
+cliques and changes of history at the same time, even if
+every clique is available. We use vanishing error parameters
+and a bound on the size of the output. These qualifications
+matter when comparing the results.
+
+\section{A search on incomplete information}\label{sec:partial}
+
+It is useful to separate two tasks. First construct a tree
+on which \emph{known} assignments are classified correctly.
+Then use membership queries to check \emph{every} leaf. In
+the first task one can use symmetry that may disappear when
+the next example is found.
+
+\subsection{Two lists of rows}
+
+A $b$-row is a set of positions which, fixed to $b$, forces
+the output $b$. Call all inputs satisfying this condition its
+cone. Its extreme is the word with $b$ on the row and $1-b$
+elsewhere. A prime is an inclusion-minimal row. Monotonicity
+makes it sufficient to test a row at its extreme, and a minimal
+certificate can use only the sign it forces. At a word with
+output $b$ we may minimize by trying each deletion once, since
+a failed deletion cannot become possible later.
+
+There are at most $s$ primes in total. In any exact tree the
+extremes of different primes reach different leaves. For
+positive primes, two such extremes at the same leaf would
+give a positive meet there, contradicting minimality. Use
+the join for negative primes. Rows of opposite signs meet.
+
+Handle constants by testing the two corners, including the
+case $n=0$. Otherwise begin with one prime of each sign
+and maintain lists $\mathcal P$ and $\mathcal N$ of distinct
+global primes of signs one and zero. After any addition
+ensure the following two properties.
+\begin{enumerate}
+\item For each row $P$ of either sign and each $i\in P$ there
+is a row of the other sign meeting $P$ only in $i$. When
+missing, flip $i$ at the extreme and minimize at the new label.
+\item For every row and every transposition, if its image is
+a global prime, include it in the same list. This takes a
+test of the extreme and at most $n$ single deletions.
+\end{enumerate}
+Both checks are polynomial, and there can be at most $s$
+successful additions in the entire computation.
+
+Two coordinates that can be exchanged in both lists without
+changing either list will be treated as interchangeable. These
+transpositions may include some that do not preserve $f$.
+Every true transposition within one of the groups in $\Class$
+does preserve both lists, by the second check. Consequently
+the mentioned positions form a union of true groups, and
+the current classes on those positions, denoted by $\mathcal B$,
+are unions of such groups. No prime can contain an irrelevant
+position. Inside a current class we can permute positions
+arbitrarily, also independently over several classes.
+
+\begin{lemma}\label{le:observed}
+Let $B\in\mathcal B$, $m=|B|$, and let $T_B$ be the set
+of nonzero counts $|P\cap B|$ for $P\in\mathcal P$.
+This set is nonempty. The nonzero counts for $\mathcal N$
+are exactly $m+1-t$ for $t\in T_B$.
+\end{lemma}
+\begin{proof}
+Any mentioned position occurs on both sides by the first check.
+For a positive row meeting $B$ in $t$ positions, take a negative
+row witnessing one of them. The rows have no common position
+outside $B$. If the negative count in $B$ were at most $m-t$,
+a permutation in $B$ could make the two rows disjoint. Their
+actual intersection is a singleton, so the counts add to
+$m+1$. Reverse the signs for the converse.
+\end{proof}
+
+For any group of interchangeable coordinates of the true
+function, the nonzero counts in all positive primes are just
+the thresholds used. A prime with $t$ positions in the group
+gives a crossing at $t$ by fixing its exterior as in its extreme.
+Conversely place $t$ ones at a crossing. Minimize globally.
+None of those $t$ positions can disappear since even before
+minimizing the exterior each is necessary. The same conclusion
+holds for negative primes with $t$ replaced by $m+1-t$.
+
+\subsection{What to request from a class}
+
+Use~\eqref{eq:weights} on $\mathcal B$ with the observed
+thresholds. Divide $\{0,\ldots,m\}$ at those thresholds into
+consecutive intervals, starting a new interval at each $t$.
+The category of a count is its interval. The union of the
+cones of a positive row and all its images under the
+permutations above consists of those words whose counts in
+every class are at least the row counts. For the negative
+side require at least the row counts of zeros.
+By Lemma~\ref{le:observed} all these conditions are determined
+by the categories. Unmentioned bits have no effect on them.
+
+A logical tree requests the category of an entire class, once
+at most on a path. It has to respect the two specified unions
+of cones and can answer either way elsewhere. The specified
+sets of category vectors are disjoint. At a partial assignment
+of categories one can test if either sign has no compatible
+row by scanning the lists. That is precisely when one can
+stop with a constant.
+
+\begin{lemma}\label{le:reserve}
+There exists such a logical tree on which every path requests
+a set $J$ with
+\[
+                          \prod_{B\in J} W_B\le s .
+\]
+\end{lemma}
+\begin{proof}
+Use a comparison tree for $f$ with at most $s$ leaves and
+no repeated tests on a path. We describe how it can be
+simulated given only category answers. Unmentioned positions
+may be fixed arbitrarily. In a class with parameters $a,b$,
+consider the possible answer strings for its first $a+b$
+tests having exactly $a$ ones and $b$ zeros. The order in
+which actual coordinates of the class are tested is immaterial.
+The number of such strings starts at $W_B$. Every prefix of
+a remaining string permits every category, since afterward
+we can reach each count from $a$ to $m-b$, inclusive. This
+range meets all the categories.
+
+Before these $a+b$ tests are over, suppose the remaining
+comparison subtree has $\ell$ leaves divided as
+$\ell_0+\ell_1$, and the $u>0$ surviving strings are divided
+as $u_0+u_1$ by the next bit in this class. Choose a reply
+$i$ with
+\[
+                  u_i>0,\qquad \ell_i/\ell\le u_i/u .
+\]
+At least one exists by summation. If the tree asks for
+another bit in the class \emph{after} these $a+b$ tests,
+request its category now. The remaining reserve is then
+one. Choose any completion with the requested category and
+use it consistently in the simulation. This rule covers
+$a=b=0$, in which case the request occurs on the first test.
+
+At a simulated leaf, for every category vector compatible with
+the requests there is a raw completion consistent with the
+simulation. If the vector has a prescribed label, every
+word with that vector has the prescription by permutation
+closure. Thus the simulation is a separator. Choices
+not requiring a request can be hardwired.
+
+Multiply the ratios of comparison leaf counts along any
+simulated path. The product is at least $1/s$. For each
+requested class the corresponding reserve ratios multiply
+to $1/W_B$. All partial products for unrequested classes
+are at most one, and the remaining steps cannot increase
+the comparison leaf count. This proves the claim even for
+arbitrarily interleaved tests.
+\end{proof}
+
+\subsection{Finding and writing a candidate}
+
+Search over partial category assignments for which the product
+of reserves on assigned classes is at most $s$. Store one
+answer per assignment. If not at a constant stop, try any
+unused class that keeps the product within budget and require
+success for every category child. Report failure at this
+assignment if no choice works. This is an acyclic recurrence.
+The order of previous requests does not affect the budget
+or compatibility. Lemma~\ref{le:reserve} gives success at the
+root. Write $A(\mathcal B,s)$ for~\eqref{eq:sum} on this
+pass. There are at most $A(\mathcal B,s)$ assignments because
+each group has at most $m+1\le Q_B$ categories. Transitions
+per state and work to test a transition are polynomial in
+$n,s$.
+
+To implement a request, use a fixed order of the class bits.
+Stop scanning as soon as the possible count interval is
+inside a single category. Each internal node of this scan
+is internal in at least one of the scans for the individual
+thresholds, using the same order. In fact the count interval
+straddles some threshold, and all earlier intervals contain
+it. A scan at $t$ has $\binom{m}{t}$ positive leaves, indexed
+by the positions of the first $t$ ones up to the last one
+read. It has $\binom{m}{t-1}$ negative leaves by the dual
+description. Counting internal nodes and adding one gives
+at most $Q_B$ leaves for the category scan.
+
+Expand the logical plan, making a new physical subtree for
+every continuation of each scan, even on consecutive uses of
+the same table entry in the expansion procedure. The number
+of ordinary leaves is at most
+\begin{equation}\label{eq:expanded}
+       \max_{\text{logical paths }J}\prod_{B\in J}Q_B
+                    \ \le\ A(\mathcal B,s).
+\end{equation}
+Indeed at a request multiply the largest bound for a
+continuation by at most $Q_B$. This counts even a continuation
+at a single exceptionally unlikely count. Each output path
+uses at most $n$ distinct tests. The work is polynomial in the
+listed parameters and the size of the expansion.
+
+Finally check every physical leaf of label $b$ at the completion
+of its path setting all other positions to $1-b$. If all
+checks succeed, monotonicity proves exactness. Otherwise
+minimize the counterexample at its actual label. Its prime
+cannot be present, since the proposed tree separates the
+known cones. Add the row and start another pass.
+
+\section{Why temporary mergers are affordable}\label{sec:mergers}
+
+It remains to compare the parameter computed on a pass with the
+one in the theorem. Losing symmetry on disclosure of a new
+row is a concern in both directions. A current class has more
+positions than its constituents, but may have fewer levels at
+which the output changes.
+
+\begin{lemma}\label{le:merge}
+Suppose a current class $B$ is a union of groups $C_j$ of
+$\Class$. Then
+\[
+                 W_B\ge\prod_j W_{C_j},
+         \qquad Q_B\le\prod_j Q_{C_j}.
+\]
+\end{lemma}
+\begin{proof}
+Write $m=|B|$, $m_j=|C_j|$, $a=a_B$, $b=b_B$,
+$a_j=a_{C_j}$ and $b_j=b_{C_j}$. Every allocation of
+$a+1$ positions among the constituents, up to their capacities,
+occurs in a known positive row. This uses the entire orbit of
+one such row. The smallest \emph{positive} count that can be
+assigned to $C_j$ this way is
+$\max(1,a+1-(m-m_j))$. It must be a true threshold in $C_j$.
+Using a negative row of count $b+1$ in the same way gives
+\begin{equation}\label{eq:project}
+       a_j\le \max(0,a-(m-m_j)),\qquad
+       b_j\le \max(0,b-(m-m_j)).
+\end{equation}
+In particular $\sum_j a_j\le a$. Indeed, if any summands
+on the right are positive, their sum is at most $m-(m-a)$.
+Likewise $\sum_j b_j\le b$. Choosing $a_j$ of $a_j+b_j$
+independent positions for each $j$ and padding with
+$a-\sum_j a_j$ chosen and $b-\sum_j b_j$ unchosen positions
+gives the first inequality of the lemma.
+
+For a group $U$ define $P_U$ and $N_U$ to count the
+distinct nonempty subsets of $U$ that occur as projections
+of positive and negative rows, respectively. Use known rows
+for $B$ and all true rows for each $C_j$. Permutation
+closure and Lemma~\ref{le:observed} give
+\[
+        P_U=\sum_{t\in T_U}\binom{|U|}{t},\quad
+        N_U=\sum_{t\in T_U}\binom{|U|}{t-1},\quad
+        Q_U=1+P_U+N_U .
+\]
+Each positive subset counted for $B$ can be recovered from
+its constituent subsets. Any one of them can be empty,
+but they cannot all be empty. Thus
+$1+P_B\le\prod_j(1+P_{C_j})$. The same holds on the
+negative side. Adding the two inequalities and subtracting
+one gives
+\[
+  Q_B\le\prod_j(1+P_{C_j})+\prod_j(1+N_{C_j})-1
+             \le\prod_j Q_{C_j}.
+\]
+The last product includes the mixed choices as well. A subset
+occurring for both signs has been counted separately in the
+two terms, as required.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:learn}]
+A set of current classes maps to the set of all their
+constituents. This map is injective since the classes are
+nonempty and disjoint. The first inequality of
+Lemma~\ref{le:merge} makes the image of any affordable set
+affordable for $\Class$. The second bounds each summand on
+this pass by the corresponding true summand. Unmentioned
+true groups cause no difficulty. Hence
+$A(\mathcal B,s)\le A(\Class,s)$. The search and expansion of
+Section~\ref{sec:partial} have this bound on every pass.
+All counters and products have polynomial bit length since
+$\log Q_C=O(m_C)$ and the groups are disjoint. At most $s$
+failures are possible. A constant uses one leaf. This proves
+the theorem.
+\end{proof}
+
+\begin{example}
+A group of twelve bits with thresholds five and seven has
+$a=4$, $b=5$ and reserve $126$. Even if a later row splits
+it into two groups of six, selections in the observed orbits
+have already constrained the two new threshold sets. In
+particular each group of six can contribute just one bit
+to the row of count five, and all six to the row of count
+seven. Each therefore has reserve one. The earlier pass
+could insist on a high reserve. The later one is free to
+change its choice of tests entirely.
+\end{example}
+
+For singleton groups the reserve is one and $Q_C=3$.
+In the absence of any symmetry the sum~\eqref{eq:sum}
+can thus be $4^n$, irrespective of the small comparison
+tree. The argument gives no general polynomial bound.
+
+\section{Exact descriptions and interaction}\label{sec:exact}
+
+We now turn to Theorem~\ref{th:bad}. A restriction has an
+\emph{exact description on $k$ cliques} if it is a member
+of $\Rep_k(f)$. We first work with exact descriptions,
+without adjoining additional constants, and only at nonconstant
+states. We use worst-case decision depth. The passage to
+ordinary uniform error will require a separate argument.
+
+Let $D(f)$ be the minimum depth of an exact ordinary tree.
+In defining the following quantities we use only relevant
+tests of the current remaining function. Irrelevant probes
+can be suppressed, keeping either child, since they change
+no remaining function. Write $M_k(f)$ for the minimum depth
+under the condition that every nonconstant remaining function
+has an exact description on $k$ cliques. Define $d_*(f)$ by
+a different rule. Immediately before asking for $i$ we must
+be able to describe the current function exactly using pins
+only among the neighbors of $i$ in the \emph{original} graph
+$I(f)$. Different stages may use unrelated descriptions.
+Use infinity for infeasibility. The two rules need not agree.
+
+The following elementary game interpretation will be used
+throughout. If a depth is at least $l$, an adversary can
+require $l$ questions or a violation of the rule, while
+keeping both outputs attainable before the end. At a legal
+question at least one child has required depth at least
+$l-1$, by joining any two smaller trees. The rules depend on
+the actual current function and in the second game also on
+the proposed test. Thus the same argument applies at later
+positions. When only one further question is required and a
+live child exists, one can keep a live child. We call a
+function \emph{live} if it is nonconstant. In the $M_k$ game
+a live state with no description is itself a violation,
+before the next question is selected.
+
+\subsection{A gate with a local gap}
+
+Label the six control positions $0,\ldots,5$ and encode a
+set $P$ as $\sum_{i\in P}2^i$. The increasing functions $f_j$
+in the next table are disjunctions of conjunctions with the
+listed supports.
+\[
+\begin{array}{c|l|c}
+ j&\text{supports}&
+      \text{ones on the six low faces}\\ \hline
+ 0&22,25,26,28,37,38,41,42,49 &(11,11,11,10,9,9)\\
+ 1&17,18,20,36,40,48 &(20,20,18,19,12,14)\\
+ 2&7,22,25,26,28,33,38,42 &(11,12,13,13,13,11)\\
+ 3&7,17,18,20,33,36,40,48 &(20,21,20,22,16,16)
+\end{array}
+\]
+Each control is relevant in each table. Directly on the
+$64$ words,
+\begin{equation}\label{eq:lattice}
+           f_0=f_1\land f_2,\qquad f_3=f_1\lor f_2.
+\end{equation}
+For clarity, the truth tables, with the label at word $u$
+as the bit of weight $2^u$, are in order
+\[
+\begin{array}{ll}
+ \texttt{feeaeee0fec00000}&\texttt{fffffff0fefe0000}\\
+ \texttt{feeaeeeafec08080}&\texttt{fffffffafefe8080}.
+\end{array}
+\]
+Relevance is checked by finding two words differing only in
+the given bit and having different labels. The counts in the last column are obtained
+by summing over words with the indicated bit zero.
+
+There are depth-five trees for all four tables. Here are
+certificates in prefix order. Read a digit as a test with
+its zero subtree followed by its one subtree. At a dash the
+compatible words have a common label.
+\begin{verbatim}
+  0   320-4-5--10-5--45---45-01---012----
+  1   45-23---0125-----
+  2   102-3-4--53-4---230-5--45---045----
+  3   045-23---125----451-2----
+\end{verbatim}
+The initial index is outside the code. To check a code,
+start with all $64$ words, partition the current list by
+each indicated test and check nonempty constant lists at
+the stops and at most five tests on each path.
+If the count for a low control in the table is odd, no
+depth-five tree can begin with it. Indeed a tree of depth
+at most four on the five remaining bits has an even number
+of ones, since each leaf is empty or has even size.
+In particular the only possible first control for $f_0$
+is 3, and it is impossible for both $f_1$ and $f_2$. Notice also that the
+parities in rows zero and one are opposite in every column.
+
+\begin{lemma}\label{le:gate}
+There is an increasing gate $G$ on $20$ relevant bits with
+$D(G)=17$ and $d_*(G)=19$. Its interaction graph has
+just one missing edge.
+\end{lemma}
+\begin{proof}
+Use switches $x,y$ and six disjoint triples of bits. Apply
+$f_{x+2y}$ to the six ANDs of triples. By~\eqref{eq:lattice}
+the switches increase the output, and at fixed controls the
+function is constant or one of the two switches. Thus the
+switches are nonadjacent. Both are relevant.
+
+Here is a small check of the other interactions. On the
+logical bits $0,\ldots,5,x,y$, number $x,y$ as $6,7$.
+In row $i$ of the following list, entry $j>i$ gives a word
+with bits $i,j$ zero. Fix all the other bits as in this word.
+The two singleton extensions have equal outputs, and the
+empty and double extensions have different outputs.
+\[
+\begin{array}{c|rrrrrrr}
+ i\backslash j&1&2&3&4&5&6&7\\\hline
+ 0&24&24&16&8&4&16&6\\
+ 1&&16&16&4&4&16&5\\
+ 2&&&16&2&1&16&3\\
+ 3&&&&1&1&17&33\\
+ 4&&&&&1&1&7\\
+ 5&&&&&&4&1
+\end{array}
+\]
+Each logical interaction lifts to any corresponding physical
+pair by setting the other bits in their triples high. Inside
+a triple use a pivotal context for its control.
+Testing both switches and using the depth-five codes costs
+at most $2+3\cdot5$. For the second game ask the $18$ control
+bits first and then the one remaining switch if needed.
+The history before any such test uses only its neighbors.
+Irrelevant tests can be suppressed.
+
+For the lower bounds answer the first two probes into any
+triple by ones. Completion of a triple is a logical control
+question. This simulation produces a decision tree on the
+eight logical bits. Every path with $q$ control questions
+and $u$ switch questions costs at least $3q+u$ raw probes.
+The simulation can be made on all logical inputs by placing
+the logical control value at the last tested bit of its
+triple. Any unfinished triple can be completed either way.
+Up to the first completed triple all six logical controls
+are still relevant for any fixed switch values.
+
+If at most one switch has been asked at the first control
+question, answer that switch zero. The possible tables include
+$f_0$ and one of $f_1,f_2$. At least one has odd count on
+the chosen low face. Fixing the remaining switches accordingly
+requires six control questions on some path, by the parity
+test above. This costs at least $18$, and at least $19$ if
+one switch was asked first. In the unrestricted game, if
+both switches come first, set them to zero. Table $f_0$
+requires five controls since a tree of depth at most four
+cannot have an odd count on any of the low faces, even by
+restriction. Thus $D(G)\ge17$.
+
+In the second game the two switches cannot both be asked
+before the first logical control if the first switch was
+answered zero. A description for the second test could not
+pin the first switch by nonadjacency, or the second by
+relevance. It could not make any triple constant either.
+Put the bits of each triple on the diagonal, equal to a
+common bit for that triple. Any live increasing restriction
+of a triple still gives that bit. The proposed description
+would give the original logical function, which depends on
+the first switch, whereas the actual function ignores it.
+
+It remains to exclude a depth-$18$ strategy beginning with
+a logical control before either switch. On its low face
+fix both switches. Paths with at most five control questions
+contribute an even number of accepted control words, since
+at least one bit is free. Paths using all six controls
+cannot have tested a switch anywhere, by $3q+u\le18$.
+Their contribution is therefore the same for every switch
+setting. This would force equal parities in the chosen
+column of the table, a contradiction.
+\end{proof}
+
+\subsection{Disjoint substitution}
+
+Let $U=H(R_1,\ldots,R_a)$ on disjoint blocks. Take the functions
+increasing with all slots and all block positions relevant.
+Two positions in different blocks can interact only if
+their slots interact in $H$. Within a block only its own
+interactions can occur. This follows by fixing everything
+but the two bits. Conversely an interaction of slots lifts to
+any pair across the corresponding blocks. Place the chosen
+bits in pivotal contexts in their respective blocks. For a
+pair in one block use a pivotal context in $H$.
+
+At a raw restriction $\pi$, identify all bits of each block
+with a single logical variable for that block. A live
+restricted block gives the identity on the diagonal, and
+a constant one gives its value. Thus the diagonal of $U_\pi$
+is $H$ with just the determined slots pinned.
+If $U_\pi=U_\rho$, the diagonals are equal. In every slot
+$i$ relevant to this common diagonal,
+\begin{equation}\label{eq:equality}
+              (R_i)_{\pi_i}=(R_i)_{\rho_i}
+\end{equation}
+on the whole block. Indeed put the other blocks on their
+diagonals at a pivotal context for $i$. The map on the
+$i$th output is the identity in both cases. Positions
+irrelevant to the diagonal cannot matter physically, since
+the other live blocks independently realize both values.
+
+\begin{lemma}\label{le:power}
+Let $G^{\circ t}$ be the full $t$-level disjoint composition
+of the gate in Lemma~\ref{le:gate}. Then
+\[
+          D(G^{\circ t})=17^t,\qquad d_*(G^{\circ t})=19^t .
+\]
+\end{lemma}
+\begin{proof}
+The usual simulation of the two optimal trees gives both
+upper bounds. To check the second, suppose a block is
+currently being evaluated. Use the description that
+permits its logical test. For each of its pinned slots
+choose a certificate forcing the specified value inside
+the corresponding block. These pins are all on neighbors
+of the current raw test by the lifting of interactions.
+Add the local description for that test inside the block.
+This represents the actual residual, since completed blocks
+have already supplied their values and the logical
+description agrees as a function of \emph{all} slots.
+This argument also works when the values in a description
+differ from the values on the path.
+
+For the reverse inequalities suppose an outer function
+has required depth at least $p$ and each inner function
+at least $q$ in the game in question. Run a local depth
+adversary in each relevant live block. Until both answers
+would determine the block, keep it live. If depth at
+least two is still required, some live child carries the
+remaining lower bound. When both children are constant
+at a relevant test, the bit determines the block and either
+output can be given. Count a logical question now and let
+the outer adversary supply its answer. At least $q$ local
+probes have been made, including that question. There is
+no need to query a block that has become irrelevant.
+
+For $d_*$ we must check that each simulated question is
+permitted. At a physical test in a relevant block, a
+permitting description gives one for the local test by
+\eqref{eq:equality}. At the last test the diagonal of
+the description also permits the logical question.
+It can have made constant only slots touched by its
+pins. Any such other slot is a neighbor of the current
+one. The current slot is still relevant immediately
+before the question and cannot be pinned. Thus $p$
+distinct blocks must finish, at a cost of at least $pq$,
+regardless of interleaving. Apply the two comparisons
+inductively.
+\end{proof}
+
+\section{Allowing several cliques}\label{sec:several}
+
+One difficulty with using Lemma~\ref{le:power} is that
+a description on $k$ cliques need not be local to the next
+test. We arrange that all $k$ cliques are needed inside a
+particular live block. This forces a neighbor condition one
+level up. We must also ensure a cost has already been paid
+inside the block.
+
+\begin{lemma}[Delayed choice]\label{le:delay}
+Let $k\ge1$ and let $B$ be an increasing function on $N_B$
+relevant bits, with $D(B)\le D_B$. Write $b=1+D_B$.
+For $t\ge1$, put $L=b\,19^t$. If $M_{k-1}(B)\ge L$,
+there is an increasing $F$ satisfying
+\begin{equation}\label{eq:params}
+ M_k(F)\ge L,\qquad D(F)\le D=2b\,17^t,\qquad
+ N=20^t(b+1)(1+N_B)
+\end{equation}
+with $N$ relevant bits.
+\end{lemma}
+\begin{proof}
+Use a selector $R$ with $b+1$ controls and $b+1$ disjoint
+copies of $B$. With zero controls high give zero, with
+one control high give the corresponding copy, and with
+at least two give one. This is increasing and has depth
+at most $b+1+D_B=2b$. Substitute disjoint copies of $R$
+in all slots of $H=G^{\circ t}$ to get $F$. All bits are
+relevant by pivotal contexts. The depth and dimension
+bounds follow.
+
+\smallskip
+\noindent\emph{Local play.}
+While fewer than $L$ tests have been made in total, answer
+the first $b$ probes to each $R$ by zero, even probes to
+its data bits. Each such probe can spoil only one of the
+$b+1$ addresses. After these $b$ probes choose an address
+with an untouched control and an untouched copy of $B$.
+Privately set the controls to select that copy and set
+the rest of the exterior consistently with the past.
+Give those answers when needed. Use the $M_{k-1}$ adversary
+inside the selected $B$. Probes that have no effect on
+its current function can be answered arbitrarily. The
+selector stays live during the initial probes and as
+long as this chosen copy stays live.
+
+Count a logical question, called a commitment, only at
+the first live state of the \emph{selected copy} having
+no exact description on $k-1$ cliques. This rule starts
+after the initial $b$ probes. An earlier failure of such
+a description for $R$ is ignored. For example, the first
+zero control can already destroy a description using no
+pins. Before the total budget is reached, the adversary
+inside $B$ prevents its determination without this event.
+Thus any uncommitted selector is still live.
+
+At commitment the physical residual of $R$ cannot have
+a description on $k-1$ cliques either. Otherwise fix
+the exterior of the selected copy to the privately chosen
+values, in the inputs of both functions being compared.
+The actual result is the remaining $B$, still live, so
+the competing function must also select that same copy.
+Its local pins and the intersections of the cliques with
+that copy give the forbidden description.
+
+\smallskip
+\noindent\emph{Logical play.}
+After a commitment we choose a logical answer and fix any
+consistent physical completion realizing it. Supply those
+answers later as required. The remaining logical function
+is $H$ with all commitments pinned to their chosen values.
+It is the actual diagonal function further restricted by
+the commitments, since uncommitted slots are live and
+determined slots agree with their chosen outputs. Thus
+a live logical position implies a live physical position.
+At a commitment to an irrelevant slot we may give any
+answer. Such a slot is ignored in the logical game.
+
+Consider a commitment in a logically relevant slot $i$.
+This is an internal position of any exact physical strategy.
+Take any description of the actual physical residual on
+$k$ cliques. The slot $i$ is relevant to the actual
+diagonal, since it is relevant even after further
+restriction. By~\eqref{eq:equality} the description
+represents the local residual of $R$ in that block.
+Every one of the $k$ cliques must meet the block. Hence
+the description touches only $i$ and neighbors of $i$
+in $H$.
+
+We next verify that this gives an allowed description
+in the $d_*$ game on $H$. Some previously committed
+slots may still be physically live. First take the
+diagonal of the description, pinning the slots it
+makes constant. It pins only touched slots and agrees
+with the actual diagonal. Now also pin the previously
+committed slots which are relevant in this diagonal,
+using their chosen values. Irrelevant slots need no
+pins. Every additional slot was touched by the description.
+Indeed at its commitment the block residual differed
+from its original function, which itself has an empty
+description. It had therefore lost a relevant bit, and
+this bit cannot return on further restriction. If the
+slot is still relevant to the diagonal,
+\eqref{eq:equality} forces the description to have
+changed that block as well. These arguments use equality
+on the full cube, including overwritten positions.
+The resulting pins describe the logical function
+immediately before the question. They avoid $i$ by
+relevance and use only its neighbors.
+
+We can therefore choose the answer by the $d_*$ adversary
+for $H$. If play ended with fewer than $L$ probes and
+no violation, fewer than $19^t$ relevant logical questions
+could have occurred. Indeed each used a different selector
+and at least $b$ actual probes there. By
+Lemma~\ref{le:power} the logical and hence physical position
+would still be live. This is impossible for an exact leaf.
+The argument also covers the point just after a probe creates
+the need for a commitment, since the relevant slot then
+still has both outputs.
+\end{proof}
+
+For each $k,t\ge1$ construct $F_{k,t}$ as follows. For
+$k=1$ take $B$ to be AND on two bits, $N_B=D_B=2$.
+It has $M_0(B)=\infty$, since a first answer one leaves
+a live literal different from the original function.
+For $k>1$ use $F_{k-1,40t}$ as $B$ with its stated bound
+$D_B$. The induction is valid since
+\[
+  \frac{M_{k-1}(B)}{D_B}\ \ge\
+  \frac12\left(\frac{19}{17}\right)^{40t}
+             \ \ge\ 2\cdot19^t ,
+\]
+using $19^{40}\ge 4\cdot19\cdot17^{40}$.
+Thus~\eqref{eq:params} holds with
+\begin{equation}\label{eq:gap}
+     \frac{L}{D}=\frac12(19/17)^t,\qquad
+                     \log N=O_k(t).
+\end{equation}
+The second statement follows by induction using the formulas
+for $N,D$ and $D_B\le N_B$.
+
+\begin{remark}
+Even one clique suffices for exact descriptions if no
+bound is imposed on the size of the tree for these examples.
+Here are details of that qualification. For $G$, the second
+strategy in Lemma~\ref{le:gate} has a description at each
+internal node whose pins together with the next test form a
+clique. The same is true at the selector gate before substituting
+its data functions. Read the controls, then the selected bit
+if needed. The controls interact pairwise by setting the two
+corresponding data bits low and the other controls low.
+Each control interacts with each data position, by enabling
+its own address or by making another address the unique high
+control before this one is tested. This property of a strategy
+is preserved by disjoint substitution. Use the upper-bound
+construction of Lemma~\ref{le:power}, choosing minimal
+certificates inside blocks used as pins. These certificates
+are cliques and the necessary cross edges lift. AND on two
+bits also has the property. This proves the assertion
+inductively.
+\end{remark}
+
+\section{Stopped paths under the uniform law}\label{sec:uniform}
+
+A long worst-case path need not have appreciable uniform mass.
+Also, two distinct functions could disagree on just one very
+unlikely word. We deal with the two issues separately. The
+constants below are absolute and are not optimized.
+
+Take $F$ on $N$ relevant bits with $D(F)\le D$ and
+$M_k(F)\ge L\ge 4(C+1)D$, with $D\ge1$ and $C\ge1$.
+Substitute disjoint majorities of length
+$J=2m+1$ to obtain $f$, where $m$ is a sufficiently large
+multiple of $2048$. Then
+\begin{equation}\label{eq:pad}
+       n=NJ,\qquad s=2^{DJ},\qquad n\le s .
+\end{equation}
+Indeed $N\le 2^D-1$ by counting internal nodes, and
+$J\le 2^{J-1}$. A depth-$D$ tree for $F$ with the
+majorities written out has depth at most $DJ$.
+
+\subsection{A change of measure}
+
+In an ordinary tree first suppress repeated questions on
+each path, retaining the forced continuations. This cannot
+increase leaf count. A surviving node corresponds to an
+original node with the same input event and residual, and
+incomparability is preserved. In a plan instead let every
+edge have half the mass of its parent. Supply independent
+fair answers at repeats and keep the first answer in the
+history of actual pins. They will be used to describe
+the \emph{true} residual; in particular a second question
+about an overwritten bit cannot change that residual.
+
+Each raw block receives a stream of answers in the order
+of fresh queries there. Call the actual raw history $\pi$.
+Mark a block at its $m$th fresh question. At that time
+choose its logical value by the $M_k$ adversary, using any
+answer at irrelevant logical positions. These choices
+determine logical pins $\lambda$. Use a fixed deterministic
+adversary. Stop the analysis at the first of the following
+events:
+\begin{enumerate}
+\item the logical residual is live and
+$F_\lambda\notin\Rep_k(F)$,
+\item a leaf is reached,
+\item $L$ marks have been made or depth $mL$ is reached.
+\end{enumerate}
+Give priority to the last cutoff and then to a leaf in
+ties. The resulting frontier meets each path exactly once.
+A leaf reached before the last cutoff has a live logical
+residual. A path reaching the last cutoff has depth at
+least $mL$.
+
+\begin{lemma}\label{le:walk}
+There is a set of stopped histories of total fair mass
+at least $\alpha^L$ for an absolute $\alpha>0$, with the
+properties below. Replace ones by $+1$ and zeros by $-1$,
+and let $S_j$ be the partial sums in any one block.
+Only observed prefixes are considered.
+\begin{enumerate}
+\item For $j\le m$ one has $|S_j|<2\sqrt m$.
+\item After a mark let $v\in\{-1,1\}$ be its chosen sign.
+Then $v S_j\ge-3\sqrt m$ for $j\ge m$, and $v S_j>0$
+for $j\ge 3m/2$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Use a different random experiment up to the stopping time.
+On the first $m$ probes in a block take
+\[
+ A=\cl{2\sqrt m},\quad
+ h(z)=\cos(\pi z/(2A)),\quad \gamma=\cos(\pi/(2A)).
+\]
+From partial sum $z$ take the two transitions with probabilities
+$h(z\pm1)/(2\gamma h(z))$. They sum to one, and the walk
+stays in $|z|<A$. The likelihood ratio of a prefix of length
+$j$ to the fair prefix is $h(S_j)\gamma^{-j}$, by cancellation.
+Over all these parts of streams the product is at most
+$\gamma^{-mL}\le\exp(O(L))$, since
+$\log(1/\gamma)=O(1/m)$.
+
+At a mark the direction is known. Take the remaining
+$m+1$ fair answers conditionally on the following event.
+Partition the next $m$ answers into $2048$ chunks of
+$u=m/2048$ bits. In each chunk require a sum in the
+prescribed direction of at least $\sqrt u/2$, with all
+within-chunk partial sums of absolute value at most
+$8\sqrt u$. Leave the last bit unrestricted.
+For a fair chunk sum $S$, expansion gives $\ee S^2=u$
+and $\ee S^4=3u^2-2u$. Cauchy--Schwarz applied on
+$\{S^2\ge u/4\}$ gives probability at least $3/16$
+for this event and symmetry gives $3/32$ for one
+direction. The partial-sum condition fails with probability
+at most $1/64$. Indeed, stopping at a first excessive
+partial sum, the conditional mean square of the final sum
+is at least the square at the stop. The event for the
+whole suffix therefore has probability at least
+$(5/64)^{2048}$. This gives the second assertion of the
+lemma. No completed chunk loses ground in the prescribed
+direction, the next partial chunk can lose at most
+$8\sqrt u$, and the first $1024$ chunks have gained at
+least $512\sqrt u$. These bounds also allow for the
+last bit.
+
+For a particular stopped history multiply conditional
+answer probabilities along the path. Within a suffix
+after a mark their ratio to fair probabilities is the
+ratio for just the exposed prefix of the conditioned suffix.
+It is at most $(64/5)^{2048}$ since the conditioning
+event has at least the reciprocal probability. This holds
+with arbitrary interleaving. Given the past at the mark,
+the suffix is drawn afresh, and the choices of which
+questions to ask on a specified path add no likelihood
+factor. Auxiliary coins at repeats also contribute ratio
+one. There are at most $L$ marked streams. Consequently
+the total ratio at any stopped history is at most
+$\exp(O(L))$. The support of the experiment has the
+claimed fair mass.
+\end{proof}
+
+\subsection{From approximation to exact logical restrictions}
+
+Fix any stopped history from Lemma~\ref{le:walk}.
+All probabilities in the next two lemmas are for
+\emph{fresh fair input} $X$ on the whole cube, with
+the specified overwrites. They are not conditional
+probabilities given the walk event. Write $U_i$ for
+the majority in block $i$ after the actual pins $\pi$,
+and $V_i$ for its majority using another assignment $\rho$
+on the \emph{same} $X$. For a pinning $\lambda$ of logical
+bits, $\lambda(z)$ denotes the logical vector obtained by
+overwriting $z$.
+
+\begin{lemma}\label{le:couple}
+There are constants $p,\beta\in(0,1)$, with $\beta\le p$,
+such that for every logical input $z$ and each position $i$,
+\[
+          \Prb[U_i=\lambda(z)_i]\ge p.
+\]
+For any choice of $\rho$ there is a logical pinning $\sigma$
+using only blocks touched by $\rho$, such that simultaneously
+for all $z$ and each $i$,
+\[
+ \Prb[(U_i,V_i)=(\lambda(z)_i,\sigma(z)_i)]\ge\beta .
+\]
+\end{lemma}
+\begin{proof}
+Suppose $j$ bits of a block have been read. If $j\le 3m/2$,
+ask the remaining fresh bits to have signed sum between
+$4\sqrt m$ and $5\sqrt m$ in the desired direction.
+Either value can be requested before a mark, and thereafter
+we request only its prescribed value. The bounds of
+Lemma~\ref{le:walk} ensure success. This experiment has
+probability bounded below by a positive constant. For
+completeness, for any fixed $0<u<v$ and any number
+$q\in[m/2,2m+1]$ of fair signs, the probability of
+a sum in $[u\sqrt m,v\sqrt m]$ has a positive lower
+bound for all large $m$. Each allowed sum of the
+correct parity has probability
+$2^{-q}\binom q{(q+s')/2}=\Theta_{u,v}(m^{-1/2})$
+by Stirling's formula for $s'=O_{u,v}(\sqrt m)$.
+There are $\Theta_{u,v}(\sqrt m)$ such sums.
+If $j>3m/2$, a nonnegative sum of magnitude at most
+$5\sqrt m$ in the prescribed direction suffices, with
+constant probability by symmetry and the second moment.
+This includes the case where all bits have been read.
+These arguments give $p$.
+
+For a marked block touched by $\rho$, choose the more
+likely $V_i$ conditional on the prescribed $U_i$ and pin
+this value in $\sigma$. The pair has probability at least
+$p/2$. If the block is marked but untouched by $\rho$,
+keep it free in $\sigma$. Indeed in the preceding
+experiment the sum on the remaining positions has magnitude
+at most $5\sqrt m$. The original random bits on the
+$j\ge m$ positions overwritten by $\pi$ are independent
+of this experiment. Have them sum to between $6\sqrt m$
+and $7\sqrt m$ in either direction desired for $V_i$.
+This gives both required pairs with uniformly positive
+probabilities.
+
+Finally suppose the block is unmarked. Choose a most likely
+$V_i$ for each value of $U_i$. These choices can be taken
+nondecreasing, since the two bits are increasing functions
+of independent coordinates. In detail, their covariance
+is nonnegative by induction, conditioning on the last bit.
+The conditional covariances are nonnegative and the two
+conditional means are nondecreasing in the last bit.
+Thus $\Prb[V_i=1\mid U_i=b]$ is nondecreasing in $b$.
+A nondecreasing choice on the two points is the identity
+or a constant. In the latter case pin the constant in
+$\sigma$. If $V_i$ is untouched by $\rho$, it is fair,
+so the identity is possible and is used. Each desired
+pair has probability at least $p/2$. Take a common lower
+bound over these cases.
+\end{proof}
+
+\begin{lemma}\label{le:distance}
+If $F_\lambda$ is live, both labels of $f_\pi$ have mass at
+least $p^D$. If in addition $F_\lambda\notin\Rep_k(F)$,
+then
+\[
+               \dist(f_\pi,\overline\Rep_k(f))
+                          \ge \beta^{2D}.
+\]
+\end{lemma}
+\begin{proof}
+Use a fixed depth-$D$ comparison tree for $F$.
+For a desired label take an input $\lambda(z)$ giving
+it. It suffices to match the $U_i$ along the comparison
+path, on at most $D$ blocks. Independence across fresh
+blocks gives the first bound.
+
+If the pins of $\rho$ are covered by $k$ cliques then so
+are the pins of $\sigma$ from Lemma~\ref{le:couple},
+by projection of inter-block interactions. Take a $z$
+at which $F_\lambda$ differs from $F_\sigma$.
+Match the pairs of the lemma on the union of the comparison
+paths for $\lambda(z)$ and $\sigma(z)$. This uses at most
+$2D$ blocks, regardless of $N$. On this event $f_\pi$ and
+$f_\rho$ differ. Its probability is at least $\beta^{2D}$.
+For constants use the first assertion.
+\end{proof}
+
+\section{Consequences for trees and plans}\label{sec:finish}
+
+\begin{proof}[Proof of Theorem~\ref{th:bad}]
+We first keep the parameters in Section~\ref{sec:uniform}
+and write
+\[
+ r=\beta^{2D},\qquad
+ c=\min\{\alpha p/4,\alpha\beta^2/16\},\qquad
+ \xi_0=c^L.
+\]
+In an ordinary tree with at most $s^C$ leaves, after repeated
+tests have been pruned, the mass reaching depth $mL$ is at most
+\begin{equation}\label{eq:depth}
+      s^C 2^{-mL}
+      \le 2^{-mL/4}\le\alpha^L/4 .
+\end{equation}
+Indeed $2m+1\le3m$ and $L\ge4(C+1)D$. Take $m$ sufficiently
+large, independently of $N$. The same estimate applies to
+plans with the stated leaf bound, using fair auxiliary answers
+and counting \emph{every} plan test in depth.
+
+For an ordinary tree of error at most $\xi_0$, use the
+frontier of Section~\ref{sec:uniform}. By
+Lemma~\ref{le:distance}, leaves in the support of the walk
+reached before the depth cutoff have total mass at most
+$\xi_0/p^D\le\alpha^L/4$. Each such leaf incurs at least
+$p^D$ conditional error on its full input event. At least
+$\alpha^L/2$ mass is therefore at internal frontier nodes
+where $\dist(f_\pi,\overline\Rep_k(f))\ge r$.
+Discard those of these nodes at which
+$\dist(f_\pi,h_\pi)>r/2$. Since the nodes are incomparable,
+the discarded mass is at most $2\xi_0/r\le\alpha^L/8$.
+At the remaining nodes both distances to the permitted
+functions are at least $r/2$ by the triangle inequality.
+Their weighted minimum thus sums to at least
+$\alpha^L r/8\ge\xi_0$. This gives the three claimed bounds,
+also on the corresponding nodes of the original tree.
+
+For a plan let $u_v$ be $f$ with the first answers on the
+path to $v$ overwritten. For a test $i$ at $v$,
+$u_{vb}=(u_v)_{i=b}$ also at repeats. Put
+$\Delta_v=\dist(u_v,g_v)$. Then
+\[
+    \frac12\sum_b\Delta_{vb}
+       \le \Delta_v+
+        \frac12\sum_b\dist((g_v)_{i=b},g_{vb}).
+\]
+This follows by the triangle inequality and averaging
+the two restricted distances between $u_v$ and $g_v$.
+Since the root discrepancy is included, the total cost
+in~\eqref{eq:cost} bounds the weighted sum of discrepancies
+on any frontier meeting each path exactly once.
+A single constant leaf uses its direct loss. Apply the
+frontier above. On the specified support before the cutoff,
+a leaf has discrepancy at least $p^D$ and an internal stop
+has discrepancy at least $r$. By~\eqref{eq:depth} their
+mass is at least $3\alpha^L/4$. This proves the cost bound.
+
+Take $F=F_{k,t}$, and round $m=(39/34)^t$ up to the next
+multiple of $2048$. With $k$ fixed and $t\to\infty$,
+\eqref{eq:gap} gives $L\ge4(C+1)D$ eventually for every
+fixed $C$. By~\eqref{eq:params} and~\eqref{eq:pad},
+\[
+ \frac{m}{\log N}\longrightarrow\infty,\qquad
+ \frac{L}{\log s}=O((38/39)^t),\qquad
+ \frac{N}{\log s}=\Omega((40/39)^t).
+\]
+Thus $\xi=\xi_0$ works and the exact learner applies to the
+majority groups. The logical function depends on every group.
+For the alternative take $m$ at least $2^{L^2}$, increasing
+it further if needed for $m/\log N\to\infty$. Then $1/\log s$
+is eventually smaller than $\xi_0$. Using this smaller
+parameter as both the error bound and the discrepancy
+threshold proves the last assertion.
+\end{proof}
+
+\begin{corollary}\label{co:growing}
+In the first sequence of Theorem~\ref{th:bad} one can
+instead allow $k=\Omega(\log\log\log s)$ cliques.
+\end{corollary}
+\begin{proof}
+Take $k=\fl{t/64}$ for $t\ge64$. In the recurrence defining
+$F_{k,t}$, the exponents of the successive gates are
+$t,40t,\ldots,40^{k-1}t$. Thus $\log D=O(t40^k)$ and
+$\log N=O(kt40^k)$ by~\eqref{eq:params}. To see the second
+bound, each of the $k$ stages adds $O(t40^k)$ to the
+logarithm of the number of bits, including its factor $b+1$.
+Since $40^{1/64}<39/34$, the same $m$ still satisfies
+$m/\log N\to\infty$. The other estimates of the proof are
+uniform in $k$. Finally
+$\log\log\log s=O(k+\log t)=O(k)$, as claimed.
+\end{proof}
+
+This gives a distinction even inside the class of
+Corollary~\ref{co:main}. On the large examples the loss
+comes from a restriction on the \emph{intermediate
+descriptions}. The true count vectors can serve a purpose
+that no such collection of restrictions serves under the
+given budget.
+
+\section{Checks and open questions}\label{sec:checks}
+
+We describe finite checks of the constructions. All bounds
+above follow from the arguments and, in
+Lemma~\ref{le:gate}, the small tables and codes specified
+in the text.
+
+\subsection{The learner}
+
+For five bits we used all $7{,}581$ increasing truth tables.
+One way to generate the tables on $n+1$ bits is to take
+all ordered pairs of tables on $n$ bits with the first
+pointwise below the second, starting from the two constants
+on zero bits. We used the minimum leaf count for $s$,
+computed independently by minimizing the sum of the two
+smaller prices over choices of the first test, with price one
+at a constant. The algorithm received membership access only.
+All $242{,}592$ predictions were correct. The largest number of
+stored assignments in one pass was $51$, and at most three
+passes were needed. We counted $125{,}956$ output leaves.
+The work on rejected trees was included separately when
+checking the number of allocated nodes.
+
+For a larger test, use two control groups and two data groups
+of five bits each. Replace each group by its majority.
+No high control gives zero, exactly one gives the associated
+data value, and two give one. We used a comparison bound
+of $20^3$ leaves from the two control scans and at most
+one data scan. The learner wrote $42{,}200$ leaves, with
+the two corners at every leaf giving the same correct
+answer. This illustrates the difference between the
+comparison budget and the size of a fully expanded output.
+An example on three interlaced four-bit groups,
+with counts $u,v,w$, uses the rule
+\[
+    (u\ge2\land v\ge3)\ \lor\
+    (u\ge3\land v\ge2)\ \lor\
+    (u\ge2\land w\ge2).
+\]
+With one additional irrelevant input and $s=2^{12}$ the learner
+gave $828$ leaves. An independent test of the inequalities
+for scans and mergers used all $8{,}178$ nonempty threshold
+sets through size twelve, with $81{,}858$ ordered splits
+into two positive sizes. The constituent thresholds were
+obtained by enumerating possible allocations for each sign.
+
+\subsection{The obstruction}
+
+On the four tables in Lemma~\ref{le:gate}, minimizing one
+plus the maximum of the child depths over possible tests
+gave first-test masks $8,55,2,53$ for depth five. They
+agree with the even entries in the six low faces. Expanding
+the upper certificates with the two switches and the six
+triples gave a depth-$17$ tree with $1{,}078$ leaves. Of
+the $2^{20}$ words it accepted $54{,}464$, also obtained
+by summing $7^{6-|z|} f_j(z)$ over the four $j$ and the
+$64$ logical control vectors $z$, where $|z|$ counts ones.
+The seven choices are the physical words giving zero in
+an AND of three. For the selector in the first stage
+of Lemma~\ref{le:delay}, all $299$ possible sets of at
+most three initial zero answers left an intact address.
+For a five-bit majority, all $34{,}263$ ordered pairs
+of overwrites with the first residual live satisfied
+the conditional choice calculation in
+Lemma~\ref{le:couple}.
+
+Lean~4 checks selected steps. They include the six-bit
+truth-table identities and upper certificates, the
+leaf-count comparison for a trace of reserve updates,
+the weighted sum inequality for disjoint group mergers,
+identities for partially committed blocks and the
+frontier inequality with repeated tests. The probabilistic
+change of measure, the construction of the adversaries
+and the end-to-end learning theorem use the written proofs.
+
+The remaining issue for learning is to avoid a search
+that is too large when there are many low-reserve
+groups. In particular, one cannot simply deduce a
+polynomial bound from the number of singleton groups.
+For the negative result we do not know whether arbitrary
+clique descriptions admit a comparable obstruction at
+\emph{fixed} positive error and discrepancy. Neither
+question is settled by the finite tests.
+
+\clearpage
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{gates}
+N.~Abdul-Hadi. Proper learning of monotone decision trees
+via read-once formulas.
+\href{https://github.com/nazeeh111/open-mathematics/blob/04a532f0e39eddea3f692f95f9e1422062f3d32d/problems/23-decision-tree-learning/gate-rank/monotone.pdf}{Preprint, 2026}.
+
+\bibitem{restrictions}
+N.~Abdul-Hadi. Forgetting tests in monotone decision tree learning.
+\href{https://github.com/nazeeh111/open-mathematics/blob/23adc533153865c2ae5d2faf4be4be32f7b9ae70/problems/23-decision-tree-learning/gate-rank/restrictions.pdf}{Preprint, 2026}.
+
+\bibitem{faces}
+N.~Abdul-Hadi. Choosing restrictions for learning monotone
+decision trees.
+\href{https://github.com/nazeeh111/open-mathematics/blob/f6cc0efcab2c4d58506427e12d5586ac92aa8fda/problems/23-decision-tree-learning/gate-rank/faces.pdf}{Preprint, 2026}.
+
+\bibitem{cert}
+N.~Abdul-Hadi. Learning monotone decision trees from
+partial certificate lists.
+\href{https://github.com/nazeeh111/open-mathematics/blob/7ad45fbb7768642850b8fb72f3b6d4dd3a9688bb/problems/23-decision-tree-learning/gate-rank/certificates.pdf}{Preprint, 2026}.
+
+\bibitem{bwy}
+E.~Blais, A.~Weinstein and Y.~Yoshida.
+Partially symmetric functions are efficiently isomorphism testable.
+\emph{SIAM J. Comput.} \textbf{44} (2015), 411--432.
+\doi{10.1137/140971877}.
+
+\bibitem{bhhk}
+N.~H.~Bshouty, T.~R.~Hancock, L.~Hellerstein and M.~Karpinski.
+An algorithm to learn read-once threshold formulas, and transformations
+between learning models.
+\emph{Comput. Complexity} \textbf{4} (1994), 37--61.
+\doi{10.1007/BF01205054}.
+
+\bibitem{blqt}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Properly learning decision trees in almost polynomial time.
+\emph{FOCS 2021}, 920--929.
+\ax{2109.00637}.
+
+\bibitem{problem}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Open problem: Properly learning decision trees in polynomial time?
+\emph{COLT 2022}, \href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{PMLR \textbf{178}}, 5619--5623.
+
+\bibitem{dm}
+Y.~Dahiya and M.~Mahajan.
+On (simple) decision tree rank.
+\emph{Theoret. Comput. Sci.} \textbf{978} (2023), 114177.
+\ax{2209.12877}.
+
+\bibitem{games}
+S.~Kurz and D.~Samaniego.
+Simple games with minimum.
+Preprint, 2025. \ax{2501.18966}.
+
+\bibitem{os}
+R.~O'Donnell and R.~A.~Servedio.
+Learning monotone decision trees in polynomial time.
+\emph{SIAM J. Comput.} \textbf{37} (2007), 827--844.
+\doi{10.1137/060669309}.
+
+\bibitem{wang}
+M.~Wang. The cost of returning a decision tree under the uniform
+distribution.
+\href{https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf}{Preprint, revision of 15 December 2026}.
+
+\end{thebibliography}
+\end{document}

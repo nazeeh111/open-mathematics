@@ -10,6 +10,7 @@ from distant import _compact
 from equality import decide as at_equality
 from grid_kernel import best_k
 from mixed_strip import Budget, SearchLimit
+from multiples import bounds as multiple_bounds
 from one_change import bounds as change_bounds
 from packet_bounds import bounds as packet_bounds, edge_grids, four_grids, level_grids
 from pass_bounds import optimum_plan as pass_plan, upper as pass_upper
@@ -88,6 +89,12 @@ def decide(A, B, u, v, n, *, exhaustive=False):
     if two_turns(W, H, a, b) is not None:
         return True  # the footprint test already checked the area floor
     ub, plan = change_bounds(A, B, u, v)
+    if plan is not None:
+        if n > ub:
+            return False
+        if n <= plan.count:
+            return True
+    ub, plan = multiple_bounds(A, B, u, v)
     if plan is not None:
         if n > ub:
             return False
