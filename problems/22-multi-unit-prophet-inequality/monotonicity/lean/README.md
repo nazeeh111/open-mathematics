@@ -117,6 +117,10 @@ Import `Prophet58.QuartComplete`. The [direct statements](../../four-choice-kern
 * [RebateSpace](Prophet58/RebateSpace.lean) and [RebateTime](Prophet58/RebateTime.lean) control interpolation. [RebateMove](Prophet58/RebateMove.lean) handles transitions, [RebateCost](Prophet58/RebateCost.lean) bounds the terminal cost and [RebatePool](Prophet58/RebatePool.lean) charges the forced visits.
 * [RebateFinish](Prophet58/RebateFinish.lean) gives the long-horizon comparison. [QuartData](Prophet58/QuartData.lean) and [RebateData](Prophet58/RebateData.lean) check the finite and interpolation data in the kernel.
 
+## Saving both selections
+
+[TurnRoot](Prophet58/TurnRoot.lean) bounds a signed terminal payment for all calibrated policies. [TurnTilt](Prophet58/TurnTilt.lean) applies the two integer tables. [TurnEvent](Prophet58/TurnEvent.lean) proves persistence of the event when any rejection is removed. [TurnComplete](Prophet58/TurnComplete.lean) proves strict decrease of the original ratio and rules out matching the two terminal probabilities. See the [standalone application](../../adjacent-optimizers/anc/Check.lean), its [41 reports](../../adjacent-optimizers/verified/lean.txt) and the [verification scope](../../adjacent-optimizers/review.md).
+
 ## Conditional deletion of a rejection
 
 [RankTrace](Prophet58/RankTrace.lean) defines a word, deletion by reverse rank, the posterior mass vector and the expectation on paths. [RankMass](Prophet58/RankMass.lean) proves normalization. [RankLower](Prophet58/RankLower.lean) proves a common lower bound for every price test. [RankFloor](Prophet58/RankFloor.lean) and [RankRate](Prophet58/RankRate.lean) prove lower and upper bounds for total variation.

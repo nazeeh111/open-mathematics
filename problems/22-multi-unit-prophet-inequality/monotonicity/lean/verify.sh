@@ -101,6 +101,10 @@ done
 for s in flow repair moves integral replay words series controls; do
   python3 -I -B "../../rejection-rank/anc/$s.py" | cmp - "../../rejection-rank/verified/$s.txt"
 done
+for s in proof forward controls; do
+  python3 -I -B "../../adjacent-optimizers/anc/$s.py" | cmp - "../../adjacent-optimizers/verified/$s.txt"
+done
+python3 -I -B "../../adjacent-optimizers/anc/encode.py" Prophet58 | cmp - "../../adjacent-optimizers/verified/encode.txt"
 lake build
 lake env lean --version
 python3 -I -B - <<'PY'

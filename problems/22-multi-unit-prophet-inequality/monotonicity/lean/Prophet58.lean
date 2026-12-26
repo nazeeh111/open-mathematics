@@ -33,6 +33,7 @@ import Prophet58.BoundaryUnique
 import Prophet58.DilationLimit
 import Prophet58.SkewFinal
 import Prophet58.RankComplete
+import Prophet58.TurnComplete
 import Prophet58.MomentComplete
 import Prophet58.AffineComplete
 import Prophet58.HeatComplete
@@ -121,6 +122,8 @@ Formal components of the adjacent comparison.
   'IID.skew_reduction' gives an equivalent finite comparison.
 * 'Rank.coupling' proves a simultaneous comparison on deletion ranks.
   'Rank.improvement' gives strict gain when the scale is at least 25.
+* 'Turn.comparison' gives strict decrease and rules out coupling the
+  two calibrated terminal probabilities by deleting one rejection.
 * 'IID.moment_loss' and 'IID.moment_seeded' give a strict loss
   bound when both budgets are at least four. 'IID.dual_every_law'
   proves the shared correction with the same tree for all laws.

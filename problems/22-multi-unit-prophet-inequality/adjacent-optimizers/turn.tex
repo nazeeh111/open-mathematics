@@ -1,0 +1,541 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={Nazeeh Abdul-Hadi},
+ pdftitle={Stability and deletion of optimal flows in i.i.d. prophet inequalities}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Be}{\operatorname{Beta}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\replay}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/8cfff5677639d6057c7204d241e8e2c80affd692/problems/22-multi-unit-prophet-inequality/#1}{#2}}
+\title[Stability and deletion of optimal prophet flows]{Stability and deletion of optimal flows in i.i.d.\ prophet inequalities}
+\author{Nazeeh Abdul-Hadi}
+\date{December 26, 2026}
+\subjclass[2020]{60G40, 90C27, 90C31, 68V15}
+\keywords{Prophet inequality, multiple stopping, stability, coupling, sensitivity, optimal policy}
+\begin{document}
+\begin{abstract}
+The sharp i.i.d.\ prophet ratio for $k$ selections can be expressed as the best simultaneous quantile coverage of a unit flow. We prove that the optimal edge flow for two selections is unique at every horizon. Its distance from a competing flow is bounded by a constant times the square root of the loss in guarantee. The bound improves to linear precisely when the marginal prices of a compact minimizing law are distinct. We characterize linear stability for arbitrary $k$. We also determine the first failure of coupling adjacent optimal two-choice flows by deleting one rejection. With both path decompositions free, such a coupling exists through $41$ draws and fails at $42$. The obstruction is an increase in the probability of saving both selections for the last two draws. We certify the comparisons and the least simultaneous loss by rational arithmetic, and give a separate proof of the obstruction for calibrated trees in Lean~4.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+An online rule sees independent draws from a known common law $F$ on $[0,\infty)$ of finite positive mean. It may accept at most $k$ draws, each upon observation, with the objective of maximizing the expected sum accepted. Let $V_{k,N}(F)$ be the optimum over measurable rules on prefixes of $N$ draws. Independent private randomization is allowed. Write $P_{k,N}(F)$ for the expected sum of the $k$ largest draws. We study the sharp ratio
+\[
+ v_{k,N}=\inf_F V_{k,N}(F)/P_{k,N}(F),\qquad 1\le k\le N .
+\]
+The infimum is taken separately at each horizon.
+
+For nonnegative observations we may require the rule to fill all $k$ slots. Its decision record is then a word of $k$ selections and $M=N-k$ rejections. A word distribution gives a unit flow on the rectangular graph recording the two remaining budgets. A flow specifies a policy for every law by accepting upper quantiles in the proportions given by its outgoing edges. Its \emph{guarantee} is the minimum coverage ratio over quantile layers, with the endpoint at zero interpreted by continuity. The largest guarantee is $v_{k,N}$~\cite{jmz}. A flow attaining this maximum is called optimal.
+
+Two questions arise. How much can the edge masses change if we relax the required guarantee by a small amount? Can we couple optimal flows at successive horizons by removing one rejection from the longer word? In the coupling we fix only edge probabilities. Both word distributions are free and the choice of rejection can depend on the entire word. The policy derived from the shorter flow still acts online.
+
+\subsection{Main results}
+Let $\gap(A)$ denote the difference between $v_{k,N}$ and the guarantee of a flow $A$. Use the sum of absolute differences over all edges as the distance $\|A-A'\|_1$. The prices below are the marginal values of a slot just after each interior decision, evaluated at a compact minimizing pair as defined in Section~\ref{prices}. There are $kM$ such prices.
+
+\begin{theorem}\label{stable}
+For $1\le k<N$, fix a compact minimizing pair. There is an optimal flow $A_*$ and a finite constant $K$ such that
+\begin{equation}\label{linear}
+ \|A-A_*\|_1\le K\gap(A)\qquad\text{for all flows }A
+\end{equation}
+if and only if all prices are distinct. In that case the optimal flow is unique.
+
+For $k=2$ there is a unique optimal flow even with repeated prices, and
+\begin{equation}\label{sqrt}
+ \|A-A_*\|_1\le K'\sqrt{\gap(A)}\qquad\text{for all flows }A .
+\end{equation}
+If a price repeats, no exponent greater than $1/2$ works in~\eqref{sqrt}. The constants may depend on the budgets.
+\end{theorem}
+
+\begin{theorem}\label{first}
+With two selections, deletion of one rejection couples the optimal edge flows at $N$ and $N-1$ for $3\le N\le41$. It cannot do so at $N=42$. Among horizons $3\le N\le42$, exactly $12,14,37$ have a repeated price. Each has one tied pair.
+\end{theorem}
+
+For the negative assertion put $\pi_N$ equal to the probability that the first $N-2$ decisions are rejections in an optimal flow. We obtain
+\[
+ 0.040312<\pi_{41}<0.040313,\qquad
+ 0.040349<\pi_{42}<0.040350.
+\]
+If the longer word ends in two selections, so does the shorter one. Section~\ref{loss} measures the effect of this obstruction on the guarantees. If both flows may vary, the least possible maximum loss from their respective optima is about $4.386\cdot10^{-9}$.
+
+\begin{theorem}\label{other}
+At $(k,N)=(7,21)$ exact coupling of the two optimal flows fails, since the probability of selecting on the first draw increases with the horizon. At $(5,29)$ there is an exact coupling, but the deletion rank cannot be independent of the word. The unique optimal flows at the four endpoints satisfy~\eqref{linear}.
+\end{theorem}
+
+When $N=k$ the only word consists of selections. In particular the uniqueness assertion for two selections extends to this endpoint. Uniqueness throughout concerns edge masses. Positive flows can admit many decompositions into words.
+
+\subsection{Relation to prior work}
+Jiang, Ma and Zhang~\cite{jmz} give a sharp finite coverage formulation for the multi-unit i.i.d.\ prophet problem. Ma's question, ORd\H{o}s Problem~58~\cite{ordos}, asks for $v_{k,N-1}\ge v_{k,N}$ for all $k<N$. Fang~\cite{fang} compares finite two-choice values with their limit. V\'azquez Velasco~\cite{vv} gives an eventual adjacent comparison for each fixed $2\le k\le10$. A formal proof at two choices appears in~\cite{pair}. The proofs in~\cite{all,reach} give a strictly positive lower bound for adjacent differences at every capacity. The construction in~\cite{rank} deletes one rejection from a Markov realization of an optimal longer flow and strictly improves the longer guarantee. Reaching the shorter optimum is a stronger requirement. Thus neither negative coupling result here contradicts strict monotonicity.
+
+The contacts of the limiting adversary and a reconstruction of its reward levels by contraction appear in~\cite{adversary}. We use the contacts to identify the policy and to estimate its sensitivity. A finite test for exact deletion between two given flows appears in~\cite{deletion}. Its application in~\cite{small} includes the two-choice comparisons at $N=9,10,11$ and an obstruction at eleven draws for deletion rules required to act causally. We recall the unrestricted test and prove it below. The estimates at $(5,29)$ in~\cite{rank} concern the least change from uniform deletion required to retain $v_{5,29}$. Theorem~\ref{other} concerns attainment of $v_{5,28}$.
+
+\section{Flows, compact minimizers and prices}\label{prices}
+
+\subsection{Coverage and cuts}
+A state $(j,b)$ records the remaining slots and rejections. A selection decreases $j$ by one and a rejection decreases $b$ by one. The source is $(k,M)$ and the sink is $(0,0)$. The suffix at either axis is determined. At an interior cell $i=(j,b)$ let $x_i$ be the visit mass and $y_i,z_i$ the selection and rejection masses, so $x_i=y_i+z_i$. Write $F_0$ for the expected number of forced selections on $b=0$ and $L=F_0+\sum_i x_i$ for the expected number of live visits, those with slots still available.
+
+Write $r=v_{k,N}$, assume $M\ge1$ and for $0\le q\le1$ set
+\[
+ B(q)=\E\min\{k,\Bin(N,q)\},\qquad
+ H_A(q)=q F_0+\sum_i\min\{q x_i,y_i\}.
+\]
+The guarantee is $\inf_{0<q\le1} H_A(q)/B(q)$. A \emph{cut} $H_{A,I}$ replaces the minimum by $y_i$ on $I$ and by $qx_i$ elsewhere. Every cut majorizes $H_A$ on the entire interval, and $H_A$ is their minimum. For a given order on the cells write $H_i$ for the cut using the first $i$ cells, including $H_0(q)=qL$. We suppress the flow in this notation when clear. In particular $L$ is linear in the flow, even when the coverage has smaller initial slope.
+
+For completeness, $\max_A\inf_{0<q\le1} H_A(q)/B(q)=r$. Use decreasing quantiles on $[0,1]$. Independence of the next quantile bounds the contribution to coverage at each cell by $\min(qx_i,y_i)$. Selecting up to the cutoff $p_i=y_i/x_i$ at a visited cell attains all the bounds. Randomization within atoms recovers uniform quantiles. Integration over reward levels gives one inequality. For the converse, if no flow covers $rB$, compactness of the flow polytope gives a finite list of infeasible layers. The downward closure of the corresponding coverage vectors is closed and convex by continuity and concavity in the flow. Strict separation gives nonnegative weights on these layers such that the largest weighted coverage is below the weighted target. The weighted sum of the nested quantile indicators is an admissible law with ratio below $r$, a contradiction.
+
+We have $0<r<1$. Taking the first $k$ draws gives $r\ge k/N$. For strictness use a law with positive mass at each of $0,1,2$. On seeing one first, accepting loses if all later observations are twos, and rejecting loses if all are zeros. Also,
+\begin{align}
+ B'(q)&=N\PP\{\Bin(N-1,q)<k\},\notag\\
+ -B''(q)&=N(N-1)\binom{N-2}{k-1}q^{k-1}(1-q)^{M-1}. \label{derivatives}
+\end{align}
+These identities follow by differentiating the binomial sum.
+
+\subsection{A common pricing law}
+We recall the compactification used in~\cite[Lemma~2.1]{all}. A pair consists of a body $Y\in[0,N]$ and a credit $c\ge0$ with $\E Y+c=1$. The prophet receives the body benchmark plus $Nc$. The online rule receives the body reward plus $c$ per live visit. Write $W_{j,t}$ for its optimal value with $j$ slots and $t$ observations, with $W_{0,t}=W_{j,0}=0$. For $j\ge1$ put $a_{j,t}=W_{j,t}-W_{j-1,t}$. Then
+\begin{equation}\label{dp}
+ W_{j,t+1}=W_{j,t}+c+\E(Y-a_{j,t})_+ .
+\end{equation}
+At an interior cell $(j,b)$ the decision price is $d_{j,b}=a_{j,j+b-1}$. We allow common positive rescaling of both parts of a minimizing pair.
+
+\begin{lemma}\label{minimizer}
+A minimizing pair exists, has ratio $r$ and satisfies $0<c<1$ in the mean-one normalization. For every optimal flow all interior edges have positive mass and $L=Nr$.
+\end{lemma}
+\begin{proof}
+Truncate a mean-one law at $N$ and transfer the lost mean to $c$. Prices with $t<N$ lie in $[0,t]$, by monotonicity in slots and the expectation of the full sum. Thus~\eqref{dp} is unchanged while the prophet value can only increase. Conversely, for $c>0$ replace each body draw independently by $c/\varepsilon$ with probability $\varepsilon$. The recursion converges to~\eqref{dp}. The expected contribution of replacements to the top $k$ converges to $Nc$, since two or more replacements contribute $O(\varepsilon)$. The bounded body contribution converges by conditioning on no replacement. The case $c=0$ needs no approximation. Weak compactness and continuity of both objectives now give attainment, since the denominator is at least $k$.
+
+Escape alone gives ratio one. If a minimizing pair had $c=0$, its body would be nonconstant. All prices used by~\eqref{dp} would lie strictly below its essential supremum. Indeed the contribution of an additional slot is at most the expected maximum of at most $N-1$ draws, by simulating the larger policy and omitting its last allowed selection. Let $d$ be the largest price. Split each $y>d$ into $d$ and $2y-d$ with equal probabilities, independently. This preserves every expected positive part used by~\eqref{dp}. The conditional expected prophet reward increases weakly by convexity. It increases strictly when all the original draws exceed $d$, since a member of a fixed maximizing subset can fall to $d$ while an observation outside rises above it. This contradicts minimality among ordinary laws.
+
+For an optimal flow the right derivative of $H_A$ at zero counts live visits with positive cutoff. It is at least $Nr$. Applying the policy to the body and adding $cL$ gives at least $r$ times the extended prophet benchmark. Equality holds by optimality of the pair. Hence $L=Nr$ and every visited live cutoff is positive. Moreover
+\begin{equation}\label{contact}
+ H_A(\PP\{Y>u\})=r B(\PP\{Y>u\})\quad\text{for almost every }u>0 .
+\end{equation}
+At $u=0$ the equality follows by right continuity, so $0<\PP\{Y>0\}<1$ since $r<1$ and $c<1$. Every visited decision is Bellman optimal, by summing the nonnegative local losses. All interior prices are positive. Indeed with $t\ge j$ simulate the policy with $j-1$ slots and also take its first rejected positive observation, counting observations after exhaustion as rejected. This preserves the simulated selections and all their credits, and improves strictly when all draws are positive. Thus every visited interior cutoff is at most $\PP\{Y>0\}$. Both children are reached with positive mass, proving the assertion by induction.
+\end{proof}
+
+\begin{lemma}\label{plateau}
+The body has finitely many positive heights. They are exactly the distinct decision prices. In decreasing order of prices, the cutoffs of any optimal flow occur in successive groups, one per price, strictly inside the corresponding quantile plateaux.
+\end{lemma}
+\begin{proof}
+A contact is a positive $q$ with $H_A(q)=rB(q)$. There is no contact at $1$. On any affine segment at most one contact is possible by strict concavity of $B$. A downward kink cannot be a contact, since the left derivative of the slack at a minimum is nonpositive and the right derivative is nonnegative. Thus~\eqref{contact} restricts the positive values of the survival function almost everywhere to a finite set. The decreasing quantile of $Y$ is a step function up to null sets, with positive-height intervals ending at contacts.
+
+Every cutoff lies strictly inside a positive-height interval since it lies below or at the last plateau endpoint and cannot equal a contact. A positive proportion of its plateau is both accepted and rejected, so its height is the decision price. Conversely, between successive plateau endpoints, including zero as the first left endpoint, some cutoff is necessary. Otherwise an affine piece would meet the strictly concave benchmark at both ends while majorizing it. This proves the claim.
+\end{proof}
+
+Subtracting adjacent recursions in~\eqref{dp} gives
+\begin{align}
+ a_{1,t+1}&=c+\E\max(Y,a_{1,t}),\notag\\
+ a_{j,t+1}&=\E\min\{a_{j-1,t},\max(Y,a_{j,t})\},\qquad j\ge2 . \label{clamp}
+\end{align}
+Induction starting at zero gives the required ordering $a_{j-1,t}\ge a_{j,t}$, since each updated price for $j\ge2$ lies between these two old prices. For $1\le j\le t$ we have $a_{j,t}>a_{j+1,t}$. For $j=1$ this follows from the credit. For $2\le j<t$ use the previous strict ordering on $Y=0$, an event of positive probability. At $j=t$ use positivity and $a_{t+1,t}=0$. In particular
+\begin{equation}\label{diagonal}
+ d_{j,b}<d_{j-1,b+1}\qquad (j\ge2,\ b<M).
+\end{equation}
+
+\section{Stability of the optimizer}\label{stability}
+
+\subsection{Weighted cuts}
+Put $s=kM$ and order the cells by decreasing price, breaking ties arbitrarily. The distinct prices are $b_1>\cdots>b_g>0$. Write $0=u_0<u_1<\cdots<u_g<1$ for the endpoints of the positive-height intervals of the body. Let $I_h$ be the cells of price at least $b_h$ and $I_0=\varnothing$. Put $\lambda_h=b_h-b_{h+1}$ with $b_{g+1}=0$ and
+\[
+ \Lambda=Nc+\sum_{h=1}^g\lambda_h B(u_h),\qquad
+ \lambda_{\min}=\min\{c,\lambda_1,\ldots,\lambda_g\}.
+\]
+For every flow $A$ we have the identity
+\begin{equation}\label{exact}
+ c L+\sum_{h=1}^g\lambda_h H_{A,I_h}(u_h)=r\Lambda .
+\end{equation}
+In fact a visit to a cell of price $d$ contributes $c+\E(Y-d)_+$ per unit of visit mass and an additional $d$ per unit of selection mass. A forced selection contributes $c+\E Y$. These are the telescoping payments from~\eqref{dp}, independent of the path. At an optimum $A_*$ all cuts in~\eqref{exact} touch $rB$ and $L=Nr$.
+
+Write $\Delta$ for the difference from $A_*$ and $h_0=\gap(A)$. Denote by $Z(A)$ the vector of $L$ and the $g$ cut values in~\eqref{exact}. Each coordinate of $\Delta Z$ is bounded below by $-h_0$ times the corresponding benchmark $N$ or $B(u_h)$. Since the weighted differences sum to zero,
+\begin{equation}\label{vectorbound}
+ \|\Delta Z\|_1\le 2h_0\Lambda/\lambda_{\min}.
+\end{equation}
+
+\begin{lemma}\label{group}
+For each price, the sums of $x_i,y_i,z_i$ over cells of that price differ from the optimal sums by $O(\sqrt{h_0})$. The same holds for $F_0$.
+\end{lemma}
+\begin{proof}
+For small $h_0>0$, at an interior endpoint $u_h$ the cut has slack $O(h_0)$ over $(r-h_0)B$ by~\eqref{vectorbound}. Its slack is nonnegative on both sides. Take secants to $u_h\pm\sqrt{h_0}$ and use boundedness of $B''$. The slope differs from $rB'(u_h)$ by $O(\sqrt{h_0})$, and the same estimate follows for the difference of intercepts. At $h_0=0$ the slopes agree by tangency. At zero the initial slope is controlled by~\eqref{vectorbound}. Subtract adjacent affine functions. Each intercept increment gives the group selection mass and the slope decrement gives the group visit mass. The last slope is $F_0$. The remaining range of $h_0$ follows by boundedness.
+\end{proof}
+
+\subsection{Inverting the groups for two choices}
+For $k=2$ the one-slot prices $d_{1,b}$ increase strictly with $b$ by~\eqref{clamp}. Set $d_{2,0}=0$. The same formula gives
+\[
+ d_{2,b}=\E\min\{d_{1,b},\max(Y,d_{2,b-1})\}.
+\]
+It follows inductively that $d_{2,b}<d_{1,b}$, using $\PP\{Y=0\}>0$. Also $\PP\{Y\ge d_{1,M}\}>0$ by Lemma~\ref{plateau}, so $d_{2,b}$ increases strictly. Thus the only possible tie at $(1,b)$ is with $(2,f(b))$ for some $f(b)>b$.
+
+\begin{lemma}\label{invert}
+Consider any partition of the two rows into singletons and pairs of this form. The group sums of $x,y$ determine the entire flow. If there is at most one pair and the group sums change by at most $\varepsilon$ in each coordinate, the change of any interior $x,y,z$ is at most $(18M+4)\varepsilon$.
+\end{lemma}
+\begin{proof}
+Set $f(b)=M+2$ at an unpaired first-row cell and at $b=M+1$. For the difference of two flows put $t_b=\Delta x_{2,b}$ for $1\le b\le M$, $t_0=\Delta z_{2,1}$ and $t_b=0$ for $b>M$. Then $t_M=0$ and $\Delta z_{2,b}=t_{b-1}$. Write $X_b=\Delta x_{1,b}$, $Z_b=\Delta z_{1,b}$ and $Z_{M+1}=0$. The group bounds give
+\[
+ |X_b+t_{f(b)}|\le\varepsilon,\qquad
+ |Z_b+t_{f(b)-1}|\le2\varepsilon .
+\]
+Conservation yields $X_b=t_b-t_{b-1}+Z_{b+1}$ and hence
+\begin{equation}\label{rec}
+ \left|t_{b-1}-t_b-t_{f(b)}+t_{f(b+1)-1}\right|\le3\varepsilon .
+\end{equation}
+At $\varepsilon=0$ descend from $M$ to $1$. The rightward indices have already been determined to vanish. Hence $X_b=Z_b=0$ also. Conservation determines both boundary rows.
+
+With at most one pair, each of the two extra terms in~\eqref{rec} occurs at most once with an index at most $M$. If the pair starts at $b_0$, the referenced indices are at least $b_0$. At these indices $|t_b|\le3M\varepsilon$ by the descent above $b_0$. Summing~\eqref{rec} thus gives $|t_b|\le9M\varepsilon$ everywhere. The bounds for $X_b,Z_b$ and subtraction now give the stated estimate.
+\end{proof}
+
+The descent is a fixed linear reconstruction for any given partition. Lemmas~\ref{group} and~\ref{invert} prove uniqueness and~\eqref{sqrt}.
+
+\subsection{An inverse for the cut values}
+We give a quantitative argument for~\eqref{linear}. Its contraction estimate will also test for price ties in the finite comparisons. Number the cells from $1$ to $s$ in some order. Choose
+\[
+ 0=\tau_0<\tau_1<\cdots<\tau_s<1,\qquad
+ \tau_{j,b}>\tau_{j-1,b+1}\quad(j\ge2,\ b<M),
+\]
+where the double subscript refers to the cell. Use $\tau_{j,0}=1$ for $j>0$, $\tau_{0,b}=0$ for $b>0$. For $v\in\R^s$ put $v_{s+1}=0$ and
+\[
+ Q_v(t)=\sum_{i=1}^s(v_i-v_{i+1})\min\{t,\tau_i\}.
+\]
+This is the integral up to $t$ of the step function of successive heights $v_i$ ending at $\tau_i$ and zero thereafter. Define $V_{0,b}=0$, $V_{j,0}=j(c+Q_v(1))$, and in the interior use the fixed rates
+\begin{align}
+ V_{j,b}&=c+Q_v(\tau_{j,b})+\tau_{j,b}V_{j-1,b}+(1-\tau_{j,b})V_{j,b-1},\notag\\
+ (T_\tau^c v)_{j,b}&=V_{j,b-1}-V_{j-1,b}. \label{operator}
+\end{align}
+The map is affine with linear part $T_\tau^0$.
+
+\begin{lemma}\label{inverse}
+With $\gamma=(1-\tau_s)^{N-1}$ we have $\|T_\tau^0\|_\infty\le1-\gamma$. For any $A$,
+\begin{equation}\label{rep}
+ cL+\sum_{i=1}^s(v_i-v_{i+1})H_i(\tau_i)
+ =V_{k,M}+\sum_{i=1}^s(y_i-\tau_i x_i)\bigl(v_i-(T_\tau^c v)_i\bigr).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Put $D_{j,b}=V_{j,b}-V_{j-1,b+1}$ for $1\le j\le k$, $0\le b<M$. Use $D_{j,-1}=D_{0,b}=0$. Subtracting the adjacent recursions gives
+\begin{align}
+ D_{j,b}={}&c\one_{\{j=1\}}+(1-u)D_{j,b-1}+lD_{j-1,b}
+                 +Q_v(u)-Q_v(l), \label{D}\\
+ &u=\tau_{j,b},\qquad l=\tau_{j-1,b+1}.\notag
+\end{align}
+Here $0\le l\le u\le1$, also at the axes. For $c=0$, $\|v\|_\infty\le1$, the last difference has absolute value at most $a=|[l,u]\cap[0,\tau_s]|$. The two preceding coefficients sum to at most $1-a$, and $a\le\tau_s$. Induction gives $|D_{j,b}|\le1-(1-\tau_s)^{j+b}$. Since $(T_\tau^c v)_{j,b}=D_{j,b-1}$, this proves the estimate.
+
+For~\eqref{rep}, at cell $i$ the payment of the left side is
+\[
+ x_i(c+Q_v(\tau_i))+(y_i-\tau_i x_i)v_i.
+\]
+Subtract $x_i V_{j,b}-y_i V_{j-1,b}-z_i V_{j,b-1}$ there. The balance is the summand on the right. At the forced cells the balance is zero. Summing over the graph leaves only the source term, proving~\eqref{rep}.
+\end{proof}
+
+Suppose first that the prices are distinct. Use price order and take $\tau_i=u_i$ in~\eqref{exact}. The required ordering follows from~\eqref{diagonal} and Lemma~\ref{plateau}. Set $w_i=\Delta y_i-\tau_i\Delta x_i$. Solve $(I-T_\tau^0)v=\operatorname{sgn} w$ with the sign taken componentwise and $\|v\|_\infty\le1/\gamma$ by the geometric series. Subtract~\eqref{rep} for the two flows at $c=0$ to get
+\[
+ \|w\|_1\le (2/\gamma)\|\Delta Z\|_1 .
+\]
+At each time, differences of outgoing masses have sum of absolute values at most that of incoming differences plus $2\sum |w_i|$ over that time, since the two differences are $\tau_i\Delta x_i+w_i$ and $(1-\tau_i)\Delta x_i-w_i$. The assertion holds without the extra terms on the axes. Summing over times gives
+\[
+ \|A-A_*\|_1\le 2N\|w\|_1
+ \le \frac{8N\Lambda}{\gamma\lambda_{\min}}\gap(A).
+\]
+This proves~\eqref{linear}. The linear order itself is sharp, by mixing $A_*$ with any different flow and using concavity of the guarantee.
+
+\subsection{Loss of linear stability at a tie}
+Fix any optimal $A_*$. At this flow all edges are positive and the tangent space of feasible flows has dimension $s$. Indeed the interior selection masses are free local coordinates, with visit and rejection masses then given by conservation in temporal order. Make a list of the active functionals consisting of $L$ and the cut value at each positive contact. There is only one minimizing cut at each such contact, since no cutoff equals the contact. The list has length at most $s+1$, since between consecutive contacts, starting at zero, there must be a cutoff. The linear parts on the tangent space satisfy a relation with nonnegative coefficients by~\eqref{exact}, with positive coefficients on $L$ and the $g$ plateau endpoints.
+
+If $g<s$, there is a nonzero direction in which all active functionals are nondecreasing. Indeed, if their joint map has rank less than $s$, take a nonzero vector in its kernel. Otherwise the list has length $s+1$ and the image is exactly the hyperplane given by the relation. At least one coefficient in that relation vanishes. Use the unit vector of this coordinate in the image.
+
+For small $t>0$ move distance $t$ along this direction to a feasible flow $A_t$. Near zero the minimum cut remains $qL$, since all the original cutoffs were positive. This part incurs no loss. At a positive contact $u$ the active cut remains the unique minimum on a neighborhood for sufficiently small $t$, and the original slack there is at least $a(q-u)^2$ for some $a>0$ by~\eqref{derivatives}. Its perturbation is affine with nonnegative value at $u$ and slope bounded in absolute value by $bt$ for some $b$. Thus the new slack is at least $-b^2t^2/(4a)$. The benchmark is bounded away from zero on these neighborhoods. Away from them and zero, compactness preserves positive slack. Consequently $\gap(A_t)=O(t^2)$. This precludes any bound with exponent greater than $1/2$ and finishes the proof of Theorem~\ref{stable}.
+
+\section{Locating the flows and the price ties}\label{cert}
+
+We give a finite certificate which avoids deciding equality of two prices by rounding. It first locates the flow by securing two-sided bounds on slopes. The resulting strict order of the cutoffs then locates the contacts. We finally reconstruct the true price differences, using a slack cut to prove an exact equality.
+
+\subsection{Rational data and the path maximum}
+At each of the $44$ horizons
+\[
+ (2,3),\ldots,(2,42),\quad (5,28),\ (5,29),\ (7,20),\ (7,21)
+\]
+the file \texttt{anc/input.txt} gives a trial credit $c>0$ and, in a specified order of the interior cells, trial cutoffs $p_i$, knots $t_i$ and heights $d_i$. In this section these are rational inputs. Stars will denote optimal quantities. A record starts with $k,N,S,Sc$, where $S=10^{50}$. There follow $s$ rows
+\[
+ (j-1)M+b-1,\quad Sp_i,\quad St_i,\quad Sd_i .
+\]
+The first integer identifies cell $(j,b)$. Set $t_0=0$, $d_{s+1}=0$ and $\lambda_i=d_i-d_{i+1}$. We check
+\begin{equation}\label{checks}
+ \begin{gathered}
+ t_{i-1}+10^{-6}<p_i<t_i-10^{-6},\qquad t_s+10^{-14}<1,\\
+ d_s>0,\qquad \lambda_i\ge0,\qquad
+ \eta:=\min\bigl(\{c\}\cup\{\lambda_i:\lambda_i>0\}\bigr)\ge10^{-6}.
+ \end{gathered}
+\end{equation}
+There is at most one zero increment. Such a zero occurs only at the following pairs, shown by their cell identifiers.
+\[
+\begin{array}{crr}
+\toprule
+ N&\text{One slot}&\text{Two slots}\\
+\midrule
+ 12&2&17\\
+ 14&3&22\\
+ 37&11&68\\
+\bottomrule
+\end{array}
+\]
+All three are of the form in Lemma~\ref{invert}.
+
+Use the trial probabilities to compute the trial flow by conservation, starting with unit mass at the source. With its live time $L$ put
+\[
+ \ell=10^{-40}\lfloor 10^{40} L/N\rfloor .
+\]
+For every $1\le i\le s$ check at $q=0,1$ that the trial cut satisfies
+\begin{equation}\label{tangent}
+ H_i(q)\ge\ell\bigl(B(t_i)+(q-t_i)B'(t_i)\bigr).
+\end{equation}
+At a zero increment check that the difference exceeds $10^{-4}$ at both endpoints. These inequalities extend to the whole interval by affinity. By concavity of $B$, the bound $L\ge N\ell$ and the increasing order of $p_i$, the trial guarantee is at least $\ell$.
+
+For an arbitrary flow, take the weighted sum of the live time and the specified cuts, regardless of the order of its own cutoffs. Let
+\begin{equation}\label{maximum}
+ Z=Nc+\sum_{i=1}^s\lambda_i B(t_i),\qquad
+ U=\max_A\left(cL(A)+\sum_{i=1}^s\lambda_i H_{A,i}(t_i)\right).
+\end{equation}
+Here $H_{A,i}$ uses the first $i$ cells in the trial order. The maximum is a longest path value, since unit flows decompose into paths. The payment at $i$ is
+\[
+ c+\sum_{h<i}\lambda_h t_h
+\]
+plus $d_i$ for selecting. It is $c+\sum_h\lambda_h t_h$ per forced selection and zero after exhaustion. Compute the maximum by taking the better of the two continuations with their payments at each cell. Let $R$ denote the largest absolute difference between these two alternatives over all cells.
+
+The checks on~\eqref{maximum} give
+\begin{equation}\label{bounds}
+ \ell>1/2,\quad 0\le U-\ell Z<\min(10^{-40}Z,10^{-32}\eta),
+ \qquad R<10^{-47}.
+\end{equation}
+Every flow with guarantee $a$ gives at least $aZ$ in~\eqref{maximum}, including at the initial coordinate since $L(A)\ge Na$. In particular
+\begin{equation}\label{bracket}
+ \ell\le r\le U/Z<\ell+10^{-40}.
+\end{equation}
+The two separate brackets in each adjacent comparison are disjoint, with the larger ratio at the shorter horizon.
+
+\begin{proposition}\label{locations}
+At all $44$ horizons each interior $x_i,y_i,z_i$ of every optimum differs from its trial value by less than $10^{-10}$. The optimal cutoffs occur strictly in the trial order.
+\end{proposition}
+\begin{proof}
+For both the trial flow and any optimum the slacks of the cuts of positive weight above $\ell B$ at their knots belong to $[0,10^{-32})$, as does $L-N\ell$, by~\eqref{bounds}. At each such knot use the secants with steps $\pm 10^{-17}$. By~\eqref{derivatives}, $|B''|\le N(N-1)$. Since the slack is nonnegative on both sides, the slope error relative to $\ell B'(t_i)$ is at most
+\[
+ 10^{-15}+\tfrac12 N(N-1)10^{-17}\le 9.61\cdot10^{-15}.
+\]
+The intercept error from the corresponding tangent is at most this number plus $10^{-32}$. Differences between consecutive cuts of positive weight, starting at the initial cut, give the group sums exactly as in Lemma~\ref{group}. Here grouping uses the trial heights alone. Comparing the two flows costs at most four times the intercept error bound, less than $10^{-13}$. This bounds the changes in grouped visits and selections, and also bounds the change in $F_0$. For singletons subtraction controls rejections. In the three remaining cases use Lemma~\ref{invert} with $\varepsilon=10^{-13}$ and $M\le40$.
+
+The additional rational checks
+\[
+ x_i>10^{-5},\qquad y_i>10^{-8},\qquad
+ x_i\min\{p_i-t_{i-1},t_i-p_i\}>2\cdot10^{-9}
+\]
+imply $t_{i-1}<y_i^*/x_i^*<t_i$. Indeed the change in $y_i-qx_i$ is at most $2\cdot10^{-10}$ for any $0\le q\le1$.
+\end{proof}
+
+\subsection{Identifying the true ties}
+We show that the displayed list of zero increments is the list of exact price ties for the compact minimizing pair. Since the optimal cutoffs are strictly ordered, any positive contact belongs to some prefix cut $H_{A_*,i}$ with $i>0$. Its slack over $rB$ is strictly convex, so it has at most one zero. If the trial $\lambda_i$ is zero, the margin $10^{-4}$ in~\eqref{tangent} survives for the optimum. Indeed $s\le120$, the changes in its affine terms are bounded by Proposition~\ref{locations}, and $(r-\ell)B\le 7\cdot10^{-40}$.
+
+Set $\delta=10^{-14}$. For each cut of positive trial weight which has a contact, that contact is within $\delta$ of $t_i$. To check this, use the integer inequalities
+\begin{equation}\label{curvature}
+ N(N-1)\binom{N-2}{k-1}
+ (t_i-\delta)^{k-1}(1-t_i-\delta)^{M-1}>4\cdot10^{-4}.
+\end{equation}
+On the indicated neighborhood the slack over $rB$ has second derivative greater than $2\cdot10^{-4}$. If the contact were at distance at least $\delta$, integrate this bound over the first $\delta$ toward the contact, using convexity and zero derivative at contact. The slack at $t_i$ would exceed $10^{-32}$, contrary to~\eqref{bounds}.
+
+Use $\tau_i$ equal to the contact when one exists, and $t_i$ otherwise. They are strictly increasing, with the required diagonal order in Lemma~\ref{inverse} by a direct check of the cell indices. Normalize the true credit to the trial $c$. By Lemma~\ref{plateau}, each true height $d_i^*$ corresponds to the plateau containing the optimal cutoff. Every change of height in this order is at the contact of the corresponding cut. Hence the step function with heights $d_i^*$ ending at $\tau_i$ is the true decreasing quantile, even with the possible extra knots inside plateaux. Selecting up to $\tau_i$ at cell $i$ is Bellman optimal, since that knot lies in the closure of the same plateau. It follows that
+\[
+ T_\tau^c d^*=d^* .
+\]
+In particular the absent contact at any zero trial increment forces $d_i^*=d_{i+1}^*$.
+
+To exclude further ties, first keep the trial knots. In the path calculation in~\eqref{maximum}, following fixed probabilities $t_i$ instead of maximizing loses at most $R$ per step. These fixed-policy values are those in~\eqref{operator}, by the payment identity at the trial rates. The errors of both continuations are in $[0,(N-1)R]$, so $\|T_t^c d-d\|_\infty\le NR$.
+
+Moving the knots to $\tau$ changes this image by at most $N(6d_1+2Nc)\delta$. Indeed~\eqref{D} gives $|D_{j,b}|\le d_1+(j+b)c$ since the integral term is bounded by $d_1(u-l)$. The changes in the two coefficients therefore cost at most $2(d_1+Nc)\delta$ per step. Each integral evaluated at a moving endpoint changes by at most $2d_1\delta$, by the sum defining $Q_d$ and the nonnegativity of the increments. The coefficients of earlier errors sum to at most one.
+
+Finally, the rational checks give
+\begin{equation}\label{radius}
+ 2N\bigl(R+(6d_1+2Nc)\delta\bigr)<\eta(1-t_s-\delta)^{N-1}.
+\end{equation}
+Applying the contraction of Lemma~\ref{inverse} yields $\|d^*-d\|_\infty<\eta/2$. Thus every positive trial increment remains positive, as asserted. This proves the price classification in Theorem~\ref{first} and the stability assertion of Theorem~\ref{other}.
+
+\section{Coupling by one deletion}\label{coupling}
+
+Use primes for the flow at $N-1$ and unprimed letters for the flow at $N$. Set $y_{j,0}$ equal to the selection mass on the forced axis, and include the rejection masses $z_{0,b}$ on the exhausted axis. Write
+\[
+ U_j(b)=\sum_{c=b}^M y_{j,c}\qquad (1\le j\le k)
+\]
+for the probability that the selection made with $j$ slots left occurs with at least $b$ rejections remaining. Use the same definition with upper limit $M-1$ for $U'_j$.
+
+\begin{lemma}[{\cite{deletion}}]\label{test}
+A joint distribution on a longer word and one marked rejection, giving the specified flows before and after deletion of the mark, exists if and only if
+\begin{align}
+ U_j(b+1)&\le U'_j(b)\le U_j(b)
+       &&(1\le j\le k,\ 1\le b<M),\label{interlace}\\
+ \sum_{b=l}^r z'_{j,b}&\le \sum_{b=l}^{r+1}z_{j,b}
+       &&(1\le j\le k,\ 1\le l\le r<M).\label{row}
+\end{align}
+\end{lemma}
+\begin{proof}
+For the proof change coordinates to $(a,b)$, the numbers of selections and rejections already used. Denote the selection and rejection edges by $S_{a,b}$ and $Z_{a,b}$, respectively, and put edges outside the diagram equal to zero. In these coordinates~\eqref{row} compares an interval $[l,r]\subseteq[0,M-2]$ in the shorter rejection row with $[l,r+1]$ in the longer one. We can include $a=k$, since in the original coordinates $z_{0,b}=U_1(b)$ and $z'_{0,b}=U'_1(b)\le U_1(b)$ for $1\le b<M$.
+
+Use two copies of the long graph, before and after the mark. A marked rejection is the sole kind of transition between copies, directed from before to after. After the mark, the shorter word has used one fewer rejection. If the selection mass in the after copy is $s_{a,b}$, then
+\[
+ S'_{a,b}=S_{a,b}-s_{a,b}+s_{a,b+1},\qquad
+ s_{a,b}=\sum_{i<b}(S'_{a,i}-S_{a,i}).
+\]
+Thus $0\le s_{a,b}\le S_{a,b}$ is precisely~\eqref{interlace} in these coordinates, with $s_{a,0}=0$ and $s_{a,M}=S_{a,M}$ by the row totals.
+
+Fix a rejection row and suppress $a$. Denote the masses kept after, marked and kept before by $P_b,H_b,K_b$ respectively. With $P_0=P_M=0$ and $Z'_{M-1}=0$ the equations are
+\[
+ K_b=Z'_b-P_{b+1},\qquad
+ H_b=Z_b-Z'_b-P_b+P_{b+1}\qquad (0\le b<M).
+\]
+The smallest nonnegative choice satisfying $H_b\ge0$ is given recursively by
+\[
+ P_{b+1}=\max(0,P_b+Z'_b-Z_b).
+\]
+Every feasible choice dominates this one by induction. Expanding the recursion gives the maximum of zero and all sums of $Z'_i-Z_i$ over intervals ending at $b$. Thus $P_{b+1}\le Z'_b$ for all $b$, including the required final zero, is equivalent to the interval inequalities with right endpoint $b-1$.
+
+Finally put $s_{-1,b}=s_{k,b}=0$. Subtract conservation for the two horizons and sum over columns before $b$ to obtain
+\[
+ s_{a,b}-s_{a-1,b}
+ =Z_{a,b-1}-Z'_{a,b-1}-\one_{\{(a,b)=(k,M)\}} .
+\]
+The difference of rejection masses is $P_{b-1}+H_{b-1}-P_b$, using zero incoming terms at $b=0$. This gives conservation in the after copy with a unit sink. Subtracting from the total longer flow gives conservation in the before copy with a unit source. Decomposing the resulting acyclic flow gives paths crossing exactly once, as required.
+\end{proof}
+
+\begin{proof}[Completion of the proofs of Theorems~\ref{first} and~\ref{other}]
+When $N=3$ and $k=2$ the deletion is forced. For $k=2$, $4\le N\le41$, and for $(5,29)$, the trial margins in~\eqref{interlace} exceed $10^{-7}$ and those in~\eqref{row} exceed $10^{-4}$. The estimates are checked directly by row sums. Every test involves fewer than $100$ interior edge masses, so Proposition~\ref{locations} preserves all signs at optimality. The closest of the two-choice selection tests in this range is at $N=41$, with trial margin between $1.007\cdot10^{-6}$ and $1.009\cdot10^{-6}$.
+
+For $k=2$ the probability of saving both selections until all rejections are used is $1-U_2(1)$. Thus~\eqref{interlace} requires $\pi_{42}\le\pi_{41}$. The trial values of $10^8(1-U_2(1))$ lie in $(4031201,4031299)$ and $(4034901,4034999)$ for $41$ and $42$ respectively. Proposition~\ref{locations} implies the bounds of the introduction, contradicting the requirement. At $k=7$ the trial probabilities of taking the first observation, multiplied by $10^8$, lie in $(31736201,31736299)$ at $20$ draws and $(31789001,31789099)$ at $21$. The strict increase persists at optimality, yet deleting any rejection leaves a leading selection in place.
+
+At $(5,29)$ suppose the deleted rejection rank is independent of the word. A selection with $b$ rejections remaining loses one from this count precisely if the mark is among those last $b$ rejections. Thus the expression
+\[
+ \frac{U_j(b)-U'_j(b)}{y_{j,b}}
+\]
+must be independent of $j$. At $b=2$ it lies in $(0.070,0.073)$ for $j=1$ and $(0.144,0.149)$ for $j=5$. In detail, for the trial masses and either pair of endpoints $l,r$ the test is
+\[
+ 1000l y_{j,2}+10^{-6}<1000(U_j(2)-U'_j(2))
+                    <1000r y_{j,2}-10^{-6}.
+\]
+Neither trial at five slots has a tie. The proof of Proposition~\ref{locations} bounds each selection error by $10^{-13}$, which suffices even after multiplication by $1000$. This excludes independence.
+\end{proof}
+
+\section{The least simultaneous loss}\label{loss}
+
+The failure of deletion at $42$ draws has a positive cost even if one may sacrifice some guarantee at either horizon. Fix $k=2$ and let
+\[
+ \rho=\min\max\{\gap(A_{41}),\gap(A_{42})\},
+\]
+where the minimum ranges over pairs induced by laws on words of length $42$ with one marked rejection. The set of such pairs is compact as the image of a finite probability simplex. The guarantee is upper semicontinuous as an infimum of continuous functions, so the minimum exists.
+
+\begin{theorem}\label{sharp}
+With $J=4385535361009756167496$ we have
+\[
+ J<10^{30}\rho<J+1 .
+\]
+\end{theorem}
+\begin{proof}
+Use two more rational records in \texttt{anc/joint.txt}, in the format of Section~\ref{cert} with an extra signed integer $S\sigma_N$ at the end of each header. Let $a_N$ be the value obtained by rounding the new $L/N$ down to a multiple of $10^{-40}$. Retain $\ell_N$ from the original records in~\eqref{bracket}. Check~\eqref{checks} and~\eqref{tangent} at $a_N$ for the new records. No additional margin is needed at a zero increment. Check~\eqref{interlace} and~\eqref{row} directly on the two new flows. They are therefore attainable together. For $N=41,42$ the rational tests give
+\[
+ \ell_N+10^{-40}-a_N<(J+1)10^{-30},
+\]
+proving the upper bound.
+
+For the other direction use the new records to define $Z_N$ as in~\eqref{maximum}. Modify the objective in that maximum by adding $\sigma_N\pi(A)$, where $\pi(A)$ is the probability that no selection is made before the forced suffix. Denote the new maximum by $W_N$. The same recursion computes it, adding $\sigma_N$ at the terminal state $(2,0)$ only. Here $\sigma_{41}>0$ and $\sigma_{42}<0$. The final exact comparison is
+\begin{equation}\label{separation}
+ \sum_{N=41}^{42}
+ \frac{(\ell_N-J10^{-30})Z_N-W_N}{|\sigma_N|}>0 .
+\end{equation}
+If both losses were at most $J10^{-30}$, the summands would be at most $-\pi(A_{41})$ and $\pi(A_{42})$ respectively. Their sum would be nonpositive since $\pi(A_{42})\le\pi(A_{41})$ under deletion. This proves the lower bound.
+\end{proof}
+
+The two calculations use different descriptions of the graph. The script \texttt{proof.py} works with remaining budgets, compares each affine cut with the tangent obtained from~\eqref{derivatives}, and computes path maxima backwards from the axes. The script \texttt{forward.py} works in chronological order, uses
+\[
+ B(q)-qB'(q)=k\PP\{\Bin(N,q)>k\}
+\]
+from the binomial sum, and propagates path maxima and minima from the source. The spread of the complete path scores bounds the local residual $R$, since the two suffixes can follow a common prefix. It constructs both copies of the marked flow in the positive cases and checks conservation at every vertex. It also clears the denominators of~\eqref{separation} directly. Both computations use integer arithmetic or rational arithmetic with integer numerators and denominators. The input tables are witnesses. Neither the convergence of a numerical search nor its choice of ordering is required for the proof.
+
+\section{A separate certificate for the last two selections}\label{formal}
+
+The obstruction at $42$ draws can be checked without locating an optimal flow or testing for ties. We give the argument used by the accompanying Lean~4 files. It uses two smaller tables and the threshold dual of~\cite{dual,pair}.
+
+For $k=2$ write $\mu=N\Be(2,M)$ for a measure of mass $N$. The beta integral gives $\int\min(q,p)\,\mu(\dd p)=B(q)$, by differentiating in $q$ and using~\eqref{derivatives}. A calibrated tree has decision probabilities in $(0,1)$ at interior visits, with a probability label distribution at each live visit. At an interior visit its mean is the selection probability. Pooling all labels with their visit masses gives $r\mu$. These properties hold for a calibration of the Markov realization of every optimal flow by the argument in~\cite[Lemma~2.1]{all}. We specify the scope of the formal statement below.
+
+Take a table of values $v_{j,b}\in[0,1]$ with zero exhaustion row, terminal entries $v_{1,0}=d$, $v_{2,0}=2d+\sigma$, and root $Y_0=v_{2,M}$. For every interior cell form the line
+\[
+ l_{j,b}(p)=v_{j,b}-p v_{j-1,b}-(1-p)v_{j,b-1}.
+\]
+Let $f$ be the minimum of these lines and the constant $d$. For any calibrated tree whose probability of retaining both slots until the forced suffix is $\pi$, telescoping gives
+\begin{equation}\label{tilted}
+ r\int f\,\dd\mu+\sigma\pi\le Y_0 .
+\end{equation}
+Indeed at each interior visit the label average is at most the line at the conditional mean. At a forced suffix starting with $j$ slots the sum of the averages is at most $jd$, leaving the signed term precisely when $j=2$.
+
+Here are the details of the lower estimate on the integral. Partition $[0,1]$ into $2M$ consecutive intervals, one per cell in the table order, followed by a terminal interval. On a cell interval use $\mu$-mass $W$ and send its first moment to the selection child and the remainder to the rejection child. The prescribed source mass is $H$. Each cell mass agrees with its incoming mass within $\epsilon=10^{-12}$. If the incoming masses to the forced boundary are $a,b$ at one and two slots, respectively, the terminal interval has mass within $\epsilon$ of $a+2b$ and a supplied number $z$ satisfies $|b-z|\le\epsilon$. All masses and moments are evaluated by polynomial antiderivatives. On its assigned interval every line, including the terminal constant, is at most $\xi=(2M+1)3\cdot10^{-15}$ above $f$. For adjacent lines the table checks that each is at most $3\cdot10^{-15}$ above its neighbor on its own side of the common endpoint, by two endpoint tests on that side. Sum over successive lines to get the bound.
+
+With $E=(2M+1)\epsilon$, the balances give
+\begin{equation}\label{certified}
+ 1/r\le H+E,\qquad
+ Q:=HY_0-E-\epsilon-z\sigma-N\xi\le\int f\,\dd\mu .
+\end{equation}
+For the first inequality, normalize a compact minimizing pair to online value one. Its credit plus integrated upper quantile has $\mu$-integral $1/r$ by the beta identity. It is bounded above by every cell line formed from its own Bellman values, by optimizing the cutoff, and by its forced one-slot value on the terminal interval. The values are in $[0,1]$, since all these states have smaller budgets and the initial rule may ignore surplus offers. Telescoping the assigned lines and terminal constant costs at most $E$ in balance errors. For the second inequality use the given table. The same sum is at least $HY_0-E-b\sigma$. Replace $b$ by $z$ at cost at most $\epsilon$, since $|\sigma|\le1$, then replace each assigned line by $f$ at cost at most $N\xi$.
+
+\begin{proposition}\label{tiltresult}
+Every calibrated two-slot tree at $41$ draws has $\pi<0.04032$. At $42$ draws every such tree has $\pi>0.04034$.
+\end{proposition}
+\begin{proof}
+The integer tables \texttt{TurnData41} and \texttt{TurnData42} use denominator $10^{16}$ for the knots and entries. The numerical checks are
+\[
+\begin{array}{crrrr}
+\toprule
+ N&\sigma&10^{10}r_0&10^{16}Y_0&10^{16}H\\
+\midrule
+ 41&1/20000&8437600758&9322435684151956&11851710320055350\\
+ 42&-1/1000&8436017411&9305205328531184&11853934754327129\\
+\bottomrule
+\end{array}
+\]
+Here $10^{16}z$ is $477774494541856$ and $478305350448500$, respectively. In each case $Q>0$ and $r_0(H+E)\le1$. Substitute in $r_0Q+\sigma\pi\le Y_0$ from~\eqref{tilted} and~\eqref{certified}. Dividing by the signed coefficient gives the stated bounds.
+\end{proof}
+
+\section{Verification and limitations}
+
+Lean verifies the balances and the envelope and telescoping inequalities. It constructs a \texttt{Calibration} at each horizon and proves Proposition~\ref{tiltresult} for every instance of that structure. The structure also records a label schedule, a valid deletion process and pricing inequalities. The proof of~\eqref{tilted} needs only the budgets, the allocation of labels and their pooled law. The project identifies $\pi$ with the expectation of the indicator that all of the first $M$ letters are rejections. Erasing any rejection preserves this indicator when it is one. The formal comparison thus excludes even a nonnegative finite mixture of marked words matching just the two required event probabilities. It also proves the strict inequality between the original product-law infima using~\cite{pair}. The inputs in Section~\ref{formal} are checked by kernel reduction. The encoder regenerates the tables, but its correctness is unnecessary for the Lean proof.
+
+The formal statements do not include the stability and uniqueness theorems, the identification of all optimal edge flows with calibratable policies, the positive couplings through $41$, the price classification, Theorem~\ref{other} or the sharp loss in Theorem~\ref{sharp}. Those arguments use the proofs and rational calculations above. To replay the calculations and the Lean application, run \texttt{sh anc/verify.sh} in the extracted source archive with Python~3 and the pinned Lean toolchain. Neither negative example decides whether exact coupling fails infinitely often. We have no general uniqueness theorem for three or more slots when there are repeated prices.
+
+\begin{thebibliography}{99}
+\bibitem{dual}
+N. Abdul-Hadi, \emph{An exact threshold dual for multi-unit i.i.d.\ prophet inequalities}, \replay{threshold-duality/duality.pdf}{preprint}, 2026.
+\bibitem{pair}
+N. Abdul-Hadi, \emph{A formal proof of strict horizon monotonicity for two i.i.d.\ prophet selections}, \replay{two-choice-kernel/two.pdf}{preprint}, 2026.
+\bibitem{rank}
+N. Abdul-Hadi, \emph{Deleting a rejection in the multi-unit i.i.d.\ prophet inequality}, \replay{rejection-rank/rank.pdf}{preprint}, 2026.
+\bibitem{reach}
+N. Abdul-Hadi, \emph{A stronger lower bound on adjacent differences of i.i.d.\ prophet ratios}, \replay{uniform-lower-bound/reach.pdf}{preprint}, 2026.
+\bibitem{all}
+N. Abdul-Hadi, \emph{Strict horizon monotonicity for the multi-unit i.i.d.\ prophet inequality}, \replay{monotonicity/monotonicity.pdf}{preprint}, 2026.
+\bibitem{deletion}
+N. Abdul-Hadi, \emph{Coupling decision flows by deleting a chosen rejection}, \replay{ordered-cuts/deletion-coupling/README.md}{research note}, 2026.
+\bibitem{small}
+N. Abdul-Hadi, \emph{Deleting a rejection between two optimal two-choice flows}, \replay{ordered-cuts/deletion-coupling/two-choice/README.md}{research note}, 2026.
+\bibitem{adversary}
+N. Abdul-Hadi, \emph{The unique limiting adversary and its adjacent-horizon test}, \replay{extremal/uniqueness.md}{research note}, 2026.
+\bibitem{fang}
+Y. Fang, \emph{The infinite horizon is worst for the two-choice i.i.d.\ prophet inequality}, \href{https://hexagonmath.org/pdf/2612.00548v1}{hexagon:2612.00548v1}, 2026.
+\bibitem{jmz}
+J. Jiang, W. Ma and J. Zhang, \emph{Tightness without counterexamples: A new approach and new results for prophet inequalities}, Math. Oper. Res. \textbf{51} (2026), no.~2, 956--987. \href{https://doi.org/10.1287/moor.2023.0221}{doi:10.1287/moor.2023.0221}.
+\bibitem{ordos}
+ORd\H{o}s Problems, \emph{Monotonicity in $T$ of the tight $k$-unit IID prophet ratio}, \href{https://ordos-problems.github.io/problems/kunit-prophet-iid-monotonicity-in-T.html}{Problem~58}, contributed by W. Ma.
+\bibitem{vv}
+A. V\'azquez Velasco, \emph{Adjacent horizons in the multi-choice i.i.d.\ prophet problem}, \href{https://github.com/aadrianvv/kiwi-math-slopdrop/blob/0935a94b09d2933f408bdc0b854e8acc02c5f527/partials/r389-adjacent-prophet/PROOF.md}{research note R389}, 2026.
+\end{thebibliography}
+\end{document}

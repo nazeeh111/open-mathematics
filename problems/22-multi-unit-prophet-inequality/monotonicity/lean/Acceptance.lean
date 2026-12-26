@@ -321,6 +321,13 @@ example (t : ℕ) (ht : 2 ≤ t) :
 #check Rank.distance_bounds
 #check Rank.improvement
 
+#check Turn.below
+#check Turn.above
+#check Turn.late_avg
+#check Turn.persists
+#check Turn.obstruction
+#check Turn.comparison
+
 #check IID.moment_loss
 #check IID.moment_seeded
 #check IID.dual_every_law
@@ -2637,3 +2644,39 @@ example (t : ℕ) (ht : 2 ≤ t) :
 #print axioms Prophet58.Rank.coupling
 #print axioms Prophet58.Rank.seeded
 #print axioms Prophet58.Rank.improvement
+
+#print axioms Prophet58.Turn.close_real
+#print axioms Prophet58.Turn.path_induction
+#print axioms Prophet58.Turn.tight_mul
+#print axioms Prophet58.Turn.tol_zero
+#print axioms Prophet58.Turn.tol_next
+#print axioms Prophet58.Turn.tight_pair
+#print axioms Prophet58.Turn.upper_pair
+#print axioms Prophet58.Turn.payment_upper
+#print axioms Prophet58.Turn.lower_pair
+#print axioms Prophet58.Turn.payment_lower
+#print axioms Prophet58.Turn.minor_cont
+#print axioms Prophet58.Turn.minor_end
+#print axioms Prophet58.Turn.minor_line
+#print axioms Prophet58.Turn.minor_hit
+#print axioms Prophet58.Turn.wide
+#print axioms Prophet58.Turn.allowance
+#print axioms Prophet58.Turn.minor_avg
+#print axioms Prophet58.Turn.slot
+#print axioms Prophet58.Turn.empty
+#print axioms Prophet58.Turn.leaf
+#print axioms Prophet58.Turn.step
+#print axioms Prophet58.Turn.table
+#print axioms Prophet58.Turn.control
+#print axioms Prophet58.Turn.calibrated
+#print axioms Prophet58.Turn.checked41
+#print axioms Prophet58.Turn.checked42
+#print axioms Prophet58.Turn.between
+#print axioms Prophet58.Turn.persists
+#print axioms Prophet58.Turn.small
+#print axioms Prophet58.Turn.late_avg
+#print axioms Prophet58.Turn.monotone
+#print axioms Prophet58.Turn.below
+#print axioms Prophet58.Turn.above
+#print axioms Prophet58.Turn.obstruction
+#print axioms Prophet58.Turn.comparison
