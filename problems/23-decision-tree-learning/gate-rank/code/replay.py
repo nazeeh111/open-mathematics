@@ -58,6 +58,16 @@ RUNS = {
     'block': 'verify_block.py',
     'subset': 'verify_subset.py',
     'guard': 'verify_guard.py',
+    'signed': 'verify_fractional.py --examples',
+    'fractional': 'verify_fractional.py',
+    'frequency': 'verify_frequency.py',
+    'partial': 'verify_partial_gates.py',
+    'partial_pairs': 'verify_partial_gates.py --incomplete',
+    'partial_blocks': 'verify_partial_gates.py --fixtures',
+    'incidence': 'verify_incidence.py',
+    'incidence_large': 'verify_incidence.py --large',
+    'incidence_stress': 'verify_incidence.py --stress',
+    'selector': 'verify_selector.py',
 }
 
 

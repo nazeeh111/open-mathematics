@@ -244,6 +244,60 @@ theorem ignored_probe (h rest : I → Bool) (armed : I → Finset J) (pool event
   Hidden.fresh_bit h rest armed pool event inside ok
 
 end
+theorem list_split [DecidableEq I] (f : (I → Bool) → Bool) (k : ℚ) (hk : 0 ≤ k)
+    (best : ∃ x, Packing.Cap f x k) (T : Bool → Finset J)
+    (F : Bool → J → Finset I) (w : Bool → J → ℚ)
+    (hw : ∀ b, ∀ j ∈ T b, 0 ≤ w b j)
+    (pos : ∀ b, 0 < (∑ j ∈ T b, w b j))
+    (force : ∀ b, ∀ j ∈ T b, Packing.Forces f b (F b j)) :
+    ∃ b, Packing.Heavy (T b) (F b) (w b) k :=
+  Packing.either f k hk best T F w hw pos force
+
+theorem nested_groups [DecidableEq I] (t : CubeTree.Tree I) (z : Bool)
+    (live : 0 < t.cherries) :
+    ∃ (label : (I → Bool) → Fin t.cherries) (C : (I → Bool) → Set I),
+    (∀ x y, label x = label y → C x ⊆ C y ∨ C y ⊆ C x) ∧
+    ∀ x, t.Witnessed z x → (∀ i ∈ C x, x i = z) ∧
+      ∀ i j, x i = z → x j = z → i ∉ C x → j ∉ C x → i = j :=
+  t.witnessed_cover z live
+
+theorem product_bill [Fintype I] [DecidableEq I] (F : I → Cone.Partial J)
+    (u : Cone.Partial J → ℕ) (price : Cone.Prices u)
+    (t : CubeTree.Tree (I × J)) (ok : Cone.together F t) (active : ∃ i, Cone.has (F i) false) :
+    (∏ i, u (F i)) ≤ 2*t.cherries :=
+  Cone.product F u price t ok active
+
+theorem charge_count (k m r t : ℕ) (w : ℕ → ℕ)
+    (steps : Bill.drops k w t) (hk : 0 < k) (hm : 0 < m)
+    (start : w 0 ≤ 2^r*m) (live : ∀ i < t, m ≤ w i) :
+    t ≤ (r+1)*k :=
+  Bill.bill steps hk r hm start live
+
+theorem private_transversal (G : Set (Set I)) (H B : Set I)
+    (run : Leader.Trace G H) (sub : B ⊆ H) (hit : Leader.Hits G B) : H ⊆ B :=
+  Leader.minimal run sub hit
+
+theorem same_zeros (t : CubeTree.Tree I) (x y : I → Bool)
+    (same : ∀ i, (t.reads x i ∧ x i = false) ↔ (t.reads y i ∧ y i = false)) :
+    t.address x = t.address y :=
+  t.zero_leaf x y same
+
+theorem unseen [DecidableEq I] [Fintype I] {A : Type} (t : CubeTree.Tree J)
+    (word : (I → A) → J → Bool) (empty : J → Bool) (event : Finset (I → A))
+    (fiber : ℕ → I → Finset A)
+    (miss : ∀ x ∈ event, ∀ i, t.reads (word x) i → word x i = empty i)
+    (allowed : ∀ x ∈ event, ∀ i, x i ∈ fiber (t.address (word x)) i)
+    (r : I → ℕ) (bound : ∀ l, ∀ i, (fiber l i).card ≤ r i) :
+    event.card ≤ ∏ i, r i :=
+  Selector.missed t word empty event fiber miss allowed r bound
+
+theorem collisions [DecidableEq I] (W : Finset I) (S : Finset J) (B : J → Finset I)
+    (sub : ∀ j ∈ S, B j ⊆ W) (h : ℕ)
+    (limit : ∀ a ∈ W, ∀ b ∈ W, a ≠ b →
+      (S.filter (fun j => a ∈ B j ∧ b ∈ B j)).card ≤ h) :
+    ∑ j ∈ S, (B j).card^2 ≤ W.card * (W.card*h + S.card) :=
+  Selector.large_fibers W S B sub h limit
+
 end Acceptance
 
 #print axioms CubeTree.Grid.missing
@@ -264,3 +318,11 @@ end Acceptance
 #print axioms CubeTree.Placement.catalogue
 #print axioms CubeTree.Reset.optimum
 #print axioms CubeTree.Hidden.fresh_bit
+#print axioms CubeTree.Packing.either
+#print axioms CubeTree.Tree.witnessed_cover
+#print axioms CubeTree.Cone.product
+#print axioms CubeTree.Bill.bill
+#print axioms CubeTree.Leader.minimal
+#print axioms CubeTree.Tree.zero_leaf
+#print axioms CubeTree.Selector.missed
+#print axioms CubeTree.Selector.large_fibers

@@ -13,6 +13,9 @@ Use Python 3.10 or later. The learners use only the standard library. Run comman
 | Call | Use |
 | --- | --- |
 | `adaptive.learn(n, size, epsilon, ask)` | Automatic deterministic trials without structural parameters. [Time and size derivation](../README.md#why-the-combined-entry-point-works). |
+| `fractional.learn(n, size, epsilon, ask)` | Grow two partial lists, combining extreme queries, frequency splits and error accounting. No threshold representation or degree bound is given. |
+| `partial_gates.learn(n, size, epsilon, ask)` | Discover and plan on partial lists under disjoint substitution. Polynomial time for fixed height and fixed best-case sensitivity bound on all gate restrictions. |
+| `incidence.learn(n, size, epsilon, ask)` | Exact or approximate learning using the bounded incidence pattern and chordal shortcut. For exact output pass `None` for the tolerance. |
 | `faces.learn(n, size, epsilon, ask)` | Randomized polynomial-time trial. Discover coordinates from short minimal positive terms, then bias the collection toward ones on those coordinates. Defaults to one mask and threshold $1/s^2$. May return `None`. See [the sampling theorem and its limitation](../faces.pdf). |
 | `shadow.learn(n, size, ask, count=k)` | Recover the multilinear polynomial by membership queries and optimize over residuals described by up to `k` subsets of monomials. To bound the recovery phase alone, use `shadow.recover(n, ask, limit=M)`. |
 | `residual.learn(n, size, epsilon, ask, tau, count=k)` | Randomized collection by joint query probabilities, deterministic validation. Use `fourier=True` for the entirely deterministic trial. The output guarantee holds on success. The respective hypotheses for finding a tree are in [Theorem 1.1 and Section 2](../restrictions.pdf). |
@@ -81,6 +84,37 @@ print(stats)
 The optional `sampler` argument of [faces.learn](faces.py) accepts a `Product` with dyadic coordinate means or a function of a fresh random generator returning `(fixed_mask, ones_mask)`. Each one must be fixed. The other fixed bits are zero. The learner completes all free coordinates uniformly. Choosing a sampler by earlier oracle calls is allowed. Each later draw must be independent conditional on that preprocessing. The arguments `tau` and `count` select the collection threshold and maximum number of masks, respectively. Only the set selection is biased. The final error check still uses the uniform distribution.
 
 [The tests](verify_faces.py) compare direct face enumeration with the product identity, sample without enumerating all inputs in 18 dimensions, and assemble an ordinary tree. [The larger discovery test](evidence/discovery.jsonl) uses a randomly permuted partition of 388 bits. It tests selection of the product law alone. [The guard test](verify_guard.py) enumerates masks and all tree occurrences for three smaller instances. [The local loss test](verify_block.py) checks the rejection of a constant prediction. [The subset test](verify_subset.py) independently optimizes the six-bit and twelve-bit cases using positive prime lists and polynomial coefficients.
+
+## Replaying the certificate experiments
+
+The partial-list routines cache oracle answers and use a fresh ordinary node at each output occurrence. They can stop at the first depth whose *entire* unresolved mass fits the tolerance. Set `limit` to cap raw depth in `fractional.learn` or `partial_gates.learn`. For diagnostics only these two routines also accept `epsilon=0`. The polynomial running-time theorems for approximation require positive tolerance. In the composition learner `max_k` and `max_height` are optional limits on the trials. A successful trial certifies the output even if the unknown function has no formula of the indicated kind.
+
+Here is a small instance with three disjoint majority gates and an OR.
+
+```python
+from fractions import Fraction
+from partial_gates import learn
+from trees import predict, summary
+
+def ask(x):
+    return int(any(((x >> shift) & 7).bit_count() >= 2 for shift in (0, 3, 6)))
+
+tree = learn(9, 66, Fraction(1, 1024), ask, max_k=1)
+print(summary(tree))
+print(sum(predict(tree, x) != ask(x) for x in range(512)))
+```
+
+The tree has 66 leaves and zero disagreements. [sandwich.py](sandwich.py) checks single-position witnesses and finds common modules of the two bounding functions. [chain_cover.py](chain_cover.py) works on the original bits in each lifted term. [partial_gates.py](partial_gates.py) computes and charges the shared instructions before expanding them into an ordinary tree. The [finite checks](verify_partial_gates.py) include a direct enumeration of full-support witnessed sublists and a separate minimization of the costs of arbitrary interleaved partial trees.
+
+In [incidence.py](incidence.py), use `epsilon=None` for exact learning with length-weighted exceptional terms. Here `limit` caps the deletion cost. A failure rules out this budget for the bounded pattern of Definition 3.1. It can happen even when a deletion of that cost leaves a chordal bipartite graph. Use `only_columns=True` to forbid exceptional terms, or `dual=True` to exchange the signed lists by duality. The code includes chordal recognition but does not implement the external general vertex-deletion theorem.
+
+```sh
+python3 -B replay.py --only fractional signed frequency
+python3 -B replay.py --only partial partial_pairs partial_blocks
+python3 -B replay.py --only incidence incidence_large incidence_stress selector
+```
+
+To split the five-bit census into independent ranges, run `python3 -B verify_fractional.py --dimension 5 --start 0 --stop 100` and continue with `--start 100` through the exclusive stop 7581. [verify_incidence.py](verify_incidence.py) and [verify_partial_gates.py](verify_partial_gates.py) use the same zero-based indices. Counts add over disjoint ranges and extrema take maxima. The default partial-composition census ends at four bits. The [frequency check](verify_frequency.py) works with exact ratios, rounding outwards to intervals in units of $10^{-8}$ only in the report. The [selector check](verify_selector.py) uses small set systems with the stated collision budgets. It compares two actual trees, the explicit padded rows and a direct simulation. These systems test the proof without imposing the asymptotic SAT parameters.
 
 ## Scope of experiments
 

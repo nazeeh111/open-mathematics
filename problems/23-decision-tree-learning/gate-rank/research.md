@@ -2,6 +2,12 @@
 
 The [combined learner](code/adaptive.py) always returns an ordinary tree with at most polynomially many leaf occurrences and the required uniform error. The unproved step for the general question is **polynomial total search time without a structural promise**. A model with polynomial query count but exponential computation still misses that requirement. The [lower bound](greedy.pdf) applies to particular output tests. It leaves other strategies available.
 
+## Two parameters from unfinished lists
+
+[The certificate paper](certificates.pdf) uses $q=\max_\rho\min_x\operatorname{fbs}(f_\rho,x)$. Choosing the maximum relative frequency in two incomplete lists bounds the number of mistaken predictions by $1+2\lceil q\rceil\lceil\log_2 s\rceil$. This gives a polynomial bound for fixed $q$. For an OR of $w$ disjoint ANDs of width $w$, both corners have a packing of $w$ disjoint sensitive blocks. The [second learner](code/partial_gates.py) handles that case by grouping the variables. Its present scale $(64k)^{2h}$ depends on the height $h$ of the hidden formula and the per-gate bound $k$. The [graph-gate paper](../graph-gates/nested.pdf) removes a height restriction at width two. Extending such a fact to arbitrary fixed gate complexity would still leave the problem of discovering a sufficient decomposition for general targets.
+
+The [incidence method](incidence.pdf) gives one negative leaf per minimal transversal in the terminal recursion. For the threshold at two it may need $n-2$ vertex deletions in either orientation, despite the quadratic comparison size. Conversely, the [padded selector bound](incidence.pdf#page=8) gives a family with two subexponential lists but exponential exact leaf count in the original formula size. It rules out one proposed transfer because both the target-size and uniform-error requirements intervene. No hypothesis on the complexity of SAT is needed for these two obstacles.
+
 ## Where the time goes
 
 Let $s$ be the supplied leaf bound and $L$ the minimum. In the [certificate method](profiles.pdf), the upper search only retains pairs of subsets of short witnesses. It is the lower search that can try too many tests. With $a$ possible exceptions of one sign and $D=\lceil\log_2(64s/\epsilon)\rceil$, the lower list can use $v\le aD$ bits. The rank bound is at most $1+\lceil\log_2 a\rceil$ for $a>0$. The resulting $(4(v+1)^2)^{r+1}$ bound at rank $r$ can be superpolynomial. The output tree itself pays for just one selected split at a time.

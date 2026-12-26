@@ -16,3 +16,9 @@ import Monotone.Faces
 import Monotone.Placement
 import Monotone.LocalLoss
 import Monotone.Hidden
+import Monotone.Packing
+import Monotone.Chains
+import Monotone.Cone
+import Monotone.Bill
+import Monotone.Leader
+import Monotone.Selector
