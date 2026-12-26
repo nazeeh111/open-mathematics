@@ -42,35 +42,35 @@ private theorem mass {p q x y z : ℕ} (le : x≤p) :
   rw [Nat.add_mul] at f
   omega
 
-private def offset (a b d s m i : ℕ) := min (i*(d*s)) (m*b) * a
+private def offset (a d s P i : ℕ) := min (i*(d*s)) P * a
 
-private theorem step {u : ℕ} (side : b=d*a+1) :
-    offset a b d s m (u+1) ≤ offset a b d s m u+s*b := by
-  have q : min ((u+1)*(d*s)) (m*b) ≤ min (u*(d*s)) (m*b)+d*s := by
+private theorem step {u P : ℕ} (side : b=d*a+1) :
+    offset a d s P (u+1) ≤ offset a d s P u+s*b := by
+  have q : min ((u+1)*(d*s)) P ≤ min (u*(d*s)) P+d*s := by
     rw [Nat.succ_mul]
     omega
   have h := Nat.mul_le_mul_right a q
   unfold offset
-  rw [Nat.add_mul (min (u*(d*s)) (m*b))] at h
+  rw [Nat.add_mul (min (u*(d*s)) P)] at h
   have j : d*s*a≤s*b := by rw [side]; ring_nf; omega
   omega
 
-theorem core (tp : 0<t) (side : b=d*a+1)
-    (run : m*b ≤ t*(d*s)) :
-    Cert ((m*a+s)*b) (t*b+d*a) a b ((t+1)*3)
-      ((t+1)*(m*b+s*d)*(a*b)) := by
+theorem capped {P : ℕ} (tp : 0<t) (side : b=d*a+1)
+    (run : P ≤ t*(d*s)) :
+    Cert (P*a+s*b) (t*b+d*a) a b ((t+1)*3)
+      ((t+1)*(P+s*d)*(a*b)) := by
   let f (u : Fin (t+1) × Fin 3) :=
-    piece (m*b*a) (s*b) b (d*a) (offset a b d s m u.1) (u.1.val*b) u.2
-  have le (i : ℕ) : offset a b d s m i ≤ m*b*a :=
+    piece (P*a) (s*b) b (d*a) (offset a d s P u.1) (u.1.val*b) u.2
+  have le (i : ℕ) : offset a d s P i ≤ P*a :=
     Nat.mul_le_mul_right _ (min_le_right _ _)
   have bp : 0<b := by omega
-  have start (i : ℕ) (eq : i*b=0) : offset a b d s m i=0 := by
+  have start (i : ℕ) (eq : i*b=0) : offset a d s P i=0 := by
     have h : i=0 := Nat.eq_of_mul_eq_mul_right bp (by simpa using eq)
     simp [offset,h]
   refine ⟨Fin (t+1) × Fin 3, inferInstance, f, by simp, ?_, ?_, ?_, ?_⟩
   · intro u
-    have p : a ∣ m*b*a := dvd_mul_left _ _
-    have x : a ∣ offset a b d s m u.1 := dvd_mul_left _ _
+    have p : a ∣ P*a := dvd_mul_left _ _
+    have x : a ∣ offset a d s P u.1 := dvd_mul_left _ _
     dsimp [f,piece]
     split_ifs
     · exact Or.inl ⟨x,dvd_refl _⟩
@@ -80,7 +80,6 @@ theorem core (tp : 0<t) (side : b=d*a+1)
     have ib := Nat.mul_le_mul_right b (show i.val≤t by omega)
     have tb := Nat.mul_le_mul_right b (show 1≤t from tp)
     rw [one_mul] at tb
-    rw [show (m*a+s)*b=m*b*a+s*b by ring]
     apply fit (y:=i.val*b) side (le i.val) (by omega) (by omega)
     intro eq
     have et : i.val=t := Nat.eq_of_mul_eq_mul_right bp (by omega)
@@ -104,11 +103,18 @@ theorem core (tp : 0<t) (side : b=d*a+1)
       omega
   · rw [Fintype.sum_prod_type]
     have eq (i : Fin (t+1)) :
-        ∑ j : Fin 3, (f (i,j)).w * (f (i,j)).h = m*b*a*b+s*b*(d*a) :=
+        ∑ j : Fin 3, (f (i,j)).w * (f (i,j)).h = P*a*b+s*b*(d*a) :=
       mass (le i)
     simp_rw [eq]
     simp only [Finset.sum_const,card_univ,Fintype.card_fin,smul_eq_mul]
     exact le_of_eq (by ring)
+
+theorem core (tp : 0<t) (side : b=d*a+1)
+    (run : m*b ≤ t*(d*s)) :
+    Cert ((m*a+s)*b) (t*b+d*a) a b ((t+1)*3)
+      ((t+1)*(m*b+s*d)*(a*b)) := by
+  rw [show (m*a+s)*b=m*b*a+s*b by ring]
+  exact capped tp side run
 
 private theorem area {W H : ℕ} (pack : RealPacks W H a b n) :
     n*(a*b) ≤ W*H := by
@@ -203,6 +209,7 @@ theorem example1178 (n : ℕ) : RealPacks 725 325 8 25 n ↔ n≤1178 := by
   exact sharp (a:=8) (b:=25) (m:=3) (k:=0) (s:=5) (L:=1) (t:=5)
     (d:=3) (e:=1) (by decide) (by decide) (by decide) rfl rfl (by decide) (by decide)
 
+#print axioms capped
 #print axioms core
 #print axioms original
 #print axioms example1178

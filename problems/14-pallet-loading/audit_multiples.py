@@ -99,9 +99,19 @@ def profile(a, s, t, d, k, l, totals, full):
         u = a-t
         first = l >= m and d >= m
         second = l >= u and d >= u-1 and not (l == u == 3 and s == m+2 and d == 2)
+        if l == u and d == u-1 and m >= u and u >= 4:
+            # Try all integer allocations of the rank weights.
+            beta = 2*(m+1)-a+1
+            right, left = u//2, (u-1)//2
+            w = s-m-1
+            second = any((a-2*right)*i >= right*beta and
+                         (a-2*left)*(w-i) >= left*beta for i in range(w+1))
+            if (a, s, t) == (34, 27, 29):
+                second = False
         assert upper == N-int(not (first or second))
         if upper > plan.count:
-            assert u == l and u >= 4 and d >= u-1 and not first
+            assert u == l and u >= 5 and d >= u-1 and not first
+            assert not (u == 5 and d == 4)
             totals["open at boundary"] += 1
         totals["threshold tests"] += 1
     totals["profiles"] += 1

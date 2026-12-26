@@ -349,6 +349,75 @@ theorem common_words [Fintype I] (u v : I → Bool) (f g : J → Bool) (t : ℕ)
     f = g :=
   Simulation.transfer u v f g t cover close
 
+theorem raw_to_slots [DecidableEq I] [Fintype I]
+    (Q : Cone.Partial I) (F : I → Cone.Partial J) (t : CubeTree.Tree (I × J))
+    (ok : Slot.raw Q F t) (adm : ∀ i, Slot.fits (F i)) (live : ∀ i, 0 < Slot.v (F i)) :
+    ∃ q : CubeTree.Tree I, Cone.agrees Q q ∧ Slot.fee (fun i => Slot.v (F i)) q ≤ max 1 t.cherries :=
+  Slot.separator Q F t ok adm live
+
+theorem ranked_slots [Fintype I] [Fintype J] (f : I → J) (hf : Function.Injective f)
+    (V W : I → ℕ) (v w : J → ℕ)
+    (costs : ∀ i, v (f i) ≤ V i) (prices : ∀ i, w (f i) ≤ W i)
+    (lower : ∀ i, W i ≤ V i) {s : ℕ} (A : Finset I)
+    (paid : Reserve.cost V A ≤ s) :
+    (Ranked.competitors W A).card ≤ (Ranked.capacity v w s).card :=
+  Ranked.rank_bound f hf V W v w costs prices lower A paid
+
+theorem fit_paths {K : Type} [DecidableEq I] [Fintype I] [Fintype K]
+    (Q : Cone.Partial I) (F : I → Cone.Partial J) (t : CubeTree.Tree (I × J))
+    (ok : Slot.raw Q F t) (adm : ∀ i, Slot.fits (F i)) (live : ∀ i, 0 < Slot.v (F i))
+    (f : I → K) (hf : Function.Injective f)
+    (W : I → ℕ) (u w : K → ℕ)
+    (costs : ∀ i, u (f i) ≤ Slot.v (F i)) (prices : ∀ i, w (f i) ≤ W i)
+    (lowerPrice : ∀ i, W i ≤ Slot.v (F i))
+    {s b : ℕ} (size : max 1 t.cherries ≤ s) (big : (Ranked.capacity u w s).card ≤ b)
+    (keep : Finset (Finset I))
+    (take : ∀ B, (Ranked.competitors W B).card ≤ b → B ∈ keep) :
+    ∃ q : CubeTree.Tree I, Cone.agrees Q q ∧ ∀ y, (Slot.visited y q).powerset ⊆ keep :=
+  Slot.shortlist Q F t ok adm live f hf W u w costs prices lowerPrice size big keep take
+
+theorem known_positions (g : (I → Bool) → Bool) (M : Set I) (P : Cone.Partial I)
+    (total : ∀ x, ∃ b, P x b)
+    (forces : ∀ x y b, P x b → (∀ i ∈ M, x i = y i) → g y = b)
+    (i : I) (x y : I → Bool) (same : ∀ j, j ≠ i → x j = y j)
+    (active : g x ≠ g y) : i ∈ M :=
+  Slot.mentioned g M P total forces i x y same active
+
+theorem postpone {t q : Defer.Program I J} {S : Set (I → Bool)} {m : ℕ} {y : J → Bool}
+    (path : Defer.Prefix t y q S m) (i : J) (x : I → Bool) (hx : x ∈ S)
+    (z : J → Bool) (agree : ∀ j, j ≠ i → y j = z j)
+    (flip : t.eval (Defer.input x y) ≠ t.eval (Defer.input x z))
+    (w : J → ℕ) (pos : ∀ u, 0 < w u)
+    (v : ℕ) (limit : ∀ u, 2 ^ Defer.wrong u y t * Defer.charge w u y t ≤ 2*v) :
+    2^m * w i ≤ 2*v :=
+  Defer.prefix_bound w pos path i x hx z agree flip v limit
+
+theorem one_projection {K : Type} {t : Defer.Program I J} {S : Set (I → Bool)}
+    {m : ℕ} {y : J → Bool} {b : Bool} (path : Defer.Prefix t y (.leaf b) S m)
+    {z : K → (J → Bool) → Bool} (sep : Defer.separate z)
+    (L U : I → Bool) (low : L ∈ S) (high : U ∈ S)
+    (lo : Defer.simple z (fun d => t.eval (Defer.input L d)))
+    (hi : Defer.simple z (fun d => t.eval (Defer.input U d)))
+    {i j : K}
+    (lower : ∀ d, t.eval (Defer.input L d) = true → z i d = true ∧ z j d = true)
+    (upper : ∀ d, (z i d = true ∨ z j d = true) → t.eval (Defer.input U d) = true) :
+    i = j :=
+  Defer.one_left path sep L U low high lo hi lower upper
+
+theorem spare_units {a b k c P v : ℕ} (pos : 0 < P) (fits : P ≤ v)
+    (gap : 2*P ≤ v ∨ 2 ≤ c) (paid : 2^(k+8*c) ≤ P^18)
+    (first : 2^a * P ≤ 2*v) (last : 2^b * P ≤ 2*v) :
+    2^(k+a+b+14) ≤ v^18 :=
+  Phases.spare (a := a) (b := b) (k := k) (c := c) (P := P) (v := v)
+    pos fits gap paid first last
+
+theorem large_slot {a b k P v u w : ℕ} (big : v < 2*P)
+    (first : 2^a * P ≤ 2*v) (last : 2^b * P ≤ 2*v)
+    (child : 2^(k+12) ≤ u^2) (parent : 2*u ≤ w) :
+    2^(k+a+b+12) ≤ w^2 :=
+  Phases.large (a := a) (b := b) (k := k) (P := P) (v := v) (u := u) (w := w)
+    big first last child parent
+
 end Acceptance
 
 #print axioms CubeTree.Grid.missing
@@ -386,3 +455,11 @@ end Acceptance
 #print axioms CubeTree.Committed.all_meet
 #print axioms CubeTree.Reset.true_root
 #print axioms CubeTree.Simulation.transfer
+#print axioms CubeTree.Slot.separator
+#print axioms CubeTree.Ranked.rank_bound
+#print axioms CubeTree.Slot.shortlist
+#print axioms CubeTree.Slot.mentioned
+#print axioms CubeTree.Defer.prefix_bound
+#print axioms CubeTree.Defer.one_left
+#print axioms CubeTree.Phases.spare
+#print axioms CubeTree.Phases.large

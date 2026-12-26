@@ -1,0 +1,1170 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.18in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usepackage{url}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Horizontal ranks in pallet loading},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\N}{\mathbb Z_{\ge0}}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\res}[2]{\langle #1\rangle_{#2}}
+\newcommand{\ind}[1]{[\,#1\,]}
+\setlength{\emergencystretch}{1.6em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\newcommand{\hor}{\mathsf H}
+\newcommand{\ver}{\mathsf V}
+\newcommand{\early}{\mathsf E}
+\newcommand{\late}{\mathsf L}
+\title[Horizontal ranks in pallet loading]{Horizontal ranks in pallet loading}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15, 90C10}
+\keywords{Pallet loading, axis-parallel packing, integer geometry, succinct certificates}
+\date{}
+\begin{document}
+
+\begin{abstract}
+The two orientations of congruent rectangles can interact even
+when only one more tile separates a construction from the area
+bound. We consider a family of such instances with a remaining
+question at a single pallet height. We follow horizontal tiles
+by their order from the left. At certain rows a rank must cross
+a large part of the pallet. Successive crossings force advances
+on alternate sides of this rank, giving a necessary arithmetic
+test. A second obstruction uses the order of the vertical tiles.
+For the family with five backward moves and the smallest eligible
+long tile side, these arguments and an explicit construction
+determine the exact optimum. With four backward moves the
+construction settles the question for every eligible long side.
+The certificates have linear bit length and support polynomial
+bit-time verification and individual tile access.
+\end{abstract}
+\maketitle
+
+\section{The height left undecided}
+
+Take five positive integers in binary. They specify the sides of
+a rectangular pallet, the sides of a rectangular tile and a request
+for a number of copies. Translations may be real, each copy
+may be turned through a right angle, and interiors must be disjoint.
+The sides of the tiles are parallel to those of the pallet.
+Problem 55 of the Open Problems Project asks for the complexity
+of this decision \cite{TOPP,Marenco}. The results below concern
+restricted instances.
+
+Divide all lengths by the greatest common divisor of the tile
+sides, rounding the pallet lengths down. One may now work with
+integer coordinates. Indeed, after division, rounding the
+coordinates of all lower left corners down preserves containment
+and every separation inequality, since each tile length is integral.
+Conversely one may scale a solution back up. Use half-open
+rectangles. The smaller normalized tile side is \(a\).
+All parameters below are integers. Consider
+\begin{align}
+ &a\ge 2,\quad b=da+1,\quad d\ge1,\qquad
+ W=(a+s)b,\quad H=(l a+t)b,\quad l\ge1,\label{setup}\\
+ &0<s,t\le a-2,\qquad st=ma+1,\qquad m\ge2.\label{prod}
+\end{align}
+The tile sides are \(a,b\), the pallet sides \(W,H\). Write
+\[
+ u=a-t,\quad M=m+1,\quad w=s-M,\quad
+ N=\fl{WH/(ab)}.
+\]
+The area bound \(N\) leaves \(b\) unit squares empty.
+A period is \(ab\). Increasing \(l\) by one adds a strip
+that can be tiled exactly, so attainment of \(N\) persists.
+We use the results of \cite{Multiples} in the following form.
+
+\begin{proposition}[{\cite[Theorems 1.1, 1.2 and 1.4]{Multiples}}]\label{prior}
+The optimum is \(N-1\) or \(N\).
+If \(l\ge m\) and \(d\ge m\), it is \(N\).
+Otherwise attainment requires \(l\ge u\) and \(d\ge u-1\).
+If \(m\ge u,\ d\ge u-1,\ l\ge u+1\), the bound is attained.
+\end{proposition}
+
+If \(m<u\), the second necessary pair already implies the
+first sufficient pair. In particular the only remaining case has
+\begin{equation}\label{front}
+ l=u,\qquad m\ge u,\qquad d\ge u-1,\qquad
+ \min(l,d)<m .
+\end{equation}
+The cases \(u=2,3\) were settled in \cite{Multiples}.
+We have
+\begin{equation}\label{identity}
+ su=(w+1)a-1,\quad 0\le w\le u-2,\qquad
+ uM=(w+1)t+u-1.
+\end{equation}
+Here \(s\le a-2\) and \(u\ge2\) give the upper bound on \(w\).
+
+\begin{theorem}\label{main}
+Under \eqref{setup}--\eqref{front} the following hold.
+\begin{enumerate}
+\item For \(u=4\) the optimum is \(N\).
+\item For \(u=5\) and \(d=4\) the optimum is \(N\)
+except when \(a=5g+4,\ s=4g+3\) with \(g\ge6\).
+In these exceptions it is \(N-1\).
+\end{enumerate}
+\end{theorem}
+
+\begin{example}\label{examples}
+For \(a=15,b=46,s=t=11,l=4\) the new packing
+attains 5661 on the \(1196\times3266\) pallet.
+For \(u=5,d=4\), the transition in the second part
+occurs between \(g=5\) and \(g=6\).
+\end{example}
+
+Our general necessary test is the following.
+\begin{theorem}\label{rank}
+Assume \eqref{setup}--\eqref{front}, with \(d=u-1\). Put
+\[
+ \beta=2M-a+1,\quad F=\ce{(u-1)/2},\quad G=\fl{(u-1)/2}.
+\]
+If \(N\) tiles fit and \(\beta>0\), then
+\begin{equation}\label{ranktest}
+ w\ \ge\ \ce{\frac{F\beta}{a-2F}}+
+           \ce{\frac{G\beta}{a-2G}} .
+\end{equation}
+\end{theorem}
+
+Both denominators are positive since \(2F\le u<a\).
+The dependence on the two ceilings is important. For
+\(u=5,w=3\), for example, each term must be at most one.
+Section~\ref{carry} gives a sufficient test using a different
+distribution of the vertical tiles. The two tests apply to
+unbounded parameters.
+
+\subsection*{Antecedents}
+Modular bounds and constructions for large pallets go back at
+least to Barnes \cite{Barnes}. The use of lists of lengths
+on a line and of patterns built out of grids is classical
+\cite{Minimum,Martins}. We use the one-period result
+\cite{Change} through Proposition~\ref{prior}.
+The signed counts, the three-move obstruction and the
+alternating construction used as starting points here are
+from \cite{Multiples}. The additional information in the
+proof below is the ordered list of start phases across a row.
+Following a fixed rank yields two separate inequalities,
+one on each side. The construction moves some vertical tiles
+from the supply for one side to that for the other.
+
+\section{Rows and ranks}\label{rowsec}
+
+For Sections~\ref{rowsec}--\ref{edgecase} assume
+\eqref{setup}--\eqref{front}, \(d=u-1\), and a packing of
+\(N\) tiles. A horizontal tile has width \(b\), a vertical one
+width \(a\). A phase is a height modulo \(a\).
+In citations to \cite{Multiples} a sample is a residue class
+modulo \(b\) of row or column coordinates, starting at zero.
+
+\subsection*{The rows that contain vacancies}
+By \cite[Lemma 3.1]{Multiples}, the \(b\) vacancies are all
+on a single row sample or all on a single column sample.
+The latter choice, after exchanging the axes, requires \(d\ge m\)
+by \cite[Proposition 4.2]{Multiples}. Thus the vacancies are
+on rows \(y_i=\rho+ib\) with \(0\le\rho<b\).
+For \(\rho=0\) apply the cited results after a vertical
+reflection, which takes this residue to \(b-1\). On reading
+back in the original order the reflection interchanges
+early and late intervals and preserves signed transfer
+values in reverse order.
+There is one vacancy in each column sample.
+Call the rows \(y_i\) markers and let \(g_i\) be the number of vacancies
+at the marker. Take \(c,f\) to be the first and last indices
+with positive \(g_i\). They are distinct by equation (3) of
+\cite{Multiples} and \(s,t\le a-2\).
+
+We recall the consequences of \cite[Lemmas 6.1, 6.2
+and the proof of Proposition 6.3]{Multiples}.
+An open gap between consecutive markers from \(c\) through
+\(f\) consists of the \(b-1\) intervening rows. Every such
+gap has \(b\) vertical tiles occupying the whole gap.
+Those starting at \(y_i\) are early, written \(\early\), and
+those starting at \(y_i+1\) are late, written \(\late\).
+There are also \(s\) horizontal tiles in every row of the gap.
+The other vertical tiles start in batches of \(b\), each at
+a common height. Write \(P,S\) for the numbers of batches
+before and after the gaps. Then
+\[
+ P+f-c+S\le l a+t .
+\]
+
+There are \(s\) units of width \(b\), all initially at phase zero
+and finally at phase \(t\). At \(y_i\), put \(h=y_i\bmod a\).
+A signed number \(\delta_i\) of units advances from \(h\)
+to \(h+1\). A negative number means movement in the reverse
+direction. In an open gap the counts of these units at the
+phases are precisely the counts of horizontal tiles with
+those start phases on any row there. Indeed the construction
+of the counts in \cite[Lemma 6.2]{Multiples} sets aside the
+columns of the vertical tiles. In each remaining column the
+number of preceding vertical tiles and vacancies is the
+start phase modulo \(a\), since the other heights are multiples
+of \(a\). The horizontal intervals in a gap are fixed, as
+each component left by the vertical tiles is tiled uniquely
+from its left end by intervals of length \(b\).
+
+\begin{lemma}\label{calendar}
+There are exactly \(u\) markers of negative transfer.
+Their indices are \(c+j(a-1)\), \(0\le j<u\), and their
+phases are \(a-1-j\). The last is \(f\). At such a marker
+\(g_i=a+\delta_i\) and \(-\delta_i\ge M\).
+Elsewhere \(g_i=\delta_i\). In particular \(g_i<a\)
+at every marker, and \(P=S=a-1\).
+\end{lemma}
+\begin{proof}
+The displacement \(D=\sum_i\delta_i\) in the cited lemma
+is \(Z_f-Z_{c-1}\) with
+\(Z_{c-1}\in\{0,a\}, Z_f\in\{1,a+1\}\), and internal
+values in \([1,a]\). We have \(g_i\equiv\delta_i\bmod a\).
+Follow the units individually as in the cited proposition.
+Since \(D\le a+1<st\), a unit must reach \(-u\) when its
+path is lifted from zero to the integers. Its successive
+first visits to \(-1,\ldots,-u\) require \(u\) negative
+moves. As \(|\delta_i|\le s<a\),
+\[
+ (u-1)a+1=b=\sum_i g_i\ge D+ua\ge (u-1)a+1 .
+\]
+Thus \(Z_{c-1}=a,\ Z_f=1\), and all the vacancy inequalities
+are equalities. There are no other negative moves. The
+endpoints, with positive vacancy counts, must both be
+negative by the range of the internal \(Z_i\).
+These endpoint states imply \(P,S\equiv a-1\bmod a\)
+by the entrance and exit rules of the cited lemma.
+The \(u-1\) spacings are positive and congruent to \(a-1\)
+modulo \(a\). Their sum plus \(P+S\) is at most
+\(ua+t=(u+1)(a-1)+1\), which forces all these quantities
+to take their smallest possible values.
+Conservation at the phases shows that the net transfers
+on the first \(t\) edges of the cycle are equal, and on
+the last \(u\) edges they are smaller by \(s\).
+Their sum is \(1-a\), so the last \(u\) net transfers are
+all \(-M\). Each of these edges has just one negative move.
+\end{proof}
+
+\subsection*{Two additional lists at the ends}
+We now have a list of horizontal and vertical intervals in
+each gap. We also need a lower list for the first marker
+and an upper list for the last one. The lower list consists of
+\(s\) horizontal intervals of phase zero and \(b\) early
+intervals. To see why it can be used, recall the pure batches
+from \cite[Lemma 6.2]{Multiples}. A batch advances width \(ab\)
+of one label to the next label. Since \(s<a\), in the first
+\(a-1\) batches the first batch selects this set of columns
+and every later batch advances the same set. The label of
+the last batch at its start is \(a-2\). That batch cannot
+extend through the first marker. It would have to start
+at \(y_c-b+1\) to miss the first open gap and would have
+phase \(a-1\). Its columns have label \(a-1\) after it
+ends, so any intervening horizontal tiles there end by
+\(y_c\). Use its \(b\) intervals as early intervals in
+the list. On the complement, horizontal tiles of phase zero
+cover the first marker, which has phase \(a-1\).
+Their intervals give the other entries. The reflected
+argument gives a final list with \(b\) late intervals
+and all \(s\) horizontal intervals at phase \(t\).
+These two lists describe occupancy at the marker only.
+
+\subsection*{Comparing two adjacent lists}
+Assign horizontal intervals their ranks \(1,\ldots,s\) from
+left to right in each list. Consider the lower and upper
+lists at a marker of phase \(h\). Horizontal tiles at phases
+other than \(h,h+1\) persist in place through that row, since
+their start and end phases are neither \(h\) nor \(h+1\).
+They keep their ranks. Indeed the number of horizontal intervals
+to the left of any fixed interval is determined modulo \(a\)
+by the length to its left, and is less than \(a\).
+
+In the portions between fixed intervals, use two colors
+for the remaining entries.
+\[
+\begin{array}{c|cc}
+ &\text{vertical}&\text{horizontal phase}\\\hline
+ \text{red}&\early&h\\
+ \text{blue}&\late&h+1
+\end{array}
+\]
+Here and below phases are read modulo \(a\).
+The marker is occupied by the lower blue intervals and
+the upper red intervals, with the uncovered columns vacant.
+Indeed a horizontal tile just below the marker with phase
+\(h+1\) ends at \(y_i+1\), and one just above with phase
+\(h\) starts at \(y_i\).
+
+Each maximal run of one color has length at least \(a\).
+The upper red set is contained in the lower red set.
+As \(g_i<a\), each lower red run retains a nonempty red
+part, and cannot split into two red runs since the separating
+blue run would cost at least \(a\) vacancies. The same argument
+with the roles reversed applies to blue. The color runs
+therefore correspond in order, including the end runs.
+Each red-blue boundary moves into the lower red run by
+some number \(v\) of vacancies. The sum of the \(v\)'s is
+\(g_i\).
+
+At a boundary with red to the left, let \(x\) be the
+number of horizontal intervals before the lower boundary
+minus the number before the upper boundary. Reverse the
+subtraction for blue to the left. The length difference
+gives \(x\equiv v\bmod a\), since \(b\equiv1\bmod a\).
+As \(|x|\le s<a\), either \(x=v\) or \(x=v-a\).
+Summing \(x\) over the boundaries gives the decrease
+in the count of red horizontal intervals, hence \(\delta_i\).
+Thus by Lemma~\ref{calendar} there is just one boundary with
+\(x<0\) at each negative move, and none otherwise.
+
+For each rank record \(+1\) if its phase changes from \(h\)
+to \(h+1\), \(-1\) in the reverse case, and zero otherwise.
+The record equals the sum of the signed boundary crossings
+of this rank. Indeed, a boundary with prefix counts \(p_0,p_1\)
+is crossed by ranks strictly above their minimum and at most
+their maximum. The sign is positive from red to blue in
+rank order, negative from blue to red. Summing for one rank
+telescopes the color indicator. This permits cancellation
+if a rank crosses several boundaries.
+A rank with negative record crosses just the one negative
+boundary and no other. Its two intervals are in the
+corresponding pair of adjacent runs, blue below and red above.
+At ordinary markers all rank records are nonnegative.
+
+\section{Alternating directions}\label{direction}
+We prove Theorem~\ref{rank}. Sum the records of a given
+rank \(r\) over all markers. Starting at phase zero, it ends
+at \(t\). Its total is therefore
+\[
+ -u+a q_r,\qquad q_r\ge0,
+\]
+since only the \(u\) negative moves permit a decrease.
+The sum over ranks is \(1-a\), so \(\sum_r q_r=w\).
+In particular at least \(s-w=M\) ranks have \(q_r=0\).
+Each of these ranks moves backwards at every negative move
+and never advances. Call such a rank fixed between moves.
+This is true of the physical interval as well. After the
+negative move of phase \(h\) its phase is \(h\), and the
+intervening marker phases before the next negative move
+avoid \(h-1,h\).
+
+Choose one such rank \(p\). At a negative boundary let
+\(r_0,r_1\) be the lower and upper horizontal prefix counts.
+Write \(R=|r_1-r_0|=a-v\). We have \(R\ge M\), since
+all ranks fixed between moves cross it. For red on the left
+\(r_0<p\le r_1\). The lower interval starts at least
+\((p-1-r_0)b\) to the right of the lower boundary. The
+upper interval ends at least \((r_1-p)b\) to the left of
+the upper boundary. Thus the rank moves left by at least
+\[
+ Rb+v=(dR+1)a .
+\]
+For blue on the left it moves right by at least this amount.
+The left endpoint of rank \(p\) always belongs to
+\([(p-1)b,(p-1)b+ab]\). As \(\beta>0\), we have \(2M\ge a\)
+and \(2(dM+1)>b\), so the movements alternate.
+Reflect horizontally to make the first move leftward.
+
+Write \(N_R=s-p\), \(W_R=\sum_{r>p}q_r\), and
+\(W_L=\sum_{r<p}q_r=w-W_R\). Use \(S_i\) for the signed
+sum of the records to the right of rank \(p\) at marker \(i\).
+In each list count the late and early vertical intervals
+strictly to the right of rank \(p\), writing \(L\) and \(E\)
+for the counts, with subscripts 0 and 1 for lower and upper
+when needed.
+
+\begin{lemma}\label{wings}
+At a leftward move, with prefix count \(r_0\) as above,
+\[
+ L_1-L_0\ge d(p-r_0-S_i)+1\ge d(p-W_L-S_i)+1.
+\]
+At a rightward move,
+\(E_0-E_1\ge d(p-W_L-S_i)+1\).
+At an ordinary marker \(L_1-L_0=-dS_i\) and
+\(E_1-E_0=dS_i\).
+\end{lemma}
+\begin{proof}
+At a leftward move the blue width to the right of \(p\)
+gains at least \(v+(p-r_0)b\). It includes the lower blue
+part on the right and, in addition, the boundary vacancies
+and the blue intervals of ranks \(r_0+1,\ldots,p\) in the
+lower list. These all lie to the right of the upper rank \(p\).
+The change in the number of blue horizontal intervals on
+the right is \(S_i\), so
+\[
+ a(L_1-L_0)\ge (p-r_0-S_i)b+v .
+\]
+To round this inequality, note that \(S_i\) is
+\(-(r_1-p)\) plus at most \(g_i-v\) positive crossings.
+In particular \(p-r_0-S_i\ge R-(g_i-v)=a-g_i>0\).
+Also \(r_0\le W_L\), since every rank up to \(r_0\) has
+positive \(q_r\). This proves the first assertion.
+Exchanging lower and upper lists and interchanging red
+and blue preserves the signed records and turns a rightward
+move into a leftward one. It gives the second assertion.
+At ordinary markers rank \(p\) stays in place. On the right
+all the boundary movements are positive or zero, accounting
+for exactly \(S_i\) vacancies and an increase by \(S_i\)
+in the horizontal blue count. Thus
+\(a(L_1-L_0)=S_i-b S_i\). The total vertical count there
+is unchanged.
+\end{proof}
+
+Take a leftward move \(i\) and the next rightward move
+\(j\). Just after the first, the late count is at least
+\(d(p-W_L-S_i)+1\). Just before the second, the early count
+is at least \(d(p-W_L-S_j)+1\). Adding the two counts gives
+at most \(b+d\sum_{i<k<j}S_k\) by the ordinary-marker rule.
+Using \(b=da+1\) and rounding up gives
+\begin{equation}\label{each}
+ \sum_{k=i}^{j}S_k\ge 2(p-W_L)-a+1
+       =\beta+2(W_R-N_R).
+\end{equation}
+There are \(F\) disjoint such intervals including their
+endpoints. Other ordinary markers have \(S_k\ge0\).
+The other \(u-2F\) negative moves have \(S_k\ge-N_R\).
+Consequently
+\[
+ aW_R-uN_R\ge F\bigl(\beta+2(W_R-N_R)\bigr)-(u-2F)N_R .
+\]
+It follows that \((a-2F)W_R\ge F\beta\).
+The left side of the chosen rank gives
+\((a-2G)W_L\ge G\beta\) in the same way. This proves
+\eqref{ranktest}.
+
+\section{The equality case with five moves}\label{edgecase}
+
+Take \(u=5,d=4,w=3\). By \eqref{identity},
+\[
+ a=5g+4,\quad s=4g+3,\quad t=5g-1,\quad M=4g,\qquad g\ge2 .
+\]
+Here \(F=G=2\), \(\beta=3g-3\).
+For \(g\ge7\), \eqref{ranktest} fails since
+\(2\beta>5g=a-4\). The case \(g=6\) gives equality
+in one of the two separate inequalities. We prove that it
+too is impossible.
+
+\begin{proposition}\label{six}
+On the pallet of \eqref{setup} with
+\(a=34,\ b=137,\ s=27,\ t=29,\ l=5\),
+\(N\) tiles do not fit.
+\end{proposition}
+\begin{proof}
+Suppose they fit. Number the five negative moves \(0,\ldots,4\).
+Use the notation of Section~\ref{direction} and let \(S(j)\)
+denote the sum on the right at negative move \(j\).
+There is a rank with \(q_r=0\), and the positive \(q_r\)'s
+on its two sides sum to three. Each side contributes at least
+one. We may take the side of weight one to be the right,
+and the first movement to be leftward. Indeed a horizontal
+reflection exchanges the sides, and a vertical reflection
+reverses the list of positions, preserving the signed records
+in reverse order. Since there are five movements the latter
+reflection switches the first direction.
+
+In fact we may use \(p=26\), the last rank fixed between
+moves, with \(N_R=W_R=1\).
+To see this, the sum one on the right is carried by a single
+rank. If another rank with \(q_r=0\) lay farther right,
+applying the same bound on its right would give \(0\ge30\).
+Thus the rank with weight one is the last rank. Moving \(p\)
+right to rank 26 retains the stated directions because all
+ranks of weight zero cross the same negative boundary at
+each move. The assertion that rank 26 has weight zero follows
+also from the sum one to the right of the original choice.
+
+\subsection*{Consequences of equality}
+The total displacement on the right is \(34-5=29\).
+Equation \eqref{each} requires at least 15 on each of the
+two closed intervals from moves 0 to 1 and from moves 2
+to 3. Hence both sums are 15, \(S(4)=-1\), and no
+other ordinary marker advances rank 27.
+
+In each of the two intervals the last rank cannot move
+backwards at either endpoint. If it did, its phase in
+the adjacent gap would be the phase of rank \(p\), and
+would remain fixed throughout the interval between the two
+moves. This would preclude a sum of 15. In fact
+\[
+ S(0)=S(1)=S(2)=S(3)=0.
+\]
+At move 0 no rank can advance from phase 33, and phase
+32 at move 1 cannot yet have been reached from phase zero
+using at most 15 advances. At move 2 the last rank has
+phase 15, different from 31. Advancing from phase 30 at
+move 3 would require a total of 31 advances, one too many.
+Thus rank 27 advances 15 times strictly inside each interval.
+
+Here \(p-W_L=24\). Consequently the lower bounds of
+Lemma~\ref{wings} are \(4\cdot24+1=97\) both on the
+late count gained at moves 0 and 2 and on the early count
+lost at moves 1 and 3. In each of the two intervals,
+immediately after its first move there are at most
+\(137-97=40\) early intervals on the right and at least
+\(97-4\cdot15=37\). Immediately after move 1 there are at
+most \(40+60-97=3\) early intervals there. This bound still
+holds immediately before move 2, by the zero ordinary
+advances in between.
+
+\subsection*{The first vertical interval on the right}
+At move 2 the number of early intervals on the right
+therefore increases by at least 34. The last rank is
+fixed through this marker. On its right as well as in
+the space between it and rank \(p\), any new early interval
+outside the red run containing the upper \(p\) must lie
+in old early positions to the right of the lower \(p\).
+Indeed the adjacent old blue run at the negative boundary
+contains the lower \(p\), and all later red runs contain
+only early intervals because the only horizontal rank to
+the right is fixed. The upper red runs are subsets of
+the corresponding lower red runs. Thus some early interval
+on the right lies in the upper red run of \(p\), and the
+first vertical interval to its right is early.
+
+This property persists at all ordinary markers before move 3.
+In the list of vertical intervals alone, on the right,
+no early interval can acquire a preceding late interval
+if there was none before. To verify this, in each red run
+the loss of horizontal intervals is the sum of the adjacent
+boundary vacancies, say \(z\). Its length decreases by \(z\),
+so its number of early intervals increases by \(dz\).
+In each blue run the late count decreases by the analogous
+amount. The order of runs, including the fixed horizontal
+intervals, is preserved. Hence the first vertical interval
+is still early just below move 3.
+
+At move 3 the lower \(p\) is blue, and the last rank
+has phase 30 and is red. The lower blue run containing
+\(p\) ends exactly at its right endpoint, since the first
+vertical interval to the right is early. The boundary
+there is the negative boundary. The upper \(p\) is in
+the adjacent red run to its right. All the lower late
+intervals on the right thus remain in blue runs to the
+right of the upper \(p\). There are no blue horizontal
+intervals there in either list. In particular the late
+count on the right cannot decrease at this move.
+
+Immediately after move 2 that count was at least 97.
+It drops by 60 before move 3, so at least 37 late
+intervals remain on the right after move 3. No further
+advance there is possible before move 4. But at move 4
+all the ranks fixed between moves and also rank 27 move
+backwards. There are at least \(M+1=25\) such ranks.
+None can advance, since the final phases are all 29.
+The new list is all late in its vertical part, so the
+increase in the number of late intervals, over the
+entire width, is at least \(4\cdot25+1=101\). Indeed
+a backward transfer of net size \(r\) takes away \(rb\)
+of blue horizontal width and adds \(a-r\) vacancies to
+the total blue width. Hence at most \(137-101=36\)
+late intervals could remain before move 4. This is a
+contradiction.
+\end{proof}
+
+\section{Sharing the first supply}\label{carry}
+We return to \eqref{setup}--\eqref{prod}, allowing
+\[
+ u\ge4,\qquad m\ge u,\qquad l\ge u,\qquad d\ge u-1 .
+\]
+It suffices to build the layout at \(l=u\), since additional
+full strips can be tiled independently.
+The two groups which advance in phase will have sizes
+\(f_0,f_1\) from right to left, with \(f_0+f_1=w\).
+A group of size zero is omitted. The third group has
+\(M\) horizontal intervals and moves backwards in phase.
+Set
+\[
+ n_0=dM+1,\quad D=d-u+1,\quad J=n_0+D,\quad
+ E_*=b-n_0,\qquad c_r=df_r\quad(r=0,1).
+\]
+The key identity, from \eqref{identity}, is
+\begin{equation}\label{identity2}
+ u n_0+D=b+dwt .
+\end{equation}
+The numbers \(n_0,J\) are at most \(b\) since
+\(D\le d\) and \(M\le a-2\).
+
+\subsection*{An arithmetic test}
+In the alternating construction of \cite[Section 8]{Multiples}
+the first backward move supplies \(J\) late vertical positions
+to the right. We reserve \(z\) of these for the left.
+Choose an integer \(0\le q\le t\), taking zero if \(f_0=0\).
+Write
+\[
+ x=c_0q,\qquad z=J-x,\qquad 0\le z\le E_* .
+\]
+Number the \(u\) backward moves from 0 to \(u-1\).
+The supplies \(s_j\) to side \(j\bmod2\) are now
+\[
+ s_0=x,\qquad s_1=n_0+z,\qquad s_j=n_0\quad(j\ge2).
+\]
+Write \(Q_r(j)\) for the sum of the supplies on side \(r\)
+strictly before move \(j\). For \(j\ge2\) these are
+\[
+ Q_0(j)=x+\fl{(j-1)/2} n_0,\qquad
+ Q_1(j)=J-x+\fl{j/2}n_0.
+\]
+Use
+\[
+ p_r(j)=\min\bigl(t,\fl{Q_r(j)/c_r}\bigr),\qquad
+ b_r(j)=Q_r(j)-c_r p_r(j).
+\]
+When \(c_r=0\), take \(p_r(j)=0\). We require
+\begin{align}
+ Q_r(u-1)&\ge c_r t\qquad(r=0,1),\label{finish}\\
+ b_0(j)+b_1(j)&\le E_*\qquad(2\le j\le u-2).\label{room}
+\end{align}
+
+\begin{lemma}\label{few}
+For fixed \(f_0,f_1\), existence of \(q\) satisfying the test
+can be decided with a constant number of integer arithmetic
+operations, including division with remainder. Only the last
+index of each parity in \eqref{room} needs to be checked.
+\end{lemma}
+\begin{proof}
+Call a side finished if \(Q_r(j)\ge c_rt\). When both are
+unfinished, \(b_0(j)+b_1(j)<dw\le E_*\).
+When at least one is finished and the index increases by two,
+that side adds \(n_0\) to its residue \(b_r\). The other
+residue can decrease by less than \(n_0\), since if unfinished
+it is less than \(c_{1-r}\le dw<n_0\) by \(w\le u-2<M\).
+This proves the second assertion.
+
+For a retained \(j\), put \(T=Q_0(j)+Q_1(j)-E_*\),
+independent of \(x\). Equation \eqref{room} is equivalent to
+\[
+ c_r p_r(j)\ge T-c_{1-r}t\qquad(r=0,1).
+\]
+Indeed these inequalities are necessary, and sufficient if
+either side is finished, while \eqref{room} holds anyway when
+both are unfinished. Here \(T\le dwt\), by \eqref{identity2}
+and \(j\le u-2\). Thus if the right side \(y\) is positive,
+the inequality becomes \(Q_r(j)\ge c_r\ce{y/c_r}\);
+it cannot have positive right side and \(c_r=0\).
+All the tests on \(x\) are now interval bounds.
+Intersect them with \([0,c_0t]\) and choose the smallest
+multiple of \(c_0\) in the interval, or test zero when \(c_0=0\).
+\end{proof}
+
+\begin{proposition}\label{construct}
+Whenever the arithmetic test succeeds, \(N\) tiles fit.
+\end{proposition}
+\begin{proof}
+We give the gap lists of an actual packing.
+The notation \(\early^r,\late^r\) means a run of \(r\)
+early or late vertical tiles of width \(a\) each. Use the
+markers
+\[
+ Y_i=(a-1+i)b,\qquad 0\le i\le I=(u-1)(a-1).
+\]
+The moves are at indices \(j(a-1)\) and have phases
+\(a-1-j\). Denote the middle group by \(A\) and the
+left and right groups by \(C,R\) respectively.
+Each horizontal group of \(p\) columns has width \(pb\).
+We use the following rules of \cite[Lemma 8.1]{Multiples}
+and their reflections.
+At a marker of phase \(h\), a group of phase \(h\) may
+cross early tiles freely, and one of phase \(h+1\) may cross
+late tiles freely, using common end and restart heights.
+For a group \(B\) of \(p\) columns and \(c\ge0\),
+\[
+ \begin{array}{lll}
+ B\early^c\late^{dp}\ \to\ \early^{c+dp} B&
+ \text{from }h\text{ to }h+1& p\text{ vacancies},\\
+ \early^{c+r} B\ \to\ B\early^c\late^r&
+ \text{from }h+1\text{ to }h& ra-pb\text{ vacancies},
+ \end{array}
+\]
+where \(r\ge dp+1\) in the second rule.
+These rules check the occupied intervals at the marker itself.
+The rest of a horizontal group is filled by tiles of height
+\(a\), since its end and restart heights between successive
+changes differ by a positive multiple of \(a\).
+
+\subsection*{First two moves}
+Begin with
+\[
+ C\early^J A R\early^{b-J}
+\]
+with the three horizontal groups starting at height zero
+and \(a-1\) rows of vertical tiles below \(Y_0\).
+Move \(A\) left across \(J\) early positions and let \(R\)
+cross \(x\) of the new late positions, using the common
+restart at \(Y_0+1\). The result is
+\[
+ C A\late^z R\late^x\early^{b-J}.
+\]
+At markers \(1,\ldots,q\) advance \(R\) to the right.
+After \(i\) of these advances we have
+\[
+ C A\late^z\early^{i c_0}R\late^{x-i c_0}\early^{b-J}.
+\]
+At \(q+1\le a-2\) the phase is \(q\), so \(R\)
+can move freely over the early tail. This leaves
+\[
+ C A\late^z\early^{b-z}R .
+\]
+It is unchanged up to the second move. At that move
+the incoming \(A\) and the \(z\) adjacent late positions
+end one row above the marker. Their union can be used
+in either order in the marker-row comparison. We may thus
+move \(A\) right using \(n_0\) of the \(b-z\) early positions,
+leaving
+\begin{equation}\label{transfer}
+ C\late^{n_0+z}\early^{b-z-n_0}A R.
+\end{equation}
+All three horizontal groups keep their widths.
+Figure~\ref{fig:second} illustrates the exchange.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=.606pt,y=1pt,font=\footnotesize]
+\definecolor{darkrank}{RGB}{30,73,104}
+\definecolor{lightblue}{RGB}{206,226,235}
+\definecolor{redrank}{RGB}{249,221,200}
+\definecolor{goldrank}{RGB}{255,183,38}
+\foreach \y in {0,60}{
+ \foreach \x in {0,612}{
+  \draw[fill=black!7] (\x,\y) rectangle ++(34,22);
+ }
+ \node at (17,\y+11) {\(C\)};
+ \node at (629,\y+11) {\(R\)};
+}
+\draw[fill=lightblue] (34,0) rectangle (238,22);
+\draw[fill=lightblue] (238,0) rectangle (381,22);
+\draw[fill=redrank] (381,0) rectangle (612,22);
+\draw[fill=lightblue] (34,60) rectangle (386,82);
+\draw[fill=redrank] (386,60) rectangle (408,82);
+\draw[fill=redrank] (408,60) rectangle (612,82);
+\foreach \x in {68,102,...,204} {\draw[black!50] (\x,0) -- ++(0,22);}
+\foreach \x in {442,476,...,578} {\draw[black!50] (\x,60) -- ++(0,22);}
+\foreach \x in {249,260,...,370} {\draw[black!30] (\x,0) -- ++(0,22);}
+\foreach \x in {392,403,...,601} {\draw[black!30] (\x,0) -- ++(0,22);}
+\foreach \x in {45,56,...,375} {\draw[black!30] (\x,60) -- ++(0,22);}
+\draw[black!40] (397,60) -- (397,82);
+\draw[thick,darkrank] (102,0) rectangle (136,22);
+\draw[thick,darkrank] (476,60) rectangle (510,82);
+\node[fill=lightblue,inner sep=1.5pt] at (309,11) {\(\late^{13}\)};
+\node[fill=redrank,inner sep=1.5pt] at (496,11) {\(\early^{21}\)};
+\node[fill=lightblue,inner sep=1.5pt] at (210,71) {\(\late^{32}\)};
+\draw[darkrank,thick,->] (119,24) -- (119,41) -- (493,41) -- (493,58);
+\node[above,darkrank] at (286,41) {Rank 4 moves 374 units};
+\draw[densely dashed] (381,22) -- (381,33) node[left] {\(381\)};
+\draw[densely dashed] (386,60) -- (386,49) node[right] {\(386\)};
+\draw[fill=goldrank,draw=none] (381,22) rectangle (386,40);
+\node[below] at (136,-1) {Before};
+\node[above] at (510,83) {After};
+\end{tikzpicture}
+\caption{The second backward move on the \(646\times1734\)
+pallet, with \(a=11,b=34,q=2\). The lower blue and upper
+red runs leave five vacancies, from 381 up to 386. The
+boundary changes from seven preceding horizontal intervals
+to one. The six crossing ranks move together. The two outer
+intervals persist.}
+\label{fig:second}
+\end{figure}
+
+
+\subsection*{Remaining advances}
+Here are details of the alternating rule to verify that
+\eqref{transfer} works with these new supplies.
+For \(1\le j\le u-2\) reflect the list for odd \(j\).
+In these local coordinates the group on the right, denoted
+by \(R'\), has index \(r=j\bmod2\).
+The group on the left is \(C'\). Put
+\[
+ h=b_r(j),\quad h'=b_{1-r}(j),\quad
+ v=b-h-h'-s_j,\quad p=p_r(j).
+\]
+We have \(v\ge0\), by \(z\le E_*\) if \(j=1\)
+and \eqref{room} otherwise. Immediately after move \(j\)
+the list is
+\[
+ \late^{h'}C'A\early^v\late^{s_j}R'\late^h ,
+\]
+first by \eqref{transfer}. At offset \(j+p\) from this
+move the phase is \(p-1\), so move \(R'\) left across
+the new late positions. At offsets \(j+p+1\) through
+\(j+p_r(j+1)\), advance it to the right. The last offset
+is at most \(j+t\le a-2\). These advances use
+\[
+ \lambda=c_r\bigl(p_r(j+1)-p\bigr)\le h+s_j .
+\]
+The resulting list is
+\[
+ \late^{h'}C'A\early^{v+\lambda}R'\late^{h+s_j-\lambda}.
+\]
+Keep this list until the next backward move. The final
+exponent is \(b_r(j+1)\). If \(j+1\le u-2\), reflect
+to the next local coordinates and apply the second rule
+to \(A\) with \(r\) in that rule equal to \(n_0\).
+Condition \eqref{room} at \(j+1\) gives enough early
+positions. This proves the displayed description by induction.
+
+After these advances both nonempty forward groups have
+phase \(t\) by \eqref{finish}. The total late count is
+\(b-n_0\) by \eqref{identity2}, so \(v+\lambda=n_0\).
+Use the entire early run for the last move, taking \(A\)
+to phase \(t\). All vertical positions are now late.
+Use \(a-1\) further rows of vertical tiles starting at
+\(Y_I+1\). Finish all columns at
+\[
+ H_0=Y_I+1+(a-1)b=(ua+t)b-(b-1)
+\]
+and place \(d\) full horizontal rows above them.
+The backward moves leave \(a(u n_0+D)-uMb\) vacancies
+altogether, and the advances leave \(wt\). The sum is
+\(b\) by \eqref{identity} and \eqref{identity2}.
+All steps are valid also with an absent forward group,
+since the corresponding shifts and advances have zero width.
+\end{proof}
+
+\section{Proof of Theorem~\ref{main}}
+
+Here the first arithmetic test from the previous paper,
+\cite[equation (8)]{Multiples}, is useful when \(w=0\) or
+when \(u=5,w=2\). For \(w=0\) there are no forward advances.
+For \(u=5,w=2\) the test requires \(2n_0+D\ge dt\),
+which follows from \(5M=3t+4\).
+
+\subsection*{Four moves}
+When \(u=4\), \eqref{identity} gives either \(w=0\) or
+\(w=2\), since \(4s+1\) is odd. For \(w=2\) write
+\[
+ a=4g+3,\quad s=3g+2,\quad t=4g-1,\quad M=3g.
+\]
+We have \(g\ge2\) by \(m\ge4\).
+Take \(f_0=f_1=1\) and \(q=2g-2\). Then
+\(z=d(g+3)-2=E_*-2\).
+The supplies before the last move are
+\(dq+n_0\) and \(n_0+z\), exceeding \(dt\) by
+\(d(g-1)+1\) and \(4d-1\), respectively.
+The only check in \eqref{room} is at \(j=2\),
+with residues 0 and \(4d-1\le E_*\).
+Proposition~\ref{construct} gives the result.
+
+\subsection*{Five moves}
+Besides \(w=0,2\), this leaves \(w=1,3\).
+If \(w=1\), take \(f_0=0,f_1=1,q=0\).
+Now \(z=J\), and \(5M=2t+4\) gives \(J\le E_*\)
+and \(n_0+d\le E_*\).
+The supply \(3n_0+D\) to the left exceeds \(dt\).
+At \(j=2,3\) the unused amount on the right is at most
+\(n_0\). If the left is unfinished, it has fewer than
+\(d\) unused positions. If finished, the total unused is
+\(b-(u-j)n_0\le E_*\). This proves the claim for \(w=1\).
+
+For \(w=3\) use the parameters of Section~\ref{edgecase}.
+Take \(2\le g\le5\), \(f_0=1,f_1=2,q=3g-3\).
+In fact the construction works for every \(d\ge4\) here.
+We have \(E_*=d(g+4)\), \(z=E_*-3\).
+The amounts \(Q_0(4)-dt\) and \(Q_1(4)-2dt\) are
+\(d(2g-2)+1\) and \(d(6-g)-1\), both nonnegative.
+At \(j=2\) the right residue is zero.
+At \(j=3\) it is \(d(2g-2)+1\).
+The left residue at both indices is the remainder of
+\(ad-2\) modulo \(2d\), which is \(2d-2\) for even \(g\)
+and \(d-2\) for odd \(g\). Substitution gives \eqref{room}
+in all four cases. The negative decisions for \(d=4,\ g\ge6\)
+are precisely those of Section~\ref{edgecase}. This completes
+the proof.
+
+\begin{example}
+With \(d=4\) and \(w=3\), at \(g=5\) the board
+\(6084\times19773\) holds 35455 tiles of size \(29\times117\).
+At \(g=6\) the upper count 48913 for \(34\times137\) tiles
+on \(8357\times27263\) fails by one. Thus the latter optimum
+is 48912.
+\end{example}
+
+\subsection*{Unbounded numbers of moves}
+The exclusion also gives an exact family with unbounded
+\(u\).
+
+\begin{corollary}\label{odd}
+For \(u=2h+1\ge5\), take
+\[
+ g>h(u-2),\qquad a=(g+1)u-1,\qquad d=u-1,\qquad
+ s=a-(g+1),\qquad t=a-u .
+\]
+Then \(l=u+1\) is the first positive \(l\) for which
+the area bound is attained.
+\end{corollary}
+\begin{proof}
+Here \(M=g(u-1)\), \(w=u-2\) and
+\(\beta=(u-2)(g-1)\). Equations \eqref{setup} and
+\eqref{prod} hold with \(m=M-1>u\).
+For \(l=u\), each ceiling in \eqref{ranktest} is
+\(\ce{h(u-2)(g-1)/(ug)}\), at least \(h\) by the
+strict inequality on \(g\). This contradicts \(w=2h-1\).
+Proposition~\ref{prior} gives the remaining heights.
+\end{proof}
+
+For instance \(h=2^r,\ g=h(u-2)+1\), at \(l=u,u+1\),
+gives examples in which both wall lengths, both tile sides
+and the number of moves grow exponentially with the total
+input bit length, taking \(N\) as the request.
+\section{A packing by substitution}\label{gridsec}
+
+The four-move case with \(w=2\) also has a short certificate
+without marker lists. Use ordinary rectangular grids and
+one additional kind of rectangle \(\mathsf{S}(r)\).
+For \(r\ge1\) its width, height and count are
+\[
+ rda+b,\qquad rb+da,\qquad d(r+1)^2 .
+\]
+To realize it, at each \(i=0,\ldots,r\) use \(id\)
+vertical tiles side by side from \((0,ib-1)\), a column of
+\(d\) horizontal tiles from \((ida,ib)\), and \((r-i)d\)
+vertical tiles side by side from \((ida+b,ib)\). Omit
+empty grids. At each join the separation is \(b-da=1\);
+there are \(r\) vacant cells. A tile is indexed by division
+first into groups of \(d(r+1)\), then within the indicated
+grids. Equivalently, this is the cyclic array of
+\cite[Section 9]{Uniform}, with the names of the tile sides
+interchanged. Use \(R=r,T=1,N=M=b,D=C_0=da\) in that
+notation, put the one last in the period, and reflect in a
+vertical line. The one in row \(i\) then has column \(i\).
+In the present construction it is the placement of these
+arrays among the ordinary grids that matters.
+
+\begin{proposition}\label{boxes}
+At \(u=l=4,\ w=2,\ m\ge4,\ d\ge3\), one may attain
+\(N\) by 21 ordinary grids and three rectangles of the
+above kind.
+\end{proposition}
+\begin{proof}
+Use \(a=4g+3,\ s=3g+2,\ t=4g-1,\ M=3g\) and
+\(q=2g-2\) from the proof of Theorem~\ref{main}.
+Retain \(n_0,J,z\) from Section~\ref{carry} and put
+\begin{align*}
+ r&=a-1,&Y&=rb,&v&=d(g-1)+1,&K&=4d-1,\\
+ P&=(M+1)b,&X&=P+za,&Z&=P+(K+v)a,&V&=3Y+(q+2)b+1,\\
+ c&=rd+1,&h&=(2a-1)d+2,&T&=t-q .
+\end{align*}
+Use Table~\ref{parts}. Each grid starts at \((x,y)\).
+The two sizes of a grid are its numbers of columns and
+rows. A single size gives the argument of \(\mathsf S\).
+
+\begin{table}[tb]
+\caption{A four-move packing. Horizontal and vertical grids
+are denoted by \(\hor,\ver\), respectively.}
+\label{parts}
+\centering
+\small
+\begin{tabular}{c l l l}
+\hline
+Kind & \(x\) & \(y\) & Size\\\hline
+\(\hor\)&\(0\)&\(0\)&\(1,h\)\\
+\(\ver\)&\(b\)&\(0\)&\(J,r\)\\
+\(\hor\)&\(b+Ja\)&\(0\)&\(M+1,c\)\\
+\(\ver\)&\(sb+Ja\)&\(0\)&\(b-J,a+q\)\\
+\(\hor\)&\(b\)&\(Y\)&\(M,c\)\\
+\(\ver\)&\(P\)&\(Y+1\)&\(z,r\)\\
+\(\mathsf S\)&\(X\)&\(Y+1\)&\(q\)\\
+\(\ver\)&\(X\)&\(Y+(q+1)b\)&\(n_0+2,T+2\)\\
+\(\hor\)&\(ab+P\)&\(Y+(q+1)b\)&\(1,h\)\\
+\(\ver\)&\(b\)&\(2Y+1\)&\(n_0+z,1\)\\
+\(\ver\)&\(b+(n_0+z)a\)&\(2Y\)&\(2,r\)\\
+\(\hor\)&\(b+ab\)&\(2Y\)&\(M,c\)\\
+\(\ver\)&\(0\)&\(2Y+b+1\)&\(K,3r-1\)\\
+\(\mathsf S\)&\(Ka\)&\(2Y+b+1\)&\(t\)\\
+\(\hor\)&\(Ka\)&\(2Y+(t+2)b\)&\(1,h\)\\
+\(\ver\)&\(Ka+b\)&\(2Y+(t+2)b\)&\(td,1\)\\
+\(\hor\)&\(Ka+b\)&\(3Y\)&\(M,c\)\\
+\(\ver\)&\(Ka+P\)&\(3Y\)&\(v,r\)\\
+\(\ver\)&\(Z\)&\(3Y+1\)&\(n_0,q+2\)\\
+\(\mathsf S\)&\(Z\)&\(V\)&\(T\)\\
+\(\ver\)&\(Z+b+Tda\)&\(V\)&\(v,2r-q-2\)\\
+\(\ver\)&\(Ka+b\)&\(4Y+1\)&\(n_0,r\)\\
+\(\hor\)&\((K+n_0)a+b\)&\(4Y\)&\(M+1,c\)\\
+\(\hor\)&\(0\)&\(5Y+1\)&\(a+s,d\)\\\hline
+\end{tabular}
+\end{table}
+
+Here is a finite algebraic check of containment and separation.
+The horizontal coordinates of the vertical edges, in order, are
+\begin{gather*}
+ 0,\ b,\ Ka,\ Ka+b,\ P,\ b+Ja,\ Ka+P,\ (K+n_0)a+b,\\
+ X,\ b+(n_0+z)a,\ Z,\ b+ab,\ sb+Ja,\ Z+b+Tda,\ ab+P,\ W .
+\end{gather*}
+The vertical coordinates of the horizontal edges are
+\begin{gather*}
+ 0,\ Y,\ Y+1,\ Y+(q+1)b,\ 2Y,\ 2Y+1,\ 2Y+b+1,\\
+ 2Y+(t+2)b,\ 3Y,\ 3Y+1,\ V,\ 4Y,\ 4Y+1,\ 5Y+1,\ H .
+\end{gather*}
+For an explicit check, substitute \(g=p+2,d=j+3\).
+Every consecutive difference has nonnegative coefficients
+in \(1,p,p^2,j,pj,p^2j\). Number both lists from zero.
+Between successive heights the occupied horizontal index
+intervals are obtained by cutting \([0,15]\) at the following
+interior indices, listed from the bottom up. The half-open
+intervals in the last column are left empty.
+\begin{center}
+\small
+\begin{tabular}{r l l}
+Lower height index&Interior cuts&Omitted interval\\\hline
+0&\(1,5,12\)&none\\
+1&\(1,4,5,12\)&\([4,5)\)\\
+2&\(1,4,8,12\)&none\\
+3&\(1,4,8,14\)&none\\
+4&\(1,4,8,9,11,14\)&\([8,9)\)\\
+5&\(1,9,11,14\)&none\\
+6&\(2,9,11,14\)&none\\
+7&\(2,3,9,11,14\)&none\\
+8&\(2,3,6,10,11,14\)&\([10,11)\)\\
+9&\(2,3,6,10,14\)&none\\
+10&\(2,3,6,10,13\)&none\\
+11&\(2,3,6,7,13\)&\([6,7)\)\\
+12&\(2,3,7,13\)&none\\
+13&none&none\\
+\end{tabular}
+\end{center}
+Thus the 24 bounding rectangles are inside and disjoint.
+The omitted widths are \(Ja-Mb\) and three copies of
+\(n_0a-Mb\), each for one row. The three substitutions
+add \(q+t+T=2t\) vacancies. The total is
+\(4(a-M)+(d-3)a+2t=b\).
+\end{proof}
+
+\section{Certificates and scope}
+
+A certificate for a positive answer uses the normalized
+parameters, a choice of construction and the order of the
+axes. For Proposition~\ref{construct} one can fix
+\(f_0=\fl{w/2}\), \(f_1=w-f_0\), as in the proof of
+Theorem~\ref{main}, and use Lemma~\ref{few} to select \(q\).
+The verifier recomputes the parameters and the tests from
+the input. It accepts only the prescribed record and
+only if the constructed count is at least the requested
+number. If necessary take a prefix. The records for \(N-1\)
+and for the other previously decided cases are those
+of \cite{Multiples}. Thus all the constructions checked
+this way are sound. Whenever the stated bounds coincide
+every feasible request has a certificate, since one optimum
+has the indicated construction. This makes no assumption
+that a supplied arbitrary layout can be compressed.
+
+
+\subsection*{Why one split suffices}
+The fixed sizes above lose no positive answer supplied by
+the arithmetic test, when combined with the earlier
+construction. Indeed \(M\ge u+1\) and
+\(uM\le(u-1)(t+1)\) imply \(t\ge u+2\).
+Also \(E_*=d(a-M)\le d(t-1)\).
+For even \(u\), equation \eqref{identity} makes \(w\)
+even. From \(x,z\le J\), both \(Q_r(u-1)\) are at most
+\[
+ (u/2)n_0+D=(dwt+b+D)/2<(w+2)dt/2 .
+\]
+Thus \eqref{finish} forces equal group sizes.
+For odd \(u\), using \(x\le J\) and \(z\le E_*\), we obtain
+\begin{align*}
+ Q_0(u-1)&\le (dwt+E_*+D)/2<(w+1)dt/2,\\
+ Q_1(u-1)&\le (dwt+3E_*-D)/2<(w+3)dt/2 .
+\end{align*}
+For odd \(w\) this forces the stated split. For even
+\(w\) the earlier test \cite[equation (8)]{Multiples}
+already succeeds, since \(((u-1)/2)n_0+D\ge dwt/2\).
+
+For input length \(L\) all the integers in the record,
+the sums, products, quotients and indices used in these
+tests have \(O(L)\) bits. Only constantly many arithmetic
+operations are needed for the additional decisions and
+for checking the new record. In particular the verifier
+does not generate the gap lists. It takes polynomial bit
+time, even in Corollary~\ref{odd}.
+
+\subsection*{Individual tile access}
+A list at any marker of the new construction can be found
+by direct arithmetic. Divide the index by \(a-1\) and use
+the quotient to find the backward move and the remainder
+to count the advances since that move, clipped at the
+available supply. The first segment instead uses the
+three explicit lists depending on \(q\). The vertical
+tiles come first, in groups of \(b\), using the same
+number of columns in the prefix, in every gap and in
+each row of the suffix. Division finds the group and
+the index within it. Sum the widths of preceding runs
+to obtain the horizontal coordinate.
+
+For the horizontal tiles in a given group, each of its
+columns has \((H_0-t)/a\) tiles for a forward group or
+\((H_0+u)/a\) for the backward group. As in
+\cite[Section 9]{Multiples}, the number of starts
+strictly below \(Y_i\) in one such column is
+\(\ce{(Y_i-\sigma)/a}\) using its signed shift
+\(\sigma\) immediately before the marker. A forward move
+adds one to the shift, a backward move subtracts one,
+and a change of horizontal position without a phase
+change preserves it. For a zero-based row index \(r\)
+in the group, binary search for the last marker with this
+count at most \(r\). Its list after the marker gives
+the horizontal position and the updated shift \(\sigma'\),
+so the bottom is \(ra+\sigma'\). Use the initial list
+and shift zero if there is no such marker.
+The final strips are ordinary grids. This gives polynomial
+bit-time access to any requested tile, with the original
+units recovered by scaling and any exchange of axes undone.
+
+\subsection*{Remaining questions}
+The rank argument used the tight vacancy cost at \(d=u-1\).
+With larger \(d\), some markers may have at least \(a\)
+vacancies and a whole run may disappear. Also, with several
+exceptional samples, a single pair of consecutive lists
+need not describe all the intervening starts. Neither the
+general height question nor unrestricted NP membership
+is settled here.
+
+\begin{thebibliography}{99}
+
+\bibitem{Multiples}
+N. Abdul-Hadi, \emph{Pallet loading on multiples of the long side},
+preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/25b25c7fa3c102e1c92c690c5e302ae1a00a2214/problems/14-pallet-loading/long-multiples.tex}{revision \texttt{25b25c7}}.
+
+\bibitem{Change}
+N. Abdul-Hadi, \emph{Pallet loading with one change in each line capacity},
+preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/ebcb9f4ed8f2cbead724665cc4eb3908f4d88b87/problems/14-pallet-loading/one-change.tex}{revision \texttt{ebcb9f4}}.
+
+\bibitem{Uniform}
+N. Abdul-Hadi, \emph{Uniform waste bounds and short certificates
+for pallet loading}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/25b25c7fa3c102e1c92c690c5e302ae1a00a2214/problems/14-pallet-loading/pallet.tex}{revision \texttt{25b25c7}}.
+
+\bibitem{Barnes}
+F.~W. Barnes, \emph{Packing the maximum number of \(m\times n\) tiles in
+a large \(p\times q\) rectangle}, Discrete Math. \textbf{26} (1979),
+93--100.
+\href{https://doi.org/10.1016/0012-365X(79)90115-8}{doi:10.1016/0012-365X(79)90115-8}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 26 December 2026.
+
+\bibitem{Marenco}
+J. Marenco, \emph{Column (and row) generation algorithms for the pallet
+loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+
+\bibitem{Minimum}
+G.~H.~A. Martins and R.~F. Dell, \emph{The minimum size instance
+of a Pallet Loading Problem equivalence class},
+European J. Oper. Res. \textbf{179} (2007), 17--26.
+\href{https://doi.org/10.1016/j.ejor.2006.03.009}{doi:10.1016/j.ejor.2006.03.009}.
+
+\bibitem{Martins}
+G.~H.~A. Martins and R.~F. Dell, \emph{Solving the pallet loading problem},
+European J. Oper. Res. \textbf{184} (2008), 429--440.
+\href{https://doi.org/10.1016/j.ejor.2006.11.012}{doi:10.1016/j.ejor.2006.11.012}.
+
+\end{thebibliography}
+\end{document}

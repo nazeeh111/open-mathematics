@@ -1,5 +1,7 @@
 # Reproducing the pallet-loading results
 
+[Horizontal ranks](horizontal-ranks.pdf) · [Source](horizontal-ranks.tex) · [Source archive](horizontal-ranks-arxiv.tar.gz)
+
 [Multiples of the long side](long-multiples.pdf) · [Source](long-multiples.tex) · [Source archive](long-multiples-arxiv.tar.gz)
 
 [One change in each line capacity](one-change.pdf) · [Source](one-change.tex) · [Source archive](one-change-arxiv.tar.gz)
@@ -66,6 +68,37 @@ python3 profile_gap.py
 - A grid records its lower-left corner, tile width and height, column count and row count. A surplus is allowed. Select any $n$ tiles. The comparison with $n$ is arithmetic and the verification does not allocate the selected tiles.
 - Verifiers take the original input together with the specified typed certificate. A compressed prescription is accepted through its parameter checks and the proved construction, with no externally provided loop body. The file `panel_replay.py` and finite test helpers deliberately reconstruct selected layouts for an additional check.
 
+## Horizontal ranks
+
+An ordering obstruction distinguishes two nearby outcomes. For 29 by 117 tiles on a 6,084 by 19,773 pallet the area bound is attained. On the next pallet in the family, 34 by 137 tiles leave room by area for one more than can actually fit.
+
+| Pallet | Tile | Area bound | Optimum | Result in the [paper](horizontal-ranks.pdf) |
+| --- | --- | ---: | ---: | --- |
+| $646\times1734$ | $11\times34$ | 2,995 | 2,995 | Figure 1 and Proposition 7.1 |
+| $1196\times3266$ | $15\times46$ | 5,661 | 5,661 | Example 1.3 and Proposition 7.1 |
+| $6084\times19773$ | $29\times117$ | 35,455 | 35,455 | Theorem 1.2 and Example 6.1 |
+| $8357\times27263$ | $34\times137$ | 48,913 | 48,912 | Proposition 4.1 and Example 6.1 |
+
+Use normalized sides $a\ge2,\ b=da+1$, $W=(a+s)b,\ H=(la+t)b$, $0<s,t\le a-2$, $st=ma+1$ and $u=a-t$. Take $m\ge u,\ l=u,\ d\ge u-1,\ \min(l,d)<m$. The [earlier threshold](#multiples-of-the-long-side) leaves at most this one height in doubt. The new results decide the following cases.
+
+* For $u=4$ the optimum is the area bound $N$. For $u=5,\ d=4$ it is $N$, except that $a=5g+4,\ s=4g+3$ with $g\ge6$ gives $N-1$. At $g=6$ the two inequalities obtained from the ranks are consistent with $N$. The order of vertical intervals excludes it.
+* For $u=2h+1\ge5$, $g>h(u-2)$, $a=(g+1)u-1$, $s=a-g-1$ and $d=u-1$, Corollary 6.2 gives the first successful height parameter $l=u+1$. The count at $l=u$ is $N-1$. Taking $h$ a power of two and $g=h(u-2)+1$ makes both normalized wall lengths, both tile sides and the number of moves exponential in the bit length.
+
+The [verifier](multiples.py) checks the original inputs and a canonical record. For the `carry` construction it computes the smallest feasible first length with the interval test of Lemma 5.1. It checks two final supply totals and at most two intermediate positions. No marker list is generated. This gives sound certificates by Proposition 5.2. With the earlier constructions these certificates are complete wherever the bounds meet. For a smaller request use a prefix of the indexed packing. A lookup uses binary search on the marker counts. The [Lean proof](lean/README.md#horizontal-ranks) uses a separate construction for the four-move subfamily in Proposition 7.1.
+
+```sh
+python3 classify.py 1196 3266 15 46 5661
+python3 classify.py 6084 19773 29 117 35455
+python3 classify.py 8357 27263 34 137 48912
+python3 classify.py 8357 27263 34 137 48913
+python3 -m unittest -v test_ranks
+python3 audit_ranks.py
+```
+
+These requests give YES, YES, YES and NO. The [tests](test_ranks.py) include failed record mutations, exchanged axes, round-down after scaling and huge inputs where invoking the marker generator during verification raises an exception. The [audit](audit_ranks.py) compares the arithmetic with 50,176 first lengths on 1,440 profiles through $a=72$, checks 2,835 splits of the rank weights and inspects 20,684 marker rows. On seven complete layouts the [sweep](audit_turns.py) checks all 176,037 tiles against scaled input dimensions with nonzero remainders.
+
+Seven independent automated reviews covered the rank argument, the equality case, the construction, the arithmetic, the implementation and the table. Clarifications cover reflection of the endpoint residue and why one choice of the two group sizes suffices. In the 1,440-profile test, 144 still have an unresolved last tile. For instance `multiples.bounds(10431, 34029, 34, 171)` gives a lower count of 61,051 and an upper count of 61,052. Neither an unsuccessful search nor the absence of this record proves infeasibility.
+
 ## Multiples of the long side
 
 At width 221 a strip of height 136 holds exactly 221 tiles of size $8\times17$. Extending a board of height 493 by that strip gives a gain of 222. Rearrangement matters even when a whole period is added.
@@ -83,7 +116,7 @@ At width 221 a strip of height 136 holds exactly 221 tiles of size $8\times17$. 
 In reduced units take $2\le a<b=da+1$ and $W=(ka+s)b,\ H=(la+t)b$ with positive $d,k,l$ and $0\le s,t<a$. Write $st=ma+e$, $0\le e<a$, and $N=\lfloor WH/(ab)\rfloor$. Theorem 1.1 constructs at least $N-1$. Only $N$ needs a further test.
 
 * If $de\ge m$ and $kl-\min(k,l)+1\ge m$, the staircase attains $N$. When $e=1$ and either $d<m+a-s-t$ or $kl+1<m+a-s-t$, this is an equivalence. The proof of necessity counts horizontal ends and vertical starts between successive groups of rows. The last square above uses this exclusion.
-* Take $k=e=1$, $m\ge2$, $s,t\le a-2$. Hold the residues fixed and vary $l$. Put $u=a-t$. Let $P=m$ for $d\ge m$ and $P=\infty$ otherwise. Let $M=u$ for $d\ge u-1$ and $M=\infty$ otherwise. The first $l$ attaining $N$ lies between $\min(P,M)$ and $\min(P,M+1)$ inclusive. An infinite lower bound rules out attainment. The arithmetic test (8) and the separate proof for $u=3$ sharpen this interval. The only possible unresolved request here is $n=N$ at $l=u\ge4$. For example `multiples.bounds(1196, 3266, 15, 46)` gives 5,660 through 5,661.
+* Take $k=e=1$, $m\ge2$, $s,t\le a-2$. Hold the residues fixed and vary $l$. Put $u=a-t$. Let $P=m$ for $d\ge m$ and $P=\infty$ otherwise. Let $M=u$ for $d\ge u-1$ and $M=\infty$ otherwise. The first $l$ attaining $N$ lies between $\min(P,M)$ and $\min(P,M+1)$ inclusive. An infinite lower bound rules out attainment. The arithmetic test (8) and the separate proof for $u=3$ sharpen this interval. The only possible unresolved request here is $n=N$ at $l=u\ge4$. The [rank result](#horizontal-ranks) settles further cases here, including `multiples.bounds(1196, 3266, 15, 46)` at exactly 5,661.
 * These are sufficient ranges for exact decisions. The [code](multiples.py) also checks both axis orders, the one-period result and the modular bound of Barnes. With several exceptional residues, or in the second alternative of (2) alone, the bounds can still differ.
 
 ### Replay without expansion
@@ -123,7 +156,7 @@ for loss in (0, 1):
         assert verify_grids(*args, 1, [plan.tile_at(i)])
 ```
 
-The [audit](audit_multiples.py) deliberately enumerates 70,812 marker rows, tests 13,771 profiles and replays 45,273 individual tiles on 18 complete layouts. Its [sweep](audit_turns.py) takes the original dimensions, rescales, checks both orientations, tests containment and separates active intervals. The [tests](test_multiples.py) include both square optima, reversed axes with a nontrivial scale, exact boundary hits, a shorter final return, malformed records and large indices.
+The [audit](audit_multiples.py) deliberately enumerates 70,812 marker rows, tests 13,771 profiles and replays 45,274 individual tiles on 18 complete layouts. Its [sweep](audit_turns.py) takes the original dimensions, rescales, checks both orientations, tests containment and separates active intervals. The [tests](test_multiples.py) include both square optima, reversed axes with a nontrivial scale, exact boundary hits, a shorter final return, malformed records and large indices.
 
 Seven separate automated readers reviewed assigned parts of the written proofs and code, including the spatial obstruction and tile lookup. One requested explicit integrality hypotheses and another pointed out that the code used a sharper consequence of Section 5 than the later display. Both clarifications are incorporated. The [Lean checks](lean/README.md#multiples-of-the-long-side) prove the interval and the staircase results. The negative answers that use exceptional rows have written proofs.
 
@@ -988,15 +1021,15 @@ Three independent automated readings checked the movement criterion and geometry
 
 ## Contributions and review
 
-Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed certificates with two large dimensions, and specified verification and publication requirements. OpenAI Codex developed the arguments, performed the literature searches, wrote the text and software, executed the formalization and tests, and carried out the independent automated checks. This allocation of work applies to all fourteen papers in this directory. The separate automated reviews are not human peer review. See [prior work](prior-work.md) for credits and the distinction from earlier results.
+Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed certificates with two large dimensions, and specified verification and publication requirements. OpenAI Codex developed the arguments, performed the literature searches, wrote the text and software, executed the formalization and tests, and carried out the independent automated checks. This allocation of work applies to all fifteen papers in this directory. The separate automated reviews are not human peer review. See [prior work](prior-work.md) for credits and the distinction from earlier results.
 
 ## Rebuild the papers
 
-Each [long-multiples](long-multiples-arxiv.tar.gz), [one-change](one-change-arxiv.tar.gz), [matched-intervals](matched-intervals-arxiv.tar.gz), [sample-order](sample-order-arxiv.tar.gz), [band-movement](band-moves-arxiv.tar.gz), [interval-selection](intervals-arxiv.tar.gz), [sampled-word](wall-words-arxiv.tar.gz), [circle-cover](turns-arxiv.tar.gz), [short-strip](four-heights-arxiv.tar.gz), [long-strip](long-strips-arxiv.tar.gz), [variable-long-side](bar-equality-arxiv.tar.gz), [short-side-three](short-three-arxiv.tar.gz), [fixed-side](fixed-side-arxiv.tar.gz) or [uniform-bounds](pallet-arxiv.tar.gz) archive contains one `amsart` source with an inline bibliography and TikZ figures. With a TeX installation providing the packages in its preamble, run these commands in the problem folder.
+Each [horizontal-ranks](horizontal-ranks-arxiv.tar.gz), [long-multiples](long-multiples-arxiv.tar.gz), [one-change](one-change-arxiv.tar.gz), [matched-intervals](matched-intervals-arxiv.tar.gz), [sample-order](sample-order-arxiv.tar.gz), [band-movement](band-moves-arxiv.tar.gz), [interval-selection](intervals-arxiv.tar.gz), [sampled-word](wall-words-arxiv.tar.gz), [circle-cover](turns-arxiv.tar.gz), [short-strip](four-heights-arxiv.tar.gz), [long-strip](long-strips-arxiv.tar.gz), [variable-long-side](bar-equality-arxiv.tar.gz), [short-side-three](short-three-arxiv.tar.gz), [fixed-side](fixed-side-arxiv.tar.gz) or [uniform-bounds](pallet-arxiv.tar.gz) archive contains one `amsart` source with an inline bibliography and TikZ figures. With a TeX installation providing the packages in its preamble, run these commands in the problem folder.
 
 ```sh
 set -e
-for paper in long-multiples one-change matched-intervals sample-order band-moves intervals wall-words turns four-heights long-strips bar-equality short-three fixed-side pallet
+for paper in horizontal-ranks long-multiples one-change matched-intervals sample-order band-moves intervals wall-words turns four-heights long-strips bar-equality short-three fixed-side pallet
 do
   out=$(mktemp -d)
   tar -xzf "$paper-arxiv.tar.gz" -C "$out"
@@ -1011,4 +1044,4 @@ do
 done
 ```
 
-All fourteen distributed PDFs were built from fresh extractions, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.
+All fifteen distributed PDFs were built from fresh extractions, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.

@@ -13,6 +13,7 @@ Use Python 3.10 or later. The learners use only the standard library. Run comman
 | Call | Use |
 | --- | --- |
 | `adaptive.learn(n, size, epsilon, ask)` | Automatic deterministic trials without structural parameters. [Time and size derivation](../README.md#why-the-combined-entry-point-works). |
+| `slot_search.learn(n, size, epsilon, ask, stats=None)` | Use prices and controls on hidden gate inputs. For price ranking alone add `ranked_only=True`. `slot_search.recover(n, size, ask)` returns the two complete prime lists, negative first. |
 | `count_classes.learn(n, s, ask, stats=None)` | Construct an exact tree on incomplete lists of counted thresholds. No partition is supplied. The cost can be exponential with many singleton classes. |
 | `fractional.learn(n, size, epsilon, ask)` | Grow two partial lists, combining extreme queries, frequency splits and error accounting. No threshold representation or degree bound is given. |
 | `partial_gates.learn(n, size, epsilon, ask)` | Discover and plan on partial lists under disjoint substitution. Polynomial time for fixed height and fixed best-case sensitivity bound on all gate restrictions. |
@@ -116,6 +117,52 @@ python3 -B replay.py --only incidence incidence_large incidence_stress selector
 ```
 
 To split the five-bit census into independent ranges, run `python3 -B verify_fractional.py --dimension 5 --start 0 --stop 100` and continue with `--start 100` through the exclusive stop 7581. [verify_incidence.py](verify_incidence.py) and [verify_partial_gates.py](verify_partial_gates.py) use the same zero-based indices. Counts add over disjoint ranges and extrema take maxima. The default partial-composition census ends at four bits. The [frequency check](verify_frequency.py) works with exact ratios, rounding outwards to intervals in units of $10^{-8}$ only in the report. The [selector check](verify_selector.py) uses small set systems with the stated collision budgets. It compares two actual trees, the explicit padded rows and a direct simulation. These systems test the proof without imposing the asymptotic SAT parameters.
+
+## Searching gate inputs
+
+Consider two rows with two control bits each. If a row is empty, answer zero. Otherwise a full row forces one. With exactly one selected bit in each row, look up the corresponding data bit. The oracle below places three bits that must sometimes be read together in the last three positions. A tree can read the four control bits and split four of its 16 leaves once more, so 20 leaves suffice.
+
+```python
+from fractions import Fraction
+from slot_search import learn
+from trees import predict, summary
+
+def query(x):
+    u = (x & 1)+((x >> 4) & 2)
+    v = ((x >> 1) & 1)+((x >> 5) & 2)
+    if not u or not v:
+        return 0
+    if 3 in (u, v):
+        return 1
+    i = (7, 2, 3, 4)[2*(u-1)+v-1]
+    return (x >> i) & 1
+
+for ranked in (True, False):
+    info = {}
+    t = learn(8, 20, Fraction(1, 4), query, info, ranked_only=ranked)
+    errors = sum(predict(t, x) != query(x) for x in range(256))
+    print(ranked, info['recovery_width'], summary(t), errors)
+```
+
+The two runs print
+
+```text
+True 128 (16, 5) 0
+False 16 (16, 5) 0
+```
+
+The budget counts retained sets per cardinality in the ranking step. With the cover search enabled it also limits the number of configurations of the selected controls. It is separate from the number of output leaves. The [paper, Proposition 6.2](../subsets.pdf#page=16) proves a superpolynomial budget lower bound on a family with equal prices. A cover using few controls suffices for that family.
+
+[The price search](verify_slot_search.py) checks exact prime discovery, path prices for partial problems, subsets with equal products, failed splits, and early stops inside a child request. [The cover tests](verify_controls.py) independently enumerate modules and compute optimal partitions into chains. They also compare weighted covers with exhaustive search and check four nested selectors.
+
+```sh
+python3 -B replay.py --only slots slots_five slots_cases slots_partial slots_tables
+python3 -B replay.py --only controls controls_five controls_weights controls_examples
+python3 -B verify_slot_search.py --only 5 --start 0 --stop 100
+python3 -B verify_controls.py --only 5 --start 0 --stop 100
+```
+
+Resume either sweep at the first untested index, with exclusive final stop 7581 at five bits. Add counts across disjoint ranges. Take the maximum of `max_passes` and, in the first sweep, `max_table`. Other statistics, including the fields beginning with `largest_`, sum per-instance values. The largest subset computation can still require exponential space on unrestricted gates.
 
 ## Learning hidden counts
 
