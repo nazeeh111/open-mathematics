@@ -8,7 +8,7 @@ $$
 m(U)=\max_{|J|=3}\lambda_{\min}(U_J^{\mathsf T}U_J)\ge\frac16.
 $$
 
-The mathematical reduction is Lean-checked conditional on one finite computation, 0 < GTZ.Grid.check 121, which is evaluated by compiled code and reproduced by the repository's C++ verifier. The preprint classifies the four equality classes. The [audit](lean/Audit.lean) checks the conditional theorem with the original row indices.
+The [Lean 4 theorem](lean/GTZ/Theorem.lean) proves the bound and classifies equality for every such $U$. If the rows span six distinct lines, then $m(U)>1/6$. The [audit](lean/Audit.lean) checks the result in the original coordinates. The kernel verifies the entire finite certificate. The earlier hypothesis `0 < GTZ.Grid.check 121` is absent from the public theorem.
 
 ## When does equality hold?
 
@@ -46,19 +46,21 @@ This computer-assisted preprint resolves the real $(n,k)=(6,3)$ case. The genera
 
 The [verification record](verification.md) separates the interval computations from the Lean results. [Original question and sources](../../RESEARCH_PLAN.md#m31).
 
-The question comes from [Goreinov, Tyrtyshnikov and Zamarashkin, equation (2.6)](https://doi.org/10.1016/S0024-3795%2896%2900301-1). [Sengupta and Pautov](https://arxiv.org/abs/2604.05944v5) proved the two-column case. [Sun](https://arxiv.org/abs/2611.34506v1) gave a constructive weighted proof. [Holden, Theorem 7.2](https://github.com/ajt60gaibb/OpenProblemsInNLA/tree/main/references/holden-ra18-2026-09-13/manuscript) covers at most five real row directions here and separately treats complex counterexamples. [Nesterenko](https://arxiv.org/abs/2511.02387v2) gave extremal examples using weighted series-parallel graphs. The new assertions concern only the real (6,3) bound and its four equality classes. Rank 3 in general, the weighted (6,3) case, other dimensions and the general conjecture remain open.
+The question comes from [Goreinov, Tyrtyshnikov and Zamarashkin, equation (2.6)](https://doi.org/10.1016/S0024-3795%2896%2900301-1). [Sengupta and Pautov](https://arxiv.org/abs/2604.05944v5) proved the two-column case. [Sun](https://arxiv.org/abs/2611.34506v1) gave a constructive weighted proof. [Holden, Theorem 7.2](https://github.com/ajt60gaibb/OpenProblemsInNLA/tree/main/references/holden-ra18-2026-09-13/manuscript) covers at most five real row directions here and separately treats complex counterexamples. [Nesterenko](https://arxiv.org/abs/2511.02387v2) gave extremal examples using weighted series-parallel graphs.
+
+[Acevedo, Blekherman, Debus, Lee and Riener, Theorem 3.30](https://arxiv.org/abs/2612.26932v1) independently proved the sharp six-row bound. Their [six-row certificates](https://github.com/TheNitromeFan/locally-psd-gtz/tree/1c2d58b854b8131e30ef0b352bb5326d8f626ec9/gtz/6-3) rule out strict counterexamples. The proof here also determines every equality frame. [Comparison and replay](verification.md#independent-proof-of-the-bound)
 
 ## Cite
 
-The 16 December revision includes the formal proof and its certificate. The [first version](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/31-real-gtz/) remains available. The original citation and archival identifier appear below.
+The [16 December revision](https://github.com/nazeeh111/open-mathematics/blob/86b2bb37b892a42e87a9be19ee32baf1784a5a9c/problems/31-real-gtz/paper.pdf) documents the formal proof. The 27 December revision adds the independent proof to the references. The [first version](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/31-real-gtz/) and its archival identifier remain available.
 
 ```bibtex
 @misc{AbdulHadi2026RealGtzRevised,
   author       = {Nazeeh Abdul-Hadi},
   title        = {Selecting three rows from six in a real isometry},
   year         = {2026},
-  note         = {Unrefereed preprint, revised December 16, 2026},
-  url          = {https://github.com/nazeeh111/open-mathematics/blob/86b2bb37b892a42e87a9be19ee32baf1784a5a9c/problems/31-real-gtz/paper.pdf}
+  note         = {Preprint, revised December 27, 2026},
+  url          = {https://github.com/nazeeh111/open-mathematics/blob/471dc42ce81f41166e21824481354800a813e526/problems/31-real-gtz/paper.pdf}
 }
 ```
 

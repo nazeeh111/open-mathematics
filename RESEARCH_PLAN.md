@@ -787,7 +787,7 @@ Determine whether every language accepted in nondeterministic polynomial time ha
 
 **Result.** The [preprint](problems/31-real-gtz/paper.pdf) and [Lean theorem](problems/31-real-gtz/lean/GTZ/Theorem.lean) give the sharp bound $1/6$ for the least Gram eigenvalue and classify the four equality cases. Every nonsingular triple on an equality frame is sharp. Six distinct nonzero directions give strict inequality. The [finite certificate](problems/31-real-gtz/certificate/) and [axiom audit](problems/31-real-gtz/lean/Audit.lean) cover this real dimension pair only.
 
-**Sources:** [Real-frame reference](https://arxiv.org/html/2611.34506v1) · [Open Problems in Numerical Linear Algebra, RA-18](https://github.com/ajt60gaibb/OpenProblemsInNLA/blob/main/randomized-and-low-rank-approximation/RA-18/README.md).
+[Acevedo, Blekherman, Debus, Lee and Riener, Theorem 3.30](https://arxiv.org/abs/2612.26932v1) independently proved the same bound. The [verification record](problems/31-real-gtz/verification.md#independent-proof-of-the-bound) covers the six-row case of their certificates. See also [Sun](https://arxiv.org/html/2611.34506v1) and [Open Problems in Numerical Linear Algebra, RA-18](https://github.com/ajt60gaibb/OpenProblemsInNLA/blob/main/randomized-and-low-rank-approximation/RA-18/README.md).
 
 <a id="m32"></a>
 
