@@ -498,5 +498,89 @@ if __name__ == "__main__":
            "(sets A w b).card >", TYPE_ERROR)
     reject("BudgetAcceptance.lean", "(sets B p (7*b)).card",
            "(sets B p b).card", TYPE_ERROR)
+    reject("PilotAcceptance.lean", ".card ≤ (k+1)*k",
+           ".card < (k+1)*k", TYPE_ERROR)
+    reject("PilotAcceptance.lean", "i ∈ C \\ U :=",
+           "i ∈ U \\ C :=", TYPE_ERROR)
+    reject("PilotAcceptance.lean", "hole L N (P.erase i)",
+           "¬ hole L N (P.erase i)", TYPE_ERROR)
+    reject("PilotAcceptance.lean", ": S.card ≤ 1",
+           ": S.card = 1", TYPE_ERROR)
+    reject("PilotAcceptance.lean", "then j else !b",
+           "then j else b", TYPE_ERROR)
+    reject("PilotAcceptance.lean", "some q ∧ K q = false",
+           "some q ∧ K q = true", TYPE_ERROR)
+    reject("PilotAcceptance.lean", "{i,j} ∨ t.earns",
+           "{i,j} ∧ t.earns", TYPE_ERROR)
+    reject("PilotAcceptance.lean", "r : t.pivot w j",
+           "r : t.pivot w i", TYPE_ERROR)
+    reject("PilotAcceptance.lean", "    t.earns C K x {i,j} :=",
+           "    ¬ t.earns C K x {i,j} :=", TYPE_ERROR)
+    reject("PilotAcceptance.lean", "4*Profiles.count g =",
+           "3*Profiles.count g =", TYPE_ERROR)
+    reject("PilotAcceptance.lean", "c-b < d-a",
+           "c-b > d-a", TYPE_ERROR)
+    reject("PilotAcceptance.lean", "balanced A g ∧",
+           "balanced A g ∨", TYPE_ERROR)
+    reject("PilotAcceptance.lean", "g j ≤ t.paid C U",
+           "g j < t.paid C U", TYPE_ERROR)
+    reject("PilotAcceptance.lean", "A.card*(d+1)",
+           "A.card*d", TYPE_ERROR)
+    reject("PilotAcceptance.lean", "f i) + b ≤ 18*d",
+           "f i) + b ≤ 17*d", TYPE_ERROR)
+    reject("PilotAcceptance.lean", "2 ≤ S.card)",
+           "1 ≤ S.card)", TYPE_ERROR)
+    reject("PilotAcceptance.lean", "first : extra ≤ 18",
+           "first : extra ≤ 19", TYPE_ERROR)
+    reject("PilotAcceptance.lean", "volume : 2*b ≤ H",
+           "volume : b ≤ H", TYPE_ERROR)
+    reject("PilotAcceptance.lean", "large : V < 2*P",
+           "large : V ≤ 2*P", TYPE_ERROR)
+    reject("PilotAcceptance.lean", "k ≤ 162*r",
+           "k ≤ 161*r", TYPE_ERROR)
+    reject("RelayAcceptance.lean", "t.earns C K x {i,j}",
+           "t.earns C K x {j}", TYPE_ERROR)
+    reject("RelayAcceptance.lean", "Y.Nonempty ∧",
+           "¬ Y.Nonempty ∧", TYPE_ERROR)
+    reject("RelayAcceptance.lean", "(upper w D (2^q)).card ≤ r",
+           "(upper w D (2^q)).card < r", TYPE_ERROR)
+    reject("RelayAcceptance.lean", "a.length = r ∧",
+           "a.length = r+1 ∧", TYPE_ERROR)
+    reject("RelayAcceptance.lean", "t.run x,t.toll C x",
+           "t.run y,t.toll C x", TYPE_ERROR)
+    reject("RelayAcceptance.lean", "face J.toList f) J S",
+           "face J.toList f) S J", TYPE_ERROR)
+    reject("RelayAcceptance.lean", "↔ J = S :=",
+           "↔ J ≠ S :=", TYPE_ERROR)
+    reject("RelayAcceptance.lean", "(S \\ J).card ≤ 1",
+           "(S \\ J).card = 1", TYPE_ERROR)
+    reject("RelayAcceptance.lean", "∃ i ∈ S, V ≤ 2^(3*q)",
+           "∃ i ∈ S, V < 2^(3*q)", TYPE_ERROR)
+    reject("RelayAcceptance.lean", "(∏ j ∈ D, w j) < V",
+           "(∏ j ∈ D, w j) ≥ V", TYPE_ERROR)
+    reject("RelayAcceptance.lean", "3*q+2 ≤ t.paid",
+           "3*q+1 ≤ t.paid", TYPE_ERROR)
+    reject("RelayAcceptance.lean", "∩ G).card ≤ t.toll",
+           "∩ G).card < t.toll", TYPE_ERROR)
+    reject("RelayAcceptance.lean", "≤ 2*D.card",
+           "≤ D.card", TYPE_ERROR)
+    reject("RelayAcceptance.lean", "(∏ k ∈ A, w k) ≤ 2^(3*q)",
+           "(∏ k ∈ A, w k) ≤ 2^(2*q)", TYPE_ERROR)
+    reject("RelayAcceptance.lean", "(∏ i ∈ A ∪ D, w i) ≤ 2^(6*q)",
+           "(∏ i ∈ A ∪ D, w i) ≤ 2^(5*q)", TYPE_ERROR)
+    reject("RelayAcceptance.lean", "q ≤ D.card :=",
+           "q < D.card :=", TYPE_ERROR)
+    reject("RelayAcceptance.lean", "P^4 ≤ (2*V)^4",
+           "P^4 ≤ V^4", TYPE_ERROR)
+    reject("RelayAcceptance.lean", "(choice : 2*P ≤ V ∨",
+           "(choice : P ≤ V ∨", TYPE_ERROR)
+    reject("RelayAcceptance.lean", "(first : extra ≤ L)",
+           "(first : extra ≤ L+1)", TYPE_ERROR)
+    reject("RelayAcceptance.lean", "L+P = d ∧",
+           "L+P < d ∧", TYPE_ERROR)
+    reject("RelayAcceptance.lean", "≤ 6*H*d :=",
+           "≤ 5*H*d :=", TYPE_ERROR)
+    reject("RelayAcceptance.lean", "t ≤ 9*L*d",
+           "t ≤ 8*L*d", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))
