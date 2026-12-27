@@ -16,6 +16,8 @@ The first command tests examples from each family, including the two implementat
 
 | Command after `python3 -B -O` | What is recomputed |
 | --- | --- |
+| `replay.py restrictions` | Regenerate the three lists of ordered restrictions, check the scores in each reduced dimension, and verify both volume ratios for every pair. |
+| `replay.py gain` | Compare the two extrapolation calculations on integer rows, check the powers, the complementary Gram minors after normalization and the cancellations with both choices of volume. |
 | `replay.py projections` | Regenerate the Parseval profiles from three integer direction files and check the score, projected angles, row deletions and volume ratios with separate implementations. |
 | `replay.py channel` | Optimal harmonic weights at 19 rows, all eleven seven-row maximum norm certificates and both design comparisons, the dimension-five obstruction, an exact ambiguity and both criteria for each of six refined arrays. The Euclidean lower checks in high dimensions take longest. |
 | `replay.py criteria` | All 23 certificates for seven-row distortion, total energy and least squares. Rechecks both bounds on the rounded row-constrained least-squares example. |
@@ -47,6 +49,13 @@ python3 -B -O crowding/profile_frames.py certificates/frames/m4.json
 python3 -B -O crowding/verify_profile.py crowding/examples/m4.json
 python3 -B -O crowding/distances.py certificates/frames/m4.json --threshold 3/4
 python3 -B -O crowding/verify_distances.py crowding/deletions/m4.json
+```
+
+For a search over reduced designs, [choose one row to project off and one to remove](volumes/). The saved score refers to the whitened columns after the two operations. The default initially normalizes each input row. Pass `--raw` to whiten the raw integer array instead. Run the independent verifier after any resumed search.
+
+```sh
+python3 -B -O volumes/restrict.py certificates/frames/m5-refined.json --checkpoint .runs/pairs --save pair-result.json
+python3 -B -O volumes/verify.py pair-result.json
 ```
 
 ## Individual measurement errors

@@ -1,0 +1,1903 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage[expansion=false]{microtype}
+\hypersetup{
+ pdftitle={Weighted hitting sets for learning monotone decision trees},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Proper learning with membership queries under the uniform distribution},
+ pdfkeywords={Decision trees, monotone functions, hitting sets, disjoint composition}}
+\setlength{\textwidth}{34pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\cl}[1]{\lceil #1\rceil}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Bcal}{\mathcal B}
+\newcommand{\F}{\mathcal F}
+\newcommand{\Sl}{\mathcal S}
+\newcommand{\ax}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\newcommand{\supp}{\operatorname{supp}}
+\title[Weighted hitting sets for learning monotone decision trees]{Weighted hitting sets for learning\\monotone decision trees}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 68Q17, 06E30}
+\keywords{Decision trees, membership queries, hitting sets, monotone functions}
+\begin{document}
+\begin{abstract}
+We give a deterministic proper learner for increasing Boolean
+functions with hidden disjoint compositions. At a gate, suppose
+that fixing $p$ control inputs leaves at most $r$ relevant data
+inputs, which can depend on the control values. The resulting
+functions may be arbitrary increasing functions. No sparsity of
+their joint interactions is required. The controls and data can
+be computed by read-once monotone formulas, or by earlier levels
+of the construction. Within a level one can also nest data inputs
+to arbitrary depth if fixing the other inputs leaves a conjunction,
+a disjunction or a constant on the nested inputs. For fixed $r$
+and number of levels the running time is
+$2^{O(p)}\poly(n,s,1/\eps)$, where $s$ bounds the number of
+leaves of an ordinary tree for the target. We recover both
+lists of minimal certificates using membership queries and
+return one ordinary tree of uniform error at most $\eps$.
+The proof converts fictitious probes of a comparison tree into
+weighted hitting sets computable without that tree.
+We also give exponential lower bounds for specific rules
+that choose controls before data. The unrestricted learning
+problem remains open.
+\end{abstract}
+\maketitle
+
+\section{The learning problem}
+
+An unknown function $f:\bits^n\to\bits$ is increasing in each
+coordinate. An ordinary binary decision tree computing $f$
+has at most $s$ leaves. Given $n,s,0<\eps<1$ and adaptive
+membership queries to $f$, we seek an explicit ordinary tree
+of error at most $\eps$ on a uniform input. At each internal
+node the output tree asks for one original bit. Its leaf
+labels need not define an increasing function. All copies of
+a repeated subtree count separately.
+
+This is the monotone milestone of Blanc, Lange, Qiao and
+Tan~\cite[Section~4]{problem}. The issue is to achieve
+polynomial \emph{total time}, allowing a polynomial increase
+in tree size. Their earlier proper learner~\cite{blqt} runs
+in almost polynomial time. The polynomial-time method of
+O'Donnell and Servedio~\cite{os} uses a different output
+representation. We give a sufficient condition for a
+deterministic learner, prove a limitation of the method, and
+exhibit a choice of test order for which even randomizing
+among the eligible controls can be very costly.
+
+\subsection{Motivation}
+
+Suppose some inputs of a gate select three other inputs on
+which the gate computes majority. There may be many possible
+triples. Even if we know the selection rule, asking for all
+the controls before doing anything else can be too costly
+when we have to compose several such computations.
+A second difficulty is that the possible triples need not
+form a sparse family. For instance, every pair among a
+large set of inputs could occur together in some triple.
+
+The solution we propose has two parts. First we design tests
+whose answers refer only to the logical gate and previously
+observed replies. We prove a cost bound on the tests using
+an unknown comparison tree. During the proof we assign
+fictitious data values in a way that makes the tree pay
+for every new assignment. We discard these values. The set
+of positions that received them witnesses the existence of
+a cheap hitting set in a \emph{visible} family. We can
+compute another such set, read its true values, and repeat.
+
+Second, the learner needs to search over possible records
+of earlier hitting sets. A record can reveal a different
+part of the gate on every iteration. We use tests at
+successively doubled cost thresholds. An early stage with
+too many resolved controls can be abandoned. Every such
+stage either incurred substantial positive charges already
+included in our bound or consumed enough raw probes to pay
+for doubling. Counting these records is one use of a
+prediction cost with a deduction for every raw probe.
+
+\subsection{Hidden formulas}
+
+All logarithms are to base two. A \emph{section} fixes some
+inputs of a function. The support of a function consists of its
+relevant inputs, those that can change the answer when flipped.
+The inputs of a gate are called \emph{slots}. A disjoint
+composition $g(h_1,\ldots,h_m)$ has increasing $g$ and
+increasing children $h_i$ on pairwise disjoint sets of raw bits.
+Constant children and irrelevant slots may be removed, and
+single projections suppressed. We include constants and
+allow unused raw bits.
+
+Fix integers $r\ge2$, $h\ge1$ and $p\ge0$. A function of a
+set of slots is \emph{pure} if it is constant, a conjunction
+or a disjunction on its support. This includes projections.
+
+\begin{definition}\label{def:classes}
+Let $\F_0$ consist of the increasing read-once formulas
+obtained from single bits by disjoint AND and OR. For $j\ge1$,
+let $\F_j$ be the least class containing $\F_{j-1}$, closed
+under disjoint AND and OR, and closed under the following
+rule for a disjoint composition.
+\begin{enumerate}
+\item At most $p$ slots are controls. The rest are data.
+Every fixing of the controls leaves at most $r$ relevant
+data slots.
+\item Some data slots may be marked. After fixing \emph{all}
+unmarked slots, including controls, the function of the
+marked slots is pure. The choice of connective and the
+support can depend on the fixing.
+\item Marked children belong to $\F_j$. Every other child
+belongs to $\F_{j-1}$.
+\end{enumerate}
+Write $\Sl_j$ for $\F_{j-1}$ together with single applications
+of this rule with no marks.
+\end{definition}
+
+Only finite constructions are used. The number $h$ limits
+passages to an earlier level. It does not bound the number
+of successive gates traversed through marked slots, or the
+number of AND and OR gates. All these classes are closed
+under restrictions. Restrict the children first, then pin
+constant slots of the logical gate. For an exposed section
+the two conditions on supports and pure functions persist.
+Deleting a mark and fixing its value also preserves purity
+on the remaining marks.
+
+\begin{theorem}\label{th:main}
+For each fixed $r,h$ there is a deterministic algorithm using
+only $n,s,\eps$ and membership queries. If $f\in\F_h$ for
+parameter $p$, the following bounds hold.
+\begin{enumerate}
+\item Both lists of minimal certificates are recovered in
+$2^{O_{r,h}(p)}\poly_{r,h}(n,s)$ time using $\poly(n,s)$
+membership queries.
+\item The total time including writing an ordinary tree of
+uniform error at most $\eps$ is
+\[
+              2^{O_{r,h}(p)}\poly_{r,h}(n,s,1/\eps).
+\]
+The output has $\poly_{r,h}(s,1/\eps)$ leaf occurrences.
+\end{enumerate}
+Neither the hidden formula, its markings, the parameter $p$
+nor an exact comparison tree is supplied.
+\end{theorem}
+
+As usual the tolerance may be specified by
+$e=\cl{\log(1/\eps)}$ and the algorithm can use $2^{-e}$.
+For an arbitrary rational description include also the cost
+of reading it and computing $e$. Every target has a description
+with $p=n$, by taking a single gate on raw control bits. Thus
+even without a small parameter the query and output bounds
+apply. The time bound is polynomial when
+$p=O(\log(2ns/\eps))$.
+
+\begin{corollary}\label{co:pairs}
+With no height bound, suppose every gate other than AND or OR
+has at most $p$ control children given by read-once increasing
+formulas, and at most two data children relevant at each control
+setting. The bounds of Theorem~\ref{th:main} hold with
+$r=2,h=1$.
+\end{corollary}
+\begin{proof}
+Mark every data child. An increasing function of at most two
+relevant variables is pure.
+\end{proof}
+
+Another case with $h=1$ has no marked slots at a gate,
+read-once controls and read-once data. Here the function on
+up to $r$ remaining inputs is arbitrary subject to monotonicity.
+There is no condition on its highest coefficient or on the
+graph of interactions among different sections. For example,
+one can use the threshold $2x+y+z+w\ge3$, whose two
+$x$-sections are AND and OR on three inputs and hence have
+the same leading coefficient. Its four-variable coefficient
+is zero.
+
+\subsection{Earlier comparisons}
+
+We use the decomposition and path comparisons
+of~\cite{aug,cert,sets,sec}. We recall their relevant
+statements below. The two-input theorem of~\cite{sec} counts
+the number of decision lists needed to partition the controls
+into disjoint modules. Corollary~\ref{co:pairs} permits
+a read-once control of arbitrary such partition cost as
+one slot. The bounded sections of~\cite{sec} can also be
+pure, or can satisfy a full-coefficient hypothesis and a
+sparsity hypothesis. That method allows arbitrary nesting
+of the children in those cases. We retain arbitrary nesting
+through the marked slots, with a new way of handling
+the other children. Section~\ref{sec:examples} separates
+the sufficient bounds on a dense family.
+
+The distinction between levels and unrestricted nesting is
+related to the marked inputs of~\cite{three}. There the
+conditions concern disjunctive or conjunctive normal forms
+and sections on three variables. Here the controls select
+bounded sections and the learner discovers which children
+can be certified at lower levels. In particular, grouping the
+inputs of an unknown gate can turn several lower-level slots
+into a single slot whose function needs an extra level.
+We account for this change explicitly.
+
+\section{Plans and their prices}\label{sec:plans}
+
+The proof first deals with a known logical gate. We describe
+how to find the gates in Section~\ref{sec:discover}. We keep
+track of two kinds of information. Prices from exact trees
+are available only to the proof. Fees of programs are
+computed by the learner.
+
+\subsection{Facts about exact trees}
+
+A cherry is a node whose two children are leaves. Write $V(H)$
+for the least number of cherries in an ordinary exact tree
+for $H$. Pruning shows that $V$ is nonincreasing under
+restriction. It is zero on constants. The functions with
+$V=1$ are the nonconstant decision lists on individual bits,
+called \emph{chains}. Each test before a last literal has
+one exit and one continuing branch. Use any fixed valid
+chain order. In an increasing chain, a bit with a
+constant cofactor can be peeled first. Simultaneously available
+forcing bits of a nonliteral chain have the same exit
+and can be permuted. This gives recognition by successive
+peeling, testing cofactors by their two extreme values.
+
+At a composition $H=g(h_1,\ldots,h_m)$ put
+$v=V(H)$ and $v_i=V(h_i)$. We take all slots relevant and
+all children nonconstant. Each child function is a restriction
+of the parent by exposing a pivotal edge of its slot.
+Thus $v_i\le v$, and $2v\le s$ for any such node in a
+description of $f$. A plan may interleave raw probes of
+chains in their fixed orders, predicting a bit before each
+probe. For any nonchain it can make one request for the
+whole slot value. Repeated probes are unnecessary.
+
+The following comparison facts are proved
+in~\cite[Lemmas~5.1 and 7.1--7.3]{aug}.
+We also use the formulation in~\cite[Section~2]{sec}.
+\begin{enumerate}
+\item There is an exact plan for nonconstant $H$ such that
+on each path with $m_0$ wrong predictions and set $J$
+of nonchain requests,
+\begin{equation}\label{eq:price}
+      \prod_{i\in J}v_i\le v,\qquad
+      2^{m_0}\prod_{i\in J}v_i\le2v.
+\end{equation}
+The assertion applies after restriction, with unused
+slots removed.
+\item For $b\in\bits$ put $U_b(c)=\ind\{c=b\}$ at constants.
+At a nonconstant function $u$ use the minimum of $2V(u)$
+and the numbers $U_b(u_{i=0})+U_b(u_{i=1})$ over relevant
+bits $i$. Then $\Bcal(u)=V(u)^7U_0(u)U_1(u)$ is
+nonincreasing on restriction and
+\begin{equation}\label{eq:B}
+                   V(u)^9\le\Bcal(u)\le4V(u)^9.
+\end{equation}
+\item When $v\ge2$ at most one child has $2v_i>v$.
+For such a child let $Z$ be the set of raw settings of all
+other children at which the output depends on the value
+of child $i$. If $Z$ is not a subcube, then
+\begin{equation}\label{eq:large}
+                         2\Bcal(h_i)\le\Bcal(H).
+\end{equation}
+If $Z$ is a subcube, the pins prescribing it test specified
+output values of chains with subcube fibers. They can be
+checked in the chosen chain orders by predicting agreement.
+\end{enumerate}
+
+One point in~\eqref{eq:price} is that an optimal raw tree
+may interleave the bits of many nonchains. The comparison
+simulates a raw probe inside a still undecided block of
+cost $w$. When at least one cofactor is nonconstant their
+costs satisfy $w_0+w_1\ge w$. If $c,c_0,c_1$ count cherries
+of the remaining comparison tree and its branches, choose
+a live answer with $c_a/c\le w_a/w$. This keeps both
+logical outputs possible. When the block becomes a literal,
+its original cost factor has been paid and one can
+request the output. Forcing tests in chains use the
+canonical order, predicting the branch of greater remaining
+cost. At a test forcing neither outcome one can simulate
+the cheaper branch and finish that chain with at most
+one error. This gives the comparison with one possible
+last unpaid prediction. We use the comparison as an
+existence result only.
+
+\subsection{Discounting raw probes}
+
+For a sequence of raw probes define the charge
+\[
+              4\,(\text{wrong predictions})
+                         -(\text{number of raw probes}).
+\]
+The fee of a plan bounds the charge at \emph{every prefix},
+including the empty prefix. At a request for another program
+use the entire certified fee of that program on either
+answer. This covers a prefix ending inside the request.
+It also covers a complete return followed by further work.
+A chain has fee at most three by predicting continuation
+until the last bit.
+
+At scale $\ell\ge4$ our invariant for a nonchain is
+\begin{equation}\label{eq:fee}
+                         2^{K+6\ell}\le\Bcal(H)^\ell
+\end{equation}
+for a nonnegative integral fee $K$. A certificate satisfying
+this inequality at one scale also satisfies it at any
+larger scale by~\eqref{eq:B} and $V(H)\ge2$.
+
+Consider a gate with a partition into low slots and high
+slots. All controls are low. Assume that each low
+nonchain has a fee at scale $\ell$, and that each high
+slot is a nonchain with fee at the new scale $L$ below.
+The hypotheses on the logical gate are as follows.
+\begin{enumerate}
+\item Each setting of the $a$ controls leaves at most $r$
+relevant data positions.
+\item After fixing all low positions the function of the high
+positions is pure.
+\end{enumerate}
+Here low data are allowed. They are essential for passing
+between levels. The second condition is independent of the
+choice of controls within the low slots.
+
+Use the following constants, whose values serve only to make
+the bounds explicit.
+\begin{equation}\label{eq:constants}
+\begin{split}
+ b&=r+1,\quad M=16\cdot 2^r(r+4),\\
+ C&=9\ell M(1+r)(2r+1)(2^r+2),\\
+ R&=16C,\qquad L=32C .
+\end{split}
+\end{equation}
+
+\begin{theorem}\label{th:gate}
+Suppose $v\ge2$ and $s\ge2v$. From the logical gate, the
+designated slots, the child fees and chain descriptions one
+can generate a family of permitted sets of touched slots.
+Some exact plan using only these sets satisfies~\eqref{eq:fee}
+at scale $L$. The sets and all their subsets can be listed in
+\[
+             2^{O_{r,\ell}(a+\log s+1)}\poly_r(n)
+\]
+time, given polynomial-time access to the logical gate.
+Every listed set has size $O_{r,\ell}(a+\log s+1)$.
+\end{theorem}
+
+We will first build a plan using a comparison tree, then
+show how to list enough sets without that tree. The plan
+can choose which probes to make without regard to their
+computational cost. The subsequent dynamic program searches
+only the listed sets and computes its own fee.
+
+\subsection{Two sets of weights}
+
+For a high slot define
+\begin{equation}\label{eq:weights}
+ w_i=2^{(K_i+4L)/(9L)},\qquad P(S)=\prod_{i\in S}w_i .
+\end{equation}
+The empty product is one. By~\eqref{eq:fee} and~\eqref{eq:B},
+$w_i\le v_i$. No numerical approximation is needed to compare
+$P(S)$ with a power of two. Multiply the exponents by $9L$.
+
+For a low slot use an additive weight $d_i$. It is four for
+a chain. Otherwise take $d_i=\max(1,K_i)$, so that
+\begin{equation}\label{eq:low}
+                        d_i\le9\ell\log v_i
+                 \quad\text{for a low nonchain}.
+\end{equation}
+This follows from~\eqref{eq:fee},~\eqref{eq:B} and $v_i\ge2$.
+The positive weight even for a zero fee will be useful
+when counting records.
+
+For comparison restrict each low data chain to one exposed
+literal, leaving the logical gate unchanged. Keep control
+chains at their full lengths. Let $T$ be a plan
+from~\eqref{eq:price} for the resulting composition. We
+may also fix one high slot to zero at the outset and use
+the original $v$ throughout. This option will be used
+in Section~\ref{sec:fees}. A constant residual needs
+no plan.
+
+Write $x$ for the control outputs, $z$ for the low data
+values, $t=(x,z)$, and $y$ for the high values. Let $h_t$
+be the Boolean function of $y$ and $S_t$ its support.
+For any low setting, including all raw bits of the controls,
+\begin{equation}\label{eq:force}
+                              P(S_t)\le v.
+\end{equation}
+Indeed, on an all-one high input an AND forces every
+member of its support to be read. Use all zeros for OR
+and the empty product for a constant. Apply~\eqref{eq:price}
+to that forcing path. The independence of the slots ensures
+that every flip used in this argument is possible.
+
+\section{Two experiments on the low inputs}\label{sec:tests}
+
+Set $G=\cl{\log v}$. The learner can try all values up to
+$\cl{\log s}$. In an experiment the low inputs are unknown.
+The high inputs are assigned fictitious values of our choice.
+Give a run of $T$ one cost unit per mistake on a low chain
+probe and $\log v_i$ units for a request to a low nonchain.
+These are \emph{simulation} costs. We will use them to pay
+for work in an actual plan in Section~\ref{sec:hits}.
+
+We can start several copies of $T$ with the same low inputs.
+For a given run count low costs in that run, including on
+replayed replies. When bounding the total cost of new
+observations we need only charge each reply on first use.
+An experiment leaves a record of low replies, all of which
+are consistent across the runs. A conclusion must be true
+for every completion of this record. All low positions in
+this section are treated as real. Later several of them
+will be assigned artificially.
+
+\subsection{A test for the high support}
+
+For a nonempty set $J$ of high inputs and an assignment $u$
+to the other high positions put
+\[
+           \Delta_J h_t(u)
+           =\sum_{I\subseteq J}(-1)^{|J|-|I|}
+                        h_t(1_I,u).
+\]
+This fixes the inputs in $I$ high and the others in $J$ low.
+We use the following variant of the difference test
+of~\cite[Section~3]{sec}.
+
+\begin{lemma}\label{le:face}
+If $P(J)\le v$, a difference can be computed at a cost of at
+most
+\[
+                 2^{|J|}\bigl(1+\log(2v/P(J))\bigr)
+\]
+new low units. If $P(J)>v$, the difference is zero.
+For pure $h_t$, at least one of the differences at the two
+constant exteriors is nonzero exactly when $J\subseteq S_t$.
+Both are nonzero exactly when $J=S_t$.
+\end{lemma}
+\begin{proof}
+At fixed low inputs the face words reaching a leaf which
+omits a member of $J$ cancel in pairs. Flip an omitted
+coordinate, preserving the transcript and reversing the
+sign. Consequently one may retain only paths that read
+every member of $J$. The first bound of~\eqref{eq:price}
+settles the case $P(J)>v$.
+
+For each face word simulate $T$, returning a zero contribution
+if the current path cannot extend to one that reads every
+member of $J$. Include all earlier requests when testing
+this condition. Once all required positions have been read,
+retain every continuation. This pruning is just for the
+existence proof. It need not exploit information acquired
+in other runs.
+
+Before the last fresh low action, a continuation is still
+possible that pays the factor $P(J)$. Thus previous low
+costs total at most $\log(2v/P(J))$. If the next action
+is a nonchain request, its factor is already paid on that
+same continuation. If it is a raw probe the answer could
+destroy the continuation, at a cost of at most one more.
+The estimate applies also to a run interrupted at a prefix.
+There are $2^{|J|}$ words. Finally a conjunction containing
+$J$ has nonzero difference precisely when all remaining
+relevant high inputs are one. For a disjunction the analogous
+requirement is zero. An omitted input of $J$ makes the
+difference vanish everywhere. This proves both tests.
+\end{proof}
+
+\subsection{Excluding one of two possibilities}
+
+For an integer $q\ge1$ consider two predicates of low words,
+\begin{equation}\label{eq:gap}
+ A_q(t):\ P(S_t)\ge2^{G-q},\qquad
+ B_q(t):\ P(S_t)<2^{G-bq}.
+\end{equation}
+A word in the gap satisfies neither predicate. Our use of
+these predicates requires only a valid exclusion.
+
+\begin{lemma}\label{le:gap}
+At a cost of at most $Mq$ new low units we can exclude $A_q$
+or exclude $B_q$ on the entire remaining set of low words.
+For $q\ge G$ we can always exclude $B_q$ without any probes.
+\end{lemma}
+\begin{proof}
+The last assertion holds since $P\ge1$. Otherwise simulate
+$T$ once at each of the two constant high words. Stop each
+run as soon as its own low cost exceeds $q+1$. In the case
+of a nonchain request which would cause an overflow, stop
+\emph{before} making it. A raw error can cost one extra unit.
+Only runs reaching a leaf within the limit supply candidates.
+
+From such a run take the set $J$ of all high requests
+with $w_i>2^q$. If $|J|\le r$ and $P(J)\ge2^{G-bq}$,
+test $J\subseteq S_t$ by Lemma~\ref{le:face}. Accept an
+empty candidate meeting the price test immediately.
+Any acceptance excludes $B_q$.
+
+If no candidate succeeds, suppose a remaining low completion
+satisfies $A_q$. In the forcing run of~\eqref{eq:force}
+the low cost including replays is at most
+\[
+              \log(2v/P(S_t))\le q+1.
+\]
+It follows that this run could not have been stopped, even
+before an indivisible nonchain call. The product of the
+weights of its additional high requests outside $S_t$ is
+at most $v/P(S_t)\le2^q$. Hence $J\subseteq S_t$. Each
+of the at most $r$ omitted factors is at most $2^q$, so
+\[
+                  P(J)\ge2^{-rq}P(S_t)\ge2^{G-bq}.
+\]
+This candidate would have succeeded. The argument uses a
+completion still consistent at the end of the experiment,
+so it proves the required exclusion simultaneously.
+
+The two runs cost at most $2(q+2)$. The four possible
+difference tests cost at most $4\cdot2^r(2+bq)$ altogether,
+giving the stated estimate.
+\end{proof}
+
+\subsection{Identifying the table}
+
+Suppose $B_q$ has been excluded. At the greatest remaining
+low word take the high table $u$. Compatible control outputs
+form a subcube, since a still continuing chain can realize
+either answer and all slots are disjoint. The low data have
+known pins and arbitrary remaining values. Thus $u$ is an
+attained pointwise upper bound on all remaining $h_t$.
+
+\begin{lemma}\label{le:identity}
+On this low cylinder one can decide $h_t=u$ with at most
+$Mq$ new low units. The test also works on further
+restrictions of this cylinder with the same $u$.
+\end{lemma}
+\begin{proof}
+If $u$ is zero the answer is immediate. For $u$ constant
+one its support price is one, so $G\le bq$ by the exclusion.
+Use $T$ on all high inputs zero. This decides whether $h_t$
+is constant one, at low cost at most $1+bq$.
+
+Otherwise put $J=\supp u$. Both bounds
+$2^{G-bq}\le P(J)\le v$ hold. Test $S_t=J$ by the two
+differences. A negative answer settles the test. For
+$|J|=1$ the common support determines the table as well.
+With $|J|\ge2$ it remains to distinguish AND from OR.
+The two full coefficients can be equal when $|J|$ is odd.
+
+Simulate $T$ once for each word with exactly one zero on
+$J$, using zeros outside $J$. Keep the actual answer only
+on paths reading every member of $J$, pruning the other
+paths as in Lemma~\ref{le:face}. A retained zero certifies
+a conjunction. Conversely, suppose the table is a conjunction.
+On the all-one word on $J$ with the same exterior, $T$
+must read all of $J$. Flip the last member of $J$ read
+on that path. The new path agrees through this query,
+so all of $J$ are read and the zero answer is retained.
+This works for every remaining low completion. Compare the
+resulting connective with that of $u$.
+
+The combined bound for the two differences and the last
+tests is at most $3\cdot2^r(2+bq)\le Mq$.
+\end{proof}
+
+\section{From fictitious assignments to real probes}\label{sec:hits}
+
+At a fixed control word, either predicate in~\eqref{eq:gap}
+depends on at most $r$ low data values. The same is true
+of the identity test and its complement for a \emph{fixed}
+comparison table $u$. The predicates themselves need not
+be increasing.
+
+\subsection{A weighted hitting procedure}
+
+A hitting set meets every nonempty member of a family of
+sets. The next lemma is the primal-dual approximation of
+Bar-Yehuda and Even for weighted hitting sets. We recall
+the argument as presented by Goemans and
+Williamson~\cite[Section~4.3]{gw}, specifying the choices
+used to make the selected set deterministic.
+
+\begin{lemma}\label{le:weights}
+Given nonnegative integer weights, one can deterministically
+find a hitting set of weight at most $r$ times the weight
+of any hitting set, if all members of the family have size
+at most $r$. The work is polynomial in the written family
+and weights.
+\end{lemma}
+\begin{proof}
+Keep residual weights, initially equal to the original ones.
+Process the nonempty sets in fixed order. For an unhit set,
+deduct its minimum residual weight from each member, and
+select the first member of residual weight zero in that
+set. Do this even if the deduction is zero.
+
+Let $D$ be any hitting set. At each step at least one
+member of $D$ pays the deduction. Thus the sum of the
+deductions, counting each step once, is at most the weight
+of $D$. Across all positions the total loss is at most $r$
+times this sum. Every selected position has lost its entire
+initial weight and all residual weights are nonnegative.
+\end{proof}
+
+\subsection{Realizing a test}
+
+We now ask for control values in reality. We keep a record
+of all probes in control chains and all control nonchain
+requests. A new simulation follows its own order, replaying
+old answers for free. The first new raw bit needed from
+a chain is its next bit in that order. If an earlier
+physical test already settled the chain, a simulation
+following its fixed order must settle it by then as well.
+
+By \emph{positive low cost} we mean four per wrong prediction
+on raw low probes and $d_i$ per whole low nonchain call.
+We have not yet used the deduction for raw probes. A whole
+chain read with predictions of continuation uses at most
+four positive units, even if interrupted.
+
+\begin{lemma}\label{le:hit}
+In the gap experiment use the pair of predicates
+$A_q,B_q$. In the identity experiment use $h_t=u,h_t\ne u$.
+One can exclude one of the two predicates throughout the
+remaining low cylinder, without reading any high input, in
+at most $2r+1$ iterations. In each iteration the positive
+low cost is at most $9\ell(1+r)Mq$. The only new data read
+in an iteration form a deterministic hitting set of weight
+at most $9r\ell Mq$ computed from
+the predicate to be excluded, the compatible control output
+subcube, and the previous real low data assignments.
+\end{lemma}
+\begin{proof}
+Run the experiment on real controls and fictitious low data
+consistent with earlier real assignments. For the first
+new occurrence of a low data chain, represented in $T$ by
+a single literal, give the answer opposite to its prediction.
+Give a new low data nonchain the answer zero. Reuse these
+answers throughout this iteration, including across restarts
+of $T$. No real data value has yet been requested in the
+iteration.
+
+Let $D$ be the set of positions assigned fictitiously.
+Each new chain position incurred one simulation error,
+and each new nonchain incurred its $\log v_i$ charge.
+By~\eqref{eq:low} and the experiment bound,
+\begin{equation}\label{eq:D}
+                            \sum_{i\in D} d_i\le9\ell Mq.
+\end{equation}
+The same bound holds on the positive control cost, since
+each fresh control chain error and each new nonchain
+request is charged in one of the simulated runs. These
+bounds apply to partial iterations too.
+
+Suppose the experiment excluded the predicate $A$ of the
+pair. Keep the real control replies. For each compatible
+control output word, take the support of $A$ on the
+remaining low data \emph{ignoring} the fictitious pins.
+Every nonempty such support meets $D$. Indeed, otherwise
+a word making $A$ true could be changed to agree with
+all of the fictitious pins while keeping $A$ true.
+There is a real control completion for this word, contradicting
+the common exclusion. A section constantly true is likewise
+impossible.
+
+If all these supports are empty the exclusion holds on the
+real cylinder and we are done. Otherwise discard the fictitious
+assignments. Apply Lemma~\ref{le:weights} to the supports,
+with weights $d_i$. Its selected set $U$ has weight at most
+$r$ times~\eqref{eq:D}. Read all of $U$ for real, using the
+chain orders or whole nonchain calls. On \emph{every}
+sequence of replies each previously nonempty support for
+$A$ has lost at least one member. Already empty supports stay
+empty. Further control probes only discard sections.
+
+The two maxima of the support sizes, one for each predicate,
+start at most $r$ each. A nonterminal iteration decreases at
+least one and cannot increase either. Thus $2r+1$ iterations
+suffice, even if the identity of the excluded predicate
+changes. During a single identity experiment $u$ is kept
+fixed across all these iterations.
+\end{proof}
+
+\begin{corollary}\label{co:locate}
+After excluding $B_q$, at most $2^r+1$ applications of
+Lemma~\ref{le:hit} suffice to find the same table $h_t$
+on the entire remaining cylinder.
+\end{corollary}
+\begin{proof}
+Use the current upper table $u$. If the identity test
+excludes equality, recompute the upper table. It has
+decreased pointwise, with strict inequality somewhere.
+Its mean on uniform high values is a multiple of $2^{-r}$
+since it has support size at most $r$. The number of
+strict decreases is at most $2^r$.
+\end{proof}
+
+\section{Paying for all prefixes}\label{sec:fees}
+
+We still have to choose a suitable price scale for the
+unknown high support. Paying for an unrestricted computation
+on the low inputs and then for an arbitrary high child would
+allow a multiplicative loss at every level of nesting.
+
+\subsection{The successive stages}
+
+Use $q=1,2,4,\ldots$ through the first power at least
+$\max(1,a,G)$. Start a stage by attempting the gap test of
+Lemma~\ref{le:hit}. If it excludes $A_q$, double $q$.
+If it excludes $B_q$, apply Corollary~\ref{co:locate}
+at this same $q$. Evaluate the resulting common table,
+requesting only its relevant high slots, and finish.
+
+There is one further way of leaving a stage. During the
+gap test keep count of the control slots whose outputs
+have been resolved since the start of this gate, including
+earlier stages. If this count exceeds $Rq$, abandon the
+stage and double $q$. Check on entry, after each new
+control action and before forming any new hitting set.
+Keep all real records, including continuing chain prefixes,
+and discard unfinished fictitious records. No control
+probes are interspersed with a real reading of a hitting
+set, so it suffices to remember fully read low data
+positions. We do not abandon the final identification
+phase.
+
+At the last stage the count cannot exceed $Rq$, and the
+gap test can immediately exclude $B_q$. This proves
+termination. When there are no high slots one may instead
+start directly with identification at $q=\max(1,G)$.
+Every support price is then one and $B_q$ is excluded.
+
+\begin{lemma}\label{le:bill}
+At any prefix let $P$ be the product of $w_i$ over the
+high requests so far, including an interrupted one.
+Let $\delta$ be the positive low cost less the number of
+raw probes at this gate, clipped below at zero. For the
+strategy above
+\begin{equation}\label{eq:bill}
+ P\le v,\qquad \delta\le4C\log(2v/P).
+\end{equation}
+Consequently $2^\delta P^L\le(2v)^L$ and
+$\delta\le L$ if $2P>v$.
+\end{lemma}
+\begin{proof}
+Extend the prefix to a complete run. All high requests
+belong to the final $S_t$. In particular $P\le P(S_t)\le v$
+by~\eqref{eq:force}. There are at most $2^r+2$ experiments
+in a stage including identification, so
+Lemma~\ref{le:hit} bounds the positive low cost by $Cq$
+there. The total positive low cost through any prefix
+in stage $q$ is at most $2Cq$ by summation. This
+includes an interrupted final low action.
+
+Suppose $q>1$ and the previous stage was abandoned.
+At abandonment more than $Rq/2$ controls had been resolved.
+At most $Cq$ of these were nonchain calls since each such
+call contributes at least one to the previous total
+positive low cost. Each remaining resolution took at
+least one distinct raw probe. The number of raw probes
+already exceeds
+\[
+                       Rq/2-Cq=7Cq.
+\]
+The clipped charge is therefore zero, covering also a
+prefix anywhere in the current stage.
+
+Otherwise, for $q>1$ the preceding gap test excluded
+$A_{q/2}$. Every remaining low completion has
+\[
+             P(S_t)<2^{G-q/2}<2v/2^{q/2}.
+\]
+This gives $q\le2\log(2v/P)$, also true at $q=1$ or
+for the shortcut when there are no high slots. Combining
+with $2Cq$ proves~\eqref{eq:bill}. The two consequences
+follow from $L=32C$.
+\end{proof}
+
+\subsection{The fee invariant and a potentially large child}
+
+We give the algebra to see why no height factor is incurred
+along high positions. Let $e'$ count the high requests in
+a prefix and let $k$ be the sum of their fees. Put $P$ as
+in Lemma~\ref{le:bill}. By~\eqref{eq:weights},
+\[
+                     2^{k+4Le'}=P^{9L}.
+\]
+Using the first consequence of~\eqref{eq:bill} gives
+\[
+           2^{k+\delta+7L+4Le'}\le2^{8L}P^{8L}v^L .
+\]
+If $2P\le v$ or $e'\ge2$, then
+$2^{8L}P^{8L}\le2^{4Le'}v^{8L}$. We have proved
+\begin{equation}\label{eq:spare}
+                       2^{k+\delta+7L}\le v^{9L}.
+\end{equation}
+This covers prefixes without any high request. The
+slack of $L$ in~\eqref{eq:spare} will also pay for a
+preliminary failed test.
+
+In the remaining case there is just one request, to
+a high slot $i$ with $2v_i\ge2w_i>v$. There is at most
+one such child, even counting low children. If its
+enabling set $Z$ from Section~\ref{sec:plans} is not
+a subcube, then~\eqref{eq:large} and $\delta\le L$ imply
+\[
+               2^{K_i+\delta+6L}\le2^L\Bcal(h_i)^L
+                                      \le\Bcal(H)^L .
+\]
+If a low child has $2v_i>v$ we already charged its work
+as low cost, so this final case cannot arise.
+
+Whenever there is a high child $i$ with $2v_i>v$ and
+$Z$ a subcube, modify the plan \emph{before} starting
+the stages. Check its pins by predicting agreement.
+Complete agreement requires only the request for $i$,
+paid by restriction monotonicity of $\Bcal$. On first
+failure, $i$ is irrelevant. Use a plan as above for
+the gate with $i$ fixed to zero, with the original $v$
+throughout. A constant residual is immediate. No other
+child is large, so~\eqref{eq:spare} applies to all prefixes
+of this plan.
+
+To check the cost on failure, start the latter plan
+without conditioning its choices on the preliminary
+observations. Replay an answer if the corresponding
+probe was already made. In comparison with the run
+before skipping such probes, the actual number of wrong
+predictions increases by at most one. The actual number
+of raw probes cannot be smaller, since each skipped
+probe corresponds to a distinct preliminary probe.
+The net charge of any prefix therefore increases by at
+most four. This is within the slack in~\eqref{eq:spare}.
+Prefixes of the preliminary check itself have charge
+at most four, well within~\eqref{eq:fee} by $v\ge2$.
+This proves the fee bound for the existence plan.
+
+\subsection{Counting the possible records}\label{sec:records}
+
+The learner need not run any comparison experiment.
+At a gate it first recovers all section supports, of
+size at most $r$, and their tables, by enumerating the
+$2^a$ control words. Section~\ref{sec:discover} gives
+the support procedure. From these tables it can
+evaluate $t\mapsto h_t$, including its high support,
+on each of the at most $2^r$ relevant low data words
+per control word. When computing the support of either
+predicate, test both ends of each edge in this small
+table. Monotone corner comparisons do not suffice for
+these predicates.
+
+Guess $G$ from $0$ to $\cl{\log s}$. Try no high deletion
+and each single high deletion, fixing the deleted slot
+to zero. For recording the probes of the existence plan
+allow the following choices.
+\begin{enumerate}
+\item At stage $q$ allow up to $2r+1$ gap iterations.
+For each choose a predicate from~\eqref{eq:gap} and a
+control output subcube specified by at most $Rq$ resolved
+slots. Compute the deterministic hitting set from the
+previous real low data pins, these control completions
+and the selected predicate. Discard the record if its
+weight exceeds $9r\ell Mq$. Branch on every assignment
+to the selected set. Allow any number of these iterations
+up to the limit, including zero. Thus records include
+progression after an abandoned stage.
+\item From any stage one can go to final identification.
+Allow at most $(2^r+1)(2r+1)$ iterations. In each, allow any
+control output subcube, any table $u$ from the initial
+list of high tables and the support test for the predicate
+$h_t=u$ on low data. Its complement has the same support.
+Allow all assignments to the resulting hitting set.
+One may use the weight cap with $q$ replaced by
+$2\max(1,a,\cl{\log s})$. Choosing the table anew
+even inside an experiment only enlarges the search.
+\item Include all control slots, all selected low data,
+and the high support of any one available table. Also
+allow preliminary pins in the deletion case and include
+the case of a successful preliminary check instead of
+the continuation. Take the downward closure of these
+sets. In particular a run interrupted in the middle of
+reading its last hitting set is covered.
+\end{enumerate}
+
+For the preliminary pins it would suffice to enumerate
+at most $r$ extra low data positions. In fact we may
+use \emph{any} original control word whose section depends
+on the deleted child. When $Z$ is a subcube, that section
+admits a setting enabling the child. Flipping a prescribed
+data slot value at such a setting destroys the dependence
+on the child, so the data slot must itself be relevant
+there as a variable of the section. Thus every preliminary
+data pin lies in this one section support. The pins concern
+only chains. In a continuation the record of the subsequent
+plan can ignore the preliminary pins, just as in the
+replay argument.
+
+There is no need to record the order of the control
+probes. Their physical histories induce logical subcubes
+because an unfinished chain still admits either answer.
+The enumeration may allow inconsistent successive
+subcubes. It contains the record of every prefix needed
+in the preceding proof. In particular a gap step is
+recorded only after the control probes of its iteration.
+If an abandonment interrupts a simulation, no new data
+set is needed at that step.
+
+\begin{lemma}\label{le:recordcount}
+The enumeration uses $O_{r,\ell}(1+a+\log s)$ bits per
+record, before the possible choice of a deleted child.
+The same bound holds on the number of touched slots.
+\end{lemma}
+\begin{proof}
+Set $N=1+a+\cl{\log s}$. The sum of the dyadic $q$'s
+is $O(N)$. Every selected weight is at least one, so
+the sum of the numbers of selected positions is
+$O_{r,\ell}(N)$. This bounds both the number of reply
+bits and the total size after adding controls, preliminary
+data and high requests. The number of choices of a final
+comparison table or a high support is at most $2^{a+r}$.
+The final phase uses unrestricted control subcubes at
+most a constant number of times, each with at most $3^a$
+choices.
+
+For a gap iteration put
+\[
+                H_q=1+\sum_{j=0}^{\min(a,Rq)}
+                                      \binom aj 2^j .
+\]
+The one permits an omitted step. When $Rq<a$,
+\[
+                 \log H_q=O\bigl(Rq(1+\log(a/(Rq)))\bigr)
+\]
+by the binomial bound $\binom aj\le(\mathrm e a/j)^j$.
+Summing over these powers of two gives $O(a)$, by
+$\sum_{i\ge0}(i+1)2^{-i}<\infty$. The other stages have
+$\log H_q=O(1+a)$ and their number is
+$O_R(1+\log(N/(a+1)))$. Their contribution is $O_R(N)$,
+also for $a=0$. Each stage uses at most $2r+1$ such
+choices. The stage indicators, predicate choices and the
+guess of $G$ fit the same bound.
+\end{proof}
+
+The hitting sets themselves need no position lists in
+a record. Each is determined at the time it is added.
+Each extension costs polynomial work in $n,2^{a+r}$ and
+the written table and fee sizes. Trying the deleted child
+adds at most $n+1$ choices. Taking all subsets incurs
+only $2^{O_{r,\ell}(N)}$ additional work per record. This
+completes the proof of Theorem~\ref{th:gate}.
+
+\section{Learning the gate tables}\label{sec:discover}
+
+The algorithm begins with membership queries to the
+unknown target. We describe the interface to the earlier
+decomposition results carefully because an intermediate
+gate of the algorithm can differ substantially from a
+gate of the hidden formula.
+
+\subsection{Paired lists and provisional gates}
+
+A prime of sign $b$ is a minimal set of positions forcing
+$b$ when set to $b$. By monotonicity it suffices to check
+the word with the remaining positions all set to $1-b$,
+called its extreme. The words with the indicated pins
+form its cone. There are at most $s$ primes in the two
+lists together. At a prime's extreme every position of
+the prime is pivotal and hence is read on the corresponding
+path of an exact tree. The favorable answers on that path
+give exactly the prime and the leaf gives its sign.
+
+Start by testing the two extreme words for constancy.
+On a nonconstant target start the lists with a positive
+prime. In general a word outside the cones of both lists
+is a gap. Query its sign and shrink it to a new prime,
+changing positions one at a time away from the sign
+whenever the answer stays the same. One pass suffices
+by monotonicity. For each entry $i$ of every known
+prime $P$ require an opposite prime $Q$ with
+$P\cap Q=\{i\}$. Such a witness can be found by flipping
+$i$ at the extreme and shrinking. Call the union of
+mentioned positions $I$. Both lists now use the same
+positions. Restrict the other positions to zero.
+On $I$ the union of positive cones is a lower bound on
+the target and the complement of the negative cones is
+an upper bound. Each position in $I$ is relevant by its
+witness. A pair is total when its two bounds coincide.
+
+A \emph{module} of a nonconstant function is a nonempty
+set of relevant positions such that all nonconstant
+sections obtained by fixing its exterior coincide.
+The common section is the inner function and uses every
+position of the module. It can be treated as a single
+slot since each exterior setting gives either a constant
+or that inner function. The inner function is itself
+a restriction. For lists, a \emph{rectangle} is a
+nonempty set of positions with the following property
+for each sign. Combining the interior of one row with
+the exterior of another row of that sign gives a listed
+row whenever both rows meet the set. Two sets overlap if
+their intersection and both differences are nonempty.
+A strong rectangle overlaps no other rectangle.
+
+We use the following results on the two lists
+from~\cite[Section~3]{cert}, \cite[Section~4]{sets}
+and~\cite[Section~5]{sec}.
+\begin{enumerate}
+\item There is a polynomial procedure using membership
+queries which adds a global prime or ensures that each
+module of the restricted target is a rectangle. Rectangles
+are simultaneous modules of the two bounds. Their inner
+lists are the nonempty traces of the rows. The quotient
+lists for a partition into rectangles record which parts
+each row meets. The bounds factor through the corresponding
+inner and quotient bounds.
+\item Strong rectangles form a computable inclusion tree.
+An internal node is complete, with the same AND or OR at
+both ends, or prime, with no proper nonsingleton union
+of children a rectangle. Binary nodes count as complete.
+At totality one has the strong module tree of the
+function. Its subtrees describe the inner functions.
+\item Process this tree from the bottom up. At a prime
+node with total children there is a gate $U$ other than
+AND or OR in the hidden formula, such that each child
+is a group of whole constituent slots of $U$, on their
+relevant positions. The groups are disjoint. Choose
+\emph{any} one constituent per group. The quotient pair
+has a total increasing extension obtained by restricting
+$U$ to these representatives, up to renaming.
+\end{enumerate}
+
+For the last assertion use the lowest hidden node whose
+trace contains the prime node. Traces of the hidden
+modules are rectangles, and strongness forces each
+contributing child trace into a single group. A pure
+AND or OR would allow a proper union in the quotient.
+Totality of the groups ensures that contributing blocks
+are whole. Indeed each known nonempty trace on a hidden
+block is a full prime there by disjoint substitution.
+Exposing this trace inside a total group gives a total
+inner pair, which cannot omit a relevant variable of
+the block. To see the freedom in choosing representatives,
+expose the prime node by a positive and a negative
+witness meeting in one of its entries. Pin the positive
+exterior high and its complement low. Both bounds are
+active simultaneously. The section respects each
+prescribed logical answer on all its preimages through
+the total groups. Inside each group use a pivotal edge
+at a bit of its chosen constituent. Both the group
+and the constituent become this literal. The choices
+are independent, giving the asserted restriction.
+For a total quotient every such choice therefore gives
+the very same logical gate.
+
+The algorithm need not find these representatives.
+For a formal word use its label when one of the known
+cones prescribes it. At a missing label, set each child
+to the requested constant vector on its raw bits and
+use the simultaneous exterior just described. The
+bounds disagree at this input. Lift to the full cube
+with unmentioned positions low, query and shrink to
+a new global prime. These operations are the reason
+we can use a total extension in an analysis of an
+incomplete logical table.
+
+\subsection{Finding controls}
+
+At a prime quotient of the provisional tree there are
+at most $p$ controls in the extension that leave at most
+$r$ relevant data slots. Indeed, in a group containing
+a data constituent choose a data representative. Take
+as controls the groups consisting entirely of control
+constituents. The resulting sections are restrictions
+of hidden sections. At this stage no condition on marks
+is needed.
+
+Here and later use a trial integer $a_0$ for the allowed
+number of controls. The following procedure also permits
+a specified list of eligible slots. Starting with no
+selected controls, enumerate all settings of those
+selected so far. In one such section keep a set $D'$
+of discovered relevant data positions, initially empty.
+For each assignment on $D'$ compare the two corners
+on the remaining positions. Agreement at every pair
+determines the section. Otherwise a path between
+disagreeing corners, flipping one remaining bit at a
+time, finds a new pivotal position. Add it and repeat.
+Stop with a violation if $r+1$ positions are found.
+Use only prescribed answers, interrupting on a gap
+as above.
+
+Suppose a violation is found. Retain a section on more
+than $r$ relevant positions while trying to fix each
+still free position in a fixed order. If either cofactor
+still violates the bound, retain such a cofactor.
+A position left free because both cofactors passed
+will have both cofactors passing after all further
+restrictions. Once this happens for any position,
+the number of \emph{relevant} positions is at most
+$2r+1$, the position itself and the two supports in
+its cofactors. Any irrelevant position considered
+can be fixed. Thus we may stop with at most $2r+1$
+free positions and more than $r$ relevant ones.
+Equivalently, after scanning all positions each
+unfixed position has both cofactors passing and
+is relevant. This is the small restriction argument
+of~\cite[Section~5]{sec} with only the arity condition.
+
+Any successful enlargement of the control set must
+select one of these free positions. Otherwise fixing
+the additional controls as in the retained restriction
+would still permit the violation. Branch on every
+eligible free position and stop a branch exceeding
+$a_0$. There are at most $(2r+1)^{O(a_0+1)}$ trials,
+each using at most $2^{a_0}$ sections with
+$2^{O(r)}\poly(n,s)$ work each. For a complete pair
+this finds a feasible choice if one exists. For an
+incomplete pair, until a gap is found every answer
+used agrees with a single fixed total extension.
+A successful trial has checked every word by corner
+comparisons and monotonicity of the two bounds,
+so the pair is total.
+
+\subsection{Finishing recovery}
+
+Use all positions as eligible in recovery. At a
+complete node, total children suffice. At singleton
+nodes totality follows from the witnesses. At a prime
+node use the arity search above. Begin with $a_0=0$.
+On budget failure increase $a_0$ by one. On finding a
+new global prime restart the list procedure, keeping
+the current budget. Once $a_0\ge p$ a prime node
+either passes or supplies a gap. At the root totality
+covers all inputs, including arbitrary settings of
+positions outside $I$. The extreme of every actual
+prime requires that prime itself in the list.
+
+There are at most $s$ additions, at most $n$ budget
+increments and fewer than $2n$ nodes per pass for
+$n>0$. The branching searches use the written lists
+only. All membership queries occur in initialization,
+witness and rectangle computations, and the lifting
+and shrinking of gaps. This gives the recovery bound
+in Theorem~\ref{th:main}. A constant function, including
+the case $n=0$, gives one leaf.
+
+\section{Finding a usable hierarchy}\label{sec:hierarchy}
+
+Start compilation with the complete lists. We explain
+why it is enough to search the intrinsic strong module
+tree and certain coarser partitions. We will certify
+programs at specified scales, using the word
+\emph{certified} for success of the algorithm at a
+trial budget. It is not necessary to decide membership
+in the hidden classes exactly. Every algorithmic success
+must meet its fee bound, and every promised function
+must have a success once $a_0\ge p$.
+
+Let $\Lambda(\ell)=32C$ with $C$ from~\eqref{eq:constants}.
+Use scale $L_0=4$ for $\F_0$ and put
+\[
+                 L'_j=\Lambda(L_{j-1}),\qquad
+                 L_j=\Lambda(L'_j).
+\]
+These are the scales for $\Sl_j,\F_j$ respectively.
+At each trial use the following rules. A chain is
+always given its direct program. An earlier certificate
+can be reused at a higher scale.
+
+\subsection{Complete nodes and the base class}
+
+Combine certified children at a complete node by
+binary gates of the same connective, at the common
+scale. This also certifies any union of already
+certified siblings at such a node. For a binary
+combination allow all subsets of the two slots.
+To check~\eqref{eq:fee}, use~\eqref{eq:price}
+directly. Charge the nonchains as high requests and
+keep their true product $P=\prod v_i$. With $m_0$
+prediction errors the clipped raw cost is at most
+$4m_0$. Therefore $2^\delta P^L\le(2v)^L$ at the
+current scale $L\ge4$, and if $2P>v$ then
+$m_0\le1$. Also $2^{k+4Le'}\le P^{9L}$ by the
+child bounds. The calculation in Section~\ref{sec:fees}
+applies, including the preliminary test in the
+subcube case. A restriction on failure touches only
+the two slots.
+
+These combinations and chains suffice for $\F_0$.
+A strong prime node in a read-once formula would,
+by the total version of the transfer in
+Section~\ref{sec:discover}, require a contributing
+gate other than AND or OR.
+
+\subsection{One application to earlier children}
+
+For $\Sl_j$ first accept an existing $\F_{j-1}$
+certificate. Otherwise partition the node into proper
+modules certified at $\F_{j-1}$. Descend through its
+strong children. Stop on reaching a certified strong
+node. At a complete node group all its certified
+immediate children into one part and descend inside
+the other children. The group can be a weak module,
+meaning that it need not be a node of the strong tree.
+Use the binary construction for it. At a prime node
+simply descend on all children. A partition exists
+since singleton nodes are certified. It cannot be
+just the root, since closure at a complete node would
+then have certified the root at the earlier level.
+
+\begin{lemma}\label{le:one}
+If the node belongs to $\Sl_j$ and earlier-level
+recognition is complete at this budget, then the
+partition above is a coarsening of the slots of a
+witnessing application, unless the node was already
+accepted at the earlier level.
+\end{lemma}
+\begin{proof}
+Every true earlier-level slot is a module. Every strong
+node contained in that slot is certified by heredity,
+since its inner function is a restriction of the slot.
+If the slot is not a strong node, its least strong
+ancestor has several immediate children meeting it.
+Strongness makes these children lie entirely in the
+slot, and the slot is their union. A proper nonsingleton
+union is possible only at a complete node. The children
+in that union are all certified, so the algorithm groups
+them together unless it already stopped at some larger
+certified node. No slot can be split.
+\end{proof}
+
+Form the quotient on this partition from the complete
+lists. Expose one constituent per part, preferring data
+to controls when possible. Since every part and each
+constituent is a module, the pivotal-edge argument of
+Section~\ref{sec:discover} again realizes this quotient
+as a restriction of the witnessing gate. At most $p$
+groups consist entirely of controls. The arity search on
+all parts therefore succeeds at $a_0\ge p$. On success
+use Theorem~\ref{th:gate} with all parts low, at input
+scale $L_{j-1}$. This gives the scale $L'_j$. Any success
+in this test is sound by the properties actually checked.
+
+\subsection{Allowing arbitrary nesting through marks}
+
+For $\F_j$ first reuse a certificate at $\Sl_j$.
+At a complete node one can combine $\F_j$ certificates
+of the children. At any remaining prime node require
+$\F_j$ certificates of all immediate children. Call a
+child low if it was certified at $\Sl_j$, and high
+otherwise. Look for at most $a_0$ controls among the low
+children that leave at most $r$ relevant data positions
+at each fixing. After such a choice, test purity on
+the high children after every fixing of the low ones.
+This can be done from the section tables, since there
+are at most $r$ relevant data slots per control word.
+The purity test is independent of which low children
+were chosen as controls. If both checks pass, apply
+Theorem~\ref{th:gate} with input scale $L'_j$ and
+output scale $L_j$. A high child cannot be a chain.
+
+\begin{lemma}\label{le:nest}
+At $a_0\ge p$ this procedure certifies every node whose
+inner function belongs to $\F_j$.
+\end{lemma}
+\begin{proof}
+Induct first on the level, and at a fixed level on
+inclusion of strong nodes, after carrying out the
+single-application tests. Inner functions of strong
+children belong to $\F_j$ by heredity. The strong tree
+below a strong node is the strong tree for its inner
+function. This follows by exposing an active exterior
+and conversely substituting the inner function in
+the enclosing gate.
+
+Consider a prime node that needs the last test. Take
+a witnessing expression for its inner function. By the
+transfer property, the children of the strong node
+are groups of whole constituents of a contributing
+gate $U$. If necessary take a representation of an
+earlier-level gate by the current rule, since the
+classes are nested. A group containing no marked slot
+of $U$ belongs to $\Sl_j$. Indeed, expose this group
+by fixing its exterior to an active setting. The
+result is a restriction of $U$ on earlier-level children,
+with no marks and the required arity bound. Thus
+Lemma~\ref{le:one} guarantees that the group was
+certified at $\Sl_j$.
+
+It follows that every group classified high contains
+a marked constituent. Use a marked representative in
+each such group. In every remaining group containing
+a data constituent choose a data representative.
+Only groups made entirely of controls are left as
+controls. These are low and number at most $p$. The
+representative restriction now proves both required
+properties. Its data sections have arity at most $r$.
+After fixing all low slots, the only unfixed positions
+are marked representatives. Purity follows by
+restriction of the marked part of $U$. The tests
+therefore succeed. This proves the induction.
+\end{proof}
+
+This extra use of $\Sl_j$ allows a control of a
+noncanonical formula to be hidden inside a larger
+group. Insisting that every low group itself belong
+to $\F_{j-1}$ would lack the preceding justification.
+
+\section{Compiling the ordinary output tree}\label{sec:compile}
+
+\subsection{A finite search}
+
+Let $n'$ be the size of the recovered support. Assume $f$
+nonconstant. With $e=\cl{\log(1/\eps)}$ use the common
+local horizon
+\[
+          D=\min\{n',8(9L_h\cl{\log s}+e)\}.
+\]
+Programs at individual nodes can be stored with shared
+continuations. A state at a gate records the remaining
+allowance, initially $D$, and one status per slot. The
+status is untouched, resolved with answer zero or one,
+or a nonempty continuing prefix of a chain, specified
+by its length. A slot is touched in the last three cases
+of a zero answer, a one answer or a continuing prefix.
+For every program permit only the sets of touched slots
+specified in its construction.
+
+Return the exact answer at cost zero when the two
+logical corners agree. Every still continuing chain
+can give either output. If the allowance is exhausted,
+an unresolved termination is allowed with continuation
+fee zero. Otherwise try every legal action with the
+allowance reduced by one. Let $u_0,u_1$ be the two
+successor fees. At a raw probe take
+\begin{equation}\label{eq:dp}
+ \min_{\beta\in\bits}
+       \max\{0,u_0+4\beta-1,u_1+4(1-\beta)-1\}.
+\end{equation}
+Predict the branch with the larger continuation fee.
+At a nonchain call use $K_i+\max(u_0,u_1)$. Minimize
+over the actions, using infinity for infeasibility.
+The zero option in~\eqref{eq:dp} accounts for the
+empty prefix. Induction on the allowance proves optimality
+for this charge rule. Truncating the plans of the preceding
+sections can only lower their prefix costs. In particular
+the proofs give~\eqref{eq:fee} also for the finite programs.
+An exact plan at a parent in that comparison treats a
+child output as a logical answer. The finite program for
+the child may be interrupted, in which case the full fee
+charged at the parent bounds the cost already incurred.
+
+For each allowed set with $j\le D$ touched positions,
+allow $3^j$ choices of nonempty status types. The sum
+of continuing lengths is at most $D$. Even allowing
+a length at every position gives at most
+$\binom{D+j}j\le2^{2D}$ possibilities. Include $D+1$
+choices for the allowance. This is polynomial in
+$s,1/\eps$ for fixed $r,h$. There is no product of
+state counts over nested children. A stored action
+points to one child program and its return continuations.
+Fees have polynomial bit length. Even without using
+the comparison bounds, a finite feasible plan has fee
+at most three times its number of available raw bits
+by disjointness, the single use of nonchain slots and
+the raw costs in~\eqref{eq:dp}.
+
+The number of strong nodes is linear in $n'$.
+The partitions into certified parts, including the
+binary combinations for weak groups, introduce only
+polynomially many additional computations per level.
+At each compile trial look for a root program of fee
+at most $9L_j\cl{\log s}$ at some level $j\le h$.
+Start the budget at $a_0=0$ independently of discovery,
+increasing by one on failure. By Lemma~\ref{le:nest}
+and~\eqref{eq:fee} we succeed by $a_0=p$, or earlier by
+$a_0=n'$ if $p>n'$. This also follows directly for chains.
+At every trial the number of controls in any successful
+local arity test is at most $a_0$. The sum of the time
+bounds for record generation, control search and state
+computation, including failed trials, is therefore at most
+$2^{O_{r,h}(p)}\poly_{r,h}(n,s,1/\eps)$.
+
+\subsection{Global error, including interruptions}
+
+Let $K$ be the computed root fee and set
+\begin{equation}\label{eq:depth}
+                 d=\min\{n',8(K+e)\}\le D.
+\end{equation}
+Execute whole requests by entering the child program and
+returning to the appropriate continuation. At the global
+depth $d$ use zero at an unresolved stop. Propagate
+already determined answers at no raw cost before declaring
+such a stop. Until that depth each completed local action
+accounts for at least one raw probe, since a requested
+child is nonconstant and uses fresh bits. No local program
+can therefore stop unresolved for lack of allowance
+before the global cutoff. The full fee charged at a call
+bounds every interruption, even inside several pending
+calls. In particular, after $k$ raw probes with $M_k$
+mistakes we have
+\begin{equation}\label{eq:prefix}
+                          4M_k-k\le K.
+\end{equation}
+
+If $d=n'$ all answers are determined. Otherwise pad short
+paths with fresh bits and arbitrary predictions to get
+$d$ observations for the probability calculation. Each
+bit on a uniform input is conditionally fair, since the
+choice and prediction depend only on previous answers
+and no bit is repeated. Thus $\mathbb E\,2^{-M_d}=(3/4)^d$.
+An unresolved path used no padding and satisfies
+\eqref{eq:prefix}. It follows that
+\[
+ \Pr[\text{unresolved}]
+   \le 2^{(K+d)/4}(3/4)^d
+   \le 2^{-e}\le\eps.
+\]
+Indeed $e+(K+d)/4\le3(K+e)$ and $8(3/4)^8<1$.
+This bounds the combined mass of all unresolved paths,
+irrespective of the number of rare restrictions.
+
+At each raw probe write both continuation occurrences
+independently, duplicating return stacks when necessary.
+The number of leaves is at most $2^d$ and the total number
+of nodes at most $2^{d+1}-1$. Between raw probes the
+number of stack operations is polynomial since calls
+descend through proper parts and each return advances
+the enclosing program. Together with~\eqref{eq:depth}
+and the recovery and compilation bounds this proves
+Theorem~\ref{th:main}.
+
+\section{Examples and limitations}\label{sec:examples}
+
+\subsection{Dense families of triples}
+
+We compare with all four local options in
+\cite[Theorem~1.3]{sec}. For even $u\ge4$ arrange $p=u^2$
+control bits in $u$ rows of length $u$. Return zero if
+a row has fewer than $u/2$ ones. Otherwise return one
+if a row has more. At exact equality in every row read
+the data function for the address specified by these
+controls. The addresses are incomparable, so arbitrary
+increasing address functions give an increasing gate.
+As in~\cite[Section~7]{sec}, identify the choices on
+the first and last halves of the rows with a pair
+$(i,j)\in[m]^2$, where
+\[
+                m=\binom{u}{u/2}^{u/2}.
+\]
+At $(i,i)$ use a private data bit $z_i$. At $(i,j)$
+with $i\ne j$ use majority on
+\[
+                          x_i,\ x_j,\ w_{ij}
+\]
+where the $w_{ij}$ are private and the $x_i$ are shared.
+Then $n=p+m^2+m$ and $2^p/(u+1)^u\le m^2\le2^p$.
+Testing the controls and then the addressed function
+uses at most $s=6\cdot2^p$ leaves.
+
+\begin{proposition}\label{pr:triples}
+This family has a polynomial bound in
+Theorem~\ref{th:main} for $r\ge3$ and $h=1$.
+For every fixed arity and density parameters all four
+sufficient options of~\cite{sec} have superpolynomial
+cost on this family, even allowing the choice of a
+different reduced disjoint formula. Here one may take
+$\eps=2^{-2p-3}$.
+\end{proposition}
+\begin{proof}
+All slots are raw and no marks are required. For
+$r=2$ the same displayed controls would not work.
+There are $\fl{m/2}$ disjoint triples already at
+$(1,2),(3,4),\ldots$.
+
+We verify that the gate has no proper nonsingleton
+module. Join two inputs when fixing the others can
+leave AND or OR on that pair. Every control is
+adjacent to every data bit, by choosing an address
+exposing that bit and varying the control. An exterior
+input adjacent to one member of a module is adjacent
+to every member. The interaction descends to the module
+slot and lifts at any pivotal edge inside it. The
+complement of the graph on data is connected since
+the $z_i$ are isolated in the data graph. Thus a
+module containing both types contains every data bit.
+If it omits a control, take two addresses differing
+on that control. Their exterior assignments give active
+sections. Setting the interior controls as in the first
+address gives different data functions, since the
+second word gives a constant or a different address.
+The address functions are pairwise distinct. This
+rules out a proper mixed module.
+
+For two data bits there is an address using one and
+omitting the other. Pin exterior data to expose the
+first. An active section omitting the second rules out
+a module consisting only of data and containing both.
+For any set of at least two controls choose an address
+meeting but not containing that set. With the exterior
+controls as in the address, either value of the
+addressed data function gives an active section.
+Setting the interior controls low causes a deficiency,
+and setting them high causes an excess with no
+deficiency. The two sections differ at the address.
+This excludes control-only modules.
+
+Consequently any reduced disjoint formula has a single
+gate. The ranked subset parameter of~\cite{sets,sec}
+counts every subset since every slot has price one.
+The pure-section option and the common-connective option
+must each hit all majority triples. A triple missed
+by proposed controls can be exposed by further fixing
+the original controls. This argument works even when
+some original controls were omitted. Finally, for the
+sparse option all surviving $x_i$ form a clique in
+the data interaction graph. A graph with at most
+$k|W|$ edges on every set $W$ can retain at most
+$2k+1$ of them. Both control lower bounds are linear
+in $m$, and the corresponding costs are exponential
+in the number of controls. The comparison follows
+since $\log(ns/\eps)=O(p)$ and $\log m=\Theta(p)$.
+\end{proof}
+
+The section majorities in this example have nonzero
+full coefficient, as do their nonconstant restrictions.
+Only sparsity fails for that option. For a given address
+and a given word on its three bits the uniform mass is
+$2^{-p-3}$. Our chosen tolerance in particular forces
+small conditional error on every such event.
+
+\subsection{Why asking for controls first can fail}\label{sec:bad}
+
+Here we give a cost separation for strategies that have
+already been handed the gates. Fix $r\ge2$, take a large
+even integer $m$, put $k=m/2$ and use an input $z$
+for the continuation. At each stage take fresh bits
+$a,b,d,x_1,\ldots,x_m$ and set $D_0=\{d,x_1,\ldots,x_m\}$.
+The gate is
+\begin{equation}\label{eq:bad}
+       ab\ \lor\ adz\ \lor\
+              b\ind\Big\{d+\sum_{i=1}^{m}x_i\ge k\Big\},
+\end{equation}
+where the sum denotes the number of ones in $D_0$.
+Start with a single bit $y$ and iterate this construction
+$t=m$ times, feeding the preceding value into $z$.
+The target is increasing and belongs to $\F_1$ with
+$p=m+3$, marking just $z$ and using every fresh bit
+as a control. The dimension and an ordinary leaf bound
+are
+\[
+        n=1+t(m+3),\qquad s=2+t(3+2^{m+1}).
+\]
+Indeed, read $a,b$. The equal cases are constant.
+At $10$ test $d$ before $z$, and at $01$ evaluate only
+the threshold. There is just one copy of the continuation.
+Take $\eps=2^{-3t-3}$, so $\log(ns/\eps)=\Theta(m)$.
+
+The displayed logical gate is prime. To see this, any
+module $U$ contains all of $D_0$ or at most one of its
+members. Setting $(a,b)=(0,1)$ exposes a threshold on
+$D_0$ in which every variable is relevant. The trace of
+a module under restriction is still a module on its
+surviving relevant variables. A proper set of $j\ge2$
+variables of this threshold admits at least two different
+active thresholds by fixing the exterior, since
+$2\le k<|D_0|$.
+
+If $D_0\subseteq U$ but $b$ is outside, set $b=0$ and
+any exterior $a,z$ to one. The active section misses all
+$x_i$. If $b$ is inside but $a$ outside, $a=1$ gives
+the same contradiction. If $a,b,D_0$ are all inside,
+an omitted $z$ gives two distinct active sections.
+For $|U\cap D_0|\le1$, if just $a$ is inside among
+$a,b$, set $b=1$ and the exterior $D_0$ low to expose
+the projection $a$. If just $b$ is inside set $a=0$
+and the exterior $D_0$ high to expose $b$. If both
+are inside, the low and high exterior $D_0$ give
+two active sections differing at $(a,b)=(0,1)$.
+If neither is inside, the only nonsingleton possibility
+has $z$ and one threshold input. Exposing that input
+with $k-1$ other ones rules this out too. In applying
+these arguments an active section of a module must
+use every member.
+
+\begin{proposition}\label{pr:bad}
+Supply the displayed layers and reserve $z$ for a data
+request. A set of relevant unqueried raw controls of
+the current layer is admissible if every fixing leaves
+at most $r$ relevant data slots, counting $z$ when
+relevant. At \emph{each} step in a layer one can stop
+at a leaf, or must select an admissible set. If the set
+is nonempty, query one member and repeat at the same
+layer. Descent to $z$ is permitted only on selecting
+an admissible empty set. No deeper input can be probed
+before this descent. The admissible set can be changed
+after every answer.
+\begin{enumerate}
+\item Label the $x_i$ first in each layer. Choosing the
+least labeled eligible member of the selected set forces
+$2^{\Omega(m^2)}$ leaves in any tree of error at most
+$\eps$. The same lower bound holds separately for any
+ordering under the rule that one commits on entry to
+reading an entire admissible set before descent to $z$,
+allowing early leaf termination.
+\item Suppose each choice is fresh and uniform within
+the selected set conditional on prior construction and
+the set chosen at that node. Use a single construction,
+without later selection among candidate subtrees.
+The probability of producing a tree
+both of error at most $\eps$ and with fewer than
+$2^{t\fl{m/256}/2-1}$ leaves is at most $1/4$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Before touching $a,b,d$, suppose $j<m/2$ of the $x_i$
+have been queried with $u$ ones. Setting $(a,b)=(0,1)$
+leaves a nonconstant threshold of height $k-u$ on
+$N=m+1-j$ bits. If $c$ of these are selected controls
+and $N-c>r$, fix exactly
+$\max(0,k-u-(N-c))$ of those controls to one, the rest
+to zero. The remaining threshold uses every one of the
+$N-c$ inputs. The argument applies even if setting
+$a,b$ further restricts noncontrols. Every admissible
+set must therefore include at least $m-j-r$ of the
+unread $x_i$. The first rule forces $m/2$ tests before
+$z$. Commitment on entry forces at least $m-r$.
+
+For the random rule put $l=\fl{m/256}$. On a fixed
+input, call a layer bad if one of $a,b,d$ is chosen
+before $l$ of its $x_i$. An unentered layer or a stop
+before such a choice incurs no bad event. The probability
+per layer is at most $3l/(m-l-r)<1/32$ by the conditional
+bound on each choice. Therefore the expected number of
+bad layers is at most $t/32$. Reaching $y$ with fewer
+than $tl/2$ tests of distinct $x_i$ requires at least
+$t/2$ bad layers. By Markov's inequality this has
+probability at most $1/16$.
+
+Let $E$ fix $a=1,b=0,d=1$ at every layer. The event has
+mass $2^{-3t}$ and the target on it is $y$. Average the
+previous bound over the uniform input conditional on
+$E$. By Markov's inequality, except for at most $1/4$
+of generated trees, the conditional input mass reaching
+$y$ so cheaply is at most $1/4$.
+
+Accuracy implies conditional error at most $1/8$ on $E$.
+Paths omitting $y$ have conditional error $1/2$ there
+because $y$ remains fair. Thus at least $3/4$ of $E$
+must reach $y$. In any accurate tree outside the
+exceptional set, at least half of $E$ queries at least
+$tl/2$ distinct free bits. Each such leaf has conditional
+mass at most $2^{-tl/2}$. Counting separate occurrences
+gives the stated bound. The deterministic assertions
+follow from the same calculation using their guaranteed
+numbers of probes in each reached layer.
+\end{proof}
+
+The probability statement concerns a single construction
+with the specified conditional choices. It makes no
+assertion about selecting among many completed runs.
+The successful comparison tree given above can leave
+the threshold inputs unexamined on continuation paths.
+
+\subsection{A limit of the learner itself}
+
+For $m>r+1$ consider the crown graph function
+$\bigvee_{i\ne j}x_i y_j$ on $2m$ bits. It has an
+ordinary tree of size at most $1+2m^2$ and no proper
+nonsingleton module~\cite[Section~8]{sets}. Scan the
+$x$'s to a first one, say $x_i$, then scan the $y_j$
+with $j\ne i$. If none is set, only $y_i$ and the later
+$x$'s need to be considered. For primeness, the positive
+edge graph is connected. A crossing edge at a module
+would force its inner positive primes to be singletons
+by disjoint substitution. Its members would have
+identical open neighborhoods, which do not occur.
+
+On the final recovery pass of the arity procedure
+every control set must leave at most $r$ uncontrolled
+$y$'s. Indeed fix one $x_i$ high and the rest low,
+and the controlled $y$'s low. This exposes an OR on
+the uncontrolled $y$'s other than possibly $y_i$.
+Choose $i$ outside their index set if possible, using
+$m-1>r$ if all remain. The same applies with the roles
+exchanged. The successful trial enumerates every word
+on at least $2(m-r)$ controls. This is an exponential
+time lower bound for this particular search. The graph
+learner of~\cite{graph} handles this family.
+
+\section{Checks and open questions}\label{sec:checks}
+
+The implementation uses integer bit masks and rational
+tolerances. It computes the predicates in~\eqref{eq:gap}
+by comparing sums of integral exponents. It stores
+generators for downward closed sets of slots. A membership
+test in this family suffices in~\eqref{eq:dp}.
+The following finite checks are separate from the proofs.
+
+\begin{itemize}
+\item At $r=3,h=1,\eps=1/4$ we supplied each of the
+$7{,}780$ increasing functions through five variables
+with the minimum leaf bound from an independent recurrence.
+The recovered prime lists and all $245{,}472$ output
+values agreed with enumeration. There were $226{,}635$
+membership queries and $80{,}138$ output leaves in total.
+The check of the returned trees rejects shared internal
+nodes, repeated queries along a path and incorrect total
+leaf mass.
+
+\item On four variables we compared the control search
+with exhaustive choices in $6{,}636$ tests with varying
+eligibility sets and budgets. We also tested every
+nonempty family of nonempty subsets of size at most
+three of four vertices with weights in $\{1,4,9\}$.
+Among $1{,}327{,}023$ weighted instances the largest
+ratio to minimum weight was $27/10$. For instance, take
+weights $(9,9,9,1)$ and process $\{1,2,3\}$ first, then
+$\{2,4\}$ and $\{3,4\}$. The first deduction leaves
+three vertices tight. The rule selects all three, while $\{1,4\}$
+has weight ten.
+
+\item A separate simulator built $1{,}258$ adaptive
+comparison plans on small truth tables. It checked
+$66{,}676$ gap tests and $40{,}594$ identity tests
+on all low completions consistent with their respective
+records. This includes $16{,}309$ stops before a whole
+call, $1{,}208$ raw overflows and $148$ applications
+of the last-query test to an odd number of positions.
+These tests use synthetic integer logarithmic costs
+satisfying the path bound. They check the experiments
+under that bound. The price comparison itself uses the
+lemmas in Section~\ref{sec:plans}.
+
+\item For $xy(a\lor b\lor c)$ with $x,y$ low and $a,b,c$
+high, a test of the record generator gave five distinct
+low assignments including the empty one before final
+identification. For $xy\lor (x\lor y)(a\lor b\lor c)$
+it gave seven. We used $r=5,\ell=4$, high fees six,
+no controls and $G$ ranging from zero to two. Each
+single high deletion reduced the count to one. In the
+second example, testing the two low corners alone
+would miss both relevant positions of a gap predicate.
+
+\item Starting with majority on three bits, use the update
+\[
+                  z\longmapsto ab\lor a(zu\lor v)\lor buv
+\]
+on four new bits per step. After four steps the
+$19$-bit target had an exact output of $34$ leaves.
+An independent stack traversal of all leaf paths
+observed three distinct programs with high slots.
+Another test used majority of two disjoint functions
+$\operatorname{Maj}(\operatorname{Maj}(x_1,x_2,x_3),x_4,x_5)$
+and a fresh bit. Both large arguments could remain
+relevant simultaneously. The exact output had $210$
+leaves. With three such five-bit arguments the
+$15$-bit example used two controls at level one
+and zero controls at level two, giving $1{,}470$
+leaves in each case.
+
+\item With $m=4$ and two layers in~\eqref{eq:bad}, we
+compared the learner at $r=2$, $s=72$, $\eps=1/512$
+with the least-label rule selecting all currently relevant
+raw controls in the order $x_1,\ldots,x_4,d,a,b$ at each
+layer. Both were exact on all $32{,}768$ inputs.
+The learner gave $39$ leaves, the rule $950$. At three
+layers the rule gave $10{,}509$ leaves, of which $2{,}662$
+queried the final literal. We checked both extremal
+completions of each leaf. One layer of this rule has
+$59$ terminal leaves and $11$ continuation leaves.
+Thus the leaf count satisfies $N_0=2$ and
+$N_j=59+11N_{j-1}$.
+
+\item For $z$ equal to majority on three bits conjoined
+with $36$ fresh bits, consider $z$ and $w\lor z$ for
+one further bit $w$. At $\eps=1/2$ both runs had fee
+three, depth $32$, $33$ leaves and one unresolved
+occurrence of mass $2^{-32}$. In the second run this
+was inside a pending call. On the first target with
+$\eps=2^{-40}$ the tree had all $42$ leaves and no
+cutoffs. A separate test shortened local allowances to
+each value from one through eleven on the two-step
+update above, checking every low-depth error by
+enumerating the full cube.
+\end{itemize}
+
+The Lean~4 development includes proofs that a simulated
+cylinder gives a hitting set, that the sum of the two
+support bounds decreases on a nonterminal step, and that feasible deductions tight on the
+selected set imply the weighted bound. It proves the
+last-query argument, price and replay inequalities, and
+a uniform bound for discounted prediction costs on
+fresh trees. In the latter proof the rank of the tree
+truncated at $d$ is at most $(K+d)/4$. The formal
+statements do not constitute an end-to-end verification
+of the learner. In particular the construction of the
+comparison experiments, recognition in the hidden
+hierarchy and the running time use the written proofs.
+
+The main open question is to make total search time
+polynomial without a structural hypothesis. Even within
+the bounded-section model, one could ask whether the
+number of levels can be eliminated when all controls
+are chains and each data section has at most three
+relevant inputs. Here the proof relies on being able
+to charge a low call at a smaller scale. Charging
+several such calls at the high scale could lose a
+factor at every level. The distinction is material
+even when the total output size is already controlled.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{aug}
+N.~Abdul-Hadi. Learning monotone decision trees by disjoint
+substitution and variable comparisons.
+\href{https://github.com/nazeeh111/open-mathematics/blob/84c844b4d4a9349fe576383e7245f2746b80c17b/problems/23-decision-tree-learning/hierarchies/substitution.pdf}{Preprint, 2026}.
+
+\bibitem{graph}
+N.~Abdul-Hadi. Learning monotone decision trees with arbitrarily
+nested graph gates.
+\href{https://github.com/nazeeh111/open-mathematics/blob/ea704e7b1b304d75a584aad7a845d005f12abdb0/problems/23-decision-tree-learning/graph-gates/nested.pdf}{Preprint, 2026}.
+
+\bibitem{cert}
+N.~Abdul-Hadi. Learning monotone decision trees from
+partial certificate lists.
+\href{https://github.com/nazeeh111/open-mathematics/blob/7ad45fbb7768642850b8fb72f3b6d4dd3a9688bb/problems/23-decision-tree-learning/gate-rank/certificates.pdf}{Preprint, 2026}.
+
+\bibitem{sets}
+N.~Abdul-Hadi. Learning monotone decision trees by searching
+subsets of gate inputs.
+\href{https://github.com/nazeeh111/open-mathematics/blob/dd3b3b21bae087eb5fbec45c854301b423ce98ed/problems/23-decision-tree-learning/gate-rank/subsets.pdf}{Preprint, 2026}.
+
+\bibitem{sec}
+N.~Abdul-Hadi. Locating relevant gate inputs in monotone
+decision tree learning.
+\href{https://github.com/nazeeh111/open-mathematics/blob/b7017bdfe1c3f5bd70b2798734a03d534fa921d3/problems/23-decision-tree-learning/gate-rank/sections.pdf}{Preprint, 2026}.
+
+\bibitem{three}
+N.~Abdul-Hadi. Signed subcube expansions and proper decision
+tree learning.
+\href{https://github.com/nazeeh111/open-mathematics/blob/9b1862ecd04bb8a09e08078600b44847292a7bb2/problems/23-decision-tree-learning/three-inputs/intervals.pdf}{Preprint, 2026}.
+
+\bibitem{blqt}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Properly learning decision trees in almost polynomial time.
+\emph{FOCS 2021}, 920--929.
+\ax{2109.00637}.
+
+\bibitem{problem}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Open problem: Properly learning decision trees in polynomial time?
+\emph{COLT 2022}, \href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{PMLR \textbf{178}}, 5619--5623.
+
+\bibitem{gw}
+M.~X. Goemans and D.~P. Williamson. The primal-dual method
+for approximation algorithms and its application to network
+design problems. In D.~S. Hochbaum, editor,
+\emph{Approximation Algorithms for NP-Hard Problems},
+\href{https://math.mit.edu/~goemans/PAPERS/book-ch4.pdf}{Chapter~4},
+PWS Publishing, 1997.
+
+\bibitem{os}
+R.~O'Donnell and R.~A.~Servedio.
+Learning monotone decision trees in polynomial time.
+\emph{SIAM J. Comput.} \textbf{37} (2007), 827--844.
+\doi{10.1137/060669309}.
+
+\end{thebibliography}
+\end{document}

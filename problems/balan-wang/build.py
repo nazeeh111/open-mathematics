@@ -20,6 +20,10 @@ ROOT=Path(__file__).resolve().parent
 EPOCH=1797724800
 AUXILIARY={
     'paper': ['design/strip.py'],
+    'gain': ['gain/*.py','gain/README.md',
+             'crowding/profile_frames.py','crowding/verify_profile.py',
+             'certificates/frames/m4.json','certificates/frames/m5-refined.json',
+             'certificates/frames/m6.json'],
     'positive': ['design/spectral.py','design/two_extra.py'],
     'spectrum': [],
     'concentration': [],
@@ -27,6 +31,10 @@ AUXILIARY={
     'incidence': [],
     'crowding': ['crowding/*.py','crowding/README.md','crowding/examples/*.json',
                  'crowding/deletions/*.json'],
+    'volumes': ['volumes/*.py','volumes/README.md','volumes/examples/*.json',
+                'crowding/profile_frames.py','crowding/verify_profile.py',
+                'certificates/frames/m5-refined.json','certificates/frames/m6.json',
+                'certificates/frames/m7.json'],
     'smoothing': [],
     'exchange': ['exchange/*.py','exchange/README.md'],
     'radius': ['radius/*.py','radius/README.md','radius/refinement.txt','radius/*.json',
