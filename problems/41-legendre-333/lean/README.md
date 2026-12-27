@@ -78,6 +78,8 @@ the resulting modules. See the [axiom report](../evidence/lean-axioms.txt).
 | [PhaseField](PhaseField.lean), [PhaseProduct](PhaseProduct.lean) | Reduction of the seven possible triple values modulo 13. A zero cyclic product forces a constant factor. At length 333 the mass bound forces this factor to vanish. The two words cannot both have zero product. |
 | [PhaseEdges](PhaseEdges.lean), [PhaseRates](PhaseRates.lean) | `Trip.Phase.affine_rates` derives a restriction from `IsPair` when each encoded triple block transforms by its own cube root of unity under multiplication by 10 on the field coordinate. At least one of the two rate triples sums to zero, and both words admit affine rates after choosing rates on vanishing blocks. The hypothesis concerns the encoded triples and allows arbitrary uniform signs. |
 | [PhaseMove](PhaseMove.lean), [PhaseCycle](PhaseCycle.lean), [PhaseFive](PhaseFive.lean) | `Trip.Phase.five` recovers the last rate in the second word from the three rates in the first word and the rates of blocks 0 and 1 in the second. This requires the two affine rules to have the same slope. The proof uses the order-three action on a pair of products, then checks the seven possible letters after reduction at 13. Other choices of the missing block use the translation argument in the article. |
+| [PhaseBound](PhaseBound.lean) | Given the two norm identities in the two-block argument, `dominant` proves the two strict inequalities over a linearly ordered field. `sizes` and `few_orbits` give the integer consequences of the trace bounds. |
+| [PhaseResidue](PhaseResidue.lean) | `field_constraints` derives the two residue restrictions in any field of characteristic three with an involution, given the four equations of the two-block argument and the two nonvanishing hypotheses. |
 | [Check](Check.lean) | A downstream application of compression, the classification and the axiom queries. |
 
 The only dependencies reported for the queried proofs are the standard
@@ -85,7 +87,7 @@ kernel principles `propext`, `Classical.choice` and `Quot.sound`, or a
 subset of these. The finite tests use kernel reduction.
 
 `Exists333` is a definition. Neither it nor its negation is proved.
-The ideal descent, large search computations, lattice and sign
+The full two-block implication still uses the Fourier identities, local argument, finite tests and cited sign recovery outside Lean. The ideal descent, large search computations, lattice and sign
 certificates, and the upper bound for the individual multiplier
 groups remain outside the formalization. The order-four and order-nine exclusions in Lean have a
 symmetry hypothesis on **both** projected rows. The separate one-row

@@ -28,6 +28,8 @@ import Four
 import Short
 import PhaseRates
 import PhaseFive
+import PhaseBound
+import PhaseResidue
 
 /-! A downstream client. Re-instantiate the theorem without the
 abbreviation for the length-111 relaxation. -/
@@ -227,3 +229,7 @@ example (a b c d : ZMod 333 → ℤ) (h : IsPair a b) (g : IsPair c d)
 #print axioms Legendre.Trip.Phase.forced_cycle
 #print axioms Legendre.Trip.Phase.from_flat
 #print axioms Legendre.Trip.Phase.five
+#print axioms Legendre.Trip.Phase.dominant
+#print axioms Legendre.Trip.Phase.sizes
+#print axioms Legendre.Trip.Phase.few_orbits
+#print axioms Legendre.Trip.Phase.field_constraints
