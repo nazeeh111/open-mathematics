@@ -20,6 +20,10 @@ ROOT=Path(__file__).resolve().parent
 EPOCH=1797724800
 AUXILIARY={
     'paper': ['design/strip.py'],
+    'gain': ['gain/*.py','gain/README.md',
+             'crowding/profile_frames.py','crowding/verify_profile.py',
+             'certificates/frames/m4.json','certificates/frames/m5-refined.json',
+             'certificates/frames/m6.json'],
     'positive': ['design/spectral.py','design/two_extra.py'],
     'spectrum': [],
     'concentration': [],

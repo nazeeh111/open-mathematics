@@ -10,6 +10,7 @@ import json
 import sys
 
 from bands import one_dimension, verify_bands
+from capacity_lift import bounds as equivalent_bounds, verify as verify_equivalent
 from crossing import interlace, verify_crossing
 from coordinated import paired_strip
 from three_cells import sharp_grids, sharp_maximum
@@ -215,6 +216,14 @@ def classify(A, B, a, b, n):
             if not verify_multiple(*original, plan):
                 raise ArithmeticError("multiple-period certificate failed")
             return Answer("YES", "multiples of the long side", board, plan)
+    upper, plan = equivalent_bounds(*original[:4])
+    if plan is not None:
+        if n > upper:
+            return Answer("NO", "equal line capacities", board)
+        if n <= plan.count:
+            if not verify_equivalent(*original, plan):
+                raise ArithmeticError("line capacity certificate failed")
+            return Answer("YES", "equal line capacities", board, plan)
     band_plan=exchanges(W,H,a,b,n)
     if band_plan is False:
         return Answer("NO", "two column slopes", board)
