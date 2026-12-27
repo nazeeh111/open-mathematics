@@ -225,3 +225,49 @@ first nonzero center when it exceeds 18. Each record contains a
 little-endian 16-bit word index, nine center bytes and nine
 little-endian 64-bit labels. The full check compares the two lists
 themselves as well as the recorded digest.
+
+## Two centers per word
+
+Assume that in each word the nine row centers take at most two
+values. Check the row symmetry at 10 modulo five on twelve rows
+and modulo sixteen on five further rows. Under those hypotheses
+the full lag equations would force both words to have multiplier
+10. This leaves the case with that multiplier open.
+
+```sh
+python3 -B two_centers.py
+python3 -B two_centers.py --full --workers 2
+```
+
+The default check recomputes the totals, checks the ranges and
+reruns both programs on three examples. One reaches actual signs.
+The other two exercise the cases where all centers can be translated
+to zero. For the full proof of coverage, also check the row lists
+and error multisets as above and run both programs on all ranges.
+
+The two approaches independently enumerate placements and distances.
+They compare the 6,170 records before choosing masks and check the
+first two moment equations on every record. One method uses ordinary
+moments divided by factorials. The other expands the actual cyclic
+polynomials at one. Of the cases with all centers zero, eight choices
+force the one-word result and 112 fail the rule for rotations of
+triples. No completion is left open there. In the other cases,
+both programs reject all 6,338 remaining pairs of sign words at
+a shift divisible by nine.
+
+In `two-centers.json`, `pairs` and `hits` identify the ordered
+list of pairs of row sums and the list of assignments of centers
+and errors. Each line of `shapes` gives the number of exceptions,
+the number of rows of absolute sum nine, eligible short pairs,
+nonzero center directions at degree one, error placements, joint
+assignments at degree two and those with all centers zero.
+
+The 155 entries of `ranges` give the starting index, length,
+twelve counters and a checksum of the detailed ordered records.
+The first three counters are the numbers of sign pairs tested,
+passing at multiples of nine, and passing everywhere. The next
+three count the analytic cases, then the two types among them.
+The final six count the calls to the first three linear systems
+and the compatible coordinate assignments at those stages.
+The two programs compare all levels separately on each record.
+Checksums and sample runs do not establish the full enumeration.
