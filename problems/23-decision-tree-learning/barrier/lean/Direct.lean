@@ -109,4 +109,4 @@ import Direct.TwinGraph
 import Direct.TwinMiss
 import Direct.TwinRemainder
 import Direct.TwinOutput
-import Direct.CutUniform
+import Direct.CutBatch

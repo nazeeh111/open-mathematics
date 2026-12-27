@@ -1,4 +1,4 @@
-import Direct.CutUniform
+import Direct.CutBatch
 
 /-! Independent checks on the interface of the rank and projection proofs. -/
 
@@ -73,6 +73,45 @@ theorem estimate {w : I → ℕ} {W : Scores I} {k q l T : ℕ}
       2^l * err t.read h.read Set.univ ≤ 2 * space I :=
   rank_error hd ht pd pk pq den t fr cap ok lab
 end
+
+section
+variable [DecidableEq I] [Fintype I] {S P G M : Finset I}
+  {f : Word I → Bool} {a d k r u q : ℕ} {W : Scores I} {C : Set (Word I)}
+
+theorem impossible (m : voting f G M r) (wide : M.card+1 = 2*r)
+    (dis : Disjoint M G) (fresh : Disjoint P G) (tiny : G.card ≤ 2)
+    (few : P.card + u ≤ r) (low : (P ∩ M).card + u < r)
+    (free : Disjoint S P) (room : u+2 < d)
+    (ok : safe_scores W f k a (r+2))
+    (strict : 2^(3*r+1) * (3*a) < k * space I) (y : Word I) :
+    search (decideLeaf W a) d S (box P y) u = none :=
+  obstruct m wide dis fresh tiny few low free room ok strict y
+
+theorem count_box (x : Word I) :
+    2^P.card * mass (box P x) = space I := cube_size P x
+
+theorem any_rank {A : Rules I} {e : ℕ} {t : Direct.Budget.Tree I}
+    (s : search A d S C r = some t) (fl : flat S C)
+    (valid : honest A f e d S C) (limit : q*profile d r ≤ 2^d)
+    (charge : 2^d*e ≤ mass C) : good f q r d S C t :=
+  accepted s fl valid limit charge
+
+theorem combine (small : P ⊆ S)
+    (cells : ∀ x, possible f q r d (S \ P) (fixOn C P x)) :
+    possible f q (r+P.card) (d+P.card) S C :=
+  glue_group small cells
+
+theorem transfer {A E : Terminal I} {w v : Measure I} {b g e : ℕ}
+    (given : Groups E w g b S C) (margin : 2*e < g)
+    (near : ∀ F U, closeTable w v e F U)
+    (terminal : ∀ U F, E U F → A U F)
+    (trusted : ∀ U F, A U F → possible f q r d U F) :
+    possible f q (r+b) (d+b) S C :=
+  grouped_solution (recover_prefixes given margin near terminal) trusted
+end
+
+theorem visits (b : ℕ) :
+    1 + (∑ j ∈ range b, 2^(j+1) * 4^(b-(j+1))) ≤ 4^b := group_visits b
 end CheckCut
 
 #print axioms CheckCut.lower
@@ -87,3 +126,9 @@ end CheckCut
 #print axioms CheckCut.oneWord
 #print axioms CheckCut.deepCount
 #print axioms CheckCut.estimate
+#print axioms CheckCut.impossible
+#print axioms CheckCut.count_box
+#print axioms CheckCut.any_rank
+#print axioms CheckCut.combine
+#print axioms CheckCut.transfer
+#print axioms CheckCut.visits

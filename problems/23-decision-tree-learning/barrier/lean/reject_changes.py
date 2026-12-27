@@ -660,5 +660,21 @@ if __name__ == "__main__":
            "(hd : d = 2*(r+l))", TYPE_ERROR)
     reject("CutAcceptance.lean", "(ht : T = 32*d)",
            "(ht : T = 16*d)", TYPE_ERROR)
+    reject("CutAcceptance.lean", "(low : (P ∩ M).card + u < r)",
+           "(low : (P ∩ M).card + u ≤ r)", TYPE_ERROR)
+    reject("CutAcceptance.lean", "(room : u+2 < d)",
+           "(room : u+2 ≤ d)", TYPE_ERROR)
+    reject("CutAcceptance.lean", "(strict : 2^(3*r+1) * (3*a) < k * space I)",
+           "(strict : 2^(3*r+1) * (3*a) ≤ k * space I)", TYPE_ERROR)
+    reject("CutAcceptance.lean", "2^P.card * mass (box P x)",
+           "3^P.card * mass (box P x)", TYPE_ERROR)
+    reject("CutAcceptance.lean", ": good f q r d S C t",
+           ": good f q (r-1) d S C t", TYPE_ERROR)
+    reject("CutAcceptance.lean", "(d+P.card) S C :=",
+           "(d+P.card-1) S C :=", TYPE_ERROR)
+    reject("CutAcceptance.lean", "(margin : 2*e < g)",
+           "(margin : e < g)", TYPE_ERROR)
+    reject("CutAcceptance.lean", "4^(b-(j+1))) ≤ 4^b",
+           "4^(b-(j+1))) ≤ 3^b", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))
