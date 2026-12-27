@@ -13,10 +13,10 @@ $$
 
 Imagine seeing four offers in order. Each is drawn independently from the same distribution, which you know in advance. You must decide on the spot whether to keep each one, and you can keep at most two. Compare your **expected total** with the expected sum of the best two offers seen in hindsight.
 
-* With four offers, one rule based on ranks earns **more than 90%** for every eligible distribution.
+* With four offers, one rule based on ranks earns **at least 90.1%** for every eligible distribution.
 * With five offers, the values $0,5,7,35$ with probabilities $8/20,7/20,4/20,1/20$ bring even the optimal rule **below 90%**.
 
-This already compares two worst-case guarantees. If you keep one law fixed, the ratio can go the other way. [Work through the example](adaptive-mesh/#a-four-draw-policy) or [check the fractions](adaptive-mesh/anc/example.py).
+This already compares two worst-case guarantees. If you keep one law fixed, the ratio can go the other way. [Work through the rule](adaptive-mesh/#a-four-draw-policy) or [see the exact bounds and their Lean proof](adaptive-mesh/four-five/).
 
 ### What Lean checks
 

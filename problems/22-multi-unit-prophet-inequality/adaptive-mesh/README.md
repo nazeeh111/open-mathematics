@@ -43,6 +43,8 @@ $$
 
 The four-draw side needs a rule for **every** law. The five-draw side needs just **one** law. If you keep the uniform law on $\{0,1,2\}$ fixed, the ratio actually rises from $117/125$ to $16/17$. [Check the arithmetic](anc/example.py) · [Exact output](verified/example.txt)
 
+[The supplementary Lean proof](four-five/) gives a numerical margin with the same policy and law. It proves $v_{2,4}\ge0.901$, so the drop is greater than 0.206 percentage points. The two values in the comparison are bounds on the infima.
+
 ## How the proof works for large capacities
 
 1. Start with a longer policy that guarantees $v_{k,n+1}$ across laws. When it fills $k$ slots it passes $M=n+1-k$ times. The shorter policy has room for one fewer pass.
