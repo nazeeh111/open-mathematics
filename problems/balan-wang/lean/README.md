@@ -14,9 +14,11 @@ lake env lean Restrictions.lean
 lake env lean PowerMoments.lean
 lake env lean Complement.lean
 lake env lean MeanExchange.lean
+lake env lean OrbitTests.lean
+lake env lean PlaneCounts.lean
 ```
 
-The cache command is optional if dependencies are already built. The default target contains all 36 local modules. The entry points print their axioms. The reported build uses only `propext`, `Classical.choice` and `Quot.sound`. No custom axioms or admissions are needed.
+The cache command is optional if dependencies are already built. The default target contains all 38 local modules. The entry points print their axioms. The reported build uses only `propext`, `Classical.choice` and `Quot.sound`. No custom axioms or admissions are needed.
 
 ## Statements
 
@@ -41,6 +43,8 @@ It expresses a **squared** lower bound. For $a\ge0$ this is equivalent in ordina
 | [Complementary.stable_iff and Complementary.dual_mean](Complement.lean) | Two positive-dimensional Parseval arrays whose row Gram matrices sum to the identity have the same positive squared lower bounds on their square blocks, assuming their dimensions sum to the row count. For every test function on row sets the normalized reciprocal-volume averages agree after complementation. |
 | [CrossOrthogonal.exchange, CrossOrthogonal.cancel and Complementary.distance_comparison](Complement.lean) | The signed chart identity for complementary blocks, the cancellation of the four squared evaluations, and the resulting lower ratio bound when the four inequalities hold. These comparisons use squared Euclidean row volumes. |
 | [Stable.mean_exchange, CrossOrthogonal.mean_cancel and mean_comparison](MeanExchange.lean) | The coefficient identity and cancellation for ratios to the mean absolute maximal minor over all one-row extensions, as used in the [power bound](../gain.pdf). The angular and slab estimates are written proofs. |
+| [orbit_tests, orbit_upper and parseval_upper](OrbitTests.lean) | A positive difference of the test forms excludes a proposed squared lower bound. The mixed test permits different blocks and thresholds, including a bound for the whole array. The Parseval test rules out a candidate from its weighted coefficient inequalities. These proofs take the test inequalities as hypotheses. |
+| [plane_energy and parallel_loss](PlaneCounts.lean) | The parallel-line incidence identity and the resulting lower bound on rank loss, given the pair incidences, cardinalities, parity and two one-sided count bounds. The Fourier argument supplying those bounds and the character-sum estimates are written proofs. |
 | [CriticalFrames.Geometry.Stable.restrictsTo](Restrictions.lean) | A uniform squared lower bound for the original square blocks survives projecting off selected rows and dropping further measurements, when both arrays have orthonormal columns. The proof assumes a lift of each new signal to an old one with the specified evaluations. It does not construct a whitening map or formalize the random model in [the volume paper](../volumes.pdf). |
 | [CriticalFrames.Geometry.Extension.one_point](OnePoint.lean) | A one-point Euclidean Lipschitz extension with arbitrary index type, proved from a finite variance argument and compactness. |
 | [CriticalFrames.Geometry.Recovery.sharp](SharpRecovery.lean) | A single choice of decoder for every datum under a squared lower inequality into finite-dimensional Euclidean space. The sufficient condition is $3s(e)<a s(x)$. The same file specializes to amplitudes. |
