@@ -1,0 +1,54 @@
+"""Local C++17 replay with optional resumable caches. No third-party Python packages."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import threading
+
+if not __debug__:
+    raise RuntimeError('disable Python optimization')
+
+where = Path(__file__).resolve().parent
+scratch = tempfile.TemporaryDirectory() if 'ROW_CACHE' not in os.environ else None
+cache = Path(scratch.name if scratch else os.environ['ROW_CACHE']).resolve()
+cache.mkdir(parents=True, exist_ok=True)
+lock = threading.Lock()
+programs = {}
+
+
+def digest(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def build(name):
+    with lock:
+        if name not in programs:
+            source = where / (name + '.cpp')
+            stamp = digest(source.read_bytes())
+            target = cache / (name + '-' + stamp[:16])
+            with tempfile.TemporaryDirectory(dir=cache) as d:
+                temp = Path(d) / name
+                subprocess.run([os.environ.get('CXX', 'c++'), '-std=c++17', '-O3',
+                                '-Wall', '-Wextra', str(source), '-o', str(temp)], check=True)
+                temp.replace(target)
+            programs[name] = (target, stamp)
+        return programs[name]
+
+
+def run(name, *args, data=''):
+    binary, stamp = build(name)
+    tag = digest(json.dumps([name, stamp, args, data]).encode())
+    dst = cache / (name + '-' + tag + '.out')
+    if not dst.exists():
+        r = subprocess.run([binary, *map(str, args)], input=data.encode(), capture_output=True)
+        if r.returncode:
+            raise RuntimeError((name, args, r.returncode, r.stdout[-600:], r.stderr[-600:]))
+        content = r.stdout
+        with tempfile.NamedTemporaryFile(dir=cache, delete=False) as out:
+            out.write(digest(tag.encode() + content).encode() + b'\n' + content)
+        Path(out.name).replace(dst)
+    checksum, result = dst.read_bytes().split(b'\n', 1)
+    assert checksum.decode() == digest(tag.encode() + result)
+    return result.decode()
