@@ -33,7 +33,7 @@ def py(*args):
 
 
 def tests():
-    for group in ('design','decoder','exchange','radius','crowding','volumes'):
+    for group in ('design','decoder','exchange','radius','crowding','volumes','gain'):
         py('-m','unittest','discover','-s',group)
 
 
@@ -62,6 +62,12 @@ def criteria():
     py('design/certify.py',str(left))
     py('design/independent.py',str(left))
     py('decoder/check_amplify.py','--direct',str(right))
+
+
+def gain():
+    py('gain/check_powers.py')
+    py('gain/check_frames.py',*(f'certificates/frames/{stem}.json'
+                                for stem in ('m4','m5-refined','m6')))
 
 
 def restrictions():
@@ -94,6 +100,7 @@ def channel():
 
 
 def quick():
+    py('gain/check_powers.py')
     py('crowding/verify_profile.py','crowding/examples/m4.json')
     py('crowding/verify_distances.py','crowding/deletions/m4.json')
     py('volumes/verify.py','volumes/examples/m5-refined.json')
@@ -172,7 +179,7 @@ def lean():
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('suite',nargs='?',default='quick',
-                   choices=['quick','tests','rates','full','paley','independent','amplification','lean','criteria','channel','projections','restrictions'])
+                   choices=['quick','tests','rates','full','paley','independent','amplification','lean','criteria','channel','projections','restrictions','gain'])
     p.add_argument('--fast',action='store_true',help='full only, C++17 integer Schur acceleration')
     a=p.parse_args()
     if a.fast and a.suite!='full':
@@ -184,5 +191,5 @@ if __name__=='__main__':
     elif a.suite=='independent':
         py('design/independent.py',*files('frames/*.json'),*files('elliptic/grid-*.json'))
     else:
-        {'quick':quick,'rates':rates,'tests':tests,'amplification':amplification,'lean':lean,'criteria':criteria,'channel':channel,'projections':projections,'restrictions':restrictions}[a.suite]()
+        {'quick':quick,'rates':rates,'tests':tests,'amplification':amplification,'lean':lean,'criteria':criteria,'channel':channel,'projections':projections,'restrictions':restrictions,'gain':gain}[a.suite]()
     print('Passed',a.suite,flush=True)
