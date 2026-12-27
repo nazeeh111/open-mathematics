@@ -1,4 +1,4 @@
-"""Replay three failures of proposed converse arguments on folded orders.
+"""Replay failures of proposed converse arguments on folded orders.
 
 All indices are column indices, starting at zero. A straight step is
 identified by its initial column. Run with assertions enabled.
@@ -60,7 +60,29 @@ def support(path, chords):
     assert positive <= used
 
 
+def check_reconnection():
+    """A valid pair can leave a crossing when the middle columns are removed."""
+    from cancellation import check_weave
+    from shortcuts import alternates, physical
+
+    rows = [[19, 10, 7, 4, 13, 14, 3, 8, 9, 0],
+            [18, 11, 6, 5, 12, 15, 2, 1, 16, 17]]
+    path = Path(rows, -1)
+    assert path.bits == "1101111101010110101010011001"
+    assert path.compass == "SNSSNNWNW"
+    path.check_active()
+    assert path.desc[7] == {1, 3, 5}
+    assert check_weave(path, [(5, 7)]) == [0, 1, 2, 3, 4]
+    shortened = [row[:6] + row[8:] for row in rows]
+    top = shortened[0]
+    assert alternates((top[1], top[2]), (top[5], top[6]))
+    assert not physical(shortened)
+    assert fold(path.compass)
+    print("Width 10 admits the pair (5, 7). Deleting columns 6 and 7 creates a crossing.")
+
+
 def replay():
+    check_reconnection()
     for offset, rows in enumerate((FIRST, SECOND)):
         path = Path(rows, 1)
         path.check_core()
