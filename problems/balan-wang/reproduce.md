@@ -12,10 +12,23 @@ python3 -B -O four/verify.py
 
 The first command tests examples from each family, including the two implementations on all 35 bases in dimension four. The second checks the two limiting rates with outward rounding and rational inequalities over the full parameter ranges. The third verifies the global seven-measurement optimum by regenerating the normalized signs and checking each polynomial root and comparison. Expect the unique winning orbit to be class 6.
 
+## Design and rank checks
+
+The [optimizer guide](orbits/) gives commands for new directions, all three normalizations, independent verification and matched noise simulations. The [rank examples](lines/) can be regenerated and checked without numerical dependencies. To repeat both papers' larger finite checks use
+
+```sh
+python3 -B -O lines/verify_defects.py --table --matrix-through 729 lines/examples/*.json
+python3 -B -O orbits/paley_opt.py 29 37 --dir .runs/paley-opt
+```
+
+The second command rechecks every stored orbit mask and rebuilds the integer screening programs. It requires a C++17 compiler with signed 128-bit integers. Both commands can take considerably longer than the small replay.
+
 ## Certificate suites
 
 | Command after `python3 -B -O` | What is recomputed |
 | --- | --- |
+| `replay.py lines` | Reconstruct all eight fields and the reported half sets, check both loss bounds and verify the example ranks directly through field order 125. |
+| `replay.py orbits` | Verify all 35 certificates, repeat the proofs on the other Gram matrix, check the metric error bounds and test the Paley class arguments through 17. |
 | `replay.py restrictions` | Regenerate the three lists of ordered restrictions, check the scores in each reduced dimension, and verify both volume ratios for every pair. |
 | `replay.py gain` | Compare the two extrapolation calculations on integer rows, check the powers, the complementary Gram minors after normalization and the cancellations with both choices of volume. |
 | `replay.py projections` | Regenerate the Parseval profiles from three integer direction files and check the score, projected angles, row deletions and volume ratios with separate implementations. |

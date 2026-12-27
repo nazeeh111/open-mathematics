@@ -18,8 +18,22 @@ import tempfile
 
 ROOT=Path(__file__).resolve().parent
 EPOCH=1797724800
+LEAN=['lean/*.lean','lean/README.md','lean/lean-toolchain','lean/lakefile.toml',
+      'lean/lake-manifest.json','lean/replay.json']
 AUXILIARY={
     'paper': ['design/strip.py'],
+    'lines': ['lines/*.py','lines/README.md','lines/examples/*.json',*LEAN],
+    'orbits': ['orbits/*.py','orbits/*.md','orbits/*.csv','orbits/unit/*.json',
+               'orbits/floor/*.json','orbits/scale/*.json',*LEAN,
+               'certificates/frames/m4.json','certificates/frames/m5-refined.json',
+               'certificates/frames/m6.json','certificates/frames/m7.json',
+               'certificates/paley/p17.json','certificates/paley/p29.json',
+               'certificates/paley/screen29.json','certificates/paley/screen37.json',
+               'certificates/paley/representatives37.txt.gz',
+               'design/certify.py','design/experiment.py','design/check_balance.py',
+               'design/balance.py','design/reduce.py','design/cyclic.py','design/check_cyclic.py',
+               'design/search.py','design/check_paley.py','design/shortlist.py','design/paley.py',
+               'design/replay_paley.py','design/projective.cpp','design/cross.cpp','requirements.txt'],
     'gain': ['gain/*.py','gain/README.md',
              'crowding/profile_frames.py','crowding/verify_profile.py',
              'certificates/frames/m4.json','certificates/frames/m5-refined.json',
