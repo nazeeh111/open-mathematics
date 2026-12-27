@@ -1,6 +1,24 @@
 # 27 · Alon–Jaeger–Tarsi nowhere-zero vectors
 
-**Partial resolution, 26 December 2026.** In every dimension over every finite field of order at least four **other than five**, each invertible matrix sends some nowhere-zero vector to a nowhere-zero vector. Over the five-element field the result here reaches **dimension 27**, including arbitrary forbidden values at every input and output coordinate. With one additional nonzero linear form, homogeneous avoidance holds through rank 22. The first unresolved matrix case here is dimension 28 over F₅. [Lean 4 theorem outside F₅](formal/Sharp/Field.lean) · [Replay record](formal/replay.txt) · [Verification and credits](verification.md)
+**Resolved in every dimension.** For every finite field $F$ with $|F|\ge4$ and every invertible $n\times n$ matrix $A$, there exists $x$ with all coordinates of both $x$ and $Ax$ nonzero. Guoqing Wang and Wenkai Yang settled the remaining field of order five in their [27 December 2026 preprint](https://hexagonmath.org/2612.08926v1). Their [Corollary 10](https://hexagonmath.org/pdf/2612.08926v1#page=11) allows arbitrary separate forbidden values $a_i,b_i$. Set $a=b=0$ for the original statement. [Proof audit and credits](verification.md) · [Lean 4 theorem outside F₅](formal/Sharp/Field.lean) · [Earlier replay](formal/replay.txt)
+
+## One more factor in characteristic five
+
+[Two bases and one more factor in characteristic five](graded.pdf) · [LaTeX](graded.tex) · [Source and checks](graded-arxiv.zip) · [Replay guide](verification/) · [Lean coefficient proof](verification/Duality.lean) · [Lean replacement proof](verification/Replacement.lean)
+
+Can all affine witnesses lie in a single affine hyperplane? Over F₅ the answer is **no**. For arbitrary $a,b$, the set
+
+$$U=\{x:x_i\ne a_i,\ (Ax)_i\ne b_i\text{ for every }i\}$$
+
+affinely spans the input space and has at least $5^{n/2}$ points. In particular, one can also prescribe a nonzero linear form and a value it must avoid. The paper proves a stronger algebraic statement over every field of characteristic five. In the polynomial ring modulo fifth powers of the variables, the product of two bases of linear forms stays nonzero after multiplication by any nonzero linear form.
+
+The argument uses Wang and Yang's cohomology estimate on a list of deficiency one. Start with one extra copy. If a successful product uses that copy, expand it in the unused original vectors, which span. At least one replacement keeps the coefficient nonzero. This gives the needed product without assuming that the remaining unused vectors still span.
+
+[Amir Jafari](https://hexagonmath.org/pdf/2612.04439v1) proved the sharp interpolation theorem outside field order five. With the characteristic-five case, for every $q\ge4$ the affine witnesses determine every polynomial of degree at most $q-4$. They can avoid $q-4$ further affine hyperplanes. The bound is sharp already in the plane. The paper also applies Jafari's trace argument when $q$ is a power of five.
+
+The all-dimensional theorem at five has a written proof. The [Lean verification](verification/#lean-4) covers specific algebraic transfers and inequalities. The cohomological existence argument remains outside Lean. The [order-fifteen analysis](dimension15/) identifies the missing scalar-orbit and covariance constraints. The new list theorem includes both ranks 11 and 12 and removes the rank limit on the earlier one-extra-form theorem.
+
+## Earlier papers and finite cases
 
 [Dividing products and nowhere-zero vectors in dimension twenty-seven](division.pdf) · [LaTeX](division.tex) · [Source and checks](division-arxiv.zip) · [Lean bounds](division/Bounds.lean) · [Coordinate cancellation](division/Coordinate.lean) · [Affine lines](division/Fibres.lean)
 
@@ -64,9 +82,9 @@ For an irredundant cover of a vector space over an odd prime field by m affine h
 
 For every irredundant cover of a finite abelian group G by m ≥ 2 cosets, the index of the intersection of the underlying subgroups is at most **max(2ᵐ⁻¹, 3ᵐ⁻²)**. Equality occurs at m = 2, 3 and 4. The inequality is strict from m = 5 on. This proves the logarithmic cover conjectures of Pyber and Szegedy in the finite abelian setting. [Lean 4](formal/Sharp/Group.lean) checks both index claims. The seven-element paper also proves the strict bound (5/2)ᵐ⁻¹ using an external ternary list theorem. This last bound has a written proof.
 
-### The remaining field
+### The earlier boundary at five
 
-At five the new ratio 5/2 exceeds √5. Proposition 2.2 of the [seven-element paper](seven.pdf) proves that this ratio is optimal under its narrow-sector condition. The [order-27 proof](division.pdf) uses bounded projection profiles and simultaneous restrictions on the shifts of short codes. No counterexample has been found here.
+At five the new ratio 5/2 exceeds √5. Proposition 2.2 of the [seven-element paper](seven.pdf) proves that this ratio is optimal under its narrow-sector condition. The [order-27 proof](division.pdf) uses bounded projection profiles and simultaneous restrictions on the shifts of short codes. The general case now follows from [Wang and Yang](https://hexagonmath.org/pdf/2612.08926v1).
 
 ### Earlier matrix constructions
 
@@ -90,9 +108,9 @@ A counterexample of order eighteen over F₅ would have minimum graph-code dista
 
 The third paper proves affine avoidance in **every dimension** in characteristic at least five if the labelled coordinate forms and matrix rows have cyclic width at most two or admit a fundamental basis. Here a cyclic flat is a closed set of labels in which removing any one label preserves the rank. Width at most two means these sets can be arranged into two chains under inclusion. A fundamental basis meets each cyclic flat in a spanning set. The proof also yields a permanent with at most two copies of each row. Over Fₚ, input and output lists of sizes s and t suffice whenever s+t ≥ p+2.
 
-For arbitrary matrices the paper gives a sufficient condition in terms of finite chain complexes of the relation space and the evaluation space. The open step is vanishing of their positive homology in the range of Theorem 2.1. A failure of this test would not certify a counterexample to the matrix problem. A [Lean 4 proof](formal/README.md) verifies the implication from the coefficient in Theorem 1.1 to an actual affine witness, including the homogeneous matrix conclusion. The existence of the coefficient in arbitrary rank remains open.
+For arbitrary matrices the paper gives a sufficient condition in terms of finite chain complexes of the relation space and the evaluation space. This route asks for vanishing of their positive homology in the range of Theorem 2.1. A failure of this test would not certify a counterexample to the matrix problem. A [Lean 4 proof](formal/README.md) verifies the implication from the coefficient in Theorem 1.1 to an actual affine witness, including the homogeneous matrix conclusion. That particular coefficient requires matched minors and exponent sets. The graded proof above uses a different coefficient and leaves the chain-complex criterion separate.
 
-## Known range
+## Earlier literature
 
 Alon and Tarsi proved the assertion over nonprime fields of the stated sizes. Nagy and Pach proved the result for primes above 61 except 79. Their April 2026 note proposes a sufficient group-ring conjecture. The December preprint by [Peng and Wu](https://github.com/zxcipo753/alon-jaeger-tarsi-all-primes-at-least-37/tree/2e069587999e6eb9169818ad57d84a95aedbe86b) proves it for **all primes at least 37**, including 79. The verification record describes the proof check and certificate replay. The [companion preprint by Wu and Peng](https://github.com/zxcipo753/alon-jaeger-tarsi-below-thirty-seven-barriers-and-codes/tree/c0672ffcbff6ce13cbb7d13d96ad0fa08e44a9e6) gives further affine bounds. The papers on matrix weights, coset covers and single-frequency cancellation handle eight of the nine primes left in that work.
 
@@ -131,7 +149,7 @@ The intermediate order-fifteen argument, under the failure assumption, forces at
 * A least-dimensional counterexample admits no partition of its labelled forms into two proper spans meeting in a line. [Proof by gluing functionals](separation.md)
 * Over F₅, a partial assignment extends across a fresh coordinate whenever it completes at most three rows with nonzero slope in that coordinate. The Lean development checks the adaptive iteration and a matrix extension with three new rows. [Lean source](lean/SparseColumn.lean)
 
-## Reproduction and verification scope
+## Reproduction of earlier certificates
 
 Run the following in this directory with Python 3.8+ and Lean 4.19.0 (standard library only).
 
@@ -148,4 +166,4 @@ lean -DwarningAsError=true lean/SparseColumn.lean
 
 The program check.py compares complementary-permanent bilinear forms with direct permanents on 5,625 instances and exercises the structural tests on invertible I+cJ examples of orders 9–11. The basis-search script constructs a nine-dimensional matrix for which both original presentations pass the signed-pair tests. Exchanging one input and output form removes every signed pair. The script also finds and multiplies out a witness in the original coordinates. The output columns of check.py are n, c, number of signed pairs, and whether the inverse has nonsingular entrywise square. Lean checks `AJT.solveStages` and `AJT.extendMatrix` with `propext` only. It uses arithmetic on Fin 5. The [split certificate](lean/SplitCertificate.lean) independently computes the three integer bounds by Lean kernel reduction and proves the bound for entries represented with a common positive denominator. Run the Lean checks with 4.19.0. The [formal graph transform](lean/GraphTransform.lean) proves the split MacWilliams identity for the actual weight counts of every rectangular F₅ matrix and its transpose. The [table comparison](lean/CoefficientBridge.lean) identifies its coefficients with the certificate formula through dimension thirteen. The geometric descent and its application to the support exclusions are proved in prose. The bounded theorem over the five-element field still has no end-to-end Lean proof here. The all-dimensional result outside size 5 has a [separate Lean proof](formal/). The order-fourteen arithmetic, matrix transform and block classification also have [Lean checks](dimension14/README.md#lean-419-replay). The dimension-thirteen certificate numerator is independently kernel-checked in 42 parts, with no axioms in the joined equality. The replay is documented in the [order-thirteen proof](dimension13/README.md). The embedded [certificate data](lean/SplitWeights.lean) can be regenerated with `python3 lean/emit_split.py certificates/n10.json certificates/n11.json certificates/n12.json`.
 
-The earlier dimension-fourteen rational point survives the previous histogram moment tests. Its dual column pair on four coordinates violates the uniform-restriction result. [Geometric exclusion](dimension14/geometry.md) The row-pair and square tests are necessary conditions for failure. Passing them supplies no counterexample certificate. A further argument would need to dispose of such configurations or explicitly check every torus input of an invertible candidate. No priority is asserted for the partial criteria.
+The earlier dimension-fourteen rational point survives the previous histogram moment tests. Its dual column pair on four coordinates violates the uniform-restriction result. [Geometric exclusion](dimension14/geometry.md) The row-pair and square tests are necessary conditions for failure. Passing them supplies no counterexample certificate. The [graded proof](graded.pdf) excludes blocking lists satisfying the required subspace bounds in all ranks.
