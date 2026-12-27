@@ -8,6 +8,15 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 RUNS = {
+    'records': 'verify_records.py',
+    'priority': 'verify_priority.py',
+    'histories': 'verify_histories.py',
+    'histories_cases': 'verify_histories.py --examples',
+    'histories_rare': 'verify_histories.py --rare',
+    'histories_selection': 'verify_histories.py --select',
+    'histories_weights': 'verify_histories.py --weights',
+    'experiments': 'verify_experiments.py',
+    'experiments_local': 'verify_experiments.py --local',
     'sections': 'verify_sections.py',
     'sections_triples': 'verify_sections.py --only 5 --cap 3',
     'sections_weights': 'verify_sections.py --weights',

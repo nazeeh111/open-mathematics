@@ -12,6 +12,18 @@ from tempfile import NamedTemporaryFile
 BASE = Path(__file__).resolve().parent
 FLAGS = ['lean', '-j1', '-DwarningAsError=true']
 CHANGES = {
+    'fake_pins': ('Hits.Covers D E :=', '¬Hits.Covers D E :='),
+    'replacement': ('Hits.Determines (E \\ U)', 'Hits.Determines (U \\ E)'),
+    'two_measures': ('u+v < a+b', 'u+v = a+b'),
+    'weighted_deletion': ('≤ r * ∑ i ∈ D', '= r * ∑ i ∈ D'),
+    'last_query': ('j) = false :=', 'j) = true :='),
+    'whole_overflow': ('p+q < g', 'p+q = g'),
+    'prepaid': ('2*c*q ≤ r :=', '2*c*q = r :='),
+    'pins_again': ('4*f - t ≤', '4*f - t ='),
+    'scaled_slot': ('2^(k+4*L) ≤', '2^(k+4*L) ='),
+    'call_fee': ('(u.plug a b) ≤ Discount.fee', '(u.plug a b) = Discount.fee'),
+    'raw_discount': ('rank ≤ Discount.fee t', 'rank = Discount.fee t'),
+    'whole_mass': ('.bad f).card ≤ Fintype.card', '.bad f).card = Fintype.card'),
     'discard_misses': ('then sgn y else 0) =', 'then sgn y else 0) ≠'),
     'viable_probe': ('Reserve.cost w H ≤ 4*v', 'Reserve.cost w H = 4*v'),
     'exact_support': ('↔ H = S :=', '↔ H ≠ S :='),

@@ -479,6 +479,75 @@ theorem near_limit {t C P v : ℕ} (many : v < 2*P)
     (payment : 2^t * P^C ≤ (2*v)^C) : t ≤ 2*C :=
   Powered.close (t := t) (C := C) (P := P) (v := v) many payment
 
+theorem fake_pins [DecidableEq I] (F : J → (I → Bool) → Bool)
+    (E : J → Finset I) (D : Finset I) (p : I → Bool) (b : Bool)
+    (forced : ∀ c x, (∀ i ∈ D, x i = p i) → F c x = b)
+    (suff : ∀ c, Hits.Determines (E c) (F c))
+    (live : ∀ c, (E c).Nonempty → ∃ x y, F c x ≠ F c y) :
+    Hits.Covers D E :=
+  Hits.simulation F E D p b forced suff live
+
+theorem replacement [DecidableEq I] (F : (I → Bool) → Bool) (E U : Finset I)
+    (a : I → Bool) (h : Hits.Determines E F) :
+    Hits.Determines (E \ U) (fun x => F (Hits.patch U a x)) :=
+  Hits.shrink h U a
+
+theorem two_measures [DecidableEq I] (A B : J → Finset I) (U : Finset I)
+    (a b : ℕ) (ca : ∀ c, (A c).card ≤ a) (cb : ∀ c, (B c).card ≤ b)
+    (choice : (Hits.Covers U A ∧ 0 < a) ∨ (Hits.Covers U B ∧ 0 < b)) :
+    ∃ u v : ℕ, u+v < a+b ∧ (∀ c, (A c \ U).card ≤ u) ∧ (∀ c, (B c \ U).card ≤ v) :=
+  Margin.alternate A B U a b ca cb choice
+
+theorem weighted_deletion [DecidableEq I] (steps : Finset J) (E : J → Finset I)
+    (y : J → ℕ) (D U : Finset I) (w : I → ℕ) (r : ℕ)
+    (small : ∀ t ∈ steps, (E t).card ≤ r)
+    (pays : ∀ t ∈ steps, ∃ i ∈ D, i ∈ E t)
+    (within : ∀ i ∈ D, Deductions.load steps E y i ≤ w i)
+    (tight : ∀ i ∈ U, Deductions.load steps E y i = w i) :
+    (∑ i ∈ U, w i) ≤ r * ∑ i ∈ D, w i :=
+  Deductions.hit_price steps E y D U w r small pays within tight
+
+theorem last_query [DecidableEq I] (t : CubeTree.Tree I) (S : Finset I)
+    (ne : S.Nonempty) (full : t.eval LastRead.ones = true)
+    (miss : ∀ i ∈ S, t.eval (LastRead.flip LastRead.ones i) = false) :
+    ∃ j ∈ S, S ⊆ LastRead.path (LastRead.flip LastRead.ones j) t ∧
+      t.eval (LastRead.flip LastRead.ones j) = false :=
+  LastRead.conjunction t S ne full miss
+
+theorem whole_overflow (x y p g q : ℕ)
+    (legal : x+y+p ≤ g+1) (over : q+1 < x+y) :
+    p+q < g :=
+  Margin.overshoot (x := x) (y := y) (p := p) (g := g) (q := q) legal over
+
+theorem prepaid (a c d r q : ℕ) (gone : 8*c*q < a+d)
+    (calls : d ≤ c*q) (probes : a ≤ r) :
+    2*c*q ≤ r :=
+  Margin.abandon (a := a) (c := c) (d := d) (r := r) (q := q) gone calls probes
+
+theorem pins_again (e f r t : ℕ) (h : f ≤ e+1) (le : r ≤ t) :
+    4*f - t ≤ (4*e - r) + 4 :=
+  Margin.replay (e := e) (f := f) (r := r) (t := t) h le
+
+theorem scaled_slot (k L child : ℕ) (fee : 2^(k+6*L) ≤ (4*child^9)^L) :
+    2^(k+4*L) ≤ child^(9*L) :=
+  Margin.slot_price (k := k) (L := L) (child := child) fee
+
+theorem call_fee (u a b : CubeTree.Tree I) :
+    Discount.fee (u.plug a b) ≤ Discount.fee u + max (Discount.fee a) (Discount.fee b) :=
+  Discount.plug_fee u a b
+
+theorem raw_discount (t : CubeTree.Tree I) (d : ℕ) :
+    4*(t.cap d).rank ≤ Discount.fee t + d :=
+  Discount.rank_truncated t d
+
+theorem whole_mass [DecidableEq I] [Fintype I] (t : CubeTree.Tree I)
+    (f : (I → Bool) → Bool) (d e k : ℕ) (h : d = 8*(k+e))
+    (fee : Discount.fee t ≤ k) (fresh : t.fresh)
+    (early : ∀ x, t.long x d = false → t.eval x = f x) :
+    (t.cap d).leaves ≤ 2^d ∧
+    2^e * ((t.cap d).bad f).card ≤ Fintype.card (I → Bool) :=
+  Discount.guarantee t f d e k h fee fresh early
+
 end Acceptance
 
 #print axioms CubeTree.Grid.missing
@@ -534,3 +603,31 @@ end Acceptance
 #print axioms CubeTree.Powered.spare
 #print axioms CubeTree.Powered.large
 #print axioms CubeTree.Powered.close
+#print axioms CubeTree.Hits.simulation
+#print axioms CubeTree.Hits.shrink
+#print axioms CubeTree.Hits.reduce
+#print axioms CubeTree.Hits.done
+#print axioms CubeTree.Hits.target
+#print axioms CubeTree.Hits.one_request
+#print axioms CubeTree.Deductions.double_count
+#print axioms CubeTree.Deductions.hit_price
+#print axioms CubeTree.Deductions.deduct
+#print axioms CubeTree.Discount.predict
+#print axioms CubeTree.Discount.plug_fee
+#print axioms CubeTree.Discount.rank_truncated
+#print axioms CubeTree.Discount.paid_tail
+#print axioms CubeTree.Discount.omitted
+#print axioms CubeTree.Discount.clean
+#print axioms CubeTree.Discount.cap_twice
+#print axioms CubeTree.Discount.reach
+#print axioms CubeTree.Discount.guarantee
+#print axioms CubeTree.LastRead.stable
+#print axioms CubeTree.LastRead.last
+#print axioms CubeTree.LastRead.conjunction
+#print axioms CubeTree.Margin.alternate
+#print axioms CubeTree.Margin.candidate
+#print axioms CubeTree.Margin.overshoot
+#print axioms CubeTree.Margin.abandon
+#print axioms CubeTree.Margin.replay
+#print axioms CubeTree.Margin.scale
+#print axioms CubeTree.Margin.slot_price
