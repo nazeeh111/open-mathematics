@@ -23,7 +23,7 @@ The index covers 41 numbered questions and eight unnumbered questions. [20 · Re
 | [09](#m09) | Complexity of 3×n map folding | [Resolved · NP-complete](problems/09-map-folding/) |
 | [10](#m10) | A new binary aperiodic Golay length | [Paused · classified through 169 · finite descent](problems/10-golay-pairs/) |
 | [12](#m12) | LOCC discrimination of three maximally entangled states | [Resolved · at most three classical messages](problems/12-locc-triples/) |
-| [14](#m14) | NP membership of pallet loading | [Partial · staggered grids, periods and strip bounds](problems/14-pallet-loading/) |
+| [14](#m14) | NP membership of pallet loading | [Partial · mixed vacancies, modular inverses and strip bounds](problems/14-pallet-loading/) |
 | [15](#m15) | Two generators preserving group exponent | [Negative · exponent 240, pair maximum 120](problems/15-two-generator-exponent/) |
 | [16](#m16) | Hamiltonian tetrahedralizations | `problems/16-hamiltonian-tetrahedralization` |
 | [18](#m18) | Qubit minimum-output-entropy additivity | `problems/18-qubit-entropy-additivity` |
@@ -332,6 +332,8 @@ The [single reflected change theorem](problems/10-golay-pairs/swaps/swaps.pdf) p
 **Question.** Is the following pallet-loading decision problem in NP? Given positive binary-encoded integers $A,B,a,b,n$, can $n$ identical axis-aligned $a\times b$ rectangles fit in an $A\times B$ rectangle without interior overlap, allowing each rectangle a 90-degree rotation?
 
 **Resolution.** Exhibit certificates and a verifier whose lengths and running time are polynomial in the total input bit length, or establish a contrary classification under explicit complexity assumptions. Because $n$ is encoded in binary, listing all placements can be exponentially long. NP-hardness alone does not answer membership in NP.
+
+**27 December 2026.** [Mixed vacancies and modular inverses](problems/14-pallet-loading/mixed-vacancies.pdf) gives a necessary height condition by charging repeated visits of a path to the vacancies in a single row sample. For $W=(Ja+hx)b$, $H=(Ka+t)b$, where $h$ is the inverse of $b$ modulo $a$ and $1\le hx,t<a$, the optimum is the area bound or one less. Theorem 1.3 decides every count if $J=1$ and $hx+t\le a$. Section 10 gives an additional sharp threshold by moving a block of horizontal tiles backwards in phase. The [checks](problems/14-pallet-loading/verification.md#mixed-vacancies) include direct access across more than $2^{100}$ simultaneous steps. The [Lean scope](problems/14-pallet-loading/lean/README.md#mixed-vacancies) includes symbolic packing theorems and a conditional part of the exclusion argument. General NP membership remains open.
 
 **27 December 2026.** [Staggered grids and height obstructions](problems/14-pallet-loading/staggered-grids.pdf) replace the earlier sufficient condition $m\le\min(dq,\tau)$ by $m\le q\min(d,\tau)$, where $q$ is the nonzero remainder in (2) and $\tau=(K-1)J+1$. For $J=1$ an exclusion using paths on the sampled columns also treats simultaneous deficits of row and column samples. [Lean](problems/14-pallet-loading/lean/README.md#staggered-grids) verifies the construction in (3) and the line capacity transfer. The general converse and unrestricted NP membership remain open. [Verification and bounds](problems/14-pallet-loading/verification.md#staggered-grids)
 

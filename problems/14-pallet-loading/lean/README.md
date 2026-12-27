@@ -170,6 +170,22 @@ The extra height range in Section 5, the general parallel construction of Sectio
 
 Both files compile with warnings treated as errors. Their axiom reports list only `propext`, `Classical.choice` and `Quot.sound`. The two-band timetable and count formula, the hull and integer programming algorithms, implementation checks and running times are outside these Lean results.
 
+## Mixed vacancies
+
+The [paper](../mixed-vacancies.pdf) uses normalized tile sides $2\le a<b$ and the modular inverse $h$ given by $hb=da+1$. The layer constructions put the wall $(Ka+t)b$ first. The paper's positive integer $J$ is written as $J+1$ when Lean needs a positive width period count. The files use Lean 4.19.0.
+
+* [GridLayers](GridLayers.lean), [GridRows](GridRows.lean) and [GridSegment](GridSegment.lean) extend the earlier geometric argument to stacks and nonuniform rows. The signed inequalities in [StackTables](StackTables.lean) suffice to build a real packing after clipping counts to their intervals. [StackSupply](StackSupply.lean) checks the numerical conditions and the split of the terminal counts.
+* [StackRounding](StackRounding.lean) proves the construction in Section 7. [StackMeeting](StackMeeting.lean) locates the possible correction and proves both ordering conditions in Section 6. [StackSmall](StackSmall.lean) supplies the integer tables for that case. [StackConclusion](StackConclusion.lean) includes the zero case. `Instance.original_tests` proves the lower bound one below area and the sufficient test in Theorem 1.3 for $h\ge2$, after division by a common tile factor and flooring of both walls. `Instance.necessary` proves the color test when $hx+t\le a$.
+* [StackedGrids](StackedGrids.lean) proves the construction with returns for $K\ge2$. `with_returns` in StackConclusion includes $K=1$. [BackwardSteps](BackwardSteps.lean) gives sufficient arithmetic conditions for the second construction in Section 10. It checks the stride, changing heights, remaining strips and total loss. Its hypotheses allow any suitable common divisor. The canonical choice and its dominance are justified in the paper.
+* [MixedVisits](MixedVisits.lean) proves the arithmetic in the repeated-visit argument. `interior` and `forbidden` locate an interior cut and rule out equality with a clean prefix. `bracket` proves the increase forced by successive bracketing cuts. `repeats` bounds the number of repeated indices by their separation. `charge` sums the resulting bounds over ordered joins on one sample. These lemmas have explicit hypotheses on counts, indices and order. The construction of those data from an arbitrary real packing and the full obstruction of Theorem 1.1 remain written proofs.
+* [StackExamples](StackExamples.lean) checks the 1,478-tile construction and exact optima of 733, 2,353, 2,598, 8,295, 42,758 and 145,679. It also checks nonzero remainders after scaling, and Example 11.1 with $z=2^{51}+1$ in the return construction.
+
+The axiom reports use only `propext`, `Classical.choice` and `Quot.sound`. The membership tests, verification algorithms and bit complexity proofs in the paper are separate from the formal geometry. The formalization does not execute or verify the Python or browser programs. After the default build, check the independent import with
+
+```sh
+lake env lean -j1 -DwarningAsError=true StackExamples.lean
+```
+
 ## Staggered grids
 
 In the notation of [the paper](../staggered-grids.pdf), $W=(Ja+s)b$ and $H=(Ka+t)b$, where $st=ma+q$ and $b=da+1$. The construction exchanges the axes. The Lean arguments therefore put $H$ first, and write $J=h+1$.
