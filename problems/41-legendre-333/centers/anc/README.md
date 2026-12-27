@@ -271,3 +271,30 @@ The final six count the calls to the first three linear systems
 and the compatible coordinate assignments at those stages.
 The two programs compare all levels separately on each record.
 Checksums and sample runs do not establish the full enumeration.
+
+## Inferring a multiplier from two blocks
+
+Assume one sign word has multiplier 10, 121 or 211. Look at its partner.
+Group the nine rows by their residue modulo three. At each of the 37
+columns this gives three signs per group. Leave a triple blank when all
+signs agree. Otherwise record the minority sign and its position.
+
+Suppose in two groups the move from column $j$ to $10j$ about a common
+field center preserves the blanks and minority signs, advancing the
+positions by a fixed amount in each group. The two amounts may differ.
+Then both full sign words have the same order-three multiplier.
+
+Run both short, exact checks for this proof with Python 3.10 or later.
+
+```sh
+python3 -B blocks.py
+python3 -B check_blocks.py
+```
+
+The first uses polynomial gcds and normalizes the signs and a field
+decimation. The second uses the two projections given by the quadratic
+character and keeps all signs and all decimations. It compares 46
+possible pairs of residues with 36 choices in each of four cases.
+Both programs check the 34,344 possibilities for the block sums.
+These are tests used in the proof. They impose no symmetry requirement
+on a search for an unrestricted pair.

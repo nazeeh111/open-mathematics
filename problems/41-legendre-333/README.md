@@ -52,15 +52,23 @@ example, two words that each keep two groups fixed and rotate the
 third by one step cannot work. One can make the rule hold in both
 words by adjusting only the counts on entirely blank groups.
 
-A [separate sign search](rotate/anc/README.md) allows step counts to
-vary across the column cycles, under extra assumptions on the sums of
-the triples. Two independent checks agree on 11,109,082 sign pairs when
-opposite column cycles both move or both stay fixed, with some moving
-in opposite directions. Allowing exactly
-one exception to that rule gives another 74,739,742 sign pairs.
-Each pair in these two lists fails at least one shift divisible by
-nine. The [search conditions](rotate/anc/README.md) specify the
-projections and the step counts used in each list.
+The [five-block proof](lean/PhaseFive.lean) shows that five fixed
+groups force the sixth to be fixed. More generally, the five observed
+rates can follow two affine rules with the same slope. A complementary
+[two-block test](centers/anc/README.md#inferring-a-multiplier-from-two-blocks)
+starts with a multiplier of order three on one word. If only two
+groups of its partner rotate about a common field center, the full
+partner must share that multiplier. Here the observed rates can be
+different, and the proof restores the signs on blank triples too.
+
+A [separate sign search](rotate/anc/README.md) lets step counts vary
+among the column cycles, under extra assumptions on the triple sums.
+Pair the cycles containing $j$ and $-j$. When every paired set either
+rotates on both cycles or stays fixed on both, the search with at
+least one pair rotating in opposite directions tests 11,109,082 sign
+pairs. With exactly one paired set rotating on just one of its cycles,
+the search tests 74,739,742 more sign pairs. Both implementations
+reject every pair in these lists at a shift divisible by nine.
 
 ## An equivalent Hadamard problem
 
@@ -509,6 +517,11 @@ agreement bound reproduced the affine count by Burnside's lemma and
 all 11,510 binary preimage gaps by polynomial inversion. The review of
 the multiplier 10 search supplied the check by labeled counts and
 independently reconstructed the 416 terminal pairs.
+The two-center review verified the rotation and placement arguments
+and highlighted the need to state the relative signs of both
+distances. The review of the two-block result checked the finite
+lists without their normalizations. The second public program now
+includes that calculation.
 The [references and acknowledgments](paper/references.tex) distinguish
 prior mathematical results and searches, including the contributors to
 the original multiplier exclusions.
