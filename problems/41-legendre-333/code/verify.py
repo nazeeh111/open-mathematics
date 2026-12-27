@@ -212,6 +212,9 @@ def verify():
     import agreements
     agreements.verify()
     agreements.six()
+    import seven_columns,seven37
+    seven_columns.verify()
+    seven37.verify()
     import prime43,phases,axes
     prime43.verify()
     import core
@@ -301,6 +304,8 @@ def verify():
     graph_lifts.verify()
     import mixed_ten
     mixed_ten.verify()
+    import paley_ten
+    paley_ten.verify()
     import distinct
     distinct.verify()
     import orthogonal

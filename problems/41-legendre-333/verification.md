@@ -100,6 +100,7 @@ mixed and skew tests automatically request the catalogue.
 | `--graph-lifts` | Two complete graph searches with 28 partner phases and two implementations |
 | `--phases` | Lifts of projections to signs for order six and the mixed symmetry tests |
 | `--paley` | Character margins at 37, the power-256 obstruction and both censuses at 111 |
+| `--paley-ten` | Recompute all 3,843 residual sign lists under common multiplier 10 with these margins and compare both solvers |
 | `--lifts` | Fixed-projection tests on all sign words in the specified cases |
 | `--distinct` | Different order-three groups, projection join and two sign-lift calculations |
 | `--one-sign` | Regenerate the 29 short words and compare both sign programs on all 202 blocks of supplied projection tuples |
@@ -266,8 +267,31 @@ group of order 111.
 The early distance certificates give intermediate bounds.
 [agreements.py](code/agreements.py) checks the agreement cases and the
 six-disagreement calculation, including the
-[24,940-class ledger](evidence/distance-six.json). The final interval
-is **8 through 326**. The order-three classification at length 37
+[24,940-class ledger](evidence/distance-six.json). To verify the
+[new bound](paper/seven.tex), run
+
+```sh
+python3 -B code/seven37.py
+python3 -B code/seven_columns.py
+```
+
+The [first checker](code/seven37.py) counts marked images, verifies the
+[prime certificates](evidence/seven-primes.txt), evaluates the real
+norms independently in a large prime field, and checks the complete
+[ledger](evidence/seven.txt) of 461,452 affine classes. The last
+5,343 classes have 11,360 assignments in total. For even residue
+degree, the degree of the gcd cannot exceed the prime exponent in
+the real norm. The test uses the degree itself here. The
+[second checker](code/seven_columns.py) handles
+[15 cases](evidence/seven-columns.json) at length 111 after cancellation
+at length 37. The two minimum positive differences between the lower
+bound and the squared length of a test vector are 1,056 and 5,658.
+The [Lean argument](lean/Short.lean) covers the arithmetic inequality
+from a given convolution witness. The ideal arithmetic and the
+finite coverage checks are outside that argument.
+
+The distance interval is **8 through 324**.
+The order-three classification at length 37
 combines [two fixed words](evidence/catalog37.txt), [exactly one fixed
 word](evidence/three-partner.json) and [neither fixed word](evidence/correlations.json)
 when the correlations are invariant. Upper bounds count possible ideals.
@@ -797,8 +821,29 @@ The checker processes every lag even for a failed integer margin.
 Run `python3 -B code/character_lags.py` to compare it with direct sign
 products on the eight stored pairs.
 
-These commands define a search under prescribed margins and common
-actions. The input counts do not assert that a search has completed.
+For multiplier 10 the [proof](paper/character-ten.tex) closes the
+[remaining 3,843 lists](evidence/paley-ten.json). Each entry contains
+the digest of the retained first words, the three block sizes, counts
+before and after the Fourier test, then the primary and second partner
+reports. The comparison of the two partner searches uses counts
+by central signs. Individual identities come from the second solver.
+The [multinomial check](code/paley_weight.py) recovers the labeled
+counts on both sides of the nine-pair exclusion. Each `hit` in the
+second solver's report gives the list, the partner profile
+within that list, three first-word indices, the second sign word, then
+a failed lag and value or two zeros for an incorrect integer margin.
+Indices start at zero. Run the [record checker](code/paley_ten.py) with
+
+```sh
+python3 -B code/paley_ten.py --direct
+```
+
+It uses all nonzero lags at all 416 modular matches. Besides the two
+support calculations, `--direct` also uses the defining integer products
+on the signs. Of the 74 exact-margin matches, 52 first fail at lag 1,
+18 at lag 2 and four at lag 3. Replaying the full generation of the
+lists with `--paley-ten` takes substantially longer. These results do
+not cover the graph actions or arbitrary margins.
 
 ## Recovering signs from a reflected disagreement set
 

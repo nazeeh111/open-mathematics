@@ -253,10 +253,16 @@ Several conclusions hold even when both groups are trivial.
   15,337,528,490,470 of the 500,394,224,531,964 possible mask classes.
   No assignment of signs satisfying all lags has been established.
 - The Hamming distance in either orientation and every relative shift
-  lies between **8 and 326**. Neither Fourier coefficient vanishes
+  lies between **8 and 324**. The [proof of at least nine agreements](paper/seven.tex)
+  works for every pair of four-letter projections at 111, bounding the
+  one-norm of their sum below by 18. Neither Fourier coefficient vanishes
   at a nonprincipal character. A rational multiple of $\pi$ as the
   relative angle is possible only at order 37 with the two translated
-  quadratic-character margins.
+  quadratic-character margins. The [sign search for multiplier 10](paper/character-ten.tex)
+  excludes these margins with that common multiplier. Two programs
+  handled all 3,843 remaining lists. All 74 matches with exact margins
+  fail at least 174 lags among the representatives tested. This does
+  not rule out multiplier 10 with other margins.
 - The translates of the negative support of **each** sign word have
   [binary rank at least 72](paper/binary-lines.tex). This still holds
   after adding the shift by nine modulo two. Two independent
@@ -451,7 +457,11 @@ equations and motivated the lag-111 test input. The circle review
 reconstructed both ideal counts and identified the need to distinguish
 the Lucas certificates from the smaller prime tests. The review of
 the order-twelve mask bound checked the subgroup counts at 7, 9 and
-63 by a direct system in 54 variables.
+63 by a direct system in 54 variables. A separate review of the
+agreement bound reproduced the affine count by Burnside's lemma and
+all 11,510 binary preimage gaps by polynomial inversion. The review of
+the multiplier 10 search supplied the check by labeled counts and
+independently reconstructed the 416 terminal pairs.
 The [references and acknowledgments](paper/references.tex) distinguish
 prior mathematical results and searches, including the contributors to
 the original multiplier exclusions.
