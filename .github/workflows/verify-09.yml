@@ -1,0 +1,58 @@
+name: Two and three row proofs
+on:
+  push:
+    branches: [verify/map-folding-09-20261227]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    defaults:
+      run:
+        working-directory: problems/09-map-folding
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout: problems/09-map-folding
+      - name: Identify the map-folding tree and install its Lean toolchain
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          git rev-parse HEAD:problems/09-map-folding
+          test "$(cat lean/lean-toolchain)" = leanprover/lean4:v4.19.0
+          curl --fail --location --retry 4 --output "$RUNNER_TEMP/lean.tar.zst" \
+            https://github.com/leanprover/lean4/releases/download/v4.19.0/lean-4.19.0-linux.tar.zst
+          test "$(stat --format=%s "$RUNNER_TEMP/lean.tar.zst")" = 343842845
+          sha256sum "$RUNNER_TEMP/lean.tar.zst"
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/lean-4.19.0-linux/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/lean-4.19.0-linux/bin/lean" --version
+          python3 --version
+      - name: Recheck the small orders and large counterexamples
+        run: |
+          set -euo pipefail
+          sh boundary/check.sh "$RUNNER_TEMP/orders" 11
+          python3 -B boundary/chain_example.py
+          python3 -B boundary/wide_example.py
+      - name: Regenerate certificates, build both heights, and replay in one kernel
+        run: |
+          set -euo pipefail
+          unset GRID_BUILD
+          test ! -e "$RUNNER_TEMP/both"
+          git ls-files -z | xargs -0 sha256sum > "$RUNNER_TEMP/sources.sha256"
+          if ! sh verify-two-rows.sh "$RUNNER_TEMP/both" 2>&1 | tee "$RUNNER_TEMP/replay.log"; then
+            echo "::error title=Proof verification::$(tail -c 1400 "$RUNNER_TEMP/replay.log" | tr '\n' ' ')"
+            exit 1
+          fi
+          sha256sum -c --quiet "$RUNNER_TEMP/sources.sha256"
+          log="$RUNNER_TEMP/replay.log"
+          if grep -iE 'PANIC at|uncaught exception|sorryAx|: error:' "$log"; then exit 1; fi
+          modules=$(grep -c '^Rechecking ' "$log")
+          test "$modules" = "$(find "$RUNNER_TEMP/both" -name '*.olean' | wc -l)"
+          grep -E "^Kernel replay passed for [0-9]+ declarations in $modules modules, including [0-9]+ theorems[.]$" "$log"
+          echo "::notice title=Joint replay::$(tail -n 1 "$log")"
+          echo "::notice title=Dependencies::$(grep '^Combined dependencies:' "$log" | tail -n 1)"
+          tail -n 5 "$log" >> "$GITHUB_STEP_SUMMARY"
+          git status --short
