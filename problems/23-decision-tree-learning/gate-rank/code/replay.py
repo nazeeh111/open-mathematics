@@ -8,6 +8,22 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 RUNS = {
+    'selector_exact_0': 'verify_selector_exact.py census --n 0',
+    'selector_exact_1': 'verify_selector_exact.py census --n 1',
+    'selector_exact_2': 'verify_selector_exact.py census --n 2',
+    'selector_exact_3': 'verify_selector_exact.py census --n 3',
+    'selector_exact_4': 'verify_selector_exact.py census --n 4',
+    'selector_exact_5': 'verify_selector_exact.py census --n 5',
+    'selector_exact_nests': 'verify_selector_exact.py nests',
+    'selector_prices': 'verify_selector_exact.py prices',
+    'selector_endpoints': 'verify_selector_groups.py endpoints',
+    'selector_weighted': 'verify_selector_groups.py weighted',
+    'selector_transient': 'verify_selector_groups.py transient',
+    'activation_direct': 'verify_activation_projection.py direct',
+    'activation_deferred': 'verify_activation_projection.py deferred',
+    'activation_geometry': 'verify_activation_projection.py geometry',
+    'activation_words': 'verify_activation_projection.py words',
+    'activation_project': 'verify_activation_projection.py project',
     'records': 'verify_records.py',
     'priority': 'verify_priority.py',
     'histories': 'verify_histories.py',

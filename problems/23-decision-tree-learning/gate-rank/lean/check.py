@@ -12,6 +12,18 @@ from tempfile import NamedTemporaryFile
 BASE = Path(__file__).resolve().parent
 FLAGS = ['lean', '-j1', '-DwarningAsError=true']
 CHANGES = {
+    'counted_directions': ('≤ t.leaves ^', '< t.leaves ^'),
+    'control_cost': ('Port.Cover b L', 'Port.Cover (!b) L'),
+    'two_bills': ('Direction.count true v) :=', 'Direction.count false v) :='),
+    'exit_payment': ('≤ (q+1+K)*k', '< (q+1+K)*k'),
+    'exact_selector': ('2*Fintype.card C+K', '1*Fintype.card C+K'),
+    'project_missing': ('∀ y, f y = false', '∀ y, f y = true'),
+    'revealed_bits': ('(seen t).card ≤', '(seen t).card <'),
+    'spoiled_bound': ('bad.card < b :=', 'bad.card = b :='),
+    'same_code': ('P t i ≠ P t j', 'P t i = P t j'),
+    'matched_projection': ('∧ ¬BoardGate.gate', '∧ BoardGate.gate'),
+    'error_or_depth': ('source.card ≤', 'source.card <'),
+    'layers_examined': ('min R (m*U) ≤', 'min R (m*U) <'),
     'fake_pins': ('Hits.Covers D E :=', '¬Hits.Covers D E :='),
     'replacement': ('Hits.Determines (E \\ U)', 'Hits.Determines (U \\ E)'),
     'two_measures': ('u+v < a+b', 'u+v = a+b'),
