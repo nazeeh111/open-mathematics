@@ -494,7 +494,7 @@ Here $S$ is von Neumann entropy.
 
 ### 19. Efficient convex tiles for the integer lattice
 
-**Result (December 2, 2026).** The answer is negative. The [proof](problems/19-integer-lattice-tiles/paper.pdf) gives an explicit lower bound of $1.41912764\ldots$ for the limiting inferior of the surface-area ratio. [Source, reproduction and verification scope](problems/19-integer-lattice-tiles/).
+**Result.** The answer is negative. An all-scales entropy bound and a comparison on the shared faces of the tiles give a lower limit of at least $1.436812\ldots$ for the surface-area ratio. [Paper](problems/19-integer-lattice-tiles/paper.pdf) · [Source package](problems/19-integer-lattice-tiles/paper-source.tar.gz) · [Lean proof](problems/19-integer-lattice-tiles/lean/SurfaceRatio.lean)
 
 **Question.** Do convex bodies $K_n$ tile $\mathbb R^n$ by translations in the fixed lattice $\mathbb Z^n$, with disjoint interiors, while
 
@@ -505,9 +505,9 @@ Here $S$ is von Neumann entropy.
 
 where $B_n$ is a Euclidean ball of the same volume as $K_n$?
 
-**Scope and resolution.** Preserve convexity, Euclidean boundary area and the fixed integer lattice in every dimension. The varying-lattice result identified in the supplied plan does not settle Novaga–Song Question 16. A resolution is such an asymptotic family with proof, or a proof that no such family exists.
+**Scope and resolution.** The translation lattice is exactly $\mathbb Z^n$ in each dimension, and the area is Euclidean boundary area. Allowing a different lattice in each dimension gives a different problem. The proved lower bound applies to every sequence of convex integer tiles, leaving the optimal constant undetermined.
 
-**Source:** [Novaga–Song, Question 16](https://arxiv.org/html/2611.34898v1).
+**Source** · [Novaga–Song, Question 15 in v2](https://arxiv.org/pdf/2611.34898v2#page=20) and [Question 16 in v1](https://arxiv.org/pdf/2611.34898v1#page=20).
 
 <a id="m20"></a>
 
