@@ -80,3 +80,43 @@ all 303 cases in two ways, and both complete sign searches. The
 last two counts differ because `words.cpp` uses additional moments
 when the sixth moments still leave choices of signs. Its counterpart
 `check_words.cpp` goes straight to integer intersections.
+
+## Independent translations of cubic rows
+
+Run `python3 -B centered.py` to reconstruct the 160 sign pairs, check
+the lags divisible by three, reconstruct the 17 classes used in the
+displacement test, and check the best translation recorded for each
+pair by both signed products and negative differences. The routine
+also rules out all block shifts by matching at most eight further
+lags. Run `python3 -B centered.py --smoke` for a subset with both
+C++ block counters. The full replay uses
+
+```sh
+python3 -B centered.py --full --workers 2
+```
+
+This recomputes the two placement searches with different anchor rows,
+both displacement searches, both tests of one or two varying blocks,
+and both complete histograms of sign errors over the 299,865,760
+translations. To keep completed ranges set `ROW_CACHE` before starting.
+The two block programs agree on the entire histogram in each case.
+
+* `centered.json` gives a profile number, 18 masks and counts passing
+  successive initial segments of the lags with first coordinate one.
+  The count at index zero is the number of translations before tests.
+* In a centered mask, bit 12 indicates a positive sign at zero. Bit
+  $i$ for $0\le i<12$ indicates positive signs at $2^i\{1,10,26\}$
+  in the field of order 37. Within each word the rows are in natural
+  order modulo nine.
+* `traces.json` records the profile and representative, then counts
+  at the trace test and after restoring the individual rotations.
+  The only accepted displacements in each case are all zero.
+* Each row of `blocks.json` starts with its zero-based index, the
+  minimum number of failed nonzero lags, one minimizing shift per
+  word and the multiplicity of this minimum. A shift $i+37j$ adds
+  $0,i,j$ to the column indices of the three blocks in order.
+  Next come the count passing all nonunit lags, the minimum number
+  of failures there (333 if empty), the count also passing all proper
+  compressions, and the number of solutions. The remaining entries
+  count translations by the number of correct lags in the 111
+  representatives with first coordinate 1, 2 or 4.
