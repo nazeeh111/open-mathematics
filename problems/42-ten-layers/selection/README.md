@@ -32,6 +32,20 @@ python3 -B selection/replay.py --resume .selection-work --jobs 4
 
 The optional `--jobs` argument selects the number of concurrent census workers. The default is one. The optional directory stores six-case shards keyed by the census source, the generator and the transcript. The program compares each reused shard with the expected output and reports the number reused. Omit `--resume` for an independent recomputation from scratch. A failure or interruption leaves the corresponding test unresolved.
 
+## Independent graph check
+
+The optional command below recomputes the entire mask certificate by a second method. The default uses one worker. Add `--jobs 2` for two concurrent workers. Each worker stores a graph of the fourth-layer columns in memory. To resume after interruption, use the same directory again. Omit the directory option to recompute everything.
+
+~~~sh
+python3 -B selection/graph.py --resume .graph-work
+~~~
+
+[The driver](graph.py) tests the graph search against 15 direct truth-table calculations on five through nine wires. It compares every field of each record in `masks.xz`, including the count of small masks and both members of each unordered pair. The two programs use the same opening generator and the same reduction to products and unions. The main replay separately checks opening coverage and restores the actual wires.
+
+[The graph enumeration](graph.cpp) simulates the opening on both full test levels. For each fourth-layer column let $A$ be its zeroes on the high level and $B$ its ones on the low level. A column with empty $A$ is ready. The products are the intersections, allowing repetition, of inclusion-minimal ready $B$ sets. A tree of products tests whether any product is disjoint from another product or from a mask on a graph edge. Either event would contradict the certificate.
+
+The graph has one vertex for each unready column. Two vertices are adjacent when their $A$ sets are disjoint. The mask on their edge is the union of their $B$ sets. For two edges $(i,u)$ and $(j,k)$ with disjoint masks, choose $i$ greatest among the four endpoint indices. The vertices $j,k$ must both avoid $B_i$ on the low level. At least one of them has an $A$ set covering at most half the high level, so take that one as $j$. For every such $j$ the program scans its eligible neighbours $k$, then tests every neighbour $u$ of $i$ up to index $i$. This includes repeated endpoints. It stores the resulting unordered pairs of masks once each. The small-mask count has no role in this search.
+
 ## What is verified
 
 1. [Controls](controls.py) compare 4,000 rank intervals with direct tests on permutations, compare small companion decisions with full matchings and check positive cases at widths 8 and 10. The five selection witnesses are checked on the entire binary cube twice. The scalar checker verifies the listed depth and size examples for 18 wires and both reference sorters for 17 wires. Endpoint tests include all 1,000 three-layer schedules on four wires and two one-sided insertion searches on one fixed 17-wire reference.

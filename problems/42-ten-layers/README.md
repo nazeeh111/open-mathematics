@@ -85,6 +85,12 @@ python3 -B selection/replay.py
 
 For a resumable run, add `--resume .selection-work`. The option `--jobs 4` lets four census calculations run concurrently. The replay uses Python 3.10 or later and a C++17 compiler. Each completed batch is checked against the transcript. Only a full recomputation verifies all of the mask enumeration.
 
+An optional [second checker](selection/#independent-graph-check) builds a graph of fourth-layer columns. It compares all 842 records and all 1,856 unordered pairs in the mask certificate. The two methods share the opening generator and the reduction to masks. The main replay checks the coverage of openings and the later steps of the proof.
+
+~~~sh
+python3 -B selection/graph.py --resume .graph-work
+~~~
+
 ## What two projections tell us
 
 Pinning a minimum on wire 1 and pinning a maximum on wire 18 give two separate 17-wire sorters. Complete the first matching on unused inputs and relabel one pair to $(1,18)$, tracking exchanges of wire labels on exit from each reversed comparator. Sorted inputs force the final permutation to be the identity. Later repeats of that pair are redundant.
