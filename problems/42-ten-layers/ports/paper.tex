@@ -1,0 +1,1238 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The affine hull of comparator networks at logarithmic depth},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\CC}{\mathrm{Cat}}
+\raggedbottom
+
+\title[The affine hull of comparator networks]{The affine hull of comparator networks\\
+at logarithmic depth}
+\author{Nazeeh Abdul-Hadi}
+\date{December 27, 2026}
+\subjclass[2020]{Primary 68P10, 68Q17}
+\keywords{comparator network, sorting, affine hull, integer span, zero-one principle}
+\begin{document}
+\begin{abstract}
+A comparator network on $n$ wires acts on the binary words of
+length $n$. Give the transition matrix one column per input and
+one row per possible output. We determine the least depth at
+which the affine hull of these matrices stabilizes. It is
+$\lceil\log_2 n\rceil$, even for integer affine combinations.
+At this depth the only affine constraints are unit column sums
+and the zeros forced by weight and prefix counts. The proof
+isolates one column at a time using two disjoint inversions or
+an explicit formula when no such pair exists.
+
+We apply the result to counts of inputs sorted with a variable
+first matching and two variable final matchings. In a standard
+block form the last two layers admit a seven-state algorithm
+for the exact weighted error. On eighteen wires the joint
+score tables have linear dimension $399\,568$ once the middle
+has five layers. We also give an absence certificate for a
+word after two unknown matchings and test it in six independently
+checkable depth refutations. The minimum sorting depth on
+eighteen wires remains either ten or eleven.
+\end{abstract}
+\maketitle
+
+\section{What can linear equalities prove?}
+
+Suppose we try to rule out a sorting network by finding an
+equation that every network of the proposed depth satisfies
+and that the sorting map violates. We may use the complete
+binary input-output table, with a separate coordinate for
+each possible outcome on each input. This paper determines
+exactly when such an equation can exist.
+
+A layer on $n$ wires is a matching on $[n]=\{1,\ldots,n\}$.
+A comparison $(i,j)$, $i<j$, sends the smaller value to $i$
+and the larger to $j$. Unmatched wires keep their values.
+A network is a sequence of layers chosen in advance. Depth
+counts layers and size counts comparisons. We may pad with
+empty layers. Sorting means nondecreasing output in the given
+order of the wires.
+
+For a binary word $x$, let $|x|$ count its ones and let
+$[x]$ denote its coordinate vector. The transition matrix of
+$C$ satisfies $M_C[x]=[C(x)]$. We apply the rightmost matrix
+first. Write $x\succeq y$ when $|x|=|y|$ and
+\[
+             \sum_{i=1}^t x_i\ \ge\ \sum_{i=1}^t y_i
+             \quad(1\le t\le n).
+\]
+Let $s_k=0^k1^{n-k}$ and let $S$ denote sorting. An integer
+affine combination has integer coefficients summing to one.
+Negative coefficients are allowed.
+
+\begin{theorem}\label{thm:main}
+Put $\ell_n=\lceil\log_2 n\rceil$. The integer affine combinations
+of the $M_C$ for networks of depth at most $\ell_n$ are exactly
+the integer matrices $M$ satisfying
+\begin{equation}\label{eq:column}
+      M_{y,x}=0\quad\text{unless }x\succeq y,\qquad
+      \sum_y M_{y,x}=1\quad\text{for every }x.
+\end{equation}
+For $n\ge2$ the sorting matrix is outside the real affine hull
+of networks of depth at most $\ell_n-1$.
+\end{theorem}
+
+For instance on eighteen wires the full affine hull is already
+attained in five layers. Thus any affine equality in the entries
+that holds for every ten-layer network holds for the sorting
+matrix as well. A proof could still use an inequality, an
+integrality restriction on individual networks, or a condition
+on how different inputs pass through the \emph{same} gates.
+Indeed sorting is an extreme point of the convex hull of
+all permitted deterministic tables. In a nonnegative average
+equal to sorting, every term of positive weight has to sort
+each word.
+
+Theorem~\ref{thm:main} also applies to a variable segment
+inside a longer network. Prepending and appending fixed
+networks act by matrix multiplication. Counts of correct
+outputs are linear functions of the resulting entries.
+We make this concrete in Sections~\ref{sec:last}--\ref{sec:rank}.
+We count the independent scores obtained by varying the
+first and last layers. A second application, in
+Section~\ref{sec:inverse}, tests a proposed intermediate
+word against two variable opening matchings.
+
+\subsection{The motivating depth problem}
+Let $D(n)$ be the least depth that sorts $n$ keys. The
+zero-one principle \cite[Section~5.3.4]{knuth} follows by
+observing that every test $z\mapsto\ind_{\{z>c\}}$
+commutes with minimum and maximum. For an inverted pair of
+outputs take $c$ to be the smaller key. Its binary image is
+still inverted. Comparisons preserve the multiset, so the
+binary test suffices for keys in any total order.
+
+Ehlers and M\"uller proved $D(17)=10$ \cite{em}. Pinning
+a maximum on wire $18$ and erasing its comparisons yields
+a sorter for the other seventeen keys in at most the same
+depth. Al-Haj Baddar and Batcher established the eleven-layer
+upper bound \cite{bb}. Thus
+\[
+                         10\le D(18)\le11 .
+\]
+Dobbelaere's table \cite{dobb} lists $77$ comparisons in
+twelve layers and $78$ in eleven. The latter is also the
+subject of a checked construction certificate \cite{leaps}.
+Up to $90$ comparisons are allowed in the ten-layer question.
+None of our reductions assumes a smaller size bound.
+
+One may complete the first matching by pairing unused wires.
+The output of such an enlarged first layer is a subset of
+the original first image. One may also prescribe input labels
+and carry them along the network. At each gate give the smaller
+current label to the minimum exit and the larger label to the
+maximum exit. The resulting ascending network simulates the
+old one up to permutations at the cuts. For a sorter the
+final permutation is the identity, since an ascending network
+fixes every sorted input, including one with distinct keys.
+These standard reductions are used in depth searches
+\cite{bcz,ccems}.
+
+For example mark a first pair $(1,18)$. Pin a minimum on
+wire $1$ and a maximum on wire $18$ in separate experiments.
+The resulting two seventeen-wire sorters have the same
+sixteen-wire interior, layer by layer. The surviving endpoint
+is idle in the first layer of each. Later contacts at the same
+time must use distinct interior partners. Conversely take two
+such sorters and unite their layers, restoring the marked pair.
+After the first comparison either the first bit is zero or the
+last bit is one. In each case one of the two projected sorters
+suffices. This is the compatibility criterion of \cite{prior}.
+No list of seventeen-wire constructions is presumed exhaustive.
+
+\section{Changing a single column}\label{sec:column}
+
+For $x\succeq y$ define the matrix
+\[
+          B(x,y)=([x]-[y])[x]^{\mathsf T}.
+\]
+It has just one possibly nonzero column. Denote by $\LL_n$
+the integer linear combinations of depth-$\ell_n$ network matrices
+whose coefficients sum to zero. Idles allow shorter networks
+in these combinations.
+
+\begin{lemma}\label{lem:transfer}
+A word $y$ can follow $x$ in some network if and only if
+$x\succeq y$. When this holds, one layer suffices for this
+particular input.
+\end{lemma}
+\begin{proof}
+Moving a one to the right cannot increase any prefix count.
+Conversely, list in increasing order the positions with
+$(x_i,y_i)=(1,0)$ and separately those with $(x_j,y_j)=(0,1)$.
+The two lists have equal length. Each entry in the first
+strictly precedes its counterpart in the second by the prefix
+condition. Compare corresponding entries.
+\end{proof}
+
+Call $(i,j)$ an inversion of $x$ if $i<j$, $x_i=1$ and
+$x_j=0$. Write $C_e$ for the matrix of one comparison $e$
+and $x^e$ for the word it produces. We will prove that
+$B(x,y)\in\LL_n$ for every comparable pair. Two calculations
+explain how the dependence on the input is isolated.
+
+\subsection{Four coordinates}
+For two disjoint inversions $a,b$ consider the vector
+\[
+ R(w)=[w]-[w^a]-[w^b]+[(w^a)^b].
+\]
+The following calculation concerns only four wires. Later
+we will realize this vector on a single specified input of
+a larger system.
+
+\begin{lemma}\label{lem:four}
+Let $w$ be a four-bit word admitting two disjoint inversions.
+There is a choice of $a,b$ for which the vectors $M_LR(w)$,
+as $L$ ranges over single layers, generate over the integers
+every difference $[u]-[v]$ with $w\succeq u,v$.
+\end{lemma}
+\begin{proof}
+There are two possible words. In the first case take $w=1100$
+and $a=13,b=24$, writing $ij$ for $(i,j)$. Order the reachable
+words as
+\[
+        1100,\ 1010,\ 1001,\ 0110,\ 0011,\ 0101.
+\]
+Delete the last coordinate, recoverable since the sum is zero.
+For the empty layer and the four one-edge layers
+$34,23,12,14$, in that order, the row vectors are
+\[
+ \begin{pmatrix}
+ 1&0&-1&-1&1\\
+ 1&0&-1&0&1\\
+ 0&1&-1&-1&1\\
+ 1&0&0&-1&1\\
+ 0&0&-1&-1&1
+ \end{pmatrix}.
+\]
+In the second case take $w=1010$ and $a=12,b=34$. Order the
+words as $1010,1001,0110,0101,0011$. With the last coordinate
+again omitted, the empty layer and $23,24,13$ give
+\[
+ \begin{pmatrix}
+ 1&-1&-1&1\\
+ 1&-1&-1&0\\
+ 1&-1&0&1\\
+ 1&0&-1&1
+ \end{pmatrix}.
+\]
+Both determinants are $1$. Thus each list generates the whole
+integer lattice of vectors with coordinate sum zero on the
+indicated support.
+\end{proof}
+
+\begin{lemma}\label{lem:pair}
+Assume the assertion in smaller widths. For words
+$x\succeq y$ on $n$ wires, two disjoint inversions of $x$
+suffice for $B(x,y)\in\LL_n$.
+\end{lemma}
+\begin{proof}
+Let $E$ be the transfer matching of Lemma~\ref{lem:transfer}.
+Apply its comparisons one at a time. We produce, in column $x$,
+the difference of the two words before and after each step.
+The sum telescopes. There is nothing to prove for empty $E$.
+
+For the step using $e\in E$, choose four positions $J$ as
+follows. If $|E|\ge2$, take the endpoints of $e$ and one
+other edge of $E$. Otherwise take the endpoints of two disjoint
+inversions covering both ends of $e$. To see that this last
+choice exists, use $e$ and any disjoint inversion if possible.
+If none exists, each of two disjoint inversions must hit $e$,
+necessarily at different endpoints.
+
+In increasing order on $J$ the restriction of $x$ is one of
+the words $w$ of Lemma~\ref{lem:four}. Take its specified
+inversions $a,b$. Put the endpoints of $a$ in one part and the
+endpoints of $b$ in the other. Divide the remaining positions
+as evenly as possible. Both parts $A,B$ have at most
+$\lceil n/2\rceil\le 2^{\ell_n-1}$ positions. Use their inherited
+orders.
+
+On $A$ use the signed sum supported on $x_A$ with value
+$[x_A]-[x_A^a]$, and on $B$ the one with value
+$[x_B]-[x_B^b]$. These exist by induction. Pad both to
+$\ell_n-1$ layers. Distribute their tensor product, putting one
+network on each part in parallel in every term. This gives
+an integer combination with coefficient sum zero. Every
+input other than $x$ vanishes because at least one factor
+vanishes. On $x$, the result is the rectangle $R(w)$ on $J$
+with the original bits elsewhere.
+
+One layer remains. Outside $J$ perform all previously used
+transfers of $E$ outside $J$. They are disjoint and no edge
+of $E$ leaves $J$. On $J$ the required before and after words
+are both reachable from $w$. Lemma~\ref{lem:four} therefore
+gives their difference using the remaining layer. After expansion each such layer still multiplies a
+combination with coefficient sum zero. This proves the assertion for the step.
+\end{proof}
+
+\subsection{Words without two disjoint inversions}
+If there is an inversion but no two are disjoint, all inversions
+have a common endpoint. Indeed the inversion graph is bipartite
+between the ones and the zeroes. Two edges sharing an endpoint
+force every edge meeting them both to contain that endpoint.
+We refer to such a word as a star, including the one-edge case.
+
+\begin{lemma}\label{lem:star}
+Let $n\ge3$. If the single-column assertion holds for all
+nonstar words with inversions on $n$ wires, it holds for stars
+on these wires.
+\end{lemma}
+\begin{proof}
+Fix $e=(i,j)$. For a star having this inversion the only
+possible nonidentity transfer matchings consist of a single
+edge. It is enough to isolate the change at $e$. Put
+$D_e=I-C_e$. In column $x$ this gives $[x]-[x^e]$ when $e$
+is inverted and zero otherwise.
+
+If $a$ is another comparison sharing the left endpoint $i$
+as its smaller endpoint, or the right endpoint $j$ as its
+larger endpoint, then
+\begin{equation}\label{eq:select}
+ D_e(I-C_a)[x]=
+ \begin{cases}
+ [x]-[x^e],&\text{if both $a$ and $e$ are inverted},\\
+ 0,&\text{otherwise}.
+ \end{cases}
+\end{equation}
+Indeed, if $a$ exchanges its values, $e$ cannot be inverted
+afterwards. When $a$ does nothing the two terms cancel.
+The comparisons need not be disjoint since two layers are
+available.
+
+The stars with inversion $e$ have the following forms.
+\[
+ \begin{array}{ll}
+ L_t=0^{i-1}1\,0^{t-i}1^{n-t},&j\le t\le n,\\
+ R_s=0^{s-1}1^{j-s}0\,1^{n-j},&1\le s\le i .
+ \end{array}
+\]
+For $t>j$, testing $a=(i,t)$ in \eqref{eq:select} selects
+exactly the $L_u$ with $u\ge t$ among the stars. Subtract
+the next test to isolate $L_t$, using zero beyond the range.
+Dually, for $s<i$ use $a=(s,j)$ and subtract the test at
+$s-1$ to isolate $R_s$.
+
+If $j=i+1$, the two remaining words $L_j,R_i$ coincide
+and $D_e$ suffices after subtracting the isolated columns.
+Otherwise the test at $(i,i+1)$ contains $L_j$ but excludes
+$R_i$. It distinguishes the remaining two columns.
+Throughout this procedure, every unwanted nonstar column
+is an integer multiple of $[x]-[x^e]$ and can be subtracted
+by hypothesis. All the expressions used are differences or
+integer sums of differences, as required.
+\end{proof}
+
+
+\subsection{Proof of the depth threshold}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The one-wire case is immediate. On two wires the only
+nontrivial single-column change is $I-C_{12}$. For larger
+widths apply Lemma~\ref{lem:pair} and then
+Lemma~\ref{lem:star}. Thus every $B(x,y)$ with $x\succeq y$
+belongs to $\LL_n$. For an integer matrix satisfying
+\eqref{eq:column} we have
+\[
+          M=I-\sum_x\ \sum_{\substack{y\ne x\\x\succeq y}}
+                      M_{y,x}\,B(x,y).
+\]
+This is an integer affine combination. The converse follows
+from Lemma~\ref{lem:transfer} and conservation of column sums.
+
+For the lower bound, the first output bit of a depth-$d$
+network depends on at most $2^d$ inputs by tracing its wires
+backwards. For any function $f$ omitting an input,
+\[
+           \sum_{x\in\bits^n}(-1)^{n-|x|}f(x)=0,
+\]
+Here $|x|$ counts ones. Pair the terms that differ in the
+omitted bit. Take $f(x)=\sum_{y:y_1=1}M_{y,x}$. This defines a
+linear functional of $M$ whose value is zero at depth $d$
+if $2^d<n$. For sorting, $f$ is one only at $1^n$, so the
+functional has value one.
+\end{proof}
+
+\begin{corollary}\label{cor:cat}
+For $d\ge \ell_n$ the affine dimension over $\mathbb Q$ or
+$\mathbb R$ is
+\[
+                \CC_{n+1}-2^n,\qquad
+                \CC_j=\frac{1}{j+1}\binom{2j}{j}.
+\]
+\end{corollary}
+\begin{proof}
+Record a pair $x\succeq y$ by steps $x_i-y_i$. They start
+and end at height zero, never go negative, and have two
+colors for a zero step. Replace a rise by two up steps, a
+fall by two down steps, and a level step by up-down or
+down-up according to color. Prepend one up step and append
+one down step. This bijects the pairs with Dyck paths of
+length $2n+2$. The usual reflection of the initial segment
+through the first visit to height $-1$ gives their count
+$\binom{2n+2}{n+1}-\binom{2n+2}{n+2}$. Subtract one equation
+for each column.
+\end{proof}
+
+For $n=18$ the dimension is $1\,767\,001\,046$.
+The individual words need not be distinguished by any
+single network. Our argument uses a different signed sum
+for each requested change.
+
+\subsection{Distinguishing two actual networks}
+The following construction uses at most one additional
+layer. It illustrates the distinction between
+identifying a network's function and deciding whether it
+sorts.
+
+\begin{proposition}\label{prop:pair}
+For every nonsorted $x$ with $k$ zeroes there are two
+networks of depth at most
+$1+\lceil\log_2\max(k,n-k)\rceil$ whose output words differ
+on $x$ alone. In particular a fixed test set distinguishing
+all binary maps of depth at most
+$1+\lceil\log_2(n-1)\rceil$ must contain every nonsorted word.
+\end{proposition}
+\begin{proof}
+On the positions where $x$ has ones compute the minimum,
+and on the other positions the maximum. Pair the remaining
+candidates in each group at every step, passing the designated
+extreme on as a candidate. The minimum lies at the first
+one of $x$ and the maximum at its last zero. Compare these two positions in
+one network and leave them idle in the other. There is an
+inversion between them exactly when every bit agrees with
+$x$. The two networks share all the earlier layers.
+\end{proof}
+
+\section{Exact error in the last two layers}\label{sec:last}
+We next study a family of linear functionals on the transition
+matrices. To do so we need the detailed form of the binary
+words an ending accepts.
+
+In a \emph{block ending} the final matching $F$ consists of
+adjacent pairs. Its blocks are these pairs and the remaining
+singletons, in order. Each edge of the penultimate matching
+$V$ joins consecutive blocks. Either layer may have idle wires.
+
+\begin{lemma}\label{lem:normal}
+If a comparator prefix has a two-layer sorting completion,
+it has a block ending that sorts.
+\end{lemma}
+\begin{proof}
+Here is the argument for the last-layer conditions
+\cite{ccems,prior}. Erase gates that never exchange values
+on binary inputs. For distinct input keys, the ranks possible
+at a given wire at a cut form an interval. Interchanging
+two consecutive ranks changes only one binary threshold
+test, so it changes the rank at the wire by at most one.
+Such interchanges connect all permutations. The interval
+contains the wire index by the sorted input.
+
+For an active comparison $i<j$, an inverted binary pair
+can be lifted to an input of distinct keys. Thus the maximum
+possible rank at $i$ exceeds the minimum possible rank at
+$j$. The union of their intervals is an interval containing
+$[i,j]$. In the last layer this union can use only the ranks
+$i,j$, so $j=i+1$. A penultimate comparison within a final
+pair makes the latter inactive. A comparison skipping a
+block would have to send a key of some intermediate rank
+to that block, although its two exits reach only their own
+blocks. This proves the claim.
+\end{proof}
+
+For a family of cut words with nonnegative weights, we will
+maximize the weight sorted by a block ending. The zero-error
+case applies without loss to a full prefix image by
+Lemma~\ref{lem:normal}. At positive error we make no such
+claim for arbitrary endings. This distinction is important
+if the objective is the number of failed inputs.
+
+\subsection{The words accepted by block endings}
+Let $k$ be the number of zeroes, $1\le k<n$. Relative to
+$s_k$ let $E_k(a,b)$ exchange the entries at positions $k-a$
+and $k+1+b$, for $0\le a,b\le2$. Let $T_k(a,b)$ make the
+same exchange and also exchange $k$ with $k+1$, for
+$1\le a,b\le2$. Omit out-of-range choices. The two letters
+refer to one and two exchanges respectively.
+
+\begin{theorem}\label{thm:hist}
+For $n\ge5$, precisely $13n-43$ nonsorted words are accepted
+by at least one block ending. They are the words $E_k(a,b)$
+and $T_k(a,b)$. Their individual weights, together with the
+total weight of the sorted words, determine all block-ending
+success scores. These $13n-42$ coordinates are linearly
+independent as functions of the ending. An optimal block ending
+can be computed from the weights in $O(n)$ arithmetic
+operations using seven states per position.
+\end{theorem}
+
+\begin{proof}
+Start with sorted words, which every ending accepts. Undo
+the last two rows from a fixed $s_k$. The following list
+of contributions specifies all additional words. It also
+indicates an algorithm for accumulating their weights.
+
+\smallskip
+\noindent\emph{A split between blocks.}
+If the split after position $k$ falls between blocks, $F$
+has only one possible preimage of $s_k$. Across this boundary
+an edge of $V$ from $k-a$ to $k+1+b$ earns $E_k(a,b)$, with
+$a,b\in\{0,1\}$. Two links together also earn $T_k(1,1)$.
+Indeed one may reverse either or both exchanges. No other
+link has unequal bits.
+
+\smallskip
+\noindent\emph{A split within a block.}
+Suppose $(k,k+1)\in F$. Reversing that pair earns
+$E_k(0,0)$. A link entering the block from $k-1-a$ earns
+$E_k(1+a,0)$. A link leaving the block for $k+2+b$ earns
+$E_k(0,1+b)$. Each such link gives one word, as exactly one
+of the two orders of the central bits makes its reversal
+possible. If there is a link on each side, there is also
+one joint reversal. It earns
+\begin{equation}\label{eq:joint}
+ \begin{cases}
+  E_k(1+a,1+b),&\text{if the incoming link ends at }k,\\
+  T_k(1+a,1+b),&\text{if it ends at }k+1 .
+ \end{cases}
+\end{equation}
+For example, in the first case start with the central bits
+$10$. Moving the one to the left and the zero to the right
+restores $01$ at the centre. With two links on the same side
+only one can be reversed at a time. The lists have no
+repetitions for a given ending and level.
+
+Conversely take a central pair and, as needed, a singleton
+or pair on either side. The choices just described realize
+every allowed word. At the first and last levels there are
+three possibilities each, one level further in there are
+eight each, and at every other level there are thirteen.
+This gives $2\cdot3+2\cdot8+13(n-5)=13n-43$.
+
+\smallskip
+\noindent\emph{Independence.}
+We can recover all the stated weights by linear combinations
+of success scores. With both layers empty we obtain the sorted
+weight. A single final pair then gives $E_k(0,0)$ by subtraction.
+Here and below a word in a sum denotes its weight. With a
+central pair and a singleton on the left, add an incoming link
+ending at $k$. Its marginal score is
+$E_{k-1}(0,0)+E_k(1,0)$. Reflection gives $E_k(0,1)$.
+For the distance-two case take a pair on the left and use
+the farther incoming position, again ending at $k$. Its
+marginal score is
+\[
+           E_{k-2}(0,1)+E_{k-1}(1,0)+E_k(2,0).
+\]
+Both of the first terms are known. Reflect to recover
+$E_k(0,2)$. Finally, with links on opposite sides of a
+central pair, take the score with both links minus the two
+single-link scores plus the score with neither. Only
+\eqref{eq:joint} survives. This recovers every remaining
+coordinate, including the two-exchange words. Each construction
+uses just the positions available for that word.
+
+\smallskip
+\noindent\emph{Optimization.}
+Process blocks in order, recording the number of positions
+already used. The state of the most recent block is one of
+the following.
+\begin{enumerate}
+\item It is full, with no free position. This is also the
+initial state.
+\item It is a singleton or pair with no incoming link.
+\item It is a pair with one incoming link. Record its occupied
+position and whether the other endpoint is the nearer or
+farther position of the preceding block.
+\end{enumerate}
+These give $1+2+4=7$ states. Append a block of size one or
+two and choose a matching from the free positions to it.
+Credit the new final pair if present, the new boundary
+links and their individual contributions to both incident
+blocks. Credit the double link, or the joint reversal through
+the old block, when applicable. The recorded information
+suffices for \eqref{eq:joint}. Everything credited is determined
+now and every word is credited once. For each new state keep
+only the largest accumulated score and a predecessor. There
+are constantly many transitions per state. Backtracking from
+a best final state recovers the matchings.
+\end{proof}
+
+The earlier two-layer test \cite{prior} uses deficits at the
+block boundaries to decide whether all words can be sorted.
+The optimization here counts a failed word once even if
+several of its boundaries have a deficit. It accepts input
+multiplicities, so that a word at the cut may be weighted
+by the number of its preimages.
+
+
+\section{A variable first matching}\label{sec:first}
+Let $n=2m$. Write the left and right halves each as $[m]$,
+in the same order. A bijection $\pi\in S_m$ prescribes the
+first comparisons $(i,m+\pi(i))$. There is no loss for
+existence, by completing and relabeling a first matching.
+
+Write the zero positions of a word $x$ as $D$ in the left
+half and $B$ in the right. Then
+\begin{equation}\label{eq:first}
+  p_x(\pi)=\ind_{\{B\subseteq\pi(D)\}}
+\end{equation}
+is exactly the indicator that $x$ occurs after this matching.
+In each pair the possible outputs are $00,01,11$. A mixed
+pair has two preimages and an equal pair has one. Thus for a
+reachable word the number of original inputs is
+$2^{|D|-|B|}$. For any fixed $x$ the multiplicity on its
+support is constant.
+
+\subsection{Two ways to aggregate the tests}
+Fix any intervening network $C$ and consider all first
+bijections and all block endings at once. List the possible
+outcomes of $C$ by the names in Theorem~\ref{thm:hist},
+with a symbol for a sorted word and one for all other words.
+Write $H(A,B)$ for one unit of mass at the name of the
+output when $A=[m]\setminus D$ and $B$ is the right zero set.
+Use this notation only when $|A|+|B|\le m$.
+
+\begin{proposition}\label{prop:cubes}
+For original input counts the histogram at the end of $C$
+is each of the following two sums.
+\begin{align}
+ &\sum_{A\subseteq[m]}\ \sum_{B\subseteq[m]\setminus\pi(A)}
+      2^{m-|A|-|B|}\, H(A,B),\label{eq:subset}\\
+ &\sum_{U\subseteq[m]}\ \sum_{A\subseteq U}\
+      \sum_{B\subseteq[m]\setminus\pi(U)} H(A,B).\label{eq:box}
+\end{align}
+To count each reachable first-layer word once, remove the
+power of two from \eqref{eq:subset} and use
+$2^{|A|+|B|-m}H(A,B)$ in \eqref{eq:box}.
+\end{proposition}
+\begin{proof}
+Equation~\eqref{eq:subset} follows from \eqref{eq:first}.
+In \eqref{eq:box} each possible $(A,B)$ occurs for exactly
+the $U$ in the interval
+$A\subseteq U\subseteq[m]\setminus\pi^{-1}(B)$.
+This gives the multiplicity in both versions.
+\end{proof}
+
+The inner sum in \eqref{eq:subset} can be precomputed by
+subset summation for each $A$. Each inner double sum in
+\eqref{eq:box} consists of a cube of $m$ free bits. In
+both versions the contributions are nonnegative. Suppose
+a partial bijection specifies a set and its image. The
+corresponding term and the term for the complementary
+set have then been fixed. The minimum missed mass on the
+terms already fixed, computed by Theorem~\ref{thm:hist},
+is a lower bound for every completion of the partial
+bijection. For a zero-error search, a positive bound permits
+pruning. This uses a single common ending on all these terms.
+
+\subsection{The rank of a level}
+All dimensions below are over $\mathbb Q$, equivalently over
+$\mathbb R$ for these matrices. Let $W_k$ be the span of the
+functions $p_x$ in \eqref{eq:first} for words with $k$ zeroes.
+For $0\le r\le m/2$ let $U_r$ be the span of
+\[
+                   \ind_{\{\pi(A)=B\}},\qquad |A|=|B|=r .
+\]
+We give the argument for the needed dimensions. It is the
+multiplicity-free decomposition of the action on subsets,
+also familiar from analysis on a slice of the Boolean cube
+\cite{filmus}.
+
+\begin{lemma}\label{lem:levels}
+The spaces $U_r$ are nested in increasing order. With
+$r=\lfloor\min(k,2m-k)/2\rfloor$ we have
+\[
+ W_k=U_r,\qquad d_k:=\dim W_k=
+ \sum_{j=0}^{r}\left(\binom mj-\binom m{j-1}\right)^2 ,
+\]
+where $\binom m{-1}=0$. In particular $d_m=\CC_m$.
+\end{lemma}
+\begin{proof}
+Let $V_s$ have the $s$-subsets as orthonormal basis.
+The raising map $R$ sends a subset to the sum of its
+one-element extensions. Its transpose $L$ deletes one
+element in all possible ways. On $V_s$,
+\[
+                     LR-RL=(m-2s)I,
+\]
+since replacements cancel. Taking inner products shows
+that $R$ is injective for $s<m/2$. The maps commute with
+the permutation actions. Thus the matrix coefficients at
+level $s$ are linear combinations of the coefficients at
+level $s+1$ in this range, by using a left inverse to $R$.
+
+Assume $k\le m$. For $|B|\le |D|$ the indicator in
+\eqref{eq:first} is the sum of $\ind_{\{\pi(A)=B\}}$ over
+$A\subseteq D$ of size $|B|$. Hence $W_k\subseteq U_r$.
+Taking $|B|=r$, $|D|=k-r$ gives equality for even $k$.
+For odd $k$ we know the sums over all $(r+1)$-sets $D$.
+They determine the individual coefficients by the
+injectivity just proved. For $k>m$ interchange the halves
+and complement the bits. This replaces $\pi$ by $\pi^{-1}$
+and preserves each $U_r$.
+
+For clarity, decompose $V_r$ into the nested images
+$R^{r-j}V_j$ by taking orthogonal differences in order
+$j=0,\ldots,r$. These $r+1$ nonzero invariant summands
+have dimensions $b_j=\binom mj-\binom m{j-1}$. Every
+matrix commuting with the action has entries constant
+on the orbits of ordered pairs of $r$-sets. Intersection
+size gives precisely $r+1$ such orbits, so the orthogonal
+projections to our summands form a basis of the commuting
+matrices.
+
+Write $\rho$ for the permutation action in an orthonormal
+basis respecting the decomposition. Average
+$\rho(\pi) Z\rho(\pi)^{\mathsf T}$ over all $\pi$. This
+average commutes with the action and retains the trace on
+each diagonal block. Consequently it equals the sum of the
+projections weighted by the corresponding block traces of
+$Z$ divided by $b_j$. For $Z$ a matrix unit this says that
+the functions given by distinct within-block entries of
+$\rho(\pi)$ are orthogonal, each of squared norm $1/b_j$
+in its block. The off-block entries vanish. This proves
+the dimension formula. For $r=\lfloor m/2\rfloor$, take
+half the sum of squared consecutive binomial differences
+over $j=0,\ldots,m+1$ by symmetry. Vandermonde's identity
+gives $\binom{2m}{m}-\binom{2m}{m-1}=\CC_m$.
+\end{proof}
+
+\section{The joint dimension}\label{sec:rank}
+Let $L=(V,F)$ be a block ending. For a variable middle network
+$C$ of depth at most $h$ define a table
+\[
+     T_C(\pi,L)=\#\{u\in\bits^{2m}: L(C(P_\pi(u)))=S(u)\},
+\]
+where $P_\pi$ is the first layer of Section~\ref{sec:first}.
+The coordinates of a table are indexed by the choices of
+$\pi,L$. We ask for the dimension of the linear span of the
+tables as $C$ varies. Let
+\[
+ c_k=\min(3,k)\min(3,2m-k)
+       +\min(2,k-1)\min(2,2m-k-1)
+\]
+for $1\le k<2m$. This counts the names at level $k$.
+
+\begin{theorem}\label{thm:joint}
+For $m\ge8$ and $h\ge \lceil\log_2(2m)\rceil$,
+the dimension of the table span is
+\begin{equation}\label{eq:rank}
+              d_m+\sum_{k=1}^{2m-1} c_kd_k-4(m-1),
+\end{equation}
+where the $d_k$ are from Lemma~\ref{lem:levels}. The same
+dimension holds if each distinct first-layer word is counted
+once. Moreover the affine dimension equals the linear
+dimension in either version.
+\end{theorem}
+\begin{proof}
+Let $\beta_y(L)=\ind_{\{L(y)=S(y)\}}$. The constant one and
+the $\beta_y$ for the named words are linearly independent
+by Theorem~\ref{thm:hist}. Other unsorted words give zero.
+A first-layer word $x$ has coefficient function a positive
+multiple of $p_x$ on its support, or zero if never reached.
+For $x\succeq y$ with $y$ nonsorted, changing column $x$
+of the sorting matrix to $[y]$ gives a table difference
+proportional to
+\begin{equation}\label{eq:direction}
+                         p_x(\pi)(1-\beta_y(L)).
+\end{equation}
+The sign depends on the order of subtraction. All such
+directions belong to the difference space by
+Theorem~\ref{thm:main}. Conversely every table difference
+is a sum of such directions. In this proof a word without
+a name is understood to be nonsorted unless stated otherwise.
+
+For each named $y$ with $k$ zeroes put
+\[
+                W(y)=\operatorname{span}\{p_x:x\succeq y\}.
+\]
+The constant-in-$L$ part can use only $W_m$, by nesting.
+In fact every function in $W_m$ occurs on its own in
+\eqref{eq:direction}. To see this take $k=m$ and exchange
+positions $m-3$ and $m+1$ of $s_m$. This gives an unnamed
+word. A source with $\lceil m/2\rceil$ left zeroes and
+$\lfloor m/2\rfloor$ right zeroes always dominates it.
+Indeed each of the first $\lceil m/2\rceil\le m-4$ zeroes
+of the target is in its earliest possible position, and all
+remaining target zeroes have positions at most $m+1$.
+These sources already span $W_m$ by the proof of
+Lemma~\ref{lem:levels}. We may therefore subtract the
+constant-in-$L$ part from every other direction.
+
+Independence on the ending side now gives the dimension of
+the difference space as
+\[
+                       d_m+\sum_y\dim W(y),
+\]
+where $y$ runs over the named words. The table of the sorting
+matrix is constant in both arguments, and belongs to the
+difference space. It is also in the affine hull, again by
+Theorem~\ref{thm:main}. Hence this dimension is both the
+affine and the linear dimension.
+
+It remains to compute $W(y)$. By reflection and complementation
+it suffices to treat $k\le m$. Write $r=\lfloor k/2\rfloor$.
+Start with the sources having $k-r$ left zeroes $D$ and $r$
+right zeroes $B$. Domination of $y$ means that the $j$th
+zero of $x$ is at least as far to the right as the $j$th
+zero of $y$, for all $j$.
+
+\smallskip
+\noindent\emph{At least six zeroes.}
+For $6\le k\le m$ the first $k-r\le k-3$ zeroes of $y$ are
+in their earliest possible positions. The $j$th right zero
+of the source is at least at $m+j$. Of the target zeroes,
+all but the last two lie at or before $k$, the penultimate
+is at or before $k+1$, and the last at or before $k+3$.
+As $r\ge3$, all these sources dominate $y$. Thus
+$W(y)=W_k$.
+
+\smallskip
+\noindent\emph{Four or five zeroes.}
+Here $r=2$ and the last left zero of $x$ must be at least
+at $k-1$ in the worst case. It suffices to omit
+$D=[k-2]$. Every $B$ remains available for every other $D$.
+For a fixed allowed $D$, summing over $B$ gives the nonzero
+constant $\binom{k-2}{2}$. For fixed $B$, the sum over
+all $D$ of the indicated size is constant as well. Hence
+the omitted row is in the span and $W(y)=W_k$.
+
+\smallskip
+\noindent\emph{Three zeroes.}
+It suffices to use all two-element sets $D$ in
+$\{2,\ldots,m\}$ except $\{2,3\}$. Their elements are at
+least $2$ and $4$ in increasing order. Every singleton $B$
+is allowed. The indicators for $D=\{i,j\}$ are the sums
+of the corresponding two rows of the permutation matrix.
+The allowed edges contain a triangle and form a connected
+graph. The edge sums give each row on the triangle by addition
+and subtraction followed by division by two. Propagating
+along edges gives every row except the first, and column
+sums give that row too. Thus $W(y)=W_3$.
+
+\smallskip
+\noindent\emph{One or two zeroes.}
+With one zero, one can place it at left position $m$.
+This realizes the constant one, all of $W_1$. With two
+zeroes, a single exchange leaves the first zero at position
+one or two. All singleton $D$ except possibly $\{1\}$ are
+therefore allowed with every singleton $B$, recovering every
+permutation matrix entry by the column sums.
+
+For the two double exchanges $T_2(1,1),T_2(1,2)$, the first
+zero lies at position three. Only rows $3,\ldots,m$ of the
+permutation matrix are available in the singleton case.
+Taking both source zeroes on the left gives only constants,
+and two on the right are impossible. The remaining $m-2$
+rows have span of dimension $1+(m-2)(m-1)$. Indeed the row
+sums agree. In any linear relation, interchanging the image
+of a retained row with that of an omitted row shows that the
+coefficients are constant along that retained row. These
+are exactly the row-sum relations. The deficit from
+$d_2=1+(m-1)^2$ is $m-1$ for each of the two names.
+Reflection gives two more such deficits, proving
+\eqref{eq:rank}.
+\end{proof}
+
+\begin{corollary}\label{cor:18}
+For eighteen wires the dimension in Theorem~\ref{thm:joint}
+is $399\,568$. This holds in particular with seven middle
+layers, giving ten layers in all.
+\end{corollary}
+\begin{proof}
+For the first nine levels the factors are
+\[
+\begin{array}{c|rrrrrrrrr}
+k&1&2&3&4&5&6&7&8&9\\ \hline
+c_k&3&8&13&13&13&13&13&13&13\\
+d_k&1&65&65&794&794&3098&3098&4862&4862
+\end{array}
+\]
+Use symmetry for levels ten to seventeen. The sum in
+\eqref{eq:rank} with the constant part is $399\,600$ before
+subtracting $32$.
+\end{proof}
+
+In particular there exists a choice of $399\,568$ table
+entries from which one can recover every entry by linear
+interpolation, uniformly in $C$. No smaller collection
+suffices for linear interpolation. This follows by taking a
+basis of coordinate functionals on the table span. It does
+not bound the number of nonlinear tests needed to decide
+whether some entry has full score.
+
+
+\section{An absent word after two layers}\label{sec:inverse}
+We return to actual networks. When searching for a middle
+network one may want to change \emph{both} opening matchings
+$P,Q$ in the same computation. A word $x$ tested at their
+output must be sorted by the remaining layers or proved
+absent from the image of $PQ$. The following criterion permits
+this second alternative to be expressed with a small number
+of variables. For a description of the whole image in a
+different labeling, see the analysis of two-layer fibres in
+\cite{centre}.
+
+A port is a position just after $P$. Give a smaller exit
+preferred bit zero and a larger exit preferred bit one.
+Give any unpaired port preferred bit zero. Call a bit at
+a port a \emph{deviation} if it differs from the preferred
+bit. The only requirement at the cut after $P$ is that no
+first pair have two deviations. Every word satisfying that
+condition is its own preimage under $P$.
+
+If $x$ is inverted on an edge of $Q$ it is absent. Otherwise
+undo $Q$. An idle or a comparison with equal bits fixes the
+bits of its ports. If the ordered pair $01$ occurs at two
+ports with different preferred bits, use the two preferred
+bits as its preimage. This never increases the number of
+deviations on a first pair. At two ports with equal preferred
+bits the preimage has one deviation and we must choose where
+to put it. Call that comparison flexible.
+
+Draw the first pairs and the flexible comparisons as edges.
+The connected components are alternating paths, isolated
+vertices or cycles. A port not incident to a flexible edge
+is \emph{forced} if it has a deviation under the fixed
+choices just made.
+
+\begin{theorem}\label{thm:absent}
+Suppose $x$ is ordered on $Q$. It is absent from the two-layer
+image exactly when some path begins and ends with first edges
+and has both endpoints forced. This includes a path consisting
+of a single first edge.
+\end{theorem}
+\begin{proof}
+Contract each first pair to a vertex of capacity one.
+An unpaired port is a vertex of capacity one as well. A
+forced deviation uses its vertex's capacity. Each flexible
+edge has to be assigned to exactly one of its two endpoints.
+In a cycle assign the edges consistently around the cycle.
+There are no forced deviations there. A contracted path on
+$r$ vertices has $r-1$ flexible edges. Only an end can
+have a forced deviation. With at most one such deviation,
+assign the edges away from that end, choosing either end
+if neither is forced. Two forced deviations use too much
+capacity, even if both are at a single contracted vertex.
+An end that was an unpaired port incident to a flexible
+edge is never forced. An isolated unpaired port causes no
+conflict. Undoing the contractions gives precisely the path
+in the assertion.
+\end{proof}
+
+For example, use first pairs $(1,4),(2,5),(3,6)$ and second
+pair $(1,2)$. Consider $x=010110$. Here $(1,2)$ is flexible.
+The path $4,1,2,5$ has no forced end, while the pair $(3,6)$
+has just one. The word is present. Change both bits $4,5$
+to zero. Now the same path has two forced ends. Whichever
+port of $(1,2)$ receives the one, one of the first pairs
+would have two deviations.
+
+\subsection{A certificate with unknown matchings}
+Prescribe the first pairs between the first and last
+$\lfloor n/2\rfloor$ wires, leaving the middle port idle for
+odd $n$. The preferred bits are now known. The criterion
+can be used without guessing the order of vertices on the
+path.
+
+\begin{corollary}\label{cor:mark}
+For an ordered $x$, mark a union of components of the
+graph in Theorem~\ref{thm:absent}. Exclude unpaired first
+ports. Require each marked port to be incident to a flexible
+edge or to be forced, and require at least one marked forced
+port. Such a marking exists exactly when $x$ is absent.
+\end{corollary}
+\begin{proof}
+Mark a witnessing path. Conversely, a marked component
+containing a forced port cannot be a cycle. Its ends have
+first edges and are both forced.
+\end{proof}
+
+One variable per position suffices for membership in the
+marked set. Conditional equality of these variables across
+each chosen first pair and each chosen flexible edge makes
+the marking constant on components. In the normalized
+labeling an ordered mixed pair of opposite preferred bits
+already has its preferred values. Thus a marked port on
+which $x$ has its preferred bit must have a flexible edge.
+At a port on which $x$ has the other bit we may name it as
+a forced witness by marking it and forbidding all its
+possible flexible edges. The odd unpaired first port is
+never marked. A single disjunction asks for a forced witness
+or an inverted second comparison. With the matching variables
+given, this uses at most $2n+1$ new Boolean variables per
+word, including a flag permitting absence. If a second
+inversion exists we may leave every mark unset.
+
+\section{Reproducible tests}\label{sec:tests}
+The proofs so far are independent of computer searches.
+We give finite checks on the integer identities and on the
+algorithms at both ends of a network. A separate computation
+recovers six known depth bounds.
+
+\subsection{Single-column identities and dimensions}
+For every comparable pair $x\succ y$ through width six
+we expanded the construction of Section~\ref{sec:column}
+and evaluated all terms on every binary input. In particular
+the check requires that every output coefficient on every
+other input cancel. The number of terms depends on the choice
+of partitions and on collection of repeated networks.
+The calculation gives
+\[
+\begin{array}{c|r|r|r}
+ n&\text{pairs}&\text{total terms}&\text{largest expansion}\\ \hline
+ 2&1&2&2\\
+ 3&6&20&4\\
+ 4&26&326&18\\
+ 5&100&2643&67\\
+ 6&365&17360&204
+\end{array}
+\]
+The program \texttt{affine.py} also verifies both local
+determinants in Lemma~\ref{lem:four} by cofactors.
+
+The program \texttt{dimensions.py} evaluates actual endings
+with at most two penultimate edges on the named words. A
+rank test modulo $1009$ on these examples gives the lower
+bound $13n-42$ for every $n$ from five to eighteen. The
+program checks the incidence rows in the last part of
+Theorem~\ref{thm:joint} for $m=8,9$, including the two
+exceptional levels and their reflections. The joint dimensions
+are $109\,666$ and $399\,568$, respectively. These arithmetic
+checks do not assemble the large table of all networks.
+
+\subsection{Tests at the cuts}
+For widths $3$ through $6$, \texttt{audit.py} takes all
+ordered pairs of matchings. For width $7$ it uses all
+first matchings in the stated labeling, followed by every
+second matching. The path criterion is compared for each
+binary word with direct enumeration of the two-layer image.
+For the ending test we enumerate both rows independently
+and check that every penultimate edge crosses exactly one
+block boundary. We compare the union of accepted words with
+the list in Theorem~\ref{thm:hist} and test the optimum on
+$21$ integer weight assignments at each width. The counts
+are as follows.
+\[
+\begin{array}{c|r|r|r}
+ n&\text{present}&\text{absent}&\text{block endings}\\ \hline
+ 3&92&36&9\\
+ 4&946&654&27\\
+ 5&10952&10680&73\\
+ 6&154984&214680&207\\
+ 7&55692&122484&585\\
+ 8&\text{--}&\text{--}&1655\\
+ 9&\text{--}&\text{--}&4665
+\end{array}
+\]
+For $m=2,3,4$ both expressions of Proposition~\ref{prop:cubes}
+were compared with direct evaluation on two sample middle
+networks for every permutation. The tests include both
+weighting conventions. For $m=2,\ldots,5$ direct elimination
+on the indicators \eqref{eq:first} also checks the level
+dimensions.
+
+\subsection{Six lower bounds with a variable opening}
+The following finite application gives an additional check
+of the opening criterion on solved sizes. The depth results
+are known \cite{bcz,knuth}. For each width in Table~\ref{tab:sat}
+we use \emph{one} formula for the smaller depth, without an
+enumeration of opening types.
+
+\begin{proposition}\label{prop:sat}
+For each row of Table~\ref{tab:sat}, the indicated list of
+cut words suffices to refute a sorter of depth $d$ in the
+normalized form with variable first and second matchings.
+In particular $D(n)=d+1$ in the six cases.
+\end{proposition}
+\begin{proof}
+Use one variable per possible gate, including self-pairs for
+idles. Require exactly one incident choice at each wire.
+The first layer uses the labeling of
+Corollary~\ref{cor:mark}. A repeated first comparison in
+the second layer can be erased. All remaining matchings
+are unrestricted up to the final two layers, where we use
+Lemma~\ref{lem:normal}. Write $F_j$ for the final comparison
+of $j,j+1$. For a penultimate edge $(i,j)$ the rules are
+as follows.
+\begin{itemize}
+\item For $j-i=1$ forbid $F_i$.
+\item For $j-i=2$ require $F_i$ or $F_{j-1}$.
+\item For $j-i=3$ require both $F_i$ and $F_{j-1}$.
+\end{itemize}
+Larger differences are forbidden. Together with disjointness
+these are exactly the consecutive-block conditions.
+
+For each supplied word $x$ at the second cut, either justify
+absence or simulate the remaining layers and require sorting.
+The absence clauses are those of Corollary~\ref{cor:mark}.
+One may also require an inversion on at least one chosen first
+or second gate before allowing absence, since otherwise $x$
+is its own preimage. If no possible first pair is inverted on
+$x$, only a second inversion can justify absence.
+
+The simulation uses AND at a smaller output, OR at a larger
+output and equality at an idle position, conditional on
+the gate choice. Leading zeroes and trailing ones cannot
+change. A bit rising from zero to one must be paired with a
+smaller index in the remaining window. A falling bit must be
+paired with a larger index there. We include these redundant
+implications. Immediately before the final layer all positions
+must have their sorted bits, except that positions $k,k+1$
+may be left unspecified when $F_k$ is chosen and $x$ has
+$k$ zeroes. Conservation of weight then guarantees sorting.
+If absence is proved we drop this output condition.
+Consequently every sorter satisfies the formula.
+
+\begin{table}[t]
+\caption{One refutation per width. The word lists and the
+order of clauses are supplied in the replay archive.}
+\label{tab:sat}
+\centering\small
+\begin{tabular}{rr|rrrrr}
+$n$&$d$&Words&Variables&Clauses&Additions&Hints\\ \hline
+5&4&11&112&466&189&415\\
+6&4&22&282&1396&199&1171\\
+7&5&54&965&8210&726&5771\\
+8&5&79&1624&15222&1958&25155\\
+9&6&152&4138&54536&11427&235252\\
+10&6&184&5277&72664&50167&1313347\\
+\end{tabular}
+\end{table}
+
+The positive-hint LRAT certificates in the archive give
+refutations through the empty clause. The checker regenerates
+the formulas from the lists and verifies each addition by
+unit propagation using the indicated earlier clauses.
+CaDiCaL \cite{cadical} produced the original proof traces.
+We retained the ancestors of the empty clause and renumbered
+the hints. Both the supplied checker and the native LRAT
+checker \cite{lrat} verified the resulting proofs.
+
+At depth $d+1$ we use Dobbelaere's networks \cite{dobb},
+relabel the first matching and remove inactive gates.
+The replay checks every binary input directly. It also
+constructs a full satisfying assignment, using every
+nonsorted binary word at the second cut, including words
+proved absent. These positive controls give the upper bounds.
+\end{proof}
+
+\subsection{Scope and replay}
+The checks are available at revision \texttt{45406b23} in
+\href{https://github.com/nazeeh111/open-mathematics/blob/45406b2392a15c4a987e8af9956d6b596e1b55fd/problems/42-ten-layers/ports-replay.zip}{\texttt{ports-replay.zip}}.
+Extract the archive and run
+the following command from its root with Python 3.10 or later.
+\begin{center}
+\texttt{python3 -B ports/replay.py}
+\end{center}
+No solver is required. The optional argument
+\texttt{--emit formulas} writes DIMACS and uncompressed
+LRAT files to a new directory for separate verification.
+
+The six refutations are the only depth exclusions asserted
+by this computation. At width eighteen any seven middle
+layers in our table may still be tested against the opening
+bijections and block endings. To settle the problem by this
+approach, one must produce a table entry of full score or
+give a proof covering every middle network. The affine hull
+alone cannot do this.
+
+\section*{Acknowledgments}
+The network data and earlier bounds are credited above.
+The proofs, computations and exposition were developed with
+AI assistance. The independent checks cited here are separate
+computations.
+
+\begin{thebibliography}{12}
+
+\bibitem{prior}
+N.~Abdul-Hadi, \emph{Two-layer filters and endpoint projections
+in the search for shallow sorting networks}, manuscript, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/f38b6f9518d238fa280ec1c8575ef08add473d28/problems/42-ten-layers/paper.pdf}{Text}.
+
+\bibitem{bb}
+S.~W. Al-Haj Baddar and K.~E. Batcher,
+\emph{An 11-step sorting network for 18 elements},
+Parallel Process. Lett. \textbf{19} (2009), 97--103.
+\href{https://doi.org/10.1142/S0129626409000092}{doi:10.1142/S0129626409000092}.
+
+\bibitem{cadical}
+A.~Biere, T.~Faller, K.~Fazekas, M.~Fleury, N.~Froleyks and
+F.~Pollitt, \emph{CaDiCaL 2.0}, Computer Aided Verification,
+Springer, 2024,
+\href{https://doi.org/10.1007/978-3-031-65627-9_7}{133--152}.
+\href{https://github.com/arminbiere/cadical/releases/tag/rel-2.2.1}{Version 2.2.1}.
+
+\bibitem{bcz}
+D.~Bundala, M.~Codish, L.~Cruz-Filipe, P.~Schneider-Kamp and
+J.~Z\'avodn\'y, \emph{Optimal-depth sorting networks},
+\href{https://doi.org/10.1016/j.jcss.2016.09.004}{J. Comput. System Sci. \textbf{84} (2017), 185--204}.
+\href{https://arxiv.org/abs/1412.5302}{arXiv:1412.5302}.
+
+\bibitem{ccems}
+M.~Codish, L.~Cruz-Filipe, T.~Ehlers, M.~M\"uller and
+P.~Schneider-Kamp, \emph{Sorting networks: To the end and back
+again}, \href{https://doi.org/10.1016/j.jcss.2016.04.004}{J. Comput. System Sci. \textbf{104} (2019), 184--201}.
+\href{https://arxiv.org/abs/1507.01428}{arXiv:1507.01428}.
+
+\bibitem{lrat}
+L.~Cruz-Filipe, M.~J.~H. Heule, W.~A. Hunt Jr., M.~Kaufmann and
+P.~Schneider-Kamp, \emph{Efficient certified RAT verification},
+Automated Deduction, CADE 26, Lecture Notes in Comput.
+Sci. \textbf{10395}, Springer, 2017,
+\href{https://doi.org/10.1007/978-3-319-63046-5_14}{220--236}.
+\href{https://arxiv.org/abs/1612.02353}{arXiv:1612.02353}.
+
+\bibitem{centre}
+N.~Abdul-Hadi, \emph{First encounters and central restrictions
+in sorting networks}, manuscript, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/45406b2392a15c4a987e8af9956d6b596e1b55fd/problems/42-ten-layers/encounters/paper.pdf}{Text}.
+
+\bibitem{filmus}
+Y.~Filmus, \emph{Orthogonal basis for functions over a slice
+of the Boolean hypercube}, Electron. J. Combin. \textbf{23}
+(2016), no.~1, Paper~1.23.
+\href{https://arxiv.org/abs/1406.0142}{arXiv:1406.0142}.
+
+\bibitem{dobb}
+B.~Dobbelaere, \emph{Smallest and fastest sorting networks for
+a given number of inputs},
+\href{https://bertdobbelaere.github.io/sorting_networks.html\#N9L25D7}{\texttt{N9L25D7}},
+\href{https://bertdobbelaere.github.io/sorting_networks.html\#N18L77D12}{\texttt{N18L77D12}}
+and
+\href{https://bertdobbelaere.github.io/sorting_networks.html\#N18L78D11}{\texttt{N18L78D11}},
+accessed 27 December 2026.
+
+\bibitem{em}
+T.~Ehlers and M.~M\"uller, \emph{New bounds on optimal sorting
+networks}, Evolving Computability, Lecture Notes in Comput.
+Sci. \textbf{9136}, Springer, 2015,
+\href{https://doi.org/10.1007/978-3-319-20028-6_17}{167--176}.
+\href{https://arxiv.org/abs/1501.06946}{arXiv:1501.06946}.
+
+\bibitem{knuth}
+D.~E. Knuth, \emph{The Art of Computer Programming, Vol.~3,
+Sorting and Searching}, second edition, Addison-Wesley, 1998,
+Section~5.3.4.
+
+\bibitem{leaps}
+D.~Munro, \emph{Fastest sorting network $D(18)$}, Leaps in Bounds.
+\href{https://leapsinbounds.org/constants/sorting-network-depth-18/}{Record}
+and
+\href{https://github.com/daniel-munro/leaps-in-bounds/blob/5322d04ee2f8e7b8151d62d16b6473c26f955f8d/certificates/sorting-network-depth/sorting-network-depth-18-upper-11.yml}{construction certificate},
+accessed 27 December 2026.
+
+\end{thebibliography}
+\end{document}

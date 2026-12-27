@@ -14,6 +14,8 @@ The classification of the first two layers leaves [411 representatives](prefixes
 
 [Short obstructions to completing a sorting network in two layers](boundaries/paper.pdf) · [LaTeX source](boundaries/paper.tex) · [Source bundle](boundaries/boundaries-arxiv.zip) · [Replay guide](boundaries/) · [Certificates](boundaries-replay.zip) · [Lean proofs](boundaries-lean.zip) · [Clausal checks](boundaries-cnf.zip)
 
+[The affine hull of comparator networks at logarithmic depth](ports/paper.pdf) · [LaTeX source](ports/paper.tex) · [Source bundle](ports/ports-arxiv.zip) · [Replay guide](ports/) · [Offline checks](ports-replay.zip)
+
 ## Reproduce the bounds
 
 From this directory run the following commands with Python 3.10 or later.
@@ -110,6 +112,20 @@ python3 -B boundaries/lean/replay.py
 ~~~
 
 The first command checks all 19,968 prefix images at widths two through six and tests three-layer formulas through width five. The second regenerates the formulas for widths five through ten and checks the LRAT refutations. The third checks the local square rule, implication paths and both concrete failures. The [scope of the formal proof](boundaries/lean/) is narrower than that of the paper. A separate [resumable construction search](trials/) includes a checked population and its input schedules.
+
+## Why linear equalities alone cannot settle the depth
+
+Imagine a table with one column for every binary input and one row for every possible output. A network puts a single 1 in each column, at its actual output. On 18 wires, adding and subtracting tables of **five-layer** networks can already give the exact sorting table. Subtraction lets errors from different networks cancel. An actual sorter has to get every column right with the same gates.
+
+The [proof](ports/paper.pdf) gives the exact threshold $\lceil\log_2 n\rceil$ for every width. It also explains how to count all the inputs that a choice of the first and last layers will sort. A [separate test](ports/profiles.py) finds a path that certifies when a word cannot appear after two proposed opening matchings.
+
+Run the following command here or at the root of the extracted [offline archive](ports-replay.zip).
+
+~~~sh
+python3 -B ports/replay.py
+~~~
+
+The replay checks the signed sums on all inputs through six wires, compares the algorithms with direct enumeration and verifies lower bounds on five through ten wires. At eighteen wires the paper counts 399,568 independent scores when the first matching and the last two layers vary in the stated form. This count gives no exclusion of a ten-layer sorter.
 
 ## What two projections tell us
 
