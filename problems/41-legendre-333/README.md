@@ -4,7 +4,8 @@
 and counterexamples to the sufficiency of compression tests. There is no claimed Legendre pair of
 length 333 and no unrestricted nonexistence proof.
 
-[Manuscript source](paper/paper.tex) · [Certificates](evidence/) ·
+[Multiplier descent and the limits of compression (PDF)](paper.pdf) ·
+[TeX](paper/paper.tex) · [Source bundle](arxiv.tar.gz) · [Certificates](evidence/) ·
 [Verification guide](verification.md) · [Lean scope](lean/README.md) ·
 [Research index](../../RESEARCH_PLAN.md#m41)
 
@@ -466,7 +467,10 @@ The [references and acknowledgments](paper/references.tex) distinguish
 prior mathematical results and searches, including the contributors to
 the original multiplier exclusions.
 
-This research checkpoint includes the manuscript sources, proofs, code and data.
-Integration and checks are continuing. The proof of the individual group
+The main PDF was compiled from the extracted 719-file archive. For a
+local build, extract the archive into an empty directory and run
+`pdflatex -halt-on-error paper.tex` there three times. The ancillary
+files under `anc/` include the [verification guide](verification.md).
+The proof of the individual group
 bound uses mathematical arguments and finite computations beyond the
 [formalized subset](lean/README.md).
