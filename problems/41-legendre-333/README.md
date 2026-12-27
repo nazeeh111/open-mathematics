@@ -97,6 +97,29 @@ For this construction the outstanding cases would need at least four
 centers per word and at least five in one of them, among other
 conditions. The general problem permits arbitrary row autocorrelations.
 
+## Sign changes near finite-field constructions
+
+[Paper (PDF)](fields/paper.pdf) · [LaTeX](fields/paper.tex) ·
+[Source bundle](fields/arxiv.tar.gz) · [Checks](fields/anc/README.md)
+
+The restrictions concern **one word at a time**. Its partner can be
+arbitrary. On the order-333 subgroup of the circle over the field of
+1,331 elements, take the quadratic character of a polynomial of degree
+at most two that does not vanish identically on the circle. Assign
+either sign at its zeros. A word in a solution would have to differ
+from this prescription at **at least six other sites**.
+
+For this result the two implementations check 1,572,262,428 polynomial
+classes. They can reject groups of changes together by bounding the
+total improvement available across several frequencies. The result
+also covers characters of nonzero quartics on the corresponding
+projective parameters.
+
+The second exclusion is over the field of 1,997 elements. It permits
+any Boolean function of three quadratic characters of linear forms,
+with free outputs at zeros. Both programs test 405,322,624 labeled
+assignments. Neither theorem excludes general sign words.
+
 ## An equivalent Hadamard problem
 
 A real Hadamard matrix of order 668 has a signed automorphism of order
@@ -553,6 +576,11 @@ residue orbits, checked the counts for the two choices of anchor,
 independently tested all 6,135 terminal pairs from the two center
 bounds and clarified the effect of reversing a single word on the
 combined list of increments.
+The finite-field reviewer reconstructed both coefficient orders and the
+number of coefficient classes in each of 9,246 intervals. The review also
+checked twenty-four positive paths, including protected sites, and
+clarified the count of successful changes and the distinction between
+summary counts and rejection histograms.
 The [references and acknowledgments](paper/references.tex) distinguish
 prior mathematical results and searches, including the contributors to
 the original multiplier exclusions.
