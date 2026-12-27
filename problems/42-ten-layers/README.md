@@ -12,6 +12,8 @@ The classification of the first two layers leaves [411 representatives](prefixes
 
 [Rank intervals after six layers](selection/paper.pdf) · [LaTeX source](selection/paper.tex) · [Source bundle](selection/selection-arxiv.zip) · [Replay guide](selection/) · [Small replay archive](selection-replay.zip)
 
+[Short obstructions to completing a sorting network in two layers](boundaries/paper.pdf) · [LaTeX source](boundaries/paper.tex) · [Source bundle](boundaries/boundaries-arxiv.zip) · [Replay guide](boundaries/) · [Certificates](boundaries-replay.zip) · [Lean proofs](boundaries-lean.zip) · [Clausal checks](boundaries-cnf.zip)
+
 ## Reproduce the bounds
 
 From this directory run the following commands with Python 3.10 or later.
@@ -90,6 +92,24 @@ An optional [second checker](selection/#independent-graph-check) builds a graph 
 ~~~sh
 python3 -B selection/graph.py --resume .graph-work
 ~~~
+
+## Checking the last two layers
+
+The [fifth paper](boundaries/paper.pdf) proves that a prefix on $n$ wires has either a two-layer completion or an obstruction of at most $n+21$ binary inputs. The lower examples show that the leading coefficient is sharp. A negative certificate consists of at most $n+3$ squares of cut words. Each square gives a choice between an earlier comparison and a specified final comparison. Any pair of layers sorting the four words must respect that choice, even if its last layer contains long comparisons.
+
+The [query procedure](boundaries/learn.py) finds an ending or a certificate with at most $2n+1$ calls to a sorting verifier. [Conditions on other prefixes](boundaries/conditions.py) use at most $n+1$ tests, each reading one or two bits at the cut on a single input. With eighteen wires the [ending formula](boundaries/windows.py) needs 50 Boolean variables in addition to the prefix. Neither bound limits the number of comparisons.
+
+[One example](boundaries/eighteen.txt) has 78 comparisons in eleven layers and deliberately leaves 38 words. A smallest obstruction has fourteen words. The [reference sorter](networks/18.txt) with the same dimensions sorts all inputs. In the [marked example](boundaries/marked.txt), each projection to seventeen wires can be completed separately. Four bit tests already rule out a common completion for every prefix satisfying them.
+
+Run the following commands in a checkout or use each command at the root of its own extracted archive. The [main replay](boundaries-replay.zip) and the [six solved widths](boundaries-cnf.zip) use Python 3.10 or later. The [formal proofs](boundaries-lean.zip) also require Lean 4.19.0.
+
+~~~sh
+python3 -B boundaries/replay.py
+python3 -B boundaries/verification/replay.py
+python3 -B boundaries/lean/replay.py
+~~~
+
+The first command checks all 19,968 prefix images at widths two through six and tests three-layer formulas through width five. The second regenerates the formulas for widths five through ten and checks the LRAT refutations. The third checks the local square rule, implication paths and both concrete failures. The [scope of the formal proof](boundaries/lean/) is narrower than that of the paper. A separate [resumable construction search](trials/) includes a checked population and its input schedules.
 
 ## What two projections tell us
 
