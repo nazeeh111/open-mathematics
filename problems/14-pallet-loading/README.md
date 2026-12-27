@@ -1,5 +1,7 @@
 # 14 · Binary pallet loading
 
+**[Paired crossings](paired-crossings.pdf) gives a sharp height threshold.** On $34839\times114219$, all 205,075 tiles of size $44\times441$ allowed by area fit. Two groups change position at once and share a supply of vertical tiles between them. The [certificate](paired_crossings.py) specifies how to find any tile even if the number of changes is exponential. [Lean](lean/PairedExamples.lean) proves two infinite families independently. [Decision range and replay](verification.md#paired-crossings) · [Formal scope](lean/README.md#paired-crossings)
+
 **[Successive crossings](successive-crossings.pdf) settles the 61,052-tile request.** With $34\times171$ tiles on $10431\times34029$, a change at row 170 makes room for twenty vertical tiles to start on the same side of a central group. Counting several crossings together also rules out the last tile in other families with exponentially many crossings. [Lean](lean/AffineLayout.lean) verifies six families by comparing the constant and linear terms in the positions and sizes of blocks. [Replay](verification.md#successive-crossings) · [Formal scope](lean/README.md#successive-crossings)
 
 **[Horizontal ranks](horizontal-ranks.pdf) settles another set of last-tile decisions.** On $8357\times27263$, area allows 48,913 tiles of size $34\times137$. The order of vertical intervals rules out the last tile. The [verifier](multiples.py) also handles an exact family with exponentially many changes of position. For a separate family, [Lean](lean/FourMoves.lean) proves the exact count by fitting 21 grids and three staircases, including 5,661 tiles of size $15\times46$ on $1196\times3266$. [Replay and limits](verification.md#horizontal-ranks) · [Formal scope](lean/README.md#horizontal-ranks)
@@ -30,10 +32,11 @@
 
 **For normalized tiles $3\times b$ we now give an explicit algorithm.** It constructs an optimum on every pallet in polynomial bit time. Both walls at least $5b$ guarantee the classical bar bound. A sequence of squares of side $5b-3$ shows the threshold factor is sharp. [Lean proves both statements about the threshold](lean/README.md#short-side-three).
 
-**Unrestricted TOPP 55 remains open.** The [status check](prior-work.md) covers papers, public proof threads and repositories through 26 December 2026. The uniform bounds paper gives a polynomial-time packing interval on every input. When the shorter normalized wall is below four long tile sides, at most two consecutive counts remain. For three of the four possible forms of a filling sum the interval is a single count. The two-band test also resolves the fourth form on sufficiently long strips.
+**Unrestricted TOPP 55 remains open.** The [status check](prior-work.md) covers papers, public proof threads and repositories through 27 December 2026. The uniform bounds paper gives a polynomial-time packing interval on every input. When the shorter normalized wall is below four long tile sides, at most two consecutive counts remain. For three of the four possible forms of a filling sum the interval is a single count. The two-band test also resolves the fourth form on sufficiently long strips.
 
 | Paper | Files |
 | --- | --- |
+| Paired crossings in pallet loading | [PDF](paired-crossings.pdf) · [LaTeX](paired-crossings.tex) · [arXiv source bundle](paired-crossings-arxiv.tar.gz) |
 | Successive crossings in pallet loading | [PDF](successive-crossings.pdf) · [LaTeX](successive-crossings.tex) · [arXiv source bundle](successive-crossings-arxiv.tar.gz) |
 | Horizontal ranks in pallet loading | [PDF](horizontal-ranks.pdf) · [LaTeX](horizontal-ranks.tex) · [arXiv source bundle](horizontal-ranks-arxiv.tar.gz) |
 | Pallet loading on multiples of the long side | [PDF](long-multiples.pdf) · [LaTeX](long-multiples.tex) · [arXiv source bundle](long-multiples-arxiv.tar.gz) |
@@ -59,6 +62,7 @@ Divide the tile sides by their gcd, and floor the two scaled wall lengths. Write
 
 | Domain | Result | Proof or implementation |
 | --- | --- | --- |
+| Equations (1)–(2) of Paired crossings with $d\ge2u$, also $d=2u-1$ for even $u$ | For all positive height parameters $\ell$, the area bound is attained exactly for $\ell\ge\min(m,u)$. Otherwise the loss is one tile. | [Paper](paired-crossings.tex) · [Verifier](multiples.py) · [Audit](audit_paired_crossings.py) |
 | Critical height in (1)–(3) of Successive crossings | Exact for $(u,d)=(5,5),(6,5),(7,6)$ and further thresholds for unbounded odd $u$. | [Paper](successive-crossings.tex) · [Verifier](multiples.py) · [Audit](audit_crossings.py) |
 | One width period, unit remainder and $l=u$ as in (1)–(3) | Exact for $u=4$ and for $u=5,\ d=4$, with further results for unbounded $u$. | [Paper](horizontal-ranks.tex) · [Verifier](multiples.py) · [Audit](audit_ranks.py) |
 | $b=da+1$, both walls multiples of $b$ and at least $ab$ | The area bound or one less. Theorems 1.2 and 1.4 decide specified cases even with unbounded period counts. | [Paper](long-multiples.tex) · [Verifier](multiples.py) · [Audit](audit_multiples.py) |
@@ -311,6 +315,8 @@ python3 profile_gap.py
 The tests compare the thin solver with a cell-mask placement search for pallet dimensions through 7 and tile dimensions through 5, check signed floor sums against direct summation, and exercise the equality counterexample and a thousand-bit count. The frontier solver is separately compared with exhaustive placements through width 7 and height 4, a scaled pinwheel instance, and large binary dimensions. The profile script checks both marginal lists, the color counts and eight explicit placements. The proofs above provide the universal statements.
 
 ## Lean 4 verification scope
+
+[LayerCertificate](lean/LayerCertificate.lean) checks that local interval comparisons suffice to combine lists of rectangles. [PairedExamples](lean/PairedExamples.lean) proves exact optima for all counts and all $z\ge0$ in two families with a variable long side. [Formal scope](lean/README.md#paired-crossings)
 
 [AffineLayout](lean/AffineLayout.lean) verifies records of grids and staircases for all values of a parameter. [FiveMoves](lean/FiveMoves.lean) and [SevenMoves](lean/SevenMoves.lean) use these records to prove exact decisions in six families. [Formal scope](lean/README.md#successive-crossings)
 

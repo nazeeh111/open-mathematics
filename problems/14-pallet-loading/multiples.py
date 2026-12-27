@@ -1,12 +1,14 @@
 """Phase transfers when both walls are multiples of the long tile side.
 
-See long-multiples.tex, horizontal-ranks.tex and successive-crossings.tex.
+See long-multiples.tex, horizontal-ranks.tex, successive-crossings.tex
+and paired-crossings.tex.
 Tile coordinates are in normalized units, with the original pallet axes. Tile indices start at zero.
 """
 from dataclasses import dataclass
 
 from cyclic import Grid, normalized
 from one_change import bounds as one_change
+from paired_crossings import Pair, applies as pair_applies
 
 
 def _single(i, x, y, w, h, columns):
@@ -621,6 +623,9 @@ class Plan:
             schedule = _Five if self.mode == "five" else _Seven
             step = schedule(a, d, s, t)
             return step, (a+s)*b, step.height
+        if self.mode == "paired":
+            step = Pair(a, d, s, t)
+            return step, (a+s)*b, step.height
         if self.mode == "carry":
             q = _first_run(a, d, s, t)
             if q is None:
@@ -712,6 +717,8 @@ def bounds(A, B, u, v):
                     return top, Plan(a, d, S, T, K, L, "seven", flip)
                 if _first_run(a, d, S, T) is not None:
                     return top, Plan(a, d, S, T, K, L, "carry", flip)
+                if pair_applies(a, d, S, T):
+                    return top, Plan(a, d, S, T, K, L, "paired", flip)
         if not any(_possible(K, L, S, T, a, d, m) for K, L, S, T, _ in orders):
             top -= 1
     elif e*b < min(s*t, (a-s)*(a-t)) or k == l == 1:

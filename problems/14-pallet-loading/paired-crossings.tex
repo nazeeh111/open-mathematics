@@ -1,0 +1,1301 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.18in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usepackage{url}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Paired crossings in pallet loading},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\N}{\mathbb Z_{\ge0}}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\res}[2]{\langle #1\rangle_{#2}}
+\newcommand{\ind}[1]{[\,#1\,]}
+\setlength{\emergencystretch}{1.6em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title[Paired crossings in pallet loading]{Paired crossings in pallet loading}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15, 90C10}
+\keywords{Pallet loading, axis-parallel packing, integer geometry, succinct certificates}
+\date{}
+\newcommand{\A}{\mathsf A}
+\newcommand{\B}{\mathsf B}
+\newcommand{\C}{\mathsf C}
+\newcommand{\R}{\mathsf R}
+\newcommand{\M}{\mathsf M}
+\newcommand{\E}{\mathsf E}
+\newcommand{\LL}{\mathsf L}
+\begin{document}
+
+\begin{abstract}
+We give a sharp height threshold for packing congruent
+rectangles with quarter turns on a class of pallets. In reduced
+units let the tile sides be \(a\) and \(b=da+1\), and let the
+pallet have sides \((a+s)b\) and \((\ell a+t)b\), with
+integer parameters satisfying \(d,\ell\ge1\),
+\(1\le s,t\le a-2\) and \(st=ma+1\).
+Write \(u=a-t\). For \(d\ge 2u\) the area bound is attained
+exactly when \(\ell\ge\min(m,u)\). Below this height one loses just one tile. For even \(u\) the result also holds
+at \(d=2u-1\).
+The proof moves two groups of horizontal tiles across vertical
+intervals at once. The group between them supplies intervals
+to both sides, sometimes by advancing only some of its columns.
+We describe each list of intervals by a bounded number of
+arithmetic operations even when the number of lists is exponential.
+The resulting decisions, certificate checks and individual
+tile queries take polynomial bit time.
+\end{abstract}
+\maketitle
+
+\section{The height threshold}
+
+Problem 55 of the Open Problems Project \cite{TOPP} asks for
+the complexity of pallet loading. Given five positive integers
+in binary, can one pack the requested number of equal
+rectangles in a rectangular pallet? Each tile has its own choice
+of the two axis-parallel orientations. Translations are real and
+interiors must be disjoint. The number of tiles can be
+exponential in the input length. Membership in NP in general
+remains open \cite{TOPP,Marenco}.
+
+Use the following normalization. Divide all lengths by the
+greatest common divisor of the tile sides and round each
+pallet length down. In the divided coordinates, rounding the
+two lower coordinates of each tile down preserves containment
+and every true separation inequality since the tile lengths
+are integers. Conversely any resulting integer placement
+scales back to the original pallet. We may exchange the axes.
+We use half-open intervals.
+
+Let the normalized tile dimensions be \(a,b\), where
+\(a\ge2\), and let \(W,H\) denote the normalized pallet
+dimensions. The following parameters are integers.
+\begin{align}
+ b&=da+1,\qquad W=(a+s)b,\qquad H=(\ell a+t)b,
+      \qquad d,\ell\ge1, \label{pallet}\\
+ 1&\le s,t\le a-2,\qquad st=ma+1,\qquad u=a-t .
+ \label{unit}
+\end{align}
+Write \(N=\fl{WH/(ab)}\). Fitting \(N\) tiles leaves area
+\(b\) unused.
+
+\begin{theorem}\label{threshold}
+Assume \eqref{pallet} and \eqref{unit}. If
+\(d\ge2u\), or if \(u\) is even and \(d=2u-1\), the maximum
+number of tiles is
+\[
+ N-\ind{\ell<\min(m,u)}.
+\]
+Here the brackets denote the indicator.
+The original decision takes polynomial bit time in this range.
+Every affirmative request has a certificate of linear bit length,
+verifiable in polynomial bit time without generating the layout.
+One can also recover a tile by index in polynomial bit time.
+\end{theorem}
+
+The upper and lower estimates in \cite[Theorems 1.1 and 1.4]{Multiples}
+leave at most one height parameter and a single request at that
+height unresolved. Theorem~\ref{threshold} decides this request
+for the indicated lengths. Table~\ref{examples} gives examples
+with \(\ell=u\). Increasing \(\ell\) by one adds a strip of
+height \(ab\) that tiles exactly. The constructions at
+\(\ell=u\) also extend to any width \((ja+s)b\), \(j\ge1\),
+by filling the added strips. The lower bound on the required
+height in the theorem concerns \(j=1\).
+
+\begin{table}[t]
+\caption{Exact optima at the threshold. In all rows \(m>u\).
+The preceding height \(\ell=u-1\) misses its area bound by one.}
+\label{examples}
+\centering
+\begin{tabular}{rrrrrrr}
+\hline
+ \(u\)&\(d\)&\(a\)&\(b\)&\(W\)&\(H\)&\(N\)\\\hline
+ 5&10&44&441&34839&114219&205075\\
+ 6&11&53&584&56648&213160&390123\\
+ 7&14&48&673&59897&253721&470441\\
+ 8&15&47&706&62128&292990&548577\\
+ 9&18&44&793&65819&341783&644727\\
+ 10&19&59&1122&125664&716958&1361005\\\hline
+\end{tabular}
+\end{table}
+
+\begin{corollary}\label{different}
+For \(u=2h+1\ge5,\ g\ge10h\), take
+\[
+ a=(g+1)u-1,\qquad s=a-g-1,\qquad t=a-u .
+\]
+At \(d=u\) the first positive height parameter attaining
+the area bound is \(u+1\). At \(d\ge2u\) it is \(u\).
+\end{corollary}
+\begin{proof}
+The first assertion is \cite[Corollary 1.3]{Successive}.
+For the second, \(m=(u-1)g-1>u\) and
+\eqref{unit} holds. Apply Theorem~\ref{threshold}.
+\end{proof}
+
+Taking \(h\) a power of two, \(g=10h,\ d=2u,\ \ell=u\)
+and requesting \(N\) makes both normalized pallet lengths,
+both tile lengths and the number of changes in our construction
+exponential in the total input length.
+
+\subsection*{Background}
+Modular bounds on waste and eventual attainment for a fixed
+tile shape go back to Barnes \cite{Barnes}. Line partitions
+and patterns of blocks are classical \cite{Minimum,Martins}.
+We use the lists of intervals introduced in
+\cite[Sections 6 and 8]{Multiples}, the first transfer of
+vertical positions in \cite[Section 5]{Ranks} and the splitting
+of forward groups in \cite[Section 7]{Successive}.
+The main change here is to run two backward moves at the same
+row. This requires sharing a third group between the two.
+We give explicit formulas for the numbers of vertical positions
+at every stage. Section~\ref{certs} gives a second method of
+checking the resulting descriptions using fixed-dimensional
+integer programming.
+
+\section{Reduction to the critical height}\label{prior}
+
+In \eqref{pallet}--\eqref{unit} the optimum lies in
+\(\{N-1,N\}\). Attainment holds if both \(\ell,d\ge m\).
+Otherwise it requires \(\ell\ge u,\ d\ge u-1\) and holds
+if \(m\ge u,\ d\ge u-1,\ \ell\ge u+1\).
+These are the cited estimates of \cite{Multiples} for \(m\ge2\).
+For \(m\le1\) attainment follows directly from
+\cite[Theorem 1.1]{Multiples}. Thus we need only prove attainment
+under the further assumptions
+\begin{equation}\label{front}
+ \ell=u,\quad m\ge u,\quad d\ge 2u-\ind{u\ \mathrm{even}} .
+\end{equation}
+The cases \(u=2,3,4\) follow from
+\cite[Theorem 1.4]{Multiples} and \cite[Theorem 1.2]{Ranks}.
+Write
+\[
+ h=\fl{u/2},\quad M_0=m+1,\quad w=s-M_0,\quad n_0=dM_0+1,
+ \quad \eta=d-u+1.
+\]
+The elementary identities
+\begin{equation}\label{residues}
+ su=(w+1)a-1,\qquad 0\le w\le u-2,\qquad
+ um=(w+1)t-1
+\end{equation}
+give \(\gcd(w+1,u)=1\), so that \(w\) is even for even \(u\).
+
+We record which earlier constructions suffice. For even
+\(w=2k\), test (8) in \cite{Multiples} holds if
+\[
+ \begin{cases}
+ h n_0+\eta\ge dkt & (u=2h+1),\\
+ (h-1)n_0\ge dkt & (u=2h).
+ \end{cases}
+\]
+For odd \(u\), \(hM_0-kt=((h-k)t+h(u-1))/u\ge0\).
+For even \(u\), the test holds if \(2k+1\le h\)
+by \((h-1)M_0-kt=((h-1-2k)t+(h-1)(u-1))/u\).
+In particular \(w=0\) needs no new work.
+
+For \(w=1\), necessarily \(u=2h+1\ge5\). Use
+\cite[Lemma 5.1 and Proposition 5.2]{Ranks}, in the form
+recalled in \cite[Section 6]{Successive}, with the split
+\((0,1)\) and first length zero. In that test
+\(J=n_0+\eta\le b-n_0\) by \(2M_0+1\le a\), and
+\(J+h n_0\ge dt\) by \(uM_0=2t+u-1\).
+For each of the two intermediate tests, at \(u-3,u-2\),
+the total on the first side is at most \((h-1)n_0\).
+If the second total has not reached \(dt\), its residue is
+less than \(d\), and \(h n_0+d-1\le b\) since \(hM_0<t+h\).
+Once the second total reaches \(dt\), the two residues at
+index \(j\) sum to \(b-(u-j)n_0\). These are precisely the
+required inequalities.
+
+The cases left now have two forms.
+\begin{align}
+ &u=2h,\quad h\ge3,\quad w=2k,\quad
+ \ce{h/2}\le k\le h-1,\quad (h-1)n_0<dkt ,
+ \label{evencase}\\
+ &u=2h+1,\quad h\ge2,\quad w=2k-1,\quad 2\le k\le h .
+ \label{oddcase}
+\end{align}
+For \eqref{oddcase} with \(h=2,3\), we may suppose \(k=h\)
+and \(t=ug-1\) with \(g\ge8\) for \(h=2\) and \(g\ge6\)
+for \(h=3\). Indeed \eqref{residues} gives that form of
+\(t\) if \(k=h\), and the other cases follow from
+\cite[Sections 6--8]{Successive} and \cite[Section 6]{Ranks}.
+
+\section{Changing two groups at once}\label{geometry}
+
+A horizontal tile has width \(b\), a vertical one width \(a\).
+The phase of a height is its residue modulo \(a\).
+Set
+\[
+ K=\begin{cases}m+1&u\text{ even},\\m&u\text{ odd},\end{cases}
+ \qquad
+ \rho=\begin{cases}d-2u+1&u\text{ even},\\d-2u&u\text{ odd}.\end{cases}
+\]
+In either case \(K+2k=s\). Use five groups of horizontal
+columns, in order from the left,
+\[
+\begin{array}{c|ccccc}
+  \text{group} &\C&\A&\M&\B&\R\\
+  \text{number of columns}&\alpha&P&k&Q&\gamma
+\end{array}
+\qquad P+Q=K,\quad \alpha+\gamma=k .
+\]
+The five sizes will be positive integers. The two groups
+\(\A,\B\) go backwards in phase at the same rows. Each of
+their columns makes \(u\) such changes. Every column of
+\(\C,\M,\R\) advances \(t\) times. The phases thus finish
+at \(t\) in both cases, starting from zero. We write
+\[
+ p=dP+1,\qquad q=dQ+1,\qquad S=b-p-q,\qquad D=dk .
+\]
+
+\subsection{List convention}
+There are special rows called markers, spaced \(b\) units apart.
+A list between two markers describes the intervals on each
+of the \(b-1\) intervening rows. A superscript is a repetition
+count. In each list there are \(b\) vertical positions, of
+width \(a\) each. A symbol \(\E\) starts a vertical tile at
+the lower marker and \(\LL\) starts it one unit later.
+We call these positions early and late. Besides them the
+list contains the \(s\) horizontal columns of width \(b\) in
+the indicated order. Within a column the tiles form an
+unbroken stack until the next indicated change. Its phase
+is that of the bottom of each tile in the stack.
+
+Consider a marker of phase \(v\). Horizontal columns of
+phases other than \(v,v+1\) remain in place. For the
+remaining portions, use the following colors.
+\[
+\begin{array}{c|cc}
+&\text{vertical}&\text{horizontal phase}\\ \hline
+\text{red}&\E&v\\
+\text{blue}&\LL&v+1
+\end{array}
+\]
+The lower blue and upper red intervals occupy the marker.
+The lower red intervals end at it and the upper blue begin
+one unit later. Consequently the required local condition is
+inclusion of the lower blue set in the upper blue set.
+Reordering within the lower blue set does not change what
+is occupied, and the upper red intervals have the same
+freedom. A column of unchanged phase may of course exchange
+places with positions of its own color if the inclusion holds.
+
+\begin{lemma}\label{local}
+Lists satisfying these comparisons and the prescribed end
+conditions below give a packing. Consider a block \(T\) of
+\(v_0\) horizontal columns. The following operations and their
+horizontal reflections are valid for integers \(c\ge0\).
+\begin{align*}
+ T\E^c\LL^{dv_0}&\ \longrightarrow\ \E^{c+dv_0}T
+     &&\text{from phase }v\text{ to }v+1,\\
+ T\E^{n+c}&\ \longrightarrow\ \LL^n\E^c T
+     &&\text{from phase }v+1\text{ to }v,\quad n\ge dv_0+1 .
+\end{align*}
+The vacancy counts are \(v_0\) and \(na-v_0 b\), respectively.
+\end{lemma}
+\begin{proof}
+In the first comparison the lower blue suffix has length
+\(dv_0 a\) and the upper one length \(v_0b\).
+In the second, the lower blue prefix has length \(v_0b\)
+and the upper one length \(na\). These are the rules of
+\cite[Lemma 8.1]{Multiples}. At a change, a column ends or
+restarts at the marker or one unit later according to its
+phase. Consecutive prescribed cuts in a column are congruent
+modulo \(a\) and separated by at least \(b-1\ge a\).
+Thus each intervening stack can be filled. Between markers
+the lists ensure separation and on the markers the color
+comparison ensures it.
+\end{proof}
+
+\subsection{Timing and ends}
+Number the paired backward changes, called moves, from \(0\)
+through \(u-1\). At move \(j\) the incoming phases of
+\(\A,\B\) are \(-j\) and the marker phase is \(-j-1\).
+For even \(j\) the groups go right, and for odd \(j\) left.
+We spend \(p\) early positions for \(\A\) and \(q\) for \(\B\)
+at each move, increasing the first amount by \(\rho\) at
+the final move. The new late positions are supplied on the
+other side. Lemma~\ref{local} allows both changes on disjoint
+portions of the same list.
+
+For even \(u\) put the first move at height \((a-1)b\).
+Use \(a-1\) consecutive vertical tiles under the first marker
+in each vertical position of its lower list, which uses
+only \(\E\). For odd \(u\) take the first marker at \(b-1\)
+and the first move \(a-1\) marker spacings later. The
+initial vertical positions are all \(\LL\), occupied by
+tiles starting at zero. In both cases horizontal columns
+start at height zero.
+
+Consecutive moves are \(a-1\) marker spacings apart.
+At the last move the upper list has only late vertical
+positions. Starting one unit above it, put \(a-1\)
+consecutive vertical tiles in each such position. The
+completion height is
+\[
+ H_0=\begin{cases}
+ H-(b-1)&u\text{ even},\\
+ H&u\text{ odd}.
+ \end{cases}
+\]
+Indeed, in the even case the height is
+\(((u-1)(a-1)+2(a-1))b+1\), and in the odd case
+it is \((b-1)+u(a-1)b+1+(a-1)b=(u(a-1)+a)b\).
+Both have phase \(t\),
+as required for the final horizontal columns. In the
+even case fill the top strip by \(d\) full rows of horizontal
+tiles. This verifies also that the first and last stacks
+have room at the ends.
+
+Stage \(j\) precedes move \(j\). Its offset zero is the
+preceding move itself. Stage zero occurs only for odd \(u\)
+and starts at the first marker. At offset \(i\) in a stage
+the marker phase is \(i-j\), with \(0\le i\le a-2\).
+Thus a column with \(v\) previous advances may change
+position among late intervals at \(j+v-1\) and advance
+at \(j+v\). For the latter, \(v\le t-1\), so the offset
+is at most \(a-2\). An extra rearrangement at offset \(j+t\)
+is available if \(j\le u-2\).
+
+\subsection{Advancing part of a group}\label{split}
+Record the progress of a group of size \(r\) by the total
+\(n\) of its individual advances. Write \(n=rv+c\),
+\(0\le c<r\). For a group moving left the first \(c\)
+columns, the head, have phase \(v+1\), and the other
+\(r-c\) have phase \(v\). Reflect this convention for
+a group moving right.
+
+\begin{lemma}\label{group}
+In the list
+\[
+ \LL^l T\LL^s\E^y
+\]
+let \(T\) advance to the left by \(J\in\N\) individual advances.
+Suppose \(l+s\ge dJ,\ n+J\le rt\). Require \(j+v\ge1\)
+if \(s>0\), and \(J\ge r-c,\ s\ge d(r-c)\) if \(c>0\). The result can be
+\[
+ \LL^{l+s-dJ} T\E^{y+dJ}
+\]
+with progress \(n+J\). When starting without a head and
+with \(s=0\) there is no need for the preliminary change
+of position. When finishing with a head the last early
+run can be split arbitrarily between the head and the
+other columns, or placed entirely after the group.
+\end{lemma}
+\begin{proof}
+Move the last \(r-c\) columns over \(\LL^s\)
+at offset \(j+v-1\). If \(c=0\), advance the columns
+in full groups of \(r\) at the following offsets, except
+possibly for the last advance. If \(c>0\), the first
+\(c\) columns stay in place during the preliminary change.
+At offset \(j+v\) advance the remaining \(r-c\). They
+now have the phase of the head. The lower blue prefix
+consists of all \(l+s\) late positions and the head.
+The upper blue prefix consists of \(l+s-d(r-c)\)
+late positions and all of \(T\). Its length exceeds the
+former by \(r-c\). This proves the comparison at rejoining.
+Proceed in full groups as before.
+
+On a last partial advance of \(c'>0\) columns, the lower
+late prefix extends up to the full group. Replacing
+\(dc'\) late positions by \(c'\) leading columns increases
+blue width by \(c'\). The other columns have the marker
+phase and can be placed anywhere in the upper red run
+of the indicated length together with the early positions.
+This proves the assertion. The condition on \(j+v\) ensures that the
+preliminary offset is nonnegative when needed.
+\end{proof}
+
+The middle group \(\M\) will always advance to the left.
+When supplying \(\A\) it must leave its new early positions
+on its \emph{left}. For this we use
+\begin{equation}\label{deliver}
+ \LL^{dJ+z}\M\quad\longrightarrow\quad
+ \E^{dJ}\M\LL^z .
+\end{equation}
+Start with no head. At the preliminary offset, place
+\(\M\) just before the last \(z\) late positions. Use
+the lemma on the rest. For a partial last advance leave
+the entire early run between the head and the remaining
+columns. At the next offset the head is red and can cross
+this run. With a full last advance use the entire group
+instead. The extra offset is needed only when \(J>0\).
+If the final progress is \(rt\) and this is the last stage,
+the offset may be the final move itself. In that case
+\(\M\) and these early positions are all lower red and
+can be read in either order in the comparison.
+The case \(J=0\) needs only the preliminary change.
+
+If the prescribed advances and end lists are achieved, all
+vacancies come from Lemmas~\ref{local} and \ref{group}.
+The total is
+\begin{equation}\label{waste}
+ 2u a+\rho a-uK+2kt=b ,
+\end{equation}
+by \eqref{residues} in each parity. Thus it remains to
+supply enough positions in the required order.
+
+\section{The repeating part of the construction}\label{repeat}
+
+We give the lists first and the counts that realize them
+in the following sections. Roman letters \(\C,\A,\M,\B,\R\)
+denote the five groups. In the following formulas
+\(L_i,R_i\) count late positions held on the two outer
+sides and \(F_i,G_i\) include early positions there as well.
+Write
+\begin{equation}\label{hold}
+ H_i^+=S-F_i-G_i,\qquad H_i^-=S-F_{i-1}-G_i .
+\end{equation}
+These are counts of late positions in the middle in addition
+to the new ones from the most recent move. All exponents
+used below will be nonnegative integers.
+
+\subsection{From an even move to an odd one}
+Just after move \(2i-2\), use the list
+\begin{equation}\label{stateeven}
+ \LL^{L_{i-1}}\C\LL^p\E^{F_{i-1}-L_{i-1}}
+ \A \M\LL^{q+H_{i-1}^+}\E^{G_{i-1}-R_{i-1}}\B\R\LL^{R_{i-1}} .
+\end{equation}
+Use \(1\le i\le h\) for even \(u\). For odd \(u\) we give
+a special start through move 2, so take \(2\le i\le h\).
+During stage \(2i-1\) advance \(\C\) and \(\M\) to the left
+by the following numbers of individual steps.
+\begin{equation}\label{oddsteps}
+ \frac{L_{i-1}+p-L_i}{d},\qquad
+ \frac{H_{i-1}^++q-H_i^-}{d}.
+\end{equation}
+Use Lemma~\ref{group} on each portion. The resulting early
+counts just before \(\A\) and \(\B\) are respectively
+\(p+F_{i-1}-L_i\) and \(q+G_i-R_{i-1}\). Move the
+two groups left to get
+\begin{equation}\label{stateodd}
+ \LL^{L_i}\C\A\E^{F_{i-1}-L_i}\LL^{p+H_i^-}
+ \M\B\E^{G_i-R_{i-1}}\LL^q\R\LL^{R_{i-1}} .
+\end{equation}
+In \eqref{stateodd}, the additional \(H_i^-\) late positions
+can be put next to the \(p\) just produced. To see this
+directly, the incoming portion at \(\B\) begins
+\(\LL^{H_i^-}\M\E^{q+G_i-R_{i-1}}\B\).
+Before that portion, the new late positions from \(\A\)
+are adjacent to \(\LL^{H_i^-}\).
+
+At the last move when \(u\) is even, replace \(p\)
+by \(p+\rho\) in the new late run, deducting \(\rho\)
+from the first early run. The end conditions are
+\(F_{h-1}=L_h+\rho,\ G_h=R_{h-1}\), so no early
+positions remain.
+
+\subsection{From an odd move to an even one}
+If the construction continues, the progress of \(\M\)
+in \eqref{stateodd} will be a multiple of \(k\).
+In stage \(2i\) the individual advance counts of \(\M,\R\)
+are
+\begin{equation}\label{evensteps}
+ \frac{H_i^-+p-H_i^+}{d},\qquad
+ \frac{R_{i-1}+q-R_i}{d}.
+\end{equation}
+Use \eqref{deliver} for \(\M\), retaining \(H_i^+\) late
+positions on its right. Advance \(\R\) to the right by
+the reflected rule of Lemma~\ref{group}. This supplies
+\(p+F_i-L_i\) early positions just after \(\A\) and
+\(q+G_i-R_i\) just after \(\B\). Move both groups right
+to recover \eqref{stateeven} with \(i\) in place of \(i-1\).
+
+For odd \(u\) the last move occurs here, at \(i=h\).
+For this one step take \(F_h=L_h+\rho,\ G_h=R_h\)
+in \eqref{hold} and the supply formulas. Spend \(p+\rho\)
+at \(\A\), leaving no early positions. The last value
+\(H_h^+=S-L_h-R_h-\rho\) is the remaining middle reserve.
+
+\subsection{Outer counts}
+In both parities let
+\[
+ r_*=\begin{cases} h-1 &u \text{ even},\\ h&u\text{ odd}.\end{cases}
+\]
+Use initial counts \(L_0,R_0\), and write \(L=L_h,\ R=R_{r_*}\).
+For \(1\le i\le h\) on the left and \(1\le i\le r_*\) on the
+right define
+\begin{align}
+ L_i&=\max\{\res{L_0+i p}{d},\ L-(h-i)p\},\label{left}\\
+ R_i&=\max\{\res{R_0+i q}{d},\ R-(r_*-i)q\}.\label{right}
+\end{align}
+Here \(\res{x}{d}\) denotes the least nonnegative residue.
+The formulas apply when
+\[
+ L=L_0+h p-dU_{\C},\qquad R=R_0+r_* q-dU_{\R}
+\]
+for nonnegative integers \(U_{\C},U_{\R}\), the required remaining
+numbers of advances. In particular the total number on the
+left through step \(i\) is
+\(\min\{U_{\C},\fl{(L_0+i p)/d}\}\), and similarly on the right.
+This proves that the advances are nonnegative integers.
+Until reaching the prescribed total, at least \(P\) individual
+advances on the left and \(Q\) on the right are available
+at each step. We will have \(P\ge\alpha,\ Q\ge\gamma\).
+At the last advance the phases of the group agree. Thus if
+a head is present the group can rejoin, and in the usual
+step the new late run \(p\) or \(q\) suffices for the
+preliminary change. If the total has already been reached,
+a free rearrangement still places the late positions as
+in the formulas. All intermediate counts in
+\eqref{left}, \eqref{right} are at most \(\max(d-1,L)\),
+\(\max(d-1,R)\), respectively.
+
+\section{Even number of moves}\label{even}
+
+Suppose \eqref{evencase} holds. Set
+\begin{equation}\label{evensplit}
+ \alpha=\ce{k/2},\quad \gamma=\fl{k/2},\quad
+ P=\ce{\alpha t/h},\qquad Q=K-P .
+\end{equation}
+We have \(uK=(2k+1)t+u-1\) and \(t>2h\) since
+\(m\ge u\) and \(2k+1<u\). In particular \(P\ge k+1\).
+Also
+\[
+ \frac{\alpha}{h}+\frac{\gamma}{h-1}\le\frac{2k+1}{2h}
+\]
+by \(2\gamma\le h-1\). Rounding up \(\alpha t/h\)
+adds at most \(1-1/h\), less than the added
+\((u-1)/u\) in \(K\). Hence \(Q>\gamma t/(h-1)>2\gamma\)
+and \(Q\ge k\).
+
+Use \(L_0=R_0=0\) and set
+\[
+ L=h p-d\alpha t,\qquad R=(h-1)q-d\gamma t,\qquad
+ H_*=(h-1)p+h q-Dt .
+\]
+Then \(L\ge h,\ R\ge h-1\) and
+\begin{equation}\label{evenbudget}
+ L+R+H_*=S-\rho,\qquad D+2h-1\le H_*<q .
+\end{equation}
+Indeed \(t\) is odd, \(P\le(t+1)/2\), and
+\(hK-P-kt=(a-1)/2-P\ge h-1\ge k\).
+For the strict upper bound,
+\((h-1)(dK+1)<dkt\) implies \((h-1)K\le kt-1\).
+Consequently \(H_*-q\le-d+2h-2<0\).
+The identity follows from \(uK=(2k+1)t+u-1\).
+
+Take
+\begin{align*}
+ F_i&=L+\rho+h-1-i &&(0\le i<h),\\
+ G_0&=S-F_0,\qquad H_0^+=0,\\
+ H_i^-&=\res{(i-1)p+i q}{D} &&(1\le i<h),\qquad H_h^-=H_* ,\\
+ G_i&=S-F_{i-1}-H_i^- &&(1\le i\le h).
+\end{align*}
+Thus \(H_i^+=H_i^-+1\) for \(1\le i<h\),
+and \(G_h=R\). We always have \(F_i\ge L\). For \(i<h\)
+we have \(G_i\ge R\) by \eqref{evenbudget}, including \(i=0\).
+These estimates and \eqref{left}--\eqref{right} give all
+the required nonnegative exponents. Indeed \(L_i\le L\)
+and \(R_i\le R\) since their respective residues are \(i\).
+
+At move 0 use the lower list
+\[
+ \C\A\E^{p+F_0}\M\B\E^{q+G_0}\R .
+\]
+This gives \eqref{stateeven} with \(i=1\). Since
+\(\C,\M\) have phase zero, they can simultaneously pass
+the newly formed late positions as upper blue columns.
+This implements the preliminary changes for stage 1.
+
+The cumulative progress of \(\M\) through stage \(2i-1\) is
+\begin{equation}\label{evenprog}
+ ((i-1)p+i q-H_i^-)/d .
+\end{equation}
+This follows by adding \eqref{oddsteps} and \eqref{evensteps}.
+It is a multiple of \(k\) and finishes at \(kt\).
+All odd-stage increments are nonnegative by \(H_i^-<q\).
+The even-stage increments are exactly \(P\), as
+\(H_i^+=H_i^-+1\).
+Whenever a partial group must rejoin, a nonnegative
+increment ending at a multiple of \(k\) suffices, and the
+run of \(q+H_{i-1}^+\) late positions has length at least
+\(D\). Thus every comparison is available. The outer totals
+are \(\alpha t,\gamma t\) by their definitions.
+This completes the even construction.
+
+\section{Choosing the sizes for an odd number of moves}\label{sizes}
+
+Assume \eqref{oddcase} and the restrictions at the end of
+Section~\ref{prior}. Define
+\[
+ \alpha=\fl{k/2},\quad\gamma=\ce{k/2},\qquad
+ K=2v-1=m,\quad \nu=t-K,\quad E_0=a-K=u+\nu .
+\]
+Here \(K\) is odd since \(uK=2kt-1\). In particular
+\(v\ge h+1,\ kt=uv-h\), and
+\begin{equation}\label{nu}
+ (2(h-k)+1)K=2k\nu-1,\qquad
+ \nu\ge 2(h-k)+2,\qquad v\le h\nu .
+\end{equation}
+For the lower bound on \(\nu\), use \(K\ge 2h+1>2k\).
+
+Choose a size \(P\) and an integer \(Z\) as follows.
+Let
+\[
+ P_0=\fl{\alpha t/h},\qquad r=\alpha t-hP_0,\qquad
+ Z_0=r+1+\res{P_0-r-1}{k}.
+\]
+Thus \(Z_0\) is the least integer strictly above \(r\)
+congruent to \(P_0\) modulo \(k\). Use the two choices
+\begin{align}
+ (P,Z)&=(P_0,Z_0)&&\text{if }Z_0\le\min(h,P_0),
+                 \label{lower}\\
+ (P,Z)&=(P_0+1,\res{P_0+1}{k})&&\text{otherwise}.
+                 \label{upper}
+\end{align}
+Set
+\begin{align*}
+ Q&=K-P,\qquad I=\alpha t-hP,\qquad
+ J=\gamma t-(h+1)Q,\qquad V=v-P,\\
+ X&=Z-I,\qquad \chi=\max(1,X-2,X-1-J),\qquad
+ b_0=\max(1,I).
+\end{align*}
+Only for \(h=2\), replace \(\chi\) by 2.
+Notice \(I+J+V=1\).
+The congruence \(Z\equiv P\bmod k\) makes the final
+advance of \(\M\) an integral number of whole groups.
+
+\begin{lemma}\label{bounds}
+The five group sizes are positive with \(P,Q\ge k\).
+We have \(0\le Z\le P,\ X\ge1\), and
+\begin{align}
+ E_0&\ge 2+\chi+b_0+\max(1,J),\label{budget}\\
+ E_0&\ge b_0+\max(2,X)+k+2,\label{margin}\\
+ 0&\le \chi+1+J-X\le Q-1.\label{endroom}
+\end{align}
+\end{lemma}
+\begin{proof}
+First, \(P_0\ge k\). If \(k<h\), use
+\(2kt=uK+1\ge u^2+1\), so \(\alpha t/h\)
+exceeds \((k-1)(h+1)/k\ge k\).
+If \(k=h\), then \(t=ug-1,\ g\ge2\), and
+\(\alpha t/h\ge (k-1)(4h+1)/(2h)\ge k\).
+
+Put \(V_0=v-P_0\) and \(\epsilon=k-2\alpha\).
+Then
+\[
+ V_0=\ce{\frac{h-v+\epsilon t}{2h}} .
+\]
+For even \(k\) this lies between \((1-\nu)/2\) and 0.
+For odd \(k\) it lies between 2 and \(\nu\), since
+\(h-v+t=h+v-1+\nu\) and \(v\le h\nu\).
+In both cases \(v+2V_0\ge h+1\), using also
+\(2V_0\ge(h-v)/h\).
+It follows that \(Q\ge v-2+V_0\ge h-1\).
+When \(k=h\) use \(v=hg\ge2h\) to get \(Q\ge k\)
+as well. Both choices give \(0\le Z\le P\).
+They give \(X\ge1\) by \(Z_0>r\) and \(r<h\), respectively.
+
+For \(h=2\) we have \(k=2,\ g\ge8,\ t=5g-1\).
+Here \(5g/2-1\le P\le 5g/2\), hence
+\(3g/2-1\le Q\le3g/2\) and
+\(g/2-1\le J\le g/2+2\). Also \(1\le X\le3\)
+and \(b_0=1\). All three estimates follow with
+\(\chi=2,\ E_0=g+5\).
+
+Now take \(h\ge3\). For choice \eqref{lower},
+\[
+ I=r,\quad 1\le X\le k,\quad b_0+\max(2,X)\le h+1,
+ \quad J=1-r-V_0\le(1+\nu)/2 .
+\]
+This proves \eqref{margin}. To check \eqref{budget},
+its right hand side is the maximum of
+\begin{align*}
+ &3+b_0+\max(1,J),\\
+ &b_0+X+\max(1,J),\\
+ &1+b_0+X+\max(1-J,0).
+\end{align*}
+Each is at most \(2h+1+\nu\), since \(b_0\le h-1\)
+and \(\max(1-J,0)\le h-1+\nu\).
+For \eqref{endroom} the expression is nonnegative and
+at most \(\max(0,J+1)\). Use
+\(Q-J-1=v+2V_0+r-3\ge h-2\).
+
+For choice \eqref{upper}, necessarily \(Z_0>k,\ r\ge1\)
+since \(h,P_0\ge k\). We have
+\[
+ Z\le Z_0+1-k\le r+1,\qquad
+ I=r-h<0,\qquad X=h-r+Z\le h+1 .
+\]
+In this choice \(\nu\ge3\). Indeed \(\nu=2\)
+would give \(k=h,\ g=2\), excluded for \(h=3\).
+For even \(h\) this gives \(r=h/2,\ Z_0=h\), and
+for odd \(h\ge5\) it gives \(r=(h-1)/2,\ Z_0=h-2\).
+Both would use \eqref{lower}. Thus \eqref{margin}
+holds. The three terms for \eqref{budget} above
+are again at most \(2h+1+\nu\) since \(b_0=1\),
+\[
+ J=h+2-r-V_0\le h+(1+\nu)/2,\qquad
+ 1-J\le\nu-2 .
+\]
+
+Finally, \(\chi+1+J-X\) equals
+\(\max(0,h+1-r-V_0,4-V_0-Z)\).
+Here \(Q=v-2+V_0\), so it suffices to have
+\(v+2V_0\ge\max(h+4-r,7-Z)\).
+For \(h=3\) the remaining cases have \(v=3g,\ g\ge6\)
+and \(k=3\), which suffices. For \(h\ge4\) we claim
+\(v+2V_0\ge h+3\). This holds for \(V_0>0\) by
+\(v\ge h+1\), and for \(V_0<0\) by \(v\ge3h\) and
+\(v+2V_0\ge(1-1/h)v+1\ge3h-2\).
+If \(V_0=0,\ v\le h+2\), then \(k\) is even,
+\(P_0=v\) and \(r=(v-h)/2\). This forces \(r=1\).
+As \(k=h\) would give \(v\ge2h\), we have \(k<h\)
+and \(Z_0\le k+1\le h<P_0\), a contradiction.
+This proves the claim and \eqref{endroom}.
+\end{proof}
+
+\section{Starting the odd construction}\label{oddstart}
+
+The first three stages use the integers below.
+\begin{align*}
+ z&=d-1,\qquad c=d\chi-1,\qquad
+ \Phi=\max(z,dI-h),\qquad l_0=z+\Phi,\\
+ T&=S-2z-c-\Phi,\qquad r_0=T-z,\\
+ L_0&=\Phi,\qquad R_0=r_0,\qquad
+ L=\Phi-dI+h,\qquad R=T-dJ+h+1,\\
+ \tau&=\ind{X=1,\ h\ge3},\qquad x=dX-2h-2,
+       \qquad x'=x+d\tau,\qquad y=2z+c-x' .
+\end{align*}
+Since \(S=dE_0-1\), \eqref{budget} gives
+\(T\ge d\max(1,J)+3\). Hence
+\(r_0,L\ge0,\ R\ge1\). Also \(x',y\ge0\) since \(X+\tau\le\chi+2\), including \(h=2\).
+When \(h\ge3\) we have \(x'\ge z\).
+Use \eqref{left}--\eqref{right} with
+\(U_{\C}=\alpha t,\ U_{\R}=\gamma t-(Q+1)\) as the required
+numbers still to be supplied by those formulas.
+The right-hand total is nonnegative since
+\(Q+1\le K<t\). In particular \(L_1\le\Phi\), as
+\(\Phi\ge d-1\) and there are at least \(P+1\)
+advances available to \(\C\) in its full total.
+Indeed \(\alpha t=hP+I\ge hP-(h-1)\ge P+1\).
+
+We give the positions explicitly. The first two moves
+permit the transfer of a nonmultiple of \(d\) between
+the portions served by \(\M\). This is the reason for
+the choice of \(x'\).
+
+\subsection{Stage zero and move zero}
+Take the initial list
+\[
+ \LL^{l_0}\C\A\LL^{p+z}\M\LL^c\B\R\LL^{q+z+r_0}.
+\]
+It uses \(b\) vertical positions. Advance \(\M\) to
+the left by \(P+1\) individual steps, using all \(p+z\)
+positions. Apply the final rearrangement of \eqref{deliver}
+to put all \(p+z\) early positions just before \(\M\).
+No preliminary rearrangement is needed. Advance \(\R\)
+right by \(Q+1\) individual steps, also with no
+preliminary rearrangement. Thus we have
+\[
+ \LL^{l_0}\C\A\E^{p+z}\M\LL^c\B\E^{q+z}\R\LL^{r_0}.
+\]
+Move both backward groups to the right. Use the freedom
+in the upper blue run containing \(\C\) to obtain
+\begin{equation}\label{one}
+ \LL^{\Phi+p}\C\LL^z\A\E^z\M\LL^{q+c}\E^z\B\R\LL^{r_0}.
+\end{equation}
+Indeed \(l_0+p=\Phi+p+z\). The old \(\LL^c\) before
+\(\B\) joins the \(q\) new late positions.
+
+\subsection{Stage one and move one}
+Advance \(\C\) left by \((\Phi+p-L_1)/d\) steps.
+Its initial placement in \eqref{one} already provides the
+required late positions. Advance \(\M\) left by \(Q+\chi\)
+steps, using up all \(q+c\) late positions by
+Lemma~\ref{group}. This suffices for any rejoining since
+\(Q\ge k\). The total progress of \(\M\) is now
+\(P+1+Q+\chi\).
+
+If that progress is a multiple of \(k\), rearrange the
+resulting red run on the next offset as
+\(\E^{x'}\M\E^{q+y}\).
+Otherwise write \(\M_1,\M_2\) for the current head and
+the remaining columns. In this case \(x'\ge z\), since for
+\(h=2\) the progress \(K+1+2\) is even and \(k=2\).
+At the last partial advance leave \(x'-z\) early
+positions between head and remaining columns.
+At the next offset move the head across the original
+\(\E^z\), obtaining \(\M_1\E^{x'}\M_2\E^{q+y}\).
+Both cases use \(x'+q+y=2z+q+c\) early positions.
+Move \(\A,\B\) left. At \(\A\) one can count its old
+\(\LL^z\) and the old \(\A\) in either order in the blue
+comparison. The result is
+\begin{equation}\label{two}
+ \LL^{L_1}\C\A\E^{\Phi-L_1}\LL^{p+z}\,
+ \mathcal M\,\B\E^y\LL^q\R\LL^{r_0},\qquad
+ \mathcal M=\E^{x'}\M\ \text{or}\ \M_1\E^{x'}\M_2 .
+\end{equation}
+
+\subsection{Stage two and move two}
+Advance \(\M\) left by \(P+1\) steps. If it has no head,
+the first advance can cross \(\E^{x'}\) by the reflected
+first rule of Lemma~\ref{local}. In the split case, at
+the marker of the lower phase advance \(\M_2\) to
+rejoin the head. In fact if \(r\) is the size of \(\M_2\),
+the comparison is
+\[
+ \LL^{p+z}\M_1\E^{x'}\M_2
+ \quad\longrightarrow\quad
+ \LL^{p+z-dr}\M\E^{x'+dr}.
+\]
+The contiguous blue prefix grows by \(r\) units, and
+\(dr\le dk\le p+z\). These first advances in either case
+are followed by full advances and a possible partial last
+one as usual. After using all \(p+z\) late positions, apply
+the red rearrangement of \eqref{deliver}. Together with
+\(\E^{\Phi-L_1}\) this gives \(p+l_0+x'-L_1\)
+early positions just before \(\M\).
+
+Advance \(\R\) right by \((r_0+q-R_1)/d\) individual
+steps. The early run after \(\B\) now has length
+\(q+r_0+y-R_1\). Move the two groups right. This gives
+\eqref{stateeven} for \(i=2\) with
+\[
+ F_1=l_0+x',\qquad G_1=r_0+y=S-F_1,\qquad H_1^+=0 .
+\]
+The inequalities \(G_1\ge R_1,\ F_1\ge L_1\) and
+the terminal progress checks used here follow also from
+the next section.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=4.23pt,y=1pt,font=\footnotesize]
+ \definecolor{tileA}{RGB}{25,75,106}
+ \definecolor{tileB}{RGB}{156,66,24}
+ \foreach \num/\lab/\pa/\pb in
+   {0/Start/2.79592/47.64399,
+    1/19403/22.85034/59.61678,
+    2/38366/1.00000/45.24943,
+    3/57329/23.24943/66.50113,
+    4/76292/3.09524/53.33107,
+    5/95255/23.14966/64.40590}{
+    \pgfmathsetmacro{\yy}{32*\num}
+    \fill[black!7] (0,\yy) rectangle (79,\yy+13);
+    \node[anchor=east] at (-0.8,\yy+6.5) {\lab};
+    \fill[tileA] (\pa,\yy) rectangle (\pa+20,\yy+13);
+    \fill[tileB] (\pb,\yy) rectangle (\pb+11,\yy+13);
+    \node[white] at (\pa+10,\yy+6.5) {\(\A\)};
+    \node[white] at (\pb+5.5,\yy+6.5) {\(\B\)};
+   }
+ \foreach \num/\ai/\aj/\bi/\bj in
+   {0/12.79592/32.85034/53.14399/65.11678,
+    1/32.85034/11.00000/65.11678/50.74943,
+    2/11.00000/33.24943/50.74943/72.00113,
+    3/33.24943/13.09524/72.00113/58.83107,
+    4/13.09524/33.14966/58.83107/69.90590}{
+    \pgfmathsetmacro{\yy}{32*\num}
+    \draw[->,semithick,tileA] (\ai,\yy+14) -- (\aj,\yy+31);
+    \draw[->,semithick,tileB] (\bi,\yy+14) -- (\bj,\yy+31);
+   }
+\end{tikzpicture}
+\caption{Two groups in the first example of Table~\ref{examples}.
+Read upwards. Each numbered strip shows the positions just
+above the indicated marker, to horizontal scale. Group \(\A\)
+has 20 columns and \(\B\) has 11. The arrows join successive
+positions. All other tiles are omitted.}
+\label{path}
+\end{figure}
+
+\begin{example}\label{fiveexample}
+Take \(a=44,\ d=10,\ s=35,\ t=39\). Then
+\(P=20,\ Q=11,\ p=201,\ q=111,\ \chi=2\).
+Figure~\ref{path} shows the five moves. At the first,
+the two left edges change from \(1233,21011\)
+to \(10077,26291\), respectively.
+The two clearances are \(201\cdot44-20\cdot441=24\)
+and \(111\cdot44-11\cdot441=33\).
+Here \(z=9,\ x'=4,\ y=33\), and after stage one the
+middle group has progress 34. Its two columns can
+therefore exchange positions with the early intervals
+at the same marker. The total vacancy count is
+\(5(24+33)+4\cdot39=441\).
+\end{example}
+
+\section{Completing the odd construction}\label{oddend}
+
+For the rest of the moves take
+\begin{align*}
+ F_i&=l_0+x-(i-1)+d\tau\ind{i=1} &&(1\le i<h),\\
+ F_h&=L+\rho,\qquad H_h^+=S-L-R-\rho,\\
+ H_i^-&=\res{(i-1)p+i q+p+2z+c}{D} &&(2\le i<h),\\
+ H_h^-&=d(\chi+1+J-X)+2h-3,\\
+ G_i&=S-F_{i-1}-H_i^- &&(2\le i\le h).
+\end{align*}
+We use \eqref{hold} for the remaining \(H_i^+\).
+Direct substitution, using \(\tau=0\) for \(h=2\), gives
+\begin{align}
+ F_{h-1}&=L+\rho+dZ+1,\qquad
+ H_h^+=H_h^-+dZ+1,\qquad G_h=R,\label{last}\\
+ H_i^+&=H_i^-+1+d\tau\ind{i=2}\qquad(2\le i<h).
+ \label{plus}
+\end{align}
+For example, \(D t-h(p+q)-p=dV-2h-1\) since
+\(kt-hK=v\), so \(H_h^+=d(\chi+2-V)+2h-2\).
+Now \(V+J+I=1\) and \(X=Z-I\) give the second
+identity in \eqref{last}.
+
+\begin{lemma}\label{holdbounds}
+All middle reserves \(H_i^\pm\) just defined are nonnegative.
+We have the following bounds.
+\[
+ F_i\ge\max(L_i,L_{i+1})\quad(1\le i<h),\qquad
+ G_i\ge\max(R_{i-1},R_i)\quad(1\le i\le h).
+\]
+\end{lemma}
+\begin{proof}
+The assertions about \(H_i^\pm\) follow from the formulas
+and \eqref{endroom}. The \(F_i\) decrease up to \(F_{h-1}\),
+which is at least \(L\). Also
+\[
+ F_{h-1}=z+\Phi+x-(h-2)\ge 3d-3h-2\ge d
+\]
+by \(d\ge4h+2\). This suffices by \eqref{left}.
+
+We have \(G_1\ge R_0\) and
+\[
+ G_1=S-z-\Phi-x'\ge D+d
+\]
+by \eqref{margin}, using \(\Phi\le db_0\) and
+\(X+\tau\le\max(2,X)\). For \(2\le i<h\),
+\[
+ G_i=G_1+i-2+d\tau\ind{i>2}-H_i^- ,
+\]
+so \(G_i\ge d\) as well. The two residues in
+\eqref{right} are therefore covered when \(i<h\).
+For the second term of the maximum it is enough to check
+\(G_i\ge R-(h-i)q\).
+For \(2\le i<h\) use
+\[
+ G_i=R+H_h^- -(h-i)-H_i^- -d\tau\ind{i=2}.
+\]
+Since \(q-1\ge D\), the estimate follows unless
+\(i=2=h-1\) and \(\tau=1\). Here \(h=k=3\),
+\(v=3g\) with \(g\ge6\), and \(Q\ge k+1\), which
+gives the extra \(d\). For \(i=1\),
+\(G_1=R+H_h^--(h-2)-d\tau\), which suffices.
+For \(i=h\), \(G_h=R\ge1\) and
+\(\res{R_0+(h-1)q}{d}=\res{R-1}{d}\le R\).
+This covers \(R_{h-1}\) and finishes the proof.
+\end{proof}
+
+To check progress, the middle group has made
+\[
+ (p+z)/d,\quad (p+z+q+c)/d,\quad
+ (2p+2z+q+c)/d
+\]
+advances cumulatively at the ends of stages 0, 1 and 2.
+Through stage \(2i-1\) for \(2\le i\le h\) its total is
+\begin{equation}\label{oddprog}
+ ((i-1)p+i q+p+2z+c-H_i^-)/d .
+\end{equation}
+Through stage \(2i\) replace \((i-1)p\) by \(i p\)
+and \(H_i^-\) by \(H_i^+\). This is just telescoping
+\eqref{oddsteps}--\eqref{evensteps} from the starting
+totals. The last total is \(kt\), and the final increment
+is \(P-Z\), nonnegative and divisible by \(k\).
+Thus \eqref{oddprog} is a multiple of \(k\) at the last
+odd stage and at all the other indicated odd stages by
+the choice of the residues. The increments at those odd
+stages are nonnegative since \(H_i^-<q\), by
+\(D<q\) and \eqref{endroom}. The even-stage increments
+from \eqref{plus} are \(P-\tau\ind{i=2}\).
+Together these formulas show that every increment is
+a nonnegative integer and that none of the intermediate
+totals exceeds \(kt\). The final totals for the outer
+groups are \(\alpha t,\gamma t\), including the initial
+\(Q+1\) advances on the right.
+
+It follows that every partial group used in the repeating
+part at an odd stage can rejoin. The middle group finishes
+the stage at a multiple of \(k\), and the available late
+run has at least \(q>D\) positions. The preliminary and
+final changes in Section~\ref{oddstart} use the same time
+bounds from Section~\ref{geometry}. Lemma~\ref{holdbounds}
+checks the lengths in \eqref{stateeven}--\eqref{stateodd},
+including stage 2 and the final move. Equation~\eqref{waste}
+now proves attainment. This finishes the geometric part
+of Theorem~\ref{threshold}.
+
+\section{Short certificates and direct access}\label{certs}
+
+Let \(L_{\rm in}\) be the total number of input bits.
+The reduction to \eqref{front}, the sizes of groups, and the
+choice of construction use operations on \(O(L_{\rm in})\)-bit
+integers. Normalization uses the Euclidean algorithm.
+In the new cases a bounded number of additions, comparisons,
+products and integer divisions suffices after normalization.
+The earlier tests and constructions have polynomial bit
+complexity \cite[Section 9]{Multiples},
+\cite[Section 8]{Ranks}, \cite[Section 9]{Successive}.
+
+A certificate gives the axis choice, the reduced parameters
+and the construction to use. The verifier checks the normalized
+hypotheses in that orientation, recomputes the parameters
+and the canonical choice, and compares the request to
+the capacity computed from those data. An assertion of
+a larger count cannot increase this capacity. In particular the
+inequalities of the theorem decide which count to seek.
+The proofs above give a packing at \(N\) at the new
+thresholds. A shorter height uses the earlier construction
+at \(N-1\) when the theorem prescribes it. Extra whole
+periods are filled by grids. Any smaller request uses a
+prefix of the indicated packing. This proves soundness
+and completeness on the stated family, with a linear-bit
+certificate. The verifier never generates the sequence of
+markers or the tiles.
+
+\subsection{Finding an individual tile}
+Number the markers from zero. Put
+\(\epsilon=\ind{u\text{ even}}\) and \(J=(u-\epsilon)(a-1)\).
+For a marker index \(m'<J\) the stage and offset are
+\(\epsilon+\fl{m'/(a-1)}\) and \(\res{m'}{a-1}\).
+At \(J\) use the final move and suffix directly.
+The lower list at zero is the initial one. At other
+markers the lower list is the preceding upper list.
+Compute the counts before
+and after that stage from the displayed formulas.
+For \(\M\) use \eqref{evenprog}, \eqref{oddprog} and
+the even increments. For the outer groups use
+\eqref{left}--\eqref{right} and the initial progress.
+If a group of size \(r\) advances from progress \(n\)
+to \(n'\) in stage \(j\), its progress after offset \(i\)
+is
+\[
+ \max\{n,\min(n',r(i-j+1))\}.
+\]
+Before the first advance, the free change among late
+positions is determined by \(i\ge j+\fl{n/r}-1\) when
+called for. The final red exchange, if needed, occurs
+at \(j+\ce{n'/r}\). These comparisons, the number of
+late positions used and division by \(r\) give the whole
+list in runs. At most two parts of any group occur,
+even when their columns have different phases.
+
+First number the vertical tiles by layer. There are
+\(J\) layers between markers, \(a-1\) in the suffix, and
+\(a-1\) or \(1\) in the prefix for even or odd \(u\),
+respectively. Each has \(b\) positions. Use division and
+skip whole runs. For the horizontal tiles
+take the groups in order, indexing \(\R\) from the right.
+In a column ending with signed shift \(\sigma\), there are
+\((H_0-\sigma)/a\) tiles, where \(\sigma=-u\) in
+\(\A,\B\) and \(t\) otherwise. Indeed the first bottom
+is zero, the difference of consecutive bottoms is \(a\)
+plus the change of phase taken with sign, and the last
+top is \(H_0\).
+
+For a marker of height \(Y\) let \(v\) be the signed shift
+in the lower list in this column. The number of starts
+strictly below \(Y\) is \(\ce{(Y-v)/a}\).
+To see this, extend the immediately preceding stack up
+to that row with unchanged shift. Each earlier change
+of shift has already been included in \(v\), and a stack
+ending at \(Y+1\) has its last bottom below \(Y\).
+Thus for a zero-based row index \(z\), search for the
+last marker whose count is at most \(z\). The upper list
+there gives the horizontal coordinate by adding preceding
+widths, and the bottom is \(za+v'\) with \(v'\) the new
+shift. Use the initial list and shift zero if the search
+is empty. The counts are nondecreasing and there are
+\(O(L_{\rm in})\) search steps by bisection. Any cap and
+the extra period strips have direct grid indexing.
+Finally undo the axis choice and multiply by the original
+common divisor.
+
+\subsection{A verifier based only on positions}
+
+The following observation also allows a check which does
+not trust a particular rule for moving columns. Use finite
+programs on integer inputs with addition, subtraction, constants,
+multiplication by constants, comparisons, branches, and
+floor division by positive constants. A program may
+include a search for the greatest index of a true
+predicate on an integer interval, returning one less than
+the lower endpoint for an empty true set. The endpoints
+are computed before the search. Require a nonempty interval
+and a predicate true on a prefix, possibly empty or full.
+A predicate uses the same operations without search.
+Here the constants may be binary numbers supplied with
+the program. Require acyclic programs, with no recursion,
+backward jumps or loops except for the stated search.
+Fix an absolute bound on the instruction count, including
+all branches and predicate bodies.
+
+\begin{proposition}\label{untrusted}
+A list of such programs, each giving a tile position and
+orientation on an interval of consecutive integer indices,
+can be checked as a packing in time polynomial in the
+bit length of the description and input, without listing
+all the tiles.
+\end{proposition}
+\begin{proof}
+First reject any entry violating the syntax, size or
+index restrictions. For each program check the search
+promises in order of use. Violation at a reachable search is existence of a
+reversed interval or of an adjacent false and true pair,
+in that order, on the search interval. Earlier validated
+searches are described by a candidate output, checking
+its predicate if inside the interval and falsity at the
+next index if one exists. Require the output to lie
+between the lower endpoint minus one and the upper
+endpoint inclusive. These conditions specify the answer
+uniquely, including both extreme cases.
+
+For each execution path the resulting tests are integer
+linear feasibility problems. In particular \(z=\fl{x/c}\)
+means \(cz\le x<c(z+1)\). Split disjunctions into cases
+and use integrality for strict inequalities. The number
+of auxiliary variables and cases is bounded by the fixed
+program size. After checking the promises, test for any
+invalid orientation or containment failure, and for
+overlap of any two outputs. For a single list entry use
+distinct local indices. Compare every pair of distinct
+entries, even with identical programs and local indices. In all cases apply Lenstra's theorem
+\cite{Lenstra}. There are at most quadratically many
+pairs of programs. Summing the sizes of the index intervals
+and comparing to the request finishes the check.
+\end{proof}
+
+In the new constructions the numbers depending only on
+the instance can be supplied as constants. The layer
+and column queries above then use precisely these
+operations. For example the offset of a rank in a run is
+multiplied by the fixed tile width, and the middle progress
+is divided by the fixed group size. A zero-length run can
+be skipped by a branch. The only search uses the monotone
+marker counts. Hence a bounded number of bounded-size
+programs with \(O(L_{\rm in})\) bits of constants suffices
+for the new layouts. Proposition~\ref{untrusted} proves
+soundness even for other programs of the same form.
+The existence of polynomial-size descriptions for every
+affirmative instance of unrestricted pallet loading remains
+unresolved.
+
+\section{Formal checks}\label{formal}
+
+We give the scope of two separate checks in Lean~4.
+For the local test we use a layer of rectangles whose
+lower and upper reference heights are \(l,h\) with
+\(l+a\le h\). The rectangles are disjoint horizontally,
+have bottoms at least \(l\) and tops at most \(h+a\).
+Each is contained in the pallet and admits a given
+packing. Consecutive layers share a reference height,
+the upper one of the first and the lower one of the next.
+
+\begin{lemma}\label{layers}
+At each shared height \(h\), require the following.
+\begin{enumerate}
+\item Any rectangle of the lower layer ending above \(h+1\)
+continues in the upper layer with an identical horizontal
+interval, the upper rectangle starting at the lower one's top.
+\item Every lower rectangle ending above \(h\) is horizontally
+disjoint from every upper rectangle starting at \(h\).
+\end{enumerate}
+For integral coordinates these tests suffice to add the
+counts of the local packings.
+\end{lemma}
+\begin{proof}
+Nonadjacent layers are separated in height. A continuing
+rectangle misses its successor in height and all other upper
+rectangles in horizontal position. A lower rectangle ending
+at or below \(h+1\) can meet an upper rectangle in a row
+only in row \(h\), covered by the second test. Now substitute
+the local packings.
+\end{proof}
+
+For the lists one may cut each stationary horizontal stack
+at the first boundary of its tiles at or above the marker,
+and changing stacks at the prescribed ends and restarts.
+The offsets for vertical tiles are 0 or 1. Thus a cut delayed
+by more than one requires the identical interval in the next
+layer. The second test is the marker comparison.
+The formal result checks the implication in
+Lemma~\ref{layers}. The general construction of the lists
+and their arithmetic have written proofs.
+
+The second check gives exact decisions for all \(z\ge0\)
+and all requested counts in two families. Write \(b=da+1\).
+The table specifies the board, the optimum, and the number
+of rectangles in the record.
+\[
+\begin{array}{ccrrr}
+ a&d&\text{board}&\text{optimum}&\text{entries}\\ \hline
+ 44&10+z&79b\times259b&205075+20461z&80\\
+ 47&11+z&86b\times323b&306149+27778z&74
+\end{array}
+\]
+These use the coefficient check in
+\cite[Lemma 10.1]{Successive}. We group successive advances
+into staircase boxes and join neighboring grids. A staircase
+box can be repacked independently. Each record has ten
+groups of staircases, with all other entries ordinary grids.
+The kernel checks the constant and linear terms for the
+entire record. The resulting equivalences concern real
+placements and both tile orientations. They do not require
+the general height theorem or the program verifier.
+
+\begin{thebibliography}{99}
+
+\bibitem{Ranks}
+N. Abdul-Hadi, \emph{Horizontal ranks in pallet loading},
+preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/e7b11606d666ec282ab0f4236f25b0fcd636b3fa/problems/14-pallet-loading/horizontal-ranks.tex}{revision \texttt{e7b1160}}.
+
+\bibitem{Multiples}
+N. Abdul-Hadi, \emph{Pallet loading on multiples of the long side},
+preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/25b25c7fa3c102e1c92c690c5e302ae1a00a2214/problems/14-pallet-loading/long-multiples.tex}{revision \texttt{25b25c7}}.
+
+\bibitem{Successive}
+N. Abdul-Hadi, \emph{Successive crossings in pallet loading},
+preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/9d406882a73d3d72163438d35403be5cd7b14af2/problems/14-pallet-loading/successive-crossings.tex}{revision \texttt{9d40688}}.
+
+\bibitem{Barnes}
+F.~W. Barnes, \emph{Packing the maximum number of \(m\times n\) tiles in
+a large \(p\times q\) rectangle}, Discrete Math. \textbf{26} (1979),
+93--100.
+\href{https://doi.org/10.1016/0012-365X(79)90115-8}{doi:10.1016/0012-365X(79)90115-8}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 27 December 2026.
+
+\bibitem{Lenstra}
+H.~W. Lenstra, Jr., \emph{Integer programming with a fixed number of
+variables}, Math. Oper. Res. \textbf{8} (1983), 538--548.
+\href{https://doi.org/10.1287/moor.8.4.538}{doi:10.1287/moor.8.4.538}.
+
+\bibitem{Marenco}
+J. Marenco, \emph{Column (and row) generation algorithms for the pallet
+loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+
+\bibitem{Minimum}
+G.~H.~A. Martins and R.~F. Dell, \emph{The minimum size instance
+of a Pallet Loading Problem equivalence class},
+European J. Oper. Res. \textbf{179} (2007), 17--26.
+\href{https://doi.org/10.1016/j.ejor.2006.03.009}{doi:10.1016/j.ejor.2006.03.009}.
+
+\bibitem{Martins}
+G.~H.~A. Martins and R.~F. Dell, \emph{Solving the pallet loading problem},
+European J. Oper. Res. \textbf{184} (2008), 429--440.
+\href{https://doi.org/10.1016/j.ejor.2006.11.012}{doi:10.1016/j.ejor.2006.11.012}.
+
+\end{thebibliography}
+\end{document}

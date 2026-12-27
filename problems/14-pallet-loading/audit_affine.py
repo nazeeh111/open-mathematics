@@ -1,4 +1,4 @@
-"""Independent replay of the six affine certificates in the Lean sources.
+"""Independent replay of the affine certificates in the Lean sources.
 
 Read the literal H, V and S lists, not the Python marker schedules.
 The S entries are filled by the cyclic arrays of pallet.tex, Section 9.
@@ -13,7 +13,7 @@ from multiples import bounds, verify
 
 
 def records(moves, a):
-    module = {5: "FiveMoves", 7: "SevenMoves"}[moves]
+    module = {5: "FiveMoves", 7: "SevenMoves", "pair": "PairedExamples"}[moves]
     source = Path(__file__).with_name("lean").joinpath(module+".lean").read_text()
     body = re.search(rf"def series{a} : List Entry :=\s*\[(.*?)\]", source, re.S)[1]
     for item in body.splitlines():
@@ -58,10 +58,15 @@ def audit():
             (20, 6, 37, 153, 34249, 5661),
             (27, 6, 50, 209, 63087, 10450),
             (34, 6, 63, 265, 100661, 16695),
-            (41, 6, 76, 321, 146971, 24396)):
-        entries = list(records(5 if d0 == 5 else 7, a))
-        shape = len(entries), sum(row[0] == "S" for row in entries)
-        assert shape == ((37, 5) if d0 == 5 else (54, 6))
+            (41, 6, 76, 321, 146971, 24396),
+            (44, 10, 79, 259, 205075, 20461),
+            (47, 11, 86, 323, 306149, 27778)):
+        module, label, expected = {
+            5: (5, a, (37, 5)), 6: (7, a, (54, 6)),
+            10: ("pair", 5, (80, 10)), 11: ("pair", 6, (74, 10))
+        }[d0]
+        entries = list(records(module, label))
+        assert (len(entries), sum(row[0] == "S" for row in entries)) == expected
         for z in (0, 1, 43, 2**1024+1):
             b, n = (d0+z)*a+1, base+slope*z
             assert q*r*b == a*n+1

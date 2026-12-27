@@ -170,6 +170,24 @@ The extra height range in Section 5, the general parallel construction of Sectio
 
 Both files compile with warnings treated as errors. Their axiom reports list only `propext`, `Classical.choice` and `Quot.sound`. The two-band timetable and count formula, the hull and integer programming algorithms, implementation checks and running times are outside these Lean results.
 
+## Paired crossings
+
+[LayerCertificate](LayerCertificate.lean) proves the local rule of [Section 10](../paired-crossings.pdf). The hypotheses describe rectangles with individual packings, horizontal separation in each layer, reference heights and two checks between successive layers. At a common height $h$, a part extending above $h+1$ needs a continuation with the same horizontal interval. Any part above $h$ must miss each new interval starting at $h$. `Layers.sound` derives containment and separation for the combined list. When the sum is tight for area, `Layers.exact_count` proves both directions for real placements.
+
+[PairedExamples](PairedExamples.lean) uses [affine layouts](AffineLayout.lean) to verify two families separately. Let $d=d_0+z$, $b=da+1$ with $z$ a natural number. For every $n$, the original real placement of $n$ tiles of size $a\times b$ on $Qb\times Rb$ exists exactly when $n\le T$.
+
+| Theorem | $a$ | $d_0$ | $Q$ | $R$ | $T$ | Entries |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `PairedExamples.count5` | 44 | 10 | 79 | 259 | $205075+20461z$ | 80 |
+| `PairedExamples.count6` | 47 | 11 | 86 | 323 | $306149+27778z$ | 74 |
+
+Both closed record checks reduce in the kernel. The placement results use only `propext`, `Classical.choice` and `Quot.sound`. The arithmetic that constructs all the lists, the general height threshold and the running times have written proofs. To recheck the two files after `lake build`, run
+
+```sh
+lake env lean -j1 -DwarningAsError=true LayerCertificate.lean
+lake env lean -j1 -DwarningAsError=true PairedExamples.lean
+```
+
 ## Successive crossings
 
 [Section 10](../successive-crossings.pdf) gives a second construction for six families. Put $d=d_0+z$, $b=da+1$ with $z$ a natural number. On a pallet $Qb\times Rb$ the theorem in each row says that the original real placement exists exactly for counts up to $T$. The tile dimensions are $a,b$ in either order.
