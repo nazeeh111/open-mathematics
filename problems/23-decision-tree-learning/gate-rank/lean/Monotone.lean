@@ -49,3 +49,8 @@ import Monotone.WitnessPlay
 import Monotone.BoardCuts
 import Monotone.PointerGate
 import Monotone.Traffic
+import Monotone.Boundary
+import Monotone.Thinning
+import Monotone.Serial
+import Monotone.DownCut
+import Monotone.Race

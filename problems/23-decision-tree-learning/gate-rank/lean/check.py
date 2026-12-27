@@ -12,6 +12,15 @@ from tempfile import NamedTemporaryFile
 BASE = Path(__file__).resolve().parent
 FLAGS = ['lean', '-j1', '-DwarningAsError=true']
 CHANGES = {
+    'connected_charge': ('≤ Boundary.fee adj T A ∧', '< Boundary.fee adj T A ∧'),
+    'spent_boundary': ('≤ X.card :=', '< X.card :='),
+    'bounded_traces': ('≤ (2*b+j).choose b *', '< (2*b+j).choose b *'),
+    'late_entry': ('(s ∩ W n).card < y :=', '(s ∩ W n).card = y :='),
+    'inserted_costs': ('v n ≤ v 0', 'v n < v 0'),
+    'zero_counts': ('false a * Direction.count false', 'false a + Direction.count false'),
+    'serial_price': ('≤ Direction.count false u', '< Direction.count false u'),
+    'crossing_count': ('≤ 2^n * DownCut', '< 2^n * DownCut'),
+    'adaptive_event': ('≤ Race.value', '< Race.value'),
     'counted_directions': ('≤ t.leaves ^', '< t.leaves ^'),
     'control_cost': ('Port.Cover b L', 'Port.Cover (!b) L'),
     'two_bills': ('Direction.count true v) :=', 'Direction.count false v) :='),
@@ -108,7 +117,7 @@ def run(*args, data=None, good=True):
     p = subprocess.run([*FLAGS, *args], input=data, cwd=BASE, text=True,
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     if (p.returncode == 0) != good or re.search(r'panic|segmentation fault|stack overflow', p.stdout, re.I):
-        raise RuntimeError(f'bad exit or diagnostics in {args}\n{p.stdout[-3500:]}')
+        raise RuntimeError(f'bad exit or diagnostics in {args}\n{p.stdout}')
     return p.stdout
 
 
