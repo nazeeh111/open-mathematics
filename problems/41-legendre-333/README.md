@@ -70,6 +70,33 @@ pairs. With exactly one paired set rotating on just one of its cycles,
 the search tests 74,739,742 more sign pairs. Both implementations
 reject every pair in these lists at a shift divisible by nine.
 
+## Row centers and the sign tests
+
+[Row centers in the length-333 Legendre pair problem (PDF)](centers/paper.pdf) ·
+[LaTeX](centers/paper.tex) · [Source bundle](centers/arxiv.tar.gz) ·
+[Reproduction guide](centers/anc/README.md)
+
+A row’s center is its first moment divided by its sum, computed modulo
+37. Theorem 7.1 considers pairs with at most two such centers per word.
+If twelve row autocorrelations are unchanged under multiplication by 10
+modulo five, and five more have this property modulo sixteen, both
+words must have multiplier 10. The theorem leaves that common group
+open. Theorem 8.1 gives the two-block test above.
+
+Theorem 1.4 concerns a different condition. Each row must have the
+same autocorrelation as a sign row from a specified cubic character
+construction. Its own signs and its center can vary. Restricting just
+one word to at most three centers gives no solution in this family.
+After removing cases covered by the four-center test, the [two searches](centers/anc/assignments.py)
+produce 1,024,070,514 assignments. Exactly 6,112 pass all shifts
+divisible by nine. Every one of those pairs fails at least 252 of
+the 332 nonzero shifts. The [saved masks](centers/anc/three-lifts.json)
+recover the signs of all 6,112 pairs.
+
+For this construction the outstanding cases would need at least four
+centers per word and at least five in one of them, among other
+conditions. The general problem permits arbitrary row autocorrelations.
+
 ## An equivalent Hadamard problem
 
 A real Hadamard matrix of order 668 has a signed automorphism of order
@@ -521,7 +548,11 @@ The two-center review verified the rotation and placement arguments
 and highlighted the need to state the relative signs of both
 distances. The review of the two-block result checked the finite
 lists without their normalizations. The second public program now
-includes that calculation.
+includes that calculation. The cubic review reconstructed the
+residue orbits, checked the counts for the two choices of anchor,
+independently tested all 6,135 terminal pairs from the two center
+bounds and clarified the effect of reversing a single word on the
+combined list of increments.
 The [references and acknowledgments](paper/references.tex) distinguish
 prior mathematical results and searches, including the contributors to
 the original multiplier exclusions.
