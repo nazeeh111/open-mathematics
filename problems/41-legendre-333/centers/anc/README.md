@@ -176,3 +176,52 @@ fields are test inputs with their counts and the full list of
 terminal pairs. Each such pair gives the centers, the number of
 failed nonzero lags and eighteen masks. Here bit $j$ indicates a
 negative sign in column $j$ after the shift.
+
+## Allowing the 180 exceptional rows
+
+The one-word criterion also holds with the requirement on eight row
+autocorrelations taken modulo 16. Keep invariance of the whole
+autocorrelation over the integers. For any mixed use of moduli five
+and sixteen one may use sixteen throughout by the length-37 result.
+
+```sh
+python3 -B defects.py
+python3 -B defects.py --smoke
+python3 -B defects.py --full --workers 2
+```
+
+The default check recomputes the 72 error vectors from the supplied
+180 centered negative masks. It checks the disjoint ranges and the
+placement counts from the recorded multiplicities. The smoke test
+regenerates all 2,059 multisets up to field decimation, tests the
+first range with both solvers and includes an invariant word as a
+positive control. Full replay also regenerates the masks and both
+lists of 22,853 short words, checks the complete census of error
+patterns, and runs all 94 ranges with two different methods.
+
+The `sizes` field of `defects.json` counts the short words by numbers
+of entries of magnitude one and nine. The `types` field gives the
+multiset sizes and numbers of exceptional rows of absolute sum nine.
+Each multiset contributes its number of distinct orders at prescribed
+positions after symmetry and the corresponding count including choices
+of exceptional masks. The first six entries of a range key specify
+these two sizes and half-open intervals of short words and multisets.
+The next field gives the total number of eligible short words. Within
+each record the seven counts are
+
+1. placements of exceptional row errors
+2. placements with choices of exceptional masks before the center tests
+3. solutions of the first two moment equations with those errors
+4. the subset in which all centers are zero
+5. assignments through degree five
+6. assignments also passing the sixth-moment step
+7. complete sign words checked over the integers.
+
+All 46,826,840 terminal trials fail the required symmetry. In a
+degree-five assignment the nine labels are third moments for
+regular rows, or 37 plus a centered negative mask for exceptional
+rows. The digest uses the sorted records after reflecting at the
+first nonzero center when it exceeds 18. Each record contains a
+little-endian 16-bit word index, nine center bytes and nine
+little-endian 64-bit labels. The full check compares the two lists
+themselves as well as the recorded digest.

@@ -43,7 +43,7 @@ def field():
     assert {power(g, i * (order // 37)) for i in range(37)} == {
         FULL ^ (1 << j) for j in range(37)}
     counts = Counter()
-    fixed = set()
+    fixed, partial = set(), set()
     w = ONE
     for _ in range(order // 37):
         def c(j):
@@ -54,13 +54,16 @@ def field():
             if m == 2:  # even by the field condition
                 break
         counts[m] += 1
-        if not m:
+        if m in (0, 4):
             x = w if w.bit_count() <= 18 else w ^ FULL
             k = sum(i for i in range(37) if x >> i & 1)
             k = k * pow(x.bit_count(), -1, 37) % 37
             y = ((x >> k) | (x << (37 - k))) & FULL
-            assert all(((y >> j) ^ (y >> (10 * j % 37))) & 1 == 0 for j in range(37))
-            fixed.add(y)
+            if m == 4:
+                partial.add(y)
+            else:
+                assert all(((y >> j) ^ (y >> (10 * j % 37))) & 1 == 0 for j in range(37))
+                fixed.add(y)
         w = times(w, g)
     assert counts == {2: 442080, 0: 4095, 4: 180}
     assert len(fixed) == 4095
@@ -74,6 +77,8 @@ def field():
     assert any(a[i] != a[6 * i % 37] for i in range(37))
     c = ac(a)
     assert all(c[i] == c[6 * i % 37] for i in range(37))
+    assert len(partial) == 180
+    return partial
 
 
 def ac(x):

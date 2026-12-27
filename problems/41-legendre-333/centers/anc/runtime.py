@@ -28,11 +28,15 @@ def build(name):
             source = where / (name + '.cpp')
             stamp = digest(source.read_bytes())
             target = cache / (name + '-' + stamp[:16])
-            with tempfile.TemporaryDirectory(dir=cache) as d:
-                temp = Path(d) / name
+            with tempfile.NamedTemporaryFile(dir=cache, delete=False) as f:
+                temp = Path(f.name)
+            try:
                 subprocess.run([os.environ.get('CXX', 'c++'), '-std=c++17', '-O3',
                                 '-Wall', '-Wextra', str(source), '-o', str(temp)], check=True)
+                temp.chmod(0o700)
                 temp.replace(target)
+            finally:
+                temp.unlink(missing_ok=True)
             programs[name] = (target, stamp)
         return programs[name]
 
