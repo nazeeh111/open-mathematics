@@ -127,12 +127,28 @@ def test_equal(k, src, data, limit=None):
     return add(rows)
 
 
+def verify_equal(summary):
+    tables = json.loads((where/'equal.json').read_bytes())['tables']
+    assert len(summary) == len(tables) == 9
+    for row, tab in zip(summary, tables):
+        assert len(row) == 95 and all(type(x) is int and x >= 0 for x in row)
+        assert row[0] == tab['count']-1 and row[8:11] == [0, 0, 0]
+        assert sum(row[11:39]) == sum(row[39:67]) == row[3]
+        assert sum(row[67:]) == row[4] == sum(q*3**i for i, q in enumerate(row[11:39]))
+        assert row[5] == sum(q*3**i for i, q in enumerate(row[67:]))
+    assert add(summary)[:11] == [175480, 102206, 2615498, 2532999, 38932695,
+                                 1090157859, 2228865, 116399, 0, 0, 0]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--slopes', action='store_true', help='test all nine tables for equal slopes')
+    ap.add_argument('--equal', action='store_true', help='test every nonzero equal slope on signs')
     ap.add_argument('--workers', type=int, default=1)
     args = ap.parse_args()
     expect = json.loads((where/'equal.json').read_bytes())
+    summary = json.loads((where/'equal-lifts.json').read_bytes())
+    verify_equal(summary)
     src = run('classify')
     assert check_input(src) == expect['profiles']
     assert profile_data(run('equal', -1), run('check_lifts', -1, 0, 0, 0, 'unused')) == expect['short']
@@ -142,15 +158,19 @@ def main():
         q = equal_data(k, data, run('check_equal', k, data=src))
         assert q == expect['tables'][k]
         print('Equal slopes', k, q['count'], flush=True)
-        if not k:
+        if args.equal:
+            result = test_equal(k, src, data)
+            assert result == summary[k]
+            print('Sign lifts', k, result[:11], flush=True)
+        elif not k:
             p = test_equal(k, src, data, 1000)
             assert p[:10] == [999, 586, 22206, 21631, 289287, 8103105, 10973, 253, 0, 0]
             print('First sign range', p[:10], flush=True)
         return q['count']
 
     with ThreadPoolExecutor(args.workers) as pool:
-        total = sum(pool.map(one, range(9 if args.slopes else 1)))
-    assert total == (175489 if args.slopes else 19167)
+        total = sum(pool.map(one, range(9 if args.slopes or args.equal else 1)))
+    assert total == (175489 if args.slopes or args.equal else 19167)
 
 
 if __name__ == '__main__':

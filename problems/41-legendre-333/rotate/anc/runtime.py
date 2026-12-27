@@ -22,12 +22,17 @@ def digest(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
+def version(name):
+    source = where / (name + '.cpp')
+    headers = sorted(where.glob('*.hpp'))
+    return digest(source.read_bytes()+b''.join(f.name.encode()+f.read_bytes() for f in headers))
+
+
 def build(name):
     with lock:
         if name not in programs:
             source = where / (name + '.cpp')
-            headers = sorted(where.glob('*.hpp'))
-            stamp = digest(source.read_bytes()+b''.join(f.name.encode()+f.read_bytes() for f in headers))
+            stamp = version(name)
             target = cache / (name + '-' + stamp[:16])
             with tempfile.NamedTemporaryFile(dir=cache, delete=False) as f:
                 temp = Path(f.name)
@@ -43,11 +48,13 @@ def build(name):
 
 
 def run(name, *args, data=''):
-    binary, stamp = build(name)
+    stamp = version(name)
     inputs = [digest(Path(v).read_bytes()) if isinstance(v,Path) else v for v in args]
     tag = digest(json.dumps([name, stamp, inputs, data]).encode())
     dst = cache / (name + '-' + tag + '.out')
     if not dst.exists():
+        binary, current = build(name)
+        assert stamp == current
         r = subprocess.run([binary, *map(str, args)], input=data.encode(), capture_output=True)
         if r.returncode:
             raise RuntimeError((name, args, r.returncode, r.stdout[-600:], r.stderr[-600:]))

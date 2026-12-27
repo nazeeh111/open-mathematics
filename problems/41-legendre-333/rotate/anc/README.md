@@ -10,7 +10,9 @@ either symmetry for the original words.
 
 Run `python3 -B phase.py` for a test of the first table and the
 first 1,000 slope records, or `python3 -B phase.py --slopes` for
-all nine tables of equal slopes and the same sign sample. Use Python
+all nine tables of equal slopes and the same sign sample. Run
+`python3 -B phase.py --equal` for all 180 nonzero-slope sign ranges
+including the nonzero records in the first sample. Use Python
 3.10 or newer with C++17. Set `CXX` to choose the compiler,
 `LIFT_CACHE` to a persistent local directory to keep verified
 intermediate results and `--workers N` for concurrent tables.
@@ -44,8 +46,27 @@ source and header digests and a checksum of the result.
   lag divisible by nine. A survivor would be tested at every lag
   and its masks emitted for the separate integer check.
 * `opposite.cpp`, `check_opposite.cpp` and `opposite_lifts.cpp`
-  extend the calculation to opposite slopes. These searches and
-  the remaining sign ranges are separate from the sample.
+  extend the calculation to opposite slopes. These searches are
+  separate from the equal-slope calculation.
 
-This is a conditional calculation. Even a complete negative test on
-these tables would leave general sign words outside its scope.
+## Equal slopes
+
+Both methods agree on all 180 intervals. Of 175,480 nonzero slopes,
+102,206 have at least one compatible length-nine profile. The
+2,615,498 systems leave 2,532,999 consistent systems. There are
+38,932,695 assignments of the even part, then 1,090,157,859 choices
+after including the odd part. The integer row sums leave 2,228,865
+pairs of sign words, of which 116,399 have the same offsets on
+opposite triples. Every pair fails a lag divisible by nine.
+
+In `equal-lifts.json`, each table has the seven preceding counts,
+the count with equal offsets, the counts passing first coordinate
+zero and all lags, and the count of unhandled systems, which must
+be zero. The last 84 numbers form three nullity histograms of
+length 28, for the even system, the initial odd system, and the odd
+system after the even part has been assigned. Rerun the full command
+to establish coverage. A table of totals cannot do this by itself.
+
+This calculation does not cover slope zero on every orbit, which
+gives the common multiplier 10. It also leaves other rotations,
+non-affine changes and general projections outside its scope.
