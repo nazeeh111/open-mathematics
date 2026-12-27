@@ -1,7 +1,7 @@
 """Phase transfers when both walls are multiples of the long tile side.
 
-See long-multiples.tex, horizontal-ranks.tex, successive-crossings.tex
-and paired-crossings.tex.
+See long-multiples.tex, horizontal-ranks.tex, successive-crossings.tex,
+paired-crossings.tex and staggered-grids.tex.
 Tile coordinates are in normalized units, with the original pallet axes. Tile indices start at zero.
 """
 from dataclasses import dataclass
@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from cyclic import Grid, normalized
 from one_change import bounds as one_change
 from paired_crossings import Pair, applies as pair_applies
+from staggered_grids import Enlarged, Staggered, can_enlarge
 
 
 def _single(i, x, y, w, h, columns):
@@ -612,6 +613,12 @@ class Plan:
         """Return the indexed part and its width and height."""
         a, d, s, t = self.a, self.d, self.s, self.t
         b = d*a+1
+        if self.mode == "staggered":
+            step = Staggered(a, d, t, s, self.k)
+            return step, step.width, step.height
+        if self.mode == "enlarged":
+            step = Enlarged(a, d, s, t)
+            return step, step.width, step.height
         if self.mode == "stair":
             step = _Stair(a, d, s, t, min(s*t//a, self.k))
             return step, (step.k*a+s)*b, step.height
@@ -721,8 +728,16 @@ def bounds(A, B, u, v):
                     return top, Plan(a, d, S, T, K, L, "paired", flip)
         if not any(_possible(K, L, S, T, a, d, m) for K, L, S, T, _ in orders):
             top -= 1
-    elif e*b < min(s*t, (a-s)*(a-t)) or k == l == 1:
-        top -= 1
+    else:
+        for K, L, S, T, flip in orders:
+            if e and K >= L and m <= e*min(d, (K-1)*L+1):
+                return top, Plan(a, d, S, T, K, L, "staggered", flip)
+            if can_enlarge(a, d, S, T, e) and e*L >= a-T:
+                return top, Plan(a, d, S, T, K, L, "enlarged", flip)
+        if (e*b < min(s*t, (a-s)*(a-t)) or k == l == 1
+                or any(K == 1 and e < a-S and e*L < m and max(e, 2*e-2)*L < a-T
+                       for K, L, S, T, _ in orders)):
+            top -= 1
     return top, plan
 
 
