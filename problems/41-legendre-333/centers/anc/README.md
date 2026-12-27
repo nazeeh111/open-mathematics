@@ -120,3 +120,59 @@ The two block programs agree on the entire histogram in each case.
   compressions, and the number of solutions. The remaining entries
   count translations by the number of correct lags in the 111
   representatives with first coordinate 1, 2 or 4.
+
+## Independent row centers
+
+Use the cubic autocorrelation condition in the preceding section. For each
+of the two profiles, the joint moment equations of orders one and two
+modulo 37 give a finite set of centers. The following statements count
+representatives after fixing the center at the first row of each word
+and one common nonzero scale.
+
+* With at most four distinct centers in each word there are 877 and
+  914 representatives, respectively. Each count includes the zero
+  vector treated by the centered search.
+* With at most three centers in a specified word and arbitrary centers
+  in the other, the four counts are 106,299, 105,783, 105,891 and
+  105,525, ordered by profile and then by specified word. Together they
+  contribute 423,450 cases beyond the preceding lists.
+
+Run `python3 -B locations.py` to check the four-center lists and
+recorded overlap counts. The option `--smoke` also checks one interval
+from each of two methods for the three-center lists. Use
+`python3 -B locations.py --full --workers 2` for both enumerations
+in both cases. The second method for four centers tests all
+336,687,481 scalings on its second side, including the single zero
+case. The two methods for the other lists use different orders.
+Each comparison is on the complete sorted 18-tuples. In
+`locations.json`, each list description has a count, SHA-256 of
+the concatenated sorted tuples (one byte per entry) and counts
+by both numbers of distinct centers.
+
+### Sign assignments with four centers
+
+For the 1,789 nonzero four-center cases, the next three moments give
+twelve independent equations on eighteen third moments. The two
+sign searches agree on the counts and on the 23 pairs passing
+every nonprincipal lag divisible by nine. Each pair fails at least
+268 of the 332 nonzero lags.
+
+Run `python3 -B assignments.py` to check the 23 sign pairs by direct
+integer products and independently by negative-support intersections.
+Add `--smoke` for small batches from both sign searches, or
+`--full --workers 2` for both searches on the complete four-center
+lists in `locations.json`. Use the full locations test above to
+check their completeness.
+
+In `four-lifts.json` each record gives the profile, a null side field,
+the number of nonzero cases, a digest of their sorted centers and
+a digest including the three counts per case. The latter uses the
+18 center bytes followed by three little-endian 64-bit unsigned
+integers for each case in order. The three counts are the accepted
+third-moment tuples, their sign assignments, and the pairs passing
+the within-row lag tests. The next field gives the total number of
+free assignments and the sums of these three counts. The final two
+fields are test inputs with their counts and the full list of
+terminal pairs. Each such pair gives the centers, the number of
+failed nonzero lags and eighteen masks. Here bit $j$ indicates a
+negative sign in column $j$ after the shift.
