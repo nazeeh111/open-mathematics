@@ -66,6 +66,8 @@ def criteria():
 
 def gain():
     py('gain/check_powers.py')
+    py('gain/check_extrapolation.py',*(f'certificates/frames/{stem}.json'
+                                       for stem in ('m4','m5-refined','m6')))
     py('gain/check_frames.py',*(f'certificates/frames/{stem}.json'
                                 for stem in ('m4','m5-refined','m6')))
 

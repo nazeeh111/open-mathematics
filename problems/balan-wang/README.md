@@ -12,7 +12,7 @@ Full spark means every $m$-row block is invertible. The maximum exists by compac
 The [unrestricted power bound](gain.pdf) and [two-circle construction](elliptic.pdf) give
 
 $$
- \Omega_m=O(m^{-2-1/100000}), \qquad
+ \Omega_m=O(m^{-2-1/32000}), \qquad
  \liminf_{m\to\infty}\Omega_m^{1/m}\ \ge\ \beta_{\rm grid}>0.4784266948571 .
 $$
 
@@ -22,7 +22,7 @@ The lower examples exist in every dimension and can be chosen exactly tight. The
 
 | Preprint | Result | Files |
 | --- | --- | --- |
-| [A power improvement in deterministic instability at the real phase retrieval threshold](gain.pdf) | Every design has a block with least singular value $O(m^{-2-1/100000})$. Complementary frames give the same law under reciprocal determinant sampling. The new exponent also bounds the spectrum of every block. | [LaTeX](gain.tex) · [Archive](gain-arxiv.tar.gz) · [Checks](gain/) |
+| [A power improvement in deterministic instability at the real phase retrieval threshold](gain.pdf) | Every design has a block with least singular value $O(m^{-2-1/32000})$. The bound for maximum-coordinate errors is $O(m^{-5/2-1/32000})$. Complementary frames also give an extrapolation bound and a restriction on the spectrum of every block. | [LaTeX](gain.tex) · [Archive](gain-arxiv.tar.gz) · [Checks](gain/) |
 | [An inverse-square bound for real phase retrieval at the injectivity threshold](paper.pdf) | Every deterministic design obeys the polynomial upper bound. A planar strip construction disproves the separate fixed-surplus conjecture at three extra rows. | [LaTeX](paper.tex) · [Source archive](paper-arxiv.tar.gz) |
 | [Real phase retrieval on the two circles of an elliptic curve](elliptic.pdf) | Optimized limiting base for two equally spaced grids with variable populations. Explicit rational parameters reach the certified interval even under exact tightness. | [LaTeX](elliptic.tex) · [Archive](elliptic-arxiv.tar.gz) · [Programs](elliptic/) |
 | [Worst Fourier row sets and optimal stability on the positive Grassmannian](positive.pdf) | Sharp asymptotics with leading constants on the positive sign class. Exact unrestricted solution for two extra rows, including $m=3,n=5$. | [LaTeX](positive.tex) · [Archive](positive-arxiv.tar.gz) |
@@ -40,19 +40,27 @@ The lower examples exist in every dimension and can be chosen exactly tight. The
 | [Certified frame design and small-noise risk in real phase retrieval](designs.pdf) | Exactly tight designs beat every cyclic column space at $m=4,5,6,8,10$. The risk expansion distinguishes average reconstruction error from the worst-case guarantee. | [LaTeX](designs.tex) · [Archive](designs-arxiv.tar.gz) · [Programs](design/) |
 | [Sharp error bounds for recovery up to sign with unknown noise](recovery.pdf) | A noise-independent decoder attains the small-noise minimax error. An exact spectral formula gives the worst amplification of clipped global least squares. | [LaTeX](recovery.tex) · [Archive](recovery-arxiv.tar.gz) · [Decoder](decoder/) |
 
-These are unrefereed results. The [verification record](verification.md) gives the scope of the proofs and checks, including contributions. The [reproduction guide](reproduce.md) covers the optimizers, integer and interval checkers, simulations, Lean build and extracted-source PDF builds. [Lean 4](lean/) checks the unrestricted inverse-square order, the equality of the amplitude and block bounds, the row deletion and complementary sampling identities, preservation of a lower bound under a specified signal lift, the Euclidean and cube exchange sign rules and the uniform Euclidean recovery and minimax inequalities.
+These are unrefereed results. The [verification record](verification.md) gives the scope of the proofs and checks, including contributions. The [reproduction guide](reproduce.md) covers the optimizers, integer and interval checkers, simulations, Lean build and extracted-source PDF builds. [Lean 4](lean/) checks the unrestricted inverse-square order, the equality of the amplitude and block bounds for Euclidean and maximum norms, the row deletion and complementary sampling identities, preservation of a lower bound under a specified signal lift, the Euclidean and cube exchange sign rules and the uniform Euclidean recovery and minimax inequalities.
 
 The improved exponent is proved in the manuscript. Its counting and geometric estimates remain outside the formalization.
 
 ## Deterministic bounds
 
-The [power bound](gain.pdf) holds for arbitrary real arrays. With $\epsilon=1/100000$, $n>m$ and $d=\min(m,n-m)$ it gives
+The [power bound](gain.pdf) holds for arbitrary real arrays. With $\epsilon=1/32000$, $n>m$ and $d=\min(m,n-m)$ it gives
 
 $$
  \omega(A)\le C\frac{\|A\|_F}{\sqrt n}\,m^{-1/2}d^{-3/2-\epsilon}.
 $$
 
-Here $\|A\|_F/\sqrt n$ is the root mean square row length. At the critical count the bound rules out a fixed positive multiple of $m^{-2}$ along any unbounded sequence with row lengths at most one. The proof compares reciprocal volumes before and after passing to the orthogonal complement. Under a putative large lower bound this controls the mass of nearly dependent tuples in eight-dimensional projections. Close pairs then force a change in the count of rows in a thin slab that is incompatible with a sixth moment bound. The [finite checks](gain/) test the powers and the complementary identities separately.
+Here $\|A\|_F/\sqrt n$ is the root mean square row length. At the critical count the bound rules out a fixed positive multiple of $m^{-2}$ along any unbounded sequence with row lengths at most one. The proof compares reciprocal volumes before and after passing to the orthogonal complement. Under a putative large lower bound this controls the mass of nearly dependent tuples in fourteen-dimensional projections. Close pairs then force a change in the count of rows in a thin slab that is incompatible with a twelfth moment bound. The [finite checks](gain/) test the powers and the complementary identities separately.
+
+A stronger statement [controls the omitted readings](gain.pdf#page=2). For every full-spark array with $m$ columns and $m+b$ rows, where $m,b\ge2$, there is a signal whose data on some $m$ rows are signs, with
+
+$$
+  \sum_{j\notin B}|(Ax)_j|\ge c\,m b\max(m,b,\min(m,b)^{1+\epsilon}).
+$$
+
+This statement is invariant under any invertible change of column coordinates. It holds without a bound on row lengths. At criticality it forces some absolute ratio of adjacent maximal minors to be at least $c m^{1+\epsilon}$. The open conjecture would force an exponential ratio.
 
 In increasing order, the singular values of **every** $m$-row block at the critical count satisfy
 
@@ -60,7 +68,7 @@ $$
   \sigma_j(A_B)\ge c\,j^{2+\epsilon}\omega(A).
 $$
 
-[Section 8](gain.pdf#page=10) transfers any universal bound at smaller ranks to an estimate on this spectrum. Exponential growth in $j$ relative to $\omega(A)$ would be equivalent to the conjecture.
+[Section 9](gain.pdf#page=12) transfers any universal bound at smaller ranks to an estimate on this spectrum. Exponential growth in $j$ relative to $\omega(A)$ would be equivalent to the conjecture.
 
 ### Earlier estimates and tests
 
@@ -117,7 +125,7 @@ At $n=2m$ and $n=2m+1$, [near-square erasure bounds](near.pdf) give deterministi
 
 For $n=2m-1$ let $\tau_\infty=\min_{|B|=m,\ \|u\|_2=1}\|A_Bu\|_\infty$. This is the exact lower Lipschitz constant for amplitudes in the maximum norm. It also equals the smallest maximum Euclidean row change that destroys injectivity. For unit rows constrained to stay unit, the smallest maximum rotation angle is $\arcsin\tau_\infty$.
 
-The exchange bound gives $\tau_\infty\le C m^{-5/2}$ for every design under the row budget. The inequalities $\omega/\sqrt m\le\tau_\infty\le\omega$ make the universal exponential question equivalent for the two criteria. A worst block for either criterion has a simple test. The coordinates of every exterior row in the block basis must have the same sign pattern up to overall reversal. For the maximum norm only one corner per surviving block is needed.
+The [power estimate](gain.pdf) gives $\tau_\infty\le C m^{-5/2-1/32000}$ for every design under the row budget. The inequalities $\omega/\sqrt m\le\tau_\infty\le\omega$ make the universal exponential question equivalent for the two criteria. A worst block for either criterion has a simple test. The coordinates of every exterior row in the block basis must have the same sign pattern up to overall reversal. For the maximum norm only one corner per surviving block is needed.
 
 One [noise-independent decoder](radius.pdf) guarantees error at most $\|e\|_\infty/\tau_\infty$ when $\|e\|_\infty<c\|x\|_2$. One may take $c=\tau_\infty/2$ in dimensions two through four and $c=\tau_\infty^2/(1+2\tau_\infty)$ for larger dimensions. Dimension-five examples rule out a uniformly larger order than $\tau_\infty^2$ for that error multiplier. A [rational implementation and separate checker](radius/) cover dimensions two through four with an explicit rounding allowance.
 

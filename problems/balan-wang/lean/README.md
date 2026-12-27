@@ -13,9 +13,10 @@ lake env lean Restoration.lean
 lake env lean Restrictions.lean
 lake env lean PowerMoments.lean
 lake env lean Complement.lean
+lake env lean MeanExchange.lean
 ```
 
-The cache command is optional if dependencies are already built. The default target contains all 35 local modules. The entry points print their axioms. The reported build uses only `propext`, `Classical.choice` and `Quot.sound`. No custom axioms or admissions are needed.
+The cache command is optional if dependencies are already built. The default target contains all 36 local modules. The entry points print their axioms. The reported build uses only `propext`, `Classical.choice` and `Quot.sound`. No custom axioms or admissions are needed.
 
 ## Statements
 
@@ -31,13 +32,15 @@ It expresses a **squared** lower bound. For $a\ge0$ this is equivalent in ordina
 | Entry point | What it checks |
 | --- | --- |
 | [CriticalFrames.amplitude_iff](Amplitudes.lean) | The same admissible constants for the square blocks and for the amplitude map with squared distance $\min(s(x-z),s(x+z))$. Real linear functionals, no rank assumption. |
+| [CriticalFrames.maximum_amplitude_iff](MeanExchange.lean) | Exact equivalence for the largest absolute sensor error, stated using the existence of a coordinate attaining the lower bound. No rank assumption. |
 | [CriticalFrames.Geometry.inverse_square](InverseSquare.lean) | For every $m\ge2$, unit-bounded rows and any such $a$, one has $a m^4\le160000^2$. The same file gives the direct amplitude version. |
 | [Stable.exchange_sign, euclidean_sign and cube_corner](Exchanges.lean) | For any row count, the sign factorization at an extremal block follows from inequalities for single row exchanges. These hold at a Euclidean worst block. For the cube, every datum on the block is saturated and the signs agree with the exterior coefficients up to reversal. |
 | [CriticalFrames.Geometry.Stable.exchange_trace](ExchangeTrace.lean) | For any positive common squared lower bound $t$ and $0<m<n$, the sum of squared dual lengths on each square block satisfies $t\sum_i\|d_i\|^2\le 2-1/m$. This uses an exterior row and all its replacements, without a row length constraint. |
 | [CriticalFrames.Geometry.Stable.distance_deletion](Restoration.lean) | Squared distances to the span of the other rows increase on deleting another row. The product identity for both orders of deletion gives a bound on a pivot that restores another distance. The file also bounds the number of restorations between two separated thresholds. The probability limits and moment representation in the [projection paper](../crowding.pdf) are written proofs. |
 | [CriticalFrames.Geometry.Stable.deletion_moments](PowerMoments.lean) | For any positive multiplicative function on positive inputs, the weighted sums over all row deletions equal the two stated multiples of the lower-level mass. Taking the function on squared lengths to be the power $b/2$ gives the two unnormalized moments of a deleted distance under power weighting. The projection trace is proved from tightness. |
 | [Complementary.stable_iff and Complementary.dual_mean](Complement.lean) | Two positive-dimensional Parseval arrays whose row Gram matrices sum to the identity have the same positive squared lower bounds on their square blocks, assuming their dimensions sum to the row count. For every test function on row sets the normalized reciprocal-volume averages agree after complementation. |
-| [CrossOrthogonal.exchange, CrossOrthogonal.cancel and Complementary.distance_comparison](Complement.lean) | The signed chart identity for complementary blocks, the cancellation of the four squared evaluations, and the resulting lower ratio bound when the four inequalities hold. The [power gain](../gain.pdf) uses additional geometric and analytic estimates in the written proof. |
+| [CrossOrthogonal.exchange, CrossOrthogonal.cancel and Complementary.distance_comparison](Complement.lean) | The signed chart identity for complementary blocks, the cancellation of the four squared evaluations, and the resulting lower ratio bound when the four inequalities hold. These comparisons use squared Euclidean row volumes. |
+| [Stable.mean_exchange, CrossOrthogonal.mean_cancel and mean_comparison](MeanExchange.lean) | The coefficient identity and cancellation for ratios to the mean absolute maximal minor over all one-row extensions, as used in the [power bound](../gain.pdf). The angular and slab estimates are written proofs. |
 | [CriticalFrames.Geometry.Stable.restrictsTo](Restrictions.lean) | A uniform squared lower bound for the original square blocks survives projecting off selected rows and dropping further measurements, when both arrays have orthonormal columns. The proof assumes a lift of each new signal to an old one with the specified evaluations. It does not construct a whitening map or formalize the random model in [the volume paper](../volumes.pdf). |
 | [CriticalFrames.Geometry.Extension.one_point](OnePoint.lean) | A one-point Euclidean Lipschitz extension with arbitrary index type, proved from a finite variance argument and compactness. |
 | [CriticalFrames.Geometry.Recovery.sharp](SharpRecovery.lean) | A single choice of decoder for every datum under a squared lower inequality into finite-dimensional Euclidean space. The sufficient condition is $3s(e)<a s(x)$. The same file specializes to amplitudes. |

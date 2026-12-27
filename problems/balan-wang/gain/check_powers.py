@@ -1,67 +1,64 @@
-"""Check the exponent bookkeeping for the eight-dimensional slab argument.
+"""Exact exponent arithmetic for the extrapolation theorem.
 
-All entries are exponents of K and all comparisons are between powers.
-Constants do not enter this calculation. It is not a checker of the
-geometric inequalities or of the asymptotic theorem.
+The program checks the stated numerical implications. It takes the
+geometric estimates as inputs and makes no finite threshold claim.
 """
 
 from fractions import Fraction as F
 
 
-def require(p, msg):
-    if not p:
-        raise ValueError(msg)
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
 
 
-def verify(m=90000, angular=-450, product=270, narrow=300, first=4500, wide=40000):
-    require(
-        all(type(x) is int for x in [m, angular, product, narrow, first, wide]),
-        "integer exponents",
-    )
-    require(0 < m < 100000 and angular < 0 < product, "hypothesis and angular range")
-    require(0 < narrow < first < wide and 2 * wide < m, "window ordering")
-    cutoff = -8
-    far = -11
-    # The counting estimates and the cost of omissions.
-    short = max(F(10), F(7), F(10 + 7, 2) + 2)
-    require(short <= 12, "seven-row change of measure")
-    omitted = 12 - F(m, 96)
-    error = max(12 - 3 * narrow, omitted)
-    upper = error - 8 * cutoff - 6 * far
-    require(7 + cutoff < 0, "conditioning of the seven original rows")
-    require(F(7 * 10 + upper, 8) < 0 and 10 + far < 0, "irregular or sparse lists")
-    require(
-        0 < first + far and 0 < wide + far and -narrow < far,
-        "absolute count thresholds",
-    )
+def verify(
+    m=31000,
+    first=800,
+    wide=15000,
+    narrow=290,
+    angular=-650,
+    product=690,
+    truncation=-14000,
+    cutoff=-14,
+    far=-14,
+):
+    numbers = (m, first, wide, narrow, angular, product, truncation, cutoff, far)
+    require(all(type(z) is int for z in numbers), "integer exponents")
+    require(0 < m < 32000, "absorb the logarithm")
+    require(0 < narrow < first < wide < m and angular < 0 < product, "scale ordering")
+    require(truncation < cutoff < -13 and far < -13, "conditioning and eligible lists")
+    # P = S1/S14 <= C K^13, S0/S1 <= C K^2.
+    density = 2 * (wide - m - truncation)
+    singular = F(truncation, 8)
+    moment = 5 + max(-6 * narrow, density, singular)
+    upper = moment - 14 * cutoff - 12 * far  # after removing P
+    require(density < 0 and 13 * 15 + 13 + upper < 0, "discarded irregular tuples")
+    require(first + far > 0 and narrow + far > 0, "absolute count thresholds")
     require(first - m - 2 * cutoff < min(angular, cutoff), "auxiliary projection")
-    require(first + F(m, 3) < wide and wide - m < cutoff, "changed normal")
-    pairs = angular - 10
-    require(10 - first < pairs and omitted < pairs, "diagonal or singular lists")
-    deletion = pairs - 7
-    loss = 14 - 2 * product
+    require(first - truncation < wide and wide - m < cutoff, "changed normal")
+    pairs = angular - 13
+    omitted = 13 + 5 + singular
+    require(13 - first < pairs and omitted < pairs, "diagonal or singular tuples")
+    deletion = pairs - 13
+    loss = 13 - product
     require(loss < deletion, "coefficient cutoff")
     hole = cutoff - angular - F(product, 2)
-    require(hole > narrow, "hole too short")
-    lower = deletion - product
-    require(upper < lower, "two probability estimates compatible")
-    return dict(
-        zip(
-            (
-                "short",
-                "omitted",
-                "pairs",
-                "deletion",
-                "loss",
-                "hole",
-                "lower",
-                "upper",
-                "margin",
-            ),
-            (short, omitted, pairs, deletion, loss, hole, lower, upper, lower - upper),
-            strict=True,
-        )
-    )
+    require(hole > narrow, "hole too narrow")
+    lower = deletion - product  # also after removing P
+    require(lower > upper, "probabilities compatible")
+    return {
+        "density": density,
+        "singular": singular,
+        "omitted": omitted,
+        "pairs": pairs,
+        "deletion": deletion,
+        "loss": loss,
+        "hole": hole,
+        "lower": lower,
+        "upper": upper,
+        "margin": lower - upper,
+    }
 
 
 if __name__ == "__main__":

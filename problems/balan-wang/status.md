@@ -18,6 +18,8 @@ A later pass on the same day covered 29 tips with [main at a837b93](https://gith
 
 On 27 December the 30 tips matched a fresh remote listing, with [main at 6ca817b](https://github.com/nazeeh111/open-mathematics/tree/6ca817b620a9f550b65b37f31772d2b95b418824). Searching 8,447 distinct source and text blobs located our results and their index entries, with other matches concerning different questions. Issue 10116 remained open with zero comments and PR 10117 remained a draft.
 
+A second listing on 27 December matched all 30 local remote-tracking tips, with [main at ed4487a](https://github.com/nazeeh111/open-mathematics/tree/ed4487aa2e5a26f91e7796e84565c10f8fad1338). The scan covered 8,763 distinct text and source blobs. Matches outside the study and its indices concerned other problems.
+
 No proof meeting the unrestricted statement was located in these checks. A search cannot exclude unpublished work or other formulations missed by indexing.
 
 ## Which random results apply
@@ -33,7 +35,7 @@ Our [Gaussian perturbation theorem](smoothing.pdf) permits a prescribed real cen
 For the maximum $\Omega_m$ at unit maximum row norm the [new estimate](gain.pdf) gives
 
 $$
- \liminf_{m\to\infty}\frac{-\log\Omega_m}{\log m}\ \ge\ 2+\frac1{100000}.
+ \liminf_{m\to\infty}\frac{-\log\Omega_m}{\log m}\ \ge\ 2+\frac1{32000}.
 $$
 
 The desired denominator is $m$, with a strictly positive limit inferior. The all-dimension [two-circle examples](elliptic.pdf) require any universal exponential base to exceed $0.4784266948571$.
@@ -62,19 +64,27 @@ $$
  t_{2m-1,m-1,m}=-\frac{s_m^2}{1-s_m^2}.
 $$
 
-Indeed $I-(1-t)QQ^\top$ is positive semidefinite on every $(m-1)$-coordinate restriction exactly when $(1-t)(1-\omega(Q)^2)\le1$ for $t<0$. Thus the requested exponential bound is equivalent to exponential decay of the **absolute value** of this parameter. The [comparison paper](criteria.pdf) gives $O(m^{-4})$ for the absolute value and determines $t_{7,3,4}=t_{7,4,3}$ to be between $-0.019324812259$ and $-0.019324812258$. The new estimate improves the asymptotic bound on $|t_{2m-1,m-1,m}|$ to $O(m^{-4-1/50000})$. The GTZ problem treated by Acevedo and coauthors seeks a good restriction for every subspace. It has a different order of quantifiers.
+Indeed $I-(1-t)QQ^\top$ is positive semidefinite on every $(m-1)$-coordinate restriction exactly when $(1-t)(1-\omega(Q)^2)\le1$ for $t<0$. Thus the requested exponential bound is equivalent to exponential decay of the **absolute value** of this parameter. The [comparison paper](criteria.pdf) gives $O(m^{-4})$ for the absolute value and determines $t_{7,3,4}=t_{7,4,3}$ to be between $-0.019324812259$ and $-0.019324812258$. The new estimate improves the asymptotic bound on $|t_{2m-1,m-1,m}|$ to $O(m^{-4-1/16000})$. The GTZ problem treated by Acevedo and coauthors seeks a good restriction for every subspace. It has a different order of quantifiers.
 
 ### What single row changes determine
 
 For any norm on the data invariant under sign changes and permutations, a block locally maximizing the inverse norm must have the sign property in the [exchange theorem](exchange.pdf). Its exterior coefficient matrix has a sign pattern of rank one. For the maximum norm this gives one candidate corner up to sign, and the maximum of the vector relaxation over blocks is exact. For ordered positive maximal minors this leaves only intervals. For an unrestricted design there can still be many candidate blocks. The sign rule supplies no exponential lower bound on any coefficient magnitude.
 
-At the critical count the optimal lower Lipschitz constant in the data maximum norm satisfies $\omega/\sqrt m\le\tau_\infty\le\omega$. The universal $\tau_\infty=O(m^{-5/2})$ recovers the inverse-square bound for $\omega$. With $\epsilon=1/100000$, the [spectral transfer](gain.pdf#page=10) gives $\sigma_j(A_B)\ge c j^{2+\epsilon}\omega(A)$, in increasing order, and hence $|\det A_B|\ge c^m(m!)^{2+\epsilon}\omega(A)^m$. Even a minor of magnitude $\exp(-Cm)$ gives only a polynomial conclusion by this inequality. Neither a fixed-dimensional optimizer nor the [change of noise threshold](radius.pdf) supplies the missing asymptotic step.
+At the critical count the optimal lower Lipschitz constant in the data maximum norm satisfies $\omega/\sqrt m\le\tau_\infty\le\omega$. The new universal $\tau_\infty=O(m^{-5/2-1/32000})$ implies the improvement for $\omega$. With $\epsilon=1/32000$, the [spectral transfer](gain.pdf#page=12) gives $\sigma_j(A_B)\ge c j^{2+\epsilon}\omega(A)$, in increasing order, and hence $|\det A_B|\ge c^m(m!)^{2+\epsilon}\omega(A)^m$. Even a minor of magnitude $\exp(-Cm)$ gives only a polynomial conclusion by this inequality. Neither a fixed-dimensional optimizer nor the [change of noise threshold](radius.pdf) supplies the missing asymptotic step.
 
 ### Where the arguments stop
 
-The [power improvement](gain.pdf) uses more than projected angles. Sampling square blocks with weights $1/|\det|$ commutes with passing from orthonormal columns to their orthogonal complement. Four row evaluations then compare two distances in the same block. The resulting bound on the mass of nearly dependent projected tuples lets a sixth moment estimate distinguish counts at two widths in dimension eight. Short angular gaps would produce too many regions missing the marked rows at the narrower width. The [exact arithmetic](gain/) gives a lower bound of order $K^{-737}$ and an upper bound of order $K^{-758}$ on the measure of these regions under the contradiction hypothesis, with $K=m^{1/90000}$.
+The [power improvement](gain.pdf) uses more than projected angles. Write $\mathcal R(A)$ for the largest sum of absolute omitted readings when the data on a basis are signs. For $d$ columns and $d+e$ rows of any length in full spark, $d,e\ge2$, put $m=\min(d,e)$. Then
 
-The loss in the angular estimate depends on the worst inverse norm. Allowing exponential growth there overwhelms the power saving for configurations of a fixed number of labels. The proof supplies neither the required linear lower bound on $\log\kappa$ nor a subexponential example. The following earlier approaches explain some of the difficulties. Conditions that assumed the inverse-square order concern a hypothesis now excluded by the new theorem.
+$$
+ de\kappa(A)\ \ge\ \mathcal R(A)\ \ge\ c\,de\max(d,e,m^{1+1/32000}).
+$$
+
+Here $\kappa$ is the [circuit imbalance](https://arxiv.org/abs/1912.06252) of the transpose. The $e$-height of the column space in [Roth et al., Corollary 11](https://arxiv.org/abs/2602.20366) is at least $\mathcal R/e$.
+
+At level zero we sample square blocks with weight equal to the reciprocal absolute determinant. This sampling law is unchanged on passing to complementary frames. On smaller sets the weight uses the reciprocal of the **mean** of the absolute determinants over extensions. Four row evaluations control a ratio of two such means. This bounds the contribution of nearly dependent tuples to a twelfth moment estimate in dimension fourteen. Short angular gaps would produce too many regions missing the marked rows at the narrower width. After removing the common factor $S_1/S_{14}$ the [power check](gain/) gives a lower estimate of order $K^{-1366}$ and an upper estimate of order $K^{-1371}$ under the contradiction hypothesis, where $K=m^{1/31000}$.
+
+The angular estimate loses a factor determined by the largest extrapolated sum. Allowing exponential growth there overwhelms the power saving for configurations of a fixed number of labels. The proof supplies neither the required linear lower bound on $\log\kappa$ nor a subexponential example. The following earlier approaches explain some of the difficulties. Conditions that assumed the inverse-square order concern a hypothesis now excluded by the new theorem.
 
 1. **Geometry.** The [angular proof](paper.pdf) averages over all contractions by $m-2$ rows. For scalar column Gram matrix $\lambda I$, the ratio of the sums of squared volumes at ranks $m-2$ and $m-1$ equals $(m-1)/(2\lambda)$. The aggregate angular estimate then yields an inverse-square upper bound at criticality. Obtaining an exponential gain requires information beyond that volume ratio and the total length of each angular cycle.
    The [weighted planar reduction](near.pdf) retains a factor $1/\sqrt{\mathcal W_{m+2}}$ in the upper bound. The quantity $\mathcal W_N$ is an infimum over projective point sets in dimension two. It weights inverse squared angular separation by the reciprocal gap to a third projected direction. Divergence would imply $N\Phi(N)\to0$ in the Motzkin–Schmidt strip problem. Independent uniform directions show $\mathcal W_N=O(\log^2 N)$, so this infimum alone can improve the inverse-square bound by at most a logarithmic factor. The logarithmic gain for the inverse Gram moment under volume sampling does not control the missing correlation.
