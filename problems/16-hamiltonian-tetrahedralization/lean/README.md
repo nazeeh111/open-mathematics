@@ -1,5 +1,27 @@
 # Cone duals and the moment-curve subfamily
 
+## Realization covers
+
+[Paper](../realization-covers.pdf) · [Reproduction](../rigidity/README.md) · [RealizationCover](geometry/RealizationCover.lean) · [Independent import](geometry/RealizationCoverCheck.lean)
+
+Suppose a family of sets covers all words of length $m$ over an alphabet of size $L$. Within each set and at each position, knowing the letter in at most one other position rules out some letter here. The other position may depend on the set and on the position being tested. If $L$ is positive and $2j\le m+1$, then the number $N$ of sets satisfies $L^j\le N(L-1)^j$. The largest allowed exponent is $\lceil m/2\rceil$.
+
+`RealizationCover.Restricted` expresses that local condition. `slice_bound` proves the counting lemma for sets of words fixed off a finite set of positions. `cover_bound` proves the displayed inequality for arbitrary finite types of positions, letters and covering sets. The import test checks a two-letter parity cover, rejects the unrestricted set of words and applies the bound to a single position. From `lean/geometry` run
+
+```sh
+lake build RealizationCover RealizationCoverCheck
+```
+
+Both modules were also checked directly with Lean 4.19.0 and the Mathlib revision in [lakefile.toml](geometry/lakefile.toml), treating warnings as errors. The printed axioms are `propext`, `Classical.choice` and `Quot.sound`. The reduction of a mesh to the local restrictions, the geometry, the decision-tree corollary and unrestricted TOPP 29 are outside this Lean proof.
+
+## Radial interfaces
+
+[Paper](../radial-interfaces.pdf) · [Reproduction and inputs](../interfaces/README.md#lean-and-paper) · [InterfaceDisk](InterfaceDisk.lean) · [Independent import](InterfaceDiskCheck.lean)
+
+The 23-site disk of Lemma 4.1 has 42 triangles including the opening and 37 tiles after five pairs are formed. In Lean 4.19.0, `InterfaceDisk.no_turn` excludes a Boolean coloring that is mixed on every tile, connected in both classes in the original triangulation, true at 8 and false at 11 and 13. Connectivity uses monochromatic walks along triangle edges. A first-exit argument justifies each of the 107 cut clauses. The kernel checks the 985-node proof against all 184 clauses from [disk.json](../interfaces/disk.json) and the explicit lists in the module. [Paired36](Paired36.lean) supplies the generic soundness theorem and requires [its original input](../pairs/forced.json) for elaboration.
+
+`positive_orders` checks four simple cyclic orders, their required turns and their visits to at least one triangle of each tile. Two orders realize the otherwise forbidden turn by releasing the extra side or by changing a diagonal in a flat pair. `InterfaceDiskCheck` imports both theorems and verifies failure of those two orders under the original restrictions. The obstruction uses only `propext`, `Classical.choice` and `Quot.sound`. The finite order and label checks are axiom-free. The geometry, the equivalence with marked mesh existence, NP-completeness, the general loss bounds and unrestricted TOPP 29 are outside this Lean proof.
+
 ## Corner assignments
 
 [Preprint](../corner-assignments.pdf) · [Computational checks](../corners/) · [Lean source](geometry/CornerAssignment.lean)

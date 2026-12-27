@@ -1,6 +1,21 @@
 # Stability of real phase retrieval at the minimum measurement count
 
-**The unrestricted exponential conjecture remains open in this investigation.** For a real matrix with $n=2m-1$ rows, $m\ge2$ columns and maximum Euclidean row length one, put
+**Open.** Can cleverly chosen sensors avoid exponential loss of stability as the signal dimension grows?
+
+Each sensor reports a magnitude. In dimension $m$, the fewest real sensors that can determine every signal up to sign is $2m-1$. Even when recovery is unique, two very different signals can produce almost the same readings. The conjecture asks whether the worst sensitivity to noise must grow exponentially, however we choose the sensors.
+
+**What is proved so far**
+
+- Every real design gets less stable as the dimension grows. The [strongest general bound here](gain.pdf) beats the inverse square of the dimension by a small power. It still leaves a gap to exponential decay.
+- The [symmetry bound](symmetry.pdf) covers arrays with many ways to permute their sensor lines by an invertible map. For seven values of $m$, [explicit arrays](symmetry/) outperform every competitor with more such permutations than sensors.
+- The [Paley result](lines.pdf) identifies precisely when this highly symmetric construction loses information after one deletion. In an example with 126 sensors in 63 dimensions, the sensors split into two halves each missing six signal directions. Even ten additional sensors cannot guarantee recovery for that array.
+- The [design method](orbits.pdf) certifies how much a chosen set of directions can improve under one shared coordinate change and individual row normalization. A better worst-case guarantee can coexist with worse average reconstruction in noise.
+
+[Use the seven arrays](symmetry/) · [Try the optimizer](orbits/) · [Check the Paley examples](lines/) · [Reproduce the calculations](reproduce.md) · [Proof coverage](verification.md)
+
+## The exact question
+
+For a real matrix with $n=2m-1$ rows, $m\ge2$ columns and maximum Euclidean row length one, put
 
 $$
 \omega(A)=\min_{|B|=m}\sigma_{\min}(A_B),\qquad
@@ -9,19 +24,52 @@ $$
 
 Full spark means every $m$-row block is invertible. The maximum exists by compactness. A singular block gives score zero and normalizing short nonzero rows to unit length can only increase the score. Balan and Wang ask whether $\limsup_m\Omega_m^{1/m}<1$.
 
-The [universal estimate](paper.pdf) and [two-circle construction](elliptic.pdf) give
+The [unrestricted power bound](gain.pdf) and [two-circle construction](elliptic.pdf) give
 
 $$
- \Omega_m=O(m^{-2}), \qquad
+ \Omega_m=O(m^{-2-1/32000}), \qquad
  \liminf_{m\to\infty}\Omega_m^{1/m}\ \ge\ \beta_{\rm grid}>0.4784266948571 .
 $$
 
 The lower examples exist in every dimension and can be chosen exactly tight. They decay exponentially. A disproof would need a subexponential family along an unbounded sequence of dimensions. The [status and research record](status.md) gives the remaining determinant inequality, the source checks and the distinction from probabilistic results.
 
+For signals $x,y$ use the smaller of $\|x-y\|_2$ and $\|x+y\|_2$ as their distance, since an overall sign cannot be observed. The smallest ratio of output distance to this signal distance, over pairs distinct up to sign, is exactly $\omega(A)$ at the critical count. Smaller scores mean greater worst-case sensitivity. These statements are for the amplitude $|Ax|$, with the bound on the longest row fixed.
+
+## When symmetry costs stability
+
+A projective symmetry is a permutation of sensor lines induced by a single invertible map. Suppose there are more of these symmetries than sensors. In that case the [symmetry theorem](symmetry.pdf) gives
+
+$$
+ \omega(A)\le (m+1)\exp\!\left(-\pi\sqrt{(m-1)/24}\right).
+$$
+
+The exponent grows like a square root. The conjecture asks for linear growth in the exponent for every array. The proof finds a weak group of sensors by taking equal steps around a cyclic ordering. In the prime Paley examples these particular groups alone cannot show exponential loss. Other groups of rows still matter.
+
+[Seven arrays and their certificates](symmetry/) give a strict improvement over the entire symmetry class at $m=11,12,13,14,16,17,18$. For example, in dimension 14 the best symmetric score is below $0.000003982$, while the new array scores at least $0.000022675$.
+
+At $m=11$ through $14$ these arrays also more than halve the limiting mean squared error coefficient compared with **every** member of that class within 0.1% of its optimum. This concerns global least squares with clipped Gaussian amplitude noise. For each pair there is also a finite-noise guarantee on at least 98% of unit signals for noise standard deviation at most $10^{-11}/\sqrt m$ per sensor. That range is very small. The result and the simulation below answer different questions.
+
+## A comparison in noise
+
+In one fixed seven-dimensional example with 13 rows, Gaussian noise with standard deviation $0.05/\sqrt7$ per sensor was added to each amplitude before clipping negative values to zero. The table summarizes 32,768 fresh paired trials using least squares. All designs use the same signals and noise in each trial.
+
+| Design | Worst score, higher is better | RMS error, lower is better |
+| --- | ---: | ---: |
+| Starting directions | 0.00001708 | 0.0501 |
+| Optimized for worst score | 0.00010170 | 0.1513 |
+| Optimized with a lower energy bound | 0.00006361 | 0.0436 |
+| Balanced to distribute energy equally | 0.00002397 | 0.0417 |
+
+Here the extra energy constraint requires each unit signal to produce at least 90% of the energy it would have under exact balancing. It keeps typical error low while retaining more than twice the balanced array's worst score. The first three scores have exact integer certificates. The balanced estimate and all errors are numerical. The [paired results](orbits/comparison.csv) include standard errors, and the [paper](orbits.pdf#page=16) gives the separate small-noise guarantee. These trials describe this simulation only.
+
 ## Papers and software
 
 | Preprint | Result | Files |
 | --- | --- | --- |
+| [A power improvement in deterministic instability at the real phase retrieval threshold](gain.pdf) | Every design has a block with least singular value $O(m^{-2-1/32000})$. The bound for maximum-coordinate errors is $O(m^{-5/2-1/32000})$. Complementary frames also give an extrapolation bound and a restriction on the spectrum of every block. | [LaTeX](gain.tex) · [Archive](gain-arxiv.tar.gz) · [Checks](gain/) |
+| [Stability limits for symmetric real phase retrieval](symmetry.pdf) | Classification of arrays with more projective symmetries than sensors, bounds from equally spaced rows, limits under low-rank changes, and finite comparisons for worst cases and average error. | [LaTeX](symmetry.tex) · [Archive](symmetry-arxiv.tar.gz) · [Arrays and checks](symmetry/) |
+| [Optimizing real phase retrieval within a projective class](orbits.pdf) | A unique optimal metric, checkable upper and lower bounds, a sharp threshold for a lower energy constraint, a spectral comparison and exact optima within five Paley classes. | [LaTeX](orbits.tex) · [Archive](orbits-arxiv.tar.gz) · [Optimizer and data](orbits/) |
+| [Rank loss in real Paley measurements over nonprime fields](lines.pdf) | After one deletion, a real Paley conference array does phase retrieval exactly when the field order is prime. The paper quantifies how many signal directions can be lost. | [LaTeX](lines.tex) · [Archive](lines-arxiv.tar.gz) · [Examples and checks](lines/) |
 | [An inverse-square bound for real phase retrieval at the injectivity threshold](paper.pdf) | Every deterministic design obeys the polynomial upper bound. A planar strip construction disproves the separate fixed-surplus conjecture at three extra rows. | [LaTeX](paper.tex) · [Source archive](paper-arxiv.tar.gz) |
 | [Real phase retrieval on the two circles of an elliptic curve](elliptic.pdf) | Optimized limiting base for two equally spaced grids with variable populations. Explicit rational parameters reach the certified interval even under exact tightness. | [LaTeX](elliptic.tex) · [Archive](elliptic-arxiv.tar.gz) · [Programs](elliptic/) |
 | [Worst Fourier row sets and optimal stability on the positive Grassmannian](positive.pdf) | Sharp asymptotics with leading constants on the positive sign class. Exact unrestricted solution for two extra rows, including $m=3,n=5$. | [LaTeX](positive.tex) · [Archive](positive-arxiv.tar.gz) |
@@ -31,7 +79,7 @@ The lower examples exist in every dimension and can be chosen exactly tight. The
 | [Row exchanges, worst Fourier blocks and optimal positive measurement arrays](exchange.pdf) | The sign test for any symmetric data norm, a universal $O(m^{-5/2})$ bound for the maximum norm and restrictions on every block spectrum. Exact worst Fourier sets at every size. | [LaTeX](exchange.tex) · [Archive](exchange-arxiv.tar.gz) · [Weights](exchange/) |
 | [Recovery and optimal design with bounded errors in each real phase retrieval measurement](radius.pdf) | Sharp small-noise error and a threshold change in dimension five. A unique optimal seven-row array for the maximum norm. | [LaTeX](radius.tex) · [Archive](radius-arxiv.tar.gz) · [Certificates and decoder](radius/) |
 | [Gaussian perturbations of deterministic measurement arrays at the phase retrieval threshold](smoothing.pdf) | Exponential rate and counts under vanishing measurement perturbations. Every bounded deterministic center is allowed. | [LaTeX](smoothing.tex) · [Archive](smoothing-arxiv.tar.gz) · [Calibration experiment](calibration/) |
-| [Crowding in projections of real measurement arrays](crowding.pdf) | Necessary conditions for the inverse-square order. They concern projected directions, the effect of a deletion, independent samples and strict moment inequalities for reciprocal volumes. | [LaTeX](crowding.tex) · [Archive](crowding-arxiv.tar.gz) · [Exact geometric tests](crowding/) |
+| [Crowding in projections of real measurement arrays](crowding.pdf) | Earlier necessary conditions for the now excluded inverse-square order. They concern projected directions, the effect of a deletion, independent samples and strict moment inequalities for reciprocal volumes. | [LaTeX](crowding.tex) · [Archive](crowding-arxiv.tar.gz) · [Exact geometric tests](crowding/) |
 | [Reciprocal volumes of random row sets and the effect of a sparse column shift](volumes.pdf) | A family that passes the strict volume inequalities but has exponential base $1/4$. The uniform test over restrictions detects this example. | [LaTeX](volumes.tex) · [Archive](volumes-arxiv.tar.gz) · [Restriction search](volumes/) |
 | [Affine interpolation in thin slabs and a test for real measurement arrays](incidence.pdf) | A conditional $o(m^{-2})$ bound from projections to five dimensions. Quantitative hypotheses give a power gain. | [LaTeX](incidence.tex) · [Archive](incidence-arxiv.tar.gz) |
 | [Erasing rows near the square threshold](near.pdf) | Deterministic upper bounds one and two measurements above criticality. Exact optimum for six real measurements in dimension three. Fluctuation bounds under volume sampling. | [LaTeX](near.tex) · [Archive](near-arxiv.tar.gz) |
@@ -39,11 +87,41 @@ The lower examples exist in every dimension and can be chosen exactly tight. The
 | [Certified frame design and small-noise risk in real phase retrieval](designs.pdf) | Exactly tight designs beat every cyclic column space at $m=4,5,6,8,10$. The risk expansion distinguishes average reconstruction error from the worst-case guarantee. | [LaTeX](designs.tex) · [Archive](designs-arxiv.tar.gz) · [Programs](design/) |
 | [Sharp error bounds for recovery up to sign with unknown noise](recovery.pdf) | A noise-independent decoder attains the small-noise minimax error. An exact spectral formula gives the worst amplification of clipped global least squares. | [LaTeX](recovery.tex) · [Archive](recovery-arxiv.tar.gz) · [Decoder](decoder/) |
 
-These are unrefereed results. The [verification record](verification.md) gives the scope of the proofs and checks, including contributions. The [reproduction guide](reproduce.md) covers the optimizers, integer and interval checkers, simulations, Lean build and extracted-source PDF builds. [Lean 4](lean/) checks the unrestricted inverse-square order, the equality of the amplitude and block bounds, the row deletion identities, preservation of a lower bound under a specified signal lift, the Euclidean and cube exchange sign rules and the uniform Euclidean recovery and minimax inequalities.
+These are unrefereed results. The [verification record](verification.md) gives the scope of the proofs and checks, including contributions. The [reproduction guide](reproduce.md) covers the optimizers, integer and interval checkers, simulations, Lean build and extracted-source PDF builds. [Lean 4](lean/) checks the unrestricted inverse-square order, the equality of the amplitude and block bounds for Euclidean and maximum norms, the row deletion and complementary sampling identities, preservation of a lower bound under a specified signal lift, the Euclidean and cube exchange sign rules and the uniform Euclidean recovery and minimax inequalities.
+
+The [additional Lean file](symmetry/HarmonicCertificates.lean) proves the implications used to certify upper bounds with a mixture of test vectors and to cancel row scalings in translated interpolation formulas. The symmetry and Fourier arguments are in the paper.
+
+The improved exponent is proved in the manuscript. Its counting and geometric estimates remain outside the formalization.
 
 ## Deterministic bounds
 
-For $n\ge m+1$ put $N=n-m+2$ and $\tau(A)=\min_{|B|=m}\sigma_{\min}(A_B)$. The first paper proves
+The [power bound](gain.pdf) holds for arbitrary real arrays. With $\epsilon=1/32000$, $n>m$ and $d=\min(m,n-m)$ it gives
+
+$$
+ \omega(A)\le C\frac{\|A\|_F}{\sqrt n}\,m^{-1/2}d^{-3/2-\epsilon}.
+$$
+
+Here $\|A\|_F/\sqrt n$ is the root mean square row length. At the critical count the bound rules out a fixed positive multiple of $m^{-2}$ along any unbounded sequence with row lengths at most one. The proof compares reciprocal volumes before and after passing to the orthogonal complement. Under a putative large lower bound this controls the mass of nearly dependent tuples in fourteen-dimensional projections. Close pairs then force a change in the count of rows in a thin slab that is incompatible with a twelfth moment bound. The [finite checks](gain/) test the powers and the complementary identities separately.
+
+A stronger statement [controls the omitted readings](gain.pdf#page=2). For every full-spark array with $m$ columns and $m+b$ rows, where $m,b\ge2$, there is a signal whose data on some $m$ rows are signs, with
+
+$$
+  \sum_{j\notin B}|(Ax)_j|\ge c\,m b\max(m,b,\min(m,b)^{1+\epsilon}).
+$$
+
+This statement is invariant under any invertible change of column coordinates. It holds without a bound on row lengths. At criticality it forces some absolute ratio of adjacent maximal minors to be at least $c m^{1+\epsilon}$. The open conjecture would force an exponential ratio.
+
+In increasing order, the singular values of **every** $m$-row block at the critical count satisfy
+
+$$
+  \sigma_j(A_B)\ge c\,j^{2+\epsilon}\omega(A).
+$$
+
+[Section 9](gain.pdf#page=12) transfers any universal bound at smaller ranks to an estimate on this spectrum. Exponential growth in $j$ relative to $\omega(A)$ would be equivalent to the conjecture.
+
+### Earlier estimates and tests
+
+For $n\ge m+1$ put $N=n-m+2$ and $\tau(A)=\min_{|B|=m}\sigma_{\min}(A_B)$. The [angular proof](paper.pdf) gives the explicit bound
 
 $$
  \tau(A)^2\le
@@ -53,15 +131,13 @@ $$
 
 A weighted maximal inequality bounds the sum of squared inverse coordinates even when their worst extensions are different. Row volumes cancel the lengths lost in projection. The Lean proof uses two real coordinate charts and obtains the same order with a larger constant.
 
-The [exchange theorem](exchange.pdf) adds a restriction on the whole spectrum. Number the singular values of each block in increasing order. Every critical full-spark array satisfies $\sigma_j(A_B)\ge c j^2\omega(A)$ for every $j$ and $B$, with an absolute $c>0$. In particular a sequence with $\omega(A)\ge c_0/m^2$ would need every absolute maximal minor to be at least $\exp(-C_{c_0}m)$. This does not prove exponential instability.
-
-The [crowding theorem](crowding.pdf) tests whether the inverse-square order can occur. Suppose $A^\top A=I$ and $\omega(A)\ge c/m^2$ along a sequence of growing dimensions. Fix $k\ge3$. Pick $m-k$ rows with probability proportional to the reciprocal of their volume and project the other rows perpendicular to them. In that $k$-dimensional space, take the largest subset of lines with pairwise sine of angle at least $m^{-1/(k-1)}$. Its size divided by $m$ must tend to zero in probability. This is randomness in the choice of rows from a fixed matrix. The [projection tests](crowding/) compute the finite distribution for $k=3$ after normalizing and whitening the supplied directions.
+The [exchange theorem](exchange.pdf) gives the earlier quadratic estimate on the spectrum. The [crowding argument](crowding.pdf) developed tests under the hypothesis $A^\top A=I$ and $\omega(A)\ge c/m^2$ along a sequence of growing dimensions. That hypothesis is now ruled out. The tests explain what led to the new argument and still give finite statistics. Fix $k\ge3$. Pick $m-k$ rows with probability proportional to the reciprocal of their volume and project the other rows perpendicular to them. In that $k$-dimensional space, take the largest subset of lines with pairwise sine of angle at least $m^{-1/(k-1)}$. Its size divided by $m$ must tend to zero in probability. This is randomness in the choice of rows from a fixed matrix. The [projection tests](crowding/) compute the finite distribution for $k=3$ after normalizing and whitening the supplied directions.
 
 The same hypothesis restricts the sampled rows themselves. Put $X=\sqrt m A$. Fix $h\ge2$ and choose $m-h$ rows by the same rule. For each $a,\eta>0$ there must be a probability bounded away from zero that fewer than an $\eta$ fraction of the selected rows are at distance at least $a$ from the span of the others. The bound can depend on the cutoffs.
 
-There is also a test using only determinants. For $S_h$ the average of $1/\sqrt{\det(X_K X_K^\top)}$ over sets of size $m-h$, put $R_h=S_{h+2}/(h S_h)$. For every fixed $h\ge1$, the three quantities $R_h$, $R_{h+1}-R_h$ and $1-R_{h+1}$ must all have positive limit inferior. In particular, proving $\limsup(R_2-R_1)\le0$ for a given sequence would imply $\omega=o(m^{-2})$ for that sequence. The [finite tests](crowding/#distances-before-and-after-deleting-a-row) give rigorous intervals. No dimension threshold for applying the asymptotic result to individual designs is known here.
+There is also a test using only determinants. For $S_h$ the average of $1/\sqrt{\det(X_K X_K^\top)}$ over sets of size $m-h$, put $R_h=S_{h+2}/(h S_h)$. For every fixed $h\ge1$, the three quantities $R_h$, $R_{h+1}-R_h$ and $1-R_{h+1}$ must all have positive limit inferior. The [finite tests](crowding/#distances-before-and-after-deleting-a-row) give rigorous intervals. No dimension threshold for applying the asymptotic result to individual designs is known here.
 
-The [sparse column shift](volumes.pdf) shows why testing one array at each dimension is insufficient. Add a deterministic vector of norm $m/\sqrt t$, for fixed $t>0$, on $p$ equally weighted rows of one column of a standard Gaussian matrix, then whiten the columns. The mean reciprocal volumes over row subsets change scale at $p=\tfrac12\log_2 m+O(1)$. With $p=\lceil(\log_2 m)/4\rceil$ one can select a deterministic sequence passing every fixed strict volume inequality even though $\omega^{1/m}\to1/4$. Its sampled row distances violate the separate necessary condition above. Removing the shifted rows and projecting off equally many unshifted ones also exposes the failure of a necessary volume gap. A family at the inverse-square scale would have to pass all such tests retaining a fixed positive proportion of the dimension.
+The [sparse column shift](volumes.pdf) shows why testing one array at each dimension is insufficient. Add a deterministic vector of norm $m/\sqrt t$, for fixed $t>0$, on $p$ equally weighted rows of one column of a standard Gaussian matrix, then whiten the columns. The mean reciprocal volumes over row subsets change scale at $p=\tfrac12\log_2 m+O(1)$. With $p=\lceil(\log_2 m)/4\rceil$ one can select a deterministic sequence passing every fixed strict volume inequality even though $\omega^{1/m}\to1/4$. Its sampled row distances violate the separate necessary condition above. Removing the shifted rows and projecting off equally many unshifted ones also exposes the failure of a necessary volume gap. The example illustrates the extra information in tests applied to projections and deletions.
 
 The [restriction search](volumes/) certifies every way to project off one row and omit another, with column whitening in the reduced dimension. Across three inputs it tests 338 ordered pairs and 90,756 square blocks including the input scores. Two searches have a unique winner. In the other, 78 scores occupy the same uppermost interval of width $10^{-10}$.
 
@@ -98,7 +174,7 @@ At $n=2m$ and $n=2m+1$, [near-square erasure bounds](near.pdf) give deterministi
 
 For $n=2m-1$ let $\tau_\infty=\min_{|B|=m,\ \|u\|_2=1}\|A_Bu\|_\infty$. This is the exact lower Lipschitz constant for amplitudes in the maximum norm. It also equals the smallest maximum Euclidean row change that destroys injectivity. For unit rows constrained to stay unit, the smallest maximum rotation angle is $\arcsin\tau_\infty$.
 
-The exchange bound gives $\tau_\infty\le C m^{-5/2}$ for every design under the row budget. The inequalities $\omega/\sqrt m\le\tau_\infty\le\omega$ make the universal exponential question equivalent for the two criteria. A worst block for either criterion has a simple test. The coordinates of every exterior row in the block basis must have the same sign pattern up to overall reversal. For the maximum norm only one corner per surviving block is needed.
+The [power estimate](gain.pdf) gives $\tau_\infty\le C m^{-5/2-1/32000}$ for every design under the row budget. The inequalities $\omega/\sqrt m\le\tau_\infty\le\omega$ make the universal exponential question equivalent for the two criteria. A worst block for either criterion has a simple test. The coordinates of every exterior row in the block basis must have the same sign pattern up to overall reversal. For the maximum norm only one corner per surviving block is needed.
 
 One [noise-independent decoder](radius.pdf) guarantees error at most $\|e\|_\infty/\tau_\infty$ when $\|e\|_\infty<c\|x\|_2$. One may take $c=\tau_\infty/2$ in dimensions two through four and $c=\tau_\infty^2/(1+2\tau_\infty)$ for larger dimensions. Dimension-five examples rule out a uniformly larger order than $\tau_\infty^2$ for that error multiplier. A [rational implementation and separate checker](radius/) cover dimensions two through four with an explicit rounding allowance.
 

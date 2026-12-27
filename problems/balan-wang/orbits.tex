@@ -1,0 +1,1508 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,booktabs,microtype}
+\usepackage[margin=1.03in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Optimizing real phase retrieval within a projective class},pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{{\mathsf T}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\smin}{\sigma_{\min}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\one}{\mathbf1}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title[Optimizing real phase retrieval]{Optimizing real phase retrieval\\ within a projective class}
+\author{Nazeeh Abdul-Hadi}
+\date{December 2026}
+\subjclass[2020]{Primary 42C15, 15A18. Secondary 90C22, 65F35}
+\keywords{Phase retrieval, frame design, erasures, condition numbers, diagonal scaling}
+\begin{document}
+\begin{abstract}
+Given real sensing directions, apply a common invertible change of
+coordinates and normalize each row. We maximize the least singular
+value of the worst square row block. At $2m-1$ rows in dimension $m$
+this is the lower Lipschitz constant of amplitude measurements.
+For every full-spark input the optimal metric exists and is unique
+up to scale. We give finite upper certificates and a bound on the
+distance from a trial metric to the optimum. We also prove a sharp
+threshold for the loss incurred by imposing a lower frame bound.
+With orthonormal columns, the optimal diagonal scaling is unique
+and its value admits an entropy formula in absolute minors. The
+proof uses a spectral comparison between the entrywise absolute
+value of a matrix and its one-step Schur complements. Applications
+include exact class optima for Paley frames and a comparison of
+worst-case stability with reconstruction error in noise.
+\end{abstract}
+\maketitle
+
+\section{Which design changes help?}
+Suppose a sensor measures the absolute value of a linear functional
+on $\R^m$. At a fixed bound on the length of each functional,
+which change of signal coordinates makes the measurements most
+stable? We allow one invertible change shared by all sensors, with
+separate rescaling back to unit length. Such changes preserve the rank of each subset of rows. They also preserve the signs of the maximal minors up
+to a global sign and row reorientations.
+
+Two choices are natural. One aims to protect the worst surviving
+basis after erasures. The other spreads the total measurement
+energy equally over signal directions. In general these two
+objectives compete. For example, on a fixed array with thirteen
+sensors in dimension seven the first objective alone improves
+the worst score by a factor of about six. In a paired simulation
+it also triples the root mean squared error. A third choice gives
+up some worst-case protection to limit this risk. Section~\ref{sec:data}
+gives certified scores and the separate simulation results.
+
+Here are the main conclusions.
+\begin{itemize}
+\item The best worst-block score in a fixed projective class has
+a unique unit-row optimizer up to orthogonal maps and signs.
+Theorems~\ref{th:metric} and \ref{th:cert} give a feasibility
+criterion and finite certificates for the optimum. Theorem~\ref{th:geodesic}
+extends the uniqueness to other data norms.
+\item With orthonormal columns the problem becomes optimal diagonal
+scaling of a condition measure from linear programming \cite{DHNV}.
+Theorems~\ref{th:absolute} and \ref{th:entropy} give an exact
+reduction to absolute entries and a formula with no scaling variables.
+The factor lost in replacing the full condition measure by a
+single-entry bound is asymptotically sharp at the critical count.
+\item For $m\ge3$ and at least two extra rows, imposing a lower
+frame bound of $m/(m-1)$ costs at most a dimension-dependent
+polynomial factor. Above this threshold there are classes where
+the best score drops to the order of the \emph{square} of the
+unconstrained score, even in fixed dimension
+(Theorem~\ref{th:floor}). This complements the log-determinant
+approach to radial isotropic position \cite{AKS,Des}.
+\end{itemize}
+
+For the Balan--Wang problem \cite[Conjecture 5.1]{BW}, the relevant
+quantity is the supremum $F_m$ of the unit-row score over
+\emph{all} projective classes at $2m-1$ rows. The Gaussian exponential
+base is $1/4$ \cite{Sh,Ha}, with an independent-entry universality
+result in \cite{WHY}. The unrestricted deterministic estimate in
+\cite{Gain} gives $F_m\le C m^{-2-1/32000}$. The question whether
+$\limsup_m F_m^{1/m}<1$ is open. Our comparisons preserve that
+question while changing the normalization or imposing an additional
+constraint. Certifying the optimum in one class does not bound the
+supremum over classes.
+
+\section{An optimal signal metric}
+
+Let $A$ be a real $n\times m$ matrix with $n>m\ge2$ such that
+every $m$ rows form a basis. Write its rows as $a_i^\T$.
+For any matrix $Y$ without zero rows let $U(Y)$ divide each row
+by its length. We study
+\[
+   \omega(X)=\min_{|B|=m}\smin(X_B),\qquad
+   \Omega(A)=\sup_{G\in\operatorname{GL}_m(\R)}\omega(U(AG)).
+\]
+The subscript $B$ selects rows, and the unspecified norms in this paper
+are Euclidean or their induced operator norms. The orbit consists of
+arrays obtained by a common invertible right map and separate nonzero
+real row multipliers. Subject to row lengths at most one, the best
+score on the orbit is $\Omega(A)$, since increasing a row length
+only increases the block Gramians in semidefinite order and changing
+a row sign has no effect. Uniqueness below concerns the direction
+arrays after unit normalization.
+
+\begin{theorem}\label{th:metric}
+The supremum is attained. With unit rows the maximizing array is
+unique up to a right orthogonal map and row signs. For $t>0$,
+$\Omega(A)^2\ge t$ if and only if the following linear matrix
+inequalities are feasible, with $H$ symmetric of trace one and $w_i\ge0$,
+\begin{equation}\label{eq:primal}
+    H\succeq w_i a_i a_i^\T\quad(1\le i\le n),\qquad
+    \sum_{i\in B}w_i a_i a_i^\T\succeq t H\quad (|B|=m).
+\end{equation}
+Every feasible $H$ is positive definite. At the optimal value it
+is unique.
+\end{theorem}
+
+For an upper certificate, let $X=U(AG_0)$ be any representative,
+with rows $x_i^\T$. Take a nonempty finite list of test triples
+$(B_\ell,p_\ell,u_\ell)$ consisting of a basis, a positive mass and
+a nonzero vector of dimension $m$. Define
+\begin{equation}\label{eq:dual}
+ S=\sum_\ell p_\ell u_\ell u_\ell^\T,\qquad
+ c_i=\sum_{\ell:\ i\in B_\ell}p_\ell(x_i^\T u_\ell)^2,\qquad
+ T=\sum_i c_i x_i x_i^\T .
+\end{equation}
+
+\begin{theorem}\label{th:cert}
+If $h^2 S\succ T$ for $h>0$ then $\Omega(A)<h$.
+The weak inequality gives $\Omega(A)\le h$. At an optimum one can take
+at most $m(m+1)/2$ worst blocks and their unit minimizing directions
+so that $S\succ0$ and $T=\Omega(A)^2 S$.
+For every $h>\Omega(A)$, a strict certificate exists with $G_0$,
+the masses and the vectors integral. For rational $A$ and $h$,
+the strict inequality can be checked by integer arithmetic.
+\end{theorem}
+
+\begin{proof}[Metric formulation and attainment]
+Write $H=(GG^\T)^{-1}$ and change the signal variable by $G$.
+The row weights for $U(AG)$ in the changed variable are
+\[
+                  w_i(H)=1/(a_i^\T H^{-1}a_i).
+\]
+They are the largest values satisfying the first inequalities
+in \eqref{eq:primal}, by conjugating with $H^{-1/2}$. The second
+inequalities for these weights express a squared lower bound of $t$.
+A common scaling of $H,w$ does not affect feasibility, so use
+$\tr H=1$.
+
+Conversely, if a feasible $H$ has rank $k<m$ then its range contains
+at most $k$ of the $a_i$ by full spark. All $i$ with $w_i>0$ must
+belong to these indices. Since $k\ge1$ and $n>m$, one can choose an
+$m$-set containing at most $k-1$ of them, contradicting the second
+inequality. Thus $H$ is positive definite. Increasing all weights to
+$w_i(H)$ and taking $G=H^{-1/2}$ realizes the bound.
+Trace normalization bounds all variables including $t$, and the
+feasible set with $t$ allowed to range in $[0,1]$ is compact.
+The unit rows imply $t\le1$ by the trace of a square block Gramian.
+Since the identity map gives a positive score, the maximum is attained.
+\end{proof}
+
+We use an exchange observation from \cite{Ex}. Write the inverse
+columns of a basis $X_B$ as $b_i=X_B^{-1}e_i$ with positions indexed
+by $i\in B$, and put $z_{ji}=x_j^\T b_i$ for $j\notin B$.
+All $z_{ji}$ are nonzero by Cramer's rule.
+
+\begin{lemma}\label{le:nozero}
+Let $B$ maximize the inverse norm among blocks and let $u$ be any
+unit right singular vector of $X_B$ at its least singular value
+$\omega(X)$. Then $x_i^\T u\ne0$ for every $i$. The least singular
+value is simple, and the rows of $B$ cannot split into two nonempty
+mutually orthogonal groups.
+\end{lemma}
+\begin{proof}
+Write $r_j=x_j^\T u$. If $j\notin B$ and $r_j=0$, choose
+$i\in B$ with $r_i\ne0$. Then $u\pm (r_i/z_{ji}) b_i$ have data on
+$B-i+j$ with the original norm, but one signal has larger norm.
+Thus $r_j\ne0$. Replacing the datum at $i$ by zero at such a $j$
+gives the signal $u-(r_j/z_{ji})b_i$, whose norm cannot exceed one.
+This forces $u^\T b_i\ne0$, and
+$r_i=\omega(X)^2 u^\T b_i$ by the eigenvector equation.
+A multiple least singular value would allow a minimizing vector
+with one zero datum. An orthogonal split would allow a minimizer
+supported on one group, again giving a zero datum.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:cert} and uniqueness in
+Theorem~\ref{th:metric}]
+Any other representative is $U(XG)$ up to signs.
+Write $H=(GG^\T)^{-1}$, $r=\omega(U(XG))^2$. Testing the restrictions
+on the $u_\ell$ gives
+\begin{equation}\label{eq:basic}
+       r\tr(SH)
+        \le\sum_i \frac{c_i}{x_i^\T H^{-1}x_i}
+        \le\sum_i c_i x_i^\T H x_i=\tr(TH).
+\end{equation}
+The second inequality is Cauchy--Schwarz on the unit vectors $x_i$.
+Since $\tr(SH)>0$, this proves both certificate bounds, using
+attainment for the strict version.
+
+Now take $X$ optimal. For a worst block $B$ use the directions in
+Lemma~\ref{le:nozero}, writing $u_B$ for $u$ and
+$v_B=X_Bu_B/\omega(X)$. Under the variation $U(X(I+sD))$ for
+$D$ symmetric of trace zero, differentiation of the logarithm of
+the least singular value at $s=0$ gives
+\[
+     \tr(D R_B),\qquad
+     R_B=u_B u_B^\T-\sum_{i\in B}(v_B)_i^2 x_i x_i^\T.
+\]
+Indeed the first variation of the normalized row is
+$x_i^\T D-(x_i^\T D x_i)x_i^\T$. Differentiate the squared norm
+on $u_B$ using simplicity. Each $R_B$ has trace zero.
+A strict separating hyperplane would give a simultaneous increase
+of all active scores, hence of their minimum by finiteness.
+Thus zero belongs to the convex hull of these matrices. By
+Carath\'eodory's theorem in the traceless space there is a convex
+combination with at most $m(m+1)/2$ terms. These masses and unit
+directions give $T=\omega(X)^2 S$. Every row of a participating
+basis has positive $c_i$ by the lemma, so $T$ and $S$ are positive
+definite. At any strictly larger target the certificate has positive
+slack. Approximate $G_0$, the vectors and the masses by rationals
+and clear denominators by common multipliers, obtaining integer data.
+For a rational input the normalized rows enter only through
+$x_i x_i^\T$, which is rational for such $G_0$.
+
+If the other representative is optimal then equality holds throughout
+\eqref{eq:basic}. In particular $H x_i$ is parallel to $x_i$ on
+every participating basis. A nonscalar $H$ would thus give an
+orthogonal split of one such basis, contradicting the lemma. This
+proves uniqueness of the normalized representative up to right
+orthogonal maps, and of the metric up to scale. The trace constraint
+fixes this scale.
+\end{proof}
+
+\subsection*{An error estimate for the change of coordinates}
+For the same tests let
+\[
+ g=\min_{\substack{D=D^\T,\ \tr D=0\\\|D\|_{\rm F}=1}}
+       \frac{\sum_i c_i(\|D x_i\|^2-(x_i^\T D x_i)^2)}{\tr S}.
+\]
+This is positive if the rows with positive $c_i$ contain a basis
+admitting no orthogonal split, by the preceding eigenspace argument.
+It is the smallest eigenvalue of a quadratic form in the traceless
+space.
+
+\begin{corollary}\label{co:rigidity}
+If $h>0$, $h^2S\succeq T$ and $g>0$, and a new representative $U(XG)$
+has score at least $l\ge0$, then
+\[
+ 1-\frac{\lambda_{\min}(H)}{\lambda_{\max}(H)}
+       \le\sqrt{\frac{2(h^2-l^2)}{g}},\qquad H=(GG^\T)^{-1}.
+\]
+When the right side is $\delta<1$ this bounds the condition number
+of $G$ by $(1-\delta)^{-1/2}$.
+\end{corollary}
+\begin{proof}
+Relative to the first axis $x_i$, write the blocks of $H$ as
+$\alpha,y^\T,y,Z$. The loss in Cauchy--Schwarz in
+\eqref{eq:basic} for this index, before weighting, is
+\[
+        \alpha-\frac1{x_i^\T H^{-1}x_i}
+          =y^\T Z^{-1} y\ge\frac{\|y\|^2}{\|H\|}.
+\]
+Here $\|y\|^2=\|H x_i\|^2-(x_i^\T H x_i)^2$ does not change
+on replacing $H$ by $H-(\tr H)I/m$. Thus
+$g\|H-(\tr H)I/m\|_{\rm F}^2\le(h^2-l^2)\|H\|^2$
+using $\tr(SH)\le\tr(S)\|H\|$.
+The eigenvalue spread is at most $\sqrt2$ times this Frobenius
+distance.
+\end{proof}
+
+
+\section{Other error norms}
+
+For $1\le p\le\infty$ put
+\[
+   \tau_p(X)=\min_{|B|=m}\min_{\|x\|=1}\|X_B x\|_p,\qquad
+   L_p(X)=\frac1{\tau_p(X)}=\max_B\|X_B^{-1}\|_{p\to2}.
+\]
+
+\begin{theorem}\label{th:geodesic}
+For a unit-row representative $X$ and a symmetric matrix $D$, the
+function
+\[
+                   t\longmapsto \log L_p(U(X\exp(tD)))
+\]
+is convex. If $1<p\le\infty$ and $D$ is nonscalar the function is
+strictly convex. For these $p$ there is a unique best unit-row
+representative up to right orthogonal maps and row signs, and every
+local optimum is global.
+\end{theorem}
+
+The interpolation proof needs complex data for the inverse maps.
+We recall why this does not alter the real maximum over blocks,
+using the vector argument of \cite{Ex}.
+
+\begin{lemma}\label{le:complex}
+For a real full-spark array, allowing complex inputs and outputs
+in $L_p$ gives the same maximum.
+\end{lemma}
+\begin{proof}
+Write the input as a real matrix $V$ of two columns whose rows
+$v_i^\T$ have lengths forming a vector of $p$-norm one.
+Maximize the Frobenius norm of $Y=X_B^{-1}V$ over blocks and such
+matrices. Put $G_{ik}=b_i^\T b_k$ for the inverse columns,
+and $I=\{i:v_i\ne0\}$. Optimizing over the direction of each $v_i$
+with length fixed gives
+\[
+                 Y^\T b_i=d_i v_i,\qquad d_i\ge G_{ii}
+                                      \quad(i\in I),
+\]
+since $\sum_{k\ne i}G_{ik}v_k$ must be a nonnegative multiple of $v_i$.
+For $j\notin B$ write $r=Y^\T x_j=\sum_i z_{ji} v_i$.
+Replacing datum $i$ by $\pm v_i$ at $j$ gives candidates
+$Y+b_i(\pm v_i-r)^\T/z_{ji}$. Averaging the inequalities for their
+squared norms yields
+\[
+                G_{ii}(\|v_i\|^2+\|r\|^2)
+                    \le 2z_{ji}d_i\langle r,v_i\rangle .
+\]
+In particular $r\ne0$. Divide by $d_i$ and sum to obtain
+$\sum_{i\in I}G_{ii}/d_i<2$. But with $D_0=\operatorname{diag}(d_i:i\in I)$
+the positive definite matrix $D_0^{-1/2}G_{I,I}D_0^{-1/2}$
+fixes the columns of $D_0^{1/2}V_I$. Its trace bound shows that
+$V$ has rank one. Thus an overall phase suffices to make the
+input real.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:geodesic}]
+It suffices to compare $0< t<1$ to the endpoints, since starting at
+another time and normalizing rows does not change the family.
+Put $h_i=\|\exp(D)x_i\|$, $h_i(t)=\|\exp(tD)x_i\|$.
+In an eigenbasis of $D$, convexity of the logarithm of a sum of
+exponentials gives $h_i(t)\le h_i^t$, strictly unless $x_i$ lies
+in an eigenspace of $D$. The block inverse at time $t$ is
+\[
+         \exp(-tD) X_B^{-1}\operatorname{diag}(h_i(t):i\in B).
+\]
+On the complex strip $0\le\operatorname{Re} z\le1$ use instead
+\[
+              T(z)=\exp(-zD) X_B^{-1}\operatorname{diag}(h_i^z).
+\]
+Its boundary $p\to2$ norms are bounded by the two endpoint values of
+$L_p$, by Lemma~\ref{le:complex}, unitarity of the left phases and
+invariance of the input norm under diagonal phases.
+The three-lines theorem applied between fixed unit input and test
+vectors thus gives the geometric mean bound with exponents $1-t,t$.
+All entries are bounded on the strip. Replacing $h_i^t$ by $h_i(t)$
+is a contraction on the input. This proves convexity.
+
+Take a worst block at time $t$ with real maximizing input $v$.
+Let $b_i$ now denote its inverse columns and $y$ the output. The
+zero-datum exchange in Lemma~\ref{le:nozero} applies without change
+to $\ell_p$ inputs. It gives $y^\T b_i\ne0$ for every $i\in B$.
+For $1<p<\infty$, a zero input coordinate would allow a variation
+with positive first derivative of the output norm and zero first
+derivative of the input norm. At $p=\infty$ all coordinates are
+saturated by strict convexity in each coordinate. Thus every
+datum is nonzero. Nor can the rows of the block split orthogonally.
+Indeed the exchange with exterior row $j$ implies
+\[
+      \operatorname{sgn} z_{ji}
+       = \operatorname{sgn}(x_j^\T y)\operatorname{sgn}(y^\T b_i),
+\]
+where $x_j$ refers to the current normalized row. Flipping the sign
+of a nonzero input coordinate shows $v_i(y^\T b_i)>0$.
+This fixes the input signs up to reversal. Flipping a whole group
+in an orthogonal split would contradict this fact.
+
+For nonscalar $D$ at least one of the block rows is therefore not
+in an eigenspace of $D$ at time $t$, and hence neither was that
+row at time zero. The input to $T(t)$ obtained by contraction has
+a strictly diminished coordinate. For $p<\infty$ under consideration
+its norm is strictly less than one. For $p=\infty$ it cannot maximize
+the norm of $T(t)$, by moving the unsaturated coordinate in both
+directions. Thus the interpolation inequality is strict.
+
+By norm equivalence, any maximizing sequence for $\tau_p$ has
+$\tau_2$ bounded below by a positive number. The compactness argument
+of Theorem~\ref{th:metric} gives attainment. By polar decomposition
+any other representative is $U(X\exp D)$ up to an orthogonal map
+and signs. Convexity proves local sufficiency and strict convexity
+gives the stated uniqueness.
+\end{proof}
+
+\section{An absolute spectral comparison}
+
+A different normalization in the same orbit makes the columns
+orthonormal. The following one-step estimate removes all signs
+within an individual block at the cost of considering neighboring
+blocks. Write $|Z|$ for entrywise absolute values only. For any
+real rectangular matrix $Z$ and nonzero entry $Z_{ji}$, let
+\[
+       Z/j i=Z_{\hat j,\hat i}
+                  - Z_{\hat j,i}Z_{j,\hat i}/Z_{ji}
+\]
+denote the ordinary Schur complement with row $j$ and column
+$i$ deleted. Use norm zero for an empty matrix.
+
+\begin{theorem}\label{th:absolute}
+For every real rectangular $Z$,
+\[
+       \||Z|\|\le\max\left(\|Z\|,\,
+                  \max_{j,i:\,Z_{ji}\ne0}\|Z/j i\|\right).
+\]
+Consequently for any real array of full column rank with
+$Z_B=A_{B^c}A_B^{-1}$, maximizing over nonsingular bases,
+\[
+                        \max_B \||Z_B|\|=\max_B\|Z_B\| .
+\]
+\end{theorem}
+\begin{proof}
+The zero matrix needs no argument. Discard zero rows and columns,
+which do not affect the assertion. Take $r$ strictly above the
+right side of the first inequality, put $T=Z/r$, and let
+\[
+ D=I-T^\T T\succ0,\quad F=T D^{-1},\quad
+ a_i=(D^{-1}-I)_{ii},\quad b_j=(T D^{-1}T^\T)_{jj}.
+\]
+All $a_i,b_j$ are positive. If $T_{ji}\ne0$, then on the hyperplane
+$e_j^\T T x=0$ we have
+$\|Tx\|^2\le\|x\|^2-x_i^2$ by the Schur bound. Thus $x_i^2\le x^\T D x$
+there. The squared norm of this coordinate in the induced metric on
+the hyperplane is
+\[
+                  (D^{-1})_{ii}-F_{ji}^2/b_j\le1.
+\]
+Indeed, in coordinates $D^{1/2}x$ one projects $D^{-1/2} e_i$
+off $D^{-1/2}T^\T e_j$. Hence $|F_{ji}|\ge\sqrt{a_i b_j}$.
+
+On the other hand $|(F-T)_{ji}|\le\|T\|\sqrt{a_i b_j}$. To see this,
+use a singular value decomposition of $T$. A singular value $s$
+contributes $s^3/(1-s^2)$ in $F-T$, while the two matrices giving
+$a_i$ and $b_j$ have eigenvalues $s^2/(1-s^2)$ in the right and
+left singular bases. Now apply Cauchy--Schwarz. Since $\|T\|<1$,
+$F_{ji}$ has the sign of $T_{ji}$ at each nonzero entry. Consequently
+\[
+ a_i=(T^\T F)_{ii}\ge\sqrt{a_i}\sum_j |T_{ji}|\sqrt{b_j},
+ \qquad
+ b_j=(F T^\T)_{jj}\ge\sqrt{b_j}\sum_i |T_{ji}|\sqrt{a_i}.
+\]
+Dividing by the corresponding square roots gives $\||T|\|\le1$
+by the Schur test. Equivalently the symmetric block matrix with
+off-diagonal blocks $|T|,|T|^\T$ sends a strictly positive vector to
+a vector no larger coordinatewise. Let $r$ decrease to the right side.
+
+For a basis $B$, an exchange at a nonzero entry makes a new basis,
+and elimination gives $Z_B/j i$ as a submatrix of its chart.
+This proves the required upper bound. The reverse follows from
+$\|Z\|\le\||Z|\|$.
+\end{proof}
+
+The estimate can require a pivot. For
+$Z=\left(\begin{smallmatrix}1&1\\1&-1\end{smallmatrix}\right)$
+the two norms are $\sqrt2$ and $2$ and every Schur complement
+has magnitude $2$. The analogous global assertion for the
+$\ell_\infty\to\ell_1$ norm fails. Take the array
+$[I_2\,;\,tZ]$ stacked vertically with $t>2$. On the identity basis
+the two norms are $2t$ and $4t$. After an exchange the sum of entry
+magnitudes is $2t+2+1/t<4t$, and on the remaining basis it is
+$2/t$.
+
+
+\section{Diagonal scaling and orthonormal columns}
+
+Return to full spark and use $s\in\R^n$ and $D_s=\operatorname{diag}(e^{s_i})$.
+Put
+\[
+ Q_s=D_s A(A^\T D_s^2 A)^{-1/2},\quad
+ Z_B(s)=(D_s)_{B^c,B^c} Z_B (D_s)_{B,B}^{-1},\quad
+ \rho(s)=\max_B\|Z_B(s)\|.
+\]
+The choices $Q_s$, up to row signs and right orthogonal maps,
+are exactly the representatives in the orbit with orthonormal columns.
+By testing the full array on $(Q_s)_B^{-1}$,
+\begin{equation}\label{eq:parseval}
+           \omega(Q_s)^{-2}=1+\rho(s)^2 .
+\end{equation}
+At the critical count $n=2m-1$ the reciprocal score is also the best
+distortion for the column space. Use the metric
+$\min(\|x-y\|,\|x+y\|)$ modulo sign. The upper Lipschitz
+constant of the amplitude map $x\mapsto|Xx|$ is
+$\|X\|$, by the triangle inequality and testing the zero signal.
+The lower constant is $\omega(X)$ by splitting the rows according to
+which of $X(x-y)$ and $X(x+y)$ has smaller absolute value there.
+At least $m$ rows choose the same vector. Equality is attained using
+a unit worst direction for one difference and a unit vector killed
+by the complementary rows for the sum. Hence the distortion is $\|X\|/\omega(X)$.
+For $X=Q_s H$ one has $\omega(X)\le\|H\|\omega(Q_s)$ and
+$\|H\|=\|X\|$, with equality for $X=Q_s$.
+
+In the notation of Dadush, Huiberts, Natura and V\'egh
+\cite[Proposition~2.1]{DHNV}, the Dikin--Stewart--Todd condition
+measure of $A^\T D_s$ is the maximum operator norm of
+$(A^\T D_s)_B^{-1} A^\T D_s$, where the subscript selects columns.
+It equals $\sqrt{1+\rho(s)^2}$. Thus the best reciprocal Parseval
+score is their $\bar\chi^*_{A^\T}$. To see this directly write
+$C=A^\T D_s$ and let $E_B$ insert the basis coordinates into $\R^n$.
+For any positive diagonal $\Delta$ one has
+\[
+ \Delta C^\T(C\Delta C^\T)^{-1}C
+     =\sum_B p_B E_B C_B^{-1}C,\qquad
+ p_B=\frac{\det(C_B)^2\prod_{i\in B}\Delta_{ii}}{\det(C\Delta C^\T)}.
+\]
+Differentiate the Cauchy--Binet expansion of $\log\det(C\Delta C^\T)$
+with respect to $C$, take the transposed gradient, and multiply on
+the right by $C/2$. The coefficients form a probability vector.
+Convexity of the norm and concentration on a single basis by making
+the other diagonal entries tend to zero give precisely the maximum
+above as the supremum over $\Delta$. We enumerate bases, with
+exponential cost at the critical count.
+
+\begin{theorem}\label{th:diagonal}
+On $\sum_i s_i=0$, the function $\rho$ is strictly convex and coercive,
+and $\log\rho$ is convex. In particular the minimizing scaling exists
+and is unique there. The best Parseval score, denoted by $\Pi(A)$,
+satisfies
+\begin{equation}\label{eq:pi}
+              \Pi(A)\le\Omega(A)\le\sqrt n\,\Pi(A).
+\end{equation}
+At the maximizing $s$ for $\omega(Q_s)$, at most $n$ active blocks suffice to certify the
+optimum by stationarity.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{th:absolute} take the maximum over the matrices
+$|Z_B(s)|$. Each norm can be tested with two strictly positive unit
+vectors $v,u$ on $B,B^c$ respectively. The positive top singular
+pair is unique by positivity of every entry. For each fixed pair,
+\begin{equation}\label{eq:linear}
+       \sum_{j\notin B,\,i\in B} u_j |(Z_B)_{ji}|v_i e^{s_j-s_i}
+\end{equation}
+is log-convex by H\"older's inequality, and strictly convex on the
+centered hyperplane. Indeed a nonzero centered displacement changes
+some difference in this complete bipartite graph. At an interior
+point of any segment take a maximizing block and test vectors,
+obtaining strict convexity of the maximum. Every ordered pair of
+distinct labels occurs as an exchange with nonzero coefficient,
+so an unbounded spread of coordinates forces divergence. This proves
+the first assertions. Normalizing the rows of $Q_s$ only increases
+the score. Conversely any unit-row representative has operator norm
+at most $\sqrt n$, so the distortion comparison gives \eqref{eq:pi}.
+
+At a minimizing $s$ use a block attaining the maximum of the
+\emph{signed} norms. After the scaling its absolute matrix has the
+same norm by Theorem~\ref{th:absolute}. Equality in taking absolute
+values forces a factorization of the entry signs into row and column
+signs. Indeed take absolute values of a maximizing real singular pair.
+Both vectors then have full support by positivity, and all contributions
+must have the same sign. Thus the top singular value on each such
+block is simple. Write $v^B,u^B$ for a real unit right and left pair,
+so $Z_B(s)v^B=\rho(s)u^B$.
+Differentiating the logarithmic block norm gives the gradient
+\[
+       g^B_i =
+       \begin{cases}
+         -(v_i^B)^2,& i\in B,\\
+          (u_i^B)^2,& i\notin B .
+       \end{cases}
+\]
+There must be a probability vector $p_B$ on at most $n$ active
+signed blocks with $\sum_B p_B g^B=0$, by separation and
+Carath\'eodory in the centered hyperplane. Conversely this is
+sufficient, since on those blocks the absolute and signed norms
+coincide for all $s$ by the same signs. Their logarithms give
+supporting inequalities for $\log\rho$.
+\end{proof}
+
+\subsection*{Rational tests for the scaling optimum}
+A choice of positive weights $w_i=e^{2s_i}$ attains a score
+strictly above $l>0$ if and only if
+\begin{equation}\label{eq:scale}
+     \sum_{i\in B}w_i a_i a_i^\T
+                 \succ l^2\sum_i w_i a_i a_i^\T
+                               \qquad\text{for every }B.
+\end{equation}
+By Theorem~\ref{th:absolute} this is also equivalent to
+\[
+       (1-l^2)\operatorname{diag}(w_B)
+            \succ l^2 |Z_B|^\T\operatorname{diag}(w_{B^c})|Z_B|
+                                  \qquad\text{for every }B.
+\]
+In the opposite direction for $h>0$ we have $\Pi(A)<h$ if a nonempty
+list of bases, positive masses and nonzero test vectors satisfies
+\begin{equation}\label{eq:scaleupper}
+    \sum_B p_B\big(h^2-\one_{\{i\in B\}}\big)
+                         (a_i^\T y_B)^2>0
+                         \quad\text{for every }i .
+\end{equation}
+Indeed multiply by any positive $w_i$ and sum. The result contradicts
+all the weak block inequalities at $h$ by testing with the $y_B$.
+At the optimal scaling take the preceding stationary mixture and
+$y_B=A_B^{-1}(D_s)_{B,B}^{-1}v^B$. At $h=\Pi(A)$ the left side of
+\eqref{eq:scaleupper}, times $e^{2s_i}$, is
+$(1-h^2)\sum_B p_B g_i^B=0$ by \eqref{eq:parseval}.
+All data are nonzero, so the inequalities are strict at any larger
+$h$. Thus rational tests suffice for arbitrarily tight strict bounds,
+by continuity. Clear common denominators as in Theorem~\ref{th:cert}.
+
+\subsection*{A formula using only absolute minors}
+Use a probability law $\mu$ on triples $(B,i,j)$ with $i\in B$,
+$j\notin B$. Call it balanced if $i$ and $j$ have the same marginal
+law on labels. Write $H$ for Shannon entropy using natural logarithms,
+including the usual conditional entropy, with $0\log0=0$.
+
+\begin{theorem}\label{th:entropy}
+The minimum $\rho_*$ of $\rho$ is given by
+\[
+ \log\rho_*=\max_{\mu\ {\rm balanced}}
+ \left(\E_\mu\log\frac{|\det A_{B-i+j}|}{|\det A_B|}
+                +\frac{H_\mu(i\mid j,B)+H_\mu(j\mid i,B)}{2}\right).
+\]
+\end{theorem}
+\begin{proof}
+Fix $B$ and a conditional distribution $q_{ij}$ with marginals
+$\alpha_i,\beta_j$. Test $|Z_B(s)|$ on $\sqrt\alpha,\sqrt\beta$.
+The log-sum inequality gives
+\[
+ \log\rho(s)\ge\sum q_{ij}\log |Z_B(s)_{ji}|
+                + H(q)-\tfrac12(H(\alpha)+H(\beta)).
+\]
+Average this inequality over $B$. The contributions of $s_j-s_i$
+cancel and the entropy terms give the indicated conditional entropies.
+Cramer's rule gives the ratios. For equality use a stationary mixture
+as in Theorem~\ref{th:diagonal} and the conditional law
+\[
+                  q_{ij}=\frac{|u_j^B Z_B(s)_{ji}v_i^B|}{\rho_*}.
+\]
+The singular vector equations and sign factorizations give marginals
+$(v_i^B)^2,(u_j^B)^2$, so stationarity gives balance, and both
+inequalities are equalities.
+\end{proof}
+
+Without the entropy term the same maximum gives the logarithm of
+the optimal circuit imbalance $\kappa_*$. Full spark forces every
+minimal dependence to have $m+1$ labels. Normalizing one coefficient
+to $-1$ makes the other coefficients a row of the exchange chart,
+so the largest absolute ratio within circuits is precisely the largest
+absolute chart entry. Minimize this quantity over positive diagonal
+scalings. For each directed pair take its largest log ratio. A balanced law decomposes into a
+mixture of cycles by successively subtracting flow on a cycle.
+Its best mean weight is the largest cycle mean, which equals the
+smallest achievable maximum after adding $s_j-s_i$ by the difference
+constraints criterion. Explicitly, after subtracting this mean, take
+$s_i$ to be the largest weight of any path starting at $i$, allowing
+the empty path. It is finite since cycles have nonpositive weight,
+and $s_i$ dominates each adjusted edge weight plus the terminal price.
+This is the cycle description in \cite{DHNV}.
+In particular if $e=n-m$,
+\begin{equation}\label{eq:loss}
+       \kappa_*\le\rho_*\le\sqrt{me}\,\kappa_*.
+\end{equation}
+The same inequalities hold without minimization by the Frobenius norm.
+At $n=2m-1$, put $F_m=\sup_A\Omega(A)$ and $R_m=\inf_A\rho_*(A)$
+over all real full-spark arrays. Then
+\[
+  (1+R_m^2)^{-1/2}\le F_m\le\sqrt{2m-1}\,(1+R_m^2)^{-1/2}.
+\]
+In particular $F_m\le C e^{-cm}$ for some $C,c>0$ and all $m\ge2$
+if and only if
+\[
+              \liminf_{m\to\infty}\frac{\log R_m}{m}>0 .
+\]
+One may replace $R_m$ here by $\inf_A\kappa_*$ since the entropy
+correction is at most $\tfrac12\log(me)$. Polynomial factors can be
+absorbed by decreasing the positive rate.
+
+
+\section{Sharpness of the scaling comparison}
+
+The loss in \eqref{eq:loss} can be of order the dimension, even
+after optimizing both sides separately. This compares two condition measures on the same array.
+It leaves the optimum over all designs open.
+
+\begin{proposition}\label{pr:gap}
+For every even $k\ge2$, there are full-spark arrays of size $2k$
+by $k$ for which $\rho_*/\kappa_*$ tends to $k$. For size $2k+1$
+by $k+1$ the ratio can approach or exceed $k$ in the sense that
+its supremum is at least $k$. Consequently along odd signal dimensions
+at the critical count, the best possible factor in \eqref{eq:loss}
+is asymptotic to $\sqrt{m(m-1)}$.
+\end{proposition}
+\begin{proof}
+Let $u$ be the vector of $k$ ones, $v$ a vector with equal numbers
+of $1$ and $-1$, and $F=\{u,v\}^\perp$. Let $P$ be orthogonal projection
+onto $F$. For a generic invertible linear map $L:F\to F$ put
+\[
+                Z=t u u^\T + L P + \frac{v v^\T}{t k^2},
+                      \qquad t\longrightarrow+\infty.
+\]
+It has determinant a nonzero constant and inverse
+$t v v^\T + L^{-1}P+u u^\T/(t k^2)$ by the orthogonal splitting.
+Every nonempty proper square minor is asymptotic to a nonzero
+multiple of $t$. Indeed for any proper nonempty row and column sets
+of equal size, the coefficient of $t$ is, up to a nonzero factor,
+the determinant of the pairing by $L$ between the projections onto
+$F$ of the respective zero-sum subspaces supported on these sets.
+This follows by using the restricted constant vector as first axis
+on each side. Both projections are injective on these subspaces,
+since $v$ has no zero coordinate. For fixed sets the coefficient
+is a nonzero polynomial in $L$, by mapping one projected subspace
+isomorphically onto the other. The finitely many requirements hold
+simultaneously, including the empty pairing when the minor has
+size one.
+
+Stack $I_k$ above $Z$. The maximal minors are precisely these square
+minors up to sign, including the empty minor. Hence the array has
+full spark for large $t$. Its imbalance is $t+O(1)$, since exchanges
+between proper nonempty minors have bounded ratios and the initial
+and final ratios are entries of $Z$ and $Z^{-1}$ in absolute value,
+or their reciprocals.
+
+Under any scaling let $a,b$ be the positive multipliers on the
+first and second sets of $k$ rows. Both
+$\operatorname{diag}(b) Z\operatorname{diag}(a^{-1})$ and
+$\operatorname{diag}(a) Z^{-1}\operatorname{diag}(b^{-1})$
+are charts. Their norms are bounded below respectively by
+\[
+ (t-C)\|b\|\|a^{-1}\|,\qquad
+ (t-C)\|a\|\|b^{-1}\|,
+\]
+with reciprocals entrywise. Indeed after signs each entry before
+scaling is at least $t-C$. The geometric mean is at least $k(t-C)$
+by Cauchy--Schwarz. Thus \eqref{eq:loss} proves the first assertion.
+
+To add a column and a row, stack $I_{k+1}$ above $[Z\ \ w]$,
+where $w$ is a fixed generic vector with all entries greater than one,
+spread less than one and $|v^\T w|<1$. These requirements hold in
+an open neighborhood of $2u$.
+The two preceding charts remain as submatrices on keeping the
+last identity row, so the same lower bound holds. Every square
+minor of size at least two containing $w$ has a nonzero coefficient
+of $t$ for generic $w$, by expansion along $w$ and the proper-minor
+property of $Z$. All coefficients are fixed as $t$ grows.
+The only additional ratios of order $t$ can therefore occur with
+denominator the empty minor, a singleton $w_i$, or the full
+$\det Z$. In the first case the leading absolute coefficient is at
+most one. In the second it is at most
+\[
+             \frac{\max(1,\max_{i,j}|w_i-w_j|)}
+                  {\min_i |w_i|},
+\]
+since an adjacent two-row minor is obtained by adding one ordinary
+column and a row. In the last case the extra ratios are absolute
+entries of $Z^{-1} w$, with leading coefficient $|v^\T w|$.
+With the chosen $w$ these bounds give $\kappa_*\le t+O(1)$.
+This proves the assertion for the critical count.
+\end{proof}
+
+\section{The cost of a lower frame bound}\label{sec:floor}
+
+Fix a full-spark $A$ and let $\Omega_a(A)$ denote the best unit-row
+score in its projective class subject to
+\begin{equation}\label{eq:floor}
+                      X^\T X \succeq a I .
+\end{equation}
+The range of interest is $0\le a\le n/m$, by the trace, and
+$\Omega_0=\Omega$. The upper endpoint means a unit norm tight frame.
+Once feasibility is known, attainment follows as in
+Theorem~\ref{th:metric}, adjoining the inequality
+$\sum_i w_i a_i a_i^\T\succeq a H$ to \eqref{eq:primal}.
+The next theorem gives a sharp transition in the possible loss of
+score as a function of this constraint.
+
+\begin{theorem}\label{th:floor}
+Let $m\ge3$ and $n=m+e$ with $e\ge2$. Put $a_0=m/(m-1)$.
+For every full-spark array,
+\begin{equation}\label{eq:linearprice}
+ \Omega_{a_0}(A)\ge \frac{\Pi(A)}{\sqrt{1+36me}}
+                \ge \frac{\Omega(A)}{\sqrt{n(1+36me)}}.
+\end{equation}
+Over the entire range,
+\begin{equation}\label{eq:squareprice}
+ \Omega_{n/m}(A)\ge\frac{\sqrt{n/m}\,\Omega(A)^2}{\sqrt{1+me}}.
+\end{equation}
+For each such $m,n$ there are classes with $\Omega(A)$ arbitrarily
+small for which $\Omega_a(A)=O_{m,n,a}(\Omega(A)^2)$ for every
+fixed $a_0<a\le n/m$.
+\end{theorem}
+
+At $n=2m-1$ this gives
+\[
+  \limsup_{m\to\infty}\left(\sup_A\Omega_{m/(m-1)}(A)\right)^{1/m}
+         =\limsup_{m\to\infty} F_m^{1/m}.
+\]
+The comparison preserves the exponential rate with a polynomial
+loss in the scores.
+The example concerns the price of imposing a constraint within a
+given class. It makes no assertion about the best possible rate
+over all classes with a higher frame bound.
+
+\subsection*{Scaling with a bound on each leverage score}
+Let $Q$ be an orthonormal-column representative of $A$ with rows $q_i^\T$, and let $V$ be
+an orthonormal complementary array with rows $v_i^\T$.
+Both are full spark by complementarity of orthogonal minors.
+Write
+\[
+    b_i=\|q_i\|,\qquad c_i=\|v_i\|=\sqrt{1-b_i^2},\qquad
+    R=1/\omega(Q).
+\]
+In particular $0<b_i,c_i<1$. For a positive diagonal
+$D=\operatorname{diag}(d_i)$ the leverage scores of $DQ$ are the
+diagonal entries $\ell_i$ of the projector onto its column space.
+They sum to $m$. The corresponding entries for $D^{-1}V$ are
+$1-\ell_i$, by orthogonality and dimension.
+
+We seek $\ell_i\le\alpha=(m-1)/m$ for every $i$. For a parameter
+$C\ge3$, minimize
+\begin{equation}\label{eq:boxtight}
+       \log\det(Q^\T D^2 Q)-2\alpha\sum_i\log d_i,
+                  \qquad c_i\le d_i\le C/b_i .
+\end{equation}
+These are convex problems in the logarithms, by Cauchy--Binet and
+convexity of log-sum-exp. The derivative in $\log d_i$ is
+$2(\ell_i-\alpha)$. At a minimum let $U$ be the set at the upper
+endpoints and $J=U^c$. Then $\ell_i\le\alpha$ on $U$ and
+$\ell_i\ge\alpha$ on $J$. In particular $|J|\le m+1$ since
+$(m+2)\alpha>m$.
+
+Suppose some leverage exceeds $\alpha$. At such a label $i$ one has
+$d_i=c_i$. Its row in $D^{-1}V$ has norm one, and its leverage
+is less than $1/m$. Since a row $r^\T$ in an array $Y$ has
+leverage at least $\|r\|^2/\|Y\|^2$, this forces
+\begin{equation}\label{eq:viol}
+        m<\|D^{-1}V\|^2
+            \le C^{-2}+\sum_{j\in J} c_j^2/d_j^2 .
+\end{equation}
+Indeed the rows on $U$ have Gram sum at most $I/C^2$.
+Thus $|J|\ge m$. If $|J|=m+1$, at most one of the $c_j/d_j$
+on $J$ can be below $1/2$, by \eqref{eq:viol}. On the others
+$d_j\le2$ so their Gram sum in $DQ$ is at most $4 I$. Writing
+$s=|U|=e-1\ge1$, the rows in $U$ have length $C$ in $DQ$ and
+all other lengths are at most $C$. Consequently
+\[
+   \frac1m\ \ge\sum_{i\in U}\ell_i
+         \ge \frac{s C^2}{(s+1)C^2+4}>\frac13 ,
+\]
+which is impossible. We have proved that in the event of a violation
+\begin{equation}\label{eq:exception}
+      |J|=m,\qquad d_j\le5/4\ (j\in J),\qquad
+                        \sum_{i\in U}\ell_i\le1 .
+\end{equation}
+The middle bound uses $c_j^2/d_j^2>1-C^{-2}$ in \eqref{eq:viol}.
+
+The minimizing diagonal depends continuously on $C$. Indeed the
+log-sum-exp is strictly convex except along the constant direction,
+as the sums of any nonconstant displacement over $m$-sets are not
+all equal and all coefficients are positive. Along the constant
+direction the objective has nonzero slope since $n\alpha>m$.
+Thus the minimum is unique. Continuity follows by compactness on
+bounded ranges of $C$, approximating any competitor by clamping
+its entries to the moving intervals.
+
+For sufficiently large $C$ there are no violations. Otherwise pass
+to a sequence with common $U,J$ as in \eqref{eq:exception}. In the
+chart of $J$ for $DQ$ the matrix
+\[
+                 Z=D_U Q_U Q_J^{-1} D_J^{-1}
+\]
+has second largest singular value going to infinity, since $Q_U$
+has rank at least two, $D_U\succeq CI$ and $D_J\preceq(5/4)I$.
+But if the singular values in decreasing order are $s_1,s_2,\ldots$,
+then
+\begin{equation}\label{eq:twoproduct}
+    \sum_{i\in U}\ell_i
+     =\tr\big(Z(I+Z^\T Z)^{-1} Z^\T\big)
+     =\sum_k\frac{s_k^2}{1+s_k^2}\le1,
+                 \qquad s_1s_2\le1 .
+\end{equation}
+Here and below diagonal subscripts restrict to the indicated labels.
+The trace follows by using the chart with vectors on $J$ forming an
+identity matrix. The product bound uses only the first two terms.
+
+Take the first $C\ge3$ at which all leverages satisfy the cap.
+If $C>3$, pass to it from below along a sequence with fixed $U,J$.
+Equations \eqref{eq:exception} and \eqref{eq:twoproduct} still hold
+for these label sets by continuity, with $d_i=C/b_i$ on $U$.
+
+\subsection*{Controlling all exchanges at this diagonal}
+For any basis $B$ and $i\in B$ we have
+\begin{equation}\label{eq:column}
+ \|Q_B^{-1}e_i\|\le 1+R c_i\le 2 R c_i .
+\end{equation}
+Indeed $\|e_i-Q_B q_i\|\le c_i$ by taking the same difference in
+the whole array, and $R^{-1}\le c_i$ since a basis omitting $i$ has
+Gram sum bounded above by $I-q_i q_i^\T$. Therefore each exchange
+coefficient from $i\in B$ to $j\notin B$ for $DQ$ has magnitude at
+most $2R d_j b_j$. This suffices if $C=3$ or $j\in J$ in the
+case $C>3$.
+
+It remains to consider $C>3$ and $j\in U$. Write $W$ for the
+matrix of unit rows $q_j^\T/b_j$ on $U$. Since $Q_U$ contains
+two rows with least singular value at least $1/R$ by extending to
+a basis, the second largest singular value of $W$ is at least
+$1/R$. On the other hand
+\[
+              W=C^{-1} Z D_J Q_J
+\]
+bounds this singular value above by $5s_2/(4C)$. In particular
+$s_1\le2R/C$ by \eqref{eq:twoproduct}. This deals with $B=J$.
+
+If $B$ contains some $k\in U$, each unit row of $W$ is within
+$5/(4C)$ of the leading right singular line of $W$, since $s_2\le1$.
+Consequently the row of $j$ is within $5/(2C)$ of the row of $k$ up
+to sign. Indeed orient the two rows toward the same end of the line
+and add their angles with it, each at most $\arcsin(5/(4C))$.
+For $i\ne k$ subtract the signed row of $k$ when evaluating the row
+of $j$ on $Q_B^{-1}e_i$. By \eqref{eq:column} the result after scaling
+is at most $5R$. For $i=k$, use $d_i\ge C$ to bound the ratio
+directly by $R$.
+
+Thus all entries in all charts are at most $6R$ in absolute value.
+Their norms are at most $6R\sqrt{me}$. Orthonormalize the columns
+of $DQ$, which preserves the charts, then divide the rows by their
+lengths $\sqrt{\ell_i}$. The resulting array satisfies \eqref{eq:floor}
+with $a=a_0$ since $\ell_i\le\alpha$, and its score is at least
+$(1+36me R^2)^{-1/2}$ by \eqref{eq:parseval}. Start with $Q$
+attaining $\Pi(A)$ and use $R\ge1$ to obtain \eqref{eq:linearprice}.
+
+\subsection*{The tight endpoint and sharpness}
+We recall the balancing estimate from \cite{Des}. Start from
+an optimal unit-row array $X$. Minimize the objective of
+\eqref{eq:boxtight} with $Q$ replaced by $X$, $\alpha=m/n$,
+and no box constraints. On the subspace $\sum_i \log d_i=0$
+it is strictly convex and coercive. Indeed the sum of the largest
+$m$ coordinates of a nonzero centered vector is positive, hence
+uniformly positive on the centered unit sphere, and all minors
+are nonzero in the log-sum-exp. Thus we obtain a diagonal giving
+equal leverages. The construction determines a unique unit norm
+tight representative up to signs and right orthogonal transformations.
+
+For the law on bases proportional to
+$|\det X_B|^2\prod_{i\in B}d_i^2$ the inclusion probabilities are the
+leverages by differentiation. The probability of including $i$ without
+$j$ equals that of including $j$ without $i$. Pairing these bases by
+exchange gives $d_i/d_j\le\kappa(X)$, where $\kappa(X)$ is the largest
+absolute chart entry. Hence the new charts have entries at most
+$\kappa(X)^2\le\Omega(A)^{-2}$ by the unit row bound.
+Use \eqref{eq:parseval} and multiply the array by $\sqrt{n/m}$ to
+obtain \eqref{eq:squareprice}.
+
+For sharpness take $m$ fixed rows forming a matrix $J$ and $e$ more
+rows of the form $(1,\delta u_i^\T)$, with $0<\delta\to0$.
+Write $z^\T=(1,0,\ldots,0)$. Choose $J$ invertible with no row
+parallel to $z$, with all coefficients in $z^\T=\sum_j b_j J_{j,:}$
+nonzero, and with all selections of at most $m-1$ rows independent
+on deleting the first column. Such choices exist, for example with
+Vandermonde rows $(1,t,\ldots,t^{m-1})$ at distinct positive nodes.
+A block with $k\ge1$ of the new rows has determinant asymptotic to a
+nonzero multiple of $\delta^{k-1}$ for generic fixed $u_i\in\R^{m-1}$.
+Subtract one new row from the others and use the stated independence
+to complete the projected fixed rows to a basis. This gives finitely
+many nonzero polynomial conditions, so the arrays have full spark
+for small $\delta$.
+
+Right multiply by $\operatorname{diag}(\sqrt\delta,1,\ldots,1)$
+and normalize each row. For $k=0$ the absolute determinant is
+comparable to $\sqrt\delta$. For $k\ge1$ it is comparable to
+$\delta^{(k-1)/2}$. The $k$ transformed new rows differ by
+$O(\sqrt\delta)$, so the smallest $k-1$ singular values are
+$O(\sqrt\delta)$, by subtracting the limiting rank-deficient
+configuration or by the min--max principle. All singular values
+are bounded. The determinant estimates therefore give a least
+singular value at least $c\sqrt\delta$ in every case.
+
+On the other hand, consider any right map $G$ followed by row
+normalization, satisfying \eqref{eq:floor} for some fixed $a>a_0$.
+Write $r=\|z^\T G\|$. On the orthogonal complement of $z^\T G$
+the total energy must be at least $(m-1)a>m$. The fixed rows
+contribute at most $m$. Thus some normalized new row has projection
+of length at least $\sqrt{((m-1)a-m)/e}$. The unnormalized row is
+within $O(\delta\|G\|)$ of $z^\T G$, so $r=O_a(\delta\|G\|)$.
+The normalized fixed block now has a combination with output
+$z^\T G$ and coefficient norm
+\[
+       \left(\sum_j b_j^2\|J_{j,:}G\|^2\right)^{1/2}\gtrsim\|G\|.
+\]
+Its least singular value is $O_a(\delta)$. This gives the asserted
+quadratic cost, and \eqref{eq:squareprice} also shows that the
+unconstrained optimum is comparable to $\sqrt\delta$.
+This proves Theorem~\ref{th:floor}.
+
+\subsection*{Certificates with both constraints}
+We give a direct mixed test for $0<a<n/m$. In addition to the
+ordinary test triples in \eqref{eq:dual}, allow triples whose
+block is the full set $[n]$. Compute $S_0,T_0$ using the ordinary
+triples and $S_1,T_1$ using the full set triples. Empty sums
+are allowed for the latter. For $h>0$,
+\begin{equation}\label{eq:mixed}
+         h^2 S_0 + a S_1\succ T_0+T_1
+                     \quad\Longrightarrow\quad\Omega_a(A)<h .
+\end{equation}
+Indeed, if a normalized representative attained both squared
+thresholds $h^2$ and $a$, the proof of \eqref{eq:basic} would give
+the reverse weak inequality after taking traces against the
+positive definite metric $H$. This is impossible.
+The representative used to form the tests need not satisfy the
+floor or be the one giving the lower bound.
+
+In fact \eqref{eq:mixed} permits arbitrarily tight strict upper
+bounds. We give the argument because the full-frame minimum can
+have high multiplicity. Fix $X$ realizing $\Omega_a(A)$ and
+$t=\Omega_a(A)^2$. Use all active pairs $(B,u)$, where $u$ is a
+unit minimizing direction for the squared threshold $q_B=t$ on a
+square block, or for $q_{[n]}=a$ on the full set if active.
+Form the traceless matrices
+\[
+  D_{B,u}=q_B uu^\T-\sum_{i\in B}(x_i^\T u)^2 x_i x_i^\T .
+\]
+At least one square block is active. For a symmetric variation $D$
+of the right map at the identity, twice the trace pairing with
+$D_{B,u}$ is the derivative of $\|U(X(I+sD))_B u\|^2$ at $s=0$,
+by the eigenvector identity. If zero were outside the convex hull
+of this compact family, strict separation would increase both
+active criteria. Indeed the derivative is uniformly positive on
+a neighborhood of the active pairs, and on the compact complement
+the initial slack is positive. The expansion has uniform remainder.
+This contradicts optimality.
+
+Take a finite convex combination equal to zero. It must include
+a square block. Otherwise a unit norm tight representative
+would contradict the trace test just used, since it satisfies the
+full constraint strictly. Thus $tS_0+aS_1=T_0+T_1$ and the right
+side is positive definite by Lemma~\ref{le:nozero}. Moreover equality for another optimal representative again forces
+every row of a participating square block to be an eigenvector of
+the relative metric. Lemma~\ref{le:nozero} excludes a nonscalar
+metric, proving uniqueness up to signs and orthogonal maps even
+with the extra constraint.
+
+Raising $t$ alone may yield only semidefinite slack. To obtain strict slack,
+apply this argument instead at a slightly smaller floor $a'<a$.
+By compactness in \eqref{eq:primal}, $\Omega_{a'}(A)$ decreases to
+$\Omega_a(A)$ as $a'\uparrow a$. More explicitly, a sequence of
+optimal metrics has a convergent subsequence, with a uniformly
+positive objective from the tight representative. Its limit is
+positive definite by the rank argument, and it meets the limiting
+floor. For $a'$ close enough, $h^2>\Omega_{a'}(A)^2$.
+Raising \emph{both} thresholds in the equality now gives a strict
+certificate because $S_0+S_1$ is positive definite.
+Integral probes, masses and right maps suffice by approximation.
+
+For the lower bound one may likewise arrange a strict floor.
+In \eqref{eq:primal} take a convex combination with a small
+proportion of a tight representative, represented by $H_1,w_1$.
+Starting with a strict square-block lower bound leaves the
+corresponding inequalities strict, and the full-array inequality
+becomes strict as well. Raising the weights to the normalization
+values preserves the slack. Approximate the right map by rational
+entries and clear denominators. Thus the constrained optimum can
+be certified to arbitrary accuracy on either side.
+
+\section{Five Paley classes}\label{sec:paley}
+
+Let $p\equiv1\bmod4$ be prime and $m=(p+1)/2$.
+On $\mathbb F_p\cup\{\infty\}$ form the symmetric conference
+matrix $C$ with zero diagonal, $C_{i\infty}=C_{\infty i}=1$
+for finite $i$, and $C_{ij}=\chi(i-j)$ on finite labels, where
+$\chi$ is the quadratic character, extended by $\chi(0)=0$.
+Then $C^2=pI$. For distinct finite $i,j$ use the substitution
+$(t-i)/(t-j)$ to sum $\chi((t-i)(t-j))$ over $t$, obtaining $-1$.
+Thus $I+C/\sqrt p$ is a Gram matrix of rank $m$, by its trace.
+Delete the row vector at infinity from a realization of this Gram
+matrix and call the resulting $p$-row array $A_p$.
+See \cite{Er,Des} for background on these examples.
+We determine the best scores in their entire projective classes
+for the primes in Table~\ref{tab:paley}.
+
+\begin{proposition}\label{pr:paley}
+For $p=17,29,37$ the original unit rows already maximize $\omega$
+in the class. For $p=5,13$ a change of coordinates strictly improves
+the score. In all five cases the best Parseval representative is
+obtained by orthonormalizing the columns without any row reweighting.
+\end{proposition}
+
+\begin{table}[ht]
+\caption{Optimal unit-row scores in Paley classes. Score bounds are
+strict. The parameter $w$ in \eqref{eq:paley} is exact in the last
+three rows and has error less than $10^{-12}$ in the first two.}
+\label{tab:paley}
+\centering
+\begin{tabular}{rrrcc}
+\toprule
+$p$ & $m$ & $w$ & lower & upper\\
+\midrule
+5&3&.37821431423554 &.358570173636&.358570173637\\
+13&7&.08244372267573 &.054081001321&.054081001322\\
+17&9&$1/17$ &.0135043287&.0135043288\\
+29&15&$1/29$ &.000068443769&.000068443770\\
+37&19&$1/37$ &.000004473894&.000004473895\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Reduction by symmetry}
+Write $C_0$ for the finite principal block of $C$ and $J$ for
+the $p$ by $p$ matrix of ones. We will verify full spark in the
+finite tests below. The permutations $x\mapsto u^2 x+b$, $u\ne0$,
+preserve the Gram matrix of $A_p$ and are transitive. Each acts
+on $A_p$ by an orthogonal map on the right, as one sees by extending
+the inner-product-preserving correspondence on a basis.
+By Theorem~\ref{th:metric} the unique trace-normalized metric is
+invariant under these maps. Thus, before division by row lengths,
+the resulting Gram matrix is invariant, and all its diagonal entries
+are equal. The minimizing log scaling of Theorem~\ref{th:diagonal}
+is likewise invariant and therefore constant, proving the Parseval
+assertion.
+
+There are three orbits of ordered pairs, according as the difference
+is zero, a nonzero square, or a nonsquare. Hence the invariant Gram
+matrix is in the span of $I,C_0,J$. Since $C_0^2=pI-J$ and
+$C_0\mathbf1=0$, the column space of $A_p$ consists of the constant
+line and the $+\sqrt p$ eigenspace of $C_0$. On this space the
+invariant positive forms of unit diagonal give exactly the family
+\begin{equation}\label{eq:paley}
+  G(w)=wJ+(1-w)T,\qquad
+  T=\frac{pI+\sqrt p C_0-J}{p-1},\qquad 0<w<1.
+\end{equation}
+Indeed these matrices have the same range, so their realizations
+differ by invertible right maps. In particular one positive definite
+square principal block test for every $m$-set at a single interior
+$w$ suffices to verify full spark. The original value is $w=1/p$.
+The squared objective is the minimum of affine functions of $w$,
+one for each block and unit test vector.
+
+\subsection*{A criterion for the original parameter}
+For a half set $B$ of the $p+1$ labels let $C_B$ denote its principal
+block. Complementary half sets have opposite spectra since the
+full frame operator equals $2I$ and each square block has the
+same row and column Gram spectra. Write
+\[
+              z=\max_B\|C_B\|,\qquad t=1-z/\sqrt p.
+\]
+For homogeneous points $(i,1)$ and $(1,0)$ the entries of $C$ are
+the characters of pairwise determinants. Thus projective linear
+maps preserve the spectra up to an overall sign, by diagonal
+conjugation with signs and multiplication by the character of the
+map's determinant. A determinant-one map can send any exterior
+label to infinity, preserving the signed spectrum. It follows
+that $\omega(A_p)^2=t$.
+
+Take a block with eigenvalue $-z$ and real unit eigenvector $v$.
+For each $j\notin B$ send $j$ to infinity and transform $v$ by
+the induced signed permutation on $B$. The squared sum of the
+new coordinates equals $|C_{j,B}v|^2$, since the entries at infinity
+are all ones off the diagonal. The corresponding affine test for
+$G(w)$ equals $t$ at $1/p$ and has slope
+\[
+                       \frac{|C_{j,B}v|^2-t}{1-1/p}.
+\]
+The sum of the squared evaluations over exterior labels is
+$p-z^2=p t(2-t)>m t$ when $t>0$. Thus some slope is positive.
+If even one squared evaluation is less than $t$, a negative slope
+is also present and the original parameter is strictly optimal.
+
+\subsection*{Finite verifications}
+The program \texttt{paley\_opt.py} repeats the integer computations.
+For the three largest primes it uses the half-set lists from \cite{Des}. The action of projective maps and complementation
+has order $2p(p^2-1)$ when counted as a direct product. In each
+orbit take the least bit mask among images containing $\infty,0,1$,
+with infinity at bit $p$. For each proposed representative, run
+over ordered triples in each half, mapping the triple to
+$(\infty,0,1)$ by the unique projective map. This checks minimality
+and counts the stabilizer. For $p=17,29,37$ we obtain $16$, $3525$ and
+$353303$ distinct representatives, respectively. The sums of the
+orbit sizes are $48620$, $155117520$ and $35345263800$, accounting
+for all half sets.
+
+For the two largest primes, all but $32$ representatives are excluded
+by the lower bound
+\[
+  1-\|C_B\|/\sqrt p \ \ge\  (2p\|C_{B,B^c}^{-1}\|_{\rm F}^2)^{-1}
+\]
+from $C_{B,B^c} C_{B^c,B}=pI-C_B^2$.
+The screen verifies the inverse products exactly and the discarded
+bounds exceed the \emph{squares of the upper endpoints} in the table.
+For the remaining cases use the coefficients of
+$\det((x+r)I\pm C_B)$ at rational downward roundings $r$ of
+$\sqrt p(1-h^2)$ for the listed upper endpoint $h$.
+Strict positivity excludes roots on the nonnegative axis.
+Only one orbit per prime remains possible.
+
+For this orbit take the following mask $B$ and exterior label $j$.
+The bar denotes complementation of all $p+1$ bits.
+\[
+\begin{array}{c|rrr}
+ p &17&29&37\\ \hline
+ B &131807&537050815&\overline{137459788159}\\
+ j &11&6&18\\
+ 10^5 |C_{j,B}v|^2/t\ \text{at most}&14542&7313&85
+\end{array}
+\]
+For clarity on the last calculation put
+$P(x)=\det(xI+C_B)$ and $L(x)=\det(xI+C_{B+j})$.
+Isolate the largest root $z$ of $P$ by bisection on a grid of
+mesh $10^{-65}$. Verify opposite signs or an endpoint zero,
+positivity of all nonconstant shifted coefficients at the left
+endpoint, and strict positivity of all shifted coefficients for
+the opposite block $-C_B$. The resulting interval lies inside
+$(\sqrt p(1-h^2),\sqrt p(1-l^2))$ for the two score bounds $l,h$.
+The root is simple. Border expansion and
+$\operatorname{adj}(zI+C_B)=P'(z)vv^\T$ give
+$|C_{j,B}v|^2=-L(z)/P'(z)$. Bound numerator and denominator separately
+by interval evaluation term by term, using $t>l^2$.
+This gives the displayed bounds and proves the assertion for
+these primes.
+
+For $p=5,13$ use respectively
+$B=\{0,1,4\}$ and $B=\{0,1,3,5,6,9,11\}$.
+Take $q$ from the parameter column of Table~\ref{tab:paley} and
+$q_\pm=q\pm10^{-12}$. There are $5$ and $78$ blocks respectively
+in the square-slope affine orbit of $B$.
+All $5$ and $1638$ remaining blocks, respectively, have least
+Gram eigenvalue greater than $h^2$ at both $q_\pm$ and therefore
+throughout this interval. For the indicated $B$ the checker certifies
+a squared score $s>l^2$ at $q$ and finds an affine Rayleigh test
+below $h^2$ at both $q_\pm$. On each of the two outer intervals
+$[0,q_-]$ and $[q_+,1]$ another affine test is below $s$ at both
+ends. Thus the optimum lies strictly inside, and only the affine
+orbit of $B$ can be active there. In particular the exact maximizing
+parameter is the unique point in this interval at which
+\[
+     \partial_w\det\!\left(G(w)_{B,B}-xI\right)=0,\qquad
+                     x=\lambda_{\min}(G(w)_{B,B}).
+\]
+Indeed the eigenvalue is simple by Lemma~\ref{le:nozero}, and
+concavity and metric uniqueness give the characterization.
+
+In these small checks round $\sqrt p$ down with denominator $10^{50}$
+and allow an error of $m\,10^{-50}$ in operator norm on each block.
+Lower tests use positive leading minors. Integer Rayleigh probes are
+columns of adjugates of shifted rational lower matrices near the first
+eigenvalue. The tests themselves only need the resulting vectors.
+This completes the proof of Proposition~\ref{pr:paley}.
+
+\section{Certified designs and noisy reconstruction}\label{sec:data}
+The scores below answer a question about the most poorly separated
+signals. They need not predict the error for a random signal.
+We first record a way to connect the energy bound to small-noise
+risk, then describe the finite calculations.
+
+\subsection*{A risk bound for a fixed array}
+Let $X$ be full spark with unit rows and $n=2m-1$. Take a unit signal
+$x$ independent of a standard normal vector $g\in\R^n$, and put
+\[
+       y=(|Xx|+\sigma g/\sqrt m)_+,\qquad
+       \widehat x\in\arg\min_{z\in\R^m}\||Xz|-y\|.
+\]
+The positive part is coordinatewise. Write $d$ for Euclidean distance
+modulo sign. We use the leading term of the expansion in \cite{Des}
+and include its short proof.
+
+\begin{proposition}\label{pr:risk}
+Suppose $Xx$ has no zero coordinate almost surely. If $X^\T X\succeq aI$
+with $a>0$, then
+\begin{equation}\label{eq:risk}
+ \frac mn\le\lim_{\sigma\downarrow0}
+        \frac{\E d(x,\widehat x)^2}{\sigma^2}
+   =\frac1m\tr((X^\T X)^{-1})
+ \le \frac1m\left(\frac{m-1}{a}+\frac{1}{n-(m-1)a}\right).
+\end{equation}
+The lower endpoint is attained by every unit norm tight frame in
+this setting. At $a=0.9n/m$ the limiting mean squared error
+coefficient is at most $10/9$ times that endpoint.
+\end{proposition}
+\begin{proof}
+For nonnegative data the minimum squared residual is the smallest
+ordinary least-squares residual over all signings of $y$. Indeed
+minimizing over signs first gives the amplitude residual at any
+fixed trial signal. Hence a solution exists. Use the first minimizer
+in a fixed sign order to make the estimator measurable.
+By optimality, the triangle inequality and clipping,
+\begin{equation}\label{eq:ls}
+        \omega(X)d(x,\widehat x)
+          \le2\|y-|Xx|\|\le 2\sigma\|g\|/\sqrt m.
+\end{equation}
+For each fixed $x,g$ with $Xx$ entrywise nonzero, at sufficiently
+small $\sigma$ the fit oriented toward $x$ has all true signs and
+there is no clipping. The estimation error is then
+$\sigma X^\dagger\operatorname{diag}(\operatorname{sgn}(Xx))g/\sqrt m$,
+where $X^\dagger=(X^\T X)^{-1}X^\T$. Apply dominated convergence
+using \eqref{eq:ls} and take the conditional second moment.
+The eigenvalues of $X^\T X$ sum to $n$. By convexity their reciprocal
+sum is smallest when all coincide and largest, subject to the floor,
+when $m-1$ are $a$ and one carries the remaining mass.
+\end{proof}
+
+\subsection*{Exact comparisons}
+Each input in Table~\ref{tab:orbit} is an integer direction array.
+The random inputs use independent standard Gaussian draws rounded
+after multiplication by $10^5$. The harmonic inputs use $m$ consecutive
+centered frequencies at $2m-1$ points, with a half-integer shift
+in even dimension. The Paley input starts from the tight realization
+of the finite Fourier frequency set, corresponding to $w=1/m$
+in \eqref{eq:paley}. Both types of harmonic input are rounded
+after multiplication by $10^{13}$. Their projective classes after
+rounding are the ones certified here. The four free inputs are the
+stored results of previous numerical searches \cite{Des}.
+No global optimality over classes is inferred from their scores.
+
+\begin{table}[ht]
+\caption{Scores for fixed integer inputs. Columns give the initial
+unit-row score, the best unit-row score, its constrained optimum
+at $a=0.9n/m$, and the best Parseval score. Displayed values have
+absolute error below $10^{-7}$. Dashes indicate omitted experiments.}
+\label{tab:orbit}
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Input & Initial & $\Omega$ & $\Omega_{0.9n/m}$ & $\Pi$\\
+\midrule
+Random 3 & .03390214 & .23507820 & .22515855 & .17681888\\
+Random 4 & .00399264 & .02639638 & .01048335 & .01833515\\
+Random 5 & .01132931 & .03568209 & .03496911 & .02553480\\
+Random 6 & .00061616 & .00178012 & .00145578 & .00115844\\
+Random 7 & .00001708 & .00010170 & .00006361 & .00006356\\
+Fourier 4 & .14805256 & .15270237 & .15095312 & .11191721\\
+Fourier 5 & .05527638 & .05929788 & .05685085 & .04120058\\
+Fourier 7 & .00675891 & .00782161 & .00707144 & .00495968\\
+Paley 7 & .05328983 & .05408100 & .05357270 & .03910405\\
+Free 4 & .18452482 & .18452482 & --- & .13558049\\
+Free 5 & .09318593 & .09318593 & --- & .06740645\\
+Free 6 & .06130643 & .06130643 & --- & .04469427\\
+Free 7 & .05408100 & .05408100 & --- & .03910405\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+The programs use constrained numerical optimization only to
+propose a metric and a list of tests. For the initial search one
+can restrict to blocks whose exchange chart has signs given by row
+and column factors. This condition follows for each worst block
+from the sign calculation in the proof of Theorem~\ref{th:geodesic}
+at $p=2$. For the Parseval objective it follows from
+Theorem~\ref{th:diagonal}. The sign test uses integer determinants.
+For the ordinary score we solve successive local problems in
+traceless symmetric matrix coordinates, adding violated block
+constraints. For the lower frame bound we also factor the surplus
+$X^\T X-a I$ as a matrix times its transpose. The final fitting step
+seeks active directions and masses satisfying stationarity. A
+numerical termination flag carries no proof of optimality.
+
+For example, if $c_i$ are the integer rows after the proposed map,
+the unit-row lower test at $l$ is
+\[
+       \sum_{i\in B}c_i c_i^\T/\|c_i\|^2\succ l^2 I
+                                      \qquad\text{for every }B,
+\]
+writing $c_i$ as column vectors. The full-frame test uses all rows
+and threshold $a$ on the right. Clearing denominators gives integer
+tests, also for \eqref{eq:dual}, \eqref{eq:scale} and \eqref{eq:mixed}.
+In the last test the representative for the upper bound may differ
+from the feasible design. Separate programs check the lower estimates
+on the row and column sides, and the upper inequalities by independent
+rational calculations. In particular the checks use every square
+block, without the search filter. There are $8281$ blocks across the
+thirteen inputs, of which $5942$ belong to the nine classes tested
+under the added energy constraint.
+
+For the unconstrained unit-row problem the widths are at most
+$121\cdot10^{-12}$ and for the Parseval problem at most $6\cdot10^{-12}$.
+In Corollary~\ref{co:rigidity} the relative spread is below $0.018$
+in every unconstrained example. To check this, form the quadratic
+form for $g$ in the basis $E_{ii}-E_{mm}$, $i<m$, and
+$E_{ij}+E_{ji}$, $i<j$. Round down each row contribution to each
+entry on a grid of step $2^{-100}$. With $d=m(m+1)/2-1$ coordinates,
+subtract $nd$ grid units on the diagonal to allow for the entire
+operator error. Compare this lower matrix with a positive rational
+multiple of the basis Gram matrix. The constrained score intervals
+in the table have width below $8\cdot10^{-8}$.
+
+\subsection*{Paired experiments}
+We compared four unit-row arrays for each of the first nine classes.
+The original was compared with an optimized metric, a tight
+representative obtained by radial isotropic scaling, and the
+optimized metric subject to $a=0.9 n/m$. Each new frame was aligned
+with the original by a closest right orthogonal map. This changes
+the pairing of the trials but leaves the marginal risk for a uniform
+signal unchanged. The tight representative was computed numerically,
+with frame operator within $10^{-10}$ of $(n/m)I$ in Frobenius norm.
+
+A preliminary experiment on the first three representatives suggested
+adding the energy bound. We then fixed its value for all nine inputs
+and repeated the experiment with fresh draws. The inputs themselves
+were kept fixed. The two experiments used seeds $375820$ and $928317$,
+respectively. For each dimension and each of $64$ batches we drew
+$512$ independent uniform unit vectors and independent Gaussian
+noises, reusing the draws across designs and noise levels.
+All fits minimized the amplitude residual by enumerating signings
+up to a global flip, with no unit norm constraint on the estimate.
+We checked \eqref{eq:ls} numerically and verified the fit at the
+first and largest-error trials of each batch by a separate sign
+enumeration. These are floating-point tests. The exact checks above
+refer to the arrays' scores.
+
+\begin{table}[ht]
+\caption{Held-out simulations at $\sigma=0.05$. The four error
+columns give root mean squared distance. The last column gives
+$10^3$ times the paired mean squared change from the initial to the
+constrained design, with one standard error from batch means.}
+\label{tab:noise}
+\centering
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Input & Initial & Metric & Tight & Constrained & Change ($\times10^3$)\\
+\midrule
+Random 3 & 0.17244 & 0.04437 & 0.04465 & 0.04352 & $-27.842\pm0.841$\\
+Random 4 & 0.13736 & 0.10652 & 0.04566 & 0.05581 & $-15.752\pm0.788$\\
+Random 5 & 0.06330 & 0.04399 & 0.04091 & 0.04233 & $-2.215\pm0.137$\\
+Random 6 & 0.06518 & 0.07608 & 0.04171 & 0.04283 & $-2.413\pm0.161$\\
+Random 7 & 0.05010 & 0.15133 & 0.04168 & 0.04361 & $-0.609\pm0.145$\\
+Fourier 4 & 0.04218 & 0.04338 & 0.04218 & 0.04235 & $+0.014\pm0.031$\\
+Fourier 5 & 0.04500 & 0.05031 & 0.04500 & 0.04376 & $-0.110\pm0.093$\\
+Fourier 7 & 0.04762 & 0.07068 & 0.04762 & 0.05015 & $+0.248\pm0.179$\\
+Paley 7 & 0.03891 & 0.03990 & 0.03891 & 0.03894 & $+0.002\pm0.004$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+At $\sigma=0.05$, in the random seven-dimensional example, the
+metric-only design raised the worst score nearly sixfold but increased
+root mean squared error from $0.0501$ to $0.1513$. The version with
+the energy bound attained $0.0436$, with paired mean squared change
+$-0.000609$ and standard error $0.000145$ relative to the original.
+Its score was $2.65$ times that of the numerically balanced array, while the latter gave the lowest observed root
+mean squared error here, $0.0417$. The estimated mean squared
+difference between these two was $0.000165$ with standard error
+$0.000115$. In dimension three on the random input, the metric-only
+optimization instead reduced root mean squared error substantially.
+
+At $\sigma=0.001$ the tight array had the lowest estimated error
+among the three transformed designs in all nine cases. At both tested
+levels, in each case, the energy-constrained design had lower estimated
+mean squared error than the metric-only design. Several differences
+at the higher level were comparable to their standard errors.
+The full tables include the paired changes, medians and upper
+quantiles. These experiments measure variation over simulated
+signals and noise for specified arrays. They do not establish a
+ranking across random designs or a hardware performance claim.
+
+\subsection*{Reproducibility}
+The accompanying source includes the direction arrays, integer
+certificates, search and checking programs, and batch simulation
+code. The Lean file \texttt{OrbitTests.lean} proves that the stated
+test inequalities exclude the proposed thresholds. The analytic
+optimization results, uniqueness and limiting comparisons are
+written proofs. The verification programs and simulations are
+separate from the Lean development.
+
+\begin{thebibliography}{99}
+\bibitem{Des}
+N. Abdul-Hadi, \emph{Certified frame design and small-noise risk
+in real phase retrieval}, preprint, 2026,
+\href{https://github.com/nazeeh111/open-mathematics/blob/d6a1877efd38895905da4ee9be89834d7e7cba38/problems/balan-wang/designs.pdf}{manuscript}.
+\bibitem{Ex}
+N. Abdul-Hadi, \emph{Row exchanges, worst Fourier blocks and optimal
+positive measurement arrays}, preprint, 2026,
+\href{https://github.com/nazeeh111/open-mathematics/blob/d6a1877efd38895905da4ee9be89834d7e7cba38/problems/balan-wang/exchange.pdf}{manuscript}.
+\bibitem{Gain}
+N. Abdul-Hadi, \emph{A power improvement in deterministic instability
+at the real phase retrieval threshold}, preprint, 2026,
+\href{https://github.com/nazeeh111/open-mathematics/blob/d6a1877efd38895905da4ee9be89834d7e7cba38/problems/balan-wang/gain.pdf}{manuscript}.
+\bibitem{AKS}
+S. Artstein-Avidan, H. Kaplan and M. Sharir,
+\emph{On radial isotropic position: theory and algorithms},
+\href{https://arxiv.org/abs/2005.04918}{arXiv:2005.04918}.
+\bibitem{BW}
+R. Balan and Y. Wang, \emph{Invertibility and robustness of phaseless
+reconstruction}, Appl. Comput. Harmon. Anal. \textbf{38} (2015), 469--488,
+\href{https://doi.org/10.1016/j.acha.2014.07.003}{doi:10.1016/j.acha.2014.07.003}.
+\bibitem{DHNV}
+D. Dadush, S. Huiberts, B. Natura and L. A. V\'egh,
+\emph{A scaling-invariant algorithm for linear programming whose
+running time depends only on the constraint matrix},
+\href{https://arxiv.org/abs/1912.06252v4}{arXiv:1912.06252v4}.
+\bibitem{Er}
+L. Eriksson, \emph{Exact entropic stability exponents, Catalan--Clausen
+circular rearrangement, Paley--Seidel equiangular frame separation, and
+Grassmannian Plucker--Ptolemy obstructions for real phase retrieval},
+preprint, 2026,
+\href{https://airr.science/papers/ARR-2026-3FB6PCY6CV8NZ8EV/}{ARR-2026-3FB6PCY6CV8NZ8EV}.
+\bibitem{Ha}
+C. E. H\"aggblom, \emph{Gaussian critical-threshold instability in
+real phase retrieval}, 2026,
+\href{https://arxiv.org/abs/2609.28198}{arXiv:2609.28198}.
+\bibitem{Sh}
+Y. Shmalo, \emph{Extreme least singular values of Gaussian row
+submatrices and a phase retrieval stability problem}, Bull. Aust.
+Math. Soc. (2026),
+\href{https://doi.org/10.1017/S0004972726101713}{doi:10.1017/S0004972726101713}.
+\bibitem{WHY}
+S. Wen, C. E. H\"aggblom and X. Yang, \emph{Universality of smallest
+singular values of random row submatrices and phase retrieval
+problems}, 2026,
+\href{https://arxiv.org/abs/2611.06736}{arXiv:2611.06736}.
+\end{thebibliography}
+\end{document}

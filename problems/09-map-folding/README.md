@@ -1,21 +1,25 @@
-# Three-row map folding
+# Map folding on two and three rows
 
-> **Status for citation (2026-12-20).** Deciding static flat foldability of a fully mountain–valley-labelled 3×n square-grid map is NP-complete, in the static layer-order model of Morgan's thesis on map folding. The polynomial-time two-row algorithm of Demaine and Morgan appears in [Morgan’s thesis, Chapter 4](https://erikdemaine.org/theses/tmorgan.pdf#page=31). Lean verifies the three-row statement in the project’s one-tape machine model of NP (`ThreeRows.Bounded.Tableau.physical_classification`, standard axioms). Equivalence of that model with standard NP is a written argument. We have high confidence in the finite core and moderately high confidence in the full write-up. This is an unrefereed preprint.
->
-> [Revised paper](grid-hardness.pdf) · [Release 1.0.1](https://github.com/nazeeh111/open-mathematics/releases/tag/map-folding-v1.0.1) · [Lean theorem](lean/PhysicalClassification.lean) · [Verification notes](verification.md) · [How to cite](#cite)
+A labelled map folds if all its cells fit in one stack that respects the mountain and valley labels and has no alternating hinges on the same page. We ask for a final stack. The input lists the labels one by one.
 
+| Height | Recognition in the static model | Proof and evidence |
+| --- | --- | --- |
+| Two rows | Polynomial by Demaine and Morgan | [Chapter 4](https://erikdemaine.org/theses/tmorgan.pdf#page=31) · [What Lean verifies](two-rows.md) |
+| Three rows | NP-complete | [Preprint](grid-hardness.pdf) · [Physical statement](lean/PhysicalClassification.lean) · [Reproduction](verification.md) |
 
-**Resolved in a research preprint on 14 December 2026.** Deciding unrestricted static flat foldability of a fully mountain–valley-labeled $3\times n$ square grid is **NP-complete**. A polynomial-time recognizer exists if and only if P = NP. The paper also states the same classification at every fixed height of at least three; that extension and the other secondary theorems have not been independently reviewed.
+Both heights use the same [binary language](lean/HeightLanguage.lean) and polynomially clocked one-tape model. The [joint kernel replay](joint-replay.md) records the exact sources and checks. The identification of the machine model with textbook NP is a written argument.
 
-[Preprint PDF](grid-hardness.pdf) · [LaTeX](grid-hardness.tex) · [arXiv source package](grid-hardness-arxiv.tar.gz) · [Verification notes](verification.md) · [Lean theorems](lean/MachineCompleteness.lean) · [Python compiler](reduction/reduce_map.py) · [Lean compiler](lean/CompileGrid.lean)
+## Three rows
 
-The [supplementary Lean proof](lean/PhysicalClassification.lean) states recognition directly as the existence of a physical grid and a valid order. The [replay instructions](verification.md#reproduce-the-result) cover both the archived proof and the additional check of all binary inputs.
+The preprint proves that unrestricted static recognition on a fully mountain–valley-labelled $3\times n$ square grid is NP-complete. A polynomial-time algorithm would exist exactly if P = NP. The paper also treats every fixed height of at least three. The extension and other secondary theorems have a different verification scope, detailed in the [review record](review.md).
+
+[Preprint PDF](grid-hardness.pdf) · [LaTeX](grid-hardness.tex) · [arXiv source package](grid-hardness-arxiv.tar.gz) · [Lean theorems](lean/MachineCompleteness.lean) · [Python compiler](reduction/reduce_map.py) · [Lean compiler](lean/CompileGrid.lean) · [Revision 1.0.1](https://github.com/nazeeh111/open-mathematics/releases/tag/map-folding-v1.0.1) · [How to cite](#cite)
 
 ## Two rows
 
-[Verification note](two-rows.pdf) · [Lean statements and reproduction](two-rows.md) · [Source package](two-rows-arxiv.tar.gz)
+The [interval test](lean/BoundaryParser.lean) reads the crease bits directly. Lean verifies its [polynomial running time](lean/BoundaryTarget.lean) and proves that [every accepted word folds](lean/WordSound.lean). It remains to prove that the test accepts every foldable word. The [proof guide](two-rows.md) explains the obstruction and the checked example of a foldable ENWS map.
 
-The Demaine–Morgan algorithm is polynomial for two rows. The Lean development now uses a common physical language at both heights. It verifies the greedy ray scan, the physical endpoint representation, and deterministic polynomial-time one-tape evaluation for tables specified by fixed bounded expressions. A [checked stack for ENWS](lean/ENWS.lean) corrects the width-five example in the thesis. The [candidate interval recurrence](lean/BoundaryParser.lean) reads the physical bits and has a verified polynomial clock. The [missing statement](lean/BoundaryTarget.lean) is its equivalence to physical foldability on all well-formed inputs.
+[Paper](two-rows.pdf) · [LaTeX](two-rows.tex) · [Source package](two-rows-arxiv.tar.gz)
 
 ## What the two seams transmit
 
