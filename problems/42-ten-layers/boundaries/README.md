@@ -42,6 +42,36 @@ The producer enumerates the prefix image and can take exponential time and space
 * [The marked prefix](marked.txt) comes from the first 27 rows of [the earlier projection example](../networks/pinpairs18.txt) by moving its first pair to the endpoints and tracking wire orientations. Each pinned image has a two-layer completion. [Four squares](marked.json) refute a common one.
 * [The reference sorter](../networks/18.txt) is Bert Dobbelaere’s 78-comparison, eleven-layer upper bound. [A computed finish](reference.json) works after its first nine layers. The replay tests both endings, as well as the fourteen-layer construction, with the parent [scalar checker](../check.py). The parity lists in the 38-word construction each use [the nine-wire sorter](../networks/9.txt). The reference files follow the [SorterHunter license](../networks/LICENSE).
 
+## Learning from failed completions
+
+[The query procedure](learn.py) proposes endings to a verifier. A negative reply must supply a failing original binary input. It takes at most $2n+1$ such queries and $O(n\log n)$ individual evaluations of the prefix to find an ending or return a square certificate. The sample verifier keeps the full truth table in bit columns, so its cost is exponential in $n$. The learner itself accepts a point evaluator and a separate verification callback.
+
+[The transfer procedure](conditions.py) turns a failed completion into a condition on any prefix of the same width. It needs at most $n+1$ tests. It is valid to reject another prefix when all the tests hold there. The condition need not recognize every failure.
+
+~~~sh
+python3 -B boundaries/learn.py 18 boundaries/eighteen.txt > sample.json
+python3 -B boundaries/certify.py 18 boundaries/eighteen.txt sample.json
+python3 -B boundaries/conditions.py 18 boundaries/marked.txt > rule.json
+python3 -B boundaries/conditions.py 18 boundaries/marked.txt --check rule.json
+python3 -B boundaries/query_tests.py
+~~~
+
+A `vary` record gives a one-based position and one or two original inputs. On each input the cut bit at that position must disagree with the sorted bit. The observed change forces variation on all intervening levels up to the sorted boundary of the wire. At most one level in that interval can be left to the penultimate matching alone.
+
+An `equal` record gives a zero count $k$ and two input and offset pairs $(x,a),(y,b)$. Count positions from one. On input $x$, the cut bits at positions $k-a$ and $k+1+a$ must agree. On input $y$ the cut bits at $k-b$ and $k+2-b$ must agree. Offsets are zero or one. Treat imaginary positions $0,n+1$ as constant zero and one respectively. These two equalities exclude both ways to match the two positions on each side, forcing the final comparison at $k$. The checker verifies the tests and the contradiction among the boundary choices.
+
+## A smaller formula for two layers
+
+[The formula generator](windows.py) has $3n-4$ variables for the two layers. The formula uses one or two literals per clause when the prefix is known. Use
+
+~~~sh
+python3 -B boundaries/windows.py 18 boundaries/eighteen.txt > two.cnf
+~~~
+
+Here $F_k$ selects the final adjacent comparison at boundary $k$. At a boundary left uncovered, $T_k$ selects a pairing of the two positions on each side, and $R_i$ authorizes wire $i$ as the lower port of a pair if true and the higher port if false. The active pairs give the first of the two layers. Free choices can produce more than one model for the same ending.
+
+[The tests](query_tests.py) verify the query and transfer procedures on every reachable input-to-output map through five wires and one actual map per reachable image on six wires. Each condition is checked against every successful map in that test. For each image, the test also compares the allowed choices of final boundaries with those obtained by projecting every successful ordered pair of matchings onto the adjacent part of its last layer. The reference enumeration includes arbitrary long final comparisons. Neither the procedure nor the certificates impose a size cap.
+
 ## Three remaining layers
 
 [The formula generator](three.py) writes DIMACS to standard output. The prefix is a text file in the same format.

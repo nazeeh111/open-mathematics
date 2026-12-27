@@ -8,6 +8,7 @@ import certify
 import controls
 import family
 import models
+import query_tests
 from tails import analyze, certificate, chain, check, image, profile, read, run, unite
 
 HERE = Path(__file__).resolve().parent
@@ -149,6 +150,7 @@ def main():
                (581, 5408, 525, 77237)]
     for n, expected in enumerate(triples, 2):
         check(models.all_three(n) == expected, "three-layer exhaustive control")
+    query_tests.run_tests()
     smoke = read(INPUT / "18.txt", 18)
     check(len(smoke) == 11 and sum(map(len, smoke)) == 78, "upper bound dimensions")
     scalar.check(18, smoke)
