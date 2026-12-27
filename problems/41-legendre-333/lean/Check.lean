@@ -26,10 +26,16 @@ import AxisSigns
 import Span
 import Four
 import Short
+import PhaseRates
 
 /-! A downstream client. Re-instantiate the theorem without the
 abbreviation for the length-111 relaxation. -/
 open Legendre
+
+example {a b : ZMod 333 → ℤ} (h : IsPair a b) {i j k u v w : ZMod 3}
+    (ha : Trip.Phase.Rates a i j k) (hb : Trip.Phase.Rates b u v w) :
+    Trip.Phase.Affine a ∧ Trip.Phase.Affine b ∧ (i+j+k=0 ∨ u+v+w=0) :=
+  Trip.Phase.affine_rates h ha hb
 
 example (a b : ZMod 333 → ℤ) (h : IsPair a b) (i : ZMod 111) (hi : i ≠ 0) :
     corr (project p111 a) i + corr (project p111 b) i = -6 := by
@@ -206,3 +212,6 @@ example (a b c d : ZMod 333 → ℤ) (h : IsPair a b) (g : IsPair c d)
 #print axioms Legendre.Short.parity
 #print axioms Legendre.Short.obstruction
 #print axioms Legendre.Short.half_rule
+#print axioms Legendre.Trip.Phase.flat_factor
+#print axioms Legendre.Trip.Phase.alternative
+#print axioms Legendre.Trip.Phase.affine_rates
