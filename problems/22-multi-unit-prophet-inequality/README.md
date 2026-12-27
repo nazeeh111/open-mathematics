@@ -11,7 +11,7 @@ $$
 
 ### Start with two slots
 
-Imagine seeing four offers in order. You know how the offers are distributed. You must decide on the spot whether to keep each one, and you can keep at most two. Compare your **expected total** with the expected sum of the best two offers seen in hindsight.
+Imagine seeing four offers in order. Each is drawn independently from the same distribution, which you know in advance. You must decide on the spot whether to keep each one, and you can keep at most two. Compare your **expected total** with the expected sum of the best two offers seen in hindsight.
 
 * With four offers, one rule based on ranks earns **more than 90%** for every eligible distribution.
 * With five offers, the values $0,5,7,35$ with probabilities $8/20,7/20,4/20,1/20$ bring even the optimal rule **below 90%**.
@@ -21,6 +21,8 @@ This already compares two worst-case guarantees. If you keep one law fixed, the 
 ### What Lean checks
 
 The proofs now cover every horizon for $k\le4$ and for $k\ge1500$. They also cover every capacity when the longer horizon is at least 24,245. The [new proof](adaptive-mesh/mesh.pdf) removes 1,422,253 pairs from the previous formal reduction. For [11,321,285 pairs](adaptive-mesh/review.md) the general argument still uses the [two exact computations](uniform-lower-bound/) outside Lean. The stronger constant $1/400$ above has its own [formal range](uniform-lower-bound/review.md).
+
+To [look up a proof](adaptive-mesh/#find-the-proof-for-a-particular-pair), run `python3 -I -B adaptive-mesh/audit/cases.py 5 22` in this directory. Replace 5 with the number of slots and 22 with the shorter horizon. The program identifies a Lean theorem or checks both recorded cost bounds for that case. [Coverage of all 11,321,285 pairs](adaptive-mesh/review.md#how-the-external-checks-cover-the-remaining-pairs)
 
 ### How the comparison works
 

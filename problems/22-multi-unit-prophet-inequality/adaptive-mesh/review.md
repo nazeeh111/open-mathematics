@@ -37,6 +37,21 @@ The same [check](verified/nearby.txt) gives the exact slack $143/600000$ in the 
 
 The example and the proofs of the obstruction and the asymptotic formula in Section 9 are outside Lean. The obstruction concerns the particular interpolated bound. When $M\ge600k$ even its exact value can be too large to pay for the deletion. There are 4,900 pairs in the remaining set with this property. At $(k,M)=(5,3000)$ the [rational check](verified/nearby.txt) separates a lower bound for the interpolated cost from an upper bound for the loss. This is a limitation of the proof method. The actual calibrated tree can cost less.
 
+### How the external checks cover the remaining pairs
+
+The [case lookup](audit/cases.py) fixes the number of slots and records the possible numbers of passes as a set of integers. It checks both sets of scalar comparisons in [Sections 6 and 7](../uniform-lower-bound/reach.pdf), assigning each pair to the first applicable row in the stated family. The eight inputs to the arithmetic and coverage check are pinned by a combined SHA-256 digest. A second count in the opposite order, fixing the number of passes, gave exactly the same totals.
+
+| Part of the calculation | Pairs | Rows used |
+| --- | ---: | ---: |
+| Rectangles | 3,356,480 | 17,973 |
+| Fixed ranges of slots | 7,916,298 | 28 |
+| Two-parameter region | 48,507 | 1 |
+| **Total** | **11,321,285** | **18,002** |
+
+Only rows 12 through 39 and row 41 of [the regional table](../uniform-lower-bound/anc/bands.txt) are needed here. For row 41, $721\le k\le789$ and $3001\le M\le4694$. At fixed $k$, $D^2=kM/(k+M)$ increases in $M$ while $k/(k+M)$ decreases. Checking the two ends therefore verifies the required inequalities $24\le D\le27$ and $1/8\le k/(k+M)\le1/4$ throughout each nonempty range.
+
+[Recorded output](verified/cases.txt) · [How to look up one pair](README.md#find-the-proof-for-a-particular-pair). Row numbers start at one. Omitting rectangle 55, strip 12 or region 41 in separate tests left the pairs $(k,T)=(5,22),(16,3016),(721,3721)$ uncovered, respectively. The lookup checks the recorded bounds and their domains. The [two full calculations](../uniform-lower-bound/anc/replay.sh) establish the local bounds.
+
 ## Build and review
 
 The [source inventory](audit/sources.sha256) fixes the 722 imported project modules, the project root and three version or build files, the 18 new modules, the application, the two programs and the threshold table. The [verification script](anc/verify.sh) checks those 748 inputs and the separate application hash. On a fresh extraction it runs Lake before compiling the new modules in a temporary directory. All 18 modules and the direct statements compiled with Lean 4.19.0 using the pinned imports. A separate rebuild and check of the 125 requested dependency reports is in progress.

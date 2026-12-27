@@ -2,13 +2,13 @@
 
 [Paper](mesh.pdf) · [LaTeX](mesh.tex) · [arXiv source archive](arxiv.tar.gz) · [Lean statement](anc/Check.lean) · [Verification and contributions](review.md)
 
-You know the law of a sequence of independent offers. You see them one by one and can keep at most $k$. A prophet sees all the offers before picking the best $k$. Compare your best expected total with the prophet's expected total. Write $v_{k,n}$ for the worst guarantee over all known nonnegative laws with finite positive mean, with $n$ draws.
+You see $n$ offers one by one and can keep at most $k$. Each offer is drawn independently from the same known distribution. Values are nonnegative and the mean is finite and positive. A prophet sees all the offers before picking the best $k$. Divide your best expected total by the prophet's expected total. The infimum of this ratio over all such distributions is $v_{k,n}$.
 
 One more draw gives both players more opportunities. Can it improve the worst guarantee? The [general proof](../uniform-lower-bound/) gives a strict drop for every $1\le k\le n$. This paper gives a new proof in Lean for every $n\ge k\ge1500$. For a small example of the question, take just two slots.
 
 ## A four-draw policy
 
-For four draws the following rule earns **more than 90%** of the prophet's expectation for every law. Use the rank of the current offer in its distribution, measured from the top. For example, a cutoff of $1/2$ means to accept in the upper half. Break ties uniformly at random, so an offer with positive mass is spread uniformly across its rank interval.
+For four draws the following rule earns **more than 90%** of the prophet's expectation for every such law. Use the rank of the current offer in its distribution, measured from the top. For example, a cutoff of $1/2$ means to accept in the upper half. Break ties uniformly at random, so an offer with positive mass is spread uniformly across its rank interval.
 
 | Slots left | Can pass twice | Can pass once |
 | --- | ---: | ---: |
@@ -58,6 +58,18 @@ v_{k,n}-v_{k,n+1}>
 $$
 
 The [all-capacity proof](../uniform-lower-bound/) gives a stronger coefficient of $1/400$. It uses two external computations. The new proof removes 1,422,253 pairs from the earlier formal reduction, leaving [11,321,285 pairs](verified/intervals.txt). Section 9 explains why sharpening the variance estimate alone cannot finish the formal verification.
+
+## Find the proof for a particular pair
+
+From this directory in the repository, enter the number of slots $k$ and the **shorter** horizon $T$. For example, with five slots and 22 draws, run
+
+```sh
+python3 -I -B audit/cases.py 5 22
+```
+
+This compares 22 draws with 23. The longer policy can pass $M=23-5=18$ times. The program points to row 55 of [the rectangles](../uniform-lower-bound/anc/rectangles.txt) and checks the final inequality in [the first calculation](../uniform-lower-bound/verified/rows.txt) and [the second](../uniform-lower-bound/verified/second-rows.txt). With two slots and four draws, the same command with `2 4` points to [the Lean theorem](../uniform-lower-bound/anc/Check.lean).
+
+Omit both numbers to check [all remaining pairs](verified/cases.txt). The [lookup](audit/cases.py) uses the saved cost bounds. To recompute the bounds themselves, follow the [full replay instructions](../uniform-lower-bound/#reproduction).
 
 ## Reproduce the results
 
