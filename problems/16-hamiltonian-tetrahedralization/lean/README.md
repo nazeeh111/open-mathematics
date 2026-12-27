@@ -1,5 +1,24 @@
 # Cone duals and the moment-curve subfamily
 
+## Corner assignments
+
+[Preprint](../corner-assignments.pdf) · [Computational checks](../corners/) · [Lean source](geometry/CornerAssignment.lean)
+
+In Theorem 1.2 the three corners of a prescribed triangle are reserved. The module gives the finite matching proof on the remaining triangles. The input `Data` specifies their three sides each, a maximum of two owners per side, the three boundary sides with one absent from the remaining triangles, corner slots with different labels at consecutive incidences, and the planar edge bound after putting back the three reserved sites. It does not assume Hall's inequality.
+
+* `side_count` counts sides meeting an arbitrary family once or more and twice.
+* `supported` identifies the two corresponding sets of sites seeing at least one or two labels. `capacity` proves the cut bound using planar sparsity.
+* `padded_hall` proves Hall's condition including arbitrary subsets of auxiliary requests. `choose` applies Mathlib's finite Hall theorem, using the size identity and a common finite palette of size at least two. It supplies a distinct slot per triangle and exactly two slots per site.
+
+Use the pinned mathlib in the geometry project with Lean 4.19.0.
+
+```sh
+cd geometry
+lake build CornerAssignment
+```
+
+The direct compiler run and a separate import check printed only `propext`, `Classical.choice` and `Quot.sound` for these five declarations. Deriving the finite hypotheses from a sphere embedding, constructing the bipolar orientation and circuit, the geometric operations, and the exact examples are outside this module. The paper proves the mathematical steps and the [independent replay](../corners/verify.py) checks the given coordinates and cell orders.
+
 ## Two exceptional adjacencies
 
 [Preprint](../two-exceptions.pdf) · [Computational checks](../exceptions/)

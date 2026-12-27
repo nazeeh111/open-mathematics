@@ -13,6 +13,7 @@ Use Python 3.10 or later. The learners use only the standard library. Run comman
 | Call | Use |
 | --- | --- |
 | `adaptive.learn(n, size, epsilon, ask)` | Automatic deterministic trials without structural parameters. [Time and size derivation](../README.md#why-the-combined-entry-point-works). |
+| `histories.learn(n, size, epsilon, ask, stats=None)` | [Weighted hitting sets](#weighted-hitting-sets). A fixed number of levels for hidden lower-level groups, with unbounded nesting through marked slots. |
 | `sections.learn(n, size, epsilon, ask, stats=None)` | [Locate the surviving data inputs](#locating-gate-inputs). Default cap two, with separate trials for a common connective and the earlier price search. |
 | `slot_search.learn(n, size, epsilon, ask, stats=None)` | Use prices and controls on hidden gate inputs. For price ranking alone add `ranked_only=True`. `slot_search.recover(n, size, ask)` returns the two complete prime lists, negative first. |
 | `count_classes.learn(n, s, ask, stats=None)` | Construct an exact tree on incomplete lists of counted thresholds. No partition is supplied. The cost can be exponential with many singleton classes. |
@@ -118,6 +119,42 @@ python3 -B replay.py --only incidence incidence_large incidence_stress selector
 ```
 
 To split the five-bit census into independent ranges, run `python3 -B verify_fractional.py --dimension 5 --start 0 --stop 100` and continue with `--start 100` through the exclusive stop 7581. [verify_incidence.py](verify_incidence.py) and [verify_partial_gates.py](verify_partial_gates.py) use the same zero-based indices. Counts add over disjoint ranges and extrema take maxima. The default partial-composition census ends at four bits. The [frequency check](verify_frequency.py) works with exact ratios, rounding outwards to intervals in units of $10^{-8}$ only in the report. The [selector check](verify_selector.py) uses small set systems with the stated collision budgets. It compares two actual trees, the explicit padded rows and a direct simulation. These systems test the proof without imposing the asymptotic SAT parameters.
+
+## Weighted hitting sets
+
+The [learner](histories.py) takes the four ordinary inputs and fixed algorithm constants. It recovers both prime lists, then tries to recognize groups whose programs can be reused. In the [paper](../histories.pdf#page=2), `cap` is $r$ and `levels` is $h$. A gate can have many data slots. Each setting of its controls must leave at most $r$ of them relevant. At one level the unmarked children and controls may be read-once increasing formulas. A marked data child can call the same level again if the function on all marked slots is pure after fixing the others. Pure means a constant, AND or OR. Every increasing function of at most two relevant slots is pure. The algorithm needs no control set or marks.
+
+The following 15-bit example puts two copies of the threshold gate from [Proposition 9.2](../histories.pdf#page=23) above a literal. Each copy uses four $x$ bits followed by $d,a,b$. The least-label rule using all relevant controls gives 950 leaves. The new learner gives 39. The two answers agree on all 32,768 words.
+
+```sh
+python3 -B - <<'PY'
+from fractions import Fraction
+from histories import learn
+from trees import predict, summary
+from verify_priority import evaluate, costly
+
+def target(x):
+    return evaluate(4, 2, x)
+
+stats = {}
+tree = learn(15, 72, Fraction(1, 512), target, stats, cap=2)
+other = costly(4, 2)
+assert summary(tree) == (39, 10) and summary(other) == (950, 15)
+assert all(predict(tree, x) == predict(other, x) == target(x) for x in range(32768))
+print(stats['queries'], stats['cutoffs'])
+PY
+```
+
+The default `cap=3, levels=1` permits a triple of arbitrary low inputs. Increasing `levels` allows earlier formulas as controls and unmarked data. The proof fixes both constants. `histories.recover(n, size, ask, cap=3)` returns the lists in negative, positive order. `histories.compile_lists(pair, size, epsilon, cap=3, levels=1)` works on complete lists without a new query. The compiler uses a bound on $4$ times the number of prediction mistakes minus the number of raw probes, including prefixes that end during a call. The output writer expands each occurrence. In `stats`, `preliminary` includes one initial record per generated search. The [record tests](verify_records.py) distinguish initial records from genuine extensions and inspect which weak groups the returned root uses.
+
+```sh
+python3 -B replay.py --only histories_cases histories_rare priority records
+python3 -B replay.py --only histories_selection histories_weights experiments experiments_local
+python3 -B replay.py --only histories
+python3 -B verify_histories.py --only 5 --start 3000 --stop 3200
+```
+
+The last command runs a half-open range of the five-variable sweep. The independent [experiment simulator](verify_experiments.py) checks both gap and identity conclusions on every compatible completion. It gives the comparison tree artificial prices and uses no private information from the learner. The [priority test](verify_priority.py) builds the two small trees directly. For the large parameters it checks the probability estimates by rational arithmetic without enumerating trees of exponential size.
 
 ## Locating gate inputs
 

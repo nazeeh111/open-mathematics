@@ -10,9 +10,10 @@ lake env lean Minimax.lean
 lake env lean Exchanges.lean
 lake env lean ExchangeTrace.lean
 lake env lean Restoration.lean
+lake env lean Restrictions.lean
 ```
 
-The cache command is optional if dependencies are already built. The default target contains all 32 local modules. The entry points print their axioms. The reported build uses only `propext`, `Classical.choice` and `Quot.sound`. No custom axioms or admissions are needed.
+The cache command is optional if dependencies are already built. The default target contains all 33 local modules. The entry points print their axioms. The reported build uses only `propext`, `Classical.choice` and `Quot.sound`. No custom axioms or admissions are needed.
 
 ## Statements
 
@@ -32,6 +33,7 @@ It expresses a **squared** lower bound. For $a\ge0$ this is equivalent in ordina
 | [Stable.exchange_sign, euclidean_sign and cube_corner](Exchanges.lean) | For any row count, the sign factorization at an extremal block follows from inequalities for single row exchanges. These hold at a Euclidean worst block. For the cube, every datum on the block is saturated and the signs agree with the exterior coefficients up to reversal. |
 | [CriticalFrames.Geometry.Stable.exchange_trace](ExchangeTrace.lean) | For any positive common squared lower bound $t$ and $0<m<n$, the sum of squared dual lengths on each square block satisfies $t\sum_i\|d_i\|^2\le 2-1/m$. This uses an exterior row and all its replacements, without a row length constraint. |
 | [CriticalFrames.Geometry.Stable.distance_deletion](Restoration.lean) | Squared distances to the span of the other rows increase on deleting another row. The product identity for both orders of deletion gives a bound on a pivot that restores another distance. The file also bounds the number of restorations between two separated thresholds. The probability limits and moment representation in the [projection paper](../crowding.pdf) are written proofs. |
+| [CriticalFrames.Geometry.Stable.restrictsTo](Restrictions.lean) | A uniform squared lower bound for the original square blocks survives projecting off selected rows and dropping further measurements, when both arrays have orthonormal columns. The proof assumes a lift of each new signal to an old one with the specified evaluations. It does not construct a whitening map or formalize the random model in [the volume paper](../volumes.pdf). |
 | [CriticalFrames.Geometry.Extension.one_point](OnePoint.lean) | A one-point Euclidean Lipschitz extension with arbitrary index type, proved from a finite variance argument and compactness. |
 | [CriticalFrames.Geometry.Recovery.sharp](SharpRecovery.lean) | A single choice of decoder for every datum under a squared lower inequality into finite-dimensional Euclidean space. The sufficient condition is $3s(e)<a s(x)$. The same file specializes to amplitudes. |
 | [CriticalFrames.Geometry.Recovery.sharp_odd](Majority.lean) | The sufficient condition $5s(e)<2a s(x)$ in odd signal dimension, using [the gain on an extra row](ExtraRow.lean). |
