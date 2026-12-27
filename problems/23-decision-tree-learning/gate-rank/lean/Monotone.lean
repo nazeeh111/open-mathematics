@@ -32,3 +32,7 @@ import Monotone.Slot
 import Monotone.Shortlist
 import Monotone.Defer
 import Monotone.Phases
+import Monotone.Cancel
+import Monotone.Heavy
+import Monotone.Powered
+import Monotone.SurveyFace

@@ -8,6 +8,19 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 RUNS = {
+    'sections': 'verify_sections.py',
+    'sections_triples': 'verify_sections.py --only 5 --cap 3',
+    'sections_weights': 'verify_sections.py --weights',
+    'sections_cross': 'verify_sections.py --weights --only 5 --stop 500',
+    'sections_cases': 'verify_sections.py --examples',
+    'sections_wide': 'verify_sections.py --single',
+    'mixed_graphs': 'verify_mixed.py --graphs',
+    'mixed_six': 'verify_mixed.py --graphs --only 6 --start 32400',
+    'mixed_coefficients': 'verify_mixed.py --coeff',
+    'mixed_coefficients_five': 'verify_mixed.py --coeff --only 5 --stop 320',
+    'mixed_gap': 'verify_mixed.py --thresholds',
+    'mixed_local': 'verify_mixed.py --local',
+    'mixed_cases': 'verify_mixed.py',
     'reuse': 'verify_reuse.py',
     'samples': 'verify.py --samples',
     'coupling': 'verify_coupling.py',

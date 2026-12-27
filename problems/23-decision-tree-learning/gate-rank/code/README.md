@@ -13,6 +13,7 @@ Use Python 3.10 or later. The learners use only the standard library. Run comman
 | Call | Use |
 | --- | --- |
 | `adaptive.learn(n, size, epsilon, ask)` | Automatic deterministic trials without structural parameters. [Time and size derivation](../README.md#why-the-combined-entry-point-works). |
+| `sections.learn(n, size, epsilon, ask, stats=None)` | [Locate the surviving data inputs](#locating-gate-inputs). Default cap two, with separate trials for a common connective and the earlier price search. |
 | `slot_search.learn(n, size, epsilon, ask, stats=None)` | Use prices and controls on hidden gate inputs. For price ranking alone add `ranked_only=True`. `slot_search.recover(n, size, ask)` returns the two complete prime lists, negative first. |
 | `count_classes.learn(n, s, ask, stats=None)` | Construct an exact tree on incomplete lists of counted thresholds. No partition is supplied. The cost can be exponential with many singleton classes. |
 | `fractional.learn(n, size, epsilon, ask)` | Grow two partial lists, combining extreme queries, frequency splits and error accounting. No threshold representation or degree bound is given. |
@@ -117,6 +118,42 @@ python3 -B replay.py --only incidence incidence_large incidence_stress selector
 ```
 
 To split the five-bit census into independent ranges, run `python3 -B verify_fractional.py --dimension 5 --start 0 --stop 100` and continue with `--start 100` through the exclusive stop 7581. [verify_incidence.py](verify_incidence.py) and [verify_partial_gates.py](verify_partial_gates.py) use the same zero-based indices. Counts add over disjoint ranges and extrema take maxima. The default partial-composition census ends at four bits. The [frequency check](verify_frequency.py) works with exact ratios, rounding outwards to intervals in units of $10^{-8}$ only in the report. The [selector check](verify_selector.py) uses small set systems with the stated collision budgets. It compares two actual trees, the explicit padded rows and a direct simulation. These systems test the proof without imposing the asymptotic SAT parameters.
+
+## Locating gate inputs
+
+In this example the four low bits are controls. At weight two they select a pair from the six higher bits. Complementary addresses select the same pair, once for AND and once for OR. Otherwise the answer is constant. Testing all controls and then the chosen pair takes at most $10+6\cdot3=28$ leaves.
+
+```python
+from fractions import Fraction
+from sections import learn
+from trees import predict, summary
+
+def oracle(x):
+    control = x & 15
+    if control.bit_count() != 2:
+        return int(control.bit_count() > 2)
+    j = (3, 5, 6, 9, 10, 12).index(control)
+    pair = (x >> (4 + 2*min(j, 5-j))) & 3
+    return int(pair == 3 if control & 1 else pair != 0)
+
+stats = {}
+tree = learn(10, 28, Fraction(1, 4), oracle, stats)
+errors = sum(predict(tree, x) != oracle(x) for x in range(1024))
+print(summary(tree), errors, stats["queries"], stats["compile_width"])
+```
+
+The result is `(26, 6) 0 336 16`. The tree has 26 distinct leaves, depth six and zero errors on all 1,024 inputs. For the same labels the earlier [cover learner](slot_search.py) uses first successful recovery and compilation budgets of 128. With [sections.py](sections.py) both are 16. The budget counts a search parameter. It does not measure elapsed time or the number of queries.
+
+The default `cap=2` permits arbitrary pairs. A separate option at each gate allows longer conjunctions or longer disjunctions with one common connective. For `cap=3` the program also tries arbitrary remaining functions on at most three data inputs, using a sparsity condition for the time bound. For larger caps it checks the full coefficient of every nonconstant restriction on the relevant coordinates. The [paper](../sections.pdf#page=3) defines the hypotheses with `cap` equal to $r$ and `density` equal to $k$. These are fixed algorithm constants. `sections.recover(n, size, ask, cap=2)` returns both lists, negative first. `sections.compile_lists(pair, size, epsilon, cap=2)` needs no oracle.
+
+```sh
+python3 -B replay.py --only sections_cases sections_wide mixed_cases mixed_local
+python3 -B replay.py --only sections_weights sections_cross mixed_graphs mixed_six
+python3 -B replay.py --only mixed_coefficients mixed_coefficients_five mixed_gap
+python3 -B replay.py --only sections sections_triples
+```
+
+[verify_sections.py](verify_sections.py) checks complete lists, the membership interface, the chosen plan and every separately written leaf. A trial can build many candidate programs. The `executed_` fields come from following the returned plan. [verify_mixed.py](verify_mixed.py) includes a graph requiring successive weight deductions, a gate that adds all six data slots to its controls, and a small-horizon test of interrupted requests. Use `--only 5 --start 0 --stop 500` on the first script to resume by table index. For the second script `--graphs --only 6 --start 32400` covers the last 368 six-vertex graph masks. The local allowance test uses deliberately short horizons to check the implementation and makes no accuracy claim at those horizons.
 
 ## Searching gate inputs
 

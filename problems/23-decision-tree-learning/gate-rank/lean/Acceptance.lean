@@ -418,6 +418,67 @@ theorem large_slot {a b k P v u w : ℕ} (big : v < 2*P)
   Phases.large (a := a) (b := b) (k := k) (P := P) (v := v) (u := u) (w := w)
     big first last child parent
 
+theorem discard_misses [DecidableEq J] (x : I → Bool) (p : Defer.Program I J)
+    (H : Finset J) (F : Finset (J → Bool)) (sgn : (J → Bool) → ℤ)
+    (closed : ∀ y ∈ F, ∀ i ∈ H, Survey.change i y ∈ F)
+    (neg : ∀ y ∈ F, ∀ i ∈ H, sgn (Survey.change i y) = -sgn y) :
+    (∑ y ∈ F, if p.eval (Defer.input x y) then sgn y else 0) =
+    ∑ y ∈ F, if H ⊆ Survey.readSet x y p then
+      (if p.eval (Defer.input x y) then sgn y else 0) else 0 :=
+  Survey.cancellation x p H F sgn closed neg
+
+theorem viable_probe [DecidableEq J] {p q : Defer.Program I J}
+    {S : Set (I → Bool)} {m v a : ℕ} {y : J → Bool}
+    (path : Defer.Prefix p y q S m) (w : J → ℕ) (pos : ∀ i, 0 < w i) (H : Finset J)
+    (limit : ∀ u, 2 ^ Defer.wrong u y p * Defer.charge w u y p ≤ 2*v)
+    (ext : ∃ x ∈ S, H ⊆ Survey.readSet x y p) (spent : a ≤ m+1) :
+    2^a * Reserve.cost w H ≤ 4*v :=
+  Survey.last_probe (v := v) (m := m) (a := a) path w pos H limit ext spent
+
+theorem exact_support [DecidableEq J] {H S : Finset J} (lo : Survey.Face H false)
+    (hi : Survey.Face H true) (nonempty : H.Nonempty)
+    (g : (J → Bool) → Bool) (e : Bool) (form : Survey.pureOn g S e) :
+    (Survey.diff lo g ≠ 0 ∧ Survey.diff hi g ≠ 0) ↔ H = S :=
+  Survey.both lo hi nonempty g e form
+
+theorem contains_set [DecidableEq J] {H S : Finset J} (lo : Survey.Face H false)
+    (hi : Survey.Face H true) (nonempty : H.Nonempty)
+    (g : (J → Bool) → Bool) (e : Bool) (form : Survey.pureOn g S e) :
+    (Survey.diff lo g ≠ 0 ∨ Survey.diff hi g ≠ 0) ↔ H ⊆ S :=
+  Survey.either lo hi nonempty g e form
+
+theorem costly_slots [DecidableEq J] (w : J → ℕ) (positive : ∀ i, 0 < w i)
+    (S D : Finset J) (q v : ℕ) (hit : S ⊆ D)
+    (budget : Reserve.cost w D ≤ v) (big : v ≤ 2^q * Reserve.cost w S) :
+    Survey.high w D q ⊆ S :=
+  Survey.inside w positive S D q v hit budget big
+
+theorem surveyed_weight [DecidableEq J] (w : J → ℕ) (positive : ∀ i, 0 < w i)
+    (S D : Finset J) (q v r : ℕ) (hit : S ⊆ D)
+    (budget : Reserve.cost w D ≤ v) (big : v ≤ 2^q * Reserve.cost w S)
+    (few : S.card ≤ r) : v ≤ 2^((r+1)*q) * Reserve.cost w (Survey.high w D q) :=
+  Survey.keep_weight w positive S D q v r hit budget big few
+
+theorem forcing_run {m q p v : ℕ} (pos : 0 < p) (big : v ≤ 2^q * p)
+    (path : 2^m * p ≤ 2*v) : m < q+2 :=
+  Survey.finishes (m := m) (q := q) (p := p) (v := v) pos big path
+
+theorem charged_sections {L t k c P v : ℕ} (pos : 0 < P) (fits : P ≤ v)
+    (gap : 2*P ≤ v ∨ 2 ≤ c) (fees : 2^(k+4*L*c) ≤ P^(9*L))
+    (mistakes : 2^t * P^L ≤ (2*v)^L) :
+    2^(k+t+7*L) ≤ v^(9*L) :=
+  Powered.spare (L := L) (t := t) (k := k) (c := c) (P := P) (v := v)
+    pos fits gap fees mistakes
+
+theorem charged_large {L k t u w : ℕ} (extra : t ≤ L)
+    (child : 2^(k+6*L) ≤ u^L) (parent : 2*u ≤ w) :
+    2^(k+t+6*L) ≤ w^L :=
+  Powered.large (L := L) (t := t) (k := k) (u := u) (w := w) extra child parent
+
+theorem near_limit {t C P v : ℕ} (many : v < 2*P)
+    (payment : 2^t * P^C ≤ (2*v)^C) : t ≤ 2*C :=
+  Powered.close (t := t) (C := C) (P := P) (v := v) many payment
+
 end Acceptance
 
 #print axioms CubeTree.Grid.missing
@@ -463,3 +524,13 @@ end Acceptance
 #print axioms CubeTree.Defer.one_left
 #print axioms CubeTree.Phases.spare
 #print axioms CubeTree.Phases.large
+#print axioms CubeTree.Survey.cancellation
+#print axioms CubeTree.Survey.last_probe
+#print axioms CubeTree.Survey.both
+#print axioms CubeTree.Survey.either
+#print axioms CubeTree.Survey.inside
+#print axioms CubeTree.Survey.keep_weight
+#print axioms CubeTree.Survey.finishes
+#print axioms CubeTree.Powered.spare
+#print axioms CubeTree.Powered.large
+#print axioms CubeTree.Powered.close
