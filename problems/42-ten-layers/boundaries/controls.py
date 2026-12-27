@@ -57,7 +57,9 @@ def inspect(n, words, direct, data=None):
         data.append((n-1-base.bit_count(), a | b))
     check(core <= words and not exists(direct, core), "insufficient square witness")
     check(certify.impossible(n, data), "implication graph remains satisfiable")
-    check(len(tests) <= n+5, "square count")
+    check(len(tests) <= n+3, "square count")
+    core.difference_update(chain(n, k) for k in range(n+1))
+    check(len(core) <= n+21 and not exists(direct, core), "unsorted word bound")
     return 0
 
 

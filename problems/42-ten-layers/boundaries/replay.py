@@ -31,7 +31,11 @@ def fails(fn):
 def signed(n, rows, name, positive=False, pins=False):
     """Regenerate and independently validate the stored inputs or rows."""
     data = json.loads((HERE / (name + ".json")).read_text())
-    check(certificate(n, rows, pins) == data, f"changed {name} evidence")
+    generated = certificate(n, rows, pins)
+    if not positive:
+        generated = dict(generated, squares=sorted(generated["squares"]))
+        data["squares"].sort()
+    check(generated == data, f"changed {name} evidence")
     source = one_based(rows)
     certify.verify(n, source, data)
     fails(lambda: certify.verify(n+1, source, data))
@@ -53,9 +57,16 @@ def signed(n, rows, name, positive=False, pins=False):
 
 
 def filters():
-    for n in (*range(9, 20), 24, 40):
+    for n in (*range(9, 20), 24, 40, 73, 100):
         family.check_family(n)
-        check(analyze(profile(n, family.target(n)))[0] is None, "family unexpectedly extends")
+        full = family.target(n)
+        answer, proof = analyze(profile(n, full))
+        check(answer is None, "family unexpectedly extends")
+        data = [(n-1-x.bit_count(), (1 << i) | (1 << j)) for x, i, j in proof]
+        check(certify.impossible(n, data), "family certificate")
+        core = {u | m for u, i, j in proof for m in (0, 1 << i, 1 << j, (1 << i) | (1 << j))}
+        core.difference_update(chain(n, k) for k in range(n+1))
+        check(core <= full and len(proof) <= n+3 and len(core) <= n+21, "family bounds")
     n = 18
     nine = read(INPUT / "9.txt", 9)
     prefix = read(HERE / "eighteen.txt", n)

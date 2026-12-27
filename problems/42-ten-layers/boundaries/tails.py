@@ -68,7 +68,7 @@ def squares(n, words):
 
 
 class Level:
-    """Keep every matching edge until there is a two-edge obstruction."""
+    """Keep one incident square per varying wire and the first conflict."""
 
     def __init__(self):
         self.value = 0
@@ -76,23 +76,17 @@ class Level:
         self.conflict = ()
 
     def insert(self, square):
-        if self.conflict:
-            return
-        base, i, j = square
+        _, i, j = square
         for port in (i, j):
-            prior = self.incident.get(port)
-            if prior is not None:
-                if prior[1:] != (i, j):
-                    self.conflict = (prior, square)
-                    self.incident.clear()
-                return
-        self.incident[i] = self.incident[j] = square
+            prior = self.incident.setdefault(port, square)
+            if not self.conflict and prior[1:] != (i, j):
+                self.conflict = (prior, square)
 
     def retained(self):
-        return self.conflict or tuple(dict.fromkeys(self.incident.values()))
+        return tuple(dict.fromkeys(self.conflict + tuple(self.incident.values())))
 
     def witness(self, port):
-        return self.conflict or (self.incident[port],)
+        return (self.incident[port],)
 
 
 def profile(n, words):
@@ -107,7 +101,7 @@ def profile(n, words):
     for k in range(1, n):
         item = levels[k]
         check(chain(n, k) in words, "missing sorted anchor")
-        check(item.conflict or set(ports(item.value)) == item.incident.keys(),
+        check(set(ports(item.value)) == item.incident.keys(),
               "variation missing from square graph")
     return levels
 
@@ -161,7 +155,7 @@ def analyze(levels):
             if gap is None:
                 proof = forced[p] + forced[q] + tuple(s for j in bridge for s in links[j])
                 result = tuple(dict.fromkeys(proof))
-                check(len(result) <= n+5, "certificate bound")
+                check(len(result) <= n+3, "certificate bound")
                 return None, result
             final.update(range(p, gap, 2))
             final.update(range(gap+2, q+1, 2))
@@ -192,9 +186,13 @@ def certificate(n, rows, projections=False):
                   for w in states), "failed completion")
         return {"n": n, "rows": [[[i+1, j+1] for i, j in row] for row in finish]}
     tests = []
+    unsorted = set()
     for base, i, j in proof:
         x, y = 1 << i, 1 << j
-        tests.append([states[base | mask] for mask in (0, x, y, x | y)])
+        square = [base | mask for mask in (0, x, y, x | y)]
+        tests.append([states[w] for w in square])
+        unsorted.update(w for w in square if w != chain(n, n-w.bit_count()))
+    check(len(proof) <= n+3 and len(unsorted) <= n+21, "obstruction size")
     return {"n": n, "squares": tests}
 
 

@@ -30,7 +30,9 @@ The optional projection mode requires the first layer to contain the pair of end
 A certificate contains `n` and exactly one of two fields.
 
 * `rows` lists two matchings. [The independent checker](certify.py) checks the complete network on all binary inputs with bit-parallel arithmetic.
-* `squares` lists at most $n+5$ quadruples of original inputs, encoded as integers with wire 1 in the least significant bit. In order, their images must be the bottom, two middle words and top of a square in the Boolean cube. Only these images need to form squares. The checker evaluates the listed inputs with scalar comparisons and detects a contradiction by reachability in the implication graph.
+* `squares` lists at most $n+3$ quadruples of original inputs, encoded as integers with wire 1 in the least significant bit. In order, their images must be the bottom, two middle words and top of a square in the Boolean cube. Only these images need to form squares. The checker evaluates the listed inputs with scalar comparisons and detects a contradiction by reachability in the implication graph.
+
+The new producer keeps one incident square at every varying wire, including on levels with a conflict. After removing sorted cut words and duplicates, the listed squares together use at most $n+21$ cut words. One preimage per such word suffices to rule out every pair of layers. The verifier also accepts the earlier format with up to $n+5$ squares.
 
 The producer enumerates the prefix image and can take exponential time and space in the width. The negative checker only reads the prefix and the short certificate. It need not enumerate that image.
 
