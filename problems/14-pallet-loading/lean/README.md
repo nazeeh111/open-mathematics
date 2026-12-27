@@ -170,6 +170,25 @@ The extra height range in Section 5, the general parallel construction of Sectio
 
 Both files compile with warnings treated as errors. Their axiom reports list only `propext`, `Classical.choice` and `Quot.sound`. The two-band timetable and count formula, the hull and integer programming algorithms, implementation checks and running times are outside these Lean results.
 
+## Staggered grids
+
+In the notation of [the paper](../staggered-grids.pdf), $W=(Ja+s)b$ and $H=(Ka+t)b$, where $st=ma+q$ and $b=da+1$. The construction exchanges the axes. The Lean arguments therefore put $H$ first, and write $J=h+1$.
+
+* [ColumnFront](ColumnFront.lean) checks the invariant below a function of the horizontal coordinate. Each added rectangle has a grid certificate. A flat interval may instead advance by one and charge the resulting vacancies.
+* [GridLayers](GridLayers.lean) proves the two ordinary operations on staircase boundaries. [GridRows](GridRows.lean) proves the row inequalities and counts the loss. [GridSweep](GridSweep.lean) assembles the rows and fills the top strip.
+* [GridFloors](GridFloors.lean) checks the rounding in both directions. [StaggeredGrids](StaggeredGrids.lean) proves exactness without returns for $0<q<a$ and $q\le m\le q\min(d,K)$ under the wall and residue hypotheses.
+* [GridReturn](GridReturn.lean) fills the middle columns and outside strips of a return. [GridSegment](GridSegment.lean), [GridBatches](GridBatches.lean), [GridTail](GridTail.lean) and [GridFinish](GridFinish.lean) establish the induction on the number of returns, the last segment and the arithmetic at two width periods.
+* [FoldedGrids](FoldedGrids.lean) proves the complete sufficient construction on (3), with both period counts variable. The theorem `original_folded` states both directions for the original real placement under scaling by a common divisor with possible remainders on the walls.
+* [PeriodProfiles](PeriodProfiles.lean) checks the endpoint inequalities of Proposition 9.1 and uses [AxisChange](AxisChange.lean) to prove that the original decision is preserved for every requested count. [StaggeredChecks](StaggeredChecks.lean) independently imports the results. It checks both 4,091 and 4,092, a scaled case, two length changes preserving the 970-tile maximum, and a family member with $J=K=q=2^{100}+1$.
+
+All the statements refer to the original orientations or to geometric and arithmetic lemmas used to prove those statements. The axiom reports for the decision theorems list only `propext`, `Classical.choice` and `Quot.sound`. Theorem 1.1(2), the enlargement in Section 7, bit bounds and individual position algorithms have written proofs. The Lean code does not verify the Python implementation.
+
+After `lake build`, check the independent import directly.
+
+```sh
+lake env lean -j1 -DwarningAsError=true StaggeredChecks.lean
+```
+
 ## Paired crossings
 
 [LayerCertificate](LayerCertificate.lean) proves the local rule of [Section 10](../paired-crossings.pdf). The hypotheses describe rectangles with individual packings, horizontal separation in each layer, reference heights and two checks between successive layers. At a common height $h$, a part extending above $h+1$ needs a continuation with the same horizontal interval. Any part above $h$ must miss each new interval starting at $h$. `Layers.sound` derives containment and separation for the combined list. When the sum is tight for area, `Layers.exact_count` proves both directions for real placements.

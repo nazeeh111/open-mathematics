@@ -5,6 +5,7 @@ exhaustive=True. On other inputs it can still return a proved answer.
 SearchLimit means that a search was not exhausted. ValueError means
 the inputs are invalid or the requested guarantee does not apply.
 """
+from capacity_lift import bounds as equivalent_bounds
 from cyclic import bar_bound, footprint, normalized
 from distant import _compact
 from equality import decide as at_equality
@@ -95,6 +96,12 @@ def decide(A, B, u, v, n, *, exhaustive=False):
         if n <= plan.count:
             return True
     ub, plan = multiple_bounds(A, B, u, v)
+    if plan is not None:
+        if n > ub:
+            return False
+        if n <= plan.count:
+            return True
+    ub, plan = equivalent_bounds(A, B, u, v)
     if plan is not None:
         if n > ub:
             return False

@@ -1,5 +1,7 @@
 # Reproducing the pallet-loading results
 
+[Staggered grids](staggered-grids.pdf) · [Source](staggered-grids.tex) · [Source archive](staggered-grids-arxiv.tar.gz)
+
 [Paired crossings](paired-crossings.pdf) · [Source](paired-crossings.tex) · [Source archive](paired-crossings-arxiv.tar.gz)
 
 [Successive crossings](successive-crossings.pdf) · [Source](successive-crossings.tex) · [Source archive](successive-crossings-arxiv.tar.gz)
@@ -72,6 +74,38 @@ python3 profile_gap.py
 - A grid records its lower-left corner, tile width and height, column count and row count. A surplus is allowed. Select any $n$ tiles. The comparison with $n$ is arithmetic and the verification does not allocate the selected tiles.
 - Verifiers take the original input together with the specified typed certificate. A compressed prescription is accepted through its parameter checks and the proved construction, with no externally provided loop body. The file `panel_replay.py` and finite test helpers deliberately reconstruct selected layouts for an additional check.
 
+## Staggered grids
+
+For $30\times91$ tiles, increasing the height from $6643$ to $9373$ at width $4004$ adds space for 4,005 tiles. The new strip holds 4,004 on its own. The extra tile comes from rearranging the lower layers.
+
+Write the normalized tile sides as $a,b=da+1$ with $2\le a<b$, the walls in either order as $(Ja+s)b,(Ka+t)b$, and $st=ma+q$. Suppose $1\le J\le K$ and $1\le s,t,q<a$. Let $N$ be the normalized area bound. The [earlier interval](#multiples-of-the-long-side) contains only $N-1$ and $N$.
+
+* If $m\le q\min(d,(K-1)J+1)$ then $N$ fits. In particular, take $J=K=q\ge2$, $M=q(q-1)+1$, $a=4qM+2q+2$, $s=q(2M+1)$ and $t=2qM+1$. The exact optimum is $N$ for $d\ge M$ and $N-1$ otherwise. The construction at $d=M$ has $q-1$ simultaneous returns to earlier columns. Both period counts, the number of returns and the two tile sides can be exponential in the input length.
+* If $J=1,\ q<a-s$ and $N$ fits, either $m\le qK$ or $a-t\le K\max(q,2q-2)$. Corollary 1.2 gives the heights where this yields a sharp threshold. The proof treats unrestricted real placements and allows both row and column samples to have deficits.
+* Section 7 enlarges a paired construction. With $88\times881$ tiles on a pallet of width $108363$, the optimum is 529,500 at height $378830$ and 637,864 at height $456358$. Proposition 9.1 gives a different transfer by matching all line capacities. It proves the common optimum 970 on three different boards. For $54\times113$ tiles on $3279\times1811$, the unshortened area bound is 973.
+
+```sh
+python3 classify.py 3279 1811 54 113 970
+python3 classify.py 3279 1811 54 113 971
+python3 classify.py 3395 1873 56 117 970
+python3 classify.py 4004 6643 30 91 9742
+python3 classify.py 4004 6643 30 91 9743
+python3 classify.py 4004 9373 30 91 13747
+python3 classify.py 1548 1591 14 43 4091
+python3 classify.py 108363 378830 88 881 529501
+python3 classify.py 108363 456358 88 881 637864
+python3 -m unittest -v test_staggered_grids
+python3 audit_staggered_grids.py
+```
+
+The answers are YES, NO, YES, YES, NO, YES, YES, NO and YES. The dispatcher may use an earlier test when it suffices. For the second request the compacted area alone excludes 971.
+
+The [reader](staggered_grids.py) finds a layer by its covered area and a grid by sums of floors. It also locates individual tiles in the enlarged construction. The [verifier](multiples.py) checks the original five inputs and the recomputed plan. The [coordinate map](capacity_lift.py) checks the auxiliary wall tests, then uses the same verifier’s capacity. Both records have a fixed number of binary fields. The tests require no expansion during verification and check arbitrary accesses, copies with altered fields, axis changes and nonzero wall remainders. The general certificate question for arbitrary walls and tile shapes remains open.
+
+The [independent audit](audit_staggered_grids.py) enumerates 4,985 wall comparisons and 96,186 coordinate maxima. It reconstructs 1,111 layouts from the defining lists, checking 19,045 layers, 452 returns and 153,501 grid boxes. It checks 2,132 positive and 1,966 negative decisions. Finally it verifies all 683,738 tile positions in ten scaled layouts on the original inputs with the axes exchanged. All 334 Python tests passed. The boundary test for $q=2^{117}+9$ uses the orientation selected by the solver and checks entry to and exit from all three sampled returns.
+
+[Lean](lean/README.md#staggered-grids) checks the construction in (3), the case without returns and the line capacity equivalence. Section 10 states the exact scope. Six independent, automated reviews covered the proofs and the two readers. The reviews led to explicit integer hypotheses, a clarification of the height used after removing extra periods, a correction to the standalone short-block test and a check at the exact return boundaries in the chosen orientation. The 973 versus 970 example came from the independent length comparison. The paper has not undergone human peer review.
+
 ## Paired crossings
 
 After dividing by the common tile divisor and rounding the walls down, write the tile sides as $a,b$ and the pallet dimensions, in either order, as $W,H$. Suppose
@@ -106,7 +140,7 @@ Each pair gives YES followed by NO. The [tests](test_paired_crossings.py) includ
 * The [affine audit](audit_affine.py) now reads eight records including the two from [PairedExamples](lean/PairedExamples.lean). It substitutes actual grids and checks $z=0,1,43,2^{1024}+1$. [Lean](lean/README.md#paired-crossings) proves the two new equivalences for every $z\ge0$ and all counts. It also proves the local rule for combining layers. The schedule formulas and bit bounds have written proofs.
 * Six independent automated reviews covered the interval changes, both parity cases, the group sizes, bit complexity and indexed implementation. The revised text corrects the odd completion height, specifies the initial offsets, and requires acyclic programs apart from the prescribed prefix search in Proposition 9.1. That proposition is an alternative mathematical verification method. The Python implementation uses the explicit formulas. A regression checks the corrected terminal supply when the final move has a positive extra allocation.
 
-All 328 Python tests passed. The 1,440-profile [rank audit](audit_ranks.py) now leaves 81 unresolved requests, down from 115. The case $20935\times68635$ with $44\times265$ tiles still has lower and upper bounds 123,230 and 123,231. The general problem would require a proof that every feasible request admits a polynomial-size certificate, or an applicable contrary classification.
+At the paired crossings revision, all 328 Python tests passed. The 1,440-profile [rank audit](audit_ranks.py) now leaves 81 unresolved requests, down from 115. The case $20935\times68635$ with $44\times265$ tiles still has lower and upper bounds 123,230 and 123,231. The general problem would require a proof that every feasible request admits a polynomial-size certificate, or an applicable contrary classification.
 
 ## Successive crossings
 
@@ -1103,15 +1137,15 @@ Three independent automated readings checked the movement criterion and geometry
 
 ## Contributions and review
 
-Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed certificates with two large dimensions, and specified verification and publication requirements. OpenAI Codex developed the arguments, performed the literature searches, wrote the text and software, executed the formalization and tests, and carried out the independent automated checks. This allocation of work applies to all seventeen papers in this directory. The separate automated reviews are not human peer review. See [prior work](prior-work.md) for credits and the distinction from earlier results.
+Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed certificates with two large dimensions, and specified verification and publication requirements. OpenAI Codex developed the arguments, performed the literature searches, wrote the text and software, executed the formalization and tests, and carried out the independent automated checks. This allocation of work applies to all eighteen papers in this directory. The separate automated reviews are not human peer review. See [prior work](prior-work.md) for credits and the distinction from earlier results.
 
 ## Rebuild the papers
 
-Each [paired-crossings](paired-crossings-arxiv.tar.gz), [successive-crossings](successive-crossings-arxiv.tar.gz), [horizontal-ranks](horizontal-ranks-arxiv.tar.gz), [long-multiples](long-multiples-arxiv.tar.gz), [one-change](one-change-arxiv.tar.gz), [matched-intervals](matched-intervals-arxiv.tar.gz), [sample-order](sample-order-arxiv.tar.gz), [band-movement](band-moves-arxiv.tar.gz), [interval-selection](intervals-arxiv.tar.gz), [sampled-word](wall-words-arxiv.tar.gz), [circle-cover](turns-arxiv.tar.gz), [short-strip](four-heights-arxiv.tar.gz), [long-strip](long-strips-arxiv.tar.gz), [variable-long-side](bar-equality-arxiv.tar.gz), [short-side-three](short-three-arxiv.tar.gz), [fixed-side](fixed-side-arxiv.tar.gz) or [uniform-bounds](pallet-arxiv.tar.gz) archive contains one `amsart` source with an inline bibliography and TikZ figures. With a TeX installation providing the packages in its preamble, run these commands in the problem folder.
+Each [staggered-grids](staggered-grids-arxiv.tar.gz), [paired-crossings](paired-crossings-arxiv.tar.gz), [successive-crossings](successive-crossings-arxiv.tar.gz), [horizontal-ranks](horizontal-ranks-arxiv.tar.gz), [long-multiples](long-multiples-arxiv.tar.gz), [one-change](one-change-arxiv.tar.gz), [matched-intervals](matched-intervals-arxiv.tar.gz), [sample-order](sample-order-arxiv.tar.gz), [band-movement](band-moves-arxiv.tar.gz), [interval-selection](intervals-arxiv.tar.gz), [sampled-word](wall-words-arxiv.tar.gz), [circle-cover](turns-arxiv.tar.gz), [short-strip](four-heights-arxiv.tar.gz), [long-strip](long-strips-arxiv.tar.gz), [variable-long-side](bar-equality-arxiv.tar.gz), [short-side-three](short-three-arxiv.tar.gz), [fixed-side](fixed-side-arxiv.tar.gz) or [uniform-bounds](pallet-arxiv.tar.gz) archive contains one `amsart` source with an inline bibliography and TikZ figures. With a TeX installation providing the packages in its preamble, run these commands in the problem folder.
 
 ```sh
 set -e
-for paper in paired-crossings successive-crossings horizontal-ranks long-multiples one-change matched-intervals sample-order band-moves intervals wall-words turns four-heights long-strips bar-equality short-three fixed-side pallet
+for paper in staggered-grids paired-crossings successive-crossings horizontal-ranks long-multiples one-change matched-intervals sample-order band-moves intervals wall-words turns four-heights long-strips bar-equality short-three fixed-side pallet
 do
   out=$(mktemp -d)
   tar -xzf "$paper-arxiv.tar.gz" -C "$out"
@@ -1126,4 +1160,4 @@ do
 done
 ```
 
-All seventeen distributed PDFs were built from fresh extractions, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.
+All eighteen distributed PDFs were built from fresh extractions, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.
