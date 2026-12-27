@@ -81,6 +81,7 @@ For the elementary checks, run these commands in this directory with Python 3.10
 python3 -I -B anc/example.py
 python3 -I -B anc/intervals.py
 python3 -I -B audit/nearby.py
+python3 -I -B audit/controls.py
 ```
 
 For the paper and formal proofs, extract [the archive](arxiv.tar.gz) into an empty directory. In that directory run the following with pdfLaTeX, Python, Lean 4.19.0, Lake and the pinned Mathlib dependencies.
@@ -93,4 +94,4 @@ done
 sh anc/verify.sh
 ```
 
-The archive includes the imported project sources. To recreate it from the repository, run `python3 -I -B audit/package.py /tmp/mesh.tar.gz` in this directory.
+The [125 dependency reports](verified/lean.txt) and [negative controls](verified/controls.txt) record the results of the Lean checks. The archive includes the imported project sources. To recreate it from the repository, run `python3 -I -B audit/package.py /tmp/mesh.tar.gz` in this directory.
