@@ -43,3 +43,55 @@ and in a version that skips the preliminary geometric screen and directly
 enumerates the free variables in the partner systems. The total number of
 first words in this check is 988,140. It tests the implementations on real
 inputs. A sample cannot certify an exhaustive exclusion.
+
+## All recorded pairs and full search
+
+Every range has one line of JSON in `matches.txt`. The searches
+agree on 266,655 records over 3,758 ranges. Both sums equal one
+and the 332 combined correlations are congruent to −2 modulo 12.
+Of these pairs, 95,166 also have the exact totals at length nine.
+Among these 95,166 representatives, the smallest number of failed
+shifts is 126.
+
+```sh
+python3 -B graphs.py --pair 2893 267
+python3 -B graphs.py
+export GRAPH_CACHE=/path/to/cache
+python3 -B graphs.py --jobs 607 2512 --workers 2
+python3 -B graphs.py --full --workers 2
+```
+
+The first command prints a pair with 126 failures and all its
+integer correlations, starting with shift zero. The two indices
+count from zero. The second command decodes all recorded signs
+and checks every lag by both negative-support intersections and
+positive-support polynomial multiplication. It verifies each
+pair's location in the first-word list and its projections.
+The jobs option repeats two actual rectangles with both search
+programs. For a full replay omit the job numbers and use
+`--full`. This is the costly step that checks completeness.
+It covers 27,248,612,656,752 first-word choices across the lists.
+Use a writable directory for the cache and rerun the same command
+to resume. Starting with a new directory forces a fresh run.
+
+Each line of `matches.txt` has three parts.
+
+1. The ten counts and identifiers are the interval index, action,
+   number of partner variables, number of distinct targets, first
+   words, retained words, two checksums of the retained list,
+   modular matches and matches with exact short totals.
+2. Each pair of integers encodes the two words. Read a base-three
+   digit for each noncentral mixed triple representative in order
+   of row class and then exponent, starting at the most significant
+   digit. Pad with leading zeros. A digit gives the depth of the
+   minority sign. The action determines the other two triples.
+3. The audit records the lag of the first failure for pairs with
+   exact totals, two example indices when available and a digest
+   of all combined correlations. The entry at zero counts all
+   modular matches. The two orderings of examples minimize the
+   failure count and the sum of squared errors divided by 144,
+   respectively. The tag `1` means multiplier 121. The tag `2`
+   means multiplier 232, which generates the same group as 211.
+
+The two checksums and the digests help compare implementations.
+No candidate is removed on the basis of a hash collision.
