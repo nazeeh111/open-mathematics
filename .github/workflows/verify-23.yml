@@ -39,13 +39,13 @@ jobs:
             fi
           done
           test "$failed" = 0
-      - name: Verify the two-data learner and its finite tests
+      - name: Verify the mixed-section learner and its finite tests
         working-directory: problems/23-decision-tree-learning/two-data/code
         run: |
           set -euo pipefail
           python3 --version
           failed=0
-          for tool in census profiles controls_test examples; do
+          for tool in census profiles controls_test examples dense cutoff reset_test; do
             out="$RUNNER_TEMP/$tool.json"
             if ! python3 -BO "$tool.py" > "$out" 2> "$out.err"; then
               echo "::error title=$tool failed::$(tail -c 1600 "$out.err" | tr '\n' ' ')"
@@ -181,13 +181,13 @@ jobs:
       - name: Typecheck independent formulations and report axioms
         run: |
           set -euo pipefail
-          for file in Acceptance DirectAcceptance AdaptiveAcceptance LengthAcceptance GateAcceptance LearnAcceptance ExactAcceptance WindowAcceptance NormalAcceptance JointAcceptance PrimeAcceptance RankAcceptance PredicateAcceptance WeightAcceptance FlowAcceptance DepthAcceptance OverlapAcceptance PoolAcceptance StabilityAcceptance WeakAcceptance BandAcceptance PeakAcceptance FirstAcceptance ExplainAcceptance AnchorAcceptance FanAcceptance CompareAcceptance CrownAcceptance TollAcceptance EdgeGateAcceptance SliceAcceptance BudgetAcceptance PilotAcceptance ProfileAcceptance; do
+          for file in Acceptance DirectAcceptance AdaptiveAcceptance LengthAcceptance GateAcceptance LearnAcceptance ExactAcceptance WindowAcceptance NormalAcceptance JointAcceptance PrimeAcceptance RankAcceptance PredicateAcceptance WeightAcceptance FlowAcceptance DepthAcceptance OverlapAcceptance PoolAcceptance StabilityAcceptance WeakAcceptance BandAcceptance PeakAcceptance FirstAcceptance ExplainAcceptance AnchorAcceptance FanAcceptance CompareAcceptance CrownAcceptance TollAcceptance EdgeGateAcceptance SliceAcceptance BudgetAcceptance PilotAcceptance RelayAcceptance ProfileAcceptance; do
             if ! lake env lean -DwarningAsError=true "$file.lean" 2>&1 | tee "$RUNNER_TEMP/$file.log"; then
               echo "::error title=$file::$(head -c 2100 "$RUNNER_TEMP/$file.log" | tr '\n' ' ')"
               exit 1
             fi
           done
-          for file in DirectAcceptance AdaptiveAcceptance LengthAcceptance GateAcceptance LearnAcceptance ExactAcceptance WindowAcceptance NormalAcceptance JointAcceptance PrimeAcceptance RankAcceptance PredicateAcceptance WeightAcceptance FlowAcceptance DepthAcceptance OverlapAcceptance PoolAcceptance StabilityAcceptance WeakAcceptance BandAcceptance PeakAcceptance FirstAcceptance ExplainAcceptance AnchorAcceptance FanAcceptance CompareAcceptance CrownAcceptance TollAcceptance EdgeGateAcceptance SliceAcceptance BudgetAcceptance PilotAcceptance ProfileAcceptance; do
+          for file in DirectAcceptance AdaptiveAcceptance LengthAcceptance GateAcceptance LearnAcceptance ExactAcceptance WindowAcceptance NormalAcceptance JointAcceptance PrimeAcceptance RankAcceptance PredicateAcceptance WeightAcceptance FlowAcceptance DepthAcceptance OverlapAcceptance PoolAcceptance StabilityAcceptance WeakAcceptance BandAcceptance PeakAcceptance FirstAcceptance ExplainAcceptance AnchorAcceptance FanAcceptance CompareAcceptance CrownAcceptance TollAcceptance EdgeGateAcceptance SliceAcceptance BudgetAcceptance PilotAcceptance RelayAcceptance ProfileAcceptance; do
             echo "::notice title=$file::$(grep '\.accepted' "$RUNNER_TEMP/$file.log" | head -1)"
           done
       - name: Replay safe declarations and run the original smoke tests
@@ -222,8 +222,10 @@ jobs:
           echo "::notice title=Slice theorems::$(grep -c '^Replayed Direct[.]Slice[.]' "$RUNNER_TEMP/replay.log") named theorems"
           test "$(grep -c '^Replayed Direct[.]Budget[.]' "$RUNNER_TEMP/replay.log")" -eq 77
           test "$(grep -c '^Replayed Direct[.]Pilot[.]' "$RUNNER_TEMP/replay.log")" -eq 57
+          test "$(grep -c '^Replayed Direct[.]Relay[.]' "$RUNNER_TEMP/replay.log")" -eq 85
           echo "::notice title=Budget theorems::$(grep -c '^Replayed Direct[.]Budget[.]' "$RUNNER_TEMP/replay.log") named theorems"
           echo "::notice title=Pilot theorems::$(grep -c '^Replayed Direct[.]Pilot[.]' "$RUNNER_TEMP/replay.log") named theorems"
+          echo "::notice title=Relay theorems::$(grep -c '^Replayed Direct[.]Relay[.]' "$RUNNER_TEMP/replay.log") named theorems"
           echo "::notice title=Excluded helpers::$(grep 'unsafe or partial compiler declarations' "$RUNNER_TEMP/replay.log")"
           echo "::notice title=Kernel replay::$(grep 'safe declarations from' "$RUNNER_TEMP/replay.log")"
           echo "::notice title=Transitive audit::$(grep 'Transitive axioms' "$RUNNER_TEMP/replay.log")"
@@ -258,8 +260,10 @@ jobs:
           echo "::notice title=Slice controls::$(grep -c '^SliceAcceptance' "$RUNNER_TEMP/negative.log") expected rejections"
           test "$(grep -c '^BudgetAcceptance' "$RUNNER_TEMP/negative.log")" -eq 20
           test "$(grep -c '^PilotAcceptance' "$RUNNER_TEMP/negative.log")" -eq 20
+          test "$(grep -c '^RelayAcceptance' "$RUNNER_TEMP/negative.log")" -eq 22
           echo "::notice title=Budget controls::$(grep -c '^BudgetAcceptance' "$RUNNER_TEMP/negative.log") expected rejections"
           echo "::notice title=Pilot controls::$(grep -c '^PilotAcceptance' "$RUNNER_TEMP/negative.log") expected rejections"
+          echo "::notice title=Relay controls::$(grep -c '^RelayAcceptance' "$RUNNER_TEMP/negative.log") expected rejections"
           echo "::notice title=Rejection totals::$(grep -c ' rejected ' "$RUNNER_TEMP/negative.log") across all suites"
           echo "::notice title=Degree split controls::$(grep '^BandAcceptance' "$RUNNER_TEMP/negative.log" | tr '\n' ' ')"
           echo "::notice title=Negative controls::$(tr '\n' ' ' < "$RUNNER_TEMP/negative.log")"
@@ -269,10 +273,13 @@ jobs:
           cd "$RUNNER_TEMP"
           test "$(grep -c '^BudgetAcceptance' negative.log)" -eq 20
           test "$(grep -c '^PilotAcceptance' negative.log)" -eq 20
-          test "$(grep -c ' rejected ' negative.log)" -eq 264
+          test "$(grep -c '^RelayAcceptance' negative.log)" -eq 22
+          test "$(grep -c ' rejected ' negative.log)" -eq 286
           echo "::notice title=Budget results::$(grep -c '^Replayed Direct[.]Budget[.]' replay.log) named theorems, $(grep -c '^BudgetAcceptance' negative.log) expected rejections, 7 regenerated tables"
-          echo "::notice title=Pilot results::$(grep -c '^Replayed Direct[.]Pilot[.]' replay.log) named theorems, $(grep -c '^PilotAcceptance' negative.log) expected rejections, 4 regenerated tables"
+          echo "::notice title=Pilot results::$(grep -c '^Replayed Direct[.]Pilot[.]' replay.log) named theorems, $(grep -c '^PilotAcceptance' negative.log) expected rejections, 7 regenerated tables"
+          echo "::notice title=Relay results::$(grep -c '^Replayed Direct[.]Relay[.]' replay.log) named theorems, $(grep -c '^RelayAcceptance' negative.log) expected rejections"
           echo "::notice title=Replay totals::$(grep 'safe declarations from' replay.log). $(grep 'unsafe or partial compiler declarations' replay.log). $(grep -c ' rejected ' negative.log) controls rejected"
           echo "::notice title=Audit::$(grep 'Transitive axioms' replay.log)"
           echo "::notice title=Projection::$(grep 'CheckBudget.partial_rank' BudgetAcceptance.log)"
           echo "::notice title=Sessions::$(grep 'CheckPilot.cost' PilotAcceptance.log)"
+          echo "::notice title=Terminal charges::$(grep 'CheckRelay.after' RelayAcceptance.log)"

@@ -4,7 +4,7 @@ from fractions import Fraction
 from functools import cache
 import json
 
-from learner import learn
+from learner import learn, scale
 from trees import demand, leaves, predict
 
 
@@ -35,7 +35,7 @@ def costs(n, table):
     return tuple(map(min, zip(*choices)))
 
 
-def compute(n, t):
+def compute(n, t, order=2):
     size, cherries = costs(n, t)
     calls = set()
     def oracle(x):
@@ -43,12 +43,12 @@ def compute(n, t):
         calls.add(x)
         return t >> x & 1
 
-    tree, stats = learn(n, size, Fraction(1, 16), oracle)
+    tree, stats = learn(n, size, Fraction(1, 16), oracle, order=order)
     demand(len(calls) == stats['queries'], 'query report')
     demand(all((t >> x & 1) == predict(tree, x) for x in range(1 << n)), 'word mismatch')
     outputs = list(leaves(tree))
     demand(len(outputs) == stats['leaves'] >= size, 'sharing')
-    bound = 1 if cherries <= 1 else 9*18*(cherries-1).bit_length()
+    bound = 1 if cherries <= 1 else 9*scale(order)*(cherries-1).bit_length()
     demand(stats['fee'] <= bound, 'root fee')
     if cherries:
         signs = [0, 0]
@@ -60,22 +60,24 @@ def compute(n, t):
     return stats
 
 
-def census(n, start=0, end=None):
+def census(n, start=0, end=None, order=2):
     out = Counter()
     selected = tables(n)[start:end]
     for t in selected:
-        info = compute(n, t)
-        for k in ('queries', 'leaves', 'slices', 'trials', 'clashes', 'triples',
+        info = compute(n, t, order)
+        for k in ('queries', 'leaves', 'slices', 'trials', 'clashes', 'wide_rows',
                   'gaps', 'internal_gaps', 'tiny_holes', 'deletion_holes', 'cuts',
                   'refinements', 'schedule_states', 'control_only', 'dead_trials'):
             out[k] += info.get(k, 0)
         out['any_trial_win'] += bool(info.get('control_wins'))
         out['control_roots'] += info.get('control_root', 0)
-    return dict(n=n, targets=len(selected), words=len(selected) << n, **out)
+        out['triple_roots'] += int(info.get('root_order') == 3)
+    return dict(n=n, order=order, targets=len(selected), words=len(selected) << n, **out)
 
 
 if __name__ == '__main__':
-    data = [census(i) for i in range(6)]
-    demand([r['targets'] for r in data] == [2, 3, 6, 20, 168, 7581], 'wrong totals')
-    demand(data[-1]['clashes'] and data[-1]['control_roots'], 'inactive controls')
+    data = [census(i, order=k) for k in (2, 3) for i in range(6)]
+    demand([r['targets'] for r in data] == [2, 3, 6, 20, 168, 7581]*2, 'wrong totals')
+    demand(data[5]['clashes'] and data[5]['control_roots'] and data[-1]['triple_roots'],
+           'inactive control cases')
     print(json.dumps(data, indent=2, sort_keys=True))

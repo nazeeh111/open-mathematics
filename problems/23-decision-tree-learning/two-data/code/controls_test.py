@@ -18,7 +18,7 @@ def primes(n, t):
     return lists(pair)
 
 
-def valid(n, t, mask):
+def valid(n, t, mask, order=2):
     """Possible changes, independent of the restricted prime lists."""
     by_word = {}
     for x in range(1 << n):
@@ -27,20 +27,20 @@ def valid(n, t, mask):
         for i in bits(((1 << n)-1) ^ mask):
             if t >> x & 1 != t >> (x ^ i) & 1:
                 seen |= i
-        if seen.bit_count() > 2:
+        if seen.bit_count() > order:
             return False
         by_word[y] = seen
     return True
 
 
-def exhaustive(n, start=0, stop=None):
+def exhaustive(n, start=0, stop=None, order=2):
     total = Counter()
     full = (1 << n)-1
     for t in tables(n)[start:stop]:
         pair = primes(n, t)
         if sum(set(i for row in pair[1] for i in bits(row))) != full:
             continue
-        options = [c for c in range(1 << n) if valid(n, t, c)]
+        options = [c for c in range(1 << n) if valid(n, t, c, order)]
         total["tables"] += 1
         total["options"] += len(options)
         for weights in (dict.fromkeys(bits(full), 1),
@@ -50,7 +50,7 @@ def exhaustive(n, start=0, stop=None):
             floor = min(map(cost, options))
             for cap in range(max(floor-1, 0), floor+1):
                 log = Counter()
-                got, z = controls(pair, weights, cap, log)
+                got, z = controls(pair, weights, cap, log, order)
                 demand(z is None, "hole on total table")
                 if cap < floor:
                     demand(got is None, "infeasible cover succeeded")
@@ -59,9 +59,9 @@ def exhaustive(n, start=0, stop=None):
                 total['calls'] += 1
                 total['cuts'] += log['cuts']
                 total['clashes'] += log['clashes']
-                total['triples'] += log['triples']
+                total['wide_rows'] += log['wide_rows']
                 total['nodes'] += log['trials']
-    return dict(n=n, **total)
+    return dict(n=n, order=order, **total)
 
 
 def gaps():
@@ -123,7 +123,7 @@ def triangle():
     p = ((3, 5, 6),)*2
     log = Counter()
     demand(controls(p, {1: 2,2: 2,4: 1}, 0, log) == (None, None), "majority is not binary")
-    demand(log["clashes"] and not log["triples"], "missing clash")
+    demand(log["clashes"] and not log["wide_rows"], "missing clash")
     c, gap = controls(p, {1: 2,2: 2,4: 1}, 1, log)
     demand(c == 4 and gap is None, "wrong control")
     return dict(choice=c, **log)
@@ -131,5 +131,5 @@ def triangle():
 
 if __name__ == "__main__":
     print(json.dumps(dict(triangle=triangle(), tiny=tiny(), partial=gaps(),
-                          exact=[exhaustive(n) for n in range(1,6)]),
+                          exact=[exhaustive(n, order=k) for k in (2, 3) for n in range(1, 6)]),
                      sort_keys=True, indent=2))

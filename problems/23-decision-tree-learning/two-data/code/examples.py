@@ -91,7 +91,7 @@ def expanded():
     pieces = chain_partition(pair, blocks)
     costs = {p & -p: len(pieces[p]) for p in parts}
     logical = quotient(pair, parts)
-    children = {p: plan(inside(pair,p), p, 14, 9*18*ceil_log(size), Counter())
+    children = {p: plan(inside(pair,p), p, 14, 9*4*ceil_log(size), Counter())
                 for p in parts}
     log = Counter()
     result = controlled(pair, area, logical, parts, pieces, children, 6, 14, log)

@@ -90,3 +90,16 @@ import Direct.PilotGap
 import Direct.PilotProgress
 import Direct.PilotStep
 import Direct.PilotEnable
+import Direct.RelayTriple
+import Direct.RelayPinBound
+import Direct.RelayCompose
+import Direct.RelayFour
+import Direct.RelayCaps
+import Direct.RelayExpose
+import Direct.RelayCeiling
+import Direct.RelayMatching
+import Direct.RelayOverflow
+import Direct.RelayDrop
+import Direct.RelayBook
+import Direct.RelayLatest
+import Direct.RelayAttest
