@@ -1,5 +1,9 @@
 # Reproducing the pallet-loading results
 
+[Paired crossings](paired-crossings.pdf) · [Source](paired-crossings.tex) · [Source archive](paired-crossings-arxiv.tar.gz)
+
+[Successive crossings](successive-crossings.pdf) · [Source](successive-crossings.tex) · [Source archive](successive-crossings-arxiv.tar.gz)
+
 [Horizontal ranks](horizontal-ranks.pdf) · [Source](horizontal-ranks.tex) · [Source archive](horizontal-ranks-arxiv.tar.gz)
 
 [Multiples of the long side](long-multiples.pdf) · [Source](long-multiples.tex) · [Source archive](long-multiples-arxiv.tar.gz)
@@ -68,6 +72,84 @@ python3 profile_gap.py
 - A grid records its lower-left corner, tile width and height, column count and row count. A surplus is allowed. Select any $n$ tiles. The comparison with $n$ is arithmetic and the verification does not allocate the selected tiles.
 - Verifiers take the original input together with the specified typed certificate. A compressed prescription is accepted through its parameter checks and the proved construction, with no externally provided loop body. The file `panel_replay.py` and finite test helpers deliberately reconstruct selected layouts for an additional check.
 
+## Paired crossings
+
+After dividing by the common tile divisor and rounding the walls down, write the tile sides as $a,b$ and the pallet dimensions, in either order, as $W,H$. Suppose
+
+$$
+b=da+1,\qquad W=(a+s)b,\qquad H=(\ell a+t)b,\qquad st=ma+1,
+$$
+
+where $d,\ell\ge1$ and $1\le s,t\le a-2$. Put $u=a-t$. If $d\ge 2u$, or if $u$ is even and $d=2u-1$, the exact optimum is
+
+$$
+\left\lfloor\frac{WH}{ab}\right\rfloor-[\ell<\min(m,u)].
+$$
+
+Thus the verifier decides every request in this range. At the last disputed height it uses two groups of columns moving backward at the same rows. A group in between can supply positions to either side. The [arithmetic description](paired_crossings.py) gives the list on either side of any specified marker, including positions inside a partially advanced group. The [verifier](multiples.py) normalizes the five inputs, checks a canonical record and compares the request with its recomputed capacity. It uses no marker or tile queries. In the examples below the witness selects `paired`. The search for an individual tile uses the monotone counts of starts in Section 9.
+
+```sh
+python3 classify.py 34839 114219 44 441 205075
+python3 classify.py 34839 114219 44 441 205076
+python3 classify.py 56648 213160 53 584 390123
+python3 classify.py 56648 213160 53 584 390124
+python3 classify.py 65819 341783 44 793 644727
+python3 classify.py 65819 341783 44 793 644728
+python3 -m unittest -v test_paired_crossings
+python3 audit_paired_crossings.py
+python3 audit_affine.py
+```
+
+Each pair gives YES followed by NO. The [tests](test_paired_crossings.py) include $u=2^{132}$ and $u=2^{132}+1$ with both marker lookup and tile access disabled during verification. They also corrupt fields of the record, exchange the axes and check the preceding and following heights.
+
+* The [independent audit](audit_paired_crossings.py) compared 353,242 marker rows in 312 complete schedules and checked cumulative counts in 778 additional large profiles. The height checks covered 196,984 decisions, including 12,843 using the new construction. Two sweeps replayed all 595,198 tiles on the first two pallets from Table 1 after scaling by 11, exchanging the axes and adding nonzero remainders to both walls. They checked the requested count, orientations, containment and interior disjointness in the original units.
+* The [affine audit](audit_affine.py) now reads eight records including the two from [PairedExamples](lean/PairedExamples.lean). It substitutes actual grids and checks $z=0,1,43,2^{1024}+1$. [Lean](lean/README.md#paired-crossings) proves the two new equivalences for every $z\ge0$ and all counts. It also proves the local rule for combining layers. The schedule formulas and bit bounds have written proofs.
+* Six independent automated reviews covered the interval changes, both parity cases, the group sizes, bit complexity and indexed implementation. The revised text corrects the odd completion height, specifies the initial offsets, and requires acyclic programs apart from the prescribed prefix search in Proposition 9.1. That proposition is an alternative mathematical verification method. The Python implementation uses the explicit formulas. A regression checks the corrected terminal supply when the final move has a positive extra allocation.
+
+All 328 Python tests passed. The 1,440-profile [rank audit](audit_ranks.py) now leaves 81 unresolved requests, down from 115. The case $20935\times68635$ with $44\times265$ tiles still has lower and upper bounds 123,230 and 123,231. The general problem would require a proof that every feasible request admits a polynomial-size certificate, or an applicable contrary classification.
+
+## Successive crossings
+
+At row 170 of the first example, the central block has the same vertical phase as below the row, yet its left edge moves from column 2,416 to 2,076. A count that fixes this edge too early can give a false exclusion. Figure 1 of the [paper](successive-crossings.pdf) shows where all twenty new vertical tiles go.
+
+| Pallet | Tile | Area bound | Optimum | Proof of the last count |
+| --- | --- | ---: | ---: | --- |
+| $10431\times34029$ | $34\times171$ | 61,052 | 61,052 | Sections 8 and 10 |
+| $13720\times44884$ | $39\times196$ | 80,561 | 80,561 | Sections 8 and 10 |
+| $17459\times57239$ | $44\times221$ | 102,770 | 102,769 | Theorem 1.1 |
+| $20296\times76228$ | $47\times236$ | 139,481 | 139,480 | Six-move equality case |
+| $12915\times54325$ | $34\times205$ | 100,661 | 100,661 | Sections 7 and 10 |
+| $18772\times79287$ | $41\times247$ | 146,971 | 146,971 | Sections 7 and 10 |
+| $25721\times108953$ | $48\times289$ | 202,017 | 202,016 | Theorem 1.1 |
+
+Use the [rank hypotheses](#horizontal-ranks), put $w=s-m-1$ and let $N$ be the area bound. For $(u,d)=(5,4),(5,5),(6,5),(7,6)$ the optimum is $N$ except when $w=u-2$, $a=(g+1)u-1$ and $g$ is at least $6,8,7,6$ respectively. Then it is $N-1$. The first case was known from the rank result.
+
+For $u=2h+1\ge5$, $a=(g+1)u-1$, $s=a-g-1$ and $t=a-u$, the first positive height parameter $l$ attaining its area bound is $u+1$ if $d=u-1$ and $g\ge3h+1$, or if $d=u$ and $g\ge10h$. Theorem 1.2 bounds the contributions of successive crossings by comparing the same columns over a cycle of row residues. It allows a transfer at the initial row. Its ceiling tests use a constant number of arithmetic operations, even when $h$ and both normalized dimensions are exponentially large.
+
+The [verifier](multiples.py) reconstructs the canonical choice from the five original inputs. The two additional choices use the formulas in Sections 7 and 8. Only six integers, a tag and an axis choice are stored. The tests establish the hypotheses of the construction and compare the request with the available count. No marker or tile is visited. A smaller request uses a prefix. This is complete wherever the upper and lower counts agree. Section 9 separately describes direct access to a tile.
+
+```sh
+python3 classify.py 10431 34029 34 171 61052
+python3 classify.py 13720 44884 39 196 80561
+python3 classify.py 17459 57239 44 221 102770
+python3 classify.py 20296 76228 47 236 139481
+python3 classify.py 12915 54325 34 205 100661
+python3 classify.py 18772 79287 41 247 146971
+python3 classify.py 25721 108953 48 289 202017
+python3 classify.py 8357 27263 34 137 48913
+python3 -m unittest -v test_successive
+python3 audit_crossings.py
+python3 audit_affine.py
+```
+
+The answers are YES, YES, NO, NO, YES, YES, NO and NO. The [tests](test_successive.py) also change the records, exchange the axes, allow nonzero wall remainders and prevent tile access during large verifications. The Python suite at that revision passed 323 tests.
+
+* The [crossing audit](audit_crossings.py) checked 87,914 profiles, including 808 exclusions beyond the earlier test. It inspected 4,276 marker rows and replayed all 486,581 tiles on six scaled pallets with the axes exchanged. It checked the requested count, containment, orientations and interior disjointness in original units.
+* The separate [affine audit](audit_affine.py) reads these six lists from the Lean source, substitutes cyclic arrays inside staircase boxes and checks the resulting grids for $z=0,1,43,2^{1024}+1$. [Lean](lean/README.md#successive-crossings) proves exact counts for all $z\ge0$ in these families. The general exclusions and bit complexity have written proofs.
+* Eight completed independent automated reviews covered the lists, crossings, cuts, summation, revised first-row estimate, arithmetic, constructions and indexed implementation. An early review exposed the invalid fixed-position inference at the first marker. The revised proof allows the entire initial supply on either side and the two five-move constructions exploit this freedom. Further checks corrected an odd-parameter residue, made the seven-move range explicit and specified integer group sizes. The final implementation was tested with the project dependencies.
+
+At the successive crossings revision, the boundary checks in the 13,771-profile [earlier audit](audit_multiples.py) left zero gaps. In the separate 1,440-profile [rank audit](audit_ranks.py) the unresolved count fell from 144 to 115. For example, on $20935\times68635$ with $44\times265$ tiles the current interval is 123,230 through 123,231. These are finite tests. The certificate question for unrestricted binary inputs remains open.
+
 ## Horizontal ranks
 
 An ordering obstruction distinguishes two nearby outcomes. For 29 by 117 tiles on a 6,084 by 19,773 pallet the area bound is attained. On the next pallet in the family, 34 by 137 tiles leave room by area for one more than can actually fit.
@@ -97,7 +179,7 @@ python3 audit_ranks.py
 
 These requests give YES, YES, YES and NO. The [tests](test_ranks.py) include failed record mutations, exchanged axes, round-down after scaling and huge inputs where invoking the marker generator during verification raises an exception. The [audit](audit_ranks.py) compares the arithmetic with 50,176 first lengths on 1,440 profiles through $a=72$, checks 2,835 splits of the rank weights and inspects 20,684 marker rows. On seven complete layouts the [sweep](audit_turns.py) checks all 176,037 tiles against scaled input dimensions with nonzero remainders.
 
-Seven independent automated reviews covered the rank argument, the equality case, the construction, the arithmetic, the implementation and the table. Clarifications cover reflection of the endpoint residue and why one choice of the two group sizes suffices. In the 1,440-profile test, 144 still have an unresolved last tile. For instance `multiples.bounds(10431, 34029, 34, 171)` gives a lower count of 61,051 and an upper count of 61,052. Neither an unsuccessful search nor the absence of this record proves infeasibility.
+Seven independent automated reviews covered the rank argument, the equality case, the construction, the arithmetic, the implementation and the table. Clarifications cover reflection of the endpoint residue and why one choice of the two group sizes suffices. In the original 1,440-profile test, 144 had an unresolved last tile. [Successive crossings](#successive-crossings) now settles 29 of these, including `multiples.bounds(10431, 34029, 34, 171)` at exactly 61,052. Neither an unsuccessful search nor the absence of this record proves infeasibility.
 
 ## Multiples of the long side
 
@@ -1021,15 +1103,15 @@ Three independent automated readings checked the movement criterion and geometry
 
 ## Contributions and review
 
-Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed certificates with two large dimensions, and specified verification and publication requirements. OpenAI Codex developed the arguments, performed the literature searches, wrote the text and software, executed the formalization and tests, and carried out the independent automated checks. This allocation of work applies to all fifteen papers in this directory. The separate automated reviews are not human peer review. See [prior work](prior-work.md) for credits and the distinction from earlier results.
+Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed certificates with two large dimensions, and specified verification and publication requirements. OpenAI Codex developed the arguments, performed the literature searches, wrote the text and software, executed the formalization and tests, and carried out the independent automated checks. This allocation of work applies to all seventeen papers in this directory. The separate automated reviews are not human peer review. See [prior work](prior-work.md) for credits and the distinction from earlier results.
 
 ## Rebuild the papers
 
-Each [horizontal-ranks](horizontal-ranks-arxiv.tar.gz), [long-multiples](long-multiples-arxiv.tar.gz), [one-change](one-change-arxiv.tar.gz), [matched-intervals](matched-intervals-arxiv.tar.gz), [sample-order](sample-order-arxiv.tar.gz), [band-movement](band-moves-arxiv.tar.gz), [interval-selection](intervals-arxiv.tar.gz), [sampled-word](wall-words-arxiv.tar.gz), [circle-cover](turns-arxiv.tar.gz), [short-strip](four-heights-arxiv.tar.gz), [long-strip](long-strips-arxiv.tar.gz), [variable-long-side](bar-equality-arxiv.tar.gz), [short-side-three](short-three-arxiv.tar.gz), [fixed-side](fixed-side-arxiv.tar.gz) or [uniform-bounds](pallet-arxiv.tar.gz) archive contains one `amsart` source with an inline bibliography and TikZ figures. With a TeX installation providing the packages in its preamble, run these commands in the problem folder.
+Each [paired-crossings](paired-crossings-arxiv.tar.gz), [successive-crossings](successive-crossings-arxiv.tar.gz), [horizontal-ranks](horizontal-ranks-arxiv.tar.gz), [long-multiples](long-multiples-arxiv.tar.gz), [one-change](one-change-arxiv.tar.gz), [matched-intervals](matched-intervals-arxiv.tar.gz), [sample-order](sample-order-arxiv.tar.gz), [band-movement](band-moves-arxiv.tar.gz), [interval-selection](intervals-arxiv.tar.gz), [sampled-word](wall-words-arxiv.tar.gz), [circle-cover](turns-arxiv.tar.gz), [short-strip](four-heights-arxiv.tar.gz), [long-strip](long-strips-arxiv.tar.gz), [variable-long-side](bar-equality-arxiv.tar.gz), [short-side-three](short-three-arxiv.tar.gz), [fixed-side](fixed-side-arxiv.tar.gz) or [uniform-bounds](pallet-arxiv.tar.gz) archive contains one `amsart` source with an inline bibliography and TikZ figures. With a TeX installation providing the packages in its preamble, run these commands in the problem folder.
 
 ```sh
 set -e
-for paper in horizontal-ranks long-multiples one-change matched-intervals sample-order band-moves intervals wall-words turns four-heights long-strips bar-equality short-three fixed-side pallet
+for paper in paired-crossings successive-crossings horizontal-ranks long-multiples one-change matched-intervals sample-order band-moves intervals wall-words turns four-heights long-strips bar-equality short-three fixed-side pallet
 do
   out=$(mktemp -d)
   tar -xzf "$paper-arxiv.tar.gz" -C "$out"
@@ -1044,4 +1126,4 @@ do
 done
 ```
 
-All fifteen distributed PDFs were built from fresh extractions, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.
+All seventeen distributed PDFs were built from fresh extractions, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.

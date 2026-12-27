@@ -1,6 +1,6 @@
 # What is known about TOPP 55
 
-Checked on 14–26 December 2026. The question uses **five positive binary integers**, independent quarter turns, arbitrary real translations and pairwise disjoint interiors. An optimum for a particular set of dimensions, a polynomial algorithm in the *numerical* dimensions or a short description for a specified class of layouts leaves the unrestricted certificate question open.
+Checked on 14–27 December 2026. The question uses **five positive binary integers**, independent quarter turns, arbitrary real translations and pairwise disjoint interiors. An optimum for a particular set of dimensions, a polynomial algorithm in the *numerical* dimensions or a short description for a specified class of layouts leaves the unrestricted certificate question open.
 
 ## Status
 
@@ -13,6 +13,18 @@ Checked on 14–26 December 2026. The question uses **five positive binary integ
 - [Atlas Lean proposal 41926](https://github.com/facebookresearch/atlas-lean/pull/41926), checked at [1a029c4](https://github.com/facebookresearch/atlas-lean/commit/1a029c488adfc65fa1cfda473745c960009d7929), separates the encoding and certificate questions. Stating those targets does not prove the existence of the requested verifier.
 
 Searches covered the problem name, the TOPP number and identifier, manufacturer’s pallet loading, congruent rectangle packing, short certificates, high multiplicity, recent complexity claims, bar bounds, strip restrictions, width periodicity, shorter tile side two, special strip heights, repeated diagonal blocks, floor and row bounds, and claims about membership in NP. The checks included paper records and accessible full texts, arXiv, public proof discussions, GitHub repositories, issues and pull requests. No verified prior resolution of this precise question was located. The search cannot establish priority or exclude unpublished work.
+
+## Paired crossings
+
+On 27 December 2026 we checked [TOPP 55](https://topp.openproblem.net/p55), [Marenco’s discussion of the encoding](https://www.sciencedirect.com/science/article/pii/S1572528625000507), [We-Solve 187](https://github.com/We-Solve/research/issues/187), paper listings and public repositories and issues. We searched for short certificates, rotation of identical rectangles, sharp height thresholds, phase and residue conditions and simultaneous crossings. We found no verified prior resolution of the general problem or proof of the specific new threshold. Searches cannot establish priority.
+
+The [paper](paired-crossings.tex) combines the marker comparisons in [Multiples](long-multiples.tex) with the transfers in [Horizontal ranks](horizontal-ranks.tex) and the splitting of groups in [Successive crossings](successive-crossings.tex). It treats two simultaneous backward moves. The central group supplies both, at times splitting and rejoining before its next change. Section 2 separates the cases already proved. The different verification method in Proposition 9.1 reduces a bounded program and a possible collision to [Lenstra’s fixed-dimensional integer programming theorem](https://doi.org/10.1287/moor.8.4.538). The earlier [affine records](lean/AffineLayout.lean) supply independent checks for two families.
+
+## Successive crossings
+
+On 26 December 2026 we rechecked [TOPP 55](https://topp.openproblem.net/p55), [Marenco](https://www.sciencedirect.com/science/article/pii/S1572528625000507), papers indexed on arXiv, GitHub repositories and public proof threads. The [LemmaTrail discussion](https://github.com/JanBartos6/LemmaTrail/issues/4#issuecomment-5838780069) concerns unary multiplicity. [Conjecture Bench](https://github.com/bespokelabsai/conjecture-bench/issues/27) points back to an earlier partial result here. Searches included repeated crossings, residue obstructions, identical rectangles, cyclic arrays and succinct certificates. We found no verified unrestricted classification or earlier proof of the specific thresholds in the sources checked. This does not establish priority.
+
+The [new argument](successive-crossings.tex) uses the marker lists in [Multiples](long-multiples.tex) and follows the order of horizontal tiles as in [Horizontal ranks](horizontal-ranks.tex). It compares a fixed set of columns across several changes and permits an initial transfer between sides. The rank paper already settles $(u,d)=(5,4)$. For odd $u=2h+1$ its sufficient exclusion at $d=u-1$ used $g>h(u-2)$. The new linear conditions in Corollary 1.3 include a case at $d=u$. Sections 7 and 8 give the two constructions. The alternative certificates in Section 10 use the earlier staircase and block substitution, and the extension in the long side already follows from [Fixed side](fixed-side.tex), Section 2.
 
 ## Horizontal ranks
 

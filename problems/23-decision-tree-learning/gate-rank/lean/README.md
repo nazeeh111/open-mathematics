@@ -12,7 +12,7 @@ The first step is optional with a matching populated dependency cache. The recor
 
 [Replay.lean](Replay.lean) reads the built project modules from the import root. It loads the external imports with zero trust level and replays the safe project declarations in dependency order. It rejects duplicates, preloaded project modules, missing expected names, new project axioms and unapproved transitive axioms. Runtime helpers marked unsafe or partial are excluded. A control removes `Quot.sound` from the allowlist and requires an axiom rejection.
 
-**Recorded check.** 313 named public statements among 1,279 safe declarations from 50 modules, including the root. There were 966 excluded unsafe or partial compiler declarations. All 55 consumer changes and the altered axiom list were rejected. The transitive axiom set was `Classical.choice`, `propext` and `Quot.sound`. No proof placeholders, native evaluation axioms or new axioms are used.
+**Recorded check.** 361 named public statements among 1,419 safe declarations from 59 modules, including the root. There were 1,036 excluded unsafe or partial compiler declarations. All 77 consumer changes and the altered axiom list were rejected. The transitive axiom set was `Classical.choice`, `propext` and `Quot.sound`. No proof placeholders, native evaluation axioms or new axioms are used.
 
 ## Scope of the formal results
 
@@ -56,6 +56,28 @@ The Lean results do not formalize the complete oracle programs, discovery of all
 * [Defer](Monotone/Defer.lean) records a simulated prefix, the possible control words and the number of control mistakes. Given the projection condition at the two extreme control words, two distinct data projections cannot remain possible at a simulated leaf. The prefix bound charges a data input that must be requested on some compatible continuation. [Phases](Monotone/Phases.lean) checks the fee inequalities given the path products and directional comparison.
 
 The identification of the required modules, the equal-size price estimate, the construction of a minimum chain partition, the complete scheduling argument and the time analysis use the [written proof](../subsets.pdf).
+
+## Locating the surviving data inputs
+
+* [Cancel](Monotone/Cancel.lean) proves that dropping all words whose paths miss a member of a prescribed set preserves the alternating sum on a face. The assumptions specify closure under those flips and the sign change. `Survey.last_probe` bounds a prefix through the next control probe when a compatible continuation can still read the set. It uses the supplied comparison inequalities on complete paths.
+* [SurveyFace](Monotone/SurveyFace.lean) proves the two support tests for conjunctions and disjunctions, given nonempty requested coordinates and signed faces at both constant exteriors. `Survey.either` checks containment and `Survey.both` checks equality.
+* [Heavy](Monotone/Heavy.lean) checks how much of a large support a completed run retains by dropping inexpensive slots, and why the specified mistake threshold cannot interrupt a forcing path. [Powered](Monotone/Powered.lean) proves the fee calculations with a variable common scale, including the spare unit on paths that avoid a single large child.
+
+The existence of the colored simulation, the weighted graph procedure, the search for controls and the full running time are established in the [manuscript](../sections.pdf). The Lean interface does not claim an end-to-end proof of the executable.
+
+## Weighted hitting sets and discounted probes
+
+The [paper](../histories.pdf) uses the following components.
+
+| Source | Verified statement and its scope |
+| --- | --- |
+| [Hits](Monotone/Hits.lean) | When a Boolean predicate is constant on the simulated cylinder, its live section supports meet the fictitious pins. Arbitrary actual replies on queried positions preserve determination on the remainder. Includes the special case of a single surviving projection. |
+| [Deductions](Monotone/Deductions.lean) | A minimum deduction keeps the weights feasible and makes the selected vertex tight, including on a zero deduction. Feasibility on a competing set, tightness on the selected set and the size bound give the factor $r$. |
+| [LastRead](Monotone/LastRead.lean) | Flipping the last first visit to a required set preserves visits to all its members. The single-zero test for conjunction follows even at odd arity. |
+| [Margin](Monotone/Margin.lean) | The two support bounds, additive score and overflow estimates, abandonment credit, replay and the price inequality for a whole slot. |
+| [Discount](Monotone/Discount.lean) | The raw prediction rule, substitution of return trees, rank after truncation and a bound on the number of uniform inputs in error. `guarantee` assumes a fresh tree, the fee bound and correct early answers. |
+
+The choice of a covering experiment from an unknown comparison plan, transfer through hidden slot groups, the enumeration of records and total running time remain written proofs. No verified synthesis procedure is extracted from these modules.
 
 ## Explicit assumptions at the interfaces
 
