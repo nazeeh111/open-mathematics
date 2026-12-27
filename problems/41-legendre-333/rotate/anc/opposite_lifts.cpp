@@ -115,7 +115,7 @@ struct Test{
           basis[i].set(freepos[i],1);
           for(int j=0;j<rank;++j)basis[i].set(pivot[j],m(-mat[j][freepos[i]]));
        }
-       if(n>17){
+       if(n>20){
           cout<<"wide "<<z->k<<' '<<id<<' '<<num<<' '<<n<<'\n';
           ++stats->wide;return false;
        }
@@ -161,7 +161,8 @@ struct Test{
     }
 };
 int main(int argc,char**argv){
-   assert(argc==5);
+   assert(argc==6);
+   int extra=atoi(argv[5]);assert(extra==0||extra==1);
    init();booklet.prep();
    int k=atoi(argv[1]),lo=atoi(argv[2]),hi=atoi(argv[3]);
    Base b[9]{};for(int i=0;i<9;++i)b[i].read(i);
@@ -171,7 +172,7 @@ int main(int argc,char**argv){
    string tag;
    while(stream>>tag&&tag=="slope"){
       int key;uint32_t a,h,c,d;stream>>key>>a>>h>>c>>d;
-      assert(stream&&key==k&&!(a&h)&&!(c&d)&&!((a|h)&(c|d))&&(a|h));
+      assert(stream&&key==k&&!(a&h)&&!(c&d)&&__builtin_popcount((a|h)&(c|d))==extra&&(a|h));
       for(int x:{1,2})for(int y=1;y<=(c||d?2:1);++y){
          Word w;
          for(int i=0;i<27;++i){
@@ -192,20 +193,33 @@ int main(int argc,char**argv){
    for(int j=lo;j<hi;++j){
       auto v=cases[j];
       int seen=0;
-      Row r{};
-      for(int t=0;t<6;++t)for(int i=0;i<6;++i){
-         int q=def.ix[t][i];
-         if(q==27)continue;
-         int w=v.get(2*q);assert((w==0)==(v.get(2*q+1)==0));
-         r.v[t][i]=w;
-      }
+      int plus[6]{},minus[6]{},total[6]{},key=0;
       for(int t=0;t<6;++t){
-         def.info(t,r.v[t],r.base[t],r.a[t],r.b[t]);
-         r.key=r.key*3+m(r.base[t]);
+         for(int i=0;i<6;++i){
+            int q=def.ix[t][i],r=def.w[t][i];
+            if(q==27){total[t]+=2*r;continue;}
+            for(int u:{2*q,2*q+1}){
+                if(v.get(u))total[t]+=r;
+                else{
+                   total[t]+=3*r;
+                   if(r>0)++plus[t];else ++minus[t];
+                }
+            }
+         }
+         key=key*3+m(total[t]);
       }
-      for(int h:booklet.ids[r.key]){
-         T want[6];
-         if(!r.valid(def,h,want))continue;
+      for(int h:booklet.ids[key]){
+         const auto& a=booklet.z.pairs[h];bool ok=true;
+         for(int t=0;t<6;++t){
+            int u=plus[t],v=minus[t];
+            for(int r=0;r<3;++r){
+               int x=total[t]+center(t,r,a.f)-(t<3?a.x:a.y)[t%3+3*r];
+               assert(x%6==0);
+               if(x>0)u-=x/6;else v+=x/6;
+            }
+            assert(u==v);if(u<0)ok=false;
+         }
+         if(!ok)continue;
          ++seen;
          Test p{};p.build(def,booklet.z.pairs[h],v,j,h,stat);
          if(p.solve())p.run(0,p.init);

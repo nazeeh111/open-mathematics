@@ -209,6 +209,8 @@ struct Stats{
 struct Run{
    Model& m; Stats& s;
    int base[6]{},n=0,na=0,nb=0,nc=0,key=0;
+   bool sample=true;
+   U add[54][3][3]{},uniform[6]{};
    Vec speed,center,free[54],ev[27],od[27],rest[27],odd0[6];
    Vec rhs[3]{};
    Solve root;
@@ -261,7 +263,17 @@ struct Run{
            Vec z=unit(i);
            if(root.reduce(eq[i],z,true))free[n++]=z;
        }
-       if(!even)return;
+       if(!even){
+           for(int t=0;t<6;++t)for(int j=1;j<37;++j){
+              int k=m.slot[t][j],d=m.raw[t][j];
+              if(k<0){if(d>0)uniform[t]|=1ULL<<j;continue;}
+              for(int u=0;u<3;++u){
+                 int phase=mod(u+m.dep[j]*w.at(k));
+                 for(int h=0;h<3;++h)if((h==phase)^(d>0))add[k][u][h]|=1ULL<<j;
+              }
+           }
+           return;
+       }
        Solve split;
        for(int j=0;j<n;++j){
            Vec a=free[j],half=-firsts(a)-a.down(27);
@@ -286,14 +298,28 @@ struct Run{
        }
    }
    void actual(Vec v){
-       validate(v);
+       if(even||sample)validate(v);
        if(even){
            Vec q=m.value(v,speed,center);
            for(int i=0;i<6;++i)assert(!mod(m.odd(q,i)));
        }
        ++s.signs;if(!(firsts(v)-v.down(27)).mask())++s.plain;
        U pos[2][9];
-       m.masks(v,speed,center,pos);
+       if(even)m.masks(v,speed,center,pos);
+       else{
+          for(int t=0;t<6;++t)for(int h=0;h<3;++h)
+             pos[t/3][t%3+3*h]=uniform[t]|U(all.central(t,h,e->f)>0);
+          for(int i=0;i<54;++i){
+             int t=m.block[i%27];
+             U *a=pos[t/3]+t%3,*x=add[i][mod(v.at(i))];
+             a[0]|=x[0];a[3]|=x[1];a[6]|=x[2];
+          }
+          if(sample){
+             U test[2][9];m.masks(v,speed,center,test);
+             for(int b=0;b<2;++b)for(int i=0;i<9;++i)assert(test[b][i]==pos[b][i]);
+             sample=false;
+          }
+       }
        for(int i=0;i<9;++i){
           assert(2*count(pos[0][i])-37==e->x[i]);
           assert(2*count(pos[1][i])-37==e->y[i]);

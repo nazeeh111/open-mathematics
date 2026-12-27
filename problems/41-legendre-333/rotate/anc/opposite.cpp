@@ -40,7 +40,7 @@ struct Bits{
    }
 };
 // Two opposite triples may advance either together or in opposite directions.
-// Write the slope as an even part e and an odd part o, with e_i o_i=0.
+// Write the slope as an even part e and an odd part o, testing disjoint supports and one overlap.
 int z(Bits v){return int(v.a|v.b);}
 int dot(Bits x,Bits y){
     int t=__builtin_popcount((x.a&y.a)|(x.b&y.b));
@@ -123,11 +123,35 @@ struct Run{
        }
        cerr<<"rank "<<lo.r<<" nullity "<<lo.n<<endl;
     }
+    bool extra=false;
     Bits basis[27];
+    Mask s0=0,a0[6][4096]{},low[6]{},width[6]{};
+    void prep(){
+       int count=0;
+       for(int t=0;t<6;++t){
+          int w=0;for(int i=0;i<6;++i)if(b.ix[t][i]<27){assert(b.ix[t][i]==count+w);++w;}
+          low[t]=count;width[t]=(1u<<w)-1;
+          for(Mask p=0;p<=width[t];++p)for(Mask q=0;q<=width[t];++q)if(!(p&q)){
+             Bits u{p<<count,q<<count};
+             for(int i=0;i<6;++i)a0[t][p+(q<<6)]|=Mask(even[i].q(u))<<(4*i);
+          }
+          count+=w;
+       }
+       assert(count==27);
+    }
+    bool quick(Bits v)const{
+       Mask r=s0;
+       for(int t=0;t<6;++t)r+=a0[t][((v.a>>low[t])&width[t])|(((v.b>>low[t])&width[t])<<6)];
+       // Test six sums independently, using 4 == 1 modulo 3.
+       r=(r&0x333333)+((r>>2)&0x333333);
+       r=(r&0x333333)+((r>>2)&0x333333);
+       r=(r&0x333333)+((r>>2)&0x333333);
+       return ((r^(r>>1))&0x111111)==0;
+    }
     void check(Bits x,Bits y){
-       ++c.tried;
+       ++c.tried;if(extra&&!quick(y))return;
        for(int h=0;h<12;++h)if((odd[h].q(x)+even[h].q(y))%3)return;
-       assert(!(z(x)&z(y)));
+       assert(__builtin_popcount(z(x)&z(y))==int(extra));
        if(!z(y))++c.only;else ++c.mixed;
        c.solutions+=z(y)?4:2;
        cout<<"slope "<<b.k<<' '<<x.a<<' '<<x.b<<' '<<y.a<<' '<<y.b<<'\n';
@@ -159,7 +183,26 @@ struct Run{
            }
        }
        ++c.by[n];
-       enumerate(x.odd,n,{});
+       if(!extra){enumerate(x.odd,n,{});return;}
+       bool init=false;
+       for(Mask extended=z(x.odd);extended;extended&=extended-1){
+           int i=__builtin_ctz(extended);
+           Bits v=l[i],u=one(i);
+           for(int j=0;j<6;++j)v.set(j+6,x.r[j].get(i));
+           while(z(v)){
+              int j=__builtin_ctz(z(v));
+              if(!(used>>j&1))break;
+              if(v.get(j)==1){v=v.plus(left[j].neg());u=u.plus(right[j].neg());}
+              else{v=v.plus(left[j]);u=u.plus(right[j]);}
+           }
+           if(!z(v)){
+              if(!init){
+                 init=true;s0=0;
+                 for(int j=0;j<6;++j)s0|=Mask(odd[j].q(x.odd))<<(4*j);
+              }
+              enumerate(x.odd,n,u);
+           }
+       }
     }
     void scan(int k,const State& s){
        if(!k){if(z(s.odd))solve(s);return;}
@@ -169,11 +212,11 @@ struct Run{
     }
 };
 int main(int argc,char**argv){
-   assert(argc==2);
+   assert(argc==3&&(atoi(argv[2])==0||atoi(argv[2])==1));
    init();
    for(int k=0;k<9;++k){
       Run r{};r.b.read(k);if(atoi(argv[1])!=k)continue;
-      r.setup();
+      r.extra=bool(atoi(argv[2]));r.setup();if(r.extra)r.prep();
       r.scan(r.lo.n,{});
       U n=1;for(int i=0;i<r.lo.n;++i)n*=3;
       assert(2*r.c.visited+1==n);

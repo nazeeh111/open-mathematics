@@ -67,6 +67,36 @@ length 28, for the even system, the initial odd system, and the odd
 system after the even part has been assigned. Rerun the full command
 to establish coverage. A table of totals cannot do this by itself.
 
-This calculation does not cover slope zero on every orbit, which
-gives the common multiplier 10. It also leaves other rotations,
-non-affine changes and general projections outside its scope.
+## Different rotations on the two halves
+
+For the two slopes write $v_+=e+o$ and $v_-=e-o$ modulo three.
+Here the vector $o$ is nonzero. The supports of $o$ and $e$ are
+disjoint if every opposite pair of triples is either constant in both
+halves or changing in both. This allows either direction of rotation.
+
+Run `python3 -B opposite.py` for the slope lists of table 1 (numbered from zero),
+`python3 -B opposite.py --all-tables` for all nine tables, or
+`python3 -B opposite.py --lifts` for the full sign test with
+disjoint supports. The slope calculations also cover one shared
+position. The first and second columns of each entry of
+`opposite.json` under `slopes` give the two cases. Each column
+records the number of choices in the first enumeration, the
+numbers with $e=0$ and $e\ne 0$ after quadratic tests and before
+restoring signs, the size of the restored set and its digest.
+The third column is the histogram of nullities with disjoint
+supports. The independent method reconstructs the forms from
+correlations and compares the restored sets themselves.
+
+For disjoint supports the counts under `opposite` are the slope
+count, those compatible with at least one short profile, systems,
+consistent systems, assignments, sign pairs, survivors at first
+coordinate zero, and survivors at all lags. They are followed by
+55 counts of consistent systems by nullity. Both methods have
+1,322 slopes and 12,152 systems. The 9,692 consistent systems
+give 4,082,175,468 assignments and 11,109,082 pairs with the
+required integer row sums. None passes at first coordinate zero.
+
+The all-zero slopes give the common multiplier 10, a separate
+case. These computations also leave non-affine changes, more
+general arrangements of slopes and unrestricted projections
+outside their scope.
