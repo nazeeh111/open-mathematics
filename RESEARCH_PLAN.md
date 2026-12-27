@@ -86,7 +86,7 @@ These eight investigations are outside the active queue. The ID links to the ori
 
 ### 02. Binary avoidability of ABCDADC.CDADCBA
 
-**Result (29 November 2026).** The [explicit binary morphic word](problems/02-formula-avoidability/) avoids both fragments under every shared non-erasing substitution. Two finite descent computations establish index 2. [Paper](problems/02-formula-avoidability/paper.pdf) · [Certificate replay](problems/02-formula-avoidability/checker/) · [Lean scope](problems/02-formula-avoidability/lean/)
+**Result.** The index is 2. An [explicit binary morphic word](problems/02-formula-avoidability/) has no non-erasing substitution that puts both fragments in the word, even at two independently chosen positions. Lean checks the descent to earlier iterates and the connection to the infinite word. [Paper](problems/02-formula-avoidability/paper.pdf) · [Certificate replay](problems/02-formula-avoidability/checker/) · [Verification](problems/02-formula-avoidability/verification.md)
 
 **Question.** Does the formula `ABCDADC.CDADCBA` have avoidability index 2 or 3?
 
@@ -496,7 +496,7 @@ Here $S$ is von Neumann entropy.
 
 ### 19. Efficient convex tiles for the integer lattice
 
-**Result (December 2, 2026).** The answer is negative. The [proof](problems/19-integer-lattice-tiles/paper.pdf) gives an explicit lower bound of $1.41912764\ldots$ for the limiting inferior of the surface-area ratio. [Source, reproduction and verification scope](problems/19-integer-lattice-tiles/).
+**Result.** The answer is negative. An all-scales entropy bound and a comparison on the shared faces of the tiles give a lower limit of at least $1.436812\ldots$ for the surface-area ratio. [Paper](problems/19-integer-lattice-tiles/paper.pdf) · [Source package](problems/19-integer-lattice-tiles/paper-source.tar.gz) · [Lean proof](problems/19-integer-lattice-tiles/lean/SurfaceRatio.lean)
 
 **Question.** Do convex bodies $K_n$ tile $\mathbb R^n$ by translations in the fixed lattice $\mathbb Z^n$, with disjoint interiors, while
 
@@ -507,9 +507,9 @@ Here $S$ is von Neumann entropy.
 
 where $B_n$ is a Euclidean ball of the same volume as $K_n$?
 
-**Scope and resolution.** Preserve convexity, Euclidean boundary area and the fixed integer lattice in every dimension. The varying-lattice result identified in the supplied plan does not settle Novaga–Song Question 16. A resolution is such an asymptotic family with proof, or a proof that no such family exists.
+**Scope and resolution.** The translation lattice is exactly $\mathbb Z^n$ in each dimension, and the area is Euclidean boundary area. Allowing a different lattice in each dimension gives a different problem. The proved lower bound applies to every sequence of convex integer tiles, leaving the optimal constant undetermined.
 
-**Source:** [Novaga–Song, Question 16](https://arxiv.org/html/2611.34898v1).
+**Source** · [Novaga–Song, Question 15 in v2](https://arxiv.org/pdf/2611.34898v2#page=20) and [Question 16 in v1](https://arxiv.org/pdf/2611.34898v1#page=20).
 
 <a id="m20"></a>
 
@@ -562,6 +562,8 @@ Recheck exact novelty before work and publication. Deliver a rigorous argument, 
 The [new learner](problems/23-decision-tree-learning/quadratic/code/nonadaptive.py) uses $2^{O(w)}\log(n+2)$ deterministic nonadaptive membership queries for targets admitting an unambiguous DNF of width at most $w$. The formula may be hidden. It compiles an exact ordinary tree of depth at most $w(w+1)/2$ in time $2^{O(w^2)}\operatorname{poly}(n)$. At error $1/n$ the polynomial-time threshold is $w=O(\sqrt{\log n})$, in the sense of fixed versus diverging multiples and conditional on Li for the lower bound. The [verification record](problems/23-decision-tree-learning/quadratic/verification.md) distinguishes the adaptive program, the existence of a universal query table, and the construction time.
 
 **Current monotone-target question.** The [deterministic membership learner](problems/23-decision-tree-learning/gate-rank/) returns a polynomial-size ordinary tree for every increasing target with $L\le s$ leaves at optimum. With $H$ the total extremal-point count, the [new guarantee](problems/23-decision-tree-learning/gate-rank/profiles.pdf) is polynomial through $L-H\le 2^{O(\sqrt{\log(2+ns/\epsilon)})}$. A separate [formula algorithm](problems/23-decision-tree-learning/gate-rank/monotone.pdf) allows logarithmically many classes per gate and bounds rank without a depth factor. The [remaining time gap](problems/23-decision-tree-learning/gate-rank/research.md) includes the cost of trying many first tests in the partial-label search. The [adversarial examples](problems/23-decision-tree-learning/gate-rank/greedy.pdf) exclude broad greedy rules. The [reduction audit](problems/23-decision-tree-learning/gate-rank/literature.md) explains why the signed SAT targets above cannot simply be reused.
+
+[Locating gate inputs](problems/23-decision-tree-learning/gate-rank/sections.pdf) permits arbitrary overlapping pairs after fixing controls at each gate, with no height bound on the hidden disjoint formula. The [learner](problems/23-decision-tree-learning/gate-rank/code/sections.py) uses only membership access and the ordinary learning parameters. Its polynomial cases include logarithmic control cost for pairs and for triples with sparse data interactions. A path may be interrupted inside a child, and the bound covers every copy in the output. The [remaining issue](problems/23-decision-tree-learning/gate-rank/research.md) is to bound the search unconditionally. Even a gate with a quadratic tree can force exponential search in this implementation.
 
 [A budget on classes at hidden gates](problems/23-decision-tree-learning/priced-gates/). The [learner](problems/23-decision-tree-learning/priced-gates/code/learner.py) recovers enough symmetry from paired certificate lists even before a gate is fully known. The path budget pays the class minimum on each costly request. The rank bound pays each requested child's individual fee. [Theorem 1.2](problems/23-decision-tree-learning/priced-gates/search.pdf#page=3) gives polynomial time when the number of affordable subsets of classes at every gate is polynomial. The next target is the search among many distinct, inexpensive slots. The raw address gate in Section 7 has a small tree and exponentially many free classes in the number of controls.
 

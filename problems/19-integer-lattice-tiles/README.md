@@ -1,41 +1,55 @@
 # A strict surface-area gap for convex integer lattice tiles
 
-> **Status for citation (2026-12-16).** We prove that convex bodies tiling ℝⁿ by integer translates have surface area asymptotically at least 1.4191… times that of the equal-volume ball, strictly above the √2 that Novaga and Song showed is achievable when the lattice may vary. This answers negatively the fixed-lattice question of Novaga and Song (Question 16 of arXiv:2611.34898v1, Question 15 in v2). The proof is analytic and relies on Novaga–Song's Gaussian perimeter comparison, Costa's entropy-power concavity and the Fradelizi–Madiman–Wang varentropy bound. Lean 4 checks supporting lemmas only. We have fairly high confidence in the result. The sharp constant and the Naor–Regev O(√n) question remain open. This is an unrefereed preprint.
->
-> Pinned commit: [`a74b354`](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/19-integer-lattice-tiles) · Paper: [paper.pdf](paper.pdf) (blob `0cc03a7`) · [LaTeX source](paper.tex) · [How to cite](#cite)
-
-
-The answer to the fixed-lattice question of Novaga and Song (Question 16 of arXiv:2611.34898v1, Question 15 in v2) for the standard integer lattice is **no**. Every sequence of convex integer tiles satisfies
+**Novaga and Song's fixed-lattice question has a negative answer.** Let $K_n$ be a convex body whose translates by $\mathbb Z^n$ cover $\mathbb R^n$ with pairwise disjoint interiors. Let $B_n$ be a ball of equal volume. Every such sequence satisfies
 
 $$
-\liminf_{n\to\infty}\frac{\mathcal H^{n-1}(\partial K_n)}{\mathcal H^{n-1}(\partial B_n)}
-\ge \sqrt{2(1-2\log q)}=1.4191276400\ldots>\sqrt 2,
+\liminf_{n\to\infty}
+\frac{\mathcal H^{n-1}(\partial K_n)}{\mathcal H^{n-1}(\partial B_n)}
+\ \ge\ \sqrt{2+4I}\ >\ \sqrt2.
 $$
 
-where $B_n$ is an equal-volume ball, $v=(2\pi e)^{-1}$ and $q=\Pr(|N(0,v/2)|\le 1/2)$. The sharp fixed-lattice constant and the existence of convex integer tiles with surface area $O(\sqrt n)$ remain undetermined here. [Paper (PDF)](paper.pdf) · [Self-contained LaTeX source](paper.tex)
+Here $v=(2\pi e)^{-1}$, $q(b)=\Pr(|N(0,b)|\le 1/2)$ with variance $b$, and
 
-## Where the lattice enters
+$$
+I=\int_0^\infty -\log q\left(\frac{v}{1+r}\right)\,dr.
+$$
 
-Folding each integer coset into the centered cube increases a radial Gaussian density. Consequently, even a Gaussian centered at the posterior mean of a uniform point in the tile assigns at most $q^n$ mass to the tile at variance $v/2$. Relative entropy converts this loss into a strict entropy-power bound at noise variance $v$. Costa concavity carries it to smaller noise. Log-concave varentropy concentration then makes it detectable in the original Novaga–Song perimeter comparison, before rearrangement to the ball.
+The bound is approximately **1.436813**. Positivity of the integral alone gives the strict inequality.
 
-## Status check and attribution
+[Paper](paper.pdf) · [LaTeX](paper.tex) · [Source package](paper-source.tar.gz) · [Lean theorems](lean/SurfaceRatio.lean) · [Verification](lean/README.md)
 
-On December 2, 2026, we checked the primary source and searched for the paper identifier, the authors and question number, and the fixed-lattice sharp constant. We repeated the resolution search after deriving the gap. The source explicitly poses this case and proves the sharp upper bound with a varying lattice. The search found no earlier resolution of Question 16 of v1 (Question 15 of v2). The mathematical proof is independent of that search outcome. [Novaga–Song, Proposition 3 and Question 16](https://arxiv.org/html/2611.34898v1) · [Naor–Regev, Question 2](https://arxiv.org/abs/2301.02862)
+## Why fixing the lattice matters
 
-The paper uses the existing Novaga–Song comparison, Costa concavity and log-concave varentropy theorem. The argument contributed here is the fixed-lattice posterior mass penalty, its propagation along the entropy-power curve and the resulting strict perimeter bound. This repository hosts a preprint.
+Folding each integer coset into the centred cube increases a radial Gaussian density. Thus at every fixed variance $b>0$ even the best choice of centre gives the tile Gaussian mass at most $q(b)^n$. Applying the estimate at the posterior mean of a uniform point in the tile, at each noise level, gives an entropy penalty. Integrating along the heat flow bounds the probability that the information of a noisy point is small.
 
-## Reproduction and verification
+The paper gives two ways to turn this probability bound into a perimeter estimate. Section 4 uses Novaga and Song's Gaussian comparison. Section 5 pairs the two sides of each interface between neighbouring tiles. Translations preserve the interface measure and reverse the normals. Averaging in log variance removes bounded derivative terms. This second proof also covers facets shared in pieces with several neighbours.
 
-From this directory, build the paper with Tectonic and reproduce the displayed constant using standard-library Python.
+The [Lean proof](lean/SurfaceRatio.lean) follows Section 5. The theorem `integer_tile_gap` takes only the tiling hypotheses on the sequence. It constructs the comparison ball in every dimension and proves the lower bound for each real number below $\sqrt{2+4I}$. The theorem `no_equal_volume_balls` allows arbitrary ball centres and rules out convergence to $\sqrt 2$. See the [expanded statement](lean/Acceptance.lean), [verification guide](lean/README.md) and [build and kernel log](lean/axioms.txt).
+
+## Source and scope
+
+The original question is [Question 15 in v2](https://arxiv.org/pdf/2611.34898v2#page=20), numbered [16 in v1](https://arxiv.org/pdf/2611.34898v1#page=20). Novaga and Song obtain the asymptotic factor $\sqrt2$ among convex tiles of volume one when the lattice can vary. Their result on projections of integer tiles concerns another geometric quantity. The present result leaves the optimal fixed-lattice constant and [Naor and Regev's question about an $O(\sqrt n)$ upper bound](https://arxiv.org/pdf/2301.02862#page=1) undetermined.
+
+The [earlier manuscript and checks](https://github.com/nazeeh111/open-mathematics/tree/62330fde94969b2b1e95459d97682b2e781e614c/problems/19-integer-lattice-tiles) used one variance and gave $1.41912764\ldots$. Keeping the full integral strengthens that estimate. This manuscript is an unrefereed preprint.
+
+A search on 20 December 2026 located [*The sharp asymptotic constant for spherical cubes*](https://isitsolved.com/journal/2612.01584/the-sharp-asymptotic-constant-for-spherical-cubes), posted on 17 December. It cites the earlier result and claims the stronger lower bound $2\sqrt{\pi/e}$, with a matching construction when convexity is dropped. The posting lists no independent review or machine verification. Its claim is separate from the Lean proof here.
+
+## Reproduction
+
+Extract the source archive and run `tectonic paper.tex`, or run `pdflatex paper.tex` twice. From this directory, run the following with standard-library Python.
 
 ```sh
-SOURCE_DATE_EPOCH=1796169600 tectonic paper.tex
-python3 check.py
+python3 -B enclose.py
+python3 -B check.py
 ```
 
-The script checks the posterior entropy and mean-square-error inequalities independently for the unit interval using two midpoint grids for the Gaussian convolution. It also checks 325 rational two-dimensional shears using exact polygon clipping. These finite computations illustrate the coordinate normalization in the [Voronoi pullback obstruction](pullback.md). A separate [ball-overlap calculation](packing.md) records a second route and its limitation. Neither auxiliary argument is needed for Theorem 1.
+[enclose.py](enclose.py) uses outward rounding, rational bounds for the one-dimensional Gaussian and composite midpoint and trapezoidal sums. The numerical enclosure is
 
-Lean 4.19.0 checks the Gaussian integral bound over an integer fundamental domain, including arbitrary center and factorization into one-dimensional interval integrals. It also checks the scalar logarithmic inequality, concavity chord, strict factor and small-noise limit. The acceptance file audits transitive axioms. The [exact geometric question](lean/Target.lean) is defined as a proposition. The posterior entropy and Fisher-information estimates, Costa concavity, varentropy concentration and Novaga–Song perimeter comparison are used in the analytic proof. An end-to-end Lean proof of the negation remains open. [Reproduction and formal scope](lean/)
+$$
+1.436812542 < \sqrt{2+4I} < 1.436812812.
+$$
+
+The program is included as `anc/enclose.py` in the archive. [check.py](check.py) reproduces earlier calculations for the interval and 325 rational shears. The [Voronoi pullback](pullback.md) and [ball overlap](packing.md) arguments are retained for comparison.
 
 ## Cite
 
@@ -44,8 +58,18 @@ Lean 4.19.0 checks the Gaussian integral bound over an integer fundamental domai
   author       = {Nazeeh Abdul-Hadi},
   title        = {A strict surface-area gap for convex integer lattice tiles},
   year         = {2026},
-  howpublished = {Unrefereed preprint, GitHub repository nazeeh111/open-mathematics, commit a74b35411980e7a84a0ff5a30eed9ea5ec312ae7},
-  url          = {https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/19-integer-lattice-tiles},
-  note         = {Software Heritage: swh:1:dir:d3118b61d816a4584335adeb3c7f0e3dcc6ef75b;origin=https://github.com/nazeeh111/open-mathematics;anchor=swh:1:rev:bfb5c3c5485b08bee48c68d0f61a86b1cf41222d;path=/problems/19-integer-lattice-tiles/}
+  howpublished = {Unrefereed preprint, all-scales estimate},
+  url          = {https://github.com/nazeeh111/open-mathematics/tree/main/problems/19-integer-lattice-tiles}
 }
 ```
+
+## Publication record
+
+The mathematical statements and proof files are identical in the repository and preprint editions. The preprint edition includes the following paragraph immediately before the bibliography. It records the research tools used to produce this work.
+
+~~~tex
+\paragraph{Research tools.}
+OpenAI Codex assisted in developing the R\'enyi entropy and interface arguments,
+writing the Lean proofs, checking the numerical estimate and preparing
+the manuscript.
+~~~

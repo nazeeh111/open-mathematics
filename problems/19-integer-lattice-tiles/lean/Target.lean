@@ -2,7 +2,7 @@ import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 import Mathlib.MeasureTheory.Measure.Hausdorff
 import Mathlib.Data.Real.Sqrt
 
-/-! The geometric proposition in Novaga–Song, Question 16. -/
+/-! Novaga–Song, arXiv:2611.34898, Question 16 of v1 and Question 15 of v2. -/
 
 open Filter MeasureTheory
 open scoped Topology
@@ -26,7 +26,8 @@ def IsIntegerTile {n : ℕ} (K : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
 noncomputable def surfaceArea {n : ℕ} (K : Set (EuclideanSpace ℝ (Fin n))) : ℝ :=
   (Measure.hausdorffMeasure (n - 1 : ℕ) (frontier K)).toReal
 
-/-- Indexing by `n + 1` uses every positive dimension. The radius in each dimension gives a
+/-- The declaration name follows v1. In v2 this is Question 15.
+Indexing by `n + 1` uses every positive dimension. The radius in each dimension gives a
 centered Euclidean ball of the same Lebesgue volume as the tile. -/
 def NovagaSongQuestion16 : Prop :=
   ∃ (K : (n : ℕ) → Set (EuclideanSpace ℝ (Fin (n + 1)))) (radius : ℕ → ℝ),

@@ -1,3 +1,4 @@
+import SurfaceRatio
 import BallLimit
 import GaussianFactorization
 import Target
@@ -92,3 +93,62 @@ example {n : ℕ} {K : Set (Fin n → ℝ)} {β a : ℝ} (hβ : 0 < β) (ha : 0 
 #print axioms integral_shifted_gaussianKernel_le_centeredCube
 #print axioms gaussianKernel_centeredCube_eq_pow
 #print axioms gaussian_mass_le_interval_pow
+
+/- The negative answer also has the expected type after expanding
+   the geometric question. These checks take no hypotheses. -/
+
+open Filter
+open scoped Topology
+
+example : ¬ NovagaSongQuestion16 := novagaSong_negative
+
+example :
+    ¬ ∃ (K : (k : ℕ) → Set (EuclideanSpace ℝ (Fin (k+1))))
+        (c : (k : ℕ) → EuclideanSpace ℝ (Fin (k+1))) (r : ℕ → ℝ),
+      (∀ k, IsIntegerTile (K k) ∧ volume (Metric.closedBall (c k) (r k)) = volume (K k)) ∧
+      Tendsto (fun k : ℕ => (Measure.hausdorffMeasure (k:ℝ) (frontier (K k))).toReal /
+        (Measure.hausdorffMeasure (k:ℝ) (frontier (Metric.closedBall (c k) (r k)))).toReal)
+        atTop (𝓝 (Real.sqrt 2)) :=
+  no_equal_volume_balls
+
+#check surface_area_gap
+#check novagaSong_negative
+#check no_equal_volume_balls
+
+#print axioms tile_fundamentalDomain
+#print axioms tile_volume
+#print axioms tile_gaussian_mass_euclidean
+#print axioms pointwise_penalty
+#print axioms average_penalty
+#print axioms entropy_flow
+#print axioms renyi_lower
+#print axioms information_tail
+#print axioms total_gain
+#print axioms Slicing.projection_area
+#print axioms Slicing.face_sum_real
+#print axioms tile_boundary_finite
+#print axioms tile_surfaceArea_pos
+#print axioms Slicing.Faces.gaussian_flux
+#print axioms Slicing.Faces.boundary_bound
+#print axioms Slicing.Faces.single_bound
+#print axioms Slicing.Faces.double_bound
+#print axioms mass_zero
+#print axioms Clip.defect_bound
+#print axioms Slicing.Faces.tilt_loss
+#print axioms Clip.average_pair
+#print axioms Clip.boundary_derivative
+#print axioms Clip.primitive_derivative
+#print axioms Clip.derivative_bound
+#print axioms tile_flow_condition
+#print axioms Condition.eventually_lower
+#print axioms normalizedArea_ball_pos
+#print axioms normalizedArea_ball_le
+#print axioms ball_recenter
+#print axioms radius_positive
+#print axioms truncated_gap
+#print axioms surface_area_gap
+#print axioms novagaSong_negative
+#print axioms no_equal_volume_balls
+#print axioms equalRadius_spec
+#print axioms comparisonBall_spec
+#print axioms integer_tile_gap

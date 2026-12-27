@@ -12,6 +12,16 @@ from tempfile import NamedTemporaryFile
 BASE = Path(__file__).resolve().parent
 FLAGS = ['lean', '-j1', '-DwarningAsError=true']
 CHANGES = {
+    'discard_misses': ('then sgn y else 0) =', 'then sgn y else 0) ≠'),
+    'viable_probe': ('Reserve.cost w H ≤ 4*v', 'Reserve.cost w H = 4*v'),
+    'exact_support': ('↔ H = S :=', '↔ H ≠ S :='),
+    'contains_set': ('↔ H ⊆ S :=', '↔ ¬H ⊆ S :='),
+    'costly_slots': ('Survey.high w D q ⊆ S', 'Survey.high w D q = S'),
+    'surveyed_weight': ('v ≤ 2^((r+1)*q)', 'v = 2^((r+1)*q)'),
+    'forcing_run': ('m < q+2 :=', 'm = q+2 :='),
+    'charged_sections': ('2^(k+t+7*L) ≤ v^(9*L)', '2^(k+t+7*L) = v^(9*L)'),
+    'charged_large': ('2^(k+t+6*L) ≤ w^L', '2^(k+t+6*L) = w^L'),
+    'near_limit': ('t ≤ 2*C :=', 't = 2*C :='),
     'postpone': ('2^m * w i ≤ 2*v', '2^m * w i < 2*v'),
     'one_projection': ('    i = j :=', '    i ≠ j :='),
     'spare_units': ('2^(k+a+b+14) ≤ v^18', '2^(k+a+b+14) = v^18'),
