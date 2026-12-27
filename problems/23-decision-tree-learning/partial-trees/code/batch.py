@@ -41,13 +41,15 @@ def batch(n, q, degree, *, direct=False):
         cube = range(1 << n)
         yield tuple(range(n)), cube, cube
         return
-    base = tuple(biased_masks(q, degree))
-    needed = set(base)
-    for b in range(q):
-        needed.update(y ^ (1 << b) for y in base)
-    keys = sorted(needed)
+
+    def requested():
+        for word in biased_masks(q, degree):
+            yield word
+            for j in range(q):
+                yield word ^ (1 << j)
+
     for h in maps(n, q):
-        yield h, base, keys
+        yield h, biased_masks(q, degree), requested()
 
 
 def observe(plan, ask):
@@ -60,7 +62,8 @@ def observe(plan, ask):
             if x not in seen:
                 seen[x] = bool(ask(x))
             labels[y] = seen[x]
-        tables.append((h, base, labels))
+        freq = Counter(base)
+        tables.append((h, freq, labels))
     return tables, len(seen)
 
 
@@ -68,17 +71,18 @@ def statistics(tables):
     def influence(i):
         j = i.bit_length()-1
         scores = []
-        for h, base, labels in tables:
+        for h, freq, labels in tables:
             change = 1 << h[j]
-            hits = sum(labels[y] != labels[y ^ change] for y in base)
-            scores.append(Fraction(hits, len(base)))
+            hits = sum(m for y, m in freq.items() if labels[y] != labels[y ^ change])
+            scores.append(Fraction(hits, sum(freq.values())))
         return median_low(scores)
 
     def joint(fixed, ones, b):
         scores = []
-        for h, base, labels in tables:
-            hits = sum(labels[y] == b and lift(y, h) & fixed == ones for y in base)
-            scores.append(Fraction(hits, len(base)))
+        for h, freq, labels in tables:
+            hits = sum(m for y, m in freq.items()
+                       if labels[y] == b and lift(y, h) & fixed == ones)
+            scores.append(Fraction(hits, sum(freq.values())))
         return median_low(scores)
 
     return influence, joint

@@ -1,12 +1,13 @@
 """Independent rank optima and both methods of acquiring statistics."""
 from collections import Counter
+from decimal import Decimal
 from fractions import Fraction
 from functools import cache
 from itertools import combinations, product
 import json
 
 from batch import learn, maps, observe, statistics
-from by_rank import Limits, from_table, predict, solve
+from by_rank import Limits, counted, from_table, predict, solve, training
 from sampling import Words, biased_masks, check, project
 
 
@@ -127,5 +128,40 @@ def lifted():
     return dict(stats=checked, requests=count, hashes=len(hs), **info)
 
 
+def totals():
+    """Computed counts can exceed a native sequence length.
+
+    The synthetic weighted sample is exactly balanced. It is a count
+    arithmetic test, not a transcript of independent random draws.
+    """
+    from cut import exact_mass
+    source = [(x % 8, (x % 8).bit_count() >= 2) for x in range(4101)]
+    a, b = training(3, iter(source).__next__, len(source))
+    norm = Counter(source)
+    c, d = counted(3, ((x, y, m) for (x, y), m in norm.items()))
+    for bit in (1, 2, 4):
+        check(a(bit) == c(bit), 'chunked influence mismatch')
+    for mask in range(8):
+        for ones in range(8):
+            if ones & mask == ones:
+                for label in (False, True):
+                    check(b(mask, ones, label) == d(mask, ones, label), 'chunked mass mismatch')
+    limits = Limits(3, 2, Fraction(1, 4))
+    copies = (limits.examples+7)//8
+    check(copies > 2**63, 'counter size')
+    f = lambda x: x.bit_count() >= 2
+    table = counted(3, ((x, f(x), copies) for x in range(8)))
+    tree, stats = from_table(limits, *table)
+    check(stats['rank'] == 2 and all(predict(tree, x) == f(x) for x in range(8)),
+          'large training total')
+    mapped = [(tuple(range(3)), Counter({x: copies for x in range(8)}),
+               {x: f(x) for x in range(8)})]
+    check(from_table(limits, *statistics(mapped))[0] == tree, 'weighted membership total')
+    p, q = exact_mass(Fraction(1, 1 << 15012)).split('/')
+    check(p == '1' and len(q) > 4300 and int(Decimal(q)) == 1 << 15012,
+          'lost digits at the cutoff')
+    return dict(block_sample=len(source), multiplicity=copies, denominator_digits=len(q))
+
+
 if __name__ == '__main__':
-    print(json.dumps(dict(rank=compare(), sample=compression(), lift=lifted()), sort_keys=True))
+    print(json.dumps(dict(rank=compare(), sample=compression(), lift=lifted(), totals=totals()), sort_keys=True))

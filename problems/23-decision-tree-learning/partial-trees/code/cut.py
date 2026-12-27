@@ -12,7 +12,7 @@ from separator import attempt, as_list, signed, value
 from core import Expression, run, shape, subs
 from sandwich import Missing, add, close, closures, hierarchy, inside, lists, quotient
 from slot_search import binary_refinement, expose
-from scheduler import logical_gate
+from scheduler import exact_mass, logical_gate
 from prices import scale_of, unfold, width
 from recover import covers
 from learner import constants, group
@@ -163,7 +163,7 @@ class Trial:
             # Exact verification on each completed leaf. A missed input
             # at the depth limit may instead be charged as a cutoff.
             self.check_short(tree, pair, depth)
-        return tree, dict(bound=budget, worst=worst, missing=str(lost),
+        return tree, dict(bound=budget, worst=worst, missing=exact_mass(lost),
                           cutoff=depth, terminals=self.used, **shape(tree))
 
     def check_short(self, tree, pair, depth):

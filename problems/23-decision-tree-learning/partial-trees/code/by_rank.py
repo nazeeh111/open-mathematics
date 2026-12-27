@@ -139,34 +139,64 @@ def from_table(limits, influence, joint):
     return tree, dict(retained=number, **log)
 
 
-def training(n, sample, length):
-    """Index an ordinary random sample by bit columns."""
-    columns = {i: 0 for i in positions((1 << n)-1)}
-    labels = 0
-    for j in range(length):
-        x, b = sample()
+def counted(n, rows):
+    """Statistics of (word, label, multiplicity) rows, with integer totals."""
+    table = Counter()
+    for x, b, m in rows:
         check(0 <= x < 1 << n and b in (False, True), 'word or label')
-        row = 1 << j
-        if b:
-            labels |= row
-        for i in positions(x):
-            columns[i] |= row
-    full = (1 << length)-1
+        check(type(m) is int and m > 0, 'positive multiplicity')
+        table[x, bool(b)] += m
+    total = sum(table.values())
+    check(total, 'empty sample')
 
     def influence(i):
-        # Absolute correlation with signed labels. This also covers unate f.
-        return Fraction(abs(length-2*(labels ^ columns[i]).bit_count()), length)
+        same = sum(m for (x, b), m in table.items() if bool(x & i) == b)
+        return Fraction(abs(2*same-total), total)
 
     def joint(fixed, ones, b):
-        rows = labels if b else labels ^ full
-        for i in positions(fixed):
-            rows &= columns[i] if ones & i else columns[i] ^ full
-        return Fraction(rows.bit_count(), length)
+        yes = sum(m for (x, y), m in table.items() if b == y and x & fixed == ones)
+        return Fraction(yes, total)
 
     return influence, joint
 
 
-def pilot(limits, sample, count):
+def training(n, sample, length):
+    """No bit position is a global sample index."""
+    check(type(length) is int and length > 0, 'sample size')
+    blocks = []
+    left = length
+    while left:
+        size = min(2048, left)
+        columns = {i: 0 for i in positions((1 << n)-1)}
+        labels = 0
+        for j in range(size):
+            x, b = sample()
+            check(0 <= x < 1 << n and b in (False, True), 'word or label')
+            row = 1 << j
+            if b:
+                labels |= row
+            for i in positions(x):
+                columns[i] |= row
+        blocks.append((columns, labels, (1 << size)-1))
+        left -= size
+
+    def influence(i):
+        diff = sum((labels ^ cols[i]).bit_count() for cols, labels, _ in blocks)
+        return Fraction(abs(length-2*diff), length)
+
+    def joint(fixed, ones, b):
+        hits = 0
+        for cols, labels, full in blocks:
+            rows = labels if b else labels ^ full
+            for i in positions(fixed):
+                rows &= cols[i] if ones & i else cols[i] ^ full
+            hits += rows.bit_count()
+        return Fraction(hits, length)
+
+    return influence, joint
+
+
+def pilot(limits, sample, count, round_number=0):
     """A small trial may save examples. Accept only on fresh validation."""
     check(0 < count <= limits.examples, 'pilot size')
     corr, joint = training(limits.n, sample, count)
@@ -185,7 +215,7 @@ def pilot(limits, sample, count):
     info = dict(training=count, retained=head.bit_count(), **log)
     if tree is None:
         return None, info
-    size = ceil(8/limits.eps**2)
+    size = ceil((8+2*round_number)/limits.eps**2)
     errors = sum(predict(tree, x) != b for x, b in (sample() for _ in range(size)))
     info.update(validation=size, mistakes=errors)
     if 2*errors <= size*limits.eps:
@@ -193,16 +223,28 @@ def pilot(limits, sample, count):
     return None, info
 
 
-def examples(n, rank, epsilon, sample, trial_size=0):
-    """sample() returns a fresh independent uniform word and its label."""
+def examples(n, rank, epsilon, sample, trial_size=None):
+    """Read fresh uniform examples. The worst-case bound can be very large.
+
+    The default tries increasing validated batches. For a direct run of
+    the proof's bound use trial_size=0. All accepted pilots use fresh
+    validation with total failure probability at most sum exp(-4-j).
+    """
     limits = Limits(n, min(n, rank), Fraction(epsilon))
-    info = {}
-    if trial_size:
-        tree, info = pilot(limits, sample, trial_size)
+    maximum = limits.examples
+    count = 4096 if trial_size is None else trial_size
+    check(type(count) is int and 0 <= count <= maximum, 'trial size')
+    prior = []
+    while count and count < maximum:
+        tree, info = pilot(limits, sample, count, len(prior))
         if tree is not None:
+            if prior:
+                info['earlier'] = prior
             return tree, dict(accepted='validation', **info)
-    table = training(n, sample, limits.examples)
+        prior.append(info)
+        count *= 2
+    table = training(n, sample, maximum)
     tree, log = from_table(limits, *table)
     if tree is None:
-        return False, dict(accepted='fallback', training=limits.examples, pilot=info, **log)
-    return tree, dict(accepted='full', training=limits.examples, pilot=info, **log)
+        return False, dict(accepted='fallback', training=maximum, earlier=prior, **log)
+    return tree, dict(accepted='full', training=maximum, earlier=prior, **log)
