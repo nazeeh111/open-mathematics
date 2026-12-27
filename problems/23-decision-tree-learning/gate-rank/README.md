@@ -1,8 +1,23 @@
 # Learning monotone decision trees
 
-**Constructive partial results for [Blanc, Lange, Qiao and Tan, §4](https://proceedings.mlr.press/v178/open-problem-blanc22a/open-problem-blanc22a.pdf#page=4).** The [learner](code/adaptive.py) takes the dimension, a leaf bound, an error tolerance and a membership oracle. It returns an explicit ordinary tree. The size and uniform error bounds hold on every promised input. **Polynomial total time is proved in several regimes. The general time bound here is quasipolynomial.**
+**Can we learn a small decision tree quickly if changing an input from 0 to 1 can never lower the answer?** This is the monotone case of [Blanc, Lange, Qiao and Tan, §4](https://proceedings.mlr.press/v178/open-problem-blanc22a/open-problem-blanc22a.pdf#page=4). **It remains open.**
 
-The following learners use unfinished lists of minimal certificates. Each has a separate entry point and extra hypotheses for its polynomial running time.
+We know how many bits there are ($n$) and an upper bound $s$ on the number of leaves of some correct tree. We can ask for the answer at any input. The goal is to write a single tree that gets at most an $\epsilon$ fraction of all inputs wrong. The algorithm must succeed with probability at least $2/3$ and run in time polynomial in $n,s,1/\epsilon$, including the time to write the tree. Both learners below are deterministic.
+
+| Algorithm | What comes out | Where the time goes |
+| --- | --- | --- |
+| [General approximation](code/adaptive.py) | A polynomial-size tree with the requested accuracy | The general search takes quasipolynomial time. Several special cases take polynomial time. |
+| [Exact learner](code/selector_exact.py) | A tree correct on every input, with at most $ns^2/2$ leaves for a nonconstant target and one leaf for a constant | The number of queries is polynomial. The work between queries can be exponential. A small set of controls at each gate gives polynomial total time. |
+
+### When the exact learner is fast
+
+A control is an input that helps select the next part of the rule. Think of 32 switches and one extra bit. If the switches agree, use their value. Otherwise, use the extra bit. The learner discovers that the switches can trade places. It considers just six states when planning this part of the tree. A separate copy of a test is needed at each place where the tree uses it. That gives [126 leaves in the worked example](code/README.md#exact-selectors).
+
+The [paper](selectors.pdf) allows hidden rules nested to any depth. At each gate, including AND and OR, suppose there is a set of control inputs involving $O(\log(2ns))$ original bits such that each setting of the controls leaves at most one other input relevant. This is a condition on the target. The learner discovers the gates and a suitable set of inputs. [Theorem 3.2](selectors.pdf#page=7) also counts certain large groups of interchangeable bits as one control.
+
+### Other polynomial-time cases
+
+The algorithms below have separate entry points and use lists of minimal certificates as they are discovered.
 
 * [Two comparison paths](../continuations/) uses the cost of earlier tests to bound later work, even when a switch changes which inputs matter. The [theorem](../continuations/paths.pdf#page=3) allows one arbitrarily large child per gate or several large children of comparable sizes. [Section 9](../continuations/paths.pdf#page=22) compares it with the earlier guarantees.
 * [Charging data requests](../two-data/) sharpens the pair estimate from the section method and permits dense mixed triples at arbitrarily many levels under a square-root condition on child cherry counts. The [comparison with weighted hitting sets](../two-data/simulations.pdf#page=29) separates the sufficient conditions.
@@ -17,6 +32,7 @@ For an increasing Boolean function let $L$ be its minimum number of leaves and l
 
 | Manuscript | Main claims | Files |
 | --- | --- | --- |
+| [Exact learning of monotone selectors and the cost of detecting relevance](selectors.pdf) | Every copy is charged using two ordinary comparison trees. With three surviving inputs a relevance test can cost a logarithmic factor in rank. Accurate trees can need to examine almost every candidate block. | [LaTeX](selectors.tex) · [Source bundle](selectors.tar.gz) · [Learner](code/selector_exact.py) · [Checks](code/verify_selector_groups.py) |
 | [Weighted hitting sets for learning monotone decision trees](histories.pdf) | Bounded sections on a fixed number of levels. Unlimited nesting through data slots under a purity condition. Exponential cost for two rules that test controls first. | [LaTeX](histories.tex) · [Source bundle](histories.tar.gz) · [Learner](code/histories.py) · [Examples](code/verify_histories.py) |
 | [Locating relevant gate inputs in monotone decision tree learning](sections.pdf) | Discover which inputs can interact after fixing controls. The comparisons include arbitrary pairs, a common connective and small functions with a nonzero highest coefficient under restrictions. | [LaTeX](sections.tex) · [Source bundle](sections.tar.gz) · [Learner](code/sections.py) · [Checks](code/verify_sections.py) |
 | [Learning monotone decision trees by searching subsets of gate inputs](subsets.pdf) | Two bounds for arbitrary-height disjoint composition, by certificate prices and by a weighted vertex cover. Numeric ordering alone can need superpolynomial time under any relabeling. | [LaTeX](subsets.tex) · [Source bundle](subsets.tar.gz) · [Learner](code/slot_search.py) · [Checks](code/verify_controls.py) |

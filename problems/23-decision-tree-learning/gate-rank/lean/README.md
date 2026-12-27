@@ -12,7 +12,7 @@ The first step is optional with a matching populated dependency cache. The recor
 
 [Replay.lean](Replay.lean) reads the built project modules from the import root. It loads the external imports with zero trust level and replays the safe project declarations in dependency order. It rejects duplicates, preloaded project modules, missing expected names, new project axioms and unapproved transitive axioms. Runtime helpers marked unsafe or partial are excluded. A control removes `Quot.sound` from the allowlist and requires an axiom rejection.
 
-**Recorded check.** 361 named public statements among 1,419 safe declarations from 59 modules, including the root. There were 1,036 excluded unsafe or partial compiler declarations. All 77 consumer changes and the altered axiom list were rejected. The transitive axiom set was `Classical.choice`, `propext` and `Quot.sound`. No proof placeholders, native evaluation axioms or new axioms are used.
+**Recorded check.** 410 named public statements among 1,583 safe declarations from 67 modules, including the root. There were 1,070 excluded unsafe or partial compiler declarations. All 89 consumer changes and the altered axiom list were rejected. The transitive axiom set was `Classical.choice`, `propext` and `Quot.sound`. No proof placeholders, native evaluation axioms or new axioms are used.
 
 ## Scope of the formal results
 
@@ -78,6 +78,17 @@ The [paper](../histories.pdf) uses the following components.
 | [Discount](Monotone/Discount.lean) | The raw prediction rule, substitution of return trees, rank after truncation and a bound on the number of uniform inputs in error. `guarantee` assumes a fresh tree, the fee bound and correct early answers. |
 
 The choice of a covering experiment from an unknown comparison plan, transfer through hidden slot groups, the enumeration of records and total running time remain written proofs. No verified synthesis procedure is extracted from these modules.
+
+## Exact selectors and relevance
+
+The [selector paper](../selectors.pdf) uses two comparisons, each with one charged sign. These files add 49 named results.
+
+* [Direction](Monotone/Direction.lean) minimizes each sign's count over ordinary trees agreeing with a partial function. It proves restriction, splitting and the product budget.
+* [SelectorCost](Monotone/SelectorCost.lean) simulates a raw tree by a control tree. It requires the comparator to agree on the given control domain and the slot specifications to be feasible and to attain the charged sign. The resulting `Port.Cover` tracks a price dominating each compatible slot on a charged exit.
+* [SelectorJoin](Monotone/SelectorJoin.lean) proves that the ordered name map gives one continuing name on a consistent intersection. `Port.continuations` bounds the total product charge. [SelectorTree](Monotone/SelectorTree.lean) also pays for constant leaves and constructs an ordinary tree. In `Port.ordered_tree` there are $r$ control bits, both answers are attainable in each slot, and two raw comparators have positive counts $a,b$ on the respective signs. Given slot trees of size at most $K$ times each slot's product, $K\ge 1$, the result has at most $(2r+K)ab$ leaves. Its output is the selector applied to the supplied slot trees. Correctness of those trees for their intended children and recursion on the canonical decomposition are separate obligations.
+* [WitnessPlay](Monotone/WitnessPlay.lean) shows that a failed phase with coverage of all short patterns among earlier positions discovers a new witness bit. It bounds discoveries given a per-run allowance. The construction of the lists and its runtime use the written proof.
+* [BoardCuts](Monotone/BoardCuts.lean) handles strict intersection, packing, equal signatures and admissible complements. [PointerGate](Monotone/PointerGate.lean) derives monotonicity, the section form and the projection identity from the order and incompatibility requirements of `BoardGate.Rules`. The encoding instantiating the requirements is analyzed in the paper.
+* [Traffic](Monotone/Traffic.lean) verifies a finite volume comparison via edit sets and a count of probes across levels. The adaptive exposure argument, probability and asymptotic estimates, the discovery algorithm and the endpoint optimization remain written proofs.
 
 ## Explicit assumptions at the interfaces
 
