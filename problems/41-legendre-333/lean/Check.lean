@@ -27,10 +27,18 @@ import Span
 import Four
 import Short
 import PhaseRates
+import PhaseFive
 
 /-! A downstream client. Re-instantiate the theorem without the
 abbreviation for the length-111 relaxation. -/
 open Legendre
+
+example {a b : ZMod 333 → ℤ} (h : IsPair a b) {c d e : ZMod 3}
+    (ha : Trip.Phase.Rates a c (c+d) (c-d))
+    (hx : Trip.Phase.Rate (Trip.part b 0) e)
+    (hy : Trip.Phase.Rate (Trip.part b 1) (e+d)) :
+    Trip.Phase.Rate (Trip.part b (-1)) (e-d) :=
+  Trip.Phase.five h ha hx hy
 
 example {a b : ZMod 333 → ℤ} (h : IsPair a b) {i j k u v w : ZMod 3}
     (ha : Trip.Phase.Rates a i j k) (hb : Trip.Phase.Rates b u v w) :
@@ -215,3 +223,7 @@ example (a b c d : ZMod 333 → ℤ) (h : IsPair a b) (g : IsPair c d)
 #print axioms Legendre.Trip.Phase.flat_factor
 #print axioms Legendre.Trip.Phase.alternative
 #print axioms Legendre.Trip.Phase.affine_rates
+#print axioms Legendre.Trip.Phase.swapped
+#print axioms Legendre.Trip.Phase.forced_cycle
+#print axioms Legendre.Trip.Phase.from_flat
+#print axioms Legendre.Trip.Phase.five
