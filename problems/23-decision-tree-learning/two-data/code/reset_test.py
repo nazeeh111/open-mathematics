@@ -124,25 +124,37 @@ def retained():
 
 
 def cached():
-    """A plan obtained by deleting G after an expensive answer.
-
-    Target c OR (B AND G), with B and G disjoint majorities. If B is
-    false the deletion is legal and the rest can test B again for free
-    in the physical expansion. It is fully charged in the program.
-    """
+    """A selected restart reuses an answer on which the output depends."""
+    from itertools import combinations
     from slot_search import Action, Plan
-    b = plan((majority(1,2,4),)*2, 7, 7, 100, Counter())
-    g = plan((majority(8,16,32),)*2, 56, 7, 100, Counter())
-    c = Action(64,0,0,1)
-    cleared = Action(b,0,c,c)
-    active = Action(g,0,c,1)
-    h = Plan(Action(b,0,cleared,active), b.fee+max(b.fee,g.fee)+1)
+
+    # Logical sections on c,d, in order 00,01,10,11:
+    # zero, H, Y AND (G OR X), one. The three blocks are majorities.
+    block_y, block_g, block_h = 7, 127 << 3, 31 << 10
+    y, g, h, x, c, d = 1, 8, 1024, 32768, 65536, 131072
+    parts = block_y, block_g, block_h, x, c, d
+    children = []
+    for block, fee in zip(parts[:3], (2,4,3)):
+        rows = tuple(sorted(map(sum, combinations(bits(block), fee))))
+        child = plan((rows,rows), block, 18, 100, Counter())
+        demand(child.fee == fee, 'wrong majority fee')
+        children.append(child)
+    children.extend(direct(((i,None),)) for i in (x,c,d))
+    pair = lists(((c|d, d|y, d|g|x, c|h), (c|d, d|h, c|y|g, c|y|x)))
     stats = Counter()
-    y = restarts.write(h, 127, 7, stats)
-    demand(stats['cached_calls'] > 0 and not stats['replayed'], 'missing call cache')
-    for x in range(128):
-        label = int(bool(x & 64) or ((x & 7).bit_count() >= 2 and (x & 56).bit_count() >= 2))
-        demand(predict(y, x) == label, 'stale child value')
+    choice = restarts.schedule(pair, parts, children, c|d, 18, 9, stats, residual, union)
+    demand(choice and choice.fee == 6 and choice.root.source is children[0],
+           'did not select the Y-first plan')
+    tree = restarts.write(choice, (1 << 18)-1, 18, stats)
+    demand(stats['cached_calls'] > 0, 'selected plan never reused Y')
+    for z in range(1 << 18):
+        if z & c:
+            yes = bool(z & d) or ((z & block_y).bit_count() >= 2 and
+                                  (bool(z & x) or (z & block_g).bit_count() >= 4))
+        else:
+            yes = bool(z & d) and (z & block_h).bit_count() >= 3
+        demand(predict(tree, z) == int(yes), 'wrong answer after a cached call')
+    stats.update(words=1 << 18, fee=choice.fee)
     # If all bits have been read, an unresolved stop uses the list.
     stop = Plan(Action(1,0,None,None),1)
     last = restarts.write(stop, 1, 1, Counter(), complete=lambda x: x & 1)
@@ -166,7 +178,7 @@ def expensive():
     pair = lists(((512|8, 512|1|64), (512,8|1,8|64)))
     h = restarts.schedule(pair, parts, children, 512, 10, 8, stats, residual, union)
     demand(h and stats['partner_max'] == 2 and stats['forgotten_calls'] > 0,
-           'no nonchain reset')
+           'no nonchain reset among the explored transitions')
     y = restarts.write(h, 1023, 10, stats)
     for x in range(1024):
         g, a, b = ((x & z).bit_count() >= 2 for z in blocks)
