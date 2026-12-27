@@ -55,3 +55,28 @@ The second calculation in `partitions` uses a different normalization.
 The two exceptional assignments are checked after canonicalization
 of the sums and centers together. Both use a sum divisible by three,
 which is impossible when all rows admit multiplier 10.
+
+## One word at a time
+
+If the autocorrelation of a word in the pair is invariant under 10,
+and at least eight of its nine row autocorrelations are invariant
+under 10 modulo 5, then the word itself has multiplier 10 up to translation.
+The hypothesis on the full autocorrelation is over the integers.
+
+```sh
+python3 -B single.py
+python3 -B single.py --smoke
+python3 -B single.py --full
+```
+
+The default test recomputes ranks and moment equations for the
+303 nonconstant cases in `single.json`. Each record gives the
+input (a flag for availability of a partner with sums prime to
+three, the nine sums and the nine centers), two ranks, the counts
+after the third and sixth moment choices, and two counts of direct
+sign tests. The smoke test includes two small batches of both sign
+searches. Full replay reconstructs both lists of 8,048 short words,
+all 303 cases in two ways, and both complete sign searches. The
+last two counts differ because `words.cpp` uses additional moments
+when the sixth moments still leave choices of signs. Its counterpart
+`check_words.cpp` goes straight to integer intersections.

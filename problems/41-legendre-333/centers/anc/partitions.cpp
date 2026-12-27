@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <iostream>
 #include <map>
+#include <string>
 #include <set>
 #include <vector>
 using namespace std;
@@ -149,7 +150,22 @@ void check(Row a,Row b){
     }
  }
 }
-int main(){
+set<U> single,shared_words;
+void collect(Row a,Row b){
+ bool ok[2]={true,true};U key[2]{};
+ int i=0;
+ for(auto w:{a,b}){
+    for(int t:w)if((1-2*t)%3==0)ok[i]=false;
+    if(ok[i]){
+       key[i]=min({rep(w,1),rep(w,2),rep(w,4)});
+       single.insert(key[i]);
+    }
+    ++i;
+ }
+ if(ok[0]&&ok[1])for(U k:key)shared_words.insert(k);
+}
+int main(int argc,char**argv){
+    assert(argc==1||(argc==2&&string(argv[1])=="single"));
     for(int i=1;i<37;++i)for(int j=1;j<37;++j)if(i*j%37==1)inv[i]=j;
     small.reserve(6000000);large.reserve(4700000);
     visit(0,-10,4,148);
@@ -179,9 +195,17 @@ int main(){
             ++c.pairs;
             c.raw+=size_dihedral(x)*size_dihedral(y);
             auto z=make_pair(small[e].code,large[f].code);
-            if(z<=make_pair(rep(x,2),rep(y,2))&&z<=make_pair(rep(x,4),rep(y,4))){++c.orbits;check(x,y);}
+            if(z<=make_pair(rep(x,2),rep(y,2))&&z<=make_pair(rep(x,4),rep(y,4))){++c.orbits;if(argc==2)collect(x,y);else check(x,y);}
         }
         i=u;j=v;
+    }
+    if(argc==2){
+        for(auto k:single){
+            cout<<"word "<<shared_words.count(k);
+            for(int x:decode(k))cout<<' '<<1-2*x;
+            cout<<"\n";
+        }
+        return 0;
     }
     for(auto const& v:counts){
         auto c=v.second;

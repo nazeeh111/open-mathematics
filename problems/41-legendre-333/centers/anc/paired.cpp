@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <iostream>
 #include <map>
+#include <string>
 #include <set>
 #include <vector>
 using namespace std;
@@ -114,8 +115,20 @@ W rotate(W w,int k){
  if(a[1]+a[4]+a[7]==a[2]+a[5]+a[8])return min(a,b);
  return a;
 }
+set<W> single,shared_words;
+void project(const W& a,const W& b){
+ bool ok[2]={true,true};
+ W x[2]={a,b};
+ for(int j=0;j<2;++j){
+    for(int i:x[j])if(i%3==0)ok[j]=false;
+    W w=x[j];
+    x[j]=min(w,min(rotate(w,4),rotate(w,7)));
+    if(ok[j])single.insert(x[j]);
+ }
+ if(ok[0]&&ok[1])for(auto& w:x)shared_words.insert(w);
+}
 int main(int argc,char**argv){
- assert(argc==2);
+ assert(argc==2||(argc==3&&string(argv[2])=="single"));
  for(int i=1;i<37;++i)for(int j=1;j<37;++j)if(i*j%37==1)inv[i]=j;
  int p=atoi(argv[1]);
  auto x=rows(p,false),y=rows(668-p,true);
@@ -130,9 +143,17 @@ int main(int argc,char**argv){
        auto pair=make_pair(a,b);
        ++dihedral;
        if(pair>make_pair(rotate(a,4),rotate(b,4))||pair>make_pair(rotate(a,7),rotate(b,7)))continue;
-       test_pair(a,b);
+       if(argc==3)project(a,b);else test_pair(a,b);
     }
     i=u;j=v;
+ }
+ if(argc==3){
+    for(auto w:single){
+       cout<<"word "<<shared_words.count(w);
+       for(int i:w)cout<<' '<<i;
+       cout<<"\n";
+    }
+    return 0;
  }
  cout<<"total "<<p<<' '<<dihedral<<' '<<groups<<' '<<hits<<"\n";
  assert(hits<=10000);
