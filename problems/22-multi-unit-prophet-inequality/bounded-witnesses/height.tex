@@ -1,0 +1,857 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={Nazeeh Abdul-Hadi},
+ pdftitle={Finite reward laws for adjacent i.i.d. prophet inequalities}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\Be}{\operatorname{Beta}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\Pois}{\operatorname{Pois}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\replay}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/3e652231cacad0ea1541b3d42cc62f4616ac812b/problems/22-multi-unit-prophet-inequality/#1}{#2}}
+\title[Finite laws for adjacent prophet inequalities]{Finite reward laws for adjacent\\ i.i.d.\ prophet inequalities}
+\author{Nazeeh Abdul-Hadi}
+\date{December 27, 2026}
+\subjclass[2020]{60G40, 90C39, 60E15, 68V15}
+\keywords{Prophet inequality, multiple stopping, extremal law, bounded rewards, finite horizon}
+\begin{document}
+\begin{abstract}
+For $k$ selections from $n$ independent draws with a known common law, let $v_{k,n}$ be the infimum of the ratio of optimal online reward to prophet reward. We ask how large the rewards must be, relative to their mean, to obtain a ratio strictly below $v_{k,n-1}$. Using the known adjacent estimates, we give an explicit sufficient bound with at most $k(n-k)+2$ reward values. At fixed $k$ the least upper endpoint, interpreted as an infimum, has order $n^{1+2/k}$ after normalization to mean one. We determine its leading term in terms of the adjacent difference, and a limiting constant on the quadratic scale for two selections. At fixed budgets we compute the leading effect of a large reward cap and the smaller, strictly positive gain from reoptimizing the law. Two rational linear programs give certificates in time polynomial in $n$. The least length of a uniform list witnessing the drop has order $n^3$ for one selection and $n^2$ for two. A coverage characterization yields integer certificates enclosing $41$ critical caps in intervals of length $10^{-20}$. For two selections in $42$ draws, the least sufficient integer cap is $178$.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+Fix integers $1\le k<n$. A decision maker sees $n$ independent observations from a known common law $F$ on $[0,\infty)$ of finite positive mean. Each observation may be accepted only when it arrives, and at most $k$ may be accepted. Write $V_{k,n}(F)$ for the optimal expected reward, allowing an independent source of randomization, and $P_{k,n}(F)$ for the expected sum of the $k$ largest observations. Define
+\[
+ R_{k,n}(F)=\frac{V_{k,n}(F)}{P_{k,n}(F)},\qquad
+ v_{k,n}=\inf_F R_{k,n}(F).
+\]
+For $B\ge1$ define the restricted value by
+\[
+ v_{k,n}(B)=\inf\{R_{k,n}(F):X\sim F,\ X\le B\E X\text{ almost surely}\}.
+\]
+We take a separate infimum at each horizon and set $v_{k,k}=1$.
+
+The strict version of the adjacent comparison in ORd\H{o}s Problem~58~\cite{ordos} says that $\Delta_{k,n}:=v_{k,n-1}-v_{k,n}$ is positive. An ordinary law $F$ witnesses the comparison if
+\begin{equation}\label{target}
+ R_{k,n}(F)<v_{k,n-1}.
+\end{equation}
+This one longer-horizon law gives a strict upper bound below the ratio of \emph{every} shorter-horizon law. Our object is the critical cap
+\[
+ b_{k,n}=\inf\{B\ge1:v_{k,n}(B)<v_{k,n-1}\}.
+\]
+The unrestricted ratio need not be attained to make this question meaningful. In fact, it is never attained for $k<n$.
+
+\subsection{Results}
+Let $K_{k,n}(p)=\E\min\{k,\Bin(n,p)\}$. The following finite estimate does not require monotonicity in the horizon.
+\begin{theorem}\label{finite}
+For every $1\le k<n$ and $B\ge1$, put $\rho=(B/n)K_{k,n}(1/B)$. Then
+\begin{equation}\label{finitebound}
+ \rho\,v_{k,n}(B)\le v_{k,n},\qquad
+ 0<v_{k,n}(B)-v_{k,n}\le 1-\rho
+ \le\frac{\binom n{k+1}}{nB^k}.
+\end{equation}
+The infimum under the cap has a unique minimizer up to scale. For $B>1$ the minimizer of mean one has atoms at zero and $B$, and at most $k(n-k)$ other atoms. Its value is continuous and strictly decreasing in $B$.
+\end{theorem}
+
+We use the following bounds from the computer-assisted comparison~\cite[Theorem~1.1]{reach} and the complementary upper estimate~\cite[Theorem~1.1]{bounds}. In our notation they read
+\begin{equation}\label{earlier}
+ \frac{1}{400(n-1)}\sqrt{\frac{k}{n(n-k)}}
+ <\Delta_{k,n}\le\frac{2}{n-1}\sqrt{\frac{k}{n(n-k)}} .
+\end{equation}
+We recall the computational dependence of the lower estimate in Section~\ref{scope}.
+
+\begin{corollary}\label{sufficient}
+For $n=k+1$ we have $b_{k,n}=1$. For $n>k+1$ it is the unique solution of $v_{k,n}(B)=v_{k,n-1}$. For every $1\le k<n$ a witness of mean one with at most $k(n-k)+2$ atoms exists under any cap satisfying
+\begin{equation}\label{cap}
+ B^k\ \ge\ \frac{400(n-1)}n\binom n{k+1}\sqrt{\frac{n(n-k)}{k}} .
+\end{equation}
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{finite} and~\eqref{earlier}, using $v_{k,n}(1)=1$ and $v_{k,n-1}<1$ for $k<n-1$.
+\end{proof}
+
+A simpler sufficient condition in~\eqref{cap} is
+\begin{equation}\label{factorial}
+ \sqrt{k}\,(k+1)!\,B^k\ \ge\ 400 n^{k+2}.
+\end{equation}
+Indeed $\binom n{k+1}\le n^{k+1}/(k+1)!$ and $\sqrt{n(n-k)}\le n$. In particular $B=7n^2$ suffices for two choices, since $294\sqrt2>400$. The same argument works with $400$ replaced by the reciprocal of any proven coefficient in the lower estimate in~\eqref{earlier}. For $k\le4$ or $n-k\le17$ the coefficient $1/400$ has a Lean proof~\cite{reach,small}. For $n\ge24\,245$ or $n-k\ge23\,603$ the coefficient $1/10\,000$ has one as well~\cite[Theorem~1.2]{skew}.
+
+For fixed $k$ let $\beta_k=\lim_{n\to\infty}v_{k,n}$. The mean-one compact minimizer has a bounded body and a credit at each live observation, as defined in Section~\ref{dual}. Write $c_k$ for the limiting credit and $P_k$ for the limiting prophet expectation per observation. These constants are positive and can be specified by the limiting price equations of~\cite[Section~2]{diff}.
+
+\begin{theorem}\label{moving}
+For fixed $k\ge1$ and $B=B_n$ with $B/n^{1+1/k}\to\infty$,
+\begin{equation}\label{movingbound}
+ \left(\frac Bn\right)^k\bigl(v_{k,n}(B)-v_{k,n}\bigr)
+ \longrightarrow A_k:=\frac{\beta_k c_k^{\,k+1}}{(k+1)!\,P_k}.
+\end{equation}
+Consequently
+\begin{equation}\label{critical}
+ b_{k,n}\sim n\left(\frac{A_k}{\Delta_{k,n}}\right)^{1/k},
+ \qquad b_{k,n}=\Theta_k(n^{1+2/k}).
+\end{equation}
+In particular
+\[
+ \lim_{n\to\infty}\frac{b_{2,n}}{n^2}
+ =\sqrt{\frac{\beta_2 c_2^3}{6(1-\beta_2)}} .
+\]
+\end{theorem}
+
+We also consider fixed $k,n$ and $B\to\infty$. Cutting off the integrated quantile of a compact minimizer gives the leading term of the actual loss under the cap. Theorem~\ref{fixed} identifies the gain from changing the remaining values as well. This gain has exact order $B^{-2k}$, including when distinct states have the same slot price.
+
+For numerical bounds in both directions, Proposition~\ref{tilt} adds one multiplier to the simultaneous coverage test. We use it to locate the critical caps for two selections through $42$ draws, as well as at $(k,n)=(5,29)$ and $(7,21)$. At $42$ draws, for example, $177.20721503<b_{2,42}<177.20721504$.
+
+\subsection{Prior work}
+Kertz~\cite{kertz} determined the attainable region of stopping and maximum expectations for one selection from i.i.d.\ variables in $[0,1]$. Here both an upper endpoint and the mean are prescribed after scaling. Jiang, Ma and Zhang~\cite{jmz} formulate the tight finite ratio through quantile coverage. We use the equivalent Bellman potentials of~\cite{dual,rectangle}. The compact formulation, its uniqueness argument and the local expansion of the potential objective appear in~\cite{all,unique,stability}. We give details where the extra constraint changes these arguments. The number of support points in an approximating sequence is studied in~\cite{atoms}, and the effect of a fixed number of values when both budgets grow is studied in~\cite{profiles}.
+
+Fang~\cite{fang} compares two-choice ratios with the infinite-horizon value. V\'azquez Velasco~\cite{vv} gives an eventual adjacent comparison for fixed capacities from two through ten. The present problem concerns the size of a finite reward needed to witness an individual strict comparison. Our large-horizon proof uses the limiting description in~\cite{expansion,diff}. We distinguish the conditional rank of a deleted rejection~\cite{rank} and the possibility of connecting two optimal flows~\cite{turn} from the construction of a law satisfying~\eqref{target}.
+
+\section{Bellman potentials with an upper endpoint}\label{dual}
+In this section $k,n$ are fixed, $m=n-k$ and $U\sim\Be(k,m)$. Write $K=K_{k,n}$. For $0\le q\le1$ we have
+\begin{equation}\label{beta}
+ K(q)=n\E\min(q,U),\qquad K'(q)=n\PP\{\Bin(n-1,q)<k\}.
+\end{equation}
+For the derivative, vary one success probability at a time. The tail probability of $U$ is $K'(q)/n$ by the order statistic representation of the beta law. Integration from zero proves the first identity.
+
+\subsection{The compact problem}
+We recall the argument in~\cite[Section~2]{all}. A compact pair consists of a bounded nonnegative random variable $Y$ and a credit $c\ge0$. It has mean $\mu=\E Y+c>0$. The online policy earns $c$ at each observation for which it has a slot left, in addition to rewards taken from the body $Y$. The prophet adds $nc$ to the expected sum of the largest $k$ body observations. If $y$ is the nonincreasing upper quantile of $Y$, put
+\[
+ J(p)=c+\int_0^p y(s)\dd s,\qquad G(d)=c+\E(Y-d)_+ .
+\]
+The prophet reward is $n\E J(U)$ by~\eqref{beta} and integration over reward levels. The online update from the two continuation rewards $A$ on acceptance and $D$ on rejection is
+\[
+ D+G(D-A)=\max_{0\le p\le1}\{J(p)+pA+(1-p)D\}.
+\]
+One can use uniform tie breaking in any atom. This update is nondecreasing in each continuation and in the integrated quantile.
+
+At mean one, transfer the excess of an ordinary reward above $n$ to the credit. All online updates are preserved, since all marginal values before a decision are at most $n-1$, and the prophet reward can only increase. Conversely, give the top $\eps$ portion of the body quantile an additional $c/\eps$. The resulting ordinary law has the same mean. Its calls converge uniformly on bounded price intervals to $G$, and its integrated quantile converges to $J$ off zero. Thus the rewards converge by the finite recursion and dominated convergence. The infima agree. The compact problem attains its minimum by weak compactness on $[0,n]$ and continuity of the two objectives. A finite cap also gives attainment, by the same argument on $[0,B]$ with $c=0$ and mean one.
+
+For any $B>1$, three equally likely values $1-\eta,1,1+\eta$ with $0<\eta<\min(1,B-1)$ give a ratio below one. Facing an initial one, acceptance can lose on an all-high continuation, and rejection on an all-low continuation. The body of a compact minimizer cannot be constant, since in that case filling the last $k$ positions is optimal even against the prophet.
+
+\begin{lemma}\label{credit}
+No ordinary law attains $v_{k,n}$. Every unrestricted compact minimizer has $c>0$.
+\end{lemma}
+\begin{proof}
+An extra slot can add at most the expected maximum of the remaining observations. Indeed a policy with one fewer slot may simulate the larger policy and omit its last allowed selection. Thus for a nonconstant ordinary law all prices at which a decision is made are strictly below the essential supremum. Let $a$ be their maximum. Replace each $x>a$ independently by $a$ or $2x-a$ with equal probabilities. The mean and every call used in the recursion are unchanged. By conditional convexity the expected prophet reward increases weakly. It increases strictly on the event that all original values exceed $a$. A member of a fixed maximizing set may fall to $a$ while an excluded observation rises above it. The event has positive probability and $k<n$. This proves both assertions.
+\end{proof}
+
+\subsection{An envelope of affine functions}
+For the moment normalize the online reward to one. Use potentials $V_{j,b}$ for $j$ slots and $b$ rejections, with
+\[
+ V_{0,b}=0,\qquad V_{j,0}=j\mu,\qquad V_{k,m}=1.
+\]
+We include $\mu$ in the vector $V$ of free coordinates. For $i=(j,b)$ in the interior rectangle $1\le j\le k$, $1\le b\le m$, put
+\begin{equation}\label{lines}
+ \begin{aligned}
+ h_i&=V_{j,b}-V_{j,b-1}, & d_i&=V_{j,b-1}-V_{j-1,b},\\
+ L_i(p)&=h_i+p d_i, & H_V(p)&=\min\{\mu,\min_i L_i(p)\}.
+ \end{aligned}
+\end{equation}
+For a cap $B>1$ put $H_{B,V}(p)=\min\{B\mu p,H_V(p)\}$. Use the notation
+\[
+ F(V)=n\E H_V(U),\qquad F_B(V)=n\E H_{B,V}(U).
+\]
+We use $\mu>0$, $h_i,d_i\ge0$ and $h_i+d_i\ge\mu$. These conditions make $H_V$ a nondecreasing concave function with $H_V(1)=\mu$. The same holds for $H_{B,V}$.
+
+\begin{proposition}\label{opt}
+On this domain
+\begin{equation}\label{max}
+ \max_V F(V)=1/v_{k,n},\qquad \max_V F_B(V)=1/v_{k,n}(B).
+\end{equation}
+For either optimization the true Bellman array of a minimizing law or pair is an interior maximizer. Its integrated quantile equals the corresponding envelope.
+\end{proposition}
+\begin{proof}
+Use the intercept at zero as credit and the derivative off the knots as body quantile. In the capped case the intercept is zero and the derivative is at most $B\mu$. The online recursion gives values at most the proposed potentials, starting from equality on both axes. This proves the upper bounds on the maxima.
+
+Conversely, the integrated quantile of any minimizing law or pair lies below all the lines by the online recursion. It lies below $\mu$ and also below $B\mu p$ in the capped problem. Its array has $h_i=G(d_i)$. Each $d_i$ exceeds the essential infimum of the body. In the $j+b-1\ge j$ future observations, simulate a policy for $j-1$ slots and also take the first observation it passes, continuing the simulation through exhaustion. The extra body reward is at least the sample minimum and no credit is lost. This proves strictness for a nonconstant body. Consequently $d_i>0$ and $h_i+d_i>\mu$. Also $h_i>0$ by Lemma~\ref{credit} or by the strict upper bound on prices for ordinary laws. Thus the array satisfies all the inequalities strictly. Equality of the two continuous functions follows from equality of their integrals and full support of the beta law.
+\end{proof}
+
+The envelope is constant near one, so the body has positive mass at zero. The capped law has positive mass at $B\mu$ since the first active line is $B\mu p$. All other positive rewards are interior prices. In particular the capped optimizer has at most $km+2$ atoms. The unrestricted compact body is bounded by its largest price.
+
+\subsection{Visits and stationarity}\label{flow}
+Use $r$ for the appropriate optimal ratio. The mass allocation below is a direct first variation of the envelope objective. We keep the mass assigned to the cap line distinct from the mass assigned to the constant line.
+
+\begin{lemma}\label{stat}
+At any interior maximizer one may divide the measure $rn\,\mathcal L(U)$ among active lines, splitting at ties. The masses $w_i$ on interior lines are visit probabilities of a policy starting at $(k,m)$. The acceptance mass at $i$ is the first moment assigned to that line. Every $w_i$ is positive and both actions have positive mass. If $p_*=\PP(Y>0)$ and $q_*$ is the mass at $B\mu$ in the capped problem, the expected number $F_0$ of forced selections satisfies
+\begin{equation}\label{forced}
+ F_0=rn\PP(U>p_*)+\omega,\qquad
+ \omega=rnB\E[U\ind_{\{U<q_*\}}],\qquad
+ F_0\ge k(1-r).
+\end{equation}
+Omit the cap line and use $\omega=0$ in the unrestricted problem.
+\end{lemma}
+\begin{proof}
+For each $p$ distribute unit mass among the lines attaining the minimum. The possible integrated gradients in the free coordinates form a compact convex set. Indeed the splitting functions in $L^\infty(\mathcal L(U))$ lie in the weak-star compact unit ball. The constraints of nonnegativity, unit sum and vanishing off the respective active sets are weak-star closed, and the gradients of the finitely many lines have integrable coefficients. Equivalently one can work with the masses and first moments attainable on each active interval.
+
+The right derivative in a direction is the integral of the minimum directional derivative among active lines, by dominated convergence. This is the minimum over the splittings, since the first minimizing index is a measurable choice. At a maximum the right derivative is nonpositive in every direction. Separation gives a splitting with integrated gradient zero. Multiply its allocation by $rn$. If the root coordinate is temporarily freed, its coefficient must be one, by homogeneity and the value of the objective in~\eqref{max}.
+
+For each interior potential the coefficient is its mass minus the incoming masses from the two parents, omitting nonexistent parents. The root therefore has mass one. At a positive-mass node both outgoing masses are positive, since the assigned measure is dominated by an atomless multiple of the beta law. Induction gives the visit assertion. The coefficient at $\mu$ sums the mass on the constant line and $B$ times the moment on the cap line, minus the incoming masses at $(j,0)$ multiplied by $j$. This gives the equality in~\eqref{forced}. The $k$ selections consist of the interior first moments and the forced selections. The sum of interior first moments is at most $rn\E U=rk$.
+\end{proof}
+
+In particular every interior line occurs on an interval of positive length. For a maximizing array in the interior, the law given by its envelope has online reward one. At each node choose any probability strictly between zero and one from an active interval. The upper bound on the online reward then holds with equality at that node, by induction from the axes. Hence these potentials are the true Bellman values.
+
+\begin{lemma}\label{unique}
+The maximizing array of either problem is unique.
+\end{lemma}
+\begin{proof}
+We give the contraction argument of~\cite{unique} in the presence of the additional line. Suppose first that two interior arrays attain the maximum. Their midpoint also does so. Its envelope equals the average of the two envelopes pointwise, by concavity, equality of the integrals and continuity. A line active at the midpoint is therefore active for both endpoint arrays wherever it is active at the midpoint.
+
+Normalize both laws to mean one in the capped case, and both credits to one otherwise. This rescaling preserves the active intervals. Off finitely many breakpoints the difference between the two body quantiles is bounded by the maximum absolute difference $D$ of the rescaled interior prices. Indeed, on each interval use an active line of the midpoint. The constant lines have zero slope, the two cap lines have the same slope, and every other slope is a price. There is a common zero tail of length $z>0$.
+
+For $t$ observations let $a_{t,j}$ be the marginal value of the $j$th slot. Starting with $a_{0,j}=0$, the online recursion gives
+\begin{align}
+ a_{t+1,1}&=c+\E\max(Y,a_{t,1}),\notag\\
+ a_{t+1,j}&=\E\min\{a_{t,j-1},\max(Y,a_{t,j})\}\quad(j>1).\label{clamp}
+\end{align}
+This follows by subtraction and induction on the ordering $a_{t,j-1}\ge a_{t,j}\ge0$. The operations inside the expectations are Lipschitz with constant one for the maximum norm. Couple the quantiles by the same uniform variable. On the common zero tail, only the old price discrepancy enters, and the two credits agree. If the discrepancies at time $t$ are at most $(1-z^t)D$, those at $t+1$ are at most $(1-z^{t+1})D$. Every price $d_{j,b}=a_{j+b-1,j}$ is reached by $n-1$. Hence $D\le(1-z^{n-1})D$, so the laws agree at the chosen scale. Root normalization fixes their scale and their arrays.
+
+There is an interior maximizing array by Proposition~\ref{opt}. Any other maximizer would give a different interior maximizer on the connecting segment.
+\end{proof}
+
+\section{The finite comparison}\label{proofcap}
+\begin{proof}[Proof of Theorem~\ref{finite}]
+Clamp the unrestricted maximizing envelope $J$ at $B\mu p$ and let $J_B(p)=\min\{J(p),B\mu p\}$. The online reward for $J_B$ is at most one. The inequality $J\le\mu$ gives
+\[
+ J_B(p)\ge J(p)\min(1,Bp).
+\]
+Since both factors are nondecreasing, their covariance at $U$ is nonnegative, as one sees by taking a second independent copy. The new prophet expectation is at least $\rho/v_{k,n}$ by~\eqref{beta}. This proves the first bound in~\eqref{finitebound}, including $B=1$. The additive bound follows from $v_{k,n}(B)\le1$. Finally, if $Z\sim\Bin(n,1/B)$, then
+\[
+ 1-\rho=\frac Bn\E(Z-k)_+
+ \le\frac Bn\E\binom{Z}{k+1}=\frac{\binom n{k+1}}{n B^k}.
+\]
+
+The strict lower bound follows from attainment under the cap and Lemma~\ref{credit}. The atom and uniqueness assertions have been proved above. Strict decrease follows because every minimizing mean-one law uses the upper endpoint. Right continuity follows by weak compactness and continuity of the objectives. For left continuity at $B>1$, take the minimizing mean-one input $X$ and use $1+t(X-1)$ with $t\uparrow1$ to obtain laws with caps $1+t(B-1)$. This completes the proof.
+\end{proof}
+
+
+\section{The effect of reoptimization at fixed budgets}\label{fixedproof}
+Keep $k,n$ fixed and the online normalization of~\eqref{lines}. Write $V^*$ for the unrestricted maximizing array, $V^B$ for its capped counterpart and $v=v_{k,n}$. Let
+\[
+ \phi(q)=nq-K(q)=\E(\Bin(n,q)-k)_+ .
+\]
+Counting the event of exactly $k+1$ successes and then counting all subsets of $k+1$ successes gives
+\begin{equation}\label{two}
+ \binom n{k+1} q^{k+1}(1-q)^{n-k-1}\le\phi(q)
+ \le\binom n{k+1} q^{k+1}.
+\end{equation}
+
+\begin{lemma}\label{largest}
+In either optimizing array the largest price occurs only at $(1,m)$, and $h_{1,m}$ is the unique smallest intercept among the lines of $H_V$.
+\end{lemma}
+\begin{proof}
+In~\eqref{clamp} the marginal values are strictly ordered, $a_{t,j-1}>a_{t,j}$ for $2\le j\le t+1$. For $t=1$ this follows from $\mu>0$. At the next step, interlacing gives $a_{t+1,j-1}\ge a_{t,j-1}\ge a_{t+1,j}$ for $2\le j\le t+1$, and the second inequality is strict by the zero atom. Also $a_{t+1,t+1}>0=a_{t+1,t+2}$ since an extra slot gains at least the sample minimum in expectation. Hence $d_{j,b}<d_{j-1,b}$ for $j>1$. The prices $d_{1,b}$ are strictly increasing in $b$ by positivity of the calls. A line with strictly largest slope cannot occur on a positive-length interval unless its intercept is strictly smaller than all others. Apply Lemma~\ref{stat}.
+\end{proof}
+
+For $V$ in a neighborhood of $V^*$ write $a=d_{1,m}$, $c=h_{1,m}$ and
+\begin{equation}\label{cost}
+ T_B(V)=(B\mu-a)\phi\left(\frac{c}{B\mu-a}\right),\qquad
+ A(V)=\binom n{k+1}\frac{c^{k+1}}{\mu^k}.
+\end{equation}
+In particular $c$ is the credit at $V^*$. Here and below asymptotic formulas involving $T_B$ use $B$ large enough for its argument to be defined in $[0,1]$.
+
+\begin{theorem}\label{fixed}
+The loss in the ratio has leading term
+\begin{equation}\label{firstterm}
+ v_{k,n}(B)-v\sim v^2 A(V^*) B^{-k}.
+\end{equation}
+The clipped unrestricted optimizer has reciprocal ratio $1/v-T_B(V^*)$ for all sufficiently large $B$. For a finite, strictly positive constant $\Gamma$ given in~\eqref{quadraticgain},
+\begin{equation}\label{secondterm}
+ \frac{1}{v_{k,n}(B)}=\frac1v-T_B(V^*)+\Gamma B^{-2k}+o(B^{-2k}).
+\end{equation}
+\end{theorem}
+
+\subsection{The loss from clipping}
+The arrays $V^B$ converge to $V^*$. Indeed the true normalized potentials lie in $[0,1]$, by monotonicity along either coordinate of the rectangle, and $\mu\ge1/n$. To see monotonicity in slots at fixed rejection budget one may ignore an extra observation and slot. On these arrays $0\le F-F_B\le n\mu\E(1-BU)_+\to0$ uniformly. By~\eqref{max} and Theorem~\ref{finite}, every limit point maximizes $F$. Apply Lemma~\ref{unique}.
+
+By Lemma~\ref{largest}, in a fixed neighborhood of $V^*$ the first line of $H_V$ is $c+ap$ on a common interval $[0,\delta]$, $\delta>0$. For all sufficiently large $B$ the cap cuts this line at $q=c/(B\mu-a)<\delta$. Above $q$ the cap lies above $H_V$. Hence
+\[
+ F_B(V)=F(V)-n(B\mu-a)\E(q-U)_+=F(V)-T_B(V).
+\]
+For $V=V^*$ all interior lines still occur on intervals of positive length, so the clipped law has online value one by the induction following Lemma~\ref{stat}. Since $\phi$ is a polynomial with first nonzero term $\binom n{k+1}q^{k+1}$, we have
+\begin{equation}\label{calculus}
+ T_B(V)=B^{-k}\bigl(A(V)+O(B^{-1})\bigr)
+\end{equation}
+uniformly with first derivatives on a smaller closed neighborhood.
+
+\subsection{Quadratic growth}
+We include the details of the expansion of~\cite{stability} because coincident lines cannot simply be differentiated separately. At $V^*$ combine identical lines into groups. Write the distinct active affine functions, including the final constant, as $\ell_s$ in increasing order of their intervals $[p_{s-1},p_s]$, $1\le s\le l$, with $p_0=0$, $p_l=1$. Every line is in such a group. Let $\sigma_s$ be the slope of $\ell_s$, so $\sigma_s>\sigma_{s+1}$. Let $f_U$ be the beta density. For a perturbation $u$ of the free coordinates, with root change zero, set
+\[
+ D_s(u,p)=\min_{i\ {\rm in\ group}\ s}\delta L_i(u,p).
+\]
+Here $\delta L_i$ is the change in line $i$, including $\delta\mu$ for the constant. Define
+\begin{align}
+ L(u)&=n\sum_{s=1}^l\int_{p_{s-1}}^{p_s} D_s(u,p) f_U(p)\dd p,\notag\\
+ Q(u)&=\frac n2\sum_{s=1}^{l-1}
+ \frac{f_U(p_s)}{\sigma_s-\sigma_{s+1}}
+ \bigl(D_s(u,p_s)-D_{s+1}(u,p_s)\bigr)^2.\label{form}
+\end{align}
+
+\begin{lemma}\label{growth}
+Uniformly as $u\to0$,
+\begin{equation}\label{expansion}
+ F(V^*+u)=F(V^*)+L(u)-Q(u)+O(\|u\|^3).
+\end{equation}
+We have $L\le0$, and $Q(u)>0$ on $\{u\ne0:L(u)=0\}$. In particular $F(V^*)-F(V^*+u)\ge\eta\|u\|^2$ for some $\eta>0$ and all sufficiently small $u$.
+\end{lemma}
+\begin{proof}
+Within group $s$ the minimum is exactly $\ell_s+D_s$. The changes $D_s$ are bounded and Lipschitz in $p$ with both bounds $O(\|u\|)$. Changes in the minimizing group are confined to intervals of radius $O(\|u\|)$ about the junctions. Near each junction only the two adjacent groups are possible, since every group is active on an interval of positive length. Their difference remains strictly monotone for small $u$. Replacing the two changes and the density there by their junction values makes an integrated error $O(\|u\|^3)$ in the correction to $L$. Indeed the changes vary by $O(\|u\|^2)$, and the density varies by $O(\|u\|)$ against a loss of size $O(\|u\|)$. The remaining correction subtracts the area of a triangle of height $|D_s-D_{s+1}|$ and base this height divided by $\sigma_s-\sigma_{s+1}$, weighted by $nf_U(p_s)$. This proves~\eqref{expansion}.
+
+The functions $L,Q$ are continuous and positively homogeneous of degrees one and two, respectively. Optimality gives $L\le0$. If $Q(u)=0$, the changes agree at every junction, since the density is positive there. Thus for small $t>0$ the junctions remain fixed under $tu$ by strict monotonicity of the adjacent differences. The objective is exactly $F(V^*)+tL(u)$. If $L(u)=0$, uniqueness forces $u=0$. Finally $Q-L$ has a positive minimum on the unit sphere. Scaling in~\eqref{expansion} proves the last assertion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{fixed}]
+Let $\tau=B^{-k}$. By optimality, Lemma~\ref{growth} and~\eqref{calculus},
+\[
+ \eta\|V^B-V^*\|^2
+ \le F(V^*)-F(V^B)
+ \le T_B(V^*)-T_B(V^B)
+ \le C\tau\|V^B-V^*\|.
+\]
+Thus $u_B=(V^B-V^*)/\tau$ stays bounded. Uniformly for bounded $u$,
+\[
+ \frac{F_B(V^*+\tau u)-F_B(V^*)}{\tau^2}
+ =\tau^{-1} L(u)-Q(u)-\mathrm d A(V^*)[u]+o(1).
+\]
+At $u_B$ the left side is nonnegative, so every limit point has $L=0$. Dropping $\tau^{-1} L(u_B)\le0$ gives the upper bound by
+\begin{equation}\label{quadraticgain}
+ \Gamma=\max_{L(u)=0}\{-Q(u)-\mathrm d A(V^*)[u]\}.
+\end{equation}
+The maximum exists by Lemma~\ref{growth}. Testing each fixed direction with $L=0$ gives the reverse bound.
+
+For strict positivity take $u_{j,b}=j-kV^*_{j,b}$ and $\delta\mu=1-k\mu$. Each interior line changes by $p-kL_i(p)$, so coincident lines change together. The two directional derivatives for $u$ and $-u$ are negatives of one another and both nonpositive, whence $L(u)=0$. Since $\delta c=-kc$,
+\[
+ \mathrm d A(V^*)[u]=-k(1+1/\mu)A(V^*)<0.
+\]
+A small positive multiple of $u$ makes the expression in~\eqref{quadraticgain} positive. This proves~\eqref{secondterm}. Inverting and using~\eqref{calculus} proves~\eqref{firstterm}.
+\end{proof}
+
+
+\begin{remark}\label{example}
+For $k=1,n=2$ one can see both orders of the expansion directly. Normalize to mean one and put $z=\E(X-1)_+$. By the support assertion of Theorem~\ref{finite}, the capped optimizer places masses $z$ and $z/(B-1)$ at zero and $B$, respectively, with the rest at one. Its online and prophet expectations are
+\[
+ V=1+z,\qquad P=1+2z-\frac{B}{B-1}z^2.
+\]
+The first identity follows by taking the first draw when it exceeds one, and the second by integrating the tail of the maximum. On $0\le z\le1-1/B$ the maximum of $P/V$ occurs at $z_B=\sqrt{2-1/B}-1$ by differentiation. In the unrestricted compact limit the credit is $z_*=\sqrt2-1$ and the body takes one with probability $1-z_*$ and zero otherwise. Indeed the first price equals one, and at mean one the unrestricted compact problem on this support has the same expressions with $B/(B-1)$ replaced by one. For large $B$, clipping preserves the zero mass $z_*$. The gain in reciprocal ratio is exactly
+\[
+ \frac{B}{B-1}\frac{(z_*-z_B)^2}{1+z_*}
+ \sim \frac{1}{8\sqrt2}\,B^{-2}.
+\]
+\end{remark}
+
+\section{Large horizons at a fixed capacity}\label{growing}
+From now on fix $k$, let $n\to\infty$, and normalize all inputs to mean one. All unscaled prices are then at most $n$. We write $B=B_n$ and suppose that
+\begin{equation}\label{regime}
+ B/n^{1+1/k}\longrightarrow\infty .
+\end{equation}
+The size of the neighborhood used for~\eqref{calculus} may depend on $n$. We use a separate argument comparing an ordinary capped law with a compact pair in each direction.
+
+\subsection{Converting the top atom to a credit}
+Let $X$ be the optimizing capped law, $q=\PP(X=B)$ and $a$ its largest interior price. We may take $B>n$. Put
+\[
+ Y=\min(X,a),\quad c=(B-a)q,\quad
+ r=v_{k,n}(B),\quad P^{B}=P_{k,n}(X)/n .
+\]
+We use a random variable in place of its law in the argument of a reward functional. Since the other atoms of $X$ are at most $a$, the compact pair $(Y,c)$ has mean one. For $d\le a$ its call $c+\E(Y-d)_+$ equals the ordinary call $\E(X-d)_+$. All online values in the rectangle therefore stay fixed. Its prophet reward per observation is
+\begin{equation}\label{restored}
+ P^\circ=P^B+\frac{B-a}{n}\phi(q).
+\end{equation}
+Indeed the removed reward is paid on the capped count of observations at $B$, while $nc$ restores the whole expected count times $B-a$. By~\eqref{two} and $q\le1/B$ the difference in~\eqref{restored} is $O_k((n/B)^k)$. Theorem~\ref{finite} gives $r\to\beta_k$.
+
+\begin{lemma}\label{tight}
+With $x_n(y)=n\PP(Y>ny)$ there is a constant $C$ depending only on $k$ such that for all sufficiently large $n$,
+\[
+ x_n(y)\le C(1+|\log y|)\qquad(0<y\le1).
+\]
+\end{lemma}
+\begin{proof}
+We apply Lemma~\ref{stat} to the original capped optimizer. By the beta density and the order statistic interpretation,
+\begin{align*}
+ \omega&=rnB\E[U\ind_{\{U<q\}}]
+ =rkB\PP\{\Bin(n,q)\ge k+1\}\\
+ &\le kB\binom n{k+1}q^{k+1}=o(1)
+\end{align*}
+by~\eqref{regime}. As $\beta_k<1$, the expected forced count $F_0\ge k(1-r)$ is bounded away from zero. Hence $F_0-\omega\ge F_0/2$ for all large $n$.
+
+Consider $0<y<a/n$ away from the scaled prices. A label $p$ above the tail probability $x_n(y)/n$ has envelope slope below $ny$, and conversely, up to null sets. The tails of $X$ and $Y$ coincide there. Thus
+\begin{equation}\label{allocation}
+ rn\PP\{U>x_n(y)/n\}
+   =F_0-\omega+\sum_{i:\,d_i<ny} w_i .
+\end{equation}
+In the policy of Lemma~\ref{stat} the probability of reaching the forced column with a slot left is at least $F_0/k$. On each such path all of the last $\lceil ny\rceil$ arrivals are live. At any of these arrivals the price if interior is at most the number of subsequent draws, hence strictly less than $ny$. Counting forced arrivals with weight $1/2$ and interior ones with weight one shows that the right side of~\eqref{allocation} is at least $F_0\lceil ny\rceil/(2k)$. This uses the expected count over all paths, so it applies even if the forced suffix begins among those last arrivals.
+
+For $0\le z\le n$ the beta tail obeys
+\[
+ \PP\{U>z/n\}=\PP\{\Bin(n-1,z/n)<k\}
+ \le \exp\{k-(1-e^{-1})(1-1/n)z\}
+\]
+by the exponential moment. The result follows from~\eqref{allocation}, with right limits at price levels and $x_n=0$ at and above $a/n$.
+\end{proof}
+
+\subsection{Identification of the limiting credit}
+We use the limiting unrestricted equations of~\cite[Section~2]{diff} and the convergence of prophet rewards in~\cite[Theorem~1.3]{expansion}. We state the inputs explicitly. For the mean-one unrestricted compact optimizers the credits and prophet rewards per draw converge to $c_k>0$ and $P_k>0$. The ratios converge to $0<\beta_k<1$. There are nonnegative integrable rates $\lambda_j(t)$ and absolutely continuous visit probabilities $w_j(t)$ on the remaining-time interval $[0,1]$, $1\le j\le k$, satisfying
+\begin{align}
+ w_j'&=\lambda_j w_j-\lambda_{j+1}w_{j+1},&
+ w_j(1)&=\ind_{\{j=k\}},\label{visits}\\
+ \int_0^1\sum_{j=1}^k w_j(t)\psi(\lambda_j(t))\dd t
+ &=\beta_k\int_0^\infty \psi(z)f(z)\dd z,&
+ f(z)&=\frac{z^{k-1}e^{-z}}{(k-1)!}.\label{gamma}
+\end{align}
+The absent term for $k+1$ is zero, the $w_j$ are positive on $(0,1)$, and~\eqref{gamma} holds for bounded nonnegative Borel functions $\psi$. The absolutely continuous solution of
+\begin{equation}\label{triangular}
+ H_j'=-\lambda_j(H_j-H_{j-1}),\qquad H_j(0)=1\quad(1\le j\le k),\qquad H_0=0
+\end{equation}
+has $H_1(1)=c_k$ and $\int_0^1 H_k(t)\dd t=\beta_k P_k$. These identities follow by evaluating the limiting calls at the first terminal price and integrating the value equation, respectively.
+
+\begin{lemma}\label{convergence}
+For the pair obtained from the capped optimizer,
+\[
+ c\longrightarrow c_k,\qquad P^\circ,\ P^B\longrightarrow P_k.
+\]
+\end{lemma}
+\begin{proof}
+We adapt the identification by visit probabilities in~\cite[Section~2]{diff}. Along a subsequence the nonincreasing $x_n$ converge at continuity points to a nonincreasing function $x$ on $(0,1)$. Lemma~\ref{tight} gives convergence in $L^1$. The scaled calls
+\[
+ G_n(y)=c+\E(Y-ny)_+=1-\int_0^y x_n(s)\dd s
+\]
+converge uniformly on $[0,1]$ to an absolutely continuous nonincreasing $G$. In particular $c\to G(1)$ along this subsequence. Extend $G$ constantly above one.
+
+For the restored pair divide online values by $n$ and interpolate linearly at times $t=i/n$ with $i$ observations remaining. Write the resulting functions as $v^n_j(t)$ for $j$ slots and $d^n_j=v^n_j-v^n_{j-1}$. Include the states outside the original rectangle by running the same recursion from zero on $0\le i\le n$ and $1\le j\le k$. Put $v^n_0=0$. On $i/n\le t<(i+1)/n$ the right derivative of $v^n_j$ is $G_n(d^n_j(i/n))$. The values and prices are nondecreasing and $1$-Lipschitz by~\eqref{clamp} and $0\le G_n\le1$. Passing to a further subsequence, the uniform limits obey
+\begin{equation}\label{limitvalues}
+ v_j(0)=0,\qquad v_j'=G(d_j)=:H_j,\qquad d_j=v_j-v_{j-1},\qquad v_0=0.
+\end{equation}
+Since $d^n_1((n-k)/n)=a/n$ and $G_n(a/n)=c$, we have $H_1(1)=G(1)$.
+
+Put
+\[
+ J(z)=\inf_{y\ge0}\{G(y)+zy\}
+     =G(1)+\int_0^1\min(z,x(y))\dd y .
+\]
+The last equality follows by splitting where $x$ passes $z$. For $Z$ of density $f$ in~\eqref{gamma}, $\E\min(Z,u)=\E\min(k,\Pois(u))$ by differentiation in $u$ and equality at zero. By the binomial to Poisson limit, bounded convergence and integration over levels,
+\begin{align*}
+ P^\circ&=c+\int_0^1 K_{k,n}(x_n(y)/n)\dd y
+   \longrightarrow G(1)+\int_0^1\E\min(Z,x(y))\dd y=\E J(Z).
+\end{align*}
+The online value at the root is unchanged by restoration. Thus $v_k(1)=\beta_k\E J(Z)$ by~\eqref{restored} and $r\to\beta_k$.
+
+Integrate the derivative of $\sum_j w_j v_j$ using~\eqref{visits} and~\eqref{limitvalues}. We get
+\[
+ v_k(1)=\int_0^1\sum_{j=1}^k w_j(H_j+\lambda_j d_j)\dd t
+ \ge\int_0^1\sum_{j=1}^k w_j J(\lambda_j)\dd t
+ =\beta_k\E J(Z).
+\]
+Thus equality holds. Positivity of the visit probabilities yields, for almost every $t$ and each $j$,
+\[
+ G(d_j(s))+\lambda_j(t)d_j(s)\ge H_j(t)+\lambda_j(t)d_j(t)
+ \qquad(0\le s\le1).
+\]
+Each $H_j=G\circ d_j$ is absolutely continuous since $d_j$ is nondecreasing and Lipschitz and $G$ is absolutely continuous. At a point of differentiability and contact in the interior, the left side as a function of $s$ has a minimum at $s=t$. This proves~\eqref{triangular}, including the case of a constant price interval. The system has a unique solution by successive integrating factors. Consequently $G(1)=c_k$ and $v_k(1)=\beta_k P_k$. All convergent subsequences so extracted give the same two constants, proving the assertion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{moving}]
+Set $v=v_{k,n}$ for this proof. The restored compact pair gives $rP^B\ge v P^\circ$, whence
+\begin{equation}\label{lowerloss}
+ r-v\ge\frac{v}{P^B}\frac{B-a}{n}
+       \phi\left(\frac{c}{B-a}\right).
+\end{equation}
+For the reverse comparison, let $a^*,c^*,P^*$ be the largest price, credit and prophet reward per draw of the unrestricted mean-one optimizer. Its integrated quantile is bounded above by $c^*+a^*p$. Clipping at $Bp$ decreases the prophet reward per draw by at most
+\[
+ E^*=\frac{B-a^*}{n}\phi\left(\frac{c^*}{B-a^*}\right)
+\]
+by~\eqref{beta}. This inequality needs no uniform lower bound on the length of the first price interval. Since clipping cannot raise the online reward,
+\begin{equation}\label{upperloss}
+ r-v\le\frac{v E^*}{P^*-E^*}
+\end{equation}
+once $P^*>E^*$.
+
+Both prices are bounded by $n=o(B)$ and both credits tend to $c_k$ by Lemma~\ref{convergence} and the earlier unrestricted result. For either argument $q$ of $\phi$ in these bounds, $nq=o(1)$ and $\phi(q)\sim\binom n{k+1}q^{k+1}$ by~\eqref{two}. Hence the prophet losses on both sides are asymptotic to
+\[
+ \frac{c_k^{\,k+1}}{(k+1)!}\left(\frac nB\right)^k .
+\]
+As $P^*,P^B\to P_k$, the two comparisons give~\eqref{movingbound}.
+
+Finally $\Delta_{k,n}=\Theta_k(n^{-2})$ by the upper estimate in~\eqref{earlier} and the large-horizon lower estimate of~\cite[Theorem~1.2]{skew}. For any fixed $0<\eps<1$ take
+\[
+ B^\pm=(1\pm\eps)n(A_k/\Delta_{k,n})^{1/k}.
+\]
+These caps satisfy~\eqref{regime}, and the loss divided by $\Delta_{k,n}$ tends to $(1\pm\eps)^{-k}$, respectively. Hence $B^-<b_{k,n}<B^+$ for all large $n$. This proves~\eqref{critical}. For $k=2$ use $n(n-1)\Delta_{2,n}\to(1-\beta_2)/P_2$ from~\cite[Theorem~1.1]{diff}.
+\end{proof}
+
+
+\section{Integer certificates for ordinary laws}\label{numbers}
+This section uses an independent check at a finite set of parameters. The data are the rational trials in~\cite{turn}. We use neither a statement about optimal flows nor a theorem about the adjacent differences.
+
+\begin{theorem}\label{examples}
+For two choices and $4\le n\le42$,
+\[
+ b_{2,n}<4+\left\lceil n^2/10\right\rceil .
+\]
+In addition,
+\[
+ b_{2,42}<179,\qquad b_{5,29}<9,\qquad b_{7,21}<4 .
+\]
+Each comparison is witnessed by a rational law with at most $k(n-k)+2$ values. In particular the two-choice law at $42$ draws satisfies
+\begin{equation}\label{ordinarygap}
+ R_{2,42}(F)<0.843758682<0.843760075<v_{2,41}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}[Proof by integer computation]
+Put $S=10^{50}$ and $Q=10^{40}$. The ancillary file \texttt{input.txt} contains records for $k=2$ with $3\le n\le42$ and for $(5,28),(5,29),(7,20),(7,21)$. Each record starts with $k,n,S,c_0$. Its $km$ rows give
+\[
+ (j-1)m+b-1,\quad p_i,\quad t_i,\quad d_i
+\]
+in order $1\le i\le km$, using $m=n-k$. Here $p_i,t_i$ are integer counts, $c_0$ and $d_i$ are in common integer reward units, and $i$ labels the cell $(j,b)$ specified by its first entry. These letters refer only to the trial data in this section.
+
+\subsection*{A lower bound for all laws}
+At cell $i$ accept the best $p_i/S$ fraction of the common law, splitting any ties uniformly. Take every draw in the forced column. The trial strategy is admissible for every law. Against a reward level exceeded with probability $q$, the expected number selected above the level is given by the recursion
+\begin{align*}
+ C_{0,b}(q)&=0,\qquad C_{j,0}(q)=jq,\\
+ C_{j,b}(q)&=\min(q,p_i/S)+(p_i/S)C_{j-1,b}(q)
+                    +(1-p_i/S)C_{j,b-1}(q).
+\end{align*}
+Indeed selection and exceedance are nested events given the cell, and the future draws are independent. Write $C=C_{k,m}$, $K=K_{k,n}$ and
+\[
+ l=\left\lfloor \frac{Q C'(0+)}{n}\right\rfloor .
+\]
+For each affine piece $L$ of $C$ we verify the existence of an integer $0\le z\le S$ satisfying
+\begin{equation}\label{twopoints}
+ QL(u)\ \ge\ l\{K(z/S)+(u-z/S)K'(z/S)\}\qquad (u=0,1).
+\end{equation}
+Both sides are affine in $u$, and the indicated tangent majorizes $K$. Thus $C(q)\ge(l/Q)K(q)$ on $[0,1]$. Integrating over reward levels proves $v_{k,n}\ge l/Q$, including for unbounded inputs. For the integer calculation $K'(x)$ is given by~\eqref{beta} and
+\[
+ K(x)-xK'(x)=k\PP\{\Bin(n,x)>k\}.
+\]
+The identity follows by separating the terms for at most $k$ successes. The intercept of a tangent increases with $x$ and its value at one decreases, so a binary search tests~\eqref{twopoints} without using the supplied knots $t_i$.
+
+\subsection*{An upper bound from an ordinary law}
+Give each of $S$ tickets probability $1/S$. Begin with value $d_i$ on tickets $t_{i-1}+1,\ldots,t_i$, where $t_0=0$, and zero on the remainder. The values are nonnegative and nonincreasing. Add $Sc_0/h$ to each of the first $h$ tickets, with $1\le h\le S$. This changes the number of distinct values by at most one. The sum of the new ticket values is
+\[
+ D=Sc_0+\sum_i(t_i-t_{i-1})d_i.
+\]
+For the cap $B$ asserted in the theorem, using $179$ when $(k,n)=(2,42)$, choose
+\begin{equation}\label{ticket}
+ h=\left\lceil\frac{S^2c_0}{BD-Sd_1}\right\rceil .
+\end{equation}
+For each trial we check $BD>Sd_1$, $1\le h<S$, and strictly $S(d_1+Sc_0/h)<BD$. Thus the normalized maximum is strictly below $B$.
+
+Multiply the rewards by $h$ to make them integers, and group the tickets into consecutive blocks of sizes $e_i$ and values $x_i$ in decreasing order, allowing equal values. Compute the optimal online values $A_{u,j}$ with $u$ draws and $j$ slots by
+\[
+ A_{0,j}=A_{u,0}=0,\qquad
+ S A_{u+1,j}=\sum_i e_i\max\{A_{u,j-1}+x_i,A_{u,j}\}\quad(j>0).
+\]
+With $s_i=\sum_{\nu\le i} e_\nu/S$, $s_0=0$, the prophet reward is
+\[
+ P=\sum_i x_i\{K(s_i)-K(s_{i-1})\}.
+\]
+Both $S^nA_{n,k}$ and $S^nP$ are integers. For the $41$ longer horizons the computation verifies $QA_{n,k}<l_{\rm prev}P$, using the preceding horizon's lower numerator with the same $k$. This proves the cap assertions. Some intermediate results, rounded outwards, are
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+ $k$ & $n$ & $B$ & Upper bound on $A_{n,k}/P$ & Lower bound on $v_{k,n-1}$\\
+\midrule
+ $2$ & $42$ & $179$ & $0.843758682$ & $0.843760075$\\
+ $5$ & $29$ & $9$   & $0.919822415$ & $0.919954089$\\
+ $7$ & $21$ & $4$   & $0.943188958$ & $0.943826951$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The inequalities in the last two columns are strict.
+
+\subsection*{Reproduction}
+The program \texttt{anc/ordinary.mjs} uses integer arithmetic to check all $2{,}108$ affine pieces, the finite rewards and the comparisons. Independently, \texttt{anc/witness.py} propagates the state masses forward, uses the supplied knots for the tangents, maximizes over all initial segments of the ticket list for each online decision and integrates the binomial counts over reward levels for the prophet. The two calculations agree on $B,h$ and $\lfloor QA_{n,k}/P\rfloor$ in all $41$ cases.
+\end{proof}
+
+With $h=1$, the same computation gives
+\begin{equation}\label{bracket}
+ l/Q\le v_{k,n}<(l+1)/Q
+\end{equation}
+for all $44$ records. The interval at each horizon is the one in~\cite{turn}, here checked using ordinary upper witnesses. In particular
+\[
+ 0.00015833466853327752<\Delta_{2,42}<0.00015833466853327753.
+\]
+Increasing $l$ by one fails at the first derivative of the trial strategy, and reducing $l+1$ by one fails for the trial law. These are checks on the certificates. The same program rejects the candidate lower coverage $q$ against $K_{1,2}(q)$ despite equality at both endpoints. As a further check, for the uniform law on $\{0,1,2\}$ it obtains the increasing ratios $117/125$ and $16/17$ for two slots at four and five draws. The strict comparison concerns the infima.
+
+\section{Lower bounds for the critical cap}\label{sharp}
+The preceding constructions put upper bounds on the critical caps. Failure of such a construction at a smaller cap need not be an obstruction for other laws. We give a lower test on the whole class and use it to locate the transition.
+
+\subsection{A coverage test under a mean constraint}
+Write $C_\pi$ for the coverage in Section~\ref{numbers} of a policy $\pi$ with an arbitrary rate in $[0,1]$ at each interior cell. As before, $K=K_{k,n}$. The policy always selects when the rejection budget is zero.
+
+\begin{proposition}\label{tilt}
+For $B\ge1$ and $0\le s\le1$, we have $v_{k,n}(B)\ge s$ if and only if some $\pi$ and $\lambda\ge0$ satisfy
+\begin{equation}\label{cover}
+ C_\pi(q)\ \ge\ sK(q)+\lambda(Bq-1)\qquad(0\le q\le1).
+\end{equation}
+In particular, for $r_-=v_{k,n-1}$,
+\begin{equation}\label{variational}
+ b_{k,n}=\max_{\pi,\lambda>0}\ \inf_{0<q\le1}
+ \frac{C_\pi(q)+\lambda-r_-K(q)}{\lambda q}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For a law of mean $\mu$ satisfying the cap, take $q=\PP(X>x)$ and integrate~\eqref{cover} in $x$ from zero to $B\mu$. The integral of $Bq-1$ is zero. The other integrals give the policy reward and $s$ times the prophet reward. This proves sufficiency.
+
+Conversely suppose first that $B>1$. Put $r=v_{k,n}(B)$ and take the allocation of Lemma~\ref{stat} at a minimizing law. At an interior cell take the mean of its assigned labels as the acceptance probability. The visit probabilities are the assigned masses. By concavity in $u$ of $\min(q,u)$, the interior contribution to $C_\pi(q)$ is at least the integral of $\min(q,u)$ over all interior allocations. It remains to account for the two ends of the envelope. Put
+\[
+ \lambda=rn\E[U\ind_{\{U<q_*\}}]>0.
+\]
+The missing integral on the cap line is at most $\lambda$, and that on the constant line is at most $rn q\PP(U>p_*)$. The forced contribution $qF_0$ is the latter bound plus $Bq\lambda$ by~\eqref{forced}. Thus~\eqref{beta} gives~\eqref{cover} with $s=r$, hence also for $s\le r$. For $B=1$, select the first $k$ draws and put $\lambda=k$. Then $C_\pi(q)=kq$ and $sK(q)\le k$.
+
+For~\eqref{variational}, the critical cap is finite, and $v_{k,n}(b_{k,n})=r_-$ by Corollary~\ref{sufficient}, also when $n=k+1$. Necessity at this cap produces a positive multiplier and makes the right side at least $b_{k,n}$. If the infimum for any pair exceeded $b_{k,n}$, then~\eqref{cover} would hold at some larger cap with $s=r_-$. This contradicts strict decrease from Theorem~\ref{finite}.
+\end{proof}
+
+\subsection{Two-sided certificates}
+\begin{theorem}\label{enclosure}
+Let $T=10^{20}$. For each of the $41$ budget pairs of Theorem~\ref{examples}, the integer $J$ in the corresponding record of \texttt{anc/caps.txt} satisfies
+\begin{equation}\label{criticalinterval}
+ J/T<b_{k,n}<(J+1)/T.
+\end{equation}
+In particular $b_{2,3}<b_{2,4}<\cdots<b_{2,42}$. Three of the records are
+\[
+\begin{array}{rrr}
+\toprule
+ k&n& J\\
+\midrule
+ 2&42&17720721503552507981750\\
+ 5&29&794868810369912068248\\
+ 7&21&333418241534215376073\\
+\bottomrule
+\end{array}
+\]
+The least integer caps permitting a witness at these three pairs are $178$, $8$ and $4$, respectively.
+\end{theorem}
+
+\begin{proof}[Proof by integer computation]
+Retain $S=10^{50}$ and $Q=10^{40}$. The new headers are $k,n,J,H,z_*,c_0$. Each is followed by $k(n-k)$ rows in the format of Section~\ref{numbers}. These are new rates and rewards. Let $l_-$ be the lower numerator for the preceding horizon in~\eqref{bracket}.
+
+For the lower cap $B=J/T$, take $\lambda=H/S>0$ and $s=(l_-+1)/Q$. The list of rates $p_i/S$ is strictly increasing. For each affine piece $L$ of $C_\pi$, including the first piece, we verify
+\begin{equation}\label{feecheck}
+ L(u)+\lambda(1-Bu)>
+ s\{K(z/S)+(u-z/S)K'(z/S)\},\qquad u=0,1.
+\end{equation}
+The initial piece uses $z=z_*$, and the piece following rate $p_i/S$ uses $z=t_i$. Thus~\eqref{cover} holds by the tangent argument. It even holds at a slightly larger cap since the inequalities are strict and finite in number. By sufficiency and~\eqref{bracket}, this gives the left inequality of~\eqref{criticalinterval}.
+
+For the upper cap $B=(J+1)/T$, start the reward blocks at ticket one, using zero as the left endpoint of the first block. The header entry $z_*$ is used only for the lower test. Apply~\eqref{ticket} with this new $B$, so that
+\[
+ h=\left\lceil\frac{T S^2c_0}{(J+1)D-TSd_1}\right\rceil .
+\]
+We verify that the maximum divided by the mean lies strictly between the two caps. The same optimal reward computation as in Section~\ref{numbers} gives $Q A_{n,k}<l_-P$. This proves the right inequality. The intervals for successive two-choice horizons are strictly ordered, starting above $b_{2,3}=1$.
+\end{proof}
+
+The two programs of Section~\ref{numbers} also check these certificates. The forward computation uses the supplied tangents. The backward computation searches for the tangents separately. The two outputs agree on $J$, $h$ and the integer part of $QA_{n,k}/P$. At every pair the initial slope fails without the correction in~\eqref{cover}, and increasing $J$ by one defeats the lower test with the same policy and multiplier.
+
+At two selections and $42$ draws, using~\eqref{ticket} with $B=178$ in the \emph{earlier} record in \texttt{input.txt} gives a ratio above $0.843760578$, whereas~\eqref{bracket} gives $v_{2,41}<0.843760076$. The new law just certified at $(J+1)/T$ is admissible unchanged at $178$ and beats the preceding infimum.
+
+\subsection*{Finding the trials}
+We fixed $\mu=1$, freed $V_{k,m}$ and used the midpoint $s$ of the preceding bracket. For a trial order of the lines we applied Newton iteration to the crossing equations, the interior mass balances of Lemma~\ref{stat} with $r=s$, and $V_{k,m}=s F_B(V)$. We revised the order using the computed prices, allowing identical lines. Assigned conditional means suggest the policy rates. If $a$ is the largest interior price, the top atom suggests a credit $(B-a)q_*$ before rounding. The integer checks require no convergence or accuracy assumption on this search.
+
+\section{Certificates with equally likely rewards}\label{grid}
+
+A bound on the largest reward need not bound the denominators of its probabilities. We now give an explicit list length when all entries are equally likely. Repetitions are allowed. We also bound the integers required to certify a lower ratio at the shorter horizon. Jiang, Ma and Zhang~\cite{jmz} discretize the quantile constraints in their coverage program. Earlier finite tests used nonuniform quantile meshes~\cite{precision} or exact separation for the coverage constraints~\cite{oracle}. Here both sides use the same uniform mesh.
+
+For $1\le k<n$ set
+\begin{equation}\label{length}
+ L=\begin{cases}
+ 512n^3 & (k=1),\\
+ \lceil 32n^2/k\rceil & (k\ge2),
+ \end{cases}
+ \qquad H=4096n^2,\qquad R=nH .
+\end{equation}
+Write $D=\sqrt{k(n-k)/n}$ and
+\begin{equation}\label{relative}
+ e=\begin{cases}
+ n/(2L)&(k=1),\\
+ 15n^2/(16kDL^2)&(k\ge2).
+ \end{cases}
+\end{equation}
+
+\begin{theorem}\label{list}
+There is a law $F$ uniform on a list of $L$ integers in $[0,LH]$, of mean at least $H$, with at most $2k(n-k)+2$ distinct entries. There is a policy at $n-1$ draws whose rates at the interior cells are multiples of $1/R$. Writing $C$ for its coverage, the law and policy may be chosen to satisfy
+\begin{equation}\label{prooflist}
+ R_{k,n}(F)< (1-e) g\le v_{k,n-1},\qquad
+ g=\min_{1\le i\le L}\frac{C(i/L)}{K_{k,n-1}(i/L)} .
+\end{equation}
+For any policy with these rate denominators, the right inequality holds. Both comparisons can be certified using integers of $O(n\log n)$ bits.
+\end{theorem}
+
+\begin{corollary}\label{sharpL}
+The least length of a uniform list witnessing~\eqref{target}, even with arbitrary nonnegative real entries, has order $n^3$ at one choice and $n^2$ at two choices.
+\end{corollary}
+\begin{proof}
+The maximum of a nonnegative list is at most its length times its mean. Thus every such length is at least $b_{k,n}$. Apply Theorems~\ref{moving} and~\ref{list}.
+\end{proof}
+
+\subsection{Relative interpolation error}
+For $s=n-1,n$, let $K=K_{k,s}$ and let $\widetilde K$ be its linear interpolant at $i/L$, $0\le i\le L$.
+
+\begin{lemma}\label{interp}
+With the parameters in~\eqref{length}--\eqref{relative},
+\[
+ (1-e)K(q)\le\widetilde K(q)\le K(q)\qquad(0\le q\le1).
+\]
+\end{lemma}
+\begin{proof}
+For $s=k$ there is equality. Otherwise $K$ is concave by~\eqref{beta}. On the first interval, of length $h=1/L$, use $K(q)\le sq$. For $k=1$ the loss $sh-K(h)$ is at most $\binom s2 h^2$. For $k\ge2$ it is at most $\binom s3 h^3/\binom k2$, since
+$\binom k2(j-k)_+\le\binom j3$ for every integer $j\ge0$, by summing successive increments. Dividing by $sh$ proves the bound there, using $D\le\sqrt{k}$.
+
+On the remaining intervals take $q$ in one such interval and $u$ anywhere in the same interval. Then $q\ge h$ and $u\le 2q$. A lower bound we shall use is
+\begin{equation}\label{harmonic}
+ K(q)\ge \frac{ksq}{k+(s-1)q}.
+\end{equation}
+Indeed $\min(k,j)\ge kj/(k+j-1)$ for positive $j$. Distinguishing one success gives $K(q)\ge ksq\,\E[1/(k+\Bin(s-1,q))]$. Apply Jensen's inequality. Twice differentiating the capped count gives
+\begin{equation}\label{curvature}
+ -K''(u)=s(s-1)\PP\{\Bin(s-2,u)=k-1\}.
+\end{equation}
+The interpolation error is bounded by $h^2/8$ times the maximum of~\eqref{curvature} on the interval, by comparison with a quadratic of constant curvature. For $k=1$, division by~\eqref{harmonic} therefore bounds the relative error by $(s^2h^2+sh)/8\le nh/4$.
+
+Suppose $k\ge2$. Write $p$ for the probability in~\eqref{curvature} and $p'$ for $\PP\{\Bin(s-3,u)=k-2\}$. By the binomial identity $(k-1)p=(s-2)u p'$,
+\[
+ \frac{p}{K(q)}
+ \le \frac pk+\frac p{sq}
+ \le \frac pk+\frac{2p'}{k-1}.
+\]
+We claim that $p,p'\le3/(2D)$. This follows from the bound one if $k\le2$ or $n-k\le2$. Otherwise each probability is of the form $\PP\{\Bin(a+b,u)=a\}$ with $a\ge k-2$, $b\ge n-k-2$. Its maximum in $u$ occurs at $a/(a+b)$. At that parameter put $\sigma^2=ab/(a+b)$. Then $\sigma^2\ge D^2/3$ by taking reciprocals. Extracting the coefficient by integration on the unit circle bounds the maximum by
+\begin{align*}
+ \frac1{2\pi}\int_{-\pi}^\pi
+ \left|1-u+u\exp(\mathrm i t)\right|^{a+b}\dd t
+ &\le\frac1{2\pi}\int_{-\pi}^\pi
+      \exp\{-2\sigma^2\sin^2(t/2)\}\dd t\\
+ &\le\sqrt{\frac{\pi}{8\sigma^2}}<\frac{3}{2D}.
+\end{align*}
+The last line uses $\sin(|t|/2)\ge |t|/\pi$ and the integral over the whole real line. Thus $p/K(q)\le15/(2kD)$. Multiplication by $s(s-1)h^2/8$ proves the result.
+\end{proof}
+
+\subsection{Rounding the law and policy}
+\begin{proof}[Proof of Theorem~\ref{list}]
+Take a compact minimizing pair of mean one for $n$ draws with integrated quantile $J$. Interpolate $J$ on the mesh, using zero in place of $J(0)$ and retaining all positive mesh values. The interpolant is nondecreasing, concave and below $J$. Its successive slopes are a list of $L$ nonnegative rewards with mean one, each at most $L$. Their online reward is at most that of the compact pair by the Bellman update. There are at most $k(n-k)+1$ different slopes of $J$ by~\eqref{lines}. Interpolation introduces at most one extra slope per internal break and at most one on the first interval, giving the asserted support bound.
+
+Write $q(x)=\PP(Y>x)$ for the body tail and $c$ for the credit. The prophet expectation for this list is
+\begin{equation}\label{meshP}
+ LcK_{k,n}(1/L)+\int_0^\infty \widetilde K_{k,n}(q(x))\dd x .
+\end{equation}
+In fact the credit raises the first entry by $Lc$. The body contribution at level $x$ fills $\lfloor Lq(x)\rfloor$ entries of the list and the corresponding fraction of the next, if any. Summing against successive differences of $K_{k,n}$ gives exactly the linear interpolation. Lemma~\ref{interp} applies to the integral. Taking the right derivative at zero gives $LK_{k,n}(1/L)\ge(1-e)n$. Thus~\eqref{meshP} is at least $1-e$ times the compact prophet reward. The new ratio is at most $v_{k,n}+e$, since it is at most one and its product with $1-e$ is at most $v_{k,n}$.
+
+Multiply each entry by $H$ and round upwards to obtain $F$. Before rounding the prophet reward is at least $kH$ by taking the first $k$ draws. Rounding cannot reduce it and increases the online reward by at most $k$, since the rounded observations can be simulated from the original ones. Consequently
+\[
+ R_{k,n}(F)\le v_{k,n}+e+1/H.
+\]
+
+At $n-1$ draws use a policy of coverage at least $v_{k,n-1}K_{k,n-1}$. Such a policy follows from the unrestricted allocation in Lemma~\ref{stat} by the argument of Proposition~\ref{tilt} with $\lambda=0$. If $n-1=k$, take all draws. Round each interior probability $p$ to $\lceil(R-1)p\rceil/R$. Both transition probabilities are at least $1-1/R$ times their respective old values. So is the immediate coverage $\min(q,p)$. Expanding over histories, every contribution uses at most $n-1$ such factors, including the immediate one. Therefore
+\[
+ g\ge (1-1/R)^{n-1}v_{k,n-1}\ge v_{k,n-1}-(n-1)/R .
+\]
+For any such policy, $g\le1$ by evaluating at one. Concavity of $C$ gives $C\ge g\widetilde K_{k,n-1}$, hence $(1-e)g\le v_{k,n-1}$ by integration over levels.
+
+Finally $D\le k$ and the definitions give
+\[
+ 2e+\frac1H+\frac{n-1}R
+ \le \frac{20k}{8192Dn^2}
+ < \frac{k}{400Dn(n-1)}<\Delta_{k,n},
+\]
+where the last inequality is~\eqref{earlier}. For the first inequality the contribution of $2e$ in units of $k/(8192Dn^2)$ is at most $16$ for $k=1$ and at most $15$ otherwise. The rounding terms contribute at most four. This proves~\eqref{prooflist}.
+
+For verification, the coverage recursion at a grid point can use denominator $LR^{n-1}$, and both rewards for the longer law can use denominator $L^n$. The minimum is taken over $L$ rational comparisons. The remaining radical comparison uses a sign check followed by squaring. The sizes in~\eqref{length} are polynomial in $n$, so these computations require only $O(n\log n)$ bits per integer.
+\end{proof}
+
+\subsection{Finding a certificate}
+
+\begin{proposition}\label{construct}
+The integer list and the shorter rates in Theorem~\ref{list} can be found with a number of bit operations polynomial in $n$.
+\end{proposition}
+\begin{proof}
+Two rational linear programs suffice. For the longer horizon use the array and constraints in~\eqref{lines} with the normalization $V_{k,n-k}=1$. Impose $\mu\ge0$, $h_i,d_i\ge0$ and $h_i+d_i\ge\mu$. Write $q_a=a/L$ and $w_a=K_{k,n}(q_a)-K_{k,n}(q_{a-1})$. Introduce $J_0=0$ and $0\le J_a\le H_V(q_a)$ for $1\le a\le L$, imposing one upper bound per line. Maximize
+\[
+ L\sum_{a=1}^L w_a(J_a-J_{a-1}).
+\]
+The potentials lie in $[0,1]$ since every interior potential dominates its two successors. The weights decrease weakly, so we may set all $J_a$ with $a>0$ equal to their upper bounds. The resulting objective is the prophet reward for the list of slopes. Its mean is $\mu$ and its online value is at most one, by the Bellman bound of Section~\ref{dual}. The optimum is positive, since a constant positive law normalized to online value one gives a feasible trial. Thus $\mu>0$ at the optimum.
+
+The unrestricted minimizing pair normalized to online value one provides another feasible array. By~\eqref{meshP} its interpolated prophet reward is at least $(1-e)/v_{k,n}$. The maximizing list therefore has ratio at most $v_{k,n}+e$ by the same argument as before. Its support bound is unchanged, since it still comes from an envelope of $k(n-k)+1$ lines. Divide by $\mu$ and round as in the proof of Theorem~\ref{list}.
+
+For the shorter horizon maximize $g$ by the coverage program of~\cite{jmz} restricted to $q_a$, $1\le a\le L$. Use a nonnegative unit flow from the root of the decision rectangle to the terminal vertex, with compulsory actions on the axes. At a cell of mass $x$ and selection outflow $y$ the coverage contribution at $q_a$ is $\min(q_a x,y)$. For each nonterminal cell and mesh point introduce a variable bounded above by both terms, and require their sum over cells to be at least $gK_{k,n-1}(q_a)$. A flow gives the rates $y/x$ at positive masses, with arbitrary admissible rates elsewhere. Induction over time recovers the flow and hence the coverage. Its optimal grid guarantee is at least $v_{k,n-1}$ by feasibility of the unrestricted policy. Rounding the interior rates preserves the factor $(1-1/R)^{n-1}$ on the grid.
+
+The programs have polynomially many entries of polynomial bit length, since the binomial counts use denominators dividing $L^n$. Exact rational linear programming~\cite{khachiyan}, followed by the indicated normalizations and rounding, gives the result.
+\end{proof}
+
+\begin{remark}\label{gridcontrol}
+The grid minimum alone can exceed the shorter infimum. Take $k=1$, $n=3$, $L=13\,824$ and first rate $p=32\,395/110\,592$ at two draws. Write $c=0.85356$. For $q\le p$ the positive-level ratio is $(2-p)/(2-q)$, which at $1/L$ exceeds $c$. For $q\ge p$ the inequality $p+(1-p)q>c(2q-q^2)$ follows from $4cp>(1-p-2c)^2$. Thus $g>c$. Yet the law with masses $(414\,000,585\,999,1)/10^6$ on $(0,1,414\,001)$ has mean one. For two draws it gives
+\[
+ V=\frac{707}{500},\qquad
+ P=\frac{828\,301\,793}{500\,000\,000},\qquad
+ \frac VP=\frac{707\,000\,000}{828\,301\,793}<c .
+\]
+
+For the longer horizon use multiplicities $(6912,3456,3455,1)$ at $H$ times $(0,1,3/2,3/2+3L/8)$. The Bellman and prophet formulas of Section~\ref{numbers} give ratio $191\,102\,976/233\,296\,589<0.82$. This is below $(1-e)c$, so the corrected test certifies the comparison.
+\end{remark}
+
+\section{Scope and limitations}\label{scope}
+The finite estimate~\eqref{finitebound} and the fixed-budget expansion are independent of a lower bound on the adjacent difference. The explicit all-horizon cap~\eqref{cap} uses the computer-assisted lower estimate of~\cite{reach}. Its general proof relies in part on exact computations for $21{,}118$ rectangles and $58$ regions. For~\eqref{critical} the large-horizon lower estimate of~\cite{skew} suffices in conjunction with~\cite{bounds}, independently of these two computations. Theorem~\ref{examples} uses only the records and checks of Section~\ref{numbers}. The two-sided bounds in Theorem~\ref{enclosure} use only the sufficiency in Proposition~\ref{tilt}, the earlier ratio brackets in Section~\ref{numbers} and the new integer data. Neither finite test depends on the general horizon comparison. The ordering of the two-choice caps through $42$ is a finite result. The list construction in Section~\ref{grid} uses~\eqref{earlier} to guarantee strict separation for all pairs. Verifying a supplied list and policy for one pair requires only the interpolation inequality and the finite calculations in~\eqref{prooflist}.
+
+The Lean~4 sources accompanying this paper establish the multiplicative and additive upper estimates in~\eqref{finitebound} and finite empirical witnesses for every target strictly above $v_{k,n}+\binom n{k+1}/(nB^k)$. They express the objectives on the original product space, also treating independent randomization. They give the two-choice witness under $B=7n^2$ at every horizon, as well as~\eqref{factorial} and its variant in the respective formal ranges above. The accompanying project also supplies a two-choice comparison using the estimate of~\cite{pair}. Attainment, uniqueness, the bound on the number of distinct values and the asymptotic results are proved mathematically here. The envelope characterization, the exact integer programs and the list length estimate are outside the formal proofs.
+
+The large-horizon comparison requires~\eqref{regime}. It does not describe caps of order $n$ or smaller, or limits in which $k$ diverges. For a fixed capacity beyond two the first equivalent in~\eqref{critical} is in terms of the actual adjacent difference. It does not assume convergence of $n^2\Delta_{k,n}$.
+
+\begin{thebibliography}{99}
+\bibitem{dual}
+N. Abdul-Hadi, \emph{An exact threshold dual for multi-unit i.i.d.\ prophet inequalities}, \replay{threshold-duality/duality.pdf}{preprint}, 2026.
+\bibitem{pair}
+N. Abdul-Hadi, \emph{A formal proof of strict horizon monotonicity for two i.i.d.\ prophet selections}, \replay{two-choice-kernel/two.pdf}{preprint}, 2026.
+\bibitem{rank}
+N. Abdul-Hadi, \emph{Deleting a rejection in the multi-unit i.i.d.\ prophet inequality}, \replay{rejection-rank/rank.pdf}{preprint}, 2026.
+\bibitem{small}
+N. Abdul-Hadi, \emph{When a cutoff suffices in an adjacent comparison of i.i.d.\ prophet ratios}, \replay{cutoff-transitions/cutoffs.pdf}{preprint}, 2026.
+\bibitem{profiles}
+N. Abdul-Hadi, \emph{Extremal reward laws and the cost of finite support in the i.i.d.\ prophet inequality}, \replay{reward-profiles/profiles.pdf}{preprint}, 2026.
+\bibitem{expansion}
+N. Abdul-Hadi, \emph{An inverse-horizon expansion and uniform comparisons for i.i.d.\ prophet inequalities}, \replay{horizon-expansion/comparison.pdf}{preprint}, 2026.
+\bibitem{diff}
+N. Abdul-Hadi, \emph{Adjacent differences of the two-choice i.i.d.\ prophet ratios}, \replay{adjacent-differences/differences.pdf}{preprint}, 2026.
+\bibitem{skew}
+N. Abdul-Hadi, \emph{A signed Gaussian correction for adjacent i.i.d.\ prophet ratios}, \replay{skew-correction/skew.pdf}{preprint}, 2026.
+\bibitem{turn}
+N. Abdul-Hadi, \emph{Stability and deletion of optimal flows in i.i.d.\ prophet inequalities}, \replay{adjacent-optimizers/turn.pdf}{preprint}, 2026.
+\bibitem{all}
+N. Abdul-Hadi, \emph{Strict horizon monotonicity for the multi-unit i.i.d.\ prophet inequality}, \replay{monotonicity/monotonicity.pdf}{preprint}, 2026.
+\bibitem{reach}
+N. Abdul-Hadi, \emph{A stronger lower bound on adjacent differences of i.i.d.\ prophet ratios}, \replay{uniform-lower-bound/reach.pdf}{preprint}, 2026.
+\bibitem{bounds}
+N. Abdul-Hadi, \emph{Uniform bounds for adjacent differences of i.i.d.\ prophet ratios}, \replay{uniform-differences/bounds.pdf}{preprint}, 2026.
+\bibitem{rectangle}
+N. Abdul-Hadi, \emph{A concave optimization on the finite Bellman rectangle}, \replay{extremal/beta-potentials/README.md}{research note}, 2026.
+\bibitem{atoms}
+N. Abdul-Hadi, \emph{How many atoms does an approximating law require?} \replay{extremal/support-size.md}{research note}, 2026.
+\bibitem{stability}
+N. Abdul-Hadi, \emph{Sharp one-sided stability of the adjacent-horizon test}, \replay{extremal/beta-potentials/stability.md}{research note}, 2026.
+\bibitem{unique}
+N. Abdul-Hadi, \emph{The unique limiting adversary and its adjacent-horizon test}, \replay{extremal/uniqueness.md}{research note}, 2026.
+\bibitem{precision}
+N. Abdul-Hadi, \emph{Certified accuracy for a search across finite horizons}, \replay{ordered-cuts/finite-precision.md}{research note}, 2026.
+\bibitem{oracle}
+N. Abdul-Hadi, \emph{An exact separation oracle for the finite-horizon ratio}, \replay{quantile-oracle/README.md}{research note}, 2026.
+\bibitem{fang}
+Y. Fang, \emph{The infinite horizon is worst for the two-choice i.i.d.\ prophet inequality}, \href{https://hexagonmath.org/pdf/2612.00548v1}{hexagon:2612.00548v1}, 2026.
+\bibitem{jmz}
+J. Jiang, W. Ma and J. Zhang, \emph{Tightness without counterexamples: A new approach and new results for prophet inequalities}, Math. Oper. Res. \textbf{51} (2026), no.~2, 956--987. \href{https://doi.org/10.1287/moor.2023.0221}{doi:10.1287/moor.2023.0221}.
+\bibitem{kertz}
+R. P. Kertz, \emph{Stop rule and supremum expectations of i.i.d.\ random variables: A complete comparison by conjugate duality}, J. Multivariate Anal. \textbf{19} (1986), no.~1, 88--112. \href{https://doi.org/10.1016/0047-259X(86)90095-3}{doi:10.1016/0047-259X(86)90095-3}.
+\bibitem{khachiyan}
+L. G. Khachiyan, \emph{Polynomial algorithms in linear programming}, U.S.S.R. Comput. Math. Math. Phys. \textbf{20} (1980), no.~1, 53--72. \href{https://doi.org/10.1016/0041-5553(80)90061-0}{doi:10.1016/0041-5553(80)90061-0}.
+\bibitem{ordos}
+ORd\H{o}s Problems, \emph{Monotonicity in $T$ of the tight $k$-unit IID prophet ratio}, \href{https://ordos-problems.github.io/problems/kunit-prophet-iid-monotonicity-in-T.html}{Problem~58}, contributed by W. Ma.
+\bibitem{vv}
+A. V\'azquez Velasco, \emph{Adjacent horizons in the multi-choice i.i.d.\ prophet problem}, \href{https://github.com/aadrianvv/kiwi-math-slopdrop/blob/0935a94b09d2933f408bdc0b854e8acc02c5f527/partials/r389-adjacent-prophet/PROOF.md}{research note R389}, 2026.
+\end{thebibliography}
+\end{document}

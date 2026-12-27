@@ -10,6 +10,8 @@ $$
 
 This gives an affirmative answer to [ORdős Problem 58](https://github.com/ordos-problems/ordos-problems.github.io/blob/main/api/problems/kunit-prophet-iid-monotonicity-in-T.json). In particular, the infimum over all horizons equals the limit $\beta_k$, and $v_{k,T}\ge\beta_k+\sqrt{k}/(1000T)$.
 
+[Finite laws](../bounded-witnesses/) can witness the strict comparisons against the unrestricted shorter infimum. The [formal application](../bounded-witnesses/anc/Check.lean) gives an additive error bound under any cap relative to the mean, with an explicit quadratic cap for two selections.
+
 The [optimal-flow comparison](../adjacent-optimizers/) shows that a deletion which improves the longer guarantee can still fall short of the shorter optimum. The first such two-choice obstruction occurs at 42 draws. The [formal application](../adjacent-optimizers/anc/Check.lean) proves a strict probability separation at that pair for every calibrated tree.
 
 The [rejection-rank paper](../rejection-rank/) constructs a distribution on single rejections of a longer decision word. Removing the marked rejection preserves all $k$ selections. The [formal application](../rejection-rank/anc/Check.lean) gives the simultaneous price inequalities for the shorter words and bounds the mean distance of the conditional rank distribution from uniform.

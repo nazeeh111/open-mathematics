@@ -328,6 +328,15 @@ example (t : ℕ) (ht : 2 ≤ t) :
 #check Turn.obstruction
 #check Turn.comparison
 
+#check Height.retained_inf
+#check Height.comparison
+#check Height.approximate
+#check Height.strict_under_cap
+#check Height.small
+#check Height.large
+#check Height.two_explicit
+#check Height.two_randomized
+
 #check IID.moment_loss
 #check IID.moment_seeded
 #check IID.dual_every_law
@@ -2680,3 +2689,63 @@ example (t : ℕ) (ht : 2 ≤ t) :
 #print axioms Prophet58.Turn.above
 #print axioms Prophet58.Turn.obstruction
 #print axioms Prophet58.Turn.comparison
+
+#print axioms Prophet58.Height.overflow
+#print axioms Prophet58.Height.positive
+#print axioms Prophet58.Height.at_most_one
+#print axioms Prophet58.Height.share_error
+#print axioms Prophet58.Height.ramp_cont
+#print axioms Prophet58.Height.ramp_supply
+#print axioms Prophet58.Height.Cut.cont
+#print axioms Prophet58.Height.Cut.mu_pos
+#print axioms Prophet58.Height.Cut.zero
+#print axioms Prophet58.Height.Cut.one
+#print axioms Prophet58.Height.Cut.mono
+#print axioms Prophet58.Height.Cut.concave
+#print axioms Prophet58.Height.Cut.step_nn
+#print axioms Prophet58.Height.Cut.step_mono
+#print axioms Prophet58.Height.Cut.total_step
+#print axioms Prophet58.Height.Cut.last_node
+#print axioms Prophet58.Height.Cut.sample_total
+#print axioms Prophet58.Height.Cut.mean_eq
+#print axioms Prophet58.Height.Cut.capped
+#print axioms Prophet58.Height.Cut.online_upper
+#print axioms Prophet58.Height.Cut.online_root
+#print axioms Prophet58.Height.Cut.minor_cont
+#print axioms Prophet58.Height.Cut.minor_range
+#print axioms Prophet58.Height.Cut.minor_bound
+#print axioms Prophet58.Height.Cut.minor_point
+#print axioms Prophet58.Height.Cut.witness
+#print axioms Prophet58.Height.Cut.product_lower
+#print axioms Prophet58.Height.Cut.pointwise
+#print axioms Prophet58.Height.Cut.retained
+#print axioms Prophet58.Height.finite
+#print axioms Prophet58.Height.error_witness
+#print axioms Prophet58.Height.sample_within
+#print axioms Prophet58.Height.sample_exists
+#print axioms Prophet58.Height.score_eq
+#print axioms Prophet58.Height.score_seeded
+#print axioms Prophet58.Height.score_bounds
+#print axioms Prophet58.Height.cap_upper
+#print axioms Prophet58.Height.cap_bounds
+#print axioms Prophet58.Height.inf_le_one
+#print axioms Prophet58.Height.original_pos
+#print axioms Prophet58.Height.multiplicative_sample
+#print axioms Prophet58.Height.finite_sample
+#print axioms Prophet58.Height.retained_inf
+#print axioms Prophet58.Height.comparison
+#print axioms Prophet58.Height.approximate
+#print axioms Prophet58.Height.witness
+#print axioms Prophet58.Height.seeded
+#print axioms Prophet58.Height.strict_under_cap
+#print axioms Prophet58.Height.two
+#print axioms Prophet58.Height.long
+#print axioms Prophet58.Height.binomial_bound
+#print axioms Prophet58.Height.root_lower
+#print axioms Prophet58.Height.scale_lower
+#print axioms Prophet58.Height.quadratic
+#print axioms Prophet58.Height.guarantee
+#print axioms Prophet58.Height.small
+#print axioms Prophet58.Height.large
+#print axioms Prophet58.Height.two_explicit
+#print axioms Prophet58.Height.two_randomized

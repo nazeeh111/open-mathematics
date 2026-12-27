@@ -117,6 +117,10 @@ Import `Prophet58.QuartComplete`. The [direct statements](../../four-choice-kern
 * [RebateSpace](Prophet58/RebateSpace.lean) and [RebateTime](Prophet58/RebateTime.lean) control interpolation. [RebateMove](Prophet58/RebateMove.lean) handles transitions, [RebateCost](Prophet58/RebateCost.lean) bounds the terminal cost and [RebatePool](Prophet58/RebatePool.lean) charges the forced visits.
 * [RebateFinish](Prophet58/RebateFinish.lean) gives the long-horizon comparison. [QuartData](Prophet58/QuartData.lean) and [RebateData](Prophet58/RebateData.lean) check the finite and interpolation data in the kernel.
 
+## Bounded witnesses
+
+[HeightLaw](Prophet58/HeightLaw.lean) measures height relative to the actual mean. [HeightInf](Prophet58/HeightInf.lean) proves the multiplicative and additive estimates using finite empirical laws. [HeightExplicit](Prophet58/HeightExplicit.lean) verifies a quadratic sufficient cap for every two-choice comparison and bounds in other formal ranges. See the [application](../../bounded-witnesses/anc/Check.lean), its [65 reports](../../bounded-witnesses/verified/lean.txt) and the [verification scope](../../bounded-witnesses/review.md). The common script also replays the 41 finite comparisons with Python. The [standalone archive](../../bounded-witnesses/arxiv.tar.gz) uses Node.js for its second arithmetic implementation.
+
 ## Saving both selections
 
 [TurnRoot](Prophet58/TurnRoot.lean) bounds a signed terminal payment for all calibrated policies. [TurnTilt](Prophet58/TurnTilt.lean) applies the two integer tables. [TurnEvent](Prophet58/TurnEvent.lean) proves persistence of the event when any rejection is removed. [TurnComplete](Prophet58/TurnComplete.lean) proves strict decrease of the original ratio and rules out matching the two terminal probabilities. See the [standalone application](../../adjacent-optimizers/anc/Check.lean), its [41 reports](../../adjacent-optimizers/verified/lean.txt) and the [verification scope](../../adjacent-optimizers/review.md).

@@ -105,6 +105,7 @@ for s in proof forward controls; do
   python3 -I -B "../../adjacent-optimizers/anc/$s.py" | cmp - "../../adjacent-optimizers/verified/$s.txt"
 done
 python3 -I -B "../../adjacent-optimizers/anc/encode.py" Prophet58 | cmp - "../../adjacent-optimizers/verified/encode.txt"
+python3 -I -B ../../bounded-witnesses/anc/witness.py | cmp - ../../bounded-witnesses/verified/witness.txt
 lake build
 lake env lean --version
 python3 -I -B - <<'PY'

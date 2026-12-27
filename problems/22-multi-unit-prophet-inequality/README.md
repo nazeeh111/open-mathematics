@@ -1,6 +1,6 @@
 # Adjacent horizons in the IID multi-unit prophet inequality
 
-**ORdős Problem 58, 26 December 2026.** The [computer-assisted proof](monotonicity/monotonicity.pdf) and [uniform lower bound](uniform-lower-bound/reach.pdf) give strict decrease for every integer $1\le k\le T$. Each horizon has its own infimum over known nonnegative i.i.d. laws of finite positive mean.
+**ORdős Problem 58, 27 December 2026.** The [computer-assisted proof](monotonicity/monotonicity.pdf) and [uniform lower bound](uniform-lower-bound/reach.pdf) give strict decrease for every integer $1\le k\le T$. Each horizon has its own infimum over known nonnegative i.i.d. laws of finite positive mean.
 
 The unrestricted result is an author claim in an unrefereed preprint. Frontier's review concerns the [two-choice theorem](two-choice-kernel/) only. The [Lean proof of that theorem](monotonicity/lean/Prophet58/PairComplete.lean) covers the infimum over laws. Other formal results have their own verification records below. The general proof uses additional integer calculations outside Lean.
 
@@ -9,10 +9,31 @@ $$
 \frac{1}{400T}\sqrt{\frac{k}{(T+1)(T+1-k)}} .
 $$
 
+### How the comparison works
+
+Put $N=T+1$, $M=N-k$, $D=\sqrt{kM/N}$ and $r=v_{k,N}$. For $M\ge2$ fix the [calibrated longer policy](threshold-duality/). Write $C=k(1-r)$ and let $Z$ be the expected residual deletion cost at forced selections. The [transfer in Section 2](uniform-lower-bound/reach.pdf) keeps one conditional deletion probability for both continuations at each decision history. With $V$ the optimal online reward and $P$ the expected sum of the best $k$ draws, it gives, for **every** shorter law $F$ of mean $\mu$,
+
+$$
+M V_{k,T}(F) \ge M r P_{k,T}(F)+\mu(C-Z).
+$$
+
+Where the proof shows $C-Z>D/400$, the bound $P_{k,T}(F)\le T\mu$ gives a uniform margin before the shorter infimum is taken. The argument puts no constraint on how laws at different horizons are related.
+
+| Step | Where to check |
+| --- | --- |
+| All horizons for two selections | [Direct statement in Lean](uniform-lower-bound/anc/Check.lean) and [proof](two-choice-kernel/) |
+| The other ranges in Section 4, including $M=1$ | [Lean theorem](monotonicity/lean/Prophet58/ReachComplete.lean) and [dependency reports](uniform-lower-bound/verified/lean.txt) |
+| Remaining cost estimates in Sections 6 and 7 | [Proof and source archive](uniform-lower-bound/), [both arithmetic computations](uniform-lower-bound/anc/replay.sh) and [coverage of the finite reduction](skew-correction/review.md) |
+| Direct tests under the original law assumptions | [162 adjacent comparisons](uniform-lower-bound/audit/finite.py) and [41 two-sided tests under reward caps](bounded-witnesses/) |
+
+### Consequences and further results
+
 For every capacity the all-horizon infimum equals the limit $\beta_k$, and
 $$
 v_{k,T}>\beta_k+\frac{\sqrt{k}}{200T(1+\sqrt{1-k/(T+1)})}.
 $$
+
+For $n>k$ the [finite-witness theorem](bounded-witnesses/height.pdf) gives an ordinary law with at most $k(n-k)+2$ reward values and optimal ratio strictly below $v_{k,n-1}$. At fixed $k$ the infimum of sufficient caps on the maximum reward relative to the mean has order $n^{1+2/k}$. For two choices [Lean](bounded-witnesses/anc/Check.lean) verifies sufficiency of $7n^2$ at every horizon. [Two-sided certificates](bounded-witnesses/verified/witness.txt) locate 41 critical caps to within $10^{-20}$. With two selections in 42 draws, 178 is the least sufficient integer cap. The [uniform lists](bounded-witnesses/verified/lists.txt) use integer rewards. Section 8 constructs a list and a policy certifying each adjacent comparison in time polynomial in $n$. [LaTeX](bounded-witnesses/height.tex) · [Source archive](bounded-witnesses/arxiv.tar.gz) · [Verification](bounded-witnesses/review.md)
 
 The [proof with coefficient $1/400$](uniform-lower-bound/) uses a single convex charge for the two-choice calculation. The [direct Lean application](uniform-lower-bound/anc/Check.lean) covers $k\le4$, $M\le12$, $k\ge44M$ or $D\ge73$, with $N=T+1$, $M=N-k$ and $D^2=kM/N$. The [two arithmetic replays](uniform-lower-bound/verified/) check the remaining cost estimates. An exact example at $(k,T)=(5,21)$ shows why omitting the charge can invalidate the comparison of intermediate bounds. [LaTeX](uniform-lower-bound/reach.tex) · [Source archive](uniform-lower-bound/arxiv.tar.gz) · [Review](uniform-lower-bound/review.md)
 
