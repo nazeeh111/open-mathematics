@@ -81,3 +81,12 @@ import Direct.BudgetClock
 import Direct.BudgetDemand
 import Direct.BudgetComplete
 import Direct.BudgetClasses
+import Direct.PilotBound
+import Direct.PilotSum
+import Direct.PilotPins
+import Direct.PilotBudget
+import Direct.PilotTriple
+import Direct.PilotGap
+import Direct.PilotProgress
+import Direct.PilotStep
+import Direct.PilotEnable
