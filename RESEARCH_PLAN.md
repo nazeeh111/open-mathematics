@@ -86,7 +86,7 @@ These eight investigations are outside the active queue. The ID links to the ori
 
 ### 02. Binary avoidability of ABCDADC.CDADCBA
 
-**Result (29 November 2026).** The [explicit binary morphic word](problems/02-formula-avoidability/) avoids both fragments under every shared non-erasing substitution. Two finite descent computations establish index 2. [Paper](problems/02-formula-avoidability/paper.pdf) · [Certificate replay](problems/02-formula-avoidability/checker/) · [Lean scope](problems/02-formula-avoidability/lean/)
+**Result.** The index is 2. An [explicit binary morphic word](problems/02-formula-avoidability/) has no non-erasing substitution that puts both fragments in the word, even at two independently chosen positions. Lean checks the descent to earlier iterates and the connection to the infinite word. [Paper](problems/02-formula-avoidability/paper.pdf) · [Certificate replay](problems/02-formula-avoidability/checker/) · [Verification](problems/02-formula-avoidability/verification.md)
 
 **Question.** Does the formula `ABCDADC.CDADCBA` have avoidability index 2 or 3?
 

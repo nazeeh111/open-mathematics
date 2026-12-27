@@ -1,31 +1,34 @@
-\documentclass[10pt]{article}
+\documentclass[10pt,reqno]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
-\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue,
+\usepackage{amssymb,booktabs,hyperref}
+\setlength{\emergencystretch}{1.5em}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black,
 pdftitle={Binary avoidability of ABCDADC.CDADCBA},pdfauthor={Nazeeh Abdul-Hadi}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newcommand{\F}{\mathcal F}
-\newcommand{\fac}{\operatorname{Fac}}
 \newcommand{\eps}{\varepsilon}
 \newcommand{\word}[1]{\mathtt{#1}}
-\title{Binary avoidability of \texorpdfstring{$\word{ABCDADC.CDADCBA}$}{ABCDADC.CDADCBA}}
+\title[Binary formula avoidability]{Binary avoidability of \texorpdfstring{$\word{ABCDADC.CDADCBA}$}{ABCDADC.CDADCBA}}
 \author{Nazeeh Abdul-Hadi}
-\date{29 November 2026}
+\date{December 2026}
+\renewcommand{\paragraph}[1]{\par\smallskip\noindent\textbf{#1}\enspace\ignorespaces}
+\raggedbottom
 \begin{document}
-\maketitle
 \begin{abstract}
 Ochem and Rosenfeld exhibited a ternary word avoiding
 $\word{ABCDADC.CDADCBA}$ and suggested that two letters suffice.
 We give an explicit binary morphic word establishing that the avoidability
-index is two. A finite computer-assisted descent treats all occurrences
-under a single non-erasing substitution. Two implementations exhaust
-the descent using different factor dictionaries and different pruning
-rules. We also give a sharp local restriction: every binary avoiding
-word of length 50 contains three consecutive equal letters.
+index is two. A finite inverse-morphism search preserves the requirement
+that the same non-erasing substitution work for both fragments, even
+at overlapping positions. A second proof uses marked block boundaries
+to reduce the search to six initial cases and $2873$ source states.
+We formalize this second proof in Lean~4. We also show that every binary avoiding word of length
+$50$ contains three consecutive equal letters. This bound is sharp.
 \end{abstract}
+\maketitle
 
 \section{The word and the index}
 A factor is a contiguous finite subword. Write $\F$ for the pair of fragments
@@ -36,9 +39,12 @@ and may overlap. In particular $mba$ uses the same $b$ as $abm$, with
 its letters in the same order. The avoidability index is the least
 alphabet size of an infinite word with no such occurrence.
 
-Ochem and Rosenfeld proved ternary avoidability for exactly these
-fragments and suggested binary avoidability immediately before their
-Theorem~25 \cite{or}. We use their five-letter source word $b_5$.
+The palindrome $\word{ABCDADCECDADCBA}$ has exactly one variable,
+$\word{E}$, occurring just once. Replacing it by a dot gives $\F$.
+Ochem and Rosenfeld proved ternary avoidability of this formula in
+Theorem~25(2) of \cite{or}, and suggested binary avoidability in the
+paragraph preceding the theorem. We use their five-letter source word
+$b_5$.
 Define morphisms $f$ and $h$ by their letter images.
 \[
 \begin{array}{c|ccccc}
@@ -47,8 +53,8 @@ x&0&1&2&3&4\\ \hline
  h(x)&0000&1011&0011&1101&10
 \end{array}
 \]
-The iterates $f^n(0)$ are nested prefixes of unbounded length:
-$f^{n+1}(0)=f^n(0)f^n(1)$ and $f$ is non-erasing. Hence their limit
+Since $f^{n+1}(0)=f^n(0)f^n(1)$ and $f$ is non-erasing, the iterates
+$f^n(0)$ are nested prefixes of unbounded length. Hence their limit
 $b_5$ exists, satisfies $f(b_5)=b_5$, and defines an infinite binary word
 $w=h(b_5)$. For example, $f^3(0)=0123421$ supplies the prefix of $w$
 with successive blocks $0000,1011,0011,1101,10,0011,1011$.
@@ -61,6 +67,11 @@ of the unary alphabet. Sections~\ref{sec:data}--\ref{sec:closure} prove the
 upper bound. Our method belongs to Cassaigne's inverse-morphism approach
 \cite{cassaigne}. A recent application uses a different binary image of
 $b_5$ for a tournament formula \cite{hughes}.
+
+The earlier version \cite{prior} gives the construction and the
+inverse-morphism search. Section~\ref{sec:marked} gives a second
+proof. Marking the positions within blocks reduces the search to
+$2873$ source states. This is the proof formalized in Lean.
 
 \section{Factor dictionaries and recognizable cuts}\label{sec:data}
 For a morphism $\mu$ equal to $h$ or $f$, regard $\mu(b_5)$ as a
@@ -108,8 +119,8 @@ including the symbol at that cut.
 \bottomrule
 \end{array}
 \]
-For each window its cut list is nonempty and independent of its
-occurrence. The maximum first and last trim lengths are respectively
+For each distinct window its cut list is nonempty and independent of
+the occurrence. The maximum first and last trim lengths are respectively
 3 and 4 for $h$, and 1 and 2 for $f$. These assertions can be checked
 by sliding one position at a time over the marked cover. For example, the
 $f$-window $012$ starts at a cut, with its next cut at offset two.
@@ -124,9 +135,8 @@ of $u$ in the naturally marked word.
 \begin{proof}
 Choose the first cut in the first window and the last cut in the last
 window. The trim bounds give $|\ell|+|r|<t$, so the intervening interval
-is a nonempty union of whole blocks. The cut lists agree throughout it:
-sliding the width-$W$ window by one position covers every interior
-offset. The five codewords are distinct for each $\mu$, so their list
+is a nonempty union of whole blocks. The cut lists agree throughout it, since sliding the width-$W$ window
+by one position covers every interior offset. The five codewords are distinct for each $\mu$, so their list
 and hence $v$ are determined. The omitted right endpoint in the profile
 ensures $|r|\ge1$. Non-erasure yields $|v|\le|\mu(v)|<|u|$.
 \end{proof}
@@ -155,15 +165,17 @@ successive variables, enumerate every source factor $z$ satisfying
 \[
                  \mu(z)=r_X s\ell_Y .
 \]
-Allow $z=\eps$ for an empty intervening word. At an initial segment
-$sY$, decode $s\ell_Y$ after prepending any proper prefix of a codeword,
-including the empty prefix. At a final segment $Xs$, decode $r_Xs$
-after appending any proper suffix of a codeword, including the empty
-suffix. These pads extend the fragment to the enclosing source-block
-boundaries. Reassemble the fragments from the decoded literals and their
-live variables, take all combinations of decoding choices, and put the
-new states at the source level. Decoding a nonempty literal $v$ is finite:
-a source preimage has length between
+The only decoding of an empty word is $\eps$, including at an outer
+end. In particular, if $s\ell_Y$ is empty at an initial segment $sY$,
+the fragment starts at the first retained block boundary of $Y$.
+For nonempty $s\ell_Y$, try prepending each proper prefix of a codeword.
+At a final segment $Xs$ with nonempty $r_Xs$, try appending each proper
+suffix of a codeword. Both lists of pads include the empty word.
+The actual pads extend the fragment to its enclosing source-block
+boundaries. Reassemble the fragments from the decoded literals and
+their live variables, take all combinations of decoding choices, and
+put the new states at the source level. Decoding a nonempty literal
+$v$ is finite because any source preimage has length between
 $\lceil |v|/\max_x|\mu(x)|\rceil$ and
 $\lfloor |v|/\min_x|\mu(x)|\rfloor$.
 
@@ -183,10 +195,12 @@ first of $Y$. The outer seams test $s j$ and $i s$. Intersect the
 domains with supported symbols repeatedly. An empty domain rules out
 a realization, since the endpoints of any actual assignment survive
 each intersection. The Python program uses a different necessary
-condition: at each copy of a given variable its fixed left and right
-contexts must allow a common short value, or common windows at its two
-ends. Testing these conditions can reduce the number of states while
-preserving every realization.
+condition. Put $r=6$ at the binary level and $r=4$ at the source level.
+If an image has length less than $r$, one common short value must fit
+the immediate literal contexts at all its copies. Otherwise one common
+length-$r$ prefix must fit every left context and one common
+length-$r$ suffix must fit every right context. If neither alternative
+is possible for some variable, the state can be discarded.
 
 \begin{proposition}[finite computation]\label{prop:finite}
 Beginning at the root, the C++ enumeration closes after 770,181 distinct
@@ -199,7 +213,8 @@ On removing a state, generate all the freezes and all the decodings
 above. Reject incompatible states, sort fragments, remove duplicates,
 and enqueue each previously unseen state. Reaching the empty state is
 an error. A run stopped at a nonempty queue is inconclusive.
-From the accompanying artifact's \texttt{checker} directory, run
+In the repository's \texttt{checker} directory, or in \texttt{anc/older}
+in the source archive, run
 \begin{verbatim}
 c++ -std=c++17 -O3 verify.cpp -o verify
 ./verify 1000000 states.txt --context
@@ -212,7 +227,7 @@ The queue empties and the sorted state file has SHA-256
 An independent enumeration in Python computes each source factor set by
 closing factors of a sufficiently long generating prefix under taking
 factors of their images. This gives all factors by induction on the
-generating prefixes: a length-$k$ factor intersects at most $k$ nonempty
+generating prefixes. A length-$k$ factor intersects at most $k$ nonempty
 images, and its parent interval can be extended to length $k$ in any
 prefix of at least that length. Conversely every inserted factor occurs
 in $b_5$. The Python implementation closes at 452,836 states with its
@@ -232,46 +247,307 @@ of smaller sum is reachable. This contradiction proves avoidance. The
 unary observation gives equality of the index.
 \end{proof}
 
+\section{A smaller descent using marked words}\label{sec:marked}
+
+We give a second proof of the upper bound in Theorem~\ref{thm:main}.
+It uses the same morphisms but a different induction. Work in finite
+prefixes $s_n=f^n(0)$ and $h(s_n)$. Since these words form increasing
+sequences of prefixes, two fixed factor occurrences in the limit are
+eventually present together at a single stage. We may therefore descend
+on the stage number. Even a decoding that preserves the lengths of
+some images is admissible.
+
+\subsection{Moving an endpoint}
+
+\begin{lemma}\label{lem:move}
+In a finite word containing $\F$, there is a witness with $|a|=1$,
+with $|c|=1$, or with different initial and different final letters
+of $a,c$.
+\end{lemma}
+\begin{proof}
+Minimize $|a|$. If $a=xa'$ and $c=xc'$ for a letter $x$ and nonempty
+$a',c'$, replace $(a,b,c,d)$ by $(a',bx,c',dx)$. The two fragments
+lose just their initial $x$. If $a=a'x$ and $c=c'x$, use
+$(a',xb,c',xd)$ instead. The two fragments lose just their final $x$.
+Both transformations preserve all remaining letters in their original
+order, contradicting minimality.
+\end{proof}
+
+In the last case of Lemma~\ref{lem:move}, put $p=\operatorname{last}(a)$
+and $q=\operatorname{first}(c)$. Over the binary alphabet write
+$\bar x=1-x$. Then $\operatorname{last}(c)=\bar p$ and
+$\operatorname{first}(a)=\bar q$. For each $u\in\{b,d\}$, the words
+$puq$ and $\bar p u\bar q$ must both occur. Indeed, both $auc$ and $cua$
+occur. There are only four choices of $(p,q)$, giving six initial
+cases including the two single-letter cases.
+
+\subsection{Whole blocks shared across all copies}
+
+Mark each symbol in $\mu(s_n)$ by its parent in $s_n$ and two flags
+indicating whether it begins or ends a block. For a variable image $u$,
+consider all its marked copies. We may freeze $u$ as a literal, or find a
+common interior made of whole blocks. In the latter case there are
+fixed unmarked words $\ell,r$ and a nonempty parent word $v$ such that
+$u=\ell\mu(v)r$ and the entire marking on $\mu(v)$ is the same at
+every copy.
+
+Here is a finite test producing these alternatives. For every nonempty
+factor of length at most $W$, compare all its markings. Take the first position
+that always starts a block and the last that always ends one. If these
+exist in order, retain the interval from the first to the last,
+inclusively, checking equality of all marks there. Otherwise freeze
+the word. For the two morphisms this gives the following data.
+The last two columns bound the discarded lengths for words of
+length exactly $W$.
+\[
+\begin{array}{lrrrrr}
+\toprule
+ \mu&W&\#\text{parent rows of length }W&
+      \#\text{frozen words}&|\ell|&|r|\\
+\midrule
+ h&10&41&56&3&3\\
+ f&3&13&7&1&1\\
+\bottomrule
+\end{array}
+\]
+The seven source exceptions are
+$0,1,2,3,10,12,30$. The parent rows are obtained by closing the
+length-$W$ factors of a prefix of length at least $W$ under taking
+length-$W$ factors of their $f$-images. The closure argument in
+Section~\ref{sec:closure} applies. It suffices to start a marked window
+at each offset of the first block of each row. Non-erasure and extension
+to the right in a longer generating prefix ensure coverage even at the
+right endpoint of $s_n$.
+
+Every width-$W$ factor has a retained interval. For longer images use the left cut
+of the first window and the right cut of the last. Two successive
+width-$W$ windows have overlapping or adjacent retained intervals,
+because the two discarded-length bounds sum to less than $W$.
+Their union thus covers the intended interior, with every mark
+determined. In this test, a final cut may coincide with the end of $u$.
+
+\subsection{Testing seams and changing states}
+
+For a live image, keep the two descriptors $(\ell,i)$ and $(j,r)$,
+where $i$ and $j$ are the first and last letters of $v$. In a local
+test $(\ell,i)$ means $\ell$ followed by a whole marked block of
+parent $i$. The other descriptor means a whole block of parent $j$
+followed by $r$. The two endpoint blocks are allowed to coincide when
+$|v|=1$. Only one endpoint of any one copy is used in a given test.
+For a frozen image there is a single descriptor, its literal word.
+The choice of descriptors for any variable is shared across both
+fragments.
+
+Consider two consecutive live occurrences, with all intervening frozen
+words and literal symbols concatenated into $s$. Test the strip
+\[
+       [j]\,r\,s\,\ell'\,[i'] ,
+\]
+where brackets indicate whole marked blocks. At an outer end omit
+the missing descriptor. Read off the parents of the unbracketed part
+at every marked block start. If there is no bracket on the left and
+the part is nonempty, also count its first parent when that part
+begins inside a block. These rules include the two possible outer
+partial blocks exactly once. If a fragment has no live variables, the
+entire literal fragment must occur.
+
+For example, $s_3=f(0123)=0123421$ contains the strip $[0]\,23\,[2]$,
+with bracketed blocks $01$ and $4$. Its gap projects to the single
+parent $1$. For the initial strip $1\,[1]$ beginning at the second
+symbol of the same word, the unbracketed symbol projects instead to
+parent $0$. It belongs to the block $01$ even though its first
+symbol lies outside the strip.
+
+For an actual realization each strip passes its test. The true
+projection of the fragment onto $s_n$ is obtained by concatenating the
+readings of the gaps with the live parent images $v$. Its position is
+the interval of all source blocks intersected by the original fragment.
+At this next level record the prescribed first and last letters of
+each $v$ as part of the state. We impose no condition on the relative
+positions of the projected fragments.
+
+Two simplifications keep the state family small.
+First, if a projected pattern contains $UU$ with $U$ a nonempty
+string of literals and variables, it suffices to exclude the
+single-fragment pattern $\word{AA}$ with no endpoint restriction.
+Indeed every image of $U$ is nonempty. Second, a literal immediately
+preceding every occurrence of a given variable may be absorbed into
+that variable and recorded as its new first letter. The same operation
+is available on the right. To check any sequence of such absorptions,
+expand the new variables with their proposed literal prefixes and
+suffixes and compare both original patterns and all new endpoint
+requirements.
+
+For reproducibility, retain the projected rows from the square problem
+and its descendants without these simplifications. For each new pair of
+rows, try the square test first. If it fails, take the variables in
+the order $\word{A},\word{B},\word{C},\word{D}$. For each, absorb
+common adjacent literal symbols one at a time until none remains,
+first on the left and then on the right. Ignore absent variables.
+None of the arguments requires a unique simplified state.
+
+\paragraph{Finite checks.}
+The reference marked words for $h$ and $f$ are $h(s_{13})$ and
+$f(s_{14})$, of lengths $2960$ and $2091$, respectively. They cover
+all tested strips of lengths at most $100$ and $44$. Indeed all nine
+source pairs occur in $s_5$, and every block $h(f^8(x))$ has length at
+least $100$, while every $f(f^9(x))$ has length at least $44$.
+Lemma~\ref{lem:cover} applies with the internal markings retained.
+
+A set of possible starting positions is stored as a bit vector. If
+$U,V$ have supports $P,Q$ and $U$ has length $d$, the support of $UV$
+is the intersection of $P$ with $Q$ shifted right by $d$. This gives
+a necessary test even on a partially assigned fragment. An empty
+support on any fully specified strip excludes all its completions.
+At a complete assignment, every possible starting position must be
+covered by a proposed reading with matching block starts and parent
+letters. If $S$ is the support of a strip and $T_z$ the positions
+admitting reading $z$, check
+\[
+                 S\cap\biggl(\bigcup_{z} T_z\biggr)=S.
+\]
+Each $T_z$ is computed from the parent letters and block boundaries
+in the reference word. We take all combinations of readings across the two rows.
+
+The following procedure generates the finite family. A shape specifies
+the subset of variables treated as live. At a given state the assignments
+in step 3 are to descriptors from finite lists.
+\begin{enumerate}
+\item Start the source queue with the unrestricted square problem.
+Process this queue to exhaustion, recording each distinct source state.
+\item Process the six binary cases, adding their new source states to
+the same queue. Process every subsequent new source state once.
+\item To process any case, check all shapes. For each shape fill the
+descriptor slots in any fixed order, rejecting assignments with empty
+support on a specified subinterval. At every complete assignment take
+all combinations of the gap readings just described.
+\item For each combination, check the proposed reduction to a source
+state. For a square, check two consecutive copies of the same nonempty
+pattern in one row. Otherwise compare both expanded rows and their
+endpoint requirements. Check that each accepted index belongs to the
+recorded family.
+\end{enumerate}
+For verification the queue can be replaced by its final list. Checking
+every item of that list and the six initial cases directly proves
+closure. Reachability of every listed state is unnecessary.
+
+The counts of assignments and readings below include repeated outcomes.
+A shape is counted once per state, even when a descriptor domain is empty. A complete assignment
+is counted when all strip tests pass. Its readings are all combinations
+of parent words on the two rows, or on the single row for the square
+problem.
+\[
+\begin{array}{lrrrr}
+\toprule
+ &\#\text{states}&\#\text{shapes}&\#\text{complete assignments}
+       &\#\text{readings}\\
+\midrule
+ \text{binary} & 6 & 96 & 3077 & 6072\\
+ \text{source} & 2873 & 45\,968 & 4156 & 6228\\
+\bottomrule
+\end{array}
+\]
+Among these $12\,300$ readings there are $9836$ distinct projected
+patterns with their endpoint colors, before the two simplifications.
+A separate program obtains the same counts by searching for actual
+substrings of the marked tapes and checking the parent letters at each
+hit. For instance, the source strip $3\,[0]$ at offset ten of $s_{15}$
+starts inside the block $23$. Its gap reads $1$, whereas counting only
+block starts would give $\eps$.
+
+The square problem closes on $77$ source states. The six initial
+binary cases produce $577$ further source states directly. Completing
+their source descent adds $2219$ more, for a total of $2873$ including
+the square problem. Every state has a fragment of at least two symbols
+and so is impossible in $s_0=0$. The finite check at each source state
+shows that a realization in $s_{n+1}$ implies a realization in $s_n$
+of some state in the same family. Induction excludes them all. The
+binary checks then exclude each of the six initial cases in every
+$h(s_n)$, proving Theorem~\ref{thm:main} again.
+
 \section{A local obstruction and a reflected construction}
-The binary solution must contain short runs. More precisely, every
-length-50 binary word either contains $000$ or $111$, or contains both
-fragments of $\F$ under a single substitution. A finite tree proves
-the assertion. Start at the empty word and branch on each next bit.
-Close a branch as soon as either forbidden triple or a witnessed formula
-occurs. A new formula occurrence must have at least one of its two
-fragments ending at the last bit. Enumerating all positive image lengths
-and testing the counterpart with the same images covers both choices.
-There are two surviving words of length 49 up to complement, and no
-survivor of length 50. For sharpness, one survivor is
+
+\begin{proposition}\label{prop:local}
+Every binary word of length $50$ avoiding $\F$ contains $000$ or $111$.
+The length $50$ is best possible.
+\end{proposition}
+\begin{proof}
+Start at the empty word and branch on each next bit. Close a branch
+as soon as a constant triple or a witnessed formula occurs. In looking
+for a new occurrence it suffices to consider substitutions for which
+one fragment ends at the newly appended bit. Enumerating positive image
+lengths and testing the counterpart with the same images covers
+both choices.
+
+The resulting tree has $21\,415$ branch nodes, $8774$ leaves labeled
+by a final triple and $12\,642$ leaves labeled by an occurrence. The
+certificate for an occurrence gives two starting positions and four
+positive lengths. The first position and the lengths determine all four
+images, so each such leaf admits a direct check by two exact string
+comparisons. Both extensions of every branch node are covered. There
+are two surviving words of length $49$ up to complementation and no
+survivor of length $50$.
+
+One survivor is
 \begin{center}\small\ttfamily
 0010011001011001100110101001001100101100110110100
 \end{center}
-The supplied Lean certificate checks the universal length-50 assertion.
+A direct test of all $225\,170$ choices of a first position and four
+positive image lengths that fit gives $890$ matches of the first
+fragment, none with a matching second fragment. Appending $0$ creates
+a constant triple. Appending $1$ produces an occurrence at zero-based
+offsets $37$ and $40$ with images $1,00,1,10$, respectively. The
+displayed word and its prefixes establish sharpness.
+\end{proof}
 
-There is a second binary coding with the same avoidance property.
+\newpage
+\begin{proposition}
+The binary morphism $h'$ with images $0000,1101,1100,01,1011$ in
+alphabet order also gives a word $h'(b_5)$ avoiding $\F$.
+\end{proposition}
+\begin{proof}
 Let $\pi$ exchange 3 and 4 and fix the other source letters. Write
-$\theta(u)=\pi(u^{R})$, where $R$ reverses a word. For $g=f^3$ the five
-images are $0123421,0423,01,0421,0123$. Checking each letter gives
-$g(x)0=0\theta(g(\pi(x)))$, hence
-$g(u)0=0\theta(g(\theta(u)))$ by concatenation.
-Starting with $P=0$, the operation $P\mapsto g(P)0$ gives arbitrarily
-long prefixes of $b_5$ fixed by $\theta$: every $g$-image begins in 0.
-Thus its factor language is invariant under $\theta$. The code
-$h'(x)=h(\pi(x))^R$ has images $0000,1101,1100,01,1011$.
-Its binary factor language is the reflection of that of $w$. Reversing
-the four variable images interchanges the two fragment requirements,
-so $h'(b_5)$ also avoids $\F$.
+$\theta(u)=\pi(u^{R})$, where $R$ reverses a word. For $g=f^3$ the
+five images are $0123421,0423,01,0421,0123$. Checking each letter
+gives $g(x)0=0\theta(g(\pi(x)))$, hence
+$g(u)0=0\theta(g(\theta(u)))$ by concatenation. If $\theta(u)=u$,
+this says exactly that $\theta(g(u)0)=g(u)0$.
 
-\paragraph{Verification scope.}
-Lean 4.19.0 checks the shared-substitution semantics, the reduction
-from occurrences in either coded limit to occurrences in a common
-finite iterate, and a well-founded descent principle for realized states.
-It also checks the local length-50 obstruction. The concrete graph
-closure and its application to this word are computer-assisted steps
-implemented outside Lean. The main theorem currently has no end-to-end
-Lean proof. The archive identifies the imports, commands and axiom audits.
+Starting at $P=0$, iterate $P\mapsto g(P)0$. The result stays a prefix
+of $b_5=g(b_5)$ since every $g$-image begins in $0$. The lengths tend
+to infinity and each prefix is fixed by $\theta$. Reflecting any
+occurrence inside such a prefix proves invariance of the source factor
+language under $\theta$.
 
-Lean 4 verified supporting lemmas and the length-50 obstruction; the main theorem's finite-state computation was checked separately in Python and C++.
+Now $h'(x)=h(\pi(x))^R$. Take a finite source factor covering a desired
+binary interval, reflect the entire factor and then restrict to the
+reflected interval. This works also for intervals beginning or ending
+inside blocks. Thus the factor language of $h'(b_5)$ is the reversal of
+that of $w$. Reversing all four variable images interchanges the two
+fragment requirements. An occurrence in $h'(b_5)$ would therefore
+contradict Theorem~\ref{thm:main}.
+\end{proof}
+
+\paragraph{Verification.}
+The Lean 4.19.0 proof of Theorem~\ref{thm:main} follows the marked
+descent in Section~\ref{sec:marked}. For the explicit witness,
+\texttt{firstCandidate\_avoids} proves that no single substitution
+realizes both fragments in $h(b_5)$. The result
+\texttt{ochem\_rosenfeld\_index\_two} gives the full classification
+for every natural number $k$. An infinite avoiding word on an alphabet
+of size $k$ exists if and only if $k\ge 2$.
+The kernel checks that the cases exhaust all possibilities and that
+each transition used in the descent is valid. The search order and
+candidate transitions may be generated independently.
+
+For the formal proof, run \texttt{sh check-index.sh} in
+\texttt{anc/lean} of the source archive. The script builds the modules,
+replays the local declarations and audits the transitive dependencies
+of the main theorems. The audit permits only propositional
+extensionality, classical choice and quotient soundness. The C++ and
+Python enumerations of Section~\ref{sec:closure}, the direct check of
+the marked tapes and Proposition~\ref{prop:local} are separate from
+this formal proof.
 
 \begin{thebibliography}{9}
 \bibitem{cassaigne} J. Cassaigne, An algorithm to test if a given circular
@@ -280,9 +556,14 @@ HD0L-language avoids a pattern, \emph{IFIP Congress}, vol.~1 (1994),
 \bibitem{or} P. Ochem and M. Rosenfeld, Avoidability of palindrome
 patterns, \emph{Electron. J. Combin.} \textbf{28} (2021), no.~1, P1.4.
 \href{https://doi.org/10.37236/9593}{doi:10.37236/9593}.
-\bibitem{hughes} T. B. Hughes, The transitive tournament on five letters
-can be dodged, \emph{Math Discoveries}, 2026.
+\bibitem{hughes} T. B. Hughes, The transitive tournament on five
+vertices is 2-avoidable: $xyx$-avoidability of $\mathrm{TT}_5$,
+preprint, \emph{Math Discoveries}, \href{https://mathdiscoveries.org/static/papers/transitive-tournament-five/2026-12-21-v6/transitive-tournament-five-2026-12-21-v6-paper.pdf}{edition 6} (2026).
 \href{https://mathdiscoveries.org/results/transitive-tournament-five}{Project report and verification materials}.
+\bibitem{prior} N. Abdul-Hadi, Binary avoidability of
+$\word{ABCDADC.CDADCBA}$, \href{https://hexagonmath.org/2612.04886v1}{Hexagon 2612.04886v1},
+20 December 2026. The preprint lists the associated record
+\href{https://doi.org/10.5281/zenodo.25297595}{Zenodo 25297595}.
 \bibitem{artifact} N. Abdul-Hadi, Binary avoidability of
 $\word{ABCDADC.CDADCBA}$, accompanying programs, certificates and Lean
 sources (2026).
