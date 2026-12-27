@@ -8,7 +8,7 @@ import struct
 
 from audit_rows import read
 from centered import minority, table
-from locations import colors, check, get_four
+from locations import colors, check, get_four, catalog
 from rows import SUMS, FULL, mask, expand
 from runtime import digest, where, run
 
@@ -166,10 +166,42 @@ def verify(full=False, trial=False, workers=1):
     print('four centers', sorted(hist.items()), flush=True)
 
 
+def verify_three(full=False, trial=False, workers=1):
+    refs = json.loads((where/'three-lifts.json').read_bytes())
+    assert [v[:3] for v in refs] == [
+        [0, 0, 106286], [0, 1, 105773], [1, 0, 105876], [1, 1, 105515]]
+    assert [v[5] for v in refs] == [
+        [437131360224, 61254298, 257046736, 1504],
+        [435021502032, 60950870, 255792402, 1535],
+        [435445118784, 61018848, 256029168, 1584],
+        [433960403760, 60817932, 255202208, 1489]]
+    hist = Counter()
+    for ref in refs:
+        hist.update(terminal(ref, []))
+        if trial:
+            smoke(ref)
+    assert sum(hist.values()) == 6112 and min(hist) == 252
+    print('three centers on one side', sorted(hist.items()), flush=True)
+    if full:
+        found = set()
+        for k, s, values in catalog(True, False, workers):
+            if s is None:
+                continue
+            assert (k, s) not in found
+            check_group(refs[2*k+s], values, workers)
+            found.add((k, s))
+            print('Both searches checked', k, s, len(values), flush=True)
+        assert len(found) == len(refs)
+
+
 if __name__ == '__main__':
     p = argparse.ArgumentParser()
     p.add_argument('--full', action='store_true')
     p.add_argument('--smoke', action='store_true')
+    p.add_argument('--three', action='store_true', help='test the additional three-center cases')
     p.add_argument('--workers', type=int, default=1)
     a = p.parse_args()
-    verify(a.full, a.smoke, a.workers)
+    if a.three:
+        verify_three(a.full, a.smoke, a.workers)
+    else:
+        verify(a.full, a.smoke, a.workers)

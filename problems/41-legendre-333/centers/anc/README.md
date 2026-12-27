@@ -177,6 +177,32 @@ terminal pairs. Each such pair gives the centers, the number of
 failed nonzero lags and eighteen masks. Here bit $j$ indicates a
 negative sign in column $j$ after the shift.
 
+### Three centers on one side, with the other side unrestricted
+
+After removing cases already checked in the four-center search,
+423,450 center vectors remain. The two sign searches agree on
+244,041,948 lists of third moments. Restoring their signs gives
+1,024,070,514 assignments. Of these, 6,112 pass all shifts divisible by
+nine. Independent checks on every one of the 332 nonzero shifts
+give at least 252 failures per pair.
+
+Run the following commands for the additional cases.
+
+```sh
+python3 -B assignments.py --three
+python3 -B assignments.py --three --smoke
+python3 -B assignments.py --three --full --workers 2
+```
+
+The first command checks all 6,112 terminal pairs from
+`three-lifts.json` against both lag calculations. The format follows
+`four-lifts.json`, with side 0 for the first word and 1 for its partner.
+The second command also exercises both search programs on a sample
+from every list. The third recomputes the locations, checks the
+overlap and reruns both sign searches on every additional case.
+To reproduce the result with the stated unrestricted partner, include
+the four-center and centered calculations above.
+
 ## Allowing the 180 exceptional rows
 
 The one-word criterion also holds with the requirement on eight row
