@@ -96,6 +96,18 @@ coordinate zero, and survivors at all lags. They are followed by
 give 4,082,175,468 assignments and 11,109,082 pairs with the
 required integer row sums. None passes at first coordinate zero.
 
+The next case allows **one exception** among the 27 pairs of
+opposite orbits. At that one place the minority positions stay
+fixed on one half and rotate on the other. The corresponding
+supports of $o$ and $e$ have exactly one common position.
+Run `python3 -B opposite.py --single` for these sign tests, or
+combine the two flags `--lifts --single` for both cases.
+The `single` entries have the same format as `opposite`.
+Both computations give 11,264 slopes, 3,716 compatible with a
+short profile and 40,004 consistent systems. Of 17,776,347,156
+assignments, 74,739,742 give the required row sums. Each of
+these pairs of actual sign words fails a shift divisible by nine.
+
 The all-zero slopes give the common multiplier 10, a separate
 case. These computations also leave non-affine changes, more
 general arrangements of slopes and unrestricted projections

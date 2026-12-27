@@ -54,9 +54,13 @@ words by adjusting only the counts on entirely blank groups.
 
 A [separate sign search](rotate/anc/README.md) allows step counts to
 vary across the column cycles, under extra assumptions on the sums of
-the triples. Its two programs agree on all 11,109,082 sign pairs in
-the test with opposite cycles described there. Each fails at least
-one shift divisible by nine.
+the triples. Two independent checks agree on 11,109,082 sign pairs when
+opposite column cycles both move or both stay fixed, with some moving
+in opposite directions. Allowing exactly
+one exception to that rule gives another 74,739,742 sign pairs.
+Each pair in these two lists fails at least one shift divisible by
+nine. The [search conditions](rotate/anc/README.md) specify the
+projections and the step counts used in each list.
 
 ## An equivalent Hadamard problem
 

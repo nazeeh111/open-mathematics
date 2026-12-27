@@ -136,20 +136,20 @@ def check_report(doc):
             assert len(v) == 5 and 2*v[1]+4*v[2] == v[3] and len(v[4]) == 64
         assert not b[1] and a[0] == sum(x*((1+3**j)//2) for j, x in enumerate(dims))
     for mode, key in enumerate(('opposite', 'single')):
-        if key not in doc:
-            continue
         assert len(doc[key]) == 9
         for k, q in enumerate(doc[key]):
             assert len(q) == 63 and min(q) == 0 and q[0] == stats[k][mode][3]
             assert q[6:8] == [0, 0] and q[3] == sum(q[8:])
             assert q[4] == sum(x*3**j for j, x in enumerate(q[8:]))
     assert add(doc['opposite'])[:8] == [1322, 612, 12152, 9692, 4082175468, 11109082, 0, 0]
+    assert add(doc['single'])[:8] == [11264, 3716, 40004, 40004, 17776347156, 74739742, 0, 0]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--all-tables', action='store_true', help='test all slope lists')
     parser.add_argument('--lifts', action='store_true', help='test the opposite-slope sign lifts too')
+    parser.add_argument('--single', action='store_true', help='lift slopes with one unmatched rotation')
     parser.add_argument('--workers', type=int, default=1)
     args = parser.parse_args()
     expected = json.loads((where/'opposite.json').read_bytes())
@@ -170,9 +170,13 @@ def main():
             z = compare(k, src, a, c, 0, s[0][3])
             assert z == expected['opposite'][k]
             print('Checked opposite lifts', k, z[:8], flush=True)
+        if args.single:
+            z = compare(k, src, b, c, 1, s[1][3])
+            assert z == expected['single'][k]
+            print('Checked single exceptions', k, z[:8], flush=True)
 
     with ThreadPoolExecutor(args.workers) as ex:
-        list(ex.map(check, range(9) if args.all_tables or args.lifts else (1,)))
+        list(ex.map(check, range(9) if args.all_tables or args.lifts or args.single else (1,)))
 
 
 if __name__ == '__main__':
