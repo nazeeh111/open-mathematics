@@ -9,6 +9,19 @@ $$
 \frac{1}{400T}\sqrt{\frac{k}{(T+1)(T+1-k)}} .
 $$
 
+### Start with two slots
+
+Imagine seeing four offers in order. You know how the offers are distributed. You must decide on the spot whether to keep each one, and you can keep at most two. Compare your **expected total** with the expected sum of the best two offers seen in hindsight.
+
+* With four offers, one rule based on ranks earns **more than 90%** for every eligible distribution.
+* With five offers, the values $0,5,7,35$ with probabilities $8/20,7/20,4/20,1/20$ bring even the optimal rule **below 90%**.
+
+This already compares two worst-case guarantees. If you keep one law fixed, the ratio can go the other way. [Work through the example](adaptive-mesh/#a-four-draw-policy) or [check the fractions](adaptive-mesh/anc/example.py).
+
+### What Lean checks
+
+The proofs now cover every horizon for $k\le4$ and for $k\ge1500$. They also cover every capacity when the longer horizon is at least 24,245. The [new proof](adaptive-mesh/mesh.pdf) removes 1,422,253 pairs from the previous formal reduction. For [11,321,285 pairs](adaptive-mesh/review.md) the general argument still uses the [two exact computations](uniform-lower-bound/) outside Lean. The stronger constant $1/400$ above has its own [formal range](uniform-lower-bound/review.md).
+
 ### How the comparison works
 
 Put $N=T+1$, $M=N-k$, $D=\sqrt{kM/N}$ and $r=v_{k,N}$. For $M\ge2$ fix the [calibrated longer policy](threshold-duality/). Write $C=k(1-r)$ and let $Z$ be the expected residual deletion cost at forced selections. The [transfer in Section 2](uniform-lower-bound/reach.pdf) keeps one conditional deletion probability for both continuations at each decision history. With $V$ the optimal online reward and $P$ the expected sum of the best $k$ draws, it gives, for **every** shorter law $F$ of mean $\mu$,
@@ -32,6 +45,8 @@ For every capacity the all-horizon infimum equals the limit $\beta_k$, and
 $$
 v_{k,T}>\beta_k+\frac{\sqrt{k}}{200T(1+\sqrt{1-k/(T+1)})}.
 $$
+
+For a fixed number $k$ of selections, the [minimum support size](list-length/list.pdf) of a law whose $n$-draw ratio beats $v_{k,n-1}$ has order $n$. Uniform lists sampled with replacement require order $n^2$ entries for every fixed $k\ge2$, and asymptotically $\beta_1 n^3$ for one selection. [Lean](list-length/anc/Check.lean) proves sufficiency of every length $L\ge12n^2$ for two choices at every horizon. At a **fixed** horizon the list-length comparison behaves differently. With one selection the infimum decreases strictly from length two. For $2\le k<n$ it increases from $L$ to $L+1$ for infinitely many $L$. [Exact example](list-length/verified/example.txt) · [LaTeX](list-length/list.tex) · [Source archive](list-length/arxiv.tar.gz) · [Verification](list-length/review.md)
 
 For $n>k$ the [finite-witness theorem](bounded-witnesses/height.pdf) gives an ordinary law with at most $k(n-k)+2$ reward values and optimal ratio strictly below $v_{k,n-1}$. At fixed $k$ the infimum of sufficient caps on the maximum reward relative to the mean has order $n^{1+2/k}$. For two choices [Lean](bounded-witnesses/anc/Check.lean) verifies sufficiency of $7n^2$ at every horizon. [Two-sided certificates](bounded-witnesses/verified/witness.txt) locate 41 critical caps to within $10^{-20}$. With two selections in 42 draws, 178 is the least sufficient integer cap. The [uniform lists](bounded-witnesses/verified/lists.txt) use integer rewards. Section 8 constructs a list and a policy certifying each adjacent comparison in time polynomial in $n$. [LaTeX](bounded-witnesses/height.tex) · [Source archive](bounded-witnesses/arxiv.tar.gz) · [Verification](bounded-witnesses/review.md)
 

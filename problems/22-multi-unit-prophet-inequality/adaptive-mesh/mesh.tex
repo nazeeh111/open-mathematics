@@ -1,0 +1,1176 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={Nazeeh Abdul-Hadi},
+ pdftitle={A Poisson binomial comparison for shortening i.i.d. prophet policies}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ComplexField}{\mathbb C}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\BetaLaw}{\operatorname{Beta}}
+\newcommand{\replay}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/5160f76f9ea6449d51deba2872c3631acfafd840/problems/22-multi-unit-prophet-inequality/#1}{#2}}
+
+\title[A Poisson binomial comparison for prophet policies]{A Poisson binomial comparison for shortening i.i.d.\ prophet policies}
+\author{Nazeeh Abdul-Hadi}
+\date{December 27, 2026}
+\subjclass[2020]{60G40, 60E15, 62L15, 68V15}
+\keywords{Prophet inequality, optimal stopping, Poisson binomial distribution,
+real zeros, convex interpolation, formal verification}
+
+\begin{document}
+\begin{abstract}
+Let $v_{k,n}$ be the worst-case ratio of optimal online reward
+to expected top-$k$ sum for $n$ independent draws from a known
+nonnegative law of finite positive mean. Our comparison of consecutive
+horizons uses an upper bound on the cost of deleting one rejection
+from a policy. Under a cap on the selection probabilities, the
+generating polynomial of the exact count can have nonreal zeros.
+We construct a Poisson binomial law whose expected positive parts
+bound this cost from above. Its generating polynomial is obtained
+by interpolation on a mesh determined by the two possible
+transitions. A variance estimate then gives a proof in Lean~4
+of $v_{k,n+1}<v_{k,n}$ for every $n\ge k\ge1500$. This removes
+$1\,422\,253$ pairs from an earlier finite reduction of the formal
+verification problem without using tables of deletion costs in
+the newly covered range. We also determine the leading variance
+of the interpolated count uniformly in the cap and prove a finite
+obstruction to extending this method to many more draws than slots.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+A decision maker sees $n$ independent draws from a known law $F$ on
+$[0,\infty)$, of mean $\mu$ with $0<\mu<\infty$. At each draw the
+decision maker must either keep it or pass it up. A total of at most
+$k$ draws may be kept. A prophet who sees the whole sequence can take
+the $k$ largest. Let $V_{k,n}(F)$ be the supremum of expected rewards
+over measurable online policies, allowing independent private
+randomization, and let $P_{k,n}(F)$ be the expected sum taken by the
+prophet. The best guarantee over all such laws is
+\[
+ v_{k,n}=\inf_F\frac{V_{k,n}(F)}{P_{k,n}(F)} .
+\]
+The question in ORd\H{o}s~58, contributed by Ma~\cite{ordos}, is
+whether this guarantee can increase when one more draw is available.
+The infimum is taken separately at each horizon.
+
+Throughout we write
+\[
+ N=n+1,\qquad M=N-k,\qquad D=\sqrt{kM/N},\qquad 1\le k\le n .
+\]
+A policy that fills its slots at the longer horizon makes $k$
+selections and $M$ rejections. The shorter problem has the same
+number of slots and one fewer rejection. The following is our
+application.
+
+\begin{theorem}\label{main}
+For all integers $n\ge k\ge1500$,
+\begin{equation}\label{gap}
+ v_{k,n}-v_{k,n+1}>
+ \frac1{10\,000n}\sqrt{\frac{k}{(n+1)(n+1-k)}} .
+\end{equation}
+\end{theorem}
+
+The contribution of Theorem~\ref{main} is the method of proof and
+its formal verification. An earlier computer-assisted argument
+\cite{all,reach} gives a stronger bound for all $1\le k\le n$,
+with $400$ in place of $10\,000$. Two cost estimates there depend
+on computations outside Lean. The present proof avoids both.
+It uses the calibrated comparison in~\cite{dual,all}, a loss estimate
+in~\cite{moment}, and earlier results covering the ends of the
+parameter range.
+
+\subsection{The probabilistic bound}
+
+Deleting a rejection may have a cost. If the rejection has yet to
+be deleted when the longer policy must take every remaining draw,
+there is one fewer draw to take. The quantity $Z$ below is $M$
+times the probability of this event in the deletion procedure.
+The conditional probability that a deletion is still due, multiplied
+by $M$, is the real state $y$. Section~\ref{sec:comparison} gives
+the transitions. Each visit where both choices remain has a
+conditional selection probability $\alpha$.
+
+\begin{theorem}\label{cost}
+Suppose $M\ge13$ and $0<q<1$. For every finite decision tree with
+the transitions in~\eqref{update}, including clipping, starting at
+$y=M$ with $M$ rejections left, if $\alpha\le1-q$ at every interior
+visit, then
+\begin{equation}\label{upper}
+ Z\le 0.399
+ \sqrt{\frac{7M}{54}\left(1-q+\frac{q^2}{4}\right)+q}.
+\end{equation}
+There is no restriction on the number of selections.
+\end{theorem}
+
+All terminating decimals used in bounds are exact rationals.
+For comparison, ignoring the cap gives $0.399\sqrt{7M/54}$
+by~\cite[Theorem~8.1]{coins}. The factor $1-q+q^2/4$ in the
+leading variance term is strictly below one. The additional $q$
+under the square root covers two endpoint errors.
+
+Our construction gives more than a bound at the initial state.
+For each $0\le y<M$ we build a random variable $Y_y$ of mean $y$,
+distributed as a finite sum of independent Bernoulli variables.
+For every integer $b\ge0$, the function
+\[
+ A_b(y)=\E(Y_y-b)_+,\qquad x_+=\max\{x,0\},
+\]
+bounds the expected cost from state $y$ with $b$ rejections left.
+One law works for all $b$. The first rejection from $M$ takes the
+state to $M-1$, so the final estimate uses $Y_{M-1}$ at its
+integer mean.
+
+There is a cost to interpolating. Section~\ref{sec:floor}
+determines its leading term and proves that the exact interpolated
+bound is too large to pay for a deletion whenever $M\ge600k$.
+This explains why simply refining the estimate in Theorem~\ref{cost}
+cannot settle the remaining formal cases.
+
+\subsection{Prior work}
+
+Jiang, Ma and Zhang~\cite{jmz} give a finite program for the
+multiple-choice problem and ask whether the infimum over horizons
+equals the limiting ratio. Fang~\cite[p.~2]{fang} proves the
+comparison with the limit for two choices and distinguishes the
+adjacent question. The latter has a separate formal proof for two
+choices~\cite{two}. The general comparison of~\cite{all,reach}
+uses a calibrated longer policy against every shorter law.
+The signed Gaussian estimate in~\cite{skew} proves~\eqref{gap}
+when $D\ge25$ and reduces the remaining formal problem to
+$12\,743\,538$ pairs. We use its estimate for $D\ge25$ and
+supply a new argument when $D<25$ and $k$ is large.
+
+For the unrestricted deletion problem, the counting polynomials
+of~\cite{coins} have real zeros on a sequence of finer and finer
+grids. With a fixed cap one can still represent the exact value
+for unlimited selections by expected positive parts of a count.
+Its generating polynomial can have a nonreal zero even at the
+initial state, as shown in~\cite{lines} for $M=20$ and cap $0.03$.
+The present construction retains real zeros by allowing an upper
+bound in the cost comparison. With this mesh, a
+decision at the cap moves from one knot to the preceding knot
+on a selection. A rejection usually leads into the interior of
+an earlier cell. Controlling the interpolation there is essential.
+
+The real-zero argument is related to the ordered predecessor
+recurrence of Ahlberg and Alexandersson~\cite[Lemma~42]{aa}.
+That recurrence uses a single earlier polynomial. Here the
+predecessor may be a convex combination of two neighboring ones.
+We prove a sector condition for every point of a cell, including
+pairs of points in the same cell. The factorization as a Poisson
+binomial law then follows by the classical argument reviewed
+in~\cite{tt}.
+
+\section{A comparison one can check by hand}\label{sec:example}
+
+The following small example illustrates why the two infima matter.
+With two choices and the uniform law on $\{0,1,2\}$ the ratio
+\emph{increases} from $117/125$ at four draws to $16/17$ at five,
+as observed in~\cite{coins}. Yet the two worst-case ratios lie on
+opposite sides of $90\%$ in the other order.
+
+\begin{proposition}\label{example}
+The two-choice guarantees satisfy
+\[
+ v_{2,5}\le\frac{3\,850\,540}{4\,283\,449}<\frac9{10}<v_{2,4}.
+\]
+\end{proposition}
+\begin{proof}
+For the upper bound at five draws, take a law giving the values
+$0,5,7,35$ with probabilities $8/20,7/20,4/20,1/20$.
+Fix this law and omit $F$ from the notation. With $j$ slots and
+$i$ draws remaining, the optimal decision gives
+\[
+ V_{j,i}=\E\max\{V_{j,i-1},X+V_{j-1,i-1}\}
+ \qquad(i,j\ge1),
+\]
+starting at $V_{0,i}=V_{j,0}=0$. To compute the prophet value
+write $B_n(x)=\E\min\{2,\Bin(n,x)\}$. Above any level exceeded
+with probability $x$, the prophet takes this many draws on average.
+The four-value law therefore gives
+\[
+ P_{2,5}=5B_5(12/20)+2B_5(5/20)+28B_5(1/20).
+\]
+For the uniform law on $\{0,1,2\}$ the corresponding sum is
+$B_n(2/3)+B_n(1/3)$. Evaluating $B_n(x)=2-2(1-x)^n-nx(1-x)^{n-1}$ and the online
+recursion yields the following values.
+\[
+\begin{array}{lrrr}
+\toprule
+\text{Law} & n & V_{2,n} & P_{2,n}\\
+\midrule
+\text{Uniform on }\{0,1,2\} & 4 & 26/9 & 250/81\\
+\text{Uniform on }\{0,1,2\} & 5 & 256/81 & 272/81\\
+\text{Four values above} & 5 & 1\,347\,689/80\,000 & 29\,984\,143/1\,600\,000\\
+\bottomrule
+\end{array}
+\]
+Dividing the two entries in the last row proves the first
+inequality of the proposition. A single law suffices for this
+upper bound because $v_{2,5}$ is an infimum.
+
+For the lower bound at four draws we need a policy that works for
+every law. Given a draw $X$, use the rank
+$1-F(X)+U(F(X)-F(X^-))$, where $F$ also denotes the distribution
+function and $U$ is a fresh independent uniform variable on $[0,1]$.
+This splits ties uniformly, so each rank is uniform and smaller
+ranks represent larger values. Accept a draw if its rank is at most
+the cutoff in its cell.
+\[
+\begin{array}{lcc}
+\toprule
+ & 2\text{ rejections} & 1\text{ rejection}\\
+\midrule
+ 2\text{ slots} & a=1/2 & c=5/8\\
+ 1\text{ slot} & b=3/20 & d=5/16\\
+\bottomrule
+\end{array}
+\]
+Take every remaining draw once the rejections run out. The probability
+of visiting the bottom right cell and the expected number of forced
+draws are, respectively,
+\[
+ w=a(1-b)+(1-a)c=\frac{59}{80},\qquad
+ f=2(1-a)(1-c)+w(1-d)=\frac{1129}{1280}.
+\]
+Both ways of reaching the bottom right cell contribute to $w$.
+
+Consider any reward level. Write $x$ for the probability of exceeding
+it. On a visit with cutoff $s$, the probability of both exceeding
+the level and being accepted is $\min\{s,x\}$. Thus the expected
+numbers taken above this level by the policy and the prophet are
+\begin{align*}
+ H(x)&=\min\{a,x\}+a\min\{b,x\}+(1-a)\min\{c,x\}\\
+     &\hspace{4em}{}+w\min\{d,x\}+fx,\\
+ B(x)&=\E\min\{2,\Bin(4,x)\}=4x-4x^3+2x^4 .
+\end{align*}
+The function $H$ is affine between successive breakpoints. Since
+$B''(x)=-24x(1-x)\le0$, the tangent at any $t$ is an upper bound
+for $B$. We check $H\ge0.9B$ on each interval by evaluating
+\[
+ H(x)-0.9\{B(t)+(x-t)B'(t)\}
+\]
+at the two endpoints. The last two columns record these differences.
+\[
+\begin{array}{cccc}
+\toprule
+\text{Interval} & t & \text{Left} & \text{Right}\\
+\midrule
+{[0,b]}&0&0&3/1024\\
+{[b,d]}&2/9&32561/6220800&4903/4976640\\
+{[d,a]}&7/18&14887/4976640&917/622080\\
+{[a,c]}&3/5&12039/1600000&140021/6400000\\
+{[c,1]}&2/3&197/10240&0\\
+\bottomrule
+\end{array}
+\]
+The affine difference is nonnegative in every interval and
+strictly positive in its interior. The only zero entries occur at
+$x=0,1$, and $H(1)=B(1)=2$. Thus $H(x)/B(x)>0.9$ for $x>0$.
+The ratio extends continuously to zero with value
+$(2+w+f)/4=4633/5120>0.9$. Its minimum on $[0,1]$ therefore
+exceeds $0.9$. Integrating over levels gives this same guarantee
+for every law, since the policy is independent of the level.
+\end{proof}
+
+The file \texttt{anc/example.py} checks both sides of this example.
+We now turn to arbitrary horizons. The next argument starts with
+the longer infimum, so we need no explicit test law.
+
+\section{The comparison on a single tree}\label{sec:comparison}
+
+Take $M\ge2$. Write $r=v_{k,N}$ and $C=k(1-r)$. Define two
+functions on the possible states by
+\[
+ f(w)=(M-1)(w/M)^{M/(M-1)},\qquad g(w)=1+f(w)-w .
+\]
+Since $f'(w)=(w/M)^{1/(M-1)}$ increases from zero to one,
+$f$ is increasing and convex on $[0,M]$. Also $g$ decreases
+from one to zero and stays positive on $[0,M)$.
+
+At any point in the decision tree, let $b$ be the number of
+rejections still available. A node is interior if $b>0$ and at
+least one slot remains. At an interior node a selection has
+probability $\alpha\in(0,1)$ and a rejection has probability
+$\eta=1-\alpha$. A selection uses a slot. A rejection decreases
+$b$ by one. The process starts with $k$ slots, $b=M$ and $y=M$.
+If $y\ge\eta$, solve for the two successor states $w,z$ by
+\begin{equation}\label{update}
+ y=\alpha w+\eta(1+z)=w+\eta g(w),\qquad z=f(w).
+\end{equation}
+The right side as a function of $w$ increases strictly from $\eta$
+to $M$. Use $w$ on selection and $z$ on rejection. At $y<\eta$
+put both states equal to zero, a rule called clipping.
+When $b=0$ the terminal cost is $y$. When the slots run out
+first, it is zero. Denote its expectation by $Z$.
+
+\begin{proposition}[Inputs from the calibrated comparison]\label{cal}
+For $M\ge2$ there is one tree as above and a number $p_*\in(0,1)$
+such that
+\begin{align}
+ \alpha&\le p_* \quad\text{at every interior visit},\notag\\
+ C&=Mr\,\PP\{\Bin(N,p_*)<k\},\label{cap}\\
+ M V_{k,n}(F)&\ge MrP_{k,n}(F)+\mu(C-Z)
+       \quad\text{for every eligible }F.\label{transfer}
+\end{align}
+For $k,M\ge4$, put $d=D/M$ and $e=D/k$. Then $C>D c(d,e)$,
+where
+\begin{equation}\label{loss}
+ c(d,e)=0.15265+0.1175e-0.015e^2-0.10de-0.103d^2 .
+\end{equation}
+\end{proposition}
+
+The calibration and transfer are given in~\cite[Section~2]{all}
+and~\cite[Proposition~2.1]{reach}, using the threshold dual
+of~\cite{dual}. The loss estimate is~\cite[Theorem~1.1]{moment}.
+We explain how the same policy can be used throughout.
+
+The tree specifies decisions by uniform ranks. At each live visit,
+meaning one with a slot left, the calibration assigns a random label
+$P\in[0,1]$. Pooling these label laws with the visit probabilities
+gives the measure $Nr\,\BetaLaw(k,M)$. Interior labels have
+conditional mean $\alpha$ and lie below $p_*$. In the forced suffix
+they lie above $p_*$, with equality allowed on either side.
+The expected sum of $1-P$ on the forced suffix is $C$, since the
+total expected sum of labels is $kr$ and the actual number selected
+is $k$. Weighting the upper part of the beta law by $1-P$ gives
+$Mr$ times the upper tail of $\BetaLaw(k,M+1)$, which is~\eqref{cap}.
+
+To shorten the policy, keep track of whether one deletion is still
+due. Conditional on the decision history its probability is $y/M$.
+At an unclipped visit the following table gives joint masses
+multiplied by $M$.
+\[
+\begin{array}{lccc}
+\toprule
+ &\text{Select}&\text{Reject}&\text{Delete}\\
+\midrule
+\text{Deletion due}&\alpha w&\eta z&\eta\\
+\text{Deletion made}&\alpha(M-w)&\eta(M-1-z)&0\\
+\bottomrule
+\end{array}
+\]
+A deletion counts as a virtual rejection and consumes no real draw.
+Choose whether to delete before the next real observation. On a
+real observation accept the highest rewards of the prescribed
+conditional mass in its row. The table has row sums $y,M-y$ and preserves the
+probabilities of the virtual decisions. At clipping, start with
+$w=z=0$ and move $\eta-y$ units from the deletion entry to the
+rejection entry of the second row.
+
+For clarity, let $x$ be the probability of exceeding a reward level.
+Real masses $s,t$ in the two decision columns of one row yield
+$\min\{s,x(s+t)\}$ units of expected coverage. For an independent
+$B\sim\BetaLaw(M-1,1)$, split its distribution at its lower
+$w/M$ fraction. The integral of $B$ on that fraction is $z/M$.
+Concavity of the minimum, applied separately on the two fractions,
+gives a total of at least
+\[
+ M\E\big[\min\{P,x(P+(1-P)B)\}\mid\text{history}\big].
+\]
+Clipping can only increase the available rejection mass. On a
+forced suffix of length $j$, actual coverage in the same units is
+$x(Mj-y)$. The expression just displayed, summed over the suffix,
+is at most $x$ times the conditional expectation of
+$Mj-\sum(1-P)$. Thus the expected correction on the suffix is at
+least $x(C-Z)$.
+
+For a pooled label $P_0\sim\BetaLaw(k,M)$, the standard beta
+identity in~\cite[Section~2]{all} is
+\[
+ N\E\min\{P_0,x(P_0+(1-P_0)B)\}
+      =\E\min\{k,\Bin(n,x)\}.
+\]
+Indeed, take independent gamma variables of shapes $k,M-1,1$ and
+common rate one. Write $P_0$ for the first divided by their sum,
+and $B$ for the second divided by the sum of the last two. Then
+$P_0+(1-P_0)B$ has mean $n/N$ and is independent of
+$P_0/(P_0+(1-P_0)B)$, whose law is $\BetaLaw(k,M-1)$.
+The identity follows by the order statistic formula, or by
+differentiating in $x$. Integrating the coverage bound over levels
+proves~\eqref{transfer}.
+
+The incoming mass at a history determines both rows.
+Different histories reaching the same pair of remaining budgets
+may have different masses. In particular the argument never
+requires separate calibrations of the two continuations at a
+shared state. The longer tree is fixed before the shorter law is
+specified, and no minimizing law is assumed to exist.
+
+Finally, if $C-Z>0$, the inequality $P_{k,n}(F)\le n\mu$ gives
+\begin{equation}\label{inf}
+ v_{k,n}-v_{k,N}\ge\frac{C-Z}{Mn}.
+\end{equation}
+Here the right side is uniform in $F$, so the shorter infimum
+preserves the bound.
+
+\section{A family of counting laws}\label{sec:mesh}
+
+Fix $M\ge2$ and $0<q<1$. The probability of rejection will be
+at least $q$. We seek a family of laws that makes the comparison
+particularly simple when this probability is exactly $q$.
+
+\subsection{Choosing the knots}
+
+Suppose the state after a selection is $w$. At rejection
+probability $q$, the incoming state must be $w+qg(w)$ by
+\eqref{update}. This suggests using successive states as
+the endpoints of a cell. Set
+\begin{equation}\label{knots}
+ x_0=0,\qquad z_i=f(x_i),\quad g_i=g(x_i),\qquad
+ x_{i+1}=x_i+qg_i .
+\end{equation}
+As long as $x_i<M$, we have
+$x_i<x_{i+1}<1+z_i\le M$. The increasing sequence therefore
+has a limit, which must be a zero of $g$ and hence equals $M$.
+Also $0\le z_i\le x_i$, with strict upper inequality for $i>0$.
+
+For $0\le y<M$ let $P_y(X)$ be a probability generating polynomial.
+Start with $P_0=1$. On each cell $[x_i,x_{i+1}]$ put
+\begin{equation}\label{pgf}
+ t=\frac{y-x_i}{g_i},\qquad
+ P_y(X)=(1-t)P_{x_i}(X)+t X P_{z_i}(X).
+\end{equation}
+Here $0\le t\le q$. The right side uses only polynomials already
+defined and agrees at common endpoints. Its coefficients are
+nonnegative and sum to one. Write $Y_y$ for a variable with this
+law. The polynomials have finite degree at each $y<M$.
+Inductively,
+\begin{equation}\label{mean}
+ \E Y_y=(1-t)x_i+t(1+z_i)=y.
+\end{equation}
+The law at $y$ may be sampled by choosing between $Y_{x_i}$
+and $1+Y_{z_i}$ with respective probabilities $1-t$ and $t$.
+This sampling rule only describes the auxiliary count. The actual
+policy may choose a different action at each visit.
+
+\subsection{Location of the zeros}
+
+\begin{lemma}\label{roots}
+For every $0\le y<M$ the zeros of $P_y$ are real and negative.
+Consequently $Y_y$ has the law of a sum of finitely many independent
+Bernoulli variables.
+\end{lemma}
+\begin{proof}
+Fix $\zeta\in\ComplexField\setminus(-\infty,0]$ and put
+\[
+ S=\{a+b\zeta:a,b\ge0,\ a+b>0\}.
+\]
+This convex set excludes zero and contains $1$. If $w=a+b\zeta$
+belongs to $S$, then so does
+\[
+ \frac{\zeta}{w}=\frac{b|\zeta|^2+a\zeta}{|w|^2}.
+\]
+Write $R(y)=P_y(\zeta)$. We prove by induction on $i$ that $R$
+does not vanish on $[0,x_{i+1}]$ and
+\begin{equation}\label{sector}
+ R(y)/R(x)\in S\qquad (z_i\le x\le y\le x_{i+1}).
+\end{equation}
+Before the first step we have the assertion on the single point
+zero, with $R(0)=1$.
+
+At step $i$, the assertions for $z_i\le x\le y\le x_i$ hold
+because $z_i\ge z_{i-1}$ when $i>0$. Suppose first that
+$z_i\le x\le x_i\le y\le x_{i+1}$. Divide~\eqref{pgf} by $R(x)$.
+The quotients $R(x_i)/R(x)$ and $R(x)/R(z_i)$ are both in $S$.
+Applying the map $w\mapsto\zeta/w$ to the second quotient and
+taking a convex combination proves~\eqref{sector}. In particular
+$R(y)\ne0$ throughout the new cell.
+
+Now let $x_i\le x\le y\le x_{i+1}$, with cell parameters $s,t$.
+Eliminating $R(x_i)$ from the two interpolation formulas gives
+\[
+ \frac{R(y)}{R(x)}
+ =\frac{1-t}{1-s}+\frac{t-s}{1-s}
+                       \frac{\zeta R(z_i)}{R(x)}.
+\]
+The last quotient belongs to $S$ by the preceding case and the
+same map. Since $s\le t\le q<1$, this proves~\eqref{sector}.
+
+The constant term of $P_y$ is positive by~\eqref{pgf}. Each
+root is therefore strictly negative. Factoring and normalizing
+at $X=1$ gives a product of factors
+$(a+X)/(a+1)$ with $a>0$. These factors give the law
+of a sum of independent Bernoulli variables with parameters $1/(a+1)$.
+The empty product gives the law at zero.
+\end{proof}
+
+\section{Domination of the deletion cost}\label{sec:domination}
+
+For $b\ge0$ let $A_b(y)=\E(Y_y-b)_+$ as in the introduction.
+Then $A_0(y)=y$ and $A_b(0)=0$.
+For $b\ge0$ and $x_i\le y\le x_{i+1}$,
+\[
+ A_{b+1}(y)=(1-t)A_{b+1}(x_i)+t A_b(z_i),
+ \qquad t=(y-x_i)/g_i .
+\]
+Let $s_i$ be the slope of $A_{b+1}$ on this cell, with $b$
+fixed. In particular,
+\begin{equation}\label{slope}
+ g_i s_i=A_b(z_i)-A_{b+1}(x_i).
+\end{equation}
+
+\begin{lemma}\label{convex}
+Every $A_b$ is nondecreasing and convex. With the slope notation
+above,
+\begin{equation}\label{secant}
+ A_b(z_i)+(z_{i+1}-z_i)s_{i+1}\le A_b(z_{i+1}).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Induct on $b$, starting with $A_0(y)=y$. For $A_{b+1}$ we have
+$s_0=0$. Subtract consecutive identities in~\eqref{slope} and
+use~\eqref{knots} to obtain
+\begin{align*}
+ g_{i+1}s_{i+1}&=(1-q)g_i s_i+A_b(z_{i+1})-A_b(z_i),\\
+ g_{i+1}&=(1-q)g_i+z_{i+1}-z_i .
+\end{align*}
+Thus $s_{i+1}$ is a weighted average of $s_i$ and the slope of
+the chord of $A_b$ from $z_i$ to $z_{i+1}$. These chord slopes
+are nonnegative and nondecreasing by the induction hypothesis.
+Starting at zero, the new slopes are nonnegative and
+nondecreasing, each bounded by the chord slope just used.
+This proves both assertions.
+\end{proof}
+
+\begin{proposition}\label{one}
+Take $0\le w<M$ and $0\le\alpha\le1-q$.
+If $y=w+(1-\alpha)g(w)<M$, then
+\begin{equation}\label{major}
+ \alpha A_{b+1}(w)+(1-\alpha)A_b(f(w))\le A_{b+1}(y).
+\end{equation}
+\end{proposition}
+\begin{proof}
+Choose $i$ with $x_i\le w\le x_{i+1}$. The useful supporting line
+$H$ is the affine extension of $A_{b+1}$ on the \emph{next} cell,
+$[x_{i+1},x_{i+2}]$. Define
+\[
+ L(v)=A_{b+1}(v)-H(v),\qquad R(z)=A_b(z)-H(1+z).
+\]
+By convexity, $L$ is nonnegative. It is affine on the current cell
+and $L(x_{i+1})=0$. Equation~\eqref{slope} for the next cell
+gives $R(z_{i+1})=0$. Interpolation at the right endpoint of
+the current cell, applied also to the affine function $H$, gives
+\begin{equation}\label{exact}
+ (1-q)L(x_i)+q R(z_i)=0 .
+\end{equation}
+Here the affine identity uses
+$x_{i+1}=(1-q)x_i+q(1+z_i)$.
+In particular $R(z_i)\le0$, as also follows from~\eqref{secant}.
+
+Write $w=\theta x_i+(1-\theta)x_{i+1}$, with $0\le\theta\le1$.
+As $f$ is increasing and convex,
+\[
+ z_i\le f(w)\le \theta z_i+(1-\theta)z_{i+1}.
+\]
+The function $R$ is convex. Its chord from $z_i$ to $z_{i+1}$
+is nondecreasing because the endpoint values are $R(z_i)\le0$
+and zero. We may therefore bound
+\[
+ R(f(w))\le\theta R(z_i),\qquad L(w)=\theta L(x_i).
+\]
+Together with~\eqref{exact} this yields
+$(1-q)L(w)+q R(f(w))\le0$. Since $L(w)\ge0$ and $R(f(w))\le0$,
+the same inequality holds on decreasing the first weight to
+$\alpha$ and increasing the second to $1-\alpha$.
+Adding back the line $H$ bounds the left side of~\eqref{major}
+by $H(y)\le A_{b+1}(y)$.
+\end{proof}
+
+\begin{corollary}\label{start}
+For any finite tree of the kind in Theorem~\ref{cost}, the cost
+from a state $y<M$ with $b$ rejections left is at most $A_b(y)$.
+At the initial state,
+\begin{equation}\label{root}
+ Z\le A_{M-1}(M-1).
+\end{equation}
+\end{corollary}
+\begin{proof}
+Induct from the leaves using~\eqref{major}. At exhaustion of the
+selections the cost is zero, at $b=0$ it is $y=A_0(y)$, and
+clipping gives zero future cost. At the initial state $y=M$,
+equation~\eqref{update} has $w=M$, $z=M-1$.
+Thus selections leave the state and rejection budget unchanged
+until the first rejection. If there is no rejection before
+exhaustion, the cost is zero. Otherwise the two arguments of
+the bound are both $M-1$.
+\end{proof}
+
+\section{The variance estimate}\label{sec:variance}
+
+Let $V(y)=\Var Y_y$ for $0\le y<M$ and put
+\[
+ I(y)=\int_0^y g(s)^2\,\dd s,\qquad 0\le y\le M.
+\]
+The variance of the mixture in~\eqref{pgf} is
+\begin{equation}\label{variance}
+ V(y)=(1-t)V(x_i)+t V(z_i)+t(1-t)g_i^2 .
+\end{equation}
+At the right endpoint of a cell, $t=q$. Inside the cell,
+write $t(1-t)=t(1-q)+t(q-t)$. The extra variance is
+$t(q-t)g_i^2$. The rejection child $z_i$ may itself be such a
+point. We account for the two terms separately.
+
+\begin{lemma}\label{budget}
+For $0\le y<M$,
+\begin{equation}\label{budgetbound}
+ V(y)\le (1-q+q^2/4)I(M)+q .
+\end{equation}
+\end{lemma}
+\begin{proof}
+For $r\ge0$ put
+\[
+ I_r(y)=\min\{r,y\}+I((y-r)_+),\qquad
+ H(y)=(1-q)I_q(y)+\frac{q^2}{4}I_{1+2q}(y).
+\]
+For $0\le v\le y\le M$ and $0\le w\le M$, the monotonicity of
+$g$ and the identity $g(0)=1$ give
+\begin{equation}\label{translate}
+ y\le w+r\quad\Longrightarrow\quad I_r(y)-I_r(v)\ge(y-v)g(w)^2 .
+\end{equation}
+Indeed the integrand is one up to $r$ and then $g(s-r)^2$.
+We claim the sharper, local inequality
+\begin{equation}\label{local}
+ V(y)\le H(y)+t(q-t)g_i^2\qquad (x_i\le y\le x_{i+1}).
+\end{equation}
+
+We proceed by increasing $i$. At $x_0=0$ both $V$ and $H$
+vanish. At every later $x_i$ the preceding cell gives
+$V(x_i)\le H(x_i)$ since the last term of~\eqref{local} vanishes
+at a knot. If $i>0$, take an earlier cell $j$ containing $z_i$.
+The induction hypothesis gives
+\[
+ V(z_i)\le H(z_i)+(q^2/4)g_j^2 .
+\]
+For $i=0$ the same inequality holds with $j=0$.
+
+The mesh widths are at most $q$. Hence
+$y\le x_i+q$ and, since $x_i\le1+z_i$, also
+$y\le x_j+1+2q$. For either $v=x_i$ or $v=z_i$,
+\eqref{translate} implies
+\[
+ H(y)-H(v)\ge (y-v)\big\{(1-q)g_i^2+(q^2/4)g_j^2\big\}.
+\]
+By~\eqref{mean} the weighted average of $y-x_i$ and $y-z_i$
+with weights $1-t,t$ equals $t$. It follows from~\eqref{variance}
+that
+\[
+ V(y)-H(y)\le t(1-t)g_i^2-t(1-q)g_i^2=t(q-t)g_i^2 .
+\]
+This proves~\eqref{local}. Finally, $I_r(y)\le I(M)+r$ and
+$g_i\le1$. The total addition to $(1-q+q^2/4)I(M)$ is at most
+\[
+ (1-q)q+\frac{q^2}{4}(1+2q)+\frac{q^2}{4}
+   =q-\tfrac12q^2(1-q)\le q .\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{cost}]
+Direct integration of $g^2$ gives
+\[
+ I(M)=\frac{M^3(7M-5)}{3(2M-1)(3M-1)(3M-2)}
+       \le \frac{7M}{54}+0.1066\qquad(M\ge13).
+\]
+To check the inequality, clear denominators and expand in $M-13$.
+Let $\sigma=0.1066$ and $c_0=0.399$. For a Poisson binomial
+variable $Y$ of integer mean $a$, the proof of Theorem~8.1
+in~\cite{coins} gives
+\begin{equation}\label{dev}
+ 2u\,\E(Y-a)_+\le u^2+c_0^2(\Var Y-\sigma)
+ \qquad (u>0,\ u^2\ge c_0^2\sigma).
+\end{equation}
+The subtraction of $\sigma$ absorbs the error term in $I(M)$.
+
+Let $\rho=1-q+q^2/4$. Lemma~\ref{budget} gives
+\[
+ V(M-1)-\sigma\le\rho\frac{7M}{54}+q
+\]
+since $\rho\le1$. Take $u$ equal to the right side of~\eqref{upper}.
+Then $u^2\ge c_0^2\sigma$ because $\rho\ge1/4$ and $M\ge13$.
+Apply~\eqref{dev} to $Y_{M-1}$ using Lemma~\ref{roots} and
+\eqref{mean}. We get $2u A_{M-1}(M-1)\le 2u^2$.
+Now use Corollary~\ref{start}.
+\end{proof}
+
+\section{The selection cutoff and the adjacent difference}\label{sec:application}
+
+The variance estimate is useful when the longer policy has a
+sufficiently large probability of rejection. We derive it from
+the same loss estimate that will pay for the deletion.
+In this section assume
+\begin{equation}\label{middle}
+ 1500\le k\le8M,\qquad D\le25 .
+\end{equation}
+Keep $d=D/M$, $e=D/k$ and put $\lambda=7/2$. We shall use
+\begin{equation}\label{choice}
+ p=\frac{k}{N}(1+\lambda e),\qquad q=\frac{M}{N}(1-\lambda d).
+\end{equation}
+Thus $p+q=1$. We shall repeatedly use the bounds
+\begin{equation}\label{range}
+ M\ge187,\qquad e\le\frac1{60},\qquad
+ \frac{M}{N}=\frac{D^2}{k}\le\frac5{12},\qquad \frac Mk\le\frac57 .
+\end{equation}
+In particular $0<q<1$. Since $d^2+de=1/M$, we have
+\begin{align}
+ c(d,e)&\ge0.152+0.1175e,\label{simpler}\\
+ D c(d,e)&>M/400 .\label{expensive}
+\end{align}
+Indeed the negative terms in $c$ cost at most
+$0.015/60^2+0.103/187<0.00065$.
+Also $D^2/M=k/N\ge7/12$, so $D/M\ge7/(12\cdot25)$.
+
+\begin{lemma}\label{cut}
+In the range~\eqref{middle}, every interior selection probability
+of the tree of Proposition~\ref{cal} is at most $p$.
+\end{lemma}
+\begin{proof}
+In the binomial probability with parameter $p$, the mass at $i$
+divided by the corresponding mass with parameter $k/N$ is
+$(1+\lambda e)^i(1-\lambda d)^{N-i}$. This ratio increases in
+$i$. Hence
+\[
+ \PP\{\Bin(N,p)<k\}\le(1+\lambda e)^k(1-\lambda d)^M .
+\]
+Use $\log(1+x)\le x-x^2/2+x^3/3$ for $x\ge0$ and
+$\log(1-x)\le-x-x^2/2$ for $0\le x<1$.
+The linear terms cancel since $ke=Md=D$, and $ke^2+Md^2=1$.
+Also $k(\lambda e)^3=\lambda^3 D e^2\le3/8$.
+The logarithm of the product is thus at most
+$-49/8+1/8=-6$. The probability is below $1/400$, since
+$\exp(1)>2.718$ and $(2.718)^6>400$.
+
+If $p_*\ge p$, the binomial tail in~\eqref{cap} is at most the
+one just estimated. As $r\le1$, we would have $C\le M/400$,
+contradicting~\eqref{loss} and~\eqref{expensive}.
+\end{proof}
+
+\begin{proposition}\label{paid}
+In the range~\eqref{middle} the calibrated tree satisfies
+$C-Z>D/10\,000$.
+\end{proposition}
+\begin{proof}
+Use Theorem~\ref{cost} with~\eqref{choice}, justified by
+Lemma~\ref{cut}. Its leading term simplifies because
+\[
+ (1-q)M=D^2(1+\lambda e).
+\]
+For the interpolation and endpoint terms, use $q\le M/N=D^2/k$
+and~\eqref{range} to obtain
+\[
+ \frac{q^2M}{4D^2}\le\frac14\cdot\frac5{12}\cdot\frac57=\frac{25}{336},
+ \qquad
+ \frac{54q}{7D^2}\le\frac{54}{7\cdot1500}.
+\]
+The sum is below $0.08$. Therefore
+\begin{align*}
+ \frac ZD
+ &\le 0.399 \sqrt{\frac7{54}(1+0.08+\lambda e)}\\
+ &\le 0.14366+0.072(0.08+\lambda e).
+\end{align*}
+Here $0.399\sqrt{7/54}<0.14366$ by squaring, and
+$\sqrt{1+x}\le1+x/2$ for $x\ge0$. Subtracting from the lower
+bound in~\eqref{simpler} gives
+\[
+ \frac{C-Z}{D}>0.00258-0.1345e
+ \ge0.00258-\frac{0.1345}{60}>\frac1{10\,000}.\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+In~\eqref{middle}, use Proposition~\ref{paid} in~\eqref{inf}
+and note that $D/M=\sqrt{k/(NM)}$.
+For completeness, the earlier results needed to cover the
+other ranges are as follows.
+
+If $M\le12$, the affine estimate~\cite{affine} gives the
+stronger constant $1/400$, including the case $M=1$.
+For $M\ge13$ and $k\ge8M$, either $M\ge57$ or
+$8M+640\le8\cdot56+640<1500\le k$. Thus the finite proof in
+\cite[Theorem~8.1]{coins} gives the stronger constant $1/4000$.
+If $D\ge25$, Theorem~1.1 of~\cite{skew} gives
+$Mn(v_{k,n}-v_{k,N})>0.0059D-0.144\ge0.00014D$.
+Together these cases exhaust all possibilities.
+\end{proof}
+
+\section{The remaining finite comparison}\label{sec:finite}
+
+This section quantifies what would still have to be verified to
+obtain a formal proof for all capacities. The earlier
+computer-assisted proof of the mathematical inequality applies
+also to these pairs.
+
+Let $B(k)$ be the threshold in~\cite[Table~1]{rescale} for
+$5\le k\le2616$. The 79 ranges are reproduced in
+\texttt{anc/bounds.txt}. Let $\mathcal R$ consist of the integer
+pairs $(k,M)$ for which
+\begin{equation}\label{set}
+\begin{gathered}
+ 5\le k<1500,\quad 18\le M<\min\{125\,000,B(k)\},\\
+ k<44M,\qquad kM<625(k+M),\\
+ k<8M\quad\text{or}\quad(M<57\ \text{and}\ k<8M+640).
+\end{gathered}
+\end{equation}
+
+\begin{corollary}\label{count}
+The formal proof covers strict decrease outside $\mathcal R$.
+The assertion $v_{k,n+1}\le v_{k,n}$ for all $1\le k\le n$
+is equivalent to
+\[
+ v_{k,k+M}\le v_{k,k+M-1}\qquad ((k,M)\in\mathcal R).
+\]
+The set $\mathcal R$ has $11\,321\,285$ pairs. The largest values
+of $k$, $M$ and $k+M$ are $1499$, $23\,602$ and $24\,244$,
+respectively.
+\end{corollary}
+\begin{proof}
+Theorem~8.1 of~\cite{skew} gives strict decrease outside the
+previous set of $12\,743\,538$ pairs. Its intersection with
+$k<1500$ is exactly~\eqref{set}. Theorem~\ref{main} covers the
+complement of this intersection within the previous set.
+This proves both the comparison and the equivalence.
+
+To count, let $U_k=\min\{125\,000,B(k)\}-1$. For $k>625$
+replace $U_k$ by the smaller of this number and
+$\lfloor(625k-1)/(k-625)\rfloor$. Set
+\[
+ L_k=\max\{18,\lfloor k/44\rfloor+1,\lfloor(k-640)/8\rfloor+1\},
+ \qquad J_k=\max\{57,\lfloor k/8\rfloor+1\}.
+\]
+For a given $k$ the two possible intervals of $M$ are
+$[L_k,\min\{56,U_k\}]$ and $[J_k,U_k]$. Counting the integers
+in each gives
+\[
+ \sum_{k=5}^{1499}\big\{(1+\min\{56,U_k\}-L_k)_+
+                    +(1+U_k-J_k)_+\big\}=11\,321\,285.
+\]
+The difference from the preceding count is $1\,422\,253$.
+The bounds on $M$ and $k+M$ from~\cite{skew} still hold, and the
+pair $(642,23\,602)$ still belongs to $\mathcal R$. The pair
+$(1499,1071)$ attains the bound on $k$.
+\end{proof}
+
+\section{How much the interpolation costs}\label{sec:floor}
+
+Can one cover the remaining pairs simply by sharpening the
+variance estimate? The next theorem shows that even the exact
+value of $A_{M-1}(M-1)$ can be too large. The obstruction occurs
+uniformly over the choice of $q$. It concerns the interpolated
+count in~\eqref{pgf}.
+
+\begin{theorem}\label{obstruction}
+Let $k\ge1$ and $M\ge600k$. For every $0<q<1$,
+\[
+ A_{M-1}(M-1)>\frac D2\ge k(1-v_{k,N}).
+\]
+In particular this holds at $(k,M)=(5,3000)\in\mathcal R$.
+\end{theorem}
+
+Exactly $4900$ pairs of $\mathcal R$ satisfy $M\ge600k$.
+Indeed, in the threshold table $B(k)>600k$ only for $k=5,6,7$.
+The corresponding intervals of $M$ in~\eqref{set} begin at $600k$
+after imposing this additional condition and end at $B(k)-1$.
+Their lengths are $2900$, $1500$ and $500$, respectively.
+
+First isolate the extra variance from interpolating at a rejection.
+Let $\overline V$ be the linear interpolation of the knot values
+$V(x_i)$. For $y\in[x_i,x_{i+1}]$ define
+\[
+ E_M(y)=(y-x_i)(x_{i+1}-y).
+\]
+The dependence on $q$ is suppressed. The second moment of $Y_y$
+is affine on each cell and its mean is $y$, so
+\begin{equation}\label{vexact}
+ V(y)=\overline V(y)+E_M(y).
+\end{equation}
+Equivalently, this follows by subtracting the interpolation of
+the two endpoint values from~\eqref{variance}. At a right
+endpoint the variance recursion becomes
+\begin{align}
+ V(x_{i+1})&=(1-q)V(x_i)+q\overline V(z_i)+q R_i,\label{vstep}\\
+ R_i&=(1-q)g_i^2+E_M(z_i).\notag
+\end{align}
+
+\begin{lemma}\label{strip}
+For $M\ge600$ and every $q\in(0,1)$,
+\[
+ V(M-1)\ge\frac{3M}{500}-\frac6{25}.
+\]
+\end{lemma}
+\begin{proof}
+Put $a=M/20$, $b=M/8$ and $r_i=x_i-z_i=1-g_i$.
+For $a\le x_i\le b$ we have
+\begin{equation}\label{band}
+ 1/10\le r_i\le2/5 .
+\end{equation}
+Indeed $w-f(w)$ is nondecreasing. With $m=M-1$,
+\[
+ Ms-f(Ms)=s\{1+m(1-s^{1/m})\}\le s(1-\log s)
+ \quad (0<s\le1).
+\]
+At $s=1/8$ use $\log 8<11/5$.
+At $s=1/20$ we have $s^{1/m}\le 1-1/m$, since
+$(1-1/m)^{-m}=(1+1/(m-1))^m\le \exp(2)<20$ for $m\ge2$.
+This proves~\eqref{band}.
+
+On this interval the preceding cell has width
+$qg_{i-1}\ge qg_i$. If $r_i\le qg_i$, the point $z_i$ lies
+in that cell and
+$E_M(z_i)=r_i(qg_{i-1}-r_i)$. If $r_i>qg_i$, nonnegativity
+alone gives the same lower bound with $g_i$ in place of $g_{i-1}$.
+Thus in either case
+\begin{align*}
+ R_i&\ge(1-q)g_i^2+r_i(qg_i-r_i)\\
+    &\ge r_i(g_i-r_i)=r_i(1-2r_i)\ge2/25 .
+\end{align*}
+The second inequality uses $g_i\ge r_i$, and the last follows
+by concavity and the two endpoints of~\eqref{band}.
+
+Define the nondecreasing function
+\[
+ L(y)=\frac2{25}\min\{(y-a-1)_+,b-a-3\}.
+\]
+We prove $V(x_i)\ge L(x_i)$ by induction. For $x_i<a$ the next
+knot is at most $a+1$, so the claim follows from nonnegativity.
+For $a\le x_i\le b$, express the first two terms on the right
+of~\eqref{vstep} as an average of earlier knot values. All those
+knots are at most $x_i$. Their average position is
+$(1-q)x_i+qz_i=x_{i+1}-q$. By the Lipschitz bound $2/25$ for $L$,
+the average of the earlier variances is at least
+$L(x_{i+1})-2q/25$. The term $qR_i$
+covers this difference. Finally, if $x_i>b$, then $z_i>x_i-1>b-1$
+and the two knots used to interpolate there are at least $b-2$.
+The function $L$ is constant on $[b-2,M]$, so the induction closes.
+
+The two knots around $M-1$ also lie in that constant region.
+Apply~\eqref{vexact} to obtain
+$V(M-1)\ge(2/25)(b-a-3)$, as asserted.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{obstruction}]
+For a sum $W$ of independent centered Bernoulli variables with
+variance $v$ we have $\E W^4\le v+3v^2$. Indeed each centered
+summand has fourth moment at most its variance and the mixed
+terms are six times the sum of pairwise products of variances.
+H\"older's inequality gives
+\[
+ v\le(\E|W|)^{2/3}(\E W^4)^{1/3},\qquad
+ \E W_+\ge\frac12\sqrt{\frac v{3+1/v}}\quad(v>0).
+\]
+Apply this to $W=Y_{M-1}-(M-1)$ using Lemma~\ref{roots}.
+By Lemma~\ref{strip}, $v\ge3.6k-0.24>3k+1/3$, so
+$v>k(3+1/v)$. Hence $A_{M-1}(M-1)>\sqrt k/2>D/2$.
+
+To bound the true loss, take the first $k$ draws whose uniform
+ranks are at most $k/N$. Write $B\sim\Bin(N,k/N)$ and let $m_0$
+be the conditional mean of a draw in this upper fraction.
+The policy earns $m_0\E\min\{k,B\}$. The prophet earns at most
+$km_0$, because the expected number taken above a level of tail
+probability $x$ is at most $\min\{Nx,k\}$. Integrating this
+upper bound gives $km_0$. Therefore
+\[
+ k(1-v_{k,N})\le\E(k-B)_+
+       =\tfrac12\E|k-B|\le\tfrac12\sqrt{\Var B}=D/2.\qedhere
+\]
+\end{proof}
+
+\subsection{The leading variance at every cap}
+
+The same recursion determines the loss of precision to first order.
+For $0\le s\le1$ put $\psi(s)=1-s+s\log s$, with $\psi(0)=1$.
+For $0<\delta\le1$ and $r\ge0$ put
+\[
+ J_\delta(r)=\delta^2\{r/\delta\}(1-\{r/\delta\}),\qquad J_0(r)=0,
+\]
+where braces denote fractional part. Define, for $0\le q\le1$,
+\begin{align}
+ h_q(s)&=(1-q)\psi(s)^2+J_{q\psi(s)}(1-\psi(s)),\notag\\
+ H(q)&=\int_0^1 h_q(s)\,\dd s .\label{Hlimit}
+\end{align}
+
+\begin{theorem}\label{asymp}
+As $M\to\infty$, uniformly for $0<q<1$ and $0\le y<M$,
+\begin{equation}\label{signed}
+ V(y)=M\int_0^{y/M}h_q(s)\,\dd s+O(\log M).
+\end{equation}
+The function $H$ is continuous on $[0,1]$ and satisfies
+\[
+ H(0)=7/54,\qquad H(q)>(1-q)7/54\quad(0<q\le1).
+\]
+Uniformly in $0<q<1$,
+\[
+ \frac{A_{M-1}(M-1)}{\sqrt M}
+   =\sqrt{\frac{H(q)}{2\pi}}+o(1).
+\]
+\end{theorem}
+\begin{proof}
+We record two uniform bounds for $J_\delta$. Its Lipschitz constant
+in $r$ is at most $\delta$. For $0\le r\le1$ its Lipschitz constant
+in $\delta$ is at most $3/2$. In fact, between successive changes
+of the integer part of $r/\delta$, write
+$J_\delta(r)=\delta^2 F(\{r/\delta\})$ with $F(t)=t(1-t)$.
+The derivative in $\delta$ has absolute value at most
+$\delta/2+r$. The formulas agree at each change of integer part,
+and $0\le J_\delta\le\delta^2/4$ allows passage to zero.
+
+Let $\epsilon_M=(1+\log M)/M$. We have
+\begin{equation}\label{smooth}
+ \sup_{0\le s\le1}|g(Ms)-\psi(s)|=O(1/M).
+\end{equation}
+Indeed, for $s>0$ apply
+$0\le\exp(-x)-1+x\le x^2/2$ at $x=-\log s/(M-1)$
+and use boundedness of $s(\log s)^2$.
+As $\psi'(s)=\log s$, the oscillation of $\psi$ over distances
+at most $2/M$ is $O(\epsilon_M)$, by integrating from zero.
+The same is true for $h_q$, uniformly in $q$.
+
+We compare the actual interpolation error at $z_i$ with one on a
+uniform mesh of width $\delta_i=qg_i$. For $i>0$, choose $j<i$
+with $z_i\in[x_j,x_{j+1}]$. Set $u=x_{j+1}-z_i$ and
+$\ell=i-j-1$. Then
+\[
+ E_M(z_i)=J_{\delta_j}(u),\qquad
+ r_i=u+\sum_{a=j+1}^{i-1}\delta_a,\qquad r_i=x_i-z_i.
+\]
+All these knots are within two units of $x_i$.
+By~\eqref{smooth}, $|\delta_a-\delta_i|=O(q\epsilon_M)$ for
+$j\le a\le i$. The widths are nonincreasing, so
+$\ell\delta_i\le r_i\le1$. By periodicity and the Lipschitz bounds,
+\begin{align*}
+ |E_M(z_i)-J_{\delta_i}(r_i)|
+ &\le \tfrac32|\delta_j-\delta_i|
+       +\delta_i\left|\sum_{a=j+1}^{i-1}(\delta_a-\delta_i)\right|\\
+ &=O(\epsilon_M).
+\end{align*}
+Indeed, the second summand is at most
+$\delta_i\ell\,O(q\epsilon_M)$, which is $O(\epsilon_M)$
+even when $\delta_i$ tends to zero. The case $i=0$
+has both errors zero. It follows that
+$R_i=h_q(x_i/M)+O(\epsilon_M)$, uniformly in $i,q$.
+
+Write $B(y)=M\int_0^{y/M}h_q(s)\,\dd s$ and let $\overline B$
+denote its linear interpolation at the knots.
+The two knots used for $z_i$ and the knot $x_i$ are all within
+two units of $x_i$. They are at most $x_{i+1}$, and their weighted
+mean in~\eqref{vstep} is $x_{i+1}-q$. Integrating $B'$ from each
+knot to $x_{i+1}$ thus gives
+\[
+ B(x_{i+1})-(1-q)B(x_i)-q\overline B(z_i)
+   =q h_q(x_i/M)+O(q\epsilon_M).
+\]
+Subtract~\eqref{vstep}. For some absolute constant $K$, induction
+gives $|V(x_i)-B(x_i)|\le K\epsilon_M x_i$. Indeed the average
+of the preceding bounds is $K\epsilon_M(x_{i+1}-q)$ and the new
+error is at most $Kq\epsilon_M$. Between knots use~\eqref{vexact},
+$E_M\le1/4$ and boundedness of $B'$. This proves~\eqref{signed}.
+
+Continuity of $H$ follows from the Lipschitz estimates. Direct
+integration gives $\int_0^1\psi^2=7/54$. For $q>0$, every sufficiently
+small positive $s$ has $0<1-\psi(s)<q\psi(s)$. The interpolation
+term is then strictly positive. This proves the claims about $H$.
+
+In particular $H$ has a positive minimum. For any sequence of
+caps the variance at $M-1$ grows at least linearly. By
+Lemma~\ref{roots}, the centered count divided by its standard
+deviation converges to the standard normal law by the Lindeberg
+central limit theorem, since the centered summands are bounded by
+one. See also the normal approximation in~\cite{tt}. Second moments give uniform integrability of the positive
+parts. Their expectations tend to $1/\sqrt{2\pi}$. Using
+\eqref{signed} at $M-1$ proves the last assertion for every
+sequence of caps, hence uniformly.
+\end{proof}
+
+For fixed $q\in(0,1)$ the exact supremum of the deletion cost over
+all selection budgets, divided by $\sqrt M$, tends to
+$\sqrt{(1-q)7/(108\pi)}$ by~\cite[Section~3]{lines}.
+Theorem~\ref{asymp} shows that the interpolated upper bound has
+a strictly larger leading coefficient for every such $q$.
+
+\section{Verification and limitations}
+
+The supporting Lean~4 application in \texttt{anc/Check.lean}
+uses the product of the given law for the draws. It writes the
+online objective as a supremum over measurable policies that see
+only the observed prefix, and the prophet objective as the integral
+of the greatest eligible sum. The infima at the two horizons are
+separate. The private random seed can have a different probability
+space at each horizon.
+
+The formal argument uses the polynomials in~\eqref{pgf} directly.
+It proves the exclusion of nonreal zeros by~\eqref{sector}, the
+convex comparison~\eqref{major} and the variance bound
+\eqref{budgetbound}. Factorization uses the fundamental theorem
+of algebra in Mathlib. The deviation inequality~\eqref{dev} is
+available as \texttt{Coin.bernoulli\_line} in the accompanying
+library. The application verifies the explicit price in Theorem~\ref{cost},
+the cutoff and price used in Proposition~\ref{paid}, the adjacent
+comparison in Theorem~\ref{main} and the reduction and count in
+Corollary~\ref{count}. The proof of the
+cardinality uses kernel reduction on the interval lengths.
+
+The submission archive includes the local Lean sources and
+version information. Run \texttt{sh anc/verify.sh} from an
+extracted copy with the pinned Lean and Mathlib dependencies.
+The script builds the local library and compiles the supplementary
+modules into a fresh directory. It checks the names of the requested
+axiom reports in order and permits only propositional extensionality,
+classical choice and quotient soundness. The two elementary
+computations can also be run separately with Python~3. The file
+\texttt{anc/example.py} checks Proposition~\ref{example} by rational
+arithmetic outside Lean. The file \texttt{anc/intervals.py} counts
+the pairs in both orders, once by intervals of $M$ for fixed $k$
+and once by sets of $k$ for fixed $M$.
+
+The obstruction and asymptotic formula in Section~\ref{sec:floor}
+are proved mathematically outside Lean. They concern the particular
+mesh~\eqref{knots}. The calibration carries further information on
+the distribution of selection probabilities. The all-capacity
+proof of~\cite{reach} uses that information together with two
+external cost computations on $21\,118$ rectangles and $58$ regions.
+The present formal reduction leaves the finite set in~\eqref{set}
+outside its proof of strict decrease.
+
+\begin{thebibliography}{99}
+\bibitem{two}
+N. Abdul-Hadi, \emph{A formal proof of strict horizon monotonicity for two i.i.d.\ prophet selections}, \replay{two-choice-kernel/two.pdf}{preprint}, 2026.
+\bibitem{moment}
+N. Abdul-Hadi, \emph{A fourth-degree bound for stopped binomial sums and a sharper i.i.d.\ prophet inequality}, \replay{stopped-moment/moment.pdf}{preprint}, 2026.
+\bibitem{lines}
+N. Abdul-Hadi, \emph{A sharp uniform cutoff bound for shortening i.i.d.\ prophet policies}, \replay{cutoff-envelope/lines.pdf}{preprint}, 2026.
+\bibitem{skew}
+N. Abdul-Hadi, \emph{A signed Gaussian correction for adjacent i.i.d.\ prophet ratios}, \replay{skew-correction/skew.pdf}{preprint}, 2026.
+\bibitem{reach}
+N. Abdul-Hadi, \emph{A stronger lower bound on adjacent differences of i.i.d.\ prophet ratios}, \replay{uniform-lower-bound/reach.pdf}{preprint}, 2026.
+\bibitem{affine}
+N. Abdul-Hadi, \emph{Affine bounds for deleting an observation in multi-unit prophet inequalities}, \replay{affine-bounds/affine.pdf}{preprint}, 2026.
+\bibitem{dual}
+N. Abdul-Hadi, \emph{An exact threshold dual for multi-unit i.i.d.\ prophet inequalities}, \replay{threshold-duality/duality.pdf}{preprint}, 2026.
+\bibitem{rescale}
+N. Abdul-Hadi, \emph{Rescaling a deletion bound for multi-unit i.i.d.\ prophet inequalities}, \replay{rescaling/rescale.pdf}{preprint}, 2026.
+\bibitem{all}
+N. Abdul-Hadi, \emph{Strict horizon monotonicity for the multi-unit i.i.d.\ prophet inequality}, \replay{monotonicity/monotonicity.pdf}{preprint}, 2026.
+\bibitem{coins}
+N. Abdul-Hadi, \emph{The cost of deleting one observation in multi-unit i.i.d.\ prophet inequalities}, \replay{deletion-polynomials/coins.pdf}{preprint}, 2026.
+\bibitem{aa}
+J. Ahlberg and P. Alexandersson, \emph{Polynomials from tilings of rectangles}, preprint, \href{https://arxiv.org/abs/2605.03473v2}{arXiv:2605.03473v2}, 2026.
+\bibitem{fang}
+Y. Fang, \emph{The infinite horizon is worst for the two-choice i.i.d.\ prophet inequality}, \href{https://hexagonmath.org/pdf/2612.00548v1}{hexagon:2612.00548v1}, 2026.
+\bibitem{jmz}
+J. Jiang, W. Ma and J. Zhang, \emph{Tightness without counterexamples: A new approach and new results for prophet inequalities}, Math. Oper. Res. \textbf{51} (2026), no.~2, 956--987. \href{https://doi.org/10.1287/moor.2023.0221}{doi:10.1287/moor.2023.0221}.
+\bibitem{ordos}
+ORd\H{o}s Problems, \emph{Monotonicity in $T$ of the tight $k$-unit IID prophet ratio}, \href{https://ordos-problems.github.io/problems/kunit-prophet-iid-monotonicity-in-T.html}{Problem~58}, contributed by W. Ma.
+\bibitem{tt}
+W. Tang and F. Tang, \emph{The Poisson binomial distribution---old \& new}, Statist. Sci. \textbf{38} (2023), no.~1, 108--119. \href{https://doi.org/10.1214/22-STS852}{doi:10.1214/22-STS852}.
+\end{thebibliography}
+\end{document}
