@@ -2,6 +2,12 @@
 
 The [combined learner](code/adaptive.py) always returns an ordinary tree with at most polynomially many leaf occurrences and the required uniform error. The unproved step for the general question is **polynomial total search time without a structural promise**. A model with polynomial query count but exponential computation still misses that requirement. The [lower bound](greedy.pdf) applies to particular output tests. It leaves other strategies available.
 
+## Paying for rejected choices
+
+[Theorem 4.1](../partial-trees/pieces.pdf#page=9) gives an increasing family where one initial choice costs the rank search $2^{\Omega(r^2)}$ distinct calls at fixed error. Here $r$ is the minimum number of wrong branch predictions in the worst case. The choice can be the most influential bit. [Theorem 5.2](../partial-trees/pieces.pdf#page=13) pays for trying different group lengths, including the unsuccessful ones, and handles the same family in polynomial time. Pruning can also change the cost. The lower bound on one recursion therefore does not imply a lower bound on proper learning.
+
+The next question is how to find a short sequence of useful groups when influences tie or the conditional order changes. [Definition 1.3](../partial-trees/pieces.pdf#page=4) gives a different sufficient condition using a hidden formula, and the [verification record](../partial-trees/verification.md) specifies which parts have formal proofs.
+
 ## Why grouping helps and where it fails
 
 The [exact graph learner](integrity.pdf#page=9) only needs a decomposition of one sign of an incomplete list. This matters even on four disjoint ANDs joined by OR. The graph for AND has four components and the graph for OR joins different components. The learner tries both signs. It can check a product of maximal zeros without walking the entire product. Every covered tuple at the current settings of the removed bits is a different maximal zero of the true restricted function. There are at most $s$. An uncovered tuple gives a new global certificate.

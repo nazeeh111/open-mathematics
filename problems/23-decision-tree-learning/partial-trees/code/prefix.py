@@ -11,6 +11,7 @@ from statistics import median_low
 from batch import batch, lift, observe, statistics
 from by_rank import Limits, describe, from_table, predict, training
 from sampling import check, log_up, positions
+from pruning import terminal
 
 
 def conditional_from_examples(joint):
@@ -58,7 +59,7 @@ def conditional_from_queries(tables):
     return view
 
 
-def search(limits, budget, view, *, longest=None):
+def search(limits, budget, view, *, longest=None, prune=False):
     """Try every length. A finite value of longest restricts the rule for tests."""
     full = (1 << limits.n)-1
     log = Counter()
@@ -67,8 +68,11 @@ def search(limits, budget, view, *, longest=None):
         log['faces'] += 1
         inf, mass = view(fixed, ones)
         scores = {i: inf(i) for i in positions(full)}
-        result, stats = from_table(limits, scores.__getitem__, mass)
-        log['rank_calls'] += stats.get('calls', 0)
+        if prune:
+            result = terminal(limits, view, fixed, ones, log)
+        else:
+            result, stats = from_table(limits, scores.__getitem__, mass)
+            log['rank_calls'] += stats.get('calls', 0)
         if result is not None:
             return result
         remaining = sorted(positions(full ^ fixed), key=lambda i: (-scores[i], i))
@@ -112,24 +116,25 @@ def search(limits, budget, view, *, longest=None):
     return answer, dict(log)
 
 
-def settings(n, rank, budget, eps, margin):
+def settings(n, rank, budget, eps, margin, *, prune=False):
     check(0 <= budget <= n and 0 < margin <= 1, 'budget or margin')
     local = Limits(n, rank, Fraction(eps))
     # The measurement proof works with the same extra precision if rank+budget>n.
     overall = Limits(n, min(rank+budget, n), min(local.eps, Fraction(margin))
-                     / (1 << max(0, rank+budget-n)))
+                     / (rank if prune else 1) / (1 << max(0, rank+budget-n)))
     check(overall.depth >= local.depth+3*budget, 'insufficient precision')
     return local, overall
 
 
-def examples(n, rank, budget, eps, margin, sample, *, trial_size=4096):
+def examples(n, rank, budget, eps, margin, sample, *, trial_size=4096, prune=False):
     """Use fresh uniform examples only. One optional pilot precedes the full bound."""
-    local, overall = settings(n, rank, budget, eps, margin)
+    rank, budget = min(n, rank), min(n, budget)
+    local, overall = settings(n, rank, budget, eps, margin, prune=prune)
     maximum = 2*overall.examples
     check(0 <= trial_size <= maximum, 'training count')
     for count in ([trial_size] if trial_size else []) + [maximum]:
         _, joint = training(n, sample, count)
-        tree, log = search(local, budget, conditional_from_examples(joint))
+        tree, log = search(local, budget, conditional_from_examples(joint), prune=prune)
         if count == maximum:
             return (tree if tree is not None else False), dict(
                 mode='full' if tree is not None else 'fallback', training=count, **log)
@@ -142,14 +147,15 @@ def examples(n, rank, budget, eps, margin, sample, *, trial_size=4096):
     raise ValueError('missing full trial')
 
 
-def queries(n, rank, budget, eps, margin, oracle):
+def queries(n, rank, budget, eps, margin, oracle, *, prune=False):
     """Fixed membership queries. A rank promise is needed only at the leaves."""
-    local, overall = settings(n, rank, budget, eps, margin)
+    rank, budget = min(n, rank), min(n, budget)
+    local, overall = settings(n, rank, budget, eps, margin, prune=prune)
     m = overall.width
     q = 16*(2*m+overall.depth+2)**2
     degree = log_up(q*16*m*m/overall.tau)
     direct = (1 << n) <= (q+1)*(1 << (2*degree))*q*log_up(4*n)
     tables, total = observe(batch(n, q, degree, direct=direct), oracle)
-    tree, log = search(local, budget, conditional_from_queries(tables))
+    tree, log = search(local, budget, conditional_from_queries(tables), prune=prune)
     check(tree is not None, 'no strategy found')
     return tree, dict(queries=total, direct=direct, **log)

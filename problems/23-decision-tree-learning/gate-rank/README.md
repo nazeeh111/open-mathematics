@@ -11,6 +11,12 @@ We know how many bits there are ($n$) and an upper bound $s$ on the number of le
 | [Frequent pairs](code/frequent.py) | A tree with the requested uniform accuracy | All queries are fixed in advance. The time guarantee can ignore sufficiently rare interactions. |
 | [Exact selectors](code/selector_exact.py) | A tree correct on every input, with at most $ns^2/2$ leaves for a nonconstant target and one leaf for a constant | The number of queries is polynomial. The work between queries can be exponential. A small set of controls at each gate gives polynomial total time. |
 
+### When to decide on two tests together
+
+Suppose we get to choose two tests before the rest of the rule has to fit a decision list. After seeing one answer, the most influential remaining bit can change. Following that change can make our goal impossible. [Figure 2](../partial-trees/pieces.pdf#page=12) shows an example in which committing to the original pair of tests works.
+
+[Learning from estimates and partial labels](../partial-trees/) gives a polynomial-time learner for separated groups with a low-rank rule left over. Increasing targets need only uniform examples in that theorem. A [second result](../partial-trees/pieces.pdf#page=4) uses membership queries and allows hidden formulas with partially specified pieces. [Code and verification](../partial-trees/verification.md)
+
 ### When the bits fall into small groups
 
 Take 12 bits in four groups of three. The answer is one if any group is all ones. The same test on three bits can end in zero in three ways. Each way needs its own copy of the next test. The fourth group appears 27 times. The [exact learner](code/prime_components.py) writes all **121 leaves**, and it gets all 4,096 inputs right. The learner is never told the groups.
