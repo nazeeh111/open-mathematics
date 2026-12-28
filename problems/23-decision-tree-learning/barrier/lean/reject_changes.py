@@ -620,5 +620,67 @@ if __name__ == "__main__":
            "q+z ≤ 2*(V-P)", TYPE_ERROR)
     reject("TwinAcceptance.lean", "P ≤ V-M/2",
            "P ≤ V-M", TYPE_ERROR)
+    reject("CutAcceptance.lean", "2^t.rank ≤ 2*buds t",
+           "2^t.rank ≤ buds t", TYPE_ERROR)
+    reject("CutAcceptance.lean", "2^l * profile (3*(r+l)) r",
+           "2^(l+1) * profile (3*(r+l)) r", TYPE_ERROR)
+    reject("CutAcceptance.lean", "fits (S.erase i) (face C i b) f r :=",
+           "fits (S.erase i) (face C i b) f (r-1) :=", TYPE_ERROR)
+    reject("CutAcceptance.lean", "(face C i b) f (r-1) :=",
+           "(face C i b) f (r-2) :=", TYPE_ERROR)
+    reject("CutAcceptance.lean", "t.only (· ∈ S) ∧ t.rank ≤ r",
+           "t.only (· ∈ S) ∧ t.rank < r", TYPE_ERROR)
+    reject("CutAcceptance.lean", "t.depth (fun _ => 1) ≤ d",
+           "t.depth (fun _ => 1) < d", TYPE_ERROR)
+    reject("CutAcceptance.lean", "(keys (prune d t)).card < profile d r",
+           "(keys (prune d t)).card + 1 < profile d r", TYPE_ERROR)
+    reject("CutAcceptance.lean", "2 * mass (face C j b) = mass C",
+           "3 * mass (face C j b) = mass C", TYPE_ERROR)
+    reject("CutAcceptance.lean", "2^d * err f t.read C",
+           "2^(d+1) * err f t.read C", TYPE_ERROR)
+    reject("CutAcceptance.lean", "changes g D ≤ space I",
+           "changes g D < space I", TYPE_ERROR)
+    reject("CutAcceptance.lean", "(mixer (univ \\ H) x z)) Set.univ ≤ a",
+           "(mixer (univ \\ H) x z)) Set.univ < a", TYPE_ERROR)
+    reject("CutAcceptance.lean", "2^d * mass (deep d t)",
+           "2^(d+1) * mass (deep d t)", TYPE_ERROR)
+    reject("CutAcceptance.lean", "(head w q).card < profile T r",
+           "(head w q).card + 1 < profile T r", TYPE_ERROR)
+    reject("CutAcceptance.lean", "h.only (· ∈ head w q)",
+           "h.only (· ∉ head w q)", TYPE_ERROR)
+    reject("CutAcceptance.lean", "h.rank ≤ r ∧",
+           "h.rank < r ∧", TYPE_ERROR)
+    reject("CutAcceptance.lean", "h.depth (fun _ => 1) ≤ d",
+           "h.depth (fun _ => 1) < d", TYPE_ERROR)
+    reject("CutAcceptance.lean", "h.read Set.univ ≤ 2 * space I",
+           "h.read Set.univ ≤ space I", TYPE_ERROR)
+    reject("CutAcceptance.lean", "accurate W t.read k (8*profile T r*q)",
+           "accurate W t.read k (9*profile T r*q)", TYPE_ERROR)
+    reject("CutAcceptance.lean", "(hd : d = 3*(r+l))",
+           "(hd : d = 2*(r+l))", TYPE_ERROR)
+    reject("CutAcceptance.lean", "(ht : T = 32*d)",
+           "(ht : T = 16*d)", TYPE_ERROR)
+    reject("CutAcceptance.lean", "(low : (P ∩ M).card + u < r)",
+           "(low : (P ∩ M).card + u ≤ r)", TYPE_ERROR)
+    reject("CutAcceptance.lean", "(room : u+2 < d)",
+           "(room : u+2 ≤ d)", TYPE_ERROR)
+    reject("CutAcceptance.lean", "(strict : 2^(3*r+1) * (3*a) < k * space I)",
+           "(strict : 2^(3*r+1) * (3*a) ≤ k * space I)", TYPE_ERROR)
+    reject("CutAcceptance.lean", "2^P.card * mass (box P x)",
+           "3^P.card * mass (box P x)", TYPE_ERROR)
+    reject("CutAcceptance.lean", ": good f q r d S C t",
+           ": good f q (r-1) d S C t", TYPE_ERROR)
+    reject("CutAcceptance.lean", "(d+P.card) S C :=",
+           "(d+P.card-1) S C :=", TYPE_ERROR)
+    reject("CutAcceptance.lean", "(margin : 2*e < g)",
+           "(margin : e < g)", TYPE_ERROR)
+    reject("CutAcceptance.lean", "4^(b-(j+1))) ≤ 4^b",
+           "4^(b-(j+1))) ≤ 3^b", TYPE_ERROR)
+    reject("BucketAcceptance.lean", "Fintype.card B + 1",
+           "Fintype.card B", TYPE_ERROR)
+    reject("BucketAcceptance.lean", "2*(2*(profile T R)^2",
+           "1*(2*(profile T R)^2", TYPE_ERROR)
+    reject("BucketAcceptance.lean", "≤ 2 * mass (box P z)",
+           "≤ mass (box P z)", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))
