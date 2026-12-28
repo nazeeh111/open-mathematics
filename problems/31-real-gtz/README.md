@@ -122,7 +122,7 @@ The [16 December revision](https://github.com/nazeeh111/open-mathematics/blob/86
   title        = {Selecting three rows from six in a real isometry},
   year         = {2026},
   note         = {Preprint, revised December 28, 2026},
-  url          = {https://github.com/nazeeh111/open-mathematics/blob/c244e610300df65e974e4b0b586309762ca48390/problems/31-real-gtz/paper.pdf}
+  url          = {https://github.com/nazeeh111/open-mathematics/blob/862c6dccfcaca27ddc3683c843a910f5cc58d27e/problems/31-real-gtz/paper.pdf}
 }
 ```
 
