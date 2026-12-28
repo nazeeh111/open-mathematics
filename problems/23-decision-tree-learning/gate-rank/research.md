@@ -2,6 +2,12 @@
 
 The [combined learner](code/adaptive.py) always returns an ordinary tree with at most polynomially many leaf occurrences and the required uniform error. The unproved step for the general question is **polynomial total search time without a structural promise**. A model with polynomial query count but exponential computation still misses that requirement. The [lower bound](greedy.pdf) applies to particular output tests. It leaves other strategies available.
 
+## Looking beyond a good first score
+
+[Theorem 1.2](lookahead.pdf#page=4) permits joint use of Gini and entropy lookahead, high influence, frequent entries of both complete certificate lists and a range of spectral objectives. The horizon for each purity score can be chosen from a growing menu. More precisely, along each path its successive values must be interleavable from at most $r$ nondecreasing sequences. The spectral rule has no such schedule constraint. This proof leaves other choices, completely unrestricted schedules and scoring a different approximate function open.
+
+The construction shows what a fast learner might exploit. One set of bits chooses which of several data majorities matters. With the control bits known, evaluating every majority would be wasteful. The [exact selector argument](lookahead.pdf#page=20) finds the needed structure here. The hard step beyond these examples is to handle many data bits that can occur together in overlapping selections. If $k$ control bits are known and every assignment leaves at most $w$ other bits relevant, an elementary search compares extreme completions to find the remaining bits. There are at most $2^{k+w}$ leaves after expansion. If the controls are unknown, branching on an obstruction of size at most $2w+1$ can take $(2w+1)^k$ trials. That expression can be superpolynomial even for $k+w=O(\log s)$. A general solution would also need to cover targets without this extra promise.
+
 ## Why grouping helps and where it fails
 
 The [exact graph learner](integrity.pdf#page=9) only needs a decomposition of one sign of an incomplete list. This matters even on four disjoint ANDs joined by OR. The graph for AND has four components and the graph for OR joins different components. The learner tries both signs. It can check a product of maximal zeros without walking the entire product. Every covered tuple at the current settings of the removed bits is a different maximal zero of the true restricted function. There are at most $s$. An uncovered tuple gives a new global certificate.
