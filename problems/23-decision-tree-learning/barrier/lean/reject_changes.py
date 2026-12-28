@@ -722,5 +722,9 @@ if __name__ == "__main__":
            "    p*z*q≠p*u*q :=\n  Direct.Ordered.swap", TYPE_ERROR)
     reject("OrderedAcceptance.lean", "    p*z*q=p*u*q :=\n  Direct.Ordered.middle",
            "    p*z*q≠p*u*q :=\n  Direct.Ordered.middle", TYPE_ERROR)
+    reject("OrderedAcceptance.lean", "v*u*v=v ∧ regularAt g v",
+           "v*u*v≠v ∧ regularAt g v", TYPE_ERROR)
+    reject("OrderedAcceptance.lean", "p*z*q=p*u*q :=\n  Direct.Ordered.between",
+           "p*z*q≠p*u*q :=\n  Direct.Ordered.between", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))

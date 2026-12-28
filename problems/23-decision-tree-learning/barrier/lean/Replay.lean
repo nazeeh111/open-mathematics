@@ -1849,6 +1849,7 @@ private def directTargets : List Name := [
   `Direct.Ordered.free_left,
   `Direct.Ordered.regular,
   `Direct.Ordered.middle,
+  `Direct.Ordered.between,
   `Direct.First.tag_coeff,
   `Direct.First.tag_injective,
   `Direct.First.powers_injective,

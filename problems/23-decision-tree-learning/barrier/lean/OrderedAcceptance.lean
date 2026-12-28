@@ -37,6 +37,18 @@ theorem exchange (inside : Inside C) (hu : C u) (same : Same C u z)
     p*z*q=p*u*q :=
   Direct.Ordered.swap inside hu same left right
 
+omit [Fintype M] in
+theorem profile (inside : Inside C) (hu : C u) (g : M) :
+    regularAt g u ↔ ∃ v, C v ∧ v*u*v=v ∧ regularAt g v :=
+  stable_profile inside hu
+
+theorem repeated (inside : Inside C) (hu : C u) (same : Same C u z)
+    {l r a b e f : M} (pre : p=l*a) (post : q=b*r)
+    (preloop : l*e=l) (postloop : f*r=r)
+    (left : regularAt e (p*u*q)) (right : regularAt f (p*u*q)) :
+    p*z*q=p*u*q :=
+  Direct.Ordered.between inside hu same pre post preloop postloop left right
+
 theorem interior (inside : Inside C) (hu : C u) (same : Same C u z)
     (low : Below p (p*u*q)) (high : Below q (p*u*q))
     (reg : ∃ v, p*u*q*v*(p*u*q)=p*u*q) :
@@ -50,3 +62,5 @@ end CheckOrdered
 #print axioms CheckOrdered.groups
 #print axioms CheckOrdered.exchange
 #print axioms CheckOrdered.interior
+#print axioms CheckOrdered.profile
+#print axioms CheckOrdered.repeated

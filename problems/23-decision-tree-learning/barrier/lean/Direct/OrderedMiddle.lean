@@ -78,4 +78,20 @@ theorem middle {C : M → Prop} (inside : Inside C) (hu : C u)
       _ = (a*(p*u*q))*v*(p*u*q) := by rw [← aq]
       _ = q := by rw [mul_assoc a,mul_assoc a,ev,← aq]
 
+/-- An interval between two repeated pieces has a left and a right
+stabilizer from the common idempotent profile. These witnesses yield
+the divisibility and regularity conditions required by middle. -/
+theorem between {C : M → Prop} (inside : Inside C) (hu : C u)
+    (same : Same C u z) {l r a b e f : M}
+    (pre : p=l*a) (post : q=b*r) (preloop : l*e=l) (postloop : f*r=r)
+    (left : regularAt e (p*u*q)) (right : regularAt f (p*u*q)) :
+    p*z*q=p*u*q := by
+  have le : Below p e := ⟨l,a,by rw [preloop,pre]⟩
+  have ri : Below q f := ⟨b,r,by rw [mul_assoc,postloop,post]⟩
+  have leftTop := descend le left.2
+  have rightTop := descend ri right.2
+  have under : Below (p*u*q) p := ⟨1,u*q,by rw [one_mul,mul_assoc]⟩
+  exact middle inside hu same leftTop rightTop
+    (regular left.1 (descend under le) left.2)
+
 end Direct.Ordered
