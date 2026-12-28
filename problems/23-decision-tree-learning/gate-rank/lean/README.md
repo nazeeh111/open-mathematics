@@ -12,7 +12,7 @@ The first step is optional with a matching populated dependency cache. The recor
 
 [Replay.lean](Replay.lean) reads the built project modules from the import root. It loads the external imports with zero trust level and replays the safe project declarations in dependency order. It rejects duplicates, preloaded project modules, missing expected names, new project axioms and unapproved transitive axioms. Runtime helpers marked unsafe or partial are excluded. A control removes `Quot.sound` from the allowlist and requires an axiom rejection.
 
-**Recorded check.** 462 named public statements among 1,827 safe declarations from 75 modules, including the root. There were 1,226 excluded unsafe or partial compiler declarations. All 105 consumer changes and the altered axiom list were rejected. The transitive axiom set was `Classical.choice`, `propext` and `Quot.sound`. No proof placeholders, native evaluation axioms or new axioms are used.
+**Recorded check.** 487 named public statements among 1,929 safe declarations from 81 modules, including the root. There were 1,250 excluded unsafe or partial compiler declarations. All 118 consumer changes and the altered axiom list were rejected. The transitive axiom set was `Classical.choice`, `propext` and `Quot.sound`. No proof placeholders, native evaluation axioms or new axioms are used.
 
 ## Scope of the formal results
 
@@ -111,6 +111,16 @@ The files leave the flow algorithm, numerical tail estimates, conditional sampli
 * [Telescope](Monotone/Telescope.lean) sums local expected changes, charges and losses over a finite adaptive tree with arbitrary stopping. It also checks how to transfer a near-optimal score between nearby targets and the final probability subtraction.
 
 The written proof establishes the hypotheses for these targets. The entropy calculation, majority concentration, switch and address constructions, conditional laws, Fourier argument, selector identification and asymptotic lower bound are outside this formal coverage. No Lean claim asserts the entire learning theorem.
+
+## Nested matroid gates
+
+Six modules add 25 named results for the [dependence paper](../matroid.pdf).
+
+* [Augment](Monotone/Augment.lean) and [BaseWindow](Monotone/BaseWindow.lean) give the three-element obstruction from a failure of augmentation, extension, preservation of relevance in the stated no-coloop setting, and the count of distinct bases between two bases. A coloop is an element in every base.
+* [WeightedCherry](Monotone/WeightedCherry.lean) constructs the comparison on disjoint partial problems. [BasisPaths](Monotone/BasisPaths.lean) sums prices over paths with distinct destinations. The hypotheses on those destinations matter. The application identifies the paths in the text.
+* [MatroidFee](Monotone/MatroidFee.lean) and [LocalControl](Monotone/LocalControl.lean) prove the integer estimates that combine the bounds, including omitted controls and one dominant child. They take the relevant inequalities as assumptions. They do not construct the learner.
+
+The oracle and module searches, the choice of uncharged and charged steps in the prediction argument, and the complete running-time and correctness theorems remain written proofs. The Lean declarations, Python experiments and independent reading cover different parts of the argument.
 
 ## Explicit assumptions at the interfaces
 

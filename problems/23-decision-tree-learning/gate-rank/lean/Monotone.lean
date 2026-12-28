@@ -57,3 +57,9 @@ import Monotone.Race
 import Monotone.Lookahead
 import Monotone.Forecast
 import Monotone.Telescope
+import Monotone.WeightedCherry
+import Monotone.BasisPaths
+import Monotone.Augment
+import Monotone.BaseWindow
+import Monotone.MatroidFee
+import Monotone.LocalControl

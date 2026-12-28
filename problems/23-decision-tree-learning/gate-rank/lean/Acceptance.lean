@@ -740,6 +740,87 @@ theorem saveRoot {a b old next score B G t : ℚ}
   Lookahead.reroot prior keep extra delta
 end
 
+theorem logicalCharge {I J : Type} [Fintype I] [DecidableEq I]
+    (Q : Cone.Partial I) (F : I → Cone.Partial J) (t : CubeTree.Tree (I × J))
+    (ok : Slot.raw Q F t) (adm : ∀ i, Slot.fits (F i)) (live : ∀ i, 0 < Slot.v (F i)) :
+    ∃ q : CubeTree.Tree I, Cone.agrees Q q ∧
+      WeightedCherry.charge (fun i => Slot.v (F i)) q ≤ t.cherries :=
+  WeightedCherry.separator Q F t ok adm live
+
+theorem depthPayment {I : Type}
+    (W : I → ℕ) (t : CubeTree.Tree I) (X : Finset (I → Bool))
+    (d e P v : ℕ) (inj : Set.InjOn (fun x => t.address x) ↑X)
+    (many : 2^d ≤ X.card) (bill : ∀ x ∈ X, P ≤ WeightedCherry.price W x t)
+    (short : WeightedCherry.height t ≤ 2*d+e) (paid : WeightedCherry.charge W t ≤ v)
+    (live : 0 < v) : 2^d * P ≤ (2*d+e+1)*v :=
+  WeightedCherry.separated W t X d e P v inj many bill short paid live
+
+theorem tripleFromFailure {I : Type} [DecidableEq I]
+    {ind : Finset I → Prop} (down : Augment.Down ind)
+    (A B : Finset I) (a : ind A) (b : ind B) (lt : A.card < B.card)
+    (no : Augment.Stuck ind A B) : Augment.Triple ind :=
+  Augment.obstruction down A B a b lt no
+
+theorem keepEverySlot {I : Type} [DecidableEq I] {ind : Finset I → Prop}
+    (down : Augment.Down ind) (ex : Augment.Exchange ind)
+    {E C X : Finset I} {r : ℕ} (live : Augment.NoColoop ind E r) (ok : ind X)
+    (fits : X.card ≤ r) (maximal : ∀ i ∈ C \ X, ¬ind (insert i X)) :
+    Augment.NoColoop (fun Z => ind (X ∪ Z)) (E \ C) (r-X.card) :=
+  Augment.all_survive down ex live ok fits maximal
+
+theorem basesBetween {I : Type} [DecidableEq I] {ind : Finset I → Prop}
+    (down : Augment.Down ind) (ex : Augment.Exchange ind)
+    {A B : Finset I} (a : ind A) (b : ind B) (eq : A.card = B.card)
+    {F : Finset (Finset I)} (allB : ∀ X, A ∩ B ⊆ X → X ⊆ A ∪ B →
+      ind X → X.card = B.card → X ∈ F) :
+    2^(A \ B).card ≤ F.card :=
+  Augment.many_bases down ex a b eq allB
+
+theorem restrictedRadius {d e P v k : ℕ}
+    (price : 2^d * P ≤ (2*d+e+1)*v)
+    (next : v < 2^(k+1)*P) : d ≤ 2*k+e+5 :=
+  MatroidFee.radius price next
+
+theorem endCharge {t b d e k P v : ℕ}
+    (radiusBound : d ≤ 2*k+e+5)
+    (forced : 2^b*P ≤ 2^(2*d+e+1)*v)
+    (next : v < 2^(k+1)*P)
+    (plan : t ≤ b+2*d+e+1) : t ≤ 9*k+6*e+22 :=
+  MatroidFee.unexpected radiusBound forced next plan
+
+theorem accumulatedFee {P v k e t a : ℕ} (low : 2^k*P ≤ v)
+    (toll : t ≤ 9*k+6*e+22)
+    (paid : 2^(a+128*e) ≤ P^288) (gap : 1 ≤ k ∨ 2 ≤ e) :
+    2^(a+t+192) ≤ v^288 :=
+  @MatroidFee.compose P v k e t a low toll paid gap
+
+theorem largePayment {u w a t : ℕ} (toll : t ≤ 28)
+    (paid : 2^(a+192) ≤ u^32) (twice : 2*u ≤ w) :
+    2^(a+t+192) ≤ w^32 :=
+  @MatroidFee.one_child u w a t toll paid twice
+
+theorem lossOfData {e f k j : ℕ} (sub : e ≤ f)
+    {P T v : ℕ} (price : 2^(f-e)*P ≤ T)
+    (low : 2^j*T ≤ v) (next : v < 2^(k+1)*P) :
+    f+j ≤ e+k :=
+  MatroidFee.shrink sub price low next
+
+theorem omittedControls {k j e m t : ℕ} (lost : j+m ≤ k)
+    (paid : t ≤ 9*j+6*(e+m)+22) : t ≤ 9*k+6*e+22 :=
+  MatroidFee.extra_slots lost paid
+
+theorem localAllowance {a k e c t b P v : ℕ}
+    (cost : c ≤ a*(1+e+k)) (trial : t ≤ 9*k+6*e+22)
+    (gap : 1 ≤ k ∨ 2 ≤ e) (low : 2^k*P ≤ v)
+    (children : 2^(b+4*(32+2*a)*e) ≤ P^(9*(32+2*a))) :
+    2^(b+t+c+1+6*(32+2*a)) ≤ v^(9*(32+2*a)) :=
+  @MatroidFee.local_bound a k e c t b P v cost trial gap low children
+
+theorem exceptionalControl {a t c b u w : ℕ} (cap : c ≤ a*2) (toll : t ≤ 28)
+    (child : 2^(b+6*(32+2*a)) ≤ u^(32+2*a)) (gain : 2*u ≤ w) :
+    2^(b+(t+c)+6*(32+2*a)) ≤ w^(32+2*a) :=
+  @MatroidFee.dominant a t c b u w cap toll child gain
+
 end Acceptance
 
 #print axioms CubeTree.Grid.missing
@@ -899,3 +980,19 @@ end Acceptance
 #print axioms CubeTree.Forecast.horizon
 #print axioms CubeTree.Telescope.Plan.stopped
 #print axioms CubeTree.Telescope.transfer
+#print axioms CubeTree.WeightedCherry.separator
+#print axioms CubeTree.WeightedCherry.destinations
+#print axioms CubeTree.WeightedCherry.separated
+#print axioms CubeTree.Augment.obstruction
+#print axioms CubeTree.Augment.grow
+#print axioms CubeTree.Augment.all_survive
+#print axioms CubeTree.Augment.many_bases
+#print axioms CubeTree.MatroidFee.radius
+#print axioms CubeTree.MatroidFee.unexpected
+#print axioms CubeTree.MatroidFee.compose
+#print axioms CubeTree.MatroidFee.one_child
+#print axioms CubeTree.MatroidFee.shrink
+#print axioms CubeTree.MatroidFee.extra_slots
+#print axioms CubeTree.MatroidFee.overhead
+#print axioms CubeTree.MatroidFee.local_bound
+#print axioms CubeTree.MatroidFee.dominant
