@@ -8,6 +8,26 @@ Here each projection is invariant under $j \mapsto 10j$ and $j \mapsto-j$
 after centering. These hypotheses on the projections do not assert
 either symmetry for the original words.
 
+## A worked example and two small checks
+
+Run these commands from this directory.
+
+* `python3 -B example.py` contains both sign words of the rejected
+  example in Table 4. It checks the sum, all proper projections,
+  the slopes and every lag using both direct products and intersections
+  of negative supports. The plot shows errors relative to $-2$,
+  so a bar at $-36$ means the combined correlation is $-38$.
+* `python3 -B irregular.py` uses all 111 shifts on the projected
+  words. Each signed column is distinct and nonzero. No sum of two
+  columns with distinct indices, taking either sign, can be a signed
+  column. This excludes one, two and three irregular cycles.
+* `python3 -B domains.py` reconstructs the linear systems on
+  the actual cycle indices and counts both the fixed vectors of
+  reflection and the retained vectors in each of the 842 intervals.
+  This checks the reductions before the larger search.
+
+## Running the regular-motion searches
+
 Run `python3 -B phase.py` for a test of the first table and the
 first 1,000 slope records, or `python3 -B phase.py --slopes` for
 all nine tables of equal slopes and the same sign sample. Run
@@ -165,5 +185,6 @@ at 1, 4 and 7. Their sum is either $-101$ or $-121$, neither divisible
 by three. An order-three action trivial modulo nine generates the same
 group as 10. This would give the actual multiplier 10 on both words,
 already excluded by [the earlier sign search](https://github.com/nazeeh111/open-mathematics/blob/20b92d3fdc5d0db145671b23ddc9a14172de5818/problems/41-legendre-333/paper/six-lifts.tex).
-No result here forces the autocorrelation of a general solution to
-have a nontrivial symmetry.
+The remaining possibilities are reversal alone and reversal together
+with column reflection. No result here forces either type of symmetry
+on the sign words of a general solution.

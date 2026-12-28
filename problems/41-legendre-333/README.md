@@ -35,6 +35,9 @@ The rest of this page gives the hypotheses for each result and links to the proo
 
 ## Rotating triples of signs
 
+[Illustrated paper (PDF)](rotate/paper.pdf) · [LaTeX](rotate/paper.tex) ·
+[Source bundle](rotate/arxiv.tar.gz) · [Run the checks](rotate/anc/README.md)
+
 Read a word as nine rows indexed by the remainder modulo 9, with
 37 columns indexed by the remainder modulo 37. Group rows 0, 3, 6
 together, and do the same for 1, 4, 7 and 2, 5, 8. A column in each
@@ -69,6 +72,30 @@ least one pair rotating in opposite directions tests 11,109,082 sign
 pairs. With exactly one paired set rotating on just one of its cycles,
 the search tests 74,739,742 more sign pairs. Both implementations
 reject every pair in these lists at a shift divisible by nine.
+
+For the sign results in the illustrated paper, the two lists of
+triple sums must each be unchanged by multiplying the column by
+10 or by $-1$, after shifting the column centers. The individual
+signs in a triple can still move. There are nine pairs of lists
+up to the specified symmetries.
+
+* A symmetry of the lag totals for **one word** need not be a
+  symmetry of its signs in general. Here the search over 18
+  projected words restores multiplication by 10 on the signs if it
+  preserves the correlations and the row bound holds. The two
+  programs matched in all 842 ranges. In a solution of these nine
+  types the only possible lag symmetries are reversal, column
+  reflection and their products, including the identity.
+* If the minority signs move regularly, at least two opposite pairs
+  of cycles must each have one rotating cycle and one stationary
+  cycle. The sign tests cover 88,077,689 pairs including the
+  equal-slope case. If any cycles move irregularly, at least four
+  must do so. Under the same symmetry of the triple sums and the
+  same centers, a solution would differ in at least eight signs
+  from every regular filling without such exceptions.
+* [Table 4 and its checker](rotate/anc/example.py) give a **rejected**
+  pair. It passes every proper compression but fails 292 nonzero
+  shifts. Figure 3 shows eighteen of the integer comparisons.
 
 ## Row centers and the sign tests
 
@@ -616,6 +643,11 @@ The sign-distance reviewer recovered the 150 projected inputs and
 identified a missing check on nonzero translations. The article and
 both programs now include it. The reviewer also reconstructed the
 exceptional reversals and three split certificates.
+The reviewer for the sign-triple paper checked the orbit counts,
+the two-word carry, all 842 linear domains and the local distance
+bounds, and suggested printing every sign of the worked example.
+The PDF includes those signs. They were extracted again and compared
+with the inputs to the two integer lag checks.
 The [references and acknowledgments](paper/references.tex) distinguish
 prior mathematical results and searches, including the contributors to
 the original multiplier exclusions.
