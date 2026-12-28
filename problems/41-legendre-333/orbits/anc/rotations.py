@@ -46,6 +46,15 @@ def group(x):
     assert counts==([999,108,9,3] if x[0]==1 else [1998,222,27,3])
     print('Four probes',probes,'counts',counts,flush=True)
     assert actions==[1,10,11,100,101,110]
+    test=[u for u in range(111)if gcd(u,111)==1]
+    sizes=[]
+    for i in (1,2,4):
+        test=[u for u in test if (c[u*i%111]-c[i])%3==0]
+        sizes.append(len(test))
+    assert sizes==[36,24,6] and test==actions
+    possible=[u for u in range(333) if u%111 in actions and u%9 in (1,8)]
+    assert possible==[1,10,100,233,323,332]
+    print('Lag symmetries modulo 3',sizes,'candidates',possible,flush=True)
     assert c[37]%3
     # Kernel of reduction modulo 111. The 74 nonfixed fibers have
     # three distinct points in a cycle and hence constant signs.

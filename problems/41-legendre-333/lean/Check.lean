@@ -33,6 +33,9 @@ import PhaseBound
 import PhaseResidue
 import CycleSum
 import Distance
+import Rotating
+import TripleMoments
+import RotateLags
 
 /-! A downstream client. Re-instantiate the theorem without the
 abbreviation for the length-111 relaxation. -/
@@ -260,3 +263,30 @@ example (a b c d : ZMod 333 → ℤ) (h : IsPair a b) (g : IsPair c d)
 #print axioms Legendre.Distance.eight
 #print axioms Legendre.Distance.two_sites
 #print axioms Legendre.Distance.recovery
+#print axioms Legendre.Rotating.totals
+#print axioms Legendre.Rotating.complement
+#print axioms Legendre.Rotating.projected
+#print axioms Legendre.Rotating.lag37
+#print axioms Legendre.Rotating.imageCheck
+#print axioms Legendre.Rotating.checked
+#print axioms Legendre.Rotating.affine
+#print axioms Legendre.Rotating.projected_map
+#print axioms Legendre.Rotating.lag_sum
+#print axioms Legendre.Rotating.invariant
+#print axioms Legendre.Rotating.lag_map
+#print axioms Legendre.Rotating.no_offset
+#print axioms Legendre.Rotating.lift
+#print axioms Legendre.Rotating.literal
+#print axioms Legendre.TripleMoments.local_formula
+#print axioms Legendre.TripleMoments.at_zero
+#print axioms Legendre.TripleMoments.fiber
+#print axioms Legendre.TripleMoments.local_score
+#print axioms Legendre.TripleMoments.actual_sum
+#print axioms Legendre.TripleMoments.levels
+#print axioms Legendre.TripleMoments.tests
+#print axioms Legendre.Rotating.agrees
+#print axioms Legendre.Rotating.three_probes
+#print axioms Legendre.Rotating.residual
+#print axioms Legendre.Rotating.final_check
+#print axioms Legendre.Rotating.even_score
+#print axioms Legendre.Rotating.mod_three
