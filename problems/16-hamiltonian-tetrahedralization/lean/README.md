@@ -1,5 +1,19 @@
 # Cone duals and the moment-curve subfamily
 
+## Hexagonal layers
+
+[Paper](../triangular-annuli.pdf) · [Exact checks](../annuli/) · [AnnularTrace](geometry/AnnularTrace.lean) · [Independent import](geometry/AnnularTraceCheck.lean)
+
+The first calculation in the paper bounds how much the depths of nested pairs can increase in one layer. `AnnularTrace.local_bound` proves the inequality at a single gap from the four explicit cases of `Row`. The theorem `layer_bound` sums it over a permutation of a finite set, canceling terms at neighboring gaps. The second calculation tracks two counts, the number of regions of one parity and the number of vacancies on those regions. `endpoints_iff` characterizes when the numerical recurrence `Trace` can attain either terminal condition after **an even number of layers**. It proves necessity and constructs numerical traces in both feasible cases. The import checks the layer inequality and examples at widths five and six.
+
+From `lean/geometry` run
+
+```sh
+lake build AnnularTrace AnnularTraceCheck
+```
+
+Both sources were checked directly with Lean 4.19.0 and the pinned Mathlib revision in [lakefile.toml](geometry/lakefile.toml), treating warnings as errors. The printed axioms are `propext`, `Classical.choice` and `Quot.sound`. The graph interpretation, construction of spanning paths, geometric insertion and general existence problem are outside this formal proof.
+
 ## Realization covers
 
 [Paper](../realization-covers.pdf) · [Reproduction](../rigidity/README.md) · [RealizationCover](geometry/RealizationCover.lean) · [Independent import](geometry/RealizationCoverCheck.lean)
