@@ -34,6 +34,17 @@ python3 -B replay.py symmetry
 
 The reference values for the order-15 winner and prime Paley examples are prior results. The [symmetry guide](symmetry/) distinguishes their verification from the new upper certificates. The Lean replay also checks four theorems in [HarmonicCertificates.lean](symmetry/HarmonicCertificates.lean) after the ordinary library build.
 
+## Reproduce the power calculation and Figure 4
+
+The [guide](gain/) explains the scales and both checks of the spectral sum. The following two commands use only the Python standard library. The second prints four singular values and the sum for each choice of four of seven sensors and compares all 35 plot markers with the source.
+
+```sh
+python3 -B -O gain/check_powers.py
+python3 -B -O gain/blocks.py certificates/frames/m4.json --check-plot gain.tex
+```
+
+Use `../gain.tex` for the last argument when working inside `anc/` of the extracted archive. The aggregate Lean replay also verifies eight statements in [MixedWidths.lean](gain/MixedWidths.lean).
+
 ## Design and rank checks
 
 The [optimizer guide](orbits/) gives commands for new directions, all three normalizations, independent verification and matched noise simulations. The [rank examples](lines/) can be regenerated and checked without numerical dependencies. To repeat both papers' larger finite checks use
@@ -54,7 +65,7 @@ The second command rechecks every stored orbit mask and rebuilds the integer scr
 | `replay.py lines` | Reconstruct all eight fields and the reported half sets, check both loss bounds and verify the example ranks directly through field order 125. |
 | `replay.py orbits` | Verify all 35 certificates, repeat the proofs on the other Gram matrix, check the metric error bounds and test the Paley class arguments through 17. |
 | `replay.py restrictions` | Regenerate the three lists of ordered restrictions, check the scores in each reduced dimension, and verify both volume ratios for every pair. |
-| `replay.py gain` | Compare the two extrapolation calculations on integer rows, check the powers, the complementary Gram minors after normalization and the cancellations with both choices of volume. |
+| `replay.py gain` | Compare extrapolation calculations and complementary minors, verify both power tables, regenerate the spectral sums and prove the three maximizers unique by isolating all roots. |
 | `replay.py projections` | Regenerate the Parseval profiles from three integer direction files and check the score, projected angles, row deletions and volume ratios with separate implementations. |
 | `replay.py channel` | Optimal harmonic weights at 19 rows, all eleven seven-row maximum norm certificates and both design comparisons, the dimension-five obstruction, an exact ambiguity and both criteria for each of six refined arrays. The Euclidean lower checks in high dimensions take longest. |
 | `replay.py criteria` | All 23 certificates for seven-row distortion, total energy and least squares. Rechecks both bounds on the rounded row-constrained least-squares example. |

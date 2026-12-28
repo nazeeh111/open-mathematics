@@ -11,6 +11,18 @@
 
 The general problem remains open. For an overview, see [simple polytopes](simple/), [two planes](two-plane-join.md), [maximum degree four](noncofacial.pdf) and the [computer-assisted theorem through 21 vertices](four-cycle-cuts.pdf). Degrees in the maximum-degree theorem count the original edges of the polytope.
 
+### Which faces have to change?
+
+In the mesh formed by joining a vertex to all far triangles, some pairs of tetrahedra cannot be exchanged immediately. Call their common faces **blocked walls**. A path can sometimes keep every such wall. In other examples every mesh with a path has to remove many of them.
+
+| Question | Paper | Reproducible checks |
+| --- | --- | --- |
+| When can all blocked walls stay? | [A spanning polygon of triangles](zipper-cycles.pdf) | [Coloring and cycle construction](zipper/) |
+| How many blocked walls must go? | [Sharp lower bounds over all meshes](blocked-walls.pdf) | [Coordinates and orders](blocked-walls/) |
+| Can all changes be made at once? | [Corner intervals and exact flip counts](corner-intervals.pdf) | [Orientation, matching and mesh tests](fan-labels/) |
+
+The [guide](guide.md#which-faces-have-to-change) explains how these results fit together. The bounds on flips assume a fixed starting mesh and prescribed ends. The bound on walls also has a free-end version. The examples admit Hamiltonian paths.
+
 ### 28 December 2026 · Twelve illustrated preprints
 
 | Question | Papers |

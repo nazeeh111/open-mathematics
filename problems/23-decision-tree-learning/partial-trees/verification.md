@@ -64,8 +64,8 @@ Run `python3 -B package_preprint.py` in this directory with pdfLaTeX, amsart, am
 
 | File | SHA-256 |
 | --- | --- |
-| [pieces.tex](pieces.tex) | `97d3a8fb49d6e619cee082623f9b11d218b138957da46ba47c2a63f9281dba02` |
-| [pieces.tar.gz](pieces.tar.gz) | `823b8a6a48b166193f58b24b44a7fa310b15c65b70b06f65b4f3fa705ee729f9` |
-| [pieces.pdf](pieces.pdf) | `e7c648fbb633dc9bf3f0e4f2160add5cbe3bd52e157b323671738f96d2b9f0a4` |
+| [pieces.tex](pieces.tex) | `4fdf8f0a4d585892ab7deb5c58667bd908146056dcc4e0c615c77b48f235d8d5` |
+| [pieces.tar.gz](pieces.tar.gz) | `afe3789c857e76a77298bcad40631156649e1be4b87e80d90acb8c034a6fa3ca` |
+| [pieces.pdf](pieces.pdf) | `7d30c7e584be266c8743420d6171ff90174364de861bb423f403cbc49de63e20` |
 
 Nazeeh Abdul-Hadi chose the problem, redirected the investigation to constructive learning of increasing targets, set the verification and publication goals and requested the worked visual explanations. Codex developed the proofs, programs, formalization, comparisons and manuscript. Independent AI readers checked the proofs and reimplemented tests. Review clarified the cost of interrupted requests, separate accounting for replay, parameter normalization and the nondefault settings of the examples. The preprint has not been peer reviewed or submitted by this workflow.

@@ -17,7 +17,7 @@ $$
 
 If the six rows span six distinct lines, the best triple keeps **strictly more** than one sixth for every nonzero input. The [Lean 4 theorem](lean/GTZ/Theorem.lean) and its [audit](lean/Audit.lean) cover the bound, strictness and all cases of equality. The kernel checks the full finite certificate.
 
-The [illustrated paper](paper.pdf) shows a sharp example on page 2, all twenty triples on page 4, the equality patterns on page 6 and the treatment of signs on page 11.
+The [illustrated paper](paper.pdf) shows a sharp example on page 2, all twenty triples on page 4, the equality patterns on page 6 and the treatment of signs on page 12. The main argument ends on page 10. Appendices A and B give the interval proof and the separate Lean verification.
 
 ## Why one sixth is best possible
 
@@ -86,7 +86,7 @@ All four patterns have repeated row directions. That is why six distinct lines f
 
 Take rows $123$ as the starting triple. There are nine ways to exchange one row, nine ways to exchange two and one way to exchange all three. Two different triples that are not complements have exactly **four** common neighbors. For example, $123$ and $124$ are both one swap away from $125,126,134,234$.
 
-This count gives a single estimate for the three equality patterns. The [new Lean proof](lean/Exchange.lean) checks the argument in Section 3. The [original formal proof](lean/GTZ.lean) uses 64 one-sided rational estimates for the same step. The **global** part remains computer-assisted. Page 9 of the paper works through one exclusion by hand, and Section 4 specifies the whole calculation.
+This count gives a single estimate for the three equality patterns. The [new Lean proof](lean/Exchange.lean) checks the argument in Section 3. The [original formal proof](lean/GTZ.lean) uses 64 one-sided rational estimates for the same step. The **global** part remains computer-assisted. Page 10 works through one exclusion by hand. Appendix A specifies the whole calculation.
 
 ## Check the theorem
 
@@ -114,7 +114,7 @@ The question comes from [Goreinov, Tyrtyshnikov and Zamarashkin, equation (2.6)]
 
 ## Cite
 
-The [16 December revision](https://github.com/nazeeh111/open-mathematics/blob/86b2bb37b892a42e87a9be19ee32baf1784a5a9c/problems/31-real-gtz/paper.pdf) documents the formal proof. The [27 December revision](https://github.com/nazeeh111/open-mathematics/blob/471dc42ce81f41166e21824481354800a813e526/problems/31-real-gtz/paper.pdf) cites the independent proof. The [first illustrated version](https://github.com/nazeeh111/open-mathematics/blob/67eb8a99ab054e77f6246178de6a7f0b0c1516f2/problems/31-real-gtz/paper.pdf) introduced the worked example. The expanded 28 December revision adds the twenty-triple diagram, two sums of squares and a counting proof of the local step. The [first version](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/31-real-gtz/) and its archival identifier remain available.
+The [16 December revision](https://github.com/nazeeh111/open-mathematics/blob/86b2bb37b892a42e87a9be19ee32baf1784a5a9c/problems/31-real-gtz/paper.pdf) documents the formal proof. The [27 December revision](https://github.com/nazeeh111/open-mathematics/blob/471dc42ce81f41166e21824481354800a813e526/problems/31-real-gtz/paper.pdf) cites the independent proof. The [first illustrated version](https://github.com/nazeeh111/open-mathematics/blob/67eb8a99ab054e77f6246178de6a7f0b0c1516f2/problems/31-real-gtz/paper.pdf) introduced the worked example. The [counting proof](https://github.com/nazeeh111/open-mathematics/blob/7487b702d604a18c8d3ddf0976cd6e0a5c1e2c52/problems/31-real-gtz/paper.pdf) added the twenty-triple diagram and two sums of squares. The current edition collects the verification details in two appendices. The [first version](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/31-real-gtz/) and its archival identifier remain available.
 
 ```bibtex
 @misc{AbdulHadi2026RealGtzRevised,
@@ -122,7 +122,7 @@ The [16 December revision](https://github.com/nazeeh111/open-mathematics/blob/86
   title        = {Selecting three rows from six in a real isometry},
   year         = {2026},
   note         = {Preprint, revised December 28, 2026},
-  url          = {https://github.com/nazeeh111/open-mathematics/blob/b5969108f3eab2769d26a5f24d457f9f575f076b/problems/31-real-gtz/paper.pdf}
+  url          = {https://github.com/nazeeh111/open-mathematics/blob/862c6dccfcaca27ddc3683c843a910f5cc58d27e/problems/31-real-gtz/paper.pdf}
 }
 ```
 

@@ -11,20 +11,46 @@ from check_powers import verify
 
 class Gain(unittest.TestCase):
     def test_margins(self):
-        self.assertEqual(verify()["margin"], 5)
-        self.assertEqual(verify(m=30000)["margin"], 5)
-        for options in (
-            {"angular": -630},
-            {"narrow": 291},
-            {"narrow": 289},
-            {"product": 689},
-            {"truncation": -13000},
-            {"wide": 14000},
-            {"first": 640},
-            {"m": 29800},
+        from fractions import Fraction as F
+        from check_powers import Powers, profile
+        for nu, wanted in (
+            (1, [14, -13, -70, 9, 14, 4, 14, 84]),
+            (2, [9, -8, -38, F(15, 4), 8, F(17, 4), 9, 47]),
         ):
+            self.assertEqual([p.main for p in vars(profile(nu)).values()], wanted)
+        for nu, row in (
+            (1, [-1, -1, -2, -1, -1, -F(16, 7), -1, -F(55, 2)]),
+            (2, [-1, -1, -4, -1, -1, -F(7, 2), -1, -F(31, 3)]),
+        ):
+            self.assertEqual(list(verify(nu).values()), [Powers(0, x) for x in row])
+
+    def test_rejected_powers(self):
+        from check_powers import Powers as P
+        for nu, opts in (
+            (1, {"first": P(14, 10)}), (1, {"singular": P(-70, -40)}),
+            (1, {"coefficient": P(9, 5)}), (1, {"first": P(14, 12)}),
+            (1, {"narrow": P(4, 5)}), (1, {"product": P(14)}),
+            (1, {"wide": P(85)}), (1, {"narrow": P(4, 1)}),
+            (2, {"angle": P(-9)}), (2, {"coefficient": P(4)}),
+            (2, {"singular": P(-37)}), (2, {"product": P(9)}),
+            (2, {"wide": P(70)}), (2, {"narrow": P(3)}),
+            (2, {"narrow": 4.25}), (2, {"unknown": P(4)}), (True, {}), (3, {}),
+        ):
+            with self.subTest(nu=nu, opts=opts), self.assertRaises(ValueError):
+                verify(nu, **opts)
+        for bad in (True, 0.1, "4"):
             with self.assertRaises(ValueError):
-                verify(**options)
+                P(bad)
+            with self.assertRaises(ValueError):
+                P(1)**bad
+
+    def test_power_constraints(self):
+        from check_powers import lower_limit, necessary
+        self.assertIsNone(necessary(1, 4))
+        for nu, answer in ((1, (210, 14)), (2, (109, 8))):
+            self.assertEqual(lower_limit(nu), answer)
+            self.assertEqual(necessary(nu, answer[1]), answer[0])
+            self.assertTrue(all(necessary(nu, k) >= answer[0] for k in range(6, 102, 2)))
 
     def test_rational_target(self):
         r = check([[2, 0], [-3, 3], [4, -8], [-5, 15]])
