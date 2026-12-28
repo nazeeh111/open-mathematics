@@ -1,0 +1,1612 @@
+\documentclass{amsart}
+\usepackage{amsmath,amssymb,booktabs,microtype,tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+ pdftitle={Joining contours by color changes in Hamiltonian tetrahedralizations},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfkeywords={Hamiltonian path, tetrahedralization, graphic matroid parity, geometric flip, interlacement}}
+\usetikzlibrary{arrows.meta}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+
+\newcommand{\F}{\mathbb F}
+\definecolor{ink}{RGB}{28,69,95}
+\tikzset{
+  redsite/.style={circle,draw=black,fill=white,line width=.75pt,
+    inner sep=0pt,minimum size=5.4pt},
+  bluesite/.style={rectangle,fill=black,inner sep=0pt,minimum size=5pt},
+  trace/.style={draw=ink,line width=1.4pt,line join=round,line cap=round},
+  graphnode/.style={font=\small,fill=white,inner sep=1.25pt},
+  graphline/.style={black!75,line width=.55pt,line join=round}
+}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\title[Joining contours in tetrahedralizations]{Joining contours by color changes in Hamiltonian tetrahedralizations}
+\author{Nazeeh Abdul-Hadi}
+\date{December 28, 2026}
+\subjclass[2020]{Primary 52B45, 05C45. Secondary 05C10, 05B35, 52B10}
+\keywords{Hamiltonian path, tetrahedralization, graphic matroid parity,
+geometric flip, interlacement}
+\begin{document}
+
+\begin{abstract}
+Coloring the vertices of a triangulated disk in two colors
+traces paths and cycles through the triangles. We study when
+changing colors can join these curves into a Hamiltonian order
+of tetrahedra in a convex three-polytope. For a fixed initial
+coloring we give a polynomial-time test for a spanning tree of
+changes at sites of degree four and five. Weighted graphic
+matroid parity accounts for changes that cancel one another's
+omissions or compete for the same exchange. A separate
+three-flip construction repairs two omissions together.
+We also characterize the minimum number of flips in a single
+parallel round that gives a cover by at most $r$ paths.
+For each $m\ge4$ we construct integer polytopes on $26m+3$
+vertices for which every pull fails. At one specified apex
+the minimum path cover has size $\lceil m/2\rceil$, even
+after optimizing one round. Two rounds give a path through
+$53m$ tetrahedra between the two outermost radial faces. The examples
+may be simplicial or have exactly $m-1$ quadrilateral facets.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+A path through tetrahedra can miss a cell even when it passes
+alongside it. If a geometric flip is available, the path can
+sometimes absorb the missed cell without moving either end.
+The difficulty comes when two missed cells are adjacent.
+They may be able to exchange only with each other. A first flip
+between them then changes which further flips are available.
+We use this distinction to separate what one round of flips
+can achieve from what two rounds can achieve.
+
+A \emph{mesh} of a convex three-polytope $P$ is a covering by
+positive-volume tetrahedra with vertices in $V(P)$. Two cells
+must intersect in the convex hull of their common vertices,
+possibly empty. Its \emph{dual} has one node per cell and one
+edge per shared triangular face. A \emph{traversal} is a
+Hamiltonian path in this dual. Problem~29 of the Open Problems
+Project~\cite{topp} asks whether every $P$ admits such a mesh.
+
+Fix a vertex $p$. Triangulate each facet missing $p$ on its
+own vertices and cone all the resulting triangles from $p$.
+This gives a \emph{pull} at $p$. The base triangles project
+from $p$ onto a triangulated disk $D$ in a plane separating $p$
+from the other vertices. We call the projected vertices
+\emph{sites} and use their labels also for the original vertices.
+Juxtaposition denotes convex hull. For example, $pab$ is the
+triangular face above a side $ab$ of the disk. A traversal
+with prescribed \emph{end contacts} starts and finishes at
+cells having the two specified boundary triangles as faces.
+
+\subsection{Selecting color changes}
+
+Color the sites of $D$ red or blue. A side or triangle is
+\emph{mixed} if both colors occur. Our initial coloring has
+every triangle mixed and either zero or two mixed rim sides.
+In each triangle join the midpoints of its two mixed sides.
+When there are two mixed rim sides, close the resulting open
+curve by an exterior arc. Call the disjoint circles so obtained
+\emph{contours}. Reading the triangles along a contour gives
+a cycle of cells, except that removing the exterior arc gives
+a path with prescribed end contacts. The two contacts may
+belong to one cell.
+
+We want to join the contours. At an interior site with just
+two neighbors of its own color, the incident triangles occur
+in two visits. If the visits lie on different contours, changing
+the color at the site can join them. At degree four this change
+still visits all the triangles. At degree five it misses one,
+which we call an \emph{omission}. Two simultaneous changes can
+cancel each other's omissions. They can also leave two omissions
+that need the very same exchange.
+
+Form a multigraph on the contours, including a link for each
+such site of degree four or five with visits on distinct
+contours. Any subset of the sites may be made available.
+Choose a spanning tree of links and change the corresponding
+colors simultaneously. Follow the mixed triangles in the new
+coloring. For each omission, use one exchange with an adjacent
+mixed triangle, its \emph{host}. These pairs must be disjoint.
+An exchange is a strict $2\to3$ flip or a change of diagonal on
+a facet, as detailed in Section~\ref{sec:one}. Each costs one.
+
+\begin{theorem}\label{thm:selection}
+For the given coloring and available sites, feasibility and the
+minimum number of exchanges in this family reduce to weighted
+graphic matroid parity on a graph of linear size. Both are
+computable in polynomial time for rational input coordinates.
+With $f$ triangles and $k$ contours the resulting mesh has
+at most $f+k-1$ cells. It has a Hamiltonian dual cycle when
+the rim is monochromatic and a traversal with the two
+prescribed end contacts otherwise.
+\end{theorem}
+
+Section~\ref{sec:shared} gives a second way to restore two
+omissions sharing a side. Three strict flips keep all four
+external contacts of their hosts but change their pairing.
+For several such replacements a binary matrix records whether
+the result stays connected. We can include these replacements
+in the optimization when all the pairs of omissions they
+repair have the same final color.
+
+\subsection{The effect of a parallel round}
+
+A \emph{round} consists of strict geometric $2\leftrightarrow3$
+flips on pairwise disjoint sets of input cells. Their supports
+may share boundary triangles. A round can be empty. A later
+round may use newly created cells. A \emph{path cover} consists
+of vertex-disjoint paths covering the dual, allowing singletons.
+
+Mark an edge of the original dual if a strict forward flip is
+possible there. A family of disjoint paths, possibly missing
+some nodes, \emph{dominates by marked edges} if every missed
+node has a marked edge to a visited node. This test uses only
+the original pull.
+
+\begin{theorem}\label{thm:round}
+Fix a pull and an integer $r\ge1$. The fewest flips in one
+round that yield a cover by at most $r$ paths equal the fewest
+nodes missed by at most $r$ vertex-disjoint paths dominating
+by marked edges. Both minima are infinite if infeasible.
+A finite optimum can always be attained using only forward flips.
+\end{theorem}
+
+The ends in Theorem~\ref{thm:round} are free. The result
+extends the single-path criterion of~\cite{notes}. It is an
+exact characterization, with no claim that the path search is
+polynomial. We use it in Section~\ref{sec:strip} to prove a
+lower bound that survives every first round.
+
+\begin{theorem}\label{thm:family}
+For each integer $m\ge4$ there exist convex three-polytopes on
+$26m+3$ vertices with integer coordinates of $O(\log m)$ bits
+satisfying the following assertions. All facets can be taken
+triangular, or exactly $m-1$ can be quadrilateral and all others
+triangular.
+\begin{enumerate}
+\item No pull at any vertex has a traversal. Every mesh with
+a traversal omits at least $m-3$ cells of any given pull.
+\item At a specified vertex $p$ the pull is unique. Its minimum
+path cover has size $\lceil m/2\rceil$. No single round of strict
+flips from this pull reduces that number, even with free ends.
+\item Two rounds from the same pull, each of $2m$ strict
+forward flips, give a traversal of $53m$ cells between the
+two outermost radial faces of the construction.
+\end{enumerate}
+\end{theorem}
+
+The lower bound for one round fixes $p$. The cell-loss bound
+allows arbitrary meshes, including meshes unreachable by flips.
+Each piece of the construction contains both a pair of competing
+omissions and a triangular disk that obstructs all pulls missing
+its vertices. Sections~\ref{sec:strip}--\ref{sec:family}
+give the pieces, their coordinates and the assembly.
+
+\subsection{Prior work and scope}
+
+Arkin, Held, Mitchell and Skiena~\cite{arkin} studied Hamiltonian
+triangulations for rendering. Chin, Ding and Wang~\cite{chin}
+gave a $92$-vertex obstruction to pulling. Escalona,
+Fabila-Monroy and Urrutia~\cite{efmu} gave an $84$-vertex
+example and a construction joining cycles by adding interior
+points. Their join replaces two adjacent cells by six. To see
+why simply discarding the added point can fail for a pull,
+consider two cones sharing $puv$, with tips $z,w$. Coning
+the exterior faces from a corner of $puv$ recovers the original
+two cells after discarding degenerate cones. Coning from a tip
+in a strict bipyramid gives three cells. The four old lateral
+contacts then use two faces on each of two new cells. A pair
+of paths using all four contacts cannot also visit the third
+cell. Our construction allows the neighboring visits to change.
+
+Spanning trees have also been used to choose transitions.
+Ellis-Monaghan, McDowell, Moffatt and Pangborn~\cite[Theorem~3]{ellis}
+minimize the cost of a noncrossing Eulerian circuit in a
+$4$-regular plane graph by a weighted spanning tree.
+Bagheri Gh., Feder, Fleischner and Subi~\cite[Theorem~3.1]{bagheri}
+contract a facial $2$-factor of a $3$-connected cubic plane
+graph. For edge-disjoint digons and triangles covering the
+remaining vertices, they reduce the search for a spanning
+tree of faces to spanning tree parity. In our setting a
+selected site can leave a triangle to restore. The parity
+construction in Section~\ref{sec:one} encodes cancellation
+between sites, competition for a common exchange and the
+cost of the geometrically available restorations.
+
+Earlier work relates connected color classes to a single
+contour~\cite{radial,corners}, characterizes a single round
+with prescribed contacts~\cite{corners}, and gives three-flip
+reconnections under other contact hypotheses~\cite{fans}.
+The project notes~\cite{notes} give the free-end criterion
+for one path and a simplicial example needing two rounds even
+after optimizing the apex. Our results concern the simultaneous
+selection of color changes, the extension to covers by several
+paths and an exact path-cover bound for an unbounded family
+that includes polygonal facets. We do not prove the existence
+of a suitable coloring and tree for every polytope.
+
+\section{Color changes along a tree}\label{sec:color}
+
+We first work in an arbitrary finite straight triangulation of
+a closed disk, allowing collinear rim sites. Degrees refer to
+its graph. Throughout this section the initial coloring has
+every triangle mixed and zero or two mixed rim sides. We first
+show that a tree of changes joins the contours, then identify
+the triangles it misses.
+
+\subsection{Sites and visits}
+Call an interior site $x$ \emph{eligible} when its degree is four or
+five and it has exactly two neighbors of its own color. Those two
+neighbors are nonconsecutive in the cyclic link of $x$, since a
+triangle of one color is excluded. The intervening opposite-color
+neighbors form two nonempty runs. The triangles incident with $x$
+fall into two visits, one per run. Indeed the contour continues
+between neighboring triangles of the star exactly across a spoke
+to an opposite-color neighbor.
+
+Keep $x$ as a candidate when the two visits are on different
+contours. The \emph{link of the candidate} is an edge between
+those contours, labeled by $x$. We distinguish parallel edges.
+The two incident triangles at either same-color spoke of $x$
+are on the two contours of this edge. At degree five there is
+one run of length two, say $A,B$. The triangle $xAB$ is the
+\emph{potential omission} of $x$ and $AB$ its \emph{base}.
+Figure~\ref{fig:local} illustrates the change.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.03,line cap=round,line join=round,
+                    every node/.style={font=\small}]
+\foreach \shift/\name/\flag in {0/Before/0,5.5/After/1}{
+\begin{scope}[xshift=\shift cm]
+\coordinate (x) at (0,0);
+\coordinate (A) at (-1.2,1.24);
+\coordinate (B) at (1.2,1.24);
+\coordinate (s) at (1.78,-.42);
+\coordinate (w) at (0,-1.7);
+\coordinate (r) at (-1.78,-.42);
+\ifnum\flag=1
+  \fill[black!13] (x)--(A)--(B)--cycle;
+\fi
+\draw[graphline] (A)--(B)--(s)--(w)--(r)--cycle;
+\foreach \q in {A,B,s,w,r}\draw[graphline](x)--(\q);
+\foreach \q in {A,B,w}\node[bluesite]at(\q){};
+\foreach \q in {s,r}\node[redsite]at(\q){};
+\node[above=3pt]at(A){$A$};\node[above=3pt]at(B){$B$};
+\node[right=3pt]at(s){$s$};\node[left=3pt]at(r){$r$};
+\node[below=3pt]at(w){$w$};\node at(.27,-.37){$x$};
+\ifnum\flag=1
+  \node[bluesite]at(x){};
+  \draw[trace](-1.49,.41)--(-.89,-.21)--(-.89,-1.06);
+  \draw[trace](1.49,.41)--(.89,-.21)--(.89,-1.06);
+\else
+  \node[redsite]at(x){};
+  \draw[trace](-1.49,.41)--(-.6,.62)--(.6,.62)--(1.49,.41);
+  \draw[trace](-.89,-1.06)--(0,-.85)--(.89,-1.06);
+\fi
+\node at(0,-2.48){\name};
+\end{scope}}
+\end{tikzpicture}
+\caption{Changing $x$ from red (open circle) to blue (solid
+square). The heavy arcs use the same four contacts in different
+pairs. They now miss the shaded triangle $xAB$. A simultaneous
+change at $A$ or $B$ would keep it mixed.}\label{fig:local}
+\end{figure}
+
+\begin{lemma}\label{lem:forest}
+Let $I$ be the sites of a forest of candidate links.
+No two adjacent sites of $I$ have the same color.
+Each run at a site of $I$ has a site outside $I$.
+Removing the selected sites from each original monochromatic
+component leaves it nonempty and connected.
+\end{lemma}
+
+\begin{proof}
+Adjacent candidates of the same color give parallel links, by
+the two triangles at their common spoke. This proves the first
+assertion. A double run cannot lose both its sites by that
+assertion. If a singleton run at $x$ consists of $y$, the two
+neighbors on either side are of the color of $x$. Around $y$
+these neighbors and $x$ form three consecutive neighbors of the
+other color, impossible at an eligible site.
+
+It remains to check that the sites we remove do not split
+a component. In each original color component delete one of the two
+same-color edges at each selected site. These edges are distinct.
+If the deletion disconnects a component, the deleted edges
+contain a nonempty cut of that component. Follow a contour on
+this color's side. Within a triangle the two endpoints of that color
+on the mixed sides coincide or are joined by the monochromatic
+edge. At the exterior arc follow the rim path of that color.
+This gives a closed walk. Each edge of the cut occurs once at
+each of the two contours of its candidate link and nowhere else,
+since it is an interior side. Every closed walk crosses the cut
+an even number of times. Thus the links belonging to the cut form
+a nonempty even subgraph of a forest, a contradiction.
+Within each color graph the selected sites are now pairwise
+nonadjacent leaves, each with an unselected neighbor.
+Removing them preserves connectivity and leaves at least one
+vertex of the component.
+\end{proof}
+
+\begin{lemma}\label{lem:contour}
+If the candidate links of $I$ form a spanning tree, changing
+the colors at $I$ gives one contour through all mixed triangles.
+\end{lemma}
+\begin{proof}
+Label each original contour by the red and blue components along
+its two sides. The walks in Lemma~\ref{lem:forest} show that the
+labels are well defined. Every component occurs, since every
+site lies on a mixed triangle.
+
+Consider a link at a red site. The two red labels are equal.
+Their component remains connected on its unselected sites.
+The two blue labels become connected through the site changing
+to blue, since each run has an unselected site. The analogous
+assertions hold for a link at a blue site. Connectivity of the
+tree now gives connectivity of both final color classes, including
+the changed sites themselves.
+
+In the disk with its exterior capped off, draw the new arcs in
+all mixed triangles and the exterior arc when required. The
+complementary regions of these disjoint circles correspond to
+monochromatic components. Indeed each local part on a triangle's
+color side contains one vertex, one edge, or a whole triangle
+of that color. On the exterior disk each part meets one
+connected run of rim sites of its color, possibly the entire rim.
+Gluing identifies exactly the components of the two color
+graphs. Both colors survive by Lemma~\ref{lem:forest}.
+Disjoint circles on a sphere cut it into one more region than
+their number, so the two regions give one circle.
+\end{proof}
+
+\begin{lemma}\label{lem:omit}
+Under the forest hypothesis the adjacent opposite-color pairs
+in $I$ form a matching. Each such pair consists of degree-five
+sites in each other's double runs. The final monochromatic
+triangles are exactly the potential omissions of the unpaired
+degree-five sites of $I$. If two of these omissions are adjacent
+then their common side is the base of both.
+\end{lemma}
+\begin{proof}
+An opposite selected neighbor cannot belong to a singleton run,
+and at most one selected neighbor can lie in the double run.
+In any triangle the two majority vertices are adjacent and
+have the same color. They cannot both change. The triangle
+can become monochromatic only by changing the minority vertex
+and neither of the other two. This is precisely the claimed
+omission. Its two base vertices are unselected, while its tip
+is selected. Thus two distinct omissions can share only their
+bases.
+\end{proof}
+
+\section{Exchanges and the optimization problem}\label{sec:one}
+
+\subsection{Geometry}
+For the projected disk of a polytope, each ray entering $P$ at
+$p$ has a unique last point. The facets missing $p$ supply these
+last points by the supporting inequalities, and every point of
+such a facet is last on its ray. Thus the projection identifies
+the far disk with a section of the tangent cone at $p$. The
+initial cones over its triangles form a mesh. All geometric
+tests below refer to the given vertices in space.
+
+Suppose $uvz,uvw$ are adjacent triangles of $D$, and $uvz$
+is mixed after the changes while $uvw$ is monochromatic.
+The mixed triangle has both its contacts through $puz,pvz$.
+An \emph{exchange} at $uv$ is available in either of two cases.
+\begin{enumerate}
+\item If $zw$ meets the relative interior of $puv$ in the
+interior of the segment, replace the two cones by
+\[
+                        puzw,\quad uvzw,\quad pvzw.
+\]
+\item If the two triangles belong to one facet, switch the
+diagonal $uv$ to $zw$ in their quadrilateral and use
+$puzw,pvzw$.
+\end{enumerate}
+The first replacement is a strict $2\to3$ flip. Subdividing the
+old shared triangle at the crossing and coning to both tips
+gives a common refinement of the two fillings of the bipyramid.
+In the second case the quadrilateral is convex by extremality,
+and only the two old cones contain the diagonal $uv$.
+In either case the displayed order joins the two contacts.
+These contacts can include end requirements.
+
+Both operations preserve all interfaces with exterior cells.
+For the second operation this uses the fact that no other
+cell meets the relative interior of $uv$. An intersection
+of a new cell with an exterior cell is a convex union of
+faces of each, hence a face of each. Thus disjoint input
+pairs can be processed simultaneously even when their
+supports touch.
+
+For explicit tests, let $[i,j,k,l]$ denote the determinant
+with rows $i-l,j-l,k-l$ in Cartesian coordinates. With the old
+tips $z,w$ on opposite sides of the plane of $puv$, a strict
+flip is possible precisely when
+\begin{equation}\label{eq:pierce}
+                [z,w,p,u],\quad [z,w,u,v],\quad [z,w,v,p]
+\end{equation}
+are all nonzero of one sign. In fact, if the segment meets
+the plane at $h$, the three determinants are proportional
+to the barycentric coordinates of $h$ at $v,p,u$ in that
+order. Expand each determinant using $h$ on the line $zw$,
+or divide by their nonzero sum. When the middle determinant
+vanishes, the adjacent base triangles are coplanar and belong
+to the same facet. This gives the second type of exchange.
+
+For a potential omission $xAB$ call an exchange at $xA$ or
+$xB$ a \emph{side exchange}. An exchange at $AB$ uses its
+base. Availability refers to the geometry alone. We still
+have to check which neighboring triangles can serve as hosts.
+
+\begin{proposition}\label{prop:host}
+For a chosen tree the restoration by disjoint exchanges is
+possible precisely under the following two conditions.
+\begin{enumerate}
+\item Each omission alone at its base has some available
+exchange with a neighboring triangle of $D$.
+\item At a base shared by two omissions, each of the two
+has an available side exchange.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:omit} all other neighbors of an omission are
+mixed. A mixed triangle has just one monochromatic side and
+therefore cannot be needed by two omissions. The two omissions
+at a common base cannot serve as each other's mixed neighbor.
+These observations give both directions.
+\end{proof}
+
+\subsection{Pairs of edges in a graph}
+A single link on the contours records a color change.
+Sometimes two links are useful only together, and sometimes
+they must not occur together. Both requirements can be
+expressed by \emph{weighted graphic matroid parity}. In this
+problem the edges of a multigraph are partitioned into
+weighted pairs. We select entire pairs of maximum total
+weight subject to their union being a forest.
+
+For completeness, the polynomial-time theorem for weighted
+linear matroid parity~\cite{ik} applies in this form. Use the
+incidence matrix over the two-element field $\F_2$, deleting
+one row per component. A set of columns is independent
+precisely when its edges form a forest. To pass from
+independent sets of pairs to bases of pairs, take two copies
+of the matrix in direct sum. Keep all old pairs in each
+copy, and add a zero-weight pair joining the two copies of
+each coordinate vector. Any independent selection can be used
+in both copies and completed to a basis by the same coordinate
+vectors in each. Conversely a basis of pairs restricts to an
+independent selection of old pairs in each copy. Hence the
+maximum basis weight is twice the optimum sought. Subtract
+each pair weight from a common upper bound to minimize instead.
+This uses the fixed finite field case of~\cite{ik}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:selection}]
+Use a vertex for each initial contour. Whenever we need the
+same candidate link in several pairs, use a fresh parallel copy
+in each pair. Parallel edges form a cycle of length two.
+Some pairs have an auxiliary edge on a separate
+two-vertex component. Unless otherwise indicated, every such
+edge has private endpoints.
+\begin{enumerate}
+\item At degree four pair the candidate link with an auxiliary
+edge at cost zero.
+\item At degree five, if the potential omission has an available
+exchange, pair the link with an auxiliary edge at cost one. If
+two candidates have the same base and at least one lacks a side
+exchange, let their auxiliary edges, when present, be parallel.
+\item For two adjacent candidates of opposite colors pair their
+links at cost zero, even if either potential omission has no
+available exchange.
+\end{enumerate}
+For a pair containing $b$ contour links and having cost $a$ use
+weight $Wb-a$ with $W=k+1$. Since a forest uses at most $k-1$
+contour links, this first maximizes their number and then
+minimizes cost. Every candidate has bounded degree, and a
+base can have at most two tips. Thus the number of edges
+and vertices is linear in the number of sites. The geometric
+tests use determinants of fixed size, so with rational input
+their bit cost is polynomial.
+
+A selection with $k-1$ contour links gives a spanning tree.
+It uses no candidate twice. If two adjacent opposite-color sites
+were both taken in individual pairs, replacing those pairs by
+their joint pair preserves the contour edges and removes two
+costs. Lemma~\ref{lem:omit} makes these replacements independent.
+No selected site in a cancellation can also be one of two
+selected tips at the same base. In fact the canceling neighbor
+would be adjacent to both tips, contrary to the matching assertion.
+Consequently the auxiliary edge restrictions implement exactly
+Proposition~\ref{prop:host} for the remaining sites.
+
+Conversely group the cancellations of any successful tree and
+take individual pairs at its other sites. The contour edges
+are a forest and the auxiliary edges contain no parallel pair.
+The cost is the number of exchanges. Thus the optimum uses
+$k-1$ contour links exactly when the family is feasible, and
+then its cost is the desired minimum. Lemma~\ref{lem:contour}
+and the two geometric replacements give the asserted cycle or
+path. Each strict exchange adds one cell and each flat exchange
+adds none. At most $k-1$ exchanges are used.
+\end{proof}
+
+\section{Two omissions at the same base}\label{sec:shared}
+
+Suppose the new contour misses $xAB$ and $yAB$.
+An exchange along $AB$ cannot by itself insert either triangle
+into a host visit. We can, however, flip there first and use
+the new cells in two further flips.
+
+Let the triangles across $xA,yB$ be $xAr,yBs$, respectively.
+Require the seven labels including $p$ to be distinct.
+These two hosts are mixed by Lemma~\ref{lem:omit}.
+The same flips occur in~\cite{fans} with different contacts.
+Here each host carries two exterior contacts. Require each
+of the following flips to be strict when performed.
+\begin{align*}
+ pxAB,\;pyAB &\longrightarrow pxyA,\;pxyB,\;xyAB,\\
+ pxyA,\;pxAr &\longrightarrow pxyr,\;pAyr,\;xAyr,\\
+ pxyB,\;pyBs &\longrightarrow pxys,\;pBxs,\;yBxs.
+\end{align*}
+The last two flips use disjoint pairs. The two paths
+\begin{equation}\label{eq:paths}
+\begin{gathered}
+                    pxyr,\quad pxys,\\
+ pAyr,\quad xAyr,\quad xyAB,\quad yBxs,\quad pBxs
+\end{gathered}
+\end{equation}
+cover the seven cells. They join $pxr$ to $pys$ and $pAr$
+to $pBs$. Each assertion about adjacency follows by taking the
+three common letters. One may also try the other pair of
+opposite sides. Different shared bases involve disjoint
+input cells. Indeed the omissions are distinct and a mixed
+host can abut only one omission. The same argument keeps
+these cells disjoint from those of the remaining ordinary
+exchanges.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[line cap=round,every node/.style={font=\small}]
+\coordinate(A)at(-1.43,0); \coordinate(B)at(1.43,0);
+\coordinate(x)at(0,-.90); \coordinate(y)at(0,.90);
+\coordinate(r)at(-1.96,-1.68); \coordinate(s)at(1.96,1.68);
+\draw[graphline,fill=black!13](A)--(x)--(B)--(y)--cycle;
+\draw[graphline](A)--(B) (A)--(r)--(x) (B)--(s)--(y);
+\foreach \q in {A,B,x,y}\node[bluesite]at(\q){};
+\foreach \q in {r,s}\node[redsite]at(\q){};
+\node[left=2pt]at(A){$A$}; \node[right=2pt]at(B){$B$};
+\node[below=2pt]at(x){$x$}; \node[above=2pt]at(y){$y$};
+\node[left=3pt]at(r){$r$}; \node[right=3pt]at(s){$s$};
+\draw[trace,-{Stealth[length=5.5pt]}](-1.695,-.84)--(-.98,-1.29);
+\draw[trace,-{Stealth[length=5.5pt]}](1.695,.84)--(.98,1.29);
+\begin{scope}[xshift=5.85cm]
+\node (u)at(-1.77,1){$pAr$};
+\node (v)at(1.77,1){$pBs$};
+\node (w)at(-1.77,-1){$pxr$};
+\node (z)at(1.77,-1){$pys$};
+\draw[graphline,dashed,-{Stealth[length=4pt]}] (u)--(w);
+\draw[graphline,dashed,-{Stealth[length=4pt]}] (v)--(z);
+\draw[trace] (u)--node[above]{five cells}(v);
+\draw[trace] (w)--node[below]{two cells}(z);
+\end{scope}
+\end{tikzpicture}
+\caption{The two omitted triangles are shaded. On the right,
+the dashed arrows are the old host visits, oriented as on
+the left. The solid lines are the paths in~\eqref{eq:paths}.
+They pair the two incoming contacts and the two outgoing
+contacts.}\label{fig:pairing}
+\end{figure}
+
+\begin{lemma}\label{lem:swap}
+Start from the single contour of Lemma~\ref{lem:contour}.
+One replacement~\eqref{eq:paths} keeps it connected.
+For a collection of replacements at distinct shared bases,
+draw a chord between the two host visits of each replacement
+on that contour.
+Let $M$ be the symmetric zero-diagonal matrix over $\F_2$
+whose entry $M_{ij}$ is one if the ends of chords $i,j$ alternate.
+The number of resulting circles, with the exterior arc still
+included when present, is
+\[
+                          1+\dim\ker(I+M).
+\]
+Here $I$ is the identity and the kernel dimension counts
+independent solutions of $(I+M)d=0$ over $\F_2$.
+\end{lemma}
+\begin{proof}
+Orient the contour with the color of the two omissions at a
+given replacement on its left. The two host visits run along
+opposite sides of the same monochromatic quadrilateral with
+boundary $A,x,B,y$ or the reverse. The two incoming ends
+correspond to $pAr,pBs$ and the outgoing ends to $pxr,pys$,
+or the roles of incoming and outgoing are exchanged
+(Figure~\ref{fig:pairing}). Thus the operation joins incoming
+to incoming and outgoing to outgoing. This description is
+invariant under reversing orientation.
+
+For at least one chord put a bit on each interval of the circle
+between consecutive chord ends. The space of assignments
+constant along the new circles has dimension equal to their
+number. The bit change at the two visits of a chord $i$ must
+be the same value $d_i$, since the incoming bits agree and the
+outgoing bits agree. Between the two incoming ends of
+chord $i$ we pass one end of $i$. Of the other chords, only
+those alternating with $i$ contribute an odd number of ends.
+Thus agreement of the incoming bits gives
+\[
+                       d_i+\sum_j M_{ij}d_j=0.
+\]
+Conversely these equations and one initial bit suffice. Propagate
+the bits around the circle, with each $d_i$ appearing twice.
+This proves the formula, a case of the circuit-nullity identity
+of Traldi~\cite{traldi}. The empty collection leaves one circle.
+For one chord the matrix $I+M$ is $(1)$, so the result is
+again one circle. Two alternating chords instead give a
+matrix of four ones and produce two circles.
+\end{proof}
+
+\begin{corollary}\label{cor:ext}
+Fix a color and allow the three-flip replacement at any shared
+base where the two final omissions have that color. The
+optimization assertion of Theorem~\ref{thm:selection} still holds
+with this additional option, counting each such use as three
+exchanges.
+\end{corollary}
+\begin{proof}
+The single contour in the capped disk bounds a disk on each
+side. For a replacement draw its chord through the two host
+triangles and across the two omissions, on the chosen color
+side. The interiors of these arcs can be made disjoint.
+Indeed the omitted triangles are different and a mixed host
+abuts only one omission. Thus the ends of two such chords never
+alternate. Lemma~\ref{lem:swap} gives one circle. The ordinary
+exchanges preserve the contacts of their host visits and cause
+no further change of pairing.
+
+For a shared base passing the test, offer a pair of the two
+candidate links at cost three. The tree condition excludes
+using either link again. As in the proof of
+Theorem~\ref{thm:selection}, neither candidate of this joint
+pair can participate in a cancellation. Auxiliary edges of
+individual pairs place no restriction on the new pair.
+The same proof with $W=3k+1$ gives exact optimization in
+the enlarged family. This extends the optimization assertion
+only. A joint replacement adds three cells for two selected
+links.
+\end{proof}
+
+\section{Path covers in a single round}\label{sec:round}
+
+For one path it suffices to keep one visit to each group
+of cells created by a flip~\cite{notes}. For several paths
+a group can have two visits that are both internal to paths.
+The key observation is that in this case a third visit must
+itself be an entire path. We can discard that path to pay
+for splitting another one.
+
+\begin{proof}[Proof of Theorem~\ref{thm:round}]
+Write $G$ for the original dual. Suppose first that at most
+$r$ paths dominate $G$ by marked edges. Take such paths
+missing as few nodes as possible. No missed node can be
+adjacent, even by an unmarked edge, to an endpoint. Otherwise
+extend the path there. The old visited nodes would remain
+available as neighbors, so domination would persist. This
+argument includes singleton paths.
+
+Choose for each missed node a marked neighbor on the paths.
+These hosts are distinct. Each is internal to a path, and
+$G$ has maximum degree three since each cell has a boundary
+base. A host has only one possible neighbor off its path.
+Flip each missed cell with its host. The host's two path
+contacts are its remaining lateral faces. As in
+Section~\ref{sec:one}, the three new cells form a path
+between those faces. Expanding each host in place gives
+a cover by at most $r$ paths, using one flip per missed node.
+
+For the converse take any cover by at most $r$ paths after
+one round. Group the output cells by moves, keeping unchanged
+cells as singleton groups. A \emph{visit} is a maximal interval
+of one path in a group. An \emph{exit} is an edge of the cover
+between two groups. Exterior faces of every group are unchanged,
+so an exit specifies an old cell on each side.
+
+A forward flip of $T_z=puvz,T_w=puvw$ gives two outer cells
+$U=puzw,V=pvzw$ and a middle cell $M=uvzw$.
+The middle cell owns both old base faces
+and has no exterior neighbor. If it has degree two in the
+cover, the whole group forms one visit. If it has degree one,
+its visit includes at least one outer cell and has at most
+one exit. Thus two different visits with two exits each are
+possible only if the middle cell forms a singleton path.
+In that case each of those visits consists of one outer cell.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[line join=round,line cap=round,every node/.style={font=\small}]
+\foreach \sh/\flag in {0/0,6.3/1}{
+\begin{scope}[xshift=\sh cm]
+\foreach \v/\x/\y in {a/-1.78/.98,b/1.78/.98,c/-1.78/-.96,d/1.78/-.96}
+  \node[graphnode](\v)at(\x,\y){$\v$};
+\draw[trace](a)--++(-.65,0) (b)--++(.65,0)
+            (c)--++(-.65,0) (d)--++(.65,0);
+\ifnum\flag=0
+  \node[graphnode](U)at(0,.98){$U$};
+  \node[graphnode](V)at(0,-.96){$V$};
+  \node[graphnode](M)at(.90,0){$M$};
+  \draw[graphline,dashed](U)--(M)--(V)--(U);
+  \draw[trace](a)--(U) (U)--(b) (c)--(V) (V)--(d);
+\else
+  \node[graphnode](z)at(-.59,.98){$T_z$};
+  \node[graphnode](w)at(.59,.98){$T_w$};
+  \draw[graphline,dashed](z)--(c) (w)--(d);
+  \draw[trace](a)--(z) (z)--(w) (w)--(b);
+\fi
+\end{scope}}
+\draw[-{Stealth[length=5pt]},semithick](2.65,0)--(3.65,0);
+\end{tikzpicture}
+\caption{Recovering paths in the original pull. Heavy edges
+are used and dashed edges are unused. On the left the two
+outer cells $U,V$ each have two exits, so $M$ is a singleton.
+Keep the upper visit, delete $V$ and $M$, and expand $U$ into
+the old pair $T_z,T_w$. Splitting the lower path costs one
+path, exactly offset by deleting $M$.}\label{fig:visits}
+\end{figure}
+
+A reverse flip is possible only at a spoke $pv$ since every
+other edge of the pull lies on its boundary. The old cells
+form a three-cycle around that spoke. Of the two new cells,
+one owns all three old base faces, so only its mate can
+have exits. At most one visit has two exits.
+
+In each group keep one visit, preferring a visit with two
+exits. Delete all other visits, keeping the remaining path
+intervals separate. A deletion increases the number of paths
+by at most one, and only a deleted visit with two exits can
+increase it. Each such visit belongs to a different forward
+group whose middle cell forms a discarded singleton path.
+These singleton deletions offset all possible increases
+(Figure~\ref{fig:visits}).
+There are still at most $r$ paths and each group occurs once.
+
+Lift each retained visit to the old cells of its group,
+respecting its surviving exits. In a reverse group any two
+exits come from distinct old cells, one per side of the link
+triangle of $pv$. The old three-cycle has a spanning path
+between them, and also works with fewer constraints. In a
+forward group use the two adjacent old cells, unless two
+exits belong to the same old cell. Then keep just that cell.
+The only missed nodes are partners of retained nodes across
+marked edges, at most one per forward flip. This proves the
+reverse inequality, including for rounds with reverse moves.
+\end{proof}
+
+\section{A disk with competing restorations}\label{sec:strip}
+
+We give the local coordinates and the lower bound used in the
+family. Use $p=(0,0,100)$ and the following ten sites.
+\[
+\begin{array}{c|rrrrrrrrrr}
+ i&1&2&3&4&5&6&7&8&9&10\\ \hline
+ X&-3&3&-3&3&-2&2&0&0&0&0\\
+ Y&-3&-3&3&3&0&0&-1&1&-4&2\\
+ Z&12&12&12&12&0&0&2&2&15&6
+\end{array}
+\]
+The projected rim is $1,9,2,4,3$. In the next display and in
+cell lists use $a$ for site $10$. The far triangles are
+\begin{equation}\label{eq:small}
+\begin{gathered}
+ 135,\ 157,\ 179,\ 246,\ 267,\ 279,\ 34a,\\
+ 358,\ 38a,\ 468,\ 48a,\ 567,\ 568 .
+\end{gathered}
+\end{equation}
+These triangles and the five rim triangles through $p$ are
+strictly supporting, by substituting the coordinates in the
+plane equations. They account for all $18$ facets, the
+maximum for $11$ vertices by Euler's formula.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[line join=round,line cap=round,
+                    every node/.style={font=\small}]
+\begin{scope}[scale=.94]
+\foreach \q/\X/\Y/\d in {1/-3/-3/88,2/3/-3/88,3/-3/3/88,4/3/3/88,
+                     5/-2/0/100,6/2/0/100,7/0/-1/98,8/0/1/98,
+                     9/0/-4/85,a/0/2/94}
+  \coordinate (\q) at ({73.5*\X/\d},{73.5*\Y/\d});
+\fill[black!12] (5)--(7)--(6)--(8)--cycle;
+\fill[black!8] (3)--(4)--(a)--cycle;
+\foreach \u/\v/\w in {1/3/5,1/5/7,1/7/9,2/4/6,2/6/7,2/7/9,
+  3/4/a,3/5/8,3/8/a,4/6/8,4/8/a,5/6/7,5/6/8}
+  \draw[graphline](\u)--(\v)--(\w)--cycle;
+\draw[trace] (1)--(9)--(2) (5)--(6);
+\draw[thick,dashed] (7)--(8);
+\foreach \q in {5,6,9,a}\node[bluesite]at(\q){};
+\foreach \q in {1,2,3,4,7,8}\node[redsite]at(\q){};
+\foreach \q in {1,3,5}\node[left=1.5pt]at(\q){$\q$};
+\foreach \q in {2,4,6}\node[right=1.5pt]at(\q){$\q$};
+\node[below=1.5pt]at(9){$9$};
+\node at(-.36,1.40){$a$};
+\node at(.33,-1.22){$7$};
+\node at(.33,1.22){$8$};
+\end{scope}
+\begin{scope}[xshift=6.25cm,yshift=-.33cm]
+\foreach \i/\x/\y in {135/-1.97/0,157/-1.6/-1.28,179/-.86/-2.35,
+  246/1.97/0,267/1.6/-1.28,279/.86/-2.35,34a/0/2.45,
+  358/-1.68/1.0,38a/-.93/1.76,468/1.68/1.0,48a/.93/1.76,
+  567/0/-.70,568/0/.38}
+  \coordinate (n\i) at (\x,\y);
+\draw[graphline](n179)--(n279) (n38a)--(n48a)
+    (n157)--(n567)--(n267) (n358)--(n568)--(n468);
+\draw[thick,dashed](n567)--(n568);
+\draw[trace] (n179)--(n157)--(n135)--(n358)--(n38a)--(n34a)--
+             (n48a)--(n468)--(n246)--(n267)--(n279);
+\foreach \q in {135,157,179,246,267,279,34a,358,38a,468,48a}
+  \node[graphnode]at(n\q){$\q$};
+\foreach \q in {567,568}\node[graphnode,fill=black!12]at(n\q){$\q$};
+\end{scope}
+\end{tikzpicture}
+\caption{Left, the projection in~\eqref{eq:small}. The first
+flip replaces $56$ in the projected star of $p$ by the dashed
+segment $78$. Sides $19,29$ mark the ends. Right, the triangle
+dual. After contracting the insertion at $34a$, the heavy path
+is forced in Lemma~\ref{lem:block}. The two missed nodes have
+a marked edge only to each other.}
+\label{fig:disk}
+\end{figure}
+
+Initially color $5,6,9,a$ blue, the other sites red.
+The exterior arc closes a contour through $179,279$. The
+three triangles incident with $a$ give a second contour.
+The other eight form a third, surrounding $56$. The only
+candidates are $7$ and $8$. Each links the third contour
+to one of the first two, so both are necessary.
+Their omissions $567,568$ have no side exchange, as seen
+from the following values of~\eqref{eq:pierce}.
+\[
+\begin{array}{cc|rrr}
+ uv&zw&\multicolumn{3}{c}{\text{determinants}}\\ \hline
+ 15&37&-1764&-156&464\\
+ 35&18&1764&156&-464\\
+ 57&16&1200&24&-112\\
+ 58&36&-1200&-24&112\\ \hline
+ 56&78&392&16&392\\
+ 75&81&588&52&464\\
+ 86&74&588&52&464
+\end{array}
+\]
+The first four rows and their reflections under
+$(1\,2)(3\,4)(5\,6)$ refer to the initial mesh. The last two
+rows refer to the mesh after the flip at $56$. In particular
+the three-flip replacement of Section~\ref{sec:shared} applies
+with $(x,y,A,B,r,s)=(7,8,5,6,1,4)$.
+Here is the entire order from $p19$ to $p29$.
+\begin{equation}\label{eq:order}
+\begin{gathered}
+ p179,\ p178,\ p478,\ p48a,\ p34a,\ p38a,\ p358,\ p135,\\
+ p158,\ 1578,\ 5678,\ 4678,\ p467,\ p246,\ p267,\ p279 .
+\end{gathered}
+\end{equation}
+
+\subsection{Why one round fails locally}
+
+Call a simple path in a disk a \emph{through path} between
+two rim sides if it starts and finishes at their incident
+triangles. Under a substitution of a triangulated disk for
+$34a$, we keep its three sides intact and allow new sites
+only in the interior.
+
+\begin{lemma}\label{lem:block}
+In the disk~\eqref{eq:small} replace $34a$ by any triangulated
+disk on the same rim with an interior triangle having no rim
+side. Keep $13,24,34$ on the outer boundary. No through path
+from $19$ to $29$ dominates the triangle dual by marked
+edges, provided the negative tests of
+the first four rows above and their reflections still hold.
+\end{lemma}
+\begin{proof}
+Some triangle of the inserted disk must be visited, since
+otherwise its interior triangle has no visited neighbor.
+The only entrances are across $3a,4a$, so the path makes
+one visit and uses both. Contract it to $34a$.
+Triangles $135,246$ have no strictly flippable adjacency
+and must be visited. Both have degree two. Thus $157,267$
+are used next to them. The two terminal triangles $179,279$
+cannot be joined directly since the visit must cover other
+triangles. They must continue to $157,267$ respectively.
+These two nodes are now saturated, leaving $567$ at most
+one available neighbor. It cannot occur in the path.
+
+The two neighbors $38a,48a$ of the contracted visit cannot
+be joined across $8a$, since that would close a separate
+cycle. They therefore continue to $358,468$ respectively,
+which also meet $135,246$. Thus $568$ cannot occur either.
+The only possible strictly flippable adjacency of either
+omission is to the other one. This proves the claim.
+\end{proof}
+
+\subsection{Counting endpoints}
+
+Call a disk as in Lemma~\ref{lem:block} a \emph{piece}. Glue
+pieces in a chain, identifying $29$ of each piece with $19$
+of the next and identifying all copies of site $9$. Assume
+that these are the only identifications and that the chain
+is a projected disk of a pull. Section~\ref{sec:family}
+realizes these hypotheses.
+
+\begin{lemma}\label{lem:charge}
+For a chain of $m$ pieces, every path cover after one round of
+strict flips has at least $\lceil m/2\rceil$ paths. The empty
+round is allowed.
+\end{lemma}
+\begin{proof}
+By Theorem~\ref{thm:round} it suffices to count endpoints
+of disjoint paths in the old dual that dominate by marked
+edges. Count a singleton twice. Each piece contains a visited
+node since $135$ has no marked neighbor. Suppose a piece
+contains no endpoint. Each component of the paths restricted
+to the piece then needs two exits. There are at most two
+available, one at each join, so the piece is internal and the
+restriction is a single through path from $19$ to $29$.
+Both triangles incident with the joins are visited. No missed
+triangle in this piece can have a neighbor outside it, so the
+through path dominates within the piece. This contradicts
+Lemma~\ref{lem:block}. The $m$ pieces therefore require at
+least $m$ endpoints.
+\end{proof}
+
+\section{A triangular insertion}\label{sec:patch}
+
+We next make a through traversal impossible before the flips,
+even if the two rim sides may be chosen freely. We use a
+classical obstruction in a cubic graph~\cite{lederberg,holton}.
+Two copies of Tutte's fragment~\cite{tutte} force the use of
+two particular edges of a pentagonal prism, and no Hamiltonian
+cycle of the prism uses both.
+
+We use the first graph in McKay's list of $38$-vertex
+non-Hamiltonian cubic polyhedral graphs with no triangular
+faces~\cite{mckay}. Removing one face of its dual triangulation
+gives a disk $J$ of the kind used in~\cite{efmu}. We give
+coordinates and a proof of the obstruction so that the graph
+file is unnecessary.
+
+The first two columns of coordinates in Table~\ref{tab:patch}
+are planar. The last gives a height. Divide all three by
+$10^6$. Take the lower faces of the lifted points, namely
+the triples whose plane has all other sites strictly above it.
+
+\begin{table}[ht]
+\centering
+\caption{A convex lifting of the triangular disk $J$.}\label{tab:patch}
+\small
+\begin{tabular}{rrrr@{\qquad}rrrr}
+\toprule
+$i$&$X$&$Y$&$H$&$i$&$X$&$Y$&$H$\\ \midrule
+0&0&0&0&11&353983&329775&-980937\\
+1&1000000&0&0&12&353047&309865&-968715\\
+2&0&1000000&0&13&349900&317099&-973386\\
+3&429715&148621&-718443&14&355278&313946&-971692\\
+4&383357&365594&-1000000&15&352214&313632&-971241\\
+5&182733&395408&-894974&16&353850&312672&-970718\\
+6&258493&231663&-832908&17&354570&315476&-972685\\
+7&544889&199881&-753250&18&352752&314617&-971965\\
+8&377351&272164&-939883&19&353157&312944&-970854\\
+9&321845&318409&-969845&20&353921&313931&-971590\\
+10&361005&317782&-974614&&&&\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}\label{lem:patch}
+The disk $J$ has $37$ triangles. No through path in its
+triangle dual covers all nodes between any two distinct rim
+sides. For a vertical projection from above, a single strict
+forward flip gives a traversal between sides $02$ and $12$.
+\end{lemma}
+\begin{proof}
+The vertical viewpoint is at infinity. Section~\ref{sec:family}
+gives the projective change making it finite. First reconstruct
+the disk. For a triple $u,v,w$ let $A$ be its signed doubled
+area in the plane. Among the $\binom{21}3$ triples retain
+exactly those satisfying
+\begin{equation}\label{eq:lower}
+           A[u,v,w,q]<0 \quad\text{for every other site }q .
+\end{equation}
+These are precisely the strict lower triangles. For clarity,
+using the integers before division in Table~\ref{tab:patch},
+the count is $37$, the sum of $|A|$ is $10^{12}$, and the
+smallest absolute determinant among the successful tests
+is $7\,753\,502$. Thus the triangles cover the whole triangle
+$012$, since strict support makes their interiors disjoint
+and all other sites project into its interior.
+
+Number the retained triangles from $0$ to $36$ in lexicographic
+order of their increasing triples. Add the triangle $(0,1,2)$
+as node $37$. In this capped dual two nodes are adjacent
+when their triples have two labels in common. A spanning
+through path would close to a Hamiltonian cycle through $37$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[line join=round,line cap=round]
+\begin{scope}[scale=.98]
+\foreach \v/\x/\y in {11/0/2.45,6/-1.61/1.83,4/-2.14/.27,
+  7/-2.10/-1.13,10/-1.40/-2.24,15/0/-2.24,16/1.40/-2.24,
+  8/2.16/-.39,9/1.61/1.83,5/0/1.33,0/0/.43,37/-1.02/.08,
+  1/-1.04/-1.00,3/0/-1.35,2/1.05/-.12}
+  \coordinate (f\v)at(\x,\y);
+\draw[graphline] (f11)--(f6)--(f4)--(f7)--(f10)--(f15)--(f16)--
+  (f8)--(f9)--cycle (f1)--(f37)--(f0)--(f2)--(f3)--cycle
+  (f6)--(f5)--(f9) (f5)--(f0) (f7)--(f1) (f4)--(f37)
+  (f8)--(f2) (f15)--(f3);
+\draw[graphline,dashed](f10)--++(-.39,-.51) (f16)--++(.39,-.51);
+\draw[trace](f11)--++(0,.58);
+\foreach \v in {0,1,2,3,4,5,6,7,8,9,10,11,15,16,37}
+  \node[graphnode]at(f\v){$\v$};
+\end{scope}
+\begin{scope}[xshift=6.0cm,yshift=-.2cm]
+\foreach \j/\v/\w in {0/L/12,1/17/18,2/20/R,3/19/21,4/13/14}{
+  \coordinate (g\v)at({90-72*\j}:2.47);
+  \coordinate (g\w)at({90-72*\j}:1.18);
+  \draw[graphline](g\v)--(g\w);}
+\draw[graphline](gL)--(g17)--(g20)--(g19)--(g13)--cycle
+  (g12)--(g18)--(gR)--(g21)--(g14)--cycle;
+\draw[trace](gL)--(g12) (g20)--(gR);
+\foreach \v in {L,12,13,14,17,18,19,20,21,R}
+  \node[graphnode]at(g\v){$\v$};
+\end{scope}
+\end{tikzpicture}
+\caption{Left, the first $15$-node subgraph of the capped
+dual. Its three short extensions lead to the rest of the
+graph. The one at $11$ is forced. Right, contracting the
+two copies to $L$ and $R$ gives a pentagonal prism. The
+heavy spokes are both forced.}\label{fig:prism}
+\end{figure}
+
+Each row below induces a Tutte fragment in the capped dual
+(Figure~\ref{fig:prism}). Reading vertically gives an
+isomorphism.
+\[
+\begin{array}{c|*{15}{r}}
+ L& 0& 1& 2& 3& 4& 5& 6& 7& 8& 9&10&11&15&16&37\\
+ R&36&31&35&32&28&33&27&26&30&29&22&25&24&23&34
+\end{array}
+\]
+Each subgraph has three edges to the outside. A Hamiltonian
+cycle uses exactly two of them by parity and connectivity,
+giving a spanning path inside. In $L$ the three possible
+ends are $10,11,16$.
+
+We claim that $11$ must be an end. Suppose instead that the
+path goes from $10$ to $16$. It must use $6,11,9$ in order
+or in reverse. At $5$ it must use the edge to $0$ and exactly
+one of the edges to $6,9$, since using both would close a
+square. Similarly $15$ must be joined to $3$ and to just one
+of $10,16$, since $10,15,16$ alone would be too short.
+
+If $5$ is joined to $6$, then $4$ must be joined to $7,37$,
+and $9$ to $8$. When $15$ is joined to $10$, node $16$ must
+use $8$, forcing $2$ to use both $0,3$. This gives the path
+\[
+                  10,15,3,2,0,5,6,11,9,8,16.
+\]
+When $15$ is joined to $16$, node $10$ must use $7$, forcing
+$1$ to use both $37,3$. This gives $10,7,4,37,1,3,15,16$.
+Neither path spans $L$.
+
+If $5$ is joined to $9$, node $8$ must use $16,2$. Hence
+$15$ uses $10,3$, and $7$ uses $1,4$. Since $6$ uses $11,4$,
+the edge from $4$ to $37$ is unavailable. Now $37$ uses $1,0$,
+so $2$ cannot use $0$. This forces $10,15,3,2,8,16$, again
+too short. The claim follows.
+
+By the isomorphism, $25$ must likewise be an end in $R$.
+Contract the two subgraphs to single nodes, still denoted by
+$L,R$. The cycle would give a Hamiltonian cycle of the prism
+on the right of Figure~\ref{fig:prism} containing the
+nonconsecutive spokes $L$--$12$ and $20$--$R$. With two spokes
+the cycle must traverse each pentagon in a spanning path, so
+the spokes must be consecutive. With four spokes the two
+vertices at the unused spoke require both ring edges each.
+Together with the two neighboring spokes they close a
+six-cycle. These are the only positive even possibilities.
+This proves the obstruction.
+
+For the positive assertion color the following sites blue
+and the others red.
+\[
+               \{2,3,6,7,9,10,13,14,19,20\}.
+\]
+Every triangle is mixed. In the blue graph $2$ is isolated
+and the other sites form the path $7,3,6,9,13,10,14,20,19$.
+The red graph contains the path $0,1,4,8,12,15,18,17$ with
+$5,11,16$ attached to $0,4,12$, respectively. Thus there
+are three color components and hence two contours, as in
+Lemma~\ref{lem:contour}. The exterior arc joins sides
+$02,12$ and closes the contour around $2$. The degree-five
+site $5$ meets both contours and has double run $6,9$.
+In cyclic order the five triangles at $5$ are
+\[
+ (0,2,5),\quad (0,5,6),\quad (5,6,9),\quad
+ (4,5,9),\quad (2,4,5).
+\]
+Changing $5$ leaves the omission $(5,6,9)$.
+The segments $09,56$ in projection cross in their interiors
+by the planar coordinates. The lifted $56$ is an exposed
+edge of the lower roof. At the crossing the point of $09$
+is strictly higher, by strict support. This gives the
+exchange with $(0,5,6)$ required by
+Proposition~\ref{prop:host}.
+\end{proof}
+
+\section{Realization and assembly}\label{sec:family}
+
+\subsection{Coordinates for one piece}
+We use coordinates in which $p$ is vertically at infinity.
+A convex piecewise affine height on a convex polygon gives
+a convex epigraph. Suppose its planar sites are $(X,Y)$
+with heights $H$. Adding a constant to make all heights
+positive and applying
+\[
+                    (X,Y,H)\longmapsto (X,Y,1)/H
+\]
+gives a bounded convex polytope after adjoining $p=(0,0,0)$.
+Indeed the lower inequalities $H\ge aX+bY+c$ become
+$a x+b y+c z\le1$ and the polygon inequalities become
+linear inequalities through the origin. The positive vertical
+rays go to segments ending at $p$. Every strict lower triangle
+is a facet missing $p$. A side of the polygon gives a facet
+through $p$, with all sites on a straight side included.
+Each site of the strict lower triangulation remains an extreme
+point since it is a corner of an exposed triangle.
+
+For the coordinates of Section~\ref{sec:strip} write
+$(u,v,w)$ for a point before projection, $d=100-w$, and put
+\[
+ Y=\frac{v/d+4/85}{4/85-3/88},\qquad
+ X=\frac Y2+\frac{44u}{3d},\qquad
+ H=\frac1d-\frac{1-Y}{85}-\frac{Y}{88}.
+\]
+This is the projective change sending $p$ to vertical infinity,
+followed by an affine change preserving vertical lines. In
+particular the roof is strictly convex across its internal
+edges. The rim sites $9,1,2$ have coordinates
+$(0,0),(0,1),(1,1)$ and heights zero. The other two rim
+sites $3,4$ have ordinate $b=607/97$ and abscissae
+$(b-1)/2,(b+1)/2$.
+
+Replace triangle $34a$ by an affine image of $J$, taking
+$0,1,2$ to $3,4,a$ in order. Interpolate the old height
+affinely over the triangle and add $10^{-6}$ times the
+height in Table~\ref{tab:patch} after division by $10^6$.
+The heights agree on its boundary. All new bends internal
+to $J$ are strict by construction. Along the two internal
+edges of the old disk bordering $34a$ the old strict bends
+persist for a sufficiently small positive multiplier.
+Here the specified multiplier works. Applying~\eqref{eq:lower}
+to the $49$ triangles and the other $25$ sites per triangle
+gives $1\,225$ strict inequalities. The smallest absolute
+value of the spatial determinant exceeds $10^{-18}$.
+These checks use only the displayed rational coordinates.
+The crossing test in Lemma~\ref{lem:patch} is preserved,
+since adding an affine height does not change which segment
+is higher at their crossing.
+
+\subsection{A chain of pieces}
+Use copies indexed $i=0,\ldots,m-1$. Identify the copies of
+$9$ and identify site $2$ of copy $i$ with site $1$ of
+copy $i+1$ for successive copies. We verify that the projected
+disks fit together convexly, including a version with exactly
+$m-1$ straight rim turns.
+
+Choose $\eta=1/4$ for the strictly convex rim or $\eta=1/2$
+for the version with straight turns. On copy $i$ set
+\begin{equation}\label{eq:map}
+\begin{aligned}
+ D_i&=\eta+(i^2+1-\eta)Y+(2i+1)X,\\
+ U&=(iY+X)/D_i,\qquad V=Y/D_i .
+\end{aligned}
+\end{equation}
+The denominator is positive. Indeed $0\le X\le Y$ throughout
+the original polygon. Away from $9$ set $t=U/V$ and $q=1/V$.
+The original rays from $9$ map into $i\le t\le i+1$, and
+the outer chain of the copy is described by
+\[
+ q=i^2+1+(2i+1)(t-i)+\eta(1/Y-1).
+\]
+In $(t,q)$ coordinates each straight segment of the outer
+chain is straight. At the ends $q$ equals $i^2+1$ and
+$(i+1)^2+1$, respectively. At the two intermediate sites
+$t-i$ equals $\alpha=(1-1/b)/2$ and $1-\alpha$,
+and the last term is $-2\eta\alpha$. The three slopes are
+therefore
+\[
+                      2i+1-2\eta,\quad 2i+1,\quad 2i+1+2\eta .
+\]
+They increase within each copy. At the join they increase
+strictly for $\eta=1/4$ and agree for $\eta=1/2$
+(Figure~\ref{fig:chain}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[line join=round,line cap=round,every node/.style={font=\small}]
+\pgfmathsetmacro{\al}{255/607}
+\foreach \sh/\twice/\den in {0/.5/4,6.15/1/2}{
+\begin{scope}[xshift=\sh cm,x=2.19cm,y=2.47cm]
+\draw[black!60,-{Stealth[length=4pt]}](-.1,-.23)--(2.23,-.23)node[right]{$t$};
+\draw[black!60,-{Stealth[length=4pt]}](-.1,-.23)--(-.1,1.20)node[above]{$\widetilde q$};
+\draw[black!60,densely dotted] (1,-.23)--(1,1.0);
+\draw[graphline,dashed](0,1)--(1,0)--(2,1);
+\foreach \t/\u in {0/1,1/0,2/1}{
+  \draw[black!60](\t,-.20)--(\t,-.26)node[below]{$\t$};
+  \fill(\t,\u)circle(1.4pt);}
+\pgfmathsetmacro{\h}{\twice*\al}
+\draw[trace] (0,1)--(\al,{1-\al-\h})--({1-\al},{\al-\h})--(1,0)
+  --({1+\al},{\al-\h})--({2-\al},{1-\al-\h})--(2,1);
+\foreach \x in {\al,1-\al}{
+  \fill[ink] (\x,{1-(\x)-\h}) circle(1.7pt);
+  \fill[ink] ({2-(\x)},{1-(\x)-\h}) circle(1.7pt);}
+\node[redsite]at(1,0){};
+\node[fill=white]at(1,.94){$\eta=1/\den$};
+\end{scope}}
+\end{tikzpicture}
+\caption{The first two pieces after the shear
+$\widetilde q=q-2t$. The dashed lines join the ends of each
+piece. At the open circle the outer chain bends for
+$\eta=1/4$ and continues straight for $\eta=1/2$.}
+\label{fig:chain}
+\end{figure}
+
+Thus the outer chain is the graph of a convex function of
+$t$. The domain in these coordinates lies above this graph
+between $t=0$ and $t=m$. Returning by $(U,V)=(t,1)/q$ and
+adjoining the origin gives a convex polygon. The pieces have
+disjoint interiors and meet along the radial sides specified
+in the identification. This also proves the asserted count
+of straight turns.
+
+Give each site in copy $i$ height
+\begin{equation}\label{eq:height}
+                    H/D_i+(2i+1)U-i(i+1)V .
+\end{equation}
+The first term is obtained by transforming the lifted roof
+projectively with positive denominator. It preserves strict
+bends within a piece and vanishes on both joining sides.
+The remaining linear form agrees across the joins. To check
+the full bend there, the original planes of $179$ and $279$
+are respectively
+\[
+                   H=-X/3377,\qquad H=-(Y-X)/3377 .
+\]
+Indeed $X_7=6754/4753$ and $H_7=-2/4753$.
+On copy $i$ we have $X/D_i=U-iV$. Across $U=(i+1)V$
+from copy $i$ to copy $i+1$, the slope in $U$ of the
+first term decreases by $2/3377$ and the slope of the
+remaining terms increases by $2$. This gives a strict
+convex bend even at a straight rim turn.
+
+Convexity across each internal edge implies convexity on the
+polygon, by restricting to generic segments and passing to
+limits. Moreover, every triangle is strictly supporting
+against all sites outside it. A segment from a generic
+interior point of the triangle to any such site crosses a
+first edge with a strict bend. Finally add $1$ to all heights.
+The result is positive, since $H\ge-2/4753$, $D_i\ge1/4$
+and the linear part in~\eqref{eq:height} is nonnegative
+on the sector. Making the viewpoint finite gives the
+required rational polytope.
+
+All tests within a piece are preserved. More explicitly,
+projection from $p$ sends a segment test at an exposed base edge
+to the proper crossing of two planar segments, since the point
+on the exposed edge is strictly farther from $p$. In the
+vertical model it is strictly lower. Every tested edge is an
+exposed base edge at the time of its horizontal crossing test,
+including $75$ and $86$ after the flip at $56$ since the far
+faces are unchanged. The failed tests in the first four rows
+miss in projection. Formula~\eqref{eq:map} preserves such
+crossings and misses, and the final height shift and return to
+a finite viewpoint preserve them as well.
+
+\subsection{Integer coordinates}
+
+It remains to make the coordinates integral without destroying
+a single required coplanarity. We round along rays from $p$.
+In the finite chart the vertex for a site in copy $i$ is
+\[
+  \frac{(iY+X,\ Y,\ D_i)}
+       {D_i+H+i^2Y+(2i+1)X}.
+\]
+All entries before the division are polynomials of degree
+at most two in $i$, with coefficients from a fixed finite
+set of rationals. Write each vertex in homogeneous integer
+coordinates $(a,b,c,d)$ with $d>0$, clearing denominators
+and canceling common factors. Take $(0,0,0,1)$ for $p$.
+The maximum $B$ of $2$ and the absolute values of all
+entries is therefore $O(m^2)$.
+
+Set $S=32B^5$. For each vertex round $S/d$ to a nearest integer
+$h$ and use the integer point $h(a,b,c)$. After the common
+rescaling by $1/S$ this just replaces the last homogeneous
+coordinate by $S/h$. Since $|S-hd|\le d/2$ and $h\ge S/(2d)$,
+\[
+                   |S/h-d|\le d^2/S\le B^2/S.
+\]
+ The determinant of any four homogeneous
+rows changes only in its last column. Each cofactor there
+has absolute value at most $6B^3$, so the change is at most
+$24B^5/S<1$. All nonzero integer determinants therefore keep
+their signs. All coplanarities through $p$ are preserved
+because every ray is unchanged. These include the required
+quadrilateral facets. Hence the listed facets remain supporting with exactly the
+same incident vertices. Every nonzero vertex is still a
+corner of a strictly supporting far triangle, and $p$ is
+the unique vertex of height zero in the finite chart.
+The facets already triangulate into $2|V(P)|-4$ triangles,
+so Euler's formula leaves no room for any additional facet.
+All strict flip tests used here survive. The new coordinates
+have magnitude at most $(S+1)B$, hence $O(\log m)$ bits.
+
+\subsection{Proof of Theorem~\ref{thm:family}}
+Each disk has $10+18$ sites and $13-1+37=49$ triangles.
+Successive disks share two sites, one of which is common to
+all. Including $p$ gives $26m+3$ vertices. Only the facets
+through $p$ at straight turns are quadrilateral. Distinct
+turns lie on different supporting lines. All far facets are
+triangular.
+
+In the prescribed pull, perform the first flip at $56$ of
+each copy and the flip of Lemma~\ref{lem:patch} in its inserted
+disk, in one round. Perform the two remaining flips of the
+small disk in a second round. The indicated input cells are
+disjoint within each round. In~\eqref{eq:order} replace $p34a$
+by the traversal of the insertion between $p4a$ and $p3a$.
+The orders concatenate across the full triangles on successive
+joining sides. This gives $53m$ cells with end contacts at the
+two outermost radial sides.
+
+The initial coloring of the small disks agrees across those
+sides and agrees on $34a$ with the coloring in
+Lemma~\ref{lem:patch}. Inserting $J$ adds one closed contour
+per copy and keeps the same passage at $34a$. The initial
+number of contours is $3m+1$, since the open parts join into
+one. In each piece the links at $7,8$ join the three local
+contours of the small disk and the extra link inside $J$
+connects the added contour. This is a tree after concatenation.
+The competing pairs are all on the blue side after the changes.
+
+Lemma~\ref{lem:charge} supplies the one-round lower bound.
+For equality already in the pull, each piece needs a spanning
+path with a free end and its other end on either prescribed
+joining side. Start at $19$ with the triangles
+\[
+ 179,\ 279,\ 267,\ 246,\ 468,\ 568,\ 567,\ 157,\ 135,\ 358,\
+ 38a,\ 48a .
+\]
+Continue into $J$ through $4a$, corresponding to its side
+$12$. For a start at $29$ reflect the displayed order by
+$(1\,2)(3\,4)(5\,6)$ and enter $J$ through $3a$, its side
+$02$. The following rows give the continuations in the
+lexicographic indexing of Lemma~\ref{lem:patch}. Each pair
+of lines is one list.
+\begin{center}
+\small
+\begin{tabular}{r@{\quad}l}
+$12$&$4,6,11,9,5,0,2,8,16,17,18,12,14,21,23,24,22,26,28,$\\
+    &$27,33,36,34,31,32,35,30,29,25,20,19,13,10,7,1,3,15$\\[2pt]
+$02$&$1,3,2,0,5,9,8,16,15,10,7,4,6,11,12,18,17,20,25,$\\
+    &$27,28,34,36,33,29,30,35,32,31,26,22,24,23,21,19,13,14$
+\end{tabular}
+\end{center}
+Each row uses all $37$ indices once and successive triangles
+share two sites. Pair consecutive pieces and join their paths
+across the shared contact. A remaining last piece contributes
+one more path. This uses $\lceil m/2\rceil$ paths.
+
+Finally the $m$ inserted disks have disjoint vertex sets.
+For a pull from an arbitrary vertex at least $m-1$ of them
+retain all their $37$ cones. The base triangles are true
+facets, so this holds for every choice of facet diagonals.
+Suppose another mesh contains all the cones of one of these
+disks. There are cells outside the disk, since some polytope
+vertices do not belong to its cones. The only triangular
+faces for passage to the exterior are the three cones on
+rim sides.
+
+In any path cover, a complete disk with no endpoint inside
+must therefore have exactly two crossings. There is at
+least one because the paths are finite, at most three by
+the rim, and the number must be even. This gives a single
+spanning through path, contradicting Lemma~\ref{lem:patch}.
+Consequently a mesh covered by $r$ paths must miss an old
+cell in each of at least $m-1-2r$ different disks, or
+$m-2r$ for the specified apex. In particular a traversal
+requires the loss of at least $m-3$ distinct cells of any
+pull. Since $m\ge4$, every pull fails.
+\hfill$\square$
+
+\section{Verification and limitations}
+
+The accompanying programs~\cite{data} use exact integer and
+rational arithmetic. They reconstruct the $37$ triangles of
+Table~\ref{tab:patch} by~\eqref{eq:lower}, check the two
+subgraphs and the prism in Figure~\ref{fig:prism}, and
+independently exclude a Hamiltonian cycle by depth-first
+search on the capped graph. That search visits $30\,287$
+prefixes. The proof in Lemma~\ref{lem:patch} does not
+require this search.
+
+For Theorem~\ref{thm:round}, the program \texttt{contours/rounds.py}
+compares the formula with direct enumeration of all $65$
+rounds on three small integer inputs. On the $13$-vertex
+input, reducing four paths to three costs one flip and
+reducing to two costs two. One path is impossible. A second
+test uses all $49$ connected simple graphs of maximum degree
+at most three on one through six nodes, up to isomorphism.
+It allows arbitrary edge markings, both ways to place exterior
+contacts at a forward flip, and reverse moves on disjoint
+triangles. These finite tests supplement the general proof.
+
+For the four-piece examples in Table~\ref{tab:examples},
+the programs also check all $22\,366$ unordered pairs of
+tetrahedra in each output by clipping the edges of either
+cell against the other's four half-spaces. This suffices
+because every vertex of an intersection lies on an edge of
+at least one cell. The checks include support, volumes,
+incidences, the initial path covers, both rounds, the complete
+orders and their contacts. These small integer realizations
+use a smaller scale factor than the general sufficient bound, with all
+needed signs and coplanarities rechecked directly. The file \texttt{contours/replay.py} also tests
+the circuit count on all $1\,069$ matchings of two through
+ten cyclically ordered ends and checks examples of a
+cancellation and a change of facet diagonal.
+
+\begin{table}[ht]
+\centering
+\caption{Integer realizations with four pieces.}\label{tab:examples}
+\begin{tabular}{rrrrrr}
+\toprule
+Vertices&Quadrilaterals&Contours&Initial cells&Flips&Final cells\\
+\midrule
+107&0&13&196&$8+8$&212\\
+107&3&13&196&$8+8$&212\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The polynomial-time claim uses the algorithm of~\cite{ik}.
+The small-instance implementation enumerates the allowed pairs.
+For four disks the replay compares ordinary selection with
+direct host enumeration on all $360$ combinations of valid
+initial colorings, up to color reversal, and restrictions
+on the candidates. It also reconstructs both $212$-cell
+orders directly from the selected changes. The two-color
+interlacement test is for a fixed list of replacements. We do not optimize over all
+such lists or over the initial colorings. In particular,
+failure to obtain a suitable tree is no obstruction to a
+mesh outside this construction. The existence question
+for all convex three-polytopes remains open here.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi designed the research framework, selected
+the problem and specified the exact geometric and verification
+requirements. OpenAI Codex contributed to the mathematical
+discovery, proofs, programs and manuscript.
+
+\begin{thebibliography}{10}
+\bibitem{corners}
+N.~Abdul-Hadi, \href{https://github.com/nazeeh111/open-mathematics/blob/d46e0be2b6a857344a9c468e43836eace595e3e0/problems/16-hamiltonian-tetrahedralization/corner-assignments.pdf}{\emph{Corner assignments, cycles in cubic plane
+graphs and marked tetrahedralizations}}, preprint, Open Mathematics (2026).
+
+\bibitem{fans}
+N.~Abdul-Hadi, \href{https://github.com/nazeeh111/open-mathematics/blob/d46e0be2b6a857344a9c468e43836eace595e3e0/problems/16-hamiltonian-tetrahedralization/fan-trees.pdf}{\emph{Joining cycles and retaining tetrahedra in
+Hamiltonian tetrahedralizations of convex three-polytopes}},
+preprint, Open Mathematics (2026).
+
+\bibitem{radial}
+N.~Abdul-Hadi, \href{https://github.com/nazeeh111/open-mathematics/blob/d46e0be2b6a857344a9c468e43836eace595e3e0/problems/16-hamiltonian-tetrahedralization/radial-interfaces.pdf}{\emph{Preserving radial interfaces in Hamiltonian
+tetrahedralizations of convex three-polytopes}}, preprint, Open Mathematics (2026).
+
+\bibitem{arkin}
+E.~M. Arkin, M.~Held, J.~S.~B. Mitchell and S.~S. Skiena,
+\href{https://doi.org/10.1007/BF01782475}{\emph{Hamiltonian
+triangulations for fast rendering}}, The Visual Computer
+\textbf{12} (1996), 429--444.
+
+\bibitem{bagheri}
+B.~Bagheri Gh., T.~Feder, H.~Fleischner and C.~Subi,
+\href{https://doi.org/10.3233/FI-222139}{\emph{On finding Hamiltonian
+cycles in Barnette graphs}}, Fund. Inform. \textbf{188} (2022), 1--14.
+\href{https://arxiv.org/abs/2212.02668v2}{arXiv:2212.02668v2}.
+
+\bibitem{chin}
+F.~Chin, Q.-H. Ding and C.~A. Wang,
+\href{https://www.aporc.org/LNOR/5/ISORA2005F16.pdf}{\emph{On Hamiltonian
+tetrahedralizations of convex polyhedra}}, Operations Research and Its
+Applications, Lecture Notes in Operations Research \textbf{5} (2005),
+206--216.
+
+\bibitem{ellis}
+J.~A. Ellis-Monaghan, A.~McDowell, I.~Moffatt and G.~Pangborn,
+\href{https://doi.org/10.1007/s11047-014-9457-2}{\emph{DNA origami and
+the complexity of Eulerian circuits with turning costs}},
+Natural Computing \textbf{14} (2015), 491--503.
+\href{https://arxiv.org/abs/1309.4662v3}{arXiv:1309.4662v3}.
+
+\bibitem{efmu}
+F.~Escalona, R.~Fabila-Monroy and J.~Urrutia,
+\href{https://doi.org/10.1007/s40590-015-0080-8}{\emph{Hamiltonian
+tetrahedralizations with Steiner points}}, Bol. Soc. Mat. Mex.
+\textbf{23} (2017), 537--547.
+
+\bibitem{holton}
+D.~A. Holton and B.~D. McKay,
+\href{https://doi.org/10.1016/0095-8956(88)90075-5}{\emph{The smallest
+non-Hamiltonian 3-connected cubic planar graphs have 38 vertices}},
+J. Combin. Theory Ser. B \textbf{45} (1988), 305--319.
+\href{https://users.cecs.anu.edu.au/~bdm/papers/HoltonCubic38.pdf}{Erratum},
+\textbf{47} (1989), 248.
+
+\bibitem{ik}
+S.~Iwata and Y.~Kobayashi,
+\href{https://doi.org/10.1137/17M1141709}{\emph{A weighted linear
+matroid parity algorithm}}, SIAM J. Comput. \textbf{51} (2022),
+STOC17-238--STOC17-280. See also Corollary~11.2 of
+\href{https://arxiv.org/abs/1905.13371v1}{arXiv:1905.13371v1}.
+
+\bibitem{lederberg}
+J.~Lederberg, \href{https://www.jstor.org/stable/2314879}{\emph{Hamilton
+circuits of convex trivalent polyhedra (up to 18 vertices)}},
+Amer. Math. Monthly \textbf{74} (1967), 522--527.
+
+\bibitem{mckay}
+B.~D. McKay, \href{https://users.cecs.anu.edu.au/~bdm/data/planegraphs.html}{\emph{Plane graphs}},
+catalogue of non-Hamiltonian cubic polyhedral graphs.
+Table~\ref{tab:patch} uses the first record of
+\href{https://users.cecs.anu.edu.au/~bdm/data/nonham38m4.pc}{\texttt{nonham38m4.pc}}.
+We dualized the graph, removed one face, relabeled the sites
+and supplied coordinates.
+\href{https://users.cecs.anu.edu.au/~bdm/data/}{Data distributed}
+under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+
+\bibitem{notes}
+Open Mathematics, \emph{Hamiltonian tetrahedralizations}, problem~16,
+\href{https://github.com/nazeeh111/open-mathematics/blob/d46e0be2b6a857344a9c468e43836eace595e3e0/problems/16-hamiltonian-tetrahedralization/factors/cone-flip-round.md}{one round from a vertex cone},
+\href{https://github.com/nazeeh111/open-mathematics/blob/d46e0be2b6a857344a9c468e43836eace595e3e0/problems/16-hamiltonian-tetrahedralization/factors/two-parallel-rounds.md}{two parallel rounds} and the
+\href{https://github.com/nazeeh111/open-mathematics/blob/d46e0be2b6a857344a9c468e43836eace595e3e0/problems/16-hamiltonian-tetrahedralization/hard-instance/README.md}{$84$-vertex realization},
+revision \texttt{d46e0be2b6a8} (2026).
+
+\bibitem{data}
+Open Mathematics,
+\href{https://github.com/nazeeh111/open-mathematics/tree/main/problems/16-hamiltonian-tetrahedralization/contours}{\emph{Joining contours by color changes in Hamiltonian
+tetrahedralizations}}, code, integer examples and verification
+instructions (2026).
+
+\bibitem{topp}
+The Open Problems Project,
+\href{https://topp.openproblem.net/p29}{\emph{Problem 29.
+Hamiltonian tetrahedralizations}}, accessed December 28, 2026.
+
+\bibitem{traldi}
+L.~Traldi, \href{https://doi.org/10.1016/j.ejc.2011.02.004}{\emph{Binary
+nullity, Euler circuits and interlace polynomials}},
+European J. Combin. \textbf{32} (2011), 944--950.
+
+\bibitem{tutte}
+W.~T. Tutte,
+\href{https://doi.org/10.1112/jlms/s1-21.2.98}{\emph{On Hamiltonian
+circuits}}, J. London Math. Soc. \textbf{21} (1946), 98--101.
+\end{thebibliography}
+
+\end{document}
