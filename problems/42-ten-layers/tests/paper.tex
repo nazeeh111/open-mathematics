@@ -1,0 +1,1593 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,booktabs,microtype}
+% All graphics are native TikZ. No EPS conversion is needed.
+\providecommand{\DoNotLoadEpstopdf}{}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Sharp test sets for the last two layers of a sorting network},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\definecolor{inkblue}{HTML}{143F59}
+\definecolor{clay}{HTML}{873A23}
+\definecolor{tint}{HTML}{E2EEF2}
+\definecolor{ash}{HTML}{63707B}
+\raggedbottom
+\title[Sharp tests for two final layers]{Sharp test sets for the last two layers\\
+of a sorting network}
+\author{Nazeeh Abdul-Hadi}
+\date{December 28, 2026}
+\subjclass[2020]{Primary 68P10, 68Q17}
+\keywords{sorting network, test set, comparator network, depth, matching}
+
+\begin{document}
+\begin{abstract}
+Fix the opening layers of a comparator network. How many binary
+inputs suffice to test every possible pair of final layers?
+If no pair works, then for $n\ge13$ some $n-1$ inputs rule out
+all pairs, and this is best possible. If a pair works, the sharp
+worst-case number of inputs distinguishing all correct endings
+from all incorrect ones is $n+\lfloor(n-6)/4\rfloor$ for $n\ge6$.
+The obstruction proof follows a conflict between forced comparisons.
+For the positive result we decompose a correct ending into paths
+and four-wire components. At width eighteen the two answers are seventeen
+and twenty-one. The negative examples admit separate completions
+after every single extreme restriction. We also give an exact
+algorithm and certificates for two cuts of a published
+eleven-layer sorter. Three inputs exclude a two-layer completion
+after layer eight. After layer nine, the smallest complete test
+has ten inputs. The unrestricted minimum depth on eighteen wires
+remains ten or eleven.
+\end{abstract}
+\maketitle
+
+\section{What can a few inputs tell us?}\label{neg-start}
+
+A sorting network fixes its comparisons in advance. The same
+two final layers have to work on every input. One example
+already illustrates why this condition is useful. On the $78$-comparison
+eighteen-wire network in Dobbelaere's table \cite{dobb},
+remove the last three layers. Could two new layers do their job?
+The three rows of Figure~\ref{fig:three} force a contradiction
+at a single pair of wires.
+
+A layer is a matching on wires $1,\ldots,n$. A comparison
+$(i,j)$ with $i<j$ sends the smaller key to $i$ and the larger
+to $j$. Idle wires keep their values. Depth counts layers.
+Size counts comparisons. We allow arbitrary pairs, idles
+and empty layers, with no further size restriction. A sorter
+must put its keys in nondecreasing order on the original wires.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1pt,y=1pt,font=\small]
+  \fill[tint,rounded corners=2pt] (132,-7) rectangle (181,83);
+  \draw[inkblue,line width=.7pt] (132,84)--(181,84);
+  \node[anchor=west,font=\footnotesize\sffamily] at (0,95) {Input};
+  \node[inkblue,font=\footnotesize\sffamily] at (180,95) {Wire after layer eight};
+  \node[anchor=east,font=\footnotesize\sffamily] at (341,95) {Required pair};
+  \foreach \k in {10,...,16}{
+    \node[text=ash,font=\footnotesize] at ({96+24*(\k-10)},72) {\k};
+  }
+  \draw[ash!65] (0,61)--(341,61);
+  \foreach \y/\row/\id/\wanted in {45/1100111/217281/11,23/0010111/205216/01,1/0010110/99458/00}{
+    \node[anchor=east] at (62,\y) {$\id$};
+    \node[anchor=east] at (335,\y) {$\mathtt{\wanted}$};
+  }
+  \foreach \y/\a/\b/\c/\d/\e/\f/\g in
+    {45/1/1/0/0/1/1/1,23/0/0/1/0/1/1/1,1/0/0/1/0/1/1/0}{
+    \node at (96,\y) {$\a$}; \node at (120,\y) {$\b$};
+    \node[inkblue,font=\bfseries] at (144,\y) {\c};
+    \node[inkblue,font=\bfseries] at (168,\y) {\d};
+    \node at (192,\y) {$\e$}; \node at (216,\y) {$\f$};
+    \node at (240,\y) {$\g$};
+  }
+  \draw[clay,line width=.9pt] (138,15)--(174,15);
+\end{tikzpicture}
+\caption{Three inputs that rule out every two-layer ending.
+Wires $1$ through $9$ carry zeroes and wires $17,18$ carry ones
+in all three rows. The last column gives the required output
+on wires $12,13$. The middle row has just one inversion.}
+\label{fig:three}
+\end{figure}
+
+Write $s_k=0^k1^{n-k}$ for the sorted word with $k$ zeroes.
+The word $t_k$ is obtained by interchanging its bits at $k,k+1$.
+We call $k$ the \emph{level} of any word with $k$ zeroes.
+At this level the boundary between the zeroes and ones in
+the sorted word is just after position $k$.
+
+\begin{lemma}[Three tests]\label{lem:three}
+Suppose a set contains $t_k$, a word of level below $k$ with
+$00$ at $k,k+1$, and a word of level above $k$ with a one
+at $k$. No two layers sort the set.
+\end{lemma}
+\begin{proof}
+Only $(k,k+1)$ can exchange bits on $t_k$. So that pair must
+occur. The word of lower level needs $11$ on the pair at
+the end. Both zeroes must be replaced by ones in the other layer. Both positions must therefore be larger endpoints in
+that layer. They cannot lose a one there on any word. Their
+own comparison preserves their sum. This prevents the word
+of higher level from ending with $00$ on the pair.
+\end{proof}
+
+In Figure~\ref{fig:three} the three levels are $11,12,13$ and
+$k=12$. The input number for a word $x$ is
+$\sum_{i=1}^n 2^{i-1}x_i$. The first wire is the least
+significant bit. These three inputs are a smallest possible
+obstruction. Indeed any single binary word can be sorted by
+one matching, by pairing its misplaced ones with its misplaced
+zeroes. One can therefore sort any two binary words in two
+layers. Sorting the second preserves the first.
+
+\subsection{The two extremal questions}
+Fix a network $P$, the \emph{prefix}. Its binary image
+$X=P(\{0,1\}^n)$ is the set of words at the \emph{cut}
+where the prefix ends. A \emph{test set} is a subset
+$Y\subseteq X$ such that every pair of layers sorting $Y$
+also sorts $X$. We require this even for endings using
+comparisons that could be erased in a full sorter. One original
+input for each tested word suffices. Sorted words, also called
+anchors, need never be tested.
+
+Let $\tau(X)$ be the minimum size of a test set. If no pair
+of layers sorts $X$, a test set is an \emph{obstruction} that
+rules out all such pairs. If some pair sorts $X$, a test set
+must recognize \emph{every} incorrect ending. Write $H_2(n)$
+and $G_2(n)$ for the respective maxima of $\tau(X)$ over
+prefix images with no completion and with a completion.
+An empty maximum is zero. The prefix has unrestricted depth.
+
+\begin{theorem}[No completion]\label{neg-sharp}
+For $n\ge2$ we have $H_2(n)\le\max\{12,n-1\}$.
+For $n\ge8$ we have $H_2(n)\ge n-1$. In particular
+$H_2(n)=n-1$ for $n\ge13$.
+\end{theorem}
+
+\begin{theorem}[At least one completion]\label{thm:sharp2}
+For every $n\ge6$,
+\[
+                         G_2(n)=n+\left\lfloor\frac{n-6}{4}\right\rfloor .
+\]
+\end{theorem}
+
+The proofs use different features of the last two matchings.
+For the first theorem we locate two incompatible demands on
+the last matching and select only the inputs needed to force
+them. For the second we begin with one correct ending. Most of
+its connected components cost at most one test per wire. A
+four-wire component can cost five tests, and several such
+components can occur in the same image.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+On eighteen wires & No completion & Completion exists\\
+\midrule
+Worst-case minimum & $17$ & $21$\\
+Reference prefix length & $8$ & $9$\\
+Minimum for that prefix & $3$ & $10$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Scope and earlier work}
+Verification with unrestricted depth can require all nonsorted
+binary words \cite{chung,verification}. Here the restriction is
+on the depth \emph{after} the cut. Earlier results give
+$H_2(n)\le n+21$, with examples requiring $n-3$ inputs in odd
+width and $n-4$ in even width from nine onwards
+\cite{neg-earlier}. The parity procedure of \cite{five} uses
+at most $\lfloor3n/2\rfloor$ inputs in the negative case and
+one fewer in the positive case. That procedure can attain its
+positive bound. Theorem~\ref{thm:sharp2} concerns the smallest
+set across all choices of tests.
+
+The bounds concern the two remaining layers for a \emph{fixed}
+prefix. They do not supply one set of seventeen inputs that
+would exclude every eight-layer prefix on eighteen wires.
+Ehlers and M\"uller proved $D(17)=10$ \cite{neg-em}.
+Pinning a maximum on wire eighteen keeps it there and makes
+its comparisons ineffective. Erasing that wire proves
+$D(18)\ge10$. The eleven-layer upper bound is due to
+Al-Haj Baddar and Batcher \cite{neg-bb}.
+Dobbelaere lists $77$ comparisons in twelve layers and $78$ in
+eleven \cite{dobb}. We use the latter as our reference.
+Jung reports related exclusions with prescribed openings
+\cite{jung}. Our examples leave the unrestricted minimum
+at ten or eleven.
+
+Testing binary inputs suffices because every threshold map
+$x\mapsto{\bf1}_{\{x>c\}}$ commutes with minimum and maximum
+\cite{neg-knuth}. For an inversion take $c$ equal to the smaller
+inverted key. The inversion survives and comparisons preserve
+the multiset of keys.
+
+\section{A criterion on consecutive levels}\label{neg-path}
+
+In Sections~\ref{neg-path}--\ref{neg-family} we identify a word
+with its set of zero positions. Intersection and union refer to those sets. Denote by $X_k$
+the family of words of \emph{level} $k$, meaning that they have
+$k$ zeroes. Write $[k]=\{1,\ldots,k\}$ and $[a,b]=\{a,\ldots,b\}$.
+The sorted word $s_k=[k]$ belongs to $X_k$. Every prefix preserves
+inclusion and cardinality of zero sets. Thus a word in $X_k$ lies
+on a chain in $X$ meeting every level. Take a preimage and
+successively add or remove one zero. Moreover if $\{i\},\{j\}$
+are distinct members of $X_1$, then $\{i,j\}\in X_2$. The
+union of their two singleton preimages gives this word.
+
+A \emph{square at level $k$} consists of words $x,y\in X_k$
+differing by a swap of two bits, along with $x\cap y,x\cup y$
+in $X$. The two positions of the swap form the changing pair.
+Let $J_k$ be the graph on the wires whose edges are all changing
+pairs at this level, ignoring repetitions. Write $W_k$ for
+the set of vertices incident to its edges. We call a level
+\emph{good} if $J_k$ is a matching and \emph{bad} otherwise.
+
+We recall the path criterion of \cite{neg-earlier}, with the
+details needed for its use on small sets of tests.
+Figure~\ref{fig:square} shows both ways to sort a square.
+Let $V,F$ be two layers in that order. Write $F_k$ for the
+assertion that $F$ contains the boundary pair $(k,k+1)$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1pt,y=1pt,font=\small]
+  \draw[ash] (53,74)--(23,45)--(53,16)--(83,45)--cycle;
+  \foreach \x/\y/\txt in {53/74/1011,23/45/0011,83/45/1010,53/16/0010}{
+    \node[fill=white,inner sep=2pt] at (\x,\y) {$\mathtt{\txt}$};
+  }
+  \node at (53,-4) {One square};
+  \foreach \base in {126,244}{
+    \node at (\base+26,76) {$V$};
+    \node at (\base+62,76) {$F$};
+    \foreach \i in {1,...,4}{
+      \draw[ash!80,line width=.4pt] (\base,{79-15*\i})--(\base+88,{79-15*\i});
+    }
+  }
+  \foreach \x/\a/\b in {188/1/2,188/3/4,270/1/2,270/3/4}{
+    \draw[line width=.85pt] (\x,{79-15*\a})--(\x,{79-15*\b});
+    \foreach \i in {\a,\b}{\fill (\x,{79-15*\i}) circle (1.85pt);}
+  }
+  \foreach \x/\a/\b in {152/1/4,306/2/3}{
+    \draw[inkblue,line width=1.5pt] (\x,{79-15*\a})--(\x,{79-15*\b});
+    \foreach \i in {\a,\b}{\fill[inkblue] (\x,{79-15*\i}) circle (2.55pt);}
+  }
+  \node at (170,-4) {First $(1,4)$};
+  \node at (288,-4) {Last $(2,3)$};
+\end{tikzpicture}
+\caption{The two middle words have two zeroes. They differ on
+wires $1,4$. Each network sorts all four words. The first uses
+their changing pair in $V$, the second the level-two boundary
+in $F$. Read left to right, with wire one at the top. Dots
+mark the endpoints of a comparison.}
+\label{fig:square}
+\end{figure}
+
+\begin{lemma}\label{neg-local}
+The following properties hold.
+\begin{enumerate}
+\item Square steps between the two middle words connect $X_k$.
+The set $W_k$ consists of exactly the varying positions on that
+level.
+\item A single layer sorts $X_k$ exactly when it includes every
+edge of $J_k$. At a good level every edge has complementary bits
+on the entire level. Such an edge cannot occur at another level.
+\item If $V,F$ sort the four words of a square at level $k$, then
+$V$ contains its changing pair or $F_k$ holds.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Any two $k$-element input sets are connected by swaps of one
+member with one nonmember. Under $P$ each step collapses or
+gives a square. Its extreme images are nested and differ by
+two positions, so the distinct intermediate images are its
+two middle words. This proves connectivity and identifies $W_k$.
+
+A layer mapping both middle words to one word must compare the
+two changing positions. Otherwise the sum on a pair, or the bit
+on an idle wire, differs. Conversely a layer containing all
+changing pairs identifies the whole level by connectivity and
+fixes $s_k$. At a good level take the matching itself. The sum
+on each pair is constant and is one by its defining square.
+If the same pair occurred at a larger level, the intersection
+corner of that square would have ones on the pair. Removing
+zeroes to reach level $k$ contradicts complementarity. Use
+the union corner and add zeroes for a smaller level.
+
+For the last assertion suppose $V$ misses the changing pair.
+The two middle images under $V$ differ. A differing position
+must have a partner in $F$ and the bits on that pair must be
+$01$ and $10$ on the two middle images. By monotonicity the
+images of the intersection and union have respectively $11$
+and $00$ on this pair. Thus its sums on the sorted words
+$s_{k-1},s_k,s_{k+1}$ must be $2,1,0$ in that order. This forces
+the pair to be $(k,k+1)$.
+\end{proof}
+
+For a position $i$ the levels at which it varies form an
+interval. Existence of a zero at $i$ persists as zeroes are
+added, and existence of a one persists as zeroes are removed.
+In particular if $i\in W_k$ and $i\le k$, it varies at all levels
+$i,\ldots,k$. If $i>k$ it varies at levels $k,\ldots,i-1$.
+This follows by comparing the extensions with the sorted words.
+
+Mark every bad level. Whenever three successive levels share
+a varying position, also mark the two endpoints of the triple.
+Call $j$ \emph{linked} when $W_j\cap W_{j+1}$ is nonempty.
+
+\begin{proposition}\label{neg-criterion}
+Two layers fail to suffice precisely when some consecutive entries
+$p<q$ in the increasing list of marks have odd difference and
+\begin{equation}\label{neg-links}
+                    p+1,p+3,\ldots,q-2
+\end{equation}
+are all linked. The list in \eqref{neg-links} is empty when
+$q=p+1$.
+\end{proposition}
+\begin{proof}
+Select levels for the final matching. The levels outside the
+selection must be good and have pairwise disjoint sets $W_k$.
+Indeed Lemma~\ref{neg-local} forces all their edges into the
+first matching, and such edges do not repeat between good
+levels. The selection cannot have successive members.
+
+These conditions also suffice. Use the union of the matchings
+at unselected levels as $V$ and the selected boundary pairs
+as $F$. A selected level $k$ has both neighbours sorted by
+$V$, counting levels $0,n$ as unselected. By extending each word
+of $X_k$ to both neighbours and using monotonicity, the output
+of $V$ can differ from $s_k$ only at $k,k+1$. Thus $F$ works.
+
+Within each interval of variation at most one level can be
+unselected. This requires selecting all marks and exactly one
+of $j,j+1$ at each link. Conversely those requirements and
+nonconsecutiveness suffice. An interval of length at least
+four would mark adjacent levels. At length three its endpoints
+are marked, and at length two its levels are linked.
+
+As illustrated in Figure~\ref{fig:path}, starting with $p$ selected, the links in \eqref{neg-links}
+force every other level through $q-1$, in conflict with $q$.
+Conversely, between consecutive marks at even distance,
+alternate the choices. At odd distance, take a missing link $j$
+in \eqref{neg-links}, leave both $j,j+1$ unselected and
+alternate outwards to the marks. Alternate outside the first
+and last marks as well. When there are no marks the odd levels
+suffice. This gives all required choices.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=38pt,y=1pt,font=\small]
+  \draw[ash] (0,0)--(7,0);
+  \foreach \x in {1,3,5}{
+    \draw[inkblue,line width=1pt] (\x,12)--(\x,18)--(\x+1,18)--(\x+1,12);
+    \node[above,inkblue,font=\footnotesize\sffamily] at (\x+0.5,18) {linked};
+  }
+  \foreach \x/\k in {0/2,1/3,2/4,3/5,4/6,5/7,6/8,7/9}{
+    \node[below] at (\x,-8) {$\k$};
+  }
+  \foreach \x in {0,2,4,6,7}{\fill[inkblue] (\x,0) circle[radius=4.5pt];}
+  \foreach \x in {1,3,5}{
+    \draw[ash,fill=white,line width=.8pt] (\x,0) circle[radius=4.5pt];
+  }
+  \draw[clay,line width=1.2pt] (6.35,5)--(6.65,-5) (6.35,-5)--(6.65,5);
+  \node[below,font=\footnotesize\sffamily] at (0,-20) {marked};
+  \node[below,font=\footnotesize\sffamily] at (7,-20) {marked};
+\end{tikzpicture}
+\caption{A conflict with marks at $2$ and $9$. Filled circles
+indicate boundaries required in the last matching. Starting at
+$2$ excludes $3$, so its link requires $4$. Continuing forces
+$6$ and then $8$. Boundaries $8$ and $9$ share wire $9$.}
+\label{fig:path}
+\end{figure}
+
+\section{Certifying local conflicts}\label{neg-localcert}
+
+The path criterion uses the full image. To shorten a certificate
+we must ensure that even an ending required to sort only the
+sample has the claimed restrictions. We do not require its last
+layer to have only adjacent comparisons.
+
+A \emph{rank step at $r$ for position $i$} consists of two words
+of $X$ at levels $r-1,r$ differing only at $i$. A square at $k$
+involving $i$ supplies such steps at both $k$ and $k+1$.
+A network sorting the two words must send that one-bit
+difference to output $r$. Through one layer the difference
+stays at its position or moves to its partner.
+
+For this argument a position \emph{reaches} an output if each layer
+allows staying in place or moving across a comparison. This is
+a statement about the possible paths in the diagram. It includes
+the path staying at the same position throughout. Each position
+can reach at most four outputs in two layers, and each output
+can be reached from at most four positions.
+
+\begin{lemma}\label{neg-short}
+An obstruction of at most twelve words exists in any of the
+following cases.
+\begin{enumerate}
+\item Some position varies on four consecutive levels.
+\item More than four positions vary on one level.
+\item Two adjacent levels are marked.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The first case gives five rank steps at distinct ranks for one
+position. The second gives five rank steps to the same output
+from distinct positions. At most ten words suffice in either case.
+Assume henceforth that neither case occurs.
+
+\emph{A bad level.} At most six words suffice to require $F_k$
+when $k$ is bad.
+In the connected graph of square steps between words, walk
+from a step to a step whose changing pair is distinct and
+incident to the initial pair. Such a walk exists by badness
+and connectivity. Before the first conflict with the initial
+pair, every step uses that pair or the only possible disjoint
+pair among at most four positions. The first conflict therefore
+involves a distinct pair incident to its immediate predecessor's
+pair as well. These two squares share a middle word and also one
+extreme corner. If the common changing position is zero in the
+common word they share the intersection corner. If it is one
+they share the union corner. Their combined six or fewer words
+force $F_k$ by Lemma~\ref{neg-local}.
+
+\emph{A triple.} Suppose $i$ varies at $j,j+1,j+2$. It can vary nowhere else.
+Put $R=[j,j+3]$. The interval property gives $i\in R$.
+For each of the three ranks of $R$ other than $i$, choose a
+rank step at $i$. These six or fewer words require reachability
+from $i$ to all of $R$, using also the unchanged path to $i$.
+Thus the first gate at $i$ has two exits and each must feed a
+different pair of $F$. In particular $R$ is the union of two
+pairs of $F$.
+
+\emph{Adjacent marks.} If both are bad, force their
+incompatible final pairs as above. If both arise from triples,
+the corresponding intervals of four positions have initial
+indices differing by one or three. Their intersection has odd
+size and they cannot both be unions of pairs of $F$.
+
+In the remaining case one mark is bad and the other comes
+from a triple with interval $R$. If the bad level lies outside
+the triple, its forced final pair meets $R$ in just one position.
+Otherwise the bad level is $j+1$, forcing the middle pair
+$(j+1,j+2)$. Here take rank steps for $i$ at $j,j+1,j+3$.
+To reach the two extreme positions and the middle pair, the
+two exits of the first gate at $i$ must feed that middle pair
+and the outer pair $(j,j+3)$.
+
+On the step at rank $j$ the difference must use the minimum
+exit of the first gate. Indeed if it used the maximum exit the
+other input at that gate would be zero. This would leave a zero
+among the four positions of $R$ even on the word with $j-1$
+zeroes, where all four outputs are ones. Dually the step at
+rank $j+3$ must use the maximum exit, since on the word with
+$j+3$ zeroes all four outputs are zeroes. The two extreme
+positions therefore cannot be served through the same exit
+feeding the outer pair. In every case at most twelve words
+have been used.
+\end{proof}
+
+\section{Certifying a longer conflict}\label{neg-long}
+
+Assume that none of the cases of Lemma~\ref{neg-short} occurs.
+Fix $p,q$ given by Proposition~\ref{neg-criterion}. Now
+$L=q-p-1$ is even and positive. Call levels $p+1,\ldots,q-1$
+the interior levels.
+
+\begin{lemma}\label{neg-inside}
+Either each interior level has only one nonsorted word, or
+$L=2$ and there are at most four nonsorted words in total
+on those two levels.
+\end{lemma}
+\begin{proof}
+Each interior level $k$ is good and participates in a link
+of \eqref{neg-links}. No interior level is marked. The interval
+property therefore gives
+\[
+        \varnothing\ne W_k\subseteq [k-1,k+2],
+        \qquad |W_k|\in\{2,4\}.
+\]
+A position outside the window would give a triple marking $k$.
+Complementarity on each edge of the matching gives at most
+two or four words respectively, including $s_k$.
+
+If $W_k$ fills this window, neither $k-2$ nor $k+2$ can be
+interior. For example $W_{k-2}$ would have to include a
+position to the right of its boundary, hence either $k-1$
+or $k$. It would then share a position with $W_k$, marking
+$k$ by the interval property. The other direction is symmetric.
+As $L$ is even it must be two.
+
+Both interior windows cannot be full. If $W_k$ fills its window
+take a word at $k$ with a one at $k-1$. Extend it to level $k-1$
+retaining this one. It needs a zero at one of $k,k+1,k+2$,
+since no zero originally lay farther right. This position
+varies on levels $k-1,k$ and, if $W_{k+1}$ fills its window,
+also at $k+1$. This marks an interior level. Thus in the
+exceptional case at most $3+1$ nonsorted words occur.
+\end{proof}
+
+For each link $j$ of \eqref{neg-links} choose a common varying
+position and one square at each of $j,j+1$ involving that
+position. The two changing pairs are distinct by goodness,
+so the words of the two squares force $F_j$ or $F_{j+1}$
+by Lemma~\ref{neg-local}. These alternatives imply
+\begin{equation}\label{neg-either}
+                      F_{p+1}\ \text{or}\ F_{q-1}.
+\end{equation}
+Indeed, absence of the former forces $F_{p+2}$, excludes
+$F_{p+3}$, and so on until $F_{q-1}$ is forced.
+
+Keep all nonsorted interior words. Of the words in the chosen
+squares this leaves at most one nonsorted word to keep at $p$
+and one at $q$. They are the intersection corner from the
+first link and the union corner from the last. We next exclude
+the two choices of \eqref{neg-either} and account for both
+corners.
+
+\begin{lemma}\label{neg-left}
+At most $\min(p,4)$ nonsorted words from levels $1,\ldots,p$
+suffice to rule out $F_{p+1}$. The words may be chosen to
+include the designated corner at $p$ if it is nonsorted.
+If $|W_{p+1}|=4$, two words suffice.
+\end{lemma}
+\begin{proof}
+\emph{Where a zero can occur.} We first show that there is a
+single $r\in\{p+1,p+2\}$ such
+that
+\begin{equation}\label{neg-extra}
+                 x\subseteq [p]\cup\{r\}
+                 \qquad\text{for every }x\in X_p .
+\end{equation}
+No position varies on all of $p,p+1,p+2$, since this would
+mark $p+2$. Every $x\in X_p$ is a subset of some member of
+$X_{p+1}$.
+
+If $|W_{p+1}|=2$, let $u\in\{p,p+1\}$ and $v\in\{p+2,p+3\}$
+be the two varying positions. The only nonsorted word replaces
+$u$ in $[p+1]$ by $v$. At least one of $u,v$ varies at $p+2$
+by the first link and hence does not vary at $p$. If $u=p$
+then $u$ varies at $p$ by the interval property, so $v$ cannot.
+If $u=p+1$ at least one of the extra positions $p+1,v$
+is excluded. In either case a zero at $p+3$ on level $p$
+would itself give a triple marking $p+2$. This proves
+\eqref{neg-extra} in this case.
+
+If $|W_{p+1}|=4$, it equals $\{p,p+1,p+2,p+3\}$.
+Take a word with a zero at $p+3$ and add a zero to reach
+level $p+2$. The first $p-1$ bits are already zero.
+Position $p$ varies at levels $p,p+1$ and hence cannot vary
+at $p+2$. It too must be zero there. Thus one of $p+1,p+2$
+has a one on this extension. Both this position and $p+3$
+vary at $p+1,p+2$, so neither can have a zero at $p$.
+This proves \eqref{neg-extra}.
+
+Every nonsorted word on level $p$ therefore exchanges a
+$j\le p$ with $r$ in $s_p$. Suppose $F_{p+1}$ holds. For
+any such word we test, $V$ must sort it. No zero can move
+to the right of $p+2$ and the final pair $(p+1,p+2)$
+must output two ones. Hence $V$ must contain $(j,r)$.
+
+\emph{A bad endpoint.} If $p$ is bad there are at least two
+nonsorted words, since
+a single one of these exchanges would be sortable in one layer.
+Choose two, including the designated corner if necessary.
+They force conflicting mates of $r$. Their number is at most
+$p$ as there are just $p$ possible exchanges.
+
+\emph{A good endpoint.} Suppose $p$ is good. Its mark must come
+from a triple ending
+at $p$. A triple starting there would mark $p+2$. In particular
+$p\ge3$. The level contains a nonsorted word, and only one
+since two would contradict goodness. Denote its gate by
+$(j,r)$. If $|W_{p+1}|=4$, position $p$ also varies at $p$,
+so $j=p$. Then both $j,r$ vary at $p+1$. Neither could
+participate in a triple ending at $p$ without varying on four
+consecutive levels. Thus we are outside the exceptional case.
+
+Keep the unique nonsorted word at $p$. Let $i$ be a position
+varying on $p-2,p-1,p$. It is one of $j,r$. On every level
+up to $p$ the bits at $j,r$ cannot both be zero, by extension
+to $X_p$. Thus the forced gate sends a one to $r$. Its minimum,
+sent to $j$, varies on each of levels $p-2,p-1$. To see this
+use a square changing $i$ on the indicated level. Its other
+changing position cannot be the mate of $i$, since then the
+union corner would have two zeroes on the pair. That mate
+is fixed at one on the two middle words, so their minima differ.
+
+If $j=p-1$, take one word from each of those two levels
+with the minimum different from the sorted bit at $j$.
+The last layer would need to pair $j$ both to a smaller and
+to a larger position. Otherwise take a rank step at $p-1$
+for $i$. Its two words change only $j$ after $V$, so $F$
+must pair $j$ with $p-1$. If $j<p-1$, a word on level $p-1$
+giving a one at $j$ after $V$ would need a mate at least $p$.
+If $j=p$, a word on level $p-2$ giving a zero at $j$ after
+$V$ would need a mate at most $p-2$. Take that word as well.
+This uses at most four tests including the gate test, which
+suffices for $p\ge4$.
+
+\emph{The small endpoint.} For $p=3$ we show that levels
+$1,2,3$ together have only
+three nonsorted words. Level two is good, since a bad level
+would give a mark adjacent to three. A bad level one would
+require at least three possible singleton zeroes, hence all
+two-element subsets of those three positions at level two.
+No single matching can sort those three words. Indeed fixing
+one zero and varying the other forces a gate between the
+other two positions, giving conflicting gates as the fixed
+zero varies. Thus level one is good. It has a unique nonsorted
+word because its nonempty matching can have only one edge.
+
+If $W_2$ has four positions, they are $[3]\cup\{r\}$ by
+\eqref{neg-extra} and extension. Every word on level two has
+exactly one zero on each of its two matched pairs. The two
+positions of $W_1$ and the two of $W_3$ each meet both pairs.
+Indeed all these positions are in $[3]\cup\{r\}$ and an edge
+at one good level cannot recur at another. Every word of
+$X_2$ contains some member of $W_1$ and cannot contain both
+members of $W_3$, by extending to levels one and three.
+These requirements exclude two distinct choices out of four,
+since $W_1,W_3$ share $i$. With at most two words a
+square-connected level cannot vary at four positions.
+Thus $W_2$ has just two positions and $X_2$ has only one
+nonsorted word. The preceding contradiction uses at most
+these three nonsorted words, as required.
+\end{proof}
+
+\begin{proof}[Proof of the upper bound in Theorem~\ref{neg-sharp}]
+Use Lemma~\ref{neg-short} in its three cases. Otherwise apply
+Lemma~\ref{neg-left} and its reflection, reversing positions
+and interchanging zero and one. The reflected bound is
+$\min(n-q,4)$. This contradicts \eqref{neg-either}, including
+the two corners needed to derive it. If every interior level
+has two varying positions, the total number of nonsorted words
+is at most
+\[
+                    p+L+(n-q)=n-1 .
+\]
+Otherwise Lemma~\ref{neg-inside} gives at most four interior
+words. The endpoint next to the full window costs two words
+and the other at most four, giving at most ten in all.
+\end{proof}
+
+\section{The family attaining the obstruction bound}\label{neg-family}
+
+For $k=1,2,3$ let $d_k$ be $s_k$ with its zero on wire one
+moved to wire $k+1$. Write $t_k$ for $s_k$ with the bits
+at $k,k+1$ interchanged. Reflecting a word here means
+reversing its positions and complementing its bits.
+Define $X^*$ to contain all anchors, $d_1,d_2,d_3$, and
+the following additional words.
+\begin{enumerate}
+\item For odd $n\ge9$ use the reflections of $d_1,d_2,d_3$
+and $t_k$ for $4\le k\le n-4$.
+\item For even $n\ge8$ use $t_k$ for $4\le k\le n-1$ and
+the word $w=0^{n-3}110$. Its only ones are at $n-2,n-1$.
+\end{enumerate}
+
+\begin{lemma}\label{neg-realize}
+The family $X^*$ is the image of a comparator prefix.
+The first matching may be taken to have maximum cardinality.
+\end{lemma}
+\begin{proof}
+Start with all pairs and omit $(1,2),(1,3),(1,4)$.
+In odd width omit also their mirrors and the adjacent pairs
+at boundaries $4,\ldots,n-4$. In even width omit the three
+pairs within the last three positions and the adjacent pairs
+at $4,\ldots,n-3$.
+
+The words fixed by every retained pair are exactly $X^*$
+except that in even width the sole one at $n-2$ is also
+possible. Indeed, in a nonsorted word take its first one and
+last zero. Their pair is missing. If the one is at the first
+position, the other positions up to the last zero are ordered,
+giving one of $d_1,d_2,d_3$. At an odd right end the reflected
+argument applies. An adjacent inversion between these ends
+gives $t_k$. In the even rightmost triple the four nonsorted
+possibilities $010,100,101,110$ give respectively $t_{n-1}$,
+the extra singleton one, $t_{n-2}$ and $w$. All listed words
+are fixed by the retained pairs since their inversions use
+only omitted pairs.
+
+For odd width it suffices to repeat sweeps over the retained
+pairs. In even width first compare $(1,n)$ and $(n-2,n-1)$
+in parallel, then compare $(1,n-2)$. These gates fix every
+member of $X^*$ except $t_{n-2}$, which they obtain from the
+word with ones exactly at $1,n$. The bit at $n-2$ can now be
+one only if $n-1$ or $n$ has a one. To preserve this condition
+in every sweep, place $(i,n)$ immediately before each retained
+$(i,n-2)$. A one can move to $n-2$ only if $n$ is already one.
+The bits at $n-1,n$ can only increase. Thus the extra singleton
+one cannot occur.
+
+Every exchange strictly reduces inversion count. Hence
+$\binom n2+1$ sweeps suffice to reach a word fixed by all the
+retained comparisons, and every desired word occurs.
+In odd width we can begin with $(1,n)$ and split the first
+$n-3$ members of $2,\ldots,n-1$ into two consecutive equal
+halves, matching corresponding positions. In even width
+similarly pair the two halves of $2,\ldots,n-3$ in the first
+layer. These additional pairs are retained, and the even
+preimage with ones at $1,n$ is unchanged by them.
+\end{proof}
+
+\begin{proof}[Proof of the lower bound in Theorem~\ref{neg-sharp}]
+In odd width take as tests all the nonsorted words of $X^*$.
+In even width omit just $t_{n-1}$. In either case there are
+$n-1$ tests. We first show that they defeat every pair of layers.
+
+On $d_k$ the one at position one must move to $k+1$. All
+other positions initially form an ordered list. If the first
+mate of position one is two, the three tests all move this one
+to position two, leaving at most two destinations. If the
+first mate is greater than three or absent, $d_1,d_2$ would
+need different second mates at wire one. Thus $(1,3)$ is
+first. The second matching must contain $(1,2),(3,4)$.
+
+Each $t_k$ requires its own adjacent gate because this is
+its only inversion. From boundary four onwards these gates
+must alternate in time, starting with boundary four first.
+In odd width the mirror of the first three tests forces
+boundary $n-3$ second. It therefore requires $n-4$ first,
+contrary to alternation since $n-4$ is odd. In even width
+boundary $n-2$ is first and $n-3$ second. The one at $n-2$
+in $w$ cannot move right in either layer. In the first layer
+its partner also has a one. In the second its partner has a
+zero, which stays to its left. The output is incorrect.
+
+To prove minimality we exhibit, for each required word, two
+layers sorting every other member of $X^*$. On a specified
+interval of boundaries, using even boundaries first means
+placing their adjacent gates in the first layer and the
+remaining adjacent gates in the second. Use the analogous
+convention for odd boundaries first. Let $b=n-4$ in odd
+width and $b=n-1$ in even width. The left-hand schedule is
+$(1,3)$ followed by $(1,2),(3,4)$. The right-hand schedule
+in odd width is its mirror.
+
+\begin{enumerate}
+\item Omit $d_k$, leaving $d_i,d_j$ with $i<j$. Compare
+$(1,j+1)$ first and $(1,i+1)$ second. Use odd boundaries
+first on $[4,b]$, and include the right-hand schedule in
+odd width. Boundary four is second, leaving position four
+free in the first layer. The new second left gate uses only
+positions through three. At even width the last two boundaries
+act in the order $n-1,n-2$, correcting $w$. In odd width
+reflect these schedules for the three right-hand omissions.
+\item Omit $t_k$ for $4\le k\le n-4$ in odd width or
+$4\le k\le n-3$ in even width. Include the left-hand schedule
+and, in odd width, the right-hand schedule. Use even
+boundaries first on $[4,k-1]$ and odd boundaries first on
+$[k+1,b]$, ignoring empty intervals. The omission separates
+the two ranges onto disjoint wires. Again $w$, when present,
+is corrected by the last two boundaries.
+\item In even width omit $w$ by using the left-hand schedule
+and even boundaries first on $[4,n-1]$. To omit $t_{n-2}$
+instead, include the left-hand schedule, use even boundaries
+first on $[4,n-3]$, and include $(n-2,n)$ first and
+$(n-1,n)$ second. The long comparison corrects $w$ directly.
+\end{enumerate}
+
+The indicated choices have disjoint gates in each layer.
+The only gates outside either end schedule that meet its
+positions are at its outer interface with the middle interval.
+They do not exchange on that end's three tests. Each retained
+single inversion is corrected by its own gate. Thus every
+required word must occur in any obstruction in $X^*$.
+This proves the lower bound.
+\end{proof}
+
+\begin{example}\label{neg-example}
+At width eighteen the family consists of nineteen sorted words,
+$d_1,d_2,d_3$, the fourteen single inversions $t_4,\ldots,t_{17}$,
+and $w=0^{15}110$. Exactly the seventeen words
+\[
+                d_1,d_2,d_3,\quad t_4,\ldots,t_{16},\quad w
+\]
+are mandatory in an obstruction. For instance, to leave only
+$w$ incorrect, take
+\[
+\begin{array}{l}
+(1,3),(4,5),(6,7),(8,9),(10,11),(12,13),(14,15),(16,17),\\
+(1,2),(3,4),(5,6),(7,8),(9,10),(11,12),(13,14),(15,16),(17,18).
+\end{array}
+\]
+\end{example}
+
+\section{Individual extreme restrictions}\label{neg-poles}
+
+A low position is one that can have the only zero. A high
+position is one that can have the only one. At a low position
+restrict the cut to words having a zero there, erase that
+position and retain the order of the others. At a high
+position use a one in the same way. These restrictions can
+be stronger than fixing a single input before the prefix.
+See also the endpoint constructions in \cite{neg-marks}.
+Figure~\ref{fig:poles} shows two of the restrictions at width eight.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1pt,y=1pt,font=\small]
+  \foreach \base/\first/\last in {0/2/8,180/1/7}{
+    \foreach \k in {\first,...,\last}{
+      \node[font=\footnotesize] at (\base+11,{137-15*\k}) {$\k$};
+      \draw[ash!80,line width=.4pt] (\base+24,{137-15*\k})--
+                                            (\base+150,{137-15*\k});
+    }
+    \node at (\base+59,138) {$V$};
+    \node at (\base+115,138) {$F$};
+  }
+  \fill[tint] (17,56) rectangle (152,83);
+  \fill[tint] (197,56) rectangle (332,83);
+  \foreach \base in {0,180}{
+    \foreach \k in {4,5}{
+      \draw[ash!80,line width=.4pt] (\base+24,{137-15*\k})--
+                                           (\base+150,{137-15*\k});
+    }
+  }
+  \foreach \x/\a/\b in {59/5/6,59/7/8,115/6/7,239/1/3,239/6/7,295/1/2,295/3/4,295/5/6}{
+    \draw[line width=.9pt] (\x,{137-15*\a})--(\x,{137-15*\b});
+    \foreach \i in {\a,\b}{\fill (\x,{137-15*\i}) circle (2.05pt);}
+  }
+  \foreach \x in {115,239}{
+    \draw[inkblue,line width=1.6pt] (\x,77)--(\x,62);
+    \foreach \y in {62,77}{\fill[inkblue] (\x,\y) circle (2.7pt);}
+  }
+  \node at (85,0) {Erase wire $1$ at zero};
+  \node at (265,0) {Erase wire $8$ at one};
+\end{tikzpicture}
+\caption{Two successful restrictions of the same eight-wire
+image $X^*$. Wire numbers are retained. The displayed endings
+place $(4,5)$ in opposite layers. The lower-bound proof rules
+out \emph{every} common ending, including choices other than
+the two drawn here.}
+\label{fig:poles}
+\end{figure}
+
+\begin{proposition}\label{neg-individual}
+In each family $X^*$ just constructed, every individual low
+or high restriction has a two-layer completion.
+\end{proposition}
+\begin{proof}
+The low positions are $1,2$ and the high positions $n-1,n$.
+A zero at $1$ excludes $d_1$. Use the schedule for that
+omission and erase the comparisons at $1$, which have no
+effect. For the restriction at $2$ let $m=n-1$. The words
+$d_1,d_2,d_3$ become an anchor and the first two left-hand
+tests on $m$ wires. The remaining single inversions move
+from boundary $k$ to $k-1$. Use $(1,3)$ first and $(1,2)$
+second, and even boundaries first starting at three through
+$m-4$ in the original odd case or $m-1$ in the original
+even case. In the former include the mirrored end schedule
+on $m$ wires. Its leftmost gate is second, and $m-4$ is
+even. In the latter case $m$ is odd, so the last two
+boundaries correct the shifted $w$.
+
+In odd width the other two restrictions follow by reflection.
+In even width a one at $n$ excludes $w$. Use the schedule
+omitting $w$ and erase the ineffective gates at $n$.
+A one at $n-1$ excludes $t_{n-2}$, changes $t_{n-1}$ to
+an anchor, and changes $w$ to $t_{m-1}$. Use the left-hand
+schedule and even boundaries first on $[4,m-1]$.
+\end{proof}
+
+The same examples also pass every separate test obtained by
+deleting an input minimum or maximum. To see this, follow the
+distinguished key along its prescribed route, using the lower
+exit at a minimum and the higher at a maximum. The position
+at the cut is low or high respectively, as seen by making
+the key the only zero or only one. The actual restricted image
+is a subset of the corresponding output restriction.
+
+Bypassing the distinguished key's comparisons can introduce
+a permutation of the remaining positions. To restore ascending
+gates, carry their labels through the diagram. At each gate
+compare its two current labels and assign the smaller label
+to the former minimum exit. Give the larger label to the
+maximum exit. This simulates the bypassed diagram up to a
+permutation on output. Since the whole diagram including the
+individual ending sorts every input, that permutation is the
+identity. Indeed the ascending network fixes distinct sorted
+keys. Thus relabeling does not obstruct any of the individual
+completions. They need not specify the same ending.
+
+\section{Testing a completable image}\label{pos-sec}
+
+We now prove Theorem~\ref{thm:sharp2}. Knowing one pair of layers that sorts $X$ does not tell us
+which other pairs sort it. We want the smallest family of
+tests on which \emph{all} such decisions are correct. We
+first record the structure needed on a smaller family. The
+order and last-layer facts follow \cite{five,ccems}. We include
+the proofs since a layer sorting only a sample may have long
+comparisons.
+
+\begin{lemma}\label{lem:square}
+Every prefix image has an order starting with the anchors
+in which each later word is a middle word of a square whose
+three other words occur earlier.
+\end{lemma}
+\begin{proof}
+On the binary cube list the anchors first, then order by
+increasing distance between the first one and the last zero.
+Clearing that one, filling that zero and making both changes
+give three earlier words. Pass this list through the prefix,
+keeping first occurrences. The two extreme images are nested
+and differ at two positions. A new middle image differs from
+the earlier middle image. Thus the four images form a square.
+\end{proof}
+
+Call a family with this property \emph{square-ordered}.
+The same proof by first occurrences applies after any further
+network acts on the family. On each level the square steps
+connect every word to the anchor by moving to an earlier
+middle word. Every word also has extensions to neighbouring
+levels in either possible direction, using the corners of a
+witnessing square or the anchors. Thus the extension and
+complementarity arguments of Section~\ref{neg-path} apply.
+In particular two columns cannot be complementary and
+nonconstant on two different levels. A square changing one
+of them on the smaller level changes the other as well. The
+union corner then has two zeroes there, an impossibility on
+extending to the larger level.
+
+A comparison is \emph{active} if it exchanges bits on some
+word under consideration. Erasing inactive comparisons
+preserves all these trajectories.
+
+\begin{lemma}\label{lem:final}
+Let $V,F$ sort a square-ordered family. Erase inactive gates.
+Every edge of $F$ joins consecutive wires. Treat the pairs of
+$F$ and its idle wires as consecutive blocks of size two and
+one. Each edge of $V$ joins neighbouring blocks.
+\end{lemma}
+\begin{proof}
+If a final comparison exchanges on level $k$, its two positions
+have sum one at that level just before $F$. Their order varies
+because the anchor is present. Some square step there changes
+both positions. On its two corners the sum is two and zero,
+respectively. As in Lemma~\ref{neg-local}, the sorted outputs
+force the pair $(k,k+1)$.
+
+Call a level $k$ covered if $(k,k+1)$ is in $F$. Just before
+$F$ the only possible words on level $k$ are $s_k$ and, when
+covered, $t_k$. Indeed every final pair except possibly
+$(k,k+1)$ has two equal target bits. Consider an edge $(i,j)$
+of $V$ and any uncovered level $i\le k<j$. Extend a word on
+which it exchanges to level $k$, retaining the one at $i$ when
+removing zeroes, or retaining the zero at $j$ when adding
+zeroes. Its pair sum must be one since $V$ already sorts this
+level. The extended word therefore has $10$ on this pair.
+The anchor has $01$. The columns are complementary and
+nonconstant, which cannot happen at two uncovered levels.
+Thus the edge crosses at most one boundary between blocks.
+It cannot lie inside a block, since that would make the
+corresponding final pair inactive.
+\end{proof}
+
+Consider a square-ordered family. Take an ending $V,F$ sorting it and
+erase inactive gates. Contract the consecutive blocks of $F$,
+each of size one or two. By Lemma~\ref{lem:final} the edges of
+$V$ join neighbouring blocks. A double edge forms a separate
+component on four wires. Every remaining component is a path
+of blocks, possibly just a single block. On the original wires,
+each such path is also a path, since an interior block must
+contain two wires and consecutive edges meet different wires
+in that block.
+
+Components occupy consecutive intervals. On each word the
+number of ones in each component agrees with its number in
+the corresponding sorted word. Therefore all disorder lies
+in the one component containing the level strictly in its
+interior. At a boundary between components the only word is
+the sorted word. Each component inherits a square order on
+removing the constant outside bits, since a witnessing square
+at any internal level uses only that component. For a word so
+confined, even an arbitrary proposed ending has no exchange
+crossing the component boundaries. Thus any one component
+may be tested separately. In fact the minimum test sizes add,
+as an incorrect local ending can be combined with correct
+endings on all other components.
+
+\begin{lemma}\label{lem:singlepath}
+A path component on $m$ wires admits a test of size at most $m$.
+For $m=1,2$ it needs at most $m-1$ tests.
+\end{lemma}
+\begin{proof}
+For one wire there is no disorder, and on two wires only
+the word $10$ needs testing. Write words as bit vectors and use local numbering on the
+component. With $e_i$ the $i$th unit vector, call $s_k+e_a-e_b$ a displacement at $k$ when
+$a\le k<b$. We choose one such word at each internal level
+$k=1,\ldots,m-1$.
+
+At an uncovered level $k$ the unique edge $(a,b)$ of $V$
+crossing the boundary must give a displacement there.
+Indeed, it exchanges somewhere and the extension argument
+of Lemma~\ref{lem:final} gives an exchange on level $k$.
+Since $V$ must sort this level, the displacement is the only
+nonsorted word there.
+
+At a covered level $k$ choose a word which $V$ sends to
+$t_k=s_k+e_k-e_{k+1}$. Such a word exists by activity of $F$.
+If $V$ joins $k$ to the right or $k+1$ to the left, the
+chosen word can only be $t_k$. For instance an edge from
+$k$ to the right must receive $11$, and the other wire of
+the block, if matched, cannot also go to the right. Its edge
+to the left must receive $00$. The reflected case is identical.
+Otherwise $V$ may link $k$ to a position $p$ on the left,
+and $k+1$ to a position $q$ on the right. Reversing either
+or both of these comparisons on $t_k$ gives only displacements,
+with $a$ either $k$ or $p$, and $b$ either $k+1$ or $q$.
+Here and below an option with a missing edge is ignored.
+
+These $m-1$ words together with the sorted words admit a
+square order. First insert all chosen $t_k$. Next insert the
+uncovered displacements. Their meets and joins with $s_k$
+are anchors or adjacent inversions in the neighbouring
+blocks, already inserted because an edge to a farther port
+forces the choice $t$ there. Finally insert the remaining
+covered displacements. Their meets and joins with the anchors
+are anchors or the chosen uncovered displacements on the
+neighbouring levels.
+
+Write $d_k$ for the changing pair of the displacement at
+level $k$. Consecutive $d_k$ intersect, since at the endpoint
+of a neighbouring $V$ edge the covered displacement uses one
+of that edge's two positions. They are distinct by the same
+description. Let any ending $A,B$ sort the chosen words and
+erase its inactive comparisons. By Lemma~\ref{lem:final},
+$B$ uses only adjacent comparisons. If $B$ misses level $k$,
+$A$ must compare $d_k$ to sort its sole displacement.
+Consequently of every two consecutive levels exactly one
+is covered. Moreover $A$ has precisely the edges demanded
+by the uncovered levels. Every active edge of $A$ crosses
+such a level and exchanges on it by the extension argument
+in Lemma~\ref{lem:final}.
+
+There are therefore at most two active endings, one per
+alternation. One is $V,F$ itself, since the chosen words
+witness every gate. All its extensions by disjoint extra
+gates sort the full family. Indeed just before $F$ a successful
+word is sorted or has a single adjacent inversion. Any added
+comparison in $V$ preserves that word or sorts it, and an
+added comparison in $F$ preserves the sorted result.
+
+For the other alternation the two active layers have
+$\lfloor m/2\rfloor$ and $\lfloor(m-1)/2\rfloor$ gates, in
+some order. Together they allow at most one extra comparison,
+with uniquely determined endpoints if present. The set of
+words sorted by the smaller ending is contained in that of
+the larger by the same adjacent inversion argument. If both fail to
+sort the family, choose a word on which the larger fails.
+It also defeats the smaller. If just one fails, use any word
+on which it fails. One additional test therefore suffices.
+\end{proof}
+
+\begin{lemma}\label{lem:four}
+A completable square-ordered family on four wires needs at
+most four tests, with just one exception. Encode a word $x$
+by $\sum_{i=1}^4 2^{i-1}x_i$. The exception has the six
+nonsorted words
+\[
+                        1,\ 3,\ 4,\ 5,\ 7,\ 13
+\]
+and needs five tests. Every pair of layers sorting the three
+words $3,4,13$ uses two perfect matchings.
+\end{lemma}
+\begin{proof}
+Here is the complete finite calculation. Generate the ten
+matchings recursively, leaving the least free wire idle or
+joining it to any other free wire. For each of the $100$
+ordered pairs record the set of words it sorts. Among the
+$2^{11}$ subsets of the nonsorted words keep those contained
+in at least one recorded set which, after adding all anchors,
+can be grown from the anchors by the square rule. The order
+of growth is immaterial since eligibility persists. On each
+retained family try subsets by increasing size until the same
+ordered pairs accept the subset and the family. The counts are
+\[
+\begin{array}{c|rrrrrr}
+\text{minimum size} &0&1&2&3&4&5\\ \hline
+\text{families} &1&3&7&43&91&1.
+\end{array}
+\]
+The last family is the one displayed. Exactly four ordered
+pairs sort $3,4,13$, all with both matchings perfect. The
+program \texttt{positive.py} reproduces these enumerations.
+\end{proof}
+
+\begin{proof}[Upper bound in Theorem~\ref{thm:sharp2}]
+In a full prefix image the exceptional four-wire family
+cannot occur at the left end. Otherwise the word with sole
+zero at wire $4$ occurs, by its code $7$. Fix an input
+giving that word, and let $i$ be the position of its unique
+zero. Setting input $i$ to zero on any preimage of the word
+with sole zero at wire $1$ forces the output on wire $4$
+to zero by monotonicity. Weight preservation leaves the first
+zero in place and all other positions one. The resulting
+code $6$ is absent, a contradiction. Right and left are
+interchanged by reversing and complementing, which preserves
+the exceptional family.
+
+With $e$ exceptional components the cost is at most $n+e$.
+If $e>\lfloor(n-6)/4\rfloor$ there are at most five remaining
+wires and at least two, in the two end components. Since the two ends use at least two wires,
+$4e\le n-2$. Thus
+$e=\lfloor(n-6)/4\rfloor+1$ and one end component contains
+at most two wires, saving at least one test. This proves
+the positive upper bound.
+\end{proof}
+
+\subsection{Putting the components together}
+Figure~\ref{fig:blocks} gives the construction at width eighteen.
+The distinction between a block and a slightly longer window is
+important. Each local prefix may use one neighbouring wire on
+either side, even though the final tests are confined to a
+single block.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=16pt,y=1pt,font=\small]
+  \foreach \i in {1,...,18}{
+    \node[font=\footnotesize] at (\i,40) {$\i$};
+  }
+  \foreach \a/\b/\c/\k in {1/3/L/3,4/7/M/5,8/11/M/5,12/15/M/5,16/18/R/3}{
+    \draw[inkblue,fill=tint,line width=.65pt]
+       (\a-.39,51) rectangle (\b+.39,72);
+    \node[inkblue] at ({(\a+\b)/2},61.5) {$\c$};
+    \node at ({(\a+\b)/2},84) {$\k$};
+  }
+  \foreach \a/\b/\y in {1/4/22,3/8/6,7/12/22,11/16/6,15/18/22}{
+    \draw[clay,line width=1pt] (\a,\y+5)--(\a,\y)--(\b,\y)--(\b,\y+5);
+    \fill[clay] (\a,\y) circle[radius=1.5pt];
+    \fill[clay] (\b,\y) circle[radius=1.5pt];
+  }
+\end{tikzpicture}
+\caption{The positive example at width eighteen. The five
+blocks require $3+5+5+5+3=21$ tests. The brackets below the
+wire numbers show the windows used to build the prefix. They
+overlap, but the blocks tested at the cut are disjoint.}
+\label{fig:blocks}
+\end{figure}
+
+\begin{proof}[Sharpness in Theorem~\ref{thm:sharp2}]
+Use four small types of consecutive blocks with the indicated
+codes. A buffer means an additional neighbouring wire used by
+the local prefix, outside the block. Label the window consisting
+of the block and its buffers from one and apply the comparisons
+in the given order.
+\[
+\begin{array}{c|c|c|l|c}
+&\text{width}&\text{buffers}&\text{nonsorted codes}&\text{minimum}\\ \hline
+L&3&\text{right}&1,2,3&3\\
+R&3&\text{left}&1,3,5&3\\
+M&4&\text{both}&1,3,4,5,7,13&5\\
+Q&4&\text{none}&4,6,9,13&4
+\end{array}
+\]
+For $L$ use $(3,4),(1,2),(2,4)$, for $R$ its reflection,
+and for $Q$ use $(1,4),(2,3)$. For $M$ use
+\[
+ (5,6),(4,5),(5,6),(3,4),(2,4),(1,2),(2,4),(4,6),(1,3).
+\]
+Direct evaluation on the at most $64$ inputs per window
+gives its sorted words and precisely the listed block words
+with any left buffer zero and right buffer one. The same
+image is obtained if initially each buffer and the adjacent
+block wire are in order. The minima follow by the enumeration
+of Lemma~\ref{lem:four} and its three-wire counterpart.
+
+Write $n=4m+6+r$ with $0\le r<4$. Use $m$ blocks $M$.
+For $r=0,1,2,3$ use respectively the pairs of end sequences
+$(L,R),(L,Q),(Q,Q),(L,LR)$. Every buffer belongs to a
+neighbouring block. Consecutive windows overlap in at most
+two positions. If they overlap in two these are exactly
+the end pair of each window.
+
+First sweep to stability through all comparisons whose
+ends do not lie together in any window. This requires at most
+$\binom n2+1$ sweeps, since each exchange decreases the number
+of inversions. The fixed words are exactly the union of the
+window cubes with zeroes to the left and ones to the right.
+Indeed the first one and last zero of any nonsorted fixed
+word lie in a common window. Now apply the listed local
+prefixes from left to right. On a word confined to one window,
+a different window can only sort an overlapping end pair.
+After the active window acts, these pairs are already sorted.
+Conversely all desired words have preimages with such end
+pairs initially sorted. Thus the image consists precisely of
+the prescribed local families with the outside bits fixed.
+Their test sizes add. The sum is $n+m$, as required.
+\end{proof}
+
+\section{Finding a smallest test set}\label{sec:find}
+
+The extremal bounds need not be tight on a given image.
+Here is a finite procedure for finding $\tau(X)$ on an
+individual instance. Neither the procedure nor its verification
+assumes short final comparisons.
+
+Let $U$ be the nonsorted words of $X$. For two layers $E$
+let $B(E)$ be the subset of $U$ on which $E$ fails. A test
+set must meet every nonempty $B(E)$. This is a hitting set
+problem with a large collection of sets that need not be
+generated in advance.
+
+\begin{proposition}\label{prop:hitting}
+Start with an empty list of nonempty failure sets.
+Choose a smallest set $Y$ meeting all those listed. Search
+for an ending $E$ that sorts $Y$ but misses some word of $U$.
+If found, add $B(E)$ to the list and repeat. Otherwise
+$Y$ is a smallest test set. The procedure terminates.
+\end{proposition}
+\begin{proof}
+Each new set is missed by the present $Y$, so has never been
+listed. Only finitely many sets exist. At termination $Y$
+tests every ending. No smaller set could have met even the
+sets on the list.
+\end{proof}
+
+To find the smallest hitting set, take a shortest listed set
+and try each of its words. Remove all sets hit by that word
+and recurse. Two choices producing the same remaining list
+have the same cost. Removing supersets of listed sets has no
+effect on the answer. To obtain stronger constraints one can
+ask the search for an ending to sort one extra word while
+keeping every success of the previous ending. Only a strictly
+smaller nonempty failure set can result. This optional step changes only the choice of counterexamples.
+
+\subsection{Looking for an incorrect ending}
+The following description includes a check for a failure
+outside $Y$. For each possible comparison $(i,j)$ of $F$ or
+idle at $i$, choose the mates of its inputs in $V$. An idle
+names itself. Require consistency, including the reciprocal
+declarations. Evaluate the one or two output columns on all
+words in $U$. A record is kept if it is correct on $Y$. Flag
+a retained record if it makes an error on $U$.
+
+\begin{lemma}\label{lem:separate}
+An incorrect ending sorting $Y$ exists if and only if there
+is a collection of retained records that covers every wire
+exactly once in $F$, agrees on all declarations in $V$ and
+contains a flagged record.
+\end{lemma}
+\begin{proof}
+Every record uses all the earlier gates on which its output
+bits depend. Thus a consistent cover determines two matchings
+with exactly the computed columns. The sample is sorted and
+the flag witnesses a failure. Conversely read off the records
+of any ending passing the sample and failing elsewhere.
+\end{proof}
+
+The program tries each flagged record first. At any later
+step it takes an uncovered position with the fewest compatible
+records and tries all of them. It can first call the
+feasibility test below. A negative answer for $Y$ means $Y$
+already rules out every ending. A successful ending on $Y$
+can itself supply the counterexample.
+
+\subsection{Feasibility on an arbitrary sample}\label{sec:oracle}
+
+The program \texttt{unrestricted.py} tests feasibility
+directly, without using a square order or a restriction
+on the final matching. For a column of bits just before the
+last layer, record the tests on which it differs from the
+desired sorted column. If both directions of error occur,
+the column cannot be corrected by one comparison. Otherwise
+give a nonempty list positive sign for excess ones and negative
+sign for excess zeroes. A final matching exists precisely when
+every list occurs equally often with both signs. Necessity
+follows because a final exchange corrects one error of each
+sign. For sufficiency pair equal lists of opposite signs.
+The positive occurrence must be on a smaller wire, since on
+any test in the list its desired bit is zero and the other's
+is one. On all other tests those two positions are already
+correct. Wires with empty lists may stay idle.
+
+For each possible gate or idle of the first layer, evaluate
+its output columns. Discard mixed directions of error and keep
+the remaining signed lists. The search maintains free positions
+and unpaired lists. Choose a free position and branch on all
+available records covering it, or choose an unpaired list and
+branch on all records supplying its opposite. Each branch
+consumes at least one position. If fewer opposite occurrences
+are available than needed, the branch fails even before
+checking their disjointness. This covers all possible first
+matchings.
+
+\section{All tests at a cut on eighteen wires}\label{sec:counts}
+
+Consider again the $78$-comparison sorter in \cite{dobb}.
+Figure~\ref{fig:network} shows where we stop it.
+Let $X^{(j)}$ be its image after layer $j$. The set $U$ of
+nonsorted words in $X^{(9)}$ has size sixteen. A symmetry of
+$U$ is reversal followed by complementation of every bit.
+This operation, denoted by $\rho$, takes sorted words to
+sorted words and takes comparisons to reflected comparisons. Call a set symmetric if it is fixed
+by $\rho$.
+
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1pt,y=1pt]
+  \foreach \p/\q in {63.92/111.83,150.17/188.5,217.25/246,265.17/284.33,303.5/320.75}{
+    \fill[black!5] (\p,3) rectangle (\q,196);
+  }
+  \foreach \p/\k in {39.96/1,87.87/2,131/3,169.33/4,202.87/5,231.62/6,255.58/7,274.75/8,293.92/9,312.13/10,329.38/11}{
+    \node[font=\small] at (\p,188) {$\k$};
+  }
+  \foreach \k in {1,...,18}{
+    \node[anchor=east,font=\scriptsize] at (14,{187-10*\k}) {$\k$};
+    \draw[ash!72,line width=.35pt] (16,{187-10*\k})--(338,{187-10*\k});
+  }
+  \foreach \p/\a/\b in {
+    24.05/1/7,32/2/11,39.96/3/16,47.91/4/6,55.87/5/10,24.05/8/17,47.91/9/14,32/12/18,55.87/13/15,
+    71.97/1/13,79.92/2/5,87.87/4/12,79.92/6/18,95.83/7/15,103.78/8/9,103.78/10/11,71.97/14/17,
+    119.07/2/14,127.02/3/8,134.98/5/17,142.93/7/10,127.02/9/12,142.93/11/16,
+    157.4/1/2,157.4/3/4,157.4/5/13,165.36/6/14,173.31/8/10,181.26/9/11,157.4/15/16,157.4/17/18,
+    194.92/1/3,202.87/2/12,194.92/4/5,194.92/6/8,210.83/7/17,194.92/11/13,194.92/14/15,194.92/16/18,
+    223.67/2/9,231.62/5/11,239.58/6/7,239.58/8/14,223.67/10/17,231.62/12/13,
+    251.61/2/4,259.56/3/6,251.61/5/8,259.56/7/9,251.61/10/12,259.56/11/14,251.61/13/16,259.56/15/17,
+    270.77/2/3,270.77/4/6,278.73/5/7,270.77/8/10,278.73/9/11,270.77/12/14,278.73/13/15,270.77/16/17,
+    289.94/3/4,289.94/6/9,297.89/7/8,289.94/10/13,297.89/11/12,289.94/15/16,
+    312.13/4/5,312.13/6/7,312.13/8/9,312.13/10/11,312.13/12/13,312.13/14/15,
+    329.38/5/6,329.38/7/8,329.38/9/10,329.38/11/12,329.38/13/14}{
+    \draw[inkblue,line width=.8pt] (\p,{187-10*\a})--(\p,{187-10*\b});
+    \fill[inkblue] (\p,{187-10*\a}) circle[radius=1.62pt];
+    \fill[inkblue] (\p,{187-10*\b}) circle[radius=1.62pt];
+  }
+  \foreach \p in {284.33,303.5}{
+    \draw[clay,line width=.95pt,dash pattern=on 2pt off 1.85pt]
+            (\p,-2)--(\p,196);
+  }
+  \draw[clay,line width=.7pt] (284.33,-2)--(279,-8)--(257,-8);
+  \node[anchor=east,clay,font=\footnotesize] at (256,-8) {after 8};
+  \draw[clay,line width=.7pt] (303.5,-2)--(307,-8);
+  \node[anchor=west,clay,font=\footnotesize] at (306,-8) {after 9};
+\end{tikzpicture}
+\caption{The reference network, drawn from \cite{dobb}.
+Each numbered band is one layer. Comparisons within a band are
+offset for legibility and run in parallel. The dashed lines
+locate the two cuts. Only the final two layers remain at the
+second cut.}
+\label{fig:network}
+\end{figure}
+
+\begin{theorem}\label{thm:table}
+At $X^{(8)}$ the minimum test size is three. At $X^{(9)}$
+the minimum size is ten. There are $88$ minimum test sets on
+the latter image, none symmetric. The minimum size of a
+symmetric test set there is eleven. There are $22$ of these.
+\end{theorem}
+\begin{proof}
+The first assertion follows from Lemma~\ref{lem:three} and
+the preimages in Figure~\ref{fig:three}. We give the finite
+calculation for the remaining assertions. The nonsorted words
+of the latter cut, in the integer notation of Section~\ref{neg-start},
+are
+\[
+\begin{array}{rrrr}
+237568 &239616 &249856 &256000\\
+257024 &258560 &260608 &260736\\
+261376 &261760 &261824 &261920\\
+262048 &262056 &262096 &262120 .
+\end{array}
+\]
+The list is obtained by evaluating layers two through nine on
+all $3^9$ possible outputs of the first matching. Directly,
+it is closed under $\rho$. One minimum test set is
+\[
+\begin{array}{rrrrr}
+237568 &239616 &256000 &257024 &258560\\
+260736 &261920 &262048 &262056 &262096 .
+\end{array}
+\]
+
+The certificate gives $52$ explicit pairs of layers. Their
+nonempty failure sets have the following sizes.
+\[
+\begin{array}{c|rrrr}
+\text{size}&2&3&4&5\\ \hline
+\text{number of sets}&13&4&25&10
+\end{array}
+\]
+They are distinct and none contains another. Enumerate all
+$2^{16}$ subsets of $U$ and retain those meeting all $52$.
+This gives $1982$ candidates, $402$ minimal under inclusion.
+The calculation below proves that every minimal candidate
+is a test set. It then follows by inclusion that the entire
+table of candidates gives exactly the test sets in $U$.
+
+\begin{table}[ht]
+\centering
+\caption{Tests for the last two layers of the reference sorter
+after nine layers. A set is minimal under inclusion if removing
+any one of its words destroys the test property.}
+\label{tab:class}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Size & All & Minimal under inclusion & Symmetric \\
+\midrule
+10 &88 &88 &0\\
+11 &646 &314 &22\\
+12 &742 &0 &12\\
+13 &382 &0 &14\\
+14 &107 &0 &7\\
+15 &16 &0 &2\\
+16 &1 &0 &1\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All sixteen words are zero on the first three wires and one on
+the last three. A comparison touching one of these positions
+is ineffective, even if it spans the entire remaining interval.
+We therefore need only positions $4$ through $15$. Enumerate all
+$140\,152$ matchings $V$ on those twelve positions, including
+idles. One recursion inserts positions in increasing order,
+leaving the new one idle or pairing it with a previously idle
+position. Removing the greatest position recovers the unique
+parent.
+
+Fix $V$. Each possible pair or idle $e$ in $F$ now determines
+its own output columns. Let $D_e\subseteq U$ be the words
+giving an error at these outputs. For a candidate $Y$ and a
+set $R$ of remaining positions let $A(R)$ say that some final
+matching on $R$ passes $Y$ on those positions. Let $B(R)$ say
+that one such matching also makes an error on $U$ there.
+Start with $A(\varnothing)$ true and $B(\varnothing)$ false.
+For nonempty $R$ use every possible pair or idle $e$ on $R$
+covering its smallest position, subject to $D_e\cap Y=\varnothing$.
+Writing $R-e$ for removal of its positions, we obtain
+\[
+\begin{aligned}
+ A(R)&=\bigvee_e A(R-e),\\
+ B(R)&=\bigvee_e\big(B(R-e)\lor
+             (A(R-e)\land [D_e\ne\varnothing])\big).
+\end{aligned}
+\]
+The choice $e$ and the remaining matching act on disjoint
+positions. This proves the recurrence by induction.
+
+The checker stores the answers for all $402$ candidates in
+parallel, using one bit per candidate. It can discard a
+candidate for this $V$ if a position has no eligible final
+choice. At the full interval $B$ is false in every case.
+For each candidate $A$ is true for at least one $V$. Counting
+the candidates by size, by whether any single word can be
+removed, and by equality with their reflected complements
+gives Table~\ref{tab:class}. This proves all the claims.
+\end{proof}
+
+The $88$ smallest tests form $44$ pairs under $\rho$. Thus
+using the symmetry to identify pairs of tests is safe. Requiring
+a test to be fixed by that same symmetry costs one extra input.
+The theorem allows all network endings.
+
+\section{Reproduction and limits}\label{neg-replay}
+
+The programs and certificates are at revision
+\texttt{37ea7f53}. Extract the
+\href{https://github.com/nazeeh111/open-mathematics/raw/37ea7f53c162f874cf37acf333b9cd1bdd0d1bd4/problems/42-ten-layers/tests-replay.zip}{offline archive}.
+With Python 3.10 or later, run
+\begin{verbatim}
+python3 -B tests/replay.py
+\end{verbatim}
+The replay uses the standard library. It starts with all
+$16$ and $2048$ subsets of the nonsorted words on three and
+four wires. It compares both the search for an ending and
+the search for a counterexample with direct enumeration.
+The four-wire calculation in Lemma~\ref{lem:four} and the
+small blocks used for sharpness are checked directly.
+The positive construction is tested on all binary inputs
+at each width from six through eighteen.
+
+For each negative example from eight through eighteen wires
+the program enumerates all possible first-layer outputs
+and applies the rest of the prefix. It checks the full image,
+all the single-omission schedules and all four individual
+extreme restrictions. The exact search independently recovers
+the sizes of the positive and negative examples. The proof of
+Theorem~\ref{neg-sharp} itself requires no computation.
+
+The separate checker \texttt{reference.py} uses only the
+given reference network and the certificate. It checks
+the preimages, replays the counterexamples and implements
+the recurrence above. On the eight-layer opening it also
+checks all $232$ first matchings on the seven positions
+in Figure~\ref{fig:three} and all final choices by the same
+recurrence. For a new search at either cut run
+\begin{verbatim}
+python3 -B tests/minimum.py 18 networks/18.txt --layers 8
+python3 -B tests/minimum.py 18 networks/18.txt --layers 9
+\end{verbatim}
+An optional checkpoint stores the proposed endings, which
+are re-evaluated on resumption. The finite searches can grow
+rapidly. An interrupted run proves no exclusion.
+
+The examples determine the worst possible test sizes when
+the depth of the prefix is unrestricted. Whether a prefix of
+exactly eight layers can attain the worst negative value on
+eighteen wires is a separate question. For the original depth
+problem one still needs a ten-layer sorter or a proof covering
+every opening.
+
+\section*{Acknowledgments}
+The arguments, implementations and manuscript were developed
+with AI assistance. Separate calculations refer to the checks
+described above.
+
+\begin{thebibliography}{11}
+\bibitem{neg-earlier}
+N.~Abdul-Hadi, \emph{Short obstructions to completing a sorting
+network in two layers}, manuscript, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/bb2c79c705bc13b6bcf4d7950c4d5581d024ee3b/problems/42-ten-layers/boundaries/paper.pdf}{Text}.
+
+\bibitem{neg-marks}
+N.~Abdul-Hadi, \emph{Two-layer filters and endpoint projections
+in the search for shallow sorting networks}, manuscript, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/f38b6f9518d238fa280ec1c8575ef08add473d28/problems/42-ten-layers/paper.pdf}{Text}.
+
+\bibitem{five}
+N.~Abdul-Hadi, \emph{Testing and completing the last layers of
+a sorting network}, manuscript, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/7ec058225090e14434e8f5dac0d7f11816c39e73/problems/42-ten-layers/five/paper.pdf}{Text}.
+
+\bibitem{neg-bb}
+S.~W. Al-Haj Baddar and K.~E. Batcher,
+\emph{An 11-step sorting network for 18 elements},
+Parallel Process. Lett. \textbf{19} (2009), 97--103.
+\href{https://doi.org/10.1142/S0129626409000092}{doi:10.1142/S0129626409000092}.
+
+\bibitem{chung}
+M.~J. Chung and B.~Ravikumar,
+\emph{Bounds on the size of test sets for sorting and related
+networks}, \href{https://doi.org/10.1016/0012-365X(90)90173-F}{Discrete
+Math. \textbf{81} (1990), 1--9}.
+
+\bibitem{ccems}
+M.~Codish, L.~Cruz-Filipe, T.~Ehlers, M.~M\"uller and
+P.~Schneider-Kamp, \emph{Sorting networks: To the end and back
+again}, \href{https://doi.org/10.1016/j.jcss.2016.04.004}{J. Comput. System Sci. \textbf{104} (2019), 184--201}.
+\href{https://arxiv.org/abs/1507.01428}{arXiv:1507.01428}.
+
+\bibitem{dobb}
+B.~Dobbelaere, \emph{Smallest and fastest sorting networks for
+a given number of inputs},
+\href{https://bertdobbelaere.github.io/sorting_networks.html\#N18L77D12}{\texttt{N18L77D12}}
+and
+\href{https://bertdobbelaere.github.io/sorting_networks.html\#N18L78D11}{\texttt{N18L78D11}},
+accessed 28 December 2026.
+
+\bibitem{neg-em}
+T.~Ehlers and M.~M\"uller, \emph{New bounds on optimal sorting
+networks}, Evolving Computability, Lecture Notes in Comput.
+Sci. \textbf{9136}, Springer, 2015,
+\href{https://doi.org/10.1007/978-3-319-20028-6_17}{167--176}.
+\href{https://arxiv.org/abs/1501.06946}{arXiv:1501.06946}.
+
+\bibitem{jung}
+H.~C. Jung, \emph{Depth and size bounds for fixed prefixes
+of 18-input sorting networks}, version 1.0.2, 2026.
+\href{https://www.transoperability.com/research/086/}{Public abstract},
+\href{https://doi.org/10.5281/zenodo.24982901}{doi:10.5281/zenodo.24982901}.
+
+\bibitem{neg-knuth}
+D.~E. Knuth, \emph{The Art of Computer Programming, Vol.~3,
+Sorting and Searching}, second edition, Addison-Wesley, 1998,
+Section~5.3.4.
+
+\bibitem{verification}
+I.~Parberry,
+\emph{On the computational complexity of optimal sorting network
+verification}, Parallel Architectures and Languages Europe,
+Lecture Notes in Comput. Sci. \textbf{506}, Springer, 1991,
+\href{https://ianparberry.com/pubs/snverify.pdf}{252--269}.
+\end{thebibliography}
+\end{document}

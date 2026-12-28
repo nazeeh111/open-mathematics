@@ -4,6 +4,8 @@
 
 The classification of the first two layers leaves [411 representatives](prefixes.txt) to examine. Each still has unclassified continuations. [Replay the clausal proofs](#replay-from-a-clean-checkout) or [resume a search](#resume-the-search).
 
+**A short proof with pictures.** [Read the three-input example](tests/#a-proof-in-three-inputs), [open the illustrated paper](tests/paper.pdf) or [download the standalone guide](tests/reading.html). The example shows why no two layers can finish one particular eight-layer opening.
+
 [Research paper](paper.pdf) · [LaTeX source](paper.tex) · [Source bundle](ten-layers-arxiv.zip) · [472 clausal certificates](proofs/index.tsv)
 
 [First encounters and central restrictions](encounters/paper.pdf) · [LaTeX source](encounters/paper.tex) · [Source bundle](encounters/encounters-arxiv.zip) · [Replay guide](encounters/) · [Download the small replay archive](encounters-replay.zip)
@@ -17,6 +19,8 @@ The classification of the first two layers leaves [411 representatives](prefixes
 [The affine hull of comparator networks at logarithmic depth](ports/paper.pdf) · [LaTeX source](ports/paper.tex) · [Source bundle](ports/ports-arxiv.zip) · [Replay guide](ports/) · [Offline checks](ports-replay.zip)
 
 [Testing and completing the last layers of a sorting network](five/paper.pdf) · [LaTeX source](five/paper.tex) · [Source bundle](five/five-arxiv.zip) · [Replay guide](five/) · [Offline checks](five-replay.zip)
+
+[Sharp test sets for the last two layers of a sorting network](tests/paper.pdf) · [LaTeX source](tests/paper.tex) · [Source bundle](tests/tests-arxiv.zip) · [Replay guide](tests/) · [Offline checks](tests-replay.zip)
 
 ## Reproduce the bounds
 
@@ -114,6 +118,24 @@ python3 -B boundaries/lean/replay.py
 ~~~
 
 The first command checks all 19,968 prefix images at widths two through six and tests three-layer formulas through width five. The second regenerates the formulas for widths five through ten and checks the LRAT refutations. The third checks the local square rule, implication paths and both concrete failures. The [scope of the formal proof](boundaries/lean/) is narrower than that of the paper. A separate [resumable construction search](trials/) includes a checked population and its input schedules.
+
+## How many tests are really needed?
+
+The [illustrated paper](tests/paper.pdf) gives sharp worst-case bounds for **any fixed opening**, without a depth restriction on that opening. The tests may depend on the opening.
+
+| Two layers remain on 18 wires | Worst-case minimum | Reference example |
+|---|---:|---|
+| No ending works | 17 inputs prove failure | 3 after layer 8 |
+| Some ending works | 21 inputs identify every incorrect ending | 10 after layer 9 |
+
+The example refers to the [78-comparison network](networks/18.txt). After nine layers the image contains 16 nonsorted words. Of their 65,536 subsets, exactly 1,982 suffice to test all possible endings. There are 88 smallest sets, each with 10 words. If the set must be unchanged by reversing all wires and exchanging zero and one, the minimum rises to 11.
+
+Run the [offline checks](tests-replay.zip) with Python 3.10 or later. The [separate checker](tests/reference.py) replays the numerical certificate without using the solver.
+
+~~~sh
+python3 -B tests/replay.py
+python3 -B tests/reference.py
+~~~
 
 ## Why linear equalities alone cannot settle the depth
 
