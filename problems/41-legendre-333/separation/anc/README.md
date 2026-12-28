@@ -25,16 +25,19 @@ half-sum or half-difference of the two length-37 projections.
 The second stage is valid because all surviving order-three patterns
 are themselves fixed by the order-three action.
 
-The mixed test enumerates all 849 half-sums of mass nine above a
-single unit at the origin, up to its stated symmetries. It tests
-possible multipliers at length 111. It then calls `even.py`, which
+The mixed test covers every half-sum of mass at most nine above a
+single unit at the origin. It checks the three possible central
+columns when all other columns are zero. With nonzero entries
+elsewhere, the 4, 14 and 849 classes of masses five, seven and nine
+are tested for possible multipliers at length 111. Four small cases
+fail a divisibility test. Finally, the driver calls `even.py`, which
 independently generates the 87 even cases and checks every entry in
 `even.json`. This step uses Python integer arithmetic. The evidence
 includes small proofs of primality, factors of a cyclotomic
 polynomial and integer vectors of length 111. Verification uses
 trace sums and a binary linear system. It needs no number-field
-software. The bound excluding masses below nine at length 111 is
-an input from the paper cited in the manuscript.
+software. The smaller masses are checked here under the
+hypotheses of the paper.
 
 ## Full replay
 

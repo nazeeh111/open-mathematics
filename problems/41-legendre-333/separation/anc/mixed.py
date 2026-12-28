@@ -1,4 +1,4 @@
-"""Enumerate the weight-nine half sums above a unit margin.
+"""Enumerate the small half sums above a unit margin.
 
 This program uses products of two columns, independently normalizes
 the row permutations, and performs the finite-field tests by direct
@@ -7,7 +7,8 @@ trial of the first unknown. No numerical approximation is needed.
 from itertools import product
 from functools import cache
 
-from even import labels, even_inputs, verify
+from math import gcd
+from even import labels, even_inputs, norm, verify
 
 if not __debug__:
     raise RuntimeError('Enable assertions.')
@@ -47,7 +48,7 @@ def representative(table):
     return min(choices)
 
 
-def inputs():
+def inputs(mass=9):
     totals=labels()
     pairs=column_pairs()
     assert list(map(len,pairs.values()))==[30,48,126]
@@ -55,9 +56,9 @@ def inputs():
         for c in product(range(-3,4),repeat=3):
             if sum(c)!=1:
                 continue
-            for a,b in pairs.get(9-cost(c),()):
+            for a,b in pairs.get(mass-cost(c),()):
                 yield [(0,c),(1,a),(36,b)]
-            if cost(c)==1:
+            if mass==9 and cost(c)==1:
                 for a,b in pairs[4]:
                     for e,f in pairs[4]:
                         for i in range(2,19):
@@ -66,7 +67,7 @@ def inputs():
     for t in all_tables():
         if tuple(map(sum,zip(*(a for k,a in t)))) in totals:
             out.add(representative(t))
-    assert len(out)==849
+    assert len(out)=={5:4,7:14,9:849}[mass]
     return out
 
 
@@ -130,20 +131,63 @@ def works(x,s,p,center):
     return True
 
 
+def supported_at_zero():
+    # U is the only occupied column of x. v is the central column of y.
+    def square(c):
+        return (3*sum(j*j for j in c)-sum(c)**2)//2
+    ts=sorted(set(tuple(sorted(c)) for c in labels() if max(map(abs,c))<=3))
+    assert ts==[(-3,2,2),(-1,0,2),(0,0,1)]
+    for u in ts:
+        n=334-square(u)
+        possible=set()
+        for v in product(range(-3,4),repeat=3):
+            if sum(v) or any(abs(i)+abs(j)>3 or (i+j)%2==0 for i,j in zip(u,v)):
+                continue
+            possible.add(square(v))
+            if (n-square(v))%8==0:
+                # For 9|n every column evaluation is a multiple of 3.
+                assert n%9==0 and square(v)%9!=0
+        print('Central column',u,'norm',n,'local norms',sorted(possible))
+
+
+def check_four(rows):
+    # W has an absolute norm that must be a norm from the Eisenstein integers.
+    # A divisor coprime to its quotient and congruent to 2 mod 3 is impossible.
+    witnesses={14781244979625105851359879934333,27527,46619,571296953327}
+    for t in sorted(rows):
+        x=[0]*111
+        for j,c in t:
+            for i,a in enumerate(c):
+                x[(37*i+75*j)%111]=a
+        n,_=norm(x)
+        d,=[k for k in witnesses if n%k==0]
+        assert d%3==2 and gcd(d,n//d)==1
+        witnesses.remove(d)
+    assert not witnesses
+
+
 def symmetry_at_111():
-    tables=inputs()
-    for s in (10,73,110):
-        remaining={(x,c) for x in tables for c in (range(3) if s==110 else [0])}
-        stages=[len(remaining)]
-        for p in (223,1777):
-            remaining={(x,c) for x,c in remaining if works(x,s,p,c)}
-            stages.append(len(remaining))
-        print('Multiplier',s,'initial, after 223, after 1777',stages,flush=True)
-        if s!=73:
-            assert not remaining
-        else:
-            even={(x,0) for x in tables if all(dict(x)[j]==dict(x).get(-j%37) for j,v in x)}
-            assert remaining==even and len(even)==len(even_inputs())==87
+    supported_at_zero()
+    small=set()
+    for k in (5,7,9):
+        tables=inputs(k)
+        for s in (10,73,110):
+            remaining={(x,c) for x in tables for c in (range(3) if s==110 else [0])}
+            stages=[len(remaining)]
+            for p in (223,1777):
+                remaining={(x,c) for x,c in remaining if works(x,s,p,c)}
+                stages.append(len(remaining))
+            print('Mass',k,'multiplier',s,'initial, after 223, after 1777',stages,flush=True)
+            if s!=73:
+                assert not remaining
+            else:
+                even={(x,0) for x in tables if all(dict(x)[j]==dict(x).get(-j%37) for j,v in x)}
+                assert remaining==even
+                if k<9:
+                    small.update(x for x,c in even)
+                else:
+                    assert len(even)==len(even_inputs())==87
+    check_four(small)
     return verify()
 
 
