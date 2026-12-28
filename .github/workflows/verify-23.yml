@@ -354,7 +354,14 @@ jobs:
           test "$(grep -c '^Replayed Direct[.]Six[.]' replay.log)" -eq 59
           test "$(grep -c '^SixAcceptance' negative.log)" -eq 7
           echo "::notice title=Six results::59 named theorems, 7 expected rejections"
-          test "$(grep -c '^Replayed Direct[.]Ordered[.]' replay.log)" -eq 58
-          test "$(grep -c '^Replayed Direct[.]Ordered[.]pivots$' replay.log)" -eq 1
+          # Only directTargets, not the separate probeTargets, runs in this job.
+          python3 -B - "$GITHUB_WORKSPACE/problems/23-decision-tree-learning/barrier/lean/Replay.lean" <<'PY'
+          from pathlib import Path
+          import re, sys
+          source = Path(sys.argv[1]).read_text().split("private def directTargets", 1)[1].split("private def probeTargets", 1)[0]
+          wanted = re.findall(r"^  \x60(Direct\.Ordered\.\S+?)(?:,)?$", source, re.M)
+          found = re.findall(r"^Replayed (Direct\.Ordered\.\S+)$", Path("replay.log").read_text(), re.M)
+          assert len(set(wanted)) == len(wanted) == 57 and sorted(found) == sorted(wanted), (wanted,found)
+          PY
           test "$(grep -c '^OrderedAcceptance' negative.log)" -eq 7
           echo "::notice title=Ordering results::57 named theorems, 7 expected rejections"
