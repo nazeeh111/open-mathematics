@@ -1,0 +1,877 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage[expansion=false]{microtype}
+\hypersetup{pdftitle={A single-exponential approximation scheme for vertex integrity},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Small components and exact learning of monotone decision trees},
+ pdfkeywords={Vertex integrity, component order connectivity, important separators, decision trees}}
+\setlength{\textwidth}{34pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\cl}[1]{\lceil #1\rceil}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\vi}{\operatorname{vi}}
+\newcommand{\bd}{\partial}
+\newcommand{\OR}{\mathsf{OR}}
+\newcommand{\AND}{\mathsf{AND}}
+\newcommand{\ax}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\title[Approximating vertex integrity]{A single-exponential approximation\\scheme for vertex integrity}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68R10, 68W25, 68Q27, 68Q32}
+\keywords{Vertex integrity, component order connectivity, important separators, monotone decision trees}
+
+\begin{document}
+\begin{abstract}
+The vertex integrity of a graph is the minimum, over vertex deletions,
+of the number of deletions plus the order of the largest component left.
+For any fixed positive accuracy we give a deterministic approximation
+scheme with single-exponential dependence on the optimum. This answers
+the approximation question of Hanaka, Lampis, Vasilakis and Yoshiwatari.
+For a budget of $k$ deletions and a component bound $\ell$, the
+algorithm respects $k$ exactly and allows order $(1+\eps)\ell$.
+A randomized variant takes $(2/\eps)^{O(k)}$ times a polynomial,
+independently of $\ell$ in the exponent.
+
+The proof enumerates small intersections of connected sets with a
+changing set of marked vertices. A large intersection need only be
+recorded when it first falls to a specified size. As an application we
+give a deterministic exact membership learner for monotone functions.
+Its time is single-exponential in the smaller vertex integrity of
+two graphs defined by minimal certificates. Neither graph is supplied.
+We bound the number of leaves after expanding the entire output tree.
+\end{abstract}
+\maketitle
+
+\section{Small components after vertex deletion}
+
+If a graph can be broken into components of order at most $100$ by
+deleting five vertices, can we find five deletions leaving components
+of order at most $110$? We allow a smaller number of deletions too.
+An algorithm that tries all candidates in a connected set of order
+$101$ at each step makes up to $101^5$ choices. Our aim is to replace
+the base by a function of the relative error alone. The bounds
+below are asymptotic and the constants in the proof are large.
+
+Let $G$ be a finite simple undirected graph on $n$ vertices. Write
+$L(G)$ for the largest component order, with $L(\varnothing)=0$. Set
+\[
+   \vi(G)=\min_{X\subseteq V(G)}\bigl(|X|+L(G-X)\bigr).
+\]
+All graphs here are unweighted. Take a rational $0<\eps\le1$ and
+let $N$ denote the bit length of the whole input. Polynomial factors
+below have absolute exponents.
+
+\begin{theorem}\label{thm:main}
+There is a deterministic algorithm that takes $G,\eps$ and returns
+$X\subseteq V(G)$ satisfying
+\[
+   |X|+L(G-X)\le (1+\eps)\vi(G)
+\]
+in time $(2/\eps)^{O(\vi(G))}\poly(N)$.
+\end{theorem}
+
+Hanaka, Lampis, Vasilakis and Yoshiwatari
+\cite[p.~58:12]{hlvy} asked for a constant-factor or even a
+$(1+\eps)$-approximation in single-exponential time in the
+integrity. Theorem~\ref{thm:main} gives the latter for each fixed
+$\eps$. The analogous exact running time remains open.
+
+Our more precise bounds concern \emph{component order connectivity}.
+A pair of nonnegative integers $(k,\ell)$ is feasible if some $X$
+satisfies $|X|\le k$ and $L(G-X)\le\ell$. A valid answer is a set $Y$
+satisfying
+\begin{equation}\label{eq:valid}
+       |Y|\le k,\qquad L(G-Y)\le (1+\eps)\ell .
+\end{equation}
+
+\begin{theorem}\label{thm:coc}
+Each of the following algorithms returns a valid answer or reports
+failure. On a feasible pair the guarantees are as follows.
+\begin{enumerate}
+\item The deterministic algorithm always succeeds in time
+$2^{O(\ell)}(2/\eps)^{O(k)}\poly(N)$.
+\item A randomized algorithm succeeds with probability at least $2/3$
+and takes time $(2/\eps)^{O(k)}\poly(N)$.
+\end{enumerate}
+The time bounds apply on all inputs and to all coin outcomes.
+\end{theorem}
+
+For Theorem~\ref{thm:main}, use part~1 on pairs in order of
+increasing sum. Stop at the first answer. By sum $\vi(G)$ we have
+an answer, and \eqref{eq:valid} gives the ratio even for an earlier
+infeasible pair. There are only polynomially many trials. We cap
+both parameters at $n$. With $\ell=0$ feasibility just means that
+all vertices can be deleted. We assume $\ell\ge1$ below.
+
+\subsection{Context and method}
+Drange, Dregi and van 't Hof \cite{ddh} gave exact algorithms
+with dependence $m^{O(m)}$ on integrity $m$ and showed that
+component order connectivity is $\mathrm{W}[1]$-hard in the
+deletion budget alone. The relaxation of the component order is
+essential to the interpretation of part~2. Das et al.~\cite{das}
+study exact exponential time in $n$. Lee \cite{lee} gives
+bicriteria and logarithmic approximation guarantees for graph
+partitioning by vertex deletion. Gima et al.~\cite[Section~5]{gima}
+give a logarithmic approximation in the optimum for vertex integrity.
+
+We use the method of important separators introduced by Marx
+\cite{marx}. Sample sets for separators were studied by Feige and
+Mahdian \cite{fm} and, for directed graphs, by Anand, Lee, Li and
+Saranurak \cite{alls}. Here we need to track components small even
+relative to the whole graph. We pay for vertices on the boundary
+of a connected set and also for marked vertices inside it.
+The two payments have distinct roles. If the boundary has order $b$,
+we can spend time exponential in $\ell$ to make a list, but we can
+afford only $(2/\eps)^{O(b)}$ recursive calls from that list.
+Otherwise the cost of $\ell$ would be paid repeatedly.
+
+The main step is a deterministic way of choosing the marks.
+We halve the density in stages. In a single stage a large set may
+lose so many vertices that it ends with too few marks. To guard
+against this we enumerate intersections as the choices are made.
+Any such intersection must first pass through a size for which
+enumeration is inexpensive. A different argument gives the
+randomized bound by sampling once for each boundary budget.
+
+Section~\ref{sec:trees} applies the deterministic result to
+the monotone learning question of Blanc, Lange, Qiao and Tan
+\cite[Section~4]{blqt}. A small vertex integrity assumption on
+just one sign of the minimal certificates yields an exact learner.
+The last example shows why this does not settle their general
+question.
+
+\section{Connected sets and their traces}\label{sec:trace}
+
+Fix a vertex $v$. For $A\subseteq V(G)$ let $\bd A$ be the
+external neighborhood of $A$ in the current graph. A \emph{region}
+is a connected vertex set containing $v$. Given a set $T$ of
+marked vertices, put
+\[
+        c(A)=|\bd A|+|A\cap T|.
+\]
+A trace on $T$ is an intersection $A\cap T$.
+
+\begin{lemma}[Enlargement]\label{lem:cover}
+Given $T$, a connected required set $Z$ containing $v$, and
+integers $b,K\ge0$, we can list at most $\binom{b+K}{b}$ regions
+containing $Z$. Each listed region $Q$ satisfies
+$|\bd Q|\le b$ and $c(Q)\le K$. For every region $C$ containing
+$Z$ satisfying the same bounds, some listed $Q$ has
+\[
+       C\subseteq Q,\qquad c(Q)\le c(C),\qquad
+       |\bd Q|\le|\bd C|.
+\]
+The running time is $\binom{b+K}{b}\poly(N)$ for $b,K=O(n)$.
+\end{lemma}
+
+\begin{proof}
+The function $c$ is submodular on \emph{all} vertex sets.
+Indeed $|A|+|\bd A|$ counts a union of closed neighborhoods.
+Subtracting $|A|$ and adding $|A\cap T|$ are modular changes.
+
+Minimize $c$ over supersets of $Z$, allowing disconnected
+sets. Call the minimum $\lambda$. The union of all minimizers
+is a minimizer by submodularity. Its component containing $Z$
+is the largest connected minimizer $P$. To see this, removing
+whole components cannot increase the exterior boundary, since
+no removed vertex has a neighbor in a retained component.
+
+Here is a polynomial procedure to find $P$. Split each vertex
+into an input and an output joined by a directed unit arc.
+Add an arc from every marked output to the sink of capacity one.
+Add arcs from each output to the inputs of all its neighbors,
+and from the source to the outputs in $Z$, of capacity $2n+1$.
+A minimum cut never cuts one of these last arcs. If $A$ is
+the set of ordinary vertices with outputs on the source side,
+the cut pays at least $c(A)$. Placing precisely the inputs of
+$A\cup\bd A$ on that side realizes $c(A)$. Following a maximum
+flow, the vertices that cannot reach the sink in the residual
+network give the largest minimum source side. Indeed no minimum
+source side has an outgoing residual arc, and this particular
+set has none. Extract $P$ as above.
+
+For any eligible $C$, the intersection $P\cap C$ contains $Z$,
+so $c(P\cap C)\ge\lambda$, even if the intersection is
+disconnected. Hence
+\[
+    c(P\cup C)\le c(P)+c(C)-c(P\cap C)\le c(C).
+\]
+The mark count cannot go down under union, so the boundary size
+cannot go up. The union is connected.
+
+Stop with no output if $\lambda>K$. If $b=0$, the only possible
+region is the whole connected component of $v$, which we test.
+If $\bd P$ is empty, output $P$ and stop. Otherwise fix
+$z\in\bd P$. To cover $C$, consider $D=P\cup C$.
+\begin{enumerate}
+\item If $z\in D$, require $P\cup\{z\}$ and keep both budgets.
+The new minimum is at least $\lambda+1$. Equality to $\lambda$
+would give a connected minimizer strictly containing $P$, by
+taking the component containing the new required set.
+\item If $z\notin D$, it belongs to $\bd D$. Delete $z$ from
+the graph and the marks, require $P$, and decrease both budgets
+by one. The new minimum is at least $\lambda-1$, since restoring
+$z$ adds at most one boundary vertex. Every returned set
+contains $P$, so restoring $z$ adds \emph{exactly} one to both
+its cost and its boundary size.
+\end{enumerate}
+The algorithm explores both cases. The argument for $D$ proves
+coverage inductively, and every returned set satisfies the two
+budgets.
+
+The nonnegative quantities $b$ and $K-\lambda$ never increase
+along a surviving branch. A deletion decreases the first and a
+forced inclusion decreases the second. Each successful word of
+choices can therefore be padded to length $b+K$ with exactly $b$
+deletions. Different successful words have different paddings
+because neither word is a prefix of the other. This proves the
+output bound, counting repetitions. Every surviving prefix is
+also a prefix of a padded word. Counting their immediate children
+as well costs only a polynomial factor.
+\end{proof}
+
+\begin{corollary}[Trace list]\label{cor:trace}
+For any $T$ and integers $b,j\ge0$, one can make a list
+$\mathcal F_j(T)$ of $j$-subsets of $T$ containing all size-$j$
+traces of regions of boundary at most $b$. The list can include
+extra sets. Its size is at most
+\[
+       M_j=\binom{2b+j}{b}\binom{b+j}{b}
+\]
+and the time is $M_j\poly(N)$ for $b,j\le n$.
+\end{corollary}
+
+\begin{proof}
+Apply Lemma~\ref{lem:cover} with $Z=\{v\}$ and $K=b+j$.
+Each output contains at most $b+j$ marks. List every $j$-subset
+of them. Each desired trace is included by enlargement.
+\end{proof}
+
+For $b\ge1$ we will use
+\begin{equation}\label{eq:Mj}
+      M_j\le \bigl(3(2+j/b)\bigr)^{2b},
+\end{equation}
+from $\binom{r}{b}\le(er/b)^b$. Crucially, neither the number
+of vertices nor the total number of marks appears on the right.
+
+\section{How the list is used}\label{sec:rec}
+
+For fixed $v,\ell,\eps$ and a boundary budget $b\ge1$ we seek
+a list of regions $Q$ with
+\begin{equation}\label{eq:catalogue}
+             |\bd Q|\le b,\qquad |Q|\le (1+\eps)\ell .
+\end{equation}
+For every region $C$ with $|\bd C|=b$ and $|C|\le\ell$ we want
+at least one $Q$ containing $C$. The deterministic list will
+work simultaneously for all $C$. For the randomized list we
+require only probability at least $1/2$ for each fixed $C$.
+
+\begin{lemma}\label{lem:rec}
+Suppose that for every $b\ge1$ such lists have length at most
+$R^b$, $R\ge1$, and construction time $R^b F\poly(N)$ for
+$F\ge1$ independent of $b$. Then the deterministic version
+gives a component algorithm of time $(8R)^{O(k)}F\poly(N)$.
+The same holds for the randomized version with success
+probability at least $2/3$.
+\end{lemma}
+
+\begin{proof}
+Discard components of order at most $(1+\eps)\ell$.
+If none remain, return the empty set. If no deletions remain,
+report failure. Otherwise choose a vertex $v$ in a remaining
+component.
+\begin{enumerate}
+\item Try deleting $v$ and recurse with one less deletion.
+\item For each $b=1,\ldots,k$, form the list at $v$. For each
+$Q$ on it, delete $\bd Q$, put $Q$ aside and recurse on
+$G-(Q\cup\bd Q)$ with budget $k-b$.
+\end{enumerate}
+Return the union of deletions on any successful branch.
+Every such union satisfies \eqref{eq:valid}, since a set put
+aside has no remaining edge to another part.
+
+For completeness, restrict an exact witness $X$ to the graph at
+this call. If $v\in X$, the first branch suffices. Otherwise take
+$C$ to be the component of $v$ in $G-X$. Then $\bd C\subseteq X$,
+and $b=|\bd C|$ is positive by the order of the original component.
+For a listed $Q\supseteq C$ we have
+\[
+  \bd C\subseteq Q\cup\bd Q,\qquad
+  |X\setminus(Q\cup\bd Q)|\le k-b .
+\]
+The remaining members of $X$ are an exact witness in the recursive
+graph. This accounts even for deleted vertices of $X$ that have
+moved \emph{inside} $Q$.
+
+A tree of calls spends at least one unit on each edge. For a
+total charge $t$, there are at most $2^t$ compositions into
+positive charges. Each composition permits at most $(2R)^t$
+paths, counting the extra deletion option of charge one.
+Summing for $0\le t\le k$ gives the asserted bound, since
+constructing all lists at one node costs at most
+$R^k F\poly(N)$.
+
+In the randomized case draw fresh bits at each node. Conditional
+on reaching a feasible instance with budget $k$, one run succeeds
+with probability at least $2^{-k}$ by induction. The list for
+the witness succeeds with probability at least $1/2$, and
+after its success a suitable recursive call succeeds with
+probability at least $2^{-(k-b)}$. An earlier success only
+helps. Independent repetition $2^{k+1}$ times leaves failure
+probability at most $e^{-2}<1/3$.
+\end{proof}
+
+\subsection{Direct enumeration for small orders}\label{sec:direct}
+Start with $v$ included and no vertices excluded. Repeatedly
+take the first undecided neighbor of the current included set
+in a fixed order. Include it if the order budget permits, or
+exclude it if the exclusion budget permits, branching when
+both are possible. Stop successfully when no such neighbor
+remains. An eligible $C$ tells us which choices to make.
+There are at most $\ell$ inclusions and $b$ exclusions.
+The same padding argument as before bounds the number of
+outputs by $\binom{\ell+b}{b}$ and the work by a polynomial
+times this quantity. Whenever $\ell/b\le (2/\eps)^{O(1)}$ this
+meets both desired list bounds.
+
+\section{Deterministic choice of marks}\label{sec:det}
+
+The next lemma is stated for the regions of Section~\ref{sec:trace}.
+Its proof uses only the ability to construct the lists of
+Corollary~\ref{cor:trace}. All logarithms with subscript $2$ are
+binary. We use $\ln$ for the natural logarithm.
+
+\begin{lemma}\label{lem:sample}
+Suppose $b\ge1$ and $2^{24}b/\eps^4\le\ell\le n$. In time
+$(1+\ell/b)^{O(b)}\poly(N)$ we can deterministically find marks
+$T$ and a scale $H$ in $[2^{24}b/\eps^4,2^{25}b/\eps^4)$ such
+that every region $D$ of boundary at most $b$ satisfies
+\begin{align}
+       |D|\le\ell &\ \Longrightarrow\
+                  |D\cap T|\le (1+\eps/4)H, \label{eq:small}\\
+       |D|>(1+\eps)\ell &\ \Longrightarrow\
+                  |D\cap T|\ge (1+3\eps/4)H. \label{eq:big}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Start with $T=V(G)$, $H=\ell$ and $a=0$.
+We keep upper and lower thresholds
+\[
+         U=(1+a)H,\qquad R=(1+\eps-a)H
+\]
+for the two kinds of regions in \eqref{eq:small} and
+\eqref{eq:big}. Initially both requirements hold.
+As long as $H/2\ge 2^{24}b/\eps^4$, replace $H$ by $H/2$
+and $a$ by $a+d$, where $d$ is the smallest integral power
+of two at least $(b/H)^{1/4}$, using the old scale.
+Thus $d\le 2(b/H)^{1/4}$. Summing backwards from the final
+scale, all increments together are at most
+\[
+       \frac{2\eps}{64}\sum_{i\ge1}2^{-i/4}
+       =\frac{2\eps}{64(2^{1/4}-1)}<\frac{\eps}{4}.
+\]
+In particular $U<R$ at every step.
+
+\medskip\noindent
+\textbf{One step.}
+We will replace $T$ by a subset of it. We refer to the
+vertices of $T$ as names. The two requirements for the step
+are that every trace of initial size at most $U$ keep at most
+$x$ names, and every trace of initial size at least $R$ keep
+at least $y$ names, where
+\[
+          x=(U+dH)/2,\qquad y=(R-dH)/2 .
+\]
+These are precisely the new thresholds. Notably $y\le H$.
+Define an integer cutoff
+\[
+      J=\cl{4H}+32\cl{\log_2(n+2)} .
+\]
+
+Process the names in any fixed order. Imagine that an
+undecided name will be kept by a fair independent coin.
+A constraint on a set of names has weight equal to the
+conditional probability of its violation under these coins.
+Keep all the following constraints, allowing repetitions.
+\begin{enumerate}
+\item At the start, add an upper constraint for each member
+of $\mathcal F_j(T)$ with $j\le U$, and a lower constraint for
+each member with $R\le j\le J$. The thresholds are $x$ and $y$.
+\item For each name, take the decision giving the smaller
+total weight of the constraints already recorded. This
+cannot increase the previous sum, which is the average of
+the two options.
+\item Immediately after each decision, let $W$ consist of
+all names kept so far \emph{and} all undecided names.
+Add a lower constraint with threshold $y$ for every member
+of $\mathcal F_J(W)$.
+\end{enumerate}
+We skip sizes greater than the current universe size.
+The trace lists always refer to the original graph of this
+call. Only the set of names changes.
+
+\medskip\noindent
+\textbf{Why the cutoff works.}
+Consider a region starting with more than $J$ names and
+ending with fewer than $y$. The integer $|D\cap W|$ drops
+by at most one at a decision. At some step it therefore
+equals $J$. At that moment $D\cap W$ is recorded in step~3.
+None of the names already rejected can return.
+The final kept count for the recorded set is exactly the
+final kept count for $D$. Thus a failure for $D$ would give
+a recorded constraint of final weight one. All other possible
+failures were covered at the start. It suffices to keep the
+total weight strictly below one at the end.
+
+\medskip\noindent
+\textbf{Paying for constraints.}
+For $j$ independent fair bits, a specified one-sided
+deviation of size $z>0$ from mean $j/2$ has probability at
+most $\exp(-2z^2/j)$ when $j>0$. For completeness, the
+moment of a centered bit at $t$ is $\cosh(t/2)\le e^{t^2/8}$
+by its power series. Multiply for the $j$ bits and apply
+Markov's inequality at $t=4z/j$ with the appropriate sign.
+
+An initial constraint with $j\le4H$ requires deviation
+at least $dH/2$ to fail. Its weight is at most
+$\exp(-d^2H/8)$, including the trivial case $j=0$.
+For any new lower constraint of size $j\ge4H$, including
+one inserted later, prior acceptances can only decrease
+the chance of failure compared with $j$ fresh coins.
+Since $y\le H\le j/4$, its weight on entry is at most
+$\exp(-j/8)$. This is a conditional bound for every
+history of decisions.
+
+Put $h=H/b\ge2^{24}$. By \eqref{eq:Mj} the total weight
+of the small initial constraints is at most
+\begin{equation}\label{eq:tot}
+      2(4H+1)\bigl(3(2+4h)\bigr)^{2b}
+                \exp(-b\sqrt{h}/8)<1/8 .
+\end{equation}
+Indeed the logarithm of the prefactor is at most
+$b(4+3\ln(20h))$, using $\ln b\le b$.
+The inequality $7+3\ln(20h)<\sqrt h/8$ holds at $2^{24}$
+and persists by differentiation. For $j\ge4H$ we have
+$\ln M_j\le j/16$ by \eqref{eq:Mj}, since
+$2\ln(3(2+z))\le z/16$ for $z\ge 4\cdot 2^{24}$.
+Hence the large initial constraints cost in total at most
+$\sum_{j\ge\cl{4H}}\exp(-j/16)<1/8$.
+All later batches combined add at most $n\exp(-J/16)<1/8$.
+Decisions never increase the previous weight. This proves
+the required strict inequality, and thus the step.
+
+\medskip\noindent
+\textbf{Work.}
+For a constraint with $m$ accepted and $r$ undecided names,
+the final count under the hypothetical coins has the law
+$m+\operatorname{Bin}(r,1/2)$. Use integer binomial sums with
+common denominator $2^n$. All totals have polynomial bit
+length, since $b,j\le n$ for nonempty lists and their sizes
+are bounded by Corollary~\ref{cor:trace}. The scale, $a,d$
+and thresholds need only rational arithmetic, with $d$
+found by comparisons of fourth powers. Even rescanning all
+constraints at every decision takes
+$(1+J/b)^{O(b)}\poly(N)$ per step. Here
+\[
+      1+J/b\le C(1+\ell/b)(1+\log_2(n+2)/b)
+\]
+for an absolute constant $C$. Raising the last factor to
+$O(b)$ costs a polynomial in $n$. There are at most
+$1+\log_2 n$ steps. This proves the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:coc}, part~1]
+Use direct enumeration for $\ell<2^{24}b/\eps^4$.
+Otherwise use Lemma~\ref{lem:sample} and run
+Lemma~\ref{lem:cover} with the resulting marks and
+\[
+          Z=\{v\},\qquad K=b+\fl{(1+\eps/4)H}.
+\]
+Every small region of boundary at most $b$ is covered,
+by \eqref{eq:small}. Every output has at most $K$ marks.
+Since $b<\eps H/2$, \eqref{eq:big} excludes every oversized
+output.
+
+The number of outputs is at most
+$\binom{b+K}{b}\le(2/\eps)^{O(b)}$.
+The additional construction work per list is at most
+$2^{O(\ell)}\poly(N)$, since $b\ln(1+\ell/b)\le\ell$.
+Apply Lemma~\ref{lem:rec} with $R=(2/\eps)^{O(1)}$
+and $F=2^{O(\ell)}$.
+\end{proof}
+
+\section{Random sampling with no order term in the exponent}
+
+We now need success for just one fixed unknown witness region
+$C$. The trace bound still matters, since the algorithm may
+choose an enlargement \emph{after} seeing the marks.
+
+\begin{lemma}\label{lem:random}
+In time $(2/\eps)^{O(b)}\poly(N)$ a randomized
+algorithm lists at most $(2/\eps)^{O(b)}$ regions, each satisfying
+\eqref{eq:catalogue}. For any fixed region
+$C$ of order at most $\ell$ with $|\bd C|=b\ge1$, some output
+contains $C$ with probability at least $1/2$.
+\end{lemma}
+
+\begin{proof}
+For $\eps\ell\le128b$ use direct enumeration. Otherwise
+let $p$ be the smallest integral power of two at least
+$64b/(\eps\ell)$. Thus
+\[
+        \frac{64b}{\eps\ell}\le p\le \frac12,\qquad
+        p<\frac{128b}{\eps\ell}.
+\]
+Mark each vertex independently with probability $p$.
+Apply Lemma~\ref{lem:cover} with $Z=\{v\}$ and
+$K=b+\cl{4p\ell}$. Discard any region of order greater
+than $(1+\eps)\ell$. Since $K=O(b/\eps)$, the size and time
+bounds follow. Marking uses a bounded number of fair bits per
+vertex.
+
+There are at most $4p\ell$ marks in $C$ except with
+probability at most $1/4$. We claim that with probability at
+least $3/4$ every region $D$ of boundary at most $b$ satisfying
+$|D\setminus C|>\eps\ell$ has more than $b$ marks outside $C$.
+On both good events, Lemma~\ref{lem:cover} supplies an
+enlargement $Q$ of $C$ satisfying $c(Q)\le c(C)$. Then
+\[
+   |(Q\setminus C)\cap T|
+   = |Q\cap T|-|C\cap T|\le b-|\bd Q|\le b .
+\]
+Thus $Q$ survives the order test.
+
+It remains to prove the claim. Outside $C$ take a sample $U$
+with inclusion probability $2p$. Color each sample point red
+or blue independently and fairly. The red set has the law of
+the actual marks outside $C$. If the claim fails, choose a
+witness $D$ by a fixed ordering using only red. Conditional
+on red, the other vertices outside $C$ are independently blue
+with probability $p/(1-p)$. The mean $\mu$ of the number of
+blue vertices in $D\setminus C$ is at least
+\[
+       (\eps\ell-b)\frac{p}{1-p}\ge63b .
+\]
+The variance is at most $\mu$, so the conditional probability
+of fewer than $32b$ blues is at most
+$\mu/(\mu-32b)^2\le63/(31^2b)<1/2$.
+
+Now expose $U$ before the colors. For a fixed trace on $U$ of
+size $j\ge32b$, the probability of at most $b$ reds is bounded by
+$\binom{j}{b}2^{b-j}$, by covering the red positions with a
+$b$-set. By Corollary~\ref{cor:trace}, the probability of
+any such trace with so few reds is at most
+\begin{equation}\label{eq:tails}
+  \sum_{j\ge32b}
+     \binom{2b+j}{b}\binom{b+j}{b}\binom{j}{b}\,2^{b-j}
+     <1/8.
+\end{equation}
+Indeed the product of the three binomial coefficients at
+$j=32b$ is at most $(3^3\cdot34\cdot33\cdot32)^b<2^{20b}$.
+The first summand is at most $2^{-11b}$. The ratio of successive
+summands is at most $\tfrac12(32/31)^3<3/5$.
+The previous conditional estimate now bounds the probability
+of failure of the claim by twice \eqref{eq:tails}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:coc}, part~2]
+Use Lemma~\ref{lem:random} in Lemma~\ref{lem:rec} with
+$F=1$ and $R=(2/\eps)^{O(1)}$.
+\end{proof}
+
+\section{Exact learning from one sign of the certificates}\label{sec:trees}
+
+Consider a coordinatewise increasing $f\colon\bits^n\to\bits$.
+An ordinary decision tree asks one input bit at a time, with
+one child for each answer, and labels its leaves by bits.
+Size counts leaf occurrences. We are given $n\ge1$, a bound
+$s\ge1$ on the size of an exact tree, and the ability to
+query $f$ at chosen inputs. The tree itself is hidden.
+
+A \emph{positive prime} is a minimal set of bits whose being
+one forces output one. A \emph{negative prime} is defined by
+forcing zero using zeros. Let $G_+$ and $G_-$ be the two
+graphs on the $n$ bits, each joining a pair that occurs
+together in a prime of the indicated sign. They include all
+isolated vertices. Set
+\[
+       q=\min\{\vi(G_+),\vi(G_-)\}.
+\]
+For example, for the OR of many ANDs on disjoint triples,
+all components of $G_+$ have order three. Negative primes
+can meet every triple. Requiring small components in the
+union of the two graphs would lose this example.
+
+\begin{theorem}\label{thm:learn}
+A deterministic algorithm, given neither graph nor $q$, learns
+$f$ exactly using at most $(n+1)s$ membership queries in time
+$2^{O(q)}\poly(n,s)$. Its ordinary output tree has at most
+$2^q(n+1)s$ leaves.
+\end{theorem}
+
+\noindent
+In particular, if $q\le C\log_2(2ns/\eta)$ for a fixed
+constant $C$ and a requested error $0<\eta<1$, this gives the
+polynomial-time guarantee asked for in \cite[Section~4]{blqt}
+on that class. Here exact agreement gives zero uniform error
+with probability one. The general proper learner of
+\cite{almost} has a different time and size tradeoff.
+
+\subsection{Discovering the two lists}
+We use the relation between identification and monotone
+dualization \cite{bi}. In the tree setting, searching for
+an input escaping two incomplete lists was also used in
+\cite{cert}. We describe how a decomposition on one side
+suffices for this search and for controlling every copy in
+the output.
+
+Identify an input with the set of its one coordinates.
+A positive prime is precisely a minimal one input.
+A negative prime is the complement of a maximal zero input.
+There are at most $s$ such inputs in total. Two distinct
+minimal ones reaching the same leaf would have their
+intersection there, contradicting minimality. For maximal
+zeros take the union. This argument also works after fixing
+bits, since an exact comparison tree can be restricted without
+increasing its size.
+
+Keep lists $P,B$ of known positive and negative primes, initially
+empty. A word is covered if it contains a member of $P$ or
+is disjoint from a member of $B$. On an uncovered word,
+query the label and shrink its favorable coordinates greedily.
+For a positive answer, try lowering each one to zero, retaining
+each successful change. A rejected change stays impossible by
+monotonicity. For a negative answer interchange the labels
+and directions. This uses at most $n+1$ calls, including the
+initial one, and discovers a new global prime. There can be
+at most $s$ discoveries.
+
+Try successive levels $t=0,\ldots,n$. At level $t$, try every
+pair $k+\ell=t$ and both orientations. We describe the
+positive orientation. The other applies the same argument to
+$f^*(x)=1-f(1-x)$, exchanging the two lists. Form the graph
+of cliques on the current $P$ and apply Theorem~\ref{thm:coc},
+part~1, with $\eps=1$. If the attempt fails, pass to the
+next choice. Otherwise let $X$ be the returned set. Thus
+$|X|\le k$ and every remaining component has order at most
+$2\ell$. On discovering any new prime, restart this choice
+with the enlarged lists. The graph on $P$ is always a subgraph
+of $G_+$. Hence by level $q$ some fixed choice remains feasible
+through every restart.
+
+For each setting of $X$ consider the corresponding cell. The
+known positive primes give a lower function $g\le f$, the OR of
+the conjunctions indexed by $P$. Remove contradicted terms
+and erase satisfied coordinates from the others. An empty
+term gives constant one. Each remaining nonempty term is
+contained in one component since its original coordinates
+formed a clique. Consequently $g$ in the cell is the OR of
+functions on disjoint blocks of at most $2\ell$ bits. Compute
+the block tables by enumeration.
+
+The maximal zeros of this OR are exactly the Cartesian product
+of the maximal zeros of the block functions. Unused bits take
+value one. A constant one has no zeros. A constant zero has a
+single maximum, including on a cell with no free bits.
+List the local maxima first, then generate tuples with
+polynomial delay after this preprocessing.
+\begin{itemize}
+\item If a tuple is not covered by $B$, its global word escapes
+both lists. Make a discovery and restart, allowing the shrinking
+queries to change even coordinates of $X$.
+\item A tuple covered by $B$ is a true zero of $f$. Every strict
+increase within the cell gives one already in $g$. Thus the
+tuple is a maximal zero of the restricted target.
+\end{itemize}
+At most $s$ covered tuples can occur in a cell by the restricted
+leaf bound. Hence even an abandoned search inspects at most
+$s+1$ tuples there. If no word escapes in any cell, every zero
+of $g$ lies below a checked maximum within its cell. It follows
+that $g=f$ everywhere. This concludes the discovery phase.
+
+\subsection{Counting the full output}
+
+Restrict attention to a single cell after discovery.
+For a Boolean function $h$, let $Z(h)$ be the minimum number
+of zero leaves in any exact ordinary tree. In particular
+$Z(0)=1$ and $Z(1)=0$.
+
+\begin{lemma}\label{lem:zero}
+If $h_1,\ldots,h_r$ are Boolean functions on disjoint blocks,
+then
+\[
+           Z\bigl(\OR_i h_i\bigr)=\prod_i Z(h_i).
+\]
+If the OR is nonconstant on $m$ bits, it has a tree with this
+many zero leaves and at most $m$ times as many one leaves.
+\end{lemma}
+
+\begin{proof}
+Sequential evaluation proves the upper bound on zeros,
+by continuing at every zero of the preceding tree.
+For the converse we allow arbitrary interleaving. Induct on
+the number of bits, erasing repeated probes on a path.
+If the function is constant, the equality follows because
+disjoint blocks admit all joint choices of their individual
+outputs. Otherwise suppose a root test splits block $i$ into
+cofactors $h_{i,0}$ and $h_{i,1}$. The sum of zero counts in
+the children is at least
+\[
+       \bigl(Z(h_{i,0})+Z(h_{i,1})\bigr)
+                     \prod_{j\ne i}Z(h_j)
+       \ \ge\ \prod_j Z(h_j),
+\]
+where the last inequality uses that the test is also available
+to a tree for $h_i$ alone.
+
+Drop constant zero blocks. On each remaining block use a
+tree minimizing its zero count, then its one count.
+Collapse constant subtrees and erase repeated probes.
+For a block of $m_i$ bits, charge each one leaf to a zero
+leaf in its sibling subtree and to the depth of their
+parent. The sibling contains a zero since the parent is
+nonconstant. The charge is injective, because the zero
+leaf and depth identify the parent and its other child.
+Hence there are at most $m_i Z(h_i)$ one leaves.
+Put $z_i=Z(h_i)\ge1$. All occurrences of one leaves from
+the $i$th block together number at most
+$m_i z_i\prod_{j<i}z_j$. Their sum is at most
+$m\prod_i z_i$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:learn}]
+There are at most $s$ restarts. At level $t$ each graph
+search takes time $2^{O(t)}\poly(n,s)$. We process at most
+$2^k$ cells in an attempt. The block tables and the bounded
+tuple search take time $2^{O(\ell)}\poly(n,s)$ per cell.
+All attempts stop by $t=q$.
+
+For the final decomposition, compute the local optima in
+Lemma~\ref{lem:zero} by dynamic programming on partial
+assignments of a block. At each nonconstant state minimize
+the componentwise sum of its two child pairs lexicographically,
+zeros first. There are at most $3^{2\ell}$ states per block.
+In any fixed cell the promised comparison tree restricts
+to a tree of size at most $s$, so the product of zero counts
+is at most $s$. A nonconstant cell therefore takes at most
+$(n+1)s$ leaves after expanding every copy. A constant cell
+takes one. Precede these trees by the full tree on $X$.
+This gives at most $2^k(n+1)s\le2^q(n+1)s$ leaves,
+including all low-probability cells. For the negative
+orientation exchange the two children at each probe and
+complement the leaf labels. Expansion, including writing
+every internal vertex, fits the asserted time.
+\end{proof}
+
+\subsection{Examples and limitations}
+
+For four disjoint triples, let the function accept if at
+least one triple is all ones. Each triple can be tested with
+three zero leaves and one one leaf, so sequential evaluation
+uses $3^4=81$ zero leaves and $1+3+9+27=40$ one leaves.
+The last triple appears in $27$ separate places. Finding a
+short description of that last test alone would miss most
+of its contribution to the tree size.
+
+For a limitation, take $r\ge2$ data bits and
+$4\cl{\log_2 r}$ address bits. On distinct middle-layer
+addresses specify the AND and the OR of each unordered
+pair of data bits. There are enough addresses, since the
+central binomial coefficient for $4h$ bits is at least
+$2^{2h}$ by taking one member from each of $2h$ pairs.
+Assign unused middle addresses constant zero. Return zero
+below the layer and one above it. This is increasing, and
+querying the address first gives a tree of size polynomial
+in $r$.
+
+An AND restriction on bits $i,j$ implies a positive prime
+containing both. Start with its accepting corner and
+minimize, observing that neither bit can be removed even
+before any other change. An OR restriction gives the dual
+statement. Thus both graphs contain a clique of order $r$,
+and $q\ge r$. In this example conditioning on the address
+\emph{before} forming the graphs makes the residual problems
+small. Theorem~\ref{thm:learn} does not furnish a general way
+to find such tests. The unrestricted monotone learning
+question remains open.
+
+\begin{thebibliography}{99}
+
+\bibitem{cert}
+N.~Abdul-Hadi. Learning monotone decision trees from
+partial certificate lists.
+\href{https://github.com/nazeeh111/open-mathematics/blob/7ad45fbb7768642850b8fb72f3b6d4dd3a9688bb/problems/23-decision-tree-learning/gate-rank/certificates.pdf}{Preprint, 2026}.
+
+\bibitem{alls}
+A.~Anand, E.~Lee, J.~Li and T.~Saranurak.
+All-subsets important separators with applications to sample sets,
+balanced separators and vertex sparsifiers in directed graphs.
+\emph{ICALP 2025}, LIPIcs \textbf{334}, 12:1--12:20.
+\doi{10.4230/LIPIcs.ICALP.2025.12}.
+
+\bibitem{bi}
+J.~C.~Bioch and T.~Ibaraki.
+Complexity of identification and dualization of positive Boolean
+functions. \emph{Inform. and Comput.} \textbf{123} (1995), 50--63.
+\doi{10.1006/inco.1995.1157}.
+
+\bibitem{almost}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Properly learning decision trees in almost polynomial time.
+\emph{FOCS 2021}, 920--929. \ax{2109.00637}.
+
+\bibitem{blqt}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Open problem: Properly learning decision trees in polynomial time?
+\emph{COLT 2022}, \href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{PMLR \textbf{178}}, 5619--5623.
+
+\bibitem{das}
+S.~Das, S.~Das, S.~S.~Islam, R.~M.~Mitra, A.~Mohapatra and
+A.~Paul. Solving vertex integrity faster than $2^n$.
+\ax{2609.33779}, 2026.
+
+\bibitem{ddh}
+P.~G.~Drange, M.~S.~Dregi and P.~van 't Hof.
+On the computational complexity of vertex integrity and
+component order connectivity. \ax{1403.6331}, 2014.
+
+\bibitem{fm}
+U.~Feige and M.~Mahdian.
+\href{https://research.google/pubs/finding-small-balanced-separators/}{Finding small balanced separators}.
+\emph{STOC 2006}, 375--384.
+
+\bibitem{gima}
+T.~Gima, T.~Hanaka, Y.~Kobayashi, R.~Murai, H.~Ono and Y.~Otachi.
+Structural parameterizations of vertex integrity.
+\ax{2311.05892}, 2023.
+
+\bibitem{hlvy}
+T.~Hanaka, M.~Lampis, M.~Vasilakis and K.~Yoshiwatari.
+Parameterized vertex integrity revisited.
+\emph{MFCS 2024}, LIPIcs \textbf{306}, 58:1--58:14.
+\doi{10.4230/LIPIcs.MFCS.2024.58}.
+
+\bibitem{lee}
+E.~Lee. Partitioning a graph into small pieces with applications
+to path transversal. Preprint, 2016. \ax{1607.05122}.
+
+\bibitem{marx}
+D.~Marx. Parameterized graph separation problems.
+\emph{Theoret. Comput. Sci.} \textbf{351} (2006), 394--406.
+\doi{10.1016/j.tcs.2005.10.007}.
+
+\end{thebibliography}
+\end{document}

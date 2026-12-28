@@ -12,6 +12,8 @@ Use Python 3.10 or later. The learners use only the standard library. Run comman
 
 | Call | Use |
 | --- | --- |
+| `prime_components.learn(n, size, epsilon, ask)` | Exact adaptive [group learner](#learning-from-groups-of-bits). |
+| `frequent.learn(n, size, epsilon, ask)` | Fixed queries, uniform approximation. For this routine use a positive dimension and [check the sample size](#learning-from-groups-of-bits) first. |
 | `adaptive.learn(n, size, epsilon, ask)` | Automatic deterministic trials without structural parameters. [Time and size derivation](../README.md#why-the-combined-entry-point-works). |
 | `selector_exact.learn(n, size, epsilon, ask)` | [Exact selectors](#exact-selectors). The grouped control price can be large. It affects the search time. |
 | `histories.learn(n, size, epsilon, ask, stats=None)` | [Weighted hitting sets](#weighted-hitting-sets). A fixed number of levels for hidden lower-level groups, with unbounded nesting through marked slots. |
@@ -120,6 +122,64 @@ python3 -B replay.py --only incidence incidence_large incidence_stress selector
 ```
 
 To split the five-bit census into independent ranges, run `python3 -B verify_fractional.py --dimension 5 --start 0 --stop 100` and continue with `--start 100` through the exclusive stop 7581. [verify_incidence.py](verify_incidence.py) and [verify_partial_gates.py](verify_partial_gates.py) use the same zero-based indices. Counts add over disjoint ranges and extrema take maxima. The default partial-composition census ends at four bits. The [frequency check](verify_frequency.py) works with exact ratios, rounding outwards to intervals in units of $10^{-8}$ only in the report. The [selector check](verify_selector.py) uses small set systems with the stated collision budgets. It compares two actual trees, the explicit padded rows and a direct simulation. These systems test the proof without imposing the asymptotic SAT parameters.
+
+## Learning from groups of bits
+
+In this example the hidden function accepts when one of four groups has all three bits set. No groups are given to either learner. Run this from the code directory.
+
+```python
+from fractions import Fraction
+from trees import predict, summary
+import frequent
+import prime_components
+
+def ask(x):
+    return int(any(((x >> j) & 7) == 7 for j in (0, 3, 6, 9)))
+
+for algorithm in (prime_components, frequent):
+    info = {}
+    tree = algorithm.learn(12, 121, Fraction(1, 7), ask, stats=info)
+    errors = sum(predict(tree, x) != ask(x) for x in range(4096))
+    print(algorithm.__name__, info["queries"], summary(tree), errors)
+```
+
+The tuple gives leaf count and maximum depth. The independent check of all 4,096 words happens after learning. It contributes no training labels.
+
+```text
+prime_components 240 (121, 12) 0
+frequent 4096 (121, 12) 0
+```
+
+In an AND of three bits the first zero settles the answer. It might arrive at the first, second or third test. All three exits need their own copies of the next group's tree. The numbers of copies of the four groups are 1, 3, 9 and 27. Together these give 40 accepting leaves, plus 81 leaves at which all four groups fail.
+
+**Choosing a routine.** Use [prime_components.py](prime_components.py) for the exact adaptive learner. It asks at most $(n+1)s$ questions, even when the work to find good tests is expensive. The optional integer argument ``cap`` limits the sum of the graph budgets. It can be larger than the dimension. It is safe to omit. The choice ``signs=(1,)`` restricts the search to the positive primes, and ``signs=(0,)`` uses the negative ones. The default tries both.
+
+[frequent.py](frequent.py) implements the fixed-query theorem. For this entry point take ``n >= 1``. A returned tree may use more than the supplied ``size``. The reference program stores the transcript, so first call ``frequent.sample_bound(n, size, epsilon)`` for the method name and a query upper bound. The theorem has large fixed exponents. The table method often uses the entire cube, and some bounds exceed both practical memory and Python sequence limits. The upper bound can be checked without allocating that list. If the sample itself exceeds Python’s maximum container length, the implementation raises `OverflowError` before constructing the list or querying the oracle. Smaller lists can still exceed available memory. The end-layer shortcut in [Section 6](../interleaving.pdf#page=11) reduces the count on the example ``(63, 6, Fraction(1, 2))`` to 83,456. The same dimension with a bound of one leaf uses two queries. For tolerances given as exact fractions the cost also includes reading that fraction.
+
+**Using the graph algorithm by itself.** A graph here has one integer neighbor mask per vertex. A deletion set is a mask too. This path has six vertices numbered from zero.
+
+```python
+from fractions import Fraction
+import integrity as vi
+
+path = vi.graph(6, [(j, j+1) for j in range(5)])
+cut, level = vi.find(path, slack=Fraction(1, 2))
+print(cut.bit_count(), vi.evaluate(path, cut), level)
+```
+
+The first call prints `1 3 3`. The three numbers are the number removed, largest component order left, and sum of the trial budgets. The last is at most the optimum in the default deterministic mode. ``vi.solve(path, budget=1, order=3, slack=Fraction(1, 2))`` instead holds the number removed to one and allows components of order at most four. With ``randomized=True`` the solver can report failure on a feasible input. Independent fair bits give failure probability at most $\exp(-a)$ with ``confidence=a``. Every returned mask is checked. The seeded and deliberately unlucky tests in [verify_integrity.py](verify_integrity.py) are for reproducibility.
+
+### Reproduce the checks
+
+```sh
+python3 -B replay.py --only integrity_cases integrity_graph integrity_cover integrity_thin
+python3 -B replay.py --only integrity_learn integrity_serial
+python3 -B replay.py --only frequent_learn frequent_estimates frequent_product frequent_cut frequent_cases
+python3 -B replay.py --only frequent_races_13 frequent_races_149 frequent_races_1093
+python3 -B replay.py --only sample_limit layers layers_cases
+```
+
+The truth-table and graph searches accept a dimension and half-open ranges. For example, ``python3 -B verify_integrity.py learn --only 5 --start 0 --stop 100`` runs the first 100 five-bit truth tables. Continue with ``--start 100``. The graph solver's very large deterministic thinning threshold is justified in the proof. Small-scale tests exercise the same thinning procedure with reduced thresholds and check the returned marks against all regions. Some deliberately tight experimental thresholds give failure. The [event comparison](verify_frequent.py) uses exact counts of negative inputs and optimizes over all interleavings on the selected small examples. It tests the proof technique in cases where a local approximation may make mistakes.
 
 ## Exact selectors
 

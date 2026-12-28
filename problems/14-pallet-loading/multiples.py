@@ -1,7 +1,7 @@
 """Phase transfers when both walls are multiples of the long tile side.
 
 See long-multiples.tex, horizontal-ranks.tex, successive-crossings.tex,
-paired-crossings.tex and staggered-grids.tex.
+paired-crossings.tex, staggered-grids.tex and mixed-vacancies.tex.
 Tile coordinates are in normalized units, with the original pallet axes. Tile indices start at zero.
 """
 from dataclasses import dataclass
@@ -735,7 +735,7 @@ def bounds(A, B, u, v):
             if can_enlarge(a, d, S, T, e) and e*L >= a-T:
                 return top, Plan(a, d, S, T, K, L, "enlarged", flip)
         if (e*b < min(s*t, (a-s)*(a-t)) or k == l == 1
-                or any(K == 1 and e < a-S and e*L < m and max(e, 2*e-2)*L < a-T
+                or any(K == 1 and e < a-S and e*L < m and e*L < a-T
                        for K, L, S, T, _ in orders)):
             top -= 1
     return top, plan

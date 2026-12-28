@@ -11,6 +11,8 @@ from distant import _compact
 from equality import decide as at_equality
 from grid_kernel import best_k
 from mixed_strip import Budget, SearchLimit
+from reverse_steps import find as backward_steps
+from inverse_stacks import bounds as inverse_bounds
 from multiples import bounds as multiple_bounds
 from one_change import bounds as change_bounds
 from packet_bounds import bounds as packet_bounds, edge_grids, four_grids, level_grids
@@ -101,6 +103,14 @@ def decide(A, B, u, v, n, *, exhaustive=False):
             return False
         if n <= plan.count:
             return True
+    ub, plan = inverse_bounds(A, B, u, v)
+    if ub is not None and n > ub:
+        return False
+    if plan is not None and n <= plan.count:
+        return True
+    plan = backward_steps(A, B, u, v)
+    if plan is not None and n <= plan.count:
+        return True
     ub, plan = equivalent_bounds(A, B, u, v)
     if plan is not None:
         if n > ub:
