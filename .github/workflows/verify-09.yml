@@ -38,6 +38,7 @@ jobs:
           python3 -B boundary/wide_example.py
           python3 -B boundary/counterexamples.py
           python3 -B boundary/windows.py
+          python3 -B boundary/check_trace.py --lean "$RUNNER_TEMP/Examples.lean"
       - name: Regenerate certificates, build both heights, and replay in one kernel
         run: |
           set -euo pipefail
@@ -58,3 +59,14 @@ jobs:
           echo "::notice title=Dependencies::$(grep '^Combined dependencies:' "$log" | tail -n 1)"
           tail -n 5 "$log" >> "$GITHUB_STEP_SUMMARY"
           git status --short
+      - name: Recheck generated interval certificates and reject a wrong balance
+        run: |
+          set -euo pipefail
+          export LEAN_PATH="$RUNNER_TEMP/both/additions:$RUNNER_TEMP/both/base"
+          lean -j1 -s 131072 -DwarningAsError=true "$RUNNER_TEMP/Examples.lean"
+          sed 's/Free o 6 8 1/Free o 6 8 0/' lean/ENWSTrace.lean >"$RUNNER_TEMP/WrongBalance.lean"
+          if lean -j1 -s 131072 -DwarningAsError=true "$RUNNER_TEMP/WrongBalance.lean" >"$RUNNER_TEMP/rejected.log" 2>&1; then
+            echo "A wrong balance was accepted."
+            exit 1
+          fi
+          grep 'error: type mismatch' "$RUNNER_TEMP/rejected.log"
