@@ -24,7 +24,7 @@ cmp nonagon.tex "$out/nonagon.tex"
 )
 ~~~
 
-For this release, each source and each extracted archive was built separately using pdfLaTeX in TeX Live 2026. Both builds gave identical PDF bytes on that installation. The final logs had no warnings, missing characters or overfull or underfull boxes. Font embedding was checked and each page was inspected after rendering. Other installations can change PDF bytes. The [SHA-256 list](illustrated.sha256) covers the 12 PDFs, sources, archives, their companion directories and the guide figures. From this directory run `shasum -a 256 -c illustrated.sha256`.
+For this release, each source and each extracted archive was built separately using pdfLaTeX in TeX Live 2026. Both builds gave identical PDF bytes on that installation. The final logs had no warnings, missing characters or overfull or underfull boxes. Font embedding was checked and each page was inspected after rendering. Other installations can change PDF bytes. The [SHA-256 list](illustrated.sha256) covers the 15 PDFs, sources, archives, their companion directories and the guide figures. From this directory run `shasum -a 256 -c illustrated.sha256`.
 
 | Paper | Pages | Figures | Reproduction instructions |
 | --- | ---: | ---: | --- |
@@ -40,7 +40,10 @@ For this release, each source and each extracted archive was built separately us
 | [one-layer](one-layer.pdf) | 17 | 4 | [paired-rims](paired-rims/) |
 | [saturated](saturated.pdf) | 20 | 4 | [saturated-sites](saturated-sites/) |
 | [colored-stars](colored-stars.pdf) | 17 | 4 | [color-patches](color-patches/) |
-| **Total** | **221** | **53** | |
+| [zipper-cycles](zipper-cycles.pdf) | 12 | 4 | [zipper](zipper/) |
+| [blocked-walls](blocked-walls.pdf) | 17 | 4 | [blocked-walls](blocked-walls/) |
+| [corner-intervals](corner-intervals.pdf) | 22 | 6 | [fan-labels](fan-labels/) |
+| **Total** | **272** | **67** | |
 
 ## Which computations enter a proof?
 
@@ -50,6 +53,10 @@ For this release, each source and each extracted archive was built separately us
 * **Blocked triangles and two apices.** The 24-site and eight-vertex counts concern specific inputs. The former checks all 21 feasible single exchanges. The latter checks 128 meshes and the obstruction within the seven allowed insertions. All 128 meshes have an unrestricted path. The unbounded constructions have written proofs.
 * **Repair radii and contours.** The proofs use explicit finite starting configurations. The repair checks include a 395-vertex hull, both path orders, the two separate local repairs, and the certificates for the first possible radii. The two contour examples each use 107 vertices and 212 cells in the final order. One has three quadrilateral facets. The one-round lower bound is at the specified apex.
 * **Long strips, convex rings, prescribed corners, angular fans and saturated projections.** The general arguments are mathematical proofs. The programs check particular hulls, orientations, transitions, counts and geometric replacements. For the long-strip examples the checker also rejected all 21 deliberately damaged inputs. The periodic fan inequalities have an explicit finite arithmetic verification in the paper.
+
+* **Spanning polygons.** The constructive proof is independent of the sample size. The program tests 20,700 choices of turn, all eight remaining pivot choices and the example on 24 sites. It rejects an opening label outside the opening and disabled Python assertions.
+* **Forced loss of walls.** The proof needs the two finite exclusions in Lemma 3.1. The matching check and a separate enumeration on the printed triangles agree. The program checks the 115-vertex example and the assembled examples on 241, 355 and 697 vertices. The repeated layers give the result at every size in the family.
+* **Corner intervals.** The Hall bound and the interval formulas have general proofs. The tests include 12,647 cycles and more than four billion family checks. The fixed starting example for the lower bounds uses an explicit small graph. Exact coordinates and both flip orders were checked for $k=1,2,3,5$. The lower bounds on the family use the distance and adjacency argument in the paper.
 
 ## Review and limits
 

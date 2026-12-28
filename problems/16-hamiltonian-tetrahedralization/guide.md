@@ -40,6 +40,28 @@ One construction begins with triangles on the surface. Pick a vertex $p$ and loo
 
 ## Which paper should I read?
 
+### Which faces have to change?
+
+In the [five-vertex example](#why-the-first-and-last-faces-matter), the new diagonal passes through the old face. Look from the apex $p$. The old and new diagonals must cross in the drawing. If they do not cross strictly, call the old face a **blocked wall**. A later change elsewhere can make the wall removable.
+
+**[A spanning polygon of triangles](zipper-cycles.pdf)** · 12 pages · 4 figures
+
+Theorem 6.1 gives a case where all blocked walls can stay. The blocked triangles form a polygon containing every projected vertex and the opening. Strict blocking and the degree condition matter. The two drawings in [Figure 4](zipper-cycles.pdf#page=12) share the same boundary. They show how a cycle can leave one side of the polygon and return through the other.
+
+[LaTeX](zipper-cycles.tex) · [arXiv source](zipper-cycles-arxiv.tar.gz) · [Checks](zipper/)
+
+**[Forced loss of blocked walls](blocked-walls.pdf)** · 17 pages · 4 figures
+
+On one family with $114k+13$ vertices, every successful mesh loses at least $k$ initially blocked walls for two prescribed contacts, or $k-2$ if the ends are free. Both bounds are attained for every $k\ge 2$. [Figure 4](blocked-walls.pdf#page=14) shows the first exchange making the second possible.
+
+[LaTeX](blocked-walls.tex) · [arXiv source](blocked-walls-arxiv.tar.gz) · [Checks](blocked-walls/)
+
+**[Corner intervals and missed faces](corner-intervals.pdf)** · 22 pages · 6 figures
+
+Can we do all the flips at once, with no two using the same input cell? The paper gives an exact test. In a family on $78k+8$ vertices, a single round needs $3k$ flips. By reusing cells as in [Figure 6](corner-intervals.pdf#page=18), two rounds use $2k$ flips in total, which is optimal even with unlimited rounds.
+
+[LaTeX](corner-intervals.tex) · [arXiv source](corner-intervals-arxiv.tar.gz) · [Checks](fan-labels/)
+
 ### Can we make a path with two fixed contacts?
 
 **[Blocked triangles](blocked-triangles.pdf)** · 22 pages · 4 figures
@@ -120,7 +142,7 @@ One round of disjoint flips can leave an unbounded number of paths necessary at 
 
 ## What has been checked
 
-All twelve papers above are author preprints. Each source contains its bibliography and vector figures. Each arXiv archive contains the standalone source, so no checkout is needed to typeset the paper. The separate checks link to the code and data needed to reproduce the computations. The [two figures in this guide](figures/) have their own source and a small exact test.
+All fifteen papers above are author preprints. Each source contains its bibliography and vector figures. Each arXiv archive contains the standalone source, so no checkout is needed to typeset the paper. The separate checks link to the code and data needed to reproduce the computations. The [two figures in this guide](figures/) have their own source and a small exact test.
 
 Each of these manuscripts was reviewed in a separate Codex context. The programs were run again on copies of the release inputs. Both a clean direct build and a clean build from the unpacked archive produced the same PDF for each paper. The review is internal. The [Lean 4 record](lean/README.md) identifies exactly which statements have formal proofs. The general existence question has no formal proof here.
 
