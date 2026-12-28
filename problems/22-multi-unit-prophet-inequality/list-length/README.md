@@ -25,7 +25,7 @@ v_{2,3}(\infty,9)=\frac{1809}{1934}
 <\frac{1700}{1817}=v_{2,3}(\infty,10).
 $$
 
-The [exact example](anc/example.py) checks each lower bound over the entire list class and each upper bound on an explicit list. The [Lean application](anc/Check.lean) states the increase $847/3514078$ and the two exact infima. Both experiments have the same number of draws. This increase is consistent with the [strict decrease in the unrestricted horizon problem](../monotonicity/).
+The [exact example](anc/example.py) checks each lower bound over the entire list class and each upper bound on an explicit list. The [Lean application](anc/Check.lean) verifies the increase $847/3514078$. The [proof of the two exact infima](anc/Ticket/Exact.lean) supplies the individual values. Both experiments have the same number of draws. This increase is consistent with the [strict decrease in the unrestricted horizon problem](../monotonicity/).
 
 ## Reproduction
 
@@ -41,7 +41,7 @@ python3 -I -B anc/small.py
 python3 -I -B anc/range.py
 ```
 
-With Lean 4.19.0, Lake and the pinned Mathlib dependencies, run `sh anc/verify.sh` from the same directory. This checks the sources and repeats the arithmetic before building the local library and the twelve modules. Section 10 details the formal scope. In particular, the length $12n^2$ suffices at two choices for every $n>2$ by a formal proof. The one-choice comparison as $L$ varies uses the exact computations in Section 6 outside Lean.
+With Lean 4.19.0, Lake and the pinned Mathlib dependencies, run `sh anc/verify.sh` from the same directory. This checks the sources and repeats the arithmetic before building the local library and the twelve modules. The [report](verified/lean.txt) lists the dependencies of the application and the results it uses. Section 10 details the formal scope. In particular, the length $12n^2$ suffices at two choices for every $n>2$ by a formal proof. The one-choice comparison as $L$ varies uses the exact computations in Section 6 outside Lean.
 
 For the separate calculations and source checks run these commands from this repository directory with Node.js 22 or newer and Python 3.
 
@@ -50,6 +50,7 @@ node audit/backwards.mjs
 node audit/series.mjs
 node audit/compare.mjs
 python3 -I -B audit/nearby.py
+python3 -I -B audit/controls.py
 python3 -I -B audit/package.py /tmp/prophet-lists.tar.gz
 ```
 
