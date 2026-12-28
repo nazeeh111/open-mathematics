@@ -27,6 +27,14 @@ Two tests on a proposed deletion are easy to confuse. The removed steps need a m
 
 The [cut tree](lean/CutTree.lean) follows the relevant signed counts across one given order. The [first and last uses of an edge](lean/FirstCut.lean) locate candidate deletions. The [278-column example](boundary/wide_example.py) explains why a search confined to the lowest branches is insufficient. The tree for one order does not bound how many orders a recognizer might need to consider.
 
+## Why an interval may need help from outside
+
+In the [24-column example](boundary/windows.py), step 4 is the first step of an interval ending at step 18. It needs a partner one level higher. No step in the interval reaches that level. In the complete order, step 2 pairs with step 4. Cutting off a piece can destroy the only available match.
+
+What if a partner has the right height? Each straight step contributes a sign called its *charge*. The charges strictly inside a pair must add to zero. In the 36-column example, step 9 has two candidates at the right height. The intervening charges sum to 1 for step 30 and 2 for step 31. The full order pairs step 9 with step 7 instead.
+
+[TwoRuns](lean/TwoRuns.lean) compares two stretches of consecutive columns in the layer order. [WindowAlternative](lean/WindowAlternative.lean) uses this comparison to prove that removing the ends of a certain kind of interval preserves a condition on the interior cuts. The two examples explain why that condition alone cannot certify a matching. Both whole maps fold and both pass the interval test.
+
 ## Reproduce
 
 Run from this problem directory with Lean 4.19.0, leanc, a C compiler and Python 3.10 or newer. The source package contains the same scripts in `anc/`. Use a fresh output directory.
@@ -35,6 +43,7 @@ Run from this problem directory with Lean 4.19.0, leanc, a C compiler and Python
 unset GRID_BUILD
 sh verify-two-rows.sh .verification/morgan
 python3 -B boundary/counterexamples.py
+python3 -B boundary/windows.py
 python3 -B boundary/chain_example.py
 python3 -B boundary/wide_example.py
 ```
