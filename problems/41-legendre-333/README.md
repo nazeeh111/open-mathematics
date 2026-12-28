@@ -97,6 +97,37 @@ For this construction the outstanding cases would need at least four
 centers per word and at least five in one of them, among other
 conditions. The general problem permits arbitrary row autocorrelations.
 
+## Which failed pairs can be repaired?
+
+[Fourier angles and separated sign pairs (PDF)](characters/paper.pdf) ·
+[LaTeX](characters/paper.tex) · [Source bundle](characters/arxiv.tar.gz) ·
+[Verification](characters/anc/README.md)
+
+The two searches cover every sign choice with the specified quadratic
+character sums at length 37 and common multiplier 121 or 211. They
+produce 266,655 pairs passing all congruences modulo twelve. Of these,
+95,166 have the prescribed sums at length nine. Every one of those
+95,166 misses at least 126 of the 332 shifts. The other column sums
+remain open for these multipliers.
+
+**Any solution would differ at 18 or more of the 666 positions from
+each of the 266,655 pairs.** The altered signs can break all symmetry.
+The [integer certificates](characters/anc/distance.txt) cover all
+changes of at most 16 signs. Since both sums have to stay one, the
+number of changes must be even. The [Lean proof](lean/Edits.lean)
+verifies the identity and the conditional bound. The finite certificate
+checks are outside Lean.
+
+All shifts, reversals, interchanges and common unit changes give
+8,515,902,612,960 distinct centers. Any two of these differ at 34
+or more positions. Thus the sets within 16 changes never overlap.
+To print an example with all exact correlations, run
+`python3 -B graphs.py --pair 2893 267` in `characters/anc`.
+
+Theorem 1.1 also proves that if **each word has a multiplier of order
+three**, the relative Fourier angle at every nonzero frequency is an
+irrational multiple of π. This does not impose a multiplier on a solution.
+
 ## Sign changes near finite-field constructions
 
 [Paper (PDF)](fields/paper.pdf) · [LaTeX](fields/paper.tex) ·
@@ -581,6 +612,10 @@ number of coefficient classes in each of 9,246 intervals. The review also
 checked twenty-four positive paths, including protected sites, and
 clarified the count of successful changes and the distinction between
 summary counts and rejection histograms.
+The sign-distance reviewer recovered the 150 projected inputs and
+identified a missing check on nonzero translations. The article and
+both programs now include it. The reviewer also reconstructed the
+exceptional reversals and three split certificates.
 The [references and acknowledgments](paper/references.tex) distinguish
 prior mathematical results and searches, including the contributors to
 the original multiplier exclusions.

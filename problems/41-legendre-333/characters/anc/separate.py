@@ -23,6 +23,11 @@ def projections(templates):
     mask = (1 << 333)-1
     count = 0
     extra = []
+    # A zero minimum at shift zero must not hide a second small value.
+    positive = [(sum(abs(a[r]-a[(r+c) % 111]) for r in range(111))//2, i, c)
+                for i, a in enumerate(flat) for c in range(1, 111)]
+    assert min(positive)[0] == 78
+    assert [(i, c) for d, i, c in positive if d == 78] == [(19, 37), (19, 74), (23, 37), (23, 74)]
     for m in range(1, 111):
         if gcd(m, 111) != 1:
             continue
@@ -35,6 +40,8 @@ def projections(templates):
                     if r > 32:
                         continue
                     count += 1
+                    if i == j and m in (1, 10, 100):
+                        assert shift == 0
                     if r == 0:
                         assert i == j and m in (1, 10, 100) and shift == 0
                     else:

@@ -19,6 +19,7 @@ int main(){
                 int s=0;
                 for(int i=0,j=c;i<111&&s<=64;i++,j=(j+u)%111)s+=abs(V[a][i]-V[b][j]);
                 if(s>64)continue;
+                if(a==b&&(u==1||u==10||u==100))assert(c==0);
                 if(!s){
                     assert(a==b&&!c&&(u==1||u==10||u==100));
                     ++zero;
