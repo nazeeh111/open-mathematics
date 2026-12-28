@@ -1,6 +1,6 @@
 # Adjacent horizons in the IID multi-unit prophet inequality
 
-**ORdős Problem 58, 27 December 2026.** The [computer-assisted proof](monotonicity/monotonicity.pdf) and [uniform lower bound](uniform-lower-bound/reach.pdf) give strict decrease for every integer $1\le k\le T$. Each horizon has its own infimum over known nonnegative i.i.d. laws of finite positive mean.
+**ORdős Problem 58, 28 December 2026.** The [computer-assisted proof](monotonicity/monotonicity.pdf) and [uniform lower bound](uniform-lower-bound/reach.pdf) give strict decrease for every integer $1\le k\le T$. Each horizon has its own infimum over known nonnegative i.i.d. laws of finite positive mean.
 
 The unrestricted result is an author claim in an unrefereed preprint. Frontier's review concerns the [two-choice theorem](two-choice-kernel/) only. The [Lean proof of that theorem](monotonicity/lean/Prophet58/PairComplete.lean) covers the infimum over laws. Other formal results have their own verification records below. The general proof uses additional integer calculations outside Lean.
 
@@ -17,6 +17,14 @@ Imagine seeing four offers in order. Each is drawn independently from the same d
 * With five offers, the values $0,5,7,35$ with probabilities $8/20,7/20,4/20,1/20$ bring even the optimal rule **below 90%**.
 
 This already compares two worst-case guarantees. For a single fixed law the ratio can move in the opposite direction. With equal probabilities on $0,1,2$, it rises from $117/125$ to $16/17$. [Work through the rule](adaptive-mesh/#a-four-draw-policy) or [see the exact bounds and their Lean proof](adaptive-mesh/four-five/).
+
+### How much can you gain with one fewer offer?
+
+The sharp two-choice guarantee rises from **89.1850%** with five offers to **90.6881%** with four. The [illustrated paper](optimal-splitting/shorten.pdf) asks how much of that gain you can recover by adapting the five-offer rule. It keeps the same decision tree and changes which cutoffs you use when you still owe a simulated pass.
+
+![The beta split recovers 49.76% of the available gain. Sorting at one slot and one pass recovers 50.24%. Sorting throughout recovers 52.40%.](optimal-splitting/share.svg)
+
+The best split on this tree guarantees **89.9726%**. To get the full four-offer guarantee you need more freedom. [Read the worked example](optimal-splitting/) or [check both infima independently](optimal-splitting/anc/brackets.py).
 
 ### What Lean checks
 

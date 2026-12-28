@@ -1,0 +1,1330 @@
+% The five vector figures are typeset directly by TikZ.
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,booktabs,microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,patterns}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={Nazeeh Abdul-Hadi},
+  pdftitle={Shortening i.i.d. prophet policies by sorting cutoffs}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Be}{\operatorname{Beta}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\sg}{\mathsf S}
+\newcommand{\rg}{\mathsf R}
+\newcommand{\gb}{g_{\mathrm B}}
+\newcommand{\gl}{g_{\mathrm L}}
+\newcommand{\gs}{g_*}
+\newcommand{\archive}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/4c7e9c82e60f2c786f9fbaf2fbef029642b306c8/problems/22-multi-unit-prophet-inequality/#1}{#2}}
+\definecolor{navy}{RGB}{22,71,107}
+\definecolor{rust}{RGB}{156,63,22}
+\title[Shortening i.i.d.\ prophet policies]{Shortening i.i.d.\ prophet policies\\by sorting cutoffs}
+\author{Nazeeh Abdul-Hadi}
+\date{December 28, 2026}
+\subjclass[2020]{60G40, 60E15, 68V15}
+\keywords{Prophet inequality, stopping rules, rearrangement}
+
+\begin{document}
+\begin{abstract}
+An online selector can simulate a longer policy by recording a pass
+without drawing an observation. We study how to allocate real draws
+between histories where this skip is still available and those where
+it has been used. We construct a randomized cutoff rule whose
+coverage at every reward level depends on the split through one
+scalar. For any calibrated tree, sorting at a single decision
+strictly improves on the randomized realization of the beta split
+for every shorter law. This pointwise improvement can fail if each
+random cutoff is replaced by its conditional mean. We give supporting inequalities that certify global optimality
+within the specified class of splits. For two choices in five draws,
+the standard split recovers $49.76\%$ of the increase in the optimal
+guarantee upon shortening to four draws. Sorting only with one slot
+and one pass left recovers $50.24\%$. The best split recovers
+$52.40\%$ and still falls short of a $90\%$ guarantee. The percentages
+are rounded from rational enclosures.
+\end{abstract}
+\maketitle
+
+\section{One fewer observation}
+
+You have a rule for choosing two out of five offers as they arrive.
+Before the first offer, you learn there will be only four.
+How much of the advantage of a shorter horizon can you recover
+by adapting your five-offer rule?
+
+Let $V_{k,n}(F)$ be the optimal expected sum from at most $k$
+irrevocable selections among $n$ independent offers with law $F$.
+The decision maker observes the current offer before deciding and
+may use independent private randomness. The prophet sees all the
+offers and takes the $k$ largest. With $P_{k,n}(F)$ denoting the
+prophet's expected sum, the sharp guarantee is
+\[
+ v_{k,n}=\inf_F\frac{V_{k,n}(F)}{P_{k,n}(F)} ,
+\]
+where $F$ is a known law on $[0,\infty)$ of mean $\mu\in(0,\infty)$.
+For a given policy we use the same infimum with its own expected
+reward in the numerator.
+
+Each horizon has its own infimum. To see why this matters,
+fix the uniform law on $\{0,1,2\}$. Its ratio \emph{increases} from
+$117/125$ at four draws to $16/17$ at five~\cite{mesh}.
+The worst-case guarantees move in the opposite direction.
+\begin{equation}\label{two-values}
+\begin{aligned}
+ 0.8918499087&<v_{2,5}<0.8918499088,\\
+ 0.9068805166&<v_{2,4}<0.9068805167 .
+\end{aligned}
+\end{equation}
+Section~\ref{sec:values} proves these bounds. See~\cite{flows}
+for tighter intervals.
+
+\subsection{The problem and the results}
+For $N=n+1$ write $M=N-k$. A longer rule that fills its slots
+can pass on $M$ offers. To fill the same slots the shorter rule can pass only $M-1$ times. It can simulate a pass \emph{before} requesting the next
+offer. When this happens, the simulated history grows by one
+decision while the number of observations stays the same.
+
+A virtual history records takes and passes, hiding whether a
+pass used up the skip. Our design variable is the
+allocation of possible acceptance cutoffs between the two cases.
+We must use the same probability of an outstanding skip when
+planning for either outcome. Section~\ref{sec:tree} defines the
+split and its original choice, called the beta split.
+
+\begin{theorem}\label{intro}
+For every calibrated tree of Section~\ref{sec:tree} with $k\ge1$
+and $M\ge2$, the randomized realization of the beta split admits a
+strict improvement at a single history with one slot and one pass
+left. The increase in expected reward is a fixed positive multiple
+of $\mu$ for every shorter law.
+\end{theorem}
+
+Theorem~\ref{thm:profile} gives the exact coverage formula behind
+this assertion. Theorem~\ref{thm:last} identifies a history at which
+the improvement is strict. To optimize more than one decision we
+use the two continuation costs together in
+Proposition~\ref{prop:support}.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+  \draw[black!65] (0,0) -- (10.4,0);
+  \foreach \x in {0,5.2,10.4} \draw (\x,-.09)--(\x,.09);
+  \node[anchor=south west,inner xsep=0pt] at (0,.10) {Five draws};
+  \node[above] at (5.2,.10) {Midpoint};
+  \node[anchor=south east,inner xsep=0pt] at (10.4,.10) {Four draws};
+  \node[anchor=north west,inner xsep=0pt] at (0,-.10) {$0.891850$};
+  \node[anchor=north east,inner xsep=0pt] at (10.4,-.10) {$0.906881$};
+  \draw[navy,line width=1.25pt] (4.992,0)--(5.72,0);
+  \draw[black!45,densely dotted] (4.992,-.08)--(0,-1.72)
+    (5.72,-.08)--(10.4,-1.72);
+  \draw[black!70] (0,-1.72)--(10.4,-1.72);
+  \draw[black!60,dashed] (2.9714,-1.08)--(2.9714,-2.13);
+  \draw[black!65] (9.246,-1.9)--(9.246,-1.51);
+  \node[below] at (9.246,-1.90) {$90\%$};
+  \fill[navy] (2.6103,-1.72) circle (2pt);
+  \draw[navy] (2.6103,-1.72)--(2.38,-1.35);
+  \node[anchor=south east,text=navy,inner sep=1.2pt] at (2.38,-1.35) {$\gb$};
+  \draw[rust] (3.3286,-1.72)--(3.58,-2.06);
+  \node[anchor=north west,text=rust,inner sep=1.2pt] at (3.58,-2.06) {$\gl$};
+  \fill[rust] (3.3286,-1.72) ++(0,.092)--++(.092,-.092)--++(-.092,-.092)--++(-.092,.092)--cycle;
+  \fill (6.5406,-1.72) ++(-.065,-.065) rectangle ++(.13,.13);
+  \node[above] at (6.5406,-1.58) {$\gs$};
+\end{tikzpicture}
+\caption{The lower line enlarges the portion from $48\%$ to $55\%$
+of the gap above. Sorting at one slot and one pass moves the
+guarantee from the circle to the diamond, across the midpoint.
+The square marks the best split.}
+\label{fig:half}
+\end{figure}
+
+For the five-offer example fix the calibrated tree constructed
+in Section~\ref{sec:values}. Let $\gb$ be the guarantee obtained
+with the beta split at every decision. Let $\gl$ use the new split
+only at visits with one slot and one pass remaining. Finally let
+$\gs$ be the supremum guarantee over the allocations and
+realizations defined in Section~\ref{sec:tree} for this same tree.
+
+\begin{theorem}\label{thm:half}
+For two choices, shortening from five observations to four gives
+\begin{equation}\label{half}
+ v_{2,5}<\gb<\frac{v_{2,5}+v_{2,4}}2<\gl<\gs<0.9<v_{2,4}.
+\end{equation}
+The supremum $\gs$ is attained by sorting at every interior visit.
+The assertions about $\gb$ and $\gl$ hold both for randomized
+cutoffs and for the conditional mean cutoffs.
+\end{theorem}
+
+Table~\ref{tab:gain} reports the part of the gap recovered in each
+case. Figure~\ref{fig:half} explains the small scale on which the
+midpoint comparison takes place. The upper bound on $\gs$ is a
+restriction on a way of building a policy. A selector free to
+design a new four-draw policy has the larger guarantee $v_{2,4}$.
+
+\begin{table}[tbp]
+\caption{Each guarantee lies strictly between the printed number
+and that number plus $10^{-10}$. The last column gives
+$(g-v_{2,5})/(v_{2,4}-v_{2,5})$ to the nearest $0.01\%$.}
+\label{tab:gain}
+\centering
+\begin{tabular}{lrr}
+\toprule
+Allocation rule & Guarantee $g$ & Gap recovered\\
+\midrule
+Beta split & $0.8993286780$ & $49.76\%$\\
+Sort at one slot and one pass & $0.8994013446$ & $50.24\%$\\
+Sort throughout & $0.8997262650$ & $52.40\%$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Prior work}
+Ma's ORd\H{o}s Problem~58~\cite{ordos} asks whether
+$v_{k,n+1}\le v_{k,n}$ for each $1\le k\le n$. Jiang, Ma and
+Zhang~\cite[Sections 1.2 and 4]{jmz} give a finite coverage
+formulation and ask about equality of the infimum over horizons
+and the limiting value. Fang~\cite[p.~2]{fang} separates every
+finite two-choice value from its limit. V\'azquez
+Velasco~\cite{vv} gives an eventual adjacent comparison for
+$2\le k\le10$. Neither a limit comparison nor eventual decrease
+alone decides all adjacent comparisons.
+
+The calibrated comparison in~\cite{all} and the stronger bound
+in~\cite{reach} give a computer-assisted proof of strict decrease
+for all capacities. The two-choice theorem has a separate proof
+in Lean~4~\cite{two}. Section~\ref{sec:scope} distinguishes the
+ranges of these results. Our question is how much the shortening
+operation itself can accomplish.
+
+Brustle, Perez-Salazar and Verdugo~\cite{bpv} study the
+multi-unit problem through threshold densities and nonlinear
+systems. The exact threshold dual~\cite{dual} supplies the longer tree.
+The rejection-rank construction~\cite{rank} follows the location
+of the missing observation. The independent-multiplier
+comparison~\cite{mult} changes a random variable used in the
+transfer. Here we keep its beta law and change how its value and
+the label of the current decision jointly determine the allocation.
+The optimization over edge flows in~\cite{flows} allows both flows
+to vary. Here we fix the longer tree and its conditional label laws.
+
+\section{The longer tree and the available decisions}\label{sec:tree}
+
+\subsection{Counting offers above a level}
+If $X$ has distribution function $F$, its upper rank is
+\[
+ 1-F(X)+U\bigl(F(X)-F(X^-)\bigr),
+\]
+where $U$ is an independent uniform random variable on $[0,1]$.
+This splits ties uniformly. The rank is uniform, and an offer above
+a level $a$ has rank at most $q=\Prob(X>a)$, up to null sets.
+Fresh ranks are independent of the past. A cutoff $x$ selects a
+draw of rank at most $x$ and contributes $\min(x,q)$ in expectation
+to the number selected above this level.
+
+Write $B_l(q)=\E\min(k,\Bin(l,q))$ for the prophet's expected
+count above the level in $l$ draws. For $l>k$ we have
+\begin{equation}\label{beta}
+ B_l(q)=l\,\E\min(q,P_l),\qquad P_l\sim\Be(k,l-k).
+\end{equation}
+Indeed, changing one Bernoulli success probability has marginal
+benefit one exactly when fewer than $k$ of the others succeed.
+The derivative is $l\Prob(\Bin(l-1,q)<k)$, which also follows
+on the right from the $k$th smallest of $l-1$ uniform ranks.
+Both sides vanish at zero.
+
+For a rank policy let $H(q)$ be its expected number of selections
+in the top fraction $q$ of the distribution. We call this
+\emph{coverage}. If its decisions depend only on ranks and private
+randomness, its guarantee is exactly
+\begin{equation}\label{infrank}
+ \inf_{0<q\le1} H(q)/B_l(q).
+\end{equation}
+Integration over $a\ge0$ proves the lower bound by Tonelli's
+theorem. For the reverse inequality, take a Bernoulli law of
+parameter $q$.
+
+\subsection{Calibration}
+Set $N=k+M$, $n=N-1$, $m=M-1$, $r=v_{k,N}$ and $C=k(1-r)$.
+Assume $M\ge2$ throughout the construction.
+At a virtual history there are $j$ slots and $b$ passes left.
+A selection $\sg$ uses one slot. A rejection $\rg$ uses one pass.
+At $j=0$ no further selections are possible. At $b=0$ all remaining
+offers must be taken in the longer game. Call a visit with $j>0$
+live and a visit with $j,b>0$ interior. Let $J$ be the length of the
+forced run, zero if selections run out first.
+
+We use the following calibration result from
+\cite[Corollary 5.1]{dual} and \cite[Lemma 2.1]{all}.
+There is a binary decision tree with a random label $P_h$ at each
+live history $h$ of positive probability. Over all such histories,
+with visit probabilities as weights,
+\begin{equation}\label{pool}
+ \E\sum_{h\ \mathrm{live}} f(P_h)=Nr\,\E f(P),
+ \qquad P\sim\Be(k,M),
+\end{equation}
+for bounded Borel functions $f$. At an interior history, the
+probability of selecting is $\alpha=\E P_h$ and $0<\alpha<1$.
+There is a common $p\in(0,1)$ such that the interior labels are
+below $p$ and the forced labels are above $p$ almost surely.
+A label is an auxiliary random variable for that visit. Its mean
+is conditional on the binary history, without any information on
+past ranks beyond the decisions. In particular, every
+positive-weight label law is atomless by~\eqref{pool}.
+
+The expected number of live visits is $Nr$. The total mean of the
+labels is $kr$, whereas the number of selections is $k$. Subtracting
+at interior visits gives
+\begin{equation}\label{shortfall}
+ \E\sum_{h\ \mathrm{forced}}(1-P_h)=C .
+\end{equation}
+These identities apply to the longer infimum even if no ordinary
+law attains it. We will also construct the two finite trees needed
+for Theorem~\ref{thm:half} directly.
+
+\subsection{From a label to a distribution of cutoffs}
+At an interior history write $\eta=1-\alpha$. Take
+$L\sim\Be(m,1)$ independent of the label and put
+\begin{equation}\label{variables}
+ W=P_h+(1-P_h)L,\qquad Q=P_h/W,\qquad
+ \nu(E)=\E[W\ind_{\{Q\in E\}}].
+\end{equation}
+The finite measure $\nu$ on $[0,1]$ gives the mass of each set
+of possible cutoffs on real draws. It has no atoms since
+$0<P_h<1$ almost surely and $L$ has a density. Directly,
+\begin{equation}\label{moments}
+ \int\dd\nu=1-\frac{\eta}{M},\qquad
+ \int x\dd\nu(x)=\alpha,\qquad
+ \int(1-x)\dd\nu(x)=\frac{m}{M}\eta .
+\end{equation}
+The missing mass $\eta/M$ can account for a pass without a draw.
+
+Let $s$ be the probability, given the virtual history alone, that
+the skip is still due. The simulator knows whether it is due.
+Initially $s=1$. Set
+\[
+ d=\min(s,\eta/M),\qquad u=s-d.
+\]
+Only the pending case can use a skip. When $s>0$ it does so with
+conditional probability $d/s$, before looking at a fresh offer.
+The skip counts as a virtual rejection. The pending case then
+has mass $u$ available for real observations.
+
+Choose any submeasure $\xi\le\nu$ of mass $u$. This is possible
+since $u\le 1-\eta/M$. Write $A=\int x\dd\xi(x)$. The following
+table gives joint probabilities conditional on the current
+virtual history. The first two columns consume one real draw.
+\begin{equation}\label{rows}
+\begin{array}{lccc}
+\toprule
+ & \text{Real take}&\text{Real pass}&\text{Simulated pass}\\
+\midrule
+\text{Skip due} & A & u-A & d\\
+\text{Skip used} & \alpha-A & 1-s-\alpha+A & 0\\
+\bottomrule
+\end{array}
+\end{equation}
+For a randomized realization, use $\xi$ for the real part of the
+first row. Use $\nu-\xi$ plus mass $\eta/M-d$ at cutoff zero for
+the second. Normalize each nonzero measure by its mass before
+sampling the cutoff. A zero row needs no rule. When $s<\eta/M$
+we call the operation \emph{clipping}. The extra mass then always
+passes. This describes an online policy realizing~\eqref{rows}.
+
+The virtual probabilities remain $\alpha,\eta$, and Bayes' rule
+gives the next two states
+\begin{equation}\label{next}
+ s_{\sg}=A/\alpha,\qquad s_{\rg}=(u-A)/\eta .
+\end{equation}
+Both updates use the same $s$. The rejection child counts the
+skip in the last column as completed. Every interior visit has
+at least two virtual positions left, so a real offer is available.
+At a boundary omit one position if necessary. Ignore offers
+after exhaustion. In a forced run take every real offer left,
+possibly leaving one slot empty.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[font=\small,>=Stealth,
+  state/.style={align=center,inner xsep=5pt,inner ysep=3pt},
+  act/.style={font=\small,inner sep=2pt,fill=white}]
+  \node[state] (start) at (.75,0) {$(2,2)$\\ $s=1$};
+  \node[state] (take) at (4, .88) {$(1,2)$\\ $s=1$};
+  \node[state] (pass) at (4,-.88) {$(2,1)$\\ $s=1/2$};
+  \node[state] (sr) at (8.4,.88) {$(1,1)$\\ $s=1/2$};
+  \node[state] (rs) at (8.4,-.88) {$(1,1)$\\ $s=1/3$};
+  \draw[->,navy] (start)--node[act] {$\sg$} (take);
+  \draw[->,rust,densely dashed] (start)--node[act] {$\rg$} (pass);
+  \draw[->,rust,densely dashed] (take)--node[act] {$\rg$} (sr);
+  \draw[->,navy] (pass)--node[act] {$\sg$} (rs);
+  \draw[black!60] (9.37,1.30)--(9.51,1.30)--(9.51,-1.30)--(9.37,-1.30);
+\end{tikzpicture}
+\caption{A take $\sg$ and a pass $\rg$ in either order leave
+one slot and one pass. The conditional probabilities of a pending
+skip differ. The example uses only the local update.}
+\label{fig:hist}
+\end{figure}
+
+\subsection{The beta split and the admissible class}
+The beta split of~\cite{all} puts the lowest values of $L$ into
+the pending row. In~\eqref{variables}, restrict the weighted law
+to $L\le z$ with $z$ chosen so that
+\begin{equation}\label{betaassignment}
+ A=\alpha z^m,\qquad u-A=\frac{m}{M}\eta z^M.
+\end{equation}
+The sum increases continuously from zero to $\nu([0,1])$.
+This is the original recurrence with state $y=Ms$.
+The \emph{sorted split} instead assigns the largest $Q$ to the
+pending row. Thus $\xi$ is the restriction of $\nu$ to a top
+interval of mass $u$.
+
+For example, take $k=M=2$ and $\alpha=1/4$ at every interior
+visit, simply to illustrate~\eqref{betaassignment}. At the root
+$z=1$. A skip has probability $3/8$, so on a real draw the
+conditional chance of selecting is $(1/4)/(5/8)=2/5$. A take
+leaves $s=1$ and a pass leaves $s=1/2$. Starting from $s=1/2$
+the next $z$ is $1/3$. The paths in Figure~\ref{fig:hist} therefore
+lead to skip probabilities, conditional on still owing one, of
+$3/4$ and $1$ respectively.
+
+We allow any splitting of~\eqref{variables} separately at each
+virtual history. A realization must satisfy~\eqref{rows} and the
+boundary convention above. Besides randomized cutoffs, one may
+use the conditional mean cutoff on each real row. This only
+increases coverage, by concavity of $x\mapsto\min(x,q)$.
+For upper bounds on the guarantee we even allow the split and
+the causal decisions within the real rows to depend on the
+shorter law, subject to these same joint probabilities.
+The virtual tree, including the label law at each history, is fixed.
+
+\section{Exact coverage}\label{sec:profile}
+
+Fix a choice of submeasures, independent of the reward law.
+Write $\zeta$ for the probability of reaching a forced run with a
+skip still pending. Equivalently, $\zeta$ is the expectation of
+$s$ at the beginning of that run, counting zero at exhaustion.
+The cost denoted by $Z$ in~\cite{all,reach} is $M\zeta$.
+Set
+\[
+ \delta=C/M-\zeta .
+\]
+A larger $\delta$ will improve every layer by the same proportion
+of its length.
+
+\begin{theorem}\label{thm:profile}
+Let $H$ be the coverage of the randomized realization.
+For $0\le q\le1$,
+\begin{equation}\label{exact}
+ H(q)=r B_n(q)+\delta q+R(q),
+\end{equation}
+where $R(q)=0$ for $q\le p$ and, for $q>p$,
+\begin{equation}\label{tail}
+ R(q)=nr\int_p^q(q-x)\bigl(1-(p/x)^N\bigr)
+                         f_{k,m}(x)\dd x .
+\end{equation}
+Here $f_{k,m}$ is the $\Be(k,m)$ density. The term $R$ is common
+to all allocations. If $\delta\ge0$, the guarantee of this
+realization is exactly $r+\delta/n$.
+\end{theorem}
+\begin{proof}
+First sample a live visit with probability proportional to its
+visit mass. By~\eqref{pool}, its label has the $\Be(k,M)$ law.
+Under this pooled probability law the variables $Q,W$ from
+\eqref{variables} are independent, with distributions
+$\Be(k,m)$ and $\Be(n,1)$. In fact, take independent unit-rate
+gamma variables $U,V,T$ of shapes $k,m,1$ and write
+\[
+ P=\frac{U}{U+V+T},\qquad L=\frac{V}{V+T}.
+\]
+Then $L$ is independent of $P$, while
+$Q=U/(U+V)$ is independent of $W=(U+V)/(U+V+T)$.
+Both assertions follow by changing variables from two gamma
+variables to their sum and the first one's fraction of that sum.
+Since $\E W=n/N$, equation~\eqref{beta} yields
+\begin{equation}\label{pooltarget}
+ \E\sum_{h\ \mathrm{live}}\min(P_h,qW_h)=r B_n(q).
+\end{equation}
+
+At an interior visit the randomized cutoffs contribute
+$\int\min(x,q)\dd\nu(x)$. The two submeasures add back to
+$\nu$ and the extra cutoff at zero contributes nothing. Hence
+this contribution equals the corresponding term on the left
+of~\eqref{pooltarget}.
+
+The forced run contributes $q(\E J-\zeta)$ in the shorter game.
+Its terms in~\eqref{pooltarget} sum in expectation to
+\[
+ q(\E J-C/M)-\E\sum_{h\ \mathrm{forced}}(qW_h-P_h)_+ ,
+\]
+because $\E(1-L)=1/M$ and~\eqref{shortfall} holds.
+Subtracting proves~\eqref{exact} with
+$R(q)=Nr\,\E[W(q-Q)_+\ind_{\{WQ>p\}}]$.
+Indeed, the forced labels are exactly those above $p$ under
+pooling. Given $Q=x>p$, the integral of $W$ over $W>p/x$
+is $n(1-(p/x)^N)/N$. This proves~\eqref{tail}.
+
+If $\delta\ge0$, use $B_n(q)\le nq$ in~\eqref{exact}. The ratio
+tends to $r+\delta/n$ as $q$ decreases to zero, since $R$
+vanishes there and $B_n'(0)=n$. Apply~\eqref{infrank}.
+\end{proof}
+
+For any law of mean $\mu$ the difference in expected rewards of
+two randomized realizations is exactly $\mu$ times the difference
+in their values of $\delta$, by integration over reward levels. The next two results
+explain why the small layers matter even for other realizations.
+
+\begin{corollary}\label{cor:stability}
+Suppose $\delta>0$. Let $\rho(F)$ denote the ratio for the
+randomized realization and set
+$D_F=\E\min(X_1,\ldots,X_{k+1})/\mu$ for independent draws from
+$F$. Then
+\begin{align}
+ \frac{(n-k)\delta}{n^2}D_F
+ &\le \rho(F)-\left(r+\frac{\delta}{n}\right) \notag\\
+ &\le \frac1k\left(\frac{\delta}{n}\binom{n}{k+1}
+          +\frac{mC}{M p^k}\right)D_F .\label{stable}
+\end{align}
+No eligible law attains the infimum. A sequence of laws approaches
+it if and only if $D_F$ tends to zero.
+\end{corollary}
+\begin{proof}
+For $Y\sim\Bin(n,q)$,
+\[
+ (n-k)q^{k+1}\le nq-B_n(q)=\E(Y-k)_+
+                      \le \binom{n}{k+1} q^{k+1}.
+\]
+Indeed, for $j>k$ the quotient $\binom{j}{k+1}/(j-k)$ increases
+from $1$ to $\binom{n}{k+1}/(n-k)$, and
+$\E\binom{Y}{k+1}=\binom{n}{k+1}q^{k+1}$.
+By convexity, $R(q)\le qR(1)$, and the representation in the
+proof gives $R(1)=mC/M$. As $R$ vanishes up to $p$, it is
+bounded above by $mC q^{k+1}/(M p^k)$.
+
+Subtracting $(r+\delta/n)B_n(q)$ in~\eqref{exact} leaves
+$(\delta/n)(nq-B_n(q))+R(q)$. Integrate with $q=\Prob(X>a)$.
+The integral of $q^{k+1}$ is $\mu D_F$, and
+$k\mu\le P_{k,n}(F)\le n\mu$. This proves~\eqref{stable}.
+Every eligible law gives positive probability to exceeding some
+positive level, so $D_F>0$.
+\end{proof}
+
+\begin{proposition}\label{prop:live}
+For a fixed split let $\mathcal L$ be the expected number of real
+draws made while a slot remains. Then
+\begin{equation}\label{livecount}
+ \mathcal L=nr+\delta+
+     \E\sum_{h\ \mathrm{interior}}(\eta_h/M-s_h)_+ .
+\end{equation}
+If there is no clipping and $\delta\ge0$, the best possible
+guarantee with the given rows is $r+\delta/n$. The randomized and
+conditional mean cutoffs both attain it.
+\end{proposition}
+\begin{proof}
+Start with $Nr$ live positions, remove the simulated passes and
+subtract $\zeta$ for a possible missing forced selection.
+The expected number of interior passes in the longer tree is
+$Nr-k$. Thus the expected number of simulated passes equals
+$(Nr-k)/M$ less the sum in~\eqref{livecount}. Simplifying gives
+the identity.
+
+For a Bernoulli law with success probability $q$, the decision
+to request the next real offer while a slot remains precedes its
+observation. Hence the expected number of successes seen while
+live is $q\mathcal L$. The reward cannot exceed this count.
+Divide by $B_n(q)$ and let $q$ tend to zero. In the absence of
+clipping this gives the upper bound $r+\delta/n$, even for
+law-dependent choices within the rows. Theorem~\ref{thm:profile}
+and concavity give the matching lower bound.
+\end{proof}
+
+\section{Sorting the pending row}\label{sec:sort}
+
+For any finite atomless measure $\nu$ on $[0,1]$ and required
+mass $u$, choose $t$ with $\nu([t,1])=u$ and write
+$\xi_*=\nu|_{[t,1]}$. If $\xi'$ is any submeasure of $\nu$,
+possibly of a different mass, then
+\begin{equation}\label{exchange}
+ \int x\dd(\xi'-\xi_*)\le t\int\dd(\xi'-\xi_*).
+\end{equation}
+Indeed, $(x-t)\dd(\xi'-\xi_*)$ is nonpositive on both sides of
+$t$. For equal masses, $\xi_*$ uniquely maximizes the first
+moment, up to null sets. Equality in~\eqref{exchange} requires
+agreement off $t$, and $\nu$ has no atom there.
+
+\begin{theorem}\label{thm:last}
+At a positive-probability visit with $j=b=1$ and
+$\eta/M<s<1$, changing the beta split to the sorted split
+strictly decreases $\zeta$. Such a visit always exists for
+the beta split. In particular, Theorem~\ref{intro} holds.
+\end{theorem}
+\begin{proof}
+At this visit the expected loss conditional on reaching the
+history is simply $\eta s_{\rg}=u-A$. A take fills the last
+slot and a pass leaves one forced selection. Sorting maximizes
+$A$ by~\eqref{exchange}.
+
+To see strictness, the beta split uses $0<z<1$ in
+\eqref{betaassignment}. If it were optimal, the events
+$\{L\le z\}$ and $\{Q\ge t\}$ would agree up to null sets,
+since $W>0$ almost surely. But $0<t<1$, and the second event is
+\begin{equation}\label{curve}
+ L\le \min\left(1,\frac{1-t}{t}\frac{P_h}{1-P_h}\right).
+\end{equation}
+The independent variable $L$ has positive density on $(0,1)$.
+Thus the right side would have to equal $z$ for almost every
+label. This would force a constant label, contradicting
+atomlessness. See Figure~\ref{fig:swap}.
+
+For existence follow $k-1$ selections by $M-1$ rejections.
+Every step has positive probability. Until the first rejection
+$s=1$, and just after it $s=m/M$. At any later beta split with
+$s\ge\eta/M$, equations~\eqref{betaassignment} and~\eqref{next}
+give
+\[
+ s=\alpha z^m+\frac{\eta}{M}(1+mz^M),\qquad
+ s_{\rg}=\frac mM z^M\ge s-\frac1M .
+\]
+The inequality follows from $Mz^m\le1+mz^M$, by convexity or
+differentiation. Thus there is no clipping on the specified path
+and it reaches $(1,1)$ with $1/M\le s\le m/M$. This suffices
+because $\eta<1$. Multiplying the strict increase of $A$ by
+the visit probability gives the decrease in $\zeta$.
+Equation~\eqref{exact} proves the reward assertion.
+\end{proof}
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,>=Stealth]
+  \begin{scope}
+  \clip (0,0) rectangle (8.96,3.92);
+  \fill[navy!13] (0,0) rectangle (8.96,1.975);
+  \fill[rust!20] (0,1.975) --
+    plot[domain=.34231553:.39234843,samples=40]
+     ({96*(\x-.34231553)},{14*(.745016*\x/(1-\x)-.34)})
+     --cycle;
+  \fill[navy!32] (4.80,1.975) --
+    plot[domain=.39234843:.43561591,samples=40]
+     ({96*(\x-.34231553)},{14*(.745016*\x/(1-\x)-.34)})
+     --(8.96,1.975)--cycle;
+  \draw[navy,thick] plot[domain=.34231553:.43561591,samples=65]
+     ({96*(\x-.34231553)},{14*(.745016*\x/(1-\x)-.34)});
+  \draw[rust,thick,dashed] (0,1.975)--(8.96,1.975);
+  \end{scope}
+  \draw[->] (0,0)--(9.32,0) node[right] {$P_h$};
+  \draw[->] (0,0)--(0,4.16) node[above] {$L$};
+  \foreach \val in {.36,.38,.40,.42}
+    \draw ({96*(\val-.34231553)},.055)--++(0,-.11) node[below] {$0\val$};
+  \foreach \val in {.36,.42,.48,.54,.60}
+    \draw (.055,{14*(\val-.34)})--++(-.11,0) node[left] {$0\val$};
+  \node[align=center] at (3.8,3.26) {Completed row};
+  \node[align=center] at (5.38,.64) {Pending row};
+  \draw[->,rust] (1.32,2.69) node[above] {Remove}--(1.32,1.66);
+  \draw[->,navy] (7.80,1.20) node[below] {Add}--(7.80,2.44);
+\end{tikzpicture}
+\caption{Redistribution at the history $\sg\rg\rg$ in the
+five-draw example. A point enters the pending row if it lies
+below the boundary. The beta split uses the dashed horizontal
+line at $L\simeq0.48104$. Sorting uses the solid curve
+\eqref{curve} with $t\simeq0.57306$. The weight $W$ makes the probability masses of the two
+wedges equal. Their geometric areas can differ. Only the central range of $L$ is shown.}
+\label{fig:swap}
+\end{figure}
+
+\subsection{What changes if we average each cutoff?}
+The pointwise improvement in Theorem~\ref{intro} is specific to
+the randomized realization. The conditional mean rule can improve
+its worst-case guarantee while losing on a particular law.
+
+\begin{proposition}\label{prop:means}
+At the visit of Theorem~\ref{thm:last} let $\Delta>0$ be the
+increase in $A$ from sorting. Take a Bernoulli law with success
+probability $q_0=\alpha/(1-\eta/M)$. Conditional on this visit,
+sorting changes expected reward by $q_0\Delta$ for the randomized
+rules and by $-(1-q_0)\Delta$ for the conditional mean rules.
+\end{proposition}
+\begin{proof}
+On the real part of the two rows the conditional mean cutoffs
+are $A/u$ and $(\alpha-A)/(1-s)$. Their weighted mean is $q_0$,
+which lies in $(0,1)$. Before sorting the first cutoff is
+\[
+ \frac{\alpha}{\alpha+(m/M)\eta z}>q_0
+\]
+by~\eqref{betaassignment} and $z<1$. Hence the second cutoff
+is below $q_0$. Sorting moves both farther from $q_0$.
+At any success probability $q$ the immediate expected reward
+for the mean rule is
+\[
+ I_q(A)=\min(A,uq)+\min(\alpha-A,(1-s)q).
+\]
+At $q=q_0$ the first minimum stays fixed and the second decreases
+by $\Delta$. The randomized rule has unchanged immediate coverage
+since both parts of $\nu$ are still used. Both rules gain
+$q_0\Delta$ at the forced boundary, proving the claim.
+\end{proof}
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=25cm,y=2.6cm,font=\small,>=Stealth]
+  \draw[->] (.38,-.71)--(.38,.91) node[above] {$D(q)/\Delta$};
+  \draw[->] (.38,0)--(.763,0) node[right] {$q$};
+  \foreach \x in {.4,.5,.6,.7}
+    \draw (\x,.022)--(\x,-.022) node[below] {$0\x$};
+  \foreach \y/\labeltext in {-.5/-0.5,0/0,.5/0.5}
+    \draw (.378,\y)--(.382,\y) node[left=3pt] {$\labeltext$};
+  \draw[black!50,dotted] (.487922,-.512078)--(.487922,.487922);
+  \draw[navy,thick] (.38,.38)--(.451033,.451033)--(.451776,-.548224)
+      --(.664515,-.335485)--(.668147,.668147)--(.75,.75);
+  \draw[rust,dashed,thick] (.451033,.451033)--(.668147,.668147);
+  \fill[rust] (.487922,.487922) circle (1.8pt);
+  \fill[navy] (.487922,-.512078) circle (1.8pt);
+  \node[above left,inner sep=2pt] at (.487922,.03) {$q_0$};
+  \node[above,rust] at (.563,.68) {Randomized cutoffs};
+  \node[below,navy] at (.593,-.50) {Conditional means};
+\end{tikzpicture}
+\caption{Change $D(q)$ in conditional reward at $\sg\rg\rg$
+on a Bernoulli law. The dashed segment continues the line $q$ where the
+rules differ. The solid line is $q+[I_q(A+\Delta)-I_q(A)]/\Delta$.
+The curves agree outside the interval between the first and
+last breakpoints. The four breakpoints are approximately
+$0.45103,0.45178,0.66451,0.66815$. The dots show
+the opposite signs at $q_0\simeq0.48792$.}
+\label{fig:means}
+\end{figure}
+
+In the five-draw example the three histories with one slot and
+one pass left use the same label interval. They therefore have
+the same $q_0$. Passing from the beta split to sorting at just
+these visits lowers the conditional mean rule's reward for this
+single law, even though $\gl>\gb$. Figure~\ref{fig:means} plots
+the effect at one of the three histories.
+
+\subsection{Certifying a whole tree}
+Given a history and state $s$, let $\phi(s)$ be the least
+probability of reaching a forced run with the skip pending.
+Thus $\phi(s)=0$ at exhaustion and $\phi(s)=s$ at the forced
+boundary. The two child functions give the recursion
+\begin{equation}\label{bell}
+ \phi(s)=\min_{\substack{0\le\xi\le\nu\\ \int\dd\xi=u}}
+ \left\{\alpha\phi_{\sg}(A/\alpha)
+       +\eta\phi_{\rg}((u-A)/\eta)\right\},\qquad
+ u=(s-\eta/M)_+ .
+\end{equation}
+Separate continuations may be used after the virtual decision.
+The constraint on their arguments is precisely~\eqref{next}.
+
+\begin{lemma}\label{lip}
+The minimum in~\eqref{bell} exists. The function $\phi$ is convex,
+nondecreasing, $1$-Lipschitz, and $\phi(0)=0$.
+\end{lemma}
+\begin{proof}
+Induct from the boundary functions. At fixed $u$, the possible
+first moments form a closed interval. Its endpoints are attained
+by taking the bottom and top $u$ units of mass, and mixtures
+give every intermediate value. The child functions are continuous.
+Convexity as a function of $u$ follows by mixing minimizing
+submeasures at two masses and applying convexity in both children.
+
+Removing mass decreases both unnormalized child arguments weakly.
+Adding mass $\varepsilon$ increases their sum by $\varepsilon$.
+By the induction hypothesis the cost is therefore nondecreasing
+in $u$ and increases by at most $\varepsilon$ for this addition.
+Composition with $(s-\eta/M)_+$ preserves all three properties.
+At zero both children receive state zero.
+\end{proof}
+
+In particular, sorting is optimal whenever $j=1$ or $b=1$,
+given optimal continuations. In the first case the selection
+child has zero cost. In the second case the rejection child
+has cost $s_{\rg}$, and the Lipschitz bound on the selection
+child makes the objective nonincreasing in $A$.
+
+A supporting slope of $\phi$ at $s$ is a number $g$ such that
+$\phi(s')\ge\phi(s)+g(s'-s)$ for every $0\le s'\le1$.
+
+\begin{proposition}\label{prop:support}
+Suppose $s\ge\eta/M$ and the top interval $[t,1]$ is assigned
+to the pending row. Suppose also that the children are optimal
+at the resulting two states, with supporting slopes $a,b'$,
+respectively, satisfying $0\le a\le b'\le1$. Then this split
+is optimal, and the parent has supporting slope
+\begin{equation}\label{price}
+ g=ta+(1-t)b'.
+\end{equation}
+\end{proposition}
+\begin{proof}
+For any assignment at $s'$, write $u',A'$ for its two moments.
+The increase over the proposed cost is bounded below by
+\[
+ a(A'-A)+b'\{u'-u-(A'-A)\}
+ \ \ge\ g(u'-u)\ \ge\ g(s'-s).
+\]
+The first inequality uses~\eqref{exchange} and the sign
+$a-b'\le0$. The second allows for clipping at $s'$.
+Taking $s'=s$ proves optimality. Minimizing at each other
+$s'$ proves the support assertion.
+\end{proof}
+
+At a clipped visit the minimum is zero, with supporting slope
+zero. Proposition~\ref{prop:support} gives a sufficient test
+in the other cases. We do not assume that its slope ordering
+holds on every tree.
+
+\section{Two adjacent values from a small system}\label{sec:values}
+
+We now construct the longer tree used in Theorem~\ref{thm:half}.
+The calculation for four draws supplies an independent comparison
+point. We give the equations and the numerical proof together
+so that neither optimum needs to be taken from a table.
+
+\subsection{An interval for each decision}
+In this section $k=2$, $N\in\{4,5\}$ and $M=N-2$.
+Order the $l=2M$ interior cells as $c_i=(j_i,b_i)$, according
+to Table~\ref{tab:data}. A cell can be reached by different
+histories. As in Figure~\ref{fig:labels}, assign it the interval $(x_{i-1},x_i)$ of the
+$\Be(2,M)$ distribution, with
+$0=x_0<x_1<\cdots<x_l=p<1$. Write
+\begin{align*}
+ F(x)&=1-(1+Mx)(1-x)^M,\\
+ G(x)&=\frac{2}{N}\left[1-
+ \left(1+Mx+\binom{M+1}{2}x^2\right)(1-x)^M\right].
+\end{align*}
+Here $F$ denotes the label distribution function, and $G$ its
+first moment up to $x$. For the interval of a cell set
+\begin{equation}\label{mom}
+\begin{aligned}
+ L_{c_i}&=F(x_i)-F(x_{i-1}),\\
+ A_{c_i}&=G(x_i)-G(x_{i-1}),\qquad
+ R_{c_i}=L_{c_i}-A_{c_i}.
+\end{aligned}
+\end{equation}
+Use zero for missing incoming terms. The flow equations are
+\begin{align}
+ L_{j,b}&=A_{j+1,b}+R_{j,b+1}
+        &&\bigl((j,b)\ne(2,M)\ \text{interior}\bigr),\label{flow}\\
+ 1-F(p)&=R_{1,1}+2R_{2,1} .\label{endflow}
+\end{align}
+The last equation counts one or two forced selections after
+the final pass.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=10.6cm,y=1.48cm,font=\footnotesize]
+  \begin{scope}
+    \clip (0,0)--plot[domain=0:1,samples=110] (\x,{12*\x*(1-\x)^2})--(1,0)--cycle;
+    \foreach \a/\b/\shade in {0/.110012/12,.110012/.211760/25,
+      .211760/.342316/12,.342316/.435616/25,.435616/.541579/12,
+      .541579/.608267/25}
+      \fill[navy!\shade] (\a,0) rectangle (\b,1.9);
+    \fill[rust!14] (.608267,0) rectangle (1,1.9);
+    \foreach \x in {.110012,.211760,.342316,.435616,.541579}
+       \draw[navy!65] (\x,0)--(\x,1.9);
+  \end{scope}
+  \draw[navy,thick] plot[domain=0:1,samples=110] (\x,{12*\x*(1-\x)^2});
+  \draw[->] (0,0)--(1.025,0);
+  \foreach \x/\j/\b in {.055/1/3,.161/1/2,.277/2/3,.389/1/1,.489/2/2,.575/2/1}
+    \node[below,inner xsep=0pt] at (\x,0) {$(\j,\b)$};
+  \foreach \x in {.071880,.164243,.278275,.388461,.486859,.573825}
+    \fill[navy] (\x,.065) circle (1.5pt);
+  \draw[rust,dashed] (.608267,-.035)--(.608267,1.6);
+  \node[above right,rust] at (.608267,1.48) {$p\simeq0.60827$};
+  \node[below] at (.804,0) {Forced selections};
+  \node[above] at (.329,1.82) {$12x(1-x)^2$};
+\end{tikzpicture}
+\caption{The five-draw label distribution. Each interval feeds
+one cell $(j,b)$. Its conditional mean, marked by a dot, is
+the selection probability. All labels to the right of $p$
+belong to the forced run.}
+\label{fig:labels}
+\end{figure}
+
+For upper bounds we also solve for positive numbers
+$\lambda_0,\ldots,\lambda_l$. Define
+\[
+ H_{c_i}=\lambda_0+\sum_{h=1}^{i-1}\lambda_h x_h,\qquad
+ Y_{j,b}=j+\sum_{a=1}^b H_{j,a}\quad(j\ge1),\qquad Y_{0,b}=0 .
+\]
+The remaining equations are
+\begin{equation}\label{prices}
+ \lambda_0+\sum_{h=1}^l\lambda_h x_h=1,\qquad
+ \sum_{h=i}^l\lambda_h=Y_{j_i,b_i-1}-Y_{j_i-1,b_i}
+ \quad(1\le i\le l).
+\end{equation}
+
+\begin{proposition}\label{prop:price}
+An ordered solution of~\eqref{flow}--\eqref{prices} with positive
+$\lambda_h$ gives the exact value
+\begin{equation}\label{r}
+ v_{2,N}=\frac1{N L_{2,M}} .
+\end{equation}
+Taking $\alpha=A_{j,b}/L_{j,b}$ at every visit to $(j,b)$ gives
+a calibrated longer tree. Its conditional label law at that cell
+is the beta law restricted to the indicated interval and normalized.
+\end{proposition}
+\begin{proof}
+Write $\Lambda=1/L_{2,M}$. By~\eqref{flow} the visit masses are
+$\Lambda L_{j,b}$ and by~\eqref{endflow} the expected number of forced
+visits is $\Lambda(1-F(p))$. Give each forced visit the conditional
+label law above $p$. The pooled measure is then $\Lambda\,\Be(2,M)$.
+The interior cutoffs are the means of their labels and forced
+cutoffs equal one. Concavity of $\min(x,q)$ in $x$ and
+\eqref{beta} give coverage at least $(\Lambda/N)B_N(q)$ everywhere.
+At $q=x_i$ there is equality, since no label interval straddles
+that point. There are $\Lambda$ live visits in expectation.
+
+For the converse, use a bounded random variable with decreasing
+quantile
+\[
+ h(z)=\sum_{i=1}^l\lambda_i\ind_{\{z\le x_i\}},\qquad 0<z<1,
+\]
+and a credit $\lambda_0$ at each live visit. Give the prophet
+total credit $N\lambda_0$. In this extended problem the value
+at $(j,0)$ is $j$ by the mean equation. Given the continuation
+values, the best return at $c_i=(j,b)$ is the maximum over
+$0\le z\le1$ of
+\[
+ \lambda_0+\sum_{h=1}^l\lambda_h\min(z,x_h)
+       +zY_{j-1,b}+(1-z)Y_{j,b-1}.
+\]
+Indeed, among actions of probability $z$, the upper fraction $z$
+maximizes the current reward. The expression is concave and has
+zero slope on $(x_{i-1},x_i)$ by~\eqref{prices}.
+Its maximum is $H_{j,b}+Y_{j,b-1}=Y_{j,b}$.
+The proposed cutoff lies in this interval, proving optimality
+by induction. Equality at the $x_i$ and the live count $\Lambda$ give
+ratio $\Lambda/N$, including the credit.
+
+Finally replace each ordinary draw independently, with probability
+$\varepsilon$, by $\lambda_0/\varepsilon$. For a bounded
+continuation price $z$ the expected positive part above $z$
+converges to $\lambda_0+\E(h(U)-z)_+$. The prices stay bounded
+by the expected total of the remaining offers. The online values
+therefore converge to the extended ones by backward induction.
+The prophet obtains limiting credit $N\lambda_0$ since two or
+more replacements have expected contribution $O(\varepsilon)$.
+The bounded part converges by conditioning on no replacements.
+This proves the upper bound with ordinary laws.
+\end{proof}
+
+\begin{table}[tbp]
+\caption{Centers for the two systems. Divide all entries in the
+last two columns by $10^9$. The row $i=0$ gives the credit.
+A cell lists slots first, then passes.}
+\label{tab:data}
+\centering
+\begin{tabular}{cccrr}
+\toprule
+$N$ & $i$ & $c_i$ & $10^9 x_i$ & $10^9\lambda_i$\\
+\midrule
+4 & 0 & & 0 & 292757324\\
+ & 1 & $(1,2)$ & 228508935 & 379469495\\
+ & 2 & $(1,1)$ & 388145069 & 91930011\\
+ & 3 & $(2,2)$ & 574338977 & 287539483\\
+ & 4 & $(2,1)$ & 676361901 & 620530505\\
+\midrule
+5 & 0 & & 0 & 294101965\\
+ & 1 & $(1,3)$ & 110012158 & 330456161\\
+ & 2 & $(1,2)$ & 211760038 & 355023547\\
+ & 3 & $(2,3)$ & 342315532 & 76955465\\
+ & 4 & $(1,1)$ & 435615905 & 107943476\\
+ & 5 & $(2,2)$ & 541578840 & 324035535\\
+ & 6 & $(2,1)$ & 608266791 & 568020988\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Existence and rational enclosures}
+Write $f$ for the vector of left sides minus right sides in
+\eqref{flow}--\eqref{prices}, in the variables
+$(x_1,\ldots,x_l,\lambda_0,\ldots,\lambda_l)$. Let $c$ be
+the center in Table~\ref{tab:data}, $\rho=10^{-9}$, and
+$B=Df(c)^{-1}$. Use the maximum norm and its induced matrix norm.
+The exact rational calculations in \texttt{anc/check.py} give
+\begin{equation}\label{checks}
+\begin{array}{crr}
+\toprule
+ N&\|B\|_\infty&10^{12}\|B f(c)\|_\infty\\
+\midrule
+ 4&<7&<491\\
+ 5&<14&<497\\
+\bottomrule
+\end{array}
+\end{equation}
+For clarity, each coordinate polynomial has degree at most five.
+If $D_j(a)=f(c+a e_j)-f(c-a e_j)$, its derivative column is
+$(45D_j(1)-9D_j(2)+D_j(3))/60$. The program computes the inverse
+by elimination and checks the matrix product against the identity.
+
+On the unit cube, $Df$ is Lipschitz with constant $256$.
+Indeed $|F''|\le24$, $|G''|\le36$ and $|(F-G)''|\le36$ by
+differentiation. A flow equation uses at most six endpoint terms,
+and the terminal equation costs at most $24+6\cdot36=240$.
+The price equations use at most five sums $H_{j,b}$, each
+containing at most six bilinear terms, with a cost of two per
+term. The mean equation satisfies the same bound.
+
+It follows that $T(z)=z-B f(z)$ has Lipschitz constant at most
+$\theta=256\rho\|B\|_\infty<4\cdot10^{-6}$ on the closed
+$\rho$-ball at $c$. The ball lies in the unit cube and preserves
+strict order and positivity. By~\eqref{checks},
+$\|T(c)-c\|_\infty+\theta\rho<\rho$. The contraction theorem
+gives a solution within $\theta\rho$ of $T(c)$.
+Substitution into~\eqref{r} with outward rounding proves
+\eqref{two-values}.
+
+\subsection{An independent check}
+We can also work directly with policies and ordinary laws.
+The program \texttt{anc/brackets.py} uses rational cutoffs with
+denominator $10^{12}$. Between successive cutoffs the policy
+coverage is affine. Since $B_N$ is concave by~\eqref{beta}, a
+tangent to $B_N$ bounds it above. Comparing the affine functions
+at both endpoints proves the required lower bounds, including
+at arbitrarily small layers.
+
+For each upper bound the program uses an ordinary law with a
+replacement probability of $10^{-16}$. It computes
+\[
+ V_{j,t}=\E\max\{V_{j,t-1},X+V_{j-1,t-1}\},
+ \qquad V_{0,t}=V_{j,0}=0,
+\]
+and sums the top two rewards over all ordered samples. There are
+$6^4=1296$ samples at four draws and $8^5=32768$ at five.
+This check gives both brackets in~\eqref{two-values} with
+weak left inequalities and strict right inequalities.
+
+\section{Why the best split falls short of ninety percent}\label{sec:opt}
+
+Fix $N=5$ and the second tree in Table~\ref{tab:data}. Denote
+an interval of labels by $(a,b)$, write $\omega=F(b)-F(a)$, and set
+$\alpha=(G(b)-G(a))/\omega$. We use $A_t,R_t$ for the masses of
+real takes and passes in the pending row when we assign $Q\ge t$.
+
+\subsection{Evaluating a cut}
+For $0<t\le1$ put
+\[
+ d_t=(1-t)/t,\qquad h=\min(b,\max(a,t)),\qquad
+ J(h)=\frac{12}{5}(h^5-a^5).
+\]
+Conditional on a label $x$, the admissible multipliers in
+\eqref{curve} are bounded by $d_t x/(1-x)$ for $x<t$ and by
+one for $x\ge t$. The label density on $(a,b)$ is
+$12x(1-x)^2/\omega$ and the multiplier density is $2L$. Integration
+gives
+\begin{align}
+ \omega A_t&=d_t^2 J(h)+G(b)-G(h),\label{eval}\\
+ \omega R_t&=\tfrac23\{d_t^3 J(h)+(F-G)(b)-(F-G)(h)\}.\notag
+\end{align}
+At $t=0$ the two masses are $\alpha$ and $2\eta/3$.
+For a prescribed $u$ we solve $A_t+R_t=u$ by monotonicity.
+The beta split instead uses $\alpha z^2+(2\eta/3)z^3=u$.
+
+The mathematics of Figure~\ref{fig:swap} can now be seen in
+one row. With the beta split up to $\sg\rg\rg$ we get
+$s\simeq0.339119$ and $u\simeq0.135272$.
+The original horizontal cut is at $z\simeq0.481042$.
+Sorting the same mass by $Q$ raises $A$ from about $0.089890$
+to $0.090382$. That difference is exactly the reduction in
+the conditional loss at this history.
+
+\subsection{Ruling out clipping}
+To prove an upper bound over the whole class we must control
+the last term of~\eqref{livecount} for \emph{every} split.
+It is not enough to check the proposed optimizer.
+
+For each history compute the smallest possible incoming $s$.
+Start at one. If the incoming minimum gives $u$, then the least
+possible state in the rejection child is $R_t/\eta$, where the
+top interval has mass $u$. The least possible state in the
+selection child is $1-A_{t'}/\alpha$, where the top interval
+has mass $\nu([0,1])-u$. The latter follows by assigning the
+bottom interval of mass $u$ to the pending row. Both minima are
+nondecreasing in $u$ by nesting. This proves the recursion by
+induction. The two minima need not be attained by the same split.
+
+\begin{table}[tbp]
+\caption{All nine interior histories for the five-draw rule.
+The second column bounds $s-\eta/3$ from below over every split.
+The remaining columns concern the sorted rule only. Each nonexact
+entry is rounded down with error less than $10^{-6}$.}
+\label{tab:support}
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+History & Lower bound & Cut $t$ & Take slope & Pass slope\\
+\midrule
+Empty    & $0.759424$ & $0$ & $0.337034$ & $0.427071$\\
+$\sg$    & $0.690626$ & $0$ & $0$ & $0.337034$\\
+$\rg$    & $0.495619$ & $0.545336$ & $0.328278$ & $0.545567$\\
+$\sg\rg$ & $0.388080$ & $0.204341$ & $0$ & $0.423591$\\
+$\rg\sg$ & $0.255369$ & $0.206596$ & $0$ & $0.413759$\\
+$\rg\rg$ & $0.202995$ & $0.719476$ & $0.368383$ & $1$\\
+$\sg\rg\rg$ & $0.131022$ & $0.576408$ & $0$ & $1$\\
+$\rg\sg\rg$ & $0.006679$ & $0.586240$ & $0$ & $1$\\
+$\rg\rg\sg$ & $0.001973$ & $0.631616$ & $0$ & $1$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:half}]
+Table~\ref{tab:support} gives $s-\eta/3>1/600$ throughout.
+Thus every admissible split avoids clipping. For the sorted
+assignment, the terminal slopes are zero at exhaustion and one
+at a forced run. Starting from these slopes, the last two columns
+verify the order required in Proposition~\ref{prop:support}.
+Equation~\eqref{price} gives the parent slopes. The sorted
+assignment therefore minimizes $\zeta$ on the full tree.
+
+Starting from the terminal costs $0$ and $s$, average the two
+child costs with weights $\alpha,\eta$. Using \eqref{next} and
+\eqref{eval} or \eqref{betaassignment}, as applicable, gives
+\begin{equation}\label{losses}
+\begin{array}{lc}
+\toprule
+ &\text{Enclosure of }\zeta\\
+\midrule
+\text{Beta split} &[0.0421849833,0.0421849834]\\
+\text{Sort at }(1,1) &[0.0418943168,0.0418943169]\\
+\text{Sort throughout} &[0.0405946355,0.0405946356]\\
+\bottomrule
+\end{array}
+\end{equation}
+Each cost is below $C/3$. The guarantees in Table~\ref{tab:gain}
+follow from Proposition~\ref{prop:live} by using the unrounded
+enclosures in $r+(C/3-\zeta)/4$. Even if the allocation varies
+with the shorter law, the minimum cost gives a common upper bound
+on the expected number of live draws. The Bernoulli argument
+in the proposition therefore bounds the guarantee of every such
+realization. The sorted rule attains it. Finally the midpoint
+lies between $0.8993652126$ and $0.8993652127$, proving
+\eqref{half}.
+\end{proof}
+
+\subsection{Verification of the finite calculation}
+The file \texttt{anc/check.py} uses rational arithmetic and
+rounds interval endpoints outwards to multiples of $10^{-32}$.
+For each cut it separately brackets the smallest and largest
+possible roots by $58$ bisections on $[0,1]$. For an increasing
+residual it verifies that its upper enclosure at the left
+endpoint is negative and its lower enclosure at the right
+endpoint is positive. When $s=1$, equations~\eqref{moments}
+and~\eqref{next} give the children $1,2/3$ directly.
+The file checks the slope inequalities before comparing the
+guarantees.
+
+We give a second calculation because both the order of the two
+continuations and the direction of a rounding error matter.
+The file \texttt{anc/dual.py} uses rational trial cuts. It checks
+that the cell order and six contact centers agree with those in
+\texttt{anc/check.py}. Its numerical inputs are the enclosures
+of radius $10^{-12}$ at those centers and the two independent
+value brackets from Section~\ref{sec:values}.
+
+First, integrate in the variable $Q$ instead of $P_h$.
+Independence under the pooled law gives the following density
+of $\nu$ on $0<x<1$ at a cell with label interval $(a,b)$.
+\begin{equation}\label{dual-density}
+ \frac{24x(1-x)}{5\omega}
+ \left[\min(1,b/x)^5-\min(1,a/x)^5\right].
+\end{equation}
+Indeed the conditioning event is $a<WQ<b$, and $W$ has
+density $4w^3$ before weighting by $w$. The integrals for
+$A_t,R_t$ are now integrals of powers, with a change of formula
+only at $a,b$. For a beta decision its two row masses can
+equivalently be computed by using the constant $\alpha$ in
+place of $P_h$ in~\eqref{variables}, since both depend only
+on its mean. This substitution is used only for the transition.
+
+Write $K(t)=\int(x-t)_+\dd\nu(x)$. For all allocations,
+\[
+ A\ge t u-\int(t-x)_+\dd\nu(x),\qquad
+ u-A\ge (1-t)u-K(t).
+\]
+Separate trial cuts in these two inequalities give the independent
+lower bound $s-\eta/3>0.001973$ throughout. Next, suppose the
+child costs are bounded below by the lines $a_i s+b_i$ for
+$i=1,2$, with $0\le a_1\le a_2$. For any trial cut $t$ set
+$g=t a_1+(1-t)a_2$. The parent cost has the lower bound
+\begin{equation}\label{dual-line}
+ g(s-\eta/3)+\alpha b_1+\eta b_2-(a_2-a_1)K(t).
+\end{equation}
+This follows from $A\le tu+K(t)$ and $u\ge s-\eta/3$.
+The formula holds for a prescribed beta decision using its
+constant-label transition as well.
+
+For the opposite bound, take a trial top interval of mass $v$.
+Changing it to the correct mass $u$ costs at most $(u-v)_+$
+above the trial continuation cost. Indeed the selected sets
+are nested, so both child masses change in the same direction
+and their changes sum to $u-v$. The fixed top-interval recursion
+is nondecreasing and $1$-Lipschitz by this same argument from
+the leaves, including for the constant-label transition.
+The resulting bounds, obtained without solving for any exact
+cut, are
+\begin{align*}
+ 10^9\gb &\in[899328677,899328679],\\
+ 10^9\gl &\in[899401344,899401345],\\
+ 10^9\gs &\in[899726264,899726266].
+\end{align*}
+These bounds suffice to verify
+the midpoint comparison and the strict upper bound $0.9$.
+
+\section{Scope of the comparison}\label{sec:scope}
+
+The proof compares worst-case guarantees in two ways. For
+Theorem~\ref{thm:half} we bounded each infimum separately.
+For the general horizon problem a uniform argument can instead
+start at the longer infimum. For every shorter law of mean $\mu$,
+integrating~\eqref{exact} gives
+\begin{equation}\label{transfer}
+ M V_{k,n}(F)\ge MrP_{k,n}(F)+\mu(C-Z).
+\end{equation}
+The longer tree and the split can be fixed before specifying $F$.
+Where $C-Z>0$, the bound $P_{k,n}(F)\le n\mu$ leaves a common
+margin $(C-Z)/(Mn)$ after taking the infimum.
+
+For reference, the general computer-assisted theorem
+\cite[Theorem 1.1]{reach} is
+\begin{equation}\label{all}
+ v_{k,n}-v_{k,n+1}>
+ \frac{1}{400n}\sqrt{\frac{k}{(n+1)(n+1-k)}}
+ \qquad (1\le k\le n).
+\end{equation}
+Here is how the pieces of that proof fit~\eqref{transfer}.
+Put $D=\sqrt{kM/N}$. Sections 3 and 4 of~\cite{reach} treat
+$k\le4$, $M\le12$, $k\ge44M$ or $D\ge73$, including the case
+$M=1$ where the construction here is unnecessary. In the remaining
+range Section 6 treats $M\le3000$ and also $k\le15$ with
+$M\le6000$. Section 7 treats the rest. Those two sections
+use bounds on $21\,118$ rectangles and $58$ regions to give
+$C-Z>D/400$ for the beta split. Substitution in~\eqref{transfer}
+gives~\eqref{all}. Theorem~\ref{thm:half} does not use these estimates.
+
+\subsection{An example of the general bound}
+Take five slots and compare $21$ draws with $22$. Here
+$M=17$ and $D=\sqrt{85/22}$. Put $d=D/17$, $e=D/5$.
+The estimate in~\cite[Lemma 2.2]{reach} gives
+\[
+ C>D\bigl(0.15265+0.1175e-0.015e^2-0.10de-0.103d^2\bigr)>0.374.
+\]
+For the last step use $1.9656<D<1.9657$.
+The first calculation in~\cite[Section 6]{reach},
+\archive{uniform-lower-bound/verified/rows.txt}{row~3078},
+bounds the cost, including its charge, by
+\[
+ Z\le\frac{24\,343\,997\,317\,120+512\,540\,071\,777}{2^{46}}
+    <0.354.
+\]
+This leaves $C-Z>0.020>D/400$.
+The charge accounts for how often the policy can use expensive
+selection probabilities. Keeping only an upper bound on these
+probabilities can lose the comparison at this pair, as shown
+in~\cite[Section 5]{reach}.
+
+\subsection{Verification and limitations}
+The earlier Lean proofs cover strict decrease
+at every horizon for $k\le4$ and $k\ge1500$, and for all $k$ when
+$N\ge24\,245$. The finite reduction in~\cite[Section 8]{mesh}
+leaves $11\,321\,285$ pairs to the external argument. The scope of
+the formal proof of the particular coefficient $1/400$ is given
+in~\cite[Section 9]{reach}. The file \texttt{anc/Support.lean} checks the local rearrangement
+\eqref{exchange} and the supporting inequality in
+Proposition~\ref{prop:support} in Lean~4. It uses allocation
+densities between zero and one with respect to a finite measure.
+It also verifies the comparison of the two conditional mean
+cutoffs in Proposition~\ref{prop:means} and the resulting loss
+formula. The tree construction, the exact coverage identity and
+the numerical comparison in this paper are proved outside Lean.
+The arithmetic programs use only the Python standard library.
+The source package includes the input data and the instructions
+for repeating the comparisons. The linked preprints below are
+pinned to a single revision of the research repository.
+
+Finally, an upper bound for one class of splits cannot establish
+a reversal of~\eqref{all}. A new policy at the shorter horizon
+may use a different tree. In the example even the best allowed
+redistribution of the pending row leaves almost half of the
+available gain unrealized.
+
+\section*{Contributions}
+Nazeeh Abdul-Hadi selected the horizon problem, specified the
+model, prioritized the two-choice comparison and directed the
+search for a uniform transfer with exact tests at both horizons.
+OpenAI Codex developed the arguments, computational certificates,
+formalization and figures and prepared the manuscript under
+his direction.
+
+\begin{thebibliography}{99}
+
+\bibitem{dual}
+N. Abdul-Hadi, \emph{An exact threshold dual for multi-unit i.i.d.\
+prophet inequalities}, \archive{threshold-duality/duality.pdf}{preprint}, 2026.
+
+\bibitem{two}
+N. Abdul-Hadi, \emph{A formal proof of strict horizon monotonicity
+for two i.i.d.\ prophet selections},
+\archive{two-choice-kernel/two.pdf}{preprint}, 2026.
+
+\bibitem{all}
+N. Abdul-Hadi, \emph{Strict horizon monotonicity for the multi-unit
+i.i.d.\ prophet inequality},
+\archive{monotonicity/monotonicity.pdf}{preprint}, 2026.
+
+\bibitem{reach}
+N. Abdul-Hadi, \emph{A stronger lower bound on adjacent differences
+of i.i.d.\ prophet ratios},
+\archive{uniform-lower-bound/reach.pdf}{preprint}, 2026.
+
+\bibitem{mult}
+N. Abdul-Hadi, \emph{Optimal independent multipliers for shortening
+i.i.d.\ prophet policies},
+\archive{independent-multipliers/split.pdf}{preprint}, 2026.
+
+\bibitem{rank}
+N. Abdul-Hadi, \emph{Deleting a rejection in the multi-unit
+i.i.d.\ prophet inequality},
+\archive{rejection-rank/rank.pdf}{preprint}, 2026.
+
+\bibitem{flows}
+N. Abdul-Hadi, \emph{Stability and deletion of optimal flows in
+i.i.d.\ prophet inequalities},
+\archive{adjacent-optimizers/turn.pdf}{preprint}, 2026.
+
+\bibitem{mesh}
+N. Abdul-Hadi, \emph{A Poisson binomial comparison for shortening
+i.i.d.\ prophet policies},
+\archive{adaptive-mesh/mesh.pdf}{preprint}, 2026.
+
+\bibitem{bpv}
+J. Brustle, S. Perez-Salazar and V. Verdugo,
+\emph{Splitting guarantees for prophet inequalities via nonlinear
+systems}, \href{https://arxiv.org/abs/2406.17767v2}{arXiv:2406.17767v2}.
+
+\bibitem{fang}
+Y. Fang, \emph{The infinite horizon is worst for the two-choice
+i.i.d.\ prophet inequality},
+\href{https://hexagonmath.org/pdf/2612.00548v1}{Hexagon 2612.00548v1}, 2026.
+
+\bibitem{jmz}
+J. Jiang, W. Ma and J. Zhang, \emph{Tightness without counterexamples:
+A new approach and new results for prophet inequalities},
+Math. Oper. Res. \textbf{51} (2026), no.~2, 956--987.
+\href{https://doi.org/10.1287/moor.2023.0221}{doi:10.1287/moor.2023.0221}.
+
+\bibitem{ordos}
+ORd\H{o}s Problems, \emph{Monotonicity in $T$ of the tight
+$k$-unit IID prophet ratio},
+\href{https://ordos-problems.github.io/problems/kunit-prophet-iid-monotonicity-in-T.html}{Problem 58},
+contributed by W. Ma.
+
+\bibitem{vv}
+A. V\'azquez Velasco, \emph{Adjacent horizons in the multi-choice
+i.i.d.\ prophet problem},
+\href{https://github.com/aadrianvv/kiwi-math-slopdrop/blob/69279361e565ff31d9214a0658c08e4cbc53d80b/partials/r389-adjacent-prophet/PROOF.md}{research note R389}, 2026.
+
+\end{thebibliography}
+\end{document}
