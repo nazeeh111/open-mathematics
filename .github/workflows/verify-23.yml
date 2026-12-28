@@ -90,6 +90,13 @@ jobs:
           done
           python3 -BO examples.py check
           python3 -BO certificates.py check
+      - name: Replay the hidden control search and the partition gap
+        working-directory: problems/23-decision-tree-learning
+        run: |
+          set -euo pipefail
+          (cd hidden-controls/code; python3 -B demonstrations.py | cmp - demonstrations.json; python3 -B audit.py | cmp - audit.json)
+          (cd average-cost/code; python3 -B gate.py | cmp - gate.json; python3 -B constants.py | cmp - constants.json)
+          echo "::notice title=Exact checks::Learner, repairs, 729 faces and explicit amplification parameters"
       - name: Rebuild the certificates from source
         working-directory: problems/23-decision-tree-learning/direct
         run: |
@@ -212,13 +219,13 @@ jobs:
       - name: Typecheck independent formulations and report axioms
         run: |
           set -euo pipefail
-          for file in Acceptance DirectAcceptance AdaptiveAcceptance LengthAcceptance GateAcceptance LearnAcceptance ExactAcceptance WindowAcceptance NormalAcceptance JointAcceptance PrimeAcceptance RankAcceptance PredicateAcceptance WeightAcceptance FlowAcceptance DepthAcceptance OverlapAcceptance PoolAcceptance StabilityAcceptance WeakAcceptance BandAcceptance PeakAcceptance FirstAcceptance ExplainAcceptance AnchorAcceptance FanAcceptance CompareAcceptance CrownAcceptance TollAcceptance EdgeGateAcceptance SliceAcceptance BudgetAcceptance PilotAcceptance RelayAcceptance TwinAcceptance CutAcceptance BucketAcceptance ProfileAcceptance; do
+          for file in Acceptance DirectAcceptance AdaptiveAcceptance LengthAcceptance GateAcceptance LearnAcceptance ExactAcceptance WindowAcceptance NormalAcceptance JointAcceptance PrimeAcceptance RankAcceptance PredicateAcceptance WeightAcceptance FlowAcceptance DepthAcceptance OverlapAcceptance PoolAcceptance StabilityAcceptance WeakAcceptance BandAcceptance PeakAcceptance FirstAcceptance ExplainAcceptance AnchorAcceptance FanAcceptance CompareAcceptance CrownAcceptance TollAcceptance EdgeGateAcceptance SliceAcceptance BudgetAcceptance PilotAcceptance RelayAcceptance TwinAcceptance CutAcceptance BucketAcceptance ControlsAcceptance SixAcceptance ProfileAcceptance; do
             if ! lake env lean -DwarningAsError=true "$file.lean" 2>&1 | tee "$RUNNER_TEMP/$file.log"; then
               echo "::error title=$file::$(head -c 2100 "$RUNNER_TEMP/$file.log" | tr '\n' ' ')"
               exit 1
             fi
           done
-          for file in DirectAcceptance AdaptiveAcceptance LengthAcceptance GateAcceptance LearnAcceptance ExactAcceptance WindowAcceptance NormalAcceptance JointAcceptance PrimeAcceptance RankAcceptance PredicateAcceptance WeightAcceptance FlowAcceptance DepthAcceptance OverlapAcceptance PoolAcceptance StabilityAcceptance WeakAcceptance BandAcceptance PeakAcceptance FirstAcceptance ExplainAcceptance AnchorAcceptance FanAcceptance CompareAcceptance CrownAcceptance TollAcceptance EdgeGateAcceptance SliceAcceptance BudgetAcceptance PilotAcceptance RelayAcceptance TwinAcceptance CutAcceptance BucketAcceptance ProfileAcceptance; do
+          for file in DirectAcceptance AdaptiveAcceptance LengthAcceptance GateAcceptance LearnAcceptance ExactAcceptance WindowAcceptance NormalAcceptance JointAcceptance PrimeAcceptance RankAcceptance PredicateAcceptance WeightAcceptance FlowAcceptance DepthAcceptance OverlapAcceptance PoolAcceptance StabilityAcceptance WeakAcceptance BandAcceptance PeakAcceptance FirstAcceptance ExplainAcceptance AnchorAcceptance FanAcceptance CompareAcceptance CrownAcceptance TollAcceptance EdgeGateAcceptance SliceAcceptance BudgetAcceptance PilotAcceptance RelayAcceptance TwinAcceptance CutAcceptance BucketAcceptance ControlsAcceptance SixAcceptance ProfileAcceptance; do
             echo "::notice title=$file::$(grep '\.accepted' "$RUNNER_TEMP/$file.log" | head -1)"
           done
       - name: Replay safe declarations and run the original smoke tests
@@ -316,7 +323,7 @@ jobs:
           test "$(grep -c '^RelayAcceptance' negative.log)" -eq 22
           test "$(grep -c '^TwinAcceptance' negative.log)" -eq 19
           test "$(grep -c '^CutAcceptance' negative.log)" -eq 28
-          test "$(grep -c ' rejected ' negative.log)" -eq 336
+          test "$(grep -c ' rejected ' negative.log)" -eq 347
           echo "::notice title=Budget results::$(grep -c '^Replayed Direct[.]Budget[.]' replay.log) named theorems, $(grep -c '^BudgetAcceptance' negative.log) expected rejections, 7 regenerated tables"
           echo "::notice title=Pilot results::$(grep -c '^Replayed Direct[.]Pilot[.]' replay.log) named theorems, $(grep -c '^PilotAcceptance' negative.log) expected rejections, 8 regenerated tables"
           echo "::notice title=Relay results::$(grep -c '^Replayed Direct[.]Relay[.]' replay.log) named theorems, $(grep -c '^RelayAcceptance' negative.log) expected rejections"
@@ -331,3 +338,9 @@ jobs:
           echo "::notice title=Terminal charges::$(grep 'CheckRelay.after' RelayAcceptance.log)"
           echo "::notice title=Uniform tail::$(grep 'CheckTwin.fair' TwinAcceptance.log)"
           echo "::notice title=Rank and error::$(grep 'CheckCut.estimate' CutAcceptance.log)"
+          test "$(grep -c '^Replayed Direct[.]Controls[.]' replay.log)" -eq 19
+          test "$(grep -c '^ControlsAcceptance' negative.log)" -eq 6
+          echo "::notice title=Controls results::19 named theorems, 6 expected rejections"
+          test "$(grep -c '^Replayed Direct[.]Six[.]' replay.log)" -eq 43
+          test "$(grep -c '^SixAcceptance' negative.log)" -eq 5
+          echo "::notice title=Six results::43 named theorems, 5 expected rejections"

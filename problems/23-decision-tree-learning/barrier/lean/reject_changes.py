@@ -682,5 +682,27 @@ if __name__ == "__main__":
            "1*(2*(profile T R)^2", TYPE_ERROR)
     reject("BucketAcceptance.lean", "≤ 2 * mass (box P z)",
            "≤ mass (box P z)", TYPE_ERROR)
+    reject("ControlsAcceptance.lean", "F.card = t ∧ Packing f w ∅ F :=",
+           "F.card = t+1 ∧ Packing f w ∅ F :=", TYPE_ERROR)
+    reject("ControlsAcceptance.lean", "(Many Z w)).card ≤ (changedColumns Z Y).card",
+           "(Many Z w)).card < (changedColumns Z Y).card", TYPE_ERROR)
+    reject("ControlsAcceptance.lean", "((w+1) * 2^S.card)",
+           "(w * 2^S.card)", TYPE_ERROR)
+    reject("ControlsAcceptance.lean", "4^t * (repairable",
+           "5^t * (repairable", TYPE_ERROR)
+    reject("ControlsAcceptance.lean", "2^b * 3^t * Fintype.card",
+           "2^b * 2^t * Fintype.card", TYPE_ERROR)
+    reject("ControlsAcceptance.lean", "(rows : 2*((w+1)*2^w)",
+           "(rows : 1*((w+1)*2^w)", TYPE_ERROR)
+    reject("SixAcceptance.lean", "cells = 33/8 ∧",
+           "cells = 32/8 ∧", TYPE_ERROR)
+    reject("SixAcceptance.lean", "univ) = 67/16 ∧",
+           "univ) = 66/16 ∧", TYPE_ERROR)
+    reject("SixAcceptance.lean", "Partition L → 33/8 ≤",
+           "Partition L → 34/8 ≤", TYPE_ERROR)
+    reject("SixAcceptance.lean", "true → 67/16 ≤",
+           "true → 68/16 ≤", TYPE_ERROR)
+    reject("SixAcceptance.lean", "cost p cells < cost p (t.parts",
+           "cost p cells > cost p (t.parts", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))
