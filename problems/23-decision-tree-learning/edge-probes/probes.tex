@@ -1,0 +1,2398 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage{microtype}
+\hypersetup{pdftitle={Edge probes in reductions for proper learning of decision trees},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Access to a source graph and tree size under uniform error},
+ pdfkeywords={proper learning, decision trees, grid clique, list recovery, membership queries}}
+\setlength{\textwidth}{33pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\err}{\operatorname{err}}
+\newcommand{\arc}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\title[Edge probes and proper learning]{Edge probes in reductions for proper learning\\ of decision trees}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 68Q17, 68Q25, 94B05}
+\keywords{Decision trees, proper learning, membership queries, Grid Clique, list recovery}
+\begin{document}
+\begin{abstract}
+A learner can ask for the value of an unknown Boolean function
+at any input. How hard can it be to return an accurate decision
+tree if a small exact tree exists? Wang gave a conditional
+hardness proof by encoding a graph problem in the answers.
+We ask how many edges of that graph each answer must inspect.
+For an answer that checks the absence of up to $q$ specified
+edges and applies a public sign, we prove a sharp limit. If
+graphs with a solution give depth-$D$ targets, all graphs give
+depth at most $1+(q+1)(D-1)$, provided $q<h$ on an $h$ by $h$
+grid. We attain the factor $q+1$ to any fixed relative precision,
+even against approximate trees, for $D=\Theta(h)$ and
+$1\le q\le h^\rho$ with any fixed $\rho<1/2$. For $\rho<1/3$
+the required uniform error is $2^{-O(\sqrt{hq})}$. Our proof
+turns short lists of possible symbols into a list of at most
+$q$ candidate cliques. It then uses groups of shared comparison
+bits to limit tree depth while keeping those candidates
+recoverable. We give a deterministic construction over the
+full stated range. Under the randomized grid-clique hypothesis this
+also gives lower bounds on the mean number of bits, or parities,
+read in one prediction after training.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+A membership query asks for the label of a single input chosen by
+the learner. In a reduction from a graph problem, the oracle for
+these labels has access to the graph. The learner sees the labels
+and tries to write down a decision tree. A successful reduction
+lets us read a solution of the graph problem from that tree.
+
+There are two different costs here. The learner may ask many
+membership queries and may choose each one after seeing all the
+earlier answers. We bound how much of the graph the oracle reads
+to answer \emph{one} query. For instance, two edge probes suffice
+to produce a label that flips a public bit if two particular
+edges are both missing. How far apart can the tree sizes on yes
+and no instances be with just this access?
+
+Consider a graph $G$ on $[h]\times[h]$. Here $[h]=\{1,\ldots,h\}$,
+and we use only edges joining distinct rows. A solution to
+\emph{Grid Clique} is a choice of one vertex in each row, with
+all chosen vertices pairwise adjacent. Columns can repeat. Write
+$\mathcal E$ for the set of possible edges. We identify $G$ with
+its edge set and call it a yes graph if it has a solution.
+
+A decision tree queries one bit at each internal node and gives a
+Boolean prediction at each leaf. Its size is its number of leaves.
+The error $\err_f(T)$ of a tree $T$ is the probability of
+$T\ne f$ on independent fair bits, including any unused coordinates.
+The depth is the maximum number of queries on a path. A
+balanced target takes each Boolean value with probability $1/2$.
+All logarithms are binary. For accuracy parameters $2^{-x}$
+given to algorithms, use $2^{-\ceil{x}}$ to give a finite
+dyadic representation. The constants in such upper bounds on
+the error exponent can be taken to be integers.
+
+\subsection{Relation to proper learning}
+Blanc, Lange, Qiao and Tan~\cite[Open Problem~1]{open} ask for a
+$\poly(n,s,1/\eps)$-time algorithm with membership queries to a
+Boolean target on $n$ bits having a tree with at most $s$ leaves.
+It must write a tree of uniform error at most $\eps$, with success
+probability at least $2/3$ here. Weak properness permits an output
+tree of any size within the clock. A membership query may depend
+on all previous answers. The algorithm of~\cite{almost} takes
+almost polynomial time. Some earlier hardness reductions allow
+a distribution chosen in the reduction, even with query
+access~\cite{koch}.
+
+Wang~\cite[Theorem~1.1 and Appendix~B]{wang} already gives a
+conditional negative answer in precisely the uniform model. He
+shows that a polynomial learner gives one-sided randomized search
+for Grid Clique in time $2^{O(h)}$. His Theorem~C.1 gives a larger
+gap between the exact and approximate tree sizes. For example,
+the strengthening after its proof allows an output exponent
+$2^{\Omega((\log h)^{1/d})}$ with $d$ a sufficiently large fixed
+integer depending on dimension and precision parameters. We use
+his method of determining symbols by sampling parallel slices
+and his idea of separating positions into groups.
+Our question is how far the gap can grow if each label can use
+only $q$ bits of the source graph. Theorem~\ref{main} gives
+a polynomial range for this multiplier, with the leading limit
+in Proposition~\ref{cap}. Our result treats a particular range of
+dimensions and accuracies. Wang's other parameter tradeoffs
+do not follow from it.
+
+\begin{definition}\label{templ}
+An edge probe reads the bit $\one_{\{e\in G\}}$ for one
+$e\in\mathcal E$. We consider families of the form
+\begin{equation}\label{form}
+ F_G(X,z)= z\oplus A_G(X),\qquad
+ A_G(X)=a(X)\,\one_{\{S(X)\cap G=\varnothing\}},
+ \qquad |S(X)|\le q .
+\end{equation}
+The bit $a(X)$ and the set $S(X)\subseteq\mathcal E$ are
+independent of $G$. Thus $q$ bounds the number of edge probes for
+\emph{one} membership query. The learner may ask as many membership
+queries as its running time permits.
+\end{definition}
+
+Our construction lists conjunctions of input literals, called
+terms. No two terms hold at the same $X$. Each term has an attached
+set of at most $q$ edges. If a term holds, use its set for $S(X)$
+and take $a(X)=1$. Otherwise $a(X)=0$ and $S(X)=\varnothing$.
+We call the resulting description a template. Retaining just the
+terms whose attached sets miss $G$ gives an unambiguous DNF for $A_G$.
+The width is the maximum number of input literals in a term.
+The graph bits are parameters, outside the uniform input space.
+
+\subsection{What two probes buy}
+Suppose $q=2$. For any fixed $\delta>0$ small enough we can
+arrange that a yes graph gives an exact tree with at most
+$s=2^D$ leaves, while on a no graph even $s^{3(1-\delta)}$
+leaves do not suffice for the specified accuracy. In fact an
+accurate tree in that size range yields a clique that we can
+check. Conversely every graph admits an exact tree with at
+most $2(s/2)^3$ leaves under the yes promise. The two statements
+explain the factor three. The next result gives the general
+tradeoff and makes the accuracy explicit.
+
+\begin{theorem}\label{main}
+Fix rational parameters
+\[
+    0<\delta\le 1/2,\quad 0<\rho<1/2,\quad 0<\lambda<1-2\rho .
+\]
+Constants below may depend on these three parameters. For all
+sufficiently large $h$ and integers $1\le q\le h^\rho$ there
+are integers
+\[
+       D=\Theta(h),\qquad
+       w=O\bigl(\sqrt{hq}+q^2h^\lambda\bigr)=o(h)
+\]
+and a randomized algorithm independent of the graph that produces
+a template of width at most $w$, together with data for decoding.
+It uses $2^{O(w)}$ bit operations. There are at most
+$O(h^{1+\lambda}q^2)$ input coordinates before padding.
+\begin{enumerate}
+\item On every draw, for every yes graph, $F_G$ is computed exactly
+by an ordinary decision tree of depth at most $D$.
+\item With probability $1-o(1)$, simultaneously for every $G$,
+from any explicit tree $T$ with
+\begin{equation}\label{big}
+    |T|\le 2^{(1-\delta)(q+1)D},\qquad
+    \err_{F_G}(T)\le 2^{-w}
+\end{equation}
+one can recover a solution to $G$. In particular no such tree
+exists for a no graph on that draw.
+\end{enumerate}
+Both statements allow unused uniform input bits. Decoding takes
+time polynomial in $2^w,h$ and the bit length of the tree,
+and never reports an incorrect solution, on any draw. The bounds
+are uniform over the displayed range of $q$.
+\end{theorem}
+
+The following strengthening is useful when the reduction itself
+must introduce no random bits. The earlier sections give a
+shorter proof of the randomized statement.
+
+\begin{theorem}\label{fixedthm}
+One can construct a template and decoding data as in
+Theorem~\ref{main} deterministically in $2^{O(w)}$ bit operations.
+The depth guarantee and the recovery guarantee then hold
+simultaneously for every graph. All asymptotic bounds in the
+theorem are preserved.
+\end{theorem}
+
+Section~\ref{fixed} proves this version. It can be read after
+Section~\ref{tree} without the applications and variants.
+
+\begin{proposition}\label{cap}
+Assume $q+1\le h$ in~\eqref{form}. If the yes graphs have depth
+at most $D$, every $F_G$ has depth at most $1+(q+1)(D-1)$.
+If the yes graphs admit trees with at most $s$ leaves, every $F_G$
+has at most $2\floor{s/2}^{q+1}$ leaves in some exact tree.
+\end{proposition}
+\begin{proof}
+For $q+1$ distinct columns, separately complete all edges within
+that column. Each resulting graph has a clique, witnessed by the
+column itself. The added sets of edges are pairwise disjoint.
+A zero of $A_G$ stays zero under all additions. At a one of $A_G$
+the set $S(X)$ avoids at least one of the added sets. Therefore
+$A_G$ is the disjunction of the $q+1$ repaired functions with
+$z=0$. Run their trees in sequence until one accepts, and use one
+extra bit to restore the sign. Depth adds and leaf counts multiply. First
+suppress repeated tests and discard unreachable branches. Each
+leaf of an exact signed tree must fix $z$, since otherwise
+flipping it changes the label at that leaf. Each repaired tree
+therefore gives a tree for the raw function of depth at most
+$D-1$, and under the leaf promise one can use its smaller
+restriction, complementing labels if necessary, to get at most
+$\floor{s/2}$ leaves. This also gives the upper bounds
+$1+(q+1)(D-1)$ and $2\floor{s/2}^{q+1}$, respectively.
+\end{proof}
+
+\begin{corollary}\label{learner}
+Assume that no one-sided randomized algorithm decides Grid Clique
+in $2^{o(h\log h)}$ time, accepting yes graphs with probability at
+least $2/3$ and always rejecting no graphs. There is no weakly
+proper learner as above with an
+effective $2^{o(D\log D)}$ clock, even on balanced targets of depth
+at most $D$, with $n=s=2^D$ and $\eps=1/n$. In the reduction with
+a fixed polynomial clock, a constant number of edge probes per
+membership query suffices. The constant may depend on the clock.
+\end{corollary}
+
+Here we use the randomized grid-clique hypothesis as stated
+in~\cite{wang}. It concerns an exponent of order $h\log h$.
+An improvement in a fixed leading coefficient for detecting
+ordinary cliques, as in~\cite{vwz}, would not alone imply its
+negation. We give the simulation in Section~\ref{apply}.
+We also give a lower bound on the number of input bits read
+during a single prediction and a testing gap with a polynomial
+multiplier in the log size. Section~\ref{partitions} treats
+nonlinear output partitions. Section~\ref{affine} gives the
+full probe range for adaptive parities by exploiting the order
+of the pivot columns.
+Wang's fixed-error consequence uses a separate approximation
+hypothesis~\cite[Appendix~D]{wang}. We do not know how to get
+the same Grid Clique implication at fixed positive error.
+
+\subsection{How much graph access is enough?}
+Even when a membership answer can be an arbitrary adaptive
+computation using $q$ edge probes, $2q+1$ columns suffice if
+$2q+1\le h$. Fix an input and follow the computation on $G$.
+At most $q$ of the disjoint repairs touch the transcript, so the
+majority of the repaired answers is correct. This gives depth
+$(2q+1)D$ and size $s^{2q+1}$ under the corresponding promises.
+It uses no monotonicity. In either argument all the repaired
+instances must use the same rule for answering queries.
+
+\begin{proposition}\label{threshold}
+Fix $h\ge2$ and $D\ge1$. Suppose each label is computed by an arbitrary
+adaptive strategy using at most $q$ edge probes, with no other
+access to the graph. If every yes graph admits an exact tree
+of depth at most $D$, a bound on the depth valid for every such
+family and every graph, depending only on $h,q,D$, exists precisely for $q<h^2$.
+In this range one such bound is
+\[
+                   D\sum_{j=0}^q\binom{|\mathcal E|}j .
+\]
+For $q\le h^{2-\xi}$ and fixed $0<\xi<2$ one can use
+$O_\xi((q+1)D)$. If $h$ is a prime power the bounds of
+Proposition~\ref{cap} for~\eqref{form} hold whenever $q+1\le h^2$.
+\end{proposition}
+
+\begin{proof}
+An assignment sampled uniformly and independently by rows
+uses each particular edge with probability $1/h^2$. Thus any
+graph with fewer than $h^2$ missing edges is a yes graph.
+
+Fix the Boolean input. As a function of the \emph{absence}
+bits of the edges, the label is a multilinear polynomial of
+degree at most $q$ over $\FF_2$. Indeed each accepting
+transcript gives a product of at most $q$ literals, after
+discarding contradictions and repetitions. Their sum gives
+the label. The coefficient of a monomial on a set $S$ of at
+most $q$ edges is the sum of the labels on graphs whose
+missing sets are subsets of $S$. Every monomial on a proper
+subset occurs an even number of times in this sum, while the
+monomial on $S$ occurs once. For $q<h^2$ all these graphs
+have solutions. Run their trees, one per missing set, and do
+the arithmetic at the leaves. This proves the first bound.
+
+At $q=h^2$, take $S(X)$ to be all edges between the first
+two rows and $a(X)$ the conjunction of arbitrarily many fresh
+input bits. In~\eqref{form} every yes graph gives just $z$.
+On the empty graph at the all-ones input every one of these
+bits and $z$ must be queried, as each changes the label.
+
+For the linear bound take $1\le q\le h^{2-\xi}$ and use
+$m=\ceil{16q/\xi}$ independently sampled clique repairs as
+above. A fixed set of at most $q$ edges meets the added edges
+of at least half the repairs with probability at most
+$2^m h^{-\xi m/2}$. There are at most
+$(|\mathcal E|+1)^q\le h^{4q}$ such sets. For large $h$ a
+union bound thus gives a choice avoiding this event for
+\emph{every} set. Apply it to the probes on each input and
+take majority. The case $q=0$ is immediate and finitely many
+smaller $h$ are covered by the first bound.
+
+Finally, when $h$ is a prime power, label the rows and columns by
+$\FF_h$. Each of the $h^2$ affine maps $i\mapsto ai+b$ gives
+a choice of vertices. Two distinct maps agree on at most one
+row. Thus the cliques they insert have disjoint edge sets and
+the proof of Proposition~\ref{cap} applies.
+\end{proof}
+
+\begin{proposition}\label{fewprobes}
+Suppose that on each input the answer can be computed by an
+adaptive strategy using at most $q$ edge probes and having no
+other information about $G$. Put $\alpha=\min(1,q/h^2)$.
+If every yes graph admits an exact depth-$D$ tree, then on
+\emph{every} graph there exists a depth-$rD$ tree of uniform
+error at most
+$2^r\alpha^{\ceil{r/2}}$ for every positive integer $r$.
+At $r=1$ one can sharpen this to $\alpha$. For~\eqref{form} one can
+achieve $\alpha^r$ at depth $1+r(D-1)$.
+\end{proposition}
+\begin{proof}
+Choose a column in each row independently and uniformly and
+insert the clique on those vertices. Each edge in the original
+transcript of a fixed input has probability at most $1/h^2$
+of being added. Unless this happens to some probed edge the
+transcript is unchanged. For $r$ independent repairs, majority
+error requires at least $\ceil{r/2}$ changes. Union bound over
+subsets of the repairs, then average over inputs. Some fixed
+set of choices achieves the resulting bound. In~\eqref{form}
+use disjunction on the raw answers. It errs only when all
+$r$ answers change. Use the depth saving of
+Proposition~\ref{cap}.
+\end{proof}
+
+This last argument works for any fixed input distribution. It
+limits the use of a reduction with a common rule and few edge
+probes to separate exact computation from approximation at
+constant error. It also gives a construction if trees for graphs
+with a specified solution are available.
+
+There is a second restriction on the gap. A width-$w$ unambiguous
+DNF admits a tree of depth at most $w(w+1)/2$. Query all variables of
+any remaining term. On a rejecting branch every surviving term
+loses at least one literal, since it conflicted with the chosen term.
+Induct on the width. For $\rho<1/3$ take
+$\lambda<(1-3\rho)/2$ in Theorem~\ref{main}. The width is
+then $O(\sqrt{hq})$, optimal up to constants for such a description
+with this gap. Indeed the sign costs one extra query, and applying
+the depth bound on a no graph would otherwise contradict~\eqref{big}.
+
+\subsection{How to read the proof}
+We use a covering problem as the intermediate step. Think of
+a table with one column, called a \emph{slot}, for each piece of
+information we record about an assignment. At a slot we may
+select several symbols. Each selection costs one. A test forbids
+certain choices, and the selected symbols must include at least
+one forbidden choice for each active test.
+
+For example, take two slots with symbols $0,1$. Suppose the
+four possible assignments give exactly the pairs
+$(0,0),(0,1),(1,0),(1,1)$, and the only permitted pairs in an
+instance are $(0,1)$ and $(1,0)$. Each of the two other pairs
+gives a test. The test for $(0,0)$ requires selecting a $1$
+somewhere. The test for $(1,1)$ requires a $0$ somewhere. A
+permitted pair meets both tests. But selecting both $0$ and $1$
+in the first slot also meets them. To recover an assignment
+from a general selection we need extra structure.
+
+The proof has three steps.
+\begin{enumerate}
+\item \emph{From the graph to a cover.} Sections~\ref{slots}
+and~\ref{tests} encode each assignment by symbols at the slots.
+Every solution gives a cover by selecting just those symbols.
+A test can involve several slots, but depends on at most $q$
+edges. It becomes active when all those edges are missing.
+\item \emph{From a small cover back to the graph.}
+Sections~\ref{seed} and~\ref{sieve} turn a small cover into at
+most $q$ proposed assignments. If none works, take one missing
+edge from each. The proof combines them into a \emph{single}
+active test missed by the cover. In the example above, this
+is the step the two tests cannot provide.
+\item \emph{Through the learning problem.}
+Sections~\ref{owner} and~\ref{tree} give the oracle. A cover
+from a solution lets a small tree compute its labels exactly.
+Conversely the queries on a short path of an accurate tree
+supply the symbols of a cover. The learner itself need not
+identify the slots, the code or the graph.
+\end{enumerate}
+
+Two issues govern the size bounds. We have to distinguish a
+large number of tentative assignments, some of which need not
+be codewords. We group their tables by Hamming distance, discard
+tables that fail too many local tests, and recover one assignment
+per group. We also have to keep the number of bits needed to
+check a single event small. We arrange that many comparisons
+can safely share bits, then postpone a check for uniqueness
+until only one candidate is left. This works even for inputs
+chosen deliberately to make the oracle work hard.
+
+Keep three budgets in mind. The cover from a solution must
+lead to an exact tree within $D$ queries. A much larger budget
+$K$ limits how many rows a typical short path can select. We
+will have $K>(1-\delta)(q+1)D$ with room to spare. Finally,
+$w$ pays for forcing one missed test by changing bits. We must
+keep $w$ below order $D$ so the requested precision is affordable.
+In Section~\ref{tree} the same $w$ also bounds the term width.
+
+Threshold graphs and coding arguments have a long history in
+parameterized Set Cover hardness, including~\cite{kn,gr,lz}.
+Our cover size grows linearly with $h$, so a running time
+with arbitrary dependence on the cover size would not suffice.
+We build on the pointers and comparisons of~\cite{direct} and
+the selection tests of~\cite{width,normal}, which use rankings
+from~\cite{pab,logdepth}.
+
+\section{Two kinds of slots}\label{slots}
+
+We start with a rectangular array of symbols. Some slots describe
+whole lines of the array. Other slots sample scattered positions.
+The former let us predict the array from a short index. The latter
+will bound the number of substantially different predictions.
+
+Put $\eta=\delta/8$ and $b=q+1$. Choose an even integer
+$\nu>16/\lambda$. Let $c_0$ be a power of two above $16\nu$.
+Use the least power of four $p\ge c_0 h^{1/\nu}$, and put
+\[
+   r=\log p,\qquad N=p^\nu,\qquad \Gamma=\FF_p^\nu,\qquad
+   Q=2^{\ceil{\log b}},\qquad A=Qp .
+\]
+Thus $N=\Theta(h)$, $Q=\Theta(q)$ and $p^{16}=o(h^\lambda)$.
+All coordinates of the code below have alphabet $\Gamma$.
+All slots of the covering problem have alphabet $[A]$. We count a
+disagreement of two values in $\Gamma$ as one error regardless of
+how many components differ.
+
+Choose a subset of $\FF_p$ of size $p/c_0$. Its $\nu$-fold
+Cartesian power contains at least $h$ points. Fix distinct
+data points there, one per row of the graph. A \emph{message}
+assigns an arbitrary member of $\Gamma$ to each data point,
+with zeros at the other points of this smaller grid. Fix a
+computable surjection $\Gamma\to[h]$, for instance reduction of
+the binary index modulo $h$ followed by adding one. At a data
+point the value specifies a column by this map. Every assignment
+of columns has a representative.
+
+Interpolate each component on the small grid with individual
+degrees below $p/c_0$ and evaluate on all $N$ positions, obtaining
+the table $E(x)$ of a message $x$. Each evaluation is linear over
+$\FF_p$. On every affine line the degree is below $p/8$ since the
+total degree is at most $\nu(p/c_0-1)$. On an axis line it is below
+$p/c_0$. Field arithmetic and all evaluation maps here cost
+polynomial time in $p$, for example by finding an irreducible
+binary polynomial of degree $r$ by trial division.
+
+\subsection{Line slots}
+There are $\nu p^{\nu-1}$ axis lines. Order the $p$ points on each
+by the same field ordering of the varying coordinate. Set
+\[
+  \ell=256(\nu+4)p,\quad k_0=\nu p^{\nu-1}\ell,\quad
+  L=Q\sqrt p,\quad T=64(\nu+4)L .
+\]
+Choose one table $\Psi:\Gamma^p\to[A]^\ell$ with independent
+uniform entries. Use the same table for every axis line. Each
+line has $\ell$ slots. Its word of $p$ values specifies the
+$\ell$ symbols of its image under $\Psi$. For every slot and
+every possible symbol introduce a row of a Set Cover instance.
+We distinguish these \emph{cover rows} from rows of the graph.
+A mask at a slot specifies an arbitrary subset of the alphabet.
+A word passes a collection of masks if its symbols belong to all
+the indicated subsets. For a line, we also need a weaker
+condition. A word passes the line test if it meets the masks
+at any $\ell/2$ or more of its slots.
+
+\begin{lemma}\label{list}
+With probability $1-o(1)$ every collection of masks at the $\ell$
+slots of a line having total cardinality at most $L\ell$ admits
+fewer than $T$ different words of $\Gamma^p$ passing the line test.
+\end{lemma}
+\begin{proof}
+At any specified $\ell/2$ positions the average mask size is
+at most $2L$. By independence and the arithmetic--geometric
+mean inequality a fixed word therefore passes the line test
+with probability at most
+\[
+      2^\ell (2L/A)^{\ell/2}\le p^{-\ell/8}
+\]
+for large $p$, including the choice of the positions.
+List the slot-symbol pairs of all
+the masks, padding with blanks. Since $Q\le p^\nu$ for large $h$,
+there are at most
+$(1+A\ell)^{L\ell}\le p^{(\nu+4)L\ell}$ possibilities.
+Entries for distinct words are independent. A union bound over
+ordered lists of $T$ different words gives
+\[
+ p^{(\nu+4)L\ell+\nu pT-\ell T/8}=o(1)
+\]
+by the choices of $\ell$ and $T$.
+\end{proof}
+
+\subsection{Additional slots}
+Let $a_0=128(\nu+4)-1$. This odd constant will be the
+number of bits used in a comparison of two line slots. We
+allow more slots of the second kind since their comparisons
+need just one bit each. Put
+\begin{equation}\label{cost}
+ P=\ceil{a_0 k_0/\eta},\qquad k=k_0+P,\qquad
+ K=\floor{(1-2\eta)bP},\quad D=\ceil{(1+\eta)(a_0 k_0+P)}.
+\end{equation}
+Make $P$ new slots, each with alphabet $[A]$ and $A$ cover rows.
+In each slot $j$, sample $d=1024br$ uniform positions with
+replacement. Independently assign a uniform symbol in $[A]$ to
+each possible ordered string of $d$ values. All choices in these
+slots are independent of each other and of $\Psi$.
+Denote by $H_j(Y)$ the symbol obtained from \emph{any} table
+$Y\in\Gamma^N$. All randomness used so far has fixed length over
+fair bits. Storing these maps costs $Pp^{\nu d}\log A$ bits,
+which is $2^{O(q\log^2 p)}$.
+
+\begin{lemma}\label{loss}
+With probability $1-o(1)$, for every $b$ tables $Y_1,\ldots,Y_b$
+at pairwise relative Hamming distance at least $1/32$,
+\[
+        \sum_{j=1}^P |\{H_j(Y_i):1\le i\le b\}|
+               \ \ge\ (1-\eta)bP .
+\]
+\end{lemma}
+\begin{proof}
+Fix the tables. In a single slot the probability that any two
+sampled strings coincide is at most
+\[
+                b^2(1-1/32)^d\le p^{-b}.
+\]
+Outside this event the $b$ symbols are independent and uniform.
+Count a loss whenever the next symbol repeats one already seen.
+For $j$ losses the probability is at most
+$\binom bj(b/A)^j\le\binom bj p^{-j}$ under independence,
+by specifying the positions of the repeats. Including possible
+coincidences of sampled strings gives at most
+$2\binom bj p^{-j}$ for $0\le j\le b$.
+
+By independence across slots and summing the products of the
+binomial coefficients, the chance of at least $\eta bP$ total
+losses is at most $2^{P+bP}p^{-\eta bP}$. There are at most
+$p^{\nu Nb}$ tuples of tables. Since $\eta P\ge256\nu(\nu+4)N$
+and $p$ grows, the product tends to zero.
+\end{proof}
+
+\subsection{Making room for shared comparisons}
+Wang uses Hall's theorem with three choices per object
+in Appendix~B of~\cite{wang}, and isolates positions within
+groups in Lemma~C.3 there. We need a joint choice of half
+the slots on each of several lines.
+We will compare slots that share a bin. To make those comparisons
+easy to force, a test will use at most one slot per bin. This
+explains why we needed lists that work with only half the slots
+on a line.
+
+Set $g=Qp^3$. Let $B_0$ be the least power of two at least
+$k_0/p$. Assign each line slot independently and uniformly to
+one of $B_0$ bins. If some bin receives more than $8p$ slots,
+replace the assignment by any fixed balanced one. Thus the
+capacity holds on every draw.
+
+\begin{lemma}\label{placement}
+With probability $1-o(1)$, for any set of at most $g$ axis lines
+one can retain $\ell/2$ slots on each line, with all retained
+slots in distinct bins.
+\end{lemma}
+\begin{proof}
+Before replacement the chance of any bin reaching $8p$ is at
+most $B_0\binom{k_0}{8p} B_0^{-8p}\le B_0(\mathrm e/8)^{8p}$.
+For a fixed set of $s$ lines, $1\le s\le g$, reveal the bins
+of their $s\ell$ slots in order. At each step the conditional
+probability of seeing an old bin is at most $s\ell/B_0$.
+The probability that fewer than $s\ell/2$ bins occur is at most
+\[
+                 2^{s\ell}(s\ell/B_0)^{s\ell/2}.
+\]
+There are at most $k_0^s$ choices. Since $Q\le p^{\nu/2}$ for
+large $h$, we have
+$g\ell/B_0=O(Qp^{5-\nu})\le p^{-\nu/8}$ eventually.
+The sum over $s$ is $o(1)$.
+
+Take $\ell/2$ copies of each of the desired lines, with a
+copy adjacent to every bin used by that line. Any collection
+of copies involving $s$ lines has at most $s\ell/2$ members
+and at least that many neighboring bins on the event just proved.
+Hall's marriage theorem~\cite{hall} gives a matching of all
+copies to bins. Retain a corresponding slot for each match.
+\end{proof}
+
+Call a draw \emph{good} if Lemmas~\ref{list}, \ref{loss}
+and~\ref{placement} all hold. By a union bound this has
+probability $1-o(1)$. The three properties are simultaneous
+and are required before the graph is chosen.
+
+\section{Tests independent of the graph}\label{tests}
+
+Put $f=g(\ell+1)A=\Theta(Q^2p^5)$.
+A possible edge $e$ defines a predicate on the two data values
+of its rows. It forbids choosing both endpoints of $e$. A
+\emph{test} specifies all of the following.
+\begin{itemize}
+\item Between one and $g$ axis lines, with masks at all slots
+of each. The total mask size on any named line is at most $L\ell$.
+On each line the test retains exactly $\ell/2$ slots, with
+distinct bins across the entire collection.
+\item At most $p$ additional slots with arbitrary masks.
+\item A set of at most $q$ possible edges.
+\end{itemize}
+The test is \emph{possible} if some single message satisfies its
+specified edge predicates and its table passes every mask at
+a retained line slot or a named additional slot. The other line
+masks have no effect on this feasibility check.
+Create one element for each impossible test. Its incident cover
+rows are exactly the disallowed symbols at the retained line
+slots and the named additional slots.
+The element is \emph{active} in $G$ when all its specified edges
+are missing. For that graph a cover has to meet every active
+element. An element specifying no edges is always active.
+
+\begin{proposition}\label{budget}
+The universe of potential elements can be written down before
+seeing $G$ in time $2^{O(f)}$. Its cardinality $M$
+satisfies $\log(2+M)=O(f)$. Every incidence set is
+nonempty and has size at most $f$. There are $R=kA$ cover rows.
+A solution of $G$ gives a cover of size $k$ on every draw.
+\end{proposition}
+\begin{proof}
+The masks use at most $f$ bits. The indices and
+edges use $O((g+q)\log p)$ more. Recording which slots are
+retained costs at most $g\ell$ further bits. The bound on the number of incident rows counts all symbols
+at the named slots. A named line cannot have
+all symbols allowed at all retained slots, since $L<A/2$.
+
+For a test guess the values at the $p$ points of each named
+line, the $d$ sampled positions of each named additional slot,
+and both endpoints' data positions for each edge. These
+$O(gp+pd+q)$ values use $o(f)$ bits for large $p$.
+Check the masks and predicates, and use linear elimination to
+check that the guessed values jointly extend to a message.
+Repeated positions simply impose repeated equations.
+The sizes of the random tables also fit the time bound.
+
+Represent a solution by a message and take its symbol at each
+of the $k$ slots. If these rows missed an active element the
+message would satisfy all of that test's predicates as well as
+its masks. This contradicts impossibility.
+\end{proof}
+
+\begin{theorem}\label{small}
+On a good draw, from every cover of size at most $K$ one can
+recover a solution of the graph in time $2^{O(f)}$.
+\end{theorem}
+
+We prove the theorem over the next two sections. Fix a cover and
+use the selected symbols at each slot as its mask. Call a line
+heavy if its $\ell$ masks have total size above $L\ell$. The
+fraction of heavy lines is at most
+\[
+               \frac{K}{L k_0}=O(b/L)=o(1).
+\]
+All other lines are light. On a light line list all words
+that pass the line test and have degree below $p/c_0$
+in each component on the line. The list has fewer than $T$ entries by
+Lemma~\ref{list}. An empty list would give a missed element
+using just this line and no predicates. Indeed, retain slots
+by Lemma~\ref{placement}. Any message meeting the retained masks
+would pass the line test. Thus every light line has a nonempty
+list. Below, passing the masks of named lines means passing the
+line test on each of them. In particular this is necessary for
+passing all retained masks, however the slots are chosen.
+
+\section{Predicting a table from a few lines}\label{seed}
+
+For a light line, knowing a listed word specifies a value at each
+of its points. We will also infer values at other points. These
+inferences have a local guarantee.
+
+\begin{definition}
+A seed is a set of light lines. An index $\sigma$ chooses one
+listed word for every seed line. No consistency is required.
+A witness for a prediction $Y_\sigma(v)$ is a set of light
+lines containing the seed such that, for every message $x$
+passing the masks on these lines, we have
+\[
+                          E(x)_v=Y_{\sigma(x)}(v).
+\]
+Here $\sigma(x)$ is the list choice induced by $E(x)$ on the
+seed. Witnesses will be chosen independently of $\sigma$.
+\end{definition}
+
+\begin{lemma}\label{predict}
+One can find a seed, a family of $B$ tentative tables indexed by
+the seed choices, and a witness for every position, with
+\[
+       \log(2+B)=O(\log^{\nu}p),\qquad
+       \text{witness size}=O(p\log^{\nu}p).
+\]
+The time is $2^{O(f)}$.
+\end{lemma}
+\begin{proof}
+We include the slice argument of Wang~\cite[Lemma~C.2]{wang}
+to make the dependence on list size explicit. Put
+$m=\ceil{128(\nu+4)\log p}$ and $\xi=T^2 2^{-m/2}$. On an
+$i$-dimensional coordinate slice let $u_i$ be the sum, over its
+$i$ directions, of the fractions of heavy lines in the respective
+directions. We claim that at most $m^{i-1}$ light lines suffice
+to predict all but a fraction at most
+\begin{equation}\label{slice}
+             4^{i-1}u_i+\xi\sum_{j=0}^{i-2}4^j
+\end{equation}
+of the points. Each predicted point has a witness of at most
+$1+m+\cdots+m^{i-1}$ lines. On a heavy one-dimensional
+slice predict nothing, and on a light one take the line itself.
+
+Suppose $i>1$. Fix the first coordinate in all possible ways
+and use the induction hypothesis on each of the resulting
+parallel slices. Sample $m$ of these slices uniformly and
+independently with replacement. Retain the union of their
+seeds. Consider a light line varying in the first coordinate.
+A pair of distinct listed words agrees on fewer than $p/8$
+points, by the univariate root bound applied to any component
+in which they differ. Except with probability at most
+\[
+                   T^2 2^m(1/8)^{m/2}=\xi ,
+\]
+no pair agrees on half or more of the sampled intersections.
+Repetitions count in this comparison.
+
+Use a line if the pair condition holds and at least three
+quarters of its sampled intersections were predicted by induction.
+On it, at most one listed word agrees with all these predictions.
+Use that word if it exists, with an arbitrary fixed fallback
+otherwise. For the witness take the line and the sampled
+intersection witnesses, using just the corresponding slice seed
+where the intersection has no prediction. This includes the whole
+new seed and fits the bound. For a passing message the correct
+word must be found.
+
+The expected fraction of lines with more than a quarter of
+their sampled intersections unpredicted is at most four times
+the average unpredicted fraction in the parallel slices.
+Their average $u_{i-1}$ is $u_i$ minus the heavy fraction in
+the first direction. Adding that heavy fraction and $\xi$ gives
+at most~\eqref{slice}. Enumerate the $p^m$ ordered samples and
+take one minimizing the number of unused lines. The dimension
+is fixed and all slice choices in the previous step have already
+been made. This is a deterministic search.
+
+On the full grid $u_{\nu}=o(1)$, so all but $o(N)$ points have
+predictions. For any remaining point the affine lines through it
+partition the other points off their common center. Some line
+has at least $p/2$ predicted other points. Use their predictions
+to interpolate at the requested point, with a fixed fallback
+if they are inconsistent with degree below $p/8$. Take the
+union of their witnesses. For any passing message the actual
+line polynomial is consistent and unique. This gives the claimed
+witness bound at every point. The number of indices is at most
+$T^{m^{\nu-1}}$. Enumerating them, evaluating the predictions and
+finding the lines fit the stated time. The tentative tables can
+contain repetitions and need not be evaluations of polynomials.
+\end{proof}
+
+\section{Reducing the number of edge predicates}\label{sieve}
+
+The number $B$ of seed choices can exceed the entire budget for
+a test. We would like to group them by Hamming distance and
+name just one edge for each group. There can be too many groups.
+The additional slots allow us to discard some individual tables
+without discarding any message that passes a small set of masks.
+
+\begin{lemma}\label{tuple}
+One can name $O(\log(2+B))$ additional slots so that
+the tentative tables passing their masks are covered by at most
+$q$ open balls of relative radius $1/32$ centered at surviving
+tables. One can also name $o(g)$ light lines so that every
+actual message passing these line masks and the named additional
+masks has a surviving index.
+\end{lemma}
+\begin{proof}
+Call an index bad if its tentative table fails at least $\eta P$
+additional masks. Of any $b$ indices for tables at pairwise
+distance at least $1/32$, some index is bad. Indeed, by
+Lemma~\ref{loss}, the tables use at least $(1-\eta)bP$ distinct
+cover rows among the additional slots. At most $K$ have been
+selected. Each missing row contributes a distinct failure of
+a table at a slot. Thus the sum of the numbers of failures is
+at least $\eta bP$.
+
+While bad indices remain, some additional slot rejects
+at least an $\eta$ fraction by averaging. Name it and discard
+all indices failing that mask. Repeat until no bad index
+remains. This takes $O(\log(2+B))$ steps, since $\eta$ is
+constant. The number of steps has no factor $b$. Greedily take
+a maximal separated set of surviving tables. It has at most
+$b-1=q$ members and its open balls cover the survivors.
+
+Include the seed and, for each slot used, the witnesses of
+Lemma~\ref{predict} for the $d$ sampled positions. This uses
+\[
+  O\bigl(\log^{\nu-1}p+
+         \log(2+B)\,d\,p\log^\nu p\bigr)
+      =O(qp\log^{2\nu+1}p)=o(g)
+\]
+light lines. Any message passing these masks agrees with its
+tentative table at the sampled positions. Consequently its
+true symbols and those of its tentative table coincide on the
+named slots, even for nonlinear maps. Passing the named
+additional masks now guarantees survival.
+\end{proof}
+
+\begin{lemma}\label{round}
+For each ball one can compute a single assignment of columns.
+For each data point one can specify $O(p^2\log^{2\nu}p)$ light
+lines with the following property. If a message passes their
+masks and its tentative table is in that ball, its column at the
+data point agrees with the proposed assignment.
+\end{lemma}
+
+\begin{proof}
+Fix a data point $v$. We first choose a single set of lines
+through $v$ for every ball. Consider pairs of tentative tables
+at distance below $1/16$ from each other that disagree at $v$.
+On a uniformly chosen affine line through $v$ the expected number
+of disagreements of one such pair is at most
+\[
+                 1+(p-1)\frac{N/16}{N-1}\le 1+p/16 .
+\]
+Indeed every other point occurs with probability $(p-1)/(N-1)$.
+Thus more than half the lines have at most $p/2$ disagreements.
+On any such line the two restrictions cannot both have degree
+below $p/8$. Otherwise agreement on at least $p/2$ points would
+give equality on the whole line, including $v$.
+
+Select a line invalidating a member of at least half of the
+remaining pairs, and remove all such pairs. The preceding count
+ensures such a line exists. At most $B^2$ pairs occur initially,
+so $O(\log(2+B))$ lines suffice. This selection only uses the
+tentative tables.
+
+In one ball consider all tentative tables in the ball, including
+any removed indices, whose restrictions to
+\emph{every selected line} have degree below $p/8$. They
+agree at $v$, since any two members of the ball have mutual
+distance below $1/16$. Take their common value, or any default
+if no table qualifies. Use the column given by the surjection.
+Repeat for all data points to define the assignment.
+
+Include the point witness of Lemma~\ref{predict} at $v$ itself,
+even if no pair had to be removed. Also include the witnesses at
+every position of every selected line through $v$. For a message
+passing these masks, the tentative table of its seed choice
+agrees on the selected lines with its actual encoded table.
+It therefore qualifies and has the correct value at $v$.
+Different data points may have different qualifying tables.
+The local conclusion only uses agreement on the lines selected
+for the point in question.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{small}]
+Form the assignments of Lemma~\ref{round} and check each against
+$G$. If all fail, choose one violated edge for each assignment.
+There are at most $q$ such edges, all missing from $G$. Combine
+the masks from Lemma~\ref{tuple} with the light lines supplied
+by Lemma~\ref{round} at the two endpoints for each chosen edge.
+The extra number of lines is
+$O(qp^2\log^{2\nu}p)=o(g)$. If no line has yet been named, add
+any light line. All named line masks meet the cardinality limit.
+Only $O(\log(2+B))=o(p)$ additional slots were named. Now
+apply Lemma~\ref{placement} once, to this entire set of lines,
+to choose the retained slots.
+
+A message passing the retained masks and the additional masks
+would pass every required line test, hence would have a
+surviving index by
+Lemma~\ref{tuple}. Take a ball containing its tentative table.
+The message would choose the proposed columns at both endpoints
+of that ball's violated edge. Hence it fails a specified
+predicate. This proves impossibility, also when the survivor
+set is empty. The test is active and, since its masks are the
+selected symbols, every selected row misses it. This contradicts
+coverage.
+
+The first table has $p^{\nu p}$ inputs. Screening uses at
+most $BP$ tests of individual symbols, followed by ordinary
+set operations. For the additional agreement tests
+it suffices to examine $B^2$ pairs on at most $N$ lines per data
+point, with ordinary interpolation on each line. All these
+bounds and the test enumeration fit $2^{O(f)}$ bit
+operations. On arbitrary draws cap the lists and loops at
+the stated bounds and fail on an unmet condition. Only proposed
+solutions checked on $G$ can be returned.
+\end{proof}
+
+\section{Selecting a single owner}\label{owner}
+
+We next turn the incidence system into a template. Each potential
+element will have an owner among its incident rows. The construction
+must let an input select at most one owner, while allowing that
+owner to be specified even on a subcube with many pins.
+We give the necessary form of the cyclic tests
+from~\cite[Section~3]{width} and~\cite[Section~4]{normal}.
+We will only need an event of probability $1-o(1)$ before
+changing bits.
+
+\subsection{A batch}
+For an even power of two $t$, take $t$ buckets. A bucket consists of
+$t$ signal bits in cyclic order and $t$ name bits.
+A starting position is high if every prefix of lengths $1$ through
+$t$ starting there has at most a $1/64$ fraction of zeros.
+Inspect a start by reading through its first violation or through
+length $t$. A bucket is eligible if it has at least $t/2$ high starts.
+
+\begin{lemma}\label{interval}
+Fewer than $t/1024$ zeros in the signal bits suffice for eligibility.
+\end{lemma}
+\begin{proof}
+From a finite family of intervals on disjoint circles, repeatedly
+take a longest remaining interval and remove all intervals meeting
+it. Each chosen interval of length $l$ accounts for at most $3l$
+positions of the union, using its enlargement by $l$ at both ends.
+Choose a violating prefix for each start that is not high.
+The disjoint selection has total length at most $64$ times the
+number of zeros. Hence fewer than $192t/1024<t/2$ starts can fail.
+\end{proof}
+
+For every ordered pair $i,j$ of distinct buckets, let $\pi_{ij}$
+be a ranking of the starts in $i$, with ranks $1,\ldots,t$. Put
+$m_{ij}(S)=\min_{x\in S}\pi_{ij}(x)$.
+
+\begin{lemma}\label{ranks}
+One can construct the rankings in time $2^{O(t)}$ so that for
+every $i$ and every set of at least $t/2$ positions in $i$,
+\[
+                       \sum_{j\ne i}m_{ij}(S)\le 5t.
+\]
+\end{lemma}
+\begin{proof}
+Use the rankings of Pabbaraju~\cite[Section~3]{pab}
+with the deterministic choice of~\cite[Lemma~3.1]{logdepth}.
+For a fixed $i$, give each half-set weight one. Construct one
+permutation at a time. At each rank choose an unused position
+meeting the greatest weight of still unhit half-sets.
+Averaging over unused positions shows that at least half of that
+weight is hit. Thus the weighted fraction having zero-based
+first rank $r_S\ge u$ is at most $2^{-u}$.
+After the permutation multiply each weight by $(3/2)^{r_S}$.
+Summing increments of $(3/2)^u$ gives a factor of at most
+\[
+                 1+\sum_{u\ge1}\tfrac12(3/2)^{u-1}2^{-u}=2
+\]
+in the total weight. The final weight is at most $2^{2t}$.
+Since $(3/2)^2>2$, each sum of zero-based first ranks is at most
+$4t$. Add one for each rival, and use inclusion for larger sets.
+The weights are dyadic with $O(t^2)$ bits, as required by the
+construction time.
+\end{proof}
+
+An eligible bucket $i$ with high set $S$ checks each rival $j$
+by inspecting the starts $y$ in $j$ satisfying
+\begin{equation}\label{inspect}
+                       \pi_{ji}(y)\le m_{ij}(S).
+\end{equation}
+It wins if none of these starts is high and the inspections
+use at most $1000t$ distinct signal bits in rival buckets.
+Cache repeated reads within the test and reject before exceeding
+the cap. Two buckets cannot both win. For two eligible buckets,
+compare their first high ranks facing one another. The smaller
+rank supplies a high start inspected by the opposite bucket.
+The inclusive inequality in~\eqref{inspect} also rules out ties.
+
+\begin{lemma}\label{typ}
+With probability $1-2^{-\Omega(t)}$ under uniform bits, there
+is no high start anywhere in the batch, and for every bucket $i$
+the inspections in the other buckets stay within the cap for
+every hypothetical $S$ of size at least $t/2$ in $i$.
+On this event, replacing the bits of just one bucket to make
+it eligible makes it win.
+\end{lemma}
+\begin{proof}
+On a fixed interval of length $l$ let $Z$ be the number of zeros.
+The probability of $Z\le l/64$ is at most
+\[
+          16^{l/64}\mathbb E[16^{-Z}]
+              = (16^{1/64}\cdot17/32)^l \le 2^{-3l/4}.
+\]
+A union bound handles high starts using $l=t$. Inspecting
+through length $l$ requires the first $l-1$ bits to pass the
+density condition.
+
+Fix a bucket $i$ and a hypothetical half-set $S$. At most $5t$
+starts are inspected. If their full inspections use more than
+$1000t$ distinct bits, the interval selection in
+Lemma~\ref{interval} gives disjoint read intervals of total length
+above $1000t/3$. For specified disjoint intervals the bounds
+$2^{-3(l-1)/4}$ multiply. Insert a factor
+$2^{(\sum l-1000t/3)/4}$, at least one on the event, and
+drop disjointness only in the numerical sum. The overflow
+probability is at most
+\[
+         2^{-1000t/12}
+         \left(1+\sum_{l\ge1}2^{l/4-3(l-1)/4}\right)^{5t}.
+\]
+The parenthesis is below six. Summing over $t2^t$ choices still
+gives exponential decay. Larger sets only reduce the inspections.
+The last assertion follows since the inspections use just the
+unchanged rival buckets.
+\end{proof}
+
+\subsection{Name and choice}
+There is a $t$-bit name for each item in a given list, with
+Hamming distance at least $t/4$ between distinct names. We use
+only lists whose log length is $o(t)$, allowing also an empty
+list. Greedy enumeration suffices in time $2^{O(t)}$, since a
+ball of radius $t/4$ has size at most
+$3^{t/4}(1+1/3)^t=2^{(1-\Omega(1))t}$
+by weighting strings at distance $j$ by $3^{-j}$.
+
+Each item belongs to one specified row of the batch. Each row
+has a private $\log t$-bit choice of a bucket. The row passes
+if its chosen bucket wins and the name there is at distance at
+most $t/16$ from an item belonging to the row. At most one
+item qualifies and hence at most one row passes in a batch.
+A specified row can be tested, including recovery of the item,
+with at most $1003t$ queries. All processing of the name after
+it has been read is local to the tree construction.
+
+\subsection{Levels of tests}
+We group the $R$ rows several times, always in the same order.
+Let $t_1,\ldots,t_J$ be increasing powers of two. At each level
+$j<J$, partition the rows into batches of capacity $t_j a_j$,
+filling all but possibly the last. Use a single final batch
+for all rows, with $t_Ja_J>K$. Here $1\le a_j\le t_j/1024$.
+The parameters $a_j$ are integers. Use separate coordinates in
+all batches. At levels before the last, use one name per row.
+In the last batch use one name per potential element, belonging
+to its owner. A row passes if it passes the test at each level.
+At most one row passes. Call the input typical if it satisfies
+the event of Lemma~\ref{typ} in every batch. When $J$ is bounded
+and $\log R=o(t_1)$, a union bound gives typical inputs mass
+$1-o(1)$. On a typical input no row passes.
+
+The following choices will be used in Theorem~\ref{main}.
+Take $t_1=Qp^3$. Let $t_*$ be the least power of two at least
+\[
+                \max\{\sqrt{2048(K+1)},Q^2p^6\} .
+\]
+Use
+\begin{equation}\label{levels}
+      t_{j+1}=\min(pt_j,t_*),\qquad a_j=t_j/1024 ,
+\end{equation}
+stopping on reaching $t_J=t_*$. The first lower bound on $t_*$
+ensures enough room for the pins. The second ensures enough
+names for the elements. We have $t_1=o(t_*)$ and
+$t_*=\Theta(\sqrt{hq}+Q^2p^6)$ is polynomial in $p$. In particular
+$J=O(1)$, $\log R=o(t_1)$ and $\log(2+M)=O(Q^2p^5)=o(t_J)$.
+Section~\ref{partitions} uses other side lengths and capacities
+in the same arrangement.
+
+\section{The template and its trees}\label{tree}
+
+For each potential element $i$ fix one of its incident rows,
+called its \emph{owner} $o_i$. Take the first in a public
+ordering, say. Every incident row will be asked to point to this
+one owner. The main difficulty is to rule out many of these
+pointers cheaply, without making it expensive to exhibit a
+single successful element. We address the two costs separately.
+
+\subsection{Sharing comparison bits}
+Two slots each have $A$ possible symbols. A tree with a solution
+will know one symbol in each slot. It can therefore choose one
+of the $A^2$ comparisons between them. A tree verifying a proposed
+event may have to check many of those comparisons at once.
+Using a separate bit per pair would cost up to $A^2$ bits per
+slot pair. We will use a pool of only $Ap$ bits.
+
+\begin{lemma}\label{pool}
+For $m=Ap$ one can assign to each of the $A^2$ comparisons a
+subset of $[m]$ of size $a_0=128(\nu+4)-1$ such that the
+following holds. For every $t\le 2A$ and every set of $t$
+positions, at most $\floor{t/2}$ assigned subsets contain a
+strict majority of their positions in that set. The assignment
+can be found deterministically in $2^{O(f)}$ time.
+\end{lemma}
+\begin{proof}
+Choose the subsets independently and uniformly. Fix a set of
+$t$ positions, $1\le t\le 2A$. A single subset has a
+majority in the fixed set with probability at most
+$2^{a_0}(t/m)^{(a_0+1)/2}$, by specifying positions in a
+sample without replacement. A union bound over the $t$ positions
+and over $\floor{t/2}+1$ failures gives at most
+\[
+ m^t\left(A^2\,2^{a_0}(2/p)^{(a_0+1)/2}\right)^{\floor{t/2}+1}.
+\]
+We have $m\le p^{\nu+2}$ and $A\le p^{\nu+1}$. For large $p$
+the parenthesis is at most $p^{-4(\nu+2)}$ by the choice of
+$a_0$. The bound is then at most $p^{-(\nu+2)t}$. The sum
+over $t$ is less than one. The case $t=0$ is automatic.
+Enumerate the assignments and all subsets of the $m$ bits in
+$2^{O(A^2\log p+m)}=2^{O(f)}$ time. One assignment is reused
+throughout.
+\end{proof}
+
+Give each pair of distinct line slots in the same bin its own
+pool of $m$ input bits. A comparison between two rows of these
+slots uses the majority of the assigned bits to choose a
+winner, interpreting zero as a win for the first slot in a
+fixed ordering. The bits need not encode a consistent ranking.
+
+Here is why sharing works. For a given element, at most one
+slot in the bin has incident rows by the definition of a test.
+All comparisons required of this pool will therefore have
+the \emph{same} desired direction. Suppose $t$ bits of the pool
+are pinned. If $t\ge2A$, charge all $2A$ rows of these slots.
+Otherwise call a comparison spoiled when more than half of its
+assigned bits are pinned. Charge both endpoint rows of every
+spoiled comparison. Lemma~\ref{pool} pays for these charges
+with at most $t$ rows. If the charged rows miss the element,
+every required comparison still has a strict majority of free
+bits. Setting all free bits in the desired direction suffices,
+whatever values the pins have.
+
+\subsection{The primary event}
+Group the additional slots separately, with $p$ slots per group
+except possibly the last. Here we can afford a single fresh bit
+for each pair of rows from distinct slots of the same group.
+Give each of the $R$ cover rows a register of length
+$l=\ceil{\log(R+1)}$ to name another row or itself. Use distinct
+names and treat unused names as invalid. All these coordinates,
+the pools and the coordinates of Section~\ref{owner} are disjoint.
+
+The primary event $E_i$ for element $i$ has two requirements.
+All its incident rows must name $o_i$ in their registers.
+Whenever a comparison has exactly one incident endpoint,
+that endpoint must win. This modifies the comparisons
+of~\cite{direct}. To verify the event, read the indicated
+registers, the pools involving a retained line slot and the
+required additional comparisons. There are at most $g\ell$
+retained slots, at most $8p$ pools per retained slot and at most
+$pA$ incident rows in the additional slots. Thus a fixed set of
+at most
+\begin{equation}\label{primary}
+     W_0=fl+8g\ell p m+p^2A^2=\Theta(Q^2p^7)
+\end{equation}
+bits suffices. We may read every bit in this set, including
+unused bits within a pool.
+
+\subsection{Screening owners}
+Give each row a marker of $m_0=8l$ new bits. A row is marked
+if all its marker bits are one. In a separate grouping of the
+rows, use blocks of capacity $H=Q^2p^5$, filling all but
+possibly the last. A row is selected if it is the only marked
+row in its block. From now on, include the absence of any marked
+row in typicality. The excluded mass increases by at most
+$R2^{-m_0}=o(1)$.
+
+An element $i$ succeeds when $E_i$ holds, $o_i$ is selected and
+passes every bucket test, and the item found at the last test
+is $i$. At most one element can succeed since at most one item
+qualifies in the last batch. Expand the accepting paths of all these
+checks for $i$, including the bit tests for $E_i$, into terms.
+Drop inconsistent terms and repeated literals. Attach to each term the edge set
+of $i$. Different accepting paths of the same check are disjoint.
+The terms are therefore disjoint before any consultation of the
+graph. Use~\eqref{form} with a fresh bit $z$. This makes $F_G$
+exactly balanced for every $G$.
+
+Set
+\begin{equation}\label{width}
+                w=W_0+H m_0+1004\sum_{j=1}^J t_j+10 .
+\end{equation}
+The width is at most $w$. Here $H m_0=o(W_0)$, so
+$w=O(Q^2p^7+\sqrt{hq})=o(h)$ as required.
+The line slots use $O(k_0pm)$ comparison bits and the
+additional slots $O(PpA^2)$. Both counts are $O(RAp)$. For
+the total number of coordinates this gives
+\begin{equation}\label{coords}
+ O\biggl(R\biggl(l+Ap+\sum_{j=1}^J\log t_j+
+                 \sum_{j<J}\frac{t_j}{a_j}\biggr)
+           +\sum_{j=1}^J t_j^2\biggr).
+\end{equation}
+Indeed each batch uses $2t_j^2$ bits besides private choices.
+For~\eqref{levels} this is $O(hQ^2p^{12})$, since
+$t_J^2=O(hq+Q^4p^{12})$ and $Q^2p^{16}=o(h)$.
+The expansion costs $2^{O(w)}$ bit operations, including the
+factor $M$. One can scan the template on every membership query.
+The rule works also on invalid pointers, inconsistent comparisons
+and adversarially set choice bits.
+
+\begin{lemma}\label{yes}
+If a cover of the active elements of $G$ selects one row per
+slot, $F_G$ has an exact tree of depth at most $D$.
+\end{lemma}
+\begin{proof}
+Within each bin of line slots, compare remaining cover rows
+and discard the loser until at most one remains. Do the same
+in every group of additional slots. The compared rows come
+from distinct slots, since we started with one row per slot.
+Each line comparison costs $a_0$ input bits, while an additional
+comparison costs one. This stage therefore uses at most
+$a_0 k_0+P$ queries.
+
+Suppose $E_i$ holds for an active element. If a discarded row
+is incident to $i$, its winning opponent must also be incident
+by the requirement on comparisons. Since a cover row was
+incident at the start, an incident row survives. Read the
+registers of all survivors. The resulting list of at most
+$B_0+\ceil{P/p}$ rows contains $o_i$ for every such $i$.
+
+Remove duplicates. Read the markers of just the listed rows.
+In a block with exactly one marked row on the list retain that
+row, otherwise retain none. If a selected row was listed, it
+survives. A retained row can still have a marked rival outside
+the list. In any case at most $\ceil{R/H}$ rows remain.
+
+Run the first batch tests on these rows, keeping just those
+passing. Repeat for the subsequent levels. At most
+$\ceil{R/(t_j a_j)}$ rows pass level $j<J$, and at most one
+passes the last level. For a survivor, verify its selection by
+reading all markers in its block. Check that the element found
+at its last test is active and satisfies its primary event.
+Every active success survives and these final checks suffice.
+Return the raw result with the prescribed sign.
+
+All choices between queries depend only on the graph, the
+template, the cover and the transcript. On every input the
+number of queries is at most $a_0k_0+P$ plus a constant times
+\begin{equation}\label{depth}
+    (B_0+\ceil{P/p})l+\ceil{R/H}t_1+
+     \sum_{j<J}\ceil{R/(t_ja_j)}t_{j+1}+
+     H m_0+W_0+1 .
+\end{equation}
+Since $B_0=O(k_0/p)$ and $R=kQp$, the first two terms are
+$O(k l/p+l)$ and $O(k/p+t_1)$. Each summand is
+$O(Rp/a_j+t_{j+1})=o(k)$ since $a_j\ge Qp^3/1024$.
+All other terms are $o(k)$ also. This fits $D$ by
+\eqref{cost}. Unfolding the strategy gives an ordinary tree.
+\end{proof}
+
+\begin{lemma}\label{edit}
+From the fixed bits of a subcube of codimension at most $K$
+one can select at most $K$ cover rows. If they miss an active
+element, then on this subcube all typical inputs can be sent
+to inputs with $A_G=1$ by changing bits in a common set of at
+most $w-6$ positions. The image lies in the same subcube.
+\end{lemma}
+\begin{proof}
+Use the charging rule after Lemma~\ref{pool} for line comparisons.
+Charge each fixed comparison among additional slots to its observed
+loser and a fixed register bit to its row. Charge a fixed marker or private choice
+bit to its row. At level $j<J$, if a batch has at least $t_j a_j$
+fixed signal or name bits, charge every row in that batch.
+The number of charged rows is at most the number of fixed bits.
+Ignored variables need no charge.
+
+Fix an active element $i$ missed by these rows. For the
+line comparisons, set the free bits in each pool that has a
+requirement to the one required direction. This works by Lemma~\ref{pool}. No fixed
+register or additional comparison conflicts with $E_i$, since
+a conflicting comparison would have an incident loser. The
+owner is itself incident, so its entire marker and all
+private choices are free.
+In each of its batches fewer than $t_j a_j$ signal and name
+bits are fixed, using $t_J a_J>K$ at the last level. Choose in
+each such batch a bucket having fewer than $a_j$ fixed bits.
+
+Finish setting the registers and comparisons of $E_i$ and
+mark the owner. On any typical
+starting point this selects the owner. Route it to
+the chosen buckets. In each chosen bucket set free signals to
+one and free name bits to the required name, that of $i$ itself in
+the last bucket and of $o_i$ in the others. The bucket is eligible by
+Lemma~\ref{interval} and decodes
+the right name. Its rivals are unchanged, so on every typical
+starting input it wins by Lemma~\ref{typ}. All the changed bits
+belong to a set fixed by the subcube and the choice of $i$,
+of size at most
+$W_0+m_0+\sum_{j=1}^J(2t_j+\log t_j)\le w-6$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+A clique supplies exactly one row per slot by
+Proposition~\ref{budget}. Lemma~\ref{yes} therefore proves
+completeness on every draw, including a fallback bin assignment.
+
+For recovery, restrict $T$ to $z=0$, keeping
+the unused bits. The resulting raw error $e$ is at most
+$2^{1-w}$. Bypass every repeated query along a path, taking the
+child prescribed by its first occurrence. This does not increase
+the number of leaves. Equivalently, discard contradictory
+transcripts and count only distinct pinned variables. A
+consistent leaf with $v$ distinct pins has mass exactly $2^{-v}$.
+
+The mass of leaves with more than $K$ pins is at most
+$2^{(1-8\eta)bD-K}$, which tends to zero uniformly. Indeed
+$D\le(1+\eta)^2P+1$ and
+\[
+       (1-2\eta)-(1-8\eta)(1+\eta)^2
+             =4\eta+15\eta^2+8\eta^3>0 .
+\]
+Since typical inputs have $A_G=0$, the intersection of the
+typical inputs with the short zero leaves has mass at least
+$1-o(1)-e$. If each such leaf failed to give a cover,
+Lemma~\ref{edit} would send this set into the error set.
+Within one leaf an image has at most $2^{w-6}$ preimages,
+because the edited positions are fixed for that leaf.
+Images from different leaves are disjoint. Thus
+\[
+                      1-o(1)-e\le 2^{w-6}e ,
+\]
+contrary to $e\le 2^{1-w}$. Scan the short zero leaves, test
+their charges for coverage and apply Theorem~\ref{small} to
+a cover found. This algorithm never has to decide whether an
+input is typical. It uses the explicit tree and the public
+construction data. All scans and checks fit the stated bounds.
+\end{proof}
+
+\section{Consequences and limits}\label{apply}
+
+\begin{proof}[Proof of Corollary~\ref{learner}]
+Use $q=\floor{\log h}$ with $\delta=1/4$ and any fixed
+admissible $\rho,\lambda$. Pad to $n=2^D$
+bits and give the learner $s=n$ and $\eps=1/n$. Then $w=o(D)$,
+so this accuracy is sufficient. If $G$ has a solution, the
+promise holds for every draw by Theorem~\ref{main}. A fixed
+template answers every adaptive query, including repetitions,
+by reading at most $q$ edges whose locations are specified
+by the query and the template alone. An answer costs at most
+$2^{O(D)}$ time even counting the padded input.
+
+Use an enforceable clock on all transcripts, including those on
+graphs outside the promise. A known time-constructible upper
+bound on promised runs suffices. Charge the cost of writing the
+explicit tree. Reject a timeout, malformed return, output over
+the size bound, or failed extraction in that attempt. A clock
+of $2^{o(D\log D)}$ fits~\eqref{big} eventually. Invoke the
+learner twice with independent coins on the same draw, and
+verify every proposed solution on $G$. On a yes graph the
+probability of success is at least $(1-o(1))(1-1/9)>2/3$
+eventually. No false solution is ever accepted. The running
+time including construction, query answers and recovery is
+$2^{o(h\log h)}$. Bounded smaller instances can be enumerated.
+
+For a polynomial clock the size bound required of the simulation
+is $2^{CD}$ for some fixed $C$. Take any fixed $q$ with
+$(1-\delta)(q+1)>C$. This gives search in $2^{O(h)}$ time.
+Only the conditional exclusion uses the hypothesis.
+\end{proof}
+
+\subsection{The cost of one prediction}
+A predictor with shared states may follow exponentially many
+different transcripts. Suppose that after training it receives
+a fresh uniform input only through probes of individual bits.
+It can use private coins. Count the distinct input bits inspected
+while computing one answer. The probability and expectation in
+the next statement are over this input and those coins.
+
+\begin{proposition}\label{probe}
+On a good draw fix any $G$ and a predictor with error $e$ for
+$F_G$. Let $V$ denote the number of distinct input bits inspected.
+From one run, recording the queries and answers, one can recover a
+solution with probability at least
+\begin{equation}\label{one}
+ \Pr[V\le K]-\Pr[X\text{ is not typical}]
+                -2^{w-6}e .
+\end{equation}
+The additional cost is polynomial in the transcript length,
+$h$ and $2^w$.
+\end{proposition}
+\begin{proof}
+Fix the private coins. Use complete transcripts, keeping
+different histories separate even when they lead to the same
+state. Each part is a subcube on which the prediction is fixed.
+On $V\le K$, charge the pins other than $z$ as in
+Lemma~\ref{edit}. Consider the typical inputs in all such parts
+that fail to give a cover. An input already predicted incorrectly
+can be left alone. At every other such input the changes of
+Lemma~\ref{edit} preserve the part and $z$, and flip the target
+value. Thus all images are errors and there are at most
+$2^{w-6}$ preimages per image, including unchanged ones, by the
+common set of positions in each part. Average over private coins.
+Removing atypical inputs and these failed parts gives~\eqref{one}.
+Only the visited transcript is needed.
+\end{proof}
+
+\begin{corollary}\label{read}
+Fix $\rho,\lambda$ as in Theorem~\ref{main} and put
+\[
+                  \gamma=\max\{(1+\rho)/2,2\rho+\lambda\}<1 .
+\]
+Under the hypothesis of Corollary~\ref{learner}, there are
+constants $c,C>0$ excluding the following guarantee. A
+$\poly(n,s,1/\eps)$-time learner on balanced depth-$D$ targets
+with $n=s=2^D$ and $\eps=2^{-CD^\gamma}$ returns a predictor
+with the same polynomial time allowance which, with probability at least $2/3$
+over training, simultaneously has
+\[
+          e\le 2^{-CD^{\gamma}}\qquad\text{and}\qquad
+          \mathbb E V\le cD^{1+\rho}.
+\]
+One may replace the mean bound by
+$\Pr[V\le cD^{1+\rho}]\ge\beta$ for any fixed $\beta>0$.
+\end{corollary}
+\begin{proof}
+Use $q=\floor{h^{\rho}}$ and $\delta=1/4$. Choose $c,C$ so
+that $2cD^{1+\rho}\le K$ and $2w\le CD^{\gamma}$.
+The mean bound gives $\Pr[V\le K]\ge1/2$ by Markov's
+inequality. Under either guarantee a successful training on a
+good draw yields a solution with probability bounded below by
+a positive constant by Proposition~\ref{probe}. Repeat the
+entire experiment independently a constant number of times
+and check the proposed cliques. Impose polynomial clocks on
+training and prediction, including off the promise. The result
+is one-sided $2^{O(h)}$ search.
+\end{proof}
+
+This uses the transcript argument of Wang~\cite[Corollary~2.2]{wang}.
+His bound excludes $O(D(\log D)^c)$ probes for every fixed $c$
+at error $1/s$. The change to a power above one is a consequence
+of the larger range of $q$ in Theorem~\ref{main}. For example,
+the hypothesis rules out a bound of $O(D^{29/20})$ on the mean for
+all targets at error $2^{-D^{19/20}}$ by taking
+$9/20<\rho<19/40$ and then taking $\lambda>0$ small enough.
+Indeed the requested error is then smaller than $2^{-2w}$ for
+large $D$, and its reciprocal is still $2^{o(D)}$.
+
+\subsection{Overlapping terms}
+The width of the template is small, but the sign in~\eqref{form}
+makes it costly to write a single accurate DNF or CNF for the
+target. Wang~\cite[Theorem~T.3]{wang} and~\cite{normal} already
+give hardness results for these outputs. We record how the
+locality factor carries through here.
+
+\begin{proposition}\label{rules}
+In Theorem~\ref{main} one may also recover a solution from a DNF
+or CNF for $F_G$ satisfying~\eqref{big}, counting terms or clauses
+in place of leaves. The choice of normal form may depend on the
+output.
+\end{proposition}
+\begin{proof}
+For a CNF set $z=0$ and take the subcubes on which individual
+clauses are false. For a DNF set $z=1$ and take the subcubes on
+which individual terms hold. In each case the union predicts
+$A_G=0$, and the error on the slice is at most $2^{1-w}$.
+Remove contradictory patterns and duplicate literals.
+The long subcubes again cover mass $o(1)$. Almost every input
+is typical and belongs to at least one short subcube.
+
+If none gives a cover, choose one containing short subcube at
+each such input and apply Lemma~\ref{edit}. Now images of
+different subcubes may overlap. The coordinates that can be
+edited are contained in a set specified by an element and a
+bucket index at each level. There are at most $M\prod_j t_j$ such sets,
+each of size at most $W_0+m_0+\sum_j(2t_j+\log t_j)$.
+Consequently the mass sent into the error set is at most
+\[
+              M\Bigl(\prod_j t_j\Bigr)\,
+              2^{W_0+m_0+\sum_j(2t_j+\log t_j)}\,2^{1-w}
+                 =o(1)
+\]
+by~\eqref{width} and $\log(2+M)=O(Q^2p^5)=o(t_J)$, since
+$t_J\ge Q^2p^6$.
+This is a contradiction. The scan of all short subcubes and
+the subsequent decoding have the same polynomial bound in the
+explicit input and output lengths and $2^w$.
+\end{proof}
+
+\subsection{A testing gap}
+\begin{corollary}\label{test}
+Fix $\rho,\lambda,\gamma$ as in Corollary~\ref{read}.
+Under the hypothesis of Corollary~\ref{learner} there are
+constants $c,C>0$ such that no effective randomized
+$2^{o(D\log D)}$-time tester succeeds with probability at least
+$2/3$ in the following distinction on balanced functions.
+\begin{enumerate}
+\item The target has an ordinary decision tree of depth at most $D$.
+\item Its error against every tree, DNF and CNF of size at most
+$2^{cD^{1+\rho}}$ exceeds $2^{-CD^{\gamma}}$.
+\end{enumerate}
+Membership queries are allowed, and the tester may be given
+the unambiguous DNF for the unsigned function and the index of
+the sign bit. One may take $n=2^D$.
+\end{corollary}
+\begin{proof}
+Use $q=\floor{h^{\rho}}$ and $\delta=1/4$. The log size in~\eqref{big}
+is $\Theta(D^{1+\rho})$, and $w=O(D^\gamma)$. On a good draw a no graph
+falls into the second case by Theorem~\ref{main} and
+Proposition~\ref{rules}. The entire unsigned DNF for that graph
+can be produced by checking the attached edges on every term.
+This costs $2^{O(w)}$ and does not assert a $q$-probe bound for
+printing the full formula. The resulting two-sided test of a
+graph has success at least $(1-o(1))2/3$.
+
+For one-sided search, fix the rows successively. Try each vertex
+of the current row by deleting all edges incident to the other
+vertices of that row, retaining the earlier deletions. For $h\ge2$
+this forces the requested choices in any solution. Keep the
+first choice for which the test answers yes and fail if none
+does. Use fresh independent templates and coins in every
+repetition, amplifying by majority to error below $1/(4h^2)$
+with $O(\log h)$ trials. Conditioned on the earlier history
+this bound holds at each call. A union bound over at most $h^2$
+calls gives success at least $3/4$ on a yes graph. Check the
+final clique directly. This still takes $2^{o(h\log h)}$ time.
+\end{proof}
+
+\subsection{Clause access}
+There is a version of the construction where a label reads
+only $q$ bits of a $3$-CNF, given by its incidence vector on all
+possible clauses. This gives a local form of the SAT consequence
+in~\cite{wang,direct}.
+
+\begin{corollary}\label{sat}
+A polynomial-time learner in Corollary~\ref{learner} would give
+one-sided randomized search for a satisfying assignment of a
+$3$-CNF $F$ on $m$ variables in time
+\[
+              2^{O(m/\log m)}\poly(|F|+1).
+\]
+After forming the incidence
+vector, answering any one membership query needs only a constant
+number of clause-presence bits at nonadaptive locations.
+\end{corollary}
+\begin{proof}
+For large $m$ put $l=\floor{(\log m)/2}$ and $h=\ceil{m/l}$.
+Group the variables into $h$ blocks of at most $l$ bits.
+Since $2^l\le h$, map the $h$ columns of each row onto the
+assignments of its block by a total surjection. Use one predicate
+for each possible clause, active when the clause is present.
+It depends on at most three data values. An empty clause can
+be rejected in preprocessing. Repetitions and shorter nonempty
+clauses can be handled by repeating literals and removing
+duplicates.
+
+In a test name at most $q$ clauses instead of edges. The
+number of possible clauses is polynomial in $h$, and guessing
+three values instead of two preserves the bounds in
+Proposition~\ref{budget}. In Theorem~\ref{small} include the
+witnesses for up to three data points per failed predicate.
+All other arguments apply unchanged. Take the fixed $q$ from
+the polynomial case of Corollary~\ref{learner} and activate a
+term exactly when all named clauses are present. Decoding a
+verified assignment of columns gives a satisfying Boolean
+assignment. This establishes the asserted time and access bounds.
+\end{proof}
+
+Splitting long clauses by the usual chain of fresh variables
+gives $O(L)$ variables for general CNF of length $L$ in literal
+occurrences. Li's length hypothesis at rate $3/4$
+\cite[Hypothesis~2.14]{li} excludes a randomized algorithm
+deciding satisfiability of every such CNF with error at most
+$1/3$ in time $2^{L/(\log L)^{3/4}}$ for all sufficiently large
+$L$. Our search algorithm gives such a decision procedure,
+since $O(L/\log L)$ is eventually below $L/(\log L)^{3/4}$.
+This gives an alternative hypothesis for the polynomial-time
+exclusion.
+
+Finally, $A_G$ vanishes on all typical inputs. Predicting just
+$z$ has error $o(1)$ on these instances, including the no graphs.
+A constant-error analogue of the extraction result would
+therefore need a different construction.
+
+\section{Partitions and parity probes}\label{partitions}
+
+An input bit determined by other bits need not retain its value
+after they change. Thus Lemma~\ref{edit} does not immediately
+apply to a parity transcript. There is another problem with
+using~\eqref{form} for arbitrary partitions. The sets
+$z=A_G(X)$ and $z=1-A_G(X)$ would give a partition into just
+two parts with constant labels. We give a variant for such
+outputs, with a larger width and a factor two in the exponent.
+
+A \emph{graph part} is specified by a set $S$ of coordinates
+and a map assigning their values as an arbitrary function of all
+the other coordinates. Its uniform mass is $2^{-|S|}$.
+We call $S$ its pivots. A graph partition consists of disjoint
+such parts covering the cube, each with a constant prediction.
+Affine subspaces have this form by elimination. We adapt the
+count of edits in~\cite{normal}.
+
+\begin{theorem}\label{graph}
+Use the parameters of Theorem~\ref{main} subject to
+$5\rho+\lambda<1$. For the same $h,q,D,\delta$ there is
+a construction with
+\[
+          u=O\bigl(\sqrt h\,q^2 h^{\lambda/2}+q^5 h^\lambda\bigr)=o(h)
+\]
+and $O((h^{3/2}q+h q^4)h^\lambda)$ coordinates before padding.
+It gives a balanced target $B_G$ with an unambiguous DNF of
+width at most $u+1$. Every membership answer still needs at most
+$q$ edge probes, specified by the input before reading the graph.
+Every yes graph gives an exact tree of depth at most $D$.
+On a good draw one can recover a clique from any graph partition
+of error at most $2^{-u}$ with
+\[
+              \text{at most }2^{(1-\delta)(q+1)D/2}\text{ parts}.
+\]
+Construction takes $2^{O(u)}$ time. Recovery is polynomial in
+$2^u$ and the length of the listed pivot sets. It uses no
+evaluation of the maps defining the parts.
+\end{theorem}
+
+\begin{proof}
+Keep the cover construction and use a simpler comparison rule
+so that each primary event is a single conjunction. Partition
+the $R$ cover rows into clusters of capacity $C$ specified below,
+filling all but possibly the last. Use one bit for every pair
+of distinct rows in a cluster, including pairs from the same
+slot. Require all incident rows to name the owner as before.
+At every comparison with just one incident row require that row
+to win. Omit the marker bits and their tests. We change the bucket
+parameters to limit the number of pivots in each chosen bucket.
+Set
+\[
+   t_1=\max\{Q^2p^6,\sqrt{N}/(Qp^4)\},\qquad a_j=a=t_1/p .
+\]
+Take $t_*$ to be the least power of two with $t_*a>K$.
+Use $t_{j+1}=\min(pt_j,t_*)$ until reaching $t_J=t_*$.
+Both alternatives for $t_1$ are powers of two, and
+$t_1^2=o(K)$ by $Q^5p^{16}=o(h)$. Thus $J=O(1)$ and
+\[
+       t_J=O\bigl(hQp/t_1\bigr)=O(\sqrt h\,Q^2p^5),
+       \qquad \log(2+M)=O(f)=o(t_1).
+\]
+Set $C=Qp^2t_1$ and $W_0=f(l+C)$ in place of~\eqref{primary}, so
+$W_0=O(Q^5p^{13}+\sqrt h\,Q^2p^3)$. These quantities are
+$o(h)$. Formula~\eqref{coords}, with $C$ in place of $Ap$, gives the
+claimed dimension, using $R=O(hQp)$ and $t_J/a=O(Q^3p^{10})$.
+For the stated upper bound on $u$ use $p^5=o(h^{\lambda/2})$
+and $p^{13}=o(h^\lambda)$.
+For a solution, eliminate cover rows within each cluster at a
+total cost of at most $k\le a_0 k_0+P$. At most $\ceil{R/C}$
+rows remain. Read their registers and test the named owners
+directly. Thus in~\eqref{depth} the first two terms are replaced
+by $\ceil{R/C}(l+t_1)=O(k/p+t_1)$ and $H m_0$ is omitted.
+The overhead is $o(k)$ since $Qp^2/a=Qp^3/t_1=o(1)$.
+
+Say an element succeeds if its primary event holds, its owner
+passes and the last batch decodes that particular element. At
+most one element can succeed. Write $W_i$ for its
+actual primary width and set
+\[
+                     u=W_0+1006\sum_{j=1}^J t_j+10 .
+\]
+
+\smallskip\noindent
+\textbf{Balancing without computing the active mass.}
+Let the guard be the event that $t_1/2$ fresh bits are all one.
+With the guard off, expand the successes of all potential
+elements into disjoint terms of width at most $u$, including
+the condition that the guard is off. For instance partition
+the guard-off event by its first zero. Success requires a high
+start in the last batch, so the total mass of the terms is at most
+$t_J^2 2^{-3t_J/4}\le 2^{-t_1/2}$. For each term of length $l'$
+reserve $2^{u-l'}$ distinct words in a new register of
+$u-t_1/2$ bits. These reservations are disjoint and fit by the
+mass bound. Label each reserved word by its term's element.
+All reservations precede $G$.
+
+For $z=0$, output one on the terms attached to active elements,
+and zero otherwise. For $z=1$, output zero just when the guard
+is on and the register names an active element. The mass added
+on the first slice equals the mass removed on the second,
+term by term. This proves balance. A matching term or a
+reserved word determines the at most $q$ edges to inspect. At
+$z=1$ the guard-off paths and the guard-on register words giving
+one complete the required unambiguous DNF. This rule also gives
+the depth bound, since the extra tests cost $O(u)=o(k)$ on top
+of~\eqref{depth}. An active success with the guard off forces
+the value one for either $z$.
+
+\smallskip\noindent
+\textbf{Recovering from the pivot sets.}
+Parts of label zero and $2|S|\le K$ have total mass at least
+$1/2-2^{-u}-o(1)$. Indeed the other zero parts have total mass
+$o(1)$ by the size bound and the slack in Theorem~\ref{main}.
+Charge each primary register bit in $S$ to its row and a
+comparison bit in $S$ to \emph{both} rows. Charge a private
+choice bit in $S$ to its owner. At every level before the
+last, charge a whole batch if the signal and name bits in it
+contain at least $t_j a$ pivots. The charges total at most
+$2|S|\le K$.
+
+Consider any such part whose charges miss an active element $i$.
+All bits of $E_i$ and the owner's private choices are free.
+At each level $j$ some bucket in the owner's batch has fewer
+than $a$ pivots in its name and signals. Choose one such bucket
+at each level, giving a vector $v$ of bucket indices. Force
+$E_i$, the choices specified by $v$, and the free signals and
+name bits in the chosen buckets as in Lemma~\ref{edit}. Recompute
+the pivots by the map of the part. The image stays in that part.
+For fixed $i,v$ the number of preimages of a point is at most
+\begin{equation}\label{fib}
+   2^{W_i+L_*+2T_*},\qquad
+   L_*=\sum_j\log t_j,\quad T_*=\sum_j t_j .
+\end{equation}
+Indeed disjointness identifies the part from the image. The
+unchanged free coordinates and the old free edited bits then
+determine the old input.
+
+The image has the correct primary event, private choices and
+eligible, correctly named buckets, including the element's name
+in the last batch. It is an error unless the
+guard is on or some rival inspections find a high start or
+overflow. In each relevant batch consider the event on the rival
+buckets alone that some rival has a high start or some hypothetical
+half-set of starts in the chosen bucket causes overflow. Its
+probability is at most $t_j^2 2^{-3t_j/4}+2^{-60t_j}$ by the
+proof of Lemma~\ref{typ}. The union of these events and the
+guard has probability at most $2^{1-t_1/2}$.
+Under the ambient uniform law this union is independent of the
+primary bits, private choices and chosen bucket bits. We do not
+require independence inside any part.
+
+In each chosen bucket the two words of length $t_j$ differ
+from their prescribed words in fewer than $a$ positions each.
+A ball of this radius has size at most $(t_j+1)^a$ by listing
+changed positions and allowing blanks. Since $J=O(1)$ and
+$a=t_1/p$, the product over all these words is $2^{o(t_1)}$.
+Thus the exceptional images for fixed $i,v$ have ambient mass
+at most
+\[
+             2^{-W_i-L_*-2T_*+o(t_1)}\,2^{1-t_1/2}.
+\]
+Using the actual $W_i$ here cancels the full primary cost
+in~\eqref{fib}. The common tolerance $a$ lets even the smallest
+batch absorb the count of allowed changes in all the larger ones.
+
+For each failed part choose one pair $i,v$. Sum over at most
+$M2^{L_*}$ pairs, including error images using the full error
+bound. The mass of failed short zero parts is at most
+\begin{equation}\label{graphmass}
+        M2^{L_*}\left(2^{W_0+L_*+2T_*}\err+
+                       2^{1-t_1/2+o(t_1)}\right)=o(1)
+\end{equation}
+for $\err\le 2^{-u}$, since $\log(2+M)+L_*=o(t_1)$.
+Thus testing the charges of the short pivot sets finds a
+cover. The bounds on time and recovery follow as before.
+\end{proof}
+
+\begin{corollary}\label{parity}
+For $5\rho+\lambda<1$, the exclusion for mean cost in
+Corollary~\ref{read} also holds for predictors probing arbitrary
+parities of fresh input bits, with error
+$2^{-C D^{\gamma'}}$ for sufficiently large $C$, where
+\[
+       \gamma'=\max\{1/2+2\rho+\lambda/2,5\rho+\lambda\}<1 .
+\]
+\end{corollary}
+\begin{proof}
+Use Theorem~\ref{graph} with $q=\floor{h^\rho}$. Fix the
+private coins. Each reachable complete transcript defines an
+affine subspace. Its pivot count is at most the number of
+distinct parities queried. Inequality~\eqref{graphmass} did
+not use the number of parts. It uses the actual error linearly,
+so averaging over private coins gives the same estimate at
+the stated overall error. For small enough $c$, mean cost at
+most $cD^{1+\rho}$ puts at most $1/8$ of the joint mass above
+$K/2$ probes by Markov's inequality. Balance leaves constant
+mass for short zero transcripts yielding a cover. Record one
+transcript, obtain its pivots by elimination and check the
+result as in Corollary~\ref{read}. Only the parities actually
+read must be available in the simulation. Since $\gamma'<1$,
+a polynomial clock including $1/\eps$ still costs $2^{O(h)}$.
+\end{proof}
+
+\section{Ordering the pivots of an affine partition}\label{affine}
+
+There is a way to handle parity queries throughout the range of
+Theorem~\ref{main}. It gives the short-transcript probability
+alternative as well as a bound on mean cost. We change the
+balance mechanism and choose the pivots after seeing the equations
+of a part. The previous construction has the separate advantages
+of a short unambiguous DNF for the target itself and a guarantee
+for arbitrary maps with their given pivots.
+
+\begin{theorem}\label{linear}
+Use the full range $0<\rho<1/2$ and the parameters of
+Theorem~\ref{main}. There is a second balanced family
+$\widetilde F_G$ with the same depth bound on yes graphs,
+dimension bound, construction time and number of edge probes.
+The locations of the probes are again determined before
+consulting $G$. On a good draw fix a graph and a predictor
+using arbitrary parity queries, with error $e$ on this target.
+Let $V$ be the rank of its queries on the visited transcript
+over $\FF_2$. From this transcript one can recover a solution
+with probability at least
+\begin{equation}\label{affprob}
+              \Pr[2V\le K]-o(1)-2^{w-6} e .
+\end{equation}
+The $o(1)$ term is uniform over predictors. The extra work is
+polynomial in $2^w$, $h$ and the explicit transcript length.
+\end{theorem}
+
+\begin{proof}
+\textbf{A bit for each owner.}
+Use the comparisons, markers and tests of Section~\ref{tree}.
+Give each row $r'$ one extra bit $y_{r'}$.
+On an active success at $i$ report $y_{o_i}$, and otherwise
+report $z$. This uses the sign idea of~\cite{direct}. The
+selected element is unique even before activation. Thus the
+edge probes are unchanged. The proof of Lemma~\ref{yes} still
+applies, reading one of $z,y_{o_i}$ at the end. Complementing
+all the $y_{r'}$ and $z$ is a bijection that flips the output,
+proving balance on every graph. The target is a variant of
+\eqref{form}, since the dependence on $z$ disappears on a success.
+
+Fix private coins. The consistent complete transcripts partition
+the cube into affine parts with constant predictions. This
+also holds for adaptive queries since their answers determine
+the next query. We prove~\eqref{affprob} for any such partition,
+with $V$ the codimension of the part. A transcript needs only
+its own equations for the following computation.
+
+\smallskip\noindent
+\textbf{Choosing the pivots.}
+For the equations of each part choose a column basis greedily
+in the following order.
+\begin{enumerate}
+\item Take the primary bits, all private choices and all owner
+bits $y_{r'}$ first.
+\item Next take the signal and name bits in order of levels
+$J,J-1,\ldots,1$.
+\item Take all markers next, then $z$ and all unused bits.
+\end{enumerate}
+Within a group use any fixed order. Take these basis indices as
+the pivots. The column of any free coordinate is a combination
+of earlier pivot columns. Consequently changing it and solving
+again can change only earlier pivots. In particular, if two
+specifications of the free bits agree on the markers, on levels
+$1$ through $j$ and on the unused and default bits, then the
+resulting inputs agree on \emph{all} the markers and signal and
+name bits of those levels. This includes $j=0$, when only the
+marker conclusion is needed. These assertions follow by adding
+the effects of individual free changes. Consistency and
+independence of the basis columns give a unique solution on
+the pivots.
+
+Consider a part with $2V\le K$. Use the charges of
+Lemma~\ref{edit} with the pivot set in place of the pinned
+coordinates, charging both endpoints for each additional-slot
+comparison among the pivots and charging an owner bit to its row.
+For a shared pool use the rule after Lemma~\ref{pool}. The total is still
+at most $2V$. If the charges miss an active element $i$, fix it
+and choose a bucket with fewer than $a_j$ pivots for its owner
+at each level. As before, force the primary event, the private
+choices, and the free signals and names in the chosen buckets.
+Also set the entire marker of $o_i$ to one and $y_{o_i}$ to
+the value \emph{opposite} to the prediction. All these edits use free coordinates.
+For a required pool set all its free bits to the prescribed
+value. The vote works regardless of how the pivots respond.
+The other primary requirements involve no pivots. Solve for the pivots. If the owner is
+selected and the chosen buckets win, the image is an error even
+if $z$ has changed. For any image the part is known by
+disjointness, and so are the edit sets. There are at most
+\[
+          2^{W_0+m_0+1+\sum_j(\log t_j+2t_j)}
+                         \le 2^{w-6}
+\]
+preimages. Thus the mass with error images is at most $2^{w-6}e$.
+
+\smallskip\noindent
+\textbf{A separate count for each possible failure.}
+First consider inputs for which the edited owner's block
+contains a second marked row. Make a \emph{partial} edit,
+setting just the marker of $o_i$ to one and recomputing the
+pivots. The markers are as in the full edit by the pivot order.
+For a given owner the ambient mass of such images is at most
+$H2^{-2m_0}$ by a union bound. There are at most $2^{m_0}$
+preimages. Summing over owners gives at most
+$RH2^{-m_0}=o(1)$ since $H\le R$.
+
+The name and signal requirements hold after the full edit
+regardless of pivot values. At a failed level $j$ the rival
+event from Section~\ref{partitions} must occur. Count the
+original inputs of these parts by a different partial edit.
+Set the owner's marker and the free signals and name bits of
+the chosen buckets at levels $1$ through $j$, solve for the
+pivots, and leave every other free bit unchanged. By the pivot
+order the resulting buckets at level $j$, including the rivals,
+are identical to those in the full edit. All earlier chosen
+buckets also retain the prescribed approximations.
+
+Write $T_j=\sum_{a\le j} t_a$. Each partial image has at most
+$2^{m_0+2T_j}$ preimages by the same disjointness argument.
+For fixed owner and bucket choices through level $j$, also
+specifying the element if $j=J$, the ambient mass of partial
+images in question is at most
+\[
+                2^{-m_0-2T_j+T_j/8}\,2^{-t_j/2}.
+\]
+Indeed the marker is fixed and each of the two words in a chosen
+bucket of side $t_a$ is within $t_a/1024$ of its specification.
+Each ball has size at most
+$64^{t_a/1024}(1+1/64)^{t_a}\le 2^{t_a/16}$ by the binomial
+theorem. The rival event uses disjoint coordinates and has
+probability at most $2^{-t_j/2}$ for large $h$.
+
+There are at most $R\prod_{a\le j}t_a$ choices before the
+last level and at most $M\prod_{a\le J}t_a$ at the last,
+since an element identifies its owner. In both cases the
+count is $2^{o(t_j)}$. Only at the last step do we need
+$\log(2+M)=o(t_J)$. Since the side lengths are increasing
+powers of two, $T_j\le 2t_j$. The original mass of inputs
+lost at level $j$ is therefore at most
+\[
+                2^{o(t_j)+T_j/8-t_j/2}
+                          \le 2^{o(t_j)-t_j/4}=o(1).
+\]
+Summing over the bounded number of levels proves the claimed
+estimate for fixed coins. The error contribution is linear,
+so the estimate survives averaging. Gaussian elimination,
+testing the charged cover and decoding a solution have the
+stated cost. When a parity is supplied as a list of coordinate
+indices, elimination need only use the columns occurring on
+the transcript.
+\end{proof}
+
+\begin{corollary}\label{affcost}
+Both exclusions of Corollary~\ref{read}, with the same powers
+of $D$, hold for the rank of arbitrary adaptive parity queries
+on a fresh input. Hence they also hold for the number of such
+queries. Moreover on a good draw one can recover a clique from
+an explicit partition into at most $2^{(1-\delta)(q+1)D/2}$
+affine parts with error at most $2^{-w}$ on $\widetilde F_G$.
+\end{corollary}
+\begin{proof}
+Decrease the constant $c$ in Corollary~\ref{read} so that
+$4cD^{1+\rho}\le K$. Then~\eqref{affprob} and the proof of
+that corollary give the two exclusions. In the partition claim,
+parts of codimension above $K/2$ have total mass $o(1)$ by
+the slack in Theorem~\ref{main}. The proof of~\eqref{affprob}
+ensures that some short part has charges forming a cover.
+Test them in turn. Affine predictions can also be handled by
+splitting each part in two by its prediction, dropping empty
+parts. The factor two does not affect the tail estimate.
+\end{proof}
+
+\begin{corollary}\label{branch}
+The partition consequence of Corollary~\ref{affcost} admits
+the following tree version with more general tests. At each
+node a decision tree may branch on the result of any given
+parity decision tree of depth at most $b'\ge1$ with constant
+leaf labels. The outer leaves may give affine predictions. For some $c>0$, the size allowance
+\[
+                     \log |T|\le c\,qD/2^{b'}
+\]
+suffices for extraction at error $2^{-w}$ with constant
+probability in polynomial time in the representation length,
+$h$ and $2^w$. Size here counts leaves of the outer tree.
+\end{corollary}
+\begin{proof}
+Wang~\cite[Theorem~T.4]{wang} uses entropy and affine
+transcripts for a gate on a fixed list of affine forms.
+See also~\cite{direct}. Here the inner tree may choose the
+next parity after seeing the earlier answers. On a uniform
+input keep the affine part specified by all parities actually
+inspected. At a visited outer node, test whether its answer is
+constant on this part by checking feasibility at all leaves of
+its inner tree. If so, skip the probes. Otherwise compute the
+answer along the actual input path. On the current part, each
+possible answer has probability at least $2^{-b'}$, since some
+nonempty inner leaf giving that answer imposes at most $b'$
+new equations. Its conditional binary entropy is at least
+$b'2^{-b'}$. Indeed binary entropy increases up to $1/2$ and
+the contribution of the less likely answer at probability
+$2^{-b'}$ is already $b'2^{-b'}$.
+
+Apply the chain rule to outer answers, padding beyond a leaf
+by zeros. Conditioning also on the previous inner transcripts
+can only reduce each entropy. Their sum after conditioning is
+therefore at most the entropy of the outer leaf, at most
+$\log |T|$. Each previous refined history gives uniform measure
+on its affine part because the skipped answers were already
+determined. The expected number of nonskipped tests is at most
+$2^{b'}\log |T|/b'$. Thus the mean rank used to evaluate the
+tree, including its final label, is at most $2^{b'}\log |T|+1$.
+Choosing $c$ small gives mean at most $K/4$. Use
+Theorem~\ref{linear} and Markov's inequality.
+\end{proof}
+
+The two balanced constructions with disjoint success events
+also have short exact descriptions besides their membership
+oracles. For example, if $\mathcal U_G$ consists of the active
+terms in the expansion of Section~\ref{tree}, then
+\[
+           \widetilde F_G
+             = z+\sum_{\tau\in\mathcal U_G}
+                 \one_\tau\,(y_{o(\tau)}-z)
+\]
+over the integers. Here $o(\tau)$ denotes the owner of the
+element producing $\tau$. For $F_G$ use $1-2z$ in place of
+$y_{o(\tau)}-z$. These identities allow all the real and
+binary-field multilinear coefficients and the full Walsh
+expansion to be supplied as lists of nonzero coefficients in $2^{O(w)}$ bit operations. Expand each
+term separately, with at most $2^{w+2}$ coefficients of bit
+length $O(w)$ before collecting. In the Walsh basis each literal
+is a half-sum or half-difference of $1$ and a character. The
+dyadic coefficients still have $O(w)$ bits after collecting.
+Supplying these descriptions can be included in the simulations,
+with no per-answer locality claim for writing the descriptions
+themselves.
+
+\section{Removing randomness from the construction}\label{fixed}
+
+The three random choices in the proof of Theorem~\ref{main}
+were the code for a line, the placement of the line slots and
+the additional slots. For the first two one can check bad
+events individually in the time available. The third poses a
+different problem. The union bound in Lemma~\ref{loss} runs
+over whole tables, far too many to enumerate.
+
+We replace the third choice by two short codes and a regular
+bipartite graph. The first code writes letters on edges leaving
+a block. The second reads the letters entering a block on the
+other side. This arrangement comes from distance amplification
+by Alon, Edmonds and Luby~\cite{ael}. Wang~\cite[Section~E.4]{wang}
+uses two rounds of redistribution and a mutual information
+estimate for packing. Here we count pairs with identical incoming
+words. We need the count to remain valid even if a small
+fraction of the blocks have false records. This tolerance lets
+us store intermediate results, keeping each test local.
+
+Throughout this section put $\theta=\eta/1024$. All constants
+in the construction are independent of $q$ and $h$. The letter
+$m$ below is a block size, local to this section.
+
+\subsection{Two ingredients}
+
+Let $\tau$ be the least power of two at least $\sqrt{Qp}$, and
+put $m=\tau^2$. Then $Qp\le m<4Qp$. For large $h$, $m$ divides
+$N$ and $m=o(N)$.
+
+\begin{lemma}\label{localcode}
+Let $\mathcal B$ be an alphabet of size at most $p^{\nu+1}$,
+$a$ a positive integer and $c$ a fixed integer at least
+$4(\nu+2)/\theta$. There is a map
+$U:\mathcal B^a\to[A]^{ca}$ such that every set $S$ of at
+most $b$ distinct words satisfies
+\[
+       \sum_{j=1}^{ca} \bigl(|S|-|\{U(x)_j:x\in S\}|\bigr)
+                          \le \theta |S|ca .
+\]
+The map can be constructed deterministically in
+$2^{O(ba\log p)}$ bit operations.
+\end{lemma}
+\begin{proof}
+Assign all letters independently and uniformly. For fixed
+distinct words $x_1,\ldots,x_v$, count a loss whenever a
+letter matches one of the earlier letters at its position.
+Exposing one letter at a time, the conditional probability of a
+loss is at most $b/A\le1/p$. The probability of more than
+$\theta vca$ losses is at most $2^{vca}p^{-\theta vca}$ by
+specifying a subset of loss locations. Sum over at most
+$p^{(\nu+1)av}$ tuples for each $1\le v\le b$. The expected
+number of bad tuples is below one for large $p$.
+
+Fix each letter to minimize this conditional expectation.
+For a particular tuple enumerate the completions of the
+letters of just its words, at most $A^{bca}$ choices. The
+same power of $A$ serves as a common denominator. The number
+of tuples, the length of the whole code table and the cost of
+each comparison of expectations fit the stated bound. At the
+end the integer count is zero.
+\end{proof}
+
+The block indices on each side are the elements of
+$V=\FF_2^{\log(N/m)}$. For a fixed integer $C_1\ge 4(\nu+2)/\theta$
+we need $C_1m$ edges at each index. Parallel edges are allowed,
+and each has a separate position in the incident lists.
+
+\begin{lemma}\label{mixing}
+One can construct such a bipartite graph in polynomial time
+in $h$ with the following property. For any sets on the left
+and right of densities $\alpha,\beta$, the fraction of all
+edges between them differs from $\alpha\beta$ by at most
+\[
+            \sigma\sqrt{\alpha\beta},\qquad
+            \sigma=(j-1)/\tau,\quad
+            j=\ceil{\log(N/m)/\log \tau}\le2\nu .
+\]
+\end{lemma}
+\begin{proof}
+Take a binary linear surjection $\pi:\FF_\tau^j\to V$.
+For $a,c\in\FF_\tau$ join $x$ to
+\[
+                x+\pi\bigl(c(1,a,\ldots,a^{j-1})\bigr)
+\]
+with $C_1$ copies. Each translation is a bijection.
+Use the same order of triples of parameters at both ends.
+For fixed $a$, averaging over $c$ is an orthogonal projection
+on real functions on $V$ with the uniform inner product.
+Indeed this is uniform averaging over translates by the
+image of an additive subgroup. These projections commute.
+The product for any $j$ distinct $a$ is the projection onto
+constants, since the corresponding vectors form a Vandermonde
+basis before applying $\pi$. On a common eigenvector of mean
+zero at most $j-1$ projections can act as the identity. By
+simultaneous diagonalization their average therefore has norm
+at most $\sigma$ on the space of mean zero. Apply this to
+the centered indicators and use Cauchy--Schwarz.
+\end{proof}
+
+\subsection{Stored edge letters}
+
+Take the first map of Lemma~\ref{localcode} to be
+\[
+              U_1:\Gamma^m\longrightarrow [A]^{C_1m}.
+\]
+Let $C_2\ge4(\nu+2)/\theta$ be a sufficiently large fixed
+integer, chosen below. Take the second map to be
+\[
+            U_2:[A]^{C_1m}\longrightarrow[A]^{C_2 C_1m}.
+\]
+Their construction time is $2^{O(Q^2p\log p)}=2^{O(f)}$.
+
+A record consists of a table $Y^0\in\Gamma^N$ and a letter
+in $[A]$ on every edge of the bipartite graph. These are
+auxiliary symbols that use no information from the input graph.
+They need not be correct. Split $Y^0$ into blocks of $m$
+entries indexed by the left vertices. A \emph{left check}
+at $x$ asks whether its outgoing letters, in order, equal
+$U_1$ of its block. At each right vertex apply $U_2$ to
+the ordered incoming letters. The resulting symbols are the
+new additional slots. There are $P=C_2 C_1 N$ of them.
+
+\begin{lemma}\label{matched}
+Suppose that $b$ records have pairwise relative distance
+at least $1/32$ on their $Y^0$ tables and each fails at most
+a fraction $\theta$ of the left checks. The total number of
+distinct symbols used, summed over the additional slots, is
+at least $(1-\eta)bP$.
+\end{lemma}
+\begin{proof}
+At each right vertex pair off records with identical incoming
+words, leaving at most one unpaired record per word. Write
+$s$ for the mean number of pairs over the right vertices.
+The mean number of repeats is at most $2s$ since a word of
+multiplicity $r$ contributes $r-1\le 2\floor{r/2}$ repeats.
+
+Pick a uniform edge. Let $Z$ be the expected number of pairs
+at its right endpoint whose two blocks of $Y^0$ differ at its
+left endpoint. Consider one possible pair of records. It is
+matched at some fraction $\beta$ of right vertices. The
+fraction of left vertices at which its blocks differ is at
+least $1/32$. By Lemma~\ref{mixing} its contribution to $Z$
+is at least $\beta/32-\sigma\sqrt\beta$. The sum of the
+$\beta$ is $s$. Cauchy--Schwarz gives
+\[
+ Z\ge s/32-\sigma\sqrt{\tbinom b2 s}
+    \ge s/32-\theta b
+\]
+for large $h$, since $s\le b/2$ and
+$\sigma\sqrt b=O(1/\sqrt p)$.
+
+For the reverse bound, pairs containing a record that fails
+the check at the left endpoint cost at most $\theta b$ in
+expectation. This uses disjointness of the pairs on each edge
+and regularity on the left. Any other counted pair has
+\emph{different} left blocks but the \emph{same} letter from
+$U_1$ at the position of the edge.
+
+Fix a left vertex. Give each distinct block its multiplicity
+among the $b$ records. For one outgoing position group the blocks
+by their $U_1$ letter and keep one block of largest multiplicity
+in each group. Each of the remaining counted pairs uses a
+record outside the kept blocks. Thus their number is at most
+the discarded weight. This holds even though the pairing can
+change from one position to the next.
+
+For example, suppose four records have left blocks $u,u,v,v$,
+where $u\ne v$, and both blocks give the same letter. Two
+disjoint pairs can have unequal blocks, one copy of $u$ paired
+with each copy of $v$. Counting just the two distinct blocks
+would allow for only one lost letter. The discarded block has
+weight two, which accounts for both pairs.
+
+For $t=1,\ldots,b$ let $S_t$ be the set of blocks of
+multiplicity at least $t$. The discarded weight at position
+$j$ is exactly
+\[
+        \sum_{t=1}^b \bigl(|S_t|-|\{U_1(x)_j:x\in S_t\}|\bigr).
+\]
+Indeed the first counts sum to $b$, while the second sum
+to the largest multiplicity in each letter group, added over
+the groups. Lemma~\ref{localcode} bounds the mean discarded
+weight over outgoing edges by $\theta\sum_t|S_t|=\theta b$.
+This proves $Z\le2\theta b$ and hence $s\le96\theta b$.
+
+On the right apply Lemma~\ref{localcode} to the distinct incoming
+words at each vertex. The mean loss per additional slot is at
+most $2s+\theta b\le193\theta b<\eta b$.
+\end{proof}
+
+\subsection{Using the records in the tests}
+
+\begin{proof}[Proof of Theorem~\ref{fixedthm}]
+We describe the changes to the earlier construction. The first
+component of the message is exactly the old message. It gives
+the table $Y^0$. We need $C_1N$ places to store the letters
+of the record. Take
+\[
+          r_0=1+C_1c_0^\nu,\qquad \nu_0=\nu r_0 .
+\]
+Use the alphabet $\Gamma^{r_0}$ for an entire grid entry, with
+the same interpolation on each component. At the $N/c_0^\nu$
+points of the small grid the new components are arbitrary,
+even away from the $h$ data points. Map each such component
+onto $[A]$ by a fixed surjection, possible since $A\le N$.
+This gives one place per edge of Lemma~\ref{mixing}. Only the
+first component determines the columns of the assignment.
+We can always fill the extra places consistently after fixing
+the first component.
+
+In Section~\ref{slots} put $\ell=256(\nu_0+4)p$ and
+$T=64(\nu_0+4)L$. Use $\nu_0$ for the alphabet exponent
+in Lemma~\ref{list} and in the sample count in
+Lemma~\ref{predict}. The grid dimension stays $\nu$.
+Thus the seed predicts every component and all witness
+bounds retain their orders. The degree bound still holds
+component by component. Keep $a_0$ unchanged. Now choose
+$C_2$ large enough that $P=C_2 C_1 N\ge a_0 k_0/\eta$.
+Use this $P$ in~\eqref{cost} for $k,K,D$.
+The first code size, the number of components and $k_0$
+were fixed before choosing $C_2$, so these choices are
+compatible. In particular $P=\Theta(h)$, $K=\Theta(bh)$
+and $K/(L k_0)=o(1)$ uniformly.
+
+Allow each test to name up to $p$ left checks in addition to
+its old data. Require the witnessing message to satisfy these
+checks. Unnamed checks are ignored. Checks create no incident
+rows and use no edge probes of the input graph. A clique
+still gives one covering row per slot, using a fully consistent
+record. For feasibility guess the entries at every position
+used by each named check and additional slot, as well as on the
+named lines and at the graph endpoints. A left check needs at
+most $(C_1+1)m$ positions and a slot at most $C_1m$. All
+nonlinear conditions can be tested on the guesses. Checking
+extension of the guessed entries to a message uses only linear
+elimination. The total is $O(gp+pQp+q)$ positions at
+$O(\log p)$ bits each. This is $o(f)$ bits, and the enumeration
+still takes $2^{O(f)}$ bit operations.
+
+In Lemma~\ref{tuple} first discard indices whose records fail
+more than a fraction $\theta$ of the left checks. As long as
+any such indices remain, name a check failing on at least
+a $\theta$ fraction of them and discard all indices failing
+that check. This names $O_\theta(\log(2+B))$ checks.
+Now carry out the original elimination for additional masks.
+Use distance on the first component alone.
+Lemma~\ref{matched} excludes $b$ separated survivors by the
+same loss count as in Lemma~\ref{tuple}.
+
+Add the point witnesses at \emph{every} position of every
+named left check and every named additional slot, as well as
+the seed. Together these need
+\[
+                    O(Qp^2\log^{2\nu}p)=o(g)
+\]
+lines. The number of named checks and the number of named
+additional slots are each $o(p)$. A message passing the line
+tests, the named left checks and the additional masks has
+a surviving index, since its full entries agree with the
+predictions at all those positions. Use only the first
+component for the rounding in Lemma~\ref{round}. In the
+contradiction proving Theorem~\ref{small}, include the named
+left checks in the very same test as the masks and the
+violated edges. A passing message would then survive both
+eliminations, so the contradiction applies. This proves
+recovery allowing arbitrary tentative auxiliary values.
+
+\smallskip\noindent
+\textbf{Fixing the remaining choices.}
+For the common line map $\Psi$ count bad pairs consisting
+of a mask sequence and an ordered list of $T$ distinct words
+all passing the line test. By Lemma~\ref{list} the expectation
+is below one. As in Lemma~\ref{localcode}, fix one letter at
+a time. There are at most $2^{A\ell}p^{\nu_0pT}$ pairs to
+consider, and a decision about one pair uses at most
+$A^{T\ell}$ completions. Each bound, as well as the time to
+enumerate the table entries, fits $2^{O(f)}$.
+
+For placement count overloaded bins and sets of at most $g$
+lines with too few neighboring bins. Their total expected
+count before replacement is below one by the proof of
+Lemma~\ref{placement}. Fix one placement at a time to
+minimize the conditional expectation. For each bin use a
+binomial tail. For each set of lines enumerate at most
+$B_0^{g\ell}$ completions on those lines. There are at most
+$(1+k_0)^g$ sets. Exact integer arithmetic with denominator
+$B_0^{k_0}$ has polynomial bit length in $h$, and
+$g\ell\log B_0=o(f)$. This gives both placement properties
+deterministically in $2^{O(f)}$ time.
+
+The number of incident rows, the logarithm of the number of
+elements, and the sizes of the successful cover and its
+comparison budget retain the bounds needed in
+Sections~\ref{owner} and~\ref{tree}. In particular
+$a_0 k_0\le\eta P$ still gives the slack in the last leaf
+count. All subsequent choices, including the rankings and
+the comparison pools, were deterministic. This proves the
+theorem.
+\end{proof}
+
+The same replacements work for the clause version and
+Sections~\ref{partitions} and~\ref{affine}. Those arguments
+use the cover, the test sizes and the limit of $q$ input
+predicates per test, all preserved here. In particular a
+deterministic polynomial-time learner returning an explicit
+tree would give deterministic Grid Clique search in
+$2^{O(h)}$ time and deterministic $3$-SAT search with the
+time bound in Corollary~\ref{sat}. There is no sampling of
+the reduction and a single invocation suffices. The
+reductions that inspect one prediction transcript still
+sample a fresh input even when the predictor is deterministic.
+
+\clearpage
+\begin{thebibliography}{99}
+\bibitem{direct}
+N.~Abdul-Hadi, \emph{From uniform proper learning of decision
+trees to exact satisfiability},
+\href{https://github.com/nazeeh111/open-mathematics/blob/d9a15e0c3c240cd77828ae7b95c18c02fb305dbe/problems/23-decision-tree-learning/direct/direct-sat.pdf}{manuscript}, 2026.
+\bibitem{logdepth}
+N.~Abdul-Hadi, \emph{Uniform proper learning at logarithmic
+decision tree depth},
+\href{https://github.com/nazeeh111/open-mathematics/blob/d9a15e0c3c240cd77828ae7b95c18c02fb305dbe/problems/23-decision-tree-learning/log-depth/log-depth.pdf}{manuscript}, 2026.
+\bibitem{width}
+N.~Abdul-Hadi, \emph{A sharp width threshold for uniform proper
+learning},
+\href{https://github.com/nazeeh111/open-mathematics/blob/d9a15e0c3c240cd77828ae7b95c18c02fb305dbe/problems/23-decision-tree-learning/quadratic/quadratic.pdf}{manuscript}, 2026.
+\bibitem{normal}
+N.~Abdul-Hadi, \emph{Short certificates and the cost of learning
+balanced decision trees},
+\href{https://github.com/nazeeh111/open-mathematics/blob/0eaf1389aff8e28a5dd7e18623be5b6fb75ebeeb/problems/23-decision-tree-learning/normal/normal.pdf}{manuscript}, 2026.
+\bibitem{ael}
+N.~Alon, J.~Edmonds and M.~Luby, \emph{Linear time erasure
+codes with nearly optimal recovery},
+\href{https://web.math.princeton.edu/~nalon/PDFS/erasure3.pdf}{FOCS 1995},
+extended abstract.
+\bibitem{almost}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan,
+\emph{Properly learning decision trees in almost polynomial time},
+FOCS 2021, \arc{2109.00637}.
+\bibitem{open}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan,
+\emph{Open problem: Properly learning decision trees in polynomial time?},
+\href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{COLT 2022,
+PMLR \textbf{178}}, 5619--5623.
+\bibitem{gr}
+Venkatesan Guruswami and Xuandi Ren, \emph{Almost optimal FPT
+inapproximability for $k$-SetCover}, \arc{2609.19685}, 2026.
+\bibitem{hall}
+P.~Hall, \emph{On representatives of subsets},
+\href{https://doi.org/10.1112/jlms/s1-10.37.26}{J.~London Math.
+Soc. \textbf{10} (1935)}, 26--30.
+\bibitem{kn}
+Karthik C.~S. and I.~Livni-Navon, \emph{On hardness of
+approximation of parameterized Set Cover and Label Cover:
+Threshold graphs from error correcting codes}, \arc{2009.02778}, 2020.
+\bibitem{koch}
+C.~Koch, C.~Strassle and L.-Y.~Tan, \emph{Properly learning
+decision trees with queries is NP-hard}, \arc{2307.04093}, 2023.
+\bibitem{li}
+X.~Li, \emph{What does the refutation of the Exponential Time
+Hypothesis mean for learning theory?}
+\href{https://hexagonmath.org/pdf/2610.00613v2}{Hexagon 2610.00613v2}, 2026.
+\bibitem{lz}
+B.~Lin and X.~Zheng, \emph{Near-logarithmic inapproximability
+of parameterized Set Cover}, \arc{2609.19623}, 2026.
+\bibitem{pab}
+C.~Pabbaraju, \emph{Optimal unambiguous DNFs and Alon--Saks--Seymour},
+\arc{2608.02533v2}, 2026.
+\bibitem{vwz}
+Virginia Vassilevska Williams and Or Zamir,
+\emph{The $k$-Clique hypothesis is dead, for good},
+\arc{2611.09764}, 2026.
+\bibitem{wang}
+M.~Wang, \emph{The cost of returning a decision tree under the
+uniform distribution},
+\href{https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf}{preprint}, 14 December 2026, revised 15 December 2026.
+\end{thebibliography}
+\end{document}

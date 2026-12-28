@@ -2160,6 +2160,78 @@ private def directTargets : List Name := [
   `Direct.Graphs.aggregate_error
 ]
 
+/-- Check the independent statements, the network argument and
+their transitive project imports in the dedicated replay. -/
+private def probeTargets : List Name := [
+  `CheckProbes.signed,
+  `CheckProbes.majority_vote,
+  `CheckProbes.under,
+  `CheckProbes.at_limit,
+  `CheckProbes.affine,
+  `CheckProbes.joint,
+  `CheckProbes.shared,
+  `CheckProbes.small_tree,
+  `CheckProbes.many,
+  `Direct.Probe.Reader.replay,
+  `Direct.Probe.signed_target,
+  `Direct.Probe.majority,
+  `Direct.Probe.Plant.changed,
+  `Direct.Probe.Plant.choose_draw,
+  `Direct.Probe.Plant.adaptive,
+  `Direct.Probe.Plant.oriented,
+  `Direct.Probe.Plant.uniform,
+  `Direct.Probe.Plant.formula,
+  `CheckErasure.exact_cost,
+  `CheckErasure.boundary,
+  `CheckErasure.small_error,
+  `Direct.Erasure.answer,
+  `Direct.Erasure.repeated,
+  `Direct.Erasure.zero,
+  `Direct.Erasure.play,
+  `Direct.Erasure.lower,
+  `Direct.Erasure.plan,
+  `Direct.Erasure.optimum,
+  `Direct.Erasure.substitute,
+  `Direct.Erasure.fixed_singles,
+  `Direct.Erasure.fixed_pairs,
+  `Direct.Erasure.exact_if_hit,
+  `Direct.Erasure.approximate,
+  `Direct.Erasure.exact_of_cover,
+  `Direct.Probe.Threshold.bound,
+  `Direct.Probe.Threshold.boundary,
+  `Direct.Probe.missed_mass,
+  `Direct.Probe.many_hits,
+  `Direct.Sieve.hit_all,
+  `Direct.Sieve.clusters,
+  `Direct.Probe.round,
+  `Direct.Probe.one_test,
+  `Direct.Probe.common_list,
+  `Direct.SlotsTest.reserve,
+  `Direct.SlotsTest.of_clique,
+  `Direct.SlotsTest.extension,
+  `Direct.Probe.Charge.extract_many,
+  `Direct.Guide.tree,
+  `Direct.Bank.missed,
+  `Direct.Ordered.pivots,
+  `Direct.Mix.weighted,
+  `Direct.Mix.pair,
+  `Direct.Mix.robust,
+  `Direct.Mix.budget,
+  `Direct.Probe.Auxiliary.screen,
+  `Direct.Probe.Auxiliary.candidate_list,
+  `Direct.Probe.Network.recover,
+  `Direct.Probe.Block.exact_graph,
+  `Direct.Probe.Block.sat,
+  `Direct.Probe.Block.scale,
+  `Direct.Dialogue.same_history,
+  `Direct.Constraints.finite,
+  `Direct.Constraints.Plan.adaptive,
+  `Direct.Constraints.Plan.extract,
+  `Direct.Probe.Grid.assembled,
+  `CheckGrid.accepted,
+  `CheckGrid.certified
+]
+
 private def profileTargets : List Name := [
   `Profile.Private.cubic,
   `Profile.Private.wire_count,
@@ -2233,15 +2305,19 @@ private def replayUnits (base : Environment) (work : List UnitData)
   return env
 
 def main (args : List String) : IO Unit := do
-  unless args = [] || args = ["direct"] || args = ["all"] do
-    throw <| IO.userError "Expected no argument, direct, or all"
+  unless args = [] || args = ["direct"] || args = ["all"] || args = ["probes"] do
+    throw <| IO.userError "Expected no argument, direct, all, or probes"
   let includeProfile := args == ["all"]
-  let includeDirect := args == ["direct"] || includeProfile
+  let probes := args == ["probes"]
+  let includeDirect := probes || args == ["direct"] || includeProfile
   let expected := if includeDirect then targets ++ directTargets else targets
   let expected := if includeProfile then expected ++ profileTargets else expected
+  let expected := if probes then probeTargets else expected
   initSearchPath (← findSysroot)
   let mut todo : List Name := if includeDirect then [`Barrier, `Direct] else [`Barrier]
   if includeProfile then todo := `Profile :: todo
+  if probes then
+    todo := [`ProbeAcceptance, `GridAcceptance, `ErasureAcceptance, `Direct.ProbeNetwork]
   let mut seen : List Name := []
   let mut deps : Array Import := #[]
   let mut items : Std.HashMap Name ConstantInfo := {}

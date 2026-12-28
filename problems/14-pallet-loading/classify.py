@@ -24,6 +24,8 @@ from gap_return import gap_plan, gap_upper, verify_gap
 from groups import drift_exclusion, grouped_threshold
 from large import BUDGET, large_decide, separated_obstruction
 from layers import layers, verify_layers
+from reverse_steps import find as backward_steps, verify as verify_backward
+from inverse_stacks import bounds as inverse_bounds, verify as verify_inverse
 from multiples import bounds as multiple_bounds, verify as verify_multiple
 from one_change import bounds as change_bounds, verify as verify_change
 from one_tile import last_tile, phase_exclusion, paired_threshold
@@ -216,6 +218,18 @@ def classify(A, B, a, b, n):
             if not verify_multiple(*original, plan):
                 raise ArithmeticError("multiple-period certificate failed")
             return Answer("YES", "multiples of the long side", board, plan)
+    upper, plan = inverse_bounds(*original[:4])
+    if upper is not None and n > upper:
+        return Answer("NO", "modular inverse bound", board)
+    if plan is not None and n <= plan.count:
+        if not verify_inverse(*original, plan):
+            raise ArithmeticError("modular inverse certificate failed")
+        return Answer("YES", "modular inverse stacks", board, plan)
+    plan = backward_steps(*original[:4])
+    if plan is not None and n <= plan.count:
+        if not verify_backward(*original, plan):
+            raise ArithmeticError("backward step certificate failed")
+        return Answer("YES", "backward steps", board, plan)
     upper, plan = equivalent_bounds(*original[:4])
     if plan is not None:
         if n > upper:
