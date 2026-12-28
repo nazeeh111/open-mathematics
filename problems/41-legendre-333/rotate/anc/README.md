@@ -112,3 +112,58 @@ The all-zero slopes give the common multiplier 10, a separate
 case. These computations also leave non-affine changes, more
 general arrangements of slopes and unrestricted projections
 outside their scope.
+
+## Symmetry of the autocorrelation alone
+
+This is a different test on the same nine projected pairs. Allow the
+minority position to vary arbitrarily in every triple. For a single
+word $x$, write $C_x(s)=\sum_i x_i x_{i+s}$. Ask whether
+$C_x(10s)=C_x(s)$ can hold at all shifts even though $x_{10i}=x_i$
+fails at some position. The nine row sums of $x$ must have sum of
+squares at most 585. Indeed in a solution the two sums of squares
+add to 594 and every row sum is odd.
+
+Both searches rule out this possibility on all 18 projected words.
+Of 54,190,170,513 choices of the varying terms after the linear
+equations and symmetries, 200,526,453 have consistent equations
+for the constant terms. They give 202,323,173 assignments of
+actual signs. The row bound leaves 192,018,798. None passes
+the exact test for the symmetry of $C_x$. The choices with both
+varying terms zero already give the symmetry of $x$ and are
+omitted in these counts.
+
+* Run `python3 -B correlations.py` for four sample ranges, or add
+  `--control` to check eighteen known positive cases in both programs.
+  The latter pass through the sign tests with both varying terms zero.
+* Use `--audit` for the input and counter checks alone, `--jobs 0 174`
+  to repeat specific zero-based ranges, or `--full --workers 4` for
+  both complete computations. Set `LIFT_CACHE` as above to resume
+  without recomputing completed ranges. The full replay is substantial.
+* `correlations.cpp` forms the first and second moments over the
+  three-element field. `check_correlations.cpp` works from sign
+  autocorrelations at shifted lags, interpolates the equations and
+  eliminates the constant terms in reverse order. In the original
+  second run the first 228 of the 842 ranges used an earlier
+  implementation of the same column-span test. This replay uses the
+  faster implementation throughout.
+* Each row in `correlations.json` begins with the word number,
+  the start and excluded end of the range, the number of noncentral
+  mixed cycles, the number of free offsets before the moment tests
+  and the dimension for each varying term. The next seven counts
+  are the choices, those passing the first elimination, consistent
+  systems, assignments, assignments passing the row bound, hits
+  and deferred systems. Both final counts must vanish. A checksum
+  of the consistent systems is followed by 19 rank counts for the
+  first elimination and 32 nullity counts for the complete systems.
+  These records compare runs. Establishing the exclusion requires
+  enumeration, not just arithmetic on a summary.
+
+Consequently a solution in these nine classes cannot have an
+autocorrelation multiplier of order divisible by three. An order-three
+action nontrivial modulo nine would equate the projected correlations
+at 1, 4 and 7. Their sum is either $-101$ or $-121$, neither divisible
+by three. An order-three action trivial modulo nine generates the same
+group as 10. This would give the actual multiplier 10 on both words,
+already excluded by [the earlier sign search](https://github.com/nazeeh111/open-mathematics/blob/20b92d3fdc5d0db145671b23ddc9a14172de5818/problems/41-legendre-333/paper/six-lifts.tex).
+No result here forces the autocorrelation of a general solution to
+have a nontrivial symmetry.
