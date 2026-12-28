@@ -7,11 +7,12 @@ Each sensor reports a magnitude. In dimension $m$, the fewest real sensors that 
 **What is proved so far**
 
 - Every real design gets less stable as the dimension grows. The [strongest general bound here](gain.pdf) beats the inverse square of the dimension by a small power. It still leaves a gap to exponential decay.
+- [Unsigned minors and stability](unsigned.pdf) gives an equivalent test for a counterexample using only positive numbers. For seven sensors in dimension four, it also proves that the best separation and the smallest average error can favor different designs.
 - The [symmetry bound](symmetry.pdf) covers arrays with many ways to permute their sensor lines by an invertible map. For seven values of $m$, [explicit arrays](symmetry/) outperform every competitor with more such permutations than sensors.
 - The [Paley result](lines.pdf) identifies precisely when this highly symmetric construction loses information after one deletion. In an example with 126 sensors in 63 dimensions, the sensors split into two halves each missing six signal directions. Even ten additional sensors cannot guarantee recovery for that array.
 - The [design method](orbits.pdf) certifies how much a chosen set of directions can improve under one shared coordinate change and individual row normalization. A better worst-case guarantee can coexist with worse average reconstruction in noise.
 
-[Use the seven arrays](symmetry/) · [Try the optimizer](orbits/) · [Check the Paley examples](lines/) · [Reproduce the calculations](reproduce.md) · [Proof coverage](verification.md)
+[Recover a design from rounded volumes](unsigned/) · [Use the seven arrays](symmetry/) · [Try the optimizer](orbits/) · [Check the Paley examples](lines/) · [Reproduce the calculations](reproduce.md) · [Proof coverage](verification.md)
 
 ## The exact question
 
@@ -34,6 +35,26 @@ $$
 The lower examples exist in every dimension and can be chosen exactly tight. They decay exponentially. A disproof would need a subexponential family along an unbounded sequence of dimensions. The [status and research record](status.md) gives the remaining determinant inequality, the source checks and the distinction from probabilistic results.
 
 For signals $x,y$ use the smaller of $\|x-y\|_2$ and $\|x+y\|_2$ as their distance, since an overall sign cannot be observed. The smallest ratio of output distance to this signal distance, over pairs distinct up to sign, is exactly $\omega(A)$ at the critical count. Smaller scores mean greater worst-case sensitivity. These statements are for the amplitude $|Ax|$, with the bound on the longest row fixed.
+
+## Can local tests settle the question?
+
+A square block of rows spans a parallelepiped. Its volume is the absolute determinant. Let $K_{\rm vol}$ be the largest ratio of two volumes when we replace just one row. The conjecture is equivalent to exponential growth of the smallest achievable $K_{\rm vol}$.
+
+The [new criterion](unsigned.pdf) starts with positive numbers in place of volumes. For any fixed $m-2$ rows, take four further labels. Split them into two pairs in each of the three possible ways, append each pair to the fixed rows and multiply the two assigned numbers. For actual volumes the largest product equals the sum of the other two.
+
+Let $\delta$ be the worst error in this equality divided by the largest product. If $100m^3K_{\rm vol}^2\delta\le1$, the [reconstruction algorithm](unsigned/) produces a real array with score at least $1/(4mK_{\rm vol})$ at the critical count. A disproof is therefore equivalent to finding such tables with $\log K_{\rm vol}=o(m)$ along an unbounded sequence. The same set must have one value however it is reached. A strategy achieving small ratios along each separate order fails exactly this requirement.
+
+## Which seven sensors are better?
+
+The answer depends on what we want to protect. The [seven-sensor comparison](unsigned.pdf) uses four signal coordinates and maximum row norm one. A larger $\omega$ separates difficult signal pairs better. A smaller $J$ means less average squared error to leading order when noise is small.
+
+| Design | Largest volume ratio $K_{\rm vol}$ for a one-row change | Separation $\omega$ | Leading error $J$ |
+| --- | ---: | ---: | ---: |
+| Smallest $K_{\rm vol}$, then best separation | 3.020482 | 0.174766 | 0.599506 |
+| Best separation | 3.202694 | **0.184525** | 0.583228 |
+| Harmonic | 4.048917 | 0.148053 | **0.571429** |
+
+**A proved comparison at positive noise.** For a uniform unit signal and independent Gaussian amplitude errors of standard deviation $\sigma/2$, clip negative readings to zero and fit by global least squares. For $0<\sigma\le0.0006$, the harmonic design has the smallest expected squared error of these three, followed by the best-separation design. Both gaps exceed $0.001\sigma^2$. The ranking is restricted to this model. The [paired experiment](unsigned/comparison.csv) uses 65,536 draws and one extra random array. It provides no hardware guarantee.
 
 ## When symmetry costs stability
 
@@ -67,6 +88,7 @@ Here the extra energy constraint requires each unit signal to produce at least 9
 | Preprint | Result | Files |
 | --- | --- | --- |
 | [A power improvement in deterministic instability at the real phase retrieval threshold](gain.pdf) | Every design has a block with least singular value $O(m^{-2-1/32000})$. The bound for maximum-coordinate errors is $O(m^{-5/2-1/32000})$. Complementary frames also give an extrapolation bound and a restriction on the spectrum of every block. | [LaTeX](gain.tex) · [Archive](gain-arxiv.tar.gz) · [Checks](gain/) |
+| [Unsigned minors and stability in real phase retrieval](unsigned.pdf) | Recovery from rounded volume data. Equivalent criteria in growing dimension. Exact seven-row determinant ratios, sensitivity of the optimum and a finite-noise comparison. | [LaTeX](unsigned.tex) · [Archive](unsigned-arxiv.tar.gz) · [Programs and data](unsigned/) |
 | [Stability limits for symmetric real phase retrieval](symmetry.pdf) | Classification of arrays with more projective symmetries than sensors, bounds from equally spaced rows, limits under low-rank changes, and finite comparisons for worst cases and average error. | [LaTeX](symmetry.tex) · [Archive](symmetry-arxiv.tar.gz) · [Arrays and checks](symmetry/) |
 | [Optimizing real phase retrieval within a projective class](orbits.pdf) | A unique optimal metric, checkable upper and lower bounds, a sharp threshold for a lower energy constraint, a spectral comparison and exact optima within five Paley classes. | [LaTeX](orbits.tex) · [Archive](orbits-arxiv.tar.gz) · [Optimizer and data](orbits/) |
 | [Rank loss in real Paley measurements over nonprime fields](lines.pdf) | After one deletion, a real Paley conference array does phase retrieval exactly when the field order is prime. The paper quantifies how many signal directions can be lost. | [LaTeX](lines.tex) · [Archive](lines-arxiv.tar.gz) · [Examples and checks](lines/) |
@@ -88,6 +110,8 @@ Here the extra energy constraint requires each unit signal to produce at least 9
 | [Sharp error bounds for recovery up to sign with unknown noise](recovery.pdf) | A noise-independent decoder attains the small-noise minimax error. An exact spectral formula gives the worst amplification of clipped global least squares. | [LaTeX](recovery.tex) · [Archive](recovery-arxiv.tar.gz) · [Decoder](decoder/) |
 
 These are unrefereed results. The [verification record](verification.md) gives the scope of the proofs and checks, including contributions. The [reproduction guide](reproduce.md) covers the optimizers, integer and interval checkers, simulations, Lean build and extracted-source PDF builds. [Lean 4](lean/) checks the unrestricted inverse-square order, the equality of the amplitude and block bounds for Euclidean and maximum norms, the row deletion and complementary sampling identities, preservation of a lower bound under a specified signal lift, the Euclidean and cube exchange sign rules and the uniform Euclidean recovery and minimax inequalities.
+
+The [unsigned-minor Lean file](unsigned/Unsigned.lean) verifies scalar and sign steps in the recovery proof. The full construction and finite-noise comparison are written proofs with exact supporting calculations.
 
 The [additional Lean file](symmetry/HarmonicCertificates.lean) proves the implications used to certify upper bounds with a mixture of test vectors and to cancel row scalings in translated interpolation formulas. The symmetry and Fourier arguments are in the paper.
 

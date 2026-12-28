@@ -12,6 +12,16 @@ python3 -B -O four/verify.py
 
 The first command tests examples from each family, including the two implementations on all 35 bases in dimension four. The second checks the two limiting rates with outward rounding and rational inequalities over the full parameter ranges. The third verifies the global seven-measurement optimum by regenerating the normalized signs and checking each polynomial root and comparison. Expect the unique winning orbit to be class 6.
 
+## Recover a measurement space and check its score
+
+```sh
+python3 -B -O unsigned/blocks.py unsigned/lifts/block4.json
+python3 -B -O unsigned/audit.py unsigned/lifts/block4.json --table unsigned/tables/block4.json
+python3 -B -O replay.py unsigned
+```
+
+The first two commands verify the same 35 blocks in different coordinates. The second also checks the original rounded volume table. The last replays the seven-row optima, noise inequalities and finite examples. See the [worked example and search instructions](unsigned/) to generate your own measurements, resume an optimization or repeat the paired experiment.
+
 ## Check a symmetry limit or use a sensor array
 
 [Seven ready-to-use arrays](symmetry/) include a NumPy loading example, integer certificates and two optional resumable search methods. The first two commands below check one comparison. The last checks all orders, the seven lower bounds and the four small-noise coefficient comparisons.
@@ -39,6 +49,7 @@ The second command rechecks every stored orbit mask and rebuilds the integer scr
 
 | Command after `python3 -B -O` | What is recomputed |
 | --- | --- |
+| `replay.py unsigned` | Verify the exact determinant minimum, matrix, score, slope and error bounds. Regenerate the rounded examples and flag benchmark. Check all 14 score files by two methods. |
 | `replay.py symmetry` | Check all 18 orders by two different methods, verify seven sensing arrays, and compare four limits for the expected squared error. |
 | `replay.py lines` | Reconstruct all eight fields and the reported half sets, check both loss bounds and verify the example ranks directly through field order 125. |
 | `replay.py orbits` | Verify all 35 certificates, repeat the proofs on the other Gram matrix, check the metric error bounds and test the Paley class arguments through 17. |
@@ -52,7 +63,7 @@ The second command rechecks every stored orbit mask and rebuilds the integer scr
 | `replay.py independent` | All direction records, including those underlying the equal elliptic grids, using a separate column-side integer calculation. This can take hours. |
 | `replay.py amplification` | Checks all seven worst-case least-squares intervals and their input directions with C++17 acceleration. The single-record `--direct` alternative in [the decoder guide](decoder/) needs only the standard library. |
 | `replay.py paley` | Compiles the two integer checkers, verifies the orbit data and replays the screen and final characteristic polynomial tests at 29 and 37 with 128 candidates for refinement. |
-| `replay.py tests` | Design, decoder, harmonic weight, per-channel and projection regression suites. Numerical and compiler tests are skipped if the corresponding dependencies are absent. |
+| `replay.py tests` | Regression suites for designs, decoders, weights, projections, symmetry, rounded inputs, exact bounds and resumable searches. Numerical and compiler tests are skipped if the corresponding dependencies are absent. |
 | `replay.py lean` | Checks the [Lean input hashes](lean/replay.json), builds the pinned package and compares the printed axiom lists with the record. See [Lean instructions](lean/) for initial cache setup. |
 
 Separate invocations permit targeted checks. For example, the largest analytic tight record has 352,716 square blocks. The independent decoder check in dimension ten visits 262,144 sign classes after testing 92,378 square blocks.

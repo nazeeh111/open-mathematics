@@ -1,6 +1,6 @@
 # Research record and unresolved question
 
-Checked 27 December 2026. The new manuscripts are unrefereed. The full deterministic question remains open in this investigation.
+Checked 28 December 2026. The new manuscripts are unrefereed. The full deterministic question remains open in this investigation.
 
 ## Matching the statement
 
@@ -23,6 +23,8 @@ A second listing on 27 December matched all 30 local remote-tracking tips, with 
 A further pass on 27 December matched all 30 remote branch tips, including [main at d6a1877](https://github.com/nazeeh111/open-mathematics/tree/d6a1877efd38895905da4ee9be89834d7e7cba38). It covered 8,828 distinct source and text files, 243,124,816 bytes. Other matches included references to this project, a different order of quantifiers in the GTZ problem, a reconstruction argument and periodic sequences.
 
 The next scan matched 31 remote branch tips with [main at c04d02c](https://github.com/nazeeh111/open-mathematics/tree/c04d02c95c2add2f19f938173260217531849aac). It read 8,955 distinct text and source files totaling 244,629,971 bytes. Other matches concerned different mathematical questions. The issue remained open without replies. The linked draft still admitted its main statement. Both trackers still listed the unrestricted problem as open.
+
+On 28 December the scan covered 31 remote tips, including [main at 1a69675](https://github.com/nazeeh111/open-mathematics/tree/1a696755b7cd57452e37bed23aa643cbad656983), and 9,049 distinct source and text files totaling 261,856,047 bytes. There was no separate resolution among the matches. Issue 10116 was still open with no comments. PR 10117 remained a draft with the same admission. Both trackers listed the unrestricted question as open.
 
 No proof meeting the unrestricted statement was located in these checks. A search cannot exclude unpublished work or other formulations missed by indexing.
 
@@ -59,6 +61,20 @@ $$
 $$
 
 Rescale $Q$ to maximum row length one. Thus the full claim is **equivalent** to the existence of a constant $c>0$ with $\log\kappa(A)\ge cm$ for every such array and all sufficiently large $m$. Conversely a family with $\log\kappa=o(m)$ along any unbounded subsequence would disprove it. The [balancing estimate](designs.pdf) shows the same yes-or-no question can be restricted to unit norm tight frames. Its potential loss in the exponential base prevents inferring an optimal rate from the reduction.
+
+### A positive-table formulation with an error tolerance
+
+The [unsigned-minor paper](unsigned.pdf) gives two constructive equivalences. For fixed rank at $n=2m-1$ one may replace the absolute determinants by arbitrary positive entries indexed by $m$-subsets. Write $K$ for their largest ratio across one exchange. On each fixed set of $m-2$ labels and four extra labels, multiply entries for opposite pairs. Label the largest of the three products $L$ and the others $U,V$. Let $\delta$ be the largest $|L-U-V|/L$. A counterexample exists if and only if along an unbounded sequence one can achieve
+
+$$
+                 \log K=o(m),\qquad 100m^3K^2\delta\le1 .
+$$
+
+The reverse implication recovers a real space with score at least $1/(4mK)$. The table need not be known to come from a matrix. In the nested version the table is on all subsets. Layer by layer, the three products now use one label and the opposite pair from a triple. Theorem 3.1 gives the tolerance. A strategy allowed to change values with the order of choices can keep ratios below the number of labels. Two paths to the same set already yield incompatible values in Figure 3. Proving a lower bound that uses agreement across all paths is still open.
+
+There is also an equivalent volume problem. Among real $j$ by $j$ matrices with least singular value at least one in every nonempty square submatrix, let $D_j$ be the infimum of the absolute determinant of the whole matrix. The conjecture holds exactly when $\log D_j\ge c j^2$ eventually for some $c>0$. Proposition 4.1 derives both directions.
+
+The smallest possible $K$ on seven rows in rank three or four is the positive root of $k^2=\phi k+\phi^3$, $\phi=(1+\sqrt5)/2$. The minimizing space is unique up to signs and permutations. In rank four imposing this optimum decreases the best score from about $0.184525$ to $0.174766$. Theorems 6.1 and 7.1 quantify the initial tradeoff and a noisy error comparison. These finite optima and the [certified searches](unsigned/) imply no limiting rate.
 
 ### What can be optimized within each class
 

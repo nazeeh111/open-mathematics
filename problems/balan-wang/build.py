@@ -1,7 +1,8 @@
 """Create deterministic source archives and compile their exact contents.
 
 Requires Python 3.11+, pdfLaTeX, amsart, amsmath, amssymb, microtype,
-booktabs, geometry and hyperref. By default compare the bundled source
+booktabs, geometry, hyperref and, for the illustrated articles,
+newtx, Latin Modern, TeX Gyre and TikZ. By default compare the bundled source
 bytes with a fresh pack and compile them into a temporary directory.
 Use --write to regenerate the archives and PDFs.
 """
@@ -21,6 +22,12 @@ EPOCH=1797724800
 LEAN=['lean/*.lean','lean/README.md','lean/lean-toolchain','lean/lakefile.toml',
       'lean/lake-manifest.json','lean/replay.json']
 AUXILIARY={
+    'unsigned': ['unsigned/*.py','unsigned/*.lean','unsigned/*.json','unsigned/*.csv',
+                 'unsigned/README.md','unsigned/flags/*.json','unsigned/tables/*.json',
+                 'unsigned/lifts/*.json','four/patterns.py','four/exact.py',
+                 'four/equilibrium.py','four/certificates/class-06.json',
+                 'certificates/frames/m4.json','certificates/frames/m5-refined.json',
+                 'certificates/frames/m6.json','requirements.txt',*LEAN],
     'symmetry': ['symmetry/*.py','symmetry/*.cpp','symmetry/*.lean','symmetry/README.md',
                  'symmetry/orders/*.json','symmetry/arrays/*.json','elliptic/rate.py',
                  'elliptic/finite.py','certificates/cyclic/*.json','requirements.txt',*LEAN],
