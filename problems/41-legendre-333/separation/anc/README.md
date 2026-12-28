@@ -8,7 +8,9 @@ The case of two trivial multiplier groups remains open.
 
 ## Small checks
 
-Use Python 3.10 or newer without optimization, and a C++17 compiler.
+Use Python 3.10 or newer without optimization, and GCC or Clang
+in C++17 mode. The split computation uses `__builtin_ctzll` and
+`__builtin_popcountll`.
 Run these commands from this directory.
 
 ```sh

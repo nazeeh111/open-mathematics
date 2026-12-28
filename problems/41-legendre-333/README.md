@@ -33,6 +33,30 @@ For a quick way to check proposed signs, see [Verify a proposed solution](#verif
 The [audit](#audit-of-prior-exclusions) explains which earlier claims were checked.
 The rest of this page gives the hypotheses for each result and links to the proofs.
 
+## How close can the two words be?
+
+If **either sign word** has a multiplier other than 1, every rotation
+or reversal of one word relative to the other has at least **12
+disagreements and 11 agreements**. The symmetry can belong to just
+one word. A solution with both multiplier groups trivial is still
+possible under this test.
+
+| Assumption | Necessary Hamming distance | Inner product |
+|---|---:|---:|
+| No symmetry assumed | 8 to 324 | −315 to 317 |
+| One word has a nontrivial multiplier | 12 to 322 | −311 to 309 |
+
+The new [illustrated paper](separation/paper.pdf) proves the second
+line. Figures 1 and 3 show which distances are excluded and how a
+short agreement pattern can occupy opposite columns. Figure 4 works
+through the closest contradiction in the integer test. Two searches
+cover the same 352,374,491,041 labelled short arrays in different ways.
+These arrays are sums over residue classes. The bounds apply to the
+original 333 signs in every alignment.
+
+[LaTeX](separation/paper.tex) · [Source bundle](separation/arxiv.tar.gz) ·
+[Verification guide and evidence](separation/anc/README.md)
+
 ## Rotating triples of signs
 
 [Illustrated paper (PDF)](rotate/paper.pdf) · [LaTeX](rotate/paper.tex) ·
