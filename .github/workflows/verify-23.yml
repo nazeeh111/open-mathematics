@@ -19,6 +19,16 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: problems/23-decision-tree-learning
+      - name: Recover hidden orders and check the compiled trees
+        working-directory: problems/23-decision-tree-learning/hidden-order/code
+        run: |
+          set -euo pipefail
+          for tool in products_check price_check; do
+            python3 -B "$tool.py" | cmp - "$tool.txt"
+          done
+          for tool in ranks cases; do
+            python3 -B "$tool.py" | cmp - "$tool.json"
+          done
       - name: Reproduce the seven price and orbit checks
         working-directory: problems/23-decision-tree-learning/priced-gates/code
         run: |
@@ -219,13 +229,13 @@ jobs:
       - name: Typecheck independent formulations and report axioms
         run: |
           set -euo pipefail
-          for file in Acceptance DirectAcceptance AdaptiveAcceptance LengthAcceptance GateAcceptance LearnAcceptance ExactAcceptance WindowAcceptance NormalAcceptance JointAcceptance PrimeAcceptance RankAcceptance PredicateAcceptance WeightAcceptance FlowAcceptance DepthAcceptance OverlapAcceptance PoolAcceptance StabilityAcceptance WeakAcceptance BandAcceptance PeakAcceptance FirstAcceptance ExplainAcceptance AnchorAcceptance FanAcceptance CompareAcceptance CrownAcceptance TollAcceptance EdgeGateAcceptance SliceAcceptance BudgetAcceptance PilotAcceptance RelayAcceptance TwinAcceptance CutAcceptance BucketAcceptance ControlsAcceptance SixAcceptance ProfileAcceptance; do
+          for file in Acceptance DirectAcceptance AdaptiveAcceptance LengthAcceptance GateAcceptance LearnAcceptance ExactAcceptance WindowAcceptance NormalAcceptance JointAcceptance PrimeAcceptance RankAcceptance PredicateAcceptance WeightAcceptance FlowAcceptance DepthAcceptance OverlapAcceptance PoolAcceptance StabilityAcceptance WeakAcceptance BandAcceptance PeakAcceptance FirstAcceptance ExplainAcceptance AnchorAcceptance FanAcceptance CompareAcceptance CrownAcceptance TollAcceptance EdgeGateAcceptance SliceAcceptance BudgetAcceptance PilotAcceptance RelayAcceptance TwinAcceptance CutAcceptance BucketAcceptance ControlsAcceptance SixAcceptance OrderedAcceptance ProfileAcceptance; do
             if ! lake env lean -DwarningAsError=true "$file.lean" 2>&1 | tee "$RUNNER_TEMP/$file.log"; then
               echo "::error title=$file::$(head -c 2100 "$RUNNER_TEMP/$file.log" | tr '\n' ' ')"
               exit 1
             fi
           done
-          for file in DirectAcceptance AdaptiveAcceptance LengthAcceptance GateAcceptance LearnAcceptance ExactAcceptance WindowAcceptance NormalAcceptance JointAcceptance PrimeAcceptance RankAcceptance PredicateAcceptance WeightAcceptance FlowAcceptance DepthAcceptance OverlapAcceptance PoolAcceptance StabilityAcceptance WeakAcceptance BandAcceptance PeakAcceptance FirstAcceptance ExplainAcceptance AnchorAcceptance FanAcceptance CompareAcceptance CrownAcceptance TollAcceptance EdgeGateAcceptance SliceAcceptance BudgetAcceptance PilotAcceptance RelayAcceptance TwinAcceptance CutAcceptance BucketAcceptance ControlsAcceptance SixAcceptance ProfileAcceptance; do
+          for file in DirectAcceptance AdaptiveAcceptance LengthAcceptance GateAcceptance LearnAcceptance ExactAcceptance WindowAcceptance NormalAcceptance JointAcceptance PrimeAcceptance RankAcceptance PredicateAcceptance WeightAcceptance FlowAcceptance DepthAcceptance OverlapAcceptance PoolAcceptance StabilityAcceptance WeakAcceptance BandAcceptance PeakAcceptance FirstAcceptance ExplainAcceptance AnchorAcceptance FanAcceptance CompareAcceptance CrownAcceptance TollAcceptance EdgeGateAcceptance SliceAcceptance BudgetAcceptance PilotAcceptance RelayAcceptance TwinAcceptance CutAcceptance BucketAcceptance ControlsAcceptance SixAcceptance OrderedAcceptance ProfileAcceptance; do
             echo "::notice title=$file::$(grep '\.accepted' "$RUNNER_TEMP/$file.log" | head -1)"
           done
       - name: Replay safe declarations and run the original smoke tests
@@ -323,7 +333,7 @@ jobs:
           test "$(grep -c '^RelayAcceptance' negative.log)" -eq 22
           test "$(grep -c '^TwinAcceptance' negative.log)" -eq 19
           test "$(grep -c '^CutAcceptance' negative.log)" -eq 28
-          test "$(grep -c ' rejected ' negative.log)" -eq 349
+          test "$(grep -c ' rejected ' negative.log)" -eq 356
           echo "::notice title=Budget results::$(grep -c '^Replayed Direct[.]Budget[.]' replay.log) named theorems, $(grep -c '^BudgetAcceptance' negative.log) expected rejections, 7 regenerated tables"
           echo "::notice title=Pilot results::$(grep -c '^Replayed Direct[.]Pilot[.]' replay.log) named theorems, $(grep -c '^PilotAcceptance' negative.log) expected rejections, 8 regenerated tables"
           echo "::notice title=Relay results::$(grep -c '^Replayed Direct[.]Relay[.]' replay.log) named theorems, $(grep -c '^RelayAcceptance' negative.log) expected rejections"
@@ -344,3 +354,7 @@ jobs:
           test "$(grep -c '^Replayed Direct[.]Six[.]' replay.log)" -eq 59
           test "$(grep -c '^SixAcceptance' negative.log)" -eq 7
           echo "::notice title=Six results::59 named theorems, 7 expected rejections"
+          test "$(grep -c '^Replayed Direct[.]Ordered[.]' replay.log)" -eq 58
+          test "$(grep -c '^Replayed Direct[.]Ordered[.]pivots$' replay.log)" -eq 1
+          test "$(grep -c '^OrderedAcceptance' negative.log)" -eq 7
+          echo "::notice title=Ordering results::57 named theorems, 7 expected rejections"

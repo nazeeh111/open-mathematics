@@ -708,5 +708,19 @@ if __name__ == "__main__":
            "true → 269 ≤ t.penalty", TYPE_ERROR)
     reject("SixAcceptance.lean", "univ = 268 ∧",
            "univ = 267 ∧", TYPE_ERROR)
+    reject("OrderedAcceptance.lean", "∃ x, Test f P A x ∧ f x",
+           "∃ x, Test f P A x ∧ ¬ f x", TYPE_ERROR)
+    reject("OrderedAcceptance.lean", "card ≤ (highs f).card",
+           "card < (highs f).card", TYPE_ERROR)
+    reject("OrderedAcceptance.lean", "q ≤ (n+1)*t.size",
+           "q ≤ n*t.size", TYPE_ERROR)
+    reject("OrderedAcceptance.lean", "(highs f).card ≤ t.size",
+           "(highs f).card < t.size", TYPE_ERROR)
+    reject("OrderedAcceptance.lean", "≤ R * max 1 t.cherries",
+           "< R * max 1 t.cherries", TYPE_ERROR)
+    reject("OrderedAcceptance.lean", "    p*z*q=p*u*q :=\n  Direct.Ordered.swap",
+           "    p*z*q≠p*u*q :=\n  Direct.Ordered.swap", TYPE_ERROR)
+    reject("OrderedAcceptance.lean", "    p*z*q=p*u*q :=\n  Direct.Ordered.middle",
+           "    p*z*q≠p*u*q :=\n  Direct.Ordered.middle", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))
