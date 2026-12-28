@@ -1,7 +1,35 @@
+% No external graphics or shell escape are required.
+\newcommand{\DoNotLoadEpstopdf}{}
 \documentclass[11pt,reqno]{amsart}
 \usepackage{amsmath,amssymb}
 \usepackage[final,hidelinks]{hyperref}
 \usepackage{microtype}
+% All drawings use native PDF paths and typeset labels.
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{RGB}{28,48,66}
+\definecolor{accent}{RGB}{7,88,109}
+\definecolor{warm}{RGB}{149,63,26}
+\definecolor{soft}{RGB}{229,241,244}
+\definecolor{rulegray}{RGB}{139,154,164}
+\tikzset{
+  proof diagram/.style={x=1pt,y=1pt,line cap=round,line join=round,
+    draw=ink, text=ink, line width=.6pt,
+    every node/.style={font=\small,inner sep=1.5pt,outer sep=0pt}},
+  fhead/.style={font=\sffamily\small\bfseries},
+  ftext/.style={font=\sffamily\small},
+  fnote/.style={font=\sffamily\footnotesize},
+  flow/.style={-{Stealth[length=4.6pt,width=4pt]},line width=.8pt},
+  linkline/.style={line width=.7pt,draw=ink},
+  faint/.style={draw=rulegray,line width=.4pt},
+  boxed label/.style={draw=ink,minimum height=31pt,
+    rounded corners=2pt,inner xsep=5pt,inner ysep=4pt,align=center,fill=white},
+  focus/.style={draw=accent,fill=soft,line width=.9pt}}
+\setlength{\intextsep}{15pt plus 3pt minus 2pt}
+\setlength{\textfloatsep}{16pt plus 3pt minus 2pt}
+\renewcommand{\topfraction}{.85}
+\renewcommand{\bottomfraction}{.65}
+\renewcommand{\textfraction}{.12}
 \hypersetup{pdftitle={Recovering one missing value of a Boolean function},
  pdfauthor={Nazeeh Abdul-Hadi},
  pdfsubject={Adaptive and fixed queries for juntas and decision trees}}
@@ -24,7 +52,7 @@
 \newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
 \newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
 \newcommand{\arc}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
-\title[One missing Boolean value]{Recovering one missing value of a Boolean function}
+\title[One missing Boolean value]{Recovering one missing value\\of a Boolean function}
 \author{Nazeeh Abdul-Hadi}
 \date{}
 \subjclass[2020]{68Q17, 68Q32, 05D05}
@@ -38,11 +66,13 @@ is $2q+1$. The algorithm compares disagreeing neighbors in pairs.
 The lower bound uses a hitting set for the negative replies and
 counts how often its members are selected. With all queries fixed
 in advance, we determine the order of the cost for every $N,q$.
-When $q=N-1$, every neighbor at distance one or two is necessary
-and together they suffice. If instead the function can choose
-which $q$ bits to inspect as it runs, the cost at $q=N-1$ is
-exponential even with bounded error. We apply these results to
-decision trees for labels computed by probing a graph.
+For fixed queries with $q=N-1$, the neighbors at distances
+one and two are all necessary and together suffice.
+If the function can choose
+its next bit from the answers so far, the cost at $q=N-1$ is
+exponential even for randomized recovery with bounded error.
+We use the pair comparisons to build small approximating
+trees for labels computed by probing a graph.
 \end{abstract}
 \maketitle
 
@@ -54,6 +84,13 @@ $Y\subseteq U$. Our task is to determine $f(\varnothing)$.
 An arbitrary known missing position reduces to this one by
 flipping the coordinates where it has ones. All available
 answers are correct.
+
+For example, imagine that a device takes three bits and ignores
+at least one of them. The device works on every input except
+$000$. If $100$, $010$ and $001$ all give the same reply, that
+reply must be correct at $000$. One of these inputs changed
+only the bit the device ignores. What if the replies disagree?
+Figure~\ref{fig:pair} works through this case.
 
 A $q$-junta is a Boolean function that depends on at most $q$
 coordinates. Neither these coordinates nor the rule for using
@@ -101,12 +138,33 @@ In particular, for $q=N-1$ and fixed $\eps<1/2$ the cost
 is $2^{\Theta(N)}$.
 \end{theorem}
 
-For instance, on four bits with one irrelevant coordinate the
-two exact costs in Theorems~\ref{sharp} and~\ref{fixed} are seven
-and ten. On ten bits they are nineteen and fifty-five. Already
-on ten bits the construction in Theorem~\ref{adaptive} gives 143
-different positions that an exact procedure for $\dt_9$ must
-query on one specific function.
+Table~\ref{tab:costs} shows how the two choices about adaptivity
+separate. On ten bits, adaptive queries reduce the cost of
+exact recovery from fifty-five to nineteen for a junta.
+For the larger class of depth-nine functions, exact recovery
+requires at least 143 queries on one particular function.
+
+\begin{table}[htb]
+\centering
+\caption{One missing entry when $q=N-1$. The two middle
+columns are exact costs for juntas. The last gives a lower
+bound for exact recovery of a depth-$q$ function.}
+\label{tab:costs}
+\small
+\begin{tabular}{@{}r@{\qquad}r@{\qquad}r@{\qquad}r@{}}
+\hline
+\noalign{\smallskip}
+Bits & Adaptive & Fixed & Adaptive\\
+$N$ & $\mathcal J_q$ & $\mathcal J_q$ & $\mathcal D_q$\\
+\noalign{\smallskip}\hline\noalign{\smallskip}
+$4$  & $7$  & $10$  & $\ge 7$\\
+$6$  & $11$ & $21$  & $\ge 20$\\
+$10$ & $19$ & $55$  & $\ge 143$\\
+$16$ & $31$ & $136$ & $\ge 2583$\\
+\noalign{\smallskip}
+\hline
+\end{tabular}
+\end{table}
 
 \subsection{Context}
 Alon and Weinstein~\cite{local,constant} study local correction
@@ -115,8 +173,8 @@ function. Their work treats errors at unknown
 locations. Here the only inaccessible bit has a known address
 and the recovery guarantee is uniform over the whole class.
 Bshouty and Costa~\cite{learn} study identification of a complete
-junta from membership queries. Our procedure need not identify
-any relevant coordinate.
+junta from membership queries. Our procedure only needs the
+value at one input.
 
 Our motivation comes from the problem of returning a decision
 tree under uniform error~\cite{open}. In Wang's conditional
@@ -141,8 +199,8 @@ An index $i$ outside a fixed support of the junta satisfies
  f(\{i\})=f(\varnothing),\qquad
  f(\{i,j\})=f(\{j\})\quad(j\ne i).
 \]
-We will use only these equations. A support is any set whose
-coordinates suffice to determine the value.
+A support is any set whose coordinates suffice to determine
+the value. We only need the two equations above.
 
 \begin{lemma}\label{pair}
 Suppose we have $r\ge1$ singleton labels $v_i$ and can ask for
@@ -154,18 +212,53 @@ which $v_{ij}=v_j$ for all $j\ne i$, provided one exists.
 Keep all indices at first. While two remaining indices have
 different labels, ask for their pair label. Remove the one
 whose label \emph{agrees} with the pair label. Exactly one is
-removed. An index satisfying the condition in the lemma cannot be removed. The remaining indices eventually
-have a common label, which we return.
+removed. If $i$ satisfies the condition, its pair label with
+$j$ agrees with $v_j$, so the procedure keeps $i$. The remaining
+indices eventually have a common label, which we return.
 \end{proof}
 
 \begin{example}
-Suppose the three labels are $1,0,1$. If the first pair gives
-$0$, discard the second index. The two remaining ones agree.
-If the first pair gives $1$, discard the first index and compare
-the remaining pair. Keeping just one representative of a group
-of equal labels at the outset could lose the only index that
-satisfies the condition.
+Suppose the replies at $100,010,001$ are $1,0,1$.
+If $110$ gives zero, turning on the second bit of $100$ changed
+the reply. Bit 2 is relevant. Discarding it leaves two
+ones, so $f(000)=1$. If $110$ gives one, it was bit 1 that
+changed the reply at $010$. Discard bit 1 and ask about $011$
+to decide between the remaining two answers.
 \end{example}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[proof diagram]
+  \node[ftext] at (0,32)
+    {Known replies \quad $100\mapsto1$\quad $010\mapsto0$\quad $001\mapsto1$};
+  \node[boxed label,focus,fhead,minimum width=83pt] (a) at (0,0) {Ask $110$};
+  \node[boxed label,minimum width=97pt] (b) at (-101,-72)
+    {Remove bit 2\\Return $\mathbf{1}$};
+  \node[boxed label,minimum width=97pt] (c) at (66,-72)
+    {Remove bit 1\\Ask $011$};
+  \node[boxed label,minimum width=97pt] (d) at (0,-144)
+    {Remove bit 2\\Return $\mathbf{1}$};
+  \node[boxed label,minimum width=97pt] (e) at (128,-144)
+    {Remove bit 3\\Return $\mathbf{0}$};
+  \draw[flow,rounded corners=4pt] ([xshift=-14pt]a.south) -- (-14,-36) -- (-101,-36) -- (b.north);
+  \draw[flow,rounded corners=4pt] ([xshift=14pt]a.south) -- (14,-36) -- (66,-36) -- (c.north);
+  \node at (-62,-26) {$0$};
+  \node at (42,-26) {$1$};
+  \draw[flow,rounded corners=4pt] ([xshift=-16pt]c.south) -- (50,-108) -- (0,-108) -- (d.north);
+  \draw[flow,rounded corners=4pt] ([xshift=16pt]c.south) -- (82,-108) -- (128,-108) -- (e.north);
+  \node at (23,-98) {$0$};
+  \node at (107,-98) {$1$};
+\end{tikzpicture}
+\caption{Recovering $f(000)$ when at most two bits matter.
+An edge is labeled by the reply to the question above it. A
+removed bit is known to matter, so it cannot be the irrelevant
+bit that reveals the missing value.}\label{fig:pair}
+\end{figure}
+
+This example also explains why we keep both copies of a
+repeated reply. Either bit 1 or bit 3 could be the only
+irrelevant coordinate. The three individual answers alone do
+not tell us which one to keep.
 
 Query any $q+1$ singletons. At least one index lies outside the
 support. Lemma~\ref{pair} proves the upper bound in
@@ -221,6 +314,48 @@ meeting $T$ meets $R$. It follows that
 answers all queries correctly, vanishes at the empty set and
 depends on at most $|\p|+|\negatives|-q\le q$ coordinates.
 \end{proof}
+
+Here is the count in a small transcript, with $q=2$.
+In Figure~\ref{fig:marks} the first two zero replies force a
+hitting set of size two. The third zero costs no extra coordinate.
+The reply to $001$ gives $T=\{3\}$. Testing bit 3 alone
+would incorrectly accept $101$. Bit 1, the repeated mark, prevents
+this mistake. Here are two rules consistent with the replies.
+One accepts just when bits 1 and 2 are both zero. The other
+accepts just when bit 3 is one and bit 1 is zero.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[proof diagram]
+  \node[fhead] at (0,25) {Query};
+  \foreach \x/\i in {62/1,102/2,142/3}{
+    \node[ftext] at (\x,25) {Bit \i};
+  }
+  \node[fhead] at (199,25) {Reply};
+  \node[fhead] at (288,25) {Selection};
+  \draw[faint] (-26,13)--(339,13);
+  \fill[soft] (47,10) rectangle (77,-54);
+  \foreach \y/\str/\value in {0/100/0,-22/010/0,-44/101/0,-74/001/1}{
+    \node at (0,\y) {$\str$};
+    \node at (199,\y) {$\value$};
+  }
+  \foreach \x/\y in {62/0,102/-22,62/-44}{
+    \filldraw[accent] (\x,\y) circle (3.3pt);
+  }
+  \draw[line width=.9pt] (142,-44) circle (3.3pt);
+  \draw[faint] (-26,-59)--(339,-59);
+  \filldraw[warm] (138.6,-77.4) rectangle (145.4,-70.6);
+  \node[fnote] at (288,0) {Bit 1 forced};
+  \node at (288,-22) {$S=\{1,2\}$};
+  \node[text=accent] at (288,-44) {$R=\{1\}$};
+  \node[text=warm] at (288,-74) {$T=\{3\}$};
+\end{tikzpicture}
+\caption{Four replies still allow either missing value.
+A circle marks a one in a negative query. The filled circle
+is the chosen mark. The square selects a bit of the positive
+query. Bit $1$ is marked twice and blocks the false positive
+on $101$.}\label{fig:marks}
+\end{figure}
 
 \begin{proof}[Conclusion of Theorem~\ref{sharp}]
 Every procedure stopping within $2q$ questions on this transcript
@@ -301,8 +436,8 @@ $\floor{N/2}$ vertices. For every query $Y$ entirely contained in
 $W$, put all pairs from $Y$ into a graph on $W$. This graph has
 no bipartite hole of size $m$. A query of size $k$ contributes
 at most $\binom k2 2^{-k}\le1$ edges in expectation. Fix $W$
-for which the graph has at most $|\family|$ edges. This step
-allows arbitrary large queries in the lower bound.
+for which the graph has at most $|\family|$ edges. The restriction step
+allows queries of arbitrary size in the lower bound.
 
 Split off two parts of $t=\floor{N/4}$ vertices each. Write
 $E$ for the number of edges between the parts. We may assume
@@ -413,9 +548,48 @@ For $n=4$ the seven sets in the lemma are
 \[
     \{4\},\quad\{3,4\},\quad\{2,3,4\},\quad\{1,2,3,4\},\quad\{1,4\},\quad\{2\},\quad\{1,2\}.
 \]
-For the set $\{1,4\}$ the three equal prefix indicators on the
-first bit alone contribute once when the middle two bits are zero.
+For $S=\{1,4\}$ and $x_2=x_3=0$, the three prefix
+indicators all equal $\one_{\{x_1=0\}}$. Their parity equals a
+single copy. Figure~\ref{fig:seven} shows the corresponding
+alternative together with all six others.
 \end{example}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[proof diagram]
+  \node[ftext] at (45,41) {Last two bits};
+  \node[ftext,rotate=90] at (-61,-45) {First two bits};
+  \foreach \i/\s in {0/00,1/01,2/10,3/11}{
+    \node at (30*\i,22) {$\s$};
+    \node at (-31,-27*\i) {$\s$};
+  }
+  \foreach \row/\col in {0/1,0/3,1/0,1/3,2/1,3/0,3/3}{
+    \fill[soft] (30*\col-14,-27*\row-12.5) rectangle (30*\col+14,-27*\row+12.5);
+    \draw[accent,line width=.9pt] (30*\col,-27*\row) circle (9pt);
+  }
+  \foreach \i in {0,...,4}{
+    \draw[faint] (-15+30*\i,13.5)--(-15+30*\i,-94.5);
+    \draw[faint] (-15,13.5-27*\i)--(105,13.5-27*\i);
+  }
+  \fill[warm] (-14,-12.5) rectangle (14,12.5);
+  \node[text=white,fhead] at (0,0) {?};
+  \foreach \x/\y/\val in {1/0/1,2/0/0,3/0/0,0/1/1,1/1/1,2/1/1,3/1/1,
+      0/2/0,1/2/0,2/2/0,3/2/0,0/3/0,1/3/0,2/3/0,3/3/0}{
+    \node at (30*\x,-27*\y) {$\val$};
+  }
+  \node[fhead,anchor=west] at (135,24) {One alternative};
+  \node[anchor=west] at (135,2) {$S=\{1,4\}$};
+  \node[anchor=west] at (135,-19) {$0000\quad 1\longrightarrow 0$};
+  \node[anchor=west] at (135,-38) {$1001\quad 0\longrightarrow 1$};
+  \draw[faint] (135,-52)--(282,-52);
+  \node[ftext,anchor=west] at (135,-69) {All fourteen other};
+  \node[ftext,anchor=west] at (135,-83) {entries stay fixed.};
+\end{tikzpicture}
+\caption{The table of $P_4$ with the missing bit hidden.
+Each circle gives a different alternative. Flip the hidden entry
+and that one circled entry. The resulting function still has
+depth at most three.}\label{fig:seven}
+\end{figure}
 
 \begin{proof}[Proof of Theorem~\ref{adaptive}]
 Apply Lemma~\ref{odd} with $n=L$. Split $Lm$ of the $N$
@@ -428,8 +602,8 @@ the disjunctions costs at most
                     N-Lm+(L-1)m=N-m=q.
 \]
 Take $P_L$ as the base function on the blocks and the altered
-functions of Lemma~\ref{odd} as alternatives. In the initial construction each alternative
-changes the missing answer. Apart from this entry its changes
+functions of Lemma~\ref{odd} as alternatives. Every alternative
+changes the answer at the all-zero input. Apart from this entry its changes
 are confined to inputs with exactly the indicated set of nonempty
 blocks and zeros on all remaining coordinates. These families
 of accessible inputs are pairwise disjoint.
@@ -456,6 +630,13 @@ from each row, with every pair adjacent. Columns need not be
 distinct. Call graphs with a solution yes graphs. The set
 $\mathcal E$ of possible edges has size $\binom h2 h^2$.
 Each pair of rows has $N=h^2$ possible edges between them.
+
+The connection with a missing entry is this. Suppose that
+trees are available on every graph with a solution. We would
+like a tree on a graph $G$ that may have no solution. For
+a fixed input $x$, treat adding a clique to $G$ as turning on
+one bit. Any nonempty set of insertions gives a graph with a
+solution. The value to predict on $G$ is the missing entry.
 
 Let $f_G(x)$ be a Boolean label on an input string $x$. The graph
 is a parameter of the function. Assume that every yes graph has
@@ -643,9 +824,11 @@ The preceding request bounds concern a procedure which sees the
 answers on other graphs. They are not lower bounds on the depth
 of the best tree for a given graph. In particular a tree could
 use information about the rule that the querying procedure lacks.
-The fixed-error obstruction in Corollary~\ref{implication} also
-leaves open what is possible with an unrestricted sequence of
-adaptive edge probes at a fixed fraction of $h^2$.
+Corollary~\ref{implication} requires that the input specify
+the edge locations before the first probe. For unrestricted
+adaptive probes the comparison in Lemma~\ref{pair} can fail.
+A clique that leaves one computation unchanged can affect a
+later choice of edges when another clique is also present.
 
 \begin{thebibliography}{9}
 \bibitem{local}
