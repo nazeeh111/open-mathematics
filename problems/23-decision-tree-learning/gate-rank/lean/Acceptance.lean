@@ -548,6 +548,152 @@ theorem whole_mass [DecidableEq I] [Fintype I] (t : CubeTree.Tree I)
     2^e * ((t.cap d).bad f).card ≤ Fintype.card (I → Bool) :=
   Discount.guarantee t f d e k h fee fresh early
 
+theorem counted_directions (P : Cone.Partial J) (t : CubeTree.Tree J) (ok : Cone.agrees P t) :
+    4 * (Direction.price false P * Direction.price true P) ≤ t.leaves ^ 2 :=
+  Direction.budget ok
+
+theorem control_cost {C : Type} [DecidableEq I]
+    (L : Port.Labels C I) (S : Set (C → Bool)) (F : I → Cone.Partial J)
+    (b : Bool) (t : CubeTree.Tree (C ⊕ (I × J))) (ok : Port.compare L S F t)
+    (fit : ∀ i, Slot.fits (F i)) (can : ∀ i, Cone.has (F i) b) :
+    Port.Cover b L (Port.weights b F) S (Direction.count b t) :=
+  Port.simulate b t ok fit can
+
+theorem two_bills {C : Type} [DecidableEq I]
+    (L : Port.Labels C I) (up : Port.Up L) (F : I → Cone.Partial J)
+    (fit : ∀ i, Slot.fits (F i)) (live : ∀ i b, Cone.has (F i) b)
+    (u v : CubeTree.Tree (C ⊕ (I × J))) (lo : Port.compare L Set.univ F u)
+    (hi : Port.compare L Set.univ F v) :
+    Port.Names L (fun i => Direction.price false (F i) * Direction.price true (F i))
+      Set.univ (Direction.count false u * Direction.count true v) :=
+  Port.continuations up fit live u v lo hi
+
+theorem exit_payment (q K k a b : ℕ) (cap : a+b ≤ k) (pos : 1 ≤ k) (p : 1 ≤ K) :
+    max 1 ((q+K)*a) + max 1 ((q+K)*b) ≤ (q+1+K)*k :=
+  Port.exit_count q K k a b cap pos p
+
+theorem exact_selector {C : Type} [DecidableEq I] [Fintype C]
+    (L : Port.Labels C I) (up : Port.Up L) (F : I → Cone.Partial J)
+    (fit : ∀ i, Slot.fits (F i)) (live : ∀ i b, Cone.has (F i) b)
+    (u v : CubeTree.Tree (C ⊕ (I × J))) (lo : Port.compare L Set.univ F u)
+    (hi : Port.compare L Set.univ F v)
+    (pa : 1 ≤ Direction.count false u) (pb : 1 ≤ Direction.count true v)
+    (g : I → CubeTree.Tree (I × J)) (K : ℕ) (pos : 1 ≤ K)
+    (plans : ∀ i, (g i).leaves ≤ K*(Direction.price false (F i)*Direction.price true (F i))) :
+    ∃ t : CubeTree.Tree (C ⊕ (I × J)),
+      t.leaves ≤ (2*Fintype.card C+K)*(Direction.count false u * Direction.count true v) ∧
+      ∀ x y, t.eval (Sum.elim x y) = Port.answer (L x) (fun i => (g i).eval y) :=
+  Port.ordered_tree up fit live u v lo hi pa pb g K pos plans
+
+theorem project_missing [DecidableEq I]
+    (f : (I → Bool) → Bool) (r : ℕ) (S : ℕ → Finset I)
+    (plays : ∀ t ≤ r, WitnessPlay.phase f r (S t) (S (t+1)))
+    (cert : (∃ y, f y = true) → ∃ (H : Finset I) (a : I → Bool),
+      H.card ≤ r ∧ WitnessPlay.cert f H a) :
+    ∀ y, f y = false :=
+  WitnessPlay.projection S plays cert
+
+theorem revealed_bits [DecidableEq I] (seen : ℕ → Finset I) (d t : ℕ)
+    (start : seen 0 = ∅)
+    (step : ∀ j < t, (seen (j+1) \ seen j).card ≤ d) :
+    (seen t).card ≤ t*d :=
+  WitnessPlay.discoveries seen d t start step
+
+theorem spoiled_bound [DecidableEq J] (Q : I → Finset J) (m b r : ℕ)
+    (bad : Finset I) (T : Finset J)
+    (sep : ∀ i j, i ≠ j → (Q i ∩ Q j).card ≤ m)
+    (large : ∀ i ∈ bad, r+b*m ≤ (T ∩ Q i).card)
+    (cheap : T.card < b*r) : bad.card < b :=
+  BoardCuts.few Q m b r bad T sep large cheap
+
+theorem same_code [DecidableEq J] (Q : I → Finset J) (P : I → J → Bool)
+    (bad : Finset I) (all spoiled : Finset J) (Z : Finset J)
+    (pool : ∀ t, Q t ⊆ all)
+    (defect : ∀ t, (Q t).card ≤ 2*(Q t ∩ spoiled).card → t ∈ bad)
+    (many : 2^bad.card < Z.card) :
+    ∃ i ∈ Z, ∃ j ∈ Z, i ≠ j ∧ ∀ t, P t i ≠ P t j →
+      (Q t).card < 2*(Q t ∩ (all \ spoiled)).card :=
+  BoardCuts.admissible Q P bad all spoiled Z pool defect many
+
+theorem matched_projection {C : Type} (G : BoardGate.Rules I C J) (x : I) :
+    BoardGate.matched G x ↔ ∃ y, BoardGate.gate G x y True ∧ ¬BoardGate.gate G x y False :=
+  BoardGate.activation G x
+
+theorem error_or_depth [Fintype I] (source bad deep : Finset (I → Bool))
+    (change : (I → Bool) → (I → Bool)) (ball : Finset (Finset I))
+    (edits : ∀ x ∈ source, Traffic.delta x (change x) ∈ ball)
+    (out : ∀ x ∈ source, change x ∈ bad ∨ change x ∈ deep) :
+    source.card ≤ (bad.card + deep.card) * ball.card :=
+  Traffic.volume source bad deep change ball edits out
+
+theorem layers_examined (stages : Finset I) (active probes : I → ℕ)
+    (R m U : ℕ) (charge : ∀ i ∈ stages, R ≤ probes i ∨ m ≤ active i)
+    (cost : ∀ i ∈ stages, active i * U ≤ probes i) :
+    stages.card * min R (m*U) ≤ ∑ i ∈ stages, probes i :=
+  Traffic.total_work stages active probes R m U charge cost
+
+theorem connected_charge [DecidableEq I] (adj : I → Finset I) (T Z A Q : Finset I)
+    (root : Z ⊆ A) (inc : Z ⊆ Q)
+    (opt : ∀ X, Z ⊆ X → Boundary.fee adj T Q ≤ Boundary.fee adj T X) :
+    Boundary.fee adj T (A ∪ Q) ≤ Boundary.fee adj T A ∧
+    (Boundary.border adj (A ∪ Q)).card ≤ (Boundary.border adj A).card :=
+  Boundary.dominate root inc opt
+
+theorem spent_boundary [DecidableEq I] (adj : I → Finset I) (X A Q : Finset I)
+    (inc : A ⊆ Q) (sep : Boundary.border adj A ⊆ X) :
+    (X \ (Q ∪ Boundary.border adj Q)).card + (Boundary.border adj A).card ≤ X.card :=
+  Boundary.spent inc sep
+
+theorem bounded_traces [DecidableEq I] (pool : Finset (Finset I))
+    (marks : Finset I) (b j : ℕ) (bound : pool.card ≤ (2*b+j).choose b)
+    (price : ∀ q ∈ pool, (q ∩ marks).card ≤ b+j) :
+    (Thinning.listed pool marks j).card ≤ (2*b+j).choose b * (b+j).choose b :=
+  Thinning.length bound price
+
+theorem late_entry [DecidableEq I] (W : ℕ → Finset I) (n J y : ℕ)
+    (pool : ℕ → Finset (Finset I))
+    (shrink : ∀ i < n, W n ⊆ W i)
+    (step : ∀ i < n, (W i \ W (i+1)).card ≤ 1)
+    (a : Finset I) (high : J < (a ∩ W 0).card)
+    (low : (a ∩ W n).card < y) (hy : y ≤ J)
+    (cover : ∀ i < n, (a ∩ W i).card = J → ∃ q ∈ pool i, a ⊆ q) :
+    ∃ i < n, 0 < i ∧ ∃ s ∈ Thinning.listed (pool i) (W i) J, (s ∩ W n).card < y :=
+  Thinning.late pool shrink step a high low hy cover
+
+theorem inserted_costs (v added : ℕ → ℕ) (n : ℕ)
+    (step : ∀ t < n, ∃ a b, a+b = 2*v t ∧ v (t+1) = min a b + added t) :
+    v n ≤ v 0 + ∑ t ∈ range n, added t :=
+  Thinning.paid v added n step
+
+theorem zero_counts (a : CubeTree.Tree I) (b : CubeTree.Tree J) :
+    Direction.count false (Serial.combine a b) =
+      Direction.count false a * Direction.count false b :=
+  Serial.zeros a b
+
+theorem serial_price (P : Cone.Partial I) (Q : Cone.Partial J)
+    (hp : Slot.fits P) (hq : Slot.fits Q) :
+    ∃ t, Serial.models P Q t ∧
+      Direction.count false t = Direction.price false P * Direction.price false Q ∧
+      ∀ u, Serial.models P Q u → Direction.count false t ≤ Direction.count false u :=
+  Serial.optimal hp hq
+
+theorem crossing_count (n : ℕ) (f : DownCut.Paint n) (h : DownCut.down n f) :
+    2*DownCut.mass false n f * DownCut.mass true n f ≤ 2^n * DownCut.edges n f :=
+  DownCut.cut n f h
+
+theorem adaptive_event [DecidableEq I] (L : List I) (clean : L.Nodup) (seed : I → Bool)
+    {F : (I → Bool) → ℚ} (mono : Monotone F)
+    (legal : I → J → J → J → Prop)
+    (t : I → J → J → J → ℚ) (p : I → J → ℚ)
+    (rates : ∀ i x, 0 ≤ p i x ∧ p i x ≤ 1)
+    (bellman : ∀ i x a b, legal i x a b →
+      0 ≤ t i x a b ∧ t i x a b ≤ 1 ∧ p i x ≤ Race.mix (t i x a b) (p i a) (p i b))
+    (endPay : (I → J) → ℚ)
+    (finish : ∀ z, Race.box (fun i => p i (z i)) F L seed ≤ endPay z)
+    (tree : Interleave.Protocol I J) (z : I → J) (ok : Interleave.Allowed legal tree z) :
+    Race.box (fun i => p i (z i)) F L seed ≤ Race.value t endPay tree z :=
+  Race.adaptive L clean seed mono legal t p rates bellman endPay finish tree z ok
+
 end Acceptance
 
 #print axioms CubeTree.Grid.missing
@@ -631,3 +777,70 @@ end Acceptance
 #print axioms CubeTree.Margin.replay
 #print axioms CubeTree.Margin.scale
 #print axioms CubeTree.Margin.slot_price
+#print axioms CubeTree.Direction.both
+#print axioms CubeTree.Direction.live
+#print axioms CubeTree.Direction.minimum
+#print axioms CubeTree.Direction.lower
+#print axioms CubeTree.Direction.positive
+#print axioms CubeTree.Direction.unit
+#print axioms CubeTree.Direction.fix_le
+#print axioms CubeTree.Direction.split
+#print axioms CubeTree.Direction.budget
+#print axioms CubeTree.Port.enlarge
+#print axioms CubeTree.Port.at_end
+#print axioms CubeTree.Port.descend
+#print axioms CubeTree.Port.simulate
+#print axioms CubeTree.Port.down
+#print axioms CubeTree.Port.ordered
+#print axioms CubeTree.Port.fixed_label
+#print axioms CubeTree.Port.one_name
+#print axioms CubeTree.Port.refine_one
+#print axioms CubeTree.Port.refine_both
+#print axioms CubeTree.Port.continuations
+#print axioms CubeTree.Port.attach_leaves
+#print axioms CubeTree.Port.attach_eval
+#print axioms CubeTree.Port.allow
+#print axioms CubeTree.Port.silent
+#print axioms CubeTree.Port.constant_exit
+#print axioms CubeTree.Port.divide
+#print axioms CubeTree.Port.exit_count
+#print axioms CubeTree.Port.traverse
+#print axioms CubeTree.Port.final_stage
+#print axioms CubeTree.Port.two_trees
+#print axioms CubeTree.Port.ordered_tree
+#print axioms CubeTree.WitnessPlay.new_bit
+#print axioms CubeTree.WitnessPlay.progress
+#print axioms CubeTree.WitnessPlay.projection
+#print axioms CubeTree.WitnessPlay.discoveries
+#print axioms CubeTree.BoardCuts.shared
+#print axioms CubeTree.BoardCuts.remove
+#print axioms CubeTree.BoardCuts.packing
+#print axioms CubeTree.BoardCuts.few
+#print axioms CubeTree.BoardCuts.indistinct
+#print axioms CubeTree.BoardCuts.admissible
+#print axioms CubeTree.BoardGate.increasing
+#print axioms CubeTree.BoardGate.section_at
+#print axioms CubeTree.BoardGate.unmatched
+#print axioms CubeTree.BoardGate.activation
+#print axioms CubeTree.BoardGate.all_high
+#print axioms CubeTree.Traffic.recover
+#print axioms CubeTree.Traffic.volume
+#print axioms CubeTree.Traffic.total_work
+#print axioms CubeTree.Boundary.submodular
+#print axioms CubeTree.Boundary.dominate
+#print axioms CubeTree.Boundary.extra
+#print axioms CubeTree.Boundary.spent
+#print axioms CubeTree.Thinning.capture
+#print axioms CubeTree.Thinning.length
+#print axioms CubeTree.Thinning.late
+#print axioms CubeTree.Thinning.paid
+#print axioms CubeTree.Serial.product
+#print axioms CubeTree.Serial.correct
+#print axioms CubeTree.Serial.zeros
+#print axioms CubeTree.Serial.ones
+#print axioms CubeTree.Serial.charge
+#print axioms CubeTree.Serial.optimal
+#print axioms CubeTree.DownCut.cut
+#print axioms CubeTree.Race.increase
+#print axioms CubeTree.Race.affine
+#print axioms CubeTree.Race.adaptive

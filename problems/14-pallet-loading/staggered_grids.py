@@ -35,6 +35,7 @@ class Staggered:
         if K == 1 or not 1 <= q < min(m, a-s, a-t) or m > d*q:
             raise ValueError("outside the staggered construction")
         self.a, self.d, self.s, self.t, self.K = a, d, s, t, K
+        self.stack = 1
         self.b = b = d*a+1
         self.m, self.q = m, q
         self.k, self.p = divmod(m, q)
@@ -87,7 +88,7 @@ class Staggered:
 
     def _horizontal(self, index, old, new):
         a, b, d, W, q = self.a, self.b, self.d, self.width, self.q
-        y = old.y+b if old else 0
+        y = old.y+self.stack*b if old else 0
 
         def prefix(n):
             r = new.sums(n, False) if new else W*n
@@ -95,20 +96,20 @@ class Staggered:
             return (r-l)//b*d
 
         if not new and index >= prefix(q):
-            return _tile(index-prefix(q), 0, y+q*(b-1), b, a, W//b)
+            return _tile(index-prefix(q), 0, y+q*(d*a), b, a, W//b)
         j, local = _find(q, prefix, index)
         left = old.edge(j, True) if old else 0
         right = new.edge(j, False) if new else W
-        return _tile(local, left, y+j*(b-1), b, a, (right-left)//b)
+        return _tile(local, left, y+j*(d*a), b, a, (right-left)//b)
 
     def _return(self, index, old, new):
         a, b, d, W, q = self.a, self.b, self.d, self.width, self.q
-        y = old.y+b
+        y = old.y+self.stack*b
         right = self.stock(old.i, 1)-old.offset
         left = right+old.offset-new.offset
         end = right*a+self.t*b
         if index < left*a:
-            return _tile(index, 0, y+q*(b-1), a, b, left)
+            return _tile(index, 0, y+q*(d*a), a, b, left)
         index -= left*a
         if index < W-end:
             return _tile(index, end, y, a, b, (W-end)//a)
@@ -130,7 +131,7 @@ class Staggered:
             return n*b+d*(profile(new, False, n)[1]-profile(old, True, n)[1])
 
         col, row = _find((end-start)//b, prefix, index)
-        floor = y+profile(old, True, col)[0]*(b-1)
+        floor = y+profile(old, True, col)[0]*(d*a)
         return Grid(start+col*b, floor+row*a, b, a, 1, 1)
 
     def read(self, index):
@@ -160,10 +161,11 @@ class Staggered:
             if not n:
                 return 0
             width = self.width+new.sums(n-1, True)-new.sums(min(n,q), False)
-            return width//a
+            return width//a*self.stack
 
         j, local = _find(q+1, prefix, index-new.total(False))
-        return Grid(new.edge(j, False)+local*a, new.y+j*(b-1), a, b, 1, 1)
+        col, row = divmod(local, self.stack)
+        return Grid(new.edge(j, False)+col*a, new.y+j*(self.d*a)+row*b, a, b, 1, 1)
 
 
 class _Layer:
@@ -172,7 +174,7 @@ class _Layer:
         r = plan.before(i)
         self.p, self.i = plan, i
         self.offset = min(plan.excess, r*(plan.K-1))*plan.b
-        self.y = (i-1+r*plan.a)*plan.b
+        self.y = ((i-1)*plan.stack+r*plan.a)*plan.b
 
     def sums(self, n, left):
         p, i = self.p, self.i
@@ -191,7 +193,7 @@ class _Layer:
 
     def total(self, left):
         p = self.p
-        area = p.width*(self.y+left*p.b)+(p.b-1)*self.sums(p.q, left)
+        area = p.width*(self.y+left*p.stack*p.b)+(p.d*p.a)*self.sums(p.q, left)
         return (area-p.waste(self.i-1+left))//(p.a*p.b)
 
 def can_enlarge(a, d, s, t, q):

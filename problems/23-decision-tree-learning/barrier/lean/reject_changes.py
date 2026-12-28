@@ -582,5 +582,43 @@ if __name__ == "__main__":
            "≤ 5*H*d :=", TYPE_ERROR)
     reject("RelayAcceptance.lean", "t ≤ 9*L*d",
            "t ≤ 8*L*d", TYPE_ERROR)
+    reject("TwinAcceptance.lean", "l.ll = false ∧",
+           "l.ll = true ∧", TYPE_ERROR)
+    reject("TwinAcceptance.lean", "(l.hl = false",
+           "(l.hl = true", TYPE_ERROR)
+    reject("TwinAcceptance.lean", "l.key = u.key",
+           "l.key ≠ u.key", TYPE_ERROR)
+    reject("TwinAcceptance.lean", "conflict E i ∧",
+           "¬ conflict E i ∧", TYPE_ERROR)
+    reject("TwinAcceptance.lean", "z a) ∧ S ⊆ t.seen z",
+           "z a) ∧ t.seen z ⊆ S", TYPE_ERROR)
+    reject("TwinAcceptance.lean", "x ∪ S ⊆ t.seen z",
+           "x ∪ S = t.seen z", TYPE_ERROR)
+    reject("TwinAcceptance.lean", "t.paid C K x ≤ t.toll C z",
+           "t.paid C K x < t.toll C z", TYPE_ERROR)
+    reject("TwinAcceptance.lean", "(∑ i ∈ D, w i) ≤ d ∧",
+           "(∑ i ∈ D, w i) < d ∧", TYPE_ERROR)
+    reject("TwinAcceptance.lean", "w i) ≤ 1+d :=",
+           "w i) ≤ d :=", TYPE_ERROR)
+    reject("TwinAcceptance.lean", "w i) ≤ V - (∑ i ∈ D, w i) ∧",
+           "w i) < V - (∑ i ∈ D, w i) ∧", TYPE_ERROR)
+    reject("TwinAcceptance.lean", "insert j J, w i) ≤ 1+V",
+           "insert j J, w i) ≤ V", TYPE_ERROR)
+    reject("TwinAcceptance.lean", "t.query K x ≠ some g",
+           "t.query K x = some g", TYPE_ERROR)
+    reject("TwinAcceptance.lean", "(∀ y, t.run y = f y)",
+           "(∀ y, t.run y ≠ f y)", TYPE_ERROR)
+    reject("TwinAcceptance.lean", "2^k * (mistakes t f).card",
+           "2^(k+1) * (mistakes t f).card", TYPE_ERROR)
+    reject("TwinAcceptance.lean", "d < A :=",
+           "d+1 < A :=", TYPE_ERROR)
+    reject("TwinAcceptance.lean", "3*q/8 + (w-x) < V-x-p :=",
+           "q + (w-x) < V-x-p :=", TYPE_ERROR)
+    reject("TwinAcceptance.lean", "q + z ≤ 4*(V-P)",
+           "q + z ≤ 2*(V-P)", TYPE_ERROR)
+    reject("TwinAcceptance.lean", "q+z ≤ 3*(V-P)",
+           "q+z ≤ 2*(V-P)", TYPE_ERROR)
+    reject("TwinAcceptance.lean", "P ≤ V-M/2",
+           "P ≤ V-M", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))

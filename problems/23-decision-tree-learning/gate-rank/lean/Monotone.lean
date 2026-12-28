@@ -41,3 +41,16 @@ import Monotone.Deductions
 import Monotone.Discount
 import Monotone.LastRead
 import Monotone.Margin
+import Monotone.Direction
+import Monotone.SelectorCost
+import Monotone.SelectorJoin
+import Monotone.SelectorTree
+import Monotone.WitnessPlay
+import Monotone.BoardCuts
+import Monotone.PointerGate
+import Monotone.Traffic
+import Monotone.Boundary
+import Monotone.Thinning
+import Monotone.Serial
+import Monotone.DownCut
+import Monotone.Race

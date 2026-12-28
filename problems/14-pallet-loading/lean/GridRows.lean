@@ -62,7 +62,17 @@ theorem Row.inside (r : Row a b d t n N B X Y) (j : ℕ) (hj : j<n) :
   unfold left right
   omega
 
-theorem Row.layer (r : Row a b d t n N B X Y) (pos : 0<n) :
+/-- The geometric tests used by one layer with arbitrary long side.
+A separate arithmetic argument establishes the inequality at each gap. -/
+structure SpanRow (a b t n N : ℕ) (B X Y : ℕ → ℕ) : Prop where
+  start : B 0 = 0
+  last : B n = t
+  bound : ∀ j, j < n → B j ≤ B (j+1) ∧ B (j+1) ≤ t
+  room : ∀ j, j < n → X j ≤ N ∧ Y j ≤ N
+  inside : ∀ j, j < n → left a b t B Y j ≤ right a b t B X j
+  shift : ∀ j, j+1 < n → X (j+1) ≤ Y j
+
+theorem SpanRow.layer (r : SpanRow a b t n N B X Y) (pos : 0<n) :
     Layer a n (t*b+N*a) (right a b t B X) (left a b t B Y) := by
   apply layer_of_edges pos _ r.inside
   · intro j hj
@@ -73,7 +83,7 @@ theorem Row.layer (r : Row a b d t n N B X Y) (pos : 0<n) :
   · simp only [right,r.start,Nat.sub_zero]
     exact sub_edge (r.room _ pos).1
 
-theorem Row.loss (r : Row a b d t n N B X Y) :
+theorem SpanRow.loss (r : SpanRow a b t n N B X Y) :
     waste n (right a b t B X) (left a b t B Y) + total n Y*a =
       t*b + total n X*a := by
   let f (j : ℕ) := B j*b
@@ -99,8 +109,8 @@ theorem Row.loss (r : Row a b d t n N B X Y) :
   unfold waste total
   omega
 
-theorem Row.join {C : ℕ → ℕ}
-    (r : Row a b d t n N B X Y)
+theorem SpanRow.join {C : ℕ → ℕ}
+    (r : SpanRow a b t n N B X Y)
     (step : ∀ j, j<n → C j ≤ B (j+1)) :
     GridStep b n (left a b t B Y) (right a b t C Y) := by
   intro j hj
@@ -111,6 +121,24 @@ theorem Row.join {C : ℕ → ℕ}
   rw [Nat.add_sub_add_right]
   exact ⟨Nat.add_le_add_right (Nat.mul_le_mul_right b le) _,
     Nat.dvd_sub (dvd_mul_left _ _) (dvd_mul_left _ _)⟩
+
+theorem Row.span (r : Row a b d t n N B X Y) : SpanRow a b t n N B X Y :=
+  ⟨r.start,r.last,r.bound,r.room,r.inside,r.shift⟩
+
+theorem Row.layer (r : Row a b d t n N B X Y) (pos : 0<n) :
+    Layer a n (t*b+N*a) (right a b t B X) (left a b t B Y) :=
+  r.span.layer pos
+
+theorem Row.loss (r : Row a b d t n N B X Y) :
+    waste n (right a b t B X) (left a b t B Y) + total n Y*a =
+      t*b + total n X*a :=
+  r.span.loss
+
+theorem Row.join {C : ℕ → ℕ}
+    (r : Row a b d t n N B X Y)
+    (step : ∀ j, j<n → C j ≤ B (j+1)) :
+    GridStep b n (left a b t B Y) (right a b t C Y) :=
+  r.span.join step
 
 #print axioms Row.layer
 #print axioms Row.loss

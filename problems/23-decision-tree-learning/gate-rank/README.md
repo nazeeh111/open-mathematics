@@ -1,9 +1,39 @@
 # Learning monotone decision trees
 
-**Constructive partial results for [Blanc, Lange, Qiao and Tan, §4](https://proceedings.mlr.press/v178/open-problem-blanc22a/open-problem-blanc22a.pdf#page=4).** The [learner](code/adaptive.py) takes the dimension, a leaf bound, an error tolerance and a membership oracle. It returns an explicit ordinary tree. The size and uniform error bounds hold on every promised input. **Polynomial total time is proved in several regimes. The general time bound here is quasipolynomial.**
+**Can we learn a small decision tree quickly if changing an input from 0 to 1 can never lower the answer?** This is the monotone case of [Blanc, Lange, Qiao and Tan, §4](https://proceedings.mlr.press/v178/open-problem-blanc22a/open-problem-blanc22a.pdf#page=4). **It remains open.**
 
-The following learners use unfinished lists of minimal certificates. Each has a separate entry point and extra hypotheses for its polynomial running time.
+We know how many bits there are ($n$) and an upper bound $s$ on the number of leaves of some correct tree. We can ask for the answer at any input. The goal is to write a single tree that gets at most an $\epsilon$ fraction of all inputs wrong. The algorithm must succeed with probability at least $2/3$ and run in time polynomial in $n,s,1/\epsilon$, including the time to write the tree. The four learners in this table are deterministic.
 
+| Algorithm | What comes out | Where the time goes |
+| --- | --- | --- |
+| [General approximation](code/adaptive.py) | A polynomial-size tree with the requested accuracy | The general search takes quasipolynomial time. Several special cases take polynomial time. |
+| [Exact groups](code/prime_components.py) | An exact tree with every copy included | At most $(n+1)s$ adaptive queries. Time depends on how well either interaction graph splits into small groups. |
+| [Frequent pairs](code/frequent.py) | A tree with the requested uniform accuracy | All queries are fixed in advance. The time guarantee can ignore sufficiently rare interactions. |
+| [Exact selectors](code/selector_exact.py) | A tree correct on every input, with at most $ns^2/2$ leaves for a nonconstant target and one leaf for a constant | The number of queries is polynomial. The work between queries can be exponential. A small set of controls at each gate gives polynomial total time. |
+
+### When the bits fall into small groups
+
+Take 12 bits in four groups of three. The answer is one if any group is all ones. The same test on three bits can end in zero in three ways. Each way needs its own copy of the next test. The fourth group appears 27 times. The [exact learner](code/prime_components.py) writes all **121 leaves**, and it gets all 4,096 inputs right. The learner is never told the groups.
+
+To describe the condition, leave two bits free and fix all the others. Sometimes the answer on the two bits is AND. Sometimes it is OR. Make a separate graph for each type of interaction, joining two bits when that type can occur. Look for a small set of bits whose removal leaves small connected groups. The number removed plus the size of the largest remaining group, minimized over choices, is the graph's **vertex integrity**. Either graph can give the guarantee.
+
+* [Theorem 6.1](integrity.pdf#page=9) gives an exact tree if all interactions count. Time is polynomial when one graph has vertex integrity at most a constant times $\log(2ns)$.
+* [Theorem 1.1](interleaving.pdf#page=2) allows us to ignore pairs that interact only on a sufficiently small fraction of settings. It gives error at most $\epsilon$ in polynomial time when one resulting graph has vertex integrity at most a constant times $\log(2ns/\epsilon)$. It fixes the queries before seeing any answers. The sample bound is large.
+* [A counterexample to the condition](interleaving.pdf#page=12) uses a short address to select any pair of data bits. It has a small tree, yet all data bits are joined in both graphs. **The polynomial-time guarantee for every monotone target remains open.**
+
+There is a separate graph result. [Theorem 1.1 on vertex integrity](integrity.pdf) gives a deterministic algorithm that, for any fixed positive tolerance, approximates the minimum within that relative error in time single-exponential in the minimum, times a polynomial in the input size. This answers the approximation question of [Hanaka, Lampis, Vasilakis and Yoshiwatari](https://drops.dagstuhl.de/storage/00lipics/lipics-vol306-mfcs2024/LIPIcs.MFCS.2024.58/LIPIcs.MFCS.2024.58.pdf#page=12). The exact running-time question is separate.
+
+### When the selector learner is fast
+
+A control is an input that helps select the next part of the rule. Think of 32 switches and one extra bit. If the switches agree, use their value. Otherwise, use the extra bit. The learner discovers that the switches can trade places. It considers just six states when planning this part of the tree. A separate copy of a test is needed at each place where the tree uses it. That gives [126 leaves in the worked example](code/README.md#exact-selectors).
+
+The [paper](selectors.pdf) allows hidden rules nested to any depth. At each gate, including AND and OR, suppose there is a set of control inputs involving $O(\log(2ns))$ original bits such that each setting of the controls leaves at most one other input relevant. This is a condition on the target. The learner discovers the gates and a suitable set of inputs. [Theorem 3.2](selectors.pdf#page=7) also counts certain large groups of interchangeable bits as one control.
+
+### Other polynomial-time cases
+
+The algorithms below have separate entry points and use lists of minimal certificates as they are discovered.
+
+* [Two comparison paths](../continuations/) uses the cost of earlier tests to bound later work, even when a switch changes which inputs matter. The [theorem](../continuations/paths.pdf#page=3) allows one arbitrarily large child per gate or several large children of comparable sizes. [Section 9](../continuations/paths.pdf#page=22) compares it with the earlier guarantees.
 * [Charging data requests](../two-data/) sharpens the pair estimate from the section method and permits dense mixed triples at arbitrarily many levels under a square-root condition on child cherry counts. The [comparison with weighted hitting sets](../two-data/simulations.pdf#page=29) separates the sufficient conditions.
 * [Weighted hitting sets](code/histories.py) permits a whole read-once control as one position. Any pair of data inputs may survive at a gate, with arbitrary nesting. A [more general theorem](histories.pdf#page=3) permits any bounded section on earlier-level children. The learner finds its own grouping. [Compare 39 and 950 leaves](code/README.md#weighted-hitting-sets).
 * [Locating the relevant inputs](code/sections.py) permits the controls at each gate of a hidden disjoint formula to leave **two** further inputs relevant. The pair may vary arbitrarily. With $O(\log(2ns))$ decision lists for the controls per gate, [Theorem 1.1](sections.pdf#page=2) gives polynomial time at arbitrary height. The [general bound](sections.pdf#page=4) includes longer conjunctions or disjunctions and arbitrary triples with a sparsity condition. [Run the ten-bit example](code/README.md#locating-gate-inputs).
@@ -16,6 +46,9 @@ For an increasing Boolean function let $L$ be its minimum number of leaves and l
 
 | Manuscript | Main claims | Files |
 | --- | --- | --- |
+| [Learning monotone decision trees from frequent pair interactions](interleaving.pdf) | Small groups after ignoring weak interactions of one sign. The learner controls the cost of expanding approximate block tests. | [LaTeX](interleaving.tex) · [Source bundle](interleaving.tar.gz) · [Learner](code/frequent.py) · [Checks](code/verify_frequent.py) |
+| [A single-exponential approximation scheme for vertex integrity](integrity.pdf) | Deterministic graph approximation, randomized deletion with exact budget and relaxed component size, and exact learning from one sign of the certificates. | [LaTeX](integrity.tex) · [Source bundle](integrity.tar.gz) · [Graph search](code/integrity.py) · [Learner](code/prime_components.py) |
+| [Exact learning of monotone selectors and the cost of detecting relevance](selectors.pdf) | Every copy is charged using two ordinary comparison trees. With three surviving inputs a relevance test can cost a logarithmic factor in rank. Accurate trees can need to examine almost every candidate block. | [LaTeX](selectors.tex) · [Source bundle](selectors.tar.gz) · [Learner](code/selector_exact.py) · [Checks](code/verify_selector_groups.py) |
 | [Weighted hitting sets for learning monotone decision trees](histories.pdf) | Bounded sections on a fixed number of levels. Unlimited nesting through data slots under a purity condition. Exponential cost for two rules that test controls first. | [LaTeX](histories.tex) · [Source bundle](histories.tar.gz) · [Learner](code/histories.py) · [Examples](code/verify_histories.py) |
 | [Locating relevant gate inputs in monotone decision tree learning](sections.pdf) | Discover which inputs can interact after fixing controls. The comparisons include arbitrary pairs, a common connective and small functions with a nonzero highest coefficient under restrictions. | [LaTeX](sections.tex) · [Source bundle](sections.tar.gz) · [Learner](code/sections.py) · [Checks](code/verify_sections.py) |
 | [Learning monotone decision trees by searching subsets of gate inputs](subsets.pdf) | Two bounds for arbitrary-height disjoint composition, by certificate prices and by a weighted vertex cover. Numeric ordering alone can need superpolynomial time under any relabeling. | [LaTeX](subsets.tex) · [Source bundle](subsets.tar.gz) · [Learner](code/slot_search.py) · [Checks](code/verify_controls.py) |
