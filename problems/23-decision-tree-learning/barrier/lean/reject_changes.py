@@ -704,5 +704,9 @@ if __name__ == "__main__":
            "true → 68/16 ≤", TYPE_ERROR)
     reject("SixAcceptance.lean", "cost p cells < cost p (t.parts",
            "cost p cells > cost p (t.parts", TYPE_ERROR)
+    reject("SixAcceptance.lean", "true → 268 ≤ t.penalty",
+           "true → 269 ≤ t.penalty", TYPE_ERROR)
+    reject("SixAcceptance.lean", "univ = 268 ∧",
+           "univ = 267 ∧", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))

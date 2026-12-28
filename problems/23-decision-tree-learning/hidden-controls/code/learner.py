@@ -48,7 +48,7 @@ def ceilq(x):
 def bound(n, k, epsilon, *, width=1, mean=None, hybrid=False):
     """Paper parameters. Supply a width, or a hereditary mean bound."""
     check(n >= 1 and k >= 0 and 0 < epsilon < 1, "invalid instance")
-    eps = min(Q(epsilon), Q(1, 4))
+    eps = Q(1, 1 << log_up(1/min(Q(epsilon), Q(1,4))))
     k = min(n, k)
     if mean is None:
         w = width
@@ -116,10 +116,15 @@ def run_frames(frame):
 
 
 def glue(order, children):
-    """Use order[0] as the root. Child keys are integer answer masks."""
+    """Write the block in order, suppressing tests with equal constant children."""
     for i in reversed(order):
-        children = {x: (i, child, children[x|i])
-                    for x, child in children.items() if not x&i}
+        paired = {}
+        for x, child in children.items():
+            if x & i:
+                continue
+            high = children[x|i]
+            paired[x] = child if type(child) is bool and child is high else (i,child,high)
+        children = paired
     return children[0]
 
 

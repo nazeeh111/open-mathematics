@@ -6,7 +6,7 @@ from itertools import product, combinations, combinations_with_replacement
 from math import comb
 import json
 
-from learner import Plan, Search, bound, measure, observations, positions
+from learner import Search, Words, bound, measure, observations, positions
 from demonstrations import mixed, tally
 
 
@@ -33,6 +33,7 @@ def sections():
     masks = a|b|c, c|d|e
     assert all(y <= labels[x|i] for x,y in enumerate(labels) for i in positions(1023))
     count = Counter()
+    unique = 0
     for ternary in product((-1,0,1),repeat=10):
         fixed = sum(1<<j for j,t in enumerate(ternary) if t>=0)
         ones = sum(1<<j for j,t in enumerate(ternary) if t==1)
@@ -55,11 +56,19 @@ def sections():
                 if labels[ones|z] or not labels[(ones|free)^z]:
                     count["certificate_"+str(r)]+=1
                     solved = True
+                    if r == 2:
+                        ways = [sum(sub) for sub in combinations(positions(free),2)]
+                        both = (any(labels[ones|s] for s in ways)
+                                and any(not labels[(ones|free)^s] for s in ways))
+                        if not both:
+                            assert fixed == a|b|c|e and ones == a|b|c
+                            unique += 1
                     break
             if solved:
                 break
         assert solved
     assert sum(count.values())==3**10 and count["certificate_2"]
+    assert unique == 1 and count['certificate_2'] == 36
     return dict(count)
 
 
@@ -186,8 +195,47 @@ def prefix():
     return dict(prefix_tests=cases, populations=tables, exact_influences=statistics)
 
 
+def field():
+    """Test the nontrivial fixed multiset rather than the full-cube fallback."""
+    n = 16
+    data = Words(n,Q(1,4))
+    assert not data.exact and data.degree==6
+    freq = Counter(data)
+    assert sum(freq.values())==4096
+    # Direct Walsh transform of the multiplicities. Compare with the
+    # construction's stronger (n-1)/q bias guarantee.
+    spectrum = [freq[x] for x in range(1<<n)]
+    step = 1
+    while step < len(spectrum):
+        for base in range(0,len(spectrum),2*step):
+            for x in range(base,base+step):
+                a,b = spectrum[x],spectrum[x+step]
+                spectrum[x],spectrum[x+step] = a+b,a-b
+        step *= 2
+    largest = max(abs(x) for x in spectrum[1:])
+    assert spectrum[0]==4096 and 64*largest <= 15*spectrum[0]
+    # Direct frequency checks for all 3^6 faces on some widely spaced bits.
+    chosen = [1<<j for j in (0,1,3,7,10,15)]
+    hist=Counter()
+    for x,k in freq.items():
+        hist[x&sum(chosen)]+=k
+    maximum=Q(0)
+    for face in product((-1,0,1), repeat=6):
+        mask=sum(i for i,b in zip(chosen,face) if b>=0)
+        ones=sum(i for i,b in zip(chosen,face) if b==1)
+        mass=Q(sum(k for x,k in hist.items() if x&mask==ones),4096)
+        maximum=max(maximum,abs(mass-Q(1,1<<mask.bit_count())))
+    assert maximum<=Q(1,4)
+    # Rounding a long encoding never raises the requested accuracy.
+    for eps in (Q(1,8), Q(11,101), Q(1,4)-Q(1,2**4096)):
+        plan=bound(n,2,eps)
+        assert eps/2 < plan.eps <= eps and plan.eps.numerator==1
+    return dict(bits=n, field=64, rows=4096, distinct=len(freq), parities=(1<<n)-1,
+                maximum_bias=str(Q(largest,4096)), faces=3**6, maximum_error=str(maximum))
+
+
 if __name__=="__main__":
     if not __debug__:
         raise ValueError("run without -O")
-    print(json.dumps(dict(control_faces=sections(),measurements=prefix(),
+    print(json.dumps(dict(control_faces=sections(),measurements=prefix(),field=field(),
                           arrays=rows(),distributions=coupling()),indent=2,sort_keys=True))

@@ -1,4 +1,5 @@
 import Direct.SixResults
+import Direct.SixPenalty
 
 open Finset Direct.Six
 namespace CheckSix
@@ -26,7 +27,13 @@ theorem strict (p : ℝ) (hp : 0 < p) (hq : p < 1)
     cost p cells < cost p (t.parts ∅ univ) :=
   separation hp hq t ok
 
+theorem tradeoff :
+    witness.fresh ∅ univ = true ∧ witness.penalty ∅ univ = 268 ∧
+    ∀ t : Tree, t.fresh ∅ univ = true → 268 ≤ t.penalty ∅ univ :=
+  ⟨ten_attained.1,ten_attained.2,fun _ h => ten_lower h⟩
+
 end CheckSix
 #print axioms CheckSix.unbiased
 #print axioms CheckSix.biased
 #print axioms CheckSix.strict
+#print axioms CheckSix.tradeoff
