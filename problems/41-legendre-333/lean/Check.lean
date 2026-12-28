@@ -31,6 +31,7 @@ import PhaseRates
 import PhaseFive
 import PhaseBound
 import PhaseResidue
+import CycleSum
 
 /-! A downstream client. Re-instantiate the theorem without the
 abbreviation for the length-111 relaxation. -/
@@ -241,3 +242,9 @@ example (a b c d : ZMod 333 → ℤ) (h : IsPair a b) (g : IsPair c d)
 #print axioms Legendre.Edits.exact_score
 #print axioms Legendre.Edits.weighted_bound
 #print axioms Legendre.Edits.eighteen
+#print axioms Legendre.CycleSum.constant_on_triples
+#print axioms Legendre.CycleSum.constant_on_cycles
+#print axioms Legendre.CycleSum.regular_iff
+#print axioms Legendre.CycleSum.physical
+#print axioms Legendre.CycleSum.cycle_formula
+#print axioms Legendre.CycleSum.necessary

@@ -92,7 +92,11 @@ up to the specified symmetries.
   equal-slope case. If any cycles move irregularly, at least four
   must do so. Under the same symmetry of the triple sums and the
   same centers, a solution would differ in at least eight signs
-  from every regular filling without such exceptions.
+  from every regular filling without such exceptions. The
+  [Lean proof](lean/CycleSum.lean) derives the linear condition on
+  irregular cycles from the sign equations and the symmetry of
+  the triple sums modulo three. The nine matrix checks and the
+  large enumerations are separate computations.
 * [Table 4 and its checker](rotate/anc/example.py) give a **rejected**
   pair. It passes every proper compression but fails 292 nonzero
   shifts. Figure 3 shows eighteen of the integer comparisons.

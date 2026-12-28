@@ -81,6 +81,7 @@ the resulting modules. See the [axiom report](../evidence/lean-axioms.txt).
 | [PhaseBound](PhaseBound.lean) | Given the two norm identities in the two-block argument, `dominant` proves the two strict inequalities over a linearly ordered field. `sizes` and `few_orbits` give the integer consequences of the trace bounds. |
 | [PhaseResidue](PhaseResidue.lean) | `field_constraints` derives the two residue restrictions in any field of characteristic three with an involution, given the four equations of the two-block argument and the two nonvanishing hypotheses. |
 | [Edits](Edits.lean) | The weighted change identity for arbitrary sign flips, its upper bound, the update after inserting a site and the conditional distance-18 criterion for normalized solutions. The finite list of integer weights and change sets is checked outside Lean. |
+| [CycleSum](CycleSum.lean) | From `IsPair`, if the two triple sums modulo three are fixed by multiplication by ten, the combined linear constraint in the irregular-cycle test holds at every lag. The proof identifies regular motion by the sum of the three local differences and shows how to collapse the sum from 333 positions to 111. It does not check the nine matrices or the sign searches. |
 | [Check](Check.lean) | A downstream application of compression, the classification and the axiom queries. |
 
 The only dependencies reported for the queried proofs are the standard
