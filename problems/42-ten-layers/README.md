@@ -16,6 +16,8 @@ The classification of the first two layers leaves [411 representatives](prefixes
 
 [The affine hull of comparator networks at logarithmic depth](ports/paper.pdf) · [LaTeX source](ports/paper.tex) · [Source bundle](ports/ports-arxiv.zip) · [Replay guide](ports/) · [Offline checks](ports-replay.zip)
 
+[Testing and completing the last layers of a sorting network](five/paper.pdf) · [LaTeX source](five/paper.tex) · [Source bundle](five/five-arxiv.zip) · [Replay guide](five/) · [Offline checks](five-replay.zip)
+
 ## Reproduce the bounds
 
 From this directory run the following commands with Python 3.10 or later.
@@ -126,6 +128,22 @@ python3 -B ports/replay.py
 ~~~
 
 The replay checks the signed sums on all inputs through six wires, compares the algorithms with direct enumeration and verifies lower bounds on five through ten wires. At eighteen wires the paper counts 399,568 independent scores when the first matching and the last two layers vary in the stated form. This count gives no exclusion of a ten-layer sorter.
+
+## Finding five more layers
+
+The [seventh paper](five/paper.pdf) asks which binary inputs suffice to test every possible ending. With two layers left on 18 wires, the procedure needs at most 27 inputs. If a completion exists, the procedure uses at most 26, and there are examples where it selects all 26. Other choices of tests can be smaller.
+
+With five layers left, the [solver](five/) works out how each wire could receive its value in the first three. It lists the inputs that put a wrong bit on that wire for each number of zeroes. When the final layer skips a boundary, the preceding layer must pair identical error lists on opposite sides of it. A missing partner can rule out a choice without trying every ending.
+
+[Download the replay](five-replay.zip) and run from its extracted directory, or run here. The requirements are Python 3.10 or later and a C++17 compiler.
+
+~~~sh
+python3 -B five/replay.py
+python3 -B five/solve.py 18 networks/18.txt --layers 6
+python3 -B check.py 18 11 five/eleven.txt
+~~~
+
+The replay recovers known lower bounds on 7 through 12 wires. The second command keeps six initial layers of the [reference network](networks/18.txt) and finds a new ending. The last command checks the [stored result](five/eleven.txt) with a separate simulator. Both networks sort all 262,144 inputs in eleven layers. The original uses 78 comparisons and the reconstruction uses 82.
 
 ## What two projections tell us
 
