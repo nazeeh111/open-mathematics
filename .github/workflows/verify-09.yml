@@ -25,7 +25,7 @@ jobs:
           curl --fail --location --retry 4 --output "$RUNNER_TEMP/lean.tar.zst" \
             https://github.com/leanprover/lean4/releases/download/v4.19.0/lean-4.19.0-linux.tar.zst
           test "$(stat --format=%s "$RUNNER_TEMP/lean.tar.zst")" = 343842845
-          sha256sum "$RUNNER_TEMP/lean.tar.zst"
+          echo "6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe  $RUNNER_TEMP/lean.tar.zst" | sha256sum -c -
           tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/lean-4.19.0-linux/bin" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/lean-4.19.0-linux/bin/lean" --version
@@ -36,6 +36,8 @@ jobs:
           sh boundary/check.sh "$RUNNER_TEMP/orders" 11
           python3 -B boundary/chain_example.py
           python3 -B boundary/wide_example.py
+          python3 -B boundary/counterexamples.py
+          python3 -B boundary/windows.py
       - name: Regenerate certificates, build both heights, and replay in one kernel
         run: |
           set -euo pipefail
