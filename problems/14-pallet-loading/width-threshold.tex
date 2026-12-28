@@ -1,0 +1,1235 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.18in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={A sharp width threshold for pallet loading with many bands},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\opt}{\operatorname{Opt}}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\res}[2]{\langle #1\rangle_{#2}}
+\newcommand{\ind}[1]{[\,#1\,]}
+\newcommand{\Late}{\mathsf F}
+\newcommand{\Early}{\mathsf D}
+\newcommand{\midband}{\mathsf A}
+\newcommand{\side}{\mathsf B}
+\newcommand{\packblock}{\mathcal C}
+\definecolor{ink}{HTML}{1D3340}
+\definecolor{water}{HTML}{126662}
+\definecolor{wheat}{HTML}{DB9D32}
+\setlength{\emergencystretch}{1.6em}
+\raggedbottom
+\allowdisplaybreaks[2]
+\title[A sharp width threshold for pallet loading]{A sharp width threshold\\for pallet loading with many bands}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15}
+\keywords{Pallet loading, rectangle packing, parity, succinct certificates}
+\date{}
+\begin{document}
+\begin{abstract}
+An \(80\times62\) strip holds exactly \(62\) tiles of size
+\(5\times16\). Adding it to a \(257\times62\) pallet raises the
+optimum by \(63\). We determine the first width at which such
+an extra tile fits in a family with arbitrarily many vertical
+bands. At the area bound, the left edges of the tiles force a
+sequence of changes in the column counts. One vertical tile has a fixed
+rank even as its identity changes. Its rank fixes the number of
+returns to either side. Two successive returns to the same side
+require an extra period of width, giving a parity term in the
+threshold. In some instances at the threshold,
+every optimum requires exponentially many rectangular grids,
+even at heights below four long tile sides. A certificate of linear bit length
+permits polynomial-time verification and access to any one tile.
+\end{abstract}
+\maketitle
+
+\section{Where does the extra tile fit?}\label{entry}
+
+Can \(199\) copies of a \(5\times16\) rectangle fit on a
+\(257\times62\) pallet? Area allows them, with \(14\) unit squares
+to spare. Two rows of upright tiles and six rows of horizontal
+tiles give \(2\cdot51+6\cdot16=198\) copies. We will show that
+this is the best possible, even if every tile can turn independently.
+
+Add \(80\) to the width. The same rows gain \(2\cdot16+6\cdot5=62\)
+tiles, exactly filling the added strip. Yet the larger pallet holds
+\(261\) tiles. The gain of one more comes from rearranging the
+packing across the former boundary. In Figure~\ref{picture} all
+\(14\) vacant cells lie in just five columns. The proof will force
+the number of these columns and the order of their two types,
+showing why the smaller width gives them too little room.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.043cm,y=.043cm,font=\small]
+\foreach \x/\y/\w/\t/\n/\m in {
+272/16/5/16/13/1,273/32/16/5/4/4,
+0/5/16/5/6/1,0/10/5/16/16/1,0/26/5/16/13/1,0/42/16/5/4/4,
+64/46/5/16/13/1,65/26/16/5/1/3,65/41/16/5/4/1,
+129/57/16/5/13/1,80/10/16/5/1/3,81/25/5/16/3/1,
+96/21/16/5/3/4,129/41/5/16/3/1,
+0/0/16/5/17/1,96/5/5/16/32/1,144/21/5/16/13/1,
+144/37/16/5/4/4,208/41/5/16/13/1,209/21/16/5/3/3,
+209/36/16/5/4/1,273/52/16/5/4/1,256/5/16/5/1/3,
+257/20/5/16/3/1,272/0/5/16/13/1}{
+  \ifnum\w=5\def\shadeval{water!40}\else\def\shadeval{wheat!13}\fi
+  \pgfmathtruncatemacro{\nx}{\n-1}
+  \pgfmathtruncatemacro{\ny}{\m-1}
+  \foreach \j in {0,...,\nx}{
+    \foreach \k in {0,...,\ny}{
+      \draw[fill=\shadeval,draw=ink,line width=.24pt]
+        ({\x+\w*\j},{\y+\t*\k}) rectangle ++(\w,\t);
+    }
+  }
+}
+\draw[ink,line width=.55pt] (0,0) rectangle (337,62);
+\foreach \x/\y/\t/\name in {64/42/4/P_1,208/37/4/P_2,272/32/4/P_3}{
+  \draw[preaction={draw=white,line width=1.6pt},black,line width=.58pt]
+    ({\x+.5},{\y+\t}) -- ({\x+.5},68)
+    node[above,inner sep=1.8pt] {\(\name\) at \(\x\)};
+  \fill[black] (\x,\y) rectangle ++(1,\t);
+}
+\foreach \x/\y/\name in {80/25/R_1,256/20/R_2}{
+  \draw[preaction={draw=white,line width=1.6pt},black,line width=.58pt]
+    ({\x+.5},\y) -- ({\x+.5},-6)
+    node[below,inner sep=1.8pt] {\(\name\) at \(\x\)};
+  \fill[black] (\x,\y) rectangle ++(1,1);
+}
+\end{tikzpicture}
+\caption{All \(261\) tiles on \(337\times62\), drawn to scale.
+The darker tiles stand upright. Each column marked \(P\) has three
+upright tiles and four vacant cells. Each \(R\) has one upright tile
+and a single vacant cell. Every other column has two upright tiles
+and is full. Column numbers start at zero.}
+\label{picture}
+\end{figure}
+
+\subsection*{The binary problem}
+Problem~55 of the Open Problems Project \cite{TOPP} asks for the
+complexity of this decision. Five positive integers \(A,B,a_0,b_0,n\)
+in binary specify a pallet, a tile and a requested number of copies.
+Translations may be real. Each copy can take either axis-parallel
+orientation, and interiors must be disjoint. A packing with surplus
+copies suffices by deletion. Listing the placements can take
+exponential space in the input bit length \(L\). Membership in
+\(\mathsf{NP}\) for unrestricted inputs remains open
+\cite{TOPP,Marenco}.
+
+Divide all lengths by \(\gcd(a_0,b_0)\) and round the pallet
+dimensions down. To see that this preserves the answer, round down
+both lower coordinates of every scaled tile. Each true separation
+\(x_i+w_i\le x_j\) persists because \(w_i\) is integral. The same
+argument applies on the other axis and at the walls. Conversely,
+scale an integral packing back. Use half-open unit cells indexed
+by their lower left corners.
+
+\subsection*{The family}
+Write \(a<b\) for the reduced tile sides and \(W,H\) for the
+reduced walls in either order. A horizontal tile has width \(b\)
+and a vertical tile has width \(a\). A \emph{grid} is a filled
+rectangular array of identically oriented tiles. We start with
+\(\beta\) bands of vertical tiles, each of height \(b\), and
+\(N\) rows of horizontal tiles, each of height \(a\).
+The model has integer parameters
+\begin{equation}\label{model}
+\begin{gathered}
+ \beta\ge2,\qquad s\ge1,\qquad a=\beta s+1,\qquad h=a-s,\\
+ d\ge h,\qquad b=da+1,\qquad N=d+h,\qquad H=\beta b+Na,\\
+ W=qb+1=ma+s,\qquad q\ge0,\qquad q\equiv s-1\pmod a .
+\end{gathered}
+\end{equation}
+Thus \(q\) horizontal tiles or \(m\) vertical tiles fit across the
+width. The horizontal row leaves one unit of width unused and
+the vertical band leaves \(s\) units. A period of width \(ab\) increases
+\(q\) by \(a\). The two grids just described give \(qN+\beta m\)
+tiles. Adding one tile would leave
+\begin{equation}\label{waste}
+ n_* = qN+\beta m+1,\qquad
+ WH-abn_*=Na-b=ha-1\le b-2 .
+\end{equation}
+Here we used \(\beta s=a-1\). Thus \(n_*=\fl{WH/(ab)}\) is the
+area bound. Note also that \(N=d+h\le2d\), so \(H<(\beta+2)b\).
+Write \(\ind{E}\) for one if \(E\) holds and zero otherwise.
+
+\begin{theorem}[First attaining width]\label{main}
+Under \eqref{model}, put
+\begin{equation}\label{threshold}
+ Q=(h+1)(a-1)+(s-1)a\ind{\beta\ \mathrm{even}} .
+\end{equation}
+The maximum number of tiles is
+\[
+ \opt(W,H;a,b)=qN+\beta m+\ind{q\ge Q}.
+\]
+For \(q\ge Q\) every optimum requires at least \(4h\) grids,
+and some optimum uses at most \(20h-12\).
+The count, verification of an \(O(L)\)-bit packing certificate
+and lookup of any tile or grid slot take polynomial bit time.
+\end{theorem}
+
+To recognize the model, try both wall orders and take \(s=W\bmod a\).
+The displayed identities then fix all remaining parameters.
+Since \(Q\equiv s-1\pmod a\), the first attaining width is \(Qb+1\).
+The index \(Q\) is independent of \(d\) throughout \(d\ge h\),
+even though the tile length \(b\) and the height \(H\) both vary with \(d\).
+
+One period adds \(a\) to \(q\) and \(b\) to \(m\). Thus the
+two starting grids gain \(aN+b\beta=H\) tiles, filling the added
+strip exactly. The step from \(q=Q-a\) to \(q=Q\) is the unique
+step in the progression that adds \(H+1\) tiles to the optimum.
+
+\newpage
+\begin{example}\label{examples}
+For \(\beta=2\), the height is below \(4b\) and \(Q=a(a-1)+s-1\).
+The opening example takes \(s=2,d=3\). The last two pairs of columns show the
+width and optimum just before and at the threshold.
+\[
+\begin{array}{ccccrr@{\qquad}rr@{\qquad}rr}
+\toprule
+&&&&&&\multicolumn{2}{c}{q=Q-a}&\multicolumn{2}{c}{q=Q}\\
+\beta & s & d & a\times b & H & Q & W & \opt & W & \opt\\
+\midrule
+2&2&3&5\times16&62&21&257&198&337&261\\
+3&2&6&7\times43&206&36&1248&853&1549&1060\\
+4&2&7&9\times64&382&73&4097&2716&4673&3099\\
+\bottomrule
+\end{array}
+\]
+With four bands the first term of \eqref{threshold} gives \(64\).
+The extra period raises the threshold to \(73\).
+\end{example}
+
+\subsection*{How the proof works}
+Section~\ref{columns} shows that a packing of \(n_*\) tiles
+must alternate between two types of columns with vacancies.
+Section~\ref{rank} uses the order of the vertical tiles to find
+how far apart those columns must be. This is where parity enters.
+Section~\ref{construction} constructs a packing at exactly that
+spacing. Section~\ref{indexing} shows how to read the construction
+without traversing it. Section~\ref{transfer} treats further
+dimensions with the same combinations of lengths fitting on each axis.
+
+\subsection*{Earlier bounds}
+For \(\beta=2\), \cite[Section~2]{Four} gives the area bound
+when \(W\ge80ab(h+1)\). For arbitrary \(\beta\) and \(a\ge4\),
+\cite[Theorem~1.2 and Sections~3, 6]{Matched} gives it when
+\(W\ge4(h+1)(8\beta+4)ab\). Indeed, the height parameter \(k\)
+there is \(h\). Since \(W\bmod b=1\) and \(\beta s+1=a\),
+the positive choice has correction one and zero rounding error.
+Both tests reduce to \(a-s\le h\), an equality. We locate the
+first successful width in the progression. The height threshold
+\((3a-4)b+4\) of \cite[Theorem~1.1]{Long} for \(a\ge4\) concerns
+taller strips, since here \(H<(\beta+2)b\le(a+1)b\).
+
+The rank argument of \cite{Ranks} compares intervals on boards
+with both sides divisible by \(b\). Here the two remainders modulo
+\(b\) are \(1\) and \(ha-1\). The fixed rank will prescribe the
+number of returns on either side, and their order will determine
+the extra width. Exponential separation between grid lists and
+short certificates also occurs in \cite[Theorem~1.4]{Uniform}.
+Our lower bound counts rises in the two orientation counts.
+Our transfer uses equivalence of feasible partitions
+\cite{Minimum} and the coordinate map of \cite[Section~9]{Stag}.
+
+\section{Which columns can have vacancies?}\label{columns}
+
+If \(q=0\), then \(s=1\) and the width is one. No tile fits.
+Assume \(q\ge1\) and suppose \(n_*\) tiles fit. Let \(X,Y\) count horizontal and vertical
+tiles. On the unit column with left endpoint \(x\), write
+\(u_x,\beta+j_x\) for the corresponding counts. A column is
+\emph{full} if it has no vacant cell.
+
+\begin{lemma}[Column counts]\label{counts}
+Every column outside the multiples of \(b\) is full. Each full
+column has \(u_x=N\) and \(j_x=0\). Moreover
+\[
+ X=qN,\qquad Y=\beta m+1,\qquad
+ N-u_x=dj_x+\ind{j_x=1}.
+\]
+Exactly \(h\) columns have \(j_x=1\), one in each residue
+\(s,\ldots,a-1\) modulo \(a\). All negative values occur in the
+other residues.
+\end{lemma}
+\begin{proof}
+Take the \(q\) columns of a fixed nonzero residue modulo \(b\).
+Each horizontal tile meets exactly one. Vertical tiles cover a
+multiple of \(b\) cells, so the total vacancy is congruent to
+\(qH-aX\) modulo \(b\). These \(b-1\) congruent totals sum to at
+most \(b-2\) by \eqref{waste}, forcing all of them to vanish.
+
+In a full column the vertical count is congruent to \(\beta\)
+modulo \(a\), since \(b\equiv1\pmod a\). Also \(\beta<a\)
+and \(H<(\beta+2)b\), so this count must be \(\beta\).
+The horizontal count is then \(N\). Summing on one nonzero
+residue gives \(X=qN\) and hence \(Y=\beta m+1\).
+
+Now inspect columns of a fixed residue \(z\) modulo \(a\).
+Each vertical tile meets exactly one. There are \(m+\ind{z<s}\)
+such columns, giving
+\begin{equation}\label{jsum}
+ \sum_{x\equiv z\ (a)} j_x=
+ \begin{cases}
+  1-\beta&0\le z<s,\\
+  1&s\le z<a .
+ \end{cases}
+\end{equation}
+Thus \(\sum_x j_x=1\) and at least \(h\) values are positive.
+The height constraint and \(-a<-\beta\le j_x\le1\) give
+\[
+ N-u_x\ \ge\ \ce{bj_x/a}=dj_x+\ind{j_x=1}.
+\]
+Sum over the \(q+1\) multiples of \(b\). Each horizontal tile
+again appears once, so the left side sums to \((q+1)N-X=N\).
+All nonzero \(j_x\) occur here, so the right side sums to at
+least \(d+h=N\). Every inequality is an equality. There are
+exactly \(h\) positive values, and \eqref{jsum} forces their
+residues as claimed.
+\end{proof}
+
+\begin{lemma}[Alternation]\label{alternation}
+There are \(2h-1\) columns with vacancies. In order, they are
+\[
+ P_1,R_1,P_2,R_2,\ldots,P_{h-1},R_{h-1},P_h .
+\]
+Both end columns are full. The only possible counts are
+\[
+\begin{array}{lccc}
+\toprule
+\text{Column type} & \text{Horizontal} &\text{Vertical} &\text{Vacancies}\\
+\midrule
+\text{Full} & N & \beta & 0\\
+\text{Advance } P_i & N-d-1 & \beta+1 & a-1\\
+\text{Return } R_i & N+d & \beta-1 & 1\\
+\bottomrule
+\end{array}
+\]
+\end{lemma}
+\begin{proof}
+Let \(c_x\) count horizontal tiles starting at \(x\), using zero
+counts outside the pallet. A tile ends exactly \(b\) units after
+it starts, so
+\[
+ c_x-c_{x-b}=u_x-u_{x-1}.
+\]
+By Lemma~\ref{counts} the right side vanishes outside residues
+\(0,1\) modulo \(b\). Iterating from the left shows that every
+horizontal start and end has one of those two residues.
+
+Track the starts delayed by one unit. Put
+\(\ell_{j+1}=c_{jb+1}\) for \(0\le j<q\) and use
+\(\ell_0=0,\ \ell_{q+1}=N\) at the walls.
+At \(jb+1\) there are \(N\) horizontal tiles, all starting
+at \(jb\) or \(jb+1\). At \(jb\) the \(\ell_j\) delayed
+tiles from the preceding interval meet \(N-\ell_{j+1}\)
+new ones. With the same conventions at the walls this gives
+\begin{equation}\label{delay}
+ \ell_{j+1}-\ell_j=N-u_{jb},\qquad 0\le\ell_j\le N .
+\end{equation}
+
+Each positive step is \(d+1\). Two such steps require a
+negative step between them since \(N\le2d\). There are \(h\)
+positive steps and just \(h-1\) units of negative \(j_x\) by
+\eqref{jsum}. Each intervening interval therefore has exactly
+one negative step with \(j_x=-1\), and there are no others.
+The vacant height \(a(N-u_x)-bj_x\) is \(a-1\) at an advance,
+one at a return and zero elsewhere. The end columns have residues
+\(0,s-1\) modulo \(a\), so neither can be an advance. Since the
+sequence starts and ends with advances, both ends are full.
+\end{proof}
+
+\begin{corollary}[Size of an explicit layout]\label{gridlower}
+Every packing of \(n_*\) tiles on the model pallet requires at
+least \(4h\) grids. Every partition of its vacant region into
+axis-parallel rectangles requires at least \(2h-1\) rectangles.
+Both statements include real placements.
+\end{corollary}
+\begin{proof}
+For integral grids the first column requires a grid of each
+orientation starting at zero. At an advance in column \(x\),
+the vertical count rises at \(x\) and the horizontal count rises
+at \(x+1\). At a return the order of the rises is reversed.
+Every rise requires a new grid of that orientation. The marked
+columns are at least \(b\) apart, so all these rises are distinct.
+This gives \(2+2(2h-1)=4h\) grids. A vacant rectangle cannot
+meet two marked columns since a full column separates them.
+
+For real grids floor each grid's lower coordinates as a whole
+and refill it. The integral grid dimensions preserve every
+separation. For a partition of real waste, extend all tile and
+partition edges across the board. Flooring the two ordered lists
+of coordinates preserves this subdivision after discarding
+zero extents. Each original rectangle maps to a rectangle or
+collapses, and tile sizes are preserved. Thus an integral
+partition uses no more pieces than the original one.
+\end{proof}
+
+\section{Rank, spacing and parity}\label{rank}
+
+A column count tells us how many tiles change. To tell where
+they can change, give each tile a \emph{phase}, the residue of
+its left edge modulo its width. For instance, a vertical tile
+starting at \(x\) ends at \(x+a\), so both edges have the
+same phase. At a cut \(x\) only the multiplicity of phase
+\(x\bmod a\) can change among vertical tiles. Hence the multiset
+of vertical phases stays fixed between adjacent full columns.
+At the left wall all phases are zero.
+
+\begin{lemma}[Order of the phases]\label{timing}
+Write \(p_i b,r_i b\) for the positions of \(P_i,R_i\),
+respectively. Then
+\[
+ p_i\equiv-i\pmod a,\qquad
+ r_i\equiv z_i\pmod a,\qquad 0\le z_i<s .
+\]
+On every full column strictly between \(P_i\) and \(P_{i+1}\),
+one vertical tile has phase \(a-i>s\) and all other vertical
+phases are at most \(s\).
+\end{lemma}
+\begin{proof}
+Compare the two full neighbors of a marked column \(x\).
+An advance gains one vertical tile at \(x\) and loses one at
+\(x+1\). It therefore replaces one occurrence of phase \(x+1\)
+by one of phase \(x\), read modulo \(a\). A return reverses
+the change.
+
+By Lemma~\ref{counts} returns can only increase a phase below
+\(s\) by one. Advances must use each of \(s,\ldots,a-1\)
+once as their new phase. Only the change from zero to \(a-1\)
+can start this sequence. After that, to create a phase at
+least \(s\) each advance needs a phase above \(s\), and only
+the preceding advance has supplied one. The successive phases
+are therefore \(a-1,a-2,\ldots,s\). The index congruences
+follow since \(b\equiv1\pmod a\).
+\end{proof}
+
+Each distance between successive marks has a prescribed residue
+and is positive. In units of \(b\) the resulting bounds are
+\begin{equation}\label{gaps}
+\begin{aligned}
+ p_1&\ge a-1, & q-p_h&\ge a-1,\\
+ r_i-p_i&\ge i+z_i, &p_{i+1}-r_i&\ge a-i-1-z_i .
+\end{aligned}
+\end{equation}
+Both interior right sides are positive since \(1\le i\le h-1\)
+and \(0\le z_i<s\). Their sum is \(a-1\), and every excess
+is a multiple of \(a\). We have already forced
+\(q\ge(h+1)(a-1)\). The remaining question is whether all these
+gaps can be minimal at once.
+
+\subsection*{Which side contains a return?}
+On each full column between \(P_1\) and \(P_h\), call the unique
+vertical tile of phase above \(s\) the \emph{distinguished tile}
+\(\midband\). The physical tile playing this role can change.
+Call the other vertical tiles the side bands. The rank of a
+vertical tile is the number of vertical tiles below it.
+
+\begin{lemma}[Rank and level]\label{sides}
+The numbers \(K_-,K_+\) of side bands below and above \(\midband\)
+are constant on these full columns. At a return, \(\midband\)
+continues across the vacancy column. Assign the return to the side
+containing its vacancy. Exactly \(K_-s\) returns are lower and
+\(K_+s\) are upper.
+
+Write \(K_-b+ka\) for the bottom of \(\midband\) on a full column.
+Thus the \emph{level} \(k\) counts horizontal tiles below it.
+The two full neighbors of a return have the same level, with
+\begin{equation}\label{level}
+ k\ge d\quad\text{at a lower return},\qquad
+ N-k\ge d\quad\text{at an upper return}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+On a full column, the bottom coordinate of a vertical tile is
+congruent modulo \(a\) to its rank, since \(b\equiv1\pmod a\).
+This determines the rank since \(\beta<a\). A continuing tile
+therefore keeps its rank. If \(\midband\) changes between adjacent
+full columns, all side bands continue because their phases differ
+from its phase. Their ranks determine the remaining rank.
+At an internal advance both cut phases \(a-i,a-i+1\) exceed \(s\),
+so every side band continues across both cuts. At a return both
+cut phases are at most \(s\), so \(\midband\) continues. This
+proves constancy of the rank and equality of the two neighboring
+levels at a return.
+
+At a return the height available on either side of \(\midband\)
+stays fixed. Reducing that height modulo \(a\) shows that the
+vacancy on each side is congruent to the decrease in its vertical
+count from \(K_-\) or \(K_+\). The old and new side counts are
+at most \(\beta-1\le a-2\). Their difference can therefore be
+congruent to zero or one only by being zero or one, respectively.
+The side with the vacancy loses one vertical tile.
+
+At a lower return that loss makes room for \(d\) additional
+horizontal tiles below \(\midband\), since \(b-1=da\). Each
+of the \(k+d\) horizontal tiles there meets at least one of
+the two neighboring columns since \(b>1\). Together these
+neighbors have only \(2k\) horizontal incidences below the
+continuing tile. Thus \(k+d\le2k\). Reflection gives the
+second inequality in \eqref{level}.
+
+Finally sum the phases of the side bands separately on each
+side. Across adjacent full columns these sums stay fixed.
+If \(\midband\) continues, all replacements at the cut on
+either side have the same phase. Otherwise all side bands
+continue. Internal advances preserve both sums as well.
+At \(R_i\) only the assigned side loses one tile of phase
+\(z_i\) at the first cut and gains one of phase \(z_i+1\)
+at the second, counting net changes. Its sum increases by one.
+
+Immediately after \(P_1\) all side phases are zero. Just before
+\(P_h\) they must all be \(s\), since there have been
+\(h-1=(\beta-1)s\) increments and none can exceed \(s\).
+This proves the two return totals.
+\end{proof}
+
+\subsection*{Why a repeated side costs a period}
+A lower return requires a high level and an upper return a low
+one. Between two returns the intervening advance forces a jump
+larger than the entire range of levels allowed on one side.
+
+\begin{lemma}[Extra width]\label{extra}
+If \(R_{i-1}\) and \(R_i\) are on the same side, at least one
+of \(p_i-r_{i-1}\) and \(r_i-p_i\) exceeds its lower bound
+in \eqref{gaps} by at least \(a\).
+\end{lemma}
+\begin{proof}
+At \(x=p_i b\) the old and new distinguished tiles coexist.
+The old tile ends at \(x+1\) and the new one starts at \(x\).
+Their vertical intervals are disjoint. Since the ranks at the
+neighboring full columns agree, their levels differ by at least
+\(\ce{b/a}=d+1\).
+
+Suppose both gaps are minimal. Each has length at most \(a-2\)
+in units of \(b\). We claim that the level cannot change from
+the first return to the advance, or from the advance to the
+second return, except at the advance itself.
+
+To change level between adjacent full columns, a cut of
+the distinguished phase must also be a horizontal cut.
+All side bands continue at a cut of \(\midband\). If every
+horizontal tile also continued, the only space available
+would be the old position.
+
+By the proof of Lemma~\ref{alternation} a horizontal cut
+is at \(jb\) or \(jb+1\). The phase of \(\midband\)
+imposes the following conditions modulo \(a\).
+\[
+\begin{array}{lcc}
+\toprule
+ &\text{Cut at }jb&\text{Cut at }jb+1\\
+\midrule
+\text{Before }P_i\text{, phase }1-i & j\equiv p_i+1 & j\equiv p_i\\
+\text{After }P_i\text{, phase }-i & j\equiv p_i & j\equiv p_i-1\\
+\bottomrule
+\end{array}
+\]
+Before \(P_i\) the largest possible \(j<p_i\) is \(p_i-(a-1)\).
+After \(P_i\) the smallest \(j>p_i\) is \(p_i+(a-1)\).
+Neither fits in the corresponding gap. This proves the claim.
+
+Consequently both levels at \(P_i\) belong to \([d,N]\) for
+two lower returns or to \([0,N-d]\) for two upper returns.
+Either interval has length \(h\le d\), contradicting the
+required jump of \(d+1\).
+\end{proof}
+
+\begin{example}[The missing period]\label{missing}
+For \(5\times16\) tiles at height \(62\), \(d=h=3\) and
+\(N=6\). The single side band forces both returns onto one
+side, say the lower one. Then \(z_1=0,\ z_2=1\). At \(q=16\)
+all gaps must be minimal. In order, the five marks would be at
+\(64,80,128,176,192\). Figure~\ref{levels} shows why this fails
+and how the extra width at \(q=21\) repairs it.
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,draw=ink,text=ink,x=1cm,y=.48cm,
+ level guide/.style={densely dashed,ink!70,thin},
+ level dot/.style={circle,fill=water,draw=ink,inner sep=1.35pt}]
+\begin{scope}
+\node at (3.04,7.4) {\textbf{Minimum gaps}\quad \(q=16\)};
+\fill[water!13] (0,3) rectangle (6.08,6);
+\foreach \x/\name/\pos in {0/R_1/80,3.04/P_2/128,6.08/R_2/176}{
+  \draw[level guide] (\x,0) -- (\x,6);
+  \node[below,align=center] at (\x,0) {\(\name\)\\[-1pt]\(\pos\)};
+}
+\foreach \k in {0,3,6}{
+ \draw[ink!75,thin] (0,\k) -- (6.08,\k);
+ \node[left] at (0,\k) {\(\k\)};
+}
+\node[left] at (0,6.85) {\(k\)};
+\node[align=center] at (1.52,4.5) {Old level\\[\smallskipamount]\(3\le k\le6\)};
+\node[align=center] at (4.56,4.5) {New level\\[\smallskipamount]\(3\le k\le6\)};
+\node[fill=white,inner sep=2pt,align=center] at (3.04,1.5)
+ {Largest possible jump \(3\)\\[1pt]Required jump at least \(4\)};
+\end{scope}
+\begin{scope}[shift={(8.05,0)},x=.03455cm]
+\node at (88,7.4) {\textbf{One extra period}\quad \(q=21\)};
+\foreach \x/\name/\pos in {0/R_1/80,128/P_2/208,176/R_2/256}{
+  \draw[level guide] (\x,0) -- (\x,6);
+  \node[below,align=center] at (\x,0) {\(\name\)\\[-1pt]\(\pos\)};
+}
+\foreach \k in {0,1,3,5,6}{
+  \draw[ink!25,thin] (0,\k) -- (176,\k);
+  \node[left] at (0,\k) {\(\k\)};
+}
+\node[left] at (0,6.85) {\(k\)};
+\draw[ink!75,thin] (0,0) -- (176,0);
+\draw[water,line width=1.1pt] (0,6) -- (49,6) -- (49,5) -- (64,5) -- (64,1) -- (128,1);
+\draw[water,line width=1.1pt] (128,5) -- (176,5);
+\draw[ink,line width=.95pt,-{Latex[length=1.9mm]}] (128,1) -- (128,4.9);
+\foreach \x/\k in {0/6,128/1,128/5,176/5} \node[level dot] at (\x,\k) {};
+\node[left,fill=white,inner sep=1pt] at (44,4.88) {\(T_1\)};
+\node[right,fill=white,inner sep=1pt] at (69,3.35) {\(G_1\)};
+\node[right,fill=white,inner sep=1pt] at (133,3) {\(+4\)};
+\end{scope}
+\end{tikzpicture}
+\caption{At each return we plot the common level \(k\) of its
+two full neighbors. At left, only the advance permits a change.
+At right, two extra cuts \(T_1=129\) and \(G_1=144\) lower
+\(k\) from \(6\) to \(5\) to \(1\). At column \(208\) the
+old and new levels \(1\) and \(5\) coexist. The horizontal axes
+show column numbers at different scales.}
+\label{levels}
+\end{figure}
+
+\begin{proposition}[Necessary width]\label{necessary}
+A packing of \(n_*\) tiles requires \(q\ge Q\).
+\end{proposition}
+\begin{proof}
+If a sequence has \(u\) lower and \(v\) upper returns, at least
+\(\lvert u-v\rvert-1\) adjacent pairs use the same side. Indeed
+the less frequent side separates at most \(\min(u,v)+1\) runs of
+the other. For even \(\beta\), \(K_-+K_+=\beta-1\) is odd,
+so Lemma~\ref{sides} gives
+\[
+ |u-v|=s|K_--K_+|\ge s .
+\]
+Different adjacent pairs use disjoint pairs of gaps. Hence
+Lemma~\ref{extra} adds at least \((s-1)a\) to the sum in
+\eqref{gaps}. For odd \(\beta\) those original gaps already
+give \eqref{threshold}.
+\end{proof}
+
+\section{A packing at the first possible width}\label{construction}
+
+We now choose a side for each return, make an advance just
+before it and arrange the tiles so that every required cut
+falls on a tile edge. The only extra cuts will occur between
+two returns on the same side.
+
+\subsection*{Choosing the sides}
+Assume \(q\ge Q\). Split the side bands as evenly as possible.
+Put
+\[
+ K_-=\fl{\beta/2},\qquad K_+=\beta-1-K_-,\qquad
+ e=(K_--K_+)s,\qquad E=\max(0,e-1).
+\]
+Thus \(e=0\) for odd \(\beta\) and \(e=s\) for even \(\beta\).
+Use \(e\) lower returns, then \(K_+s\) pairs consisting of an
+upper and a lower return in that order. This gives \(h-1\)
+returns. Assign each of the first \(h-1\) advances the side of
+its following return. Assign the final advance to the upper side.
+Exactly the first \(E\) advances have the same side as the next
+one. We call these the repeats. For the examples of
+Section~\ref{entry} the return sequences, written from left
+to right, are
+\[
+\begin{array}{cccc}
+\toprule
+\beta & (K_-,K_+) & \text{Returns (lower or upper)} & E\\
+\midrule
+2&(1,0)&\mathrm{L\,L}&1\\
+3&(1,1)&\mathrm{U\,L\,U\,L}&0\\
+4&(2,1)&\mathrm{L\,L\,U\,L\,U\,L}&1\\
+\bottomrule
+\end{array}
+\]
+Thus the excess in the lower bound comes entirely from the
+initial sequence of lower returns.
+
+\subsection*{Choosing the cuts}
+For \(1\le i\le h\) use the advance position
+\begin{equation}\label{advance}
+ p_i=i(a-1)+a\min(i-1,E),\qquad X_i=p_i b .
+\end{equation}
+For \(i<h\) let \(K\) be the number of bands on the assigned
+side and let \(j\) be the number of previous returns on that
+side. Write \(j=Kz+c\) with \(0\le c<K\). We will have \(K-c\)
+bands of phase \(z\) and \(c\) of phase \(z+1\). Put
+\begin{equation}\label{return}
+ p=K-c,\qquad Y_i=(p_i+i+z)b,\qquad Z_i=Y_i+b .
+\end{equation}
+Here \(p\) without a subscript denotes the size of the first
+group. The return occurs at \(Y_i\), followed by an exchange
+at \(Z_i\). Since \(K>0,\ j<Ks\), we have \(0\le z<s\).
+In particular \(i+z\le a-2\), so
+\(X_i<Y_i<Z_i\le X_{i+1}\).
+
+For a repeat add two further cuts
+\begin{equation}\label{reset}
+ T_i=X_i+(a-1)b+1,\qquad G_i=X_i+ab .
+\end{equation}
+Then \(Z_i<T_i<G_i<X_{i+1}\). These two cuts let the
+distinguished tile change level before the next advance, as in
+Figure~\ref{levels}. Finally \(Q=p_h+a-1\) by \eqref{threshold}.
+
+\subsection*{Reading a column}
+We describe a vertical stack from the assigned wall toward the
+opposite wall. For an upper advance this means reading from the
+top down. Each symbol specifies a run of tiles extending to the
+right. An exponent counts consecutive copies in the stack.
+\[
+\begin{array}{cll}
+\toprule
+\text{Symbol}&\text{Content}&\text{Height}\\
+\midrule
+\Early &\text{Horizontal row of phase zero}& a\\
+\Late &\text{Horizontal row of phase one}& a\\
+\side_f &\text{Vertical side band of phase } f & b\\
+\midband &\text{Distinguished vertical band}& b\\
+\bottomrule
+\end{array}
+\]
+We also designate one band \(\midband\) before the first
+advance and after the last. The letters \(\side,\side'\)
+without subscripts stand for the two lists of side bands. Within each side's own list, read
+from its wall toward the middle, the order after \(j\) returns
+there is \(\side_z^p\side_{z+1}^c\), with the division above.
+A finished side has all bands in phase \(s\). A side with no bands
+is finished from the start.
+
+Each side begins with \(s\) reserve rows \(\Early\) for each
+of its bands and uses one at every return there. Let \(u,w\)
+count the reserve rows still present on the assigned and opposite
+sides before \(X_i\). Then \(u+w=h-i\), with \(u=Ks-j\)
+at a return. Define
+\begin{equation}\label{exps}
+ v=\begin{cases}i-1&i\le e,\\0&i>e,\end{cases}
+ \qquad r=i-v .
+\end{equation}
+The incoming order at \(X_i\) will be
+\begin{equation}\label{word}
+ \Early^u\ \side\ \packblock\ \Early^{d+1}\ \Late^v\
+ \side'\ \Early^w .
+\end{equation}
+The block \(\packblock\) consists of \(\midband\), of phase
+\(1-i\pmod a\), and \(r-1\) rows \(\Late\) in any order.
+Only their total height matters, because they will all end at
+the same cut. Empty groups are omitted. If \(Z_{i-1}=X_i\),
+read \eqref{word} after the exchange at that common cut and
+omit any run of zero width.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.94cm,y=.09cm,font=\small,draw=ink,text=ink,
+  line width=.45pt]
+\foreach \i/\x/\name in {0/63/X_1-1,1/64/X_1,2/65/X_1+1,3/80/Y_1,
+  4/81/Y_1+1,5/96/Z_1,6/129/T_1,7/144/G_1}{
+  \node[above,inner sep=1pt] at (\i,63) {\(\x\)};
+  \node[below,inner sep=1pt] at (\i,-1) {\(\name\)};
+}
+\newcommand{\stackrun}[5]{%
+  \draw[fill=#4] ({#1-.355},#2) rectangle ({#1+.355},#3);
+  \node[inner sep=0pt] at (#1,{(#2+#3)/2}) {\(#5\)};}
+\foreach \i in {0,1,2}{
+  \stackrun{\i}{0}{10}{wheat!10}{\Early^2}
+  \stackrun{\i}{10}{26}{water!29}{\side_0}
+}
+\foreach \i in {0,1}{
+  \stackrun{\i}{26}{42}{water!88!black}{\color{white}\midband}
+}
+\stackrun{0}{42}{62}{wheat!10}{\Early^4}
+\fill[black] (.645,42) rectangle (1.355,46);
+\foreach \i in {1,...,5}{
+  \stackrun{\i}{46}{62}{water!88!black}{\color{white}\midband}
+}
+\foreach \i in {2,3}{
+  \stackrun{\i}{26}{46}{wheat!41}{\Late^4}
+}
+\foreach \i in {3,...,7}{
+  \stackrun{\i}{0}{5}{wheat!10}{\Early}
+}
+\foreach \i in {3,4}{
+  \stackrun{\i}{5}{25}{wheat!10}{\Early^4}
+}
+\fill[black] (2.645,25) rectangle (3.355,26);
+\stackrun{4}{25}{41}{water!29}{\side_1}
+\foreach \i in {4,5}{
+  \stackrun{\i}{41}{46}{wheat!41}{\Late}
+}
+\foreach \i in {5,6,7}{
+  \stackrun{\i}{5}{21}{water!29}{\side_1}
+}
+\foreach \i in {5,6}{
+  \stackrun{\i}{21}{41}{wheat!10}{\Early^4}
+}
+\foreach \i in {6,7}{
+  \stackrun{\i}{57}{62}{wheat!41}{\Late}
+}
+\stackrun{6}{41}{57}{water!88!black}{\color{white}\midband}
+\stackrun{7}{21}{37}{water!88!black}{\color{white}\midband}
+\stackrun{7}{37}{57}{wheat!10}{\Early^4}
+\end{tikzpicture}
+\caption{Eight columns from Figure~\ref{picture}, widened for
+reading. Heights are to scale. At \(X_1\) two copies of
+\(\midband\) coexist for one column. At \(Y_1\) the side band
+disappears for one column and returns in phase one. Black marks
+the vacant heights \(4\) and \(1\). At \(T_1,G_1\) two exchanges
+lower \(\midband\) in preparation for another lower return.}
+\label{stacks}
+\end{figure}
+
+\begin{lemma}[Advance and return]\label{local}
+From the order \eqref{word}, the advance at \(X_i\) leaves
+\(a-1\) cells vacant and gives the order
+\begin{equation}\label{after}
+ \Early^u\ \side\ \Late^{d+r}\ \midband\ \Late^v\
+ \side'\ \Early^w
+\end{equation}
+at \(X_i+1\). If \(i<h\), the return at \(Y_i\) leaves one cell
+vacant. The exchange at \(Z_i\) then gives
+\begin{equation}\label{out}
+ \Early^{u-1}\ \side_z^{p-1}\side_{z+1}^{c+1}\
+ \Early^{d+1}\ \Late^r\ \midband\ \Late^v\
+ \side'\ \Early^w .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Distances in the stack are measured from the assigned wall.
+Figure~\ref{stacks} shows the first step of the opening example.
+
+\emph{Advance.} Put \(U=ua+Kb\), the distance just beyond
+\(\side\), with \(K\) the assigned side's band count.
+At \(X_i\) end \(\Early^{d+1}\) and start a new \(\midband\)
+at distance \(U+(d+r)a\). Its far edge coincides with the former
+far edge of \(\Early^{d+1}\). The block \(\packblock\) continues
+until \(X_i+1\). Its height is \(b+(r-1)a\), so the gap
+between it and the new \(\midband\) is
+\[
+ (d+r)a-\bigl(b+(r-1)a\bigr)=(d+1)a-b=a-1 .
+\]
+At \(X_i+1\) fill the whole space from \(U\) to the new
+\(\midband\) with \(\Late^{d+r}\). This is \eqref{after}.
+
+\emph{Return.} Suppose \(i<h\). At \(Y_i\) end
+\(\side_z^p\) and the last row of \(\Early^u\), which exists
+since \(j<Ks\). Start \(\side_z^{p-1}\Early^{d+1}\) in their
+place. The replacement has one unit less height, since
+\(b-da=1\). Leave the vacant cell just beyond \(\Early^{d+1}\).
+At \(Y_i+1\) end \(\side_{z+1}^c\) and the first \(d\) rows
+of \(\Late^{d+r}\). Together with the vacancy this gives
+precisely the space for \(\side_{z+1}^{c+1}\), since
+\(1+cb+da=(c+1)b\).
+
+At \(Z_i\) exchange the positions of \(\Early^{d+1}\) and
+\(\side_{z+1}^{c+1}\) by one common cut. This gives \eqref{out}
+and proves the phase update. When \(c+1=K\), all bands on
+that side now have phase \(z+1\), as the next quotient requires.
+\end{proof}
+
+\begin{proposition}[Construction]\label{attainment}
+For \(q\ge Q\) the prescribed cuts give a packing of \(n_*\)
+tiles with exactly \(2h-1\) rectangular pieces of waste.
+\end{proposition}
+\begin{proof}
+At the left wall take \eqref{word} for \(i=1\), with every run
+starting at zero. Indeed \(r=1,\ v=0\), the horizontal row count
+is \((h-1)+(d+1)=N\), and there are \(\beta\) vertical bands.
+
+If the next advance is on the opposite side, reverse the reading
+order in \eqref{out}. The block for the next advance consists of
+\(\Late^v\midband\Late^r\). It has \(v+r=i\) phase-one rows,
+and the new value of \(v\) is zero, as \eqref{exps} requires.
+When \(Z_i=X_{i+1}\), the exchanged group \(\Early^{d+1}\)
+is immediately replaced at the next advance. Simply omit this
+zero-width run.
+
+On a repeat \(r=1\) and \(v=i-1\). At \(T_i\) exchange
+\(\midband\) with the preceding \(\Late\). At \(G_i\) exchange
+\(\midband\) with \(\Early^{d+1}\). The middle of the stack
+changes as follows.
+\[
+ \Early^{d+1}\Late\midband\Late^{i-1}
+ \ \xrightarrow{\ T_i\ }\ %
+ \Early^{d+1}\midband\Late^i
+ \ \xrightarrow{\ G_i\ }\ %
+ \midband\Early^{d+1}\Late^i .
+\]
+This gives \eqref{word} on the same side with the new block
+consisting only of \(\midband\) and the new \(v=i\).
+The induction is complete.
+
+It remains to check the edges. Since \(b\equiv1\pmod a\),
+the cut residues are
+\[
+\begin{array}{c|rrrrrrr}
+ &X_i&X_i+1&Y_i&Y_i+1&Z_i&T_i&G_i\\ \hline
+ \bmod a&-i&1-i&z&z+1&z+1&-i&-i\\
+ \bmod b&0&1&0&1&0&1&0
+\end{array}
+\]
+Thus every ended run consists of whole tiles, and all new runs
+start in their designated phases. At \(X_h\) we have \(u=w=v=0\)
+and \(r=h\). Continue the runs from \eqref{after} to the right wall.
+Both side lists have finished. The last \(\midband\) has phase
+\(-h\equiv s\pmod a\), and all horizontal rows have phase one.
+The wall has these same residues modulo \(a,b\), respectively,
+and \(W-X_h\ge(a-1)b+1\). The only waste is one strip of
+height \(a-1\) at each advance and one cell at each return,
+a total of \(h(a-1)+(h-1)=ha-1\). By \eqref{waste} the
+packing has \(n_*\) tiles.
+\end{proof}
+
+\section{Finding one tile without listing the grids}\label{indexing}
+
+For \(q<Q\) the two starting grids suffice. Suppose \(q\ge Q\).
+Split the tiles into stages by the coordinate of their left edge.
+Stage zero precedes \(X_1\), stage \(i\) uses
+\([X_i,X_{i+1})\) for \(1\le i<h\), and stage \(h\) uses
+\([X_h,W)\). A tile can extend beyond the interval of its stage.
+This distinction matters when counting tiles before a cut.
+
+\subsection*{Selecting a grid slot}
+For \(i\le e\) the return is lower with \(j=i-1\). Thereafter
+put \(\ell=i-e-1\). An even \(\ell\) selects the upper side
+and \(j=\fl{\ell/2}\). An odd \(\ell\) selects the lower side
+and \(j=e+\fl{\ell/2}\). The other side has had \(i-1-j\)
+returns. Thus all stack sizes follow without traversing previous
+stages.
+
+For a continuing run of phase \(f\) and tile width \(w_0\),
+split at the first tile edge at or beyond the stage boundary \(x\).
+That edge is
+\(x+\res{f-x}{w_0}\), where \(\res{\cdot}{w_0}\) denotes the
+least nonnegative residue.
+
+Stage zero has at most five grids, by combining the initial
+\(\midband\) and its adjacent assigned bands. In the last stage
+\(\midband\) joins the lower bands, so three grids suffice.
+For an intermediate stage use the following slots, omitting
+zero extents and leaving unused slots empty.
+\[
+\begin{array}{lr}
+\toprule
+\text{Runs within a stage}&\text{Slots}\\
+\midrule
+\text{Two reserve groups and the single row used at }Y_i&3\\
+\text{Two assigned band groups before the return and three later runs}&5\\
+\text{Two phase groups of the opposite bands}&2\\
+\text{New }\midband\text{ and the three groups }\Late^d,\Late^r,\Late^v&4\\
+\text{The group }\Early^{d+1}\text{ before and after }Z_i&2\\
+\text{Extra runs after }T_i,G_i\text{ on a repeat}&4\\
+\midrule
+\text{Total}&20\\
+\bottomrule
+\end{array}
+\]
+Indeed the extra runs are two positions of \(\midband\), the
+combined group \(\Late^i\) and the final \(\Early^{d+1}\).
+The incoming block \(\packblock\) and the incoming \(\Late^v\)
+through \(X_i+1\) belong to the preceding stage. This gives
+at most \(5+20(h-1)+3=20h-12\) grids. Division with remainder
+selects an intermediate stage and slot directly.
+
+\begin{lemma}[Counting starts]\label{prefixlemma}
+Let \(C_i\) count the tiles starting strictly before \(X_i\).
+Put \(S=((a-1)H+\beta)/a\), an integer since \(H\equiv\beta\pmod a\).
+Then
+\begin{equation}\label{prefix}
+ C_i=iS+H\min(i-1,E)-(\beta-1)\ind{i=h},
+ \qquad 1\le i\le h .
+\end{equation}
+\end{lemma}
+\begin{proof}
+To count the area of the tiles starting before \(X_i\), subtract
+the vacancies left of that cut and add back the parts of those
+tiles extending past it. The prefix has area \(HX_i\), including
+\((i-1)a\) vacancies. The \(i-1\) phase-one horizontal rows
+each extend one unit past the cut. This exactly compensates
+the vacancies.
+
+The distinguished tile also extends one unit. For \(i<h\)
+a side band of phase \(f\) extends \(i+f\) units, since
+\(1\le i+f<a\). The side phases sum to \(i-1\) by the construction.
+The total overhang of the vertical tiles therefore has area
+\[
+ b\bigl(1+(\beta-1)i+i-1\bigr)=b\beta i .
+\]
+At \(i=h\) the side bands instead end at the cut, leaving
+only area \(b\) of vertical overhang. The difference from the
+preceding formula is \(b(\beta h-1)=(\beta-1)ab\).
+Substitute \(X_i=p_i b\) from \eqref{advance} and divide the
+total area by \(ab\) to get \eqref{prefix}.
+\end{proof}
+
+\begin{example}
+In Figure~\ref{picture}, \(S=50,\ E=1,\ h=3\). Formula~\eqref{prefix}
+gives the three counts before advances and hence the four stage sizes
+\[
+ (C_1,C_2,C_3)=(50,162,211),\qquad
+ 261=50+112+49+50 .
+\]
+The repeat adds \(62\) starts to the second stage. The correction
+at the last advance removes one from the third.
+\end{example}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Propositions~\ref{necessary} and~\ref{attainment} settle the
+count. Corollary~\ref{gridlower} and the slot count give the
+grid bounds.
+
+To locate a tile in stage order, first test the initial and
+final stages using \(C_1,C_h\). Between them the first \(E\)
+stage lengths are \(S+H\) and the rest are \(S\), except that
+the last is shortened by \(\beta-1\). Since \(E\le h-2\),
+this last stage is among the shorter ones. A comparison and
+one division locate the stage. Test at most twenty grid counts
+to identify the grid and the offset within it. Row and column
+indices follow by division with remainder.
+
+The model parameters and a bit for the wall order specify the
+packing. A verifier checks these against the input and compares
+the request with the formula. All counts, coordinates and valid
+indices use \(O(L)\) bits. After normalization each task uses
+a bounded number of arithmetic operations on such integers.
+\end{proof}
+
+\begin{example}[Exponential grid counts]\label{sizes}
+Take \(\beta=s=2^t\), \(d=h\), \(q=Q\) and request \(n_*\).
+The input has length \(\Theta(t)\), while \(h\), both wall
+lengths in units of \(b\) and the necessary number of grids
+are exponential in \(t\). Alternatively fix \(\beta=2\) and let
+\(s=2^t\) with the same choices of \(d,q\). The grid lower
+bound is still exponential with \(H<4b\).
+\end{example}
+
+\section{Changing lengths while keeping line capacities}\label{transfer}
+
+For a wall of length \(Z\) and tile sides \(u<v\), the
+\emph{line capacity} at \(j\) is the maximum number of short sides
+that fit alongside \(j\) long ones. Its list is
+\[
+ \left(\fl{\frac{Z-jv}{u}}\right)_{0\le j\le\fl{Z/v}} .
+\]
+The list, including its length, records every feasible pair of counts.
+
+\begin{example}[Equal optima, different area bounds]\label{areas}
+Compare \(3\times7\) tiles on \(43\times26\) with \(7\times16\)
+tiles on \(100\times61\). Both width lists are
+\((14,12,9,7,5,2,0)\), and both height lists are \((8,6,4,1)\).
+The first pallet is a model with \(\beta=2,s=1,d=2,q=Q=6\).
+By Theorem~\ref{main} and the transfer below the optima are
+\[
+\begin{array}{cccc}
+\toprule
+\text{Tile}&\text{Pallet}&\text{Area bound}&\text{Optimum}\\
+\midrule
+3\times7&43\times26&53&53\\
+7\times16&100\times61&54&53\\
+\bottomrule
+\end{array}
+\]
+Thus \(q\ge Q\) tests attainment of the \emph{model's} area bound only.
+\end{example}
+
+\begin{proposition}[Matching the model]\label{lift}
+Let the actual normalized tile sides be \(u<v=du+\lambda\)
+with \(0<\lambda<u\), and let the actual walls be
+\(W'=qv+R,\ H'=Cu+T\) with \(0\le R<v,\ 0\le T<u\).
+Use the same \(d,q\) as in \eqref{model} and write
+\(M=\fl{(q+1)/a}\). Both lists of line capacities agree with
+the model exactly when
+\begin{align}
+ C&=d(\beta+1)+h,\qquad
+ \beta\lambda\le T<(\beta+1)\lambda,\label{heightcheck}\\
+ R+q\lambda&<(M+1)u,\label{lastcheck}\\
+ R+(ka-2)\lambda&<ku\le R+(ka-1)\lambda
+ \quad(k\in\{1,M\}\text{ if }M>0).\label{firstcheck}
+\end{align}
+A match takes polynomial bit time to recognize. The optimum, grid
+bounds and algorithmic conclusions of Theorem~\ref{main} carry over.
+\end{proposition}
+\begin{proof}
+\emph{Height.} The model allows \(0\le j\le\beta+1\) long sides, with capacity
+\[
+ d(\beta+1)+h-dj-\ind{j>\beta}.
+\]
+For the actual height the capacity is
+\(C-dj+\fl{(T-j\lambda)/u}\).
+Equality at \(0,\beta,\beta+1\) requires \eqref{heightcheck}.
+These tests suffice for every intermediate \(j\), since
+\(0\le T-j\lambda<u\) through \(j=\beta\), while
+\(-u<T-(\beta+1)\lambda<0\).
+The last capacity is \(h-1\ge1\), and
+\(H'<(\beta+2)v\) follows from \(h\le d\) and the upper bound on \(T\).
+
+\emph{Width.} Take \(q-i\) long sides. After canceling the
+common term \(di\), agreement means
+\[
+ \fl{(R+i\lambda)/u}=\fl{(i+1)/a}\qquad (0\le i\le q).
+\]
+The right side first reaches each positive \(k\le M\) at
+\(ka-1\). Requiring the same crossing on the left gives
+\eqref{firstcheck} for every such \(k\). The two extreme tests
+suffice because each difference is affine in \(k\).
+Inequality~\eqref{lastcheck} prevents any additional crossing.
+When \(M=0\) this last test alone suffices.
+
+\emph{Recognition.} Try both wall orders. The length of the width
+list fixes \(q\). The successive drops in the model height list
+include both \(d\) and \(d+1\), so any match must have
+\(\fl{v/u}=d\) and nonzero remainder \(\lambda\).
+Reject \(R\ge u\) by the width test at \(i=0\).
+The first positive level of the left floor occurs at
+\(i_0=\ce{(u-R)/\lambda}\). If \(i_0\le q\) we must have
+\[
+ a=i_0+1,\qquad s=1+(q\bmod a),\qquad \beta=(a-1)/s .
+\]
+Otherwise \(q<a-1\), so \(s=q+1\). Substituting
+\(h=(\beta-1)s+1\) in \eqref{heightcheck} gives
+\(\beta=(C-d-1+s)/(d+s)\).
+Check integrality, \eqref{model} and
+\eqref{heightcheck}--\eqref{firstcheck} in either case.
+
+\emph{Moving the grids.} For a coordinate \(x\ge0\) in model units set
+\[
+ f(x)=\max\{nu+jv:n,j\in\mathbb Z_{\ge0},\ na+jb\le x\}.
+\]
+The function is nondecreasing and satisfies
+\(f(x+y)\ge f(x)+f(y)\) by adding feasible pairs.
+Equal capacities imply \(f(W)\le W'\), \(f(H)\le H'\).
+Apply \(f\) to both lower coordinates of each grid and retain
+its numbers of rows and columns, now using the actual tile sizes.
+For example, a grid of width \(na\) ending at or before \(x_2\)
+still leaves the next grid separate, since
+\[
+ x_1+na\le x_2\quad\Longrightarrow\quad f(x_1)+nu\le f(x_2).
+\]
+All other separations and containment follow in the same way.
+The reverse map with the two pairs of tile sides exchanged works
+as well. This proves equality of optima by taking one-tile grids.
+It also preserves the minimum grid count.
+
+\emph{Individual coordinates.} For an integer model origin \(x\)
+set \(J=\fl{x/b}\). Then
+\[
+ f(x)=\max_{0\le j\le J}\bigl(j\lambda+u\fl{(x-j)/a}\bigr).
+\]
+While the floor is constant only its last index matters. Thus test
+\(J\) and indices at most \(J\) congruent to \(x\) modulo \(a\).
+Along the latter progression the objective is affine, so only the
+first and last nonnegative indices are needed, if present.
+This computes the origin in a bounded number of operations.
+Use the offset of the selected tile within that grid, measured
+in actual tile sizes. Finally undo any exchange of axes and scale
+back to the original units. The verifier checks the model match
+and the requested count without expanding the grids.
+\end{proof}
+
+For a larger example take \(u=100,v=711,H'=4245\) and
+\(W'=711q+19\), with \(q=64,73\). In both cases
+\eqref{heightcheck}--\eqref{firstcheck} hold for the four-band
+model of Example~\ref{examples}. The optima on widths \(45523\)
+and \(51922\) are again \(2716\) and \(3099\).
+
+\subsection*{A finite check of the opening example}
+One can check the five candidate widths through \(337\) using
+only Lemma~\ref{counts}. At the area bound the waste is \(14\).
+Allow up to four vacant cells in any column divisible by \(16\)
+and none elsewhere. In particular, impose no order on the changes.
+
+After each column record the total waste and, at each of the
+\(62\) heights, the number of further columns already occupied.
+Start with all entries zero. A positive duration occupies its
+cell in the new column and then decreases by one. In each interval
+of free cells try all orders of new tiles and allowed vacancies.
+A new tile of width \(w\) records \(w-1\) further columns over
+its height. Equal records allow exactly the same continuations.
+
+Merge equal records and discard those exceeding the waste budget.
+After a vacancy also discard a record if any free interval in the
+next column cannot be filled by lengths \(5,16\). At a possible
+right wall all durations must be zero, which passes this last test
+since \(62=6\cdot5+2\cdot16\).
+
+The \(337\) column steps processed \(294\,517\) input records
+in total. At widths \(17,97,177,257\) no record ended with all
+durations zero and waste \(14\). At \(337\) one did. This checks
+the transition in Figure~\ref{levels} independently of the rank
+argument.
+
+\subsection*{Scope and contributions}
+We determine the first attaining width within the progression
+\eqref{model} and transfer the optimum to all matching line
+capacities. The grid lower bound concerns explicit lists of rectangular
+arrays. The existence of polynomially verifiable short certificates
+for all affirmative instances of Problem~55 remains open.
+The indexed constructions were checked by geometric replay on
+finite examples. The impossibility arguments above apply to
+all placements under the stated hypotheses.
+
+Nazeeh Abdul-Hadi selected the binary problem, directed the
+investigation and specified the verification and release criteria.
+OpenAI Codex developed the arguments, wrote the manuscript and
+software, and conducted the literature search and automated reviews.
+
+\begin{thebibliography}{99}
+\bibitem{Uniform}
+N. Abdul-Hadi, \emph{Uniform waste bounds and short certificates
+for pallet loading}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/25b25c7fa3c102e1c92c690c5e302ae1a00a2214/problems/14-pallet-loading/pallet.tex}{revision 25b25c7}.
+
+\bibitem{Long}
+N. Abdul-Hadi, \emph{A sharp height threshold for pallet loading
+on long strips}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/22030854bae714df2a158cfdafd19fa2a908d1b3/problems/14-pallet-loading/long-strips.tex}{revision 2203085}.
+
+\bibitem{Four}
+N. Abdul-Hadi, \emph{Pallet loading below four long sides},
+preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/e60a442490581f38aec3d9ddd54d105da588a731/problems/14-pallet-loading/four-heights.tex}{revision e60a442}.
+
+\bibitem{Matched}
+N. Abdul-Hadi, \emph{Projected columns and matched intervals in pallet loading},
+preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/597baed85614e610f80bcac11d902b985a6a011a/problems/14-pallet-loading/matched-intervals.tex}{revision 597baed}.
+
+\bibitem{Ranks}
+N. Abdul-Hadi, \emph{Horizontal ranks in pallet loading},
+preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/e7b11606d666ec282ab0f4236f25b0fcd636b3fa/problems/14-pallet-loading/horizontal-ranks.tex}{revision e7b1160}.
+
+\bibitem{Stag}
+N. Abdul-Hadi, \emph{Staggered grids and height obstructions in pallet loading},
+preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/7db9561f9aa240cfb1985c5ed9ef5d2e8fdd2565/problems/14-pallet-loading/staggered-grids.tex}{revision 7db9561}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 28 December 2026.
+
+\bibitem{Marenco}
+J. Marenco, \emph{Column (and row) generation algorithms for the pallet
+loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+
+\bibitem{Minimum}
+G.~H.~A. Martins and R.~F. Dell, \emph{The minimum size instance
+of a Pallet Loading Problem equivalence class},
+European J. Oper. Res. \textbf{179} (2007), 17--26.
+\href{https://doi.org/10.1016/j.ejor.2006.03.009}{doi:10.1016/j.ejor.2006.03.009}.
+\end{thebibliography}
+\end{document}
