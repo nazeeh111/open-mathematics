@@ -13,10 +13,10 @@ $$
 
 Imagine seeing four offers in order. Each is drawn independently from the same distribution, which you know in advance. You must decide on the spot whether to keep each one, and you can keep at most two. Compare your **expected total** with the expected sum of the best two offers seen in hindsight.
 
-* With four offers, one rule based on ranks earns **at least 90.1%** for every eligible distribution.
+* With four offers, one rule based on the known distribution earns **at least 90.1%** for every eligible distribution.
 * With five offers, the values $0,5,7,35$ with probabilities $8/20,7/20,4/20,1/20$ bring even the optimal rule **below 90%**.
 
-This already compares two worst-case guarantees. If you keep one law fixed, the ratio can go the other way. [Work through the rule](adaptive-mesh/#a-four-draw-policy) or [see the exact bounds and their Lean proof](adaptive-mesh/four-five/).
+This already compares two worst-case guarantees. For a single fixed law the ratio can move in the opposite direction. With equal probabilities on $0,1,2$, it rises from $117/125$ to $16/17$. [Work through the rule](adaptive-mesh/#a-four-draw-policy) or [see the exact bounds and their Lean proof](adaptive-mesh/four-five/).
 
 ### What Lean checks
 
@@ -26,20 +26,51 @@ To [look up a proof](adaptive-mesh/#find-the-proof-for-a-particular-pair), run `
 
 ### How the comparison works
 
-Put $N=T+1$, $M=N-k$, $D=\sqrt{kM/N}$ and $r=v_{k,N}$. For $M\ge2$ fix the [calibrated longer policy](threshold-duality/). Write $C=k(1-r)$ and let $Z$ be the expected residual deletion cost at forced selections. The [transfer in Section 2](uniform-lower-bound/reach.pdf) keeps one conditional deletion probability for both continuations at each decision history. With $V$ the optimal online reward and $P$ the expected sum of the best $k$ draws, it gives, for **every** shorter law $F$ of mean $\mu$,
+Write $N=T+1$ for the longer horizon and $M=N-k$ for the number of offers a rule can pass over if it fills all $k$ slots. The shorter game allows one fewer pass. Put $r=v_{k,N}$ and $D=\sqrt{kM/N}$.
+
+**Simulate a pass.** For $M\ge2$ the [threshold dual](threshold-duality/) gives one rule that guarantees the fraction $r$ of the longer prophet's expected total for every eligible law. The rule uses each offer's quantile under its known law, breaking ties at random. The [shorter policy](monotonicity/monotonicity.pdf) sometimes records a pass **before drawing** an offer. This uses up a pass in the simulated game and saves one draw in the real game. If a skip is still due when all remaining selections are mandatory, the shorter policy can leave one slot unused. If the slots fill first, the remaining offers do not matter.
+
+**Keep the two outcomes together.** Given just the sequence of takes and passes so far, let $y/M$ be the probability that the skip is still due. This sequence makes no distinction between a real pass and a simulated one. Both possible next decisions start with the **same** $y$. Different sequences that leave the same numbers of slots and passes can have different values of $y$.
+
+<details>
+<summary>See the update and an example with two slots</summary>
+
+Start at $y=M$. Let $\alpha$ be the probability of a take and $\eta=1-\alpha$ the probability of a pass in the longer rule. If $y\ge\eta>0$ and the skip is still due, use it now with probability $\eta/y$. The new states $w$ on a take and $z$ on a pass satisfy
 
 $$
-M V_{k,T}(F) \ge M r P_{k,T}(F)+\mu(C-Z).
+y=\alpha w+\eta(1+z),\qquad z=(M-1)(w/M)^{M/(M-1)}.
 $$
 
-Where the proof shows $C-Z>D/400$, the bound $P_{k,T}(F)\le T\mu$ gives a uniform margin before the shorter infimum is taken. The argument puts no constraint on how laws at different horizons are related.
+Given the sequence so far, the probability of skipping now is $(y/M)(\eta/y)=\eta/M$. This explains the extra $\eta$ in the first equation. If $y<\eta$, use the skip whenever it is still due and set both new states to zero. The [dual calculation](uniform-lower-bound/reach.pdf) in Section 2 combines the two continuations using this one incoming state.
 
-| Step | Where to check |
+For example, let $k=M=2$ and $\alpha=1/4$ at each interior decision. The real-draw cutoff changes too. At the first decision the skip probability is $3/8$. On a real draw take the top $2/5$ of the distribution, so the overall probability of a take is $(5/8)(2/5)=1/4$.
+
+A take followed by a pass leaves $y=1$. A pass followed by a take leaves $y=2/3$. Either way one slot and one pass remain, but the probabilities of still owing the skip are $1/2$ and $1/3$. The [exact example](monotonicity/audit/prefix.py) checks every path and shows what fails if we use one history's continuation for the other. This example illustrates the update alone.
+
+</details>
+
+**Compare the infima.** Set $C=k(1-r)$. Let $Z$ be the expected value of $y$ when mandatory selections begin, counting zero if the slots fill first. Write $V$ for optimal expected online reward and $P$ for the expected sum of the best $k$ offers. For every law $F$ of mean $\mu$ in the shorter game, the comparison gives
+
+$$
+M V_{k,T}(F)\ge M r P_{k,T}(F)+\mu(C-Z).
+$$
+
+Where the proof gives $C-Z>D/400$, dividing by $MP_{k,T}(F)$ and using $0<P_{k,T}(F)\le T\mu$ gives a common margin. It survives the infimum over **all** shorter laws because the longer rule, $C$ and $Z$ were fixed first.
+
+$$
+v_{k,T}-r\ge \frac{C-Z}{MT}>\frac{D}{400MT}.
+$$
+
+**Where to check each case.** Use the first matching row for the bound at the top of this page. Section numbers refer to the [uniform lower bound](uniform-lower-bound/reach.pdf).
+
+| Parameters | Verification |
 | --- | --- |
-| All horizons for two selections | [Direct statement in Lean](uniform-lower-bound/anc/Check.lean) and [proof](two-choice-kernel/) |
-| The other ranges in Section 4, including $M=1$ | [Lean theorem](monotonicity/lean/Prophet58/ReachComplete.lean) and [dependency reports](uniform-lower-bound/verified/lean.txt) |
-| Remaining cost estimates in Sections 6 and 7 | [Proof and source archive](uniform-lower-bound/), [both arithmetic computations](uniform-lower-bound/anc/replay.sh) and [coverage of the finite reduction](skew-correction/review.md) |
-| Direct tests under the original law assumptions | [162 adjacent comparisons](uniform-lower-bound/audit/finite.py) and [41 two-sided tests under reward caps](bounded-witnesses/) |
+| $k=2$, every $T\ge2$ | Section 3. [Two-choice proof](two-choice-kernel/) and [stronger estimate in Lean](uniform-lower-bound/anc/Check.lean) |
+| $k\le4$, $M\le12$, $k\ge44M$ or $D\ge73$ | Section 4, including $M=1$. [Lean theorem](monotonicity/lean/Prophet58/ReachComplete.lean) and [dependency reports](uniform-lower-bound/verified/lean.txt) |
+| $M\le3000$, or both $k\le15$ and $M\le6000$ | Section 6. [Rectangle data](uniform-lower-bound/anc/rectangles.txt) and [both calculations](uniform-lower-bound/anc/replay.sh) |
+| All other pairs | Section 7. They have $D<73$ and either $M\ge6001$ or both $k\ge16$ and $M\ge3001$. [Region data](uniform-lower-bound/anc/bands.txt) and [both calculations](uniform-lower-bound/anc/replay.sh) |
+
+The last two rows bound the cost over whole ranges of parameters. Separate checks work directly with laws and policies in [162 adjacent comparisons](uniform-lower-bound/audit/finite.py) and [41 two-sided tests under reward caps](bounded-witnesses/).
 
 ### Consequences and further results
 
