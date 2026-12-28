@@ -22,6 +22,8 @@ The classification of the first two layers leaves [411 representatives](prefixes
 
 [Sharp test sets for the last two layers of a sorting network](tests/paper.pdf) · [LaTeX source](tests/paper.tex) · [Source bundle](tests/tests-arxiv.zip) · [Replay guide](tests/) · [Offline checks](tests-replay.zip)
 
+[Three groups in sorting networks on eighteen inputs](blocks/paper.pdf) · [LaTeX source](blocks/paper.tex) · [Source bundle](blocks/blocks-arxiv.zip) · [Replay guide](blocks/) · [Offline checks](blocks-replay.zip)
+
 ## Reproduce the bounds
 
 From this directory run the following commands with Python 3.10 or later.
@@ -78,6 +80,23 @@ python3 -B routing/replay.py
 The four-layer replay checks 761 active six-layer circuits on eight unrestricted inputs and 3,744 active extensions on ten positions. The last forest closes all 12,192 cases remaining for this restriction. The [witness check](routing/witness.py) tests all 262,144 inputs and the map of all 256 free assignments. In a checkout the separate scalar check is `python3 -B check.py 18 11 routing/example.txt`.
 
 The [three-layer replay](routing/third/) enumerates 7,836 active circuits on nine wires in seven layers, using two methods. Only 128 circuits retain any of the 3,766 multisets of possible contacts. The checker verifies 15,246 obstructions by propagating all permitted changes forward and accounts for every assignment of the nine initial partners. The [new witness check](routing/third/attain.py) tests all 262,144 inputs, all 512 free assignments and the separation claims.
+
+## What three groups can tell us
+
+A merger can use a wire as soon as that wire has finished its last local comparison. Other wires of the same block can still be sorting. Allowing this early start, the minimum depth over divisions into two nonempty blocks is eleven. The same holds over divisions into three blocks. The [first figure](blocks/paper.pdf) shows how an early comparison works on twelve wires. The [18-wire example](blocks/eighteen.txt) starts merging in layer four.
+
+A different test uses three colours. Choose one colour for each input. At every comparison send the smaller colour to the smaller wire number. If at most one comparison sees equal colours during the first five layers, that opening cannot be completed in ten layers. This applies even to the [example](blocks/one.txt) with 45 distinct pairs and independent-input counts of 9, 9, 8, 7 and 6.
+
+There is also a sharp result for longer openings. Suppose some colouring gives unequal colours at every comparison before the last five layers. Then the minimum depth is thirteen. The [attaining sorter](blocks/strict.txt) has eight such layers, followed by five more. Both results concern restricted networks.
+
+Run the [standalone archive](blocks-replay.zip) or use the problem directory. The last command tests the single example. It also accepts another file containing at least five layers.
+
+~~~sh
+python3 -B blocks/replay.py
+python3 -B check.py 18 11 blocks/eighteen.txt
+python3 -B check.py 18 13 blocks/strict.txt
+python3 -B blocks/colours.py blocks/one.txt
+~~~
 
 ## Ranks after six layers
 

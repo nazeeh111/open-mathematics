@@ -1,0 +1,1665 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,booktabs,microtype}
+\providecommand{\DoNotLoadEpstopdf}{}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Three groups in sorting networks on eighteen inputs},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\definecolor{inkblue}{HTML}{133E55}
+\definecolor{clay}{HTML}{913C20}
+\definecolor{tint}{HTML}{D7E8ED}
+\definecolor{ash}{HTML}{62717B}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\low}{\mathrm{lo}}
+\newcommand{\high}{\mathrm{hi}}
+\newcommand{\early}{\{2,5\}}
+\newcommand{\late}{\{3,5\}}
+\newcommand{\set}[1]{\{#1\}}
+\raggedbottom
+\title[Three groups in sorting networks]{Three groups in sorting networks\\on eighteen inputs}
+\author{Nazeeh Abdul-Hadi}
+\date{December 28, 2026}
+\subjclass[2020]{Primary 68P10, 68Q17}
+\keywords{sorting networks, merging networks, depth, parallel comparisons,
+zero-one principle}
+\begin{document}
+\begin{abstract}
+How soon can three groups of inputs start to merge?
+How long can they avoid internal comparisons?
+We give sharp depth bounds for two restrictions on sorting
+eighteen inputs. Independently sorting three nonempty lists and
+merging them takes at least eleven layers, even if the merger
+may use each local output as soon as it is ready. Three lists of
+six attain the bound. For the second restriction, give the inputs
+three ordered colours and follow the colours through the comparisons.
+If some colouring gives unequal colours at every comparison before
+the last five layers, the minimum depth is thirteen. A network with
+eight such layers and five further layers attains this bound.
+We also prove that a ten-layer sorter would encounter equal
+colours at least twice in the first five layers on every colouring.
+The unrestricted minimum remains between ten and eleven.
+\end{abstract}
+\maketitle
+
+\section{Two ways of grouping the inputs}
+
+In a sorting network, some keys can finish their share of a local
+sort while their neighbours are still being compared. The first
+key of a list of four, for instance, can leave after two layers.
+Figure~\ref{fig:release} shows what can be gained by letting it go.
+Three lists of four can be sorted and merged in eight layers.
+Much of this paper concerns the obstacle to doing the same for
+three lists of six in ten layers.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=-1mm,font=\scriptsize]
+% Gate endpoints are recorded as layer / first wire / second wire.
+\fill[tint!50] (0,0) rectangle (21.5,37.44);
+\fill[tint!50] (43,0) rectangle (64.5,37.44);
+\draw[ash!68,line width=.28pt] (-.6,1.56) -- (86.6,1.56);\node[anchor=east,inner sep=0pt] at (-1.8,1.56) {1};
+\draw[ash!68,line width=.28pt] (-.6,4.68) -- (86.6,4.68);\node[anchor=east,inner sep=0pt] at (-1.8,4.68) {2};
+\draw[ash!68,line width=.28pt] (-.6,7.8) -- (86.6,7.8);\node[anchor=east,inner sep=0pt] at (-1.8,7.8) {3};
+\draw[ash!68,line width=.28pt] (-.6,10.92) -- (86.6,10.92);\node[anchor=east,inner sep=0pt] at (-1.8,10.92) {4};
+\draw[ash!68,line width=.28pt] (-.6,14.04) -- (86.6,14.04);\node[anchor=east,inner sep=0pt] at (-1.8,14.04) {5};
+\draw[ash!68,line width=.28pt] (-.6,17.16) -- (86.6,17.16);\node[anchor=east,inner sep=0pt] at (-1.8,17.16) {6};
+\draw[ash!68,line width=.28pt] (-.6,20.28) -- (86.6,20.28);\node[anchor=east,inner sep=0pt] at (-1.8,20.28) {7};
+\draw[ash!68,line width=.28pt] (-.6,23.4) -- (86.6,23.4);\node[anchor=east,inner sep=0pt] at (-1.8,23.4) {8};
+\draw[ash!68,line width=.28pt] (-.6,26.52) -- (86.6,26.52);\node[anchor=east,inner sep=0pt] at (-1.8,26.52) {9};
+\draw[ash!68,line width=.28pt] (-.6,29.64) -- (86.6,29.64);\node[anchor=east,inner sep=0pt] at (-1.8,29.64) {10};
+\draw[ash!68,line width=.28pt] (-.6,32.76) -- (86.6,32.76);\node[anchor=east,inner sep=0pt] at (-1.8,32.76) {11};
+\draw[ash!68,line width=.28pt] (-.6,35.88) -- (86.6,35.88);\node[anchor=east,inner sep=0pt] at (-1.8,35.88) {12};
+\draw[ash,densely dashed,line width=.34pt] (-.6,12.48)--(86.6,12.48);
+\draw[ash,densely dashed,line width=.34pt] (-.6,24.96)--(86.6,24.96);
+\node[inkblue] at (10.75,-2.3) {\bfseries 1};
+\draw[inkblue,line width=.57pt] (10.75,1.56)--(10.75,4.68);\fill[inkblue] (10.75,1.56) circle[radius=.51mm];\fill[inkblue] (10.75,4.68) circle[radius=.51mm]; % pair 1/1/2
+\draw[inkblue,line width=.57pt] (10.75,7.8)--(10.75,10.92);\fill[inkblue] (10.75,7.8) circle[radius=.51mm];\fill[inkblue] (10.75,10.92) circle[radius=.51mm]; % pair 1/3/4
+\draw[inkblue,line width=.57pt] (10.75,14.04)--(10.75,17.16);\fill[inkblue] (10.75,14.04) circle[radius=.51mm];\fill[inkblue] (10.75,17.16) circle[radius=.51mm]; % pair 1/5/6
+\draw[inkblue,line width=.57pt] (10.75,20.28)--(10.75,23.4);\fill[inkblue] (10.75,20.28) circle[radius=.51mm];\fill[inkblue] (10.75,23.4) circle[radius=.51mm]; % pair 1/7/8
+\draw[inkblue,line width=.57pt] (10.75,26.52)--(10.75,29.64);\fill[inkblue] (10.75,26.52) circle[radius=.51mm];\fill[inkblue] (10.75,29.64) circle[radius=.51mm]; % pair 1/9/10
+\draw[inkblue,line width=.57pt] (10.75,32.76)--(10.75,35.88);\fill[inkblue] (10.75,32.76) circle[radius=.51mm];\fill[inkblue] (10.75,35.88) circle[radius=.51mm]; % pair 1/11/12
+\node[inkblue] at (32.25,-2.3) {\bfseries 2};
+\draw[inkblue,line width=.57pt] (31.32,1.56)--(31.32,7.8);\fill[inkblue] (31.32,1.56) circle[radius=.51mm];\fill[inkblue] (31.32,7.8) circle[radius=.51mm]; % pair 2/1/3
+\draw[inkblue,line width=.57pt] (33.18,4.68)--(33.18,10.92);\fill[inkblue] (33.18,4.68) circle[radius=.51mm];\fill[inkblue] (33.18,10.92) circle[radius=.51mm]; % pair 2/2/4
+\draw[inkblue,line width=.57pt] (31.32,14.04)--(31.32,20.28);\fill[inkblue] (31.32,14.04) circle[radius=.51mm];\fill[inkblue] (31.32,20.28) circle[radius=.51mm]; % pair 2/5/7
+\draw[inkblue,line width=.57pt] (33.18,17.16)--(33.18,23.4);\fill[inkblue] (33.18,17.16) circle[radius=.51mm];\fill[inkblue] (33.18,23.4) circle[radius=.51mm]; % pair 2/6/8
+\draw[inkblue,line width=.57pt] (31.32,26.52)--(31.32,32.76);\fill[inkblue] (31.32,26.52) circle[radius=.51mm];\fill[inkblue] (31.32,32.76) circle[radius=.51mm]; % pair 2/9/11
+\draw[inkblue,line width=.57pt] (33.18,29.64)--(33.18,35.88);\fill[inkblue] (33.18,29.64) circle[radius=.51mm];\fill[inkblue] (33.18,35.88) circle[radius=.51mm]; % pair 2/10/12
+\node[inkblue] at (53.75,-2.3) {\bfseries 3};
+\draw[clay,line width=.86pt] (52.82,1.56)--(52.82,14.04);\fill[clay] (52.82,1.56) ++(-.53,-.53) rectangle ++(1.06,1.06);\fill[clay] (52.82,14.04) ++(-.53,-.53) rectangle ++(1.06,1.06); % pair 3/1/5
+\draw[inkblue,line width=.57pt] (54.68,4.68)--(54.68,7.8);\fill[inkblue] (54.68,4.68) circle[radius=.51mm];\fill[inkblue] (54.68,7.8) circle[radius=.51mm]; % pair 3/2/3
+\draw[clay,line width=.86pt] (54.68,10.92)--(54.68,23.4);\fill[clay] (54.68,10.92) ++(-.53,-.53) rectangle ++(1.06,1.06);\fill[clay] (54.68,23.4) ++(-.53,-.53) rectangle ++(1.06,1.06); % pair 3/4/8
+\draw[inkblue,line width=.57pt] (52.82,17.16)--(52.82,20.28);\fill[inkblue] (52.82,17.16) circle[radius=.51mm];\fill[inkblue] (52.82,20.28) circle[radius=.51mm]; % pair 3/6/7
+\draw[inkblue,line width=.57pt] (52.82,29.64)--(52.82,32.76);\fill[inkblue] (52.82,29.64) circle[radius=.51mm];\fill[inkblue] (52.82,32.76) circle[radius=.51mm]; % pair 3/10/11
+\node[inkblue] at (75.25,-2.3) {\bfseries 4};
+\draw[inkblue,line width=.57pt] (71.53,1.56)--(71.53,29.64);\fill[inkblue] (71.53,1.56) circle[radius=.51mm];\fill[inkblue] (71.53,29.64) circle[radius=.51mm]; % pair 4/1/10
+\draw[inkblue,line width=.57pt] (73.39,4.68)--(73.39,17.16);\fill[inkblue] (73.39,4.68) circle[radius=.51mm];\fill[inkblue] (73.39,17.16) circle[radius=.51mm]; % pair 4/2/6
+\draw[inkblue,line width=.57pt] (75.25,7.8)--(75.25,20.28);\fill[inkblue] (75.25,7.8) circle[radius=.51mm];\fill[inkblue] (75.25,20.28) circle[radius=.51mm]; % pair 4/3/7
+\draw[inkblue,line width=.57pt] (77.11,10.92)--(77.11,35.88);\fill[inkblue] (77.11,10.92) circle[radius=.51mm];\fill[inkblue] (77.11,35.88) circle[radius=.51mm]; % pair 4/4/12
+\draw[inkblue,line width=.57pt] (78.97,14.04)--(78.97,26.52);\fill[inkblue] (78.97,14.04) circle[radius=.51mm];\fill[inkblue] (78.97,26.52) circle[radius=.51mm]; % pair 4/5/9
+\draw[inkblue,line width=.57pt] (73.39,23.4)--(73.39,32.76);\fill[inkblue] (73.39,23.4) circle[radius=.51mm];\fill[inkblue] (73.39,32.76) circle[radius=.51mm]; % pair 4/8/11
+\end{tikzpicture}
+\caption{The first four layers of an eight-layer sorter. Dashed
+lines separate lists. The squares mark the first two comparisons
+between lists. They run in layer three alongside the comparisons
+that finish the middle ranks of all three lists. Vertical lines
+compare only their marked ends.}
+\label{fig:release}
+\end{figure}
+
+Number the wires $1,\ldots,n$. A layer is a matching.
+A comparison at $i<j$ sends the smaller value to $i$ and the
+larger to $j$. An idle wire retains its value. All choices are
+made before the input is known. The final values must be sorted
+on the original wires. Depth counts layers and size counts
+comparisons. There is no additional size bound.
+
+A \emph{local sorter} uses only the wires of its own block.
+In isolation it must sort that block. Assign each comparison either
+to a local sorter or to the merger. On each wire all local comparisons
+must precede all merger comparisons. In particular the merger
+may compare two outputs from the same block, and need not wait
+for the other outputs. This definition permits arbitrary interleaving
+on disjoint wires. The blocks need not be consecutive.
+
+\begin{theorem}\label{thm:merge}
+On eighteen wires the minimum depth of a network made of local
+sorters and a merger is eleven for two nonempty blocks and
+eleven for three nonempty blocks. The respective minima are
+attained with block sizes $(9,9)$ and $(6,6,6)$.
+\end{theorem}
+
+Each minimum is over all divisions of the indicated kind. We do
+not assert that every three-block division attains eleven.
+Allowing the merger to act on unfinished local values would
+change the problem.
+
+For the second restriction there is no designated merger. Give
+the inputs values in $\{0,1,2\}$, called \emph{colours}. At each
+comparison the colours move according to the same minimum and
+maximum rule as any other keys. A comparison is \emph{strict}
+if it sees different colours. A prefix is strict on a colouring
+if every comparison in it is strict. We allow unused colours.
+
+\begin{theorem}\label{thm:strict}
+Among sorters on eighteen wires admitting a colouring on which
+the prefix before the final five layers is strict, the minimum
+depth is thirteen.
+\end{theorem}
+
+\begin{theorem}\label{thm:ten}
+In a ten-layer sorter on eighteen wires, every colouring has
+at least two comparisons of equal colours in the first five layers.
+\end{theorem}
+
+These statements concern different quantifiers. In
+Theorem~\ref{thm:strict} we can choose the colouring to suit
+the network. In Theorem~\ref{thm:ten} a single colouring with at
+most one equal pair disproves a proposed opening, whatever the
+last five matchings may be.
+
+\subsection{What is known without restrictions}
+Write $D(n)$ for the unrestricted minimum depth.
+The results of Ehlers and M\"uller \cite{em} give $D(17)=10$.
+Fixing a largest key on wire~18 leaves that wire unchanged.
+Erasing its comparisons gives a sorter on seventeen wires
+of at most the original depth. Al-Haj Baddar and Batcher
+\cite{bb} give the other bound, so
+\begin{equation}\label{eq:open}
+                    10\le D(18)\le 11 .
+\end{equation}
+The tables of Dobbelaere \cite{dobb} include a sorter of size 78
+and depth 11, and one of size 77 and depth 12. See also the depth record
+\cite{leaps}.
+A ten-layer network may have up to 90 comparisons.
+Bounds with particular initial layers held fixed, such as
+those of Jung \cite{jung}, concern another restriction.
+
+Early outputs have been studied by Levi and Litman
+\cite{levi}. Our first question allows the merger to use
+early outputs without prescribing how they are produced.
+The proof uses local tests for five remaining layers
+\cite{five} and a calculation of which contacts between
+short lists are unavoidable. The second question is related
+to the independent-input restrictions of \cite{routing}.
+We follow three groups at the same time. The proof uses the fact that different inputs may
+need the same idle wire in the same layer.
+
+\subsection{Checking a network or a restriction}
+Every threshold map $x\mapsto\one_{\{x>c\}}$ commutes with
+minimum and maximum. An inversion at the output would survive
+a threshold at the smaller of its two values. This proves the
+zero-one principle \cite{knuth}. Since the gates preserve the
+input multiset, testing the sorted output on the entire binary
+cube suffices. The same reasoning applies to an output required
+to compute one rank, and to inputs already ordered within lists.
+All finite tests below use binary words unless specified otherwise.
+
+\begin{lemma}[Carrying labels]\label{lem:carry}
+Input positions can be renamed by an arbitrary permutation
+when studying existence. The resulting comparison directions
+can be restored to the increasing-wire convention without
+increasing depth.
+\end{lemma}
+\begin{proof}
+Give each old input a different new wire label. At an old gate
+compare its two current labels in the new network. Put the
+smaller label on the old minimum exit and the larger label on
+the old maximum exit. Induction on the layers shows that the
+new values simulate the old ones up to the current labelling.
+Disjointness is preserved. If the old network sorts all inputs,
+running it on those labels puts them in increasing
+order, so the final labelling is the identity.
+
+For a restricted binary input set we also use the following
+version. Suppose a network with freely directed comparisons
+sorts that set up to a fixed permutation of outputs. If the
+input set contains the sorted word of every weight, the new
+ascending network fixes all those words. A permutation fixing
+them all fixes every position. Thus the output order of the
+ascending network is the required one.
+\end{proof}
+
+When fixing some keys below or above all remaining keys, one
+may choose the fixed keys distinct and trace their paths. Each
+comparison involving a fixed key either has a known result or
+passes one free key to a predetermined exit. Bypass those gates,
+erase the fixed keys, and apply Lemma~\ref{lem:carry}. This
+restriction argument will also be used for a single selected
+rank. The selected output is carried to the correct new position
+since an increasing input of distinct free keys stays fixed in
+the ascending network.
+
+
+\section{The first two opportunities to merge}\label{sec:local}
+
+\begin{lemma}\label{lem:large}
+A local block of size $g$ in a sorter on eighteen wires
+requires depth at least
+\[
+                  D(g)+\lceil\log_2(19-g)\rceil .
+\]
+If $9\le g\le17$, this is at least eleven.
+\end{lemma}
+\begin{proof}
+For a singleton follow its only input. Otherwise take an output
+of the last comparison of its local sorter. The comparison runs
+no earlier than layer $D(g)$. There has been no merger gate on
+either input wire of this comparison or in their local histories.
+A key of local rank $i$ at this output can have any final rank
+from $i$ to $i+18-g$. Keep the local inputs fixed and vary how
+many external keys are smaller. Each subsequent layer can at
+most double the number of possible destinations.
+
+The depth results in \cite{bz,bcz,em} and monotonicity under
+erasure of a maximum give the following bounds.
+\[
+\begin{array}{c|rrrr}
+ g&9,10&11,12&13,\ldots,16&17\\ \hline
+ D(g)\text{ at least}&7&8&9&10\\
+ \lceil\log_2(19-g)\rceil\text{ at least}&4&3&2&1
+\end{array}
+\]
+\end{proof}
+
+This proves the two-block lower bound. For three blocks we
+can now assume all sizes are at most eight. At most one can
+have fewer than five inputs.
+
+\subsection{The ranks that can be used early}
+A rank is \emph{available} after time $t$ if its wire has no
+later local comparison. In the isolated sorter the wire must
+already have its correct value on every input. Each rank of a list
+of length $g$ depends on all $g$ inputs. After two layers a
+value depends on at most four inputs.
+
+\begin{lemma}\label{lem:ready}
+The table gives supersets of the ranks the merger can use.
+Ranks start at one in each block. The ends are the least and
+greatest ranks.
+\[
+\begin{array}{c|cc}
+\text{length}&\text{layer four}&\text{layer five}\\ \hline
+2,3,4&\text{all}&\text{all}\\
+5&\text{ends}&\text{subject to \eqref{eq:five}}\\
+6&\text{ends}&1,2,5,6\\
+7,8&\text{ends}&\text{ends}
+\end{array}
+\]
+For a block of five the two sets of ranks used must be contained,
+respectively, in one of the following pairs.
+\begin{equation}\label{eq:five}
+(\set{1},\set{1,2,5}),\quad
+(\set{5},\set{1,4,5}),\quad
+(\set{1,5},\set{1,5}).
+\end{equation}
+\end{lemma}
+\begin{proof}
+On five inputs a column lists the values on a wire for all
+32 binary inputs. A matching acts on its pairs of columns by
+bitwise intersection and union. Starting with the input
+columns, apply every possible matching at each of three layers,
+retaining distinct tuples of columns. For each tuple form the
+set $I$ of ranks correct on every input. For each fourth matching
+form the corresponding set $J$ after applying it. The maximal
+pairs $(I\cap J,J)$ under componentwise inclusion are exactly
+\eqref{eq:five}. A rank released in layer four must still be
+correct after four layers of the isolated sorter. Taking an idle
+fourth layer shows that no interior rank can be ready after three.
+The median cannot be ready after four.
+
+For coverage, the number of matchings satisfies
+\[
+           m_0=m_1=1,\qquad m_g=m_{g-1}+(g-1)m_{g-2},
+\]
+by considering the last site. Thus the calculation covers $26^4$
+sequences before equal tuples are identified.
+
+On seven inputs even rank two cannot be ready after four layers.
+Indeed, unfold its computation as a formula, taking the bits to
+indicate small keys. Each gate gives AND or OR, and the output
+must accept exactly when at least two inputs are one. There are
+at most 16 leaves. The classical lower bound of Krichevskii
+and Hansel is $g\log_2 g$ leaves \cite[Theorem~6.53]{jukna}.
+Here is the argument for monotone formulas.
+
+For each subformula record the singleton inputs it accepts. We identify an input with the set of positions holding ones.
+If the two child sets of an AND gate are $U,V$, record the
+complete bipartite graph with sides $U\setminus V$ and
+$V\setminus U$. These graphs cover every pair. Start at the root
+with a pair accepted together and rejected separately. Descend
+to a child with the same property while possible. A leaf is
+impossible, an OR allows another step, and at the stopping AND
+the singletons lie on opposite sides. The sum of the side sizes
+is at most the number of leaves. At each AND the cost is at most
+the sum of the child set sizes minus the parent set size.
+At an OR this difference is nonnegative. Sum over the tree.
+
+Independently delete a uniformly chosen side of each graph.
+At most one vertex survives. Writing $d_i$ for the number of
+graphs containing vertex $i$ gives $\sum_i2^{-d_i}\le1$.
+Convexity gives $\sum_i d_i\ge g\log_2 g$. At $g=7$ this
+exceeds 16. Reflection and complementation handle rank six.
+
+The replay also checks the seven-wire case directly. Fill idle
+sites of the first matching to make it maximum, then carry labels
+to prescribe that matching. Filling these sites restricts the
+first image and preserves a universally correct output. There
+are $232^2$ pairs of next matchings. At the last layer test the
+output alone and with every possible mate.
+
+To reduce rank $i$ with $3\le i\le g-2$ to the median of
+five, pin $i-3$ keys low and $g-i-2$ high. For rank two keep
+either five or seven keys by pinning the others high. The
+opposite end follows by reflection and complementation.
+\end{proof}
+
+\subsection{What two early matchings must accomplish}
+Give the network inputs already sorted inside each block.
+Until a merger gate visits a wire, every local comparison on it
+preserves its initial value. This follows by induction since
+both endpoints of each local comparison are still local.
+Thus on these inputs we may omit all local comparisons.
+
+By Lemma~\ref{lem:ready} no merger comparison between blocks
+can occur before layer four. A comparison within one block
+before then has no effect on the sorted lists. Only two
+matchings, say $P$ in layer four and $Q$ in layer five,
+stand between the lists and a five-layer ending. We may omit
+pairs of $P$ within a block. Such pairs in $Q$ may be necessary.
+
+Make the blocks consecutive by carrying labels, initially
+preserving order within each list. Reversing the orientation
+of a pair of $P$ interchanges its labels. Both labels are
+available again for $Q$, so the table remains an upper bound
+on all eligible sites. Every unused label keeps its original
+eligibility. The final order follows from
+Lemma~\ref{lem:carry}. An edge of $Q$ that never exchanges
+on the whole image of $P$ can be omitted.
+
+\begin{lemma}\label{lem:short}
+The following triples of list lengths cannot be merged
+in five layers.
+\begin{equation}\label{eq:short}
+\begin{gathered}
+(1,4,8),\ (1,5,7),\ (1,6,6),\ (2,3,8),\\
+(2,4,7),\ (2,5,6),\ (3,3,5),\ (3,4,4).
+\end{gathered}
+\end{equation}
+\end{lemma}
+The finite proof in Section~\ref{sec:ending} recovers these
+cases of the list bounds in \cite{prior} by direct calculation.
+
+\begin{lemma}\label{lem:contact}
+Choose a consecutive interval in each list, of lengths given
+by any permutation of a triple in \eqref{eq:short}. Follow
+the intervals as three free lists. At least one of $P,Q$
+must compare two free entries from different lists.
+\end{lemma}
+\begin{proof}
+Pin the earlier positions in each list below all free keys
+and the later ones above. A comparison with a fixed key routes
+a free key to a known exit. A comparison within a free list
+merely routes two known ranks of that list.
+If the asserted contact is absent, the three free lists
+are still present up to permutation after $Q$. Bypassing
+the fixed positions in the last five layers and carrying
+labels would give a merger forbidden by Lemma~\ref{lem:short}.
+\end{proof}
+
+For example, in lists of sizes $4,6,8$ choose the middle two
+positions of the first list, three consecutive positions of
+the second and the whole third list. A comparison between
+different blocks need not meet the requirement. One endpoint
+may be fixed. Figure~\ref{fig:interval} shows how the free
+positions move.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=5.42mm,y=1mm,font=\small]
+\foreach \x/\v/\w in {1/-/-,2/a/-,3/a/a,4/+/+,5/-/a,6/b/b,
+ 7/b/b,8/b/b,9/+/+,10/+/+,11/c/c,12/c/c,13/c/c,14/c/c,
+ 15/c/c,16/c/c,17/c/c,18/c/c}{
+ \node[font=\scriptsize,ash] at (\x,6) {\x};
+ \node at (\x,0) {$\v$};
+ \node at (\x,-13) {$\w$};
+}
+\foreach \x in {4.5,10.5}
+  \draw[ash,densely dashed] (\x,3)--(\x,-16);
+\foreach \x/\v in {2/0,5/-13,11/-13}{
+ \draw[inkblue,rounded corners=.5mm] (\x,\v) ++(-.43,-2.6)
+    rectangle ++(.86,5.2);
+}
+\draw[->,line width=.75pt,inkblue] (2,-3.1)--(5,-9.9)
+ node[midway,below left,inner sep=1pt,fill=white] {$P$};
+\draw[clay,line width=.8pt] (5,-16)--(5,-19)--(11,-19)--(11,-16);
+\node[clay] at (8,-21.8) {$Q$};
+\node[anchor=east,font=\footnotesize] at (.4,0) {Before};
+\node[anchor=east,font=\footnotesize] at (.4,-13) {After $P$};
+\end{tikzpicture}
+\caption{One test of lengths $(2,3,8)$. Letters denote free
+entries, and $-$ and $+$ denote small and large fixed keys.
+The first matching sends an entry of the first list to position
+five. The second meets the third list there.}
+\label{fig:interval}
+\end{figure}
+
+\subsection{Enumeration of the contacts}
+For each allowed $P$, impose \eqref{eq:five} at every block of
+five. A second matching is eligible if a single pair of sets contains
+all sites used in their respective layers. For each test of
+Lemma~\ref{lem:contact} discard the test if $P$ already makes
+a contact. Otherwise require an edge of $Q$ between two free
+lists in their new locations.
+
+There are two independent implementations. In the first, set
+all free positions to zero and then raise each entire free
+list to one in a separate experiment. If $P$ compares two free
+lists, either single increase raises the same larger exit.
+Conversely, without such a contact the three sets of changed
+sites are disjoint and track exactly the free lists. Index
+second matchings by bits. For each surviving test take the
+union of the bit sets of its permitted edges and intersect it
+with the current set of matchings. The recurrence for $m_g$
+enumerates all choices, including idle sites.
+
+The second implementation propagates the letters in
+Figure~\ref{fig:interval} directly. It chooses an unmet test
+and branches on the first selected edge meeting it, forbidding
+earlier alternatives in subsequent branches. Once no test
+remains it includes or omits each other edge, deleting incident
+edges when a pair is used. Every legal matching follows exactly
+one branch by its earliest chosen edge. Both implementations
+omit inactive pairs as above and give identical schedules.
+
+\begin{table}[ht]
+\centering
+\caption{All partitions into three parts of at most eight.
+Counts refer to schedules on the relabelled wires.}
+\label{tab:early}
+\begin{tabular}{@{}crcr@{}}
+\toprule
+Lengths & Schedules & Lengths & Schedules\\
+\midrule
+$2,8,8$ & 0 & $5,5,8$ & 0\\
+$3,7,8$ & 0 & $5,6,7$ & 0\\
+$4,6,8$ & 212 & $6,6,6$ & 36\\
+$4,7,7$ & 0 & &\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At width twelve a useful control is the division $(4,4,4)$.
+Each block can release its ends after layer two. At that time
+an interior rank is impossible by the formula bound above.
+The matching in layer three passes the interval tests in 38
+ways after inactive gates are omitted. The construction in
+Figure~\ref{fig:release} is among them. At width eighteen
+every entry counted in Table~\ref{tab:early} fails the
+subsequent test.
+
+
+\section{How the last five layers are ruled out}\label{sec:ending}
+
+Here we give the part of the five-layer method of \cite{five}
+needed to check every exclusion in this paper. Only local
+deletions are needed. We describe why a genuine solution
+survives them.
+
+Let $X$ be a prefix image, the set of all binary words at a
+given cut. In the list problems we can obtain the entire input
+set by sorting each block first. All lists occur since sorted
+inputs are fixed. Those preliminary sorts merely generate $X$.
+They consume none of the five layers under test.
+
+The \emph{level} of a word is its number of zeroes. The sorted
+word at level $k$ is $s_k=0^k1^{n-k}$. At every cut $s_k$ is
+present for every $k$. A word can be extended to a greater or a
+smaller word at any desired level in that direction. To do so
+change the appropriate number of bits in one preimage.
+Comparisons are monotone in the coordinatewise order and
+preserve the number of ones.
+
+\begin{lemma}\label{lem:square}
+If a column varies on level $k$, then some two words on this
+level differ in just that position and one other. Both their
+coordinatewise minimum and their coordinatewise maximum are
+present. Two varying columns cannot be complementary on two
+distinct levels.
+\end{lemma}
+\begin{proof}
+In the full input cube, join preimages at this level by steps
+that swap a zero with a one. Some step changes the
+column. The two inputs in that step have a common lower and
+upper neighbour. Their images are ordered and differ in weight
+by two. The two distinct middle images are therefore the two
+intermediate words in this square.
+
+Complementary columns on the middle words must be the two
+changed positions. Both bits are zero in the lower word. Its
+downward extensions disprove complementarity on every level
+with more zeroes. Use the upper word in the other direction.
+\end{proof}
+
+Write $[a,b]$ for the interval of a column, where $a$ is the
+least level with a zero and $b-1$ the greatest level with a one.
+On wire $i$ the sorted words imply $a\le i\le b$. By extension,
+the varying levels are exactly $a,\ldots,b-1$.
+
+\begin{lemma}\label{lem:rank}
+If $r$ further layers suffice, $b-a+1\le 2^r$.
+\end{lemma}
+\begin{proof}
+On a varying level $k$ the square in Lemma~\ref{lem:square}
+gives two pairs differing only on this wire. Their differences
+must reach final positions $k$ and $k+1$. A difference in one
+bit stays a difference in one bit by monotonicity and preservation
+of weight. The union of these required destinations contains
+the entire interval. For a singleton interval use the sorted
+words. Each layer at most doubles the reachable set.
+\end{proof}
+
+\subsection{Matching error lists}
+Write the five layers as $A,B,C,V,F$ in order. Delete comparisons
+that never exchange in the computation, proceeding in time
+order. This preserves the computed values. These facts follow from
+the last-layer restrictions in
+\cite{ccems,five}. We include the argument to make the
+coverage of the computation explicit.
+
+If a gate of $F$ exchanges at level $k$, its input bits are
+complementary there, since the output is $s_k$. They vary by
+the sorted anchor. The square in Lemma~\ref{lem:square} forces
+both bits zero and both one on the two neighbouring levels,
+respectively, for the corresponding two words. Their final
+values on these words identify the gate as $(k,k+1)$. Write
+$S$ for the boundaries $k$ so covered. Consecutive boundaries
+cannot both be covered.
+
+For $x\in X$, put $y(x)=C(B(A(x)))$. At boundary $k$ write
+\[
+ E_i(k)=\{x\in X:\ x\text{ has }k\text{ zeroes and }
+                         y_i(x)\ne(s_k)_i\}.
+\]
+A list has positive sign for $i\le k$ and negative sign for
+$i>k$. At an uncovered boundary, $V$ must already give $s_k$.
+Indeed all gates of $F$ are within constant parts of $s_k$.
+Hence a nonempty list must have a mate of opposite sign with
+the identical list, at the other end of a gate of $V$.
+Such columns are complementary there. Lemma~\ref{lem:square}
+shows that a site can have a nonempty list on at most one
+uncovered boundary. Two equal nonempty lists of the same
+sign are impossible. Their columns would have to change
+together in the same direction at a step of the square.
+
+\subsection{Making and deleting records}
+For each possible gate or idle site of $B$, choose the mates
+in $A$ on its input sites. An idle names itself. Include the
+reciprocal declarations and discard conflicting choices.
+This information, called a \emph{context}, gives the exact
+output columns at the selected sites of $B$. Keep only
+active gates and intervals of length at most eight.
+For each gate or idle of $C$, choose consistent contexts for
+its inputs and again require activity for a gate. Both outputs
+must have intervals of length at most four.
+
+The implementation can check some interval conditions before
+forming a pair. Suppose the inputs of an active comparison
+$i<j$ have intervals $[a,b]$ and $[c,e]$. An exchange on
+level $k$ implies $c\le k<b$. The intervals overlap since
+$a\le i<j\le e$. Every one-bit step witnessing a destination
+for either input is also a step at an output. With
+$L=\min(a,c)$ and $R=\max(b,e)$, the smaller output has
+left endpoint $L$ and the larger has right endpoint $R$.
+Consequently at $C$ we need
+\[
+          i\le L+3,\qquad j\ge R-3,\qquad R-L\le7.
+\]
+When $R-L\ge4$, simultaneous ones at level $L+3$ or
+simultaneous zeroes at level $R-4$ would violate the same
+width bound. We skip an immediate repetition of a pair,
+since its second comparison cannot exchange.
+
+For each output declare every varying level covered, or all
+but one. In the latter case forbid coverage of that last
+level and request its matching list with opposite sign.
+A \emph{record} is the gate or idle of $C$, the contexts and
+these decisions. Discard contradictory declarations and any
+two required consecutive boundaries. Two identical nonempty
+requests from the two outputs, even ignoring signs, are
+impossible. With like signs this was proved above. Opposite
+signs would require the gate of $C$ to leave its own pair
+inverted.
+
+\begin{proposition}\label{prop:delete}
+The following procedure cannot reject a five-layer solution.
+\begin{enumerate}
+\item Reject if any position lacks a record. Otherwise take
+as compulsory the boundaries required by every record at some
+position. Likewise take common prohibitions, and prohibit
+the neighbours of every compulsory boundary. Reject a boundary
+that is both compulsory and prohibited.
+\item Delete a record if it conflicts with these decisions,
+or if a requested list has no opposite match. At each site it
+covers, require some record at the stated $A$ mate with the
+reciprocal choice, and some record at the $B$ mate naming
+the same context. Delete on failure.
+\item Repeat until rejection or no further deletion.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+An actual solution after removal of inactive gates gives one
+record at each position. Every compulsory decision agrees
+with it as long as all its records remain. Each request and
+mate requirement has the actual counterpart as support.
+Induction therefore preserves all these records. Deletion
+terminates because the original collection is finite.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Direct proofs of the smaller obstructions.
+A W denotes a site without a record. A B denotes a boundary
+that is both compulsory and prohibited. The subscript
+gives its one-based position.}
+\label{tab:minor}
+\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Lists & Words & Initial records & Final result\\
+\midrule
+$(1,4,8)$ & 90 & 118928 & $401\ \mathrm{B}_{5}$\\
+$(1,5,7)$ & 96 & 159447 & $147\ \mathrm{W}_{7}$\\
+$(1,6,6)$ & 98 & 170634 & $4175\ \mathrm{W}_{1}$\\
+$(2,3,8)$ & 108 & 65666 & $69\ \mathrm{W}_{2}$\\
+$(2,4,7)$ & 120 & 87672 & $5330\ \mathrm{W}_{7}$\\
+$(2,5,6)$ & 126 & 98906 & $3960\ \mathrm{W}_{7}$\\
+$(3,3,5)$ & 96 & 98799 & $3\ \mathrm{W}_{2}$\\
+$(3,4,4)$ & 100 & 92186 & $84\ \mathrm{B}_{5}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Lemma~\ref{lem:short}]
+Enumerate the product of the three lists by choosing the
+number of zeroes in each list independently. Apply
+Proposition~\ref{prop:delete} to the resulting words.
+Table~\ref{tab:minor} gives the counts of records before
+deletion and at the first contradiction. The two programs
+in Section~\ref{sec:replay} recover all intermediate counts
+as well. This proves the eight assertions.
+\end{proof}
+
+\begin{lemma}\label{lem:seven}
+On seven wires one comparison followed by five layers
+cannot sort. Two disjoint comparisons followed by five layers
+can sort.
+\end{lemma}
+\begin{proof}
+Prescribe the one pair as $(1,2)$ by carrying labels.
+On its 96 words there are 617 contexts and 18,880 records.
+After one deletion round 180 records remain and boundary one
+is contradictory. With no initial comparison the task can only
+be harder. As a control, the following six layers sort all 128
+inputs. Here $ij$ denotes $(i,j)$ and a bar separates layers.
+\[
+    12\ 34\mid23\ 46\ 57\mid27\ 36\ 45\mid15\ 24\ 37
+            \mid14\ 35\ 67\mid12\ 34\ 56 .
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:merge}]
+The lower bound for two blocks and the reduction for three
+blocks follow from Lemmas~\ref{lem:large}--\ref{lem:contact}.
+For every schedule in Table~\ref{tab:early}, form the full
+product of sorted lists and apply $P,Q$. Of the resulting
+248 tests, 239 lack a record at a wire immediately and one
+has a boundary contradiction immediately. The last eight
+lack a record at a wire after one round. This covers all
+choices allowed by the necessary conditions.
+
+For two blocks the 83-comparison construction in \cite{prior}
+sorts two lists of nine locally and finishes in eleven layers.
+Figure~\ref{fig:eleven} gives a three-block construction of
+size 85 and the same depth. Both are checked on the full cube,
+including the local sorts and the timing of release.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=-1mm,font=\scriptsize]
+% Gate endpoints are recorded as layer / first wire / second wire.
+\fill[tint!50] (0,0) rectangle (10.273,64.8);
+\fill[tint!50] (20.545,0) rectangle (30.818,64.8);
+\fill[tint!50] (41.091,0) rectangle (51.364,64.8);
+\fill[tint!50] (61.636,0) rectangle (71.909,64.8);
+\fill[tint!50] (82.182,0) rectangle (92.455,64.8);
+\fill[tint!50] (102.727,0) rectangle (113,64.8);
+\draw[ash!68,line width=.28pt] (-.6,1.8) -- (113.6,1.8);\node[anchor=east,inner sep=0pt] at (-1.8,1.8) {1};
+\draw[ash!68,line width=.28pt] (-.6,5.4) -- (113.6,5.4);\node[anchor=east,inner sep=0pt] at (-1.8,5.4) {2};
+\draw[ash!68,line width=.28pt] (-.6,9) -- (113.6,9);\node[anchor=east,inner sep=0pt] at (-1.8,9) {3};
+\draw[ash!68,line width=.28pt] (-.6,12.6) -- (113.6,12.6);\node[anchor=east,inner sep=0pt] at (-1.8,12.6) {4};
+\draw[ash!68,line width=.28pt] (-.6,16.2) -- (113.6,16.2);\node[anchor=east,inner sep=0pt] at (-1.8,16.2) {5};
+\draw[ash!68,line width=.28pt] (-.6,19.8) -- (113.6,19.8);\node[anchor=east,inner sep=0pt] at (-1.8,19.8) {6};
+\draw[ash!68,line width=.28pt] (-.6,23.4) -- (113.6,23.4);\node[anchor=east,inner sep=0pt] at (-1.8,23.4) {7};
+\draw[ash!68,line width=.28pt] (-.6,27) -- (113.6,27);\node[anchor=east,inner sep=0pt] at (-1.8,27) {8};
+\draw[ash!68,line width=.28pt] (-.6,30.6) -- (113.6,30.6);\node[anchor=east,inner sep=0pt] at (-1.8,30.6) {9};
+\draw[ash!68,line width=.28pt] (-.6,34.2) -- (113.6,34.2);\node[anchor=east,inner sep=0pt] at (-1.8,34.2) {10};
+\draw[ash!68,line width=.28pt] (-.6,37.8) -- (113.6,37.8);\node[anchor=east,inner sep=0pt] at (-1.8,37.8) {11};
+\draw[ash!68,line width=.28pt] (-.6,41.4) -- (113.6,41.4);\node[anchor=east,inner sep=0pt] at (-1.8,41.4) {12};
+\draw[ash!68,line width=.28pt] (-.6,45) -- (113.6,45);\node[anchor=east,inner sep=0pt] at (-1.8,45) {13};
+\draw[ash!68,line width=.28pt] (-.6,48.6) -- (113.6,48.6);\node[anchor=east,inner sep=0pt] at (-1.8,48.6) {14};
+\draw[ash!68,line width=.28pt] (-.6,52.2) -- (113.6,52.2);\node[anchor=east,inner sep=0pt] at (-1.8,52.2) {15};
+\draw[ash!68,line width=.28pt] (-.6,55.8) -- (113.6,55.8);\node[anchor=east,inner sep=0pt] at (-1.8,55.8) {16};
+\draw[ash!68,line width=.28pt] (-.6,59.4) -- (113.6,59.4);\node[anchor=east,inner sep=0pt] at (-1.8,59.4) {17};
+\draw[ash!68,line width=.28pt] (-.6,63) -- (113.6,63);\node[anchor=east,inner sep=0pt] at (-1.8,63) {18};
+\draw[ash,densely dashed,line width=.34pt] (-.6,21.6)--(113.6,21.6);
+\draw[ash,densely dashed,line width=.34pt] (-.6,43.2)--(113.6,43.2);
+\node[inkblue] at (5.136,-2.3) {\bfseries 1};
+\draw[inkblue,line width=.57pt] (5.136,1.8)--(5.136,5.4);\fill[inkblue] (5.136,1.8) circle[radius=.51mm];\fill[inkblue] (5.136,5.4) circle[radius=.51mm]; % pair 1/1/2
+\draw[inkblue,line width=.57pt] (5.136,9)--(5.136,12.6);\fill[inkblue] (5.136,9) circle[radius=.51mm];\fill[inkblue] (5.136,12.6) circle[radius=.51mm]; % pair 1/3/4
+\draw[inkblue,line width=.57pt] (5.136,16.2)--(5.136,19.8);\fill[inkblue] (5.136,16.2) circle[radius=.51mm];\fill[inkblue] (5.136,19.8) circle[radius=.51mm]; % pair 1/5/6
+\draw[inkblue,line width=.57pt] (5.136,23.4)--(5.136,27);\fill[inkblue] (5.136,23.4) circle[radius=.51mm];\fill[inkblue] (5.136,27) circle[radius=.51mm]; % pair 1/7/8
+\draw[inkblue,line width=.57pt] (5.136,30.6)--(5.136,34.2);\fill[inkblue] (5.136,30.6) circle[radius=.51mm];\fill[inkblue] (5.136,34.2) circle[radius=.51mm]; % pair 1/9/10
+\draw[inkblue,line width=.57pt] (5.136,37.8)--(5.136,41.4);\fill[inkblue] (5.136,37.8) circle[radius=.51mm];\fill[inkblue] (5.136,41.4) circle[radius=.51mm]; % pair 1/11/12
+\draw[inkblue,line width=.57pt] (5.136,45)--(5.136,48.6);\fill[inkblue] (5.136,45) circle[radius=.51mm];\fill[inkblue] (5.136,48.6) circle[radius=.51mm]; % pair 1/13/14
+\draw[inkblue,line width=.57pt] (5.136,52.2)--(5.136,55.8);\fill[inkblue] (5.136,52.2) circle[radius=.51mm];\fill[inkblue] (5.136,55.8) circle[radius=.51mm]; % pair 1/15/16
+\draw[inkblue,line width=.57pt] (5.136,59.4)--(5.136,63);\fill[inkblue] (5.136,59.4) circle[radius=.51mm];\fill[inkblue] (5.136,63) circle[radius=.51mm]; % pair 1/17/18
+\node[inkblue] at (15.409,-2.3) {\bfseries 2};
+\draw[inkblue,line width=.57pt] (14.479,1.8)--(14.479,16.2);\fill[inkblue] (14.479,1.8) circle[radius=.51mm];\fill[inkblue] (14.479,16.2) circle[radius=.51mm]; % pair 2/1/5
+\draw[inkblue,line width=.57pt] (16.339,5.4)--(16.339,9);\fill[inkblue] (16.339,5.4) circle[radius=.51mm];\fill[inkblue] (16.339,9) circle[radius=.51mm]; % pair 2/2/3
+\draw[inkblue,line width=.57pt] (16.339,12.6)--(16.339,19.8);\fill[inkblue] (16.339,12.6) circle[radius=.51mm];\fill[inkblue] (16.339,19.8) circle[radius=.51mm]; % pair 2/4/6
+\draw[inkblue,line width=.57pt] (14.479,23.4)--(14.479,37.8);\fill[inkblue] (14.479,23.4) circle[radius=.51mm];\fill[inkblue] (14.479,37.8) circle[radius=.51mm]; % pair 2/7/11
+\draw[inkblue,line width=.57pt] (16.339,27)--(16.339,30.6);\fill[inkblue] (16.339,27) circle[radius=.51mm];\fill[inkblue] (16.339,30.6) circle[radius=.51mm]; % pair 2/8/9
+\draw[inkblue,line width=.57pt] (16.339,34.2)--(16.339,41.4);\fill[inkblue] (16.339,34.2) circle[radius=.51mm];\fill[inkblue] (16.339,41.4) circle[radius=.51mm]; % pair 2/10/12
+\draw[inkblue,line width=.57pt] (14.479,45)--(14.479,59.4);\fill[inkblue] (14.479,45) circle[radius=.51mm];\fill[inkblue] (14.479,59.4) circle[radius=.51mm]; % pair 2/13/17
+\draw[inkblue,line width=.57pt] (16.339,48.6)--(16.339,52.2);\fill[inkblue] (16.339,48.6) circle[radius=.51mm];\fill[inkblue] (16.339,52.2) circle[radius=.51mm]; % pair 2/14/15
+\draw[inkblue,line width=.57pt] (16.339,55.8)--(16.339,63);\fill[inkblue] (16.339,55.8) circle[radius=.51mm];\fill[inkblue] (16.339,63) circle[radius=.51mm]; % pair 2/16/18
+\node[inkblue] at (25.682,-2.3) {\bfseries 3};
+\draw[inkblue,line width=.57pt] (24.752,1.8)--(24.752,5.4);\fill[inkblue] (24.752,1.8) circle[radius=.51mm];\fill[inkblue] (24.752,5.4) circle[radius=.51mm]; % pair 3/1/2
+\draw[inkblue,line width=.57pt] (24.752,9)--(24.752,19.8);\fill[inkblue] (24.752,9) circle[radius=.51mm];\fill[inkblue] (24.752,19.8) circle[radius=.51mm]; % pair 3/3/6
+\draw[inkblue,line width=.57pt] (26.612,12.6)--(26.612,16.2);\fill[inkblue] (26.612,12.6) circle[radius=.51mm];\fill[inkblue] (26.612,16.2) circle[radius=.51mm]; % pair 3/4/5
+\draw[inkblue,line width=.57pt] (24.752,23.4)--(24.752,27);\fill[inkblue] (24.752,23.4) circle[radius=.51mm];\fill[inkblue] (24.752,27) circle[radius=.51mm]; % pair 3/7/8
+\draw[inkblue,line width=.57pt] (24.752,30.6)--(24.752,41.4);\fill[inkblue] (24.752,30.6) circle[radius=.51mm];\fill[inkblue] (24.752,41.4) circle[radius=.51mm]; % pair 3/9/12
+\draw[inkblue,line width=.57pt] (26.612,34.2)--(26.612,37.8);\fill[inkblue] (26.612,34.2) circle[radius=.51mm];\fill[inkblue] (26.612,37.8) circle[radius=.51mm]; % pair 3/10/11
+\draw[inkblue,line width=.57pt] (24.752,45)--(24.752,48.6);\fill[inkblue] (24.752,45) circle[radius=.51mm];\fill[inkblue] (24.752,48.6) circle[radius=.51mm]; % pair 3/13/14
+\draw[inkblue,line width=.57pt] (24.752,52.2)--(24.752,63);\fill[inkblue] (24.752,52.2) circle[radius=.51mm];\fill[inkblue] (24.752,63) circle[radius=.51mm]; % pair 3/15/18
+\draw[inkblue,line width=.57pt] (26.612,55.8)--(26.612,59.4);\fill[inkblue] (26.612,55.8) circle[radius=.51mm];\fill[inkblue] (26.612,59.4) circle[radius=.51mm]; % pair 3/16/17
+\node[inkblue] at (35.955,-2.3) {\bfseries 4};
+\draw[inkblue,line width=.57pt] (34.095,5.4)--(34.095,12.6);\fill[inkblue] (34.095,5.4) circle[radius=.51mm];\fill[inkblue] (34.095,12.6) circle[radius=.51mm]; % pair 4/2/4
+\draw[inkblue,line width=.57pt] (35.955,9)--(35.955,16.2);\fill[inkblue] (35.955,9) circle[radius=.51mm];\fill[inkblue] (35.955,16.2) circle[radius=.51mm]; % pair 4/3/5
+\draw[clay,line width=.86pt] (34.095,23.4)--(34.095,45);\fill[clay] (34.095,23.4) ++(-.53,-.53) rectangle ++(1.06,1.06);\fill[clay] (34.095,45) ++(-.53,-.53) rectangle ++(1.06,1.06); % pair 4/7/13
+\draw[inkblue,line width=.57pt] (35.955,27)--(35.955,34.2);\fill[inkblue] (35.955,27) circle[radius=.51mm];\fill[inkblue] (35.955,34.2) circle[radius=.51mm]; % pair 4/8/10
+\draw[inkblue,line width=.57pt] (37.815,30.6)--(37.815,37.8);\fill[inkblue] (37.815,30.6) circle[radius=.51mm];\fill[inkblue] (37.815,37.8) circle[radius=.51mm]; % pair 4/9/11
+\draw[clay,line width=.86pt] (35.955,41.4)--(35.955,63);\fill[clay] (35.955,41.4) ++(-.53,-.53) rectangle ++(1.06,1.06);\fill[clay] (35.955,63) ++(-.53,-.53) rectangle ++(1.06,1.06); % pair 4/12/18
+\draw[inkblue,line width=.57pt] (34.095,48.6)--(34.095,55.8);\fill[inkblue] (34.095,48.6) circle[radius=.51mm];\fill[inkblue] (34.095,55.8) circle[radius=.51mm]; % pair 4/14/16
+\draw[inkblue,line width=.57pt] (37.815,52.2)--(37.815,59.4);\fill[inkblue] (37.815,52.2) circle[radius=.51mm];\fill[inkblue] (37.815,59.4) circle[radius=.51mm]; % pair 4/15/17
+\node[inkblue] at (46.227,-2.3) {\bfseries 5};
+\draw[clay,line width=.86pt] (43.437,1.8)--(43.437,41.4);\fill[clay] (43.437,1.8) ++(-.53,-.53) rectangle ++(1.06,1.06);\fill[clay] (43.437,41.4) ++(-.53,-.53) rectangle ++(1.06,1.06); % pair 5/1/12
+\draw[clay,line width=.86pt] (45.297,5.4)--(45.297,27);\fill[clay] (45.297,5.4) ++(-.53,-.53) rectangle ++(1.06,1.06);\fill[clay] (45.297,27) ++(-.53,-.53) rectangle ++(1.06,1.06); % pair 5/2/8
+\draw[inkblue,line width=.57pt] (47.157,9)--(47.157,12.6);\fill[inkblue] (47.157,9) circle[radius=.51mm];\fill[inkblue] (47.157,12.6) circle[radius=.51mm]; % pair 5/3/4
+\draw[clay,line width=.86pt] (47.157,16.2)--(47.157,59.4);\fill[clay] (47.157,16.2) ++(-.53,-.53) rectangle ++(1.06,1.06);\fill[clay] (47.157,59.4) ++(-.53,-.53) rectangle ++(1.06,1.06); % pair 5/5/17
+\draw[clay,line width=.86pt] (49.017,19.8)--(49.017,45);\fill[clay] (49.017,19.8) ++(-.53,-.53) rectangle ++(1.06,1.06);\fill[clay] (49.017,45) ++(-.53,-.53) rectangle ++(1.06,1.06); % pair 5/6/13
+\draw[inkblue,line width=.57pt] (45.297,30.6)--(45.297,34.2);\fill[inkblue] (45.297,30.6) circle[radius=.51mm];\fill[inkblue] (45.297,34.2) circle[radius=.51mm]; % pair 5/9/10
+\draw[clay,line width=.86pt] (45.297,37.8)--(45.297,48.6);\fill[clay] (45.297,37.8) ++(-.53,-.53) rectangle ++(1.06,1.06);\fill[clay] (45.297,48.6) ++(-.53,-.53) rectangle ++(1.06,1.06); % pair 5/11/14
+\draw[inkblue,line width=.57pt] (43.437,52.2)--(43.437,55.8);\fill[inkblue] (43.437,52.2) circle[radius=.51mm];\fill[inkblue] (43.437,55.8) circle[radius=.51mm]; % pair 5/15/16
+\node[inkblue] at (56.5,-2.3) {\bfseries 6};
+\draw[inkblue,line width=.57pt] (52.78,1.8)--(52.78,19.8);\fill[inkblue] (52.78,1.8) circle[radius=.51mm];\fill[inkblue] (52.78,19.8) circle[radius=.51mm]; % pair 6/1/6
+\draw[inkblue,line width=.57pt] (54.64,5.4)--(54.64,37.8);\fill[inkblue] (54.64,5.4) circle[radius=.51mm];\fill[inkblue] (54.64,37.8) circle[radius=.51mm]; % pair 6/2/11
+\draw[inkblue,line width=.57pt] (56.5,9)--(56.5,30.6);\fill[inkblue] (56.5,9) circle[radius=.51mm];\fill[inkblue] (56.5,30.6) circle[radius=.51mm]; % pair 6/3/9
+\draw[inkblue,line width=.57pt] (58.36,12.6)--(58.36,55.8);\fill[inkblue] (58.36,12.6) circle[radius=.51mm];\fill[inkblue] (58.36,55.8) circle[radius=.51mm]; % pair 6/4/16
+\draw[inkblue,line width=.57pt] (60.22,16.2)--(60.22,34.2);\fill[inkblue] (60.22,16.2) circle[radius=.51mm];\fill[inkblue] (60.22,34.2) circle[radius=.51mm]; % pair 6/5/10
+\draw[inkblue,line width=.57pt] (52.78,27)--(52.78,52.2);\fill[inkblue] (52.78,27) circle[radius=.51mm];\fill[inkblue] (52.78,52.2) circle[radius=.51mm]; % pair 6/8/15
+\draw[inkblue,line width=.57pt] (54.64,41.4)--(54.64,45);\fill[inkblue] (54.64,41.4) circle[radius=.51mm];\fill[inkblue] (54.64,45) circle[radius=.51mm]; % pair 6/12/13
+\draw[inkblue,line width=.57pt] (54.64,48.6)--(54.64,59.4);\fill[inkblue] (54.64,48.6) circle[radius=.51mm];\fill[inkblue] (54.64,59.4) circle[radius=.51mm]; % pair 6/14/17
+\node[inkblue] at (66.773,-2.3) {\bfseries 7};
+\draw[inkblue,line width=.57pt] (63.983,1.8)--(63.983,23.4);\fill[inkblue] (63.983,1.8) circle[radius=.51mm];\fill[inkblue] (63.983,23.4) circle[radius=.51mm]; % pair 7/1/7
+\draw[inkblue,line width=.57pt] (65.843,9)--(65.843,27);\fill[inkblue] (65.843,9) circle[radius=.51mm];\fill[inkblue] (65.843,27) circle[radius=.51mm]; % pair 7/3/8
+\draw[inkblue,line width=.57pt] (67.703,12.6)--(67.703,37.8);\fill[inkblue] (67.703,12.6) circle[radius=.51mm];\fill[inkblue] (67.703,37.8) circle[radius=.51mm]; % pair 7/4/11
+\draw[inkblue,line width=.57pt] (69.563,16.2)--(69.563,19.8);\fill[inkblue] (69.563,16.2) circle[radius=.51mm];\fill[inkblue] (69.563,19.8) circle[radius=.51mm]; % pair 7/5/6
+\draw[inkblue,line width=.57pt] (63.983,30.6)--(63.983,48.6);\fill[inkblue] (63.983,30.6) circle[radius=.51mm];\fill[inkblue] (63.983,48.6) circle[radius=.51mm]; % pair 7/9/14
+\draw[inkblue,line width=.57pt] (65.843,34.2)--(65.843,55.8);\fill[inkblue] (65.843,34.2) circle[radius=.51mm];\fill[inkblue] (65.843,55.8) circle[radius=.51mm]; % pair 7/10/16
+\draw[inkblue,line width=.57pt] (67.703,41.4)--(67.703,52.2);\fill[inkblue] (67.703,41.4) circle[radius=.51mm];\fill[inkblue] (67.703,52.2) circle[radius=.51mm]; % pair 7/12/15
+\draw[inkblue,line width=.57pt] (69.563,45)--(69.563,63);\fill[inkblue] (69.563,45) circle[radius=.51mm];\fill[inkblue] (69.563,63) circle[radius=.51mm]; % pair 7/13/18
+\node[inkblue] at (77.045,-2.3) {\bfseries 8};
+\draw[inkblue,line width=.57pt] (75.185,9)--(75.185,23.4);\fill[inkblue] (75.185,9) circle[radius=.51mm];\fill[inkblue] (75.185,23.4) circle[radius=.51mm]; % pair 8/3/7
+\draw[inkblue,line width=.57pt] (77.045,12.6)--(77.045,16.2);\fill[inkblue] (77.045,12.6) circle[radius=.51mm];\fill[inkblue] (77.045,16.2) circle[radius=.51mm]; % pair 8/4/5
+\draw[inkblue,line width=.57pt] (77.045,19.8)--(77.045,34.2);\fill[inkblue] (77.045,19.8) circle[radius=.51mm];\fill[inkblue] (77.045,34.2) circle[radius=.51mm]; % pair 8/6/10
+\draw[inkblue,line width=.57pt] (75.185,27)--(75.185,41.4);\fill[inkblue] (75.185,27) circle[radius=.51mm];\fill[inkblue] (75.185,41.4) circle[radius=.51mm]; % pair 8/8/12
+\draw[inkblue,line width=.57pt] (78.905,30.6)--(78.905,37.8);\fill[inkblue] (78.905,30.6) circle[radius=.51mm];\fill[inkblue] (78.905,37.8) circle[radius=.51mm]; % pair 8/9/11
+\draw[inkblue,line width=.57pt] (75.185,45)--(75.185,55.8);\fill[inkblue] (75.185,45) circle[radius=.51mm];\fill[inkblue] (75.185,55.8) circle[radius=.51mm]; % pair 8/13/16
+\draw[inkblue,line width=.57pt] (77.045,48.6)--(77.045,52.2);\fill[inkblue] (77.045,48.6) circle[radius=.51mm];\fill[inkblue] (77.045,52.2) circle[radius=.51mm]; % pair 8/14/15
+\node[inkblue] at (87.318,-2.3) {\bfseries 9};
+\draw[inkblue,line width=.57pt] (85.458,12.6)--(85.458,23.4);\fill[inkblue] (85.458,12.6) circle[radius=.51mm];\fill[inkblue] (85.458,23.4) circle[radius=.51mm]; % pair 9/4/7
+\draw[inkblue,line width=.57pt] (87.318,16.2)--(87.318,27);\fill[inkblue] (87.318,16.2) circle[radius=.51mm];\fill[inkblue] (87.318,27) circle[radius=.51mm]; % pair 9/5/8
+\draw[inkblue,line width=.57pt] (89.178,19.8)--(89.178,30.6);\fill[inkblue] (89.178,19.8) circle[radius=.51mm];\fill[inkblue] (89.178,30.6) circle[radius=.51mm]; % pair 9/6/9
+\draw[inkblue,line width=.57pt] (85.458,34.2)--(85.458,48.6);\fill[inkblue] (85.458,34.2) circle[radius=.51mm];\fill[inkblue] (85.458,48.6) circle[radius=.51mm]; % pair 9/10/14
+\draw[inkblue,line width=.57pt] (87.318,37.8)--(87.318,41.4);\fill[inkblue] (87.318,37.8) circle[radius=.51mm];\fill[inkblue] (87.318,41.4) circle[radius=.51mm]; % pair 9/11/12
+\draw[inkblue,line width=.57pt] (87.318,45)--(87.318,52.2);\fill[inkblue] (87.318,45) circle[radius=.51mm];\fill[inkblue] (87.318,52.2) circle[radius=.51mm]; % pair 9/13/15
+\node[inkblue] at (97.591,-2.3) {\bfseries 10};
+\draw[inkblue,line width=.57pt] (96.661,5.4)--(96.661,9);\fill[inkblue] (96.661,5.4) circle[radius=.51mm];\fill[inkblue] (96.661,9) circle[radius=.51mm]; % pair 10/2/3
+\draw[inkblue,line width=.57pt] (96.661,16.2)--(96.661,23.4);\fill[inkblue] (96.661,16.2) circle[radius=.51mm];\fill[inkblue] (96.661,23.4) circle[radius=.51mm]; % pair 10/5/7
+\draw[inkblue,line width=.57pt] (98.521,19.8)--(98.521,27);\fill[inkblue] (98.521,19.8) circle[radius=.51mm];\fill[inkblue] (98.521,27) circle[radius=.51mm]; % pair 10/6/8
+\draw[inkblue,line width=.57pt] (96.661,30.6)--(96.661,37.8);\fill[inkblue] (96.661,30.6) circle[radius=.51mm];\fill[inkblue] (96.661,37.8) circle[radius=.51mm]; % pair 10/9/11
+\draw[inkblue,line width=.57pt] (98.521,34.2)--(98.521,41.4);\fill[inkblue] (98.521,34.2) circle[radius=.51mm];\fill[inkblue] (98.521,41.4) circle[radius=.51mm]; % pair 10/10/12
+\draw[inkblue,line width=.57pt] (96.661,45)--(96.661,48.6);\fill[inkblue] (96.661,45) circle[radius=.51mm];\fill[inkblue] (96.661,48.6) circle[radius=.51mm]; % pair 10/13/14
+\draw[inkblue,line width=.57pt] (96.661,55.8)--(96.661,59.4);\fill[inkblue] (96.661,55.8) circle[radius=.51mm];\fill[inkblue] (96.661,59.4) circle[radius=.51mm]; % pair 10/16/17
+\node[inkblue] at (107.864,-2.3) {\bfseries 11};
+\draw[inkblue,line width=.57pt] (107.864,9)--(107.864,12.6);\fill[inkblue] (107.864,9) circle[radius=.51mm];\fill[inkblue] (107.864,12.6) circle[radius=.51mm]; % pair 11/3/4
+\draw[inkblue,line width=.57pt] (107.864,19.8)--(107.864,23.4);\fill[inkblue] (107.864,19.8) circle[radius=.51mm];\fill[inkblue] (107.864,23.4) circle[radius=.51mm]; % pair 11/6/7
+\draw[inkblue,line width=.57pt] (107.864,27)--(107.864,30.6);\fill[inkblue] (107.864,27) circle[radius=.51mm];\fill[inkblue] (107.864,30.6) circle[radius=.51mm]; % pair 11/8/9
+\draw[inkblue,line width=.57pt] (107.864,34.2)--(107.864,37.8);\fill[inkblue] (107.864,34.2) circle[radius=.51mm];\fill[inkblue] (107.864,37.8) circle[radius=.51mm]; % pair 11/10/11
+\draw[inkblue,line width=.57pt] (107.864,41.4)--(107.864,45);\fill[inkblue] (107.864,41.4) circle[radius=.51mm];\fill[inkblue] (107.864,45) circle[radius=.51mm]; % pair 11/12/13
+\draw[inkblue,line width=.57pt] (107.864,52.2)--(107.864,55.8);\fill[inkblue] (107.864,52.2) circle[radius=.51mm];\fill[inkblue] (107.864,55.8) circle[radius=.51mm]; % pair 11/15/16
+\end{tikzpicture}
+\caption{Eleven layers on three blocks of six. Squares mark
+merger comparisons in layers four and five. The comparison
+$(7,13)$, for example, uses two local minima. All three blocks
+are still sorting other ranks at that time. The comparison list
+is given in \texttt{eighteen.txt}.}
+\label{fig:eleven}
+\end{figure}
+
+
+\section{Comparisons of three colours}\label{sec:colour}
+
+We now drop all assumptions about local sorters or a designated
+merger. Suppose a sorter on eighteen wires has a colouring
+with at most one equal comparison before the last five layers.
+Write $s$ for the number of layers before these five. For
+Theorem~\ref{thm:ten} we use $s=5$. For the lower bound in
+Theorem~\ref{thm:strict} we assume no equal comparison and
+use $s=7$. A shorter strict prefix can be padded with idle
+layers.
+
+\begin{lemma}\label{lem:six}
+After carrying labels, the three colours form consecutive
+groups $A,B,C$ of six wires each, in increasing order. In the
+first $s$ layers there is at most one comparison within a group.
+The last five layers restricted to each group must sort its
+six inputs, subject only to the initial pair being in order
+if it belongs to that group.
+\end{lemma}
+\begin{proof}
+Give the inputs distinct labels in colour order. Within a
+colour the order is arbitrary. Every comparison between
+different colours routes the labels in the same direction
+as the colours. Thus until the first tie, the paths of labels
+within a group are independent of their order. If there is
+a tie we can give its participants the first two labels of
+their group in either prescribed order. Lemma~\ref{lem:carry}
+gives the new network. The only internal comparison in the
+prefix, if present, is on this pair.
+
+For a given group, set all earlier groups to zero and all
+later groups to one. No comparison between groups changes
+these inputs. The isolated computation on the given group
+must sort it. For a group of size at least seven we could
+keep seven positions by pinning the last inputs of this
+group high, contradicting Lemma~\ref{lem:seven}. Since the
+total size is eighteen, all three groups have size six.
+\end{proof}
+
+In this section a \emph{schedule} on six wires is a sequence
+of five internal matchings. An idle position in a schedule
+may be used by a comparison with another group in the actual
+network. We retain every internal gate, even one that does
+nothing when the group runs alone. It may matter when a bit
+comes in from outside.
+
+\subsection{Contacts that never occurred}
+Let $j$ be a site in the middle group $B$ not used by any
+internal prefix comparison. Define two sets
+\[
+\begin{aligned}
+ L_j&=\{i\in A:\ i\text{ was never compared with }j
+                          \text{ in the prefix}\},\\
+ R_j&=\{i\in C:\ i\text{ was never compared with }j
+                          \text{ in the prefix}\}.
+\end{aligned}
+\]
+At most one partner per layer gives
+\begin{equation}\label{eq:budget}
+                  |L_j|+|R_j|\ge12-s .
+\end{equation}
+Here the sites refer to the carried labels, so the definition
+does not require following a value through a swap.
+
+Place ones at an arbitrary subset $X\subseteq L_j$, zeroes
+elsewhere in $A$, a sole zero at $j$ in $B$ and all ones in
+$C$. If there is an initial pair in $A$, require it to be in
+order. The whole input is fixed by the prefix. Indeed, every
+comparison in the prefix sees its bits in order. The only
+possible inversion between groups would join a site of $X$
+to $j$, which is excluded by construction.
+
+Suppose $X\ne\varnothing$. Exactly one exchange must occur
+between $A$ and $B$ in the remaining five layers. Otherwise
+some one in $A$ would precede the zero in $B$. Once that zero
+is exchanged, $B$ is all ones, and it stays so.
+Until the exchange the zero follows its ordinary route through
+the internal schedule of $B$. It can cross only when
+its position is idle in that schedule, as shown in
+Figure~\ref{fig:slot}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm,font=\small]
+\foreach \y/\name/\before/\after in {10/A/001011/000011,0/B/110111/111111,-10/C/111111/111111}{
+ \node[anchor=east] at (2,\y) {$\name$};
+ \fill[tint!58] (4,\y) ++(0,-3.8) rectangle ++(37,7.6);
+ \fill[tint!58] (66,\y) ++(0,-3.8) rectangle ++(37,7.6);
+ \node[font=\ttfamily] at (22.5,\y) {\before};
+ \node[font=\ttfamily] at (84.5,\y) {\after};
+ \draw[->,ash] (42,\y)--(65,\y);
+}
+\node[inkblue,font=\footnotesize] at (22.5,17) {Before};
+\node[inkblue,font=\footnotesize] at (84.5,17) {After};
+\draw[clay,line width=.9pt] (53.5,10)--(53.5,0);
+\fill[clay] (53.5,10) circle[radius=.8mm];
+\fill[clay] (53.5,0) circle[radius=.8mm];
+\node[clay,fill=white,inner sep=1pt,font=\footnotesize] at (53.5,5) {exchange};
+\end{tikzpicture}
+\caption{One exchange in isolation. The zero in the middle group
+can enter the first group only at a gate joining two internally
+idle sites. A successful exchange removes a
+one from the first group. Its remaining ones must finish in
+the last positions of that group.}
+\label{fig:slot}
+\end{figure}
+
+\subsection{How many missing partners can one schedule handle?}
+Fix an internal schedule $Q$ of group $A$. Its domain $\mathcal D$
+is the six-dimensional cube, or the words with the first two bits
+in order if $A$ has the initial pair. The schedule sorts
+$\mathcal D$. For $T\subseteq\{1,2,3,4,5\}$, choose at each
+time of $T$ at most one internally idle site of $Q$.
+We call a chosen site at a chosen time a \emph{slot}.
+
+At the first slot holding a one, replace that bit by zero.
+Use no other slot on the same input. Run all other comparisons in that
+layer and all subsequent layers in the ordinary way. The same
+slot choices must work for every test input. Define
+\begin{equation}\label{eq:profile}
+             p_Q(T)=\max |L| ,
+\end{equation}
+where the maximum is over sets $L$ of the six sites and
+choices of slots such that the following test succeeds.
+For every nonempty subset of $L$ whose indicator word belongs
+to $\mathcal D$, a single one must be removed and the
+remaining bits must finish sorted. The 32 numbers $p_Q(T)$
+form the \emph{profile} of $Q$. A larger set of times never
+decreases its value.
+
+In the middle schedule $M$ follow a sole zero, moving it
+to the smaller end whenever compared, and a sole one, moving
+it to the larger end. Let $U_j$ and $V_j$ be the sets of idle
+times on these two paths starting at $j$, respectively.
+Let $Q'$ be the schedule of $C$ read with reversed wire order
+and complemented bits. This symmetry takes high values to
+low ones. If just $C$ has an initial pair we may instead
+reflect and complement the full network before labelling,
+so that the initial pair lies in $A$.
+
+\begin{lemma}\label{lem:capacity}
+For every untouched $j$ in $B$ we have
+\[
+      |L_j|\le p_Q(U_j),\qquad |R_j|\le p_{Q'}(V_j).
+\]
+In particular
+\[
+   12-s\le \min_j\bigl(p_Q(U_j)+p_{Q'}(V_j)\bigr).
+\]
+The same two profiles and the same middle schedule must serve
+all $j$.
+\end{lemma}
+\begin{proof}
+At each idle time of the sole zero in $B$, take as a slot the
+site to which it is compared in $A$, if there is one. These
+choices are fixed by the network and the path. Until the
+exchange, $A$ runs its ordinary computations. A one at the
+slot forces the exchange and the rest of $A$ runs internally.
+Thus these slot choices pass the defining test on $L_j$.
+Reflection and complementation give the second inequality.
+Now apply \eqref{eq:budget}.
+\end{proof}
+
+\subsection{A small enumeration}
+We give the precise finite statements. In a type $abc$ a one
+indicates the presence of the initial pair in the indicated
+group, in the order $A,B,C$. For a middle schedule $M$ let
+\begin{equation}\label{eq:gamma}
+ \gamma(M)=\max_{p,q}\min_j\bigl(p(U_j)+q(V_j)\bigr),
+\end{equation}
+where $p,q$ range over profiles for the indicated outer groups.
+In type $010$ omit the first two middle positions altogether.
+This weakens the test and simplifies the calculation.
+
+\begin{proposition}\label{prop:census}
+The numbers of labelled middle schedules according to
+$\gamma(M)$ are as follows. A blank entry is zero.
+\[
+\begin{array}{c|rrrrrrr|r}
+ &0&1&2&3&4&5&6&\text{total}\\ \hline
+000&2655&360&1800&270&2295&90&&7470\\
+100&&2655&360&1710&360&1620&765&7470\\
+010&4956&684&4032&1356&4068&288&72&15456
+\end{array}
+\]
+In type $000$ the 90 schedules with value five all admit the
+diagram in Figure~\ref{fig:middle} by carrying labels within
+the middle group. In order to attain at least five, each of
+their two outer profiles must be bounded entry by entry by the
+same vector $p^*$, written in order of the index
+$\sum_{t\in T}2^{t-1}$ starting at zero,
+\begin{equation}\label{eq:vector}
+      \texttt{00112233 00112233 11223344 11223344}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Here are complete enumeration rules. For either domain
+construct all 76 matchings by choosing the least unused site,
+leaving it idle or pairing it with each larger unused site, and
+recursing. At six wires retain all first matchings. For each
+input word $x$ mark every ordered pair of matchings sorting
+$x$. For each triple of initial matchings take the intersection
+of the marks for the images of all words in the domain.
+Every pair in the intersection gives a schedule, and every
+sorting schedule occurs exactly once. Initial pairs with the
+same image may share the operation on images, provided their
+distinct histories are all retained.
+
+For each resulting schedule use the following two calculations.
+\begin{enumerate}
+\item Follow the two exceptional bits from each eligible
+middle input. Record the multiset of pairs $(U_j,V_j)$.
+\item In the outer role enumerate a choice of an idle site
+or no choice at each time. For these fixed slots calculate the
+set of successful words under the single removal rule.
+For a candidate support $L$, check inclusion in this set of
+all nonempty words from the domain supported in $L$.
+Record the largest passing size at the mask of times used.
+Take the maximum over all submasks of each given mask.
+\end{enumerate}
+This is exactly \eqref{eq:profile}. The counts are
+\[
+\begin{array}{l|rr}
+ &\text{free}&\text{one ordered pair}\\ \hline
+\text{Schedules}&7470&15456\\
+\text{Multisets of paths}&38&313\\
+\text{Different profiles}&27&120\\
+\text{Maximal profiles}&9&15
+\end{array}
+\]
+For \eqref{eq:gamma} it is safe to discard a profile only
+when a retained one is at least as large at every index.
+Replacing a profile by a dominating one can only increase the
+minimum. Crucially, the pointwise maximum of unrelated profiles
+need not belong to a single schedule.
+
+Test every pair of retained profiles on each multiset of paths
+and count with the original multiplicities. This gives the
+table. For the 90 schedules the only pair of maximal profiles
+giving a minimum of at least five is $(p^*,p^*)$.
+In each schedule the first matching is complete. Try the six
+ways of naming its three pairs as the consecutive pairs, with
+their smaller endpoints first. Carry the labels through the
+other four layers. In every case one naming gives exactly
+Figure~\ref{fig:middle}. Relabelling within the middle group
+preserves every comparison direction between groups.
+Section~\ref{sec:replay} gives the two implementations of
+the enumeration and the checks of the exceptional family.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ten}]
+Suppose at most one equal comparison occurs in the first five
+layers. By Lemma~\ref{lem:six} and reflection we have type
+$000$, $100$ or $010$. By Lemma~\ref{lem:capacity},
+$\gamma(M)\ge12-5=7$. All three rows of
+Proposition~\ref{prop:census} contradict this.
+\end{proof}
+
+
+\section{The last ninety schedules}\label{sec:exception}
+
+Assume there are seven strict layers followed by five more.
+Then \eqref{eq:budget} requires five missing partners for
+every site of $B$. By Proposition~\ref{prop:census} we can
+use the single middle diagram below. We number positions
+within each group from one to six and number the five remaining
+times from one to five.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=-1mm,font=\scriptsize]
+\foreach \x/\n in {10/1,30/2,50/3,70/4,90/5}{
+ \node[inkblue] at (\x,0) {\bfseries \n};
+}
+\foreach \i in {1,...,6}{
+ \draw[ash!70,line width=.4pt] (0,6*\i)--(100,6*\i);
+ \node[anchor=east] at (-1,6*\i) {\i};
+}
+\foreach \x/\a/\b in {10/1/2,10/3/4,10/5/6,28/2/4,32/3/5,
+ 48/1/5,52/2/6,66/1/3,70/2/5,74/4/6,90/2/3,90/4/5}{
+ \draw[inkblue,line width=.7pt] (\x,6*\a)--(\x,6*\b);
+ \fill[inkblue] (\x,6*\a) circle[radius=.7mm];
+ \fill[inkblue] (\x,6*\b) circle[radius=.7mm];
+}
+\foreach \x/\a/\b in {30/1/6,50/3/4,90/1/6}{
+ \draw[clay,fill=white,line width=.8pt] (\x,6*\a) ++(-1.05,-1.05)
+       rectangle ++(2.1,2.1);
+ \draw[clay,fill=white,line width=.8pt] (\x,6*\b) ++(0,-1.3)
+       --++(1.2,2.3)--++(-2.4,0)--cycle;
+}
+\end{tikzpicture}
+\caption{The middle schedule for all 90 cases. Vertical lines join
+internal pairs. Open squares are positions available to compare
+with the lower group and open triangles with the upper group.
+The sole zero and the sole one from position three are
+both free at times three and five, on different wires.}
+\label{fig:middle}
+\end{figure}
+
+Put $E=\early$ and $H=\late$. Tracing the diagram gives
+\[
+\begin{array}{c|ccc}
+\text{initial position }j&1,2&3,4&5,6\\ \hline
+ U_j&E&H&H\\
+ V_j&H&H&E
+\end{array}
+\qquad
+\begin{array}{c|rrrrr}
+ T&\{2\}&\{3\}&\{5\}&E&H\\ \hline
+ p^*(T)&1&2&1&2&3 .
+\end{array}
+\]
+The second table is extracted from \eqref{eq:vector}.
+Consequently $|L_5|=|L_6|=3$ and
+$|R_5|=|R_6|=2$. For $j=1,2$ the sizes are interchanged.
+Both times on each of these routes must be used, since either
+single time has smaller capacity. This forces the external
+contacts at all six idle sites of the diagram. Specifically,
+the lower contacts occur on middle wires $1,3,1$ at times
+$2,3,5$. The upper contacts use $6,4,6$ at those times.
+
+\begin{lemma}\label{lem:partition}
+The sets $L_5,L_6$ partition $A$. For each $j=3,4$,
+the set $L_j$ has at most two elements.
+\end{lemma}
+\begin{proof}
+Use a single one in $A$, starting at a position $x$, and
+two zeroes in $B$, at positions $i,k$. All of $C$ is one.
+Whenever $x\in L_i\cap L_k$ the prefix fixes this word.
+The sorted output requires exactly one exchange from $A$
+to $B$. The zero that remains in $B$ must end at position
+one. Figure~\ref{fig:two} displays the two cases.
+
+First take $i=5$ and $k=6$. After time two the zeroes
+are at 3 and 6. No exchange with $A$ has yet been possible.
+At time three the comparison $(2,6)$ brings a zero to
+position two, even if the other zero leaves at this time.
+That zero on wire two stays there through $(2,5)$ and
+$(2,3)$ in the last two layers. It cannot leave through a
+comparison with $A$. This contradicts the required output.
+Thus $L_5$ and $L_6$ are disjoint. Their sizes sum to six.
+
+Now fix $j\in\{3,4\}$ and $x\in L_j$. Choose the unique
+$k\in\{5,6\}$ with $x\in L_k$. The zeroes starting at $j,k$
+occupy positions 3 and 5 after time two. At time three the
+zero on wire five moves to one. If the zero on wire three
+stays, then $(1,3)$ at time four sees two zeroes. An exchange
+at time five would leave a zero on wire two after $(2,3)$.
+So the exchange must occur at time three.
+
+The corresponding slot in $A$ is fixed by the network.
+We have shown that a single one from \emph{every} position
+of $L_j$ reaches that slot. No earlier exchange occurs in any
+of these experiments. Monotonicity of the internal schedule
+of $A$ now puts a one at that slot for every nonempty subset
+of $L_j$. Return to the test with just one zero in $B$, at
+$j$. It cannot meet $A$ before time three. It therefore removes
+a one at that time, and the remaining bits of $A$ finish
+sorted. This proves
+\[
+                  |L_j|\le p_Q(\{3\})\le2 .
+\]
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize]
+\foreach \x/\h in {0/Start,29/Time 1,58/Time 2,87/Time 3}{
+ \node[inkblue] at (\x+10,7) {\h};
+ \foreach \u in {1,...,6}{
+    \node[ash] at (\x+4*\u-4,2.8) {\u};
+    \foreach \v in {-2,-13}
+     \draw[ash,fill=white] (\x+4*\u-4,\v) circle[radius=1.23mm];
+ }
+}
+\foreach \x/\u/\v in {0/5/6,29/5/6,58/3/6,87/2/3}{
+ \fill[inkblue] (\x+4*\u-4,-2) circle[radius=1.25mm];
+ \fill[inkblue] (\x+4*\v-4,-2) circle[radius=1.25mm];
+}
+\foreach \x/\u/\v in {0/3/5,29/3/5,58/3/5,87/1/3}{
+ \fill[inkblue] (\x+4*\u-4,-13) circle[radius=1.25mm];
+ \fill[inkblue] (\x+4*\v-4,-13) circle[radius=1.25mm];
+}
+\foreach \x in {22,51,80}\foreach \y in {-2,-13}
+ \draw[->,ash] (\x,\y)--++(5,0);
+\draw[clay,line width=.7pt] (91,-2) circle[radius=2mm];
+\draw[->,clay,line width=.8pt] (95,-14.6)--(95,-18.2);
+\node[clay] at (95,-20.7) {must leave};
+\node[clay,anchor=west] at (86,-6.8) {zero stays at 2};
+\end{tikzpicture}
+\caption{The positions of the two zeroes (filled circles) in $B$.
+The columns show only the internal matchings. In the
+upper case a zero reaches wire two regardless of the exchange
+at time three. In the lower case wire three must lose its zero
+at that time. The arrow leaving the group marks that loss.}
+\label{fig:two}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:strict}]
+The middle diagram is invariant under reversal and complementation.
+Applying Lemma~\ref{lem:partition} from the other end gives
+$|R_j|\le2$ for $j=3,4$. Thus these two positions miss at
+most four partners each, contradicting \eqref{eq:budget}.
+Seven strict layers followed by five layers are impossible.
+Inserting idle layers before the last five covers every shorter
+strict prefix.
+
+For attainment use Figure~\ref{fig:thirteen}.
+Give the first six inputs colour zero, the next six colour
+one and the last six colour two. All 72 comparisons of the
+first eight layers go between groups, so the colours do not
+move and every such comparison is strict. The five remaining
+layers finish the sort on all binary inputs. The network uses 114 comparisons
+and has depth thirteen.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=-1mm,font=\scriptsize]
+% Gate endpoints are recorded as layer / first wire / second wire.
+\fill[tint!50] (0,0) rectangle (8.769,64.08);
+\fill[tint!50] (17.538,0) rectangle (26.308,64.08);
+\fill[tint!50] (35.077,0) rectangle (43.846,64.08);
+\fill[tint!50] (52.615,0) rectangle (61.385,64.08);
+\fill[tint!50] (70.154,0) rectangle (78.923,64.08);
+\fill[tint!50] (87.692,0) rectangle (96.462,64.08);
+\fill[tint!50] (105.231,0) rectangle (114,64.08);
+\draw[ash!68,line width=.28pt] (-.6,1.78) -- (114.6,1.78);\node[anchor=east,inner sep=0pt] at (-1.8,1.78) {1};
+\draw[ash!68,line width=.28pt] (-.6,5.34) -- (114.6,5.34);\node[anchor=east,inner sep=0pt] at (-1.8,5.34) {2};
+\draw[ash!68,line width=.28pt] (-.6,8.9) -- (114.6,8.9);\node[anchor=east,inner sep=0pt] at (-1.8,8.9) {3};
+\draw[ash!68,line width=.28pt] (-.6,12.46) -- (114.6,12.46);\node[anchor=east,inner sep=0pt] at (-1.8,12.46) {4};
+\draw[ash!68,line width=.28pt] (-.6,16.02) -- (114.6,16.02);\node[anchor=east,inner sep=0pt] at (-1.8,16.02) {5};
+\draw[ash!68,line width=.28pt] (-.6,19.58) -- (114.6,19.58);\node[anchor=east,inner sep=0pt] at (-1.8,19.58) {6};
+\draw[ash!68,line width=.28pt] (-.6,23.14) -- (114.6,23.14);\node[anchor=east,inner sep=0pt] at (-1.8,23.14) {7};
+\draw[ash!68,line width=.28pt] (-.6,26.7) -- (114.6,26.7);\node[anchor=east,inner sep=0pt] at (-1.8,26.7) {8};
+\draw[ash!68,line width=.28pt] (-.6,30.26) -- (114.6,30.26);\node[anchor=east,inner sep=0pt] at (-1.8,30.26) {9};
+\draw[ash!68,line width=.28pt] (-.6,33.82) -- (114.6,33.82);\node[anchor=east,inner sep=0pt] at (-1.8,33.82) {10};
+\draw[ash!68,line width=.28pt] (-.6,37.38) -- (114.6,37.38);\node[anchor=east,inner sep=0pt] at (-1.8,37.38) {11};
+\draw[ash!68,line width=.28pt] (-.6,40.94) -- (114.6,40.94);\node[anchor=east,inner sep=0pt] at (-1.8,40.94) {12};
+\draw[ash!68,line width=.28pt] (-.6,44.5) -- (114.6,44.5);\node[anchor=east,inner sep=0pt] at (-1.8,44.5) {13};
+\draw[ash!68,line width=.28pt] (-.6,48.06) -- (114.6,48.06);\node[anchor=east,inner sep=0pt] at (-1.8,48.06) {14};
+\draw[ash!68,line width=.28pt] (-.6,51.62) -- (114.6,51.62);\node[anchor=east,inner sep=0pt] at (-1.8,51.62) {15};
+\draw[ash!68,line width=.28pt] (-.6,55.18) -- (114.6,55.18);\node[anchor=east,inner sep=0pt] at (-1.8,55.18) {16};
+\draw[ash!68,line width=.28pt] (-.6,58.74) -- (114.6,58.74);\node[anchor=east,inner sep=0pt] at (-1.8,58.74) {17};
+\draw[ash!68,line width=.28pt] (-.6,62.3) -- (114.6,62.3);\node[anchor=east,inner sep=0pt] at (-1.8,62.3) {18};
+\draw[ash,densely dashed,line width=.34pt] (-.6,21.36)--(114.6,21.36);
+\draw[ash,densely dashed,line width=.34pt] (-.6,42.72)--(114.6,42.72);
+\node[inkblue] at (4.385,-2.3) {\bfseries 1};
+\draw[inkblue,line width=.57pt] (0.548,1.78)--(0.548,23.14);\fill[inkblue] (0.548,1.78) circle[radius=.51mm];\fill[inkblue] (0.548,23.14) circle[radius=.51mm]; % pair 1/1/7
+\draw[inkblue,line width=.57pt] (1.644,5.34)--(1.644,37.38);\fill[inkblue] (1.644,5.34) circle[radius=.51mm];\fill[inkblue] (1.644,37.38) circle[radius=.51mm]; % pair 1/2/11
+\draw[inkblue,line width=.57pt] (2.74,8.9)--(2.74,58.74);\fill[inkblue] (2.74,8.9) circle[radius=.51mm];\fill[inkblue] (2.74,58.74) circle[radius=.51mm]; % pair 1/3/17
+\draw[inkblue,line width=.57pt] (3.837,12.46)--(3.837,51.62);\fill[inkblue] (3.837,12.46) circle[radius=.51mm];\fill[inkblue] (3.837,51.62) circle[radius=.51mm]; % pair 1/4/15
+\draw[inkblue,line width=.57pt] (4.933,16.02)--(4.933,40.94);\fill[inkblue] (4.933,16.02) circle[radius=.51mm];\fill[inkblue] (4.933,40.94) circle[radius=.51mm]; % pair 1/5/12
+\draw[inkblue,line width=.57pt] (6.029,19.58)--(6.029,55.18);\fill[inkblue] (6.029,19.58) circle[radius=.51mm];\fill[inkblue] (6.029,55.18) circle[radius=.51mm]; % pair 1/6/16
+\draw[inkblue,line width=.57pt] (0.548,26.7)--(0.548,48.06);\fill[inkblue] (0.548,26.7) circle[radius=.51mm];\fill[inkblue] (0.548,48.06) circle[radius=.51mm]; % pair 1/8/14
+\draw[inkblue,line width=.57pt] (7.125,30.26)--(7.125,44.5);\fill[inkblue] (7.125,30.26) circle[radius=.51mm];\fill[inkblue] (7.125,44.5) circle[radius=.51mm]; % pair 1/9/13
+\draw[inkblue,line width=.57pt] (8.221,33.82)--(8.221,62.3);\fill[inkblue] (8.221,33.82) circle[radius=.51mm];\fill[inkblue] (8.221,62.3) circle[radius=.51mm]; % pair 1/10/18
+\node[inkblue] at (13.154,-2.3) {\bfseries 2};
+\draw[inkblue,line width=.57pt] (9.5,1.78)--(9.5,58.74);\fill[inkblue] (9.5,1.78) circle[radius=.51mm];\fill[inkblue] (9.5,58.74) circle[radius=.51mm]; % pair 2/1/17
+\draw[inkblue,line width=.57pt] (10.962,5.34)--(10.962,44.5);\fill[inkblue] (10.962,5.34) circle[radius=.51mm];\fill[inkblue] (10.962,44.5) circle[radius=.51mm]; % pair 2/2/13
+\draw[inkblue,line width=.57pt] (12.423,8.9)--(12.423,37.38);\fill[inkblue] (12.423,8.9) circle[radius=.51mm];\fill[inkblue] (12.423,37.38) circle[radius=.51mm]; % pair 2/3/11
+\draw[inkblue,line width=.57pt] (13.885,12.46)--(13.885,48.06);\fill[inkblue] (13.885,12.46) circle[radius=.51mm];\fill[inkblue] (13.885,48.06) circle[radius=.51mm]; % pair 2/4/14
+\draw[inkblue,line width=.57pt] (15.346,16.02)--(15.346,30.26);\fill[inkblue] (15.346,16.02) circle[radius=.51mm];\fill[inkblue] (15.346,30.26) circle[radius=.51mm]; % pair 2/5/9
+\draw[inkblue,line width=.57pt] (16.808,19.58)--(16.808,23.14);\fill[inkblue] (16.808,19.58) circle[radius=.51mm];\fill[inkblue] (16.808,23.14) circle[radius=.51mm]; % pair 2/6/7
+\draw[inkblue,line width=.57pt] (16.808,26.7)--(16.808,51.62);\fill[inkblue] (16.808,26.7) circle[radius=.51mm];\fill[inkblue] (16.808,51.62) circle[radius=.51mm]; % pair 2/8/15
+\draw[inkblue,line width=.57pt] (15.346,33.82)--(15.346,55.18);\fill[inkblue] (15.346,33.82) circle[radius=.51mm];\fill[inkblue] (15.346,55.18) circle[radius=.51mm]; % pair 2/10/16
+\draw[inkblue,line width=.57pt] (12.423,40.94)--(12.423,62.3);\fill[inkblue] (12.423,40.94) circle[radius=.51mm];\fill[inkblue] (12.423,62.3) circle[radius=.51mm]; % pair 2/12/18
+\node[inkblue] at (21.923,-2.3) {\bfseries 3};
+\draw[inkblue,line width=.57pt] (18.087,1.78)--(18.087,40.94);\fill[inkblue] (18.087,1.78) circle[radius=.51mm];\fill[inkblue] (18.087,40.94) circle[radius=.51mm]; % pair 3/1/12
+\draw[inkblue,line width=.57pt] (19.183,5.34)--(19.183,58.74);\fill[inkblue] (19.183,5.34) circle[radius=.51mm];\fill[inkblue] (19.183,58.74) circle[radius=.51mm]; % pair 3/2/17
+\draw[inkblue,line width=.57pt] (20.279,8.9)--(20.279,55.18);\fill[inkblue] (20.279,8.9) circle[radius=.51mm];\fill[inkblue] (20.279,55.18) circle[radius=.51mm]; % pair 3/3/16
+\draw[inkblue,line width=.57pt] (21.375,12.46)--(21.375,26.7);\fill[inkblue] (21.375,12.46) circle[radius=.51mm];\fill[inkblue] (21.375,26.7) circle[radius=.51mm]; % pair 3/4/8
+\draw[inkblue,line width=.57pt] (22.471,16.02)--(22.471,37.38);\fill[inkblue] (22.471,16.02) circle[radius=.51mm];\fill[inkblue] (22.471,37.38) circle[radius=.51mm]; % pair 3/5/11
+\draw[inkblue,line width=.57pt] (23.567,19.58)--(23.567,51.62);\fill[inkblue] (23.567,19.58) circle[radius=.51mm];\fill[inkblue] (23.567,51.62) circle[radius=.51mm]; % pair 3/6/15
+\draw[inkblue,line width=.57pt] (24.663,23.14)--(24.663,62.3);\fill[inkblue] (24.663,23.14) circle[radius=.51mm];\fill[inkblue] (24.663,62.3) circle[radius=.51mm]; % pair 3/7/18
+\draw[inkblue,line width=.57pt] (21.375,30.26)--(21.375,48.06);\fill[inkblue] (21.375,30.26) circle[radius=.51mm];\fill[inkblue] (21.375,48.06) circle[radius=.51mm]; % pair 3/9/14
+\draw[inkblue,line width=.57pt] (25.76,33.82)--(25.76,44.5);\fill[inkblue] (25.76,33.82) circle[radius=.51mm];\fill[inkblue] (25.76,44.5) circle[radius=.51mm]; % pair 3/10/13
+\node[inkblue] at (30.692,-2.3) {\bfseries 4};
+\draw[inkblue,line width=.57pt] (27.038,1.78)--(27.038,48.06);\fill[inkblue] (27.038,1.78) circle[radius=.51mm];\fill[inkblue] (27.038,48.06) circle[radius=.51mm]; % pair 4/1/14
+\draw[inkblue,line width=.57pt] (28.5,5.34)--(28.5,51.62);\fill[inkblue] (28.5,5.34) circle[radius=.51mm];\fill[inkblue] (28.5,51.62) circle[radius=.51mm]; % pair 4/2/15
+\draw[inkblue,line width=.57pt] (29.962,8.9)--(29.962,62.3);\fill[inkblue] (29.962,8.9) circle[radius=.51mm];\fill[inkblue] (29.962,62.3) circle[radius=.51mm]; % pair 4/3/18
+\draw[inkblue,line width=.57pt] (31.423,12.46)--(31.423,30.26);\fill[inkblue] (31.423,12.46) circle[radius=.51mm];\fill[inkblue] (31.423,30.26) circle[radius=.51mm]; % pair 4/4/9
+\draw[inkblue,line width=.57pt] (32.885,16.02)--(32.885,23.14);\fill[inkblue] (32.885,16.02) circle[radius=.51mm];\fill[inkblue] (32.885,23.14) circle[radius=.51mm]; % pair 4/5/7
+\draw[inkblue,line width=.57pt] (34.346,19.58)--(34.346,37.38);\fill[inkblue] (34.346,19.58) circle[radius=.51mm];\fill[inkblue] (34.346,37.38) circle[radius=.51mm]; % pair 4/6/11
+\draw[inkblue,line width=.57pt] (32.885,26.7)--(32.885,44.5);\fill[inkblue] (32.885,26.7) circle[radius=.51mm];\fill[inkblue] (32.885,44.5) circle[radius=.51mm]; % pair 4/8/13
+\draw[inkblue,line width=.57pt] (31.423,33.82)--(31.423,58.74);\fill[inkblue] (31.423,33.82) circle[radius=.51mm];\fill[inkblue] (31.423,58.74) circle[radius=.51mm]; % pair 4/10/17
+\draw[inkblue,line width=.57pt] (34.346,40.94)--(34.346,55.18);\fill[inkblue] (34.346,40.94) circle[radius=.51mm];\fill[inkblue] (34.346,55.18) circle[radius=.51mm]; % pair 4/12/16
+\node[inkblue] at (39.462,-2.3) {\bfseries 5};
+\draw[inkblue,line width=.57pt] (35.703,1.78)--(35.703,33.82);\fill[inkblue] (35.703,1.78) circle[radius=.51mm];\fill[inkblue] (35.703,33.82) circle[radius=.51mm]; % pair 5/1/10
+\draw[inkblue,line width=.57pt] (36.956,5.34)--(36.956,30.26);\fill[inkblue] (36.956,5.34) circle[radius=.51mm];\fill[inkblue] (36.956,30.26) circle[radius=.51mm]; % pair 5/2/9
+\draw[inkblue,line width=.57pt] (38.209,8.9)--(38.209,44.5);\fill[inkblue] (38.209,8.9) circle[radius=.51mm];\fill[inkblue] (38.209,44.5) circle[radius=.51mm]; % pair 5/3/13
+\draw[inkblue,line width=.57pt] (39.462,12.46)--(39.462,55.18);\fill[inkblue] (39.462,12.46) circle[radius=.51mm];\fill[inkblue] (39.462,55.18) circle[radius=.51mm]; % pair 5/4/16
+\draw[inkblue,line width=.57pt] (40.714,16.02)--(40.714,51.62);\fill[inkblue] (40.714,16.02) circle[radius=.51mm];\fill[inkblue] (40.714,51.62) circle[radius=.51mm]; % pair 5/5/15
+\draw[inkblue,line width=.57pt] (41.967,19.58)--(41.967,26.7);\fill[inkblue] (41.967,19.58) circle[radius=.51mm];\fill[inkblue] (41.967,26.7) circle[radius=.51mm]; % pair 5/6/8
+\draw[inkblue,line width=.57pt] (43.22,23.14)--(43.22,48.06);\fill[inkblue] (43.22,23.14) circle[radius=.51mm];\fill[inkblue] (43.22,48.06) circle[radius=.51mm]; % pair 5/7/14
+\draw[inkblue,line width=.57pt] (35.703,37.38)--(35.703,62.3);\fill[inkblue] (35.703,37.38) circle[radius=.51mm];\fill[inkblue] (35.703,62.3) circle[radius=.51mm]; % pair 5/11/18
+\draw[inkblue,line width=.57pt] (36.956,40.94)--(36.956,58.74);\fill[inkblue] (36.956,40.94) circle[radius=.51mm];\fill[inkblue] (36.956,58.74) circle[radius=.51mm]; % pair 5/12/17
+\node[inkblue] at (48.231,-2.3) {\bfseries 6};
+\draw[inkblue,line width=.57pt] (44.577,1.78)--(44.577,30.26);\fill[inkblue] (44.577,1.78) circle[radius=.51mm];\fill[inkblue] (44.577,30.26) circle[radius=.51mm]; % pair 6/1/9
+\draw[inkblue,line width=.57pt] (46.038,5.34)--(46.038,55.18);\fill[inkblue] (46.038,5.34) circle[radius=.51mm];\fill[inkblue] (46.038,55.18) circle[radius=.51mm]; % pair 6/2/16
+\draw[inkblue,line width=.57pt] (47.5,8.9)--(47.5,51.62);\fill[inkblue] (47.5,8.9) circle[radius=.51mm];\fill[inkblue] (47.5,51.62) circle[radius=.51mm]; % pair 6/3/15
+\draw[inkblue,line width=.57pt] (48.962,12.46)--(48.962,23.14);\fill[inkblue] (48.962,12.46) circle[radius=.51mm];\fill[inkblue] (48.962,23.14) circle[radius=.51mm]; % pair 6/4/7
+\draw[inkblue,line width=.57pt] (50.423,16.02)--(50.423,62.3);\fill[inkblue] (50.423,16.02) circle[radius=.51mm];\fill[inkblue] (50.423,62.3) circle[radius=.51mm]; % pair 6/5/18
+\draw[inkblue,line width=.57pt] (51.885,19.58)--(51.885,33.82);\fill[inkblue] (51.885,19.58) circle[radius=.51mm];\fill[inkblue] (51.885,33.82) circle[radius=.51mm]; % pair 6/6/10
+\draw[inkblue,line width=.57pt] (48.962,26.7)--(48.962,58.74);\fill[inkblue] (48.962,26.7) circle[radius=.51mm];\fill[inkblue] (48.962,58.74) circle[radius=.51mm]; % pair 6/8/17
+\draw[inkblue,line width=.57pt] (44.577,37.38)--(44.577,48.06);\fill[inkblue] (44.577,37.38) circle[radius=.51mm];\fill[inkblue] (44.577,48.06) circle[radius=.51mm]; % pair 6/11/14
+\draw[inkblue,line width=.57pt] (51.885,40.94)--(51.885,44.5);\fill[inkblue] (51.885,40.94) circle[radius=.51mm];\fill[inkblue] (51.885,44.5) circle[radius=.51mm]; % pair 6/12/13
+\node[inkblue] at (57,-2.3) {\bfseries 7};
+\draw[inkblue,line width=.57pt] (53.242,1.78)--(53.242,55.18);\fill[inkblue] (53.242,1.78) circle[radius=.51mm];\fill[inkblue] (53.242,55.18) circle[radius=.51mm]; % pair 7/1/16
+\draw[inkblue,line width=.57pt] (54.495,5.34)--(54.495,26.7);\fill[inkblue] (54.495,5.34) circle[radius=.51mm];\fill[inkblue] (54.495,26.7) circle[radius=.51mm]; % pair 7/2/8
+\draw[inkblue,line width=.57pt] (55.747,8.9)--(55.747,33.82);\fill[inkblue] (55.747,8.9) circle[radius=.51mm];\fill[inkblue] (55.747,33.82) circle[radius=.51mm]; % pair 7/3/10
+\draw[inkblue,line width=.57pt] (57,12.46)--(57,40.94);\fill[inkblue] (57,12.46) circle[radius=.51mm];\fill[inkblue] (57,40.94) circle[radius=.51mm]; % pair 7/4/12
+\draw[inkblue,line width=.57pt] (58.253,16.02)--(58.253,48.06);\fill[inkblue] (58.253,16.02) circle[radius=.51mm];\fill[inkblue] (58.253,48.06) circle[radius=.51mm]; % pair 7/5/14
+\draw[inkblue,line width=.57pt] (59.505,19.58)--(59.505,62.3);\fill[inkblue] (59.505,19.58) circle[radius=.51mm];\fill[inkblue] (59.505,62.3) circle[radius=.51mm]; % pair 7/6/18
+\draw[inkblue,line width=.57pt] (60.758,23.14)--(60.758,44.5);\fill[inkblue] (60.758,23.14) circle[radius=.51mm];\fill[inkblue] (60.758,44.5) circle[radius=.51mm]; % pair 7/7/13
+\draw[inkblue,line width=.57pt] (54.495,30.26)--(54.495,51.62);\fill[inkblue] (54.495,30.26) circle[radius=.51mm];\fill[inkblue] (54.495,51.62) circle[radius=.51mm]; % pair 7/9/15
+\draw[inkblue,line width=.57pt] (55.747,37.38)--(55.747,58.74);\fill[inkblue] (55.747,37.38) circle[radius=.51mm];\fill[inkblue] (55.747,58.74) circle[radius=.51mm]; % pair 7/11/17
+\node[inkblue] at (65.769,-2.3) {\bfseries 8};
+\draw[inkblue,line width=.57pt] (62.011,1.78)--(62.011,62.3);\fill[inkblue] (62.011,1.78) circle[radius=.51mm];\fill[inkblue] (62.011,62.3) circle[radius=.51mm]; % pair 8/1/18
+\draw[inkblue,line width=.57pt] (63.264,5.34)--(63.264,40.94);\fill[inkblue] (63.264,5.34) circle[radius=.51mm];\fill[inkblue] (63.264,40.94) circle[radius=.51mm]; % pair 8/2/12
+\draw[inkblue,line width=.57pt] (64.516,8.9)--(64.516,26.7);\fill[inkblue] (64.516,8.9) circle[radius=.51mm];\fill[inkblue] (64.516,26.7) circle[radius=.51mm]; % pair 8/3/8
+\draw[inkblue,line width=.57pt] (65.769,12.46)--(65.769,48.06);\fill[inkblue] (65.769,12.46) circle[radius=.51mm];\fill[inkblue] (65.769,48.06) circle[radius=.51mm]; % pair 8/4/14
+\draw[inkblue,line width=.57pt] (67.022,16.02)--(67.022,33.82);\fill[inkblue] (67.022,16.02) circle[radius=.51mm];\fill[inkblue] (67.022,33.82) circle[radius=.51mm]; % pair 8/5/10
+\draw[inkblue,line width=.57pt] (68.275,19.58)--(68.275,44.5);\fill[inkblue] (68.275,19.58) circle[radius=.51mm];\fill[inkblue] (68.275,44.5) circle[radius=.51mm]; % pair 8/6/13
+\draw[inkblue,line width=.57pt] (69.527,23.14)--(69.527,55.18);\fill[inkblue] (69.527,23.14) circle[radius=.51mm];\fill[inkblue] (69.527,55.18) circle[radius=.51mm]; % pair 8/7/16
+\draw[inkblue,line width=.57pt] (64.516,30.26)--(64.516,58.74);\fill[inkblue] (64.516,30.26) circle[radius=.51mm];\fill[inkblue] (64.516,58.74) circle[radius=.51mm]; % pair 8/9/17
+\draw[inkblue,line width=.57pt] (67.022,37.38)--(67.022,51.62);\fill[inkblue] (67.022,37.38) circle[radius=.51mm];\fill[inkblue] (67.022,51.62) circle[radius=.51mm]; % pair 8/11/15
+\node[inkblue] at (74.538,-2.3) {\bfseries 9};
+\draw[inkblue,line width=.57pt] (74.538,1.78)--(74.538,5.34);\fill[inkblue] (74.538,1.78) circle[radius=.51mm];\fill[inkblue] (74.538,5.34) circle[radius=.51mm]; % pair 9/1/2
+\draw[inkblue,line width=.57pt] (74.538,8.9)--(74.538,12.46);\fill[inkblue] (74.538,8.9) circle[radius=.51mm];\fill[inkblue] (74.538,12.46) circle[radius=.51mm]; % pair 9/3/4
+\draw[inkblue,line width=.57pt] (74.538,16.02)--(74.538,19.58);\fill[inkblue] (74.538,16.02) circle[radius=.51mm];\fill[inkblue] (74.538,19.58) circle[radius=.51mm]; % pair 9/5/6
+\draw[inkblue,line width=.57pt] (74.538,23.14)--(74.538,26.7);\fill[inkblue] (74.538,23.14) circle[radius=.51mm];\fill[inkblue] (74.538,26.7) circle[radius=.51mm]; % pair 9/7/8
+\draw[inkblue,line width=.57pt] (74.538,30.26)--(74.538,33.82);\fill[inkblue] (74.538,30.26) circle[radius=.51mm];\fill[inkblue] (74.538,33.82) circle[radius=.51mm]; % pair 9/9/10
+\draw[inkblue,line width=.57pt] (74.538,37.38)--(74.538,40.94);\fill[inkblue] (74.538,37.38) circle[radius=.51mm];\fill[inkblue] (74.538,40.94) circle[radius=.51mm]; % pair 9/11/12
+\draw[inkblue,line width=.57pt] (74.538,44.5)--(74.538,48.06);\fill[inkblue] (74.538,44.5) circle[radius=.51mm];\fill[inkblue] (74.538,48.06) circle[radius=.51mm]; % pair 9/13/14
+\draw[inkblue,line width=.57pt] (74.538,51.62)--(74.538,55.18);\fill[inkblue] (74.538,51.62) circle[radius=.51mm];\fill[inkblue] (74.538,55.18) circle[radius=.51mm]; % pair 9/15/16
+\draw[inkblue,line width=.57pt] (74.538,58.74)--(74.538,62.3);\fill[inkblue] (74.538,58.74) circle[radius=.51mm];\fill[inkblue] (74.538,62.3) circle[radius=.51mm]; % pair 9/17/18
+\node[inkblue] at (83.308,-2.3) {\bfseries 10};
+\draw[clay,line width=.86pt] (81.448,5.34)--(81.448,23.14);\fill[clay] (81.448,5.34) ++(-.53,-.53) rectangle ++(1.06,1.06);\fill[clay] (81.448,23.14) ++(-.53,-.53) rectangle ++(1.06,1.06); % pair 10/2/7
+\draw[inkblue,line width=.57pt] (83.308,8.9)--(83.308,16.02);\fill[inkblue] (83.308,8.9) circle[radius=.51mm];\fill[inkblue] (83.308,16.02) circle[radius=.51mm]; % pair 10/3/5
+\draw[inkblue,line width=.57pt] (85.168,12.46)--(85.168,19.58);\fill[inkblue] (85.168,12.46) circle[radius=.51mm];\fill[inkblue] (85.168,19.58) circle[radius=.51mm]; % pair 10/4/6
+\draw[inkblue,line width=.57pt] (81.448,26.7)--(81.448,33.82);\fill[inkblue] (81.448,26.7) circle[radius=.51mm];\fill[inkblue] (81.448,33.82) circle[radius=.51mm]; % pair 10/8/10
+\draw[inkblue,line width=.57pt] (83.308,30.26)--(83.308,37.38);\fill[inkblue] (83.308,30.26) circle[radius=.51mm];\fill[inkblue] (83.308,37.38) circle[radius=.51mm]; % pair 10/9/11
+\draw[clay,line width=.86pt] (81.448,40.94)--(81.448,44.5);\fill[clay] (81.448,40.94) ++(-.53,-.53) rectangle ++(1.06,1.06);\fill[clay] (81.448,44.5) ++(-.53,-.53) rectangle ++(1.06,1.06); % pair 10/12/13
+\draw[inkblue,line width=.57pt] (81.448,48.06)--(81.448,55.18);\fill[inkblue] (81.448,48.06) circle[radius=.51mm];\fill[inkblue] (81.448,55.18) circle[radius=.51mm]; % pair 10/14/16
+\draw[inkblue,line width=.57pt] (83.308,51.62)--(83.308,58.74);\fill[inkblue] (83.308,51.62) circle[radius=.51mm];\fill[inkblue] (83.308,58.74) circle[radius=.51mm]; % pair 10/15/17
+\node[inkblue] at (92.077,-2.3) {\bfseries 11};
+\draw[inkblue,line width=.57pt] (90.217,1.78)--(90.217,16.02);\fill[inkblue] (90.217,1.78) circle[radius=.51mm];\fill[inkblue] (90.217,16.02) circle[radius=.51mm]; % pair 11/1/5
+\draw[inkblue,line width=.57pt] (92.077,5.34)--(92.077,12.46);\fill[inkblue] (92.077,5.34) circle[radius=.51mm];\fill[inkblue] (92.077,12.46) circle[radius=.51mm]; % pair 11/2/4
+\draw[clay,line width=.86pt] (90.217,19.58)--(90.217,30.26);\fill[clay] (90.217,19.58) ++(-.53,-.53) rectangle ++(1.06,1.06);\fill[clay] (90.217,30.26) ++(-.53,-.53) rectangle ++(1.06,1.06); % pair 11/6/9
+\draw[inkblue,line width=.57pt] (92.077,23.14)--(92.077,37.38);\fill[inkblue] (92.077,23.14) circle[radius=.51mm];\fill[inkblue] (92.077,37.38) circle[radius=.51mm]; % pair 11/7/11
+\draw[inkblue,line width=.57pt] (93.937,26.7)--(93.937,40.94);\fill[inkblue] (93.937,26.7) circle[radius=.51mm];\fill[inkblue] (93.937,40.94) circle[radius=.51mm]; % pair 11/8/12
+\draw[clay,line width=.86pt] (90.217,33.82)--(90.217,51.62);\fill[clay] (90.217,33.82) ++(-.53,-.53) rectangle ++(1.06,1.06);\fill[clay] (90.217,51.62) ++(-.53,-.53) rectangle ++(1.06,1.06); % pair 11/10/15
+\draw[inkblue,line width=.57pt] (92.077,44.5)--(92.077,58.74);\fill[inkblue] (92.077,44.5) circle[radius=.51mm];\fill[inkblue] (92.077,58.74) circle[radius=.51mm]; % pair 11/13/17
+\draw[inkblue,line width=.57pt] (93.937,48.06)--(93.937,62.3);\fill[inkblue] (93.937,48.06) circle[radius=.51mm];\fill[inkblue] (93.937,62.3) circle[radius=.51mm]; % pair 11/14/18
+\node[inkblue] at (100.846,-2.3) {\bfseries 12};
+\draw[inkblue,line width=.57pt] (99.916,1.78)--(99.916,8.9);\fill[inkblue] (99.916,1.78) circle[radius=.51mm];\fill[inkblue] (99.916,8.9) circle[radius=.51mm]; % pair 12/1/3
+\draw[inkblue,line width=.57pt] (101.776,5.34)--(101.776,16.02);\fill[inkblue] (101.776,5.34) circle[radius=.51mm];\fill[inkblue] (101.776,16.02) circle[radius=.51mm]; % pair 12/2/5
+\draw[inkblue,line width=.57pt] (99.916,12.46)--(99.916,19.58);\fill[inkblue] (99.916,12.46) circle[radius=.51mm];\fill[inkblue] (99.916,19.58) circle[radius=.51mm]; % pair 12/4/6
+\draw[inkblue,line width=.57pt] (99.916,23.14)--(99.916,30.26);\fill[inkblue] (99.916,23.14) circle[radius=.51mm];\fill[inkblue] (99.916,30.26) circle[radius=.51mm]; % pair 12/7/9
+\draw[inkblue,line width=.57pt] (101.776,26.7)--(101.776,37.38);\fill[inkblue] (101.776,26.7) circle[radius=.51mm];\fill[inkblue] (101.776,37.38) circle[radius=.51mm]; % pair 12/8/11
+\draw[inkblue,line width=.57pt] (99.916,33.82)--(99.916,40.94);\fill[inkblue] (99.916,33.82) circle[radius=.51mm];\fill[inkblue] (99.916,40.94) circle[radius=.51mm]; % pair 12/10/12
+\draw[inkblue,line width=.57pt] (99.916,44.5)--(99.916,51.62);\fill[inkblue] (99.916,44.5) circle[radius=.51mm];\fill[inkblue] (99.916,51.62) circle[radius=.51mm]; % pair 12/13/15
+\draw[inkblue,line width=.57pt] (101.776,48.06)--(101.776,58.74);\fill[inkblue] (101.776,48.06) circle[radius=.51mm];\fill[inkblue] (101.776,58.74) circle[radius=.51mm]; % pair 12/14/17
+\draw[inkblue,line width=.57pt] (99.916,55.18)--(99.916,62.3);\fill[inkblue] (99.916,55.18) circle[radius=.51mm];\fill[inkblue] (99.916,62.3) circle[radius=.51mm]; % pair 12/16/18
+\node[inkblue] at (109.615,-2.3) {\bfseries 13};
+\draw[inkblue,line width=.57pt] (109.615,5.34)--(109.615,8.9);\fill[inkblue] (109.615,5.34) circle[radius=.51mm];\fill[inkblue] (109.615,8.9) circle[radius=.51mm]; % pair 13/2/3
+\draw[inkblue,line width=.57pt] (109.615,12.46)--(109.615,16.02);\fill[inkblue] (109.615,12.46) circle[radius=.51mm];\fill[inkblue] (109.615,16.02) circle[radius=.51mm]; % pair 13/4/5
+\draw[clay,line width=.86pt] (109.615,19.58)--(109.615,23.14);\fill[clay] (109.615,19.58) ++(-.53,-.53) rectangle ++(1.06,1.06);\fill[clay] (109.615,23.14) ++(-.53,-.53) rectangle ++(1.06,1.06); % pair 13/6/7
+\draw[inkblue,line width=.57pt] (109.615,26.7)--(109.615,30.26);\fill[inkblue] (109.615,26.7) circle[radius=.51mm];\fill[inkblue] (109.615,30.26) circle[radius=.51mm]; % pair 13/8/9
+\draw[inkblue,line width=.57pt] (109.615,33.82)--(109.615,37.38);\fill[inkblue] (109.615,33.82) circle[radius=.51mm];\fill[inkblue] (109.615,37.38) circle[radius=.51mm]; % pair 13/10/11
+\draw[clay,line width=.86pt] (109.615,40.94)--(109.615,44.5);\fill[clay] (109.615,40.94) ++(-.53,-.53) rectangle ++(1.06,1.06);\fill[clay] (109.615,44.5) ++(-.53,-.53) rectangle ++(1.06,1.06); % pair 13/12/13
+\draw[inkblue,line width=.57pt] (109.615,48.06)--(109.615,51.62);\fill[inkblue] (109.615,48.06) circle[radius=.51mm];\fill[inkblue] (109.615,51.62) circle[radius=.51mm]; % pair 13/14/15
+\draw[inkblue,line width=.57pt] (109.615,55.18)--(109.615,58.74);\fill[inkblue] (109.615,55.18) circle[radius=.51mm];\fill[inkblue] (109.615,58.74) circle[radius=.51mm]; % pair 13/16/17
+\end{tikzpicture}
+\caption{A sorter with eight strict layers. Squares mark
+the six comparisons between groups in the final five layers.
+Every gate is listed in \texttt{strict.txt}. After layer
+eight there are 271 distinct binary words, followed by
+128, 77, 48, 27 and 19.}
+\label{fig:thirteen}
+\end{figure}
+
+\subsection{What the colour test adds}
+A useful earlier obstruction counts the inputs that can be
+kept independent by fixing all others low or high. Propagate
+each such input as a star between zero and one. Two stars
+must never meet. With a perfect first matching a ten-layer
+sorter can route at most eight stars through three layers and
+at most seven through four \cite{routing}. At most six can
+survive through five since seven inputs cannot be sorted
+in five layers.
+
+Consider the following five matchings. Read each line
+from left to right as a list of wire pairs.
+\begin{center}
+\small\ttfamily
+\begin{tabular}{@{}r@{\quad}lllllllll@{}}
+1&1-18&2-15&3-7&4-9&5-14&6-11&8-16&10-17&12-13\\
+2&1-9&2-16&3-8&4-10&5-13&6-18&7-15&11-14&12-17\\
+3&1-16&2-9&3-12&4-11&5-15&6-14&7-17&8-18&10-13\\
+4&1-7&2-10&3-18&4-13&5-16&6-8&9-15&11-17&12-14\\
+5&1-8&2-11&3-14&4-12&5-7&6-13&9-18&10-16&15-17\\
+\end{tabular}
+\end{center}
+There are 45 distinct pairs. The colour word
+$\texttt{000000211121211222}$, read from wire one,
+has just one equal comparison, $(15,17)$ in the last row.
+No colouring makes all five rows strict. For this last assertion,
+the first row need only be tested on the three increasing
+colour pairs independently at each of nine comparisons.
+Swapping an initial pair does not change its output.
+
+The maximum numbers of independent stars after these rows
+are $9,9,8,7,6$. To check the counts enumerate the first-pair
+outputs $00,0*,01,*1,11$, then compare according to
+$0<*<1$ and discard any meeting of two stars. It suffices to
+try counts from nine down through six, stopping when the
+fifth layer is reached successfully. The example passes the
+stated independent-input restrictions and still fails
+Theorem~\ref{thm:ten}.
+
+\section{Verification and scope}\label{sec:replay}
+
+All calculations are reproducible from revision
+\texttt{a102d857}. Extract the
+\href{https://github.com/nazeeh111/open-mathematics/raw/a102d85710185be98a7a51837648a451cc1f94e1/problems/42-ten-layers/blocks-replay.zip}{offline archive}
+and run
+\begin{center}
+\texttt{python3 -B blocks/replay.py}
+\end{center}
+at its root, with Python 3.10 or later and a C++17 compiler
+supporting the bit-count builtins of Clang or GCC. The default
+run repeats every calculation. The optional local checkpoint
+described in the archive is only for resuming an interrupted
+run on a trusted machine.
+
+\begin{table}[ht]
+\centering
+\caption{Constructions in the archive. Every row is tested
+for disjoint comparisons and sorted output on the original wires.}
+\label{tab:check}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+File & Wires & Layers & Pairs & Inputs\\
+\midrule
+\texttt{blocks/twelve.txt} & 12&8&41&4096\\
+\texttt{networks/merge18.txt} & 18&11&83&262144\\
+\texttt{blocks/eighteen.txt} & 18&11&85&262144\\
+\texttt{blocks/strict.txt} & 18&13&114&262144\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Verification of exclusions}
+The merger calculation begins with the availability tests
+of Lemma~\ref{lem:ready}. The programs \texttt{merger.py} and
+\texttt{contacts.py} independently recover the schedules in
+Table~\ref{tab:early}. The file \texttt{certificate.json}
+identifies every surviving schedule by its lengths and two
+mate strings. In each string a letter names a wire, starting
+with A for wire one. A wire naming itself is idle. The entry
+also records the number of input words, the number of contexts,
+the record counts at all rounds and the first contradiction.
+
+For each list test \texttt{cover.cpp} uses a verified local
+sort to generate the input words. The Python computation forms
+the product of the lists directly and uses \texttt{support.py}.
+The implementations agree on the deletion counts and reasons
+for rejection for all eight triples, all 248 early schedules
+and the single pair on seven wires. Neither a solver timeout
+nor a surviving collection is counted as an exclusion.
+
+The two calculations of Proposition~\ref{prop:census} also
+work in opposite directions. The program \texttt{routes.py}
+intersects sets of possible ending pairs and simulates the
+removal rule forwards, with a bit for each input. It checks
+the two-zero argument directly in all 90 cases, for both
+directions, by trying each time at which one exceptional bit
+could leave.
+
+The program \texttt{routes.cpp} enumerates internal schedules
+by taking inverse images of the sorted chain through the last
+one or two layers. Only inclusion-maximal inverse images are
+needed to test whether the current image fits. The traversal
+still tries all matchings at each step that passes the test.
+A slot on an idle site has a set $H$ of words reaching it with
+a one and a subset $G$ that finish correctly if that one is
+removed. If later slots succeed on $Y$, prepending this slot
+gives $G\cup(Y\setminus H)$. This holds because the first
+possible removal is compulsory. The program computes $H,G$
+one word at a time. It checks the relabelling to
+Figure~\ref{fig:middle} separately for every exceptional schedule.
+Both programs must reproduce \texttt{profiles.txt}, including
+all maximal vectors with their multiplicities and all three
+histograms.
+
+\subsection{The open case}
+The restrictions do not give a classification of possible
+ten-layer networks. For instance an early comparison may
+combine partly sorted blocks, and every colouring may already
+have several equal comparisons. Thus \eqref{eq:open} remains the
+unrestricted conclusion. There is no assumption
+that the known seventeen-wire networks exhaust the possibilities.
+
+\section*{Acknowledgments}
+The two-list construction and the earlier five-layer method
+were used as starting points. Dobbelaere's tables provided
+reference networks. The proofs, searches, implementations
+and manuscript were developed with AI assistance.
+Checks by separate implementations concern the finite calculations
+specified above.
+
+\begin{thebibliography}{14}
+\bibitem{prior}
+N.~Abdul-Hadi, \emph{Two-layer filters and endpoint projections
+in the search for shallow sorting networks}, manuscript, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/f38b6f9518d238fa280ec1c8575ef08add473d28/problems/42-ten-layers/paper.pdf}{Text}.
+
+\bibitem{routing}
+N.~Abdul-Hadi, \emph{Independent inputs in the first four layers
+of a sorting network}, manuscript, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/636d4ec90527623284ea03d64179553b841bf0f9/problems/42-ten-layers/routing/paper.pdf}{Text}.
+
+\bibitem{five}
+N.~Abdul-Hadi, \emph{Testing and completing the last layers of
+a sorting network}, manuscript, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/7ec058225090e14434e8f5dac0d7f11816c39e73/problems/42-ten-layers/five/paper.pdf}{Text}.
+
+\bibitem{bb}
+S.~W. Al-Haj Baddar and K.~E. Batcher,
+\emph{An 11-step sorting network for 18 elements},
+Parallel Process. Lett. \textbf{19} (2009), 97--103.
+\href{https://doi.org/10.1142/S0129626409000092}{doi:10.1142/S0129626409000092}.
+
+\bibitem{bz}
+D.~Bundala and J.~Z\'avodn\'y, \emph{Optimal sorting networks},
+\href{https://arxiv.org/abs/1310.6271}{arXiv:1310.6271}, 2013.
+
+\bibitem{bcz}
+D.~Bundala, M.~Codish, L.~Cruz-Filipe, P.~Schneider-Kamp and
+J.~Z\'avodn\'y, \emph{Optimal-depth sorting networks},
+\href{https://doi.org/10.1016/j.jcss.2016.09.004}{J. Comput. System Sci. \textbf{84} (2017), 185--204}.
+\href{https://arxiv.org/abs/1412.5302}{arXiv:1412.5302}.
+
+\bibitem{ccems}
+M.~Codish, L.~Cruz-Filipe, T.~Ehlers, M.~M\"uller and
+P.~Schneider-Kamp, \emph{Sorting networks: To the end and back
+again}, \href{https://doi.org/10.1016/j.jcss.2016.04.004}{J. Comput. System Sci. \textbf{104} (2019), 184--201}.
+\href{https://arxiv.org/abs/1507.01428}{arXiv:1507.01428}.
+
+\bibitem{dobb}
+B.~Dobbelaere, \emph{Smallest and fastest sorting networks for
+a given number of inputs},
+\href{https://bertdobbelaere.github.io/sorting_networks.html\#N18L77D12}{\texttt{N18L77D12}}
+and
+\href{https://bertdobbelaere.github.io/sorting_networks.html\#N18L78D11}{\texttt{N18L78D11}},
+accessed 28 December 2026.
+
+\bibitem{em}
+T.~Ehlers and M.~M\"uller, \emph{New bounds on optimal sorting
+networks}, Evolving Computability, Lecture Notes in Comput.
+Sci. \textbf{9136}, Springer, 2015,
+\href{https://doi.org/10.1007/978-3-319-20028-6_17}{167--176}.
+\href{https://arxiv.org/abs/1501.06946}{arXiv:1501.06946}.
+
+\bibitem{jukna}
+S.~Jukna, \emph{Boolean Function Complexity: Advances and
+Frontiers}, \href{https://web.vu.lt/mif/s.jukna/boolean/bool-V7.pdf}{author's draft},
+Theorem~6.53, p.~192.
+
+\bibitem{jung}
+H.~C. Jung, \emph{Depth and size bounds for fixed prefixes
+of 18-input sorting networks}, version 1.0.2, 2026.
+\href{https://www.transoperability.com/research/086/}{Public abstract},
+\href{https://doi.org/10.5281/zenodo.24982901}{doi:10.5281/zenodo.24982901}.
+
+\bibitem{knuth}
+D.~E. Knuth, \emph{The Art of Computer Programming, Vol.~3,
+Sorting and Searching}, second edition, Addison-Wesley, 1998,
+Section~5.3.4.
+
+\bibitem{levi}
+T.~Levi and A.~Litman, \emph{Accelerating certain outputs of
+merging and sorting networks},
+\href{https://doi.org/10.1016/j.tcs.2009.04.024}{Theoret. Comput.
+Sci. \textbf{410} (2009), 3725--3732}.
+
+\bibitem{leaps}
+D.~Munro, \emph{Fastest sorting network $D(18)$}, Leaps in Bounds.
+\href{https://leapsinbounds.org/constants/sorting-network-depth-18/}{Record},
+accessed 28 December 2026.
+\end{thebibliography}
+\end{document}
