@@ -1,7 +1,35 @@
+% No external graphics or shell escape are required.
+\newcommand{\DoNotLoadEpstopdf}{}
 \documentclass[11pt,reqno]{amsart}
 \usepackage{amsmath,amssymb}
 \usepackage[final,hidelinks]{hyperref}
 \usepackage{microtype}
+% All drawings use native PDF paths and typeset labels.
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{RGB}{28,48,66}
+\definecolor{accent}{RGB}{7,88,109}
+\definecolor{warm}{RGB}{149,63,26}
+\definecolor{soft}{RGB}{229,241,244}
+\definecolor{rulegray}{RGB}{139,154,164}
+\tikzset{
+  proof diagram/.style={x=1pt,y=1pt,line cap=round,line join=round,
+    draw=ink, text=ink, line width=.6pt,
+    every node/.style={font=\small,inner sep=1.5pt,outer sep=0pt}},
+  fhead/.style={font=\sffamily\small\bfseries},
+  ftext/.style={font=\sffamily\small},
+  fnote/.style={font=\sffamily\footnotesize},
+  flow/.style={-{Stealth[length=4.6pt,width=4pt]},line width=.8pt},
+  linkline/.style={line width=.7pt,draw=ink},
+  faint/.style={draw=rulegray,line width=.4pt},
+  boxed label/.style={draw=ink,minimum height=32pt,
+    rounded corners=2pt,inner xsep=5pt,inner ysep=4pt,align=center,fill=white},
+  focus/.style={draw=accent,fill=soft,line width=.9pt}}
+\setlength{\intextsep}{15pt plus 3pt minus 2pt}
+\setlength{\textfloatsep}{16pt plus 3pt minus 2pt}
+\renewcommand{\topfraction}{.85}
+\renewcommand{\bottomfraction}{.65}
+\renewcommand{\textfraction}{.12}
 \hypersetup{pdftitle={Edge probes in reductions for proper learning of decision trees},
  pdfauthor={Nazeeh Abdul-Hadi},
  pdfsubject={Access to a source graph and tree size under uniform error},
@@ -38,10 +66,11 @@
 A learner can ask for the value of an unknown Boolean function
 at any input. How hard can it be to return an accurate decision
 tree if a small exact tree exists? Wang gave a conditional
-hardness proof by encoding a graph problem in the answers.
+negative answer to the polynomial-time learning question by
+encoding a graph problem in the answers.
 We ask how many edges of that graph each answer must inspect.
-For an answer that checks the absence of up to $q$ specified
-edges and applies a public sign, we prove a sharp limit. If
+Consider a rule that flips one input bit when a public test
+passes and up to $q$ specified edges are absent. If
 graphs with a solution give depth-$D$ targets, all graphs give
 depth at most $1+(q+1)(D-1)$, provided $q<h$ on an $h$ by $h$
 grid. We attain the factor $q+1$ to any fixed relative precision,
@@ -49,9 +78,8 @@ even against approximate trees, for $D=\Theta(h)$ and
 $1\le q\le h^\rho$ with any fixed $\rho<1/2$. For $\rho<1/3$
 the required uniform error is $2^{-O(\sqrt{hq})}$. Our proof
 turns short lists of possible symbols into a list of at most
-$q$ candidate cliques. It then uses groups of shared comparison
-bits to limit tree depth while keeping those candidates
-recoverable. We give a deterministic construction over the
+$q$ candidate cliques. A failed candidate needs just one missing edge as a witness.
+Sharing bits across comparisons keeps the exact tree shallow. We give a deterministic construction over the
 full stated range. Under the randomized grid-clique hypothesis this
 also gives lower bounds on the mean number of bits, or parities,
 read in one prediction after training.
@@ -71,15 +99,17 @@ membership queries and may choose each one after seeing all the
 earlier answers. We bound how much of the graph the oracle reads
 to answer \emph{one} query. For instance, two edge probes suffice
 to produce a label that flips a public bit if two particular
-edges are both missing. How far apart can the tree sizes on yes
-and no instances be with just this access?
+edges are both missing. A natural limit on such a
+reduction is the largest gap it can produce between tree sizes
+on graphs with and without a solution.
 
 Consider a graph $G$ on $[h]\times[h]$. Here $[h]=\{1,\ldots,h\}$,
 and we use only edges joining distinct rows. A solution to
 \emph{Grid Clique} is a choice of one vertex in each row, with
 all chosen vertices pairwise adjacent. Columns can repeat. Write
 $\mathcal E$ for the set of possible edges. We identify $G$ with
-its edge set and call it a yes graph if it has a solution.
+its edge set. A \emph{yes graph} has a solution and a \emph{no
+graph} has none.
 
 A decision tree queries one bit at each internal node and gives a
 Boolean prediction at each leaf. Its size is its number of leaves.
@@ -103,6 +133,14 @@ on all previous answers. The algorithm of~\cite{almost} takes
 almost polynomial time. Some earlier hardness reductions allow
 a distribution chosen in the reduction, even with query
 access~\cite{koch}.
+
+For a small example of weak properness, take $n=s=8$ and
+$\eps=1/8$. Parity on the first three bits has an eight-leaf
+tree. At each of its leaves, one may test whether the next
+three bits are all zero and reverse the output just in that
+case. The new tree has $8\cdot4=32$ leaves and error exactly
+$1/8$. It is an admissible output. The reduction must handle
+this freedom to return a larger, imperfect tree.
 
 Wang~\cite[Theorem~1.1 and Appendix~B]{wang} already gives a
 conditional negative answer in precisely the uniform model. He
@@ -129,8 +167,11 @@ $e\in\mathcal E$. We consider families of the form
  A_G(X)=a(X)\,\one_{\{S(X)\cap G=\varnothing\}},
  \qquad |S(X)|\le q .
 \end{equation}
-The bit $a(X)$ and the set $S(X)\subseteq\mathcal E$ are
-independent of $G$. Thus $q$ bounds the number of edge probes for
+Here $\oplus$ is addition modulo two. Thus the label is
+$z$ unless the test succeeds, in which case it is $1-z$.
+Both the preliminary decision $a(X)$ and the edge locations
+$S(X)\subseteq\mathcal E$ are fixed by $X$, independently of
+$z$ and $G$. Thus $q$ bounds the number of edge probes for
 \emph{one} membership query. The learner may ask as many membership
 queries as its running time permits.
 \end{definition}
@@ -144,7 +185,66 @@ terms whose attached sets miss $G$ gives an unambiguous DNF for $A_G$.
 The width is the maximum number of input literals in a term.
 The graph bits are parameters, outside the uniform input space.
 
-\subsection{What two probes buy}
+\subsection{Why two probes give an exponent of three}
+Start with an empty three-by-three grid. Fix an input for
+which $a(X)=1$, and suppose that the two edges under inspection
+lie in the first and second columns. Inserting a clique in
+either column changes the raw reply from one to zero. Inserting
+it in the third leaves the reply alone. Figure~\ref{fig:three}
+shows the three insertions separately.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[proof diagram]
+  \foreach \j/\lab/\raw in {0/Empty graph/1,1/Column 1/0,2/Column 2/0,3/Column 3/1}{
+    \begin{scope}[shift={(\j*95,0)}]
+      \node[fhead] at (0,71) {\lab};
+      \ifnum\j=0
+      \else
+        \pgfmathsetmacro{\xcol}{(\j-2)*24}
+        \draw[accent,line width=1.2pt] (\xcol,50) -- (\xcol,0);
+        \draw[accent,line width=1.2pt] (\xcol,50)
+          .. controls +(-16,-9) and +(-16,9) .. (\xcol,0);
+      \fi
+      \ifnum\j=1\else
+        \draw[warm,dash pattern=on 3pt off 2pt,line width=1pt] (-24,50)--(-24,25);
+      \fi
+      \ifnum\j=2\else
+        \draw[warm,dash pattern=on 3pt off 2pt,line width=1pt] (0,25)--(0,0);
+      \fi
+      \ifnum\j=0
+        \node[text=warm,anchor=east] at (-27,37.5) {$e_1$};
+        \node[text=warm,anchor=west] at (3,12.5) {$e_2$};
+      \fi
+      \foreach \c in {1,2,3}{
+        \foreach \y in {0,25,50}{
+          \ifnum\c=\j
+            \filldraw[draw=accent,fill=accent] ({(\c-2)*24},\y) circle (3.1pt);
+          \else
+            \filldraw[draw=ink,fill=white] ({(\c-2)*24},\y) circle (2.7pt);
+          \fi
+        }
+      }
+      \node[ftext] at (0,-16) {Reply \textbf{\raw}};
+    \end{scope}
+  }
+  \draw[faint] (45,65)--(45,-22);
+\end{tikzpicture}
+\caption{Two probes and three ways to insert a clique.
+Here $a(X)=1$ and $z=0$. Dashed lines mark tested edges that are absent.
+Each of the last three graphs adds one complete column to the
+empty graph. The third insertion misses both probes and so
+preserves the reply.}\label{fig:three}
+\end{figure}
+
+The same observation works without knowing which edges are
+being inspected. Make three copies of the graph and insert
+one complete column in each, choosing different columns.
+On a raw zero all three replies are zero. On a raw one at
+least one reply stays one. The OR of the three raw replies
+therefore gives the original raw label. Each of the three trees can contribute a factor of $s$ to the
+leaf count.
+
 Suppose $q=2$. For any fixed $\delta>0$ small enough we can
 arrange that a yes graph gives an exact tree with at most
 $s=2^D$ leaves, while on a no graph even $s^{3(1-\delta)}$
@@ -183,10 +283,11 @@ from any explicit tree $T$ with
 one can recover a solution to $G$. In particular no such tree
 exists for a no graph on that draw.
 \end{enumerate}
-Both statements allow unused uniform input bits. Decoding takes
-time polynomial in $2^w,h$ and the bit length of the tree,
-and never reports an incorrect solution, on any draw. The bounds
-are uniform over the displayed range of $q$.
+Both statements allow unused uniform input bits. The decoder
+receives $G$, the public decoding data and $T$. It takes time
+polynomial in $2^w,h$ and the bit length of $T$, and never reports
+an incorrect solution, on any draw. The bounds are uniform over
+the displayed range of $q$.
 \end{theorem}
 
 The following strengthening is useful when the reduction itself
@@ -233,12 +334,15 @@ $1+(q+1)(D-1)$ and $2\floor{s/2}^{q+1}$, respectively.
 Assume that no one-sided randomized algorithm decides Grid Clique
 in $2^{o(h\log h)}$ time, accepting yes graphs with probability at
 least $2/3$ and always rejecting no graphs. There is no weakly
-proper learner as above with an
-effective $2^{o(D\log D)}$ clock, even on balanced targets of depth
+proper learner as above with an enforceable $2^{o(D\log D)}$ clock, even on balanced targets of depth
 at most $D$, with $n=s=2^D$ and $\eps=1/n$. In the reduction with
 a fixed polynomial clock, a constant number of edge probes per
 membership query suffices. The constant may depend on the clock.
 \end{corollary}
+
+A clock is enforceable if we can stop the simulation on every
+transcript within the stated time bound. The promise on the
+learner is needed only on graphs with a solution.
 
 Here we use the randomized grid-clique hypothesis as stated
 in~\cite{wang}. It concerns an exponent of order $h\log h$.
@@ -347,8 +451,17 @@ $r$ answers change. Use the depth saving of
 Proposition~\ref{cap}.
 \end{proof}
 
-This last argument works for any fixed input distribution. It
-limits the use of a reduction with a common rule and few edge
+This last argument works for any fixed input distribution.
+For arbitrary rules whose $q$ edge locations are all specified
+before reading the graph, a companion result~\cite[Theorem~5.1]{missing}
+gives error $(q/h^2)^r$ at depth $(2r-1)D$. The extra evaluations
+are on graphs with two cliques inserted, allowing a disagreement
+between two replies to be resolved. Thus, for such rules, any
+fixed positive error allows polynomial size on every graph as
+long as $q/h^2$ stays below one by a fixed fraction and the yes
+graphs have small exact trees.
+
+The one-insertion argument alone limits the use of a reduction with a common rule and few edge
 probes to separate exact computation from approximation at
 constant error. It also gives a construction if trees for graphs
 with a specified solution are available.
@@ -397,9 +510,10 @@ is the step the two tests cannot provide.
 \item \emph{Through the learning problem.}
 Sections~\ref{owner} and~\ref{tree} give the oracle. A cover
 from a solution lets a small tree compute its labels exactly.
-Conversely the queries on a short path of an accurate tree
-supply the symbols of a cover. The learner itself need not
-identify the slots, the code or the graph.
+Conversely, given a tree satisfying~\eqref{big}, set $z=0$.
+At least one short path to a zero leaf supplies a cover on
+a good draw. The decoder finds one by checking the leaves.
+The learner need not identify the slots, the code or the graph.
 \end{enumerate}
 
 Two issues govern the size bounds. We have to distinguish a
@@ -412,6 +526,36 @@ can safely share bits, then postpone a check for uniqueness
 until only one candidate is left. This works even for inputs
 chosen deliberately to make the oracle work hard.
 
+Figure~\ref{fig:directions} separates the construction of a
+small tree from the extraction of a solution. Both directions
+use the same covering problem.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[proof diagram]
+  \node[boxed label,minimum width=93pt] (a) at (0,0) {Clique in $G$};
+  \node[boxed label,minimum width=103pt] (b) at (136,0) {Cover of size $k$};
+  \node[boxed label,focus,minimum width=107pt] (c) at (279,0) {Exact tree\\depth $\le D$};
+  \draw[flow] (a)--(b);
+  \draw[flow] (b)--(c);
+  \node[fnote,anchor=south west,text=accent] at (-47,24)
+      {From a solution to an exact tree};
+  \draw[faint] (-46,-27)--(332,-27);
+  \node[boxed label,minimum width=93pt] (d) at (0,-76)
+      {Clique among\\$\le q$ candidates};
+  \node[boxed label,minimum width=103pt] (e) at (136,-76) {Cover of size\\at most $K$};
+  \node[boxed label,focus,minimum width=107pt] (f) at (279,-76) {Accurate tree\\within the limit};
+  \draw[flow] (f)--(e);
+  \draw[flow] (e)--(d);
+  \node[fnote,anchor=south east,text=accent] at (333,-50)
+      {From the returned tree back to a solution};
+\end{tikzpicture}
+\caption{The two directions use different budgets. Read the upper
+row from left to right and the lower row from right to left.
+In the lower row, one qualifying leaf is enough. The recovery
+guarantee applies on a good draw.}\label{fig:directions}
+\end{figure}
+
 Keep three budgets in mind. The cover from a solution must
 lead to an exact tree within $D$ queries. A much larger budget
 $K$ limits how many rows a typical short path can select. We
@@ -419,6 +563,33 @@ will have $K>(1-\delta)(q+1)D$ with room to spare. Finally,
 $w$ pays for forcing one missed test by changing bits. We must
 keep $w$ below order $D$ so the requested precision is affordable.
 In Section~\ref{tree} the same $w$ also bounds the term width.
+Table~\ref{tab:letters} collects the notation for these bounds.
+
+\begin{table}[htb]
+\caption{Quantities used throughout the construction. The graph
+has $h$ rows. A cover row is a slot together with a symbol.}
+\label{tab:letters}
+\centering\small
+\begin{tabular}{@{}l@{\qquad}p{25pc}@{}}
+\hline
+\noalign{\smallskip}
+$q,\ b=q+1$ & Edge probes per label, and the number of separated
+tables that would exceed the cover budget.\\[4pt]
+$p,\ N=p^\nu$ & Side length and number of positions of the
+encoded table. The dimension $\nu$ is fixed.\\[4pt]
+$k_0,\ P$ & Numbers of line slots and additional slots.
+A solution selects one symbol in each.\\[4pt]
+$k,\ K$ & Size $k=k_0+P$ of that cover and the larger
+size limit $K$ for recovery.\\[4pt]
+$A,\ R=kA$ & Symbols per slot and total number of cover rows.\\[4pt]
+$g,\ f$ & Limits on the number of lines in a test and on
+the number of rows incident to one element.\\[4pt]
+$D,\ w$ & Depth on a yes graph and the exponent in the
+error requirement $2^{-w}$.\\
+\noalign{\smallskip}
+\hline
+\end{tabular}
+\end{table}
 
 Threshold graphs and coding arguments have a long history in
 parameterized Set Cover hardness, including~\cite{kn,gr,lz}.
@@ -430,7 +601,9 @@ from~\cite{pab,logdepth}.
 
 \section{Two kinds of slots}\label{slots}
 
-We start with a rectangular array of symbols. Some slots describe
+The message specifies which vertex we take in each row of
+the graph. Its encoding will be a rectangular array of symbols.
+Some slots describe
 whole lines of the array. Other slots sample scattered positions.
 The former let us predict the array from a short index. The latter
 will bound the number of substantially different predictions.
@@ -610,6 +783,14 @@ probability $1-o(1)$. The three properties are simultaneous
 and are required before the graph is chosen.
 
 \section{Tests independent of the graph}\label{tests}
+
+The list of tests can be prepared before the graph is known.
+Only the decision to activate a test uses graph edges. To keep
+these two decisions separate we will say that a test is
+\emph{possible} when a message can pass it, and \emph{active}
+when the relevant edges are missing. We store only impossible
+tests. The reason for this choice is that any solution to the
+graph must expose a failed mask in each active stored test.
 
 Put $f=g(\ell+1)A=\Theta(Q^2p^5)$.
 A possible edge $e$ defines a predicate on the two data values
@@ -872,6 +1053,40 @@ Different data points may have different qualifying tables.
 The local conclusion only uses agreement on the lines selected
 for the point in question.
 \end{proof}
+
+Figure~\ref{fig:joint} illustrates the last step when there are
+two candidate assignments. The crucial point is that one and
+the same message would have to pass all the local checks and
+avoid both pairs of endpoints.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[proof diagram]
+  \foreach \sx/\name/\i in {0/$C_1$/1,1/$C_2$/2}{
+    \begin{scope}[shift={(0,-\sx*66)}]
+      \draw[accent,fill=soft,line width=.8pt] (0,0) ellipse (42pt and 24pt);
+      \foreach \u/\v in {-27/4,-13/-11,0/10,24/0,13/-8}{
+        \fill[ink] (\u,\v) circle (1.7pt);
+      }
+      \fill[accent] (-4,-1) rectangle (2,5);
+      \node[anchor=west] at (43,14) {\name};
+      \node[boxed label,minimum width=86pt] (a\i) at (124,0)
+        {Assignment $\i$\\misses $e_{\i}$};
+      \draw[flow] (47,0) -- (a\i);
+    \end{scope}
+  }
+  \node[boxed label,focus,minimum width=116pt,minimum height=46pt] (test) at (255,-33)
+    {One test\\both edges $e_1,e_2$\\and all local checks};
+  \draw[flow,rounded corners=4pt] (a1.east) -- (182,0) -- (182,-24) -- (197,-24);
+  \draw[flow,rounded corners=4pt] (a2.east) -- (182,-66) -- (182,-42) -- (197,-42);
+\end{tikzpicture}
+\caption{The contradiction for two candidates. Each group $C_i$
+lies in a ball around a surviving table (square). If neither
+assignment is a clique, a single test contains both missing
+edges. A message passing the local checks belongs to a group
+through its tentative table and fails that group's edge test.}
+\label{fig:joint}
+\end{figure}
 
 \begin{proof}[Proof of Theorem~\ref{small}]
 Form the assignments of Lemma~\ref{round} and check each against
@@ -1227,7 +1442,12 @@ Remove duplicates. Read the markers of just the listed rows.
 In a block with exactly one marked row on the list retain that
 row, otherwise retain none. If a selected row was listed, it
 survives. A retained row can still have a marked rival outside
-the list. In any case at most $\ceil{R/H}$ rows remain.
+the list. For example, if a block contains three rows and
+only the first two are listed, seeing markers $1,0$ there
+keeps the first row. The full block could have markers
+$1,0,1$, in which case neither marked row is selected.
+The later verification distinguishes this from $1,0,0$.
+In any case at most $\ceil{R/H}$ rows remain.
 
 Run the first batch tests on these rows, keeping just those
 passing. Repeat for the subsequent levels. At most
@@ -1318,8 +1538,10 @@ Since typical inputs have $A_G=0$, the intersection of the
 typical inputs with the short zero leaves has mass at least
 $1-o(1)-e$. If each such leaf failed to give a cover,
 Lemma~\ref{edit} would send this set into the error set.
-Within one leaf an image has at most $2^{w-6}$ preimages,
-because the edited positions are fixed for that leaf.
+Within one leaf an image has at most $2^{w-6}$ preimages.
+The reason is that we can read off the original input outside
+a set of at most $w-6$ positions fixed for that leaf, as in
+Figure~\ref{fig:edit}.
 Images from different leaves are disjoint. Thus
 \[
                       1-o(1)-e\le 2^{w-6}e ,
@@ -1331,7 +1553,49 @@ input is typical. It uses the explicit tree and the public
 construction data. All scans and checks fit the stated bounds.
 \end{proof}
 
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[proof diagram]
+  \foreach \j in {1,...,6}{
+    \node at (29*\j,19) {$x_\j$};
+  }
+  \foreach \j in {1,3,6}{
+    \draw[faint,fill=black!6] (29*\j-11,9) rectangle (29*\j+11,-57);
+  }
+  \foreach \j in {2,5}{
+    \draw[accent,fill=soft,rounded corners=2pt] (29*\j-11,9) rectangle (29*\j+11,-57);
+  }
+  \foreach \y/\textrow in {0/Leaf,-24/Before,-48/After}{
+    \node[ftext,anchor=east] at (10,\y) {\textrow};
+  }
+  \foreach \j/\pinned/\before/\after in
+    {1/1/1/1,2/*/0/1,3/0/0/0,4/*/0/0,5/*/0/1,6/1/1/1}{
+    \node at (29*\j,0) {$\pinned$};
+    \node at (29*\j,-24) {$\before$};
+    \node at (29*\j,-48) {$\after$};
+  }
+  \foreach \j in {2,5}{
+    \draw[flow,accent] (29*\j,-31)--(29*\j,-41);
+  }
+  \draw[faint] (201,19)--(201,-57);
+  \node[ftext,anchor=west] at (215,9) {Two editable bits};
+  \node[anchor=west] at (215,-13) {$1\,{*}\,0\,0\,{*}\,1$};
+  \node[ftext,anchor=west] at (215,-34) {At most $2^2=4$};
+  \node[ftext,anchor=west] at (215,-48) {possible preimages};
+\end{tikzpicture}
+\caption{Why the error estimate pays only for the positions
+that can be edited. This six-bit example fixes bits $1,3,6$
+at a leaf. Bit $4$ is free but unchanged, so an image also
+determines its original value. Stars denote free choices.}
+\label{fig:edit}
+\end{figure}
+
 \section{Consequences and limits}\label{apply}
+
+Only the running-time exclusions below require a computational
+hypothesis. The extraction statements describe what the reduction
+does on a particular input. In the first application the learner
+is allowed to choose each next question from the entire history.
 
 \begin{proof}[Proof of Corollary~\ref{learner}]
 Use $q=\floor{\log h}$ with $\delta=1/4$ and any fixed
@@ -1852,6 +2116,42 @@ the effects of individual free changes. Consistency and
 independence of the basis columns give a unique solution on
 the pivots.
 
+For a four-bit example, start at $0000$. In Figure~\ref{fig:pivot} the columns of $x_1$ and $x_2$
+are equal. Reading columns from the left puts $x_1$ and $x_3$
+in the basis. A free change to $x_2$ affects only $x_1$.
+In reverse order the pivots would be $x_4$ and $x_3$.
+Changing $x_2$ alone among the free bits would then change
+both of these later coordinates, destroying the agreement
+needed for the partial edits below.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[proof diagram]
+  \fill[soft] (101,-40) rectangle (187,29);
+  \draw[accent,line width=1pt] (101,-40)--(187,-40);
+  \foreach \j/\kind/\role/\pval/\fval in
+    {1/Primary/pivot/1/0,2/Level 2/free/0/1,3/Level 1/pivot/1/1,4/Marker/free/1/1}{
+      \node[fnote] at (42*\j-3,47) {\kind};
+      \node at (42*\j-3,32) {$x_{\j}$};
+      \node[fnote] at (42*\j-3,18) {\role};
+      \node at (42*\j-3,-3) {$\pval$};
+      \node at (42*\j-3,-25) {$\fval$};
+  }
+  \draw[faint] (-45,8)--(187,8);
+  \node[anchor=east,ftext] at (12,-3) {Partial};
+  \node[anchor=east,ftext] at (12,-25) {Full};
+  \node[anchor=west,fhead] at (205,39) {Equations over $\mathbb F_2$};
+  \node[anchor=west] at (205,17) {$x_1+x_2+x_3=0$};
+  \node[anchor=west] at (205,0) {$x_1+x_2+x_4=0$};
+  \node[anchor=west,fnote] at (205,-22) {The change to $x_2$};
+  \node[anchor=west,fnote] at (205,-35) {is absorbed by $x_1$.};
+\end{tikzpicture}
+\caption{Choosing pivots from left to right. The partial edit sets
+$x_4=1$. The full edit also sets $x_2=1$. The underlined columns,
+including the pivot $x_3$, agree in the two solutions.}
+\label{fig:pivot}
+\end{figure}
+
 Consider a part with $2V\le K$. Use the charges of
 Lemma~\ref{edit} with the pivot set in place of the pinned
 coordinates, charging both endpoints for each additional-slot
@@ -2190,6 +2490,40 @@ disjoint pairs can have unequal blocks, one copy of $u$ paired
 with each copy of $v$. Counting just the two distinct blocks
 would allow for only one lost letter. The discarded block has
 weight two, which accounts for both pairs.
+Figure~\ref{fig:mult} shows how to count this loss one layer
+at a time.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[proof diagram]
+  \node[fhead] at (52,24) {Two disjoint pairs};
+  \foreach \y/\a/\b in {0/1/3,-34/2/4}{
+    \draw[linkline] (12,\y)--(92,\y);
+    \node[draw=ink,fill=white,circle,minimum size=22pt] at (12,\y) {$u$};
+    \node[draw=accent,fill=soft,minimum size=21pt] at (92,\y) {$v$};
+    \node[anchor=east,fnote] at (-5,\y) {\a};
+    \node[anchor=west,fnote] at (109,\y) {\b};
+  }
+  \node[fnote] at (52,-59) {All four give one letter.};
+  \draw[faint] (136,30)--(136,-64);
+  \node[fhead] at (179,24) {Layer};
+  \node[fhead] at (239,24) {Blocks};
+  \node[fhead] at (296,24) {Loss};
+  \draw[faint] (153,12)--(323,12);
+  \foreach \y/\t in {-1/1,-23/2}{
+    \node at (179,\y) {$t=\t$};
+    \node at (239,\y) {$\{u,v\}$};
+    \node at (296,\y) {$2-1$};
+  }
+  \draw[ink] (153,-35)--(323,-35);
+  \node[anchor=west,ftext] at (156,-50) {Discarded weight};
+  \node[fhead,text=accent] at (296,-50) {2};
+\end{tikzpicture}
+\caption{Counting repetitions with multiplicity. The four records
+on the left have only two distinct blocks. Keeping $u$ discards
+both copies of $v$. Each layer counts one lost block.}
+\label{fig:mult}
+\end{figure}
 
 For $t=1,\ldots,b$ let $S_t$ be the set of blocks of
 multiplicity at least $t$. The discarded weight at position
@@ -2348,6 +2682,9 @@ learning},
 N.~Abdul-Hadi, \emph{Short certificates and the cost of learning
 balanced decision trees},
 \href{https://github.com/nazeeh111/open-mathematics/blob/0eaf1389aff8e28a5dd7e18623be5b6fb75ebeeb/problems/23-decision-tree-learning/normal/normal.pdf}{manuscript}, 2026.
+\bibitem{missing}
+N.~Abdul-Hadi, \emph{Recovering one missing value of a Boolean function},
+\href{https://github.com/nazeeh111/open-mathematics/blob/fb4d9448a325d16cc35d19a4ff9b856cb61f1ca1/problems/23-decision-tree-learning/edge-probes/erasure.pdf}{companion manuscript}, 2026.
 \bibitem{ael}
 N.~Alon, J.~Edmonds and M.~Luby, \emph{Linear time erasure
 codes with nearly optimal recovery},

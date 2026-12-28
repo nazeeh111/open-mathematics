@@ -1,6 +1,6 @@
 # What has been checked
 
-[Question and answer](../README.md) · [Sources and priority](literature.md) · [Edge probes](probes.pdf) · [One missing answer](erasure.pdf) · [Run the examples](code/)
+[Question and answer](../README.md) · [Sources and priority](literature.md) · [Edge probes](probes.pdf) · [One missing answer](erasure.pdf) · [Uniform inputs](uniform.pdf) · [Run the examples](code/)
 
 ## Start with the claim
 
@@ -24,7 +24,7 @@ The [greedy splitting example](../direct/mixed-depth.md) was checked separately 
 ## Three different kinds of evidence
 
 1. The papers give the proofs for all sufficiently large instances, including the construction and its bit costs.
-2. Lean checks finite statements. The grid specialization below uses the repository's earlier predicate construction. The new papers have separate formal results. The table spells out where a lemma still needs data or inequalities from the paper.
+2. Lean checks mathematical statements, including two general theorems on uniform evaluation and a finite implication for the learner. The grid reduction uses the repository’s earlier predicate construction. Each entry below states which parts still require the written proof.
 3. The Python checks use exact finite examples and deliberate errors. They cannot establish a statement about all sufficiently large dimensions.
 
 ### A finite implication in the original model
@@ -58,7 +58,25 @@ The independent statements are [ProbeAcceptance.lean](../barrier/lean/ProbeAccep
 
 For the last row, the paper gives a mixing error at most $\sigma\sqrt\beta$ when the right set has density $\beta$. At left density at least $1/32$, the edge density $e$ obeys $e\ge\beta/32-\sigma\sqrt\beta\ge\beta/40-40\sigma^2$. Thus $\beta\le40e+1600\sigma^2$. For fixed $u$ and $b=q+1$, the estimate $\sigma\sqrt b=o(1)$ eventually gives $1600\sigma^2 b\le 1/(1024u)$, as needed in the finite version. Parameters there use reciprocal integers for tolerances.
 
-The new asymptotic lower bound, existence and efficient generation of the required codes and designs at those scales, the full parity and partition claims, the fixed-query asymptotics and the Fibonacci lower bound are proved in the papers. They are outside the formal claims above. There is no Lean theorem here asserting unconditional computational hardness.
+The first paper’s asymptotic lower bound, existence and efficient generation of the required codes and designs at those scales, its full parity and partition extensions, the fixed-query asymptotics and the Fibonacci lower bound are proved in the papers. They are outside the formal claims above. There is no Lean theorem here asserting unconditional computational hardness.
+
+### The partition and the sharp threshold for graph probes
+
+The [third paper](uniform.pdf) studies two questions about the cost of **evaluating** a function. The formal results here are independent of any computational hardness hypothesis.
+
+| What to check | What the formal proof establishes |
+| --- | --- |
+| [Theorem 1.1](uniform.pdf#page=2) · [Independent statement](../barrier/lean/FairAcceptance.lean) | The actual table on twelve bits and all its iterates. At paper level $j\ge1$ there are $12^j$ independent fair bits. The function is balanced. One partition has exactly $4^j$ pins per cell and every monochromatic subcube needs that many. An explicit exact tree attains mean cost $(9/2)^j$. The input type at Lean stage zero is the first level of the paper. |
+| [Approximate trees](../barrier/lean/Direct/FairEntropy.lean) | For a tree with $S$ leaves and $E$ errors on $U$ equiprobable inputs, the integer form of the lower bound is $2^{9^j(U-2E)}\le S^{U2^j}$. Negative values of $U-2E$ become zero, giving the trivial bound. The proof permits repeated queries, prunes redundant reads and proves an entropy inequality by induction. The [expected number of queries](../barrier/lean/FairAcceptance.lean) is also bounded for independent finite tapes with arbitrary rational probabilities. |
+| [Proof by a table of charges](uniform.pdf#page=24) | [The 81 partial addresses](../barrier/lean/Direct/FairTable.lean) are checked by kernel reduction. [The base case](../barrier/lean/Direct/FairGate.lean) bounds the gain from a single query. The [composition argument](../barrier/lean/Direct/FairCompose.lean) accounts for every adaptive move between blocks. [The construction](../barrier/lean/Direct/FairStages.lean) supplies the matching exact tree and partition at every level. |
+| [Theorem 8.1](uniform.pdf#page=20) · [Independent statement](../barrier/lean/ThresholdAcceptance.lean) | `CheckThreshold.real_threshold` proves both equivalences for every real $0<\varepsilon<1/2$ and arbitrary integer budget sequence. The condition is the existence of $\delta>0$ with $q(h)\le(1/2-\delta)h^2$ eventually. The two size bounds are $s^a$ and $\max(s,n,h^2)^a$. A fixed polynomial is eventually bounded by some such power, since $h$ grows. `CheckThreshold.threshold` uses integer counts for rational error. |
+| [The small-tree direction](../barrier/lean/Direct/FairAmplify.lean) | One edge-reading tree per input is fixed **before** the graph. [Planting](../barrier/lean/Direct/ProbePlant.lean) counts which cliques could change that path. The proof uses independent triples and repeated majority. Averaging fixes the choices of cliques. This gives the existence of a fixed power and does not need the sharper exponential tail estimate in Theorem 5.1. |
+| [The large-tree direction](../barrier/lean/Direct/FairGrid.lean) | `CheckThreshold.single_family` uses one balanced rule for each pair $(h,q)$, independently of the accuracy and of the power to be beaten. It uses only the first pair of rows. Every graph with a solution gives an exact tree with at most $2N$ leaves for $N=h^2$. At the empty graph, for each fixed exponent $a$ and integer $A\ge1$, any tree with success at least $1/2+1/(2A)$ requires more than $(2N)^a$ leaves when $N$ is sufficiently large and $q/N$ is sufficiently close to half or higher. The required closeness and dimension can depend on $a,A$. The ordinary input length is at most $1+\lfloor\log_2 N\rfloor^2$. |
+| [The rate at half](../barrier/lean/Direct/FairRate.lean) | For $q=\lfloor N/2\rfloor$ and $N\ge 2^{40}$, `CheckThreshold.rate` gives an integer $j>0$ with $N<2^{50\cdot5^j}$ and $N^{9^j}\le S^{10A\cdot 8^j}$ at that success level. For $A\ge1$ this implies $\log_2 S\ge (\log_2 N)(\log_2 N/50)^{\log_5(9/8)}/(10A)$. At error one third one may take $A=3$. |
+
+For the row-pair model alone, [a shorter formulation](../barrier/lean/HalfAcceptance.lean) lets the construction depend on the desired power. The stronger grid theorem fixes the parameters by the [budget and dimension](../barrier/lean/Direct/FairSequence.lean). Its [edge-reading plan](../barrier/lean/Direct/FairOracle.lean) is compiled to an ordinary binary tree. The [layout](../barrier/lean/Direct/FairLayout.lean) contains each position once. A [block scan](../barrier/lean/Direct/FairOmit.lean) has at most three exceptions to a comparison. The [comparison tree](../barrier/lean/Direct/FairBridge.lean) checks for those exceptions and finds at most one complete word. The lower bound uses two [parities](../barrier/lean/Direct/FairParity.lean) and the [independent sign](../barrier/lean/Direct/FairSign.lean).
+
+**Scope.** The proof uses a fixed bijection to number the cells. The paper gives a concrete bit encoding and a polynomial-time implementation. The Lean statements bound tree size and probes. They do not certify bit complexity. The integer powers above express the rate without taking real logarithms. The numerical examples, the composition criterion and counterexample in Section 4, the missing-value recovery results and the larger-budget constructions of Section 7 have written proofs. The tests below provide separate finite checks. The graph threshold gives no time lower bound for a learner at constant error. One edge between the first two rows suffices for the easy case of this rule.
 
 ## How to repeat the checks
 
@@ -69,6 +87,8 @@ lake --no-cache build Direct.ProbeSharp Direct.ProbeOrder Direct.ProbeBank \
   Direct.ProbeExtract Direct.ProbeGuide Direct.ProbeThreshold Direct.ProbeNetwork \
   Direct.ProbeInsertion Direct.ProbeGrid
 lake env python3 -BO check_probes.py
+lake --no-cache build Direct.FairReal
+lake env python3 -BO check_fair.py
 ~~~
 
 [The driver](../barrier/lean/check_probes.py) compiles each independent statement with warnings as errors. It checks altered copies in temporary namespaces and invokes [kernel replay](../barrier/lean/Replay.lean) with `probes`. The altered statements check that the consumers are sensitive to changes in the claims. A type mismatch does not in itself disprove the altered claim.
@@ -83,6 +103,10 @@ All 14 altered statements produced type mismatches.
 
 With no argument the original replay also passed on 607 safe declarations across 19 modules.
 
+[The uniform driver](../barrier/lean/check_fair.py) checks the three independent statements for the third paper and runs the same kernel replay with `uniform`. It checked **1,268 safe declarations from 43 modules** and verified the presence of 108 named theorems. The only transitive axioms were the same three standard ones. It excluded 1,179 unsafe or partial compiler declarations. The two replays share dependencies, so their counts should not be added.
+
+The driver rejected 26 altered statements. Ten change the base function, partition, input count, cost, error, size or tape weights. Seven concern the single row pair. Nine more change the full grid model, budget margin, input bound, error or growth rate. For example, the graph reader fails the test if its target is replaced by the value on the empty graph for all graphs. The accuracy check also rejects replacing the real tolerance by half that value.
+
 ### Concrete examples and the source bundles
 
 Run these commands from [this directory](./). The checks use Python 3.10 or later. The builds also require pdfLaTeX and the packages listed in the [build script](package_preprint.py).
@@ -91,16 +115,35 @@ Run these commands from [this directory](./). The checks use Python 3.10 or late
 python3 -BO code/independent.py
 python3 -BO code/replay.py
 python3 -BO code/erasure.py
+python3 -BO code/figures.py
+python3 -BO code/uniform.py
+python3 -BO code/half.py
+python3 -BO code/grid512.py
+python3 -BO code/weighted.py
+python3 -BO code/compress.py
 python3 -B package_preprint.py
 python3 -B package_preprint.py erasure
+python3 -B package_preprint.py uniform
 ~~~
 
 * The [independent reader](code/independent.py) uses only the saved example. It verifies eight adaptive queries, both ordinary trees, the uniform error $536870912/2^{43}=1/16384$ and a solution extracted from the returned tree. Six deliberate corruptions and an empty-graph test check rejection. The [full replay](code/) reconstructs the example and checks 72 parameter choices with integer bounds. This small example does not implement the asymptotic reduction.
 * The [missing-entry tests](erasure.md) check all Boolean tables through four variables, the adversary's legal replies, the recursive depth witnesses through ten variables and a 120-leaf composed tree. They also try the reverse elimination rule.
-* The two source archives each contain one `amsart` file with the bibliography included. The script builds each manuscript three times in each of two clean directories, using no shell escape, and requires byte-identical PDFs. The retained builds used TeX Live 2026. Use `--keep` followed by a fresh directory to keep the intermediate files. All 36 pages of [the main paper](probes.pdf) and all 10 pages of [the companion](erasure.pdf) were inspected as rendered pages. The final builds had no TeX warnings or overflowing lines. The link check covered 175 and 36 internal links respectively, with 16 and six cited references. All fonts were embedded.
+* [The table calculation](code/uniform.py) checks all 531,441 partial assignments of the twelve inputs. It computes the exact mean and the best cost after a reward for prediction. It tests 65,652 cell encodings and 262,140 capped scans. The [halfway checks](code/half.py) cover 65,536 first-pair patterns at four rows and the three exceptions at twelve rows.
+* [The 17-bit example](code/grid512.py) checks a 34-leaf tree on every input on one particular graph, using the proved exceptional string. It also checks the field, the probe count and the two general bounds in Example 7.2. The [weighted six-row example](code/weighted.py) forces a tie that simple counting misses. A [list construction](code/compress.py) checks the weights after every elimination. The [example guide](code/README.md) describes the test inputs and limits.
+* The three source archives each contain one `amsart` file, including its bibliography and vector drawings. The script extracts that source in two clean directories, runs pdfLaTeX three times in each without shell escape, and requires byte-identical PDFs. These builds used TeX Live 2026. Use `--keep` with a fresh directory to retain the intermediate files. Every page was inspected as a rendered page. The final builds had no TeX warnings or overflowing lines.
+
+| Paper | Pages | Internal links | Cited references | Embedded fonts |
+| --- | ---: | ---: | ---: | ---: |
+| [Graph probes](probes.pdf) | 40 | 184 | 17 | 27 |
+| [One missing value](erasure.pdf) | 12 | 38 | 6 | 24 |
+| [Subcube partitions](uniform.pdf) | 26 | 77 | 12 | 25 |
+
+All internal destinations resolved. The external links in each PDF matched the references in its source.
 
 ## Credit and review
 
-Nazeeh Abdul-Hadi chose the question, specified the uniform distribution, adaptive query model and weakly proper output, directed continuation from the existing work and requested independent checks, formal verification and publication. Codex developed the extensions in these two papers, wrote and checked the proofs, formalizations and programs, and prepared the manuscripts and repository materials. Molei Wang is credited for the prior conditional answer and for specific ingredients used in the new work. See [sources and priority](literature.md).
+Nazeeh Abdul-Hadi chose the question, specified the uniform distribution, adaptive query model and weakly proper output, directed continuation from the existing work and requested independent checks, formal verification, publication and an illustrated exposition for readers. Codex developed the extensions in these three papers, wrote and checked the proofs, formalizations and programs, and prepared the manuscripts and repository materials. Molei Wang is credited for the prior conditional answer and for specific ingredients used in the new work. See [sources and priority](literature.md).
 
-Fresh-context AI reviews covered the proof, deterministic construction, finite programs and missing-value paper. They prompted a citation for the affine transcript argument, explicit simultaneous checks on the stored records, a distinction between reversed pivots failing at zero and on some input, a more precise positive-error condition, and clarification of the distinction between the abstract search guarantee and the theorem binding the decoder to the construction. The results are unrefereed. The source bundles are prepared for submission. No arXiv submission is implied.
+Fresh-context AI reviews covered the proof, deterministic construction, finite programs and missing-value paper. They prompted a citation for the affine transcript argument, explicit simultaneous checks on the stored records, a distinction between reversed pivots failing at zero and on some input, a more precise positive-error condition, and clarification of the distinction between the abstract search guarantee and the theorem binding the decoder to the construction.
+
+The additional readings covered the composition and stopping arguments, coupled requests, the skipped block and the large-tree construction. They led to an explicit comparison between the order of quantifiers in the formal and written statements, a single family independent of the power to be beaten, and a separate proof for real error. A numerical review returned checks of the grid example and the list algorithm before interruption. Its independent calculations were supplemented by the complete local scripts. The example counts every graph probe, including a repeated read. These are AI-assisted reviews. The papers are unrefereed and have not been submitted to arXiv by this workflow.

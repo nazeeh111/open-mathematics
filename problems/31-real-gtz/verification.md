@@ -22,7 +22,7 @@ c++ -std=c++17 -O3 -Wall -Wextra -pedantic cover.cpp -o cover
 ./cover
 ```
 
-[The builder](bundle.py) writes a compressed source archive with the top-level manuscript, pdfLaTeX settings and ancillary programs. It extracts the bytes into a fresh directory, runs three passes with shell escape disabled, checks the log and copies that PDF. Each run retains extracted sources and logs under `.build/`. Two independent extractions produced identical PDF and archive bytes with pdfTeX 1.40.29 (TeX Live 2026). All fifteen pages were rendered with Poppler and inspected. The reorganization into a ten-page main argument and two appendices preserved both theorem statements, all three lemmas, both propositions and all eleven numbered equations. The four programs and all Lean sources are unchanged. Each figure was also checked in grayscale. The four diagrams are drawn in TikZ within the manuscript. No external figures, bibliography, network resources or shell commands are needed for typesetting.
+[The builder](bundle.py) writes a compressed source archive with the top-level manuscript, pdfLaTeX settings and ancillary programs. It extracts the bytes into a fresh directory, runs three passes with shell escape disabled, checks the log and copies that PDF. Each run retains extracted sources and logs under `.build/`. Two independent extractions produced identical PDF and archive bytes with pdfTeX 1.40.29 (TeX Live 2026). All fifteen pages were rendered with Poppler and inspected. The ten-page argument is followed by two appendices. The final revision makes the orthonormality assumption explicit in Lemma 2.1 and explains why the union of the two children retains every feasible point. Both theorem statements, both propositions, all eleven numbered equations, the bibliography, the four ancillary programs and the proof library in `lean/` are unchanged. Each figure was also checked in grayscale. The four diagrams are drawn in TikZ within the manuscript. No external figures, bibliography, network resources or shell commands are needed for typesetting.
 
 Figure 1 uses the exact squared coordinates $1,1,1,5,5,5$ and $1,1,5,25,5,5$, with the chosen coordinates first. Their sums give $3/18=7/42=1/6$. Figure 2 lists each of the twenty triples once. Corresponding grid cells give complementary triples at distances one and two from the top. Figure 3 displays all 54 squared entries and cofactors of the three models. Recomputing these values gives 9, 11 and 12 nonzero cells. Adding the top minor gives support sizes 10, 12 and 13. In Figure 4 the two allowed intervals are $[-4/5,-1/5]$ and $[1/5,2/5]$, so the smallest interval containing both is $[-4/5,2/5]$.
 
@@ -38,6 +38,25 @@ The exact hand calculation in Section 3 uses the following facts.
 The optional [short verifier](exchange.py) checks all 400 matrix entries, the pattern data, the relevant products and the constants using the standard library. It checks the polynomial identities on $\{-1,0,1\}^9$. Each variable has degree at most two, so successive univariate interpolation proves the identities for arbitrary entries. This check is independent of the global subdivision.
 
 [Exchange.lean](lean/Exchange.lean) proves the two opening identities and the local argument. Its six guarded axiom lists permit only propositional extensionality, classical choice and quotient soundness. The main Lean theorem uses the original multiplier proof below. The [two local proofs](lean/README.md#following-the-row-exchanges-in-the-paper) conclude the same equality of all twenty squares.
+
+### Check the exact question and the boundary cases
+
+The [additional Lean file](independent/Referee.lean) defines eigenvalues by the equation for a nonzero eigenvector. It uses the proved library to obtain one triple with the largest least eigenvalue, proves strictness for six distinct row lines, and rules out a negative direction for each of the twenty triples. A final check disproves the stronger universal strict inequality. After building `GTZ.Theorem`, run from the problem directory
+
+```sh
+(cd lean && lake env lean -DwarningAsError=true ../independent/Referee.lean)
+```
+
+The [boundary tests](independent/Boundary.cpp) use the functions of the interval verifier directly. The following commands require a C++17 compiler with the undefined-behavior sanitizer.
+
+```sh
+mkdir -p .build/boundary
+sed '/^int main()/,$d' cover.cpp > .build/boundary/cover-functions.inc
+c++ -std=c++17 -O2 -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all -I.build/boundary independent/Boundary.cpp -o .build/boundary/test
+.build/boundary/test
+```
+
+The tests compare all twenty neighbor lists and all $2^{20}$ possible sets of active minors with a separate construction. They check both signs at the cutoffs, 353,925 small interval lifts, rounding near integer squares and multiples of the denominator, and the survival of the three ordered equality examples. These tests check the implementation. The proof of coverage still requires the full calculation in Appendix A or the separate Lean proof in Appendix B.
 
 ### Rational calculation
 
