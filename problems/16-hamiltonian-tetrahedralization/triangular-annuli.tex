@@ -56,6 +56,44 @@ arises when a path through tetrahedra visits a region several times.
 Choosing the wrong pairs can close a circuit before the
 path has visited all the tetrahedra.
 
+Figure~\ref{twochoices} gives the smallest example with a
+choice of partners. Start with the upper two paths. If we
+close them as on the left, each becomes a separate circuit.
+If we close them as on the right, we can start at $0$ and
+visit all four contacts in the order $0,1,2,3,0$.
+The distinction persists even when the two paths on each
+side cover thousands of vertices.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=1.25cm,y=1cm,
+    every node/.style={font=\small},
+    contact/.style={draw,circle,fill=white,inner sep=1.6pt},
+    arcpath/.style={line width=1pt}]
+\foreach \j in {0,1}{
+  \begin{scope}[xshift=6cm*\j]
+  \draw[densely dotted] (-.38,0)--(3.38,0);
+  \foreach \a in {0,2}
+    \draw[arcpath] (\a,0) .. controls + (0,1.05) and + (0,1.05) .. (\a+1,0);
+  \ifnum\j=0
+    \foreach \a in {0,2}
+      \draw[arcpath] (\a,0) .. controls + (0,-1.05) and + (0,-1.05) .. (\a+1,0);
+    \node at (1.5,-1.7) {Two circuits};
+  \else
+    \draw[arcpath] (1,0) .. controls + (0,-.95) and + (0,-.95) .. (2,0);
+    \draw[arcpath] (0,0) .. controls + (0,-1.7) and + (0,-1.7) .. (3,0);
+    \node at (1.5,-1.7) {One circuit};
+  \fi
+  \foreach \a in {0,1,2,3}\node[contact] at (\a,0) {$\a$};
+  \end{scope}
+}
+\end{tikzpicture}
+\caption{The dotted line is a cut, opened out at a gap.
+Only active contacts are shown. Each arc represents a whole path.
+Changing the lower pairing joins the two circuits into one.}
+\label{twochoices}
+\end{figure}
+
 This paper deals with a strip that can change the pairs. Each
 layer is a cycle of length $2m$ whose vertices have alternately
 an inward and an outward connection. Suppose the part already
@@ -83,6 +121,12 @@ to some polytopes in their given coordinates. The annuli must
 be present in a triangulation on the given vertices. We give
 an insertion theorem and an application to polytopes with two
 polygonal ends. The general existence problem remains open.
+
+For the geometric application one may first read
+Section~\ref{polytope}. The key input there is a spanning
+cycle that uses two specified sides of one triangle.
+Section~\ref{gluing} explains how to obtain that cycle from
+path covers on the two ends of the strip.
 
 \subsection{Contacts and pairings}
 
@@ -187,6 +231,13 @@ composed with a cyclic shift of the $k$ letters. Hence
 Changing the starting index by one also changes the sum of the
 positions by $m$ modulo two. The product $\chi$ is independent
 of the starting index when $m$ and $k$ have opposite parity.
+
+For example, suppose $m=5$ and the active positions are
+$0,1,2,3$. The two lower pairings in Figure~\ref{twochoices}
+have signs $+1$ and $-1$, respectively. In this example a
+single layer reverses the sign, and therefore an odd number
+of layers is necessary to go from one pairing to the other.
+The next theorem says when this kind of test suffices.
 
 For $k\ge2$ and $h>0$ set
 \begin{equation}\label{budget}
@@ -341,8 +392,7 @@ state becomes
 \[
                      (x-z,\ R^{2z-L}P),\qquad 0\le z\le L ,
 \]
-where the subtraction applies to every position and the
-positions are reduced modulo $m$.
+where all positions are reduced modulo $m$ after the common shift.
 
 \begin{lemma}\label{sign}
 An alternating input stays alternating. In the inherited
@@ -739,6 +789,51 @@ first and recording its layers in reverse order.
 \end{proof}
 
 \section{How many layers are necessary?}\label{potential}
+
+A strip can create several pairs in one layer. What limits its
+speed is the depth to which those pairs must be nested. Compare
+the two drawings in Figure~\ref{depthpic}. To pass from the
+first kind of matching to the second one needs to build a long
+chain of separating arcs. We measure the total depth in a way
+that also charges for the motion of vacant positions.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=.64cm,y=.64cm,
+    edge/.style={densely dashed,line width=.55pt},
+    region/.style={draw,fill=white,circle,inner sep=1.55pt},
+    every node/.style={font=\small}]
+\foreach \j in {0,1}{
+\begin{scope}[xshift=6.1cm*\j]
+  \draw[thin] (-.25,0)--(7.92,0);
+  \foreach \i in {0,...,7}\fill (\i,0) circle (1.5pt);
+  \ifnum\j=0
+    \foreach \x in {0,2,4,6}{
+      \draw[thick] (\x,0) arc[start angle=180,end angle=0,radius=.5];
+      \draw[edge] (3.5,2.85)--(\x+.5,.22);
+      \node[region] at (\x+.5,.22) {};
+      \node at (\x+.5,-.48) {$1$};
+      \node at (\x+1.5,-.48) {$0$};
+    }
+    \node[region] at (3.5,2.85) {};
+  \else
+    \foreach \x in {0,1,2,3}
+      \draw[thick] (\x,0) arc[start angle=180,end angle=0,radius=3.5-\x];
+    \draw[edge] (3.5,.22)--(3.5,4);
+    \foreach \y in {.22,1,2,3,4}\node[region] at (3.5,\y) {};
+    \foreach \x/\h in {0/1,1/2,2/3,3/4,4/3,5/2,6/1,7/0}
+      \node at (\x+.5,-.48) {$\h$};
+  \fi
+\end{scope}
+}
+\end{tikzpicture}
+\caption{The tree of complementary regions is a star on the
+left and a path on the right. Solid dots are contacts on the
+straightened rim. Open circles and dashed lines show the tree.
+The numbers are gap depths measured from the outermost region.
+The last gap wraps around to the first contact.}
+\label{depthpic}
+\end{figure}
 
 For a noncrossing matching draw its arcs disjointly in a disk.
 Their complementary regions form a tree, adjoining two
@@ -1267,6 +1362,64 @@ one of them.
 
 \section{Geometry at the given vertices}\label{polytope}
 
+Here is the operation used to extend a traversal. Read the
+two faces by which the traversal enters and leaves one
+tetrahedron. Replace that tetrahedron and the new region
+beyond its base by a longer list of tetrahedra. Its first
+and last members must contain the two faces just read.
+Figure~\ref{replacepic} illustrates the operation when the
+new region is itself a tetrahedron. The layers allow
+a much larger region in the same role.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[line join=round,
+  every node/.style={font=\small},
+  visit/.style={line width=1.1pt,line cap=round},
+  site/.style={circle,fill=black,inner sep=1.2pt}]
+\foreach \j in {0,1}{
+\begin{scope}[xshift=6.15cm*\j]
+  \coordinate (p) at (0,3.05);
+  \coordinate (b) at (-2.36,0);
+  \coordinate (c) at (2.36,0);
+  \coordinate (a) at (0,1.66);
+  \fill[black!12] (p)--(b)--(a)--(c)--cycle;
+  \draw (b)--(p)--(c)--cycle (p)--(a)--(b) (a)--(c);
+  \node[site,label=above:$p$] at (p) {};
+  \node[site,label=below:$b$] at (b) {};
+  \node[site,label=below:$c$] at (c) {};
+  \node[site] at (a) {};
+  \node[anchor=west,inner sep=1pt] at (.03,1.79) {$a$};
+  \coordinate (in) at (-1.08,1.28);
+  \coordinate (out) at (1.08,1.28);
+  \ifnum\j=0
+    \node at (0,.95) {$F$};
+    \draw[visit] (in)--(0,.4)--(out);
+    \fill (0,.4) circle (1.9pt);
+    \node at (0,-.4) {$pabc$};
+  \else
+    \coordinate (d) at (0,.70);
+    \draw (a)--(d)--(b) (d)--(c);
+    \node[site] at (d) {};
+    \node[anchor=west,inner sep=1pt] at (.025,.85) {$d$};
+    \draw[visit] (in)--(-.82,.74)--(0,.25)--(.82,.74)--(out);
+    \foreach \v in {(-.82,.74),(0,.25),(.82,.74)}
+        \fill \v circle (1.9pt);
+    \node at (0,-.4) {$pabd,\ pbcd,\ pacd$};
+  \fi
+  \draw[fill=white,line width=.85pt] (in) circle (2.1pt) (out) circle (2.1pt);
+\end{scope}
+}
+\end{tikzpicture}
+\caption{Boundary diagrams with $pbc$ as the outer face.
+The open circles mark the same two faces $pab$ and $pac$ in
+both diagrams. Each solid dot on the heavy line represents the
+cone from $p$ over the triangle containing that dot. On the
+right $abcd$ has been added across $F=abc$. The shared faces
+along the new three-cell visit are $pbd$ and $pcd$.}
+\label{replacepic}
+\end{figure}
+
 Let $Q$ be a convex three-polytope with a triangulation of
 its boundary on the given vertices. We use the actual
 facets of $Q$, which may be polygons. A point $p$ is
@@ -1342,6 +1495,7 @@ sides whose dual links are not used by a Hamilton cycle
 through it, all its incident triangles occur consecutively
 on that cycle.
 
+\begin{samepage}
 \begin{theorem}\label{leaf}
 Use the two disks of Corollary~\ref{ends}, or the even disk
 and fan of Theorem~\ref{turns}. Choose a site on a common
@@ -1354,6 +1508,7 @@ site is triangulated by a fan from it, the polytope has
 a mesh with a traversal. In particular this holds for
 simplicial polytopes with the stated triangulation.
 \end{theorem}
+\end{samepage}
 
 \begin{proof}
 Let the site be $u_i$ in the first of the two layers.
@@ -1413,8 +1568,8 @@ each end in its local indices by
       012,\quad 024,\quad 234,\quad 045,\quad 057,\quad
       567,\quad 078 .
 \]
-The two ends are true nonagonal facets. The two covers used on
-them have respective pairs of positions
+The two ends are true nonagonal facets. The two covers in
+Figure~\ref{capfigure} give the following pairs of positions
 \[
              (0,7),(2,3),(5,6)
         \qquad\text{and}\qquad (0,1),(2,7),(5,6).
@@ -1424,6 +1579,60 @@ and for the second those across $02,57$. On the last rim the
 matching arriving from the strip has pairs
 $(0,5),(1,2),(6,7)$. Its union with the second cover is
 a single circuit.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small},line join=round,
+  trace/.style={line width=1.1pt,line cap=round}]
+\foreach \j in {0,1}{
+\begin{scope}[xshift=6.3cm*\j]
+  \foreach \i in {0,...,8}{
+    \coordinate (v\i) at ({90-40*\i}:2.27);
+    \node at ({90-40*\i}:2.57) {$\i$};
+  }
+  \draw (v0)--(v1)--(v2)--(v3)--(v4)--(v5)--(v6)--(v7)--(v8)--cycle;
+  \draw[thin] (v4)--(v0)--(v5) (v0)--(v7);
+  \draw[densely dashed] (v5)--(v7);
+  \ifnum\j=0
+    \draw[densely dashed] (v2)--(v4);
+    \draw[thin] (v0)--(v2);
+  \else
+    \draw[densely dashed] (v0)--(v2);
+    \draw[thin] (v2)--(v4);
+  \fi
+  \foreach \a/\b/\c in {0/1/2,0/2/4,2/3/4,0/4/5,0/5/7,5/6/7,0/7/8}{
+    \coordinate (t\a\b\c) at (barycentric cs:v\a=1,v\b=1,v\c=1);
+    \fill (t\a\b\c) circle (1.55pt);
+  }
+  \foreach \a/\b in {0/1,1/2,2/3,3/4,5/6,6/7,7/8,0/2,2/4,0/4,0/5,0/7}
+    \coordinate (e\a\b) at (barycentric cs:v\a=1,v\b=1);
+  \draw[trace] (e01)--(t012) (e23)--(t234)
+    (e56)--(t567)--(e67)
+    (t024)--(e04)--(t045)--(e05)--(t057)--(e07)--(t078)--(e78);
+  \ifnum\j=0
+    \draw[trace] (t012)--(e02)--(t024) (t234)--(e34);
+    \node at (0,-2.98) {First end};
+  \else
+    \draw[trace] (t234)--(e24)--(t024) (t012)--(e12);
+    \node at (0,-2.98) {Second end};
+  \fi
+  \foreach \e in {01,23,56,67,78}
+    \draw[thick,fill=white] (e\e) circle (1.85pt);
+  \ifnum\j=0
+    \draw[thick,fill=white] (e34) circle (1.85pt);
+  \else
+    \draw[thick,fill=white] (e12) circle (1.85pt);
+  \fi
+\end{scope}
+}
+\end{tikzpicture}
+\caption{Three paths on each nonagon in the example.
+Open circles are contacts and solid dots represent triangles.
+The two dashed diagonals in each drawing are the ones whose
+dual links are omitted. Side $i$ starts at vertex $i$ and
+runs clockwise.}
+\label{capfigure}
+\end{figure}
 
 For a triangle $U$ with centroid $c_U$ and a site $w$ put
 \[
@@ -1679,7 +1888,7 @@ Preprint \href{https://arxiv.org/abs/1901.10683}{arXiv:1901.10683}.
 \bibitem{topp}
 The Open Problems Project, \emph{Hamiltonian tetrahedralizations},
 Problem~29, \url{https://topp.openproblem.net/p29},
-accessed December 27, 2026.
+accessed December 28, 2026.
 
 \bibitem{wsa}
 L.~N. Wirz, P.~Schwerdtfeger and J.~Avery,
