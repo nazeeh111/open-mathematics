@@ -32,6 +32,7 @@ import PhaseFive
 import PhaseBound
 import PhaseResidue
 import CycleSum
+import Distance
 
 /-! A downstream client. Re-instantiate the theorem without the
 abbreviation for the length-111 relaxation. -/
@@ -248,3 +249,14 @@ example (a b c d : ZMod 333 → ℤ) (h : IsPair a b) (g : IsPair c d)
 #print axioms Legendre.CycleSum.physical
 #print axioms Legendre.CycleSum.cycle_formula
 #print axioms Legendre.CycleSum.necessary
+#print axioms Legendre.Distance.differences
+#print axioms Legendre.Distance.agreements
+#print axioms Legendre.Distance.score
+#print axioms Legendre.Distance.contraction
+#print axioms Legendre.Distance.interval
+#print axioms Legendre.Distance.estimate
+#print axioms Legendre.Distance.nine
+#print axioms Legendre.Distance.exclusion
+#print axioms Legendre.Distance.eight
+#print axioms Legendre.Distance.two_sites
+#print axioms Legendre.Distance.recovery

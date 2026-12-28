@@ -55,7 +55,8 @@ These arrays are sums over residue classes. The bounds apply to the
 original 333 signs in every alignment.
 
 [LaTeX](separation/paper.tex) · [Source bundle](separation/arxiv.tar.gz) ·
-[Verification guide and evidence](separation/anc/README.md)
+[Verification guide and evidence](separation/anc/README.md) ·
+[Lean implications and energy bounds](lean/Distance.lean)
 
 ## Rotating triples of signs
 
@@ -676,6 +677,10 @@ the two-word carry, all 842 linear domains and the local distance
 bounds, and suggested printing every sign of the worked example.
 The PDF includes those signs. They were extracted again and compared
 with the inputs to the two integer lag checks.
+For the distance paper a fresh reviewer compared the two survivor
+lists, independently computed the norms on a basis of degree 18,
+and checked the final vectors in 72 rectangle coordinates. The
+review clarified which inverse pairs of orbits must be visited.
 The [references and acknowledgments](paper/references.tex) distinguish
 prior mathematical results and searches, including the contributors to
 the original multiplier exclusions.
