@@ -22,6 +22,10 @@ Here $v_{2,T}$ is the infimum over known nonnegative i.i.d. laws of finite posit
 * For $5\le T\le254$, one interval partition at each horizon from 5 to 255 bounds the reciprocal of the infimum on both sides. Downward corrections to the trial lines avoid any assumption that the optimal slopes have the proposed order.
 * For $T\ge255$, a stopped exponential moment bounds the deficit below. A shifted square and two piecewise linear functions bound the cost of a deletion. All 321 rows defining the functions are checked by the kernel. One pair of functions works on the entire range.
 
+## An additional kernel check
+
+The [dependency replay](kernel/) checks the two-choice argument from its compiled modules. The [direct statement](kernel/PairGoal.lean) writes out the original infima and also allows different independent seed spaces at the two horizons. The [recorded run](kernel/transcript.txt) checked all 117 modules, including the application, and found only the three standard logical dependencies. [What the replay trusts](kernel/#limits)
+
 ## Standalone reproduction
 
 Start in this directory. The archive has one LaTeX file with an inline bibliography. It contains the Lean project sources for this theorem, including its dependencies on the original product-law model, the calibrated policy and the first three comparisons. The external Lean toolchain and Mathlib packages are specified by the version files in the archive.
