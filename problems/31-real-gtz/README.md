@@ -17,6 +17,8 @@ $$
 
 If the six rows span six distinct lines, the best triple keeps **strictly more** than one sixth for every nonzero input. The [Lean 4 theorem](lean/GTZ/Theorem.lean) and its [audit](lean/Audit.lean) cover the bound, strictness and all cases of equality. The kernel checks the full finite certificate.
 
+The [illustrated paper](paper.pdf) shows the sharp example on page 2, the equality patterns on page 5 and the treatment of signs on page 9.
+
 ## Why one sixth is best possible
 
 Take the three-dimensional subspace of $\mathbb R^6$ consisting of all vectors
@@ -88,15 +90,15 @@ The question comes from [Goreinov, Tyrtyshnikov and Zamarashkin, equation (2.6)]
 
 ## Cite
 
-The [16 December revision](https://github.com/nazeeh111/open-mathematics/blob/86b2bb37b892a42e87a9be19ee32baf1784a5a9c/problems/31-real-gtz/paper.pdf) documents the formal proof. The 27 December revision adds the independent proof to the references. The [first version](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/31-real-gtz/) and its archival identifier remain available.
+The [16 December revision](https://github.com/nazeeh111/open-mathematics/blob/86b2bb37b892a42e87a9be19ee32baf1784a5a9c/problems/31-real-gtz/paper.pdf) documents the formal proof. The [27 December revision](https://github.com/nazeeh111/open-mathematics/blob/471dc42ce81f41166e21824481354800a813e526/problems/31-real-gtz/paper.pdf) cites the independent proof. The 28 December revision adds a worked example and three diagrams. The [first version](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/31-real-gtz/) and its archival identifier remain available.
 
 ```bibtex
 @misc{AbdulHadi2026RealGtzRevised,
   author       = {Nazeeh Abdul-Hadi},
   title        = {Selecting three rows from six in a real isometry},
   year         = {2026},
-  note         = {Preprint, revised December 27, 2026},
-  url          = {https://github.com/nazeeh111/open-mathematics/blob/471dc42ce81f41166e21824481354800a813e526/problems/31-real-gtz/paper.pdf}
+  note         = {Preprint, revised December 28, 2026},
+  url          = {https://github.com/nazeeh111/open-mathematics/blob/4ad8ee2c4cb8b8e62b3b8cc4f42a1c0c8be0573f/problems/31-real-gtz/paper.pdf}
 }
 ```
 

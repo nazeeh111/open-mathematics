@@ -8,7 +8,7 @@ The [preprint](paper.pdf) and [Lean theorem](lean/GTZ/Theorem.lean) prove the bo
 
 ## Reproduce the paper and proof
 
-Run from this directory with a C++17 compiler, Python 3.12 or later and a LaTeX installation including `amsart`, `booktabs`, `microtype` and `hyperref`.
+Run from this directory with a C++17 compiler, Python 3.12 or later and a LaTeX installation including `amsart`, `booktabs`, `microtype`, `tikz` and `hyperref`.
 
 ```sh
 python3 bundle.py
@@ -21,7 +21,9 @@ c++ -std=c++17 -O3 -Wall -Wextra -pedantic cover.cpp -o cover
 ./cover
 ```
 
-[The builder](bundle.py) writes a compressed source archive with the top-level manuscript, pdfLaTeX settings and ancillary programs. It extracts the bytes into a fresh directory, runs three passes with shell escape disabled, checks the log and copies that PDF. Each run retains extracted sources and logs under `.build/`. Two independent extractions produced identical PDF and archive bytes with pdfTeX 1.40.29 (TeX Live 2026). All ten pages were rendered with Poppler and inspected. The archive requires no network resources, external bibliography, figures or shell commands during typesetting.
+[The builder](bundle.py) writes a compressed source archive with the top-level manuscript, pdfLaTeX settings and ancillary programs. It extracts the bytes into a fresh directory, runs three passes with shell escape disabled, checks the log and copies that PDF. Each run retains extracted sources and logs under `.build/`. Two independent extractions produced identical PDF and archive bytes with pdfTeX 1.40.29 (TeX Live 2026). All twelve pages were rendered with Poppler and inspected. Each figure was also checked in grayscale. The three diagrams are drawn in TikZ within the manuscript. No external figures, bibliography, network resources or shell commands are needed for typesetting.
+
+Figure 1 uses the exact squared coordinates $1,1,1,5,5,5$ and $1,1,5,25,5,5$, with the chosen coordinates first. Their sums give $3/18=7/42=1/6$. Figure 2 displays all 54 squared entries and cofactors of the three models. Recomputing these values gives 9, 11 and 12 nonzero cells. Adding the top minor gives support sizes 10, 12 and 13. In Figure 3 the two allowed intervals are $[-4/5,-1/5]$ and $[1/5,2/5]$, so the smallest interval containing both is $[-4/5,2/5]$.
 
 ### Rational calculation
 
@@ -101,6 +103,8 @@ python3 -I -S -B gtz/6-3/verification/verify_all.py
 ## Lean 4 verification
 
 The [public statements](lean/GTZ/Theorem.lean) give the bound for every real $6\times3$ isometry, strictness for six distinct nonzero row directions and equality on exactly four disjoint orbits. They also prove that every nonsingular triple on an equality frame has least singular value $1/\sqrt6$. [Least](lean/GTZ/Least.lean) identifies the Rayleigh minimum with the least Gram eigenvalue. [Singular](lean/GTZ/Singular.lean) establishes its nonnegative square root as the least singular value. [Audit](lean/Audit.lean) checks both the coordinate formulation and a three-element set of row labels that works for every real test vector. It also guards the axiom lists.
+
+The 28 December 2026 replay rebuilt all 103 certificate blocks, the root and the public theorem. The [audit](lean/Audit.lean), [acceptance tests](lean/Acceptance.lean), [certificate controls](lean/CertificateControls.lean) and [interval controls](lean/Controls.lean) passed with warnings treated as errors. A separate import checked the three-element subset statement and ruled out a strictly negative direction for every triple. The 21 axiom reports matched the [recorded transcript](lean/axioms.txt) byte for byte.
 
 With Lean 4.19.0 and the [pinned dependencies](lean/lake-manifest.json), run from this directory
 
