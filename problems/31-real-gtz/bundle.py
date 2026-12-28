@@ -11,7 +11,7 @@ import tarfile
 import tempfile
 
 ROOT = Path(__file__).resolve().parent
-STAMP = 1797379200  # 2026-12-16 00:00 UTC
+STAMP = 1798416000  # 2026-12-28 00:00 UTC
 
 
 def make_bundle():

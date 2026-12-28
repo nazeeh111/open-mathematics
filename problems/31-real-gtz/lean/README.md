@@ -114,7 +114,15 @@ python3 compare_parts.py cpp-source | c++ -std=c++17 -O3 -x c++ - -o ../.build/t
 python3 compare_parts.py cpp ../.build/cpp-counts.txt
 ```
 
-The counts serve as reproducibility checks. Neither the target total nor this text file is used by Lean to decide which boxes to discard or accept.
+The [native replay logs](replay-logs.tar.gz) contain six interrupted runs with 84 completed jobs and the 64 final shards with 1,504 more. Each of the 1,588 counts agreed with the C++ traversal. To compare the saved results without rerunning the search, use
+
+```sh
+mkdir -p ../.build/saved-jobs
+tar -xzf replay-logs.tar.gz -C ../.build/saved-jobs
+python3 compare_parts.py lean ../.build/saved-jobs/*/*.out
+```
+
+The collector reported `PASS 1588 matching subtrees, 2099 initial nodes, 4908373 nodes overall`. It rejected a missing fragment, a duplicated job and a count increased by two in separate controls. The counts are diagnostic only. The [unconditional theorem](GTZ/Theorem.lean) uses the [integer certificate](../certificate/) checked in the kernel.
 
 ## Proof map
 

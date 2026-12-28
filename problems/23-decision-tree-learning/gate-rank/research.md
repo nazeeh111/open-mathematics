@@ -2,6 +2,12 @@
 
 The [combined learner](code/adaptive.py) always returns an ordinary tree with at most polynomially many leaf occurrences and the required uniform error. The unproved step for the general question is **polynomial total search time without a structural promise**. A model with polynomial query count but exponential computation still misses that requirement. The [lower bound](greedy.pdf) applies to particular output tests. It leaves other strategies available.
 
+## Looking beyond a good first score
+
+[Theorem 1.2](lookahead.pdf#page=4) permits joint use of Gini and entropy lookahead, high influence, frequent entries of both complete certificate lists and a range of spectral objectives. The horizon for each purity score can be chosen from a growing menu. More precisely, along each path its successive values must be interleavable from at most $r$ nondecreasing sequences. The spectral rule has no such schedule constraint. This proof leaves other choices, completely unrestricted schedules and scoring a different approximate function open.
+
+The construction shows what a fast learner might exploit. One set of bits chooses which of several data majorities matters. With the control bits known, evaluating every majority would be wasteful. The [exact selector argument](lookahead.pdf#page=20) finds the needed structure here. The hard step beyond these examples is to handle many data bits that can occur together in overlapping selections. If $k$ control bits are known and every assignment leaves at most $w$ other bits relevant, an elementary search compares extreme completions to find the remaining bits. There are at most $2^{k+w}$ leaves after expansion. If the controls are unknown, branching on an obstruction of size at most $2w+1$ can take $(2w+1)^k$ trials. That expression can be superpolynomial even for $k+w=O(\log s)$. A general solution would also need to cover targets without this extra promise.
+
 ## Paying for rejected choices
 
 [Theorem 4.1](../partial-trees/pieces.pdf#page=9) gives an increasing family where one initial choice costs the rank search $2^{\Omega(r^2)}$ distinct calls at fixed error. Here $r$ is the minimum number of wrong branch predictions in the worst case. The choice can be the most influential bit. [Theorem 5.2](../partial-trees/pieces.pdf#page=13) pays for trying different group lengths, including the unsuccessful ones, and handles the same family in polynomial time. Pruning can also change the cost. The lower bound on one recursion therefore does not imply a lower bound on proper learning.

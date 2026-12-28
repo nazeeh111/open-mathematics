@@ -9,6 +9,18 @@ example (U : Matrix (Fin 6) (Fin 3) ℝ) (hU : Uᵀ * U = 1) :
       0 ≤ v ⬝ᵥ (((6:ℝ) • ((U.submatrix f id)ᵀ * U.submatrix f id) - 1) *ᵥ v) :=
   GTZ.selection U hU
 
+-- The same three-element set works for every vector, including at equality.
+example (U : Matrix (Fin 6) (Fin 3) ℝ) (hU : Uᵀ * U = 1) :
+    ∃ J : Finset (Fin 6), J.card = 3 ∧ ∀ v : Fin 3 → ℝ,
+      (∑ j, (v j)^2) ≤ 6 * ∑ i ∈ J, (∑ j, U i j * v j)^2 := by
+  obtain ⟨π, hπ⟩ := GTZ.bound U hU
+  refine ⟨Finset.univ.map (GTZ.select π), ?_, ?_⟩
+  · simp
+  · intro v
+    rw [Finset.sum_map]
+    simp only [pow_two]
+    exact hπ v
+
 example (U : Matrix (Fin 6) (Fin 3) ℝ) (hU : Uᵀ * U = 1)
     (sep : ∀ i j, i ≠ j → ∀ t : ℝ, U i ≠ t • U j) :
     ∃ f : Fin 3 ↪ Fin 6, ∀ v : Fin 3 → ℝ, v ≠ 0 →

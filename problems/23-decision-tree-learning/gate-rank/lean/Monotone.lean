@@ -54,3 +54,6 @@ import Monotone.Thinning
 import Monotone.Serial
 import Monotone.DownCut
 import Monotone.Race
+import Monotone.Lookahead
+import Monotone.Forecast
+import Monotone.Telescope

@@ -12,6 +12,13 @@ from tempfile import NamedTemporaryFile
 BASE = Path(__file__).resolve().parent
 FLAGS = ['lean', '-j1', '-DwarningAsError=true']
 CHANGES = {
+    'gainAtLeaves': ('t.left t.right ≤', 't.left t.right <'),
+    'moreValue': ('after - Lookahead.mid', 'after + Lookahead.mid'),
+    'localCharge': ('g-e-(y-x)', 'g+e-(y-x)'),
+    'globalCharge': ('t.loss + t.ending', 't.loss - t.ending'),
+    'maximumAtHorizon': ('Forecast.fixed l r v k x', 'Forecast.fixed l r v (k+1) x'),
+    'avoidCost': ('8*f ≤ q :=', '9*f ≤ q :='),
+    'saveRoot': ('score + t < old :=', 'score + t < old - 1 :='),
     'connected_charge': ('≤ Boundary.fee adj T A ∧', '< Boundary.fee adj T A ∧'),
     'spent_boundary': ('≤ X.card :=', '< X.card :='),
     'bounded_traces': ('≤ (2*b+j).choose b *', '< (2*b+j).choose b *'),

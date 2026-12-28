@@ -11,6 +11,14 @@ We know how many bits there are ($n$) and an upper bound $s$ on the number of le
 | [Frequent pairs](code/frequent.py) | A tree with the requested uniform accuracy | All queries are fixed in advance. The time guarantee can ignore sufficiently rare interactions. |
 | [Exact selectors](code/selector_exact.py) | A tree correct on every input, with at most $ns^2/2$ leaves for a nonconstant target and one leaf for a constant | The number of queries is polynomial. The work between queries can be exponential. A small set of controls at each gate gives polynomial total time. |
 
+### Why two steps ahead can cost more
+
+Put four switches in a row. The answer is 1 when two neighbors are on. Start with a middle switch. If it is off, both switches at the other end must be on. If it is on, either neighbor suffices. Each branch has three possible stopping points, so **six leaves** suffice. Starting at the end needs **eight**. [Figure 1 shows both trees](lookahead.pdf#page=2).
+
+Why choose the end? After two tests it gives more confident predictions on average. Both Gini impurity and entropy prefer it. On 2,144 of the 7,581 increasing five-bit functions, optimizing two tests ahead and choosing again at each node also costs extra leaves for an exact tree, even with the best tie breaking. [Reproduce the comparison](code/README.md#checking-lookahead).
+
+The [large examples](lookahead.pdf#page=4) have depth at most $D$. Let a rule try every plan up to a fixed horizon $h$, take the first test of a best plan and start again. If $h/D$ tends to zero, this can cost more than any polynomial in the promised size $2^D$, even at a fixed error below one half. Yet a [different order of tests](lookahead.pdf#page=8) works, and the selector learner can find an exact tree in polynomial time on these examples. The result limits particular choices of tests. It leaves the general learning question open.
+
 ### When to decide on two tests together
 
 Suppose we get to choose two tests before the rest of the rule has to fit a decision list. After seeing one answer, the most influential remaining bit can change. Following that change can make our goal impossible. [Figure 2](../partial-trees/pieces.pdf#page=12) shows an example in which committing to the original pair of tests works.
@@ -52,6 +60,7 @@ For an increasing Boolean function let $L$ be its minimum number of leaves and l
 
 | Manuscript | Main claims | Files |
 | --- | --- | --- |
+| [The cost of lookahead in monotone decision tree learning](lookahead.pdf) | Optimizing the next several tests can force a large tree on exactly learnable targets. | [LaTeX](lookahead.tex) · [Source bundle](lookahead.tar.gz) · [Experiments](code/verify_lookahead.py) · [Figure checks](code/verify_figures.py) |
 | [Learning monotone decision trees from frequent pair interactions](interleaving.pdf) | Small groups after ignoring weak interactions of one sign. The learner controls the cost of expanding approximate block tests. | [LaTeX](interleaving.tex) · [Source bundle](interleaving.tar.gz) · [Learner](code/frequent.py) · [Checks](code/verify_frequent.py) |
 | [A single-exponential approximation scheme for vertex integrity](integrity.pdf) | Deterministic graph approximation, randomized deletion with exact budget and relaxed component size, and exact learning from one sign of the certificates. | [LaTeX](integrity.tex) · [Source bundle](integrity.tar.gz) · [Graph search](code/integrity.py) · [Learner](code/prime_components.py) |
 | [Exact learning of monotone selectors and the cost of detecting relevance](selectors.pdf) | Every copy is charged using two ordinary comparison trees. With three surviving inputs a relevance test can cost a logarithmic factor in rank. Accurate trees can need to examine almost every candidate block. | [LaTeX](selectors.tex) · [Source bundle](selectors.tar.gz) · [Learner](code/selector_exact.py) · [Checks](code/verify_selector_groups.py) |
