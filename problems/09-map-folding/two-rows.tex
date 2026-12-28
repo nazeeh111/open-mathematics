@@ -1,38 +1,94 @@
 \documentclass[10pt]{amsart}
 \usepackage{amssymb,url}
-\newtheorem{theorem}{Theorem}[section]
-\newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{theorem}[subsection]{Theorem}
+\newtheorem{lemma}[subsection]{Lemma}
+\newtheorem{proposition}[subsection]{Proposition}
 \DeclareMathOperator{\bal}{bal}
 \begin{document}
-\title[Two-row map folding]{Verifying the hidden tree recurrence\\
-for two-row map folding}
+\raggedbottom
+\title[Two-row map folding]{An interval test for two-row map folding}
 \author{Nazeeh Abdul-Hadi}
-\date{December 20, 2026}
+\date{December 28, 2026}
 \begin{abstract}
-We formalize parts of the Demaine--Morgan algorithm for static
-flat foldability of two-row maps. We prove an ordered matching
-criterion for a pair of visible segments, including both boundary
-differences, and give a finite tabulation algorithm for a supplied
-system of regions. We verify the usage of prescribed events by
-multiset equality. A common language of rectangular maps specializes
-at height three to the previously verified NP-complete language.
-We give a two-row obstruction at width five. The tabulation runs in deterministic polynomial time on one
-tape for alternatives specified by fixed bounded expressions. We give a positive
-stack for the word ENWS, which is described as nonfoldable in
-the thesis. We construct a polynomial-time interval test acting directly on
-the crease labels. Its equivalence to physical foldability remains
-unproved. Exhaustive comparisons give agreement through width ten.
+Given a mountain--valley assignment on a two-row grid, we seek
+a single order of all cells that respects the creases and has
+no alternating hinges on a common page. We formalize an interval
+test based on the ray diagrams of Demaine and Morgan. We prove
+in Lean that the test runs in deterministic polynomial time on
+one tape and that every accepted assignment has a folding order.
+The construction assigns consistent times to two occurrences of
+each event, then inserts cell ranks while preserving room for
+later folds. In the converse direction we reduce the question to
+a matching problem on a path of intervals. We prove a signed
+counting formula and a substitution theorem for these paths. We also prove when
+removing the two ends preserves a condition on the interior cuts.
+The converse remains open for this formulation.
+The test agrees with direct enumeration through eleven columns.
 \end{abstract}
 \maketitle
 
-\section{The physical language}
-Morgan's thesis \cite[Chapters 2 and 4]{M} presents the algorithm of
-Erik Demaine and Tom Morgan for two rows, with a running time of
-$O(n^9)$. Our purpose is to identify and verify the steps needed to
-express that result and the three-row hardness theorem \cite{A}
-in one machine model. We use the static criterion of
-\cite[Section 1.1.3]{M}. A fold is a total order of cells. Number rows from the top and columns from the left. At every
+\section*{Introduction}
+How much of a folded map needs to be remembered at the next
+crease? With two rows each column has just two ranks. A new
+column fits inside its predecessor, contains it, or is disjoint
+from it. Yet checking these choices one at a time already fails
+at width five. The difficulty is to realize all the comparisons
+in one order.
+
+\subsection*{Prior work}
+Morgan credits David Charlton with introducing the ray diagram
+and Yoyo Zhou with developing the idea further in a 2007 MIT
+problem session \cite[p.~3]{M}. His thesis \cite[Chapters 2 and 4]{M}
+presents the $O(n^9)$ algorithm of Erik Demaine and Tom Morgan. Its ray
+diagrams record how the map reverses direction and how parallel
+pieces of paper fit inside one another. The algorithm searches
+over arrangements of regions without enumerating orders of
+cells. For three rows, the recognition problem in the static
+model is NP-complete \cite{A}. These results motivate putting
+both heights in the same input and machine model. We credit
+the two-row algorithm and its original running time to Demaine
+and Morgan.
+
+\subsection*{Results and organization}
+We work in the static model of \cite[Section~1.1.3]{M}. A
+certificate describes the final stack. It need not describe a
+sequence of motions of the paper. Section~\ref{sec:physical}
+specifies the input and gives one positive and one negative
+example. We check the local matching and finite table procedures
+before defining an interval recurrence directly on the input.
+The recurrence is our formulation of the ray constraints. It
+does not require a proposed region decomposition as input.
+
+There are two ways to read the paper. For the decision test,
+follow the interval rules to Theorem~\ref{thm:clock} and then
+the construction of a folding order in
+Theorem~\ref{thm:sound} and Section~\ref{sec:realize}.
+The clock is a bound on a concrete machine reading the crease
+bits. The construction explains how occurrences on opposite
+sides of the paper acquire the same event time.
+
+For the converse, start with the ten-column order in
+Section~\ref{sec:example}. Removing a block has two effects.
+The remaining hinges must still fit on their pages, and a
+matching for the shorter word must extend over the missing
+steps. Theorems~\ref{thm:support}, \ref{thm:flow}
+and~\ref{thm:sealed} separate these checks. The charge test
+in Theorem~\ref{thm:cancel} works even when parts of the
+removed block interact with columns on both sides.
+
+Theorems~\ref{thm:route}, \ref{thm:gapchain} and~\ref{thm:wider}
+describe the branches needed to obstruct such a substitution.
+Section~\ref{sec:cuttree} proves that the relevant cut values
+of a given order form a tree. In the example of
+Proposition~\ref{prop:allblocked}, looking only at the smallest
+branches misses a valid substitution higher in the tree.
+Theorem~\ref{thm:bridge} gives the remaining implication from
+matchings to completeness of the interval test. Section~\ref{sec:windows}
+shows how to restrict a cut to a shorter interval and explains
+why the matching may need a partner outside that interval.
+
+\section{The physical language}\label{sec:physical}
+A fold is a total order of cells. Number rows from the top and columns from the left. At every
 mountain the incident cell of even checkerboard parity lies below
 the odd cell. At a valley the direction is reversed. Consecutive
 columns $c,c+1$ have page $c\bmod 2$ and consecutive rows $r,r+1$
@@ -68,7 +124,7 @@ Write $a,b$ for the top and bottom ranks of one column and $c,d$
 for those of its right neighbor. Call the two vertical comparisons
 $a<b$ and $c<d$ their orientations.
 
-\begin{lemma}
+\begin{lemma}\label{lem:local}
 If orientations differ, the intervals are disjoint and both rows
 compare in the same direction. If orientations agree, one interval
 strictly contains the other and the rows compare in opposite directions.
@@ -93,7 +149,8 @@ Write $i<j$ for the order of cells. The directed edges require
 \[
  0<5<6<7<2<1,\qquad 4<9<8<3,\qquad 8<7,\qquad 2<3.
 \]
-Each pair of edges $(a,b;c,d)$ below shares a page and forbids $a<c<b<d$ on a common page.
+Each pair of edges $(a,b;c,d)$ below shares a page and
+forbids $a<c<b<d$.
 If $0<8$, the pair $(0,5;8,3)$ forces $5<8$, and
 $(5,6;8,7)$ forces $6<8$. If $8<0$, the pair
 $(8,7;0,1)$ gives an immediate contradiction.
@@ -109,7 +166,7 @@ crease. The first seam crease is a valley. The example in
 an incorrect negative test could reject valid outputs of a
 recognizer.
 
-\begin{proposition}
+\begin{proposition}\label{prop:enws}
 The word $\mathrm{ENWS}$ admits a static folded state.
 \end{proposition}
 \begin{proof}
@@ -342,16 +399,14 @@ encoded input length.
 
 
 \section{An interval recurrence on the crease word}
-We now specify a candidate reduction. This section separates
-two questions. Can a deterministic polynomial-time machine
-evaluate the recurrence starting from the physical bits?
-Does the resulting language equal $L_2$? We prove the first
-statement. The second is the remaining geometric problem.
+We give the recurrence and its machine bound here. In the next
+two sections we construct a folding order from a successful
+derivation.
 
 \subsection{The doubled boundary}
 Reject a word unless its length is $3n-2$ for $n>0$ and each
 vertex has an odd number of valley creases. The latter test
-is necessary by Lemma~1.2. Read the $n-1$ minority positions.
+is necessary by Lemma~\ref{lem:local}. Read the $n-1$ minority positions.
 Begin a list with $R$ and a direction pointing right.
 Copy $N,S$ unchanged. At an $E$ write $C$ if pointing right
 and $R$ otherwise. At a $W$ do the reverse. Reverse direction
@@ -407,10 +462,10 @@ The balance convention records the signed sum back toward the
 current cut. A matched pair resets this sum. The free value
 in the interior split matters. Requiring the upper child to have
 balance zero there when $i=1$ loses, among others, the folded
-word of Proposition~1.4. The rules define a finite language test
+word of Proposition~\ref{prop:enws}. The rules define a finite language test
 without reference to a drawing.
 
-\begin{theorem}
+\begin{theorem}\label{thm:clock}
 The interval recurrence has a deterministic polynomial-time
 implementation on the one-tape machine of Section~4.
 \end{theorem}
@@ -456,18 +511,2813 @@ children impose the same condition just once. This proves the
 machine bound.
 \end{proof}
 
-\subsection{What remains to be proved}
-The intended interpretation is a cut joining the two exposed
-pieces of the boundary. A split is meant to place the next gluing
-line, and a matched letter is meant to extend a ray through that
-cut. A proof must show that the two copies of each run in an
-accepting derivation can be identified consistently, including
-the order of every gluing and the alignment of the two copies of
-each marker. It must also construct physical ranks satisfying
-Lemma~1.5. Conversely one needs a way to obtain an accepted
-decomposition from the existence of such ranks. The polynomial
-bound uses neither implication.
+\section{From a derivation to a sweep}
+\label{sec:sound}
 
+The two traversals of a column must represent the same physical
+object. In particular, assigning coordinates separately to the
+branches of a derivation could give different times for a single
+turn. We give a finite construction enforcing all the identifications.
+
+\begin{theorem}\label{thm:sound}
+If the interval recurrence accepts a bit word, that word belongs
+to $L_2$.
+\end{theorem}
+
+First we obtain an ordered sequence of changes to a list of columns.
+Section~\ref{sec:realize} constructs the ranks of all the cells,
+including those in columns which have left the list.
+
+\subsection{Two systems of pairs}
+A slot is a position between symbols, including the two extreme
+positions. Slots $0,1$ have the auxiliary label $\infty$. The remaining
+slots represent the two traversals of each column, in the cyclic order
+specified above. Let $H(x)$ be the number of $C$'s minus the number
+of $R$'s before slot $x$, so $d(x)=(-1)^{H(x)}$.
+Each label has one positive and one negative slot.
+
+Choose a successful alternative at each node of a derivation.
+Associate to each node the pair of slots delimiting its interval.
+\begin{enumerate}
+\item These pairs do not alternate. Every slot belongs to at least
+one pair. For each pair $i<j$, we have $H(j)-H(i)=1$.
+\item The pairs of slots with a common finite label do not alternate
+with one another. If $u<v$ are such a pair, then $H(v)-H(u)=-1$.
+\end{enumerate}
+For the first assertion, the children have disjoint interiors, and
+both slots bordering each removed symbol are endpoints of the parent
+or a child. The rise of a leaf is one. A unary rule preserves
+the rise, and a binary rule contributes $1-1+1$. For the second
+assertion, between two occurrences of a column on the doubled
+boundary there is a single free end, with paired turns of opposite
+types on the intervening part. Of the two boundary arcs use the one
+which avoids the omitted anchor.
+
+\begin{lemma}\label{lem:opposite}
+A finite nonempty ordered set with integer labels cannot carry two
+noncrossing perfect matchings, one of rise one on every pair and the
+other of rise minus one on every pair. Here rise is measured from
+the smaller to the larger position.
+\end{lemma}
+\begin{proof}
+Take a shortest pair $a<b$ in the first matching. Its interior is
+empty, since any interior element would have to be paired there.
+The partners $c,d$ of $a,b$ in the second matching are distinct
+from $a,b$ by the two rise conditions. Delete $a,b$ and replace
+their two pairs by $\{c,d\}$. Their order was one of
+\[
+ c<a<b<d,\qquad d<c<a<b,\qquad a<b<d<c.
+\]
+In each case the new rise is minus one by substitution. A surviving
+pair alternating with the new pair would have separated one of the
+two old pairs, since it cannot separate $a$ from $b$. This reduces
+the cardinality by two. The case of two elements is impossible.
+\end{proof}
+
+Direct every derivation pair from its positive label to its negative
+label. A directed cycle avoiding $\infty$ would have a simple directed
+cycle, possibly a loop. Use the slots of its labels. Its edges use
+each selected slot once. They and the pairs of equal labels contradict
+Lemma~\ref{lem:opposite}. Thus there is an order of the finite labels
+in which each finite directed edge points down. The two slots of
+$\infty$ now stand for the top and bottom exterior.
+
+\subsection{The times of events}
+Every finite label has an incoming and an outgoing edge by coverage.
+Extend each edge backwards and forwards to a path between the two
+exteriors. The strict order guarantees termination. Superimpose these
+paths. The resulting integral multiplicity $m_{ij}$ of every edge is
+positive. At every real label the total incoming and outgoing
+multiplicities agree, and the two exterior totals also agree.
+For $0\le x\le L$ put
+\[
+ T_x=\sum_{i<x\le j} d(i)m_{ij},
+\]
+summing over the derivation pairs. Give symbol $x$, numbered from
+zero, the time $T_{x+1}$. Passing slot $x$ changes the time by the
+signed total multiplicity incident there, positive at an upper
+traversal and negative at a lower traversal. The time change across
+consecutive slots containing both or neither occurrence of every
+label is therefore zero.
+
+In particular, the two visits to an interior event have the same
+time. The slots between them are complete pairs of columns.
+The time at the anchor is $T_2=T_0=0$. Symbols removed at one node
+also have the same time, since the intervals covering them are
+precisely the node and its ancestors. Starting with time zero just
+outside the root, a parent interval $[i,j)$ changes the time by
+$d(i)m_{ij}$ before entering its children. Its associated gap is
+therefore passed strictly forward in time, towards the children
+for $d(i)=1$ and towards the parent for $d(i)=-1$.
+
+\subsection{Gap incidences}
+Use $[a,b;s]$ for the gap with upper column $a$, lower column $b$,
+and signed difference $s$. A gap touching $\infty$ has difference
+zero, regardless of the value written. For the node $[i,j)$ with
+parameter $s$, put the positive slot first and use difference
+$-d(i)s$. The elementary incidences are given below. A corner may
+be read in either direction, from left to right for an opening.
+\begin{align*}
+ C\quad &\varnothing \longrightarrow [i,j;0],\\
+ R\quad &[a,b;s] \longrightarrow [a,i;s],\ [j,b;0],\\
+ \text{lower marker}\quad &[a,b;s]\longrightarrow [a,b';s+e],\\
+ \text{paired markers}\quad &[a,b;0]\longrightarrow [a',b';0],\\
+ \text{upper marker}\quad &[a,\infty;0]\longrightarrow [a',\infty;0].
+\end{align*}
+The letters $N,S$ have weights $e=1,-1$, respectively. Primes
+denote new columns. In a pair of markers the weights coincide.
+
+To verify the table, read the $C$ from its two bounding slots.
+The upper and lower slots give $i$ and $j$. At an $R$ the two slots
+bordering the removed symbol identify $i$ and $j$, and the other two
+ends identify $a$ and $b$. In an interior split the parent carries
+the unsplit gap. In an end split one child carries it, the parent
+and the other child accounting for the two parts. At the upper end
+the difference on the parent vanishes and the two child parameters
+have opposite signs because the first-slot signs of the children
+are opposite. At the lower end the nonzero difference stays with
+the upper part. For a skipped lower marker the direction of transfer
+cancels the sign in $-d(i)s$, yielding the increment $e$ in either
+placement. The two remaining marker rules give the last two lines.
+The free choice at $i=1$ is valid because that gap has lower
+endpoint $\infty$.
+
+There are two exceptional $C$'s. The first consumes the empty
+exterior gap. The second supplies the gap from the first real slot
+to the bottom exterior at time zero. The root edge needs the gap
+from the top exterior to the last real slot at time zero. Replace
+the two supplies at zero by the split of the empty gap at the
+omitted $R$, and omit the two exceptional caps. An empty exterior
+gap is available initially. This accounts for every incidence,
+including an anchor at a free end.
+
+\begin{lemma}\label{lem:movie}
+The incidences can be performed on a single ordered list of active
+columns, starting with no columns. Each event is used once.
+The operations have the following forms.
+\begin{enumerate}
+\item Insert or remove a block $i,j$ in a gap. If $i=j$, this is a
+single column. The difference in the gap above the block is the old
+one. All other new differences vanish. At a previously unbounded
+lower end the difference above the block is free.
+\item Replace a nonempty suffix by new columns, with a common marker
+of weight $e$ at each replacement. The gaps strictly within that
+suffix have difference zero. Increase the difference just above
+the suffix by $e$, subject to the exterior convention.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+At a turn the occurrences of $R,C$ have the same ordered column
+pair and the same opening or closing direction. They combine to
+give the first operation, with the middle gap $[i,j;0]$ supplied by
+the cap. A free end has only its $R$. For a marker event $b\to b'$
+one occurrence is on a lower side and the other on an upper side.
+Follow a lower marker to its upper occurrence. A paired occurrence
+continues the chain with another lower marker of the same weight.
+The old columns strictly descend in the finite order. The chain
+must therefore end at the bottom exterior, and backwards it
+terminates at a skipped lower marker. This partitions the marker
+incidences into the second kind of operation. Equality of times
+holds for each whole operation.
+
+Process operations in nondecreasing time. For each specific gap,
+including its difference, the number of uses through time $t$ is
+at most its initial multiplicity plus the number of productions
+strictly before $t$. This follows by following the derivation
+edges from uses to supplies. The deleted terminal consumption of
+the empty gap can only weaken this requirement. Thus even among
+ties every required gap is present when needed.
+
+Initially the gaps form the single chain between exteriors.
+In a strictly ordered chain a required string of gaps with consecutive
+endpoints occurs contiguously, since a finite label appears at most
+once. The old incidences may therefore be replaced by the new ones
+in that chain. Each inserted label is fresh, since the two occurrences
+of every column on the boundary specify just one start and one end
+in the direction of increasing time. The output gaps respect the
+same strict order. This proves the induction. Every column has
+ended when the operations are exhausted.
+\end{proof}
+
+
+\section{Realizing a sweep by ranks}\label{sec:realize}
+
+This section supplies the step from the combinatorial sweep to a
+static order. A nonzero difference must survive other insertions
+and removals before a later marker can cancel it. We record the
+space for these future operations explicitly.
+
+\subsection{The invariant}
+Give every column that has appeared an interval $[l,r]$ of distinct
+ranks and a bit $p$. A column retains this bit and its two ranks
+up to increasing relabelling. All these intervals must be disjoint
+or strictly nested. Retain all row edges drawn so far on the two
+pages, with no alternation on either page. Two points are in the
+same chamber of page $p$ if neither is an endpoint on that page
+and the same page-$p$ edges strictly contain them. This is an
+equivalence relation on the points free on that page.
+An interval still on the active list has its two walls in one
+chamber of its own page $p$.
+
+Write $\eta(p)=2p-1$. A move of sign $e$ from a column of bit $p$
+goes to the right in rank order if $e\eta(p)=1$, and to the left
+otherwise. A gap $[A,B;s]$ with both neighbours finite must admit
+the following sequence of choices. Start with the span $[l_B,r_B]$,
+current point $l_B$, page $p_B$ and difference $s$.
+\begin{enumerate}
+\item If the difference is nonzero, choose a point in the current
+chamber strictly outside the span, on the side prescribed by
+$-\operatorname{sgn}(s)$ on the current page. Enlarge the span to
+include the point, move to it, change page, and reduce $|s|$ by one.
+\item At zero the span must lie strictly inside $A$, the page must
+be $p_A$, and the current point must share its chamber with $l_A$.
+\end{enumerate}
+Thus $A$ contains $B$. At difference zero, $A$ and $B$ have the same
+bit and all four walls share a chamber on that page. The intermediate
+points certify accessibility. They are not additional cells.
+
+We may insert any finite number of new ranks immediately beside an
+old rank $z$ by applying a strictly increasing map to the old order
+and using the intervening space. A new point on either side of $z$
+has exactly the comparisons of $z$ with old points other than $z$.
+In particular, it can take the place of $z$ in a chamber in which
+$z$ was free. When an operation adds edges entirely in a span, two
+old points outside the span that were in one chamber remain so.
+Both points strictly inside every new edge also remain together.
+These observations apply to the successive choices above, since
+each choice is outside the span of all earlier ones.
+
+\begin{lemma}\label{lem:turns}
+The invariant is preserved by inserting and removing blocks.
+\end{lemma}
+\begin{proof}
+For insertion above a column $B$, put the new columns immediately
+outside $B$ at both walls, nesting them in the prescribed order.
+Give them the bit of $B$. For two columns join the corresponding
+walls at each flank on the opposite page. These two very short
+edges enclose no old endpoint. In the old gap above $B$, start
+the sequence of choices at the new outer wall. It has the old
+chamber and all old choices outside $B$ are still outside the new
+block. The new internal gaps have difference zero.
+
+If there is no $B$, first choose an empty interval. When an upper
+column $A$ exists, use a small interval just inside $l_A$, leaving
+enough room on both sides for the specified number of choices.
+It is free of old walls and row endpoints. Choose the starting
+page so the sequence ends on $p_A$. At each step extend the span
+by one vacant place on the required side. Its last point shares
+the $p_A$ chamber of $l_A$. With no upper column either, use space
+beyond all old ranks. Apply the insertion just described around
+this empty interval, which can then be forgotten.
+
+For removal let $i,j$ be the outer and inner columns. Their
+intervening gap has difference zero. Join corresponding walls
+on their common page. Both edges are in a free chamber, and
+they are disjoint. For a single column there is no edge to draw.
+The surviving intervals below the block are strictly inside $j$.
+Their chamber tests are unaffected by the two flank edges, as
+are those above $i$. If a gap $[A,B;s]$ is created with two finite
+neighbours, start from $B$ using the old choices from $i$ towards
+$A$. Before the new edges were drawn, the zero differences from
+$i$ to $j$ and from $j$ to $B$ put their walls in a common
+chamber. After the insertion of the edges, $l_B$ and all points
+outside $i$ are outside both edges. This verifies the first
+chamber test, also when it is the final one. Later choices are
+outside $i$ and the span to be contained in $A$ can only shrink.
+\end{proof}
+
+\begin{lemma}\label{lem:pulses}
+The invariant is preserved by the suffix operation.
+\end{lemma}
+\begin{proof}
+Let $B$ be the first column of the suffix, $p=p_B$ and $e$ the
+weight. The suffix consists of nested intervals with one common
+page and all walls in a single chamber on it. We copy these walls
+in reverse rank order into a small interval immediately on the
+prescribed side of a point $z$. The point $z$ is in that chamber,
+at or beyond the corresponding flank of $B$. Join each copied
+wall to its original on page $p$ and give all the copies bit
+$1-p$. The new edges are nested by the reversal. They cannot
+alternate with an old edge because both endpoints lie in the
+old chamber. The copied intervals are nested and occupy a single
+new block, so they respect all the old seam intervals. They also
+have zero internal differences, since on the other page their
+new block has no old endpoint.
+
+It remains to choose $z$ and check the gap above the suffix.
+If there is no upper neighbour, take the appropriate flank of
+$B$. Otherwise write $A$ for the upper neighbour and $s$ for the
+old difference.
+\begin{enumerate}
+\item If $|s+e|<|s|$, the first choice for $[A,B;s]$ is on the
+required side, since $e=-\operatorname{sgn}(s)$. Use it as $z$.
+The new gap starts on the other page and uses the remaining
+choices. Its first point can be taken immediately beside $z$.
+Every later choice was outside the span of $B$ and $z$, so by
+leaving the new block sufficiently close to $z$ all the required
+strict comparisons persist. The new edges are confined to the
+enlarged old span and are on the old page only.
+\item If $|s+e|>|s|$, take $z$ at the prescribed flank of $B$.
+Reserve an extra point just beyond the new block on the same
+side. This is a legal first choice from the copied interval on
+page $1-p$, since
+\[
+ -\operatorname{sgn}(s+e)\,\eta(1-p)=e\eta(p).
+\]
+After changing page we are back on $p$ with difference $s$.
+The extra point was placed in the old chamber of $z$ beyond all
+new edges. The first destination of the old sequence, or $l_A$
+if $s=0$, is exterior to $B$ and can be kept beyond the new
+edges as well. All subsequent tests involve points outside $B$,
+with old comparisons unchanged.
+\end{enumerate}
+In both cases the construction is strictly inside $A$, so the
+conditions above $A$ continue to hold. These cases exhaust the
+possibilities since $e=\pm1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sound}]
+The empty list satisfies the invariant. Apply
+Lemmas~\ref{lem:movie}--\ref{lem:pulses} and keep the final order
+of all assigned walls. In bit-one columns put the top-row cell at
+the higher wall, in bit-zero columns at the lower wall. We detail
+the calibration to the input since independently choosing a
+reflection at each event would invalidate the assertion.
+
+Let $p_c$ be the bit of column $c$ and let $d_c$ be the sign on
+the outward traversal. For consecutive columns, $p_c$ stays
+unchanged at a turn and changes at a marker. The row edges at
+the cut after $c$ are on page $p_c$ if $d_c=1$, and on page
+$1-p_c$ otherwise. These statements follow at a turn by
+distinguishing insertion from removal, and at a marker by
+distinguishing which column is copied. Thus the page alternates
+with $c$, as required up to one global exchange of page names.
+
+Let $v_c$ be the seam bit and $b_c$ the top-row east bit. The
+condition for the top-row rank to increase across the cut is
+$p_c=0$ when $b_c=v_c$, and $p_c=1$ otherwise. Indeed, $b_c=v_c$
+selects $E$ or $S$. At $E$ the left interval contains the right,
+and at $S$ the direction of copying gives the same comparison.
+The two other cases reverse it. The bottom-row comparison is
+opposite at a turn and equal at a marker. The local odd-parity
+test gives exactly this relation between the two east bits.
+Finally $p_c$ and $v_c$ together change exactly one of their two
+values at each cut. Hence equality of these bits alternates
+with the checkerboard parity. All comparisons therefore agree
+with the required ones, or all are reversed. In the latter case
+reverse the whole rank order. Neither reversal nor exchange
+of page names affects nonalternation. The seam constraints hold
+by nesting or disjointness of all assigned intervals, and the
+two row pages are nonalternating by construction.
+\end{proof}
+
+
+\section{What a folding order tells us}\label{sec:rankcounts}
+
+For the other direction, suppose that a folded order is given.
+We want to read a derivation from this one order. In particular,
+cutting out a few columns must preserve the information needed to
+put them back. We develop two ways to check this. One counts
+straight steps across a cut. The other reads the same counts by
+looking at which column intervals enclose a given rank.
+
+\subsection{An example}\label{sec:example}
+Consider the input
+\[
+ \mathtt{0000010111101010111101110010}.
+\]
+Here is a folding order, written as ranks in the two rows.
+\[
+ \begin{array}{c|rrrrrrrrrr}
+ i&0&1&2&3&4&5&6&7&8&9\\ \hline
+ X_i&1&18&9&14&13&12&15&8&19&0\\
+ Y_i&2&5&6&17&10&11&16&7&4&3
+ \end{array}
+\]
+For instance, column 2 spans $[6,9]$ and column 7 spans $[7,8]$.
+If we remove columns 3 through 6, these two intervals become
+neighbours and form one turn. The original compass word is
+$\mathrm{SENNENNWS}$. The five steps $\mathrm{NNENN}$ have
+become one $E$, leaving $\mathrm{SEEWS}$. We will explain how
+to certify such a substitution by looking at the two ends of the
+block and at the steps passing through it.
+
+\subsection{Heights and charges}
+Take a path of columns $0,\ldots,N$ with distinct ranks $X_i,Y_i$.
+Write $I_i$ for the closed interval between them and $I_j\subset I_i$
+for strict inclusion. We require laminarity and both row pages as
+in Section~\ref{sec:physical}. A step $i$ goes from $i$ to $i+1$.
+Call it a \emph{turn} if the intervals nest and a \emph{straight
+step} if they are disjoint. Choose a sign $t_0\in\{-1,1\}$.
+The sign $t_i$ changes at turns only. Put
+\[
+ q_i=\operatorname{sgn}(X_i-Y_i),\qquad
+ p_i=t_iq_i,\qquad
+ \delta_i=[t_i=-1],\qquad \epsilon_i=1-\delta_i .
+\]
+Here brackets denote indicators. The signs $p_i$ alternate by
+Lemma~\ref{lem:local}. Start the height at $h_0=\delta_0$.
+An inward turn ($I_{i+1}\subset I_i$) adds $t_i$, an outward turn
+subtracts $t_i$, and a straight step leaves the height unchanged.
+Thus $t_i=(-1)^{h_i}$. On a straight step set
+\[
+ e_i=p_i\operatorname{sgn}(X_{i+1}-X_i),\qquad \sigma_i=t_i e_i .
+\]
+We call $e_i$ the charge. The mark $\sigma_i$ is the orientation
+$q$ of the lower of the two intervals. It distinguishes the two
+letters $N,S$ and is independent of the initial sign.
+
+In the example take $t_0=-1$. The straight steps, with their
+heights and charges, appear in Figure~\ref{fig:pairs}. The two
+$N$'s at steps 2 and 6 have opposite charges. Inside them the
+$N$'s at steps 3 and 5 also have opposite charges. Both pairs
+rise by one. The single $E$ created by the shortcut accounts
+for this rise. The remaining $S$'s at steps 0 and 8 again
+have opposite charges and rise by one.
+
+\begin{figure}[ht]
+\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(260,96)
+\put(0,39){\makebox(37,10)[r]{step $i$}}
+\put(0,23){\makebox(37,10)[r]{$h_i$}}
+\put(0,7){\makebox(37,10)[r]{$e_i$}}
+\multiput(56,53)(38,0){6}{\makebox(0,0){$\scriptstyle\bullet$}}
+\qbezier(56,53)(151,130)(246,53)
+\qbezier(94,53)(151,101)(208,53)
+\qbezier(132,53)(151,73)(170,53)
+\put(56,44){\makebox(0,0){$0$}}
+\put(94,44){\makebox(0,0){$2$}}
+\put(132,44){\makebox(0,0){$3$}}
+\put(170,44){\makebox(0,0){$5$}}
+\put(208,44){\makebox(0,0){$6$}}
+\put(246,44){\makebox(0,0){$8$}}
+\put(56,28){\makebox(0,0){$1$}}
+\put(94,28){\makebox(0,0){$0$}}
+\put(132,28){\makebox(0,0){$0$}}
+\put(170,28){\makebox(0,0){$1$}}
+\put(208,28){\makebox(0,0){$1$}}
+\put(246,28){\makebox(0,0){$2$}}
+\multiput(56,12)(38,0){3}{\makebox(0,0){$+1$}}
+\multiput(170,12)(38,0){3}{\makebox(0,0){$-1$}}
+\end{picture}
+\caption{The straight steps of the ten-column order. Turns affect
+the heights but occupy no position in the matching. The shortcut
+removes the two inner pairs.}\label{fig:pairs}
+\end{figure}
+
+\subsection{Two signed sums}
+For a straight step $i$, let $D_i$ be the set of steps $j$ on the
+same page for which $I_j,I_{j+1}$ lie strictly in distinct members
+of $\{I_i,I_{i+1}\}$. Every such $j$ is straight.
+The two intervals of $i$ will also be called its arms. Write
+\[
+ S_i(k)=\sum_{\substack{j\in D_i\\j<k}}e_j,\qquad
+ A_i=\sum_{\substack{0\le j\le i\\I_0\subset I_j}} t_j .
+\]
+For example, $D_2=\{6\}$, $D_3=\{5\}$ and $D_8=\{0\}$ in
+Figure~\ref{fig:pairs}. All the other sets are empty.
+
+\begin{lemma}\label{lem:probe}
+On each straight step,
+\begin{equation}\label{eq:angle}
+ h_i=\delta_i-2\sigma_i S_i(i)+2A_i .
+\end{equation}
+\end{lemma}
+\begin{proof}
+For a column $k$ define
+\[
+ P_k(z)=[X_k<z]-[Y_k<z],\qquad
+ F_k=\sum_{\substack{0\le j<k\\j\equiv k\pmod 2}}
+ p_j\bigl(P_k(X_j)-P_k(X_{j+1})\bigr).
+\]
+For $j\ne k$, $P_k(X_j)=-q_k[I_j\subset I_k]$.
+In the sum for $F_k$ the paired indices cover $0,\ldots,k-1$
+except for 0 when $k$ is odd. Nonalternation of the row edges
+at $j,k$ implies that $P_{k+1}-P_k$ takes equal values at
+$X_j,X_{j+1}$ whenever $j+1<k$ and $j\equiv k\bmod 2$.
+Indeed each of the two new row edges separates neither of those
+points from the other. Expanding the paired sums and cancelling
+therefore gives
+\[
+ F_{k+1}-F_k=p_k P_{k+1}(X_k)+p_{k+1}P_{k+1}(X_0).
+\]
+The last summand is $-(A_{k+1}-A_k)$. The first satisfies
+\[
+ \delta_{k+1}+2p_kP_{k+1}(X_k)=\delta_k+h_{k+1}-h_k
+\]
+by the three possible placements of $I_{k+1}$. Since $F_0=A_0=0$,
+we get $h_k=\delta_k+2(F_k+A_k)$.
+
+Now let $k=i$ be straight. On its page a different step with
+one column inside $I_i$ must either have both columns there
+or have the other column inside $I_{i+1}$. To see this, compare
+the two endpoints of its row edge with each of the two row
+edges of $i$. Membership in their symmetric difference is
+preserved, and this difference consists of the interiors of the
+two arms. The same argument applies in the opposite direction.
+Thus only $j\in D_i$ contribute. When the two arms are visited
+in the same order the contribution is $-p_jq_i$, and when
+visited in reverse order it is $p_jq_i$. These are both
+$-\sigma_i e_j$ in their respective cases. This gives
+\eqref{eq:angle}.
+\end{proof}
+
+Call a path \emph{active} if, at every straight step,
+\begin{equation}\label{eq:active}
+ h_i=\delta_i-2\sigma_i S_i(i),\qquad
+ S_i(N)=-\epsilon_i e_i .
+\end{equation}
+Define its grade to be $h_N+\delta_N$. Call it \emph{visible}
+if neither endpoint interval is strictly contained in an
+interior one.
+
+\begin{lemma}\label{lem:active}
+Every visible path of grade two is active. More generally a path
+of grade $g$ is active if and only if $2A_i=0$ at every straight
+step and the corresponding reverse sum is $g-2$ after doubling.
+\end{lemma}
+\begin{proof}
+Read the same columns backwards, retaining the sign at each
+column. Each turn makes the same contribution in either direction.
+The two heights at a straight step therefore sum to $g$.
+The mark does not change and the charge is unchanged as well,
+since both the direction of travel and the phase $p$ reverse
+across that step. The earlier and later charges in $D_i$ partition
+the total. Applying \eqref{eq:angle} twice and adding gives the
+claim since $2\delta_i-2\sigma_i S_i(N)=2$ is precisely the
+second equality in \eqref{eq:active}. In a visible path both
+sums vanish.
+\end{proof}
+
+\subsection{Independent subpaths}
+A cut at column $k$ has one coordinate per straight step,
+\begin{equation}\label{eq:wind}
+ W_i(k)=\sigma_i\bigl(S_i(k)-[i<k]S_i(N)\bigr).
+\end{equation}
+Thus $W(0)=W(N)=0$. At a turn the vector is unchanged.
+Call an active path a \emph{core} if $N>1$, both terminal steps
+are straight, and $W(k)\ne0$ for $0<k<N$.
+
+\begin{lemma}\label{lem:split}
+At an interior zero of $W$ both subpaths of an active path,
+with column $k$ included in each, satisfy the charge equations
+in \eqref{eq:active}. If $k$ is the start of a straight step,
+both are active, and their marker heights agree with the old ones.
+\end{lemma}
+\begin{proof}
+The zero coordinates say exactly that for each step the sum over
+its descendants on the opposite side vanishes. This preserves
+the totals on both sides and the prefix sums in the formula for
+each height. At a straight step $k$ equation~\eqref{eq:active}
+gives $h_k=\delta_k$, as needed to start the second path.
+\end{proof}
+
+\section{Which steps must be paired?}\label{sec:pair}
+
+A \emph{matching} below is a partial matching on the straight
+steps, in path order, with no alternating pairs. We ask for the
+following properties.
+\begin{enumerate}
+\item Each pair $i<j$ has $e_j=-e_i$. Either $h_j=h_i+1$, or
+$h_i$ is odd and $h_j-h_i\in\{0,2\}$.
+\item No uncovered step is inside a pair. All uncovered steps
+have height one.
+\end{enumerate}
+We call such a matching a \emph{weave}. A pair of the first type
+has one positive and one negative step, where positive and negative
+refer to $t$, and the two marks agree. We call this a mixed pair.
+Figure~\ref{fig:pairs} uses only mixed pairs. In general, finding
+the mixed pairs is enough.
+
+\begin{theorem}\label{thm:support}
+A core admits a weave if and only if it admits a nonalternating
+partial matching of mixed pairs covering all positive steps,
+with zero total charge strictly inside each pair.
+\end{theorem}
+
+\subsection{Measuring a cut vertically}
+We first prove an identity that permits a change of viewpoint.
+For a core and a column $k$, put
+\[
+ a_j(k)=t_j[I_k\subset I_j],\quad
+ T_i(k)=\sum_{j=0}^{i}a_j(k)+\epsilon_k[k\le i].
+\]
+At a straight step $i$ the activity equations give
+\begin{equation}\label{eq:enter}
+ h_i=\delta_i-2W_i(i)=2-\delta_i-2W_i(i+1).
+\end{equation}
+In particular the grade of a core is two by the last straight step.
+
+\begin{lemma}\label{lem:vertical}
+For every $k$, the value of $W_i(k)+T_i(k)$ is independent
+of the straight step $i$. In fact
+\begin{equation}\label{eq:index}
+ W_i(k)+T_i(k)=
+ (\delta_k-h_k)/2+\sum_{j<k}a_j(k)+\epsilon_k .
+\end{equation}
+\end{lemma}
+\begin{proof}
+If $k\le i$, restart at $k$ with height $\delta_k$ and use
+\eqref{eq:angle}. The height at $i$ has changed by $\delta_k-h_k$,
+the sum of earlier charges has decreased by $S_i(k)$, and the
+correction is $\sum_{j=k}^i a_j(k)$. Subtract \eqref{eq:active}
+and rearrange. For $i<k$, reverse the path. The reversed path is
+active by Lemma~\ref{lem:active}, since its grade is two. Its
+height at $k$ is $2-h_k$, its cut coordinate is $-W_i(k)$,
+and the earlier and later columns have exchanged roles.
+Substituting these three facts in the first case yields
+\eqref{eq:index}.
+\end{proof}
+
+For consecutive straight steps $i<j$, the run between them consists
+of the columns $i+1,\ldots,j$. Choose $k$ in this run with smallest
+lower rank. Then none of its run strictly contains $I_k$.
+Subtracting the two equations \eqref{eq:index}, using constancy
+of $W$ on the run and \eqref{eq:enter}, gives
+\begin{equation}\label{eq:stair}
+ h_j+\epsilon_j=h_i-\epsilon_i+2\epsilon_k .
+\end{equation}
+In other words, associate to each straight step $i$ the odd
+levels $b_i=h_i+\epsilon_i$ before it and $c_i=h_i-\epsilon_i$
+after it. The list starts and ends at level one. Between successive
+steps the level either stays the same or rises by two.
+
+\begin{proof}[Proof of Theorem~\ref{thm:support}]
+Keep only the mixed pairs in a weave. The omitted pairs all have
+two negative endpoints. Inside any retained pair all charges
+cancel in pairs. This proves necessity.
+
+Conversely, let mixed pairs as in the statement be given.
+Process them from the inside out. At a mixed pair $i<j$ we have
+$b_i=c_j$ and $b_j=c_i+2$. Thus removing a completely paired
+block preserves the inequalities between successive odd levels.
+After removing all inner blocks, the remaining steps inside the
+pair are negative. Their heights are nondecreasing and belong to
+$\{c_i,c_i+2\}$ by \eqref{eq:stair}. Their charges sum to zero,
+so unless the list is empty it has two consecutive opposite
+charges. Pair these and remove them. Repetition empties the
+interior, and all these pairs are allowed. After the outermost
+blocks have been removed, the remaining heights are nondecreasing
+between two levels both equal to one. These steps can be left
+uncovered.
+\end{proof}
+
+\subsection{The two ends of a core}
+The relation $j\in D_i$ is a strict forest order. It is transitive,
+and all ancestors of a common step are comparable. For the latter
+claim, align their arms by the two intervals of the common step.
+Within each aligned pair the intervals are comparable by
+laminarity. If the inclusions went in opposite directions, a
+hinge joining the arms of one step would leave just one arm of
+the other, which is impossible by the symmetric difference
+argument in Lemma~\ref{lem:probe}. Write \emph{child} for an
+immediate descendant.
+
+\begin{lemma}\label{lem:arms}
+If $b$ is a child of $a$, let $I_v\subset I_u$ be aligned arms
+of $b$ and $a$, respectively. If $t_a=1$ and $t_b=-1$ then
+$W(v)=W(u)$. Negative children of the same step have equal
+vectors on the arms contained in any one fixed arm of the parent.
+\end{lemma}
+\begin{proof}
+Consider columns $z$ with $I_v\subset I_z\subset I_u$.
+On the page of $a$ these columns occur in pairs joined by turns,
+apart from a possible unmatched end column. Indeed the mate of
+$z$ must also lie inside $I_u$, since a step passing through both
+arms would itself be an intervening ancestor of $b$. The mate
+must contain $I_v$ as well. Otherwise a row hinge of this step
+would separate a wall of $v$ from the corresponding wall of $u$.
+This is excluded by comparing it to the two hinges of $a$ and
+then the two of $b$. More explicitly, any hinge on that page
+whose ends are in $I_u$ contains neither wall of $u$. If it
+contained a wall of $v$, the hinge of $b$ at that wall would
+leave $I_u$ and alternate with it. Hence the two members both
+contain $I_v$, and so are joined by a turn.
+
+In a prefix ending at a straight step no such turn pair can
+be cut in half. Their signs cancel. The possible unmatched
+initial column adds one constant independent of the prefix.
+Consequently the sums over strict containers of $v$ and $u$
+in $T_i$ differ by a constant and by $t_u[u\le i]$. For a
+positive parent and negative child the latter term is precisely
+the correction in $T_i(u)$. For two negative children the term
+is identical on both sides. In either comparison,
+\eqref{eq:index} gives a difference of $W$ vectors constant
+across all coordinates. A leaf of the forest has its coordinate
+identically zero, proving equality.
+\end{proof}
+
+\begin{theorem}\label{thm:ends}
+The terminal steps of a core are on the same page. Either one
+is positive and the other its only negative child, or both
+are the only negative children of one negative step.
+In either case their charges are opposite.
+\end{theorem}
+\begin{proof}
+For any straight step $i$ the sum of $e_j$ over its negative
+children is $-\epsilon_i e_i$. Indeed, by \eqref{eq:active}
+the sum on a whole child subtree, including its root, is zero
+for a positive child and the child's charge for a negative one.
+
+Suppose first that an end step is positive. It has a negative
+child. The arm of this child under the exterior column has
+zero vector by Lemma~\ref{lem:arms}. Only the other exterior
+column can have this property. This proves uniqueness and hence
+the sign claim. If both ends are negative the first step must
+have a parent, since otherwise $W(1)=0$. That parent cannot
+be positive by the same argument. It therefore has another
+negative child. All such children must have an arm with zero
+vector. This forces exactly the two end steps, and their charges
+cancel. The definition of the forest gives the page claim.
+In particular $N$ is odd.
+\end{proof}
+
+\section{Removing a block of columns}\label{sec:shortcut}
+
+Replacing many steps by one changes the list of charges. For
+matching purposes the sum must be right, even when the number
+of steps is very large. We first show why the two ends suffice
+to measure this sum. Throughout, sums of $e_i$ range only over
+straight steps.
+
+\begin{theorem}\label{thm:flow}
+On a core the charge is determined by the turns and the two
+end columns. More precisely,
+\begin{equation}\label{eq:flow}
+ \sum_i e_i-(h_N-h_0)=p_0\operatorname{sgn}(X_N-X_0).
+\end{equation}
+In particular, if the first step is positive the total charge is
+zero. If both ends are negative the charge is $1$ or $-1$.
+\end{theorem}
+
+\subsection{Counting at a gap in the rank order}
+For a rank threshold $z$ use the signed counts
+\[
+ X(z)=\sum_{0<j<N}p_j[X_j<z],\qquad
+ Y(z)=\sum_{0<j<N}p_j[Y_j<z].
+\]
+Only interior columns occur. In a run $R$ between consecutive
+straight steps let
+\[
+ \Gamma_R(z)=\sum_{j\in R}t_j[\min I_j<z\le\max I_j].
+\]
+Thus $\sum_R\Gamma_R=Y-X$. On passing a wall of $I_k$ in run
+$R$, the vectors on its two sides differ by the unit vector
+of $R$, up to sign. Call the larger vector the upper value
+of the column and the smaller the lower value. For $t_k=1$
+the upper value is on the inside. For $t_k=-1$ it is on
+the outside. These terms refer only to the values of $\Gamma$.
+
+For a column $k$ the upper value in the coordinate belonging to
+the run $i+1,\ldots,j$ is
+\[
+ \sum_{i<l\le j} a_l(k) + \epsilon_k[i<k\le j]
+ = W_i(k)-W_j(k).
+\]
+This follows from \eqref{eq:index}. Hence the two values are
+constant along a run. No interior column can have upper value
+zero. Otherwise all coordinates of $W(k)$ would agree, and the
+coordinate of a forest leaf is always zero. At any wall of an
+end column the vector $\Gamma$ is zero by the same identity
+and $W(0)=W(N)=0$, with the end columns omitted from its sum.
+
+\begin{lemma}\label{lem:oppositecount}
+For each interior run the two counts $Y(X_k)$ and $X(Y_k)$ are
+constant on the run. Their difference is the sum of the
+coordinates of the lower value there.
+\end{lemma}
+\begin{proof}
+By Theorem~\ref{thm:ends} the end columns lie in or equal a
+common arm of a straight step on page zero. In the mixed case
+the two arms align in reverse order, since the charges are
+opposite. In the other case the common arm is that of the
+negative parent. In either case a turn on page zero cannot
+separate the two $X$ walls of the end columns, nor the two $Y$
+walls. To check this, compare a hinge of the turn with the two
+hinges of the common step. The hinge cannot pass between
+the arms, since it is a turn. If its ends are within the
+common arm it cannot enclose a wall of a child passing to the
+opposite arm. If both ends are outside, they enclose all or none
+of the arm. The same conclusion holds for a hinge with both
+ends in the opposite arm.
+
+Across an $X$ hinge of a turn, pair all the $Y$ walls on its
+page. Nonalternation and opposite phases give zero change in
+the signed $Y$ count. On page one this pairs exactly the
+interior columns. On page zero the two omitted end terms
+cancel by the preceding observation and $p_N=-p_0$.
+Interchanging the rows gives the other constancy assertion.
+
+For the difference take $k=i+1$, just after a straight step.
+Direct comparison of two intervals gives
+\begin{align*}
+ Y(X_k)-X(Y_k)
+ &=\sum_{0<j<N}a_j(k)+t_k+
+     q_k\sum_{\substack{0<j<N\\ I_j\subset I_k}}p_j .
+\end{align*}
+Indeed disjoint intervals contribute zero, containing intervals
+contribute their sign, and contained intervals contribute
+$q_k p_j$. The diagonal term is $t_k$.
+The last sum without its factor $q_k$ is $-\epsilon_k p_k$.
+To see this, pair the columns on the page of $i$. The only
+uncancelled contributions are those passing through $i$, each
+equal to $-\operatorname{sgn}(X_{i+1}-X_i)e_j$ by checking
+which arm contains the earlier column of that step. Apply
+\eqref{eq:active}. If $i$ is even, omitting columns 0 and $N$
+does not change the sum. For $i=0$ neither lies in the second
+arm. Otherwise $I_k$ contains both end columns or neither,
+since a straight step strictly between either end and their
+common arm would contradict the immediate child property, as
+in Lemma~\ref{lem:arms}. The difference is thus
+$\sum_{0<j<N}a_j(k)-\delta_k$, as claimed.
+\end{proof}
+
+\begin{lemma}\label{lem:gapzero}
+If $\Gamma(z)=0$ then $X(z)=Y(z)=0$.
+\end{lemma}
+\begin{proof}
+The counts agree because their difference vanishes.
+Induct on the number of interior walls below $z$, starting
+with none. Let $I_k$ have the last wall below $z$. The gap must
+be on its lower side. The common count equals the count of
+the opposite row at that wall, hence equals both counts of
+Lemma~\ref{lem:oppositecount}. If $t_k=1$, move to the gap
+just before the lower wall of $I_k$. Both the vector and the
+common count are unchanged. If $t_k=-1$, the sum of the signs
+of the strict containers of $I_k$ in its own run must be one,
+since the lower value is zero. Take a positive such container
+and move to the gap before its lower wall. The run constancies
+again preserve the vector and the common count. Both moves
+strictly decrease the number in the induction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:flow}]
+Set $e_i=0$ at turns just in this proof. Each placement gives
+\[
+ p_i\operatorname{sgn}(X_{i+1}-X_i)=e_i-(h_{i+1}-h_i).
+\]
+Here is the open-path sum formula, including the end terms.
+Put $P(k)=\sum_{j<k}p_j$ and define
+\begin{align*}
+ F(k)&=\sum_{j<k}p_j[X_k<X_j],\\
+ G(k)&=\sum_{j<k}p_j[X_j<X_0]+[k\ \text{even}]p_k[X_k<X_0].
+\end{align*}
+When moving from $k$ to $k+1$, the earlier pairs on that
+page give no net change in $F$. The term from the unpaired
+initial column, present only for odd $k$, is exactly
+$G(k+1)-G(k)$. Hence
+\[
+ F(k+1)-F(k)=G(k+1)-G(k)+p_k[X_{k+1}<X_k].
+\]
+Summing gives $P(N)-2F(N)+2G(N)$ for the total signed
+change of direction in the $X$ row. Since $N$ is odd this is
+\[
+ p_0\operatorname{sgn}(X_N-X_0)+2X(X_N)+2X(X_0).
+\]
+Both counts vanish by Lemma~\ref{lem:gapzero}. This proves
+\eqref{eq:flow}. If the first step is positive, the last column
+lies inside the first and the height change is one. The
+right side of \eqref{eq:flow} is $-1$. Two negative ends have
+equal height, giving the other assertion.
+\end{proof}
+
+\subsection{A substitution with a direct test}
+A block of steps $i,\ldots,j$ is \emph{closed under descent} if
+$D_k\subseteq[i,j]$ for each straight step $k$ in the block.
+The shortcut deletes columns $i+1,\ldots,j$ and joins column
+$i$ directly to $j+1$, retaining the old ranks. Equivalently one
+can renumber these ranks in increasing order.
+
+\begin{theorem}\label{thm:sealed}
+Consider a core and straight steps $0<i<j<N-1$ of the same
+parity. Suppose the block is closed under descent. Require that
+the shortcut has a valid physical order, makes the same height
+change as the block and, if straight, has negative sign.
+Then the block is active and the shortened path is a core.
+The charge of the block equals the charge of the shortcut,
+with zero assigned to a turn. Weaves for the two shorter paths
+give a weave for the original path.
+\end{theorem}
+\begin{proof}
+The earlier sum at $i$ is zero, so $h_i=\delta_i$. All sums
+used within the block are unchanged when we restrict to it.
+This proves activity there.
+
+The shortened path has the same grade. For a straight step
+retained on the left of the shortcut the sum $A$ is unchanged.
+For one on the right it is also unchanged, since $A_i=A_j=0$.
+If the shortcut is straight its sum is the old $A_i$.
+The reversed calculation works identically with the two old
+sums equal to each other. Apply Lemma~\ref{lem:active}.
+
+For any retained cut consider an old straight step outside
+the block. Its total descendant charge is unchanged by activity
+of both paths. For a cut to the left of the deletion, its
+prefix sum is unchanged directly, since all the ranks and page
+parities involved are retained. For a cut on the right apply
+the same argument to the suffix and subtract from the total.
+Thus its coordinate in \eqref{eq:wind} agrees in the two paths.
+Every removed coordinate is zero at these cuts by closure under
+descent. A new interior zero would therefore be an old interior
+zero. Both terminal steps survive, so the shortened path is a
+core.
+
+Apply Theorem~\ref{thm:flow} before and after the deletion.
+The end ranks, initial sign and height change are unchanged.
+Cancellation of the charges outside the block gives the asserted
+charge equality. In a weave for the block the uncovered steps
+all have height one. Pair consecutive opposite charges among
+these until only one sign remains. A turn leaves none. A straight
+shortcut leaves just one, at the same height with the correct
+mark. Substitute this matching at the shortcut, using that one
+step in its place if present. The height change condition
+preserves every later height and the substitution preserves
+nonalternation.
+\end{proof}
+
+For the order of Section~\ref{sec:example}, take $i=2,j=6$.
+The two rows after the shortcut, renumbered, are
+\[
+ \begin{pmatrix}
+  1&10&9&8&11&0\\
+  2&5&6&7&4&3
+ \end{pmatrix}.
+\]
+The new page-zero hinges span $[8,9]$ and $[6,7]$. They
+cannot alternate with any other hinge on their page, since
+neither has an interior rank. The removed block has height
+change one and total charge zero. This illustrates why checking
+the two induced paths is enough.
+
+
+\section{Finding a block from the order of the layers}\label{sec:leaves}
+
+Which blocks meet the hypotheses of Theorem~\ref{thm:sealed}?
+Two orders matter here. In the order along the map we need a
+segment that includes the descendants of its straight steps.
+In rank order we need room for a new pair of hinges. We show
+how to choose one segment that meets both requirements in a
+class of cores.
+
+Call a straight step a \emph{leaf} if it has no strict
+descendant. At every leaf $i$, \eqref{eq:active} gives $t_i=-1$
+and $h_i=1$. Its coordinate $W_i$ is identically zero.
+
+\subsection{A restriction between leaves}
+For each column $u$ introduce the vector
+\[
+ L_i(u)=W_i(u)-[i<u]
+\]
+indexed by the straight steps. For the two sides of $I_u$ use
+the following vectors, taken modulo addition of a constant to
+all coordinates.
+\[
+\begin{array}{c|cc}
+ &\text{inside}&\text{outside}\\ \hline
+ t_u=1 & W(u)&L(u)\\
+ t_u=-1& L(u)&W(u)
+\end{array}
+\]
+If $I_v\subset I_u$ are aligned arms of a child and its
+parent, the inside vector of $I_u$ agrees with the outside
+vector of $I_v$. Indeed \eqref{eq:index} expresses these two
+vectors, modulo constants, as the negatives of the signed
+counts of containers in each prefix. On the inside include
+the column itself in the count. The only terms remaining in
+the difference are the columns strictly between the two arms.
+As in Lemma~\ref{lem:arms}, these contribute a constant.
+
+\begin{lemma}\label{lem:twoleaves}
+Let $i<j$ be leaves. Every child of a negative straight step
+strictly between them is positive and lies strictly between
+them. In particular, if no positive straight step intervenes,
+every straight step of $[i,j]$ is a leaf.
+\end{lemma}
+\begin{proof}
+Subtract coordinate $j$ from coordinate $i$. On $W(u)$ the
+difference is zero. On $L(u)$ it is $-1$ for $i<u\le j$ and
+zero elsewhere. Both arms of the negative step have inside
+difference $-1$. The aligned arms of its child must have
+outside difference $-1$. This forces the child's sign and
+places both of its columns in the indicated range. In a finite
+forest every nonleaf has a child.
+\end{proof}
+
+\subsection{Cancellation at the two ends of a block}
+
+Closure under descent is convenient, but some blocks that fail
+this test can still be removed. Consider a descendant outside
+the block. Its charge may cancel that of a second descendant
+on the same side. The distinction between the two sides matters.
+
+\begin{theorem}\label{thm:cancel}
+Let $i<j$ be leaves in a core.
+The restriction to columns $i,\ldots,j+1$ is active if and
+only if
+\begin{equation}\label{eq:cancel}
+ W_k(i)=W_k(j+1)=0
+ \qquad\text{for every straight step } k\in[i,j].
+\end{equation}
+Suppose also that $0<i<j<N-1$, that $i,j$ have the same parity,
+and that the shortcut joining $i$ to $j+1$ is physical.
+Then the shortened path is a core and the charge of the block
+equals that of the shortcut, whether or not \eqref{eq:cancel}
+holds. When \eqref{eq:cancel} holds, weaves on the two shorter
+paths give a weave on the original path.
+\end{theorem}
+\begin{proof}
+The restriction starts at height one, so the heights on the
+block have not changed. At $k$ the earlier sum in
+\eqref{eq:active} has lost exactly $S_k(i)$. Its coefficient
+is nonzero. Thus the height identity holds precisely when the
+charge of the earlier omitted descendants vanishes. The total
+identity then requires the same for the later omitted
+descendants. These are exactly the two equalities
+\eqref{eq:cancel}.
+
+The signs at columns $i$ and $j+1$ are negative. Their phases
+are opposite by parity. The new step must therefore be straight,
+and its height change is zero, as was the change across the
+block. The shortened path is active by the proof of
+Theorem~\ref{thm:sealed}. That proof also shows that every
+coordinate indexed by a retained straight step is unchanged at
+retained cuts. To prove that the path is still a core we must
+find a nonzero coordinate among the retained steps at every
+interior cut. We can no longer conclude that all discarded
+coordinates vanish.
+
+Let $p$ be the positive terminal step in the first case of
+Theorem~\ref{thm:ends}, or the common negative parent in the
+second case. We claim that $p$ and every one of its children
+survive. The negative children are terminal. A negative parent
+with a negative child cannot lie between the leaves by
+Lemma~\ref{lem:twoleaves}, and cannot be a leaf. Conversely,
+if a positive step lies strictly between the leaves, its
+parent, if present, must be negative and strictly between
+them. Indeed in the proof of Lemma~\ref{lem:twoleaves} read
+the equalities from the outside of the child to the inside of
+the parent. Thus none of the positive children of $p$ can be
+removed either.
+
+Fix any old interior cut $x$. Suppose that its coordinates
+for $p$ and all its children vanish. For a child $a$ the
+sum before $x$ over its entire subtree is
+\[
+ [a<x]e_a+S_a(x)=[a<x]\delta_a e_a.
+\]
+The child subtrees partition $D_p$. Adding their contributions
+and using $W_p(x)=0$ gives
+\[
+ [p<x]\epsilon_p e_p+\sum_{a\text{ child of }p}
+ [a<x]\delta_a e_a=0.
+\]
+The only contributing step is the first terminal step, whose
+charge is a unit. This contradiction supplies the required
+nonzero retained coordinate. The charge identity now follows
+from Theorem~\ref{thm:flow} on the two cores. Under
+\eqref{eq:cancel} the substitution at the end of the proof of
+Theorem~\ref{thm:sealed} applies unchanged.
+\end{proof}
+
+For example, take the 46-column order \texttt{separated cuts}
+in the source package and remove the block of steps $10$ through
+$24$. The only step in the block with descendants outside is
+step $22$. To its left outside the block these descendants are
+$0,2,6,8$, with charges $1,-1,1,-1$. To the right they are
+the even steps from $26$ to $44$, again with alternating charges
+beginning with $1$. Both sums vanish. Extending the block
+through step $26$ leaves a right sum of $-1$. In both cases
+the shortcut is physical. Only the shorter block inherits
+activity.
+
+\subsection{Visits to one arm}
+Fix a nonleaf $p$ all of whose children are leaves. Call $p$
+and its children the \emph{contacts}. If $i<j$ are consecutive
+contacts, call columns $i+1,\dots,j$ a \emph{visit}. We record
+one rank at each end, namely $X_{i+1}$ and $X_j$.
+For an arm $I_m$ of $p$, say that a contact has a column
+on this arm if it is column $m$ itself or lies strictly inside
+$I_m$. Each contact has exactly one such column per arm.
+
+\begin{lemma}\label{lem:passages}
+There is an arm $I_m$ such that each child belongs to exactly
+one visit with both ends on this arm. Throughout each of these
+visits $W_p$ is nonzero.
+\end{lemma}
+\begin{proof}
+The coordinate $W_p$ changes precisely at the children and,
+if $p$ is positive, at $p$. At these changes the two values
+are fixed by the arm on which the corresponding column lies.
+This follows from Lemma~\ref{lem:arms}. Take the arm entered
+at the first change. It has the nonzero value, since the
+initial value is zero. Each change switches between these
+two values, and the final value is zero. Pair an entry with
+the next exit. If $p$ is negative, it cannot occur between
+two of its children by Lemma~\ref{lem:twoleaves}, since its
+children are negative. Thus each pair consists of consecutive
+contacts in both cases.
+\end{proof}
+
+\begin{lemma}\label{lem:rankarcs}
+Two distinct visits on the arm in Lemma~\ref{lem:passages}
+give nonalternating pairs of ranks.
+\end{lemma}
+\begin{proof}
+Write the visits as $i+1,\dots,j$ and $x+1,\dots,y$.
+The contact pairs are disjoint. Put
+\[
+ F(z)=\sum_{i<k\le j}p_k[X_k<z].
+\]
+We claim that $F$ is constant along the $X$ walls of the
+second visit. For a hinge of the second visit, pair the
+columns of the first on the page of the hinge. Every paired
+contribution to the change in $F$ vanishes by nonalternation
+and opposite phases. Off the contact page this accounts
+for all columns. On the contact page the two end columns
+remain. Their phases are opposite, and a hinge internal to
+the second visit separates neither of their walls from the
+other.
+
+To see the last assertion, compare a hinge on the contact
+page with both hinges of $p$. Unless it passes through $p$,
+it encloses all four walls of $p$ or none. In fact, separating
+the two walls of one column would force it to separate the
+two walls of the other, which requires a passage through
+$p$. The same test result holds at the walls of every child.
+A hinge containing all four walls also contains their
+interiors. One missing all four cannot enclose a child's
+wall in just one arm, as the child's hinge leaves that arm.
+Internal hinges are not contacts.
+
+Now evaluate $F(X_{x+1})-F(X_y)$ by pairing the interior
+columns of the first visit on the contact page. The same
+test cancels every pair. After division by $p_{i+1}$ we get
+\[
+ [X_{i+1}<X_{x+1}]-[X_j<X_{x+1}]
+ =
+ [X_{i+1}<X_y]-[X_j<X_y].
+\]
+This is precisely nonalternation of the two rank pairs.
+\end{proof}
+
+\begin{theorem}\label{thm:leafchoice}
+Suppose $p$ has at least two children, all leaves, and no
+positive straight step $k$ has both $W_p(k)$ and $W_p(k+1)$
+nonzero. If all shorter active paths admit weaves, so does
+this core.
+\end{theorem}
+\begin{proof}
+At most one of the paired visits uses $p$. Choose, among those
+joining two children, a visit $i+1,\dots,j$ minimizing
+$|X_{i+1}-X_j|$. There is no other terminal of a paired visit
+strictly between these ranks. Otherwise its partner is also
+strictly between them by Lemma~\ref{lem:rankarcs}. Neither
+can be the wall of $p$, which is extreme on this arm. This
+would give a shorter rank span.
+
+For completeness, the intervals of different children on
+one arm are disjoint. If one contained another, the other
+column of the smaller child is in the opposite arm of $p$.
+The smaller step would therefore pass through the larger
+one, contradicting the leaf condition. It follows that no
+hinge at any step other than $i,j$ on this page separates
+$X_{i+1}$ and $X_j$. Indeed a noncontact has already been
+excluded in the proof of Lemma~\ref{lem:rankarcs}. A hinge
+of $p$ treats the whole interior of each arm alike. A hinge
+of a third child separating the two ranks would put its
+wall on this arm strictly between them, hence also the
+recorded terminal of that child by disjointness.
+
+The same test result holds at all four walls of each leaf
+step, by the noncontact argument applied to the leaf.
+Thus joining columns $i,j+1$ introduces no alternation with
+an exterior hinge. The columns are disjoint and have
+opposite orientations, since $i$ and $j$ have the same
+parity and both signs are negative. The two new hinges
+therefore do not alternate with one another.
+
+No positive step occurs strictly between $i$ and $j$ by the
+assumption on $W_p$. Lemma~\ref{lem:twoleaves} gives closure
+under descent. The old and new height changes are both zero.
+If either step is terminal, the aligned arm of its sibling
+has zero vector by Lemma~\ref{lem:arms}. Only the opposite
+end is possible. Then the whole list consists of leaves and
+we can leave every step uncovered. In all other cases apply
+Theorem~\ref{thm:sealed}.
+\end{proof}
+
+\subsection{A choice by first occurrence}
+For each positive step $p$ without a positive child, form the
+set $G_p$ of $p$ and its children. If there is a positive
+step, at least one such set exists by descent. Define
+\[
+ D_p^*(u)=\sum_{\substack{j\in G_p\\j<u}}e_j .
+\]
+This sum vanishes at the end. We also have
+\[
+ \sum_{j\in G_p} e_j W_j(u)=D_p^*(u),
+ \qquad \sum_{j\in G_p}e_j L_j(u)=0 .
+\]
+Indeed the term at $p$ on the left of the first identity
+includes the charges of all proper descendants before $u$
+and that of $p$ if present. At each negative child the
+term subtracts the charges of its proper descendants.
+
+\begin{proposition}\label{prop:last}
+Choose $p$ maximizing the first index in $G_p$. No positive
+step $k$ has both $D_p^*(k)$ and $D_p^*(k+1)$ nonzero. If $p$ has
+at least two children and all are leaves, then the condition
+on $W_p$ in Theorem~\ref{thm:leafchoice} holds.
+\end{proposition}
+\begin{proof}
+When the children are leaves, $D_p^*(u)=e_pW_p(u)$, so the
+second claim follows from the first. For the first claim,
+suppose a positive
+step $k$ has nonzero sums on both sides. Apply the two
+identities to the aligned arms of $k$ and any child.
+Addition of a constant does not matter since the charges
+of $G_p$ sum to zero. The inside of an arm of $k$ gives a
+nonzero sum, so the corresponding outside of its child
+must also give one. The child is negative, and both its
+arms have nonzero sums. Consequently $G_k$ is defined, and
+at its first index the sum is already nonzero. This is
+impossible, since $D_p^*$ is zero up to and including
+the first index in $G_p$.
+\end{proof}
+
+
+\subsection{A single child}\label{sec:single}
+The preceding argument used at least two children.
+There is a separate reduction when a positive step has only one
+child. The child may itself have descendants. We first record the
+effect of closing a path.
+
+\begin{lemma}\label{lem:circuit}
+Suppose all active paths of fewer than $N$ steps have weaves.
+Consider a cyclic path of positive even length $m<N$ with both
+row pages nonalternating and the column intervals laminar. Assign
+signs and phases consistently around the cycle. If the total height
+change is two, the straight steps have a perfect weave from any
+choice of starting column.
+\end{lemma}
+\begin{proof}
+For a row $Z=X,Y$ consider its signed sum
+\[
+ S_Z=\sum_{a=0}^{m-1} p_a\operatorname{sgn}(Z_{a+1}-Z_a),
+ \qquad Z_m=Z_0 .
+\]
+Cut at the least rank in that row. Use
+the threshold convention $[z<Z_a]$ and put
+\[
+ B_k=\sum_{a<k} p_a [Z_k<Z_a] .
+\]
+Then $B_{k+1}-B_k=p_k[Z_{k+1}<Z_k]$. Indeed earlier paired
+terms cancel by nonalternation and the unpaired initial
+term always vanishes. Since $B_0=0$ and $B_m=-p_0$, this
+gives $S_Z=2p_0$ in the rotated indexing. In particular
+$|S_Z|=2$ for each row. The row contributions at a straight
+step are both $e_a$, and at a turn they are the negative
+and the positive of its height change, respectively. Thus
+$S_Y-S_X=4$, whence $S_Y+S_X=0$ and the charge sums to zero.
+
+Now choose the column of least lower rank, splitting it into
+two nested copies for the two ends of the open path. Replace
+each of its two ranks by two consecutive ranks in opposite
+orders, so all old comparisons with other columns are preserved.
+The incident hinges are on opposite pages. Both ends are
+visible, and the grade is at least two. A visible path of
+positive length has grade zero or two. To see this for length
+at least two, take a minimal interior interval. Evaluating
+the signed count of Lemma~\ref{lem:probe} up to this column
+from each end gives its base height both times, since the
+interval contains no earlier column of either part. The sum
+of these heights is the grade. For length one use the three
+possible placements directly. Thus the split path has grade
+two and is active by Lemma~\ref{lem:active}.
+
+The induction hypothesis gives a weave. The uncovered steps
+have height one and sum to zero, so they can all be paired
+by consecutive cancellations. To rotate the starting point
+through one step, move a straight step at the front to the
+back and add two to its height. A pair of rise $d$ meeting
+that step now has rise $2-d$, which is allowed. All other
+pairs remain intact. Moving through a turn changes no pair.
+Finally a common even shift of heights has no effect on a
+perfect weave.
+\end{proof}
+
+\begin{proposition}\label{prop:single}
+Suppose a positive straight step $p$ in a core has exactly one
+child $q$. If every shorter active path has a weave, so does
+the core.
+\end{proposition}
+\begin{proof}
+The total charge identity in \eqref{eq:active}, applied at $p$
+and $q$, gives $t_q=-1$ and $e_q=-e_p$. Thus
+$\sigma_q=\sigma_p$. Since the phases at the two steps agree,
+the arms align in reverse order,
+\[
+ I_{q+1}\subset I_p,\qquad I_q\subset I_{p+1}.
+\]
+Let $i=\min(p,q)$ and $j=\max(p,q)$. The two coordinates
+$W_p(i)$ and $W_q(i)$ agree, since $D_p=D_q\cup\{q\}$
+and neither step has been passed. Lemma~\ref{lem:arms} also gives
+\mbox{$W(i)=W(j+1)$}. Applying
+\[
+ h_i=\delta_i-2W_i(i),\qquad
+ h_j=2-\delta_j-2W_j(j+1)
+\]
+now gives $h_j=h_i+1$.
+
+Join column $i$ to $j+1$ and, separately, close the middle
+by joining $j$ to $i+1$. Each join is a turn of height change
+one. Both joins are legal. Indeed a hinge on that page at a
+step outside $\{p\}\cup D_p$ treats all contact walls alike
+by the test in Lemma~\ref{lem:rankarcs}. Every other remaining
+step on that page in $D_p$ lies in $D_q$. Its walls lie
+strictly inside the two arms of $q$, whereas each new hinge
+lies in the gap between corresponding walls of $q$ and $p$.
+No alternation is possible. The nested intervals at a join have the same
+orientation, by the phase rule and the opposite signs of the
+two steps. Thus the two row hinges there do not alternate.
+
+The closed middle has $j-i<N$ steps and total height change
+two. Apply Lemma~\ref{lem:circuit} and pair $i$ to $j$ around
+the resulting matching. The exterior shortcut preserves the
+height change and hence the grade. As in
+Theorem~\ref{thm:sealed}, the forward and backward sums at
+retained straight steps are unchanged. This part of the
+argument uses only the straight ends of the block. Thus the
+shortened exterior is active, including when a terminal
+step is removed. Its weave has the new turn in place of the
+paired block. Putting that block back proves the claim.
+\end{proof}
+
+Here is why a successful pairing does not by itself justify
+deleting the intervening columns. Consider the word
+$\mathtt{1101111101010110101010011001}$ with the following ranks.
+\[
+ \begin{array}{c|rrrrrrrrrr}
+ i&0&1&2&3&4&5&6&7&8&9\\ \hline
+ X_i&19&10&7&4&13&14&3&8&9&0\\
+ Y_i&18&11&6&5&12&15&2&1&16&17
+ \end{array}
+\]
+Take $t_0=-1$. The straight steps are $0,\ldots,5$ and $7$.
+The first six have height one. Steps 5 and 7 have charges
+$-1$ and $1$ and heights 1 and 2, respectively. Matching
+them and leaving the other five steps exposed gives a weave.
+But $D_7=\{1,3,5\}$. Deleting columns 6 and 7 would join
+$X_5=14$ to $X_8=9$. The old hinge at step 1 on that page
+joins 10 to 7. Since $7<9<10<14$, these hinges alternate.
+The ranks, labels and crossing are checked in
+\texttt{boundary/counterexamples.py}.
+
+\subsection{Repeated values on one side}
+A run is a maximal interval of columns joined by turns. Both
+$W$ and $L$ are constant on a run. Call a run \emph{repeated}
+if its value of $L$ occurs as $W$ on any run or as $L$ on a
+different run. As in the inside and outside comparisons, values
+are taken modulo addition of a constant vector.
+
+For a positive step $p$ with only negative children, call
+a run \emph{active for $p$} if $D_p^*$ is nonzero there.
+Call $p$ \emph{isolated} if no positive step has both adjacent
+runs active for $p$. The first-occurrence argument in
+Proposition~\ref{prop:last} proves isolation without any
+restriction on grandchildren. We refer to a maximal consecutive
+sequence of active runs as an excursion. We specify one by
+the two straight steps $i,j$ bounding its columns $i+1,\ldots,j$.
+
+\begin{theorem}\label{thm:repeated}
+Suppose every shorter active path has a weave. Let $p$ be
+isolated. Each of the following conditions is sufficient for
+a weave on the core.
+\begin{enumerate}
+\item Every excursion bounded by two children of $p$ has leaves
+at both ends.
+\item At most one run active for $p$ is repeated.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+The two values of $D_p^*$ on the arms of $p$ occur in the
+same positions on the aligned arms of every child by
+Lemma~\ref{lem:arms}. They differ by a unit. At the first
+step in $G_p$ the old value is zero, so exactly one arm carries
+a nonzero value. The excursions pair successive members of
+$G_p$, beginning with the first. Each such member belongs to
+exactly one pair.
+
+Consider a straight step strictly inside an excursion. It is
+negative by isolation. If it has a parent, take the charge
+sum with weights from $G_p$ in the inside and outside comparison
+for each arm. On the child side both values are nonzero.
+On the parent side a negative sign would give zero, since
+the weighted sum on every $L$ is zero. Hence the parent is
+positive with nonzero values on both sides, contradicting
+isolation. This proves that no descendant of $p$ intervenes.
+
+Suppose the first condition holds. By Proposition~\ref{prop:single}
+we can assume that $p$ has more than one child. Since the
+charges of $G_p$ sum to zero, there are at least three children.
+At most one excursion uses $p$. Among the others choose one
+with minimum rank span as in Theorem~\ref{thm:leafchoice}.
+Lemma~\ref{lem:rankarcs} still applies. Its proof uses only
+that no interior hinge passes through $p$ and that each end is
+$p$ or a descendant. It follows as before that no recorded
+terminal lies strictly between our two ranks.
+
+A new possibility is that a hinge separating the ranks lies
+below some child. Trace this hinge back to the first child
+on its chain of ancestors below $p$. It is a third child, since
+the two ends are leaves. One of its arms contains the intervening
+wall, or is that wall's column. The arm is disjoint from both
+terminal columns. Indeed containment between arms of distinct
+children would force one of the steps to pass through the other,
+contrary to immediacy. Thus \emph{both} walls of this arm lie
+strictly between the two ranks. One is its recorded terminal,
+a contradiction. This proves the shortcut is free of crossings.
+All intermediate straight steps are negative, so
+Lemma~\ref{lem:twoleaves} and Theorem~\ref{thm:sealed} finish
+the proof as in Theorem~\ref{thm:leafchoice}.
+
+We show that the second condition implies the first. Suppose
+an excursion bounded by children has a nonleaf end $q$.
+Take its column inside the excursion and an aligned column
+of any child of $q$. No descendant of $q$ occurs inside,
+so these columns are in different runs. Since $q$ is negative,
+the inside and outside comparison identifies its $L$ value
+with a $W$ or $L$ value at that other run. Thus this excursion
+contains a repeated run.
+
+There is also a repeated run in the excursion using $p$. Let
+$m$ denote the column of $p$ on its active side. If $p$ has
+no parent, only its own coordinate changes in $W$ at this
+step, increasing by one. Hence its two $L$ values agree.
+If $p$ has a parent, compare the outside at $m$ with the
+inside of the aligned arm of the parent. This proves repetition
+unless the two columns lie in the same run and the parent is
+negative. In that case both arms of the parent have the same
+nonzero $D_p^*$, since the parent does not belong to $G_p$.
+The other arm is therefore in this excursion too. Its inside
+$L$ agrees with the outside $L$ of the inactive arm of $p$.
+These are different runs, proving repetition in the second
+excursion as asserted.
+\end{proof}
+
+For example, in the 34-column order called \texttt{early blocker}
+in the source package, take $p=8$. The members of $G_p$ are
+$6,8,16,18$ with charges $-1,1,-1,1$. Step 6 has child 0.
+The active runs consist of columns $\{7,8\}$, $\{17\}$ and
+$\{18\}$. Only the first repeats. Indeed $L(7)$ is zero,
+whereas the two other lower values are distinguished by taking
+differences of successive coordinates. In order of the straight
+steps these differences have a $+1$ at step 6 and a $-1$ at
+step 16 or 17 respectively, with all other differences zero.
+Neither occurs elsewhere. Thus the nonleaf at step 6 is harmless.
+The second excursion gives the shortcut $[16,18]$.
+
+\subsection{Where a blocking step must lead}
+
+Here is a further restriction on a possible counterexample.
+We use the arm from Lemma~\ref{lem:passages}. A straight step
+$k$ lies \emph{beyond} $p$ if
+\[
+ W_p(k)\ne 0\quad\text{and}\quad W_p(k+1)\ne 0 .
+\]
+In particular none of the changes of $W_p$ is beyond $p$.
+Theorem~\ref{thm:leafchoice} handles the case in which no
+positive step lies beyond $p$. We now allow such steps.
+
+\begin{theorem}\label{thm:route}
+Consider a shortest active path without a weave. Let $p$ be a
+nonleaf whose children are all leaves. There is a visit
+$i+1,\ldots,j$ on the chosen arm, bounded by two children,
+for which the shortcut is physical. For any such visit there
+is a positive step $k$ strictly between $i$ and $j$ with
+the following property. Starting at $k$ and following child
+links, one reaches a step $a$ beyond $p$ with a child $b$
+that is not beyond $p$. We allow $a=k$.
+\begin{enumerate}
+\item If $p$ is positive, $a$ is negative. No leaf lies
+between $a$ and $p$.
+\item If $p$ is negative, $a$ and $b$ are positive. Either
+$p<b$ and $b$ precedes every leaf, or $b<p$ and $b$ follows
+every leaf.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Initial or final turns can be removed without changing the
+straight-step heights, since the first straight step has its
+base height. A single straight step is a leaf and has height one.
+At an interior zero move forward through turns to the next
+straight step and use Lemma~\ref{lem:split}. Hence a shortest
+failure is a core. A positive step with just one
+child is excluded by Proposition~\ref{prop:single}. A negative
+nonleaf has at least two children if all its children are leaves,
+by the charge sum in Theorem~\ref{thm:ends}. Thus the minimum
+span choice in Theorem~\ref{thm:leafchoice} gives a physical
+shortcut. Its proof of nonalternation uses only the visit and
+the choice of ranks. In fact any such visit is internal.
+Otherwise both terminal steps would be leaves by
+Lemma~\ref{lem:arms} and the absence of an interior zero.
+Their common negative parent from Theorem~\ref{thm:ends} would
+lie between leaves and have a negative child, contrary to
+Lemma~\ref{lem:twoleaves}.
+
+Fix a visit as in the statement. Every straight step strictly inside
+the visit lies beyond $p$. Suppose no chain of the
+indicated kind exists. Then every descendant of every positive
+step strictly inside also lies beyond $p$. This holds for
+negative steps there as well, since each child of such a step
+is positive and strictly inside by Lemma~\ref{lem:twoleaves}.
+
+Let $f$ be the first change of $W_p$. For any straight step
+$k$ strictly inside the visit, neither $k$ nor any of its
+descendants occurs at or before $f$. Thus $W_k(f+1)=0$.
+By the equality on aligned arms in Lemma~\ref{lem:arms},
+the vectors at $f+1$, $i+1$ and $j$ are the same. Neither
+$i$ nor $j$ can be a descendant of $k$, since each changes
+$W_p$. Consequently $W_k(i)=W_k(j+1)=0$. The two leaf
+coordinates are identically zero. Theorem~\ref{thm:cancel}
+now gives a weave, a contradiction.
+
+For the assertions about signs, take the first child link
+$a,b$ on the chain that leaves the indicated side. Suppose
+first that $a$ is negative. It lies strictly between the
+changes that start and end a visit. Indeed it has a child,
+so it is not a leaf, and the only possible nonleaf change
+is positive. If $a$ were bracketed by leaves within the
+closed interval of these changes, $b$ would be strictly
+between those leaves and hence beyond $p$. It follows that
+one bounding change is $p$, which must be positive. The
+other change is a leaf. The same argument rules out a leaf
+between $a$ and $p$.
+
+Suppose instead that $a$ is positive. Choose a column $y$ of
+$b$ with $W_p(y)=0$ and let $x$ be the aligned column of $a$.
+Then $W_p(x)\ne 0$. By Lemma~\ref{lem:arms}, $b$ must be
+positive. Equating the inside at $x$ and the outside at $y$,
+then subtracting the coordinate of any leaf $z$, gives
+\[
+ W_p(x)=-[p<y]+[z<y].
+\]
+If $p$ were positive, multiplication of the vector equality
+by the charges of $p$ and its children and summation would
+give $e_p W_p(x)=0$ by the two projection identities of
+Proposition~\ref{prop:last}. Thus $p$ is negative. The
+displayed nonzero difference places $y$ between $p$ and
+every leaf. Since $y=b$ or $b+1$ and $b$ is distinct from
+$p$ and all leaves, this proves the second assertion.
+\end{proof}
+
+\subsection{A choice on either arm}\label{sec:both}
+
+The proof of Theorem~\ref{thm:leafchoice} chose one arm at the
+outset. A useful improvement is to choose the arm \emph{after}
+looking at the cut coordinates. There is a difficulty on the
+second arm. The first and last contacts each leave an unpaired
+wall. One cannot simply add a hinge between them. Instead we
+compare signed counts at the two ends of the path.
+
+\begin{lemma}\label{lem:closecount}
+Suppose $p$ is a nonleaf whose children are all leaves.
+Let $i+1,\ldots,j$ be a visit between children of $p$ on
+the same arm. With $F$ as in Lemma~\ref{lem:rankarcs},
+\[
+ F(X_0)=F(X_N).
+\]
+\end{lemma}
+\begin{proof}
+The visit is internal, as in Theorem~\ref{thm:route}. Write
+$P$ for the step in Theorem~\ref{thm:ends} which is either a
+positive terminal step or the common parent of the two negative
+terminal steps. One arm $I_m$ of $P$ contains both end columns,
+allowing equality. The step $P$ is even. Neither $P$ nor any
+of its children occurs in $[i,j]$, as shown in the proof of
+Theorem~\ref{thm:cancel}. In particular $p\ne P$.
+
+Let $M(z)=[z<X_0]-[z<X_N]$. We must show that
+$\sum_{i<k\le j}p_k M(X_k)=0$. Pair the columns on page zero.
+Consider first a pair $k,k+1$ strictly between the two contacts.
+If $k\notin D_P$, the hinge at $k$ separates neither $X_0$
+from $X_N$ nor the corresponding walls of any two descendants
+of $P$, by the hinge comparison in Lemma~\ref{lem:rankarcs}.
+Its contribution vanishes.
+
+Every remaining pair has $k\in D_a$ for a unique child $a$ of
+$P$. Neither end column can lie strictly inside an arm of $a$.
+Indeed a column on this page enclosing an end and strictly
+inside $I_m$ would, by the argument of Lemma~\ref{lem:arms},
+have to be joined by a turn or intervene between $P$ and an
+end child. Consequently on the interior of each arm of $a$ the
+function $M$ has the constant value it takes at the $Y$ wall
+of that arm. This choice of wall allows an end column itself
+to be an arm of $a$. Put
+\[
+ c_a=\operatorname{sgn}(X_{a+1}-X_a)
+       \bigl(M(Y_a)-M(Y_{a+1})\bigr).
+\]
+In either order of the two arms, the contribution of the pair
+is $c_a e_k$. Now $W(i+1)=W(j)$ by Lemma~\ref{lem:arms}.
+Since $a$ is outside the block, this gives
+$S_a(j)-S_a(i+1)=0$. Thus all terms from $D_a$ sum to zero.
+
+If $i,j$ are even, the columns $i+1,j$ remain. They have
+opposite phases. We check that their $X$ walls have the same
+value of $M$. Let $I_u$ be the arm of $p$ in question.
+If it contains neither end column, $M$ is constant in its
+interior. If it contains an end column, then $I_m\subset I_u$.
+Indeed $u$ and $m$ are distinct arms on the same page, and a
+strict intermediate arm is excluded as before. Neither
+recorded column can then lie inside $I_m$. Otherwise its
+step passes through $P$, and comparability of ancestors puts
+$P$ strictly below $p$, contradicting the leaf hypothesis.
+Nor can a recorded column equal $m$, since $P$ is a nonleaf.
+Both recorded $X$ walls are therefore outside $I_m$ and
+have $M=0$. This proves the identity.
+\end{proof}
+
+\begin{theorem}\label{thm:both}
+Let $p$ be positive with at least two children, all leaves.
+Suppose $p$ precedes every child or follows every child.
+On \emph{each} arm there is a visit between children for
+which the shortcut is physical.
+\end{theorem}
+\begin{proof}
+The arm of Lemma~\ref{lem:passages} is handled by the
+minimum span argument in Theorem~\ref{thm:leafchoice}.
+On the other arm $W_p=0$ at each contact column there.
+The contacts alternate between entering and leaving this
+arm. If $x,y$ are the first and last contacts, the two
+unpaired columns are $x$ and $y+1$. Every remaining
+contact belongs to a visit on this arm. There are an even
+number of contacts, at least four, and $p$ is $x$ or $y$.
+Hence there is a visit between children.
+
+For any such visit use its function $F$. As in the proof of
+Lemma~\ref{lem:rankarcs}, $F$ is constant along the $X$ walls
+from column 0 to $x$, and from $y+1$ to $N$. The two
+constants agree by Lemma~\ref{lem:closecount}. Pairing the
+interior columns of the visit on the contact page, just as
+in that lemma on rank pairs, shows that $X_x,X_{y+1}$ are
+either both strictly between the recorded ranks or both
+outside. One is a wall of $p$ and hence extreme on this
+arm. Thus both are outside. The visit of least rank span
+now has no intervening contact wall, so its shortcut is
+physical.
+\end{proof}
+
+\subsection{Which coordinates can prevent cancellation?}
+
+For an arm $I_x$ of a nonleaf $p$, consider the condition
+\begin{equation}\label{eq:offzero}
+ W_k(x)=0\qquad
+ \text{for all straight steps } k\in[i,j]
+ \text{ whenever }i,j\text{ are leaves and }p\notin[i,j].
+\end{equation}
+This requires no information about the gap containing $p$
+between consecutive leaves.
+
+\begin{proposition}\label{prop:pressure}
+In a shortest active path without a weave, suppose all children
+of a nonleaf $p$ are leaves and one arm satisfies
+\eqref{eq:offzero}. Each visit between children on a common
+arm admitting a physical shortcut contains a positive
+ancestor of $p$ strictly between its two bounding steps.
+If $p$ is positive, it has children on both sides in path order.
+\end{proposition}
+\begin{proof}
+Take such a visit $i+1,\ldots,j$. The step $p$ is outside
+$[i,j]$. Let $I_y$ be the arm opposite the visit, so that it
+contains $I_i$ and $I_{j+1}$. If $W_k(y)=0$ on $[i,j]$, the
+inside vector at $y$ is constant on those coordinates.
+Indeed the correction $[k<y]$ is constant there. The outside
+vectors of $i$ and $j+1$ are $W(i)$ and $W(j+1)$ since the
+children are negative. Both are constant on the same range.
+Their leaf coordinates are zero, so Theorem~\ref{thm:cancel}
+gives a weave, a contradiction.
+
+Thus the values at the two arms of $p$ differ on some
+coordinate $k\in[i,j]$. By \eqref{eq:wind}, $k$ must be an
+ancestor of $p$. The endpoints are leaves. If $k$ is negative,
+its first child on the way to $p$ is positive and strictly
+inside the same interval by Lemma~\ref{lem:twoleaves}.
+This child cannot equal $p$. This proves the first claim.
+For the second, if all children were on one side, apply
+Theorem~\ref{thm:both} on the arm opposite the one in
+\eqref{eq:offzero}. The first paragraph gives the contradiction
+directly. A single child was excluded by
+Proposition~\ref{prop:single}.
+\end{proof}
+
+An initial source of zeros is an end column. Call a step
+\emph{exterior} if it precedes every leaf or follows every
+leaf. At least one end step is a nonleaf. Indeed, if both
+were leaves, their common negative parent would lie between
+them and would have a negative child, contradicting
+Lemma~\ref{lem:twoleaves}.
+
+\begin{lemma}\label{lem:outer}
+There is an exterior nonleaf $p$ with no exterior child
+and an arm on which $W$ vanishes on the entire range of
+straight steps from the first leaf to the last. All children of
+$p$ are negative and inherit such an arm.
+If $q$ is one of these children and is a nonleaf, every child
+of $q$ is positive and has an arm satisfying~\eqref{eq:offzero}.
+\end{lemma}
+\begin{proof}
+Start at a nonleaf end with its end column. At an exterior
+step the correction in $L$ is constant on the indicated
+range. The inside and outside comparison therefore preserves
+constancy along any link to an exterior child, and also to
+a negative child. A leaf coordinate of $W$ makes the constant
+zero. Follow exterior children until there are none.
+A positive child between two leaves would require a negative
+parent between the same leaves, as in the proof of
+Theorem~\ref{thm:cancel}. Thus all children at the stopping
+step are negative.
+
+A nonleaf child $q$ is strictly between two leaves. Each of
+its children $a$ is positive by Lemma~\ref{lem:twoleaves}.
+Any interval bounded by leaves and missing $a$ also misses
+$q$, by the same lemma. On this interval the corrections in
+$L$ at the aligned arms of $q,a$ are both constant. The
+comparison now transfers the required zeros.
+\end{proof}
+
+\subsection{Leaving the two leaves exposed}
+
+There are two ways to use the same shortcut. Theorem~\ref{thm:cancel}
+requires a matching of the entire block. We can also match just
+the open interval between the two leaves. The distinction matters
+even when the shortcut and the order of all surviving cells are
+fixed.
+
+\begin{lemma}\label{lem:innerpair}
+Assume the shortcut in Theorem~\ref{thm:cancel} is available.
+The interior path on columns $i+1,\ldots,j$ is active exactly when
+\begin{equation}\label{eq:insidecut}
+ W_k(i+1)=W_k(j)=0
+ \qquad\text{for every straight step }i<k<j.
+\end{equation}
+If all shorter active paths have weaves, this condition suffices
+for a weave on the core.
+\end{lemma}
+\begin{proof}
+The height is one at $i$ and the step is straight, so column
+$i+1$ has the base height one. The earlier charge removed at $k$
+is $S_k(i+1)$, and the later charge removed is $S_k(N)-S_k(j)$.
+Their separate vanishing is equivalent both to the two activity
+equations and to~\eqref{eq:insidecut}. Apply induction to this
+interior. Adjoining the two exposed leaves gives a weave on
+the block, since both leaves are at height one. The exterior
+and charge conclusions of Theorem~\ref{thm:cancel} hold without
+any cancellation hypothesis. Thus the same substitution of the
+block weave applies.
+\end{proof}
+
+Fix a nonleaf $p$ with only leaf children, and a visit between
+two children $i,j$ admitting the shortcut from
+Theorem~\ref{thm:leafchoice}. If $W_k(x)=0$ for the straight
+steps $i\le k\le j$ on \emph{either} arm $I_x$ of $p$, the
+induction succeeds. The arm opposite the visit gives
+\eqref{eq:cancel} as before. On the arm of the visit the
+same comparison of inside and outside values gives
+\eqref{eq:insidecut}, since the columns aligned with $x$ are
+now $i+1$ and $j$. This removes the need to prescribe an arm.
+
+\subsection{Two gaps in the order of the steps}
+
+In the forest, write $a\succ b$ for $b\in D_a$. We call
+two nonleaves members of the same \emph{gap} if there is no
+leaf between them in the input. In particular all steps before
+the first leaf are in one gap, and all steps after the last
+leaf are in another. The following result requires two different
+gaps on one chain of the forest.
+
+\begin{theorem}\label{thm:gapchain}
+Suppose a shortest active path without a weave exists. In this
+core there are a terminal step $e$ and a nonleaf $p$ with
+only leaf children. For any such choice with $e=p$ or
+$e\succ p$, there is a chain
+\[
+ e\succ x\succ q\succ k\succ y\succ p
+\]
+on one page with the following properties.
+\begin{enumerate}
+\item There is a visit on the nonzero side of $p$ between
+children $i,j$ with a physical shortcut. Both $q$ and $k$ are
+strictly between $i$ and $j$. They share a gap, $q$ is
+negative and $k$ is a positive child of $q$.
+\item Both $x$ and $y$ share the gap of $p$. Either both
+precede $p$ or both follow $p$. Their signs are $t_p$ and
+$-t_p$, respectively.
+\item If $p$ is positive, both $x$ and $y$ are beyond $p$.
+If $p$ is negative, each lies strictly between $p$ and every
+leaf.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Some terminal step is a nonleaf by Lemma~\ref{lem:outer}
+and its proof. Starting there, follow nonleaf children as
+long as possible. This supplies at least one choice of
+$e,p$ as in the statement.
+
+Take the visit of Theorem~\ref{thm:route}. The step $p$ is
+outside $[i,j]$. Follow the chain from $e$ to $p$, starting
+with the terminal column of $e$ and choosing the aligned arm
+of each next step. The initial vector is zero. If two
+successive steps are both outside $[i,j]$, then at either
+of their chosen columns $z$ the correction $[a<z]$ is
+independent of the coordinate $a\in[i,j]$. Thus constancy
+over the straight steps in this interval passes from one
+arm to the next by the inside and outside comparison.
+The coordinate at leaf $i$ makes this constant zero. If
+the entire chain misses the interval, the conclusion of
+Lemma~\ref{lem:innerpair} or Theorem~\ref{thm:cancel} applies,
+a contradiction. The chain cannot pass through either leaf,
+since it leads to a nonleaf.
+
+An intermediate step strictly between $i$ and $j$ thus
+exists. If it is negative, its next child on the chain is
+positive and in the same gap by Lemma~\ref{lem:twoleaves},
+applied with the nearest bounding leaves. If it is positive,
+its parent on the chain is negative and in the same gap by
+the converse comparison in the proof of Theorem~\ref{thm:cancel}.
+Call this parent and child $q,k$. Both steps are beyond $p$.
+Neither is $e$ or $p$.
+
+For clarity, call a link $a\succ b$ between a parent and child
+an entry if $a$ is not beyond $p$ and $b$ is. The terminal step
+has a zero arm. Hence there is an entry on the way to $q$.
+If $b$ is positive, it lies strictly between changes of $W_p$.
+If leaves bracketed it in this interval, $a$ would lie between
+them too, contradicting entry. Thus one change is at $p$,
+which is positive, and no leaf separates $b$ from $p$.
+Take $x=b$. The sign of $q$ ensures $x\ne q$.
+
+Suppose instead that $b$ is negative. Choose an arm $z$ of
+$a$ with $W_p(z)=0$, and let $v$ be the aligned arm of $b$.
+The value $W_p(v)$ is nonzero. Lemma~\ref{lem:arms} excludes
+a positive $a$. For each leaf $s$, comparing the inside
+of $a$ with the outside of $b$ gives
+\[
+ W_p(v)=-[p<z]+[s<z].
+\]
+Since $a$ is distinct from $p$ and from every leaf, $a$ is
+strictly between $p$ and all leaves. If $p$ were positive,
+its own step would change $W_p$, and no further change could
+occur on the way from it to $a$. The value on the side of
+$p$ away from all leaves is zero by the terminal condition.
+Hence $a$ would be beyond $p$. This contradiction shows that
+$p$ is negative. Take $x=a$. Strict betweenness excludes
+either terminal step.
+
+Finally $p$ itself is not beyond $p$. In the positive case
+its step changes $W_p$ between zero and the nonzero value.
+In the negative case it is outside the range of its children
+by Lemma~\ref{lem:twoleaves}. Follow the chain from $k$ until
+the first link leaving the nonzero side. The two cases in
+the proof of Theorem~\ref{thm:route} apply to this link.
+If its parent is negative, take $y$ to be that parent.
+This gives $t_p=1$ and $y\ne k$. Otherwise take $y$ to be
+the positive child. This gives $t_p=-1$ and $y\ne p$.
+
+For negative $p$ the two strict betweenness conditions put
+$x,y$ on the same side of $p$. For positive $p$, $W_p$ changes
+at $p$ and is constant on each side of it within its gap.
+Both $x$ and $y$ are on the nonzero side. The gaps are
+different because $i,j$ are leaves and $p$ is outside them.
+\end{proof}
+
+\subsection{How many positive steps can block a visit?}
+
+It is possible to follow a single coordinate instead of
+testing a whole interval. The following small improvement
+will also explain why a step on the other page can matter.
+
+\begin{theorem}\label{thm:twomarks}
+In a shortest failure fix a nonleaf end $e$ and a nonleaf $p$
+at or below it with only leaf children. In \emph{every} visit
+between two children of $p$ admitting a physical shortcut,
+there are at least two positive straight steps strictly
+between the children. If $p$ is positive and all its children
+are on the same side of $p$ in the input, there are two such
+visits with disjoint interiors, one on each arm.
+\end{theorem}
+\begin{proof}
+Let the two leaves be $i,j$. The proof of
+Theorem~\ref{thm:gapchain} up to the choice of $q,k$ applies
+to either arm. Suppose that $k$ is the only positive step
+strictly inside. Every other nonleaf in the interval must be
+negative and have a positive child in the interval. Since $k$
+has only one parent, $q,k$ are the only nonleaves there.
+No leaf separates them, so there is no straight step strictly
+between $q$ and $k$.
+
+For a fixed straight step $i<h<j$, compare its coordinate
+with that of leaf $i$. Along an aligned descent from $e$ to
+$p$, a link from $a$ to its child $b$, with columns $x,y$
+respectively, preserves $W_h$ unless $a$ is negative in
+$(i,j)$ or $b$ is positive in $(i,j)$. Indeed only these two
+cases can introduce a lower value whose correction differs
+between $h$ and $i$. This follows directly from the definition
+of $L$ and the vanishing of $W_i$. Neither $a$ nor $b$ is
+a leaf. By Lemma~\ref{lem:twoleaves} and its converse
+comparison, either case implies both. Thus only the link
+from $q$ to $k$ can change the coordinate. There the exact
+difference is
+\[
+ W_h(y)-W_h(x)=[h<y]-[h<x].
+\]
+
+Choose the arm of $k$ facing $q$ in time. This means $y=k$
+if $q<k$ and $y=k+1$ otherwise. Follow its alignments up
+and down the chain. At $h=k$ both indicators in the display
+agree. At $h=q$, $W_q(x)=W_q(y)$ because no straight step
+intervenes and the negative step $q$ does not change its own
+coordinate. At $e$ the coordinates of both $q$ and $k$ are
+zero on \emph{both} arms. Indeed the terminal column has
+zero vector and $e$ cannot be a descendant of either step.
+The chosen arm at $p$ therefore has $W_q=W_k=0$. Every
+remaining coordinate in $[i,j]$ belongs to a leaf.
+This gives the desired contradiction by the two choices
+of boundary cuts.
+
+For the last assertion use Theorem~\ref{thm:both}.
+The visits are intervals between consecutive contacts.
+They cannot coincide, since their first column belongs
+to a unique arm.
+\end{proof}
+
+\subsection{A 38-column example}
+
+The chain of Theorem~\ref{thm:gapchain} can occur in a core
+even if every positive step has at least two children.
+The following order has 38 columns and positive initial sign.
+Its only eligible visit on the nonzero side below a terminal
+fails both tests. The table gives each row in three parts.
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{c|*{13}{r}}
+columns & \multicolumn{13}{c}{ranks in increasing order of column index}\\
+\hline
+$X_{0\text{--}12}$ & 27&36&16&47&46&17&35&28&24&39&60&3&73\\
+$Y_{0\text{--}12}$ & 0&67&9&54&55&8&68&75&1&62&61&2&74\\
+$X_{13\text{--}25}$ &70&6&57&52&11&65&64&12&51&58&5&71&72\\
+$Y_{13\text{--}25}$ &69&7&56&53&10&66&63&13&50&43&20&32&31\\
+$X_{26\text{--}37}$ &4&59&40&23&29&34&18&45&48&15&37&26&\\
+$Y_{26\text{--}37}$ &21&42&41&22&30&33&19&44&49&14&38&25&
+\end{tabular}
+\end{center}
+The only nonleaf end is 0. Its nonleaf descendants form the
+chain
+\[
+ 0\succ8\succ26\succ22\succ4\succ2 .
+\]
+The children of step 2 are $16,20,34$. The nonzero visit
+$(20,34)$ has a physical shortcut, but
+\[
+ W_{23}(20)=W_{23}(21)=W_{23}(34)=W_{23}(35)=-1 .
+\]
+Here $D_{23}=\{1,5,13,17,19,31,35\}$ and $\sigma_{23}=-1$.
+Step 23 is on the other page. Neither restriction even has
+a weave. Steps 22 and 23 have height two. There is no later
+step at height three and at most one earlier straight step
+at height one.
+
+There are other choices. The visit $(16,20)$ passes both
+tests, and the visit $(19,35)$ at parent 1 passes the test
+for the entire block. A perfect weave on the original word
+is given by
+\begin{align*}
+ &(0,12),\ (1,11),\ (2,10),\ (4,8),\ (5,7),\ (13,18),\\
+ &(14,17),\ (15,16),\ (19,23),\ (20,22),\ (25,36),\\
+ &(26,29),\ (27,28),\ (30,35),\ (31,34),\ (32,33).
+\end{align*}
+The example also has an initial step with no parent in the
+forest, so it does not meet all the conditions on a shortest
+failure. The script \texttt{boundary/chain\_example.py} checks
+the ranks, all 112 labels, the two restrictions, and the weave.
+
+\subsection{How far must the other branches reach?}
+
+A nonzero coordinate at a cut gives information about steps on
+\emph{both} sides of the cut. This observation strengthens the
+conclusions about position in Theorem~\ref{thm:route}.
+The subtree of a step includes the step itself.
+
+\begin{lemma}\label{lem:childsum}
+Suppose $W_a(x)\ne0$ and every negative child of $a$ is on
+the same side of cut $x$ as $a$. Then $W_b(x)\ne0$ for some
+child $b$ of $a$.
+\end{lemma}
+\begin{proof}
+If all child coordinates vanish, the contribution of each
+child subtree to $S_a(x)$ is $[b<x]\delta_b e_b$.
+Summing gives $[a<x]S_a(N)$, a contradiction.
+\end{proof}
+
+Between two leaves it suffices to check just the positive
+coordinates for vanishing at any given cut. Indeed a negative
+step in that interval is a leaf or has only positive children
+in the interval. Apply Lemma~\ref{lem:childsum}.
+Thus on each arm of a nonleaf $p$ with only leaf children, a
+failed physical shortcut between children forces a positive
+step $k$ in the visit with a nonzero coordinate at that arm.
+Here and below the shortcut must be one of the visits of
+Section~\ref{sec:both}. The step $k$ can depend on the arm.
+
+\begin{theorem}\label{thm:wider}
+Suppose that a shortest active path without a weave exists.
+In this core let $p$ be a nonleaf all of whose children are leaves.
+\begin{enumerate}
+\item Suppose $p$ is positive. Let $x,y$ be the first and last
+steps of its subtree in input order. There is a negative nonleaf
+$a$ in the same gap as $p$, with $x<a<y$, having descendants
+strictly before $x$ and strictly after $y$. If $p$ lies between
+two leaves, $a$ has a positive child $b$ in this same gap with
+\[
+ a<p<b\quad\text{or}\quad b<p<a.
+\]
+The subtree of $b$ also extends strictly beyond both $x$ and $y$.
+\item Suppose $p$ is negative. There is a positive step $a$
+strictly between two leaves, with a positive child $b$ and a
+strict descendant $u$ of $b$, such that either
+\[
+ u<p<b<z\quad\text{for every leaf }z
+ \qquad\text{or}\qquad
+ z<b<p<u\quad\text{for every leaf }z.
+\]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+In both cases use a physical visit between children on the
+nonzero side of $p$ as in Theorem~\ref{thm:route}. Every straight step
+strictly inside the visit is beyond $p$.
+
+For the first assertion, $W(x)=W(y+1)$ and both equal the
+vector on the zero side of $p$. Indeed the first and last
+contacts mark the first and last changes of $W_p$. Compare
+their exterior columns with the aligned arm of $p$ by
+Lemma~\ref{lem:arms}. Choose a positive step $k$ inside the
+visit with $W_k(x)\ne0$. In its subtree choose a step $a$ beyond
+$p$ with $W_a(x)\ne0$ having no child with both properties.
+Every step beyond $p$ lies strictly between $x$ and $y$.
+If all children of $a$ were beyond $p$, they would all be
+later than $x$. Lemma~\ref{lem:childsum} contradicts the
+choice of $a$. Thus $a$ has a child not beyond $p$.
+The exit argument of Theorem~\ref{thm:route} makes $a$
+negative and puts it in the gap of $p$.
+
+For any step $h$ with $W_h(x)\ne0$, its subtree extends
+strictly past both ends of $[x,y]$. Otherwise the prefix
+defining $W_h(x)$ would be empty, or that defining $W_h(y+1)$
+would be complete. Apply this first to $h=a$. If $p$ lies
+between leaves, all children of $a$ are positive and in
+the same gap. By Lemma~\ref{lem:childsum} one such child $b$
+has $W_b(x)\ne0$. It cannot equal $p$ and it is not beyond
+$p$, by the choice of $a$. Within this gap the only change
+of $W_p$ is at $p$. Hence $a$ and $b$ are on opposite sides
+of $p$. Taking $h=b$ proves the remaining claim.
+
+For the second assertion, $p$ is exterior by
+Lemma~\ref{lem:twoleaves}. First suppose it precedes all leaves.
+Use cut $p$ and choose $k$ in the visit as above with
+$W_k(p)\ne0$. Again descend to a step $a$ beyond $p$ with a
+nonzero coordinate there and no child with both properties.
+All steps beyond $p$ are strictly between leaves, since only
+the children change $W_p$. Any link leaving this side joins
+two positive steps by the exit argument of
+Theorem~\ref{thm:route}. Thus all negative children of $a$
+follow $p$. Lemma~\ref{lem:childsum} supplies a child $b$
+with $W_b(p)\ne0$, necessarily not beyond $p$. The exit
+argument gives $p<b<z$ for every leaf $z$. Hence the prefix
+of descendants of $b$ before $p$ is nonempty. If $p$ follows
+all leaves, use cut $p+1$ instead. All negative children of $a$
+then precede this cut and $z<b<p$ for every leaf $z$. Now
+$W_b(p+1)\ne0$ forces a descendant strictly after $p$.
+\end{proof}
+
+\section{A tree of cut values}\label{sec:cuttree}
+
+A leaf can occur much lower in the forest than the first branch
+at which one can make a shortcut. We describe a way of looking
+past the intermediate branches. It uses only information that
+a shortcut between leaves can test.
+
+Let $P$ consist of all positive straight steps lying strictly
+between two leaves. Write $w(x)$ for the restriction of $W(x)$
+to $P$. In particular, if $w(x)=0$, then all the coordinates
+tested at $x$ by any leaf interval vanish, by
+Lemma~\ref{lem:childsum}. For $p\in P$ put an undirected edge
+labelled $p$ between $w(p)$ and $w(p+1)$. The vertices are
+the distinct values of $w$ on all columns.
+
+\begin{theorem}\label{thm:cuttree}
+These vertices and edges form a tree, with $|P|+1$ vertices.
+As we read the columns from left to right, we make a closed
+walk starting at zero. At a straight step $k$, take the last
+member of $P$ on the chain down to $k$, including $k$ itself.
+Traverse its edge if there is such a member. Otherwise stay
+at the current vertex. Turns also stay at the current vertex.
+\end{theorem}
+\begin{proof}
+First consider aligned arms of a parent $a$ and a child $b$.
+When $b\notin P$, the two projected values agree. Indeed,
+on any coordinate $h\in P$, compare with a leaf to the left
+of $h$ as in the proof of Theorem~\ref{thm:twomarks}.
+A change would put the negative parent and the positive child
+between two leaves, hence $b\in P$. This reasoning includes
+the case of a leaf child. Its sign is negative, and a negative
+parent between leaves would have only positive children.
+
+It follows that between the last member $p\in P$ on a chain
+and the step $k$ the two projected values of the arms remain
+the same, possibly exchanged. If there is no such $p$, no
+coordinate in $P$ changes at $k$ by~\eqref{eq:wind}. Thus the
+walk reaches every vertex and returns to zero.
+
+It remains to rule out cycles. In the forest restricted to $P$,
+let $B_p$ be the children of $p$. These are the first members of
+$P$ strictly below $p$ on the various paths. Define the following
+linear function on the projected vectors.
+\[
+ f_p(w)=e_p w_p-\sum_{b\in B_p}e_b w_b .
+\]
+At a straight step $k$ the first term changes by $e_k$ if
+$k$ belongs to the subtree of $p$, and by zero otherwise.
+The sum being subtracted changes by $e_k$ precisely when
+$k$ belongs to a subtree rooted at a member of $B_p$.
+Such a member is unique if it exists.
+Consequently $f_p$ changes by $e_k$ exactly on traversals of
+edge $p$. In particular the endpoints of this edge are distinct,
+and no other edge changes $f_p$. There is no path between
+the endpoints that avoids edge $p$. This proves the theorem.
+\end{proof}
+
+The tree refers to a \emph{fixed} order of the cells. Its size
+alone gives no bound on how many trees different orders for the
+same input might produce.
+
+\begin{lemma}\label{lem:rim}
+Take a straight step $p$ and let $i<j$ be the first and last
+steps of its entire subtree in input order. If $i,j$ are leaves,
+the shortcut joining column $i$ to column $j+1$ is physical.
+If $0<i<j<N-1$, either of the conditions
+\[
+ w(i)=w(j+1)=0,\qquad w(i+1)=w(j)=0
+\]
+suffices for the substitution, assuming weaves exist on all
+shorter active paths.
+\end{lemma}
+\begin{proof}
+Both leaves are strict descendants of $p$. Their arms are in
+opposite arms of $p$ or are disjoint on the same arm. Indeed,
+containment between arms on the same side would force
+one leaf to pass through the other. All three steps have the
+same parity. Each retained hinge on that page belongs to a step
+outside the subtree. Such a hinge treats all four walls of $p$
+and the walls of each descendant alike by the wall comparison
+in Lemma~\ref{lem:rankarcs}. Thus it cannot separate either
+pair of walls being joined. The signs of the new endpoint
+columns are both negative and their phases are opposite, so
+the new hinges also respect each other.
+Lemma~\ref{lem:childsum} now recovers all the required
+coordinates from the positive ones. Use Theorem~\ref{thm:cancel}
+in the first case and Lemma~\ref{lem:innerpair} in the second.
+\end{proof}
+
+In particular, if the first traversal of a nonstationary
+edge of the walk is at $i$ and the last traversal of that same
+edge is at $j$, then $w(i)=w(j+1)=0$. For this observation $i$
+is the first movement of the \emph{whole} walk. The last
+traversal returns to zero because the edge separates the
+tree. If both steps are internal leaves but their shortcut
+fails in a shortest counterexample, there must be a descendant
+of the edge label strictly later than $j$. It must lie
+at or below a different member of $P$ in that subtree.
+Otherwise $i,j$ are the extremes in Lemma~\ref{lem:rim}.
+
+\subsection{A counterexample to restricting the search}
+
+One might hope to start with only the branches at the bottom
+of the forest and to use the isolated steps of
+Theorem~\ref{thm:repeated} as a second choice.
+The following example shows why it is useful to look higher up.
+
+\begin{proposition}\label{prop:allblocked}
+There exists a core with a positive step in which every
+positive step has at least two children, the positive terminal
+step has a parent, and both of the following hold.
+\begin{enumerate}
+\item At every nonleaf whose children are all leaves, all
+visits between children fail both activity tests
+\eqref{eq:cancel} and~\eqref{eq:insidecut}.
+\item No isolated positive step with only negative children
+has an excursion between two leaves.
+\end{enumerate}
+The core nevertheless admits a weave and a shortcut by
+Lemma~\ref{lem:rim}.
+\end{proposition}
+\begin{proof}
+Use the 278-column order in Appendix~\ref{sec:order}. Here
+are the intermediate checks, with step numbers starting at
+zero. There are 244 straight steps, 52 positive. The first
+step is positive with parent 2. The last is negative.
+For $s=0,136$ the table lists all nonleaves whose children
+are all leaves. Add $s$ to each entry of the table to obtain
+the two sets of indices.
+\[
+\begin{array}{c|rrr|c}
+p&\multicolumn{3}{c|}{\text{children in input order}}&
+\text{witness }k\\ \hline
+53&15&87&125&93\\
+54&14&86&126&93\\
+55&13&85&127&93\\
+56&12&84&128&93\\
+57&11&83&129&102
+\end{array}
+\]
+In each row the parent separates the first two children.
+Only the last two, say $i,j$, give a visit between children.
+The shortcut is physical in all ten cases. Substitution into
+\eqref{eq:wind} gives
+\[
+ W_k(i)=W_k(i+1)=W_k(j)=W_k(j+1)=-1
+\]
+for the indicated $k$ with the same shift. In particular
+both activity tests fail. The isolated steps are
+$35,78,171,214$. At 35 the only excursion between children is
+$(105,107)$ and its first step has a child. At 78 the excursion
+$(60,62)$ has two nonleaf ends. Adding 136 gives the other
+two cases.
+
+Step 66 has 31 strict descendants. The first and last steps
+of its subtree are the leaves 8 and 132. The block from 8 to
+132 is closed under descent. Thus $w(8)$ and $w(133)$ vanish
+on coordinates indexed in that block, which suffices for
+the first activity test. In fact both projected vectors are
+zero. The resulting shortcut leaves 154 columns.
+Appendix~\ref{sec:order} supplies a matching on the original
+word and details for checking the order.
+\end{proof}
+
+\section{Why a matching suffices}\label{sec:bridge}
+
+The order used to obtain the straight steps may be quite
+different from the one constructed by a successful derivation.
+We give the link in detail so that the unsolved implication
+can be stated solely in terms of ranks.
+
+\begin{theorem}\label{thm:bridge}
+If every core admits a weave, the interval test accepts every
+word in $L_2$.
+\end{theorem}
+
+\subsection{Reading a linear word}
+Write $\bar x$ for reversal of a word $x$ without exchanging
+the two kinds of corners. A letter $a$ below is either $N$ or $S$,
+of weight $\eta(a)$ equal to $1$ or $-1$ respectively. A corner
+$C$ raises the height by one and $R$ lowers it by one.
+Let $A_s$ be languages indexed by integers, defined simultaneously
+as the least languages satisfying
+\begin{align*}
+ & C\in A_0,\qquad
+ x\in A_s\ \Longrightarrow\ xa\in A_{s+\eta(a)},\qquad
+ x\in A_0\ \Longrightarrow\ axa\in A_0,\\
+ & x\in A_s,\ y\in A_0\ \Longrightarrow\
+ xRy,\ x\bar y R\in A_s,\\
+ & x\in A_s,\ y\in A_{-s}\ \Longrightarrow\
+ R\bar x y\in A_0 .
+\end{align*}
+The notation $xRy,\ x\bar y R\in A_s$ means that either word
+can be formed. Define $U$ by arbitrary concatenation of the
+pieces
+\[
+ a,\qquad xR,\qquad R\bar x\qquad (x\in A_s,\ s\in\mathbb Z).
+\]
+Define $F$ by arbitrary concatenation of
+\[
+ a,\qquad \bar x R,\qquad Rx\qquad (x\in A_0).
+\]
+Include the empty concatenation in each language. Write $F_s$
+when the single-letter pieces of a chosen $F$ decomposition
+have weight sum $s$. Both $U$ and $F_s$ are closed under
+reversal. Appending $F_t$ to $A_s$ gives a word of $A_{s+t}$
+by the defining rules.
+
+\begin{lemma}\label{lem:read}
+If a trial word $T$ at an eligible anchor belongs to
+$CCURF$, the interval test succeeds there.
+\end{lemma}
+\begin{proof}
+At positive initial direction a word of $A_s$ has negative
+final direction. The six constructions for $A_s$, read from
+the last rule to the children, are exactly the bounded interval
+rules. For an interval starting in negative direction read
+the word in reverse. In both cases $|s|$ is less than the
+word length by induction. Thus the intermediate balances fit
+the table. More explicitly, appending $a$ is a lower skip,
+enclosing by $a$ is a match, and $xRy$, $x\bar y R$ and
+$R\bar x y$ use respectively an interior, lower and upper split.
+
+Starting at position one with the second artificial $C$, we
+may append a word of $U$ and obtain any allowed balance.
+For a single letter use the free removal at position one.
+For $xR$ use the upper split with the old balance opposite
+that of $x$. For $R\bar x$ use the interior split, choosing
+the balance of the upper child to be that of $x$. In both
+cases the rule at position one permits the required choice.
+The first artificial $C$ now combines with this interval
+across the displayed $R$ of $CCURF$ by the lower split,
+giving an interval starting at zero with balance zero.
+Append the pieces of $F$ in turn. A letter uses the lower
+skip at zero, $\bar x R$ a lower split and $Rx$ an interior
+split. The additional child always has balance zero. This
+constructs the required full interval.
+\end{proof}
+
+\subsection{Inserting a matched pair}
+We record how cancellation of corners interacts with a parse.
+The direction at an insertion site is positive at even height.
+
+\begin{lemma}\label{lem:edit}
+In a word of $U$ starting at height zero one may insert or
+delete $CR$ or $RC$ anywhere. One may also make the changes
+\[
+ C\longmapsto aCa,\qquad
+ \varnothing\longmapsto ab,\qquad
+ CC\longmapsto aCCb .
+\]
+In the last two changes the insertion site has odd height and
+$a\ne b$. Each change preserves membership in $U$.
+\end{lemma}
+\begin{proof}
+First consider insertion. The following operations preserve
+$A_s$ and $U$ when started in positive direction. Insert either
+cancelling pair, insert $F_0$ at a negative site, or replace
+$C$ by a word of $A_0$ at a positive site and by its reversal
+at a negative site. To verify this, follow the site into the
+child containing it. A reversed child reverses the insertion
+and the direction convention. At the ends of a word of $A_s$,
+a negative insertion on the right uses $A_s F_0\subseteq A_s$.
+For a positive insertion on the left one needs only prefixing
+$CR$ or $RC$. Carry the prefix into the left child in the
+append and the two rules starting with $x\in A_s$. At a
+zero-balance word $z$ use the rules for $CRz$ and $RCz$
+with the single corner as one child. These cases also cover
+an insertion immediately inside a matching letter. The leaf
+case of replacement is the hypothesis on $A_0$. In $U$ an
+insertion at the boundary of pieces is itself in $U$.
+This proves the assertions by induction.
+
+Here are the details for deletion, where the two corners can
+straddle a split. The following implications hold for arbitrary
+words $v$. Products of languages denote concatenation.
+\begin{align*}
+ Cv\in A_s &\ \Longrightarrow\ v\in F_s,\\
+ Rv\in A_s &\ \Longrightarrow\
+ v\in\bigcup_t\overline{A_t}A_{s-t},\\
+ vR\in A_s &\ \Longrightarrow\ v\in A_s\overline{A_0},\\
+ vC\in A_s &\ \Longrightarrow\
+ v\in U,\quad v A_0\subseteq A_s,\quad
+ \bar v A_{-s}\subseteq A_0 .
+\end{align*}
+In the last line a word in a product denotes its singleton
+language. For the first two implications, follow the first
+symbol down the derivation. The leaf gives the empty word
+in $F_0$, and $R\bar x y$ gives the asserted decomposition
+with $t$ the balance of $x$. Further appends act on the
+last factor, adding their balance. For the third, follow the
+last symbol. The last rule that supplies this $R$ has form
+$x\bar y R$. Preceding pieces are absorbed in $x$ by the
+same split or upper-end rule. For the fourth, the leaf gives
+the three assertions directly. A nontrivial last rule has
+form $xRy$ or $R\bar x y$, with $y$ ending in $C$. The
+first two conclusions follow by induction on $y$. For the
+third, in the first case combine $R\bar x$ with a word of
+$A_{-s}$ before applying induction. In the second, combine
+$xR$ with a word of $A_0$ first.
+
+For a deletion entirely within a child use induction.
+In $xRy$ cancellation at the displayed $R$ uses the last
+implication on $x$ or the first on $y$. In $R\bar x y$
+cancellation at the leading $R$ uses the last implication
+on $x$. At the internal join, a cancelled $CR$ gives
+$x=Cv$ and $y=R\bar u w$. The word left is
+$R\overline{uv}w$, where the balance of $v$ in $F$ adds
+to that of $u$ in $A$. The balance of $w$ is its negative.
+For $RC$ there instead, put $x=R\bar u w$ and $y=Cv$.
+The word left is $R\bar w uv$, again with the required
+balances. In $x\bar y R$ cancellation at the last $R$
+uses $y=Cv$ with $v\in F_0$. At the internal join, $CR$
+gives $x=uC$, $y=vw'R$ with $v\in A_0$ and
+$w'\in\overline{A_0}$. The result is
+$u\overline{w'}\bar v R$, using $u A_0\subseteq A_s$.
+For $RC$, write $x=u\bar v R$ and $y=wC$, so the result
+is $u\overline{wv}R$ with $wv\in A_0$.
+This exhausts the bounded rules.
+
+For $U$, a final $C$ can only come from $R\bar x$ with
+$x=Cv$, so the preceding word lies in $URF$. A final
+$R$ leaves a word in $U A_s$ for some $s$, by the second
+implication above if the last piece has form $R\bar x$.
+Use these two descriptions at a join of pieces. At $CR$,
+the left prefix is in $URF$ and the right suffix starts
+with $\overline{A_t}$, followed by a word in $U$.
+Absorb the $F$ factor into this reversed cap, using closure
+of $F_s$ under reversal. At $RC$ the left prefix belongs
+to $U A_s$ and the right suffix begins with $F_t R$,
+so use $A_s F_t\subseteq A_{s+t}$. Cancellation of a
+displayed $R$ within a single piece uses the last implication
+above. This proves closure under deletion.
+
+Finally $aCa\in A_0$ in both directions, and $ab\in F_0$
+for opposite letters. At a negative site replace the second
+$C$ of $CC$ by $RaCCb\in A_0$, using the opposite balances
+of $Ca$ and $Cb$. Deleting the first $CR$ gives $aCCb$.
+\end{proof}
+
+\begin{lemma}\label{lem:lift}
+Consider a word with initial and final heights zero. If its
+straight steps admit a weave, the word belongs to $U$.
+\end{lemma}
+\begin{proof}
+A string of corners between two specified heights is unique
+up to insertion and deletion of cancelling pairs. Its reduced
+form consists of copies of just one kind of corner. Start with
+the concatenation of $CaR$ for each uncovered letter $a$,
+in order. This belongs to $U$ and places each letter at
+height one. To insert a matched pair, take a gap between
+letters and route its corner sequence through the two required
+heights. A rise of one uses $C\mapsto aCa$.
+A rise of zero or two begins at odd height and uses the
+corresponding opposite-letter rule of Lemma~\ref{lem:edit}.
+Insert outer pairs before inner pairs. Nonalternation and
+the absence of uncovered letters inside pairs guarantee
+that the required gap exists at every step. Adjust the final
+corner sequences to the specified word.
+\end{proof}
+
+\subsection{Cutting at a column}
+For a path let $w$ record its straight marks and its height
+changes $C,R$. Write $P(w)$ for $w$ prefixed by $C$ if
+the initial sign is negative, and for $w$ otherwise. The
+following facts use the supposition of Theorem~\ref{thm:bridge}.
+\begin{enumerate}
+\item For a visible path with $h_N=\delta_N$, the word $P(w)$,
+followed by $R$ if the final sign is negative, belongs to $U$.
+\item For a path beginning at an outermost column and ending
+at a positive column containing no other column, $P(w)\in U$.
+\end{enumerate}
+Here outermost means that no other interval contains the
+specified column.
+
+We prove both assertions by simultaneous induction on the number
+of steps. First, every active path admits a weave under the
+supposition. Remove terminal turns and split at interior zero
+cuts by Lemma~\ref{lem:split}, applying this afresh on each
+subpath. Removing initial turns preserves the levels at all
+subsequent straight steps, since the first such step must have
+height equal to its base height by \eqref{eq:active}. Empty
+lists and lists with one straight step are immediate.
+
+In assertion 1 a negative final sign gives grade two, so
+Lemma~\ref{lem:active} and then Lemma~\ref{lem:lift} apply
+after the indicated padding. For a positive final sign the
+grade is zero. When there is an interior column, split at a
+minimal interior interval. As in Lemma~\ref{lem:circuit},
+its sign is positive and it is a leaf on both subpaths.
+Read each part toward this column and use assertion 2.
+Reversing the second word and concatenating gives the claim.
+The zero- and one-step cases give the empty word, a single
+letter, or a cancelling corner pair, with possible padding
+$CaR$ in the negative case.
+
+For assertion 2 the endpoint height equals its base height
+by the calculation of Lemma~\ref{lem:probe} before specialization
+to a straight step. Split at a maximal interior interval.
+The suffix again satisfies the hypotheses of assertion 2,
+so its height change is the difference of its two base heights.
+Subtracting from the total shows that the prefix, which is
+visible, satisfies assertion 1. Apply induction to the two
+parts. The only extra symbols at the join are $RC$ when the
+shared column is negative, and these cancel. The short cases
+are as before.
+
+\begin{proof}[Proof of Theorem~\ref{thm:bridge}]
+Given a folding order, choose the column with least lower rank.
+Take the two paths from it toward the ends, including the
+chosen column in each, and start each with negative sign.
+For each path form the walk out to the end and back, with
+an extra step at the end connecting the two visits to that
+column. Give the return visit of each column the opposite
+sign. This is a physical path in the sense of
+Section~\ref{sec:rankcounts}. For an explicit construction
+replace each rank $z$ by $2z$ and $2z+1$. The
+positive visit uses the larger copy at
+the lower wall and the smaller copy at the upper wall. The
+negative visit uses the other two. Each pair of copies is
+nested. Comparisons at different old ranks are unchanged,
+and the two copies of a hinge nest because the offsets at
+its two ends are opposite. At the far end the added hinges
+connect consecutive ranks. The new step there is $R$,
+and on the return each old turn exchanges $C$ and $R$.
+
+The two visits to the chosen column are outermost in their respective
+halves after splitting the walk at a minimal column.
+Indeed no copy of another column contains either one,
+and the negative starting copy contains the positive
+one. A minimal column is positive, since every negative copy
+contains the corresponding positive copy. It occurs strictly after
+the start and no later than the final visit. Apply assertion
+2 to the two halves, both read toward the minimal column,
+allowing the second half to have length zero. If $x$ is
+the word of the entire walk, reversal of the second part
+and concatenation give $Cx\in U$.
+
+It follows that $x\in FRU$. In fact the first piece of
+$Cx$ must have the form $zR$, where $z$ starts with $C$.
+Use the first implication in the proof of Lemma~\ref{lem:edit}.
+The two walks, one reversed, concatenate to the cyclic
+boundary of the input. To check the choice of direction,
+start at the negative visit to the chosen column $k$ on the
+original doubled boundary. If the first traversal reaches $k$
+with positive sign, take the left walk first and then the
+reverse of the right walk. With negative sign take the right
+walk first and then the reverse of the left. For example, in
+Proposition~\ref{prop:enws} the chosen column is 3, reached
+after two turns. The resulting word is
+$\mathrm{RNRRCNC}\,\mathrm{SRS}$.
+On each outward leg a disjoint step has the mark of its lower
+interval. A nested step uses the incoming sign and the
+containment direction, both of which reverse on exchanging
+the ends of the step. The return leg interchanges the
+corners. These are exactly the letters in the doubled
+boundary, including the two end symbols. Thus the cyclic word from this start has form
+$x_1 R y_1\overline{y_2}R\overline{x_2}$ with $x_i\in F$
+and $y_i\in U$.
+Cut at the first displayed $R$. Each $F$ piece has an even
+number of corners, so this $R$ is followed by a positive
+direction. The two factors in $U$ concatenate, as do the
+two remaining factors in $F$. Prefix $CC$ after the cut.
+Lemma~\ref{lem:read} applies, and the local tests hold by
+Lemma~\ref{lem:local}.
+\end{proof}
+
+\section{Restricting a cut to an interval}\label{sec:windows}
+
+There is a second way to shorten a matching problem. Keep the
+original order of all the cells and restrict the coordinates
+used to compare two cuts. The key point is that a return to
+the initial vector and a return to a constant vector have
+different consequences.
+
+In this section the original path is a core. Call $[i,j]$ a
+\emph{window} if $i\le j$ are straight steps and
+\begin{equation}\label{eq:window}
+ W_a(i)=W_a(j+1)
+ \qquad(i\le a\le j,\ a\text{ straight}).
+\end{equation}
+The corresponding columns are $i,\ldots,j+1$. In the window write
+$w(k)$ for the vector $W(k)$ restricted to these coordinates.
+We say that a cut is \emph{constant} if all entries of $w(k)$
+agree. The vector can be nonzero. We call the window
+\emph{raised} if no cut $i<k\le j$ is constant.
+We call it \emph{primitive} if $i<j$ and no such cut satisfies
+$w(k)=w(i)$. For a window with constant initial cut and $i<j$,
+these two conditions agree, as the proof below shows.
+
+\begin{lemma}\label{lem:translate}
+The total charge equation of \eqref{eq:active} holds in the
+restricted path precisely when \eqref{eq:window} holds.
+In a window its cut vector at column $k$, with indices
+translated back to the original path, is $w(k)-w(i)$.
+The restricted path is active if and only if $w(i)$ is constant.
+\end{lemma}
+\begin{proof}
+The row pages may be exchanged, but equality of page indices
+is unchanged. Start the restricted path with the sign $t_i$.
+Thus all the signs and charges are the old ones.
+For $a$ in the window, subtract the two sides of
+\eqref{eq:window} and divide by $\sigma_a$. The result, up to
+sign, is the difference between the descendant charge within
+the block and that on the whole path. This proves the first
+assertion. Subtracting the missing prefix in \eqref{eq:wind}
+proves the second.
+
+The new height at $a$ is $h_a+\delta_i-h_i$. The corresponding
+correction on the right of the height equation in
+\eqref{eq:active} is $2W_a(i)$. At $a=i$ this equals
+$\delta_i-h_i$ by \eqref{eq:enter}. Hence all the equations
+hold exactly when $w(i)$ is constant. Finally, a leaf of the
+restricted forest has identically zero coordinate in the new
+vector. Thus if the starting cut is constant, every other
+constant cut has exactly the same value.
+\end{proof}
+
+A useful test on any nonempty interval is to discard initial
+and final turns, and check that the remaining steps form a
+window which is raised or has constant initial cut. An interval
+without straight steps passes as well. We shall call this the
+\emph{interval condition}. For example, the entire core passes.
+One may leave any negative straight step unmatched when
+constructing just the mixed pairs of Theorem~\ref{thm:support}.
+Consequently any partition into shorter active paths, negative
+steps and runs of turns gives a mixed matching, provided the
+shorter active paths have weaves. Each active path keeps the
+old height differences and the shift in height is even.
+
+\subsection{The two inner cuts}
+
+\begin{lemma}\label{lem:wends}
+The end classification of Theorem~\ref{thm:ends} holds in a
+primitive window, with parents taken in its restricted forest.
+The two charges are opposite, and
+\begin{equation}\label{eq:innerarms}
+                 w(i+1)=w(j).
+\end{equation}
+When the signs differ, the two compass letters agree.
+\end{lemma}
+\begin{proof}
+We check the use of activity in the end classification. The sum
+over a child subtree uses just the total equation,
+which holds by Lemma~\ref{lem:translate}. The comparison of
+two aligned arms first gives equality of their traces up to
+an additive constant, by the turn-pair argument in
+Lemma~\ref{lem:arms} applied to the restricted path.
+In passing from the full path to the restricted one,
+the trace $T_a(k)$ loses the contribution of columns before
+$i$, independent of $a$. Thus \eqref{eq:index} on the full
+path still makes the difference of the two cut vectors constant
+over the restricted coordinates. A leaf of the restricted
+forest fixes this difference to zero after translation.
+This proves both arm comparisons in Lemma~\ref{lem:arms}
+for the restricted path. Its new vector is zero only at the
+ends by primitivity. The proof of Theorem~\ref{thm:ends}
+therefore applies, including the claim about opposite charges.
+
+For a positive end, align its interior column with the
+corresponding arm of its negative child at the other end.
+In the sibling case, follow the first interior arm up to the
+common parent and down to the second child. Either way the
+other column has the same restricted vector. It cannot be the
+exterior column, so it is the other interior column. This is
+\eqref{eq:innerarms}. In the mixed case the two products
+$t_a e_a$ agree, which gives equality of the compass letters.
+\end{proof}
+
+\subsection{Two runs in the rank order}
+
+Let $a<b$ be consecutive straight steps of the original path.
+For the run $a+1,\ldots,b$ put
+\[
+ U_{ab}(k)=W_a(k)-W_b(k),\qquad
+ F_{ab}(z)=\sum_{a<l\le b}t_l[\min I_l<z\le\max I_l].
+\]
+Thus $U_{ab}(k)$ is the upper value in this coordinate.
+The following implication uses just two runs at a time.
+
+\begin{lemma}\label{lem:tworuns}
+For distinct runs bounded by $a,b$ and $c,d$, respectively,
+and an interior column $k$,
+\[
+ U_{ab}(k)\ne 0,\quad U_{cd}(k)=0
+ \quad\Longrightarrow\quad U_{cd}(a+1)=0.
+\]
+\end{lemma}
+\begin{proof}
+Scan the gaps in increasing rank order and track
+$f=F_{ab}$ and $g=F_{cd}$. Initially both are zero.
+Whenever $f$ changes, $g$ is fixed on both sides of the wall
+at $u=U_{cd}(a+1)$. Indeed the wall belongs to the first run,
+and \eqref{eq:index} gives the second coordinate there.
+Similarly $g$ can change only at $f=v=U_{ab}(c+1)$.
+
+Suppose $u\ne0$. If $v\ne0$ neither count can make the first
+move. If $v=0$, then during an excursion of $f$ away from zero
+the value of $g$ stays equal to $u$, its value at departure.
+In both cases the scan cannot have $f\ne0$ and $g=0$.
+The gap on the upper side of a wall of $k$ has exactly these
+two values, a contradiction.
+\end{proof}
+
+\begin{theorem}\label{thm:window}
+In a primitive raised window the open interval of steps
+$i+1,\ldots,j-1$ satisfies the interval condition.
+\end{theorem}
+\begin{proof}
+If the open interval has straight steps, write $x,y$ for
+their first and last. Equation~\eqref{eq:innerarms} and the
+constancy of the cut vector across turns imply that $[x,y]$
+is a window. If $x=y$ the single coordinate is constant.
+Otherwise suppose some $x<k\le y$ is constant on the smaller
+set of coordinates.
+
+In the original window $w(k)$ is not constant. All consecutive
+differences within $[x,y]$ vanish, so at least one of
+$U_{ix}(k)$ and $U_{yj}(k)$ is nonzero. For every pair $a,b$
+of consecutive straight steps in $[x,y]$ we have $U_{ab}(k)=0$.
+Apply Lemma~\ref{lem:tworuns} with the nonzero boundary run
+first. We obtain $U_{ab}(i+1)=0$ or $U_{ab}(y+1)=0$,
+respectively. These values agree by \eqref{eq:innerarms}
+and constancy across turns. Thus all consecutive differences
+at $x$ vanish. This is the constant initial cut in the
+interval condition. If there was no such $k$, the smaller
+window is raised.
+\end{proof}
+
+\begin{proposition}\label{prop:windowfailure}
+Suppose that a shortest active path without a weave exists.
+Inside this core choose a raised window of minimum length
+without a mixed matching as in Theorem~\ref{thm:support},
+using the original heights. It contains a positive step.
+Either its boundary vector occurs at an interior cut, or
+the two ends have different signs, the same compass letter
+and opposite charges, and at least one of
+\[
+                  h_j=h_i+1,\qquad \sum_{i<a<j}e_a=0
+\]
+fails. The sum is over straight steps.
+\end{proposition}
+\begin{proof}
+The full core is an eligible window. If every step in a
+chosen window were negative, the empty matching would do.
+A single positive step violates the total equation. If there
+is no interior return, Theorem~\ref{thm:window} supplies the
+interval condition after removing both ends. The strict
+interior has a mixed matching by minimality, using the
+shorter active path hypothesis in the constant case. Two
+negative ends could simply be left exposed. For mixed ends,
+Lemma~\ref{lem:wends} would allow an enclosing pair if both
+displayed equations held.
+\end{proof}
+
+\subsection{Why the endpoint tests matter}
+
+The next example shows why the last proposition alone cannot
+give the converse. Use the signed order convention of
+Appendix~\ref{sec:order} and take $t_0=1$.
+\[
+\begin{array}{*{12}{r}}
+-13&-12&-1&-24&24&1&12&13&14&11&2&23\\
+-23&-18&18&7&8&17&-17&-8&-5&-4&-9&-16\\
+16&9&4&21&-21&-20&20&5&6&19&-19&-22\\
+22&3&10&15&-15&-10&-3&-6&-7&-2&-11&-14
+\end{array}
+\]
+This core has 24 columns. In the window $[4,18]$ the straight
+steps and the common value of the two boundary vectors are
+\[
+\begin{array}{c|rrrrrrrrrr}
+a&4&7&8&10&12&14&15&16&17&18\\
+\hline
+W_a(4)=W_a(19)&-1&0&0&1&1&0&0&0&0&0
+\end{array}
+\]
+Inside, coordinate 10 is always one, coordinate 14 is always
+zero and coordinate 4 takes only zero and one. Thus the window
+is raised and primitive. Its endpoints have heights two and
+one, and the interior charge is $-2$. The first step cannot
+be matched inside the window since every later height is
+less than three. On the whole core the pairs
+\[
+       (0,16),\ (2,4),\ (7,15),\ (8,14),\ (10,12)
+\]
+satisfy Theorem~\ref{thm:support}. Step 4 uses a partner outside
+the window.
+
+A separate example distinguishes the two numerical tests.
+Take $t_0=-1$ and the following order on 36 columns.
+\begingroup\small
+\[
+\begin{array}{*{12}{r}}
+30&25&-25&-24&24&31&36&1&-1&-36&-31&-6\\
+6&19&-19&-12&-13&-18&18&15&10&9&-9&-28\\
+28&27&-27&-22&22&33&34&3&-3&-34&-33&-4\\
+4&21&-21&-10&-15&-16&16&17&-17&-14&-11&-20\\
+20&5&-5&-32&-35&-2&2&35&32&23&-23&-26\\
+26&29&-29&-8&8&11&14&13&12&7&-7&-30
+\end{array}
+\]
+\endgroup
+In the raised window $[9,31]$ the signs are opposite at the
+ends and the heights rise from two to three. The interior
+charge is $2$. Here the boundary vector does recur in the
+interior. Step 9 is the only positive step of the window.
+The only possible partners at height three are 30 and 31.
+Both have charge $+1$, opposite to the charge of step 9.
+The steps strictly between 9 and 30 have total charge $1$,
+so this pair also fails. For the full order
+one may use $(7,9),(24,34),(25,33)$.
+The short program \texttt{boundary/windows.py} reconstructs
+the 70 and 106 input bits, checks the original orders and
+tests all possibilities for a mixed matching within each
+window.
 
 \section{Finite comparisons and scope}
 We tested the physical interpretation independently of the chart.
@@ -511,32 +3361,184 @@ $\{-2,-1,0,1,2\}$, and both signs at each position. The two
 procedures agreed in all $31\cdot63\cdot25=48\,825$ cases.
 
 We independently compared the interval test with physical insertion
-at widths two through ten. Fixing the first seam to valley loses
+at widths two through eleven. Fixing the first seam to valley loses
 no case up to reversal of every label and reversal of the entire
 order. The compass word then uniquely determines the labels. The
-counts of positive compass words at widths seven through ten were
-$3780$, $14\,416$, $54\,516$ and $204\,728$. At width ten we
-checked $4\,690\,920$ physical orders and compared the two
-decisions on all $262\,144$ compass words. These comparisons
+counts of positive compass words at widths seven through eleven were
+$3780$, $14\,416$, $54\,516$, $204\,728$ and $764\,214$.
+At width eleven we checked $25\,540\,922$ physical orders and
+compared the two decisions on all $1\,048\,576$ compass words. These comparisons
 test implementations of the rules. They do not enumerate the
 states of the one-tape machine.
 
-\subsection{Verification boundary}
-The Lean files prove the common language identity at height three,
-the endpoint representation and both physical examples, the
-ordered gap criterion, the finite chart algorithm, and the
-deterministic machine theorem for the specified expressions.
-They also prove a polynomial clock for the proposed expression
-on the physical bits. The geometric interpretation of the last
-recurrence remains conjectural. In particular, the missing
-statement is equality of its language and $L_2$ on well-formed
-lengths. The formalization rules out any discrepancy on malformed
-lengths. The finite counts and ray drawing are separate checks.
+We also checked the substitution directly on seven folded
+orders, ranging from ten to sixty-two columns. We found 128
+blocks meeting its hypotheses. For each we checked the order
+on the restricted path and on the shortened path, recomputed
+activity and checked the charge identity. These checks use
+only the ranks and the specified initial sign. The test of
+Theorem~\ref{thm:repeated} reads the same seven orders and
+three additional controls. Together, these ten orders give
+138 physical shortcuts between internal leaves. All preserve
+the exterior core and charge. Exactly 114 meet
+\eqref{eq:cancel}, including ten with descendants outside
+the block. Direct checks of activity on the restricted orders
+give the same 114 blocks. We tested the equivalence in
+Theorem~\ref{thm:cancel} on all $2099$ pairs of leaves in
+these orders, without requiring a shortcut. Both tests
+succeeded on the same $1461$ pairs.
+
+For the same $2099$ pairs, the interior test in
+Lemma~\ref{lem:innerpair} agreed with direct restriction and
+gave $1457$ active interiors. Among the 138 physical shortcuts,
+109 pass both tests, five only the full test, and two only
+the interior test. Thus the two choices certify 116 of the
+shortcuts. For each of the 111 successful interior tests we
+also reconstructed and checked a weave on the original path.
+The computations are in \texttt{boundary/interiors.py}.
+
+One of these controls illustrates a pitfall of choosing
+partners by a fixed rule. In the 28-column order called
+\texttt{FIRST}, the interior column of least lower rank is
+column 1. For each positive step list it and its negative
+children cyclically from that cut and pair successive entries,
+retaining the pair involving the positive step. This pairs
+steps 16 and 20, with heights 2 and 1 and interior charge
+$-2$. Both tests fail. Yet cutting at column 7 gives the pairs
+\[
+ (0,26),\ (1,25),\ (2,24),\ (3,23),\ (4,22),\ (10,16),
+\]
+which meet all requirements of Theorem~\ref{thm:support}.
+The explicit orders and checks are in
+\texttt{boundary/counterexamples.py}.
+
+\subsection{Scope of the formalization}
+The proof of Theorem~\ref{thm:sound} is constructive at the level
+of finite orders. The polynomial clock in Theorem~\ref{thm:clock}
+is for the decision test. We make no corresponding running time
+claim for expanding a derivation and constructing its rank order.
+The clock in Lean is expressed in bit length and does not recover
+the exponent nine in the thesis.
+
+The converse requires obtaining a successful derivation from
+every folded order. By Theorem~\ref{thm:bridge}, it suffices to
+prove that every core has a weave. If a shortest active path
+without a weave exists, it is a core. It contains a positive
+step, since otherwise a nonleaf has a lowest nonleaf descendant
+or is itself lowest, and one can apply
+Theorem~\ref{thm:leafchoice} or leave all steps exposed if
+there are no descendants. No positive step can have just one
+child by Proposition~\ref{prop:single}. At every isolated step
+the obstruction of Theorem~\ref{thm:repeated} must occur.
+Every nonleaf with only leaf children must also have the
+chain in Theorem~\ref{thm:route}. Below a nonleaf end, the
+stronger conclusion of Theorem~\ref{thm:gapchain} applies.
+Theorem~\ref{thm:wider} requires a different branch extending
+across the indicated steps.
+We have no proof that
+these restrictions are inconsistent. The polynomial clock
+for the interval test does not yet imply a machine theorem for
+all of $L_2$. The theorem identifying $L_3$ with the previously
+verified NP-complete language is unconditional.
+
+\subsection{Contributions}
+Nazeeh Abdul-Hadi directed the investigation, including the
+common input model, the comparison with folding certificates
+and the formal verification effort. The interval formulation,
+rank construction and path reductions are presented here with
+their own proofs. The accompanying verification notes identify
+the Lean declarations, computational checks and assistance used
+in preparing them.
+
+\clearpage
+\appendix
+\section{A reproducible order and matching}\label{sec:order}
+
+Read this table one row at a time, from left to right,
+starting with the lowest rank. An entry $a>0$ denotes
+the top cell of column $a-1$, and $-a$ denotes the bottom
+cell of the same column. Thus the first entry, $-5$, gives
+rank zero to the bottom cell of column 4. This specifies
+the order $o$ on 144 columns. Take $t_0=1$.
+\begingroup\footnotesize
+\[
+\setlength{\arraycolsep}{2.1pt}
+\begin{array}{*{12}{r}}
+-5&-4&-1&-7&-70&-37&-34&34&109&-109&-106&-103\\
+-112&112&31&-31&-40&-67&-10&10&133&-133&-76&-79\\
+-82&82&61&46&97&94&49&58&85&-85&-130&130\\
+13&-13&-58&-49&-22&22&121&-121&-94&-97&-118&118\\
+25&-25&-46&-61&-64&-43&-28&28&115&-115&-100&-91\\
+-124&124&19&-19&-52&-55&-16&16&127&-127&-88&88\\
+55&52&91&100&43&64&79&76&67&40&103&106\\
+37&70&73&-73&-136&136&7&-144&144&1&4&141\\
+-141&-140&140&5&6&139&-139&-142&142&3&2&143\\
+-143&8&135&-135&-74&74&69&38&105&104&39&68\\
+75&80&63&44&99&92&51&56&87&-87&-128&128\\
+15&-15&-56&-51&-20&20&123&-123&-92&-99&-116&116\\
+27&-27&-44&-63&-62&-45&-26&26&117&-117&-98&-93\\
+-122&122&21&-21&-50&-57&-14&14&129&-129&-86&86\\
+57&50&93&98&45&62&81&-81&-80&-75&-134&134\\
+9&-9&-68&-39&-32&32&111&-111&-104&-105&-110&110\\
+33&-33&-38&-69&-8&-2&-3&-138&138&137&-137&-72\\
+72&71&36&107&102&41&66&77&78&65&42&101\\
+90&53&54&89&-89&-126&126&17&-17&-54&-53&-18\\
+18&125&-125&-90&-101&-114&114&29&-29&-42&-65&-60\\
+-47&-24&24&119&-119&-96&-95&-120&120&23&-23&-48\\
+-59&-12&12&131&-131&-84&84&59&48&95&96&47\\
+60&83&-83&-78&-77&-132&132&11&-11&-66&-41&-30\\
+30&113&-113&-102&-107&-108&108&35&-35&-36&-71&-6
+\end{array}
+\]
+\endgroup
+Retain just entries with $6\le |a|\le137$ in a separate
+list and move the entry $+6$ to immediately after $-8$.
+In this separate list increase each absolute value by 136,
+preserving signs. Prefix $-274,274,141$ and append $-141$.
+In the original $o$ increase each absolute value greater
+than 140 by 134, preserving signs, and insert the new list
+immediately before $-140$. This is the order of
+Proposition~\ref{prop:allblocked}.
+
+For the shorter order use the following pairs.
+\begin{align*}
+ &(0,10),\ (2,4),\ (5,9),\ (6,8),\ (23,57),\ (24,27),\\
+ &(25,26),\ (28,56),\ (29,55),\ (30,31),\ (32,54),\ (33,53),\\
+ &(35,39),\ (36,38),\ (41,51),\ (42,50),\ (43,49),\ (44,48),\\
+ &(45,47),\ (62,66),\ (63,65),\ (77,81),\ (78,80),\ (83,93),\\
+ &(84,92),\ (85,91),\ (86,90),\ (87,89),\ (98,102),\ (99,101).
+\end{align*}
+For the longer order keep these pairs and also translate
+all but the first two pairs by 136. Leave all remaining
+straight steps uncovered. There are 66 uncovered steps
+in the first order and 128 in the second.
+
+The finite checks can be made directly from the lists.
+Place the columns in an array indexed by absolute value.
+On each of the three pages, scan the ranks in order, pushing
+an edge at its first endpoint and checking that it is the
+top edge when its second endpoint arrives. For a disjoint
+step $p$, scan the steps of its parity and test both assignments
+of the two arms for strict containment to form $D_p$.
+Its children are those $k\in D_p$ not in any $D_j$ with
+$j\in D_p$. Compute the heights by the turn rule and add
+the descendant charges in input order for
+\eqref{eq:active} and~\eqref{eq:wind}. Check the matching
+with the same stack test, requiring an empty stack and
+height one at each uncovered step.
+
+The script \texttt{boundary/wide\_example.py} gives a second
+way to verify the example. It uses pairwise alternation tests,
+reconstructs the 430 and 832 input labels, checks both
+restrictions of each visit directly, and combines the two
+matchings obtained after the larger shortcut.
 
 \begin{thebibliography}{9}
 \bibitem{A} N. Abdul-Hadi, \emph{Flat foldability of three-row maps
 is NP-complete}, preprint, revision 1.0.1, 2026.
-\par\nobreak\url{https://github.com/nazeeh111/open-mathematics/releases/tag/map-folding-v1.0.1}.
+Revised PDF and code at commit \texttt{47576d11} in
+\url{https://github.com/nazeeh111/open-mathematics}.
+\url{https://doi.org/10.5281/zenodo.25297019}.
 \bibitem{M} T. Morgan, \emph{Map Folding}, M.Eng. thesis,
 Massachusetts Institute of Technology, 2012.
 \par\nobreak\url{https://erikdemaine.org/theses/tmorgan.pdf}.

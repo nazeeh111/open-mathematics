@@ -12,7 +12,7 @@ The first step is optional with a matching populated dependency cache. The recor
 
 [Replay.lean](Replay.lean) reads the built project modules from the import root. It loads the external imports with zero trust level and replays the safe project declarations in dependency order. It rejects duplicates, preloaded project modules, missing expected names, new project axioms and unapproved transitive axioms. Runtime helpers marked unsafe or partial are excluded. A control removes `Quot.sound` from the allowlist and requires an axiom rejection.
 
-**Recorded check.** 410 named public statements among 1,583 safe declarations from 67 modules, including the root. There were 1,070 excluded unsafe or partial compiler declarations. All 89 consumer changes and the altered axiom list were rejected. The transitive axiom set was `Classical.choice`, `propext` and `Quot.sound`. No proof placeholders, native evaluation axioms or new axioms are used.
+**Recorded check.** 442 named public statements among 1,708 safe declarations from 72 modules, including the root. There were 1,168 excluded unsafe or partial compiler declarations. All 98 consumer changes and the altered axiom list were rejected. The transitive axiom set was `Classical.choice`, `propext` and `Quot.sound`. No proof placeholders, native evaluation axioms or new axioms are used.
 
 ## Scope of the formal results
 
@@ -89,6 +89,18 @@ The [selector paper](../selectors.pdf) uses two comparisons, each with one charg
 * [WitnessPlay](Monotone/WitnessPlay.lean) shows that a failed phase with coverage of all short patterns among earlier positions discovers a new witness bit. It bounds discoveries given a per-run allowance. The construction of the lists and its runtime use the written proof.
 * [BoardCuts](Monotone/BoardCuts.lean) handles strict intersection, packing, equal signatures and admissible complements. [PointerGate](Monotone/PointerGate.lean) derives monotonicity, the section form and the projection identity from the order and incompatibility requirements of `BoardGate.Rules`. The encoding instantiating the requirements is analyzed in the paper.
 * [Traffic](Monotone/Traffic.lean) verifies a finite volume comparison via edit sets and a count of probes across levels. The adaptive exposure argument, probability and asymptotic estimates, the discovery algorithm and the endpoint optimization remain written proofs.
+
+## Vertex integrity and one-sign learning
+
+The five new files add 32 named statements. They check parts of the two [graph](../integrity.pdf) and [learning](../interleaving.pdf) arguments.
+
+* [Boundary](Monotone/Boundary.lean) proves submodularity of exterior boundary size plus the number of inside marks. A minimizing set can enlarge a competitor without increasing boundary or cost. The file also proves the charge for original boundary vertices that become internal.
+* [Thinning](Monotone/Thinning.lean) bounds the list of traces given a pool of enlargements. It proves that a trace shrinking too far crosses the tracked size and is recorded with the correct final count. The integer cost bound includes batches inserted after a decision.
+* [Serial](Monotone/Serial.lean) proves the product lower bound for zero leaves on two disjoint partial problems with arbitrary interleaving. The matching tree evaluates correctly. The identities for both signs charge every copy of the continuation.
+* [DownCut](Monotone/DownCut.lean) proves the two-color cut inequality by dimension induction on actual Boolean cubes. It counts edges and uses the ambient cube size in the normalization.
+* [Race](Monotone/Race.lean) proves the lower comparison for an increasing event with rational probabilities and one adaptive test per step. Its inputs include the local inequalities for optimal failure probability and terminal domination. The proof establishes affinity and monotonicity of the independent expectation used for this comparison.
+
+The files leave the flow algorithm, numerical tail estimates, conditional sampling and sorting, identification of a complete list, implementation correspondence, and the complete learner and runtime theorems to the written proofs. In particular, no unconditional polynomial-time learning theorem is asserted in Lean.
 
 ## Explicit assumptions at the interfaces
 

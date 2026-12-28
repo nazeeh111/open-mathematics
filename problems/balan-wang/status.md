@@ -22,11 +22,13 @@ A second listing on 27 December matched all 30 local remote-tracking tips, with 
 
 A further pass on 27 December matched all 30 remote branch tips, including [main at d6a1877](https://github.com/nazeeh111/open-mathematics/tree/d6a1877efd38895905da4ee9be89834d7e7cba38). It covered 8,828 distinct source and text files, 243,124,816 bytes. Other matches included references to this project, a different order of quantifiers in the GTZ problem, a reconstruction argument and periodic sequences.
 
+The next scan matched 31 remote branch tips with [main at c04d02c](https://github.com/nazeeh111/open-mathematics/tree/c04d02c95c2add2f19f938173260217531849aac). It read 8,955 distinct text and source files totaling 244,629,971 bytes. Other matches concerned different mathematical questions. The issue remained open without replies. The linked draft still admitted its main statement. Both trackers still listed the unrestricted problem as open.
+
 No proof meeting the unrestricted statement was located in these checks. A search cannot exclude unpublished work or other formulations missed by indexing.
 
 ## Which random results apply
 
-[Shmalo](https://arxiv.org/abs/2607.06249) gives the real Gaussian exponential rate. [Häggblom](https://arxiv.org/abs/2609.28198) sharpens the scale for an unscaled standard Gaussian matrix $G$ to $1/(\sqrt m\binom{2m-1}{m})$ within any diverging subexponential factors in probability. Since $R(G)/\sqrt m\to1$ in probability, the common normalization $G/R(G)$ has scale $1/(m\binom{2m-1}{m})$ with the same interpretation. Its $m$th root converges in probability to $1/4$.
+[Shmalo](https://doi.org/10.1017/S0004972726101713) ([preprint](https://arxiv.org/abs/2607.06249)) gives the real Gaussian exponential rate. [Häggblom](https://arxiv.org/abs/2609.28198) sharpens the scale for an unscaled standard Gaussian matrix $G$ to $1/(\sqrt m\binom{2m-1}{m})$ within any diverging subexponential factors in probability. Since $R(G)/\sqrt m\to1$ in probability, the common normalization $G/R(G)$ has scale $1/(m\binom{2m-1}{m})$ with the same interpretation. Its $m$th root converges in probability to $1/4$.
 
 [Yang, Wen and Shmalo](https://arxiv.org/abs/2608.07410) study bounded-density subgaussian entries. [Wen, Häggblom and Yang](https://arxiv.org/abs/2611.06736) prove logarithmic laws for independent identically distributed centered variance-one subgaussian entries of bounded density, including extensions to additional rows. These statements have probabilistic hypotheses. Excluding determinant-zero sets proves generic injectivity in each fixed dimension but says nothing quantitative about the supremum. The explicit [elliptic arrays](elliptic.pdf) already rule out a universal exponential base of $1/4$.
 
@@ -63,6 +65,14 @@ Rescale $Q$ to maximum row length one. Thus the full claim is **equivalent** to 
 The [projective optimization theorem](orbits.pdf) gives a unique best unit-row representative up to orthogonal maps and signs. Every upper threshold strictly above the optimum can be ruled out by a finite list of blocks, weights and test signals. For orthonormal columns there is also a unique best positive diagonal scaling up to a common multiplier. These results determine the optimum within a prescribed class, leaving the supremum over classes open.
 
 One can require the full-array energy $\|Ax\|^2$ to be at least $m/(m-1)$ for every unit signal without changing the limit superior of the $m$th roots of the best scores. The [comparison](orbits.pdf#page=10) loses a polynomial factor. For higher fixed floors there are classes in a given dimension where the best constrained score is of the order of the square of a small unconstrained score. This does not imply a difference between the optimal exponential rates over all classes.
+
+### What follows from symmetry
+
+For $n=2m-1$, more than $n$ projective symmetries are possible precisely for projective images of real full-spark harmonic arrays on the cyclic group. Here a projective image allows a common invertible coordinate change and separate nonzero row scalings. The [classification and progression theorem](symmetry.pdf) gives a bound of $(m+1)\exp(-\pi\sqrt{(n-1)/48})$ at maximum row norm one. A weaker stretched exponential bound also holds for any transitive projective symmetry group. These estimates leave arrays with few symmetries unrestricted.
+
+Testing only equally spaced rows has an intrinsic limitation. In the orthonormal cyclic model, these blocks alone give exponential decay exactly when the maximum absolute nonconstant Fourier coefficient of the frequency indicator is of order $n$. For the prime Paley examples every progression block has a subexponential lower bound. A disproof would need that guarantee on **all** $m$-row blocks in unbounded dimensions.
+
+[Finite certificates](symmetry/) identify the best class among arrays with more symmetries than sensors at $m=2$ through $15$ and $m=19$. Dimensions 16 through 18 have upper bounds only. Seven explicit arrays outperform that restricted class. The reconstruction comparison at $m=11$ through $14$ applies only to symmetric competitors attaining at least 99.9% of the class optimum.
 
 ### Which Paley arrays fail
 

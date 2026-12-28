@@ -8,6 +8,23 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 RUNS = {
+    'sample_limit': 'verify_sample_limit.py',
+    'layers': 'verify_layers.py',
+    'layers_cases': 'verify_layers.py --cases',
+    'integrity_graph': 'verify_integrity.py graph',
+    'integrity_thin': 'verify_integrity.py thin',
+    'integrity_cover': 'verify_integrity.py cover',
+    'integrity_serial': 'verify_integrity.py serial',
+    'integrity_cases': 'verify_integrity.py cases',
+    'integrity_learn': 'verify_integrity.py learn',
+    'frequent_estimates': 'verify_frequent.py estimates',
+    'frequent_learn': 'verify_frequent.py learn',
+    'frequent_product': 'verify_frequent.py product',
+    'frequent_cut': 'verify_frequent.py cut',
+    'frequent_cases': 'verify_frequent.py cases',
+    'frequent_races_13': 'verify_frequent.py races --seed 13',
+    'frequent_races_149': 'verify_frequent.py races --seed 149',
+    'frequent_races_1093': 'verify_frequent.py races --seed 1093',
     'selector_exact_0': 'verify_selector_exact.py census --n 0',
     'selector_exact_1': 'verify_selector_exact.py census --n 1',
     'selector_exact_2': 'verify_selector_exact.py census --n 2',

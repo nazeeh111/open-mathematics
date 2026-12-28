@@ -33,7 +33,7 @@ def py(*args):
 
 
 def tests():
-    for group in ('design','decoder','exchange','radius','crowding','volumes','gain','lines','orbits'):
+    for group in ('design','decoder','exchange','radius','crowding','volumes','gain','lines','orbits','symmetry'):
         py('-m','unittest','discover','-s',group)
 
 
@@ -66,6 +66,11 @@ def criteria():
 
 def lines():
     py('lines/verify_defects.py','--table',*files('lines/examples/*.json',ROOT))
+
+
+def symmetry():
+    for name in ('proof','second','arrays','risk'):
+        py('symmetry/'+name+'.py')
 
 
 def orbits():
@@ -121,6 +126,9 @@ def channel():
 
 
 def quick():
+    py('symmetry/proof.py','symmetry/orders/order-21.json')
+    py('symmetry/second.py','symmetry/orders/order-21.json')
+    py('symmetry/arrays.py','--dimensions','11')
     py('lines/verify_defects.py','lines/examples/q125.json')
     py('orbits/verify.py','orbits/unit/random-3.json')
     py('orbits/scale_cert.py','--sources','orbits/unit','orbits/scale/random-3.json')
@@ -188,7 +196,12 @@ def lean():
     check(targets==rec['targets'] and set(targets)=={p.stem for p in base.glob('*.lean')},'targets')
     print(len(targets),'modules, build inputs and manifest match the reference')
     run('lake','build',cwd=base)
-    reports=rec['reports']
+    reports=rec['reports'].copy()
+    extra='../symmetry/HarmonicCertificates.lean'
+    check(hashlib.sha256((base/extra).read_bytes()).hexdigest()==
+          '0d7c8d626ce8a8382803f83a3ed0acae1e186d74e20a853c3f928af62a85fb6c','additional Lean source')
+    for key in ('Stable.synthesis','paired_gram','Stable.mode_upper','Stable.translated_ratio'):
+        reports['CriticalFrames.Geometry.'+key]=extra
     for source in sorted(set(reports.values())):
         p=subprocess.run(['lake','env','lean',source],cwd=base,stdout=subprocess.PIPE,
                          stderr=subprocess.STDOUT,text=True)
@@ -204,7 +217,7 @@ def lean():
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('suite',nargs='?',default='quick',
-                   choices=['quick','tests','rates','full','paley','independent','amplification','lean','criteria','channel','projections','restrictions','gain','lines','orbits'])
+                   choices=['quick','tests','rates','full','paley','independent','amplification','lean','criteria','channel','projections','restrictions','gain','lines','orbits','symmetry'])
     p.add_argument('--fast',action='store_true',help='full only, C++17 integer Schur acceleration')
     a=p.parse_args()
     if a.fast and a.suite!='full':
@@ -216,5 +229,5 @@ if __name__=='__main__':
     elif a.suite=='independent':
         py('design/independent.py',*files('frames/*.json'),*files('elliptic/grid-*.json'))
     else:
-        {'quick':quick,'rates':rates,'tests':tests,'amplification':amplification,'lean':lean,'criteria':criteria,'channel':channel,'projections':projections,'restrictions':restrictions,'gain':gain,'lines':lines,'orbits':orbits}[a.suite]()
+        {'quick':quick,'rates':rates,'tests':tests,'amplification':amplification,'lean':lean,'criteria':criteria,'channel':channel,'projections':projections,'restrictions':restrictions,'gain':gain,'lines':lines,'orbits':orbits,'symmetry':symmetry}[a.suite]()
     print('Passed',a.suite,flush=True)

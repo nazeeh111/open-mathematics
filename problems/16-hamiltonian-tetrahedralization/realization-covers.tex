@@ -1,0 +1,1510 @@
+\documentclass{amsart}
+\usepackage{amsmath,amssymb,booktabs,microtype,tikz}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\sgn}{sgn}
+\newcommand{\R}{\mathbb R}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cM}{\mathcal M}
+
+\title[Hamiltonian tetrahedralizations across realizations]{Hamiltonian tetrahedralizations across
+realizations of a three-polytope}
+\author{Nazeeh Abdul-Hadi}
+\date{December 27, 2026}
+\subjclass[2020]{Primary 52B10, 52B45. Secondary 05C45, 05C10, 52C35}
+\keywords{Convex polytope, tetrahedralization, realization, Hamiltonian path,
+plane section, coplanarity}
+\begin{document}
+\begin{abstract}
+Fix the labeled facets of a convex three-polytope and vary the
+coordinates. How many lists of tetrahedra suffice to provide a
+Hamiltonian tetrahedralization in every realization? Only original
+vertices are allowed, and consecutive cells must share a full
+triangle. We construct bounded-degree simplicial types on $n$
+vertices for which the minimum is exponential in $n$. The lower
+bound holds even in general position. We also give examples with
+linearly many quadrilateral facets. For five-connected simplicial
+types we characterize the four-sets that can become coplanar
+and show that the only tetrahedralizations valid in every
+realization are cones from a vertex. The lower bound projects
+arbitrary tetrahedralizations onto many separately chosen pieces.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+A \emph{mesh} of a convex three-polytope is a subdivision into
+tetrahedra of positive volume using only vertices of the polytope.
+Every pair of cells must meet in the convex hull of their common
+vertices, possibly empty. The dual graph of a mesh joins two
+cells sharing a triangle. A mesh is \emph{Hamiltonian} if its dual
+has a Hamiltonian path. We call such an order a \emph{traversal}.
+Problem~29 of the Open Problems Project~\cite{topp} asks whether
+every convex three-polytope admits a Hamiltonian mesh.
+
+Suppose we are told which vertices belong to each facet,
+but have yet to see the coordinates. Can we already choose
+the tetrahedra? What if we may prepare several choices
+and pick one when the coordinates are revealed?
+
+Fix a labeled combinatorial type $T$. A \emph{cell list}
+is a set of four-element subsets of the vertex labels. Each
+subset specifies the convex hull of the four points. Wherever a
+list gives a mesh, its dual is determined by the labels
+alone. Thus a traversal works wherever this list is valid.
+A \emph{cover} of a class of realizations of $T$ is a family of
+cell lists such that every realization in the class has a
+Hamiltonian mesh given by at least one of the lists. The cover
+number is the minimum size of such a family, with value infinity
+if no family works. Write $C(T)$ for the cover number for all
+realizations, and $C_{\rm gp}(T)$ for the restriction to general
+position, meaning that no four vertices are coplanar. We use
+the latter only for simplicial types.
+
+A rule based on boundary incidences alone would give
+$C(T)=1$. We show that $C(T)$ can be finite and still grow
+exponentially in the number of vertices.
+
+\begin{theorem}\label{cover}
+There is an absolute constant $L\ge2$ with the following property.
+For each integer $m\ge1$ there is a simplicial type $T_m$ on
+$n=1603m+2$ vertices of maximum degree at most $20$ such that
+\begin{equation}\label{bounds}
+ \left(\frac{L}{L-1}\right)^{\lceil m/2\rceil}
+ \le C_{\rm gp}(T_m)\le C(T_m)\le 5^{77m}.
+\end{equation}
+One may take $L=2\binom{1601}{4}$. More generally, for
+$0\le s\le m$ and $d\ge4$ there are types with
+$1603m+2+s(d-2)$ vertices, exactly $s$ facets of size $d$
+and all other facets triangular, of maximum degree at most
+$d+18$. Their cover numbers for all realizations lie between
+the same outer bounds.
+\end{theorem}
+
+Thus the cover numbers are $\exp(\Theta(n))$ on the first
+sequence and also on the second with $d$ fixed. The lower
+bound allows arbitrary changes to the cells at the joins of
+the pieces, including tetrahedra with vertices in different
+pieces. In particular, a fixed choice of triangulation on a
+polygonal facet is not imposed. The number of possible outputs has a direct
+consequence for the number of tests needed to select one.
+
+\begin{corollary}\label{decision}
+For the two sequences above, the minimum worst-case depth
+of a decision tree that queries signs of ordered four-point
+determinants and outputs a Hamiltonian mesh is $\Theta(n)$.
+Each leaf specifies a fixed list and its traversal. For
+$T_m$ the same holds for inputs in general position.
+\end{corollary}
+\begin{proof}
+The leaf lists form a cover. A tree of depth $h$ has at
+most $3^h$ leaves, giving the lower bound. For the upper
+bound, the construction in Section~\ref{assembly} needs
+only a choice among at most five local flips at each of
+$77m$ places. To test a flip, check that the two opposite
+vertices lie on opposite sides of the shared triangle
+and that their segment pierces its relative interior.
+The former uses two determinants. For the latter the three
+determinants of the directed segment with the cyclically
+directed sides must all have the same nonzero sign, by
+barycentric coordinates at the intersection. These tests also
+reject a flat replacement. All remaining choices can be
+made from the labels alone.
+\end{proof}
+
+\subsection{A single list}
+A \emph{pull} at $p$ of a simplicial three-polytope consists of
+the cones from $p$ over the facets missing $p$. These
+tetrahedra give a mesh in every realization. Indeed a ray
+through the interior from $p$ stops on a facet missing $p$,
+and every point of such a facet is last on its ray by the
+facet inequality. The terminal points give the stated
+decomposition, including its common faces.
+
+\begin{theorem}\label{rigid}
+For a five-connected simplicial type $T$, a fixed cell list
+is a mesh in every realization if and only if it is a pull.
+The conclusion is the same if validity is required only in
+all general-position realizations. Consequently $C(T)=1$
+if and only if some pull has a traversal.
+\end{theorem}
+
+Here connectivity is that of the vertex graph. The main
+pieces $Q_{26}$ of Section~\ref{piece} have five-connected graphs.
+The assembled examples have separating triangles.
+
+We prove the following realization result. A four-set is
+\emph{variable} if in the given type it can be coplanar in
+some realization. For the sign of an ordered four-set, fix an
+orientation of the boundary sphere throughout.
+
+\begin{theorem}\label{variable}
+In a five-connected simplicial type a four-set is variable
+exactly when its induced graph is triangle-free and has
+maximum degree at most two. Equivalently it contains neither
+a facet nor a vertex adjacent to all three others.
+Every variable four-set has both signs in general position.
+\end{theorem}
+
+In particular, one may test the individual cells by incidence
+alone. We also characterize the independent sets of arbitrary
+size at least four that can lie in a plane. Every independent
+set of size five passes the test. In a mesh on a five-connected
+simplicial type the variable cells, if nonempty, determine
+the whole mesh once their orientations are known. There are
+types with a Hamiltonian solution in every realization on which
+every such solution uses linearly many individually variable
+cells. None of these conclusions requires the individual
+coplanarities to be attainable simultaneously.
+
+\subsection{Prior work and method}
+Arkin, Held, Mitchell and Skiena~\cite{arkin} studied Hamiltonian
+triangulations in rendering. Chin, Ding and Wang~\cite{chin}
+and Escalona, Fabila-Monroy and Urrutia~\cite{esc} exhibited
+polyhedra on which pulling fails at every vertex. Dependence
+on the realization occurs also for the minimum size of a
+tetrahedralization, as proved by Below, Brehm, De Loera and
+Richter-Gebert~\cite{below}. The present question concerns
+covering a realization space by feasible choices of cells with
+a prescribed property of the dual.
+
+We use the five-connected examples and their disk routings
+from~\cite{five}. The reconstruction theorem of~\cite{recon}
+already gives the pull conclusion for a mesh in which every
+cell contains a boundary triangle, and uniqueness given
+all cells without a boundary triangle. We determine what
+happens when validity under changes of realization is required.
+We use the equilibrium drawing and lifting method
+of~\cite{rrs,tutte}, and the five-vertex cycle theorem
+of Plummer and Wilson~\cite{pw} and Sallee~\cite{sallee}.
+Our argument with positive chains is related to the degree
+criterion for meshes in~\cite{lipman} and the boundary
+equations in~\cite{recon}.
+
+Earlier gluing arguments~\cite{radial,seam} track the two
+contacts used at a triangular section. In the upper bound
+of Theorem~\ref{cover} we arrange these contacts in advance.
+For the lower bound we have to analyze solutions that need
+not respect the section at all. We choose a finite set of
+realizations of each piece and vary the choices independently.
+A projective placement makes a collapse to any one piece
+preserve the needed determinant signs. This forces every
+successful mesh to use a variable four-set after a specified
+replacement of the exterior labels. The resulting sign test
+can involve a second piece. We control this dependence before
+counting how many realizations one list can cover.
+
+\section{Drawing a prescribed section}\label{drawing}
+
+Throughout Sections~\ref{drawing}--\ref{fixed}, $T$ is a
+five-connected simple triangulation of the sphere, regarded as
+a simplicial three-polytope type by Steinitz's
+theorem~\cite{ziegler}. We identify the graph with its drawn
+one-skeleton when referring to faces and regions. We use
+standard facts about plane graphs and vertex-disjoint
+paths~\cite{diestel}.
+
+\subsection{The rim of a projection}
+Every three-cycle is a face, since otherwise the removal of
+its sites would separate. Every four-cycle has a chord for
+the same reason. There is no four-clique, since each of
+its four triangles would be facial and the graph would be
+a tetrahedron. For any two vertices there are at most two
+common neighbors. At an edge these are the two tips of its
+incident faces. At a nonedge two common neighbors must be
+adjacent by the four-cycle property. Three would give a
+four-clique with either of the original vertices.
+
+For a vertex $x$ delete the open star of $x$ to get a
+triangulated disk $D$. Its rim $R$ is the cycle of neighbors
+of $x$ in order. It is chordless by faciality of three-cycles.
+We call vertices of the disk sites. The interior sites induce
+a connected graph and every rim edge has an interior third
+site. Indeed the rim has length at least five and there is
+no chord. Each triangle has an interior site and adjacent
+triangles share one, so the assertion follows by walking in
+the triangle dual. We will use the same argument for other
+chordless disks of rim length at least four.
+
+\begin{lemma}\label{spring}
+Fix the rim of $D$ at the successive corners of a strictly
+convex polygon in the plane. Assign arbitrary positive
+symmetric weights $w_{ij}=w_{ji}$ to the edges of $D$.
+There is a unique solution for the remaining positions $q_i$
+to
+\begin{equation}\label{balance}
+                 \sum_{j\sim i} w_{ij}(q_j-q_i)=0
+                    \qquad (i\notin R).
+\end{equation}
+It is an embedding, realizable up to scale as the projection
+of the facets missing $x$ from $x$ in a convex realization
+of $T$.
+\end{lemma}
+\begin{proof}
+The positions minimize
+$\sum_{ij}w_{ij}\|q_i-q_j\|^2$, summing once per edge.
+The quadratic part on variations vanishing on the rim is
+positive definite by connectedness. The embedding assertion
+is Tutte's theorem~\cite{tutte}, since $T-x$ is
+four-connected.
+
+For clarity we give the lift, as in~\cite{radial,rrs}.
+Give one triangle the zero affine function of $q$. In
+passing from triangle $f$ on the left of oriented edge $ij$
+to the triangle $g$ on its right use the increment
+\begin{equation}\label{stress}
+ \ell_g(q)-\ell_f(q)=-w_{ij}\det(q_j-q_i,q-q_i).
+\end{equation}
+Circuits around interior sites generate the cycle space of
+the triangle dual, being the boundaries of its bounded faces.
+Around site $i$ the increments sum to zero as affine functions
+by~\eqref{balance}. Thus the functions are well defined and
+agree on shared sides. They give a convex piecewise affine
+function $H$. Along a generic segment the slope increases
+strictly at every crossed side and convexity follows on all
+segments by continuity. For each piece $\ell_f$, the equality
+set of $H\ge\ell_f$ is just its triangle. Equality farther
+away would extend across an interior edge by taking a
+segment from a generic interior point.
+
+Shift all functions by a common constant to make $H>0$.
+In space take
+\[
+                   x=0,\qquad v_i=(q_i,1)/H(q_i).
+\]
+For $\ell_f(q)=\alpha\cdot q+\beta$ the inequality
+$\alpha\cdot(X_1,X_2)+\beta X_3\le1$ holds at all points and
+supports precisely the indicated triangle. The planes from
+$x$ over the rim edges support exactly the other triangles
+by strict convexity of the rim and the embedding. These
+triangles exhaust the boundary, since they form a closed
+sphere with both incidences of every edge accounted for.
+All points are vertices. Projecting to $X_3=1$ gives $q_i$.
+\end{proof}
+
+In this construction a set consisting of $x$ and other
+vertices is coplanar exactly when the corresponding sites
+other than $x$ are collinear. We give two ways to control
+their positions.
+
+\begin{lemma}\label{heavy}
+Given vertex-disjoint paths from interior sites to distinct
+rim sites, with no other rim sites on them, the initial sites
+can be drawn arbitrarily close to their respective rim targets
+simultaneously.
+\end{lemma}
+\begin{proof}
+Give the path edges weight $M$ and all other edges weight
+one. A competitor for the energy puts every site of each
+path at its target and fixes all remaining sites arbitrarily
+subject to the rim. This gives an upper bound independent of
+$M$. In the minimizer each path edge therefore has length
+$O(M^{-1/2})$.
+\end{proof}
+
+\begin{lemma}\label{levels}
+Fix a strictly convex rim. Suppose real numbers $a_i$ extend
+the first coordinates on that rim, with at least one lower
+and one higher neighbor at each interior site. The drawing
+can be chosen with first coordinates precisely $a_i$.
+\end{lemma}
+\begin{proof}
+Orient each edge with unequal endpoint values toward the
+larger. Extend it in both directions to an increasing
+rim-to-rim path. This is possible by strict increase and
+the neighbor condition. Add one unit of flow on every edge of
+that path, doing this for each oriented edge. The resulting
+positive flows $f_{ij}$ balance at every interior site.
+On an oriented edge $ij$ set
+$w_{ij}=w_{ji}=f_{ij}/(a_j-a_i)$, and take weight one on
+equal-value edges. Then the $a_i$ satisfy the first-coordinate
+equations of~\eqref{balance}. Apply Lemma~\ref{spring}.
+\end{proof}
+
+\subsection{Independent sets}
+
+\begin{theorem}\label{holes}
+Let $I$ be an independent set of at least four vertices
+of $T$. In $G=T-I$ distinguish the face bounded by the
+link of each deleted vertex. There is a realization with
+$I$ coplanar if and only if the plane dual $G^*$ has a
+simple cycle through all distinguished faces. In particular,
+every independent set of four or five vertices can be made
+coplanar.
+\end{theorem}
+\begin{proof}
+The open stars of the deleted vertices have disjoint interiors
+and their rim cycles remain. Thus each gives one face, even
+when two such faces share an edge.
+The graph $G$ is three-connected. To see this, take a set
+$Z$ consisting of $I$ and at most two other vertices.
+If $T-Z$ is disconnected there is a separating simple cycle
+on $Z$. Indeed, surviving vertices in the same region of
+$T[Z]$ can be joined by a curve avoiding $Z$, crossing edges
+transversally. At every crossed edge take a surviving
+endpoint. Successive choices coincide or are adjacent
+in a triangle. For vertices in different regions, decompose
+a region boundary modulo two into cycles. Some cycle
+separates the vertices, by intersection parity. Such a
+cycle would have length at most four since $I$ is independent.
+This contradicts five-connectivity. Also $G$ has at least
+five vertices, from any one of the links.
+
+Suppose $I$ lies in a plane. If necessary, move other
+vertices off the plane by sufficiently small perturbations.
+This preserves the simplicial type by the finite strict facet
+inequalities. There are vertices on both sides, since no facet
+has four vertices. At each site of $I$ there are neighbors on
+both sides, by the tangent cone. Each of the two open sides
+induces a connected graph. Indeed one can ascend strictly
+in signed distance along edges to the maximizing face, which
+is connected, and similarly on the other side. All these
+edges lie in $G$. Thus the edges between the two parts form
+a bond, whose dual is a simple cycle. Each distinguished
+face sees both signs and is visited.
+
+Conversely, a simple dual cycle through the indicated faces
+partitions the vertices of $G$ into two connected parts by
+plane bond--cycle duality. Call their signs negative and
+positive. Each distinguished rim sees exactly two sign
+changes. Take $x\in I$ for the projection and put the rim
+$R$ on a circle in order, its two sign intervals respectively
+in $X_1<-1/2$ and $X_1>1/2$ on the unit circle. Give all
+sites of $I-\{x\}$ value zero. We extend to negative
+and positive values at the other interior sites, in the
+intervals $(-1/2,0)$ and $(0,1/2)$, respectively.
+
+For the negative interior sites, if any, take the graph
+they induce. Add a source $s$ joined to every site seeing
+a negative rim site, and a sink $t$ joined to every site
+seeing a nonnegative site. Include the edge $st$. This
+graph is two-connected. Every component of the negative
+interior graph attaches to $s$ by connectedness of the
+negative part, and to $t$ by connectedness of the whole
+interior, which contains a zero. After deletion of an ordinary
+site, any component missing both attachments would be cut
+off by that site in $T-x$, which is impossible.
+
+Order the vertices from $s$ to $t$ with every other vertex
+having an earlier and a later neighbor. For example, start
+with the path around a cycle through $st$ avoiding that
+edge. As long as a component remains off the order it has two
+distinct attachments by two-connectivity. Insert the internal
+vertices of a path through the component between its two
+attachments, in the direction from earlier to later.
+Use strictly increasing negative values in this order.
+The rim and nonnegative sites supply the lower and higher
+neighbors represented by $s,t$. Do the same with signs
+reversed on the positive side. Every zero already has
+neighbors of both signs. Lemmas~\ref{levels} and~\ref{spring}
+now realize the required coplanarity.
+
+Finally $G^*$ is polyhedral by three-connectivity of $G$.
+In particular the theorem of Plummer and Wilson~\cite{pw}
+and Sallee~\cite{sallee} supplies the desired cycle for
+four or five distinguished faces.
+\end{proof}
+
+\section{The four-vertex test}\label{four}
+
+\begin{proof}[Proof of Theorem~\ref{variable}]
+In a plane through four vertices, the four are in convex
+position. Three cannot form a facet, and a vertex joined
+by true edges to all the others is also impossible. Indeed,
+each such edge must lie on the boundary of the section.
+This proves necessity.
+
+For sufficiency, write $A$ for the four-set. If it is
+independent, use Theorem~\ref{holes}. We treat the other two
+cases by projecting from a suitable $x\in A$.
+
+\emph{Maximum degree two.}
+Take $x$ with two neighbors $b,c$ in $A$, and let $d$ be
+the remaining vertex. In the rim $R$ at $x$, both open arcs
+between $b$ and $c$ have sites because $xbc$ is not a face.
+The site $d$ is interior. It has paths through the interior
+to a rim site on either arc, taken separately. By
+Lemma~\ref{heavy} its image can be put on either side of
+the line $q_bq_c$ with the rim fixed. Interpolate linearly
+between the two positive systems of weights. The solution
+of~\eqref{balance} varies continuously by nonsingularity, so
+at some positive system $q_b,q_c,q_d$ are collinear.
+
+\emph{Maximum degree one.}
+Take an edge $xb$ of $A$ and call the other vertices $c,d$.
+Let $u,v$ be the common neighbors of $x,b$. Removing $x,b$
+leaves a triangulated disk with boundary the two $u$--$v$
+paths $X,Y$ through the exclusive neighbors of $x,b$,
+respectively. In fact the two stars meet along the two
+triangles of $xb$ and their faces, with no other common
+vertices. The edge $uv$ is absent by exclusion of a
+four-clique. Each path has internal vertices by the degree
+bound. There is no shortcut on either path by faciality of
+three-cycles. An edge between their interiors would give
+a chordless four-cycle using $xb$. The rim of this disk is
+therefore chordless. Its connected interior $W$ contains
+$c,d$.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=10mm,y=8mm,every node/.style={font=\small}]
+\draw (-2.65,0) --(-1.4,1.33)--(0,1.85)--(1.4,1.33)--(2.65,0);
+\draw (-2.65,0) --(-1.4,-.83)--(0,-1.1)--(1.4,-.83)--(2.65,0);
+\draw (-2.65,0)-- (0,-2.55)-- (2.65,0);
+\draw[thick] (0,1.85) -- (-.55,.95)--(-.8,.36);
+\draw[thick] (.6,-.25)--(.38,-.65)--(0,-1.1);
+\foreach \k/\x/\y/\dir in {u/-2.65/0/left,v/2.65/0/right,
+b/0/-2.55/below,r/0/1.85/above,s/0/-1.1/below,c/-.8/.36/left,d/.6/-.25/right}{
+\fill (\x,\y) circle(1.35pt) node[\dir] {$\k$};}
+\node at (-1.95,1.39) {$X$};
+\node at (-1.1,-1.16) {$Y$};
+\node at (1.6,.22) {$W$};
+\end{tikzpicture}
+\caption{The two paths from the interior, with $c,d$ interchanged
+if necessary. On restoring $b$ the lower path is continued
+along $Y$ to either end. The outer rim then consists of $X$
+and the two sides through $b$.}\label{linkage}
+\end{figure}
+
+Adjoin to $T[W]$ two auxiliary vertices, joined respectively
+to all sites in $W$ with a neighbor internal to $X$ or to
+$Y$. Both have neighbors. There are disjoint paths from
+$\{c,d\}$ to these two vertices, in some order. By Menger's
+theorem it suffices to rule out a separator of size one,
+including a terminal. Removing one auxiliary vertex leaves
+the other reachable since $W$ is connected. After removing
+a site $w\in W$, a component of $W-\{w\}$ with a surviving
+source and neither attachment could have external neighbors
+in $T$ only among $w,u,v$, impossible.
+
+Replace the auxiliary ends by actual sites $r$ internal
+to $X$ and $s$ internal to $Y$. Restore $b$, so the rim
+at $x$ consists of $X$ and $ubv$. Extend the path at $s$
+along $Y$ to either $u$ or $v$ (Figure~\ref{linkage}).
+Neither extension meets the other path or any other rim site.
+In the strictly convex rim $q_u,q_v$ lie on opposite sides
+of $q_bq_r$. Lemma~\ref{heavy} gives opposite signs for
+the orientation of $q_b,q_c,q_d$. Interpolation again
+gives collinearity.
+
+In both cases Lemma~\ref{spring} gives coplanarity in space.
+At a coplanarity move one of the four vertices slightly to
+either side of the plane of the other three. The three are
+noncollinear by extremality. All strict facet tests persist.
+General position can now be achieved by an arbitrarily small
+further perturbation preserving the new sign, since the
+finitely many nonzero determinant polynomials have zero
+sets with empty interior.
+\end{proof}
+
+In the other direction the sign of a nonvariable four-set
+is fixed by the oriented boundary. For a facet this follows
+from support. If a vertex is adjacent to the other three,
+the three corresponding rays give three vertices of a convex
+vertex figure, whose cyclic order is prescribed by the
+orientation of the sphere.
+
+\section{Which cells determine a mesh?}\label{fixed}
+
+A cell is \emph{supported} if one of its triangles is a
+boundary facet. We call all remaining cells \emph{interior}.
+Theorem~\ref{variable} splits the interior cells into variable
+cells and those having a \emph{center}, a vertex adjacent
+in $T$ to the other three. For a centered interior cell the
+other three vertices are independent. Otherwise a triangle
+through the center would be a facet. The triangle on the
+three independent vertices is internal and has a second
+owner. This owner cannot be supported, since any boundary
+face would contain two of those vertices. Nor can it
+have a center, since two centers would have three common
+neighbors. Thus the second owner is variable.
+
+\begin{proposition}\label{recover}
+If a mesh has at least one variable cell, its set of
+oriented variable cells determines all its cells, even
+across realizations of the same oriented type.
+\end{proposition}
+\begin{proof}
+Orient all cells positively. In the sum of their simplicial
+boundaries, an internal face occurs twice with opposite
+signs and each exterior triangle once, in the given boundary
+orientation. On each independent triple read its coefficient
+from the variable cells alone. There is at most one possible
+center adjacent to all three vertices, and no supported owner.
+Hence a nonzero coefficient forces the centered owner, and a
+zero coefficient excludes it. This recovers all the interior
+cells and their orientations.
+
+Apply the reconstruction theorem of~\cite[Theorem~1.1]{recon}
+for a nonempty prescribed interior part. To explain the
+comparison across realizations, in the first realization
+the supported cells are variables with nonnegative coefficients
+in the boundary equations. All these candidate cells are
+nonflat. Their orientations depend only on the facets
+and their orientation. A mesh of the second realization
+with the same oriented interior part gives a second solution
+of these very equations. The uniqueness assertion of that
+theorem gives the same supported cells.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{rigid}]
+For a cell list giving a mesh, the orientation of every cell
+is forced by the oriented boundary. Start at a cell with a
+boundary triangle and propagate through shared triangles,
+using opposite signs there. The dual is connected, as is
+seen by following generic segments through the mesh.
+A variable cell would contradict validity over all realizations
+in general position by Theorem~\ref{variable}. A centered
+interior cell would require a variable one by the preceding
+observation. With no interior cell the mesh is a pull by
+\cite[Theorem~1.1]{recon}. The converse follows from the
+ray construction. The traversal test for a fixed valid list
+uses only the common triples.
+\end{proof}
+
+\subsection{The vertices of the variable cells}
+
+The next localization refines the count in~\cite{recon}.
+Let $b$ be the number of variable cells in a mesh. If
+$b>0$, let $U$ consist of their vertices. If $b=0$, take
+$U$ to consist of the pull apex. We use an \emph{interior
+edge} to mean a mesh edge absent from $T$.
+
+\begin{lemma}\label{local}
+We have $|U|\le 3b+1$. Every cell meets $U$. On any
+edge-connected set of boundary triangles disjoint from $U$
+the owning cells are cones from a single vertex of $U$.
+\end{lemma}
+\begin{proof}
+Only $b>0$ needs proof. Consider the graph of interior edges,
+on their endpoints. Within each cell these edges form a
+nonempty connected graph on their endpoints. The four
+vertices cannot form a clique in $T$, and two disjoint
+interior edges with no joining interior edge would give
+a chordless four-cycle in $T$. Every shared triangle contains
+an interior edge by faciality of three-cycles. Connectivity
+of the dual now gives connectivity of the interior edge graph.
+
+All interior edges in a centered interior cell are on the
+triangle opposite its center, hence belong to the adjacent
+variable cell. Consequently any interior edge $pq$ outside
+the variable cells has only supported cells around it.
+We recall the link argument of~\cite{recon}. Taking a
+transverse section at an interior point of $pq$ puts its
+link in cyclic order around the axis. A cell $pqyz$ contributes
+the link edge $yz$. A boundary face in it must be $pyz$
+or $qyz$. Thus each link edge comes from one of the two
+boundary links at $p,q$. Read these two circles in the
+same angular direction around $pq$, using the fact that the
+ray to the other endpoint is interior in each tangent cone.
+Each edge furnished by one circle is traversed in that
+direction, since the two corresponding rays span the sector
+of the cell, of angle less than $\pi$.
+
+The two boundary links meet in at most two vertices. If
+there are two, they are adjacent and give a common directed
+edge, by the two true triangles at that edge. The only
+simple directed cycles in the union are therefore the two
+circles themselves. If the link of $pq$ is the boundary
+link at $q$, all boundary triangles at $q$ are coned
+from $p$. These cells exhaust the star of $q$, since in
+the mesh link of $q$ they give the full fan from $p$ over
+its rim. Hence $q$ is a leaf of the interior edge graph.
+The other case is symmetric.
+
+Delete all interior edges outside the variable cells. Each
+was pendant before deletion. The remaining graph is connected
+on its endpoints and nonempty. Its vertex set is exactly
+$U$, since in a variable cell each vertex misses at least
+one boundary neighbor among the other three. The variable
+cells therefore admit an ordering in which each after the
+first shares a vertex with its predecessors. This gives
+$|U|\le 4+3(b-1)$. Each deleted edge has its nonleaf end
+in $U$, since the original graph was connected and all
+deleted edges were pendant. In particular every cell meets
+$U$.
+
+Take boundary triangles $abc,abd$ missing $U$. The first
+has owner $pabc$ for some $p\in U$. The face $pab$ is
+internal since $ab$ already has two other boundary triangles.
+One of $pa,pb$ is an interior edge, say $pa$. This is a
+deleted edge, with $a$ outside $U$ and $p$ also incident
+to a remaining edge. Its link thus gives the full fan at
+$a$ coned from $p$, including $pabd$. Propagation across
+adjacencies proves the assertion.
+\end{proof}
+
+In particular for fixed $B\ge1$ there are at most
+$O_B(n^{3B+1})$ cell lists occurring with at most $B$
+variable cells, over all realizations of one such type.
+Choose their vertex set, their four-sets and their signs,
+and use Proposition~\ref{recover}. The pulls add at most $n$.
+
+\section{A piece requiring geometric choices}\label{piece}
+
+We give the precise input used from~\cite{five}. For even
+$k\ge4$ let $Q_k$ be the simplicial type constructed there
+from the radial graph of a $k$-gonal prism. It has
+$123k/2+2$ vertices, connectivity five and maximum degree
+at most $16$. We recall the construction and the incidence
+count to specify how it is used.
+
+\subsection{The pentagonal disks}
+In the radial graph put a black vertex at every prism vertex
+and a white one at every prism face, with edges for incidence.
+At alternate square faces split the white vertex in two,
+retaining an edge between the parts and grouping top and
+bottom incidences separately. At the top and bottom replace
+the white vertex by a path of length $k/2$, attaching the
+old edges in order along the walk from one end of the
+path to the other and back. Each of the old $3k$
+quadrangular faces thereby acquires one new side.
+
+Each pentagon receives the same triangulated disk $D_0$
+of $41$ triangles, with a prescribed pair of nonadjacent
+black corners. These correspond to the two ends of the
+prism edge. In the map of rims each black vertex sees three
+pentagons. There are $2k$ black vertices, no edge with both
+ends black, and each site of the sphere is in at most four
+disks. A site off the rim of its disk belongs just to that
+disk. We call it private to the disk.
+
+Here are two facts from~\cite[Sections~2, 3 and 5]{five}.
+A port in a disk is a side of its rim, used to indicate
+a contact across that side. In the cone it denotes the
+corresponding triangular face.
+\begin{enumerate}
+\item Disjoint paths covering the triangle dual of $D_0$,
+with all ends assigned to distinct ports, must use exactly
+four ports. At a black corner, if both incident ports are
+used, they are paired by one path.
+\item There is a traversal closing to a cycle in a mesh of
+$Q_k$ in every realization. One can use a pull at vertex $7$
+in a chosen disk, called the root disk, and one strict
+two-to-three flip in each of the $3k-1$ other disks. There
+are just five candidate flips per such disk. They are on the
+spokes at its vertex $3$. At least one works, and the
+required port connections lift for each available choice.
+\end{enumerate}
+
+To recall the first fact, the disk has $24$ vertices and
+$64$ edges. Its rim vertices in order have degrees
+$4,5,5,5,5$, with the second and fifth black. Other degrees
+are five and eight. Draw the paths as disjoint arcs through
+side midpoints, including the ends at the ports. Color
+the regions alternately across the arcs. Every triangle
+has two mixed sides. If $q$ is the number of ports used,
+it is two or four and there are $41+q/2$ mixed edges.
+The monochromatic edges form a forest, since a monochromatic
+cycle would enclose triangles unreachable by the arcs.
+Its $1+q/2$ components correspond to the regions, as each
+region contains a vertex. For the color class $Y$ missing
+the degree-four vertex, with $c$ components, we have
+\[
+             41+q/2=\sum_{v\in Y}(\deg v-2)+2c
+                    \equiv 2c\pmod{3}.
+\]
+For $q=2$ one has $c=1$, a contradiction. For $q=4$
+we get $c=2$, so the degree-four vertex lies in the middle
+region. Number the sides from zero starting at that vertex
+toward the next black corner. For unused side $0,1,2,3,4$
+respectively the noncrossing pairings are
+\[
+             12/34,\quad 02/34,\quad 01/34,\quad
+             01/24,\quad 01/23 .
+\]
+These give the assertion at both black corners.
+
+For the second fact the cyclic order of disks follows
+the prism cycle with the remaining edges inserted between
+the two cycle edges at one of their ends. The connections
+use the specified old incidence edges. One edge outside the
+prism cycle gives the root disk, with labels chosen for
+ports $0,1$. In the root disk we use the fixed order in the
+last row of the one-passage table of~\cite{five}. The
+following details in that paper's numbering will be useful.
+The triangle
+\[
+                   F=\{6,10,15\}
+\]
+has label $\mathtt S$ and is between $\mathtt K$ and
+$\mathtt c$ in that order, up to reversal. The owner is
+$7F$ and its two used internal faces are over
+$\{6,10\},\{10,15\}$. All sites of $F$ and all their neighbors
+are private to this disk. These incidences can be read off
+the disk diagram or the record in~\cite{data}.
+
+\subsection{Counting the exceptions}
+Call a disk ordinary if all its triangles appear as vertices
+of disjoint paths with all ends at distinct ports. In using
+this terminology we require that neighboring ordinary disks
+agree on every shared side, including whether it is used,
+and that no closed component is formed by joining the
+paths of ordinary disks. We use a count from~\cite{five}.
+If $h$ disks are exceptional, at least $2k-2h$ black vertices
+see only ordinary disks. At each such vertex some incident
+side must be unused. Otherwise the three required pairs would
+close up there. This uses up one unused side at each of two
+ordinary disks. A rim edge cannot be charged at two black
+vertices. Consequently
+\begin{equation}\label{black}
+                  2(2k-2h)\le3k-h,\qquad k\le3h .
+\end{equation}
+
+\begin{theorem}\label{many}
+In every realization of $Q_k$, a mesh with $b$ variable
+cells whose dual can be partitioned into $r$ vertex-disjoint
+paths satisfies
+\[
+                       k\le 36b+6r+12 .
+\]
+In particular every Hamiltonian mesh has at least
+$(k-18)/36$ individually variable cells. A spanning cycle
+in the dual implies $k\le 36b+12$.
+\end{theorem}
+\begin{proof}
+Use Lemma~\ref{local}. Exempt disks containing a site of $U$
+and those having a boundary triangle disjoint from $U$ whose
+owner is an endpoint. Each cell has at most one face disjoint
+from $U$. Thus $h\le4(3b+1)+2r$. In every other disk the
+cells on its boundary triangles are precisely a cone over
+the disk, with one distinct cell per triangle. The tip is
+constant across adjacent such disks. The incidences of the
+paths at those cells thus give the required disjoint paths
+through the triangle dual, with exits possible only through
+the five lateral ports. Used ports at a common side agree
+and the paths can form no closed component. Apply~\eqref{black}.
+
+For a spanning cycle, omit the endpoint exemptions. The cycle
+cannot be contained in the ordinary cones. If $b>0$ it must
+visit a variable cell. For a pull, any disk containing the
+apex also contains triangles missing that apex, since its
+$41$ triangles outnumber the edges at any one vertex.
+The cones over those triangles lie outside the ordinary
+disks. Thus the restriction still has no closed component.
+Now $h\le4(3b+1)$ and~\eqref{black} applies again.
+\end{proof}
+
+This strengthens the bounds in~\cite[Theorem~1.2]{recon},
+which counts all interior cells. The degree bound and
+connectivity here are for $Q_k$. We next use $Q=Q_{26}$ as a
+piece of a larger polytope.
+
+\section{Assembly and the upper bound}\label{assembly}
+
+We describe the combinatorial types of
+Theorem~\ref{cover}. Attachment of one three-polytope to
+another along triangular facets identifies the three vertices
+in a given bijection and deletes the two copies of the common
+face. Such an attachment can be realized convexly. We give
+the placement in Section~\ref{product}.
+
+We recall why the two pieces can be used in \emph{any}
+realization of the resulting type. The three edges of the
+attachment triangle are true edges. In its plane the three
+supporting half-spaces exposing those edges restrict to the
+three half-planes cutting out exactly the triangle. It is
+not a facet and hence separates. The two sides in the
+boundary sphere agree with the two open half-spaces, since
+nothing on the boundary can cross the relative interior of
+the section. No other vertex is in that plane. Thus cutting
+recovers convex realizations of the two types. This works
+successively for several attachments, also when two triangles
+share an edge. Any segment between vertices strictly on
+opposite sides crosses the open section, by exposure of
+its edges.
+
+\subsection{The host and its attachments}
+Take a chain of $5m-1$ stacked tetrahedra on labels
+$1,\ldots,5m+2$, with successive cells
+\[
+                       H_i=\{i,i+1,i+2,i+3\}.
+\]
+One obtains it by adding a vertex just beyond the last
+triangular face and strictly inside all other facet
+half-spaces at each step. Its separating triangles recover
+this mesh and its order in every realization. For
+$i=5j+2$, $0\le j<m$, use the two facets
+\[
+             F_i=\{i,i+1,i+3\},\qquad
+             G_i=\{i+1,i+3,i+4\}.
+\]
+Their owners $H_i,H_{i+1}$ are distinct internal terms
+of the order. No owner is used twice. The $F_i$ are
+pairwise vertex-disjoint.
+
+On any $s$ of the $G_i$ attach a pyramid on a convex
+$d$-gon by a lateral triangle. Its apex is identified with
+$i+3$. Call the resulting polytope the base polytope $B$.
+On every $F_i$ attach a copy of $Q$, identifying the labels
+$(10,6,15)$ of $F$ in that order with
+$(i,i+1,i+3)$. This completes the type. In the following,
+a \emph{block} is one copy of $Q$, with its seam triangle
+included. A vertex of the block off its seam is private
+to the block. We also refer to the vertices of the base
+polytope as the base vertices. The number of vertices is
+\[
+             5m+2 + s(d-2)+m(1601-3).
+\]
+The initial stacked graph has maximum degree at most six.
+At a shared vertex a block adds at most $16-2$ neighbors
+and a pyramid at most $d-2$. This proves the degree bounds,
+including the sharper bound for $s=0$. The only facets of
+size greater than three are the bases of the attached
+pyramids.
+
+\subsection{Visits through the two kinds of attachment}
+The two contacts of a host cell at a seam are recorded by
+two of the seam sides. Each used face is the cone over that
+side from the opposite vertex. We make replacements that
+keep all lateral triangles of the host cell and both used
+contacts.
+
+At $G_i$ the two sides meet at the apex of the attached
+pyramid. The remaining lateral facets of the pyramid form
+a chain with these two sides at its ends. Insert a visit
+to its base between the first two triangles of this chain.
+Triangulate the base in a strip starting and ending at the
+two specified base sides. Such a triangulation exists for
+any two distinct sides. Clip an ear incident to the first
+side, avoiding the second side, and continue with the new
+diagonal as first side. Until a triangle remains, one of
+the two ears at the ends of the first side always works.
+Cone the resulting triangle order from the host tip.
+This fills the pyramid together with the host cell, since
+every segment from the tip to the pyramid off the seam
+crosses the seam, and the nonseam facets are strictly
+supported away from the tip. This is the marked cone
+construction of~\cite{seam}. Fix these choices by labels.
+
+At $F_i$ the two host sides meet at $i+1$ and the two
+block sides at $i$. The block has the Hamiltonian cycle
+of Section~\ref{piece}. Let the host and block tips be $p,q$,
+respectively. Since $pq$ pierces the open triangle $F_i$,
+replace $pF_i,qF_i$ by the three tetrahedra on $pq$ and
+the three sides of $F_i$. This is the usual two-to-three
+flip. The old and new cells subdivide the same bipyramid,
+as one sees by subdividing the common triangle at the
+piercing point and coning to the two tips. Its boundary
+triangles are unchanged.
+
+Write $a=i$, $b=i+1$, $c=i+3$. The host contacts are
+$pab,pbc$ and the block contacts are $qab,qac$.
+Delete $qF_i$ from the block cycle and direct the resulting
+path $R_i$ from the owner of $qab$ to the owner of $qac$.
+In place of $pF_i$ in the host order use
+\[
+             pqab\,,\quad R_i\,,\quad pqac\,,\quad pqbc.
+\]
+The first and last cells retain the two host contacts.
+The two joins to $R_i$ use $qab$ and $qac$, and the last
+two cells share $pqc$. Thus the order uses every cell once.
+This is the second construction of~\cite{seam}.
+Since the replacements have disjoint input
+cells and agree on boundary contacts they all concatenate.
+There are $77$ disks outside the root in each block, with
+at most five choices of a flip per disk. This proves the
+upper bound in Theorem~\ref{cover}.
+
+\section{A simultaneous family of realizations}\label{product}
+
+We now produce the finite collection that will test an
+arbitrary cover. For each variable four-set of $Q$, take
+two general-position realizations giving its two signs as in
+Theorem~\ref{variable}. Use a fixed orientation of the
+labeled block. Take the family of these choices, padding
+by repetitions to size $L=2\binom{1601}{4}$. Repetitions
+will cause no difficulty. Use an independent index in
+$[L]=\{1,\ldots,L\}$ for each of the $m$ blocks. The indices
+of these realizations thus form words in $[L]^m$.
+
+In a given block write $a,b,c$ for the ordered seam
+$F_i$, corresponding to $(10,6,15)$. An exterior label
+is any vertex label outside this block, thus excluding
+$a,b,c$. Consider the following two maps on determinant
+arguments.
+\begin{enumerate}
+\item \emph{Collapse.} Replace every exterior label by $a$.
+Use the result when the four images are distinct.
+\item \emph{Replacement.} For an ordered quadruple with at
+least two private vertices in this block, substitute the first
+still unused member of $a,b,c$ for each exterior label, in
+order. Skip every seam member already among the four arguments.
+All images are distinct.
+\end{enumerate}
+In both rules keep the positions of the replaced arguments.
+For a set we use a fixed order of labels. Collapse, unlike
+replacement, is a single map on the vertices.
+
+\begin{lemma}\label{signs}
+The product of choices can be realized with the following
+properties, all signs being compared with the local
+realization given by the block index in the word.
+\begin{enumerate}
+\item Every injective collapse on a four-set preserves the
+sign, using compatible boundary orientations.
+\item For replacement the global sign is the local sign
+times a factor in $\{1,-1\}$ independent of this block's
+choice. That factor is constant over all choices unless
+the two exterior labels are private to the same other
+block. In that case it can depend only on the index of
+that other block.
+\end{enumerate}
+All realizations may be taken in general position when
+$s=0$.
+\end{lemma}
+
+\subsection{Placement}
+Use homogeneous coordinates, denoting affine points by
+vectors with last entry one and allowing positive rescaling.
+In the local coordinates of a block use the seam vertices
+as the first three basis vectors $e_1,e_2,e_3$, and any
+private vertex as fourth basis vector. Every private point
+has positive last coefficient by support of the seam. Thus
+it can be written $(z,1)$ in this basis after rescaling.
+The three-coordinate column $z$ need not be positive.
+
+In the base polytope let $A_i,B_i,C_i$ denote the seam
+points and $N_i$ an outward transverse vector to its plane
+with last homogeneous entry zero. Use these four vectors as
+an ambient basis at this seam. Fix an interior point $o_i$
+of the seam with positive barycentric coordinates of sum
+one. Use the same symbol for that column of three numbers.
+For a common parameter $t>0$, take the linear map from local
+to ambient coordinates given in these bases by
+\begin{equation}\label{map}
+             (z,h)\longmapsto (D z+h o_i,t h),
+             \qquad D=\operatorname{diag}(t^3,t^2,t).
+\end{equation}
+Seam vertices map to positive multiples of the required points.
+The ordinary affine normalization is positive at all the
+private vertices for small $t$ since each image tends to
+$o_i$. Choose the orientation of each local realization to
+agree with the ambient placement. Equivalently, use as
+positive the orientation of the ordered seam followed by
+a private point, both locally and after placement.
+The matrix in~\eqref{map} has positive determinant in the
+two indicated bases. This convention is simultaneous. The
+increasing orders on $H_i$ all have the same sign, since
+successive cells induce opposite signs on their common
+triangle by deleting the first and last entries. Ordering
+$F_i$ as above and appending $i+2$ reverses that sign.
+Replacing $i+2$ by any private point across $F_i$ reverses
+it again.
+
+An exterior point in this ambient basis has coordinates
+$(y,h)$ with $h<0$ bounded away from zero for small $t$,
+using affine normalization. Indeed the other seams are
+disjoint, and every exterior limiting point is strictly
+inside the supporting half-space at this seam.
+With $u=y/(-h)$ its inverse image under~\eqref{map} is,
+up to positive scale,
+\begin{equation}\label{inverse}
+                   E(u)=(D^{-1}(o_i+t u),-1).
+\end{equation}
+Every inward supporting form of a local facet other than
+the seam has nonnegative coefficients on $e_1,e_2,e_3$,
+with at least one positive. The first three entries
+of~\eqref{inverse} tend to positive infinity. Thus these
+supports are strict at every exterior point. The private
+points also satisfy all remaining base facet inequalities
+strictly, since they tend to relative interior points of the
+attachment facets. This proves the convex realization
+assertion. The indicated facets form a closed sphere and
+hence exhaust the boundary.
+
+The same argument for one attachment proves the existence
+used in Section~\ref{assembly}, including for a pyramid on
+a $d$-gon attached along a triangular side. The support
+argument there requires only that the seam be a triangular
+facet of each piece. Thus $B$ can be fixed before applying
+the simultaneous construction.
+
+\subsection{Two exterior points}
+For the rest of this section choose the points $o_i$ generically
+in the relative interiors of their triangular facets. We give the
+exact conditions on these choices. Denote the line through $o_i$
+and $C_i$ by $\ell_i$. For any two exterior labels at block $i$,
+the line joining them has a limiting projective line. If their
+limits are distinct, this is simply the line through those limits,
+each a base vertex or a point $o_j$, $j\ne i$. If the two limits
+coincide, the labels are private to the same other block $j$.
+In that other block the two $z_3$ coordinates are different,
+since the two points and $e_1,e_2$ are not coplanar.
+The difference of the two vectors in~\eqref{map}, divided
+by $t$, then tends to a nonzero multiple of $C_j$, whereas
+the vectors themselves tend to the representative of $o_j$.
+Thus the limiting line is $\ell_j$ in this case.
+
+Choose the $o_i$ so that each such limiting line for block $i$
+is skew to $\ell_i$. To justify this, write the limiting line
+through its two defining points as above. Neither is in the
+plane of seam $i$. They are not collinear with $C_i$ for
+generic choices. This follows from extremality for three
+base vertices, and from the freedom to vary a point $o_j$
+in a two-dimensional open set in the other cases.
+For the line $\ell_j$ one can also use that $C_i$ is outside
+the plane of seam $j$. Once the defining points are fixed,
+the line through them and the point $C_i$ span a plane
+different from the seam plane. Avoiding it at $o_i$ gives
+the required skewness. These are finitely many nonvanishing
+determinant conditions, each satisfied on a dense open set
+of choices. They can therefore hold simultaneously.
+
+\begin{proof}[Proof of Lemma~\ref{signs}]
+Use the placement just constructed. For an all-local
+quadruple there is nothing to check. With one exterior label,
+expand its column~\eqref{inverse} in the determinant.
+The first unused one of $e_1,e_2,e_3$ has the highest
+diverging power of $1/t$ with a positive leading coefficient.
+Earlier terms vanish by repetition. The corresponding local
+determinant is nonzero. In particular, whenever collapse is
+injective the leading column is $e_1$, even in the case with
+only one private vertex and the other two labels $b,c$.
+Every injective collapse has at most one exterior label.
+
+For two exterior points write $o=o_i$ and use~\eqref{inverse}
+for each with parameters $u,u'$. Put $v=u'-u$, which may
+tend to zero. We claim
+\begin{equation}\label{transverse}
+               |o_1v_2-o_2v_1|\ge \eta\|v\|
+\end{equation}
+for some $\eta>0$ for small $t$. In the transverse
+normalization the exterior points are represented by
+$(u,-1),(u',-1)$. The expression on the left is the absolute
+determinant with these columns and $(o,0),e_3$ in ambient
+coordinates. Subtract the first exterior column from the
+second and divide by $\|v\|$. Any limiting pair now spans
+the limiting line, since the limiting columns have last
+entries $-1,0$ and the second has norm one. Skewness excludes
+zero determinant. Compactness gives~\eqref{transverse}.
+
+The minor on rows one and two of $E(u),E(u')$ is
+\[
+          t^{-4}\bigl(o_1v_2-o_2v_1+O(t\|v\|)\bigr).
+\]
+The other two-row minors are all $O(t^{-3}\|v\|)$, by
+first subtracting the columns. Hence the sign is that of
+the local determinant using $e_1,e_2$ in the two exterior
+positions, multiplied by the sign of $o_1v_2-o_2v_1$.
+When the exterior limits differ this last sign is fixed
+by their limits. In the remaining case both exterior
+positions depend only on the choice in block $j$.
+Before perturbation each private point is placed using
+only its own block index. This proves both assertions.
+
+Take one sufficiently small $t$ for the entire finite
+product and all the tests. When $s=0$, start with the
+stacked host in general position, possible by the open
+choices in stacking. Any remaining coplanarity involves
+a private point. Perturb the private points sufficiently
+little to obtain general position while preserving the
+strict supporting inequalities and all the signs just
+proved. These finitely many nonzero signs still satisfy the
+same dependence rules, even if the perturbations were made
+separately for different words.
+\end{proof}
+
+\section{Projection of an arbitrary traversal}\label{collapse}
+
+Fix a word and any Hamiltonian mesh of its realization.
+The mesh need not contain any seam triangle. Take a block
+and regard its local general-position realization as the
+target of collapse.
+
+\begin{lemma}\label{push}
+Collapse every exterior label to $a$ and discard cells with
+repeated images. The remaining images are distinct and form
+a mesh of the local block.
+\end{lemma}
+\begin{proof}
+Orient the cells positively, so their simplicial boundaries
+sum to the oriented triangulated boundary. Collapse on
+oriented simplices, keeping the order of the images and
+sending any term with repeated images to zero. This
+commutes with the boundary operator. With precisely one
+repeated pair the only possibly nonzero terms from deleting
+one vertex cancel, and with further repetitions they all
+vanish.
+
+The image boundary agrees with the local sphere on all
+triangles other than the seam. Indeed these triangles
+are still facets of the assembled type. Every triangle in
+the complementary surface maps into the three seam labels.
+This includes any triangles used to subdivide polygonal
+facets. The coefficient at the seam is then forced, since
+the image boundary has zero boundary, and the boundary of a
+single oriented triangle is nonzero. Thus the image chain
+has exactly the prescribed boundary. Lemma~\ref{signs}(1)
+makes every surviving volume positive in the local
+realization.
+
+We give the short multiplicity argument. All image cells
+are contained in the block by convexity. Take a generic
+segment from a point outside to a point off the triangular
+faces. The sum of the indicators of the cell interiors changes
+at crossings by the signed boundary contributions, which
+cancel except at the actual boundary. The multiplicity
+inside is therefore one. Closure gives coverage, and interior
+overlap or repetition would give multiplicity at least two on
+an open set. Finally, two touching cells with disjoint
+interiors have a separating plane. At most three sites
+lie on it by local general position. Their affine independence
+implies that the two exposed faces intersect exactly in the
+convex hull of the sites they share. This is the required
+face-to-face property.
+\end{proof}
+
+\begin{lemma}\label{test}
+For each block, some cell containing at least two private
+sites of that block has a variable four-set as its
+\emph{replacement} there.
+\end{lemma}
+\begin{proof}
+Suppose this fails at one block. Every surviving cell with
+at least two private sites then has nonvariable image under
+collapse, since an injective collapse agrees with replacement.
+An image with only one private site contains the seam and
+is nonvariable as well. Every image has at least one
+private site. By Lemma~\ref{push} and the proof of
+Theorem~\ref{rigid}, the image mesh is a pull, say at $q$.
+
+Call a site far if it is private to the block and adjacent
+to none of $a,b,c$ in its boundary graph. A cell containing
+two far sites cannot be discarded. For repetition it would
+have to contain also two exterior labels, or one exterior
+label and $a$. In either case its replacement consists of
+the two far sites and $a,b$. These induce at most a matching
+and so give a variable four-set by Theorem~\ref{variable}.
+
+All triangles of all disks other than the root in $Q$
+have only far sites. This follows from the neighborhood
+property of the chosen seam in Section~\ref{piece}. Consider
+such a disk avoiding $q$. Each of its $41$ triangles is a
+base in the pull. Each corresponding cell has a unique
+surviving preimage, containing the three far sites.
+Every neighbor of that preimage in the global traversal
+shares at least two of these sites, so it too survives.
+Such adjacent cells give distinct adjacent cells after
+collapse, by injectivity on each of the two cells and
+Lemma~\ref{push}. Thus the order restricted to these base
+cells retains the true incidences of its path edges. This
+claim would not follow just by deleting the discarded cells
+and concatenating the remaining order.
+
+Exempt the root disk, the disks containing $q$ and those
+having one of the indicated preimages at a global endpoint.
+There are at most $1+4+2=7$ exemptions. On the other disks
+the resulting paths are vertex-disjoint and cover the
+triangles. They have all ends at distinct ports. Indeed
+adjacency in the pull is precisely adjacency of base triangles,
+since all bases miss the tip. An exit from a disk can
+cross only one of its rim sides, and the dual edge there
+can be used at most once. Uses agree between ordinary
+disks and cannot close up to a cycle, since all these edges
+come from the same global path with distinct preimages.
+But~\eqref{black} requires at least $\lceil26/3\rceil=9$
+exemptions. This proves the lemma.
+\end{proof}
+
+\section{Counting covers}
+
+For a fixed list, keep just the words for which the list
+gives a Hamiltonian mesh. Each position has a forbidden
+letter, but the letter can depend on one other position.
+The idea is to expose the two positions together. This
+removes the dependence at a cost of at most two positions
+for each factor saved in the count.
+
+\begin{lemma}\label{count}
+Let $\cU\subseteq [L]^m$, $L\ge2$. At each coordinate $i$
+suppose there is a set $D_i$ of at most one other coordinate
+such that, for each fixed value on $D_i$, at least one
+letter at $i$ does not occur in $\cU$ with that value.
+Then for every integer $j$ with $0\le 2j\le m+1$,
+\begin{equation}\label{volume}
+              |\cU| L^j\le L^m(L-1)^j .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Induct on $j$. The case $j=0$ is immediate. If $j>0$
+then $m\ge1$. Take any $i$ and fix the coordinates in $D_i\cup\{i\}$.
+If their number is $h$, there are at most $L^{h-1}(L-1)$
+possible restrictions. For each, delete the $h$ fixed
+coordinates. The hypothesis persists for the others,
+since a dependency on a fixed coordinate becomes a
+constant exclusion. Also $m-h+1\ge2(j-1)$. The induction
+bound for each remaining set of words gives~\eqref{volume}
+on multiplication and summation.
+\end{proof}
+
+For the abstract condition of the lemma the exponent
+$j=\lceil m/2\rceil$ is best possible. Pair off the
+coordinates, requiring unequal letters in each pair. For
+an unpaired coordinate exclude a single letter. There are
+$L(L-1)$ choices per pair and $L-1$ for the singleton
+if present, giving equality in~\eqref{volume}. This example
+concerns words alone.
+
+\begin{proof}[Proof of Theorem~\ref{cover}]
+The assembly in Section~\ref{assembly} gives the type,
+the degree bound and the upper bound. For any one cell
+list that works for at least one word, choose the $m$ cells
+of Lemma~\ref{test}, allowing repetitions. The property
+used for the choice depends only on the labels. The sign
+required of each ordered tetrahedron is fixed for this
+list by the oriented boundary and propagation in the dual.
+The labels of the oriented boundary are consistent over
+the product. This holds also in the presence of polygonal
+facets, whose boundary triangles in a fixed mesh have the
+prescribed orientation on the facet.
+
+By Lemma~\ref{signs}(2) the sign at the chosen cell of
+block $i$ is a prescribed local determinant sign times
+a factor depending on at most one other index. Both signs
+of that local determinant occur in the alphabet by
+Theorem~\ref{variable} and the construction of the alphabet.
+Thus the set of words served by this list satisfies the
+hypothesis of Lemma~\ref{count}. At $j=\lceil m/2\rceil$
+it covers at most a fraction $((L-1)/L)^j$ of the words.
+The bound is valid also for a list serving no word.
+Every word has to be covered, even if some index choices
+give repeated realizations. Summation proves the stated
+lower bounds.
+\end{proof}
+
+\section{Verification and limitations}
+
+The arguments above give the unbounded results. The following
+exact computations in~\cite{data} test the individual steps.
+
+\subsection{Sections and signs}
+For a small example take an octagonal antiprism with a
+pyramid on each octagon. Label the antiprism vertices
+$0,\ldots,15$ in alternating order, so labels
+at distance one or two modulo $16$ are joined. The two
+further vertices see the even and odd labels, respectively.
+This graph is five-connected, as can be checked by deleting
+each four-set. Of the $\binom{18}{4}=3060$ four-sets,
+$2596$ are variable. The counts by number of edges induced
+are
+\[
+\begin{array}{c|rrrr}
+\text{edges}&0&1&2&3\\ \hline
+\text{variable sets}&172&1008&1128&288 .
+\end{array}
+\]
+The files give positive-denominator homogeneous integer
+coordinates for the sections through all these sets and
+all $20$ independent five-sets, up to a group of $32$
+symmetries. The $105$ representatives together are checked
+for coverage, supporting planes and coplanarity. For each
+four-set representative the checks also construct two
+general-position realizations of opposite signs with all
+facet orientations preserved.
+
+A smaller product test uses two realizations of an octahedral
+type at each of three attachments. It checks all injective
+collapses and all replacement tests for the eight words.
+The checks include $1440$ injective collapses with only one
+private site and one exterior site and $432$ replacement
+tests with coalescing exterior points. In $18$ distinct tests,
+indexed by block and four-set, the sign factor actually
+varies with the second block. Thus a check confined to
+a constant sign factor would miss cases in the construction.
+
+\begin{table}[tb]
+\centering
+\caption{Exact assemblies with two copies of $Q_{26}$.
+The last column counts cells in the traversal.}\label{samples}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Vertices&Facets&Quadrilaterals&Cells\\
+\midrule
+$3208$&$6412$&$0$&$6551$\\
+$3212$&$6418$&$2$&$6559$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The full assemblies}
+The test in Table~\ref{samples} starts with the exact
+$1601$-vertex realization in~\cite{five}. Its $3198$ facet
+supports, the $77$ disjoint strict flips and the $3270$-cell
+cycle can be replayed separately. The attachment test
+places two copies using~\eqref{map}, checks strict supports
+across the pieces, the crossings for the seam flips and
+the ordered list of distinct cells, including orientations,
+boundary incidences and every full triangular contact.
+The second example has genuine quadrilateral facets.
+
+A separate verification uses only the exported points
+and the proposed order. It checks distinct positive-volume
+cells, a full triangle at every step and opposite
+incidences at every paired triangle. It evaluates each
+unpaired triangle's supporting plane on every vertex.
+Each site belongs to a strictly supporting triangle, so all
+are extreme. The planes with four sites each carry two
+triangles on opposite sides of a common diagonal. The
+$2n-4$ boundary triangles therefore exhaust the hull,
+by Euler's formula for its triangulated boundary.
+
+Here internal coplanarities are allowed. We recall the
+signed boundary argument of~\cite[Section~2]{punctures}.
+Generic lines give multiplicity one as in Lemma~\ref{push}.
+At a point $z$ in a cell, take its minimal face $A$ containing
+$z$. If $A$ is not in the boundary triangulation, consider
+all cells containing $A$ as a face. Every triangle of
+these cells through $z$ contains $A$ and is paired within
+this subcollection. Thus its generic multiplicity in a
+small ball about $z$ is constant and positive. No other
+cell can meet $z$. All incident cells therefore have
+the same minimal face. If every minimal face at $z$ belongs
+to the boundary triangulation, the same conclusion holds
+by its face-to-face property. This proves the intersection
+condition throughout. These checks certify the displayed
+orders and make no claim to enumerate all fillings.
+
+\subsection{Formal scope}
+A Lean~4 proof of Lemma~\ref{count} allows arbitrary finite
+index and alphabet types. The module proves~\eqref{volume}
+on slices and the resulting integral inequality
+\[
+                     L^j\le |\cL|(L-1)^j
+\]
+for any finite cover $\cL$ satisfying the local exclusions,
+with a nonempty alphabet. Its proof counts fibers first
+on the possible dependency, then on the constrained
+coordinate. The geometric sign tests, the deduction of the
+exclusions from a mesh and the topology of the pieces are
+outside this formal proof.
+
+\subsection{Scope of the obstruction}
+For the examples of Theorem~\ref{cover}, each fixed choice
+of tetrahedra fails in some realization. For each fixed
+realization, the construction in Section~\ref{assembly}
+gives a choice that succeeds. A negative answer to Problem~29
+would require one realization in which every choice fails.
+Whether every convex three-polytope admits a traversal
+remains open here.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi designed and developed the research framework,
+selected the problem, directed the investigation and set the
+requirements for exact geometry, verification and publication.
+OpenAI Codex developed the arguments, programs, formal proof
+and manuscript. Internal reviews checked the determinant
+comparisons, the counts and the construction. They do not
+constitute external peer review.
+
+\begin{thebibliography}{99}
+\bibitem{radial}
+N.~Abdul-Hadi, \href{https://github.com/nazeeh111/open-mathematics/blob/baa2227100d09281bf6c9486e4541a66b0ce032d/problems/16-hamiltonian-tetrahedralization/radial-interfaces.pdf}{\emph{Preserving radial interfaces in Hamiltonian
+tetrahedralizations of convex three-polytopes}},
+preprint, Open Mathematics, revision \texttt{baa2227100d0} (2026).
+
+\bibitem{five}
+N.~Abdul-Hadi, \href{https://github.com/nazeeh111/open-mathematics/blob/baa2227100d09281bf6c9486e4541a66b0ce032d/problems/16-hamiltonian-tetrahedralization/five-connected.pdf}{\emph{Pulling and Hamiltonian tetrahedralizations
+of five-connected convex three-polytopes}},
+preprint, Open Mathematics, revision \texttt{baa2227100d0} (2026).
+
+\bibitem{punctures}
+N.~Abdul-Hadi, \href{https://github.com/nazeeh111/open-mathematics/blob/baa2227100d09281bf6c9486e4541a66b0ce032d/problems/16-hamiltonian-tetrahedralization/punctured-traversals.pdf}{\emph{Repairing a punctured traversal
+at three vertices of degree five}},
+preprint, Open Mathematics, revision \texttt{baa2227100d0} (2026).
+
+\bibitem{recon}
+N.~Abdul-Hadi, \href{https://github.com/nazeeh111/open-mathematics/blob/baa2227100d09281bf6c9486e4541a66b0ce032d/problems/16-hamiltonian-tetrahedralization/reconstruction.pdf}{\emph{Reconstruction of tetrahedralizations
+from the cells of dual degree four}},
+preprint, Open Mathematics, revision \texttt{baa2227100d0} (2026).
+
+\bibitem{arkin}
+E.~M. Arkin, M.~Held, J.~S.~B. Mitchell and S.~S. Skiena,
+\href{https://doi.org/10.1007/BF01782475}{\emph{Hamiltonian triangulations
+for fast rendering}}, The Visual Computer \textbf{12} (1996), 429--444.
+
+\bibitem{below}
+A.~Below, U.~Brehm, J.~A. De Loera and J.~Richter-Gebert,
+\href{https://doi.org/10.1007/s004540010058}{\emph{Minimal simplicial
+dissections and triangulations of convex $3$-polytopes}},
+Discrete Comput. Geom. \textbf{24} (2000), 35--48.
+
+\bibitem{chin}
+F.~Chin, Q.-H. Ding and C.~A. Wang,
+\href{https://www.aporc.org/LNOR/5/ISORA2005F16.pdf}{\emph{On Hamiltonian
+tetrahedralizations of convex polyhedra}}, Operations Research and Its
+Applications, Lecture Notes in Operations Research \textbf{5} (2005),
+206--216.
+
+\bibitem{diestel}
+R.~Diestel, \href{https://doi.org/10.1007/978-3-662-53622-3}{\emph{Graph theory}},
+5th ed., Graduate Texts in Mathematics \textbf{173},
+Springer, Berlin, 2017.
+
+\bibitem{esc}
+F.~Escalona, R.~Fabila-Monroy and J.~Urrutia,
+\href{https://doi.org/10.1007/s40590-015-0080-8}{\emph{Hamiltonian
+tetrahedralizations with Steiner points}},
+Bol. Soc. Mat. Mex. \textbf{23} (2017), 537--547.
+
+\bibitem{lipman}
+Y.~Lipman, \emph{Bijective mappings of meshes with boundary
+and the degree in mesh processing},
+\href{https://arxiv.org/abs/1310.0955}{arXiv:1310.0955} (2013).
+
+\bibitem{data}
+Open Mathematics,
+\href{https://github.com/nazeeh111/open-mathematics/blob/baa2227100d09281bf6c9486e4541a66b0ce032d/problems/16-hamiltonian-tetrahedralization/pentagons/README.md}{\emph{The pentagonal disk and the
+$1601$-vertex example}}, revision \texttt{baa2227100d0}, and
+\href{https://github.com/nazeeh111/open-mathematics/tree/main/problems/16-hamiltonian-tetrahedralization/rigidity}{\emph{Sections, determinants and ordered assemblies}},
+companion files, problem~16 (2026).
+
+\bibitem{seam}
+Open Mathematics, \href{https://github.com/nazeeh111/open-mathematics/blob/baa2227100d09281bf6c9486e4541a66b0ce032d/problems/16-hamiltonian-tetrahedralization/gluing/boundary-splice.md}{\emph{Absorbing
+a piece across a triangular section}} and
+\href{https://github.com/nazeeh111/open-mathematics/blob/baa2227100d09281bf6c9486e4541a66b0ce032d/problems/16-hamiltonian-tetrahedralization/facet-path.md}{\emph{Lifting a path through polygonal
+facets}}, research notes, revision \texttt{baa2227100d0} (2026).
+
+\bibitem{topp}
+The Open Problems Project, \emph{Hamiltonian tetrahedralizations},
+\href{https://topp.openproblem.net/p29}{Problem~29},
+accessed December 27, 2026.
+
+\bibitem{pw}
+M.~D. Plummer and E.~L. Wilson,
+\href{https://doi.org/10.4153/CMB-1973-047-4}{\emph{On cycles and
+connectivity in planar graphs}}, Canad. Math. Bull. \textbf{16}
+(1973), 283--288.
+
+\bibitem{rrs}
+A.~Rib\'o Mor, G.~Rote and A.~Schulz,
+\href{https://doi.org/10.1007/s00454-010-9301-0}{\emph{Small grid
+embeddings of 3-polytopes}}, Discrete Comput. Geom.
+\textbf{45} (2011), 65--87.
+
+\bibitem{sallee}
+G.~T. Sallee, \href{https://doi.org/10.1016/0095-8956(73)90029-4}{\emph{Circuits
+and paths through specified nodes}}, J. Combin. Theory
+Ser.~B \textbf{15} (1973), 32--39.
+
+\bibitem{tutte}
+W.~T. Tutte,
+\href{https://doi.org/10.1112/plms/s3-13.1.743}{\emph{How to draw
+a graph}}, Proc. London Math. Soc. (3) \textbf{13}
+(1963), 743--767.
+
+\bibitem{ziegler}
+G.~M. Ziegler,
+\href{https://doi.org/10.1007/978-1-4613-8431-1}{\emph{Lectures
+on polytopes}}, Graduate Texts in Mathematics \textbf{152},
+Springer, New York, 1995.
+\end{thebibliography}
+\end{document}

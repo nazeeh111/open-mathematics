@@ -1,5 +1,19 @@
 # Cone duals and the moment-curve subfamily
 
+## Realization covers
+
+[Paper](../realization-covers.pdf) · [Reproduction](../rigidity/README.md) · [RealizationCover](geometry/RealizationCover.lean) · [Independent import](geometry/RealizationCoverCheck.lean)
+
+Suppose a family of sets covers all words of length $m$ over an alphabet of size $L$. Within each set and at each position, knowing the letter in at most one other position rules out some letter here. The other position may depend on the set and on the position being tested. If $L$ is positive and $2j\le m+1$, then the number $N$ of sets satisfies $L^j\le N(L-1)^j$. The largest allowed exponent is $\lceil m/2\rceil$.
+
+`RealizationCover.Restricted` expresses that local condition. `slice_bound` proves the counting lemma for sets of words fixed off a finite set of positions. `cover_bound` proves the displayed inequality for arbitrary finite types of positions, letters and covering sets. The import test checks a two-letter parity cover, rejects the unrestricted set of words and applies the bound to a single position. From `lean/geometry` run
+
+```sh
+lake build RealizationCover RealizationCoverCheck
+```
+
+Both modules were also checked directly with Lean 4.19.0 and the Mathlib revision in [lakefile.toml](geometry/lakefile.toml), treating warnings as errors. The printed axioms are `propext`, `Classical.choice` and `Quot.sound`. The reduction of a mesh to the local restrictions, the geometry, the decision-tree corollary and unrestricted TOPP 29 are outside this Lean proof.
+
 ## Radial interfaces
 
 [Paper](../radial-interfaces.pdf) · [Reproduction and inputs](../interfaces/README.md#lean-and-paper) · [InterfaceDisk](InterfaceDisk.lean) · [Independent import](InterfaceDiskCheck.lean)

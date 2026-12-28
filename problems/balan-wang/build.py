@@ -21,6 +21,9 @@ EPOCH=1797724800
 LEAN=['lean/*.lean','lean/README.md','lean/lean-toolchain','lean/lakefile.toml',
       'lean/lake-manifest.json','lean/replay.json']
 AUXILIARY={
+    'symmetry': ['symmetry/*.py','symmetry/*.cpp','symmetry/*.lean','symmetry/README.md',
+                 'symmetry/orders/*.json','symmetry/arrays/*.json','elliptic/rate.py',
+                 'elliptic/finite.py','certificates/cyclic/*.json','requirements.txt',*LEAN],
     'paper': ['design/strip.py'],
     'lines': ['lines/*.py','lines/README.md','lines/examples/*.json',*LEAN],
     'orbits': ['orbits/*.py','orbits/*.md','orbits/*.csv','orbits/unit/*.json',

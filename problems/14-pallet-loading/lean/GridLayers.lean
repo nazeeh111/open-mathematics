@@ -109,28 +109,29 @@ theorem Layer.ordered (t : Layer a n w R L) :
     rw [Ordered,Ordered]
     exact ⟨⟨l,rr.inc r⟩,r.trans l,ll⟩
 
-theorem verticalAux (p : Front W a b f c) (room : w ≤ W)
+/-- Allow a whole stack of vertical tiles in one position of the layer. -/
+theorem verticalBlockAux {U : ℕ} (multiple : b ∣ U) (p : Front W a b f c) (room : w ≤ W)
     (low : ∀ i, i < w → f i = sky n v d R i)
-    (top : ∀ i, i < w → g i = sky n (v+b) d L i)
+    (top : ∀ i, i < w → g i = sky n (v+U) d L i)
     (rest : ∀ i, w ≤ i → i < W → f i = g i)
-    (side : b = d+1) (ok : Layer a n w R L) :
+    (side : U = d+1) (ok : Layer a n w R L) :
     Front W a b g (c+waste n R L) := by
   induction n generalizing w f c v R L with
   | zero =>
-    have r : Raise W f g 0 w v b := by
+    have r : Raise W f g 0 w v U := by
       refine ⟨by omega,room,?_,?_⟩
       · intro i _ _ hi
         exact ⟨low i hi,top i hi⟩
       · intro i hi u
         exact (rest i (by omega) hi).symm
     simp only [waste,range_zero,sum_empty,add_zero]
-    exact p.grid r (Or.inl ⟨by rw [Nat.sub_zero];exact ok,dvd_refl _⟩)
+    exact p.grid r (Or.inl ⟨by rw [Nat.sub_zero];exact ok,multiple⟩)
   | succ n ih =>
     rw [Layer] at ok
     obtain ⟨r,l,dv,t⟩ := ok
     let f₁ (i : ℕ) := if i < R 0 then f i else g i
     let f₂ (i : ℕ) := if i < L 0 then f i else g i
-    have rise : Raise W f f₁ (R 0) w v b := by
+    have rise : Raise W f f₁ (R 0) w v U := by
       refine ⟨r,room,?_,?_⟩
       · intro i _ lo hi
         simp only [f₁,if_neg (not_lt.mpr lo),low i hi,top i hi,sky,
@@ -151,7 +152,7 @@ theorem verticalAux (p : Front W a b f c) (room : w ≤ W)
         rcases u with h|h
         · simp only [f₁,f₂,if_pos h,if_pos (h.trans_le l)]
         simp only [f₁,f₂,if_neg (not_lt.mpr h),if_neg (not_lt.mpr (l.trans h))]
-    have nxt := (p.grid rise (Or.inl ⟨dv,dvd_refl _⟩)).gap hole
+    have nxt := (p.grid rise (Or.inl ⟨dv,multiple⟩)).gap hole
     have z : c+waste (n+1) R L = c+(R 0-L 0)+waste n (tail R) (tail L) := by
       simp only [waste,sum_range_succ',tail]
       omega
@@ -162,16 +163,22 @@ theorem verticalAux (p : Front W a b f c) (room : w ≤ W)
       simp only [sky,if_pos (hi.trans_le l)]
     · intro i hi
       rw [top i (hi.trans_le (l.trans r))]
-      simp only [sky,if_pos hi,show v+b+d=v+d+b by omega]
+      simp only [sky,if_pos hi,show v+U+d=v+d+U by omega]
     · intro i hi _
       simp only [f₂,if_neg (not_lt.mpr hi)]
+
+theorem verticalBlock {U : ℕ} (p : Front W a b (sky n v d R) c)
+    (multiple : b ∣ U) (side : U = d+1) (ok : Layer a n W R L) :
+    Front W a b (sky n (v+U) d L) (c+waste n R L) :=
+  verticalBlockAux multiple p (le_refl W) (by intros; rfl) (by intros; rfl)
+    (by intros; omega) side ok
 
 theorem vertical (p : Front W a b (sky n v d R) c)
     (side : b = d+1) (ok : Layer a n W R L) :
     Front W a b (sky n (v+b) d L) (c+waste n R L) :=
-  verticalAux p (le_refl W) (by intros; rfl) (by intros; rfl)
-    (by intros; omega) side ok
+  verticalBlock p (dvd_refl _) side ok
 
 #print axioms horizontal
+#print axioms verticalBlock
 #print axioms vertical
 end PalletLoading.Staggered

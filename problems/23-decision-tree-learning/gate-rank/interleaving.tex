@@ -1,0 +1,948 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage[expansion=false]{microtype}
+\hypersetup{pdftitle={Learning monotone decision trees from frequent pair interactions},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Nonadaptive membership queries and proper learning under the uniform distribution},
+ pdfkeywords={Decision trees, monotone functions, vertex integrity, direct products, approximation}}
+\setlength{\textwidth}{34pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\cl}[1]{\lceil #1\rceil}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\vi}{\operatorname{vi}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\AND}{\mathsf{AND}}
+\newcommand{\OR}{\mathsf{OR}}
+\newcommand{\Ind}{\mathbf{1}}
+\newcommand{\Ex}{\mathbb E}
+\newcommand{\ax}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\title[Learning from frequent interactions]{Learning monotone decision trees\\from frequent pair interactions}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 68Q17, 68W25}
+\keywords{Proper learning, monotone functions, membership queries, decision trees}
+
+\begin{document}
+\begin{abstract}
+Fix all bits except a pair at random. Join the pair if the
+remaining function is AND with at least a specified probability.
+Make a second graph for OR. For an increasing function on $n$ bits
+with an $s$-leaf decision tree, we give a deterministic proper
+learner with time $2^{O(q)}\poly(n,s,1/\eps)$ and uniform error
+at most $\eps$. Here $q$ is the smaller vertex integrity of the
+two graphs at an inverse-polynomial threshold. The membership
+queries are nonadaptive and polynomially many independently of $q$.
+
+The proof has two main steps. Few AND interactions between
+blocks imply that the zero set is close to a Cartesian product.
+A product description need not give a small ordinary tree by
+direct expansion. We show how to write such an approximation
+when the function is close enough to one with a small tree.
+The construction compares interleaved tests with independent
+local searches at different time limits. The general monotone
+learning problem remains open.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Suppose that the unknown rule is the OR of tests on separate
+groups of bits. It is easy to write a short program if each
+group is small. Writing an ordinary decision tree can be much
+more expensive. For instance, an AND on three bits has three
+ways to end with a zero in its natural tree. If each zero must
+lead to a copy of the next test, ten such groups produce
+$3^{10}$ zero leaves.
+
+There is a useful promise in the problem of Blanc, Lange, Qiao
+and Tan \cite[Section~4]{blqt}. Somewhere there is a small
+tree for the unknown function. We show how to use this promise
+even if our description by separate groups is only approximate.
+The learner need never see the small tree. The analysis uses
+it to bound the probability of long paths in a different tree
+we can actually construct.
+
+\subsection{The learning guarantee}
+An ordinary tree tests one input bit at each internal vertex.
+A leaf gives a Boolean answer. All occurrences count, including
+identical copies. For two functions on the same cube write
+$\dist(f,h)=\Pr[f(x)\ne h(x)]$ for uniform $x$.
+All logarithms are binary except $\ln$.
+
+For a coordinatewise increasing $f\colon\bits^n\to\bits$ let
+$\alpha_{ij}(f)$ be the probability that the restriction to
+bits $i,j$ is exactly AND when the other bits are uniform.
+Define $\beta_{ij}(f)$ by replacing AND by OR. For threshold
+$\tau>0$, let $G_\wedge(\tau)$ and $G_\vee(\tau)$ have all
+$n$ vertices and edges with $\alpha_{ij}\ge\tau$ and
+$\beta_{ij}\ge\tau$, respectively. For a graph $G$ let
+\[
+ \vi(G)=\min_{X\subseteq V(G)}\bigl(|X|+L(G-X)\bigr),
+\]
+where $L$ denotes the largest component order, zero for the
+empty graph. This measures the cost of singling out some bits
+so as to leave small groups. Write
+\[
+        q_\tau=\min\{\vi(G_\wedge(\tau)),\vi(G_\vee(\tau))\}.
+\]
+
+Here and throughout $n,s$ are positive integers and
+$0<\eps<1$. It suffices to give the learner the integer
+$b=\cl{\log(100n/\eps)}$ as accuracy input. Define
+\begin{equation}\label{eq:scales}
+   U=100n\,2^{-b},\qquad
+   \rho=2^{-16b},\qquad
+   \eta=\frac{\rho}{128n},\qquad
+   \tau=\frac{\rho^4}{2^{18}n^3}.
+\end{equation}
+Thus $\eps/2<U\le\eps$. The powers give room in the
+estimates below. They are large even on moderate instances.
+
+\begin{theorem}\label{thm:main}
+Given $n,s,b$ and membership access to an increasing Boolean
+$f$ with an exact ordinary tree of at most $s$ leaves,
+a deterministic learner writes an ordinary tree of uniform
+error at most $\eps$ in time
+\[
+                2^{O(q_\tau)}\poly(n,s,1/\eps).
+\]
+It uses $\poly(n,s,1/\eps)$ membership queries fixed before
+seeing any label. It requires neither graph nor an estimate
+of $q_\tau$. Its answer need not be increasing.
+\end{theorem}
+
+In particular the total time is polynomial for
+$q_\tau=O(\log(2ns/\eps))$. This is a condition on the target.
+The algorithm uses only the more favorable of the two graphs.
+The example in Section~\ref{sec:limits} shows that both can
+have large cliques even when the tree size is polynomial.
+
+\subsection{Where the proof uses monotonicity}
+Passing to the dual $f^*(x)=1-f(1-x)$ swaps AND and OR.
+We work in the orientation that yields the decomposition.
+After fixing the singled-out bits we use a cut inequality twice
+to prove that the remaining negative set is close to a product
+when the AND weight between different blocks is small.
+This step needs monotonicity. The next step, converting a
+nearby product into a tree, works for arbitrary block functions.
+Its only comparison hypothesis is closeness to a small tree.
+
+\subsection{Relation to earlier work}
+Blanc et al.~\cite{almost} obtain an almost-polynomial-time
+proper learner. In the monotone case their method works with
+random examples. Fourier learning \cite{km} can predict using
+a polynomial-size description. Here we use the Fourier norm
+bound and the small-bias construction of \cite{aghp} to
+recover tables of conditional means on scopes chosen after
+the queries. We still have to build the tree itself.
+
+With \emph{all} pairs of positive interaction probability,
+the graphs encode the minimal positive and negative certificates.
+The exact learner in \cite[Theorem~6.1]{vi} discovers prime
+lists and uses a product formula for the minimum number of
+zero leaves. Ignoring weak interactions changes that argument.
+The product we recover may have many more zero leaves than
+the target tree can afford. We replace the exact comparison
+by a tail bound on how many probes are needed to accept
+local evidence of a zero. We use the increasing-event
+comparison of Drucker \cite[Lemma~6.1]{drucker}, in its
+one-coordinate form. The use of different stopping budgets,
+the simultaneous moment bound and the conversion into an
+ordinary tree are detailed below.
+
+\section{Turning a product into a tree}\label{sec:compiler}
+
+We begin with the step that controls the output size.
+There may be fewer than $n$ bits in the current problem.
+Partition them into nonempty blocks of sizes $m_i\le w$.
+We are given the truth tables of arbitrary Boolean functions
+$g_i$ on the respective blocks. Write
+\[
+     g=\OR_i g_i,\qquad B_i=\{g_i=0\},\qquad B=\prod_i B_i .
+\]
+The empty OR is zero. A comparison with an unknown function
+will be used only for the error bound.
+
+\begin{theorem}\label{thm:compiler}
+Using only the tables and $n,s,b$, we can deterministically
+construct a tree of depth at most $2049D$ in time
+$\poly(n,s,2^w,1/\eps)$, where
+\[
+                D=\max\{w,\cl{\log s}+16b\}.
+\]
+If $f$ on these bits has an ordinary tree of size at most $s$
+and $\dist(f,g)\le\rho$, the output has error at most
+$\eps/4$ against $f$. Neither $f$ nor a tree for $f$ is
+needed by the construction.
+\end{theorem}
+
+If $\Pr(B)<U/8$, use constant one. The error against $f$
+is at most $U/8+\rho<\eps/4$. Henceforth condition on $B$
+when studying costs. This leaves the blocks independent,
+each uniform on its $B_i$. We always specify when uniform
+probabilities on the \emph{original} cube are used instead.
+Set
+\[
+              \zeta=2^{-3b},\qquad \delta=2^{-5b}.
+\]
+Call a local transcript \emph{safe} if the probability of
+$g_i=1$ given those answers under the original uniform block
+law is at most $\zeta$. Safety depends only on answers in
+that block. On a negative block input, reading all its bits
+always reaches safety.
+
+\subsection{What a short comparison forces}
+
+Fix any exact tree for $f$ with at most $s$ leaves and
+eliminate repeated probes along paths. Stop its run after
+$D$ tests if it has yet to terminate. When the input is
+uniform conditional on $B$, with probability at least
+$1-\delta$ it reaches a zero leaf within the budget and
+the final transcript in every block is safe.
+Indeed, measured on the original cube, the probability
+of needing more than $D$ tests is at most $s2^{-D}\le\rho$
+by the leaf bound. The event $B\cap\{f=1\}$ costs at most
+$\rho$. Finally, on any zero leaf with an unsafe transcript
+in some block, $g=1$ on more than a $\zeta$ fraction of
+that leaf. This holds because a leaf is a subcube. All such
+leaves together cost at most $\rho/\zeta$. Dividing by
+$\Pr(B)$ gives the bound
+\begin{equation}\label{eq:good}
+         \frac{8}{U}(2\rho+\rho/\zeta)<\delta .
+\end{equation}
+Call this event of timely safe termination the good event.
+We work on the whole conditional distribution on $B$, before
+any conditioning on the good event.
+
+For $0\le t\le m_i$, let $F_i(t)$ be the minimum probability
+of failing to reach safety within $t$ local probes on a
+uniform input from $B_i$. Write $H_i$ for the least expected
+number of probes to reach safety on this distribution.
+These quantities have small finite dynamic programs.
+On a subcube of a block, count the negative completions.
+If none exist, stop and return one. If safe, stop and
+return zero. On any remaining state with budget zero,
+report a miss. A test uses a fresh bit. For the bounded
+program minimize the sum of the two child miss counts.
+For the expected program minimize the sum of the two child
+total costs plus the current number of negatives. Counts
+are over negative inputs, so the two objective values at
+the root are $|B_i|F_i(t)$ and $|B_i|H_i$, respectively.
+In the bounded program the child budgets decrease by one.
+There are at most $(m_i+2)3^{m_i}$ states, with integers
+of $O(m_i+1)$ bits.
+
+\begin{lemma}\label{lem:tail}
+For any choices $0\le t_i<m_i$, let $Y_i$ be independent
+variables taking value $t_i+1$ with probability $F_i(t_i)$
+and zero otherwise. Then
+\[
+        \Pr\Big[\sum_i Y_i>D\Big]\le\delta,\qquad
+        \sum_i H_i\le D+n\delta .
+\]
+\end{lemma}
+
+\begin{proof}
+In the comparison run record a local success the first
+time a block reaches safety by its budget $t_i$. This
+includes safety before any tests. A success stands even
+if further observations make the longer transcript unsafe.
+Record failure at expiration without success, or at global
+termination if a block is still unfinished.
+
+For completeness we give the increasing-event argument,
+a form of Drucker's gambling lemma \cite[Lemma~6.1]{drucker}.
+At each prefix put $p_i=0$ for a recorded success, $p_i=1$
+for a failure, and otherwise take the optimum probability
+of missing with the remaining local budget and the current
+pins. Each transcript in the comparison specifies a rectangle
+in $\prod_i B_i$. Hence, conditional on the whole transcript,
+each active block has its own conditional law. Testing a
+bit in one active block changes only its $p_i$. By the
+minimization defining this value, the average new $p_i$ is
+at least the old one. Probes outside active blocks leave
+all parameters unchanged.
+
+For any increasing event on the failure indicators, evaluate
+its probability under \emph{independent} indicators with the
+current parameters. Holding the others fixed, this expression
+is affine and nondecreasing in $p_i$ by conditioning on the
+$i$th indicator. Its conditional expectation cannot decrease.
+Declaring unfinished blocks failures at the end can only
+increase it. Thus the probability of the actual failure
+event is at least its initial independent value.
+
+Charge $t_i+1$ for each failed block. On the good event,
+every failed block used at least this many probes. Otherwise
+its safe final transcript would have been counted as a
+success. So total charge exceeds $D$ only outside the good
+event. Apply the comparison to this increasing event to get
+the first assertion.
+
+For the other assertion let $N_i$ count probes to block $i$
+in the stopped comparison run. A local policy can simulate
+the other blocks on independent random inputs from their
+$B_j$, stopping at first local safety. If the comparison
+ends before this happens, finish the local input by reading
+its remaining bits. The expected cost is at most
+$\Ex N_i+m_i\delta$ by \eqref{eq:good}. Fixing the simulated
+inputs gives deterministic policies, so their average cost
+is at least $H_i$. Sum over $i$ and use $\sum_i N_i\le D$.
+\end{proof}
+
+\subsection{One bound for all local time limits}
+
+The two conclusions of Lemma~\ref{lem:tail} serve different
+purposes. Expected cost controls many cheap probes. A family
+of time limits will control rare expensive blocks. Write
+$\lambda=b/D$, $r=2^\lambda$ and
+\[
+          A_i=\max_{0\le t<m_i} F_i(t)(r^{t+1}-1).
+\]
+
+\begin{lemma}\label{lem:moment}
+We have $\prod_i(1+A_i)\le 2^{b+1}$.
+\end{lemma}
+
+\begin{proof}
+For any vector of time limits let $M=\Ex r^{\sum_iY_i}$.
+In a fixed order, consider the first prefix whose sum
+exceeds $D$. Its sum is at most $2D$, since a single
+summand is at most $w\le D$. The remaining variables are
+independent of this first crossing, in the sense that
+the event of first crossing at position $j$ depends only
+on the first $j$ variables. Each suffix has moment at most
+$M$ since all factors are at least one. Splitting by the
+first crossing and using Lemma~\ref{lem:tail} gives
+\[
+              M\le r^D+\delta r^{2D}M .
+\]
+Here $\delta r^{2D}=2^{-3b}\le1/2$. Hence $M\le2^{b+1}$.
+Independence makes $M$ the product of the factors
+$1+F_i(t_i)(r^{t_i+1}-1)$. We may choose a maximizing
+time limit for each block in the same vector.
+\end{proof}
+
+\subsection{Running the local programs}
+
+In each block first check the empty transcript for safety
+or forced positivity. At each power of two $t=1,2,4,\ldots$
+strictly below $m_i$, do the following in order.
+\begin{enumerate}
+\item Start the expected-cost program at its root and give it
+$t$ probes. Stop the block if this program reaches a terminal
+by that time.
+\item Start the program optimized for time limit $t$ at its
+root. Stop the block at a safe zero or forced one. A miss
+just leads to the next round.
+\end{enumerate}
+If no program has settled the block, read the remaining
+bits and give its exact answer. Starting each program at
+its root is important. Each uses only the answers it would
+see on its own. An earlier answer is replayed if the same
+question occurs again. Only fresh probes create vertices
+in the final tree.
+
+On the conditional distribution on $B$, let $X_i$ count
+the fresh probes used to settle block $i$ if run to completion
+in isolation. These variables are independent. If $C_i$
+is the number of probes of the expected-cost program alone
+on the same negative word, then
+\begin{equation}\label{eq:double}
+                    X_i\le 8C_i .
+\end{equation}
+For $C_i=0$ the initial check settles the block. If a power
+$t<m_i$ first covers $C_i>0$, both programs through that
+power cost less than $4t\le8C_i$. If no power does, the
+last power $t<m_i$ has $t<C_i$ and $m_i\le2t$, so all
+rounds and the scan cost less than $6C_i$. For $m_i=1$
+the final scan suffices.
+
+Suppose a negative input ends in the round after power $t$,
+including a possible final scan. The cost through that round
+is at most $8t$, and the probability of \emph{reaching} it
+is at most $F_i(t)$. Indeed the preceding program optimized
+for $t$ must have missed on this very word. Independence of
+successive runs on the same word is neither assumed nor needed.
+
+\begin{lemma}\label{lem:program}
+Conditional on $B$,
+$\Pr[\sum_i X_i\ge2048D]\le2^{-32b}$.
+\end{lemma}
+
+\begin{proof}
+Let $a=r^{1/32}$. For $X_i\le8/\lambda$,
+$a^{X_i}-1\le\lambda X_i$ by the chord bound
+$2^z-1\le z$ on $[0,1]$. These lengths contribute at most
+$8\lambda H_i$ to $\Ex(a^{X_i}-1)$ by \eqref{eq:double}.
+
+Any larger cost must have a preceding power $t$ with
+$\lambda t>1$. The total contribution from such costs is
+at most
+\begin{align*}
+ \sum_{\substack{t\text{ a power of two}\\
+                  t<m_i,\ \lambda t>1}}
+          F_i(t)\,2^{\lambda t/4}
+ &\le 2A_i\sum_{\substack{t\text{ a power of two}\\
+                          \lambda t>1}}2^{-3\lambda t/4}
+ \ \le\ 4A_i .
+\end{align*}
+Here $2^{\lambda(t+1)}-1\ge 2^{\lambda t}/2$ in the
+range being summed. Successive values of $\lambda t$
+double starting above one, so the last sum is bounded by
+$\sum_{j\ge1}2^{-3j/4}<2$.
+
+Using independence, $1+x\le e^x$ and $1+4y\le(1+y)^4$
+for $x,y\ge0$ gives
+\begin{align*}
+    \Ex a^{\sum_i X_i}
+    &\le \exp\left(8\lambda\sum_i H_i\right)
+                \prod_i(1+A_i)^4\\
+    &\le \exp\bigl(8\lambda(D+n\delta)\bigr)\,2^{4(b+1)}
+       \le 2^{32b}.
+\end{align*}
+The second line uses Lemmas~\ref{lem:tail} and~\ref{lem:moment},
+$n\delta\le1$ and $D\ge16b$. Markov's inequality at
+$a^{2048D}=2^{64b}$ proves the result.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:compiler}]
+Evaluate the blocks in any fixed order, stopping at the first
+positive answer and returning zero if all tests give zero.
+Stop also if another probe would take the number of fresh
+tests above $2049D$. In this case use an arbitrary label.
+Keep ordinary answers whenever the procedure has already
+finished, including at full dimension.
+
+Under the original uniform law each standalone local
+program has probability at most $\zeta$ of reporting a
+safe zero on a positive input. This follows by summing
+over its disjoint safe leaves. An erroneous local answer
+during the computation implies the same error in a standalone
+run, even when the choice to run it depends on previous
+answers. There are fewer than $8n$ runs to include in this
+union bound, counting all blocks and possible rounds.
+Forced positive answers and exact scans are always correct.
+
+On $B$, Lemma~\ref{lem:program} controls the cost. Otherwise
+partition inputs by the index of the first truly positive
+block. Conditional on any such index of positive probability,
+the preceding inputs have the law of the corresponding
+prefix under $B$. Their cost has tail bounded by the same
+lemma, as costs are nonnegative. The first positive block
+uses at most $w\le D$ fresh probes. Unless a local error
+has occurred the procedure stops by then. These are disjoint
+cases of a partition, so averaging costs no factor for
+the number of blocks.
+
+Including the comparison error, the total error is at most
+\[
+             8n\zeta+2^{-32b}+\rho\le\eps/4 .
+\]
+To write the tree, simulate the procedure at the current
+partial assignment until it returns a label or requests a
+fresh bit. In the latter case allocate a vertex and run both
+continuations, making a fresh copy even if the same state
+occurs elsewhere. One may replay the entire computation at
+each vertex. There are at most $2^{2049D}$ leaf occurrences
+and strictly fewer internal vertices. This count, the finite
+local tables and the work of replay are polynomial in the
+claimed parameters.
+\end{proof}
+
+\section{When negative inputs nearly form a product}\label{sec:product}
+
+Write $\mu$ for ambient uniform measure in the cube under
+consideration. A down-set contains all coordinatewise
+smaller words along with each word it contains. We first
+give the precise cut inequality we need. For background
+on expansion of monotone subsets of the cube see
+Ding and Mossel \cite{dm}, Fei and Ferreira Pinto Jr.\
+\cite{fp}, and the proof by coordinate induction of
+Chang, Sun and Yu \cite{csy}. We use just a two-color
+argument, which we include to fix constants.
+
+\begin{lemma}\label{lem:cut}
+Let $P,Q$ partition a down-set into two colors.
+For each coordinate $j$ let $e_j$ be the probability,
+over uniform choices of the other coordinates, that one
+endpoint of the resulting edge is in $P$ and the other
+in $Q$. Then
+\[
+                  4\mu(P)\mu(Q)\le\sum_j e_j .
+\]
+\end{lemma}
+
+\begin{proof}
+Induct on dimension, starting with a point. Split on the
+last bit and write $p_i,q_i$ for the two color densities
+within layer $i=0,1$. The left side equals
+\[
+          2(p_0q_0+p_1q_1)-(p_0-p_1)(q_0-q_1).
+\]
+The earlier directions pay the first term by induction.
+If the subtracted product is negative, one color grows
+from layer zero to layer one. Every newly gained point has
+a lower copy in the other color by downward closure. Thus the
+last direction pays at least the growth. The other absolute
+difference is at most one.
+\end{proof}
+
+Fix a partition into blocks $I_1,\ldots,I_m$. Here $m\le n$.
+On this cube let $D_0=\{f=0\}$ and put
+\[
+    u_i(z)=\Pr[D_0\mid x_{I_i}=z],\qquad
+    W=\sum_{\{j,k\}\text{ in different blocks}}\alpha_{jk}(f).
+\]
+These definitions will also be used on restricted cubes.
+
+\begin{lemma}\label{lem:product}
+Suppose $S_i'$ are down-sets on the blocks, satisfying
+\[
+       \{u_i\ge2\eta\}\subseteq S_i'\subseteq\{u_i\ge\eta/2\},
+       \qquad B'=\prod_i S_i'.
+\]
+Then
+\[
+    \mu(D_0\setminus B')\le 2n\eta,\qquad
+    4\mu(D_0\cap B')\mu(B'\setminus D_0)\le W/\eta .
+\]
+\end{lemma}
+
+\begin{proof}
+The first inequality follows by summing the missing negative
+mass outside $S_i'$ over blocks. For the second apply
+Lemma~\ref{lem:cut} to $B'$ partitioned by $D_0$.
+
+To estimate the cut in direction $j\in I_i$, fix all other
+bits of $I_i$. Both endpoints in this block must lie in
+$S_i'$ to contribute. Under this condition let $L,H$ be the
+two sections of $D_0$ on the other blocks, at bit $j$ equal
+to zero and one respectively. Then $H\subseteq L$ and
+$\mu(H)\ge\eta/2$ in the remaining cube. The probability of
+crossing the cut inside $B'$ is at most $\mu(L\setminus H)$.
+Apply Lemma~\ref{lem:cut} again, this time to the down-set
+$L$ split into $H$ and $L\setminus H$. A crossing along
+$k\notin I_i$ has both endpoints in $L$ and just the lower
+endpoint in $H$. In other words, the table on $j,k$ is
+\[
+       \begin{array}{c|cc}
+       & k=0& k=1\\ \hline
+       j=0&0&0\\
+       j=1&0&1
+       \end{array}
+\]
+for $f$. This is exactly an AND witness. Consequently
+\[
+        2\eta\,\mu(L\setminus H)
+           \le \sum_{k\notin I_i}
+                  \Pr[\AND_{jk}\mid\text{the fixed block bits}].
+\]
+When either endpoint in the block is outside $S_i'$ the
+original cut contribution is zero. Average over the fixed
+bits and sum over $j$. Each pair across blocks occurs twice.
+This proves the second bound.
+\end{proof}
+
+\section{Fixed queries for a changing choice of blocks}\label{sec:fourier}
+
+The learner needs estimates for blocks it has yet to discover.
+A single multiset of inputs suffices. We recall the elementary
+Fourier facts to specify the query and precision bounds.
+
+For $S\subseteq[n]$ put $\chi_S(x)=(-1)^{\sum_{j\in S} x_j}$.
+The coefficients of a function $h$ are
+$\widehat h(S)=\Ex[h\chi_S]$. Orthogonality gives
+$h=\sum_S\widehat h(S)\chi_S$ and
+$\Ex h^2=\sum_S\widehat h(S)^2$. Its Fourier norm is
+$\sum_S|\widehat h(S)|$. The norm of a product is at most
+the product of the norms by multiplying the expansions.
+A subcube indicator has norm one since each literal does.
+Thus a zero or one indicator of any cofactor of an $s$-leaf
+tree has norm at most $s$, by summing over leaves.
+
+\subsection{The query list}
+Use a multiset on which every nonconstant $\chi_S$ has
+average in $[-\gamma,\gamma]$, with
+\begin{equation}\label{eq:constants}
+     e=\frac{\rho^2\eta}{256n},\qquad
+     c=\frac{e^2}{16s},\qquad
+     \gamma=\min\left\{\frac{\tau}{4s^4},\frac{c}{s}\right\}.
+\end{equation}
+By linearity the error in estimating a mean is at most
+$\gamma$ times the Fourier norm. Complementing the words
+preserves the bias bound.
+
+For clarity, use the construction of Alon, Goldreich,
+H{\aa}stad and Peralta \cite[Construction~3]{aghp}.
+Let $Q$ be the first power of two at least $2n/\gamma$.
+In a field of order $Q$, take all pairs $(a,z)$ and output
+the bits $\lambda(za^j)$, $0\le j<n$, for a fixed nonzero
+binary linear functional $\lambda$. For a nonempty parity,
+averaging over $z$ gives zero unless $a$ is a root of a
+nonzero polynomial of degree at most $n-1$. This gives
+the required bound. A field can be constructed in time
+polynomial in $Q$ by enumerating monic binary polynomials
+of degree $\log Q$ and testing for factors of at most
+half that degree. Use the full cube if it is smaller.
+
+Query $f$ at the sample points and at all four corners formed
+by resetting any pair of coordinates of each point.
+Duplicate queries can be removed while keeping the original
+sample multiplicities for estimates. There are at most
+$(1+3\binom n2)Q^2$ queries. The corner indicator for AND
+is a product of four cofactor indicators, one for each
+specified label. Thus its norm is at most $s^4$ and each
+$\alpha_{ij}$ is estimated to additive $\tau/4$. The same
+holds for $\beta_{ij}$. All these estimates are simultaneous.
+
+\subsection{Conditional means without a rare-cell divisor}
+
+Let $D_0$ be the negative set on the whole cube, in either
+orientation. For any scope $J\subseteq[n]$, we want the
+mean of its indicator on conditioning on the coordinates
+in $J$. Write $u_J$ for this function on $\bits^J$.
+
+\begin{lemma}\label{lem:means}
+From the query list, for any $J$ we can compute a
+coordinatewise nonincreasing table $\widetilde u_J$ in
+$[0,1]$ with
+\[
+                \Ex|\widetilde u_J-u_J|\le e
+\]
+in time $2^{O(|J|)}\poly(n,s,1/\eps)$. The guarantee holds
+even if $J$ was chosen using the answers.
+\end{lemma}
+
+\begin{proof}
+Use the sample in the chosen orientation. In the dual
+orientation, replace every word $x$ by $1-x$ with label
+$1-f(x)$. The true expansion of $u_J$ keeps just those
+Fourier coefficients of $\Ind_{D_0}$ indexed by subsets of
+$J$. Estimate each from the sample. Multiplying by a character
+permutes the coefficients, so each error is at most
+$s\gamma\le c$. Discard any estimate of magnitude less than
+$2c$. A discarded coefficient has true magnitude at most
+$3c$, and a retained one has true magnitude at least $c$.
+In either case the squared error charged to a coefficient of
+true value $v$ is at most $3c|v|$. By orthogonality the
+mean squared error of the reconstructed table is at most
+$3cs\le e^2$.
+
+Clip to $[0,1]$, then for each axis in turn put the larger
+entry at the lower endpoint of each edge of that axis.
+Since the true entries are nonincreasing, each swap weakly
+decreases the sum of squared errors by the rearrangement
+inequality. Each previous axis order is preserved, since
+both the maximum and minimum are increasing in their
+arguments. The final error in mean absolute value is at
+most $e$ by Cauchy--Schwarz. All bounds followed from
+the same bias property, with no separate exceptional set
+of samples for different scopes.
+\end{proof}
+
+\section{The learner and its proof}\label{sec:learn}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Include a pair in the estimated AND graph or OR graph
+when its corresponding estimate is at least $2\tau$.
+Each estimated graph is a subgraph of the corresponding
+graph at threshold $\tau$. Each missing edge has true
+weight less than $3\tau$ in its orientation.
+
+We use the deterministic component algorithm of
+\cite[Theorem~1.2]{vi}. For nonnegative budgets $p,\ell$
+it finds a set of at most $p$ vertices leaving components
+of order at most $2\ell$ whenever a set of at most $p$
+leaves components of order at most $\ell$. It can report
+failure otherwise and any returned set satisfies the
+relaxed bounds. Its time is $2^{O(p+\ell)}\poly(n)$.
+
+Try both estimated graphs with increasing $p+\ell$,
+stopping at the first returned set $X$. Deleting edges
+cannot raise vertex integrity. Thus $p+\ell\le q_\tau$.
+Use the orientation for which this is the estimated AND
+graph. Let $I_1,\ldots,I_m$ be the resulting components,
+including isolated remaining bits. Write $w=\max_i|I_i|$,
+or zero if none remain. The bits in $X$ will be tested
+first. Each of their assignments specifies a cell.
+
+\medskip\noindent
+\textbf{Tables and decisions.}
+Use Lemma~\ref{lem:means} at $J=X$ and $J=X\cup I_i$ for
+each block. On a cell this gives an estimate of its negative
+density and tables $\widetilde u_i$ of estimated conditional
+negative densities on the blocks. In a cell do the following.
+\begin{enumerate}
+\item If the estimated negative density is below $\rho/4$,
+output one.
+\item Otherwise take $S_i=\{\widetilde u_i\ge\eta\}$ and
+$g_i=\Ind_{\bits^{I_i}\setminus S_i}$. Apply
+Theorem~\ref{thm:compiler} to these block tables.
+\end{enumerate}
+With no remaining coordinates the second choice gives
+zero. If the chosen orientation was dual, exchange the
+two children of every test and complement every output
+label at the end.
+
+\medskip\noindent
+\textbf{Estimation error.}
+In each cell let $E$ be the absolute error of the density
+estimate plus the sum over blocks of the mean absolute
+errors of the block tables, averaging within their blocks.
+For a uniform cell the expectation of $E$ is at most
+$(n+1)e$. Thus by Markov's inequality
+\begin{equation}\label{eq:exception}
+        \Pr[E>\rho\eta/16]\le\rho/8.
+\end{equation}
+This is why the accuracy guarantee of Lemma~\ref{lem:means}
+does not require accurate estimation in every rare cell.
+
+\medskip\noindent
+\textbf{Interaction error.}
+Let $W$ be the sum of AND weights across distinct blocks
+within the current cell as in Section~\ref{sec:product}.
+Each such pair is missing in the estimated graph.
+Averaging over cells restores its global weight. Therefore
+\[
+       \Ex W\le3n^2\tau,\qquad
+       \Pr\left[W>\frac{\rho^3}{2^{14}n}\right]\le3\rho/16 .
+\]
+
+\medskip\noindent
+\textbf{A good cell.}
+Suppose neither exceptional event occurs.
+The constant-one branch has error at most
+$\rho/4+E\le5\rho/16$. On the other branch the true negative
+density is at least $3\rho/16$. Write $D_0$ for the negative
+set in this cell and $u_i$ for its true block marginals.
+The computed sets $S_i$ need not satisfy the pointwise
+bounds of Lemma~\ref{lem:product}. For the analysis define
+\[
+    S_i'=(S_i\cap\{u_i\ge\eta/2\})\cup\{u_i\ge2\eta\}.
+\]
+These are down-sets by monotonicity of both tables.
+Every changed word has absolute estimation error at least
+$\eta/2$. Hence, with $B=\prod_i S_i$ and $B'=\prod_i S_i'$,
+\[
+           \mu(B\mathbin{\triangle} B')\le2E/\eta\le\rho/8 .
+\]
+Apply Lemma~\ref{lem:product}. We have
+$\mu(D_0\setminus B')\le2n\eta=\rho/64$ and
+$\mu(D_0\cap B')\ge\rho/8$. Thus
+\[
+             \mu(B'\setminus D_0)\le
+                  \frac{2W}{\eta\rho}\le\rho/64 .
+\]
+It follows that $\mu(D_0\mathbin{\triangle} B)<\rho$.
+The true function on the cell still has a tree of at most
+$s$ leaves, by restriction. Thus Theorem~\ref{thm:compiler}
+applies to the tables actually computed. It gives error at
+most $\eps/4$, which also bounds the constant branch.
+
+\medskip\noindent
+\textbf{Total error and size.}
+The learner does not have to recognize good cells.
+Charging one unit of conditional error on every other cell
+gives total error at most
+$\eps/4+\rho/8+3\rho/16<\eps$.
+In every cell the same hard depth bound applies, regardless
+of its error. The entire tree has at most
+\begin{equation}\label{eq:leaves}
+          2^{p+2049\max\{2\ell,\cl{\log s}+16b\}}
+\end{equation}
+leaf occurrences. All scopes have size at most $p+2\ell$.
+The graph trials, table computations and expansion thus
+fit the stated time. The numbers in the sampling and table
+computations have polynomial bit length. If $\eps$ is supplied
+as a rational instead of via $b$, charge also the time to
+read it and compute $b$.
+\end{proof}
+
+\section{An exact shortcut using end layers}\label{sec:layers}
+
+The sample in Section~\ref{sec:fourier} can be very large.
+Here is a different nonadaptive query list that is convenient
+when $s$ is small. It also exhibits a limitation of learning
+exactly from a fixed list.
+
+\begin{proposition}\label{prop:layers}
+Put $r=\lfloor s/2\rfloor$. Query all words with at most $r$ ones or at most $r$
+zeros. These labels determine $f$ exactly. If $M$ is the
+number of distinct queries, a tree for $f$ can be constructed
+in time polynomial in $n,s,M$.
+\end{proposition}
+
+\begin{proof}
+Identify words with sets of one coordinates. The positive
+primes are the minimal ones. The negative primes are the
+complements of the maximal zeros. As in \cite{vi}, there
+are at most $s$ primes in total. Two minimal ones could not
+share a leaf, for their intersection would be there too,
+and the dual argument uses the union of two maximal zeros.
+
+Every positive prime $A$ has size at most the number of
+negative primes. For each $i\in A$, extend the zero
+$A\setminus\{i\}$ to a maximal zero. It still omits $i$,
+so these maximal zeros are distinct. The analogous
+inequality holds with signs interchanged.
+
+The queries identify all primes of size at most $r$ of
+either sign by testing immediate neighbors. If more than
+$r$ negative primes are found, there are at most $r$ positive
+primes. Every negative prime then has size at most $r$,
+so the negative list is complete. Otherwise the positive
+list must be complete. Indeed a missed positive prime would
+imply more than $r$ negative primes, forcing them all to have
+size at most $r$ and hence to have been found.
+
+The complete list of either sign evaluates $f$.
+Its union consists exactly of the relevant coordinates.
+A prime coordinate is necessary by minimality, and a bit
+outside the union cannot affect evaluation. At most $s-1$
+bits are relevant since the comparison tree has at most
+$s-1$ internal vertices. Test all relevant bits in a fixed
+order. If $2r\ge n$, the sample already has size $2^n$.
+Otherwise $M\ge\binom{n}{r}\ge 2^r$ and the resulting tree
+has at most $2^{s-1}\le M^2$ leaves.
+\end{proof}
+
+For example, one may take this shortcut whenever
+$M<2^n$ and $M\le 2(n+1)^4$. This preserves the polynomial
+query and time bounds. On $63$ bits a six-leaf promise
+then uses $83{,}456$ queries. One can determine the list
+size before asking the first question.
+
+\begin{proposition}\label{prop:lower}
+For $s=n=2r$ and $r\ge1$, every deterministic nonadaptive
+exact learner must query at least
+$\frac{r}{r+1}\binom{2r}{r}$ middle-layer words.
+\end{proposition}
+
+\begin{proof}
+Take $r$-sets $A,B$ with $|A\cap B|=r-1$ and put
+$Z=A\cap B$. For $C=A,B$ consider the function
+\[
+       f_C(x)=\biggl(\bigwedge_{i\in Z}x_i\biggr)
+                   \land\biggl(\bigvee_{i\notin C}x_i\biggr).
+\]
+Testing the conjunction then the disjunction uses $2r$
+leaves. The two functions disagree precisely at $A$ and
+$B$. Indeed an accepting word for either must contain $Z$,
+and rejection by the other then requires containment in
+its corresponding $r$-set. Thus at least one of $A,B$ must
+be queried. The unqueried $r$-sets have disjoint families
+of $(r-1)$-subsets. Their number is at most
+$\binom{2r}{r-1}/r=\binom{2r}{r}/(r+1)$.
+\end{proof}
+
+This lower bound is about exact identification with a fixed
+query list. It gives no obstruction to polynomial accuracy
+cost in Theorem~\ref{thm:main}.
+
+\section{What the graph assumption permits}\label{sec:limits}
+
+First, the full positive graph of \cite{vi} agrees with
+the graph of strictly positive AND probabilities. If two
+bits belong to a common positive prime, setting the other
+bits of this prime to one and all remaining bits to zero
+exposes an AND. Conversely, minimize an accepting corner
+of a two-bit AND restriction. Both bits remain necessary
+since removing either already gave zero before minimizing
+the other coordinates. Duality gives the corresponding
+statement for OR.
+
+For $r\ge2$ let $h$ use $r$ data bits and $4\cl{\log r}$
+address bits. Assign distinct addresses of middle weight
+to the AND and the OR of each data pair. There are enough
+words, by selecting one bit in each pair of address
+positions in a fixed pairing. Use zero on unused middle
+words and below the middle layer, and one above it.
+This increasing function has a polynomial-size tree by
+testing the address first. Every data pair receives each
+type of interaction with probability at least
+$2^{-4\cl{\log r}}$. Thus for $h$ both graphs in
+Theorem~\ref{thm:main} contain an $r$-clique, giving
+$q_\tau\ge r$. The obstruction concerns this parameter.
+In the example, testing the address immediately solves
+the problem.
+
+Conversely take a new bit $z$ and $r$ new bits $y_i$, and
+form
+\[
+             z\lor\left(h\land\bigwedge_{i=1}^r y_i\right).
+\]
+Both full interaction graphs still contain the $r$-clique.
+Any two-bit restriction that produces AND or OR must
+have every $y_i$ outside the pair equal to one. Thus all
+interaction probabilities are at most $2^{2-r}$.
+For any fixed accuracy and sufficiently large $r$,
+the graphs at threshold $\tau$ are edgeless, with
+$q_\tau=1$. The function in this example is close to the
+single bit $z$. More generally the method can discard
+weak interactions even when the remaining answer needs
+many blocks. It remains open to obtain polynomial total
+time for every monotone target with the promised tree size.
+
+\begin{thebibliography}{99}
+
+\bibitem{vi}
+N.~Abdul-Hadi.
+A single-exponential approximation scheme for vertex integrity.
+\href{https://github.com/nazeeh111/open-mathematics/blob/main/problems/23-decision-tree-learning/gate-rank/integrity.pdf}{Preprint, 2026}.
+
+\bibitem{aghp}
+N.~Alon, O.~Goldreich, J.~H{\aa}stad and R.~Peralta.
+\href{https://doi.org/10.1002/rsa.3240030308}{Simple constructions of almost $k$-wise independent random variables}.
+\emph{Random Structures Algorithms} \textbf{3} (1992), 289--304.
+
+\bibitem{almost}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Properly learning decision trees in almost polynomial time.
+\emph{FOCS 2021}, 920--929. \ax{2109.00637}.
+
+\bibitem{blqt}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Open problem: Properly learning decision trees in polynomial time?
+\emph{COLT 2022}, \href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{PMLR \textbf{178}}, 5619--5623.
+
+\bibitem{csy}
+F.~Chang, G.~Sun and L.~Yu.
+Functional inequalities and random walks on increasing subsets of the
+hypercube. \ax{2506.09852}, 2025.
+
+\bibitem{dm}
+J.~Ding and E.~Mossel.
+Mixing under monotone censoring.
+\emph{Electron. Commun. Probab.} \textbf{19} (2014), paper 46.
+\ax{1311.5945}.
+
+\bibitem{drucker}
+A.~Drucker.
+Improved direct product theorems for randomized query complexity.
+\ax{1005.0644}, 2010.
+
+\bibitem{fp}
+Y.~Fei and R.~Ferreira Pinto Jr.
+On the spectral expansion of monotone subsets of the hypercube.
+\ax{2505.02685}, 2025.
+
+\bibitem{km}
+E.~Kushilevitz and Y.~Mansour.
+Learning decision trees using the Fourier spectrum.
+\emph{SIAM J. Comput.} \textbf{22} (1993), 1331--1348.
+\doi{10.1137/0222080}.
+
+\end{thebibliography}
+\end{document}

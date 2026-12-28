@@ -76,62 +76,81 @@ theorem Block.row (h : Block a b d s t n N x A Y) (hi : i<s) :
     simp only [loc,if_neg e,if_neg hi.ne]
     exact Nat.add_le_add_left (Nat.mul_le_mul_right _ (r.shift hj i)) _
 
-theorem Block.fill (h : Block a b d s t n N x A Y) (start : Ready a b d t n N x v c) :
-    ∃ e L, Front (t*b+N*a) a b (sky n (v+s*b) (d*a) L) e ∧
+theorem fill_steps {U : ℕ} (side : U=d*a+1) (mul : b ∣ U)
+    (pos : 0<n) (sn : 0<s) (B X : ℕ → ℕ → ℕ)
+    (rows : ∀ i, i<s → SpanRow a b t n N (B i) (X i) (X (i+1)))
+    (link : ∀ i, i+1<s → ∀ j, j<n → B (i+1) j ≤ B i (j+1))
+    (zero : ∀ j, j<n → X 0 j=x) (last : X s=Y) (start : Ready a b d t n N x v c) :
+    ∃ e L, Front (t*b+N*a) a b (sky n (v+s*U) (d*a) L) e ∧
       Ordered n (t*b+N*a) L ∧ (∀ j, j<n → ∃ z≤t, L j=z*b+Y j*a) ∧
       e+total n Y*a=c+s*(t*b)+n*x*a := by
-  let X := loc s d x A Y
-  let B := rise s A
   have one : ∀ i, i<s → ∃ e, Front (t*b+N*a) a b
-        (sky n (v+i*b) (d*a) (right a b t (B i) (X i))) e ∧
+        (sky n (v+i*U) (d*a) (right a b t (B i) (X i))) e ∧
         e+total n (X i)*a=c+i*(t*b)+n*x*a := by
     intro m hm
     induction m with
     | zero =>
-      have row := h.row hm
-      have o := (row.layer h.pos).ordered.1
-      have z (j : ℕ) : X 0 j=x := by
-        simp [X,loc,show 0≠s by omega,run,field]
+      have row := rows _ hm
+      have o := (row.layer pos).ordered.1
       have r : total n (X 0) = n*x := by
         unfold total
-        simp only [z,sum_const,card_range,smul_eq_mul]
+        have u : (∑ j ∈ range n, X 0 j) = ∑ _ ∈ range n, x :=
+          sum_congr rfl (fun j hj => zero j (mem_range.mp hj))
+        rw [u,sum_const,card_range,smul_eq_mul]
       simp only [zero_mul,add_zero,r]
       refine ⟨c,start _ o ?_,rfl⟩
-      intro j _
-      exact ⟨_,Nat.sub_le t (B 0 j),by rw [right,z]⟩
+      intro j hj
+      exact ⟨_,Nat.sub_le t (B 0 j),by rw [right,zero j hj]⟩
     | succ i ih =>
       obtain ⟨e,p,l⟩ := ih (by omega)
-      have row := h.row (show i<s by omega)
-      have step := row.layer h.pos
-      have next := ((h.row hm).layer h.pos).ordered.1
-      have q := horizontal (vertical p h.side step) (dvd_mul_left _ _)
-        step.ordered.2 next (row.join (fun j hj => h.spec.steps hj (i+1) i))
-      rw [Nat.succ_mul i b,Nat.succ_mul i (t*b),←Nat.add_assoc v]
+      have row := rows _ (show i<s by omega)
+      have step := row.layer pos
+      have next := ((rows _ hm).layer pos).ordered.1
+      have q := horizontal (verticalBlock p mul side step) (dvd_mul_left _ _)
+        step.ordered.2 next (row.join (link i hm))
+      rw [Nat.succ_mul i U,Nat.succ_mul i (t*b),←Nat.add_assoc v]
       refine ⟨_,q,?_⟩
       have ll := row.loss
-      dsimp only [X,B] at *
       omega
-  have sn := h.spec.pos
   obtain ⟨e,p,l⟩ := one (s-1) (by omega)
-  have row := h.row (show s-1<s by omega)
-  have step := row.layer h.pos
-  have out := vertical p h.side step
+  have row := rows _ (show s-1<s by omega)
+  have step := row.layer pos
+  have out := verticalBlock p mul side step
   have ll := row.loss
-  have eq : loc s d x A Y (s-1+1)=Y := by
-    funext j
-    simp [loc,Nat.sub_add_cancel sn]
-  have ht : v+(s-1)*b+b=v+s*b := by rw [Nat.sub_mul,one_mul]; have := Nat.le_mul_of_pos_left b sn;omega
+  have eq : X (s-1+1)=Y := by rw [Nat.sub_add_cancel sn,last]
+  have ht : v+(s-1)*U+U=v+s*U := by rw [Nat.sub_mul,one_mul]; have := Nat.le_mul_of_pos_left U sn;omega
   rw [ht,eq] at out
   have ord := step.ordered.2
   rw [eq] at ord ll
   refine ⟨_,_,out,ord,?_,?_⟩
   · intro j _
-    exact ⟨_,Nat.sub_le t (rise s A (s-1) (j+1)),rfl⟩
-  · dsimp only [X,B] at *
-    have ht2 := congrArg (· * (t*b)) (Nat.sub_add_cancel (show 1≤s by omega))
+    exact ⟨_,Nat.sub_le t (B (s-1) (j+1)),rfl⟩
+  · have ht2 := congrArg (· * (t*b)) (Nat.sub_add_cancel (show 1≤s by omega))
     dsimp only at ht2
     rw [Nat.succ_mul] at ht2
     omega
+
+theorem fill_span {U : ℕ} (side : U=d*a+1) (mul : b ∣ U)
+    (pos : 0<n) (spec : Segment s t n A) (X : ℕ → ℕ → ℕ)
+    (rows : ∀ i, i<s → SpanRow a b t n N (rise s A i) (X i) (X (i+1)))
+    (zero : ∀ j, j<n → X 0 j=x) (last : X s=Y) (start : Ready a b d t n N x v c) :
+    ∃ e L, Front (t*b+N*a) a b (sky n (v+s*U) (d*a) L) e ∧
+      Ordered n (t*b+N*a) L ∧ (∀ j, j<n → ∃ z≤t, L j=z*b+Y j*a) ∧
+      e+total n Y*a=c+s*(t*b)+n*x*a :=
+  fill_steps side mul pos spec.pos (rise s A) X rows
+    (fun i _ _ hj => spec.steps hj (i+1) i) zero last start
+
+theorem Block.fill (h : Block a b d s t n N x A Y) (start : Ready a b d t n N x v c) :
+    ∃ e L, Front (t*b+N*a) a b (sky n (v+s*b) (d*a) L) e ∧
+      Ordered n (t*b+N*a) L ∧ (∀ j, j<n → ∃ z≤t, L j=z*b+Y j*a) ∧
+      e+total n Y*a=c+s*(t*b)+n*x*a := by
+  refine fill_span h.side (dvd_refl b) h.pos h.spec (loc s d x A Y)
+    (fun _ hi => (h.row hi).span) ?_ ?_ start
+  · intro j _
+    have := h.spec.pos
+    simp [loc,show 0≠s by omega,run,field]
+  · funext j
+    simp [loc]
 
 #print axioms Block.row
 #print axioms Block.fill
