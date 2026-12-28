@@ -1,3 +1,4 @@
+import Edits
 import Kernel
 import Counts
 import Disagreements
@@ -233,3 +234,10 @@ example (a b c d : ZMod 333 → ℤ) (h : IsPair a b) (g : IsPair c d)
 #print axioms Legendre.Trip.Phase.sizes
 #print axioms Legendre.Trip.Phase.few_orbits
 #print axioms Legendre.Trip.Phase.field_constraints
+#print axioms Legendre.Edits.radius_parity
+#print axioms Legendre.Edits.difference
+#print axioms Legendre.Edits.insertion
+#print axioms Legendre.Edits.reward_le
+#print axioms Legendre.Edits.exact_score
+#print axioms Legendre.Edits.weighted_bound
+#print axioms Legendre.Edits.eighteen

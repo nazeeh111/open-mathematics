@@ -80,6 +80,7 @@ the resulting modules. See the [axiom report](../evidence/lean-axioms.txt).
 | [PhaseMove](PhaseMove.lean), [PhaseCycle](PhaseCycle.lean), [PhaseFive](PhaseFive.lean) | `Trip.Phase.five` recovers the last rate in the second word from the three rates in the first word and the rates of blocks 0 and 1 in the second. This requires the two affine rules to have the same slope. The proof uses the order-three action on a pair of products, then checks the seven possible letters after reduction at 13. Other choices of the missing block use the translation argument in the article. |
 | [PhaseBound](PhaseBound.lean) | Given the two norm identities in the two-block argument, `dominant` proves the two strict inequalities over a linearly ordered field. `sizes` and `few_orbits` give the integer consequences of the trace bounds. |
 | [PhaseResidue](PhaseResidue.lean) | `field_constraints` derives the two residue restrictions in any field of characteristic three with an involution, given the four equations of the two-block argument and the two nonvanishing hypotheses. |
+| [Edits](Edits.lean) | The weighted change identity for arbitrary sign flips, its upper bound, the update after inserting a site and the conditional distance-18 criterion for normalized solutions. The finite list of integer weights and change sets is checked outside Lean. |
 | [Check](Check.lean) | A downstream application of compression, the classification and the axiom queries. |
 
 The only dependencies reported for the queried proofs are the standard

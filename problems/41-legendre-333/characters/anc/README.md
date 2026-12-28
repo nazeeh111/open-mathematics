@@ -95,3 +95,58 @@ Each line of `matches.txt` has three parts.
 
 The two checksums and the digests help compare implementations.
 No candidate is removed on the basis of a hash collision.
+
+## Distance from every normalized solution
+
+```sh
+export GRAPH_CACHE=/path/to/cache
+python3 -B distance.py --jobs 249 2909 3615
+python3 -B distance.py --workers 2
+python3 -B separate.py
+```
+
+The second command checks every certificate using only the word labels,
+the signed errors and the supplied weights. Each test rules out an
+attempt to turn a recorded pair into a solution by changing at most
+16 signs among both words. Each word of the target must have sum one.
+The changed pair may have completely different projections and
+symmetries. The distance would be even, so it must be at least 18.
+
+The verifier in `verify_distance.cpp` reads the actual signs, evaluates
+every score directly, and uses include and exclude branches when one
+upper bound does not suffice. To also repeat the search for weights in
+`distance.cpp`, add `--regenerate` to either distance command.
+
+The last command checks the count of 8,515,902,612,960 distinct centers,
+including shifts, reversals, common unit permutations and exchange.
+Their radius-16 balls do not overlap. The two programs for the phase
+comparisons use different partitions into six groups. The exceptional
+reflections are checked once on all positions and again by column
+orbits.
+
+### Distance record format
+
+Each line of `distance.txt` is a JSON list with the zero-based
+rectangle, four counts, a SHA-256 checksum and a base64 string.
+The counts are for the initial weights, other common weights,
+split-dependent certificates and unresolved records, respectively.
+The last count is zero. Decode the string with base64, then zlib.
+The checksum is over the resulting bytes. The records follow
+`matches.txt` in order.
+
+* A zero byte stands for a successful test through size 16 with
+  weights 768 times the sign of the correlation error.
+* Otherwise subtract one from the byte to obtain a half-size m.
+  For positive m, first read a weight vector for all sizes up to
+  2m. Then read one vector per split for each larger even size
+  through 16, in order of increasing size and then increasing
+  number of changes to the first word.
+* Each vector begins with a byte. Zero reuses the initial weights.
+  One and two are followed by 56 signed little-endian 16-bit
+  integers, in increasing order of the least nonzero member of
+  each lag orbit. Two requires a branching check. No other value
+  is admitted.
+
+The independent verifier rejects any uncovered split or failed
+inequality. The proof of the score formula, bound and symmetry
+counts is in the accompanying article.
