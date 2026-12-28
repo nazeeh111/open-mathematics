@@ -1,8 +1,10 @@
 # Lean 4 verification of the horizon comparison
 
+The [current reduction](../../adaptive-mesh/anc/Check.lean) proves strict decrease for every horizon at $k\le4$ or $k\ge1500$, and for every capacity at $T+1\ge24245$. For the remaining [11,321,285 pairs](../../adaptive-mesh/review.md) the general proof uses two integer computations outside Lean. The [proof lookup](../../adaptive-mesh/#find-the-proof-for-a-particular-pair) distinguishes the two cases. The stronger quantitative estimate with coefficient $1/400$ has a [separate scope](../../uniform-lower-bound/review.md).
+
 For **one choice and every horizon** the project proves a strict drop greater than $1/(100T^2)$ and a gap greater than $1/(100T)$ above the limit. See [MeshComplete](Prophet58/MeshComplete.lean) and the [standalone source archive](../../one-choice-kernel/arxiv.tar.gz).
 
-For **two choices and every horizon** the project proves the strict adjacent comparison and the gap above the limit directly for the infima over laws. [PairComplete](Prophet58/PairComplete.lean) and the [standalone source archive](../../two-choice-kernel/arxiv.tar.gz) include the proof of the finite inequalities needed at this capacity.
+For **two choices and every horizon** the project proves the strict adjacent comparison and the gap above the limit directly for the infima over laws. [PairComplete](Prophet58/PairComplete.lean) and the [standalone source archive](../../two-choice-kernel/arxiv.tar.gz) include the proof of the finite inequalities needed at this capacity. The [kernel replay](../../two-choice-kernel/kernel/) also checks the direct statement with observable acceptance events and separate seed spaces.
 
 For **three choices and every horizon**, [TrioComplete](Prophet58/TrioComplete.lean) gives the strict gap $1/(100T(T-2))$, the stronger finite estimate and a correction above the limit. The [source archive](../../three-choice-kernel/arxiv.tar.gz) includes a self-contained local project with generators and a direct check against the original problem.
 

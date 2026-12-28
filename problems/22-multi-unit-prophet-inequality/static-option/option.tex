@@ -1,0 +1,1298 @@
+% One source file. All four figures use TikZ.
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,booktabs,microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={Nazeeh Abdul-Hadi},
+  pdftitle={Adding a static threshold to an i.i.d. prophet policy}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ind}{\mathbf1}
+\newcommand{\Be}{\operatorname{Beta}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\ts}{\mathsf S}
+\newcommand{\tr}{\mathsf R}
+\newcommand{\hm}{h_{\mathrm{av}}}
+\newcommand{\hr}{h_{\mathrm{rnd}}}
+\newcommand{\archive}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/ba85e65311389e83168bbb16fc3d1c425d6d5aa5/problems/22-multi-unit-prophet-inequality/#1}{#2}}
+\definecolor{navy}{RGB}{19,66,104}
+\definecolor{rust}{RGB}{153,58,17}
+\title[Adding a static threshold]{Adding a static threshold\\to an i.i.d.\ prophet policy}
+\author{Nazeeh Abdul-Hadi}
+\date{December 28, 2026}
+\subjclass[2020]{60G40, 60E15, 90C25}
+\keywords{Prophet inequality, static threshold, optimal stopping, minimax}
+
+\begin{document}
+\begin{abstract}
+Given an online rule for selecting at most $k$ of $n$ i.i.d.\
+offers by their quantiles, suppose that the selector can instead
+use any one static threshold. We determine the worst-case
+guarantee of the better choice for each known law. Its reciprocal
+is the minimum of a convex function of one variable.
+A fixed mixture of the given rule and one threshold attains the
+guarantee, and laws with at most four values suffice to approach it.
+Four values can be necessary, even for two selections from four
+offers. The strict improvement criterion depends only on the two
+extreme layers where the original guarantee is tight.
+We apply it to a rule shortened by one observation. Two ways of
+implementing this rule have the same guarantee before adding a
+threshold. Afterwards their best guarantees lie on opposite sides
+of $90\%$. We certify the example by rational arithmetic and
+give Lean proofs of a quantitative improvement and two
+polynomial comparisons.
+\end{abstract}
+\maketitle
+
+\section{One additional option}\label{sec:intro}
+
+Suppose you may keep two of four offers. You know the common
+distribution and must accept or pass on each offer as it arrives.
+You have a rule that guarantees a little less than $90\%$ of
+what a prophet earns by seeing all four offers before choosing.
+Can you reach $90\%$ by sometimes switching to a simpler rule?
+
+In our example, with probability $1/100$ use the following rule for
+the whole experiment. Accept offers in the top fifth of their
+distribution until both slots are full. Otherwise use the given
+rule. The mixture guarantees more than $90.036\%$. If the top
+fifth is replaced by the top $17\%$, even a distribution
+concentrated on zero and one can defeat the $90\%$ target.
+Figure~\ref{fig:answer} shows the scale of the improvement.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=.69cm,font=\footnotesize]
+  \foreach \pos/\value in {0/89.96,1.86/89.98,3.72/90.00,5.58/90.02,7.44/90.04}
+    {\draw[black!15] (\pos,0)--(\pos,4.35);
+     \node[below] at (\pos,0) {$\value$};}
+  \draw[black!65] (0,0)--(8.45,0);
+  \draw[dashed,black!80] (3.72,0)--(3.72,4.35);
+  \node[anchor=east] at (-.14,3.82) {Given rule};
+  \node[anchor=east] at (-.14,2.8) {Best with random cutoffs};
+  \node[anchor=east] at (-.14,1.78) {Top fifth, one time in $100$};
+  \node[anchor=east] at (-.14,.76) {Best with mean cutoffs};
+  \draw[black!32] (0,3.82)--(1.174,3.82);
+  \fill (1.174,3.82) circle (1.9pt);
+  \draw[rust!70] (0,2.8)--(3.027,2.8);
+  \fill[rust] (3.027,2.8) ++(0,3pt)--++(3pt,-3pt)--++(-3pt,-3pt)--++(-3pt,3pt)--cycle;
+  \draw[navy!70] (0,1.78)--(7.152,1.78);
+  \fill[navy] (7.152,1.78) circle (2pt);
+  \draw[navy!70] (0,.76)--(7.519,.76);
+  \fill[navy] (7.519,.76) ++(-2pt,-2pt) rectangle ++(4pt,4pt);
+  \node at (4.17,-1.02) {Worst-case guarantee in percent};
+\end{tikzpicture}
+\caption{Two implementations start at $89.9726\%$.
+The diamond and square allow all static thresholds.
+The third row uses mean cutoffs and a prescribed mixture.
+The unrestricted four-offer optimum is higher, about $90.6881\%$.}
+\label{fig:answer}
+\end{figure}
+
+\subsection{The problem}
+Fix $1\le k<n$ and a known probability law $F$ on $[0,\infty)$
+with finite positive mean $\mu$. All offers are independent
+with this law. A policy can use the observations so far and
+private randomness. Its reward is the sum of at most $k$
+irrevocable selections. Write $P(F)$ for the expected sum of
+the $k$ largest offers.
+
+Use upper ranks so that a smaller number means a better offer.
+A rank rule bases its decisions only on these ranks and private
+randomness. For a given such rule let $H(F)$ be its expected
+reward. Write $S_t(F)$ for the expected reward of the static
+rule that accepts ranks at most $t$ while a slot remains. We study
+\begin{equation}\label{menu}
+ G=\inf_F\frac{\max\{H(F),\ \sup_{0<t\le1}S_t(F)\}}{P(F)}.
+\end{equation}
+The choice of rule and of $t$ may depend on $F$. The selector
+chooses before the first observation. Our question is what this
+option is worth in the worst case.
+
+\begin{theorem}\label{menu-intro}
+A mixture of the given rule and one static threshold has
+guarantee exactly~\eqref{menu}. Both the mixing probability
+and the rank threshold may be fixed independently of $F$.
+Laws with at most four reward values suffice for the infimum.
+\end{theorem}
+
+Theorem~\ref{price} gives a formula for $G$ and proves the
+assertion. Theorem~\ref{example} gives an example where the
+four-value bound is sharp. The rule comes from a comparison of
+adjacent horizons. It runs a five-offer policy on four real
+observations by occasionally recording a pass without requesting
+an offer. It can use randomized cutoffs or replace them by
+conditional means. Both implementations have the same original
+guarantee. Adding static thresholds distinguishes them.
+
+\subsection{Prior work}
+Arnosti and Ma~\cite{am} study static policies in the prophet
+secretary problem. Jiang, Ma and Zhang~\cite[Theorems 8 and 9
+and Corollary 2]{jmz} give the sharp static guarantee at fixed
+i.i.d.\ budgets and show that mixing static thresholds cannot
+improve it. Their comparison holds simultaneously at every
+reward level. We give a short proof of the convexity used here.
+Our additional option is a specified, possibly history-dependent
+rule. The formula for this enlarged class also determines the
+number of reward values needed for sharpness.
+
+Goldenshluger, Malinovsky and Zeevi~\cite{gmz} use games to
+analyze single-threshold stopping and least favorable
+distributions. Loiseau et al.~\cite{lmppv} use a kernel
+formulation under a variance constraint. We allow any number of
+selections and impose only the mean condition above. The
+restriction is on the policies available to the selector.
+
+Ma's horizon question~\cite{ordos} concerns the optimal
+online-to-prophet ratio when the infimum over laws is taken
+separately at each horizon. A strict comparison with an explicit
+lower bound is given in~\cite{reach}. We use the shortening
+construction of~\cite{all} and the exact coverage of its
+randomized realization in~\cite{split}. The improvement here is
+over the guarantee of a given shortened rule. The example
+does not change the known values of the two unrestricted infima.
+
+\section{The price of covering the remaining layers}\label{sec:price}
+
+\subsection{Quantile layers}
+If the current reward is $X$, use the rank
+\[
+ 1-F(X)+U(F(X)-F(X-)),
+\]
+with a fresh independent uniform $U$ on $[0,1]$. This splits
+atoms uniformly. The ranks are independent and uniform, and
+$X>y$ corresponds up to null sets to rank at most
+$q=\Prob(X>y)$. We call this upper fraction a layer of size $q$.
+Put
+\begin{equation}\label{profiles}
+ L(q)=\frac1n\E\min\{k,\Bin(n,q)\},\qquad
+ h(q)=\frac1n\E\#\{\text{takes at rank }\le q\}
+\end{equation}
+for the given rule. All profiles are divided by $n$.
+Integration over $y\ge0$ gives $P(F)/n$ and $H(F)/n$,
+respectively. Nonnegativity justifies the interchange of integrals.
+
+We assume that $h(q)/q$ has a limit at zero. This holds for
+randomized cutoff rules, whose coverage is a positive mixture
+of functions $\min(q,t)$, and for all the examples below.
+In general $h$ is nondecreasing and $1$-Lipschitz since it
+counts at most the observations in any rank interval.
+Throughout, a quotient by $q$ at zero means its right limit.
+We can dispense with the limit assumption by the convention
+in Remark~\ref{oscillation} below.
+
+Let $Y\sim\Be(k,n-k)$, let $f$ be its density and write
+$S(q)=\Prob(Y>q)$. Then
+\begin{equation}\label{beta}
+ L(q)=\E\min(q,Y)=\int_0^q S(v)\dd v,\qquad L(1)=k/n .
+\end{equation}
+Indeed, varying one trial probability in the capped count
+gives derivative equal to the probability that fewer than $k$
+other trials succeed. This equals the upper tail of the $k$th
+order statistic of $n-1$ uniforms. Now use $L(0)=0$.
+Define
+\[
+ W(t)=t/L(t)\quad (0<t\le1),\qquad W(0)=1 .
+\]
+The static rule at $t$ has profile $\min(q,t)/W(t)$, since
+its expected number of selections is $nL(t)$ and each accepted
+rank is uniform on $[0,t]$ conditional on its acceptance.
+
+\begin{lemma}\label{strictW}
+The function $W$ is continuously differentiable on $[0,1]$,
+strictly increasing and strictly convex. Write
+\[
+ j(t)=W(t)-tW'(t),\qquad d(t)=W'(t).
+\]
+Both functions are nonnegative, and both are positive on $(0,1)$.
+\end{lemma}
+\begin{proof}
+The polynomial $L(t)/t$ extends to a positive polynomial on
+$[0,1]$. Inside the interval,
+\[
+ W'(t)=\frac{L(t)-t S(t)}{L(t)^2},\qquad
+ j(t)=\frac{t^2S(t)}{L(t)^2}.
+\]
+The numerator of $W'$ is $\int_0^t v f(v)\dd v>0$.
+To prove strict convexity it suffices to show
+\[
+ L(t)^3 W''(t)=t f(t)L(t)-2S(t)\int_0^t v f(v)\dd v>0.
+\]
+The ratio $f/S$ is nondecreasing. Indeed, $S(t)/f(t)$ integrates
+$f(t+v)/f(t)$ over $0\le v<1-t$, and log concavity of the beta
+density makes this integrand nonincreasing in $t$.
+Consequently
+\[
+ \int_0^t v f(v)\dd v
+ \le\frac{f(t)}{S(t)}\int_0^t v S(v)\dd v
+ <\frac{f(t)}{S(t)}\,\frac{tL(t)}2 .
+\]
+The last inequality follows by pairing $v$ with $t-v$ and
+using strict decrease of $S$.
+\end{proof}
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=8.65cm,y=3.3cm,font=\footnotesize]
+  \draw[->] (0,.68)--(1.06,.68) node[right] {$s$};
+  \draw[->] (0,.68)--(0,2.14);
+  \foreach \x in {0.25,0.5,0.75,1}
+    \draw (\x,.70)--(\x,.66) node[below] {$\x$};
+  \foreach \y in {1,1.5,2}
+    \draw (.008,\y)--(-.008,\y) node[left] {$\y$};
+  \draw[thick,navy,domain=0:1,samples=101] plot (\x,{1/(1-\x^2+\x^3/2)});
+  \draw[rust,dashed,thick,domain=0:1] plot (\x,{128/169+160*\x/169});
+  \draw[black!50,dotted] (.5,.68)--(.5,{16/13});
+  \fill[navy] (.5,{16/13}) circle (2pt);
+  \node[navy,above left] at (.9,1.804) {$W(s)$};
+  \node[rust,below right] at (.62,1.33) {$j(t)+s\,d(t)$};
+  \node[above left] at (.5,{16/13}) {$t=1/2$};
+\end{tikzpicture}
+\caption{The price $W$ for two slots and four offers.
+The tangent at $t$ gives two nonnegative coefficients.
+They will be the weights of two groups of reward layers.}
+\label{fig:price}
+\end{figure}
+
+\subsection{Two numbers determine the missing coverage}
+For $x\ge0$ put
+\begin{equation}\label{AB}
+ \begin{split}
+ D_x(q)&=L(q)-xh(q),\\
+ A(x)&=\max\bigl\{0,\max_{0\le q\le1}D_x(q)/q\bigr\},\\
+ B(x)&=\max_{0\le q\le1}D_x(q).
+ \end{split}
+\end{equation}
+The first maximum measures shortfall per unit of layer size.
+The second measures absolute shortfall. We always have
+$0\le B\le A$, and either both are positive or both are zero.
+For $0\le b\le a$ set
+\[
+ \Pi(a,b)=aW(b/a)\quad(a>0),\qquad \Pi(0,0)=0.
+\]
+The continuous function $\Pi$ is convex and nondecreasing in
+both coordinates. In fact the supporting lines of $W$ give
+\begin{equation}\label{perspective}
+ \Pi(a,b)=\max_{0\le t\le1}\{j(t)a+d(t)b\}.
+\end{equation}
+For $a>0$ the maximum occurs only at $t=b/a$.
+
+\begin{theorem}\label{price}
+For the choice in~\eqref{menu},
+\begin{equation}\label{program}
+ \frac1G=\min_{x\ge0} C(x),\qquad
+ C(x)=x+\Pi(A(x),B(x)).
+\end{equation}
+The function $C$ is convex. At a minimizing $x$ with $A(x)>0$,
+use the original rule with probability $x/C(x)$ and the static
+threshold $B(x)/A(x)$ otherwise. If $A(x)=0$, use the original
+rule alone.
+
+A least favorable sequence of laws can be chosen with at most
+three positive height increments, and hence at most four reward
+values. At most one layer size needs to tend to zero.
+\end{theorem}
+\begin{proof}
+Both $A$ and $B$ are convex as maxima of affine functions.
+Equation~\eqref{perspective} proves convexity of $C$. The minimum
+exists because $C$ is continuous and $C(x)\ge x$.
+Throughout the proof use $a=A(x)$ and $b=B(x)$.
+
+For $a>0$ take $t=b/a$. The mixture has profile
+\[
+ \frac{xh(q)+a\min(q,t)}{C(x)}
+   =\frac{xh(q)+\min(aq,b)}{C(x)}\ge \frac{L(q)}{C(x)} .
+\]
+This is exactly where both maxima in~\eqref{AB} are needed.
+If $a=0$ then $xh\ge L$. Integration over heights gives the
+lower bound for $G$.
+
+\smallskip
+\noindent\emph{The reverse bound at an interior minimum.}
+Let $x>0$ minimize $C$ and suppose $a>0$.
+Write $\mathcal A,\mathcal B$ for the maximizing layer sizes
+in the two problems in~\eqref{AB}. Call them contacts.
+All $q$ in $\mathcal A$ satisfy $q\le t$, and all $q$ in
+$\mathcal B$ satisfy $q\ge t$, since $D_x(q)\le\min(aq,b)$.
+Write $j=j(t)$ and $d=d(t)$.
+
+There exist probability distributions $\alpha$ on $\mathcal A$
+and $\beta$ on $\mathcal B$ such that
+\begin{equation}\label{balance}
+ j\E_\alpha\frac{h(q)}q+d\E_\beta h(q)=1.
+\end{equation}
+Indeed, the right derivative of $A$ is minus the minimum of
+$h(q)/q$ on $\mathcal A$, and the left derivative uses the
+maximum. To see the right derivative formula, test a maximizer
+at $x$ in the problem at $x+\epsilon$ for a lower bound on
+the difference quotient. Test a maximizer at $x+\epsilon$ at
+$x$ for the upper bound. Any limit of the latter maximizers
+as $\epsilon\downarrow0$ is active at $x$. The argument for
+$B$ uses $h(q)$. The derivative of $\Pi$ at $(a,b)$ has
+components $j,d$. At $b=a$ use the same formula from inside
+the domain. The two one-sided derivatives of $C$ enclose zero,
+giving~\eqref{balance}.
+
+The possible pairs of expectations in~\eqref{balance} form
+a closed rectangle. Choose a point on its boundary satisfying
+the equation, using an endpoint of either interval if it
+degenerates. Hence one distribution can be a single atom and
+the other needs at most two.
+
+For a mass $\alpha_q$ use a height increment $j\alpha_q/q$
+on the top fraction $q$ of the law. For a mass $\beta_q$ use
+a height increment $d\beta_q$ on that fraction. All increments
+are nested, so the upper quantile is their sum as step functions.
+At $q=0$ use a layer of size $\epsilon$ with the corresponding
+height $j\alpha_0/\epsilon$, and pass to the limit.
+These are ordinary laws of finite positive mean for every
+sufficiently small $\epsilon>0$.
+
+In units of reward divided by $n$, the given rule has limiting
+reward one by~\eqref{balance}. For any static threshold $s>0$
+the reward, even before taking the limit, is at most
+\begin{equation}\label{statbound}
+ \frac{j+ds}{W(s)}\le1,
+\end{equation}
+since $\min(q,s)/q\le1$ in the first group and $\min(q,s)\le s$
+in the second. The prophet's limiting reward in these units is
+\begin{align*}
+ j\E_\alpha\frac{L(q)}q+d\E_\beta L(q)
+ &=x\left(j\E_\alpha\frac{h(q)}q+d\E_\beta h(q)\right)
+      +ja+db\\
+ &=x+\Pi(a,b)=C(x).
+\end{align*}
+This proves the upper bound uniformly over the choice made
+after the law is specified.
+
+\smallskip
+\noindent\emph{Endpoints.}
+If $x=0$ is a minimum, the right derivative is nonnegative.
+Choose the two minimizing contacts in the right derivative
+formulas. The left side of~\eqref{balance} is now at most
+one. The prophet calculation still gives $C(0)$ because $x=0$.
+
+If $A(x)=0$ at a minimum, then $x>0$ and $A(y)>0$ for $0\le y<x$.
+Take $y\uparrow x$. At $y$ the right derivative of $C$ is
+nonpositive. Choose one contact in each group so that the left
+side of~\eqref{balance} is at least one. Along a subsequence,
+take limits of the contacts and of $t$. Use the resulting two
+layers as before. Their limiting base reward is some $R\ge1$.
+Equation~\eqref{statbound} still holds and the prophet earns
+$xR$, since both shortfalls tend to zero. This gives $1/x$,
+as required.
+\end{proof}
+
+\begin{remark}\label{oscillation}
+If $h(q)/q$ oscillates at zero, maximize the divided expression
+on the closure of $\{(q,h(q)/q):0<q\le1\}$ in $[0,1]^2$.
+Use coordinates $(q,u)$ there and the continuous objective
+$1/W(q)-xu$. This compact set gives the same suprema over
+positive layers. In the upper bound, approach a contact $(0,u)$
+by positive layers realizing this limit. When $x>0$ the only
+possible second coordinate at zero is the smallest one.
+When $x=0$ we can choose a single contact there. This proves
+Theorem~\ref{menu-intro} in full generality.
+\end{remark}
+
+\subsection{When does a threshold help?}
+Suppose $h(q)/q$ has a limit at zero. Let $g$ be the minimum of
+$h/L$ on the closed interval, including its limiting value.
+The base rule has guarantee $g$, by integration for the lower
+bound and Bernoulli laws for the upper bound.
+
+\begin{corollary}\label{help}
+Let $u,v$ be the smallest and largest points where $h/L=g$.
+Set $t_0=W(u)L(v)$. Then
+\[
+ G>g\qquad\Longleftrightarrow\qquad
+ g<\frac{W(u)}{W(t_0)} .
+\]
+In particular, if $g<1$ and there is only one minimizing layer,
+then $G>g$.
+\end{corollary}
+\begin{proof}
+For a fixed static threshold $t>0$ the ratio
+$\min(q,t)/(W(t)L(q))$ is increasing up to $t$ and decreasing
+thereafter. On the contact set its minimum is
+\[
+ \frac{\min\{W(u),t/L(v)\}}{W(t)}
+\]
+when $v>0$. The formula also holds if $t$ is outside $[u,v]$.
+The two terms balance at $t_0\in[u,v]$, and $t/W(t)=L(t)$
+increases. If $v=0$ the supremum at this single contact is one,
+by taking $t\downarrow0$.
+
+If the best minimum exceeds $g$, a static threshold improves
+the ratio on a neighborhood of the contact set. On the compact
+complement the original ratio has a positive margin. A sufficiently
+small positive mixing probability therefore gives a uniform
+improvement. Conversely, any improving mixture must improve at
+each contact. Apply Theorem~\ref{menu-intro}.
+\end{proof}
+
+\section{Shortening a policy}\label{sec:transfer}
+
+\subsection{A strict improvement in the original experiment}
+Let $V_{k,n}(F)$ be the optimal online expected reward and write
+$v_{k,n}=\inf_F V_{k,n}(F)/P(F)$.
+One input to the adjacent comparison is a payment proportional
+to the mean, with coefficient independent of the shorter law.
+We give a quantitative way to use this payment. The proof needs
+only one slot for the additional rule.
+
+\begin{proposition}\label{improve}
+Suppose $r\ge0$, $c>0$, $g=r+c<1$ and every eligible law satisfies
+\begin{equation}\label{pay}
+ V_{k,n}(F)\ge rP(F)+nc\mu .
+\end{equation}
+Put
+\[
+ t=\frac{1-g}{2n},\qquad \gamma=1-nt,\qquad
+ \epsilon=\frac{c t^k}{n}.
+\]
+Then
+\begin{equation}\label{explicit}
+ v_{k,n}\ \ge\ \frac{g+\epsilon}{1+\epsilon/\gamma}>g .
+\end{equation}
+If a rank rule satisfies~\eqref{pay} in place of the optimum,
+the first inequality also holds with $G$ in place of $v_{k,n}$.
+\end{proposition}
+\begin{proof}
+The first $k+1$ trials can all succeed. On that event at least
+one success is lost by the cap. Thus $n(q-L(q))\ge q^{k+1}$.
+Using $L(q)\le q$ and $q^{k+1}\ge t^k(q-\min(q,t))$ gives
+\[
+ (c+\epsilon)L(q)\le c q+\epsilon\min(q,t).
+\]
+Let $I(t)=\int_0^\infty\min(t,\Prob(X>y))\dd y$.
+The static rule earns at least $n\gamma I(t)$ even if it stops
+after the first acceptance. Indeed the chance of reaching any
+observation without a previous acceptance is at least $1-nt$.
+Integrating the last display and using~\eqref{pay} gives
+\[
+ (g+\epsilon)P(F)\le V_{k,n}(F)+n\epsilon I(t)
+       \le (1+\epsilon/\gamma)V_{k,n}(F).
+\]
+Since $\gamma>g$, division and the infimum give~\eqref{explicit}.
+For the alternative assertion use the base reward in the first
+term and $\epsilon/\gamma$ times the static reward in the second.
+\end{proof}
+
+Here is the connection to the horizon problem. Let $N=n+1$,
+$M=N-k$, $r=v_{k,N}$ and $C_0=k(1-r)$. The transfer
+in~\cite[Section 2]{reach} uses a longer decision tree fixed
+before $F$ is specified. Its state at a history is $M$ times
+the conditional probability of still owing a simulated pass.
+Let $Z$ be the expected state when forced selections start,
+counting zero on exhaustion of the slots. The comparison gives
+\begin{equation}\label{paid}
+ MV_{k,n}(F)\ge MrP(F)+\mu(C_0-Z).
+\end{equation}
+Whenever $C_0>Z$, take $c=(C_0-Z)/(Mn)$. Then $g<1$ since
+$0\le Z$, $r<1$ and $k<Mn$. Proposition~\ref{improve}
+strictly increases the lower bound $r+c$. It leaves the task
+of estimating $Z$ unchanged.
+
+For context, the general computer-assisted comparison is
+\begin{equation}\label{original}
+ v_{k,n}-v_{k,n+1}>
+ \frac1{400n}\sqrt{\frac{k}{(n+1)(n+1-k)}}\qquad(1\le k\le n)
+\end{equation}
+by~\cite[Theorem 1.1]{reach}. It uses separate arguments near the
+boundaries as well as two computations over ranges of parameters.
+The case $k=n$ is outside our threshold analysis.
+
+\subsection{An exact formula with one positive contact}
+The randomized implementation in~\cite[Theorem 3.1]{split}
+has an especially useful profile. In the notation of~\eqref{paid}
+it is
+\begin{equation}\label{shape}
+ \begin{aligned}
+ h(q)&=rL(q)+cq+\Omega(q),\\
+ \Omega(q)&=r\int_p^q(q-y)(1-(p/y)^N)f(y)\dd y \quad(q>p),
+ \end{aligned}
+\end{equation}
+with $\Omega=0$ on $[0,p]$. Here $p$ separates interior and forced
+labels on the longer tree, and $f$ is the density in~\eqref{beta}.
+The correction $\Omega$ is convex. If $c>0$, the original
+guarantee $g=r+c$ is tight only at zero. Corollary~\ref{help}
+gives strict improvement. The next result evaluates it.
+
+\begin{proposition}\label{smooth}
+Suppose $h=rL+cq+\Omega$ with $r\ge0$, $c>0$, $r+c<1$,
+where $\Omega$ is convex and twice continuously differentiable
+on $[0,1]$, with $\Omega(0)=\Omega'(0)=0$.
+For $0<z<1$ define
+\begin{equation}\label{smooth-params}
+ u=\frac{c+\Omega'(z)}{S(z)},\qquad
+ t=\frac{u L(z)-cz-\Omega(z)}{u-c}.
+\end{equation}
+Put
+\[
+ K(z)=1+(u-c)W(t)-(r+u)\{j(t)+d(t)L(z)\}.
+\]
+The function $K$ decreases strictly from $1-r-c$.
+If $K(z)=0$ then
+\begin{equation}\label{smoothG}
+ G=\frac{r+u}{1+(u-c)W(t)} .
+\end{equation}
+The threshold is $t$ and its mixing probability is
+$1-1/(1+(u-c)W(t))$. If there is no zero in $(0,1)$,
+then the static rule at $k/n$ is optimal and $G=1/W(k/n)$.
+\end{proposition}
+\begin{proof}
+The variable $u$ increases strictly from $c$ to infinity, with
+positive derivative. As a function of $u$ the numerator defining
+$t$ has derivative $L(z)$. It vanishes at $u=c$. Thus $t$ is an
+average of previous values of $L$, and
+\[
+ 0<t<L(z)<z,\qquad \frac{\dd t}{\dd u}=\frac{L(z)-t}{u-c}>0 .
+\]
+The derivative of $(u-c)W(t)$ is $j(t)+d(t)L(z)$. The latter
+increases strictly, since its derivative is
+\[
+ W''(t)\frac{\dd t}{\dd u}(L(z)-t)+d(t)\frac{\dd L(z)}{\dd u}>0.
+\]
+Differentiating $K$ proves the monotonicity. As $z$ tends to
+zero, $t$ tends to zero and $j(t)$ tends to one.
+
+For every $z$ as above,
+\begin{equation}\label{smoothlower}
+ cq+\Omega(q)+(u-c)\min(q,t)\ge u L(q).
+\end{equation}
+For $q\le t$ this follows from $q\ge L(q)$. For $q\ge t$
+subtract the right side. The resulting convex function has value
+and derivative zero at $z$. This proves the lower bound
+in~\eqref{smoothG} by mixing.
+
+For the upper bound note that
+\[
+ K(z)=1-j(t)(r+c)-d(t)h(z).
+\]
+At a zero use the two layers of the proof of Theorem~\ref{price}
+with coefficients $j(t),d(t)$ at zero and $z$, respectively.
+The original reward tends to one, the static reward is at most
+one, and the prophet obtains $j(t)+d(t)L(z)$, all divided by $n$
+as before. This proves equality. If there is no zero, let
+$z\uparrow1$. Then $t\to L(1)=k/n$ and the limiting $K$ is
+nonnegative. These two layers give the upper bound $1/W(k/n)$.
+For the lower bound the static profile at $k/n$ suffices since
+$L(q)\le\min(q,k/n)$.
+\end{proof}
+
+\section{A common coefficient at a shared decision}\label{sec:common}
+
+One can apply the preceding comparison to the path formulation
+of the horizon problem. We give the calculation because enforcing
+calibration independently in two branches can exclude the
+opponent needed in the original question.
+
+Represent a complete record by a word with $k$ letters $\ts$
+(takes) and $n-k$ letters $\tr$ (passes).
+To obtain such a word from a policy that may leave slots empty,
+start taking every remaining offer as soon as the number of
+offers remaining equals the number of open slots. This can only
+increase coverage. For a random word of the resulting policy set
+\[
+ X_{ij}=\Prob(\text{take }i\text{ precedes pass }j),
+ \qquad 1\le i\le k,\quad 1\le j\le n-k.
+\]
+The policy in Theorem~\ref{price} uses the same mixture at every
+layer. Its completion therefore gives one matrix $X$.
+
+For a comparator word $w$ record the lattice point $(i,j)$ after
+each step, with coordinates the counts of takes and passes.
+For positive coordinates let $I_{ij}$ indicate a visit,
+$E_{ij}$ arrival by a take, and $R_{ij}$ arrival by a pass.
+Define the cut
+\[
+ T(w,q)=kq+q\sum_{i,j}R_{ij}
+       +\sum_{i,j} X_{ij}(E_{ij}-qI_{ij}).
+\]
+These are the rectangular coordinates of~\cite{cuts}.
+
+\begin{proposition}\label{cut}
+For the mixture of Theorem~\ref{price},
+$T(w,q)\ge Gn L(q)$ for every word and layer.
+In particular let a random pair $(w,Q)$ satisfy
+$\E(E_{ij}-Q I_{ij})=0$ at every positive cell.
+With $J$ the indicator that the comparator ends in a take, put
+\[
+ d_{ij}=\E[J(E_{ij}-Q I_{ij})] .
+\]
+Then
+\begin{equation}\label{common}
+ \E\left[kQ+Q\sum_{i,j}R_{ij}\right]\ge Gn\,\E L(Q)
+\end{equation}
+without requiring $d_{ij}=0$. Using coefficients $X^1,X^0$
+on the two branches in the cut would add
+$\sum_{ij}(X^1_{ij}-X^0_{ij})d_{ij}$ to its expectation.
+\end{proposition}
+\begin{proof}
+At a policy prefix with $a$ takes and $b$ passes, let $c_{a+1}$
+count the passes before take $a+1$ in $w$. If $a=k$, charge
+zero. Otherwise, when $b<c_{a+1}$, charge one for a take and
+zero for a pass. In the remaining case charge $q$ whatever the
+decision. These charges bound the expected contribution of the
+observation to coverage, conditionally on the past. Indeed a
+contribution requires both a take and a rank at most $q$.
+
+In the first region a charged take is precisely a take earlier
+than its counterpart in $w$. In the second, a pass is earlier
+than its counterpart. The pathwise charge is therefore $kq$
+plus $1-q$ for each earlier take and $q$ for each earlier pass.
+The probability of an earlier take at a comparator arrival
+$(i,j)$ by a take is $X_{ij}$. The corresponding probability for
+a pass is $1-X_{ij}$. Neither can be early on its own initial
+axis. Averaging gives $T(w,q)$ and proves the bound.
+Taking expectations with the stated constraints proves
+\eqref{common}. The errors on the two branches are $d_{ij}$
+and $-d_{ij}$, giving the last assertion.
+\end{proof}
+
+For example, suppose every final-take path has prefix take counts
+at most those of one separating word, and every final-pass path
+has counts at least as large. Only points of the separating word
+can be shared. At a shared point entered by a take on this word,
+the final-take paths must also enter by a take, by comparing the
+previous prefix counts. For entry by a pass the corresponding
+statement holds for final-pass paths. Hence
+\[
+ d_{ij}=\min\{\E[J I_{ij}(1-Q)],\ \E[(1-J)I_{ij}Q]\}.
+\]
+Indeed both are upper bounds and one is an equality. Away from
+the separating word the residuals vanish. We use the common
+coefficient even on the separating word.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=1.55cm,y=1.14cm,font=\footnotesize,>=Stealth]
+  \draw[black!25] (0,0) grid[xstep=1.55cm,ystep=1.14cm] (2,2);
+  \draw[navy,thick,->] (0,0)--(1,0)--(1,1)--(1,2)--(2,2);
+  \draw[rust,thick,dashed,->] (0,0)--(1,0)--(1,1)--(2,1)--(2,2);
+  \foreach \a/\b in {0/0,1/0,1/1,1/2,2/1,2/2} \fill (\a,\b) circle (1.5pt);
+  \draw[navy] (1,1) circle (4pt);
+  \node[below] at (1,0) {Takes};
+  \node[left] at (0,1) {Passes};
+  \node[above] at (1,2) {$\ts\tr\tr\ts$};
+  \draw[black!70,densely dotted,very thick] (0,0)--(0,1)--(1,1);
+  \node[above] at (.44,1) {$\tr\ts$};
+  \node[below right,rust] at (2,1) {$\ts\tr\ts\tr$};
+  \begin{scope}[shift={(3.1,1)}]
+    \node[anchor=west] at (0,.75) {At the common cell $(1,1)$};
+    \node[anchor=west] at (0,.02) {$X_{11}\,d_{11}+X_{11}(-d_{11})=0$};
+    \node[anchor=west] at (0,-.69) {$d_{11}>0$ is possible.};
+  \end{scope}
+\end{tikzpicture}
+\caption{A shared vertex. The solid path is the separator in
+the four-value test of Section~\ref{sec:checks}. The dashed path
+is on the final-pass side. A final-take path can also reach
+$(1,1)$ by the dotted prefix. The cancellation uses all paths
+on each side.}
+\label{fig:shared}
+\end{figure}
+
+\section{Two choices from four offers}\label{sec:example}
+
+\subsection{The conclusion}
+The five-draw example of~\cite{split} has two implementations
+of the same shortening procedure. At each real decision, one
+uses a fresh random cutoff. The other averages this cutoff
+conditionally on the record and on whether the skip is still
+due. We denote their four-draw profiles by $\hr,\hm$.
+Both use the sorted allocation specified below.
+Let $G_{\mathrm{rnd}},G_{\mathrm{av}}$ be their respective
+values in~\eqref{menu}.
+
+\begin{theorem}\label{example}
+For $k=2$ and $n=4$ the two rules have the same original
+guarantee $g$. With the extra option of a static threshold,
+\begin{align}
+ 0.89972626&<g<0.89972627,\notag\\
+ 0.89992549&<G_{\mathrm{rnd}}<0.89992550,\label{three}\\
+ 0.90040846&<G_{\mathrm{av}}<0.90040847.\notag
+\end{align}
+The infimum for $G_{\mathrm{av}}$ can be approached with
+four reward values. Restricting to at most three values
+strictly increases it. No eligible law attains this infimum.
+
+Using $\hm$ with probability $99/100$ and the top fifth with
+probability $1/100$ gives a guarantee between $0.90036900$ and
+$0.90036901$. With the top $17\%$ in place of the top fifth,
+the ratio is less than $0.9$ on the Bernoulli law of parameter
+$0.2164$.
+\end{theorem}
+
+The unrestricted comparison is
+\begin{align*}
+ 0.8918499087&<v_{2,5}<0.8918499088,\\
+ 0.9068805166&<v_{2,4}<0.9068805167
+\end{align*}
+by~\cite[Section 5]{split}. Thus the option of using a static
+threshold helps, but the best four-offer policy is still better.
+
+\subsection{The decision probabilities}
+To reproduce the example, use a virtual record of two takes and
+three passes. Before some real observation we may record a pass
+without drawing anything. This uses the single skip.
+In the record we cannot distinguish the simulated pass from a real
+one. The selector privately knows whether the skip is still due.
+
+At a record with $j$ slots and $b$ passes left, let $s$ be the
+conditional probability that the skip is still due. Initially
+$s=1$. The two numbers determining the decision are $\alpha$,
+the marginal probability of a take, and $A_0$, the joint probability
+of a pending skip and a take. Put
+\[
+ \eta=1-\alpha,\qquad u=s-\eta/3.
+\]
+All probabilities here are conditional on the record.
+The following array has rows of mass $s$ and $1-s$.
+\begin{equation}\label{rows}
+\begin{array}{lccc}
+\toprule
+ &\text{Real take}&\text{Real pass}&\text{Simulated pass}\\
+\midrule
+\text{Skip due} & A_0&u-A_0&\eta/3\\
+\text{Skip used}&\alpha-A_0&1-s-\alpha+A_0&0\\
+\bottomrule
+\end{array}
+\end{equation}
+For the mean implementation, if the skip is due, use it with
+probability $\eta/(3s)$ before looking at an offer. If a real
+observation is requested, take it at rank at most $A_0/u$ in
+the pending case or $(\alpha-A_0)/(1-s)$ in the completed case.
+Ignore a row with zero mass. In the virtual record update
+\begin{equation}\label{updates}
+ s_{\ts}=A_0/\alpha,\qquad s_{\tr}=(u-A_0)/\eta .
+\end{equation}
+The histories $\ts\tr$ and $\tr\ts$ use different incoming
+probabilities, even though they have the same two budgets.
+On exhausting the slots, ignore all further offers. On exhausting
+the passes, take every remaining real offer, possibly leaving one
+slot unused.
+
+\begin{table}[tbp]
+\caption{The nine decisions. Divide both numerical columns by
+$10^9$. Each entry differs from its exact probability by less
+than $10^{-9}$. Taking the printed entries as exact gives a
+rational rule that also clears $90\%$ with the top-fifth mixture.}
+\label{tab:rows}
+\centering
+\begin{tabular}{lcrr}
+\toprule
+Record & $(j,b)$ & $10^9\alpha$ & $10^9 A_0$\\
+\midrule
+Empty & $(2,3)$ & 278274753 & 278274753\\
+$\ts$ & $(1,3)$ & 71879925 & 71879925\\
+$\tr$ & $(2,2)$ & 486858669 & 318558198\\
+$\ts\tr$ & $(1,2)$ & 164242748 & 108211598\\
+$\tr\ts$ & $(1,2)$ & 164242748 & 105673381\\
+$\tr\tr$ & $(2,1)$ & 573825022 & 161116040\\
+$\ts\tr\tr$ & $(1,1)$ & 388460741 & 87939384\\
+$\tr\ts\tr$ & $(1,1)$ & 388460741 & 81113311\\
+$\tr\tr\ts$ & $(1,1)$ & 388460741 & 55391471\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For a direct formula let $\pi_w$ denote the probability of a
+virtual prefix $w$. Its children have probabilities
+$\pi_w\alpha,\pi_w\eta$. Sum over the nine records of
+Table~\ref{tab:rows}, using the data at the indicated record.
+Then
+\begin{equation}\label{average}
+\begin{split}
+4\hm(q)
+ &=\sum_w\pi_w\{\min(A_0,uq)+\min(\alpha-A_0,(1-s)q)\}\\
+ &\quad+q\sum_{w:\,b=1}\pi_w(j\eta-u+A_0).
+\end{split}
+\end{equation}
+Indeed, the rejection that exhausts the passes leaves $j$
+forced positions, of which one is lost if the skip is still
+pending. Their expected number given $w$, including the
+probability of that rejection, is $j\eta-\eta s_{\tr}$.
+
+\subsection{The exact rule behind the table}\label{sec:inputs}
+We specify the inputs to the earlier construction to distinguish
+the exact decisions from their rational approximations.
+Write $F_0,G_0$ for the distribution function and truncated
+first moment of a $\Be(2,3)$ variable,
+\[
+ F_0(x)=6x^2-8x^3+3x^4,\qquad
+ G_0(x)=4x^3-6x^4+\tfrac{12}5x^5.
+\]
+Partition $(0,p)$ at the six successive right endpoints
+$x_1,\ldots,x_6=p$ of the calibrated tree of~\cite[Section 5]{split}.
+The cells in order are
+\[
+ (1,3),\ (1,2),\ (2,3),\ (1,1),\ (2,2),\ (2,1).
+\]
+For a cell with interval $(l,h)$ let $P_0$ have the beta law
+conditioned on that interval, let $m_{j,b}=F_0(h)-F_0(l)$
+and $v_{j,b}=G_0(h)-G_0(l)$. Then $\alpha=v_{j,b}/m_{j,b}$.
+With $r=v_{2,5}$ the defining flow equations are
+\begin{align*}
+ m_{j,b}&=v_{j+1,b}+m_{j,b+1}-v_{j,b+1}
+   &&((j,b)\ne(2,3)),\\
+ 1-F_0(p)&=m_{1,1}-v_{1,1}+2(m_{2,1}-v_{2,1}),\\
+ r&=1/(5m_{2,3}).
+\end{align*}
+Terms at absent cells are zero. The solution is the one certified
+in the box of~\cite[Table 2]{split}. The centers of the six
+coordinates, in billionths, are
+\[
+ 110012158,\ 211760038,\ 342315532,\ 435615905,\ 541578840,\ 608266791 .
+\]
+
+Independently of $P_0$ let $U$ have density $2u$ on $[0,1]$.
+The possible cutoffs have finite measure $\nu$ given by
+\[
+ V=P_0+(1-P_0)U,\qquad Q=P_0/V,\qquad
+ \nu(E)=\E[V\ind_{\{Q\in E\}}].
+\]
+Its mass is $1-\eta/3$ and its first moment is $\alpha$.
+Assign its largest cutoffs, of total mass $u$, to the pending
+row and the rest to the completed row. The first moment of the
+pending part is $A_0$. The measure is atomless, so the split
+is well defined up to sets of measure zero.
+The randomized implementation draws a cutoff from the
+corresponding part normalized by its mass. The mean implementation
+uses its mean. Either one gives~\eqref{rows}. Feasibility at all
+nine records is verified below.
+
+For clarity, in this example $L(q)=q-q^3+q^4/2$.
+The randomized profile is~\eqref{shape} with $N=5$ and
+\[
+ c=\frac14\left(\frac{2(1-r)}3-\zeta\right),\qquad
+ \zeta=\sum_{w:\,b=1}\pi_w(u-A_0).
+\]
+Here $\zeta$ is the probability of a pending skip upon reaching
+the forced suffix. Replacing random cutoffs by their conditional
+means increases each layer weakly by concavity of the minimum.
+The profiles have the same derivative at zero. In fact every
+real cutoff is positive almost surely, so this derivative counts
+the same real visits divided by four. Thus both guarantees equal
+$g=r+c$ when $c>0$.
+
+\subsection{Where the worst layers are}
+For the averaged rule, $D_x=L-x\hm$ is piecewise quartic.
+Figure~\ref{fig:peaks} shows the two positive maxima at the
+minimizing price. The third tight layer is the limit at zero.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=13.6cm,y=.60cm,font=\footnotesize]
+  \draw[->] (0,-6.07)--(0,2.64) node[above] {$10^3 D_x(q)$};
+  \draw[->] (0,0)--(.773,0) node[right] {$q$};
+  \foreach \y in {-6,-4,-2,2}
+    \draw (.005,\y)--(-.005,\y) node[left] {$\y$};
+  \foreach \x in {0.1,0.2,0.3,0.4,0.5,0.6,0.7}
+    \draw (\x,-.10)--(\x,.10);
+  \foreach \x in {0.1,0.2,0.3,0.4,0.5,0.6,0.7}
+    \node[below] at (\x,-6.04) {$\x$};
+  \draw[black!40] (0,-6.04)--(.75,-6.04);
+  \draw[navy,thick,line join=round] plot coordinates {
+    (0.000000,0.000000) (0.005000,0.051558) (0.010000,0.102370) (0.015000,0.151697)
+    (0.020000,0.198809) (0.025000,0.242982) (0.030000,0.283499) (0.035000,0.319651)
+    (0.040000,0.350738) (0.045000,0.376066) (0.050000,0.394948) (0.055000,0.406705)
+    (0.060000,0.410667) (0.065000,0.406170) (0.070000,0.392557) (0.075000,0.369179)
+    (0.080000,0.335396) (0.085000,0.290574) (0.090000,0.234086) (0.095000,0.165313)
+    (0.100000,0.083645) (0.104079,0.007044) (0.105000,0.037137) (0.110000,0.192117)
+    (0.115000,0.332413) (0.120000,0.457444) (0.125000,0.566635) (0.130000,0.659420)
+    (0.135000,0.735241) (0.140000,0.793547) (0.145000,0.833793) (0.150000,0.855443)
+    (0.155000,0.857969) (0.160000,0.840850) (0.165000,0.803571) (0.168093,0.770191)
+    (0.169429,0.784924) (0.170000,0.809830) (0.175000,1.016102) (0.178789,1.158021)
+    (0.180000,1.200719) (0.185000,1.363197) (0.190000,1.503058) (0.195000,1.619836)
+    (0.200000,1.713068) (0.205000,1.782300) (0.210000,1.827087) (0.215000,1.846989)
+    (0.216441,1.848045) (0.220000,1.841576) (0.225000,1.810424) (0.230000,1.753116)
+    (0.235000,1.669243) (0.240000,1.558405) (0.245000,1.420207) (0.250000,1.254264)
+    (0.255000,1.060196) (0.260000,0.837633) (0.265000,0.586211) (0.270000,0.305573)
+    (0.275000,-0.004630) (0.278838,-0.262992) (0.280000,-0.312703) (0.281250,-0.367983)
+    (0.285000,-0.409090) (0.290000,-0.490667) (0.295000,-0.603128) (0.300000,-0.746784)
+    (0.305000,-0.921940) (0.310000,-1.128892) (0.315000,-1.367928) (0.320000,-1.639329)
+    (0.325000,-1.943370) (0.330000,-2.280317) (0.335000,-2.650428) (0.340000,-3.053954)
+    (0.345000,-3.491140) (0.350000,-3.962222) (0.355000,-4.467428) (0.360000,-5.006979)
+    (0.365000,-5.581090) (0.366428,-5.751461) (0.370000,-5.444065) (0.375000,-5.043734)
+    (0.380000,-4.678558) (0.385000,-4.348722) (0.390000,-4.054402) (0.395000,-3.795766)
+    (0.400000,-3.572975) (0.405000,-3.386184) (0.410000,-3.235539) (0.415000,-3.121178)
+    (0.420000,-3.043233) (0.425000,-3.001826) (0.430000,-2.997076) (0.435000,-3.029090)
+    (0.440000,-3.097970) (0.445000,-3.203809) (0.450000,-3.346693) (0.451823,-3.408017)
+    (0.454068,-3.401692) (0.455000,-3.350350) (0.460000,-3.096846) (0.463095,-2.958591)
+    (0.465000,-2.800533) (0.470000,-2.411448) (0.475000,-2.059728) (0.480000,-1.745413)
+    (0.485000,-1.468538) (0.490000,-1.229128) (0.495000,-1.027203) (0.500000,-0.862773)
+    (0.504901,-0.737983) (0.505000,-0.729321) (0.510000,-0.309107) (0.515000,0.073622)
+    (0.520000,0.418886) (0.525000,0.726710) (0.530000,0.997129) (0.535000,1.230183)
+    (0.540000,1.425922) (0.545000,1.584401) (0.550000,1.705685) (0.555000,1.789844)
+    (0.560000,1.836958) (0.563875,1.848045) (0.565000,1.847112) (0.570000,1.820400)
+    (0.575000,1.756925) (0.580000,1.656793) (0.585000,1.520123) (0.590000,1.347036)
+    (0.595000,1.137666) (0.600000,0.892149) (0.605000,0.610633) (0.610000,0.293272)
+    (0.615000,-0.059774) (0.620000,-0.448335) (0.625000,-0.872236) (0.630000,-1.331292)
+    (0.630142,-1.344821) (0.635000,-1.501266) (0.640000,-1.696548) (0.642747,-1.818578)
+    (0.645000,-1.704817) (0.650000,-1.477182) (0.655000,-1.283672) (0.660000,-1.124057)
+    (0.665000,-0.998102) (0.670000,-0.905562) (0.671177,-0.888616) (0.675000,-0.816451)
+    (0.680000,-0.751096) (0.680030,-0.750798) (0.685000,-0.670511) (0.690000,-0.621998)
+    (0.695000,-0.605570) (0.700000,-0.620937) (0.705000,-0.667804) (0.710000,-0.745866)
+    (0.715000,-0.854813) (0.720000,-0.994325) (0.720032,-0.995328) (0.725000,-1.141744)
+    (0.730000,-1.318923) (0.735000,-1.525666) (0.740000,-1.761625) (0.745000,-2.026443)
+    (0.750000,-2.319757)
+  };
+  \draw[rust,dashed,thick] (0,0)--(.178789,1.848045)--(.75,1.848045);
+  \foreach \x/\k in {.216441/1,.563875/2}{
+    \draw[black!48,dotted] (\x,0)--(\x,1.848045);
+    \fill[navy] (\x,1.848045) circle (2pt);
+    \node[above] at (\x,1.848045) {$z_{\k}$};}
+  \node[rust] at (.395,2.43) {$10^3\min(Aq,B)$};
+\end{tikzpicture}
+\caption{The residual and its bound at $x\simeq1.099960717$.
+The two points have the same height. The initial slope
+determines $A$, and the common height determines $B$.
+The horizontal range ends at $0.75$. The exact checks
+use all of $[0,1]$.}
+\label{fig:peaks}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{example}]
+We give the enclosures used for the decision. Section~\ref{sec:checks}
+details their rational verification. All terminating decimals in
+inequalities are exact.
+
+The input calculation gives $0.8997262650<g<0.8997262651$,
+so $c>0$. For $\hr$, Proposition~\ref{smooth} has a sign change
+from positive to negative in
+\[
+ 0.419091518<z<0.419091520 .
+\]
+This interval lies below $p$, so $\Omega(z)=\Omega'(z)=0$.
+Substitution gives the bound on $G_{\mathrm{rnd}}$ in~\eqref{three}.
+
+For $\hm$ let $I=[1.09996071680,1.09996071697]$ and put
+\[
+ J_1=[0.20,0.24],\quad J_2=[0.55,0.58].
+\]
+Throughout $I$ the unique divided contact is zero.
+The function $\hm$ is affine on each $J_i$, with slope $m_i$.
+The function $D_x$ has a unique maximum on $J_i$ at $z_i$
+given by $L'(z_i)=xm_i$. The difference
+$D_x(z_1)-D_x(z_2)$ is negative at the left end of $I$ and
+positive at the right end. Its derivative in $x$ is
+$\hm(z_2)-\hm(z_1)>0$. There is therefore a unique crossing
+$x_*$ in $I$.
+At $x_*$ no other point maximizes $D_{x_*}$, and
+\begin{align*}
+ 0.21644139&<z_1<0.21644140,\\
+ 0.56387534&<z_2<0.56387535.
+\end{align*}
+The two one-sided derivatives satisfy
+\begin{align*}
+ C'_-(x_*)&=1-j(t)g-d(t)\hm(z_2)\in(-0.00326,-0.00325),\\
+ C'_+(x_*)&=1-j(t)g-d(t)\hm(z_1)\in(0.06475,0.06476),
+\end{align*}
+where $t=B(x_*)/A(x_*)$. By convexity, $x_*$ is the unique
+minimizer. Theorem~\ref{price} gives the last bound
+in~\eqref{three}. Table~\ref{tab:mixture} gives the choices
+realizing both guarantees.
+
+\begin{table}[tbp]
+\caption{Optimal static alternatives. Each pair of numbers
+bounds the parameter strictly. The final column is the
+probability of using the static rule for the entire experiment.}
+\label{tab:mixture}
+\centering
+\begin{tabular}{lll}
+\toprule
+Cutoffs in the base rule & Static threshold & Probability\\
+\midrule
+Randomized & $(0.2658534,0.2658535)$ & $(0.0051097,0.0051098)$\\
+Conditional means & $(0.1787890,0.1787892)$ & $(0.0095860,0.0095861)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+It remains to show that four reward values are necessary.
+Normalize each law by $P(F)/4=1$. Encode its layers of size $q$
+by a probability measure on $[0,1]$, weighting each height
+increment by $L(q)$. The rewards divided by four are the
+integrals of $\hm/L$ and $\min(s,q)/(W(s)L(q))$ for any
+static $s>0$. Each integrand extends continuously to zero.
+
+For a sequence approaching the infimum, take a weak limit
+of these probability measures along a subsequence, using
+compactness of the unit interval. Each fixed rule has limiting
+reward at most $G_{\mathrm{av}}$. The optimal mixture is at
+least $G_{\mathrm{av}}$ everywhere, with equality precisely
+at $0,z_1,z_2$. Thus the limiting measure is supported there,
+and since both mixing probabilities are positive, the
+original rule and threshold $t$ both attain $G_{\mathrm{av}}$
+on this measure.
+
+Divide the three masses by $G_{\mathrm{av}}$ and, at the two
+positive contacts, also by $L(z_i)$. Call the results
+$a_0,a_1,a_2$. Near $t$ we have $0<s<z_1<z_2$. The static
+reward in these new units is
+\[
+ \frac{a_0+(a_1+a_2)s}{W(s)}\le1
+\]
+with equality at $t$. Tangency forces $a_0=j(t)>0$ and
+$a_1+a_2=d(t)>0$. Since
+\[
+ j(t)g+a_1\hm(z_1)+a_2\hm(z_2)=1 ,
+\]
+the strict derivative signs force both $a_1$ and $a_2$ to be
+positive. A law with at most three values has at most two
+layers of positive weight, or three including a layer at one
+if the smallest reward is positive. Neither type can have this
+weak limit. Indeed, in a subsequence of fixed type the locations
+and weights have convergent subsequences, and an atom fixed at
+one can only persist there or disappear. This proves sharpness.
+It also proves nonattainment by any law. Its layer measure has no
+mass at zero because $L(0)=0$, whereas every minimizing limit
+has mass $G_{\mathrm{av}}j(t)>0$ there.
+
+Finally, with probability $1/100$ on the top fifth, the
+mixture ratio tends at zero to
+\[
+ \frac{99}{100}g+\frac{1}{100W(1/5)} .
+\]
+Section~\ref{sec:checks} verifies that this is the minimum
+including the limiting layer. For the top $17\%$ the ratio
+at $q=0.2164$ is between $0.89999234$ and $0.89999235$.
+\end{proof}
+
+\section{Verification of the example}\label{sec:checks}
+
+\subsection{Enclosing the tree}
+All inputs are included with the article.
+The file \texttt{anc/split.py} is the exact calculation
+of~\cite{split}. We use its contact equations, whose unique
+solution in the specified box supplies the six label intervals
+and positive dual prices. Here is the error bound needed for the
+present use of those equations. With residual vector $F_1$,
+center $a$ and $B_0=DF_1(a)^{-1}$, put
+\[
+ T(y)=y-B_0 F_1(y),\qquad \rho=10^{-9},\qquad
+ \theta=256\rho\|B_0\|_\infty .
+\]
+The derivative estimate of~\cite[Section 5.2]{split} and
+$\|B_0\|_\infty<14$ give contraction factor
+$\theta<4\cdot10^{-6}$ on the closed box of radius $\rho$
+in the maximum norm. The program verifies
+$\|T(a)-a\|_\infty+\theta\rho<\rho$ by exact elimination.
+To separate the two peaks, \texttt{anc/envelope.py} takes
+one further step. The solution lies within $\theta^2\rho$
+of $T(T(a))$. This follows by applying the contraction twice
+to the fixed point and the center.
+
+For the largest cutoffs of mass $u$ the program bounds the
+threshold on $Q$ by bisection using the two integrals
+in~\cite[Section 6.1]{split}. For a trial cutoff $t>0$ set
+$y=\min(h,\max(l,t))$ in a label interval $(l,h)$ and
+$J=12(y^5-l^5)/5$. The masses of takes and passes above the
+cutoff, multiplied by the interval mass, are
+\begin{align*}
+ &((1-t)/t)^2J+G_0(h)-G_0(y),\\
+ &\tfrac23\{((1-t)/t)^3J+(F_0-G_0)(h)-(F_0-G_0)(y)\}.
+\end{align*}
+These follow by integrating first over $U$ in the definition
+of $Q$. Their sum decreases to zero. For a full row use the
+whole measure. Otherwise check the two bracket signs after
+$58$ bisections for each endpoint. Propagating the resulting
+intervals by~\eqref{updates} verifies Table~\ref{tab:rows} and
+gives the twenty terms in~\eqref{average}. Two of the nine
+records have no completed row. Four of the records can begin a
+forced suffix on a pass. All real cutoffs for the mean rule
+are larger than $1/10$.
+
+\subsection{Checks on entire intervals}
+Every breakpoint of $\hm$ lies strictly outside both closed
+contact intervals $J_1,J_2$. Summing the constant and
+linear terms of~\eqref{average} on each interval gives the
+two slopes $m_i$. We bracket the roots of $L'(q)=xm_i$ by
+$52$ bisections for each extreme slope. If $q_0$ is the
+midpoint of a resulting bracket for $z_i$, use
+\[
+ D_x(q_0)\le D_x(z_i)
+   \le D_x(q_0)+D_x'(q_0)(z_i-q_0).
+\]
+The signs at the ends of $I$ and the bounds for the derivatives
+of $C$ use these intervals. At the crossing we intersect the
+two enclosures for the common maximum.
+
+On $[0,1/10]$, $D_x(q)=(1-xg)q-q^3+q^4/2$. Thus the divided
+maximum on this interval is unique at zero. In addition,
+$0<(1-xg)/10<B(x_*)$ throughout the bracket, using
+the lower bound for the common peak. On each interval of length
+$1/100$ in $[1/10,1]$ bound $L$ above by its tangent at the
+midpoint and $\hm$ below by its chord. The resulting upper line
+for $D_x$ is strictly below $(1-xg)q$ at both ends. Outside
+the two contact intervals it is also below the lower bound for
+the common peak. All tests use rational endpoints, with outward
+rounding to multiples of $10^{-32}$ in the interval calculations.
+
+The same tangent and chord test proves the guarantee for the
+fixed top-fifth mixture. For comparison, change the allocation
+before averaging. Instead of taking the largest $Q$ values, assign
+the lowest $U$ values to the pending row as in the original beta
+split of~\cite{all}. This gives an original guarantee between
+$0.89932867$ and $0.89932868$. With probability $1/100$ of
+switching to the top $17\%$, its guarantee lies between
+$0.90007095$ and $0.90007096$. The ordering of the two
+mean rules by guarantee is therefore reversed by adding this same
+static option with the same mixing probability.
+
+\subsection{A rational rule and a four-value law}
+The second calculation, \texttt{anc/four.py}, can be run without
+solving a nonlinear system. It takes the entries of
+Table~\ref{tab:rows} as exact. It also tests the entire box of
+radius $10^{-9}$ around them, keeping $A_0=\alpha$ before the
+first pass. It propagates lower and upper bounds separately for
+the probability of a visit, the two row masses and the take
+probabilities. All row entries are nonnegative. The lower bounds
+in~\eqref{average} with a $1/100$ chance of switching to the
+top fifth give a ratio of at least $0.90036$ on every layer.
+The upper bounds with the same chance of switching to the top
+$17\%$ give a ratio below $0.9$ at $q=541/2500$.
+
+For an upper bound uniform over all static thresholds, use the
+following three nested increments. A draw of rank $u$ receives
+the sum of the heights on rows with $u\le q$.
+\begin{equation}\label{finitelaw}
+\begin{array}{ll}
+\toprule
+\text{Layer size }q&\text{Height}\\
+\midrule
+10^{-10}&0.971253108\cdot10^{10}\\
+0.216441396&0.015706204\\
+0.563875348&0.312767773\\
+\bottomrule
+\end{array}
+\end{equation}
+These four possible rewards include zero. The program computes
+the prophet reward $P$ on all $4^4=256$ ordered samples and
+checks it against the sum of the heights times $4L(q)$.
+The base reward is below $0.900409P$ throughout the box.
+Every static threshold $t$ earns at most
+\[
+ (0.971253108+0.328473977t)(4-4t^2+2t^3)<0.900409P .
+\]
+The first bound replaces the contribution of the rare layer to
+the integrated upper quantile by its full mean. For the second,
+the program expresses the difference from $0.900409P$ in the
+Bernstein basis of degree four and bisects a cell whenever
+some coefficient is nonpositive. The ten final cells have
+strictly positive coefficients throughout their lists.
+This proves the upper bound even when the selector knows this
+particular law.
+
+The file \texttt{anc/paths.py} uses the same law and the
+rational rule. It lists all six possible complete words after the
+top-fifth mixture and checks both formulas for the cut in
+Proposition~\ref{cut}. The Bellman prices, together with the
+reward heights, divide the range of heights into seven intervals.
+The comparator at the mean is $\ts\tr\tr\ts$. At $(1,1)$
+the two errors are nonzero and opposite. In units of height,
+the final-take error is $10^{-10}(V_{1,2}(F)-\mu)$, where
+$V_{1,2}(F)$ is the optimal online return from one choice in
+two draws. This error is about $9.71\cdot10^{-11}$.
+The unrestricted Bellman ratio for~\eqref{finitelaw} lies between
+$0.980798$ and $0.980799$. Thus a law almost worst for the
+restricted choice is quite favorable to fully adaptive selection.
+
+\subsection{Formal scope and limitations}
+In \texttt{anc/Backup.lean} we prove~\eqref{explicit} from
+\eqref{pay} for the original infimum. We apply it to a calibrated
+tree with a positive net payment. The proof includes policies
+with independent random seeds. It uses the definitions of optimal
+online reward and expected top-$k$ sum on the product probability
+space. It requires the stated sign of the payment. The two
+large computations in~\cite{reach} remain outside this proof.
+
+The file \texttt{anc/Table.lean} gives a separate proof on all
+real layers from two integer tables. The Python routine bounds
+each of the twenty terms of~\eqref{average} over the entire input
+box. It absorbs the visit probabilities into the minima and rounds
+the resulting bounds outwards in billionths. The Lean proof
+compares the unnormalized profiles with $4L$, using the lower
+table on the whole interval and the upper one at $541/2500$.
+The program checks the agreement of all eighty integer entries
+and the static terms.
+The table conversion, minimax theorem, sharpness of the four
+values and exact contact calculation are outside Lean.
+
+The sharpness example is specific to choosing between two kinds
+of rules before the first observation. Neither its upper law
+nor its support bound is asserted to be sharp for the
+unrestricted optimal stopping problem.
+
+\section*{Contributions}
+Nazeeh Abdul-Hadi chose the adjacent-horizon problem and the
+known-law model, prioritized the two-choice case, and directed
+the investigation of shared decisions, exact comparisons and
+formal verification. OpenAI Codex developed the arguments,
+programs, Lean proofs and figures and prepared the manuscript
+under his direction.
+
+\begin{thebibliography}{99}
+
+\bibitem{cuts}
+N. Abdul-Hadi, \emph{An exact dual with one mean constraint
+per cell} and \emph{An exact root split along one comparator
+path}, \archive{ordered-cuts/calibrated-dual.md}{dual}
+and \archive{ordered-cuts/branch-separator.md}{separator}
+research notes, 2026.
+
+\bibitem{all}
+N. Abdul-Hadi, \emph{Strict horizon monotonicity for the multi-unit
+i.i.d.\ prophet inequality},
+\archive{monotonicity/monotonicity.pdf}{preprint}, 2026.
+
+\bibitem{reach}
+N. Abdul-Hadi, \emph{A stronger lower bound on adjacent differences
+of i.i.d.\ prophet ratios},
+\archive{uniform-lower-bound/reach.pdf}{preprint}, 2026.
+
+\bibitem{split}
+N. Abdul-Hadi, \emph{Shortening i.i.d.\ prophet policies by sorting
+cutoffs}, \archive{optimal-splitting/shorten.pdf}{preprint}, 2026.
+
+\bibitem{am}
+N. Arnosti and W. Ma, \emph{Tight guarantees for static threshold
+policies in the prophet secretary problem},
+\href{https://arxiv.org/abs/2108.12893v2}{arXiv:2108.12893v2}.
+
+\bibitem{gmz}
+A. Goldenshluger, Y. Malinovsky and A. Zeevi,
+\emph{Optimal single threshold stopping rules and sharp prophet
+inequalities}, \href{https://arxiv.org/abs/2404.12949v4}{arXiv:2404.12949v4}.
+
+\bibitem{jmz}
+J. Jiang, W. Ma and J. Zhang,
+\emph{Tightness without counterexamples: A new approach and new
+results for prophet inequalities}, Math. Oper. Res. \textbf{51}
+(2026), no.~2, 956--987. References to theorem numbers use
+\href{https://arxiv.org/abs/2205.00588v5}{arXiv:2205.00588v5}.
+
+\bibitem{lmppv}
+P. Loiseau, M. Molina, V. Perchet, S. Perez-Salazar and V. Verdugo,
+\emph{Kernel methods for refined prophet inequalities},
+\href{https://arxiv.org/abs/2608.08662}{arXiv:2608.08662}.
+
+\bibitem{ordos}
+ORd\H{o}s Problems, \emph{Monotonicity in $T$ of the tight
+$k$-unit IID prophet ratio},
+\href{https://ordos-problems.github.io/problems/kunit-prophet-iid-monotonicity-in-T.html}{Problem 58},
+contributed by W. Ma.
+
+\end{thebibliography}
+\end{document}

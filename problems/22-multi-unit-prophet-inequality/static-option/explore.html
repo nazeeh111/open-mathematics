@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Two choices in four offers · An interactive example</title>
+<style>
+:root{color-scheme:light;--ink:#182b3a;--muted:#465d6c;--line:#ced9de;--blue:#134c73;--rust:#983713}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 Georgia,"Times New Roman",serif;font-variant-numeric:lining-nums tabular-nums}
+main{max-width:960px;margin:0 auto;padding:36px 36px 28px}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(30px,4.5vw,44px);line-height:1.14;font-weight:500;margin:8px 0 16px}
+h2{font-size:21px;line-height:1.25;font-weight:500;margin:0 0 12px}
+.lede{font-size:19px;line-height:1.48;max-width:77ch}
+button,input,output,.sans,figcaption,summary,footer,.result-label,svg text,label{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.sans,figcaption,footer{font-size:14px;color:var(--muted)}
+.experiment{margin-top:24px;padding:24px 0 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.91fr);gap:36px;border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
+.knobs{display:flex;flex-direction:column;gap:12px}
+.block label{font-size:15px;line-height:1.4;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+output{font-variant-numeric:tabular-nums;font-size:16px;color:var(--blue);font-weight:600;white-space:nowrap}
+input[type=range]{display:block;margin:0;width:100%;height:30px;accent-color:var(--blue);cursor:pointer}
+.presets{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+button{font-size:14px;font-weight:500;line-height:1.35;padding:8px 12px;border-radius:6px;border:1px solid #9db2be;background:white;color:var(--ink);cursor:pointer}
+button:hover{background:#eff5f8}
+button[aria-pressed=true]{color:white;background:var(--blue);border-color:var(--blue)}
+:focus-visible{outline:3px solid #b04b16;outline-offset:3px}
+.result{border-left:1px solid var(--line);padding-left:32px}
+.result-label{color:var(--muted);font-size:15px}
+#ratio{font-size:clamp(34px,4vw,46px);line-height:1.2;font-weight:500;letter-spacing:-.5px;margin:4px 0 8px;color:var(--blue)}
+#ratio.short{color:var(--rust)}
+#message{line-height:1.45;font-size:17px;max-width:40ch}
+#margin{font-size:14px;color:var(--muted);margin-bottom:8px}
+figure{padding:24px 0 16px}
+svg{display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair;overflow:visible}
+svg text{font-size:13px;fill:var(--muted);font-variant-numeric:tabular-nums}
+svg .goal{fill:var(--ink);font-weight:600}
+figcaption{font-size:14px;line-height:1.5;margin-top:8px}
+details{border-top:1px solid var(--line);padding:16px 0}
+summary{font-size:16px;color:var(--blue);cursor:pointer;font-weight:500}
+details p{font-size:16px;max-width:85ch;margin-top:12px}
+footer{border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:740px){main{padding:24px 20px}h1{margin-bottom:12px}.lede{font-size:17px}.experiment{margin-top:20px;grid-template-columns:1fr;gap:16px;padding:16px 0}.result{padding:0;border:0}.result-label,#margin{font-size:14px}#message{font-size:16px;max-width:none}.knobs{gap:8px}figure{padding-top:16px}h2{font-size:19px}button{padding:8px 10px}.presets{gap:8px}svg text{font-size:12px}}
+@media print{main{padding:0}.presets,details{display:none}.experiment{display:block}.result{border:0;padding:0}input{visibility:hidden;height:0!important}.knobs{margin-bottom:12px}figure{break-inside:avoid}svg{max-height:260px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="sans">Two choices in four offers</p>
+  <h1>Can one extra threshold clear 90%?</h1>
+  <p class="lede">Four independent offers arrive one at a time from a distribution you know. You can keep two. Your usual rule guarantees 89.97% of what a prophet earns in expectation by picking the best two. Try switching to a fixed rule for some rounds.</p>
+</header>
+<section aria-label="Try a rule" class="experiment">
+  <div class="knobs">
+    <div class="block">
+      <label for="cut">Accept offers in the top <output id="threshold" for="cut">20.00%</output></label>
+      <input type="range" id="cut" min="15" max="25" step="0.01" value="20" aria-label="Top fraction accepted by the fixed rule" aria-valuetext="20.00%">
+    </div>
+    <div class="block">
+      <label for="prob">Chance of switching <output id="probability" for="prob">1.00%</output></label>
+      <input type="range" id="prob" min="0" max="2" step="0.01" value="1" aria-label="Probability of using the fixed rule" aria-valuetext="1.00%">
+    </div>
+    <div class="presets" aria-label="Examples">
+      <button data-cut="17" data-prob="1" aria-pressed="false">Try 17%</button>
+      <button data-cut="20" data-prob="1" aria-pressed="true">Try 20%</button>
+      <button data-cut="20" data-prob="0" aria-pressed="false">No switch</button>
+    </div>
+  </div>
+  <div class="result" role="status" aria-live="polite" aria-atomic="true">
+    <p class="result-label">Worst-case guarantee</p>
+    <p id="ratio">90.03690%</p>
+    <p id="margin" class="sans">0.03690 percentage points above 90%</p>
+    <p id="message">The guarantee is approached as positive offers become arbitrarily rare.</p>
+  </div>
+</section>
+<figure>
+  <h2>Guarantee as the cutoff changes</h2>
+  <svg id="figure" role="img" aria-labelledby="title desc" viewBox="0 0 860 276">
+    <title id="title">Worst-case ratio versus the fraction accepted</title>
+    <desc id="desc">With a 1% chance of switching, a 17% cutoff falls just below the target. A 20% cutoff clears it.</desc>
+    <g id="plot">
+<line x1="64" x2="836" y1="16.00" y2="16.00" stroke="#d4dee4"/>
+<text x="56" y="20" text-anchor="end" class="">90.05%</text>
+<line x1="64" x2="836" y1="81.33" y2="81.33" stroke="#334d60" stroke-dasharray="5 4" stroke-width="1.6"/>
+<text x="56" y="85.33" text-anchor="end" class="goal">90.00%</text>
+<line x1="64" x2="836" y1="146.67" y2="146.67" stroke="#d4dee4"/>
+<text x="56" y="150.67" text-anchor="end" class="">89.95%</text>
+<line x1="64" x2="836" y1="212.00" y2="212.00" stroke="#d4dee4"/>
+<text x="56" y="216" text-anchor="end" class="">89.90%</text>
+<text x="64.00" text-anchor="middle" y="235">15%</text>
+<text x="218.40" text-anchor="middle" y="235">17%</text>
+<text x="372.80" text-anchor="middle" y="235">19%</text>
+<text x="527.20" text-anchor="middle" y="235">21%</text>
+<text x="681.60" text-anchor="middle" y="235">23%</text>
+<text x="836.00" text-anchor="middle" y="235">25%</text>
+<text x="450" text-anchor="middle" y="264">Top fraction accepted by the fixed rule</text>
+<polyline fill="none" stroke="#134c73" stroke-width="2.7" stroke-linejoin="round" points="64.00,199.92 67.86,196.95 71.72,193.98 75.58,191.02 79.44,188.05 83.30,185.09 87.16,182.13 91.02,179.17 94.88,176.21 98.74,173.25 102.60,170.29 106.46,167.34 110.32,164.39 114.18,161.44 118.04,158.49 121.90,155.54 125.76,152.59 129.62,149.65 133.48,146.70 137.34,143.76 141.20,140.82 145.06,137.88 148.92,134.94 152.78,132.01 156.64,129.07 160.50,126.14 164.36,123.21 168.22,120.28 172.08,117.35 175.94,114.42 179.80,111.50 183.66,108.57 187.52,105.65 191.38,102.73 195.24,99.81 199.10,96.90 202.96,93.98 206.82,91.07 210.68,88.15 214.54,85.24 218.40,82.33 222.26,79.43 226.12,76.84 229.98,75.46 233.84,74.07 237.70,72.69 241.56,71.31 245.42,69.93 249.28,68.54 253.14,67.16 257.00,65.78 260.86,64.40 264.72,63.03 268.58,61.65 272.44,60.27 276.30,58.89 280.16,57.52 284.02,56.14 287.88,54.77 291.74,53.39 295.60,52.02 299.46,50.65 303.32,49.28 307.18,47.91 311.04,46.53 314.90,45.16 318.76,43.80 322.62,42.43 326.48,41.06 330.34,39.69 334.20,38.33 338.06,36.96 341.92,35.59 345.78,34.23 349.64,32.87 353.50,31.50 357.36,30.14 361.22,28.78 365.08,28.34 368.94,28.55 372.80,28.77 376.66,28.98 380.52,29.19 384.38,29.41 388.24,29.62 392.10,29.84 395.96,30.05 399.82,30.27 403.68,30.48 407.54,30.70 411.40,30.92 415.26,31.14 419.12,31.35 422.98,31.57 426.84,31.79 430.70,32.01 434.56,32.23 438.42,32.45 442.28,32.67 446.14,32.90 450.00,33.12 453.86,33.34 457.72,33.56 461.58,33.79 465.44,34.01 469.30,34.23 473.16,34.46 477.02,34.68 480.88,34.91 484.74,35.13 488.60,35.36 492.46,35.59 496.32,35.82 500.18,36.04 504.04,36.27 507.90,36.50 511.76,36.73 515.62,36.96 519.48,37.19 523.34,37.42 527.20,37.65 531.06,37.88 534.92,38.11 538.78,38.35 542.64,38.58 546.50,38.81 550.36,39.05 554.22,39.28 558.08,39.51 561.94,39.75 565.80,39.98 569.66,40.22 573.52,40.46 577.38,40.69 581.24,40.93 585.10,41.17 588.96,41.41 592.82,41.64 596.68,41.88 600.54,42.12 604.40,42.36 608.26,42.60 612.12,42.84 615.98,43.09 619.84,43.33 623.70,43.57 627.56,43.81 631.42,44.05 635.28,44.30 639.14,44.54 643.00,44.79 646.86,45.03 650.72,45.27 654.58,45.52 658.44,45.77 662.30,46.01 666.16,46.26 670.02,46.51 673.88,46.75 677.74,47.00 681.60,47.25 685.46,47.50 689.32,47.75 693.18,48.00 697.04,48.25 700.90,48.50 704.76,48.75 708.62,49.00 712.48,49.25 716.34,49.51 720.20,49.76 724.06,50.01 727.92,50.27 731.78,50.52 735.64,50.77 739.50,51.03 743.36,51.28 747.22,51.54 751.08,51.80 754.94,52.05 758.80,52.31 762.66,52.57 766.52,52.82 770.38,53.08 774.24,53.34 778.10,53.60 781.96,53.86 785.82,54.12 789.68,54.38 793.54,54.64 797.40,54.90 801.26,55.16 805.12,55.43 808.98,55.69 812.84,55.95 816.70,56.21 820.56,56.48 824.42,56.74 828.28,57.01 832.14,57.27 836.00,57.54"/>
+<path d="M450.00 33.12V212" stroke="#647d8e" stroke-dasharray="3 3"/>
+<circle cx="450.00" cy="33.12" r="6.5" stroke="white" stroke-width="2" fill="#134c73"/>
+    </g>
+  </svg>
+  <figcaption>The vertical scale zooms in on 90%. The dot shows your cutoff. Move it by selecting a point on the chart or using the slider. Both example buttons set the chance of switching to 1%.</figcaption>
+</figure>
+<noscript>Enable JavaScript for the sliders. The graph shows the top-fifth example.</noscript>
+<details>
+  <summary>Why does 20% work when 17% fails?</summary>
+  <p>Imagine that each offer is one with probability 21.64% and zero otherwise. Accepting only the top 17% makes you pass on too many ones. That fixed rule alone earns about 79.81% of the prophet’s expected total. The top fifth earns about 92.98%.</p>
+  <p>Switch just once in a hundred rounds. The 17% rule pulls the average below 90% on this example. The 20% rule clears 90% even on its hardest examples, where paying offers are much rarer.</p>
+  <p id="sample">On the 21.64% example, the selected mixture earns about 90.13087% of the prophet’s expected total.</p>
+</details>
+<details>
+  <summary>Why can a two-valued offer reveal the worst case?</summary>
+  <p>For a test distribution, let each offer be one with probability <em>q</em> and zero otherwise. The prophet expects 4<em>q</em> − 4<em>q</em>³ + 2<em>q</em>⁴. Divide the rule’s expected number of ones by this quantity and minimize over <em>q</em>, including the limit as <em>q</em> tends to zero.</p>
+  <p>Every nonnegative reward is a sum of layers of this form, interpreted as an integral over reward heights. A rule based on ranks treats the layers consistently. This is why the worst layer gives its guarantee across all known distributions with finite positive mean.</p>
+</details>
+<details>
+  <summary>Which rules are used in the calculation?</summary>
+  <p>The usual rule is the rational version of Table 1 in <em>Adding a static threshold to an i.i.d. prophet policy</em>. It runs a five-offer rule on four draws by recording one pass without seeing an offer. On a real draw it uses the average cutoff for its current situation.</p>
+  <p>The alternative accepts any offer in the chosen top fraction until both slots are used. Both rules use the known distribution and break ties uniformly. The switch is made once before the first offer. The best unrestricted four-offer guarantee is higher, about 90.6881%.</p>
+  <p>Values here are numerical. The curve uses the displayed decision probabilities, with no sampling. The paper checks all layers for the 20% example and a specific failing layer for the 17% example using rational arithmetic.</p>
+</details>
+<footer>Nazeeh Abdul-Hadi · Companion to Theorem 5.1 · All calculations run locally.</footer>
+</main>
+<script>
+"use strict";
+// All entries below are the printed probabilities in billionths.
+const decisions = {
+  "": [278274753, 278274753], "S": [71879925, 71879925],
+  "R": [486858669, 318558198], "SR": [164242748, 108211598],
+  "RS": [164242748, 105673381], "RR": [573825022, 161116040],
+  "SRR": [388460741, 87939384], "RSR": [388460741, 81113311],
+  "RRS": [388460741, 55391471]
+};
+
+function policyTerms() {
+  const terms = [];
+  // A row with mass v and take probability mass a contributes
+  // probability times min(a, v*q) at Bernoulli success probability q.
+  function walk(word, slots, passes, due, probability) {
+    if (slots === 0) return;
+    if (passes === 0) {
+      terms.push([1, probability * (slots - due)]);
+      return;
+    }
+    const [alpha, pendingTake] = decisions[word].map(x => x / 1e9);
+    const pass = 1 - alpha;
+    const real = due - pass / 3;
+    terms.push([pendingTake / real, probability * real]);
+    if (due < 1) terms.push([(alpha - pendingTake) / (1 - due), probability * (1 - due)]);
+    walk(word + "S", slots - 1, passes, pendingTake / alpha, probability * alpha);
+    walk(word + "R", slots, passes - 1, (real - pendingTake) / pass, probability * pass);
+  }
+  walk("", 2, 3, 1, 1);
+  return terms;
+}
+
+const base = policyTerms();
+function prophet(q) { return q * (4 - 4*q*q + 2*q*q*q); }
+function derivative(q) { return 4 * (1-q)**2 * (1+2*q); }
+function worst(t, chance) {
+  const terms = base.map(([cut, count]) => [cut, count * (1-chance)]);
+  terms.push([t, chance * prophet(t) / t]);
+  terms.sort((a,b) => a[0] - b[0]);
+  let left = 0, intercept = 0, slope = terms.reduce((s, item) => s + item[1], 0);
+  let q = 0, ratio = slope / 4;
+  for (const [right, weight] of terms) {
+    if (left > 0 && left < right) {
+      // H(x) = intercept + slope*x between consecutive cutoffs.
+      // The sign of (H/B)' is the sign of this increasing function.
+      function test(x) {
+        return slope * prophet(x) - (intercept + slope*x) * derivative(x);
+      }
+      let a = left, b = right;
+      if (test(a) >= 0) b = a;
+      else if (test(b) <= 0) a = b;
+      else {
+        for (let step = 0; step < 50; step++) {
+          const mid = (a+b)/2;
+          if (test(mid) <= 0) a = mid;
+          else b = mid;
+        }
+      }
+      const x = (a+b)/2;
+      const y = (intercept+slope*x)/prophet(x);
+      if (y < ratio) { q = x; ratio = y; }
+    }
+    intercept += weight * right;
+    slope -= weight;
+    left = right;
+  }
+  return {ratio, q};
+}
+
+function atLayer(t, chance, q) {
+  const h = base.reduce((s, [u, w]) => s+w*Math.min(u,q), 0);
+  return ((1-chance)*h + chance*Math.min(t,q)*prophet(t)/t)/prophet(q);
+}
+
+</script>
+<script>
+function plotData(width, selected, chance) {
+  const last = width-24, start = 64, top = 16, bottom = 212;
+  const X = t => start+(last-start)*(t-0.15)/.1;
+  const profile = Array.from({length:201}, (_, i) => {
+    const t = (300+i)/2000;
+    return [t, 100*worst(t, chance).ratio];
+  });
+  const low = Math.min(...profile.map(v=>v[1]));
+  const step = low > 89.855 ? .05 : low > 89.71 ? .1 : .2;
+  const count = Math.max(3, 1+Math.ceil((90-low+.003)/step));
+  const Y = pct => top+(90+step-pct)*(bottom-top)/(count*step);
+  const lines = [];
+  for (let i=0;i<=count;i++) {
+    const v = 90+(1-i)*step, y=Y(v).toFixed(2);
+    const style = i===1 ? 'stroke="#334d60" stroke-dasharray="5 4" stroke-width="1.6"' : 'stroke="#d4dee4"';
+    lines.push('<line x1="'+start+'" x2="'+last+'" y1="'+y+'" y2="'+y+'" '+style+'/>',
+               '<text x="56" y="'+(+y+4)+'" text-anchor="end" class="'+(i===1?'goal':'')+'">'+v.toFixed(2)+'%</text>');
+  }
+  for (const tick of (width<420?[15,17,20,23,25]:[15,17,19,21,23,25])) {
+    const x = X(tick/100).toFixed(2);
+    lines.push('<text x="'+x+'" text-anchor="middle" y="235">'+tick+'%</text>');
+  }
+  const label = width<420 ? 'Top fraction accepted' : 'Top fraction accepted by the fixed rule';
+  lines.push('<text x="'+((last+start)/2)+'" text-anchor="middle" y="264">'+label+'</text>');
+  const points = profile.map(([t,r])=>X(t).toFixed(2)+','+Y(r).toFixed(2)).join(' ');
+  const result = worst(selected,chance);
+  const cx=X(selected).toFixed(2), cy=Y(100*result.ratio).toFixed(2);
+  const color = result.ratio<.9 ? '#983713' : '#134c73';
+  lines.push('<polyline fill="none" stroke="#134c73" stroke-width="2.7" stroke-linejoin="round" points="'+points+'"/>',
+    '<path d="M'+cx+' '+cy+'V212" stroke="#647d8e" stroke-dasharray="3 3"/>',
+    '<circle cx="'+cx+'" cy="'+cy+'" r="6.5" stroke="white" stroke-width="2" fill="'+color+'"/>');
+  return {lines:lines.join('\n'), result};
+}
+
+const byId = id => document.getElementById(id);
+const cut = byId("cut"), prob = byId("prob"), figure = byId("figure");
+function update() {
+  const t = Number(cut.value)/100, p = Number(prob.value)/100;
+  const width = Math.max(240, Math.floor(figure.getBoundingClientRect().width));
+  const {lines, result} = plotData(width,t,p);
+  figure.setAttribute("viewBox","0 0 "+width+" 276");
+  byId("plot").innerHTML = lines;
+  const fmt = (v, n=2) => (v*100).toFixed(n)+"%";
+  byId("threshold").textContent = fmt(t);
+  byId("probability").textContent = fmt(p);
+  cut.setAttribute("aria-valuetext",fmt(t));
+  prob.setAttribute("aria-valuetext",fmt(p));
+  byId("ratio").textContent = fmt(result.ratio,5);
+  byId("ratio").classList.toggle("short",result.ratio<.9);
+  const delta = (result.ratio-.9)*100;
+  const margin = Math.abs(delta)<.000005 ? "Within 0.000005 percentage points of 90%" :
+    Math.abs(delta).toFixed(5)+" percentage points "+(delta<0?"below":"above")+" 90%";
+  byId("margin").textContent = margin;
+  byId("message").textContent = result.q===0 ?
+    "The guarantee is approached as positive offers become arbitrarily rare." :
+    "Try a law that pays one with probability "+fmt(result.q,3)+" and zero otherwise. It comes close to the guarantee.";
+  byId("desc").textContent = "With a "+fmt(p)+" chance of switching, the top "+fmt(t)+
+    " cutoff gives a worst-case ratio of approximately "+fmt(result.ratio,5)+". "+margin+".";
+  byId("sample").textContent = "On the 21.64% example, the selected mixture earns about "+
+    fmt(atLayer(t,p,.2164),5)+" of the prophet’s expected total.";
+  for (const btn of document.querySelectorAll("button")) {
+    btn.setAttribute("aria-pressed", String((!p || Number(btn.dataset.cut)===Number(cut.value)) && Number(btn.dataset.prob)===Number(prob.value)));
+  }
+}
+for (const btn of document.querySelectorAll("button")) {
+  btn.addEventListener("click",()=>{
+    cut.value=btn.dataset.cut;
+    prob.value=btn.dataset.prob;
+    update();
+  });
+}
+for (const input of [cut,prob]) input.addEventListener("input",update);
+figure.addEventListener("click",event=>{
+  const box = figure.getBoundingClientRect();
+  const scale = (event.clientX-box.left-64)/(box.width-88);
+  cut.value = (15+10*Math.max(0,Math.min(1,scale))).toFixed(2);
+  update();
+});
+window.addEventListener("resize",update);
+update();
+</script>
+</body>
+</html>

@@ -34,7 +34,15 @@ at every interior cell. The numerator $C=\sum_p u_p(k+\sum_s Z_s(p))$ is linear,
 $$
  0< D=\sum_{p:m_p>0}m_p B_{n,k}(u_p/m_p),\qquad C\le rD.
 $$
-Here $D$ abbreviates a concave perspective sum, with a zero contribution at zero mass. For $r\ge0$ this is a convex feasibility test. The infimum of feasible ratios over finitely many final-selection separators is the unrestricted value. This reduction bounds the number of *coupled cells* in a branch induction; the explicit list of allowed words can still be exponentially large. The missing general comparison is between the optimal feasible ratios at successive horizons.
+Here $D$ abbreviates a concave perspective sum, with a zero contribution at zero mass. For $r\ge0$ this is a convex feasibility test. The infimum of feasible ratios over finitely many final-selection separators is the unrestricted value. This reduction bounds the number of *coupled cells* in a branch induction; the explicit list of allowed words can still be exponentially large. The [general comparison](../uniform-lower-bound/reach.pdf) between these infima now follows by shortening a policy at the longer horizon.
+
+**Why a single coefficient works.** Complete a shorter policy by taking every remaining offer if the number of offers left equals the number of open slots. Let $X_{a,b}$ be the probability that its $a$th take precedes its $b$th pass. These numbers come from one policy and are fixed across all comparator words and layers. If the final-selection branch contributes calibration error $d_{a,b}$, the final-rejection branch contributes $-d_{a,b}$. Their contribution to the expected cut is
+
+$$
+ X_{a,b}d_{a,b}+X_{a,b}(-d_{a,b})=0.
+$$
+
+Different coefficients on the two sides would leave the difference of the coefficients times $d_{a,b}$. The [proof in Section 4](../static-option/option.pdf) bounds each cut before averaging. The [four-value calculation](../static-option/anc/paths.py) has nonzero opposite errors at $(1,1)$. The policy can still use the entire observed history when deciding whether to take an offer.
 
 For fixed capacity, the [mean-price crossings](../extremal/mean-separator.md) locate the separator turns at near-optimal ordinary laws. The [Lean proofs](deletion-coupling/lean/Separator.lean) verify the common-vertex and deterministic-arrival implications on binary paths. The height coupling and the duality argument are proved above.
 

@@ -10,6 +10,8 @@ The best guarantee rises from **89.1850%** of the prophet’s expected reward to
 
 These percentages measure the **share of that gain**. For example, sorting throughout gives a reward guarantee of **89.9726%**. It recovers just over half the gap and still falls short of 90%. The [unrestricted four-offer problem](../adaptive-mesh/#a-four-draw-policy) allows a better policy.
 
+**One more option.** With a 1% chance of switching to the top fifth, the rule with mean cutoffs guarantees **90.0369%**. The [follow-up paper and interactive example](../static-option/) explain why a slightly narrower cutoff can miss the target.
+
 ## How can a rule skip an offer that never arrives?
 
 A five-offer rule that fills both slots takes twice and passes three times. A four-offer rule has room for two passes. It can keep the five-offer rule’s record by sometimes writing down a pass **before requesting an offer**. This is the simulated pass, or skip.
