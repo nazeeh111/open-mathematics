@@ -76,13 +76,13 @@ The last command checks the four conclusions in [ControlsAcceptance](../barrier/
 
 ## Rebuild the paper
 
-Run `python3 -B package_preprint.py` in this directory with pdfLaTeX, amsart, amssymb, TikZ, hyperref and microtype. The [builder](package_preprint.py) takes a single source file with embedded vector figures and references. It unpacks the archive into two separate directories, runs pdfLaTeX three times in each with shell escape disabled, rejects warnings and box overflows and checks for identical PDFs. The inspected TeX Live 2026 build has 26 pages, 95 internal links, 22 embedded font resources and 13 references. Every page was rendered and inspected visually. Different TeX distributions can produce different PDF bytes.
+Run `python3 -B package_preprint.py` in this directory with pdfLaTeX, amsart, amssymb, TikZ, hyperref and microtype. The [builder](package_preprint.py) takes a single source file with embedded vector figures and references. It unpacks the archive into two separate directories, runs pdfLaTeX three times in each with shell escape disabled, rejects warnings and box overflows and checks for identical PDFs. The inspected TeX Live 2026 build has 25 pages, 94 internal links, 22 embedded font resources and 13 references. Every page was rendered and inspected visually. Different TeX distributions can produce different PDF bytes.
 
 | File | SHA-256 |
 | --- | --- |
-| [controls.tex](controls.tex) | `6ea544e34e171eaccc691bf1f3fdd58746189c1220196381bf75ea28afa3dd25` |
-| [controls.tar.gz](controls.tar.gz) | `9128555584958d0b743a35f87cc7f93e792a0409896591dc2077c5892c531c0d` |
-| [controls.pdf](controls.pdf) | `4dd5fc83d5af324acc1c775dfd0046f0b70c28706e74f5c224029683ca77f40c` |
+| [controls.tex](controls.tex) | `3aeb1f4d99fac6905fdb143f56084f991690005869cdae86e367ba9cbfcfb67d` |
+| [controls.tar.gz](controls.tar.gz) | `66fc08fb759f72dc4ab953a7dcc4bc1d1b017d7e37b0076c83630666d3a755d9` |
+| [controls.pdf](controls.pdf) | `37a383fed823982133e86a0701fea2f181e422cda3c3a973261f0c9db9001eab` |
 
 ## Scope, review and credit
 
