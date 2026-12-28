@@ -632,6 +632,68 @@ theorem layers_examined (stages : Finset I) (active probes : I → ℕ)
     stages.card * min R (m*U) ≤ ∑ i ∈ stages, probes i :=
   Traffic.total_work stages active probes R m U charge cost
 
+theorem connected_charge [DecidableEq I] (adj : I → Finset I) (T Z A Q : Finset I)
+    (root : Z ⊆ A) (inc : Z ⊆ Q)
+    (opt : ∀ X, Z ⊆ X → Boundary.fee adj T Q ≤ Boundary.fee adj T X) :
+    Boundary.fee adj T (A ∪ Q) ≤ Boundary.fee adj T A ∧
+    (Boundary.border adj (A ∪ Q)).card ≤ (Boundary.border adj A).card :=
+  Boundary.dominate root inc opt
+
+theorem spent_boundary [DecidableEq I] (adj : I → Finset I) (X A Q : Finset I)
+    (inc : A ⊆ Q) (sep : Boundary.border adj A ⊆ X) :
+    (X \ (Q ∪ Boundary.border adj Q)).card + (Boundary.border adj A).card ≤ X.card :=
+  Boundary.spent inc sep
+
+theorem bounded_traces [DecidableEq I] (pool : Finset (Finset I))
+    (marks : Finset I) (b j : ℕ) (bound : pool.card ≤ (2*b+j).choose b)
+    (price : ∀ q ∈ pool, (q ∩ marks).card ≤ b+j) :
+    (Thinning.listed pool marks j).card ≤ (2*b+j).choose b * (b+j).choose b :=
+  Thinning.length bound price
+
+theorem late_entry [DecidableEq I] (W : ℕ → Finset I) (n J y : ℕ)
+    (pool : ℕ → Finset (Finset I))
+    (shrink : ∀ i < n, W n ⊆ W i)
+    (step : ∀ i < n, (W i \ W (i+1)).card ≤ 1)
+    (a : Finset I) (high : J < (a ∩ W 0).card)
+    (low : (a ∩ W n).card < y) (hy : y ≤ J)
+    (cover : ∀ i < n, (a ∩ W i).card = J → ∃ q ∈ pool i, a ⊆ q) :
+    ∃ i < n, 0 < i ∧ ∃ s ∈ Thinning.listed (pool i) (W i) J, (s ∩ W n).card < y :=
+  Thinning.late pool shrink step a high low hy cover
+
+theorem inserted_costs (v added : ℕ → ℕ) (n : ℕ)
+    (step : ∀ t < n, ∃ a b, a+b = 2*v t ∧ v (t+1) = min a b + added t) :
+    v n ≤ v 0 + ∑ t ∈ range n, added t :=
+  Thinning.paid v added n step
+
+theorem zero_counts (a : CubeTree.Tree I) (b : CubeTree.Tree J) :
+    Direction.count false (Serial.combine a b) =
+      Direction.count false a * Direction.count false b :=
+  Serial.zeros a b
+
+theorem serial_price (P : Cone.Partial I) (Q : Cone.Partial J)
+    (hp : Slot.fits P) (hq : Slot.fits Q) :
+    ∃ t, Serial.models P Q t ∧
+      Direction.count false t = Direction.price false P * Direction.price false Q ∧
+      ∀ u, Serial.models P Q u → Direction.count false t ≤ Direction.count false u :=
+  Serial.optimal hp hq
+
+theorem crossing_count (n : ℕ) (f : DownCut.Paint n) (h : DownCut.down n f) :
+    2*DownCut.mass false n f * DownCut.mass true n f ≤ 2^n * DownCut.edges n f :=
+  DownCut.cut n f h
+
+theorem adaptive_event [DecidableEq I] (L : List I) (clean : L.Nodup) (seed : I → Bool)
+    {F : (I → Bool) → ℚ} (mono : Monotone F)
+    (legal : I → J → J → J → Prop)
+    (t : I → J → J → J → ℚ) (p : I → J → ℚ)
+    (rates : ∀ i x, 0 ≤ p i x ∧ p i x ≤ 1)
+    (bellman : ∀ i x a b, legal i x a b →
+      0 ≤ t i x a b ∧ t i x a b ≤ 1 ∧ p i x ≤ Race.mix (t i x a b) (p i a) (p i b))
+    (endPay : (I → J) → ℚ)
+    (finish : ∀ z, Race.box (fun i => p i (z i)) F L seed ≤ endPay z)
+    (tree : Interleave.Protocol I J) (z : I → J) (ok : Interleave.Allowed legal tree z) :
+    Race.box (fun i => p i (z i)) F L seed ≤ Race.value t endPay tree z :=
+  Race.adaptive L clean seed mono legal t p rates bellman endPay finish tree z ok
+
 end Acceptance
 
 #print axioms CubeTree.Grid.missing
@@ -764,3 +826,21 @@ end Acceptance
 #print axioms CubeTree.Traffic.recover
 #print axioms CubeTree.Traffic.volume
 #print axioms CubeTree.Traffic.total_work
+#print axioms CubeTree.Boundary.submodular
+#print axioms CubeTree.Boundary.dominate
+#print axioms CubeTree.Boundary.extra
+#print axioms CubeTree.Boundary.spent
+#print axioms CubeTree.Thinning.capture
+#print axioms CubeTree.Thinning.length
+#print axioms CubeTree.Thinning.late
+#print axioms CubeTree.Thinning.paid
+#print axioms CubeTree.Serial.product
+#print axioms CubeTree.Serial.correct
+#print axioms CubeTree.Serial.zeros
+#print axioms CubeTree.Serial.ones
+#print axioms CubeTree.Serial.charge
+#print axioms CubeTree.Serial.optimal
+#print axioms CubeTree.DownCut.cut
+#print axioms CubeTree.Race.increase
+#print axioms CubeTree.Race.affine
+#print axioms CubeTree.Race.adaptive

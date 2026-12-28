@@ -1,5 +1,7 @@
 # Reproducing the pallet-loading results
 
+[Mixed vacancies](mixed-vacancies.pdf) · [Source](mixed-vacancies.tex) · [Source archive](mixed-vacancies-arxiv.tar.gz)
+
 [Staggered grids](staggered-grids.pdf) · [Source](staggered-grids.tex) · [Source archive](staggered-grids-arxiv.tar.gz)
 
 [Paired crossings](paired-crossings.pdf) · [Source](paired-crossings.tex) · [Source archive](paired-crossings-arxiv.tar.gz)
@@ -73,6 +75,54 @@ python3 profile_gap.py
 - The dispatcher also shortens each wall length to its largest nonnegative filling sum. This optional second reduction uses the longest paths in the two orders of chosen separations, as in [the period proof](phase-peeling.md). `board` gives the dimensions after both steps. The individual verifiers accept solutions of a smaller board inside the original normalized one.
 - A grid records its lower-left corner, tile width and height, column count and row count. A surplus is allowed. Select any $n$ tiles. The comparison with $n$ is arithmetic and the verification does not allocate the selected tiles.
 - Verifiers take the original input together with the specified typed certificate. A compressed prescription is accepted through its parameter checks and the proved construction, with no externally provided loop body. The file `panel_replay.py` and finite test helpers deliberately reconstruct selected layouts for an additional check.
+
+## Mixed vacancies
+
+In the [paper](mixed-vacancies.pdf) divide the tile lengths and pallet lengths by the tile gcd and round the pallet lengths down. Let the resulting tile sides be $2\le a<b$. Coordinates in the reader are in these normalized units. For a tile on the original pallet multiply the coordinates and side lengths by the gcd. Either order of pallet axes and either order of input tile lengths are allowed.
+
+Consider $W=(Ja+s)b$, $H=(Ka+t)b$ with $J,K\ge1$ and $1\le s,t<a$. Let $h$ be the inverse of $b$ modulo $a$, $N=\lfloor WH/(ab)\rfloor$ and $e=stb\bmod a$. The unoccupied area at the bound is $eb$.
+
+* Theorem 1.1 concerns arbitrary placements. For $J=1$ and $0<he<a-s$, attainment requires $\lfloor st/a\rfloor\le Khe$ or $a-t\le Khe$. The proof charges a second visit at a join to a strict increase in one common sample. With $h=1$ the earlier second bound had $K\max(e,2e-2)$ on the right. For $58\times175$ on $13650\times26950$ it allowed 36,243. The improved bound and a matching packing give 36,242.
+* If $s=h x$ and $xt=Ma+e$, Theorem 1.3 gives $N-1$ unconditionally and $N$ if $M\le eK$ and $x(tb\bmod a)\le eb$. For $J=1$ and $s+t\le a$ both tests are necessary. Here $h=1$ uses the [multiples reader](multiples.py). For $h\ge2$ the [stack reader](inverse_stacks.py) also handles the returns of Theorem 1.5, where $M$ may exceed $eK$. The two wall lengths, number of layers, number of steps within a layer and number of returns can all be exponential.
+* [Backward steps](reverse_steps.py) tests the complementary product, using the greatest common divisor in Section 10 to group the steps. The dispatcher tries offset zero. An explicit offset can be supplied to `reverse_steps.find`. At each offset the verifier accepts the first successful wall order, trying the input order first. On $992\times1760$ with $21\times32$ tiles, the previous construction gives 2,597. Two steps leave two gaps of size $16\times2$ and attain 2,598.
+* For $19\times29$ tiles on $899\times1479$, these tests leave 2,412 through 2,413. Neither a failed sufficient test nor the absence of a certificate proves infeasibility.
+
+```sh
+python3 classify.py 874 1012 13 46 1478
+python3 classify.py 874 1012 13 46 1479
+python3 classify.py 874 1610 13 46 2353
+python3 classify.py 13650 26950 58 175 36243
+python3 classify.py 6003 5244 55 69 8295
+python3 classify.py 15696 17222 29 218 42758
+python3 classify.py 992 1760 21 32 2598
+python3 classify.py 17601 9929 320 210 2599
+python3 classify.py 899 1479 19 29 2413
+python3 -m unittest -v test_inverse_stacks test_reverse_steps
+python3 audit_inverse_stacks.py
+python3 audit_reverse_steps.py
+```
+
+The answers in order are YES, NO, YES, NO, YES, YES, YES, NO and UNKNOWN. The eighth request is a scaled and transposed version of the seventh with strips too thin to help. Its unnormalized area would allow 2,600. The [interactive comparison](https://nazeeh111.github.io/research/pallet-loading/#vacancies) displays the longer wall horizontally.
+
+For a step with no returns the reader sums floors on intervals, handles at most two candidate corrections or counts the two possible increments after clipping, then finds the containing grid by binary search. With returns it first finds the most recent common shift. Neither verifier evaluates a layer. Each accepts a fixed number of binary fields and checks the requested count against the capacity recomputed from the input. For example, to read one tile in construction order run the following in the problem directory.
+
+```python
+from inverse_stacks import bounds, verify
+
+pallet = (15696, 17222, 29, 218)
+upper, record = bounds(*pallet)
+assert upper == record.count == 42758
+assert verify(*pallet, 42758, record)
+assert not verify(*pallet, 42759, record)
+g = record.tile_at(13772)
+assert (g.x, g.y) == (2614, 4005)
+```
+
+**Independent checks.** The [stack audit](audit_inverse_stacks.py) rebuilt 8,946 layouts with 33,193 layers and 187,257 grid boxes. It checked 21,640 inputs, 8,864 in the stated exact range, and separately tested 29,628 inputs with inverse one. The six original-input sweeps checked 64,613 individual tile positions. The [backward audit](audit_reverse_steps.py) tested 8,971 boards, 5,014 with neither residue divisible by $h$, and compared 13,854 admissible choices of divisor. It checked 265,484 grid boxes and all 16,400 tiles in eight layouts on scaled inputs. The full Python suite passed 346 tests.
+
+Eight bounded automated reviews in fresh contexts covered the path argument, constructions, arithmetic and indexed readers. One led to a sharper explanation of why entries past the preceding middle index are nonpositive. The middle entry itself can equal the full value. Another clarified the canonical choice between successful wall orders. Both cases have regression tests. These reviews and finite replays supplement the proofs. [Lean verification](lean/README.md#mixed-vacancies) covers the packing implications, the coloring inequality and the stated part of the repeated-visit argument.
+
+Nazeeh Abdul-Hadi selected the binary problem, directed this investigation and specified its acceptance and publication criteria. OpenAI Codex developed the proofs, formalization and programs, performed the literature checks and carried out the automated reviews.
 
 ## Staggered grids
 

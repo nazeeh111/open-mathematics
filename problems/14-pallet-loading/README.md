@@ -1,5 +1,7 @@
 # 14 · Binary pallet loading
 
+**[Mixed vacancies and modular inverses](mixed-vacancies.pdf) give two sharp height tests.** On a pallet of width 874, the optimum for $13\times46$ tiles rises from 1,478 at height 1,012 to 2,353 at height 1,610. The new strip holds 874 tiles. Repacking recovers the area of one more. A second construction fits all 2,598 tiles of size $21\times32$ on $992\times1760$ in eight grids. The [stack reader](inverse_stacks.py) and [backward steps](reverse_steps.py) give direct access to any tile. [Compare the layouts](https://nazeeh111.github.io/research/pallet-loading/#vacancies) · [Decision ranges and checks](verification.md#mixed-vacancies) · [Lean scope](lean/README.md#mixed-vacancies)
+
 **[Staggered grids](staggered-grids.pdf) allow many changes of position at once.** For $30\times91$ tiles the optimum rises from 9,742 on $4004\times6643$ to 13,747 on $4004\times9373$. The extra strip holds 4,004 tiles and rearranging the rest gains one more. Both wall lengths, both period counts and the number of returns to earlier columns can all be exponential. [Lean](lean/FoldedGrids.lean) proves the construction for variable parameters. The paper also excludes the last tile on shorter pallets. [Decision ranges and checks](verification.md#staggered-grids) · [Formal scope](lean/README.md#staggered-grids)
 
 **[Paired crossings](paired-crossings.pdf) gives a sharp height threshold.** On $34839\times114219$, all 205,075 tiles of size $44\times441$ allowed by area fit. Two groups change position at once and share a supply of vertical tiles between them. The [certificate](paired_crossings.py) specifies how to find any tile even if the number of changes is exponential. [Lean](lean/PairedExamples.lean) proves two infinite families independently. [Decision range and replay](verification.md#paired-crossings) · [Formal scope](lean/README.md#paired-crossings)
@@ -38,6 +40,7 @@
 
 | Paper | Files |
 | --- | --- |
+| Mixed vacancies and modular inverses in pallet loading | [PDF](mixed-vacancies.pdf) · [LaTeX](mixed-vacancies.tex) · [arXiv source bundle](mixed-vacancies-arxiv.tar.gz) |
 | Staggered grids and height obstructions in pallet loading | [PDF](staggered-grids.pdf) · [LaTeX](staggered-grids.tex) · [arXiv source bundle](staggered-grids-arxiv.tar.gz) |
 | Paired crossings in pallet loading | [PDF](paired-crossings.pdf) · [LaTeX](paired-crossings.tex) · [arXiv source bundle](paired-crossings-arxiv.tar.gz) |
 | Successive crossings in pallet loading | [PDF](successive-crossings.pdf) · [LaTeX](successive-crossings.tex) · [arXiv source bundle](successive-crossings-arxiv.tar.gz) |
@@ -65,6 +68,7 @@ Divide the tile sides by their gcd, and floor the two scaled wall lengths. Write
 
 | Domain | Result | Proof or implementation |
 | --- | --- | --- |
+| $W=(Ja+hx)b$, $H=(Ka+t)b$ with $hb\equiv1\bmod a$ and $1\le hx,t<a$ | For $J,K\ge1$ the area bound or one less. If $J=1$ and $hx+t\le a$, two arithmetic comparisons give the exact optimum. Backward steps treat further heights. | [Paper](mixed-vacancies.tex) · [Stack verifier](inverse_stacks.py) · [Backward verifier](reverse_steps.py) · [Audit](audit_inverse_stacks.py) |
 | Equations (1)–(2) of Staggered grids | The area bound is attained if $m\le q\min(d,(K-1)J+1)$. A separate necessary condition gives exact height thresholds for $J=1$. The test transfers to equal line capacities. | [Paper](staggered-grids.tex) · [Grids](staggered_grids.py) · [Verifier](multiples.py) · [Transfer](capacity_lift.py) |
 | Equations (1)–(2) of Paired crossings with $d\ge2u$, also $d=2u-1$ for even $u$ | For all positive height parameters $\ell$, the area bound is attained exactly for $\ell\ge\min(m,u)$. Otherwise the loss is one tile. | [Paper](paired-crossings.tex) · [Verifier](multiples.py) · [Audit](audit_paired_crossings.py) |
 | Critical height in (1)–(3) of Successive crossings | Exact for $(u,d)=(5,5),(6,5),(7,6)$ and further thresholds for unbounded odd $u$. | [Paper](successive-crossings.tex) · [Verifier](multiples.py) · [Audit](audit_crossings.py) |
@@ -319,6 +323,8 @@ python3 profile_gap.py
 The tests compare the thin solver with a cell-mask placement search for pallet dimensions through 7 and tile dimensions through 5, check signed floor sums against direct summation, and exercise the equality counterexample and a thousand-bit count. The frontier solver is separately compared with exhaustive placements through width 7 and height 4, a scaled pinwheel instance, and large binary dimensions. The profile script checks both marginal lists, the color counts and eight explicit placements. The proofs above provide the universal statements.
 
 ## Lean 4 verification scope
+
+[StackConclusion](lean/StackConclusion.lean) verifies the packing implications for modular inverses of at least two and checks the short-side color test. [BackwardSteps](lean/BackwardSteps.lean) gives a second construction and the exact count 2,598. [MixedVisits](lean/MixedVisits.lean) proves the charge for repeated visits under explicit sample hypotheses. The [scope note](lean/README.md#mixed-vacancies) separates these results from the geometric steps still proved on paper.
 
 [FoldedGrids](lean/FoldedGrids.lean) proves the decision in the staggered construction with unbounded period counts and returns. [PeriodProfiles](lean/PeriodProfiles.lean) checks the line capacities. [StaggeredChecks](lean/StaggeredChecks.lean) gives direct applications at the original real-placement predicate. [Formal scope](lean/README.md#staggered-grids)
 
