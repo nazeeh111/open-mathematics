@@ -52,9 +52,9 @@ Run `python3 -B package_preprint.py` in this directory with pdfLaTeX, amsart, am
 
 | File | SHA-256 |
 | --- | --- |
-| [partitions.tex](partitions.tex) | `39b3215d6c132443f5f7e27525c50e4ff2787c50cb5a4aa2abe3957d03b60920` |
-| [partitions.tar.gz](partitions.tar.gz) | `918171d2b841c727f2a0be4a8c33ad943d07b8a88c3dc3078356357ad824b576` |
-| [partitions.pdf](partitions.pdf) | `e80ac118fa65d1efba44620b3854729ed96a8176fae715d15d7741372b6735b3` |
+| [partitions.tex](partitions.tex) | `255854324b795c802ea8dc09faea193c79ea731d26c67e9c5ff07b8577f549d5` |
+| [partitions.tar.gz](partitions.tar.gz) | `3dd953ce4ca4c748011c1f22366a447db79f549f0583297b90bb1b021af7fae5` |
+| [partitions.pdf](partitions.pdf) | `d4f97bf45396bcbbcdbcd8bf08829ef9d6baee758f4265946ae968677a71f95a` |
 
 ## What makes the larger result different
 
