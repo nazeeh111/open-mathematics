@@ -1,6 +1,7 @@
 """Build the manuscript twice from its one-file arXiv bundle, then publish locally.
 
-Use Python 3.10+ and pdfLaTeX with amsart, amssymb, hyperref and microtype.
+Use Python 3.10+ and pdfLaTeX with amsart, amssymb, hyperref, microtype
+and TikZ (arrows.meta). All figures are drawn in the source.
 The checked edition used TeX Live 2026. This script never contacts arXiv.
 """
 from argparse import ArgumentParser
@@ -20,6 +21,7 @@ BASE = Path(__file__).resolve().parent
 TITLES = {
     "probes": "edgeprobesinreductionsforproperlearningofdecisiontrees",
     "erasure": "recoveringonemissingvalueofabooleanfunction",
+    "uniform": "subcubepartitionsanddecisiontreesonuniforminputs",
 }
 EPOCH = "1798329600"  # 2026-12-27 UTC
 

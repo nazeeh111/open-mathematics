@@ -2310,6 +2310,52 @@ private def probeTargets : List Name := [
   `CheckGrid.certified
 ]
 
+private def uniformTargets : List Name := [
+  `Direct.UniformCost.Gate.checked, `Direct.UniformCost.Gate.lookup,
+  `Direct.UniformCost.Gate.minimum, `Direct.UniformCost.Gate.paid,
+  `Direct.UniformCost.Gate.result, `Direct.UniformCost.Gate.cost_sum,
+  `Direct.UniformCost.mass_sum, `Direct.UniformCost.extend_mart,
+  `Direct.UniformCost.extend_price, `Direct.UniformCost.Bound.budget_step,
+  `Direct.UniformCost.Lower.comp, `Direct.UniformCost.Witness.eval_cost,
+  `Direct.UniformCost.average_cost, `Direct.UniformCost.fresh_bound,
+  `Direct.UniformCost.integer_entropy, `Direct.UniformCost.integer_size,
+  `CheckFair.first_table, `CheckFair.base, `CheckFair.iteration,
+  `CheckFair.dimensions, `CheckFair.balance, `CheckFair.cells,
+  `CheckFair.achieved, `CheckFair.expected, `CheckFair.leaves, `CheckFair.third,
+  `CheckFair.randomized,
+  `Direct.Omission.cost, `Direct.Omission.formula,
+  `Direct.Omission.zero, `Direct.Omission.exceptions, `Direct.Omission.price,
+  `Direct.Omission.query_one, `Direct.Omission.query_all, `Direct.Omission.budget,
+  `Direct.Omission.rows_spec, `Direct.Omission.paid, `Direct.Omission.empty_iff,
+  `Direct.UniformCost.Width.bound, `Direct.UniformCost.Width.volume_bound,
+  `Direct.Read.Can.compile, `Direct.Read.Can.tree,
+  `Direct.Read.record_eq, `Direct.Read.locate, `Direct.Read.verify,
+  `Direct.Read.Code.matches, `Direct.Read.unique, `Direct.Read.lex,
+  `Direct.Read.same_join, `Direct.Read.determines, `Direct.Read.equal,
+  `Direct.Read.compare_with, `Direct.Read.yes_tree, `Direct.Read.empty_bound,
+  `Direct.RowPair.probe, `Direct.RowPair.cheap, `Direct.RowPair.expensive,
+  `Direct.RowPair.on_third, `Direct.RowPair.linear, `Direct.RowPair.advantage,
+  `Direct.RowPair.choose_repeat, `Direct.RowPair.ratio, `Direct.RowPair.impossible,
+  `Direct.RowPair.assemble, `Direct.RowPair.all_powers, `Direct.RowPair.midpoint,
+  `CheckHalf.result, `CheckHalf.neighborhood, `CheckHalf.midpoint,
+  `CheckHalf.third,
+  `Direct.RowPair.bounds, `Direct.RowPair.choose_top, `Direct.RowPair.runs,
+  `Direct.RowPair.half_ok, `Direct.RowPair.sharp_level, `Direct.RowPair.small_input,
+  `Direct.RowPair.power, `Direct.RowPair.rate, `Direct.RowPair.uniform,
+  `Direct.RowPair.midpoint_rate,
+  `Direct.Probe.Plant.clique, `Direct.Probe.Plant.changed,
+  `Direct.Triples.count, `Direct.Triples.step, `Direct.Triples.contract,
+  `Direct.Triples.three, `Direct.Triples.boost, `Direct.Triples.choose,
+  `Direct.Triples.improve, `Direct.FairGrid.lift_height, `Direct.FairGrid.lift_run,
+  `Direct.FairGrid.certificate, `Direct.FairGrid.locality, `Direct.FairGrid.present,
+  `Direct.FairGrid.upper, `Direct.FairGrid.lower, `Direct.FairGrid.forward,
+  `Direct.FairGrid.joint, `Direct.FairGrid.reverse, `Direct.FairGrid.threshold,
+  `Direct.FairGrid.RealError.margin, `Direct.FairGrid.RealError.upper,
+  `Direct.FairGrid.RealError.lower, `Direct.FairGrid.RealError.classification,
+  `CheckThreshold.threshold, `CheckThreshold.real_threshold,
+  `CheckThreshold.single_family, `CheckThreshold.rate
+]
+
 private def profileTargets : List Name := [
   `Profile.Private.cubic,
   `Profile.Private.wire_count,
@@ -2383,19 +2429,23 @@ private def replayUnits (base : Environment) (work : List UnitData)
   return env
 
 def main (args : List String) : IO Unit := do
-  unless args = [] || args = ["direct"] || args = ["all"] || args = ["probes"] do
-    throw <| IO.userError "Expected no argument, direct, all, or probes"
+  unless args = [] || args = ["direct"] || args = ["all"] || args = ["probes"] ||
+      args = ["uniform"] do
+    throw <| IO.userError "Expected no argument, direct, all, probes, or uniform"
   let includeProfile := args == ["all"]
   let probes := args == ["probes"]
-  let includeDirect := probes || args == ["direct"] || includeProfile
+  let uniform := args == ["uniform"]
+  let includeDirect := uniform || probes || args == ["direct"] || includeProfile
   let expected := if includeDirect then targets ++ directTargets else targets
   let expected := if includeProfile then expected ++ profileTargets else expected
   let expected := if probes then probeTargets else expected
+  let expected := if uniform then uniformTargets else expected
   initSearchPath (← findSysroot)
   let mut todo : List Name := if includeDirect then [`Barrier, `Direct] else [`Barrier]
   if includeProfile then todo := `Profile :: todo
   if probes then
     todo := [`ProbeAcceptance, `GridAcceptance, `ErasureAcceptance, `Direct.ProbeNetwork]
+  if uniform then todo := [`FairAcceptance, `HalfAcceptance, `ThresholdAcceptance]
   let mut seen : List Name := []
   let mut deps : Array Import := #[]
   let mut items : Std.HashMap Name ConstantInfo := {}

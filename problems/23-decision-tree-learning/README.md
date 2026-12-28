@@ -6,6 +6,16 @@
 
 A polynomial learner would give a $2^{O(h)}$ one-sided randomized search for a clique containing one vertex from each row of an $h$ by $h$ grid. The randomized grid-clique hypothesis rules out this running time. There is no unconditional resolution in the sources checked. Wang’s fixed-error result uses a separate approximation hypothesis. [Prior proof and SAT consequence](prior/) · [Replay of Wang’s finite Lean proof](https://github.com/nazeeh111/open-mathematics/actions/runs/49798206356/job/153423161626) · [Source check](edge-probes/literature.md)
 
+## Four bits to check, four and a half to find
+
+[Interactive address table](https://nazeeh111.github.io/research/decision-tree-learning/#subcube-partitions) · [Illustrated guide](edge-probes/uniform.md) · [Paper](edge-probes/uniform.pdf) · [LaTeX](edge-probes/uniform.tex) · [arXiv bundle](edge-probes/uniform.tar.gz) · [Lean on certificates](barrier/lean/FairAcceptance.lean) · [Lean on the threshold](barrier/lean/ThresholdAcceptance.lean)
+
+Two addresses can point to the same bit. Checking a proposed pair can be cheaper than discovering which pair to use. With $j$ levels of the table, every input has a certificate of $4^j$ bits, but the best exact tree reads $(9/2)^j$ bits on average. Even at uniform error one third, no fixed power of the number of cells bounds the required number of leaves. This gives the separation sought by [Köhler-Schindler and Steif](https://arxiv.org/abs/2408.12995) and resolves their three-bit example. Their general composition conjecture fails.
+
+**How much of the graph can one label read?** Let $N=h^2$ be the number of possible edges between two rows. For adaptive choices, a polynomial size bound at fixed positive error below one half holds on every graph if the budget stays below half of $N$ by a fixed fraction and every graph with a solution has a small exact tree. At exactly half, [Theorem 8.1](edge-probes/uniform.pdf#page=20) gives examples with at most $2N$ leaves on all graphs with solutions and more than any fixed power of $N$ needed on the empty graph. [Lean statement](barrier/lean/ThresholdAcceptance.lean) · [Worked scans](edge-probes/code/half.py)
+
+One edge between the first two rows already makes these examples easy. A computational barrier at fixed error under the same exact Grid Clique hypothesis would require more. The [paper on increasing functions](average-cost/) gives a six-bit example and a separate construction with a growing cost gap.
+
 ## How many graph edges does one answer read?
 
 [Short guide](edge-probes/) · [Paper](edge-probes/probes.pdf) · [LaTeX](edge-probes/probes.tex) · [arXiv source](edge-probes/probes.tar.gz) · [Example](edge-probes/code/) · [Lean and verification scope](edge-probes/verification.md)

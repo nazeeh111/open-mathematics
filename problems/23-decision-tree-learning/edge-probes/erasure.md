@@ -17,7 +17,7 @@ Suppose the three replies are **1, 0, 1**. Ask about turning on bits 1 and 2 tog
 | 0 | Adding bit 2 changed the answer from 1 to 0. Bit 2 matters. | Discard bit 2. The other two agree on 1, so return 1. |
 | 1 | Adding bit 1 changed the answer from 0 to 1. Bit 1 matters. | Discard bit 1. Use the same comparison on bits 2 and 3. |
 
-The rule is to discard the bit whose individual reply **matches** the pair. When two individual replies differ, this step always removes a relevant bit. Keep both copies of a repeated answer until a comparison eliminates one. At most two pair queries are needed in this example. The lower bound on [pages 3–4](erasure.pdf#page=3) allows guesses that turn on any number of bits at once.
+The rule is to discard the bit whose individual reply **matches** the pair. When two individual replies differ, this step always removes a relevant bit. Keep both copies of a repeated answer until a comparison eliminates one. At most two pair queries are needed in this example. The lower bound on [pages 4–5](erasure.pdf#page=4) allows guesses that turn on any number of bits at once.
 
 ## Two meanings of adaptive
 
@@ -29,7 +29,7 @@ There is a difference between letting the questioner choose the next query and l
 | 6 | 11 | 21 | at least 20 |
 | 10 | 19 | 55 | at least 143 |
 
-The last column counts places where an alternative function can disagree with one fixed table, apart from the missing entry. Each alternative flips the missing answer and exactly one available answer. An exact procedure must visit every one of these places on the fixed table. The number grows exponentially. The [proof on pages 6–7](erasure.pdf#page=6) also gives a lower bound for a randomized procedure that may be wrong.
+The last column counts places where an alternative function can disagree with one fixed table, apart from the missing entry. Each alternative flips the missing answer and exactly one available answer. An exact procedure must visit every one of these places on the fixed table. The number grows exponentially. The [proof on pages 7–9](erasure.pdf#page=7) also gives a lower bound for a randomized procedure that may be wrong.
 
 ## Why this matters for decision trees
 
@@ -39,7 +39,9 @@ Add a clique in several different ways. Each insertion plays the role of one bit
 
 Write $h$ for the number of rows, with $h$ vertices per row. When the locations of up to $q$ probes are fixed by the input before reading any graph edges, $r$ independent random insertions all hit the probes with probability at most $(q/h^2)^r$. Averaging fixes the $r$ choices for the entire input distribution. If each tree used has at most $s$ leaves, the combined tree has at most $s^{2r-1}$ leaves.
 
-Consequently a fixed positive error allows polynomial-size trees on **every** graph when $q$ stays below $h^2$ by a fixed fraction. This explains why a gap at high precision can coexist with small trees at constant error. The procedure assumes access to trees on other graphs. It does not teach the learner how to find them. The [limited adaptive extension](erasure.pdf#page=9) allows a small number of adaptive probes before and after one batch.
+Consequently a fixed positive error allows polynomial-size trees on **every** graph when $q$ stays below $h^2$ by a fixed fraction. This explains why a gap at high precision can coexist with small trees at constant error. The procedure assumes access to trees on other graphs. It does not teach the learner how to find them. The [limited adaptive extension](erasure.pdf#page=11) allows a small number of adaptive probes before and after one batch.
+
+If the locations can keep changing with the replies, the [next paper](uniform.md) gives a different threshold. Its [address table](uniform.pdf#page=3) and [scan](uniform.pdf#page=12) show where the change comes from. [Try all three missing-bit paths](https://nazeeh111.github.io/research/decision-tree-learning/#one-missing-answer).
 
 ## Replay the tests
 

@@ -9,6 +9,39 @@ python3 -BO replay.py
 
 The first command needs only [the checker](independent.py) and [the saved example](example.json.gz). It reads the trees directly and imports none of the generators. The second reconstructs the example, compares the entire decompressed dialogue and both trees, runs the other tests and checks [the recorded results](certificates.json). The commands leave the files unchanged. To regenerate the example and ledger from the programs use `python3 -B replay.py --write`. A failed comparison raises an exception even when Python assertions are disabled.
 
+## Checks for the illustrated papers
+
+Run the following commands here. They use the saved sources and have no third-party dependencies.
+
+~~~sh
+python3 -BO figures.py
+python3 -BO erasure.py
+python3 -BO uniform.py
+python3 -BO half.py
+python3 -BO grid512.py
+python3 -BO weighted.py
+python3 -BO compress.py
+~~~
+
+* [Illustrations](figures.py) checks the printed data and independent computations behind the graph insertions, editing and pivot examples, pair weights, three-bit recovery paths, adversary transcript, four-bit table and cost comparisons. Qualitative diagrams are read with their proofs.
+* [Missing value](erasure.py) checks the strategy, opposing rule, depth witnesses, and a composed ordinary tree. See [the small examples](../erasure.md).
+* [Uniform inputs](uniform.py) computes exact minima over all 531,441 partial assignments of the twelve-bit function. For each restriction, either stop or try every possible next bit and optimize both children. Summing over all completions keeps every comparison integral. The two optimizations evaluate exact computation and cost minus a reward for prediction. The script also checks the manuscript’s table and scan, encodes and decodes all cell indices at the first two levels and tests the composition counterexample on every input for one to three extra parity bits. It compares the result with [uniform.json](uniform.json). Use the option `--write` only to regenerate the record.
+
+### Checking what happens at half
+
+[The proof guide](../uniform.md) distinguishes the probes used to give one label from the requests used to recover a missing label. Each command below compares its result with the adjacent JSON file. The optional flag `--write` replaces that file.
+
+| Check | What is varied | What would fail |
+| --- | --- | --- |
+| [The block scan](half.py) | All 65,536 patterns between the first two rows for $h=4$, both starting bits and every address. Also 14,641 representative patterns on four blocks for $h=12$, and 220 uneven layouts. | The test counts each actual probe, including one causing an early stop. It compares with the result computed from the complete lists of hit colors. All three possible exceptions occur in [Figure 5](../uniform.pdf#page=21). |
+| [Missing-value recovery](half.json) | All 166 depth-at-most-two rules on four bits. The 72 ties yield 576 legal elimination paths. The same program checks 36,864 cases of the sampling identity. | An incorrect answer or a path over seven requests fails. The first two probes and the final two positions must each have the exact law of two draws without replacement. |
+| [Comparing certificates](half.py) | All 4,096 inputs to the first table, all 65,536 pairs of two-word addresses and 75 deeper comparisons. | A search must reach all its actual pins. The example in [Figure 6](../uniform.pdf#page=22) deliberately supplies no last word. Trying to read it would fail. |
+| [A 17-bit target](grid512.py) | Every nonzero difference of two eight-coordinate vectors over the four-element field, four materialized masks and a graph with 65,537 edges between the first two rows. | Each competing index must have a present edge in its mask. Only index one is exceptional. The 34-leaf tree is evaluated on all 131,072 inputs against this formula. Direct oracle calls at selected inputs attain 229,376 probes counting repeated reads. |
+| [A weighted list](weighted.py) | A six-by-six grid, 324 cliques with three distinct weights, all 540 edge marginals and both missing bits. | Ignoring the weights gives a wrong answer in both cases. With weights the vote ties. Comparisons between unions of cliques recover the answer in 636 requests per case, each accessing at most 18 edge indicators. |
+| [Building the list](compress.py) | Successive rows for $h=2,3,4$ with exact integer linear dependence tests. | Check every edge weight after every deletion, along with the determinant bound. For $h=4$, 26 steps leave 96 choices. Removing one more choice without reweighting must fail. |
+
+The [full theorem for graph probes](../../barrier/lean/ThresholdAcceptance.lean) quantifies over all grid sizes beyond a threshold. The scripts here check the calculations and concrete algorithms at the stated finite sizes.
+
 ## An example one can follow
 
 Take two graph rows, each with columns 0 and 1. The four possible edges are numbered $2a+b$ for the choices $(a,b)$. The example has exactly edge 2, so the only solution is $(1,0)$. The learner knows the four possible locations. It can learn whether one edge is present by asking the oracle for a label on a suitable input. It chooses which edge to try next from the previous answer. It repeats every question to the same oracle.
