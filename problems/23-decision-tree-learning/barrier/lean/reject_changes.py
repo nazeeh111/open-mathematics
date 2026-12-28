@@ -676,5 +676,11 @@ if __name__ == "__main__":
            "(margin : e < g)", TYPE_ERROR)
     reject("CutAcceptance.lean", "4^(b-(j+1))) ≤ 4^b",
            "4^(b-(j+1))) ≤ 3^b", TYPE_ERROR)
+    reject("BucketAcceptance.lean", "Fintype.card B + 1",
+           "Fintype.card B", TYPE_ERROR)
+    reject("BucketAcceptance.lean", "2*(2*(profile T R)^2",
+           "1*(2*(profile T R)^2", TYPE_ERROR)
+    reject("BucketAcceptance.lean", "≤ 2 * mass (box P z)",
+           "≤ mass (box P z)", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))
