@@ -8,6 +8,14 @@ The [combined learner](code/adaptive.py) always returns an ordinary tree with at
 
 The construction shows what a fast learner might exploit. One set of bits chooses which of several data majorities matters. With the control bits known, evaluating every majority would be wasteful. The [exact selector argument](lookahead.pdf#page=20) finds the needed structure here. The hard step beyond these examples is to handle many data bits that can occur together in overlapping selections. If $k$ control bits are known and every assignment leaves at most $w$ other bits relevant, an elementary search compares extreme completions to find the remaining bits. There are at most $2^{k+w}$ leaves after expansion. If the controls are unknown, branching on an obstruction of size at most $2w+1$ can take $(2w+1)^k$ trials. That expression can be superpolynomial even for $k+w=O(\log s)$. A general solution would also need to cover targets without this extra promise.
 
+## How to search when a bit can affect several tests
+
+[Definition 4.1](../hidden-controls/controls.pdf#page=10) permits the hidden controls to change as bits are fixed. The remaining cost can never increase. When every individual influence is small relative to the rarer answer, the [influence estimate](../hidden-controls/controls.pdf#page=7) gives enough probability of trying an answer that lowers the cost. The [running time proof](../hidden-controls/controls.pdf#page=15) pays for the trials that fail. For fixed certificate width a logarithmic initial cost suffices, even at variable accuracy.
+
+A different approach [samples short certificates by thinning](../hidden-controls/controls.pdf#page=19). The potential in that proof tracks the probability that a word keeps its label when some of its bits are erased. Knowing only that an exact tree has $s$ leaves still permits certificate lengths of order $\log s$. The quadratic loss in length in this proof prevents a polynomial bound at that scale.
+
+A partition of low mean cost could give many short certificates. It need not identify a cheap order of tests. [Theorem 1.2 and Section 6](../average-cost/partitions.pdf#page=2) separate expected partition cost from tree evaluation under the uniform distribution. The remaining issue is how to exploit the stronger guarantee that the certificates come from an actual small tree.
+
 ## Paying for rejected choices
 
 [Theorem 4.1](../partial-trees/pieces.pdf#page=9) gives an increasing family where one initial choice costs the rank search $2^{\Omega(r^2)}$ distinct calls at fixed error. Here $r$ is the minimum number of wrong branch predictions in the worst case. The choice can be the most influential bit. [Theorem 5.2](../partial-trees/pieces.pdf#page=13) pays for trying different group lengths, including the unsuccessful ones, and handles the same family in polynomial time. Pruning can also change the cost. The lower bound on one recursion therefore does not imply a lower bound on proper learning.

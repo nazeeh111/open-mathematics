@@ -19,6 +19,12 @@ Why choose the end? After two tests it gives more confident predictions on avera
 
 The [large examples](lookahead.pdf#page=4) have depth at most $D$. Let a rule try every plan up to a fixed horizon $h$, take the first test of a best plan and start again. If $h/D$ tends to zero, this can cost more than any polynomial in the promised size $2^D$, even at a fixed error below one half. Yet a [different order of tests](lookahead.pdf#page=8) works, and the selector learner can find an exact tree in polynomial time on these examples. The result limits particular choices of tests. It leaves the general learning question open.
 
+### When the hidden tests share bits
+
+A switch can rule out two possibilities at once. In [the cube example](../hidden-controls/controls.pdf#page=2), the switches are edges and the possibilities are lit corners. Every switch has exactly the same influence. The [learner](../hidden-controls/) tries to solve one side of a proposed test with less time. It can keep the tree it finds without proving that it found one of the hidden controls. A [second algorithm](../hidden-controls/controls.pdf#page=19) uses membership queries to find short certificates on both yes and no inputs.
+
+There is a limit to reasoning just from the number of fixed bits in an explanation. [A six-bit example](../average-cost/) answers a question of Köhler-Schindler and Steif about average partition cost. A tree has to choose a first question shared by all inputs. A partition has no such constraint. The average costs can differ even when the rule is increasing.
+
 ### When to decide on two tests together
 
 Suppose we get to choose two tests before the rest of the rule has to fit a decision list. After seeing one answer, the most influential remaining bit can change. Following that change can make our goal impossible. [Figure 2](../partial-trees/pieces.pdf#page=12) shows an example in which committing to the original pair of tests works.
