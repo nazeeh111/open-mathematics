@@ -15,6 +15,7 @@ using Data=array<int,27>;
 using Word=array<int,111>;
 using I=int64_t;
 static int cosine[333];
+static int combined[4]{};
 struct Letter{
     int slope;
     Data values;
@@ -78,13 +79,13 @@ static void make(const array<int,4>& w,int label,int id,T goal,T center){
             const Letter* q[4]={&a,&b,pair[0],pair[1]};
             int k=0;
             while(k<4&&!q[k]->slope)k++;
-            if(k>=4){constant++;continue;}
+            if(k==4)constant++;
             bool ok=true;
-            for(int j=1;j<3;j++)if(lexicographical_compare(
+            for(int j=1;j<3&&k<4;j++)if(lexicographical_compare(
                     q[k]->values.begin()+3*j,q[k]->values.begin()+3*j+3,
                     q[k]->values.begin(),q[k]->values.begin()+3))ok=false;
             if(!ok)continue;
-            orbits++;
+            if(k<4)orbits++;
             Word A{};
             for(int t=0;t<3;t++)A[37*t]=center[t];
             for(int j=0;j<4;j++)for(int h=0;h<9;h++)for(int t=0;t<3;t++)
@@ -109,7 +110,7 @@ static void make(const array<int,4>& w,int label,int id,T goal,T center){
         }
     }
     assert(raw==constant+3*orbits);
-    cerr<<label<<" "<<id<<" "<<raw<<" "<<constant<<" "<<orbits<<" "<<power<<endl;
+    combined[0]+=raw;combined[1]+=constant;combined[2]+=orbits;combined[3]+=power;
 }
 int main(){
     ios::sync_with_stdio(false);
@@ -128,4 +129,6 @@ int main(){
         assert(cin);
         for(int k=0;k<11;k++)make(F[k],k,j,goal,center);
     }
+    assert(combined[0]==2756915&&combined[1]==4475);
+    assert(combined[2]==917480&&combined[3]==27033);
 }

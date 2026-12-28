@@ -30,9 +30,9 @@ python3 -B rotations.py
 python3 -B signs.py --examples
 ```
 
-The first command regenerates all 26,414 short arrays in two ways. It
+The first command regenerates all 27,033 short arrays in two ways. It
 checks both integer calculations of the norm for every correlation
-class, verifies the prime certificates, derives all 13,298 partner
+class, verifies the prime certificates, derives all 13,683 partner
 inputs, checks the recorded counts and reruns the two partner searches
 on the range with the unique match. The second checks the individual
 stabilizers and all 531,440 nonzero choices in the symmetry test.
@@ -54,7 +54,7 @@ python3 -B signs.py --full --workers 2
 ```
 
 Use `projection.py --part 0 206` to replay just those partner ranges
-among the 208 ranges numbered 0 to 207. Use `signs.py --jobs 7 14` to
+among the 214 ranges numbered 0 to 213. Use `signs.py --jobs 7 14` to
 replay only those sign lists among 0 to 93. Use `signs.py --check` for
 all the stored sign rejections with no compilation. The program compares
 the two ordered screen lists by SHA-256. Every terminal sign pair is

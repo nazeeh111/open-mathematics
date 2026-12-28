@@ -67,7 +67,7 @@ struct Run{
     I total=0,psd=0,old=0;
 
     void test(bool shift){
-        if(!shift){old++;return;}
+        if(!shift)old++;
         total++;
         for(int k=0;k<12;k++){
             int x=z.u[k],y=z.v[k];
@@ -107,8 +107,10 @@ int main(){
     Four w[11];for(auto&v:w)for(int&i:v)cin>>i;
     C h[8];for(auto&x:h)x.input();
     assert(cin);
+    I all=0,constant=0,good=0;
     for(int i=0;i<11;i++)for(int t=0;t<8;t++){
         Run a{i,t,h[t],w[i]};a.go();
+        all+=a.total;constant+=a.old;good+=a.psd;
     }
-
+    assert(all==921955&&constant==4475&&good==27033);
 }

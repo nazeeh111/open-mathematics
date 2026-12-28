@@ -16,6 +16,7 @@ from data import (project,corr,decode,encode,pure_list,profiles,cube,energy,
                   pure,complements,triples,sources,where,run)
 import ideals
 import quartic
+import local_tests
 
 assert __debug__
 
@@ -52,7 +53,7 @@ def key(a):
 def first_arrays():
     src=sources()
     cases=sorted(run('first',data=src).splitlines())
-    assert len(cases)==26414
+    assert len(cases)==27033
     assert cases==sorted(run('check_first',data=src).splitlines())
     weights,_=pure_list()
     spec=profiles()
@@ -74,7 +75,7 @@ def first_arrays():
             assert any(all(p[t]==tr[0][(t-r*k)%3] for k,p in enumerate(tr) for t in range(3))
                        for r in (0,1,2))
         groups[key(a)].append(s)
-    assert len(groups)==14929
+    assert len(groups)==15185
     print('First arrays',len(seen),'correlation classes',len(groups),flush=True)
     return groups
 
@@ -189,13 +190,14 @@ def details(ledger,counts):
             cases.append((s,y,v,c,counters))
     assert set(counts)=={str(i)for i,z in enumerate(ledger) if z[-1]}
     totals=[sum(t) for t in zip(*(q[4]for q in cases))]
-    assert len(cases)==13298 and totals[4:10]==[6251202702,1213240147,212036174,61974574,2,1]
-    assert ranks=={(6,7):11860,(3,4):814,(6,6):624}
+    assert len(cases)==13683 and totals[4:10]==[6515899686,1285173529,216716867,64629544,2,1]
+    assert ranks=={(6,7):12142,(3,4):857,(6,6):684}
     print('Ranks',ranks,'combined counts',totals,flush=True)
     return cases
 
 
 def check_labels(ledger):
+    local_tests.check()
     candidates=first_arrays()
     known=prime_table()
     counts=Counter()
@@ -209,7 +211,7 @@ def check_labels(ledger):
         counts[label]+=1
         if i==14815:found=group
     assert not candidates and len(found)==2
-    assert counts==dict(negative=5,valuation=12775,fixed=1028,c=1040,d=64,e=15,f=1,p31=1)
+    assert counts==dict(negative=5,valuation=12928,fixed=1120,c=1051,d=64,e=15,f=1,p31=1)
     print('Ideal tests',counts,flush=True)
     return found
 

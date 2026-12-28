@@ -8,6 +8,7 @@ from collections import Counter
 from math import gcd
 from data import energy,encode,decode,run,corr,project,where,trig
 from projection import change,equal,read
+import moments
 
 if not __debug__:raise RuntimeError('Enable assertions.')
 
@@ -35,6 +36,15 @@ def group(x):
         for v in range(111):
             if all(x[i]==x[(u*i+v)%111]for i in range(111)):affine.append((u,v))
     assert affine==[(1,0),(10,0),(100,0)]
+    probes=[2,11,29,3] if x[0]==1 else [21,95,43,11]
+    remain=[(u,d)for u in range(111)for d in range(111)]
+    counts=[]
+    for i in probes:
+        remain=[(u,d)for u,d in remain if x[i]==x[(u*i+d)%111]]
+        counts.append(len(remain))
+    assert remain==affine
+    assert counts==([999,108,9,3] if x[0]==1 else [1998,222,27,3])
+    print('Four probes',probes,'counts',counts,flush=True)
     assert actions==[1,10,11,100,101,110]
     assert c[37]%3
     # Kernel of reduction modulo 111. The 74 nonfixed fibers have
@@ -42,7 +52,8 @@ def group(x):
     assert sum(abs(y)==3 for y in x)<74
     assert all(len({i*u**j%333 for j in range(3)})==3
                for u in (112,223)for i in range(111)if i%3)
-    for u in (121,232):
+    for u in range(333):
+        if u%111 not in (1,10,100) or u%9==1:continue
         assert {37*u**k%333 for k in range(3)}=={37,148,259}
     print('Triple sums at lag 37',c[37],'affine symmetries',affine,flush=True)
 
@@ -96,6 +107,7 @@ def main():
     p.add_argument('--full',action='store_true',help='Include both searches for rotating signs')
     opt=p.parse_args()
     a,a1,b=inputs()
+    moments.check(a,b)
     for q in (a,b):group(q)
     for q in (a,a1):
         print('Projected rates',list(slopes(q,3)),flush=True)
