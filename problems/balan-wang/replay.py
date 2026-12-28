@@ -101,11 +101,15 @@ def orbits():
 
 
 def gain():
+    frames=[f'certificates/frames/{stem}.json' for stem in ('m4','m5-refined','m6')]
     py('gain/check_powers.py')
-    py('gain/check_extrapolation.py',*(f'certificates/frames/{stem}.json'
-                                       for stem in ('m4','m5-refined','m6')))
-    py('gain/check_frames.py',*(f'certificates/frames/{stem}.json'
-                                for stem in ('m4','m5-refined','m6')))
+    py('gain/check_extrapolation.py',*frames)
+    py('gain/check_frames.py',*frames)
+    results=subprocess.check_output(
+        [sys.executable,'-B','-O','gain/check_tail.py',*frames],cwd=ROOT)
+    check(results.splitlines()==(ROOT/'gain/tail.jsonl').read_bytes().splitlines(),
+          'tail certificates')
+    py('gain/audit_tail.py','--unique','gain/tail.jsonl',*frames)
 
 
 def restrictions():
@@ -149,6 +153,7 @@ def quick():
     py('orbits/scale_cert.py','--sources','orbits/unit','orbits/scale/random-3.json')
     py('orbits/floor_cert.py','orbits/floor/random-3.json')
     py('gain/check_powers.py')
+    py('gain/check_tail.py','certificates/frames/m4.json')
     py('crowding/verify_profile.py','crowding/examples/m4.json')
     py('crowding/verify_distances.py','crowding/deletions/m4.json')
     py('volumes/verify.py','volumes/examples/m5-refined.json')
@@ -223,6 +228,12 @@ def lean():
     axiom_free='CriticalFrames.Unsigned.rectangle_gluing'
     for key in ('no_reciprocal_sum','force_sum','five_label','rectangle_gluing'):
         reports['CriticalFrames.Unsigned.'+key]=extra
+    extra='../gain/MixedWidths.lean'
+    check(hashlib.sha256((base/extra).read_bytes()).hexdigest()==
+          '8166a47ae9b21002695643aeeb2ac787f67639b90e955ac98dae08647f1821df','mixed widths Lean source')
+    for key in ('four_means','exchange_product','four_means_euclidean','exchange_euclidean',
+                'angular_mass','narrow_error','count_dichotomy','resolvent_test'):
+        reports['CriticalFrames.MixedWidths.'+key]=extra
     for source in sorted(set(reports.values())):
         p=subprocess.run(['lake','env','lean',source],cwd=base,stdout=subprocess.PIPE,
                          stderr=subprocess.STDOUT,text=True)
