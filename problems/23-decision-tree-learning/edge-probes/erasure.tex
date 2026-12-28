@@ -1,0 +1,678 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage{microtype}
+\hypersetup{pdftitle={Recovering one missing value of a Boolean function},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Adaptive and fixed queries for juntas and decision trees}}
+\setlength{\textwidth}{33pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\p}{\mathcal P}
+\newcommand{\negatives}{\mathcal N}
+\newcommand{\family}{\mathcal Y}
+\newcommand{\jj}{\mathcal J}
+\newcommand{\dt}{\mathcal D}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\arc}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\title[One missing Boolean value]{Recovering one missing value of a Boolean function}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q17, 68Q32, 05D05}
+\keywords{Juntas, membership queries, decision trees, erasures, bipartite holes}
+\begin{document}
+\begin{abstract}
+One entry of a Boolean truth table is missing. The other entries
+can be queried individually. If the unknown function depends on
+at most $q<N$ of the $N$ bits, the exact deterministic query cost
+is $2q+1$. The algorithm compares disagreeing neighbors in pairs.
+The lower bound uses a hitting set for the negative replies and
+counts how often its members are selected. With all queries fixed
+in advance, we determine the order of the cost for every $N,q$.
+When $q=N-1$, every neighbor at distance one or two is necessary
+and together they suffice. If instead the function can choose
+which $q$ bits to inspect as it runs, the cost at $q=N-1$ is
+exponential even with bounded error. We apply these results to
+decision trees for labels computed by probing a graph.
+\end{abstract}
+\maketitle
+
+\section{The missing entry}
+
+Let $U$ be a set of $N\ge1$ coordinates. Identify a bit string with
+the subset of its ones. We may ask for $f(Y)$ for any nonempty
+$Y\subseteq U$. Our task is to determine $f(\varnothing)$.
+An arbitrary known missing position reduces to this one by
+flipping the coordinates where it has ones. All available
+answers are correct.
+
+A $q$-junta is a Boolean function that depends on at most $q$
+coordinates. Neither these coordinates nor the rule for using
+them is given. Let $\jj_q$ be the class of such functions. Let
+$\dt_q$ be the class computable by a binary decision tree of depth
+at most $q$. Each internal node reads one coordinate and each leaf
+has a Boolean label. A tree may select later coordinates from the
+earlier answers. Every junta in $\jj_q$ belongs to $\dt_q$.
+
+There are two independent choices about adaptivity. One concerns
+the procedure trying to recover the missing value. The other
+concerns the rule computing $f$. Both affect the answer. Throughout
+the paper $0\le q<N$. At $q=N$ even the complete set of available
+values leaves both possibilities open.
+
+\begin{theorem}\label{sharp}
+For $\jj_q$ the minimum worst-case number of queries for exact
+deterministic recovery is $2q+1$. The procedure may adapt its
+queries and needs only sets of size one or two.
+\end{theorem}
+
+\begin{theorem}\label{fixed}
+For $\jj_q$ let $B(N,q)$ be the minimum number of queries chosen
+in advance for exact deterministic recovery. Put $m=N-q$.
+If $2q+1\le N$ then $B(N,q)=2q+1$. Otherwise
+\[
+ B(N,q)=\Theta\left(N^2\min\left\{1,\frac{\log(eN/m)}{m}\right\}\right)
+\]
+with absolute constants. When $m=1$ every singleton and every pair
+is necessary, and $B(N,N-1)=N+\binom N2$. More generally, if
+$m=o(\log N)$ then $B(N,q)=(1+o(1))\binom N2$ as $N\to\infty$.
+\end{theorem}
+
+We use natural logarithms. Write $F_1=F_2=1$ and
+$F_{i+2}=F_{i+1}+F_i$ for the Fibonacci numbers.
+\begin{theorem}\label{adaptive}
+For $\dt_q$ put $L=\floor{N/(N-q)}$. Every randomized procedure
+with error at most $\eps<1/2$ on each function requires at least
+\[
+                     (1-2\eps)(F_{L+2}-1)
+\]
+queries in the worst case, even allowing adaptive queries.
+There is a fixed exact procedure using $2^{q+1}-1$ queries.
+In particular, for $q=N-1$ and fixed $\eps<1/2$ the cost
+is $2^{\Theta(N)}$.
+\end{theorem}
+
+For instance, on four bits with one irrelevant coordinate the
+two exact costs in Theorems~\ref{sharp} and~\ref{fixed} are seven
+and ten. On ten bits they are nineteen and fifty-five. Already
+on ten bits the construction in Theorem~\ref{adaptive} gives 143
+different positions that an exact procedure for $\dt_9$ must
+query on one specific function.
+
+\subsection{Context}
+Alon and Weinstein~\cite{local,constant} study local correction
+with a possibly corrupted oracle for a permutation of a Boolean
+function. Their work treats errors at unknown
+locations. Here the only inaccessible bit has a known address
+and the recovery guarantee is uniform over the whole class.
+Bshouty and Costa~\cite{learn} study identification of a complete
+junta from membership queries. Our procedure need not identify
+any relevant coordinate.
+
+Our motivation comes from the problem of returning a decision
+tree under uniform error~\cite{open}. In Wang's conditional
+hardness result~\cite[Theorem~1.1 and Appendix~B]{wang}, a graph
+determines the answers given to a learner. If the graph contains a
+suitable clique, these answers admit a small tree. We ask how much
+this forces on a graph without a clique when each answer reads only
+a few edges. Section~\ref{grid} shows how the missing-value procedure
+combines trees for graphs with planted cliques. Its approximation
+bound holds for any fixed input law. For any fixed positive error and any
+fixed fraction below the full size of one row pair, it gives a
+polynomial bound on the number of leaves if the edge locations
+are fixed before the probes. This limits which reductions can
+produce a size gap. The query lower bounds in this paper concern
+access to the other labels only. The learner in~\cite{open}
+receives membership queries to its actual target.
+
+\section{Adaptive recovery for a junta}
+
+An index $i$ outside a fixed support of the junta satisfies
+\[
+ f(\{i\})=f(\varnothing),\qquad
+ f(\{i,j\})=f(\{j\})\quad(j\ne i).
+\]
+We will use only these equations. A support is any set whose
+coordinates suffice to determine the value.
+
+\begin{lemma}\label{pair}
+Suppose we have $r\ge1$ singleton labels $v_i$ and can ask for
+a bit $v_{ij}=v_{ji}$ on any pair of distinct indices. In at most
+$r-1$ pair queries we can return the value of any index $i$ for
+which $v_{ij}=v_j$ for all $j\ne i$, provided one exists.
+\end{lemma}
+\begin{proof}
+Keep all indices at first. While two remaining indices have
+different labels, ask for their pair label. Remove the one
+whose label \emph{agrees} with the pair label. Exactly one is
+removed. An index satisfying the condition in the lemma cannot be removed. The remaining indices eventually
+have a common label, which we return.
+\end{proof}
+
+\begin{example}
+Suppose the three labels are $1,0,1$. If the first pair gives
+$0$, discard the second index. The two remaining ones agree.
+If the first pair gives $1$, discard the first index and compare
+the remaining pair. Keeping just one representative of a group
+of equal labels at the outset could lose the only index that
+satisfies the condition.
+\end{example}
+
+Query any $q+1$ singletons. At least one index lies outside the
+support. Lemma~\ref{pair} proves the upper bound in
+Theorem~\ref{sharp}. Even the singleton sets can be replaced by
+nonempty pairwise disjoint sets, using their unions for pair
+queries. A set missing the support plays the role of an irrelevant
+index.
+
+\subsection{An adversary for arbitrary query sets}
+
+A set hits a family if it meets every member. The minimum size of
+a hitting set is the hitting number. Keep the family $\negatives$
+of queries answered zero. Answer a new query zero if adding it
+to $\negatives$ leaves the hitting number at most $q$. Otherwise
+answer one. This rule gives the same answer on repeats. Write
+$\p$ for the family of queries answered one.
+
+\begin{lemma}\label{two}
+After at most $2q$ queries both possible values at the empty set
+remain consistent with a $q$-junta.
+\end{lemma}
+\begin{proof}
+Pick a minimum hitting set $S$ of $\negatives$. Then $|S|\le q$.
+Every hitting set of $\negatives$ of size at most $q$ is disjoint
+from every member of $\p$. Otherwise that set would have
+permitted a zero answer when the positive query was made.
+Consequently
+\[
+                    f_1(Y)=\one_{\{Y\cap S=\varnothing\}}
+\]
+matches the transcript and has value one at the empty set.
+
+If $\p$ is empty we can use the constant zero as the other
+function. Otherwise $|S|=q$. Indeed, from a smaller set one could
+add an element of any positive query and still be within budget.
+Select one element from each positive query and collect them in
+$T$. For each negative query $Y$ mark one element of $S\cap Y$.
+Each member of $S$ must be marked, by minimality. Let $R$ be the
+set of elements marked at least twice. Counting marks gives
+\[
+                         q+|R|\le|\negatives|.
+\]
+
+Suppose that a negative query $Y$ meets $T$. If its mark $s$
+occurred only once, replacing $s$ in $S$ by any element of
+$Y\cap T$ would preserve all hits. All other queries in
+$\negatives$ keep their marks. The new set would also meet a
+positive query, a contradiction. Hence every negative query
+meeting $T$ meets $R$. It follows that
+\[
+           f_0(Y)=\one_{\{Y\cap T\ne\varnothing,\ Y\cap R=\varnothing\}}
+\]
+answers all queries correctly, vanishes at the empty set and
+depends on at most $|\p|+|\negatives|-q\le q$ coordinates.
+\end{proof}
+
+\begin{proof}[Conclusion of Theorem~\ref{sharp}]
+Every procedure stopping within $2q$ questions on this transcript
+must give the same output on the two functions in Lemma~\ref{two}.
+The same reasoning applies to every prefix, so the adversary
+cannot force a procedure off its promise.
+\end{proof}
+
+\section{When the queries must be fixed}
+
+For $N\ge2q+1$ the majority of any $2q+1$ singleton answers is
+correct, since at most $q$ singletons can disagree with the
+missing bit. For the remaining case put $m=N-q\le N/2$. We use
+a graph in which there are no two disjoint sets of $m$ vertices
+with no edge between them. Such pairs of sets are called
+bipartite holes. See, for instance, Axenovich, Sereni, Snyder
+and Weber~\cite{hole} for the related bounded-degree problem.
+
+\begin{lemma}\label{holes}
+Let $\family$ be a family of nonempty subsets of $U$.
+\begin{enumerate}
+\item If $\family$ suffices for recovery, then for all disjoint
+$m$-sets $A,B$ there is a $Y\in\family$ contained in $A\cup B$
+that meets both $A$ and $B$.
+\item All singletons together with the edges of any graph on
+$U$ without a bipartite hole of size $m$ suffice for recovery.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For the first assertion consider the functions
+\[
+   \one_{\{Y\subseteq A\cup B,\ Y\cap B\ne\varnothing\}},
+   \qquad \one_{\{Y\subseteq B\}}.
+\]
+The first ignores $A$ and the second ignores $B$. At the empty
+set they disagree. On nonempty sets they disagree precisely on
+the sets specified in the assertion.
+
+For the second, suppose that two possible functions agree on
+all indicated queries. Let $A,B$ be $m$ coordinates ignored
+by the first and second functions, respectively. If $A\cap B$
+contains $i$, the singleton $\{i\}$ gives both values at the
+empty set. Otherwise choose an edge $\{i,j\}$ with $i\in A$ and
+$j\in B$. Its common answer equals the singleton value at $j$
+for the first function and at $i$ for the second. By agreement
+on singletons, these are also the two missing values in reverse
+order. Thus the missing value is unique. One can find it, for
+example, by enumerating all consistent juntas.
+\end{proof}
+
+If $m=1$, the first assertion requires every pair. To require
+the singleton $\{i\}$, compare the zero function with the
+indicator of $Y\subseteq\{i\}$. Both ignore $i$. This proves
+the exact boundary formula.
+
+\begin{lemma}\label{sparse}
+For $1\le m\le N/2$, a graph without bipartite holes of size $m$
+exists with
+\[
+                    O\left(N^2\min\left\{1,\frac{\log(eN/m)}m\right\}\right)
+\]
+edges. Conversely, any family satisfying the first assertion of
+Lemma~\ref{holes} has at least a constant times this many members
+when $m\le N/32$.
+\end{lemma}
+\begin{proof}
+Take edges independently with probability
+$\min\{1,4\log(eN/m)/m\}$. If it is one the result follows.
+Otherwise the expected number of ordered holes is at most
+\[
+       \binom Nm^2\exp(-4m\log(eN/m))<1/2 .
+\]
+With probability at least $1/2$ the number of edges does not exceed
+twice its mean, proving existence.
+
+For the converse, take a uniform subset $W$ of
+$\floor{N/2}$ vertices. For every query $Y$ entirely contained in
+$W$, put all pairs from $Y$ into a graph on $W$. This graph has
+no bipartite hole of size $m$. A query of size $k$ contributes
+at most $\binom k2 2^{-k}\le1$ edges in expectation. Fix $W$
+for which the graph has at most $|\family|$ edges. This step
+allows arbitrary large queries in the lower bound.
+
+Split off two parts of $t=\floor{N/4}$ vertices each. Write
+$E$ for the number of edges between the parts. We may assume
+$E\le t^2/8$, since otherwise the desired lower bound holds.
+At least half the vertices of the second part have degree at
+most $2E/t$ to the first part. Choose a uniform $m$-subset of
+the first part. Its expected number of common nonneighbors in
+the second part is at least
+\[
+ \frac t2\left(1-\frac{2E/t}{t-m+1}\right)^m
+                \ge\frac t2\exp(-6Em/t^2).
+\]
+Indeed, expose the subset without replacement. We have $m\le t/4$,
+and $\log(1-u)\ge-2u$ for $0\le u\le1/2$.
+The expectation must be less than $m$. Hence
+$E>t^2\log(t/(2m))/(6m)$, which suffices in this range.
+\end{proof}
+
+\begin{proof}[Conclusion of Theorem~\ref{fixed}]
+Lemma~\ref{sparse} and the singleton queries give the upper bound.
+For $N/32<m\le N/2$ the desired lower bound is linear in $N$
+and follows from Theorem~\ref{sharp}. This proves the order of
+growth for all $q$.
+
+To obtain the asymptotic constant for $m=o(\log N)$ use the
+same graph on a random set $W$, now with
+$w=|W|=\floor{\sqrt N}$. Every such graph has
+$(1-o(1))\binom w2$ edges. Otherwise, along a subsequence
+at least a fixed fraction of the vertices have at least $cw$
+other nonneighbors for some $c>0$. A random $m$-set has
+at least a constant times $w(c/2)^m$ common nonneighbors
+in expectation, which exceeds $m$. We count only distinct
+nonneighbors of each vertex, so the resulting sets are disjoint.
+
+We may suppose $|\family|\le N^2$ by the upper bound. Each
+query of size $k\ge3$ contributes at most
+$\binom k2(w/N)^k=O((w/N)^3)$ expected edges, uniformly in $k$.
+Together they account for $o(w^2)$ edges. Each pair query
+contributes with probability $\binom w2/\binom N2$. Comparing
+expectations proves the lower bound $(1-o(1))\binom N2$ on
+the number of pairs. All pairs and singletons suffice.
+\end{proof}
+
+\section{When the function chooses its own probes}
+
+A depth bound can allow dependence on many more variables.
+We construct one function and many alternatives. In the initial construction each alternative
+changes the missing entry and exactly one accessible entry.
+This forces the procedure to look at many specific addresses
+on a single input function.
+
+For $n\ge1$ define
+\[
+        P_n(x)=\bigoplus_{a=1}^{n-1}\one_{\{x_1=\cdots=x_a=0\}}.
+\]
+The sum is parity, including the empty sum zero. The last bit
+is never needed. We write $\delta_y$ for the indicator of the
+single input $y$.
+
+\begin{lemma}\label{twoends}
+Both $P_n$ and $P_n\oplus\delta_{0^n}\oplus\delta_{1^n}$
+have depth at most $n-1$.
+\end{lemma}
+\begin{proof}
+For $n=1$ both functions are constant. For $n\ge2$ we have
+$P_n=P_{n-1}\oplus\delta_{0^{n-1}}$ on the first $n-1$ bits.
+For the altered function read $x_n$. If it is zero, the result
+is $P_{n-1}$. If it is one, the result is $P_{n-1}$ with both
+endpoints flipped. Induction gives the claimed depth.
+\end{proof}
+
+\begin{lemma}\label{odd}
+Let $S=\{i_1<\cdots<i_b\}$ be nonempty, with $n-i_b$ even
+and all consecutive gaps $i_{j+1}-i_j$ odd. Let $y_S$ have
+ones exactly on $S$. Then
+\[
+                   P_n\oplus\delta_{0^n}\oplus\delta_{y_S}
+\]
+has depth at most $n-1$. There are $F_{n+2}-1$ such sets $S$.
+\end{lemma}
+\begin{proof}
+First suppose $i_b=n$. Read all coordinates outside $S$. If any
+is one, both flips disappear and the last bit is still unnecessary.
+Otherwise $P_n$ reduces to $P_b$ on the selected coordinates,
+up to adding the constant $(i_1-1)\bmod 2$. Indeed each proper
+nonempty prefix indicator on the selected bits occurs as many
+times as the gap to the next selected coordinate. Each gap is
+odd. The two changes are now at the endpoints, so
+Lemma~\ref{twoends} finishes within the remaining $b-1$ queries.
+
+If $i_b\le n-2$, first read $x_{n-1}$. A one makes the result
+$P_{n-1}$ with no changes. A zero makes the last two prefix
+indicators in $P_n$ equal, so they cancel. In the latter case
+read $x_n$. A one leaves $P_{n-2}$ unchanged. A zero leaves
+the same two flips in dimension $n-2$. These branches use at
+most $n-1$ queries by induction.
+
+Write $a_n$ for the number ending in $n$. Then
+$a_n=1+a_{n-1}+a_{n-3}+\cdots$, summing over positive indices,
+by choosing the preceding element when it exists.
+Thus $a_1=1$, $a_2=2$ and $a_n=a_{n-1}+a_{n-2}$ for $n\ge3$.
+Including even trailing lengths gives
+$a_n+a_{n-2}+\cdots=F_{n+2}-1$.
+\end{proof}
+
+\begin{example}
+For $n=4$ the seven sets in the lemma are
+\[
+    \{4\},\quad\{3,4\},\quad\{2,3,4\},\quad\{1,2,3,4\},\quad\{1,4\},\quad\{2\},\quad\{1,2\}.
+\]
+For the set $\{1,4\}$ the three equal prefix indicators on the
+first bit alone contribute once when the middle two bits are zero.
+\end{example}
+
+\begin{proof}[Proof of Theorem~\ref{adaptive}]
+Apply Lemma~\ref{odd} with $n=L$. Split $Lm$ of the $N$
+coordinates into $L$ blocks of size $m$. Use the disjunction
+of each block as one bit. On the remaining $N-Lm$ coordinates
+require all zeros, returning zero otherwise. Testing this
+requirement and evaluating a function of depth $L-1$ on
+the disjunctions costs at most
+\[
+                    N-Lm+(L-1)m=N-m=q.
+\]
+Take $P_L$ as the base function on the blocks and the altered
+functions of Lemma~\ref{odd} as alternatives. In the initial construction each alternative
+changes the missing answer. Apart from this entry its changes
+are confined to inputs with exactly the indicated set of nonempty
+blocks and zeros on all remaining coordinates. These families
+of accessible inputs are pairwise disjoint.
+
+Run the procedure with the same coins on the base and on a fixed
+alternative. Unless the base run visits the corresponding family,
+the two transcripts and outputs agree. The correct answers differ,
+so the probability of visiting this family on the base run is at
+least $1-2\eps$. Sum over the disjoint families to obtain the
+lower bound, even on the expected query count on the base.
+
+For the upper bound, allow any $q+1$ coordinates to vary and fix
+the rest to zero. Each nonempty leaf region on this face has an
+even number of points since at least one free bit is unqueried.
+Thus the parity of all values on the face is zero. Querying its
+other entries determines the missing one.
+\end{proof}
+
+\section{Combining trees for graphs with cliques}\label{grid}
+
+Consider a graph $G$ on $[h]\times[h]$, $h\ge2$, with possible
+edges between vertices in distinct rows. A solution is one vertex
+from each row, with every pair adjacent. Columns need not be
+distinct. Call graphs with a solution yes graphs. The set
+$\mathcal E$ of possible edges has size $\binom h2 h^2$.
+Each pair of rows has $N=h^2$ possible edges between them.
+
+Let $f_G(x)$ be a Boolean label on an input string $x$. The graph
+is a parameter of the function. Assume that every yes graph has
+an exact decision tree on the bits of $x$ of depth at most $D$
+and at most $s$ leaves. We call the label rule \emph{nonadaptive
+in the graph} with cost $q$ if for each $x$ at most $q$ locations
+in the graph determine $f_G(x)$ for every $G$. The locations may
+depend arbitrarily on $x$. This condition places no limit on
+the number or adaptivity of a learner's membership queries.
+
+\begin{theorem}\label{transfer}
+Suppose the label rule is nonadaptive in the graph with
+$q<N=h^2$. For any $G$, any distribution on $x$, and any
+integer $r\ge1$, some ordinary tree for $f_G$ has
+\begin{equation}\label{cost}
+  \text{depth}\le (2r-1)D,\qquad
+  \text{leaves}\le s^{2r-1},\qquad
+  \text{error}\le (q/N)^r .
+\end{equation}
+If $r$ cliques with one vertex per row have no hitting set of
+$q$ or fewer edges, the same size and depth bounds give zero
+error. In particular $r=q+1$ suffices for zero error if $q<h$
+or if $h$ is a prime power.
+\end{theorem}
+
+\begin{proof}
+Insert each of $r$ cliques separately into $G$. For each $x$,
+use the resulting labels as the singleton answers of
+Lemma~\ref{pair}. Each pair answer is the label on adding both
+cliques. All these graphs have solutions. If one inserted
+clique avoids the locations determining the label on $x$, its
+singleton gives $f_G(x)$ and it has no effect when added to
+any other insertion. The procedure is therefore correct on $x$.
+
+The procedure is a single decision tree on $x$ once we substitute
+the corresponding yes trees at its nodes. To see the bound, if at
+most $a$ answers remain, each leaf of the first tree needs at most
+$s^{a-1}$ leaves below it by induction. Depth adds. The procedure
+uses at most $2r-1$ answers. This substitution does not require
+detecting which clique avoids the relevant edges.
+
+Sample each clique by choosing a uniform independent column in
+every row. Each fixed edge has probability $1/N$ of being used.
+On a fixed input, the probability that all $r$ independent cliques
+hit the relevant edges is at most $(q/N)^r$. Average over the
+input distribution to fix the cliques.
+
+For the exact assertion the avoidance property holds on every
+input. Any $q+1$ edge-disjoint cliques suffice. The $h$ constant
+column choices are edge-disjoint. When $h$ is a prime power, label
+both rows and columns by the field of order $h$. The $h^2$ maps
+$i\mapsto ai+b$ give edge-disjoint cliques since different affine
+maps agree on at most one row.
+\end{proof}
+
+For general $h$, at most $|\mathcal E|+1$ cliques suffice for
+the exact assertion. Indeed the constant vector with entries
+$1/N$ is the mean of the clique incidence vectors. If a convex
+representation uses more than $|\mathcal E|+1$ terms with positive
+weights, the vectors with a final coordinate one appended are
+linearly dependent. Vary the weights along a dependence until
+one first vanishes. This preserves the mean and the total weight.
+After repeating, the union bound on the resulting distribution
+still gives probability at most $q/N<1$ of hitting a prescribed
+set of $q$ edges.
+
+\begin{corollary}\label{implication}
+Suppose the label rule is nonadaptive in the graph and
+$q\le(1-\delta)h^2$ for fixed $0<\delta<1$. At any fixed
+positive error, if the yes graphs have exact trees of size at most
+$s$, every graph admits an approximating tree of size polynomial
+in $s$. The polynomial can depend on the error and on $\delta$.
+\end{corollary}
+\begin{proof}
+Choose a constant $r$ with $(1-\delta)^r$ at most the desired
+error. Apply Theorem~\ref{transfer}, using $D=s-1$ if only the
+leaf limit is given.
+\end{proof}
+
+At $q=N$, inspect every edge between the first two rows. Return
+zero if any is present, and otherwise return the parity of $u$
+input bits. All yes graphs give a constant. On the empty graph,
+an ordinary tree of uniform error at most $\eps<1/2$ must have at
+least $(1-2\eps)2^u$ leaves. A leaf missing any of these bits has
+conditional error $1/2$, and a leaf reading them all has mass
+at most $2^{-u}$. Thus the endpoint allows arbitrarily large
+gaps even at fixed error.
+
+\subsection{A limited amount of adaptive access}
+There may be a preliminary computation, followed by one batch
+of probes and some final queries. The following bound also
+covers this situation.
+
+\begin{proposition}\label{mixed}
+For each input suppose the label is obtained by at most $a$
+adaptive edge probes, a batch of at most $b$ edges chosen using
+the preliminary answers, and at most $c$ further adaptive probes.
+Assume $q=a+b+c<N$. The depth and size bounds
+in~\eqref{cost} still hold for some tree of error at most
+\[
+                (q/N)^r+\frac{ra+r(r-1)c}{N}.
+\]
+In particular the conclusion of Corollary~\ref{implication}
+holds for all sufficiently large $h$ along any sequence with
+$q\le(1-\delta)h^2$ and $a+c=o(h^2)$, for fixed $0<\delta<1$.
+\end{proposition}
+\begin{proof}
+Fix $x$ and the path of the computation on $G$. Draw the $r$
+cliques independently as before. Outside an event of probability
+at most $(q/N)^r$, some clique $i$ misses this whole path.
+Hence its singleton has the correct label. Outside a second
+event of probability at most $ra/N$, no clique hits the preliminary
+probes. Then both single and double insertions use the original
+batch of locations. Adding $i$ to any other single insertion $j$
+leaves that batch of replies unchanged.
+
+For each ordered pair of distinct indices $i,j$, expose $j$
+first and record the final probes made on the graph with $j$
+added. The probability that $i$ hits any of these is at most
+$c/N$. This estimate is unconditional, before selecting the
+successful index $i$. A union bound over the ordered pairs now
+ensures that adding the successful $i$ leaves all the final
+replies unchanged as well. Apply Lemma~\ref{pair} and average
+over inputs. For fixed positive tolerance $\eps$, choose $r$
+with $(1-\delta)^r\le\eps/2$, then take $h$ large enough along
+the sequence for the remaining term to be at most $\eps/2$.
+\end{proof}
+
+\subsection{What can be inferred from other labels alone?}
+
+Fix one input $x$. Suppose a procedure knows the class of allowed
+rules and must give the label for the empty graph. It can request
+the label on any yes graph. It has no description of the rule.
+
+\begin{proposition}\label{oracle}
+For nonadaptive graph access of cost $q<N$, at least $2q+1$
+requests are necessary for exact deterministic recovery.
+This number suffices in the two cases giving $r=q+1$ in
+Theorem~\ref{transfer}. For an arbitrary adaptive rule of cost
+$q$, the lower bound in Theorem~\ref{adaptive} applies with
+$N=h^2$.
+\end{proposition}
+\begin{proof}
+Use just the bits of the first row pair as the input to an
+unknown function. Every yes graph projects onto a nonempty
+set of these bits, while the empty graph projects onto the
+empty set. A request can therefore be answered by one legal
+query in our missing-entry problem. Apply Theorems~\ref{sharp}
+and~\ref{adaptive}. For the upper bound use the singleton and
+pair insertions in the proof of Theorem~\ref{transfer}.
+\end{proof}
+
+For comparison, $2q+1$ edge-disjoint cliques also suffice for
+exact recovery for arbitrary adaptive rules. On the path for
+the empty graph at most $q$ insertions touch the locations
+actually read, so the majority answer is correct. Combining
+this fact with Proposition~\ref{oracle} gives the exact
+deterministic cost whenever such cliques exist.
+
+\begin{proposition}\label{error}
+For nonadaptive graph access, any randomized procedure making
+at most $t\le q$ requests has worst-case error at least
+\[
+                 \frac12\binom qt\bigg/\binom Nt.
+\]
+If $h$ is a prime power, $2t-1$ requests for $1\le t\le q$
+achieve error at most $\binom qt/\binom Nt$ on every instance.
+\end{proposition}
+\begin{proof}
+Pick a uniform $q$-set $S$ of the $N$ edges between the first
+two rows. For a fair bit $b$ use the label
+$b\one_{\{S\cap G=\varnothing\}}$, identifying a graph with its
+edges. Fix the procedure's coins and follow all-zero replies.
+Choose one edge of the first row pair in each requested graph.
+The probability that $S$ contains all the chosen edges is at
+least $\binom qt/\binom Nt$, since they number at most $t$.
+On this event both choices of $b$ give that transcript, so the
+conditional error is $1/2$. Averaging proves the lower bound.
+For the upper bound take $t$ of the $N$ edge-disjoint cliques
+uniformly without replacement. At most $q$ of the $N$ meet the
+support. Now use Lemma~\ref{pair}.
+\end{proof}
+
+The preceding request bounds concern a procedure which sees the
+answers on other graphs. They are not lower bounds on the depth
+of the best tree for a given graph. In particular a tree could
+use information about the rule that the querying procedure lacks.
+The fixed-error obstruction in Corollary~\ref{implication} also
+leaves open what is possible with an unrestricted sequence of
+adaptive edge probes at a fixed fraction of $h^2$.
+
+\begin{thebibliography}{9}
+\bibitem{local}
+N. Alon and A. Weinstein,
+\emph{Local correction of juntas},
+\arc{1109.3639}, 2011.
+\bibitem{constant}
+N. Alon and A. Weinstein,
+\emph{Local correction with constant error rate},
+\arc{1210.5677}, 2012.
+\bibitem{hole}
+M. Axenovich, J.-S. Sereni, R. Snyder and L. Weber,
+\emph{Bipartite independence number in graphs with bounded maximum degree},
+\arc{2002.10930}, 2020.
+\bibitem{open}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan,
+\emph{Open problem: Properly learning decision trees in polynomial time?},
+\href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{COLT 2022,
+PMLR \textbf{178}}, 5619--5623.
+\bibitem{learn}
+N. H. Bshouty and A. Costa,
+\emph{Exact learning of juntas from membership queries},
+\arc{1706.06934}, 2017.
+\bibitem{wang}
+M.~Wang, \emph{The cost of returning a decision tree under the
+uniform distribution},
+\href{https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf}{preprint}, 14 December 2026, revised 15 December 2026.
+\end{thebibliography}
+
+\end{document}
