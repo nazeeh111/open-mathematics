@@ -12,6 +12,19 @@ from tempfile import NamedTemporaryFile
 BASE = Path(__file__).resolve().parent
 FLAGS = ['lean', '-j1', '-DwarningAsError=true']
 CHANGES = {
+    'lossOfData': ('f+j ≤ e+k', 'f+j < e+k'),
+    'omittedControls': ('t ≤ 9*k+6*e+22', 't < 9*k+6*e+22'),
+    'localAllowance': ('≤ v^(9*(32+2*a))', '= v^(9*(32+2*a))'),
+    'exceptionalControl': ('≤ w^(32+2*a)', '= w^(32+2*a)'),
+    'logicalCharge': ('q ≤ t.cherries :=', 'q < t.cherries :='),
+    'depthPayment': ('(2*d+e+1)*v :=', '(2*d+e)*v :='),
+    'tripleFromFailure': (' : Augment.Triple ind :=', ' : ¬Augment.Triple ind :='),
+    'keepEverySlot': ('(r-X.card) :=', '(r-X.card+1) :='),
+    'basesBetween': ('.card ≤ F.card :=', '.card < F.card :='),
+    'restrictedRadius': ('d ≤ 2*k+e+5 :=', 'd ≤ 2*k+e+4 :='),
+    'endCharge': ('9*k+6*e+22 :=', '9*k+6*e+21 :='),
+    'accumulatedFee': ('2^(a+t+192) ≤', '2^(a+t+192) ='),
+    'largePayment': ('≤ w^32 :=', '= w^32 :='),
     'gainAtLeaves': ('t.left t.right ≤', 't.left t.right <'),
     'moreValue': ('after - Lookahead.mid', 'after + Lookahead.mid'),
     'localCharge': ('g-e-(y-x)', 'g+e-(y-x)'),

@@ -1,0 +1,1884 @@
+\newcommand{\DoNotLoadEpstopdf}{} % All figures are drawn in TeX.
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz,booktabs}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage[expansion=false]{microtype}
+\hypersetup{
+ pdftitle={Learning monotone decision trees with nested matroid gates},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Proper learning under the uniform distribution},
+ pdfkeywords={Decision trees, matroids, membership queries, monotone functions, disjoint substitution}}
+\setlength{\textwidth}{34pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\ceil}[1]{\lceil#1\rceil}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\AND}{\mathsf{AND}}
+\newcommand{\OR}{\mathsf{OR}}
+\newcommand{\ax}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\definecolor{ink}{RGB}{28,52,75}
+\definecolor{sea}{RGB}{0,103,96}
+\definecolor{ice}{RGB}{227,243,239}
+\definecolor{rust}{RGB}{152,60,26}
+\definecolor{sand}{RGB}{254,237,221}
+\definecolor{stone}{RGB}{91,109,120}
+\tikzset{
+ lab/.style={font=\sffamily\footnotesize,text=ink,inner sep=2pt},
+ smalllab/.style={font=\sffamily\scriptsize,text=stone,inner sep=2pt},
+ head/.style={font=\sffamily\small\bfseries,text=ink,inner sep=2pt},
+ point/.style={circle,fill=ink,draw=white,line width=.45pt,minimum size=6pt,inner sep=0pt},
+ on/.style={draw=sea,line width=1.65pt,line cap=round,line join=round},
+ off/.style={draw=stone!55,line width=.7pt,dash pattern=on 2pt off 2pt},
+ hot/.style={draw=rust,line width=1.8pt,line cap=round,line join=round},
+ thinlink/.style={draw=stone,line width=.6pt,line cap=round},
+ branch/.style={draw=ink,line width=.7pt,line cap=round},
+ item/.style={rounded corners=2pt,draw=sea,line width=.6pt,fill=ice,
+              text=ink,font=\sffamily\footnotesize,minimum height=19pt,inner xsep=7pt},
+ result/.style={fill=ink,text=white,font=\sffamily\footnotesize\bfseries,
+                rounded corners=2pt,inner sep=3pt}}
+\title[Nested matroid gates]{Learning monotone decision trees\\with nested matroid gates}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 68Q17, 05B35}
+\keywords{Proper learning, monotone functions, decision trees, membership queries, matroid independence}
+
+\begin{document}
+\begin{abstract}
+Consider an unknown rule that reports whether the selected edges of
+a graph contain a cycle. The presence of each edge may itself be
+decided by another such rule on fresh bits. We give a deterministic
+proper learner for arbitrary nesting of matroid dependence tests
+and their Boolean duals on disjoint inputs. Neither the matroids
+nor the decomposition are supplied. If the increasing target on
+$n$ bits has an ordinary decision tree with at most $s$ leaves,
+the learner writes an ordinary tree of uniform error at most
+$\eps$ in time polynomial in $n,s,1/\eps$.
+
+A more general algorithm allows hidden controls that change
+the matroid. Its running time is single exponential in a recursive
+control budget, times a polynomial. A second bound permits a fixed
+number of control lists at each gate without adding their costs
+over the levels. A three-variable obstruction finds controls
+from incomplete certificate lists. To count the
+cost of expansion, we compare with a tree that may interleave
+the children arbitrarily. Two far-apart bases force many distinct
+paths, each of which must pay for every expensive child.
+This prevents a loss at each level of the formula. The unrestricted
+monotone learning problem remains open.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Select three edges of a four-vertex graph. They can form a path,
+or they can close a triangle. A rule that sees only the number
+of selected edges cannot tell these outcomes apart. Now let each
+edge have three sensors. The edge is present when at least two
+of its sensors fire. A decision tree may read two sensors of one
+edge, move to another edge, then return for a deciding vote.
+Can we learn a small tree without knowing which sensors belong
+together, or even which graph is being tested?
+
+This is one instance of the monotone-target question of
+Blanc, Lange, Qiao and Tan~\cite[Section~4]{problem}.
+We are given $n$, an integer $s\ge1$, a tolerance $0<\eps<1$
+and adaptive membership queries. A query specifies any
+$x\in\bits^n$ and returns $f(x)$. The target $f$ is increasing
+in the coordinatewise order, and some ordinary decision tree
+with at most $s$ leaves computes it exactly. The comparison tree
+is unknown. Every internal node of an ordinary tree tests one
+input bit. A leaf returns one bit.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \u/\name in {0/{A path},3.45/{A triangle}}{
+ \begin{scope}[shift={(\u,0)}]
+  \node[head] at (1,2.12) {\name};
+  \coordinate (A) at (0,1.55);
+  \coordinate (B) at (2,1.55);
+  \coordinate (C) at (2,0);
+  \coordinate (D) at (0,0);
+  \draw[off] (A)--(B)--(C)--(D)--cycle (A)--(C) (B)--(D);
+  \ifdim\u pt=0pt
+    \draw[on] (A)--(B)--(C)--(D);
+    \node[lab,text=sea] at (1,-.45) {No cycle. Return 0.};
+  \else
+    \draw[hot] (A)--(B)--(C)--cycle;
+    \node[lab,text=rust] at (1,-.45) {Cycle. Return 1.};
+  \fi
+  \foreach \v in {A,B,C,D}\node[point] at (\v) {};
+ \end{scope}}
+\draw[thinlink,draw=stone!40] (6.32,-.62)--(6.32,2.35);
+\node[head] at (8.52,2.12) {Inside one edge};
+\foreach \i/\x/\b in {1/7.59/1,2/8.52/0,3/9.45/1}{
+ \node[lab,circle,fill=ice,draw=sea,minimum size=16pt] (s\i) at (\x,1.46) {\b};
+ \draw[thinlink] (s\i.south)--(8.52,.68);}
+\node[item] at (8.52,.53) {At least two};
+\draw[on] (7.93,-.02)--(9.11,-.02);
+\foreach \x in {7.93,9.11}\node[point] at (\x,-.02){};
+\node[lab,text=sea] at (8.52,-.45) {Edge present};
+\end{tikzpicture}
+\caption{Both choices have three solid edges. Dashes mark absent
+edges. On the right, three sensor readings determine the status of
+one edge. With a separate triple for each of the six edges the
+target takes $18$ bits. The learner sees only answers to queries
+on all $18$ bits.}\label{fig:graph}
+\end{figure}
+
+The output must be an explicitly written ordinary tree $T$ with
+\[
+        2^{-n}\big|\{x\in\bits^n:T(x)\ne f(x)\}\big|\le\eps .
+\]
+It may have more than $s$ leaves and need not compute an increasing
+function. The question asks for polynomial total time and success
+probability at least $2/3$. All the algorithms below are
+deterministic. We count each occurrence of a subtree separately.
+
+\subsection{The structural assumption}
+
+Identify a word with its set of ones. A \emph{matroid} on a finite
+set has a collection of independent subsets containing the empty
+set and closed under taking subsets. It satisfies augmentation.
+If $A,B$ are independent and $|A|<|B|$, some element of
+$B\setminus A$ can be added to $A$ while keeping it independent.
+A \emph{basis} is a maximal independent set. All bases have the
+same size by augmentation. This size is the rank of the matroid. We recall the arguments we need from
+the elementary theory of independence~\cite{whitney}.
+
+A \emph{dependence gate} returns zero on the independent sets and
+one on the others. Its \emph{Boolean dual} returns $1-g(\bar x)$
+where $g$ is the dependence test and $\bar x$ flips every bit.
+This refers to duality of Boolean functions. For example the dual
+answers one when the unselected elements form an independent set.
+
+In a graph the independent edge sets are forests. To see
+augmentation, if no edge in the larger forest joins two components
+of the smaller one, each smaller component on $a$ vertices contains
+at most $a-1$ of the larger forest's edges. Summing contradicts
+the choice of sizes. Another example takes every set of at most
+$r$ elements to be independent. The resulting gate tests whether
+at least $r+1$ inputs are one. In particular it includes majority,
+AND and OR.
+
+\begin{theorem}\label{thm:main}
+Suppose $f$ can be written as a formula over dependence gates
+and their Boolean duals, with different children of each gate
+using disjoint sets of raw input bits. There is no bound on
+height or arity. An algorithm on the stated learning inputs
+writes the required tree in time $\poly(n,s,1/\eps)$. It uses
+$\poly(n,s)$ membership queries. It is given no description
+of the formula or of its gates.
+\end{theorem}
+
+A graph at one node can have a new vertex set and a different
+rule for each edge. An edge may even be tested by a gate arising
+from a matroid with no graph representation. The important
+restriction is disjointness. One sensor cannot be used to
+define two children of the same node.
+
+\subsection{What makes the proof work}
+
+At a single dependence gate, a simple learning procedure suffices.
+While both answers are possible, test \emph{any} relevant bit.
+Each zero leaf corresponds to a different basis. As every exact
+tree has to distinguish the bases, the number of zero leaves
+is at most $s$. In a reduced tree of depth at most $n$ this
+permits at most $ns$ further leaves. The issue is substitution.
+If a gate calls another tree, a continuation can be copied
+many times, including on inputs of very small probability.
+
+We prove a stronger comparison. In an exact tree count the
+tests whose two children are leaves. The minimum of this count
+is the \emph{cherry cost}. Charge each child its own cherry cost.
+We show that a tree allowed to interleave all the children
+still pays a product of their costs on certain logical paths.
+The sum over distinct paths matters. If two bases on the
+inexpensive inputs differ by $d$ exchanges, we exhibit at
+least $2^d$ different destinations that all require the expensive
+inputs. This controls the cost of testing children consecutively.
+We use the comparison for the proof only. The learner never
+optimizes over all interleavings.
+
+\subsection{Controls and the scope of the result}
+
+One can also set aside some inputs of a gate as controls.
+After fixing them, the remaining rule may be a dependence
+test on any subset, with a different matroid for each setting.
+The orientation, direct or Boolean dual, is common to the
+settings at a gate. Different gates can choose different
+orientations. Constants are allowed throughout.
+
+\begin{theorem}\label{thm:flat}
+Let $k$ be the least number of raw control bits with this property
+for $f$ itself. There is a deterministic exact membership learner
+using time $2^{O(k)}\poly(n,s)$ and writing at most
+$(n+1)2^ks$ leaves. It needs neither the controls nor $k$.
+\end{theorem}
+
+For example, the controls may select any threshold on any group
+of data bits. Both the group and the threshold may vary freely
+with the controls, subject to monotonicity of the full target.
+
+Theorem~\ref{thm:general} below allows controls inside a nested
+formula. It uses a recursive budget $Q$. In the case of
+Theorem~\ref{thm:main} this budget vanishes. In general the time
+is $2^{O(Q)}\poly(n,s,1/\eps)$. A separate result, Theorem~\ref{thm:local},
+allows a fixed number of control lists at every gate,
+even if $Q$ is large. Its more general condition compares
+the number of control lists at a gate with the cost of
+its surviving inputs. Section~\ref{sec:limits} gives examples
+and the remaining limitation.
+
+\subsection{Relation to earlier work}
+
+The earlier learner of Blanc, Lange, Qiao and Tan~\cite{almost}
+can return a tree with at most $s$ leaves and uses only examples
+for increasing targets. Its running time has a nonconstant
+exponent. We use membership queries and allow a larger output.
+The distinction between an efficient predictor and an ordinary
+tree is essential here. In particular, evaluating a formula by
+calling smaller programs need not provide an efficient way to
+write out the tree.
+
+The characterization by a forbidden minor used in
+Section~\ref{sec:recognize} is due to Kaiser~\cite[Theorem~3]{kaiser}.
+We give the short exchange argument to explain exactly which oracle
+restrictions it involves. White~\cite{white} studies decision
+trees associated to simplicial complexes and semimatroids, with
+a different objective involving homology. We need to learn an
+unknown Boolean function, allowing arbitrary interleaving in
+the tree that witnesses the size bound.
+
+We build on earlier work on this question. The recovery method
+using incomplete lists is from~\cite{lists,sets,sections}. The
+chain partition and the directional costs in the proof are
+from~\cite{sets,sub}. The rank interpretation of a mistake
+bound is standard, see for example~\cite{dm}.
+The earlier section search~\cite{sections} and the weighted
+search~\cite{histories} can accommodate changes of the surviving
+inputs with the controls at many levels. The relevant conditions
+there include bounds on the number of survivors or the use of
+a common connective. We allow a whole matroid to survive, of
+arbitrary rank and size. Our recursive control budget and their
+conditions are different. The new ingredients here are the
+oracle test and its use in the recursive minimization, the sum
+of prices over a family of bases, and the resulting rule for
+evaluating unbounded gates.
+
+\section{Recognizing a dependence test}\label{sec:recognize}
+
+All sets and all cubes are finite. A \emph{restriction} fixes some
+coordinates, leaving the others free. A coordinate is relevant
+when changing it alone can change the answer. The support of a
+function is the set of its relevant coordinates. A pair of words
+differing just at a relevant coordinate and giving different
+answers is a pivotal edge. All logarithms are binary.
+
+For an increasing function a \emph{prime of sign $b$} is an
+inclusion-minimal set that forces answer $b$ when all its bits
+are set to $b$. Its cone consists of the words with those pins.
+The extreme point of the cone sets every other bit to $1-b$.
+In particular the complements of the negative primes are exactly
+the maximal zero sets. Each input lies in some prime cone.
+
+\begin{lemma}\label{lem:extreme}
+If an increasing function has a tree with at most $s$ leaves,
+it has at most $s$ primes of the two signs combined. The same
+bound holds after any restriction.
+\end{lemma}
+\begin{proof}
+At the extreme point of a prime every bit in the prime is
+pivotal and must be read. The answers equal to the label of
+the leaf therefore recover exactly the prime. Distinct primes
+reach different leaves. Restricting a tree only prunes it.
+\end{proof}
+
+\subsection{An oracle test that returns a tree}
+
+Start in the direct orientation. The zero sets form a down-set
+$\mathcal I$. Accept either constant immediately. To recognize
+a matroid on $m$ free positions, grow a tree depth first.
+At each node query both corners of the remaining cube. Agreement
+gives a constant. If they differ, walk from the low corner to the
+high one, changing one free bit at a time. Test the bit at a
+change and recur in both branches. Any currently relevant bit
+could be used instead.
+
+At a zero leaf, take the set of ones at the high corner of that
+leaf. Check that it is a maximal zero of the \emph{original
+section being tested}. Flip each zero separately, including
+those pinned on the path. If any check fails, reject. Otherwise
+save the set. If the tree finishes, check that all saved sets
+have equal size and that they satisfy the basis exchange axiom
+\begin{equation}\label{eq:basis}
+ A,B\text{ saved},\quad i\in A\setminus B
+ \quad\Longrightarrow\quad
+ \exists j\in B\setminus A\quad (A\setminus\{i\})\cup\{j\}
+                              \text{ saved}.
+\end{equation}
+For the reverse orientation complement the inputs and answer
+in every query.
+
+\begin{lemma}\label{lem:recognize}
+The test is correct and takes $\poly(m,s)$ time, even on a
+rejection. A successful test gives a tree of at most $(m+1)s$
+leaves, the support of the section and a cover of the section
+by monochromatic subcubes whose two corner labels were queried.
+\end{lemma}
+\begin{proof}
+In a matroid, a \emph{loop} is an element whose singleton is
+dependent. A \emph{coloop} is in every basis. An element is
+irrelevant to the dependence test exactly when it is a coloop.
+Indeed, a basis avoiding the element gives a pivotal edge.
+Conversely, if adding it to an independent set gives dependence,
+extend that set to a basis, which must still avoid the element.
+
+A zero answer to a test of a relevant position deletes a
+noncoloop, so the bases of the deletion have the old size and
+are bases of the original matroid. A one answer on a path
+leading to a zero leaf contracts a nonloop. The remaining
+independent sets are the sets that stay independent on adjoining
+that element. They satisfy augmentation, and adjoining the
+element to a basis of the contraction gives an original basis.
+These facts prove the maximality checks by lifting back up
+the path. The exchange test follows by augmenting
+$A\setminus\{i\}$ from $B$.
+
+In the other direction, every maximal zero reaches a zero leaf
+whose high corner is that same point. Thus a completed list
+gives all maximal zeros. For completeness, suppose the list
+has common size and satisfies~\eqref{eq:basis}. For independent
+$X,Y$ with $|X|<|Y|$, take listed sets $A\supseteq X$ and
+$B\supseteq Y$ with $|A\cap B|$ as large as possible.
+Every element of $A\setminus B$ lies in $X$, since otherwise
+exchange would enlarge the intersection. If $Y\setminus X$
+missed $A$, then
+\[
+ |Y\setminus X|\le |B\setminus A|
+       =|A\setminus B|\le|X\setminus Y|,
+\]
+a contradiction. Thus some element of $Y\setminus X$ can be
+added to $X$ inside $A$. This proves augmentation. Positions
+missing from at least one listed set give the support.
+
+Before the first failure, at most $s$ completed zero leaves
+can pass, by Lemma~\ref{lem:extreme} and disjointness.
+Every completed positive leaf in a nonconstant trial has a
+sibling subtree containing a zero. Charge it to such a zero
+and their depth of separation. There is at most one charge per
+pair. During depth-first search an unfinished sibling can
+instead be on the current search stack, at most once at each
+depth. There are at most $m$ ancestors of an unfinished path.
+These counts give polynomial time before rejection and the
+stated leaf bound at success. The two corner queries at
+each terminal subcube were part of the test.
+\end{proof}
+
+\subsection{The three free positions}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[head] at (1.8,2.35) {Maximal zero sets};
+\draw[on] (.85,.7)--(2.75,.7);
+\foreach \a/\b/\c in {.85/.7/y,2.75/.7/z,1.8/1.72/x}{
+ \node[circle,fill=ice,draw=sea,line width=.8pt,minimum size=17pt,inner sep=1pt]
+ at (\a,\b) {$\c$};}
+\node[lab] at (1.8,.07) {An edge and a point};
+\draw[thinlink,draw=stone!45] (3.93,-.1)--(3.93,2.52);
+\node[head] at (7.38,2.35) {A failed exchange};
+\node[item] (x) at (5.12,1.23) {$\{x\}$};
+\node[item,draw=rust,fill=sand] (xy) at (7.53,1.78) {$\{x,y\}$};
+\node[item,draw=rust,fill=sand] (xz) at (7.53,.68) {$\{x,z\}$};
+\draw[thinlink,->] (x)--node[smalllab,above] {add $y$} (xy);
+\draw[thinlink,->] (x)--node[smalllab,below] {add $z$} (xz);
+\node[lab,text=rust] at (9.54,1.78) {Dependent};
+\node[lab,text=rust] at (9.54,.68) {Dependent};
+\node[lab] at (7.38,.07) {Neither member of the larger set works.};
+\end{tikzpicture}
+\caption{The forbidden rule $x\land(y\lor z)$. The zero words
+are the subsets of $\{x\}$ and of $\{y,z\}$. The point $x$ is
+isolated because it cannot be paired with either of the other
+two points.}\label{fig:minor}
+\end{figure}
+
+\begin{lemma}[Kaiser~\cite{kaiser}]\label{lem:minor}
+Apart from constants, an increasing function is a dependence
+test if and only if none of its restrictions on three free
+positions is, up to permutation,
+\[
+                          x\land(y\lor z).
+\]
+For the Boolean dual use $x\lor(y\land z)$ instead.
+\end{lemma}
+\begin{proof}
+The zero family is a simplicial complex. Pinning a zero
+deletes an element. Pinning a one takes a link, or gives a
+constant if the pin is a loop. These are the operations in
+Kaiser's forbidden-minor theorem. Here is a direct verification.
+
+A matroid passes to these restrictions, whereas
+Figure~\ref{fig:minor} fails augmentation. Conversely choose
+independent sets $A,B$ witnessing failure, with $|A|<|B|$,
+minimizing $|A\setminus B|$. There is some $x\in A\setminus B$
+since subsets of $B$ can be enlarged inside $B$. Put
+$C=A\setminus\{x\}$. By minimality we can add a $y\in B\setminus A$
+to $C$ and then a different $z\in B\setminus A$, remaining
+independent at both steps. Indeed the two sets being enlarged
+are smaller than $B$ and both have fewer elements outside $B$.
+Fix $C$ high and all positions other than $C,x,y,z$ low.
+The singleton $x$ and the pair $y,z$ are now independent.
+Neither pair containing $x$ is independent, by the original
+failure. This is exactly the displayed test.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:flat}]
+Try each orientation separately. Given some proposed controls,
+enumerate their assignments and run Lemma~\ref{lem:recognize}.
+If a section fails, try fixing each remaining bit to either
+value, keeping a pin whenever failure persists. One scan
+suffices because success is hereditary. By Lemma~\ref{lem:minor}
+there are three free bits at the end. Every valid extension of
+the proposed controls hits this triple. Otherwise fix the
+additional controls at their witness values. The bad restriction
+would persist in a successful section.
+
+Branch on adding one of the three bits. Try budgets
+$0,1,\ldots$ in turn, stopping at the first success for either
+orientation. At budget $k$ each search has depth at most $k$
+and at most $2^k$ assignments are tried at any one node.
+Recovering all the section trees and putting a fresh copy
+of each below the corresponding control word gives the claimed
+time and size. When $n=0$ or the input is constant one query
+or the two corner queries suffice.
+\end{proof}
+
+\section{Recovering the gates and choosing the controls}\label{sec:budget}
+
+We pass from a single gate to disjoint composition. This section
+bounds the cost of discovering the rules. The next two sections
+bound the cost of writing the answer. In particular a successful
+recognition test at every node will not, by itself, establish the
+result.
+
+\subsection{The budget}
+
+Delete irrelevant bits. A \emph{module} of an increasing function
+is a nonempty group of bits that can be replaced by the value of
+one increasing function of that group. In symbols, the function
+has the form $G(h(x_M),x_{\bar M})$. All nonconstant sections on
+$M$ obtained by fixing its exterior are then the same function
+$h$. This also proves the converse, by evaluating the sections.
+
+Two sets overlap if they intersect and neither contains the
+other. A module is \emph{strong} if it overlaps no module. The
+strong modules form the canonical inclusion tree. At an internal
+node take its maximal proper strong submodules as children.
+The resulting logical gate is either a pure AND or OR, or
+\emph{prime}, with no nontrivial proper module of its slots.
+Binary nodes count as pure. We use the monotone decomposition and
+its algorithms in~\cite{lists,sets}. A child function is a
+restriction of its parent. Expose a pivotal edge of its logical
+slot and realize the other outputs independently on their disjoint
+raw bits. Every node therefore inherits the bound $s$.
+
+Call a nonconstant decision list on individual bits a \emph{chain}.
+At every test before the final literal, one answer stops and the
+other continues. For a child $i$ let $\lambda_i$ be the least
+number of modules partitioning its raw bits such that each inner
+function is a chain. These parts need not be strong modules.
+Taking all singletons is always possible.
+
+\begin{definition}\label{def:q}
+Set $q=0$ at constants and literals. At an internal canonical
+node $U$ with gate $g$ and child values $q_i$, take
+\begin{equation}\label{eq:q}
+ q(U)=\min_{J,\sigma}\left\{
+   \sum_{i\in J}\lambda_i+
+   \max_{x\in\bits^J}\sum_{i\in\supp(g_x)}q_i
+                                  \right\}.
+\end{equation}
+Here $J$ is a set of control slots and $g_x$ fixes them to $x$.
+Every $g_x$ must be constant or a dependence test in the same
+orientation $\sigma$. Set $Q=q(f)$ at the root.
+\end{definition}
+
+The first term pays for the chains needed to answer the controls.
+The second pays for all children that may be needed together
+after the answers are known. For example, a choice among many
+disjoint subtrees need only pay for the ones still in use.
+The maximum includes every setting, however rare on the raw cube.
+
+\begin{theorem}\label{thm:general}
+For every increasing target in the learning model the two prime
+lists can be recovered in time $2^{O(Q)}\poly(n,s)$ with
+$\poly(n,s)$ membership queries. In total time
+$2^{O(Q)}\poly(n,s,1/\eps)$ one can write the required ordinary
+tree of depth at most
+\begin{equation}\label{eq:depth}
+       D=\min\{n,3(288\ceil{\log s}+Q+\ceil{\log(1/\eps)})\}.
+\end{equation}
+No gate, orientation, control set or value of $Q$ is given.
+\end{theorem}
+
+\subsection{Why the search can stop at the first valid set on a branch}
+
+\begin{lemma}\label{lem:partition}
+At every nonconstant node, $q(U)\le\lambda_U$, and every
+child has $q_i\le q(U)$. A minimum chain partition can be
+found in polynomial time from the complete prime lists.
+\end{lemma}
+\begin{proof}
+We recall the partition rule of~\cite[Lemma~7.1]{sets}.
+At a prime node concatenate the child partitions. A part
+crossing children would be a union of whole children by
+strength. No proper nontrivial union is a module there,
+and a nonliteral chain cannot have a prime root. Indeed the first
+bit of a chain splits off by AND or OR. At a complete AND node
+merge the children that are conjunctions of bits, together
+with one further chain child if available. Use the dual rule
+for OR. A chain part crossing an AND node cannot contain two
+children that are not conjunctions. Peeling off the bits that
+force zero would leave two nonconstant factors with no forcing
+test. This gives the stated rule and its polynomial algorithm.
+
+Every chain has budget zero. Its canonical decomposition uses
+only AND and OR, as is seen by peeling the forcing bits.
+Induct on the tree. At a prime node select all children as
+controls. At a complete node select none. In the latter case
+every child in a merged part has budget zero, so the sum of
+the child budgets is at most the number of parts. These
+choices prove the first assertion. In any minimizing choice
+a control pays $\lambda_i\ge q_i$, while each other child
+occurs in the support of some section by relevance. This
+proves the second assertion.
+\end{proof}
+
+\begin{lemma}\label{lem:survive}
+Suppose a nonconstant section is a dependence test in either
+orientation. For any further set of slots there is a fixing
+of those slots under which all other currently relevant slots
+remain relevant simultaneously.
+\end{lemma}
+\begin{proof}
+Work in the direct orientation and ignore coloops. Delete
+a loop and contract a nonloop, in any order on the specified
+slots. Deleting a loop does not affect independence elsewhere.
+Contracting a nonloop $i$ cannot create a coloop $j$.
+Indeed, in the deletion of $j$, extend $\{i\}$ to a basis.
+This is possible with full original size because $j$ was
+not a coloop. Removing $i$ now gives a basis of the contraction
+avoiding $j$.
+\end{proof}
+
+Apply the search of Section~\ref{sec:recognize} at a gate, with
+positive integer costs $\lambda_i$. Once a choice $J$ works,
+adding any set $K$ of further controls cannot improve its
+objective in~\eqref{eq:q}. Take a maximizing $x$ in that
+equation and use Lemma~\ref{lem:survive} on the new controls,
+or any setting for a constant section. The decrease in that
+support sum is at most $\sum_{i\in K}q_i$, covered by the new
+costs. This comparison uses the original successful section,
+so it also holds if one changes orientation at the larger set.
+
+For a trial bound $p$, stop on each branch at the first valid
+set and check its entire objective. A branch leading to an
+optimum either reaches it or stops with an equally good
+choice. Each node of the search uses at most $2^p$ settings
+and each branch adds at least one unit of cost. With complete
+lists, increasing $p$ from zero finds the optimum bottom up
+in $2^{O(Q)}\poly(n,s)$ total time by Lemma~\ref{lem:partition}.
+We will give an example where minimizing only the first term
+of~\eqref{eq:q} is insufficient.
+
+\subsection{The interface to incomplete lists}
+
+We specify how to obtain the complete lists, since a call to
+the recognizer on a provisional gate must not assume access
+to the hidden formula. We use the rectangle algorithm
+of~\cite[Section~3]{lists}, the transfer in~\cite[Section~4]{sets}
+and the simultaneous exposure of~\cite[Section~5]{sections}.
+Here are the guarantees used and the way they apply.
+
+Keep two lists of genuine primes of the target, one of each
+sign, initially obtained by checking the two corners and
+shrinking a positive input in the nonconstant case.
+A word outside both unions of cones is a \emph{gap}. Query
+it, then change bits away from the returned sign whenever
+that sign is preserved. By monotonicity a single scan
+produces a new prime. There are at most $s$ additions.
+
+For each entry $i$ of a known prime require an opposite prime
+meeting it just at $i$. To obtain one, flip $i$ at the extreme
+point of the first prime and shrink the answer. The two lists
+then have the same support $I$. Set unmentioned bits low.
+The opposite witnesses use only positions of $I$, so both
+signs retain minimality. The positive cones give a lower bound
+and the complement of the negative cones gives an upper bound
+on the restricted target, which depends on all of $I$.
+
+A nonempty set $M\subseteq I$ is a rectangle if, for each
+sign, any two known rows meeting $M$ allow exchange of their
+interiors in $M$ while keeping the resulting rows on the list.
+Inside $M$ take the nonempty traces. At a partition record the
+children met by each such trace to form the quotient rows.
+The cited recovery results give the following procedure.
+\begin{enumerate}
+\item In polynomial time, using membership queries, add a
+new global prime or ensure that every module of the restricted
+target is a rectangle. Rectangles are common modules of the
+two bounds. The bounds factor through the inner and quotient
+lists. The opposite witnesses pass to these lists.
+\item Compute the inclusion tree of rectangles overlapping
+no other rectangle. Process it from the bottom up. A pair
+of lists is called total when their cones cover the whole
+cube. At a complete node the two quotient bounds are the
+same AND or OR. At a provisional prime node all child pairs
+will already be total.
+\item At such a prime node the quotient prescriptions extend
+to a restriction of a gate of a hidden disjoint formula, on
+one representative constituent per child. This holds for
+any fixed formula for the target, in particular its canonical
+one. An unprescribed quotient word lifts to a global gap.
+\end{enumerate}
+
+We recall the point of the third guarantee. Take the lowest
+hidden node containing the provisional node on the current
+support. Nonempty traces of hidden blocks are rectangles.
+Strength forces each contributing trace into one provisional
+child, since a proper nontrivial union of children would
+contradict primeness. Totality inside those children makes
+each constituent present in full. Indeed a nonempty prime
+trace on a hidden block is a prime of that block, by
+independent substitution. If such traces give both total
+lists, every bit of the block omitted from them is irrelevant.
+
+Expose the provisional node by opposite rows meeting at one
+of its bits. Pin the positive exterior high and the remaining
+exterior low. The two bounds are simultaneously active there.
+In each child expose a pivotal edge of a chosen constituent
+on which the child is active. This is possible since every
+bit of the constituent is relevant to the child. Both functions
+on the edge are the same literal. These choices are disjoint
+and the exposed logical function extends every prescription.
+It is a restriction of the original target, so its tree size
+is at most $s$. To lift a gap one needs no knowledge of the
+representatives. Fill each child constantly at its requested
+value and use the simultaneous exterior. The two bounds
+disagree on that word.
+
+\subsection{Using the interface}
+
+At a provisional prime node try the control search with unit
+costs and no child penalties. Each logical query is answered
+from the cones. At the first unprescribed word, lift the gap,
+add a true prime and restart. Until that point the trial is
+consistent with the single fixed extension just described.
+Success without a gap proves totality. Indeed every terminal
+subcube of the successful recognizer has both corners
+prescribed with the same answer, which covers that entire
+subcube by monotonicity of the bounds.
+
+A restriction of a gate with valid controls still has valid
+controls among the surviving ones, by Lemma~\ref{lem:minor}.
+For the hidden canonical tree at most $Q$ control slots
+survive at any provisional node, by Lemma~\ref{lem:partition}
+and positivity of their costs. Increase the trial budget
+as necessary, retaining it over restarts. It never needs to
+exceed $Q$. All logical trials together take
+$2^{O(Q)}\poly(n,s)$ time. Only the initial checks, the
+polynomial rectangle and witness routines, and the gaps
+use true membership queries. Their total is $\poly(n,s)$.
+Totality at the root covers unmentioned bits too, since the
+known cones make no demands on those positions. It forces
+both lists to be complete.
+
+With complete lists, compute the canonical tree and apply the
+weighted search above. This proves discovery in
+Theorem~\ref{thm:general}. If a hidden formula as in
+Theorem~\ref{thm:main} exists, apply the same exposure to
+the final canonical tree with that formula as the comparison.
+Each prime quotient is a restriction of one of its gates.
+Complete nodes are already matroid gates. Induction with
+empty control sets gives $Q=0$.
+
+\section{What an interleaved tree must pay}\label{sec:price}
+
+The next comparison tracks a sum over branches. A maximum along
+one path will certify the product of the child prices. The sum
+will certify that product \emph{many times} when two bases are far
+apart.
+
+\subsection{A weighted count of cherries}
+
+Write $V(h)$ for the minimum number of cherries in an exact tree
+for $h$. Call a tree \emph{fresh} if it never tests a bit twice on
+a path. Suppress repeated tests by replaying earlier answers. Pruning a tree cannot increase the count. A new cherry
+created by pruning replaces a subtree that already contained at
+least one. In particular $V$ is nonincreasing under restriction.
+It vanishes on constants and is one precisely on nonconstant
+chains. For a split at $i$ the two restrictions satisfy
+\begin{equation}\label{eq:join}
+         V(h)\le\max\{1,V(h_{i=0})+V(h_{i=1})\}.
+\end{equation}
+Taking the minimum over relevant $i$ gives equality for a
+nonconstant function, by looking at the root of an optimal tree.
+
+Consider any disjoint composition $H=g(h_1,\ldots,h_m)$ with
+nonconstant children. Put $v_i=V(h_i)$. For a logical tree $T$
+testing the arguments of $g$ define
+\[
+ C(T)=
+ \begin{cases}
+   0 & \text{at a leaf},\\
+   v_i\max\{1,C(T_0)+C(T_1)\} & \text{at a test of slot }i.
+ \end{cases}
+\]
+For a leaf $\ell$ write $p(\ell)$ for the product of the
+$v_i$ on its path, with the empty product one.
+
+\begin{lemma}\label{lem:weighted}
+There is a fresh logical tree for $g$ with $C(T)\le V(H)$.
+It can be chosen to ask only relevant questions. If $T$
+has depth $h$ then
+\begin{equation}\label{eq:sum}
+      \sum_{\ell}p(\ell)\le(h+1)\max\{1,C(T)\}.
+\end{equation}
+In any nonconstant tree every $p(\ell)$ is at most $C(T)$.
+\end{lemma}
+\begin{proof}
+Take an exact raw tree with $V(H)$ cherries. Simulate it,
+keeping both outputs possible in every unqueried block.
+Let $c$ count raw cherries remaining in the current subtree
+and $w_i$ be the current minimum cherry count inside each
+unqueried block, after the simulated pins. While the logical
+problem is live, give the simulation budget
+\[
+                     c\prod_{i\ \mathrm{unqueried}}\frac{v_i}{w_i}.
+\]
+All factors are at least one. We stop whenever the residual
+logical problem becomes constant. A known slot can be given
+a fixed compatible raw completion. An irrelevant slot can
+likewise be fixed, dropping its factor.
+
+At a raw probe in an unqueried block let $w$ be its current
+cost, $w_0,w_1$ the cofactor costs and $c_0,c_1$ the two
+remaining raw counts. If $w_0+w_1>0$, then
+$w\le w_0+w_1$ by~\eqref{eq:join}. Since $c_0+c_1\le c$,
+some $a$ has $w_a>0$ and $c_a w\le c w_a$. Simulate
+that answer. The budget does not increase and the two
+logical values remain possible.
+
+Otherwise the block has become a literal and $w=1$.
+Only now ask for its logical value, retaining both branches.
+The two values lead to distinct raw answers. The incoming
+budget is at least $v_i$ and the sum of the continuing
+budgets is at most the incoming budget divided by $v_i$.
+A constant successor needs zero budget. Induction up the
+simulation gives exactly the asserted bound for $C(T)$.
+In particular the last test is paid for even when \emph{both}
+remaining raw cherry counts are zero. The order of other raw
+probes was unrestricted.
+
+The path bound follows immediately from the recurrence.
+For~\eqref{eq:sum}, a leaf contributes one. At a node with
+two leaf children the sum is $2v_i$. With two nonleaf children,
+use their bounds with multiplier at most $h$ and add. With a
+single nonleaf child of cost $c'\ge1$, the sum is at most
+$v_i(1+hc')\le(h+1)v_i c'$. This proves all cases.
+\end{proof}
+
+\subsection{Bases and expensive children}
+
+In the rest of this section $g$ is a nonconstant dependence
+gate with all slots relevant. Dualizing the gate and its
+children preserves the raw cherry counts, so the comparison
+also covers the reverse orientation. Write $M$ for the matroid.
+It has no coloops. Split its ground set into
+\[
+ C_0=\{i:v_i=1\}, \qquad E=\{i:v_i\ge2\}.
+\]
+The elements of $C_0$ are cheap because they are chains. Call
+the elements of $E$ expensive. Set
+\[
+             v=V(H),\qquad e=|E|,\qquad P=\prod_{i\in E}v_i.
+\]
+
+Every exact logical tree has a zero path through every slot.
+At a loop answer zero and otherwise answer one. The proof of
+Lemma~\ref{lem:survive} keeps every unqueried position relevant,
+so there can be no earlier stop. The final ones are a basis,
+by lifting through these restrictions. Applying this to
+Lemma~\ref{lem:weighted} gives
+\begin{equation}\label{eq:prod}
+                                P\le v .
+\end{equation}
+We use the integer $k$ determined by $2^kP\le v<2^{k+1}P$
+in this section and the next. It measures the remaining
+factor after the expensive children have been paid. It is
+unrelated to the number of controls in Theorem~\ref{thm:flat}.
+
+Let $N$ be the restriction of the matroid to $C_0$, deleting
+all of $E$. Choose any basis $A$ of $N$ and let
+\[
+            d=\max\{|A\setminus B|: B\text{ is a basis of }N\}.
+\]
+The distance counts exchanges. The bases have equal size, so
+a difference of $d$ exchanges changes $2d$ bits.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[head] at (1.83,2.72) {One expensive edge};
+\coordinate (u) at (.12,.48);
+\coordinate (v) at (1.8,1.81);
+\coordinate (w) at (3.48,.48);
+\draw[on] (u) to[bend left=23] node[lab,above left] {$a_1$} (v);
+\draw[on] (u) to[bend right=22] node[lab,below right] {$a_2$} (v);
+\draw[on] (v) to[bend left=23] node[lab,above right] {$b_1$} (w);
+\draw[on] (v) to[bend right=22] node[lab,below left] {$b_2$} (w);
+\draw[hot] (u)--node[lab,text=rust,below] {$z$} (w);
+\foreach \x in {u,v,w}\node[point] at (\x) {};
+\draw[thinlink,draw=stone!40] (4.28,.05)--(4.28,2.92);
+\node[head] at (7.49,2.72) {Four choices on the cheap edges};
+\foreach \i/\y in {1/1.58,2/.48}{
+  \node[lab] at (5.42,\y) {$a_{\i}$};
+  \foreach \j/\x in {1/6.89,2/9.09}{
+   \node[item] (m\i\j) at (\x,\y) {$\{a_{\i},b_{\j}\}$};}}
+\foreach \j/\x in {1/6.89,2/9.09}\node[lab] at (\x,2.18) {$b_{\j}$};
+\end{tikzpicture}
+\caption{Parallel edges form a two-edge cycle if both are
+selected. With $z$ deleted, take one edge from each parallel
+pair to obtain a basis. The opposite corners of the array
+differ by two exchanges. In each of the four cases $z$ alone
+decides whether a cycle appears. If $z$ is computed by a subtree,
+every one of these paths must pay for that subtree.}
+\label{fig:bases}
+\end{figure}
+
+\begin{lemma}\label{lem:radius}
+For every such $A$,
+\begin{equation}\label{eq:radius}
+        2^d P\le (2d+e+1)v,\qquad d\le 2k+e+5 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix a farthest basis $B$. Among the cheap positions pin
+$A\cap B$ high and the complement of $A\cup B$ low.
+There are at least $2^d$ bases $X$ of $N$ between these
+bounds. For each subset of $A\setminus B$ take it together
+with $A\cap B$ and extend to full size by adding only elements
+of $B$. Augmentation permits this, and the trace on
+$A\setminus B$ recovers the subset.
+
+Make these common pins in the raw comparison and restrict
+each of the $2d$ other cheap children to an exposed literal.
+Apply Lemma~\ref{lem:weighted} once, to this common restriction.
+The resulting tree has depth at most $2d+e$ and cost at most
+$v$. For each $X$ fix the cheap inputs to $X$ in that tree.
+No expensive element $j$ is a coloop in the remaining matroid.
+In fact, extend $X$ to an original basis avoiding $j$ by
+augmenting in the deletion of $j$. All the new elements are
+expensive by maximality of $X$ among the cheap ones.
+After contracting $X$ and deleting the other cheap elements
+this basis still gives a basis avoiding $j$.
+
+Consequently there is a zero path through every expensive
+position for each $X$. For $E=\varnothing$ use the zero
+answer on $X$ itself. The paths must reach distinct leaves.
+On a zero path over $X$ every still free cheap position outside
+$X$ must be tested. Changing any one of them to one makes an
+already maximal cheap independent set dependent, whatever
+the expensive inputs do. Another basis differs at one of
+these positions. We have found at least $2^d$ distinct
+terms of size at least $P$ in~\eqref{eq:sum}. This gives
+the first inequality, also when $d=0$.
+
+For an integer $m\ge0$ one has
+$2m+1\le4\cdot 2^{\lfloor m/2\rfloor}$, by checking
+$m\le3$ and then increasing $m$ by two. Therefore
+\[
+  2^d P\le(2d+e+1)v
+     < 2^{2+\lfloor(d+e)/2\rfloor+k+1}P .
+\]
+Comparing integer exponents gives the second assertion.
+\end{proof}
+
+\subsection{When a predicted answer costs more than one path}
+
+Predict each cheap output by membership in $A$. A full
+basis of $M$ differs from these predictions on at most $2d+e$
+cheap positions. Indeed its cheap part extends to a basis of
+$N$ by adding at most $e$ elements, since the rank of $M$ is
+at least the rank of $N$. This leaves a problem inside a chain.
+For instance, if the predicted output of a long disjunction
+is one, there can be many ways for a correct prediction
+to occur.
+
+Let $b$ count the cheap children whose set of raw words giving
+the predicted answer is not a subcube. We need to charge
+these children even on correct logical predictions.
+
+\begin{lemma}\label{lem:costly}
+The number of these exceptional chains satisfies
+\[
+                       2^b P\le 2^{2d+e+1}v .
+\]
+\end{lemma}
+\begin{proof}
+For predicted answer one, restrict the exceptional chain to
+an OR of two bits. This is possible since if all negative
+primes were singletons the function would be a conjunction,
+with a subcube of ones. Take a negative prime of size at least
+two, pin all but two of its members low and everything outside
+it high. Minimality exposes the desired OR. For predicted zero
+use the dual AND. Restrict the other cheap children to literals.
+The raw comparison still costs at most $v$.
+
+Repeat the simulation of Lemma~\ref{lem:weighted}, now along
+just the full zero path that answers zero on loops and one on
+nonloops. On the first raw probe of an exceptional pair ask
+for its logical value. Both raw replies can realize the
+predicted logical answer. If this answer is requested,
+follow the branch with fewer cherries and fix the other bit
+consistently. This halves the remaining budget whenever the
+logical computation continues. For the opposite answer follow
+the unique consistent raw setting. These two simulated choices
+may use the same raw branch. No sum of their budgets is being
+taken here.
+
+Suppose $a$ of these pairs return the predicted value on this
+path. Every expensive query decreases the budget by its
+factor or pays it at the final test. There can be at most
+one unpaid halving, if the last test is an exceptional pair.
+Thus $2^aP\le2v$. The path gives a basis of $M$, so
+$a\ge b-2d-e$. Combining proves the assertion.
+\end{proof}
+
+\newpage
+\begin{proposition}\label{prop:plain}
+Choose any currently relevant logical input at each step.
+Evaluate the child to completion, using a direct chain order
+at every cheap child. There are predictions for the cheap
+raw probes, determined by the preceding history, with at most
+\begin{equation}\label{eq:t}
+                    t\le 9k+6e+22
+\end{equation}
+mistakes on every path.
+\end{proposition}
+\begin{proof}
+When the predicted fiber is a subcube, check its pins,
+predicting agreement. No relevant bit can be absent from
+the pins, since membership in that fiber determines the
+entire function. The first failure ends the test with the
+opposite label. In a chain computing a conjunction or
+disjunction this works in any chain order. On exceptional
+chains predict continuation up to the last literal. This
+costs at most one mistake per such chain.
+
+Before the final logical test, the live prefix extends to
+an original basis respecting all answers. To see this,
+lift a basis through the contractions and the deletions of
+noncoloops, as in Lemma~\ref{lem:recognize}. Thus the number
+of cheap answers different from their predictions is at
+most $2d+e$ before the last test, which can add one.
+Lemma~\ref{lem:costly} gives $b\le k+1+2d+e$. Hence
+\[
+        t\le b+2d+e+1\le k+2+4d+2e\le9k+6e+22
+\]
+by Lemma~\ref{lem:radius}. The argument gives a single
+prediction rule based on $A$. It also bounds mistakes on
+every interrupted prefix.
+\end{proof}
+
+\section{Compiling an ordinary tree}\label{sec:compile}
+
+We now give a rule a learner can actually carry out. It never
+computes an optimal raw comparison, or even the individual
+values $v_i$. It recognizes a chain by successively peeling
+a bit with a constant cofactor. Check the two corners to test
+constancy. Any such bit works in a chain, since the residual
+is a restriction and has cost at most one.
+
+\subsection{One child that leaves little room for other tests}
+
+The bound~\eqref{eq:t} allows an additive constant. Repeated
+along a long sequence of calls that constant could exceed the
+desired bound. We recall the directional comparison
+from~\cite[Sections~5 and 7]{sub}, giving a proof of the needed
+form. Put $U_a(c)=\ind\{a=c\}$ for a constant $c$. For a
+nonconstant function $h$ define
+\[
+ U_a(h)=\min\left\{2V(h),\ \min_i
+          \left(U_a(h_{i=0})+U_a(h_{i=1})\right)\right\},
+ \qquad W(h)=V(h)^7U_0(h)U_1(h),
+\]
+where the minimum uses relevant bits. One can interpret $U_a$
+as a price for counting leaves of sign $a$, with the option
+to stop at a live node for twice its cherry cost.
+The recurrence gives
+\begin{equation}\label{eq:W}
+        V(h)\le U_a(h)\le 2V(h),\qquad
+        V(h)^9\le W(h)\le4V(h)^9
+                         \quad(h\text{ nonconstant}).
+\end{equation}
+For the lower bound use~\eqref{eq:join}, noting that the
+two constant cofactors of a live bit give one leaf of each
+sign. These quantities do not increase on restriction.
+Indeed one can prune a priced tree, retaining old stopping
+options with weakly lower cost. A new constant piece costs
+at most one and has at least one former unit to pay for it
+when its label is $a$. Ignoring an irrelevant query can
+only help. A nonempty fiber of price $U_a=1$ is a subcube.
+All its inputs must follow a unique path to one $a$-leaf,
+as a live stop costs at least two.
+
+For a disjoint child $Y$ of $F(z,y)=G(z,Y(y))$, set
+\[
+                 Z=\{z:G(z,0)=0,\ G(z,1)=1\}.
+\]
+These are the exterior words where $Y$ decides the answer.
+
+\begin{lemma}\label{lem:twice}
+For an increasing composition and relevant nonconstant child,
+if $Z$ is not a subcube then $2W(Y)\le W(F)$.
+\end{lemma}
+\begin{proof}
+The set $Z$ is order convex. With a single least and a single
+greatest element it would be the interval between them.
+By duality suppose it has two distinct minimal elements $u,w$.
+We show
+\[
+                 V(F)\ge U_1(Y),\qquad U_1(F)\ge 2U_1(Y).
+\]
+Allow constant $Y$ for induction, keeping the two witnesses
+for the external function $G$. For $Y=0$ the claims are
+immediate. For $Y=1$ the function $G(z,1)$ has two distinct
+minimal ones $u,w$, since any smaller one would still belong
+to $Z$. It is nonconstant and its one-fiber cannot be a
+subcube. This proves both assertions.
+
+For live $Y$ examine a first split in the recurrences. A split
+in $Y$ preserves the two witnesses for both cofactors. Apply
+induction and sum, using the split option for $U_1(Y)$.
+For an exterior coordinate on which $u,w$ agree, retain
+the common side and use induction there. For a coordinate on
+which they differ, both sides have $Y$ as a restriction.
+Their cherry costs sum to at least $2V(Y)\ge U_1(Y)$
+and their directional costs sum to at least $2U_1(Y)$.
+This proves the first inequality for the minimizing cherry
+split and the second for all split options. The stop at
+$2V(F)$ is covered by the first inequality. Finally $Y$
+is a restriction of $F$, so all other factors in $W$ are
+nondecreasing. The case of two distinct maximal elements
+exchanges the two signs.
+\end{proof}
+
+\subsection{The evaluation rule}
+
+Compute the following programs from the leaves up.
+A chain uses its direct test order. At another node,
+evaluate every chain part of the chosen controls to learn
+the control word. Fill each part constantly at its returned
+value to evaluate the corresponding control from the lists.
+This is valid by the module property and the attainability
+of the two answers. Ignore all inputs outside the support
+of the resulting data section. Return a constant immediately.
+
+On a nonconstant section use the rule of
+Proposition~\ref{prop:plain}, with one priority convention.
+If exactly one live child $i$ is not a chain and its set $Z$
+is a subcube on the other raw bits, test the pins of $Z$
+first. Check them in whole chain blocks. On agreement only
+$i$ need be evaluated. At the first failed pin $i$ is
+irrelevant. Continue on the other slots, always testing a
+currently relevant one. Until the first failure every required
+slot is relevant, since its wrong answer would destroy
+dependence on $i$.
+
+Here is a polynomial test for the convention. On the logical
+section use its minimal positive and negative rows, obtained
+by discarding contradicted rows, erasing fixed positions and
+minimizing. Pair a positive and a negative row meeting exactly
+at $i$. Requiring their other entries at their corresponding
+signs gives a subcube on which $i$ is decisive. The union of
+these subcubes is exactly the logical enabling set. For the
+reverse inclusion, at a pivotal word take primes forcing
+the answers at the two endpoints. They must contain $i$
+and cannot conflict anywhere else.
+
+Find the hull of this union by keeping the pins shared by all
+its members. It equals the union precisely when the largest
+word in the hull gives zero at $i=0$ and the smallest gives
+one at $i=1$. A raw subcube has a subcube image under disjoint
+block functions. Conversely, for a logical subcube its raw
+preimage is a product of the prescribed fibers and unrestricted
+blocks. Each prescribed fiber is a subcube exactly when the
+child has a single prime of that sign. These tests find the
+needed raw pins. They also work with no required pins.
+
+\subsection{Why the same bound works at every height}
+
+Predict a bit just before each raw test. A \emph{fee} bounds the
+number of mistaken predictions on every path, including any
+interrupted prefix. A call to a nonchain child is charged
+its entire fee on both possible returns. This also covers an
+interruption during the call. Predicting along a chain costs
+at most one mistake. For an inlined chain with two continuations
+the learner can minimize the worst fee by predicting the branch
+with the higher remaining fee, with either choice on a tie.
+This can only improve any particular prediction rule in the
+proof.
+
+\begin{lemma}\label{lem:invariant}
+With $L=32$ the program for a nonchain node $H$ admits a fee
+$K$ satisfying
+\begin{equation}\label{eq:invariant}
+                    K\le L\log W(H)-6L+q(H).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Induct from the children. Write $v=V(H)\ge2$.
+After the actual control probes, consider a nonconstant data
+section $F$ on the raw bits of the remaining children.
+Use the notation $P,e,k$ of Section~\ref{sec:price} for that
+section, with $v'=V(F)\le v$ in place of $v$.
+The section is a restriction of $H$, since all control outputs
+can be realized independently. The expensive child fees
+in~\eqref{eq:invariant}, less their additive $q_i$, are
+at most $9L\log v_i-4L$ by~\eqref{eq:W}. These upper
+bounds are positive, so we can include even the expensive
+children not called on a path.
+
+First suppose the direct rule applies. With the recursive
+$q_i$ allowances set aside, the sum of fees and cheap mistakes
+is at most
+\begin{align*}
+ 9L\log P-4Le+9k+6e+22
+     &\le 9L\log v'-(9L-9)k-(4L-6)e+22 .
+\end{align*}
+If $k\ge1$ or $e\ge2$ the last three terms are at most
+$-6L$. This follows from $9L-9=279$, $4L-6=122$ and
+$6L=192$. The bound thus fits $L\log W(H)-6L$.
+For $e=0$, even if $v'=1$, the cheap cost is at most
+$9\log v+22$, which fits by $v\ge2$.
+
+It remains to discuss a single expensive child $i$.
+If $k=0$ the direct rule costs at most $28$ cheap mistakes.
+When $Z$ is not a subcube,
+Lemma~\ref{lem:twice} gives $2W(h_i)\le W(F)\le W(H)$.
+The resulting $L$ units pay for the mistakes.
+
+When the priority convention applies, for \emph{any} $k$,
+predict agreement with every required pin. On success the
+only cost is the child fee, covered by $W(h_i)\le W(H)$.
+On failure one mistake has been made and the remaining
+problem uses only cheap children. The failed chain's answer
+is already determined. Apply the direct rule on the resulting
+restriction, whose cherry cost is at most $v$. The further
+cost is at most $9\log v+22$, or zero for a constant. Including
+the failure still fits because $9\log v+23\le9L\log v-6L$
+for $v\ge2$.
+
+Finally restore the charge for all control parts and all
+active child allowances $q_i$. Their sum is at most $q(H)$
+by~\eqref{eq:q}. Constant data sections cost only the control
+charge. The reasoning bounds every prefix, since a prefix
+can be extended and all charges are nonnegative.
+\end{proof}
+
+\subsection{Time, expansion and the error guarantee}
+
+\begin{proof}[Completion of Theorems~\ref{thm:general}
+and~\ref{thm:main}]
+The program can be built with
+$2^{O(Q)}\poly(n,s)$ operations. There are at most $2^Q$
+control-part answer patterns per node. For each pattern
+the logical section is a restriction of an $s$-leaf tree:
+expose one literal in every surviving child. The logical
+plan uses only relevant tests and so has at most $(n+1)s$
+leaves by Lemma~\ref{lem:recognize}. Relevance can be found
+by walking between corners, or from the minimal rows if a
+priority pin is sought. Each internal action is a chain
+of at most $n$ raw tests with two continuations, or a call to
+an already built program with two continuations. Thus no
+search over all sets of previously touched positions is needed.
+This gives a finite program with sharing. We use it only to
+generate the output.
+
+At the root the fee is at most $K_*=288\ceil{\log s}+Q$
+by~\eqref{eq:W} and Lemma~\ref{lem:invariant}, with the
+constant and chain cases immediate. Along every path all
+probes are fresh by disjointness, by skipping irrelevant
+slots and by never evaluating a slot twice. A prediction
+on a uniform input is therefore wrong with conditional
+probability $1/2$. Pad an early stop with fictitious fair
+coins. For $D<n$ let $Z_D$ be the total number of mistakes
+including padding. A path still unfinished at $D$ must have
+$Z_D\le K_*$. Thus
+\[
+ \Pr(\text{unfinished at }D)
+   \le 2^{K_*}\mathbb E\,2^{-Z_D}
+   =2^{K_*}(3/4)^D
+   \le\eps ,
+\]
+since $2(3/4)^3<1$. At $D=n$ every path is finished.
+The fee bound holds on every path, including rare branches.
+The error estimate averages over the original uniform cube.
+Conditional error on a particular restriction can be larger.
+
+Write the tree to depth $D$, returning zero at an interruption.
+On every branch use a new stack of continuations. Returning from
+a child resumes the appropriate continuation on \emph{that}
+branch. No node of the output is shared. A root-to-leaf execution
+has at most $n$ bit tests and polynomially many intermediate
+operations, since each block of a disjoint formula is called
+at most once on that path. The output has at most $2^D$
+leaves, including all copies, and takes at most
+$2^{O(Q)}\poly(n,s,1/\eps)$ time to write. This proves the
+general bound. The zero-budget conclusion in
+Section~\ref{sec:budget} gives Theorem~\ref{thm:main}.
+For a rational tolerance one includes its input length
+and the cost of the indicated arithmetic, or uses the
+integer $\ceil{\log(1/\eps)}$.
+\end{proof}
+
+\subsection{An exact way to choose a shorter cutoff}\label{sec:profile}
+
+The displayed depth bound is conservative. For each program
+compute two polynomials $F_b(z)$, with one term $z^j$ per
+leaf of sign $b$ at depth $j$ in its \emph{fully expanded}
+tree. Use constants at leaves, and $z$ times the sum of the
+child polynomials at raw queries. At a call with child
+polynomials $A_0,A_1$ and continuation polynomials $B_{a,b}$
+for final sign $b$ after return $a$, use
+\begin{equation}\label{eq:convolve}
+                 F_b=A_0 B_{0,b}+A_1 B_{1,b}.
+\end{equation}
+One occurrence in the call followed by one occurrence in
+the continuation gives one leaf, with depths added. Freshness
+ensures every such pair is possible. Each degree is at most
+$n$, each coefficient has at most $n+1$ bits, and the acyclic
+program can be processed once from the bottom up.
+
+When interruptions return zero, the exact error at depth $j$
+is
+\[
+                    \sum_{i>j}2^{-i}[z^i]F_1(z).
+\]
+This is the mass of the positive leaves that the cutoff loses.
+The smallest $j$ at which this is at most $\eps$ cannot exceed
+$D$. It is the depth used in the implementation. The calculation
+uses no extra membership queries.
+
+\section{Paying for controls at each node}\label{sec:local}
+
+The recursive budget in~\eqref{eq:q} adds the control cost
+to the cost of the surviving children. Sometimes this counts
+a long sequence of switches that the learner can handle at
+constant cost per level within the comparison already available.
+We give a second sufficient condition. The simplest case is
+as follows.
+
+\begin{corollary}\label{cor:fixed}
+Suppose that at each canonical gate one can set aside controls
+partitionable, child by child, into at most a fixed number of
+chains in total, leaving dependence tests in one common orientation
+at that gate. Then the target is properly learnable in deterministic
+polynomial time. The number of levels is unrestricted.
+\end{corollary}
+
+For example, a single switch at a node can select between
+two different matroids on the remaining inputs. This option
+can be used at every node. Even for one switch the recursive
+budget can be large, as we show below.
+
+\subsection{A more general local bound}
+
+At a nonconstant node $H$ write $v=V(H)$, and use $v_i$ for
+the child costs as before. For valid controls $J$ and a setting
+$x$, let $E_x$ be the set of nonchain slots still relevant in
+the data section. Define
+\[
+   e_x=|E_x|,\qquad P_x=\prod_{i\in E_x}v_i,\qquad
+   k_x=\left\lfloor\log(v/P_x)\right\rfloor .
+\]
+Even if the section is constant these expressions make sense,
+with $e_x=0$ and $P_x=1$. In general $P_x\le v$ by
+\eqref{eq:prod} and restriction. Thus $k_x\ge0$.
+
+\begin{theorem}\label{thm:local}
+Let $a$ be a nonnegative integer. Suppose that at each
+internal canonical node there is a valid choice of controls
+and orientation satisfying
+\begin{equation}\label{eq:local}
+          c=\sum_{i\in J}\lambda_i
+               \le a(1+e_x+k_x)\qquad\text{for every }x .
+\end{equation}
+There is a deterministic learner on the same inputs using
+$\poly(n,s)$ membership queries and time
+\[
+                  (2s/\eps)^{O(1+a)}\poly(n).
+\]
+It writes an ordinary tree of uniform error at most $\eps$.
+It needs neither $a$ nor any of the cherry costs.
+\end{theorem}
+
+Taking $c\le a$ gives Corollary~\ref{cor:fixed}.
+The extra terms in~\eqref{eq:local} have different meanings.
+Many expensive children can each contribute to the cost of
+the controls. When there are few, a large ratio $v/P_x$
+can still pay. Since $2^{e_x}\le P_x$, we always have
+\begin{equation}\label{eq:local-width}
+                   c\le a(1+\ceil{\log s}).
+\end{equation}
+This upper bound alone would not give the fee comparison
+we need.
+
+\subsection{Two changes to the algorithm}
+
+Discovery is unchanged, using~\eqref{eq:local-width} as the
+existence bound on its search. For clarity, first consider
+the compilation trial of width $B=a(1+\ceil{\log s})$.
+Return to the search on the complete lists at each node.
+Use weights $\lambda_i$ and retain \emph{every} first
+success within cost $B$ across the branches in both
+orientations. No descendant penalties are used here. At
+least one retained set $J_0$ is a subset of a witnessing $J$
+in~\eqref{eq:local}. Indeed at any unsuccessful step in its
+orientation some position of the triple is in $J$ and still
+affordable.
+
+First, give every child of partition size at most $B$ an
+additional option. Read all its chain parts, then return its
+value. This costs at most $\lambda_i$ mistakes. Retain the
+smaller fee among this option and the recursively obtained
+plans. For a chain itself always use a direct chain order.
+A retained set $J_0$ gives a standard plan. Call the stored
+programs for its controls, then run a relevant-slot plan on
+the remaining section, evaluating each child by its stored
+program. The use of all first successes lets us compare to
+$J$ even when different branches lead to different answers.
+
+Second, for every nonchain data child $j$ outside $J_0$ whose
+enabling set at the \emph{full node} is a raw subcube, try
+an additional plan. Check the pins of this subcube before
+even reading the controls. By the test in Section~\ref{sec:compile},
+each prescribed partner is a pure chain. Finish the pins of
+one partner before beginning the next. On agreement return
+the value of $j$. On the first failure all the partners
+tested so far have determined outputs, including the one
+whose test failed. Keep their answers, fix $j$ to zero
+and run the standard plan on the remaining restriction.
+The failure made $j$ irrelevant. The order within each
+partner matters. For example, testing just the first bit
+of $a_1\lor a_2$ at zero would leave the answer unknown
+if a different partner failed next.
+
+Each of these alternatives has an explicit program and a
+computable fee. Retain the least fee, with ties arbitrary.
+If necessary make a separate continuation for each possible
+first failure. This costs only a polynomial factor in addition
+to $2^{O(B)}\poly(n,s)$, since the number of possible guards
+per choice is at most $n$, there are at most $n$ first failures,
+and the remaining sections are restrictions of the recognized
+ones. Child programs can be called by reference in these
+calculations. Expansion still uses separate copies.
+
+\newpage
+\subsection{Why omitted controls do not cause a loss}
+
+\begin{proof}[Proof of Theorem~\ref{thm:local}]
+Use $L=32+2a$. Inductively we claim that a nonchain $H$
+has an available fee at most
+\begin{equation}\label{eq:local-fee}
+                           L\log W(H)-6L .
+\end{equation}
+Use the retained $J_0\subseteq J$ above. Consider a section
+reached by its standard plan, possibly after a failed initial
+check with the indicated pins. For the moment let $E$ include
+only the live nonchain slots \emph{outside $J$}. Set
+\[
+          e=|E|,\quad P=\prod_{i\in E}v_i,\quad
+          k=\lfloor\log(v/P)\rfloor .
+\]
+These numbers use the original $v$ of the node.
+
+We still have $c\le a(1+e+k)$. To see this, fix the remaining
+members of $J\setminus J_0$ so as to keep every position in $E$
+relevant, using Lemma~\ref{lem:survive} on the current section.
+For a constant section choose any compatible setting.
+Removing any extra pins on data outside $J$ preserves the
+pivotal edges just exhibited. We get a word $x$ on $J$ with
+$E\subseteq E_x$. Consequently $P_x\ge 2^{e_x-e}P$ and
+$e_x+k_x\le e+k$. This gives the assertion.
+
+Suppose the section contains $m$ other live nonchains.
+They are members of $J\setminus J_0$ that the search left
+among the data. Each can use its stored fee of at most
+$\lambda_i$ by~\eqref{eq:local-width}. Together with the
+actual controls $J_0$ this costs at most $c$ mistakes.
+The key point is that the $m$ extra nonchains have also
+lowered the remaining logarithm in~\eqref{eq:t}. The full
+product of the section is at least $2^m P$ and its cherry
+cost is at most $v$. Therefore the number of cheap mistakes
+within that section is at most
+\[
+         9(k-m)+6(e+m)+22\le9k+6e+22 .
+\]
+For a constant section use zero mistakes. The other children
+are paid by~\eqref{eq:local-fee} and~\eqref{eq:W}.
+
+Including at most one earlier failed prediction, the total
+is bounded by
+\[
+      9L\log v-(9L-9)k-(4L-6)e+23+c .
+\]
+For $k\ge1$ or $e\ge2$ this is at most $9L\log v-6L$.
+After using~\eqref{eq:local} it suffices to check $(k,e)=(1,0)$
+and $(0,2)$, where the spare amounts are $3L-32-2a$ and
+$2L-35-3a$, both nonnegative. If $e=0$ then $k\ge1$
+since the node is not a chain.
+
+Only the case $e=1$, $k=0$ remains. Its single child $j$
+satisfies $v_j>v/2$. Such a child is unique at the full
+node~\cite[Lemma~7.3]{sub}. Here is the argument.
+If a pair of such slots can be exposed together in a
+two-variable section, that section is AND or OR, so
+\eqref{eq:prod} gives $v\ge v_i v_j>v$, as each price is
+at least two. Otherwise separate settings of the remaining
+slots expose each projection with both slots free. Follow
+a raw comparison tree while retaining both settings. A
+probe in one of the two blocks preserves a copy of the
+other in each branch. A probe separating the two settings
+preserves one of the two in each branch. Either case would
+use more than $v$ cherries. All other probes can be answered
+to retain both settings, which cannot persist at a leaf.
+
+If the unique such $j$ outside $J$ has an enabling set that
+is not a subcube, use the unguarded plan. Its additional
+charge on a path of this last type is at most
+$28+c\le28+2a\le L$. Lemma~\ref{lem:twice} pays it.
+If the enabling set is a subcube, choose its initial check
+from the outset. Agreement costs no extra mistake before
+calling $j$, and on failure this child has been removed.
+Uniqueness then puts every remaining path in the previous
+cases. In the absence of any such child outside $J$ the
+unguarded plan suffices. This proves~\eqref{eq:local-fee}
+using one plan for the entire node.
+
+Finally try widths $B=0,1,\ldots$ and at each width take
+$a'=\ceil{B/(1+\ceil{\log s})}$. Stop if the programs exist
+and the computed root fee is at most $9(32+2a')\ceil{\log s}$.
+For a nonconstant target $s\ge2$. The argument proves
+success no later than width $a(1+\ceil{\log s})$. If the
+number of relevant bits is reached earlier, the all-chain
+partition option costs at most that width and fits the
+stopping test. The shape and fee of the actual program justify
+stopping even earlier. The expansion and the uniform mistake
+estimate of Section~\ref{sec:compile} give the claimed time
+and error.
+\end{proof}
+
+\subsection{A separation using one control per level}\label{sec:tower}
+
+Consider $G(A,B,C,D)=AB\lor BC\lor AD$. It is a prime gate,
+as is seen by checking its six pairs and four triples for
+the module property. Nest $t$ copies by putting the next
+copy at $C$, with a final literal there and all other bits
+fresh. These are the canonical gates by the strong
+decomposition, since adjacent prime nodes have no common pure
+connective to merge. Each gate needs at least one control,
+since $C=0,1$ expose $A(B\lor D)$ and $B\lor AD$.
+Choosing $A$ leaves $BC$ or $B\lor D$, so the local bound
+holds at $a=1$.
+
+By contrast, $Q=t$. A control set omitting $C$ must leave it
+relevant somewhere, while selecting $C$ costs its entire raw
+size in chain parts, since every internal node below it is
+prime. Induction gives the lower bound, and choosing $A$
+gives equality. Even the flat parameter is at least $t$.
+Expose a level by setting $A=0,B=1$ at every preceding
+one. The two forbidden orientations on its three fresh
+bits can then both be seen by pinning the continuation.
+These $t$ triples are disjoint.
+
+There are $n=1+3t$ bits. The minimum exact leaf count is
+\[
+                             s=4t+2 .
+\]
+Indeed, query $A$ first. When it is zero, test $B$ and
+continue to $C$ only for $B=1$. When $A=1$, evaluate
+$B\lor D$ with three leaves. This adds four leaves to
+one occurrence of the continuation. The last literal has
+two leaves. For the lower bound, a layer adds two positive
+primes $\{A,B\},\{A,D\}$ and two negative primes
+$\{A,B\},\{B,D\}$. The other positive primes adjoin
+$B$ to each positive prime of $C$. The other negative
+primes adjoin $A$ to each negative prime of $C$.
+Starting from the two primes of a literal, apply
+Lemma~\ref{lem:extreme}. The example separates sufficient
+conditions within this paper. Other algorithms may also
+learn this family.
+
+\section{Examples, scope and checks}\label{sec:limits}
+
+\subsection{From six edges to eighteen sensors}
+
+For Figure~\ref{fig:graph}, order the edges of the complete
+four-vertex graph as $12,13,14,23,24,34$. Walk between corners
+in that order to choose a pivotal slot at each logical node.
+The logical tree has $28$ leaves. Its numbers of zero leaves
+at depths $3,4,5,6$ are $1,3,6,6$, and the corresponding
+numbers for one are $1,1,4,6$. The $16$ zero leaves agree
+with the count of spanning trees.
+
+Substitute a majority of three fresh sensors at each edge.
+For either return value the majority has one path of length
+two and two paths of length three. Thus with $u=z^2+2z^3$,
+\begin{align*}
+                  F_0(z)&=u^3+3u^4+6u^5+6u^6,\\
+                  F_1(z)&=u^3+ u^4+4u^5+6u^6 .
+\end{align*}
+At $z=1$ their sum is $11{,}556$. Even a single six-edge
+logical leaf gives $3^6=729$ raw leaves. At depth $12$ the
+lost positive mass is $40{,}576/2^{18}$, too much for
+$\eps=1/8$. One more test reduces it to $28{,}032/2^{18}$.
+The output then has $1{,}844$ finished leaves and $1{,}848$
+interruptions. Counting the latter in full gives $3{,}692$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\begin{scope}[shift={(0,0)}]
+ \node[head] at (2.54,3.65) {Leaves written};
+ \foreach \y/\n in {0/0,1.45/{6,000},2.9/{12,000}}{
+  \draw[thinlink,draw=stone!30] (.78,\y)--(4.68,\y);
+  \node[smalllab,anchor=east] at (.77,\y) {\n};}
+ \foreach \i/\c in {10/778,11/1360,12/2296,13/3692,14/5540,15/7716,16/9828,17/11172,18/11556}{
+   \pgfmathsetmacro{\x}{1+.43*(\i-10)}
+   \pgfmathsetmacro{\y}{\c/12000*2.9}
+   \fill[sea!70] (\x-.146,0) rectangle (\x+.146,\y);
+   \ifnum\i=13
+     \fill[ink] (\x-.146,0) rectangle (\x+.146,\y);
+     \node[lab,anchor=south east] at (\x+.20,\y+.04) {3,692};
+   \fi
+   \node[smalllab] at (\x,-.23) {\i};}
+ \node[lab] at (2.7,-.62) {Stopping depth};
+\end{scope}
+\begin{scope}[shift={(5.88,0)}]
+ \node[head] at (2.5,3.65) {Fraction wrong};
+ \foreach \y/\n in {0/0,1.45/{12.5},2.9/{25}}{
+  \draw[thinlink,draw=stone!30] (.73,\y)--(4.68,\y);
+  \node[smalllab,anchor=east] at (.72,\y) {\n\%};}
+ \draw[off,draw=rust,line width=.9pt] (.73,1.45)--(4.68,1.45);
+ \node[smalllab,text=rust,anchor=south east] at (4.74,1.48) {Allowed error};
+ \draw[on] (1,2.719)--(1.43,2.311)--(1.86,1.795)--(2.29,1.240)
+   --(2.72,.759)--(3.15,.374)--(3.58,.119)--(4.01,.017)--(4.44,0);
+ \foreach \i/\y in {10/2.719,11/2.311,12/1.795,13/1.240,14/.759,15/.374,16/.119,17/.017,18/0}{
+   \pgfmathsetmacro{\x}{1+.43*(\i-10)}
+   \node[point,fill=sea,minimum size=5pt] at (\x,\y) {};
+   \node[smalllab] at (\x,-.23) {\i};}
+ \node[point,minimum size=7pt] at (2.29,1.240) {};
+ \node[lab,anchor=east] at (2.23,1) {10.69\%};
+ \node[lab] at (2.7,-.62) {Stopping depth};
+\end{scope}
+\end{tikzpicture}
+\caption{Counting copies and errors for the same tree on $18$ bits.
+Both graphs use the stopping depth on the horizontal axis.
+Depth $13$ is the first to meet the one-eighth tolerance.
+All unfinished branches return zero. The final point at depth
+$18$ represents exact evaluation.}\label{fig:curve}
+\end{figure}
+
+\subsection{Large prime gates without interchangeable inputs}
+
+Let a raw bit represent each edge of the complete graph on
+$m\ge4$ vertices. Return one when the selected edges contain a
+cycle. This gate has $N=\binom m2$ relevant slots. Its bases are
+the spanning trees, of which there are at most $N^{m-1}$ by
+listing their edges. Lemma~\ref{lem:recognize} gives a size
+promise $s=(N+1)N^{m-1}$. Thus $\log(Ns)=O(m\log m)$
+while the arity is of order $m^2$.
+
+Every three distinct edges that do not themselves form a
+triangle admit a restriction to majority of three. Indeed
+the three edges are a forest, so its vertices can be colored
+with two colors and every edge goes between colors. Extend
+the coloring to every vertex. Within each color select a
+spanning tree, possibly empty, and delete every other edge
+except the three. One crossing edge is safe and two create a
+cycle. This gives the assertion.
+
+It follows that the gate has no proper nonsingleton module.
+Take two edges in the proposed module and a third outside,
+choosing a nontriangle. If the complement has at least two
+edges there is at most one forbidden choice of the third.
+If the complement is a singleton, choose the two inside to
+avoid completing its triangle. In the restriction the two
+inside positions cannot be a module of majority, since the
+remaining bit switches their rule between AND and OR.
+But a module remains a module on its relevant trace after a
+restriction, a contradiction. Also no two edges can trade
+places in all words. Take a triangle containing one but
+not the other. The other two edges of that triangle have
+only one possible closing edge.
+
+Thus the prime gate can have far more interchangeable classes
+than $\log (Ns)$. Every pair occurs together in a restriction
+to AND and also in one to OR, by fixing the third majority
+input appropriately. Both pair interaction graphs are complete.
+Even after choosing controls, some assignment keeps
+\emph{every} unchosen edge relevant, by Lemma~\ref{lem:survive}.
+Theorem~\ref{thm:main} needs no bound on the number left.
+
+\subsection{A common orientation matters}
+
+On five bits consider
+\[
+      B(a,b,c,d,e)=abc(d\lor e)\lor de(a\lor b\lor c),
+\]
+where juxtaposition means AND. At $a=0$ the test is
+$de(b\lor c)$, and at $a=1$ it is $bc(d\lor e)\lor de$.
+The former is the Boolean dual of a dependence test. Its dual
+has two loops and a parallel pair. The latter is a dependence
+test. Its independent sets are the subsets of size at most
+two excluding $\{d,e\}$. These are a matroid, since the only
+forbidden pair is $\{d,e\}$. The two sections require opposite
+orientations, as is also seen by pinning one more bit to get
+the respective forbidden triples. Symmetry gives the same
+conclusion at $b$ or $c$. At $d=1$ we get
+$abc\lor e(a\lor b\lor c)$, containing both forbidden triples
+by pinning $c$ low or high, respectively. The case $e=1$
+is symmetric. Fixing both $d,e$ leaves a constant, AND or OR.
+Thus one control works if the orientation may change, but
+the minimum with a common orientation is two.
+
+For a weighted example consider the outer rule
+\[
+                   AB\lor BC\lor AD .
+\]
+Substitute the five-bit rule for $B$, a two-of-four test
+for $A$ and majorities of three for $C,D$, on disjoint
+bits. The child partition sizes are $4,5,3,3$, and their
+budgets are $0,2,0,0$. The inclusion-minimal valid control
+sets for the outer rule, allowing either common orientation,
+are $\{A\}$, $\{B\}$ and $\{C,D\}$. Direct evaluation gives
+objectives $6,5,8$ in~\eqref{eq:q}, respectively. The
+cheapest control by itself would give the wrong minimum.
+We checked the module decompositions and the small control
+sets exhaustively.
+
+\subsection{Why the parameter can still be large}\label{sec:limit}
+
+Here is an obstruction to making the time bound unconditional.
+Use $m\ge4$ data bits. Take the least integer $r\ge 2$ for which
+$\binom{2r}{r}\ge6\binom m3$, and use $2r$ control bits. Below control weight $r$ return
+zero, above it return one. On the middle layer assign rules
+to complementary pairs of control words, using the same
+rule on both words of a pair. For each data triple include
+its majority and the two rules
+\[
+                x\land(y\lor z),\qquad x\lor(y\land z)
+\]
+in some ordering of that triple. Repeat rules to fill unused
+pairs. This needs $r=O(\log m)$ since
+$\binom{2r}{r}\ge 2^{2r}/(2r+1)$. The target is increasing and
+has a tree of at most $6\cdot2^{2r}$ leaves by reading
+controls first.
+
+The whole rule is a prime gate. Indeed the majority sections
+show that a module contains at most one data bit or all
+data bits. Setting all data low gives a threshold at $r+1$
+on the controls, which likewise restricts to majority on
+any three controls. So a module contains at most one control
+or all controls. A set consisting of all the data alone cannot
+be a module since distinct nonconstant rules occur. For
+all the data and just one control, fix the other controls
+at weight $r-1$ or $r$. The first section is zero whenever
+the free control is zero. In the second, even with that
+control zero, setting all data high gives one.
+Both sections are nonconstant and differ.
+For all controls with at most one data bit inside, compare
+the other data all low and all high. The two sections are
+nonconstant by the extreme control weights, and differ on a
+middle-layer rule avoiding any inside data bit.
+
+Finally a pair consisting of a control and a data bit cannot
+be a module. Take a rule depending on the bit and use a
+complementary pair of addresses carrying that rule. Pin the
+other data at a pivotal edge. The two settings of the other
+controls expose AND and OR on the proposed pair. These cases
+exclude every proper nonsingleton module.
+
+For either orientation a valid set in~\eqref{eq:q} must
+meet every data triple. An unchosen triple could otherwise be
+exposed at a suitable middle word by further restrictions,
+including the appropriate settings of any selected controls.
+Hence $Q\ge m-2$, despite the polynomial tree above.
+The local comparison of Theorem~\ref{thm:local} also needs
+a growing parameter. All children are literals, so the
+right side of~\eqref{eq:local} is $O(a\log m)$, whereas the
+left side is at least $m-2$. These are limitations on
+sufficient conditions. They give no lower bound on
+learning time for other methods.
+
+\subsection{Checks and scope of verification}
+
+The implementation uses the two corner tests and full basis
+exchange. It can first try a greedy raw tree, stopping if
+more than $(n+1)s$ leaves are encountered. When it finishes,
+take the favorable pins at the leaves of each label and
+delete supersets to obtain the prime lists. Indeed the extreme
+of every prime reaches a leaf whose favorable pins are
+exactly that prime. This optional shortcut costs polynomial
+time. Partial trials can simply be discarded.
+
+The following are finite checks, independent of the asymptotic
+proofs. In the first test we supplied the exact minimum leaf
+count, computed by exhaustive splitting. In the graph examples
+the learner was given only a size bound and queries.
+
+\begin{itemize}
+\item We tested all $7{,}780$ increasing tables on zero
+through five bits. The flat learner returned exact trees.
+Both nested learners at tolerance $1/10$ met the bound
+on each table. Their calculated errors agreed with counts
+over the whole cube. Both modes of prime recovery, with
+and without the shortcut, gave the full lists. We compared
+recognition with the independent-set augmentation axiom
+and compared the flat control minimum with exhaustive search.
+\item For the $36$ labeled matroids without coloops on one
+through four slots, we substituted a literal, a two-bit AND
+or OR, or majority of three at each slot. There were $7{,}332$
+substitutions and $16{,}062$ cases when the reference basis
+was also varied. A recurrence on all raw cofactors, using only
+symmetry within a remaining threshold, minimized the number
+of cherries without fixing an interleaving order. A separate
+recurrence maximized the cheap mistake bound over all relevant
+next slots. The inequalities of Section~\ref{sec:price} passed.
+In $313$ substitutions with at least one expensive input,
+$P=v$.
+\item For the sensor example the learner made $34{,}450$
+queries. We tested the output on the entire cube. At tolerance
+$1/32$ the chosen cutoff was $16$, with $9{,}828$ leaves
+and $2{,}688$ errors in $262{,}144$ words. At tolerance $1/8$
+the counts were those in Figure~\ref{fig:curve}. For the
+ordinary cycle test on six vertices the exact plan had
+$3{,}380$ leaves. At tolerance $1/8$ the output had $1{,}304$
+leaves and $3{,}332$ errors in $32{,}768$ words.
+\item On the example of Section~\ref{sec:tower} with twelve levels
+the local learner used $346$ queries. The recovered root
+had $Q=12$ and the local search stopped at width one.
+The tree had $50$ leaves. Checking both extremes of each
+leaf certifies all $2^{37}$ inputs by monotonicity.
+\item We also used the Boolean dual of the four-vertex
+cycle test, with one edge determined by a direct cycle
+test on six more bits. Both placements of the six-bit
+block, before and after the other five bits, were checked
+on all $2{,}048$ inputs. With the greedy shortcut disabled
+both recoveries required a gap in a provisional quotient.
+\item For a rare positive event we required all of $31$ bits
+and a majority of three more. Only four of the $2^{34}$
+inputs are positive. The learner wrote a single zero leaf
+at tolerance $1/100$ and an exact $37$-leaf tree at
+tolerance $2^{-35}$. We checked the positive leaf cones
+at their least points and summed their volumes.
+\end{itemize}
+
+The accompanying Lean~4 proofs include the exchange obstruction,
+extension between two bases, preservation of the remaining
+positions, the weighted cherry comparison on disjoint partial
+problems, the sum over distinct paths and the integer fee
+inequalities. The passage to the relevant paths in a matroid,
+the exceptional-chain simulation, the membership and module
+algorithms, and the complete learning and time guarantees
+are proved in the text. The proofs assume no hardness conjecture.
+
+\subsection*{Remaining question}
+The construction with three data bits per address in
+Section~\ref{sec:limit} has an easy evaluation tree once its address bits
+are known. Yet our search can require many controls because
+it insists on a common orientation and an exchange rule for
+the whole remaining function. A useful next step would be a
+way to locate a short address even when its sections need
+incompatible rules. The question of
+Blanc, Lange, Qiao and Tan~\cite[Section~4]{problem} is
+broader still. It assumes only monotonicity and the existence
+of an $s$-leaf tree.
+
+\newpage
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{sub}
+N.~Abdul-Hadi. Learning monotone decision trees by disjoint
+substitution and variable comparisons.
+\href{https://github.com/nazeeh111/open-mathematics/blob/84c844b4d4a9349fe576383e7245f2746b80c17b/problems/23-decision-tree-learning/hierarchies/substitution.pdf}{Preprint, 2026}.
+
+\bibitem{lists}
+N.~Abdul-Hadi. Learning monotone decision trees from
+partial certificate lists.
+\href{https://github.com/nazeeh111/open-mathematics/blob/7ad45fbb7768642850b8fb72f3b6d4dd3a9688bb/problems/23-decision-tree-learning/gate-rank/certificates.pdf}{Preprint, 2026}.
+
+\bibitem{sets}
+N.~Abdul-Hadi. Learning monotone decision trees by searching
+subsets of gate inputs.
+\href{https://github.com/nazeeh111/open-mathematics/blob/dd3b3b21bae087eb5fbec45c854301b423ce98ed/problems/23-decision-tree-learning/gate-rank/subsets.pdf}{Preprint, 2026}.
+
+\bibitem{sections}
+N.~Abdul-Hadi. Locating relevant gate inputs in monotone
+decision tree learning.
+\href{https://github.com/nazeeh111/open-mathematics/blob/b7017bdfe1c3f5bd70b2798734a03d534fa921d3/problems/23-decision-tree-learning/gate-rank/sections.pdf}{Preprint, 2026}.
+
+\bibitem{histories}
+N.~Abdul-Hadi. Weighted hitting sets for learning monotone
+decision trees.
+\href{https://github.com/nazeeh111/open-mathematics/blob/96854d1ec8ac40a4b01b2bd6169fe4bd090adb5d/problems/23-decision-tree-learning/gate-rank/histories.pdf}{Preprint, 2026}.
+
+\bibitem{almost}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Properly learning decision trees in almost polynomial time.
+\emph{FOCS 2021}, 920--929.
+\ax{2109.00637}.
+
+\bibitem{problem}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Open problem: Properly learning decision trees in polynomial time?
+\emph{COLT 2022}, \href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{PMLR \textbf{178}}, 5619--5623.
+
+\bibitem{dm}
+Y.~Dahiya and M.~Mahajan.
+On (simple) decision tree rank.
+\emph{Theoret. Comput. Sci.} \textbf{978} (2023), 114177.
+\ax{2209.12877}.
+
+\bibitem{kaiser}
+T.~Kaiser. Minors of simplicial complexes.
+\emph{Discrete Appl. Math.} \textbf{157} (2009), 2597--2602.
+\doi{10.1016/j.dam.2008.08.011}.
+
+\bibitem{white}
+J.~A.~White. Decision trees, monotone functions, and semimatroids.
+\ax{1209.6365}, 2013 revision.
+
+\bibitem{whitney}
+H.~Whitney. On the abstract properties of linear dependence.
+\emph{Amer. J. Math.} \textbf{57} (1935), 509--533.
+\doi{10.2307/2371182}.
+
+\end{thebibliography}
+\end{document}

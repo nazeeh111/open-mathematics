@@ -26,9 +26,10 @@ From this directory, use the toolchain in [lean-toolchain](lean-toolchain) and t
 lake exe cache get
 lake build GTZ.Theorem
 lake env lean -DwarningAsError=true Audit.lean
+lake env lean -DwarningAsError=true Exchange.lean
 ```
 
-The first command populates the mathlib cache. The second builds all proof modules, including the [root of the finite certificate](GTZ/Generated/Root.lean). The third checks downstream statements and guards the axiom lists of the public results. Expected dependencies are `propext`, `Classical.choice` and `Quot.sound`. A complete build includes 103 certificate blocks. For limited memory, reduce the number of concurrent Lean tasks with `LEAN_NUM_THREADS`.
+The first command populates the mathlib cache. The second builds all proof modules, including the [root of the finite certificate](GTZ/Generated/Root.lean). The third checks downstream statements and guards the axiom lists of the public results. The fourth checks the alternative local proof from Section 3 and the two opening identities. Expected dependencies are `propext`, `Classical.choice` and `Quot.sound`. A complete build includes 103 certificate blocks. For limited memory, reduce the number of concurrent Lean tasks with `LEAN_NUM_THREADS`.
 
 For the additional integer audit, byte comparison against regenerated Lean sources, legacy checks and negative controls, run [`../verify.sh`](../verify.sh). No solver, Python program or compiled search result is used as a proof rule.
 
@@ -37,6 +38,24 @@ To print the recorded types and dependencies without suppressing matched diagnos
 ```sh
 { echo 'import GTZ.Theorem'; grep -E '^#(check|print axioms) ' Audit.lean; } | lake env lean --stdin
 ```
+
+## Following the row exchanges in the paper
+
+One can read [Exchange.lean](Exchange.lean) alongside Section 3. It gives a second proof of the local step. The published main theorem continues to use the rational multipliers. Both routes give the same conclusion for the same three patterns, and the permutations and transposes are handled separately in the main project.
+
+| Step in the paper | Declaration in `GTZ.Exchange` |
+| --- | --- |
+| The two sums of squares in the opening example | `example_squares` |
+| Complementary triples and the bound on vectors with sum zero | `columns`, `norm_identity`, `operator` |
+| Total slack and distance from the reference squares | `slack_bound`, `deviation_bound`, `square_close` |
+| The active squares exceed $9/25$ before assuming that they are large | `separate` |
+| Control of magnitudes and cancellation in the determinant | `magnitudes`, `cofactor_identity`, `determinant` |
+| Every small minor has absolute value at most $280t^2$ | `gap` |
+| The same local conclusion as `GTZ.force_model` | `force_model` |
+
+Here $t$ is the largest absolute value among the small minors. The hypothesis $t\le 1/400$ and the conclusion $t\le 280t^2$ imply $t=0$. In the formal proof the reference squares are stored in units of $1/576$. The twenty coordinates are ordered as the top minor, nine entries, the bottom minor and nine cofactors. Complementary labels differ by ten.
+
+The six guarded axiom lists in the file cover the worked example, operator estimate, estimate on squares, separation, gap and local conclusion. The supplementary proof imports `GTZ` for its definitions and elementary identities. It uses the patterns and null-vector identities but does not apply the two tables of multiplier inequalities.
 
 ## How the calculation enters Lean
 
@@ -134,7 +153,7 @@ e_2(K) x^{\mathsf T} K x =
 $$
 
 * [Minors](GTZ/Minors.lean) derives the necessary disjunction for a split, including a singular selected block. [Normalize](GTZ/Normalize.lean) proves existence of a maximum-volume nonsingular block and the graph reduction. [Reindex](GTZ/Reindex.lean) checks the twenty labels, the order and multiplicity of all 180 single exchanges, and the score coefficients. [Routing](GTZ/Routing.lean) identifies the labelled determinants with the signed entries and cofactors of the chart.
-* [Dual](GTZ/Dual.lean) proves the multiplier argument. [Weights](GTZ/Weights.lean) checks all 64 one-sided integer certificates for Lemma 3.1 and the three null-vector identities. The kernel checks the threshold 11 needed in the proof. The sharper costs in the paper are reproduced by [local.py](../local.py). [Rigidity](GTZ/Rigidity.lean), [Local](GTZ/Local.lean) and [GTZ](GTZ.lean) prove that every small coordinate vanishes. Two off-diagonal row identities replace the two-small-entry subcase in the paper.
+* [Dual](GTZ/Dual.lean) proves the multiplier argument used by the main theorem. [Weights](GTZ/Weights.lean) checks 64 one-sided integer bounds and the three null-vector identities. The kernel checks the bound 11 on the change in each active square divided by $t^2$ when $t>0$. [Exchange](Exchange.lean) gives the separate counting proof in the paper.
 * [Motions](GTZ/Motions.lean), [Transport](GTZ/Transport.lean), [Ordering](GTZ/Ordering.lean) and [Boxes](GTZ/Boxes.lean) justify the symmetries of the score test, the ordered box and all 28 masks. Successive maxima on a finite set of signed values handle ties.
 * [Intervals](GTZ/Intervals.lean), [Ranges](GTZ/Ranges.lean), [Algebra](GTZ/Algebra.lean) and [Cuts](GTZ/Cuts.lean) prove that the executable's integer bounds enclose all feasible real points, including both signs at a square-root step. The root estimates are tested by exact squaring before use. [Sound](GTZ/Sound.lean) proves correctness by induction on the budget. A split may use any cut point because both closed children are checked.
 * [Strict](GTZ/Strict.lean) shows that one nonzero cofactor from each of the three rows cannot occur on the equality supports. [Null](GTZ/Null.lean) and [Exact](GTZ/Exact.lean) prove that a zero score at a large coordinate gives equality, with all triples represented. [Axes](GTZ/Axes.lean), [Forms](GTZ/Forms.lean) and [Canonical](GTZ/Canonical.lean) recover the signed charts. The first row and second column determine the signs throughout the support.
