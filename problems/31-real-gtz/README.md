@@ -1,6 +1,6 @@
 # Selecting three rows from six in a real isometry
 
-[Preprint](paper.pdf) · [LaTeX](paper.tex) · [arXiv package](arxiv.tar.gz) · [Lean theorem](lean/GTZ/Theorem.lean) · [Verification](verification.md) · [Cite](#cite)
+[Try the twenty choices](https://nazeeh111.github.io/research/real-gtz/) · [Preprint](paper.pdf) · [LaTeX](paper.tex) · [arXiv package](arxiv.tar.gz) · [Lean theorem](lean/GTZ/Theorem.lean) · [Verification](verification.md) · [Cite](#cite)
 
 **For each matrix, one fixed choice of three rows works for every input vector.** If $U$ is a real $6\times3$ matrix with $U^{\mathsf T}U=I_3$, then some three-element set $J$ satisfies
 
@@ -17,34 +17,51 @@ $$
 
 If the six rows span six distinct lines, the best triple keeps **strictly more** than one sixth for every nonzero input. The [Lean 4 theorem](lean/GTZ/Theorem.lean) and its [audit](lean/Audit.lean) cover the bound, strictness and all cases of equality. The kernel checks the full finite certificate.
 
-The [illustrated paper](paper.pdf) shows the sharp example on page 2, the equality patterns on page 5 and the treatment of signs on page 9.
+The [illustrated paper](paper.pdf) shows a sharp example on page 2, all twenty triples on page 4, the equality patterns on page 6 and the treatment of signs on page 12. The main argument ends on page 10. Appendices A and B give the interval proof and the separate Lean verification.
 
 ## Why one sixth is best possible
 
-Take the three-dimensional subspace of $\mathbb R^6$ consisting of all vectors
+Imagine the possible lists of six readings have the form
 
 $$
 y=(a,b,c,d,d,d),\qquad d=\frac{\sqrt5}{3}(a+b+c).
 $$
 
-Choose the columns of $U$ to be any orthonormal basis of this subspace. As $x$ varies, $Ux$ runs through exactly these vectors $y$.
+These lists form a three-dimensional subspace. Take the columns of $U$ to be any orthonormal basis of it. As $x$ varies, $Ux$ runs through the whole subspace.
 
-By Cauchy–Schwarz, $(a+b+c)^2\le 3(a^2+b^2+c^2)$. The first three coordinates therefore keep at least one sixth of the squared length, since
+[Try rows 1, 2 and 4](https://nazeeh111.github.io/research/real-gtz/). At $(a,b,c)=(1,1,1)$ these rows keep $7/18$ of the sum of squares. Change just $c$ to $-5$ and they keep $7/42=1/6$. We have to use the worst input for each choice.
+
+Write $K$ for the sum of the three selected squares and $L$ for the sum of all six. We want $6K-L\ge0$. Repetition of $d$ reduces the twenty choices to three cases.
+
+| Copies of $d$ kept | Number of choices | Smallest fraction kept |
+| --- | ---: | ---: |
+| None | 1 | $1/6$ |
+| One | 9 | $1/6$ |
+| Two or three | 10 | $0$ |
+
+**Keep the first three readings.** Then
 
 $$
-\|y\|^2=a^2+b^2+c^2+\frac53(a+b+c)^2\le 6(a^2+b^2+c^2).
+6K-L=\frac53\big((a-b)^2+(b-c)^2+(c-a)^2\big).
 $$
 
-Equality holds at $a=b=c=1$. Could another triple do better?
+All three differences vanish at $(1,1,1)$.
 
-* A triple containing just one copy of $d$ can be written as $(a,b,d)$ after relabeling. Set $(a,b,c)=(1,1,-5)$. The three chosen squares add to $7$ and all six add to $42$.
-* A triple containing at least two copies of $d$ misses at least two of $a,b,c$. Give two missed coordinates the values $1,-1$ and the other coordinate the value $0$. Then $d=0$, and all three selected coordinates vanish.
+**Keep one copy of $d$.** Relabel the other two readings you keep as $a,b$. Then
 
-This accounts for all twenty triples. The set $\{1,2,3\}$ achieves the best possible guarantee, exactly $1/6$.
+$$
+6K-L=\frac52(a-b)^2+\frac16(5a+5b+2c)^2.
+$$
+
+Both squares vanish at $(1,1,-5)$. Since squares are nonnegative, these two identities prove the lower bounds for every real input.
+
+**Keep at least two copies of $d$.** Two of $a,b,c$ are missing. Set those two to $1,-1$ and the remaining one to $0$. Then $d=0$, so you keep none of the squared length.
+
+Ten choices therefore tie for best. No choice guarantees more than one sixth.
 
 ## When does equality hold?
 
-The example above is case $A$ of [Theorem 1.1](paper.pdf). There are exactly four cases if we allow reordering the rows, changing their signs and multiplying on the right by an orthogonal matrix. These operations preserve the two counts below, which distinguish the cases.
+The example above is case $A$ of [Theorem 1.2](paper.pdf). There are exactly four cases if we allow reordering the rows, changing their signs and multiplying on the right by an orthogonal matrix. These operations preserve the two counts below, which distinguish the cases.
 
 | Case | Distinct lines through the rows | Nonsingular triples |
 | --- | ---: | ---: |
@@ -61,9 +78,15 @@ Suppose even the best triple keeps at most one sixth in its worst direction. The
 
 1. **Choose coordinates.** Move a triple of largest absolute determinant to the top. It is invertible because $U$ has rank three. Change the column basis so that these three rows form the identity. Each of the twenty new determinants is an old determinant divided, up to sign, by the largest one. All lie in $[-1,1]$.
 2. **Narrow the possibilities.** Lemma 2.1 gives two alternatives for the squared determinants of each triple, including singular triples. The proof keeps both alternatives. The [interval calculation](cover.cpp) splits the whole bounded region into closed pieces. Each piece is either impossible or lies near one of the listed patterns. Keeping both sides of every cut preserves equality. Lean proves the same coverage with [18,383 integer identities](certificate/).
-3. **Turn proximity into equality.** In a surviving region let $t$ be the largest absolute determinant among the positions that should be zero. The region gives $t\le 1/400$. [Rational estimates](lean/GTZ/Weights.lean) and [cofactor identities](lean/GTZ/Local.lean) give $t\le 300t^2$. If $t>0$, division gives $1\le 300t\le 3/4$, a contradiction. Hence $t=0$. Proposition 3.2 then recovers the exact magnitudes and signs up to the allowed symmetries.
+3. **Force exact equality.** Let $t$ be the largest absolute determinant in a position that should be zero. The box gives $t\le 1/400$. Counting how the triples overlap and using cofactor identities gives $t\le 280t^2$. If $t>0$, this forces $1\le 280t\le 7/10$. So every one of those determinants vanishes. Proposition 3.2 recovers the remaining magnitudes and signs.
 
 All four patterns have repeated row directions. That is why six distinct lines force strict inequality.
+
+### What can be checked by hand?
+
+Take rows $123$ as the starting triple. There are nine ways to exchange one row, nine ways to exchange two and one way to exchange all three. Two different triples that are not complements have exactly **four** common neighbors. For example, $123$ and $124$ are both one swap away from $125,126,134,234$.
+
+This count gives a single estimate for the three equality patterns. The [new Lean proof](lean/Exchange.lean) checks the argument in Section 3. The [original formal proof](lean/GTZ.lean) uses 64 one-sided rational estimates for the same step. The **global** part remains computer-assisted. Page 10 works through one exclusion by hand. Appendix A specifies the whole calculation.
 
 ## Check the theorem
 
@@ -74,6 +97,7 @@ cd lean
 lake exe cache get
 lake build GTZ.Theorem
 lake env lean -DwarningAsError=true Audit.lean
+lake env lean -DwarningAsError=true Exchange.lean
 ```
 
 The complete proof data are checked in. For the [Python audit](certificate/audit.py), regeneration comparison and regression tests as well, run [`./verify.sh`](verify.sh) from the problem directory. [Setup and proof map](lean/)
@@ -90,7 +114,7 @@ The question comes from [Goreinov, Tyrtyshnikov and Zamarashkin, equation (2.6)]
 
 ## Cite
 
-The [16 December revision](https://github.com/nazeeh111/open-mathematics/blob/86b2bb37b892a42e87a9be19ee32baf1784a5a9c/problems/31-real-gtz/paper.pdf) documents the formal proof. The [27 December revision](https://github.com/nazeeh111/open-mathematics/blob/471dc42ce81f41166e21824481354800a813e526/problems/31-real-gtz/paper.pdf) cites the independent proof. The 28 December revision adds a worked example and three diagrams. The [first version](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/31-real-gtz/) and its archival identifier remain available.
+The [16 December revision](https://github.com/nazeeh111/open-mathematics/blob/86b2bb37b892a42e87a9be19ee32baf1784a5a9c/problems/31-real-gtz/paper.pdf) documents the formal proof. The [27 December revision](https://github.com/nazeeh111/open-mathematics/blob/471dc42ce81f41166e21824481354800a813e526/problems/31-real-gtz/paper.pdf) cites the independent proof. The [first illustrated version](https://github.com/nazeeh111/open-mathematics/blob/67eb8a99ab054e77f6246178de6a7f0b0c1516f2/problems/31-real-gtz/paper.pdf) introduced the worked example. The [counting proof](https://github.com/nazeeh111/open-mathematics/blob/7487b702d604a18c8d3ddf0976cd6e0a5c1e2c52/problems/31-real-gtz/paper.pdf) added the twenty-triple diagram and two sums of squares. The current edition collects the verification details in two appendices. The [first version](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/31-real-gtz/) and its archival identifier remain available.
 
 ```bibtex
 @misc{AbdulHadi2026RealGtzRevised,
@@ -98,7 +122,7 @@ The [16 December revision](https://github.com/nazeeh111/open-mathematics/blob/86
   title        = {Selecting three rows from six in a real isometry},
   year         = {2026},
   note         = {Preprint, revised December 28, 2026},
-  url          = {https://github.com/nazeeh111/open-mathematics/blob/4ad8ee2c4cb8b8e62b3b8cc4f42a1c0c8be0573f/problems/31-real-gtz/paper.pdf}
+  url          = {https://github.com/nazeeh111/open-mathematics/blob/862c6dccfcaca27ddc3683c843a910f5cc58d27e/problems/31-real-gtz/paper.pdf}
 }
 ```
 

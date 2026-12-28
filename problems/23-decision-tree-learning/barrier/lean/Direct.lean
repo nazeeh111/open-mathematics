@@ -112,3 +112,6 @@ import Direct.TwinOutput
 import Direct.CutBatch
 import Direct.CutObserved
 import Direct.CutConditional
+import Direct.ControlsTail
+import Direct.SixResults
+import Direct.SixPenalty

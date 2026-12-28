@@ -8,6 +8,15 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 RUNS = {
+    'matroid_local': 'verify_matroid_local.py small',
+    'matroid_tower': 'verify_matroid_local.py hierarchy',
+    'matroid_guards': 'verify_matroid_local.py guards',
+    'matroid_decisive': 'verify_matroid_local.py decisive',
+    'matroid_census': 'verify_matroid.py census',
+    'matroid_pricing': 'verify_matroid_price.py',
+    'matroid_controls': 'verify_matroid_controls.py',
+    'matroid_figures': 'verify_matroid_figures.py',
+    'matroid_examples': 'verify_matroid.py examples',
     'lookahead_figures': 'verify_figures.py',
     'lookahead_census': 'verify_lookahead.py census',
     'lookahead_schedules': 'verify_lookahead.py schedules',

@@ -44,7 +44,7 @@ AUXILIARY={
                'design/balance.py','design/reduce.py','design/cyclic.py','design/check_cyclic.py',
                'design/search.py','design/check_paley.py','design/shortlist.py','design/paley.py',
                'design/replay_paley.py','design/projective.cpp','design/cross.cpp','requirements.txt'],
-    'gain': ['gain/*.py','gain/README.md',
+    'gain': ['gain/*.py','gain/*.lean','gain/README.md','gain/tail.jsonl','gain/spectra.csv',*LEAN,
              'crowding/profile_frames.py','crowding/verify_profile.py',
              'certificates/frames/m4.json','certificates/frames/m5-refined.json',
              'certificates/frames/m6.json'],

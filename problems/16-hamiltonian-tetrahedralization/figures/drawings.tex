@@ -1,0 +1,113 @@
+\documentclass{article}
+\usepackage{amsmath,tikz}
+\usetikzlibrary{arrows.meta,calc}
+\pagestyle{empty}
+\definecolor{accent}{RGB}{20,74,102}
+\colorlet{light}{accent!10}
+\newsavebox{\drawing}
+\newcommand{\showdrawing}[1]{%
+\sbox{\drawing}{#1}%
+\pdfpagewidth=\wd\drawing
+\pdfpageheight=\dimexpr\ht\drawing+\dp\drawing\relax
+\pdfhorigin=0pt
+\pdfvorigin=0pt
+\shipout\hbox{\usebox{\drawing}}%
+}
+\begin{document}
+% Remove the face pab and put the edge cd in its place.
+% The linear map to the page is (x,y,z) -> (x+y/4,z-3y/10).
+\showdrawing{%
+\begin{tikzpicture}[line join=round,line cap=round,
+  vertex/.style={circle,fill=black,inner sep=1.5pt},
+  cell/.style={draw=black,fill=white,rounded corners=1.5pt,inner sep=4pt},
+  route/.style={line width=1.05pt,draw=accent,-{Stealth[length=4.5pt]}}]
+  \useasboundingbox (-3.75,-5.2) rectangle (11.25,2.65);
+  \foreach \offset/\caseid in {0/0,7.5/1}{
+    \begin{scope}[shift={(\offset,0)}]
+    \coordinate (p) at (.5,-.6);
+    \coordinate (a) at (-2.25,.3);
+    \coordinate (b) at (1.75,.3);
+    \coordinate (c) at (0,2);
+    \coordinate (d) at (0,-2);
+    \ifnum\caseid=0
+      \fill[accent!16] (p)--(a)--(b)--cycle;
+      \draw[accent,line width=1.25pt,dashed] (a)--(b);
+      \draw[accent,line width=1.25pt] (a)--(p)--(b);
+    \else
+      \fill[light] (a)--(c)--(d)--cycle;
+      \draw[black!60,dashed] (a)--(b);
+      \draw[accent,densely dashed,line width=1.45pt] (c)--(d);
+      \draw[line width=.7pt] (a)--(p)--(b);
+    \fi
+    \draw[line width=.7pt] (a)--(c)--(b)--(d)--cycle (c)--(p)--(d);
+    \foreach \q/\dir in {a/left,b/right,c/above,d/below}{
+      \node[vertex,label=\dir:$\q$] at (\q) {};
+    }
+    \node[vertex] at (p) {};
+    \node at (.80,-.667) {$p$};
+    \ifnum\caseid=0
+      \node at (0,-2.93) {Two cells share the face $pab$};
+      \node[cell] (U) at (-1.1,-3.86) {$pabc$};
+      \node[cell] (V) at (1.1,-3.86) {$pabd$};
+      \draw (U)--node[midway,above] {$pab$} (V);
+      \draw[route] (-2.72,-3.86)--node[above] {$pac$} (U);
+      \draw[route] (U)--node[below right] {$pbc$} (-1.1,-4.81);
+    \else
+      \node at (0,-2.93) {Three cells share the edge $cd$};
+      \node[cell] (L) at (-2,-3.86) {$pacd$};
+      \node[cell] (M) at (0,-3.86) {$abcd$};
+      \node[cell] (R) at (2,-3.86) {$pbcd$};
+      \draw[route] (-3.38,-3.86)--node[above] {$pac$} (L);
+      \draw[route] (L)--node[above] {$acd$} (M);
+      \draw[route] (M)--node[above] {$bcd$} (R);
+      \draw[route] (R)--node[above] {$pbc$} (3.38,-3.86);
+      \draw[black!65] (L.south) to[bend right=18] node[below] {$pcd$} (R.south);
+    \fi
+    \end{scope}
+  }
+\end{tikzpicture}%
+}
+% The first rim labels sides. The two octagons show vertex degrees.
+\showdrawing{%
+\begin{tikzpicture}[line join=round,line cap=round,
+    link/.style={line width=1.4pt,draw=accent},
+    odd/.style={circle,draw=black,fill=black,inner sep=2.2pt},
+    even/.style={odd,fill=white,line width=.7pt}]
+\useasboundingbox (-2.55,-3.25) rectangle (12.55,2.45);
+\foreach \i in {0,...,8}{
+  \coordinate (v\i) at ({90+40*\i}:1.72);
+  \coordinate (m\i) at ({110+40*\i}:{1.72*cos(20)});
+  \node at ({110+40*\i}:2.04) {$\i$};
+}
+\draw (v0) \foreach \i in {1,...,8} {--(v\i)} -- cycle;
+\foreach \i/\j in {0/1,2/3,5/6}{
+   \draw[link] (m\i) .. controls ($0.7*(m\i)$) and ($0.7*(m\j)$) .. (m\j);
+   \fill[accent] (m\i) circle (1.7pt) (m\j) circle (1.7pt);
+}
+\node at (0,-2.52) {Three pairs of sides};
+\node at (0,-2.99) {$01,\ 23,\ 56$};
+\foreach \h/\gap in {5/1,10/4}{
+  \begin{scope}[shift={(\h,0)}]
+   \foreach \i in {0,...,7}{
+     \coordinate (o\i) at ({90-45*\i}:1.7);
+     \draw[black!60] (0,0)--(o\i);
+   }
+   \draw (o0) \foreach \i in {1,...,7}{--(o\i)}--cycle;
+   \foreach \i in {0,...,7}{
+     \node[odd] at (o\i) {};
+   }
+   \node[even] at (o0) {};
+   \node[even] at (o\gap) {};
+   \node[fill=white,inner sep=2.2pt] at (0,0) {$p$};
+   \ifnum\gap=1
+      \node at (0,-2.52) {Six consecutive odd neighbors};
+      \node at (0,-2.99) {$7+2\cdot1=9$};
+   \else
+      \node at (0,-2.52) {Two groups of three};
+      \node at (0,-2.99) {$4+2\cdot4=12$};
+   \fi
+  \end{scope}
+}
+\end{tikzpicture}%
+}
+\end{document}
