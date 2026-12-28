@@ -1,6 +1,6 @@
 # Learning monotone decision trees with hidden controls
 
-[Paper, 26 pages](controls.pdf) · [LaTeX](controls.tex) · [Source bundle](controls.tar.gz) · [Run the checks](verification.md) · [Interactive cube](https://nazeeh111.github.io/research/decision-tree-learning/#hidden-controls)
+[Paper, 25 pages](controls.pdf) · [LaTeX](controls.tex) · [Source bundle](controls.tar.gz) · [Run the checks](verification.md) · [Interactive cube](https://nazeeh111.github.io/research/decision-tree-learning/#hidden-controls)
 
 **Twelve switches, eight lights.** Put a switch on each edge of a cube. A corner lights up if all three switches touching it are on. The answer is yes if at least two corners light up. Can we learn a tree for the answer without seeing the wiring?
 
