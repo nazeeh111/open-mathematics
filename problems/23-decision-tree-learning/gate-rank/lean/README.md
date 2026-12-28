@@ -12,7 +12,7 @@ The first step is optional with a matching populated dependency cache. The recor
 
 [Replay.lean](Replay.lean) reads the built project modules from the import root. It loads the external imports with zero trust level and replays the safe project declarations in dependency order. It rejects duplicates, preloaded project modules, missing expected names, new project axioms and unapproved transitive axioms. Runtime helpers marked unsafe or partial are excluded. A control removes `Quot.sound` from the allowlist and requires an axiom rejection.
 
-**Recorded check.** 442 named public statements among 1,708 safe declarations from 72 modules, including the root. There were 1,168 excluded unsafe or partial compiler declarations. All 98 consumer changes and the altered axiom list were rejected. The transitive axiom set was `Classical.choice`, `propext` and `Quot.sound`. No proof placeholders, native evaluation axioms or new axioms are used.
+**Recorded check.** 462 named public statements among 1,827 safe declarations from 75 modules, including the root. There were 1,226 excluded unsafe or partial compiler declarations. All 105 consumer changes and the altered axiom list were rejected. The transitive axiom set was `Classical.choice`, `propext` and `Quot.sound`. No proof placeholders, native evaluation axioms or new axioms are used.
 
 ## Scope of the formal results
 
@@ -101,6 +101,16 @@ The five new files add 32 named statements. They check parts of the two [graph](
 * [Race](Monotone/Race.lean) proves the lower comparison for an increasing event with rational probabilities and one adaptive test per step. Its inputs include the local inequalities for optimal failure probability and terminal domination. The proof establishes affinity and monotonicity of the independent expectation used for this comparison.
 
 The files leave the flow algorithm, numerical tail estimates, conditional sampling and sorting, identification of a complete list, implementation correspondence, and the complete learner and runtime theorems to the written proofs. In particular, no unconditional polynomial-time learning theorem is asserted in Lean.
+
+## Lookahead and stopping
+
+[The paper](../lookahead.pdf) has three new formal components. They use rational quantities and explicit finite hypotheses.
+
+* [Lookahead](Monotone/Lookahead.lean) proves convexity of the quadratic gain and a Jensen inequality on a pair of conditional means at each leaf of a fair, variable-depth experiment. Given an experiment avoiding a bit and the two bounds for adding the bit before or after it, ``Experiment.reserve`` proves both comparisons in Lemma 2.1. The file also checks the arithmetic for a weak first test, frequency loss and replacing the first test in a spectral comparison.
+* [Forecast](Monotone/Forecast.lean) compares stopping optimally with observing a fixed number of fair answers. If each step removes one remaining position and the conditional drift is nonnegative up to the specified level and nonpositive afterwards, ``peak`` gives equality with the value at that level. The variance comparison and the quadratic moment identity are separate statements.
+* [Telescope](Monotone/Telescope.lean) sums local expected changes, charges and losses over a finite adaptive tree with arbitrary stopping. It also checks how to transfer a near-optimal score between nearby targets and the final probability subtraction.
+
+The written proof establishes the hypotheses for these targets. The entropy calculation, majority concentration, switch and address constructions, conditional laws, Fourier argument, selector identification and asymptotic lower bound are outside this formal coverage. No Lean claim asserts the entire learning theorem.
 
 ## Explicit assumptions at the interfaces
 
