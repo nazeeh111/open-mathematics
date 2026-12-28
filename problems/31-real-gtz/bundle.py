@@ -21,7 +21,7 @@ def make_bundle():
         "00README.json": (json.dumps(options, indent=2) + "\n").encode(),
         "paper.tex": (ROOT / "paper.tex").read_bytes(),
     }
-    for name in ("cover.cpp", "local.py", "examples.py"):
+    for name in ("cover.cpp", "local.py", "examples.py", "exchange.py"):
         files["anc/" + name] = (ROOT / name).read_bytes()
     out = io.BytesIO()
     with tarfile.open(fileobj=out, mode="w", format=tarfile.USTAR_FORMAT) as tar:
