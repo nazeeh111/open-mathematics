@@ -1,0 +1,1003 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+% All figures are drawn within the document.
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage{tikz}
+\definecolor{TreeInk}{RGB}{25,54,70}
+\definecolor{TreeTeal}{RGB}{0,91,94}
+\definecolor{TreeRust}{RGB}{133,55,21}
+\tikzset{
+  test/.style={circle,draw=TreeInk,line width=.7pt,minimum size=18pt,
+    inner sep=1pt,fill=white,text=TreeInk},
+  answer/.style={rectangle,draw=TreeInk,minimum width=15pt,minimum height=14pt,
+    inner sep=1pt,fill=TreeInk!6,text=TreeInk},
+  bit/.style={fill=white,inner sep=1.3pt,font=\small},
+  guess/.style={draw=TreeTeal,line width=1.1pt},
+  miss/.style={draw=TreeInk,line width=.7pt,dash pattern=on 3pt off 2pt},
+  branch/.style={draw=TreeInk,line width=.75pt},
+  side/.style={font=\small,text=TreeInk},
+  outcome/.style={font=\small,align=center,text=TreeInk,inner sep=2pt}
+}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage[expansion=false]{microtype}
+\hypersetup{
+ pdftitle={Monotone decision trees and the average cost of subcube partitions},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Distributional query complexity of monotone Boolean functions},
+ pdfkeywords={Decision trees, subcube partitions, product measures, distributional complexity}}
+\setlength{\textwidth}{34pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\scost}{\operatorname{sc}}
+\newcommand{\bias}{\pi_p}
+\newcommand{\pen}{\mathcal V}
+\newcommand{\term}{\mathcal T}
+\title[Monotone decision trees and subcube partitions]{Monotone decision trees and the\\ average cost of subcube partitions}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q17, 68Q25, 06E30, 60C05}
+\keywords{Monotone Boolean functions, decision trees, subcube partitions,
+distributional query complexity, product measures}
+\begin{document}
+\begin{abstract}
+A decision tree partitions the Boolean cube into monochromatic
+subcubes. Can an arbitrary such partition prescribe fewer bits on
+average than an optimal tree reads, even for an increasing function?
+We show that the two minima can differ, settling Question~2.1
+of K\"ohler-Schindler and Steif. On six independent bits of common
+mean $p$, a single increasing function has an exact gap of
+$p^2(1-p)^2$ for every $0<p<1$. On fair inputs the two optima are
+$33/8$ for partitions and $67/16$ for trees.
+
+We amplify this difference to a polynomial factor. On infinitely
+many dimensions $n$ there is a balanced increasing function for
+which even a randomized algorithm with average uniform error at
+most $1/3$ needs $\Omega(n^{1/36000})$ times the mean cost of
+an exact monochromatic partition. A balanced increasing function
+between levels of the construction makes the expected absolute
+bias at a specified stopping time small. A separate cost argument
+accounts for algorithms that switch between unfinished computations. The large construction is existential.
+\end{abstract}
+\maketitle
+
+\section{The two costs}
+
+Imagine that an input is a row of switches whose values are hidden.
+A tree tells us which switch to inspect next. A partition
+puts a card on each input. The card names positions and their
+values, enough to determine the answer. The same card must serve
+\emph{every} input consistent with it. The price of the partition
+is the average number of positions on the card. Finding the
+right card by a sequence of tests is a separate task.
+
+For example, in our six-bit function the two ones at positions
+$5,6$ give a no when all other bits are zero. In an optimal
+partition this input can share its card with another input.
+A tree starting by reading $1,2$ must treat it differently.
+The two initial zeros have already ruled out all the larger no
+inputs containing both $5$ and $6$. Its leaf can no longer extend up to a three-element no input.
+We use that loss to prove the lower bound.
+
+\subsection{Definitions}
+
+A word in $\bits^n$ is identified with its set of one positions.
+Write $[A,B]$ for the subcube of all sets $x$ with
+$A\subseteq x\subseteq B$. It prescribes the ones in $A$ and
+the zeros outside $B$. Its \emph{codimension} is $n-|B|+|A|$.
+A function is \emph{increasing}, or monotone, if inclusion of
+sets implies the same weak order of values. Under $\bias$ the
+bits are independent, each one with probability $p$.
+A balanced function has mean $1/2$ on uniform inputs.
+
+For a Boolean function $f$ we use the notation of
+K\"ohler-Schindler and Steif~\cite[Section~2]{ks}.
+\begin{itemize}
+\item $a(f,\bias)$ is the minimum expected number of bit
+queries of an exact decision tree for $f$.
+\item $\scost(f,\bias)$ is the minimum expected codimension of
+the cell containing the input in a partition into subcubes on
+each of which $f$ is constant.
+\end{itemize}
+Repeated queries on a path can be suppressed. The leaf cells of
+such a tree form a partition whose codimensions are precisely
+the corresponding path lengths. Thus $\scost\le a$. The question
+is whether equality must hold for increasing functions.
+
+\begin{theorem}\label{th:small}
+There is a balanced increasing function $g$ on six bits such that
+for every $0<p<1$, writing $z=p(1-p)$,
+\begin{align}
+        \scost(g,\bias)&=3+3z+6z^2,\label{eq:smallpart}\\
+             a(g,\bias)&=3+3z+7z^2.\label{eq:smalltree}
+\end{align}
+\end{theorem}
+
+In particular this answers Question~2.1 of~\cite{ks}. At
+$p=1/2$ the excess is just $1/16$ of a bit. Our second
+result shows that the ratio can grow without bound under
+the same uniform distribution.
+
+\begin{theorem}\label{th:large}
+For infinitely many $n$ there is a balanced increasing Boolean
+function $F$ on $n$ bits such that every randomized bit-query
+algorithm of error at most $1/3$ on a uniform input satisfies
+\begin{equation}\label{eq:ratio}
+        \E[\text{number of queries}]
+            \ \ge\ \frac{79}{399}\, n^{1/36000}
+                          \scost(F,\pi_{1/2}).
+\end{equation}
+Both the error and the cost are averaged over the input and the
+algorithm's randomness. The same lower bound applies to the
+binary logarithm of the number of leaves of a deterministic tree
+with that uniform error.
+\end{theorem}
+
+The separation compares an \emph{exact} partition with a tree
+allowed substantial error. To obtain a smaller error one can
+simply retain the same lower bound. The tree lower bound concerns
+evaluation given the entire definition of $F$. It is independent
+of the effort needed to find such a tree.
+
+\subsection{Relation to other questions}
+
+K\"ohler-Schindler and Steif~\cite[Sections~5, 7 and 8]{ks}
+also discuss asymptotic separation and a possible iteration
+using parity to limit the value of partial information. We obtain
+a separation by a different iteration which preserves monotonicity.
+We need no conclusion about the value of their proposed example.
+The worst-case query and partition measures studied by Kothari,
+Racicot-Desloges and Santha~\cite{krs} also admit a separation.
+Here the partition cost is an average, and we require a query
+lower bound under the specific product law of fair bits. General
+composition questions for randomized queries and product
+distributions are studied in~\cite{sanyal}. Our argument needs
+a small enough loss in each round to retain part of the
+$1/16$-bit difference.
+
+For proper learning, a possible strategy is to replace a hidden
+tree by a partition and then turn that partition back into
+a tree. Theorem~\ref{th:large} limits what the \emph{average}
+codimension alone can guarantee about this step.
+Section~\ref{sec:learning} makes this statement precise. In
+particular the result gives no time lower bound in the
+monotone learning problem of Blanc et al.~\cite[Section~4]{blqt}.
+
+Throughout, $\log$ is binary, $\ln$ is natural and $\exp$ uses
+base $\mathrm e$.
+
+\section{A six-bit gap for every bias}\label{sec:six}
+
+Write $135$ for $\{1,3,5\}$ and similarly for other subsets.
+The no inputs of $g$ are all subsets of the following ten triples,
+which we call the \emph{facets}.
+\begin{equation}\label{eq:facets}
+      123,\ 124,\ 135,\ 146,\ 156,\ 236,\ 245,\ 256,\ 345,\ 346.
+\end{equation}
+The function is increasing by construction. Each pair occurs in
+exactly two facets, so all words of size at most two are no
+inputs. Each position occurs in five facets. No two facets are
+complements, so exactly one triple from each complementary
+pair is a facet. In particular $g(x^c)=1-g(x)$, and $g$ is
+balanced.
+
+\subsection{An optimal partition}
+
+Here is a partition of the no inputs. Each column of the table
+denotes the interval between its two entries.
+\begin{equation}\label{eq:cards}
+\begin{array}{c|cccccccccc}
+ \text{maximum}&123&124&135&146&156&236&245&256&345&346\\
+ \hline
+ \text{minimum}&\varnothing&4&5&6&56&36&25&26&45&34
+\end{array}
+\end{equation}
+The first interval contains the empty word and three singletons.
+The next three account for the other singletons. The pairs in
+the first four intervals are $12,13,23$, then $14,24$, then
+$15,35$, then $16,46$. The six remaining pairs are precisely
+the last six minima. Each interval contains just its own facet
+among the triples. This checks disjointness and coverage.
+For the yes inputs take the complementary intervals
+$[B^c,A^c]$ for each displayed $[A,B]$.
+
+Put $q=1-p$. Every no interval in the table prescribes three
+zeros and either zero, one or two ones. Its mass is $p^{|A|}q^3$.
+The cost contributed by the no cells is
+$q^3(3+12p+30p^2)$. Adding the same expression with $p,q$
+interchanged gives~\eqref{eq:smallpart}.
+
+To prove optimality assign the following price to each word.
+\begin{equation}\label{eq:price}
+        \rho(x)=
+      \begin{cases}
+         6+(|x|-3)/q,&g(x)=0,\\
+         6+(|x^c|-3)/p,&g(x)=1 .
+      \end{cases}
+\end{equation}
+On $[A,B]$ the conditional expectation of $|x|$ is
+$q|A|+p|B|$. Substitution and complementation show that the
+excess of the cell's codimension over its conditional mean price
+is
+\begin{equation}\label{eq:excess}
+       \begin{cases}
+             (3-|B|)/q,& \text{on a no cell},\\
+             (|A|-3)/p,& \text{on a yes cell}.
+       \end{cases}
+\end{equation}
+Both are nonnegative. Every cell in our partition has zero
+excess. Consequently the expected price is the optimal partition
+cost. The calculation even applies to nonnegative weights on
+monochromatic cells summing to one at every word. Such exact
+coverage makes the argument valid even when some individual
+prices are negative.
+
+\subsection{Why any tree pays more}
+
+Consider an exact tree without repeated tests. Both answers to its
+first question leave nonconstant functions. Follow two successive
+zeros, at positions $i,j$. Among the four remaining positions,
+exactly $10-5-5+2=2$ facets survive. Two different triples on
+four positions cover exactly five of the six pairs. Call the
+missing pair $A$. It is a no input, but no larger no input
+containing it avoids both $i,j$.
+
+The leaf reached by the full input $A$ must therefore have
+maximum exactly $A$. Its probability is at least $p^2q^4$,
+the mass of that single word. By \eqref{eq:excess} this leaf
+contributes at least $p^2q^3$ to the expected excess. The same
+argument with two initial ones, by complementation, gives at
+least $q^2p^3$. The second test on the two branches need not
+coincide. The leaves are different, so their combined contribution
+is at least $p^2q^2$.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,text=TreeInk]
+  \coordinate (a) at (0,0);
+  \coordinate (b) at (2.5,0);
+  \coordinate (c) at (1.25,1.45);
+  \coordinate (d) at (1.25,-1.45);
+  \fill[TreeTeal!13] (a)--(b)--(c)--cycle;
+  \fill[TreeInk!9] (a)--(b)--(d)--cycle;
+  \draw[draw=TreeTeal,line width=1.05pt] (a)--(c)--(b)--(d)--(a)--(b);
+  \draw[draw=TreeRust,line width=1.25pt,dashed] (c)--(d);
+  \node[test] at (a) {$3$};
+  \node[test] at (b) {$4$};
+  \node[test] at (c) {$5$};
+  \node[test] at (d) {$6$};
+  \node[anchor=west] at (3.45,1.28) {After $x_1=x_2=0$};
+  \draw[guess] (3.55,.49)--(4.23,.49);
+  \node[anchor=west] at (4.45,.49) {Pairs in $345$ or $346$};
+  \draw[TreeRust,line width=1.25pt,dashed] (3.55,-.16)--(4.23,-.16);
+  \node[anchor=west] at (4.45,-.16) {Missing pair $56$};
+  \node[anchor=west] at (3.45,-1.12) {Before the tests, $56$ could share};
+  \node[anchor=west] at (3.45,-1.59) {a cell with $156$ or $256$.};
+\end{tikzpicture}
+\caption{After two zeros, the shaded triangles show the only
+remaining three-element inputs with answer zero. The dashed
+pair $56$ has answer zero and belongs to neither. The partition
+in~\eqref{eq:cards} can leave the first bit free on this pair.}
+\label{fig:missing}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{th:small}, continued]
+Read $x_1$ and $x_2$ first. The remaining rules are short enough to write out in full.
+A product denotes conjunction.
+\[
+\begin{array}{c|l|l}
+   (x_1,x_2) &\text{remaining rule}&\text{order}\\ \hline
+   00 &x_5 x_6 (x_3\vee x_4)             &5,6,3,4\\
+   11 &x_5\vee x_6\vee x_3 x_4           &5,6,3,4\\
+   10 &x_6 x_3\vee x_3 x_4\vee x_4 x_5   &3,\ \text{then the remaining pair}\\
+   01 &x_5 x_3\vee x_3 x_4\vee x_4 x_6   &3,\ \text{then the remaining pair}
+\end{array}
+\]
+To check $00$, use the missing pair of Figure~\ref{fig:missing}.
+For $10$ the no pairs in the last four positions are $35,46,56$
+by~\eqref{eq:facets}. Their three complementary choices among
+the six pairs give the three terms shown. The other rows follow
+by duality. Stop at the first forced answer. In either mixed
+row, after reading position $3$ we have a two-bit AND or OR.
+Read the remaining pair in increasing order.
+
+In the two mixed rows, every yes leaf prescribes three ones
+and every no leaf three zeros. In the first row, failures at $5$
+or $6$ prescribe three zeros and successes require three ones.
+Only the no leaf with both $5,6$ high prescribes four zeros.
+It is the singleton $56$. The last exception is its dual,
+the singleton $1234$ on the $11$ branch. Their expected excess
+is exactly the sum in the lower bound.
+\end{proof}
+
+\subsection{Allowing the algorithm to make errors}
+
+For a Boolean function $f$ on a uniform cube, including a restricted
+cube, let
+\begin{equation}\label{eq:value}
+ \pen_\lambda(f)=\min_T\big(\E[\text{queries of }T]
+                      +\lambda\Pr[T\ne f]\big).
+\end{equation}
+One can either guess the majority label or ask a bit and proceed
+optimally on both sides. With $e(f)$ the smaller label probability,
+\begin{equation}\label{eq:bell}
+  \pen_\lambda(f)=\min\left\{\lambda e(f),\
+      \min_i\left(1+
+      \frac{\pen_\lambda(f_{i=0})+\pen_\lambda(f_{i=1})}{2}\right)\right\}.
+\end{equation}
+The inner minimum is omitted when no bit is free. Testing
+an irrelevant bit cannot improve the minimum, by retaining
+the better of its two subtrees.
+
+\begin{lemma}\label{lem:fee}
+For the six-bit function $\pen_{10}(g)=67/16$.
+\end{lemma}
+\begin{proof}
+We give the computation so the error allowance can be checked
+without a search. On at most three bits the needed values from
+\eqref{eq:bell}, unchanged by duality, are
+\[
+\begin{array}{c|ccccc}
+ \text{rule}&0&x&xy&xyz&x(y\vee z)\\ \hline
+ \pen_{10}&0&1&3/2&5/4&7/4 .
+\end{array}
+\]
+For $xyz$ the constant guess costs $10/8$. For $x(y\vee z)$
+the best first question is $x$, with cost $1+(3/2)/2$.
+
+After two equal answers, whichever distinct positions are
+chosen, we have $xy(z\vee w)$ or its dual. Indeed the two
+surviving facets share a pair, as in Figure~\ref{fig:missing}.
+After two unequal answers the no pairs form a path on the
+remaining four vertices. To see this, among the five facets
+containing the position set high, the other two positions
+form the edges of a simple 2-regular graph on five vertices.
+It is a five-cycle. Removing the position set low leaves a
+four-vertex path. Its complement is again a path. Thus the
+rule is the disjunction of the three edge conjunctions on a
+path. In particular these descriptions hold for a second
+test chosen in response to the first answer.
+
+The following entries include the first query in each column
+that uses a test.
+\[
+\begin{array}{c|ccc|c}
+   &\text{guess}&\text{query }x&\text{query }z&\text{minimum}\\ \hline
+   xy(z\vee w)&15/8&15/8&19/8&15/8\\
+   yx\vee xw\vee wz&5&5/2&11/4&5/2
+\end{array}
+\]
+Each row has just these two types of queries. For example,
+querying an internal vertex of the path leaves two-bit rules
+on both branches. Querying an endpoint leaves $x(y\vee z)$
+up to renaming or duality. After one answer the minority has
+mass $11/32$, since among the 32 words avoiding a fixed position
+there are $1+5+10+5=21$ no words. Thus the best one-pin value
+is $1+(15/8+5/2)/2=51/16$, below $110/32$.
+At the root the minimum of $5$ and $1+51/16$ is $67/16$.
+\end{proof}
+
+\section{Keeping one answer uncertain}\label{sec:middle}
+
+The two costs differ very little at six bits. Why not replace
+each bit by a fresh copy of the same gate and multiply the two
+costs? This works for the partition upper bound. For the query
+lower bound, a tree could start a block, get a hint about its
+value, and use that hint to decide which other block to try.
+We need to control what it gains from such partial information.
+
+Put a second increasing function $G$ between consecutive copies
+of the six-bit gate. We want a small \emph{average} bias at the stage when a block
+first has little uncertainty left, or at termination if this
+never happens. The relevant laws arise by observing parts of
+independent inner computations. Write
+\[
+ \mu_{\boldsymbol p}=\bigotimes_{i=1}^N\operatorname{Ber}(p_i),
+ \quad s(\boldsymbol p)=\sum_i p_i,\quad
+ u(\boldsymbol p)=\sum_i\min(p_i,1-p_i).
+\]
+The last sum counts, in expectation, how many answers we
+would miss by guessing the more likely value at each position.
+
+\begin{lemma}\label{lem:middle}
+Fix $0<\delta,\beta<1/4$. For all sufficiently large $N$ there
+is a balanced increasing function $G$ of $N$ bits with the
+following property. For every product law satisfying
+\begin{equation}\label{eq:product}
+    |s(\boldsymbol p)-N/2|\le N^{2/3},\qquad
+                  u(\boldsymbol p)\ge\delta N/2 ,
+\end{equation}
+one has
+\begin{equation}\label{eq:lowerG}
+                  \E_{\mu_{\boldsymbol p}} G\ge1/2-\beta .
+\end{equation}
+\end{lemma}
+
+Only a lower bound is asserted. A particular product law
+can already force a yes. For instance, in the construction
+below one can pin the positions of one conjunction high,
+leaving all other bits fair. This satisfies~\eqref{eq:product}
+for large $N$. Balance under the original law will turn the
+one-sided statement into a bound on expected absolute bias
+at a stopping time.
+
+\begin{proof}
+First round all parameters to multiples of $N^{-2}$. The sum
+of changes is at most $1/N$. Using one uniform number per
+position to generate both bits, the two words differ with
+probability at most $1/N$. It suffices, with $\theta=\beta/2$,
+to obtain a lower bound $1/2-\theta$ on all grid laws with
+\[
+      |s(\boldsymbol p)-N/2|\le 2N^{2/3},\qquad
+                   u(\boldsymbol p)\ge\delta N/4.
+\]
+There are at most $(N^2+1)^N$ laws to consider.
+
+\subsubsection*{The random formula}
+We use a version of Talagrand's random construction
+\cite{tal,lee}. Put
+\[
+   w=\ceil{N^{1/4}},\quad \lambda=-\ln(1/2+\theta/2),
+                 \quad L=\floor{\lambda 2^w}.
+\]
+Draw $L$ independent terms. A term is the conjunction of $w$
+bits, whose positions are drawn independently and uniformly
+with replacement. Let $D$ be the OR of the terms. We choose
+the width much smaller than $\sqrt N$ so typical fluctuations
+in weight change a term's acceptance probability by a vanishing
+relative amount.
+
+\subsubsection*{Keep a different set of terms for each estimate}
+Fix one grid law. Call a position interior if its parameter is
+in $[\rho,1-\rho]$, where $\rho=\delta/8$. At least $\delta N/4$
+positions are interior, since otherwise $u(\boldsymbol p)$
+would be less than $\rho N+\delta N/8$. For the analysis of
+this law keep only terms with distinct positions and at least
+$\rho\delta w/16$ interior positions. Discarded terms count as
+empty events. Put
+\[
+                    B=(1-\rho)^{\rho\delta w/16}.
+\]
+Each kept term has mass at most $B$ under this product law.
+Its expected mass, counting discards as zero, is at most
+\begin{equation}\label{eq:gain}
+          (s(\boldsymbol p)/N)^w\le 2\cdot 2^{-w}
+\end{equation}
+for all sufficiently large $N$. For distinct indices the mass
+is the product of their parameters. Extending the sum of these
+products over all index tuples gives the first inequality.
+In particular we have not used the product formula for the
+mass of a conjunction with repeated indices.
+
+Except for probability $o(1)$ a word drawn from this law has
+weight $N/2\pm3N^{2/3}$ and at least $\rho\delta N/8$ interior
+ones. Indeed the total weight has variance at most $N/4$,
+and the number of interior ones has mean at least
+$\rho\delta N/4$ and variance at most its mean. Apply Chebyshev's
+inequality to both. For a fixed such word $x$, the chance that
+all positions in a random term are ones is
+\[
+           (|x|/N)^w=(1+o(1))2^{-w}.
+\]
+Given this event, the positions are independent and uniform
+among its ones. The probability of a repetition is $O(w^2/N)$.
+The number of interior draws has mean at least $\rho\delta w/8$,
+so the probability of too few is $o(1)$, again by Chebyshev's
+inequality. All these bounds are uniform in the grid law.
+
+Let $Z$ be the mass covered by the kept terms. For a typical
+word, one term covers it and is kept with probability at least
+$(1-o(1))2^{-w}$. Independence of the terms and averaging over
+the word therefore give
+\begin{equation}\label{eq:meanZ}
+              \E Z\ge 1-\exp(-\lambda)-o(1)
+                       =1/2-\theta/2-o(1).
+\end{equation}
+
+\subsubsection*{Concentration simultaneous over the grid}
+Reveal the terms one at a time. Consider the martingale of
+conditional expectations of $Z$. Given earlier terms, its next
+increment has the form $X-\E[X\mid\text{past}]$. Here $X$ is
+the expected gain in covered mass from including the current
+term instead of omitting it, averaging over later terms. We
+have $0\le X\le B$ and its conditional mean is at most
+$2\cdot2^{-w}$ by~\eqref{eq:gain}. Hence each increment has
+absolute value at most $B$ and conditional variance at most
+$2B2^{-w}$. The sum of these bounds is at most $2B$.
+
+For clarity, if $0<t\le1/B$, apply $\exp(y)\le1+y+y^2$ for
+$|y|\le1$ to minus $t$ times each increment. Conditional
+expectation removes the linear term. Iteration and
+$1+y\le\exp(y)$ bound $\E\exp(t(\E Z-Z))$ by $\exp(2Bt^2)$.
+Taking $t=\theta/(16B)$ yields
+\begin{equation}\label{eq:mgf}
+     \Pr[Z\le\E Z-\theta/4]
+          \le \exp\big(-\theta^2/(128B)\big).
+\end{equation}
+Since $1/B$ grows exponentially in $w$, this tail absorbs the
+whole grid by a union bound. The original formula $D$ contains
+every retained term for each of these separate estimates.
+With probability $1-o(1)$ it satisfies all the required lower
+bounds simultaneously.
+
+\subsubsection*{Balance}
+On a uniform word of weight $k$, the chance over term draws
+that the unfiltered formula accepts is
+$1-(1-(k/N)^w)^L$. For $|k-N/2|\le3N^{2/3}$ this tends uniformly
+to $1-\exp(-\lambda)=1/2-\theta/2$. The expected uniform mass
+of $D$ thus tends to the same limit. By Markov's inequality
+the probability that this mass is at most $1/2$ is bounded
+below by a positive constant. Fix a realization with this
+property and with all the grid lower bounds. Change maximal
+zero words to ones, one at a time, until exactly half the cube
+is accepted. Each change preserves monotonicity and all lower
+bounds. The rounded comparison proves the assertion.
+\end{proof}
+
+\section{Amplifying the gap}\label{sec:amp}
+
+Use the six-bit gate $g$ of Theorem~\ref{th:small} and fix the
+following constants.
+\begin{equation}\label{eq:choice}
+  m=6,\quad a=\frac{67}{16},\quad d=\frac{33}{8},
+  \quad b=\frac{133}{32},\quad K=10,\quad C=\frac{K}{b}
+          =\frac{320}{133}.
+\end{equation}
+Thus $a-b=b-d=1/32$ and $2<C<3$. Choose small $\delta,\beta$
+and a large $N$ as in Lemma~\ref{lem:middle}. Exact choices will
+be given below. Fix \emph{one} function $G$ supplied by that lemma.
+
+Let $F_0$ be one bit. To form $F_{t+1}$, use $m$ disjoint blocks.
+Within each block evaluate $N$ fresh copies of $F_t$ and apply
+$G$ to their answers. Apply $g$ to the resulting $m$ bits.
+This gives an increasing function on $n=(mN)^{t+1}$ bits.
+Every intermediate output is balanced under fair inputs, and
+outputs on disjoint sets of inputs are independent. See
+Figure~\ref{fig:blocks}.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,text=TreeInk,font=\small,
+ gate/.style={draw=TreeInk,fill=TreeInk!5,rounded corners=1.5pt,
+              minimum width=1.22cm,minimum height=.57cm}]
+ \node[gate] (g) at (0,1.55) {$g$};
+ \foreach \i in {1,...,6} {
+   \node[gate] (g\i) at (1.65*\i-5.775,.18) {$G_{\i}$};
+   \draw[branch] (g\i.north)--(g.south);
+ }
+ \foreach \i/\x in {1/-1.5,2/.25,3/3.4} {
+   \node[gate,fill=TreeTeal!9] (f\i) at (\x,-1.41) {$F_t$};
+   \draw[guess] (f\i.north)--(g4.south);
+   \foreach \a in {-.35,0,.35}
+       \draw[branch] (f\i.south)--++(\a,-.4);
+ }
+ \node at (1.83,-1.41) {$\cdots$};
+ \node[anchor=east,align=right] at (-2.45,-1.39) {$N$ disjoint copies\\in each block};
+ \node[anchor=west] at (.94,1.55) {Six-bit rule};
+ \draw[TreeTeal,line width=.75pt] (-2.23,-2.18)--(-2.23,-2.33)--(4.14,-2.33)--(4.14,-2.18);
+ \node at (.95,-2.68) {Raw bits of block 4};
+\end{tikzpicture}
+\caption{One step of the construction. Only the fourth block
+is expanded. A decision tree may read any raw bit next, including
+one in a different block. A block is counted as active when the
+sum of its remaining error probabilities first falls to $\delta N$ or below.}
+\label{fig:blocks}
+\end{figure}
+
+\subsection{What an exact partition costs}
+
+We claim
+\begin{equation}\label{eq:partind}
+                   \scost(F_t,\pi_{1/2})\le (dN)^t.
+\end{equation}
+For an outer cell of~\eqref{eq:cards} or its complement,
+refine each prescribed position by using all $N$ inner partitions
+on that block. Include all combinations giving the prescribed
+value of $G$. Leave the other blocks free. Each product cell
+is a monochromatic subcube. The cells partition the cube since
+each input first identifies a unique outer cell, then a unique
+choice of inner cells on its prescribed blocks.
+
+There is a possible selection bias here. The cost of the inner
+cells might depend on the value they give to $G$. To see why the
+calculation still works, fix all outer bits except $j$. If one
+setting of $j$ is in a cell leaving $j$ free, that same cell
+contains the other setting. Otherwise both cells prescribe $j$.
+Thus the event that block $j$ must be refined depends only on
+the other blocks. When charged, its expected contribution is
+the unconditional $N$ times the mean cost of one inner partition.
+The expected number of charged blocks is $d$. Induction, starting
+from the two singletons of $F_0$, proves~\eqref{eq:partind}.
+
+\subsection{What a query algorithm costs}
+
+Write $B_t=(bN)^t$. Our main induction is
+\begin{equation}\label{eq:ind}
+                 \pen_{C B_t}(F_t)\ge B_t .
+\end{equation}
+In words, an algorithm can save queries by making errors, but
+each unit of error buys at most $C B_t$ queries. The choice
+$C<3$ will leave a positive lower bound at error $1/3$.
+
+For $t=0$ the minimum is $\min(1,C/2)=1$. Assume~\eqref{eq:ind}
+and consider any deterministic tree for $F_{t+1}$ of uniform
+error $\eps$ and mean depth $T$. We may assume that the tree
+never repeats a bit on a path. Put $\lambda=C B_t$.
+
+At any time the answers in the tree's transcript are pins on the
+raw input. For every inner copy record its mean $p_i$ on the
+remaining uniform face. When discussing one block we use local
+indices $1,\ldots,N$. Declare the block \emph{active} the first
+time
+\[
+                         \sum_{i=1}^N\min(p_i,1-p_i)\le\delta N .
+\]
+This is a device for the proof. The tree has no obligation to
+finish the block. In particular, it can switch blocks after
+every query. Let $A$ be the number of blocks that ever become
+active. The proof has two parts.
+\begin{enumerate}
+\item How many blocks must become active to give a reliable answer?
+\item How many raw queries are needed to activate that many blocks?
+\end{enumerate}
+For the first bound we give away some information. For the
+second we return to the ordinary transcript.
+
+\subsection{How many blocks must become active?}\label{sec:sign}
+
+In the analysis only, expose the true $G$ bit of each block at
+its activation. The algorithm ignores this extra information.
+For a fixed block $j$, stop just before exposing its $G$ bit,
+or at termination if it never becomes active. Let $q_j$ be the
+conditional probability of a one from that block given the
+stopped history, including earlier exposures on other blocks.
+
+Why does the product law in Lemma~\ref{lem:middle} apply?
+For a fixed history the queried positions and answers describe
+a subcube. The choices of queries and activation times are
+already determined by the preceding answers. Extra exposures
+impose conditions only inside their own blocks. No exposure
+has yet been made in block $j$. Therefore its inner answers,
+conditional on this history, are independent with parameters
+$p_1,\ldots,p_N$. Similarly, at termination all unexposed
+blocks remain conditionally independent of one another.
+
+A raw query can alter only one term of the activation sum, by
+at most $1/2$. Consequently at the stop we have
+$u(\boldsymbol p)\ge\delta N/2$ provided $\delta N\ge1$.
+The random quantity $s(\boldsymbol p)$ is the conditional mean
+of the original sum of the $N$ inner answers. Before the
+observations this sum is binomial with parameters $N,1/2$.
+Conditional expectation cannot increase variance, so
+\[
+        \Pr[|s(\boldsymbol p)-N/2|>N^{2/3}]
+                     \le \tfrac14 N^{-1/3}.
+\]
+It follows from~\eqref{eq:lowerG} that $q_j\ge1/2-\beta$
+except on a set of probability at most $\tfrac14 N^{-1/3}$.
+The stopped histories partition the input space and
+$\E q_j=1/2$ by balance. Thus
+\begin{equation}\label{eq:tau}
+         \E|q_j-1/2|=2\E(1/2-q_j)_+
+                    \le\tau,\qquad \tau=2\beta+N^{-1/3},
+\end{equation}
+where $x_+=\max(x,0)$. The expectation includes both kinds of stops.
+We have made no independence assertion conditional on activation.
+
+Track the value $\pen_K$ of the outer rule after pinning only
+the exposed signs. In this value, treat all remaining outer bits
+as independent fair bits. Initially it is $a$ by
+Lemma~\ref{lem:fee}. In fair conditional expectation, asking a
+specified outer bit drops this value by at most one
+by~\eqref{eq:bell}. The actual conditional chance of one when
+exposing bit $j$ is $q_j$. Both child values are in $[0,m]$
+because reading every bit is permitted. The expected drop given
+the history is therefore at most $1+m|q_j-1/2|$. Summing only
+over exposures and using~\eqref{eq:tau} gives an expected total
+drop at most $\E A+m^2\tau$.
+
+At termination, consider using the actual output as a constant
+guess for the remaining outer rule. Its error on fresh fair
+outer bits is at most its true conditional error plus
+$\sum_{j\,\text{unexposed}}|q_j-1/2|$. Couple each unexposed
+bit to a fair one, independently given the history. Thus the
+expected terminal value is at most $K(\eps+m\tau)$. We conclude
+\begin{equation}\label{eq:active}
+                   \E A\ge a-K\eps-(m^2+Km)\tau.
+\end{equation}
+
+\subsection{How expensive are the activations?}\label{sec:cost}
+
+Forget all extra exposures. On the ordinary transcript, charge
+each query of block $j$ up to and including its activation, or
+until the algorithm finishes if it stays inactive. Let $T_j$
+be the number charged. In that block maintain the sum $V_j$
+of the $N$ values $\pen_\lambda$ of the inner copies on their
+current faces. Freeze the sum at the same stop. Initially it is
+at least $NB_t$ by induction. At activation it is at most
+$\lambda\delta N$, since guessing is allowed on each copy.
+
+It would be unsafe to argue that an activated block costs as
+much as a randomly selected block. The algorithm may decide
+which ones to finish by watching its progress. We bound this
+effect directly. Pad the tree with idle steps up to the number
+of raw bits. Write $\Delta_s$ for the change in $V_j$ at step
+$s$, zero at uncharged steps, and $\mathcal F_{s-1}$ for the
+ordinary history just before the step. Define
+\[
+          M_j=\sum_s\big(\Delta_s-\E[\Delta_s\mid\mathcal F_{s-1}]\big).
+\]
+Whether the step is charged is known before its answer. At a
+charged test the conditional mean of the increment is at least
+$-1$ by~\eqref{eq:bell}. On activation this implies
+\begin{equation}\label{eq:costpoint}
+                    T_j\ge NB_t-\lambda\delta N+M_j .
+\end{equation}
+
+For a bound independent of the dimension of $F_t$, we claim
+\begin{equation}\label{eq:variance}
+                    \E M_j^2\le N\lambda^2+2\lambda\E T_j.
+\end{equation}
+Centered increments at distinct steps are orthogonal by
+conditional expectation. Their conditional variances are at
+most the conditional second moments of the original increments.
+Only one inner value changes at a charged step. If its previous
+value is $v\in[0,\lambda]$, then
+\[
+  \E[\Delta_s^2\mid\mathcal F_{s-1}]
+   \le \E[(v+\Delta_s)^2-v^2\mid\mathcal F_{s-1}]+2\lambda .
+\]
+This follows by expansion and the conditional mean bound.
+Sum the changes of squares separately for each inner copy,
+including the freezing rule. The final sum of squares is at
+most $N\lambda^2$. This proves~\eqref{eq:variance}. In
+particular, no factor involving the number of interleaved raw
+steps appears.
+
+Multiply~\eqref{eq:costpoint} by the activation indicator,
+use nonnegativity of $T_j$ off that event, and bound the last
+term by Cauchy--Schwarz. We get
+\begin{equation}\label{eq:costavg}
+ \E T_j\ge (NB_t-\lambda\delta N)\Pr[j\text{ activates}]
+                       -\sqrt{N\lambda^2+2\lambda\E T_j}.
+\end{equation}
+The bound allows the event and $M_j$ to be dependent.
+
+\subsection{Closing the induction}
+
+If $T\ge bNB_t$ we are done. Otherwise sum~\eqref{eq:costavg}
+using $\sum_j\E T_j\le T$, $\E A\le m$, \eqref{eq:active}
+and $\lambda=C B_t$. This gives
+\begin{equation}\label{eq:indloss}
+    \frac{T}{NB_t}\ \ge\ a-K\eps-\mathcal L,\qquad
+    \mathcal L=(m^2+Km)\tau+C\delta m+
+                         m\sqrt{(C^2+2Cb)/N}.
+\end{equation}
+Choose $\delta,\beta$ small, then $N$ sufficiently large that
+$\mathcal L\le a-b$. Since $Cb=K$, we obtain
+\[
+                     T+C B_{t+1}\eps\ge B_{t+1}.
+\]
+This is the induction step for~\eqref{eq:ind}. All parameters
+were chosen independently of $t$. The inequality is linear in
+mean cost and error, so it also holds after averaging over
+the random coins of a randomized algorithm.
+
+For $\eps\le1/3$ the mean cost is at least
+$(1-C/3)(bN)^t=(79/399)(bN)^t$. Dividing by~\eqref{eq:partind}
+and writing $n=(mN)^t$ gives a ratio at least
+\[
+            \frac{79}{399}\,n^\gamma,\qquad
+            \gamma=\frac{\ln(133/132)}{\ln(6N)}>0 .
+\]
+The next section gives an explicit lower bound on $\gamma$.
+
+\section{An explicit exponent}\label{sec:numbers}
+
+A reader interested only in a polynomial gap can skip the
+numerical estimates. We record them to make the size of the
+construction unambiguous. The constants favor easy verification
+over a large exponent.
+
+\begin{lemma}\label{lem:numeric}
+The parameters
+\[
+              N=2^{384},\qquad \delta=2^{-16},
+                   \qquad\beta=2^{-19}
+\]
+permit the middle function of Lemma~\ref{lem:middle} and give
+$\mathcal L<1/1000$ in~\eqref{eq:indloss}.
+\end{lemma}
+\begin{proof}
+In the grid proof take $\theta=2^{-20}$, $\rho=2^{-19}$ and
+$w=2^{96}$. Rounding loses at most $1/N$ in probability and
+in either sum of parameters. For any grid law under consideration
+the expected number of interior ones is at least $2^{-37}N$.
+On the typical words of that proof there are at least $2^{-38}N$
+such ones. The exceptional probability is less than $2^{-129}$,
+since the two Chebyshev bounds sum to at most
+$1/(4N^{1/3})+4/(2^{-37}N)$.
+
+For a typical word, $2|x|/N$ differs from one by at most
+$6N^{-1/3}$. Raising to the $w$th power changes one by less
+than $2^{-28}$ in absolute value. Use
+$1-wv\le(1-v)^w$ and $(1+v)^w\le\exp(wv)\le1+2wv$ at
+$v=6N^{-1/3}$. The same estimate proves~\eqref{eq:gain}.
+Conditional on drawing only ones, the expected number of
+interior draws is at least $2^{58}$. We require $2^{57}$ of
+them. The probability of too few plus the probability of
+a repeated index is at most
+\[
+                4/2^{58}+3w(w-1)/(2N)<2^{-55}.
+\]
+Thus one kept term covers each typical word with probability
+at least $(1-2^{-27})2^{-w}$.
+
+We spell out both sides of the comparison with $1-\exp(-\lambda)$.
+Using $2^{-w}\le2^{-100}$ and $0<\lambda<1$, the product of
+$L$ and the last success probability is at least
+$\lambda-2^{-26}$. Hence coverage by the kept union on a typical
+word has probability at least $1-\exp(-\lambda+2^{-26})$.
+For the unfiltered union the single-term probability is at most
+$v_0=(1+2^{-28})2^{-w}$ on a typical word. By
+$\ln(1-v_0)\ge-v_0/(1-v_0)$ and
+$Lv_0/(1-v_0)\le\lambda+2^{-26}$, its coverage probability
+is at most $1-\exp(-\lambda-2^{-26})$. The upper bound is
+needed only under uniform inputs. Including the exceptional words,
+the bound in~\eqref{eq:meanZ} holds with loss $2^{-24}$, and
+the mean fair mass of the unfiltered union is at most
+$1/2-\theta/2+2^{-24}$.
+
+Every kept term has mass at most
+$(1-\rho)^{2^{57}}\le\exp(-2^{38})$. Thus the magnitude of the
+negative exponent in~\eqref{eq:mgf} is at least
+$2^{-47}\exp(2^{38})>2^{396}$. The natural logarithm of the
+grid size is at most $769N<2^{394}$. The union bound loses
+less than $2^{-21}$, while Markov's inequality gives probability
+greater than $2^{-21}$ of fair mass at most $1/2$. The loss
+$2^{-24}$ and deviation $\theta/4$ together are less than
+$\theta/2$. The simultaneous lower estimates, balancing and
+rounding therefore work as claimed.
+
+Finally $\tau=2^{-18}+2^{-128}$. In~\eqref{eq:indloss} the
+square root is less than $2^{-188}$. Substitution gives
+$\mathcal L<1/1000$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:large}, continued]
+With the parameters of Lemma~\ref{lem:numeric} we have
+$\gamma>1/36000$. Indeed
+\[
+    \ln(133/132)>\frac{1}{133},\qquad
+    \ln(6N)<387\ln 2<387\cdot 0.694<\frac{36000}{133}.
+\]
+One can also check $133^{36000}>6\cdot2^{384}132^{36000}$
+directly by integer arithmetic. This proves the query bound. For a deterministic tree on a fair
+input, remove repeated tests. A path of length $l$ now has mass
+$2^{-l}$. Mean depth is therefore the entropy in bits of the
+leaf distribution, at most the binary logarithm of the original
+number of leaves. This gives the leaf assertion.
+\end{proof}
+
+\section{What this says about learning}\label{sec:learning}
+
+An $s$-leaf tree provides a partition of average codimension
+at most $\log s$ on uniform inputs. Now suppose
+we are given an arbitrary exact monochromatic subcube partition.
+Can we build a tree whose expected number of queries is at most
+a constant times the partition's average codimension? Our family
+shows this is impossible even if we may change the function on
+one third of the cube.
+
+For a more concrete formulation, set $D_t=(dN)^t$. For every
+fixed $0<\xi<1$, deleting the cells of codimension greater than
+$D_t/\xi$ from the exact partition leaves disjoint monochromatic
+subcubes covering at least $1-\xi$ of the inputs. This is
+Markov's inequality. At most $2^{D_t/\xi}$ cells remain,
+because each has mass at least $2^{-D_t/\xi}$. In contrast
+a tree of uniform error at most $1/3$ needs at least
+\[
+                  2^{(79/399)(133/132)^t D_t}
+\]
+leaves. For fixed $\xi$ this exceeds any fixed polynomial
+in the dimension and in $2^{D_t/\xi}$ for all large $t$.
+
+The list after deletion can leave inputs uncovered. The upper
+bound on the \emph{full} partition is on expected codimension.
+The original problem of Blanc et al.~\cite{blqt} assumes an
+actual $s$-leaf tree for the target. If the family above is
+given that promise, $s$ itself has to be very large. The
+argument supplies no barrier to a running time polynomial in
+that $s$. It explains a limitation of replacing the tree promise
+by information about a partition.
+
+\subsection{Verification and credit}
+
+The six-bit calculation has two independent checks. A Lean~4
+development proves monotonicity, the optimal partition cost and
+the optimal exact tree cost for every real $0<p<1$. It uses
+finite sets for words, intervals for cells and a recursive
+validity predicate for fresh trees. The expected cost of an exact tree is defined
+by the codimensions and product masses of its leaf intervals.
+For the uniform penalty-ten calculation it sums the query costs
+and ten times the minority counts at the leaves. It checks the
+optimum total of $268$ on the $64$ inputs. The passage from
+arbitrary exact algorithms to fresh trees is the elementary
+reduction in Section~1.
+
+A separate program computes the optimum partition at $p=1/2$,
+the tree optimum at nine rational biases, and the
+penalty-ten recurrence on all $729$ restrictions. An arithmetic
+check verifies the explicit parameters of Section~\ref{sec:numbers}.
+These computations do not instantiate the very large middle
+function. The probabilistic construction and the
+induction allowing interleaved algorithms are proved on paper.
+They are outside the formal verification.
+
+\par\medskip
+\begin{samepage}
+\noindent\textbf{Contributions.}
+Nazeeh Abdul-Hadi selected and directed the research on
+constructive monotone tree learning, including the requirements
+for verification and presentation. Codex found the six-bit
+example while testing a partition approach, developed the
+all-bias and amplification proofs, and prepared the formalization,
+computations and manuscript. An independent AI review checked
+the arguments and suggested the penalty-ten improvement to
+one-third error. There has been no human peer review.
+\end{samepage}
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{blqt}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan,
+\emph{Open problem: Properly learning decision trees in polynomial time?},
+Proc.\ Mach.\ Learn.\ Res.\ \textbf{178} (2022), 5619--5623.
+\href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{COLT}.
+
+\bibitem{ks}
+L.~K\"ohler-Schindler and J.~E.~Steif,
+\emph{A study of distributional complexity measures for Boolean
+functions}, \arx{2408.12995}.
+\href{https://research.chalmers.se/publication/551459/file/551459_Fulltext.pdf}{Authors' manuscript}.
+
+\bibitem{krs}
+R.~Kothari, D.~Racicot-Desloges and M.~Santha,
+\emph{Separating decision tree complexity from subcube partition
+complexity}, APPROX/RANDOM 2015, LIPIcs \textbf{40} (2015),
+915--930. \doi{10.4230/LIPIcs.APPROX-RANDOM.2015.915}.
+
+\bibitem{lee}
+H.~K.~Lee, \emph{Learning Talagrand DNF formulas},
+COLT 2010, 310--311.
+\href{https://www.learningtheory.org/colt2010/papers/OpenProblemLee.pdf}{Open problem}.
+
+\bibitem{sanyal}
+S.~Sanyal, \emph{Randomized query composition and product
+distributions}, STACS 2024, LIPIcs \textbf{289} (2024), article~56.
+\doi{10.4230/LIPIcs.STACS.2024.56}.
+
+\bibitem{tal}
+M.~Talagrand, \emph{How much are increasing sets positively
+correlated?}, Combinatorica \textbf{16} (1996), 243--258.
+\doi{10.1007/BF01844850}.
+
+\end{thebibliography}
+\end{document}

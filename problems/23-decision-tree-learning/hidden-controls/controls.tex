@@ -1,0 +1,1831 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+% All figures are drawn within the document.
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage{tikz}
+\definecolor{TreeInk}{RGB}{25,54,70}
+\definecolor{TreeTeal}{RGB}{0,91,94}
+\definecolor{TreeRust}{RGB}{133,55,21}
+\tikzset{
+  test/.style={circle,draw=TreeInk,line width=.7pt,minimum size=18pt,
+    inner sep=1pt,fill=white,text=TreeInk},
+  answer/.style={rectangle,draw=TreeInk,minimum width=15pt,minimum height=14pt,
+    inner sep=1pt,fill=TreeInk!6,text=TreeInk},
+  bit/.style={fill=white,inner sep=1.3pt,font=\small},
+  guess/.style={draw=TreeTeal,line width=1.1pt},
+  miss/.style={draw=TreeInk,line width=.7pt,dash pattern=on 3pt off 2pt},
+  branch/.style={draw=TreeInk,line width=.75pt},
+  side/.style={font=\small,text=TreeInk},
+  outcome/.style={font=\small,align=center,text=TreeInk,inner sep=2pt}
+}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage[expansion=false]{microtype}
+\hypersetup{
+ pdftitle={Learning monotone decision trees with hidden controls},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Proper learning under the uniform distribution},
+ pdfkeywords={Decision trees, hidden controls, influence, monotone Boolean functions, proper learning}}
+\setlength{\textwidth}{34pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\tr}{\mathbf{1}}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\rel}{\operatorname{rel}}
+\newcommand{\Mass}{\operatorname{mass}}
+\newcommand{\J}{\mathcal J}
+\title[Decision trees with hidden controls]{Learning monotone decision trees\\with hidden controls}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 68Q17, 06E30}
+\keywords{Proper learning, decision trees, uniform examples,
+monotone Boolean functions, influence, certificates}
+\begin{document}
+\begin{abstract}
+A few hidden tests can decide which of many rules applies to a
+Boolean input. We give an algorithm that learns an approximate
+ordinary decision tree from uniform examples.
+The function must be increasing. After the hidden tests are fixed,
+on every remaining face some assignment to at most $w$ bits must
+force one of the two answers. Different faces may use different
+bits and force different answers. For fixed $w$, with $k$ hidden
+control bits the running time is $2^{O_w(k)}\poly_w(n,1/\eps)$.
+The same guarantee holds for overlapping conjunctions, disjunctions
+and weighted thresholds with a specified total cost of at most~$k$.
+No control names or influence gaps are given.
+The key estimate concerns a rare answer of probability $e$.
+Either one bit has influence at least $c_w e$, or the controls
+have total influence at least $c_w e\log(1/e)$, for a constant
+$c_w>0$.
+We prove this by comparing several independent rows, counting
+how often two of them must change in the same column.
+For single-bit controls and an $s$-leaf target we also give a
+deterministic learner with fixed membership queries.
+A separate membership algorithm uses the frequency of short
+certificates on each face. Polynomial time for general monotone
+targets with small trees remains open.
+\end{abstract}
+\maketitle
+
+\section{Which tests matter?}\label{sec:intro}
+
+Place one switch on each edge of a cube. A corner lights up when
+its three switches are on. The answer is yes if at least two
+corners light up. Figure~\ref{fig:cube} gives two ways this can
+happen. Every switch has exactly the same chance of changing the
+answer. Knowing these chances does not tell us which three
+switches meet at a corner.
+
+Now hide the cube. We are given examples consisting of twelve
+bits and one yes or no answer. We want an explicit decision tree
+that reads the bits one at a time. We may never learn which
+switches were next to one another. Even so, switching any one
+of them off rules out two corners at once. The algorithm in
+this paper uses the possibility of that kind of progress without
+having to recognize it when it occurs.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \k/\lo/\hi/\how in {0/0/1/5,1/0/7/6} {
+ \begin{scope}[xshift=\k*5.7cm]
+  \foreach \v/\xx/\yy in {0/0/0,1/2.2/0,2/0/1.85,3/2.2/1.85,
+                         4/0.88/.77,5/3.08/.77,6/.88/2.62,7/3.08/2.62}
+    \coordinate (v\v) at (\xx,\yy);
+  \foreach \i/\j in {0/1,0/2,0/4,1/3,1/5,2/3,2/6,3/7,4/5,4/6,5/7,6/7} {
+    \pgfmathtruncatemacro{\live}{(\i==\lo)||(\i==\hi)||(\j==\lo)||(\j==\hi)}
+    \ifnum\live=0
+     \draw[draw=TreeInk!70,line width=.75pt,dash pattern=on 2.5pt off 2pt]
+        (v\i) -- (v\j);
+    \else
+     \draw[draw=TreeTeal,line width=1.7pt] (v\i) -- (v\j);
+    \fi
+  }
+  \foreach \v in {0,...,7} {
+    \pgfmathtruncatemacro{\on}{(\v==\lo)||(\v==\hi)}
+    \ifnum\on=1
+     \filldraw[fill=TreeTeal,draw=TreeInk] (v\v) circle (3.7pt);
+    \else
+     \filldraw[fill=white,draw=TreeInk,line width=.8pt] (v\v) circle (2.7pt);
+    \fi
+  }
+  \node[side] at (1.54,-.49) {\ifnum\k=0 Adjacent\else Opposite\fi\
+                  corners, \how\ switches on};
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{Solid edges are on. Each filled corner needs all three
+incident edges. The two corners share a switch on the left.
+On the right they share none. In either drawing, turning off
+any solid edge changes the answer to no.}
+\label{fig:cube}
+\end{figure}
+
+\subsection{The learning question}
+
+For a Boolean function $f$ on $\bits^n$, the learner must write
+a tree $T$ satisfying
+\begin{equation}\label{eq:objective}
+                  \Pr[T(U)\ne f(U)]\le \eps ,
+                    \qquad U\text{ uniform on }\bits^n .
+\end{equation}
+An internal node tests a single bit. A leaf gives a constant answer.
+Copies of a subtree are paid for separately. An \emph{increasing}
+function can only change from zero to one when an input bit is
+raised. A membership query gives $f(x)$ on a word of our choice.
+A uniform example gives an independent pair $(U,f(U))$.
+
+Blanc, Lange, Qiao and Tan~\cite[Section~4]{problem} ask for
+a polynomial-time proper learner for increasing functions known
+to have trees of at most $s$ leaves. The variables in the time
+bound are $n,s,1/\eps$. Membership queries are allowed. They also
+ask about uniform examples alone. We allow success probability
+at least $2/3$ and a larger output tree. The output function need
+not itself be increasing. Our main result uses only examples and
+does not require a leaf bound. For the problem with a leaf bound
+it gives polynomial time under an additional structural condition.
+
+\subsection{What the learner may assume}
+
+A \emph{face} is obtained by fixing some bits, possibly none.
+A \emph{certificate} is a choice of bits and values forcing the
+answer, whatever the other bits are. We count the prescribed
+bits. A constant has a certificate of length zero. In an
+increasing function a certificate for yes can drop any zero
+pins, and a certificate for no can drop any one pins.
+
+\begin{definition}\label{def:short}
+A function has the \emph{short certificate property} at width
+$w$ if on every face there is a certificate of length at most
+$w$ in the free bits. Either answer may be forced.
+\end{definition}
+
+One short certificate somewhere in each face suffices. For
+instance, consider an AND of a thousand disjoint two-bit ORs.
+A yes requires at least a thousand ones. Setting just the two
+bits of one pair low forces a no. On every nonconstant face
+some clause still needs a one and has at most two free bits.
+Thus width two works. A disjunction of conjunctions of at most
+$w$ literals (a width-$w$ DNF) and its dual, a width-$w$ CNF,
+both satisfy Definition~\ref{def:short}. So does a function
+for which every face admits an exact tree of mean depth at most
+$w$ under its own uniform law. Such a tree has a leaf at depth
+at most $w$.
+
+Write the input as $(x,y)$, with raw control positions $C$ in $x$
+and the other, data positions $J$ in $y$. The split is hidden.
+First consider $k$ raw bits in $C$. Knowing $x$ would let us work
+on just one \emph{section} $h_x(y)=f(x,y)$. We require the short
+certificate property of each section. There need be no agreement
+between their certificates, orders of tests, or sets of relevant
+data bits.
+
+\begin{theorem}[Hidden bits]\label{th:bits}
+Fix $w\ge1$. Suppose $f$ is increasing, $|C|\le k$, and each
+$h_x$ has the short certificate property at width $w$. Given
+$n,k,\eps$ and uniform examples, a learner returns a tree satisfying
+\eqref{eq:objective} with probability at least $3/4$.
+Its depth, number of examples and total running time are respectively
+\begin{align}
+  &O_w(k+\log(2/\eps)),\label{eq:depth}\\
+  &2^{O_w(k)}(2/\eps)^{O_w(1)}\log(2n),\label{eq:sample}\\
+  &2^{O_w(k)}(2n/\eps)^{O_w(1)}.\label{eq:time}
+\end{align}
+If an upper bound $s$ on the number of leaves of some exact
+tree for $f$ is supplied, a deterministic algorithm uses membership
+queries fixed in advance. It has the same depth bound and total
+time $2^{O_w(k)}(2ns/\eps)^{O_w(1)}$.
+\end{theorem}
+
+In particular $k=O(\log(2ns/\eps))$ suffices for polynomial time,
+with the accuracy allowed to vary. The learner is never given $C$.
+
+\subsection{Tests that share bits}
+
+A control may itself be a test on many bits. A face
+\emph{decides} a test when its value is constant on the face.
+We require only that \emph{every face deciding all the controls}
+have a certificate for the restricted $f$ of length at most $w$ in its remaining
+bits. This condition then holds on its subfaces as well. We allow
+the following kinds of tests.
+\begin{enumerate}
+\item A \emph{weighted threshold} reads distinct literals
+$z_i\in\{x_i,1-x_i\}$, one per position in its support. With
+positive integer weights and $1\le t\le\sum_i a_i$, it returns
+\[
+    \tr\Big\{\sum_i a_i z_i\ge t\Big\}.
+    \qquad\text{Its cost is}\qquad
+    \min\Big(t,1+\sum_i a_i-t\Big).
+\]
+Here $t$ is an integer. Several thresholds may use the same
+positions, even with opposite signs. A conjunction or disjunction
+of arbitrarily many literals costs one.
+\item A \emph{chain} tests distinct bits in order. One answer
+to each test ends the chain with a specified bit as output.
+The other continues, with a default value at the end. We allow
+increasing chains on sets disjoint from all other controls.
+The target may use the bits of each such chain only through
+the chain's output. A nonconstant chain costs one.
+\end{enumerate}
+A constant costs zero. Costs are summed. Thresholds have no exclusivity
+requirement. A bit used by a threshold may still play a role
+in the function after the threshold is decided. For instance,
+one way to meet the condition is to let the vector of test
+results select a width-$w$ DNF or CNF on \emph{all} the raw
+bits outside the chain blocks. Each selected formula may reuse
+any bits of the thresholds.
+
+\begin{theorem}[Hidden tests]\label{th:controls}
+Suppose $f$ is increasing and admits controls of total cost at
+most $k$ as above, with certificates of length at most $w$ on
+the faces deciding all the controls. The uniform-example conclusion of
+Theorem~\ref{th:bits} holds. With $w$ supplied, depth and total
+time can be bounded by
+\[
+   O\big(k+2^{O(w)}\log(2/\eps)\big),
+   \qquad n^{O(1)} 2^{O(wk)+2^{O(w)}\log(2/\eps)} .
+\]
+\end{theorem}
+
+A version for growing parameters is useful. Suppose the promise
+on the faces deciding all controls is instead a bound $M$ on
+the minimum uniform \emph{mean} depth of an exact tree on
+each such face. We will obtain total time
+\begin{equation}\label{eq:mean-rate}
+       n^{O(1)}2^{O(k\log(2M)+M^{10}\log(2/\eps))}.
+\end{equation}
+Take $M\ge1$ integral. The logarithmic dependence on $M$ in
+the coefficient of $k$ uses a second application of the mean
+bound on specially chosen faces. We give a second rate in
+Section~\ref{sec:hybrid}.
+
+No representation, tree, order of tests, margins between
+influences or names of variables in a control are supplied.
+The example bounds also hold when complementing an unknown
+set of coordinates puts the target in the class. Such functions
+are called \emph{unate}. We explain how to deal with unknown
+signs in Section~\ref{sec:observations}. Throughout $n\ge1$,
+$0<\eps<1$. The time to read and normalize the parameter
+encodings is charged separately. Round the requested tolerance
+$\eps$ down to $2^{-\ceil{\log(1/\eps)}}$ before forming
+any budget. This changes $1/\eps$ by a factor of less than two.
+Logarithms are binary unless we write $\ln$.
+
+\subsection{Another way to use membership queries}
+
+A different promise concerns how \emph{often} a short certificate
+is available. Suppose that on each face at least an $\alpha$
+fraction of its words admit a certificate of length at most $u$.
+We give a direct learner in Theorem~\ref{th:thin}. On an
+increasing $s$-leaf target its running time is polynomial when
+\[
+        \frac{u^2\log(2u)}{\alpha}\log(2/\eps)
+                       = O(\log(2ns/\eps)).
+\]
+For fixed accuracy and a fixed positive fraction $\alpha$,
+this permits
+\[
+              u=O\!\left(\sqrt{\frac{\log(2ns)}
+                                     {\log\log(4ns)}}\right).
+\]
+The learner obtains certificates by randomly deleting bits
+and asking whether the answer stays the same.
+
+\subsection{Proof idea}
+
+The \emph{influence} $I_i(g)$ is the probability that flipping
+bit $i$ changes a Boolean function $g$ under the uniform law.
+Think of the less likely answer as yes and write $e$ for its
+probability. The first possibility is that one bit has influence
+at least a fixed fraction of $e$. Splitting there reduces the
+average square root of the minority probability by a fixed factor.
+
+The second possibility is that the controls account for a fixed
+fraction of the total influence. Then a random test, drawn in
+proportion to influence, has a good chance to lower the hidden
+cost on at least one answer. We try that answer with a smaller
+allowance and a time limit. If the attempt succeeds, even for
+the wrong reason, we keep its entire subtree. The untried side
+can use the old allowance. This pays for all unsuccessful trials
+as well as writing the output.
+
+The main point is why one of these possibilities must occur.
+A bound proportional to $e$ on the total control influence
+would lose a factor $\log(1/e)$ in the trial probability.
+Paying for that loss $k$ times can exceed every polynomial in
+$s$ and $1/\eps$. Theorem~\ref{th:main} obtains the missing
+logarithm. Its proof uses a table of inputs conditioned on yes.
+The learner never needs to generate this table.
+
+\subsection{Relation to earlier searches}
+
+The practice of trying a cheaper child first comes from
+Ehrenfeucht and Haussler~\cite{eh}. Our accounting for the
+number of such trials on a random path uses the rank tail
+argument of Feldman, Kothari and Vondr\'ak~\cite[Theorem~15]{fkv}.
+Blanc et al.~\cite{blqt} restrict the search to influential tests
+after pruning. The results of~\cite{top} study how choosing
+between tests affects top-down construction. We use a probability
+of progress on \emph{one} branch and give an explicit clock for
+failed attempts. We do not claim a bound on the performance of
+always picking a most influential bit.
+
+The group search in~\cite[Section~5]{pieces} can try initial
+segments of a ranking, assuming that the true groups are separated
+by gaps in influence. In Section~\ref{sec:det} a group may contain
+many irrelevant positions. The proof only needs a sufficient
+\emph{fraction} of raw controls in one prefix. The weighted
+hitting sets in~\cite{histories} can treat nested formulas with
+read-once controls and restrictions on the surviving inputs.
+The methods in~\cite{three} handle bounded-width gates elsewhere
+in a hierarchy and signed expansions. Here the controls may
+overlap and different sections can depend on all the same data
+bits. We make no claim that the new assumptions subsume all
+these earlier classes.
+
+For comparison, a tree has rank at most $r$ if one can predict a
+branch at every node so that on each path at most $r$ predictions
+are wrong. The rank bound is preserved by restriction, and
+following wrong predictions finds a leaf within $r$ steps.
+Thus bounded rank suffices for the short certificate property.
+It is quite possible to have the latter with unbounded rank.
+For the AND of $a$ disjoint two-bit ORs the rank is at least $a$.
+Indeed after either answer to the first test we can complete
+that pair and leave $a-1$ untouched pairs. Induct on $a$ and
+take the branch with the wrong prediction.
+
+\section{When several rows must change in the same column}
+\label{sec:pack}
+
+This section concerns a single data section. For a word $y$ we
+identify its support with the set of its one positions. Let $h$
+be increasing on a set $J$ of positions. Write $v$ for its
+uniform probability of yes.
+
+\begin{lemma}[Disjoint requirements]\label{lem:pack}
+Suppose $h$ has the short certificate property at width $w$.
+For every integer $t\ge0$ satisfying $0<v<2^{-wt}$ there are $t$
+pairwise disjoint nonempty sets $S_1,\ldots,S_t$, each of size
+at most $w$, such that every yes word meets every set.
+\end{lemma}
+\begin{proof}
+Any yes word has more than $wt$ ones. Otherwise the words
+containing those ones alone have mass at least $2^{-wt}$, and
+all are yes words.
+
+Suppose we have already obtained $j<t$ sets. Pin every bit in
+their union \emph{high}. This keeps at least one yes word.
+A certificate of length at most $w$ in the remaining bits
+cannot force yes. Taking its specified ones and the earlier pins,
+and setting everything else low, would give a yes word with at
+most $w(j+1)$ ones. Hence a short certificate forces no. Drop
+any one pins from it. Its zero positions constitute a nonempty
+new set, disjoint from all earlier ones. They still force no
+when the earlier high pins are released, by monotonicity.
+This construction can be repeated $t$ times.
+\end{proof}
+
+Call an $m$-row array $Z$ of data bits the \emph{starting array}.
+We may change zeros to ones to make a second array $Y$. We call
+a column \emph{repeated} if two or more different rows change
+there. The number of such columns is $R(Z,Y)$. A row is
+\emph{blank on $S$} when it starts with zeros throughout $S$.
+For any of the sets in Lemma~\ref{lem:pack}, each blank row
+needs a change inside the set to become a yes word. If more than
+$w$ rows are blank there, some column in that set must be repeated.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=.63cm,y=.6cm,font=\small,text=TreeInk]
+ \foreach \dx/\name in {0/Starting rows,10/One possible repair} {
+  \begin{scope}[xshift=\dx*.63cm]
+    \node[font=\small\bfseries] at (3,1.25) {\name};
+    \foreach \i in {0,1,2} {
+      \draw[line width=.8pt,draw=TreeInk] (2*\i+.08,0) rectangle (2*\i+1.92,-4);
+      \node at (2*\i+1,.46) {$S_{\the\numexpr\i+1\relax}$};
+    }
+  \end{scope}
+ }
+ \foreach \r/\before/\after in {1/{0,0,0,1,0,0}/{1,0,0,1,1,0},
+   2/{0,0,1,0,0,0}/{1,0,1,0,0,1},3/{0,0,0,0,0,1}/{0,1,0,1,0,1},
+   4/{0,1,0,0,0,0}/{0,1,1,0,1,0}} {
+  \node at (-.52,.5-\r) {$\r$};
+  \foreach \j in {1,...,6} {
+    \pgfmathtruncatemacro{\a}{{\before}[\j-1]}
+    \pgfmathtruncatemacro{\b}{{\after}[\j-1]}
+    \node at (\j-.5,.5-\r) {\a};
+    \ifnum\a=\b
+     \node at (\j+9.5,.5-\r) {\b};
+    \else
+     \node[text=white,fill=TreeTeal,circle,inner sep=1.5pt] at (\j+9.5,.5-\r) {\b};
+    \fi
+  }
+ }
+ \draw[->,draw=TreeInk,line width=.9pt] (6.55,-2)--(9.45,-2);
+ \node[font=\footnotesize] at (8,-1.6) {add ones};
+ \foreach \j in {1,5} {
+   \draw[line width=1.2pt,draw=TreeRust] (\j+9.22,-4.2)--(\j+9.78,-4.2);
+ }
+ \node at (13,-4.83) {Two columns repeat};
+ \node at (3,-4.83) {Three, two and three blank rows};
+\end{tikzpicture}
+\caption{Each pair $S_i$ must contain a one in every row.
+Three rows are blank on the first pair and three on the last.
+Each of those pairs forces a repeated column. The added ones
+are circled. The bars below the array mark the two repetitions.}
+\label{fig:repairs}
+\end{figure}
+
+\begin{theorem}[Counting starting arrays]\label{th:array}
+Under the hypotheses of Lemma~\ref{lem:pack}, take
+$m\ge 2(w+1)2^w$ and any integer $b\ge0$. For a uniform
+starting array,
+\begin{equation}\label{eq:row}
+ \Pr_Z\!\left[\begin{array}{l}
+       \text{there exists an array $Y$ of yes words}\\
+       \text{with at most $b$ repeated columns}
+       \end{array}\right]
+        \ \le\ 2^b(3/4)^t .
+\end{equation}
+The bound also holds if changes from one to zero are allowed
+for free. Only changes from zero to one count towards a repetition.
+\end{theorem}
+
+\begin{proof}
+Fix the disjoint sets before seeing $Z$. For one set $S$ let
+$M_S$ be the event that more than $w$ rows are blank on $S$.
+Here is a short counting argument giving $\Pr(M_S)\ge1/2$.
+On any array outside $M_S$, choose one of its $m$ rows and clear
+that row on $S$, replacing the chosen entries by zeros. The
+result has at most $w+1$ blank rows there. To reconstruct the
+array and the chosen row we need just the name of one of these
+blank rows and the missing pattern on $S$. Consequently
+\[
+                  m\Pr(M_S^c)\le(w+1)2^{|S|}\le m/2 .
+\]
+The same count holds with all bits outside $S$ prescribed.
+
+Write $N$ for the number of events $M_{S_i}$ that occur. They
+are independent, since the starting array has independent fair
+bits and the sets are disjoint. Hence
+\[
+              \E_Z 2^{-N}
+       = \prod_{i=1}^t\left(1-\tfrac12\Pr(M_{S_i})\right)
+       \le (3/4)^t .
+\]
+Every possible repair to all yes words has $R(Z,Y)\ge N$.
+Indeed a repeated column is needed in each of the $N$ sets,
+and the columns so required are distinct. On the event in
+\eqref{eq:row} we must have $N\le b$. Multiplying the last
+expectation by $2^b$ proves the theorem.
+\end{proof}
+
+The existential quantifier is useful. A repair can inspect the
+whole table, use extra randomness and create dependencies between
+columns. We will only appeal to independence for the starting bits.
+
+\section{Finding influence without finding the controls}\label{sec:choice}
+
+Let $g(x,y)$ be increasing with the control positions $C$ and
+data positions $J$ of Section~\ref{sec:intro}. Use the uniform
+law on the free cube. We abbreviate $I_g(S)=\sum_{i\in S}I_i(g)$,
+and $I(g)=I_g(C)+I_g(J)$. Write $e$ for the smaller of the two
+label probabilities, assumed positive. We use the constants
+\begin{equation}\label{eq:constants}
+ A=4w2^w,\qquad m=8w2^w,\qquad
+ \eta=\frac{1}{16wm^2 A},\qquad
+ \zeta=\frac{1}{2048wm} .
+\end{equation}
+
+\begin{theorem}[Where the influence lies]\label{th:main}
+Suppose each section $h_x$ of $g$ has the short certificate
+property at width $w\ge1$. With $L=\ln(1/e)$ one has
+\begin{align}
+ I_g(J)&\le A e(1+L), \label{eq:data}\\
+ \max_i I_i(g)&\ge\eta e\qquad\text{or}\qquad
+ I_g(C)\ge\zeta e(1+L). \label{eq:either}
+\end{align}
+The same conclusions apply on each nonconstant restriction
+with the remaining coordinates and its own value of $e$.
+\end{theorem}
+
+\begin{proof}
+Duality replaces $g(u)$ by $1-g(\mathbf1-u)$. It preserves
+all influences and the certificate assumption. We can therefore
+take yes to be the rarer answer, including either convention for
+a tie. The assumption passes to restrictions, so it suffices to
+argue on the current cube.
+
+\subsubsection*{The data positions}
+For any section $h$ of mean $v>0$, try the pins of one short
+certificate. Test all these bits. If the certificate is met,
+we know the answer. Otherwise repeat on the resulting face
+unless it is constant. Each attempt has conditional success
+probability at least $2^{-w}$. Thus if $D$ is the number of
+attempts, for $j\ge0$ we have
+\[
+         \Pr[D>j\mid h=1]
+         \le \min\{1,(1-2^{-w})^j/v\}.
+\]
+Summing this bound, first up to $j<\ceil{2^w\ln(1/v)}$ and
+then summing the geometric tail, gives
+$\E[D\mid h=1]\le\ceil{2^w\ln(1/v)}+2^w$. Every pivotal bit,
+meaning a bit whose flip changes this input's value, must have
+been read. A uniform word is both positive and pivotal at $i$
+with probability $I_i(h)/2$. It follows that
+\[
+         I(h)\le 2vw\E[D\mid h=1]
+               \le A v(1+\ln(1/v)).
+\]
+This bound extends by continuity to $v=0$. The right hand side
+is concave in $v$, so averaging over $x$ proves~\eqref{eq:data}.
+
+\subsubsection*{Moderate values of $L$}
+In any nonconstant section we have
+\begin{equation}\label{eq:shortinf}
+              \max_i I_i(h)\ge a\min(v,1-v),
+                    \qquad a=2^{-w}.
+\end{equation}
+Prescribe a short certificate one bit at a time. At the $j$th
+pin the change of the mean is bounded by $2^{j-2}\max_i I_i(h)$.
+Indeed it is at most half the current bit's influence, which
+can grow by at most $2^{j-1}$ upon conditioning on the earlier
+pins. The sum must cover a change of at least $\min(v,1-v)$.
+
+Whenever $I_g(C)<a e/4$, replace the controls one raw bit at
+a time by fresh independent fair bits. Each replacement changes
+the answer with probability half the corresponding influence.
+By the union bound and averaging over the replacement word,
+one fixed $h_x$ differs from $g$ on less than $a e/8$ of the
+whole cube. Its minority mass is at least $e/2$. Changing a
+function on mass $\beta$ changes any influence by at most
+$2\beta$, by looking at both ends of the edge. Thus
+\eqref{eq:shortinf} gives $\max_i I_i(g)\ge a e/4$.
+If $L\le256w$, this proves~\eqref{eq:either}, since
+$\eta\le a/4$ and $\zeta(1+L)\le a/4$ in this range.
+
+\subsubsection*{Coupling the data words}
+Suppose now that $L>256w$ and $\max_i I_i(g)<\eta e$. Let
+$\nu$ be the law of the data word conditioned on yes, averaging
+over the controls. Couple a fair data word $Z$ to a word $Y$
+of law $\nu$ with $Z\le Y$. To do so, use a fixed order and
+generate $Y$ one bit at a time. Given any prefix of positive
+probability, the chance $q$ that its next bit is one is at
+least $1/2$ by monotonicity. Use a fresh uniform number in
+$[0,1]$ and thresholds $1/2$ and $q$ for the two bits.
+For $i\in J$,
+\begin{equation}\label{eq:repair}
+          \Pr[Z_i=0,\ Y_i=1]=\Pr[Y_i=1]-\tfrac12
+                           =\frac{I_i(g)}{4e}.
+\end{equation}
+The two conditional means of $g$ given bit $i$ are
+$e\pm I_i(g)/2$, which gives the last equality.
+
+Make $m$ independent copies $(Z^j,Y^j)$ of this pair. The
+expected number $R$ of repeated columns satisfies
+\begin{align*}
+       \E R
+       &\le \binom m2\sum_{i\in J}
+                    \left(\frac{I_i(g)}{4e}\right)^2\\
+       &\le \frac{m^2}{32}\eta A(1+L)
+          \le \frac{L}{256w}.
+\end{align*}
+We used independence between rows in the first line and
+\eqref{eq:data} in the second. The event $B=\{R\le L/(64w)\}$
+has probability at least $1/2$ by Markov's inequality.
+
+\subsubsection*{One control word for every row}
+Independently of the array draw \emph{one} fair control word
+$X$. Let $E$ denote the event that $g(X,Y^j)=1$ for all $j$.
+We bound $\Pr(E\cap B)$ in two ways.
+
+For the lower bound put $a(y)=\Pr_X[g(X,y)=1]$, so that $\nu$
+has density $a(y)/e$ relative to uniform data. We first record
+\begin{equation}\label{eq:ent}
+       \E_\nu\ln(1/a(Y))\le \frac{\ln 2}{2e} I_g(C).
+\end{equation}
+To see this, fix $y$ with $a(y)>0$ and expose the control bits
+under their conditional law given $y$ and yes. At each step the
+conditional chance $q_i$ of one is at least $1/2$. The expected
+logarithm of the likelihood ratio of the exposed word to a
+fair one is $\ln(1/a(y))$. Adding the logarithms one bit at a
+time, with $0\ln 0=0$, gives
+\[
+ \ln(1/a(y))=\sum_{i\in C}\E\big[
+ q_i\ln(2q_i)+(1-q_i)\ln(2(1-q_i))\big].
+\]
+The expression inside the brackets is convex in $q_i$ and lies
+below its chord $2(\ln 2)(q_i-1/2)$ on $[1/2,1]$. After averaging
+over $y$ under $\nu$, the bias on control bit $i$ is $I_i(g)/(4e)$
+by the same marginal calculation as~\eqref{eq:repair}. This proves
+\eqref{eq:ent}. Values with $a(y)=0$ have zero $\nu$-mass.
+
+At a fixed array, the events defined by the repaired rows are
+increasing in the common independent word $X$. Harris'
+inequality~\cite{harris} gives joint probability at least
+$\prod_j a(Y^j)$. For this form of the inequality, two increasing
+functions have nonnegative covariance on one fair bit. Conditioning
+on one bit and inducting gives the result on a product of bits,
+and then one adds the events successively. With
+$V=\sum_j\ln(1/a(Y^j))$ we obtain
+\begin{equation}\label{eq:lower}
+ \Pr(E\cap B)\ge \E[\tr_B\exp(-V)]
+     \ge \tfrac12\exp(-2\E V)
+     \ge \tfrac12\exp\big(-m I_g(C)/e\big).
+\end{equation}
+The middle step uses Jensen's inequality conditional on $B$,
+$V\ge0$ and $\Pr(B)\ge1/2$. We did not require $B$ to be
+independent of the repaired words.
+
+For the upper bound, with probability at most $\sqrt e$ over
+$X$ the section has mean greater than $\sqrt e$. Fix any
+other control word $x$. A zero section cannot satisfy $E$.
+For any remaining section take
+\[
+             t=\floor{L/(4w)},\qquad b=\floor{L/(64w)}.
+\]
+We have $t\ge L/(8w)$, $b\le t/8$ and
+$v\le\sqrt e=\exp(-L/2)<2^{-wt}$. The starting array is still
+uniform at this fixed $x$. Theorem~\ref{th:array} therefore gives
+\begin{equation}\label{eq:upper}
+   \Pr(E\cap B\mid X=x)
+      \le 2^b(3/4)^t\le 2^{-t/4}
+      \le \exp\big(-L/(64w)\big).
+\end{equation}
+Here we used $(3/4)^8\le 2^{-3}$ and $\ln2\ge 1/2$.
+In particular we applied the counting bound to the joint event,
+without conditioning the starting bits on $B$.
+
+Averaging~\eqref{eq:upper} and adding the exceptional probability
+$\sqrt e$ bounds $\Pr(E\cap B)$ by $2\exp(-L/(64w))$. Comparing
+with~\eqref{eq:lower} yields
+\[
+       \frac{m I_g(C)}{e}\ \ge\ \frac{L}{64w}-\ln 4
+                 \ \ge\ \frac{L}{128w}.
+\]
+This implies the second alternative in~\eqref{eq:either}.
+\end{proof}
+
+\section{How the hidden cost may change}\label{sec:structure}
+
+The next condition isolates the part of the proof that depends
+on what a hidden control does. The learner needs no method to
+recognize any of the objects in this condition.
+
+\begin{definition}\label{def:budget}
+Assign to each face $F$ an integer $k_F$ between zero and $k$
+which cannot increase on a subface. Call a free bit
+\emph{useful} on $F$ if one of its answers makes this number
+strictly smaller. At every face, require some subset $C$ of its
+free bits with the following properties. Write $g=f|_F$.
+\begin{enumerate}
+\item On fixing the bits of $C$ in any way, the remaining data
+section has the short certificate property at width $w$.
+\item The useful bits in $C$ carry at least $I_g(C)/3$ in total
+influence.
+\end{enumerate}
+The set $C$ may change from one face to the next.
+In the \emph{mean depth version}, replace the first requirement
+by a bound $M$ on the mean depth of some exact tree on every
+restriction of each section.
+\end{definition}
+
+\begin{lemma}\label{lem:budget}
+The controls in Theorem~\ref{th:controls} satisfy
+Definition~\ref{def:budget}. This also holds with the mean
+depth promise in both places.
+\end{lemma}
+\begin{proof}
+On a face keep the restricted controls, discarding constants.
+Take $k_F$ to be their total cost and $C$ the union of their
+remaining supports. Fixing $C$ decides all controls, so every
+further restriction has the promised property.
+
+For a threshold the two entries in its cost are the amount of
+positive weight needed for yes and the amount of negative weight
+needed for no. Setting a literal true reduces the first by its
+weight and leaves the other unchanged. Setting it false does the
+reverse, with cost zero on reaching a constant. Thus restrictions
+never increase the cost. Every bit of a nonconstant threshold has
+some answer decreasing the cost, regardless of what the other
+thresholds do.
+
+A chain stays a chain or becomes constant. Remove redundant end
+tests and consider its first run of $l\ge1$ tests with the same
+stopping value. Each bit in this run can make the chain constant.
+By duality take that value to be zero. Monotonicity of the chain
+makes it the AND of these $l$ bits and a tail of mean $v\ge1/2$.
+Indeed the next stopping value is one, or the simplified tail is
+constant one. The first run contributes $2l2^{-l}v$ to the chain's
+influence. The tail contributes at most $2\cdot2^{-l}$, since a
+chain has expected reading cost at most two and every pivotal bit
+must be read. At least one third of the influence thus comes from
+bits in the first run.
+
+On the current face the chain's raw influences are all multiplied
+by the same factor when measured in $g$. The factor is the
+probability over the exterior that the two possible chain values
+give different answers. This uses both disjointness and the
+assumption that $f$ sees these bits only through the chain.
+Adding over chains and the union of the threshold supports gives
+the assertion.
+\end{proof}
+
+\subsection{Estimating many small influences}
+
+We want the dependence of the sample size on $n$ to be only
+logarithmic. Subtracting a small estimation error from every score
+could lose too much if we charged for every coordinate separately.
+For this step alone, imagine knowing the hidden witnesses.
+
+\begin{lemma}\label{lem:tail}
+Under the mean depth version of Definition~\ref{def:budget},
+on every face there is a fresh exact tree whose reading length
+$T$ on a uniform input satisfies, for every integer $l\ge1$,
+\begin{equation}\label{eq:tail}
+  \Pr[T>3(k+l)+2Ml]\le 2^{1-l}.
+\end{equation}
+Here \emph{fresh} means that no bit is tested twice on a path.
+The short certificate version permits $M=w2^w$.
+\end{lemma}
+
+\begin{proof}
+As long as $I_g(C)>0$, read some useful bit. Predict the branch
+opposite to one that decreases $k_F$. There are at most $k$
+wrong predictions on any path. The answers are fair conditional
+on the past. Padding after termination with independent fair
+predictions, the chance of performing at least $q$ such tests
+is at most $2^k(3/4)^q$. To see this, weight each wrong prediction
+by $1/2$ and each correct one by $1$. The expected product after
+$q$ trials is $(3/4)^q$, and on the event in question the product
+is at least $2^{-k}$. At $q=3(k+l)$ the bound is at most $2^{-l}$.
+
+When $I_g(C)=0$, the function is independent of $C$. It therefore
+has the section's hereditary mean depth bound. Run an exact tree
+of mean depth at most $M$ for up to $2M$ tests. If still unresolved,
+restart on the remaining restriction using its own tree. Each
+block fails to finish with conditional probability at most $1/2$,
+by Markov's inequality. This gives the second term $2^{-l}$.
+Remove repeated queries throughout. In the short certificate case
+the procedure at the start of the proof of Theorem~\ref{th:main}
+has unconditional mean depth at most $w2^w$ on every face.
+\end{proof}
+
+For $\ell\ge1$ put $d_0=3(k+\ell)+2M\ell$. At most $2^{d_0}$
+distinct positions occur above depth $d_0$ in the exact tree
+of Lemma~\ref{lem:tail}. The sum of influences of the other
+positions is bounded by the expected number of later tests,
+because every pivotal bit has to be read. Summing
+\eqref{eq:tail} in blocks of length $3+2M$ gives
+\begin{equation}\label{eq:clip}
+   \sum_i\min(2\delta,I_i(g))
+           \le 2^{d_0+1}\delta+4(3+2M)2^{-\ell}.
+\end{equation}
+This is a bound on the true influences. Constructing the exact
+tree is unnecessary.
+
+\section{A polynomial loss for mean depth}\label{sec:rates}
+
+In this section the data sections of an increasing function $g$
+and all their restrictions admit exact trees of uniform mean depth
+at most $M$. Set $W=2M^2$. Using just the short leaf guaranteed
+by this assumption would require exponentially many rows in $M$.
+We obtain a better estimate by grouping disjoint certificates.
+
+\begin{proposition}\label{prop:mean}
+The conclusions \eqref{eq:data} and \eqref{eq:either} hold under
+the mean depth assumption with
+\[
+       A=12M,\qquad m=8W,\qquad
+       \eta=\frac{1}{64 W m A},\qquad \zeta=\frac{1}{2048 W m}.
+\]
+Thus $\eta^{-1}=O(M^5)$ and $\zeta^{-1}=O(M^4)$.
+\end{proposition}
+
+\begin{proof}
+For a section of mean $v>0$, restart after $2M$ tests as in
+Lemma~\ref{lem:tail}. Conditional on yes the expected number of
+blocks is at most $\ceil{\log(1/v)}+2$, by summing the minimum
+of $1$ and $2^{-j}/v$ over $j\ge0$. Counting positive pivotals
+gives
+\[
+    I(h)\le 4Mv(\ceil{\log(1/v)}+2)
+           \le 12Mv(1+\ln(1/v)).
+\]
+Average this inequality as in~\eqref{eq:data}.
+
+For any nonconstant section we also have
+$4v(1-v)\le M\max_i I_i(h)$ by the inequality of O'Donnell,
+Saks, Schramm and Servedio~\cite{osss}. For completeness,
+follow a fresh exact tree on a fair input. Maintain a copy of
+the input, replacing each tested bit in the copy by a fresh bit
+just after it is read from the original. Given the transcript so
+far, the copy before the next test is uniform. The chance of
+changing its label at a test of $i$ is $I_i(h)/2$. At termination
+the copy is uniform conditional on the leaf. Its label disagrees
+with the original with probability $2v(1-v)$. The union bound
+proves the inequality. This gives~\eqref{eq:shortinf} with
+$a=1/M$. For $L\le256W$ use the moderate case of the proof of
+Theorem~\ref{th:main} with that value of $a$ and the new
+constants.
+
+Suppose $L>256W$ and $\max_i I_i(g)<\eta e$. Construct $m$
+independent coupled pairs as before. For each column $i$ let
+$c_i$ count its zero-to-one changes. We now count all pairs of
+changes in the same column,
+\[
+          Q=\sum_i\binom{c_i}{2},\qquad
+          \E Q\le \frac{m^2}{32}\eta A(1+L)
+                   \le \frac{m L}{1024 W}.
+\]
+Take $B=\{Q\le m L/(512W)\}$, of probability at least $1/2$.
+The proof of~\eqref{eq:lower} is unchanged.
+
+Fix a control word whose section has mean $0<v\le\sqrt e$.
+Put $t=\floor{L/(4W)}\ge L/(8W)$. Every restriction has a
+leaf of depth at most $M$. Since $v<2^{-Wt}$, Lemma~\ref{lem:pack}
+gives $2Mt$ disjoint negative certificates of length at most $M$.
+Group them into $t$ batches of $2M$ each. Each union $S$ has
+size at most $W$.
+
+\emph{Pin all bits outside $S$ high.} An accepting path of
+any exact tree on this face must see a one in each of the
+$2M$ certificates. Otherwise one could complete the missed
+set with zeros. It follows that the mean depth on this face
+is at least $2M$ times its accepting probability. Applying
+the hereditary hypothesis on this same face shows that at
+least half of the patterns on $S$ force rejection, even when
+everything outside $S$ is high. By monotonicity they force
+rejection under every exterior.
+
+In the starting array, the number of rows with such a pattern
+on $S$ has mean at least $m/2$ and variance at most $m/4$.
+With probability at least $1-4/m\ge1/2$ it exceeds $m/4$
+by Chebyshev's inequality. Whenever it does, acceptance of
+all repaired rows requires more than $m/4$ changes inside $S$.
+These contribute at least $m/4-W=m/8$ pairs to $Q$, since
+$\binom c2\ge c-1$ for all integers $c\ge0$.
+
+The events for the $t$ groups are independent in the starting
+array. On $E\cap B$ at most $L/(64W)\le t/8$ of them can occur.
+The argument of~\eqref{eq:upper} therefore applies with $W$
+in place of $w$. Comparing with~\eqref{eq:lower} proves the
+second alternative.
+\end{proof}
+
+\section{A search that pays for failed guesses}\label{sec:search}
+
+We prove the randomized statements for Definition~\ref{def:budget}.
+This proves both uniform-example theorems by Lemma~\ref{lem:budget}.
+Use $0<\eps\le1/4$, reducing larger tolerances if necessary.
+Let $A,\eta,\zeta$ be constants for \eqref{eq:data} and
+\eqref{eq:either}. For short certificates use~\eqref{eq:constants}
+and $M=w2^w$. For the mean depth promise use
+Proposition~\ref{prop:mean}.
+
+\subsection{Numerical allowances}
+
+We give explicit choices to make all comparisons finite. Set
+\begin{align*}
+ \tau&=\min(\eta,\zeta)\eps/4096,
+ &\ell&=\ceil{\log\big(8(3+2M)/\tau\big)},\\
+ d_0&=3(k+\ell)+2M\ell,
+ &\delta&=\tau\, 2^{-\min(d_0+2,\,\ceil{\log(2n)})}.
+\end{align*}
+We may cap $k$ by $n$ at the outset, since all bits can be
+taken as raw controls. By~\eqref{eq:clip} or the direct bound
+$2n\delta$, as appropriate, on every face
+\begin{equation}\label{eq:loss}
+                 \sum_i\min(I_i(g),2\delta)\le \tau.
+\end{equation}
+
+Assume for the moment that the mean and all free influences
+are estimated to within $\delta$ on every face used, even in
+abandoned calls. Let $\widetilde e$ be the minority probability
+from the estimated mean clipped to $[0,1]$. For a free position
+$i$ take the estimated influence minus $\delta$, clipped below
+at zero, as its score $s_i$. Thus
+\[
+       |e-\widetilde e|\le\delta,\qquad
+       0\le I_i(g)-s_i\le\min(2\delta,I_i(g)).
+\]
+Use integer allowances
+\begin{align}
+ P&=\ceil{16(1+A/\zeta)},&
+ B&=100P, \label{eq:trial}\\
+ H&=\ceil{512\,\eta^{-2}\ceil{\log(8/\eps)}},&
+ N&=3\big(k+\ceil{\log(8/\eps)}\big).
+ \label{eq:steps}
+\end{align}
+The starting depth allowance is $D=H+N$. A call also has
+a cost allowance $z$, initially $k$. The algorithm need never
+enter a face of depth greater than $n$.
+
+\subsection{The rules}
+
+Use a fixed tie order. Every recursive call fixes a fresh bit
+and receives one less unit of depth. A leaf labelled by the
+estimated majority breaks ties in favor of one.
+
+\begin{enumerate}
+\item \textbf{Stop.} If the depth allowance $d$ is zero, all
+bits are fixed, or $\widetilde e\le\eps/4$, return a leaf.
+\item \textbf{Make a large test.} If $\max_i s_i\ge
+\eta\widetilde e/2$, test a maximizer and solve both children
+with cost allowance $z$.
+\item \textbf{Try one answer.} Otherwise draw a position
+proportionally to $s_i$, up to the rounding below, and a fair
+proposed answer. On that side try to build the tree with cost
+allowance $z-1$ and a work limit. If this fails or times out,
+draw again with fresh coins. After a success commit to the
+position and its returned subtree. Solve the other side with
+allowance $z$. Return failure if this last call fails.
+\end{enumerate}
+In the third rule report failure immediately if $z=0$ or
+the total score is zero. A failure in the second rule also
+propagates. At the root any failure, including an interruption
+by the overall clock, gives a default constant.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+ \node[test] (a) at (0,0) {$i$};
+ \node[outcome] (a0) at (-1.25,-1.5) {$z-1$\\timeout};
+ \node[outcome] (a1) at (1.25,-1.5) {untried};
+ \draw[miss] (a)--node[bit,left] {$0$} (a0);
+ \draw[miss] (a)--node[bit,right] {$1$} (a1);
+ \node[side] at (0,.85) {First proposal};
+ \draw[->,branch] (1.8,-.55)--(3.8,-.55);
+ \node[side] at (2.8,-.22) {retry};
+ \begin{scope}[xshift=5.65cm]
+ \node[test] (b) at (0,0) {$j$};
+ \node[outcome] (b0) at (-1.38,-1.5) {$z$\\solve second};
+ \node[outcome] (b1) at (1.38,-1.5) {$z-1$\\keep first tree};
+ \draw[branch] (b)--node[bit,left] {$0$} (b0);
+ \draw[guess] (b)--node[bit,right] {$1$} (b1);
+ \node[side] at (0,.85) {Accepted proposal};
+ \end{scope}
+\end{tikzpicture}
+\caption{A failed proposal costs work but never becomes part of
+the output. In the accepted test the search solves the one side
+first. It keeps that subtree even if it has no proof that the bit
+was a control. The zero side can still use the full allowance.}
+\label{fig:trial}
+\end{figure}
+
+\begin{lemma}\label{lem:trial}
+At a nonterminal call with accurate estimates we have
+$e\ge\eps/8$. A large test has influence at least $\eta e/4$.
+In the third rule, whenever $k_F\le z$, each trial has probability
+at least $1/P$ of attempting a child with hidden cost at most $z-1$.
+The other child of \emph{any} test has hidden cost at most $z$.
+\end{lemma}
+\begin{proof}
+The bound on $e$ follows from the stopping test. At these values
+of $e$ we have $\delta\le\eta e/16$ and $\tau\le\zeta e/16$.
+These imply the large-test bound. If a bit had influence at least
+$\eta e$, its score would be at least $\eta e-2\delta$ and the
+second rule would apply. Thus in the third rule,
+\[
+       I_g(C)\ge\zeta e(1+L),\qquad
+       \sum_i s_i\le(1+A/\zeta)I_g(C).
+\]
+Useful bits in $C$ retain at least $I_g(C)/4$ in score by
+\eqref{eq:loss} and Definition~\ref{def:budget}. Therefore the
+exact proportional draw followed by the fair answer succeeds
+in the stated cost comparison with probability at least $2/P$.
+In particular $z\ge1$ and the total score is positive.
+
+For a bounded number of random bits draw a number uniformly
+on the grid $\{0,1,\ldots,2^r-1\}/2^r$ with
+$r=\ceil{\log(2nP)}$. Locate it in the half-open cumulative
+probability intervals. Each weight's probability changes by
+at most $2^{-r}$, giving total loss at most $1/(2P)$. The
+other child's bound follows because a restriction cannot
+increase the hidden cost.
+\end{proof}
+
+\subsection{All work, including trials with too little allowance}
+
+Count one unit at entry to a call and one at the start of each
+trial, in addition to all child work. Set
+\[
+                        W(d,z)=8^{d+1}B^{z+1}.
+\]
+At a trial interrupt the proposed call after $W(d-1,z-1)$ units.
+The interrupt applies also to nested calls. We first omit the
+overall limit and condition on a fixed accurate observation table.
+
+\begin{lemma}\label{lem:work}
+A call with $k_F\le z$ and remaining depth $d$ succeeds almost
+surely and takes expected work at most $W(d,z)/8$.
+\end{lemma}
+\begin{proof}
+Induct on $d$. A leaf costs one unit. In the second rule use
+$1+2W(d-1,z)/8\le W(d,z)/8$. In the third rule a trial starts
+with a valid lower allowance with probability at least $1/P$.
+On that event its proposed call finishes within the trial limit
+with probability at least $7/8$ by induction and Markov's
+inequality. Thus the expected number of trials is at most $2P$.
+Even a proposed call with an invalid allowance costs at most
+$W(d-1,z-1)$. On committing we have a valid allowance on the
+other side by Lemma~\ref{lem:trial}. The resulting bound is
+\[
+  1+2P\big(1+W(d-1,z-1)\big)+W(d-1,z)/8
+       \le W(d,z)/8,
+\]
+using $B=100P$. The geometric tail of retries and induction
+also prove termination with probability one.
+\end{proof}
+
+Impose the overall limit $W(D,k)$. It interrupts a valid root
+call with probability at most $1/8$. One may cap $D$ at $n$
+in both the search and its clocks, since exhaustion of the bits
+gives a constant face.
+
+\subsection{Why every returned tree is accurate}\label{sec:error}
+
+Assume accurate measurements and a completed search. This part
+of the proof does not assume that any accepted trial decreased
+the actual hidden cost. Follow the tree on an independent uniform
+input. At every test made by the third rule predict the side that
+kept the full allowance. On each path at most $k$ such predictions
+can be wrong, since the allowance drops by one at every mistake.
+By the product argument of Lemma~\ref{lem:tail}, the probability
+of reaching $N$ tests of this kind is at most
+$2^k(3/4)^N\le\eps/8$. The selected tests have conditionally
+fair answers even if large tests occur between them.
+
+Write $e$ for the true minority mass of the current node.
+The expected value of $\sqrt e$ after a split is at most its
+previous value by concavity. At a large test the two probabilities
+of the old minority label are $e\pm I_i(g)/2$, so the conditional
+expectation is at most $\chi\sqrt e$, where
+\[
+        \chi=\frac{\sqrt{1-\eta/8}+\sqrt{1+\eta/8}}{2}
+             \le 1-\eta^2/512.
+\]
+The new minority may be smaller. The displayed bound follows
+by squaring the average and using $\sqrt{1-u}\le1-u/2$
+twice. Thus $\sqrt e$ divided by $\chi$ once per large test
+has nonincreasing expectation. At the terminal nodes with at
+least $H$ large tests the total contribution to minority error,
+weighted by their probabilities, is at most
+$\chi^H\le\eps/8$.
+
+All remaining paths end on a constant face or with
+$\widetilde e\le\eps/4$. Indeed reaching $D$ tests requires
+at least $H$ large tests or at least $N$ of the other kind.
+An estimated majority costs at most $2\delta$ above the true
+minority error. The total error is at most
+$\eps/8+\eps/8+\eps/4+3\delta<\eps$.
+
+\section{Obtaining the measurements}\label{sec:observations}
+
+On any face $F$ of codimension $j$, for a free bit $i$ the
+conditional expectation
+\[
+             \E[(2U_i-1)(2f(U)-1)\mid F]
+\]
+is the difference of the two means with $i$ pinned high and
+low. For increasing $f$ it is exactly the flip influence.
+For unate functions take the absolute value. This is all that
+is needed to handle unknown coordinate signs, since the choice
+of answer in a trial is fair and uniform inputs are invariant
+under complementation.
+
+\subsection{One sample for the whole search}
+
+For each face with at most $D$ pins use the three statistics
+\begin{equation}\label{eq:measure}
+        \tr_F,\qquad \tr_F f,\qquad
+        \tr_F(2U_i-1)(2f-1).
+\end{equation}
+Divide the last two empirical means by the first, defaulting to
+zero on an empty face in the sample. Each true numerator has
+absolute value at most the true denominator $2^{-j}$.
+Consequently absolute accuracy $2^{-D}\delta/4$ before division
+suffices for error $\delta$ afterwards. There are at most
+$(2n+1)^{D+3}$ statistics. Hoeffding's inequality~\cite{hoeff}
+and a union bound give all the estimates simultaneously with
+failure probability at most $1/8$ from
+\begin{equation}\label{eq:examples}
+     \ceil{32\cdot 4^D\delta^{-2}
+                 \big(4+(D+3)\ceil{\log(2n+1)}\big)}
+\end{equation}
+uniform examples. We reuse these observations in every call.
+The trial coins are independent of the table.
+
+Each unit of work requires at most polynomial time in the data
+size, $n$ and the bit lengths of the parameters. Scores can use
+common denominators and integer weighted sampling. Since
+$\log(1/\delta)=O(k+M\log(2M/\eps))$ in either parameter choice,
+\eqref{eq:examples} and the total clock give
+\eqref{eq:depth}--\eqref{eq:time} at fixed $w$.
+With the short certificate parameters,
+$\log P=O(w)$ and $H=2^{O(w)}\log(2/\eps)$. With the mean
+depth parameters, $\log P=O(\log(2M))$ and
+$H=O(M^{10}\log(2/\eps))$. This proves the growing-parameter
+bounds, including~\eqref{eq:mean-rate}. The observation and
+clock failures together have probability at most $1/4$.
+
+\subsection{A second bound for growing mean depth}\label{sec:hybrid}
+
+For large $M$ we can use just the replacement of control bits
+from the moderate case of Theorem~\ref{th:main}. On every face
+requiring a split, $e\ge\eps/8$. Use $A=12M$ as before and
+\[
+       \eta=\frac1{4M},\qquad
+       \zeta=\frac{1}{4M(1+\ceil{\log(8/\eps)})}.
+\]
+Indeed either a bit has influence at least $e/(4M)$ or
+$I_g(C)\ge e/(4M)$. This suffices here because
+$L\le\ln(8/\eps)$. The proof goes through unchanged with these
+constants at nonterminal calls. The resulting time bound is
+\begin{equation}\label{eq:hybrid}
+       n^{O(1)}
+       2^{O(k\log(2M\log(2/\eps))+M^2\log(2/\eps))}.
+\end{equation}
+In accounting for $\delta$, use
+$M\log(2M\log(2/\eps)/\eps)=O(M^2\log(2/\eps))$.
+Thus fixed error allows $M$ of order $\sqrt{\log(2ns)}$ when
+$k\log(2M)=O(\log(2ns))$. At fixed $M$ and variable error
+the additional $\log\log(2/\eps)$ in the coefficient of $k$
+is what~\eqref{eq:mean-rate} avoids.
+
+\section{A deterministic choice for individual control bits}\label{sec:det}
+
+Assume now that $C$ consists of at most $k$ raw bits. On each
+face the hidden cost is the number of these bits still free.
+Both answers to every free control bit reduce this cost.
+The measurement precision is the same as in Section~\ref{sec:search}.
+In place of drawing a random position, use the following fact.
+
+\begin{lemma}\label{lem:prefix}
+Let $s_1\ge\cdots\ge s_u\ge0$ have positive sum. If the positions
+of a set $C$ carry at least a fraction $1/P$ of the sum, then
+some nonempty prefix of length $j$ contains at least $j/P$
+positions from $C$.
+\end{lemma}
+\begin{proof}
+Put $s_{u+1}=0$. Give the first $j$ positions a common weight
+$s_j-s_{j+1}$ for each $j$ and add up. This recovers the original
+scores. If the proportion were strictly below $1/P$ on every
+prefix of positive weight, it would be so for their sum.
+\end{proof}
+
+We use two separate allowances. Start with $H$ large tests
+and $b=Pk$ other tests. Stop with the estimated majority on
+exhausting the large-test allowance, on fixing all bits or at
+the usual minority cutoff. Make a large test when indicated,
+using one unit of the first allowance on both sides.
+Otherwise sort the free positions by score. For
+$j=1,\ldots,\min(b,\text{number of free positions})$ try
+testing the first $j$ positions as a block. Solve all $2^j$
+children with second allowance $b-j$. If any fails, go on to
+the next length. Keep the first complete solution, or report
+failure if none exists. Report failure also if the block
+rule is needed but the score sum is zero.
+
+The invariant for success is that $b$ is at least $P$ times
+the remaining number of raw controls. With accurate measurements
+the block rule has positive total score, and the controls carry
+at least a fraction $1/P$ of it by Lemma~\ref{lem:trial}.
+The prefix in Lemma~\ref{lem:prefix} fits the allowance.
+\emph{Every} assignment to it restores the invariant in the
+corresponding child. This proves success by induction on the
+sum of allowances. A different prefix may work earlier. Error
+control still follows from Section~\ref{sec:error}, since
+paths can stop from exhaustion of allowances only after
+$H$ large tests. We can also end a path when all bits are fixed.
+In particular no independently chosen, shorter depth cap is needed.
+
+The depth is at most $D'=H+Pk$. If the sum of remaining
+allowances is $D''$, a block node uses at most
+$\sum_{j=1}^{D''}2^j T(D''-j)$ recursive work and a large test
+uses at most $2T(D''-1)$. The recurrence with polynomial local
+overhead therefore costs $O(6^{D'})$ times a polynomial in the
+input dimension and observation table size. This includes building
+the binary trees for successful blocks and trying all failed
+prefixes. One can cap $b$ by the number of free bits, since a
+prefix cannot be longer and its children have proportionally
+fewer free bits.
+
+\subsection{Membership queries fixed in advance}
+
+Let $s$ bound the leaves of an exact tree for $f$. Take a
+multiset whose mass on every subcube is accurate within
+$\beta=2^{-D'}\delta/(16s)$. Use the full cube if smaller.
+Here is the small-bias construction of Alon et al.~\cite{aghp}.
+Take a binary field of size $Q$, the least power of two at least
+$\max(2,n/\beta)$. For all pairs $x,y$ in the field use the word
+with bits $x\cdot y^i$ for $0\le i<n$, where the dot is over
+binary coordinate vectors and $y^0=1$. For a nonempty parity,
+the sum of the corresponding powers of $y$ is a nonzero
+polynomial with fewer than $n$ roots. At every other $y$
+the parity is fair over $x$. Each subcube indicator is a
+signed average of parities, giving the mass bound. Finding an
+irreducible polynomial by trial division and constructing the
+multiset cost polynomial time in $Q$ and $n$.
+
+Query all words before building any tree. Count repetitions
+with multiplicity. An intersection of a face with the positive
+region is a disjoint union of at most $s$ subcubes. For the
+signed statistic in~\eqref{eq:measure}, split each of the
+$s$ leaves by the measured bit and intersect with the face.
+Thus the error in any numerator before division is at most
+$2s\beta$. The denominator error is at most $\beta$.
+All estimates have the precision used above. This completes
+the deterministic assertion of Theorem~\ref{th:bits}, since
+$D'=O_w(k+\log(2/\eps))$. In both observation models one
+may replace depth bounds by their minimum with $n$.
+
+\section{From frequent short certificates to mean depth}\label{sec:quantile}
+
+Definition~\ref{def:short} asks for one short certificate on
+each face. A stronger frequency hypothesis gives a much better
+dependence on the certificate length than the elementary bound
+$w2^w$. For a word $x$ let $c(x)$ be the length of a shortest
+certificate \emph{consistent with $x$} on the current face.
+The mean of $c(x)$ is the distributional witness complexity
+in~\cite{ks}. The hypothesis below concerns every face.
+
+\begin{theorem}\label{th:quantile}
+Suppose $h$ is increasing and, on every restriction, a fraction
+at least $\alpha>0$ of the inputs have $c(x)\le u$, with $u\ge1$
+an integer. Every restriction admits a fresh exact tree of
+uniform mean depth at most
+\[
+             \frac{u^2}{\alpha}\left(8+12\ceil{\log(2u)}\right).
+\]
+In particular, if on each face $\E c(x)\le a$ for $a\ge1$,
+one can take $u=\ceil{2a}$ and $\alpha=1/2$.
+\end{theorem}
+
+\begin{proof}
+Work on any nonconstant face. For each word with $c(x)\le u$
+choose a shortest certificate, breaking ties arbitrarily. For
+each free bit $i$ let $d_i$ be the probability that a uniform word
+is one of these words and its chosen certificate contains $i$.
+Use two kinds of steps.
+
+If some $d_i\ge\alpha/(8u)$, test $i$. The potential
+$\min(c(x),u)$ never increases on restriction to the input's
+answers. It drops by at least one on the event defining $d_i$,
+since the bit can now be removed from its certificate. Thus
+the expected number of these steps along a uniform path is
+at most $8u^2/\alpha$, by summing the conditional decreases.
+
+Otherwise one label accounts for at least $\alpha/2$ of the
+whole cube in words with $c(x)\le u$. Draw a chosen certificate
+conditional on such a word with that label. If $p_i$ is its
+inclusion probability for $i$, then $p_i\le1/(4u)$ and
+$\sum_i p_i\le u$. We can find $ur$ certificates of this label,
+$r=12\ceil{\log(2u)}$, with each position used fewer than $r$
+times. Indeed for independent draws the failure probability
+is at most
+\[
+       \binom{ur}{r}\sum_i p_i^r
+          \le 4u^2(3/4)^r<1,
+\]
+using $\binom{ur}{r}\le(3u)^r$. Consequently no set of $u$
+positions can meet all the certificates.
+
+Let $S$ be their union, of size at most $u^2r$. Fix the
+exterior to the value least favorable to the chosen label.
+For yes this means all zeros and for no it means all ones.
+All $ur$ certificates remain valid. A certificate for the other
+label in this restriction must meet each of them. It must have
+length greater than $u$. By hypothesis at least an $\alpha$
+fraction of assignments to $S$ give the chosen answer even with
+this unfavorable exterior. Monotonicity means that those
+assignments alone force the answer.
+
+In this second kind of step read $S$. The probability of ending
+the path is at least $\alpha$ conditional on reaching the step.
+There are at most $1/\alpha$ such steps in expectation, even
+with interspersed single tests. Recurse only on nonconstant faces.
+Every step uses fresh bits, so the process is finite and the two
+cost bounds add. The last assertion follows by Markov's inequality.
+\end{proof}
+
+This is an existence argument for the trees in the promise.
+In particular the search of Section~\ref{sec:search} can use
+the resulting value of $M$, rounded up. It never has to choose
+a shortest certificate from examples. A bound on the average
+over only the original cube would not suffice for this proof.
+
+\subsection{Finding the tests by membership queries}\label{sec:thin}
+
+The preceding tree argument uses shortest certificates. For a
+learning algorithm we must replace them by something observable.
+Here is a direct way to do so, using the leaf bound. It gives
+a better depth bound than simply inserting the mean depth of
+Theorem~\ref{th:quantile} into~\eqref{eq:hybrid} with $k=0$.
+
+\begin{theorem}\label{th:thin}
+Assume the hypothesis of Theorem~\ref{th:quantile} on the
+increasing target. Given $n,u,\alpha,\eps$, a leaf bound $s$
+and membership access, a randomized learner returns an ordinary
+decision tree of uniform error at most $\eps$ with probability
+at least $3/4$. Put $R=u^2\log(2u)/\alpha$. Depth and total
+time are bounded respectively by
+\[
+          O(R\log(2/\eps)),\qquad
+          (ns)^{O(1)} 2^{O(R\log(2/\eps))}.
+\]
+\end{theorem}
+\begin{proof}
+As in Section~\ref{sec:intro}, charge the cost of reading the
+encodings separately. Round $\alpha$ and $\eps$ down to powers
+of two within a factor of two. We can cap $u$ by $n$.
+Use the same $s,u,\alpha$ and thinning probability throughout.
+
+Every restriction has at most $s$ minimal certificates of each
+sign. For yes, each minimal positive support reaches a different
+leaf, since the intersection of two such supports lies in their
+common leaf if they share one. Use the dual argument for no.
+A minimal certificate need not be shortest.
+
+\subsubsection*{Sampling a certificate}
+On a nonconstant face let $p$ be the largest power of two
+with negative integer exponent satisfying
+\[
+         p\le\alpha/(64u),\qquad s p^u\le 1/4 .
+\]
+A trial first draws a fair word $x$ of the face and queries its
+label $b$. Keep each free position of $x$ with value $b$
+independently with probability $p$. Set all the other free
+positions to $1-b$. Call this operation thinning. Query the
+result. Repeat the thinning of $x$ independently up to $p^{-u}$
+times, stopping at the \emph{first} result still labelled $b$.
+If none exists, report no sample. From the first success
+delete dispensable retained positions greedily, using membership
+queries. Monotonicity makes the remaining positions a minimal
+certificate for $b$ consistent with $x$. Return it only if it
+has length at most $2u$. If longer, report no sample without
+trying a second success.
+
+For fixed $x$ let $q(x)$ be the chance that a single thinning
+keeps its label. We have $q(x)\ge p^{c(x)}$. The chance that a
+thinning contains a minimal certificate of size greater than
+$2u$ is at most $s p^{2u+1}$. Thus for $c(x)\le u$ the first
+success exists with probability at least $1-\exp(-1)$, and
+conditional on its existence it gives a certificate of length
+at most $2u$ with probability at least $1-p/4$. A trial
+returns a sample with probability at least $\alpha/2$.
+
+\subsubsection*{Which bit makes progress?}
+All samples below have the law conditional on being returned.
+Let $\pi_i$ be the chance that such a sample contains $i$.
+For a single thinning of $x$, let $r_i(x)$ be the conditional
+probability of retaining $i$ given that the label was kept.
+It is zero if $x_i\ne b$. If $x_i=b$, it is at least $p$ and
+the thinning probability on the child with $i$ pinned to $x_i$
+is $q(x)r_i(x)/p$. A pin with $x_i\ne b$ leaves the probability
+unchanged, since thinning already sets the bit to $1-b$.
+These identities hold for either label.
+
+On the current face consider the potential on a word $x$
+\[
+         \Phi(x)=\min\left\{u+1,\
+                      \frac{\ln(1/q(x))}{\ln(1/p)}\right\}.
+\]
+It cannot increase after testing a bit and following the
+word. For $x_i=b$ and $q(x)\ge p^{u+1}$ its decrease on
+testing $i$ is at least $r_i(x)-p$. This follows by taking
+the chord of $\ln(r/p)/\ln(1/p)$ between $p$ and $1$.
+For $q(x)<p^{u+1}$ even the chance of seeing a success in this
+trial is at most $p$. On all other words, the chance of
+returning a sample containing $i$ is at most $r_i(x)$,
+since the first successful thinning has the conditional law
+of one successful thinning. Hence if $\pi_i\ge1/(8u)$,
+the expected decrease on a fresh uniform path is at least
+\begin{equation}\label{eq:thindrift}
+          (\alpha/2)\pi_i-2p\ \ge\ \alpha/(32u).
+\end{equation}
+This is why taking a minimal certificate after thinning suffices.
+We never need to test whether it was shortest.
+
+\subsubsection*{Choosing a test or a group}
+Check for constancy at the two extreme corners on entering a
+face. Otherwise set $r=16\ceil{\log(16u)}$, $K=2ur$.
+Collect $K$ samples, allowing at most $\ceil{8K/\alpha}$ trials.
+If too few are returned test any free bit. This event has
+probability at most $1/4$ by the expected waiting time.
+The first $K$ successes in an unlimited sequence would be
+independent samples.
+
+If a position occurs in at least $r$ of the $K$ certificates,
+test one such position. The probability of seeing this many
+occurrences of any position having $\pi_i<1/(8u)$ is bounded by
+\[
+       \binom{2ur}{r}\sum_{i:\pi_i<1/(8u)}\pi_i^r
+             \ \le\ 16u^2(3/4)^r\ \le\ 1/4 ,
+\]
+using $\sum_i\pi_i\le2u$. In deriving this bound we may use
+the unlimited sequence. We make no estimates for individual
+rare positions.
+
+If no position occurs $r$ times, take $ur$ of the certificates
+of one common label. No set of at most $u$ positions meets all
+of them. Read their union as one group, using at most $4u^2 r$
+tests. Exactly as in Theorem~\ref{th:quantile}, on at least an
+$\alpha$ fraction of the resulting faces the answer is constant.
+In all cases continue recursively, using independent coins.
+
+\subsubsection*{Cost on a path}
+For the analysis first omit the overall depth cutoff.
+Write $D_*=4u^2r$. On a fresh uniform evaluation word, use
+the following potential at the beginning of a step.
+\[
+      32u\Phi(x) + D_*\,\tr\{\text{current face nonconstant}\}.
+\]
+It is nonincreasing along the path. At a node, after the fresh
+training coins are drawn, the free evaluation bits are still
+uniform. A single test satisfying~\eqref{eq:thindrift} decreases
+the potential by at least $\alpha$ in expectation. A group
+decreases it by at least $\alpha D_*$ in expectation.
+With probability at least $1/2$ one of these two guarantees
+applies. The other outcomes cost only one probe each. Thus the
+expected decrease is at least $\alpha/2$ times the expected
+number of probes in the step. Indeed if the group probability
+is $a$ the decrease is at least
+$\alpha(1/2+a(D_*-1))$, and the expected cost is at most
+$1+a(D_*-1)$.
+
+Summing shows that from any fresh recursive call the expected
+remaining length, over the path and construction coins, is at most
+$M_*=2(32u(u+1)+D_*)/\alpha$. At a call boundary the probability
+of needing at least $\ceil{2M_*}$ further tests is at most $1/2$.
+Start another count at the first call boundary after that many
+tests, if one is reached. A group overshoots by at most $D_*$
+tests. Independent future construction coins and fair remaining
+path bits justify repeating the bound. Thus cutting the tree at
+depth
+\[
+          (\ceil{2M_*}+D_*)\ceil{\log(4/\eps)}
+\]
+and using arbitrary labels at the cutoff gives expected error
+at most $\eps/4$. Markov's inequality gives the success guarantee.
+The algorithm builds only the truncated tree.
+
+Each trial uses at most $p^{-u}+n+1$ queries. The dyadic grid gives
+\[
+     p^{-u}\le 2^u\max\{4s,(64u/\alpha)^u\},
+         \qquad u\log(2u/\alpha)=O(R).
+\]
+The cap on trials
+is explicit and all thinning coins use fixed-length strings.
+The work per occurrence of a node is therefore polynomial in
+$n,s$ times $2^{O(R)}$. Counting all nodes of the truncated
+tree proves the time claim.
+\end{proof}
+
+\section{A family in which all influences tie}\label{sec:example}
+
+Return to the cube of Figure~\ref{fig:cube}. We show that its
+overlapping controls illustrate a distinction that persists
+as the dimension grows.
+
+\begin{proposition}\label{prop:cube}
+For arbitrarily large $k$ there are increasing functions of
+$n$ bits with $k$ overlapping conjunctions as controls, no data
+bits required, and an exact tree of size at most $s$, with
+$\log s=o(n)$ and $k=O(\log s)$. They have mean $1/2+o(1)$,
+all initial influences are equal, and their decision tree ranks
+are $\Omega(k)$. For every choice of $O(\log s)$ individual
+control bits, some section has shortest certificate length tending
+to infinity. No nontrivial proper subset of bits is a module,
+in the sense defined below.
+\end{proposition}
+\begin{proof}
+For large $d$, take $g=\lfloor\sqrt d\rfloor$ disjoint copies of
+the $d$-dimensional cube graph.  There are $k=g2^d$ vertices and
+$n=kd/2$ edges.  Put a fair input bit on each edge.  A vertex
+succeeds if all its incident bits are one.  Use as threshold $m$
+an integer median of the number of successful vertices, and accept
+when at least $m$ vertices succeed.  Each vertex is a control of
+cost one in Theorem~\ref{th:controls}.  The control tests share
+edge bits.  A comparison tree with
+\[
+                  s=(d+1)^k
+\]
+leaves as an upper bound follows by checking one vertex at a time
+through its first zero or its end, omitting tests already answered.
+
+We record the balance calculation.  In one component let $Z$ count
+successes.  For each fixed $a=1,2,3,4$,
+\[
+             \mathbb E\binom Za\ \longrightarrow\ 1/a! .
+\]
+Indeed a set $U$ of $a$ vertices succeeds jointly with probability
+$2^{-da+e(U)}$, where $e(U)$ counts internal edges.  Only an
+$O_a(d/2^d)$ fraction of the sets have an internal edge, and the
+multiplier $2^{e(U)}$ is bounded in terms of $a$.  Thus $\mathbb E Z=1$
+and the variance is bounded.  The probabilities of zero and of one
+are each at least $1/4$ for large $d$.  Use the alternating lower
+bounds
+\[
+  1-\mathbb E Z+\mathbb E\binom Z2-\mathbb E\binom Z3,\qquad
+  \mathbb E Z-2\mathbb E\binom Z2+3\mathbb E\binom Z3
+                  -4\mathbb E\binom Z4,
+\]
+which hold already for each nonnegative integer before averaging.
+The law of $Z$ is therefore a mixture with weight $1/2$ on a
+fair bit.  Use independent mixture choices in the $g$ components.
+With probability $1-o(1)$ there are at least $g/4$ such fair
+bits.  Conditional on the choices and the other summands, the
+largest atom is then $O(1/\sqrt g)$ by the central binomial
+bound.  Consequently the target mean is $1/2+o(1)$, and Chebyshev's
+inequality gives $m=g+O(\sqrt g)$.  We have $2\le m<d/2$ for
+large $d$.
+
+Every union of $m$ vertex stars is a distinct minimal positive
+set.  No unselected vertex has more than $m$ edges in the union,
+so exactly the selected stars are full.  Removing any edge loses
+at least one of them.  Conversely these unions suffice for
+acceptance.  Thus there are $\binom km$ positive primes, all of
+size at least $md/2$.  A negative certificate needs at least
+$(k-m+1)/2$ zeros since an edge can spoil only two stars.
+
+In this paragraph rank means the least possible bound on wrong
+predictions, as in Section~\ref{sec:intro}. The rank is at least $k/4-m+1$.  Use the vertices of even parity
+with first coordinate zero in every component.  Their $k/4$
+stars are disjoint.  Set all edges outside these stars to zero.
+Every odd vertex has an even neighbor with first coordinate one,
+so no other star can succeed.  Make $m-1$ selected stars succeed
+and leave just two free bits per remaining star, setting their
+other edges high.  This leaves a disjunction of $k/4-m+1$
+disjoint two-bit conjunctions.  Its rank is at least the number
+of conjunctions by induction, since both answers to any first
+test leave a further restriction to all the other pairs.
+
+By edge transitivity all initial influences tie.  At fixed
+accuracy $\log(2ns/\varepsilon)=\Theta(k\log d)=o(n)$.
+Thus no nonempty initial group of this order can be separated
+in influence from the remaining bits, and the small terminal
+rank assumption in~\cite[Section~5]{pieces} fails at the
+root.  Even fixing any $O(k\log d)$ raw positions admits some
+choice of the fixed values leaving $\Omega(n)$ relevant bits.
+Call a vertex bad if more than $d/3$ of its incident bits are
+to be fixed.  There are $o(k)$ bad vertices.  For each choose
+one of those bits to set low and set the other prescribed bits
+high, with low taking precedence.  There remain $k-o(k)$ good
+vertices without a fixed zero.  Every free bit incident to such
+a vertex is relevant.  Make that vertex and $m-1$ other such
+vertices succeed and set all other free bits low.  Every other
+good vertex needs more than $m$ free ones, so flipping the
+designated bit changes the answer.
+
+On this same face any yes certificate must complete $m$ stars.
+Each needs at least $2d/3$ incident free ones and each edge
+is counted at most twice. This costs at least $md/3$ pins.
+A no certificate must spoil all but at most $m-1$ of the
+$k-o(k)$ surviving stars, requiring at least
+$(k-o(k)-m+1)/2$ free zeros. Thus no choice of $O(\log s)$
+individual positions leaves the short certificate property
+at any fixed width on every section. The overlapping tests
+in Theorem~\ref{th:controls} are doing work here.
+
+For completeness, a module $P$ of an increasing function is a
+set of bits such that fixing its exterior leaves either a
+constant or the same nonconstant function on $P$.  We show
+that the only modules here are singletons and the whole set,
+apart from the empty set.
+
+First use threshold two on any positive number of components
+with $d\ge3$.  For two positive primes $A,B$ meeting a module,
+$(A\cap P)\cup(B\setminus P)$ is again a positive prime.
+Indeed a prime meeting a module has to force the module high,
+and the interior can be replaced by any minimal way of forcing
+that value.  Dropping an exterior pin would then contradict
+its necessity in the original prime.  The possible prime
+sizes are $2d-1$ and $2d$, from adjacent and nonadjacent
+vertex pairs respectively.  Among the pairs whose stars meet
+$P$, the adjacent pairs all have a common minimum trace size
+on $P$, and the nonadjacent ones a common maximum trace size
+$B_*$.  Otherwise exchanging traces would give a size outside
+this range.
+
+Write $r_v$ for the number of incident edges in $P$, calling
+$v$ active when $r_v>0$.  A nonadjacent pair with an active
+member satisfies $r_v+r_w=B_*$.  If all vertices are active,
+the nonadjacent pairs within each parity class show that
+$r_v=B_*/2$ everywhere.  The common adjacent trace size then
+makes $r_v+r_w-\mathbf1_{\{vw\in P\}}$ constant on all edges.
+Thus $P$ is full.  If some vertex is inactive and $P$ is
+nonempty, some active $v$ is nonadjacent to it, since a
+neighborhood is independent and $P$ contains an edge.  Then
+$r_v=B_*$ and all other active vertices must be neighbors of
+$v$.  Thus $P$ is a star or part of one.  If it has at least
+two edges, its two active leaves give $B_*=2$, so it has just
+two edges.  An inactive nonneighbor of either leaf exists
+since $2^d-3>d$.  This gives $B_*=1$, a contradiction.
+
+Finally, if a proper module at threshold $m$ contains two edges
+and misses a third, choose a component containing none of
+these three.  Set precisely the edges in $m-2$ stars of that
+component high, and its other edges low.  Exactly $m-2$ stars
+succeed there.  The restriction is the threshold-two function
+on the remaining components.  A module restricts to a module
+on the remaining positions, since all its active sections
+undergo the same pins.  The three chosen edges contradict the
+threshold-two conclusion.
+
+\end{proof}
+
+\subsection{Finite instances}
+
+For the three-dimensional cube take just one copy and threshold
+two. All twelve flip counts are $686$ out of $4096$ inputs.
+There are $1101$ yes inputs. Using all $4096$ labels as an
+exact table, with $\eps=1/256$, the implementation with the
+theoretical comparison thresholds returned a tree with $290$
+leaves and no errors. Raising the large-test threshold to exercise
+the randomized rule gave $26$ accepted trials, $341$ leaves and
+no errors in one seeded run. The higher threshold in this test
+is outside the guarantee.
+
+Here is an example in which the data reuse the controls' bits.
+Write juxtaposition for AND and $\vee$ for OR. Take
+\[
+ \begin{aligned}
+     A&=abc, & B&=cde,\\
+     U&=(d\vee f)(g\vee h)(i\vee j),&
+     V&=ai\vee bj\vee fg .
+ \end{aligned}
+\]
+The rule is $AB\vee AU\vee BV$. When both controls are decided
+the answer is a constant, $U$ or $V$. Hence $k=w=2$ works.
+Setting $a=b=c=1$ and $e=0$ decides both controls but leaves $d$
+available for use by $U$. An exact check on all $3^{10}$ faces
+found $36$ that decided both controls and had shortest certificate
+length two. On just one of those faces only one sign admits
+two pins. Indeed $a=b=c=1$, $e=0$ leaves
+$(d\vee f)(g\vee h)(i\vee j)$, requiring two zeros for no
+and three ones for yes. In an example run the input positions
+were permuted. With $8192$ training examples the learner returned
+a $32$-leaf tree, checked on $640$ new examples and then on the
+whole cube. It made no errors. The same counts held in a second
+run with four input signs reversed.
+
+The example procedure can try smaller training runs before the
+large theoretical sample. At pilot $j=0,1,\ldots$ use a fresh
+validation sample of size $\ceil{2(5+j)/\eps^2}$ and accept only
+if the observed error is at most $\eps/2$. The probability that
+any inaccurate pilot passes is at most $\sum_{j\ge0}2^{-5-j}=1/16$
+by the one-sided Hoeffding bound. After a fixed finite number of
+unsuccessful pilots use the full learner with fresh observations.
+This still gives success probability greater than $2/3$.
+The reported finite counts are illustrations of the program.
+
+
+The thinning learner of Theorem~\ref{th:thin} has a separate
+test. The rule is yes if bit seven is high or all eleven other
+bits are high. On any nonconstant face at least half the
+words have a one-bit certificate. With $s=13$, $u=1$,
+$\alpha=1/2$ and $\eps=1/8$, one run made $2269$ distinct
+membership queries. It chose one single test and one group.
+Removing tests whose two children have the same constant output
+left a $13$-leaf tree, correct on all $4096$ inputs. The query
+count includes both corner checks and certificate searches,
+with answers to repeated requests reused.
+
+\section{Scope of the result and verification}\label{sec:scope}
+
+The proofs use short certificates after restrictions, and a
+hidden cost that can fall on a sufficiently large share of the
+control influence. The second condition is indispensable to the
+present analysis of retries. A tree with $s$ leaves by itself
+has mean depth at most $\log s$ under the uniform law after
+repeated queries are removed. This applies on restrictions too,
+since restriction cannot increase the leaf count. Substituting
+$k=0$ and $M=\ceil{\log s}$ for $s\ge2$ in~\eqref{eq:hybrid}
+does not give polynomial time.
+
+For the monotone question of~\cite{problem}, one remaining
+possibility is to show how to obtain progress at logarithmic
+total cost when different restrictions require different sets
+of controls. Definition~\ref{def:budget} allows this flexibility.
+It does not supply such an assignment for every target.
+Polynomial total time for the general increasing target remains
+open.
+
+The Lean~4 proofs establish the finite combinatorial argument of
+Section~\ref{sec:pack}. In particular they count all starting
+arrays admitting \emph{some} successful repair and prove the
+integer form of~\eqref{eq:row}. The proof of the common-word
+influence bound, the mean depth improvement, the learning
+algorithm and its complexity bounds, and the correspondence with
+the programs are outside the formal verification. The programs
+include independent checks of the coupling marginals, repairs,
+estimated scores, failed trials, the two signs of thinning
+and the finite examples.
+For the small-bias construction, an independent transform
+checked all $65{,}535$ nonempty parities on a $16$-bit
+multiset generated over a field of order $64$.
+The maximum absolute bias was $15/64$.
+
+\medskip
+\noindent\textbf{Contributions.}
+Nazeeh Abdul-Hadi selected the problem, directed the investigation
+toward constructive monotone learning and specified the verification
+and presentation goals. Codex developed the mathematical arguments,
+programs, Lean proofs and manuscript. An independent AI review
+checked the initial influence argument and contributed the grouping
+of disjoint certificates used in Proposition~\ref{prop:mean}.
+Separate AI reviews examined the complete search and the
+thinning algorithm.
+This manuscript has not been peer reviewed.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{pieces}
+N.~Abdul-Hadi, \emph{Learning decision trees from estimates
+and partial labels}, preprint, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/01c46738460eda0c75cb8d5ec3827fce9a460f01/problems/23-decision-tree-learning/partial-trees/pieces.pdf}{Manuscript}.
+
+\bibitem{three}
+N.~Abdul-Hadi, \emph{Signed subcube expansions and proper
+decision tree learning}, preprint, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/9b1862ecd04bb8a09e08078600b44847292a7bb2/problems/23-decision-tree-learning/three-inputs/intervals.pdf}{Manuscript}.
+
+\bibitem{histories}
+N.~Abdul-Hadi, \emph{Weighted hitting sets for learning monotone
+decision trees}, preprint, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/96854d1ec8ac40a4b01b2bd6169fe4bd090adb5d/problems/23-decision-tree-learning/gate-rank/histories.pdf}{Manuscript}.
+
+\bibitem{aghp}
+N.~Alon, O.~Goldreich, J.~H{\aa}stad and R.~Peralta,
+\emph{Simple constructions of almost $k$-wise independent random
+variables}, Random Structures Algorithms \textbf{3} (1992),
+289--304. \doi{10.1002/rsa.3240030308}.
+
+\bibitem{blqt}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan,
+\emph{Properly learning decision trees in almost polynomial time},
+FOCS 2021, 920--929. \arx{2109.00637}.
+
+\bibitem{top}
+G.~Blanc, J.~Lange, C.~Pabbaraju, C.~Sullivan, L.-Y.~Tan and M.~Tiwari,
+\emph{Harnessing the power of choices in decision tree learning},
+preprint, 2023. \arx{2310.01551}.
+
+\bibitem{problem}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan,
+\emph{Open problem: Properly learning decision trees in polynomial time?},
+Proc.\ Mach.\ Learn.\ Res.\ \textbf{178} (2022), 5619--5623.
+\href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{COLT}.
+
+\bibitem{eh}
+A.~Ehrenfeucht and D.~Haussler, \emph{Learning decision trees
+from random examples}, Inform.\ and Comput.\ \textbf{82}
+(1989), 231--246. \doi{10.1016/0890-5401(89)90001-1}.
+
+\bibitem{fkv}
+V.~Feldman, P.~Kothari and J.~Vondr\'ak, \emph{Representation,
+approximation and learning of submodular functions using low-rank
+decision trees}, Proc.\ Mach.\ Learn.\ Res.\ \textbf{30}
+(2013), 711--740. \arx{1304.0730}.
+
+\bibitem{harris}
+T.~E.~Harris, \emph{A lower bound for the critical probability
+in a certain percolation process}, Proc.\ Cambridge Philos.\ Soc.\
+\textbf{56} (1960), 13--20. \doi{10.1017/S0305004100034241}.
+
+\bibitem{hoeff}
+W.~Hoeffding, \emph{Probability inequalities for sums of bounded
+random variables}, J.\ Amer.\ Statist.\ Assoc.\ \textbf{58}
+(1963), 13--30. \doi{10.1080/01621459.1963.10500830}.
+
+\bibitem{ks}
+L.~K\"ohler-Schindler and J.~E.~Steif, \emph{A study of distributional
+complexity measures for Boolean functions}, \arx{2408.12995}.
+
+\bibitem{osss}
+R.~O'Donnell, M.~Saks, O.~Schramm and R.~A.~Servedio,
+\emph{Every decision tree has an influential variable},
+FOCS 2005. \arx{cs/0508071}.
+
+\end{thebibliography}
+\end{document}

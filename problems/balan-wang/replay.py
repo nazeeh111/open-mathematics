@@ -33,7 +33,7 @@ def py(*args):
 
 
 def tests():
-    for group in ('design','decoder','exchange','radius','crowding','volumes','gain','lines','orbits','symmetry'):
+    for group in ('design','decoder','exchange','radius','crowding','volumes','gain','lines','orbits','symmetry','unsigned'):
         py('-m','unittest','discover','-s',group)
 
 
@@ -66,6 +66,18 @@ def criteria():
 
 def lines():
     py('lines/verify_defects.py','--table',*files('lines/examples/*.json',ROOT))
+
+
+def unsigned():
+    for name in ('four_bound','chart','endpoint','sensitivity','risk_bounds','harmonic','examples'):
+        py('unsigned/'+name+'.py')
+    py('unsigned/examples.py','--benchmark')
+    for folder in ('flags','lifts'):
+        paths=files('unsigned/'+folder+'/*.json',ROOT)
+        py('unsigned/blocks.py',*paths)
+        py('unsigned/audit.py',*paths)
+    for key in ('block4','block5','block6','flag5','flag6','flag7'):
+        py('unsigned/audit.py','unsigned/lifts/'+key+'.json','--table','unsigned/tables/'+key+'.json')
 
 
 def symmetry():
@@ -126,6 +138,9 @@ def channel():
 
 
 def quick():
+    py('unsigned/chart.py')
+    py('unsigned/blocks.py','unsigned/flags/n4.json','unsigned/lifts/block4.json')
+    py('unsigned/audit.py','unsigned/lifts/block4.json','--table','unsigned/tables/block4.json')
     py('symmetry/proof.py','symmetry/orders/order-21.json')
     py('symmetry/second.py','symmetry/orders/order-21.json')
     py('symmetry/arrays.py','--dimensions','11')
@@ -202,6 +217,12 @@ def lean():
           '0d7c8d626ce8a8382803f83a3ed0acae1e186d74e20a853c3f928af62a85fb6c','additional Lean source')
     for key in ('Stable.synthesis','paired_gram','Stable.mode_upper','Stable.translated_ratio'):
         reports['CriticalFrames.Geometry.'+key]=extra
+    extra='../unsigned/Unsigned.lean'
+    check(hashlib.sha256((base/extra).read_bytes()).hexdigest()==
+          'c43629bd0edb3a398ce5f1e0f649015f2060e4fea1da83977fbd9a1e500f6bfd','unsigned Lean source')
+    axiom_free='CriticalFrames.Unsigned.rectangle_gluing'
+    for key in ('no_reciprocal_sum','force_sum','five_label','rectangle_gluing'):
+        reports['CriticalFrames.Unsigned.'+key]=extra
     for source in sorted(set(reports.values())):
         p=subprocess.run(['lake','env','lean',source],cwd=base,stdout=subprocess.PIPE,
                          stderr=subprocess.STDOUT,text=True)
@@ -210,6 +231,8 @@ def lean():
         check('sorryAx' not in p.stdout,'admission')
         for name in (k for k,v in reports.items() if v==source):
             pattern=re.escape("'"+name+"' depends on axioms: ["+', '.join(rec['axioms'])+']')
+            if name==axiom_free:
+                pattern=re.escape("'"+name+"' does not depend on any axioms")
             check(re.search(pattern,p.stdout),'axiom report '+name)
     print(len(reports),'theorem reports match')
 
@@ -217,7 +240,7 @@ def lean():
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('suite',nargs='?',default='quick',
-                   choices=['quick','tests','rates','full','paley','independent','amplification','lean','criteria','channel','projections','restrictions','gain','lines','orbits','symmetry'])
+                   choices=['quick','tests','rates','full','paley','independent','amplification','lean','criteria','channel','projections','restrictions','gain','lines','orbits','symmetry','unsigned'])
     p.add_argument('--fast',action='store_true',help='full only, C++17 integer Schur acceleration')
     a=p.parse_args()
     if a.fast and a.suite!='full':
@@ -229,5 +252,5 @@ if __name__=='__main__':
     elif a.suite=='independent':
         py('design/independent.py',*files('frames/*.json'),*files('elliptic/grid-*.json'))
     else:
-        {'quick':quick,'rates':rates,'tests':tests,'amplification':amplification,'lean':lean,'criteria':criteria,'channel':channel,'projections':projections,'restrictions':restrictions,'gain':gain,'lines':lines,'orbits':orbits,'symmetry':symmetry}[a.suite]()
+        {'quick':quick,'rates':rates,'tests':tests,'amplification':amplification,'lean':lean,'criteria':criteria,'channel':channel,'projections':projections,'restrictions':restrictions,'gain':gain,'lines':lines,'orbits':orbits,'symmetry':symmetry,'unsigned':unsigned}[a.suite]()
     print('Passed',a.suite,flush=True)
