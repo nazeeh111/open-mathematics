@@ -1,6 +1,20 @@
 # Stability of real phase retrieval at the minimum measurement count
 
-**The unrestricted exponential conjecture remains open in this investigation.** For a real matrix with $n=2m-1$ rows, $m\ge2$ columns and maximum Euclidean row length one, put
+**Open.** Can cleverly chosen sensors avoid exponential loss of stability as the signal dimension grows?
+
+Each sensor reports a magnitude. In dimension $m$, the fewest real sensors that can determine every signal up to sign is $2m-1$. Even when recovery is unique, two very different signals can produce almost the same readings. The conjecture asks whether the worst sensitivity to noise must grow exponentially, however we choose the sensors.
+
+**What is proved so far**
+
+- Every real design gets less stable as the dimension grows. The [strongest general bound here](gain.pdf) beats the inverse square of the dimension by a small power. It still leaves a gap to exponential decay.
+- The [Paley result](lines.pdf) identifies precisely when this highly symmetric construction loses information after one deletion. In an example with 126 sensors in 63 dimensions, the sensors split into two halves each missing six signal directions. Even ten additional sensors cannot guarantee recovery for that array.
+- The [design method](orbits.pdf) certifies how much a chosen set of directions can improve under one shared coordinate change and individual row normalization. A better worst-case guarantee can coexist with worse average reconstruction in noise.
+
+[Try the optimizer](orbits/) · [Check the Paley examples](lines/) · [Reproduce the calculations](reproduce.md) · [Proof coverage](verification.md)
+
+## The exact question
+
+For a real matrix with $n=2m-1$ rows, $m\ge2$ columns and maximum Euclidean row length one, put
 
 $$
 \omega(A)=\min_{|B|=m}\sigma_{\min}(A_B),\qquad
@@ -18,11 +32,28 @@ $$
 
 The lower examples exist in every dimension and can be chosen exactly tight. They decay exponentially. A disproof would need a subexponential family along an unbounded sequence of dimensions. The [status and research record](status.md) gives the remaining determinant inequality, the source checks and the distinction from probabilistic results.
 
+For signals $x,y$ use the smaller of $\|x-y\|_2$ and $\|x+y\|_2$ as their distance, since an overall sign cannot be observed. The smallest ratio of output distance to this signal distance, over pairs distinct up to sign, is exactly $\omega(A)$ at the critical count. Smaller scores mean greater worst-case sensitivity. These statements are for the amplitude $|Ax|$, with the bound on the longest row fixed.
+
+## A comparison in noise
+
+In one fixed seven-dimensional example with 13 rows, Gaussian noise with standard deviation $0.05/\sqrt7$ per sensor was added to each amplitude before clipping negative values to zero. The table summarizes 32,768 fresh paired trials using least squares. All designs use the same signals and noise in each trial.
+
+| Design | Worst score, higher is better | RMS error, lower is better |
+| --- | ---: | ---: |
+| Starting directions | 0.00001708 | 0.0501 |
+| Optimized for worst score | 0.00010170 | 0.1513 |
+| Optimized with a lower energy bound | 0.00006361 | 0.0436 |
+| Balanced to distribute energy equally | 0.00002397 | 0.0417 |
+
+Here the extra energy constraint requires each unit signal to produce at least 90% of the energy it would have under exact balancing. It keeps typical error low while retaining more than twice the balanced array's worst score. The first three scores have exact integer certificates. The balanced estimate and all errors are numerical. The [paired results](orbits/comparison.csv) include standard errors, and the [paper](orbits.pdf#page=16) gives the separate small-noise guarantee. These trials describe this simulation only.
+
 ## Papers and software
 
 | Preprint | Result | Files |
 | --- | --- | --- |
 | [A power improvement in deterministic instability at the real phase retrieval threshold](gain.pdf) | Every design has a block with least singular value $O(m^{-2-1/32000})$. The bound for maximum-coordinate errors is $O(m^{-5/2-1/32000})$. Complementary frames also give an extrapolation bound and a restriction on the spectrum of every block. | [LaTeX](gain.tex) · [Archive](gain-arxiv.tar.gz) · [Checks](gain/) |
+| [Optimizing real phase retrieval within a projective class](orbits.pdf) | A unique optimal metric, checkable upper and lower bounds, a sharp threshold for a lower energy constraint, a spectral comparison and exact optima within five Paley classes. | [LaTeX](orbits.tex) · [Archive](orbits-arxiv.tar.gz) · [Optimizer and data](orbits/) |
+| [Rank loss in real Paley measurements over nonprime fields](lines.pdf) | After one deletion, a real Paley conference array does phase retrieval exactly when the field order is prime. The paper quantifies how many signal directions can be lost. | [LaTeX](lines.tex) · [Archive](lines-arxiv.tar.gz) · [Examples and checks](lines/) |
 | [An inverse-square bound for real phase retrieval at the injectivity threshold](paper.pdf) | Every deterministic design obeys the polynomial upper bound. A planar strip construction disproves the separate fixed-surplus conjecture at three extra rows. | [LaTeX](paper.tex) · [Source archive](paper-arxiv.tar.gz) |
 | [Real phase retrieval on the two circles of an elliptic curve](elliptic.pdf) | Optimized limiting base for two equally spaced grids with variable populations. Explicit rational parameters reach the certified interval even under exact tightness. | [LaTeX](elliptic.tex) · [Archive](elliptic-arxiv.tar.gz) · [Programs](elliptic/) |
 | [Worst Fourier row sets and optimal stability on the positive Grassmannian](positive.pdf) | Sharp asymptotics with leading constants on the positive sign class. Exact unrestricted solution for two extra rows, including $m=3,n=5$. | [LaTeX](positive.tex) · [Archive](positive-arxiv.tar.gz) |

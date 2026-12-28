@@ -1,0 +1,1876 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage{microtype}
+\hypersetup{
+ pdftitle={Learning monotone decision trees by retaining two comparison paths},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Proper learning under the uniform distribution},
+ pdfkeywords={Decision trees, membership queries, monotone Boolean functions, disjoint composition, adaptive queries}}
+\setlength{\textwidth}{34pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\out}{\mathrm{out}}
+\newcommand{\ZZ}{\mathcal Z}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\vol}{\mathcal B}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\andop}{\mathsf{AND}}
+\newcommand{\orop}{\mathsf{OR}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\title[Two comparison paths]{Learning monotone decision trees\\by retaining two comparison paths}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 68Q17, 06E30}
+\keywords{Proper learning, decision trees, monotone Boolean functions,
+membership queries, disjoint substitution}
+
+\begin{document}
+\begin{abstract}
+We give a polynomial-time proper learner for a class of
+increasing Boolean functions under the uniform distribution.
+The learner has membership queries and a leaf bound.
+At each prime gate of the hidden canonical formula, fixing
+controls of logarithmic cost must leave at most three other
+inputs relevant. These triples may overlap arbitrarily.
+Let $v$ be the minimum number of tests with two leaf children
+at a gate. For some fixed $\gamma>0$, the child counts above
+$v^{1-\gamma}$ must lie within a constant factor of one another.
+In particular one child may exceed the threshold with no
+extra condition on its partners. We retain two comparison
+paths that have already paid for common inputs. These paths
+bound the cost of identifying a competing support even if
+the reason for the earlier tests disappears. The result
+allows unbounded nesting. The general monotone problem
+remains open.
+\end{abstract}
+\maketitle
+
+\section{The question and the result}
+
+Let $f\colon\bits^n\to\bits$ be increasing in the coordinatewise
+order. We are given $n$, a positive integer $s$ and $0<\eps<1$,
+and may ask for $f(x)$ at words of our choice. There is some exact
+decision tree for $f$ with at most $s$ leaves. We have to write an
+ordinary decision tree $T$ such that
+\begin{equation}\label{eq:task}
+             \Pr_{x\sim\operatorname{Unif}(\bits^n)}
+                    [T(x)\ne f(x)]\le\eps .
+\end{equation}
+Every internal node tests one bit. All copies of a subtree count
+separately. Polynomial growth of the output size is permitted.
+The output need not itself be increasing. All logarithms are binary.
+For rational accuracy one may use $\ceil{\log(1/\eps)}$ and charge
+the time to read the parameters separately.
+
+This is the monotone milestone in Section~4 of the question
+of Blanc, Lange, Qiao and Tan~\cite{problem}. They allow
+randomized polynomial time and success probability at least
+$2/3$. We give a deterministic algorithm with a structural
+running-time guarantee. The earlier almost-polynomial
+learner~\cite{blqt} applies to general targets. For increasing
+targets O'Donnell and Servedio~\cite{os} give polynomial
+time for fixed accuracy with a different output representation.
+The conditional result of Wang~\cite[Theorem~1.1 and Appendix B]{wang}
+uses signed tests in the target construction and does not
+supply a barrier under the monotonicity promise.
+
+\subsection{Why a third input changes the search}
+
+For example, consider an address at which the requested function is
+\[
+                             a\land (c\lor g).
+\]
+The input $g$ can itself be computed by a very large tree.
+Changing it matters only at $a=1,c=0$. A computation with the
+other inputs all zero, and one with them all one, both miss it.
+With many addresses any ordered pair can occur as $(a,c)$.
+It would take an unbounded number of fixed words to distinguish
+every such pair. Running a fresh comparison for each word can
+exceed the budget for a single gate. This loss matters when
+gates are nested to arbitrary depth.
+
+One can try reading a set of partners in advance. The harder
+case is when those answers eventually point away from $g$.
+Another part of the gate can then need a pair of costly inputs.
+We show that two earlier computations, stopped immediately after
+certain required questions, can pay for searching this other part.
+They need not make the same queries. They need to agree on a
+lower bound for what they have already spent.
+
+\subsection{The hidden formula}
+
+A \emph{cherry} is a test with two leaf children. Let $V(h)$
+be the minimum number of cherries of an exact tree for $h$.
+A constant has value zero. A nonconstant function has value
+one exactly when it is a \emph{chain}, that is, a decision list
+with a leaf child at every test. Restriction cannot increase $V$.
+Indeed pruning that creates a cherry removes a subtree containing
+at least one. Thus $2V(f)\le s$ for a nonconstant target.
+
+A \emph{module} of an increasing function is a nonempty set of
+relevant bits for which all nonconstant sections obtained by
+fixing the other bits are the same. Call this common function
+its inner function. The canonical formula has as nodes the
+strong modules, those which overlap no other module.
+Overlap means nonempty intersection with neither set containing
+the other. The children of a node are the maximal proper strong
+modules it contains. The quotient is a logical gate on the
+values of the children, which we call its slots. A nonsingleton
+node is either a pure AND or OR node or a \emph{prime} node,
+where the logical gate has no proper nonsingleton module.
+We retain complete AND and OR nodes without bracketing when
+stating the conditions. This is the usual module decomposition,
+using the partitive family property~\cite{chm,bioch} as in
+\cite[Section~3]{partial}. Constants and a single relevant bit
+are treated directly.
+
+Write $\lambda(h)$ for the minimum number of modules partitioning
+the relevant bits of $h$ with chain inner functions. At a node $Q$
+let $F_Q$ be its function on the raw bits, $h_i$ its child functions
+and
+\[
+                v=V(F_Q),\qquad v_i=V(h_i).
+\]
+Each $F_Q$ is a restriction of $f$, since each gate is relevant
+in every slot and the blocks are disjoint.
+
+\begin{definition}\label{def:control}
+A set $A$ of slots is an order-three control set if, for every
+fixing of $A$, the gate depends on at most three other slots.
+Its cost is $\sum_{i\in A}\lambda(h_i)$. Write $p_3(Q)$ for
+the minimum such cost, and $P_3$ for the maximum of zero and the
+$p_3(Q)$ over prime nodes. The remaining slots at a fixing
+need not be the same as at any other fixing.
+\end{definition}
+
+\begin{theorem}\label{th:main}
+Fix integers $a\ge4$, $b\ge0$ and put $\gamma=1/a$.
+Suppose at each prime node the child counts satisfy
+\begin{equation}\label{eq:band}
+      v_i,v_j>v^{1-\gamma}
+             \quad\Longrightarrow\quad v_i\le 2^b v_j .
+\end{equation}
+There is a deterministic membership query learner recovering both
+lists of minimal certificates in time $2^{O(P_3)}\poly(n,s)$.
+In total time $2^{O(P_3)}\poly_{a,b}(n,s,1/\eps)$ it outputs
+a tree satisfying~\eqref{eq:task}. One may use depth at most
+\begin{equation}\label{eq:depth}
+ \min\{n,3(9L\ceil{\log s}+\ceil{\log(1/\eps)})\},
+ \qquad L=2^{60}a(b+1).
+\end{equation}
+No formula, control set, cherry count or control budget is
+supplied to the learner. Even without~\eqref{eq:band}, the number
+of membership queries and the output size are polynomial for
+fixed $a,b$.
+\end{theorem}
+
+In particular the running time is polynomial if $P_3=O(\log(2ns))$
+and~\eqref{eq:band} holds. The exponent in~\eqref{eq:depth}
+is conservative. The implementation can use a smaller depth
+certified by the plan actually found.
+
+\begin{corollary}\label{co:single}
+It suffices that $P_3=O(\log(2ns))$ and at every prime node
+at most one child have $V(h_i)>v^{1-\gamma}$ for some fixed
+$\gamma>0$. That child may participate in triples with arbitrary
+partners at the same nesting level.
+\end{corollary}
+
+\begin{proof}
+Decrease $\gamma$ to a reciprocal integer as in
+Theorem~\ref{th:main} and take $b=0$.
+\end{proof}
+
+\subsection{Comparison with earlier criteria}
+
+Recovery of the certificates already follows from
+\cite[Corollary~3.3]{three}. The issue is compiling them
+into a tree at polynomial cost. The section method~\cite{sections}
+allows pairs, pure sections and certain sparse interactions.
+The chronological argument in \cite[Section~5]{three}
+allows dense triples, in particular when each $v_i$ is at
+most $\sqrt v$. For an exceptionally large child,
+\cite[Theorem~1.7]{three} instead asks for a cheaper
+bound on at least one partner in each relevant triple.
+That bound can come from an order-two estimate throughout
+the partner's subtree. The algorithm there can discard
+verified answers and restart. Here we retain earlier answers
+without assuming a separate cheaper bound for either partner.
+
+The weighted hitting-set method~\cite{histories} allows
+whole read-once controls, arbitrary bounded sections on
+earlier levels and a purity condition for unrestricted nesting
+on the same level. In Section~\ref{sec:separate} we construct
+a family separating sufficient conditions. We make no comparison
+of the optimal running times of algorithms on those examples.
+
+
+\section{From queries to one gate}\label{sec:model}
+
+We state the interface to the earlier learning and composition
+arguments. The new comparison begins in Section~\ref{sec:two}.
+
+\subsection{Recovering the structure}
+
+A prime of sign $c$ is a minimal set of bits which, when all set
+to $c$, force the answer $c$. Monotonicity gives this form of
+each minimal certificate. The extreme word of a prime assigns
+the other bits $1-c$. Every bit of the prime is pivotal there.
+A tree must test them all on this word. No leaf is reached by
+two different such extreme words of the same sign, since the
+bits fixed to $c$ along the path would have to equal both primes.
+Thus the total number of primes is at most $s$.
+
+We use the following results of \cite[Sections~2--3]{three},
+which in turn use \cite[Section~3]{partial} and
+\cite[Sections~4 and 7]{subsets}.
+\begin{enumerate}
+\item Both lists can be found with polynomially many membership
+queries in $2^{O(P_3)}\poly(n,s)$ time. No advance bound on
+$P_3$ is needed.
+\item From the complete lists one can find the canonical
+decomposition, both lists at each quotient, chain tests and
+minimum chain partitions in polynomial time.
+\item On an explicit quotient with child costs $\lambda(h_i)$,
+an order-three control set of cost at most $K$ can be found
+in $2^{O(K)}\poly(n,s)$ time if it exists.
+\end{enumerate}
+
+We recall how these results separate query cost and search time.
+Minimizing a word on the side of its label finds a genuine prime.
+The two partial lists are closed under opposite witnesses, so each
+position of each prime meets an opposite prime in exactly that
+position. The decomposition of the resulting pairs uses common
+modules of the two bounding functions. At a provisional prime node
+with total children an extension of its quotient has an order-three
+control set of cost no greater than at the corresponding hidden
+node. Here a control child must consist entirely of hidden
+controls. The proof exposes one constituent of each observed
+child, choosing a data constituent when possible
+\cite[Lemma~2.1]{three}.
+
+To search, branch on a conflicting set of pins from opposite
+witnesses. Four compatible pivotal edges on distinct remaining
+positions suffice. If their positive and negative unions have no
+common control outside the present trial, set the other controls
+of the positive union high and the negative union low. All four
+positions are then relevant under the same control setting. After
+dealing with rows longer than three on the free positions, the
+intersection to branch on has size at most twelve. If a witness
+is missing one obtains an uncovered word, and if there are only
+three positions left the entire remaining table can be checked.
+A gap lifts to a query giving a new prime. An unsuccessful budget
+can be increased, starting from zero. An additional search by
+prices~\cite[Section~3.1]{three} can give earlier success.
+The only restarts needing more oracle work arise from new primes.
+In particular, the current theorem uses no price information
+about incomplete nodes.
+
+\subsection{The game at a node}
+
+Bracket AND and OR nodes as binary operations for compilation.
+At a prime node take an order-three control set. Split each chosen
+slot into a minimum partition of chain modules. These chains
+are the \emph{controls}. Each unchosen slot remains a \emph{datum}.
+Giving all controls fixes the chosen slots, leaving at most
+three relevant data positions. We refer to this function on formal
+data as a \emph{profile}. Further data pins can only reduce its
+support.
+
+The record of probes on a control is either a settled value or
+an unfinished prefix in the fixed chain order. An unfinished
+prefix still permits both values. Thus the compatible complete
+control values form a subcube, and every family of possible
+profiles has a least and greatest member by monotonicity.
+Restricting actual data values is also allowed. A light datum
+is itself a chain. Every other datum is heavy. For a light datum
+put $e_i=0$ and for each heavy datum take any weight
+\[
+                         1\le e_i\le \log v_i.
+\]
+Write $R=\log v$, $w(S)=\sum_{i\in S}e_i$ and $p(h)=w(\supp h)$.
+Data indices and control indices always refer to disjoint blocks.
+
+A real plan may ask the next bit of a control chain and predict
+the answer just before doing so. A wrong prediction costs one
+mistake. It may also ask for an entire datum. A light datum
+can be read with at most one mistake, by predicting continuation
+up to the last bit. For a heavy datum we count its weight.
+The actual cost of a lower-level call will enter the compilation
+in Section~\ref{sec:compile}. We keep all real answers and
+never need to request the same datum twice.
+
+\begin{lemma}[Comparison]\label{le:ref}
+There is a virtual comparison tree $T$ keeping the control
+chains and using just one formal bit for each datum. Each
+formal data bit is tested at most once per path. If $A$ is
+the set of data inspected on a completed path, and $m$ the
+number of wrong predictions on controls, then
+\begin{equation}\label{eq:ref}
+               w(A)\le R,\qquad m+w(A)\le R+1.
+\end{equation}
+Before any further question, if $m'$ mistakes have already been
+made, then for \emph{each} completion with data set $A$,
+\begin{equation}\label{eq:live}
+                              m'+w(A)\le R.
+\end{equation}
+We may include mistakes on the formal light data bits in these
+bounds. We may also take a new comparison on a restriction of the
+problem with the same upper bound and weights on unfixed data.
+\end{lemma}
+
+\begin{proof}
+Restrict every light datum to a pivotal edge. This gives one
+literal per light datum, without increasing the cherry count.
+Apply \cite[Lemma~7.1]{sub} and the prefix version
+\cite[Section~4.1, equation (7)]{three}. The construction
+simulates a raw exact tree, maintaining both outcomes of an
+expensive slot until reaching a literal in it. The accumulated
+decrease of the logarithm of the live cherry count pays at least
+$\log v_i$ before the literal is requested. A light mistake
+halves that count or is paid for by an earlier halving when
+reading a chain. Only a mistake ending the computation may be
+unpaid. On any extension, all the earlier mistakes and all the
+requested heavy slots therefore use decreases of the same count.
+This gives~\eqref{eq:live}. On a restriction, use the raw
+restricted comparison and discard the irrelevant slots. All
+unfixed relevant heavy slots still compute their old functions
+on disjoint inputs.
+\end{proof}
+
+Real controls are shared among all simulated runs. A simulation
+can request its own prefix anew, counting the whole sequence for
+analysis. Only fresh probes can cost real mistakes. In particular
+an interruption does not require a new physical chain order. A
+settled chain gives the same answer upon replay.
+
+\subsection{The desired local estimate}
+
+Set
+\[
+                 \eta=\frac1{2a},\qquad M=\eta R .
+\]
+The only case requiring a new proof will have a designated set
+$G$ of heavy data, called large positions. We assume
+\begin{align}
+ R-d\le e_g\le R-d+b\quad &(g\in G),&
+     e_i&\le R-M\quad(i\notin G),\label{eq:spread}\\
+ 1+d &\le M/50000,&
+     d&=\max_{g\in G}(R-e_g).\label{eq:small}
+\end{align}
+In particular $G\ne\varnothing$ in this case.
+The relation to~\eqref{eq:band} will be shown in
+Section~\ref{sec:compile}.
+
+\begin{theorem}[Local estimate]\label{th:local}
+In the order-three game, suppose either
+\begin{enumerate}
+\item $R\le 10^7(1+b)/\eta$ or every $e_i$ is at most
+$(1-\eta/200000)R$, or
+\item \eqref{eq:spread} and~\eqref{eq:small} hold.
+\end{enumerate}
+There is an exact plan such that on each path, with $P$ the
+sum of the heavy data weights requested and $t$ all the light
+mistakes, including those on controls,
+\begin{equation}\label{eq:goal}
+          P\le R,\qquad t\le 2^{45}a(1+b)(1+R-P).
+\end{equation}
+The real data touched lie in a set from the family described
+in Section~\ref{sec:catalogue}, with the designated group $G$
+allowed in the second case. In the first case a single possible
+support suffices.
+\end{theorem}
+
+We prove the estimate for a fixed game. Neither $T$ nor its path
+prices are input to the finite optimization.
+
+\section{Two measurements of a pair}\label{sec:two}
+
+For a nonempty set $J$ of data positions and a word $y$ on its
+exterior, write
+\begin{equation}\label{eq:face}
+    \Delta_J h(y)=
+    \sum_{D\subseteq J}(-1)^{|J|-|D|} h(\ind_D,y).
+\end{equation}
+The word inside $J$ is high exactly on $D$. The difference on
+the entire support of a nonconstant profile is nonzero. For
+support of size one or two this is immediate. On three relevant
+positions the possibilities, up to permutation, are AND, OR,
+majority, $a\land(c\lor g)$ and $a\lor(c\land g)$. Their
+coefficients are $1,1,-2,-1,-1$. This property is specific to
+small supports.
+
+\begin{lemma}[Measuring a face]\label{le:face}
+Suppose the available comparison has capacity $H$, meaning
+that~\eqref{eq:ref} holds with $H$ in place of $R$. If
+$w(J)>H$ the difference vanishes. Otherwise one may learn
+$\Delta_J h(y)$ using only real control probes, with at most
+\[
+                 2^{|J|}(2+H-w(J))
+\]
+mistakes. The result is the same for every control completion
+that remains possible. The claim applies within a comparison
+subtree if the fixed prefix does not inspect $J$ and the
+exterior fixes its other data answers as in that prefix.
+\end{lemma}
+
+\begin{proof}
+Fix the control completion. In a leaf missing a position of $J$,
+flipping such a position pairs the assignments reaching that leaf
+with opposite signs in~\eqref{eq:face}. In particular a nonzero
+difference forces some path on this face to inspect all of $J$.
+The argument also works after any common prefix of the paths
+on the face. This proves the vanishing claim.
+
+Use one simulation per word on $J$ with the given exterior.
+Discard a path as soon as no extension can read all of $J$,
+contributing zero. Just before the last fresh control probe
+in each continuing simulation, there is a path paying at least
+$w(J)$. Earlier mistakes of that simulation cost at most
+$1+H-w(J)$ by~\eqref{eq:ref}, and we allow one more.
+The signed sum is valid for all control completions agreeing
+with the record because the same cancellation works for each.
+This is the argument of \cite[Lemma~5.1]{three} in logarithmic
+units.
+\end{proof}
+
+The next observation is useful when two measurements start
+from different subtrees. They need only describe the correct
+logical faces. Write $h^0,h^1$ for the two tables on $J$ with
+the exterior set to all zero or all one, respectively.
+
+\begin{lemma}\label{le:pair}
+Let $|J|=2$. Suppose the two homogeneous differences are common
+to the current profiles and at least one is nonzero. Then all
+these profiles have the same support $S$ containing $J$.
+If the measured numbers are equal, $S=J$. Otherwise they
+also identify one common third position, in the sense that
+one may take it from the support of the least profile.
+
+When there is a third position, its actual value selects the
+relevant measurement. A positive value of the selected
+difference specifies AND on $J$ and a negative value specifies
+OR. A zero difference leaves at most one relevant position
+of $J$ in each profile.
+\end{lemma}
+
+\begin{proof}
+Every profile must use both members of $J$ by cancellation.
+An increasing function on two bits is AND or OR if both
+matter, and the second difference distinguishes them. The
+other four possibilities have zero second difference. A third
+relevant position changes the two measurements, since their
+difference is the full coefficient on the triple.
+
+Suppose now that $h\le k$ are two possible profiles with
+different third positions. We can set the third position of
+$h$ to one and that of $k$ to zero simultaneously. Hence
+\[
+                        h^0\le h^1\le k^0\le k^1.
+\]
+The first and last inequalities are strict somewhere. But at
+one endpoint the tables of $h$ and $k$ must be identical by
+the common nonzero measurement. This is impossible. Compare
+each profile to the least one to obtain the conclusion.
+\end{proof}
+
+Both measurements are useful. The tables $ac$ and
+$a(c\lor g)$ agree in the second difference on $a,c$
+at exterior zero but have different supports.
+
+\subsection{Chronological enumeration}
+
+We recall a search using~\cite[Section~5]{three} and state
+precisely the version needed here. Fix $q\ge1$. A position is
+\emph{upper} if its weight exceeds $q$. In a comparison of
+capacity $H$, do the following for each exterior bit $b_0=0,1$.
+\begin{enumerate}
+\item Give every nonupper datum the value $b_0$. Enumerate
+all eight binary strings of length three. In a simulation give
+the inspected upper positions the successive replies of the
+string, in order of first request. Interrupt before a fourth
+such request or upon reaching $\ceil{4q+2}$ simulated control
+mistakes. Include mistaken replays in the latter count.
+\item On every uninterrupted path try every subset $J$ of
+the upper requests with
+\begin{equation}\label{eq:passing}
+                       |J|\ge2,\qquad w(J)\ge H-4q .
+\end{equation}
+Measure the two homogeneous differences on $J$, using the
+indicated exterior also on other upper positions. Any nonzero
+result is success. Obtain both measurements on a successful
+pair.
+\end{enumerate}
+The two comparisons can be different if their homogeneous
+measurements are correct for the same family. No upper
+position being enumerated may be fixed in the starting
+prefixes.
+
+\begin{lemma}\label{le:early}
+The test costs at most $2^{13}q$ control mistakes. Consider a
+remaining profile having $k\ge2$ upper positions in its support
+and support weight at least $H-q$. If the two homogeneous
+measurements on these $k$ positions are valid, failure of the
+test is impossible.
+\end{lemma}
+
+\begin{proof}
+There are sixteen paths, at most four sets per completed path,
+and at most sixteen simulations per set by Lemma~\ref{le:face}.
+Each simulation costs at most $7q$ mistakes. This gives the
+stated estimate.
+
+Take the compatible control completion specifying the profile.
+Let $J$ be its $k$ upper positions. The lost weight from
+other positions is at most $(3-k)q$, so that
+\[
+                        w(J)\ge H-(4-k)q .
+\]
+At most one supporting position is left outside $J$. Thus one
+homogeneous difference is nonzero by the full coefficient.
+In the corresponding comparison a path on this face must read
+all of $J$. If $e>0$ additional upper positions are read, then
+$eq < H-w(J)\le(4-k)q$, so $e\le3-k$. The path has at most
+$1+(4-k)q$ control mistakes. One enumerated string reproduces
+its upper replies, including all additional ones in their actual
+order. This path cannot have been interrupted, and its set $J$
+passes~\eqref{eq:passing}. The nonzero measurement contradicts
+failure. The argument uses a completion compatible with all
+control probes including the last one made in the round.
+\end{proof}
+
+\begin{lemma}[Ordinary search]\label{le:ordinary}
+If every weight is at most $(1-1/N)R$ for $N\ge2$, there
+is a plan using data in a single possible support with $P\le R$
+and $t\le 2^{16}N(1+R-P)$.
+\end{lemma}
+
+\begin{proof}
+Use $H=R$ and run rounds $q=1,2,4,\ldots$ while $4Nq<R$.
+A support of weight at least $R-q$ must have two upper
+positions, since otherwise its weight is at most
+$(1-1/N)R+2q<R-q$. On success we have a common support,
+by Lemma~\ref{le:pair} or by the inclusion of three positions.
+On reaching the first round with $4Nq\ge R$ identify the
+profile as follows. Distinguish the least and greatest
+remaining profiles at some data word, using $T$ with real
+controls. At least one extreme is excluded. Their means under
+formal fair data are multiples of $1/8$, so their mean
+difference strictly decreases at most eight times. The cost
+is at most $8(R+1)$ control mistakes.
+
+Evaluate the resulting support with $T$, taking actual answers
+there and fixed fictitious answers off it. This adds at most
+$1+R-P$ control mistakes and at most three charges for light
+data. The final real weight $P$ is at most the price of a
+support still possible after all earlier failed rounds. Thus
+$q\le 2(1+R-P)$ at the last round. Summing the geometric costs
+and allowing $8(R+1)\le 40Nq$ in a late round proves the bound.
+\end{proof}
+
+For the first case of Theorem~\ref{th:local}, use the ordinary
+search with $N=\ceil{200000/\eta}$ or just distinguish extremes
+when $R$ is bounded as stated. The latter costs at most
+$8(R+1)+R+4$ mistakes. In both cases~\eqref{eq:goal} follows.
+For the rest of the local proof assume~\eqref{eq:spread}
+and~\eqref{eq:small}. By~\eqref{eq:ref} and Lemma~\ref{le:face},
+no path and no profile can contain two members of $G$.
+
+
+\section{Charging a common set before a large request}\label{sec:prepare}
+
+In this section we describe one procedure. We will limit its
+initial cost by alternating it with another procedure in
+Section~\ref{sec:alternate}. Both may add control answers to
+the same record.
+
+\subsection{An oriented graph of partners}
+
+Call a profile \emph{active} when it uses a member $g$ of $G$.
+An assignment on the other positions \emph{exposes} this
+profile if changing $g$ at that assignment changes the output.
+If both homogeneous assignments fail to expose it, there are
+exactly two partners. With both partners low the answer is
+zero and with both high it is one, independently of $g$.
+This follows from monotonicity and relevance. Add an edge
+$i\to j$ when giving the two partners $i=1,j=0$ exposes $g$.
+Add both orientations when applicable. Retain the profile
+and the large position witnessing each edge.
+
+\begin{lemma}\label{le:flip}
+For such an edge, on the word with $g$ high and both partners
+low, flipping $i$ changes the output and makes $g$ pivotal.
+Dually, with $g$ low and both partners high, flipping $j$
+changes the output and makes $g$ pivotal.
+\end{lemma}
+
+\begin{proof}
+At the mixed setting the answer equals $g$. At the two
+other settings it is the indicated constant.
+\end{proof}
+
+Use all current profiles to form this graph. On the edges
+whose two partners are heavy, let $C$ be the intersection of
+the set of sources and the set of sinks. An input in $C$
+therefore occurs in both roles, possibly at different addresses
+and with different large inputs. The set $C$ can only shrink as
+control probes are answered. Pinning any light data leaves these
+heavy edges unchanged. A new triple cannot be created by a pin,
+and a triple of heavy positions is independent of all the light
+pins.
+
+\subsection{The cutoff rule}
+
+Before each further action of a simulation we shall have
+an extension of its current path paying for some $g\in G$.
+The extension preserves every answer on that path, including
+fictitious ones. It suffices to exhibit a compatible control
+completion and a data assignment making $g$ pivotal while
+preserving those answers. If $g$ has already been inspected,
+its actual simulated answer is used. Pivotality requires the
+inspection at either answer. We call this a paying extension.
+
+\begin{lemma}\label{le:last}
+Consider a run with a paying extension before each action.
+Let $X$ be the set of all heavy nongroup positions inspected
+by its stop and let $m$ count the simulated control mistakes,
+possibly including mistakes on light data literals. Then
+\begin{equation}\label{eq:stop}
+                 w(X)\le d,\qquad m+w(X)\le1+d.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For a nonempty run take a paying extension immediately before
+the very last action. It has all of $X$, including the last
+question itself if that question is a heavy nongroup request.
+It may take a different answer there. Use~\eqref{eq:ref}
+for weight alone and~\eqref{eq:live} for earlier mistakes,
+and charge at most one for the last action. The large
+position has weight at least $R-d$. An empty run satisfies
+the claim directly.
+\end{proof}
+
+The same argument gives~\eqref{eq:stop} on any prefix.
+The extension need not exist after the final probe. This is
+important when that very answer rules out a large position.
+
+\subsection{Eliminating light partners}
+
+We first find a small set of light data. In a virtual comparison
+put every large position high and every other heavy position
+low. Give each light data literal the opposite of its prediction,
+and take the real control answers. Continue while some edge
+between two light positions has neither endpoint inspected, or
+some current source of a heavy edge is uninspected. In the former
+case both partners are free and can be set to expose the large
+input. In the latter case apply the source flip of
+Lemma~\ref{le:flip}. If a required omission remained at a leaf,
+varying the free positions for its witnessing control completion
+would contradict correctness. Thus the run stops as required.
+
+Let $F$ be the light positions inspected. They meet all remaining
+light-light edges. If $m$ counts just control mistakes,
+Lemma~\ref{le:last} gives
+\[
+              w(C)\le d,\qquad m+|F|+w(C)\le 1+d.
+\]
+Take the endpoints $B$ of a greedy maximal matching in the
+remaining undirected graph of light pairs, using fixed tie
+breaking. The edges of the matching are disjoint and each
+meets $F$, so $|B|\le2|F|$. Maximality makes $B$ a cover.
+Read the actual chains in $B$ and retain their answers.
+This leaves no unexposed light-light pair, since every old
+one lost a position. It costs at most $2|F|$ more mistakes.
+Only the matching is needed by the finite search, not $F$.
+
+\subsection{Exclusion by a word}\label{sec:word}
+
+We describe tests that either remove exposures or certify a
+common large position. For a low test, take a fixed word with
+the large inputs high. A high test has the large inputs low.
+The names refer to the partners. Assume that for each member
+of $C$ there is a current witnessing outgoing edge with both
+partners low in a low test, or a witnessing incoming edge
+with both high in a high test. This assumption is required
+throughout the run at the current $C$.
+
+Follow $T$ on the word, using real controls. Continue while
+some profile exposed by the word is compatible or some current
+member of $C$ remains uninspected. Exposure itself or the
+corresponding flip gives a paying extension. A leaf cannot
+omit any required member of $C$. At a leaf of a low test,
+answer zero excludes all exposures. Answer one empties $C$
+since otherwise a witnessing edge would give zero on the same
+word. If any exposure is still possible, its large position
+was asked on the path at this word. There is only one such
+position by~\eqref{eq:ref}. Measure its first difference at
+the word by Lemma~\ref{le:face}. Zero excludes all exposures,
+and one certifies that every compatible profile uses that
+position. The rule at a high leaf interchanges zero and one.
+
+With $C'$ the set at the end, a test therefore costs at most
+\begin{equation}\label{eq:test}
+                         5(1+d-w(C'))
+\end{equation}
+mistakes. Indeed the main run uses Lemma~\ref{le:last}. The
+extra measurement, of cost at most $2(2+d)$, is used only
+when $C'$ is empty.
+
+Apply the low and high tests with all heavy nongroup
+positions low and high respectively, in each case giving
+the remaining light data a common bit in both possible
+ways. At any time we may take a \emph{direct exit} if either
+no profile is active or every profile uses a common large
+position. Barring this exit, after the four tests all active
+profiles are unexposed triples with two heavy partners.
+Indeed the tests include both homogeneous settings and both
+mixed settings for a pair with a light and a heavy member.
+Only the fixed pins $B$ from the preceding step are used.
+
+\subsection{Retaining the comparisons}\label{sec:retain}
+
+Begin a step with
+\[
+                     U=C,\qquad z=1+d-w(U)\ge1.
+\]
+Assign every position occurring as a source only to one,
+and every position occurring as a sink only to zero. Give
+all other positions outside $U\cup G$ arbitrary fixed values.
+Apply the low and high tests again, now taking $U$ low and
+high respectively. Use this initial assignment outside
+$U\cup G$ for both runs. For an input still in $C$ the
+outgoing edge ends either inside $U$ or at a position
+initially occurring only as a sink. Hence both partners
+are low in the low test. The dual statement applies to
+the high test, verifying the assumption of
+Section~\ref{sec:word}. Every edge leaving or entering
+the complement of $U$, including one with both endpoints
+outside $U$, is exposed by one of the two tests. Thus all
+remaining active profiles have both partners in $U$.
+
+Now retain two prefixes of fresh comparisons. In one put
+all free nongroup positions low and $G$ high. In the other
+put all free nongroup positions high and $G$ low. Take real
+control answers and stop each at the first time it has
+inspected every member of the current $C$. This includes
+an immediate stop for an empty set. Before each action a
+flip gives a paying extension and a leaf cannot prevent the
+prescribed stop. Keep the prefixes with their assigned
+answers. Put $C'$ equal to the current $C$ after both stops
+and let $z'=1+d-w(C')$.
+
+Use a direct exit when available. If $z'>2z$, begin another
+step with the smaller set. Otherwise retain the current $U$,
+$C'$ and the two prefixes. The growing parameter is bounded
+by $1+d$, proving termination.
+
+\begin{lemma}\label{le:frozen}
+In the retained case the following properties hold, including
+after any further restriction by control answers.
+\begin{enumerate}
+\item Every active profile uses only $G\cup U$. Both retained
+prefixes have inspected $C'\subseteq U$. Put
+\begin{equation}\label{eq:H}
+          H=R-w(C'),\qquad 0\le w(U)-w(C')\le z.
+\end{equation}
+The weight outside $G\cup U$ already inspected in either
+prefix is at most $2z$.
+\item If $G\cup U$ keeps its respective settings and the
+other data inspected in the prefix keep theirs, the remaining
+comparison has capacity $H$ on free data, with the additional
+unit in the control mistake bound as in~\eqref{eq:ref}.
+\item The total cost in this procedure so far is at most
+$100z$. In case of a direct exit it is at most $100(1+d)$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The first comparison reached all members of a superset of $C'$.
+The second reached all of $C'$. Apply~\eqref{eq:stop} to each
+prefix and use $z'\le 2z$. Subtract the charge for $C'$ from
+every path of each comparison for the second assertion. The
+original edges need no longer be possible for this deduction.
+
+The initial matching and four tests cost at most
+$22(1+d-w(C))$ with $C$ taken at their end. Each repeated
+step costs at most $12z'$ by~\eqref{eq:stop} and~\eqref{eq:test}.
+The successive starting values more than double, and the
+last $z'$ is at most twice the final starting value in the
+retained case. These give the stated bounds, also for a
+direct exit during a step by using $1+d$ for its final value.
+\end{proof}
+
+
+\section{Using the retained paths}\label{sec:paired}
+
+From now on, \emph{original profiles} are the profiles after
+the light pins $B$ but before taking any actual heavy data
+answers. We always filter them by all control observations to
+date. In particular the learner can keep using a test on these
+profiles after an actual heavy data answer has made an earlier
+large position irrelevant. Put
+\[
+                     p_{\out}(h)=w(\supp h\setminus(G\cup U)).
+\]
+
+\begin{lemma}\label{le:other}
+For $8z\le q\le M/64$ there is a control-only experiment
+costing at most $2^{13}q$ mistakes with the following outcomes.
+\begin{enumerate}
+\item On success all original profiles have the same support
+$S$, disjoint from $G$. The experiment supplies a set
+$J\subseteq S\setminus U$ of size two or three and weight at
+least $H-4q$. In particular
+\begin{equation}\label{eq:cap2}
+                H-4q\le w(S\setminus U)\le H .
+\end{equation}
+For a pair it also supplies both homogeneous differences.
+\item On failure every original profile not using $G$ satisfies
+\begin{equation}\label{eq:failure}
+                            p_{\out}(h)< H-q.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Use the chronological experiment on the two retained subtrees at
+capacity $H$, with the upper positions taken only outside $G\cup U$.
+The fixed values on $G\cup U$ are those of their respective runs.
+The first continuation necessarily retains zero on every outside
+position it has fixed. The second retains one. No outside upper bit
+is fixed, by the $2z$ bound in Lemma~\ref{le:frozen}.
+
+Consider the two measurements for $J$ with $|J|\ge2$.
+Any active original profile uses only positions in $G\cup U$
+and therefore gives zero in both measurements. Any other
+original profile ignores $G$, on which the fixed values
+are opposite to the exterior bit. Hence the measurements
+in these subtrees really are the required homogeneous
+differences for the original profiles. On success, use
+Lemma~\ref{le:pair} or the inclusion of three positions.
+No active profile remains.
+
+To see the upper bound in~\eqref{eq:cap2}, take a continuation
+giving a nonzero difference and a compatible control completion.
+Some path on the face reads all of $J$. If there is a third
+supporting position outside $U$ and it was fixed in this
+prefix, its weight was paid in addition to $w(C')$. If it
+is free there, vary it too. The full coefficient forces a
+path reading the entire triple. In either case
+$w(C')+w(S\setminus U)\le R$.
+
+Finally suppose an original profile not using $G$ has
+$p_{\out}(h)\ge H-q$. It must have at least two outside
+upper positions, since otherwise
+\[
+                       p_{\out}(h)\le R-M+2q <H-q
+\]
+by~\eqref{eq:small} and~\eqref{eq:H}. Even an exterior
+position already fixed in the prefix contributes at most
+$q$ to the loss from $p_{\out}$ when passing to the upper
+set. Lemma~\ref{le:early} applied to that set proves the
+failure assertion and gives the cost.
+\end{proof}
+
+\subsection{The first experiment}
+
+Run Lemma~\ref{le:other} at $q_0=8z$. It is in range
+by~\eqref{eq:small}. A success is a direct exit with no
+active original profile. On failure we are ready to take
+real heavy answers. This is the end of the first procedure,
+denoted by $A$. In the ready case its mistakes so far
+are at most $2^{17}z$, by Lemma~\ref{le:frozen} and the
+experiment bound. On a direct exit the cost is at most
+$2^{17}(1+d)$.
+
+\subsection{Limiting early expenditure}\label{sec:alternate}
+
+There is a reason for a second procedure. On a direct exit,
+an original support can have weight close to $R$, so even
+$1+d$ mistakes may be too many. Use a procedure $E$ starting
+at the beginning of the game, before $B$ is read. It ignores
+all subsequent light data pins. It uses only real control
+answers until it succeeds or exhausts its rounds.
+
+Run the ordinary early test with $H=R$ at $q=1,2,4,\ldots$
+as long as $8q\le d-b$. The largest data weight is at
+most $R-d+b$ by~\eqref{eq:spread}--\eqref{eq:small}. A
+support of weight at least $R-q$ must therefore have
+two upper positions. On failure Lemma~\ref{le:early}
+excludes all such supports. After exhaustion, each
+remaining support weight $p$ satisfies
+\begin{equation}\label{eq:direct}
+                     1+d\le (17+b)(1+R-p).
+\end{equation}
+Indeed if the last test had parameter $q$, then $d-b<16q$
+and $p<R-q$. If there were no rounds, $d-b<8$.
+The inequality persists upon any further pins.
+
+Alternate $A$ and $E$ while both are active. Advance a procedure
+with fewer real mistakes until its next real mistake or until
+it stops, resolving ties in a fixed order. Reading a light
+chain in $B$ costs at most one mistake. The procedures may
+replay answers obtained by the other one, including earlier
+known prefixes of unfinished controls. Each procedure has
+finite work between switches. An additional control answer
+can only narrow the profile families. Thus all cutoff arguments
+for $A$ and all failed-round guarantees for $E$ are preserved.
+
+\begin{lemma}\label{le:alternate}
+The combined procedure either finishes with~\eqref{eq:goal}
+or reaches the ready case with at most $2^{19}z$ mistakes
+and no real heavy data requested.
+\end{lemma}
+\begin{proof}
+The mistake counts differ by at most one until the first stop.
+When $A$ is ready discard an unfinished $E$. If $E$ exhausts
+first, finish $A$ with the cost of $E$ bounded by that of $A$
+plus one. These rules give the ready-case bound.
+
+If $A$ takes a direct exit first, let $E$ finish. If $E$
+succeeds, whether first or second, use its support and evaluate
+there by $T$ as in Lemma~\ref{le:ordinary}. Replay the known
+light data as needed. The cost of $A$ is at most that of $E$
+plus one up to the latter's success. For its last $q$ the
+previous failure or $q=1$ gives $q\le2(1+R-P)$, covering
+all these costs.
+
+There remains a direct exit with $E$ exhausted. The combined
+cost to this point is at most $2^{19}(1+d)$. If no active
+profile remains under the light pins, apply
+Lemma~\ref{le:ordinary} on the restriction, with $N=1/\eta$.
+Otherwise every remaining profile contains a common $g\in G$.
+Identify a common support by testing the support of the
+current greatest profile for equality. For size three
+a nonzero full difference suffices. For size two use
+Lemma~\ref{le:pair}, accepting equality when both measurements
+have the same nonzero value. At size one the greatest profile
+is the projection onto $g$. All profiles below it have zero
+cofactor at $g=0$. A first difference of one with the other
+data low therefore certifies that all are this projection.
+Each failure removes the greatest profile. Strict decrease
+of its mean bounds the number of tests by nine. Since each
+tested support includes $g$, the cost is at most $288(1+d)$
+by Lemma~\ref{le:face}. Evaluate the common support using $T$.
+In all cases~\eqref{eq:direct} holds for $P$, which suffices
+for~\eqref{eq:goal}.
+\end{proof}
+
+
+\section{A real path and a possible return}\label{sec:real}
+
+We have reached the ready case of Lemma~\ref{le:alternate}.
+In particular~\eqref{eq:failure} holds for $q_0=8z$.
+Take a fresh $T$ with the light pins $B$. Use real controls,
+answer requests in $U$ for real, and give fixed fictitious
+answers to all other nongroup positions. Stop as soon as no
+compatible profile after the real answers still uses a member
+of $G$, or immediately before the first request to $G$.
+Write
+\[
+             D\subseteq U,\qquad x=w(D)
+\]
+for the real data in $U$ bought so far and their total weight.
+Call the path up to here the \emph{real prefix}, even though
+it may also include fictitious answers off $U$.
+
+\begin{lemma}\label{le:real}
+Before each action of this prefix there is a paying extension.
+The prefix costs at most $1+d-x$ control mistakes and has
+inspected no nongroup position of weight greater than $d$,
+even fictitiously. If a large position remains relevant,
+the comparison is about to request it, and it is the only
+possible relevant large position.
+\end{lemma}
+\begin{proof}
+A possible active profile that remains dependent on its
+large position under the real pins has all its partners
+in $U$. No fictitious exterior reply can interfere with
+an assignment exposing it. Thus a leaf is impossible as
+long as one remains, and Lemma~\ref{le:last} applies to
+all the heavy calls. If about to request $g\in G$, any
+other possible active position would have to be tested
+on an extension also containing $g$. This would violate
+the weight bound.
+\end{proof}
+
+If there is no large position left to handle, go to
+Section~\ref{sec:return}. Otherwise let $g$ be the impending
+request. We will delay committing to it. A profile that
+uses no large position may yet require a different expensive
+set of data.
+
+\subsection{At the fork}
+
+For now consider the profiles restricted to the free part
+of $U$ and the bit $g$. Give the exterior its fictitious
+settings, using the earlier replies. Use $D$ at its real
+values. Each profile that still involves $g$ is preserved
+exactly on these positions, independently of the exterior.
+No other profile can acquire a dependence on $g$.
+
+Take the subtrees at the two replies to $g$. In each subtree
+we have capacity
+\begin{equation}\label{eq:fork}
+                     H_g=R-x-e_g,\qquad 0\le H_g\le d-x
+\end{equation}
+for additional requests. In fact for any still possible
+profile using $g$, if $p'$ is its remaining weight apart
+from $g$, the number of control mistakes on the real prefix
+is at most $1+H_g-p'$. The nonzero full difference on the
+remaining support forces a continuation paying $x+e_g+p'$.
+It agrees with the real prefix since the varied positions
+are free. All further control replies are chosen according
+to the compatible completion specifying the profile.
+
+\begin{lemma}\label{le:atfork}
+Without any other real heavy calls one can either certify
+that every remaining profile uses $g$, with a common remaining
+support, or certify that none does. In the former case the
+control cost of this test is at most $2^{16}(1+H_g-p')$.
+In the latter case it is at most $2^{16}(1+H_g)$.
+\end{lemma}
+
+\begin{proof}
+Take $q=1,2,4,\ldots$ while $4q<H_g$. Take both replies to
+$g$ with no real call and enumerate length-two strings on
+the upper positions of $U\setminus D$ with weight greater
+than $q$. Use the two homogeneous settings on the other
+free positions of $U$. Stop before a third upper request
+or at $\ceil{4q+2}$ mistakes. Try every set comprising
+$g$ together with one or two upper positions in the
+transcript whose weight apart from $g$ is at least $H_g-4q$.
+For a difference on this set take the appropriate subtree
+for each supplied value of $g$. The cancellation proof applies
+with $g$ always inspected, and with its weight already removed
+from the capacity. A success gives a common support by
+Lemma~\ref{le:pair} or by inclusion. There are at most
+sixteen paths and three sets per path, costing at most
+$2^{13}q$ mistakes in total.
+
+On failure no profile using $g$ with $p'\ge H_g-q$
+remains. Indeed it would have $k\ge1$ upper positions in
+its other support, with weight at least $H_g-(3-k)q$.
+A homogeneous exterior detects that set together with $g$
+because there is at most one other supporting position.
+On a forcing path there can be at most $2-k$ extra upper
+requests. Its control mistakes are at most $1+(3-k)q$.
+Thus the required transcript and the difference were tested.
+
+In the first round with $4q\ge H_g$, distinguish the extreme
+restricted profiles on all the free positions under
+consideration, including $g$. Use the subtree for the designated
+reply to $g$. At most eight runs of cost $1+H_g$ each are
+needed, and the resulting profile gives the required
+certificate. If it no longer uses $g$, no profile can still
+use a large input under the real pins by Lemma~\ref{le:real}
+and preservation on the restricted problem. Otherwise
+$q\le 2(1+H_g-p')$ for the identified support by the last
+failure, with $q=1$ automatic. On a negative result the
+corresponding bound $q\le 2(1+H_g)$ suffices. Summing the
+geometric costs proves the estimates.
+\end{proof}
+
+On the first outcome ask for $g$ and continue the actual
+comparison on the known support, giving arbitrary replies
+on the remaining irrelevant positions. The real prefix
+and suffix together incur at most $1+R-P$ control mistakes
+by~\eqref{eq:ref}. All real heavy calls are in $U\cup\{g\}$,
+and $P\le x+e_g+p'\le R$. Moreover
+\begin{equation}\label{eq:bandcharge}
+                z=1+d-w(U)\le1+b+R-P .
+\end{equation}
+Lemma~\ref{le:alternate} and Lemma~\ref{le:atfork} now give
+\eqref{eq:goal}.
+
+On a negative result no actual large answer has been bought.
+Whether this outcome is reached before or through the fork,
+the only real heavy calls are $D$. The expense since leaving
+the ready state is at most $2^{17}(1+d-x)$ control mistakes.
+We will sometimes need a sharper separate estimate for the
+real prefix.
+
+\section{Paying for the competing support}\label{sec:return}
+
+Keep the actual answers to $D$ and all control replies.
+The actual problem no longer depends on any large input.
+For each original profile using a large input, only positions
+in $U$ can now be relevant. The remaining original profiles
+satisfy~\eqref{eq:failure} at $q_0$.
+
+Repeat the experiment of Lemma~\ref{le:other} at
+$q=2q_0,4q_0,\ldots$ while $q\le M/64$.
+The retained comparisons still start from their original
+prefixes, ignoring $D$. The proof of their capacity uses
+the actual tests in those prefixes, not the continuing
+existence of any active profile.
+
+\subsection{A late finish}
+
+If all these tests fail, the last failing $q$, including
+$q_0$, exceeds $M/128$. Identify the profile of the actual
+problem with $D$ pinned by distinguishing extremes on a fresh
+comparison. Evaluate its remaining support. The total real
+heavy weight is at most $w(U)$ if the profile used to be
+active, and otherwise at most
+\[
+             w(U)+H-M/128\le R+z-M/128\le R-M/256
+\]
+by~\eqref{eq:small}. The first bound $w(U)\le d$ is smaller.
+The expenses of the tests form a geometric sum. Together
+with the earlier costs and at most $8(R+1)$ more control
+mistakes, the total is below $2^{21}(R+1)$. This gives
+\eqref{eq:goal}.
+
+\subsection{The first successful experiment}
+
+Suppose the first success occurs at $q$. Write $S$ for
+the common original support and $J$ for the tested set.
+Use $p=w(S\setminus U)$. The preceding failure for these
+same original profiles implies
+\begin{equation}\label{eq:reserve}
+ \begin{aligned}
+ R-x-p &> q/2-z+w(U)-x\\
+       &\ge 3q/8+w(U)-x ,
+ \end{aligned}
+\end{equation}
+by~\eqref{eq:H} and $q\ge16z$. Thus $R-P$ covers
+$3q/8$ even if we buy every position in $U\cup S$.
+In particular it pays for the $2^{19}z$ preparatory cost
+and the geometric sum of at most $2^{14}q$ more mistakes.
+If $P\le x+p$, the additional $w(U)-x$ in~\eqref{eq:reserve}
+also covers the $2^{17}(1+d-x)$ expense, since
+$1+d-x=z+w(U)-x$.
+
+There is an important exception. The third position besides
+a pair $J$ can belong to $U\setminus D$. Buying it can
+consume almost the entire additional margin $w(U)-x$.
+For that case we use the following lemma.
+
+\begin{lemma}\label{le:third}
+If $|J|=2$ and $S=J\cup\{j\}$ with $j\in U\setminus D$,
+the real prefix made at most $1+R-x-w(S)$ control mistakes.
+The transfer to this part of the proof could not have involved
+the fork experiment of Lemma~\ref{le:atfork}.
+\end{lemma}
+\begin{proof}
+Every $i\in J$ satisfies
+\[
+      e_i\ge H-4q-(R-M)\ge M-d-4q>d
+\]
+by~\eqref{eq:passing},~\eqref{eq:small} and $q\le M/64$.
+Neither was tested even fictitiously on the real prefix by
+Lemma~\ref{le:real}. Nor was $j$, since every inspected
+member of $U$ was bought. Fix a remaining control completion.
+The entire support $S$ is free after this prefix. Its full
+coefficient is nonzero, hence some extension of this very
+prefix reads all of $S$. This pays $x+w(S)$ and gives
+the asserted bound on earlier mistakes. Had a large
+question been reached, it would precede $S$ on the same
+extension. That contradicts~\eqref{eq:ref}.
+\end{proof}
+
+\subsection{Evaluation}
+
+If $|J|=3$, use either retained continuation with real answers
+on $J=S$. No earlier test in its prefix fixed any of these
+positions, and all other data are irrelevant on the remaining
+control subcube. If the new real weight is $P_1$, this
+costs at most $H+1-P_1$ more control mistakes, which is
+at most $1+R-P+z$ by~\eqref{eq:H} and $P=x+P_1$.
+We used $P\le x+p$.
+
+If $|J|=2$, read a third position when present, using its
+earlier answer if already known. When outside $U$ its
+weight is at most $4q$ by~\eqref{eq:passing} and
+\eqref{eq:cap2}. A nonzero measurement for its actual
+value, or either measurement in the absence of a third
+position, gives the exact operation on $J$. Evaluate it.
+When the third position is in $U\setminus D$, invoke
+Lemma~\ref{le:third} for the prefix expense. Otherwise
+$P\le x+p$. In the exceptional case $P\le x+w(S)$,
+so the sharper prefix bound suffices.
+
+Finally, a zero measurement at the actual third value
+leaves only constants and projections on $J$. Distinguish
+these remaining profiles using real controls and a fresh
+comparison with the known pins. Read at most one position
+of $J$. The total cost of the strategy in light mistakes
+is then at most $2^{21}(1+R)$, affordable because
+\[
+             P\le w(U)+4q+R-M\le R-M/2 .
+\]
+Together with~\eqref{eq:reserve}, these estimates prove
+\eqref{eq:goal} in every case. For a successful
+paired experiment without a projection finish, the bounds
+in this section sum to less than $2^{25}(1+b)(1+R-P)$.
+The more generous constant in Theorem~\ref{th:local}
+also covers the ordinary search and the factors $1/\eta$
+in the other cases.
+
+
+\section{Computing the strategy}\label{sec:compile}
+
+We now describe the finite family of tests and the induction
+through the canonical formula. All statements about possible
+profiles for this purpose concern the explicit table on the
+chosen control and data positions. There are at most $2^K$
+full control words. One obtains each profile by discarding
+incompatible rows, removing fixed positions and minimizing
+each list by inclusion. A profile's support is the union of
+either of its two minimized lists. These operations use the
+complete lists recovered in Section~\ref{sec:model}.
+
+\subsection{Prices for the comparison only}
+
+Use the decomposition from the complete lists. Find the
+minimum chain partitions before bracketing the AND and OR
+nodes. At a trial budget $K$, proceed from the bottom up.
+Each node uses a direct plan on a chain when possible.
+Otherwise its heavy child plans have integer fees $K_i$,
+defined to cover the sum of light mistakes and fees paid
+on calls to their own children. The fee on a chain is one.
+At every nonchain $H$ we will maintain
+\begin{equation}\label{eq:fee}
+               K(H)+6L\le L\log\vol(H),
+ \qquad \vol(H)=V(H)^7 U_0(H)U_1(H).
+\end{equation}
+Here $U_c$ is the directional quantity in
+\cite[Section~5]{sub}. On a constant $b_0$ it equals
+$\ind\{c=b_0\}$. For other functions its value is the smaller
+of $2V(H)$ and the minimum of
+$U_c(H_{j=0})+U_c(H_{j=1})$ over relevant raw positions $j$.
+The potential is nonincreasing under restriction and satisfies
+\[
+                     v^9\le\vol(H)\le4v^9,\qquad v=V(H)
+\]
+for nonconstant $H$. The search does not evaluate this potential.
+
+For a heavy data child put
+\[
+        \alpha_i=\log\min\{m\in\mathbb N:m\ge2,\
+                                  2^{K_i+4L}\le m^{9L}\}.
+\]
+By the child invariant, $\alpha_i\le\log v_i$. Form
+$G=\{i:\alpha_i>R-M\}$ among heavy data, use $e_i=\log v_i$
+on $G$ and $e_i=\alpha_i$ on the other heavy data.
+Every heavy request satisfies
+\begin{equation}\label{eq:feechild}
+                           K_i+4L\le9Le_i .
+\end{equation}
+The set $G$ is a prefix in nonincreasing order of $K_i$,
+with no tie split. The actual search will allow all prefixes.
+
+\begin{lemma}\label{le:applicable}
+Under~\eqref{eq:band}, these prices satisfy one of the two
+cases of Theorem~\ref{th:local}. This holds also after removing
+one heavy datum and keeping the original $R$ and the other
+prices.
+\end{lemma}
+
+\begin{proof}
+The conclusion is immediate for $R\le10^7(1+b)/\eta$ or
+$G$ empty. Each member of $G$ exceeds the threshold
+in~\eqref{eq:band} in true counts. Its weights therefore
+satisfy~\eqref{eq:spread}. If $d\ge M/100000$, then
+$d-b\ge M/200000$ since $M>10^7(1+b)$. Thus even the
+largest weight satisfies the ordinary condition.
+Otherwise $1+d\le M/50000$. The argument still applies to
+a subset of the original $G$, recomputing $d$ if needed.
+\end{proof}
+
+\subsection{The catalogue of data sets}\label{sec:catalogue}
+
+A position becomes touched on the first raw probe of its
+chain or the first request of its value. Allow any set of
+controls. Permit all subsets of unions of the following
+three sets of data. All lists of choices include the empty set.
+\begin{enumerate}
+\item Start with up to two light data positions $I$ common
+to every profile support containing some fixed heavy
+position $j$. The empty choice requires no $j$. Use the
+endpoints of the greedy matching on the hidden light pairs,
+deleting the positions $I$ before finding the matching.
+Take their union with $I$, keeping the matching only if it
+has at most $2(1+\ceil{\log s})$ endpoints.
+\item Use the intersection of sources and sinks of the hidden
+heavy edges, provided it has at most $\ceil{\log s}$ elements.
+\item Use one support at a complete fixing of the controls.
+\end{enumerate}
+In the first item we may also use $I$ by itself. Build the
+two graphs at arbitrary partial assignments of the control
+\emph{values}, possibly different for the two items. Take all
+prefixes of the heavy fee order with at most one position
+removed when specifying the large group. We may pool families
+across all guesses. Ignore a triple for a graph unless it
+contains exactly one member of the guessed group.
+
+Without initial enabling tests take $I=\varnothing$. The two
+graph choices give the sets $B,U$ of the comparison. Only
+the current control value restrictions matter to the graphs.
+In particular, no table of the earlier fictitious assignments
+is needed. Pinning $B$ cannot affect a triple of heavy
+positions. The two size limits follow from~\eqref{eq:stop},
+$R\le\log s$ and the lower bound one on positive weights.
+The remaining requests in an ordinary search, at the large
+fork or on a competing support fit inside one original
+support. Indeed an actual restriction can only remove
+positions from the support at its control word. This
+also covers the two interleaved procedures, since $E$ uses
+no data until a success and $A$ uses only $B$ while $E$
+can still win. This proves the claimed family bound in
+Theorem~\ref{th:local}.
+
+The extra choices of $I$ and the one omitted position handle
+the exceptional step in the next proof. There are at most
+$3^K$ partial assignments of control values.
+There are polynomially many choices of a prefix with one
+omission and of $I$. Each listed union has size
+$O(1+\log s)$. It follows that constructing the family
+and closing it under subsets takes $2^{O(K)}\poly(n,s)$
+time, without any unknown quantities.
+
+\subsection{Induction through a large child}
+
+\begin{lemma}\label{le:composition}
+At $K\ge P_3$, if the nonchain child plans satisfy
+\eqref{eq:fee}, a plan fitting the permitted family satisfies
+\eqref{eq:fee} at the parent. At binary AND and OR all slot
+sets may be used.
+\end{lemma}
+
+\begin{proof}
+At a prime node use the control set of cost at most $K$
+found by the search. Its chain refinement has the required
+profiles and leaves all the original data blocks intact.
+Apply Lemma~\ref{le:applicable} and Theorem~\ref{th:local}.
+At a binary gate use Lemma~\ref{le:ref} directly with true
+weights and the actual chain orders, as in
+\cite[Section~7]{three}. A light chain can be read with at
+most one mistake each, so the local estimate holds with
+room to spare.
+
+If $c$ heavy children are requested, write $k$ for the sum
+of their fees. With the logarithmic notation of this paper,
+\[
+     P\le R,\qquad k+4Lc\le9LP,\qquad
+     t\le L\floor{1+R-P}.
+\]
+The last inequality uses $\floor{u}\ge u/2$ for $u\ge1$.
+Consequently
+\begin{equation}\label{eq:spare}
+             k+t+7L\le 9LR+8L(1+P-R)-4Lc.
+\end{equation}
+When $P\le R-1$ or $c\ge2$ the right hand side is at
+most $9LR$. This leaves $L$ units to spare in~\eqref{eq:fee}.
+The case $c=0$ is included since a nonchain has $v\ge2$.
+
+For the other case we recall the large-child argument of
+\cite[Lemmas~7.2--7.3]{sub}. A single child $j$ with
+$e_j>R-1$ has $2v_j>v$. There can be at most one such
+child. Let $\ZZ$ be the settings of all other raw bits at
+which the output as a function of this child is its value,
+instead of a constant. If $\ZZ$ is not a subcube,
+$2\vol(h_j)\le\vol(H)$. Since $t\le L$ when only this
+child is requested and $P>R-1$, its own invariant suffices.
+
+If $\ZZ$ is a subcube, change the strategy from its beginning.
+The same cited lemmas show that the pins prescribe whole light
+slots with subcube fibers. These are literals, pure conjunctions
+or pure disjunctions at the prescribed values. Check the
+control pins first and then the data pins, predicting
+agreement. A first disagreement terminates this check with one
+mistake. Complete agreement allows the single request to $j$,
+paid by restriction monotonicity. After disagreement the result
+is independent of $j$. Fix $j$ to zero, keep the actual
+restrictions on the light slots and use the comparison again
+with the same $R$ and other weights. Lemma~\ref{le:applicable}
+still holds. Uniqueness excludes a second exceptional request,
+and the spare unit in~\eqref{eq:spare} pays for this failure.
+An already constant remainder costs nothing.
+
+For each full control fixing at which $j$ is relevant, every
+required data pin must occur in the profile support. Starting
+from an enabling word, changing this pin destroys the
+dependence on $j$, so the pin must be relevant. There are
+at most two, and one can take the actually checked ones
+as $I$ in the first item of the catalogue. A triple after the
+disagreement is precisely an original triple surviving those
+fixed data and the removal of $j$. Triples of two light
+partners therefore require the stated deletion of $I$.
+For heavy edges, if $j$ was removed from $G$, no original
+profile with a remaining large member could have used $j$.
+The only case needing the graphs has $M>1$ and then
+$e_j>R-1$ implies $j\in G$. The other cases use just $I$ and
+one support. This proves legality through the exception as well.
+\end{proof}
+
+\subsection{The finite minimization}
+
+Give each node the same local action allowance $D_0$ as in
+\eqref{eq:depth}, with $n$ optionally replaced by the number
+of relevant bits. For each allowed set of touched slots, record
+which ones are settled and at what value, and the lengths of
+the nonempty unfinished chain prefixes. Such a prefix uniquely
+determines all earlier answers in that chain, since none was
+forcing. Record the remaining allowance as well. A forcing
+row in either list returns its label at zero cost. At zero
+remaining allowance without a forcing row, end with an
+unresolved leaf at zero further cost.
+
+For every permitted next test recursively solve both sides
+with one fewer action. If the subsequent fees are $u_0,u_1$,
+a heavy request to $i$ costs $K_i+\max(u_0,u_1)$. A chain
+probe costs
+\[
+                \min\{\max(u_0+1,u_1),\max(u_0,u_1+1)\}.
+\]
+Take the least available cost, declaring the entry infeasible
+if none exists. Record the corresponding prediction and
+both continuations. This is ordinary minimization over
+finite strategies. The future game is determined by the
+record. Thus a history-dependent comparison proves an upper
+bound on this table too. Cutting the exact local comparisons
+at $D_0$ cannot raise their fees.
+
+At each node one can also try the subset search
+of~\cite[Section~3]{subsets} at width $2^K$. This option uses
+no control set and has a downward closed family of at most
+$(n+1)2^K$ sets. Each set has at most $K+\log(n+1)$ members
+by downward closure. We use this option in the implementation.
+A cheaper successful child plan preserves the induction
+because the prices for the proof are chosen with those
+actual fees.
+
+By Section~\ref{sec:catalogue} the number of sets of touched
+positions is $2^{O(K)}\poly(n,s)$. On a set of size $u$,
+settled statuses and the designation of unfinished chains cost
+at most $3^u$ choices. The sum of the unfinished lengths is
+at most $D_0$, so even allowing zero lengths there are at
+most $\binom{D_0+u}{u}\le2^{D_0+u}$ possibilities.
+Here $u\le K+O(\log(2ns))$. Thus the time at a budget is at
+most $2^{O(K+D_0)}\poly(n,s)$. The table stores polynomial-bit
+fees, for even the full path cost cannot exceed the number of
+raw bits in the block when no slot or raw test is repeated.
+
+\subsection{Expanded output and uniform error}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{th:main}]
+Increase $K$ from zero until all plans exist and the root fee
+$m$ is at most $9L\ceil{\log s}$. For a nonchain root, this
+happens by $P_3$ by Lemma~\ref{le:composition} and the upper
+bound on $\vol$. At a chain the fee is one and $s\ge2$.
+A constant is immediate. An earlier success needs only the
+fee bound and correctness of the table. Even outside the
+promise we can eventually use all slots in the subset search.
+The reference strategy and the same induction with true
+weights then suffice.
+
+Write out both branches separately at every physical test,
+returning from a child into the corresponding continuation
+of its parent. Each local action is a raw test or a call
+to a previously untouched nonconstant block on a disjoint
+set of bits. No path repeats a raw bit. The total number of
+mistakes on every prefix is bounded by $m$, since an interrupted
+child call has already been charged its full fee. Every
+returned label prior to an unresolved stop is correct by
+induction on the block and the forcing-row test.
+
+Stop globally after
+\[
+                  D=\min\{D_0,3(m+\ceil{\log(1/\eps)})\}
+\]
+raw probes, propagating completed returns before cutting.
+A local unresolved leaf needs $D_0$ distinct raw probes,
+because each completed call represents at least one new raw
+test. Assign unresolved outputs zero. If the horizon uses
+all relevant bits, every path that long is decided. Otherwise
+a fresh probe has a fair answer given the past. Pad early
+terminations with independent fair mistakes to get a total
+$Z$ on $D$ steps. The unresolved probability is at most
+\[
+                   \Pr[Z\le m]\le2^m\mathbb E2^{-Z}
+                      =2^m(3/4)^D\le\eps ,
+\]
+using $(3/4)^3<1/2$. The tree has at most $2^D$ leaf
+occurrences. Each step in its expansion takes polynomial
+time, and it uses no more membership queries. Together with
+the recovery and table bounds this proves the claim.
+\end{proof}
+
+
+\section{A separation of the guarantees}\label{sec:separate}
+
+We verify that the band assumption permits new combinations
+of large inputs and partners, even allowing the other options
+of the stated structural theorems gate by gate. The comparison
+gives no lower bound on the size or time actually achieved by
+another implementation.
+
+\begin{proposition}\label{pr:separate}
+There are increasing targets with $s=\poly(n)$ satisfying
+Corollary~\ref{co:single} with $\gamma=1/4$ and unbounded
+nesting depth for which the combined structural parameter in
+\cite[Theorem~1.7]{three} is superpolynomial for every fixed
+choice of the arity, exponent and word bound. The same
+targets escape every fixed number of levels in
+\cite[Definition~1.1]{histories} at logarithmic control budget
+and fixed residual arity.
+\end{proposition}
+
+\begin{proof}
+We use the selector of \cite[Lemma~9.1]{three}. For large $u$
+there are $2u$ control bits and up to $1+2^{\floor{u/2}}$
+data bits. On fixing the controls it can demand specified
+majorities of triples at distinct addresses, as well as each
+individual datum. All other sections are constants or single
+bits. The construction uses the middle layer of the control
+cube and reserves some addresses one level above it. It has
+no proper nonsingleton module, and substitution on disjoint
+blocks makes those blocks its canonical children.
+
+Fix a sufficiently large integer $c$. For a growing integer
+$\ell$ put $t=c3^\ell$. Use as a partner $A$ the nested
+selector $F_\ell$ of \cite[Proposition~9.2]{three}, with base
+parameter $c$. Its base is the OR of $2c+1$ separate two-bit
+ANDs. At each level $i$ the selector parameter is $c3^{i-1}$.
+Use every majority triple, substituting separate copies of the
+preceding level into three specified slots. We recall four
+features of this example.
+\begin{enumerate}
+\item It has an exact tree with at most $2^{3t}$ leaves and
+has cherry count greater than one.
+\item Each prime gate in it has order-three control cost at
+most $2t$ and each of its child counts is at most the cube
+root of its own count.
+\item At the top of $A$, at least $2^{\floor{t/6}}-3$
+raw data bits occur in all possible majority triples of those
+bits. Consequently an order-two control set has cost at least
+$2^{\floor{t/6}}-5$. Indeed any three omitted ones remain
+jointly relevant at their address.
+\item Fix a level bound $h$ and residual arity $r_0$ in the
+weighted method. With $3^j>r_0$ and $\ell>hj$,
+\cite[Proposition~9.4]{three} gives the necessary control
+budget
+\[
+                         2^{\floor{c3^{\ell-hj-1}/2}}-5 .
+\]
+\end{enumerate}
+
+As a much larger input take a selector $G_0$ with parameter
+$t^3$, with $2^{\floor{t^3/2}}$ raw data bits, and no
+majority requests. By the prime count argument of
+\cite[Proposition~9.3]{three},
+\[
+        4^{t^3}/\poly(t) \le V(G_0)\le 2\cdot4^{t^3}.
+\]
+Its order-one control cost is at most $2t^3$. Its minimum
+chain partition consists of singletons.
+
+At a new top selector with parameter $t^2$ use $G_0$ and
+$m=2^{\floor{t^2/2}}$ disjoint copies $A_1,\dots,A_m$ of
+$A$. Prescribe the majority on $G_0,A_i,A_j$ for every
+$i<j$. Use no other triples there. Reading the top address
+then the selected blocks gives the bounds
+\[
+   V(G_0)\le v\le s=4^{t^2}\,2^{6t}\,2\cdot4^{t^3},
+           \qquad \log n=\Theta(t^3).
+\]
+The lower bound follows by restriction. The upper count
+also bounds the required number of variables up to an
+additive constant, as every variable is relevant.
+Thus $P_3=O(\log n)$ and the only possible child above
+the $3/4$ power at any prime node is $G_0$ at the root.
+
+For the earlier mixed-profile condition at the top node,
+$V(G_0)^N>v^{N-1}$ for every fixed $N\ge2$ and all large
+$\ell$. The common exterior words must realize both mixed
+assignments on every pair $A_i,A_j$. Their columns therefore
+must be distinct, requiring at least $\log m$ words. The
+alternative partner test requires the order-two bound in
+at least one entire partner subtree in each such triple.
+This would cost at least $2^{\floor{t/6}}-5$ by the third
+feature. An order-two test at the root must either take
+$G_0$ as a control or take all but at most one of the
+$A_i$. Both choices have superlogarithmic cost.
+
+For the subset alternative from~\cite{subsets}, every set
+whose product of true child counts is at most $v$ contributes
+to the sufficient count. Take $k=\floor{t^2/5}$. Each set
+of $k$ distinct partners has product at most $2^{3tk}\le v$
+for large $t$, yet
+\[
+                     \log\binom{m}{k}\ge k\log(m/k)=\Omega(t^4).
+\]
+Thus even the best of these bounds at the root is
+superpolynomial in $n,s$. Finally, the weighted classes
+are closed under restrictions. A singleton address exposes
+$A$ itself, so the fourth feature forces control budget
+exponential in $t$ for each fixed $h,r_0$.
+\end{proof}
+
+
+\begin{remark}\label{rem:fee}
+The more general fee argument of \cite[Sections~6--7]{three}
+also handles this example. Indeed the square-root condition
+holds throughout each partner $A_i$. Applying that result
+separately there bounds the fees by $9\cdot102536$ times
+the logarithm of the corresponding cherry count, independently
+of the scale chosen at the top. The bound holds at the larger
+common horizon by the exact comparison and truncation argument
+in that paper. At the top the other inputs besides $G_0$ are
+such partners or literals. This supplies a fixed benchmark
+for the earlier fee argument with its adjusted scale.
+Proposition~\ref{pr:separate} concerns the explicit structural
+criteria only. Our proof of Theorem~\ref{th:main} does not
+need this separate induction on partner subtrees.
+\end{remark}
+\section{Verification and limits}\label{sec:checks}
+
+\subsection{An example learned from a membership oracle}
+
+Take four address bits and four data blocks named $g,y,a,c$.
+Below weight two of the address return zero and above it return
+one. For the remaining addresses the profiles in increasing
+binary order are
+\[
+\begin{array}{c|c@{\qquad}c|c}
+0011 & \operatorname{Maj}(g,y,a) & 0101 & g(y\lor c)\\
+0110 & \operatorname{Maj}(g,y,c) & 1001 & a\lor c\\
+1010 & gya & 1100 & \operatorname{Maj}(g,y,c).
+\end{array}
+\]
+These addresses are incomparable, so the function is increasing.
+Take $g$ to be an OR of four disjoint two-bit ANDs, and $a$
+an OR of three. Let $y$ and $c$ each be an AND of two disjoint
+two-bit ORs. There are 26 raw bits. Each block on $k$ pairs
+has a tree with $2^{k+1}-1$ leaves by checking the pairs in
+order. A valid leaf budget is $16\cdot31\cdot15\cdot7$ since
+at most three blocks matter at a fixed address.
+
+Given just membership queries and the learning parameters,
+at accuracy $1/8$ the learner made 14885 queries, found
+227 positive and 378 negative primes and produced a tree of
+5092 leaves and depth 22. The accepted root had fee nine.
+For every one-leaf the least word reaching it had value one.
+For every zero-leaf the greatest word had value zero.
+Together these checks certify agreement on all $2^{26}$ words.
+At 315 leaves, covering 1835008 words, the tree touches
+blocks that fit in no single address support. We checked
+this on the serialized tree. Selection over a competing
+price search alone would not certify this property.
+
+The local optimization can also be tested in isolation.
+Give the four positions in order fees $4,2,3,2$ and give
+the address bits a unit cost for a wrong prediction.
+The minimum exact fee if the real data requests must fit
+in one possible support is ten. The present catalogue gives
+nine, as does allowing every subset. The matching has
+a separate test. Use two address bits with profiles
+\[
+                     gya,\quad a(g\lor c),\quad
+                     g\lor c,\quad g\lor y\lor c
+\]
+in binary order. Give $g$ fee six and count mistakes on
+the other three data bits. The corresponding fees are
+eight, seven and seven. In each example suppressing the
+respective new set, the intersection in the first example
+and the matching in the second, restores the higher fee.
+These numbers were obtained by the program on prime lists
+and a separate recursion on truth-table intervals trying
+every legal question. They concern the prescribed local games.
+
+As a separate test we learned all 7780 increasing truth
+tables through dimension five at the minimum exact leaf
+budget and accuracy $1/16$. All 245472 labels agreed.
+To exercise a genuine cutoff we took the OR of a three-bit
+majority and a disjoint conjunction of thirteen bits.
+With $s=45$ and $\eps=1/2$, 549 queries gave a tree
+with 34 leaves of depth at most twelve. The three unresolved
+leaves have mass $3/4096$ and contain all four errors in
+$2^{16}$ words.
+
+\subsection{Tests of the proof}
+
+A separate enumeration through seven data positions tested the
+two homogeneous differences for 21795 ordered comparisons of
+increasing profiles on at most three positions with a specified
+common pair. In 2840 cases the two signatures agreed. The
+supports agreed in all of them. The two exterior assignments
+in Section~\ref{sec:retain} were also checked on all 4096
+loopless directed graphs on four vertices.
+
+\subsection{A return with the third position still free}
+
+Here is a test of the stopping rules in the virtual game
+of Lemma~\ref{le:third}. Take $R=2^{40}$ and $U=\{a,u,c\}$
+of weights $1,r,1$, with $r$ equal to $1022,65534$ or $1048574$.
+Put $d=w(U)+5$ and $H=R-w(U)$. Give $g$ weight $R-d$
+and split weight $H-300$ equally between $p,p'$.
+Two further positions $z_0,z_1$ have weight one. There
+are four more data positions of weight 49.
+
+Use five address bits as controls, predicting zero. Below
+and above weight two return zero and one respectively.
+At addresses $3,5,6,9,10,12$ in decimal use, in order,
+\[
+   \operatorname{Maj}(g,a,u),\quad
+   \operatorname{Maj}(g,u,c),\quad
+   p(p'\lor u),\quad p\lor(p'z_0),\quad z_0,\quad z_1.
+\]
+Each of the other four addresses of weight two requests a
+different position of weight 49.
+
+The comparison reads $a,c$. If both equal $b_0$, it next
+reads $z_{b_0},u$. If also $u=b_0$, it reads the four
+positions of weight 49. It then reads the address from the
+low bit up and the unread members of the requested support,
+omitting $g$ when $a=u=c$. The required charges and values
+were checked on all $2^{17}$ words at each price. These are
+formal weights. We do not assert particular cherry minima
+for a realization on raw bits.
+
+Start with procedure $A$ at the tie. The two majorities
+give both orientations on each of $\{a,u\}$ and $\{u,c\}$.
+The matching needs no light pins. All preparatory comparisons
+stop after $a,c,z_{b_0},u$ without reaching the controls.
+Here $z=6$. At $q_0=48$ all sixteen simulations stop before
+their fourth upper request, again before the address. Thus
+$E$ need not start before readiness. With $a\ne c$ on
+the real path to address six, the low address bit eliminates
+both active profiles. For $q=96$ the four positions of
+weight 49 are no longer upper. The continuations complete
+and the pair passes with measurements $1,0$. All of
+$p,p',u$ are still free on the real prefix. At $u=0$ with
+both remaining inputs high, the real weight is $R-300$.
+Thus $1+R-P=301$ whereas $1+d-x=r+6$. This is the
+difference between the two allowances in Section~\ref{sec:return}.
+
+\subsection{Formal scope}
+
+The Lean~4 development includes the pair measurements for
+comparable tables, both graph assignments, a proof by induction
+that a nonzero signed difference forces an exact tree to read
+every differentiated position on one path, and its application
+on a prescribed prefix. The local bounds on the virtual tree
+are explicit hypotheses where needed. The formalization covers
+the two estimates following~\eqref{eq:reserve}, including the
+case of the unbought third position. A separate argument on
+finite Boolean cubes proves the error bound for trees with
+fresh tests, a mistake allowance and correct answers on short
+paths certified at extreme words. The latter hypotheses are
+established for the expanded plans in the written proof.
+
+The derivation of the virtual comparison, the search and
+interleaving algorithms, their implementation, the complexity
+analysis and the family in Section~\ref{sec:separate} have
+not been formalized end to end. The finite tests are independent
+of the asymptotic proof.
+
+\subsection{Remaining questions}
+
+The common price range enters~\eqref{eq:direct}
+and~\eqref{eq:bandcharge}. If the large positions have widely
+different logarithmic deficits $R-e_g$, a set of partners
+affordable for one can use too much of the allowance for
+another. A possible strengthening would charge different
+subsets of the same comparison prefix to different large
+positions. It would still be necessary to find useful tests
+when controls of logarithmic cost do not exist. In particular
+the theorem gives no polynomial total time bound for arbitrary
+increasing targets.
+
+\medskip
+\noindent\textbf{Contributions.}
+Nazeeh Abdul-Hadi selected the problem and directed the
+constructive monotone investigation, verification goals
+and preparation of publication materials. Codex developed the
+mathematical arguments, programs, formal proofs and text.
+Independent AI reviews were internal checks. One identified
+the need for the separate prefix argument in
+Lemma~\ref{le:third}. This preprint has not been refereed.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{sub}
+N.~Abdul-Hadi, \emph{Learning monotone decision trees by disjoint
+substitution and variable comparisons}, preprint, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/84c844b4d4a9349fe576383e7245f2746b80c17b/problems/23-decision-tree-learning/hierarchies/substitution.pdf}{Manuscript}.
+
+\bibitem{partial}
+N.~Abdul-Hadi, \emph{Learning monotone decision trees
+from partial certificate lists}, preprint, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/7ad45fbb7768642850b8fb72f3b6d4dd3a9688bb/problems/23-decision-tree-learning/gate-rank/certificates.pdf}{Manuscript}.
+
+\bibitem{subsets}
+N.~Abdul-Hadi, \emph{Learning monotone decision trees by
+searching subsets of gate inputs}, preprint, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/dd3b3b21bae087eb5fbec45c854301b423ce98ed/problems/23-decision-tree-learning/gate-rank/subsets.pdf}{Manuscript}.
+
+\bibitem{sections}
+N.~Abdul-Hadi, \emph{Locating relevant gate inputs in monotone
+decision tree learning}, preprint, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/b7017bdfe1c3f5bd70b2798734a03d534fa921d3/problems/23-decision-tree-learning/gate-rank/sections.pdf}{Manuscript}.
+
+\bibitem{three}
+N.~Abdul-Hadi, \emph{Charging data requests in monotone decision
+tree learning}, preprint, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/a7028cce572f6c3c89f057834460ff7a57fd1e47/problems/23-decision-tree-learning/two-data/simulations.pdf}{Manuscript}.
+
+\bibitem{histories}
+N.~Abdul-Hadi, \emph{Weighted hitting sets for learning monotone
+decision trees}, preprint, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/96854d1ec8ac40a4b01b2bd6169fe4bd090adb5d/problems/23-decision-tree-learning/gate-rank/histories.pdf}{Manuscript}.
+
+\bibitem{bioch}
+J.~C.~Bioch, \emph{The complexity of modular decomposition of
+Boolean functions}, Discrete Appl.\ Math.\ \textbf{149} (2005),
+1--13. \doi{10.1016/j.dam.2003.12.010}.
+
+\bibitem{blqt}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan,
+\emph{Properly learning decision trees in almost polynomial time},
+FOCS 2021, 920--929. \arx{2109.00637}.
+
+\bibitem{problem}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan,
+\emph{Open problem: Properly learning decision trees in polynomial time?},
+35th Conference on Learning Theory, Proc.\ Mach.\ Learn.\ Res.\
+\textbf{178} (2022), 5619--5623.
+\href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{PMLR}.
+
+\bibitem{chm}
+M.~Chein, M.~Habib and M.~C.~Maurer, \emph{Partitive hypergraphs},
+Discrete Math.\ \textbf{37} (1981), 35--50.
+\doi{10.1016/0012-365X(81)90138-2}.
+
+\bibitem{os}
+R.~O'Donnell and R.~A.~Servedio,
+\emph{Learning monotone decision trees in polynomial time},
+SIAM J.\ Comput.\ \textbf{37} (2007), 827--844.
+\doi{10.1137/060669309}.
+
+\bibitem{wang}
+M.~Wang, \emph{The cost of returning a decision tree under the
+uniform distribution}, preprint,
+\href{https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf}{version of December 15, 2026}.
+
+\end{thebibliography}
+\end{document}

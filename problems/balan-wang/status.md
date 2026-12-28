@@ -20,6 +20,8 @@ On 27 December the 30 tips matched a fresh remote listing, with [main at 6ca817b
 
 A second listing on 27 December matched all 30 local remote-tracking tips, with [main at ed4487a](https://github.com/nazeeh111/open-mathematics/tree/ed4487aa2e5a26f91e7796e84565c10f8fad1338). The scan covered 8,763 distinct text and source blobs. Matches outside the study and its indices concerned other problems.
 
+A further pass on 27 December matched all 30 remote branch tips, including [main at d6a1877](https://github.com/nazeeh111/open-mathematics/tree/d6a1877efd38895905da4ee9be89834d7e7cba38). It covered 8,828 distinct source and text files, 243,124,816 bytes. Other matches included references to this project, a different order of quantifiers in the GTZ problem, a reconstruction argument and periodic sequences.
+
 No proof meeting the unrestricted statement was located in these checks. A search cannot exclude unpublished work or other formulations missed by indexing.
 
 ## Which random results apply
@@ -55,6 +57,18 @@ $$
 $$
 
 Rescale $Q$ to maximum row length one. Thus the full claim is **equivalent** to the existence of a constant $c>0$ with $\log\kappa(A)\ge cm$ for every such array and all sufficiently large $m$. Conversely a family with $\log\kappa=o(m)$ along any unbounded subsequence would disprove it. The [balancing estimate](designs.pdf) shows the same yes-or-no question can be restricted to unit norm tight frames. Its potential loss in the exponential base prevents inferring an optimal rate from the reduction.
+
+### What can be optimized within each class
+
+The [projective optimization theorem](orbits.pdf) gives a unique best unit-row representative up to orthogonal maps and signs. Every upper threshold strictly above the optimum can be ruled out by a finite list of blocks, weights and test signals. For orthonormal columns there is also a unique best positive diagonal scaling up to a common multiplier. These results determine the optimum within a prescribed class, leaving the supremum over classes open.
+
+One can require the full-array energy $\|Ax\|^2$ to be at least $m/(m-1)$ for every unit signal without changing the limit superior of the $m$th roots of the best scores. The [comparison](orbits.pdf#page=10) loses a polynomial factor. For higher fixed floors there are classes in a given dimension where the best constrained score is of the order of the square of a small unconstrained score. This does not imply a difference between the optimal exponential rates over all classes.
+
+### Which Paley arrays fail
+
+[Eriksson](https://airr.science/papers/ARR-2026-3FB6PCY6CV8NZ8EV/) established the separation between prime and square prime-power orders and left odd higher powers open. For $q=p^r\equiv1\pmod4$, our [rank calculation](lines.pdf) settles the remaining case. Every nonprime order fails after one deletion. For $r\ge3$ the full array also has a split into halves each missing at least $q/(1000\sqrt p)$ dimensions. The proof uses cosets and quadratic character sums. More generally a free noncyclic abelian permutation symmetry of the column space rules out full spark at the critical count.
+
+At prime orders the full-spark property leaves open the size of the score. For each of $p=17,29,37$ the [class calculation](orbits.pdf#page=14) certifies that no shared invertible change of coordinates and row rescaling can improve the original one-deletion design. For $p=5,13$ there is a strict improvement. These are finite comparisons.
 
 ### An equivalent spectral problem
 

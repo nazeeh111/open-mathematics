@@ -17,8 +17,8 @@ def check(condition,message):
         raise ValueError(message)
 
 
-def files(pattern):
-    paths=sorted(CERT.glob(pattern))
+def files(pattern,base=CERT):
+    paths=sorted(base.glob(pattern))
     check(bool(paths),pattern)
     return [str(p.relative_to(ROOT)) for p in paths]
 
@@ -33,7 +33,7 @@ def py(*args):
 
 
 def tests():
-    for group in ('design','decoder','exchange','radius','crowding','volumes','gain'):
+    for group in ('design','decoder','exchange','radius','crowding','volumes','gain','lines','orbits'):
         py('-m','unittest','discover','-s',group)
 
 
@@ -62,6 +62,25 @@ def criteria():
     py('design/certify.py',str(left))
     py('design/independent.py',str(left))
     py('decoder/check_amplify.py','--direct',str(right))
+
+
+def lines():
+    py('lines/verify_defects.py','--table',*files('lines/examples/*.json',ROOT))
+
+
+def orbits():
+    unit=files('orbits/unit/*.json',ROOT)
+    scale=files('orbits/scale/*.json',ROOT)
+    constrained=files('orbits/floor/*.json',ROOT)
+    py('orbits/verify.py',*unit)
+    py('orbits/rigidity.py',*unit)
+    py('orbits/audit.py',*unit)
+    py('orbits/scale_cert.py','--sources','orbits/unit',*scale)
+    py('orbits/scale_audit.py',*scale)
+    py('orbits/floor_cert.py',*constrained)
+    py('orbits/floor_audit.py','--sources','orbits/unit','--ratio','9/10',*constrained)
+    py('orbits/absolute.py')
+    py('orbits/paley_opt.py','5','13','17')
 
 
 def gain():
@@ -102,6 +121,10 @@ def channel():
 
 
 def quick():
+    py('lines/verify_defects.py','lines/examples/q125.json')
+    py('orbits/verify.py','orbits/unit/random-3.json')
+    py('orbits/scale_cert.py','--sources','orbits/unit','orbits/scale/random-3.json')
+    py('orbits/floor_cert.py','orbits/floor/random-3.json')
     py('gain/check_powers.py')
     py('crowding/verify_profile.py','crowding/examples/m4.json')
     py('crowding/verify_distances.py','crowding/deletions/m4.json')
@@ -181,7 +204,7 @@ def lean():
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('suite',nargs='?',default='quick',
-                   choices=['quick','tests','rates','full','paley','independent','amplification','lean','criteria','channel','projections','restrictions','gain'])
+                   choices=['quick','tests','rates','full','paley','independent','amplification','lean','criteria','channel','projections','restrictions','gain','lines','orbits'])
     p.add_argument('--fast',action='store_true',help='full only, C++17 integer Schur acceleration')
     a=p.parse_args()
     if a.fast and a.suite!='full':
@@ -193,5 +216,5 @@ if __name__=='__main__':
     elif a.suite=='independent':
         py('design/independent.py',*files('frames/*.json'),*files('elliptic/grid-*.json'))
     else:
-        {'quick':quick,'rates':rates,'tests':tests,'amplification':amplification,'lean':lean,'criteria':criteria,'channel':channel,'projections':projections,'restrictions':restrictions,'gain':gain}[a.suite]()
+        {'quick':quick,'rates':rates,'tests':tests,'amplification':amplification,'lean':lean,'criteria':criteria,'channel':channel,'projections':projections,'restrictions':restrictions,'gain':gain,'lines':lines,'orbits':orbits}[a.suite]()
     print('Passed',a.suite,flush=True)

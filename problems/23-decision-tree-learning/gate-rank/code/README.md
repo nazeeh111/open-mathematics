@@ -13,6 +13,7 @@ Use Python 3.10 or later. The learners use only the standard library. Run comman
 | Call | Use |
 | --- | --- |
 | `adaptive.learn(n, size, epsilon, ask)` | Automatic deterministic trials without structural parameters. [Time and size derivation](../README.md#why-the-combined-entry-point-works). |
+| `selector_exact.learn(n, size, epsilon, ask)` | [Exact selectors](#exact-selectors). The grouped control price can be large. It affects the search time. |
 | `histories.learn(n, size, epsilon, ask, stats=None)` | [Weighted hitting sets](#weighted-hitting-sets). A fixed number of levels for hidden lower-level groups, with unbounded nesting through marked slots. |
 | `sections.learn(n, size, epsilon, ask, stats=None)` | [Locate the surviving data inputs](#locating-gate-inputs). Default cap two, with separate trials for a common connective and the earlier price search. |
 | `slot_search.learn(n, size, epsilon, ask, stats=None)` | Use prices and controls on hidden gate inputs. For price ranking alone add `ranked_only=True`. `slot_search.recover(n, size, ask)` returns the two complete prime lists, negative first. |
@@ -119,6 +120,43 @@ python3 -B replay.py --only incidence incidence_large incidence_stress selector
 ```
 
 To split the five-bit census into independent ranges, run `python3 -B verify_fractional.py --dimension 5 --start 0 --stop 100` and continue with `--start 100` through the exclusive stop 7581. [verify_incidence.py](verify_incidence.py) and [verify_partial_gates.py](verify_partial_gates.py) use the same zero-based indices. Counts add over disjoint ranges and extrema take maxima. The default partial-composition census ends at four bits. The [frequency check](verify_frequency.py) works with exact ratios, rounding outwards to intervals in units of $10^{-8}$ only in the report. The [selector check](verify_selector.py) uses small set systems with the stated collision budgets. It compares two actual trees, the explicit padded rows and a direct simulation. These systems test the proof without imposing the asymptotic SAT parameters.
+
+## Exact selectors
+
+A group of 32 bits can be all zero, all one or mixed. Only in the mixed case does this rule need the last bit. The small comparison tree first reads that bit, then uses AND or OR of the other 32. Its two copies have 33 leaves apiece. Here is the same problem with only membership access and the bound 66.
+
+```python
+from fractions import Fraction
+from selector_exact import learn
+from trees import leaves
+
+mask = (1 << 32) - 1
+
+def ask(x):
+    return int(x & mask == mask or (x > mask and x & mask != 0))
+
+info = {}
+t = learn(33, 66, Fraction(1, 100), ask, info)
+for used, high, label in leaves(t):
+    assert ask(high) == label == ask(high | (((1 << 33) - 1) ^ used))
+print(info)
+```
+
+The [recorded run](evidence/selector_endpoints.jsonl) found 33 minimal rows of each sign. In the compiled control plan `raw=32` and `width=1`. Both possible residual scans appear in the six states visited. The output has 126 leaves. The cost of copying the last bit into different paths is included. Monotonicity lets the two corners certify the label of a whole leaf.
+
+[The learner](selector_exact.py) recovers the lists, chooses whole control groups, minimizes the expanded cost for that choice, then writes a fresh copy at each occurrence. The search is exponential in the maximum minimum cost of a cover at a canonical gate, as defined in [Definition 3.1](../selectors.pdf#page=6). The `discovery` statistic records the largest provisional price used while finding the lists. The `width` statistic is the final parameter. The learner can spend exponential time even on functions with quadratic-size trees.
+
+```sh
+python3 -B replay.py --only selector_exact_0 selector_exact_1 selector_exact_2 selector_exact_3 selector_exact_4 selector_exact_5 selector_exact_nests
+python3 -B replay.py --only selector_prices selector_transient selector_endpoints selector_weighted
+python3 -B replay.py --only activation_direct activation_deferred activation_geometry activation_project activation_words
+python3 -B verify_selector_exact.py census --n 5 --start 0 --stop 100
+python3 -B verify_selector_groups.py weighted --start 0 --stop 1
+```
+
+The last two commands run half-open slices. [The exact census](verify_selector_exact.py) compares whole-unit covers and raw optima. [The regression tests](verify_selector_groups.py) distinguish a partial pair supplied directly from a full learning trace. On the permuted dual the learner groups masks 8 and 64 on its first pass. The target separates words 13 and 69. The uncovered word 5 starts the second pass. In the weighted report `model` checks the exchange argument for general name arrays. `production` calls the actual optimizer with monotone arrays and one, two or three distinct AND children.
+
+[The projection program](activation_projection.py) constructs the test lists and runs the phases of [Lemma 5.1](../selectors.pdf#page=13). [The board routines](pointer_boards.py) compare decoding with the two-sided definition and edit untouched cells. The [tests](verify_activation_projection.py) use small boards for direct checks, then separate integer estimates for the sizes in the proof. The Boolean table tests use exhaustive projection as a reference. The board tests use specific controls, including invalid encodings.
 
 ## Weighted hitting sets
 
