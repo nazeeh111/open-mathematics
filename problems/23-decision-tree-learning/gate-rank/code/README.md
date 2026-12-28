@@ -123,6 +123,48 @@ python3 -B replay.py --only incidence incidence_large incidence_stress selector
 
 To split the five-bit census into independent ranges, run `python3 -B verify_fractional.py --dimension 5 --start 0 --stop 100` and continue with `--start 100` through the exclusive stop 7581. [verify_incidence.py](verify_incidence.py) and [verify_partial_gates.py](verify_partial_gates.py) use the same zero-based indices. Counts add over disjoint ranges and extrema take maxima. The default partial-composition census ends at four bits. The [frequency check](verify_frequency.py) works with exact ratios, rounding outwards to intervals in units of $10^{-8}$ only in the report. The [selector check](verify_selector.py) uses small set systems with the stated collision budgets. It compares two actual trees, the explicit padded rows and a direct simulation. These systems test the proof without imposing the asymptotic SAT parameters.
 
+## Learning nested matroid gates
+
+Here is the four-bit rule used at each level of the [tower](../matroid.pdf#page=21). Return 1 if one of the pairs AB, BC, AD is on. In a longer tower the bit C comes from the next copy of the rule. The last C is a single bit.
+
+```python
+from fractions import Fraction
+from matroid_local import learn
+from trees import predict, summary
+
+def rule(word):
+    a, b, d, c = (word >> i & 1 for i in range(4))
+    return (a & b) | (b & c) | (a & d)
+
+report = {}
+tree = learn(4, 6, Fraction(1, 32), rule, report)
+assert all(predict(tree, x) == rule(x) for x in range(16))
+print(summary(tree), report["queries"], report["width"])
+```
+
+With 12 levels the input has 37 bits. [The test](verify_matroid_local.py) calls the discovery and compilation phases separately. It checks the least and greatest word reaching each of 50 leaves. Monotonicity fixes the label throughout each leaf. Their disjoint volumes sum to $2^{37}$. The [saved run](evidence/matroid_tower.jsonl) used 346 oracle calls before checking the output.
+
+Choose an entry point by what you know about the function. No partition, control positions, orientation or matroid representation is needed.
+
+* [matroid.learn_flat](matroid.py) takes `n, size, ask, stats=None` and gives an exact ordinary tree. With $k$ raw controls leaving dependence tests in one common orientation, the time is $2^{O(k)}\operatorname{poly}(n,s)$. The output has at most $(n+1)2^ks$ leaves.
+* [matroid.learn](matroid.py) takes `n, size, epsilon, ask, stats=None`. It minimizes a recursive control cost and computes a depth profile. Every time a child is invoked, each of its possible exits counts separately. An unfinished path at the chosen cutoff returns zero.
+* [matroid_local.learn](matroid_local.py) has the same arguments. It tries increasing control budgets at each gate. A special check can put one child last after inspecting the bits that permit it to matter. [Theorem 6.2](../matroid.pdf#page=18) bounds the time. The measured ``width`` is the successful search limit, not a promise about the target.
+
+To reproduce the nine reports, run the following groups independently. The last command checks a 19-bit function with a majority on 13 bits. It is a longer run.
+
+```sh
+python3 -B replay.py --only matroid_pricing matroid_controls matroid_figures
+python3 -B replay.py --only matroid_guards matroid_tower matroid_examples
+python3 -B replay.py --only matroid_local matroid_census
+python3 -B replay.py --only matroid_decisive
+```
+
+For a smaller part of either census run ``python3 -B verify_matroid.py census --bits 5 --start 0 --stop 100`` or ``python3 -B verify_matroid_local.py small --bits 5 --start 0 --stop 100``. Start the next interval at 100. The end is excluded. A full five-bit pass ends at 7581.
+
+[The price test](verify_matroid_price.py) minimizes cherries over the possible orders of individual raw probes. A cherry is a test whose two children are leaves. [The control test](verify_matroid_controls.py) compares weighted costs, forces recovery from incomplete lists, and checks both orientations and rare positive inputs. [The figure test](verify_matroid_figures.py) derives the cycle masks and expands all exit depths independently of the learner. [The local tests](verify_matroid_local.py) include a case where a failed check of one bit leaves an earlier group undetermined unless its tests are consecutive. In the [19-bit case](evidence/matroid_decisive.jsonl) the winning plan uses the preliminary check. The test exhausts all 524,288 inputs.
+
+Counters prefixed by ``discovery_`` belong to recovery. The tree checks and calls to the target made by the verifier are separate from the learner's ``queries``. The measured ``fee`` bounds the number of wrong predictions of the next bit along a path. It is different from the final label error.
+
 ## Checking lookahead
 
 Run from this directory with Python 3.10 or later.

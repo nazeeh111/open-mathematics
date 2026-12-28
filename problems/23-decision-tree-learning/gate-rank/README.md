@@ -2,14 +2,25 @@
 
 **Can we learn a small decision tree quickly if changing an input from 0 to 1 can never lower the answer?** This is the monotone case of [Blanc, Lange, Qiao and Tan, §4](https://proceedings.mlr.press/v178/open-problem-blanc22a/open-problem-blanc22a.pdf#page=4). **It remains open.**
 
-We know how many bits there are ($n$) and an upper bound $s$ on the number of leaves of some correct tree. We can ask for the answer at any input. The goal is to write a single tree that gets at most an $\epsilon$ fraction of all inputs wrong. The algorithm must succeed with probability at least $2/3$ and run in time polynomial in $n,s,1/\epsilon$, including the time to write the tree. The four learners in this table are deterministic.
+We know how many bits there are ($n$) and an upper bound $s$ on the number of leaves of some correct tree. We can ask for the answer at any input. The goal is to write a single tree that gets at most an $\epsilon$ fraction of all inputs wrong. The algorithm must succeed with probability at least $2/3$ and run in time polynomial in $n,s,1/\epsilon$, including the time to write the tree. The five learners in this table are deterministic.
 
 | Algorithm | What comes out | Where the time goes |
 | --- | --- | --- |
+| [Nested matroid gates](code/matroid.py) | An ordinary tree with the requested uniform accuracy | Polynomial time for hidden dependence tests or their Boolean duals at any depth on disjoint inputs. [A variant](code/matroid_local.py) also allows a fixed number of control lists per gate. |
 | [General approximation](code/adaptive.py) | A polynomial-size tree with the requested accuracy | The general search takes quasipolynomial time. Several special cases take polynomial time. |
 | [Exact groups](code/prime_components.py) | An exact tree with every copy included | At most $(n+1)s$ adaptive queries. Time depends on how well either interaction graph splits into small groups. |
 | [Frequent pairs](code/frequent.py) | A tree with the requested uniform accuracy | All queries are fixed in advance. The time guarantee can ignore sufficiently rare interactions. |
 | [Exact selectors](code/selector_exact.py) | A tree correct on every input, with at most $ns^2/2$ leaves for a nonconstant target and one leaf for a constant | The number of queries is polynomial. The work between queries can be exponential. A small set of controls at each gate gives polynomial total time. |
+
+### When three edges close a cycle
+
+A path and a triangle each have three edges. Only the triangle closes a loop. Suppose each possible edge gets three sensor readings and is present if two or more say yes. A learner can ask for the final answer on any choice of readings. It sees neither the graph nor the groups of three. [Figure 1](matroid.pdf#page=2) shows the question.
+
+The [new learner](code/README.md#learning-nested-matroid-gates) works even when the status of an edge is determined by another hidden graph, with its own inputs. Each bit must belong to only one child at each level. In general a gate can test dependence in a matroid, or reverse both the input bits and the result of such a test. A graph is one example. Its independent sets are the selections of edges containing no cycle. In any matroid, smaller subsets of independent sets stay independent. Between two independent sets of different sizes, some element of the larger one can be added to the smaller one while preserving independence.
+
+On the four-vertex graph there are 18 sensors. With an allowance of one error in eight, the learner stops after at most 13 tests. It writes **3,692 leaves**, including 1,848 places where it stops with a zero before the full calculation has ended. It misses 28,032 of the 262,144 inputs, about 10.7%. [Figure 4](matroid.pdf#page=22) gives every stopping depth. The exact plan has 11,556 leaves.
+
+[Theorem 1.1](matroid.pdf#page=2) gives a polynomial bound on the whole calculation, including every copy in the output. It puts no limit on the number of levels. [Corollary 6.1](matroid.pdf#page=18) also allows a fixed number of decision lists to control each canonical gate. The lists may change which matroid is tested. All control settings at a given gate must work in one common orientation. [An example with short addresses](matroid.pdf#page=23) explains why this still leaves the general problem open.
 
 ### Why two steps ahead can cost more
 
@@ -66,6 +77,7 @@ For an increasing Boolean function let $L$ be its minimum number of leaves and l
 
 | Manuscript | Main claims | Files |
 | --- | --- | --- |
+| [Learning monotone decision trees with nested matroid gates](matroid.pdf) | Hidden disjoint dependence tests and their Boolean duals, with no height bound. | [LaTeX](matroid.tex) · [Source bundle](matroid.tar.gz) · [Learners and checks](code/README.md#learning-nested-matroid-gates) |
 | [The cost of lookahead in monotone decision tree learning](lookahead.pdf) | Optimizing the next several tests can force a large tree on exactly learnable targets. | [LaTeX](lookahead.tex) · [Source bundle](lookahead.tar.gz) · [Experiments](code/verify_lookahead.py) · [Figure checks](code/verify_figures.py) |
 | [Learning monotone decision trees from frequent pair interactions](interleaving.pdf) | Small groups after ignoring weak interactions of one sign. The learner controls the cost of expanding approximate block tests. | [LaTeX](interleaving.tex) · [Source bundle](interleaving.tar.gz) · [Learner](code/frequent.py) · [Checks](code/verify_frequent.py) |
 | [A single-exponential approximation scheme for vertex integrity](integrity.pdf) | Deterministic graph approximation, randomized deletion with exact budget and relaxed component size, and exact learning from one sign of the certificates. | [LaTeX](integrity.tex) · [Source bundle](integrity.tar.gz) · [Graph search](code/integrity.py) · [Learner](code/prime_components.py) |

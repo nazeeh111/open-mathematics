@@ -2,6 +2,14 @@
 
 The [combined learner](code/adaptive.py) always returns an ordinary tree with at most polynomially many leaf occurrences and the required uniform error. The unproved step for the general question is **polynomial total search time without a structural promise**. A model with polynomial query count but exponential computation still misses that requirement. The [lower bound](greedy.pdf) applies to particular output tests. It leaves other strategies available.
 
+## A hidden rule at each level
+
+[Nested matroid gates](matroid.pdf) handle a disjoint formula in which each gate tests dependence or the Boolean dual of dependence. One child can be an entire formula. A tree for the target can interleave those children. The proof compares the cost of many different zero paths at once. At each relevant path the expensive children all contribute, so their costs do not have to be estimated from a single lucky branch. [Section 6](matroid.pdf#page=18) shows how to prevent a constant loss at every level when a few extra switches change the gate.
+
+The [three-bit example](matroid.pdf#page=23) shows a limit of the search. Read a short address, then apply one of three rules on the indicated triple of data bits. Include both $x\land(y\lor z)$ and $x\lor(y\land z)$ for every triple, and majority to prevent a decomposition. The construction uses a middle layer of the address cube, so it stays increasing. A control set that leaves one orientation at the whole gate must meet every triple. Its size is at least $m-2$ on $m$ data bits. A tree reading the address first is polynomial in $m$.
+
+A search for sections of bounded arity can already handle triples. The open part of this approach is the growing arity case below. Any solution would still have to account for small trees lacking a short address.
+
 ## Looking beyond a good first score
 
 [Theorem 1.2](lookahead.pdf#page=4) permits joint use of Gini and entropy lookahead, high influence, frequent entries of both complete certificate lists and a range of spectral objectives. The horizon for each purity score can be chosen from a growing menu. More precisely, along each path its successive values must be interleavable from at most $r$ nondecreasing sequences. The spectral rule has no such schedule constraint. This proof leaves other choices, completely unrestricted schedules and scoring a different approximate function open.
