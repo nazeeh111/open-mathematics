@@ -8,6 +8,14 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 RUNS = {
+    'lookahead_figures': 'verify_figures.py',
+    'lookahead_census': 'verify_lookahead.py census',
+    'lookahead_schedules': 'verify_lookahead.py schedules',
+    'lookahead_streams': 'verify_lookahead.py streams',
+    'address_columns': 'verify_addresses.py columns',
+    'address_switching': 'verify_addresses.py switching',
+    'address_spectral': 'verify_addresses.py spectral',
+    'address_addresses': 'verify_addresses.py addresses',
     'sample_limit': 'verify_sample_limit.py',
     'layers': 'verify_layers.py',
     'layers_cases': 'verify_layers.py --cases',

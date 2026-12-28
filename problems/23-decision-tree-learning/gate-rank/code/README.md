@@ -123,6 +123,21 @@ python3 -B replay.py --only incidence incidence_large incidence_stress selector
 
 To split the five-bit census into independent ranges, run `python3 -B verify_fractional.py --dimension 5 --start 0 --stop 100` and continue with `--start 100` through the exclusive stop 7581. [verify_incidence.py](verify_incidence.py) and [verify_partial_gates.py](verify_partial_gates.py) use the same zero-based indices. Counts add over disjoint ranges and extrema take maxima. The default partial-composition census ends at four bits. The [frequency check](verify_frequency.py) works with exact ratios, rounding outwards to intervals in units of $10^{-8}$ only in the report. The [selector check](verify_selector.py) uses small set systems with the stated collision budgets. It compares two actual trees, the explicit padded rows and a direct simulation. These systems test the proof without imposing the asymptotic SAT parameters.
 
+## Checking lookahead
+
+Run from this directory with Python 3.10 or later.
+
+```sh
+python3 -B replay.py --only lookahead_census lookahead_schedules lookahead_streams lookahead_figures
+python3 -B replay.py --only address_columns address_switching address_spectral address_addresses
+```
+
+[The four-switch figure](../lookahead.pdf#page=2) uses bits $a,b,c,d$ in that order, starting at the lowest bit. Its truth table as an integer is 63688. Bit $x$ of that integer gives the answer on input $x$. The [figure checker](verify_figures.py) reads the nodes and edges in the LaTeX, routes all 16 inputs through each tree and checks that every shown test is optimal at the indicated horizon. It also checks the 32 points of the stopping curve and all entries of the four-bit address diagram.
+
+[Exact lookahead](verify_lookahead.py) compares all allowed first tests recursively on every increasing table through five bits. The cost counts every child occurrence. For entropy it compares rational products, so a numerical approximation cannot break a tie. In each row of [the census](evidence/lookahead_census.jsonl), ``gaps`` maps the horizon to four counts. They count strict excess leaves for the quadratic score, for negative entropy, for both, and for both with neither permitting an optimal root. ``examples`` records the table integer, positive primes, minimum leaf count and best first tests, then the best costs with their allowed root lists.
+
+[The second program](verify_addresses.py) checks the two ways to count rows under pins, exact Fourier calculations and the effect of an adverse answer on local switch lists. Its last command supplies the existing selector learner with a 15-bit oracle, leaf bound 2,048 and error request 1/4. The learner discovers its own partition. Its 236-leaf tree has depth 11 and agrees on all 32,768 inputs. This test uses a small instance of the addressing rule. It is separate from the asymptotic construction.
+
 ## Learning from groups of bits
 
 In this example the hidden function accepts when one of four groups has all three bits set. No groups are given to either learner. Run this from the code directory.

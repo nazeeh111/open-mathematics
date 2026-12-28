@@ -694,6 +694,52 @@ theorem adaptive_event [DecidableEq I] (L : List I) (clean : L.Nodup) (seed : I 
     Race.box (fun i => p i (z i)) F L seed ≤ Race.value t endPay tree z :=
   Race.adaptive L clean seed mono legal t p rates bellman endPay finish tree z ok
 
+section
+open CubeTree.Lookahead
+
+theorem gainAtLeaves (t : Lookahead.Experiment) :
+    gap (fun x => x^2) t.left t.right ≤
+      t.av (gap (fun x => x^2)) :=
+  t.acrossLeaves _ quadraticConvex
+
+theorem moreValue (t : Lookahead.Experiment) (after longer : ℚ)
+    (beforeBit : t.withBit (fun x => x^2) ≤ after)
+    (lastBit : t.withBit (fun x => x^2) ≤ longer) :
+    t.score (fun x => x^2) - (Lookahead.mid t.left t.right)^2 ≤
+      after - Lookahead.mid (t.left^2) (t.right^2) :=
+  (t.reserve _ quadraticConvex after longer beforeBit lastBit).1
+
+theorem localCharge (a b d x y g e : ℚ)
+    (cap : g ≤ b-a) (near : b ≤ d+e) :
+    g-e-(y-x) ≤ (d-y)-(a-x) :=
+  Lookahead.weakTest a b d x y g e cap near
+
+theorem globalCharge (t : Telescope.Plan) (legal : t.valid) :
+    t.start + t.spent ≤ t.loss + t.ending :=
+  t.stopped legal
+
+theorem maximumAtHorizon {X : Type} (l r : X → X) (v : X → ℚ)
+    (m : X → ℕ) (hl : ∀ y, 0 < m y → m (l y) + 1 = m y)
+    (hr : ∀ y, 0 < m y → m (r y) + 1 = m y)
+    (h : ℕ) (a : ∀ y, h < m y → v y ≤ Forecast.step l r v y)
+    (b : ∀ y, 0 < m y → m y ≤ h → Forecast.step l r v y ≤ v y)
+    (k : ℕ) (x : X) (eq : m x = h+k) :
+    Forecast.best l r v (h+k) x = Forecast.fixed l r v k x :=
+  Forecast.peak l r v m hl hr h a b k x eq
+
+theorem avoidCost {q f loss c r w : ℚ} (c0 : 0 < c) (r0 : 0 ≤ r)
+    (w0 : 0 < w) (q0 : 0 ≤ q) (width : 2560*r ≤ w*c)
+    (paid : c*f ≤ 40*r*loss) (cap : w*loss ≤ 8*q) :
+    8*f ≤ q :=
+  Lookahead.frequency q f loss c r w c0 r0 w0 q0 width paid cap
+
+theorem saveRoot {a b old next score B G t : ℚ}
+    (prior : Lookahead.mid a b ≤ old) (keep : next ≤ min a b)
+    (extra : score ≤ next-G+B) (delta : B+t < G) :
+    score + t < old :=
+  Lookahead.reroot prior keep extra delta
+end
+
 end Acceptance
 
 #print axioms CubeTree.Grid.missing
@@ -844,3 +890,12 @@ end Acceptance
 #print axioms CubeTree.Race.increase
 #print axioms CubeTree.Race.affine
 #print axioms CubeTree.Race.adaptive
+#print axioms CubeTree.Lookahead.quadraticConvex
+#print axioms CubeTree.Lookahead.Experiment.reserve
+#print axioms CubeTree.Lookahead.weakTest
+#print axioms CubeTree.Lookahead.frequency
+#print axioms CubeTree.Lookahead.reroot
+#print axioms CubeTree.Forecast.peak
+#print axioms CubeTree.Forecast.horizon
+#print axioms CubeTree.Telescope.Plan.stopped
+#print axioms CubeTree.Telescope.transfer
