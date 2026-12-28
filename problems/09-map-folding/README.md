@@ -17,7 +17,7 @@ The preprint proves that unrestricted static recognition on a fully mountain–v
 
 ## Two rows
 
-The [interval test](lean/BoundaryParser.lean) reads the crease bits directly. Lean verifies its [polynomial running time](lean/BoundaryTarget.lean) and proves that [every accepted word folds](lean/WordSound.lean). It remains to prove that the test accepts every foldable word. The [proof guide](two-rows.md) explains the obstruction and the checked example of a foldable ENWS map.
+The [interval test](lean/BoundaryParser.lean) reads the crease bits directly. Lean verifies its [polynomial running time](lean/BoundaryTarget.lean) and proves that [every accepted word folds](lean/WordSound.lean). It remains to prove that the test accepts every foldable word. The [proof guide](two-rows.md) gives a foldable ENWS map and explains why a matching inside a subinterval can require a partner outside it. [Two examples](boundary/windows.py) test the height and charge conditions separately.
 
 [Paper](two-rows.pdf) · [LaTeX](two-rows.tex) · [Source package](two-rows-arxiv.tar.gz)
 

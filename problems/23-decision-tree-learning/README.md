@@ -1,9 +1,23 @@
 # 23 · Proper learning of decision trees
 
-> **Status for citation (2026-12-16, parity-extension theorem).** We determine exactly the best correlation between small decision trees and sign functions that extend a fixed parity character on a subspace: it is t/2^k, where t is fixed by a binary-digit count. This result limits certain approaches to the open problem of properly learning decision trees in polynomial time (Blanc, Lange, Qiao and Tan, COLT 2022); it does not resolve it. The simpler s/2^k bound is prior work (cited as Lemma 3.7). Lean 4 checks supporting lemmas only. We have high confidence in the main theorem. This is an unrefereed preprint.
->
-> Pinned commit: [`a74b354`](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/23-decision-tree-learning) · Paper: [paper.pdf](paper.pdf) (blob `9e94614`) · [LaTeX source](paper.tex) · [How to cite](#cite)
->
+## Resolution of the conditional-barrier question
+
+**The conditional barrier is known.** [Molei Wang, Theorem 1.1 and Appendix B](https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf) proved it for [Blanc, Lange, Qiao and Tan’s Open Problem 1](https://proceedings.mlr.press/v178/open-problem-blanc22a.html). The learner gets adaptive membership queries and must return an explicit tree with uniform error at most $\varepsilon$ with probability at least $2/3$. It may write a tree larger than the promised $s$ leaves.
+
+A polynomial learner would give a $2^{O(h)}$ one-sided randomized search for a clique containing one vertex from each row of an $h$ by $h$ grid. The randomized grid-clique hypothesis rules out this running time. There is no unconditional resolution in the sources checked. Wang’s fixed-error result uses a separate approximation hypothesis. [Prior proof and SAT consequence](prior/) · [Replay of Wang’s finite Lean proof](https://github.com/nazeeh111/open-mathematics/actions/runs/49798206356/job/153423161626) · [Source check](edge-probes/literature.md)
+
+## How many graph edges does one answer read?
+
+[Short guide](edge-probes/) · [Paper](edge-probes/probes.pdf) · [LaTeX](edge-probes/probes.tex) · [arXiv source](edge-probes/probes.tar.gz) · [Example](edge-probes/code/) · [Lean and verification scope](edge-probes/verification.md)
+
+**With two probes, the exponent is three.** On a grid with at least three rows a label may flip a designated bit if a public condition holds and two specified edges are missing. If every graph with a solution has an exact tree of at most $s$ leaves, then every graph has one of at most $2\lfloor s/2\rfloor^3$ leaves for this rule. The condition and the edge locations depend only on the other input bits. The deterministic construction comes arbitrarily close to the exponent three even when approximation is allowed at the stated precision. In the proved range the general exponent is $q+1$ for $q$ probes.
+
+This limits the cost of answering each query. The learner may still ask as many questions as its running time permits. The [eight-query example](edge-probes/code/) has a 124-leaf exact tree and a 65,100-leaf returned tree at uniform error exactly $1/16{,}384$.
+
+### Recovering one missing answer
+
+When at most $q$ of $N>q$ bits matter, **$2q+1$ queries are necessary and sufficient** to recover one missing truth-table entry from the others in the worst case. For example, three relevant bits among four take seven adaptive queries or ten questions fixed in advance. The [companion paper](edge-probes/erasure.pdf) uses this result to show why a fixed positive error allows small approximating trees on all graphs when each answer reads a fixed fraction below $h^2$ edges at locations selected before the first probe. [Try the example](edge-probes/erasure.md) · [LaTeX](edge-probes/erasure.tex) · [Archive](edge-probes/erasure.tar.gz)
+
 ## Monotone targets under uniform error
 
 **Open for unrestricted increasing targets.** The [Section 4 investigation](gate-rank/) gives a deterministic [membership learner](gate-rank/code/adaptive.py) with explicit ordinary tree output. Every promised target has a polynomial output bound. The general search time here is quasipolynomial.
@@ -29,9 +43,13 @@
 
 [Sources and arXiv bundles](gate-rank/README.md) · [Tests](gate-rank/code/README.md) · [Lean 4](gate-rank/lean/README.md) · [Verification and contributions](gate-rank/verification.md) · [Statement and reduction audit](gate-rank/literature.md) · [Remaining gap](gate-rank/research.md)
 
-## Resolution of the conditional-barrier question
+## Earlier parity-extension theorem
 
-[Molei Wang, Theorem 1.1 and Appendix B](https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf) gives a conditional negative answer to Open Problem 1 with adaptive membership queries, uniform error and arbitrary explicit output size within the clock. The [prior-work audit](prior/) explains the SAT consequence and the [separate replay (not by a third party)](https://github.com/nazeeh111/open-mathematics/actions/runs/49798206356/job/153423161626) of Wang’s finite proof. The new search corrects an earlier omission. I found no unconditional algorithm or impossibility theorem. Wang’s fixed-error implication uses a separate approximation hypothesis. Obtaining the exact grid-clique consequence at fixed error remains open here.
+> **Status for citation (2026-12-16, parity-extension theorem).** We determine exactly the best correlation between small decision trees and sign functions that extend a fixed parity character on a subspace: it is t/2^k, where t is fixed by a binary-digit count. This result limits certain approaches to the open problem of properly learning decision trees in polynomial time (Blanc, Lange, Qiao and Tan, COLT 2022); it does not resolve it. The simpler s/2^k bound is prior work (cited as Lemma 3.7). Lean 4 checks supporting lemmas only. We have high confidence in the main theorem. This is an unrefereed preprint.
+>
+> Pinned commit: [`a74b354`](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/23-decision-tree-learning) · Paper: [paper.pdf](paper.pdf) (blob `9e94614`) · [LaTeX source](paper.tex) · [How to cite](#cite)
+>
+
 
 The papers below give another SAT reduction and more restricted target classes.
 
