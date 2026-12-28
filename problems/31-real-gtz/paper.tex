@@ -1,23 +1,25 @@
 \documentclass[11pt,reqno]{amsart}
 \usepackage{amsmath,amssymb,booktabs,microtype}
-% The three figures use only TeX and TikZ. No EPS conversion is needed.
+% The four figures use only TeX and TikZ. No EPS conversion is needed.
 \newcommand{\DoNotLoadEpstopdf}{}
 \usepackage{tikz}
 \definecolor{selected}{HTML}{165366}
 \definecolor{mist}{HTML}{E5EDF0}
 \definecolor{edge}{HTML}{50616A}
-\usepackage[hidelinks]{hyperref}
+\usepackage[hidelinks,bookmarksnumbered=true]{hyperref}
+\newcommand{\tabletitle}[1]{\par\smallskip\refstepcounter{table}%
+  \noindent\makebox[\linewidth][c]{\small\textsc{Table \thetable.} #1}\par\nobreak\smallskip}
+\widowpenalty=10000
+\clubpenalty=10000
 \hypersetup{pdftitle={Selecting three rows from six in a real isometry},
   pdfauthor={Nazeeh Abdul-Hadi}}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
-\newtheorem{corollary}[theorem]{Corollary}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 \newcommand{\R}{\mathbb R}
 \newcommand{\cof}{\operatorname{cof}}
-\newcommand{\tr}{\operatorname{tr}}
 \newcommand{\T}{\mathcal T}
 \newcommand{\topT}{\mathsf T}
 \newcommand{\abs}[1]{\lvert #1\rvert}
@@ -34,27 +36,29 @@
 \keywords{Submatrix selection, smallest singular value, Parseval frame,
 Pl\"ucker coordinates, interval arithmetic}
 \begin{abstract}
-In every real $6\times3$ matrix with orthonormal columns, three
-fixed rows retain at least one sixth of the squared length of every
-input. Equivalently, some three-row submatrix has least singular
-value at least $1/\sqrt6$. This proves the real $(6,3)$ case of the
-Goreinov--Tyrtyshnikov--Zamarashkin conjecture. We classify all four
-equality cases up to signed row permutations and orthogonal changes of
-basis. Six distinct row directions force strict inequality. An exact
-interval calculation restricts the possible patterns of minors.
-Counting row exchanges and comparing products then determine
-the minors exactly up to signs. A Lean~4 proof uses separate
-certificates.
+Every real $6\times3$ matrix with orthonormal columns has a
+three-row submatrix with least singular value at least $1/\sqrt6$.
+We prove this case of the Goreinov--Tyrtyshnikov--Zamarashkin
+conjecture and classify all matrices for which the bound is sharp.
+There are exactly four classes up to signed row permutations and
+orthogonal changes of basis. In each class every nonsingular
+three-row submatrix attains the bound. If the six rows span six
+distinct lines, the best choice gives strict inequality.
+The proof uses an exact interval calculation to locate the possible
+patterns of minors. A count of common neighbors among the twenty
+row triples then yields a rigidity estimate. A Lean~4 formalization
+verifies the theorem using a separate finite certificate.
 \end{abstract}
 \maketitle
 
 \section{Choosing three coordinates}
 
-Suppose six measurements of a vector $x\in\R^3$ are the entries of
-$Ux$, where $U\in\R^{6\times3}$ and $U^{\topT}U=I_3$. Their squares
-sum to $\|x\|^2$. We can keep only three measurements, and we must
-decide which three \emph{before} seeing $x$. What fraction of the
-sum of squares can we guarantee?
+Let $U\in\R^{6\times3}$ have orthonormal columns, so
+$U^{\topT}U=I_3$. Think of the six entries of $Ux$ as measurements
+of $x\in\R^3$. Their squares sum to $\|x\|^2$. If we see the
+measurements first, we can keep at least half of this sum by taking
+the three largest squares. How much can we keep if we must choose
+the three rows \emph{before} seeing $x$?
 
 \begin{theorem}[Three fixed rows]\label{thm:result}
 For every such $U$ there is a set $J$ of three rows such that
@@ -67,18 +71,16 @@ lie on six distinct lines through the origin, one can choose $J$ so
 that the inequality is strict for every $x\ne0$.
 \end{theorem}
 
-Let $\T$ consist of the twenty three-element subsets of
-$\{1,\ldots,6\}$. Write $U_J$ for the submatrix of rows in $J$.
-For a fixed choice $J$, take the worst input first. Then compare
-the twenty guarantees. The Rayleigh quotient gives
+Write $\T$ for the twenty triples of row indices and $U_J$ for
+the rows in $J\in\T$. Each triple has its own worst input.
+Comparing the twenty guarantees gives
 \[
  m(U)=\max_{J\in\T}\min_{x\ne0}
  \frac{\|U_Jx\|^2}{\|Ux\|^2}
  =\max_{J\in\T}\lambda_{\min}(U_J^{\topT}U_J).
 \]
-Thus $m(U)\ge1/6$ says exactly that some $6U_J^{\topT}U_J-I_3$
-is positive semidefinite. If we could see $x$ first, the three largest
-squares would always give at least half. The order of choice matters.
+Thus $m(U)\ge1/6$ means that some $6U_J^{\topT}U_J-I_3$ is
+positive semidefinite.
 
 \subsection*{Why one sixth is best possible}
 Choose the columns of $U$ to be an orthonormal basis of the subspace
@@ -86,9 +88,11 @@ Choose the columns of $U$ to be an orthonormal basis of the subspace
  y=(a,b,c,d,d,d),\qquad d=\tfrac{\sqrt5}{3}(a+b+c),
  \qquad (a,b,c)\in\R^3.
 \]
-Then $y=Ux$ runs through this entire subspace. Write $L=\|y\|^2$
-and $K=\sum_{i\in J}y_i^2$. A guarantee of one sixth means
-$6K-L\ge0$. Repetition of $d$ leaves just three cases.
+As $x$ varies, $y=Ux$ runs through this entire subspace. In
+particular, $a,b,c$ are the first three \emph{outputs}. Write
+$L=\|y\|^2$ for the total and $K=\sum_{i\in J}y_i^2$ for the
+part kept. We need $6K-L\ge0$. The twenty choices fall into
+three groups according to how many copies of $d$ we keep.
 
 \emph{No copy of $d$.} Write $123$ for the choice $\{1,2,3\}$.
 Here $K=a^2+b^2+c^2$ and $L=K+\tfrac53(a+b+c)^2$. Hence
@@ -132,10 +136,10 @@ nine choices also guarantees exactly one sixth (Figure~\ref{fig:share}).
   \draw[selected,line width=.6pt] (0,-14)--(0,-17)--(42,-17)--(42,-14);
   \node[font=\footnotesize,text=selected] at (21,-24) {$1/6$};
 \end{tikzpicture}
-\caption{Two choices with the same guarantee. Each strip shows
-the six squares, with the chosen three first and shaded dark.
-Widths are proportional to the squares within each strip.
-Here $124$ denotes $\{1,2,4\}$.}\label{fig:share}
+\caption{Two different worst inputs. The upper strip uses
+$(a,b,c)=(1,1,1)$ and the lower one uses $(1,1,-5)$.
+The three selected squares come first and are shaded dark.
+Each width is proportional to the square it represents.}\label{fig:share}
 \end{figure}
 
 \emph{At least two copies of $d$.} Each of the remaining ten choices
@@ -143,14 +147,13 @@ misses at least two of $a,b,c$. Set two missed coordinates to $1,-1$
 and the third coordinate to zero. Then $d=0$, so the three selected
 coordinates vanish even though $L=2$.
 
-The best ten choices therefore tie at $1/6$ and the other ten give
-zero. The two inputs in Figure~\ref{fig:share} illustrate why we
-minimize separately for each choice of rows. For instance, the
-first input puts $7/18$ of the total on rows $124$. Testing only
-that input would overstate what those rows can guarantee.
+In short, ten triples guarantee $1/6$ and ten guarantee zero.
+In particular $m(U)=1/6$. To see why we minimized separately,
+keep rows $124$ in both tests of Figure~\ref{fig:share}. At the
+first input they retain $7/18$ of the squared length. Changing
+only $c$ from $1$ to $-5$ reduces the fraction to $7/42=1/6$.
 
-\newpage
-
+\clearpage
 \subsection*{The four equality cases}
 To describe a three-dimensional subspace by a $3\times3$ matrix $X$,
 start with the six coordinates $(z,Xz)$ for $z\in\R^3$. The matrix
@@ -177,31 +180,30 @@ The four classes are distinct. In each class every nonsingular
 $U_J$ has least singular value $1/\sqrt6$.
 \end{theorem}
 
-The worked example is $X_{\AAa}$. Every model has a pair of
-proportional rows in $\binom{I_3}{X}$. Multiplying on the right by
-an invertible matrix preserves this property. Thus the equality list
-explains the strict conclusion for six different lines.
+The worked example is $X_{\AAa}$. For each model, the stacked
+matrix in the definition of $\Phi$ has two proportional rows.
+Right multiplication by an invertible matrix preserves this
+property. This explains why six different lines force strict
+inequality.
 
 \subsection*{How the proof works}
-We assume $m(U)\le1/6$ and show that $U$ must be on the list.
-This single argument both rules out $m(U)<1/6$ and determines
-all cases of equality.
+Suppose $m(U)\le1/6$. We will show that $U$ must belong to the
+list in Theorem~\ref{thm:classification}. Checking the four models
+will then rule out a strict counterexample.
 
 \begin{enumerate}
-\item \emph{Record all twenty choices.} Section~\ref{sec:test}
-rescales the determinants of the twenty submatrices so that the
-largest absolute value is one. We obtain inequalities on their
-squares by counting how many rows two choices share.
-\item \emph{Find the possible patterns.} The exact calculation in
-Section~\ref{sec:cover} covers the whole range of determinants by
-closed intervals. Every surviving box marks each determinant as
-large or small, in one of the patterns of Figure~\ref{fig:patterns}.
-\item \emph{Force exact equality.} Section~\ref{sec:rigidity}
-explains why the calculation can stop there. If $t$ is the largest
-absolute value among the small determinants, the box gives
-$t\le1/400$. Counting row exchanges and using the cofactor
-identities gives $t\le280t^2$. A positive $t$ would then be at
-least $1/280$. So all the small determinants vanish.
+\item \emph{Compare triples.} Section~\ref{sec:test} divides all
+twenty minors by a largest one. Counting the rows shared by two
+triples gives a necessary test on the resulting squares.
+\item \emph{Separate large minors from small ones.} A finite
+calculation with closed intervals leaves just the patterns in
+Figure~\ref{fig:patterns}, up to symmetry. We state the covering
+result in Section~\ref{sec:cover} and give the complete calculation
+in Appendix~\ref{sec:interval}.
+\item \emph{Show that small means zero.} Section~\ref{sec:rigidity}
+explains why we can stop at a finite precision. The largest absolute
+value $t$ among the small minors satisfies $t\le280t^2$. Thus either
+$t=0$ or $t\ge1/280$. The calculation only needs to reach $t\le1/400$.
 \end{enumerate}
 
 \subsection*{Related work}
@@ -215,7 +217,9 @@ Complementation gives the codimension-two case.
 
 Holden \cite[Theorem 7.2]{holden} proved the real bound for rows
 on at most $k+2$ lines. His counterexamples concern a complex
-extension. Sharp real examples arise from weighted series-parallel
+extension.
+
+Sharp real examples arise from weighted series-parallel
 graphs \cite{nest} and from duplicating simplex rows
 \cite[Section 8]{holden}.
 
@@ -223,15 +227,16 @@ Acevedo, Blekherman, Debus, Lee and Riener
 \cite[Theorem 3.30]{abdlr} independently proved the $(6,3)$ bound
 by selecting columns of $U^{\topT}$. Their certificates \cite{lee}
 exclude strict counterexamples by linear inequalities and polynomial
-identities of degrees six and ten. We also classify all extremizers.
+identities of degrees six and ten. We also determine all equality cases.
+
 \section{A test on twenty minors}\label{sec:test}
 
 \subsection*{Normalizing the minors}
-A \emph{minor} here is the determinant of three rows. Move a
-triple of largest absolute minor to the top. Its block is invertible
-since $U$ has rank three. Right multiplication by its inverse gives
+Here a \emph{minor} is the determinant of a three-row block.
+Choose a block $B$ maximizing $|\det B|$ and move it to the top.
+Since $U$ has rank three, $B$ is invertible. In this row order put
 \[
- V=\begin{pmatrix}I_3\\X\end{pmatrix}.
+ V=UB^{-1}=\begin{pmatrix}I_3\\X\end{pmatrix}.
 \]
 The columns of $V$ need not be orthonormal. The isometries $U$
 (after permutation) and $\Phi(X)$ have the same column space, so
@@ -282,7 +287,8 @@ The number below a group is the coefficient of each squared minor
 in the expansion of $D_{123}$.}\label{fig:exchange}
 \end{figure}
 
-For each $J$ collect the squares one and two exchanges away. Put
+For each $J$, let $J^c$ be the complementary triple. Group the
+squares one and two exchanges away from $J$ and put
 \begin{equation}\label{eq:test}
  a_J=\sum_{d(J,K)=1}q_K,\quad
  b_J=\sum_{d(J,K)=2}q_K,\quad
@@ -312,16 +318,22 @@ imply $\lambda_{\min}(U_J^{\topT}U_J)=1/6$.
 \end{lemma}
 
 \begin{proof}
-If $q_J=0$ the second alternative holds. Otherwise put
-$C=V_{J^c}V_J^{-1}=U_{J^c}U_J^{-1}$ and denote the eigenvalues of
-$C^{\topT}C$ by $\mu_1\ge\mu_2\ge\mu_3\ge0$. If $z=U_Jx$, then
-$U_{J^c}x=Cz$. Thus
+If $q_J=0$, both inequalities of the second alternative are
+automatic. Otherwise the retained coordinates $z=U_Jx$ determine
+the discarded coordinates by $U_{J^c}x=Cz$, where
+\[
+ C=U_{J^c}U_J^{-1}=V_{J^c}V_J^{-1}.
+\]
+Write $\mu_1\ge\mu_2\ge\mu_3\ge0$ for the eigenvalues of $C^{\topT}C$.
+The largest possible ratio of discarded to retained squared length
+is $\mu_1$. Hence
 \[
  \lambda_{\min}(U_J^{\topT}U_J)
  =\min_{z\ne0}\frac{\|z\|^2}{\|z\|^2+\|Cz\|^2}
  =\frac1{1+\mu_1}.
 \]
-Hence $\mu_1\ge5$. Give weight $t$ to rows of $J$ and $-1$ to
+Under our hypothesis $\mu_1\ge5$. This explains the special
+role of $5$ in the test. Give weight $t$ to rows of $J$ and $-1$ to
 the rest. By Cauchy--Binet a triple at distance $k$ contributes
 $(-1)^kt^{3-k}$ times its squared determinant. Factoring out $V_J$
 and its transpose gives
@@ -335,13 +347,14 @@ $5-\mu_1\le0$ and both other factors are nonnegative.
 If $\mu_2\ge5$, comparing coefficients gives
 $a_J/q_J=\sum_\nu\mu_\nu\ge10$ and
 $b_J/q_J=\sum_{\nu<\eta}\mu_\nu\mu_\eta\ge25$.
-When $\abs{p_J}>3/5$ we have $b_J\le9<25q_J$, so $\mu_2<5$.
-In this case $D_J=0$ forces $\mu_1=5$.
+Finally, even without the hypothesis on $m(U)$, the nine terms
+of $b_J$ are each at most one. If $\abs{p_J}>3/5$, then
+$b_J\le9<25q_J$. Thus $\mu_2<5$ and $D_J=0$ forces $\mu_1=5$.
 \end{proof}
 
-The second alternative matters. For $X_{\AAa}$, the bottom triple
-has $q_J=0$ and $D_J=24$. Rejecting all positive values of $D_J$
-would discard an equality case.
+\emph{Why keep both alternatives?} For $X_{\AAa}$, the bottom
+triple has $q_J=0$ and $D_J=24$. Rejecting every positive
+determinant would discard the sharp example of Section~1.
 
 \begin{lemma}\label{lem:order}
 If $m(U)\le1/6$, one can arrange, by signed row and
@@ -369,7 +382,7 @@ $d(J,K^c)=3-d(J,K)$. The top and bottom labels are fixed. Thus
 \eqref{eq:alternative} is unchanged.
 \end{proof}
 
-\section{Rigidity near the equality supports}\label{sec:rigidity}
+\section{When small minors must vanish}\label{sec:rigidity}
 
 Use \eqref{eq:coordinates} to form the vector $r$ of squared minors
 for each model in \eqref{eq:models}. The
@@ -431,15 +444,22 @@ which minors are large and which are small. We now recover their
 exact magnitudes without assuming any signs.
 
 \subsection*{Why counting exchanges controls the error}
+Our test is linear in the \emph{squares} of the minors. A minor of
+size $t$ therefore contributes only $t^2$. We will show that this
+also limits the changes in all the large squares to order $t^2$.
+The key is a lower bound for $M$ on vectors with sum zero.
+
+
 Let $A$ be the adjacency matrix of the twenty triples, so
 $(Ah)_i$ sums the nine coordinates one exchange away from $i$.
-Let $P$ interchange each triple with its complement. Both operators are symmetric and they commute.
-We have
+Let $P$ interchange each triple with its complement. Both operators
+are symmetric. They commute because taking complements preserves
+distance. By \eqref{eq:matrix} and a count of two-step walks,
 \[
  M=125I-25A+5AP-P,\qquad A^2=9I+4A+4AP.
 \]
-The second identity counts two-step walks. There are nine ways
-back to the start and none to the complement. Triples at distance
+For the second identity, a walk of length two returns to the start
+in nine ways and never reaches the complement. Triples at distance
 one, say $123$ and $124$, have four common neighbors, namely
 $125,126,134,234$. Triples at distance two, say $123$ and $145$,
 have the four common neighbors $124,125,134,135$. Relabeling gives
@@ -450,13 +470,16 @@ For every $h$ with $\sum_i h_i=0$ we claim
  \|(M-126I)h\|\le90\|h\|,\qquad
  h^{\topT}Mh\ge36\|h\|^2 .
 \end{equation}
-Indeed, split $h$ into the orthogonal parts $(h+Ph)/2$ and
-$(h-Ph)/2$. Both have sum zero. On the first part $P=I$ and
-$A=-I$, since $I+A+AP+P$ sums all twenty coordinates.
-Thus $M-126I=18I$ there. On the second part $P=-I$, so
-$A^2=9I$ and $M-126I=-30A$. Symmetry gives
-$\|Av\|^2=v^{\topT}A^2v=9\|v\|^2$ on that part.
-These two bounds give the first inequality in \eqref{eq:exchange}.
+Indeed, put $u=(h+Ph)/2$ and $v=(h-Ph)/2$. These vectors
+are orthogonal, have sum zero and satisfy $Pu=u$ and $Pv=-v$.
+Since $I+A+AP+P$ sums all twenty coordinates, we have
+$2u+2Au=0$. Also $A^2v=9v$. Consequently
+\[
+ (M-126I)u=18u,\qquad (M-126I)v=-30Av .
+\]
+The two images are orthogonal because $PAv=-Av$. Symmetry gives
+$\|Av\|^2=v^{\topT}A^2v=9\|v\|^2$, proving the first inequality
+in \eqref{eq:exchange}.
 The second follows from Cauchy--Schwarz and $126-90=36$.
 
 \begin{lemma}\label{lem:linear}
@@ -472,11 +495,11 @@ If also $\abs{p_i}>3/5$ on $F$, then
 First compute $Mr$ by the four groups in Figure~\ref{fig:exchange}.
 For example, for type $\AAa$ at $123$ the value is
 $125-25\cdot9\cdot5/9=0$. At $456$ it is
-$5\cdot9\cdot5/9-1=24$. The table lists the nonzero
-values of $Mr$, with multiplicities in parentheses. They occur precisely on
-$G$. Write $r_*=\min_{i\in F}r_i$ and
+$5\cdot9\cdot5/9-1=24$. Table~\ref{tab:residuals} lists the nonzero
+values of $Mr$ and their multiplicities. These occur precisely on $G$. Write $r_*=\min_{i\in F}r_i$ and
 $T=\sum_{j\in G}\max(0,-(Mr)_j)$.
-\begin{center}
+\tabletitle{The model scores outside the support}\label{tab:residuals}
+{\centering
 \begin{tabular}{cccc}
 \toprule
 Type & $r_*$ & Values on $G$ & $T$\\
@@ -486,9 +509,9 @@ $\BBb$ & $5/8$ & $-90\ (4),\ -36\ (4)$ & $504$\\
 $\CCc$ & $25/64$ & $-\frac{225}2\ (1),\ -\frac{27}2\ (1),\
  -\frac{135}2\ (4),\ -45\ (1)$ & $441$\\
 \bottomrule
-\end{tabular}
-\end{center}
-Here is a short way to check the table from the grids. The neighbors of
+\end{tabular}\par}
+\smallskip
+One can verify the table from Figure~\ref{fig:patterns}. The neighbors of
 an entry are the top triple, the other four entries in its row or
 column, and the four cofactors outside that row and column.
 For a cofactor take the complements of these nine neighbors.
@@ -511,8 +534,10 @@ Let $g$ equal $q$ on $G$ and zero elsewhere. Write
 \]
 Then $h$ vanishes on $G$ and has sum zero. Also
 $\|g\|\le\sqrt{10}\,t^2$ since $\abs G\le10$.
-The two equalities $h^{\topT}Mr=h^{\topT}g=0$ allow us to apply
-\eqref{eq:exchange} twice. In detail,
+We have $h^{\topT}Mq=-h^{\topT}s$ because $h$ is supported on $F$.
+Both $Mr$ and $g$ vanish on $F$, so $h^{\topT}Mr=h^{\topT}g=0$.
+Substitute $h=q-\alpha r-g$ in the second factor of $h^{\topT}Mh$
+and use \eqref{eq:exchange} to obtain
 \begin{align*}
  36\|h\|^2
  &\le h^{\topT}Mh
@@ -520,7 +545,7 @@ The two equalities $h^{\topT}Mr=h^{\topT}g=0$ allow us to apply
  &\le\|h\|\left(\sum_i s_i+90\|g\|\right)
  \le1440\|h\|t^2 .
 \end{align*}
-Here $1140+90\sqrt{10}<1440$. Thus $\|h\|\le40t^2$, including
+Here $\|s\|\le\sum_i s_i$ and $1140+90\sqrt{10}<1440$. Thus $\|h\|\le40t^2$, including
 when $h=0$.
 
 \emph{Recover the magnitudes.}
@@ -551,19 +576,21 @@ By Lemma~\ref{lem:linear}, each active magnitude is within $E$ of
 its model value. All magnitudes are at most one. Hence a product of
 two active magnitudes is within $2E$ of its model value.
 
+\newpage
 \emph{One cancellation rule.}
 Suppose a small coordinate $u$ satisfies
 \[
  uk=\pm vw\pm yz,
 \]
 where the five factors $k,v,w,y,z$ are active. The constant $1=p_0$
-is allowed. The two products on the right have equal magnitudes
-in the model because $u$ vanishes there. In the actual matrix the two signed products must
-have opposite signs. If the signed terms reinforced each other,
-their sum would have magnitude greater than $18/25$, whereas
-$\abs{uk}\le t\le1/400$. Since the terms are real, the magnitude
-of their sum is therefore the difference of their magnitudes in
-absolute value. We obtain
+is allowed. The same identity holds in the model, where $u=0$. Thus the two
+products on the right have the same model magnitude. In the actual
+matrix both products have magnitude greater than $9/25$. If the
+signed terms had the same sign, their sum would have magnitude
+greater than $18/25$, yet $\abs{uk}\le t\le1/400$. Over the reals,
+the only remaining possibility is cancellation. Each product
+magnitude differs from their common model value by at most $2E$,
+so their difference gives
 \begin{equation}\label{eq:cancel}
  \abs{uk}\le4E,\qquad \abs{u}\le 7E
 \end{equation}
@@ -603,8 +630,9 @@ Every small coordinate now has magnitude at most $7E$. Hence
 \[
  t\le280t^2,\qquad 0\le t\le1/400.
 \]
-If $t>0$, division gives $1\le280t\le7/10$, a contradiction.
-Thus $t=0$, and \eqref{eq:magnitude} gives $q=r$.
+If $t>0$, dividing by $t$ would give
+$1\le280t\le280/400=7/10$. Hence $t=0$. The small coordinates
+vanish, and \eqref{eq:magnitude} gives $q=r$ on the remaining ones.
 
 \emph{The signs.} In type $\AAa$ the matrix has rank
 one, so row and column signs suffice. In type $\BBb$ make the first
@@ -616,7 +644,11 @@ zero minor on rows $1,3$ and columns $1,2$ gives $x_{32}=x_{31}$.
 This proves the assertion.
 \end{proof}
 
-\section{The finite cover}\label{sec:cover}
+\clearpage
+\section{The cover and the conclusion}\label{sec:cover}
+
+It remains to show that the twenty tests force one of the patterns
+in Figure~\ref{fig:patterns}.
 
 \begin{proposition}[Computer-assisted]\label{prop:cover}
 Let $X\in\R^{3\times3}$ satisfy \eqref{eq:order} and suppose that
@@ -625,25 +657,75 @@ $p,q$ in \eqref{eq:coordinates} satisfy the bounds there and
 the regions \eqref{eq:region}, including their permitted images.
 \end{proposition}
 
-\begin{proof}
-A box specifies one closed interval for each signed minor.
-Starting with a box containing every candidate, \texttt{cover.cpp}
-subdivides until it can exclude a whole box or place it inside one
-region of Proposition~\ref{prop:rigid}. Some points in a box may
-fail to come from matrices. Keeping such points is harmless.
+A box gives one closed interval for each signed minor. Starting
+with a box containing all candidates, \texttt{cover.cpp} tightens
+the bounds and splits the box until it can either exclude the
+whole box or place it in a region of Proposition~\ref{prop:rigid}.
 
 \par\smallskip\noindent\begin{minipage}{\linewidth}
 \emph{An exclusion by hand.}
 Suppose eight entries of $X$ have absolute value at most $7/10$,
 with the ninth unrestricted apart from $\abs{x_{ij}}\le1$.
 For the top triple, $a_0\le1+8(7/10)^2=123/25$. Since
-$b_0\ge0$ and $q_{0^c}\le1$, we obtain
+$b_0\ge0$ and $q_{0^c}\le1$, equation~\eqref{eq:test} gives
 \[
  D_0\ge125-25(123/25)-1=1 .
 \]
 But $p_0=1$ requires $D_0\le0$. This excludes the entire box,
 including its boundary, without testing individual matrices.
 \end{minipage}\par
+
+Each split keeps the cut point in both children. The program
+excludes $2\,453\,211$ final boxes and places the other $976$ in the
+listed regions. Appendix~\ref{sec:interval} proves
+Proposition~\ref{prop:cover} and explains how to repeat the calculation.
+Appendix~\ref{sec:lean} gives a second verification in Lean.
+
+\begin{proof}[Proof of Theorems~\ref{thm:result} and~\ref{thm:classification}]
+Suppose $m(U)\le1/6$. Lemmas~\ref{lem:necessary} and~\ref{lem:order}
+give a matrix to which Proposition~\ref{prop:cover} applies.
+Proposition~\ref{prop:rigid} identifies that matrix, including its
+signs. Undoing the row and column operations gives a signed row
+permutation and an orthogonal change of basis as in
+Lemma~\ref{lem:order}. The option of transposing $X$ accounts
+for both orientations of $X_{\BBb}$.
+
+Conversely, each model in \eqref{eq:models} has the squared
+coordinates in Figure~\ref{fig:patterns}. On its support, $D_i=0$ by
+Lemma~\ref{lem:linear} and $q_i>9/25$. Lemma~\ref{lem:necessary}
+gives least squared singular value $1/6$ at each such triple. Off
+the support the submatrix is singular. The same argument holds for
+the transposes by the distance symmetry in Lemma~\ref{lem:order}.
+Thus every frame on the list has $m(U)=1/6$, ruling out $m(U)<1/6$.
+
+The two counts in Table~\ref{tab:classes} are invariant under the
+stated equivalence. Read the first from the rows of $V$ and the
+second from the dark cells of Figure~\ref{fig:patterns}, adding the
+top triple.
+\tabletitle{Two invariants of an equality frame}\label{tab:classes}
+{\centering
+\begin{tabular}{lcccc}
+\toprule
+& $X_{\AAa}$ & $X_{\BBb}$ & $X_{\BBb}^{\topT}$ & $X_{\CCc}$\\
+\midrule
+Distinct row directions & $4$ & $5$ & $4$ & $5$\\
+Nonsingular triples    & $10$ & $12$ & $12$ & $13$\\
+\bottomrule
+\end{tabular}
+\par}\smallskip
+For example, the first row of $X_{\BBb}^{\topT}$ repeats the
+first row of $I_3$. The four pairs of counts are distinct. None
+has six directions, so six distinct directions imply $m(U)>1/6$,
+as claimed.
+\end{proof}
+
+\clearpage
+\appendix
+\section{The interval calculation}\label{sec:interval}
+\begin{proof}[Proof of Proposition~\ref{prop:cover}]
+We track the twenty signed minors simultaneously. At each step the
+box must contain every feasible point inherited from its parent.
+We verify this property for each operation below.
 
 \subsection*{Initial bounds}
 Each node stores closed intervals $P_i$ for all twenty signed
@@ -789,8 +871,10 @@ Both children contain the split point.
 The executable reports failure if an unresolved box reaches
 depth $120$, if the selected width is below $2/N$, or if the total
 would exceed $10^7$ nodes. No such stop occurred.
-The root has depth zero. The last four columns count leaves.
-\begin{center}
+Table~\ref{tab:outcome} counts the root at depth zero. Its last
+four columns count leaves.
+\tabletitle{The complete interval calculation}\label{tab:outcome}
+{\centering
 \begin{tabular}{rrrrrr}
 \toprule
 Nodes & Maximum depth & Excluded & $\AAa$ & $\BBb$ & $\CCc$\\
@@ -798,7 +882,7 @@ Nodes & Maximum depth & Excluded & $\AAa$ & $\BBb$ & $\CCc$\\
 $4\,908\,373$ & $97$ & $2\,453\,211$ & $4$ & $522$ & $450$\\
 \bottomrule
 \end{tabular}
-\end{center}
+\par}
 \end{minipage}
 \par\smallskip
 Of the $2\,454\,187$ leaves, $976$ lie in the listed regions and the
@@ -806,50 +890,9 @@ rest were excluded. This proves the claim since the root covers all
 candidates and each split retains both closed children.
 \end{proof}
 
-\section{Equality and completion of the proof}
-
-\begin{proof}[Proof of Theorems~\ref{thm:result} and~\ref{thm:classification}]
-Suppose $m(U)\le1/6$. Lemmas~\ref{lem:necessary} and~\ref{lem:order}
-give a matrix to which Proposition~\ref{prop:cover} applies.
-Proposition~\ref{prop:rigid} identifies that matrix, including its
-signs. Undoing the row and column operations gives a signed row
-permutation and an orthogonal change of basis as in
-Lemma~\ref{lem:order}. The option of transposing $X$ accounts
-for both orientations of $X_{\BBb}$.
-
-Conversely, each model in \eqref{eq:models} has the squared
-coordinates in Figure~\ref{fig:patterns}. On its support, $D_i=0$ by
-Lemma~\ref{lem:linear} and $q_i>9/25$. Lemma~\ref{lem:necessary}
-gives least squared singular value $1/6$ at each such triple. Off
-the support the submatrix is singular. The same argument holds for
-the transposes by the distance symmetry in Lemma~\ref{lem:order}.
-Thus every frame on the list has $m(U)=1/6$, ruling out $m(U)<1/6$.
-
-Finally, count the distinct row directions of $V$ and use the
-support sizes in Figure~\ref{fig:patterns} to count nonsingular triples.
-Both counts are invariant under the stated equivalence.
-\begin{center}
-\begin{tabular}{lcccc}
-\toprule
-& $X_{\AAa}$ & $X_{\BBb}$ & $X_{\BBb}^{\topT}$ & $X_{\CCc}$\\
-\midrule
-Distinct row directions & $4$ & $5$ & $4$ & $5$\\
-Nonsingular triples    & $10$ & $12$ & $12$ & $13$\\
-\bottomrule
-\end{tabular}
-\end{center}
-In particular, the first row of $X_{\BBb}^{\topT}$ repeats the first row
-of $I_3$, whereas no row of $X_{\BBb}$ does. The four pairs of counts
-are distinct. Each has fewer than six directions, so six distinct
-directions imply $m(U)>1/6$. A maximizing triple then gives strict
-inequality for every nonzero input.
-\end{proof}
-
-\section{Verification of the finite step}
-
 \subsection*{Reproducing the interval proof}
-The interval proof requires one program. From the ancillary
-directory \texttt{anc} run
+The four programs are in the ancillary directory \texttt{anc}.
+Only \texttt{cover.cpp} is needed for the interval proof. Run
 \begin{verbatim}
 c++ -std=c++17 -O3 cover.cpp -o cover
 ./cover
@@ -861,6 +904,7 @@ Section~\ref{sec:rigidity}. The command \texttt{python3 examples.py}
 tests all twenty triples on each model and on additional frames.
 Both scripts use only the Python standard library.
 
+\section{What Lean verifies}\label{sec:lean}
 \subsection*{A second proof of the cover}
 The \href{https://github.com/nazeeh111/open-mathematics/tree/6d0e0fd0e3dd1e70351690e88837f0e45163c5c3/problems/31-real-gtz/lean}{Lean 4 project}
 proves Proposition~\ref{prop:cover} with a second subdivision. It
@@ -869,14 +913,12 @@ derives a contradiction on every branch. The kernel checks this
 argument directly, without a hypothesis about the result of the
 interval program.
 
-Whenever the first
-alternative of \eqref{eq:alternative} has been established throughout
-a support $F$, we may impose
+Suppose $D_i\le0$ has already been established for all $i$ on
+the support $F$ of a model. To stay outside its region we must have
 \begin{equation}\label{eq:escape}
  160\,000\sum_{j\notin F}q_j\ \ge\ 1 .
 \end{equation}
-Indeed, if this fails then all the inactive magnitudes are at most
-$1/400$. After undoing the symmetry, Lemma~\ref{lem:linear} gives
+If \eqref{eq:escape} fails, then $\abs{p_j}\le1/400$ for every $j\notin F$. After undoing the symmetry, Lemma~\ref{lem:linear} gives
 $q_i\ge 25/64-60/160000>9/25$ for every active label. This places
 the point in the prohibited region. The estimate applies even if
 the signs of all the small coordinates are unknown.
@@ -887,12 +929,12 @@ use the secant and any tangent
  x^2\le(l+h)x-lh,\qquad x^2\ge 2tx-t^2 .
 \]
 For $a\le y\le b$, the two lower bounds for $xy$ are
-$ly+ax-la$ and $hy+bx-hb$. The two upper bounds are
+$ly+ax-la$ and $hy+bx-hb$. The upper bounds are
 $ly+bx-lb$ and $hy+ax-ha$. These follow by multiplying
 nonnegative endpoint differences. Substituting them in the cofactor
 identities and determinant expansions gives linear inequalities in
-the same variables. Before choosing an alternative at $i$, one may
-already use $125q_i\le25a_i+q_{i^c}$, which follows from either one.
+the same variables. Both alternatives imply $125q_i\le25a_i+q_{i^c}$, so this bound
+is available before branching.
 
 Branch either on a signed coordinate threshold or on the sign of
 $D_i$. In the latter case the first child assumes $D_i\le0$.
@@ -900,29 +942,25 @@ The other child may impose all three inequalities
 \[
  D_i\ge0,\qquad 10q_i\le a_i,\qquad 25q_i\le b_i.
 \]
-Indeed, the last two must hold if $D_i>0$. Every point with
-$D_i=0$ remains in the first child. This extra sign constraint
-avoids repeatedly treating a negative score as a second alternative.
-An endpoint can also be tightened by giving a nonnegative integer
-combination of available inequalities equal to a positive multiple
-of the proposed inequality after clearing denominators. At a leaf
-the combination instead yields $-1\ge0$. Every proposed identity is
-an identity of linear forms in $1$, the nineteen other signed
-coordinates and their squares. A floating-point search can propose
-the coefficients because the check uses only integer arithmetic.
+A positive $D_i$ forces the last two inequalities by
+Lemma~\ref{lem:necessary}. The first child retains every point with
+$D_i=0$. To justify a tighter endpoint, the certificate gives a
+nonnegative integer combination of established inequalities equal
+to a positive multiple of the proposed bound. At a leaf it gives
+$-1\ge0$. The search can use floating point because the checker
+verifies each identity with integers.
 
 \subsection*{Exact arithmetic in the checker}
-The checker stores a linear form by evaluating an integer polynomial.
-In the order $1,q_1,\ldots,q_{19},p_1,\ldots,p_{19}$, the coefficient
-at position $j$ multiplies $z^j$, starting at $j=0$.
-Addition, subtraction and scaling act coefficientwise.
-The checker evaluates this polynomial
-at $2^{112}$, keeping a bound on the absolute value of every
-coefficient. An identity is accepted only when the difference
-evaluates to zero and this bound is strictly below $2^{112}$.
-Reduction modulo $2^{112}$ forces the constant coefficient to
-vanish. Division and induction then force every coefficient to
-vanish. This gives an exact test even for signed coefficients.
+Write each linear form as a coefficient list in the order
+$1,q_1,\ldots,q_{19},p_1,\ldots,p_{19}$. For the difference of
+two lists, let $d_j$ be the coefficient at position $j$, starting
+at zero. The checker verifies
+\[
+ \sum_{j=0}^{38} d_j B^j=0,\qquad |d_j|<B,\qquad B=2^{112}.
+\]
+Why is one evaluation enough? Reduction modulo $B$ gives
+$d_0\equiv0\pmod B$. The strict bound gives $d_0=0$ even for signed
+coefficients. Divide by $B$ and repeat to obtain $d_j=0$ for every $j$.
 
 The \href{https://github.com/nazeeh111/open-mathematics/tree/6d0e0fd0e3dd1e70351690e88837f0e45163c5c3/problems/31-real-gtz/certificate}{archived certificate}
 uses endpoints in units of $2^{-20}$. It contains $117$ branches on
@@ -930,22 +968,23 @@ scores and $892$ splits of signed intervals, with $1\,010$ leaves.
 The $17\,373$ endpoint bounds and the leaves give $18\,383$ integer
 identities. The Lean kernel checks the identities and joins the
 subtrees by equality of the starting bounds and the hypotheses.
-This verification is independent of the subdivision in Section~4.
+This verification is independent of the subdivision in
+Appendix~\ref{sec:interval}.
 
 \subsection*{The extremal value}
-The formalization defines the least Gram eigenvalue by minimizing
-$\|U_Jx\|^2$ over the unit sphere.
-Compactness gives a minimizer $v$. If $H=U_J^{\topT}U_J$ and the
-minimum is $r$, then $(y+tv)^{\topT}(H-rI)(y+tv)\ge0$ for every
-$y$ and every real $t$. The coefficient of $t^2$ is zero, so the
-linear coefficient must vanish. Taking $y=(H-rI)v$ gives $Hv=rv$.
-Every real eigenvalue is at least $r$ by normalization of an
-eigenvector. Taking the maximum over injections of three row labels
-therefore gives the same $m(U)$ as in Section~1.
+For $H=U_J^{\topT}U_J$, the formalization minimizes $x^{\topT}Hx$
+on the unit sphere. Compactness gives a minimizer $v$ and value
+$r$. Then $(y+tv)^{\topT}(H-rI)(y+tv)\ge0$ for every $y,t$.
+The quadratic coefficient in $t$ is zero, so the linear one must
+vanish. Taking $y=(H-rI)v$ gives $Hv=rv$. Normalizing any other
+eigenvector shows its eigenvalue is at least $r$. Finally, an
+injection chooses three distinct rows, and reordering them leaves
+$H$ unchanged. Thus the formal maximum agrees with $m(U)$.
 
 \subsection*{Checking the formal statements}
-The theorem \texttt{GTZ.real\_six\_three} covers Theorem~\ref{thm:result}
-and Theorem~\ref{thm:classification}, including sharpness at every
+The theorem \texttt{GTZ.real\_six\_three} covers
+Theorems~\ref{thm:result} and~\ref{thm:classification},
+including sharpness at every
 nonsingular triple of an extremizer. The theorem
 \texttt{GTZ.sharp\_value} also asserts that the minimum is attained. The
 \href{https://github.com/nazeeh111/open-mathematics/blob/6d0e0fd0e3dd1e70351690e88837f0e45163c5c3/problems/31-real-gtz/lean/Audit.lean}{audit file}
@@ -968,8 +1007,10 @@ two sums of squares in Section~1.
 \par\smallskip\noindent\begin{minipage}{\linewidth}
 \textbf{Reproducing the formal checks.}
 The proofs use only propositional extensionality, classical choice
-and quotient soundness. With Lean~4.19.0 and the pinned dependencies,
-run the following commands from the \texttt{lean} directory.
+and quotient soundness. The proof files are in
+\href{https://github.com/nazeeh111/open-mathematics/tree/6d0e0fd0e3dd1e70351690e88837f0e45163c5c3/problems/31-real-gtz/lean}{\texttt{github.com/nazeeh111/open-mathematics}}
+at revision \texttt{6d0e0fd}. With Lean~4.19.0, run the following
+commands in \texttt{problems/31-real-gtz/lean}.
 \begin{verbatim}
 lake exe cache get
 lake build GTZ.Theorem
