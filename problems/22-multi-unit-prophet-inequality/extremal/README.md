@@ -65,6 +65,8 @@ Both sums are over live states. At the top atom the intercept on the upper side 
 
 ## The same-law adjacent increment
 
+For one choice this transfer is [strict at every starting horizon above one](single-unit-transfer/). For two choices [Theorem 1.3](../nearby-law/nearby.pdf#page=3) gives strictness at all sufficiently large starting horizons. In fact the same optimizer has ratio below the starting infimum exactly at the next five horizons.
+
 Let $S_{k:n}$ be the $k$th largest of $n$ body draws, and take the fresh body draw $Y'$ independently. At the same compact pair $(Y,c)$ the two adjacent increments are exactly
 $$
 \begin{aligned}
@@ -86,7 +88,7 @@ $$
 c+C_Y(D_{n,k}-D_{n,k-1})
  \ \le\ r\left[c+\mathbb E(Y'-S_{k:n})^+\right].
 $$
-One compact optimizer satisfying this inequality would establish the adjacent comparison, by realizing its longer ratio as a limit of ordinary laws. The exact stationarity identities above apply to thresholds at the shorter horizon. The new initial threshold $D_{n,k}-D_{n,k-1}$ is an additional quantity, and the sign of this increment comparison remains open in general.
+One compact optimizer satisfying this inequality would establish the adjacent comparison, by realizing its longer ratio as a limit of ordinary laws. The exact stationarity identities above apply to thresholds at the shorter horizon. The new initial threshold $D_{n,k}-D_{n,k-1}$ is an additional quantity, and this fixed-optimizer sign is a stronger question than the [comparison of separate infima](../uniform-lower-bound/). The general fixed-optimizer sign remains unresolved here.
 
 The slope identity also rewrites the increment condition entirely in terms of the shorter flow and the new threshold. Expanding the binomial tail by the last Bernoulli trial gives
 $$

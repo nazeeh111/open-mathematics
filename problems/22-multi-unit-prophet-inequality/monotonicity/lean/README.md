@@ -73,6 +73,8 @@ The theorem `IID.two_seeded` gives the identical estimate for arbitrary independ
 
 The separate [two-choice archive](../../two-choice-kernel/) uses the same proof modules and excludes both general tables.
 
+The [twelve-ticket proof](../../nearby-law/anc/Tickets.lean) compares one fixed law at every horizon with the separate infimum at four draws. It gives a strict crossing exactly at five through nine draws, with a unique minimum at seven. [Window.lean](../../nearby-law/anc/Window.lean) proves discrete consequences of analytic hypotheses for the [ten-horizon theorem](../../nearby-law/review.md).
+
 ## Every three-choice horizon
 
 With `import Prophet58.TrioComplete` the theorem `Prophet58.IID.three_choice` compares the infima in the original probability model. Its seeded version is `IID.three_seeded`. The strict decrease, convergence to the infimum and correction $1/(200(T-2))+1/(200(T-1))$ appear in `IID.three_limit`. See also the [direct formulation](../../three-choice-kernel/anc/Check.lean) using measurable acceptance events.

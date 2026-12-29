@@ -1,5 +1,7 @@
 # Exact local cost of the one-step comparison
 
+For two choices the [limit calculation in Section 4](../nearby-law/nearby.pdf#page=12) shows that the weighted error sum below tends to $(B+C)/2$, where $B<0.065$ is the curvature and $C>0.3257$ is the limiting compensation at mean one. Thus for all sufficiently large horizons the transfer at the same optimizer is strict.
+
 Keep $G(d)=c+\mathbb E(Y-d)^+$ and the compact Bellman values. Define $g_{t,j}=D_{t,j}-D_{t-1,j}$ for $t\ge1$, with $g_{t,0}=0$, and $d_{t,j}=D_{t,j}-D_{t,j-1}$ for $j>0$. Thus $g_{t,j}=G(d_{t-1,j})$. Choose an optimal quantile flow for the full program at a short optimizer. At a visited interior state with $t$ draws and $j$ slots set $\alpha_s=y_s/x_s$. Define the difference between $G$ at the new threshold and its supporting affine function at the old one:
 $$e_s=G(d_{t,j})-G(d_{t-1,j})+\alpha_s(d_{t,j}-d_{t-1,j})\ge0.$$
 Indeed the old Bellman threshold is $d_{t-1,j}$, and the interval of optimal acceptance probabilities there runs from $\Pr(Y>d_{t-1,j})$ to $\Pr(Y\ge d_{t-1,j})$. Hence $-\alpha_s$ is a subgradient of the convex function $G$.

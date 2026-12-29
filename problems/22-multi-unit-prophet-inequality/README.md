@@ -18,6 +18,14 @@ Imagine seeing four offers in order. Each is drawn independently from the same d
 
 This already compares two worst-case guarantees. For a single fixed law the ratio can move in the opposite direction. With equal probabilities on $0,1,2$, it rises from $117/125$ to $16/17$. [Work through the rule](adaptive-mesh/#a-four-draw-policy) or [see the exact bounds and their Lean proof](adaptive-mesh/four-five/).
 
+### Can one distribution stay below the old guarantee?
+
+**Ten consecutive extra draws are possible. Eleven are impossible.** This holds for two choices and all sufficiently large starting horizons $n$. Keep the guarantee at $n$ as the benchmark. A single finite distribution puts the best possible online score below it at exactly $n+1$ through $n+10$. Even a distribution with unbounded rewards cannot reach or fall below it at both $n+1$ and $n+11$.
+
+![The first construction covers one through five extra draws, with a minimum at three. Constructing the law three draws later covers one through ten, with a minimum at six.](nearby-law/horizons.svg)
+
+The original comparison allows a new distribution each time. Its worst-case guarantee keeps decreasing. [See why ten is the limit](nearby-law/nearby.pdf#page=20) or [try a bag of twelve tickets](nearby-law/#try-it-with-twelve-tickets) with a [Lean proof at every test horizon](nearby-law/anc/Tickets.lean). [Source](nearby-law/nearby.tex) · [Package](nearby-law/arxiv.tar.gz) · [Verification](nearby-law/review.md)
+
 ### How much can you gain with one fewer offer?
 
 The sharp two-choice guarantee rises from **89.1850%** with five offers to **90.6881%** with four. The [illustrated paper](optimal-splitting/shorten.pdf) asks how much of that gain you can recover by adapting the five-offer rule. It keeps the same decision tree and changes which cutoffs you use when you still owe a simulated pass.
@@ -269,7 +277,7 @@ The [companion paper](ordered-cuts/word-game.pdf) gives an exact rectangular rec
 
 The [one-rejection decision recurrence](one-rejection/recurrence.md) uses one scalar per time step. A separate [one-rejection characterization and rational certificate](one-rejection/README.md) places $v_{2,3}$ in $[0.9336531698,0.9336531699)$. A [compact finite-dimensional adversary](compact.md) gives an exact real-algebraic decision procedure for each specified pair. [Coupling obstructions](coupling/README.md) explain why optimizing independent thinning or matching prophet layers on individual laws falls short.
 
-For every $k<T$, the [extremal-law analysis](extremal/README.md) shows that the infimum is unattained by ordinary laws. In the compact model, every optimizer has a positive escaped mean and the same mass at zero. The [one-choice result](extremal/single-unit-transfer/README.md) proves that each short-horizon compact optimizer itself has a strictly smaller ratio at the next horizon. The [error bound for that same optimizer](extremal/increment.md) is a distinct multiple-choice question. [Verification](extremal/review.md)
+For every $k<T$, the [extremal-law analysis](extremal/README.md) shows that the infimum is unattained by ordinary laws. In the compact model, every optimizer has a positive escaped mean and the same mass at zero. The [one-choice result](extremal/single-unit-transfer/README.md) proves that each short-horizon compact optimizer itself has a strictly smaller ratio at the next horizon. For two choices the [fixed-law proof](nearby-law/nearby.pdf) gives a strict decrease at the next five horizons for every sufficiently large starting horizon. A finite-horizon criterion for the same optimizer appears in the [increment identity](extremal/increment.md). [Verification](extremal/review.md)
 
 For fixed $r$ forced rejections, the [normalized worst-case regret](near-capacity/fixed-rejections.md) converges to the sharp additive regret of a bounded Poisson selection problem. The [finite error bound](near-capacity/fixed-rejections.md#a-logarithmic-first-moment-bound-for-near-maximizers) is of order $(1+\log N)/N$ for fixed $r$. Strict separation of the two- and three-rejection constants, followed by finite certificates, proves the third adjacent step at every capacity. A separate [support-size bound](extremal/support-size.md) shows that an ordinary-law sequence approaching the optimum at $k<T$ must allow at least $T+1$ atoms if its laws have finite support. [Rare-mean retuning](extremal/retuning.md) alone can fail on a fixed body.
 

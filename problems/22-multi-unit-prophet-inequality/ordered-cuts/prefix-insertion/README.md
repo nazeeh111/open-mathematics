@@ -20,7 +20,9 @@ Trace the inserted column backward, visiting its vertices $(a,1)$. At such a vis
 
 Lower-height-first tie breaking reproduces the coupled Bellman words. Other tie choices can change their joint distribution, but leave every $S_a$ unchanged as a measure on $Q$. By induction they give the same initial-run submeasures and the same minimum numerator at all subsequent horizons. For finite $\mu$, all the sets of comparators and layers involved are finite.
 
-The recursion reduces the general adjacent comparison to how the choice of $\mu$ changes with $n$. Even the best insertion at an unchanged marginal can increase the ratio: the [two-to-three draw example](../calibrated-dual.md) has minimizers of ratios $10/11$ and $34/37$ at its prescribed marginal. The [unrestricted comparison](../../uniform-lower-bound/reach.pdf) allows the marginal to change. It uses a policy fixed before introducing the shorter law. See also the [shared decision](../../static-option/review.md#the-shared-decision) in the calibrated dual.
+The recursion reduces the general adjacent comparison to how the choice of $\mu$ changes with $n$. Even the best insertion at an unchanged marginal can increase the ratio. The [two-to-three draw example](../calibrated-dual.md) has minimizers of ratios $10/11$ and $34/37$ at its prescribed marginal. The [unrestricted comparison](../../uniform-lower-bound/reach.pdf) allows the marginal to change. It uses a policy fixed before introducing the shorter law. See also the [shared decision](../../static-option/review.md#the-shared-decision) in the calibrated dual.
+
+The [twelve-ticket law](../../nearby-law/#try-it-with-twelve-tickets) gives the other direction for several consecutive tests. At the same distribution of offers, its optimal ratio stays below the unrestricted four-draw infimum exactly at five through nine draws. The [ten-horizon theorem](../../nearby-law/nearby.pdf) asks how long this can last when the base horizon is large.
 
 Run `python3 verify.py` for exact finite-marginal checks against independent Bellman and order-statistic computations.
 
