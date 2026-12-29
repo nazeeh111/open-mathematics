@@ -129,6 +129,11 @@ through 110, and takes finite differences to build the equations.
 They choose different coordinates, different elimination methods
 and different ways of counting the energy.
 
+The first code includes the row sum in its consistency test. In the
+second code the 19 lag equations have rank 19. Their inconsistency
+count is therefore zero by construction. This code checks the row
+sums when it recovers the integer entries.
+
 Each row of `reflection.json` reports the following counts in order.
 
 | Count | Total |
@@ -193,7 +198,9 @@ python3 -B hybrids.py
   to the original coordinates. The 417 synthetic tests cover every
   placement within the repeated column of each type. In 414 tests
   only one placement survives. The other three each return three
-  placements, differing by the location of a constant triple.
+  placements, differing by the location of a constant triple. A single
+  difference of correlations modulo three distinguishes all three.
+  The tests check it and the alternative measurement at order 111.
 * `hybrids.py` checks the unsigned column patterns and all choices of
   signs at the eight sites. It checks reflections of the rows modulo
   three, all decimations of the column correlations and the possible

@@ -33,6 +33,33 @@ For a quick way to check proposed signs, see [Verify a proposed solution](#verif
 The [audit](#audit-of-prior-exclusions) explains which earlier claims were checked.
 The rest of this page gives the hypotheses for each result and links to the proofs.
 
+## What if the words differ at exactly eight sites?
+
+Eight is the smallest distance still possible. **The positions alone
+would determine the signs at those sites, up to exchanging the two
+words.** The other 325 signs agree. Their required autocorrelations
+would be known at all 333 shifts, but finding such signs is still open.
+
+[Illustrated article](eight/paper.pdf) · [LaTeX](eight/paper.tex) ·
+[Source bundle with certificates](eight/arxiv.tar.gz) ·
+[Verification and decoder](eight/anc/README.md)
+
+The fourteen rows in Table 1 describe all possible column sums, up to
+the stated symmetries. Figure 1 shows an example with three of the
+eight sites in one column. Figure 2 explains why moving a whole
+triple can leave one Fourier measurement unchanged. A single extra
+correlation difference modulo three resolves that ambiguity.
+
+| Comparison with the close alignment | Possible distance bounds |
+|---|---:|
+| Same direction, any other shift | 160 to 174 |
+| Reverse one word, any shift | 42 to 292 |
+
+Neither word can have a nonidentity multiplier in this case.
+The [Lean distance proof](lean/Nearby.lean) covers the other shifts.
+The [row congruences](lean/Harmonic.lean) start from repeated
+coefficients. The classification and sign searches are separate.
+
 ## What if one word is skew?
 
 A word is *skew* if a shift puts a plus sign at zero and opposite
@@ -774,6 +801,10 @@ The skew-word review checked the reflection determinant, the
 fourteen primitive norms, the linear ranks and the signs in the
 worked example. Its reading packet lacked two certificates. Both
 are included in the source archive and the complete replay.
+The eight-disagreement review independently counted the 18,648
+unsigned column patterns, verified the linear ranks and recovered
+the ten candidates for the last reflection test. It clarified when
+each implementation enforces the row sums.
 The [references and acknowledgments](paper/references.tex) distinguish
 prior mathematical results and searches, including the contributors to
 the original multiplier exclusions.
