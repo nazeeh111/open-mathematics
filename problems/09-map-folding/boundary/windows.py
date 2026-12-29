@@ -80,6 +80,7 @@ def check_charge():
     assert mixed_matching(path, block[1:-1]) == ()
     support(path, ((7, 9), (24, 34), (25, 33)))
     print("Width 36 passes the height test at steps 9 and 31, with interior charge 2.")
+    return path
 
 
 def replay():
