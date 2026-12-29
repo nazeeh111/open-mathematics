@@ -49,9 +49,8 @@ def shrink(mask, test):
     return mask
 
 
-def transversals(edges, cap):
-    """List min(cap, number available) distinct minimal hitting sets."""
-    assert cap > 0
+def _enumerate(edges, cap):
+    """One breadth-first level. Yield smaller instances to the driver."""
     if not edges:
         return [0]
     if 0 in edges:
@@ -64,10 +63,11 @@ def transversals(edges, cap):
     seen = set(queue)
     if cap == 1:
         return queue
-    for current in queue:  # breadth first, appending at the end
+    for current in queue:
         for i in bits(current):
             reduced = [e ^ i for e in edges if e & current == i]
-            for add in transversals(reduced, cap):
+            batch = yield reduced
+            for add in batch:
                 target = shrink((current ^ i) | add, hits)
                 assert target & ~current == add
                 if target not in seen:
@@ -76,6 +76,23 @@ def transversals(edges, cap):
                     if len(queue) == cap:
                         return queue
     return queue
+
+
+def transversals(edges, cap):
+    """Enumerate minimal hitting sets with a cap and explicit work stack."""
+    assert cap > 0
+    todo = [_enumerate(edges, cap)]
+    result = None
+    while todo:
+        try:
+            smaller = todo[-1].send(result)
+        except StopIteration as done:
+            todo.pop()
+            result = done.value
+        else:
+            todo.append(_enumerate(smaller, cap))
+            result = None
+    return result
 
 
 def value(factors, word):
@@ -267,9 +284,11 @@ def discover(f, ground, r, s, k, count=None, audit=None):
     assert s >= 1 and r >= 1 and k >= 0
     seen = set()
 
-    def visit(controllers):
+    pending = [0]
+    while pending:
+        controllers = pending.pop()
         if controllers in seen:
-            return None
+            continue
         seen.add(controllers)
         if count is not None:
             count["visits"] = count.get("visits", 0) + 1
@@ -281,19 +300,12 @@ def discover(f, ground, r, s, k, count=None, audit=None):
             except Obstruction as ob:
                 if audit is not None:
                     audit(ob.free, setting | ob.high, ob.cause)
-                candidates = ob.free
+                if controllers.bit_count() < k:
+                    pending.extend(controllers | i for i in reversed(tuple(bits(ob.free))))
                 break
         else:
             return controllers, tables
-
-        if controllers.bit_count() < k:
-            for i in bits(candidates):
-                result = visit(controllers | i)
-                if result is not None:
-                    return result
-        return None
-
-    return visit(0)
+    return None
 
 
 def ceil_log(x):
@@ -345,38 +357,49 @@ def compile_tree(result, r, s, epsilon):
         assert (1 << b) <= s ** (2 * r)
         t = cutoff(b, eps)
 
-        def run(j, remaining, left):
-            # "remaining" is the current factor's original negative clauses
-            # not yet hit by a high, with their known lows erased.
+        # Postorder construction on an explicit stack. The low child of
+        # a long clause may have thousands of tests even when r is one.
+        pending = [(0, [], t)]
+        ready = []
+        while pending:
+            task = pending.pop()
+            if isinstance(task, int):
+                high = ready.pop()
+                low = ready.pop()
+                ready.append((task, low, high))
+                continue
+            j, remaining, left = task
+            # Clauses not hit by a high, with known lows removed.
             while not remaining and j < len(negatives):
                 remaining = negatives[j]
                 j += 1
             if not remaining:
-                return 1
+                ready.append(1)
+                continue
             if not left or 0 in remaining:
-                return 0
+                ready.append(0)
+                continue
             weights = {}
             for clause in remaining:
                 for i in bits(clause):
                     weights[i] = weights.get(i, 0) + 1
             i = max(weights, key=lambda a: (weights[a], -a))
             assert r * weights[i] >= len(remaining)
-            low = run(j, [a & ~i for a in remaining], left - 1)
-            high = run(j, [a for a in remaining if not a & i], left - 1)
-            return i, low, high
+            pending.append(i)
+            pending.append((j, [a for a in remaining if not a & i], left - 1))
+            pending.append((j, [a & ~i for a in remaining], left - 1))
 
-        out = run(0, [], t)
+        out, = ready
         for i in reversed(tuple(bits(required))):
             out = (i, 0, out)
         return out
 
-    def address(rest, setting):
-        if not rest:
-            return section(tables[setting])
-        i = rest & -rest
-        return i, address(rest ^ i, setting), address(rest ^ i, setting | i)
-
-    return address(controllers, 0)
+    # A successful discovery has materialized all 2^k entries.
+    pieces = {setting: section(rows) for setting, rows in tables.items()}
+    for i in reversed(tuple(bits(controllers))):
+        pieces = {setting: (i, left, pieces[setting | i])
+                  for setting, left in pieces.items() if not setting & i}
+    return pieces[0]
 
 
 def learn(n, r, s, k, epsilon, oracle):
