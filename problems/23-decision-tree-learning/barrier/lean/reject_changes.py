@@ -620,5 +620,129 @@ if __name__ == "__main__":
            "q+z ≤ 2*(V-P)", TYPE_ERROR)
     reject("TwinAcceptance.lean", "P ≤ V-M/2",
            "P ≤ V-M", TYPE_ERROR)
+    reject("CutAcceptance.lean", "2^t.rank ≤ 2*buds t",
+           "2^t.rank ≤ buds t", TYPE_ERROR)
+    reject("CutAcceptance.lean", "2^l * profile (3*(r+l)) r",
+           "2^(l+1) * profile (3*(r+l)) r", TYPE_ERROR)
+    reject("CutAcceptance.lean", "fits (S.erase i) (face C i b) f r :=",
+           "fits (S.erase i) (face C i b) f (r-1) :=", TYPE_ERROR)
+    reject("CutAcceptance.lean", "(face C i b) f (r-1) :=",
+           "(face C i b) f (r-2) :=", TYPE_ERROR)
+    reject("CutAcceptance.lean", "t.only (· ∈ S) ∧ t.rank ≤ r",
+           "t.only (· ∈ S) ∧ t.rank < r", TYPE_ERROR)
+    reject("CutAcceptance.lean", "t.depth (fun _ => 1) ≤ d",
+           "t.depth (fun _ => 1) < d", TYPE_ERROR)
+    reject("CutAcceptance.lean", "(keys (prune d t)).card < profile d r",
+           "(keys (prune d t)).card + 1 < profile d r", TYPE_ERROR)
+    reject("CutAcceptance.lean", "2 * mass (face C j b) = mass C",
+           "3 * mass (face C j b) = mass C", TYPE_ERROR)
+    reject("CutAcceptance.lean", "2^d * err f t.read C",
+           "2^(d+1) * err f t.read C", TYPE_ERROR)
+    reject("CutAcceptance.lean", "changes g D ≤ space I",
+           "changes g D < space I", TYPE_ERROR)
+    reject("CutAcceptance.lean", "(mixer (univ \\ H) x z)) Set.univ ≤ a",
+           "(mixer (univ \\ H) x z)) Set.univ < a", TYPE_ERROR)
+    reject("CutAcceptance.lean", "2^d * mass (deep d t)",
+           "2^(d+1) * mass (deep d t)", TYPE_ERROR)
+    reject("CutAcceptance.lean", "(head w q).card < profile T r",
+           "(head w q).card + 1 < profile T r", TYPE_ERROR)
+    reject("CutAcceptance.lean", "h.only (· ∈ head w q)",
+           "h.only (· ∉ head w q)", TYPE_ERROR)
+    reject("CutAcceptance.lean", "h.rank ≤ r ∧",
+           "h.rank < r ∧", TYPE_ERROR)
+    reject("CutAcceptance.lean", "h.depth (fun _ => 1) ≤ d",
+           "h.depth (fun _ => 1) < d", TYPE_ERROR)
+    reject("CutAcceptance.lean", "h.read Set.univ ≤ 2 * space I",
+           "h.read Set.univ ≤ space I", TYPE_ERROR)
+    reject("CutAcceptance.lean", "accurate W t.read k (8*profile T r*q)",
+           "accurate W t.read k (9*profile T r*q)", TYPE_ERROR)
+    reject("CutAcceptance.lean", "(hd : d = 3*(r+l))",
+           "(hd : d = 2*(r+l))", TYPE_ERROR)
+    reject("CutAcceptance.lean", "(ht : T = 32*d)",
+           "(ht : T = 16*d)", TYPE_ERROR)
+    reject("CutAcceptance.lean", "(low : (P ∩ M).card + u < r)",
+           "(low : (P ∩ M).card + u ≤ r)", TYPE_ERROR)
+    reject("CutAcceptance.lean", "(room : u+2 < d)",
+           "(room : u+2 ≤ d)", TYPE_ERROR)
+    reject("CutAcceptance.lean", "(strict : 2^(3*r+1) * (3*a) < k * space I)",
+           "(strict : 2^(3*r+1) * (3*a) ≤ k * space I)", TYPE_ERROR)
+    reject("CutAcceptance.lean", "2^P.card * mass (box P x)",
+           "3^P.card * mass (box P x)", TYPE_ERROR)
+    reject("CutAcceptance.lean", ": good f q r d S C t",
+           ": good f q (r-1) d S C t", TYPE_ERROR)
+    reject("CutAcceptance.lean", "(d+P.card) S C :=",
+           "(d+P.card-1) S C :=", TYPE_ERROR)
+    reject("CutAcceptance.lean", "(margin : 2*e < g)",
+           "(margin : e < g)", TYPE_ERROR)
+    reject("CutAcceptance.lean", "4^(b-(j+1))) ≤ 4^b",
+           "4^(b-(j+1))) ≤ 3^b", TYPE_ERROR)
+    reject("BucketAcceptance.lean", "Fintype.card B + 1",
+           "Fintype.card B", TYPE_ERROR)
+    reject("BucketAcceptance.lean", "2*(2*(profile T R)^2",
+           "1*(2*(profile T R)^2", TYPE_ERROR)
+    reject("BucketAcceptance.lean", "≤ 2 * mass (box P z)",
+           "≤ mass (box P z)", TYPE_ERROR)
+    reject("ControlsAcceptance.lean", "F.card = t ∧ Packing f w ∅ F :=",
+           "F.card = t+1 ∧ Packing f w ∅ F :=", TYPE_ERROR)
+    reject("ControlsAcceptance.lean", "(Many Z w)).card ≤ (changedColumns Z Y).card",
+           "(Many Z w)).card < (changedColumns Z Y).card", TYPE_ERROR)
+    reject("ControlsAcceptance.lean", "((w+1) * 2^S.card)",
+           "(w * 2^S.card)", TYPE_ERROR)
+    reject("ControlsAcceptance.lean", "4^t * (repairable",
+           "5^t * (repairable", TYPE_ERROR)
+    reject("ControlsAcceptance.lean", "2^b * 3^t * Fintype.card",
+           "2^b * 2^t * Fintype.card", TYPE_ERROR)
+    reject("ControlsAcceptance.lean", "(rows : 2*((w+1)*2^w)",
+           "(rows : 1*((w+1)*2^w)", TYPE_ERROR)
+    reject("SixAcceptance.lean", "cells = 33/8 ∧",
+           "cells = 32/8 ∧", TYPE_ERROR)
+    reject("SixAcceptance.lean", "univ) = 67/16 ∧",
+           "univ) = 66/16 ∧", TYPE_ERROR)
+    reject("SixAcceptance.lean", "Partition L → 33/8 ≤",
+           "Partition L → 34/8 ≤", TYPE_ERROR)
+    reject("SixAcceptance.lean", "true → 67/16 ≤",
+           "true → 68/16 ≤", TYPE_ERROR)
+    reject("SixAcceptance.lean", "cost p cells < cost p (t.parts",
+           "cost p cells > cost p (t.parts", TYPE_ERROR)
+    reject("SixAcceptance.lean", "true → 268 ≤ t.penalty",
+           "true → 269 ≤ t.penalty", TYPE_ERROR)
+    reject("SixAcceptance.lean", "univ = 268 ∧",
+           "univ = 267 ∧", TYPE_ERROR)
+    reject("OrderedAcceptance.lean", "∃ x, Test f P A x ∧ f x",
+           "∃ x, Test f P A x ∧ ¬ f x", TYPE_ERROR)
+    reject("OrderedAcceptance.lean", "card ≤ (highs f).card",
+           "card < (highs f).card", TYPE_ERROR)
+    reject("OrderedAcceptance.lean", "q ≤ (n+1)*t.size",
+           "q ≤ n*t.size", TYPE_ERROR)
+    reject("OrderedAcceptance.lean", "(highs f).card ≤ t.size",
+           "(highs f).card < t.size", TYPE_ERROR)
+    reject("OrderedAcceptance.lean", "≤ R * max 1 t.cherries",
+           "< R * max 1 t.cherries", TYPE_ERROR)
+    reject("OrderedAcceptance.lean", "    p*z*q=p*u*q :=\n  Direct.Ordered.swap",
+           "    p*z*q≠p*u*q :=\n  Direct.Ordered.swap", TYPE_ERROR)
+    reject("OrderedAcceptance.lean", "    p*z*q=p*u*q :=\n  Direct.Ordered.middle",
+           "    p*z*q≠p*u*q :=\n  Direct.Ordered.middle", TYPE_ERROR)
+    reject("OrderedAcceptance.lean", "v*u*v=v ∧ regularAt g v",
+           "v*u*v≠v ∧ regularAt g v", TYPE_ERROR)
+    reject("OrderedAcceptance.lean", "p*z*q=p*u*q :=\n  Direct.Ordered.between",
+           "p*z*q≠p*u*q :=\n  Direct.Ordered.between", TYPE_ERROR)
+    reject("AddressAcceptance.lean", "(X ⊆ C ∧ P \\ C ⊆ repaired",
+           "(X ⊆ P ∧ P \\ C ⊆ repaired", TYPE_ERROR)
+    reject("AddressAcceptance.lean", "(options f free).card ≤ 2",
+           "(options f free).card ≤ 1", TYPE_ERROR)
+    reject("AddressAcceptance.lean", "∃ j ∈ options f U, j ∈ C",
+           "∃ j ∈ options f U, j ∉ C", TYPE_ERROR)
+    reject("AddressAcceptance.lean", "∀ Y, t.eval Y ↔ f Y",
+           "∀ Y, t.eval Y ↔ ¬ f Y", TYPE_ERROR)
+    reject("AddressAcceptance.lean", "2 * (4^k * 2^w)",
+           "2 * (3^k * 2^w)", TYPE_ERROR)
+    reject("AddressAcceptance.lean", "t.fresh univ ∧ t.depth ≤ k+w",
+           "t.fresh univ ∧ t.depth ≤ w", TYPE_ERROR)
+    reject("AddressAcceptance.lean", "t.leaves ≤ 2^(k+w)",
+           "t.leaves < 2^(k+w)", TYPE_ERROR)
+    reject("AddressAcceptance.lean", "learn w k f univ = some t",
+           "learn w 0 f univ = some t", TYPE_ERROR)
+    reject("AddressAcceptance.lean", "∀ x, t.eval x ↔ f x",
+           "∀ x, t.eval x ↔ ¬ f x", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))

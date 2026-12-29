@@ -1,0 +1,1509 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+% All figures are drawn within the document.
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage{tikz}
+\definecolor{TreeInk}{RGB}{25,54,70}
+\definecolor{TreeTeal}{RGB}{0,91,94}
+\definecolor{TreeRust}{RGB}{133,55,21}
+\tikzset{
+  test/.style={circle,draw=TreeInk,line width=.7pt,minimum size=18pt,
+    inner sep=1pt,fill=white,text=TreeInk},
+  answer/.style={rectangle,draw=TreeInk,minimum width=15pt,minimum height=14pt,
+    inner sep=1pt,fill=TreeInk!6,text=TreeInk},
+  bit/.style={fill=white,inner sep=1.3pt,font=\small},
+  guess/.style={draw=TreeTeal,line width=1.1pt},
+  miss/.style={draw=TreeInk,line width=.7pt,dash pattern=on 3pt off 2pt},
+  branch/.style={draw=TreeInk,line width=.75pt},
+  side/.style={font=\small,text=TreeInk},
+  outcome/.style={font=\small,align=center,text=TreeInk,inner sep=2pt}
+}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage[expansion=false]{microtype}
+\hypersetup{
+ pdftitle={Finding a hidden address in a monotone decision tree},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Proper learning under the uniform distribution},
+ pdfkeywords={Decision trees, exact learning, membership queries, monotone Boolean functions, addressing}}
+\setlength{\textwidth}{34pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\ack}{\mathcal C}
+\newcommand{\rel}{\operatorname{rel}}
+\newcommand{\cost}{\lambda}
+\newcommand{\maj}{\operatorname{Maj}}
+\newcommand{\cupdot}{\mathbin{\dot{\cup}}}
+\title[Finding a hidden address]{Finding a hidden address in a\\monotone decision tree}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 68Q17, 06E30}
+\keywords{Proper learning, decision trees, membership queries,
+monotone Boolean functions, addressing}
+
+\begin{document}
+\begin{abstract}
+Suppose $k$ unknown bits of an increasing Boolean function select
+a rule on at most $w$ other bits. The sets of $w$ bits may overlap
+arbitrarily. If two address words
+are comparable and both select nonconstant rules, we require
+those rules to agree. We give a deterministic membership-query learner
+that writes an exact decision tree of depth at most $k+w$ in
+time $4^k2^w\poly(n+1)$. Both parameters may grow.
+The main step finds at most two candidate bits. Unless the
+function already depends on at most $k+w$ bits, one of the
+candidates belongs to the hidden address.
+
+We also give an exact learner for arbitrarily nested addresses
+and disjoint conjunctions and disjunctions. Its running time
+is single exponential in a cost that adds along a path of
+successive selections. We exhibit balanced increasing functions
+of logarithmic depth for which this cost must be large even
+for approximation. The results give polynomial-time cases of
+the monotone learning question of Blanc, Lange, Qiao and Tan.
+\end{abstract}
+\maketitle
+
+\section{Which bits choose the rule?}
+
+Seven sensors have three overlapping groups. Each group votes
+yes when at least two of its three sensors are high.
+Three switches $a,b,c$ select the groups. With no switch on,
+the answer is no. With two or more on, the answer is yes.
+With exactly one on, the selected group decides, subject to
+an override. The bit $s'$ can force yes in the first two groups,
+and the bit $r$ can force yes in the last one.
+
+Suppose that the wires are hidden. We may set the twelve inputs
+as we like and see a single output bit. We want to learn a tree
+that computes the rule, including the choice of group.
+A useful first question is whether we can identify \emph{any}
+one of the five switches and overrides.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=.91cm,y=.78cm]
+\node[side,anchor=west] at (-.6,4.05) {Only switch on};
+\node[side,anchor=west] at (3,4.05) {Override};
+\node[side] at (8.6,4.05) {Sensors in the vote};
+\foreach \i in {1,...,7}{
+ \node[side] at (\i+4.6,3.36) {$x_{\i}$};
+ \draw[TreeInk!25] (\i+4.6,3.09)--(\i+4.6,.05);
+}
+\foreach \j/\lbl/\ov/\start in {0/a/s'/1,1/b/s'/3,2/c/r/5}{
+ \pgfmathsetmacro{\y}{2.63-1.15*\j}
+ \node[test] at (1,\y) {$\lbl$};
+ \draw[branch] (1.4,\y) -- (3.12,\y);
+ \node[answer,minimum width=24pt] at (3.8,\y) {$\ov$};
+ \draw[TreeTeal,line width=.7pt,rounded corners=3pt,fill=TreeTeal!7]
+   (\start+4.15,\y-.38) rectangle (\start+7.05,\y+.38);
+ \foreach \i in {0,...,2}{
+  \filldraw[fill=TreeTeal,draw=TreeTeal]
+    (\start+4.6+\i,\y) circle (3.4pt);
+ }
+}
+\end{tikzpicture}
+\caption{Each row gives a vote on three sensors. The vote is used
+when the indicated switch alone is on and its override is off.
+The other override can be either high or low. In particular, two
+comparable settings can select exactly the same vote.}
+\label{fig:device}
+\end{figure}
+
+The switches need not be uniquely determined. For example, in a
+majority vote on three bits, \emph{any} two bits can serve as the
+address. Nevertheless, under the condition below we can recover a
+short list of possible first tests. The list has length at most
+two. We can afford to try both, including the cost of building and
+discarding unsuccessful subtrees.
+
+\enlargethispage{-1.9\baselineskip}
+\subsection{Model and result}
+
+A word $x$ is identified with its set of high positions. Write
+$[n]=\{1,\ldots,n\}$. An \emph{increasing} or \emph{monotone}
+function $f\colon\bits^n\to\bits$ satisfies $f(x)\le f(y)$ whenever
+$x\subseteq y$. A membership query specifies $x$ and returns $f(x)$.
+A decision tree tests one position at an internal node. Its two
+outgoing edges correspond to the two answers. Each leaf gives a bit.
+The depth is the largest number of tests on a path. Every copy of a
+leaf counts toward the size, even if two subtrees agree.
+
+A position is \emph{relevant} if changing only its value can change
+the answer. We call a nonconstant function \emph{live}. For an
+address set $C\subseteq[n]$ and a word $A\subseteq C$, write
+\[
+        g_A(Y)=f(A\cup Y),\qquad Y\subseteq[n]\setminus C .
+\]
+The section $g_A$ is a function of the data positions. Equality of
+two sections means equality on this whole data cube.
+
+\begin{definition}\label{def:flat}
+An address set $C$ satisfies the \emph{agreement condition} if
+\begin{equation}\label{eq:flat}
+ A\subseteq B\subseteq C,\quad g_A,\ g_B\text{ live}
+                  \quad\Longrightarrow\quad g_A=g_B .
+\end{equation}
+An address has parameters $(k,w)$ if it satisfies
+\eqref{eq:flat}, has at most $k$ positions and each section
+depends on at most $w$ data positions.
+\end{definition}
+
+For example, agreement holds if all live sections have the same
+number of positive inputs, since $g_A\le g_B$ pointwise when
+$A\subseteq B$. It also holds whenever the live address words
+form an antichain, that is, none contains another. In this last
+case the rules can vary freely between live words, subject to
+monotonicity of the target.
+
+\begin{theorem}\label{thm:single}
+Given $n,k,w$ and membership access to an increasing function with
+an address of parameters $(k,w)$, a deterministic algorithm writes
+an exact decision tree of depth at most $k+w$ and at most $2^{k+w}$
+leaves in total time
+\[
+                         4^k 2^w\poly(n+1).
+\]
+The learner receives neither $C$ nor the sections. On any increasing
+input it either reports failure or returns an exact tree within the
+same bounds.
+\end{theorem}
+
+Both parameters can be capped by $n$ after reading their encodings.
+All logarithms are binary, except for $\ln$.
+Figure~\ref{fig:device} has $k=5$ and $w=3$. In general the union
+of the data sets can be much larger than $k+w$. The learner need
+never ask for the union in advance.
+
+\subsection{Connection with proper learning}
+
+Blanc, Lange, Qiao and Tan~\cite[Section~4]{blqt} ask for
+polynomial-time proper learning when the unknown increasing
+target has some decision tree of at most $s$ leaves. They allow
+membership queries and require uniform error at most $\eps$.
+In the weakly proper convention the output must itself be a
+decision tree and may have more than $s$ leaves. Their earlier
+algorithm~\cite{almost} treats the more general agnostic problem
+and uses random examples alone for increasing targets.
+
+Theorem~\ref{thm:single} gives polynomial time in $n,s,1/\eps$
+and success probability one when
+\begin{equation}\label{eq:log}
+                     k+w=O(\log(2ns/\eps)).
+\end{equation}
+The error is then zero. There is no need to know the budgets
+in advance for this consequence. Try the pairs of nonnegative
+integers in order of increasing sum and accept the first
+success. A successful pair need not be the promised pair.
+The sum of the time bounds through the promised sum is still
+single exponential in it.
+
+We give two extensions. First, the address can lead to further
+addresses with different control sets on different branches.
+Disjoint conjunction and disjunction are also allowed.
+Theorem~\ref{thm:nested} gives a deterministic exact learner
+with a single exponent in the cost of the expression, without
+any bound on its height. Second, a learner for a family of
+possible sections can be used as a subroutine even if the
+sections have many relevant positions and that learner only
+approximates them. This is Theorem~\ref{thm:transfer}.
+
+\subsection{What changes from previous searches}
+
+In a classical monotone address function, words on a single
+weight layer select individual data bits~\cite{wegener,gal}.
+Here a word can select a whole function. Both the positions
+carrying an address and the positions used at each word are hidden.
+For example the last construction of~\cite{switching} can select
+a majority of three data bits or a four-bit path test. Its
+nonconstant sections occur only on a single layer, so
+Theorem~\ref{thm:single} applies with $w=4$.
+
+Earlier algorithms allow several relevant inputs after a hidden
+set of tests, with a bound exponential in $k$ for fixed $w$
+or for additional structure of the sections~\cite{hits,controls,switching}.
+An elementary search can branch on the names of positions in an
+obstruction of size $2w+1$. Doing this $k$ times can cost
+$(2w+1)^k$, which need not be polynomial in the range
+\eqref{eq:log}. Here the number of candidates is at most two
+under~\eqref{eq:flat}. Section~\ref{sec:compare}
+gives a family with growing $w$ and overlapping data sets that
+falls outside two earlier sufficient conditions. Another
+approach~\cite{order} assumes bounded memory in some common
+reading order.
+
+Our method uses small sets forcing a label. Such sets are
+basic in membership-query learning of monotone normal forms,
+including the work of Domingo, Mishra and Pitt~\cite{dmp}.
+We ask what happens when a single bit is lost from a minimal
+positive set. Different losses can have exactly the same minimal
+repair. We use the sharing of repairs to identify two possible
+tests, without enumerating all minimal sets of either sign.
+
+\section{One repair for several losses}\label{sec:repair}
+
+Call a set $P$ a \emph{positive prime} when $f(P)=1$ and deleting
+any element gives zero. By monotonicity this is the same as an
+inclusion-minimal positive set. A negative prime is an
+inclusion-minimal set of positions whose assignment to zero forces
+zero. To find a positive prime of a nonzero function start with
+all positions high. In any fixed order, delete each position if
+the answer stays positive. A deletion that fails will still fail
+after other deletions.
+
+For now suppose that the two extreme address words give
+\begin{equation}\label{eq:extremes}
+                    g_\varnothing=0,\qquad g_C=1 .
+\end{equation}
+In particular the target is nonconstant. We shall test whether
+to use the procedure without having to check~\eqref{eq:extremes}
+directly.
+
+Fix any positive prime $P$. A \emph{repair} for $i\in P$ is
+an inclusion-minimal set $X\subseteq[n]\setminus P$ such that
+\[
+                 f\big((P\setminus\{i\})\cup X\big)=1.
+\]
+It is always nonempty. The same $X$ may be a repair for several
+positions. Let
+\[
+             K_X=\{i\in P:X\text{ is a repair for }i\}.
+\]
+It matters that $X$ be minimal for each position counted in $K_X$.
+
+\subsection{The two candidates}
+
+Carry out the following procedure using only $f$ and $P$.
+\begin{enumerate}
+\item For each $i\in P$, start afresh with all of $[n]\setminus P$
+available. Test whether the available set restores the answer
+after deleting $i$. If so, minimize the restoring set by deletion,
+record the resulting repair $X$, remove all its elements from
+availability and repeat for this $i$. Stop this search at the first
+negative test.
+\item For every recorded $X$, compute $K_X$ by testing $X$ and
+its single deletions for each $i\in P$. Choose a record maximizing
+$|K_X|$. All ties can be broken arbitrarily.
+\item Return one position from each of the following two sets.
+\begin{equation}\label{eq:choices}
+        K_X,\qquad
+        \begin{cases}
+        P\setminus K_X & \text{if } K_X\ne P,\\
+        X & \text{if } K_X=P .
+        \end{cases}
+\end{equation}
+If there is no record, omit the second step and return any
+single position of $P$.
+\end{enumerate}
+
+The first step produces a maximal collection of pairwise disjoint
+repairs for each $i$. A repair minimal in the available set is
+minimal in the original exterior as well, since all its subsets
+were available. At most $n$ repairs are recorded for each $i$.
+The whole procedure uses $O((n+1)^4)$ membership queries and
+polynomial time, including all minimality checks.
+
+\begin{lemma}[Two choices]\label{lem:two}
+If \eqref{eq:flat} and \eqref{eq:extremes} hold, at least one of the
+returned positions belongs to $C$. In fact one of the pools from
+which a position is taken lies entirely in $C$.
+\end{lemma}
+
+\begin{proof}
+For the proof only, split the prime into its address and data parts
+\[
+                       A=P\cap C,\qquad D=P\setminus C.
+\]
+The set $A$ is nonempty by $g_\varnothing=0$. If $D$ is empty,
+the first pool, or $P$ in the absence of records, suffices.
+
+Suppose $D$ is nonempty. Then $g_A$ is live and $D$ is a positive
+prime of $g_A$. For $j\in A$ the lower section $g_{A\setminus\{j\}}$
+disagrees with $g_A$ at $D$. By \eqref{eq:flat} and monotonicity,
+\begin{equation}\label{eq:below}
+                  g_{A\setminus\{j\}}=0\qquad(j\in A).
+\end{equation}
+All sections above $A$ are either $g_A$ or constant one.
+For $i\in D$, write an exterior set as $U\cup V$, with
+$U\subseteq C\setminus A$ and $V\subseteq[n]\setminus(C\cup D)$.
+We have
+\begin{align}
+ f\big((P\setminus\{i\})\cup U\cup V\big)
+       &= H(U)\lor G_i(V),\label{eq:factor}\\
+ H(U)&=g_{A\cup U}(\varnothing),\notag\\
+ G_i(V)&=g_A\big((D\setminus\{i\})\cup V\big).\notag
+\end{align}
+Indeed, $H(U)$ tests whether the higher section is constant one.
+If it is not, that section is $g_A$.
+
+Both terms in \eqref{eq:factor} vanish at the empty input and
+they use disjoint positions. A minimal repair therefore lies
+entirely on one side. The first term is common to every $i\in D$,
+and $H(C\setminus A)=1$. A maximal disjoint collection for
+any one of these $i$ must contain a repair from $H$. Otherwise
+all positions in $C\setminus A$ would still be available.
+Such a repair works minimally for every $i\in D$.
+
+It follows that a maximizing record exists and
+$|K_X|\ge |D|$. If $K_X\subseteq C$, we are done. Otherwise,
+applying \eqref{eq:factor} to a data position in $K_X$ leaves
+two possibilities.
+\begin{itemize}
+\item A repair from $H$ contains only controls and gives $D\subseteq K_X$.
+\item A data repair cannot repair a control, by \eqref{eq:below}.
+Hence $K_X\subseteq D$, and the size comparison gives $K_X=D$.
+\end{itemize}
+Thus $D\subseteq K_X$ in either case. If $K_X\ne P$, the
+second pool lies in $A$. If $K_X=P$, the data alternative is
+impossible since $A\ne\varnothing$, so $X$ consists of controls.
+This proves the lemma.
+\end{proof}
+
+For the task of hitting every admissible address set in
+Lemma~\ref{lem:two}, a singleton cannot always suffice.
+The three possible two-bit addresses of three-bit majority all
+satisfy \eqref{eq:flat} and \eqref{eq:extremes}, and their
+intersection is empty. This says nothing against a learner
+handling that function by a direct table.
+
+\subsection{A worked repair}
+
+In Figure~\ref{fig:device}, start from $P=\{c,x_6,x_7\}$.
+Losing $x_6$ leaves a single vote in the third group. Adding
+$x_5$ repairs it. Turning on $a$ or $b$ makes two switches high,
+and turning on $r$ overrides the vote. These are the four
+minimal repairs. The same four work for a loss of $x_7$.
+If $c$ is lost, none of the four works alone.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=1.06cm,y=.76cm]
+\node[side,anchor=east] at (0,2.85) {Lost bit};
+\foreach \j/\v in {1/a,2/b,3/r,4/x_5,5/{a,b}}{
+ \node[side] at (\j,2.85) {$\{\v\}$};
+}
+\draw[branch] (-1.5,2.45)--(5.6,2.45);
+\foreach \j/\v in {2/c,1/x_6,0/x_7}{
+  \node[side] at (-.65,\j) {$\v$};
+  \foreach \k in {1,...,5}{\draw[TreeInk!28] (\k-.1,\j)--(\k+.1,\j);}
+}
+\foreach \k in {1,...,4}{
+ \foreach \j in {0,1}{\fill[TreeTeal] (\k,\j) circle (3.6pt);}
+}
+\fill[TreeTeal] (5,2) circle (3.6pt);
+\draw[guess,rounded corners=3pt] (3.64,-.43) rectangle (4.36,2.33);
+\node[side,anchor=west] at (6.2,2.03) {Choose $\{x_5\}$};
+\draw[branch] (6.25,1.52)--(9.28,1.52);
+\node[side,anchor=west] at (6.2,.87) {$K=\{x_6,x_7\}$};
+\node[side,anchor=west] at (6.2,0) {$P\setminus K=\{c\}$};
+\end{tikzpicture}
+\caption{A dot means the column is a \emph{minimal} repair for
+the indicated loss. Five repairs are shown. Adding both $a,b$
+also restores the answer after losing $x_6$, but already $a$
+suffices there. The boxed column ties for the largest count.
+The algorithm may try $x_6$ and $c$.}
+\label{fig:repairs}
+\end{figure}
+
+The repair $\{x_5\}$ in Figure~\ref{fig:repairs} uses only data.
+The reason it helps to identify a control is that it repairs
+\emph{all} the data losses and no other loss. For the other case
+of \eqref{eq:choices}, consider majority of $a,b,x$ with controls
+$a,b$. Starting from $P=\{a,x\}$, adding $b$ repairs either
+loss. Here the second candidate comes directly from the repair.
+
+\section{Building the tree}\label{sec:tree}
+
+We first describe a stopping test. At any stage the current
+target is a restriction of the original one. A query to it
+uses one original query with the earlier positions fixed.
+
+\begin{lemma}\label{lem:table}
+In time $2^d\poly(n+1)$, an increasing function can either be
+tabulated on at most $d$ positions or certified to have more
+than $d$ relevant positions.
+\end{lemma}
+\begin{proof}
+Maintain a set $S$ of known relevant positions, initially empty.
+For each setting on $S$, query its all-low and all-high
+completions. If they agree at each setting, monotonicity gives
+a table on $S$ for the entire function. Otherwise walk along a
+disagreeing pair of completions, changing one position at a time.
+A change of output proves a fresh position relevant. Add it
+to $S$ and repeat, stopping also if $|S|>d$. The passes through
+sizes zero to $d$ cost at most $2\sum_{j=0}^d2^j$ extreme tests
+and at most $n+1$ walks of length at most $n$. One may instead
+minimize a positive completion in the free bits and use any
+member of the resulting nonempty set.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:single}]
+At a call with address budget $b$, initially $k$, use
+Lemma~\ref{lem:table} with $d=b+w$. If it returns a table,
+write the ordinary tree reading its positions in a fixed order.
+If it fails and $b=0$, report failure. Otherwise obtain the
+one or two candidates of Section~\ref{sec:repair}. For each
+candidate, recursively try the low and high restrictions with
+budget $b-1$. Return the first pair of successful trees joined
+at their test. If no pair succeeds, report failure.
+
+Suppose the promise holds at the call. If there is at most one
+distinct live section, all relevant positions lie among the
+controls and the at most $w$ positions of that section. So a
+failed table test implies two different live sections. The
+bottom word is comparable with every address. Its section
+cannot be live, and it cannot be constant one. Dually the
+top section is constant one. This proves~\eqref{eq:extremes}
+when needed.
+
+By Lemma~\ref{lem:two} a candidate is a true control. Fixing
+it either way leaves an address with budget $b-1$, since
+comparable words in the smaller cube lift to comparable words.
+Thus the algorithm succeeds by induction. Independently, every
+returned tree is correct by induction from the certified
+tables. This permits trying a data bit first and even accepting
+it if both subtrees succeed.
+
+A path reaching the table test at budget $b$ has read $k-b$
+positions and can read at most $b+w$ more. The time, counting
+discarded trials, satisfies
+\begin{equation}\label{eq:recurrence}
+      T_b\le 4T_{b-1}+2^{b+w}\poly(n+1),
+      \qquad T_0\le 2^w\poly(n+1).
+\end{equation}
+The sum of the table charges through all levels is at most
+$2^{k+w}\sum_{j=0}^k2^j<2\cdot4^k2^w$.
+This includes the work of writing every copy of the final tree.
+\end{proof}
+
+For the twelve-bit example, numbering the positions
+$a,b,c,r,s',x_1,\ldots,x_7$ and using the first numbered bit
+in each pool, one run makes $994$ distinct membership queries.
+Its first test is the data bit $x_6$. The tree is exact,
+has depth eight and has $192$ leaves. Reversing the numbering
+gives $528$ queries and $128$ leaves. The two runs illustrate
+why the statement concerns finding a tree, without requiring
+recovery of a particular wiring.
+
+\section{Addresses inside addresses}\label{sec:nested}
+
+Consider a switch between two votes, each itself selected by
+some other switches. We can allow the two votes to reuse the same
+inputs. We can also take the conjunction of two decisions made
+on disjoint sets of positions. In this section we allow both
+operations at arbitrary depth.
+
+\begin{definition}\label{def:cost}
+Use the following expressions for increasing functions, ignoring
+irrelevant positions. The \emph{cost} of an expression is given
+recursively.
+\begin{enumerate}
+\item A constant costs zero and a single variable costs one.
+\item A conjunction or disjunction of two nonconstant expressions
+on disjoint positions costs the sum of their costs.
+\item Choose a nonempty address set $C$ satisfying \eqref{eq:flat}
+and \eqref{eq:extremes}. Give an expression for each live section.
+The cost is $|C|$ plus the maximum of the section costs,
+with zero for an empty maximum.
+\end{enumerate}
+Let $\cost(f)$ be the minimum cost of such an expression for $f$.
+\end{definition}
+
+A nonconstant rule may take all its relevant positions as controls.
+Consequently $\cost(f)$ is at most their number. Direct evaluation
+gives a tree of depth at most $\cost(f)$. At an address only one
+section needs to be read. At a conjunction continue to the second
+factor only on a yes, and dually for disjunction.
+
+\begin{theorem}\label{thm:nested}
+For an increasing target with $\cost(f)\le d$ a deterministic
+membership learner writes an exact tree of depth at most $d$ in
+time $2^{O(d)}\poly(n+1)$. It is given $d$ and no part of the
+expression. On other increasing inputs it either reports failure
+or returns a verified tree meeting the depth bound.
+\end{theorem}
+
+A first issue is what happens when a restriction changes the
+extreme sections. A second is how to choose a disjoint split
+when a function has several such splits. We resolve these
+issues before giving the algorithm.
+
+\subsection{Restriction}
+
+\begin{lemma}\label{lem:pin}
+Suppose an expression has cost $d$. Any restriction has cost
+at most $d$. If its root is an address and $j$ of those controls
+are fixed, the resulting cost is at most $d-j$.
+\end{lemma}
+\begin{proof}
+First note a consequence of \eqref{eq:flat} alone. If the top
+section is live, all live sections are the same $g$. Every
+other section is zero by monotonicity. The function is
+$h(C)\land g$, where $h$ is the increasing indicator of the
+addresses with live section. Likewise a live bottom section
+gives $h(C)\lor g$, now with $h$ the indicator of constant-one
+sections. Omit redundant constant factors. In either case the
+part on the controls costs at most $|C|$.
+
+Induct on the expression. At disjoint conjunctions or
+disjunctions restrict both factors and simplify constants.
+At an address every remaining section is an original section
+with the same pins on the data. If two comparable remaining
+addresses have live sections, both original sections were
+live and equal. Thus \eqref{eq:flat} persists. We may drop
+any remaining ignored control by fixing it arbitrarily.
+If the function is constant or there are no controls left,
+we are done by induction. If the two extreme sections are
+constant, use the remaining address. Otherwise use the
+disjoint representation just proved. Both constructions pay
+at most $|C|-j$ for controls and at most the original maximum
+for the data.
+\end{proof}
+
+In particular, fixing a root control saves a unit in the
+bound given by that expression. To conclude that it saves
+a unit of the \emph{minimum} cost we will use an optimal
+expression. The same reasoning at a live endpoint shows
+that every function in Theorem~\ref{thm:single} has
+$\cost(f)\le k+w$.
+
+\subsection{Disjoint factors}
+
+On the relevant positions of a nonconstant function form a graph
+by joining two when they occur together in some negative prime.
+This happens exactly when fixing all other positions suitably
+leaves OR on the pair. A common prime gives that restriction by
+setting its other positions low and the remaining exterior high.
+Conversely, in an OR restriction minimize the set of zeros at
+the $00$ corner. Neither designated bit can be removed, since
+freeing either already permits a positive completion.
+
+Thus the connected components give the finest disjoint
+conjunction decomposition. Indeed, every relevant position is
+in some negative prime, by minimizing at the low end of a
+pivotal edge. The function equals the conjunction of the clauses
+\[
+                         \bigvee_{i\in N}x_i
+\]
+over all negative primes $N$. Group clauses by component.
+Conversely, in any disjoint conjunction a negative prime
+comes entirely from one factor, since a negative input
+makes at least one factor zero. The factor on a union of
+components can be recovered by setting all other positions
+high. Dually, use positive primes and AND restrictions to
+find a disjoint disjunction. A nontrivial split of either
+kind rules out the other. For instance, every cross pair of
+a conjunction can realize AND by making each of its two bits
+pivotal in its own factor. This connects the graph for
+disjunction.
+
+\begin{lemma}[Additivity]\label{lem:add}
+For nonconstant increasing $u,v$ on disjoint positions,
+\[
+       \cost(u\land v)=\cost(u)+\cost(v)=\cost(u\lor v).
+\]
+\end{lemma}
+\begin{proof}
+The upper bounds follow from the definition. For the lower
+bound under AND, induct on the number of relevant positions
+of $f=u\land v$. Take a minimum-cost expression for $f$.
+It cannot end with OR. If it ends with AND, its split and
+the given split are both groupings of the components above.
+By induction the costs of the two children are at least the
+sum of the minimum costs of their respective components.
+For a single component this is just the definition of minimum.
+Regrouping the components to obtain $u,v$ shows the desired
+inequality.
+
+It remains to treat a last address. Let $C_u,C_v$ denote
+the controls in the two factors. The top address forces one
+in each factor. Suppose both factors use some noncontrol
+position. In each factor choose a setting of its own controls
+leaving a live function. The two choices can be made together.
+The resulting product is live. Raising the controls in the
+second factor to the top gives the first live function alone.
+These two comparable live sections differ, since the first
+factor can be true while the second is false.
+This contradicts \eqref{eq:flat}.
+
+Hence one factor, say $v$, uses only controls. It has cost
+at most $|C_v|$. Fixing $C_v$ high leaves $u$, with cost
+at most $\cost(f)-|C_v|$ by Lemma~\ref{lem:pin}.
+This proves the claim. For OR interchange zero and one,
+using the bottom address to force the neutral value.
+\end{proof}
+
+\subsection{Finding the factors and first tests}
+
+We recall the powering construction of Alon, Goldreich,
+H{\aa}stad and Peralta~\cite{aghp}. For $n\ge1$ and $r\ge1$
+one can list $2^{O(r)}\poly(n)$ words covering every setting
+of every set of at most $r$ positions in time of the same
+form. Choose the smallest power of two $Q>n2^r$.
+For each pair $a,b$ in the field of $Q$ elements use the word
+whose position $j$, now indexed from zero, is the binary
+inner product of the coordinate strings of $a^j$ and $b$
+in a fixed basis over the two-element field. Take $a^0=1$.
+At any given set of at most $r$ positions, each nonempty
+subset of the powers gives a nonzero polynomial of degree
+less than $n$ on summing. Fewer than $Q$ field elements can
+be roots of any of these polynomials combined. Thus at some
+$a$ the chosen powers are linearly independent and varying
+$b$ realizes every pattern. The field can be constructed
+in time polynomial in $Q$ by testing monic binary polynomials
+of degree $\log Q$ for irreducibility by trial division.
+
+If an exact tree has depth at most $d\ge1$, take $r=4d$.
+For each pair and each listed word, overwrite the pair in all
+four ways and query the four outputs. Whenever a desired
+restriction exists, four comparison paths at a witness
+use at most $4d$ positions altogether. The list contains a
+word matching the witness on the needed exterior positions.
+Overwriting the pair therefore reproduces all four paths.
+The same test with one position detects relevance.
+
+\begin{proof}[Proof of Theorem~\ref{thm:nested}]
+Check constants by the two extreme words and handle budget
+zero. Otherwise find the relevant positions and the two
+graphs as above. One relevant position can be read directly.
+When a nontrivial disjoint split is available, take any one.
+Try all positive allocations $d_1+d_2=d$. Obtain membership
+access to each factor by neutral pins on the other. For
+AND, graft copies of the second tree onto all positive leaves
+of the first. For OR, use the negative leaves. Additivity
+guarantees an allocation under which both recursive calls
+meet their promises.
+
+If there is no disjoint split and at least two positions are
+relevant, an optimal expression ends with an address.
+Use Lemma~\ref{lem:two} and try both branches of each
+candidate with budget $d-1$. At least one candidate is a
+control of that optimal expression, and Lemma~\ref{lem:pin}
+gives the two smaller bounds. This proves success by induction.
+
+At every call, including an attempt on an insufficient budget,
+verify any proposed tree before accepting. Check the depth,
+the absence of repeated positions on each path and agreement
+with the target at the two extreme completions of each leaf.
+If no proposal passes, report failure. In particular a split
+inferred from too few probes can never certify an incorrect
+output. When finding a relevant set without the depth promise,
+check any resulting constant or table in the same way.
+A nonconstant call with a failed test and no available
+proposal simply fails.
+
+The work at a call, apart from the recursive searches, is
+bounded by $2^{O(d)}\poly(n+1)$ including the copies and
+checks. A test node makes at most four calls of budget $d-1$.
+A product node makes at most two calls of each budget
+$j=1,\ldots,d-1$, over all allocations. For example, in a
+bound $B^d\poly(n+1)$ the fractions charged to recursion
+are at most $4/B$ and $2/(B-1)$ respectively. Taking $B$
+a sufficiently large absolute constant proves the time bound
+including every failed attempt.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.96cm,y=.78cm]
+\node[answer,minimum width=75pt] (root) at (6,3.4) {Read $a,b$};
+\foreach \k/\l/\ans in {0/00/0,3.6/10/{U\land V},8.4/01/{U\lor V},12/11/1}{
+ \node[answer] (k) at (\k,1.83) {$\ans$};
+ \draw[branch] (root.south)--(k.north) node[bit,midway] {$\l$};
+}
+\foreach \j/\k/\l in {3.6/2.1/5.1,8.4/6.9/9.9}{
+ \node[test] (a) at (\k,.2) {$U$};
+ \node[test] (b) at (\l,.2) {$V$};
+ \draw[branch] (\j,1.5)--(a.north);
+ \draw[branch] (\j,1.5)--(b.north);
+}
+\end{tikzpicture}
+\caption{An expression of cost eight on ten bits.
+Each of $U,V$ is on four private bits and repeats the top
+address pattern $0,x,y,1$ at cost three. Both middle branches
+use the same inputs. Reading the two controls costs two,
+and evaluating the two factors costs at most six more.}
+\label{fig:nested}
+\end{figure}
+
+Figure~\ref{fig:nested} shows how a control choice can change
+a conjunction into a disjunction of the same two functions.
+On this example the implementation returned a tree of depth
+eight with $132$ leaf occurrences. All $1{,}024$ labels were
+checked, as was the absence of shared subtrees.
+
+\clearpage
+\section{When the selected rules have their own learners}\label{sec:transfer}
+
+A rule selected at an address may be inexpensive to learn
+without having a short list of relevant positions. The
+two-candidate argument requires no bound on that list. The
+difficulty lies at a live endpoint, where an unknown disjoint
+factor may be attached to the rule.
+
+\begin{theorem}\label{thm:transfer}
+Let $\mathcal G$ be a class of increasing functions containing
+the constants and closed under fixing positions and adding
+unused ones. Suppose a membership learner, on members of
+$\mathcal G$ with an exact tree of at most $s$ leaves, writes
+an ordinary tree of uniform error at most $\eta$ with probability
+at least $2/3$, in time $T(n,s,1/\eta)$.
+
+Let $f$ be increasing with an exact tree of at most $s$ leaves.
+Suppose some set of at most $k$ controls satisfies
+\eqref{eq:flat} and every live section belongs to $\mathcal G$.
+There is a membership learner with uniform error at most $\eps$,
+success probability at least $2/3$ and total time
+\[
+        2^{O(k)}\poly\big(n+1,s,1/\eps,T(n,s,4/\eps)\big).
+\]
+For a deterministic exact learner that returns only correct
+trees or failure on all increasing inputs, there is a
+deterministic exact version, omitting the accuracy parameters.
+\end{theorem}
+
+Take a known nondecreasing time bound and stop subroutines at
+that bound on every input. For example, the bounded-order
+learner of~\cite{order} supplies a polynomial-time terminal
+algorithm at any fixed width. Its hypotheses are preserved
+by fixing bits. The reading orders can be unrelated across
+addresses. The present result allows $k$ logarithmic as
+in~\eqref{eq:log}, with no width bound on a common order for
+the whole target.
+
+\subsection{Finding a factor}
+
+Fix a nonconstant call with budget $b$. Try the possibility
+\begin{equation}\label{eq:and}
+                 f(x)=h(x_C)\land g(x_J),
+ \qquad |C|\le b,\quad J=[n]\setminus C,\quad g\in\mathcal G.
+\end{equation}
+We have relabeled the free positions in this call. The test
+for OR is obtained by exchanging high and low and the two
+output labels in the factor search. In both cases the terminal
+learner is applied to a restriction in the original orientation.
+Reject malformed returns. In any returned tree, bypass a repeated
+test by following its answer earlier on that path. This deletes
+unreachable paths in polynomial time without changing the value
+on any input or increasing the size.
+
+For $B\subseteq[n]$, write $f[B]$ for the section on $B$ with
+all positions outside $B$ high. Start with singleton blocks.
+Let $S$ be the union of the blocks of size at most $b$ and let
+$R$ be its complement. Recompute both sets after every merge.
+
+\begin{enumerate}
+\item Tabulate $f[B]$ on each small block $B$ and check
+\begin{equation}\label{eq:smallproduct}
+                    f[S]=\bigwedge_{B\text{ small}} f[B].
+\end{equation}
+The left side implies the right. For the reverse implication
+enumerate tuples of positive primes of the small factors and
+test their unions in $f[S]$. Stop at the first failure.
+Each success gives a different positive prime of $f[S]$,
+since deleting any one bit falsifies one of the factors.
+A constant-one factor has exactly the empty prime. An empty
+product is one.
+
+There are at most $s$ successful tuples. Indeed every
+restriction has an exact tree with at most $s$ leaves by
+pruning. Two different minimal positive inputs at one leaf
+would put their intersection there too, contradicting minimality.
+Thus the product test takes only $s+1$ tuple tests even
+when the number of possible tuples is enormous.
+
+On failure take the offending word with $R$ high, and minimize
+its zeros to a negative prime of $f$. It meets at least two
+blocks. Otherwise the corresponding small factor would be
+zero. Merge all blocks it meets and restart.
+\item After a success in~\eqref{eq:smallproduct}, compare
+\begin{equation}\label{eq:twoproduct}
+                       f\quad\text{and}\quad f[S]\land f[R]
+\end{equation}
+on $\ceil{(4/\eps)\ln(16(n+1))}$ fresh uniform words.
+A difference can only be a zero of $f$ with both factors one.
+Minimizing its zeros gives a negative prime crossing $S,R$.
+Merge all blocks it meets and restart. If the samples agree,
+accept this split for the trial.
+\end{enumerate}
+
+There are at most $n+1$ passes, since every restart reduces
+the number of blocks. By the probability of missing a fixed
+set of mass greater than $\eps/4$ and a conditional union
+bound, the accepted split has error at most $\eps/4$ except
+with probability at most $1/16$.
+
+If \eqref{eq:and} holds, a negative prime of the original
+function lies entirely in one of the two factors. No merge
+therefore crosses $C,J$. Every block meeting $C$ stays inside
+$C$ and remains small. Consequently $C\subseteq S$ and
+$f[R]$ is a restriction of $g$, even if some data bits have
+been absorbed into $S$. Indeed $h$ is one on the all-high
+word. We may run the given learner once on $f[R]$, with leaf
+bound $s$ and tolerance $\eps/4$.
+
+\subsection{Paying for the copies}
+
+We must still justify the cost of writing the product of the
+small blocks. For a function $u$ let $m(u)$ be the smallest
+number of positive leaves among exact trees. On disjoint
+positions,
+\begin{equation}\label{eq:prodprice}
+              m\left(\bigwedge_i u_i\right)=\prod_i m(u_i).
+\end{equation}
+Grafting an optimal next tree at each positive leaf gives one
+direction. For the converse use induction on the number of
+free positions. At a first query in block $i$, all other prices
+are unchanged in the two restrictions, and the two prices for
+block $i$ sum to at least $m(u_i)$ by joining. The constant
+cases follow from $m(0)=0$ and $m(1)=1$. Ignored positions
+can be omitted. For a product comparison allowing
+partially specified tasks see~\cite[Lemma~4.1]{order}.
+
+Find each small optimum by minimizing the sum of the two
+child costs over possible first questions on each of at most
+$3^b$ faces. Stop on constant faces. By \eqref{eq:smallproduct}
+and~\eqref{eq:prodprice}, the resulting product has at most
+$s$ positive leaves. The partial products also have at most
+$s$ since no factor is constant zero. Each internal node has
+a positive descendant and each positive leaf has at most $n$
+ancestors. Thus at most $ns$ internal nodes are needed. Attach
+a separate copy of the returned tree for $f[R]$ at every
+positive leaf. Its error on the whole product is at most
+its own error, by independence of the two sets of positions.
+The OR case uses negative leaves and exterior zeros.
+
+\begin{proof}[Proof of Theorem~\ref{thm:transfer}]
+Check constants first. For each of the two orientations try
+$k+6$ fresh trials of the preceding construction. To validate a
+proposed assembled tree, use
+$\ceil{8\eps^{-2}\ln(2/\delta)}$ fresh uniform samples, with
+\[
+                     \delta=\frac{1}{256(k+6)4^{k+1}} .
+\]
+Accept if the empirical error is at most $3\eps/4$.
+Hoeffding's inequality~\cite{hoeffding} ensures acceptance at error at most
+$\eps/2$ and rejection at error greater than $\eps$,
+except with probability at most $\delta$ for each test.
+On a genuine orientation one trial reports a tree with
+probability at least $1-1/16-1/3-\delta>1/2$.
+Indeed, on the good events the two contributions to error
+are at most $\eps/4$ each.
+
+If no tree is reported, try the candidates of
+Lemma~\ref{lem:two} as in Theorem~\ref{thm:single}, unless
+$b=0$, in which case report failure. At any promised node
+with a live endpoint one of the orientations is genuine.
+If neither endpoint is live, a nonconstant node has the
+extreme values \eqref{eq:extremes} and the lemma applies.
+
+For the success bound, fix a tree of intended trials. Stop
+at each genuine endpoint representation and otherwise use one
+true candidate at each split. There are at most $2^k$ terminal
+calls in this tree. Presample independent randomness for every
+potential call, including the trials that will never run.
+The probability that some intended terminal fails throughout
+its genuine orientation is at most $2^k2^{-k-6}=1/64$.
+An earlier reported tree can only help the event of reporting
+a tree. Across the full search there are fewer than
+$2(k+6)4^{k+1}$ validations. The chance that any accepts
+a tree with error above $\eps$ is at most $1/128$.
+In the absence of both exceptional events the final tree
+meets the required error, since each internal error is the
+average of its child errors on the two uniform restrictions.
+The time bound follows from at most four recursive calls
+per unit of address budget, the small table computations and
+the copy bound.
+
+In the deterministic exact case test \eqref{eq:twoproduct}
+exactly. On each pass call the terminal learner on $f[R]$.
+If it fails, abandon this orientation. Otherwise list the
+positive primes of its exact tree by taking the inclusion-minimal
+sets of high answers on the remaining feasible accepting paths.
+These sets suffice by
+monotonicity, and every prime appears on its own word.
+Apply the tuple test to the small blocks and $f[R]$ together.
+A failure again gives a crossing negative prime since
+\eqref{eq:smallproduct} holds. The same $s+1$ bound applies.
+This verifies the entire product. Under a genuine orientation
+the terminal promise holds at every pass. The two-candidate
+induction now works without any sampling.
+\end{proof}
+
+\section{Overlapping windows}\label{sec:compare}
+
+Here we compare the address condition with earlier structural
+conditions. We first state the tests we will use.
+
+Call $B$ a \emph{separating group} if it has the following
+property~\cite[Theorem~1.3]{disjoint}. Whenever a positive
+prime $P$ and a negative prime $N$ meet only at $j\notin B$,
+each $i\in B\setminus(P\cup N)$ can replace some position
+outside $B$ in one of the two primes while still forcing its
+sign. A variable is \emph{dominant} if changing $01$ to $10$
+on it and any other variable, in that order, never lowers
+the output. A dominant variable gives a separating singleton
+by the positive exchange. Dominance persists under fixing
+other variables, since each comparison on the smaller cube
+was already required.
+
+A \emph{module} is a nonempty set $M$ of relevant positions
+with just one distinct live section \emph{on} $M$ when the
+outside is fixed. Thus a nontrivial disjoint substitution,
+where a single slot is filled by a function on a separate
+set of positions, supplies a proper module of size at least
+two after irrelevant positions are omitted.
+
+\begin{proposition}\label{prop:windows}
+For every odd $t\ge7$ and $m=2^t$ there is an increasing
+function on $m+4t$ relevant bits with an address of parameters
+$(4t,t)$ having the following properties.
+\begin{enumerate}
+\item No nonempty proper group separates its primes. It has
+no proper module of size greater than one.
+\item Any set of controls leaving only matroid dependence
+tests, their Boolean duals or constants at every fixing has
+size at least $m/t$.
+\end{enumerate}
+\end{proposition}
+
+The first part excludes a logarithmic bound on the two
+parameters in~\cite[Theorem~1.3]{disjoint} for the displayed
+representation size $s=2^{5t}$. Indeed the other alternative
+there starts with small gates and closes under disjoint
+substitution and dominant tests. The construction permits
+ignoring unused positions. One can first simplify constant
+or ignored inputs by restriction, since a restricted
+substitution restricts both parts and a dominant test
+either survives or selects one branch. A last nontrivial
+substitution would give a proper module, a last dominant
+test would give a separating singleton and a single gate
+would need all $m+4t$ inputs.
+
+The second part compares with the controls in~\cite{switching}.
+The example has no proper nonsingleton module to collapse
+before considering such controls. These comparisons concern
+sufficient hypotheses for algorithms. They impose no
+restriction on the learner of the original open problem.
+
+\begin{proof}
+Group the $4t$ control positions into $t$ groups, each with
+two disjoint pairs labeled zero and one. For a binary word
+$u$ of length $t$, let $P_u$ consist of the pair selected
+in each group. Thus $|P_u|=2t$ and $|P_u\setminus P_v|\ge2$
+for different words.
+
+Choose a position $r_u\notin P_u$ for each $u$, so every
+control occurs as an $r_u$ and each occurs fewer than $m/4$
+times. First give each control a different word omitting it,
+possible since it has $m/2\ge4t$ choices. At each remaining
+word choose a least-used omitted position. On its last use
+a position attains load at most $1+m/(2t)<m/4$.
+Write
+\[
+                    O_u=C\setminus(P_u\cup\{r_u\}).
+\]
+If $i,j$ are in different pairs, some $u$ has $i\in P_u$
+and $j\in O_u$. Indeed at least $m/4$ words select $i$
+and omit $j$ before excluding $r_u=j$.
+
+Put the $m$ data positions on a cycle. Identify $u$ with
+its binary value and let $S_u$ be the window of length $t$
+starting at $u$. Let $a=(t+1)/2$. Inside each window use the
+threshold of $a$ ones, with two exceptions. Two prescribed
+$a$-sets $E_u,F_u$ sharing $a-1$ positions give zero.
+Denote this rule by $q_u$. Every pair in $S_u$ belongs to
+an allowed $a$-set since $\binom{t-2}{a-2}>2$. Each set of
+more than $a$ positions contains an allowed $a$-set.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=.85cm,y=.77cm]
+\foreach \r/\t in {0/{window $u$},1/{window $u+1$},2/{window $u+2$}}{
+ \draw[guess,rounded corners=3pt,fill=TreeTeal!6]
+   (\r+.58,2-\r-.39) rectangle (\r+7.42,2-\r+.39);
+ \foreach \j in {1,...,9}{
+   \draw[branch,fill=white] (\j,2-\r) circle (3pt);
+ }
+ \foreach \j in {1,...,7}{
+   \fill[TreeTeal] (\j+\r,2-\r) circle (3pt);
+ }
+ \node[side,anchor=west] at (9.65,2-\r) {\t};
+}
+\end{tikzpicture}
+\caption{Three consecutive windows for $t=7$. Each bit occurs
+in seven windows. At any one of the live addresses, the bit
+just outside its window cannot replace a necessary vote.}
+\label{fig:windows}
+\end{figure}
+
+For a control word $c$ and data word $y$ define
+\begin{equation}\label{eq:windows}
+ f(c,y)=\bigvee_u
+       \bigl([P_u\subseteq c]\land
+                    (q_u(y)\lor [O_u\cap c\ne\varnothing])\bigr).
+\end{equation}
+Here brackets give the indicator of a condition.
+The function is increasing. Its live addresses are exactly
+$P_u$ and $P_u\cup\{r_u\}$, both selecting $q_u$.
+Indeed different $P_u$ differ by at least two selections
+of individual positions in each direction, so no two
+intervals for different labels have comparable words.
+The positive primes are exactly
+\begin{equation}\label{eq:windowprimes}
+ \begin{split}
+ &P_u\cup A\quad(A\subseteq S_u,\ |A|=a,\
+                           A\notin\{E_u,F_u\}),\\
+ &P_u\cup\{v\}\quad(v\in O_u).
+ \end{split}
+\end{equation}
+They suffice by \eqref{eq:windows} and no one contains another.
+All positions occur and are relevant.
+
+\smallskip
+\noindent\emph{No proper separating group.}
+Fix $u$ and $j\in S_u$. Partition the other $t-1$ positions
+equally, putting in the first part at least one position
+outside $E_u\cup F_u$. This is possible since at least two
+positions were outside before excluding $j$. Add $j$ to
+both parts to give $A,D$. Every one-position extension
+of $A\setminus\{j\}$ inside the window is allowed.
+The opposite primes
+\[
+                          P=P_u\cup A,\qquad N=O_u\cup D
+\]
+meet only at $j$. To see minimality of $N$, at its largest
+completion the address is $P_u\cup\{r_u\}$ and the vote
+is zero. Removing any prescribed zero either turns on a
+control in $O_u$ or makes the vote positive.
+
+A data position outside $S_u$, or the position $r_u$, cannot
+replace \emph{any} member of either prime. A replacement of
+a data position fails since the added position leaves the
+vote unchanged. Replacing a positive control leaves no
+$P_v$ contained in the high controls, even if the added
+position is $r_u$. Replacing a negative control turns on
+a member of $O_u$ at the largest completion. Consequently
+a separating group containing any of these outsiders must
+contain all of $S_u$.
+
+Every nonempty separating group therefore contains some data
+position, since every control occurs as some $r_u$.
+It then contains all data positions. Indeed the windows
+containing one position and those containing a different
+position are different families of the same size, so one can
+find a window containing the second and missing the first.
+
+Finally choose any control $j$ and a word with $j\in P_u$.
+Keep $P=P_u\cup A$ as above, with $A$ any allowed set.
+At $P_u\setminus\{j\}$ the section is identically zero.
+Minimize its zero controls to a negative prime $N$.
+Necessarily $P\cap N=\{j\}$ since opposite primes meet.
+A data position $i$ outside $S_u$ cannot replace a member
+of $P$. It cannot replace a member $z$ of $N$ either.
+With just $N\setminus\{z\}$ low on the controls, minimality
+gives a constant-one section or a live vote. Either still
+accepts when $i$ alone is low among all data bits, since
+$t-1>a$. Thus the group must contain $j$ as well.
+
+\smallskip
+\noindent\emph{No proper nonsingleton module.}
+In a module $M$ the common live section depends on every
+member of $M$, since each is relevant somewhere. Also, for
+positive primes $P,Q$ both meeting $M$,
+\begin{equation}\label{eq:mix}
+              (P\setminus M)\cup(Q\cap M)\quad\text{is positive}.
+\end{equation}
+Indeed the exterior $P\setminus M$ exposes the common live
+section by minimality of $P$, and the same holds for $Q$.
+The inside of $Q$ makes that section one.
+
+A data-only module cannot contain two different positions.
+Choose a window containing the first and missing the second,
+fix its address and choose the exterior data to keep the
+first relevant. This gives a live section ignoring the second.
+
+For a control-only module, choose $u$ with $P_u\cap M\ne\varnothing$.
+If $v\in O_u\cap M$, fix exterior controls to $P_u\setminus M$
+and compare data all low and all high. Both sections on $M$
+are live. At its low corner no label is enabled, and at the
+high corner $v$ forces one. They disagree at $P_u\cap M$,
+a contradiction. Thus $O_u\cap M$ must be empty whenever
+$P_u\cap M$ is nonempty. By the choice of the $r_u$, all
+members of $M$ must belong to a single pair. If both members
+belong, take a word whose $r_u$ is one member, set the exterior
+controls to $P_u$ and the data low. On the pair the output
+equals its other member alone. This contradicts relevance
+of both in the common live section.
+
+Suppose $M$ meets both kinds of positions. If $S_u$ meets $M$,
+then $S_u\subseteq M$. Otherwise choose an allowed $A\subseteq S_u$
+of size $a$ meeting both sides of $M$. Apply \eqref{eq:mix}
+in both orders to $P_u\cup A$ and any pure control prime meeting
+$M$. Such a prime exists by \eqref{eq:windowprimes}. Both new
+words have fewer than $a$ high data positions. Together they
+have $4t+1$ high controls, counted with multiplicity. One has
+at most $2t$, making it negative by \eqref{eq:windowprimes}.
+This proves the assertion. Overlap of consecutive windows gives
+all data in $M$.
+
+Whenever $P_u$ meets this mixed module, it follows that
+$O_u\subseteq M$. Otherwise for $v\in O_u\setminus M$, mix
+the outside of $P_u\cup A$ with the inside of $P_u\cup\{v\}$.
+The result is just $P_u$, which is negative. Starting with
+one control in $M$ now forces all controls in other pairs
+into $M$, and repeating from another pair forces the rest.
+
+\smallskip
+\noindent\emph{The matroid comparison.}
+For a matroid dependence test the positive primes are the
+circuits. Two circuits sharing $z$ have a circuit in their
+union with $z$ deleted, by the circuit elimination axiom.
+For a Boolean dual test the same holds for the negative
+primes. These are the two orientations in~\cite{switching}.
+
+Neither condition holds for the rule on a window. Write
+$E,F$ for its two exceptional sets. Choose $z$ outside
+$E\cup F$. From $E\cup\{z\}$ delete either of two different
+positions of $E$. Both results are positive primes, but
+their union without $z$ is $E$, which is negative. For the
+opposite orientation use the two negative primes formed by
+the complements of $E,F$ inside the window. They have size
+$a-1$ and share $a-2$ positions. Removing a common position
+from their union gives an $(a-1)$-set different from both.
+Its complement is an allowed $a$-set, so it contains no
+negative prime.
+
+The two classes together with constants are closed under
+fixing positions. For dependence, high pins either already
+force dependence or give contraction by an independent set.
+Low pins give deletion. For the dual interchange the pins.
+Consequently controls leaving only these sections must meet
+every window. Otherwise complete the pins outside an untouched
+window to expose its rule. Each data bit belongs to exactly
+$t$ windows, proving the $m/t$ bound.
+\end{proof}
+
+\section{Where the recursive search stops}\label{sec:limit}
+
+The cost of Definition~\ref{def:cost} can be much larger than
+the depth of a small exact tree. The discrepancy persists
+when we are free to choose a different increasing function
+to approximate the target.
+
+\begin{theorem}\label{thm:limit}
+There is an absolute $c>0$ such that for every sufficiently
+large even $m$ there is a balanced increasing function $f$
+on $m+O(\log m)$ positions of exact depth at most
+$4\ceil{\log m}+3$ for which
+\[
+   \cost(g)\le m/4\quad\Longrightarrow\quad
+        \Pr[f(X)\ne g(X)]\ge \frac{c}{\sqrt{\log m}}
+\]
+for every increasing $g$, with $X$ uniform. After fixing a
+specified set of $4\ceil{\log m}+1$ positions, each section
+of $f$ depends on at most two data positions.
+\end{theorem}
+
+The last observation is important. When two neighboring
+addresses both give live sections, raising
+one address bit changes AND to OR while keeping exactly
+the same two data positions. A method allowing a fixed number of data
+positions~\cite{hits,controls} can handle these targets.
+The lower bound concerns only the cost in this paper.
+
+\begin{proof}
+Put $q=\ceil{\log m}$. Use two blocks of positions $A,B$ of
+sizes $2q$ and $2q+1$. We call them the address positions of
+the construction, without claiming the agreement condition.
+The other $m$ positions make up a fixed matching of $m/2$
+disjoint pairs. Set
+\[
+           h=|x\cap(A\cup B)|,\qquad t=|x\cap A|-q.
+\]
+Start with the threshold $h\ge2q+1$. Change some values on
+the two middle layers as follows. The residues in the table
+are modulo eight.
+\begin{center}
+\begin{tabular}{c c c c}
+$h$ & $t$ & block selecting a pair & rule on that pair\\
+\hline
+$2q$   & $1,6$ & $B$ & AND\\
+$2q+1$ & $2,7$ & $B$ & OR\\
+$2q$   & $4$   & $A$ & AND\\
+$2q+1$ & $4$   & $A$ & OR
+\end{tabular}
+\end{center}
+For each block the selection depends only on the word on
+that block. Use the same pair for complementary words. On
+each relevant weight layer distribute the words among the
+pairs as evenly as possible, with counts differing by at most
+one. This is possible by assigning one layer and reflecting
+the assignment to its complement. The odd block has no
+middle weight fixed by complementation, and $t=0$ is unused
+when $A$ selects a pair.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=1.17cm,y=.9cm]
+\foreach \x in {0,...,7}{
+ \node[side] at (\x,.05) {$\x$};
+ \draw[TreeInk!30] (\x,.43) -- (\x,2.67);
+}
+\foreach \x in {0,...,6}{
+ \draw[TreeInk!30] (\x,.65)--(\x+1,2.48);
+}
+\foreach \x in {1,6}{\draw[guess] (\x,.65)--(\x+1,2.48);}
+\draw[guess] (4,.65)--(4,2.48);
+\foreach \x in {0,2,3,5,7}{\node[answer] at (\x,.65) {$0$};}
+\foreach \x in {0,1,3,5,6}{\node[answer] at (\x,2.48) {$1$};}
+\foreach \x in {1,6,4}{\node[answer,fill=TreeTeal!11] at (\x,.65) {$\land$};}
+\foreach \x in {2,7,4}{\node[answer,fill=TreeTeal!11] at (\x,2.48) {$\lor$};}
+\node[side,anchor=east] at (-.67,2.48) {$h=2q+1$};
+\node[side,anchor=east] at (-.67,.65) {$h=2q$};
+\node[side,anchor=east] at (-.67,.05) {$t\bmod 8$};
+\end{tikzpicture}
+\caption{Raising one address bit moves straight up or up and
+right. The horizontal pattern repeats. Only the heavy edges
+can connect two live entries, and each keeps the selected
+pair fixed. On that pair and the raised bit the rule is
+three-bit majority.}
+\label{fig:limit}
+\end{figure}
+
+Raising a bit of $A$ adds one to $t$ and raising a bit of $B$
+preserves $t$. By inspection of the table every edge between
+live entries keeps the selecting block fixed. Hence it uses
+the same pair, changing AND to OR. All other edges preserve
+monotonicity as well. Complementing the input sends $t$ to
+$-t$ and interchanges the two middle layers. Complementary
+pair selections give complementary outputs, so $f$ is
+balanced. After reading the address, at most two further
+tests suffice.
+
+\smallskip
+\noindent\emph{Finding the first address position of the approximant.}
+Take a cost-$d$ expression for $g$, where $d\le m/4$.
+Explore it without reading any of $A\cup B$. At an address
+node consisting entirely of data positions read those positions
+and proceed to the indicated section. At a disjoint conjunction
+or disjunction explore both parts in a fixed order. Read
+individual data leaves. Stop at the first occurrence of a
+position $i\in A\cup B$, either as a single variable or in
+an address set. In the latter case also read all data positions
+of that address set. If the exploration finishes without
+reaching such a position, take any $i\in A\cup B$.
+
+The cost rules show that at most $d$ data positions have been
+read. Conditional on this transcript, the remaining bits
+are still independent fair bits, including all of $A\cup B$.
+Keep any pair of unread data bits free, together with $i$,
+and fix the other positions arbitrarily, consistently with
+the transcript. The restriction of $g$ cannot be majority
+on this triple.
+
+Indeed, if exploration finished, the value of $g$ is already
+determined. Otherwise the route to the stopping node is fixed
+through all earlier address nodes. A disjoint AND or OR along
+the route cannot separate two members of a majority triple,
+since such a split permits only one of AND and OR on a cross
+pair, whereas majority permits both. Thus if the restriction
+were majority, all three positions would have to reach the
+same stopping node, and every sibling factor on the route
+would have to take its neutral value. A single variable cannot
+suffice there. At a stopping address node the two unread bits
+are outside its address set. The two settings of $i$ would
+give comparable addresses with live sections, distinct on
+the two unread bits. This contradicts~\eqref{eq:flat}.
+
+\smallskip
+\noindent\emph{How often the target asks for such a majority.}
+Fix the transcript and its position $i$. At least half the
+matching pairs are still completely unread. For $i\in A$
+consider settings of the other address bits with
+\[
+     |(x\cap A)\setminus\{i\}|=q+t,\qquad |x\cap B|=q-t,
+     \qquad 1\le t\le\sqrt q,\quad t\equiv1\pmod8 .
+\]
+For $i\in B$ use
+\[
+     |x\cap A|=q+t,\qquad |(x\cap B)\setminus\{i\}|=q-t,
+     \qquad 1\le t\le\sqrt q,\quad t\equiv4\pmod8 .
+\]
+For each $t$ the two probabilities for these independent blocks
+are each $\Omega(1/\sqrt q)$ by the central binomial estimate.
+For instance the ratio of the indicated binomial coefficient
+to the central one is bounded below by
+$(1-O(1/\sqrt q))^{\sqrt q+2}$ for large $q$.
+There are $\Omega(\sqrt q)$ disjoint choices of $t$. In each
+the selecting layer has $\Omega(2^{2q}/\sqrt q)$ words,
+more than twice the number of pairs for large $m$.
+Even allocation therefore gives probability at least $1/4$
+of selecting an unread pair.
+
+With probability $\Omega(1/\sqrt q)$ over the other address
+bits, the function on $i$ and that pair is majority.
+No choice of the remaining data makes $g$ agree on all eight
+patterns. Conditional error is at least $1/8$ on this event.
+Averaging over the transcripts proves the theorem.
+\end{proof}
+
+\section{Verification and the remaining problem}\label{sec:checks}
+
+\subsection{Formal scope}
+
+The Lean~4 development represents the unknown target by a predicate
+on finite sets of positions. It defines the disjoint search for
+repairs, the candidate rule, the table procedure, the recursive
+learner and the output tree. Its main correctness statement
+takes a finite ground set, an increasing predicate and the
+existence of a hidden address. It uses the agreement of
+comparable live sections and counts relevant data positions by
+pivotal edges. It concludes that the learner returns an exact tree
+with no repeated query on a path, depth at most $k+w$ and at most
+$2^{k+w}$ leaves. A separate soundness statement applies whenever
+the learner returns a tree on an increasing input.
+
+The definitions allow noncomputable choices of minimal sets,
+witnesses and tie breakers. The formal work estimate bounds
+the sum of the table charges in a recursion that includes
+both children of every proposal. Efficient implementation by
+membership queries and the operation counts rely on the written
+argument. The formal proof does not verify the Python programs.
+The nested and terminal extensions and the two structural
+comparisons are written proofs.
+
+\subsection{Finite checks}
+
+For the $199$ increasing functions on zero through four bits,
+the first implementation tested $1{,}857$ choices of a function
+and an address satisfying \eqref{eq:flat}. With the actual
+maximum section width as budget, the returned trees agreed
+in all $28{,}150$ input checks. A separate test on all $7{,}581$
+increasing five-bit tables tested $445{,}881$ combinations
+of an eligible address, a prime and a maximizing record
+or the no-record case. The search used a fixed order within
+each packing and tested all maximizing ties. In each case
+one candidate pool lay wholly in the address set.
+
+For the nested implementation, a separate recursion minimized
+the cost in Definition~\ref{def:cost} by trying all partitions
+and addresses through four bits. The implementation was run on
+each table at every budget from zero to its dimension. All $317$
+runs meeting the cost promise succeeded. For
+Proposition~\ref{prop:windows} with $t=7$, direct tests of primes
+and single replacements gave $20{,}532$ different implications
+of the form $i\in B\Rightarrow j\in B$ for separating groups $B$.
+Starting from any of the $156$ individual positions, closure
+under these implications gave the entire set. These computations
+illustrate the proofs and are independent of the asymptotic conclusions.
+
+\subsection{Where agreement enters}
+
+With controls $a,b$ and data $x,y,z$, let
+\[
+  g_{00}=g_{01}=0,\qquad g_{10}=x\land y,\qquad
+                         g_{11}=(x\land y)\lor z .
+\]
+At $P=\{a,x,y\}$ the only repair for $x$ is $\{b,z\}$. It mixes
+an address and a data position. Even requiring constant
+endpoints would not prevent this example inside a larger one.
+Add a new control that forces one whenever high. The mixed
+repair is still minimal. Thus the disjoint alternatives in
+\eqref{eq:factor} no longer follow.
+
+There are two distinct open steps. Even given a bound $k+w$
+as in~\eqref{eq:log}, we lack a general way to find a good
+sequence of tests when the hidden address can change between
+different comparable live sections. More generally the
+monotone question of~\cite[Section~4]{blqt} supplies only a
+leaf bound. It does not supply a short address. A proof for
+arbitrary addresses would still have to bridge that gap.
+
+\clearpage
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{disjoint}
+N.~Abdul-Hadi, \emph{Learning monotone decision trees by disjoint
+substitution and variable comparisons}, preprint, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/84c844b4d4a9349fe576383e7245f2746b80c17b/problems/23-decision-tree-learning/hierarchies/substitution.pdf}{Manuscript}.
+
+\bibitem{controls}
+N.~Abdul-Hadi, \emph{Learning monotone decision trees with hidden
+controls}, preprint, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/b7124060b3b7b33c879497bd221ad4e5ad1692ff/problems/23-decision-tree-learning/hidden-controls/controls.pdf}{Manuscript}.
+
+\bibitem{order}
+N.~Abdul-Hadi, \emph{A hidden variable order in monotone decision
+tree learning}, preprint, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/a03075b1c5aa7452d4167d9758943ca74fe172e2/problems/23-decision-tree-learning/hidden-order/order.pdf}{Manuscript}.
+
+\bibitem{switching}
+N.~Abdul-Hadi, \emph{Switching between matroid tests in monotone
+decision tree learning}, preprint, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/ba0990c326f5f13868805a416303aa74a22fcfcf/problems/23-decision-tree-learning/gate-rank/orientations.pdf}{Manuscript}.
+
+\bibitem{hits}
+N.~Abdul-Hadi, \emph{Weighted hitting sets for learning monotone
+decision trees}, preprint, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/96854d1ec8ac40a4b01b2bd6169fe4bd090adb5d/problems/23-decision-tree-learning/gate-rank/histories.pdf}{Manuscript}.
+
+\bibitem{aghp}
+N.~Alon, O.~Goldreich, J.~H{\aa}stad and R.~Peralta,
+\emph{Simple constructions of almost $k$-wise independent
+random variables}, Random Structures Algorithms \textbf{3}
+(1992), 289--304. \doi{10.1002/rsa.3240030308}.
+
+\bibitem{almost}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan,
+\emph{Properly learning decision trees in almost polynomial time},
+2021. \arx{2109.00637}.
+
+\bibitem{blqt}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan,
+\emph{Open problem: Properly learning decision trees in polynomial time?},
+Proc. Mach. Learn. Res. \textbf{178} (2022), 5619--5623.
+\href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{COLT}.
+
+\bibitem{dmp}
+C.~Domingo, N.~Mishra and L.~Pitt,
+\emph{Efficient read-restricted monotone CNF/DNF dualization by
+learning with membership queries}, Mach. Learn. \textbf{37}
+(1999), 89--110. \doi{10.1023/A:1007627028578}.
+
+\bibitem{gal}
+A.~G\'al, A.~Tal and A.~Trejo Nu\~nez,
+\emph{Cubic formula size lower bounds based on compositions with
+majority}, ITCS 2019, LIPIcs \textbf{124} (2019), article~35.
+\doi{10.4230/LIPIcs.ITCS.2019.35}.
+
+\bibitem{hoeffding}
+W.~Hoeffding, \emph{Probability inequalities for sums of bounded
+random variables}, J. Amer. Statist. Assoc. \textbf{58}
+(1963), 13--30. \doi{10.1080/01621459.1963.10500830}.
+
+\bibitem{wegener}
+I.~Wegener, \emph{The critical complexity of all (monotone)
+Boolean functions and monotone graph properties},
+Inform. and Control \textbf{67} (1985), 212--222.
+\doi{10.1016/S0019-9958(85)80036-X}.
+\end{thebibliography}
+\end{document}

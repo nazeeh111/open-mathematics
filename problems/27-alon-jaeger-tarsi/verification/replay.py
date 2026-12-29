@@ -21,6 +21,20 @@ TESTS = (
     "interpolation",
     "span",
     "trace",
+    "counts",
+    "four",
+    "hull",
+    "graph_fields",
+    "graph",
+    "scope",
+    "eight",
+    "cubic",
+    "columns",
+    "elementary",
+    "shapes",
+    "gap",
+    "odd",
+    "second",
 )
 
 

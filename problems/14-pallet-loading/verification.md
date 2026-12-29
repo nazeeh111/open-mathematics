@@ -76,6 +76,10 @@ python3 profile_gap.py
 - A grid records its lower-left corner, tile width and height, column count and row count. A surplus is allowed. Select any $n$ tiles. The comparison with $n$ is arithmetic and the verification does not allocate the selected tiles.
 - Verifiers take the original input together with the specified typed certificate. A compressed prescription is accepted through its parameter checks and the proved construction, with no externally provided loop body. The file `panel_replay.py` and finite test helpers deliberately reconstruct selected layouts for an additional check.
 
+## Large walls, recursive layouts and prescribed data
+
+Start with the [geometry reproduction guide](replay-geometry.md). Its small examples use the original five integers. The [table of papers and source archives](README.md#what-the-certificates-can-describe) states the principal hypothesis of each construction. The examples include packing 40,405 tiles by reducing to 125 and checking the word for that smaller board.
+
 ## Mixed vacancies
 
 In the [paper](mixed-vacancies.pdf) divide the tile lengths and pallet lengths by the tile gcd and round the pallet lengths down. Let the resulting tile sides be $2\le a<b$. Coordinates in the reader are in these normalized units. For a tile on the original pallet multiply the coordinates and side lengths by the gcd. Either order of pallet axes and either order of input tile lengths are allowed.

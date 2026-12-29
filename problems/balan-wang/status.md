@@ -1,6 +1,6 @@
 # Research record and unresolved question
 
-Checked 27 December 2026. The new manuscripts are unrefereed. The full deterministic question remains open in this investigation.
+Checked 29 December 2026. The new manuscripts are unrefereed. The full deterministic question remains open in this investigation.
 
 ## Matching the statement
 
@@ -24,6 +24,16 @@ A further pass on 27 December matched all 30 remote branch tips, including [main
 
 The next scan matched 31 remote branch tips with [main at c04d02c](https://github.com/nazeeh111/open-mathematics/tree/c04d02c95c2add2f19f938173260217531849aac). It read 8,955 distinct text and source files totaling 244,629,971 bytes. Other matches concerned different mathematical questions. The issue remained open without replies. The linked draft still admitted its main statement. Both trackers still listed the unrestricted problem as open.
 
+On 28 December the scan covered 31 remote tips, including [main at 1a69675](https://github.com/nazeeh111/open-mathematics/tree/1a696755b7cd57452e37bed23aa643cbad656983), and 9,049 distinct source and text files totaling 261,856,047 bytes. There was no separate resolution among the matches. Issue 10116 was still open with no comments. PR 10117 remained a draft with the same admission. Both trackers listed the unrestricted question as open.
+
+Another scan on 28 December matched 31 remote tips at [main acd1e45](https://github.com/nazeeh111/open-mathematics/tree/acd1e45a0c840ae7822531179b0d574ed65bc664). It covered 9,144 distinct text and source files totaling 263,013,727 bytes. The hits outside these studies and indices concerned other problems. The public issue still had zero comments, PR 10117 still listed the statement as open, and both problem trackers retained open status.
+
+A follow-up scan covered 31 branches at [main b712406](https://github.com/nazeeh111/open-mathematics/tree/b7124060b3b7b33c879497bd221ad4e5ad1692ff), with 9,155 distinct text and source files totaling 263,229,488 bytes. The next remote listing changed only main. Its [new revision](https://github.com/nazeeh111/open-mathematics/tree/586983dcfa40a33a4c1d86a42e5ffe51f54a2dc7) updated the separate real GTZ problem. The new text was checked as well.
+
+On 29 December the search covered 31 branch tips including [main at 794d3c5](https://github.com/nazeeh111/open-mathematics/tree/794d3c5b6214d8c358b26d7ef138b3e9e3e98c97). The scan checked 9,292 distinct text and source files totaling 265,459,556 bytes. A further change to [14de9be](https://github.com/nazeeh111/open-mathematics/commit/14de9be14c8ab9cdcc56a77c3f535e3d63acca32) concerned pallet loading and index entries. The issue remained open with no comments. Its draft still admitted the main assertion. The [OpenTorus example](https://github.com/maximilianbehr/OpenTorus/blob/main/examples/balan-wang-stability/README.md) describes a finite search.
+
+A second check on 29 December covered 31 tips, including [main at e16b8ad](https://github.com/nazeeh111/open-mathematics/tree/e16b8ad11ff8fa99c91ebcd4ab67af3a63382c00). The 9,358 distinct text and source files totaled 267,567,876 bytes. Other matches concerned questions on local operations, real GTZ and periodic sequences. A subsequent update to the decision-tree verification branch concerned the hidden address construction. Issue 10116 was still open with no comments and the same linked draft admitted the main theorem.
+
 No proof meeting the unrestricted statement was located in these checks. A search cannot exclude unpublished work or other formulations missed by indexing.
 
 ## Which random results apply
@@ -39,7 +49,7 @@ Our [Gaussian perturbation theorem](smoothing.pdf) permits a prescribed real cen
 For the maximum $\Omega_m$ at unit maximum row norm the [new estimate](gain.pdf) gives
 
 $$
- \liminf_{m\to\infty}\frac{-\log\Omega_m}{\log m}\ \ge\ 2+\frac1{32000}.
+ \liminf_{m\to\infty}\frac{-\log\Omega_m}{\log m}\ \ge\ 2+\frac{17}{481}.
 $$
 
 The desired denominator is $m$, with a strictly positive limit inferior. The all-dimension [two-circle examples](elliptic.pdf) require any universal exponential base to exceed $0.4784266948571$.
@@ -59,6 +69,38 @@ $$
 $$
 
 Rescale $Q$ to maximum row length one. Thus the full claim is **equivalent** to the existence of a constant $c>0$ with $\log\kappa(A)\ge cm$ for every such array and all sufficiently large $m$. Conversely a family with $\log\kappa=o(m)$ along any unbounded subsequence would disprove it. The [balancing estimate](designs.pdf) shows the same yes-or-no question can be restricted to unit norm tight frames. Its potential loss in the exponential base prevents inferring an optimal rate from the reduction.
+
+### One sensor and a geometric equivalent
+
+Remove one of the $2m-1$ rows. Let $b$ be the weakest square block score of the remaining array and $F$ the best full score after adding a unit row. For each possible direction, measure its distance from the nearest hyperplane spanned by $m-1$ remaining rows. Let $p$ be the largest such distance. For full spark, [Section 2 of the completion paper](completion.pdf#page=3) proves
+
+$$
+F^2\le b p\le \sqrt2 F.
+$$
+
+This gives an equivalent question. Can a well-conditioned old array leave a large region on the sphere clear of all its spanned hyperplanes? A disproof would need $-\log(bp)=o(m)$ along an unbounded sequence. A large empty region alone is possible for rows very close to one hyperplane.
+
+There is also a statement just about distances. Arrange $2k$ affine hyperplanes in $\mathbb R^k$ so that any $k$ have a unique intersection, all those vertices are in the unit ball and no $k+1$ planes meet. Write $H_k^*$ for the supremum of the smallest distance from any vertex to a plane missing it. Then
+
+$$
+\Omega_{k+1}^2\le H_k^*\le 2\sqrt{2(k+1)}\,\Omega_{k+1}.
+$$
+
+An exponential upper bound for these distances is equivalent to the unrestricted conjecture. The finite replacement certificates take the old rows as input. They provide no bound sharp enough to settle the growth problem as both the dimension and the number of old rows change.
+
+### A positive-table formulation with an error tolerance
+
+The [unsigned-minor paper](unsigned.pdf) gives two constructive equivalences. For fixed rank at $n=2m-1$ one may replace the absolute determinants by arbitrary positive entries indexed by $m$-subsets. Write $K$ for their largest ratio across one exchange. On each fixed set of $m-2$ labels and four extra labels, multiply entries for opposite pairs. Label the largest of the three products $L$ and the others $U,V$. Let $\delta$ be the largest $|L-U-V|/L$. A counterexample exists if and only if along an unbounded sequence one can achieve
+
+$$
+                 \log K=o(m),\qquad 100m^3K^2\delta\le1 .
+$$
+
+The reverse implication recovers a real space with score at least $1/(4mK)$. The table need not be known to come from a matrix. In the nested version the table is on all subsets. Layer by layer, the three products now use one label and the opposite pair from a triple. Theorem 3.1 gives the tolerance. A strategy allowed to change values with the order of choices can keep ratios below the number of labels. Two paths to the same set already yield incompatible values in Figure 3. Proving a lower bound that uses agreement across all paths is still open.
+
+There is also an equivalent volume problem. Among real $j$ by $j$ matrices with least singular value at least one in every nonempty square submatrix, let $D_j$ be the infimum of the absolute determinant of the whole matrix. The conjecture holds exactly when $\log D_j\ge c j^2$ eventually for some $c>0$. Proposition 4.1 derives both directions.
+
+The smallest possible $K$ on seven rows in rank three or four is the positive root of $k^2=\phi k+\phi^3$, $\phi=(1+\sqrt5)/2$. The minimizing space is unique up to signs and permutations. In rank four imposing this optimum decreases the best score from about $0.184525$ to $0.174766$. Theorems 6.1 and 7.1 quantify the initial tradeoff and a noisy error comparison. These finite optima and the [certified searches](unsigned/) imply no limiting rate.
 
 ### What can be optimized within each class
 
@@ -88,25 +130,42 @@ $$
  t_{2m-1,m-1,m}=-\frac{s_m^2}{1-s_m^2}.
 $$
 
-Indeed $I-(1-t)QQ^\top$ is positive semidefinite on every $(m-1)$-coordinate restriction exactly when $(1-t)(1-\omega(Q)^2)\le1$ for $t<0$. Thus the requested exponential bound is equivalent to exponential decay of the **absolute value** of this parameter. The [comparison paper](criteria.pdf) gives $O(m^{-4})$ for the absolute value and determines $t_{7,3,4}=t_{7,4,3}$ to be between $-0.019324812259$ and $-0.019324812258$. The new estimate improves the asymptotic bound on $|t_{2m-1,m-1,m}|$ to $O(m^{-4-1/16000})$. The GTZ problem treated by Acevedo and coauthors seeks a good restriction for every subspace. It has a different order of quantifiers.
+Indeed $I-(1-t)QQ^\top$ is positive semidefinite on every $(m-1)$-coordinate restriction exactly when $(1-t)(1-\omega(Q)^2)\le1$ for $t<0$. Thus the requested exponential bound is equivalent to exponential decay of the **absolute value** of this parameter. The [comparison paper](criteria.pdf) gives $O(m^{-4})$ for the absolute value and determines $t_{7,3,4}=t_{7,4,3}$ to be between $-0.019324812259$ and $-0.019324812258$. The new estimate improves the asymptotic bound on $|t_{2m-1,m-1,m}|$ to $O(m^{-4-1/55})$. The GTZ problem treated by Acevedo and coauthors seeks a good restriction for every subspace. It has a different order of quantifiers.
 
 ### What single row changes determine
 
 For any norm on the data invariant under sign changes and permutations, a block locally maximizing the inverse norm must have the sign property in the [exchange theorem](exchange.pdf). Its exterior coefficient matrix has a sign pattern of rank one. For the maximum norm this gives one candidate corner up to sign, and the maximum of the vector relaxation over blocks is exact. For ordered positive maximal minors this leaves only intervals. For an unrestricted design there can still be many candidate blocks. The sign rule supplies no exponential lower bound on any coefficient magnitude.
 
-At the critical count the optimal lower Lipschitz constant in the data maximum norm satisfies $\omega/\sqrt m\le\tau_\infty\le\omega$. The new universal $\tau_\infty=O(m^{-5/2-1/32000})$ implies the improvement for $\omega$. With $\epsilon=1/32000$, the [spectral transfer](gain.pdf#page=12) gives $\sigma_j(A_B)\ge c j^{2+\epsilon}\omega(A)$, in increasing order, and hence $|\det A_B|\ge c^m(m!)^{2+\epsilon}\omega(A)^m$. Even a minor of magnitude $\exp(-Cm)$ gives only a polynomial conclusion by this inequality. Neither a fixed-dimensional optimizer nor the [change of noise threshold](radius.pdf) supplies the missing asymptotic step.
+At the critical count the lower Lipschitz constant in the maximum norm satisfies $\omega/\sqrt m\le\tau_\infty\le\omega$. The [deterministic bound](gain.pdf) gives $\omega=O(m^{-2-1/29})$ and $\tau_\infty=O(m^{-5/2-1/72})$ under the unit row cap. With fixed powers of $\log(2m)$ allowed, the exponents are $2+17/481$ and $5/2+9/640$. The Euclidean exponent uses a stronger bound on the second moment of the interpolation coefficients.
+
+### A test using all square submatrices
+
+Let $\mathcal E_d$ consist of $d$ by $d$ real matrices $U$ with every nonempty square submatrix having least singular value at least one. Set
+$$
+ H(p)=\sup_{d\ge1}\sup_{U\in\mathcal E_d}\sum_{j=1}^d\sigma_j(U)^{-p}.
+$$
+The [spectral transfer](gain.pdf#page=20) and [Corollary 11.1](gain.pdf#page=24) prove $H(p)<\infty$ for $p>481/979$. This includes $p=1/2$. The conjecture is equivalent to $H(p)=O(1/p)$ as $p$ decreases to zero.
+
+The associated determinant infimum obeys
+$$
+ \inf_{U\in\mathcal E_d}\log|\det U|\ \ge\
+   (2+17/481)\log(d!)-O(d\log\log(3d)).
+$$
+This lower bound grows like $d\log d$. The [equivalent determinant problem](unsigned.pdf) asks for a lower bound of order $d^2$.
 
 ### Where the arguments stop
 
-The [power improvement](gain.pdf) uses more than projected angles. Write $\mathcal R(A)$ for the largest sum of absolute omitted readings when the data on a basis are signs. For $d$ columns and $d+e$ rows of any length in full spark, $d,e\ge2$, put $m=\min(d,e)$. Then
-
+For $d$ columns and $d+e$ rows, put $m=\min(d,e)$ and assume $d,e\ge2$ and full spark. Let $Z_B=A_{B^c}A_B^{-1}$. The largest sum of absolute omitted readings given sign data on a basis is $\mathcal R_1=\max_B\|Z_B\|_{\infty\to1}$. The scaled Euclidean operator norm is $\mathcal R_2=\sqrt{de}\max_B\|Z_B\|$. In particular
 $$
- de\kappa(A)\ \ge\ \mathcal R(A)\ \ge\ c\,de\max(d,e,m^{1+1/32000}).
+ de\kappa(A)\ge \mathcal R_2\ge \mathcal R_1,\qquad
+ \mathcal R_1\ge c\,de\max(d,e,m^{1+1/72}),\qquad
+ \mathcal R_2\ge c\,de\max(d,e,m^{1+1/29}).
 $$
+Here $\kappa$ is the [circuit imbalance](https://arxiv.org/abs/1912.06252) of the transpose. The $e$-height of the column space in [Roth et al., Corollary 11](https://arxiv.org/abs/2602.20366) is at least $\mathcal R_1/e$.
 
-Here $\kappa$ is the [circuit imbalance](https://arxiv.org/abs/1912.06252) of the transpose. The $e$-height of the column space in [Roth et al., Corollary 11](https://arxiv.org/abs/2602.20366) is at least $\mathcal R/e$.
+For a square block the sampling weight is the reciprocal of its absolute determinant. For a smaller set it is the reciprocal of the mean absolute determinant of its extensions. On a two-dimensional projection a weighted sum over pairs of lines has a useful symmetry. Interchanging the two indices makes it possible to average the large coefficients on the same set. [Lemma 5.1](gain.pdf#page=7) gives the extra moment needed when the sampling law changes. Comparing the array with its orthogonal complement then controls the influence of very small determinants.
 
-At level zero we sample square blocks with weight equal to the reciprocal absolute determinant. This sampling law is unchanged on passing to complementary frames. On smaller sets the weight uses the reciprocal of the **mean** of the absolute determinants over extensions. Four row evaluations control a ratio of two such means. This bounds the contribution of nearly dependent tuples to a twelfth moment estimate in dimension fourteen. Short angular gaps would produce too many regions missing the marked rows at the narrower width. After removing the common factor $S_1/S_{14}$ the [power check](gain/) gives a lower estimate of order $K^{-1366}$ and an upper estimate of order $K^{-1371}$ under the contradiction hypothesis, where $K=m^{1/31000}$.
+The Euclidean proof uses moments of orders 14, 8 and 2. For individual errors the orders are 20, 18, 14 and 2. Each successive pair of widths has its own moment and dimension. The length cutoff remains the same. [Section 8.5](gain.pdf#page=17) keeps the successful comparison inside the event when changing the sampling law. [Figure 4](gain.pdf#page=18) shows the gain from several comparisons. The [arithmetic checks](gain/) optimize the powers under the stated inequalities. The optimal rate for arbitrary frames remains unknown.
 
 The angular estimate loses a factor determined by the largest extrapolated sum. Allowing exponential growth there overwhelms the power saving for configurations of a fixed number of labels. The proof supplies neither the required linear lower bound on $\log\kappa$ nor a subexponential example. The following earlier approaches explain some of the difficulties. Conditions that assumed the inverse-square order concern a hypothesis now excluded by the new theorem.
 

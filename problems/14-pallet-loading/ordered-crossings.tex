@@ -1,0 +1,1610 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.18in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{url}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Ordered crossings and a quadratic obstruction in pallet loading},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\res}[2]{\langle #1\rangle_{#2}}
+\newcommand{\ind}[1]{[\,#1\,]}
+\newcommand{\lex}{\le_{\mathrm{lex}}}
+\definecolor{Ink}{HTML}{173749}
+\definecolor{Sea}{HTML}{166574}
+\definecolor{Bay}{HTML}{CBE5E9}
+\definecolor{Mist}{HTML}{EDF4F5}
+\definecolor{Gold}{HTML}{8D5910}
+\definecolor{Sand}{HTML}{FFE7AB}
+\tikzset{diagram/.style={draw=Ink,text=Ink,font=\small,line join=round,
+ line cap=round,>=Stealth}}
+% The two lists give left edge, bottom, number across and number up.
+% Draw both the pallet and its enlarged detail from the same coordinates.
+\newcommand{\SmallBoard}[2]{%
+ \foreach \xx/\yy/\nx/\ny in {0/261/13/7,418/389/7/7,646/517/7/7,
+     0/0/7/7,228/128/7/7,454/256/13/7}{
+   \begin{scope}[shift={(\xx,\yy)}]
+     \fill[Bay] (0,0) rectangle (32*\nx,19*\ny);
+     \foreach \i in {1,...,\nx}
+        \draw[Sea,line width=#1] (32*\i,0)--(32*\i,19*\ny);
+     \foreach \i in {1,...,\ny}
+        \draw[Sea,line width=#1] (0,19*\i)--(32*\nx,19*\i);
+     \draw[Ink,line width=#2] (0,0) rectangle (32*\nx,19*\ny);
+   \end{scope}}
+ \foreach \xx/\yy/\nx/\ny in {0/394/22/4,0/522/34/4,0/133/12/4,
+     416/261/2/4,642/389/12/4,224/0/34/4,452/128/22/4}{
+   \begin{scope}[shift={(\xx,\yy)}]
+     \fill[Sand] (0,0) rectangle (19*\nx,32*\ny);
+     \foreach \i in {1,...,\nx}
+        \draw[Gold,line width=#1] (19*\i,0)--(19*\i,32*\ny);
+     \foreach \i in {1,...,\ny}
+        \draw[Gold,line width=#1] (0,32*\i)--(19*\nx,32*\i);
+     \draw[Ink,line width=#2] (0,0) rectangle (19*\nx,32*\ny);
+   \end{scope}}}
+\setlength{\emergencystretch}{1.6em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title[Ordered crossings in pallet loading]{Ordered crossings and a quadratic obstruction\\ in pallet loading}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15, 05A19}
+\keywords{Pallet loading, binary multiplicity, ordered arrays, quarter turns}
+\date{}
+\begin{document}
+\begin{abstract}
+We ask whether congruent rectangles can attain two modular
+bounds on waste at a critical pallet width. The height has a
+unique expression as a nonnegative integer combination of the
+tile lengths. Under a spacing condition and a size bound,
+any packing yields counts subject to two orders.
+Recording the positions a path skips reverses the orders
+and reduces the dimensions. A quadratic inequality characterizes
+the counts and obstructs packing. For \(R=qz-1,\ T=qR-z,\ z\ge2\)
+the count fits exactly when \(q\ge z\). We construct the packing
+by exchanging \(R\) horizontal bands with \(T\) others. A second
+construction gives further exact ranges. Both have polynomial
+bit-time verification even for exponentially many bands.
+\end{abstract}
+\maketitle
+
+\section{Where can the last tile go?}
+
+Can \(32\,777\) tiles of size \(721\times709\) fit in a rectangle
+of size \(811\,117\times20\,657\)? They would leave just \(2\,016\)
+unit squares uncovered. They fit. On a second board, of size
+\(2\,557\,713\times52\,056\), the area allows \(78\,184\) tiles of
+size \(1\,313\times1\,297\). That many do not fit. Both examples
+pass the same two modular tests for the vacant area. What separates
+them is the order in which the tiles can start.
+
+Figure~\ref{fig:pallet} shows a smaller example. On an
+\(870\times650\) pallet, \(930\) tiles of size \(19\times32\)
+leave \(60\) squares free. Group them into horizontal bands of
+seven rows of height \(19\) or four rows of height \(32\).
+The bands differ in height by five. When two exchange places,
+their ends can leave a gap of exactly that height. The challenge
+is to keep each run of tiles an integral number of columns wide.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[diagram]
+ \begin{scope}[x=.0096cm,y=.0096cm]
+   \SmallBoard{.17pt}{.42pt}
+   \draw[line width=.7pt] (0,0) rectangle (870,650);
+   \draw[white,line width=2.4pt] (384,357) rectangle (450,426);
+   \draw[Ink,line width=1.1pt] (384,357) rectangle (450,426);
+   \node at (435,-43) {\(870\times650\) pallet};
+ \end{scope}
+ \begin{scope}[shift={(9.22cm,.36cm)},x=.08cm,y=.08cm]
+   \begin{scope}
+     \clip (0,0) rectangle (66,69);
+     \begin{scope}[shift={(-384,-357)}]
+        \SmallBoard{.36pt}{.7pt}
+     \end{scope}
+   \end{scope}
+   \draw[line width=.65pt] (0,0) rectangle (66,69);
+   \node at (16,8.5) {\(32\times19\)};
+   \node at (24.5,53) {\(19\times32\)};
+   \node (gap) at (51,41.5) {\(2\times5\)};
+   \draw[->,semithick,shorten >=.35pt] (gap.west)--(34,34.5);
+   \node at (33,-9.65) {Enlarged detail};
+ \end{scope}
+\end{tikzpicture}
+\caption{Four gaps remain between the thirteen grids.
+Two have width \(2\), two have width \(4\), and each has height
+\(5\). In the detail the white gap occupies
+\([416,418)\times[389,394)\).}
+\label{fig:pallet}
+\end{figure}
+
+\subsection{The decision problem}
+Given five positive integers \(A,B,a_0,b_0,n\) in binary, decide
+whether \(n\) copies of an \(a_0\times b_0\) rectangle fit in an
+\(A\times B\) rectangle with disjoint interiors. Edges are
+axis-parallel, translations can be real and each tile may turn
+through a right angle. Boundary contact is allowed. This is
+Problem 55 in The Open Problems Project \cite{TOPP}. A list of
+placements can be exponentially long in the total bit length
+\(L\). We give short certificates for specified ranges. Membership
+in \(\mathsf{NP}\) for the unrestricted problem remains open.
+
+Divide all lengths by \(g=\gcd(a_0,b_0)\). Write \(a,b\) for
+the reduced tile sides and \(W,H\) for the rounded-down pallet
+lengths, each pair in either order. Flooring both lower coordinates
+of each scaled tile preserves all wall and separation inequalities
+because tile lengths are now integral. Scaling back gives the converse.
+We may delete surplus tiles. For exactly \(n\) tiles of area
+\(p=ab\), the loss \(K=WH-np\) counts uncovered half-open unit cells.
+
+\subsection{The width under consideration}
+In the construction \(R\) bands of height \(M\) pass \(T\) bands
+of height \(C\). Their height difference is \(e\), and their
+crossings leave gaps of widths divisible by \(d\). Let \(q\) be
+the least number of groups of \(R\) positions that can hold
+\(T\) entries. Then \(z\) is the number of unused positions.
+The next hypotheses specify the instances entirely by arithmetic.
+They impose no band structure on a packing used to prove necessity.
+
+All parameters in \eqref{basic}--\eqref{wall} are positive integers.
+Assume
+\begin{align}
+ &a,b\ge2,\quad \gcd(a,b)=1,\quad
+ 2\le R<T,\quad \gcd(R,T)=1,\quad q=\ce{T/R},\quad z=qR-T,
+      \label{basic}\\
+ &M=am_0,\quad C=bn_0,\quad M-C=e,\quad H=RM+TC,\quad
+ RM<p,\quad TC<p, \label{height}\\
+ &r=dR<a,\quad s=eT<a,\quad u=dT<b,\quad v=eR<b,\label{products}\\
+ &0<Z<p,\quad a\mid Z,\quad b\mid Z+1,\quad
+ r(Z+1)<p,\quad \gamma=dZ,\label{inverse}\\
+ &W=(q+1)p-(R+T)\gamma-dR,\qquad
+ W,H\ge\max(a,b),\qquad K=deRT. \label{wall}
+\end{align}
+In particular \(1\le z<R\) and \(\gcd(R,z)=1\). Every full column
+has the same counts of the two tile heights. Indeed,
+\[
+ H=\alpha a+\beta b,\qquad \alpha=Rm_0<b,\quad\beta=Tn_0<a.
+\]
+All other integral solutions change the coefficients by \((jb,-ja)\)
+for a nonzero integer \(j\), making one negative.
+
+The step \(Z\) lets us control both residues of the width at once.
+The order of \(a,b\) encodes the signs in
+\[
+ (W,H)\equiv(-r,-s)\pmod a,\qquad
+ (W,H)\equiv(u,v)\pmod b,\qquad rs=uv=K .
+\]
+Assume also
+\begin{equation}\label{waste}
+ K<\min(a,b)\quad\text{or}\quad
+ (r+s\le a\ \text{and}\ u+v\le b).
+\end{equation}
+In fact \(x+y\le xy+1\) for positive integers \(x,y\), so the
+first alternative implies the second. The two products express
+equality in both bar bounds of Barnes \cite{Barnes}, obtained by
+cutting each tile into bars of length \(a\) or \(b\).
+Section~\ref{sec:prefix} derives the bounds and the consequences
+of equality. Also \(4K\le\min(a^2,b^2)\), so the requested
+count is precisely the area bound \(\fl{WH/p}\).
+
+We call \eqref{wall} the \emph{last width}. Among widths in this
+residue class, \(W-p\), when positive, cannot attain the loss
+\(K\), while \(W+p\) can attain it with \(H\) additional tiles
+\cite[Section~19]{Uniform}. Indeed the reference width there is
+\((R+T)(p-\gamma)-dR\), so \eqref{wall} saves \(R+T-q-1\)
+periods of length \(p\). The question here is attainment at \(W\).
+
+\subsection{Results}
+Write
+\[
+ \Lambda=\frac{p-R\gamma}{\gamma}>0,\qquad
+ D=R-z,\qquad \mathcal Q=T^2+R^2-qTR=R^2-Tz .
+\]
+The quantity \(\Lambda\) measures the spacing between two levels
+of crossings. The quadratic expression comes from replacing
+used positions by unused ones.
+
+\begin{theorem}[Quadratic obstruction]\label{main}
+Assume \eqref{basic}--\eqref{waste}. If
+\begin{equation}\label{orderhyp}
+                \Lambda\ge z,\qquad 2R m_0 e<b ,
+\end{equation}
+then a necessary condition for packing \(n\) tiles is
+\(\mathcal Q\le1\). In particular, under \eqref{orderhyp}, if
+\(z\ge2\) and \(R=qz-1\), the count fits exactly when \(q\ge z\).
+The construction for \(q\ge z\) requires only the first
+inequality of \eqref{orderhyp}.
+\end{theorem}
+
+For a second construction, cut \([0,D]\) at all interior points of
+\(s_0+z\mathbb Z\). Let \(\Phi(s_0)\) be the sum of
+\(\ce{t/\Lambda}\) over the resulting positive lengths \(t\).
+
+\begin{theorem}[Translated cuts]\label{general}
+Under \eqref{basic}--\eqref{waste}, the count fits if
+\begin{equation}\label{pieces}
+          q\ge 1+\max_{s_0\in\{0,\ldots,z-1\}}\Phi(s_0).
+\end{equation}
+There are two exact cases.
+\begin{enumerate}
+\item If \(\Lambda\ge z\) and \(R\equiv1\pmod z\),
+the count fits exactly when \(q\ge\ce{R/z}\).
+\item If \(d=1\) and an integer \(N\ge1\) satisfies
+\[
+                 1/N\le\Lambda< z/(Nz-1),
+\]
+where the upper endpoint is infinite for \(Nz=1\), the count
+fits exactly when \(q\ge1+N(R-z)\).
+\end{enumerate}
+Both theorems admit polynomial bit-time tests, including parameter
+recognition and access to any specified grid of the constructions.
+\end{theorem}
+
+\begin{example}\label{ex:first}
+Both opening boards have \(m_0=n_0=d=1,\ Z=L_0a\). We obtain
+\[
+\begin{array}{r|rrrrrr|c|r}
+ n&R&T&q&z&e&L_0&\Lambda&\mathcal Q\\ \hline
+ 32\,777&8&21&3&3&12&59&4+1/59&1\\
+ 78\,184&11&29&3&4&16&81&5+1/81&5
+\end{array}
+\]
+Both satisfy \eqref{orderhyp} and the earlier necessary condition
+\(qz\ge R\) from \cite[Section~19]{Uniform}. In both,
+\(R=qz-1\), so Theorem~\ref{main} gives opposite answers.
+\end{example}
+
+\subsection{How the arguments fit together}
+Rectangular patterns and comparisons of feasible partitions have
+a long history in pallet loading \cite{MD}. We use the unique
+height sum and crossing table of \cite[Sections~9--11 and 19]{Uniform}.
+That work proves \(qz\ge R\), decides several cases with \(z=1\)
+and gives a two-level obstruction under an extra spacing condition.
+
+Section~\ref{sec:prefix} obtains two systems of cumulative counts
+from any packing. Section~\ref{sec:array} proves that a quadratic
+inequality characterizes the corresponding ordered arrays.
+The change of dimensions \((X,Y)\mapsto(Y,qY-X)\) and its
+quadratic invariant also occur for the \(q\)-arrow Kronecker
+quiver \cite[p.~390]{Reineke}. Our proof uses paths in finite
+arrays and must preserve two simultaneous orders.
+
+For sufficiency we need actual geometry.
+Section~\ref{sec:assembly} turns an integer table into bands.
+Section~\ref{sec:cut} constructs such tables by translated cuts
+and supplies a purely combinatorial lemma used for the array
+criterion. Section~\ref{sec:overlap} lets successive blocks share
+more rows to reach the quadratic threshold. Section~\ref{bits}
+shows how to verify and read a packing without expanding it.
+
+\section{From vacancies to cumulative counts}\label{sec:prefix}
+
+A tile has one side of length \(a\) and one of length \(b\).
+Modulo either length its cells are uniform in one coordinate.
+At equality in a waste bound this leaves very little freedom
+in the residues of the vacancies.
+
+\subsection{Which residue classes can contain vacancies?}
+Fix \(m=a\) or \(b\). Let \(w_{ij}\) count vacancies in the pair
+of residue classes \(i,j\bmod m\). Write \(u_i,v_j\) for the
+numbers of physical columns and rows of the pallet in these classes.
+The extra columns occur in the first \(W\bmod m\) classes and
+the extra rows in the first \(H\bmod m\) classes, numbered
+from zero. Denote their indicators by \(h_i,h'_j\).
+Summing the tile contributions gives integers with
+\[
+      w_{ij}=u_i v_j-F_i-G_j=h_i h'_j+\lambda_i+\mu_j .
+\]
+Normalize \(\min_i\lambda_i=0\) by shifting a constant between the
+two terms. Then \(\min_j\mu_j\ge-1\) by nonnegativity. If that
+minimum is \(-1\), every minimizer of either function belongs
+to its initial classes. In that case rewrite the right side as
+\[
+ (1-h_i)(1-h'_j)+(\lambda_i+h_i-1)+(\mu_j+h'_j).
+\]
+Both additive terms are now nonnegative. Thus the loss is at
+least the smaller of the two product sizes. Equality forces
+exactly one product with no additive terms.
+
+\begin{lemma}[Signs at equality]\label{signs}
+Modulo \(a\) the vacancy table is the product of the last
+\(r\) and last \(s\) classes. Modulo \(b\) it is the product of
+the first \(u\) and first \(v\) classes.
+\end{lemma}
+\begin{proof}
+The chosen products are minimal by \eqref{waste}. We must
+also decide the signs in a tie. Write \(r_*,u_*\) for the
+signed width residues of the realized products modulo \(a,b\),
+positive for an initial product and negative for a final one.
+
+In a vacancy-free column class modulo \(b\) there are
+\((W-u_*)/b\) physical columns. Each contains \(\alpha\) tiles of
+width \(b\) by the unique height sum. Every such tile meets this
+class once, giving \(\alpha(W-u_*)/b\) tiles of width \(b\)
+in total. The analogous count of tiles of width \(a\) is
+\(\beta(W-r_*)/a\). Subtracting areas yields
+\[
+                       K=u_*RM+r_*TC .
+\]
+Both signs cannot be negative. If both are positive, \(RM\)
+is at least the positive height residue modulo \(b\), and
+\(TC\) is at least the one modulo \(a\). Each summand is then
+at least \(K\), a contradiction.
+
+The stated signs satisfy the identity since \(uRM-rTC=deRT\).
+If the opposite assignment also works, subtract the two identities
+to obtain \(bRM=aTC\), or \(Rm_0=Tn_0\). Write
+\(m_0=Tj,\ n_0=Rj\). Both products must tie in each modulus,
+so \(a=r+s,\ b=u+v\). But
+\[
+          e=M-C=j(Ta-Rb)=je(T^2-R^2),
+\]
+impossible for \(T>R\ge2\).
+\end{proof}
+
+\subsection{Two orders on the same columns}
+For a column \(x\), let \(m(x),n(x)\) be the counts of tiles of
+width \(b,a\) respectively. Define deviations and vacancy count by
+\[
+ A(x)=\alpha-m(x),\qquad B(x)=n(x)-\beta,\qquad
+ w(x)=aA(x)-bB(x).
+\]
+All three vanish on full columns. Extend them by zero outside
+the pallet. By Lemma~\ref{signs}, every defective column has
+unique indices
+\[
+ 0\le i<u,\quad 0\le j<r,\qquad
+ x\equiv i\pmod b,\qquad x\equiv-1-j\pmod a .
+\]
+With \(h=i+j+1\), the congruences and \eqref{inverse} give
+\begin{equation}\label{event}
+ x=\ell p-h(Z+1)+i=\ell p-hZ-j-1,\qquad 1\le\ell\le q .
+\end{equation}
+Indeed \(0<x+hZ+j+1<(q+1)p\) by \eqref{wall}.
+Call all the positions with the same \((\ell,h)\) an event.
+The event has one time \(x-i\) in the first order and another
+time \(x+j+1\) in the second. These are ordering parameters,
+independent of any procedure for placing the tiles.
+
+\begin{lemma}[Prefix inequalities]\label{prefix}
+For each \(i\), take the prefix sum \(P_i\) of \(A(x)\) at
+\(x\equiv i\bmod b\), with a common cutoff on \(x-i\).
+For each \(j\), take the prefix sum \(Q_j\) of \(A(x)\) at
+\(x\equiv-1-j\bmod a\), with a common cutoff on \(x+j+1\).
+Include the cutoff itself. At every cutoff we have
+\begin{align*}
+ Rm_0=P_{-1}&\ge P_0\ge\cdots\ge P_{u-1}\ge P_u=0,\\
+ Tm_0=Q_{-1}&\ge Q_0\ge\cdots\ge Q_{r-1}\ge Q_r=0 .
+\end{align*}
+The outer values are constants. Each interior prefix starts at
+zero and ends at the left-hand constant of its line.
+\end{lemma}
+\begin{proof}
+Let \(S_b(t)\) count width-\(b\) tiles beginning at \(t\).
+The change in the number of such tiles from column \(t-1\)
+to \(t\) is \(S_b(t)-S_b(t-b)\), taking counts to be zero off
+the pallet. Summing this change at \(t,t-b,\ldots\) leaves
+\(S_b(t)\). At a nonnegative cutoff \(c\) divisible by \(b\)
+take \(t=c+i\) for \(0\le i\le u\). Substituting the baseline
+\(\alpha\) on the board gives the following identity, with
+brackets denoting an indicator.
+\[
+ P_{i-1}-P_i=S_b(t)+\alpha\ind{i=u,\ t\ge W}.
+\]
+Indeed the baseline changes only at the two walls. At the left
+wall it contributes the constant \(P_{-1}\), since residue
+\(b-1\) is clean. The only right-wall correction is in class
+\(u\). This proves the first chain. The terminal value of each
+affected class is \(\alpha\), since it has one more physical
+column than a clean class and every width-\(b\) tile meets each
+class once.
+
+For the second chain first take the analogous prefixes \(J_j\)
+of \(B(x)\), setting \(J_{-1}=\beta,\ J_r=0\). At a nonnegative
+cutoff \(c\) divisible by \(a\) use \(t=c-j\). Then
+\[
+ J_{j-1}-J_j=S_a(t)+\beta\ind{j=r,\ t\ge W},
+                    \qquad 0\le j\le r,
+\]
+where \(S_a\) counts width-\(a\) starts. The preceding class in
+this order lies to the right, and the sign of the deviation has
+also reversed. Each affected class has one fewer column than a
+clean class, giving terminal value \(\beta\).
+In both systems negative cutoffs give zero interior sums.
+
+By Lemma~\ref{signs}, \(aQ_j=bJ_j+w_j\), with \(0\le w_j\le s<a\)
+the vacancy prefix in class \(j\). Adding these prefixes cannot
+reverse the weak order, since a reversal between multiples of
+\(a\) would require a change of at least \(a\).
+The upper and terminal value of \(aQ_j\) is \(b\beta+s=TM\).
+Divide by \(a\).
+\end{proof}
+
+\begin{lemma}[Individual increments]\label{nonneg}
+If \(2Rm_0e<b\), then \(eA(x)=m_0w(x)\) at every column.
+In particular \(A(x)\ge0\).
+\end{lemma}
+\begin{proof}
+A single increment in the first chain of Lemma~\ref{prefix}
+has absolute value at most \(Rm_0\). Also \(0\le w(x)\le v=eR\).
+Since \(am_0=bn_0+e\), the integer \(m_0w(x)-eA(x)\) is a
+multiple of \(b\). Its absolute value is at most \(2Rm_0e<b\).
+\end{proof}
+
+\begin{example}[Reading the prefixes]\label{ex:events}
+In Figure~\ref{fig:pallet} we have \(\alpha=14\).
+Each defective column contains seven tiles of width \(32\),
+so \(A(x)=7\). The four events happen in the same order in
+both systems here. In the table \(P,Q\) are the lists of interior
+prefixes just after the displayed times.
+\[
+\begingroup
+\setlength{\arraycolsep}{4pt}
+\begin{array}{c|c|cc|cc}
+ x&(\ell,h)&x-i&P/7&x+j+1&Q/7\\\hline
+ 224\text{--}227&(1,4)&224&(1,1,1,1,0,0)&228&(1,1,1,1)\\
+ 416\text{--}417&(1,2)&416&(2,2,1,1,0,0)&418&(2,2,1,1)\\
+ 452\text{--}453&(2,8)&448&(2,2,1,1,1,1)&456&(2,2,2,2)\\
+ 642\text{--}645&(2,6)&640&(2,2,2,2,2,2)&646&(3,3,3,3)
+\end{array}
+\endgroup
+\]
+For instance \(x=416,417\) have indices \((i,j)=(0,1),(1,0)\).
+They raise the first two entries of both lists together.
+\end{example}
+
+\section{Complementary paths and a quadratic criterion}\label{sec:array}
+
+With nonnegative increments the first chain of prefixes describes
+paths through \(u\) stages. The second orders the same entries
+through \(r\) stages. We isolate this problem, allowing rational
+weights so that we can rescale the increments.
+
+\subsection{Ordered arrays}
+Let \(X\ge Y>0\) and \(q\ge2\) be integers. A nonnegative
+rational array \(F_{\ell i j}\) has indices
+\[
+       1\le\ell\le q,\qquad 0\le i<X,\qquad 0\le j<Y .
+\]
+At each \(i\) the total over \(\ell,j\) is \(Y\), and at each
+\(j\) the total over \(\ell,i\) is \(X\).
+Fix a sign \(\epsilon\in\{-1,+1\}\). The first system moves
+\(Y\) units of mass through stages \(i=0,\ldots,X-1\). At stage
+\(i\), mass \(F_{\ell i j}\) uses position \((\ell,\epsilon j)\).
+The second moves \(X\) units through stages \(j=0,\ldots,Y-1\),
+using positions \((\ell,\epsilon i)\) with the same weights.
+An array is \emph{ordered} if in both systems the mass can
+follow paths with strictly increasing positions in lexicographic
+order. Thus the layer \(\ell\) comes first. Within a layer the
+partner index decreases for sign \(-1\) and increases for \(+1\).
+
+The two systems may match the mass independently. At successive
+stages the test is that the mass through any position at the later
+stage be at most the mass strictly before it at the preceding
+stage. Necessity is immediate. For sufficiency sort the mass at
+each stage and identify equal cumulative ranks, splitting rational
+weights as needed. The test gives strict increase at every step.
+
+\begin{theorem}[Ordered counts]\label{array}
+For either sign an ordered array exists if and only if
+\begin{equation}\label{quadratic}
+                  X^2+Y^2-qXY\le\gcd(X,Y)^2 .
+\end{equation}
+\end{theorem}
+
+Each first-system path uses \(X\) of the \(qY\) positions.
+When it uses almost all of them, the shorter description is
+a list of the \(c=qY-X\) positions it skips. The point of the
+next lemma is that these lists retain the \emph{other} order too.
+Figure~\ref{fig:descent} traces the reduction for the dimensions
+of the first board in Example~\ref{ex:first}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[diagram]
+ \begin{scope}[x=1cm,y=.62cm]
+  \foreach \l in {0,1,2}{
+    \pgfmathtruncatemacro{\layer}{\l+1}
+    \node[font=\small\bfseries] at (3*\l+1.5,4.3) {Layer \layer};
+    \foreach \j in {0,1,2}
+      \node at (3*\l+\j+.5,3.48) {\(\j\)};
+  }
+  \node[anchor=east] at (-.2,3.48) {Partner \(j\)};
+  \foreach \r/\pathname/\skippos in {0/A/2,1/B/4,2/C/6}{
+    \node[anchor=east] at (-.2,2.5-\r) {Path \(\pathname\)};
+    \foreach \w in {0,...,8}{
+      \ifnum\w=\skippos
+        \fill[Sand] (\w,2-\r) rectangle ++(1,1);
+        \node[text=Gold] at (\w+.5,2.5-\r) {\(\boldsymbol{\times}\)};
+      \else
+        \pgfmathtruncatemacro{\stage}{\w-(\w>\skippos)}
+        \fill[Mist] (\w,2-\r) rectangle ++(1,1);
+        \node at (\w+.5,2.5-\r) {\(\stage\)};
+      \fi
+    }
+  }
+  \foreach \w in {0,...,9} \draw[Ink!45,thin] (\w,0)--(\w,3);
+  \foreach \w in {0,...,3} \draw[Ink!45,thin] (0,\w)--(9,\w);
+  \foreach \w in {0,3,6,9} \draw[Ink,semithick] (\w,0)--(\w,3);
+ \end{scope}
+ \node (first) at (.4,-.93) {\((21,8)_{-}\)};
+ \node[fill=Bay,rounded corners=2pt,inner xsep=7pt] (middle)
+   at (4.5,-.93) {\((8,3)_{+}\)};
+ \node (last) at (8.6,-.93) {\((3,1)_{-}\)};
+ \draw[->] (first)--node[above,font=\footnotesize] {3 skips} (middle);
+ \draw[->] (middle)--node[above,font=\footnotesize] {1 skip} (last);
+\end{tikzpicture}
+\caption{The middle array in a descent with \(q=3\).
+Each row is a unit path. Its numbers are the successive stages
+\(i\), and \(\times\) marks the unused position. The three skipped
+partners \(2,1,0\) become \(0,1,2\) after reversal, one in each
+layer of the final array. The subscripts give the signs.}
+\label{fig:descent}
+\end{figure}
+
+\begin{lemma}[Complementing positions]\label{complement}
+Suppose \(0<c=qY-X<Y\). Ordered arrays of dimensions \((X,Y)\)
+and sign \(\epsilon\) correspond bijectively to ordered arrays
+of dimensions \((Y,c)\) and sign \(-\epsilon\), with \(q\)
+layers in both cases.
+\end{lemma}
+\begin{proof}
+\emph{Record the skips.}
+Within a layer let \(\rho_j=Y-1-j\) for sign \(-1\) and
+\(\rho_j=j\) for sign \(+1\). At position \((\ell,\epsilon j)\)
+put the mass making its \(k\)-th skip into \(G_{\ell,Y-1-j,k}\),
+numbering skips from zero. Each \(k\) has total \(Y\).
+Each \(j\) has \(qY\) possible uses counted with mass, of which
+\(X\) are actual uses, so its total skipped mass is \(c\).
+Because reversing \(j\) and changing sign preserves the position
+order, the skip paths give the second system of \(G\).
+Conversely, match ranks in that system and use all complementary
+positions to construct first-system paths of \(F\). A position
+used after \(k\) skips belongs to stage
+\begin{equation}\label{use}
+                       i=(\ell-1)Y+\rho_j-k .
+\end{equation}
+
+\emph{Recover the weights.}
+In the current layer write \(g_j(k)=G_{\ell,Y-1-j,k}\) and
+extend \(g_j\) by zero off \(0,\ldots,c-1\).
+Let \(Q_j(k)\) be the mass that has made at least \(k\) skips
+strictly before this position. Thus \(Q_j(0)=Y,\ Q_j(c+1)=0\).
+The mass using the position after \(k\) skips is
+\begin{equation}\label{skip}
+         a_j(k)=Q_j(k)-Q_j(k+1)-g_j(k),\qquad 0\le k\le c .
+\end{equation}
+After the position, the mass with at least \(k\) skips increases
+by \(g_j(k-1)\) for \(1\le k\le c\). At the start these masses
+are zero. Scanning positions in order, \eqref{skip} therefore
+recovers all uses from the skips. Conversely, \eqref{use} gives
+each \(a_j(k)\) from \(F\), taking out-of-range stages as zero,
+so \eqref{skip} recovers all skips from the uses. The result is
+independent of the matching chosen.
+
+\emph{Compare the remaining two orders.}
+Let \(B_j\) be the total mass skipping partner \(j\) in earlier
+layers. The earlier use total is \((\ell-1)Y-B_j\).
+In the second system of \(F\) compare stages \(j-1,j\).
+Subtract the cumulative mass through a position at \(j\) from
+the mass strictly before it at \(j-1\).
+
+For sign \(-1\) the preceding \(i\) must be strictly larger
+in this layer. Since \(\rho_{j-1}=\rho_j+1\), the two sums in
+the current layer are both over skip numbers at most \(k\).
+The slot for \(j\) comes immediately before that for \(j-1\).
+Thus \(Q_{j-1}(k+1)=Q_j(k+1)+g_j(k)\).
+Summing \eqref{skip}, the difference is
+\[
+          B_j-B_{j-1}+\sum_{t<k}g_j(t)-\sum_{t\le k}g_{j-1}(t).
+\]
+Nonnegativity is exactly the first order for \(G\) with positive
+sign, from stage \(Y-1-j\) to \(Y-j\).
+
+For sign \(+1\) the preceding \(i\) must be strictly smaller.
+The two sums are now over skip numbers at least \(k\), and
+\(Q_j(k)=Q_{j-1}(k)+g_{j-1}(k-1)\).
+The difference becomes
+\[
+          B_j-B_{j-1}+\sum_{t\ge k}g_j(t)-\sum_{t\ge k-1}g_{j-1}(t).
+\]
+This is the first order for \(G\) with negative sign at skip
+cutoff \(k-1\). In both comparisons one can use every integer
+cutoff by extending weights by zero. Beyond the extreme slots
+a comparison simply tests the mass in complete layers, already
+implied by the strict test at their last slot. Thus the order
+conditions are equivalent in both directions.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{array}]
+Both the gcd and the quadratic form are unchanged by replacing
+\((X,Y)\) with \((Y,c)\), since
+\[
+          X^2+Y^2-qXY=Y^2-Xc=Y^2+c^2-qYc .
+\]
+Each use of Lemma~\ref{complement} strictly decreases the larger
+dimension. Three terminal cases remain.
+
+If \(c<0\), there are too few positions for a first-system path,
+and \(Y^2-Xc>Y^2\). If \(c=0\), every path must use the whole
+list. Give this path weight \(Y\). For each layer, mass \(Y\)
+can follow that layer across the second-system stages \(j\),
+since \(i=(\ell-1)Y+\rho_j\) moves in the required direction.
+The quadratic form equals \(Y^2=\gcd(X,Y)^2\).
+
+If \(c\ge Y\), then \(X\le(q-1)Y\) and the form is nonpositive.
+We give constructions for both signs. First reduce to coprime
+dimensions. To restore a common factor \(g\), replace each entry
+at \((i,j)\) by \(g\) entries of \(g\) times its weight in
+the same layer at
+\[
+     (gi+t,gj+t)\quad\text{or}\quad(gi+t,gj+g-1-t),
+       \qquad 0\le t<g,
+\]
+for positive or negative sign respectively. At each new stage
+the total is multiplied by \(g\). Each step becomes an ordered
+run and strict comparisons between runs persist in both systems.
+The reduced square \(X=Y=1\) takes a single unit in layer one.
+
+For negative sign place one unit at each pair \((i,j)\) in layer
+\(1+\fl{(i+j)/Y}\), at most \(q\). At the next \(i\) match
+partner \(j\) to \(j-1\bmod Y\). A wrap increases the layer.
+Otherwise the layer stays fixed and the partner decreases.
+For the other order use \(i-1\bmod X\), where a wrap increases
+the layer since \(X\ge Y\).
+
+For positive sign and \(X>Y\), complement a negative array on
+\((qX-Y,X)\). Such an array is built independently in
+Lemma~\ref{combinatorial} with \(R=X,\ z=Y,\ T=qX-Y\),
+since \(q\ge1+\ce{(X-1)/Y}\). That lemma uses only the
+integer table construction and no part of this theorem.
+\end{proof}
+
+\subsection{Projection of a packing}
+\begin{proposition}\label{projection}
+Under \eqref{basic}--\eqref{orderhyp} a packing gives an
+ordered array of negative sign on \((X,Y)=(dT,dR)\).
+Consequently \(\mathcal Q\le1\).
+\end{proposition}
+\begin{proof}
+Put \(F_{\ell i j}=dA(x)/m_0\) at \eqref{event}.
+Lemmas~\ref{prefix} and \ref{nonneg} give the totals \(dR,dT\)
+and nonnegativity. In the first chain the time of an entry
+is \(\ell p-h(Z+1)\). Across a stage and its predecessor the
+labels \(h\) differ by at most \(r\). Since \(r(Z+1)<p\), the
+time order is by layer, then decreasing \(h\). In a common layer
+a preceding stage has index \(i-1\). To occur by the same time,
+its partner must satisfy \((i-1)+j'+1\ge i+j+1\), or \(j'>j\).
+This is the strict order required.
+
+Match ranks in this system. Each path skips \(qY-X=dz\)
+positions. Equation~\eqref{use} for negative sign gives, at
+each positive entry,
+\begin{equation}\label{labelband}
+             h=\ell r-f,\qquad 0\le f\le dz ,
+\end{equation}
+where \(f\) is the number of preceding skips.
+The second time is \(\ell p-hZ\), or \(\ell d\Lambda+f\)
+after division by \(Z\). Increasing the layer and then decreasing
+\(h\) within it preserves time order since \(\Lambda\ge z\).
+Distinct events at a stage and its predecessor cannot tie.
+A tie would require a nonzero difference of labels divisible
+by \(b\), whereas its absolute value is at most \(u<b\).
+At a common event, the preceding \(i\) must again be strictly
+larger. This gives the second order. Apply Theorem~\ref{array}
+and divide by \(d^2\).
+\end{proof}
+
+\section{An integer table for exchanging bands}\label{sec:assembly}
+
+The projection just proved gives a necessary test. To build
+a packing we use a different object, a two-dimensional table
+whose entries specify the widths of gaps. The table must satisfy
+order conditions even at its zero entries.
+
+\subsection{From the table to rectangles}
+Let \(L_{ij}\) be a nonnegative integer table with \(R\) rows of
+sum \(T\) and \(T\) columns of sum \(R\). Use \(1\le i\le R\)
+and \(1\le j\le T\). At an entry let \(P\) and \(Q\) be the
+strictly preceding sums in its row and column respectively.
+Each cell needs an integer label \((\ell,f)\) satisfying
+\begin{equation}\label{tablelabel}
+ h=P+Q+L_{ij}=\ell R-f,\qquad 0\le f\le z .
+\end{equation}
+Since \(z<R\), the label is unique if it exists.
+Take two horizontal coordinates
+\begin{equation}\label{xy}
+ x_{ij}=\ell p-h\gamma-d(Q+L_{ij}),\qquad
+ y_{ij}=\ell p-h\gamma-dQ .
+\end{equation}
+Set boundary values \(y_{i0}=x_{0j}=0\) and
+\(x_{i,T+1}=y_{R+1,j}=W\). The boundary labels are
+\((0,0)\) at the start and \((q+1,z)\) at the end.
+
+Each row represents a band of height \(M\), tiled with rectangles
+of width \(b\). It rises by \(C\) at each crossing.
+Each column represents a band of height \(C\), tiled with
+rectangles of width \(a\). It descends by \(M\) at each crossing.
+Following \cite[Sections~11 and 19]{Uniform}, use these runs.
+\[
+\begin{array}{c|c|c|c}
+\text{indices}&\text{horizontal interval}&\text{bottom}&\text{height}\\\hline
+1\le i\le R,\ 0\le j\le T&
+ [y_{ij},x_{i,j+1})&(R-i)M+jC&M\\
+0\le i\le R,\ 1\le j\le T&
+ [x_{ij},y_{i+1,j})&(R-i)M+(j-1)C&C
+\end{array}
+\]
+From one label to the next, the lengths along a row and down a
+column are respectively
+\begin{align}
+ \Delta\ell\,[p-R(\gamma+d)]+\Delta f\,(\gamma+d),\label{rowlen}\\
+ \Delta\ell\,[p-R\gamma]+\Delta f\,\gamma .\label{collen}
+\end{align}
+In a row, \(\Delta h=\Delta Q+L_{\rm next}\) by
+\eqref{tablelabel}. Down a column, the next \(Q\) is the present
+\(Q+L_{ij}\), so those terms cancel. The endpoint formulas use
+\(R+T=(q+1)R-z\) and \eqref{wall}. Both lengths have the
+required divisibilities since \(b\mid\gamma+d\) and \(a\mid\gamma\).
+
+Call a table \emph{admissible} if labels exist everywhere and
+satisfy the following comparisons, including the boundaries.
+Along rows both \(\ell\) and \(f\) are nondecreasing. Down columns
+both \(\ell\) and \(\ell\Lambda+f\) are nondecreasing.
+All run lengths are then nonnegative, since \(p>R(\gamma+d)\)
+and \eqref{collen} equals \(\gamma\Delta(\ell\Lambda+f)\).
+
+\begin{lemma}[Cancellation at a crossing]\label{telescope}
+Every admissible table gives a packing with loss \(deRT\).
+\end{lemma}
+\begin{proof}
+Write each horizontal interval indicator as the difference of
+the two rightward ray indicators at its endpoints. The initial
+and final stacks at the walls each fill the height exactly,
+so their ray terms give the board indicator.
+
+At \(x_{ij}\) a band of height \(M\) ends and one of height
+\(C\) begins, both at \(b_{ij}=(R-i)M+(j-1)C\).
+The net ray coefficient is minus the indicator of the vertical
+interval \([b_{ij}+C,b_{ij}+M)\). At \(y_{ij}\) the shorter
+band ends at elevation \(b_{ij}+M\) and the taller begins at
+\(b_{ij}+C\). This gives the opposite coefficient.
+Consequently adding the gap
+\[
+       [x_{ij},y_{ij})\times[b_{ij}+C,b_{ij}+M)
+\]
+for each cell makes the sum exactly the board indicator.
+All summands are nonnegative, so this identity proves containment
+and disjointness even when several changes coincide. Ignore empty
+runs. Each other run tiles as a homogeneous grid. The gap at
+\((i,j)\) has width \(dL_{ij}\) and height \(e\), giving total
+loss \(de\sum_{i,j}L_{ij}=deRT\).
+\end{proof}
+
+\begin{example}\label{ex:small}
+For Figure~\ref{fig:pallet} take \(a=19,\ b=32,\ d=2,\ Z=95\)
+and \(M=133,\ C=128,\ R=2,\ T=3\). Then \(q=2,\ z=1\)
+and \(\Lambda=6/5\). The table and the pair of horizontal
+coordinates for each cell are
+\[
+ (L_{ij})=\begin{pmatrix}0&1&2\\2&1&0\end{pmatrix},
+ \qquad
+ (x_{ij},y_{ij})=
+ \begin{pmatrix}
+ (0,0)&(416,418)&(642,646)\\
+ (224,228)&(452,454)&(870,870)
+ \end{pmatrix}.
+\]
+For example, in cell \((1,2)\) both prefixes vanish.
+Thus \(h=1,\ \ell=1,\ f=1\) and \(y_{12}=608-190=418\).
+The gap begins at height \(M+2C=389\). Here \(r+s=19=a\),
+so the two products modulo \(a\) tie. This example satisfies
+Theorem~\ref{general} even though \(2Rm_0e=140>b\).
+\end{example}
+
+\subsection{Building columns in blocks}
+We now produce admissible tables. The idea is to change the
+offset in many rows at once. A column of sum \(R\) supported
+in two consecutive rows distributes the change between them.
+Single-row columns complete the prescribed levels.
+
+Process blocks from left to right. Rows are in increasing table
+order. Each row carries a completed level \(d_i\) and offset
+\(u_i\), initially zero. Its current sum is \(d_iR-u_i\).
+Within a block the active rows form an interval. Rows above it
+have yet to start, and rows below it have finished with
+\((q,z)\). Choose for every active row an \emph{integer} level
+\(s_i\) and an \emph{integer} increment \(c_i\) satisfying
+\begin{equation}\label{increments}
+ d_i<s_i\le q,\qquad c_i\ge0,\qquad v_i=u_i+c_i\le z,\qquad
+                      \sum_i c_i=R .
+\end{equation}
+An active row may have \(c_i=0\). Some suffix of the active
+interval finishes in this block, possibly empty. Each finishing
+row must have \(v_i=z\).
+
+Require the entering labels \((d_i,u_i)\) to be nondecreasing
+in lexicographic order down the active interval. For consecutive
+active rows require
+\begin{equation}\label{order}
+ s_i\le s_{i+1},\qquad
+ s_i\Lambda+v_i\le s_{i+1}\Lambda+u_{i+1}.
+\end{equation}
+If \(\Lambda<z\), also require that the entering offsets \(u_i\)
+be nondecreasing down the interval. For \(\Lambda\ge z\)
+condition \eqref{order} is equivalent to
+\((s_i,v_i)\lex(s_{i+1},u_{i+1})\).
+
+A \emph{singleton} is a column with one entry \(R\) and all others
+zero. Append the columns of a block in three parts.
+\begin{enumerate}
+\item \emph{Before the change.}
+Group active rows by equal entering level and visit groups in
+\emph{decreasing} order of that level. For a group of level
+\(d'\), take \(w=d'+1,\ldots,q\) in increasing order. For every
+row of that group with \(w<s_i\), append a singleton in that row,
+visiting rows in increasing order.
+\item \emph{Changing offsets.}
+For each adjacent pair \(i,i+1\) of active rows, in increasing
+order, let \(X_i\) be the sum of the increments through row \(i\)
+in the block. Append a column with \(R-X_i\) in row \(i\),
+\(X_i\) in row \(i+1\) and zero elsewhere.
+\item \emph{Finishing rows.}
+For \(w=1,\ldots,q\) in increasing order, append a singleton
+in every finishing row with \(s_i<w\), again in increasing
+row order.
+\end{enumerate}
+After the block each active row has new offset \(v_i\) and its
+level is \(q\) if finishing, \(s_i\) otherwise. The new labels
+are lexicographically nondecreasing by \eqref{order}. Use a
+sequence ending with all rows finished.
+
+\begin{lemma}[Block construction]\label{block}
+Under these rules the resulting table has exactly \(T\) columns
+and is admissible.
+\end{lemma}
+\begin{proof}
+\emph{Sums.}
+The middle part contributes \(R-c_i\) to row \(i\), by
+subtracting consecutive \(X_i\)'s with outer values \(0,R\).
+There are \(s_i-1-d_i\) preceding singletons for that row.
+Just after the middle part its sum is therefore
+\[
+       (d_iR-u_i)+(s_i-1-d_i)R+(R-c_i)=s_iR-v_i .
+\]
+Finishing rows receive \(q-s_i\) more singletons.
+This proves the claimed state update and yields final row
+sums \(qR-z=T\). Every column has sum \(R\), so there are
+\(T\) columns.
+
+\emph{Labels, including at zeros.}
+Use \(h=P+Q+L_{ij}\) in each cell.
+A row entirely above the block has label \((0,0)\), and a
+finished row below it has label \((q+1,z)\).
+Within the active interval the three parts give the following.
+\begin{enumerate}
+\item During group \(d'\) at step \(w\), the current group has
+labels \((\min(w,s_i-1),u_i)\). Already visited groups below have
+\((s_i,u_i)\), and groups yet to come above have \((d_i,u_i)\).
+Indeed a row still due its singleton in this step has \(Q=R\).
+A row that finished its singletons at an earlier step lies above
+the support because the \(s_i\)'s are nondecreasing.
+\item In the middle column for \(i,i+1\), active rows \(j\le i\)
+have \((s_j,v_j)\), and those with \(j>i\) have \((s_j,u_j)\).
+For row \(i\) the change is complete. For row \(i+1\) the sum
+of the entry and its column prefix is \(R\). These calculations
+include \(X_i=0\) and \(X_i=R\).
+\item At step \(w\) of the last part, finishing rows have
+\((\max(w,s_i+1),z)\). Other active rows have \((s_i,v_i)\).
+A finishing row below the participants that has yet to begin
+its last singletons has already completed its middle entries
+and receives \(Q=R\).
+\end{enumerate}
+
+\emph{Row comparisons.}
+The formulas increase weakly in each coordinate along a row.
+For an unfinished row the last label used is at most its new
+state in each coordinate. A finishing row may reach \((q+1,z)\)
+and retains that label in all subsequent blocks.
+
+\emph{Column comparisons.}
+In a first-part column the levels are nondecreasing. For
+\(\Lambda<z\) the offsets are also ordered by hypothesis.
+Otherwise only ties require attention. Within the current group
+use the entering offset order. Above the group the entering
+labels are ordered, and below it use \eqref{order}, with
+\(u_i\le v_i\). Levels are strictly separated at the two group
+boundaries since \(w>d'\) and \(\min(w,s_i-1)<s_i\).
+In the middle part apply \eqref{order} at the indicated pair
+of rows. Everywhere else the same inequalities suffice since
+\(u_i\le v_i\). In the last part use \eqref{order} above the
+finishing suffix and constant offset \(z\) inside it.
+These comparisons include the two boundary labels.
+\end{proof}
+
+\section{All translates of one partition}\label{sec:cut}
+
+For the block construction we must allocate \(R\) units of offset
+in each block so that every row receives \(z\) units in total.
+One interval of length \(Rz\) gives both distributions.
+Reading it in blocks of length \(R\) leads to the test
+\eqref{pieces} on a shorter interval of length \(R-z\).
+
+\subsection{Two divisions of the interval}
+Number the rows from zero in this construction. Partition
+\([0,Rz)\) into row intervals \([iz,(i+1)z)\) and separately
+into blocks \([kR,(k+1)R)\). Process blocks in decreasing order
+\(k=z-1,\ldots,0\). The active rows are those with positive
+intersection length, namely
+\[
+         l=\fl{kR/z},\ \ldots,\ r'=\fl{((k+1)R-1)/z}.
+\]
+There are at least two since \(R>z\). In the block prescribe
+\[
+ u_i=\max(0,(i+1)z-(k+1)R),\quad
+ v_i=\min(z,(i+1)z-kR),\quad c_i=v_i-u_i .
+\]
+The increments are the intersection lengths. A shared row occurs
+first as the first row of one block and then as the last of the
+next. Its outgoing offset equals its next entering offset.
+Only the last row can enter with a nonzero offset, and only
+the first can leave with offset below \(z\).
+Finish all rows with \(v_i=z\).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[diagram,x=1cm,y=1cm]
+ \foreach \i/\start in {2/0,3/3,4/6,5/9}{
+  \fill[Mist] (\start,1.86) rectangle ++(3,.68);
+  \node at (\start+1.5,2.91) {Row \(\i\)};
+ }
+ \fill[Bay] (2,1.86) rectangle (10,2.54);
+ \foreach \i in {0,3,6,9} \draw (\i,1.86) rectangle ++(3,.68);
+ \foreach \x/\value in {0/6,2/8,3/9,6/12,9/15,10/16,12/18}
+    \node[font=\footnotesize] at (\x,1.57) {\(\value\)};
+ \foreach \x/\value in {2.5/1,4.5/3,7.5/3,9.5/1}
+    \node at (\x,2.2) {\(\value\)};
+ \foreach \x in {2,10} \draw[Sea,line width=1pt] (\x,1.81)--(\x,2.59);
+ \draw[Sea,semithick] (2,1.25)--(2,1.13)--(10,1.13)--(10,1.25);
+ \node[font=\footnotesize,text=Sea,fill=white,inner sep=2pt] at (6,1.13)
+   {Block \(k=1\), length \(8\)};
+ \foreach \x/\width in {3.5/1,4.5/3,7.5/1}{
+    \draw[fill=Sand] (\x,.02) rectangle ++(\width,.58);
+    \node at (\x+.5*\width,.31) {\(\width\)};
+ }
+ \node[anchor=east] at (3.18,.31) {Lengths};
+ \foreach \x/\n/\s in {3.5/0/1,4.5/1/2,7.5/4/3,8.5/5/4}{
+    \node[font=\footnotesize] at (\x,-.25) {\(\n\)};
+    \node at (\x,-.83) {\(\s\)};
+ }
+ \foreach \x/\n in {3.5/4.5,4.5/7.5,7.5/8.5}
+    \draw[->,Sea] (\x+.2,-.83)--(\n-.2,-.83);
+ \node[anchor=east] at (3.18,-.83) {Levels};
+\end{tikzpicture}
+\caption{Why translated cuts alone miss the \(32\,777\)-tile
+example. For \(R=8,\ z=3\) the interval \([8,16)\) crosses four
+rows with increments \(1,3,3,1\). On \([0,5]\) the cuts at
+\(1,4\) leave lengths \(1,3,1\). Each costs one level increase,
+so the block needs level \(4\) when only \(3\) are available.}
+\label{fig:cuts}
+\end{figure}
+
+Set \(s_l=1\), then take the smallest permitted next level
+\begin{equation}\label{incrementcost}
+       s_{i+1}=s_i+\ce{(v_i-u_{i+1})/\Lambda}.
+\end{equation}
+For \(x=(i+1)z-kR\) the numerator is
+\[
+  \min(z,x)-\max(0,x-D)=\big|[x-z,x]\cap[0,D]\big|,
+\]
+where the bars mean length. The applicable \(x\)'s are precisely
+the integers in \((0,R)\) congruent to \(-kR\bmod z\).
+These positive lengths form the partition at that translate.
+By coprimality every translate occurs. See Figure~\ref{fig:cuts}.
+
+Assumption \eqref{pieces} gives \(s_{r'}\le q\). Any previously
+started last row enters at level \(1\), strictly before
+\(s_{r'}\). All entering labels and offsets are ordered,
+and \eqref{incrementcost} ensures \eqref{order}. Lemmas~\ref{block}
+and \ref{telescope} prove the sufficiency of \eqref{pieces}.
+
+\subsection{A consequence for the array criterion}
+The same construction needs no tile lengths to produce a table.
+This supplies the independent step in Theorem~\ref{array}.
+
+\begin{lemma}\label{combinatorial}
+For integers \(1\le z<R\), \(T=qR-z\), if
+\(q\ge1+\ce{(R-1)/z}\), an ordered array of negative sign
+exists on \((T,R)\).
+\end{lemma}
+\begin{proof}
+Use the preceding construction with \(\Lambda=z\).
+Each positive length costs one. The maximum number of pieces
+of \([0,D]\) at spacing \(z\) is
+\[
+    1+\ce{(D-1)/z}=\ce{(R-1)/z},
+\]
+since the earliest possible interior cut is \(1\) when \(D>1\).
+The bound suffices even if only some translates occur.
+
+At a positive table entry \(t=L_{ij}\), put one unit of array
+weight at each integer triple
+\[
+              (\ell,P+w,Q+t-1-w),\qquad 0\le w<t .
+\]
+Here \(1\le h\le R+T-t<R+T\) by the margins. Hence
+\(1\le\ell\le q\), since a label of level \(q+1\) requires
+\(h\ge(q+1)R-z=R+T\).
+Each table row goes through all first-system stages.
+Within a cell the partner decreases strictly. Between successive
+positive cells of the row in the same layer, \(h\) cannot
+increase. As the row prefix has grown by the first entry,
+the next column prefix plus its entry is at most the former
+column prefix. Thus the partner decreases strictly at this
+join too. Down a column, reading each cell in reverse, the same
+argument applies because \(f\) is nondecreasing within a layer.
+The \(R\) rows and \(T\) columns give the prescribed totals.
+\end{proof}
+
+\subsection{Necessity in the two exact ranges}
+The increments \(A(x)\) can have either sign here. What remains
+nonnegative is the difference of consecutive prefixes. We recall
+the path comparison of \cite[Section~19]{Uniform} in a form that
+allows the spacing to change.
+
+\begin{lemma}[Changing the spacing]\label{spacing}
+Assume \eqref{basic}--\eqref{waste}. Let \(\delta>0\) weakly
+preserve the order of all times
+\[
+       (\ell-1)d\Lambda+f,\qquad
+       1\le\ell\le q,\quad 0\le f\le dz,\quad \ell,f\text{ integral},
+\]
+when \(d\Lambda\) is replaced by \(\delta\). This means every
+weak inequality between two such times must still hold.
+If a packing exists, then
+\begin{equation}\label{path}
+                    dz+(q-1)\delta\ge dR .
+\end{equation}
+\end{lemma}
+\begin{proof}
+\emph{Conserved pairs.}
+Use the successive differences of Lemma~\ref{prefix} as masses
+\[
+   U_i=P_{i-1}-P_i\quad(0\le i\le u),\qquad
+   V_j=Q_{j-1}-Q_j\quad(0\le j\le r).
+\]
+The totals are \(Rm_0,Tm_0\), initially concentrated at zero
+and finally at \(u,r\) respectively. An event with label \(h\)
+moves the signed amount \(A(x)\) from \(U_i\) to \(U_{i+1}\)
+and from \(V_j\) to \(V_{j+1}\) for each \(i+j+1=h\).
+It therefore conserves each pair sum
+\[
+                              U_i+V_{h-i}.
+\]
+Indeed the change in \(U_i\) from such a transfer cancels that
+in \(V_{j+1}\), and the change in \(U_{i+1}\) cancels that
+in \(V_j\). Only pairs with both indices in range are involved.
+
+\emph{Where mass can move.}
+In the \(U\) system process levels \(1,\ldots,q\), with decreasing
+\(h\) within a level. This preserves the order at each index by
+\(r(Z+1)<p\). Distinct events tying in the \(V\) system affect
+disjoint indices, since a tie at a common index would require
+a nonzero multiple of \(b\) of magnitude at most \(u<b\).
+
+In the \(U\) system a single event preserves total mass within
+\([h-r,h]\cap[0,u]\) and changes nothing outside. At the start
+of level \(\ell\) mass lies at indices at most \((\ell-1)r\)
+by induction. Events with \(h>\ell r\) cannot reach this mass,
+and later ones stay at or below \(\ell r\). In reverse order
+from \(u\), mass after level \(\ell\) lies at indices at least
+\(u-(q-\ell)r=\ell r-dz\), so events below this label cannot
+change it. Whenever the \(U_i\)'s are unchanged, all individual
+transfers vanish by taking differences starting at the first
+index. Thus every nontrivial event satisfies \eqref{labelband},
+even for signed transfers.
+
+\emph{Counting level changes.}
+Match unit inputs to unit outputs at each conserved pair sum.
+Between events keep each unit at its own index, using the local
+time order of its system. This forms paths between initial and
+terminal units, possibly with closed cycles. At an event label a
+unit at \(U_i\) or \(V_j\) respectively by
+\[
+       \ell r-i+(\ell-1)\delta,\qquad
+       j+f+(\ell-1)\delta .
+\]
+These labels agree across a match since \(h=\ell r-f\).
+On \(V\) connections they do not decrease by the spacing
+hypothesis. On \(U\) connections they rise by \(r+\delta\) at
+every change of level. Include all intermediate levels, even
+at indices without events.
+
+Put \(D_0=dz+(q-1)\delta\). At the initial ends the labels can
+be taken as \(r,0\) for \(U,V\), and at the final ends as
+\(D_0,r+D_0\), using the extreme levels and offsets.
+If \(D_0<r\), no path goes from \(U\) to \(U\).
+A path between systems, or a cycle, can use no \(U\) level
+change. Each path from \(V\) to \(V\) can use at most one.
+There are \((T-R)m_0\) such paths, but the \(U\) connections
+require \((q-1)Rm_0\) changes. The shortfall is \(zm_0>0\).
+\end{proof}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{general}]
+If \(\Lambda\ge z\), take \(\delta=dz\) in Lemma~\ref{spacing}.
+The offsets span at most \(dz\), so the order is preserved.
+This gives \(q\ge\ce{R/z}\). By the piece count in
+Lemma~\ref{combinatorial}, the sufficient threshold is
+\(1+\ce{(R-1)/z}\). These coincide when \(R\equiv1\bmod z\),
+including \(z=1\).
+
+For \(d=1\) in the second case we have
+\(Nt-1<t/\Lambda\le Nt\) for every integer \(1\le t\le z\).
+Thus all partition sums equal \(N(R-z)\).
+Take \(\delta=1/N\). For a positive integer \(j\),
+\(j\Lambda\ge t\) implies \(j\ge Nt\), while
+\(j\Lambda\le t\) implies \(j/N\le t\).
+These two implications preserve the comparisons for every
+positive difference \(t\) of offsets. Equal offsets require
+only positivity. Now \eqref{path} gives \(q\ge1+N(R-z)\),
+matching \eqref{pieces}. The bit bounds follow in
+Section~\ref{bits}.
+\end{proof}
+
+\section{Overlapping blocks at the quadratic threshold}\label{sec:overlap}
+
+Suppose \(R=qz-1,\ T=qR-z,\ z\ge2\). Substituting gives
+\[
+                          \mathcal Q=z(z-q)+1 .
+\]
+Proposition~\ref{projection} excludes the count for \(q<z\)
+under \eqref{orderhyp}. For \(q\ge z\) assume only
+\(\Lambda\ge z\) in addition to \eqref{basic}--\eqref{waste}.
+We need to save a level in examples such as Figure~\ref{fig:cuts}.
+In the translated construction a row can cross at most one
+block boundary. Here a whole group stays active throughout.
+A row in this group can advance its level without taking any
+increment in its offset.
+
+The rows come in three portions. In the first, a row takes its
+whole offset on entering the active interval. In the last, it
+takes its whole offset on leaving. The middle rows split their
+offsets over two consecutive blocks.
+
+\subsection{Rows and levels}
+Use the following order of rows from top to bottom.
+\begin{enumerate}
+\item Take \(P_{j,t}\) in decreasing order of \(j=z-1,\ldots,1\),
+and in increasing order of \(1\le t\le j\) within a group.
+\item Take \(B_j\) for \(j=z-2,\ldots,0\) in decreasing order.
+\item Take \(D_{j,t}\) in decreasing order of \(j=z-1,\ldots,0\),
+and in increasing order of \(j+2\le t\le q\) within a group.
+\end{enumerate}
+Empty ranges give no rows. The three counts are
+\(z(z-1)/2,\ z-1,\ zq-z(z+1)/2\), with sum \(qz-1\).
+
+Process blocks \(k=0,\ldots,z-1\) in this order.
+The active interval consists of rows \(P_{j,t}\) with \(j\le k\),
+\emph{all} the \(B_j\) and rows \(D_{j,t}\) with \(j\ge k\).
+Use the following levels and increments, with brackets denoting
+indicators.
+\[
+\begin{array}{c|c|c}
+\text{row}&s_i&c_i\\\hline
+ P_{k,t}&t&z\\
+ P_{j,t},\ j<k&k&0\\
+ B_j&k+1&(z-k-1)\ind{j=k}+k\ind{j=k-1}\\
+ D_{j,t},\ j>k&k+2&0\\
+ D_{k,t}&t&z
+\end{array}
+\]
+For \(k<z-1\) finish only the rows \(D_{k,t}\).
+Finish all remaining rows in the last block.
+Thus all rows above the interval have yet to start and all
+those below it have finished.
+
+\begin{lemma}\label{overlay}
+These blocks satisfy the hypotheses of Lemma~\ref{block}.
+\end{lemma}
+\begin{proof}
+The block increments sum to
+\[
+                    kz+(z-1)+(q-k-1)z=R .
+\]
+Each \(P_{j,t}\) and \(D_{j,t}\) receives one increment \(z\).
+Each \(B_j\) receives \(z-j-1\) and \(j+1\) in successive
+blocks \(j,j+1\). All finishing offsets are therefore \(z\).
+A row \(P_{j,t}\) first acts at level \(t\), then at levels
+\(j+1,\ldots,z-1\). A row \(B_j\) acts at level \(k+1\)
+throughout. A row \(D_{j,t}\) acts at levels \(2,\ldots,j+1\)
+and then at \(t\). This proves \(d_i<s_i\le q\).
+
+Check \((s_i,v_i)\lex(s_{i+1},u_{i+1})\) within each portion.
+In the first, the levels rise through \(1,\ldots,k\), then
+remain at \(k\). Every tie passes offset \(z\).
+In the last, the rows preceding \(D_{k,t}\) have offset zero
+and level \(k+2\). The levels then rise starting at \(k+2\).
+
+Throughout the middle portion the level is \(k+1\).
+For \(1\le k\le z-2\) the rows above \(B_k\) have offset zero.
+The two changing rows have offsets
+\begin{equation}\label{slack}
+ \begin{array}{c|ccc}
+   &\text{entering}&\text{increment}&\text{leaving}\\\hline
+ B_k     &0&z-k-1&z-k-1\\
+ B_{k-1} &z-k&k&z
+ \end{array}
+ \qquad v(B_k)+1=u(B_{k-1}).
+\end{equation}
+Indeed \(B_{k-1}\) received \(z-(k-1)-1=z-k\) in the
+preceding block. The comparison has one unit of slack.
+Rows below \(B_{k-1}\) have offset \(z\). At \(k=0\) only
+\(B_0\) changes, from \(0\) to \(z-1\) at the bottom.
+At \(k=z-1\) only \(B_{z-2}\) changes, from \(1\) to \(z\)
+at the top. These endpoint descriptions also cover \(z=2\).
+
+Levels rise strictly between nonempty portions, proving
+\eqref{order}. The entering labels are initially equal.
+Their order now follows inductively from the block rule, as
+newly active rows enter at the top with both coordinates zero.
+\end{proof}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{main}]
+The obstruction is Proposition~\ref{projection}.
+Lemmas~\ref{overlay}, \ref{block} and \ref{telescope} give the
+packing for \(q\ge z\), with the specified loss \(deRT\).
+\end{proof}
+
+\subsection{The \texorpdfstring{\(32\,777\)}{32,777}-tile example}
+Take \(q=z=3\), so \(R=8\) and \(T=21\).
+Number the rows from one as in Figure~\ref{fig:example}.
+The three active intervals are \(4\)--\(8\), \(3\)--\(6\)
+and \(1\)--\(5\). In particular \(B_1\) is active in block zero
+and \(B_0\) in block two, both with increment zero.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[diagram,y=.62cm]
+ \begin{scope}[x=1.74cm]
+  \node[font=\small\bfseries] at (1.5,9.35) {Block \(k\)};
+  \foreach \k in {0,1,2} \node at (\k+.5,8.47) {\(\k\)};
+  \foreach \r/\name in {1/{P_{2,1}},2/{P_{2,2}},3/{P_{1,1}},4/{B_1},
+       5/{B_0},6/{D_{1,3}},7/{D_{0,2}},8/{D_{0,3}}}{
+     \node[anchor=east] at (-.05,8.5-\r) {\(\name\)};
+     \node at (-.84,8.5-\r) {\(\r\)};
+  }
+  \foreach \r/\k/\s/\u/\v in {
+      4/0/1/0/0,5/0/1/0/2,6/0/2/0/0,7/0/2/0/3,8/0/3/0/3,
+      3/1/1/0/3,4/1/2/0/1,5/1/2/2/3,6/1/3/0/3,
+      1/2/1/0/3,2/2/2/0/3,3/2/2/3/3,4/2/3/1/3,5/2/3/3/3}{
+      \ifnum\u=\v
+        \fill[Mist] (\k,8-\r) rectangle ++(1,1);
+      \else
+        \fill[Bay] (\k,8-\r) rectangle ++(1,1);
+      \fi
+      \ifnum\k=1 \ifnum\r>3 \ifnum\r<6
+        \fill[Sand] (\k,8-\r) rectangle ++(1,1);
+      \fi\fi\fi
+      \draw[Ink!55,thin] (\k,8-\r) rectangle ++(1,1);
+      \node[font=\footnotesize] at (\k+.5,8.5-\r)
+           {\(\s\,\vert\,\u\!\to\!\v\)};
+  }
+ \end{scope}
+ \begin{scope}[shift={(5.69cm,0)},x=.356cm]
+   \node[font=\small\bfseries] at (10.5,9.35) {Table columns};
+   \foreach \pos/\val in {4.5/{1--9},10.5/{10--12},16.5/{13--21}}
+     \node[font=\footnotesize] at (\pos,8.47) {\val};
+   \fill[Mist] (0,0) rectangle (9,5);
+   \fill[Mist] (9,2) rectangle (12,6);
+   \fill[Mist] (12,3) rectangle (21,8);
+   \foreach \r/\j/\t in {
+     1/14/5,1/18/8,1/19/8,
+     2/13/8,2/14/3,2/15/2,2/20/8,
+     3/10/5,3/15/6,3/16/2,3/21/8,
+     4/5/8,4/10/3,4/11/4,4/16/6,
+     5/6/6,5/11/4,5/12/3,5/17/8,
+     6/1/8,6/6/2,6/7/6,6/12/5,
+     7/2/8,7/7/2,7/8/3,7/9/8,
+     8/3/8,8/4/8,8/8/5}{
+      \ifnum\j=11
+         \fill[Sand] (\j-1,8-\r) rectangle ++(1,1);
+      \else
+         \fill[Bay] (\j-1,8-\r) rectangle ++(1,1);
+      \fi
+      \node[font=\footnotesize] at (\j-.5,8.5-\r) {\(\t\)};
+   }
+   \foreach \x in {1,...,20} \draw[Ink!23,thin] (\x,0)--(\x,8);
+   \foreach \i in {1,...,7} \draw[Ink!32,thin] (0,\i)--(21,\i);
+   \draw[Ink!60,thin] (0,0) rectangle (21,8);
+   \foreach \x in {9,12} \draw[Ink,semithick] (\x,0)--(\x,8);
+ \end{scope}
+\end{tikzpicture}
+\caption{In the schedule at left \(s\mid u\to v\) gives the level,
+entering offset and leaving offset. A blank means inactive.
+The table at right omits zeros. Each row sums to \(21\) and
+each column to \(8\). Rows \(B_1,B_0\) in block \(1\)
+share column \(11\), with entries \(4,4\).}
+\label{fig:example}
+\end{figure}
+
+In block \(1\) the levels are \(1,2,2,3\) and the increments
+are \(3,1,1,3\). The two middle rows have equal level, yet
+\(B_1\) leaves at \(1\) while \(B_0\) enters at \(2\).
+This is the strict comparison \(1<2\) in \eqref{slack}.
+The cumulative increments \(3,4,5\) give the three pairs of
+entries \((5,3),(4,4),(3,5)\) in columns \(10,11,12\).
+There are no singletons in this block. Blocks \(0,2\) supply
+nine columns each. At the dimensions of Example~\ref{ex:first},
+\eqref{xy} gives \(121\) nonempty grids and \(30\) nonempty
+gaps. The total gap area is \(12\cdot8\cdot21=2\,016\).
+
+\section{Verification without expanding the table}\label{bits}
+
+A certificate can consist of the order of the two axes and the
+two tile lengths, the choice of construction and its integer
+parameters. The verifier recomputes the arithmetic conditions
+proved sufficient above. The data occupy \(O(L)\) bits. There is no need to follow the array
+descent. For example, when \(q=2,\ X=Y+1\), that descent can
+take order \(Y\) steps, whereas testing \eqref{quadratic} takes
+polynomial bit time.
+
+\subsection{Recovering the data}
+Try both orders of the normalized walls and both orders of the
+reduced tile sides. Write \(\res{x}{m}\) for the least nonnegative
+residue. For each order with \(a,b\ge2\) compute
+\[
+ r=\res{-W}{a},\quad s=\res{-H}{a},\quad
+ u=\res{W}{b},\quad v=\res{H}{b},\quad d=\gcd(r,u).
+\]
+Check positivity before division. Recover \(R=r/d,\ T=u/d\)
+and require a common integer \(e=s/T=v/R\).
+Find \(Z\) by solving the two congruences in \eqref{inverse}.
+The coefficients of the unique height sum are forced by
+\[
+             \alpha=\res{Ha^{-1}}{b},\qquad
+             \beta=\res{Hb^{-1}}{a},
+\]
+with inverses in the corresponding moduli. Require
+\(\alpha=Rm_0,\ \beta=Tn_0\) for positive integers \(m_0,n_0\).
+Check all the hypotheses, including the height sum itself, the
+actual width and the loss for the requested count. In the second
+exact range the only possible \(N\) is \(\ce{1/\Lambda}\).
+The extended Euclidean algorithm and integer arithmetic suffice.
+All data so far have \(O(L)\) bits.
+
+\subsection{Maximizing over all translates}
+It suffices to take \(0\le s_0\le\min(D,z-1)\) in \eqref{pieces}.
+For \(s_0>D\) the sole length \(D\) already occurs at \(s_0=D\).
+We have
+\[
+ \Phi(s_0)=
+ \ce{s_0/\Lambda}
+ +\fl{(D-s_0)/z}\ce{z/\Lambda}
+ +\ce{\res{D-s_0}{z}/\Lambda}.
+\]
+Split the range into \(s_0\le\res{D}{z}\) and
+\(s_0>\res{D}{z}\), ignoring an empty part. Within each part
+the middle term is constant. The arguments of the two other
+ceilings have constant sum, say \(S\). Their rounded sum is
+either \(\ce S\) or \(\ce S+1\). The larger value occurs precisely
+when the total of those rounded sums exceeds \(\ce S\) times
+the number of translates in the part.
+
+Such totals take polynomial bit time. For example,
+\(\ce{t/\Lambda}\) counts integers \(j\) with
+\(0\le j<t/\Lambda\) for \(t\ge0\). Counting pairs \((s_0,j)\)
+between these bounds is fixed-dimensional lattice-point counting
+\cite{Barvinok}, since \(t\) is affine on each part and all
+coefficients are rational. Clearing denominators makes each
+strict comparison an integer inequality. Thus verification is
+polynomial even when there are exponentially many translates.
+Alternatively, all choices of certificate can be recovered and
+tested deterministically by the preceding procedures.
+
+\subsection{Finding a specified run}
+For direct access we must also handle an exponential number of
+rows, levels and columns. We describe each column by a fixed
+number of integer coordinates. Counting the descriptions up to a
+given one locates its rank, and binary search in each coordinate
+locates the description of a given rank.
+
+In the translated construction use a row number. In the
+overlapping construction use the tuple of portion, group and
+position in the three-part list of Section~\ref{sec:overlap},
+using zero for a missing position. Negate decreasing group
+indices to give the desired lexicographic order. The bounds and
+tests on each row tuple are linear.
+
+Index a column by its block, its part, the entering level and
+step where applicable, and the row emitting the singleton or
+the first row of the indicated pair. Again negate decreasing
+indices and fix unused coordinates at zero. The existence tests
+are exactly the three rules of Section~\ref{sec:assembly}.
+We check that each rule has only a bounded number of linear
+cases, with coefficients allowed to depend on the input.
+
+\begin{itemize}
+\item For overlapping blocks the formulas for \(s_i,c_i\) are
+piecewise affine in the indices. The entering level is zero
+at the first occurrence of a row and otherwise is its prescribed
+level in the preceding block. First and last occurrences follow
+from the active interval test.
+\item For translated blocks the endpoints \(l,r'\) use division
+by the fixed input \(z\). The level \(s_i\) starts at \(1\).
+In \eqref{incrementcost} the increases are \(\ce{z/\Lambda}\)
+except possibly the first and last. Each exceptional term is
+a ceiling of a piecewise affine expression, and a sole increase
+is used only once. The other increases contribute a fixed
+input coefficient times a difference of indices. A shared last
+row enters at level \(1\), all others at zero.
+\end{itemize}
+In either construction, selecting the next row of an active
+interval is piecewise affine by the displayed ranges, omitting
+any empty end group. Floors and ceilings use a bounded number
+of unique auxiliary integer variables. For instance,
+\(n'=\fl{a'/b'}\) uses \(n'b'\le a'<(n'+1)b'\), where \(b'>0\)
+is fixed by the input. A lexicographic prefix adds only a
+bounded number of cases. Split at each comparison to make
+cases disjoint. The description now uses a bounded number
+of variables and cases, independent of the input, and bounds
+of \(O(L)\) bits. Barvinok's theorem \cite{Barvinok} applies to
+each case, both for rows and for columns.
+
+For a middle column the partial sum \(X_i\) in a translated
+block is \((i+1)z-kR\). In an overlapping block only the
+\(P_{k,t}\) and \(D_{k,t}\) groups contribute multiples of \(z\).
+Their counts through a row are obtained by clipping the position
+to the indicated ranges. At most two \(B\) rows contribute
+other increments. Thus each table entry is also piecewise affine
+with a bounded number of cases. To sum entries over a prefix
+count one extra integer \(w\) with \(1\le w\le L_{ij}\).
+This gives \(P,Q\) in \eqref{xy}. Computing
+\(\ell=\ce{h/R}\) now gives either endpoint, including detection
+of an empty run. This proves access to a specified run slot
+in polynomial bit time.
+
+\subsection{Finding a tile}
+Order the bands by table rows first and then table columns,
+with their natural run orders within each band.
+The total run length is \(W-dT\) in a row and \(W+dR\)
+in a column by telescoping \eqref{xy}. The cumulative lengths
+through the runs ending at \(x_{i,j+1}\) and \(y_{i+1,j}\)
+are respectively
+\[
+ x_{i,j+1}-d\sum_{t\le j}L_{it},\qquad
+ y_{i+1,j}+d\sum_{t\le i}L_{tj}.
+\]
+Multiply a length by its band height and divide by \(p\) to
+count the tiles. Binary search for the first cumulative count
+reaching the requested rank automatically passes empty runs.
+Euclidean division within that grid gives a lower-left corner
+and orientation. Scale back and undo any axis exchange.
+This proves all the bit bounds in Theorems~\ref{main}
+and~\ref{general}.
+
+\section{Families, limits and verification}\label{families}
+
+For arbitrary coprime \(2\le R<T\), take \(q,z\) from
+\eqref{basic}. Choose integers \(e\ge R+z+1,\ L_0>2R+2T\)
+and put
+\[
+ b=L_0e+1,\qquad a=b+e,\qquad M=a,\qquad C=b,\qquad
+ d=1,\qquad Z=L_0a .
+\]
+Here \(Z\equiv-1\bmod b\) and \(\Lambda=e+1/L_0-R>z\).
+The tile sides are coprime and \(R(Z+1)<p\). Both height
+summands are below \(p\). The inequalities \(R+eT\le a\)
+and \(T+eR\le b\) ensure minimality of the two products,
+and \(2Re<b\). The width from \eqref{wall} exceeds both
+sides since
+\[
+                 W=(q+1)(p-RZ)+zZ-R .
+\]
+The target count is integral by the two residue congruences.
+
+In this family set \(R=qz-1,\ T=qR-z\) with \(q,z\ge2\).
+The parameters have the required gcd and ceiling.
+Theorem~\ref{main} settles both sides of the threshold.
+For \(z>q\ge3\), the earlier bound \(qz\ge R\) alone cannot
+exclude the count. For \(q=z=2^j,\ j\ge1\), take
+\(e=R+z+1,\ L_0=2R+2T+1\). Both walls, both tile lengths,
+the number of blocks and the number of tiles are exponential
+in the total bit length. Indeed each of these quantities lies
+between \(2^j\) and a fixed power of \(2^j\), so \(L=\Theta(j)\).
+
+\pagebreak
+\begin{example}[Spacing below one]\label{ex:second}
+Take \(d=m_0=n_0=1,\ R=3,\ z=2\), and \(e=7\) in both rows
+of the following table.
+\[
+\begin{array}{r|rrrrr|rr|c}
+ n &W&H&a&b&Z&T&q&\Lambda\\\hline
+ 742&11\,224&735&109&102&3\,161&4&2&15/29\\
+ 1\,684&25\,063&1\,461&151&144&6\,191&7&3&21/41
+\end{array}
+\]
+Both spacings lie in \([1/2,2/3)\). Taking \(N=2\) in
+Theorem~\ref{general} gives \mbox{\(q\ge3\)}.
+The first count is impossible, and the second fits by translated
+cuts. The projection of Proposition~\ref{projection} requires
+\(\Lambda\ge2\) on these parameters.
+\end{example}
+
+
+\subsection*{Range of the two constructions}
+For \(\Lambda\ge z\) the sufficient threshold for translated
+cuts is \(1+\ce{(R-1)/z}\), and the necessary one from
+\eqref{path} is \(\ce{R/z}\). They differ by at most one.
+Overlapping blocks cover some of the remaining cases.
+To see a limit of the two methods, take \(R=21,\ T=55\)
+in the family with \(e\ge R+z+1\) above.
+Then \(q=3,\ z=8,\ \mathcal Q=1\), so ordered counts exist.
+These parameters lie outside both constructions here. Translated
+cuts require \(q\ge4\), and the overlapping blocks require
+\(R=qz-1=23\). Yet reflecting the dimensions \((55,21)\)
+gives \((21,8)\), the initial pair of Figure~\ref{fig:descent}
+with the opposite sign. This suggests looking for a reflection
+that acts directly on the geometry of the bands.
+
+The certificate question for unrestricted binary instances
+of Problem 55 remains open.
+
+\subsection*{Verification and contributions}
+A finite check reconstructed every entry of the overlapping
+tables with \(2\le z\le8,\ z\le q\le z+2\), including cells
+off the supports of the columns. It checked all \(21\) resulting
+boards and \(253\) boards from translated cuts by sweeping the
+grids and gaps in vertical slabs. A separate enumeration of
+\(36\,598\) multisets of paths in small dimensions tested the
+array criterion for both signs and checked complementation
+where the margins and dimensions allowed it. These are finite
+checks. The general results and the complexity of indexed
+access rest on the proofs above.
+
+Nazeeh Abdul-Hadi selected the binary problem, directed the
+investigation and specified the verification and release criteria.
+OpenAI Codex developed the arguments, wrote the manuscript and
+software, and conducted the literature search and automated reviews.
+
+\begin{thebibliography}{99}
+\bibitem{Uniform}
+N. Abdul-Hadi, \emph{Uniform waste bounds and short certificates
+for pallet loading}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/869758de7dda0ad4ab777067025ae8e913f2ccb4/problems/14-pallet-loading/pallet.tex}{revision \texttt{869758d}}.
+
+\bibitem{Barnes}
+F.~W. Barnes, \emph{Packing the maximum number of \(m\times n\)
+tiles in a large \(p\times q\) rectangle}, Discrete Math.
+\textbf{26} (1979), 93--100.
+\href{https://doi.org/10.1016/0012-365X(79)90115-8}{doi:10.1016/0012-365X(79)90115-8}.
+
+\bibitem{Barvinok}
+A.~I. Barvinok, \emph{A polynomial time algorithm for counting
+integral points in polyhedra when the dimension is fixed},
+Math. Oper. Res. \textbf{19} (1994), 769--779.
+\href{https://doi.org/10.1287/moor.19.4.769}{doi:10.1287/moor.19.4.769}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 28 December 2026.
+
+\bibitem{MD}
+G.~H.~A. Martins and R.~F. Dell, \emph{Solving the pallet loading
+problem}, European J. Oper. Res. \textbf{184} (2008), 429--440.
+\href{https://doi.org/10.1016/j.ejor.2006.11.012}{doi:10.1016/j.ejor.2006.11.012}.
+
+\bibitem{Reineke}
+M. Reineke, \emph{Wild quantum dilogarithm identities},
+Ann. Repr. Th. \textbf{1} (2024), 385--391.
+\href{https://doi.org/10.5802/art.12}{doi:10.5802/art.12}.
+\end{thebibliography}
+\end{document}

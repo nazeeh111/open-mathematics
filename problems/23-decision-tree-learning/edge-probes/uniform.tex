@@ -1,0 +1,1866 @@
+% No external graphics or shell escape are required.
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage{microtype}
+% All drawings use native PDF paths and typeset labels.
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{RGB}{28,48,66}
+\definecolor{accent}{RGB}{7,88,109}
+\definecolor{warm}{RGB}{149,63,26}
+\definecolor{soft}{RGB}{229,241,244}
+\definecolor{rulegray}{RGB}{139,154,164}
+\tikzset{
+  proof diagram/.style={x=1pt,y=1pt,line cap=round,line join=round,
+    draw=ink, text=ink, line width=.6pt,
+    every node/.style={font=\small,inner sep=1.5pt,outer sep=0pt}},
+  fhead/.style={font=\sffamily\small\bfseries},
+  ftext/.style={font=\sffamily\small},
+  fnote/.style={font=\sffamily\footnotesize},
+  flow/.style={-{Stealth[length=4.6pt,width=4pt]},line width=.8pt},
+  linkline/.style={line width=.7pt,draw=ink},
+  faint/.style={draw=rulegray,line width=.4pt},
+  boxed label/.style={draw=ink,minimum height=31pt,
+    rounded corners=2pt,inner xsep=5pt,inner ysep=4pt,align=center,fill=white},
+  focus/.style={draw=accent,fill=soft,line width=.9pt}}
+\setlength{\intextsep}{15pt plus 3pt minus 2pt}
+\setlength{\textfloatsep}{16pt plus 3pt minus 2pt}
+\renewcommand{\topfraction}{.85}
+\renewcommand{\bottomfraction}{.65}
+\renewcommand{\textfraction}{.12}
+\hypersetup{pdftitle={Subcube partitions and decision trees on uniform inputs},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Average query cost, approximate tree size and adaptive edge probes}}
+\setlength{\textwidth}{33pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\scu}{\operatorname{sc}}
+\newcommand{\parity}{\operatorname{PAR}}
+\newcommand{\aeq}{\operatorname{EQ}_3}
+\newcommand{\AND}{\operatorname{AND}}
+\newcommand{\maj}{\operatorname{Maj}}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\arc}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\ks}{K\"ohler-Schindler and Steif}
+\title[Subcube partitions and uniform decision trees]{Subcube partitions and decision trees\\on uniform inputs}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q17, 68Q32, 05D40}
+\keywords{Subcube partitions, average query complexity, decision trees, composition, proper learning}
+\begin{document}
+\begin{abstract}
+A partition can certify the value of a Boolean function by
+fixing a few bits. How many bits must a decision tree read to
+find the value? We give balanced functions on $12^j$ independent
+fair bits for which the minimum mean number of bits fixed by
+a monochromatic subcube partition is $4^j$, while the minimum
+mean number read by an exact tree is $(9/2)^j$. A tree of
+uniform error $\eps$ needs at least $2^{(1-2\eps)(9/2)^j}$
+leaves. This gives an explicit distributional separation
+of the kind sought by \ks. We settle their question about
+iterating equality on
+three bits with added parity bits, and give a counterexample to
+their general composition conjecture.
+We also study reductions to learning in which one label can
+inspect $q$ edges of a graph on $h$ rows of $h$ vertices.
+Suppose the labels admit small exact trees whenever the
+graph has a clique meeting every row. At fixed error
+$0<\eps<1/2$, this forces polynomial size on all graphs
+precisely when $\limsup q/h^2<1/2$.
+\end{abstract}
+\maketitle
+
+\section{How much does it cost to find a certificate?}
+
+Consider a table indexed by four address bits. The sixteen
+addresses come in eight pairs. The two addresses in each pair
+differ in one bit and point to the same data bit.
+If someone tells us the pair, three address bits verify it.
+Reading the data bit finishes the job. Yet before we know the
+pair, we may start with an address bit that the pair leaves free.
+We will choose the pairing so that this extra cost cannot be
+avoided, even on average. Figure~\ref{fig:address} shows the table.
+
+A \emph{subcube} consists of all inputs agreeing with a list of
+fixed bits. Its codimension is the number fixed.
+A partition for a Boolean function $f$ divides the cube into
+disjoint subcubes, called cells, on each of which $f$ is constant.
+A decision tree reads one input bit at each internal node and
+makes a Boolean prediction at each leaf. Its size is the number
+of leaves. An exact tree gives a partition by its reachable leaves.
+
+Throughout, the input bits are independent and fair unless a
+different law is specified. Write $\scu(f)$ for the minimum,
+over partitions for $f$, of the expected codimension of the
+cell containing the input. Write $a(f)$ for the least expected
+number of queries made by an exact tree. A function is balanced
+if both outputs have probability $1/2$. All logarithms are binary.
+
+\begin{theorem}\label{main}
+There are explicit balanced functions $F_j$ on $12^j$ bits,
+$j\ge1$, such that
+\[
+                 \scu(F_j)=4^j,\qquad a(F_j)=(9/2)^j .
+\]
+There is an exact partition with all its cells of codimension $4^j$,
+and every monochromatic subcube fixes at least $4^j$ bits.
+Every tree $T$ of uniform error $\eps$ satisfies
+\begin{equation}\label{leaves}
+      \log |T| \ \ge\ \E\cost(T')\ \ge\ (1-2\eps)(9/2)^j ,
+\end{equation}
+where $T'$ is obtained by removing repeated reads on a path.
+The lower bound on expected cost also holds for randomized
+trees with error averaged over the input and the private coins.
+\end{theorem}
+
+For example, at level two the partition fixes sixteen bits on
+every input, whereas the optimal exact tree reads $20.25$ on
+average. More generally, put $w=4^j$ and
+$\gamma=\log_4(9/2)>1$. A partition of $2^w$ cells suffices.
+Even with error $1/3$, the number of leaves is at least
+$2^{w^\gamma/3}$. Thus no fixed power of the partition size
+suffices.
+
+\subsection{Context}
+Savick\'y~\cite{savicky} separated exact tree size from
+partition size. Kothari, Racicot-Desloges and Santha~\cite{krs}
+separated randomized query complexity from partition complexity
+using a particular hard distribution. Kothari~\cite{kothari}
+obtained a nearly quadratic separation for worst-case measures.
+In our earlier work~\cite{search},
+a sum modulo two of independent examples separated two objectives
+that penalize size, with logarithmic sizes of the same order.
+A companion manuscript~\cite[Theorems~1.1 and~1.2]{increasing}
+gives an increasing six-bit function with different mean
+costs, and a growing ratio for increasing functions via an
+existence argument. Here the functions are explicit, every
+cell has the same codimension, and both optima are exact
+at every level.
+
+\ks~\cite[Sections~5.2 and~8]{ks} asked for a diverging ratio
+of the two average costs under product measures. Their suggested
+example iterates a function testing equality of three bits, with
+additional parity bits. We prove that their example works and
+show why a more general composition conjecture in the same
+paper fails. Theorem~\ref{main} uses a different function. It
+gives an exact minimum on both sides and controls the error of
+approximate trees as well.
+
+\subsection{Two applications}
+Section~\ref{composition} gives a criterion for multiplicativity
+of the exact mean cost when a parity is added to the inner
+function. This answers Conjecture~8.1 of~\cite{ks} negatively
+and the specific equality case of Question~8.1 positively.
+
+Sections~\ref{graphs}--\ref{middle} study a restriction on
+a reduction to learning decision trees. Here the graph is a
+parameter. Given a Boolean input $x$, a rule reads at most $q$
+edge indicators of the graph to compute a label. The quantity
+$q$ counts probes in this one computation. The learner can
+request labels on as many inputs as its time permits, choosing
+each input after the previous replies.
+
+On a grid with $h$ vertices per row, a pair of rows has $N=h^2$
+possible edges. Assume that whenever the graph has a clique
+meeting every row, its labels have a small exact decision tree
+on $x$. Can the labels on another graph require a much larger
+tree at fixed positive error? For adaptive edge choices we show
+a transition at one half. Below this fraction by a fixed amount,
+polynomial size always suffices. At one half itself, we can
+make the tree size on the empty graph larger than every
+fixed polynomial in the size bound on yes graphs and the
+number of possible edges. The key is to compare a proposed
+list of cells without finding all the cells. We also locate
+the transition for recovering one missing value by asking
+only for other values.
+
+\section{A table with eight data bits}\label{address}
+
+Let $B$ have address $x\in\{0,1\}^4$ and data bits
+$d_1,\ldots,d_8$. Each row of the following list gives two
+edges of the address cube. A star is a free bit.
+\begin{equation}\label{matching}
+\begin{array}{r@{\ :\ }l@{\qquad\qquad}r@{\ :\ }l}
+ 1&*000&2&*111\\
+ 3&01*0&4&10*1\\
+ 5&001*&6&110*\\
+ 7&0*01&8&1*10
+\end{array}
+\end{equation}
+Every address occurs exactly once. On edge $i$ output $d_i$.
+The two edges parallel to any one coordinate have complementary
+values on all three fixed coordinates.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[proof diagram]
+  \node[ftext] at (45,48) {Last two bits};
+  \node[ftext,rotate=90] at (-61,-45) {First two bits};
+  \foreach \i/\s in {0/00,1/01,2/11,3/10}{
+    \node at (30*\i,25) {$\s$};
+    \node at (-31,-27*\i) {$\s$};
+  }
+  \fill[soft] (-15,13.5) rectangle (45,-40.5);
+  \foreach \i in {0,...,4}{
+    \draw[faint] (-15+30*\i,13.5)--(-15+30*\i,-94.5);
+    \draw[faint] (-15,13.5-27*\i)--(105,13.5-27*\i);
+  }
+  \foreach \x/\y/\d in {0/0/1,1/0/7,2/0/5,3/0/5,
+    0/1/3,1/1/7,2/1/2,3/1/3,
+    0/2/6,1/2/6,2/2/2,3/2/8,
+    0/3/1,1/3/4,2/3/4,3/3/8}{
+    \node at (30*\x,-27*\y) {$d_{\d}$};
+  }
+  \draw[accent,line width=1.1pt,rounded corners=1pt]
+    (-15,13.5) rectangle (45,-40.5);
+  \draw[accent,line width=1.2pt] (21,8) -- (21,-35);
+  \node[fhead,anchor=west] at (129,26) {After two reads};
+  \node[anchor=west] at (129,6) {$x_1=x_3=0$};
+  \node[ftext,anchor=west] at (129,-16) {Read $x_4$ next.};
+  \node[anchor=west] at (129,-38) {$x_4=1\ \Longrightarrow\ d_7$};
+  \node[anchor=west] at (129,-60) {$x_4=0\ \Longrightarrow\ d_1$ or $d_3$};
+  \node[ftext,anchor=west] at (129,-82) {Only the latter needs $x_2$.};
+\end{tikzpicture}
+\caption{The address table for $B$. Consecutive headers differ in
+one bit. In the outlined face, both entries in the second
+column point to the same bit. The other column still requires
+one address query.}
+\label{fig:address}
+\end{figure}
+
+Every two-dimensional face contains exactly one whole edge of
+the matching. Two disjoint edges in the same face would have to
+be parallel, and the complement property rules this out.
+Each of the eight edges belongs to three such faces, giving
+$24$ incidences for $24$ faces.
+
+Fix an edge and its data bit. These four pins give a cell for
+$B$, and the resulting $16$ cells form a partition.
+To compute $B$, read any two address bits. In the resulting
+face read the bit that is fixed on its unique whole edge.
+With probability $1/2$ that edge is selected, and otherwise
+one more address bit finds the edge. In both cases read the
+selected data bit. The mean cost is $2+1+1/2+1=9/2$.
+
+\subsection{Charging for an early stop}
+For a decision tree $T$ let $d$ be the number of probes and
+let $b$ be the absolute bias of the correct answer at the
+leaf reached. Explicitly, if the conditional probability of
+answer one is $p$, then $b=|2p-1|$. A perfect prediction gives
+$b=1$ and an even split gives $b=0$. A tree labeled by the
+more likely answer on each leaf has error $(1-\E b)/2$.
+
+For a balanced function $f$, define
+\[
+   L(f)=\min_{T:\,\E b>0}\frac{\E d}{\E b}.
+\]
+The bias is always for $f$. Removing repeated reads does not
+change the bias and cannot increase cost, so a finite minimum
+exists. An exact tree shows $L(f)\le a(f)$. Equivalently
+$L(f)$ is the largest $c$ for which every tree satisfies
+$\E d\ge c\,\E b$. This inequality includes trees with zero
+bias and extends by averaging to private coins when the
+transcript includes those coins. We use this uniform version
+of the linear cost per unit bias from~\cite{bbgm}.
+
+\begin{lemma}\label{gate}
+Every monochromatic subcube for $B$ has codimension at least
+four. Moreover $L(B)=a(B)=9/2$.
+\end{lemma}
+\begin{proof}
+On a path of $d$ distinct reads, let $r$ be the number of
+address bits read. Each queried data bit accounts for at most
+two of the $2^{4-r}$ remaining addresses. An unqueried data
+bit has conditional mean $1/2$ even after the address is fixed.
+Consequently
+\[
+                        b\le(d-r)2^{r-3}.
+\]
+The table gives upper bounds, with a refinement at four reads.
+\begin{center}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\hline
+\noalign{\smallskip}
+Number of reads $d$ & $1$ & $2$ & $3$ & $4$ outside a listed cell\\
+Upper bound on $b$ & $1/8$ & $1/4$ & $1/2$ & $3/4$\\
+\noalign{\smallskip}\hline
+\end{tabular}
+\end{center}
+For $d=4,r=2$, only one whole edge lies in the remaining face.
+Two data bits account for at most three addresses there.
+For $d=4,r=3$, one queried data bit can cover both addresses
+only when we have read precisely the four bits of the cell
+specified by~\eqref{matching}. Otherwise it covers at most
+one. These bounds also apply to any prescribed set of pins,
+proving the codimension assertion.
+
+The quantity $d-4b$ is at least one on every path of length
+at least two except when the four reads specify the listed
+cell, when it is zero. For $d\ge5$ this uses only $b\le1$.
+One read gives at least $1/2$.
+
+Suppose the tree makes a first query. Condition on its answer.
+If there is a second query, with probability at least $1/2$
+one of the first two reads lies outside the four bits of the
+true cell. Indeed, after one address answer, the free direction
+of the edge is still uniform over all four directions, by
+complementarity. Thus two address probes include the free
+direction with probability $1/2$. If a data bit is among the
+two reads, its edge has probability at most $1/4$ of being
+selected. A first data answer tells us nothing about the
+address. Two distinct data bits cannot both belong to the cell.
+
+In particular, conditioned on either first answer we have
+$\E(d-4b)\ge1/2$, including the case of stopping immediately.
+As $\E b\le1$, this proves $\E d\ge(9/2)\E b$.
+A tree with no queries has zero bias. The algorithm above
+supplies the matching upper bound.
+\end{proof}
+
+\section{Keeping the cost under composition}\label{simulation}
+
+For $f$ on $n$ bits and $g$ on $m$ bits, $f\circ g$ evaluates
+$g$ on each of $n$ disjoint blocks of $m$ bits, then applies $f$
+to the results. Write $f^{\circ j}$ for the $j$-fold iterate.
+A tree for the composition may switch between the blocks at
+any time.
+
+\begin{lemma}\label{product}
+If $g$ is balanced, then for every $f$,
+\[
+               a(f)L(g)\le a(f\circ g)\le a(f)a(g).
+\]
+If $f$ is also balanced, then $L(f\circ g)\ge L(f)L(g)$.
+\end{lemma}
+
+The key fact is the online simulation theorem of Ben-David,
+Blais, G\"o\"os and Maystre~\cite[Theorem~11]{bbgm}. For two
+distributions on a block, the simulator needs to know which
+distribution to use only with probability equal to the total
+variation distance between the two transcript laws.
+We give the uniform specialization to keep track of the
+constant and of interleaved queries. Appendix~\ref{rational}
+gives a second proof of the cost bound using a table of
+rational numbers.
+
+\begin{proof}
+The upper bound follows by running an optimal tree for $f$
+and computing each requested bit with an optimal tree for $g$.
+A new block is independent of the earlier answers.
+
+For the lower bound, take a tree for the composition.
+Our simulator receives fair independent bits $z_1,\ldots,z_n$.
+It supplies the tree with answers distributed as independent
+uniform blocks conditioned on the $i$th block having output
+$z_i$ under $g$. It reads $z_i$ only if necessary.
+
+Consider a particular block. At a local history $v$, let
+$p_b(v)$ be the probability of satisfying its queried bit
+values in a uniform block conditioned on output $b$.
+Put $m(v)=\min\{p_0(v),p_1(v)\}$. Both initial probabilities
+are one. For either true bit $b$ the simulator maintains total
+mass $p_b(v)$ at this history and mass $m(v)$ with the true bit
+still unread.
+
+When a new query splits $v$ into $v_0,v_1$, put
+$m_j=m(v_j)$. Since $m_0+m_1\le m(v)$, we can proceed
+as follows.
+\begin{enumerate}
+\item If the true bit is unread, move directly to $v_j$
+with probability $m_j/m(v)$ for each $j$. If neither direct
+move is taken, read the bit.
+\item For all the mass where the bit $b$ is now known, including
+mass where it was read earlier, choose child $j$ with probability
+proportional to $p_b(v_j)-m_j$.
+\end{enumerate}
+A rule on zero mass may be arbitrary. The second step splits
+mass $p_b(v)-m_0-m_1$, which is the sum of the indicated
+weights. This proves the invariant. Figure~\ref{fig:common}
+gives a numerical example.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[proof diagram]
+  \node[fhead] at (0,40) {Output};
+  \node[fhead] at (86,40) {Left child};
+  \node[fhead] at (216,40) {Right child};
+  \node[fhead] at (302,40) {Total};
+  \foreach \y/\b/\l/\r in {14/0/3/1,-16/1/1/3}{
+    \node at (0,\y) {$\b$};
+    \foreach \x/\n in {35/\l,165/\r}{
+      \fill[soft] (\x,\y-10) rectangle (\x+34,\y+10);
+      \draw[ink] (\x,\y-10) rectangle (\x+34*\n,\y+10);
+      \node[fhead,text=accent] at (\x+17,\y) {1};
+    }
+    \node at (302,\y) {$4$};
+  }
+  \draw[ink] (69,4)--(69,24);
+  \draw[ink] (199,-26)--(199,-6);
+  \node at (103,14) {$+2$};
+  \node at (233,-16) {$+2$};
+  \node[ftext,anchor=west] at (2,-47) {In each row, two units pass without reading the output.};
+\end{tikzpicture}
+\caption{Four equally likely inputs per output. The two child
+counts are $(3,1)$ and $(1,3)$. In each child one unit of
+mass is common to both outputs. The simulator reads the output
+on the other half of the mass.}
+\label{fig:common}
+\end{figure}
+
+To see that the construction permits interleaving, fix a global
+path and the vector $z$. The probability of following that
+path is the product of the local $p_{z_i}(v_i)$.
+If we also require $z_i$ to be unread, replace just its factor
+by $m(v_i)$. Indeed, along the specified path the local queries
+are fixed and each block uses independent coins. Averaging
+over $z$, the conditional probability at a terminal path of
+having read $z_i$ is
+\[
+ 1-\frac{2m(v_i)}{p_0(v_i)+p_1(v_i)}
+   =\frac{|p_0(v_i)-p_1(v_i)|}{p_0(v_i)+p_1(v_i)} .
+\]
+This is exactly the absolute conditional bias of the $i$th
+block's output in the original computation.
+
+Now fix the actual inputs to all other blocks. The original
+tree induces a query tree on block $i$. Its expected number of
+reads there is at least $L(g)$ times the expected absolute
+bias just computed. Indeed the inputs to block $i$ that follow
+a particular path are exactly those satisfying its local
+history. Average over the fixed inputs and sum over $i$.
+The expected cost of the original tree is at least $L(g)$
+times that of the simulator.
+
+If the original tree is exact, the simulator is correct with
+probability one for every $z$. Almost every fixing of its coins is
+therefore exact on the finite cube, proving the bound for $a$.
+For a general tree use a majority label on each leaf.
+The simulator has the same correlation with $f(z)$ as the tree
+has with $(f\circ g)(x)$, namely its mean absolute bias.
+Condition on the simulator's coins and use the inequality
+defining $L(f)$, since any labeling has correlation at most
+the mean absolute bias. This proves the last assertion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Take $F_j=B^{\circ j}$. The outputs remain balanced.
+Lemmas~\ref{gate} and~\ref{product} give
+\[
+          (9/2)^j\le L(F_j)\le a(F_j)\le(9/2)^j .
+\]
+To compose the partitions, choose an outer cell. For each of
+its four fixed bits choose an inner cell giving that value,
+leaving all other blocks free. Each input selects a unique
+cell at each step, so the resulting partition has codimension
+$4^j$ throughout.
+
+Conversely a subcube restricts each block separately.
+The set of possible block outputs is therefore a subcube too.
+If the full function is constant, at least four block outputs
+are fixed by Lemma~\ref{gate}. By induction, each such block
+requires at least $4^{j-1}$ pins. This proves the exact claim
+about $\scu$.
+
+Finally remove repeated reads. A leaf of depth $d$ then has
+probability $2^{-d}$. The mean depth is the entropy of the leaf
+distribution, at most $\log |T|$. Correlation with the given
+labels is $1-2\eps$. The inequality for $L(F_j)$ finishes
+the proof, with the cost bound extending to random coins by
+averaging.
+\end{proof}
+
+\section{When does adding parity give exact multiplication?}
+\label{composition}
+
+Write $g_k=g\oplus\parity_k$, where the $k$ new bits are
+disjoint from the inputs to $g$ and $\oplus$ means addition
+modulo two. For $k\ge1$, $g_k$ is balanced and
+\[
+                       a(g_k)=a(g)+k .
+\]
+Every exact path reads the new bits. Fixing them gives the
+lower bound on the remaining cost, and the upper bound follows
+by computing both functions.
+
+Conjecture~8.1 of~\cite{ks} asks if
+\begin{equation}\label{conjecture}
+                   a(f\circ g_k)=a(f)(a(g)+k)
+\end{equation}
+holds for all $f,g$ once $k$ is sufficiently large in terms of
+their input lengths. A tree can sometimes save work by first
+checking which of two blocks is cheaper to finish. The parity
+bits can hide the block's answer while leaving this information
+available.
+
+\begin{theorem}\label{counter}
+Let $g(s,t,y)=s\land t\land\parity_3(y)$, on five bits.
+For every $k\ge1$, with $c=k+9/4$,
+\[
+      a(\AND_2\circ g_k)\le \tfrac32c-\tfrac1{16},
+      \qquad
+      a(g_k\circ g_k)\le c^2-\tfrac1{16}.
+\]
+In particular~\eqref{conjecture} fails, and some functions fail
+the iteration property of Question~8.1 of~\cite{ks} already at
+the second iterate.
+\end{theorem}
+
+\begin{proof}
+The cost of a conjunction of $r$ fair bits and a parity on
+$u$ other bits is denoted by $C(r,u)$. We have $C(0,u)=u$ and
+$C(r,1)=2-2^{-r}$, the cost of a conjunction of $r+1$ bits.
+For $r\ge1,u\ge2$ the two possible first reads give
+\[
+ C(r,u)=1+\min\{ C(r-1,u)/2,\ C(r,u-1)\}.
+\]
+Either polarity of the remaining parity has the same cost,
+by flipping one fair input. This gives $C(1,2)=2$,
+$C(1,3)=5/2$, $C(2,2)=2$ and $C(2,3)=9/4$.
+Thus $a(g_k)=c$.
+
+Call the two input blocks $A$ and $B$. First read $s$ in $A$.
+If it is zero, finish $A$ first. If it is one, evaluate $B$
+first. In either case evaluate the other block only if the
+first answer is one. This happens with probability $1/2$
+even after the initial probe, since the extra parity is fair.
+The conditional mean costs after the first probe are,
+respectively,
+\[
+        k+\tfrac12 c,\qquad c+\tfrac12(k+5/2).
+\]
+Since $s$ is fair, their mean plus one is $3c/2-1/16$.
+This is strictly less than $a(\AND_2)c$.
+
+For the second iterate, use this procedure on the two
+blocks supplying the outer $s,t$. Evaluate the three blocks
+of the outer $\parity_3$ only if both answers are one, an
+event of probability $1/4$. The $k$ outer parity blocks are
+always evaluated. The cost is at most
+\[
+       \tfrac32c-\tfrac1{16}+\tfrac34c+kc=c^2-\tfrac1{16}.
+       \qedhere
+\]
+\end{proof}
+
+\subsection{An exact criterion}
+
+A partial tree on the inputs of $g$ may stop at any time.
+Say it \emph{determines} $g$ if the reached leaf is monochromatic
+for $g$. This is an event depending on the input, regardless of
+what the leaf predicts.
+
+\begin{theorem}\label{criterion}
+For a fixed $g$, the following conditions are equivalent.
+\begin{enumerate}
+\item Every partial tree of mean cost $d$ that determines $g$
+with probability $p$ satisfies $d\ge a(g)p$.
+\item For all sufficiently large $k$, $L(g_k)=a(g_k)$.
+\item For all sufficiently large $k$, equality~\eqref{conjecture}
+holds for every outer function $f$.
+\item For each fixed $n\ge1$, equality~\eqref{conjecture} holds
+for $f=\AND_n$ for all sufficiently large $k$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Write $a=a(g)$. Suppose the first condition holds. There are
+finitely many restrictions of $g$. Take $k\ge1$ so large that
+$(k+a)b\le k$ for the absolute bias $b$ of every nonconstant
+restriction. For any tree on $g_k$, the bias is zero if a
+parity bit is still free. When all are fixed and $g$ is still
+undetermined, the $k$ parity queries pay for $(k+a)b$. When
+$g$ is determined, the most still owed after paying with the
+parity queries is $a$. Condition on all parity inputs and apply
+the first condition to the induced partial tree on $g$.
+The mean cost of its queries pays at least $a$ times the
+probability of determination. Averaging proves the second
+condition. Lemma~\ref{product} gives the third, which implies
+the fourth.
+
+If the first condition fails, take a partial tree with $d<ap$.
+Suppose $g$ has $m$ inputs. For a conjunction of $n$ blocks
+start with the partial tree in block one, leaving its parity
+bits untouched. On determination, finish that block first and
+otherwise put it last. Test blocks in this order until finding
+a zero or exhausting the list. Given the initial transcript,
+all block outputs are independent fair bits. Thus the number
+of parity bits read in expectation is the same as in the
+ordinary sequential evaluation. The expected number of
+completed blocks is $a(\AND_n)=2-2^{1-n}$.
+
+Each completed block other than block one costs $a$ on its
+original inputs in expectation. On determination we save the
+ordinary $a$ in block one. On failure we need finish it only
+with probability $2^{1-n}$, at extra cost at most $m$ on its
+original inputs. Thus the excess over the product in
+\eqref{conjecture} is at most
+\[
+                       d-ap+(1-p)2^{1-n}m .
+\]
+Fix $n$ large enough that this is negative. The fourth condition
+fails for every $k\ge1$.
+\end{proof}
+
+\subsection{Three equal bits}
+Let $\aeq$ be one on $000,111$ and zero elsewhere. Its exact
+mean cost is $5/2$. Two queries are necessary, and exactly
+when the two replies agree a third query is necessary.
+The two possible values of the second answer are equally
+likely even when its position depends on the first answer.
+
+\begin{corollary}\label{eq}
+Let $E_k=\aeq\oplus\parity_k$. For every $k\ge3$ and $j\ge1$,
+\[
+    a(E_k^{\circ j})=(k+5/2)^j,\qquad
+    \scu(E_k^{\circ j})\le (k+9/4)^j.
+\]
+Thus the particular example asked about in Question~8.1
+of~\cite{ks} works for all $k\ge3$.
+\end{corollary}
+\begin{proof}
+Remove repeated requests from a partial tree on the three
+bits and stop as soon as the value is determined. This keeps
+the probability of determination and can only reduce cost.
+Let $p_2,p_3$ be the probabilities of determination after
+two and three probes respectively. Conditional on making a second probe,
+the chance of disagreement is $1/2$. Thus the second probe is
+made with probability $2p_2$. Only the other half can
+continue, so $p_3\le p_2$. The mean cost is at least
+$4p_2+p_3\ge(5/2)(p_2+p_3)$.
+This verifies the first condition of Theorem~\ref{criterion}.
+
+The largest bias on a nonconstant restriction of $\aeq$
+is $1/2$, so the proof of the criterion applies for $k\ge3$.
+Now iterate Lemma~\ref{product}. For the partition, use the
+two positive singletons and the three negative edges
+$10*$, $*10$, $0*1$ as in~\cite{ks}. The mean codimension
+is $9/4$. Pin all the parity bits as well. The event that an outer cell fixes a particular block is
+independent of the bit produced by that block. Indeed, flipping
+only that bit either stays in a cell leaving it free or changes
+from one cell fixing it to another that also fixes it.
+Thus the expected sum of the inner costs over outer pins
+is the product of the two mean costs at each iteration.
+\end{proof}
+
+Theorem~\ref{criterion} concerns every outer function. It gives
+a sufficient condition for exact iteration with the same function
+at each level. We do not claim a classification for that
+narrower requirement.
+
+\section{A threshold for graph queries}\label{graphs}
+
+Consider a graph $G$ with vertex set $[h]\times[h]$, $h\ge2$,
+where $[h]=\{1,\ldots,h\}$. Edges join distinct rows. A solution
+is a clique consisting of one vertex in every row.
+Call a graph with a solution a yes graph. Between any two
+specified rows there are $N=h^2$ possible edges.
+
+A single rule computes a Boolean label $f_G(x)$. For each fixed
+binary input $x$ the rule has access to $G$ only by reading
+individual edge indicators. It may choose the next edge using
+$x$ and the previous replies. We bound the number of such
+\emph{graph probes} by $q$ on every run. A tree for $f_G$ reads bits of $x$, with $G$ fixed.
+
+\begin{theorem}\label{graph}
+Fix $0<\delta<1/2$.
+\begin{enumerate}
+\item Suppose $q\le(1/2-\delta)N$ and all yes graphs have exact
+trees of size at most $s$ and depth at most $D$. For every $G$,
+every input law and every odd $r\ge1$, there is a tree of
+size at most $s^r$ and depth at most $rD$ with error at most
+$\exp(-2\delta^2r)$ under that law.
+\item For infinitely many $h$ there are rules with
+$q\le(1/2+\delta)N$ giving balanced targets on every graph.
+On every yes graph the depth is $O_\delta(N)$, but every
+tree on the empty graph of uniform error at most $1/3$ has
+\[
+                  \log |T|=\Omega_\delta(N^\gamma),
+                  \qquad \gamma=\log_4(9/2)>1 .
+\]
+\item Under the same probe allowance as in part~\textup{(2)},
+other balanced examples have exact trees with $O_\delta(N)$
+\emph{leaves} on yes graphs. On the empty graph, uniform
+error $1/3$ requires $2^{\Omega_\delta(N)}$ leaves.
+\end{enumerate}
+In parts~\textup{(2)} and~\textup{(3)} the number of input bits
+and the time to answer one label are polynomial in $N$ for
+fixed $\delta$.
+\end{theorem}
+
+The two examples measure different costs. In part~(2) the
+logarithm of the required size grows faster than the depth
+on yes graphs. In part~(3) even a linear leaf budget on yes
+graphs allows an exponential gap. Theorem~\ref{sharp} treats
+fractions tending to one half. It still gives a
+superpolynomial gap there.
+
+\subsection{Why look at this model?}
+Blanc, Lange, Qiao and Tan~\cite[Open Problem~1]{blqt}
+ask for an algorithm that learns an unknown Boolean function
+on $n$ bits with an exact tree of at most $s$ leaves. It may
+ask the value on any input, adaptively. It must return a
+decision tree of uniform error at most $\eps$, with success
+probability at least $2/3$, in time polynomial in $n,s,1/\eps$.
+The output may have more than $s$ leaves.
+
+Wang~\cite[Theorem~1.1 and Appendix~B]{wang} gives a conditional
+negative answer using a graph to simulate the replies.
+His reduction extracts a clique from a sufficiently accurate
+returned tree. To use this method at fixed positive error, one
+would like a large gap between the sizes needed on graphs with
+and without solutions. Our theorem concerns a necessary size
+comparison in this approach. Part~(2) separates the empty graph
+from yes graphs. Its examples are easy to recognize, and it
+supplies no extraction algorithm for general graphs.
+
+When the $q$ edge locations are chosen before receiving any
+graph replies, the first conclusion has a stronger version.
+The error bound can be replaced by $(q/N)^r$ at depth
+$(2r-1)D$ and size $s^{2r-1}$ by comparing pairs of insertions
+\cite[Theorem~5.1]{missing}. Thus in that model every fixed
+fraction below one allows polynomial size at fixed positive
+error. The rule constructed here uses the ability to change
+the locations.
+
+\begin{proof}[Proof of Theorem~\ref{graph}(1)]
+Fix $G$ and the input law. Make $r$ separate copies of $G$.
+In each copy insert a clique by choosing a uniform vertex
+independently in each row, with independent choices between
+copies. On a fixed $x$ consider the graph probes on $G$ itself.
+Each particular edge has probability $1/N$ of belonging to
+the inserted clique. Unless a probed edge is added, induction
+on the probes gives exactly the same path and reply. Thus the
+probability of a changed reply is at most $q/N$.
+
+The $r$ changes are independent for this $x$. Hoeffding's
+inequality~\cite{hoeffding} gives the stated bound for a
+majority error. Average over $x$ to fix the insertions.
+The choices may depend on the law. Run the exact trees for the
+resulting yes graphs in sequence and take the majority of their
+outputs. Substituting the next tree at each leaf multiplies the
+size bounds and adds the depths.
+\end{proof}
+
+\section{A missing value and a scan of alternating positions}
+\label{scan}
+
+Consider the following simpler question. We may ask for a
+Boolean function on any nonzero string of length $N$, and
+want its value at the all-zero string. Identify a string with
+the set $Y\subseteq[N]$ of its ones. The function is unknown,
+but it has a tree of depth at most $q$.
+The tree computing a value and the procedure recovering a
+missing value can both choose their questions adaptively.
+We call a query of the second kind a \emph{request}.
+
+At depth $q=N$ the answer can be changed without affecting any
+available value. At depth $q<N$, querying all other points on
+a $(q+1)$-dimensional face through zero suffices. Every nonempty
+leaf on that face has an even number of inputs, since at least
+one free bit remains unqueried. Hence the sum modulo two of
+all the labels there is zero.
+
+\begin{theorem}\label{erased}
+Fix $0<\eps<1/2$ and $0<\delta<1/2$. Let $R(N,q)$ be the least
+worst-case number of requests that suffices for randomized
+recovery with error at most $\eps$ on every tree of depth at
+most $q<N$.
+\begin{enumerate}
+\item For $q\le(1/2-\delta)N$, $R(N,q)=O_{\delta,\eps}(1)$.
+\item For $q\ge(1/2+\delta)N$, $R(N,q)=2^{\Theta_{\delta,\eps}(N)}$.
+\item For $q\ge N/3$,
+\[
+          R(N,q)=\Omega_\eps\left(
+            \frac{N}{\sqrt N+\max\{N-2q,0\}}\right).
+\]
+In particular $q=\floor{N/2}$ requires $\Omega_\eps(\sqrt N)$
+requests.
+\item For $q\le N/2$ even deterministic exact recovery on
+the cube needs at most $2N-1$ requests. The grid version
+has a polynomial bound for every $h$ (Proposition~\ref{weights}).
+\end{enumerate}
+\end{theorem}
+
+The first three bounds, with $N=h^2$, hold when the unknown
+rule has $q$ graph probes on a fixed $x$ and we want its value
+on the empty graph given access to its values on yes graphs.
+For the first bound use the random insertions in the previous
+proof on this $x$. For the lower bounds use only the edge bits
+between the first two rows. Every request on a yes graph then
+specifies a nonempty set.
+For completeness, the exponential upper bound for a grid
+also holds without an arithmetic restriction on $h$. Two rules
+of depth $q<N$ that disagree at the empty graph must disagree
+at a yes graph. Indeed, their difference modulo two is a
+polynomial of degree at most $q$ in the absence bits, by summing
+the accepting path indicators and removing repeated powers.
+If it vanishes on all sets of at most $q$ missing edges, all
+coefficients vanish by induction on monomial size. Each of
+these graphs has a solution by the union bound on a uniform
+row choice.
+
+Fix a yes graph of disagreement and one of its cliques.
+The two paths there prescribe at most $2q$ edge bits in all.
+For each prescribed clique in turn, complete the remaining
+edges by independent fair bits. For every consistent pattern
+on at most $2q$ edges, each trial matches with probability
+at least $2^{-2q}$. There are at most $(1+2h^4)^{2q}$ patterns.
+By a union bound some $O(2^{2q}(1+q\log h))$ trials cover them
+all for a given clique. Use this many for each of the $h^h$
+cliques. These $2^{O(N)}$ requests distinguish every pair
+with different values at the empty graph. The request model
+allows unlimited computation to find a covering list and
+enumerate consistent rules.
+
+\subsection{Two possible starting bits}
+
+A random singleton misses the path at zero with probability
+at least $1-q/N$. Independent repetitions and majority give
+part~(1) of Theorem~\ref{erased}. This is the local majority
+rule for low sensitivity, as in~\cite[Section~5.1]{smooth}.
+
+For the lower bound, color position $i$ by its parity
+$i\bmod 2$. Start with a bit $b$ and visit the positions in
+order. If the current bit equals the color, skip the position.
+Otherwise read whether $i\in Y$. On a one change the current
+bit to the color. Return the final bit.
+The operation amounts to assigning each selected position
+its own color, with the last assignment winning. A skipped
+assignment would make no change.
+
+\begin{lemma}\label{walk}
+On the empty input this scan returns $b$. On a nonempty input
+it returns the color of the last one. It reads at most
+$\ceil{(N+|Y|)/2}$ positions.
+\end{lemma}
+\begin{proof}
+The description gives both values. Every read returning zero
+is followed by a skip unless the read is last in the string.
+If there are $u$ reads there are therefore at least
+$u-|Y|-1$ skips. Thus $2u\le N+|Y|+1$.
+\end{proof}
+
+For an integer $p$ with $0\le p<N$, cap the scan at
+$t=\ceil{(N+p)/2}$ reads. Return zero if another read is needed.
+Call this function $H_b$. The two starting bits give different
+answers at zero, but give the same answer on every $Y$ with
+$1\le|Y|\le p$. Figure~\ref{fig:scan} shows how this agreement
+can end.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[proof diagram]
+  \node[fhead,anchor=east] at (-23,28) {Input};
+  \node[fhead] at (241,28) {Output};
+  \foreach \i/\v in {1/1,2/1,3/1,4/0,5/0,6/0,7/0,8/0}{
+    \node[fhead] at (27*\i-27,28) {\v};
+    \node[fnote] at (27*\i-27,9) {$x_{\i}$};
+  }
+  \draw[faint] (-94,-1)--(269,-1);
+  \foreach \y/\b in {-19/0,-53/1}{
+    \node[ftext,anchor=east] at (-23,\y) {Start at $\b$};
+  }
+  \foreach \row/\i/\a in {0/1/1,0/2/0,0/3/1,0/4/1,0/6/1,
+      1/2/0,1/3/1,1/4/1,1/6/1,1/8/1}{
+    \node[draw=accent,fill=soft,minimum size=19pt,rounded corners=2pt]
+      at (27*\i-27,-19-34*\row) {$\a$};
+  }
+  \foreach \row/\i in {0/5,0/7,1/1,1/5,1/7}{
+    \node at (27*\i-27,-19-34*\row) {--};
+  }
+  \node[text=warm,fhead] at (189,-19) {$\times$};
+  \node[text=warm,fhead] at (241,-19) {$0$ (cap)};
+  \node[fhead] at (241,-53) {$1$};
+\end{tikzpicture}
+\caption{A scan with $N=8$, $p=2$ and five reads available.
+A box shows the bit held after a read. A dash means skip.
+The scans agree after position two, but only the lower scan
+can afford the last read.}\label{fig:scan}
+\end{figure}
+
+\subsection{Hiding the large inputs}
+
+For any set $S$ of $g$ positions put
+\begin{equation}\label{switch}
+ U_S(Y)=
+ \begin{cases}
+    H_0(Y) & \text{if }S\cap Y\ne\varnothing,\\
+    H_1(Y) & \text{if }S\cap Y=\varnothing.
+ \end{cases}
+\end{equation}
+This takes at most $g+t$ probes. All alternatives $U_S$ give
+one at zero, where $H_0$ gives zero. To distinguish $U_S$ from
+$H_0$ anywhere else, a request must contain more than $p$
+positions and miss $S$.
+
+\begin{proof}[Proof of Theorem~\ref{erased}(2)]
+Choose $g=p=\floor{\delta N/4}$. For sufficiently large $N$,
+$g+t\le q$. Choose $S$ uniformly among $g$-sets, independently
+of the recovery procedure. A fixed nonempty $Y$ distinguishes
+the two functions with probability at most
+\[
+                (1-p/N)^g\le\exp(-gp/N).
+\]
+Fix the procedure's coins and follow its run on the single
+function $H_0$. Until the first different answer, the requests
+on $U_S$ agree with those on this run. Thus with $u$ requests
+the probability of a different transcript is at most
+$u\exp(-gp/N)$. Average over the coins. Since the answers at
+zero differ, success with error at most $\eps$ on each function
+requires different transcripts with probability at least
+$1-2\eps$. This gives the exponential lower bound.
+\end{proof}
+
+\subsection{Near one half}
+
+At the midpoint we can still recover the bit exactly with a
+linear number of requests. The lower bound will use a scan
+that can change direction.
+
+\begin{proof}[Proof of Theorem~\ref{erased}(4)]
+Ask for all $N$ singleton values. Only coordinates read on
+the path at zero can give a value different from the missing
+bit $b$. If one bit occurs more often, that bit is $b$.
+
+A tie requires $q=N/2$ and every probe on the zero path
+must be a distinct coordinate whose singleton gives $1-b$.
+Let $v$ be the last such coordinate. For any singleton
+$\{a\}$ giving $b$, the pair $\{v,a\}$ gives $1-b$.
+Indeed, it takes the zero path up to the final probe and
+then follows $\{v\}$ to its leaf.
+
+While both values remain, choose two singletons of different
+values and ask for their pair. Eliminate the singleton whose
+value differs from the answer. The singleton $\{v\}$ survives
+every comparison. Thus when only one value remains, return
+the other bit. There were at most $N-1$ pair requests.
+\end{proof}
+
+\begin{proposition}\label{weights}
+For $q\le N/2$ and every grid dimension $h$, the value at
+the empty graph can be recovered exactly using at most
+$2\binom h2N+1$ requests on yes graphs and polynomial time
+in $h$. For prime power $h$ there is a list giving at most
+$2N-1$ requests.
+\end{proposition}
+
+\begin{proof}
+Let $m=\binom h2 N$ be the number of possible edges.
+Fix a list of cliques and positive weights of total one such
+that each edge has weight $1/N$ among the cliques containing
+it. We can take a list of length $l\le m+1$.
+Indeed, uniform weights on all $h^h$ row choices work. If
+more than $m+1$ positive weights remain, their incidence
+vectors in $\R^m$ with a final coordinate one appended are
+linearly dependent. Add a multiple of a nonzero dependence
+to the weights until some weight first reaches zero.
+The final coordinate ensures both signs occur in the
+dependence. This preserves every required sum. Repeating
+gives the claimed list. Rational arithmetic suffices.
+
+Request the value at each clique. Write $b$ for the missing
+bit. A clique giving $1-b$ must contain some edge tested on
+the path at the empty graph. The total weight of such cliques
+is at most $q/N\le1/2$. A strict weighted majority thus
+decides the answer.
+
+In a tie all inequalities are equalities. There are $q=N/2$
+distinct tests on the empty path. Each listed clique giving
+$1-b$ contains exactly one of these edges, and each giving
+$b$ contains none. Otherwise the sum of weights over the tests,
+counted with multiplicity, would exceed $1/2$.
+
+Choose any listed clique containing the last tested edge.
+Its union with any listed clique giving $b$ follows the
+empty path up to that last test and gives $1-b$.
+The elimination procedure above therefore works, with
+a union of two cliques in place of a pair of coordinates.
+Every request contains a clique. In total we need at most
+$2l-1$ requests.
+
+The list can be prepared in polynomial time. Start with the
+$h^2$ choices on two rows. At each step extend each retained
+choice by every vertex of the next row, dividing its weight
+by $h$, then compress as above using the current rows only.
+All old edge weights are preserved. Summing edge weights over
+one endpoint shows that each old vertex has weight $1/h$,
+so each new edge also has weight $1/N$. Before compression
+there are at most $h(m+1)$ entries.
+
+Here are the bit costs. A dependence can be found by
+expressing a dependent column in terms of independent
+columns and clearing determinants. The integer coefficients
+have magnitude at most $(m+1)!$, by the determinant expansion
+for zero-one matrices. The required minors can be computed
+by rational elimination in polynomial time. At a deletion
+step a common denominator for the weights need only be
+multiplied by the absolute coefficient of a vanishing entry.
+There are polynomially many steps, and all weights stay in
+$[0,1]$. Thus all numerators and denominators have polynomial
+bit length.
+
+For a prime power take rows and columns in $\F_h$. Use the
+$h^2$ cliques with column $at+b'$ in row $t$, one for each
+$(a,b')\in\F_h^2$, with equal weights. Two distinct affine
+functions agree in at most one row, so each possible edge
+belongs to exactly one clique.
+\end{proof}
+
+The number of requests is polynomial even at the midpoint.
+We next show why a bounded number cannot suffice.
+
+\begin{proof}[Proof of Theorem~\ref{erased}(3)]
+We give two random trees differing at zero. Each is fixed
+before the recovery procedure starts. They will both usually
+agree along the same run with a simpler set of replies.
+
+Put $p=\ceil{\sqrt N}$, $k=\floor{N/8}$, and let $d$ be the
+least even integer at least $p+2+\max\{N-2q,0\}$. For large
+$N$ we have $d\le N/2$ and $N-d+p\le2q$.
+Order the $N$ coordinates by a uniform random permutation.
+Group consecutive entries into pairs, keeping a final unpaired
+entry if necessary. Independently choose a uniform set of $d/2$
+pair indices and delete those pairs. Entry colors alternate
+as before. Deleting whole pairs preserves the color of each
+remaining entry.
+
+For either starting bit $b$, begin the scan on the $N-d$
+survivors. After $k$ probes, count the positive replies $X$.
+This point is reached since the scan skips at most one position
+in succession. There are two ways to finish.
+\begin{enumerate}
+\item If $X<p/32$, continue the scan with a cap of $q$ probes
+in total. Return zero if another probe is needed.
+\item If $X\ge p/32$, inspect the last $k$ surviving entries
+directly. Return the color of the last hit there, or zero
+if there is none.
+\end{enumerate}
+The second option costs at most $2k\le q$ probes. At zero the
+first option gives $b$. In fact for $|Y|\le p$ the first
+option never runs out of probes, by Lemma~\ref{walk}.
+
+\smallskip\noindent
+\emph{A fixed request.}
+Consider first one nonempty set $Y$ fixed independently of
+the order and deletions. We bound two ways to miss the last
+surviving hit, when one exists.
+If the second option is taken, then $|Y|\ge p/32$.
+The probability that this option is taken and the last $k$
+survivors miss $Y$ is at most
+\[
+              (1-k/N)^{p/32}\le\exp(-p/288).
+\]
+Here the suffix is a uniform $k$-set before conditioning on
+any replies, and $k/N\ge1/9$ for large $N$.
+
+If $|Y|>p$, we must bound the probability of taking the
+first option. Condition only on the deleted pair indices.
+The first $k$ probes sample coordinates without replacement.
+Indeed, each next position in the list is specified by
+the preceding replies and the pair indices. No information
+about the names of the skipped coordinates is used.
+
+For $e\in Y$ let $I_e$ indicate that $e$ was missed by these
+probes. Any $j$ specified elements are missed with probability
+at most $(1-k/N)^j$. Expanding a product gives
+\[
+       \E 2^{-X}=\E\prod_{e\in Y}\frac{1+I_e}{2}
+                     \le (1-k/(2N))^{|Y|}.
+\]
+It follows that
+$\Pr[X<p/32]\le 2^{p/32}\exp(-p/18)\le\exp(-p/40)$.
+
+\smallskip\noindent
+\emph{Adaptive requests.}
+Fix the recovery coins. With at most $u$ requests, the binary
+tree of all possible runs contains fewer than $2^u$ internal
+nodes. Extend the procedure arbitrarily on histories outside
+the promise. Apply both bounds for a fixed request at every
+node, for each starting bit. The total failure probability
+is at most $2^{u+2}\exp(-p/288)$.
+
+There is one more way to go wrong. The last hit of $Y$ in
+the full order could have been deleted. Here we can afford
+a union bound only along one path. Run the procedure with
+the color of the last hit in the \emph{undeleted} list as the
+common reply. Given the permutation, this run is fixed before
+the random pairs are deleted. The deletion probability of
+each such last hit is at most $d/(N-1)$.
+
+Outside all these events, both trees agree with the common
+reply at every step of this run, by induction. Averaging over
+the coupled coins, the required success probabilities give
+\[
+       1-2\eps\le\frac{ud}{N-1}+2^{u+2}\exp(-p/288).
+\]
+If $u\ge p/1000$, the asserted order already follows.
+Otherwise the exponential term tends to zero, giving
+$u=\Omega_\eps(N/d)$.
+\end{proof}
+
+\section{From a missing value to a hard tree}\label{construction}
+
+A lower bound for a recovery procedure does not by itself
+give a size gap. A tree for a particular function can use
+its description. To control every such tree we put $F_j$
+at the missing position. We will ensure that each other
+position only asks for a few cells of its partition.
+
+\subsection{A family of sets}
+Choose a power of four $r$ with $2/r\le\delta$. We need a
+set $S_i$ of density $1/r$ for each of up to $2^w$ cell
+indices $i$. A set $Y$ of density above $1/r$ must intersect
+all but a bounded number of them.
+
+\begin{lemma}\label{masks}
+For all large $w$ there is a square $N=\Theta_r(w)$ and a
+family $(S_i)_{i\in\{0,1\}^w}$ of $N/r$-subsets of $[N]$ such
+that every $Y\subseteq[N]$ of size greater than $N/r$ misses
+fewer than $2r^2$ of the sets, counting indices.
+A specified $S_i$ can be computed in time polynomial in $w$
+for fixed $r$.
+\end{lemma}
+
+\begin{proof}
+It suffices that for different indices
+\begin{equation}\label{overlap}
+                |S_i\cap S_j|\le\frac{N}{r^2}
+                      \left(1+\frac1{2r}\right).
+\end{equation}
+Indeed, for any $m=2r^2$ indices, let $Z$ count the sets
+containing a uniform point. Then $\E Z=m/r$ and
+\[
+      \E Z^2\le\frac mr+\frac{m(m-1)}{r^2}
+                                \left(1+\frac1{2r}\right).
+\]
+Cauchy--Schwarz gives
+\[
+ \Pr[Z>0]\ge\frac{(\E Z)^2}{\E Z^2}
+     \ge\frac{1}{1+r/m+1/(2r)}>1-\frac1r .
+\]
+Thus a set of size above $N/r$ cannot miss all $m$.
+
+We give an elementary concatenated code for~\eqref{overlap}.
+Take the least power of four $Q$ with
+$Q\log Q\ge4r^2 w$. Encode a $w$-bit index as the coefficients
+of a polynomial over $\F_Q$ of degree less than
+$\ceil{w/\log Q}$, padding with zeros. Evaluate it on the whole
+field. Different polynomials agree on at most
+$Q/(4r^2)$ positions by the root bound.
+
+For each field element choose a word over $[r]$ of length $l$,
+where $l$ is the least square at least $16r^4\log Q$.
+Require that distinct words agree on a fraction at most
+$1/r+1/(4r^2)$ of positions. Choose the words greedily.
+For each earlier word, the fraction of all words violating
+the bound is at most $\exp(-l/(8r^4))<1/Q$
+by Hoeffding's inequality. Thus fewer than $Q$ earlier words
+cannot prevent a choice. Enumerating all $r^l$ words costs
+polynomial time in $Q$ for fixed $r$. Field arithmetic can also
+be done in polynomial time in $Q$, for instance by finding
+an irreducible binary polynomial by trial division.
+
+Replace each evaluation by its word. The resulting strings
+$c_i$ have length $Ql$. Two agree in a fraction at most
+$1/r+1/(2r^2)$ of their positions, by adding the two bounds.
+Set
+\[
+         S_i=\{(a,c_i(a)):1\le a\le Ql\}
+                  \subseteq[Ql]\times[r] .
+\]
+This gives~\eqref{overlap}, and $N=Qlr$ is a square of order
+$w$ for fixed $r$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{graph}(2)]
+Use $w=4^j$ and $h=\sqrt N$ from Lemma~\ref{masks}. Let $Y$
+be the set of present edges between the first two rows, in
+a fixed order. There are $2^w$ cells in the partition of
+$F_j$. We index them by $w$ bits, with the output as the first
+bit. For $j=1$ the other three bits name the edge.
+For $j>1$ first give the output and edge of the outer cell.
+This specifies all four pinned block outputs. In increasing
+block order append the index of each of the four inner cells,
+\emph{omitting} its already specified output bit. The length
+is $4+4(w/4-1)=w$. Since the whole formula has size
+$O(12^j)$, the index for a given input can be found in
+polynomial time in $w$.
+
+Add a fresh input bit $z$. On the original input $x$, let $i$
+be its cell. Before applying the sign $z$, the rule is
+\[
+ Q_Y(x)=
+ \begin{cases}
+      H_0(Y) & \text{if }F_j(x)=0,\\
+      U_{S_i}(Y) & \text{if }F_j(x)=1.
+ \end{cases}
+ \qquad f_G(x,z)=z\oplus Q_Y(x).
+\]
+Use $g=p=N/r$ in~\eqref{switch}. The graph cost is at most
+$g+\ceil{(N+p)/2}\le (1/2+\delta)N$ for large $N$.
+Every label function is balanced.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[proof diagram]
+  \node[boxed label,minimum width=83pt,focus] (a) at (0,0)
+    {$Y=\varnothing$};
+  \node[boxed label,minimum width=83pt] (b) at (0,-53)
+    {$1\le |Y|\le p$};
+  \node[boxed label,minimum width=83pt] (c) at (0,-106)
+    {$|Y|>p$};
+  \node[align=center] at (115,0) {$H_0=0,\ H_1=1$\\All sets missed};
+  \node[align=center] at (115,-53) {$H_0=H_1$\\No cell needed};
+  \node[align=center] at (115,-106) {Fewer than $2r^2$\\sets missed};
+  \foreach \y in {0,-53,-106}{
+    \draw[flow] (44,\y)--(63,\y);
+    \draw[flow] (166,\y)--(185,\y);
+  }
+  \node[boxed label,minimum width=106pt,focus] at (241,0)
+    {Compute $F_j$};
+  \node[boxed label,minimum width=106pt] at (241,-53)
+    {Return $H_0(Y)$};
+  \node[boxed label,minimum width=106pt] at (241,-106)
+    {Test the possible\\positive cells};
+\end{tikzpicture}
+\caption{Computing $Q_Y$ on the input bits, with the graph
+fixed. Only the top row retains the entire hard function.
+Every graph with a solution uses one of the lower two rows.}
+\label{fig:cases}
+\end{figure}
+
+The three possibilities are shown in Figure~\ref{fig:cases}.
+For $Y=\varnothing$ the rule gives $Q_Y=F_j$. Fixing $z$ on
+the more accurate slice of any given tree, and complementing
+the labels if necessary, gives a tree of no larger size for
+$F_j$ with no greater error. Equation~\eqref{leaves} gives the
+required lower bound.
+
+Every yes graph has $Y\ne\varnothing$. If $|Y|\le p$, the two
+scans agree, so $Q_Y$ is constant. If $|Y|>p$, only cells with
+$S_i\cap Y=\varnothing$ and label one can change $H_0(Y)$.
+By Lemma~\ref{masks} there are fewer than $2r^2$ such cells.
+For the fixed graph, test each of them by its $w$ pins.
+On a match return $H_1(Y)$, and otherwise return $H_0(Y)$.
+Reading $z$ as well costs at most $2r^2w+1$ queries in all.
+This proves the theorem.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{graph}(3)]
+Use the same sets, but index them by \emph{all} $w$-bit
+strings. Replace $F_j(x)$ by the parity of $x$ and use $S_x$
+in place of $S_i$. The probe count is unchanged. For every
+nonempty $Y$, $Q_Y$ is constant apart from fewer than $2r^2$
+individual strings. The statement is immediate for
+$|Y|\le p$, and for larger sets it follows from
+Lemma~\ref{masks}.
+
+A function with $m$ exceptional strings of length $w$ has a
+tree with at most $1+mw$ leaves. Read in order so long as
+the prefix still agrees with some exceptional string.
+Every internal node is a proper prefix of at least one such
+string, so there are at most $mw$ internal nodes. Reading $z$
+at each leaf at most doubles the size.
+
+On the empty graph we have parity on $w+1$ bits.
+Every leaf leaving any bit unread has conditional error
+$1/2$. Thus a tree of error at most $1/3$ must read every
+bit on at least one third of the inputs. Each such input needs
+its own leaf, giving at least $2^{w+1}/3$ leaves.
+\end{proof}
+
+\begin{example}\label{numeric}
+Here is a finite instance of the parity construction. There
+are $512$ rows and $512$ columns, so $N=262\,144$. Use
+sixteen ordinary input bits and the sign bit $z$. Take
+$g=p=N/4$ and $t=5N/8$. This costs at most $7N/8$ graph
+probes for one label.
+
+Identify $x$ with a vector in $\F_4^8$ by grouping its bits
+in pairs. Number the possible edges between the first two
+rows by $(a,b)\in\F_4^8\times\F_4$. Set
+\[
+                S_x=\{(a,b): b=a\cdot x\}.
+\]
+Each set has size $N/4$. Two different sets intersect in
+$N/16$ positions since one nonzero linear equation over the
+field fixes one coordinate given the other seven.
+For any nine indices the count $Z$ of sets containing a
+uniform position has
+\[
+           \E Z=9/4,\qquad \E Z^2=9/4+72/16=27/4.
+\]
+Thus their union covers at least $(9/4)^2/(27/4)=3/4$
+of the positions. A set $Y$ of size greater than $N/4$
+can miss at most eight of the $S_x$.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\hline
+\noalign{\smallskip}
+Graph & Error allowed & Leaves\\
+\noalign{\smallskip}\hline\noalign{\smallskip}
+Any yes graph & Zero & At most $2(1+8\cdot16)=258$\\
+Empty graph & $1/3$ & At least $\ceil{2^{17}/3}=43\,691$\\
+\noalign{\smallskip}\hline
+\end{tabular}
+\end{center}
+Both rows use the same rule on the same seventeen fair bits.
+The graph is the only change.
+\end{example}
+
+\clearpage
+\subsection{Tracing a tree with 34 leaves}
+We give a yes graph with one exceptional string. The diagram
+shows the tree before the sign is read. In the comparison
+order, $x_i$ denotes the $i$th ordinary bit. A match
+continues to the right.
+
+\begin{center}
+\smallskip
+\begin{tikzpicture}[proof diagram]
+  \foreach \x/\lab in {0/1,66/2,188/15,254/16}{
+    \node[draw=ink,minimum width=36pt,minimum height=22pt,
+      rounded corners=2pt,fill=soft] at (\x,0) {$x_{\lab}$};
+    \draw[flow] (\x,-11)--(\x,-39);
+    \node[draw=ink,minimum width=20pt,minimum height=19pt] at (\x,-50) {$0$};
+  }
+  \draw[flow] (18,0)--(47,0);
+  \draw[flow] (84,0)--(110,0);
+  \node at (127,0) {$\cdots$};
+  \draw[flow] (143,0)--(169,0);
+  \draw[flow] (206,0)--(235,0);
+  \draw[flow] (272,0)--(300,0);
+  \node[draw=warm,line width=1pt,minimum width=20pt,minimum height=19pt]
+    at (311,0) {$1$};
+  \node[ftext,anchor=west] at (0,31) {All 16 bits match};
+  \draw[flow] (102,31)--(311,31)--(311,12);
+  \node[ftext] at (127,-79) {The first mismatch ends the search.};
+\end{tikzpicture}
+\par\smallskip
+\end{center}
+
+We use the parameters of Example~\ref{numeric}.
+Write $\F_4=\{0,1,\omega,1+\omega\}$ with $\omega^2=1+\omega$.
+Identify $u+v\omega$ with the digit $u+2v$ and put
+$\lambda(u+v\omega)=v$. Order the edges by the base-four
+number with digits $a_8,\ldots,a_1,b$ from most to least
+significant. Number the scan positions starting at one.
+Use the following $p+1$ edges between the first two rows
+and all edges between other pairs of rows. Put
+\[
+ Y=\{(a,b):\lambda(a_8)=0,\quad\lambda(b)\ne\lambda(a_1)\}
+          \ \cup\ \{(\omega e_8,\omega)\},
+\]
+where $e_j$ is the $j$th unit vector. This is a yes graph.
+
+Only $S_{e_1}$ misses $Y$. Indeed $a\cdot e_1=a_1$.
+If $x-e_1$ is nonzero in one of its first seven coordinates,
+choose $a$ supported on that coordinate so that
+$a\cdot(x-e_1)=\omega$. Then $\lambda(a\cdot x)\ne\lambda(a_1)$.
+Otherwise $x=e_1+\beta e_8$. For $\beta=\omega,1+\omega$
+take $a=e_8$. For $\beta=1$ use the extra edge.
+
+The first part of $Y$ consists of $p/2$ pairs of hits at
+consecutive odd and even positions, possibly separated by empty pairs.
+The extra hit is at an odd position after them. With initial
+state zero each empty pair costs one probe, each full pair
+costs two and the pair with the extra hit costs two.
+This gives $N/2+p/2+1=t+1$ before capping, so $H_0(Y)=0$.
+Starting at one saves a probe on the first full pair and
+gives $H_1(Y)=1$. The parity of $e_1$ is one. Hence
+\[
+                f_G(x,z)=z\oplus\one_{\{x=e_1\}}.
+\]
+A chain comparing the sixteen bits with $e_1$ has seventeen
+leaves. Reading the sign at each leaf gives a tree with
+$34$ leaves. This is optimal. Every reachable leaf must
+test the sign. On either sign slice the path for $e_1$
+must check all sixteen bits, so the restricted tree needs
+at least seventeen leaves. The two slices use disjoint
+sets of leaves.
+
+The cost of computing one label from the graph is different.
+At $e_1$ the two passes without caching use
+$65\,536+163\,840=229\,376$ graph probes, counting each
+repeated read.
+
+\clearpage
+\section{The exact threshold for polynomial size}\label{middle}
+
+We now allow the probe fraction to depend on $h$.
+The difference from one half can tend to zero from either
+side. The next theorem includes the case $q=\floor{N/2}$.
+
+\begin{theorem}\label{sharp}
+Fix $0<\eps<1/2$ and a sequence of nonnegative integer
+budgets $q(h)$. The following are equivalent.
+\begin{enumerate}
+\item $\displaystyle\limsup_{h\to\infty} q(h)/h^2 < 1/2$.
+\item There is a constant $a$ such that the following holds
+for all sufficiently large $h$, all $s\ge1$ and all rules
+using at most $q(h)$ graph probes per label. If all yes
+graphs admit exact trees of size at most $s$, then every
+graph admits a tree of uniform error at most $\eps$ and
+size at most $s^a$.
+\item The same conclusion holds with a polynomial in
+$n,N,s$ in place of $s^a$, where $n$ is the input length
+and $N=h^2$.
+\end{enumerate}
+The constants and polynomial may depend on $\eps$ and the
+budget sequence. At $q=\floor{N/2}$ there are explicit
+balanced examples on $(\log N)^{O(1)}$ bits with exact
+trees of at most $2N$ leaves on all yes graphs. On the
+empty graph every tree of error at most $\eps$ needs
+\[
+              N^{\Omega_\eps((\log N)^\eta)}
+        \quad\text{leaves},\qquad \eta=\log_5(9/8)>0 .
+\]
+\end{theorem}
+
+The proof has two steps. We first encode an address in the
+choice of a block to skip. If an edge joins the first two
+rows, a comparison with one fixed number gives the answer
+with at most three exceptions. We then use the
+partition in Theorem~\ref{main} to make comparisons cheap
+even when finding the address is expensive.
+
+\subsection{A comparison with three possible exceptions}
+
+Let $Y$ denote the set of present edges between the first
+two rows. The rule learns about $Y$ only by individual probes.
+We order the $N$ possible positions once and for all.
+An address is an integer $i\in\{0,\ldots,M-1\}$. For the
+moment let $b_i$ be any bit determined by that address.
+
+\begin{lemma}\label{skip}
+Suppose $M\ge2$ and $2M^3\le N$. There is a rule $A_Y(i)$
+using at most $N/2-N/(4M)$ graph probes, with
+$A_\varnothing(i)=b_i$. For every nonempty $Y$ there are
+an integer $C\ge0$ and a bit $v$ such that
+\begin{equation}\label{three}
+        A_Y(i)=v\,\one_{\{i>C\}}
+            \quad\text{with at most three exceptions.}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Divide the positions into $M$ consecutive blocks of lengths
+$\floor{N/M}$ or $\ceil{N/M}$, numbered from zero.
+Color the positions alternately one and zero within each
+block. Start with state $b_i$. Omit block $i$ entirely,
+and scan the other blocks in order. Carry the state
+between blocks, but start a fresh count in each block.
+As in Lemma~\ref{walk}, probe a position only when its color
+differs from the state. On a hit, change to its color.
+If there are more than $i$ changes in the current block,
+stop immediately and return zero. Otherwise return the
+final state. On empty $Y$ the state never changes.
+
+In a visited block of length $l$, let $u$ be the number of
+probes and $r$ the number of hits, including the hit causing
+a stop. We have $r\le i+1\le M$. Each zero reply except
+possibly one forces a skip, so $u-r-1\le l-u$. The total
+probe count is at most
+\[
+   \frac{N-\floor{N/M}+(M-1)(M+1)}2
+      \le \frac N2-\frac{N}{2M}+\frac{M^2}{2}
+      \le \frac N2-\frac{N}{4M}.
+\]
+
+For nonempty $Y$, write down in each occupied block just
+the colors of its hits, in order. In an uncapped scan the
+state changes once for every change between consecutive
+letters in this word. There is one additional change if
+the incoming state differs from the first letter. This
+description includes hits skipped by the algorithm, as
+their color would leave the state unchanged.
+
+Let $C$ be the maximum number of changes \emph{within} a
+word. Fix a block $J$ attaining the maximum. Let $K$ be
+the last occupied block and $v$ its last letter.
+If $i<C$ and $i\ne J$, the scan stops in block $J$ or
+earlier. If $i>C$ no block can cause a stop, and for
+$i\ne K$ the final state is $v$. Thus only $J,K,C$ can
+be exceptions, ignoring $C$ if it is outside the address
+range.
+\end{proof}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[proof diagram]
+  \node[fhead,anchor=west] at (-27,32) {Block};
+  \node[ftext,anchor=west] at (-27,7) {Hit colors};
+  \node[ftext,anchor=west] at (-27,-15) {Changes inside};
+  \foreach \j/\word/\changes in {0/{\varnothing}/0,1/101/2,2/0/0,3/1/0}{
+    \node at (83+62*\j,32) {$\j$};
+    \node[draw=ink,fill=soft,minimum width=47pt,minimum height=18pt]
+       at (83+62*\j,7) {$\word$};
+    \node at (83+62*\j,-15) {$\changes$};
+  }
+  \draw[faint] (-27,-31)--(295,-31);
+  \node[fhead,anchor=west] at (-27,-48) {Address};
+  \node[ftext,anchor=west] at (-27,-70) {Comparison};
+  \node[ftext,anchor=west] at (-27,-92) {Scan answer};
+  \foreach \j/\estimate/\answer in {0/0/0,1/0/1,2/0/1,3/1/0}{
+    \node at (83+62*\j,-48) {$\j$};
+    \node at (83+62*\j,-70) {$\estimate$};
+    \node at (83+62*\j,-92) {$\answer$};
+  }
+  \foreach \j/\letter in {1/J,2/C,3/K}{
+    \draw[draw=warm,rounded corners=1pt,line width=.9pt]
+      (73+62*\j,-101) rectangle (93+62*\j,-83);
+    \node[text=warm] at (83+62*\j,-114) {$\letter$};
+  }
+\end{tikzpicture}
+\caption{All three exceptions can occur. Take $h=12$, four
+blocks of $36$ positions, and $b_i$ the parity of the two
+address bits. Block $J=1$ has the most changes, $C=2$.
+The last occupied block is $K=3$, with final color $v=1$.
+For instance, at address two the scan starts at one,
+handles $101$ with exactly two changes, skips block two
+and finishes at one.}\label{fig:omission}
+\end{figure}
+
+Figure~\ref{fig:omission} shows why each exception is needed
+for this comparison. For an initial example with $M=2^m$,
+use the $m$ input bits themselves as the address, and their
+parity as $b_i$. The comparison in~\eqref{three} takes at
+most $m$ internal nodes, by comparing most significant bits
+first. Correct the value at each exceptional address by
+extending its leaf along one path, keeping the old answer
+on all departures from the path. This costs at most $m$
+new internal nodes per correction. With an extra sign bit,
+every nonempty $Y$ gives at most $2(4m+1)$ leaves. At the
+empty graph we again have parity on $m+1$ bits.
+
+This already beats any fixed power of the yes size.
+But $2^m=M$ is smaller than $N$, so the example cannot
+rule out a bound polynomial in $N$ as well. For that
+purpose we change how the address is computed.
+
+\subsection{Comparing an address without finding it}
+
+Use $k$ disjoint copies of $F_j$, and replace every bit
+in each copy by the parity of $r$ fresh bits. Call the
+resulting parity values the logical bits. These are
+independent fair bits for $r\ge1$. Write down the cell
+index of each copy as in Section~\ref{construction}.
+Concatenate these $k$ words, most significant first,
+to form one address $i$ of length $w=k4^j$.
+Use the parity of the $k$ outputs as $b_i$. It is determined
+by the first bit of each word.
+
+\begin{lemma}\label{compare}
+On the original input bits, testing equality with a fixed
+address has depth at most $rw$. Comparing the address with
+a fixed integer has depth at most $r(w+5^j)$.
+\end{lemma}
+
+\begin{proof}
+Each specified word gives $4^j$ logical pins. Testing all
+of them costs at most $r4^j$ probes. This proves the first
+bound.
+
+Finding one word from scratch takes at most $5^j$ logical
+reads. In Section~\ref{address} the tree for the first
+level reads all four pins of its actual cell among at most
+five bits. At a higher level recursively find the words
+for each of at most five children that this tree queries.
+They give the outputs of these children. They also give
+all four inner words required to form the cell index.
+
+Compare with the given integer one word at a time, using
+the equality test. As soon as a test fails, find just the
+word that failed, which decides the comparison.
+No later words are needed. The equality tests together
+cost at most $rw$ and the one search costs at most $r5^j$.
+If the integer is outside the range, the answer is constant.
+\end{proof}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[proof diagram]
+  \node[ftext,anchor=west] at (-46,32) {Fixed words};
+  \node[ftext,anchor=west] at (-46,3) {Input cells};
+  \foreach \j/\before/\after in {0/0110/0110,1/0011/0011,2/1001/0111,3/0100/{\cdots}}{
+    \node at (54+65*\j,32) {$\before$};
+    \ifnum\j=2
+      \node[focus,minimum width=49pt,minimum height=20pt]
+        at (54+65*\j,3) {$\after$};
+    \else
+      \node[draw=ink,minimum width=49pt,minimum height=20pt]
+        at (54+65*\j,3) {$\after$};
+    \fi
+  }
+  \draw[linkline] (30,-14)--(30,-19)--(143,-19)--(143,-14);
+  \node[ftext] at (86,-32) {Verify the pins};
+  \draw[flow] (184,-23)--(184,-10);
+  \node[ftext] at (184,-33) {Find this cell};
+  \node[fnote] at (249,-32) {Skip};
+\end{tikzpicture}
+\caption{A comparison at level one with four words.
+After two successful checks, the third fails. Computing
+that cell gives $0111<1001$, so the full address is smaller.
+The last cell is never examined.}\label{fig:words}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{sharp}]
+The first condition implies the second by
+Theorem~\ref{graph}(1), choosing a fixed odd number of
+insertions large enough for error $\eps$. The second
+implies the third by rounding the exponent up.
+
+For the converse fix a dimension and its supplied budget
+$q=q(h)$. Put
+\[
+ \alpha=\max\{0,1/2-q/N\},\qquad
+ W=\min\left\{\frac{\log N}{5},\,\log\frac1{4\alpha}\right\},
+\]
+where the second term is infinite for $\alpha=0$.
+If the first condition fails, there is a subsequence with
+$W\to\infty$. We work whenever $W$ is sufficiently large.
+
+Take the largest $j\ge1$ with
+\[
+         k=\ceil{(5/4)^j},\qquad w=k4^j\le W.
+\]
+We have $5^j\le w\le2\cdot5^j$, so $w>W/10$ by maximality.
+Set $M=2^w$ and $r=\floor{(\log N)/(5w)}\ge1$.
+Then $2M^3\le N$ and $\alpha\le1/(4M)$, as required by
+Lemma~\ref{skip}. The choice of $j$ only requires integer
+tests, namely $2^{5w}\le N$ and $4M\alpha\le1$.
+
+Use the address and starting bit just described, and as
+always take the sum modulo two of the scan result and a
+fresh input bit $z$. The target is balanced. Its input length
+is $n=1+rk12^j=1+rw3^j=(\log N)^{O(1)}$. Computing the
+address from the input and running the scan takes time
+polynomial in $N$.
+
+Every yes graph gives $Y\ne\varnothing$. For the fixed graph,
+check the at most three exceptional addresses, returning
+their correct values on a match. Otherwise use the comparison
+of Lemma~\ref{compare}, as illustrated in Figure~\ref{fig:words}.
+The depth including the sign is at most
+\[
+            3rw+r(w+5^j)+1\le 5rw+1\le\log N+1.
+\]
+Thus at most $2N$ leaves suffice.
+
+At the empty graph, before adding the sign we have
+$\parity_k\circ F_j\circ\parity_r$. For $t\ge1$,
+$L(\parity_t)=t$, because a leaf with any bias has to
+read all $t$ bits. Fix the more accurate sign slice and
+complement predictions if needed. By Lemma~\ref{product}
+twice, Theorem~\ref{main} and the leaf entropy bound, any
+tree $T$ of error at most $\eps$ satisfies
+\begin{align*}
+           \log |T| &\ge (1-2\eps)kr(9/2)^j\\
+                    &=(1-2\eps)rw(9/8)^j
+                       =\Omega_\eps\bigl((\log N)W^\eta\bigr).
+\end{align*}
+Here $rw\ge(\log N)/10$ and $5^j\ge w/2>W/20$.
+Along the subsequence this exceeds the logarithm of every
+fixed polynomial in $n,N,s$ for $s=2N$. At the midpoint,
+$W=(\log N)/5$ for large $N$, giving the stated bound.
+\end{proof}
+
+The same construction with $r=\ceil{N/w}$ gives depth
+$O(N)$ on yes graphs and a lower bound of
+$\Omega_\eps(NW^\eta)$ on the logarithm of the size on
+the empty graph. In particular the gap holds even when
+the permitted fraction approaches one half from below.
+
+\subsection{What remains for the learning problem}
+All our large lower bounds in Sections~\ref{graphs}--\ref{middle}
+are witnessed by the empty graph. A single edge between
+the first two rows already gives a small tree, even on a
+graph with no solution. To turn such a gap into computational
+hardness at fixed error, a reduction would need to handle
+the entire negative case of a hard problem, or to extract
+a checkable solution from the returned tree.
+
+\clearpage
+\appendix
+\section{A certificate for the mean cost}\label{rational}
+
+Here is a way to check the cost lower bound using only finite
+sums and inequalities. It is the accounting behind the
+simulation in Section~\ref{simulation}. We give the numbers
+for the address table so that the entire iteration can be
+checked from one small example.
+
+Write $\sigma$ for a list of zeros, ones and stars, one entry
+for each input bit. A star leaves that bit free. Let $b(\sigma)$
+denote the conditional mean of $2f-1$. In this appendix $b$
+has a sign. The two children $\sigma_0,\sigma_1$ replace a
+specified star by zero and one respectively. Their means
+average to $b(\sigma)$.
+
+For a balanced function a certificate for a rate $c\ge0$ is
+a table $P$ with $P(*,\ldots,*)=0$ satisfying
+\begin{equation}\label{charges}
+ c|b(\sigma)|\le P(\sigma),\qquad
+ \frac{P(\sigma_0)+P(\sigma_1)}2\le P(\sigma)+1
+\end{equation}
+for every restriction and every free coordinate in the second
+inequality. Thus the expected increase at each query is at most
+one. Starting at the root and adding gives $\E d\ge c\,\E|b|$
+at the leaves. Conversely, if $L(f)\ge c$, let $P$ be the
+maximum, over continuations from $\sigma$, of the mean final
+$c|b|$ minus the mean additional cost. This finite maximum
+satisfies~\eqref{charges} by considering a stop and each possible
+first query. Its initial value is zero.
+
+\subsection{The four address bits}
+
+Fix an address restriction $a$. Let $p_i$ be the fraction of
+the remaining addresses pointing to data bit $d_i$.
+Let $D$ be the indices of data bits read so far. Set
+\[
+      P=U(a)+\sum_{i\in D}\min\{1,(9/2)p_i\}.
+\]
+The first term pays for learning the address. Its values are
+given below. In the two cases at three reads, the remaining
+two addresses either point to the same bit or to different bits.
+\begin{center}
+\small
+\begin{tabular}{@{}lcc@{}}
+\hline
+\noalign{\smallskip}
+Address bits read & Nonzero $p_i$ & $U(a)$\\
+\noalign{\smallskip}\hline\noalign{\smallskip}
+None & Eight copies of $1/8$ & $0$\\
+One & Three $1/4$, two $1/8$ & $1$\\
+Two & $1/2,1/4,1/4$ & $2$\\
+Three, different & $1/2,1/2$ & $5/2$\\
+Three, same & $1$ & $7/2$\\
+Four & $1$ & $7/2$\\
+\noalign{\smallskip}\hline
+\end{tabular}
+\end{center}
+After one read, three whole edges and two endpoints of other
+edges remain. After two reads, the remaining face contains one
+whole edge and two endpoints. In each row,
+\[
+            \sum_i\max\{0,(9/2)p_i-1\}\le U(a).
+\]
+Since the unqueried data bits have mean sign zero, we have
+$|b|\le\sum_{i\in D}p_i$. This gives the first inequality
+of~\eqref{charges}. A data read adds at most one. On an
+address read the expected value of each $p_i$ is unchanged,
+so the expected value of its capped term cannot increase.
+The expected increase of $U$ is at most one. In particular,
+from a two-dimensional face, at most one of the two children
+can have both addresses pointing to the same bit. This
+verifies the certificate.
+
+\subsection{Combining two certificates}
+
+Suppose $f$ and $g$ have certificates $P_f,P_g$ at respective
+rates $c_f,c_g$. At a restriction of the composed input, let
+$\sigma_i$ be the restriction in block $i$ and let $x_i$
+be the signed mean of $g$ in that block. Independently assign
+outer coordinate $i$ a symbol with the following law.
+\[
+\begin{array}{c@{\qquad}c@{\qquad}c@{\qquad}c}
+ \text{Symbol} & * & 0 & 1\\[3pt]
+ \text{Probability} & 1-|x_i| &
+       (|x_i|-x_i)/2 & (|x_i|+x_i)/2
+\end{array}
+\]
+Call this random restriction $R$. If we now fill its stars
+with independent fair bits, the resulting vector has the law
+of the block outputs. In particular $\E b_f(R)$ is the signed
+mean of the composed function. Use
+\[
+ P=c_g\E P_f(R)+
+              \sum_i\bigl(P_g(\sigma_i)-c_g|x_i|\bigr).
+\]
+At the start all means vanish and $P=0$. The sum is nonnegative,
+and the first term pays for the composed bias at rate $c_fc_g$
+by the triangle inequality.
+
+A query in block $i$ changes its mean from $x_i$ to $y$ or
+$z$ with $(y+z)/2=x_i$. Let
+$\Delta=(|y|+|z|)/2-|x_i|\ge0$.
+Averaging the two new laws for coordinate $i$ takes mass
+$\Delta$ from the star and gives $\Delta/2$ to each bit.
+All other coordinates have unchanged laws. Therefore the first
+term increases in expectation by at most $c_g\Delta$, by
+the second inequality of~\eqref{charges} for $P_f$. The
+expected change in the sum is at most $1-c_g\Delta$ by that
+inequality for $P_g$. Thus the whole certificate satisfies the
+one-query bound, even if the next query goes to another block.
+
+\clearpage
+\begin{thebibliography}{99}
+\bibitem{search}
+N.~Abdul-Hadi, \emph{From proper Boolean tree learning to certified
+subcube search},
+\href{https://github.com/nazeeh111/open-mathematics/blob/5494c62874a2688121f8e3ae85b5cb670c40dfe9/problems/23-decision-tree-learning/cell-search.pdf}{manuscript}, 2026.
+\bibitem{increasing}
+N.~Abdul-Hadi, \emph{Monotone decision trees and the average cost
+of subcube partitions},
+\href{https://github.com/nazeeh111/open-mathematics/blob/d5d9241faea04c7aa3fb0e1624d1bddfd61d4c75/problems/23-decision-tree-learning/average-cost/partitions.pdf}{manuscript}, 2026.
+\bibitem{missing}
+N.~Abdul-Hadi, \emph{Recovering one missing value of a Boolean function},
+\href{https://github.com/nazeeh111/open-mathematics/blob/fb4d9448a325d16cc35d19a4ff9b856cb61f1ca1/problems/23-decision-tree-learning/edge-probes/erasure.pdf}{manuscript}, 2026.
+\bibitem{bbgm}
+S.~Ben-David, E.~Blais, M.~G\"o\"os and G.~Maystre,
+\emph{Randomised composition and small-bias minimax},
+\arc{2208.12896}, 2022.
+\bibitem{blqt}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan,
+\emph{Open problem: Properly learning decision trees in polynomial time?},
+\href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{COLT 2022},
+PMLR \textbf{178}, 5619--5623.
+\bibitem{smooth}
+P.~Gopalan, N.~Nisan, R.~A. Servedio, K.~Talwar and A.~Wigderson,
+\emph{Smooth Boolean functions are easy: Efficient algorithms for
+low-sensitivity functions}, \arc{1508.02420}, 2015.
+\bibitem{hoeffding}
+W.~Hoeffding, \emph{Probability inequalities for sums of bounded
+random variables},
+\href{https://doi.org/10.1080/01621459.1963.10500830}{J.~Amer. Statist. Assoc.}
+\textbf{58} (1963), 13--30.
+\bibitem{ks}
+L.~K\"ohler-Schindler and J.~E. Steif, \emph{A study of distributional
+complexity measures for Boolean functions}, ACM Trans. Comput.
+Theory (2026), \arc{2408.12995}.
+\bibitem{kothari}
+R.~Kothari, \emph{Nearly optimal separations between communication
+(or query) complexity and partitions}, \arc{1512.01210}, 2015.
+\bibitem{krs}
+R.~Kothari, D.~Racicot-Desloges and M.~Santha,
+\emph{Separating decision tree complexity from subcube
+partition complexity}, \arc{1504.01339}, 2015.
+\bibitem{savicky}
+P.~Savick\'y, \emph{On determinism versus unambiguous nondeterminism
+for decision trees},
+\href{https://eccc.weizmann.ac.il/report/2002/009/}{ECCC TR02-009}, 2002.
+\bibitem{wang}
+M.~Wang, \emph{The cost of returning a decision tree under the
+uniform distribution},
+\href{https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf}{preprint},
+14 December 2026, revised 15 December 2026.
+\end{thebibliography}
+\end{document}

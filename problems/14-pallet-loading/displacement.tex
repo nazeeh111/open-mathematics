@@ -1,0 +1,3224 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.18in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools}
+\usepackage{booktabs,needspace}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,patterns}
+\usepackage{url}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={One more row in pallet loading},
+ pdfsubject={Displacement bounds and exact transfer sizes},
+ pdfkeywords={pallet loading, packing, displacement, height thresholds,
+ succinct certificates, max-plus automata},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\res}[2]{\langle #1\rangle_{#2}}
+\newcommand{\ind}[1]{[\,#1\,]}
+\definecolor{ink}{HTML}{163745}
+\definecolor{sea}{HTML}{006A73}
+\definecolor{ochre}{HTML}{A65A0A}
+\definecolor{mist}{HTML}{CEE9E7}
+\definecolor{sand}{HTML}{F4D18D}
+\tikzset{
+  board/.style={draw=ink,line width=.65pt},
+  longtile/.style={draw=ink,fill=mist,line width=.4pt},
+  widetile/.style={draw=ink,fill=sand,line width=.4pt},
+  loss/.style={draw=ink,fill=white,postaction={pattern=north east lines,
+               pattern color=ink},line width=.4pt},
+  trace/.style={draw=sea,line width=1.2pt,-{Latex[length=2.2mm,width=1.7mm]}},
+  jump/.style={draw=ochre,line width=1.2pt,dashed,
+               -{Latex[length=2.2mm,width=1.7mm]}},
+  leader/.style={draw=ink,thin,-{Latex[length=1.6mm,width=1.2mm]}},
+  labeltext/.style={font=\small,text=ink,inner sep=2pt},
+  dotmark/.style={circle,draw=ink,fill=white,line width=.6pt,
+                  inner sep=0pt,minimum size=3.7pt}
+}
+\setlength{\emergencystretch}{1.6em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title[One more row in pallet loading]{One more row in pallet loading\\[.35ex]
+  \small Displacement bounds and exact transfer sizes}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 52C15. Secondary 68Q25, 68Q45}
+\keywords{Pallet loading, congruent rectangles, modular counting,
+height thresholds, succinct certificates, max-plus automata}
+\date{}
+
+\begin{document}
+\begin{abstract}
+Extending a pallet by one row can make room for one tile more
+than the row holds. We determine the first such height for two
+families of congruent rectangles with independent quarter turns.
+One wall is a multiple of the longer tile side. The other may lie
+strictly between multiples. The proof follows vertical tiles across
+changes of column and bounds the signed change of starting height
+by counting vacant cells in residue classes. The resulting tests
+and indexed constructions have polynomial bit cost on the stated
+families. For a fixed width we also determine the minimum number
+of states of a max-plus graph computing every optimum in a class
+with one late improvement. Finally, a finite count followed by
+an interval order argument gives an optimum of \(2412\) for
+\(19\times29\) tiles on \(899\times1479\).
+\end{abstract}
+\maketitle
+
+\section{What can one more row hold?}\label{sec:intro}
+
+A row of \(11\times3\) tiles fills a strip of width \(22\)
+with two tiles. At height \(8\) we have room for two rows.
+Adding another strip of height \(3\) gives room for \emph{three}
+more tiles. Figure~\ref{fig:first} shows how.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.286cm,y=.286cm,every node/.style={labeltext}]
+  \foreach \x in {0,11} \foreach \y in {0,3}
+    \draw[widetile] (\x,\y) rectangle ++(11,3);
+  \draw[loss] (0,6) rectangle (22,8);
+  \draw[board] (0,0) rectangle (22,8);
+  \node at (5.5,1.5) {\(11\times3\)};
+  \node[anchor=south] at (11,8.35) {Height \(8\)};
+  \node[anchor=north] at (11,-.5) {Four tiles, \(44\) vacant cells};
+  \begin{scope}[shift={(26,0)}]
+    \foreach \x in {0,3,...,18} \draw[longtile] (\x,0) rectangle ++(3,11);
+    \draw[loss] (21,0) rectangle (22,11);
+    \draw[board] (0,0) rectangle (22,11);
+    \node[rotate=90] at (1.5,5.5) {\(3\times11\)};
+    \node[anchor=south] at (11,11.35) {Height \(11\)};
+    \node[anchor=north] at (11,-.5) {Seven tiles, \(11\) vacant cells};
+  \end{scope}
+\end{tikzpicture}
+\caption{The same width, \(22\), at two heights. On the left
+each column meets at most two tiles of width \(11\), so at
+most four fit. On the right the area bound is seven. Hatching
+marks vacant cells.}\label{fig:first}
+\end{figure}
+
+There is a simple limit on this gain. Suppose a row holds exactly
+\(Q\) tiles and the old packing is one tile short of the area
+bound. The new area bound is higher by \(Q\), so the most we
+can gain is \(Q+1\). If that happens, each further row adds
+exactly \(Q\) tiles. At what height does the extra tile first fit?
+
+For \(21\times32\) tiles and width \(992\), the row holds \(31\).
+The optimum rises from \(2380\) at height \(1613\) to \(2412\)
+at height \(1634\). Neither height is divisible by \(32\).
+At width \(4233\) with \(33\times83\) tiles, the step from
+height \(6690\) to \(6723\) adds \(52\) tiles to a row count
+of \(51\). These thresholds follow from
+Corollary~\ref{cor:displacement-family} and
+Theorem~\ref{thm:between}, respectively. Their constructions
+let us locate any specified tile without listing the others,
+even in families with exponentially many rows.
+
+\subsection*{The decision problem}
+Problem 55 of the Open Problems Project \cite{TOPP} asks whether
+an \(A\times B\) rectangle holds \(n\) congruent
+\(a_0\times b_0\) rectangles. The five positive integers are
+given in binary. The tiles have parallel axes and disjoint
+interiors. Each tile can be translated by any real vector and
+turned by a quarter turn independently of every other tile.
+Even membership in \(\mathsf{NP}\) remains open
+\cite{TOPP,Marenco}. An explicit list with one entry per tile
+can have exponential length.
+
+\subsection*{Approach and results}
+Two counts of the empty area will be useful. At the scale of
+the long side, nearly full samples of rows or columns force
+groups of vertical tiles to start at nearly the same height.
+At the scale of the short side, the two familiar products in
+the bar bound of Barnes \cite{Barnes} constrain which cells
+may be vacant. We connect these counts by following tiles up
+the board and recording a signed displacement whenever we
+change columns.
+
+\begin{itemize}
+\item Sections~\ref{sec:displacement} and~\ref{sec:thread}
+give a necessary test for the area bound
+(Theorem~\ref{thm:displacement}). It uses a fixed number of
+integer variables even when the number of changes is large.
+\item Section~\ref{sec:paths} follows the columns left over
+after selecting starts. Sections~\ref{sec:tight} and~\ref{sec:between}
+give two sharp height criteria. In one family the gain comes
+before a whole period has been added. In the other, it must
+wait until the end of the period. A finer count then settles
+two further intervals containing \(702\) heights in all
+(Corollary~\ref{cor:intervals}).
+\item Section~\ref{sec:between-transfer} asks how many states
+are needed to compute all optima by moving one unit at a time.
+Even with arbitrary real weights, the minimum can be exponential
+in the bit lengths of the dimensions.
+\item Sections~\ref{sec:near} and~\ref{sec:order} resolve the
+one-tile uncertainty in the last example of \cite{Mixed}.
+On \(899\times1479\), all counts for \(2413\) tiles of sides
+\(19,29\) must follow one of \(23\,942\) histories. Each fails
+when we restore the left-to-right order of intervals.
+\end{itemize}
+
+The sampled starts and the method of following unused columns
+build on \cite{Multiples,Stag,Mixed}. There, both walls in
+the height tests are multiples of the longer tile side \(b\).
+Here the samples on the second axis can differ in size.
+We mark additional cuts when a residue contributes no new
+vacancy to a chosen column sample. This yields a bound on
+displacement independent of the height. The base packings
+we use from \cite{Mixed} are stated explicitly in
+Lemma~\ref{lem:base}.
+
+Throughout, \(\res{z}{m}\) denotes the least nonnegative
+residue of \(z\) modulo \(m\), and \(\ind{P}\) equals one
+if \(P\) holds and zero otherwise. We count running time in
+the total bit length of the input. For a requested count
+smaller than the optimum, take a prefix of a packing and
+discard all subsequent tiles.
+
+\section{Displacement and the two bar products}\label{sec:displacement}
+
+\subsection{Normalization and parameters}
+Divide the four lengths by the greatest common divisor of the
+tile lengths and round the two walls down. This preserves the
+answer for every requested count. Indeed, after scaling, round
+both lower coordinates of each tile down. For each pair, a
+separating inequality persists since the tile length added on
+one side is integral. The same argument applies to the walls,
+and a packing on the reduced board scales back. Thus arbitrary
+real translations and independent quarter turns are allowed.
+In either order of the reduced axes use half-open unit cells
+and write
+\begin{align}
+ &1<a<b,\qquad 1\le h<a,\qquad hb=da+1,\notag\\
+ &W=Qb,\qquad Q=a+s,\qquad H=tb+aR,\qquad
+ 1\le s,t<a,\quad R\ge0.\label{eq:displacement-walls}
+\end{align}
+Here and below the parameters are integers. The short and long
+tile sides are \(a\) and \(b\). They are coprime, so \(h\) is
+the unique inverse of \(b\) modulo \(a\) in the indicated range.
+The width now lies between \(ab\) and \(2ab\). We return to
+the narrower board of Figure~\ref{fig:first} in
+Section~\ref{sec:between-transfer}. The remainder of \(H\)
+modulo \(b\) is unrestricted. In particular, \(R\)
+counts extra rows of height \(a\) above the base height \(tb\).
+A \emph{period} in height has size \(ab\), that is, \(b\) such
+rows. From a given height one recovers \(t=\res{hH}{a}\)
+and then \(R=(H-tb)/a\).
+
+For the displacement test suppose
+\begin{equation}\label{eq:displacement-hyp}
+ e=stb\bmod a>0,\qquad q=he,\qquad s+q<a,\qquad st=ma+q ,
+\end{equation}
+using least nonnegative residues. The last identity defines
+\(m\) since \(st\equiv he\pmod a\). The congruence
+\(QH\equiv stb\equiv e\pmod a\) shows that the area count
+\(N=\lfloor WH/(ab)\rfloor\) leaves \(eb\) cells vacant.
+
+Put \(\xi=W\bmod a\) and \(\phi=H\bmod a\).
+For each of the two choices
+\[
+          (U,V)=(\xi,\phi)\quad\text{or}\quad
+          (U,V)=(\xi-a,\phi-a)
+\]
+consider the product \(UV\). These are the areas of two
+opposite blocks in the array of residues modulo \(a\).
+One of the blocks must have a vacancy in every entry, as
+illustrated in Figure~\ref{fig:residues}. Write
+\[
+           F=\frac{eb-UV}{a},\qquad B_0=\frac{sV-e}{a}.
+\]
+Both are integers because \(U\equiv sb\) and
+\(V\equiv tb\pmod a\). We call the second choice complementary.
+
+\begin{theorem}\label{thm:displacement}
+Under \eqref{eq:displacement-walls} and
+\eqref{eq:displacement-hyp}, if \(N\) tiles fit, some choice
+of \((U,V)\) admits integers \(\delta,\mu,R_0,L,c\) with
+\begin{equation}\label{eq:displacement}
+\begin{aligned}
+ &\delta,\mu\ge0,\qquad \delta+\mu=e,\qquad 0\le R_0\le F,\\
+ &-\mu-\lfloor\delta/h\rfloor\le L\le\mu,\qquad
+ L+d\delta\equiv B_0+hR_0\pmod a,\\
+ &t+m\le t+hL+ac\le\lceil H/b\rceil,\qquad bc+dL\le R .
+\end{aligned}
+\end{equation}
+Testing these conditions takes polynomial bit time.
+\end{theorem}
+
+We will extract these integers from an assumed packing.
+\[
+\begin{array}{cl}
+\delta,\mu &\text{total deficits of column and row samples},\\
+D=t+hL+ac &\text{number of groups of starts},\\
+L &\text{sum of entry heights minus exit heights in the groups},\\
+F,\ R_0 &\text{excess in units of \(a\), and its column contribution}.
+\end{array}
+\]
+The first two lines of \eqref{eq:displacement} can rule out
+the area count simultaneously for all \(R\), as in
+Example~\ref{ex:displacement-plus}. Passing the test alone
+does not give a packing.
+
+Try the two wall orders independently. If the hypotheses
+apply in one order and the test fails there, \(N\) is
+impossible in either order. A lower packing may use the
+other order. Its choice of axes need not identify the one
+used for exclusion.
+
+\section{Following vertical starts}\label{sec:thread}
+
+\subsection{Counting starts}
+
+We use the sampled starts of \cite[Sections 2--4]{Mixed}.
+We give the details because the samples can have different
+sizes and we will insert additional cuts.
+
+Assume \(N\) tiles fit. Call width-\(a\) tiles vertical and
+width-\(b\) tiles horizontal. A column sample consists of all
+unit columns of one residue \(i\) modulo \(b\). Define row
+samples in the same way. Each column sample has \(Q\) columns.
+Write \(R_j\) for the size of row sample \(j\), and \(Y_i,X_j\)
+for the respective counts of vertical tiles meeting column
+sample \(i\) and horizontal tiles meeting row sample \(j\).
+At their intersections the number of vacancies is
+\[
+             Q R_j-Y_i-X_j=\delta_i+\mu_j,
+ \qquad \delta_i=\max_l Y_l-Y_i,\quad
+ \mu_j=Q R_j-X_j-\max_l Y_l .
+\]
+Indeed the long side meets its sample once, the short side at
+most once. All deficits are nonnegative, and both lists have
+a zero since the total \(eb\) is less than \(b^2\). Put
+\[
+       \delta=\sum_i\delta_i,\qquad \mu=\sum_j\mu_j ,
+       \qquad \delta+\mu=e .
+\]
+Call a sample or its residue \emph{clean} if its deficit
+is zero, and \emph{dirty} otherwise. A clean sample can still
+contain vacancies. Fix one clean column
+sample. It contains \(\mu\) vacancies. Each clean row sample
+contains \(\delta\) vacancies, none on the fixed column sample.
+
+At an integer cut \(y\) count vertical starts through height
+\(y\) inclusive. Let \(P(y)\) count them all and \(C(y)\)
+those meeting the fixed column sample. Let \(T(y)\) count
+vacancies on the rows of residue \(y\bmod b\) through \(y\),
+and \(T_*(y)\) those also on the fixed column sample.
+Use the same definitions outside the board, adding no rows.
+If a row of width \(Qb\) has \(v\) vacancies, its tile
+counts solve \(a\,n_{\rm vert}+b\,n_{\rm hor}=Qb-v\).
+Since \(da=hb-1\), every solution has
+\[
+               b f+d v\quad\text{vertical tiles},\qquad
+               Q-af-hv\quad\text{horizontal tiles}
+\]
+for an integer \(f\). Sum over the indicated rows through the
+cut, writing \(G(y)\) for the sum of \(f\). Each vertical tile
+started by the cut hits just one of these rows. Counting also
+the sampled vertical hits by subtraction gives
+\begin{equation}\label{eq:displacement-prefix}
+          P=bG+dT,\qquad C=aG+hT-T_* .
+\end{equation}
+
+\subsection{Additional cuts}
+
+The cuts on a clean row residue give good control of both
+prefix counts in \eqref{eq:displacement-prefix}. We can get the
+same control on parts of a dirty residue. This will keep the
+eventual displacement small even on a tall board.
+
+Fix a clean row residue \(\alpha\), and put \(c_n=\alpha+nb\)
+for all integers \(n\). Call the interval of cuts
+\([c_n,c_{n+1}]\) empty if \(P(c_n)=P(c_{n+1})\). Both
+\(P\) and \(C\) are then constant on it. There are empty
+intervals below and above the board.
+
+For such an interval write \(\theta_n=T(c_n)\). At every cut
+\(y\) in it we have
+\begin{equation}\label{eq:displacement-empty}
+                 T(y)=kb+\theta_n,\qquad T_*(y)=k
+\end{equation}
+for a nonnegative integer \(k\). In fact equality of the two
+\(P\)'s in \eqref{eq:displacement-prefix} gives the first
+identity by \(\gcd(d,b)=1\). Equality of the two \(C\)'s then
+gives the second by \(hb-da=1\). For row residue \(j\) denote
+this integer at its representative in \((c_n,c_{n+1}]\) by
+\(k_{j,n}\). The endpoint residue \(\alpha\) has \(k=0\) at both
+ends. As the empty intervals run upwards, \(k_{j,n}\) increases
+weakly from zero to \(\mu_j\), by the definition of \(T_*\).
+
+For two successive empty intervals in this list, with indices
+\(n<n'\), consider the intervening open gap
+\(I=(c_{n+1},c_{n'})\) and put
+\[
+          m_{j,I}=k_{j,n'}-k_{j,n}\ge0,\qquad
+          \sum_{j,I}m_{j,I}=\mu .
+\]
+The sum counts each gap by its bounding pair of intervals,
+even when there are no cuts in the open gap. It telescopes
+separately for each residue.
+
+Mark every cut of clean residue. In each open gap mark also
+the cuts of each residue \(j\) with \(m_{j,I}=0\).
+For such a residue, \(T_*=k\) stays constant from its
+representative in the first empty interval through its
+representative in the second. By monotonicity on this residue,
+\(T=kb+\theta\) with \(0\le\theta\le\delta\) throughout.
+Consequently, for every marked \(y\), all three cuts
+\(y-b,y,y+b\) have these properties with the same \(k\) and
+nondecreasing \(\theta\). For an originally clean residue use
+\(k=0\).
+
+Let \(g(y)=\lfloor P(y)/b\rfloor\) at all cuts. At the three
+cuts just described we obtain
+\begin{equation}\label{eq:displacement-mark}
+              P=bg+d\theta,\qquad C=ag+h\theta
+\end{equation}
+by \eqref{eq:displacement-prefix} and \(d\delta<b\).
+The difference of the \(P\)'s at two successive cuts of the
+three counts vertical tiles on the later row. It is less than
+\(2b\) by width. Thus \(g\) increases by at most one on each
+pair. If it increases, at least \(a\) sampled columns on the
+later row contain vertical tiles, by the difference of the
+\(C\)'s. If \(y-b\) is unmarked, it lies in the preceding
+empty interval and has the same \(P,C\) as its earlier marked
+endpoint. For an unmarked \(y+b\) use the later endpoint of
+the following empty interval.
+
+\subsection{Joining groups of starts}
+
+The number of dirty residues is at most \(\mu\).
+Consecutive marked cuts are at most \(\mu+1\le b\) apart.
+By monotonicity of \(P\) and the preceding bound, \(g\) on
+them rises in unit steps with repetitions from zero to some
+\(D\). At the top the total vertical count is \(Y=bD+d\delta\)
+and the total sampled count is \(aD+h\delta\).
+In each of the \(Q\) sampled columns, if there are \(v\)
+vacancies, the vertical count is \(t-hv+a j\) for an integer
+\(j\ge0\), by the height equation modulo \(a\). Summing gives
+\[
+           aD+h\delta=Qt-h\mu+a\sum j,\qquad
+           t+m\le D\le\lceil H/b\rceil .
+\]
+For the upper bound count the rises of \(g\) on any one clean
+row sample. Only rows inside the board can give a rise.
+
+For \(0\le i<D\), let \(l_i<v_i\) be consecutive marked cuts
+at the increase from \(i\) to \(i+1\). Group \(i\) consists
+of all sampled starts in \((l_i,v_i]\). Its \emph{physical}
+starts are all vertical starts in that interval, including
+those off the chosen sample. Order sampled starts
+by height with arbitrary tie breaking, numbering from one.
+We will pass from one group to the next along a common
+physical column. When we later need a fixed number of sampled
+starts in each group, we can also select them by ordinal.
+By \eqref{eq:displacement-mark} group \(i\) includes the
+\(a-h\delta\) starts of ordinals
+\begin{equation}\label{eq:displacement-ord}
+                  ia+h\delta+1,\ldots,(i+1)a .
+\end{equation}
+Call these starts selected. The entire group has span at most
+\(\mu<b\), so its starts meet different sampled columns.
+
+\begin{lemma}\label{lem:displacement-thread}
+We have \(v_i+b\le v_{i+1}\) and \(l_i+b\le l_{i+1}\) at every
+join. A \emph{thread} can enter group \(i\) at a sampled
+start of height \(A_i\) and leave it at a sampled start of
+height \(B_i\). The intervening tiles between groups are
+horizontal, so
+\begin{equation}\label{eq:displacement-thread}
+ A_0=a j_0,\qquad A_{i+1}=B_i+b+a j_{i+1}\quad(0\le i<D),
+ \qquad A_D=H
+\end{equation}
+for nonnegative integers \(j_0,\ldots,j_D\).
+At a join of groups \(i,i+1\) we may take \(B_i\) of ordinal
+at most \((i+1)a\) and \(A_{i+1}\) of ordinal greater than
+\((i+1)a+h\delta\).
+\end{lemma}
+\begin{proof}
+At \(v_{i+1}-b\) we have \(g\ge i+1\), and the cut is marked
+or has an earlier marked cut of the same value. Thus it is
+at least \(v_i\). At \(l_i+b\) we have \(g\le i+1\), and the
+cut is marked or has a later marked cut of the same value.
+Hence \(l_i+b\le l_{i+1}\).
+
+Both rows \(l_i+b,v_{i+1}\) have at least \(a\) sampled vertical
+hits, since \(g\) rises by one over the preceding \(b\) positions
+for each. Their sets of sampled vertical columns therefore
+share at least \(a-s\) members. Discard columns with any vacancy
+and those with starts of ordinals
+\((i+1)a+1,\ldots,(i+1)a+h\delta\). The total cost is at most
+\(\mu+h\delta\le q<a-s\). On a surviving column the first tile
+starts after \(l_i\) and by \(l_i+b\le l_{i+1}\). The second
+starts after \(v_{i+1}-b\ge v_i\) and by \(v_{i+1}\).
+The deletions and \eqref{eq:displacement-mark} put them in
+the desired groups with the required ordinals. An intervening
+vertical start could be in neither group, since one column
+cannot meet two starts of a group. It would therefore have
+a discarded ordinal. Only horizontal tiles intervene.
+
+For the bottom use the at least \(a\) sampled vertical columns
+at \(v_0\). Discard columns with any vacancy and those with
+any of the at most \(h\delta\) starts through \(l_0\).
+A surviving tile belongs to group zero and has only horizontal
+tiles below. At the top use the at least \(a\) sampled vertical
+columns at \(l_{D-1}+b\), discarding columns with any vacancy
+and those with starts after \(v_{D-1}\). There are at most
+\(h\delta\) such starts. The choices are independent.
+\end{proof}
+
+Inside a group, a change to a higher start contributes
+negatively to our displacement. The reason for this sign
+will appear when we follow the free columns in
+Section~\ref{sec:paths}. Put
+\[
+ L_i=\sum_{k<i}(A_k-B_k),\qquad L=L_D,\qquad
+ J_i=\sum_{k=0}^i j_k .
+\]
+By \eqref{eq:displacement-thread},
+\begin{equation}\label{eq:displacement-sum}
+ A_i=ib+aJ_i-L_i,\qquad D-hL=t+ac,\qquad J_D+dL=R-cb
+\end{equation}
+for an integer \(c\). For the last two identities use the first
+at \(i=D\), first reducing modulo \(a\) after multiplying by
+\(h\), then substituting \(hb=da+1\).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[every node/.style={labeltext}]
+ \begin{scope}[x=.043cm,y=.043cm]
+  \foreach \x/\y/\w/\h in {24/0/28/48,52/0/28/96,0/49/28/96,28/97/28/48}{
+    \draw[longtile] (\x,\y) rectangle ++(\w,\h);
+    \foreach \j in {7,14,21}
+      \draw[ink!75,thin] (\x+\j,\y) -- ++(0,\h);
+    \pgfmathtruncatemacro{\topline}{\h-8}
+    \foreach \k in {8,16,...,\topline}
+      \draw[ink!75,thin] (\x,\y+\k) -- ++(\w,0);
+  }
+  \foreach \x/\y in {0/0,28/48,56/96}{
+    \draw[widetile] (\x,\y) rectangle ++(24,49);
+    \foreach \j in {8,16}
+      \draw[ink!75,thin] (\x+\j,\y) -- ++(0,49);
+    \foreach \k in {7,14,...,42}
+      \draw[ink!75,thin] (\x,\y+\k) -- ++(24,0);
+  }
+  \fill[ink] (24,48) rectangle (28,49) (52,96) rectangle (56,97);
+  \draw[board] (0,0) rectangle (80,145);
+  \draw[trace,preaction={draw=white,line width=2.4pt}] (56.5,0) -- (56.5,48);
+  \draw[jump,preaction={draw=white,line width=2.4pt}] (56.5,48) -- (16.5,49);
+  \draw[trace,preaction={draw=white,line width=2.4pt}] (16.5,49) -- (16.5,145);
+  \node[anchor=north] at (40,-3) {\(80\times145\)};
+ \end{scope}
+ \begin{scope}[shift={(5.5cm,.35cm)},x=.082cm,y=.28cm]
+  \draw[widetile] (0,0) rectangle (24,9);
+  \draw[longtile] (24,0) rectangle (80,8);
+  \foreach \x in {31,38,...,73} \draw[ink,thin] (\x,0)--(\x,8);
+  \draw[loss] (24,8) rectangle (28,9);
+  \draw[widetile] (28,8) rectangle (52,17);
+  \draw[longtile] (52,8) rectangle (80,16);
+  \foreach \x in {59,66,73} \draw[ink,thin] (\x,8)--(\x,16);
+  \draw[longtile] (0,9) rectangle (28,17);
+  \foreach \x in {7,14,21} \draw[ink,thin] (\x,9)--(\x,17);
+  \draw[longtile] (52,16) rectangle (80,17);
+  \foreach \x in {59,66,73} \draw[ink,thin] (\x,16)--(\x,17);
+  \foreach \x in {8,16} \draw[ink,thin] (\x,0)--(\x,9);
+  \foreach \x in {36,44} \draw[ink,thin] (\x,8)--(\x,17);
+  \draw[ink,thin] (0,2)--(24,2) (28,15)--(52,15);
+  \foreach \y/\n/\yy in {0/40/0,8/48/7.45,9/49/9.55,17/57/17}{
+    \draw[ink,thin] (0,\y)--(-1.5,\yy);
+    \node[anchor=east] at (-2,\yy) {\(\n\)};
+  }
+  \draw[trace,preaction={draw=white,line width=2.6pt}] (56.5,0) -- (56.5,8);
+  \draw[jump,preaction={draw=white,line width=2.6pt}] (56.5,8) -- (16.5,9);
+  \draw[trace,preaction={draw=white,line width=2.6pt}] (16.5,9) -- (16.5,17);
+  \node[fill=white,inner sep=1pt] at (56.5,10.7) {\(A_6\)};
+  \node[fill=white,inner sep=1pt] at (16.5,6.3) {\(B_6\)};
+  \node[anchor=south] at (40,18) {Group \(6\), heights enlarged};
+  \node[anchor=north] at (40,-.7) {\(A_6-B_6=48-49=-1\)};
+ \end{scope}
+\end{tikzpicture}
+\caption{A thread through a packing of \(207\) tiles of sides
+\(7,8\). Follow column \(56\) to the start at \(48\), change to
+the start in column \(16\) at \(49\), then follow that column
+to the top. The two columns belong to the same sample modulo
+\(8\). Only this change contributes to \(L\). There are \(18\)
+groups and \(H=18\cdot8+1\). The hatched gap in the detail is
+four cells wide and one high.}\label{fig:thread}
+\end{figure}
+
+\Needspace{10\baselineskip}
+\subsection{First visits to successive levels}
+
+\begin{lemma}\label{lem:displacement-bound}
+The displacement satisfies
+\[
+                 -\mu-\lfloor\delta/h\rfloor\le L\le\mu .
+\]
+If \(\delta=0\) and \(|L|=e\), then on every row residue \(j\)
+the cumulative vacancy count \(T\) attains all multiples of
+\(b\) from zero to \(\mu_j b\) and a value strictly between
+each consecutive pair of these multiples.
+\end{lemma}
+\begin{proof}
+A thread can move back and forth. We charge a level only
+the first time the thread reaches it. In Figure~\ref{fig:thread},
+the single level in the negative direction is reached in group
+\(6\), and the cut we charge is row \(48\).
+
+For \(L\ne0\) let \(\sigma\) be its sign. For each positive
+level \(z\le |L|\) take the first \(i\) with
+\(\sigma L_i<z\le\sigma L_{i+1}\) and use the row
+\[
+ y_z=\begin{cases}
+        ib+aJ_i-z   &\text{if }\sigma=1,\\
+        ib+aJ_i+z-1 &\text{if }\sigma=-1 .
+      \end{cases}
+\]
+By \eqref{eq:displacement-sum} this row lies between \(A_i\)
+and \(B_i\), including the smaller height and excluding the
+larger. Thus \(l_i<y_z<v_i\) and
+\(P(l_i)<P(y_z)<P(v_i)\). It is unmarked and cannot belong
+to an empty interval, since both endpoints of that interval
+are marked and have the same \(P\). Its residue and open gap
+therefore give a pair \((j,I)\) with \(m_{j,I}>0\).
+There are at most \(\mu\) such pairs in all.
+
+Suppose \(z<z'\) give the same pair. Their groups satisfy
+\(i<i'\), as one group has span less than \(b\).
+Write \(y_{z'}-y_z=\ell b\) with \(\ell>0\). Then
+\begin{equation}\label{eq:displacement-repeat}
+         p=\ell-(i'-i)\equiv-\sigma h(z'-z)\pmod a .
+\end{equation}
+The \(\ell\) cuts of residue \(\alpha\) strictly between the
+two rows lie in \([v_i,l_{i'}]\). At the first one \(g=i+1\),
+since its predecessor at distance \(b\) precedes \(v_i\) and
+has \(g\le i\). Similarly at the last one \(g=i'\). Thus exactly
+\(p\ge0\) consecutive pairs of these cuts have constant \(g\).
+Each such pair increases \(T\) by at least one by
+\eqref{eq:displacement-mark}, because there is no empty interval
+inside \(I\). The total available increase on \(\alpha\) is
+\(\delta\).
+
+If \(\sigma=1\), consider just the first \(\mu+1\) levels or
+all levels if fewer. Repetition would require
+\[
+                 p\ge a-h(z'-z)\ge a-h\mu>\delta .
+\]
+This proves the upper bound. For \(\sigma=-1\) use the first
+\(e+1\) levels or all levels if fewer. A repetition requires
+\(p\ge h(z'-z)\), since \(h(z'-z)\le he<a\).
+Call a level repeated if an earlier one has its pair. Take
+the largest repeated level \(z'\) and an earlier level \(z\)
+with that pair. Charge all repeated levels in \((z,z']\)
+to the indicated \(p\) increases at cost \(h\) per level.
+Continue on levels at most \(z\). The cut intervals charged
+are disjoint, since the first-visit group indices are
+nondecreasing and each interval lies in \([v_i,l_{i'}]\).
+Even when an endpoint group is shared, one interval ends at
+or before its \(l\) and the next begins at or after its \(v\).
+Hence there are at most \(\lfloor\delta/h\rfloor\) repeats.
+At most \(\mu+\lfloor\delta/h\rfloor\le e\) levels can have
+been counted, which proves the lower bound.
+
+For \(\delta=0\) and \(|L|=e\), the \(e\) levels use distinct
+pairs with \(m_{j,I}>0\). Their sum is \(e\), so all positive
+increments equal one and every one has a first-visit row.
+At the empty intervals \(T=k_{j,n}b\), while at such a row
+\(P\) is strictly between \(ib\) and \((i+1)b\).
+Thus \(T\) there is not divisible by \(b\) by
+\eqref{eq:displacement-prefix}. This proves the last assertion.
+\end{proof}
+
+\Needspace{9\baselineskip}
+\subsection{Two counts of the same phase}
+
+\begin{proof}[Proof of Theorem~\ref{thm:displacement}]
+The bounds on \(D,L\) and \(bc+dL\) now follow from the
+group count, Lemma~\ref{lem:displacement-bound} and
+\eqref{eq:displacement-sum}. We still need the congruence
+modulo \(a\) and a bound on the time to test the conditions.
+This time take samples modulo \(a\), writing \(Q_i',R_j'\)
+for their sizes. The vacancy matrix has entries
+\[
+                   Q_i'R_j'-u_i-v_j ,
+\]
+where the subtracted terms count tiles meeting the
+indicated column and row samples, respectively, on their long
+sides. Each short side now hits its sample once. In an entry
+of this matrix a tile contributes the number of cells at which
+its long side meets the sample, so these counts include
+multiplicity. On each axis
+the larger samples precede the smaller ones. Choose one sample
+of each size on each axis. The sum of the larger--larger and
+smaller--smaller entries exceeds the sum of the mixed entries
+by one. Hence either all larger--larger entries are positive
+or all smaller--smaller entries are positive. Indeed a zero
+of each kind would contradict that identity.
+
+In the first case take \((U,V)=(\xi,\phi)\), in the second
+\((U,V)=(\xi-a,\phi-a)\). Subtract one in the corresponding
+block. The remaining matrix is nonnegative with all mixed
+differences zero, since the product term and the subtracted
+indicator have the same mixed differences. Thus it has entries
+\(r_i+s_j\) for nonnegative integers. Take \(s_j\) from a
+column of minimum column sum, and let \(r_i\) be the constant
+difference from that column. Consequently
+\[
+           R_0=\sum_i r_i,\qquad R_0+\sum_j s_j=F .
+\]
+
+In each physical column track the label \(hy\bmod a\)
+at successive tile boundaries and vacancies. A vertical tile
+advances it by one, a horizontal tile preserves it, and a
+vacant cell advances it by \(h\) unit edges. The final label is
+\(t\). Across all columns the total number of complete turns is
+\[
+          Z=Y+\frac{heb-Wt}{a}=b(D-t-m)+d\delta .
+\]
+In particular every edge starting at \(p\) with \(t\le p<a\)
+is traversed \(Z\) times. Each vertical tile contributes a
+multiple of \(a\) traversals to its edge because it has width
+\(a\). The row terms \(s_j\) also contribute multiples of
+\(a\), and the column terms \(r_i\) contribute \(hR_0\) to
+each edge by concatenating all \(a\) row residues.
+
+Put \(k=(hV-t)/a\). In the larger--larger case, the row
+residues \(0,\ldots,\phi-1\) give \(k\) complete turns followed
+by the edges from zero to \(t\), in each of \(U\) columns of
+residues. In the complementary case the residues
+\(\phi,\ldots,a-1\) run from \(t\) to zero and then give
+\(-k-1\) complete turns, in each of \(-U\) columns of residues.
+Thus in either case
+\[
+         Z\equiv Uk+hR_0\pmod a .
+\]
+By \eqref{eq:displacement-sum},
+\(Z\equiv L-bm+d\delta\pmod a\). To simplify the result put
+\(j=(bs-U)/a\). Then
+\[
+       bm+Uk=bm+\frac{U(hV-t)}a
+             =hbB_0-a j k\equiv B_0\pmod a ,
+\]
+where \(am=st-he\) and \(aB_0=sV-e\). This is the required
+congruence.
+
+All parameters are computed by integer arithmetic, including
+a modular inverse. For each sign \eqref{eq:displacement} is
+integer linear feasibility in fixed dimension. Use an integer
+quotient for the congruence and impose
+\(h z\le\delta<h(z+1)\) for the floor. All coefficients have
+bit length linear in the total input length. Polynomial bit time
+follows from Lenstra's theorem \cite{Lenstra}. The cuts, groups
+and first visits occur only in the proof.
+\end{proof}
+
+\begin{example}\label{ex:displacement899}
+On \(899\times1479\) with tile sides \(19,29\), take
+\(s=12,t=13,h=2,d=3,e=2\). The larger--larger product is
+\(6\cdot16>58\), so we must take \(U=-13,V=-3\).
+Here \(F=1,B_0=-2\), and the first two lines of
+\eqref{eq:displacement} require
+\[
+              \delta=0,\qquad (L,R_0)=(-2,0)\quad\text{or}\quad(0,1).
+\]
+Indeed \(L+3\delta\equiv-2+2R_0\pmod{19}\) with \(R_0=0,1\).
+For \(\delta=1,2\) the left side is in \([2,4]\) or
+\([5,6]\), respectively. The first remaining possibility adds
+a row of residues to the complementary vacancy block and the
+second adds one column. Figure~\ref{fig:residues} shows the
+two forms. Section~\ref{sec:near} takes up the remaining
+geometric question.
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.253cm,y=.253cm,every node/.style={labeltext}]
+ \foreach \shift/\role in {0/0,28/1}{
+   \begin{scope}[shift={(\shift,0)}]
+     \fill[mist] (6,16) rectangle (19,19);
+     \ifnum\role=0
+       \fill[sand] (0,7) rectangle (19,8);
+       \fill[pattern=north east lines,pattern color=ink] (0,7) rectangle (19,8);
+       \node[anchor=south] at (9.5,20) {\(L=-2,\ R_0=0\)};
+       \node[anchor=north] at (9.5,-2.3) {An extra row};
+     \else
+       \fill[sand] (2,0) rectangle (3,19);
+       \fill[pattern=north east lines,pattern color=ink] (2,0) rectangle (3,19);
+       \node[anchor=south] at (9.5,20) {\(L=0,\ R_0=1\)};
+       \node[anchor=north] at (9.5,-2.3) {An extra column};
+     \fi
+     \draw[ink!32,step=1,line width=.21pt] (0,0) grid (19,19);
+     \draw[board] (0,0) rectangle (19,19);
+     \draw[board] (6,16) rectangle (19,19);
+     \node[fill=mist,inner sep=.9pt] at (12.5,17.5) {\(13\times3\)};
+     \foreach \i in {0,6,19}
+       \node[anchor=north] at (\i,-.2) {\(\i\)};
+     \foreach \i in {0,16,19}
+       \node[anchor=east] at (-.2,\i) {\(\i\)};
+   \end{scope}
+ }
+\end{tikzpicture}
+\caption{Vacancy counts by residue modulo \(19\), with column
+residues across and row residues upwards. The shaded block
+contributes \(39\) cells. The hatched supplement contributes
+\(19\) more. Its position is illustrative. In the right array
+each of the top three row residues has \(14\) vacancies and
+each other row residue has one.}\label{fig:residues}
+\end{figure}
+
+\begin{example}\label{ex:displacement-plus}
+The positive choice of product can also exclude the area count.
+For \(a=13,b=24,s=5,t=9\) we have \(h=6,d=11,e=1\).
+The wall residues are \(3,8\), so only the product \(24\)
+is available. Here \(F=0,B_0=3\). If \(\delta=0\) we would
+need \(L\equiv3\pmod{13}\) with \(|L|\le1\). If
+\(\delta=1\) we would need \(L=0\) and
+\(11\equiv3\pmod{13}\). Thus no height \(216+13R\) attains
+the area count at width \(432\).
+
+In fact the optimum is \(298+18R\) for every \(R\ge0\).
+The area count is \(299+18R\), and at height \(216\) the
+following three grids are disjoint.
+\[
+\begin{array}{lccc}
+ \text{region}&\text{tile size}&\text{columns by rows}&\text{count}\\
+ \midrule
+ {}[0,312)\times[0,216)&13\times24&24\times9&216\\
+ {}[312,432)\times[0,143)&24\times13&5\times11&55\\
+ {}[312,429)\times[143,215)&13\times24&9\times3&27
+\end{array}
+\]
+Append \(R\) full rows of \(18\) tiles of size \(24\times13\).
+In particular \(432\times528\) holds exactly \(730\) tiles.
+If we take width \(528\) instead, \(s=9,\ t=5,\ e=1\) and
+\(s+he=15\) violates \eqref{eq:displacement-hyp}. The same
+packing can be turned, but that order cannot give the
+displacement exclusion.
+\end{example}
+
+\section{Paths on the unreserved columns}\label{sec:paths}
+
+The thread selects a way through the groups. We now follow
+the columns \emph{outside} a fixed reservation in each group.
+When such a column becomes reserved, its path passes to a
+column that has just become free. This exchange can move a
+label backwards. We will bound how often that can happen.
+
+The label of a column is still its height multiplied by \(h\)
+modulo \(a\). To \emph{lift} a path means to start its label
+at zero and add each signed increment as an integer, without
+reducing after a step. Ordinary events are vertical starts and
+vacancies. Horizontal tiles contribute zero.
+
+\Needspace{13\baselineskip}
+\begin{lemma}\label{lem:displacement-path}
+Suppose \(2h\mu<a\). There are \(s+h\delta\) paths lifted
+from zero to the integers, all ending at label \(t\) modulo
+\(a\). They use ordinary column events of weight one for a
+vertical start and \(h\) for a vacancy. At a join \(i,i+1\)
+a path may also use one pair of signed jumps
+\begin{equation}\label{eq:displacement-jumps}
+             h(A_{i+1}-z'),\qquad h(z-B_i),
+\end{equation}
+starting at label \(hz'\bmod a\), for selected heights
+\(z',z\) of groups \(i+1,i\), respectively. The joins are
+used in order. The sum of the final integers is at most
+\begin{equation}\label{eq:displacement-path}
+              q+h\delta D+(a-h\delta)hL .
+\end{equation}
+If all final integers are at least \(t\), then
+\(m\le h(\delta c+L)\).
+\end{lemma}
+\begin{proof}
+In the fixed column sample, after row \(v_i\) reserve the
+columns of the selected starts \eqref{eq:displacement-ord}.
+They have had no further event since their selected start,
+because the group span is less than \(b\). Keep one path on
+each remaining column, called free.
+
+Across a join follow ordinary events on columns free at both
+cuts. Match columns changing from free to reserved bijectively
+with columns changing from reserved to free. On the first
+column follow events up to, but excluding, its selected
+start at \(z'\). Use \eqref{eq:displacement-jumps} with the
+selected start \(z\) of the second column at the earlier cut.
+This changes the label to \(hz+1\bmod a\) by
+\eqref{eq:displacement-thread}. Continue on the second column
+from the earlier cut, reading its events to the later cut.
+Figure~\ref{fig:lift} shows the change of columns.
+At the bottom and top follow the ordinary events on the
+columns free at the respective end cuts. Lift every addition
+to the integers.
+
+The total weight of ordinary events in the sample is
+\(aD+h\delta+h\mu=aD+q\). Omit the \((a-h\delta)D\)
+selected starts and include for every selected \(z\) in
+group \(i\) the two formal jumps \(h(A_i-z),h(z-B_i)\).
+Each selected start now accounts for \(h(A_i-B_i)\)
+in formal jumps, so the sum before omissions is
+\[
+  aD+q-(a-h\delta)D+(a-h\delta)hL .
+\]
+It remains to check that the omissions can only lower this sum.
+
+The unused terms on
+a column reserved at both cuts consist of the ordinary events
+strictly between the two selected starts and the two jumps
+linking the later one back to the earlier one. They form a
+loop modulo \(a\) of displacement at least \(-2h\mu>-a\),
+hence nonnegative. A discarded initial part ends with the
+jump to \(hA_0\) of label zero. A discarded final part starts
+with a jump from \(hB_{D-1}+1\) of label \(t\). The same
+argument applies with just one jump. This accounts for every
+omitted term. Finally compare \((s+h\delta)t\) with
+\eqref{eq:displacement-path} and use \(st=ma+q\) and
+\eqref{eq:displacement-sum}.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={labeltext}]
+  \draw[board,fill=sand] (.3,0) rectangle (1.55,.66);
+  \draw[board] (.3,.66) rectangle (1.55,2.9);
+  \draw[board,fill=mist] (.3,2.9) rectangle (1.55,3.65);
+  \draw[board,fill=mist] (10.2,0) rectangle (11.45,.66);
+  \draw[board] (10.2,.66) rectangle (11.45,2.9);
+  \draw[board,fill=sand] (10.2,2.9) rectangle (11.45,3.65);
+  \draw[trace] (.925,.16)--(.925,2.85);
+  \draw[trace] (10.825,.72)--(10.825,3.48);
+  \node[anchor=north] at (.925,-.08) {Free};
+  \node[anchor=north] at (10.825,-.08) {Reserved};
+  \node[anchor=south] at (.925,3.73) {Reserved};
+  \node[anchor=south] at (10.825,3.73) {Free};
+  \node[anchor=north] at (5.85,-.08) {After group \(i\)};
+  \node[anchor=south] at (5.85,3.73) {After group \(i+1\)};
+  \draw[jump] (1.04,2.9)--(5.73,2.9)
+      node[midway,above=2pt] {\(h(A_{i+1}-z')\)};
+  \draw[trace,line width=.9pt] (5.875,2.82)--(5.875,.76);
+  \draw[jump] (6.02,.66)--(10.68,.66)
+      node[midway,below=2pt] {\(h(z-B_i)\)};
+  \foreach \x/\y in {.925/2.9,5.875/2.9,5.875/.66,10.825/.66}
+      \node[dotmark] at (\x,\y) {};
+  \node[anchor=west] at (1.65,2.56) {\(hz'\)};
+  \node[anchor=east] at (5.74,2.56) {\(hA_{i+1}\)};
+  \node[anchor=west] at (6.02,.97) {\(hB_i+1\)};
+  \node[anchor=east] at (10.1,.97) {\(hz+1\)};
+  \node[anchor=west,align=left] at (6.02,1.85)
+     {Same label\\modulo \(a\)};
+\end{tikzpicture}
+\caption{Changing a free column. Read up the left column until
+just before its selected start \(z'\). The two dashed arrows
+change the label by signed amounts. The solid link between
+them uses the thread identity \(hA_{i+1}\equiv hB_i+1\).
+Resume on the right just after its earlier selected start \(z\).
+The shaded ends give the status at the two cuts.}\label{fig:lift}
+\end{figure}
+
+For instance, take the join into group \(6\) of
+Figure~\ref{fig:thread}. On the sample of residue zero, column
+\(16\) becomes reserved and column \(32\) becomes free. We can
+match them. Here \(h=1,\ z'=49,\ A_6=48,\ z=B_5=40\).
+The path moves from label \(0\) to label \(6\) modulo \(7\) by
+a jump of \(-1\) and a jump of zero. This is why the distinction
+between a label and its lift matters.
+
+\subsection{How far can a path descend?}\label{subsec:assigned}
+Suppose \(2he<a\), and a path from
+Lemma~\ref{lem:displacement-path} ends below \(t\). It must end
+at or below \(t-a=-u\), where \(u=a-t\). Break the jumps into
+unit steps and take the first visits to \(-k\) for \(1\le k\le u\).
+Only downward jumps can supply them. At the join of groups
+\(i,i+1\), use the rows of \([A_{i+1},z')\) in decreasing
+order for the first jump and set \(\sigma=0\). For the second
+use \([z,B_i)\) in decreasing order and set \(\sigma=1\).
+Ignore a jump if it is not downward. Each row \(y\) supplies
+\(h\) decrements with offsets \(\epsilon=h-1,\ldots,0\).
+
+A visit has a physical row and an assigned height. If \(j\) is
+the group containing the endpoints of its jump, set
+\begin{equation}\label{eq:between-visit}
+ Y_k=y+\sigma b,\qquad I_k=j+\sigma=i+1,\qquad
+                  hY_k+\epsilon\equiv-k\pmod a .
+\end{equation}
+For the second jump we add \(b\) to the row, since its initial
+label is \(hB_i+1\equiv h(B_i+b)\pmod a\). The shift places
+both jumps at the same join. Every underlying row satisfies
+\begin{equation}\label{eq:between-interior}
+                  ja+h\delta<C(y)<(j+1)a .
+\end{equation}
+Indeed the start at the lower endpoint has been counted,
+whereas the one at the upper endpoint has not. For the first
+jump use the lower bound on the ordinal of \(A_{i+1}\) and the
+selection of \(z'\). For the second use the selection of \(z\)
+and the upper bound on the ordinal of \(B_i\).
+The row lies strictly between \(l_j\) and \(v_j\), so its
+residue is dirty. Assigned heights at distinct joins increase
+strictly by Lemma~\ref{lem:displacement-thread}. Those at
+this join are below \(v_{i+1}\), and those at the next are
+above \(l_{i+1}+b\).
+
+We will use the same end estimates twice. In one argument we
+measure separation by height. In the other we can count just
+the groups, even if many horizontal rows intervene.
+
+\Needspace{11\baselineskip}
+\begin{lemma}\label{lem:ends}
+Take \(f\ge1\) visits with the same row residue modulo \(b\)
+and the same offset \(\epsilon\), at distinct joins. In order,
+let their indices be \(k_1<\cdots<k_f\). Then
+\begin{equation}\label{eq:ends}
+ \frac{H}{b}\ge fa+t-2h\mu .
+\end{equation}
+If \(\delta=0\) and the differences of their assigned heights
+equal \(b\) times the corresponding differences of their join
+indices \(I_k\), then \(D\ge fa+t-2h\mu\) as well.
+\end{lemma}
+
+\begin{proof}
+Assigned heights differ by multiples of \(b\). Since \(hb\equiv1\)
+modulo \(a\), equation~\eqref{eq:between-visit} gives
+\[
+  \frac{Y_{k_{\ell+1}}-Y_{k_\ell}}{b}\ge
+                         a-k_{\ell+1}+k_\ell .
+\]
+The inequality uses strict increase and \(k_{\ell+1}-k_\ell<a\).
+
+Let \(y_1,y_f\) be the first and last underlying rows. Write
+\(v,w\) for the lowest sampled start in the first corresponding
+group and the highest in the last. On the sampled columns of
+these starts count event weights before \(v\) and from \(w\)
+inclusive. They are congruent modulo \(a\) to
+\[
+ a-k_1-\sigma_1-\epsilon-h(y_1-v),\qquad
+ t+k_f+\sigma_f+\epsilon-h(w-y_f),
+\]
+respectively. The first expression is less than \(a\), so it is
+a lower bound on the nonnegative initial weight. The second is
+at most \(a\), since \(k_f\le u,\ \sigma_f+\epsilon\le h\) and
+\(w-y_f\ge1\). It too is a lower bound, since the final weight
+includes the vertical start at \(w\) and is strictly positive.
+
+Suppose these portions contain \(\nu_1,\nu_f\) vacancies.
+The remaining weights count vertical tiles. At most \(v/b\)
+such tiles precede the first start on its column and at most
+\((H-w)/b\) follow from the last, including that start. Thus
+\begin{align*}
+    Y_{k_1}/b&\ge a-k_1-\epsilon-h(y_1-v)-h\nu_1,\\
+ (H-Y_{k_f})/b&\ge t+k_f+\epsilon-h(w-y_f)-h\nu_f .
+\end{align*}
+The earlier group index does not exceed the later one, even
+if the two visits use opposite jumps. The two portions are
+therefore disjoint in height on the chosen sample,
+so \(\nu_1+\nu_f\le\mu\). Also \((y_1-v)+(w-y_f)\le\mu\).
+Indeed \([v,y_1)\) and \([y_f,w)\) project to consecutive dirty
+residues, ending just before and starting at the same residue.
+Their total length is at most \(2\mu<b\), so no residue repeats.
+Adding the bounds and the spacings proves \eqref{eq:ends}.
+
+If \(\delta=0\), the prefix \(P\) is a multiple of \(b\)
+at every marked cut. Increases at consecutive marked cuts
+are then either zero or \(b\). Thus every physical vertical
+start is in a group, with \(b\) starts per group. Each column
+has at most one per group. We can therefore bound the two
+vertical counts by \(j_1\) and \(D-j_f\) in place of \(v/b\)
+and \((H-w)/b\). The left sides of the last two inequalities
+become \(I_{k_1}\) and \(D-I_{k_f}\). The extra hypothesis
+gives the same spacings for the \(I_k\), so we obtain the bound
+on \(D\).
+\end{proof}
+
+\Needspace{16\baselineskip}
+\section{A sharp height for the complementary product}\label{sec:tight}
+
+Write \(\eta=a-\phi\) and \(C_0=(s\eta+e)/a\). The next
+result concerns
+\begin{equation}\label{eq:displacement-tight}
+         \xi>\eta,\qquad eb=(a-\xi)\eta,\qquad h\eta<a .
+\end{equation}
+The inequality \(\xi>\eta\) makes the other bar product
+strictly larger. The last condition gives \(t=a-h\eta\).
+
+\begin{theorem}\label{thm:displacement-tight}
+Under \eqref{eq:displacement-walls},
+\eqref{eq:displacement-hyp} and \eqref{eq:displacement-tight},
+attainment of \(N\) requires \(C_0\le e\).
+If \(C_0=e\), it also requires
+\begin{equation}\label{eq:displacement-height}
+                    R\ge b\lceil\eta/e\rceil-de .
+\end{equation}
+When \(C_0=e\) and \(e\mid\eta\), the height condition is
+sufficient. Verification and access to an individual tile in
+the resulting packing take polynomial bit time.
+\end{theorem}
+
+\begin{proof}
+Only the complementary product is available, with
+\(F=0,B_0=-C_0\). Put \(f=(h\xi-s)/a\ge0\). Then
+\[
+            C_0+de=(h-f)\eta\le h\eta<a ,
+\]
+by \(hb=da+1\) and the equality in
+\eqref{eq:displacement-tight}. In particular
+\(C_0+d\delta+\mu<a\). Since \(L\le\mu\), the congruence
+in \eqref{eq:displacement} gives \(L\le-C_0-d\delta\).
+Thus
+\[
+            C_0+d\delta\le\mu+\lfloor\delta/h\rfloor\le e .
+\]
+This first conclusion holds even with just
+\((h-f)\eta<a\) in place of \(h\eta<a\).
+
+Suppose now \(C_0=e\). We must have
+\(\delta=0,\ \mu=e,\ L=-e\). In particular
+\[
+              D=t-he+ac,\qquad R=J_D+bc-de .
+\]
+If \(\eta\le 2e\), the condition \(2he<a\) needed to use
+Lemma~\ref{lem:displacement-path} can be checked as follows.
+Since \(s\eta=(a-1)e\), the inequality \(s+he<a\)
+implies \(s\le a-1-he\). If \(\eta\le2e\) this gives
+\(he\le(a-1)/2\). If \(\eta>2e\), use \(h\eta<a\).
+The bound in \eqref{eq:displacement-path} is now
+\(he(1-a)<0\). Some path ends at or below
+\(t-a=-u\), where \(u=h\eta\).
+
+\smallskip
+\noindent\emph{Counting visits by group number.}
+Use the visits, assigned heights and join indices of
+Section~\ref{subsec:assigned}. As in Lemma~\ref{lem:ends},
+there are exactly \(b\) physical vertical starts in each group.
+A row \(y\) has \(T(y)\) not divisible by \(b\)
+precisely when \(P(y)\) is not divisible by \(b\), by
+\eqref{eq:displacement-prefix}. Equivalently it lies between
+the least and greatest physical start heights of a group,
+including the former and excluding the latter. Every visit
+row has this property. On each row residue \(r\) modulo
+\(b\), divide these rows according to
+\[
+             nb<T(y)<(n+1)b,\qquad 0\le n<\mu_r .
+\]
+Each part is consecutive in steps of \(b\). In a part the
+rows \(y,y+b\) belong to consecutive groups. Indeed they
+cannot belong to the same group. If \(y\) belongs to group
+\(j\), then \(y+b<v_j+b\le v_{j+1}\) whenever the next
+group exists, so none is skipped.
+
+Fix \((r,n,\epsilon)\). On the indicated part of that
+residue, \(y-bj\) is constant, where \(j\) is the group of
+the underlying row. Since \(Y_k-bI_k=y-bj\), for visits in
+this class the
+differences of the \(Y_k\)'s equal \(b\) times the corresponding
+differences of the \(I_k\)'s. Two visits cannot occur at the
+same join, since the congruence for \(-k\) would make their
+indices equal. If this class contains \(v\ge1\)
+visits, Lemma~\ref{lem:ends} gives
+\[
+                    t-he+ac=D\ge va+t-2he .
+\]
+Thus \(v\le c\) since \(he<a\). There are at most \(h\sum_r\mu_r=he\)
+classes, whence \(h\eta=u\le che\). It follows that
+\(c\ge\lceil\eta/e\rceil\). Now \(R=J_D+bc-de\) proves
+\eqref{eq:displacement-height}.
+
+\smallskip
+\noindent\emph{A packing at the first height.}
+Figure~\ref{fig:thread} shows the case \(K=2\) with \(a=7\),
+\(b=8\) and \(e=1\). A horizontal grid fills one step and a
+thin strip of vacant cells separates the two vertical grids
+at its right edge.
+Now let \(K=\eta/e\) be any integral ratio under the stated
+hypotheses. We have
+\[
+             sK=a-1,\qquad b=K(a-\xi),\qquad K\ge2 .
+\]
+Use the backward steps of \cite[Section 10]{Mixed}, stopping
+as soon as the last vertical grid ends. Put
+\[
+       Z=(a-he)b,\qquad E=Z+e,\qquad
+       P_i=i a(a-\xi)\quad(0\le i\le K).
+\]
+Here \(a\mid E\), \(P_K=ab\), and
+\(P_i-P_{i-1}=sb+(a-\xi)\). The required height is
+\[
+ H_*=(K+1)Z+e=tb+a(Kb-de).
+\]
+For each \(i=1,\ldots,K\) place three ordinary grids in the
+indicated intervals.
+\[
+\begin{array}{lll}
+ \text{orientation}&\text{horizontal interval}&\text{vertical interval}\\ \midrule
+ \text{vertical}&[P_{i-1}+sb,P_i+sb)&[0,iZ)\\
+ \text{vertical}&[P_{i-1},P_i)&[iZ+e,H_*)\\
+ \text{horizontal}&[P_{i-1},P_{i-1}+sb)&[(i-1)Z,iZ+e)
+\end{array}
+\]
+Finish with the horizontal grid on
+\([ab,W)\times[KZ,H_*)\). Each vertical grid has width \(a(a-\xi)\) and
+height a multiple of \(Z\), hence of \(b\). Each horizontal
+grid has width \(sb\) and height \(E\), divisible by \(a\). In the first \(sb\) columns of
+\([P_{i-1},P_i)\), the lower grid reaches \((i-1)Z\),
+with height zero at \(i=1\). The horizontal grid continues
+to \(iZ+e\), where the upper grid starts. In the remaining
+\(a-\xi\) columns the lower grid reaches \(iZ\) and the upper
+one starts at \(iZ+e\). The final \(sb\) columns have no gap.
+This proves disjointness and loss \(K(a-\xi)e=eb\).
+Fill any extra height by rows of \(Q\) horizontal tiles.
+
+Each triple contains
+\[
+              (a-\xi)(K+1)(a-he)+sE/a
+\]
+tiles. Division locates a triple, then its grid and a tile
+in that grid. The two finishing grids use ordinary division
+as well. A certificate records the construction and the
+axis order. Recompute the hypotheses and the count from the
+five inputs and use a prefix for a smaller request. All
+integers have bit length linear in the total input length.
+This gives polynomial bit time for verification and access.
+\end{proof}
+
+\subsection{The base packings used for a one-tile fallback}
+
+The construction at the threshold is explicit. To decide the
+optimum below it we need a packing one short of the area bound.
+We state the earlier result used here and in the next two sections
+in the notation of this paper.
+
+\begin{lemma}[Base packing {\cite[Theorem 1.3]{Mixed}}]\label{lem:base}
+Let \(1<a<b\) be coprime, \(hb=da+1,\ 1\le h<a\).
+Suppose \(s=h x,\ 1\le s,t<a,\ K\ge1\) and
+\(xt=Ma+e\) with \(0\le e<a\). At
+\[
+ W=(a+s)b,\qquad H=(Ka+t)b,\qquad \phi=\res{tb}{a},
+\]
+there is an indexed packing of at least \(N-1\) tiles, and
+one of \(N\) tiles when \(M\le Ke\) and \(x\phi\le eb\).
+These packings have certificates of linear bit length and
+polynomial bit cost for verification and individual access.
+No restriction on \(s+t\) is needed for these constructions.
+\end{lemma}
+
+\begin{proof}
+For \(h\ge2\) this is the constructive direction of the cited
+theorem with one width period, including the indexed access of
+\cite[Section 9]{Mixed}. For \(h=1\) it follows from
+\cite[Theorem 1.1]{Stag} and \cite[Theorem 1.1]{Multiples}.
+Here are also explicit parameters that recover this case
+from the layer lemma of \cite[Section 5]{Mixed}.
+
+Since \(b=da+1\) and \(\phi=t\), the two tests reduce to
+\(M\le e\min(d,K)\). Choose \(m,E\) with
+\[
+       xt=ma+E,\quad E>0,\quad 0\le m\le E\min(d,K).
+\]
+Use \(m=M,\ E=e\) when the tests hold, or \(m=M-1,\ E=e+a\)
+if \(M\ge1\) for the fallback. The latter choice is legal
+since \(M<x<a\). If \(M=0\), both tests already hold.
+
+For \(m>0\) let \(n=\min(m,E)\). Split \(m\) and \(E\)
+into nonincreasing positive lists \(k_j,v_j\) of length \(n\),
+each balanced to within one. Thus \(k_j\le\min(d,K)\) and
+\(n\le m<x<a\). For \(m=0\) use \(n=1,\ k_0=0,\ v_0=E\).
+In the layer lemma, with the axes exchanged, take
+\[
+ P_j=\sum_{\ell<j}(ak_\ell+v_\ell),\qquad
+ F(i,j)=\fl{iP_j/x},\qquad B_{ij}=F(i,j)-F(i-1,j),
+\]
+\[
+ Y_{ij}=F(i,j+1)-F(i,j),\qquad X_{ij}=\min(k_j b,dY_{ij}).
+\]
+The indices of \(F\) range over \(0\le i\le x,\ 0\le j\le n\),
+and differences are used where defined. When \(m=0\), \(X\)
+vanishes and \(B_{i0}=0,\ B_{i1}=t\). Otherwise the increments
+of \(P\) are nonincreasing and exceed \(x\).
+As \(B_{ij}\) rounds \(P_j/x\) up or down, each \(B_{i,j+1}\)
+is at least both \(B_{ij}\) and \(B_{i+1,j}\).
+Likewise \(Y_{ij}\) rounds \(i(P_{j+1}-P_j)/x\) up or down,
+so \(Y_{ij}\ge Y_{i-1,j+1}\). The caps preserve this inequality
+for \(X\). Clipping, with \(ad<b\), gives
+\[
+   a(X_{ij}-X_{i-1,j})\le b(B_{i,j+1}-B_{ij}).
+\]
+Finally \(X_{0j}=0,\ X_{xj}=k_jb\) since \(dv_j\ge k_j\),
+and \(P_n=xt\). These are the layer conditions, giving loss \(Eb\).
+
+For access, the prefixes of \(P\) used in \(F\) are affine on a
+constant number of index intervals. On each interval \(Y\)
+takes at most two consecutive values. Their frequencies follow
+by telescoping, and clipping those two values gives prefix sums
+of \(X\). The remaining sums of floors of affine functions and
+the binary searches are those of \cite[Section 9]{Mixed}.
+\end{proof}
+
+\Needspace{12\baselineskip}
+\begin{corollary}\label{cor:displacement-family}
+Let \(h,e,x,r,K\) be positive integers with \(1\le r<K\)
+and \(x>Ke\). Suppose
+\[
+       ar=Khx+1,\qquad b=K(a-x),\qquad s=hx,\qquad t=a-hKe .
+\]
+On \(W=(a+s)b,\ H=tb+aR\) with \(R\ge b\), the optimum is
+\[
+ \begin{cases}
+ N   &\text{if }r=1\text{ and }R\ge Kb-(hK-1)e,\\
+ N-1 &\text{otherwise}.
+ \end{cases}
+\]
+Both the decision and indexed access to a witnessing packing
+have polynomial bit cost.
+\end{corollary}
+\begin{proof}
+We have \(hb=(hK-r)a+1\) with \(hK-r\ge h\), hence \(b>a\).
+Also
+\[
+      a-s=\frac{(K-r)hx+1}{r}>he,\qquad
+      xt=(x-re)a+e .
+\]
+Thus \(\xi=x,\ \eta=Ke,\ C_0=re\) and
+\(eb=(a-x)Ke\). The assumptions of
+Theorem~\ref{thm:displacement-tight} hold since
+\(hKe<s<a\). This decides attainment. On the base height
+\((a+t)b\) the indexed construction of
+Lemma~\ref{lem:base} attains at least the area count
+minus one. Each extra row of height \(a\) adds exactly \(Q\)
+tiles to both the lower bound and the area count. This gives
+the claimed fallback with one additional grid. All parameters
+are recoverable from the dimensions. In particular \(x=\xi\),
+\(K=\eta/e\) and \(r=C_0/e\), and either axis order can be
+tested.
+\end{proof}
+
+\begin{example}\label{ex:displacement-height}
+For \(h=e=K=2,x=5,r=1\), the tiles are \(21\times32\)
+and the width is \(992\). The first successful \(R\) is
+\(58\), six rows before \(Kb=64\). At heights \(1613,1634\)
+the optima are \(2380,2412\), respectively. The added
+height permits \(31\) tiles in an ordinary row. Repacking
+recovers one more.
+
+For \(h=2,K=4,r=3,e=1,x=7\), the tiles are
+\(19\times48\) and the width is \(1584\). At height
+\(4176\) the optimum is \(7252\). The complementary bar
+product equals the area remainder \(48\), but every height
+\(528+19R\) with \(R\ge48\) misses the area count by one.
+\end{example}
+
+\section{Between successive height periods}\label{sec:between}
+
+Increasing the height of a board of width \((a+s)b\) by \(a\)
+allows one more row of \(a+s\) tiles.  The area bound increases by
+exactly this amount.  We ask where the packing first attains the
+bound along such a progression.  The test in
+\cite[Theorem~1.3]{Mixed} compares heights spaced by \(ab\).
+Within the range below we determine the answer at all the
+intermediate heights as well.
+
+Use coprime tile sides \(1<a<b\), and write
+\begin{equation}\label{eq:between-board}
+\begin{gathered}
+  1\le h<a,\qquad hb=da+1,\qquad s=h x,\qquad
+  1\le s,t<a,\qquad s+t\le a,\\
+  W=(a+s)b,\qquad H=tb+aR,\qquad R\ge b,\\
+  xt=Ma+e,\qquad 0\le e<a,\qquad \phi=\res{tb}a,\qquad
+  N=\fl{WH/(ab)} .
+\end{gathered}
+\end{equation}
+All parameters are integers.  In particular \(R\) need not be a
+multiple of \(b\).  For \(e>0\) put \(K=\max(1,\ce{M/e})\).
+
+\Needspace{11\baselineskip}
+\begin{theorem}\label{thm:between}
+Under \eqref{eq:between-board} the optimum is \(N-1\) or \(N\).
+If \(e=0\) or \(x\phi>eb\), it is \(N-1\).
+Otherwise \(N\) tiles fit whenever \(R\ge Kb\).
+This last condition is also necessary if \(K=1\), or if \(K\ge2\)
+and
+\begin{equation}\label{eq:between-range}
+                  a-t>Khe,\qquad M\ge K(e-1).
+\end{equation}
+These decisions take polynomial bit time.  In the cases decided,
+a packing of the requested size has a certificate of linear bit
+length with polynomial bit-time verification and access to a tile
+by its index.
+\end{theorem}
+
+Both inequalities in \eqref{eq:between-range} hold when
+\(e\mid M\) and \(K\ge2\).  Indeed
+\(a-t\ge s=h x>hM=Khe\).  In particular, if \(h=e=1\)
+and \(M\ge2\), the area bound is attained exactly when
+\(d\ge M\) and \(R\ge Mb\), since \(x\phi=st=Ma+1\).
+
+\begin{example}\label{ex:between}
+Take \(a=33,\ b=83,\ h=2,\ x=9,\ t=15\).
+Here \(s=18,\ M=4,\ e=3,\ K=2\), and \(x\phi=216<249=eb\).
+At width \(4233\) the optimum is \(10\,338\) for height \(6690\)
+and \(10\,390\) for height \(6723\).  The first height has \(R=165\),
+one short of \(Kb\).  The additional row holds 51 tiles.
+Rearranging the tiles recovers one more. Here the first
+successful height is a multiple of \(b\). Compare
+Example~\ref{ex:displacement-height}, where the first
+success occurs six rows early. Figure~\ref{fig:dates} compares
+these two progressions with one that always loses a tile.
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.82cm,y=.83cm,every node/.style={labeltext}]
+ \node[anchor=east] at (-10,3.1) {Width};
+ \node at (-3.5,3.1) {Extra rows relative to \(Kb\)};
+ \draw[ink!55,dashed] (0,-.44)--(0,2.45);
+ \foreach \x in {-9,...,2}{
+    \node at (\x,-.82) {\(\x\)};
+ }
+ \foreach \row/\width/\date in {2/992/-6,1/4233/0,0/1584/3}{
+    \node[anchor=east] at (-10,\row) {\(\width\)};
+    \foreach \x in {-9,...,2}{
+       \ifnum\x<\date
+          \draw[ochre,fill=white,line width=.85pt] (\x,\row) ++(-.135,-.135)
+                                          rectangle ++(.27,.27);
+       \else
+          \filldraw[fill=sea,draw=ink,thin] (\x,\row) circle[radius=3.55pt];
+       \fi
+    }
+ }
+ \draw[ochre,line width=.85pt] (-8.6,-1.74) ++(-.135,-.135)
+                                          rectangle ++(.27,.27);
+ \node[anchor=west] at (-8.3,-1.74) {One tile short};
+ \filldraw[fill=sea,draw=ink,thin] (-3.2,-1.74) circle[radius=3.55pt];
+ \node[anchor=west] at (-2.9,-1.74) {Area bound attained};
+\end{tikzpicture}
+\caption{The last tile at height \(tb+aR\). Each horizontal
+step increases \(R\) by one. The dashed line marks \(R=Kb\)
+in the respective examples. Width \(992\) reaches the bound at
+\(R=58\), width \(4233\) at \(R=166\). The width-\(1584\)
+family misses it for all \(R\ge48\).}\label{fig:dates}
+\end{figure}
+
+\subsection{A path on the shorter board}
+
+Put \(q=he,\ u=a-t\). For the next lemma we assume the
+hypotheses of the displacement test and a packing of \(N\)
+tiles. We adapt the repeated-visit count of
+\cite[Lemmas~4.1 and~4.2]{Mixed} to unequal row sample sizes.
+
+\begin{lemma}\label{lem:between-visits}
+Suppose \(2q<a,\ s+q<a\) and \(H\le(Ka+t)b\).
+If a path of Lemma~\ref{lem:displacement-path} ends at or below
+\(-u\), then
+\[
+                       u\le Kh\mu+\delta .
+\]
+\end{lemma}
+\begin{proof}
+Use the visits to \(-1,\ldots,-u\) of
+Section~\ref{subsec:assigned}. Fix a dirty residue modulo \(b\)
+and an offset \(\epsilon\). Retain one such visit per join
+at which the pair occurs. If \(f\) visits remain,
+Lemma~\ref{lem:ends} gives
+\[
+                     fa+t-2h\mu\le H/b\le Ka+t .
+\]
+Thus \(f\le K\), since \(2h\mu<a\).
+
+\emph{Repeats within a join.}
+A pair of residue and offset occurs at most once per jump.  For
+a residue \(j\) with \(\mu_j\ge2\), applying the preceding count
+to each jump position separately costs at most \(2Kh\le Kh\mu_j\).
+For \(\mu_j=1\) the count gives \(Kh\) plus repeats at individual
+joins.  We show that all these repeats together number at most
+\(\delta\).
+
+For such a residue the final \(T,T_*\) are \(b+\delta,1\).
+Each underlying row satisfies \(\delta<T(y)<b\).  Otherwise
+\(hT-T_*\) has a representative modulo \(a\) in \([0,h\delta]\),
+contrary to \eqref{eq:between-interior} and the cut identity
+\(C=aG+hT-T_*\).  In fact for \(T\le\delta\) use \(T_*\le T\),
+and for \(T=b+\theta\) use \(1+h\theta-T_*\), with \(T_*=1\)
+when \(\theta=\delta\).
+
+At a join with a repeated pair, write \(y,y'=y+\ell b\) for the
+underlying rows in groups \(i,i+1\).  Then \(\ell\ge2\), since
+\(y+b=y'\) would give the same visit index by
+\eqref{eq:between-visit}.  All the repetitions under consideration
+at this join have the same \(\ell\) because the two group spans sum
+to less than \(b\).  The first visit of each pair is in the first
+jump.  The two visit indices differ by \(\ell-1\) modulo \(a\),
+so their positive difference is fixed and at most \(\ell-1\).
+All the first indices precede all the second indices at the join.
+If the common difference is \(d'\), all the first indices lie
+among the \(d'\) positions just before the smallest second index.
+Thus there are at most \(\ell-1\) repetitions.
+
+On a fixed clean row residue, bracket each \(y+rb\),
+\(1\le r<\ell\), by two consecutive cuts of that residue.
+These brackets lie in \([v_i,l_{i+1}]\), since their endpoints
+are strictly between \(y\) and \(y'\) and no clean cut is
+internal to either group.  Each intermediate row still satisfies
+\(\delta<T<b\) by monotonicity on its own residue.  Its value of
+\(P=bG+dT\) therefore differs from every clean-cut value, since
+\(\gcd(d,b)=1\).  Each bracket gives a strict increase in \(P\).
+The clean cuts there have constant \(G=i+1\), so each increase
+costs at least one unit of \(T\) on the fixed clean residue.
+These brackets have disjoint interiors, including across joins.
+Their total cost is at most \(\delta\).  Summing over residues
+proves the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:between}]
+The area remainder is \(eb\), since \((a+s)H\equiv xt\pmod a\).
+The wall residues modulo \(a\) are \(x,\phi\), with
+\(h\phi\le t+(h-1)a\le h(a-x)\).  Thus the short-side bar bound
+requires \(eb\ge x\phi\).  Equivalently, color cells by the sum
+of their coordinates modulo \(a\).  The \(x\)-by-\(\phi\)
+corner misses color \(a-1\), and off that corner all colors
+occur equally often.  Each tile uses the same number of cells
+of every color.  This also excludes \(e=0\).
+
+At height \((a+t)b\) the construction of
+Lemma~\ref{lem:base} attains at least the area bound minus
+one.  With \(e>0\) and \(x\phi\le eb\), that lemma attains
+the area bound at height \((Ka+t)b\).  In either case append
+the remaining rows of \(a+s\) tiles each, whenever the base
+height fits.  These are a single additional grid.  The decision
+uses arithmetic on integers of linear bit length, including
+one modular inverse.  The indexed construction and verification
+of \cite[Section~9]{Mixed} apply to the base, and division by
+\(a+s\) locates any tile in the extra rows.  A prefix of the
+combined list suffices for a smaller request.
+
+It remains to prove necessity in \eqref{eq:between-range}.
+An area packing at any \(R<Kb\) would extend by whole rows to
+one at \(R=Kb-1\).  Work at this last value.  We have
+\[
+ st=hMa+q,\qquad t>hM>(K-1)q,\qquad
+ a=t+u>(2K-1)q .
+\]
+Here \(t>hM\) uses \(s<a\), and \(a-s\ge t>q\).
+Thus \(m=hM\) in \eqref{eq:displacement-hyp}.
+The thread, displacement and path bounds therefore apply.  A path ending below \(t\) must end at or below
+\(t-a=-u\) by its final label.  Lemma~\ref{lem:between-visits}
+would give \(u\le Kh\mu+\delta\le Kq\).  Thus all the
+\(s+h\delta\) paths end at or above \(t\), and their total
+displacement gives
+\[
+      (s+h\delta)t\le q+h\delta D+(a-h\delta)hL .
+\]
+Substitute \(st=hMa+q\) and use \eqref{eq:displacement-sum} to get
+\begin{equation}\label{eq:between-budget}
+     M\le\delta c+L,\qquad
+     D-hL=t+ac,\qquad J_D+dL=(K-c)b-1 .
+\end{equation}
+If \(L\ge0\), the last equality gives \(c\le K-1\).
+Lemma~\ref{lem:displacement-bound} gives \(L\le\mu\), whence
+\[
+                    M\le(K-1)\delta+\mu\le(K-1)e,
+\]
+contrary to the definition of \(K\).
+If \(L<0\), some group has two distinct heights, so \(\mu\ge1\).
+Every row sample has at most \(Ka+t\) rows, giving \(D\le Ka+t\).
+Now \eqref{eq:between-budget} implies
+\[
+       M\le\delta c+L\le K\delta+(1-h\delta/a)L
+         <K(e-1),
+\]
+again a contradiction.
+\end{proof}
+
+\begin{example}\label{ex:between-growing}
+Let \(z=2^k,\ k\ge1\), and take
+\[
+ \begin{gathered}
+ h=z,\quad x=z(3z+1),\quad t=3z^3+1,\quad
+ a=9z^3+3z^2+3,\qquad
+ b=(x+1)a+\res{z^{-1}}a .
+ \end{gathered}
+\]
+Here \(a\) is odd, \(s=zx,\ s+t\le a\), and \(xt=z^2a+z\).
+Thus \(e=K=z\), both inequalities in \eqref{eq:between-range}
+hold and \(x\phi<b\).  At \(R=Kb-1\) the area bound fails
+by one tile, and at \(R=Kb\) it is attained.  All five inputs
+at the area bound have \(O(k)\) bits.  The inverse \(h\), the
+excess \(e\), the period count \(K\) and the remainder of
+\(Kb-1\) modulo \(b\) all grow at least as fast as \(2^k\).
+\end{example}
+
+\Needspace{12\baselineskip}
+\subsection{Keeping the actual height}\label{subsec:actual-height}
+
+In Lemma~\ref{lem:between-visits} we rounded the height up
+to the end of a period. We can instead use \(H\) itself.
+When the column deficit is zero we can also use the number
+of groups. The following consequence returns to the hypotheses
+of Theorem~\ref{thm:displacement}. In particular, we no longer
+require \(s+t\le a\).
+
+\begin{corollary}\label{cor:actual}
+Assume \eqref{eq:displacement-walls} and
+\eqref{eq:displacement-hyp}, with \(2he<a\). Write
+\[
+   K_\mu=\fl{\frac{R}{b}+\frac{2h\mu}{a}},\qquad
+   u=a-t,\qquad D=t+hL+ac .
+\]
+If \(N\) tiles fit, the integers in \eqref{eq:displacement}
+can be chosen so that \(L=0\) when \(\mu=0\), and either
+\begin{equation}\label{eq:actual-budget}
+                     m\le h(\delta c+L)
+\end{equation}
+or the following conditions all hold.
+\begin{equation}\label{eq:actual-descent}
+ \begin{aligned}
+    &\mu>0,\qquad K_\mu\ge1,\qquad u\le K_\mu h\mu+\delta,\\
+    &\text{if }\delta=0,\qquad
+                D-t+2he\ge a\ce{u/(he)} .
+ \end{aligned}
+\end{equation}
+The strengthened necessary test takes polynomial bit time.
+\end{corollary}
+
+\begin{proof}
+When \(\mu=0\), every group has a single height, so \(L=0\)
+and all jumps vanish. More generally, if every lifted path ends
+at or above \(t\), Lemma~\ref{lem:displacement-path} gives
+\eqref{eq:actual-budget}.
+
+Otherwise some path reaches \(-u\). It has a negative jump,
+so \(\mu>0\). Fix a residue and offset as in the proof of
+Lemma~\ref{lem:between-visits}. If there are visits at \(f\)
+distinct joins, Lemma~\ref{lem:ends} gives
+\[
+                fa+t-2h\mu\le H/b=t+aR/b .
+\]
+Thus \(f\le K_\mu\), and at least one pair has \(f\ge1\).
+The rest of the repeated-visit argument uses only this uniform
+bound on distinct joins. A residue of deficit at least two
+allows two jump positions, using at most \(2K_\mu h\) visits.
+At residues of deficit one, the repeats within a join together
+cost at most \(\delta\) extra visits. This proves the first
+line of \eqref{eq:actual-descent}.
+
+When \(\delta=0\), group the visits by row residue, the interval
+\(nb<T(y)<(n+1)b\) and offset, as in the proof of
+Theorem~\ref{thm:displacement-tight}. The constancy of
+\(Y_k-bI_k\) in a class used only the group spacing and the
+fact that each group has \(b\) physical starts. Both hold here.
+There are at most \(he\) classes. One contains at least
+\(\ce{u/(he)}\) visits, all at distinct joins. The second
+estimate of Lemma~\ref{lem:ends} gives the remaining inequality.
+
+For the running time we can increase \(c\) to
+\(\fl{(R-dL)/b}\). This only improves the lower bounds on
+\(D\) and the right side of \eqref{eq:actual-budget}.
+The upper bound on \(D\) persists, since
+\[
+ hL+ac\le\frac{aR+L}{b}<\frac{aR}{b}+1
+\]
+and \(hL+ac\) is integral. Since \(d|L|\le de<b\), this
+choice of \(c\) lies within one of \(\fl{R/b}\). Also
+\(K_\mu\) is either \(\fl{R/b}\) or \(\fl{R/b}+1\).
+Fix these two integers from their constant-size lists and
+impose the corresponding floor inequalities. Each branch now
+has only linear conditions in a fixed number of integer
+variables, so the argument of Theorem~\ref{thm:displacement}
+applies.
+\end{proof}
+
+\Needspace{14\baselineskip}
+\begin{corollary}\label{cor:intervals}
+The following two progressions have the indicated optima
+throughout the given inclusive intervals of \(R\).
+\[
+ \begin{array}{crlcc}
+ \text{tile}&W&H& R&\text{optimum}\\ \midrule
+ 28\times113&5198&2825+28R&113\le R\le217&4640+46R\\
+ 63\times316&28\,756&13\,588+63R&316\le R\le912&19\,626+91R
+ \end{array}
+\]
+Each of the \(105+597=702\) heights passes the original test
+\eqref{eq:displacement} and fails the strengthened test of
+Corollary~\ref{cor:actual}.
+\end{corollary}
+\begin{proof}
+In both rows \(h=1\) and \(R\ge b\). At \(R=b\) use
+Lemma~\ref{lem:base} with \(x=s\) and \(K=1\), then append
+full rows. This gives at least \(N-1\), the displayed count.
+The parameters in the two cases are
+\[
+ \begin{array}{r|rrrrrr|rr}
+ W&s&t&d&e&m&u&F&B_0\\ \midrule
+ 5198&18&25&4&2&16&3&7&-2\\
+ 28\,756&28&43&5&7&19&20&24&-9
+ \end{array}
+\]
+where the last two columns use the complementary product.
+Taking \(c=\fl{R/b}\), the choices
+\((\delta,L,R_0)=(1,0,6)\) and \((0,0,9)\), respectively,
+satisfy \eqref{eq:displacement}. For the exclusions below
+we allow either product.
+
+\emph{Width \(5198\).}
+We have \(c\le1\), since \(113c\le R+4e\le225\).
+Thus \(\delta c+L\le\delta+\mu=2<16=m\).
+A descent would require \(\mu>0\). If \(\delta>0\), then
+\(\mu=\delta=1\) and
+\[
+ K_\mu\le\fl{217/113+2/28}=1,\qquad
+ K_\mu\mu+\delta\le2<3=u .
+\]
+If \(\delta=0\), then
+\(D-t+2e\le2+28+4=34<56=a\ce{u/e}\).
+Thus neither alternative is possible.
+
+\emph{Width \(28\,756\).}
+Now \(316c\le R+5e\le947\), so \(c\le2\) and
+\(\delta c+L\le2\delta+\mu\le14<19=m\).
+We have \(K_\mu\le\fl{912/316+14/63}=3\). If \(\delta>0\),
+then \(3\mu+\delta=21-2\delta\le19<20=u\).
+At zero deficit, \(D-t+2e\le7+126+14=147<189=a\ce{u/e}\).
+This rules out descent again.
+\end{proof}
+
+\emph{What happens at the next row?}
+At \(R=218\) and \(913\), respectively, the complementary
+choices
+\[
+ (\delta,L,R_0,c)=(0,-2,0,2)\qquad\text{and}\qquad
+                         (0,-7,2,3)
+\]
+pass both necessary tests. They supply no packing. The bounds
+here leave the intervals \([14\,668,14\,669]\) and
+\([102\,709,102\,710]\) for the two optima. Neither endpoint
+of a proved range is a claim about the first height attaining
+the area count.
+
+\section{The last exceptional length and the number of states}
+\label{sec:between-transfer}
+
+Adding rows gives a sequence of optima. A different question
+is how much information a finite graph needs in order to
+reproduce that sequence. In the opening example just six
+states suffice if the graph has a choice of edges, whereas
+twelve are needed if the walk is forced.
+
+We now fix one side \(W\) and let the other side \(X\) run through
+all nonnegative integers.  Denote the optimum by \(F(X)\), with
+\(F(0)=0\).  A max-plus transfer is a finite directed graph with
+initial, edge and final weights.  Its value at \(X\) is the maximum
+of the initial weight plus the sum of the edge weights plus the
+final weight over walks of exactly \(X\) edges.  We allow real
+weights and use \(-\infty\) for unavailable choices.  A deterministic
+transfer has one initial state and one outgoing edge at each
+reachable state.  We require equality with \(F(X)\) for every \(X\).
+
+For example, the fixed-strip algorithm in \cite{Gaven} sweeps
+the board one unit at a time.
+In each of the \(W\) unit positions of the cross section, store
+the number of further units reserved by tiles already started.
+At each step choose disjoint new starts in the free positions,
+record the lengths of their reservations, and decrease every
+positive reservation by one.  The weight counts the new starts.
+The initial and final states are empty.  Every packing with
+integer coordinates gives such a walk, and the reservations
+prevent all overlaps.  This shows existence but does not
+determine how many states are really needed. In automata
+terminology this is a weighted automaton on a one-letter
+alphabet. For general representation and determinization
+results with integer costs see \cite{Tropical}. Here we seek
+the exact minima for a specific sequence of packing optima.
+
+\subsection{A single late gain}
+
+The following notation is local to this section. The function
+\(F(X)\) is now the optimum, and \(r\) will index a residue
+class of lengths.
+
+Write \(W=Qb\), with \(a>2\) and \(\gcd(Q,a)=1\).  Use the defect
+\[
+           E(X)=QX-aF(X),\qquad r=\res{Q^{-1}}a.
+\]
+Thus the waste is \(bE(X)\), and the area count is attained
+exactly when \(E(X)=\res{QX}a\).  Since we can append \(Q\)
+tiles in a strip of thickness \(a\), we have \(E(X+a)\le E(X)\).
+Multiples of \(a\) have defect zero.
+
+For an integer \(T=\tau a+r\) with \(\tau\ge2\), put
+\begin{equation}\label{eq:between-states}
+       n_*=\fl{\tau/2}a+
+       \begin{cases}
+            r &\text{if \(\tau\) is even},\\
+            a &\text{if \(\tau\) is odd}.
+       \end{cases}
+\end{equation}
+In particular \(T/2<n_*<T/2+a/2\).
+
+\Needspace{9\baselineskip}
+\begin{theorem}\label{thm:between-states}
+Suppose that for every \(X\ge n_*-a\) the defect satisfies
+\begin{equation}\label{eq:between-tail}
+       E(X)=\res{QX}a+
+               a\ind{X\equiv r\pmod a\ \text{and}\ X<T}.
+\end{equation}
+Then \(T-a\) is the last failure of \(F(X+a)=F(X)+Q\).
+The minimum number of states is \(T+1\) for deterministic
+transfers and exactly \(n_*\) for arbitrary max-plus transfers.
+Both minima can be realized with integer weights.
+\end{theorem}
+
+The hypothesis says that, from \(n_*-a\) onwards, the
+area count fits in every residue except possibly \(r\). In
+that residue the optimum is one tile short until \(T\), then
+meets the bound. Thus a single late gain determines both
+state counts. The lower bound comes from repeating states
+on a maximizing walk, the upper bound from arranging the
+return to the first state to take exactly the right time.
+
+\begin{proof}
+Equation~\eqref{eq:between-tail} gives the last failure directly.
+It also gives \(E(T)=1\) and \(E(T-a)=a+1\).
+By monotonicity along this residue, no smaller length than \(T\)
+has defect one.
+
+\emph{Deterministic transfers.}
+From the first repeated state onward the walk is periodic.
+If the cycle length is \(c\), the increment in value every \(c\)
+steps is \(Qc/a\) since the limiting slope is \(Q/a\).
+Integrality and coprimality give \(a\mid c\).
+The cycle cannot contain the state visited at step \(T-a\),
+since \(E(T-a+c)=1\).  Thus there must be at least \(T-a+1\)
+states before the cycle and at least \(a\) on it.  For equality
+take states \(0,\ldots,T\), starting at zero.  Give the edge
+\(j\to j+1\) weight \(F(j+1)-F(j)\), return from \(T\) to
+\(T-a+1\) with weight \(F(T-a+1)+Q-F(T)\), and give all
+terminal states weight zero.
+
+\emph{Repeated states on an optimal walk.}
+Choose a maximizing walk of length \(T\).  If a state repeats,
+write \(c>0\) for the distance between its two occurrences and
+\(w\) for the weight of the intervening closed walk.  Measure its cost by
+\(\gamma=Qc-aw\). This is nonnegative, since we can traverse it
+arbitrarily many times and no walk can exceed the area bound.
+Deleting it gives
+\[
+                  0\le E(T-c)\le1-\gamma\le1 .
+\]
+The leftmost defect is an integer and cannot be one, so it is
+zero.  Thus \(c\equiv r\pmod a\).  Inserting an extra traversal
+now gives \(2\le E(T+c)\le1+\gamma\), since \(a>2\).
+Consequently every such closed walk has cost exactly one.
+In particular the argument applies even to real edge weights.
+
+If no state repeats, the walk already uses \(T+1\) states.
+Otherwise two such edge intervals cannot be disjoint, or deleting both
+would give negative defect.  Hence no state occurs three times,
+and all repeated pairs straddle a common edge.  Indeed the
+largest left endpoint is strictly smaller than the smallest
+right endpoint.  Split the \(T+1\) state occurrences at that
+edge into parts of sizes \(u,v\).  Number each part from zero
+starting at its outer end.  A repeated state pairs indices
+\(i,j\) with
+\[
+                  T-i-j=c\equiv r\pmod a,\qquad i+j\equiv0\pmod a .
+\]
+For each residue \(i\bmod a\) we can use at most the
+smaller of its multiplicity on the left and the multiplicity
+of \(-i\bmod a\) on the right. Summing these minima bounds
+the number of repeated states.
+
+Write \(k=\fl{\tau/2}\).  If \(\tau=2k\), there are at most
+\(ka+1\) pairs.  This is immediate if the shorter part has at
+most this size.  Otherwise put \(u=ka+u'\), \(v=ka+v'\).
+Then \(u'+v'=r+1\le a\).  Beyond the \(k\) copies of every
+residue on each side, the extra residues
+\(0,\ldots,u'-1\) and \(0,\ldots,v'-1\) match only at zero.
+If \(\tau=2k+1\), the bound is \(ka+r+1\).  Again suppose
+both parts exceed this bound.  Now \(u'+v'=a+r+1\) and
+\(u',v'<a\), so exactly \(r+1\) extra residues match, counting
+zero and the positive pairs with sum \(a\).
+Subtracting the respective bounds from \(T+1\) gives
+\(n_*\) in both cases.
+
+\emph{An attaining graph.}
+Figure~\ref{fig:graph} illustrates the construction on the
+width-\(22\) example.
+We first compute \(E\) by minimizing costs.  Take the path
+\(0,\ldots,n_*-1\) starting at zero and keep all its forward
+edges.  Add the edges
+\begin{align*}
+    w+a-1&\longrightarrow w
+           &&(w\ge0,\quad w\equiv0\text{ or }1\pmod a,\quad
+               w+a\le n_*),\\
+    n_*-1&\longrightarrow n_*-r .
+\end{align*}
+The last edge costs one.  All other edges cost zero.
+The terminal cost of \(j\) is \(E(j)\), except that stopping
+at a positive multiple of \(a\) is forbidden.
+The two positions for the beginning of a zero-cost cycle
+make it possible to reach zero again at a prescribed cost.
+Forbidding those stops is important, since otherwise a walk
+might pay one unit and finish too early at a positive multiple
+of \(a\).
+
+A walk of length \(X\) ending at \(j\) and using the edge of
+cost one \(l\) times satisfies \(X=j+lr+pa\) for some \(p\ge0\).
+Its total cost \(E(j)+l\) is congruent to \(QX\) modulo \(a\).
+Indeed an ordinary return loses \(a\) positions relative
+to the forward path, and the cost-one return loses \(r\).
+If \(l=0\), monotonicity gives \(E(X)\le E(j)\).
+Otherwise \(X\ge n_*\), since the first use requires reaching
+the last state.  By \eqref{eq:between-tail}, a cost below \(E(X)\)
+would have to be one at \(X<T\).  This requires \(l=1\) and
+\(j=0\).  We show that the shortest such walk has length \(T\).
+
+For the return to zero define the integer
+\[
+  \lambda(ia)=ia,\qquad
+  \lambda(ia+j)=(i+1)a-j\quad(1\le j<a).
+\]
+Along any edge of cost zero this integer decreases by at most
+one.  From a positive multiple \(ia\) one can move to
+\((i-1)a+1\), follow the path to \(ia-1\), and return to
+\((i-1)a\).  Each of these steps decreases \(\lambda\) by one.
+From a state \(ia+j\), \(1\le j<a\), in a complete block of
+\(a\) states one can likewise advance to \((i+1)a-1\) and
+return to \(ia\).  These routes apply to \(n_*-r\).
+For \(\tau=2k\) this state is \(ka\), and for \(\tau=2k+1\)
+it is \(ka+a-r\) in a complete block.
+The shortest length reaching zero with cost one is therefore
+\[
+                 n_*+\lambda(n_*-r)=T .
+\]
+This proves that no walk understates the defect.
+
+For attainment at \(X<n_*\) use the forward path, except that
+a multiple of \(a\) uses the cycle at zero.  For any greater
+length or \(X=n_*\), first use that cycle enough times to leave
+a length \(j\in[n_*-a,n_*-1]\), then advance to \(j\).
+If \(a\mid X\), simply stay on the cycle ending at zero.
+In all other residues \eqref{eq:between-tail} gives the required
+terminal cost, except when \(X=T+pa\) for \(p\ge0\).  In this
+case use \(p\) initial cycles and the length-\(T\) walk just
+constructed.
+
+Finally, on an edge \(i\to j\) of cost \(c\) use max-plus weight
+\[
+             \frac{Q-c+\res{Qi}a-\res{Qj}a}{a}.
+\]
+For an allowed terminal state \(j\) use weight
+\((\res{Qj}a-E(j))/a\).  All weights are integers by the
+edge congruences.  The residue terms telescope, converting
+minimum defect to maximum count.
+\end{proof}
+
+\begin{example}\label{ex:graph}
+Return to width \(22\) and \(3\times11\) tiles. For lengths
+\(X<11\) only horizontal tiles fit. Their number is at most
+\(2\fl{X/3}\), by counting the tiles in each physical column.
+Rows attain this count. For residues zero and one modulo \(3\)
+this is the area count at every length. In residue two it is
+one short. The seven vertical tiles in Figure~\ref{fig:first}
+reach the area count at \(X=11\) and we can append rows.
+Thus \eqref{eq:between-tail} holds with \(Q=2,\ r=2\) and
+\(T=11=3\cdot3+2\). In fact the formula holds from length
+zero. The last failure of the row increment is \(8\).
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.84cm,y=1cm,every node/.style={labeltext},
+   state/.style={circle,draw=ink,minimum size=7.6mm,
+            line width=.6pt,fill=mist,inner sep=0pt},
+   arc/.style={draw=ink,line width=.65pt,-{Latex[length=2.1mm,width=1.5mm]}}]
+  \foreach \i in {0,1,2,4,5} \node[state] (v\i) at (\i,0) {\(\i\)};
+  \node[state,rectangle,fill=sand] (v3) at (3,0) {\(3\)};
+  \foreach \i/\j in {0/1,1/2,2/3,3/4,4/5}
+     \draw[arc] (v\i) -- (v\j);
+  \draw[arc] (v2) to[out=230,in=-50,looseness=1.06] (v0);
+  \draw[arc] (v3) to[out=130,in=50,looseness=1.06] (v1);
+  \draw[arc] (v5) to[out=230,in=-50,looseness=1.06] (v3);
+  \draw[jump] (v5) to[out=120,in=60,looseness=1.4]
+     node[above=2pt] {Cost \(1\)} (v4);
+  \node[anchor=east] at (-.36,0) {Start};
+  \draw[arc] (-.35,0)--(v0);
+  \node[anchor=east] at (-.26,-1.68) {Stop cost};
+  \node[anchor=east] at (-.26,-2.15) {\(\lambda\)};
+  \foreach \i/\t/\l in {0/0/0,1/2/2,2/4/1,3/\infty/3,4/2/5,5/4/4}{
+     \node at (\i,-1.68) {\(\t\)};
+     \node at (\i,-2.15) {\(\l\)};
+  }
+\end{tikzpicture}
+\caption{The six-state graph for Example~\ref{ex:graph}, shown
+in minimum-cost form. Solid edges cost zero. The square state
+admits no stop. The first use of the dashed edge takes at least
+six steps, followed by at least five more to return to zero,
+via \(4,5,3,1,2,0\). Stopping at \(3\) instead would incorrectly
+permit cost one after only eight steps.}\label{fig:graph}
+\end{figure}
+
+\subsection{A family with a sharp last exception}
+
+\Needspace{10\baselineskip}
+\begin{corollary}\label{cor:between-transfer}
+Take
+\[
+       m\ge4,\qquad a=4(m+1),\qquad s=2m+1,\qquad
+       b=da+1,\quad d\ge m,\qquad W=(a+s)b .
+\]
+Then Theorem~\ref{thm:between-states} applies with
+\(T=(ma+s)b\) and \(r=s\).  In particular both state minima
+are of order \(a^2b\), even though the eventual period of the
+defect is \(a\).
+\end{corollary}
+\begin{proof}
+Since \(s^2=ma+1\), we have \(\gcd(a,a+s)=1\) and \(r=s\).
+Theorem~\ref{thm:between} with \(h=e=1,\ t=s\) gives the stated
+defects in this residue for \(X\ge(a+s)b\).  For the others set
+\[
+          J=\ce{(m-1)/3},\qquad Z=\max(2a-1,Ja+s-1)b .
+\]
+We have \(Z<T/2-a<n_*-a\).  Indeed \(ma+s-2(2a-1)\ge s+2\)
+and \(m/2-J\ge(m-2)/6\ge1/3\), so
+\(ma+s-2(Ja+s-1)\ge 2a/3-s+2>2\).
+
+For \(X\ge Z\) with \(t'=X\bmod a\ne s\), the case \(t'=0\)
+tiles completely.  Otherwise put \(e'=\res{st'}a\).
+If \(t'<s\), then \(e'\ge3\), since the residues giving one
+and two are \(s\) and \(2s=a-2\).  Also
+\(\fl{st'/a}\le m-1\le Je'\).  The construction of
+Lemma~\ref{lem:base} on \(W,(Ja+t')b\) attains the area
+count, since \(st'\le m a+1\le b\).
+For \(t'>s\), write \(v=a-t'\le a/2\).  Since \(s=a/2-1\),
+\(e'\) equals \(v\) for even \(v\) and \(v+a/2\) for odd \(v\).
+Thus \(e'\ge a-t'\), and \cite[Theorem~1.1]{Multiples}
+attains the area count on \(W,(a+t')b\).
+Both constructions extend by rows of thickness \(a\) to the
+required length.  This proves \eqref{eq:between-tail}.  The
+eventual period is minimal because the eventual zeros of the
+defect are exactly the multiples of \(a\).
+\end{proof}
+
+\begin{example}
+For \(20\times81\) tiles at fixed width \(2349\), the optimum
+at length \(7189\) is \(10\,423\), and every larger length
+attains its area count.  Here \(T=7209=360\cdot20+9\).
+Thus a deterministic transfer needs exactly \(7210\) states,
+and a general max-plus transfer exactly \(3609\).
+\end{example}
+
+\subsection{Other modular inverses}
+
+The late gain need not come from \(b\equiv1\pmod a\).
+Take the parameters in \eqref{eq:between-board} with
+\[
+           e=1,\qquad M\ge2,\qquad x\phi\le b,\qquad 2t>a.
+\]
+Keep \(W=(a+s)b\) fixed, vary the other length \(X\), and put
+\(T=(Ma+t)b\).  We have \(Q\phi\equiv xt\equiv1\pmod a\), so
+\(Q=a+s\) is coprime to \(a\) and \(r=\phi\).
+
+\Needspace{7\baselineskip}
+\begin{corollary}\label{cor:between-inverses}
+The last failure of \(F(X+a)=F(X)+Q\) is \(T-a\).
+If \(2\fl{x/3}\ge M+2\), the exact state counts of
+Theorem~\ref{thm:between-states} also hold.
+\end{corollary}
+\begin{proof}
+For \(X\equiv\phi\pmod a\), Theorem~\ref{thm:between}
+gives the required defect when \(X\ge(a+t)b\).
+For the other residues put
+\[
+                J=\max(1,M-\fl{x/3}),\qquad Z=(Ja+a-1)b .
+\]
+Here \(x>M\ge2\), so \(J\le M-1\) and \(Z<T-a\).
+We show that the area count fits in every other residue for
+\(X\ge Z\).
+
+Let \(t'=\res{hX}a\).  A zero residue tiles completely.
+Otherwise \(t'\ne t\) and \(e'=\res{xt'}a\) satisfies
+\(2\le e'<a\), since \(xt\equiv1\pmod a\).
+Write \(t'=e't-ja\).  Then \(j=\fl{e't/a}\ge\fl{e'/2}\),
+so \(j/e'\ge1/3\).  In particular, from \(xt=Ma+1\),
+\[
+      xt'=(e'M-jx)a+e',\qquad e'M-jx\le e'J .
+\]
+Also \(x\res{t'b}a\le e'x\phi\le e'b\).
+Apply Lemma~\ref{lem:base} at length \((Ja+t')b\),
+using its sufficient conditions without any restriction on
+\(s+t'\).  Append rows of thickness \(a\) to reach \(X\).
+This proves the last failure assertion.  Under the extra
+inequality, \(x=(Ma+1)/t<2M\) since \(2t\ge a+1\).
+Thus \(M+2\le 2\fl{x/3}<4M/3\), so \(M>6\).
+Consequently \(J\le M/2-1\) and \(Z<T/2-a<n_*-a\), as required
+for \eqref{eq:between-tail}.
+\end{proof}
+
+For example, let \(M\ge12,\ h=M-2,\ x=2M-1\), and set
+\[
+      a=4M^2-8M+1,\qquad t=2M^2-3M-1,\qquad
+      b=xa+\res{h^{-1}}a .
+\]
+Indeed \(a=4Mh+1\), \(s=h x=a-t\), \(xt=Ma+1\),
+\(2t-a=2M-3>0\), and \(x\phi<b\).
+Since \(2\fl{x/3}\ge2(2M-3)/3\ge M+2\), both state
+counts apply with unbounded \(h\).
+
+\subsection*{What the state counts measure}
+The minima in Theorem~\ref{thm:between-states} and its
+corollaries concern a transfer taking one edge
+per unit of length. The graphs use finitely many initial optimum
+values as constants. Constructing these constants uniformly is
+a separate problem. The state counts place no restriction on
+algorithms that read a binary length by other means.
+
+\Needspace{12\baselineskip}
+\section{The last tile on the 899 by 1479 pallet}\label{sec:near}
+
+The displacement test does not decide every instance.
+In Example~\ref{ex:displacement899}, the arithmetic still allows
+two ways to place the vacancies. We will use the order in which
+horizontal tiles occur across a row to exclude both.
+
+\begin{theorem}\label{thm:near}
+The maximum number of \(19\times29\) tiles on \(899\times1479\)
+is \(2412\). Translations may be real and either orientation may
+be chosen independently for every tile.
+\end{theorem}
+
+The area calculation is
+\[
+              899\cdot1479=2413\cdot(19\cdot29)+58 .
+\]
+We give a packing of \(2412\). To rule out \(2413\) we first
+reduce the possibilities to a finite calculation with counts
+of intervals. In Section~\ref{sec:order} we restore the order
+of those intervals. The surviving counts cannot occur in any
+such order.
+
+\Needspace{16\baselineskip}
+\subsection{An explicit packing of 2412}
+Turn the board so its width is \(1479\) and its height is
+\(899\). The fallback in Lemma~\ref{lem:base} has \(h=2\),
+\(x=6\), \(t=13\), \(K=2\), with \(xt=4\cdot19+2\).
+Here are the six layers of its packing. They can also be
+checked directly.
+\[
+\begin{array}{c|rrr|rrr}
+ i&S_{i,0}&S_{i,1}&S_{i,2}&T_{i,0}&T_{i,1}&T_{i,2}\\ \hline
+ 0&377&116& 58&287&115& 57\\
+ 1&548&173&115&439&172&114\\
+ 2&700&433&172&699&343&171\\
+ 3&757&604&229&756&495&228\\
+ 4&814&756&489&813&755&399\\
+ 5&871&813&660&870&812&551
+\end{array}
+\]
+Set \(T_{-1,j}=0,\ S_{i,3}=0,\ T_{i,-1}=1479\).
+Beginning at height \(58i+57j\), use the following grids.
+\[
+\begin{array}{clcl}
+  j & \text{horizontal interval} & \text{rows} & \text{tile size}\\ \hline
+ 0,1,2   &[T_{i-1,j},S_{i,j})&3&29\times19\\
+ 0,1,2,3 &[S_{i,j},T_{i,j-1})&2&19\times29
+\end{array}
+\]
+At height \(348+57j\), for \(0\le j\le2\), fill
+\([T_{5,j},1479)\) with three rows of \(29\times19\) tiles.
+Finish with twenty full rows of these tiles from height \(519\).
+
+To check disjointness, the first grid type pushes each of
+three steps from \(T_{i-1,j}\) out to \(S_{i,j}\), raising
+the occupied height by \(57\) on that interval. The second
+raises it by \(58\) between the new step boundaries.
+On \([T_{i,j},S_{i,j})\), the step retracts during this rise.
+Here only a rise of one is needed. Leave that row vacant.
+Equivalently, counting vacancies as filled, the height at
+horizontal position \(z\) after layer \(i\) is
+\[
+           58(i+1)+57\,\#\{j\in\{0,1,2\}:z<T_{i,j}\}.
+\]
+The interleaving of the indicated endpoints and the divisibilities
+follow from the table. The final height is \(519+20\cdot19=899\).
+There are \(870\) tiles of width \(19\) and \(1542\) of width
+\(29\). The \(609\) vacant cells are precisely the sum of the
+step retractions. Figure~\ref{fig:witness} shows the arrangement.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.009cm,y=.009cm,every node/.style={labeltext}]
+  % Each call specifies the lower corner, tile sides, columns and rows.
+  \newcommand{\tileblock}[6]{%
+    \begin{scope}[shift={(#1,#2)}]
+     \ifnum#3=19
+       \fill[mist] (0,0) rectangle (#3*#5,#4*#6);
+     \else
+       \fill[sand] (0,0) rectangle (#3*#5,#4*#6);
+     \fi
+     \foreach \p in {0,...,#5}
+       \draw[ink!80,line width=.19pt] (#3*\p,0)--++(0,#4*#6);
+     \foreach \p in {0,...,#6}
+       \draw[ink!80,line width=.19pt] (0,#4*\p)--++(#3*#5,0);
+    \end{scope}
+  }
+  \tileblock{0}{0}{29}{19}{13}{3}
+  \tileblock{0}{57}{29}{19}{4}{3}
+  \tileblock{0}{114}{29}{19}{2}{3}
+  \tileblock{377}{0}{19}{29}{58}{2}
+  \tileblock{116}{57}{19}{29}{9}{2}
+  \tileblock{58}{114}{19}{29}{3}{2}
+  \tileblock{0}{171}{19}{29}{3}{2}
+  \tileblock{287}{58}{29}{19}{9}{3}
+  \tileblock{115}{115}{29}{19}{2}{3}
+  \tileblock{57}{172}{29}{19}{2}{3}
+  \tileblock{548}{58}{19}{29}{49}{2}
+  \tileblock{173}{115}{19}{29}{14}{2}
+  \tileblock{115}{172}{19}{29}{3}{2}
+  \tileblock{0}{229}{19}{29}{6}{2}
+  \tileblock{439}{116}{29}{19}{9}{3}
+  \tileblock{172}{173}{29}{19}{9}{3}
+  \tileblock{114}{230}{29}{19}{2}{3}
+  \tileblock{700}{116}{19}{29}{41}{2}
+  \tileblock{433}{173}{19}{29}{14}{2}
+  \tileblock{172}{230}{19}{29}{9}{2}
+  \tileblock{0}{287}{19}{29}{9}{2}
+  \tileblock{699}{174}{29}{19}{2}{3}
+  \tileblock{343}{231}{29}{19}{9}{3}
+  \tileblock{171}{288}{29}{19}{2}{3}
+  \tileblock{757}{174}{19}{29}{38}{2}
+  \tileblock{604}{231}{19}{29}{8}{2}
+  \tileblock{229}{288}{19}{29}{14}{2}
+  \tileblock{0}{345}{19}{29}{12}{2}
+  \tileblock{756}{232}{29}{19}{2}{3}
+  \tileblock{495}{289}{29}{19}{9}{3}
+  \tileblock{228}{346}{29}{19}{9}{3}
+  \tileblock{814}{232}{19}{29}{35}{2}
+  \tileblock{756}{289}{19}{29}{3}{2}
+  \tileblock{489}{346}{19}{29}{14}{2}
+  \tileblock{0}{403}{19}{29}{21}{2}
+  \tileblock{813}{290}{29}{19}{2}{3}
+  \tileblock{755}{347}{29}{19}{2}{3}
+  \tileblock{399}{404}{29}{19}{9}{3}
+  \tileblock{871}{290}{19}{29}{32}{2}
+  \tileblock{813}{347}{19}{29}{3}{2}
+  \tileblock{660}{404}{19}{29}{8}{2}
+  \tileblock{0}{461}{19}{29}{29}{2}
+  \tileblock{870}{348}{29}{19}{21}{3}
+  \tileblock{812}{405}{29}{19}{23}{3}
+  \tileblock{551}{462}{29}{19}{32}{3}
+  \tileblock{0}{519}{29}{19}{51}{20}
+  \draw[ink,line width=.9pt] (287,57.5)--(377,57.5);
+  \draw[ink,line width=.9pt] (115,114.5)--(116,114.5);
+  \draw[ink,line width=.9pt] (57,171.5)--(58,171.5);
+  \draw[ink,line width=.9pt] (439,115.5)--(548,115.5);
+  \draw[ink,line width=.9pt] (172,172.5)--(173,172.5);
+  \draw[ink,line width=.9pt] (114,229.5)--(115,229.5);
+  \draw[ink,line width=.9pt] (699,173.5)--(700,173.5);
+  \draw[ink,line width=.9pt] (343,230.5)--(433,230.5);
+  \draw[ink,line width=.9pt] (171,287.5)--(172,287.5);
+  \draw[ink,line width=.9pt] (756,231.5)--(757,231.5);
+  \draw[ink,line width=.9pt] (495,288.5)--(604,288.5);
+  \draw[ink,line width=.9pt] (228,345.5)--(229,345.5);
+  \draw[ink,line width=.9pt] (813,289.5)--(814,289.5);
+  \draw[ink,line width=.9pt] (755,346.5)--(756,346.5);
+  \draw[ink,line width=.9pt] (399,403.5)--(489,403.5);
+  \draw[ink,line width=.9pt] (870,347.5)--(871,347.5);
+  \draw[ink,line width=.9pt] (812,404.5)--(813,404.5);
+  \draw[ink,line width=.9pt] (551,461.5)--(660,461.5);
+  \draw[board] (0,0) rectangle (1479,899);
+  \node[anchor=north] at (739.5,-14) {\(1479\)};
+  \node[anchor=south,rotate=90] at (-14,449.5) {\(899\)};
+\end{tikzpicture}
+\caption{A packing of \(2412\) tiles, with the longer wall
+horizontal. The top twenty rows start at height \(519\).
+Below them the steps move to the right through six layers.
+Dark segments mark the one-cell-high gaps, with stroke width
+increased for visibility. Each grid is drawn to scale.}
+\label{fig:witness}
+\end{figure}
+
+\subsection{Groups of vertical starts}
+
+Return to width \(899\) and height \(1479\).
+By the normalization in Section~\ref{sec:displacement} we
+may assume integer coordinates. Vertical tiles have width
+\(19\), horizontal tiles width \(29\). From here on a
+\emph{phase} is height modulo \(19\), represented by
+\(0,\ldots,18\). We use the ordinary height for this label,
+so a vertical tile advances it by \(10\) and a vacancy by one.
+
+Assume \(2413\) tiles fit. By Example~\ref{ex:displacement899}
+we have \(\delta=0,\ \mu=2\). The vertical count is \(29D\),
+where \(21\le D\le51\) and \(D-2L\equiv13\pmod{19}\).
+The lower bound here is \(t+\lfloor st/a\rfloor=13+8\).
+In this section write \(B=-L\). The possibilities are
+\[
+\begin{array}{c|c|c|c}
+ B&R_0&D&\text{extra vacancies modulo }19\\ \hline
+ 2&0&28,\ 47&\text{one full row}\\
+ 0&1&32,\ 51&\text{one full column}.
+\end{array}
+\]
+Indeed, in addition to one vacancy at each pair of residues
+\(6\le i<19,\ 16\le j<19\), the excess matrix has a single
+row or column of ones, by the proof of
+Theorem~\ref{thm:displacement}. Thus for \(B=0\) the total
+vacant area at each phase below \(16\) is one, and at each
+of phases \(16,17,18\) it is \(14\).
+
+The next step is to locate all rows where a change of
+phase can affect the count. Recall that \(P(y)\) counts all vertical starts through row \(y\)
+inclusive, and \(T(y)\) counts vacancies through that row on
+its residue modulo \(29\). Extend the counts outside the
+board without adding rows. We use
+\[
+              P(y)\equiv3T(y)\pmod{29}.
+\]
+Indeed the number of vertical tiles in a row with \(g\) holes
+is \(3g\) modulo \(29\), by the width equation. Sum over that
+row residue. A clean row residue has zero holes in all.
+There are at most two other residues, with \(29\) holes each
+or \(58\) on one residue.
+
+Between two consecutive clean cuts \(l<v\), the number of
+starts in \((l,v]\) is zero or \(29\). It is a multiple of
+\(29\), and those starts all meet row \(v\), of capacity
+at most \(47\). Call each set of \(29\) starts a group, numbered
+from \(0\) to \(D-1\). A cut is \emph{active} when \(29\nmid T(y)\).
+These are exactly the cuts between the first and last start
+heights of a group, including the first but excluding the last.
+An active cut at \(y\) belongs to group \(\lfloor P(y)/29\rfloor\).
+A group with no active cut is called pure.
+
+On each residue modulo \(29\) take the maximal nonempty runs
+of active cuts, in steps of \(29\). They cover all vacancies
+when one includes the following cut on the same residue at
+the end of each run. In fact a positive increase of \(T\)
+between two multiples of \(29\) in a single step is impossible.
+For \(B=0\) this follows from the bound \(14\) on a row, and
+for \(B=2\) from the saturation assertion of
+Lemma~\ref{lem:displacement-bound}. There are therefore either two
+runs each accounting for \(29\) vacancies, or a single run
+accounting for \(58\).
+
+Successive cuts of a run belong to successive groups. There is
+a clean cut strictly between them, so their groups differ. If
+\(v_i\) is the clean cut ending group \(i\), then
+\(v_{i+1}\ge v_i+29\), since \(P(v_{i+1}-29)\ge29(i+1)\)
+at this clean cut. Together with the group span of at most two,
+this precludes skipping a group. Thus the cuts in a run have
+the form \(y_k=u+29k\) for the group indices \(k\) of an
+integer interval. Include the next \(k\) for the final vacancies.
+
+\subsection{Two rows where changes are possible}
+
+First suppose the two runs have a group in common. Their constants
+\(u\) differ by one, since the two cuts in the common group are
+consecutive. Use the smaller \(u\) and write \(y_k=u+29k\).
+Call the rows \(y_k,y_k+1\) marker \(k\). The groups meeting
+either run have consecutive indices \(c,\ldots,f-1\).
+Each such group starts at offsets \(0,1,2\) from \(y_k\),
+and the only possible vacancies are on markers \(c,\ldots,f\).
+In each gap of rows
+\[
+                         y_k+2,\ldots,y_{k+1}-1
+\]
+the group's \(29\) vertical intervals are present throughout.
+Each row is clean, so these are all the vertical intervals.
+Their complement consists of twelve intervals of width \(29\),
+filled by horizontal tiles. In each component of the complement
+the positions are forced from the left. Each such interval
+therefore has a constant phase, the bottom phase of its
+horizontal tiles. This gives an ordered list for the gap,
+with \(29\) vertical slots of width \(19\) and twelve horizontal
+ranks of width \(29\).
+
+\smallskip
+\noindent\emph{The two ends.}
+In each physical
+column read only vertical starts and vacancies, in order.
+A label in that column begins at zero. It is the height phase
+just before each event, and advances by \(10\) for a vertical
+start and by one for a vacancy. Horizontal tiles preserve it.
+All labels finish at \(16\). A pure group advances width
+\(19\cdot29=551\) from a single phase. In the prefix of pure
+groups this phase is forced at each step, since all remaining
+width is only \(348\). Thus before marker \(c\) there is
+width \(551\) at phase \(10c\) and width \(348\) at phase zero,
+added if the phases coincide. Likewise, reading backwards from
+the top gives width \(551\) at phase \(16-10(D-f)\) and width
+\(348\) at phase \(16\) just after the vacancies of marker \(f\).
+Read pure starts first at the entrance and last at the
+exit. For ties this is valid because the columns are disjoint.
+
+At the exit a pure start can even precede a terminal vacancy
+by one row. Indeed, if the first start of the last impure group
+is at \(a_*\), its pure successor cannot start before \(a_*+29\).
+Otherwise, when the later of the two groups finishes starting,
+both would still be present, requiring width \(1102>899\).
+The last possible vacancy is on row \(y_f+1\le a_*+30\).
+In the one-row inversion the pure tiles still cover their
+columns when that vacancy occurs. The two events therefore act
+on disjoint columns and commute in the label count. This
+justifies reading all terminal vacancies before the pure suffix.
+
+Write \(v_k=y_k\bmod19\). The entrance phase of the \(551\)
+columns must be \(v_c+\alpha\) for an offset
+\(\alpha\in\{0,1,2\}\). Indeed the first group requires width
+\(551\) from the three phases \(v_c,v_c+1,v_c+2\), even allowing
+a vacancy on the marker before a start. No other label can
+supply those positions. The reverse argument gives an exit
+offset \(\beta\) at marker \(f\). Consequently
+\[
+ v_k=10k-\alpha\pmod{19},\qquad
+ \beta-\alpha\equiv16-10D\equiv B\pmod{19},
+ \qquad \beta-\alpha=B .
+\]
+All phase expressions below are read cyclically.
+
+\smallskip
+\noindent\emph{The two thresholds.}
+For \(j=0,1\) let \(\lambda_j\) count the vertical slots
+with offset greater than \(j\). The two counts satisfy
+\(29\ge\lambda_0\ge\lambda_1\ge0\).
+At entrance take all offsets equal to \(\alpha\), at exit to
+\(\beta\). Write \(R\) for the profile of the twelve horizontal
+phases, initially all zero and finally all \(16\).
+Use primes for values above marker \(k\), and let \(g_0,g_1\)
+be the vacancy counts on its two rows. A signed transfer \(d_j\)
+counts the net gain of horizontal ranks above threshold \(j\)
+within the three phases. It may be negative. Width conservation
+gives
+\begin{align}
+ g_j &=19(\lambda'_j-\lambda_j)+29d_j,\quad j=0,1,
+       \label{eq:near-step}\\
+ R'-R&=-d_0[v_k]+(d_0-d_1)[v_k+1]+d_1[v_k+2],
+       \label{eq:near-flow}
+\end{align}
+where \([v]\) denotes the unit vector at phase \(v\).
+Indeed, before the events on the marker, set aside the
+columns of the preceding vertical slots at their ending
+phases \(v_k\) plus their offsets. After the events, set
+aside the new starts, removing them at their starting phases
+in the balance. At the ends use the prescribed widths of
+\(551\) instead. The remaining counts, in units of \(29\),
+are the horizontal profiles. Across threshold \(j\) the
+change \(d_j\) in their sum at phases \(v_k+j+1,\ldots,v_k+2\)
+satisfies \eqref{eq:near-step}, since precisely \(g_j\)
+vacancy events enter these phases from outside. No other
+phase changes. This proves both identities. We can pad the
+calculation to all \(k=0,\ldots,D\) by keeping the entrance
+and exit states unchanged.
+
+\subsection{Runs without a common group}
+
+We show that such runs obey either a one-row rule or
+\eqref{eq:near-step}--\eqref{eq:near-flow} with
+\begin{equation}\label{eq:near-serial}
+             \lambda_0=29\quad\hbox{or}\quad\lambda_1=0
+             \qquad\text{in every gap}.
+\end{equation}
+This step requires only counts, not the order of the slots.
+
+For one run use just one marker row and offsets \(0,1\).
+In the single-run case every vacancy lies on that residue.
+The same argument gives the one-threshold version of
+\eqref{eq:near-step}--\eqref{eq:near-flow}, with phases
+\(10k-\alpha,10k-\alpha+1\). For a run of this type in a two-run calculation, the gap list
+can be read
+at a single clean row of the gap where all \(29\) starts
+are present. If another residue is dirty, choose a clean
+row away from the endpoints. The sole run has
+\(\beta-\alpha=B\), so \(B=0\).
+
+\smallskip
+\noindent\emph{How the runs meet.}
+For two runs in disjoint group intervals, the marker
+phases are \(10k+c_1\) on the first run and \(10k+c_2\)
+on the second, with
+\[
+               c_1\in\{-1,0\},\qquad c_2\in\{B-1,B\}.
+\]
+These choices follow from the pure prefix and suffix as
+above. For the entrance the first active marker begins at
+the earliest start of its group. Earlier pure groups have
+already started. If one or more pure groups intervene, the first such
+group requires width \(551\) at an exit phase of the first
+run. The reverse argument at the second run gives the same
+condition on entry. The common phase after subtracting
+\(10k\) therefore belongs to both
+\(\{c_1,c_1+1\}\) and \(\{c_2,c_2+1\}\).
+To see that the profile between the runs is integral, the
+widths at the end of a run are multiples of \(29\). In fact
+at the last active cut of that run, with cumulative vacancy
+count \(T\), the number \(\lambda\) of late starts satisfies
+\(\lambda\equiv-3T\pmod{29}\). If \(g\) is the last increment,
+then \(19\lambda+g\equiv T+g\equiv0\pmod{29}\).
+After reserving \(551\) columns at the phase of the first
+pure group, the remaining \(348\) columns give the required
+profile unchanged through the intervening pure groups.
+
+If no pure group intervenes, the last marker of the first run
+and the first marker of the next have the same group index
+\(k\). Their phase pairs must still intersect. The outgoing
+vertical group reserves width \(551\) in the first pair,
+and the incoming group requires width \(551\) in the second.
+If the pairs were disjoint, the remaining width \(348\)
+could not supply it, since the vacancy events stay inside
+their respective pairs. This argument uses the labels before
+both sets of events and allows either physical order of the
+two rows.
+
+For distinct \(c_1,c_2\) the pairs thus meet at one phase.
+Use their union as the three phases, with
+\(\alpha=-\min(c_1,c_2)\) and \(\beta=\alpha+B\).
+On a run using the lower threshold put \(\lambda_1=0\),
+and on one using the upper threshold put \(\lambda_0=29\).
+Between the runs the reserved phase is the common one.
+When the end and beginning have the same index, balance
+both sets of events at that index in a single step.
+The same count of labels proves \eqref{eq:near-step} and
+\eqref{eq:near-flow} directly, with no assumption of an
+intermediate profile. In detail, reserve the lower group at
+its two ending phases and the upper group at its two starting
+phases. Record the vacancies at both rows. Every other
+column count in the label balance is unchanged. Subtracting
+the two reserved counts gives exactly the two horizontal
+profiles in the adjacent gaps. This gives \eqref{eq:near-serial}.
+
+\smallskip
+\noindent\emph{Excluding a single threshold.}
+If \(c_1=c_2\), use a single threshold, adding the two vacancy
+counts at a shared index. Again \(B=0\), and the initial and
+final offsets coincide. In every one-threshold case the sum
+of the signed transfers is \(58/29=2\). Match the twelve
+units individually at each transfer. Follow their phases as
+integers, taking each signed step without reduction modulo
+\(19\). The sum of the twelve final integers is two. Each is
+congruent to \(16\) modulo \(19\), so at least one must be
+at most \(-3\). Its first visits to
+\(-1,-2,-3\) require negative moves at phases \(18,17,16\)
+in this order. For offset zero the earliest indices are
+\(17,34,51\), with the last impossible because the final
+late count is zero. For offset one the earliest indices are
+\(0,17,34\), with the first impossible because the initial
+late count is \(29\). Delaying any of these dates by \(19\)
+would place the third visit after \(D\le51\). This disposes of a single threshold.
+
+\subsection{Finite calculation}
+
+Table~\ref{tab:near-histories} counts histories of
+\eqref{eq:near-step}--\eqref{eq:near-flow}. The following
+recursion specifies the calculation. With each state keep
+the two vacancy totals spent so far, initially zero. For
+each marker \(k=0,\ldots,D\) in order, do the following.
+\begin{enumerate}
+\item For each threshold, with \(T_j\) spent, take
+\(-12\le d_j\le12\) and every \(g_j\) in \([0,29-T_j]\)
+congruent to \(29d_j\) modulo \(19\). Compute \(\lambda'_j\)
+by \eqref{eq:near-step}. For \(B=0\), require \(g_j\le1\)
+if the phase of its row is below \(16\).
+\item Combine the two choices, requiring
+\(0\le\lambda'_1\le\lambda'_0\le29\) and nonnegative
+entries in \(R'\) from \eqref{eq:near-flow}. Add \(g_j\)
+to each corresponding total.
+\item After marker \(D\) require both totals to be \(29\),
+all vertical offsets to be \(\alpha+B\), and all twelve
+units to have phase \(16\). Count each accepted history once.
+\end{enumerate}
+The range of \(d_j\) follows by taking a difference of two
+sums between zero and twelve. One may reuse the continuation count for identical states
+at the same marker. We use one additional necessary test. Starting with the set
+\(\{16\}\), go backwards through the markers and adjoin
+a marker's three phases if any one is present. A unit
+outside the resulting set cannot reach \(16\), even allowing
+it to move freely among the three phases at each marker.
+
+\begin{table}[ht]
+\caption{Histories of phase counts. A dash means the final
+offset would exceed two. None of the histories satisfies
+\eqref{eq:near-serial}.}\label{tab:near-histories}
+\centering
+\begin{tabular}{ccrrr}
+\toprule
+\(B\)&\(D\)&\(\alpha=0\)&\(\alpha=1\)&\(\alpha=2\)\\ \midrule
+2&28&0&--&--\\
+2&47&0&--&--\\
+0&32&0&0&0\\
+0&51&\(11\,840\)&262&\(11\,840\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The last row gives \(11\,840+262+11\,840=23\,942\)
+accepted histories. In the next section we state the additional
+properties of their counts where we use them. Each is checked
+by following every accepted sequence of transitions, without
+further pruning. A history records successive states and makes
+no choices about the order of intervals.
+
+In each remaining history some gap satisfies
+\(0<\lambda_1\le\lambda_0<29\). Thus the two runs have a
+common group. The ordered lists are therefore available between the first and last
+markers with vacancies. A subscript \(k\) on a count or profile
+now refers to the list \emph{after} marker \(k\).
+Write \(E_k,M_k,Z_k\) for the numbers of early, middle and
+late vertical slots, with offsets \(0,1,2\) respectively.
+Thus \(E_k=29-\lambda_0,\ M_k=\lambda_0-\lambda_1,\
+Z_k=\lambda_1\) there. Reflection in height interchanges
+early and late, maps marker \(k\) to \(51-k\) and phase \(v\)
+of a horizontal tile to \(16-v\), and sends \(\alpha\) to
+\(2-\alpha\). This holds also for the padded counts, by
+reversing the steps. We need only \(\alpha=0,1\).
+
+\subsection{A second way to reproduce the count}
+Instead of choosing transfers, choose only the two permitted
+vacancy counts. Let \(p=v_k,\ q=v_k+1,\ w=v_k+2\) be the
+active phases. For the incoming state let \(E,Z\) denote the
+numbers of early and late vertical slots. The outgoing
+widths at the two outer phases are
+\[
+       W_0=19E+29R_p-g_0,\qquad W_2=19Z+29R_w+g_1,
+\]
+where \(R_p,R_w\) here denote entries of the incoming profile.
+For either width \(W_j\), there are at most twelve horizontal
+ranks, so their only possible number is
+\(r_j=\res{2W_j}{19}\). Indeed \(2\cdot29\equiv1\pmod{19}\).
+The corresponding vertical count is \((W_j-29r_j)/19\).
+The middle-phase counts follow by conserving all 29 vertical
+slots and the horizontal ranks in the triple. Discard any
+inadmissible counts and leave all other phases unchanged.
+
+Let \(m=\fl{(D+1)/2}\). Process \(m\) markers from the bottom
+and \(D+1-m\) from the top, using entry \(2-\alpha-B\)
+for the reversed calculation. To compare states at the meeting
+point, reverse the top computation by exchanging early with late,
+sending each horizontal phase \(j\) to \(\res{16-j}{19}\)
+and replacing spent totals \((t_0,t_1)\) by
+\((29-t_1,29-t_0)\). These changes follow by reversing the two
+thresholds. The congruence \(10D\equiv16-B\pmod{19}\) sends
+the triples to the required reversed triples. For each matching
+state multiply the two history counts, then sum. For the last
+row of Table~\ref{tab:near-histories}, the numbers of matching
+states in order of entry were \(18,92,18\). For all other
+rows there were none.
+
+\section{Restoring the order of the intervals}\label{sec:order}
+
+Every accepted history has \(D=51\) and \(B=0\). We now
+consider only these histories. Each phase below \(16\) has
+one vacancy in all, and each of the other three phases has
+fourteen. Thus the number on any single row is at most
+fourteen. We will use this small bound in portions of a row separated
+by fixed horizontal tiles, as in \cite{Ranks}.
+
+Table~\ref{tab:order} gives the case division. When the entry
+offset is \(1\), we count the phase-\(17\) ranks after marker
+\(19\), calling their number \(p\). Reflection exchanges \(p\)
+and \(10-p\). The first two cases have too few early vertical
+slots. In the last case we show that intervals from three
+different lists would have to occupy disjoint columns.
+
+\begin{table}[ht]
+\caption{Where the \(23\,942\) histories fail. The last two
+rows give counts before reflection.}\label{tab:order}
+\centering
+\begin{tabular}{lrl}
+\toprule
+Entry and case & Histories & Obstruction\\ \midrule
+\(\alpha=0,2\) & \(23\,680\) & At most \(285\) columns where \(290\) are needed\\
+\(\alpha=1,\ p=0,1,9,10\) & \(174\) & Too few early slots overall or on one side\\
+\(\alpha=1,\ p=3,5,7\) & \(88\) & At least \(928\) columns on a board of width \(899\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Fixed intervals and two moving ranks}
+
+\Needspace{10\baselineskip}
+\begin{lemma}\label{lem:color}
+At a marker of phase \(v\) between two gap lists, a horizontal
+rank of any phase outside \(v,v+1,v+2\) stays in the same
+position and keeps its ordinal. In the portions cut out by
+these fixed ranks, give each vertical slot its offset as a
+color, and a horizontal interval of phase \(v+j\) color \(j\).
+In each such portion the upper color at a physical column is
+at least its lower color. On each portion the gain of width of colors above \(j\)
+equals the number of vacancies there on row \(j\) of the
+marker, for \(j=0,1\).
+\end{lemma}
+
+\begin{proof}
+At an interior marker of phase \(v\), a horizontal rank not
+of phase \(v,v+1,v+2\) is fixed in position. Its tile crosses
+the marker. It keeps its rank in order from the left, since
+the width to its left determines the number of earlier
+horizontal intervals modulo \(19\), and there are only twelve.
+Indeed, each such interval contributes \(29\) to
+the left width, with \(29\) invertible modulo \(19\).
+The claim about colors follows column by column.
+In fact the lower interval occupies row \(j\) of the
+marker if its color exceeds \(j\), and the upper interval
+occupies that row if its color is at most \(j\). The increase
+in the width of colors greater than \(j\) is the number of
+vacancies on that row. No tile can fit entirely inside the
+two rows. These statements apply also between any two fixed
+ranks, or a fixed rank and the wall.
+\end{proof}
+
+We use Lemma~\ref{lem:color} to identify two horizontal ranks
+that advance together.
+When a threshold is crossed by two such ranks and no others,
+and the total vacancy count at that threshold is one, these
+ranks are in the same portion between fixed ranks. Indeed in
+each portion, the vacancy count is congruent modulo \(19\)
+to \(29\) times the change in the number of horizontal
+intervals above the threshold in color. Only one portion
+can have a nonzero change, since a nonzero change of magnitude at most twelve
+cannot be zero modulo \(19\). In particular two ranks changing
+together cannot move backwards across a threshold, which
+would require \(g\equiv-58\equiv18\pmod{19}\) vacancies.
+A forward crossing by both costs exactly one, since
+\(58\equiv1\pmod{19}\) and \(g\le14\).
+Figure~\ref{fig:ranks} shows the local width calculation.
+In particular, when the other ten ranks are fixed, the pair
+is consecutive in horizontal rank. This adjacency persists
+while either the pair or all other ranks stay fixed at each
+marker.
+
+For a pair of consecutive ranks among twelve, read
+from either wall towards the pair. We call the part up to the
+inner edge of the last rank before the pair the
+\emph{outer part} on the side. It is empty if there is no such
+rank. For as long as the ten ranks are fixed, no vertical
+color can decrease in their outer parts, since the pair
+cannot enter them. In fact in a portion containing only
+vertical slots the colors stay unchanged, as each threshold
+increase is less than \(19\) and is a multiple of \(19\).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.093cm,y=1cm,every node/.style={labeltext}]
+  \foreach \x in {0,29}
+     \draw[widetile] (\x,0) rectangle ++(29,.65)
+           node[midway] {\(v\)};
+  \foreach \x in {58,77,96}
+     \draw[longtile] (\x,0) rectangle ++(19,.65)
+           node[midway] {\(1\)};
+  \foreach \x in {0,19,38}
+     \draw[longtile] (\x,2.48) rectangle ++(19,.65)
+           node[midway] {\(0\)};
+  \foreach \x in {57,86}
+     \draw[widetile] (\x,2.48) rectangle ++(29,.65)
+           node[midway] {\(v+1\)};
+  \foreach \x in {0,19,38,58,77,96}
+     \draw[longtile] (\x,1.15) rectangle ++(19,.34);
+  \draw[board] (57,1.15) rectangle (58,1.49);
+  \draw[ink,densely dotted] (57,1.49)--(57,2.48) (58,.65)--(58,1.15);
+  \draw[leader] (41.5,1.98)--(57.5,1.5);
+  \node[anchor=east] at (41,1.98) {One vacant cell};
+  \node[anchor=east] at (-2,.325) {Below};
+  \node[anchor=east] at (-2,1.32) {Row \(0\)};
+  \node[anchor=east] at (-2,2.805) {Above};
+  \node[anchor=south] at (28.5,3.17) {\(3\cdot19=57\)};
+  \node[anchor=south] at (86,3.17) {\(2\cdot29=58\)};
+\end{tikzpicture}
+\caption{Two horizontal ranks advance across the first threshold.
+The labels give horizontal phases and vertical offsets.
+Three vertical slots of offset one below the marker supply
+\(57\) columns on its right. The three slots of offset zero
+above supply \(57\) on its left. One further column separates
+them. Here \(d_0=2,\ \lambda'_0-\lambda_0=-3\), giving
+\(g_0=2\cdot29-3\cdot19=1\). This is a local balance, with
+horizontal distances drawn to scale.}\label{fig:ranks}
+\end{figure}
+
+\subsection{Initially early slots}\label{subsec:near-early}
+
+We start with \(\alpha=0\), covering \(\alpha=2\) by
+reflection. In every such history the first marker with a
+vacancy has index at most \(15\) and the last has index at
+least \(47\). If there are six non-early slots after \(46\)
+the last index is at least \(48\). The lists used below are
+therefore interior lists, even when the count sequence was
+padded at an end.
+
+The finite calculation gives the following
+data with \(p\in\{5,7,9,10\}\) and \(1\le q\le p\).
+Both \(p\) and \(q\) are local rank counts.
+The notation \([i]\) again means a unit count at phase \(i\).
+\begin{align*}
+ R_{15}=R_{16}&=(12-p)[0]+p[17],\qquad M_{16}=0,\\
+ R_k&=2[f_k]+p[17]+(10-p)[18] &&(17\le k\le29),\\
+ R_k&=2[f_k]+q[16]+(p-q)[17]+(10-p)[18]
+                                  &&(k=30,31),\\
+ R_{32}&=2[f_{31}]+10[16],\qquad E_{17}=13.
+\end{align*}
+Here \(0\le f_k\le7\) through \(k=29\),
+\(f_{17}\in\{0,1\}\), \(f_{30}=f_{29}\in\{6,7\}\)
+and \(f_{31}\in\{7,8\}\). The ten ranks of phase \(16\)
+are fixed through marker \(46\). After it there are three
+or six non-early vertical slots. In the latter case
+\(Z_{46}=Z_{47}=0\), there are three non-early slots after
+marker \(47\), and there are still ten ranks of phase \(16\).
+At marker \(47\) the phase is \(14\), so in this latter case
+the late color on both sides consists exactly of those ten
+intervals. Its width is unchanged, whence the same intervals
+are fixed in position. Thus the two outer parts after marker
+\(32\) together contain at most three non-early vertical slots.
+
+\begin{lemma}\label{lem:early}
+The profiles for \(\alpha=0\) admit no ordering of the slots
+and ranks consistent with a packing.
+\end{lemma}
+\begin{proof}
+Call the ten ranks of phases \(17,18\) after marker \(17\)
+the old ranks and the ten of phase \(16\) after marker \(32\)
+the final ranks. In between, the pair of phase \(f_k\)
+advances. The old ranks are fixed from just after marker \(17\)
+through marker \(29\). At least one advance occurs then,
+since the phase of the pair changes. Its vacancy cost at
+a threshold crossed is one, as a transfer of two requires
+\(g\equiv1\pmod{19}\) and \(g\le14\).
+The pair is therefore consecutive. It stays fixed across
+markers \(30,32\), and the other ranks stay fixed across
+marker \(31\). Thus the numbers of old and final ranks
+on each side are the same.
+
+\smallskip
+\noindent\emph{Tracing old positions.}
+Every position occupied by an old rank is disjoint from
+the final ranks. For phase \(18\) it is fixed through marker
+\(31\) and has color two below marker \(32\). For phase
+\(17\) it has color two below marker \(30\), whose phase
+is \(15\). It leaves that marker in a late slot or in phase
+\(17\). Across marker \(31\), of phase \(6\), this gives a
+late slot, a fixed rank of phase \(17\), or a member of the
+advancing pair at phase \(8\). The first two have positive
+color at marker \(32\), of phase \(16\), and the third is
+fixed there. The final ranks have color zero, proving the
+claim. In particular every old position in a final outer
+part is in a non-early vertical slot. This accounts for
+width at most \(3\cdot19=57\), so at most one whole old
+interval of width \(29\) can be there. No old interval
+straddles the inner edge of a final rank by disjointness.
+
+\smallskip
+\noindent\emph{The width available to the final ranks.}
+The following
+observations apply in a prefix from either wall up to the
+start of an old rank on that side. Such a prefix lies outside
+the advancing pair through the lower list of marker \(30\).
+Its vertical slots have not changed color from the list
+after marker \(17\). In addition to early vertical positions
+there, only middle positions that become phase \(16\) at
+marker \(30\) can supply final width in the prefix. Indeed, the final color
+is zero at marker \(32\), so the supplying position below
+must be early or in phase \(16\). A rank of phase \(16\)
+was fixed across marker \(31\), and an early slot could
+have come only from an early slot there, since the incoming
+pair at \(31\) is outside this prefix. At marker \(30\)
+only early or middle positions can change to phase \(16\),
+and only early ones can remain early.
+
+On a side with no old interval in its final outer part, all
+final ranks are before the first old rank. Only early positions
+can supply them. If this first old rank has phase \(18\),
+it is fixed at marker \(30\), with no horizontal rank before
+it, so no change to phase \(16\) is possible there. If it
+has phase \(17\), it was fixed at marker \(17\), of phase
+\(18\). The prefix then had no horizontal rank on either
+side of that marker and no middle slot below it. Hence it
+has none above.
+
+\smallskip
+\noindent\emph{The exceptional side.}
+On that side, if it exists and has only one rank,
+allow its whole width of \(29\) in addition to the early
+positions. Otherwise all final ranks are before the second
+old rank. If this second rank has phase \(18\), it is fixed
+at marker \(30\), so at most one earlier rank of phase \(16\)
+can be present above that marker. This adds at most \(29\).
+If the second rank has phase \(17\), it was fixed across
+marker \(17\). Its prefix contains one horizontal interval.
+A first rank also of phase \(17\) is fixed too and allows no
+new middle slot. Otherwise the interval in the prefix changes
+from phase zero to \(18\). At marker \(17\) this changes its
+color from one to zero. The late vertical width cannot change,
+since its increase is below \(19\) and divisible by \(19\).
+With no middle slot below, the new middle width is then at
+most \(29+14\), hence at most \(38\) by divisibility.
+
+There are only thirteen early slots after marker \(17\).
+The two prefixes counted from opposite walls use disjoint
+early positions. Even allowing the one exceptional side, the
+width available to the final ranks is at most
+\[
+                     13\cdot19+38=285<10\cdot29 .
+\]
+This contradiction disposes of both outer entry offsets.
+\end{proof}
+
+\subsection{Initially middle slots}\label{subsec:near-middle}
+
+It remains to consider \(\alpha=1\). We give the profile
+data obtained in the same calculation. The four markers
+\(17,19,32,34\) have respective phases \(17,18,15,16\).
+There are \(p\) middle-stage ranks of phase \(17\) and \(t'\)
+of phase \(18\), where
+\[
+ p\in\{0,1,3,5,7,9,10\},\qquad t'=10-p .
+\]
+We use \(t'\) to distinguish this count from the wall parameter.
+The count by \(p\), before orienting the board, is
+\[
+\begin{array}{c|rrrrrrr}
+p &0&1&3&5&7&9&10\\ \hline
+\text{histories}&47&40&31&26&31&40&47
+\end{array}
+\]
+Reflection in height exchanges these two kinds. After reflection
+if needed, suppose \(t'\ge3\). In this orientation, the first
+marker with a vacancy has index at most \(19\) and the last
+has index at least \(49\). The profiles are
+\begin{align*}
+ R_{16}&=10[0]+2[i],&
+ E_{16}&=3i,\quad Z_{16}=0,\quad 0\le i\le8,\\
+ R_k&=p[17]+t'[18]+2[f_k] && (19\le k\le31),\\
+ R_{32}&=n[16]+(p-n)[17]+t'[18]+2[f_{31}],\\
+ R_{33}&=n[16]+(p-n)[17]+t'[18]+2[r],\\
+ R_{34}&=10[16]+2[r],&
+ Z_{34}&=3(16-r),\quad E_{34}=0 .
+\end{align*}
+Here \(0\le n\le p\), the \(f_k\) lie in \([0,16]\),
+\(f_{31}\le14\), and \(8\le r\le14\).
+When \(i>0\), the first marker with a vacancy is \(2\),
+where the pair first advances
+and \(E_2=3\). The other ten ranks have phase zero and
+are fixed through marker \(16\). The reflected facts apply
+at the top. In particular \(Z_{48}=3\) and the ten ranks
+of phase \(16\) are fixed from just after marker \(34\)
+through marker \(48\).
+
+Write \(\mathcal P,\mathcal T\) for the middle-stage ranks
+of phases \(17,18\), respectively. Write \(\mathcal C\) for
+the ten final ranks of phase \(16\), and \(\mathcal F\) for
+the other two. The pair \(\mathcal F\) is consecutive, since
+it must advance at least once while \(\mathcal C\) is fixed.
+Indeed, \(r\le14\) and \(R_{48}=10[16]+2[15]\).
+A threshold crossed on these advances again has one vacancy.
+The pair is fixed at markers \(34,32\), with the other ranks
+fixed across marker \(33\). The ranks \(\mathcal P,\mathcal T\)
+are fixed from just after marker \(19\) through marker \(31\).
+Thus the pair is consecutive back to that list.
+On each side the number of final ranks equals the number
+of middle-stage ranks. There are at most three late slots
+in the two final outer parts just after marker \(34\).
+
+\Needspace{8\baselineskip}
+\begin{lemma}\label{lem:rounding}
+At marker \(34\), an odd number \(t'\) of phase-\(18\) ranks
+must enter a single run of late vertical slots. For \(t'=10\)
+they enter one run or two runs with odd counts. Each run
+receiving at least two ranks is closer to the pair than every
+final rank on its side.
+\end{lemma}
+\begin{proof}
+The lower intervals of late color are late vertical slots
+and \(\mathcal T\). The upper ones are late vertical slots
+only. Consider one maximal upper run of late color, containing
+\(m\ge1\) members of \(\mathcal T\). It contains each such
+interval in full by color inclusion. The growth of late
+width in that run is at least
+\[
+ c(m)=19\left\lceil\frac{29m}{19}\right\rceil-29m
+  =\begin{cases}
+       (19-m)/2 &m\text{ odd},\\
+       19-m/2   &m\text{ even}
+    \end{cases}
+ \qquad(1\le m\le10).
+\]
+This follows by subtracting the lower late vertical width,
+a multiple of \(19\). The total growth is exactly \(c(t')\)
+by \eqref{eq:near-step} and \(g_1\le14\). Thus if \(t'\)
+is odd there is one such run. Indeed a proper split has either
+an even part, or at least three odd parts, either costing too
+much. If \(t'=10\), either there is one run or there are two
+with odd counts. A run with at least two members needs at
+least four slots, so it cannot be in a final outer part.
+All its members on that side must lie closer to the pair
+than every final rank on the side.
+\end{proof}
+
+\Needspace{8\baselineskip}
+\subsection{At least nine ranks of phase 18}
+\begin{lemma}\label{lem:nine}
+If \(t'\ge9\) the profiles do not admit a packing.
+\end{lemma}
+\begin{proof}
+
+Suppose \(t'\ge9\). On each side with any \(\mathcal T\)
+member closer to the pair than all \(\mathcal C\) members,
+take the prefix ending just before the innermost such
+\(\mathcal T\) interval. These sides account for at least
+nine members of \(\mathcal T\), by Lemma~\ref{lem:rounding}.
+The prefix contains every final rank on the side. Its terminal
+\(\mathcal T\) interval is fixed from just after marker \(19\)
+through marker \(33\), keeping the pair out of the prefix.
+The early width there just after marker \(19\) is at least
+\(29\) times the number of \(\mathcal T\) members on the side.
+To check this, the final intervals must be supplied at marker
+\(34\) by early positions or ranks already of phase \(16\).
+Only the \(\mathcal P\) ranks in the prefix can supply such
+ranks at marker \(32\), since the other horizontal intervals
+in the prefix are fixed \(\mathcal T\) intervals. At most
+the original early width can supply the early positions.
+Indeed no phase-\(15\) horizontal interval is in the prefix
+at marker \(32\), and marker \(33\) fixes all its horizontal
+intervals. Subtracting the number of \(\mathcal P\) members
+from the total number of final ranks gives the claim.
+In particular
+\[
+                 E_{19}\ge\lceil9\cdot29/19\rceil=14 .
+\]
+
+\smallskip
+\noindent\emph{The two exceptional histories.}
+Exactly two of the \(262\) histories in their original
+direction have \(t'\ge9\) and \(E_{19}\ge14\), one with
+\(p=0\), one with \(p=1\). Their reflections give the same
+two cases once we orient the board as above. In both, \(i=8\), and with
+\(Q=7[0]+p[17]+(3-p)[18]\) they give
+\[
+\begin{array}{c|c|c|c}
+ k&R_k&Z_k&g_1\text{ at marker }k\\ \hline
+17&Q+2[8]&5&8\\
+18&Q+2[10]&2&1
+\end{array}
+\qquad f_{19}=10 .
+\]
+Let \(\mathcal A\) be the ten phase-zero ranks just before
+marker \(17\). The pair advances while these ranks are fixed,
+so it is consecutive, with at most three early slots in
+the outer parts of \(\mathcal A\). It is fixed across marker
+\(17\). At that marker the late color below consists of
+\(\mathcal A\). Above, it consists of the seven remaining
+phase-zero ranks and five late slots. All five slots are on
+one side, say the left. In fact, on a side losing \(m\)
+phase-zero ranks the increase in late width is
+\(19\ell-29m\), where \(\ell\) is the number of new late
+slots there. A side losing none cannot have any new late
+slot since the total increase is eight. Splitting the loss
+\(3\) as \(1+2\) would cost at least \(c(1)+c(2)>8\).
+In particular the left side has at least three of the ten ranks.
+
+At marker \(18\) the lower late color consists of those five
+slots. The upper late color includes the pair, and the total
+increase is one. Hence at least \(57\) of the pair's \(58\)
+columns after marker \(18\) were in those five slots. At most
+eight columns of those slots were outside \(\mathcal A\) at
+marker \(17\). Thus each member of the pair now intersects
+the former left-hand \(\mathcal A\) intervals, since the two
+members together have at most nine columns not there.
+All the early positions to the left of the pair after marker
+\(18\) lie in that original outer part. They were already
+early before marker \(17\), by color inclusion, since the
+incoming pair at \(18\) was strictly to their right and no
+incoming horizontal interval there had color zero at \(17\).
+There are at most three such slots. At marker \(19\) the pair
+is fixed, and no early width is gained on the left. The
+phase-\(17\) ranks are fixed there and the number of
+phase-\(18\) ranks, of color zero, can only increase.
+
+The left side has kept its number of ranks, as the pair
+was fixed at \(17,19\) and the others at \(18\). Thus at least
+two of them belong to \(\mathcal T\), since \(p\le1\).
+At least one must be closer to the pair than the final ranks,
+as their width exceeds three slots. The prefix bound on this
+side needs at least \(\lceil2\cdot29/19\rceil=4\) early
+slots after marker \(19\), a contradiction.
+\end{proof}
+
+\Needspace{10\baselineskip}
+\subsection{At least three ranks of each kind}
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:near}]
+
+By Lemmas~\ref{lem:early} and~\ref{lem:nine} and
+reflection, only the \(88\) histories with \(p,t'\ge3\)
+remain. Both counts are odd. The same data now give
+\(i\ge2,\ f_{19}\ge2\) and, for some \(0\le m\le t'\),
+\[
+ \begin{split}
+ Q&=p[17]+(t'-m)[18]+m[0],\\
+ R_{17}&=Q+2[i],\qquad R_{18}=Q+2[f_{19}].
+ \end{split}
+\]
+As before, let \(\mathcal A\) be the ten phase-zero ranks
+before marker \(17\). The pair is consecutive then and is
+fixed at \(17,19\), with the other ranks fixed at \(18\).
+Thus on each side of the pair the number of ranks is the
+same in the lists of \(\mathcal A\), of
+\(\mathcal P\cup\mathcal T\), and of \(\mathcal C\).
+Apply the rounding argument also in reflection. All
+\(\mathcal P\) lie on one side and closer to the pair than
+all \(\mathcal A\) on that side. Similarly all \(\mathcal T\)
+lie on one side and closer to the pair than all \(\mathcal C\)
+on that side. The two sides chosen may be the same.
+
+\smallskip
+\noindent\emph{Disjointness on each side.}
+Regard each set of intervals as a set of physical columns.
+The middle-stage set \(\mathcal P\cup\mathcal T\) is
+disjoint from \(\mathcal C\). A \(\mathcal T\) position
+has late color below marker \(34\). A \(\mathcal P\) position
+has late color at \(32\), hence leaves that marker either
+in phase \(17\) or in a late slot. Across marker \(33\),
+of phase \(6\), it can therefore be fixed at phase \(17\),
+stay late, or be taken by the pair at phase \(8\). The first
+two have positive color at \(34\), and the third is fixed
+there. None can supply a member of \(\mathcal C\), whose
+color is zero. Reflection gives disjointness of the middle
+set from \(\mathcal A\).
+
+Read a nonempty side from its wall. Suppose its first
+middle-stage interval belongs to \(\mathcal P\).
+All \(\mathcal A\) intervals on this side are before it.
+This first interval is fixed across markers \(18,19\).
+The prefix before it contains no horizontal rank just after
+\(19\), and hence none just after \(17\), by rank preservation.
+All the \(\mathcal A\) positions there, of late color below
+\(17\), therefore become late slots and stay so until marker
+\(32\). They cannot supply \(\mathcal C\), by the same
+late-color argument at \(32,33,34\). If the first interval
+belongs to \(\mathcal T\), reflect in height to reach the
+same conclusion. Thus \(\mathcal A\) and \(\mathcal C\)
+are disjoint on a side where both are exterior to some
+middle-stage interval on that side.
+
+\smallskip
+\noindent\emph{Keeping the two sides separate.}
+A side containing both kinds already has \(\mathcal A,\mathcal C\) exterior to the pair
+in the middle list, by rounding. Consider a side with
+\(s_0\ge3\) members all of kind \(\mathcal P\).
+We show that no \(\mathcal C\) interval on that side can be
+farther in than the innermost \(\mathcal P\). Otherwise take
+the prefix through that \(\mathcal P\) interval. Below
+marker \(32\) the prefix contains late color of width at least
+\(2s_0\cdot29\), from the former \(\mathcal A\) positions
+and the \(\mathcal P\) intervals. Above \(32\) at most
+\(s_0\cdot29\) of this can be in phase \(17\), since all
+\(\mathcal P\) were on this side. The rest stays in late slots
+through marker \(34\). Indeed the pair above \(33\) is fixed
+at \(34\) and is farther in than the entire prefix under
+our supposition. This would leave at least \(s_0\cdot29>57\)
+late positions in a final outer part. This proves the claim.
+Reflection treats a side of kind \(\mathcal T\) only.
+
+We have now checked that all three sets of ten intervals are
+on their respective sides of the pair in the middle list.
+In particular the side-by-side disjointness just proved is
+global. The pair in that list is disjoint from them all.
+The required width is at least
+\[
+                       (10+10+10+2)\,29=928>899 .
+\]
+This excludes the last histories. Figure~\ref{fig:witness}
+attains the resulting upper bound of \(2412\).
+\end{proof}
+
+\Needspace{12\baselineskip}
+\section{Scope and verification}\label{sec:end}
+
+The displacement conditions are necessary. A feasible integer
+solution of \eqref{eq:displacement} alone need not supply a
+layout. The height criteria have explicit hypotheses. For
+example, Theorem~\ref{thm:displacement-tight} gives a necessary
+height when \(C_0=e\), but proves sufficiency only if \(e\mid\eta\).
+Theorem~\ref{thm:between} leaves some intermediate heights
+undecided when \eqref{eq:between-range} fails. The fixed
+\(899\times1479\) result decides every positive requested
+count for those four lengths. These results do not resolve
+the existence of polynomial-bit certificates with polynomial
+verification for all affirmative instances of Problem~55.
+
+The interval proofs in Corollary~\ref{cor:intervals} are
+arithmetic. We also checked the two tests at all \(702\) heights
+and at the next height in each progression, and sampled
+individual tiles in the lower packings. The finite calculation
+in Section~\ref{sec:near} is part of the proof. Its transitions, end tests and the statistics used in
+the order argument are given in the text. The second enumeration in that section
+joined histories from both ends and gave the same counts. The lower witness was checked
+cell by cell. Independently of the counting proof, we tested
+indexed packings by geometric sweeps, reconstructed groups
+and paths from tile positions, and tested the transfer graphs.
+The graph in Figure~\ref{fig:graph} uses the exact initial values.
+In tests of larger graphs, replacing unknown initial optima by
+grid counts tests only the graph construction.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the binary problem, directed the
+investigation and specified the verification and release criteria.
+OpenAI Codex developed the arguments, wrote the manuscript and
+software, prepared the figures, and conducted the literature
+search and automated reviews.
+
+\Needspace{19\baselineskip}
+\begin{thebibliography}{99}
+
+\bibitem{Multiples}
+N. Abdul-Hadi, \emph{Pallet loading on multiples of the long side},
+preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/25b25c7fa3c102e1c92c690c5e302ae1a00a2214/problems/14-pallet-loading/long-multiples.tex}{archived source}.
+
+\bibitem{Ranks}
+N. Abdul-Hadi, \emph{Horizontal ranks in pallet loading},
+preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/e7b11606d666ec282ab0f4236f25b0fcd636b3fa/problems/14-pallet-loading/horizontal-ranks.tex}{archived source}.
+
+\bibitem{Stag}
+N. Abdul-Hadi, \emph{Staggered grids and height obstructions in pallet loading},
+preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/7db9561f9aa240cfb1985c5ed9ef5d2e8fdd2565/problems/14-pallet-loading/staggered-grids.tex}{archived source}.
+
+\bibitem{Mixed}
+N. Abdul-Hadi, \emph{Mixed vacancies and modular inverses in pallet loading},
+preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/059b21d2c076d80ee43d4fdd995c593a59fe0185/problems/14-pallet-loading/mixed-vacancies.tex}{archived source}.
+
+\bibitem{Tropical}
+S. Almagor, I. Jecker, F. Mazowiecki, \L. Orlikowski,
+D. Purser and H. Sinclair-Banks,
+\emph{Representing one letter weighted automata over the tropical
+semiring}, 37th International Conference on Concurrency Theory,
+LIPIcs \textbf{391} (2026), Article 10.
+\href{https://doi.org/10.4230/LIPIcs.CONCUR.2026.10}{doi:10.4230/LIPIcs.CONCUR.2026.10}.
+
+\bibitem{Barnes}
+F.~W. Barnes, \emph{Packing the maximum number of \(m\times n\) tiles
+in a large \(p\times q\) rectangle}, Discrete Math. \textbf{26}
+(1979), 93--100.
+\href{https://doi.org/10.1016/0012-365X(79)90115-8}{doi:10.1016/0012-365X(79)90115-8}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 28 December 2026.
+
+\bibitem{Gaven}
+Gaven (submitter), \emph{Integer compaction and a bit-polynomial
+fixed-strip pallet algorithm}, We-Solve, issue 187 (2026),
+\url{https://github.com/We-Solve/research/issues/187}.
+
+\bibitem{Lenstra}
+H.~W. Lenstra, Jr., \emph{Integer programming with a fixed number of
+variables}, Math. Oper. Res. \textbf{8} (1983), 538--548.
+\href{https://doi.org/10.1287/moor.8.4.538}{doi:10.1287/moor.8.4.538}.
+
+\bibitem{Marenco}
+J. Marenco, \emph{Column (and row) generation algorithms for the
+pallet loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+\end{thebibliography}
+\end{document}

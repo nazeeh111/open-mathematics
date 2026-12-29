@@ -1,0 +1,2545 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.17in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,patterns}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={The complexity of completing pallet projections},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfkeywords={Pallet loading, arithmetic progressions, rectangle packing, polynomial space}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\Psp}{\mathsf{PSPACE}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Ppoly}{\mathsf{P}/\mathrm{poly}}
+\newcommand{\Sig}[1]{\Sigma^{\mathsf P}_{#1}}
+\newcommand{\Pie}[1]{\Pi^{\mathsf P}_{#1}}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\bit}{\{0,1\}}
+\definecolor{sea}{HTML}{006B70}
+\definecolor{ochre}{HTML}{A05D06}
+\definecolor{ink}{HTML}{203642}
+\tikzset{
+  dot/.style={circle,draw=ink,fill=white,inner sep=0pt,minimum size=4.8pt,
+    line width=.65pt},
+  on/.style={circle,draw=ink,fill=sea,inner sep=0pt,minimum size=5.4pt},
+  test/.style={rectangle,draw=ink,fill=orange!45,inner sep=0pt,minimum size=5.5pt},
+  route/.style={draw=sea,line width=1.3pt,line join=round},
+  pass/.style={draw=ink,line width=.7pt,-{Stealth[length=4.5pt]}},
+  note/.style={font=\small,align=center,text=ink},
+  frame/.style={draw=ink,line width=.75pt},
+}
+\setlength{\emergencystretch}{1.7em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title[Completing pallet projections]{The complexity of completing pallet projections}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 68Q17, 68Q25. Secondary 05B45, 52C15}
+\keywords{Pallet loading, rectangle packing, arithmetic progressions, polynomial space, succinct representations}
+\date{}
+
+\begin{document}
+\begin{abstract}
+Prescribe the horizontal positions of vertical \(2\times3\)
+tiles in rows \(0,3,\ldots,3J-3\) of a board of height \(3J-1\).
+Each record repeats a position on one residue class of the
+sample index. With binary data, completion is \(\Psp\)-complete,
+even for squarefree \(J\)
+and periods dividing \(J\) of the form \(D\) or \(Dp\), with
+\(D\) a common prime and \(p<D\) prime. Prime powers dividing
+\(J\) admit a polynomial algorithm. General periods at each
+fixed width \(W\ge4\) give a
+\(\Sig{\lfloor W/2\rfloor-1}\)-complete problem. A fixed cap
+of \(K\ge2\) tiles per sample gives \(\Sig{K-1}\)-completeness
+for one orientation, even for signed affine lists of fixed
+source dimension. Through width seven, polynomial-size circuits
+can always read a completion on feasible inputs.
+At larger fixed widths this is equivalent to
+\(\NP\subseteq\Ppoly\), and for unrestricted width to
+\(\Psp\subseteq\Ppoly\). We also treat two orientations.
+The five-input pallet problem remains open.
+\end{abstract}
+\maketitle
+
+\section{A missing row}
+
+Can three vertical tiles of width two and height three fit on a
+\(4\times8\) board? There is room for four. Now prescribe a tile
+covering columns \(0,1\) in row \(0\), a second covering \(1,2\)
+in row \(3\), and a third covering \(2,3\) in row \(6\).
+The first tile starts on the bottom wall. It pushes the second
+up to height three. The second pushes the third up to height six,
+so the top of the third would reach height nine. Moving the middle
+prescription one column to the left removes the obstruction
+(Figure~\ref{fig:board}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.48cm,y=.44cm]
+\foreach \a/\b/\c/\t in {0/1/6/{Forced above the wall},13/0/5/{A completion}}{
+ \begin{scope}[shift={(\a,0)}]
+ \fill[sea!9] (0,0) rectangle (2,3);
+ \fill[sea!9] (\b,3) rectangle ++(2,3);
+ \fill[sea!9] (2,\c) rectangle ++(2,3);
+ \ifnum\a=0
+  \fill[orange!18] (2,8) rectangle (4,9);
+  \fill[pattern=north east lines,pattern color=ochre] (2,8) rectangle (4,9);
+ \fi
+ \foreach \x/\y in {0/0,\b/3,2/6}{
+  \fill[sea!47] (\x,\y) rectangle ++(2,1);
+  \node[left,note] at (-.16,\y+.5) {\(\y\)};
+ }
+ \draw[step=1,ink!28,thin] (0,0) grid (4,8);
+ \draw[sea,line width=.85pt] (0,0) rectangle (2,3);
+ \draw[sea,line width=.85pt] (\b,3) rectangle ++(2,3);
+ \draw[sea,line width=.85pt] (2,\c) rectangle ++(2,3);
+ \draw[frame] (0,0) rectangle (4,8);
+ \foreach \x in {0,...,3} \node[below,note] at (\x+.5,-.08) {\(\x\)};
+ \node[note] at (2,-1.9) {\t};
+ \end{scope}
+}
+\draw[pass] (7.1,8.6) -- (4.23,8.6);
+\node[note,anchor=west] at (7.1,8.6) {one row};
+\draw[pass] (10.55,5.12) -- (13.4,3.81);
+\node[note,anchor=east] at (10.55,5.12) {moved slot};
+\draw[pass] (20.0,4.0) -- (16.4,4.94);
+\node[note] at (20.1,3.1) {bottom\\at \(5\)};
+\end{tikzpicture}
+\caption{Each dark strip is a prescribed slot in one sampled row.
+On the left the hatching shows the excess above the board.
+On the right the upper tile can start one row earlier because
+its short interval only touches the middle one.}\label{fig:board}
+\end{figure}
+
+\subsection*{Input}
+Use half-open cells with integral coordinates starting at zero.
+Let \(W,J\ge2\) be integers. The board is
+\([0,W)\times[0,3J-1)\). A \emph{slot} \((j,x)\) requires a
+vertical \(2\times3\) tile with left side at \(x\) covering
+\([x,x+2)\times[3j,3j+1)\). Its bottom coordinate is missing.
+A \emph{record} \((x,r,d)\), where \(0\le x\le W-2\) and \(0\le r<d\),
+prescribes every slot with
+\[
+              0\le j<J,\qquad j\equiv r\pmod d
+\]
+at that same \(x\). We call \(d\) the period. All numbers are
+integers in binary. Each record is the affine image of a single
+integer interval, since \(j=r+ud\) for consecutive values of \(u\).
+
+The \emph{layer} \(j\) consists of the slots in sampled row \(3j\).
+Repeated slots or interior overlap within a layer make the input
+invalid and are rejected. For valid input, \emph{completion} asks
+for one tile per slot, contained in the board with disjoint interiors.
+We allow real bottom coordinates. Integral ones will always suffice.
+
+We measure running time and space in the bit length of the input.
+In particular, expanding the list one layer at a time can take
+exponential time. Write \(\Psp\) for the class of decision problems
+solvable in polynomial space. All completeness statements use
+polynomial-time many-one reductions. Algorithms stated under
+period restrictions take those restrictions as promises.
+
+\begin{theorem}[Periods]\label{th:main}
+Completion is \(\Psp\)-complete. Hardness holds even with all
+the following restrictions.
+\begin{enumerate}
+\item \(J\) is squarefree and every period divides \(J\).
+\item For a common prime \(D\), every period equals \(D\) or
+\(Dp\) with \(p<D\) prime.
+\item All numbers except \(J\) may be written in unary. The total
+number of prescribed tiles fits in a single rectangular grid
+when the prescriptions are removed.
+\end{enumerate}
+If instead every period is one or a prime power dividing \(J\),
+completion and access to any one bottom coordinate of a common
+completion take polynomial bit time.
+\end{theorem}
+
+For a direct comparison, take squarefree \(J\) and periods dividing
+\(J\). One prime per period gives a polynomial algorithm. Two already
+allow the hardness construction. Nested periods also admit a polynomial
+algorithm for arbitrary \(J\).
+
+How much computation can a narrow board express? Write
+\(\Sig{h}\) for the level of the polynomial hierarchy using
+\(h\) alternating blocks of quantifiers over polynomial-length
+strings, starting existentially, followed by a polynomial-time test.
+The class \(\Pie{h}\) starts universally \cite{Hierarchy}.
+In particular \(\Sig1=\NP\), the class admitting polynomial-length
+certificates with polynomial-time verification.
+
+\begin{theorem}[Exact levels]\label{th:thin}
+For each fixed \(K\ge2\), completion with at most \(K\) slots
+in every layer is \(\Sig{K-1}\)-complete. Both of the following suffice for
+hardness.
+\begin{enumerate}
+\item The width is \(2K\), the integer \(J\) is squarefree
+and each period divides \(J\) and has at most three prime factors.
+\item The width is \(2K+2\), the cap remains \(K\) and
+the periods satisfy Theorem~\ref{th:main}(1)--(2).
+\end{enumerate}
+In both reductions every integer except \(J\) can be written
+in unary.
+
+Consequently for arbitrary periods the exact complexity at
+each fixed width \(W\ge4\) is \(\Sig{\lfloor W/2\rfloor-1}\)-complete.
+Widths two and three admit a polynomial algorithm.
+If each period divides \(J\) and has at most two prime factors
+counted with multiplicity, width four admits a polynomial
+algorithm and width five remains \(\NP\)-complete.
+\end{theorem}
+
+Thus general periods give \(\NP\)-completeness at widths
+four and five, \(\Sig2\)-completeness at widths six and seven,
+and one further level for each additional pair of columns.
+The proof uses order twice. For the upper bound, two cuts
+describe how far one can travel along the outside of a layered
+graph. Checking a pair of cuts leaves two fewer slots per layer.
+For the lower bound, we use the slots in left-to-right order to
+save partial answers while testing quantified Boolean formulas.
+
+What if feasibility is guaranteed and only the missing coordinates
+are wanted? A reader reports whether the tile in a queried slot
+starts exactly at the sample. This bit suffices to recover one
+common completion. Theorem~\ref{th:access} shows that polynomial-size
+readers on all feasible inputs exist exactly if \(\Psp\subseteq\Ppoly\).
+Its proof uses a single projection to force the answers for all
+strings of a given length. Through width seven short readers
+always exist. At every fixed width \(W\ge8\) their existence
+on all feasible inputs is equivalent to \(\NP\subseteq\Ppoly\)
+(Theorem~\ref{th:bounded}).
+
+\subsection*{General tile sizes}
+For tile sides \(a\le b\), sample every \(b\)th row and every
+\(b\)th column, fixing the two residues in advance. A vertical
+tile specifies which sampled row it covers and a short interval
+of columns. A horizontal tile gives the transposed data.
+Group the short starts by their quotients
+on division by \(a\), counting the groups separately in each
+orientation. We call each group a track. A track can be occupied
+for many consecutive samples while its short start changes at
+every step. Theorem~\ref{th:signed} gives a polynomial test in
+the description length and the number of such occupied runs,
+even when a slot is specified by a sum of positive and negative
+contributions from affine maps. Theorem~\ref{th:coarse} shows how
+to remove the run count if one can choose the short starts
+within their tracks. For one orientation,
+Corollary~\ref{co:rank} extends the exact levels of
+Theorem~\ref{th:thin} to signed affine lists.
+Allowing all slots to change, Theorem~\ref{th:coarse} replaces
+a packing using \(T\) tracks by \(O(T^3)\) rows or columns
+of abutting tiles with no loss in count.
+
+\subsection*{Context and plan}
+Problem 55 of The Open Problems Project \cite{TOPP} gives five
+positive binary integers, the two board lengths, the two tile
+lengths and a requested count. Each tile can turn independently
+and translate freely. Even membership in \(\NP\) is open
+\cite{TOPP,Marenco}. Here an additional list constrains positions.
+In particular a hard input in Theorem~\ref{th:main} can represent
+a count which is easy to attain with no list.
+
+The sampled intervals and the order comparisons in Section~\ref{sec:path}
+specialize the projection method of \cite{Proj}, which handles
+blocks of abutting intervals on consecutive samples.
+The change studied here is repetition at arithmetically spaced
+samples. Related work on temporal graphs allows edges to depend
+on time. Austin, Bose, Mazzocchi and Totzke
+\cite[Theorem 9 and Corollaries 10 and 14]{Temporal}
+prove polynomial-space completeness of one-player reachability
+with symbolic edge predicates, and lower bounds in the polynomial
+hierarchy with bounded numbers of temporal edges. Their predicates
+are given in existential Presburger arithmetic. In our graph the
+edge rule is fixed by geometry. A record makes a vertex available
+at just one residue. All edges respect the left-to-right order,
+and a path must use one vertex in every layer.
+
+Section~\ref{sec:path} identifies the obstruction and treats the
+positive part of Theorem~\ref{th:main}. Section~\ref{sec:few}
+shows how a small number of slots limits the obstruction.
+Sections~\ref{sec:clock}--\ref{sec:formula} build the hardness
+construction. Section~\ref{sec:advice} studies the size of completions.
+Sections~\ref{sec:both} and~\ref{sec:coarse} treat both orientations.
+
+\section{The chain between the walls}\label{sec:path}
+
+Write \(S_j\) for the abscissas in layer \(j\). Draw an edge
+from \(x\in S_j\) to \(x'\in S_{j+1}\) exactly when
+\[
+                          |x-x'|\le1.
+\]
+This means that the two short intervals overlap in positive length.
+A path visits one slot in every intervening layer, using these edges.
+A \emph{full path} goes from the first layer to the last.
+
+\begin{lemma}\label{le:path}
+A valid input has a completion if and only if it has no full path.
+In that case one completion puts the bottom at \(3j\) on every
+slot reachable from layer zero and at \(3j-1\) on every other slot.
+Every completion puts the first kind at \(3j\). On any slot from
+which the last layer can be reached, the bottom is at most \(3j-1\).
+\end{lemma}
+\begin{proof}
+Write the bottom as \(3j-z\). Covering the prescribed row means
+\(0\le z\le2\). The bottom wall forces \(z=0\) in layer zero.
+The top wall requires \(z\ge1\) in layer \(J-1\). There are
+no further wall restrictions. Tiles two or more layers apart
+are separated vertically. At an edge the earlier tile has the
+lower bottom, so the necessary and sufficient comparison is
+\[
+                 3j-z+3\le3(j+1)-z',\qquad
+                 \text{equivalently}\quad z\ge z'.
+\]
+The two forced bounds propagate as asserted. Without a full path,
+set \(z=0\) on the reachable slots and \(z=1\) elsewhere.
+Every edge from a reachable slot leads to a reachable slot.
+Thus all comparisons and both walls are respected.
+\end{proof}
+
+Validity can be tested by considering each pair of records with
+abscissas at distance at most one. The Chinese remainder theorem
+tests if their residue classes have a common index in \([0,J)\),
+using the least nonnegative solution if the congruences are
+compatible. To decide completion in polynomial space, iterate
+the layers with a binary counter. For each record retain a bit
+indicating whether it has a reachable slot in the current layer.
+The next set of bits depends only on the active records there
+and the preceding bits. This proves the upper bound in
+Theorem~\ref{th:main}.
+
+\subsection*{Computing with nested periods}
+
+\begin{proposition}\label{pr:chain}
+Join records whose abscissas differ by at most one.
+If the periods in each connected component are totally ordered
+by divisibility, completion and individual access take polynomial
+bit time.
+\end{proposition}
+\begin{proof}
+A path stays in one component, so consider just one.
+Use its distinct abscissas as states. For a set \(S\) of active
+abscissas, form a Boolean matrix \(M(S)\) whose entry at
+\((x,y)\) is one exactly if \(|x-y|\le1\) and \(y\in S\).
+Products use disjunction and conjunction for addition and multiplication.
+Starting with every state available, the product for the first
+\(t\) layers gives the reachable set in layer \(t-1\).
+We compute it for any given \(1\le t\le J\).
+
+Include period one and list the periods in increasing order.
+At period \(d\), temporarily use only records of period at most
+\(d\). The resulting word of matrices repeats with period \(d\).
+Cut \([0,d)\) at zero and \(d\), at \(t\bmod d\), and at the
+residues modulo \(d\) of \(r\) and \(r+1\) from every record
+\((x,r,e)\) with \(e\ge d\). Tabulate the products between
+all pairs of cuts. The table for period one is immediate.
+
+For the step from period \(c\) to period \(d\), with \(c\mid d\),
+a row where any newly included record occurs is a singleton
+between cuts. Compute its matrix directly. Every other piece
+uses the preceding periodic word. Its endpoints reduce modulo
+\(c\) to cuts in the preceding table, by divisibility.
+Its product is either a single table entry or a suffix,
+a power of the whole preceding period and a prefix, in that
+order. Use repeated squaring for powers and multiply adjacent
+pieces to build the table. After the last step, whole periods
+and a final prefix give the required product for \(t\).
+
+The numbers of states, cuts and levels are linear in the number
+of records. Each exponent and cut has polynomial bit length.
+Taking \(t=J\) tests all components. Taking \(t=j+1\) in the
+component of a requested slot gives the coordinate in
+Lemma~\ref{le:path}.
+\end{proof}
+
+If the periods divide \(J\), two records with relatively prime
+periods meet in some layer. Validity therefore precludes adjacent
+vertices of the component graph with relatively prime periods.
+For prime powers, each nontrivial component uses powers of a
+single prime. A period-one record is isolated. This proves the
+positive assertion of Theorem~\ref{th:main}.
+
+\begin{example}
+Let \(m\ge1\), \(J=2^m+1\), and \(W=3\). Prescribe \(x=0\)
+at even indices. Prescribe \(x=1\) at indices congruent to
+\(2^i-1\) modulo \(2^{i+1}\), for \(1\le i<m\).
+The only empty layer is \(2^m-1\). Indeed the exponent of
+two in \(j+1\) selects the unique record for every earlier odd
+\(j\). The missing layer permits completion. Adding its slot
+joins the two walls. The computation uses \(m\) records even
+though the path below the gap has \(2^m-1\) vertices.
+\end{example}
+
+There is another elementary positive case. Suppose all abscissas
+have the same parity. Edges can then connect only identical
+abscissas. A full path exists exactly when some abscissa occurs
+\(J\) times. This test even permits a record to specify a whole
+run \(x,x+2,\ldots,x+2(c-1)\), with \(c\) binary. Check overlapping
+runs for a common layer, then give each run weight equal to
+the number of occurrences of its residue. Sweeping the endpoints
+in the common parity class finds the greatest total weight at a
+point. Thus both horizontal multiplicity and arbitrary strides
+are allowed in this aligned case.
+
+\section{A bound on the number of slots per layer}\label{sec:few}
+
+The following order property will matter. Edges out of distinct
+positions cannot reverse their order. Indeed, if \(x<y\) in
+one layer then \(x+1\le y-1\), since the short intervals are
+disjoint. Thus an edge from \(x\) ends no farther right than
+any edge from \(y\). Two paths on a common range of layers
+that never meet have the same strict order throughout.
+
+\subsection*{Local questions about long intervals}
+Fix a bound \(K\) on the number of slots per layer. This bound
+can itself be checked in polynomial time by testing all
+\((K+1)\)-tuples of records for a common index.
+The following observation lets us check local requirements at
+exponentially many successive layers.
+
+\begin{lemma}\label{le:counts}
+For fixed \(K\), one can count in polynomial bit time the occurrences
+of each exact pair of active record sets at \(j,j+1\) over a given
+interval of indices. The same holds for a single layer at a time.
+\end{lemma}
+\begin{proof}
+For two sets of at most \(K\) records each, first require that
+these records be present, allowing additional records.
+Intersect the congruences, shifting the second set of residues
+by \(-1\). There are zero or one resulting residue classes,
+so counting in the interval is immediate. In decreasing order of
+the total set size, subtract the exact counts for all larger
+pairs containing these sets. Containment can be equality in one
+coordinate as long as it is strict in the other. The number of pairs considered
+is polynomial because \(K\) is fixed. The single-set argument
+is the same.
+\end{proof}
+
+The lemma still permits local tests after deleting selected
+vertices. We will use deletions specified by a rule on the active
+set, such as removing its leftmost member, with exceptions at
+named endpoints or on designated intervals. In counting, cut at
+each change of rule, allowing for the index shift by one. Thus
+a polynomial number of such intervals causes no problem.
+
+\subsection*{Two slots}
+If each layer has at most one slot, every layer must be occupied
+and every adjacent pair joined for a full path to exist.
+Lemma~\ref{le:counts} checks both conditions.
+
+\begin{lemma}\label{le:two}
+With at most two slots per layer, absence of a full path has
+a polynomial-bit certificate verifiable in polynomial time.
+This remains true on a subinterval with the deletions just described.
+\end{lemma}
+\begin{proof}
+An empty layer or an adjacent pair with no edge certifies failure.
+For the remaining certificates name indices \(i<j-1\) in the
+interval and choose a side, left or right. Require the following.
+\begin{enumerate}
+\item Every layer strictly between \(i\) and \(j\) has two slots.
+\item All edges out of layer \(i\) reach only the chosen side
+of layer \(i+1\).
+\item Between the interior layers there is no edge from the
+chosen side to the other side.
+\item The chosen side in layer \(j-1\) has no edge to layer \(j\).
+\end{enumerate}
+These conditions prevent a path through \([i,j]\).
+The counts in Lemma~\ref{le:counts} test all the local conditions.
+
+For necessity, start from every slot of the first layer of
+the interval. Let \(j\) be the first layer with no reachable
+slot. Assume there is no empty layer and every adjacent pair
+has an edge. At some step before \(j\), the image of the
+\emph{entire} preceding layer must omit a slot. Otherwise
+every slot would be reachable up to \(j-1\), and an edge
+would reach \(j\). Take the last such step up to \(j-1\),
+from \(i\) to \(i+1\). Its nonempty image is one of two slots.
+At every later step through \(j-1\) the image of the whole
+layer is the whole next layer. Consequently the reachable set
+cannot again be a whole layer, since that would reach \(j\).
+It remains a single slot out of two. It cannot change sides.
+A move from left to right, for example, would require an edge
+from the right to supply the left slot, violating order.
+This gives all four conditions.
+\end{proof}
+
+\begin{proposition}\label{pr:width}
+Completion on a board of width four is \(\NP\)-complete.
+\end{proposition}
+\begin{proof}
+Membership follows from Lemma~\ref{le:two}. Reduce satisfiability
+of a conjunction of clauses with at most three literals each.
+This standard source problem suffices because a polynomial-time
+verifier can be unrolled as a Boolean circuit with the witness
+as input. Existential gate bits and the truth tables of fan-in-two
+gates give clauses of size at most three, with a unit clause
+requiring acceptance.
+For \(n\ge1\) variables take the first \(n\) primes \(p_i\) and
+put \(P=\prod_i p_i\). Time \(t\), \(0\le t<P\), proposes
+the assignment \(t\bmod p_i\) for each variable. Test that
+each value is zero or one and test every clause.
+A literal on variable \(i\) passes when its residue is its
+satisfying Boolean value.
+
+One segment of layers is used for each time. Write \(A,B,C\)
+for starts \(0,2,1\), respectively. Place only \(A\) at the
+beginning of the segment. At each test place both \(A,B\)
+if the test passes and only \(C\) if it fails.
+Place only \(B\) after the tests, then one or more layers
+containing just \(C\) before the next segment. The start \(C\)
+connects to either side, whereas \(A\) and \(B\) do not
+connect to each other. Thus a path can cross the segment exactly
+when some test fails. The \(C\) layers at its end join successive
+segments (Figure~\ref{fig:thin}). The Chinese remainder theorem
+gives a time for each Boolean assignment. A full path exists
+exactly when the formula is unsatisfiable.
+
+For the records, let \(D\) be a prime larger than every \(p_i\)
+and large enough for the segment, using extra final \(C\) layers
+as needed. Take \(J=DP\). Each test depends on \(t\) modulo
+a product \(m\) of at most three distinct \(p_i\)'s. At offset
+\(h\) in the segment, list its required starts for each residue
+\(v\bmod m\) by records of period \(Dm\) and residue \(h+Dv\).
+Unconditional rows use \(m=1\). The primes and record list have
+polynomial size by the elementary bound below
+(Lemma~\ref{le:primes}). This is a valid projection.
+The chain criterion proves the reduction.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.92cm,y=.47cm]
+\foreach \s/\midrow/\name in {0/0/{All three tests pass},7/1/{The middle test fails}}{
+ \begin{scope}[shift={(\s,0)}]
+ \foreach \i/\t in {0/{start},1/{test 1},2/{test 2},3/{test 3},4/{end},5/{join}}{
+   \node[note,anchor=east] at (-.39,\i) {\t};
+ }
+ \foreach \i/\t in {0/A,1/C,2/B}{
+  \node[note] at (\i,-.82) {\(\t\)};
+ }
+ \draw[ink!45,densely dotted] (1,0) -- (1,5);
+ \draw[ink,thin] (0,0) -- (0,1) (2,3) -- (2,4) -- (1,5);
+ \ifnum\midrow=0
+  \draw[ink,thin] (0,1) -- (0,3) (2,1) -- (2,3);
+  \draw[route] (0,0) -- (0,3);
+  \node[on] at (0,2) {};
+  \node[dot] at (2,2) {};
+  \draw[ochre,line width=.9pt] (-.13,3.45) -- (.13,3.45);
+ \else
+  \draw[ink,thin] (2,1) -- (1,2) -- (0,3);
+  \draw[route] (0,0) -- (0,1) -- (1,2) -- (2,3) -- (2,4) -- (1,5);
+  \node[test] at (1,2) {};
+ \fi
+ \foreach \x/\y in {0/0,0/1} \node[on] at (\x,\y) {};
+ \node[dot] at (2,1) {};
+ \ifnum\midrow=0
+  \node[on] at (0,3) {};
+  \foreach \x/\y in {2/3,2/4,1/5} \node[dot] at (\x,\y) {};
+ \else
+  \node[dot] at (0,3) {};
+  \foreach \x/\y in {2/3,2/4,1/5} \node[on] at (\x,\y) {};
+ \fi
+ \node[note] at (.58,-1.8) {\name};
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{Paths run upwards. The columns of dots stand for abscissas
+\(0,1,2\) in that order. The heavy path cannot leave the left
+side when every test passes. A failed test provides the intermediate
+abscissa \(1\), allowing a change of sides.}\label{fig:thin}
+\end{figure}
+
+The same instances fit width five unchanged. Widths two and
+three permit only one slot per layer. The preceding construction
+uses up to four prime factors per period. Section~\ref{sec:formula}
+reduces this to three. What happens with two?
+
+\subsection*{One extra column under the two-prime restriction}
+
+\begin{proposition}\label{pr:extra}
+Suppose each period divides \(J\) and has at most two prime
+factors counted with multiplicity. Width four permits a polynomial
+bit-time test. Width five gives an \(\NP\)-complete problem,
+even for the periods of Theorem~\ref{th:main}(1)--(2) and all
+integers except \(J\) written in unary.
+\end{proposition}
+\begin{proof}
+In width four retain the notation \(A,B,C\) of
+Figure~\ref{fig:thin}. An empty layer permits completion by
+Lemma~\ref{le:path}. Test this by Lemma~\ref{le:counts}.
+In the absence of empty layers the only obstacle to a full path
+is a consecutive interval free of \(C\) containing both an
+\(A\)-only and a \(B\)-only layer. Indeed each \(C\) can join
+the choices on its two sides. Without any \(C\) we can test
+directly whether \(A\) or \(B\) occurs everywhere.
+
+\emph{Bounding the gaps.}
+Take a \(C\) record of period \(d_0\) and let \(m\) be the number
+of records. We claim \(d_0\le m^2\), even though the periods are
+written in binary. For a prime \(p\) dividing \(d_0\), let \(p^e\)
+and \(p^f\) be the exact powers dividing \(d_0\) and \(J\),
+respectively. From a layer \(i\) of this record consider the
+\(p\) distinct indices
+\[
+        i+k\,p^{e-1}(J/p^f)\pmod J,\qquad 0\le k<p .
+\]
+Any period not divisible by \(p^e\) divides the step. Its record
+cannot occur at \(i\), where the chosen \(C\) is alone, so
+it occurs at none of these indices. Each remaining record can
+occur at most once, since the indices differ modulo \(p^e\).
+All \(p\) layers are occupied, giving \(p\le m\). This proves
+the claim, including the case of a repeated prime.
+
+\emph{Finding a conflict.}
+Two witnessing indices differ by \(g\) with \(1\le g<d_0\).
+Enumerate \(g\), the order of the two sides and the residue
+\(0\le h<d_0\) of the earlier index. Write that index as
+\(d_0t+h\). Forbid \(C\) at every offset from zero through
+\(g\) and the opposite side at each endpoint. Nonemptiness
+then forces exactly the required endpoints.
+
+Each other period \(d\) shares a factor with \(d_0\), since
+otherwise its record would coincide with the chosen \(C\) in
+some layer by the Chinese remainder theorem. The case \(d_0=1\)
+already gives a full path. Thus \(d/\gcd(d,d_0)\) is one or
+a prime. To forbid a record of residue \(r\) at offset \(\delta\),
+exclude solutions of
+\[
+                  d_0t+h+\delta\equiv r\pmod d .
+\]
+This excludes nothing, everything or one residue modulo one
+prime. Collect the excluded residues for each prime \(p\)
+in a set \(E_p\), without listing the allowed ones.
+If no instruction excludes everything, the number of passing
+values in \(0\le t<L=J/d_0\) is
+\[
+                       L\prod_p (1-|E_p|/p),
+\]
+since the distinct primes divide \(L\). When \(h+g\ge d_0\),
+discard \(t=L-1\) if it passed, to avoid crossing the top wall.
+A positive remaining count witnesses a conflict. All operations
+take polynomial bit time. No factorization is needed.
+
+For example, repeat a word of ten layers, with \(A\) alone at
+index zero, \(B\) alone at nine and \(C\) everywhere between.
+At \(J=10\) there is a full path. At \(J=20\) the consecutive
+layers nine and ten block every path. Counting a conflict
+across the top wall would give a wrong answer at \(J=10\).
+
+\emph{One extra column.}
+In width five we can use pairs of starts
+\[
+                    \{0,3\},\qquad\{1,3\},\qquad\{0,2\}.
+\]
+At successive pairs the smaller starts always connect, as do
+the larger ones. A step from the smaller to the larger is
+possible exactly at \(\{1,3\}\) followed by \(\{0,2\}\).
+
+Again reduce satisfiability, with each clause nonempty and of
+size at most three. Use one distinct prime at least three for
+each variable and one for each clause. Time modulo a variable
+prime, reduced further modulo two, specifies its bit.
+Time modulo a clause prime, reduced further modulo the clause
+length, selects one literal of that clause, numbered from zero.
+All joint choices occur as \(t\) ranges over one period of the
+product of the primes.
+
+In a segment start with \(0\) alone. For each occurrence of a
+literal use two layers. Use \(\{1,3\}\) for the first if the
+occurrence is selected and \(\{0,3\}\) otherwise.
+Use \(\{0,2\}\) for the second if the literal is false and
+\(\{0,3\}\) otherwise. End with successive singletons
+\(3,2,1\), padding with zeros. The next segment starts at zero.
+A path must change from smaller to larger in the segment.
+It can do so precisely at a selected false literal, since a
+boundary between consecutive occurrences never permits this
+change. Thus there is no full path exactly when some assignment
+admits a true selection in every clause.
+
+Each varying layer uses only one prime. Take a common prime
+\(D\) larger than these primes and the required segment length.
+The records at each offset are obtained as in
+Proposition~\ref{pr:width}, with \(m=1\) or one smaller prime.
+This proves the claimed hardness. Lemma~\ref{le:two} gives
+membership.
+\end{proof}
+
+\subsection*{Backward steps at both extremes}
+
+There is a way to remove two slots per layer at a time.
+In a nonempty layer the leftmost and rightmost slots are its
+\emph{extremes}. They coincide in a singleton layer.
+Between every two successive layers add an edge going
+\emph{backwards} from the later leftmost slot to the earlier
+leftmost one. Do this also for the two rightmost slots.
+These new edges can travel far horizontally.
+
+\begin{lemma}\label{le:extreme}
+On an interval of nonempty layers, adding the backward edges
+preserves the existence of a path from the first layer to
+the last.
+\end{lemma}
+\begin{proof}
+Suppose such a path exists in the enlarged graph. Choose one
+using the fewest backward edges. If it takes a first backward
+edge from layer \(j\), let \(P\) be the forward prefix up to
+that edge. Say it steps back on the left. Thus \(P\) ends at
+the leftmost slot of layer \(j\).
+
+The new position in layer \(j-1\) is at or to the left of
+the slot of \(P\) there. Until the route meets \(P\) again,
+it must stay strictly to its left. A forward step cannot cross
+\(P\), by the order property. A backward step from strictly
+left of \(P\) cannot use the rightmost slot, so it can go only
+to the preceding leftmost slot. The route must eventually reach
+layer \(j\) again. Staying strictly left is impossible there.
+Consequently there is a meeting with \(P\). Following \(P\)
+directly to this meeting omits at least the first backward
+edge. This contradicts minimality. The right side is symmetric.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=.61cm]
+\foreach \j in {0,...,4} \node[note,anchor=east] at (-.4,\j) {\(\j\)};
+\node[note,anchor=east] at (-.4,5) {layer};
+\foreach \x in {0,2,3,4,5} \node[note] at (\x,-.85) {\(\x\)};
+\draw[route] (2,0)--(2,2);
+\draw[frame] (4,1)--(4,3)--(3,4) (4,3)--(5,4);
+\draw[ochre,densely dashed,-{Stealth[length=5pt]},line width=1pt]
+   (1.90,1.95)--(.14,1.07);
+\foreach \x/\j in {2/0,2/2,0/1} \node[on] at (\x,\j) {};
+\node[dot] at (2,1) {};
+\foreach \x/\j in {4/1,4/2,4/3,3/4,5/4} \node[test] at (\x,\j) {};
+\node[note,anchor=west] at (.05,3.08) {backward step};
+\draw[pass] (.85,2.68)--(.85,1.58);
+\node[on] at (6.75,3.45) {};
+\node[note,anchor=west] at (7.05,3.45) {reachable extreme};
+\node[test] at (6.75,2.1) {};
+\node[note,anchor=west] at (7.05,2.1) {unreachable extreme};
+\node[dot] at (6.75,.75) {};
+\node[note,anchor=west] at (7.05,.75) {interior slot};
+\end{tikzpicture}
+\caption{A backward edge can make an extra slot reachable.
+Here the slot at start zero in layer one becomes reachable
+from start two in layer two. There is still no full path.
+The last reachable left and right extremes are in layers two
+and zero, respectively. Only one backward edge is shown.}
+\label{fig:cuts}
+\end{figure}
+
+\begin{proof}[Proof of the upper bound in Theorem~\ref{th:thin}]
+We prove that absence of a full path with at most \(s\) slots per
+layer is in \(\Sig{s-1}\) for each \(2\le s\le K\).
+Use the original cap \(K\) in Lemma~\ref{le:counts}.
+Allow restrictions to subintervals and deletion rules of the kind
+described after that lemma. An empty layer certifies failure,
+and a single nonempty layer always has a path. We have already
+handled \(s=1\) in polynomial time and \(s=2\) in \(\NP\).
+
+Suppose \(s\ge3\). Label all first-layer slots \(1\) and all
+last-layer slots \(0\). At each side guess a cut between layers,
+labelling the corresponding extreme \(1\) up to the cut and \(0\)
+afterwards. Reject inconsistent labels on a singleton, checked
+by the local counts. Leave interior slots of intermediate layers
+unlabelled.
+
+Absence of a full path is equivalent to the existence of such
+cuts for which there is no forward path from a slot labelled \(1\) to a slot labelled \(0\) with all its interior slots unlabelled.
+Indeed a full path would have successive labelled slots of these
+two kinds. Conversely, in the absence of a full path use
+reachability in the enlarged graph of Lemma~\ref{le:extreme}
+to assign the labels. The last layer is unreachable, and the
+backward edges make the reachable extremes on each side an
+initial segment. No forward path can go from a reachable to an
+unreachable slot.
+
+Universally choose two labelled slots in increasing layer order.
+For a pair labelled \(1\) and \(0\), require failure in the subinterval
+between them, keeping just those endpoints and deleting both
+extremes in every intermediate layer. The new cap is \(s-2\),
+since a singleton intermediate layer becomes empty. For \(s=3\)
+this leaves a polynomial-time test. Otherwise use induction.
+Each recursion adds at most two alternating blocks, the guessed
+cuts and the universally chosen pair. The indices have polynomial
+bit length, and the deletion rules on the current active sets
+remain local. The claimed \(s-1\) blocks suffice.
+\end{proof}
+
+\section{Putting assignments in order}\label{sec:clock}
+
+The width-four construction tested all assignments. Quantifiers
+require control over the \emph{order} of these tests.
+For instance the matrix
+\[
+             (u\lor v)\land(\neg u\lor\neg v)
+\]
+has truth values \(0,1,1,0\) in lexicographic order.
+The prefix \(\forall u\,\exists v\) gives
+\((0\lor1)\land(1\lor0)=1\). Exchanging the two quantifiers
+gives \((0\land1)\lor(1\land0)=0\). We will visit the same
+four values in both constructions, changing which partial
+answers the path can retain.
+
+A time \(t\) will specify a segment of \(D\) layers.
+On some times the segment processes one assignment, and
+at other times it preserves the available choices.
+We first show how to recognize the useful times using only
+tests modulo small primes.
+
+\begin{lemma}\label{le:primes}
+For \(n\ge1\) we can construct disjoint, nonempty groups
+\(G_1,\ldots,G_n\) of primes, with products \(q_i\), such that
+\(q_1=2\) and \(q_{i+1}\ge2q_i\). The construction is polynomial
+in \(n\), including the numerical values of all the primes.
+One may also find a prime exceeding a prescribed positive integer
+\(b\) in time polynomial in \(b\).
+\end{lemma}
+\begin{proof}
+Use the primes in order, ending each group as soon as its product
+has reached twice the preceding product, starting with preceding
+product one. Let \(M\) be the largest prime used. Each \(q_i\)
+is at most \((2M)^i\), so the number of primes used is
+\(O(n^2\log M)\), by counting at least a factor of two per prime.
+
+For completeness let \(\pi(x)\) count primes up to \(x\).
+For integers \(m\ge1\),
+\[
+              2^m\le \binom{2m}{m}\le (2m)^{\pi(2m)} .
+\]
+The lower bound follows by multiplying the \(m\) factors
+\((m+i)/i\). In the factorial formula for the exponent of a prime
+\(p\), each power \(p^j\le2m\) contributes at most one to the
+exponent, giving the upper bound. Thus \(\pi(x)=\Omega(x/\log x)\).
+Our groups used every prime up to \(M\), giving
+\(M=O(n^2\log^2 M)\), hence a polynomial bound on \(M\).
+The same estimate supplies a prime above \(b\) and polynomial
+in \(b\). Trial division suffices for both searches.
+\end{proof}
+
+Set
+\[
+             P=\prod_{i=1}^n q_i,\qquad
+             w_i=P/q_i,\qquad
+             T(z)=\sum_{i=1}^n z_i w_i\quad(z\in\bit^n).
+\]
+The product \(P\) has polynomial bit length. Call a time in
+\([0,P)\) \emph{valid} if it equals \(T(z)\) for a bit string \(z\).
+
+\begin{lemma}\label{le:clock}
+The valid times list all strings in lexicographic order, once each.
+Validity together with any specified bit values is a conjunction
+of polynomially many clauses of at most two tests each.
+Each test checks membership of \(t\bmod p\) in an explicit set
+for a single prime \(p\) in the groups.
+\end{lemma}
+\begin{proof}
+We have \(w_1=P/2\) and \(w_{i+1}\le w_i/2\).
+The total sum is strictly less than \(P\) and each weight
+exceeds the sum of all later weights. This proves the order.
+
+For \(p\in G_i\), \(w_i\) is nonzero modulo \(p\) while
+all other weights vanish. Require \(t\bmod p\) to be zero
+or \(w_i\bmod p\), indicating bit zero or one.
+To require the indications to agree within \(G_i\), choose
+one prime \(h\in G_i\). For every other \(p\in G_i\) use
+\[
+ \begin{split}
+  (t\equiv0\bmod h)&\ \lor\ (t\equiv w_i\bmod p),\\
+  (t\equiv w_i\bmod h)&\ \lor\ (t\equiv0\bmod p).
+ \end{split}
+\]
+One further test at \(h\) fixes a requested bit.
+An accepted time agrees with \(T(z)\) modulo every prime of
+the squarefree number \(P\). The two numbers are in \([0,P)\),
+so they agree.
+\end{proof}
+
+\begin{example}
+For three bits the groups are \(\{2\},\{3,5\},\{7,11\}\).
+Thus \(P=2310\) and the weights are \(1155,154,30\).
+The eight valid times are
+\[
+         0,\ 30,\ 154,\ 184,\ 1155,\ 1185,\ 1309,\ 1339 .
+\]
+The first four share a leading zero. Within them the first two
+also share a second zero. At time \(1\), the prime \(5\)
+rejects the second bit since \(154\equiv4\bmod5\).
+\end{example}
+
+\section{Two operations on the reachable slots}\label{sec:bridge}
+
+At the beginning and end of a segment use the abscissas
+\[
+     X_i=2+8(i+B),\qquad -B\le i\le B,\qquad W=16B+10 .
+\]
+Call them \emph{lanes}. A bit \(a_i\) means that the slot at
+\(X_i\) can be reached from the current set of starting slots.
+By tracking a whole set we allow all path choices simultaneously.
+An operation has a \emph{guard}, a conjunction of one- or two-test
+clauses as in Lemma~\ref{le:clock}. If the guard is false the
+operation must retain every bit. The two operations when it is
+true are
+\[
+ \begin{array}{ll}
+ \text{copy from \(i\) to \(i'\), \(|i-i'|=1\)}&
+                 a_{i'}\gets a_i\lor a_{i'},\\[2pt]
+ \text{clear \(i\)}&a_i\gets0 .
+ \end{array}
+\]
+Only the displayed bit can change. In particular a copy keeps
+the original bit. We may assume that each guard has at least
+one clause, since our guards include validity.
+
+\begin{lemma}\label{le:ops}
+Each operation can be made by a number of layers linear in
+the guard length. There are at most \(2B+3\) slots in a layer.
+Each layer has a fixed list of abscissas and at most one further
+abscissa present conditionally on a single test or its negation.
+All short intervals in a layer are disjoint.
+\end{lemma}
+\begin{proof}
+Every operation starts and ends with just the lanes.
+Lanes outside an operation stay at their abscissas throughout.
+We give all positions relative to a source at zero.
+An edge permits a move by at most one, including a stationary step.
+
+\emph{Copy.}
+Take the target at eight, reflecting for a leftward copy.
+Begin with the following rows of positions in increasing time,
+one set per layer,
+\[
+ \{0,8\},\quad\{-1,1,8\},\quad\{0,2,8\},\quad
+ \{0,3,8\}.
+\]
+After the tests described below, end with
+\[
+ \{0,5,8\},\quad\{0,6,8\},\quad
+ \{0,7,9\},\quad\{0,8\}.
+\]
+At the beginning the source splits into a returning path and
+a path to the middle. At the end a path from the middle can
+enter the target. Neither split nor join ever uses two positions
+at distance one in a layer.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.90cm,y=.45cm]
+\draw[ink,line width=.72pt] (0,0)--(-1,1)--(0,2)--(0,11);
+\draw[ink,line width=.72pt] (8,0)--(8,9)--(9,10)--(8,11);
+\draw[route] (0,0)--(4,4)--(3,5)--(3,6)--(4,7)--(8,11);
+\draw[ochre,densely dashed,line width=1pt] (4,4)--(5,5)--(5,6)--(4,7);
+\foreach \i in {0,...,11}{
+ \ifnum\i=1 \node[dot] at (-1,1) {};
+ \else \node[dot] at (0,\i) {}; \fi
+ \ifnum\i=10 \node[dot] at (9,10) {};
+ \else \node[dot] at (8,\i) {}; \fi
+}
+\foreach \i in {1,2,3,4} \node[on] at (\i,\i) {};
+\foreach \i in {4,5,6,7} \node[on] at (\i,\i+3) {};
+\node[on] at (3,6) {};
+\node[on] at (5,5) {};
+\node[test] at (3,5) {};
+\node[test] at (5,6) {};
+\node[note,anchor=east] at (2.55,5) {\(A\)};
+\node[note,anchor=west] at (5.45,6) {\(B'\)};
+\node[note] at (0,-.85) {source};
+\node[note] at (8,-.85) {target};
+\foreach \i in {0,3,4,5,8} \node[note] at (\i,12.05) {\(\i\)};
+\draw[pass] (-2.35,2.3)--(-2.35,8.8);
+\node[note,rotate=90] at (-2.8,5.55) {time};
+\node[note,anchor=east] at (6.55,10.3) {join};
+\node[note,anchor=west] at (1.45,.70) {split};
+\end{tikzpicture}
+\caption{Copy over distance eight with one two-test clause.
+The square on the left occurs only if \(A\) passes and the one
+on the right only if \(B'\) passes. Each branch needs its own
+square. A path cannot switch between positions three and five
+in a single step. The outer paths retain the two original bits.}
+\label{fig:bridge}
+\end{figure}
+
+While testing the guard, positions zero and eight stay present.
+For a clause consisting of one test, require position four on one
+layer precisely when the test passes. For a clause \(A\lor B'\)
+use position four, then two rows with positions three and five,
+then position four again. In the first middle row three occurs
+only if \(A\) holds. In the second middle row five occurs only
+if \(B'\) holds. The other position on each of these rows is
+unconditional. Figure~\ref{fig:bridge} shows the resulting
+two alternatives. They are two units apart, so surviving this
+part requires one passing test. Use the indicated layers
+for each clause in succession.
+
+This path across the middle survives precisely when every clause
+passes. It remains separated from both outside positions until
+the final approach. At the split, the returning position \(-1\)
+and the outgoing position \(1\) both have the source as predecessor.
+At the join the two predecessors \(7,9\) both lead to the target.
+The target cannot send a path back to the source. This gives
+exactly the required copy.
+
+\emph{Clear.}
+Introduce a temporary position four units to the right of
+the source, leaving the source present. The new position
+initially has no predecessor. For each clause, copy from zero
+to four if \emph{all} its tests fail. This shorter copy uses
+\[
+ \{0,4\},\quad \{-1,1,4\},\quad
+ \{0,\ \boxed{2},\ 4\},\quad\{0,3,5\},\quad\{0,4\}.
+\]
+Use one boxed layer per test in that clause, including position
+two only on failure of the test. The temporary position therefore
+receives the original bit if any clause fails. Finally omit zero
+and use the successive single positions \(4,3,2,1,0\).
+Only the temporary bit can return. This keeps the source bit
+when the guard fails and clears it when the guard passes.
+
+The temporary position at five in a short copy remains three
+units from the next permanent lane. At the two outermost lanes
+the smallest possible abscissa is at least one and the largest
+is at most \(16B+7\). Every listed position fits the board,
+and no adjacent layer admits an unintended edge to a neighboring
+lane. The two-position choice in a long copy, or the temporary
+position and the middle of a short copy, add at most two slots
+to the \(2B+1\) lanes.
+\end{proof}
+
+To transfer from a lane to a distant lane through empty
+intermediate lanes, perform adjacent copies along the route.
+Then clear the intermediate lanes and, if desired, the source.
+Here \emph{empty} means that the bit is zero, while the slot
+is present. Give every operation the same guard. On a false
+guard the whole sequence acts as the identity.
+
+\begin{lemma}\label{le:repeat}
+A list of the operations in Lemma~\ref{le:ops} can be performed
+at all \(P\) times by records of the form in Theorem~\ref{th:main}.
+The construction takes time polynomial in the number of clock
+bits, the numerical radius \(B\) and the list length including
+all guards. Only \(J\) needs binary notation for this bound.
+\end{lemma}
+\begin{proof}
+Use one initial row of lanes and concatenate the layers of the
+operations, identifying successive equal boundary rows.
+Let \(D\) be a prime larger than the resulting length and
+all primes used in the clock. Pad to length \(D\) with rows of
+lanes. Such rows between segments preserve every bit.
+Lemma~\ref{le:primes} bounds \(D\) polynomially.
+Take \(J=DP\).
+
+At offset \(h\) in the segment a fixed start \(x\) uses
+the record \((x,h,D)\). If \(x\) depends on time modulo \(p\),
+use the records
+\[
+                (x,h+Dv,Dp)
+\]
+for precisely the allowed residues \(0\le v<p\). These are
+disjoint at the given offset. The index \(j=Dt+h\) has exactly
+the prescribed slots. The distinct primes make \(J\) squarefree,
+and every period divides it. With \(M\) the largest clock prime,
+there are at most \(D(2B+3+M)\) records, since each offset has
+at most one conditional start. The width \(16B+10\), all periods
+and all residues are polynomially bounded as well.
+\end{proof}
+
+\section{Computing a quantified formula}\label{sec:formula}
+
+Write a quantified Boolean formula in prenex form, with all
+quantifiers first. Its matrix is a conjunction of clauses.
+A \emph{block} here means a maximal consecutive run of the same
+quantifier. Think of a universal block as asking for success at
+every value of its bits and an existential block as asking for
+success at some value. This interpretation also applies with
+additional free parameters fixed in advance.
+
+\begin{lemma}\label{le:eval}
+Let the formula have \(B\) existential blocks.
+A list of guarded operations on lanes \(-B,\ldots,B\)
+processes its assignments in lexicographic order.
+Starting with a bit \(c\) on lane zero and all other bits zero,
+the list ends with all other bits zero and with
+\[
+          c\ \land\ \text{the truth value of the formula}
+\]
+on lane zero. The same list is used at each time. It is the
+identity at invalid times and has size polynomial in the
+formula length.
+\end{lemma}
+\begin{proof}
+First describe the operations at valid times.
+For a leaf, meaning one complete assignment, clear the central
+bit for every clause all of whose literals are false.
+The outgoing bit is the incoming bit conjoined with the value
+of the matrix.
+
+A universal block needs no extra lane. Process its children in
+succession, passing the output of one to the next. The central
+bit is thereby multiplied by all their truth values.
+
+An existential block with \(k-1\) existential blocks inside it
+uses two additional lanes, \(+k\) for the original bit and
+\(-k\) for accumulated successes. All its children use only
+the lanes strictly between them.
+\begin{enumerate}
+\item On entering the block, move the central bit to \(+k\),
+clearing the centre.
+\item Before each child, copy the bit at \(+k\) to the centre,
+keeping the original. After the child, transfer the result into
+\(-k\) by disjunction and clear the centre.
+\item On leaving the block, clear \(+k\) and move \(-k\) to the
+centre, clearing \(-k\).
+\end{enumerate}
+The intermediate lanes on each transfer are empty when used.
+Indeed, inductively a child returns all its auxiliary lanes to
+zero. The two outer lanes persist during each child.
+If the original bit was \(c\) and the child values are
+\(v_1,\ldots,v_s\), then after the first \(h\) children the
+bit at \(-k\) is \(c\land(v_1\lor\cdots\lor v_h)\).
+This proves the stated action by induction.
+
+To use a single list at each assignment, let an existential
+block consist of bits \(a,\ldots,b\) in the prefix of length \(n\).
+Entry is required when bits \(a,\ldots,n\) are all zero,
+and the copy before a child when bits \(b+1,\ldots,n\)
+are all zero. These zero conditions are processed from
+outermost to innermost, doing entry before copy in a block.
+Process the leaf next. Then work in reverse block order.
+The transfer after a child uses the all-one condition on
+\(b+1,\ldots,n\), and exit uses the all-one condition on
+\(a,\ldots,n\). A condition on an empty suffix holds at
+every valid time. These are exactly the boundaries of the
+subtrees in lexicographic order.
+
+Each of these conditions, and falsity of every literal of
+one clause, fixes specified bits. Append its tests to the
+validity conditions of Lemma~\ref{le:clock}. A contradiction
+in the requested bits simply gives an operation which never
+fires. Every transfer takes \(O(B+1)\) adjacent copies and
+clears. The total list and all guards have polynomial length.
+\end{proof}
+
+\begin{example}\label{ex:bits}
+For the two-variable matrix at the beginning of
+Section~\ref{sec:clock}, \(q_1=2\), \(q_2=15\).
+Take the prefix \(\forall u\,\exists v\) and start with
+central bit one. The following are the bits immediately
+after the transfer of each child result to the left lane,
+before any exit step.
+\[
+\begin{array}{c|c|c|ccc}
+ t&(u,v)&\text{leaf value}&-1&0&+1\\ \hline
+ 0 &(0,0)&0&0&0&1\\
+ 2 &(0,1)&1&1&0&1\\
+ 15&(1,0)&1&1&0&1\\
+ 17&(1,1)&0&1&0&1
+\end{array}
+\]
+The first pair of rows leaves a one at the centre after exit,
+so the second pair can be processed. For the prefix
+\(\exists u\,\forall v\) a child consists of two leaves.
+Neither child retains its bit through both leaves.
+\end{example}
+
+\subsection*{The source of the reduction}
+We recall the space simulation to make explicit a uniformity
+point needed again in Section~\ref{sec:advice}.
+
+\begin{lemma}\label{le:machine}
+For each language in \(\Psp\) and each input length \(r\), one
+can produce in time polynomial in \(r\) a prenex formula with
+\(r\) free bits that is true exactly on the accepted inputs of
+that length. Its matrix can be a conjunction of clauses with at
+most three literals each.
+\end{lemma}
+\begin{proof}
+Use a fixed deterministic polynomial-space decider with a
+canonical accepting configuration after cleanup. Encode a
+configuration by \(s\) bits, for a polynomial \(s\) in \(r\).
+Checking equality or one legal step has a polynomial-size Boolean
+circuit constructed by inspecting the state, heads and tape cells.
+The initial configuration uses the \(r\) input bits.
+The machine can erase its input before accepting by using a
+writable copy in its configuration.
+
+Let \(R_0(X,Y)\) check equality or one step. For \(R_{h+1}(X,Y)\)
+use the formula
+\[
+ \exists Z\ \forall U,V\quad
+ \bigl((U=X\land V=Z)\lor(U=Z\land V=Y)\bigr)
+                           \ \Longrightarrow\ R_h(U,V),
+\]
+where the quantified strings have length \(s\) and the
+implication is within the quantifiers. It asserts reachability
+in at most \(2^{h+1}\) steps by choosing a midpoint.
+Only one copy of the preceding formula is used. A halting
+deterministic run visits at most \(2^s\) configurations.
+Use \(R_s\) on the initial and accepting configurations.
+Move the inner quantifiers to the front with fresh variables,
+since they do not occur in the preceding antecedents.
+The remaining circuit has polynomial size. Append existential
+bits for its gates, enforce each fan-in-two gate by clauses
+of length at most three, and require the output bit to be one.
+This preserves the value for every choice of the free bits.
+\end{proof}
+
+\begin{proof}[Proof of hardness in Theorem~\ref{th:main}]
+For any language in \(\Psp\), use Lemma~\ref{le:machine}
+for its complement, substituting the particular input.
+This gives a closed formula which is false precisely on the
+desired positive instances. Add a dummy quantified bit if needed.
+
+Initially every lane in layer zero is reachable. Prepend to the
+list of Lemma~\ref{le:eval} instructions clearing each noncentral
+lane, guarded by validity and the all-zero assignment.
+This happens exactly once, at time zero. The radius \(B\)
+counts existential blocks, so Lemma~\ref{le:repeat} applies to
+the resulting list in polynomial time. The last layer has
+a reachable slot exactly when the formula is true. Thus
+Lemma~\ref{le:path} gives completion exactly for the intended
+inputs. All records and dimensions obey the restrictions in
+Theorem~\ref{th:main}. In particular \(J=DP\ge6\).
+The number of slots is at most \((2B+3)J\).
+Without prescriptions a grid of vertical tiles holds
+\[
+                 (8B+5)(J-1)\ \ge\ (2B+3)J .
+\]
+Together with the upper bound and Proposition~\ref{pr:chain}
+this proves Theorem~\ref{th:main}.
+\end{proof}
+
+\subsection*{Attaining the exact level at a fixed width}
+
+The space proof allowed spare positions between lanes. To
+match the upper bound of Section~\ref{sec:few}, we need to
+control both the number of slots appearing at once and the
+number of columns available. To see the difficulty, consider a
+copy. The source and target must both keep their old bits,
+so the moving bit needs a third slot. We make room for it
+by shifting a suffix of the lanes (Figure~\ref{fig:compact}).
+One extra slot suffices throughout, including during the tests.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.675cm,y=.51cm]
+\foreach \i/\txt in {0/source,2/target,4/third lane}
+    \node[note,anchor=east] at (-.36,\i) {\txt};
+\foreach \i in {0,2,4,6}
+    \node[note,anchor=west] at (14.26,\i) {\(\i\)};
+\foreach \i in {2,12}
+    \draw[ink!55,densely dotted] (\i,-.68)--(\i,6.62);
+\draw[frame] (0,4)--(2,6)--(12,6)--(14,4);
+\draw[frame] (0,2)--(2,2)--(4,4)--(8,4)--(9,3)--(10,4)--(12,2)--(14,2);
+\draw[frame] (0,0)--(4,0)--(5,1)--(6,0)--(14,0);
+\draw[route] (4,0)--(6,2)--(8,2)--(9,3);
+\foreach \i/\j in {0/4,1/5,2/6,3/6,4/6,5/6,6/6,7/6,8/6,9/6,
+                   10/6,11/6,12/6,13/5,14/4,
+                   0/2,1/2,2/2,3/3,4/4,5/4,6/4,7/4,8/4,9/3,
+                   10/4,11/3,12/2,13/2,14/2,
+                   0/0,1/0,2/0,3/0,6/0,7/0,8/0,9/0,10/0,11/0,12/0,13/0,14/0}
+    \node[dot] at (\i,\j) {};
+\foreach \i/\j in {4/0,5/1,6/2,8/2}
+    \node[on] at (\i,\j) {};
+\node[test] at (7,2) {};
+\node[note] at (1,7.5) {shift};
+\node[note] at (7,7.5) {copy};
+\node[note] at (13,7.5) {restore};
+\node[note] at (7,1) {test};
+\node[note] at (10.5,-1.37) {time};
+\draw[pass] (11.23,-1.37)--(14,-1.37);
+\end{tikzpicture}
+\caption{A copy on eight columns. Read time from left to right.
+The vertical coordinate gives the short start, from zero to six.
+Moving the third lane two places frees the room needed for the
+heavy path. Only the square depends on the test. Without it the
+heavy path stops, while all three original bits survive.}
+\label{fig:compact}
+\end{figure}
+
+\begin{lemma}\label{le:compact}
+Let \(h\ge1\). The guarded operations on \(h\) ordered lanes
+can be implemented with at most \(h+1\) slots in a layer.
+For guards as in Lemma~\ref{le:ops}, either of the following
+two choices is possible.
+\begin{enumerate}
+\item Use width \(2h+2\), with each varying layer controlled by
+one test modulo a prime or a product of two different primes.
+\item Use width \(2h+4\), with each varying layer controlled by
+one test modulo a single prime.
+\end{enumerate}
+In both cases a test may choose between two prescribed sets
+of starts. The layer count per operation is linear in \(h\)
+plus the length of its guard.
+\end{lemma}
+\begin{proof}
+Put the lanes at \(0,2,\ldots,2h-2\). Write \(g=2\) or \(4\)
+for the number of spare columns. To work on one lane or two
+neighbors, shift every lane strictly to their right by \(g\)
+columns to the right. Move them one at a time, rightmost
+first, in unit steps. These steps transmit exactly each
+lane's own bit. Its left neighbor remains at distance at least
+two from its old and new positions, and the right neighbor
+has already moved away. The inverse moves have the same
+property, since adjacency between a pair of layers is symmetric
+under reversal. We undo the shifts after each operation.
+Use local coordinates starting at the first lane of the
+operation. All local positions will be at distance at least two
+from both outside neighbors.
+
+With \(g=2\), first replace each two-test disjunction by a
+single test on the residues modulo the least common multiple
+of the two primes. Listing these residues costs polynomial time.
+
+\emph{Clearing one lane.}
+With \(g=2\) the local width is four. Start at zero.
+For each clause use \(\{0,2\}\) if it passes and \(\{1\}\)
+if it fails. Finish with the three singleton starts \(2,1,0\).
+As in Figure~\ref{fig:thin}, the input bit can return exactly
+when some clause fails.
+
+With \(g=4\), use the pairs from Proposition~\ref{pr:extra}.
+Write a clause as \(A\lor B'\), repeating a single test if
+necessary. Use two successive layers with
+\[
+ \begin{array}{c|cc}
+          &\text{test true}&\text{test false}\\ \hline
+ A        &\{0,3\}&\{1,3\}\\
+ B'       &\{0,3\}&\{0,2\}
+ \end{array}
+\]
+and start at zero. A move from the smaller to the larger start
+is possible exactly at a failed clause. Finish with singleton
+starts \(3,2,1,0\). Each version uses at most two slots in place
+of one.
+
+\emph{Copying between neighbors.}
+The local width is \(4+g\). Increase the separation of
+the starts \(0,2\) to \(0,e\), where \(e=2+g\), by moving
+the right start in unit steps. Work from left to right,
+reflecting in \(e/2\) if the other direction is required.
+Use \(\{1,e\}\), then \(\{0,2,e\}\). The source bit now
+has an extra path at two. Move this middle position to
+\(m=e/2\), keeping the outer positions fixed.
+
+For a one-test clause insert a layer containing the middle
+position at \(m\) exactly when the test passes. For a two-test clause in
+the \(g=4\) version, start and finish at \(m=3\) and use
+two intermediate layers. On the first use three if \(A\) holds
+and two otherwise. On the second use three if \(B'\) holds
+and four otherwise. The successive middle positions are
+\[
+ \begin{array}{c|cccc}
+ (A,B') &(0,0)&(0,1)&(1,0)&(1,1)\\ \hline
+ \text{positions}&(2,4)&(2,3)&(3,4)&(3,3).
+ \end{array}
+\]
+Only the first pair prevents a step. Throughout the tests every
+middle position stays at distance at least two from both outside
+positions of the local construction. After the tests
+use a layer with the middle position at \(m\). Take it to
+\(e-2\) by unit steps, use
+\(\{0,e-1\}\) for the join and restore \(\{0,e\}\).
+Undo the initial separation. This preserves both outer bits
+and adds the source to the target exactly when the middle
+path survived. In particular an omitted middle slot cannot
+be replenished from an endpoint. At most three slots replaced
+two. Each shifted lane moves at most four steps each way,
+and each guard clause costs a constant number of layers.
+\end{proof}
+
+\begin{proof}[Proof of the lower bound in Theorem~\ref{th:thin}]
+Take \(h=K-1\). For a language in \(\Sig{h}\) its complement
+uses \(h\) alternating blocks starting universally. Add unused
+variables as necessary so that all \(h\) blocks are nonempty.
+Unroll the final polynomial-time predicate as a circuit.
+
+If the last block is existential, append gate bits there and
+write the matrix as a conjunction \(C\) of clauses with at most
+three literals. If the last block is universal, instead encode
+\emph{rejection} by such a conjunction \(C\) of gate conditions.
+Use the matrix \(\neg C\) and append the gate bits universally
+in this last block. This works because the circuit accepts exactly
+when there is no gate assignment witnessing rejection.
+Each clause can be made of length three by repeating a literal.
+
+In the last block add one ternary digit for each clause,
+selecting a literal in that clause. Consider the condition
+that all selected literals are true. With existential selection
+this realizes \(C\). With universal selection, requiring that
+this condition always fail realizes \(\neg C\).
+The condition itself is a conjunction of two-test clauses,
+one for each literal occurrence. Either its position is not
+selected, or the literal is true.
+
+Use the clock of Section~\ref{sec:clock} with the following
+modification. Start the prime list at three and require each
+group product to reach at least three times the preceding one,
+starting with preceding product one. Now
+\(2\sum_{j>i}w_j<w_i\) and \(2\sum_j w_j<P\).
+Hence binary and ternary digits are both listed in
+lexicographic order. For each prime in a group require the
+residue to be one of \(v w_i\) for the allowed digits \(v\).
+They are distinct residues. For each \(v\), the test that the
+first prime indicates \(v\) must imply that each other prime
+in the group indicates \(v\). Each implication is a disjunction
+of two tests. All the size bounds are unchanged in polynomial
+order. A final suffix now uses the largest allowed digit at
+each position.
+
+If \(h\) is odd, the last block is universal and
+\((h-1)/2\) blocks are existential. Use
+Lemma~\ref{le:eval} with its central lane and two lanes per
+existential block. At each leaf clear the centre exactly when
+all selected literals are true. This needs \(h\) lanes.
+
+If \(h\) is even, handle the last existential block with just
+two lanes. Keep the central input and an initially empty
+neighbor. At each assignment copy the central bit into that
+neighbor by disjunction, guarded by validity and truth of all
+selected literals. At the last assignment in the block,
+clear the centre, copy the neighbor back and clear the
+neighbor. This computes the required existential disjunction.
+The other \(h/2-1\) existential blocks each use two lanes
+outside these two. Specifically, place the new neighbor just
+to the right of the centre and move the positive auxiliary
+lanes one place farther right. The total is again \(h\).
+Any transfer for an outer block crossing the extra neighbor occurs when the
+neighbor is empty, before or after a complete inner evaluation.
+
+Every operation includes clock validity in its guard, even the
+final transfers and clears of the innermost block. Thus invalid
+times have no effect. Initialize all lanes except the central
+one to zero at time zero as before.
+Apply Lemma~\ref{le:compact} and pad each segment to a common
+prime length \(D\) as in Lemma~\ref{le:repeat}. At any varying
+layer, listing the specified set of starts separately for each
+residue of its test uses periods \(Dp\) or \(Dpp'\) in the
+first version and \(Dp\) in the second. Here \(p,p'\) are
+distinct primes below \(D\). If \(M\) is the largest clock
+prime, listing at most \(K\) starts for each of at most
+\(M^2\) residues at each offset gives at most \(DKM^2\)
+records. All periods divide the squarefree \(DP\), and all
+numbers except \(J=DP\) can be written in unary.
+In both cases a full path computes the complement language,
+so completion computes the original language.
+The number of slots per layer is at most \(h+1=K\).
+The first version has width \(2K\), and padding the board by
+one unused column also gives width \(2K+1\). The second uses
+width \(2K+2\) with the same cap \(K\). This proves all the
+stated lower bounds. At that last width the board itself has
+room for \(K+1\) slots. The exact level under the two-prime
+restriction here uses the additional cap \(K\).
+\end{proof}
+
+\section{What a completion must remember}\label{sec:advice}
+
+For an input of bit length \(L\), call a Boolean circuit a
+\emph{reader} if, on the binary indices \((j,x)\) of any
+prescribed slot, it says whether its bottom equals \(3j\)
+in one common completion. Its other outputs do not matter.
+Use fixed field lengths sufficient for \(J,W\).
+This asks for just one bit per slot. In fact that bit suffices
+to recover full coordinates of a common integral completion.
+In the notation of Lemma~\ref{le:path}, keep \(z=0\) and replace
+each \(z>0\) by one. This nondecreasing map preserves every
+comparison and both walls, as well as the reported bits.
+
+\begin{theorem}\label{th:access}
+There is a polynomial \(p\) such that every feasible input has
+a reader of size at most \(p(L)\) if and only if
+\(\Psp\subseteq\Ppoly\). The equivalence also holds restricting
+to inputs satisfying the period restrictions of
+Theorem~\ref{th:main}(1)--(2).
+\end{theorem}
+
+Here \(\Ppoly\) consists of languages decided by families
+of polynomial-size circuits, one circuit per input length.
+No procedure to find those circuits is assumed.
+
+\begin{proof}
+First suppose \(\Psp\subseteq\Ppoly\).
+Whether a requested slot is reachable from the first layer
+is a polynomial-space predicate of the input and the
+two indices. Fixing the input bits in the circuits for this
+predicate gives readers for the completion of
+Lemma~\ref{le:path}.
+
+For the converse, fix a language in \(\Psp\).
+Let \(F(z)\) and \(G(z)\) be the formulas in
+Lemma~\ref{le:machine} for that language and its complement
+on strings \(z\) of length \(r\).
+Pad the quantified lists with unused bits so both have the
+same length \(n\ge1\). Use a clock on \(r+1+n\) bits
+\[
+                         (z,\delta,u).
+\]
+At valid times, for each \(z\) in order, the selector
+\(\delta=0\) gives all assignments \(u\) for \(F(z)\),
+then \(\delta=1\) gives those for \(G(z)\).
+The leaf tests can now also use the first \(r\) bits for free
+parameters. Guard each formula's operations by its selector
+as well as the required tests on \(u\).
+
+Add one outer lane on each side of the lanes needed for the
+two formulas. Call them \(L_0,R_0\) (Figure~\ref{fig:probe}).
+Initially clear everything except \(L_0\), with the all-zero
+guard. Perform the following for each \(z\).
+\begin{enumerate}
+\item At the beginning of \(F(z)\), copy from \(L_0\) to the
+centre and keep \(L_0\). Evaluate \(F(z)\).
+\item Designate the central slot at the end of this evaluation
+as the \emph{probe} for \(z\).
+\item Evaluate \(G(z)\) on the central bit. Transfer its output
+to \(R_0\) by disjunction, clearing the centre.
+\end{enumerate}
+Finally clear \(L_0\) at the last valid time. All beginning
+and ending conditions use fixed bits or all-zero and all-one
+suffixes. The operations are therefore implemented by a single
+repeated list as before. At the probe, all lanes used as auxiliaries
+inside \(F\) or \(G\) have bit zero. The probe layer is
+\[
+                     D\,T(z,0,1^n)+h ,
+\]
+where \(h\) is the fixed offset just after the operations for
+\(F\) in a segment. Its abscissa is the fixed central one.
+Both indices are computable in polynomial time.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=.70cm]
+\draw[route,-{Stealth[length=5pt]}] (0,0)--(0,6.2);
+\draw[ink,line width=.8pt,-{Stealth[length=5pt]}] (7,0)--(7,6.2);
+\draw[pass] (0,.55)--(3.5,1.50);
+\draw[pass] (3.5,2.35)--(3.5,2.99);
+\draw[pass] (3.5,3.31)--(3.5,3.97);
+\draw[pass] (3.5,4.8)--(7,5.75);
+\draw[frame,fill=sea!12] (2.5,1.55) rectangle (4.5,2.35);
+\draw[frame,fill=orange!18] (2.5,4.0) rectangle (4.5,4.8);
+\node[note] at (3.5,1.95) {\(F(z)\)};
+\node[note] at (3.5,4.4) {\(G(z)\)};
+\node[test] at (3.5,3.17) {};
+\node[note,anchor=west] at (3.78,3.17) {probe};
+\node[note,anchor=north] at (0,-.13) {from the\\bottom};
+\node[note,anchor=south] at (7,6.33) {to the top};
+\node[note,anchor=east] at (-.18,3.1) {\(L_0\)};
+\node[note,anchor=west] at (7.18,3.1) {\(R_0\)};
+\node[note] at (10.5,1.95) {\(F(z)=1\)\\bottom at \(3j\)};
+\node[note] at (10.5,4.4) {\(G(z)=1\)\\bottom at most \(3j-1\)};
+\end{tikzpicture}
+\caption{The action of one parameter string, read upwards.
+A true \(F(z)\) connects the bottom to the probe.
+A true \(G(z)\) connects the probe to the top.
+The outer lanes continue through the other strings.
+Their initial and final clears are outside the diagram.}\label{fig:probe}
+\end{figure}
+
+The bit reaching \(R_0\) from the centre for each \(z\) is
+\(F(z)\land G(z)=0\). The initial clear removed any earlier
+bit at \(R_0\), and the final clear removes the bit at \(L_0\).
+Consequently there is no full path and this one input is
+feasible. If \(F(z)\) is true, the probe is reachable from
+the bottom. If \(G(z)\) is true, a path starting at the probe
+can reach \(R_0\) and continue to the final layer.
+Indeed the formula evaluation works on a single central input
+bit independently of the outer lanes. Thus in the second case
+we obtain a path even though the probe was unreachable from
+below. By Lemma~\ref{le:path} every completion answers the
+reader query at this slot with the value of \(F(z)\).
+
+Use one hypothesized reader for this instance at length \(r\).
+Its size is polynomial in \(r\), since the whole instance has
+polynomial description length. Computing the probe indices and
+applying this circuit decides the language with polynomial-size
+circuits. This proves the converse.
+\end{proof}
+
+\begin{corollary}\label{co:affine}
+Suppose that, at some fixed dimension bound, every feasible
+input has a completion described by polynomially many bits as
+a signed sum of affine images of bounded lattice polytopes.
+Then \(\Psp\subseteq\Ppoly\) and \(\Psp=\NP\).
+\end{corollary}
+\begin{proof}
+In this format \cite{Signed}, each term gives an integer weight,
+a bounded rational polytope with explicit coordinate bounds and
+an integer affine map from its lattice points to anchor positions.
+Restrict to legal anchors. Count the weight once per source
+lattice point, even when several share an image.
+The resulting net weights must be one
+at the anchors of the packing and zero elsewhere.
+One can read the weight at \((x,3j)\) by imposing these coordinates
+on every term and using fixed-dimensional lattice-point counting
+\cite{Barvinok}. Such an anchor could only give the tile of
+slot \((j,x)\). This yields readers of polynomial size and
+Theorem~\ref{th:access} applies.
+
+For the second assertion, the descriptions can be checked
+in polynomial time. For each integer anchor multiplicity \(c\)
+the summand \(c(c-1)\) is nonnegative and vanishes exactly
+for \(c\in\bit\). Require the sum of these expressions to be
+zero. Compute the linear part term by term and the square
+by equating anchor images of ordered pairs of terms and
+multiplying their weights. Apply the same test to cell coverage
+using the six offsets in the tile. This verifies disjointness.
+
+Finally, project every anchor onto its slot. For each possible
+\(z\in\{0,1,2\}\) impose that the bottom equals \(3j-z\), with
+\(0\le j<J\). Sum the squares of the differences between
+the resulting slot weights and the prescribed ones, treating
+the input records as negative terms. Again this is a sum over
+ordered pairs with equal images. Its vanishing checks the
+whole projection. All counts have fixed dimension and
+polynomial bit length. The hypothesis therefore puts a
+\(\Psp\)-complete problem in \(\NP\).
+\end{proof}
+
+\subsection*{The transition from three to four slots}
+
+A reader need only describe one completion. In a narrow board
+the two cuts used to prove the upper bound in
+Theorem~\ref{th:thin} can already determine one.
+
+\begin{theorem}[Readers at fixed width]\label{th:bounded}
+With at most three slots per layer, every feasible input has
+a polynomial-size reader. For each fixed cap \(K\ge4\), such
+a polynomial bound for all feasible inputs holds if and only if
+\(\NP\subseteq\Ppoly\).
+
+Consequently readers of polynomial size always suffice at
+widths two through seven. At each fixed width \(W\ge8\) the
+same assertion is equivalent to \(\NP\subseteq\Ppoly\).
+\end{theorem}
+
+\begin{proof}
+\emph{Three slots.}
+If a layer is empty, record its index. Give bit one to all
+earlier slots and zero to all later ones. Otherwise record
+the two cuts obtained from the backward edges of
+Lemma~\ref{le:extreme}. As in the proof of Theorem~\ref{th:thin},
+label every first-layer slot one and every last-layer slot
+zero. Label each extreme one up to its cut and zero thereafter.
+The cuts agree on singletons. There is no path from a labelled
+one to a labelled zero.
+
+Give an unlabelled slot bit one exactly when a path reaches
+it from a labelled one through unlabelled slots. With the
+other bits zero, no edge goes from one to zero. These bits
+therefore describe a completion, using \(z=0\) for one and
+\(z=1\) for zero in Lemma~\ref{le:path}.
+
+To answer a query at an unlabelled slot of layer \(j\), observe
+that each layer contains at most one such slot. Find the least
+\(s\le j\) for which the unlabelled slots form an unbroken path
+from layer \(s\) through \(j\). Existence in every layer of the
+interval and adjacency at every step are local tests covered by
+Lemma~\ref{le:counts}. Use binary search, since shortening a
+working interval at its left end preserves the property. The
+answer is one exactly when for some \(i\in[s,j]\) a labelled
+one in layer \(i-1\) has an edge to the unlabelled slot in
+layer \(i\). This too is a local count. The advice consists of
+at most two indices in addition to the input. The counting
+and search take polynomial bit time and hence admit circuits
+of polynomial size.
+
+\emph{Any fixed cap, assuming \(\NP\subseteq\Ppoly\).}
+Under this assumption every fixed level of the polynomial
+hierarchy has polynomial-size circuits. Indeed, given such
+circuits for a predicate, existentially quantifying a fixed
+polynomial number of bits preserves the size bound. Asking
+whether a supplied circuit accepts some extension of a supplied
+input belongs to \(\NP\). Use the assumed circuits for this
+question, fixing the description of the predicate circuit at
+the appropriate length. Negation supplies universal quantifiers.
+
+To test reachability of a slot from layer zero, stop the graph
+at the queried layer, keeping just that slot there. The upper
+bound of Theorem~\ref{th:thin} allows exactly these restrictions,
+so the test lies at a fixed level of the hierarchy. Fixing the
+projection data gives readers by Lemma~\ref{le:path}.
+
+\emph{Four slots force the converse.}
+Choose any language in \(\NP\). At input length \(r\ge1\) write
+its predicate in the form
+\[
+                  F(z)=\exists u\ C(z,u),\qquad z\in\bit^r ,
+\]
+where the witness \(u\) includes gate bits and \(C\) is a
+conjunction of clauses of length three, using repeated literals
+as needed. As in Section~\ref{sec:formula}, add a ternary
+selector per clause and let \(v\) include both \(u\) and the
+selectors. Let \(E(z,v)\) say that all selected literals hold.
+Then \(F(z)=\exists v\ E(z,v)\), and each requirement in \(E\)
+is a disjunction of two tests.
+
+Use the mixed binary and ternary clock with digits
+\((z,\delta,v)\), where \(\delta\) is one bit. The same witness
+test is run twice for each \(z\), first to collect evidence for
+membership and then to test whether a path can leave the probe.
+Use three lanes, from left to right \(L,X,R\). As before,
+clear all but \(L\) initially and include validity in every
+guard. For each \(z\) perform the following steps.
+\begin{enumerate}
+\item For \(\delta=0\), copy \(L\) into \(X\) by disjunction
+whenever \(E(z,v)\) holds. The probe is the slot on \(X\)
+after processing the largest \(v\) with \(\delta=0\),
+regardless of the outcome of that test.
+\item For \(\delta=1\), clear \(X\) whenever \(E(z,v)\) holds.
+After the last assignment copy \(X\) into \(R\) and clear \(X\).
+\end{enumerate}
+Clear \(L\) after the last string. The end of either pass is
+recognized by the largest digits of \(v\). These instructions
+therefore use one repeated list with polynomial-size guards.
+At a fixed offset \(h\) just after the conditional copy,
+the probe index is \(D\,T(z,0,v_{\max})+h\).
+
+Starting from below, the bit at the probe is \(F(z)\).
+The second pass leaves zero for the transfer to \(R\), since
+any witness that set the bit also clears it. Thus the input
+is feasible. A path starting afresh at the probe can reach
+\(R\) and the top if \(F(z)=0\). Both answers are forced
+by Lemma~\ref{le:path}. As in Theorem~\ref{th:access},
+computing the probe index and applying a single reader for the
+whole length gives polynomial-size circuits for the language.
+
+Lemma~\ref{le:compact} uses at most four slots for these
+three lanes and width eight. Extra columns may be left unused.
+The other version of that lemma also proves necessity at cap
+four with just the two-prime periods, using width ten.
+\end{proof}
+
+What if a circuit is already supplied? Checking its answers
+can encode arbitrary circuit tautologies. Let \(\coNP\) denote
+the class of complements of languages in \(\NP\).
+
+\begin{proposition}\label{pr:verify}
+Given a projection and a Boolean circuit, deciding whether the
+circuit is a reader is \(\coNP\)-complete. Hardness holds on
+feasible projections at width two with periods that are powers
+of two dividing \(J\).
+\end{proposition}
+\begin{proof}
+Check the input for validity. By the rounding observation
+preceding Theorem~\ref{th:access}, a circuit on a valid input
+fails exactly if a wall or an edge is violated by the two
+canonical offsets determined by its bits. One slot or one pair
+of adjacent slots witnesses the violation in polynomial time.
+
+For hardness take a circuit on \(n\ge1\) bits and ask whether
+it accepts every input. This is \(\coNP\)-complete by negating
+the usual circuit satisfiability question. Set \(J=2^{n+1}\)
+and take the records
+\[
+                    (0,2^i-1,2^{i+1}),\qquad 0\le i\le n.
+\]
+Every layer except the last has one slot, since the exponent
+of two in \(j+1\) selects its record. The last layer is empty.
+The projection is feasible and all its slots are reachable,
+so the only reader answer is one. Apply the proposed circuit
+to the last \(n\) binary digits of \(j\). Every input occurs,
+so it gives a reader exactly for a circuit accepting every input.
+\end{proof}
+
+\section{Both orientations and affine records}\label{sec:both}
+
+We return to general positive integer dimensions.
+Let \(a\le b\le\min(W,H)\). In this section a vertical tile has
+width \(a\) and height \(b\), and a horizontal tile has width
+\(b\) and height \(a\). Fix one residue modulo \(b\) of rows
+for the vertical tiles and one of columns for the horizontal
+tiles. In either orientation let \(U\) be the length of the
+board in the long direction of the tile and \(V\) its other
+length. Denote the sampled positions in the long direction by
+\[
+          Q_j=q+jb,\quad 0\le q<b,\quad 0\le j<J,
+          \qquad J=1+\fl{(U-1-q)/b}.
+\]
+A slot \((j,s)\) has short interval \([s,s+a)\) and requires
+a long interval
+\begin{equation}\label{eq:long}
+            [Q_j-b+\lambda,Q_j+\lambda),\qquad 1\le \lambda\le b .
+\end{equation}
+The two lists specify both orientations. We use integral data.
+Even for a real placement one can floor the missing bottom or
+left coordinates, preserving containment of the specified unit
+strips, all wall inequalities and every true separation.
+
+\subsection*{How the lists are supplied}
+Fix an absolute dimension bound \(d_\ast\ge1\).
+An \emph{affine record} consists of a rational polytope in
+at most \(d_\ast\) variables
+given by inequalities with explicit finite coordinate bounds,
+an integer affine map to \((j,s)\), an orientation and an
+integer coefficient. Give each image slot the sum of the
+coefficients over its integer preimages, retaining only
+\(0\le j<J,\ 0\le s\le V-a\).
+Require every weight to be zero or one, and reject overlapping
+short intervals at the same index in one orientation. As in
+Corollary~\ref{co:affine}, this allows cancellation and repeated
+images. A progression in the original problem of Section 1
+is one positive record in dimension one.
+
+For each orientation put a slot in \emph{track} \(k=\fl{s/a}\).
+Any two starts in the same track differ by less than \(a\).
+Consequently their short intervals overlap. A track has at most
+one slot per layer. Count one \emph{run}
+for each maximal interval of consecutive occupied indices in a
+track, even if the short start changes at every index.
+Let \(T\) be the number of nonempty tracks and \(R\) the number
+of runs, summed over both orientations.
+
+\begin{theorem}\label{th:signed}
+Completion of two affine lists is \(\Psp\)-complete.
+There is a deterministic algorithm polynomial in the combined
+bit length and \(R\) that also produces an affine description of
+a completion in the same dimension bound whenever one exists.
+
+For lists of ordinary records \((s,r,d)\) in the original
+progression format, there is a polynomial bit-time algorithm
+independent of \(R\) if the periods in each orientation form a
+divisibility chain. It gives direct access to a common completion.
+\end{theorem}
+
+\subsection*{Order and the few possible meetings}
+In a single orientation the unknowns in~\eqref{eq:long} obey the
+wall bounds. At consecutive indices require \(\lambda\le \lambda'\) if the
+short intervals overlap, as in Lemma~\ref{le:path}.
+Direct a comparison edge from the earlier to the later slot.
+Write \(u\preceq v\) for reachability, allowing equality.
+For opposite orientations there is one further type of condition.
+A long interval at \(Q_j\) avoids an opposite short interval
+\([s',s'+a)\) precisely under the applicable rule
+\[
+\begin{array}{ll}
+      s'+a\le Q_j & \lambda\ge s'+a-Q_j+b,\\
+      s'>Q_j     & \lambda\le s'-Q_j,\\
+      s'\le Q_j<s'+a & \text{impossible}.
+\end{array}
+\]
+Thus the two possible separating directions give a disjunction
+of at most two unary thresholds. These conditions suffice by
+testing the two coordinates of every pair \cite{Proj}.
+
+\begin{lemma}\label{le:marks}
+In each orientation we can mark at most \(2+4T\) layer indices
+so that every possible collision of opposite orientations
+requires both slots to be in marked layers. All nontrivial
+wall bounds also involve marked layers.
+\end{lemma}
+\begin{proof}
+Mark the first and last indices. For each nonempty opposite
+track \(k\), also mark the \(j\)'s for which
+\[
+       [Q_j-b+1,Q_j+b)\ \cap\ [ka,(k+2)a)
+                    \ne\varnothing.
+\]
+The intervals contain all possible long spans and all possible
+opposite short spans in that track, respectively. A collision
+requires this test in both orientations. The possible \(Q_j\)'s
+lie in an interval of length less than \(2a+2b\le4b\).
+They are spaced \(b\) apart. Interior indices fit the walls
+for every \(\lambda\) in~\eqref{eq:long}.
+\end{proof}
+
+\begin{lemma}\label{le:solve}
+Given comparison reachability among the slots in marked layers,
+one can decide completion in time polynomial in the input and
+the number of these slots. Any solution on them extends by
+taking, at each slot \(v\), the largest of one and the values
+at its marked predecessors.
+\end{lemma}
+\begin{proof}
+On the marked slots retain all required wall and mixed constraints.
+Impose \(\lambda_u\le\lambda_v\) for all marked \(u\preceq v\).
+These are necessary conditions. The extension keeps all marked
+values since each is its own predecessor, and the marked
+predecessor sets can only grow along a comparison edge.
+Lemma~\ref{le:marks} proves sufficiency.
+
+To solve the finite system, write each threshold as \(\lambda\ge h\)
+or its negation. Remove trivial tests and use a common sorted
+list of thresholds including \(1,b+1\). Rounding each value
+down to the last threshold at most its value preserves every
+constraint. Use one Boolean variable per slot and threshold,
+requiring the true thresholds to be an initial segment containing
+one and omitting \(b+1\). At each threshold use an implication
+for every order comparison. The clauses have at most two
+literals, so the ordinary implication graph algorithm
+\cite{APT} applies. The last true threshold yields the value.
+\end{proof}
+
+\subsection*{An order test by earliest arrival}
+A run can be very long, but every slot in it reaches every
+later slot of the same run. This follows since the short
+intervals of two successive members overlap. Hence the
+reachable subset of a run from any source is a suffix.
+
+\begin{lemma}\label{le:arrival}
+Given the affine lists, comparison reachability from one
+source to all runs can be represented and computed by their
+earliest reachable indices in time polynomial in the combined
+bit length and \(R\).
+\end{lemma}
+\begin{proof}
+We detail the operations on the lists. First test the
+slot weights using the sum of \(c(c-1)\) as in
+Corollary~\ref{co:affine}. For each orientation count pairs of
+slots at the same index with \(0<|s-s'|<a\), summing the products
+of the two coefficients over pairs of records. Similarly, for
+arbitrary additional linear restrictions, a sum over single
+records counts slots, and a sum over pairs counts ordered pairs
+of slots. All restrictions are imposed on the image coordinates.
+The net weights, once verified, are zero or one. Ordered pairs
+include pairs from the same record. Splitting a strict absolute
+value test into two directions costs only a constant factor.
+All counts take polynomial bit time by fixed-dimensional
+lattice-point counting \cite{Barvinok}.
+
+Bisect the track range, skipping parts of count zero.
+This lists all nonempty tracks. Bisect the index range in each
+track, stopping on empty intervals and on those whose count
+equals their length. The latter intervals are full by validity.
+At every depth a further split requires a boundary between
+occupied and unoccupied indices. Merging touching full pieces
+gives the runs with polynomial work in the input and \(R\).
+The start at a particular occupied index in its track can also
+be found by bisection.
+
+Initialize the source run at the index of the source, and
+all other runs at infinity. If a run \(A\) has finite label
+\(t\), find the earliest possible arrival into a different
+run \(B\) by an edge from \(A\). Count pairs of slots in the
+two runs with
+\[
+                 j\ge t,\qquad j'=j+1,\qquad |s-s'|<a .
+\]
+If any exist, binary search on \(j'\) for its minimum and use
+it to improve the label of \(B\). The suffix property justifies
+using every \(j\ge t\) in \(A\). Perform these updates for all
+ordered pairs, in rounds using the preceding labels. A path
+returning to the same run can replace the excursion by the
+intervening part of that run. A path therefore needs at most
+\(R-1\) changes of run. This many rounds suffice.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:signed}]
+The marking lemma selects \(O(T^2+T)\) slots. Apply
+Lemmas~\ref{le:arrival} and~\ref{le:solve}.
+For the output, cut each run at the earliest arrivals from
+all marked sources. On each piece the extension of
+Lemma~\ref{le:solve} is constant in \(\lambda\). Restrict every
+input record to the relevant track and index interval and
+use~\eqref{eq:long} to map it to the lower left corner of
+the tile. This is an affine map of the original variables.
+The cuts depend on the slot, so cancellation is preserved.
+
+For ordinary progressions with nested periods, use the table of
+Proposition~\ref{pr:chain} on the distinct short starts in the
+orientation, replacing distance at most one by distance less than
+\(a\). For reachability between two specified slots at indices
+\(i<j\), compute the product on \([i+1,j+1)\).
+Include both endpoints among the residues defining the cuts
+at every period. Start from just the specified state at \(i\)
+and test the state at \(j\). Equality of indices is immediate.
+There are at most as many tracks as records, and one can list
+the marked slots by direct residue tests. The same products
+answer queries to the extension rule without listing the runs.
+
+For the general space bound, use all slots and all thresholds
+\(1,\ldots,b+1\) directly in the two-literal system.
+The tests for valid data take polynomial time. The formula has
+at most singly exponentially many symbols. Each literal has
+a polynomial-bit index, and one can generate its clauses in
+polynomial space by enumerating possible slots and thresholds.
+For a clause \(A\lor B\) use the two implications from
+\(\neg A\) to \(B\) and from \(\neg B\) to \(A\).
+Reject an empty clause and treat a unit by repetition.
+It suffices to check whether some literal and its negation
+can reach one another \cite{APT}. The midpoint recursion
+for reachability \cite{Savitch} uses only polynomial space.
+Indeed, for a length bound \(2^h\) enumerate a candidate
+midpoint and test the two bounds \(2^{h-1}\) in succession,
+with equality or an edge at \(h=0\). Simple paths suffice,
+so the recursion has polynomial depth.
+Hardness holds already for the one-dimensional positive records
+of Theorem~\ref{th:main}.
+\end{proof}
+
+\subsection*{Runs meeting neither wall}
+For a single orientation the preceding algorithm can be sharpened.
+A long initial run is reachable all the way from the first layer.
+A long final run leads to the last layer. We can handle even
+exponentially many such runs together.
+
+\begin{theorem}\label{th:middle}
+For a single orientation with signed affine data, let \(M\)
+count the occupied runs meeting neither the first nor the last
+layer. Completion and construction of a signed affine packing
+at bounded dimension take time polynomial in the input bit length
+and \(M\), independently of \(T\).
+\end{theorem}
+\begin{proof}
+Put \(C=\fl{U/b}\). If \(J=C\), the common shift
+\(\lambda=b-q\) gives a completion of any valid input.
+If \(J=C+1\), the first layer needs
+\(\lambda\ge b-q\), while the last needs
+\(\lambda\le U-Q_{J-1}<b-q\).
+As in Lemma~\ref{le:path}, a full path is the only obstruction.
+We will assign the larger of these two displayed bounds to
+reachable slots and the smaller to all others.
+
+Let \(c(k,j)\) be the zero-one indicator of occupation of track
+\(k\) at index \(j\). It has a signed affine list by adding
+one bounded variable \(k\) to a slot term and requiring
+\(ka\le s<(k+1)a\). For each track let a \emph{gap}
+be a maximal nonempty interval of unoccupied indices.
+The indicator of the start of a gap at \(j>0\) is
+\[
+                      (1-c(k,j))c(k,j-1).
+\]
+At \(j=0\) it is \(1-c(k,0)\). Reverse the direction for
+gap ends. Write \(g(k)\) for the number of starts in that track.
+All these functions have signed descriptions using products of
+a bounded number of terms. For a product equate the common
+image coordinates in the product of the parameter spaces.
+The constant one on any bounded index box is itself a term.
+
+A track with \(g(k)=0\) supplies a full path. A track with
+\(g(k)>1\) contributes \(g(k)-1\) to \(M\).
+Find the exceptional tracks \(g(k)\ne1\) by bisecting the range
+\(0\le k\le\fl{(V-a)/a}\) and using the nonnegative count
+\[
+                    \sum_{k\text{ in range}}(g(k)-1)^2.
+\]
+This uses the same product rule. Stop on finding any full track.
+Before that happens at most \(M\) exceptional tracks can be
+listed. An entirely empty track has one gap and causes no work.
+For tracks with several gaps, list their starts and ends by
+bisection. There are at most \(2M\) gaps on these tracks.
+
+In a track with a gap, call the slots before its first gap
+the prefix, and those after its last gap the suffix.
+On a track with one gap, the predicate for a prefix slot
+is the slot indicator multiplied by the count of gap starts
+strictly after it. Use earlier gap ends for suffix slots.
+Restrict these products to the ranges of tracks left after
+excluding the exceptional ones. On those excluded tracks
+use the explicit gap endpoints. This gives short signed lists
+for all prefix and suffix slots, at constant dimension.
+The other slots belong to the \(M\) intervening runs.
+
+Count comparison edges from prefixes to suffixes. Any such edge
+already gives a full path. For each intervening run find its
+earliest arrival from a prefix by counting edges with an upper
+bound on the arrival index and binary searching. Propagate the
+earliest arrivals between these \(M\) runs as in
+Lemma~\ref{le:arrival}. Test for edges from their reachable parts
+to suffixes. This suffices because any full path has a last prefix
+slot before its first suffix slot. Between those slots it uses
+only intervening runs. Without a full path the reachable set
+is exactly the prefixes and the reachable parts just computed.
+The two shifts at the start of the proof now give the output
+by affine substitution. All products used for counting or output
+have bounded depth, so their dimensions are bounded independently
+of \(M\).
+\end{proof}
+
+For instance, when \(J=C+1\) and all tracks have at most \(C\)
+slots, a track with \(c>0\) slots contributes at most \(C-c\)
+to \(M\). Indeed the number of gaps is at most \(J-c\).
+The bound in Theorem~\ref{th:middle} can therefore be small even
+near the full grid count on boards with two large dimensions.
+
+\begin{example}\label{ex:full}
+Let \(N\ge2\), take \(W=2N+1,\ H=3N-1\), vertical \(2\times3\)
+tiles, and sample row residue zero. At start zero prescribe
+layers \(0,\ldots,N-2\). At each start \(2k\), \(1\le k<N\),
+prescribe layers \(1,\ldots,N-1\).
+There are \(N(N-1)\) slots and \(M=0\). These lists have no
+full path, since different starts are at distance at least two.
+Move the slot in layer zero from start zero to start one.
+It can now reach start two in the next layer and stay there
+to the end. The answer changes while the count and \(M\)
+stay fixed. The repeated part uses a single affine record
+in two variables, even when \(N\) is exponential in the number
+of input digits.
+\end{example}
+
+\subsection*{Few slots and many tracks}
+
+One need not enumerate the tracks to apply the hierarchy bound.
+For the local tests of Section~\ref{sec:few}, all that matters
+about a pair of layers is which ranks in one can reach which
+ranks in the next.
+
+\begin{corollary}\label{co:rank}
+For a single orientation with signed affine records of fixed
+dimension bound and at most \(K\) slots per layer, completion
+is \(\Sig{K-1}\)-complete for each fixed \(K\ge2\). For \(K=1\)
+the problem is in polynomial time.
+\end{corollary}
+\begin{proof}
+Use the wall test at the start of Theorem~\ref{th:middle}.
+In the only nontrivial case we must decide absence of a full
+path. Edges still preserve order. Indeed if \(x<y\) were joined
+to \(x'>y'\), respectively, the separations in the two layers
+would give
+\[
+    2a\le (y-x)+(x'-y')=(x'-x)+(y-y')<2a .
+\]
+The strict bound uses overlap on both edges.
+
+After validating the slot weights and nonoverlap, count tuples
+of \(K+1\) strictly increasing starts in one layer, summed
+over all layers. A zero count verifies the cap. For any interval
+of indices \(j\), consider the \emph{pattern} of layers \(j,j+1\).
+It records their two sizes and the zero-one matrix of edges,
+with rows and columns ordered by short start. There are only
+constantly many patterns for fixed \(K\).
+
+First count each pattern as a pair of ordered subsets of
+the layers. Take one record per selected slot, allowing repeated
+records, and multiply the coefficients. Require the layer indices,
+increasing starts and all indicated edges and nonedges by linear
+inequalities. Split a nonedge into the two possible directions.
+When both subsets are empty, the count is just the length of
+the index interval. All other counts use at most \(2K\) records
+at once. The fixed-dimensional counting argument of
+Lemma~\ref{le:arrival} applies, since summing over preimages
+multiplies the net slot weights.
+
+Now recover exact counts in decreasing order of the total size.
+For each larger pattern subtract its exact count times the number
+of ways to delete rows and columns to produce the current pattern.
+For example, at \(a=2\), the pair \(\{0,2,4\},\{1,3\}\) contributes
+four times to the count of a single edge on two chosen slots.
+Each of these four contributions must be removed. In general
+every proper choice of subsets is removed exactly once. The same
+argument counts single-layer sizes. This replaces
+Lemma~\ref{le:counts}. The cuts, endpoint choices and deletions
+use ranks only. They are evaluated on each pattern, splitting the
+index interval at the specified boundaries as before. Thus the
+upper bound in Theorem~\ref{th:thin} applies. Its lower bound
+already uses positive records of dimension one.
+
+The reader bounds for a fixed cap in Theorem~\ref{th:bounded}
+also apply to circuits returning an integral long coordinate at
+a prescribed slot. Its rank can be found by counting smaller
+starts in that layer. Use the same local tests with this rank
+and the two shifts from the proof of
+Theorem~\ref{th:middle} in the nontrivial wall case and the
+constant shift otherwise. For the converse, any coordinate circuit
+on the original instances yields the reader bit by comparison.
+\end{proof}
+
+Allowing arithmetic steps in the short direction has an effect
+even in the absence of diagonal edges. Recall the polynomial
+sweep for abutting intervals at the end of Section~\ref{sec:path}.
+
+\begin{proposition}\label{pr:aligned}
+For the vertical \(2\times3\) problem of Section~\ref{sec:path}
+with signed affine slots all at even starts, completion is
+\(\coNP\)-complete. Hardness holds with positive records each
+listing an arithmetic progression of starts in a single layer.
+\end{proposition}
+\begin{proof}
+The even-start condition can be checked by counting odd starts,
+imposing \(s=2v+1\) with one extra bounded integer \(v\).
+On valid input a full path must keep the same start. To certify
+infeasibility, give that start and check by signed counting that
+it occurs exactly \(J\) times. Validity itself takes polynomial
+time. This proves membership in \(\coNP\).
+
+Reduce unsatisfiability of a formula with \(n\ge1\) variables
+and at least one clause, each of length at most three. Use
+the first \(n\) primes \(p_i\) and put \(P=\prod_i p_i\).
+Take width \(2P\). In the first layer put all starts \(2t\)
+for \(0\le t<P\). Use one further layer per clause. Put \(2t\)
+in that layer if the clause holds for the assignment with
+bits \((t\bmod p_i)\bmod 2\). The test depends only on \(t\)
+modulo the product \(m\) of at most three primes. Each passing
+residue gives one progression of step \(2m\), clipped to the
+width. These progressions are disjoint and their number is
+polynomial by Lemma~\ref{le:primes}. Every assignment occurs
+by the Chinese remainder theorem. A full path therefore exists
+exactly for a satisfiable formula, proving the claim.
+\end{proof}
+
+\subsection*{Why the source dimension is fixed}
+Allowing the dimension to grow would put an entire truth table
+into two runs on a board of width five. For a formula in
+conjunctive normal form on \(n\) bits, use \(J=2^{n+1}+2\)
+and the vertical tiles of Section~\ref{sec:path}. Put only
+start zero in the first layer and only start three in the last.
+For each \(0\le t<2^n\) prescribe
+\[
+\begin{array}{c|c}
+       \text{layer} & \text{starts}\\ \hline
+       1+2t & \{0,3\}\\
+       2+2t & \{0,2\}.
+\end{array}
+\]
+On the integer points of \([0,1]^n\), impose one inequality
+per clause requiring the sum of its literal values to be at
+least one. Use the bits as the binary digits of \(t\). Two
+signed records on this polytope replace zero by one in layer
+\(1+2t\) precisely for satisfying assignments.
+
+Each of the two tracks still has one run, the first missing
+only the last layer and the second missing only the first.
+As in Proposition~\ref{pr:extra}, switching from smaller to
+larger is possible exactly at a satisfying assignment.
+Thus completion encodes unsatisfiability even with only two
+runs if the dimension is allowed to vary.
+
+\section{Keeping track membership alone}\label{sec:coarse}
+
+There is a useful distinction between the exact short start \(s\)
+and its track \(k\). Suppose that only the occupied pairs \((j,k)\)
+are prescribed. Restrict to \(0\le j<J\) and
+\(0\le k\le\fl{(V-a)/a}\) and require zero or one net weight.
+Every occupied pair still needs one tile, but its short start
+may now be chosen anywhere in that track. The next
+result removes the dependence on \(R\) for this coarser data.
+It also gives a grid bound when even the occupied pairs are free
+to change.
+
+\begin{theorem}\label{th:coarse}
+For prescribed track membership given by signed affine lists of
+\((j,k)\) at fixed dimension, completion has certificates polynomial
+in the bit length and \(T\), with polynomial verification in that
+bound. Feasible data have signed affine completions of that size.
+
+Given any integral packing using \(T\) tracks in total, there
+is a packing of at least its count on the same board, on the
+same tracks, in \(O(T^3)\) grids. Each grid consists of a single
+row or column of abutting tiles in their long direction.
+\end{theorem}
+
+\begin{proof}
+Begin with a realization and mark layers by Lemma~\ref{le:marks}.
+Write the short start as \(ka+r\), \(0\le r<a\). Keep all long
+coordinates fixed for now. In one orientation consider two tiles
+with overlapping long intervals. Their tracks must be distinct,
+since short intervals in the same track overlap.
+Only adjacent tracks can cause a short overlap.
+For such a pair the comparison ensuring separation is
+\[
+             r_{\rm left}\le r_{\rm right},
+\]
+where left and right denote earlier and later tracks in the
+short coordinate. Direct an edge in this increasing order.
+
+Keep the short offsets on the marked layers. Replace every
+other offset by the maximum of zero and the offsets at its
+marked predecessors in this new graph. The same extension
+argument as before preserves order. Each offset can only
+decrease, so the short wall bounds hold. Mixed interactions
+can only involve marked layers, where nothing moved.
+Every edge advances one track, and its endpoints differ
+by at most one layer since their long spans overlap.
+Thus every nonzero offset is now within \(T-1\) layers of
+a marked layer. Figure~\ref{fig:tracks} shows why preserving
+just the marked layer itself could fail.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.345cm,y=.345cm]
+\foreach \i in {0,3,6,9} {
+  \draw[ink!60,dashed] (\i,-.3)--(\i,13.4);
+  \node[note,anchor=north] at (\i,-.38) {\(\i\)};
+}
+\foreach \x/\y/\h in {1/0/0,4/4/5,7/8/10}{
+ \draw[frame,fill=sea!10] (\x,\y) rectangle ++(3,5);
+ \draw[frame,fill=sea!48] (\x,\h) rectangle ++(3,1);
+ \node[note,anchor=east] at (-.25,\h+.5) {\(\h\)};
+}
+\foreach \x/\y in {4/4,7/8}
+ \draw[ochre,line width=1.6pt] (\x,\y)--++(0,1);
+\node[note] at (4.6,-3.0) {Offsets forced to the right};
+\begin{scope}[shift={(19,0)},x=.265cm,y=.265cm]
+\draw[frame] (0,0) rectangle (2,17);
+\foreach \j/\y in {0/0,1/3,3/8,4/11,5/14}{
+ \draw[frame,fill=sea!10] (0,\y) rectangle ++(2,3);
+ \draw[frame,fill=sea!48] (0,{3*\j}) rectangle ++(2,1);
+}
+\draw[frame,pattern=north east lines,pattern color=ochre] (0,6) rectangle (2,8);
+\draw[pass] (6.6,7)--(2.15,7);
+\node[note,anchor=west] at (6.65,7) {gap};
+\node[note,anchor=west] at (3.6,2.8) {\(\lambda=3\)};
+\node[note,anchor=west] at (3.6,12.8) {\(\lambda=2\)};
+\node[note] at (3.4,-3.75) {One omitted layer};
+\end{scope}
+\end{tikzpicture}
+\caption{Left, three \(3\times5\) tiles have short offsets one
+and successive long spans \([0,5),[4,9),[8,13)\). With those
+spans fixed, the offset one at the bottom forces the next two
+offsets to be positive. Right, the six sampled layers of a
+\(2\times17\) column are shown with the third layer unoccupied.
+The long shift decreases across that gap. Dark bands mark the
+occupied samples.}\label{fig:tracks}
+\end{figure}
+
+Retain all layers within distance \(T\) of a marked layer.
+There are \(O(T^2)\) such indices in each orientation and
+\(O(T^3)\) retained tiles in all, for \(T\ge1\).
+The case \(T=0\) is empty. A retained layer bordering an omitted
+one has all short offsets zero. The extra unit of distance
+ensures this. The first and last layers were marked.
+
+Consider a gap of omitted layers between two retained ones.
+All short offsets there are zero, so the only comparisons
+across or inside the gap are along a single track.
+In each track, let \(l\) be the long shift \(\lambda\) at the left
+endpoint, or one if that slot is absent. Let \(u\) be the
+shift at the right endpoint, or \(b\) if absent.
+If \(l\le u\) we can fill every layer of this track in the
+gap with shift \(u\). If \(l>u\), some layer of this track
+in the gap must have been vacant, as otherwise the successive
+shifts would have been nondecreasing. Leave one vacancy,
+using shift \(l\) before it and \(u\) after it.
+No new mixed conflicts are possible even when adding tiles,
+since the marked layers were determined from all nonempty
+tracks, independently of which indices were occupied.
+
+For the prescribed data, use as certificate the positions of
+the retained tiles. Enumerate the nonempty tracks and occupied
+retained slots by the same counts as in Lemma~\ref{le:arrival},
+without enumerating runs. Check all retained positions, their
+disjointness and zero short offsets on retained layers bordering
+a gap. In each case \(l>u\), verify a vacancy by counting the
+occupied indices, and locate one by binary search. Restrict the
+gap construction to the prescribed occupied indices, keeping
+that vacancy. Within each resulting piece both offsets are
+fixed, so clipping and mapping the original terms gives
+signed affine descriptions as claimed. This also proves
+sufficiency of the tests on the certificate.
+
+If only the count matters, use every available slot in each
+gap, placing any required vacancy first. This gives at least
+the original count, in at most one grid per gap per track.
+Treat each retained tile as its own grid. The bound follows.
+\end{proof}
+
+This grid bound also applies to ordinary packings at real
+coordinates. Floor both lower coordinates of each tile. Wall
+inequalities and separations have integral offsets, so they
+are preserved, as is each track index \(\fl{s/a}\). Now every
+long interval covers exactly one sampled unit strip for any
+chosen residue. Thus whenever some optimum uses polynomially
+many tracks, a short list of grids attains that count.
+
+Given a bound \(T\), one can also test
+whether a count is attainable using at most \(T\) tracks in
+fixed-parameter time. For \(T\ge1\) the proof uses at most
+\[
+                 T\bigl(2(2+4T)(2T+1)+1\bigr)
+\]
+grids, by counting retained layers and the gaps between them.
+Enumerate the number and orientations of the grids, assign each to
+one of at most \(T\) track labels with a specified orientation
+and enumerate a separating direction for each pair. The number
+of choices is bounded by a function of \(T\) alone.
+The unknown track indices, grid origins and positive grid lengths
+in tiles satisfy integer linear constraints. For example the
+short start in track \(k\) is between \(ka\) and \((k+1)a-1\),
+and the long extent of a grid of \(c\) tiles is \(bc\).
+The sum of the \(c\)'s must reach the requested count.
+There are \(O(T^3+T)\) variables and \(O(T^6+T)\) inequalities,
+including containment in the board and one separation constraint
+per pair of grids. If \(L\) is the input bit length, the encoding
+of each program has size at most \(f_1(T)L^{O(1)}\).
+This is integer programming in bounded dimension \cite{Lenstra}.
+For the uniform time bound, Kannan \cite[Theorem~5.4]{Kannan}
+bounds both the arithmetic operation count and the lengths of
+the numbers used by a dimension factor times a fixed polynomial
+in the encoding length. Thus all the programs together take
+\(f_2(T)L^{O(1)}\) bit operations, with the exponent independent
+of \(T\).
+
+The track count itself can be exponential.
+For example, a full packing of an \(m\times m\) board needs
+at least \(m/a\) tracks, since a track holds at most \(m/b\)
+tiles. No unrestricted bound follows.
+
+\section{Checks and scope}\label{sec:checks}
+
+For widths two through six and two through four layers,
+direct enumeration of integral bottom coordinates
+tested all \(36\,519\) valid layer lists, including empty layers.
+The \(21\,025\) feasible lists agreed with Lemma~\ref{le:path},
+including its specified completion. A second enumeration used
+half-unit steps at widths two through five with two or three
+layers. In all \(2\,976\) placements, including \(1\,700\) with
+fractional coordinates, both forced bounds and the rounding
+rule of Section~\ref{sec:advice} held.
+
+The divisibility algorithm
+agreed with explicit propagation on \(600\) generated inputs and
+was also tested with the missing layer of the example after
+Proposition~\ref{pr:chain} at \(m=257\).
+
+The width-four reduction agreed with truth-table evaluation
+on all \(276\) Boolean functions on one, two or three variables,
+using a clause to exclude each false assignment.
+Under the two-prime restriction, \(2\,703\) width-four tests
+agreed with direct period checks. Another \(350\) tests included
+\(62\) instances with no common prime and \(144\) involving a
+prime square. We also tested all \(4\,096\) sequences of six
+nonempty layers and each of these sequences repeated twice.
+The width-five construction agreed with formula evaluation
+on \(40\) inputs.
+The backward edges and the recursive cut test were compared
+with direct path propagation on \(71\,273\) small lists with
+nonempty layers and \(1\,500\) additional lists.
+The compact operations of Lemma~\ref{le:compact} passed
+\(39\,000\) checks. With both period formats, three formulas
+gave six reductions expanding to \(5\,290\,110\) layers.
+A further \(48\) formula trials in both formats gave \(96\)
+runs with up to six quantifier blocks. These used the scheduled
+layers at all valid times and selected invalid times. All
+answers agreed with direct formula evaluation.
+
+The two guarded operations were tested on \(14\,220\)
+combinations of starting sets, positions and test outcomes.
+Full expansion of the arithmetic records in the quantified
+reduction gave \(5\,237\,712\) layers across \(76\) formulas,
+with \(39\) feasible projections. All answers agreed with recursive
+evaluation of the quantifiers. A separate replay used the valid
+times for all \(2\,048\) combinations of quantifier prefix and
+truth table on three variables. The probe construction was
+checked in both directions, propagating from each wall over
+\(2\,510\,970\) expanded layers in one instance. At valid times
+for \(96\) further instances, both directions gave the predicted
+answers on \(384\) probes. These finite checks test implementations
+of the constructions.
+
+The construction using two cuts and direct path propagation
+agreed on \emph{feasibility} for all \(46\,221\) lists tested
+with at most three slots per layer. On the \(24\,443\) feasible
+lists, the bits from the cuts passed the wall and edge tests.
+They can differ from forward reachability. In
+Figure~\ref{fig:cuts}, for instance, the extra reachable slot
+in layer one receives bit one from the cuts.
+
+Given the cuts, a separate implementation used congruence counts
+to answer \(2\,188\) queries on small examples and \(31\)
+queries on a projection with \(577\) records and \(J=2^{97}\)
+layers. The first and last layers had just starts zero and
+four respectively. The interior layers had starts \(0,2,4\)
+except for starts \(1,4\) at \(J/2\). With cuts \(J-2\) and
+zero, the bit at start two changes from zero to one across
+that exceptional layer.
+
+The four-slot construction was checked in both period formats
+by expanding \(8\,985\) records to \(6\,876\,870\) layers.
+For \(16\) more schedules, segments recovered from the records
+at all valid and selected invalid times gave the expected
+answers for \(60\) probes. All \(276\) truth tables on one to
+three variables gave the predicted answer in
+Proposition~\ref{pr:verify}.
+
+For two orientations, the run calculation was compared with
+ordinary graph search and the marked-slot test with direct
+coordinate enumeration on \(11\,100\) explicit slot lists.
+There were \(2\,998\) infeasible lists. The track replacement
+was checked geometrically on \(350\) generated packings with
+\(31\,861\) tiles in total. The resulting grids held \(53\,266\)
+tiles, with no count decrease on any input.
+The programs did not implement general lattice-point counting.
+The single-orientation test of Theorem~\ref{th:middle} agreed
+with direct propagation on the \(36\,519\) lists above and
+\(1\,600\) further instances. Both cases of
+Example~\ref{ex:full} were checked for \(2\le N\le25\).
+Signed subset counts recovered the exact edge patterns on
+\(650\) pairs of layers with cancelling terms.
+The reduction of Proposition~\ref{pr:aligned} agreed with direct evaluation on
+\(100\) formulas, of which \(39\) gave feasible projections.
+For the example with varying dimension, all \(276\) truth
+tables through three bits agreed with direct propagation.
+
+\clearpage
+\subsection*{Scope}
+Every complexity lower bound here concerns a list given in advance.
+A proof that some short, efficiently checkable list suffices
+for every attainable count could still settle membership
+in \(\NP\) for the five-integer problem. In particular
+Theorem~\ref{th:main} gives no lower bound for finding
+a different projection on the same board.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the binary problem, directed the
+investigation and specified the verification and release criteria.
+OpenAI Codex developed the arguments, wrote the manuscript
+and software, drew the figures, and conducted the literature
+search and computational checks.
+
+\begin{thebibliography}{99}
+\bibitem{Proj}
+N. Abdul-Hadi, \emph{Completing two projections of a pallet packing},
+companion manuscript (2026).
+
+\bibitem{Signed}
+N. Abdul-Hadi, \emph{Verifying succinct pallet layouts},
+research note (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/869758de7dda0ad4ab777067025ae8e913f2ccb4/problems/14-pallet-loading/succinct-verification.md}{revision 869758d}.
+
+\bibitem{APT}
+B. Aspvall, M. F. Plass and R. E. Tarjan,
+\emph{A linear-time algorithm for testing the truth of certain
+quantified Boolean formulas}, Inform. Process. Lett.
+\textbf{8} (1979), 121--123.
+\href{https://doi.org/10.1016/0020-0190(79)90002-4}{doi:10.1016/0020-0190(79)90002-4}.
+
+\bibitem{Temporal}
+P. Austin, S. Bose, N. Mazzocchi and P. Totzke,
+\emph{Temporal explorability games},
+Proc. 36th International Conference on Concurrency Theory,
+LIPIcs \textbf{348} (2025), 7:1--7:17.
+\href{https://doi.org/10.4230/LIPIcs.CONCUR.2025.7}{doi:10.4230/LIPIcs.CONCUR.2025.7}.
+
+\bibitem{Barvinok}
+A. I. Barvinok, \emph{A polynomial time algorithm for counting
+integral points in polyhedra when the dimension is fixed},
+Math. Oper. Res. \textbf{19} (1994), 769--779.
+\href{https://doi.org/10.1287/moor.19.4.769}{doi:10.1287/moor.19.4.769}.
+
+\bibitem{TOPP}
+E. D. Demaine, J. S. B. Mitchell and J. O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 28 December 2026.
+
+\bibitem{Kannan}
+R. Kannan, \emph{Minkowski's convex body theorem and integer
+programming}, Math. Oper. Res. \textbf{12} (1987), 415--440.
+\href{https://doi.org/10.1287/moor.12.3.415}{doi:10.1287/moor.12.3.415}.
+
+\bibitem{Lenstra}
+H. W. Lenstra, Jr., \emph{Integer programming with a fixed number
+of variables}, Math. Oper. Res. \textbf{8} (1983), 538--548.
+\href{https://doi.org/10.1287/moor.8.4.538}{doi:10.1287/moor.8.4.538}.
+
+\bibitem{Marenco}
+J. Marenco, \emph{Column (and row) generation algorithms for the
+pallet loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+
+\bibitem{Savitch}
+W. J. Savitch, \emph{Relationships between nondeterministic and
+deterministic tape complexities}, J. Comput. System Sci.
+\textbf{4} (1970), 177--192.
+\href{https://doi.org/10.1016/S0022-0000(70)80006-X}{doi:10.1016/S0022-0000(70)80006-X}.
+
+\bibitem{Hierarchy}
+L. J. Stockmeyer, \emph{The polynomial-time hierarchy},
+Theoret. Comput. Sci. \textbf{3} (1976), 1--22.
+\href{https://doi.org/10.1016/0304-3975(76)90061-X}{doi:10.1016/0304-3975(76)90061-X}.
+\end{thebibliography}
+\end{document}

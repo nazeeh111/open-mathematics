@@ -6,12 +6,15 @@ Each sensor reports a magnitude. In dimension $m$, the fewest real sensors that 
 
 **What is proved so far**
 
-- Every real design gets less stable as the dimension grows. The [strongest general bound here](gain.pdf) beats the inverse square of the dimension by a small power. It still leaves a gap to exponential decay.
+- The [unrestricted bound](gain.pdf) gives $\omega(A)\le C m^{-2-1/29}$ for every real design with row lengths at most one. A sharper version uses a logarithmic factor. Both are polynomial bounds.
+- [Figure 1](gain.pdf#page=2) shows why the weakest square block controls phase retrieval. [Figure 4](gain.pdf#page=18) explains why the proof uses several widths. [Figure 5](gain.pdf#page=23) shows how the other singular values of a block can tell a different story. The [plot data](gain/spectra.csv) cover all 35 choices of four rows from the seven-sensor example.
+- [Choosing one sensor](completion.pdf) gives two equivalent geometric forms of the unrestricted question. With six sensors fixed, we can prove that a particular seventh sensor gives the best possible separation. We also prove an improvement in mean squared error for a specified range of noise.
+- [Unsigned minors and stability](unsigned.pdf) gives an equivalent test for a counterexample using only positive numbers. For seven sensors in dimension four, it also proves that the best separation and the smallest average error can favor different designs.
 - The [symmetry bound](symmetry.pdf) covers arrays with many ways to permute their sensor lines by an invertible map. For seven values of $m$, [explicit arrays](symmetry/) outperform every competitor with more such permutations than sensors.
 - The [Paley result](lines.pdf) identifies precisely when this highly symmetric construction loses information after one deletion. In an example with 126 sensors in 63 dimensions, the sensors split into two halves each missing six signal directions. Even ten additional sensors cannot guarantee recovery for that array.
 - The [design method](orbits.pdf) certifies how much a chosen set of directions can improve under one shared coordinate change and individual row normalization. A better worst-case guarantee can coexist with worse average reconstruction in noise.
 
-[Use the seven arrays](symmetry/) · [Try the optimizer](orbits/) · [Check the Paley examples](lines/) · [Reproduce the calculations](reproduce.md) · [Proof coverage](verification.md)
+[Replace a sensor](completion/) · [Recover a design from rounded volumes](unsigned/) · [Use the seven arrays](symmetry/) · [Try the optimizer](orbits/) · [Check the Paley examples](lines/) · [Reproduce the calculations](reproduce.md) · [Proof coverage](verification.md)
 
 ## The exact question
 
@@ -27,13 +30,49 @@ Full spark means every $m$-row block is invertible. The maximum exists by compac
 The [unrestricted power bound](gain.pdf) and [two-circle construction](elliptic.pdf) give
 
 $$
- \Omega_m=O(m^{-2-1/32000}), \qquad
+ \Omega_m=O(m^{-2-1/29}), \qquad
  \liminf_{m\to\infty}\Omega_m^{1/m}\ \ge\ \beta_{\rm grid}>0.4784266948571 .
 $$
 
 The lower examples exist in every dimension and can be chosen exactly tight. They decay exponentially. A disproof would need a subexponential family along an unbounded sequence of dimensions. The [status and research record](status.md) gives the remaining determinant inequality, the source checks and the distinction from probabilistic results.
 
 For signals $x,y$ use the smaller of $\|x-y\|_2$ and $\|x+y\|_2$ as their distance, since an overall sign cannot be observed. The smallest ratio of output distance to this signal distance, over pairs distinct up to sign, is exactly $\omega(A)$ at the critical count. Smaller scores mean greater worst-case sensitivity. These statements are for the amplitude $|Ax|$, with the bound on the longest row fixed.
+
+## Can one replacement help?
+
+Suppose each sensor measures the magnitude of the projection onto its direction. Six directions in four dimensions are fixed. We can choose the seventh. Any set of four that omits this sensor puts a ceiling on what a replacement can achieve.
+
+| Choice of seventh sensor | Separation on new blocks | Separation on all blocks | Small-noise error coefficient |
+| --- | ---: | ---: | ---: |
+| Original | 0.01678 | 0.01678 | 0.70748 |
+| Best on new blocks | 0.11288 | 0.05872 | 1.12408 |
+| Joint choice | 0.05872 | 0.05872 | 0.64998 |
+
+A larger separation protects against worst-case errors. A smaller coefficient improves average error at small noise. [Figure 1](completion.pdf#page=2) shows why the two replacements tie on the full score. The joint choice minimizes the coefficient among all directions that attain the ceiling.
+
+For the rounded joint choice the reduction in the leading coefficient is **8.13%** relative to the original. For a uniform unit signal in four dimensions with independent Gaussian amplitude errors of standard deviation $\sigma/2$, clipping at zero and global least squares, the reduction in expected squared error exceeds $0.015\sigma^2$ whenever $0<\sigma\le0.005$. The [pointing calculation](completion.pdf#page=16) asks a different question. It gives the largest allowed error in aiming the new sensor while preserving the optimal separation and keeping the leading error coefficient at most $2/3$. No hardware was tested.
+
+The [directions, code and certificates](completion/) cover fifteen replacement problems in dimensions three through six. Each proof checks every potential direction by grouping cases according to determinant signs. The six fixed directions above come from a rounded Gaussian sample. The [seven-row global design](seven.pdf) also allows those six to move.
+
+## Can local tests settle the question?
+
+A square block of rows spans a parallelepiped. Its volume is the absolute determinant. Let $K_{\rm vol}$ be the largest ratio of two volumes when we replace just one row. The conjecture is equivalent to exponential growth of the smallest achievable $K_{\rm vol}$.
+
+The [new criterion](unsigned.pdf) starts with positive numbers in place of volumes. For any fixed $m-2$ rows, take four further labels. Split them into two pairs in each of the three possible ways, append each pair to the fixed rows and multiply the two assigned numbers. For actual volumes the largest product equals the sum of the other two.
+
+Let $\delta$ be the worst error in this equality divided by the largest product. If $100m^3K_{\rm vol}^2\delta\le1$, the [reconstruction algorithm](unsigned/) produces a real array with score at least $1/(4mK_{\rm vol})$ at the critical count. A disproof is therefore equivalent to finding such tables with $\log K_{\rm vol}=o(m)$ along an unbounded sequence. The same set must have one value however it is reached. A strategy achieving small ratios along each separate order fails exactly this requirement.
+
+## Which seven sensors are better?
+
+The answer depends on what we want to protect. The [seven-sensor comparison](unsigned.pdf) uses four signal coordinates and maximum row norm one. A larger $\omega$ separates difficult signal pairs better. A smaller $J$ means less average squared error to leading order when noise is small.
+
+| Design | Largest volume ratio $K_{\rm vol}$ for a one-row change | Separation $\omega$ | Leading error $J$ |
+| --- | ---: | ---: | ---: |
+| Smallest $K_{\rm vol}$, then best separation | 3.020482 | 0.174766 | 0.599506 |
+| Best separation | 3.202694 | **0.184525** | 0.583228 |
+| Harmonic | 4.048917 | 0.148053 | **0.571429** |
+
+**A proved comparison at positive noise.** For a uniform unit signal and independent Gaussian amplitude errors of standard deviation $\sigma/2$, clip negative readings to zero and fit by global least squares. For $0<\sigma\le0.0006$, the harmonic design has the smallest expected squared error of these three, followed by the best-separation design. Both gaps exceed $0.001\sigma^2$. The ranking is restricted to this model. The [paired experiment](unsigned/comparison.csv) uses 65,536 draws and one extra random array. It provides no hardware guarantee.
 
 ## When symmetry costs stability
 
@@ -66,7 +105,9 @@ Here the extra energy constraint requires each unit signal to produce at least 9
 
 | Preprint | Result | Files |
 | --- | --- | --- |
-| [A power improvement in deterministic instability at the real phase retrieval threshold](gain.pdf) | Every design has a block with least singular value $O(m^{-2-1/32000})$. The bound for maximum-coordinate errors is $O(m^{-5/2-1/32000})$. Complementary frames also give an extrapolation bound and a restriction on the spectrum of every block. | [LaTeX](gain.tex) · [Archive](gain-arxiv.tar.gz) · [Checks](gain/) |
+| [Choosing one sensor for stable real phase retrieval](completion.pdf) | Geometry of the unrestricted question, optimal replacement, pointing tolerance and a positive-noise comparison. | [LaTeX](completion.tex) · [Archive](completion-arxiv.tar.gz) · [Software](completion/) |
+| [A power improvement in deterministic instability at the real phase retrieval threshold](gain.pdf) | Up to powers of the logarithm, the exponents are $2+17/481$ for Euclidean errors and $5/2+9/640$ for separate error limits. The proof also controls every singular value and gives a summability test for exponential decay. | [LaTeX](gain.tex) · [Archive](gain-arxiv.tar.gz) · [Checks](gain/) |
+| [Unsigned minors and stability in real phase retrieval](unsigned.pdf) | Recovery from rounded volume data. Equivalent criteria in growing dimension. Exact seven-row determinant ratios, sensitivity of the optimum and a finite-noise comparison. | [LaTeX](unsigned.tex) · [Archive](unsigned-arxiv.tar.gz) · [Programs and data](unsigned/) |
 | [Stability limits for symmetric real phase retrieval](symmetry.pdf) | Classification of arrays with more projective symmetries than sensors, bounds from equally spaced rows, limits under low-rank changes, and finite comparisons for worst cases and average error. | [LaTeX](symmetry.tex) · [Archive](symmetry-arxiv.tar.gz) · [Arrays and checks](symmetry/) |
 | [Optimizing real phase retrieval within a projective class](orbits.pdf) | A unique optimal metric, checkable upper and lower bounds, a sharp threshold for a lower energy constraint, a spectral comparison and exact optima within five Paley classes. | [LaTeX](orbits.tex) · [Archive](orbits-arxiv.tar.gz) · [Optimizer and data](orbits/) |
 | [Rank loss in real Paley measurements over nonprime fields](lines.pdf) | After one deletion, a real Paley conference array does phase retrieval exactly when the field order is prime. The paper quantifies how many signal directions can be lost. | [LaTeX](lines.tex) · [Archive](lines-arxiv.tar.gz) · [Examples and checks](lines/) |
@@ -89,35 +130,37 @@ Here the extra energy constraint requires each unit signal to produce at least 9
 
 These are unrefereed results. The [verification record](verification.md) gives the scope of the proofs and checks, including contributions. The [reproduction guide](reproduce.md) covers the optimizers, integer and interval checkers, simulations, Lean build and extracted-source PDF builds. [Lean 4](lean/) checks the unrestricted inverse-square order, the equality of the amplitude and block bounds for Euclidean and maximum norms, the row deletion and complementary sampling identities, preservation of a lower bound under a specified signal lift, the Euclidean and cube exchange sign rules and the uniform Euclidean recovery and minimax inequalities.
 
+The [unsigned-minor Lean file](unsigned/Unsigned.lean) verifies scalar and sign steps in the recovery proof. The full construction and finite-noise comparison are written proofs with exact supporting calculations.
+
 The [additional Lean file](symmetry/HarmonicCertificates.lean) proves the implications used to certify upper bounds with a mixture of test vectors and to cancel row scalings in translated interpolation formulas. The symmetry and Fourier arguments are in the paper.
 
-The improved exponent is proved in the manuscript. Its counting and geometric estimates remain outside the formalization.
+The [eight further Lean checks](gain/MixedWidths.lean) include both weighted mean comparisons, the angular count inequality and the scalar spectral test. The full power bound is a written proof.
 
 ## Deterministic bounds
 
-The [power bound](gain.pdf) holds for arbitrary real arrays. With $\epsilon=1/32000$, $n>m$ and $d=\min(m,n-m)$ it gives
-
+The [main theorem](gain.pdf) bounds every real array. With the longest row of length one, the sharpest estimates proved here are
 $$
- \omega(A)\le C\frac{\|A\|_F}{\sqrt n}\,m^{-1/2}d^{-3/2-\epsilon}.
+ \omega(A)\le C(\log(2m))^{C_*}m^{-2-17/481},\qquad
+ \tau_\infty(A)\le C(\log(2m))^{C_*}m^{-5/2-9/640}.
 $$
+Here $C,C_*$ are absolute. These asymptotic inequalities give no numerical error bar for a particular array. The [certificate programs](gain/) compute finite bounds separately.
 
-Here $\|A\|_F/\sqrt n$ is the root mean square row length. At the critical count the bound rules out a fixed positive multiple of $m^{-2}$ along any unbounded sequence with row lengths at most one. The proof compares reciprocal volumes before and after passing to the orthogonal complement. Under a putative large lower bound this controls the mass of nearly dependent tuples in fourteen-dimensional projections. Close pairs then force a change in the count of rows in a thin slab that is incompatible with a twelfth moment bound. The [finite checks](gain/) test the powers and the complementary identities separately.
+**How the proof works.** Project the rows into three dimensions. Two nearly parallel rows determine a plane. Look at rows close to the plane and count how many respond strongly along a direction inside it. In a narrow band no such row responds. In a wider band many do. Somewhere between the two widths there must be a large change in the count per unit width.
 
-A stronger statement [controls the omitted readings](gain.pdf#page=2). For every full-spark array with $m$ columns and $m+b$ rows, where $m,b\ge2$, there is a signal whose data on some $m$ rows are signs, with
+The [sampling diagram](gain.pdf#page=15) shows how to compare these counts while varying how many coordinates are free. Each step uses a different moment. [Figure 4](gain.pdf#page=18) shows how this improves the power. To control nearly dependent rows, the argument uses a [symmetric sum over angles](gain.pdf#page=7) and a comparison with the complementary measurement space.
 
+**Other row counts.** For $n>m$ put $d=\min(m,n-m)$. Write $\|A\|_F/\sqrt n$ for the root mean square row length. In particular
 $$
-  \sum_{j\notin B}|(Ax)_j|\ge c\,m b\max(m,b,\min(m,b)^{1+\epsilon}).
-$$
-
-This statement is invariant under any invertible change of column coordinates. It holds without a bound on row lengths. At criticality it forces some absolute ratio of adjacent maximal minors to be at least $c m^{1+\epsilon}$. The open conjecture would force an exponential ratio.
-
-In increasing order, the singular values of **every** $m$-row block at the critical count satisfy
-
-$$
-  \sigma_j(A_B)\ge c\,j^{2+\epsilon}\omega(A).
+ \omega(A)\le C\frac{\|A\|_F}{\sqrt n}\,m^{-1/2}d^{-3/2-1/29}.
 $$
 
-[Section 9](gain.pdf#page=12) transfers any universal bound at smaller ranks to an estimate on this spectrum. Exponential growth in $j$ relative to $\omega(A)$ would be equivalent to the conjecture.
+**Omitted readings.** The [extrapolation bound](gain.pdf#page=3) applies to every full-spark array with $m$ columns and $m+b$ rows, where $m,b\ge2$, without a row-length hypothesis. A signal exists whose readings on some basis $B$ are signs and whose remaining readings satisfy
+$$
+ \sum_{j\notin B}|(Ax)_j|\ge c\,m b\max(m,b,\min(m,b)^{1+1/72}).
+$$
+At the critical count the Euclidean operator norm estimate also forces an absolute ratio of adjacent maximal minors of at least $c m^{1+1/29}$.
+
+**The whole spectrum.** At the critical count every square block, with singular values in increasing order, satisfies $\sigma_j(A_B)\ge c\,j^{2+1/29}\omega(A)$. [Section 10](gain.pdf#page=20) transfers any universal estimate in smaller dimensions to an inequality for these singular values. [Section 11](gain.pdf#page=24) asks how fast they must grow in a matrix whose square submatrices of every size have least singular value at least one. In that class the sum of the reciprocal square roots is uniformly bounded. Exponential growth would require control of the sums with powers tending to zero.
 
 ### Earlier estimates and tests
 
@@ -174,7 +217,7 @@ At $n=2m$ and $n=2m+1$, [near-square erasure bounds](near.pdf) give deterministi
 
 For $n=2m-1$ let $\tau_\infty=\min_{|B|=m,\ \|u\|_2=1}\|A_Bu\|_\infty$. This is the exact lower Lipschitz constant for amplitudes in the maximum norm. It also equals the smallest maximum Euclidean row change that destroys injectivity. For unit rows constrained to stay unit, the smallest maximum rotation angle is $\arcsin\tau_\infty$.
 
-The [power estimate](gain.pdf) gives $\tau_\infty\le C m^{-5/2-1/32000}$ for every design under the row budget. The inequalities $\omega/\sqrt m\le\tau_\infty\le\omega$ make the universal exponential question equivalent for the two criteria. A worst block for either criterion has a simple test. The coordinates of every exterior row in the block basis must have the same sign pattern up to overall reversal. For the maximum norm only one corner per surviving block is needed.
+The [power estimate](gain.pdf) gives $\tau_\infty\le C m^{-5/2-1/72}$ for every design under the row budget. The inequalities $\omega/\sqrt m\le\tau_\infty\le\omega$ make the universal exponential question equivalent for the two criteria. A worst block for either criterion has a simple test. The coordinates of every exterior row in the block basis must have the same sign pattern up to overall reversal. For the maximum norm only one corner per surviving block is needed.
 
 One [noise-independent decoder](radius.pdf) guarantees error at most $\|e\|_\infty/\tau_\infty$ when $\|e\|_\infty<c\|x\|_2$. One may take $c=\tau_\infty/2$ in dimensions two through four and $c=\tau_\infty^2/(1+2\tau_\infty)$ for larger dimensions. Dimension-five examples rule out a uniformly larger order than $\tau_\infty^2$ for that error multiplier. A [rational implementation and separate checker](radius/) cover dimensions two through four with an explicit rounding allowance.
 

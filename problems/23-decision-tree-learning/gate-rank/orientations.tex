@@ -1,0 +1,1975 @@
+\newcommand{\DoNotLoadEpstopdf}{} % All figures are drawn in TeX.
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz,booktabs}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage[expansion=false]{microtype}
+\hypersetup{
+ pdftitle={Switching between matroid tests in monotone decision tree learning},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Proper learning under the uniform distribution},
+ pdfkeywords={Decision trees, matroids, membership queries, monotone functions, forbidden restrictions}}
+\setlength{\textwidth}{34pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\ceil}[1]{\lceil#1\rceil}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\AND}{\mathsf{AND}}
+\newcommand{\OR}{\mathsf{OR}}
+\newcommand{\ax}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\definecolor{ink}{RGB}{28,52,75}
+\definecolor{sea}{RGB}{0,103,96}
+\definecolor{ice}{RGB}{227,243,239}
+\definecolor{rust}{RGB}{152,60,26}
+\definecolor{sand}{RGB}{254,237,221}
+\definecolor{stone}{RGB}{91,109,120}
+\tikzset{
+ lab/.style={font=\sffamily\footnotesize,text=ink,inner sep=2pt},
+ smalllab/.style={font=\sffamily\scriptsize,text=stone,inner sep=2pt},
+ head/.style={font=\sffamily\small\bfseries,text=ink,inner sep=2pt},
+ point/.style={circle,fill=ink,draw=white,line width=.45pt,minimum size=6pt,inner sep=0pt},
+ on/.style={draw=sea,line width=1.65pt,line cap=round,line join=round},
+ off/.style={draw=stone!55,line width=.7pt,dash pattern=on 2pt off 2pt},
+ hot/.style={draw=rust,line width=1.8pt,line cap=round,line join=round},
+ thinlink/.style={draw=stone,line width=.6pt,line cap=round},
+ branch/.style={draw=ink,line width=.7pt,line cap=round},
+ item/.style={rounded corners=2pt,draw=sea,line width=.6pt,fill=ice,
+              text=ink,font=\sffamily\footnotesize,minimum height=19pt,inner xsep=7pt},
+ result/.style={fill=ink,text=white,font=\sffamily\footnotesize\bfseries,
+                rounded corners=2pt,inner sep=3pt}}
+\newcommand{\D}{\mathcal D}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\rank}{\operatorname{rk}}
+\newcommand{\slot}{\lambda}
+\newcommand{\bdual}[1]{#1^{\star}}
+\newcommand{\floor}[1]{\lfloor#1\rfloor}
+\title[Switching between matroid tests]{Switching between matroid tests\\in monotone decision tree learning}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 05B35, 68Q17}
+\keywords{Proper learning, decision trees, monotone functions, matroids, forbidden restrictions}
+
+\begin{document}
+\begin{abstract}
+A full row on a square board puts a mark in every column.
+A switch selects which condition to test. We study how to find
+unknown switches between such tests using membership queries.
+
+We classify the minimal increasing Boolean functions that are
+neither a matroid dependence test nor a spanning test.
+From seven variables on, one form has a distinguished center.
+The other exchanges the answers at two complementary inputs of
+majority. We deduce when two classes with bounded forbidden
+restrictions retain that property under union.
+
+We allow both tests, excluding two matched pairs of restrictions
+of fixed order across settings of the controls. If $k$ unknown
+bits suffice and the target has a tree with $s$ leaves, we
+recover an exact ordinary tree in $2^{O(k)}\poly(n,s)$ time.
+A local bound on admissible controls at each canonical gate gives
+polynomial-time approximation at arbitrary height. Even one
+control permits examples requiring $2^{\Omega(n^{1/3})}$ states
+in every fixed reading order at constant error. The general
+monotone learning problem remains open.
+\end{abstract}
+\maketitle
+
+\section{One switch, two questions}
+
+Place a few marks on an $m$ by $m$ board. First ask whether a
+whole row is marked. Now change the question. Does every column
+contain a mark? A full row meets every column, so the answer can
+change only from no to yes. Making the choice of question one more
+input bit gives an increasing Boolean function.
+
+The board in Figure~\ref{fig:board} illustrates our learning
+problem. Imagine seeing a list of ten unlabeled switches. You
+can try any settings and observe one bit. You do not know which
+switch changes the question, how the other nine are arranged,
+or even that the rule comes from a board. How can you construct
+a short sequence of tests that answers correctly on new inputs?
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \u/\titletext/\subtitletext/\flag/\tone in
+ {0/Some row full?/No/0/rust,6.05/Every column marked?/Yes/1/sea}{
+ \begin{scope}[shift={(\u,0)}]
+ \node[head] at (1.65,3.32) {\titletext};
+ \foreach \i in {0,1,2}{
+   \ifnum\flag=0
+      \path[draw=rust,fill=sand,rounded corners=2pt] (.18,.93*\i)--(3.12,.93*\i)
+       --(3.12,.93*\i+.79)--(.18,.93*\i+.79)--cycle;
+   \else
+      \path[draw=sea,fill=ice,rounded corners=2pt] (.30+.95*\i,-.10)
+        rectangle (.30+.95*\i+.8,2.75);
+   \fi
+ }
+ \foreach \i in {0,1,2}{
+   \foreach \j in {0,1,2}{
+     \pgfmathtruncatemacro{\pos}{\i+\j}
+     \ifnum\pos=2
+       \fill[ink] (.70+.95*\i,.395+.93*\j) circle(4.7pt);
+     \else
+       \draw[stone!70,fill=white] (.70+.95*\i,.395+.93*\j) circle(2.55pt);
+     \fi
+   }
+ }
+ \node[lab] at (1.65,-.58) {Switch $\flag$};
+ \node[result,fill=\tone] at (1.65,-1.17) {\subtitletext};
+ \end{scope}
+}
+\draw[thinlink,->] (3.66,1.32)--(5.62,1.32);
+\node[smalllab,align=center] at (4.64,1.82) {Same\\marks};
+\end{tikzpicture}
+\caption{Changing the question on a fixed board. A filled dot is a
+mark. Of the $512$ boards, $169$ pass the first test and
+$343$ pass the second. Exactly $174$ change their answer.}
+\label{fig:board}
+\end{figure}
+
+\subsection{The learning task}
+An ordinary binary decision tree reads an input coordinate at each
+internal node and returns a bit at each leaf. Its size is its number
+of leaves. Two copies of the same subtree count twice.
+We are given $n,s$ and membership queries to an increasing
+$f\colon\bits^n\to\bits$ with a tree of size at most $s$.
+Increasing means that changing a zero to a one never decreases $f$.
+A query specifies the entire input and reveals $f$ there.
+
+Blanc, Lange, Qiao and Tan~\cite[Section~4]{problem} ask, as a
+milestone, for a polynomial-time learner even in this increasing
+case. For $0<\eps<1$ the output should be an ordinary tree $T$
+with $\Pr[T(X)\ne f(X)]\le\eps$ for uniform $X$, with success
+probability at least $2/3$. The tree may grow polynomially and
+its function need not be increasing. Their earlier
+algorithm~\cite{almost} has a nonconstant exponent. We give
+deterministic results under additional structural assumptions.
+All logarithms have base two.
+
+\subsection{What a control can change}
+Identify an input with its set of one positions. We call it a
+win if its label is one. A \emph{restriction} pins some positions
+and leaves the rest free. On a finite set of positions let
+\begin{itemize}
+\item $\D$ consist of tests for whether the selected set is
+dependent in a matroid and
+\item $\LL$ consist of tests for whether it spans a matroid.
+\end{itemize}
+Include both constants in both classes. The classes are Boolean
+duals of each other. A test in either class is called \emph{pure}.
+A test outside both is \emph{mixed}. Section~\ref{sec:pure} recalls
+the matroid terminology and gives simple tests for both classes.
+
+A set $J$ of control coordinates cuts the cube into sections $f_x$,
+one for each setting $x\in\bits^J$. Earlier work~\cite{nested}
+allowed all sections to be in $\D$, or all to be in $\LL$.
+We allow the choice to change with $x$. To state the condition
+precisely, fix an integer $t\ge3$ and consider
+Table~\ref{tab:pairs}.
+
+\begin{table}[t]
+\caption{The two pairs to exclude. In the first row $a$ is one
+bit and $R$ is a set of $t$ other bits. In the second, $A,B$
+are disjoint sets of $t$ bits each and $S\subseteq A\cup B$
+is the selected set.}\label{tab:pairs}
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Positions & Spanning test & Dependence test\\
+\midrule
+$\{a\}\cup R$ & $a\land\bigvee_{i\in R}x_i$ &
+                  $a\lor\bigwedge_{i\in R}x_i$\\[4pt]
+$A\cup B$ & $|S|\ge t$ except $S=A$ &
+             $|S|\ge t+1$ or $S=B$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{definition}\label{def:admit}
+The controls $J$ are \emph{admissible at $t$} if each $f_x$ is pure
+and no two sections have restrictions realizing the two entries of
+a row of Table~\ref{tab:pairs} on the \emph{same named positions}.
+The pins outside those positions may differ, as may the control
+settings. The first row requires the same center. The second
+requires the two exceptional sets to be complementary.
+\end{definition}
+
+The matching of names is essential. Two sections can have large
+restrictions of opposite kinds and still be allowed. On the board
+the positions witnessing one kind line up in a row, those witnessing
+the other in a column. A row and a column share only one position.
+Section~\ref{sec:grid} proves that one control works at $t=3$ for
+every $m\ge3$, whereas requiring a common choice of class needs
+at least $m^2-m$ controls.
+
+\begin{theorem}[Learning with global controls]\label{thm:flat}
+Suppose $k$ controls are admissible at $t$. Put
+\[
+ \delta(j)=\min\{b\in\mathbb Z_{\ge0}: j\le6\cdot 2^b\},
+ \qquad \beta=1+\delta(2t).
+\]
+A deterministic learner with inputs $n,s$ and membership access
+recovers $f$ exactly in time $2^{O(\beta k)}\poly(n,s)$.
+It uses $\poly(n,s)$ membership queries and writes an ordinary
+tree with at most $(n+1)s\,2^{\beta k}$ leaves. The controls, $k$ and $t$ are unknown.
+\end{theorem}
+
+For fixed $t$, logarithmically many controls are affordable.
+The simplest case is $t=3$, for which $\beta=1$.
+In Section~\ref{sec:nested} each canonical gate in a disjoint
+composition has its own controls. For fixed $t$, a bounded
+number of admissible controls computed by decision lists
+per canonical gate suffices for polynomial time at any height.
+The precise statement also allows more
+expensive controls. This extension uses the compilation bounds
+of~\cite{nested}.
+
+\subsection{The obstacle and the main idea}
+To rule out one class it suffices to exhibit three free positions.
+To rule out both can require arbitrarily many. For instance,
+take majority on seven bits, make one four-element set lose
+and let its three-element complement win. Every pin destroys
+one of the two exceptions. There are such examples on every
+larger odd number of bits.
+
+Our main combinatorial result, Theorem~\ref{thm:main}, shows
+that this example and one family with a center exhaust the
+possibilities from seven bits on. We prove the classification
+in Sections~\ref{sec:cores}--\ref{sec:forms}. It yields a
+finite-obstruction criterion in Section~\ref{sec:finite}.
+For learning, the key consequence is that we can order the
+positions of any minimal mixed restriction so that its first
+$2t$ positions meet every admissible set of controls.
+Section~\ref{sec:search} shows how to exploit this fact without
+knowing $t$ or checking the exclusion condition.
+
+\section{Recognizing the two classes}\label{sec:pure}
+
+A matroid is a nonempty family of subsets, called independent sets,
+closed under taking subsets and satisfying augmentation. If $I,J$
+are independent and $|I|<|J|$, some element of $J\setminus I$
+can be added to $I$ while keeping independence. Sets outside the
+family are \emph{dependent}. The maximal independent sets are
+the \emph{bases}. They have a common size, the \emph{rank}.
+A set \emph{spans} when it contains a basis. A circuit is a
+minimal dependent set. We use elementary facts about matroids
+as in Oxley~\cite{oxley}.
+
+A loop is an element in no basis, a coloop one in every basis.
+Two different nonloops are parallel if they form a circuit.
+They can replace one another in any basis. The uniform matroid
+of rank $p$ has all sets of size at most $p$ independent.
+For us a \emph{threshold} is an unweighted cutoff on the number
+of ones among the relevant positions. Constants count as thresholds.
+A position is relevant, or active, when changing it alone can
+affect the answer. The support of a function is the set of these
+positions.
+
+A spanning test uses exactly the nonloops. A dependence test uses
+exactly the noncoloops. For the latter assertion, a basis avoiding
+a position witnesses its relevance. A coloop can always be added
+to an independent set that omits it. For spanning tests, a basis
+containing a position witnesses its relevance.
+
+Write $\bdual f(S)=1-f(E\setminus S)$ on ground set $E$.
+The complements of the bases form the bases of the dual matroid.
+Thus dualizing the function interchanges $\D$ and $\LL$.
+In particular, for a nonconstant member of $\D$ the minimal
+sets of \emph{zeros} forcing loss are bases of a matroid. For a
+nonconstant member of $\LL$ the minimal sets of \emph{ones}
+forcing a win are bases. We will use both descriptions.
+
+Pinning a position low in a dependence test deletes it. Pinning
+a nonloop high contracts it, so a remaining set is independent
+exactly when adjoining the pinned element made it independent
+before contraction. Pinning a loop high gives the constant one.
+The corresponding rules for spanning follow by duality. Both
+classes are therefore closed under restriction.
+
+\begin{lemma}[Kaiser~\cite{kaiser}, Theorem~3]\label{lem:kaiser}
+Among increasing functions the single forbidden restriction
+for $\D$ is $T=x\land(y\lor z)$, up to renaming. For $\LL$ it
+is $U=x\lor(y\land z)$.
+\end{lemma}
+\begin{proof}
+Here is the argument in Boolean notation. The losing sets of
+$T$ fail augmentation at $\{x\}$ and $\{y,z\}$. Conversely,
+for a nonconstant function outside $\D$ choose losing sets
+$I,J$ witnessing failure, with $|I|<|J|$ and $|I\setminus J|$
+minimal. Take $x\in I\setminus J$ and put $C=I\setminus\{x\}$.
+By minimality we can extend $C$ by an element $y$ of $J\setminus I$
+and then another element $z$ of $J\setminus I$, remaining losing.
+At each step the set to extend is smaller than $J$ and has fewer
+elements outside $J$ than $I$ does. Pin $C$ high, leave $x,y,z$
+free and set all other bits low. The sets $\{x,y\}$ and
+$\{x,z\}$ win, while $\{x\}$ and $\{y,z\}$ lose. This gives $T$.
+Take Boolean duals for the other case.
+\end{proof}
+
+We call a restriction to $T$ or $U$ a \emph{witness}, specifying
+all its exterior pins as well as its three free positions.
+
+\begin{lemma}\label{lem:both}
+The intersection $\D\cap\LL$ consists exactly of the thresholds.
+\end{lemma}
+\begin{proof}
+Uniform matroids give the thresholds, with irrelevant positions
+added as necessary. Conversely take a nonconstant spanning test
+in the intersection, delete the loops and let its rank be $p$.
+If it is nonuniform it has a circuit of size at most $p$.
+Contract all but two elements of the circuit, obtaining a
+parallel pair at rank at least two. Extend one member of the
+pair to a basis. Retain one further basis member and contract
+the rest of the basis apart from those two chosen elements.
+The parallel pair remains a pair of nonloops. Delete all
+positions except the pair and the further basis member.
+Spanning now means selecting that member and at least one
+of the pair. This is $T$, impossible in $\D$.
+\end{proof}
+
+\section{The two minimal forms}\label{sec:statement}
+
+A mixed function is \emph{minimal} if every proper restriction
+is pure. In such a function every position is relevant. An
+irrelevant one could be pinned while preserving both witnesses.
+
+\begin{theorem}[Classification]\label{thm:main}
+On $n\ge7$ positions the minimal mixed increasing functions
+are exactly the following, up to permutations.
+\begin{enumerate}
+\item With a center $a$ and rim $R$ of size $n-1$, the rule is
+\begin{equation}\label{eq:center}
+ \left(x_a\land\bigvee_{i\in R}x_i\right)
+                 \lor\bigwedge_{i\in R}x_i .
+\end{equation}
+\item For $n=2r-1$ choose an $r$-set $A$ and put $B=E\setminus A$.
+Use the rule $|S|\ge r$, changing exactly two labels. The set
+$A$ loses and the set $B$ wins.
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[head] at (1.86,3.65) {Center and six rim bits};
+\foreach \angle in {0,60,...,300}{
+ \draw[thinlink] (1.86,1.90)--++(\angle:1.27);
+ \node[point,minimum size=9pt] at ([shift={(\angle:1.27)}]1.86,1.9) {};
+}
+\draw[off] (1.86,1.9) circle(1.49);
+\node[circle,draw=sea,fill=ice,inner sep=3pt] at (1.86,1.9) {$a$};
+\node[lab,align=center] at (1.86,-.23) {A spoke wins.\\So does the entire rim.};
+\draw[thinlink,draw=stone!50] (4.42,-.56)--(4.42,3.88);
+\node[head] at (7.62,3.65) {A change at the middle};
+\node[smalllab] at (7.70,3.03) {Positions};
+\foreach \i in {1,...,7}{
+  \node[smalllab] at (5.80+.48*\i,2.62) {\i};
+  \ifnum\i<5
+   \fill[ink] (5.80+.48*\i,2.06) circle(4pt);
+   \draw[stone] (5.80+.48*\i,1.17) circle(2.6pt);
+  \else
+   \draw[stone] (5.80+.48*\i,2.06) circle(2.6pt);
+   \fill[ink] (5.80+.48*\i,1.17) circle(4pt);
+  \fi}
+\node[lab] at (5.57,2.06) {$A$};
+\node[lab] at (5.57,1.17) {$B$};
+\node[result,fill=rust] at (10.06,2.06) {Loses};
+\node[result,fill=sea] at (10.06,1.17) {Wins};
+\draw[thinlink] (5.28,1.61)--(10.60,1.61);
+\node[lab,align=center] at (7.70,-.23) {The other 126 inputs\\agree with majority.};
+\end{tikzpicture}
+\caption{Both forms on seven positions. On the left, the
+minimal winning sets are the six pairs joined by spokes and
+the set of all six rim positions. On the right, filled dots
+denote ones at the two exceptional inputs.}\label{fig:forms}
+\end{figure}
+
+\subsection{Why the examples are minimal}
+Both rules are increasing. In the second, all proper subsets
+of $A$ lose and all proper supersets of $B$ win, because
+$B\not\subseteq A$. The two rules are self-dual.
+
+For the center rule, pinning $a$ leaves AND or OR. Pinning a
+rim bit low leaves the spanning test of a rank-two matroid
+with $a$ a coloop and the remaining rim a parallel class.
+Pinning a rim bit high gives its Boolean dual. These slices
+contain $T$ and $U$, respectively.
+
+For the second rule a single pin retains exactly one exceptional
+word. When $A$ survives, the result is a threshold with one
+cutoff set removed. The remaining cutoff sets are the bases of
+a matroid. Indeed in a basis exchange with several possible
+replacements at most one is forbidden, and with one possible
+replacement the result is the other basis. Thus this slice is
+in $\LL$. The other case follows by duality. To see $T$,
+leave two members of $A$ and one of $B$ free, pinning the rest
+as in $A$. The bit of $B$ must be one and so must at least one
+of the two free bits of $A$. Self-duality gives $U$.
+This proves the converse direction of Theorem~\ref{thm:main}.
+
+\subsection{Strategy for necessity}
+Fix a minimal mixed function on $n\ge7$ positions for the next
+three sections. The difficulty is that two opposite witnesses
+may be very far apart in the cube. We first find three positions
+whose single pins give the same pattern of classes. We then
+show that these positions can be permuted freely, even though
+the original function was given with no symmetry. The mixed
+settings of the three positions determine a threshold. Only
+the two constant settings of the triple can still hide exceptions.
+
+\section{Finding three positions of the same type}\label{sec:cores}
+
+No single pin forces a constant. Suppose for example that
+$x_i=1$ forces a win. A $T$ witness must pin $i$ low since $T$
+has no one-bit winning set. Freeing $i$ gives $x_i\lor T$.
+This four-position restriction contains $T$ and also $U$, by
+turning off one term of the disjunction inside $T$. This
+contradicts minimality. The other case is dual.
+
+For each of $T,U$ intersect the free triples of all its witnesses.
+Call the intersection its \emph{core}. Both kinds of witnesses
+exist by Lemma~\ref{lem:kaiser}. Outside the two cores a position
+$i$ is pinned by some $T$ witness and by some $U$ witness. These
+pins must be opposite. Otherwise a single pin would preserve
+mixedness. By minimality the two slices have one of the following
+types, where \emph{only} excludes the other class.
+\begin{center}
+\begin{tabular}{@{}cll@{}}
+\toprule
+Type of $i$ & $x_i=0$ & $x_i=1$\\
+\midrule
+I & $\LL$ only & $\D$ only\\
+II & $\D$ only & $\LL$ only\\
+\bottomrule
+\end{tabular}
+\end{center}
+Call these positions \emph{switches}. For two switches of the
+same type, pinning one low and one high gives a function in both
+classes, hence a threshold. We call this a cross slice.
+Dualizing the whole function exchanges the two cores and
+preserves each switch type.
+
+\begin{lemma}\label{lem:corepair}
+Consider a spanning test with a $T$ witness, on its active
+positions. If there are at least four such positions and two
+belong to its $T$ core, the matroid is uniform with one element
+duplicated in parallel. The two core members form that pair,
+and no third position belongs to the core.
+\end{lemma}
+\begin{proof}
+Let $p$ be the rank. A nonuniform matroid with no loops has
+$p\ge2$. Both pins of any core member $c$ yield thresholds
+by Lemmas~\ref{lem:kaiser} and~\ref{lem:both}.
+
+If $c$ is a coloop, spanning requires $c$ and a threshold of
+cutoff $b$ on the other $h\ge3$ positions. Here $1\le b<h$
+by nonuniformity. Choose any two of those positions and pin
+$b-1$ of the other $h-2$ high and the rest low. Together with
+$c$ the two positions give $T$. This can avoid any specified
+position other than $c$, contradicting a second core member.
+
+Thus deletion of $c$ has full rank, and all remaining elements
+stay nonloops. It is uniform because its spanning test is a
+threshold. If $c$ has no parallel partner, contraction creates
+no loops and is also uniform. Every $p$-set, whether or not
+it contains $c$, would then be a basis. Hence $c$ has a
+partner, and it has only one since deletion is uniform of
+rank at least two.
+
+Write $u,v$ for this pair and $Z$ for the remaining $g$ nonloops.
+The bases are all $p$-sets missing at least one of $u,v$.
+For each $z\in Z$, leave $u,v,z$ free and set $p-2$ of the
+$g-1$ other elements of $Z$ high, the rest low.
+This is possible since $2\le p\le g+1$. It gives
+$z\land(u\lor v)$. Since $g\ge2$, only $u,v$ can belong
+to the core.
+\end{proof}
+
+\begin{lemma}\label{lem:three}
+Each core of the original minimal mixed function has size at
+most two. There are three switches of the same type.
+\end{lemma}
+\begin{proof}
+If the $T$ core has size three, take a witness and free any
+fourth position. This proper restriction is in $\LL$, since
+it contains $T$. All three positions are still in its $T$
+core. By Lemma~\ref{lem:corepair} the fourth position is
+irrelevant. Thus we can flip any exterior pin and still have
+the very same witness. Repeating the argument reaches every
+exterior assignment. This contradicts relevance of all $n$
+positions. Apply duality for $U$.
+
+There are now at least $n-4\ge3$ switches. If both cores have
+size at most one, at least five switches give the assertion.
+Otherwise assume by duality that the $T$ core has size two.
+Fix any switch $x$ on its $\LL$-only side. Its slice contains
+a $T$ witness, so both core positions are active. Every
+other switch is also active there. Indeed, pinning such a
+switch to its $\D$-only side removes every $T$ witness.
+There are therefore at least four active positions.
+
+By Lemma~\ref{lem:corepair} the core pair is parallel. Keep
+its notation $p,Z,g$. If $2<p<g+1$, choose another switch
+$y$ and $z\in Z\setminus\{y\}$. Among the witnesses on
+$u,v,z$ in the lemma we can pin $y$ either way. A switch
+allows just one of these pins in a $T$ witness. Hence $p=2$
+or $p=g+1$. In the former case every other switch is of type~I,
+since it can be pinned low in a $T$ witness. In the latter
+every other switch is of type~II. This holds for every choice
+of $x$. As there are at least three switches, any two can be
+compared by choosing a third. They all have the same type.
+\end{proof}
+
+\section{Why the three positions are interchangeable}\label{sec:swap}
+
+Fix three switches $Y=\{x,y,z\}$ of the same type. We use the
+position name itself for its bit. Fix one of the three, say
+$x$, and compare $y,z$ on both sides. Both are active in
+each slice at $x$. Indeed setting either to the opposite
+value gives a cross slice, while the slice at $x$ alone
+belongs to only one class.
+
+\newpage
+\begin{lemma}\label{lem:transpose}
+Every permutation of $Y$ preserves the function. For type~I
+exactly one of the following happens.
+\begin{enumerate}
+\item Each cross slice ignores the third member of $Y$.
+The two other switches in each single slice are parallel
+in the matroid of its minimal winning or losing certificates.
+\item Each cross slice depends on the third member. The two
+matroids at any fixed switch, on their nonloops, have rank
+at least three and have no parallel pairs.
+\end{enumerate}
+For type~II every cross slice depends on the third member.
+\end{lemma}
+
+\begin{proof}
+For each choice of $x$ we show invariance under exchanging
+$y,z$. This suffices since the three transpositions generate
+all permutations.
+
+\smallskip
+\noindent\emph{Type II.}
+Use a dependence test on ones at $x=0$ and a dependence test
+on zeros for loss at $x=1$. Remove coloops from each matroid.
+Neither $y$ nor $z$ is a loop. A loop would give a one-bit
+certificate for the full function by monotonicity in $x$.
+
+Contracting $y$ or $z$ preserves the relevance of every
+other active element. In fact, to contract $y$ and keep $j$
+a noncoloop, extend $\{y\}$ to a basis in the deletion of $j$.
+Its rank is unchanged. Removing $y$ gives a basis of the
+contraction avoiding $j$. By the threshold property of the
+cross slices these contractions are uniform on the remaining
+active set. In a matroid of rank $p$ this says that no circuit
+of size at most $p$ contains $y$ or $z$. Exchanging the two
+elements thus preserves dependence of sets of size at most
+$p$, and larger sets are all dependent.
+
+\smallskip
+\noindent\emph{Type I.}
+At $x=0$ use the spanning matroid $K$ of the winning sets.
+At $x=1$ use the matroid $J$ in which a set of zeros must
+span to force loss. Write $p,q$ for their ranks. Both are
+at least two, since rank one would give a threshold. We have
+\begin{equation}\label{eq:meet}
+          \text{every basis of $K$ meets every basis of $J$.}
+\end{equation}
+Otherwise a single choice of the other bits would win at
+$x=0$ and lose at $x=1$. Again both contractions at $y,z$
+are uniform on their remaining nonloops, by the cross slices.
+
+At $x=0,y=1$, the third switch $z$ is active precisely when
+$y,z$ are nonparallel in $K$. This is unchanged on interchanging
+$y,z$. Keeping the high switch fixed instead gives the same
+conclusion from the matroid of losing certificates there.
+These comparisons connect all six ordered pairs of distinct
+switches. Explicitly, listing the low switch first gives the cycle
+\[
+ (x,y),\ (x,z),\ (y,z),\ (y,x),\ (z,x),\ (z,y),\ (x,y).
+\]
+Thus all six answers about activity agree. If all are negative
+then $y,z$ are parallel on both sides and interchangeable.
+
+Assume all are positive. If $p\ge3$, there is no parallel
+pair of nonloops in $K$. Otherwise contract one of $y,z$
+outside the class of that pair. They are nonparallel, so this
+choice is possible. The contraction would keep the parallel
+pair in a uniform matroid of rank at least two. Consequently
+every $p$-set of nonloops containing $y$ or $z$ is a basis.
+There are at least $p+2$ nonloops, since otherwise every
+$p$-set would already be a basis.
+
+If now $q=2$, take another nonloop $w$ of $J$, which exists
+by nonuniformity. At least one of $\{y,w\},\{z,w\}$ is a
+$J$-basis. There are enough nonloops in $K$ to form a basis
+containing the unused switch and avoiding that pair. This
+contradicts~\eqref{eq:meet}. The argument is symmetric when
+$q\ge3$. Thus when either rank is at least three both are,
+and $y,z$ may be exchanged in either matroid.
+
+It remains to rule out $p=q=2$. In $K$ all nonloops other
+than $y,z$ belong to a single parallel class. Two from
+different classes would be a basis disjoint from the $J$-basis
+$\{y,z\}$. The same holds in $J$. Choose one other nonloop
+in $K$ and a different one in $J$. Both sets of choices are
+nonempty by nonuniformity, and their union is all $n-3$
+positions outside $Y$ by relevance.
+
+In each matroid list the members of $\{y,z\}$ that make a basis
+with its chosen nonloop. The lists are nonempty. An unequal
+choice from the two lists would give disjoint bases. Thus both
+lists consist of the same single element, say $y$. All other
+nonloops lie in the class of $z$ on each side. At $y=1$ loss
+is then impossible when $x=1$, while at $x=0$ winning requires
+one more nonloop of $K$. The slice $y=1$ is just the OR of
+$x$ and those other nonloops. This is a threshold, contradicting
+the switch property of $y$.
+\end{proof}
+
+\section{Recovering the two rules}\label{sec:forms}
+
+We finish the proof of Theorem~\ref{thm:main}. Call a setting of
+the triple $Y$ \emph{nonconstant} if it contains both a zero and
+a one. Symmetry now relates every such setting to a cross slice.
+
+\subsection{When the cross slices ignore the third bit}
+Recall that in type~I, $K$ governs wins at $x=0$ and $J$
+governs losses at $x=1$, with ranks $p,q$ respectively.
+Consider the parallel case. All nonconstant settings
+of $Y$ give the same threshold on some outside set $Z$, say
+with cutoff $b$. It is nonconstant. Indeed at $x=0$, contracting
+$y$ in $K$ leaves rank $p-1\ge1$, so $p=b+1$ and
+$1\le b\le |Z|$. The nonloops in $K$ are $Z$ together with
+the parallel class containing $y,z$. Every other element was
+either a loop or a member of this class. The analogous description
+at $x=1$ for $J$ has rank $|Z|-b+2$, since the threshold for
+loss counts $|Z|-b+1$ zeros in $Z$.
+
+Choose $w\in Z$. Pin the rest of $Z$ with $b-1$ ones and leave
+$w,y,z$ free. Set $x$ and all positions outside $Y\cup Z$ low.
+We obtain $w\land(y\lor z)$. With neither $y$ nor $z$ present
+there are too few selected elements to span, and with one
+present the answer is the threshold on $Z$. Setting $x$
+and all those outside positions high instead gives
+$w\lor(y\land z)$, by the description using zeros.
+If $Z$ contained another element, the two witnesses would
+agree on its pin. Minimality therefore forces $Z=\{w\}$.
+
+Every extra position must be in the parallel class on both
+sides. If it were a loop on either side, its pin there could
+be changed to agree with the opposite witness. The low slice
+thus requires $w$ and a member of the remaining rim, and
+the high slice loses precisely when $w$ is absent and some
+remaining rim bit is zero. Thus $w$ is the center in~\eqref{eq:center}.
+
+\subsection{When the third bit is active}
+Every position outside $Y$ is active on both sides of each
+single switch. To see this, the contractions used for the
+cross slices keep every remaining active position, by the
+absence of parallel pairs in type~I and by the basis extension
+argument in type~II. A cross slice thus sees the exterior support
+of both its single slices. Exchanging the two switches identifies
+the exterior supports at the same switch across its two sides.
+Their union contains every position outside $Y$ by relevance.
+
+Consequently the cross slices are thresholds on all remaining
+positions. Write $r$ for the cutoff in \emph{total} weight,
+including pinned ones, on the nonconstant settings of $Y$.
+The common value follows from permutation symmetry. Here are
+the two possibilities.
+\begin{itemize}
+\item In type~I, $r=p=n-q+1$. At a low switch there are no
+wins below $r$, since a basis has size $p$. At a high switch
+there are no losses at or above $r$, since loss needs $q$
+zeros. Thus a losing $r$-set avoids $Y$ and a winning
+$(r-1)$-set contains $Y$.
+\item In type~II, let $R$ be the rank for dependence on ones
+at a low switch and $R'$ the rank for dependence on zeros
+at a high switch. Then $r=R+1=n-R'$. More than $R$ ones
+force a win on the low side and more than $R'$ zeros force
+a loss on the high side. A losing $r$-set contains $Y$ and
+a winning $(r-1)$-set avoids $Y$.
+\end{itemize}
+The rank formulas follow by contracting the opposite switch,
+which lowers the relevant rank by one. In both cases there
+must be exceptions in both directions. Otherwise the single
+slice that could have exceptions only in the missing direction
+would be a threshold. Monotonicity then gives at least one
+losing $r$-set $A$ and one winning $(r-1)$-set $B$.
+
+\begin{lemma}\label{lem:complement}
+Every such pair $A,B$ is complementary.
+\end{lemma}
+\begin{proof}
+We will realize $T$ by pinning as in $A$ and $U$ by pinning
+as in $B$. For any position on which $A$ and $B$ agree, the
+three free bits of each witness can be chosen to avoid that
+position. This will contradict minimality at the common pin.
+
+In type~I choose $i,j\in A$ distinct and $u\in Y$. With all
+other bits as in $A$ we have $u\land(i\lor j)$. With $u=0$
+even the largest set loses. With $u=1$ the setting on $Y$ is
+nonconstant, and reaching weight $r$ requires at least one
+of $i,j$. Dually, take distinct $i,j$ outside $B$, and $u\in Y$,
+pinning the rest as in $B$. This gives $u\lor(i\land j)$.
+Here $|A|\ge4$ since $B$ contains $Y$, and
+$|E\setminus B|\ge4$ since $A$ avoids $Y$. No agreement
+lies in $Y$, so the choices can avoid any specified agreement.
+
+In type~II take $i,j\in Y$ distinct and $u\in B\setminus A$,
+which exists by monotonicity. Use the same three free
+positions at both inputs. All three are disagreements.
+At $A$ the third member of $Y$ is high. With $u=0$ even
+taking both $i,j$ loses. With $u=1$, taking neither loses
+and taking exactly one wins by the threshold rule for
+nonconstant settings. This gives $T$. At $B$ the third member
+is low. With $u=1$ even taking neither wins, while with
+$u=0$ both are needed. This gives $U$.
+
+There can therefore be no agreement.
+\end{proof}
+
+Complementarity forces $n=2r-1$ and makes both exceptions
+unique. A loss above weight $r$ would give several losses
+at weight $r$ by taking subsets, and a win below weight
+$r-1$ would give several wins at weight $r-1$. This
+completes the classification.
+
+\section{When a union has bounded forbidden restrictions}\label{sec:finite}
+
+A restriction-closed class has \emph{bounded obstructions} if
+every nonmember has a restriction on at most a fixed number of
+positions which is still a nonmember. We consider classes of
+increasing functions invariant under renaming. In this language
+each of $\D,\LL$ has bounded obstructions but their union does
+not. There is an exact criterion for subclasses.
+
+\begin{theorem}\label{thm:criterion}
+Let $\D_0\subseteq\D$ and $\LL_0\subseteq\LL$ be restriction-closed
+classes with bounded obstructions, each containing all thresholds
+including constants and thresholds with irrelevant variables.
+Their union has bounded obstructions if and only if for some
+$t\ge3$, each row of Table~\ref{tab:pairs} has at least one
+entry absent from its respective class.
+\end{theorem}
+\begin{proof}
+Suppose the condition holds at $t$. Let $d$ bound the
+obstructions of each individual class. We show that
+$\max\{d,2t,6\}$ suffices for the union.
+
+If a nonmember is pure, say in $\D$, take a restriction of size
+at most $d$ outside $\D_0$. It stays in $\D$ and cannot be
+in $\LL$, by Lemma~\ref{lem:both} and the threshold hypothesis.
+The same holds on the other side. For a mixed nonmember take
+a minimal mixed restriction. If its size exceeds the proposed
+bound, Theorem~\ref{thm:main} applies. In the center case
+leave the center and $t$ rim positions free, pinning the other
+rim positions all low or all high. In the second case retain
+$t$ positions of each exceptional set and pin the rest as
+in the losing input or as in the winning input. These two
+restrictions give the two entries of the corresponding row.
+Each entry is in just one of $\D,\LL$, since each contains
+$T$ or $U$ respectively. Thus one restriction falls outside
+the union.
+
+Conversely, if no such $t$ exists, one row has both entries
+present for arbitrarily large $t$. For the first row take
+the center form on $t+2$ positions. A pin at the center gives
+a threshold and every rim pin gives one of the two entries.
+The function is therefore a minimal nonmember of the union.
+
+For the second row take the majority example on $2t+1$
+positions, with a losing $(t+1)$-set and winning $t$-set.
+Use the hypothesis for an order $h\ge t+1$ with both entries
+present. After any single pin the exceptional input that
+remains is a missing cutoff set, or the dual of one.
+For the missing set, its size $b$ is $t$ or $t+1$ on
+$2t$ positions. Obtain this test from the spanning entry at
+order $h$ by retaining $b$ positions of the exceptional
+$h$-set and $2t-b$ of its complement. Pin the rest as at
+that exceptional input. This leaves cutoff $b$ and exactly
+the desired exclusion. Dualize for the other pins. Thus again
+there are minimal nonmembers of unbounded size.
+\end{proof}
+
+The threshold hypothesis can hold even when neither class is
+all of its parent. The learning application below uses a
+different feature of the proof. The two restrictions can be
+made on identical free positions \emph{in one particular
+function}. This allows an exclusion on a collection of
+sections, without any global restriction on the two classes.
+
+\section{Finding the controls}\label{sec:search}
+
+We first work with one unknown function. The argument will
+also apply to the inputs of a gate in a large formula.
+
+\subsection{A polynomial test with a certificate of success}
+A \emph{prime of sign $b$} is an inclusion-minimal set of
+positions forcing the answer $b$ when they all equal $b$.
+Its cone is the subcube with those pins. Every word belongs
+to a prime cone by monotonicity. The two signs together have
+at most $s$ primes. Indeed, at the word with all other bits
+equal to $1-b$ each position of the prime is pivotal.
+The path in any correct tree must read them all. The answers
+on that path equal to $b$ recover precisely the prime.
+Different primes therefore reach different leaves.
+The same bound holds under every restriction, by pruning.
+
+We use the recognition test of~\cite[Section~2]{nested}.
+Here are its guarantees and the reason it works. On $m$
+free positions it decides membership in $\D$ in $\poly(m,s)$
+time. On success it gives the support and an exact tree
+with at most $(m+1)s$ leaves. Each leaf has both corners
+queried and bearing the same label. Complementing input and
+answer gives the test for $\LL$.
+
+For $\D$, handle constants first. Otherwise build a tree
+depth first, querying both corners of each current subcube.
+On disagreement read any relevant bit. One is found by
+moving from the lower to the upper corner one bit at a time
+and taking a step where the label changes. At every zero leaf
+check that the upper corner is a maximal losing set of the
+section originally tested, including possible increases at
+path pins. Reject immediately on failure. At the end check
+that the recorded sets have a common size and satisfy basis
+exchange. For every two recorded sets $P,Q$ and $i\in P\setminus Q$,
+some $j\in Q\setminus P$ must have
+$(P\setminus\{i\})\cup\{j\}$ on the list.
+
+For a dependence test these checks pass. A zero branch deletes
+a noncoloop, and a one branch on a path to loss contracts
+a nonloop. Both operations lift the basis found below back
+to a basis at the current node. Conversely every maximal
+losing set appears as the upper corner of its own leaf.
+Basis exchange therefore certifies that the losing sets
+are exactly the independent sets of a matroid. Its noncoloops
+give the support.
+
+At most $s$ zero leaves can pass the check, since their
+complements are distinct negative primes. Each completed one
+leaf of a successful nonconstant trial has a sibling containing
+a zero leaf. Charge it to one such zero and the depth of their
+separation. No pair gets two charges. In an unfinished trial
+the sibling may instead be pending on the search stack,
+at most once per depth. This proves the polynomial rejection
+bound as well as the successful size bound.
+
+\subsection{From a failure to a list of candidates}
+Test both classes, taking success in either. On failure,
+scan the free positions. At each try pinning it, first low,
+then high if needed, keeping a pin if the remaining function
+is mixed. One scan suffices. Once both pins give pure
+restrictions, further pins preserve that property. The final
+free set $F$ thus supports a minimal mixed restriction.
+
+\noindent The list uses the following order.
+\begin{enumerate}
+\item For $|F|\le6$ use any order.
+\item Otherwise check inputs of weight two on $F$. If some
+win, Theorem~\ref{thm:main} gives the center rule and the
+intersection of all winning pairs gives the center. List it
+first, followed by the rim in any order.
+\item In the remaining case $|F|=2r-1$. Find the unique
+winning $(r-1)$-set $B$ by scanning that layer, and set
+$A=F\setminus B$. Alternate elements of $A$ and $B$,
+beginning and ending in $A$.
+\end{enumerate}
+This last scan is polynomial. The positive primes are $B$
+and the $r$-sets other than $A$ that do not contain $B$.
+There are $r$ supersets of $B$ of that size, so
+\[
+          \binom{2r-1}{r-1}-r\le s .
+\]
+Thus even the middle layer is affordable where we use it.
+
+\begin{lemma}[A short prefix]\label{lem:hit}
+Suppose we have fixed some proposed controls to one word
+and obtained the failure above. Every admissible extension
+of those controls at $t$ must include at least one of the
+first $\min(2t,|F|)$ positions of the list.
+\end{lemma}
+\begin{proof}
+Any such extension must meet $F$. Otherwise assigning the
+additional controls their values in the witness leaves an
+entire mixed restriction in a pure section. Suppose it meets
+$F$ but misses the prefix. Then $|F|>2t\ge6$.
+
+In the center form keep the center and the first $t$ rim
+bits free. Pin the rest of the rim all low, or all high.
+In the second form retain $t$ positions of each of $A,B$,
+and pin the others first as in $A$, then as in $B$.
+There are $r-t$ pinned ones on the first side and $r-1-t$
+on the second. At least one pin removes the opposite
+exception. The remaining cutoffs are $t$ and $t+1$.
+
+In either case every new control in $F$ was pinned,
+and the two settings on those controls are different.
+Outside $F$ keep the original witness values. The resulting
+restrictions of the two sections are exactly a row of
+Table~\ref{tab:pairs} on the same named data, a contradiction.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[head] at (5.45,3.44) {Leave the first three pairs free};
+\foreach \i/\bit/\j in {1/a/1,2/b/1,3/a/2,4/b/2,5/a/3,6/b/3,7/a/4,8/b/4,9/a/5}{
+ \node[lab] at (1.4+.84*\i,2.76) {$\bit_{\j}$};
+}
+\foreach \r/\h/\name in {1/1.91/A,0/.97/B}{
+  \node[lab,anchor=east] at (1.64,\h) {Pin as $\name$};
+  \foreach \i in {1,...,9}{
+   \ifnum\i<7
+     \node[draw=sea,fill=ice,rounded corners=1.5pt,
+       minimum size=16pt,inner sep=1pt,text=sea] at (1.4+.84*\i,\h) {$*$};
+   \else
+     \pgfmathtruncatemacro{\value}{mod(\i+1+\r,2)}
+     \node[draw=rust,fill=sand,rounded corners=1.5pt,
+       minimum size=16pt,inner sep=1pt,text=ink] at (1.4+.84*\i,\h) {$\value$};
+   \fi
+  }
+}
+\draw[off] (6.86,.39)--(6.86,3.09);
+\node[lab,anchor=west] at (9.47,1.91) {$5-2=3$};
+\node[lab,anchor=west] at (9.47,.97) {$5-1=4$};
+\node[smalllab] at (10.20,2.76) {Cutoff};
+\node[smalllab] at (4.34,.23) {Six identical free positions};
+\node[smalllab] at (8.14,.23) {Opposite pins};
+\end{tikzpicture}
+\caption{The second row of Table~\ref{tab:pairs} from nine
+positions at $t=3$. The original cutoff is five. The upper
+restriction excludes $\{a_1,a_2,a_3\}$ at weight three.
+The lower accepts $\{b_1,b_2,b_3\}$ below weight four. A
+control among the last three positions separates these two
+sections.}\label{fig:pin}
+\end{figure}
+
+\subsection{Searching without knowing the bound}
+Give each position $i$ a positive integer price $\slot_i$,
+initially one. At a search node enumerate the settings of
+the current control set. If every section is pure, stop this
+branch at its first success. We never have to check whether
+that set of controls is admissible. On the first failed
+section, construct the list above and branch on adding one
+position. For position $i$ in place $j$ charge
+\[
+                         \slot_i+\delta(j).
+\]
+The first six places carry no surcharge, the next six carry
+one, the next twelve carry two, and so on. For a trial budget
+$p$ keep only paths of total charge at most $p$.
+
+\begin{lemma}\label{lem:charge}
+A budget $p$ trial takes $2^{O(p)}\poly(n,s)$ time. If an
+admissible $J$ exists, some branch reaches a first success
+$J_0\subseteq J$ at charge at most
+$\beta\sum_{i\in J_0}\slot_i$ whenever
+$p\ge\beta\sum_{i\in J}\slot_i$.
+\end{lemma}
+\begin{proof}
+At any node the sum of $8^{-\text{charge}}$ over the outgoing
+edges is at most
+\[
+          \frac68+\sum_{b\ge1}\frac{6\cdot2^{b-1}}{8^{b+1}}
+                         =\frac78 .
+\]
+Nodes of total charge $j$ form an antichain since charges
+are positive. The sum of their path weights is at most one
+by following the weights from the root, so there are at
+most $8^j$ of them. Each node enumerates at most $2^p$
+settings and does polynomial work per setting.
+If a control set is reached more than once, one may skip
+a history when an equally cheap or cheaper one has already
+been examined.
+
+Follow the hits from Lemma~\ref{lem:hit} inside $J$ until
+all sections are pure. Each selected position has charge
+at most $\slot_i+\delta(2t)\le\beta\slot_i$. This gives the
+stated budget.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:flat}]
+Increase budgets from zero by one until a branch succeeds,
+with unit prices. The required budget is at most $\beta k$.
+It is also safe to inspect every word at budget $n$.
+Write a tree reading the selected controls and attaching
+the successful section trees, reversing inputs and answer
+back if necessary. Even allocating a separate tree at
+every control word gives at most $(n+1)s2^{\beta k}$ leaves.
+
+To keep the number of actual queries polynomial, maintain
+two lists of genuine primes, initially empty. Answer logical
+queries on covered words from their cones. On an uncovered
+word ask the target. Move bits away from the returned label
+one at a time when the label is preserved. By monotonicity a single scan
+finds a prime. It must be new because no listed prime covers
+the starting word. Add it and restart.
+There are at most $s$ additions, each using at most $n+1$
+actual queries. Before interruption every search is consistent
+with the true target. A success without interruption covers
+both corners of every output leaf with the same sign.
+By monotonicity of the cones this certifies the entire leaf.
+An inspection of every word likewise requires coverage of
+each one. This proves the time, query and size bounds.
+\end{proof}
+
+\section{Controls at different levels}\label{sec:nested}
+
+Theorem~\ref{thm:flat} reads a block of controls once. In a
+composition, each control might itself be computed by a large
+tree. Attaching fresh copies of these trees without a size
+argument can destroy a polynomial bound. We give two ways
+to account for this cost. Both use the decomposition, discovery
+and compilation results of~\cite[Sections~3--6]{nested}.
+We spell out the properties needed from them, including where
+the choice of class enters the proof.
+
+\subsection{Modules, chains and cost}
+Discard irrelevant bits. A \emph{module} is a nonempty group
+of bits that can be replaced by the output of one increasing
+function of that group. Equivalently, all nonconstant sections
+on the group obtained by fixing its exterior agree. Two sets
+overlap if they meet and neither contains the other. The
+modules overlapping no other module form a canonical inclusion
+tree. A node $H$ has a logical gate $g$ acting on the outputs
+of its children, which have disjoint raw inputs. Each slot
+is relevant. A gate is an AND, an OR, or a prime gate, one
+without a proper nonsingleton module of slots. These facts
+and the polynomial algorithms given both complete prime lists
+are recalled in~\cite[Section~3]{nested}.
+
+Every child is a restriction of its parent. Expose an edge
+where its logical slot is pivotal, and fix the other children
+independently to realize that edge. Similarly the gate itself
+is a restriction, by exposing a pivotal edge in every child.
+Thus all these functions inherit the size bound $s$.
+
+A \emph{chain} is a nonconstant decision list on individual bits.
+At each test before the last, one answer stops the computation
+and the other continues. For a child $i$ let $\slot_i$ be the
+smallest number of modules partitioning its bits for which
+each inner function is a chain. These modules need not be
+canonical nodes. Reading the parts suffices to compute $i$.
+Each chain can be evaluated with at most one mistaken bit
+prediction by predicting continuation and then guessing the
+last bit. The partition is computable in polynomial time from
+complete lists. At prime nodes the partition sizes add. At
+an AND node one can merge conjunction children and at most
+one other chain child, with the dual rule for OR
+\cite[Section~3]{nested}.
+
+For fixed $t$ give a literal or constant cost zero. Define
+recursively
+\begin{equation}\label{eq:q}
+ q(H)=\min_{J}\left(\sum_{i\in J}\slot_i+
+       \max_{x\in\bits^J}\sum_{i\in\supp(g_x)}q_i\right),
+ \qquad Q=q(f).
+\end{equation}
+The minimum is over controls admissible at $t$ for the gate $g$,
+and $q_i$ is the cost of child $i$. The maximum includes
+every setting, however unlikely under the raw input distribution.
+The quantity $Q$ is used for analysis. The learner does not
+receive it.
+
+\begin{theorem}[Total cost]\label{thm:sum}
+The two complete prime lists can be recovered deterministically
+in $2^{O(\beta Q)}\poly(n,s)$ time with $\poly(n,s)$ actual
+queries. In $2^{O(\beta Q)}\poly(n,s,1/\eps)$ total time one can
+write an ordinary tree of uniform error at most $\eps$ and
+depth at most
+\[
+ D=\min\{n,\,3(288\ceil{\log s}+\beta Q+\ceil{\log(1/\eps)})\}.
+\]
+The tree has at most $2^D$ leaves, with all copies counted.
+No structure or parameter is given to the learner.
+\end{theorem}
+
+\subsection{The cost found by the search}
+For every nonconstant node $q(H)\le\slot_H$ and each
+$q_i\le q(H)$. Indeed a chain has cost zero, by peeling off
+its stopping tests. At a prime node take all controls, and
+at an AND or OR take none. Children in a merged chain part
+have cost zero. This proves the first inequality by induction.
+For the second, each control pays at least its child cost and
+every other child occurs in some support.
+
+Run the search bottom up on complete lists with slot prices
+$\slot_i$ and previously obtained child costs $h_i$.
+At a first success with controls $I$ and search charge $d$,
+use the objective
+\begin{equation}\label{eq:h}
+               d+\max_{x\in\bits^I}
+                        \sum_{i\in\supp(g_x)}h_i .
+\end{equation}
+Start with zero for literals. Try budgets in increasing order,
+accepting a first success only if the whole objective fits.
+Also allow paying $\sum_i\slot_i$ to take every slot, reading
+the whole table. Write $h(H)$ for the attained budget.
+
+\begin{lemma}\label{lem:transfer}
+We have $h_i\le h(H)\le\slot_H$ and $h(H)\le\beta q(H)$.
+\end{lemma}
+\begin{proof}
+The same induction as above gives the first two inequalities.
+At a prime node the whole-table option needs no surcharge,
+and at a complete AND or OR the empty set succeeds.
+
+We need one property of a pure section. Given any subset of
+its slots, one can fix them so that all other active slots
+remain active simultaneously. In a dependence test delete
+loops and contract nonloops among the specified active slots.
+Contraction does not turn another noncoloop into a coloop,
+as in the type~II argument of Lemma~\ref{lem:transpose}.
+Ignore inactive slots and dualize for a spanning test.
+
+Now take an optimum $J$ in~\eqref{eq:q} and follow the hits
+inside it. Lemma~\ref{lem:charge} reaches $I\subseteq J$
+of charge at most $\beta\sum_{i\in I}\slot_i$ with all sections
+pure. Take a maximizing word in~\eqref{eq:h}. In this section
+fix the omitted controls $J\setminus I$ preserving all other
+active slots. Their own contributions are at most
+$\sum_{i\in J\setminus I}\slot_i$. The other contributions are
+at most $\beta$ times the maximum support sum in~\eqref{eq:q}
+by induction on the children and the simultaneous preservation.
+The objective fits at budget $\beta q(H)$. The search may
+well accept an earlier set that fails the pair exclusion.
+Only purity of its sections will be used in compilation.
+\end{proof}
+
+\subsection{Discovery when the gates are unknown}
+For precision we state the interface from
+\cite[Section~3]{nested} used before the lists are complete.
+It applies to any fixed disjoint formula for the target, here
+its canonical tree. Keep lists of genuine positive and negative
+primes. The recovery algorithm either adds a prime or constructs
+provisional nodes to process from the bottom up. At an unresolved
+prime node with the child lists already total, some logical
+words have prescribed labels. The following properties hold.
+\begin{enumerate}
+\item These prescriptions are the two monotone bounds given
+by positive and negative cones. A single restriction of a
+hidden gate, on one representative per child, extends all
+the prescriptions.
+\item An unprescribed logical word lifts to a raw word
+uncovered by the current lists. The lift needs no knowledge
+of the hidden representatives.
+\item Certifying coverage at each such quotient certifies
+coverage at the root. All work outside the logical tests and
+all raw queries for the interface are polynomial in $n,s$.
+\end{enumerate}
+Briefly, the construction completes opposite witnesses meeting
+each known prime just at a specified entry. It exchanges
+interiors of rows in groups of positions, enforcing these
+exchanges on the two lists or finding a gap. The groups
+admitting the exchanges for both signs are called rectangles.
+At a provisional prime quotient the hidden constituents fit
+inside distinct child blocks in the sense that no constituent
+crosses children. Exposing the quotient by opposite witnesses
+and one pivotal edge per child gives the fixed restriction
+in the first property. To lift a gap it suffices instead to
+fill the child blocks constantly at the requested values.
+The two cone bounds still disagree. These are the rectangle
+and exposure guarantees, independent of the type of gate.
+
+Use the control search with unit prices and zero child costs
+at such a quotient. An uncovered word causes a lift, a new
+genuine prime and a restart. Up to that point all answers
+agree with the fixed extension. Admissibility passes to a
+restriction, retaining only unpinned controls. Indeed each
+resulting section is a restriction of an old one and a
+matched pair would have been present before. Hence at most
+$Q$ surviving controls suffice at any provisional node.
+The search succeeds or finds a gap by budget $\beta Q$.
+Its successful leaf corners certify coverage, as in
+Theorem~\ref{thm:flat}. With at most $s$ prime additions this
+gives the discovery bound. Complete coverage forces both
+prime lists to be complete by considering the extreme
+word of each prime.
+
+\subsection{Compiling a tree and counting its copies}
+We recall the relevant compiler estimate in a form that makes
+the change to its hypotheses explicit. Suppose each node
+chooses controls $I$ and has a nonnegative allowance $h(H)$
+such that
+\[
+        \sum_{i\in I}\slot_i+
+          \sum_{i\in\supp(g_x)}h_i\le h(H)
+                    \qquad (x\in\bits^I).
+\]
+The allowance in~\eqref{eq:h} has this property. The compiler
+of~\cite[Sections~4--5]{nested} builds an exact evaluation
+program with predictions that make at most
+$288\ceil{\log s}+h(f)$ mistakes on any path or prefix.
+Here is why its section estimates apply unchanged.
+
+First evaluate the chains of the controls, costing at most
+$\sum_{i\in I}\slot_i$ mistakes. Discard the inactive children
+of the selected section. In a constant section stop. In a
+nonconstant section use the relevant-slot evaluation rule
+of~\cite[Section~5]{nested}, including its priority test
+when a sole nonchain child is enabled on a subcube.
+The compiler bounds the costs of chain tests by comparing to
+an interleaved exact tree for that section. Its comparison
+uses one matroid on that section alone. For a spanning
+section complement the inputs and output and use the dual
+description. Complementing the predictions as well preserves
+the number of mistakes. The proof charges the full recursive
+allowances of all active children and restores the control
+cost at this node. Its only requirement on these additive
+charges is the displayed inequality. No step compares
+bases or test orders at different control words.
+
+There are at most $2^{h(H)}$ patterns of chain answers for
+the controls. Each logical section plan has at most $(n+1)s$
+leaves by the relevant-bit argument of Section~\ref{sec:search}.
+Child programs can be stored once while planning. All planning
+therefore fits in $2^{O(\beta Q)}\poly(n,s)$ time.
+
+\begin{proof}[Completion of Theorem~\ref{thm:sum}]
+Use the computed fee and the depth limit
+\[
+ K=288\ceil{\log s}+h(f),\qquad
+ D'=\min\{n,3(K+\ceil{\log(1/\eps)})\}\le D .
+\]
+Run the exact program up to this depth. Its probes along
+a path are fresh by disjointness and the rule that a slot
+is evaluated only once. A prediction for a fresh probe is
+wrong with conditional probability $1/2$. Pad early stops
+with independent fair coins and let $Z$ count mistakes over
+$D'$ steps including padding. If $D'<n$, then
+\[
+ \Pr(\text{unfinished at }D')
+       \le\Pr(Z\le K)
+       \le 2^K\,\mathbb E\,2^{-Z}
+       =2^K(3/4)^{D'}\le\eps .
+\]
+The last step uses $2(3/4)^3<1$. At $D'=n$ all paths finish.
+
+Output zero on interruption. Create a fresh pair of branches
+at every test, copying the pending continuation on each
+return from a child. A path uses polynomial work, since
+each child is called at most once there. Even if every
+internal node branches twice all the way to the cutoff,
+there are at most $2^{D'}$ leaves. This bounds the cost
+of writing the fully expanded ordinary tree. The probability
+bound uses the original uniform cube, with no assumption on
+conditional errors in rare sections. For rational $\eps$ one
+also includes its input length, or uses the integer
+$\ceil{\log(1/\eps)}$ directly.
+\end{proof}
+
+\section{A bound paid separately at each gate}\label{sec:local}
+
+The sum in~\eqref{eq:q} may grow with height. The following
+result uses a different comparison. In particular it covers
+one chain control at each canonical gate, without a bound
+on their total number.
+
+A \emph{cherry} is a test whose two children are leaves.
+Write $V(H)$ for the fewest cherries in any exact ordinary
+tree computing $H$. A nonconstant chain has cost one and
+any other nonconstant function has cost at least two.
+Indeed a tree with just one cherry is a decision list after
+redundant probes are removed. Put $v=V(H)$ and $v_i=V(H_i)$
+for its children. At a setting $x$ of controls $J$, let $E_x$
+be the set of active nonchain children in the remaining section.
+Set
+\[
+ e_x=|E_x|,\qquad P_x=\prod_{i\in E_x}v_i,\qquad
+ b_x=\floor{\log(v/P_x)} .
+\]
+An empty product is one. The interleaved tree bound for a
+pure section~\cite[Section~4]{nested} gives $2^{e_x}\le P_x\le v$,
+using also that restrictions do not increase $V$.
+
+\begin{theorem}[Local cost]\label{thm:local}
+Suppose that for some nonnegative integer $a$, every internal
+canonical node admits controls $J$ at $t$ satisfying
+\begin{equation}\label{eq:local}
+             c=\sum_{i\in J}\slot_i
+                    \le a(1+e_x+b_x)
+                       \qquad\text{for every setting }x .
+\end{equation}
+A deterministic learner writes an ordinary tree of uniform
+error at most $\eps$. It uses $\poly(n,s)$ membership queries
+and has total running time $(2s/\eps)^{O(1+\beta a)}\poly(n)$.
+The parameters $a,t$ and the cherry costs are unknown to it.
+\end{theorem}
+
+The simpler sufficient condition $c\le a$ follows at once.
+The factor $e_x+b_x$ allows extra controls when there are many
+active nonchain children or when the product of their costs
+is small compared with the cost at the node.
+
+\begin{proof}
+We adapt the local compiler of~\cite[Section~6]{nested}.
+Put $\ell=\ceil{\log s}$. For nonconstant targets $\ell\ge1$.
+We have $e_x+b_x\le\ell$ and hence $c\le a(1+\ell)$.
+Discovery with unit prices fits budget $\beta a(1+\ell)$
+at every provisional node by restriction, just as in
+Theorem~\ref{thm:sum}. We explain why the local compilation
+bound survives the change in search.
+
+At a trial width $B$ run the search at each gate with chain
+prices, retaining every first success within charge $B$.
+Do not add child costs to the objective here. Use the
+following options from the local compiler.
+\begin{enumerate}
+\item For any block with a partition into at most $B$ chains
+allow reading all these parts. A chain itself always has its
+direct order.
+\item For each first success $I$ use the stored child programs
+to evaluate its controls, then use relevant slots on the
+selected section.
+\item Also try each nonchain data slot $j$ outside $I$ whose
+enabling set at the full node is a subcube. This is the set of
+other raw inputs on which the logical output depends on $j$.
+Check the defining pins before the controls, predicting agreement.
+Finish all pins of one partner before starting another. On
+agreement call $j$ alone. On first failure keep the determined
+partner outputs, discard $j$ and use the preceding option
+on the restriction.
+\end{enumerate}
+The cited compiler detects these enabling sets from the lists.
+Each prescribed partner has a fiber that is a subcube, hence
+is a conjunction or disjunction on its active bits. The first
+failed pin therefore determines its answer. This explains
+why the order of checks avoids rereading any bit.
+The compiler computes an upper bound on prefix mistakes
+for each program and retains a smallest one. We call this
+bound its fee.
+
+Set $a_0=\beta a$ and consider $B=a_0(1+\ell)$. At each node
+some retained $I$ is contained in a witnessing $J$, by
+Lemma~\ref{lem:charge}. Importantly, the surcharge is for
+search only. The actual cost of testing controls and any
+omitted controls by the first option is at most $c$.
+We check the numerical comparison that permits the use
+of the earlier fee proof.
+
+Consider any resulting pure section, including one after
+a failed initial check. Count only its active nonchains
+outside the original $J$ in a set $E$, and define
+$e,P,b$ as above using the full $v$. Fix the still unassigned
+members of $J\setminus I$ preserving all other active slots
+by Lemma~\ref{lem:transfer}'s simultaneous preservation
+argument. Removing the extra data pins keeps their pivotal
+edges. We obtain a complete word $x$ on $J$ with
+$E\subseteq E_x$. Hence $P_x\ge 2^{e_x-e}P$, so
+$e_x+b_x\le e+b$ and
+\[
+                       c\le a_0(1+e+b).
+\]
+If $m$ omitted nonchain controls are active as data,
+the product in this section is at least $2^mP$.
+The bound on chain mistakes in~\cite[Section~4]{nested},
+applied in the class of this section, is therefore at most
+\[
+                 9(b-m)+6(e+m)+22\le9b+6e+22 .
+\]
+The omitted nonchains have their own fees covered by $c$.
+
+For completeness, the fee induction of~\cite[Sections~5--6]{nested}
+uses $L=32+2a_0$ and a restriction-monotone quantity $W$ with
+$V^9\le W\le4V^9$ on nonconstant functions. Its inductive
+bound is $L\log W(H)-6L$ at a nonchain. Combining the preceding
+inequalities, the fees of the $e$ children and at most one
+failed initial prediction gives
+\[
+          9L\log v-(9L-9)b-(4L-6)e+23+c .
+\]
+For $b\ge1$ or $e\ge2$ this is at most $9L\log v-6L$.
+After inserting the bound on $c$, the smallest margins at
+$(b,e)=(1,0)$ and $(0,2)$ are $3L-32-2a_0$ and
+$2L-35-3a_0$, respectively. If $e=0$, then $b\ge1$
+since $H$ is a nonchain.
+
+The remaining case has $b=0$ and $e=1$. Its one surviving
+child $j$ outside $J$ has $v_j>v/2$. Such a child is unique
+at the full node by the comparison in~\cite[Section~6]{nested}.
+If its enabling set is a subcube, the third option reaches
+$j$ without a previous mistake on agreement and eliminates
+it on failure. Otherwise the doubling estimate
+$2W(H_j)\le W(H)$ of~\cite[Section~5]{nested} pays for
+$28+c\le28+2a_0\le L$ extra mistakes in the ordinary plan.
+These comparisons use one plan at the node, chosen before
+the control word is known. They involve no common choice
+of class across sections.
+
+Finally try widths from zero with $a'=\ceil{B/(1+\ell)}$.
+Stop when the computed root fee fits $9(32+2a')\ell$.
+The proof gives success by $B=a_0(1+\ell)$. If the number
+of active raw bits is reached earlier, reading the entire
+partition into chains already fits this test, since then
+$B\le a'(1+\ell)$. The search and program construction take
+$2^{O(B)}\poly(n,s)$ time at each width. There are polynomially
+many initial checks and first-failure positions per retained
+choice. Expanding to the depth in the proof of
+Theorem~\ref{thm:sum}, with the attained fee for $K$,
+gives the claimed bound. Constants are handled directly.
+\end{proof}
+
+\section{The board example and the limits of the result}\label{sec:grid}
+
+\subsection{A separation with one control}
+For $m\ge3$ put
+\[
+ f(c,X)=
+ \begin{cases}
+   \displaystyle\bigvee_{i=1}^m\bigwedge_{j=1}^m X_{ij},&c=0,\\[5pt]
+   \displaystyle\bigwedge_{j=1}^m\bigvee_{i=1}^m X_{ij},&c=1 .
+ \end{cases}
+\]
+The intersection of every row with every column proves
+monotonicity in $c$. At $c=0$ the rule tests dependence for
+the direct sum of $m$ uniform matroids of rank $m-1$, one
+per row. At $c=1$ it tests spanning for the direct sum of
+rank-one matroids on the columns. A scan after reading $c$
+gives a tree with
+\[
+                         2\sum_{i=0}^m m^i
+\]
+leaves. Indeed the first row can be full or have its first
+zero at one of $m$ positions. This gives the recurrence
+$L_h=1+mL_{h-1}$ with $L_0=1$ on $h$ remaining rows.
+The column scan has the dual recurrence.
+
+\begin{proposition}\label{prop:grid}
+The control $c$ is admissible at $t=3$. Any
+choice of controls requiring one fixed class for every
+section has at least $m^2-m$ positions. For even $m$, every
+deterministic single pass computing $f$ exactly in a fixed
+order needs at least $2^{m/2}$ states at some cut.
+\end{proposition}
+\begin{proof}
+Every nonconstant restriction of the row rule is an OR of
+conjunctions on disjoint subsets of rows, one conjunction
+per surviving row. In particular its positive primes are
+disjoint and each lies in one row. Dually each negative
+prime of the column rule lies in one column. For the first
+row of Table~\ref{tab:pairs}, the three rim positions would
+have to lie in one row and in one column. For the second
+row, the dependence entry has intersecting positive primes.
+Indeed $B$ and a set consisting of $A$ and one member of
+$B$ are both minimal winners. Neither pair is possible.
+
+To enforce $\LL$ everywhere, consider the low setting of
+$c$. Two free cells in one row and a third in another
+can realize $U$ by pinning the rest. Complete the two rows
+apart from these cells, and kill every other row. The pins
+can be imposed partly as control settings and partly as
+further restrictions, even if $c$ itself was left free.
+Thus all remaining cells must lie in one row or there
+can be at most one per row. At most $m$ remain. The high
+setting gives the dual argument for $\D$.
+
+For the last assertion fix an order of the board positions
+and cut it after half have been read. Call a line split
+if it has positions on both sides of the cut. Either at
+least $m/2$ rows are split or there is an entirely early
+row and an entirely late row. In the latter case all
+columns are split. In the former case pin $c=0$, an
+operation which cannot increase the width. Independently
+for each split row, keep its early entries all one or set
+an early entry to zero. Kill the entirely early rows.
+Different choices give different residual functions.
+Test a row where the choices differ by completing it and
+killing every other row still having a late entry.
+Thus the state must distinguish all subsets of the split
+rows. Use $c=1$ and exchange zeros and ones for the column
+case. This proves the stated lower bound.
+\end{proof}
+
+The width comparison concerns exact computation, as in the
+structural hypothesis of~\cite{ordered}. For approximation,
+simply returning $c$ has uniform error
+$1-(1-2^{-m})^m\le m2^{-m}$. Section~\ref{sec:width} shows that such
+a shortcut need not exist.
+
+\subsection{What the learner actually writes}
+For the three by three case of Figure~\ref{fig:board}, the
+number of boards without a full row is $7^3=343$. The same
+number have a mark in every column. With the switch there
+are $1{,}024$ inputs and $512$ wins. We ran the learner with
+the switch first in the input order and leaf promise $80$.
+Figure~\ref{fig:profile} counts every continuation copy.
+The implementation can choose a shallower cutoff than the
+universal bound using the exact depth and label counts of
+the program~\cite[Section~5]{nested}. With zero on interruption,
+the error at depth $d$ is exactly the mass of positive leaves
+of the exact program deeper than $d$. A leaf at depth $j$
+has mass $2^{-j}$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\begin{scope}[x=.469cm,y=.033cm]
+\node[head] at (5,98) {Leaves in the written tree};
+\foreach \y in {0,40,80}{
+ \draw[thinlink,draw=stone!35] (0,\y)--(10,\y);
+ \node[smalllab,anchor=east] at (-.12,\y) {\y};}
+\draw[off] (6,0)--(6,84);
+\draw[on] plot coordinates {(0,1)(1,2)(2,4)(3,8)(4,16)(5,28)(6,44)(7,60)(8,72)(9,78)(10,80)};
+\foreach \x/\y in {0/1,1/2,2/4,3/8,4/16,5/28,6/44,7/60,8/72,9/78,10/80}{
+ \fill[sea] (\x,\y) circle(2pt);}
+\foreach \x in {0,2,...,10}\node[smalllab] at (\x,-9) {\x};
+\node[lab] at (5,-22) {Depth limit};
+\node[result,fill=sea] at (4.73,53) {44};
+\end{scope}
+\begin{scope}[shift={(6.46,0)},x=.469cm,y=.00515625cm]
+\node[head] at (5,627.2) {Errors on 1,024 inputs};
+\foreach \y in {0,256,512}{
+ \draw[thinlink,draw=stone!35] (0,\y)--(10,\y);
+ \node[smalllab,anchor=east] at (-.12,\y) {\y};}
+\draw[off] (6,0)--(6,537.6);
+\draw[hot] plot coordinates {(0,512)(1,512)(2,512)(3,512)(4,384)(5,256)(6,128)(7,48)(8,12)(9,2)(10,0)};
+\foreach \x/\y in {0/512,1/512,2/512,3/512,4/384,5/256,6/128,7/48,8/12,9/2,10/0}{
+ \fill[rust] (\x,\y) circle(2pt);}
+\foreach \x in {0,2,...,10}\node[smalllab] at (\x,-57.6) {\x};
+\node[lab] at (5,-140.8) {Depth limit};
+\node[result,fill=rust] at (7.35,193) {128};
+\end{scope}
+\end{tikzpicture}
+\caption{The same learned program stopped at eleven depths.
+At depth six, 28 leaves have finished and 16 are interrupted.
+The resulting 44-leaf tree errs on exactly $128/1024=1/8$
+of the cube. Depth ten gives the exact 80-leaf tree.}
+\label{fig:profile}
+\end{figure}
+
+For a stress test replace $c$ by the conjunction of thirty
+new bits. The resulting switch is high on just $512$ of
+the $2^{39}$ inputs. Both nested methods used $31{,}470$
+distinct queries. At tolerance $1/8$ they wrote $82$ leaves
+to depth seven. Their error count was
+\[
+         \underbrace{48{,}318{,}381{,}911}_{c=0}
+            +\underbrace{343}_{c=1}
+             < 2^{39}/8 .
+\]
+The conditional error $343/512$ on the rare side is large.
+At tolerance $2^{-40}$ even one error would exceed the
+budget. The learners then wrote the full $1{,}240$ leaves
+to depth 39 and made no errors. To check the counts, at
+each output leaf let $h$ be the number of untested switch
+bits. Of its $2^h$ switch completions just one makes $c=1$
+if no zero was observed, and none otherwise. Multiplying
+these two counts by the compatible board counts verifies
+the two contributions separately.
+
+\subsection{Finite checks}
+The classification from seven positions on is independent
+of computation. For comparison, Table~\ref{tab:small} reports
+a separate enumeration. It starts with the two constants on
+zero bits. Store every pure table on $j$ bits with the set of
+classes containing it. To pass to $j+1$, take every ordered
+pair of stored tables with the lower table pointwise below
+the upper. Discard a candidate if any other one-bit slice
+is missing from the stored tables. A minimal mixed table
+cannot be discarded this way. At dimension three check $T,U$
+directly. At every larger dimension intersect the allowed
+class sets of all single-pin slices, which is exact by
+Lemma~\ref{lem:kaiser}. An empty intersection records a
+minimal mixed function. Test the two displayed forms directly
+on its truth table.
+
+\begin{table}[t]
+\centering
+\caption{Labeled minimal mixed functions. The search uses
+the entire list of a small obstruction on at most six bits,
+regardless of its form.}\label{tab:small}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Bits & Total & Center & Two changes to majority & Other\\
+\midrule
+4 &64&4&0&60\\
+5 &45&5&10&30\\
+6 & 6&6&0&0\\
+7 &42&7&35&0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A second check ran the three learners on every increasing
+truth table through five bits, including zero bits. It used
+the optimum leaf count as $s$, computed by trying every root
+and adding the two optimum child counts. Every output was
+evaluated on every input. The global learner was exact and
+the other two met $\eps=1/8$ on all $7{,}780$ functions.
+Separately, enumerating control sets and testing augmentation
+directly gave a smaller minimum for pure sections than for
+a common class on $1{,}610$ of the $7{,}581$ five-bit
+functions. This last comparison uses only purity of the
+sections, without the paired exclusion of
+Definition~\ref{def:admit}.
+
+\section{A width lower bound at constant error}\label{sec:width}
+
+A different pair of partitions of the same bits gives a stronger
+separation. For a reader that processes the bits once in a
+fixed order, its \emph{width} is the maximum number of possible
+states after any given number of bits. Transitions may depend
+on the position. The reader knows the function and chooses the
+order. An ordinary decision tree may choose the next bit
+according to the answers seen so far. Lower bounds for
+approximation by ordered binary decision diagrams have a
+substantial history, including Bollig, Sauerhoff and
+Wegener~\cite{bollig}. Here the point is that a lower bound
+holds inside the one-control class even for increasing targets.
+
+\begin{theorem}\label{thm:width}
+Fix a power of two $k\ge2$. For all sufficiently large $b$
+and $m=2^b$ there is an increasing function on $mb+2$ bits
+with one admissible control at $t=3$ such that
+\begin{enumerate}
+\item a common class for every section requires at least
+$m(b-1)$ controls, and
+\item every deterministic single pass in any fixed order
+with uniform error at most $1/(2048k)$ has width $W$ satisfying
+\[
+                  \log W>\frac{m^{1-1/k}}{64k}.
+\]
+\end{enumerate}
+\end{theorem}
+
+For example, take $k=2$. The learner of
+Theorem~\ref{thm:flat} works exactly, yet at error $1/4096$
+a fixed order already needs more than $2^{\sqrt m/128}$
+states. The learning time is polynomial in $n$ \emph{and the
+promised leaf count}. That count can be large here.
+The comparison concerns which structural hypotheses are needed
+for a guarantee.
+
+\subsection{Two partitions}
+Take a bipartite multigraph with $m$ vertices on each side,
+regular of degree $b$. Its $mb$ edges have distinct bits, even
+when parallel. A \emph{star} consists of all the edges at
+one vertex. The left stars partition the bits, as do the
+right stars. We require two properties.
+\begin{enumerate}
+\item No left and right vertex have more than two edges in common.
+\item Every left set and right set each of size $m/(4k)$
+have fewer than $mb/(8k^2)$ edges between them.
+\end{enumerate}
+
+Such graphs exist. Take $b$ independent uniform perfect
+matchings. A union bound on vertex pairs and triples of
+matchings bounds the first failure probability by
+$\binom b3/m$. For fixed sets as in the second property,
+let $X$ count the edges between them and let
+$\mu=mb/(16k^2)$. In a single matching the chance that a
+specified $j$ of the left vertices all hit the right set
+is at most $(1/(4k))^j$, by sampling without replacement.
+Expand the product of one plus each hit indicator and use
+independence across matchings to get
+\[
+  \mathbb E\,2^X\le (1+1/(4k))^{mb/(4k)}\le \exp(\mu).
+\]
+Thus $\Pr(X\ge2\mu)\le(\mathrm e/4)^\mu$. Even summed over
+$4^m$ choices of sets this tends to zero for fixed $k$.
+This is an existence argument. The learner need not construct
+the graph.
+
+Use two extra bits $c,z$ and the following rule.
+\begin{center}
+\begin{tabular}{@{}cl@{}}
+\toprule
+Control & Condition for a win\\
+\midrule
+$c=0$ & $z=1$ and every right star has a one\\
+$c=1$ & $z=1$ or some left star consists entirely of ones\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first answer is at most $z$ and the second at least $z$,
+so the rule is increasing. The left-star event is a tribes
+function~\cite{tribes}, an OR of disjoint conjunctions. The
+other event is its Boolean dual on a different partition.
+
+At $c=0$ the rule tests spanning in a direct sum of rank-one
+matroids on the right stars with an additional coloop $z$.
+At $c=1$ it tests dependence in a direct sum of rank $b-1$
+on each left star with a loop $z$. Every nonsingleton
+positive prime in a restriction of the latter lies in one
+left star. Its positive primes are disjoint. The same facts
+hold for negative primes on the right. The proof of
+Proposition~\ref{prop:grid} therefore applies. The first
+matched pair requires the same center and the same three
+rim bits. But a left and right star share at most two bits.
+The second pair would require intersecting positive primes
+on the dependence side. To enforce a common class, set
+$c=1,z=0$ or $c=0,z=1$ as appropriate. Avoiding the forbidden
+triples leaves at most $m$ edge bits free. This proves the
+first assertion.
+
+\subsection{A cut in any order}
+Fix an order and call the first $mb/(4k^2)$ edge bits early,
+ignoring $c,z$. On at least one side, at least $m/(32k)$
+stars have an early count $a$ in the range
+\begin{equation}\label{eq:middlecut}
+                   b/(32k^2)\le a\le b/k .
+\end{equation}
+Otherwise, on each side the stars above this range number
+at most $m/(4k)$ by counting early edges. Those below the range
+account for at most $mb/(32k^2)$ early edges, and those in
+the range for at most that many more. Removing both groups
+on both sides leaves at least $mb/(8k^2)$ early edges between
+the two above-range sets. Pad each set to size $m/(4k)$
+to contradict the second graph property.
+
+Choose exactly $u=m/(32k)$ stars in this range on one side
+and write $\nu=u/m$. Pin $c,z$ to ask the corresponding
+star question, complementing inputs and answer on the
+right side. The task is now to decide whether some star
+is full of ones. Fix all edges outside the chosen stars
+so that no other star on that side is full. The total mass
+of the allowed settings, including the pins on $c,z$, is
+\[
+                    \frac14(1-1/m)^{m-u}\ge\frac1{16}.
+\]
+Here $(1-1/m)^m\ge1/4$ for $m\ge2$. For each such fixing
+the selected stars are still uniform, and the width at
+the cut is at most $W$.
+
+\subsection{Two prefixes and the same suffix}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[head] at (1.25,2.75) {Early bits};
+\node[head] at (5.24,2.75) {Same state};
+\node[head] at (9.51,2.75) {Late bits};
+\node[item] (u) at (1.25,1.86) {Prefix $P$};
+\node[item,fill=sand,draw=rust] (v) at (1.25,.59) {Prefix $P'$};
+\node[circle,draw=ink,fill=ink!6,inner sep=5pt] (m) at (5.24,1.22) {$M$};
+\node[item,draw=ink,fill=ink!6] (s) at (9.51,1.22) {Suffix $S$};
+\draw[on,->] (u.east)--(m);
+\draw[hot,->] (v.east)--(m);
+\draw[branch,->] (m)--(s);
+\node[smalllab,align=center] at (1.25,-.24) {Draw twice given $M$};
+\node[smalllab,align=center] at (5.24,-.24) {One prediction};
+\node[smalllab,align=center] at (9.51,-.24) {Draw once for both};
+\end{tikzpicture}
+\caption{A reader loses the distinction between histories
+that lead to the same state. If the correct answers on $PS$
+and $P'S$ disagree, the reader makes an error on one of
+the two inputs. The proof estimates how often this happens.}
+\label{fig:prefixes}
+\end{figure}
+Let $U_i,V_i$ indicate that all early, respectively late,
+bits of star $i$ are one. These $2u$ indicators are
+independent with probabilities
+\[
+ p_i=2^{-a_i}\le m^{-1/(32k^2)},\qquad
+ q_i=2^{a_i-b}\le q_*:=m^{-1+1/k},\qquad p_iq_i=1/m .
+\]
+Let $M$ be the state at the cut. Given $M$, draw a second
+independent prefix from its conditional law and denote its
+indicators by $U_i'$. Give both prefixes the same independent
+uniform suffix. The two predictions agree by Figure~\ref{fig:prefixes}.
+If $Y,Y'$ are
+the correct answers, symmetry gives
+\begin{equation}\label{eq:couple}
+   \Pr(\text{error})\ge \tfrac12\Pr(Y\ne Y')
+    =\Pr(Y=1)-\Pr(Y=Y'=1).
+\end{equation}
+The same prediction cannot be correct on both inputs when
+the correct answers differ. The first two terms of
+inclusion-exclusion give $\Pr(Y=1)\ge\nu-\nu^2/2$.
+
+To bound the joint event, first consider a star witnessing
+both wins. Its contribution summed over stars is
+\begin{align}
+ \sum_i q_i\mathbb E[U_iU_i']
+  &=\sum_i q_i\bigl(p_i^2+
+          \operatorname{Var}(\mathbb E[U_i\mid M])\bigr)\notag\\
+  &\le \nu m^{-1/(32k^2)}+q_*\log W .\label{eq:same}
+\end{align}
+For the last inequality, write $H$ for Shannon entropy in
+bits and $H_2$ for binary entropy~\cite{cover}. Independence
+and conditional subadditivity give
+\[
+ \sum_i\bigl(H(U_i)-H(U_i\mid M)\bigr)
+   \le H(U)-H(U\mid M)\le H(M)\le\log W .
+\]
+It remains to bound the variance of the conditional mean.
+The binary entropy satisfies
+\[
+                   H_2''(p)=-\frac{1}{(\ln 2)p(1-p)}\le-2
+                        \qquad (0<p<1).
+\]
+Consequently $H_2(p)+p^2$ is concave on $[0,1]$. Applying
+Jensen's inequality to $\mathbb E[U_i\mid M]$ gives
+\[
+ \operatorname{Var}(\mathbb E[U_i\mid M])
+                 \le H(U_i)-H(U_i\mid M).
+\]
+Sum over $i$ to obtain~\eqref{eq:same}.
+
+For distinct witnessing stars the suffix events are independent.
+A union bound, adding nonnegative diagonal terms and using
+Cauchy--Schwarz, gives a contribution at most
+\[
+ \mathbb E\left[\left(\sum_i q_i U_i\right)
+                 \left(\sum_j q_j U'_j\right)\right]
+      \le \mathbb E\left[\left(\sum_i q_iU_i\right)^2\right]
+      \le \nu^2+\nu q_* .
+\]
+Only the indicators of one prefix need be independent in the
+last step.
+
+If $\log W\le\nu/(2q_*)$, substitution in~\eqref{eq:couple}
+gives conditional error at least
+\[
+       \nu/2-3\nu^2/2-\nu(m^{-1/(32k^2)}+q_*)>\nu/4
+\]
+for sufficiently large $b$. Indeed for $b\ge128k^2$ both
+powers of $m$ in parentheses are at most $1/16$ and
+$\nu\le1/64$. The bound holds for every allowed fixing.
+Their mass is at least $1/16$, so the total error
+exceeds $\nu/64=1/(2048k)$. The contradiction proves
+Theorem~\ref{thm:width}.
+
+\subsection{A finite check of the coupling}
+For three stars with two bits each, let one bit of each
+star be early. There are eight early strings. We enumerated
+the $4{,}140$ partitions of these strings into states.
+For each partition and each state and suffix, majority over
+compatible prefixes gives the best final prediction.
+With one state the best error is $19/64$, with two it
+is $3/16$, and with four it is $3/32$. The check summed
+the joint event in~\eqref{eq:couple} exactly, using the
+square of the conditional winning probability in each
+cell. A second check used three-bit stars and early counts
+$1,2,1$, partitioning the eight indicator vectors with
+their unequal weights. Both checks concern the argument at
+a cut. The graph existence argument is asymptotic.
+
+\section{What is still missing}
+Here is a family where the new bounds still give no polynomial
+guarantee. It adapts the construction in~\cite[Section~7]{nested}.
+Use $m\ge5$ data bits and $2r$ address bits, with $r\ge2$
+least such that
+\[
+        \binom{2r}{r}\ge 2\left(\binom m3+\binom m4\right).
+\]
+Return zero below address weight $r$ and one above it.
+Assign rules to complementary pairs of middle-layer words,
+the same rule at both words of a pair. Include majority on
+each data triple and on each four-set a copy of
+\[
+                       ab\lor bc\lor cd
+\]
+in any one ordering, where juxtaposition denotes AND. Repeat
+rules to fill any remaining pairs. This is increasing, and
+$r=O(\log m)$ since the middle layer has size at least
+$2^{2r}/(2r+1)$. Reading all addresses first gives at most
+$16\cdot2^{2r}$ leaves.
+
+The four-bit rule contains $T$ at $a=0$ and $U$ at $a=1$.
+Controls leaving pure sections must meet every data four-set.
+Otherwise expose its rule by pinning all address bits, partly
+as controls and partly by further restriction. Thus at least
+$m-3$ controls are needed.
+
+For clarity, the entire function is also one prime gate.
+The majority sections imply that a module includes at most
+one data bit or all data bits. A two-bit subset of majority
+would have AND and OR as different nonconstant sections.
+The same argument holds on the addresses, by setting all
+data low and restricting the resulting cutoff $r+1$ to any
+address triple. All the data alone cannot form a module since
+the middle rules differ. All data together with one address
+bit give different nonconstant sections when the remaining
+addresses have weights $r-1$ and $r$. At the first setting
+the free address bit must be one to win. At the second the
+data can win with it zero. For all addresses and at most one
+data bit, pin the outside data first low and then high.
+The sections differ at a middle rule avoiding the inside bit,
+and both are nonconstant by the extreme addresses.
+
+Finally, for a pair consisting of one address and one data
+bit, choose a rule involving the data bit and pin the other
+data at an edge where it is pivotal. The complementary
+addresses for this rule expose AND and OR on the pair.
+This excludes the last possible proper nonsingleton module.
+
+It follows that $Q\ge m-3$. All children are literals, so
+the right side of~\eqref{eq:local} is only $O(a\log m)$.
+This example has a short description and a small tree.
+It demonstrates the limitation of these sufficient conditions.
+Whether every increasing target with a small tree admits a
+polynomial-time proper learner under the uniform distribution
+remains open.
+
+\newpage
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{nested}
+N.~Abdul-Hadi. Learning monotone decision trees with nested
+matroid gates.
+\href{https://github.com/nazeeh111/open-mathematics/blob/d2f758616966deb174e1cc116d43e0626a917fb8/problems/23-decision-tree-learning/gate-rank/matroid.pdf}{Preprint, 2026}.
+
+\bibitem{ordered}
+N.~Abdul-Hadi. A hidden variable order in monotone decision
+tree learning.
+\href{https://github.com/nazeeh111/open-mathematics/blob/c9f246a596782752a16d4596ed0c56f58562efdb/problems/23-decision-tree-learning/hidden-order/order.pdf}{Preprint, 2026}.
+
+\bibitem{almost}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Properly learning decision trees in almost polynomial time.
+\emph{FOCS 2021}, 920--929.
+\ax{2109.00637}.
+
+\bibitem{problem}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Open problem: Properly learning decision trees in polynomial time?
+\emph{COLT 2022}, \href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{PMLR \textbf{178}}, 5619--5623.
+
+\bibitem{tribes}
+M.~Ben-Or and N.~Linial. Collective coin flipping.
+\emph{Advances in Computing Research} \textbf{5} (1989),
+\href{https://cris.huji.ac.il/en/publications/collective-coin-flipping/}{91--115}.
+
+\bibitem{bollig}
+B.~Bollig, M.~Sauerhoff and I.~Wegener.
+On the nonapproximability of Boolean functions by OBDDs and
+read-$k$-times branching programs.
+\emph{Inform. and Comput.} \textbf{178} (2002), 263--278.
+\doi{10.1006/inco.2002.3174}.
+
+\bibitem{cover}
+T.~M.~Cover and J.~A.~Thomas. \emph{Elements of Information Theory},
+second edition. Wiley, 2006.
+\doi{10.1002/047174882X}.
+
+\bibitem{kaiser}
+T.~Kaiser. Minors of simplicial complexes.
+\emph{Discrete Appl. Math.} \textbf{157} (2009), 2597--2602.
+\doi{10.1016/j.dam.2008.08.011}.
+
+\bibitem{oxley}
+J.~Oxley. \emph{Matroid Theory}, second edition.
+Oxford University Press, 2011.
+\doi{10.1093/acprof:oso/9780198566946.001.0001}.
+
+\end{thebibliography}
+\end{document}

@@ -4,6 +4,56 @@
 >
 > Pinned commit: [`a74b354`](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/16-hamiltonian-tetrahedralization) · Paper: [noncofacial.pdf](noncofacial.pdf) (blob `9724417`) · [Lean scope](lean/README.md) · [How to cite](#cite)
 >
+
+## Start here
+
+**[An illustrated guide to the problem](guide.md)** starts with a five-vertex example. It shows how to replace a portion of a walk while keeping its entrance and exit triangles. A second illustration explains why the order of odd-degree neighbors matters.
+
+The general problem remains open. For an overview, see [simple polytopes](simple/), [two planes](two-plane-join.md), [maximum degree four](noncofacial.pdf) and the [computer-assisted theorem through 21 vertices](four-cycle-cuts.pdf). Degrees in the maximum-degree theorem count the original edges of the polytope.
+
+### Choosing the mesh before choosing the ends
+
+At a triangular cut, the host cell has three other faces. Which two a walk needs may depend on the part of the walk far from the cut. [One mesh for three pairs](three-turns.pdf#page=31) gives a gluing theorem that preserves every Hamiltonian path and cycle of the host, under hypotheses on the piece being attached. The [illustrated guide](guide.md#can-one-mesh-work-for-every-choice-of-ends) shows why the exact position of a single vertex can change the answer to the associated minimization problem.
+
+| Question | Result and proof | Reproducible checks |
+| --- | --- | --- |
+| Can the same mesh serve all three pairs? | [Two changes for 10,252 openings and their odd strip expansions](three-turns.pdf) | [Constructions, exclusions and exact minima](three-turns/) |
+| What if some strips are even? | [Arbitrary lengths for a prescribed pair and conditions for a common mesh](even-strips.pdf) | [Mixed lengths and local sharpness](even-strips/) |
+| Can prescribed visits be joined across a band? | [A length bound independent of the circumference](closing-strips.pdf) | [Switches and end polygons](closing/) |
+| Can two rounds work from every vertex? | [A family built by replacing every face with a disk](two-round-caps.pdf) | [Caps and sharp lower bounds](two-round-caps/) |
+| What if a disk needs two visits? | [Chambers and repairs at degree four](chambers.pdf) | [Colorings and marked walks](paired-chambers/) |
+| How large can those disks be? | [Prescribed perimeter and depth](perimeter.pdf) | [Rational realizations](deep-chambers/) |
+| How many cells must miss two specified vertices? | [Exact path cover costs](edge-budgets.pdf) | [Lower bounds and constructions](edge-budgets/) |
+| Can the walk follow the order of construction? | [An exact test for polygon flips](equator-layers.pdf) | [Equators and spatial distances](equator/) |
+
+These papers give sufficient conditions and limitations of specific methods. None rules out all meshes of a polytope. The [Lean 4 entry point](lean/README.md#from-a-marked-cycle-to-an-actual-mesh) constructs a mesh from a suitable cycle and geometric inputs. The [verification record](verification.md) distinguishes this implication from the existence of that cycle.
+
+### Which faces have to change?
+
+In the mesh formed by joining a vertex to all far triangles, some pairs of tetrahedra cannot be exchanged immediately. Call their common faces **blocked walls**. A path can sometimes keep every such wall. In other examples every mesh with a path has to remove many of them.
+
+| Question | Paper | Reproducible checks |
+| --- | --- | --- |
+| When can all blocked walls stay? | [A spanning polygon of triangles](zipper-cycles.pdf) | [Coloring and cycle construction](zipper/) |
+| How many blocked walls must go? | [Sharp lower bounds over all meshes](blocked-walls.pdf) | [Coordinates and orders](blocked-walls/) |
+| Can all changes be made at once? | [Corner intervals and exact flip counts](corner-intervals.pdf) | [Orientation, matching and mesh tests](fan-labels/) |
+
+The [guide](guide.md#which-faces-have-to-change) explains how these results fit together. The bounds on flips assume a fixed starting mesh and prescribed ends. The bound on walls also has a free-end version. The examples admit Hamiltonian paths.
+
+### 28 December 2026 · Twelve illustrated preprints
+
+| Question | Papers |
+| --- | --- |
+| Which attachments preserve both contacts? | [Blocked triangles](blocked-triangles.pdf) · [Saturated projections](saturated.pdf) · [Corner assignments](prescribed-corners.pdf) · [Three-colored disks](colored-stars.pdf) |
+| Which families admit a path or cycle? | [Long strips](long-strips.pdf) · [Joining cycles](convex-rings.pdf) · [Even nonagons](nonagon.pdf) · [One triangular annulus](one-layer.pdf) |
+| How far must the mesh or walk change? | [Two apices](two-apices.pdf) · [Angular fans](angular-fans.pdf) · [Two omissions](repair-radius.pdf) · [Changing colors](contour-switches.pdf) |
+
+The [guide](guide.md#which-paper-should-i-read) links each paper to its LaTeX, arXiv source archive and reproducible checks. The [build and test record](verification.md) separates the computer-assisted proofs, examples and written arguments. These are unrefereed author preprints. The [Lean index](lean/README.md) lists the scope of the separate formal development.
+
+## Earlier papers
+
+**28 December 2026.** [Spanning paths across hexagonal layers and Hamiltonian tetrahedralizations](triangular-annuli.pdf) (author preprint). Suppose a traversal crosses a cut several times. The sides used at the cut matter, and so does the way the ends are paired. Across a sufficiently long strip of regular triangular annuli, a single parity test decides whether the paths can reach a specified noncrossing pairing. The paper gives matching upper and lower bounds up to a constant factor, treats Hamilton cycles of zigzag nanotubes at every length, and shows when a triangular insertion can preserve both host contacts. A 444-vertex example has two nonagonal facets. The general case remains open. [LaTeX](triangular-annuli.tex) · [Submission package](triangular-annuli-arxiv.tar.gz) · [Example and tests](annuli/) · [Lean scope](lean/README.md#hexagonal-layers)
+
 **27 December 2026.** [Hamiltonian tetrahedralizations across realizations of a three-polytope](realization-covers.pdf) (author preprint). Suppose we know which vertices belong to each facet, but we have yet to see the coordinates. How many candidate lists of tetrahedra must we prepare? On the families in this paper the answer grows exponentially with the number of vertices. Each individual realization has a solution, selectable with a linear number of determinant tests. The lower bound allows arbitrary meshes, including ones that cross the chosen triangular sections. Some examples have linearly many quadrilateral facets. The general existence question remains open. [LaTeX](realization-covers.tex) · [Submission package](realization-covers-arxiv.tar.gz) · [Exact tests and ordered meshes](rigidity/) · [Lean scope](lean/README.md#realization-covers)
 
 **27 December 2026.** [Preserving radial interfaces in Hamiltonian tetrahedralizations of convex three-polytopes](radial-interfaces.pdf) (author preprint). A cycle meeting every convex region of a projected disk gives a gluing rule with two prescribed end faces. With one or two triangles per region the marked criterion is exact. Deciding whether an order can retain specified triangular faces is NP-complete even on simplicial polytopes with integer coordinates and a supplied traversal, with prescribed or free ends. In a family including quadrilateral facets, the two free ends save exactly two lost faces. The unrestricted existence question remains open. [LaTeX](radial-interfaces.tex) · [Submission package](radial-interfaces-arxiv.tar.gz) · [Ten exact meshes](interfaces/) · [Lean scope](lean/README.md#radial-interfaces)

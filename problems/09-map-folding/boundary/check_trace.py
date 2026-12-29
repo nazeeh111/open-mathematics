@@ -50,6 +50,15 @@ def check():
     assert (Path(__file__).resolve().parents[1] / "lean" / "ENWSTrace.lean").read_text() == (
         "\n".join(lean(enws)) + "\n")
     print("ENWS agrees with the archived Lean certificate.")
+    from closure import ORDER_136
+    from returns import read
+
+    data = read(ORDER_136).bits
+    assert len(data) == 406
+    large = "\n".join(lean(data, separate=True)) + "\n"
+    assert large.count("\ntheorem h") == 234
+    assert (Path(__file__).resolve().parents[1] / "lean" / "LargeInput.lean").read_text() == large
+    print("The 234-step proof was regenerated from the order of the 136 columns.")
     expected_rules = {"leaf", "pass", "free", "skip_left"}
     expected_rules.update(f"{action}_{sign}" for sign in ("pos", "neg")
                           for action in ("skip", "middle", "upper", "lower"))

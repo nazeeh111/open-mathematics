@@ -109,3 +109,13 @@ import Direct.TwinGraph
 import Direct.TwinMiss
 import Direct.TwinRemainder
 import Direct.TwinOutput
+import Direct.CutBatch
+import Direct.CutObserved
+import Direct.CutConditional
+import Direct.ControlsTail
+import Direct.SixResults
+import Direct.SixPenalty
+import Direct.OrderedQueries
+import Direct.OrderedProduct
+import Direct.OrderedMiddle
+import Direct.AddressPromise

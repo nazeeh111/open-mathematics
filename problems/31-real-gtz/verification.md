@@ -1,27 +1,62 @@
 # Verification of the real six-row theorem
 
-The [preprint](paper.pdf) and [Lean theorem](lean/GTZ/Theorem.lean) prove the bound for real $6\times3$ matrices with orthonormal columns and classify all equality cases. The proof uses ordinary mathematics, an exact rational calculation and a finite cover by closed boxes. None of the numerical exploration is used as evidence for the universal quantifier.
+The [preprint](paper.pdf) and [Lean theorem](lean/GTZ/Theorem.lean) prove the bound for real $6\times3$ matrices with orthonormal columns and classify all equality cases. The paper proves local rigidity by counting row exchanges. Its global step uses an exact cover by closed boxes. Lean checks a separate cover by integer identities. None of the numerical exploration is used as evidence for the universal quantifier.
 
 [Lean verification](#lean-4-verification) · [Formal statements](lean/GTZ/Theorem.lean) · [Complete verification script](verify.sh) · [Certificate data](certificate/)
 
-[SHA-256 checksums](SHA256SUMS) cover the TeX source, PDF, submission archive and compressed proof tree. The [audit transcript](lean/axioms.txt) records the public types and all 21 guarded dependencies.
+[SHA-256 checksums](SHA256SUMS) cover the TeX source, PDF, submission archive, compressed proof tree and interval replay logs. The [audit transcript](lean/axioms.txt) records the public types and all 21 guarded dependencies.
 
 ## Reproduce the paper and proof
 
-Run from this directory with a C++17 compiler, Python 3.12 or later and a LaTeX installation including `amsart`, `booktabs`, `microtype` and `hyperref`.
+Run from this directory with a C++17 compiler, Python 3.12 or later and a LaTeX installation including `amsart`, `booktabs`, `microtype`, `tikz` and `hyperref`.
 
 ```sh
 python3 bundle.py
 mkdir -p .build/replay
 tar -xzf arxiv.tar.gz -C .build/replay
 cd .build/replay/anc
+python3 exchange.py
 python3 local.py
 python3 examples.py
 c++ -std=c++17 -O3 -Wall -Wextra -pedantic cover.cpp -o cover
 ./cover
 ```
 
-[The builder](bundle.py) writes a compressed source archive with the top-level manuscript, pdfLaTeX settings and ancillary programs. It extracts the bytes into a fresh directory, runs three passes with shell escape disabled, checks the log and copies that PDF. Each run retains extracted sources and logs under `.build/`. Two independent extractions produced identical PDF and archive bytes with pdfTeX 1.40.29 (TeX Live 2026). All ten pages were rendered with Poppler and inspected. The archive requires no network resources, external bibliography, figures or shell commands during typesetting.
+[The builder](bundle.py) writes a compressed source archive with the top-level manuscript, pdfLaTeX settings and ancillary programs. It extracts the bytes into a fresh directory, runs three passes with shell escape disabled, checks the log and copies that PDF. Each run retains extracted sources and logs under `.build/`. Two independent extractions produced identical PDF and archive bytes with pdfTeX 1.40.29 (TeX Live 2026). All fifteen pages were rendered with Poppler and inspected. The ten-page argument is followed by two appendices. The final revision makes the orthonormality assumption explicit in Lemma 2.1 and explains why the union of the two children retains every feasible point. Both theorem statements, both propositions, all eleven numbered equations, the bibliography, the four ancillary programs and the proof library in `lean/` are unchanged. Each figure was also checked in grayscale. The four diagrams are drawn in TikZ within the manuscript. No external figures, bibliography, network resources or shell commands are needed for typesetting.
+
+Figure 1 uses the exact squared coordinates $1,1,1,5,5,5$ and $1,1,5,25,5,5$, with the chosen coordinates first. Their sums give $3/18=7/42=1/6$. Figure 2 lists each of the twenty triples once. Corresponding grid cells give complementary triples at distances one and two from the top. Figure 3 displays all 54 squared entries and cofactors of the three models. Recomputing these values gives 9, 11 and 12 nonzero cells. Adding the top minor gives support sizes 10, 12 and 13. In Figure 4 the two allowed intervals are $[-4/5,-1/5]$ and $[1/5,2/5]$, so the smallest interval containing both is $[-4/5,2/5]$.
+
+### Check the row-exchange proof
+
+The exact hand calculation in Section 3 uses the following facts.
+
+* Two distinct noncomplementary triples have four common neighbors. If $A$ sums over one-row exchanges and $P$ takes complements, then $A^2=9I+4A+4AP$.
+* For the coefficient matrix $M$ of the twenty determinant tests, write $N=M-126I$. The identity $N^{\mathsf T}N=4212I-3888P+1640J$, with $J$ the all-ones matrix, gives $\|Nh\|\le90\|h\|$ on vectors whose entries sum to zero. This is also checked by the Lean kernel.
+* On the support of a model, $Mr=0$ coordinate by coordinate for its vector $r$ of squared minors. The sums of the negative parts off the supports are 360, 504 and 441. Dividing by the least positive model square always gives at most 1140.
+* The first estimate of Lemma 3.1 gives $|q_i-r_i|\le60t^2$ on the support without assuming that the active magnitudes are large. This justifies equation (11) in the second covering argument. Once the magnitudes exceed $3/5$, the stronger magnitude estimate and cancellation give $t\le280t^2$. The cover supplies $t\le1/400$, so $t=0$.
+
+The optional [short verifier](exchange.py) checks all 400 matrix entries, the pattern data, the relevant products and the constants using the standard library. It checks the polynomial identities on $\{-1,0,1\}^9$. Each variable has degree at most two, so successive univariate interpolation proves the identities for arbitrary entries. This check is independent of the global subdivision.
+
+[Exchange.lean](lean/Exchange.lean) proves the two opening identities and the local argument. Its six guarded axiom lists permit only propositional extensionality, classical choice and quotient soundness. The main Lean theorem uses the original multiplier proof below. The [two local proofs](lean/README.md#following-the-row-exchanges-in-the-paper) conclude the same equality of all twenty squares.
+
+### Check the exact question and the boundary cases
+
+The [additional Lean file](independent/Referee.lean) defines eigenvalues by the equation for a nonzero eigenvector. It uses the proved library to obtain one triple with the largest least eigenvalue, proves strictness for six distinct row lines, and rules out a negative direction for each of the twenty triples. A final check disproves the stronger universal strict inequality. After building `GTZ.Theorem`, run from the problem directory
+
+```sh
+(cd lean && lake env lean -DwarningAsError=true ../independent/Referee.lean)
+```
+
+The [boundary tests](independent/Boundary.cpp) use the functions of the interval verifier directly. The following commands require a C++17 compiler with the undefined-behavior sanitizer.
+
+```sh
+mkdir -p .build/boundary
+sed '/^int main()/,$d' cover.cpp > .build/boundary/cover-functions.inc
+c++ -std=c++17 -O2 -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all -I.build/boundary independent/Boundary.cpp -o .build/boundary/test
+.build/boundary/test
+```
+
+The tests compare all twenty neighbor lists and all $2^{20}$ possible sets of active minors with a separate construction. They check both signs at the cutoffs, 353,925 small interval lifts, rounding near integer squares and multiples of the denominator, and the survival of the three ordered equality examples. These tests check the implementation. The proof of coverage still requires the full calculation in Appendix A or the separate Lean proof in Appendix B.
 
 ### Rational calculation
 
@@ -33,7 +68,7 @@ B 12 112/25 893/120
 C 13 179/64 49099/4800
 ```
 
-The proof only needs each cost to be at most 11. A separate calculation using exact determinant updates reproduced all six values.
+This version of the local argument needs each cost to be at most 11. A separate calculation using exact determinant updates reproduced all six values.
 
 ### Global calculation
 
@@ -56,7 +91,7 @@ clang++ -O3 -std=c++17 -Wall -Wextra -Werror -pedantic -fsanitize=undefined -fno
 
 A fresh-context reviewer received the ordered-chart implication and wrote [a second verifier](independent/replay.cpp). This program divides squared entry intervals on 16 closed sign regions, uses scale $2^{30}$, constructs distances directly from intersections of triples and applies all six expansions of the determinant. Its [arithmetic and controls](independent/) are documented separately.
 
-The complete [independent run](independent/outcome.txt) visited 214,080,964 nodes at depths up to 168. It excluded 107,022,337 leaves and placed the other 18,153 in the proved regions. All 16 trees closed. The different partitions make agreement on the covering statement the relevant test. The paper uses only the first verifier.
+The complete [independent run](independent/outcome.txt) visited 214,080,964 nodes at depths up to 168. It excluded 107,022,337 leaves and placed the other 18,153 in the proved regions. All 16 trees closed. The different partitions make agreement on the covering statement the relevant test. Appendix A uses the first interval verifier. Appendix B explains the separate Lean certificate.
 
 ### Examples and controls
 
@@ -82,9 +117,27 @@ The original [equation (2.6)](https://doi.org/10.1016/S0024-3795%2896%2900301-1)
 
 Separate fresh-context Codex reviews reconstructed the spectral reduction, the equality argument and the computation. The interval review checked all masks, rational matrices and boundary cases, and prompted an explicit node limit in addition to the depth and width checks. These reviews are automated. This is a preprint, without a claim of human peer review.
 
+On 27 December 2026 a follow-up search checked titles and statements across 30 public branch heads, including 2,935 distinct Markdown, TeX and reStructuredText files by Git object ID. The [main revision inspected](https://github.com/nazeeh111/open-mathematics/tree/a1a01bf5d413b0854f137f0928d1dec979479ea6) contains the [16 December kernel proof](https://github.com/nazeeh111/open-mathematics/commit/0aedf11894684cc80cd5765a74d020945b743bcd). Some summaries still described the earlier conditional reduction. The statements in `GTZ/Theorem.lean` distinguish those versions.
+
+### Independent proof of the bound
+
+[Acevedo, Blekherman, Debus, Lee and Riener, Theorem 3.30](https://arxiv.org/abs/2612.26932v1) give another proof. Their matrix is $A=U^{\mathsf T}$, so $AA^{\mathsf T}=I_3$ and the selected column block $A_J=U_J^{\mathsf T}$ has the same singular values as $U_J$. Squaring their conclusion gives the precise threshold here. The [detailed six-row proof](https://github.com/TheNitromeFan/locally-psd-gtz/blob/1c2d58b854b8131e30ef0b352bb5326d8f626ec9/gtz/6-3/proof.tex) is dated 30 November 2026. The arXiv preprint was submitted on 16 December. [RA-18](https://github.com/ajt60gaibb/OpenProblemsInNLA/blob/main/randomized-and-low-rank-approximation/RA-18/README.md) records both proofs. No priority claim is needed.
+
+The companion proof gives the case split behind the arXiv sketch. A strict counterexample remains strict under sufficiently small perturbations followed by column normalization. The explicit perturbation avoids the zeros of the shifted determinants and a quartic in the minors. For each of ten complementary pairs, the middle eigenvalue of one Gram matrix then lies below $1/6$, between $1/6$ and $5/6$, or above $5/6$. Complementation sends that eigenvalue to one minus itself. This gives $3^{10}=59{,}049$ assignments. As a separate count, for each permutation of the six labels follow its cycles on the ten pairs. A cycle that returns the chosen triple to itself permits three values. One that returns its complement permits only the middle value. Multiplying over cycles and summing over the 720 permutations gives 139,680 fixed assignments, hence 194 orbits by Burnside's lemma.
+
+All ten checks in [Lee's six-row suite](https://github.com/TheNitromeFan/locally-psd-gtz/tree/1c2d58b854b8131e30ef0b352bb5326d8f626ec9/gtz/6-3/verification) passed on 27 December. The 192 linear exclusions leave two orbits. For one the degree-six identity reduced to zero both modulo the Plücker relations and after substituting a generic nine-variable chart. For the other the two degree-ten checks agreed on 1,092 coefficient identities from 990 multiples of ordinary Plücker quadrics. The positive quartic-square term makes the latter identity impossible for a generic strict counterexample. The companion proof supplies a sharp example. Our proof retains equality through the cover to classify all extremizers. This comparison concerns only $(6,3)$.
+
+To reproduce the external checks, run the following in a fresh copy of `TheNitromeFan/locally-psd-gtz` at commit `1c2d58b854b8131e30ef0b352bb5326d8f626ec9`.
+
+```sh
+python3 -I -S -B gtz/6-3/verification/verify_all.py
+```
+
 ## Lean 4 verification
 
-The [public statements](lean/GTZ/Theorem.lean) give the bound for every real $6\times3$ isometry, strictness for six distinct nonzero row directions and equality on exactly four disjoint orbits. They also prove that every nonsingular triple on an equality frame has least singular value $1/\sqrt6$. [Least](lean/GTZ/Least.lean) identifies the Rayleigh minimum with the least Gram eigenvalue. [Singular](lean/GTZ/Singular.lean) establishes its nonnegative square root as the least singular value. [Audit](lean/Audit.lean) checks the original coordinate formulation and guards the axiom lists.
+The [public statements](lean/GTZ/Theorem.lean) give the bound for every real $6\times3$ isometry, strictness for six distinct nonzero row directions and equality on exactly four disjoint orbits. They also prove that every nonsingular triple on an equality frame has least singular value $1/\sqrt6$. [Least](lean/GTZ/Least.lean) identifies the Rayleigh minimum with the least Gram eigenvalue. [Singular](lean/GTZ/Singular.lean) establishes its nonnegative square root as the least singular value. [Audit](lean/Audit.lean) checks both the coordinate formulation and a three-element set of row labels that works for every real test vector. It also guards the axiom lists.
+
+The 28 December 2026 replay rebuilt all 103 certificate blocks, the root and the public theorem. The [audit](lean/Audit.lean), [acceptance tests](lean/Acceptance.lean), [certificate controls](lean/CertificateControls.lean) and [interval controls](lean/Controls.lean) passed with warnings treated as errors. A separate import checked the three-element subset statement and ruled out a strictly negative direction for every triple. The 21 axiom reports matched the [recorded transcript](lean/axioms.txt) byte for byte.
 
 With Lean 4.19.0 and the [pinned dependencies](lean/lake-manifest.json), run from this directory
 
@@ -115,4 +168,4 @@ The [independent integer audit](certificate/audit.py) reconstructs the coefficie
 
 For this last check, let $q_J$ be the squared minors of any full-rank input before whitening. The squared norm of the $i$th row after whitening is $d_i=\sum_{J\ni i} q_J /\sum_J q_J$. Indeed, scaling that row of the whitened frame by $\sqrt{1+t}$ multiplies its Gram determinant by $1+t d_i$. Comparing the coefficient of $t$ in Cauchy–Binet gives the formula, since whitening rescales all squared minors by the same factor. Run `python3 leverage.py` for the six lengths and $\sum_i d_i^3$ in each case.
 
-As an optional cross-check, the [native Lean program](lean/Replay.lean) evaluates the arithmetic separately. Its output is never assumed as an axiom or imported via a compiler proof rule. The original interval proof uses [cover.cpp](cover.cpp) and [local.py](local.py). The [formal coverage guide](lean/README.md) documents the builds, statements and trust boundary.
+The optional [native interval replay](lean/Parts.lean) matched [all 1,588 subtree counts](lean/frontier-counts.txt) from the C++ verifier. With 2,099 initial nodes the total was 4,908,373. The [saved logs and comparison](lean/README.md#comparing-the-original-interval-subtrees) make this check reproducible. The kernel proof uses the separate integer identities above. It takes no input from the interval logs or native evaluation.
