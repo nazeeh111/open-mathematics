@@ -110,3 +110,34 @@ The first failures at lags 1 through 5 have counts 507, 122, 18,
 12 and 1. Every word fails at least 214 comparisons. These are
 failures of a necessary symmetry of one word's correlations.
 The calculation needs no choice of the other 333 signs.
+
+## The primitive frequency on its own
+
+```sh
+python3 -B reflection.py
+python3 -B primitive.py
+```
+
+These checks use the Python standard library and no C++ jobs.
+They concern the symmetry of one squared Fourier magnitude under
+a change of frequency, before imposing any symmetry on the signs.
+
+* `reflection.py` uses both signs at position one. It examines 262,144,
+  262,144 and 4,456,448 assignments according as zero, one or two
+  opposite pairs have absolute column sum nine. Only 40 pass the
+  angle bound. They give two shapes under multiplication by a unit.
+  One fails at the prime 73. For the other the program tries all
+  4,047 possible nonempty sets of changes, then checks the rational
+  bounds in the product argument for the empty set.
+* `primitive.py` handles an order-nine action on the frequency.
+  It checks the twelve pairs of row totals, assembles the 1,968
+  possible patterns of mixed triples, and tests 56 survivors with
+  the data in `primitive.json`. The 24-dimensional determinant is
+  the square of the norm in the degree-twelve real field. Forty
+  patterns fail at a conjugation-fixed prime. For the other sixteen
+  the ideal of the second word must be fixed under the action of
+  order three. The last step uses the actual uniform triples and
+  the residue patterns of the row totals.
+
+The two extra programs are separate from `verify.py --full`.
+For all claims in the article, run both as well as that command.
