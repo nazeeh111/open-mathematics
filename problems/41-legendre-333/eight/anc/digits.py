@@ -144,8 +144,10 @@ def verify():
                          for j,e in enumerate(y) if e for u in (1,-1))
             assert hit==1
             if len(ans)==3:
-                assert len({tuple(lags(z)[r][d]for r in range(9)for d in range(37))
-                            for z in ans})==3
+                charts=[lags(z) for z in ans]
+                t=next(j for j in p if j and -j%37 not in p)
+                assert {(c[0][t]-c[1][t])%3 for c in charts}=={0,1,2}
+                assert len({tuple(map(tuple,power(c,3))) for c in charts})==3
     print('Primitive reductions modulo three, controls by number of answers',counts)
 
 
