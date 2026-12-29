@@ -33,6 +33,32 @@ For a quick way to check proposed signs, see [Verify a proposed solution](#verif
 The [audit](#audit-of-prior-exclusions) explains which earlier claims were checked.
 The rest of this page gives the hypotheses for each result and links to the proofs.
 
+## What if one word is skew?
+
+A word is *skew* if a shift puts a plus sign at zero and opposite
+signs at every other pair of positions `i` and `−i`.
+**In a solution with a skew word, neither word can have a
+nonidentity multiplier.** Even the two tables of autocorrelations
+can have only the unavoidable symmetries of keeping or reversing
+the lag. The case with trivial multiplier groups remains open.
+
+[Illustrated article](skew/paper.pdf) · [LaTeX](skew/paper.tex) ·
+[Source bundle](skew/arxiv.tar.gz) · [Verification guide](skew/anc/README.md) ·
+[Lean reconstruction proof](lean/SkewSpectrum.lean)
+
+The last step permits the partner to place its signs asymmetrically
+even if every sum over three positions looks symmetric. Two programs
+checked 531,440 and 43,046,720 possible nonzero vectors of differences
+for the two projected inputs. The 660 words left by the congruences
+all fail the required symmetry of the integer correlations. Figure 2
+shows all 333 signs of the one word whose first failure comes at
+lag five. It has correlation −3 there and 21 at lag 50.
+
+Three exact squared Fourier magnitudes, at orders 333, 111 and 37,
+would determine the skew word up to shift and reversal. The Lean
+proof starts with the coefficient equalities obtained by taking
+square roots. The arithmetic tests and the searches are separate.
+
 ## Recovering the pair from all distances
 
 Take all 333 shifts of each word. Erase the shift indices and the names
@@ -744,6 +770,10 @@ A reader of the distance reconstruction proof identified the need
 to distinguish row and column orbits and supplied the centralizer
 argument. A second reader checked that repair and the exceptional
 prime seven in the column argument.
+The skew-word review checked the reflection determinant, the
+fourteen primitive norms, the linear ranks and the signs in the
+worked example. Its reading packet lacked two certificates. Both
+are included in the source archive and the complete replay.
 The [references and acknowledgments](paper/references.tex) distinguish
 prior mathematical results and searches, including the contributors to
 the original multiplier exclusions.

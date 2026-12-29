@@ -116,6 +116,7 @@ The calculation needs no choice of the other 333 signs.
 ```sh
 python3 -B reflection.py
 python3 -B primitive.py
+python3 -B spectrum.py
 ```
 
 These checks use the Python standard library and no C++ jobs.
@@ -139,5 +140,10 @@ a change of frequency, before imposing any symmetry on the signs.
   order three. The last step uses the actual uniform triples and
   the residue patterns of the row totals.
 
-The two extra programs are separate from `verify.py --full`.
-For all claims in the article, run both as well as that command.
+* `spectrum.py` checks small residue and orbit calculations,
+  including the column sums printed for the two projected inputs.
+  The degree argument in the article gives a conditional lower
+  bound of 155 different powers across the two words.
+
+These three programs are separate from `verify.py --full`.
+For all claims in the article, run all three as well as that command.
