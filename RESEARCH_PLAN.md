@@ -19,7 +19,7 @@ The index covers 41 numbered questions and eight unnumbered questions. [20 · Re
 | [03](#m03) | Five-cut tangram avoidance | [Resolved · t(5) = 5](problems/03-five-cut-tangrams/) |
 | [05](#m05) | The 2n−2 state-avoidance bound | [Disproved · superlinear state avoidance](problems/05-state-avoidance/) |
 | [06](#m06) | Extremal total H1 persistence | [Counterexample · 520 versus 519 on 12 vertices](problems/06-extremal-persistence/) |
-| [08](#m08) | Order of the universal four-involution group | [Resolved in preprint · order $2^{268}$](problems/08-universal-involution-group/) |
+| [08](#m08) | Order of the universal four-involution group | [Order $2^{268}$ and class ten · Lean proof](problems/08-universal-involution-group/) |
 | [09](#m09) | Complexity of 3×n map folding | [Resolved · NP-complete](problems/09-map-folding/) |
 | [10](#m10) | A new binary aperiodic Golay length | [Paused · classified through 169 · finite descent](problems/10-golay-pairs/) |
 | [12](#m12) | LOCC discrimination of three maximally entangled states | [Resolved · at most three classical messages](problems/12-locc-triples/) |
@@ -182,9 +182,9 @@ These eight investigations are outside the active queue. The ID links to the ori
 
 **Scope and resolution.** Finiteness is not assumed: an exact finite order or a proof of infinitude resolves the target. The relation applies to all involutions, not just the four listed generators. A representation, finite quotient or presentation imposing only generator-pair relations does not by itself determine the universal group. Computational certificates must justify the universal upper and lower bounds they claim.
 
-**Result (3 December 2026).** The computer-assisted preprint proves that the universal group is a finite $2$-group of order $2^{268}$ and class ten. A certificate places a rank-three center word in the hypercenter of the four-generator group. The resulting parity decomposition into four commuting subgroups proves ordinary finiteness. A separate marked upper computation and verification of every involution-pair family give the exact order. [Manuscript](problems/08-universal-involution-group/paper.pdf) · [Verification scope and source](problems/08-universal-involution-group/verification.md) · [Earlier reductions](problems/08-universal-involution-group/exploration-index.md)
+**Result.** The universal group has order $2^{268}$ and nilpotency class ten. A four-colour argument establishes nilpotence and finiteness of the ordinary group. A calculation with the successive central factors gives the upper bound. A group of that order realizes the fourth-power law for every pair of involutions. [Manuscript](problems/08-universal-involution-group/paper.pdf) · [Lean statements](problems/08-universal-involution-group/lean/Result.lean) · [Verification](problems/08-universal-involution-group/verification.md) · [Earlier reductions](problems/08-universal-involution-group/exploration-index.md)
 
-**Source:** [Kourovka Notebook, problem 20.50](https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/12/21tkt.pdf#page=165).
+**Source** · [Kourovka Notebook, problem 20.50, page 168](https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/12/21tkt-2.pdf#page=168).
 
 <a id="m09"></a>
 

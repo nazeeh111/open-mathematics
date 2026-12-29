@@ -1,0 +1,118 @@
+\section{The law on every involution pair}
+\label{squares}
+
+There are $2^{268}$ normal words in $P$. Testing a few families of
+conjugate elements, as in the upper bound, would leave a large gap
+here. We give the polynomial verification in detail, following the
+method of \cite{other}. The scalar implementation
+\file{check\_pairs.py} uses only the table and the collecting routine.
+
+Over $\F$ use squarefree monomials in Boolean variables, so
+$X_i^2=X_i$. For each input normal word give its $i$th variable
+weight $w_i$, and give a monomial the sum of the weights in its
+support. The identity word corresponds to the zero vector.
+
+\begin{lemma}\label{weight}
+For any fixed group word in the inputs, the $k$th output bit is
+a Boolean polynomial of weight at most $w_k$.
+\end{lemma}
+\begin{proof}
+Use factors $g_i^f$ with exponent of weight at most $w_i$.
+Inversion reverses the factors. Combining equal letters adds their
+exponents, and moving $g_i^h$ past $g_j^f$ for $j>i$ inserts
+$C_{ji}$ with each exponent $fh$, of weight at most $w_i+w_j$.
+The bound is preserved since the correction letters have at least
+this weight. To collect, remove all occurrences of the least letter
+by sweeping from the right, combining their exponents at each
+encounter. No new occurrence of that letter is introduced. The
+remaining word uses a strictly smaller alphabet. Its collection
+therefore terminates by induction. Uniqueness of the ordered form
+identifies the resulting exponents with the output coordinates.
+\end{proof}
+
+\begin{proposition}\label{law}
+The group $P$ is admissible.
+\end{proposition}
+\begin{proof}
+For normal words $X,Y$, put
+\[
+   Q(X)=X^2,\qquad R(X,Y)=[X,Y]^2 .
+\]
+Write $Q_i$ and $R_i$ for their coordinate bits, all zero for the
+identity word. If $Q(X)=Q(Y)=1$ then $[X,Y]=(XY)^2$.
+It suffices to show that all $R_i$ vanish whenever both square
+vectors vanish. On inputs outside this locus it is essential to
+use the general commutator $X^{-1}Y^{-1}XY$.
+
+Suppose the first occupied weight in $X$ is $d$. Through weight
+$2d$ its square is computed by summing the corresponding pair
+corrections among the occupied letters of weight $d$. Indeed the
+higher letters commute past them to this precision, the corrections
+are central to this precision, and each letter has square one.
+For $d=1$ the six pair corrections are independent single letters.
+Thus at most one of the four marks occurs in an involution.
+Discard all monomials using two marks in the same input. The supports
+left after this deletion form a family closed under taking subsets.
+
+For a Boolean polynomial $f$ with vector coefficients let $a_S$ be the
+coefficient of support $S$ and $\mathbf 1_S$ its indicator input.
+On the retained supports, increasing in weight, use
+\begin{equation}\label{invert}
+ a_S=f(\mathbf 1_S)+\sum_{T\subsetneq S}a_T .
+\end{equation}
+This follows by evaluating each monomial. Lemma~\ref{weight}
+guarantees that these evaluations through the output weight recover
+every relevant coefficient. Since $R(X,1)=R(1,Y)=1$, each nonzero
+monomial in $R$ uses both inputs. Thus each side has weight at most
+nine and their combined weight is at most ten.
+
+Here is the remaining finite linear calculation. Order the $12\,166$
+retained supports through weight nine in one input by weight, then
+by the integer with the first bit least significant.
+\begin{enumerate}
+\item Use \eqref{invert} for $Q$ through output weight nine. For
+each output $Q_j$ of weight $d\le9$, multiply by every monomial of
+weight at most $9-d$. Multiply supports by union and cancel duplicate
+terms modulo two. Discard prohibited mark pairs. Each resulting row
+vanishes on every involution. Row elimination with the greatest column
+as pivot gives $6\,824$ independent equations.
+\item Apply \eqref{invert} to $R$ at all $424\,377$ retained pairs
+with nonempty sides of total weight at most ten. This gives
+$28\,838$ nonzero vector coefficients. In each variable replace
+each pivot monomial by the sum of the lower terms of its row.
+These substitutions preserve evaluation at pairs of involutions.
+The residual array has $282$ nonzero coefficients. It is symmetric,
+and each term has exactly one side of weight seven.
+\item Take the half with weight seven on the right. Fix the right
+input through its first occupied layer of weight $d=1,2,3$, or set
+all three layers to zero. For each $d$ retain every nonempty
+$d$th layer whose square vanishes through $2d$, with no test of
+extendibility. The elementary calculation above gives respectively
+$4,6,12$ possibilities, hence $23$ cases in all.
+\item In each case, substitute the fixed right bits both in the
+square equations and in the residual right polynomials, grouped
+by their left monomial. Delete a term containing a fixed zero
+and remove factors fixed to one. Reduce by the specialized square
+equations, again using the greatest pivot. Every coefficient is
+zero. Symmetry gives the other half.
+\end{enumerate}
+These checks give the required implication without assuming the
+square equations generate the full ideal of the involution locus.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+By Propositions~\ref{construct} and~\ref{law}, evaluation at the
+four marks of $P$ gives a surjection $G\to P$. The upper bound
+in Proposition~\ref{upper} makes it an isomorphism. For $t\ge1$
+let $D_t$ consist of the words supported in weights at least $t$.
+Collection shows that these are subgroups and
+$[D_t,G]\le D_{t+1}$. Indeed $D_{t+1}$ is invariant under
+conjugation by each mark, and the generators of $D_t$ commute
+with the marks modulo $D_{t+1}$. Hence $\gamma_t(G)\le D_t$.
+Conversely each letter of weight $t$ is a simple commutator
+of length $t$ by its defining parents, so lies in $\gamma_t(G)$.
+This gives equality. The single weight blocks are complete and
+irredundant systems of coset representatives by uniqueness of normal
+forms, and the factors are elementary abelian. Reading off their
+sizes proves the result.
+\end{proof}
