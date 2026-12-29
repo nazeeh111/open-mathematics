@@ -1,0 +1,1716 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,booktabs,microtype}
+\providecommand{\DoNotLoadEpstopdf}{}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Median selection and output deadlines in sorting networks},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\definecolor{blueink}{HTML}{123F56}
+\definecolor{ochre}{HTML}{963E1B}
+\definecolor{slate}{HTML}{495F69}
+\definecolor{ice}{HTML}{DFEBF1}
+\definecolor{sand}{HTML}{FAE4D0}
+\tikzset{route/.style={slate,line width=.6pt},
+ lightwire/.style={slate!70,line width=.36pt},
+ box/.style={rounded corners=.65mm,fill=ice,inner sep=1.15mm,text=blueink},
+ combine/.style={fill=blueink,text=white,inner sep=.7mm,font=\scriptsize},
+ mi/.style={combine,minimum width=7mm,minimum height=6mm},
+ ma/.style={combine,circle,inner sep=.3mm,minimum size=8mm}}
+\newcommand{\dc}[1]{\lceil\log_2 #1\rceil}
+\newcommand{\tr}[1]{\ensuremath{\mathtt{#1}}}
+\newcommand{\sgate}[4]{\draw[#1,line width=.82pt] (#2,#3)--(#2,#4);
+ \fill[#1] (#2,#3) circle (.6mm) (#2,#4) circle (.6mm);}
+\raggedbottom
+\title[Median selection and output deadlines]{Median selection and output deadlines\\in sorting networks}
+\author{Nazeeh Abdul-Hadi}
+\date{December 29, 2026}
+\subjclass[2020]{Primary 68P10, 68Q17}
+\keywords{sorting networks, median selection, monotone formulas, merging networks}
+\begin{document}
+\begin{abstract}
+We ask when a wire in a sorting network can hold the median
+of nine values, each a nonconstant monotone function of a
+separate group of input bits. On seventeen or eighteen wires
+the minimum sorting depth under this condition is eleven.
+For selection on nine inputs we allow unrestricted reuse of
+the values after an initial sequence of comparison layers.
+At depth seven the minimum number of comparisons in the first
+layer rises from two to three when the fifth layer is required
+to be a matching. A finite calculation reduces the change
+to eleven words on six bits. We give a short proof for this
+table. We also determine the minimum depth of a sorter that
+produces all the order statistics of the minima of disjoint
+input pairs. The answer is expressed by deadlines on a sorter
+of half the width. We evaluate it through twenty wires and
+prove a rigidity result for the merger. The unrestricted
+minimum depth on eighteen wires remains ten or eleven.
+\end{abstract}
+\maketitle
+
+\section{Which intermediate values are affordable?}
+
+Compare nine disjoint pairs, retain the smaller member of
+each pair and find the median of the nine retained values.
+Where can this key finish in the sorted list?
+Four smaller retained keys precede it. Any number from zero
+to four of their partners can also precede it. The answer is
+therefore any position from five through nine. At least three
+more parallel layers are needed to reach these five destinations.
+
+There is a second cost. In this example finding the median
+takes at least eight layers including the initial pairs.
+We show that the total of eleven persists under two changes.
+One may use arbitrary groups and arbitrary monotone summaries
+of the groups. Also, the comparisons need not begin by forming
+the summaries. Only the median itself has to appear at a
+prescribed place and time.
+
+\begin{definition}
+A layer on $n$ ordered wires is a matching, possibly empty.
+A comparison $i<j$ sends the smaller value to $i$ and the
+larger to $j$. An idle wire retains its value. The schedule
+is fixed independently of the input. A sorting network
+outputs all keys in increasing order on the original wires.
+A network \emph{carries} a Boolean function if one fixed wire
+after a fixed number of layers equals that function on every
+binary input.
+\end{definition}
+
+\begin{theorem}\label{thm:groups}
+Let $n\ge17$. Take nine nonconstant monotone Boolean functions
+of pairwise disjoint groups of the $n$ inputs. Some inputs may
+be unused. Every sorting network carrying the median of these
+functions has depth at least eleven. At $n=17,18$ this bound
+is attained for suitable choices of groups and functions.
+\end{theorem}
+
+For a single answer we compare matching layers with \emph{free
+levels}. In a free level one can form any number of binary
+minima and maxima and read a value any number of times.
+Copies are allowed. On bits a minimum is AND and a maximum
+is OR. Thus $r$ free levels can compute an answer precisely
+when there is a monotone formula of depth at most $r$ on
+the available values. Unfolding shared subcomputations proves
+one direction. The other follows by evaluating the formula in
+parallel.
+
+\begin{theorem}\label{thm:selection}
+Consider the median of nine inputs.
+\begin{enumerate}
+\item One matching followed by five free levels cannot compute
+the median. For a suitable matching six subsequent free
+levels suffice.
+\item Use seven levels altogether. Require the first $t$ to be
+matchings and allow the rest to be free. The least possible
+number of comparisons in the first matching is
+\[
+ \begin{array}{c|rrrrrr}
+ t&2&3&4&5&6&7\\ \hline
+ \text{minimum}&2&2&2&3&3&3 .
+ \end{array}
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=-1mm,font=\small]
+\foreach \r/\k/\lab in {0/4/{Two suffice},15/5/{Three are needed}}{
+ \foreach \j in {1,...,7}{
+  \ifnum\j>\k
+     \draw[slate,densely dashed,rounded corners=.8mm]
+       (10*\j-10,\r) rectangle (10*\j-1,\r+8);
+     \node[slate] at (10*\j-5.5,\r+4) {$+$};
+  \else
+     \fill[ice,rounded corners=.8mm]
+       (10*\j-10,\r) rectangle (10*\j-1,\r+8);
+     \sgate{blueink}{10*\j-5.5}{\r+2}{\r+6}
+  \fi}
+ \node[anchor=west] at (72,\r+4) {\lab};}
+\foreach \j in {1,...,7}\node[slate,font=\scriptsize] at (10*\j-5.5,-3.5){\j};
+\draw[ochre,rounded corners=1mm,line width=.65pt] (39.25,-.75) rectangle (49.75,23.75);
+\end{tikzpicture}
+\caption{A gate symbol requires a matching. A plus sign allows
+free reuse. The numbers on the right count comparisons required
+in layer one. Only level five changes.}
+\label{fig:price}
+\end{figure}
+
+The distinction in Figure~\ref{fig:price} can be seen in one
+formula. The four operations at its leaves require two different
+partners for each of two inputs. We give the small example in
+Section~\ref{sec:table}. Sections~\ref{sec:free} and~\ref{sec:wires}
+explain why choosing different comparisons cannot avoid the
+difficulty.
+
+The timing question has an exact answer for a family of
+intermediate values. On $2m$ wires choose a partition of the
+inputs into pairs, and let $A_1,\ldots,A_m$ be their minima in
+increasing order. We require all the $A_i$ to be carried.
+They may occur on different wires at different times.
+
+For an $m$-wire sorter $P$ let $r_i(P)$ be the time of its last
+comparison on output wire $i$, or zero if it has none. Put
+\begin{equation}\label{eq:J}
+ J(m)=\min_P\max_{1\le i\le m}\{r_i(P)+\dc i\}.
+\end{equation}
+Thus $J(m)\le q$ asks for a sorter releasing output $i$ by
+$q-\dc i$. In particular the largest output has an earlier
+deadline than the smallest when $m>1$.
+
+\begin{theorem}\label{thm:deadline}
+The minimum depth of a sorter on $2m$ wires carrying every
+$A_i$, with the pairing also chosen to minimize depth, is
+$1+J(m)$. The lower bound applies to every prescribed pairing.
+For $m\le10$ the values are
+\[
+ \begin{array}{c|rrrrrrrrrr}
+ m&1&2&3&4&5&6&7&8&9&10\\ \hline
+ J(m)&0&2&4&5&7&7&9&9&10&10\\
+ \text{depth}&1&3&5&6&8&8&10&10&11&11 .
+ \end{array}
+\]
+The same answer holds with maxima in place of minima.
+\end{theorem}
+
+\subsection{Context and scope}
+Depth counts parallel layers. Size counts comparisons.
+The depth record for eighteen wires is
+\begin{equation}\label{eq:open}
+                      10\le D(18)\le11 .
+\end{equation}
+Ehlers and M\"uller proved $D(17)=10$ \cite{em}. Fixing a maximum
+on wire $18$ leaves it in place. Erasing that wire and its
+comparisons gives the lower bound. Al-Haj Baddar and Batcher
+proved the upper bound \cite{bb}. In Dobbelaere's table
+\cite{sorters}, $78$ comparisons give depth eleven and $77$ give
+depth twelve. The record \cite{leaps} gives the same depth
+interval. No size bound beyond the matching rule is used here.
+
+An earlier study \cite{prior} proved by clausal certificates that
+median selection on nine wires has depth seven and that a
+seven-layer selector needs three first comparisons. It also
+treated medians of chosen first-layer outputs and supplied the
+paired example used here. We give a different proof of the
+selection bounds because the effect of allowing reuse matters
+to Theorem~\ref{thm:selection}. The recent optimality results on
+numbers of median comparisons in \cite{oliveira} concern size.
+For the selection upper bounds we use the earlier three-comparison
+opening and Dobbelaere's seven-layer selector \cite{selectors}.
+
+Our construction for Theorem~\ref{thm:deadline} develops the
+merger of Parberry \cite{pairwise}. He sorts ordered pairs at
+power-of-two widths and proves the depth bound for that step.
+Section~\ref{sec:rigidity} shows when its active comparisons are
+forced. We separate the time a local sorter needs to release
+each output from the time that output needs for the merge.
+
+\section{Binary inputs and possible positions}\label{sec:positions}
+
+A threshold sends all keys at most a chosen value to zero and
+the rest to one. It commutes with both minimum and maximum.
+If two output keys were inverted, a threshold between them
+would preserve the inversion on bits. This proves the zero-one
+principle for sorting \cite{knuth}. The same argument compares
+one output with a specified order statistic. On bits a monotone
+function $f$ equals the $r$th smallest input precisely when it gives
+zero at weight $n-r$ and one at weight $n-r+1$. Indeed,
+coordinatewise comparison with those two levels covers all
+other inputs. Throughout, \emph{weight} counts ones.
+
+Let $\alpha(f)$ be the fewest zeroes in a word on which $f=0$,
+and $\beta(f)$ the fewest ones in a word on which $f=1$.
+For a nonconstant monotone function these are also the costs
+of forcing the indicated value by setting that many bits to
+the corresponding extreme.
+
+\begin{lemma}\label{lem:width}
+Suppose a wire carries $f$. Over distinct input keys it can
+hold exactly the ranks in
+\[
+       [\alpha(f),\,n+1-\beta(f)].
+\]
+Thus $h$ more layers suffice only if $n+2-\alpha(f)-\beta(f)\le 2^h$.
+\end{lemma}
+\begin{proof}
+Thresholding shows both inequalities for a rank on the wire.
+For equality at the lower end, take an attaining zero pattern
+and change one of its zeroes to a one. Minimality forces the
+wire to change. Order all keys so that these two words come
+from thresholds at consecutive ranks. The wire then carries
+the intervening key. Reverse the argument for the upper end.
+
+Exchanging two consecutive values changes each wire by at most
+one rank. Their comparisons with third keys are unchanged,
+and if the two values meet their order becomes fixed. Such
+exchanges connect all input orders, proving that no rank is
+skipped. A key on a wire can reach at most twice as many sites
+after each further layer. Each attainable rank must reach its
+own output site.
+\end{proof}
+
+We use the rank argument in the form familiar from
+\cite{kah,prior}. It also works on the linear extensions of a
+partial order, using binary words with zeroes forming order
+ideals. For the endpoint argument a smallest ideal making
+the wire zero can lose a maximal element. For connectedness,
+move the first key of a target extension to the front of
+the current extension across the incomparable keys before
+it, then repeat on the remaining keys.
+
+\begin{lemma}\label{lem:erase}
+Fix any inputs to constant zeroes or ones and regard the
+remaining inputs as free. The nonconstant part can be run on
+the free wires in the same number of matching layers. A layer
+in which no two free signals meet can be dropped. These
+statements also hold with free levels after the matching layers.
+\end{lemma}
+\begin{proof}
+A constant meeting a free signal sends it to a known port.
+When a zero meets the signal the latter goes to the maximum
+port, and with a one it goes to the minimum port. Two free
+signals give two free signals, as seen by setting every free
+input to zero and then to one. Carry the names of the surviving
+wires through the known routes. For a reversed comparison
+put the comparison in ascending order and exchange the two
+subsequent names. Every layer remains a matching.
+
+A fixed selected output remains at a fixed site if it is
+nonconstant. If the restricted network sorts, the free outputs
+are in a fixed order up to a permutation. Test all sorted words
+on the new wires. Every ascending gate leaves them unchanged,
+so the permutation is the identity. On the free levels a gate
+with a constant simplifies to a constant or a copy. A nonconstant
+formula can therefore be simplified without increasing depth.
+\end{proof}
+
+\section{Eleven words that require reuse}\label{sec:table}
+
+Label the sites $a,b,c,d,e,f$. Represent a binary word by
+listing just its ones. For instance $de$ denotes $\tr{000110}$.
+We require the following eleven answers.
+\begin{equation}\label{eq:tiny}
+\begin{array}{c|llllll}
+ \text{required bit}&\multicolumn{6}{c}{\text{sets of one positions}}\\
+ \midrule
+ 0 & de & ce & be & bd & ae & \\
+ 1 & def & bde & bce & ade & ace & abe
+\end{array}
+\end{equation}
+Words outside the table are left unconstrained.
+
+\begin{lemma}\label{lem:tiny}
+Remove constants and replace gates with two identical
+subexpressions by one copy of the subexpression.
+Up to exchanging arguments, the only binary monotone formula
+of depth at most three satisfying \eqref{eq:tiny} is then
+\begin{equation}\label{eq:formula}
+   ((a\wedge b)\vee(c\vee d))\ \wedge\
+   ((b\wedge e)\vee(a\vee f)).
+\end{equation}
+In particular a matching followed by two free levels cannot
+satisfy the table.
+\end{lemma}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=-1mm,font=\small]
+\foreach \v/\j/\tone in {a/0/ochre,b/1/ochre,c/2/blueink,d/3/blueink,b/4/ochre,e/5/blueink,a/6/ochre,f/7/blueink}{
+ \node[\tone] at (3,5*\j) {$\v$};
+ \pgfmathsetmacro{\endpos}{10*floor(\j/2)+2.5}
+ \draw[\tone,line width=.62pt] (6,5*\j)--(13,5*\j)--(19,\endpos);}
+\foreach \y/\b in {2.5/7.5,12.5/7.5,22.5/27.5,32.5/27.5}
+ \draw[route] (24,\y)--(32,\y)--(39,\b);
+\foreach \y in {7.5,27.5}\draw[route] (44,\y)--(51,\y)--(60,17.5);
+\foreach \y in {2.5,22.5}\node[mi] at (22,\y) {min};
+\foreach \y in {12.5,32.5}\node[ma] at (22,\y) {max};
+\foreach \y in {7.5,27.5}\node[ma] at (41,\y) {max};
+\node[mi] at (62,17.5) {min};
+\foreach \j/\x in {1/22,2/41,3/62}\node[slate,font=\scriptsize] at (\x,-5) {Level \j};
+\begin{scope}[shift={(73,0)}]
+ \foreach \c/\x in {a/0,b/5,c/10,d/15,e/20,f/25}
+  \node[font=\scriptsize] at (\x,-5) {$\c$};
+ \node[font=\scriptsize] at (34,-5) {Bit};
+ \foreach \j/\row in {0/{0,0,0,1,1,0},
+   1/{0,0,1,0,1,0},
+   2/{0,1,0,0,1,0},
+   3/{0,1,0,1,0,0},
+   4/{1,0,0,0,1,0},
+   5/{0,0,0,1,1,1},
+   6/{0,1,0,1,1,0},
+   7/{0,1,1,0,1,0},
+   8/{1,0,0,1,1,0},
+   9/{1,0,1,0,1,0},
+   10/{1,1,0,0,1,0}}{
+   \pgfmathsetmacro{\y}{3.35*\j+(\j>4?1:0)}
+   \foreach \q [count=\pos] in \row{
+     \ifnum\q=1\fill[blueink] (5*\pos-5,\y) circle (.79mm);
+     \else\fill[slate!45] (5*\pos-5,\y) circle (.27mm);\fi}
+   \node[font=\scriptsize] at (34,\y) {\ifnum\j<5 0\else 1\fi};}
+ \draw[slate,line width=.36pt] (-2,15.5)--(36,15.5);
+\end{scope}
+\end{tikzpicture}
+\caption{Square gates take minima, round gates maxima. Each large
+dot on the right is a one. Inputs $a$ and $b$ occur again
+lower down, each with a different partner.}
+\label{fig:formula}
+\end{figure}
+
+\begin{proof}
+A branch of depth two has at most four leaves. To distinguish
+a positive word from a negative word differing only in one
+position, the branch must read that position.
+
+Suppose first that the root is AND. Each branch accepts all
+six positive tests. The branch rejecting $de$ must read $a,b,f$,
+by $ade,bde,def$. Rejecting $be$ requires $a,c,d$, and
+rejecting $ae$ requires $b,c,d$. Neither triple fits together
+with $a,b,f$ in four leaves. So the other branch rejects both
+$be$ and $ae$ and uses exactly $a,b,c,d$. It accepts $d$ alone
+by $def$ and rejects both $a$ and $b$ alone. With four distinct
+leaves, $d$ must be in a two-leaf OR below an OR, with $c$
+as its sibling. The other two leaves must form $a\wedge b$.
+
+The first branch must reject $bd$ since distinguishing $bd$
+from $bde$ needs $e$. It uses exactly $a,b,e,f$. In its four
+variables it rejects $e$ and $b$ alone and accepts $be,ae,ef$.
+Its root cannot be AND. An AND would require each two-leaf
+subtree to meet all three pairs, which requires $e$ in each
+subtree. Below an OR the only way to accept $be$ is the
+conjunction of $b$ and $e$. Acceptance of $ae$ and $ef$ forces
+the remaining gate $a\vee f$. This gives \eqref{eq:formula},
+which directly satisfies the table.
+
+Suppose instead that the root is OR. Each branch rejects
+all five negative words. The branch accepting $bde$ has
+a minimal true set of size three, since $bd,be,de$ all fail.
+Its root must be AND. To use all three indispensable leaves
+at depth two, one subtree must conjoin a pair from $b,d,e$.
+The other needs the remaining letter, possibly with a single
+alternative in a disjunction. So the branch misses $ace$
+and can cover at most one further positive word. For a fixed
+pair $bd$ there is no further choice. For $be$ the alternatives
+are $abe$ and $bce$, and for $de$ they are $ade$ and $def$.
+In each case only one alternative can fit.
+
+The second branch must read $a,c$ for $ace$ and $b$ for at
+least one of $abe,bce$. It cannot also handle both $ade$ and
+$def$, which require $d$ and $f$ respectively. Hence the
+first branch handles one of these last two tests, and the
+second handles $abe,bce,ace$ and the other test.
+It has four distinct leaves.
+
+If the second branch handles $def$, its leaves are $a,b,c,f$.
+It must accept $f$ alone, yet reject $a,b,c$ alone by $ae,be,ce$.
+The sibling of $f$ in the required two-leaf OR would also be
+accepted alone. Otherwise the leaves are $a,b,c,d$. On setting
+$d=0$, it must accept all three pairs $ab,bc,ac$ and reject
+all singletons. A formula reading $a,b,c$ once each cannot
+do this. After removing the constant, one argument of its
+root must be a single variable. An AND misses the pair
+omitting that variable, and an OR accepts the variable alone.
+
+Finally \eqref{eq:formula} has eight leaves and four distinct
+bottom operations. They would have to come from one matching,
+even after unfolding copies. The two partners of $a$ alone
+contradict this. The same holds for $b$.
+\end{proof}
+
+
+\section{Five free levels}\label{sec:free}
+
+\subsection{The two error sets}
+At any cut of a nine-input network take the distinct words
+produced from weight four and call their set $L$. Call the
+corresponding set at weight five $H$. Every matching preserves
+weight. To obtain the median it is enough to give zero throughout
+$L$ and one throughout $H$.
+
+For a proposed signal $u$ after this cut keep two sets
+\[
+ A_u=\{x\in L:u(x)=1\},\qquad B_u=\{x\in H:u(x)=0\}.
+\]
+We call the ordered pair its signature. Let $\mathcal F_0$ be
+the signatures of the available wire values. To get
+$\mathcal F_{j+1}$, keep $\mathcal F_j$ and add the two results
+in the following table for every pair $u,v$ in $\mathcal F_j$.
+Throughout the calculation remove identical signatures.
+\begin{equation}\label{eq:errors}
+\begin{array}{c|cc}
+ \text{result}& A&B\\ \midrule
+ u\wedge v&A_u\cap A_v&B_u\cup B_v\\
+ u\vee v&A_u\cup A_v&B_u\cap B_v
+\end{array}
+\end{equation}
+By induction this gives exactly the signatures available in
+$j+1$ free levels. Equality on the tests is preserved under
+all later operations. A shorter formula can always be padded
+by repeating an input.
+
+The calculation for five levels does not need to store
+$\mathcal F_4$. Suppose the root at level five is AND. Its two
+arguments must both accept $H$, and their two $A$ sets must
+be disjoint. Let $\mathcal E$ consist of the possible $A$ sets
+of such arguments. By \eqref{eq:errors} it is the union of
+\begin{align}
+ &\{ A_u\cap A_v : u,v\in\mathcal F_3,\ B_u=B_v=\varnothing\},
+       \label{eq:meet}\\
+ &\{ A_u\cup A_v : u,v\in\mathcal F_3,\ B_u\cap B_v=\varnothing\}.
+       \label{eq:join}
+\end{align}
+These are the answers of a fourth-level AND and OR respectively.
+At least one of two disjoint sets has size at most $\lfloor |L|/2\rfloor$.
+We need only produce these smaller candidates and test each
+for a disjoint mate in the full family. For an OR at the root
+exchange $A,B$ and $L,H$ throughout.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=-1mm,font=\small]
+\node[box,minimum width=49mm] at (25,3) {Accept all of $H$};
+\node[box,minimum width=49mm] at (84,3) {Accept all of $H$};
+\foreach \x/\j/\txt in {0/1/{First errors},59/2/{Second errors}}{
+ \draw[route] (\x+25,7)--(\x+25,10);
+ \foreach \i in {1,...,8}
+  \draw[draw=slate!65,line width=.35pt] (\x+5*\i-1,10) rectangle (\x+5*\i+4,15);
+ \node[font=\scriptsize] at (\x+24,19) {\txt};}
+\foreach \i in {1,3,6}
+ \fill[blueink] (5*\i-.85,10.15) rectangle (5*\i+3.85,14.85);
+\foreach \i in {2,4,5,8}
+ \fill[ochre] (59+5*\i-.85,10.15) rectangle (59+5*\i+3.85,14.85);
+\draw[route] (25,22)--(25,26)--(47,26) (84,22)--(84,26)--(62,26);
+\node[mi,minimum width=16mm] at (54.5,26) {AND};
+\draw[route] (54.5,29)--(54.5,33);
+\foreach \i in {1,...,8}
+  \draw[slate!65,line width=.35pt] (29.5+5*\i,33) rectangle (34.5+5*\i,38);
+\node[anchor=west,font=\scriptsize,blueink] at (77,35.5) {No errors};
+\end{tikzpicture}
+\caption{The last test for an AND. Eight low words are drawn
+for illustration. A filled box records a wrong one. Only
+errors at the same site on both strips survive.}
+\label{fig:errors}
+\end{figure}
+
+\subsection{A single initial matching}
+Complete the first matching by pairing unused inputs until
+there are four pairs. This just precomposes the computation
+by comparisons, which preserve the median. Name the four
+ordered pairs $(1,2),(3,4),(5,6),(7,8)$, with site $9$ unused.
+Any later names can be carried forward as in Lemma~\ref{lem:erase}.
+Both levels have $35$ words. Their sizes are the coefficients
+of $x^4,x^5$ in $(1+x+x^2)^4(1+x)$.
+Complementing every bit and exchanging the ends of each
+pair interchanges the two levels. Dualizing all gates in the
+formula therefore lets us choose an AND root.
+
+\begin{proposition}\label{prop:one}
+For this opening, the two families in
+\eqref{eq:meet}--\eqref{eq:join} together have no disjoint pair.
+\end{proposition}
+\begin{proof}
+The following finite calculation is recorded in
+\texttt{one.txt}. We describe the enumeration and the stopping
+test in detail. Equation~\eqref{eq:errors} gives
+\[
+ |\mathcal F_0|=9,\quad |\mathcal F_1|=73,\quad
+ |\mathcal F_2|=1\,977,\quad |\mathcal F_3|=627\,051 .
+\]
+Exactly $7\,693$ members of $\mathcal F_3$ have empty $B$.
+The minimum intersection size among their $A$ sets, taking
+all unordered pairs including a repeated member, is $21$.
+Hence the smaller candidate has to come from
+\eqref{eq:join}.
+
+For such a candidate both $A$ sets have size at most $17$ and
+at least one $B$ has size at most $17$. Put that argument first.
+There are $422\,594$ choices with the first size restriction
+alone and $218\,137$ with both. Permute the four initial pairs
+as units. The group preserves both tests and commutes with
+\eqref{eq:errors}. Choose only one representative for the first
+argument, leaving the second unrestricted among its $422\,594$
+choices. The order used to select the representative compares
+the two bit masks in order $B,A$, with the mask convention
+of Section~\ref{sec:checks}.
+
+There are $9\,974$ representatives. For each, keep every
+second argument for which the two $B$ sets are disjoint and
+the union of the $A$ sets has size at most $17$. This gives $54$
+ordered pairs of arguments and $26$ orbits of error sets.
+Expanding their orbits yields $362$ sets, of which $24$ have
+size $16$ and $338$ have size $17$. No set is smaller.
+Even the larger candidate cannot come from \eqref{eq:meet},
+since $16+21>35$.
+
+Fix a surviving smaller set $E$. Another member of
+\eqref{eq:join} disjoint from $E$ would need both its
+arguments in
+\[
+        T_E=\{u\in\mathcal F_3:A_u\cap E=\varnothing\}.
+\]
+Compute the minimum $c(E)$ of $|B_u\cap B_v|$ for $u,v\in T_E$.
+One can skip a pair of sizes $s,t$ if $s+t-35$ is already
+at least the best value found. The minimum is constant on
+each orbit. The complete counts are
+\[
+ \begin{array}{c|rrrrr|r}
+ c(E)&4&5&6&7&8&\text{total}\\ \hline
+ \text{orbits}&4&11&9&1&1&26\\
+ \text{labelled sets}&72&166&108&12&4&362 .
+ \end{array}
+\]
+In particular the minimum is always positive, completing the
+test for \eqref{eq:join}. The two computations in
+Section~\ref{sec:checks} agree set by set.
+\end{proof}
+
+The table of Dobbelaere \cite{selectors} gives a matching
+followed by six more layers selecting the median. The file
+\texttt{selector.txt} uses $19$ comparisons. Checking wire
+five on all $512$ inputs proves the upper bound in the
+first part of Theorem~\ref{thm:selection}. In particular
+the ordinary selection depth is seven.
+
+\section{How many values can be read twice?}\label{sec:wires}
+
+\subsection{Completing the second matching}
+To test an upper limit of one or two comparisons in the first
+layer, one may attain the limit by comparing unused inputs.
+As before this preserves the requested value. Use pairs
+$(1,2)$ and, when present, $(3,4)$. A site unused in the
+first layer is called raw. Of the other sites call the smaller
+port low and the larger port high.
+
+\begin{lemma}\label{lem:openings}
+After one or two first comparisons it suffices for the
+nonexistence tests to consider a second layer of four gates
+without repeats. With one initial pair two cases suffice.
+With two initial pairs eight cases suffice.
+\end{lemma}
+\begin{proof}
+Remove a repeat of a first comparison. It fixes the entire
+image of that layer. For an addition choose two unused ports
+in the second layer, orienting the new gate so that its smaller
+output goes to a raw or low port and its larger output to a
+raw or high port. Do not join the two ends of a first comparison.
+The first inequalities still hold after this gate. Since the
+new gate commutes with the rest of layer two, the new image is
+contained in the old one. To orient it as needed, carry output
+names forward. This gives an inclusion up to permutation, which
+suffices for either matching layers or free levels. All gates
+preserve weight.
+
+With three or more unused ports a raw one can be paired with
+any other. If there are no raw ones, at least three of four
+ports from two pairs are present. Two have opposite types
+and belong to different pairs. Hence one can continue until
+only one port is unused.
+
+For the count permute the raw sites arbitrarily and the
+first pairs as units. We may also reverse all first pairs
+together by complementing the bits, since the median is
+self-dual. This last operation interchanges minima and maxima
+throughout the calculation. After layer two its effect on
+site names is allowed by the same label argument.
+
+Write a matching as a string of nine partners, numbering
+sites from zero in this code alone. A fixed point is an idle
+site. Enumerate all matchings by leaving the least available
+site free or matching it to any one of the others, then
+recursing on the remaining sites. This gives $2\,620$ matchings.
+Of these, $840$ and $750$ respectively have four gates and
+no repeats. With one initial pair the port of that pair used
+in the second layer can be the low port, or both ports can be
+used. Representatives are
+\[
+       U=\tr{210436587},\qquad V=\tr{230165487}.
+\]
+With two first pairs the eight representatives are given in
+Table~\ref{tab:cases}. For each displayed representative,
+apply all the permutations just described to its edges,
+forgetting their orientations. The resulting sets are
+disjoint and exhaust the respective lists of four-edge
+matchings. The check in \texttt{openings.py} also extends
+each of the original $2\,620$ rows and verifies closure of
+the tested words under every addition.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=-1mm,font=\scriptsize]
+\foreach \dx/\tag in {0/U,59/V}{
+ \begin{scope}[shift={(\dx,0)}]
+ \foreach \i in {1,...,9}{
+  \draw[lightwire] (0,4*\i)--(40,4*\i);
+  \node[anchor=east] at (-.5,4*\i) {\i};}
+ \sgate{blueink}{8}{4}{8}
+ \node[blueink] at (8,0) {First};
+ \node[ochre] at (26,0) {$\tag$};
+ \end{scope}}
+\sgate{ochre}{26}{4}{12}
+\sgate{ochre}{26}{16}{20}
+\sgate{ochre}{26}{24}{28}
+\sgate{ochre}{26}{32}{36}
+\sgate{ochre}{83}{4}{12}
+\sgate{ochre}{87}{8}{16}
+\sgate{ochre}{85}{20}{28}
+\sgate{ochre}{85}{32}{36}
+\end{tikzpicture}
+\caption{Two possible second layers after a single first
+comparison. Staggered gates of the same colour are simultaneous.
+Only a dot joins a wire to a gate.}
+\label{fig:open}
+\end{figure}
+
+\subsection{One first comparison and five free levels left}
+For $U$ we test both root operations. For $V$ one suffices.
+Indeed complement the bits at the cut and read the nine
+positions in order $4,3,2,1,7,6,5,9,8$. This exchanges
+the two test levels. The finite check verifies equality of
+the complete images under this map.
+
+\begin{proposition}\label{prop:sparse}
+Neither opening in Figure~\ref{fig:open} admits a median
+formula of depth five.
+\end{proposition}
+\begin{proof}
+Use the two-set calculation of Section~\ref{sec:free}, this
+time without any symmetry reduction of the formula operands.
+The respective sizes $(|L|,|H|)$
+following layer two are $(29,28)$ for $U$ and $(30,30)$
+for $V$. Form $\mathcal F_3$ by \eqref{eq:errors}. With an
+OR at the root exchange the roles of the two masks before
+the remaining calculation.
+\[
+\begin{array}{c|rrr|rrr}
+ &|\mathcal F_1|&|\mathcal F_2|&|\mathcal F_3|&
+ \text{AND}&\text{OR}&\text{least size}\\ \hline
+ U&71&1\,688&368\,263&6\,366&10\,007&11\\
+ V&71&1\,724&417\,650&7\,356&7\,356&12
+\end{array}
+\]
+The AND and OR columns count \emph{distinct} smaller
+candidates, including both \eqref{eq:meet} and \eqref{eq:join}.
+The final column gives the smallest candidate for each root.
+
+For completeness the following steps specify the full
+disjointness test implemented in \texttt{reuse.cpp}.
+Generate \eqref{eq:meet} using all pairs with both $B$ sets
+empty. Generate \eqref{eq:join} with both $|A|$ at most
+$\lfloor|L|/2\rfloor$. If the first argument has $|B|=j$ and
+the second has $|B|=k$, we need only consider $k\le j$
+and $k\le |H|-j$, by interchange and disjointness. The search
+groups second arguments by the first ten bits of $B$ and
+visits every group with these bits disjoint from the first
+argument. It then checks disjointness on the full masks.
+Keep all the resulting error sets of size at most
+$\lfloor|L|/2\rfloor$.
+
+For each such $E$, a disjoint mate from \eqref{eq:meet}
+exists exactly when two sets $A_u\cap E$ with $B_u$ empty
+are disjoint. A disjoint mate from \eqref{eq:join} exists
+exactly when two $B$ sets from $T_E$ are disjoint. In each
+test all pairs are allowed, including repeats. The calculation
+returns no disjoint pair in any row. Section~\ref{sec:checks}
+gives the independent test by upward closure.
+\end{proof}
+
+\subsection{Two first comparisons and three more matchings}
+We now allow two first gates but require five matching
+layers before the last two free levels. For each of the eight
+openings, consider every matching at layer three. At this
+stage four free levels give a necessary condition for any
+continuation. For a passing row restore the matching rule
+in layer four and repeat with three free levels. Continue
+similarly at layer five with two free levels.
+
+\begin{lemma}\label{lem:step}
+For a cut followed by $d\in\{2,3,4\}$ free levels the following
+test is exact. Generate $\mathcal F_{d-2}$. For an AND root,
+construct \eqref{eq:meet} and \eqref{eq:join} on that table
+in place of $\mathcal F_3$, keeping just the inclusion-minimal
+members of their union. Test whether two of them are disjoint,
+allowing repetition. Repeat with the two levels and masks
+exchanged for an OR root. Accept if either test succeeds.
+\end{lemma}
+\begin{proof}
+The argument giving \eqref{eq:meet} and \eqref{eq:join} works
+with any depths for the two preceding subformulas. Replacing
+a set by a subset preserves disjointness. Conversely each
+retained member is attained.
+\end{proof}
+
+On the two tested levels, two current signals may be ordered
+pointwise in either direction. A gate on such a pair acts as a
+fixed permutation there. Delete it and rename its outputs in
+the continuation. In searching for a lower bound one may
+therefore skip every row with at least one such gate, since
+the row with all these gates removed occurs in the same
+enumeration. The empty row is allowed. Call a row retained
+for testing \emph{active}.
+
+\begin{table}[ht]
+\centering\small
+\caption{The cases after two initial pairs. Each pair of columns
+counts active matchings and then those passing
+Lemma~\ref{lem:step}. Later rows are tried only on the
+survivors of the preceding step.}
+\label{tab:cases}
+\begin{tabular}{@{}c|rr|rr|rr@{}}
+\toprule
+ &\multicolumn{2}{c|}{Layer 3}&\multicolumn{2}{c|}{Layer 4}&
+ \multicolumn{2}{c}{Layer 5}\\
+Second row& Tried& Pass& Tried& Pass& Tried& Pass\\
+\midrule
+\tr{021436587}&1503&1&798&0&0&0\\
+\tr{034126587}&1484&3&1698&2&96&0\\
+\tr{045612387}&1506&0&0&0&0&0\\
+\tr{230146587}&1300&20&7712&16&704&0\\
+\tr{240513687}&1465&1&363&1&40&0\\
+\tr{321046587}&1484&0&0&0&0&0\\
+\tr{345012687}&1487&0&0&0&0&0\\
+\tr{456701238}&1491&0&0&0&0&0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}\label{prop:two}
+After a first matching with at most two gates, four more
+matchings and two free levels do not suffice to select the
+median on nine inputs.
+\end{proposition}
+\begin{proof}
+Table~\ref{tab:cases} records the calculation. The input to
+the row test is always the actual image of both levels
+under the chosen matchings. A failure with free reuse rules
+out every subsequent choice of matching layers. All $2\,620$
+rows are considered at each extension before deletion of
+inactive gates. Thus the final column proves the claim.
+
+There is also a short way to check the last step. Exactly
+$25$ three-layer schedules pass and $19$ four-layer schedules
+pass. For every one of the latter $19$, three of the nine
+signals are constant on the union of the two levels. Delete
+the constant signals. After a permutation of the remaining
+six sites, and in some cases duality, the image is precisely
+\eqref{eq:tiny} in nine cases. In the other ten cases just
+one more negative word, $bc$, is present.
+
+To check these assertions, start with each listed sequence
+of four matchings, apply it to all $252$ words of weights
+four and five, and retain the resulting distinct words.
+Try all $6!$ orders of the varying sites, with and without
+complementation, exchanging the levels when complementing.
+The file \texttt{examples.txt} gives a successful order
+for each sequence. In a fifth matching a comparison with
+a constant can only give a copy or a constant. Removal of
+constants therefore leaves a matching and two free levels
+on the table. Lemma~\ref{lem:tiny} rules this out.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=-1mm,font=\scriptsize]
+ \foreach \i in {1,...,9}{
+  \draw[lightwire] (0,4.7*\i)--(69,4.7*\i);
+  \node[anchor=east] at (-1,4.7*\i){\i};}
+ \foreach \x/\k in {7/1,22/2,40/3,58/4}
+   \node at (\x,0) {Layer \k};
+ \sgate{blueink}{7}{4.7}{9.4} % 1/1/2
+ \sgate{blueink}{7}{14.1}{18.8} % 1/3/4
+ \sgate{blueink}{20.5}{9.4}{18.8} % 2/2/4
+ \sgate{blueink}{20.5}{28.2}{32.9} % 2/6/7
+ \sgate{blueink}{20.5}{37.6}{42.3} % 2/8/9
+ \sgate{blueink}{23.5}{14.1}{23.5} % 2/3/5
+ \sgate{ochre}{37}{4.7}{23.5} % 3/1/5
+ \sgate{ochre}{37}{32.9}{37.6} % 3/7/8
+ \sgate{ochre}{40}{9.4}{28.2} % 3/2/6
+ \sgate{ochre}{43}{18.8}{42.3} % 3/4/9
+ \sgate{ochre}{55}{4.7}{14.1} % 4/1/3
+ \sgate{ochre}{55}{18.8}{28.2} % 4/4/6
+ \sgate{ochre}{58}{9.4}{32.9} % 4/2/7
+ \sgate{ochre}{61}{23.5}{37.6} % 4/5/8
+ \foreach \i/\c/\tone in {1/f/blueink,2/0/slate,3/d/blueink,4/a/ochre,5/b/ochre,6/e/blueink,7/c/blueink,8/1/slate,9/1/slate}{
+  \node[\tone] at (74,4.7*\i){$\c$};}
+ \node[blueink] at (98,11) {$u=(ab)\vee c\vee d$};
+ \node[blueink] at (98,23) {$v=(be)\vee a\vee f$};
+ \node[box] at (97,35) {$u\wedge v$};
+ \draw[route] (85,11)--(82,11)--(82,35)--(91,35) (97,26)--(97,31.6);
+\end{tikzpicture}
+\caption{Two comparisons at the start suffice if the last
+three levels are free. Juxtaposition denotes AND. The right
+side uses the labelling of Figure~\ref{fig:formula}. The
+constant bits shown concern only weights four and five.}
+\label{fig:witness}
+\end{figure}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:selection}]
+Proposition~\ref{prop:one} and the seven-layer selector settle
+the first assertion. For $2\le t\le4$ Proposition~\ref{prop:sparse}
+gives the lower bound. The matching layers of
+Figure~\ref{fig:witness} have codes
+\[
+ \tr{103245678},\quad \tr{034126587},\quad
+ \tr{452801763},\quad \tr{260573148}.
+\]
+The six inputs $(a,b,c,d,e,f)$ are on sites $(4,5,7,3,6,1)$.
+Their table also contains $bc$, on which \eqref{eq:formula}
+gives zero. The formula therefore computes the median.
+Testing all $512$ initial binary words gives the same result.
+
+\par\penalty-500
+For $5\le t\le7$ apply Proposition~\ref{prop:two}.
+The seven layers of the earlier selector \cite{prior} use
+three comparisons at the start. Here are the comparisons
+in order, each two-digit string denoting one gate.
+\[
+\begin{array}{c|llll}
+1&12&34&56&\\
+2&24&67&89&\\
+3&16&29&38&47\\
+4&13&25&49&68\\
+5&28&36&45&\\
+6&46&58&&\\
+7&56&&&
+\end{array}
+\]
+Wire five gives the median. Since free levels allow matchings,
+these witnesses prove all six upper bounds.
+\end{proof}
+
+
+\section{Medians of disjoint summaries}\label{sec:groups}
+
+We return to the question of carrying a median during a sort.
+For the proof of Theorem~\ref{thm:groups}, let the summaries
+be $f_1,\ldots,f_9$ and write $F$ for their median. Drop
+nonessential inputs from each group. Write $n_i$ for the
+remaining size of group $i$ and $s$ for the number of groups
+of size one. A monotone nonconstant function of one bit is
+that bit.
+
+\begin{lemma}\label{lem:cost}
+The number of possible ranks of $F$ is at least five.
+If $s\ge5$, the number is $n-8$.
+On eighteen inputs equality in the lower bound of five is
+possible only for nine pairs with all summaries minima or
+all summaries maxima.
+\end{lemma}
+\begin{proof}
+Write $u_i=\alpha(f_i)-1$ and $v_i=\beta(f_i)-1$.
+In group $i$ turn ones into zeroes one at a time until $f_i$
+first becomes zero. The zeroes then present and the ones
+present just before the change cost $n_i+1$ in all. Thus
+\[
+              u_i+v_i\le n_i-1,\qquad
+              \sum_i (u_i+v_i)\le n-9 .
+\]
+Let $e(u)$ be the sum of the five smallest entries of $u$.
+To force the median to zero it suffices to force any five
+summaries to zero. Conversely a zero answer requires at
+least five summaries to be zero. The groups are disjoint, so
+$\alpha(F)=5+e(u)$. Similarly $\beta(F)=5+e(v)$.
+Lemma~\ref{lem:width} gives
+\begin{equation}\label{eq:summarywidth}
+                   w(F)=n-8-e(u)-e(v)
+\end{equation}
+possible ranks. If $s\ge5$, both sums vanish.
+
+If one sum is positive, the four discarded entries of its
+vector are each at least one. Hence the two sums together
+are at most $n-13$. If neither is positive, $n-8\ge9$.
+This proves the lower bound.
+
+At width eighteen, equality requires a total excess of nine,
+with exactly four units discarded. Only one sum can be
+positive. Its vector has four largest entries equal to one,
+and the other vector must vanish. Consequently the first
+vector is all ones, and all nine $n_i$ equal two. The only
+nonconstant monotone functions of two essential bits are
+minimum and maximum. The vector specifies the same choice
+for all nine.
+\end{proof}
+
+\begin{lemma}\label{lem:symmetry}
+If the network carries $F$, a comparison in its first layer
+between essential inputs of two distinct groups must join
+two groups of size one.
+\end{lemma}
+\begin{proof}
+The median of the summaries depends on all nine groups.
+It cannot occur before the first layer. Swapping the two inputs
+of a first comparison leaves every subsequent wire unchanged.
+Suppose the inputs are $x$ and $y$ in groups $i$ and $j$.
+Fix the other seven summaries to have three ones. Then $F$
+equals $f_i\wedge f_j$. Fix them instead to have four ones.
+Now $F$ equals $f_i\vee f_j$. Both settings are possible
+independently of these two groups.
+
+It follows by addition that the integer $f_i+f_j$ is invariant
+under interchanging $x$ and $y$. Write $p,q$ for the remaining
+inputs in their respective groups and interchange a zero
+and a one. This gives
+\[
+          f_i(1,p)-f_i(0,p)=f_j(1,q)-f_j(0,q)
+                         \qquad\text{for every }p,q.
+\]
+Each side is constant since the two contexts can vary
+independently. Essentiality and monotonicity force the constant
+to be one. Thus $f_i=x$ and $f_j=y$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:groups}]
+Choose an essential input in each group. Fix the other inputs
+of that group so that its summary equals the chosen bit. This
+is possible by the definition of essentiality. Make the nine
+choices simultaneously and fix all unused inputs arbitrarily.
+If $F$ occurs at time $t$, Lemma~\ref{lem:erase} gives a
+median selector on nine inputs in $t$ layers. Hence $t\ge7$.
+
+For $s\ge5$ the signal has at least nine destinations, so
+four further layers are necessary. For $s\le4$ the first
+matching of the restricted computation has at most two gates
+by Lemma~\ref{lem:symmetry}. Indeed, a group contributes only
+one chosen bit. Retain that first layer even when it is empty.
+Theorem~\ref{thm:selection} implies $t\ge8$. There are at
+least five destinations, so three further layers are necessary.
+Both cases give eleven.
+
+On eighteen inputs the construction of Section~\ref{sec:paired}
+carries the median of nine pair minima after eight layers
+and finishes after eleven. The pairs are adjacent in the
+input order. Fix the last input to one and erase its wire.
+This gives eight pair minima and the single bit on wire $17$.
+The median is on wire nine at the same time in both cases.
+The two examples have $80$ and $75$ comparisons respectively.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=-1mm,font=\scriptsize]
+\node[anchor=west,blueink] at (0,1) {Singleton groups};
+\node[anchor=west,blueink] at (42,1) {Find the median};
+\node[anchor=west,blueink] at (82,1) {Finish the sort};
+\foreach \dy/\count/\k/\w in {8/{At most four}/8/5,21/{At least five}/7/9}{
+ \node[anchor=west] at (0,\dy+3) {\count};
+ \foreach \j in {1,...,11}{
+   \ifnum\j>\k
+     \fill[sand] (27+7*\j,\dy) rectangle (33+7*\j,\dy+6);
+     \node[ochre] at (30+7*\j,\dy+3) {\j};
+   \else
+     \fill[ice] (27+7*\j,\dy) rectangle (33+7*\j,\dy+6);
+     \node[blueink] at (30+7*\j,\dy+3) {\j};
+   \fi}
+ \draw[slate,line width=.5pt] (33.5+7*\k,\dy-1)--(33.5+7*\k,\dy+7);
+}
+\node[anchor=east,ochre] at (110,32) {At least nine destinations in the second case};
+\end{tikzpicture}
+\caption{The two time bounds on seventeen or eighteen wires.
+The first case leaves at least five destinations. A key can
+reach at most four destinations in two layers and eight in three.}
+\label{fig:cases}
+\end{figure}
+
+\newpage
+\subsection{Selecting a central rank}
+The first comparisons can also be stripped away from a
+single rank problem. The next result gives restrictions on
+the computation allowed \emph{after} the first few matchings.
+It extends the matching-only arguments of \cite{prior}.
+
+\begin{theorem}\label{thm:central}
+In a computation of eight levels the following tasks are
+impossible.
+\begin{enumerate}
+\item With three matching layers followed by five free levels,
+select rank nine on seventeen inputs, or rank nine or ten
+on eighteen inputs.
+\item With six matching layers followed by two free levels,
+select any one rank from seven through eleven on seventeen
+inputs, or seven through twelve on eighteen inputs.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+It suffices to prove the assertions at width seventeen.
+Fixing a maximum at width eighteen leaves the desired rank
+unchanged, and a minimum decreases it by one. Lemma~\ref{lem:erase}
+permits either choice.
+
+Complete the first matching on seventeen inputs. Choose one
+live port per pair by fixing its partner. A fixed zero leaves
+the maximum port live and a fixed one leaves the minimum
+port live. Keep also the one raw site. With $z$ fixed zeroes,
+the $r$th answer becomes rank $r-z$ on nine inputs whenever
+$1\le r-z\le9$. We choose $z=r-5$ to leave the median.
+
+For the first assertion $z=4$. In the union of the first two
+matchings, colour each component alternately live and fixed,
+with the raw site live. This works for paths and even cycles,
+including a double edge. Change the colours of the two sites of
+each first pair, one pair at a time along its component, leaving
+the raw site live. On its path proceed towards the raw site.
+Handle that path last. Only one component at a time is partially
+flipped. On a path there is at most one second edge between
+flipped and unflipped vertices. On a cycle there are at most
+two, and if two, at most one has two live ends. This follows
+because the second edges of that cycle form a matching covering
+equal numbers of live and fixed sites. A completed component
+without the raw site still has one live end per second edge.
+
+The number of live maximum ports goes from some $p$ to $8-p$
+in steps of one. It reaches four while at most one second
+comparison joins two live ports. Erase the first layer. What
+remains has two matchings with at most one first comparison,
+then five free levels. This contradicts
+Theorem~\ref{thm:selection}.
+
+For the second assertion choose $z$ of the eight maximum
+ports uniformly and take the minimum ports on the other
+$a=8-z$ pairs. Ignore repeated first edges. In the second
+layer let $u,v,w$ count comparisons of two minimum ports,
+two maximum ports and opposite types from different pairs.
+Let $b,c$ count the raw site's contacts with a minimum or a
+maximum. The expected number of comparisons with two live
+ends, multiplied by $56$, is
+\[
+       u a(a-1)+v z(z-1)+waz+7(ba+cz).
+\]
+For $z=2,\ldots,6$ the respective upper bounds are
+$150,140,140,140,150$. These follow by taking
+$(b,c)\in\{(0,0),(1,0),(0,1)\}$, $0\le u,v\le4$ and
+$w=\min(8-2u-b,8-2v-c)$, omitting negative $w$.
+All five bounds are less than $3\cdot56$. A choice with at
+most two surviving gates therefore exists. After erasing
+the first layer we have five matchings and two free levels,
+contrary to Proposition~\ref{prop:two}.
+\end{proof}
+
+\section{Deadlines for the ordered pair minima}\label{sec:paired}
+
+The time at which an order statistic appears in a local
+sorter might seem different from the time at which the
+wire can be released. The following observation identifies
+them after deletion of unused comparisons.
+
+\begin{lemma}\label{lem:stop}
+In an ascending sorter on $m$ wires, suppose a fixed wire
+after layer $t$ always holds the $i$th order statistic. Then
+it is wire $i$, and every later comparison on wire $i$ is
+inactive. Such comparisons can be deleted simultaneously
+for any number of these assertions.
+\end{lemma}
+\begin{proof}
+Sorted inputs show that the site is $i$. On inputs with
+$i-1$ or $i$ zeroes, join two words if they differ in just
+one bit. This graph is connected. At equal zero counts a
+swap of a zero and a one can be realized through the other
+level, and these swaps connect each level.
+
+On an edge the two computations at the cut are ordered
+coordinatewise, and their zero counts differ by one. The
+difference is already on wire $i$, so every other column
+is equal on the two words. Connectedness makes all other
+columns constant on this union. The two sorted inputs show
+that all columns left of $i$ are zero and all columns right
+of $i$ are one there.
+
+With at least $i$ zeroes the columns on the left stay zero
+by monotonicity. With at most $i-1$ zeroes the columns on
+the right stay one. Thus on every input all values to the
+left are at most the value on wire $i$, and all values to
+the right are at least that value. An ascending comparison
+preserves this property and cannot exchange on wire $i$.
+Induction gives inactivity at all later times. Deleting a
+comparison that never exchanges preserves all values, so
+all the deletions can be made together.
+\end{proof}
+
+\begin{lemma}\label{lem:deadlower}
+For any pairing of $2m$ inputs, a sorter of depth $d$
+carrying the $i$th pair minimum at time $t_i$ for every $i$
+satisfies $d\ge1+J(m)$.
+\end{lemma}
+\begin{proof}
+Call the prescribed pairing $M$. Complete the actual first
+matching on paper, adding edges only for the following
+colouring. Its union with $M$ is a collection of alternating
+even cycles. Choose one colour class $X$. Each prescribed
+pair and each actual first comparison has exactly one site
+in $X$.
+
+Fix all inputs outside $X$ high. The pair minima are now
+the $m$ unrestricted keys on $X$. The first layer makes no
+comparison between them and can be erased. By
+Lemma~\ref{lem:erase} the remaining layers give an ascending
+$m$-wire sorter. Each required signal is nonconstant under
+the restriction. Thus all $m$ ranks appear in this one sorter
+at their respective times $t_i-1$. Here $t_i\ge1$ since no
+single input is the specified function. By
+Lemma~\ref{lem:stop} the sorter can be chosen with
+$r_i\le t_i-1$ simultaneously.
+
+Return to the unrestricted distinct keys. The $i$th minimum
+can have any global rank from $i$ through $2i-1$. The
+partners of the $i-1$ preceding minima may be independently
+placed before or after the chosen value, and no other
+partner can precede it. So $d-t_i\ge\dc i$. We conclude
+\[
+            d\ge 1+\max_i(r_i+\dc i)\ge1+J(m).\qedhere
+\]
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=-1mm,font=\scriptsize]
+\foreach \i in {1,...,8}{
+ \node at (12*\i,0) {\i};
+ \draw[lightwire] (12*\i,3)--(12*\i,31);}
+\foreach \a/\b in {1/2,3/4,5/6,7/8}
+  \draw[blueink,line width=1pt] (12*\a,9)--(12*\b,9);
+\foreach \a/\b/\y in {2/5/19,3/8/22,4/7/25}
+ \draw[ochre,line width=.9pt] (12*\a,\y)--(12*\b,\y);
+\draw[ochre,dashed,line width=.85pt] (12,16)--(72,16);
+\foreach \i in {1,3,5,7}\fill[blueink] (12*\i,9) circle (1.1mm);
+\foreach \i in {2,4,6,8}\draw[blueink,fill=white,line width=.65pt] (12*\i,9) circle (1.1mm);
+\foreach \i/\y in {1/16,5/19,3/22,7/25}
+ \fill[ochre] (12*\i,\y) circle (1.1mm);
+\foreach \i/\y in {6/16,2/19,8/22,4/25}
+ \draw[ochre,fill=white,line width=.65pt] (12*\i,\y) circle (1.1mm);
+\foreach \i in {1,3,5,7}\node[blueink] at (12*\i,34) {$x_{\i}$};
+\foreach \i in {2,4,6,8}\node[slate] at (12*\i,34) {$1$};
+\end{tikzpicture}
+\caption{A prescribed pairing above and an actual first
+matching below. The dashed edge is added only for colouring.
+Keep the filled sites free. All four prescribed minima stay
+free while the entire first matching disappears.}
+\label{fig:free}
+\end{figure}
+
+\subsection{A merger with a separate deadline for each wire}
+Let $q=J(m)$ and choose $P$ attaining \eqref{eq:J}.
+We now give a sorter on $2m$ wires using adjacent pairs.
+After comparing them all, call the minima row $A$ and
+the maxima row $B$. The sites of the two rows are $2i-1$
+and $2i$. Use local times $1,\ldots,q$ after the first layer.
+Run $P$ on $A$ and the reflected sorter on $B$. A reflection
+replaces $(i,j)$ by $(m+1-j,m+1-i)$ and sorts by duality.
+
+For each power of two $h<m$, at local time $q-\log_2 h$
+compare
+\begin{equation}\label{eq:gates}
+        B_j\text{ with }A_{j+h},\qquad 1\le j\le m-h .
+\end{equation}
+Here names of row entries denote their physical positions.
+The smaller value goes to $B_j$. These gates are disjoint
+and meet only released wires. Indeed the last local use of
+$A_{j+h}$ by $P$ occurs by $q-\dc{(j+h)}<q-\log_2 h$.
+For $B_j$ use $m+1-j>h$ in the reflected bound.
+
+Consequently a merge comparison commutes with all later
+local comparisons. Moving all the merge comparisons after
+the local sorts, in their original order, changes no output.
+Just before the moved comparisons the two rows are sorted.
+On bits let $a,b$ be their zero counts. Since each initial
+minimum is at most its partner, $0\le b\le a\le m$.
+The following lemma explains the gap schedule.
+
+\begin{lemma}\label{lem:halve}
+If $0\le a-b\le2h$, the comparisons \eqref{eq:gates}
+preserve the two sorted rows and give a new difference of
+zero counts in $[0,h]$. If $a-b\le h$ no exchange occurs.
+\end{lemma}
+\begin{proof}
+An exchange occurs just for $b<j\le a-h$. If there are
+any exchanges, they move the last $a-b-h$ zeroes of $A$
+to the sites immediately after the first $b$ zeroes of $B$.
+The new counts are $b+h,a-h$. The new difference is
+$2h-(a-b)$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=-1mm,font=\scriptsize]
+ \foreach \dy/\ra/\rb/\lab in {0/6/1/{Start},13/5/2/{$h=4$},26/4/3/{$h=2$},39/4/3/{$h=1$}}{
+    \node[anchor=east] at (12,\dy+5.6) {\lab};
+    \foreach \i in {1,...,9}{
+       \ifnum\i>\ra\def\ta{1}\else\def\ta{0}\fi
+       \ifnum\i>\rb\def\tb{1}\else\def\tb{0}\fi
+       \ifnum\i>\ra\def\paint{white}\else\def\paint{ice}\fi
+       \draw[slate!50,fill=\paint,line width=.33pt] (8*\i+15,\dy+.7) rectangle (8*\i+23,\dy+5.7);
+       \node at (8*\i+19,\dy+3.2) {\ta};
+       \ifnum\i>\rb\def\paint{white}\else\def\paint{ice}\fi
+       \draw[slate!50,fill=\paint,line width=.33pt] (8*\i+15,\dy+5.7) rectangle (8*\i+23,\dy+10.7);
+       \node at (8*\i+19,\dy+8.2) {\tb};}
+    \node[anchor=east] at (22,\dy+3.2) {$A$};
+    \node[anchor=east] at (22,\dy+8.2) {$B$};
+    \node at (103,\dy+5.7) {$\ra-\rb$};}
+\end{tikzpicture}
+\caption{A merge on two rows of length nine. Zeroes are shaded.
+Read each column from $A$ to $B$ in the final diagram.
+The initial gap-eight layer, omitted here, makes no change.}
+\label{fig:halve}
+\end{figure}
+
+The largest power $h<m$ has $2h\ge m$. Apply
+Lemma~\ref{lem:halve} in descending powers through $h=1$.
+The final difference is zero or one, precisely what is needed
+for the interleaving to be sorted. For $m=1$ the initial pair
+already sorts the inputs. Each value $A_i$ occurs on wire
+$2i-1$ at absolute time $1+r_i(P)$, before the first merge
+gate at that site. This proves the upper bound of
+Theorem~\ref{thm:deadline}. Reversing positions and order
+exchanges minima with maxima and preserves depth.
+
+\subsection{The first ten deadline values}
+To lower-bound $J(m)$, one specified output suffices for
+each $m\le10$. If selecting rank $i$ needs $s$ layers,
+then $r_i(P)\ge s$, since the output does not change after
+its last use. Table~\ref{tab:times} gives the choices together
+with the actual release times of attaining sorters.
+
+\begin{table}[ht]
+\centering\small
+\caption{An output giving the lower bound and a matching
+release schedule. The last column lists $r_1,\ldots,r_m$.}
+\label{tab:times}
+\begin{tabular}{rrrrrl}
+\toprule
+$m$ & $i$ & $s$ & $\dc i$ & $J(m)$ & Last comparisons\\
+\midrule
+1&1&0&0&0&0\\
+2&2&1&1&2&1, 1\\
+3&3&2&2&4&3, 3, 2\\
+4&3&3&2&5&2, 3, 3, 2\\
+5&3&5&2&7&3, 4, 5, 5, 4\\
+6&5&4&3&7&3, 4, 5, 5, 4, 3\\
+7&5&6&3&9&3, 6, 6, 6, 6, 6, 6\\
+8&5&6&3&9&3, 6, 6, 6, 6, 6, 6, 3\\
+9&5&7&3&10&5, 6, 7, 7, 7, 7, 7, 7, 5\\
+10&5&7&3&10&4, 6, 7, 7, 7, 7, 7, 7, 6, 4\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the first three entries the largest key must depend on
+all inputs, and each layer can at most double the number
+available to a wire. For $m=4$ the third smallest is one
+exactly when at least two inputs are one. A depth-two
+formula reading all four must use four distinct leaves.
+With an AND root it fails on two ones confined to one
+branch. With an OR root both branches must be AND gates
+to reject single ones, so two ones on different branches
+cause failure.
+
+For $5\le m\le8$ use a maximum first matching and apply
+Lemma~\ref{lem:step} with $s-2$ free levels after that
+matching. This tests selection in $s-1$ layers. The four
+pairs $(|L|,|H|)$, now at weights $m-i,m-i+1$, are
+$(5,5),(3,6),(9,13),(16,19)$ respectively. All four tests
+fail, as checked by \texttt{layers.cpp}. For $m=9$ use
+Proposition~\ref{prop:one}. For $m=10$ first fix one input
+to a maximum, leaving rank five on nine variables.
+
+For the upper bounds we use the trivial sorters at $m=1,2$.
+Except at six the remaining gate lists are from
+\cite{sorters}, reflected at three and nine. At six one
+can take
+\[
+   (12,34,56),\quad(13,25,46),\quad(12,34,56),
+   \quad(23,45),\quad(34)
+\]
+in the two-digit convention above. Testing every binary input
+and reading the last use of each wire verifies all ten rows.
+This completes the proof of Theorem~\ref{thm:deadline}.
+
+For nine pairs the first comparison of the merger, between
+wires $2$ and $17$, occurs at absolute time eight. At that
+time the middle entries of the two local lists are still
+being sorted. Figure~\ref{fig:eighteen} gives the full network.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=-1mm,font=\scriptsize]
+\fill[ice!55] (0,0) rectangle (5.44,72);
+\node at (2.72,-3){1};
+\node at (13.59,-3){2};
+\fill[ice!55] (21.75,0) rectangle (38.06,72);
+\node at (29.9,-3){3};
+\node at (41.86,-3){4};
+\fill[ice!55] (45.67,0) rectangle (57.63,72);
+\node at (51.65,-3){5};
+\node at (63.61,-3){6};
+\fill[ice!55] (69.59,0) rectangle (77.2,72);
+\node at (73.4,-3){7};
+\node at (82.1,-3){8};
+\fill[ice!55] (86.99,0) rectangle (98.95,72);
+\node at (92.97,-3){9};
+\node at (102.76,-3){10};
+\fill[ice!55] (106.56,0) rectangle (112,72);
+\node at (109.28,-3){11};
+\foreach \i in {1,...,18}{
+ \draw[lightwire] (0,4*\i-2)--(112,4*\i-2);
+ \node[anchor=east] at (-1,4*\i-2){\i};}
+\draw[ochre,dashed,line width=.5pt] (86.99,0)--(86.99,72);
+\fill[sand,draw=ochre,line width=.6pt] (86.99,34) circle (1.35mm);
+\foreach \t/\a/\b/\pos in {%
+ 1/1/2/2.72,1/3/4/2.72,1/5/6/2.72,1/7/8/2.72,%
+ 1/9/10/2.72,1/11/12/2.72,1/13/14/2.72,1/15/16/2.72,%
+ 1/17/18/2.72,2/1/9/8.16,2/2/8/10.33,2/3/15/12.5,%
+ 2/4/16/14.68,2/6/12/16.85,2/7/13/19.03,2/10/18/8.16,%
+ 2/11/17/10.33,3/1/11/24.47,3/2/16/26.64,3/3/17/28.82,%
+ 3/5/7/30.99,3/6/10/33.17,3/8/18/30.99,3/9/13/35.34,%
+ 3/12/14/24.47,4/1/3/40.78,4/2/6/42.95,4/4/8/40.78,%
+ 4/7/9/42.95,4/10/12/40.78,4/11/15/42.95,4/13/17/40.78,%
+ 4/16/18/42.95,5/3/7/48.39,5/4/10/50.56,5/5/11/52.74,%
+ 5/8/14/48.39,5/9/15/54.91,5/12/16/50.56,6/1/5/60.35,%
+ 6/2/4/62.52,6/6/10/60.35,6/7/11/62.52,6/8/12/64.7,%
+ 6/9/13/66.87,6/14/18/60.35,6/15/17/62.52,7/3/5/72.31,%
+ 7/6/8/72.31,7/7/9/74.49,7/10/12/72.31,7/11/13/74.49,%
+ 7/14/16/72.31,8/2/17/79.92,8/4/6/82.1,8/5/7/84.27,%
+ 8/8/10/82.1,8/9/11/84.27,8/12/14/82.1,8/13/15/84.27,%
+ 9/2/9/89.71,9/4/11/91.88,9/6/13/94.06,9/8/15/96.23,%
+ 9/10/17/89.71,10/2/5/101.67,10/4/7/103.84,10/6/9/101.67,%
+ 10/8/11/103.84,10/10/13/101.67,10/12/15/103.84,10/14/17/101.67,%
+ 11/2/3/109.28,11/4/5/109.28,11/6/7/109.28,11/8/9/109.28,%
+ 11/10/11/109.28,11/12/13/109.28,11/14/15/109.28,11/16/17/109.28%
+}{
+ \def\tone{blueink}
+ \ifnum\t>1\ifodd\numexpr\a+\b\relax\def\tone{ochre}\fi\fi
+ \sgate{\tone}{\pos}{4*\a-2}{4*\b-2}}
+\end{tikzpicture}
+\caption{The paired sorter on eighteen wires from \cite{prior}.
+Numbers above the diagram are absolute times. The first
+layer forms the pairs. The long comparison at time eight
+and the last three layers perform the merge. The circle on
+the dashed line marks the median of the pair minima.
+Erasing wire eighteen and its five comparisons gives the
+seventeen-wire example.}
+\label{fig:eighteen}
+\end{figure}
+
+
+\newpage
+\section{When the merger is forced}\label{sec:rigidity}
+
+We examine the merger separately from the local sorts. For
+$1\le g\le m$ let $\mathcal D_g$ consist of the two sorted
+rows with zero counts satisfying
+\[
+                      0\le a-b\le g.
+\]
+Keep the interleaved wire order $A_1,B_1,A_2,B_2,\ldots,A_m,B_m$.
+A comparison is active if it exchanges two inputs on some
+word reached from this domain. Erasing all inactive
+comparisons preserves the computation on the domain.
+
+\begin{theorem}\label{thm:rigid}
+The minimum number of layers sorting $\mathcal D_g$ is
+$\dc g$. If $g=2^k$, the only active schedule of minimum depth
+uses \eqref{eq:gates} in order $h=g/2,g/4,\ldots,1$.
+Counting also inactive comparisons, the number of
+minimum-depth schedules on the labelled wires is
+\[
+                  \prod_{j=1}^{k} I(2^j),
+\]
+where $I(q)$ is the number of matchings of $q$ labelled sites.
+For $g=1$ the product is empty.
+\end{theorem}
+\begin{proof}
+The words in the domain are the zero ideals of the partial
+order consisting of the two chains with additional inequalities
+\[
+       A_i\le B_i,\qquad B_j\le A_{j+g}
+                  \quad\text{whenever the sites exist}.
+\]
+Indeed these are exactly the two inequalities on the counts.
+Thus the rank argument of Lemma~\ref{lem:width} applies to
+linear extensions of this order. In any finite partial order
+an element can follow just its strict predecessors, and
+can precede just its strict successors. Counting these gives
+the following earliest and latest positions.
+\begin{equation}\label{eq:ranks}
+\begin{array}{c|cc}
+       &\text{earliest}&\text{latest}\\ \hline
+ A_i & i+\max(0,i-g)&2i-1\\
+ B_j &2j& j+\min(m,j+g-1)
+\end{array}
+\end{equation}
+In particular $A_m$ attains $g$ ranks and requires at least
+$\dc g$ layers. For $g>1$, start \eqref{eq:gates} at the largest
+power of two strictly below $g$ and descend to one.
+Lemma~\ref{lem:halve} proves sufficiency. The domain at $g=1$
+is already sorted.
+
+Suppose now $g=2h$ is a power of two. There are only
+$\log_2 h$ layers after the first. Each site $A_i$ with $i>h$
+and each $B_j$ with $j\le m-h$ has more than $h$ possible ranks.
+It therefore needs an active first comparison. Every active
+first comparison joins $B_j$ to $A_i$ with $j<i$. No other
+inversion is possible.
+
+Consider the smaller output of such a gate. Its earliest
+possible rank is
+\[
+                     \min(2j,\,i+\max(0,i-g)).
+\]
+To see the latest one, place $A_1,\ldots,A_{i-1}$ and
+$B_1,\ldots,B_{j-1}$ before both of its inputs. This set is
+an ideal, since activity implies $i-j<g$. It is the union
+of their strict predecessor sets. Any other element is one
+of the two inputs or follows at least one of them. Thus the
+latest rank of the minimum is $i+j-1$. Its rank interval must
+have at most $h$ members. Using the two expressions for the
+earliest possible rank gives
+\[
+              i-j\le h,\qquad j-\max(0,i-g)\le h.
+\]
+The second inequality implies $j\le m-h$, since $m\ge2h$
+and $g=2h$. Reflection with complementation gives $i>h$.
+
+Thus the active comparisons match precisely the sets
+$\{B_1,\ldots,B_{m-h}\}$ and $\{A_{h+1},\ldots,A_m\}$.
+Their average offset $i-j$ is $h$ and none exceeds $h$.
+Every offset equals $h$, forcing the first row.
+
+The image after it is exactly $\mathcal D_h$. Inclusion
+follows from Lemma~\ref{lem:halve} and each word of
+$\mathcal D_h$ is fixed. This proves uniqueness by induction.
+The remaining $2h$ sites of the first layer form one chain
+in the interleaved order, since $A_h\le B_{m-h+1}$.
+They may carry any matching, all of whose comparisons
+are inactive. Induction therefore multiplies the counts by
+$I(2h)$ at this step.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=-1mm,font=\scriptsize]
+\foreach \dx/\h in {0/4,40/2,80/1}{
+ \begin{scope}[shift={(\dx,0)}]
+ \node at (14,-4) {Offset $\h$};
+ \foreach \i in {1,...,8}{
+   \node[anchor=east] at (2,4*\i-2) {$B_{\i}$};
+   \node[anchor=west] at (26,4*\i-2) {$A_{\i}$};
+   \fill[slate!50] (3,4*\i-2) circle (.45mm) (25,4*\i-2) circle (.45mm);
+   \ifnum\numexpr\i+\h\relax<9
+     \draw[blueink,line width=.7pt] (3,4*\i-2)--(25,4*\i+4*\h-2);
+     \fill[blueink] (3,4*\i-2) circle (.68mm) (25,4*\i+4*\h-2) circle (.68mm);
+   \fi}
+ \end{scope}}
+\end{tikzpicture}
+\caption{The forced active matchings when $m=g=8$.
+Each panel lists the $B$ and $A$ sites separately to show
+the offset. The physical wire order is still interleaved.
+There are $4+6+7=17$ active comparisons.}
+\label{fig:rigid}
+\end{figure}
+
+For instance $I(0)=I(1)=1$ and
+$I(q)=I(q-1)+(q-1)I(q-2)$ by the choice at the first site.
+At $g=8$ the product is $2\cdot10\cdot764=15\,280$.
+Uniqueness here concerns active gates at the stated depth.
+It gives no size bound at arbitrary depths.
+
+\newpage
+\section{Reproducing the finite arguments}\label{sec:checks}
+
+The \href{https://github.com/nazeeh111/open-mathematics/blob/9cde496d125c470cbfafd0cd9f5ad4299cbf52a3/problems/42-ten-layers/deadlines-replay.zip}{offline archive}
+at revision \texttt{9cde496d} contains the programs, the
+finite records, the example networks and a short guide.
+Extract the archive in a fresh directory and run
+\begin{center}
+\texttt{python3 -B deadlines/replay.py}
+\end{center}
+from its root. Use Python~3.10 or later and a C++17
+compiler with the bit operations of GCC or Clang. No solver
+or network connection is needed. Omit the optional
+\texttt{--state} argument for a fresh check. With that
+argument the program compares the input fingerprints and job
+sequence, repeats the last completed job and trusts the
+earlier jobs.
+
+\subsection{One matching}
+The first program, \texttt{expression.cpp}, reads wire one
+as the least significant bit. It lists the words of each
+level in decreasing order of $\sum_{i=1}^9 2^{i-1}x_i$.
+The first word receives bit zero of the mask, the next
+bit one and so on. A mask of $35$ bits fits in one unsigned
+64-bit word. The operations in \eqref{eq:errors} are set
+intersection and union on these masks. Permuting the four
+input pairs induces a permutation of the words on each level.
+
+The second program, \texttt{sumcheck.cpp}, builds the two
+levels recursively, inserting each pair with zero, one or
+two ones. It uses the positions of ones on both levels and
+takes an OR root. It does not use permutations of the initial
+pairs to reduce the search. In finding a child rejecting all low words that
+covers at least half of the positive level, it groups the
+operands by bits of the negative truth set and checks the
+full sets for every surviving pair. An OR child
+rejecting all low words can cover at most $14$ positive words.
+Both children must reject all low words. Once the larger child is chosen, the
+other must cover at least $16$ words, so both must use AND.
+The program tests all residual choices by intersecting
+sets of errors. It translates its records by complementation
+and reversal of each initial pair. The Python driver expands
+the $26$ orbits independently and checks the $362$ labelled
+sets and all their residual minima.
+
+\subsection{Two matching layers}
+The alternative to the smaller-candidate test is
+\texttt{closure.cpp}. For an AND root let
+$\mathcal U$ be the collection of subsets of $L$ containing a
+member of $\mathcal E$. A solution exists precisely when
+$\mathcal U$ contains both $E$ and $L\setminus E$ for some
+$E$. Indeed two disjoint members of $\mathcal E$ extend to
+complementary sets, and conversely two sets contained in
+complementary sets are disjoint. A superset of a member
+of $\mathcal E$ need not itself be the error set of a
+formula.
+
+The program generates the truth sets anew. For equal positive
+parts it keeps the inclusion-minimal negative parts. This is
+safe because shrinking $A$ while retaining $B$ can only shrink
+either error set in \eqref{eq:meet}--\eqref{eq:join}. It
+can omit unions with a member already correct on $H$, since
+that member alone suffices to generate all these supersets.
+Start by marking the remaining sets from the two equations.
+For each bit in turn, also mark the sets obtained by adding
+that bit to any marked set. Induction on the processed bits
+gives exactly the upward closure. Check complementary pairs
+directly, with the following counts.
+\[
+\begin{array}{c|c|rr}
+ \text{opening}&\text{root}&\text{initial marks}&|\mathcal U|\\ \hline
+ U&\text{AND}&8\,590\,322&36\,590\,157\\
+ U&\text{OR}&5\,888\,538&20\,018\,504\\
+ V&\text{AND}&9\,772\,572&46\,497\,613\\
+ V&\text{OR}&9\,772\,572&46\,497\,613
+\end{array}
+\]
+The OR rows interchange the two tests. The largest marking
+array has $2^{30}$ bits. The closure test finds no
+complementary pair. As a positive control,
+\texttt{reuse.cpp} also returns a depth-five formula after
+the first two layers in Figure~\ref{fig:witness}. A separate
+interpreter checks the formula on all $512$ inputs.
+
+\subsection{Restoring the matching rule}
+The two programs for Table~\ref{tab:cases} agree on each
+passing extension and on the root operations it allows.
+The first, \texttt{layers.cpp}, keeps an evolving list of
+minimal error sets. It may stop when a disjoint pair is seen.
+The second, \texttt{stages.cpp}, generates involutions by
+adding each new site as a fixed point or pairing it with any
+earlier fixed point. It simulates each new row on each current
+word, removes repeated words and tests unions of maximal
+accepted sets. Both checks use the same mathematical reductions
+and two-layer representatives. The file \texttt{cuts.txt} allows the final
+nineteen histories to be tested separately on the eleven words.
+
+For the small table, \texttt{openings.py} gives a further
+direct check. Six variables yield $6+2\binom62=36$ formulas
+at height at most one after removal of identical arguments
+and ordering the two children. The next count is
+$36+2\binom{36}2=1\,296$. None suffices. Testing both
+operations on all $\binom{1296}2$ unordered distinct pairs
+gives exactly one formula. The same program verifies the
+coordinate maps and tests the four-layer opening with
+\eqref{eq:formula} directly.
+
+\subsection{Constructive checks and scope}
+The program \texttt{witnesses.py} constructs each schedule of
+Table~\ref{tab:times}, tests disjointness and evaluates all
+$2^{2m}$ binary inputs. It independently forms the ordered
+list of pair minima by insertion. At every claimed release time
+it compares the signal on the specified wire with this list.
+At $m=9$ it also compares all gates with the earlier construction
+\cite{prior}. For separate scalar checks from the root, run
+\begin{center}
+\begin{tabular}{l}
+\texttt{python3 -B check.py 17 11 deadlines/seventeen.txt}\\
+\texttt{python3 -B check.py 18 11 networks/pairwise18.txt}
+\end{tabular}
+\end{center}
+
+A ten-layer sorter on eighteen inputs, if it exists, avoids
+every intermediate median covered by Theorem~\ref{thm:groups}.
+A network need not use such a median. The proofs therefore
+leave \eqref{eq:open} unresolved.
+
+\section*{Acknowledgments}
+The selection and sorting examples use Bert Dobbelaere's
+public tables. The paired construction
+builds on the work of Ian Parberry. The author used AI
+assistance to develop and check the arguments, programs,
+figures and manuscript.
+
+\begin{thebibliography}{10}
+
+\bibitem{prior}
+N.~Abdul-Hadi, \emph{Two-layer filters and endpoint projections
+in the search for shallow sorting networks}, manuscript, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/f38b6f9518d238fa280ec1c8575ef08add473d28/problems/42-ten-layers/paper.pdf}{Text}.
+
+\bibitem{bb}
+S.~W. Al-Haj Baddar and K.~E. Batcher,
+\emph{An 11-step sorting network for 18 elements},
+Parallel Process. Lett. \textbf{19} (2009), 97--103.
+\href{https://doi.org/10.1142/S0129626409000092}{doi:10.1142/S0129626409000092}.
+
+\bibitem{selectors}
+B.~Dobbelaere, \emph{List of median selection networks}.
+\href{https://bertdobbelaere.github.io/median_networks.html\#N9L19D7}{Nine-input entry},
+accessed 29 December 2026.
+
+\bibitem{sorters}
+B.~Dobbelaere, \emph{Smallest and fastest sorting networks for
+a given number of inputs}.
+\href{https://bertdobbelaere.github.io/sorting_networks.html\#N9L25D7}{Nine-input entry},
+\href{https://bertdobbelaere.github.io/sorting_networks.html\#N18L78D11}{eighteen-input entry},
+accessed 29 December 2026.
+
+\bibitem{em}
+T.~Ehlers and M.~M\"uller, \emph{New bounds on optimal sorting
+networks}, Evolving Computability, Lecture Notes in Comput.
+Sci. \textbf{9136}, Springer, 2015,
+\href{https://doi.org/10.1007/978-3-319-20028-6_17}{167--176}.
+\href{https://arxiv.org/abs/1501.06946}{arXiv:1501.06946}.
+
+\bibitem{kah}
+N.~Kahale, T.~Leighton, Y.~Ma, C.~G. Plaxton, T.~Suel and
+E.~Szemer\'edi, \emph{Lower bounds for sorting networks},
+Proc. 27th Annual ACM Symposium on Theory of Computing,
+ACM, 1995, 437--446.
+\href{https://research.engineering.nyu.edu/~suel/papers/size.pdf}{Author's copy}.
+
+\bibitem{knuth}
+D.~E. Knuth, \emph{The Art of Computer Programming, Vol.~3,
+Sorting and Searching}, second edition, Addison-Wesley, 1998,
+Section~5.3.4.
+
+\bibitem{leaps}
+D.~Munro, \emph{Fastest sorting network $D(18)$}, Leaps in Bounds.
+\href{https://leapsinbounds.org/constants/sorting-network-depth-18/}{Record},
+accessed 29 December 2026.
+
+\bibitem{oliveira}
+M.~V.~S. Oliveira, \emph{A three-comparator step for selection
+networks and the optimality of the median networks on 10, 11
+and 12 inputs}, 2026.
+\href{https://arxiv.org/abs/2612.27521}{arXiv:2612.27521}.
+
+\bibitem{pairwise}
+I.~Parberry, \emph{The pairwise sorting network},
+Parallel Process. Lett. \textbf{2} (1992), 205--211.
+\href{https://doi.org/10.1142/S0129626492000337}{doi:10.1142/S0129626492000337}.
+\href{https://ianparberry.com/pubs/pairwise.pdf}{Author's copy}.
+
+\end{thebibliography}
+\end{document}

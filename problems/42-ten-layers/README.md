@@ -26,6 +26,8 @@ The classification of the first two layers leaves [411 representatives](prefixes
 
 [A minimum set of two-layer endings for sorting networks](endings/paper.pdf) · [LaTeX source](endings/paper.tex) · [Source bundle](endings/endings-arxiv.zip) · [Illustrated guide](endings/) · [Offline checks](endings-replay.zip)
 
+[Median selection and output deadlines in sorting networks](deadlines/paper.pdf) · [LaTeX source](deadlines/paper.tex) · [Source bundle](deadlines/deadlines-arxiv.zip) · [Illustrated guide](deadlines/) · [Offline checks](deadlines-replay.zip)
+
 ## Reproduce the bounds
 
 From this directory run the following commands with Python 3.10 or later.
@@ -230,6 +232,23 @@ With a pair passing both tests placed at the endpoints, any 16 passing tests all
 A column is good if it never changes from zero to one between two inputs with increasing numbers of zeroes. Join two wires if their minimum and maximum columns are both good. A good wire may stay idle. A two-layer completion exists exactly when a single matching of these edges covers every wire that is not good. At even width the edge and idle choices are precisely the intersection of the corresponding choices under individual extreme pins, with wire labels tracked.
 
 [Independent successes can fail to agree](pinpair.py) at every even width from six on. The [18-wire example](networks/pinpairs18.txt) has 27 initial layers followed by three repair layers. Its 25 cut words have no common two-layer repair. Each of 36 separate restrictions permits one. This example leaves the eight-layer opening question undecided.
+
+## When a median rules out ten layers
+
+Pair the eighteen inputs and take the smaller member of each pair. The median of the nine smaller members can finish anywhere from position 5 through position 9. Even after it is known, a sorter needs three more layers to reach all five positions. The [paper](deadlines/paper.pdf) shows why computing this median takes at least eight layers, even if the network starts with a different matching. The [attaining example](networks/pairwise18.txt) carries it on wire 9 after eight layers and sorts in eleven.
+
+More generally, select nine disjoint groups and a nonconstant monotone function of each group. On seventeen or eighteen wires a ten-layer sorter cannot carry their median on any fixed wire at any fixed time. This argument leaves all 411 opening representatives with unclassified continuations.
+
+![Why two bits cannot supply four simultaneous comparisons](deadlines/signals.svg)
+
+In the [six-bit example](deadlines/#why-one-more-comparison-layer-matters), each large dot means one. A formula can use both a and b twice. A comparison layer cannot give either of them two different partners. The same eleven tests occur in every one of the nineteen remaining cases in the proof about nine-input selection.
+
+Run the [complete check](deadlines-replay.zip) from its extracted root or from this problem directory. The second command runs a short check of the examples and the opening reductions.
+
+~~~sh
+python3 -B deadlines/replay.py
+python3 -B deadlines/replay.py --mode examples
+~~~
 
 ## Construction from two half sorters
 
