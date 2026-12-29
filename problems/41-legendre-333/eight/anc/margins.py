@@ -39,6 +39,9 @@ def prescribed_codes():
             fixed=[u for u in range(1,37)
                    if all((w-row[j*u%37])%3==0 for j,w in enumerate(row))]
             assert fixed==[1,36]
+        # Even across the two words no two orbits of powers agree.
+        assert all(any((w-cb[j*u%37])%3 for j,w in enumerate(ca))
+                   for u in range(1,37))
         assert lower==min(dist(a,b,1)) and agree==min(dist(a,b,-1))
         yield i,p,m,lower,agree
 

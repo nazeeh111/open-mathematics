@@ -54,3 +54,60 @@ lag, distinguishes all fourteen classes under signed affine maps
 of the half-difference and checks the stabilizers of the lag values
 modulo three. It computes the two distance intervals in the paper.
 This short check alone does not establish completeness of the list.
+
+## Reflection modulo three
+
+Suppose an actual sign pair differs at eight positions. At length
+111 compare the first word's autocorrelation at shifts with residues
+`(1,j)` and `(1,-j)` modulo 3 and 37. It cannot agree modulo three
+for all 37 comparisons. The same holds for the other word.
+
+Use a C++17 compiler and Python with assertions enabled. Set `CXX`
+to select another compiler. These commands rerun the first margin
+or all fourteen, respectively.
+
+```sh
+python3 -B reflection.py
+python3 -B reflection.py --full --cache ../reflection-cache --workers 2
+```
+
+To replay just a range, use for instance `--parts 2 3 4`. Start with
+an empty cache, then reuse it to resume. The two programs generate
+the sparse arrays in different orders. The first solves for a
+difference of two rows by symbolic correlation formulas. The
+second uses ordinary cyclic lags with the positions numbered 0
+through 110, and takes finite differences to build the equations.
+They choose different coordinates, different elimination methods
+and different ways of counting the energy.
+
+Each row of `reflection.json` reports the following counts in order.
+
+| Count | Total |
+|---|---:|
+| Sparse arrays with a compatible row profile | 8,678 |
+| Combinations with row totals | 17,356 |
+| Rejected at an individual column | 1,821 |
+| Inconsistent systems after the column test | 0 |
+| Assignments to free residues | 19,408,082,968 |
+| Residue arrays of correct energy | 5,723,917 |
+| Integer arrays of correct energy and row totals | 968,873 |
+| Arrays passing all lag equations | 0 |
+
+A count of zero in a table does not by itself certify an exclusion.
+The source is included to reproduce every range.
+
+## Rational powers at order nine
+
+```sh
+python3 -B ninth.py
+```
+
+This independent calculation starts by assuming that the squared
+Fourier magnitude at a primitive ninth root is rational. It lists
+all 144 ordered pairs of length-nine margins meeting the lag and
+distance tests. Sorting the three sums of the half-difference and
+moving its unique zero to position 7 leaves eight displayed forms.
+They yield 10,560 placements of the eight signed disagreements
+above the fourteen margins and 184 different length-111 projections.
+These are possibilities for further tests. The 325 common signs
+are still unknown.
