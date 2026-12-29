@@ -1,5 +1,9 @@
 # Restrictions in dimension fifteen over F₅
 
+**Where the reduction leads.** [Theorem 2.1](../graded.pdf#page=3) proves the extra-form statement in all ranks, including 11 and 12. The [Lean proof over the five-element field](../complete/ListTheorem.lean) makes no assumption about smaller dimensions. [Wang and Yang’s Corollary 10](https://hexagonmath.org/pdf/2612.08926v2#page=12) gives the unrestricted result for matrices. The earlier reduction below explains why those particular ranks arose.
+
+**Why the table fails.** Split fifteen columns into two groups according to weight. At most 56 pairs can cross, yet one set of weights in the saved table gives more than 85. The [short proof and exact replay](pair-cuts.md) also give a second contradiction on the other side of the table. [Try every group size](https://nazeeh111.github.io/research/nowhere-zero/#fifteen).
+
 **The [distance-eight proof](../small-covers/distance.md) now excludes order-fifteen failures.** This page gives the reduction used in that proof. Assume for contradiction there is an order-fifteen counterexample. The [dimension-fourteen theorem](../dimension14/README.md) makes it least-dimensional. The labelled evaluation code C is the graph of A and the dual D is the code of dependencies between labels. The counts below concern inclusion-minimal dependent sets of labels, called circuits.
 
 ## Five-element circuits

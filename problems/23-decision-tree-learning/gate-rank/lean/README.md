@@ -12,7 +12,7 @@ The first step is optional with a matching populated dependency cache. The recor
 
 [Replay.lean](Replay.lean) reads the built project modules from the import root. It loads the external imports with zero trust level and replays the safe project declarations in dependency order. It rejects duplicates, preloaded project modules, missing expected names, new project axioms and unapproved transitive axioms. Runtime helpers marked unsafe or partial are excluded. A control removes `Quot.sound` from the allowlist and requires an axiom rejection.
 
-**Recorded check.** 487 named public statements among 1,929 safe declarations from 81 modules, including the root. There were 1,250 excluded unsafe or partial compiler declarations. All 118 consumer changes and the altered axiom list were rejected. The transitive axiom set was `Classical.choice`, `propext` and `Quot.sound`. No proof placeholders, native evaluation axioms or new axioms are used.
+**Recorded check.** 520 named public statements among 1,993 safe declarations from 88 modules, including the root. There were 1,257 excluded unsafe or partial compiler declarations. All 138 consumer changes and the altered axiom list were rejected. The transitive axiom set was `Classical.choice`, `propext` and `Quot.sound`. No proof placeholders, native evaluation axioms or new axioms are used.
 
 ## Scope of the formal results
 
@@ -121,6 +121,19 @@ Six modules add 25 named results for the [dependence paper](../matroid.pdf).
 * [MatroidFee](Monotone/MatroidFee.lean) and [LocalControl](Monotone/LocalControl.lean) prove the integer estimates that combine the bounds, including omitted controls and one dominant child. They take the relevant inequalities as assumptions. They do not construct the learner.
 
 The oracle and module searches, the choice of uncharged and charged steps in the prediction argument, and the complete running-time and correctness theorems remain written proofs. The Lean declarations, Python experiments and independent reading cover different parts of the argument.
+
+## Switching between matroid tests
+
+The [paper](../orientations.pdf) has 33 additional public statements in seven modules. The statements about costs assume explicitly the structural or numerical premises their proofs use.
+
+| Modules | What Lean checks |
+| --- | --- |
+| [Opposite](Monotone/Opposite.lean) and [MiddleSwap](Monotone/MiddleSwap.lean) | How opposite pins meet a control, the two center restrictions, the two shifts of a middle cutoff, complementarity consequences and the odd order. |
+| [CoreTypes](Monotone/CoreTypes.lean) and [Punctured](Monotone/Punctured.lean) | Parallel partners under specified deletion and contraction conditions, agreement around six cross slices, the count of switches, exchange with one missing base and the rim family. |
+| [GridSwitch](Monotone/GridSwitch.lean) and [ControlCharge](Monotone/ControlCharge.lean) | The board's monotonicity and price comparison, history counts given the branching recurrence, omitted controls and the fallback width calculation. |
+| [StateCut](Monotone/StateCut.lean) | The risk in a state with one prediction, the conditional second moment, the repeated-witness estimate given a variance budget, and the cut and final error arithmetic. |
+
+The identification of the two large minimal forms, the entropy and graph arguments, and end-to-end correctness of the search and compilation remain mathematical proofs. The Python and C++17 programs have separate executable checks.
 
 ## Explicit assumptions at the interfaces
 

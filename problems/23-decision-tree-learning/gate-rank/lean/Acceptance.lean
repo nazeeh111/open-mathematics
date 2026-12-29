@@ -821,6 +821,129 @@ theorem exceptionalControl {a t c b u w : ℕ} (cap : c ≤ a*2) (toll : t ≤ 2
     2^(b+(t+c)+6*(32+2*a)) ≤ w^(32+2*a) :=
   @MatroidFee.dominant a t c b u w cap toll child gain
 
+theorem earlyIntersection [DecidableEq I] {f : Finset I → Prop}
+    {J U W a b p : Finset I} {L R : Finset I → Prop}
+    (sub : W ⊆ U) (outside : Disjoint p U)
+    (left : Disjoint a W) (right : Disjoint b W)
+    (split : ∀ i ∈ U, i ∉ W → (i ∈ a ↔ i ∉ b))
+    (lo : ∀ X ⊆ W, f (p ∪ a ∪ X) ↔ L X)
+    (hi : ∀ X ⊆ W, f (p ∪ b ∪ X) ↔ R X)
+    (meets : ¬ Disjoint J U) (avoid : ¬ Orient.Both f J W L R) :
+    ¬ Disjoint J W :=
+  Orient.hit sub outside left right split lo hi meets avoid
+
+theorem lowerCenter [DecidableEq I] {i : I} {Y V X : Finset I}
+    (off : i ∉ Y) (inc : V ⊆ Y) (rest : (Y \ V).Nonempty) (word : X ⊆ insert i V) :
+    Orient.center i Y X ↔ i ∈ X ∧ (V ∩ X).Nonempty :=
+  Orient.lowRim off inc rest word
+
+theorem upperCenter [DecidableEq I] {i : I} {Y V X : Finset I}
+    (off : i ∉ Y) (inc : V ⊆ Y) (rest : (Y \ V).Nonempty) :
+    Orient.center i Y ((Y \ V) ∪ X) ↔ i ∈ X ∨ V ⊆ X :=
+  Orient.highRim off inc rest
+
+theorem firstLayer [DecidableEq I] {A B P S X : Finset I} {r t : ℕ}
+    (dec : A = P ∪ S) (ps : Disjoint P S) (px : Disjoint P X)
+    (off : Disjoint P B) (ne : P.Nonempty) (rank : r = P.card + t) :
+    Orient.changed r A B (P ∪ X) ↔ t ≤ X.card ∧ X ≠ S :=
+  Orient.missing dec ps px off ne rank
+
+theorem secondLayer [DecidableEq I] {A B P S X : Finset I} {r t : ℕ}
+    (dec : B = P ∪ S) (ps : Disjoint P S) (px : Disjoint P X)
+    (off : Disjoint P A) (ne : P.Nonempty) (rank : r = P.card + (t+1)) :
+    Orient.changed r A B (P ∪ X) ↔ t+1 ≤ X.card ∨ X = S :=
+  Orient.extra dec ps px off ne rank
+
+theorem oddOrder [DecidableEq I] {E A B : Finset I} {r : ℕ} (a : A ⊆ E) (b : B ⊆ E)
+    (apart : ∀ i ∈ E, i ∈ A ↔ i ∉ B) (na : A.card = r) (nb : B.card + 1 = r) :
+    E.card + 1 = 2*r :=
+  Orient.order a b apart na nb
+
+theorem parallelWitness (B : Finset I → Prop) (E : Finset I) (r : ℕ) (i : I)
+    (gap : ∃ A ⊆ E, A.card = r ∧ ¬ B A)
+    (del : ∀ A ⊆ E, A.card = r → i ∉ A → B A)
+    (con : ∀ A ⊆ E, A.card = r → i ∈ A →
+       (∀ j ∈ A, j ≠ i → Orient.Together B i j) → B A) :
+    ∃ j ∈ E, j ≠ i ∧ ¬ Orient.Together B i j :=
+  Orient.partner B E r i gap del con
+
+theorem threeSwitches [DecidableEq I] (E T U A B : Finset I) (large : 7 ≤ E.card)
+    (cover : E ⊆ (T ∪ U) ∪ (A ∪ B)) (t : T.card ≤ 2) (u : U.card ≤ 2)
+    (align : 2 ≤ T.card ∨ 2 ≤ U.card →
+      ∀ a ∈ A, ∀ b ∈ B, ∀ x ∈ A ∪ B, x ≠ a → x ≠ b → False) :
+    3 ≤ A.card ∨ 3 ≤ B.card :=
+  Orient.sameType E T U A B large cover t u align
+
+theorem missingBase [DecidableEq I] (B : Finset I) :
+    Augment.Exchange (Orient.punctured B) :=
+  Orient.puncturedExchange B
+
+theorem rimWithLoop [DecidableEq I] (Y : Finset I) :
+    Augment.Exchange (Orient.rimInd Y) :=
+  Orient.rimExchange Y
+
+theorem positionCount {N : ℕ → ℕ} (root : N 0 ≤ 1)
+    (branch : ∀ p, N (p+1) ≤ 6*N p + 6*Orient.tailCount N p) (p : ℕ) :
+    N p ≤ 8^p ∧ 6*Orient.tailCount N p ≤ 8^p :=
+  Orient.histories root branch p
+
+theorem costAtFirstSuccess [DecidableEq I] (J K S X : Finset I)
+    (price q h : I → ℕ) (b cost top : ℕ) (part : K ⊆ J) (survive : S \ J ⊆ X)
+    (remaining : Disjoint S K) (base : 1 ≤ b)
+    (paid : cost ≤ b * ∑ i ∈ K, price i)
+    (cap : ∀ i, h i ≤ price i) (prior : ∀ i, h i ≤ b * q i)
+    (budget : (∑ i ∈ X, q i) ≤ top) :
+    cost + (∑ i ∈ S, h i) ≤ b * ((∑ i ∈ J, price i) + top) :=
+  Orient.early J K S X price q h b cost top part survive remaining base paid cap prior budget
+
+theorem allSlots {n a l : ℕ} (big : n ≤ a*(1+l)) (log : 1 ≤ l) :
+    n ≤ 9*(32+2*a)*l :=
+  @Orient.room n a l big log
+
+theorem gridOrder {x y : I × I → Prop} {a b : Bool}
+    (inc : ∀ u, x u → y u) (le : a ≤ b) :
+    GridSwitch.test a x → GridSwitch.test b y :=
+  GridSwitch.increasing inc le
+
+theorem gridPrice [Fintype I] [DecidableEq I] (J : Finset (I × I))
+    (no : GridSwitch.Clean (univ \ J)) :
+    Fintype.card I ^ 2 ≤ J.card + Fintype.card I :=
+  GridSwitch.price J no
+
+theorem sameState (s : Finset I) (w p : I → ℚ)
+    (weight : ∀ i ∈ s, 0 ≤ w i) :
+    (∑ i ∈ s, w i * (p i - (p i)^2)) ≤
+        ∑ i ∈ s, w i * min (p i) (1 - p i) :=
+  Width.risk s w p weight
+
+theorem earlyVariance (s : Finset I) (w p : I → ℚ) (v : ℚ)
+    (unit : (∑ i ∈ s, w i) = 1) (mean : (∑ i ∈ s, w i*p i) = v) :
+    (∑ i ∈ s, w i * (p i)^2) = v^2 + ∑ i ∈ s, w i * (p i-v)^2 :=
+  Width.second s w p v unit mean
+
+theorem stateCap (s : Finset I) (p q r : I → ℚ)
+    {a b info : ℚ} (p0 : ∀ i ∈ s, 0 ≤ p i) (q0 : ∀ i ∈ s, 0 ≤ q i)
+    (r0 : ∀ i ∈ s, 0 ≤ r i) (pa : ∀ i ∈ s, p i ≤ a)
+    (qb : ∀ i ∈ s, q i ≤ b) (b0 : 0 ≤ b) (cap : (∑ i ∈ s, r i) ≤ info) :
+    (∑ i ∈ s, q i*((p i)^2+r i)) ≤ a*(∑ i ∈ s, q i*p i)+b*info :=
+  Width.repeated s p q r p0 q0 r0 pa qb b0 cap
+
+theorem edgeCut {all x y z : ℕ} (count : all ≤ x+y+z)
+    (left : 4*x ≤ all) (right : 4*y ≤ all) : all ≤ 2*z :=
+  Width.cut count left right
+
+theorem readerRisk {nu p q mass widthCost joint marginal risk total : ℚ}
+    (pos : 0 < nu) (tiny : nu ≤ 1/64)
+    (early : p ≤ 1/16) (late : q ≤ 1/16)
+    (states : widthCost ≤ nu/2)
+    (hit : nu - nu^2/2 ≤ marginal)
+    (both : joint ≤ nu*p + widthCost + nu^2 + nu*q)
+    (coupled : marginal - joint ≤ risk)
+    (pinned : 1/16 ≤ mass)
+    (transfer : mass * risk ≤ total) :
+    nu/64 < total :=
+  Width.contradiction pos tiny early late states hit both coupled pinned transfer
+
 end Acceptance
 
 #print axioms CubeTree.Grid.missing
@@ -996,3 +1119,23 @@ end Acceptance
 #print axioms CubeTree.MatroidFee.overhead
 #print axioms CubeTree.MatroidFee.local_bound
 #print axioms CubeTree.MatroidFee.dominant
+#print axioms CubeTree.Orient.hit
+#print axioms CubeTree.Orient.lowRim
+#print axioms CubeTree.Orient.highRim
+#print axioms CubeTree.Orient.missing
+#print axioms CubeTree.Orient.extra
+#print axioms CubeTree.Orient.order
+#print axioms CubeTree.Orient.partner
+#print axioms CubeTree.Orient.sameType
+#print axioms CubeTree.Orient.puncturedExchange
+#print axioms CubeTree.Orient.rimExchange
+#print axioms CubeTree.Orient.histories
+#print axioms CubeTree.Orient.early
+#print axioms CubeTree.Orient.room
+#print axioms CubeTree.GridSwitch.increasing
+#print axioms CubeTree.GridSwitch.price
+#print axioms CubeTree.Width.risk
+#print axioms CubeTree.Width.second
+#print axioms CubeTree.Width.repeated
+#print axioms CubeTree.Width.cut
+#print axioms CubeTree.Width.contradiction

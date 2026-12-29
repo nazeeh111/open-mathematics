@@ -34,15 +34,28 @@ For any rule that reads at most $q$ edges per answer, plant a clique by choosing
 
 The [companion paper](erasure.pdf) gives a stronger limit when edge locations are chosen before probing. For any fixed positive error and any fixed $0<\delta<1$, every graph admits a polynomial-size approximating tree if $q\le(1-\delta)h^2$ and all graphs with solutions have small exact trees. Its key step solves a simple puzzle. An unknown Boolean function depends on at most $q$ of $N>q$ bits. To recover a single hidden entry from the other entries, exactly $2q+1$ adaptive queries suffice and are sometimes necessary. [Try it with three bits](erasure.md) · [LaTeX](erasure.tex) · [Source bundle](erasure.tar.gz)
 
+### When the oracle chooses its edges one at a time
+
+[The next paper](uniform.pdf) proves different bounds at fixed error when each edge can be chosen after reading the last reply. Write $N=h^2$. For every fixed $0<\delta<1/2$ the following hold.
+
+* At most $(1/2-\delta)N$ probes force a polynomial-size approximating tree on every graph if all graphs with solutions have small exact trees.
+* At $\lfloor N/2\rfloor$, [Theorem 8.1](uniform.pdf#page=20) gives at most $2N$ leaves on all graphs with a solution and a superpolynomial lower bound on the empty graph. This holds at every fixed error strictly between zero and one half. [Lean theorem](../barrier/lean/ThresholdAcceptance.lean)
+* At $(1/2+\delta)N$ probes a different rule has linear-size trees on graphs with solutions and an exponential lower bound at one-third error on the empty graph.
+
+The halfway example also works when the budget fraction tends to one half from below, along a sequence of growing dimensions. These are comparisons of tree sizes. The hard case in the examples is easy to recognize.
+
+For a depth comparison the paper uses a table with sixteen addresses. A certificate fixes four bits. Finding the answer costs 4½ reads on average. Repeating the table magnifies the gap. [Visual guide](uniform.md) · [LaTeX](uniform.tex) · [Source bundle](uniform.tar.gz)
+
 ## Reading the proof
 
 | Start here | What to look for |
 | --- | --- |
-| [Pages 2–6](probes.pdf#page=2) | The model, the example with two probes, the assumptions and why adding cliques gives upper bounds. |
-| [Pages 7–14](probes.pdf#page=7) | How choices of symbols encode a clique. The decoder narrows a long list to at most $q$ candidates, so one missing edge per candidate suffices. |
-| [Pages 14–21](probes.pdf#page=14) | Why a solution gives a small tree. In the other direction a short leaf that misses a test would force too much error. |
-| [Pages 21–24](probes.pdf#page=21) | The adaptive simulation, prediction cost, testing and SAT consequences. |
-| [Pages 24–31](probes.pdf#page=24) | What changes when a prediction can read parities, or the output is a partition. |
-| [Pages 31–35](probes.pdf#page=31) | How to remove all random choices from the construction. The four-record example is on page 33. |
+| [Pages 2–7](probes.pdf#page=2) | Why a larger output is allowed. Figure 1 shows three ways to add a clique when there are only two probes. |
+| [Pages 8–9](probes.pdf#page=8) | The two directions of the reduction and a table of the parameters. |
+| [Pages 9–16](probes.pdf#page=9) | How symbols encode a clique. The decoder reduces a long list to at most $q$ candidates. Figure 3 combines a missing edge from each into one test. |
+| [Pages 17–23](probes.pdf#page=17) | Why a solution gives a small tree. Figure 4 counts how many inputs can lead to the same error. |
+| [Pages 24–27](probes.pdf#page=24) | The adaptive interaction, prediction cost, testing and SAT consequences. |
+| [Pages 27–34](probes.pdf#page=27) | What changes when a tree can read parities or the output is a partition. Figure 5 works through a four-bit example. |
+| [Pages 34–39](probes.pdf#page=34) | How to remove all random choices. The four-record example is on page 37. |
 
 The [worked example](code/) has a 124-leaf exact tree and a 65,100-leaf returned tree. Its eight-query transcript and uniform error can be checked without running the generator. It illustrates the output convention. The proofs establish the results for large instances.

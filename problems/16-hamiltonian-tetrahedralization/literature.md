@@ -248,3 +248,11 @@ A separate literature check for the [twelve illustrated papers](guide.md) found 
 * **Data.** [McKay’s plane graphs](https://users.cecs.anu.edu.au/~bdm/data/planegraphs.html) are used under the [stated license](https://users.cecs.anu.edu.au/~bdm/data/). The [24-site example](rooted-polygons/) uses the dual of record 548 of the 44-vertex file without triangular faces. The [triangular insertion](contours/) uses record 1 of the corresponding 38-vertex file. The files describe relabeling and exact realizations.
 
 Full references and the distinctions from earlier work are given in each paper.
+
+### Spanning polygons, blocked walls and corner intervals
+
+The [spanning polygon construction](zipper-cycles.pdf) supplies the cycle required at the extremal count in [Blocked triangles](blocked-triangles.pdf). The angle argument builds on [Hurtado, Noy and Urrutia](https://doi.org/10.1007/PL00009464). The spanning-polygon criterion assumes strict blocking.
+
+The [loss examples](blocked-walls.pdf) settle the coloring question for acyclic saturated projections posed in [Saturated projections](saturated.pdf) in the negative. The blocked graph satisfies the counts of [Laman](https://doi.org/10.1007/BF01534980), and the [Nash-Williams decomposition theorem](https://doi.org/10.1112/jlms/s1-39.1.12) applies after one edge is doubled. A decomposition into two forests does not by itself supply the connected color classes and prescribed turn.
+
+[Corner intervals](corner-intervals.pdf) extends the [earlier assignment and one-round theorem](corner-assignments.pdf) to forbidden pairs and intervals of arbitrary lengths. It uses [Hall’s theorem](https://doi.org/10.1112/jlms/s1-10.37.26), the incidence description of [Fusy, Poulalhon and Schaeffer](https://arxiv.org/abs/0803.0400) and the orientation-count identity in [Gebhard and Sagan, Theorem 5.1](https://arxiv.org/abs/math/9907078). The application distinguishes the number of flips in one round from the optimum over sequences. Both fix the cone and the end faces.
