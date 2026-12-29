@@ -15,3 +15,13 @@ pdftoppm -scale-to 1400 -png drawings.pdf diagram
 ~~~
 
 The first output is `exchange.png` and the second is `rims.png` after renaming `diagram-1.png` and `diagram-2.png`. Both figures are for the guide. The research papers each contain all their own diagrams.
+
+The [third drawing](transition.png) compares the three projections in [Figure 11](../three-turns.pdf#page=28). Its [TikZ source](transition.tex) uses the same five planar positions and displays the minima from Proposition 8.1 and Corollary 8.2. The offset of vertex 12 is exaggerated. To verify the orientations of all ten triples against the rational data, check both replacement meshes and render the picture, use the following commands from this directory.
+
+~~~sh
+python3 -B ../three-turns/verify-example.py
+pdflatex -shell-restricted -halt-on-error transition.tex
+pdftoppm -scale-to 1600 -singlefile -png transition.pdf transition
+~~~
+
+The [enumeration programs](../three-turns/#reproduce-the-checks) test the minima and the counts. Checking a displayed walk alone establishes only the upper bound.
