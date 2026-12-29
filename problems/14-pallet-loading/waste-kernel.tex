@@ -1,0 +1,1234 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.16in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{placeins,url}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={A logarithmic kernel for pallet loading by allowed waste},
+pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\res}[2]{\langle #1\rangle_{#2}}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb Z_{\ge0}}
+\newcommand{\one}{\mathbf1}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\step}{\mathcal S}
+\newcommand{\ab}[1]{\lvert #1\rvert}
+\definecolor{ink}{HTML}{1C3546}
+\definecolor{sea}{HTML}{096569}
+\definecolor{gold}{HTML}{C78920}
+\definecolor{ochre}{HTML}{885005}
+\definecolor{fog}{HTML}{EEF2F2}
+\tikzset{panel/.style={font=\small\sffamily\bfseries,text=ink},
+ frame/.style={draw=ink,line width=.85pt},
+ edge/.style={draw=ink,line width=.55pt},
+ fine/.style={draw=ink!65,line width=.28pt},
+ callout/.style={draw=ink,line width=.7pt,-{Stealth[length=2mm]}},
+ pale/.style={fill=sea!17,draw=ink,line width=.63pt},
+ warm/.style={fill=gold!42,draw=ink,line width=.63pt},
+ vac/.style={fill=ink,draw=ink,line width=.4pt}}
+\setlength{\emergencystretch}{1.6em}
+\setlength{\textfloatsep}{16pt plus 2pt minus 2pt}
+\setlength{\intextsep}{15pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{.85}
+\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.12}
+\raggedbottom
+\allowdisplaybreaks[2]
+\title[Reducing pallet loading by allowed waste]{A logarithmic kernel for pallet loading\\ by allowed waste}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{Primary 05B45, 68Q27. Secondary 52C15, 68Q25}
+\keywords{Pallet loading, rectangular packing, binary input, kernelization,
+Farey fractions, modular waste}
+\begin{document}
+\begin{abstract}
+Can the size of a packing problem be bounded by the area it may
+leave empty? For congruent rectangles with quarter turns allowed,
+let \(K\) be the allowed waste after division by the greatest common
+divisor of the tile sides. In polynomial bit time we reduce the five
+binary inputs to an equivalent instance of the same problem with
+\(O(\log(K+2))\) bits. The tile sides are \(O(K+1)\), and the
+walls and requested count are \(O((K+1)^4)\).
+The main step changes both tile sides using an interval between
+consecutive Farey fractions. It preserves the least number of
+rectangular arrays in an exact packing. We also shorten a full
+strip by exchanging disjoint pairs of bands in parallel.
+The resulting certificates have \(O((K+1)^4)\) bits and can be
+checked in time polynomial in the combined length. The change of sides also
+gives a sharp area scale involving both the waste and a modular
+inverse. The parameter can be exponential in the input length.
+\end{abstract}
+\maketitle
+
+\section{Two empty squares}
+
+Can a \(20\,101\times20\,302\) pallet hold \(40\,405\) tiles of
+size \(100\times101\)? Each tile can turn through a right angle.
+If the tiles fit, only two square units remain empty.
+
+The answer is the same as for \(125\) tiles of size \(5\times6\)
+on a \(56\times67\) pallet. The smaller problem still leaves two
+squares. Figure~\ref{fig:opening} shows that it has a solution.
+Eleven rectangular arrays in this picture give eleven arrays on
+the larger pallet too. There is no common scale factor for the
+two tile lengths. Even the number of tiles in a row can change.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[font=\footnotesize]
+\newcommand{\middleboxes}{%
+  \foreach \x/\y in {0/0,5/6,10/12}
+    \draw[pale] (\x,\y) rectangle ++(6,5);
+  \foreach \x/\y in {0/5,0/11,5/11,6/0,11/0,11/6}
+    \draw[warm] (\x,\y) rectangle ++(5,6);
+  \foreach \x/\y in {5/5,10/11}
+    \draw[vac] (\x,\y) rectangle ++(1,1);
+  \draw[frame] (0,0) rectangle (16,17);}
+\begin{scope}[x=.078cm,y=.078cm]
+ \node[panel] at (28,73) {The reduced pallet};
+ \foreach \x/\y in {0/0,20/42}{
+   \begin{scope}[shift={(\x,\y)}]
+    \draw[pale] (0,0) rectangle (36,25);
+    \foreach \j in {1,...,5} \draw[fine] (6*\j,0)--(6*\j,25);
+    \foreach \j in {1,...,4} \draw[fine] (0,5*\j)--(36,5*\j);
+   \end{scope}}
+ \foreach \x/\y in {0/25,36/0}{
+   \begin{scope}[shift={(\x,\y)}]
+    \draw[warm] (0,0) rectangle (20,42);
+    \foreach \j in {1,...,3} \draw[fine] (5*\j,0)--(5*\j,42);
+    \foreach \j in {1,...,6} \draw[fine] (0,6*\j)--(20,6*\j);
+   \end{scope}}
+ \begin{scope}[shift={(20,25)}]\middleboxes\end{scope}
+ \draw[frame] (0,0) rectangle (56,67);
+ \node[below] at (28,-1) {\(56\)};
+ \node[left] at (-1,33.5) {\(67\)};
+ \coordinate (ll) at (36,25); \coordinate (ul) at (36,42);
+\end{scope}
+\begin{scope}[shift={(6.5cm,0cm)},x=.30741cm,y=.30741cm]
+ \node[panel] at (8,18.52) {Nine tiles in the center};
+ \middleboxes
+ \node[below] at (8,-.25) {\(16\)};
+ \node[right] at (16.25,8.5) {\(17\)};
+ \node at (3,2.5) {\(6\times5\)};
+ \node at (13.5,3) {\(5\times6\)};
+ \coordinate (lr) at (0,0); \coordinate (ur) at (0,17);
+\end{scope}
+\draw[draw=white,line width=2pt] (ul)--(ur) (ll)--(lr);
+\draw[draw=ink,densely dashed,line width=.6pt] (ul)--(ur) (ll)--(lr);
+\end{tikzpicture}
+\caption{The four outer arrays hold \(30,28,30,28\) tiles.
+The dark unit squares in the enlarged center are the only gaps.
+On the pallet at left their lower left corners are \((25,30)\)
+and \((30,36)\).}
+\label{fig:opening}
+\end{figure}
+
+\subsection*{The input and the parameter}
+Problem~55 of the Open Problems Project \cite{TOPP,Marenco} asks
+whether \(n\) copies of an \(a_0\times b_0\) rectangle fit inside
+an \(A_0\times B_0\) rectangle. The five integers are positive and
+given in binary, with total length \(L\). Translations may be real.
+Every copy is axis parallel, in either orientation, and the interiors
+must be disjoint. Discarding extra copies makes a request for at least
+\(n\) equivalent to one for exactly \(n\).
+
+Put \(g=\gcd(a_0,b_0)\), and define the normalized dimensions by
+\[
+ W=\fl{A_0/g},\qquad H=\fl{B_0/g},\qquad
+ \{a,b\}=\{a_0/g,b_0/g\},\qquad a\le b .
+\]
+After division by \(g\), round down both lower coordinates of every
+tile. An inequality separating two tiles, or keeping a tile inside a
+wall, still holds since its offset is integral. Conversely scale up an
+integral packing. Thus we can work with integral placements and count
+unit cells by their lower left corners. Write
+\[
+               p=ab,\qquad K=WH-np .
+\]
+We call \(K\) the allowed waste. If \(K<0\), area alone rejects the
+request. In the rest of the paper \(K\ge0\).
+
+A \emph{grid} is a rectangular array of identically oriented tiles
+filling its bounding rectangle. Real grids can be normalized in the
+same way, by rounding their lower left corners. A \emph{kernel} here
+is an instance of the same five-integer problem with the same answer,
+computed in polynomial time in \(L\), whose length is bounded in
+terms of \(K\) alone.
+
+\begin{theorem}\label{th:kernel}
+For binary pallet loading there is a kernel with
+\(O(\log(K+2))\) bits. The two tile sides are at most
+\(6\max(1,K)\), and the two walls and the requested count
+are \(O((K+1)^4)\). In the cases not decided during the reduction
+the kernel has exactly the same allowed waste. In those cases,
+packing its exact count by \(s\) grids gives a packing of the
+original request by at most \(s+2\) grids in time polynomial in
+the input and grid list lengths.
+\end{theorem}
+
+\begin{corollary}\label{cor:time}
+Every affirmative instance has a certificate of \(O((K+1)^4)\)
+bits with verification polynomial in the combined length.
+A deterministic decision algorithm takes
+\[
+            L^{O(1)}+(K+2)^{O((K+1)^{3/2})}
+\]
+bit operations.
+\end{corollary}
+
+The input length and the number of tiles have separate roles.
+The parameter can be exponential in \(L\). Consequently the result
+does not establish membership in \(\NP\) for unrestricted inputs.
+
+\subsection*{Relation to earlier reductions}
+The minimum size instances studied by Martins and Dell \cite{MD}
+use equivalence classes of feasible one-dimensional combinations.
+Here even the requested count can change.
+The rectangular waste bound in \cite[Theorem~1.2]{Uniform} gives
+fixed-parameter tractability in \(K\) and certificates of
+\(O((K+1)^{39}L)\) bits. Its proof collapses coordinates and then
+bounds a grid list, allowing the original tile lengths throughout.
+A progression for changing one tile side is given in
+\cite[Section~2]{Variable}. It applies at equality in a modular
+bound of Barnes \cite{Barnes}. Applied as successive subtractions,
+it can stop at two arbitrarily large consecutive sides.
+
+We use the coordinate collapse in Section~\ref{sec:labels}.
+The new step in Section~\ref{sec:farey} changes both sides at once.
+It preserves the least number of grids needed for exact counts, a
+stronger property than preservation of the decision alone. For the
+walls we use the uniform attainment theorem of \cite{Uniform} and
+the full-column method of \cite{Phase}. Section~\ref{sec:width}
+schedules many exchanges in one period. Section~\ref{sec:proof}
+combines the bounds and gives the algorithms. Section~\ref{sec:area}
+uses the change of sides to transfer a large-board theorem.
+The final section returns to the two empty squares.
+
+\FloatBarrier
+\section{Which endpoints must survive?}\label{sec:labels}
+
+Let \(m\) be one of the coprime tile lengths. Write \(r=\res Wm\)
+and \(s=\res Hm\) for the least nonnegative wall residues, and put
+\[
+           D_m=\min\{rs,(m-r)(m-s)\}.
+\]
+A vacancy table counts the empty unit cells with each pair of
+residues modulo \(m\). Call the first \(r\) column residues and
+first \(s\) row residues high. The others are low.
+
+\begin{lemma}[Vacancy table, {\cite[Section~2]{Uniform}}]\label{lem:table}
+The table for a packing of exactly \(n\) tiles is the indicator
+of the high--high or the low--low rectangle, plus a nonnegative
+integer function of the column residue and a nonnegative integer
+function of the row residue. In particular \(K\ge D_m\).
+\end{lemma}
+\begin{proof}
+The board table is the product of the class sizes. In a tile table
+one factor of the product is constant since a side is \(m\).
+Thus the vacancy counts have the form
+\[
+           Z_{ij}=\one_{i<r}\one_{j<s}+\lambda_i+\mu_j .
+\]
+Shift a constant so that \(\min\lambda=0\). Then
+\(\min\mu\ge-1\). In case of equality, every minimizer of either
+function is high. Replacing the product by
+\(\one_{i\ge r}\one_{j\ge s}\) changes the two added terms to
+\(\lambda_i+\one_{i<r}-1\) and \(\mu_j+\one_{j<s}\), both
+nonnegative. Each extra unit in either function costs \(m\)
+vacant cells.
+\end{proof}
+
+We reject if \(K<\max(D_a,D_b)\).
+Since \(K\equiv D_m\pmod m\), for \(K>0\) and \(m>2K\)
+the smaller product must equal \(K\). The minimizing choice
+is unique. In fact its two positive factors \(d,e\) satisfy
+\(d+e\le de+1=K+1<m\), so the other product is larger.
+Write \((R_m,S_m)=(d,e)\) in the high case and
+\((-d,-e)\) in the low case. Then
+\[
+ (W,H)\equiv(R_m,S_m)\pmod m,\qquad R_mS_m=K.
+\]
+For a signed integer \(z\) let \(I(z)\) be the integers between
+\(0\) and \(z\), inclusive. Lemma~\ref{lem:table} shows that
+every horizontal endpoint of every vacant unit cell is congruent
+modulo \(m\) to a member of \(I(R_m)\).
+For a low column, for example, its left endpoint has signed
+residue in \([-d,-1]\) and the right one in \([-d+1,0]\).
+The endpoints of the board satisfy the same restriction. On the
+vertical axis use \(I(S_m)\). We call the members of these
+intervals the retained labels. For \(m\le2K\) retain all residues.
+
+\begin{lemma}[Coordinate collapse, {\cite[Section~5]{Uniform}}]
+\label{lem:collapse}
+Suppose a board is partitioned into grids and \(K\) vacant
+unit cells. One can retain just the indicated labels on each axis
+for all grid endpoints, fixing the board and the vacant cells and
+using no more grids.
+\end{lemma}
+\begin{proof}
+Every integer has a unique expression
+\[
+       z=\alpha a+\beta b+tp,\qquad
+       0\le\alpha<b,\quad 0\le\beta<a,\quad t\in\Z.
+\]
+Keep \(\alpha\) if \(\alpha a\bmod b\) is a retained label modulo
+\(b\), and keep \(\beta\) by the corresponding test modulo \(a\).
+In each index round down to the largest kept predecessor or equal.
+Zero is kept. Leave \(t\) unchanged. This fixes every endpoint
+whose two labels are retained.
+
+On an \(a\)-step, \(\alpha\) increases by one or wraps to zero
+with \(t\) increasing by one. Thus every nonnegative multiple of
+\(a\) becomes a nonnegative multiple of \(a\). The same holds
+for \(b\). Apply the horizontal map first. On every generic row
+the consecutive intervals stay in order, with the vacant intervals
+fixed. Discard zero widths, then apply the vertical map in generic
+columns of this new partition. Discard zero heights. All surviving
+pieces other than vacancies are grids.
+\end{proof}
+
+The coordinate map may reverse the order of unrelated points. Once
+we have restricted the labels, however, we will change tile lengths
+by a map that preserves every comparison on the retained set.
+
+\section{Changing the tile lengths}\label{sec:farey}
+
+In this section \(K>0\), both residue bounds hold and the tile
+lengths are coprime. The least grid count for an impossible request
+is taken to be infinity.
+
+\begin{theorem}[Changing both sides]\label{th:change}
+In polynomial bit time one can replace the tile sides \(a,b\) by
+coprime sides \(c,d\) with
+\[
+            c\le a,\qquad d\le b,\qquad c\le d\le6K,
+\]
+and replace the walls and count by positive integers no larger than
+the originals. The allowed waste and the least number of grids
+for the exact count are unchanged. A grid list can be carried in
+either way in polynomial bit time, using no more grids.
+\end{theorem}
+
+For \(b\le2K\) there is nothing to do. If just \(b\) exceeds
+\(2K\), the progression in \cite[Section~2]{Variable} suffices
+when both signed wall quotients are positive. The direct argument
+below also covers a zero quotient.
+
+\subsection{One long side}
+Assume \(a\le2K<b\). Take \(c=a\) and let \(d\) be the least
+integer greater than \(2K\) congruent to \(b\) modulo \(a\).
+Thus \(d\le\min(b,2K+a)\). Write every retained endpoint on
+the horizontal axis as
+\[
+         z=j+tb,\qquad j\in I(R_b),\quad t\in\Z.
+\]
+Replace it by \(j+td\). Use \(I(S_b)\) vertically.
+In an endpoint difference the label term has absolute value
+at most \(K\). The order is therefore unchanged, distances
+never increase and the two endpoints of each vacant interval
+still differ by one. Differences divisible by \(a\) stay so
+because \(d\equiv b\pmod a\). Differences divisible by \(b\)
+have equal labels and become multiples of \(d\). Both divisibility
+tests work in reverse as well.
+
+\subsection{A pair of fractions for the two long sides}
+Now assume \(2K<a<b\). Use both retained labels on each axis.
+The two numbers controlling the change are
+\[
+    B=\res{b^{-1}}a,\qquad C=\frac{Bb-1}{a}.
+\]
+Thus \(0<C/b<B/a<1\) and \(Bb-Ca=1\).
+The fractions differ by exactly one part in \(ab\).
+
+Take \(N=2K\). In the increasing list of reduced fractions
+in \([0,1]\) of denominator at most \(N\), let
+\begin{equation}\label{eq:gap}
+         \frac lq<\frac hr
+\end{equation}
+be the consecutive pair enclosing \(B/a\). This open interval
+will be called the Farey gap. It contains \(C/b\) too.
+Indeed a fraction strictly between two fractions with determinant
+one has denominator at least the sum of their denominators.
+To see this, express its numerator and denominator vector in
+the basis of the two given vectors. Both coefficients are positive
+integers. Thus no fraction on our list lies between \(C/b\)
+and \(B/a\), and neither of them belongs to the list.
+
+\begin{lemma}\label{lem:farey}
+The endpoints in \eqref{eq:gap} satisfy
+\(qh-rl=1\) and \(q+r>N\), and can be found in polynomial
+bit time. There are positive integers \(x,y,u,v\) with
+\begin{equation}\label{eq:basis}
+  (B,a)=x(l,q)+y(h,r),\qquad
+  (C,b)=u(l,q)+v(h,r)
+\end{equation}
+with \(u>x\) and \(v\ge y\). Among all pairs of this kind
+with \(a<b\) and \(Bb-Ca=1\), both denominators are minimized by
+\[
+         (x,y,u,v)=(1,1,2,1).
+\]
+\end{lemma}
+\begin{proof}
+Start at \(0/1,1/1\). While the mediant \((l+h)/(q+r)\)
+has denominator at most \(N\), replace the endpoint on its side
+of \(B/a\). Equality is impossible because \(a>N\).
+The determinant stays one. The denominator bound just proved
+gives the desired gap as soon as \(q+r>N\).
+For the running time, the two positive integers
+\(Bq-al\) and \(ah-Br\) undergo Euclidean subtraction.
+Subtract the smaller from the larger as many times as possible
+while keeping the difference positive and the changing denominator
+at most \(N\). Two divisions compute the run length. There are
+logarithmically many runs.
+
+The basis argument gives \eqref{eq:basis}, and
+\(yu-xv=1\). If \(u\le x\) this forces \(v<y\), contrary to
+\(b>a\). If \(u>x\) but \(v<y\), then
+\(y(u-x)+x(y-v)\ge2\), impossible. The least possible
+coefficients are therefore \(1,1,2,1\), and these work.
+\end{proof}
+
+Put
+\begin{equation}\label{eq:new}
+       c=q+r,\qquad d=2q+r,\qquad B'=l+h,\qquad C'=2l+h .
+\end{equation}
+We have \(2K<c<d\le6K\), \(B'd-C'c=1\). The two new
+fractions lie in the same gap. These sides are minimal within
+this gap with the indicated order. Other reductions could use
+different equivalences.
+
+\subsection{How a point moves}
+Let \(i\in I(R_a)\) and \(j\in I(R_b)\) be the two labels
+of a retained horizontal endpoint \(z\). It has a unique expression
+\begin{equation}\label{eq:point}
+ z=j+b\big((i-j)B+ta\big)
+  =i+a\big((i-j)C+tb\big),\qquad t\in\Z .
+\end{equation}
+Indeed the first expression has the specified residues, so the
+only freedom is an integer multiple of \(p\). The second form
+follows from \(Bb-Ca=1\). Keep the three integers \(i,j,t\)
+and replace \(a,b,B,C\) by \(c,d,B',C'\). Use the very same
+rule with the vertical labels on the other axis.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=1.63cm,y=1cm,font=\footnotesize]
+ \node[panel,anchor=east] at (-.45,2.05) {Sides};
+ \node[panel] at (3,2.05) {Endpoint labels \((i,j)\)};
+ \node[anchor=east] at (-.45,.30) {\(18,25\)};
+ \node[anchor=east] at (-.45,-.88) {\(7,10\)};
+ \foreach \x/\u/\v/\l/\r in
+    {0/0/0/0/0,1/1/1/1/1,2/0/1/126/21,3/1/2/127/22,
+     4/0/2/252/42,5/1/0/325/50,6/0/0/450/70}{
+    \node[text=ink] at (\x,1.32) {\((\u,\v)\)};
+    \draw[ink!30,line width=.38pt] (\x,1.05)--(\x,.58);
+    \draw[callout,draw=ink!65] (\x,.02)--(\x,-.52);
+    \ifnum\x<4
+      \node[draw=sea,fill=sea!15,rounded corners=2pt,minimum width=10mm]
+        at (\x,.30) {\(\l\)};
+      \node[draw=sea,fill=sea!15,rounded corners=2pt,minimum width=10mm]
+        at (\x,-.88) {\(\r\)};
+    \else
+      \node[draw=ink!50,fill=fog,rounded corners=2pt,minimum width=10mm]
+        at (\x,.30) {\(\l\)};
+      \node[draw=ink!50,fill=fog,rounded corners=2pt,minimum width=10mm]
+        at (\x,-.88) {\(\r\)};
+    \fi}
+ \foreach \j in {0,2}{
+   \draw[sea,line width=1pt] (\j+.33,.30)--(\j+.67,.30);
+   \draw[sea,line width=1pt] (\j+.33,-.88)--(\j+.67,-.88);}
+\end{tikzpicture}
+\caption{All retained horizontal coordinates in a single period
+for \(I(R_a)=\{0,1\}\) and \(I(R_b)=\{0,1,2\}\), in order.
+The highlighted pairs are one unit apart. For \(K=2\), the gap
+\((2/3,3/4)\) contains \(18/25\) and \(13/18\). The new fractions
+are \(7/10\) and \(5/7\).}
+\label{fig:labels}
+\end{figure}
+
+\begin{lemma}\label{lem:order}
+The change in \eqref{eq:point} is a strictly order-preserving
+bijection of the retained endpoint sets. It fixes zero and
+preserves every vacancy length. Distances never increase.
+A positive multiple of \(a\) between retained coordinates becomes
+a positive multiple of \(c\) with no more copies. The corresponding
+assertion holds for \(b,d\). The two divisibilities are equivalences.
+\end{lemma}
+\begin{proof}
+The parameterization by \((i,j,t)\) works both ways. Consider a positive
+difference of two original endpoints, and set
+\[
+ \delta=\Delta i-\Delta j,\quad
+ e=q\Delta t+l\delta,\qquad f=r\Delta t+h\delta.
+\]
+The two integers \(e,f\) cannot have strictly opposite signs.
+Otherwise the affine function \(\Delta t+\delta z\) would vanish
+inside the gap at a fraction with denominator at most
+\(\ab\delta\le2K\). By \eqref{eq:basis} the difference is
+\begin{equation}\label{eq:length}
+       \Delta j+b(xe+yf)=\Delta i+a(ue+vf).
+\end{equation}
+As \(\ab{\Delta j}\le K<b\), the two integers must both be
+nonnegative. If they vanish then \(\Delta t=\delta=0\),
+and the difference equals \(\Delta i=\Delta j\), unchanged by
+the map. In particular this holds for every unit difference
+since a positive bracket gives length at least \(b-K>1\).
+
+In the other case the new difference is
+\[
+          \Delta j+d(e+f)=\Delta i+c(2e+f).
+\]
+It exceeds one because \(d>2K\). It is at most the old difference
+by \(b\ge d\) and \(x,y\ge1\). Divisibility by \(a\) before
+and by \(c\) after the change is the same condition
+\(\Delta i=0\). The number of copies goes from \(ue+vf\) to
+\(2e+f\), no larger by Lemma~\ref{lem:farey}. For divisibility
+by \(b\) and \(d\) the condition is \(\Delta j=0\), and
+\(xe+yf\) becomes \(e+f\).
+\end{proof}
+
+For example, in Figure~\ref{fig:labels}, a width of \(126\)
+holds seven lengths of \(18\). Its image holds three lengths of
+seven. The width \(325\) holds thirteen lengths of \(25\),
+and its image holds five lengths of ten.
+
+\begin{proof}[Proof of Theorem~\ref{th:change}]
+In either case let \(W',H'\) be the images of the walls and put
+\[
+                     n'=\frac{W'H'-K}{cd}.
+\]
+Every changed modulus has the same signed wall labels, whose
+product is \(K\), and the residues for an unchanged modulus
+stay fixed. Thus \(n'\) is integral by coprimality. The strict
+choice of the vacancy product persists since each changed modulus
+still exceeds \(2K\). The two residue bounds still hold.
+
+For positivity, a wall length at most \(K\) is unchanged.
+A larger length stays larger than \(K\). Indeed in its expression
+as \(j\) plus a multiple of the long side, the multiplier must
+then be positive on both sides of the change. In the joint case
+this follows from \eqref{eq:length} with the other endpoint zero.
+The new length is at least \(d-K>K\). Since \(WH>K\), we obtain
+\(W'H'>K\).
+
+Apply Lemma~\ref{lem:collapse} to the grids and the unit vacancies.
+In either direction, transport the two ordered lists of remaining
+endpoints by the rule for the chosen case. This carries the
+elementary cells of the partition bijectively to those of the new
+partition. All grids have the required divisibilities, and all
+vacant cells still have both sides one. In the reverse direction
+the signed intervals used for the labels are the same by uniqueness
+of the minimizing product. Counts follow from area. Each direction
+uses at most the original number of grids, proving equality of
+the minima.
+
+For completeness, \(n'\le n\) even on an impossible input.
+For the one-side case take \(W=j+tb,\ H=j'+t'b\). Expansion gives
+\[
+    n=\frac{jt'+j't+tt'b}{a},\qquad
+    n'=\frac{jt'+j't+tt'd}{a},
+\]
+and \(t,t'\ge0\). For the joint case write
+\[
+  W=j+bM=i+aP,\qquad H=j'+bM'=i'+aP'
+\]
+using \eqref{eq:point}. The products \(ii'=jj'=K\) coincide.
+Write \(t,t'\) for the two period indices in \eqref{eq:point}.
+Then
+\[
+ n=PM'+\frac{iM'+j'M}{a}=PM'+it'+j't .
+\]
+For the first equality expand \(WH=(i+aP)(j'+bM')\) using
+\(W-j=bM\) and \(jj'=K\). For the second, the coefficient
+of \(B\) in \(iM'+j'M\) is \(ii'-jj'=0\).
+Only \(P,M'\) can change in the last expression, and these
+nonnegative multipliers decrease weakly by \eqref{eq:length}. The bit cost of
+transporting a list is detailed in Section~\ref{sec:proof}.
+\end{proof}
+
+\FloatBarrier
+\section{How far apart must two full columns be?}\label{sec:width}
+
+We now use the new tile lengths, and write them again as
+\(a<b\), with \(p=ab\). This section also works before changing
+the lengths. Let \(W\) be the width and \(H\) the height. Define
+\begin{equation}\label{eq:threshold}
+ \begin{aligned}
+    m&=\fl{H/a},& q&=\fl{H/p},\\
+    E&=(4q+1)m+4q,&
+    T&=K+(K+1)p(E+1)+1 .
+ \end{aligned}
+\end{equation}
+Here \(m\) bounds the number of tiles meeting one column.
+The integer \(q\) bounds the number of disjoint blocks of height
+\(p\) in it.
+
+\begin{theorem}[One period less]\label{th:width}
+Suppose \(H\) is a sum of nonnegative multiples of \(a,b\),
+\(WH=np+K\) and \(W\ge T\). A packing of \(n\) tiles on the
+given board exists if and only if \(n-H\) tiles fit on the
+board of width \(W-p\) and height \(H\).
+\end{theorem}
+
+We recall the phase method of \cite{Phase} and give the scheduling
+argument that makes \(E\) linear in \(m\) for bounded \(q\).
+A column is the unit strip \([z,z+1)\times[0,H)\).
+Call it full when it has no vacancy. In a full column, list the
+incident tiles from bottom to top. A tile of height \(a\) gives
+a letter \(A_r\), where \(r\) is its left edge modulo its width
+\(b\). A tile of height \(b\) gives a letter \(B_s\) with
+its left edge taken modulo \(a\). We call the subscript the
+\emph{phase}. The list and the column index determine all the
+incident tiles. In fact a tile of width \(w\) starts at the unique
+integer of its phase in \([z-w+1,z]\).
+
+\subsection{A constant pair of words}
+Keep only the \(A\)'s in the list, and repeatedly delete \(b\)
+consecutive identical letters. In the other projection keep only
+the \(B\)'s and delete \(a\) consecutive copies. The result in
+each case is unique. Two first deletions are either disjoint,
+so that both can be made, or they overlap in one constant run
+and have the same result. Induct on length.
+
+Across a cut between neighboring full columns, tiles crossing the cut
+persist. In each interval left between them, every former tile ends
+at the cut and every new tile starts there. The phases for each
+type are fixed by the cut coordinate. Since the two sums of heights
+agree, coprimality makes the change in the number of \(A\)'s
+divisible by \(b\) and that for \(B\)'s divisible by \(a\).
+These are consecutive subwords in the projections. Reducing the
+subwords first proves that both reduced words remain constant
+throughout a run of full columns.
+
+\subsection{Exchanging many pairs in one period}
+A tile can be continued in its band with the same phase by placing
+another tile after it. Two neighboring bands of unlike types can
+exchange positions at a cut where both tiles end. The two phase
+conditions specify one cut among the next \(p\) by coprimality.
+
+\begin{lemma}\label{lem:parallel}
+Given two lists of at most \(m\) letters with identical
+\emph{unreduced} projections, the first list can reach the second
+within \(mp\) columns.
+\end{lemma}
+\begin{proof}
+Label the letters by their ranks within their own types. Order
+these distinct labels by the desired list. In each round exchange
+every adjacent pair that is inverted in this order. The pairs
+are disjoint. In fact inversions have unlike types, and a chain
+of three decreasing consecutive labels would contain two of
+the same type in reversed order.
+
+An inverted pair at distance \(j\) in the original list exchanges
+by round \(j\). To see this, no originally outside letter can
+enter the interval between the pair before their exchange.
+For example, one entering from the left must have the type of
+the right endpoint. Its target precedes that endpoint and hence
+also precedes the left endpoint. So it cannot exchange with the
+left one. The right side is symmetric.
+
+Every original interior letter must leave through the endpoint
+of the opposite type, since the same-type order is fixed and
+the pair is to reverse. With that endpoint it is an inverted
+pair at smaller original distance. By induction all these
+letters have left by round \(j-1\), proving the assertion.
+For \(j=1\) the first round works directly.
+
+All pairs of one round occupy disjoint vertical intervals.
+Schedule each exchange at its own common end among the next
+\(p\) cuts and continue bands at other cuts.
+The bound follows since the initial distance is less than \(m\).
+\end{proof}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=2.35cm,y=.70cm,font=\footnotesize]
+ \foreach \x/\t in {0/0,1/6,2/12,3/18,4/24}{
+     \draw[ink!22,line width=.5pt] (\x,-.32)--(\x,4.31);
+     \node[above] at (\x,4.4) {\(\t\)};}
+ \node[anchor=east,text=ink,font=\footnotesize\sffamily] at (-.38,4.72) {Column};
+ \foreach \x/\v in {.50/1,1.5/2,2.5/3,3.5/4}
+    \node[below,text=ink] at (\x,-.35) {Round \(\v\)};
+ \foreach \y/\labelname/\endpos in {4/A_0/2,3/A_1/1,2/A_2/0,1/B_0/4,0/B_1/3}{
+     \node[anchor=east] at (-.08,\y) {\(\labelname\)};
+     \node[anchor=west] at (4.08,\endpos) {\(\labelname\)};}
+ \draw[sea,line width=1.1pt] (0,4)--(2,4)--(4,2)
+    (0,3)--(1,3)--(3,1)--(4,1)
+    (0,2)--(2,0)--(4,0);
+ \draw[ochre,line width=1.25pt,dashed] (0,1)--(3,4)--(4,4)
+    (0,0)--(1,0)--(4,3);
+ \foreach \x/\y/\cut in {.5/1.5/2,1.5/2.5/10,1.5/.5/11,
+      2.5/3.5/18,2.5/1.5/13,3.5/2.5/21}{
+     \node[circle,fill=white,draw=ink,line width=.45pt,inner sep=.5pt,
+       minimum size=5.4mm,font=\scriptsize] at (\x,\y) {\(\cut\)};}
+\end{tikzpicture}
+\caption{For \(a=2,b=3\), the numbers at the crossings are cut
+coordinates. The lines trace the order of the bands after each
+period. Cuts 10 and 11 exchange disjoint pairs in one round.
+In round three, \(A_0\) and \(B_0\) exchange at cut 18 while
+\(A_1\) and \(B_1\) exchange at cut 13.}
+\label{fig:sort}
+\end{figure}
+
+\subsection{Changing the projections}
+A physically consecutive block of \(b\) identical \(A\)'s has
+height \(p\). At a suitable cut among the next \(p\), we may
+replace it with \(a\) identical \(B\)'s of any chosen phase.
+Indeed impose the outgoing and incoming phases on the cut
+modulo \(b\) and \(a\), respectively. The reverse transfer is
+possible too. To make such a transfer from a block in a projection,
+first interleave the two lists so that the block is physically
+consecutive at the desired insertion point in the other list.
+Place the two prefixes, the block and then the two suffixes.
+
+Consider two full columns of equal height with the same reduced
+words. Starting with either, reduce the \(A\)-projection by such
+transfers, appending all new \(B_0\)'s to the other projection.
+Reduce the original \(B\)-prefix in turn, appending \(A_0\)'s,
+then pass those appended blocks back as \(B_0\)'s. In the two
+original reductions each deletion took height \(p\) from the
+original lists, so together they use at most \(q\) deletions.
+Including the final transfers uses at most \(2q\) transfers.
+The result has the two reduced words and a reserve of \(B_0\)'s
+at the end of their projection. The height fixes the size of the
+reserve.
+
+Take the transfers for the first column and then the inverses
+of those for the second. They can all be scheduled forwards
+since each required phase pair occurs once per period. Interleave
+before each transfer and once at the end. Lemma~\ref{lem:parallel}
+bounds the total distance by
+\[
+            (4q+1)mp+4qp=Ep .
+\]
+For any larger distance continue the final bands. The absolute
+phases reconstruct exactly the prescribed tiles at the final column.
+
+\begin{proof}[Proof of Theorem~\ref{th:width}]
+At most \(K\) columns have a vacancy, so there are at most
+\(K+1\) runs of full columns. The width bound gives a full run of
+at least \(p(E+1)+1\) columns. Keep the packing through its first
+column and translate the packing from its last column onwards to
+the left by \(p\). The phases are unchanged. The new distance
+between those columns is at least \(pE\), so the construction
+above connects them while matching the incident tiles at both
+ends. It replaces only fully tiled area. The loss of one period
+of width costs exactly \(H\) tiles.
+
+Conversely, the given sum for \(H\) tiles a strip of width \(p\)
+with at most two grids. Appending it restores the original count.
+\end{proof}
+
+\FloatBarrier
+\section{The kernel and its certificates}\label{sec:proof}
+
+\subsection{Arithmetic on a grid list}
+Only one part of the grid conversion could appear to require
+a loop through the vacancies. In Lemma~\ref{lem:collapse},
+let \(m\) be a changed modulus, \(a_*\) the other tile length,
+and \(I(z)\) the specified signed interval on the current axis.
+The index set consists of
+\[
+   \res{ie}m,\qquad 0\le i\le\ab z,\qquad
+   e=\operatorname{sign}(z)\,a_*^{-1}\pmod m .
+\]
+To find the largest retained index at most \(x\), first count
+how many are at most \(x\). For \(0\le s<m\) the number at most
+\(s\) equals
+\[
+ \ab z+1 + \sum_{i=0}^{\ab z}\fl{ie/m}
+             -\sum_{i=0}^{\ab z}\fl{(ie+m-1-s)/m}.
+\]
+Indeed the difference of the two floor terms at an index is
+minus one exactly when its residue exceeds \(s\). Binary search
+for the least \(s\) attaining the count at \(x\).
+
+For clarity, to evaluate
+\(F(n,m,d,f)=\sum_{i=0}^{n-1}\fl{(id+f)/m}\),
+first extract the multiples of \(m\) from \(d,f\), using the
+sums of \(i\) and of one. For \(0\le d,f<m\), put
+\(n'=\fl{(nd+f)/m}\) and \(f'=nd+f-n'm\). If \(n'=0\)
+the answer is zero. Otherwise
+\[
+                    F(n,m,d,f)=F(n',d,m,f').
+\]
+Indeed count the pairs \(0\le i<n\), \(1\le j\le n'\)
+with \(jm\le id+f\). In row \(j\) there are
+\(\fl{((n'-j)m+f')/d}\) such indices.
+The denominator follows Euclidean division.
+
+Every other operation on an endpoint is a bounded number of
+integer operations and modular inversions. The numbers have
+\(O(L)\) bits for input grid coordinates of \(O(L)\) bits,
+since the intermediate products, sums and quotients have
+magnitude bounded by fixed powers of the input magnitudes.
+Thus converting either way takes polynomial bit time.
+This proves the algorithmic assertion in Theorem~\ref{th:change}.
+
+\subsection{Which boards need a search?}
+Call a nonnegative integer \(z\) fillable if \(z=ia+jb\)
+for \(i,j\in\N\). For coprime sides, use the least residue
+\(i=\res{za^{-1}}b\), taking zero for \(b=1\).
+The test is \(ia\le z\), because every possible coefficient
+of \(a\) is congruent to this one modulo \(b\).
+
+\begin{proof}[Proof of Theorem~\ref{th:kernel}]
+First normalize, check area and both residue bounds, and perform
+the following elementary tests.
+\begin{itemize}
+\item For \(K=0\) the two walls must be fillable, by full rows and
+columns. If they are, the residue bounds give a tiling. Each tile
+side divides some wall. For different walls use one grid. If both
+divide the same wall, it is a multiple of \(p\), so the filling
+of the other wall gives at most two grids.
+\item If the shorter wall is less than \(b\), at most one
+orientation can fit. In a fixed orientation \(w\times h\),
+the pairs \((\fl{x/w},\fl{y/h})\) at the tile origins are
+distinct and give the attainable grid upper bound
+\(\fl{W/w}\fl{H/h}\).
+\item If \(a=1\) and both walls are at least \(b\), the residue
+bound is attained \cite[Lemma~1]{Barnes}. For remainders
+\(r=\res Wb,\ s=\res Hb\), a corner gap of size
+\(r\times s\) leaves two rectangular strips tileable by bars.
+For the other product put a \((b-r)\times(b-s)\) gap at
+\((r,s)\). Below it tile the rectangle
+\([0,b]\times[0,s]\), and on the right
+\([b,W]\times[0,b]\). The remaining rectangles
+\([r,W]\times[b,H]\) and \([0,r]\times[s,H]\)
+have width and height, respectively, divisible by \(b\).
+Use whichever gap is smaller.
+\end{itemize}
+In a decided case return a fixed affirmative or negative instance,
+say the unit board and unit tile with request one or two.
+No geometric lift is asserted here. For example eight \(1\times3\)
+bars fit on \(5\times5\) by the four rectangles above.
+Lemma~\ref{lem:table} forces the central cell to be vacant.
+No grid can contain two of its four edge neighbors, so this
+example needs at least four grids.
+
+Otherwise use Theorem~\ref{th:change}, writing the resulting walls
+in order \(W\ge H\), and again denoting the tile lengths by
+\(a<b\), with \(p=ab\). We still have \(a\ge2\),
+\(b\le6K\), and the same \(K\).
+
+\emph{Both walls long.}
+Let \(C_0=10^{10}\). When
+\[
+         H\ge C_0p,\qquad WH\ge 5a(C_0p)^2 ,
+\]
+return an affirmative instance. Indeed
+\cite[Theorem~1.1]{Uniform} attains the least waste at least
+\(\max(D_a,D_b)\) that is congruent to \(WH\) modulo \(p\).
+The present \(K\) already satisfies those two conditions.
+When \(H\ge C_0p\) but the area test fails, keep the instance.
+We have
+\[
+         W<5aC_0p,\quad H<\sqrt{5a}\,C_0p,\qquad
+         n<5aC_0^2p.
+\]
+Here and below \(n\) denotes the count at the current step.
+These integers are \(O(K^3)\).
+
+\emph{The shorter wall below \(C_0p\).}
+If \(W>K\) there must be a full column, so reject if \(H\) is
+not fillable. For \(W\ge T\) in \eqref{eq:threshold}, remove
+\[
+                  j=1+\fl{(W-T)/p}
+\]
+periods, and subtract \(jH\) from the request.
+Theorem~\ref{th:width} proves equivalence at every deletion.
+Since \(T-p>K\), all new counts are positive.
+For \(W<T\) leave the input as it is.
+
+Now \(q<C_0\), \(m<C_0b\), hence \(E=O(b)\). The final
+width is at most \(O(Kpb)=O(K^4)\) and
+\(n\le WH/p<C_0W\). This proves the asserted numerical
+and binary bounds. All tests and reductions take polynomial bit
+time, including the single division for the number of periods.
+
+To lift a grid certificate, first append all the removed periods
+as a single strip. Its width is a multiple of \(p\), so the
+fixed filling sum of \(H\) uses at most two grids. Undo any
+transposition and the tile change by Theorem~\ref{th:change},
+and scale by \(g\). The result has exactly the requested count
+on the original board.
+\end{proof}
+
+\subsection{Words and column configurations}
+\begin{proof}[Proof of Corollary~\ref{cor:time}]
+In an arithmetically decided case the verifier repeats the
+polynomial-time test. Otherwise use the reduced request, now
+written \(n'\). Its certificate can be a word of length \(n'+K\)
+over three symbols. The use of the two tile orientations and
+a waste symbol goes back at least to the HVZ algorithm of
+Martins and Dell \cite{HVZ}. We use one symbol per vacant
+unit cell on the reduced board.
+
+Always take the lowest uncovered unit cell, breaking ties by
+the smallest horizontal coordinate. Place the indicated piece
+with that lower left corner. In any partition of the board, the
+remaining piece containing that cell must have precisely that
+corner. Thus some word describes every integral solution.
+Reject any overlap, excursion outside the board or incorrect
+total count. The number of symbols gives the bit bound.
+Length is checked first. Even on malformed words we may use
+the list of rectangles already placed, or keep the filled height
+on maximal horizontal intervals. Each placement changes that
+height on one subinterval of a lowest interval. No array indexed
+by the original dimensions is needed.
+
+For deterministic search, sweep the longer axis of the kernel.
+At a cut record the intervals occupied by tiles continuing across
+it, each with bottom, height and remaining width. Also record
+the number of vacant cells used. For any fixed state and column
+index, the number of tiles already started is determined by the
+processed area minus the vacancies plus the reservations beyond
+the cut, divided by \(p\).
+
+There are at most \(H/a\) intervals, with \(H\) now the shorter
+wall. In the first retained range this is at most
+\(C_0 b\sqrt{5a}\), and in the second it is at most \(C_0 b\).
+Either is \(O(K^{3/2})\). Each entry has \(O(\log(K+2))\)
+bits. To fill the next column, skip the continuing tiles and
+work from bottom to top, placing a tile or spending a vacant
+cell at each first free position. This needs at most \(H/a+K\)
+choices of new pieces in one column. Reject overlaps and
+violations of the walls or vacancy budget. Decrease all remaining
+widths by one and forget completed tiles. The reservations are
+exactly the information needed for the next step, so one history
+per state suffices. Require no outstanding reservation and
+exactly \(K\) vacancies at the end.
+
+There are \((K+2)^{O(K^{3/2})}\) states per column. The
+transition enumeration and the polynomial number of columns
+fit the bound in the corollary.
+\end{proof}
+
+\FloatBarrier
+\section{An area test from the same change of sides}\label{sec:area}
+
+Changing the tile preserves the number of whole periods in
+each wall. It can reduce the distance of a modular inverse from zero.
+
+Assume \(2\le a<b\), \(K>0\) and \(K\ge\max(D_a,D_b)\).
+Write
+\[
+   A=\res{a^{-1}}b,\qquad J=\min(A,b-A),\qquad
+   F=\max\{1,\min(a,J,p/K,KJ/b)\}.
+\]
+The term \(KJ/b\) is at most \(K/2\). It can be much smaller when
+the inverse is close to either end of \([0,b]\).
+
+\begin{theorem}\label{th:area}
+The requested count fits if
+\begin{equation}\label{eq:scale}
+   \min(W,H)\ge C_*p,\qquad WH\ge C_*^2p^2 F,
+   \qquad C_*=2\cdot10^{23}.
+\end{equation}
+There are negative instances with both walls of order
+\(p\sqrt F\) in which \(K/a\) and \(J/b\) both tend to zero
+and \(F=KJ/b\) tends to infinity.
+\end{theorem}
+
+We separate the contribution of the change of sides from the
+area theorems it uses. With \(c,d\) as in
+Theorem~\ref{th:change}, put \(p'=cd\), and let \(J'\) be the
+distance of \(c^{-1}\bmod d\) from zero on the residue circle.
+\begin{lemma}\label{lem:period}
+For either wall \(Z\) and its image \(Z'\),
+\[
+          \fl{Z'/p'}=\fl{Z/p},\qquad
+          J'\le J,\qquad J'<3+6KJ/b .
+\]
+\end{lemma}
+\begin{proof}
+Every endpoint \(tp\) has labels zero and maps to \(tp'\).
+The order on the retained coordinates proves the first equality.
+
+Set \(B=\res{b^{-1}}a\), \(C=(Bb-1)/a\), as before.
+Thus \(0<C<b\) and \(C=b-A\). Define \(B',C'\) in
+the same way from \(c,d\). In the joint change,
+\(C'=2l+h\le ul+vh=C\) by \eqref{eq:basis}. Similarly
+\(d-C'\le b-C\), using \(q-l,r-h\) in place of \(l,h\).
+In the one-side change, \(B'=B\) and \(d\le b\), so both
+inequalities follow from \(C'=(Bd-1)/a\) and
+\(d-C'=((a-B)d+1)/a\). This proves \(J'\le J\).
+
+In the joint change the two fractions \(C/b,C'/d\) lie in
+one gap of length \(1/(qr)\le1/(2K)\), since
+\(qr\ge q+r-1\ge2K\). In the one-side case their distance
+is \((1/d-1/b)/a<1/(2K)\). With no change the distance is
+zero. Taking distance to the nearer endpoint of \([0,1]\)
+cannot increase this difference, so
+\[
+           J'< d\left(J/b+1/(2K)\right)\le 6KJ/b+3 .
+\]
+\end{proof}
+
+\begin{proof}[Proof of sufficiency in Theorem~\ref{th:area}]
+The condition with factor \(a\) follows from
+\cite[Theorem~1.1]{Uniform}. The factors \(J\) and \(p/K\)
+follow from the companion preprint
+\cite[Theorems~1.3 and~1.1]{Walls}, respectively.
+Their side constants are \(10^{17}\) and \(10^{23}\).
+For the latter use \(\lceil p/K\rceil\le2\max(1,p/K)\).
+In all these tests the area congruence is automatic from
+\(K=WH-np\).
+
+If \(KJ/b\) gives the minimum, apply the inverse test of
+\cite[Theorem~1.3]{Walls} to the changed instance.
+Lemma~\ref{lem:period} gives \(J'\le9F\).
+Every \(Z\ge2p\) has \(Z'/p'\ge Z/(2p)\). Hence
+\[
+     \frac{W'H'}{(p')^2}\ge \frac{WH}{4p^2}
+         \ge 10^{46}F\ge 10^{34}J',
+\]
+and each new wall is at least \(10^{17}p'\).
+This suffices on the changed board. Carry the conclusion back by
+Theorem~\ref{th:change}.
+\end{proof}
+
+There is a smaller numerical constant for the factor \(K\) alone
+that uses only \cite[Theorem~1.1]{Uniform}. Put \(C_0=10^{10}\).
+It suffices to have
+\[
+       \min(W,H)\ge C_0p,\qquad WH\ge25C_0^2Kp^2 .
+\]
+Indeed \(c\le4K\) by \eqref{eq:new} and the one-side rule.
+Each length in periods retains at least a fraction
+\(C_0/(C_0+1)\) when it starts at or above \(C_0\).
+Consequently \(W'H'/(p')^2\ge5c C_0^2\).
+The order \(K\) also follows with larger constants from
+\cite[Sections~1 and~17]{Uniform}. For \(K<a\) both products
+equal \(K\), and both dimensions of each residue rectangle
+are at most \(K\). Thus the ratio of the product of the two
+largest side lengths, one on each axis, to the area \(K\)
+is at most \(K\) in the equal-product corollary there.
+For \(K\ge a\) use the factor \(a\) directly.
+
+\subsection{A direct count in the companion construction}
+The factor \(KJ/b\) is also implicit in the construction in \cite[Section~4]{Walls}.
+Here are the counts. Let \(k_*\le K\) be the least nonnegative waste
+allowed by the two residue bounds and the area congruence.
+Zero is a tiling case on these large boards. For \(k_*>0\), use the
+two lists of that proof, each with at most five nonempty rectangles
+of total area \(k_*\). The cutting length \(D\) there satisfies
+\(b/D<6J\). Skip the common columns and cut every rectangle
+directly at this length on both axes. Since
+\(x+y\le xy+1\) for positive integral sides, the number of
+pieces in the two lists together is at most
+\[
+ \sum \lceil x/D\rceil\lceil y/D\rceil
+ \le 2k_*/D^2+(2k_*+10)/D+10\le4k_*/D+20 .
+\]
+The residual matching procedure of that proof now has at most
+this many overlaps of pieces in cumulative area. It uses at most
+\(734\) transitions per overlap. Each original rectangle gives
+at most four regions of equal-sized pieces, hence at most twenty
+regions per list, within the bound of twenty-four there.
+The same limits on the lengths of the issuing words apply.
+Thus fewer than \(734(24k_*J/b+20)\) transitions suffice,
+giving the same order of area by the placement lemma in
+\cite[Section~2]{Walls}. The proof by changing sides instead
+transfers the stated inverse test as a whole.
+
+\subsection{A family at the smaller scale}
+For the crossed residues below, \cite[Section~18, last corollary]{Uniform}
+already gives both the obstruction we use and a sufficient area
+factor \(1+2kJ/b\) at wall constant \(10^{10}\).
+Theorem~\ref{th:area} applies to general residue tables.
+Fix integers
+\[
+    h\ge4,\qquad k\ge100h,\qquad Q\ge k,\qquad
+    a=hQ+1,\qquad b=h(Q+1)+1 .
+\]
+The lengths are coprime. Choose both walls in
+\([mp,(m+1)p)\), with \(m=\fl{\sqrt{k/h}/10}\), by
+\begin{equation}\label{eq:cross}
+   (W,H)\equiv(1,k)\pmod a,\qquad (W,H)\equiv(k,1)\pmod b .
+\end{equation}
+Take the area floor, so \(K=k\) since
+\(WH\equiv k\pmod p\) and \(0<k<p\).
+Both tables are forced high products. Here
+\[
+   A=J=Q+1,\qquad \frac1{h+1}<\frac Jb<\frac1h ,
+   \qquad F=kJ/b .
+\]
+Indeed \(a(Q+1)-bQ=1\), and \(kJ/b\) is smaller than
+\(a,J,p/k\) and greater than one.
+
+\begin{proof}[Proof of nonattainment in Theorem~\ref{th:area}]
+The necessary inequality for the crossed residues
+in \cite[Section~18, last corollary]{Uniform} is
+\[
+             \frac{WH}{p^2}\ge \frac{(k-1)aA}{6p}
+                         = \frac{(k-1)J}{6b}.
+\]
+Its hypotheses hold since \(k+1<a<b\),
+both walls are at least \(p\), and \(aA\le(p+1)/2\).
+But
+\[
+      \frac{WH}{p^2}<(m+1)^2\le\frac{k}{25h}
+               <\frac{k-1}{6(h+1)} .
+\]
+This is impossible. Taking \(h\to\infty\), \(k=h^2\)
+and \(Q=k^2\) gives the asserted limits.
+\end{proof}
+
+For fixed \(h,k\) all the instances in \eqref{eq:cross} have
+the same reduced tile lengths and walls. Indeed
+\[
+    \frac Ba=1-\frac Q{hQ+1}=\frac{h-1}{h}+\frac1{ha}.
+\]
+The first fraction on the right belongs to the list of order
+\(2k\). Any larger fraction on the list is at distance at
+least \(1/(2kh)\) from it. As \(a>2k\), the gap in
+\eqref{eq:gap} is independent of \(Q\).
+The retained wall labels and the integer period counts then
+determine the images uniquely. This also proves that changing
+\(Q\) preserves the decision at any other fixed pair of period
+counts for which the requests are positive.
+
+\FloatBarrier
+\section{The two squares revisited}\label{sec:example}
+
+Let \(t\ge5\) and take
+\begin{equation}\label{eq:family}
+ \begin{aligned}
+   a&=t, & b&=t+1, & n&=4t^2+4t+5,\\
+   W&=2t^2+t+1,& H&=2t^2+3t+2, & K&=2 .
+ \end{aligned}
+\end{equation}
+Here the two vacancy tables are a vertical domino modulo \(t\)
+and a horizontal domino modulo \(t+1\). The retained horizontal
+labels are \(0,1\) modulo \(t\) and \(0,1,2\) modulo \(t+1\).
+The vertical labels are reversed. We have \(B=1\), and the gap
+of order four containing \(1/t\) is \((0,1/4)\).
+Theorem~\ref{th:change} gives \(c=5,d=6\). In the notation of
+\eqref{eq:point} the two walls have triples
+\[
+          (i,j,\text{period index})=(1,2,2),\quad (2,1,2).
+\]
+Thus every member reduces to the same question about
+\(125\) tiles on the \(56\times67\) pallet.
+
+Here is the resulting layout at any scale. Write
+\(S=t^2,\ Q=t(t-1)\). One grid of width \((t+1)^2\) and
+height \(S\) starts at the origin. Another grid of width \(Q\)
+and height \((t+1)(t+2)\) starts at \((0,S)\).
+Copy both grids by a half-turn around the center of the pallet.
+The remaining box, with lower left corner \((Q,S)\), has
+dimensions \((3t+1)\times(3t+2)\). Use local coordinates there.
+Three \((t+1)\times t\) tiles start at
+\[
+                (0,0),\qquad (t,t+1),\qquad(2t,2t+2).
+\]
+Place two vertical tiles of width \(t\) and height \(t+1\)
+stacked from \((0,t)\), and one more at \((t,2t+1)\).
+Copy these two grids by the half-turn. This gives the central
+arrangement of Figure~\ref{fig:opening}. The two uncovered unit
+cells have local coordinates \((t,t)\) and \((2t,2t+1)\).
+The four outer grids contain
+\[
+          2t(t+1)+2(t-1)(t+2)=4t^2+4t-4
+\]
+tiles. The nine central tiles give the desired count.
+It is optimal by area since \(K=2<p\).
+
+The reduction also gives small negative instances. Take
+\(a=t,b=t+1, W=H=p+1,n=p+2\). Then \(K=1\), both
+tables consist of the single high cell, and the gap of order two
+gives \(c=3,d=4\). The new request is fourteen tiles on
+\(13\times13\). An integral packing would leave one empty cell
+with both coordinates divisible by twelve. It must be a corner.
+At a vacant corner the two adjacent cells along the edges need
+different tiles. Both tiles must then cover the cell one step
+inward along both axes, since both tile lengths exceed one.
+This proves impossibility.
+
+\subsection*{Verification and limits}
+The accompanying implementation computes the kernel, checks grid
+and word certificates and carries grids in both directions.
+It also includes a complete column search for small kernels.
+An independent search on small boards compared \(3\,705\)
+original five-integer requests with the reduction and search.
+A further \(119\) tests used instances where a tile length actually
+changed. They included \(60\) joint changes and \(12\) negative
+answers. For \eqref{eq:family} the grid certificate on the
+reduced board was lifted and checked at \(t=2^{2200}\).
+The same example has a word certificate of \(127\) symbols.
+These calculations test the implementation. The uniform claims
+follow from the proofs.
+
+When \(K\) is polynomial in \(L\), the certificate bound is
+polynomial in \(L\). In general even the reduced instance can
+have exponentially many tiles. An additional idea is needed
+to bound the verification cost in terms of \(L\) alone.
+
+Nazeeh Abdul-Hadi selected the binary problem, directed the
+investigation and specified the verification and release criteria.
+OpenAI Codex developed the arguments, wrote the manuscript and
+software, prepared the diagrams and conducted the literature
+search and automated checks.
+
+\begin{thebibliography}{99}
+
+\bibitem{Phase}
+N. Abdul-Hadi, \emph{Period reduction by full-column phases},
+research note (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/869758de7dda0ad4ab777067025ae8e913f2ccb4/problems/14-pallet-loading/phase-peeling.md}{revision \texttt{869758d}}.
+
+\bibitem{Uniform}
+N. Abdul-Hadi, \emph{Uniform waste bounds and short certificates
+for pallet loading}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/869758de7dda0ad4ab777067025ae8e913f2ccb4/problems/14-pallet-loading/pallet.tex}{revision \texttt{869758d}}.
+
+\bibitem{Variable}
+N. Abdul-Hadi, \emph{Effective bounds for pallet loading with a
+variable long side}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/869758de7dda0ad4ab777067025ae8e913f2ccb4/problems/14-pallet-loading/bar-equality.tex}{revision \texttt{869758d}}.
+
+\bibitem{Walls}
+N. Abdul-Hadi, \emph{A uniform one-tile bound for pallet loading},
+companion preprint (2026).
+
+\bibitem{Barnes}
+F.~W. Barnes, \emph{Packing the maximum number of \(m\times n\)
+tiles in a large \(p\times q\) rectangle}, Discrete Math.
+\textbf{26} (1979), 93--100.
+\href{https://doi.org/10.1016/0012-365X(79)90115-8}{doi:10.1016/0012-365X(79)90115-8}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J. O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem~55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 28 December 2026.
+
+\bibitem{Marenco}
+J. Marenco, \emph{Column (and row) generation algorithms for the
+pallet loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+
+\bibitem{MD}
+G.~H.~A. Martins and R.~F. Dell, \emph{The minimum size instance of
+a Pallet Loading Problem equivalence class}, European J. Oper. Res.
+\textbf{179} (2007), 17--26.
+\href{https://doi.org/10.1016/j.ejor.2006.03.009}{doi:10.1016/j.ejor.2006.03.009}.
+
+\bibitem{HVZ}
+G.~H.~A. Martins and R.~F. Dell, \emph{Solving the pallet loading
+problem}, European J. Oper. Res. \textbf{184} (2008), 429--440.
+\href{https://doi.org/10.1016/j.ejor.2006.11.012}{doi:10.1016/j.ejor.2006.11.012}.
+
+\end{thebibliography}
+\end{document}

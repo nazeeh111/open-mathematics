@@ -1,0 +1,1644 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.18in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{url}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Two sweeps and a width threshold with growing excess in pallet loading},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\res}[2]{\langle #1\rangle_{#2}}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\ind}[1]{\mathbf1_{\{#1\}}}
+\newcommand{\opt}{\operatorname{Opt}}
+\newcommand{\pos}{\mathsf A}
+\newcommand{\negp}{\mathsf B}
+\definecolor{teal}{HTML}{116477}
+\definecolor{gold}{HTML}{AD5D06}
+\definecolor{ink}{HTML}{182B31}
+\definecolor{aqua}{HTML}{C8E3E5}
+\definecolor{cream}{HTML}{F9E9C3}
+\newcommand{\gr}[8]{%
+ \begin{scope}[shift={(#1,#2)}]
+ \fill[#7] (0,0) rectangle ({#3*#5},{#4*#6});
+ \foreach \i in {1,...,#5}
+   \draw[#8,line width=.20pt] ({#3*\i},0)--++(0,{#4*#6});
+ \foreach \i in {1,...,#6}
+   \draw[#8,line width=.20pt] (0,{#4*\i})--++({#3*#5},0);
+ \draw[ink,line width=.36pt] (0,0) rectangle ({#3*#5},{#4*#6});
+ \end{scope}}
+\setlength{\emergencystretch}{1.4em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title[Two sweeps in pallet loading]{Two sweeps and a width threshold\\
+with growing excess in pallet loading}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15}
+\keywords{Pallet loading, orthogonal packing, modular bounds,
+succinct certificates}
+\date{}
+\begin{document}
+\begin{abstract}
+A strip of width \(210\) on a pallet of height \(20324\)
+holds \(23\) tiles of size \(210\times881\). At one particular
+width, adding the strip raises the optimum by \(24\).
+We prove the exact transition in an infinite family in which
+the number of vertical bands and the rounding loss in the
+residue bound grow together. A single sweep attains one less
+than that bound. Two sweeps in opposite directions attain the
+bound at the threshold. A second family allows arbitrary
+rounding excess with one vertical band. A single optimal
+packing then gives exact counts across several further
+width periods. Each grid can be read directly in polynomial
+time in the binary input length.
+\end{abstract}
+\maketitle
+
+\section{A band that changes level}
+
+Can a \(722\times137\) pallet take \(549\) tiles of size
+\(4\times45\)? The area allows exactly that many.
+The key in Figure~\ref{fig:small} is to follow the upright
+tiles from left to right. They form a band that passes
+through two groups of horizontal rows. At the first crossing
+two vertical runs overlap in projection. At the second crossing
+two groups of horizontal rows do.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.198mm,y=.198mm,font=\small,>=Stealth]
+\fill[ink] (0,0) rectangle (722,137);
+\gr{0}{45}{45}{4}{2}{12}{aqua}{teal}
+\gr{92}{0}{45}{4}{14}{12}{aqua}{teal}
+\gr{0}{0}{4}{45}{23}{1}{cream}{gold}
+\gr{0}{93}{45}{4}{5}{11}{aqua}{teal}
+\gr{182}{48}{45}{4}{12}{11}{aqua}{teal}
+\gr{90}{48}{4}{45}{23}{1}{cream}{gold}
+\gr{225}{92}{4}{45}{124}{1}{cream}{gold}
+\draw[ink,semithick] (0,0) rectangle (722,137);
+\draw[ink,->] (90,-25) node[below] {First cut \(90\)}--(90,-3);
+\draw[ink,->] (225,162) node[above] {Second cut \(225\)}--(225,140);
+\draw[ink,->] (515,162) node[above] {\(124\) upright tiles}--(515,140);
+\end{tikzpicture}
+\caption{Seven grids contain \(549\) tiles. The three upright
+runs hold \(23,23,124\) tiles. The horizontal groups have
+heights \(48\) and \(44\), one above and one below \(45\).
+The two crossings and the right edge leave respectively
+\(6,43,45\) unit squares empty.}
+\label{fig:small}
+\end{figure}
+
+We treat the five binary inputs of the pallet loading
+problem~\cite{TOPP}. Each tile can turn independently
+through a right angle. Positions are real, all sides are
+parallel to the walls and interiors are disjoint. A grid
+is a rectangular array of tiles in a single orientation.
+A formula for an indexed grid can describe a packing whose
+full list is exponentially long.
+
+We first state the width threshold and prove its upper
+bound by controlling the vacancies in individual columns.
+The one-sweep construction in
+Section~\ref{sec:one} gives the narrow-board packing.
+Section~\ref{sec:pairs} pairs neighboring groups differently
+on two passes to obtain the last tile.
+Section~\ref{sec:single} gives the version with a single
+upright band, and Section~\ref{sec:general} treats arbitrary
+stage sizes. Section~\ref{sec:extend} continues the formula
+beyond the first width period. The general complexity
+question remains open.
+
+\subsection{A sharp transition}
+Write \(\opt(W,H;a,b)\) for the maximum number of tiles of
+sides \(a,b\) in a pallet of width \(W\) and height \(H\).
+For an integer \(x\), write \(\res{x}{p}\) for its least
+nonnegative residue modulo a positive integer \(p\).
+An indicator \(\ind{C}\) is one when \(C\) holds and zero otherwise.
+
+\begin{theorem}\label{th:main}
+Take integers \(r\ge3,\ \ell\ge1,\ j\ge0\). Set
+\[
+\begin{aligned}
+ c&=r\ell+2, & \beta=e&=c-1, & \tau&=(r^2-1)c+1,\\
+ a&=c(\tau+1), & \delta&=a/r, & b&=(r+1+j)a+\tau,\\
+ m&=(r+1)c-1, & F&=\tau+(r+1)c, & H&=(\beta+m)b+F .
+\end{aligned}
+\]
+Choose any integer \(Q\) satisfying
+\[
+ Q\ge(2r+2)\delta+1,\qquad Qb\equiv1-(r+2)\delta\pmod a .
+\]
+For each integer \(h\ge0\) with \(D=ha+\delta<b-F\),
+put \(W=Qb+D\). Then
+\begin{equation}\label{eq:answer}
+ \opt(W,H;a,b)=\frac{WH-DF-be}{ab}-\ind{h<r}.
+\end{equation}
+The fraction is an integer. The count and the parameters
+of an attaining packing are computable in polynomial bit
+time. So is any specified grid in the packing.
+\end{theorem}
+
+The classical bar comparison~\cite{Barnes} leaves at least
+\(DF\) squares empty. The fraction in \eqref{eq:answer}
+also subtracts the excess \(be\) needed to round the
+tile count down to an integer. For \(h<r\) there must be
+another \(ab\) vacant squares.
+
+For \(r=3,\ell=1,j=0\) we have \(a=210,\ b=881\),
+\(H=20324\), \(e=4\), and the least eligible \(Q\)
+is \(601\).
+\begin{center}
+\begin{tabular}{@{}rrrrl@{}}
+\toprule
+\(h\)&Width&Rounded bound&Optimum&Construction\\
+\midrule
+0&529551&58173&58172&One sweep\\
+1&529761&58196&58195&One sweep\\
+2&529971&58219&58218&One sweep\\
+3&530181&58242&58242&Paired exchanges\\
+\bottomrule
+\end{tabular}
+\end{center}
+At the last step the increase is \(24\).
+The extra strip alone fits only \(23\) tiles.
+
+\subsection*{Background and comparison}
+Barnes~\cite{Barnes} obtains the exact waste for a fixed
+coprime tile shape on sufficiently large pallets.
+For block constructions and exact numerical methods
+see Martins and Dell~\cite{MD} and Marenco~\cite{Marenco}.
+Here all four dimensions vary. The question is whether
+a short description suffices even when the arrangements
+have many repeated groups.
+
+We use the mixed shifts of~\cite{Turns} and the column
+comparison and nested margins of~\cite{Interlaced}.
+The latter paper treats a growing number of upright bands
+at zero rounding excess. In its general construction the
+packet returns to its original level after each group is
+shifted, using a width allowance quadratic in the number
+of groups. Here two passes give a linear allowance, with
+explicit cuts for the paired groups. The family in
+Theorem~\ref{th:main} has positive excess and a sharp
+threshold across the whole indicated range of \(h\).
+
+\section{Why the last tile fails}
+
+We give the column argument for the particular parameters we
+need. It uses the following notation throughout the note.
+For coprime tile sides \(1<a<b\), suppose all parameters
+are integers and
+\begin{equation}\label{eq:setup}
+ \begin{gathered}
+  W=Qb+D,\qquad H=(\beta+m)b+F,\qquad U=mb+F,\\
+  Q\ge1,\quad 1\le\beta<m<a,\quad a\mid U,\quad
+  D,F>0,\quad D+F<b,\\
+  D=ha+\delta,\qquad h\ge0,\qquad 0<\delta<a .
+ \end{gathered}
+\end{equation}
+The height is the sum of a horizontal stack of height \(U\)
+and \(\beta\) upright bands of height \(b\) each.
+Choose positive integers \(k,z,L,\tau,q,n\) with
+\begin{equation}\label{eq:coords}
+ \begin{gathered}
+ k,z\le\beta<k+z,\qquad kb+L\equiv zb-\tau\equiv0\pmod a,\\
+ zL+k\tau=a,\qquad m=qk+nz,\qquad F=qL-n\tau .
+ \end{gathered}
+\end{equation}
+Call the \(q\) groups of height \(kb+L\) type \(\pos\)
+and the \(n\) of height \(zb-\tau\) type \(\negp\).
+These heights are positive multiples of \(a\) and together
+give \(U\). Put \(T=q+n\).
+
+\begin{lemma}\label{lem:upper}
+Suppose \eqref{eq:setup} and \eqref{eq:coords} hold.
+Every packing leaves at least \(DF\) unit squares of area
+unused. Define
+\[
+ p_+=\min_{1\le i\le m}\res{-ib}{a},\qquad
+ p_-=\min_{1\le i\le\beta}\res{ib}{a}.
+\]
+If the waste is \(DF+be\) with
+\(0\le e<\min(\delta,a-\delta,b-D-F,p_+,p_-)\),
+then \(n\tau\le hF\).
+\end{lemma}
+\begin{proof}
+Floor each lower coordinate. For each pair, a valid separating
+inequality with an integer offset survives, as do the wall
+inequalities. We can now count half-open cells indexed from
+zero. A column sample consists of all columns of a fixed
+residue \(i\) modulo \(b\). The first \(D\) samples have
+\(Q+1\) columns and are called special. All others have
+\(Q\) and are ordinary. Define row samples in the same way.
+
+Let \(d_i=\ind{i<D}\) and \(f_j=\ind{j<F}\) for residues
+from \(0\) to \(b-1\). At intersections of the two samples
+the vacancy count has the form
+\[
+   w_{ij}=d_i f_j+\lambda_i+\mu_j.
+\]
+Indeed the pallet contributes \((Q+d_i)(\beta+m+f_j)\).
+A horizontal tile subtracts a function of \(j\) only, and
+a vertical tile a function of \(i\) only. Choose integer
+addends with \(\min_i\lambda_i=0\). The total waste equals
+\(DF+be\) with \(e=\sum_i\lambda_i+\sum_j\mu_j\).
+A negative \(\mu_j\) must be \(-1\) at a special row,
+forcing every ordinary \(\lambda_i\ge1\). This gives
+\(e\ge b-D-F>0\). Thus the waste is at least \(DF\), and
+under the strict hypotheses all addends are nonnegative.
+
+Call a column sample clean if \(\lambda_i=0\). It has
+\(\mu+d_i F\) vacancies, where \(\mu=\sum_j\mu_j\).
+There is a clean ordinary sample, since at most \(e<b-D\)
+samples are unclean. In a physical column \(x\) let \(g_x\)
+be its vertical tile count minus \(\beta\), \(t_x\) its
+vacancies and \(B_x\) its horizontal tile count. Then
+\[
+  -\beta\le g_x\le m,\qquad bg_x+t_x=U-aB_x .
+\]
+On a clean ordinary sample each \(t_x\le\mu\le e\).
+Either sign of a nonzero \(g_x\) would force at least
+\(p_+\) or \(p_-\) vacancies. Thus \(g_x=0\), and then
+\(a\mid t_x\) gives \(t_x=0\). In particular \(\mu=0\).
+On a clean special sample the totals of \((g_x,t_x)\)
+are \((m,F)\), since each sample counts every horizontal
+tile exactly once.
+
+Select two lists of clean offsets
+\[
+ Y=(r_0,r_0+a,\ldots,r_0+ha),\quad
+ X=(-l,r_1,\ldots,r_1+(h-1)a,D+\rho).
+\]
+There are no interior entries in \(X\) when \(h=0\).
+For \(Y\), choose \(0\le r_0<\delta\), possible since
+each unclean special residue spoils at most one choice.
+Choose \(b-l\) and \(D+\rho\) as the last and first
+clean ordinary residues. The \(l-1+\rho\) unclean ordinary
+residues at the two ends are distinct. Thus the interval
+\(\delta+\rho\le r_1\le a-l\) has strictly more integer
+points than the number of unclean special residues. Each
+of those residues spoils at most one choice. All gaps
+between successive \(X\) offsets are now at most \(a\).
+See Figure~\ref{fig:columns}.
+
+Translate both lists by \(jb\) for each \(0\le j\le Q\).
+A vertical tile meeting \(Y\) meets it only once. It must
+meet \(X\), since fewer than \(a\) integer columns lie
+strictly between consecutive entries there. Write
+\((g,t)\) for the sum on \(Y\) minus that on \(X\) in
+this copy. Outside the board, use \(g_x=t_x=0\), adding a
+fictitious vertical count of \(\beta\) only on \(X\).
+As \(X\) has one extra entry, \(g\le\beta\).
+Also \(bg+t\equiv0\bmod a\).
+
+Put \(P=(\tau g+zt)/a\) and \(R=(Lg-kt)/a\).
+Both are integers and \(g=kP+zR,\ t=LP-\tau R\).
+If \(R>0\), then \(P\le0\) since \(k+z>\beta\).
+Hence \(\tau R\le-t\), bounded above by the vacancies
+on \(X\). For \(R\le0\) that vacancy bound holds directly.
+Each outer probe visits a whole ordinary sample and one
+fictitious position, and the other probes visit whole
+special samples. The total difference is \((m,F)\).
+Summing the bound on \(\tau R\) gives
+\(\tau(Lm-kF)/a=n\tau\le hF\), as required.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.222mm,y=6.3mm,font=\small,>=Stealth]
+\fill[aqua!65] (0,-.6) rectangle (490,.7);
+\draw[ink] (-58,0)--(565,0);
+\foreach \x in {35,245,455}{
+ \fill[teal] (\x-5,0) rectangle ++(10,.68);
+ \node[above] at (\x,.68) {\(\x\)};}
+\foreach \x in {-1,140,350,490}{
+ \fill[gold] (\x-5,0) rectangle ++(10,-.43);
+ \node[below] at (\x,-.43) {\(\x\)};}
+\node at (557,.58) {\(Y\)};
+\node at (557,-.58) {\(X\)};
+\draw[ink,thin,|<->|] (0,-1.6)--(490,-1.6)
+ node[midway,fill=white,inner sep=1pt] {special residues};
+\foreach \x/\y in {-40/1.65,150/2.4,325/1.65}{
+ \draw[ink] (\x,\y) rectangle ++(210,.42);}
+\foreach \x in {-1,140,350,490}
+  \draw[gold,densely dashed] (\x,0)--(\x,1.65);
+\end{tikzpicture}
+\caption{Possible clean probes for \(r=3,\ell=1,h=2\),
+with \(a=210\) and \(D=490\). Each outlined interval
+has width \(210\) and hits one \(Y\) probe. The two
+lower intervals each hit two \(X\) probes. This only
+helps the inequality. Markers are widened for visibility.}
+\label{fig:columns}
+\end{figure}
+
+The strict comparison with \(p_+\) matters.
+For \(W=14,\ H=31,\ a=7,\ b=10\) one has
+\(h=0,\ \beta=1,\ m=2,\ e=p_+=1\) at the rounded
+count of six. Two columns of three upright tiles
+attain that count, although \(n\tau=3>hF\).
+We give the corresponding example for \(p_-\)
+after Corollary~\ref{cor:one}.
+
+\begin{proof}[Upper bound in Theorem~\ref{th:main}]
+Since \(\tau\equiv-1\bmod r\), the number \(\delta\)
+is integral. Also \(\tau\equiv1\bmod c\), so
+\(\gcd(a,b)=1\). Take
+\[
+ k=\beta,\quad z=1,\quad L=\tau+c,\quad q=r+1,\quad n=r.
+\]
+These give \eqref{eq:coords} and \(a\mid U\).
+We have \(m<a\), and at \(h=r\)
+\[
+ b-D-F=(1+j)a-\delta-(r+1)c>c-1,
+\]
+since \(a-\delta\ge(r-1)(\tau+1)\).
+This also holds for smaller \(h\).
+
+We have \(p_-=\tau\), as \(i\tau<a\) for \(1\le i\le\beta\).
+For \(1\le i\le m\), write \(i=dc+v\) with \(0\le v<c\),
+\(0\le d\le r\). Then \(-ib\equiv dc-v\tau\bmod a\).
+At \(v=0\) the residue is \(dc\). For \(v>0\) it is
+\(a+dc-v\tau\ge\tau+c\), since \(rc<\tau\).
+Thus \(p_+=c\).
+
+As \(a\mid U\), the rounding excess is determined by
+\[
+ e_0=\res{(WH-DF)/b}{a}=\res{\beta W+mD}{a}.
+\]
+Here \(W+q\delta\equiv W+T\delta\equiv1\bmod a\)
+by the condition on \(Q\) and \(r\delta=a\).
+Hence \(e_0=\beta=e\), proving integrality.
+For \(h<r\), all strict hypotheses of Lemma~\ref{lem:upper}
+hold, but
+\[
+ n\tau-(r-1)F=\tau-(r^2-1)c=1 .
+\]
+This excludes the last tile.
+\end{proof}
+
+For example, at the third width in the table we have
+\(p_+=5,\ p_-=41,\ e=4\). An ordinary clean sample
+therefore has no vacancies. The two interior \(X\)
+samples in Figure~\ref{fig:columns} supply
+\(2\cdot61=122\) vacancies. The comparison requires
+\(3\cdot41=123\).
+
+\section{One sweep with two packet sizes}\label{sec:one}
+
+Throughout the constructions assume \eqref{eq:setup} and
+\eqref{eq:coords}. A packet is a set of adjacent upright
+bands with the same horizontal starting residue modulo \(a\).
+Call that residue their phase. A horizontal group has a
+phase modulo \(b\) in the same sense.
+Write \(K=\max(k,z)\), \(S=\min(k,z)\), and
+\(J=\res{-D b^{-1}}{a}\). The inverse is taken modulo \(a\).
+In particular \(1\le J<a\).
+
+The mixed shifts \(D,D-b\) and the larger packet first
+occur in the long-board construction of~\cite[Section 5]{Turns}.
+Here we specify the cuts directly and retain the exact
+loss at the right wall.
+\[
+\begin{array}{c|ccc}
+ &\text{group height}&\text{bands}&\text{shift}\\ \hline
+ \pos&kb+L&k&D\\
+ \negp&zb-\tau&z&D-b
+\end{array}
+\]
+Put the groups using \(K\) bands first from the bottom,
+breaking a tie in favor of \(\pos\). Let \(M_1\) be the
+number of groups of this first type. For group \(i\)
+let \(s_i,\sigma_i,u_i\) be its band count, shift and
+height, and \(y_i\) the sum of preceding heights. Let
+\(v_i\) count the \(\negp\) groups through \(i\). Put
+\[
+ x_0=0,\qquad x_i=(iJ+v_i)b,\qquad
+ t_i=(K-s_i)b+y_i,\qquad \rho_i=\res{W-x_i}{a}.
+\]
+
+\begin{proposition}\label{prop:one}
+If \(Q\ge TJ+n\), a packing in at most \(3T+3\) grids
+has waste
+\[
+ DF+b(n\tau+E'),\qquad
+ E'=(\beta-K)\res{W}{a}+(K-S)\rho_{M_1}+S\rho_T .
+\]
+\end{proposition}
+\begin{proof}
+Start \(K\) upright bands below the horizontal stack
+and \(\beta-K\) above it. The moving bands pass upward
+through one group at a time. At the change of type their
+lowest \(K-S\) bands stop climbing. The remaining \(S\)
+pass through the rest of the groups.
+
+Here are the grids, with \(s_{T+1}=0\). Omit empty
+rectangles. All intervals are half-open.
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Run&Horizontal interval&Vertical interval\\
+\midrule
+Horizontal before&\([0,x_i)\)&\([Kb+y_i,Kb+y_i+u_i)\)\\
+Horizontal after&\([x_i+\sigma_i,W)\)&\([t_i,t_i+u_i)\)\\
+Moving bands&\([x_{i-1},x_i+\sigma_i)\)&\([t_i,Kb+y_i)\)\\
+Bands left behind&\([x_i,W-\rho_i)\)&
+ \([t_i+u_i,t_i+u_i+(s_i-s_{i+1})b)\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The untouched bands run from \(0\) to \(W-\res{W}{a}\)
+at elevation \(U+Kb\).
+
+Each moving vertical interval has width \(Jb+D\), divisible
+by \(a\). The horizontal widths are multiples of \(b\).
+The next change starts at least \(Jb>D\) beyond the
+current cut \(x_i\), and the last one ends by \(W\).
+Immediately before a change the moving packet is below the
+chosen group. Immediately afterwards it is above.
+For a positive shift the two vertical stacks coexist across
+width \(D\), with a gap of height \(L\). For a negative
+one the old and new horizontal groups coexist across width
+\(b-D\), with a gap of height \(\tau\). The bands left
+behind continue at their new heights. Truncating them to
+their last whole tile costs \(bE'\) in total. Thus the
+waste is
+\[
+ qDL+n(b-D)\tau+bE'=DF+b(n\tau+E').
+\]
+Only two ranks can contribute nonempty runs of bands left
+behind. This gives the stated grid count.
+\end{proof}
+
+\begin{corollary}\label{cor:one}
+When \(\beta=1\), the sweep in Proposition~\ref{prop:one}
+attains the rounded upper count exactly when \(n\tau\le e_0\),
+where \(e_0=\res{W+mD}{a}\).
+\end{corollary}
+\begin{proof}
+Here \(k=z=K=S=1\) and \(T=m\). The only terminal gap
+has length \(E'=\res{W-x_T}{a}=\res{e_0-n\tau}{a}\),
+since \(x_T=(mJ+n)b\) and \(b\equiv\tau\bmod a\).
+Consequently \(n\tau+E'=e_0\) exactly in the stated range.
+\end{proof}
+
+In Figure~\ref{fig:small} we have
+\(W=722,\ H=137,\ a=4,\ b=45\), so
+\(Q=16,\ \beta=1,\ m=2,\ D=F=2\).
+We obtain \(q=n=1,\ L=3,\ \tau=1,\ e_0=2,\ J=2\).
+The cuts \(90,225\) give \(E'=1\) and waste
+\(2\cdot2+45(1+1)=94\).
+The optimum is therefore \(549\), filling the one-tile
+gap left by the tests in~\cite{Interlaced}. This numerical
+example is also covered by the earlier short-strip method
+of~\cite[Section 25]{Uniform}. Reflecting its seven grids
+from top to bottom gives precisely Figure~\ref{fig:small}.
+Corollary~\ref{cor:one} concerns this particular sweep.
+Other arrangements can attain the bound when it fails.
+
+For \(W=112,\ H=36,\ a=5,\ b=11\) we have
+\(h=0,\ \beta=1,\ m=2,\ p_+=3,\ p_-=\tau=1\).
+Here \(n=1,\ J=3\), and the rounded count of \(73\)
+has excess \(e_0=1=p_-\). The sweep attains this count
+with cuts at \(33,77\). So the strict comparison with
+\(p_-\) in Lemma~\ref{lem:upper} also matters.
+
+\begin{proof}[Attainment for \(h<r\) in Theorem~\ref{th:main}]
+Since \(\tau\equiv-1\bmod r\) and \(r\delta=a\), we have
+\(b\delta\equiv-\delta\bmod a\). Thus \(J=\delta\).
+Here \(K=\beta,\ S=1,\ M_1=q\). The width hypothesis in
+Proposition~\ref{prop:one} holds since \(\delta\ge n\).
+The residues at \(M_1,T\) are \(1\) and
+\(\res{1-r\tau}{a}=1+a-r\tau\), respectively, because
+\(1<r\tau<a\). Hence \(E'=e+a-r\tau\). The waste is
+\(DF+be+ab\), as required.
+\end{proof}
+
+\section{Pairing the groups on opposite passes}\label{sec:pairs}
+
+We first describe the margins for the general schedule
+from~\cite[Section 3]{Interlaced}. Their purpose is to make
+the shifts smaller. A group of type \(\pos\) will move
+by \(\delta\), one of type \(\negp\) by \(\delta-a\).
+The latter shift would send the right boundary of an
+unprepared group too far left. We advance such a group at
+the left margin before we start.
+
+\subsection{The two margins}
+Assume \(h\ge1\) and choose integers
+\[
+ 1\le s\le\min(h,n),\quad n=n_1>\cdots>n_{s+1}=0,
+ \qquad q_i=\ce{n_i\tau/L}\quad(1\le i\le s+1).
+\]
+Put \(P=(h-s)a,\ q_0=q,\ w_i=P+ia\).
+From bottom to top, start with \(q_0-q_1\) groups of
+type \(\pos\) at stage zero. At each stage \(i=1,\ldots,s\)
+put \(n_i-n_{i+1}\) groups of type \(\negp\), then
+\(q_i-q_{i+1}\) of type \(\pos\). The stages have
+nonnegative sizes since \(F>0\).
+
+At the left reserve width \(P\) in the horizontal stack and
+fill it to height \(mb\) with vertical tiles. At stage \(i\)
+reserve another width \(a\) for groups at stages at least
+\(i\). Their combined height is
+\((kq_i+zn_i)b+Lq_i-\tau n_i\). Fill the suffix from below
+with \(kq_i+zn_i\) upright tiles. Thus all groups of stage
+\(i\) start their horizontal rows at \(w_i\).
+
+For a multiple \(Z\) of \(b\), the right ends are
+\(Z+w_i+\delta\) for \(\pos\) and \(Z+w_i+\delta-a\)
+for \(\negp\). In the strip of width \(a\) starting at
+\(Z+w_{i-1}+\delta\) the available prefix contains
+\(q-q_i\) groups of type \(\pos\) and \(n-n_{i+1}\)
+of type \(\negp\). Fill it from below with
+\begin{equation}\label{eq:margin}
+ k(q-q_i)+z(n-n_{i+1})-d_i\quad\text{upright tiles},
+ \qquad d_i=\max\left(0,\ce{\frac{Lq_i-\tau n_{i+1}-F}{b}}\right).
+\end{equation}
+The available height differs from \(b\) times the first
+two terms by \(F-Lq_i+\tau n_{i+1}\), which proves the
+formula. At the end all rows have reached \(Z+D\).
+Each margin may be used at any common elevation of the
+corresponding stack.
+
+\begin{lemma}\label{lem:cost}
+Suppose the changes of level use area \(\delta L\) and
+\((a-\delta)\tau\) per group of the respective types.
+The waste of the margins and these changes together is
+\(DF+ab\sum_{i=1}^s d_i\).
+\end{lemma}
+\begin{proof}
+The initial strip costs \(PF\). Each pair of margin strips
+costs \(a(F-\tau(n_i-n_{i+1}))+ab d_i\).
+The changes cost \(q\delta L+n(a-\delta)\tau
+=\delta F+an\tau\). Add and use \(P+sa+\delta=D\).
+\end{proof}
+
+\subsection{The paired exchanges}
+For the wider boards of Theorem~\ref{th:main}, take
+\(s=r,\ n_i=r+1-i\). Then \(q_i=n_i\) for \(i\ge1\)
+since \(rc<L\) and \(L-\tau=c\). The order is
+\[
+ \pos_0,\negp_1,\pos_1,\ldots,\negp_r,\pos_r .
+\]
+The subscript specifies the stage. Every \(d_i\) in
+\eqref{eq:margin} vanishes because
+\[
+ Lq_i-\tau n_{i+1}=\tau+c n_i\le F .
+\]
+
+On the way down we cross the two groups of each stage
+together. On the way up we cross pairs straddling two stages.
+Figure~\ref{fig:pairs} shows why the shift occurs in only
+one of the two groups each time.
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=6.7mm,y=5mm,font=\small,>=Stealth]
+\def\panel#1#2#3#4#5#6{%
+ \draw[fill=#5,draw=ink] (#1,#2) rectangle (#3,#4)
+ node[midway] {#6};}
+\panel{0}{0}{3}{2}{aqua}{\(\negp_i\)}
+\panel{0}{2}{3}{6}{aqua}{\(\pos_i\)}
+\panel{0}{6}{5}{9}{cream}{\(K\) bands}
+\panel{3}{0}{8}{3}{cream}{\(K\) bands}
+\panel{3}{3}{8}{5}{aqua}{\(\negp_i\)}
+\panel{5}{5}{8}{9}{aqua}{\(\pos_i\)}
+\fill[ink] (3,5) rectangle (5,6) node[midway,white] {\(L\)};
+\node[above] at (4,9.1) {Downward pass};
+\draw[ink] (3,0)--(3,-.65) (5,0)--(5,-.65);
+\draw[ink,<->] (3,-.5)--(5,-.5);
+\node[below] at (4,-.6) {\(\delta\)};
+\begin{scope}[xshift=77mm]
+\panel{0}{0}{3}{3}{cream}{\(S\) bands}
+\panel{0}{3}{3}{7}{aqua}{\(\pos_{i-1}\)}
+\panel{0}{7}{5}{9}{aqua}{\(\negp_i\)}
+\panel{3}{0}{8}{4}{aqua}{\(\pos_{i-1}\)}
+\panel{3}{4}{8}{6}{aqua}{\(\negp_i\)}
+\panel{5}{6}{8}{9}{cream}{\(S\) bands}
+\fill[ink] (3,6) rectangle (5,7) node[midway,white] {\(\tau\)};
+\node[above] at (4,9.1) {Upward pass};
+\draw[ink] (3,0)--(3,-.65) (5,0)--(5,-.65);
+\draw[ink,<->] (3,-.5)--(5,-.5);
+\node[below] at (4,-.6) {\(a-\delta\)};
+\end{scope}
+\end{tikzpicture}
+\caption{Two different partners for \(\negp_i\).
+On the left \(\negp_i\) resumes immediately, while
+\(\pos_i\) starts late. On the right \(\pos_{i-1}\) resumes
+immediately, while \(\negp_i\) starts early. Black marks
+the gaps. Heights are schematic.}
+\label{fig:pairs}
+\end{figure}
+
+\begin{proof}[Attainment for \(h\ge r\) in Theorem~\ref{th:main}]
+Use the left stack at elevation zero and the right stack at
+\((K-S)b\), with \(Z=Qb\). Start \(K\) upright bands above
+the horizontal groups. Here \(K=k=\beta,\ S=z=1\).
+
+\emph{Downward pass.} For \(i=r,r-1,\ldots,0\) put
+\[
+ X_i=w_i+(q-i)Jb .
+\]
+End both horizontal groups at \(X_i\), omitting \(\negp_0\).
+Raise the groups by \(Kb\) and resume \(\negp_i\)
+at \(X_i\) and \(\pos_i\) at \(X_i+\delta\).
+End the old band stack at \(X_i+\delta\) and resume it
+below the groups at \(X_i\).
+
+Over the width \(\delta\) the new band stack and the
+resumed lower group lie below the old band stack.
+The gap has height \((Kb+L)-Kb=L\).
+The first vertical width is \(X_r+\delta\).
+The subsequent widths \(X_i+\delta-X_{i+1}=Jb+\delta-a\)
+are positive multiples of \(a\).
+As \(J\ge1\) and \(b>D=ha+\delta\ge a+\delta\),
+we have \(X_i-X_{i+1}=Jb-a>\delta\).
+Thus the exchange windows are disjoint.
+
+\emph{Upward pass.} Leave the lower \(K-S\) bands at the
+bottom. The upper \(S\) bands return through the horizontal
+groups. For \(i=0,\ldots,r\) put
+\[
+ Z_i=w_i+\delta+(q+i+1)Jb .
+\]
+At \(Z_i\) cross \(\pos_i\) and, if present,
+\(\negp_{i+1}\) immediately above it. End \(\pos_i\)
+at \(Z_i\) and \(\negp_{i+1}\) at \(Z_i+a-\delta\).
+Resume both at \(Z_i\), lowered by \(Sb\).
+End the moving packet below them at \(Z_i\) and resume
+it above them at \(Z_i+a-\delta\). At \(i=r\) only
+\(\pos_r\) is present, and all cuts are at \(Z_r\).
+
+Over width \(a-\delta\) the old and new \(\negp\) groups
+are separated by \(Sb-(Sb-\tau)=\tau\).
+The resumed \(\pos\) lies below both. The moving band
+widths are \(Z_0-X_0=Jb+\delta\) and
+\(Z_i-(Z_{i-1}+a-\delta)=Jb+\delta\), positive multiples
+of \(a\). Each horizontal cut agrees with its start
+modulo \(b\). In particular \(Z_i+a-\delta\) agrees
+with \(w_{i+1}\), the original start of \(\negp_{i+1}\).
+
+The first change follows the left margin as \(X_r\ge b>D\).
+The second pass follows the first as \(Z_0-X_0-\delta=Jb\).
+Finally \(Z_r=D+(T+1)Jb<Qb\) by the width hypothesis.
+
+The lower \(K-S\) bands start their last runs at
+\(X_0\equiv-q\delta\bmod a\).
+The returning \(S\) start theirs at
+\(Z_r\equiv-T\delta\bmod a\).
+Each band therefore leaves one unit of width unused.
+Together they lose \(b\beta=be\). By Lemma~\ref{lem:cost}
+the total waste is \(DF+be\). This proves the count.
+The cuts, group heights and stage positions are explicit
+integer formulas in the index. The narrow-board grids
+have the same property by Proposition~\ref{prop:one}.
+\end{proof}
+
+\subsection*{The fourth pallet in the table}
+At \(r=h=3,\ \ell=1,\ j=0,\ Q=601\), each \(\pos\)
+group has \(17\) horizontal rows and each \(\negp\)
+has four. The three left strips hold \(15,10,5\)
+upright tiles and the three right strips hold \(5,10,15\).
+Between them the four upright bands descend together.
+Only one returns. Figure~\ref{fig:order} shows the cuts.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=9.5mm,y=7.6mm,font=\small]
+\foreach \x/\i in {0/0,4/1,8/2,12/3}
+ \draw[ink,fill=aqua] (\x,0) rectangle ++(2,1)
+  node[midway] {\(\pos_{\i}\)};
+\foreach \x/\i in {2/1,6/2,10/3}
+ \draw[ink,fill=cream] (\x,0) rectangle ++(2,1)
+  node[midway] {\(\negp_{\i}\)};
+\foreach \x/\w/\i/\v in {0/2/0/246680,2/4/1/185220,6/4/2/123760,10/4/3/62300}{
+ \draw[ink] (\x+.1,1.16)--++(0,.35)--++(\w-.2,0)--++(0,-.35);
+ \node[above] at (\x+\w/2,1.53) {\(X_{\i}=\v\)};}
+\foreach \x/\w/\i/\v in {0/4/0/308420,4/4/1/370300,8/4/2/432180,12/2/3/494060}{
+ \draw[ink] (\x+.1,-.16)--++(0,-.35)--++(\w-.2,0)--++(0,.35);
+ \node[below] at (\x+\w/2,-.53) {\(Z_{\i}=\v\)};}
+\end{tikzpicture}
+\caption{The seven groups in order from bottom to top.
+Read the upper brackets from right to left on the descent
+and the lower brackets from left to right on the ascent.
+The numbers are positions along the width of the pallet.}
+\label{fig:order}
+\end{figure}
+
+\newpage
+\begin{corollary}\label{cor:pairs}
+In \eqref{eq:setup} and \eqref{eq:coords}, suppose
+\[
+ k\ge z,\quad q=n+1,\quad h\ge n,\quad
+ L\ge\tau,\quad n\tau>(n-1)L,\quad Q\ge(T+1)J+1.
+\]
+The paired construction gives waste \(DF+bE\), where
+\[
+ E=(\beta-K)\res{W}{a}+(K-S)\res{W+q\delta}{a}
+                         +S\res{W+T\delta}{a}.
+\]
+\end{corollary}
+\begin{proof}
+Replace \(r\) by \(n\) in the two passes. For
+\(1\le v\le n\) we have \((v-1)L<v\tau\le vL\).
+Thus \(q_i=n_i\) at every positive stage, and
+\(F=L+n(L-\tau)\) gives
+\(\tau+n_i(L-\tau)\le F\).
+All margin deficits vanish. The unused \(\beta-K\)
+bands run straight above both passes. They have phase
+zero. The other two terminal phases give the remaining
+terms in \(E\).
+\end{proof}
+
+\section{One upright band and arbitrary excess}\label{sec:single}
+
+One band can suffice even when the rounding loss grows
+without bound. In this family the excess coefficient
+can be chosen independently of the threshold.
+
+\begin{theorem}\label{th:single}
+Take integers \(r\ge2,\ e,j\ge0\), and set
+\[
+ \begin{gathered}
+ c=e+1,\quad \tau=(r^2-1)c+1,\quad
+ a=2\tau+c,\quad b=(r+1+j)a+\tau,\\
+ \beta=1,\quad m=2r+1,\quad F=\tau+(r+1)c,\quad
+ H=(m+1)b+F.
+ \end{gathered}
+\]
+Take \(Q\ge2m+1\) satisfying \(Qb\equiv e-(m+1)c\bmod a\).
+For \(D=ha+c<b-F\), \(h\ge0\), and \(W=Qb+D\),
+formula~\eqref{eq:answer} holds.
+\end{theorem}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.065mm,y=.065mm,font=\small]
+\fill[ink] (0,0) rectangle (1063,343);
+\gr{0}{0}{55}{16}{19}{18}{aqua}{teal}
+\gr{1045}{0}{16}{55}{1}{5}{cream}{gold}
+\gr{0}{288}{16}{55}{66}{1}{cream}{gold}
+\draw[ink,semithick] (0,0) rectangle (1063,343);
+\node[below] at (531.5,-16) {Width \(1063\), \(413\) tiles};
+\begin{scope}[shift={(1163,0)}]
+\fill[ink] (0,0) rectangle (1079,343);
+\gr{0}{119}{16}{55}{1}{4}{cream}{gold}
+\gr{16}{231}{16}{55}{1}{2}{cream}{gold}
+\gr{0}{55}{55}{16}{2}{4}{aqua}{teal}
+\gr{112}{0}{55}{16}{17}{4}{aqua}{teal}
+\gr{0}{0}{16}{55}{7}{1}{cream}{gold}
+\gr{16}{119}{55}{16}{4}{3}{aqua}{teal}
+\gr{222}{64}{55}{16}{15}{3}{aqua}{teal}
+\gr{110}{64}{16}{55}{7}{1}{cream}{gold}
+\gr{16}{167}{55}{16}{6}{4}{aqua}{teal}
+\gr{348}{112}{55}{16}{13}{4}{aqua}{teal}
+\gr{236}{112}{16}{55}{7}{1}{cream}{gold}
+\gr{32}{231}{55}{16}{8}{3}{aqua}{teal}
+\gr{458}{176}{55}{16}{11}{3}{aqua}{teal}
+\gr{346}{176}{16}{55}{7}{1}{cream}{gold}
+\gr{32}{279}{55}{16}{10}{4}{aqua}{teal}
+\gr{584}{224}{55}{16}{9}{4}{aqua}{teal}
+\gr{472}{224}{16}{55}{7}{1}{cream}{gold}
+\gr{582}{288}{16}{55}{31}{1}{cream}{gold}
+\gr{1047}{0}{16}{55}{1}{2}{cream}{gold}
+\gr{1063}{0}{16}{55}{1}{4}{cream}{gold}
+\draw[ink,semithick] (0,0) rectangle (1079,343);
+\node[below] at (539.5,-16) {Width \(1079\), \(420\) tiles};
+\end{scope}
+\end{tikzpicture}
+\caption{One band with \(r=2,\ e=1,\ j=0,\ Q=19\).
+The height is \(343\) and the tiles measure \(16\times55\).
+The added strip holds six tiles. The change in arrangement
+lets the pallet take seven more.}
+\label{fig:single}
+\end{figure}
+
+\begin{proof}
+Now \(\delta=c,\ k=z=1,\ L=\tau+c,\ q=r+1,\ n=r\)
+give \eqref{eq:setup} and \eqref{eq:coords}.
+Indeed \(\tau\equiv1\bmod c\) gives coprimality and
+\(mb+F\equiv(2r+2)\tau+(r+1)c\equiv0\bmod a\).
+At \(h=r\) the difference \(b-D-F\) is at least
+\(2\tau-(r+1)c>e\).
+The positive even indices \(2i\le m\) give
+\(\res{-2ib}{a}=ic\). The odd indices \(2i+1\le m\)
+give \(L+ic<a\), since \(rc<\tau\).
+Hence \(p_+=c,\ p_-=\tau\).
+The congruence on \(Q\) gives \(e_0=e\).
+As \(n\tau-(r-1)F=1\), Lemma~\ref{lem:upper}
+excludes the rounded count when \(h<r\).
+
+For the smaller count put horizontal tiles in
+\([0,Qb)\times[0,U)\), and upright tiles in
+\([Qb,Qb+ha)\times[0,mb)\). Fill the top band
+vertically from the left as far as possible.
+Below it the waste is \(DF+mbc\).
+Since \(0<mc-e<a\), the top band loses
+\(b(a-mc+e)\), giving total waste \(DF+be+ab\).
+
+For \(h\ge r\), use the same alternating stages as in
+Section~\ref{sec:pairs}, again with zero deficits.
+This time the single band climbs just once, as
+in~\cite[Theorem 4.1]{Interlaced}. To see this directly,
+give the left stack elevation \(b\) and the right
+stack elevation zero. Let group \(l\) have stage \(i\),
+shift \(\sigma_l=c\) or \(c-a\) according to its type,
+and put
+\[
+   x_0=0,\qquad x_l=w_i+2lb\quad(1\le l\le m).
+\]
+End its old rows at \(x_l\) and resume them one band
+lower at \(x_l+\sigma_l\), continuing to
+\(Qb+w_i+\sigma_l\). The band just below it runs
+from \(x_{l-1}\) to \(x_l+\sigma_l\). It restarts above
+the group at \(x_l\). The vertical widths are multiples
+of \(a\) since \(2b\equiv-c\bmod a\).
+Horizontal widths are \(2lb\) and \((Q-2l)b\).
+Successive cuts differ by at least \(2b\). The first
+follows the left margin and the last change ends before
+\(Qb\) since \(Q\ge2m+1\) and \(D<b\).
+The crossing losses are those of Lemma~\ref{lem:cost}.
+The final band at elevation \(U\) leaves width
+\(\res{W-x_m}{a}=e\), completing the construction.
+\end{proof}
+
+Figure~\ref{fig:single} shows the first positive value of
+\(e\) at \(r=2\). When \(e=0\), the theorem recovers the
+single-band threshold
+in~\cite[Theorem 1.1]{Interlaced}. The displayed cuts
+give direct access for arbitrary \(e\) as well.
+
+\section{Two passes for arbitrary stage sizes}\label{sec:general}
+
+The pairing in Section~\ref{sec:pairs} used a particular
+order of the groups. For any of the margin schedules one
+can still arrange the two passes in a linear number of
+exchanges. Here we send the larger packet upward first.
+The cuts need a little more room because we allow arbitrary
+changes in the sizes of successive stages.
+
+\begin{theorem}\label{th:general}
+Assume \eqref{eq:setup}, \eqref{eq:coords} and \(h\ge1\).
+For the schedule in Section~\ref{sec:pairs} put
+\[
+ \begin{gathered}
+ p_0=ab,\qquad M=b+2T(p_0+a),\\
+ E=\sum_{j=0}^{\beta-1}
+   \res{W+\delta(q\ind{j<k}+n\ind{j<z})}{a}.
+ \end{gathered}
+\]
+If \(Qb\ge M\), a packing in at most \(5T+2s+4\) grids
+has waste
+\[
+                 DF+ab\sum_{i=1}^s d_i+bE .
+\]
+\end{theorem}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=8.5mm,y=5.7mm,font=\small,>=Stealth]
+\def\stack#1#2#3#4#5{%
+ \draw[ink,fill=#4] (#1,#2) rectangle ++(4,#3)
+ node[midway] {#5};}
+\foreach \x in {0,6,12}
+ \stack{\x}{7}{1}{ink!9}{Untouched}
+\stack{0}{0}{3}{cream}{\(K\) bands}
+\stack{0}{3}{4}{aqua}{Rows}
+\stack{6}{0}{4}{aqua}{Rows}
+\stack{6}{4}{1}{cream}{\(S\) bands}
+\stack{6}{5}{2}{cream}{\(K-S\) bands}
+\stack{12}{0}{1}{cream}{\(S\) bands}
+\stack{12}{1}{4}{aqua}{Rows}
+\stack{12}{5}{2}{cream}{\(K-S\) bands}
+\draw[ink,->,thick] (4.15,1.5)--(5.85,5.5);
+\draw[ink,->,thick] (10.15,4.5)--(11.85,.5);
+\node[below] at (2,-.12) {Left margin};
+\node[below] at (8,-.12) {After the ascent};
+\node[below] at (14,-.12) {Right margin};
+\end{tikzpicture}
+\caption{The general construction, in vertical order.
+The first \(K\) bands climb as a unit. Only \(S\) of
+them return. Each horizontal group changes phase on one
+pass and exchanges levels without a shift on the other.}
+\label{fig:stack}
+\end{figure}
+
+\begin{proof}
+Use the left and right margins at elevations \(Kb\)
+and \(Sb\), respectively, with \(Z=Qb\). Call the type
+using \(K\) bands the first type, breaking a tie in
+favor of \(\pos\). Start \(K\) active bands below the
+horizontal groups and \(\beta-K\) above.
+
+Sweep the active bands upward from the bottom group to
+the top, as in Figure~\ref{fig:stack}. Apply the shift
+\(\delta\) or \(\delta-a\) only to groups of the first
+type. Exchange at shift zero otherwise. The \(K\) bands
+are now above the rows and still have a common phase.
+Leave the top \(K-S\) bands there. The bottom \(S\)
+descend through all groups in reverse order, shifting
+only groups of the second type.
+
+For exchange \(j=0,\ldots,2T-1\), with shift \(\sigma\),
+take the least \(x\) at least
+\[
+ b+a-\delta+j(p_0+a)
+\]
+with \(x\equiv w\bmod b\) and \(x+\sigma\equiv v\bmod a\),
+where \(w,v\) are the current horizontal and active vertical
+phases. End the two old runs at \(x,x+\sigma\) respectively
+and resume at the opposite cuts. Coprimality gives a unique
+solution in any \(p_0\) consecutive integers. As
+\(\delta-a\le\sigma\le\delta\), both cuts lie in
+\[
+ [b+j(p_0+a),\,b+(j+1)(p_0+a)).
+\]
+Thus the exchanges are separated. The first follows every
+left start and the last ends before \(Z\).
+At zero shift the packet can cross any group. Otherwise
+the packet has the prescribed height. As in
+Proposition~\ref{prop:one}, the loss is \(\delta L\)
+for a positive shift and \((a-\delta)\tau\) for a negative
+one, whichever direction the packet moves.
+
+Every horizontal group has been shifted exactly once.
+Its first exchange lowered it by \(Kb\) and the second
+raised it by \(Sb\). The groups retain their initial order
+and have the phases required at the right margin.
+The \(S\) returning bands have accumulated \(T\) changes
+of phase by \(-\delta\) modulo \(a\). The next \(K-S\)
+have accumulated as many as there are groups of the first
+type. The untouched bands still have phase zero.
+This gives \(E\) for the sum of the terminal remainders.
+Lemma~\ref{lem:cost} supplies the remaining waste.
+There are at most \(3T\) horizontal runs, \(2T\)
+incoming packet grids, three terminal grids and
+\(2s+1\) margin grids.
+\end{proof}
+
+\subsection{Completing the terminal runs}
+
+In the general construction the short final gaps may cost
+several tiles. The closing walk in~\cite[Section 5]{Turns}
+can concentrate that loss at the rounded value.
+The following width estimate accounts for the two passes
+and the change in vertical order at their end.
+
+\begin{corollary}\label{cor:close}
+In Theorem~\ref{th:general}, let \(e_0=\res{\beta W+mD}{a}>0\).
+Put \(d=\fl{b/a},\ v=a\beta,\ Z'=p_0\ce{M/p_0}\) and
+\(Z''=Z'+2p_0\). If
+\[
+ d\ge v,\qquad U/a\ge d+v,\qquad
+ W\ge Z''+(2v+1)(32\beta+40)p_0+2p_0 ,
+\]
+one may replace \(bE\) by \(be_0\) in the waste formula.
+The bound of \(5T+2s+4\) grids covers the uncorrected
+passes. The exchange before the first signed move adds
+at most three grids, two horizontal and one upright.
+\end{corollary}
+\begin{proof}
+Use \(Z'\) in place of \(Qb\) for the right margin.
+At \(Z'+D\) the rows have a common phase. Swap their stack
+at zero shift with the \(S\) bands below. The first joint cut
+at or after \(Z'+D\) is less than \(Z'+D+p_0<Z''\).
+The rows form one grid on each side of this cut and the
+\(S\) bands start a new grid above them. Extend each run to
+\(Z''\) plus its least nonnegative phase. The band counts
+from the bottom are \(S,\ K-S,\ \beta-K\).
+
+Here are details of the walk for this situation.
+Number the horizontal rows from zero. For \(i=0,\ldots,v-1\)
+advance rows \(i,\ldots,i+d\) by \(e_0\).
+Except on the last advance, immediately return the last
+\(d\) of these by \(-e_0\). The advanced prefix grows by
+one until the last advance leaves \(d+v\) rows advanced.
+Return the last \(v\) of this prefix, then its first
+\(d\), by \(-e_0\). Each selected interval is in one
+phase. Each positive move uses height greater than \(b\)
+and each negative one height less than \(b\), since
+\(da<b<(d+1)a\) and \(v\le d\).
+
+Each move can be split among the upright bands in portions
+of the same sign, allowing zero. Cross one band per
+portion. If its shift is \(\eta\) and the moving height
+is \(u\), the loss is \(\eta(u-b)\).
+The sum of the \(u\eta\) terms is zero because every row
+returns to its starting phase with zero net displacement.
+The shifts have positive sum \(ve_0\) and negative
+magnitude \((v+1)e_0\). Thus their cost is \(be_0\).
+
+Let \(w_j\) be the initial phase of each band in the walk
+and \(r_j=\res{W-w_j}{a}\). Then \(\sum_j r_j=E\).
+Assign signed shifts \(ac_j-r_j\) to the bands, with ones
+on the first \((E-e_0)/a\) values of \(c_j\) and zeros
+elsewhere. This number is integral and lies in \([0,\beta)\).
+The positive demand is at most \(a\beta\le ve_0\).
+The negative demand fits by subtraction. Place the unused
+amounts of both signs as a cancelling pair on the first
+band. For each sign lay out the amounts of the successive
+moves as adjacent intervals, and similarly the demands
+of the successive bands. Intersection lengths distribute
+the portions. Every band now has phase \(W\) modulo \(a\).
+
+In each move the rows above the selected interval form
+at most two groups in common phases. Raise these groups
+past the bands at shift zero. Move the chosen group past
+the bands with its prescribed portions and undo the order
+changes at shift zero. There are at most \(6\beta\)
+exchanges. Use \((32\beta+40)p_0\) per move and choose
+the first compatible cut starting \(2(j+1)p_0\) beyond
+the start of the move for exchange \(j\), from zero.
+Since each portion has magnitude less than \(a\), these
+windows are disjoint and fit the stated reserve.
+Continue to the next move's starting phases or, after
+the last move, to \(W\). The horizontal phases also
+agree with \(W\), completing the proof.
+\end{proof}
+
+\subsection{Shorter passes by joining neighboring stages}
+
+The width in Theorem~\ref{th:general} allows a full
+congruence period per crossing. As in the paired
+construction one can instead use the stride \(Jb\).
+The first step is to avoid a stage consisting only
+of groups of type \(\negp\).
+
+\begin{theorem}\label{th:joined}
+Assume \eqref{eq:setup}, \eqref{eq:coords}, \(h\ge1\)
+and \(Q\ge(T+1)J+1\). For any margin schedule in
+Section~\ref{sec:pairs}, set
+\[
+ I=\{i:1\le i\le s,\ q_i>q_{i+1}\}.
+\]
+There is a packing in at most \(5T+2|I|+4\) grids
+with waste
+\[
+                    DF+ab\sum_{i\in I}d_i+bE .
+\]
+\end{theorem}
+
+\begin{proof}
+If \(q_i=q_{i+1}\), join stage \(i\) to stage \(i+1\)
+by deleting \(n_{i+1}\) from the list and recomputing
+the initial width \(P\). The merged stage starts with
+\(n_i\) and ends with \(n_{i+2}\). Its right deficit is
+exactly the old \(d_{i+1}\) by \eqref{eq:margin}.
+No other deficit changes. The final stage has
+\(q_s>0=q_{s+1}\), so the process stops with \(|I|\)
+positive stages. Each contains a nonempty block of
+\(\negp\) groups followed by a nonempty block of
+\(\pos\) groups. Stage zero still consists only of
+\(\pos\) groups and may be empty.
+
+Renumber the remaining stages and use their new \(w_i\).
+Write \(G=Jb\). For the current group let \(u,v\) count
+preceding groups of types \(\pos,\negp\), respectively,
+in bottom-to-top order, and put \(w=w_i\).
+The table gives the two horizontal ends \(x,y\) in
+chronological order. At a cut \(x\) of shift \(\sigma\),
+the old horizontal run ends at \(x\) and the new one
+starts at \(x+\sigma\). The moving packet ends at
+\(x+\sigma\) and resumes at \(x\). Use the same rule at
+\(y\) with the second shift.
+\begin{center}
+\small
+\begin{tabular}{@{}ccclcl@{}}
+\toprule
+First pass&Group&\(x\)&Shift&\(y\)&Shift\\
+\midrule
+Down&\(\pos\)&\(w+(q-u)G\)&\(\delta\)&
+ \(w+\delta+(q+v+1)G\)&\(0\)\\
+Down&\(\negp\)&\(w+(q-u)G\)&\(0\)&
+ \(w+(q+v+1)G\)&\(\delta-a\)\\
+\midrule
+Up&\(\pos\)&\(w+vG\)&\(0\)&
+ \(w+(T-u)G\)&\(\delta\)\\
+Up&\(\negp\)&\(w+(v+1)G\)&\(\delta-a\)&
+ \(w+\delta-a+(T-u+1)G\)&\(0\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+If \(k\ge z\), start with the \(K=k\) bands above the
+horizontal groups and move down. Leave \(K-S\) bands at
+the bottom and return upward with \(S=z\). Thus the margins
+have elevations \(0,(K-S)b\). If \(k<z\), start with
+\(K=z\) below the groups and move up. Return downward
+with the lowest \(S=k\) bands. The margins then have
+elevations \(Kb,Sb\). Keep the unused \(\beta-K\)
+bands at the top throughout.
+
+We check the runs. Every \(\pos\) group shifts by
+\(\delta\) on the descent. Every \(\negp\) group shifts
+by \(\delta-a\) on the ascent. Other crossings have
+zero shift. The entries of the table reduce modulo \(b\)
+to \(w\) and \(w\) plus the first shift, respectively.
+At either crossing let \(p\) be the number of preceding
+nonzero shifts in the two passes so far. The packet has
+phase \(-p\delta\) modulo \(a\). The table gives this
+same residue for the incoming packet end since
+\(G\equiv-\delta\bmod a\). For instance on a first
+descent through a group of type \(\pos\) we have
+\(p=q-u-1\), and the incoming end is \(w+(q-u)G+\delta\).
+On the following ascent \(p=q+v\) before either type.
+If the first pass goes up, \(p=v\) there, and on the
+descent \(p=T-u-1\) for \(\pos\) and \(p=T-u\) for
+\(\negp\).
+
+Several groups can share a cut. On a first descent
+through a stage, its lowest \(\pos\) group crosses
+together with all the \(\negp\) groups below it in that
+stage. On the ascent the lowest \(\negp\) group of
+each stage crosses together with all the \(\pos\) groups
+of the preceding stage. These are Figure~\ref{fig:pairs}
+with the lower group replaced by a whole block.
+The top block of \(\pos\) groups then crosses at zero
+shift. The cut is \(D+(T+1)G\).
+
+When the first pass goes up, exchange stage zero at \(P\).
+This is possible even though the remaining left strips
+extend farther. They are entirely above the packet
+and stage zero. In each positive stage its highest
+\(\negp\) group crosses together with all its \(\pos\)
+groups above. On the descent the highest \(\pos\)
+group of a stage crosses together with all \(\negp\)
+groups of the next stage. In these two cases the block
+above the changing group stays at its original level
+until the later cut. In the first case the two copies
+of the \(\negp\) group overlap below the block with gap
+\(\tau\). In the second case the old packet above the
+block and the new packet below it leave height \(L\)
+between the new packet and the block. If stage zero
+was empty, finish with a zero exchange of the lowest
+\(\negp\) block at \(P+\delta+(T+1)G\).
+
+At most one group shifts at any joint crossing.
+Consecutive \(\pos\) cuts on the descent
+differ by \(G\) or \(G-a>\delta\), because the stage
+can decrease by at most one. Consecutive \(\negp\)
+cuts on the ascent differ by \(G\) or \(G+a\),
+both greater than \(a-\delta\).
+For a first descent the separation from its last window
+to the first ascending window is \(G\) or \(G-a\),
+according as stage zero is present or absent.
+For a first ascent it is \(G\).
+Apart from the initial zero exchange at \(P\),
+the first change follows the left margin. The last
+ends by \(D+(T+1)G<Qb\). All runs are therefore
+nonnegative in length. A coincident pair of endpoints
+simply gives an empty run.
+
+The terminal populations and phases are the ones giving
+\(E\) in Theorem~\ref{th:general}, in the appropriate
+vertical order. Apply Lemma~\ref{lem:cost} to the
+joined schedule. There are at most five grid positions
+per group, three terminal runs and \(2|I|+1\) margin
+grids.
+\end{proof}
+
+\newpage
+\begin{figure}[ht]
+\centering
+\begin{minipage}[c]{.585\linewidth}
+\centering
+\begin{tikzpicture}[x=.205mm,y=.205mm]
+\fill[ink] (0,0) rectangle (416,204);
+\gr{0}{50}{7}{25}{1}{6}{cream}{gold}
+\gr{7}{78}{7}{25}{1}{5}{cream}{gold}
+\gr{409}{25}{7}{25}{1}{5}{cream}{gold}
+\gr{7}{0}{25}{7}{12}{4}{aqua}{teal}
+\gr{309}{25}{25}{7}{4}{4}{aqua}{teal}
+\gr{0}{0}{7}{25}{1}{2}{cream}{gold}
+\gr{14}{78}{25}{7}{3}{7}{aqua}{teal}
+\gr{84}{28}{25}{7}{9}{7}{aqua}{teal}
+\gr{309}{53}{25}{7}{4}{7}{aqua}{teal}
+\gr{7}{28}{7}{25}{11}{2}{cream}{gold}
+\gr{14}{127}{25}{7}{6}{7}{aqua}{teal}
+\gr{159}{77}{25}{7}{6}{7}{aqua}{teal}
+\gr{309}{102}{25}{7}{4}{7}{aqua}{teal}
+\gr{89}{77}{7}{25}{10}{2}{cream}{gold}
+\gr{239}{126}{7}{25}{10}{1}{cream}{gold}
+\gr{14}{176}{25}{7}{6}{4}{aqua}{teal}
+\gr{164}{126}{25}{7}{3}{4}{aqua}{teal}
+\gr{241}{151}{25}{7}{7}{4}{aqua}{teal}
+\gr{164}{154}{7}{25}{11}{1}{cream}{gold}
+\gr{164}{179}{7}{25}{36}{1}{cream}{gold}
+\gr{307}{0}{7}{25}{15}{1}{cream}{gold}
+\draw[ink,semithick] (0,0) rectangle (416,204);
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.395\linewidth}
+\centering\small
+\begin{tabular}{@{}crr@{}}
+\toprule
+Group & First cut & Second cut\\
+\midrule
+\(\pos_0\)&7&307\\
+\(\negp_1\)&89&309\\
+\(\negp_1\)&164&309\\
+\(\pos_1\)&164&239\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\caption{Joining two stages on a \(416\times204\) pallet
+with \(7\times25\) tiles. The two middle groups have
+the same stage. Read the first cuts down the table and
+the second cuts up. The \(21\) grids hold \(484\) tiles,
+the area limit.}
+\label{fig:joined}
+\end{figure}
+
+In Figure~\ref{fig:joined} we have \(k=1,\ z=\beta=2\),
+\(q=n=2,\ L=3,\ \tau=1\), and \(F=4\).
+The list \(2,1,0\) of remaining \(\negp\) counts gives
+\(q_1=q_2=1\), so join the first two stages.
+Now \(J=3\) and \(Q=16=(T+1)J+1\).
+The direct cuts fit at this width. The allowance \(M\)
+in Theorem~\ref{th:general} would be \(1481\), whereas
+only \(400\) units precede the right margin.
+
+\section{How far can we keep adding columns?}\label{sec:extend}
+
+After paying for the change in arrangement at the threshold,
+we may simply add new columns of upright tiles. Each added
+column leaves height \(F\) unused. A comparison with the
+bar bound gives the exact range over which this argument
+alone certifies optimality.
+
+\begin{lemma}\label{lem:append}
+Suppose \(H=Bb+F\), \(0<F<b\), and a packing at width
+\(Qb+D_0\), \(0<D_0<b\), has waste \(D_0F+be\) with
+\(0\le e<a\). At width \(W=Qb+R\) with \(R=D_0+ta\),
+\(t\ge0\) integral, append \(t\) columns of \(B\) upright
+tiles. Write \(R=ub+D\), \(0\le D<b\). This packing is
+optimal if
+\begin{equation}\label{eq:more}
+        e+uF+\max(0,D+F-b)<a .
+\end{equation}
+Equivalently, for \(a-e-1=u_*F+v_*\) with \(0\le v_*<F\),
+the condition is
+\begin{equation}\label{eq:stop}
+             R\le (u_*+1)b-F+v_* .
+\end{equation}
+\end{lemma}
+\begin{proof}
+The new waste is \(RF+be=DF+b(e+uF)\).
+The vacancy table in Lemma~\ref{lem:upper} applies also
+when the new remainders satisfy \(D+F\ge b\) or \(D=0\).
+It gives the usual bar lower bound
+\[
+  \min\{DF,(b-D)(b-F)\}=DF-b\max(0,D+F-b).
+\]
+Subtracting \(ab\) from the new waste would violate this
+bound exactly under \eqref{eq:more}. For \(u<u_*\) the
+condition always holds, since the extra maximum is less
+than \(F\). For \(u>u_*\) it always fails. At \(u=u_*\)
+it requires \(D\le b-F+v_*\), giving \eqref{eq:stop}.
+\end{proof}
+
+\begin{samepage}
+\begin{corollary}\label{cor:range}
+In both Theorems~\ref{th:main} and~\ref{th:single}, let
+\(R_h=ha+\delta\), taking \(\delta=c\) in
+Theorem~\ref{th:single}. Use \(W=Qb+R_h\).
+For all \(h\ge0\) satisfying \eqref{eq:stop} with
+\(R=R_h\),
+\[
+ \opt(W,H;a,b)=\frac{WH-R_h F-be}{ab}-\ind{h<r}.
+\]
+In Theorem~\ref{th:main} with \(j=0\), this covers
+\[
+          0\le h\le ((r-1)\ell+2)(r+1).
+\]
+In particular the last index is \((r+1)^2\) if \(\ell=1\).
+\end{corollary}
+\end{samepage}
+\begin{proof}
+Use the original theorems up to \(h=r\), then apply
+Lemma~\ref{lem:append} to the packing at that index.
+The quantity \(R_h\) need no longer be a residue modulo \(b\).
+
+For the stated endpoint at \(j=0\) we have
+\(a-e-1=c\tau,\ F=r(r+1)c+1\), and
+\[
+ u_*=\fl{c\tau/F}=c-\ce{(r+1)c^2/F}=(r-1)\ell+1 .
+\]
+Indeed \((r+1)c^2/F=c/r-c/(rF)\) lies strictly
+between \(\ell\) and \(\ell+1\).
+Put \(G=(u_*+1)(r+1)=(\tau+1)/r+2\).
+Since \(b-F=(r+1)c\tau\), the right side of
+\eqref{eq:stop} equals \((G+1)c\tau\).
+Subtracting \(R_G\) leaves
+\(c((r-2)(\tau+1)/r-3)\), between zero and \(a-1\).
+Thus \(G\) is the last index certified by this comparison.
+\end{proof}
+
+For the \(210\times881\) example the range extends to
+\(h=16\). At width \(532911\) the optimum is \(58541\).
+The area alone would allow \(58542\).
+Figure~\ref{fig:range} shows both changes in the gap.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=7.35mm,y=8mm,font=\small]
+\foreach \y in {0,1,2}{
+ \draw[ink!35] (-.5,\y)--(16.5,\y);
+ \node[left] at (-.7,\y) {\(\y\)};}
+\foreach \i/\p/\v in {0/0/1,1/0/1,2/0/1,3/1/1,4/1/1,
+ 5/1/1,6/1/1,7/1/1,8/1/1,9/1/1,10/1/1,11/1/1,
+ 12/1/1,13/1/1,14/1/2,15/1/2,16/1/2}{
+ \draw[gold,line width=.8pt,fill=white] (\i,\v) circle[radius=3.6pt];
+ \fill[teal] (\i,\p) circle[radius=2pt];
+ \node at (\i,-.65) {\(\i\)};}
+\node at (17.1,-.65) {\(h\)};
+\draw[gold,line width=.8pt,fill=white] (3,2.8) circle[radius=3.6pt];
+\node[right] at (3.35,2.8) {Area bound};
+\fill[teal] (10,2.8) circle[radius=2pt];
+\node[right] at (10.35,2.8) {Optimum};
+\end{tikzpicture}
+\caption{Tiles above \(58172+23h\) in the example of
+Theorem~\ref{th:main}. Each added strip can hold \(23\)
+tiles alone. Rearranging gains one more at \(h=3\).
+From \(h=14\) to \(16\) the area bound allows another
+tile that the bar comparison excludes.}
+\label{fig:range}
+\end{figure}
+
+In the single-band
+example of Figure~\ref{fig:single} the range extends to
+\(h=6\), where \(W=1143,\ D=43,\ F=13,\ b=55\).
+There \(D+F>b\), so the second product in the bar bound
+is essential. A \(445\)th tile would leave \(449\) squares
+when at least \(12\cdot42=504\) are needed.
+The extended packing has \(444\) tiles.
+
+\subsection{A test for other tile ratios and band counts}
+
+The same reasoning allows other choices of the tile ratio
+and the number of bands. We record the arithmetic conditions
+so that one can recognize such inputs directly.
+
+\begin{proposition}\label{prop:range}
+Let \(r\ge2,\ \beta,c\ge1,\ \tau>(r^2-1)c\) be integers
+with \(\gcd(c,\tau)=1\). Take
+\[
+ \begin{gathered}
+ a=(\beta+1)\tau+c,\qquad b>a,\qquad b\equiv\tau\pmod a,\\
+ m=(r+1)\beta+r,\qquad F=\tau+(r+1)c,\quad
+ H=(\beta+m)b+F,\qquad T=2r+1 .
+ \end{gathered}
+\]
+Choose integers \(0<\delta<a\) and \(Q\) with
+\[
+ ra+\delta+F<b,\qquad J=\res{-\delta b^{-1}}{a},\qquad
+ Q\ge (T+\ind{\beta>1})J+1 .
+\]
+Define \(R_h=ha+\delta,\ W=Qb+R_h\). Suppose
+\[
+ e=(\beta-1)\res{W+(r+1)\delta}{a}
+          +\res{W+T\delta}{a}<\min(c,\delta,a-\delta) .
+\]
+For every integer \(h\ge1\) satisfying \eqref{eq:stop},
+the formula of Corollary~\ref{cor:range} holds.
+It also holds at \(h=0\) if \(m\delta+\beta\res{W}{a}=a+e\),
+or if both \(\beta\ge r-1\) and \(Q\ge TJ+r\).
+\end{proposition}
+\begin{proof}
+Take \(k=\beta,\ z=1,\ L=\tau+c,\ q=r+1,\ n=r\).
+The identities in \eqref{eq:coords} hold and \(m<a\).
+Again \(p_-=\tau,\ p_+=c\), by writing each index
+as \(d(\beta+1)+v\) with \(0\le v\le\beta\) and
+using \(rc<\tau\). The displayed \(e\) does not depend
+on \(h\), and is congruent to \(\beta W+m\delta\)
+modulo \(a\). It equals \(E\) of Corollary~\ref{cor:pairs}.
+At \(h=r\) that corollary applies when \(\beta>1\).
+For \(\beta=1\) use the last sweep of
+Theorem~\ref{th:single}, replacing \(2lb\) by \(lJb\).
+The cuts are separated by at least \(b\), and
+\(Jb+\delta\) is divisible by \(a\). The same argument
+gives waste \(R_r F+be\). Lemma~\ref{lem:append}
+now proves the assertion for larger \(h\).
+
+For \(h<r\), the bound \(ra+\delta+F<b\) gives
+\(e<b-R_h-F\), and
+\(r\tau-(r-1)F=\tau-(r^2-1)c>0\).
+Lemma~\ref{lem:upper} excludes the rounded count.
+For \(1\le h<r\) start at \(h=1\) with a single
+stage. If \(\beta>1\), use Theorem~\ref{th:joined}.
+If \(\beta=1\), use the same one-band sweep with
+stride \(Jb\) as above, now with this one stage.
+In \eqref{eq:margin}
+\(q_1=r\) and the numerator is \((r-1)\tau-c\),
+strictly between zero and \(b\). This costs exactly
+one tile. Append \(h-1\) upright columns at a cost of
+\((h-1)aF\) vacant squares.
+
+For \(h=0\) there is no stage. Under the first
+extra condition use the three regions in
+Theorem~\ref{th:single}, filling all \(\beta\) upper
+bands vertically. The total waste is
+\(R_h F+b(m\delta+\beta\res{W}{a})\).
+Under the second use Proposition~\ref{prop:one}.
+Only the first terminal residue among the \(\beta\)
+bands changes from the sum defining \(e\).
+It changes from \(w=\res{W+T\delta}{a}\) to
+\(\res{w-r\tau}{a}\). Since \(w\le e<c<r\tau<a\),
+this increases the sum by \(a-r\tau\).
+Both alternatives also work for \(0<h<r\) under
+their respective conditions. In each case the attained
+waste is \(R_h F+b(e+a)\).
+\end{proof}
+
+\section{Checking a binary certificate}
+
+The two exact families can be recognized from the five
+input integers. One may divide by the tile gcd and floor
+the reduced walls first. The flooring argument of
+Lemma~\ref{lem:upper} gives equivalence, with rescaling in
+the other direction. Try both orders of the reduced walls.
+For the indicated wall order, compute
+\[
+ \beta=\res{Hb^{-1}}{a},\qquad m=\fl{H/b}-\beta,\qquad
+ F=\res{H}{b},\qquad D=\res{W}{b} .
+\]
+The first identity follows from \(a\mid H-\beta b\)
+and \(1\le\beta<a\). For both families and the broader
+test, \(r=(m-\beta)/(\beta+1)\),
+\(\tau=\res{b}{a}\) and \(c=a-(\beta+1)\tau\).
+To recover the original width period, observe that
+\(R_h=ub+D\) and \(mb+F\equiv0\bmod a\) give
+\[
+   \res{\beta W+mD}{a}=e+uF .
+\]
+There is no wrap by \eqref{eq:more}, and \(e<c<F\).
+Division by \(F\) therefore recovers \(u,e\) as quotient
+and remainder. Now \(Q=\fl{W/b}-u\) and division of
+\(ub+D\) by \(a\) gives \(h,\delta\). Check integrality,
+the ranges and the defining equations in
+Proposition~\ref{prop:range} before using the count.
+All recovered integers have bit length linear in the
+input length. For \(h>r\) the software starts with the
+packing at \(h=r\) and uses one extra grid for the strip,
+including within the first period.
+
+For the more general constructions a certificate can give
+the integers in \eqref{eq:coords} and a choice of schedule
+and method. Check the equations, signs and size conditions,
+then compare the requested number with the guaranteed
+count. Extra tiles may be discarded. Failure of a
+sufficient test can leave the input undecided.
+
+\subsection*{Reading one grid}
+The sum \(E\) has at most three constant pieces.
+A supplied list of stage sizes can be long.
+For a short description take \(s=\min(h,n)\) and write
+\(n=ds+r'\), \(0\le r'<s\). Use \(r'\) drops of
+size \(d+1\) and \(s-r'\) drops of size \(d\) in either
+block order. As in~\cite[Section 6]{Interlaced},
+the sum of the deficits in \eqref{eq:margin} is obtained
+by two floor sums per block. In fact for a drop of
+size \(d'\) the numerator is
+\[
+ d'\tau-F+\res{-n_i\tau}{L}.
+\]
+The last residue follows an arithmetic progression modulo
+\(L\). Since \(L<b\), only two consecutive ceiling values
+can occur. Counting the residues above the transition by
+subtracting two floor sums gives the result.
+
+For clarity, set \(S(N,M,x,y)=
+\sum_{j=0}^{N-1}\fl{(x+jy)/M}\) for \(M>0,\ N\ge0\).
+The number of residues \(\res{x+jy}{M}\) at least \(t\)
+for \(0\le t\le M\) is
+\[
+ S(N,M,x+M-t,y)-S(N,M,x,y).
+\]
+Remove quotient parts of \(x,y\) using the sums of
+\(1\) and \(j\). For \(0\le x,y<M\) write
+\(x+Ny=dM+v\), \(0\le v<M\). If \(d=0\) the sum
+is zero. Otherwise \(y>0\). At level \(i=1,\ldots,d\)
+there are \(N-\ce{(iM-x)/y}\) terms reaching that level.
+Adding them in reverse level order gives
+\(S(d,y,v,M)\). The moduli therefore follow Euclidean
+descent, giving polynomial bit time.
+
+For Theorem~\ref{th:joined}, a stage of drop \(d'\)
+belongs to \(I\) exactly when
+\[
+              d'\tau+\res{-n_i\tau}{L}\ge L .
+\]
+Indeed \(q_i-q_{i+1}\) is the floor of the left side
+divided by \(L\). Intersect this lower threshold on the
+residue with the threshold for each deficit value.
+The same floor sums count the retained stages and their
+losses. One can also count retained stages in a prefix,
+so binary search locates any particular retained stage.
+Each new suffix starts immediately after the preceding
+retained drop, or at the beginning for the first suffix.
+
+The suffix counts \(q_i,n_i\) locate a group by binary
+search and give both prefix counts and the total height
+below it. For the packet phase in Theorem~\ref{th:general}
+count first-type groups below it on the ascent. On the
+descent count all of that type and the second-type groups
+above it. In Theorem~\ref{th:joined} use the table. For
+a downward first pass count the \(\pos\) groups above it
+on descent, then \(q\) plus the \(\negp\) groups below it
+on ascent. Thus any grid can be read without listing
+the exchanges.
+
+For the optional walk, the move number gives the row
+interval and the total supplied for each sign beforehand.
+The initial band phases have at most three constant
+pieces. The coefficients \(c_j\) change at most once.
+Hence prefix demands of either sign use a bounded
+number of integer operations. Intersecting a demand
+interval with the preceding supply and with the current
+move gives the band's phase and its next portion.
+An intersection with the prefix of demands on earlier
+bands gives the horizontal phase at that exchange.
+This also permits direct access inside the walk.
+
+For Theorem~\ref{th:main}, an eligible \(Q\) occurs in
+every \(a\) consecutive integers above the threshold.
+The least one is smaller than \((2+2/r)a+1+a<4a+1\).
+With \(\ell=1,\ j=0,\ r=2^t\) and the least eligible
+\(Q\), all five inputs at the threshold are bounded by
+fixed powers of \(r\). The excess coefficient \(e\),
+the number of bands \(\beta\) and the stage count are
+at least \(r\). Thus each grows exponentially in the
+binary input length. These counts concern the given
+constructions. No lower bound on the size of every
+packing is asserted.
+
+\newpage
+\subsection*{Verification and contributions}
+The accompanying software checks the counts by integer
+arithmetic. Separate geometric tests recover complete
+layouts on selected inputs and check containment, total
+area and disjoint interiors. All four fully drawn pallets
+were compared grid by grid with the indexed layouts and
+checked at the level of individual cells. For large cases,
+including \(r=2^{300}\), the geometric checks cover only
+selected grids. These calculations supplement the proofs.
+
+Nazeeh Abdul-Hadi selected the binary problem, directed
+the investigation and specified the verification and
+release criteria. OpenAI Codex developed the arguments,
+wrote the note and software, and performed the literature
+search and computational checks. A separate Codex reading
+derived the one-band form of the sweep in
+Section~\ref{sec:one} and checked its extension to several
+bands.
+
+\begin{thebibliography}{9}
+
+\bibitem{Turns}
+N. Abdul-Hadi, \emph{Circle covers and width reductions for
+pallet loading}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/3954f5369518dbce4ae7b88ad1defccffc9692cd/problems/14-pallet-loading/turns.tex}{revision \texttt{3954f53}}.
+
+\bibitem{Interlaced}
+N. Abdul-Hadi, \emph{Interlaced columns and a sharp width
+threshold in pallet loading}, companion manuscript (2026).
+
+\bibitem{Uniform}
+N. Abdul-Hadi, \emph{Uniform waste bounds and short certificates
+for pallet loading}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/cc5a47c2131f64c17ae304062ac0a94f03879309/problems/14-pallet-loading/pallet.tex}{revision \texttt{cc5a47c}},
+with
+\href{https://github.com/nazeeh111/open-mathematics/blob/cc5a47c2131f64c17ae304062ac0a94f03879309/problems/14-pallet-loading/one_three.py}{short-strip implementation}.
+
+\bibitem{Barnes}
+F.~W. Barnes, \emph{Packing the maximum number of \(m\times n\)
+tiles in a large \(p\times q\) rectangle},
+Discrete Math. \textbf{26} (1979), 93--100.
+\href{https://doi.org/10.1016/0012-365X(79)90115-8}{doi:10.1016/0012-365X(79)90115-8}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 28 December 2026.
+
+\bibitem{Marenco}
+J. Marenco, \emph{Column (and row) generation algorithms for the
+pallet loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+
+\bibitem{MD}
+G.~H.~A. Martins and R.~F. Dell,
+\emph{Solving the pallet loading problem},
+European J. Oper. Res. \textbf{184} (2008), 429--440.
+\href{https://doi.org/10.1016/j.ejor.2006.11.012}{doi:10.1016/j.ejor.2006.11.012}.
+
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,2187 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.18in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,patterns}
+\usepackage{url}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Completing two projections of a pallet packing},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfkeywords={pallet loading, rectangle packing, space complexity, succinct certificates}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\sat}{\textsc{2-Sat}}
+\newcommand{\colstrip}{\mathcal C}
+\newcommand{\rowstrip}{\mathcal R}
+\newcommand{\NP}{\mathsf{NP}}
+\definecolor{outline}{HTML}{17303B}
+\definecolor{sea}{HTML}{11686C}
+\definecolor{pale}{HTML}{D5EEEA}
+\definecolor{deep}{HTML}{86C6C3}
+\definecolor{ochre}{HTML}{925500}
+\definecolor{honey}{HTML}{F5CE7E}
+\definecolor{quiet}{HTML}{637982}
+\tikzset{plate/.style={font=\small,text=outline,line cap=round,
+                   line join=round,>=Stealth},
+        wall/.style={draw=outline,line width=.78pt},
+        upright/.style={draw=outline,fill=pale,line width=.46pt},
+        target/.style={draw=outline,fill=deep,line width=.57pt},
+        across/.style={draw=outline,fill=honey,line width=.61pt},
+        conflict/.style={pattern=north east lines,pattern color=outline,
+                         draw=outline,line width=.78pt},
+        guide/.style={draw=quiet,dash pattern=on 1.5pt off 1.3pt,line width=.5pt},
+        change/.style={-{Stealth[length=4.5pt,width=4pt]},draw=outline,line width=.8pt},
+        tick/.style={font=\footnotesize,inner sep=2pt},
+        faint/.style={draw=quiet!55,line width=.32pt}}
+\setlength{\emergencystretch}{1.6em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title[Completing two projections]{Completing two projections of a pallet packing}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15, 90C10}
+\keywords{Pallet loading, rectangle packing, space complexity, succinct certificates}
+\date{}
+\begin{document}
+\begin{abstract}
+On an integer grid record a horizontal tile of width \(b\) by its
+row interval and the one column it covers in a chosen residue class
+modulo \(b\). Transpose the rule for vertical tiles. A block
+repeats a run of abutting short intervals on consecutive sampled
+lines. Given \(m\) such blocks with binary multiplicities, we
+decide whether a packing realizes all the records. The decision
+is in nondeterministic logarithmic space. In polynomial time
+we can construct a realizing packing from \(O((m+1)^5)\)
+rectangular grids. For fixed \(m\) we can also optimize over
+the choice of records. Some instances require exponentially
+many blocks in every optimum. For the unrestricted problem
+with five binary integers of total length \(L\), we obtain a
+deterministic space bound of \(O(2^{3L/16}L^2)\) bits.
+\end{abstract}
+\maketitle
+
+\section{What can one coordinate tell us?}\label{intro}
+
+On a \(12\times14\) board stack eight upright \(2\times3\) tiles
+as in Figure~\ref{fig:first} and lay two across the top.
+Forget the bottom of each upright tile and the left end of
+each horizontal tile. Instead remember the one cell index
+divisible by three along each tile's length, numbering from zero.
+
+Can we lower both horizontal tiles by one unit and recover
+the missing coordinates? No sampled crossing is claimed twice.
+Yet in column zero the upright tiles covering rows \(0,3,6,9\)
+must fill rows \(0\) through \(11\), by the bottom wall and
+disjointness. The horizontal tile at column zero would now
+occupy row \(11\) too.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[plate,x=3.2mm,y=3.2mm]
+\foreach \shift/\level/\panel in {0/12/a,18/11/b} {
+ \begin{scope}[shift={(\shift,0)}]
+ \draw[step=1,quiet!23,line width=.2pt] (0,0) grid (12,14);
+ \foreach \x in {0,2} {
+  \foreach \y in {0,3,6,9} {
+    \draw[upright] (\x,\y) rectangle ++(2,3);
+  }
+ }
+ \foreach \x in {0,3} {\draw[across] (\x,\level) rectangle ++(3,2);}
+ \ifnum\level=11
+    \draw[conflict] (0,11) rectangle (4,12);
+    \draw[outline,line width=.47pt] (3,11)--(3,12);
+    \draw[change] (9.1,8.4)--(4.2,11.45);
+    \node[tick,fill=white] at (9.45,7.85) {row \(11\)};
+ \fi
+ \draw[wall] (0,0) rectangle (12,14);
+ \foreach \i in {0,3,6,9} {
+   \node[tick,below] at (\i+.5,-.18) {\(\i\)};
+   \foreach \j in {0,3,6,9,12} {
+     \fill[outline] (\i+.5,\j+.5) circle[radius=1.05pt];
+   }
+ }
+ \foreach \j in {0,3,6,9,12} {
+   \node[tick,left] at (-.14,\j+.5) {\(\j\)};
+ }
+ \node at (6,15.4) {(\panel) Bottom at \(\level\)};
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{Dots mark the cells sampled in both directions.
+The forced overlap on the right is hatched. It lies between
+sampled rows.}
+\label{fig:first}
+\end{figure}
+
+\subsection*{The unrestricted problem}
+Problem 55 of the Open Problems Project
+\cite{TOPP,Marenco} gives only five positive binary integers
+\(A_0,B_0,a_0,b_0,n\). Can \(n\) rectangles of sides \(a_0,b_0\)
+fit in an \(A_0\times B_0\) rectangle? All sides must be parallel
+to the axes, each tile can turn independently by a quarter turn,
+translations are real and interiors must be disjoint.
+There are no prescribed positions. A list of all tiles can be
+exponentially long in the sum \(L\) of the five binary lengths.
+Even membership in \(\NP\) remains open \cite{TOPP,Marenco}.
+We ask how much of a packing one can certify while leaving one
+coordinate per tile for the verifier to infer.
+
+\subsection*{Integral boards and projections}
+Divide the lengths by \(g=\gcd(a_0,b_0)\) and round both board
+lengths down. We can now use integer coordinates. Indeed, floor
+both lower coordinates of each scaled tile. A separation such as
+\(x_i+w_i\le x_j\) persists because \(w_i\) is integral. The same
+argument works at the walls. Conversely any such packing scales
+back. We use half-open rectangles and identify each unit cell with
+its lower left corner.
+
+Write \(a\le b\) for the reduced tile lengths and \(W,H\) for
+the reduced board lengths. For estimates we order \(W\ge H\).
+The completion test and the examples allow the axes in either order.
+The square case gives unit tiles. If the shorter wall is less than
+\(b\), at most one orientation fits. With only tiles of size
+\(w\times h\), two lower corners cannot have the same pair
+\((\fl{x/w},\fl{y/h})\). The resulting bound
+\(\fl{W/w}\fl{H/h}\) is attained by a grid. We therefore assume
+\(a<b\le\min(W,H)\).
+
+Choose one residue of columns and one of rows modulo \(b\).
+Each horizontal tile covers one sampled column. Record its index
+in the list of sampled columns and the interval of \(a\) rows it
+occupies. Such a record is a \emph{slot}. For a vertical tile
+record its sampled row index and its interval of \(a\) columns.
+The lists of slots form the two \emph{projections}. A \emph{block}
+specifies the same run of abutting short intervals on consecutive
+sampled lines. Both the length of the run in tiles and the number
+of lines are positive binary integers. The tiles need not line up
+in their unspecified coordinate.
+
+\begin{theorem}[Two projections]\label{main}
+Given the projections in \(m\) blocks in total, one can decide in
+deterministic polynomial bit time whether all their slots admit a
+simultaneous packing. One may also require at least \(n\) slots.
+The time bound uses the combined binary length of the instance
+and the projections, with no numerical bound on either multiplicity.
+\end{theorem}
+
+Theorem~\ref{emit} strengthens this to an explicit construction. The
+resulting grids retain every specified slot. They also permit
+individual access by subtracting grid counts and then dividing
+the residual index by the number of columns in one grid.
+
+\begin{example}[Two blocks]\label{blocked}
+Let \(N\ge1\). Keep \(a=2,\ b=3\) and use \(W=6N,\ H=6N+2\)
+with these axes as in Figure~\ref{fig:first}. Sample multiples of
+three. On each of the first \(2N\) sampled rows put \(N\)
+vertical slots with short intervals starting at \(0,2,\ldots,2N-2\).
+On each of the first \(N\) sampled columns put a horizontal slot
+with bottom \(6N+\delta\). These two blocks describe \(2N^2+N\)
+tiles. At \(\delta=0\) let each long interval start at its sample.
+At \(\delta=-1\) the bottom wall and the order in column zero force
+the last upright tile to end at height \(6N\), one unit too high.
+This rules out the altered projections. The original board
+still takes the stated count.
+\end{example}
+
+\subsection*{How many blocks suffice?}
+For \(W\ge H\ge b\), put
+\[
+ Q=\ce{W/b},\qquad S=\ce{H/b},\qquad
+ D=QS+\min\{aQ,Q^2S\}.
+\]
+Thus \(Q,S\) bound the numbers of sampled columns and rows.
+
+\begin{theorem}[Projection size]\label{bound}
+Some optimum has projections in \(O(D)\) blocks, even when each
+block uses just one sampled line. Hence a positive instance has an
+\(O(DL)\)-bit certificate verifiable in polynomial time in the
+combined length. In particular \(D=O(Q^2S)\).
+\end{theorem}
+
+\begin{theorem}[Space]\label{space}
+For \(W\ge H\ge b>a\) unrestricted decision takes
+\(O(\min\{H/a,D\}L^2)\) bits of deterministic work space.
+For all five-integer inputs the space bound is
+\(O(2^{3L/16}L^2)\) bits. It improves to \(O(2^{L/6}L^2)\)
+when the shorter normalized wall is \(O(ab)\).
+\end{theorem}
+
+\subsection*{Outline}
+The two sweeps in \cite[Section~6]{Uniform} give
+\(O((Q+S)^7)\) rectangular grids of actual tiles. We use their
+sampling and interpolation arguments. Here we have to decide
+whether the omitted coordinates exist. Even one block may have
+exponentially many slots on each of exponentially many lines.
+
+Section~\ref{slots} gives a Boolean formula for explicit slots.
+Section~\ref{cells} locates the strips where the two orientations
+interact. Section~\ref{shrink} shows how to shorten a period,
+and Section~\ref{paths} proves Theorem~\ref{main} using the order
+of the remaining slots.
+
+The key to \emph{constructing} a packing on the original board
+is to keep only the two ends of each long interval. In
+Section~\ref{reconstruct} we recover all intervening tiles in
+groups. This gives a direct completion algorithm and the stronger
+space bound for prescribed projections. Section~\ref{gridlower}
+treats optimization for a fixed number of blocks and proves
+the exponential lower bound. Sections~\ref{size} and~\ref{spaceproof}
+bound certificate length and space for the unrestricted problem.
+In Section~\ref{signed} we fix the horizontal tiles by a different
+representation and obtain indexed access to a completion.
+The appendix gives an alternative test using only short neighborhoods.
+
+\section{The missing coordinates}\label{slots}
+
+We shall shorten the two long sides separately. Allow horizontal
+tiles of size \(B\times a\) and vertical tiles of size \(a\times C\),
+where \(a\le B\le W,\ a\le C\le H\). Initially \(B=C=b\).
+Choose \(0\le p<B,\ 0\le t<C\). Index the samples from zero and
+use the following notation.
+\[
+\begin{array}{lcc}
+ &\text{Horizontal tiles}&\text{Vertical tiles}\\[2pt]
+ \text{Sample}&P_i=p+iB&R_j=t+jC\\
+ \text{Index range}&0\le i<I&0\le j<J\\
+ \text{Slot}&(i,y)&(j,x)\\
+ \text{Short interval}&[y,y+a)&[x,x+a)\\
+ \text{Union at the sample}&Y_i&X_j\\
+ \text{Missing offset}&\sigma&\tau
+\end{array}
+\]
+Here \(I,J\) count the samples in \([0,W),[0,H)\), respectively.
+Both are positive. We also use the formulas at indices
+\(-1,I\) and \(-1,J\) for the nearest samples outside.
+
+\subsection*{Input checks}
+A horizontal block \((i_0,c,y_0,d)\) gives the slots
+\[
+       (i,y_0+ka),\qquad i_0\le i<i_0+c,\qquad 0\le k<d .
+\]
+A vertical block \((j_0,c,x_0,d)\) works in the same way.
+For instance the two blocks in Example~\ref{blocked} are
+\((0,N,6N+\delta,1)\) and \((0,2N,0,N)\) in this order.
+All data are integers in binary. Require \(c,d>0\) and reject
+out-of-range residues, indices or intervals. Whenever two blocks
+of one orientation share an index, their short runs must be disjoint.
+Test this on their full intervals of lengths \(da\) with the
+respective values of \(d\). Count all slots by summing the products
+\(cd\). If a threshold is given, require this sum to be at least
+\(n\). We must still realize every supplied slot.
+
+Reject also if some sampled crossing is claimed twice, that is, if
+\begin{equation}\label{corners}
+                         R_j\in Y_i,\qquad P_i\in X_j .
+\end{equation}
+For each opposite pair of blocks, the condition on \(P_i\) gives
+an interval of indices \(i\) to intersect with the horizontal block's
+index range. The condition on \(R_j\) gives the independent test
+on \(j\). Both take only integer arithmetic.
+
+\subsection*{Bounds and order}
+Let \(\sigma\) count the columns of the tile from \(P_i\) to
+its right end, including the sampled column. Define \(\tau\)
+similarly above \(R_j\). The rectangles are precisely
+\begin{align}
+ &[P_i-B+\sigma,P_i+\sigma)\times[y,y+a),
+       &&1\le\sigma\le B,\label{horizontal}\\
+ &[x,x+a)\times[R_j-C+\tau,R_j+\tau),
+       &&1\le\tau\le C.\label{vertical}
+\end{align}
+The walls add \(B-P_i\le\sigma\le W-P_i\) and
+\(C-R_j\le\tau\le H-R_j\).
+
+Each slot has its own offset. Two horizontal slots at indices
+\(i,i+1\) with overlapping short intervals require
+\(\sigma_i\le\sigma_{i+1}\), since the first right end cannot pass
+the second left end. These comparisons suffice within the orientation.
+The short intervals at one index are disjoint, and tiles whose
+indices differ by at least two cannot meet in their interiors.
+Use \(\tau_j\le\tau_{j+1}\) for the vertical comparisons.
+For example, at column zero in Example~\ref{blocked} these
+inequalities propagate \(\tau_0=3\) to \(\tau_{2N-1}=3\).
+
+We also keep the following \emph{sample constraints}. If a vertical
+slot's short interval contains \(P_i\), its long interval must
+avoid \(Y_i\). Since it contains \(R_j\), each run \([l,u)\)
+of \(Y_i\) either contains \(R_j\), already excluded by
+\eqref{corners}, or gives one bound
+\begin{equation}\label{unary}
+ \tau\ge u+C-R_j\quad(u\le R_j),\qquad
+ \tau\le l-R_j\quad(l>R_j).
+\end{equation}
+Likewise a horizontal slot containing \(R_j\) in its short interval
+must avoid \(X_j\) in its long interval. The altered example
+gives \(\tau_{2N-1}\le2\) by \eqref{unary}.
+
+\subsection*{An opposite pair}
+Away from the samples we must still exclude an intersection.
+The horizontal tile must miss \([x,x+a)\) in the first coordinate
+or the vertical tile must miss \([y,y+a)\) in the second.
+Since the horizontal tile contains \(P_i\), the first
+alternative becomes
+\[
+\begin{cases}
+ \sigma\ge x+a-P_i+B, & x+a\le P_i,\\
+ \sigma\le x-P_i, & x>P_i,\\
+ \text{false}, & x\le P_i<x+a.
+\end{cases}
+\]
+Transpose for the second alternative. Thus the pair contributes
+a disjunction of at most two unary threshold conditions.
+Touching at an exclusive endpoint is allowed throughout.
+
+\begin{lemma}[Explicit slots]\label{twosat}
+A finite list of weak order inequalities, unary bounds and
+disjunctions of two unary threshold conditions on bounded integer
+variables can be solved in polynomial bit time in the explicit input.
+\end{lemma}
+\begin{proof}
+Write each literal as \(z\ge h\) or its negation. Take one sorted
+list of all these \(h\), including all domain lower ends and one
+past every upper end. Rounding each variable down to the last
+list value at most its current value preserves all literals and
+all weak order inequalities. A common list keeps both sides of each order
+comparison on the same scale.
+
+Introduce one Boolean per variable and list threshold. Require
+the true thresholds for each variable to form an initial segment
+and impose the bounds. For \(z\le w\) add the implication
+\((z\ge h)\Rightarrow(w\ge h)\) at every threshold.
+This gives an equivalent \(\sat\) instance, since the last true
+threshold recovers a value.
+
+Use the implication graph criterion of Aspvall, Plass and Tarjan
+\cite{APT}. A clause \(u\lor v\) gives the edges
+\(\neg u\to v,\ \neg v\to u\). If a literal and its negation are
+mutually reachable, neither truth assignment works. Otherwise
+order the strongly connected components topologically and set
+a literal true if its component comes later than its negation's.
+An edge cannot lead from true to false, by the reverse edge
+between the negations. The graph has polynomial size even for
+long binary domains.
+\end{proof}
+
+\section{Where the two orientations interact}\label{cells}
+
+To avoid listing all opposite pairs, consider the columns
+between two successive samples. If the
+horizontal slots agree at the samples, a horizontal tile between
+them can use only the rows seen at either sample. If every
+vertical run meeting this strip continues across it, we can use
+its two boundary tiles to control the others. We mark the strips
+where one of these observations might fail.
+
+Partition the columns into strips
+\[
+       \colstrip_i=[P_i,P_{i+1})\cap[0,W),\qquad -1\le i<I,
+\]
+and use \(\rowstrip_j\) for the analogous row strips.
+Mark both outside strips of each axis, even if empty. Mark an
+internal \(\colstrip_i\) if either of the following holds.
+\begin{enumerate}
+\item The horizontal blocks active at \(i\) and \(i+1\) differ.
+\item Some vertical short run has an endpoint in \([P_i,P_{i+1}]\).
+\end{enumerate}
+Use both endpoints of a run, including the exclusive right endpoint.
+The marking interval is closed even though the strip is half-open.
+Transpose these rules for the rows. A block changes membership
+at most twice and each endpoint marks at most two internal strips.
+Thus there are \(O(m+1)\) marks, found by division and comparison.
+
+On an unmarked \(\colstrip_i\) we have \(Y_i=Y_{i+1}\), and each
+\(X_j\) covers all unit columns from \(P_i\) through \(P_{i+1}\)
+or misses them all. Retain the bounds, order inequalities and
+sample constraints everywhere. Require opposite orientations to be
+disjoint only at cells in \(\colstrip_i\times\rowstrip_j\)
+with \emph{both} strips marked. Call this the relaxed system.
+
+\begin{example}[A change between samples]\label{clip-example}
+On a \(16\times16\) board let \(a=2,\ B=C=7,\ p=1,\ t=3\).
+Use horizontal block \((0,2,0,1)\) and vertical block \((0,2,0,8)\).
+The horizontal tiles start at \(1,8\) and occupy rows \([0,2)\).
+The vertical slots fill the width on each of the sampled rows \(3,10\).
+There are no horizontal slots at \(P_2=15\). The strip \([1,8)\)
+is unmarked.
+
+Set \(\tau=6\) everywhere except at short interval \([4,6)\),
+where both offsets are \(4\). This satisfies the relaxed system.
+In Figure~\ref{fig:clip} the lower tile there collides with a
+horizontal one. Avoiding \([0,2)\) and respecting the walls gives
+offset intervals \([6,7]\) below and \([1,6]\) above. Order forces
+both offsets to \(6\). Moving just the lower tile would create a
+collision with the upper one.
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[plate,x=3.12mm,y=3.12mm]
+\foreach \shift/\offset/\panel in {0/4/a,23/6/b}{
+ \begin{scope}[shift={(\shift,0)}]
+ \foreach \x in {0,2,6,8,10,12,14}{
+     \draw[upright] (\x,2) rectangle ++(2,7);
+     \draw[upright] (\x,9) rectangle ++(2,7);
+ }
+ \foreach \y in {0,7}{
+     \draw[target] (4,\y+\offset-4) rectangle ++(2,7);
+ }
+ \draw[across] (1,0) rectangle (8,2);
+ \draw[across] (8,0) rectangle (15,2);
+ \ifnum\offset=4
+   \draw[conflict] (4,0) rectangle (6,2);
+   \foreach \y in {4,11} {\draw[change] (5,\y) -- ++(0,2);}
+ \fi
+ \draw[wall] (0,0) rectangle (16,16);
+ \foreach \x/\i in {1/0,8/1,15/2}{
+   \draw[guide] (\x+.5,0) -- (\x+.5,16);
+   \node[below,tick] at (\x+.5,-.2) {\(P_{\i}\)};
+ }
+ \foreach \y/\j in {3/0,10/1}{
+   \draw[guide] (0,\y+.5) -- (16,\y+.5);
+   \node[left,tick] at (-.12,\y+.5) {\(R_{\j}\)};
+ }
+ \node at (8,17.65) {(\panel) Offsets \((\offset,\offset)\) at \(x=4\)};
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{Clipping at an unmarked strip. Dashed lines indicate
+sampled cell centers. The two dark tiles rise together by two
+units. Neither covers a sampled column, and both still cover
+their assigned rows. The tiles at the two boundary columns stay
+in place.}
+\label{fig:clip}
+\end{figure}
+
+\begin{lemma}[Clipping]\label{clip}
+After the input checks, the relaxed system is feasible exactly
+when all slots admit a packing.
+\end{lemma}
+\begin{proof}
+A packing satisfies the relaxed system. For the converse fix
+an unmarked \(\colstrip_i\) and let \(Y=Y_i=Y_{i+1}\).
+Every horizontal tile meeting the strip has its short interval
+in \(Y\), since it covers one of these two sampled columns.
+We shall make every vertical tile in this strip avoid \(Y\)
+in height.
+
+\smallskip
+\noindent\emph{Tighten the allowed intervals.}
+Call \(j\) active if \(X_j\) covers the strip, hence also both
+boundary columns. For each active \(j\) let \([l_j,u_j]\) be
+the range of \(\tau\) allowed by the walls, the offset domain
+and avoidance of \(Y\). This is an interval by \eqref{unary}.
+At either boundary column the tile covering it already satisfies
+these bounds by the sample constraint.
+
+Work within a maximal consecutive list of active indices.
+At the left boundary column the offsets form a nondecreasing
+selection from these intervals, by order. So do the offsets at
+the right boundary column. Put
+\[
+        l'_j=\max_{k\le j}l_k,\qquad
+        u'_j=\min_{k\ge j}u_k
+\]
+with both extrema restricted to the list. Every nondecreasing
+selection lies in \([l'_j,u'_j]\) at index \(j\). In particular
+these intervals are nonempty and contain both boundary choices.
+Both new endpoints are nondecreasing in \(j\).
+
+\smallskip
+\noindent\emph{Clip the offsets.}
+Replace the offset \(z\) of every vertical slot in the strip
+at index \(j\) by
+\[
+                 \min\{u'_j,\max\{l'_j,z\}\}.
+\]
+This function is nondecreasing in all three arguments, so it
+preserves order between overlapping slots in consecutive rows.
+Boundary tiles are unchanged. A changed tile therefore has its
+entire short interval strictly between the two sampled columns.
+Any slot in an adjacent row whose short interval overlaps this
+one also meets the strip and was included in the comparison.
+No changed tile can affect a vertical sample constraint at any
+column. Horizontal sample constraints use only the fixed \(X_j\).
+The strip is now free of mixed collisions.
+
+\smallskip
+\noindent\emph{Repair the other axis.}
+Perform this operation on every unmarked column strip. Transpose
+it on the unmarked row strips, changing horizontal long starts.
+Any horizontal tile that can meet an already repaired column strip
+still has its short interval in the same \(Y\). All vertical tiles
+there avoid \(Y\), so no repair is lost. A cell in two marked
+strips has kept both occupancies. This gives a packing.
+\end{proof}
+
+\subsection*{Omitting sampled lines}
+Retain the sampled indices at either end of each marked strip,
+ignoring indices outside the board. In particular the first
+and last samples of each axis are retained. The following
+\emph{retained system} uses variables only at these indices.
+\begin{enumerate}
+\item Keep the wall, domain and sample constraints on these
+variables. Use the original supports at \emph{all} opposite indices.
+\item Require order between slots with overlapping short intervals
+at consecutive retained indices in each orientation.
+\item Exclude opposite orientations at the same cell of two marked
+strips as in Lemma~\ref{clip}.
+\end{enumerate}
+
+\begin{lemma}[Interpolation]\label{retained}
+The retained system characterizes completion.
+\end{lemma}
+\begin{proof}
+If there are omitted columns between consecutive retained columns,
+the horizontal slot lists are identical from one end to the other.
+Each intervening comparison is just nondecrease along one fixed
+short interval. A full packing thus satisfies the retained
+comparisons, including those across omissions.
+
+Conversely, copy each earlier retained value into the intervening
+columns. Every omitted column is internal, so all offsets fit
+the walls. Suppose the copied slot's short interval contains
+\(R_j\). By the crossing check \eqref{corners}, \(X_j\) misses the
+slot's sampled column. Both incident strips are unmarked, so
+\(X_j\) misses the entire possible long span of the copied slot.
+This proves its sample constraints. Nor can it reach a marked
+column strip. The transposed argument restores the omitted rows.
+The supports have stayed fixed, independently of the new offsets.
+We have obtained the relaxed system, and Lemma~\ref{clip} applies.
+\end{proof}
+
+\section{Shortening a period}\label{shrink}
+
+Only \(r\) sampled columns and \(s\) sampled rows remain, where
+\(r,s=O(m+1)\). Yet a marked column strip can contain on the order
+of \(B/a\) vertical slots on one row. We will reduce \(B/a\), then
+\(C/a\), without changing the answer to the completion question.
+The number of tiles \emph{can} change. All count tests refer to
+the original data.
+
+\subsection*{Reading many columns at once}
+At time \(z=0,\ldots,B-1\) read all columns \(P_i+z\) that occur
+on the board. Call \(i\) the \emph{track}, including track \(-1\)
+to the left of \(P_0\). A horizontal slot at \(P_i\) with offset
+\(\sigma\) appears on track \(i\) for \(0\le z<\sigma\), then
+on track \(i-1\) for \(\sigma\le z<B\). A transfer at \(\sigma=B\)
+is invisible. Conversely each such choice gives exactly the
+\(B\) consecutive columns of \eqref{horizontal}.
+Figure~\ref{fig:tracks} illustrates this change of coordinates.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[plate,x=7mm,y=7mm]
+ \node[anchor=east] at (-.45,3.65) {Board cuts};
+ \foreach \x in {1,...,14}{
+   \draw[faint] (\x,3.23) rectangle ++(1,.84);
+ }
+ \draw[across] (4,3.23) rectangle (11,4.07);
+ \node at (6.1,3.65) {\([4,11)\)};
+ \foreach \x in {1,4,8,11,15}{
+    \draw[outline] (\x,4.07)--++(0,.14);
+    \node[tick,above] at (\x,4.21) {\(\x\)};
+ }
+ \draw[guide] (8,3.05)--(8,4.19);
+ \foreach \y/\lab in {1.43/1,0/0} {
+    \node[anchor=east] at (-.45,\y+.43) {Track \(\lab\)};
+    \foreach \x in {0,...,6}{
+      \draw[faint] (1+2*\x,\y) rectangle ++(2,.86);
+    }
+ }
+ \draw[across] (1,1.43) rectangle (7,2.29);
+ \draw[across] (7,0) rectangle (15,.86);
+ \draw[change] (6.45,1.63)--(7.55,.67);
+ \foreach \i in {0,...,6} {
+    \node[tick,below] at (2+2*\i,-.18) {\(\i\)};
+    \pgfmathtruncatemacro{\bottom}{\i+1}
+    \pgfmathtruncatemacro{\top}{\i+8}
+    \node[tick] at (2+2*\i,.43) {\(\bottom\)};
+    \node[tick] at (2+2*\i,1.86) {\(\top\)};
+ }
+ \node[anchor=east] at (-.45,-.495) {Time \(z\)};
+\end{tikzpicture}
+\caption{One horizontal tile with \(B=7,\ p=1,\ P_1=8\)
+and \(\sigma=3\). The top scale shows \([1,15)\) on the board. Below,
+each box names a unit column. Reading by time gives columns
+\(8,9,10\) on track \(1\), then \(4,5,6,7\) on track \(0\).
+The transfer records a single fixed tile.}
+\label{fig:tracks}
+\end{figure}
+
+Cut the period at
+\begin{equation}\label{cuts}
+     0,\quad 1,\quad B,\quad B-p,\quad W-P_{I-1}
+\end{equation}
+and at \((x-p)\bmod B\) for every endpoint \(x\) of every vertical
+short run. The half-open intervals between consecutive distinct
+cuts are the \emph{slabs}. The sampled columns have their own
+singleton slab \([0,1)\). Within any slab the tracks present on
+the board are fixed. At any one sampled row and track either
+no vertical slot occurs or a single run supplies one at every
+time. Its offset \(\tau\) can change only at the boundaries of
+width-\(a\) members, spaced \(a\) steps apart.
+
+\begin{lemma}[Resizing]\label{resize}
+Put \(T=3+(r+1)(sa+1)\). Any slab of length at least \(T\)
+may be replaced by one of any length at least \(T\) congruent
+to the original length modulo \(a\). With the endpoint map below
+this preserves completion in both directions.
+\end{lemma}
+
+The reason for the congruence is that a vertical tile can straddle
+a cut. The reason for the length allowance is that a change of
+height must wait for the next member boundary, and several
+changes may be needed before a horizontal tile can arrive.
+
+\begin{proof}
+We work with the retained system of Lemma~\ref{retained}.
+The reconstruction below proves existence. To compute the new
+instance only the endpoints are needed.
+
+\smallskip
+\noindent\emph{Map the cuts.}
+Let \(f(z)\) be the cumulative new length up to each cut \(z\).
+Set
+\[
+ B'=f(B),\qquad p'=B'-f(B-p),\qquad P'_i=p'+iB'.
+\]
+At every cut, on every track, send
+\begin{equation}\label{cutmap}
+              P_i+z\ \longmapsto\ P'_i+f(z).
+\end{equation}
+This agrees at time \(B\) with time zero on the next track. It
+maps zero to zero by the choice of \(p'\), and gives the new wall
+\(W'=P'_{I-1}+f(W-P_{I-1})\). We have \(0\le p'<B'\) and
+\(B'\ge a\). For \(I\ge2\) clearly \(W'\ge B'\). For \(I=1\),
+\(W\ge B\) says \(W-P_0\ge B-p\), a comparison of cuts that
+\(f\) preserves.
+
+The map preserves equalities and strict order. Also
+\(f(z)\equiv z\pmod a\) at every cut, so \(B'\equiv B\),
+\(p'\equiv p\) and every physical cut keeps its residue modulo
+\(a\). Map both ends of each vertical short run and divide its
+new positive length by \(a\) to get the new integer multiplicity.
+Keep the horizontal blocks. The sampled indices, incidences
+in \eqref{corners}, block changes, endpoint markings and retained
+lists all survive. This includes the marks on the other axis.
+
+\smallskip
+\noindent\emph{Fix the two end states.}
+In a resized slab keep the first and last snapshots of the original
+solution. At a given time a snapshot records the track of each
+retained horizontal slot and, on every present track, the offset
+of the current member of each active retained vertical run.
+The same tracks and runs are present throughout the new slab.
+Keep transfers occurring at a cut at the corresponding new cut.
+It remains to schedule the changes strictly inside the slab.
+
+\smallskip
+\noindent\emph{Prepare a marked destination.}
+Process retained horizontal indices \(i\) in increasing order.
+All transfers inside the slab from \(i\) to \(i-1\) will occur as
+one batch. Just before the batch, prepare track \(i-1\) if it
+is present and marked. Do this even for an empty batch.
+All horizontal tiles leaving that track inside the slab have
+already left, since the left sample of an internal marked strip
+was retained. None of the arrivals is there yet. The horizontal
+tiles still present are exactly the ones there in both snapshots.
+At the left wall there is no earlier departure to arrange.
+
+Change the vertical offsets on this track from their initial to
+their final values. First perform decreases, from lower retained
+rows to higher ones. Then perform increases from higher rows to
+lower ones. Each step waits at most \(a\) time units for a member
+boundary. For a decrease, the preceding offset, if present, has
+either reached its final value or is no larger than that value.
+The following offset causes no obstruction to a decrease.
+For an increase the reverse argument applies. These comparisons
+are pointwise at each column where two consecutive retained rows
+have a slot, exactly where order is required.
+
+The horizontal tiles remaining on the track fit with either
+endpoint choice for each vertical run wherever mixed separation
+is required. After preparation transfer the batch in one more
+step. The arriving tiles fit by the final snapshot. Their
+departure on track \(i\) only frees space. At the rightmost
+marked track use one final preparation without arrivals.
+
+\smallskip
+\noindent\emph{Allow for the other tracks.}
+Unmarked tracks carry no mixed cell test. Change their vertical
+offsets independently in parallel, using the same two orders.
+Horizontal batches follow the increasing index order even when
+their destination is unmarked. There are at most \(r\) batches
+and \(r+1\) sequential preparations. Thus the total time after
+the initial snapshot is at most
+\[
+                    (r+1)(sa+1)<T-1 .
+\]
+A slab of length at least \(T\) has room for these steps. Hold
+the final state for any time left over.
+
+\smallskip
+\noindent\emph{Check the constraints and reassemble the tiles.}
+The horizontal offsets retain every required weak comparison,
+including across omissions. A transfer inside the slab is
+ordered by source index, and the order of distinct slabs and
+cuts is unchanged. A horizontal slot uses only tracks of its
+endpoint snapshots, present throughout the slab. This checks
+the walls. If its short interval contains \(R_j\), the presence
+of \(X_j\) on either track is also constant there, so horizontal
+sample constraints hold even at omitted \(j\). Vertical sample
+constraints are at time zero, outside every resized slab.
+Vertical wall and range bounds hold for both offset choices.
+
+Each horizontal slot has one transfer, possibly at the end of
+the period, giving a valid \(\sigma\). Inside each slab a
+vertical value changes only at a member boundary. At a cut,
+the distance from the run start has the same residue modulo
+\(a\) as before. If a member continues through the cut then
+the old member did too, so the two preserved snapshots assign
+the same value on its two sides. This includes the transition
+to the next track at the period end. Slabs of unchanged length
+can be copied verbatim. The resulting values therefore describe
+whole tiles. The two lengths satisfy symmetric hypotheses, so
+the very same argument works in reverse.
+\end{proof}
+
+\begin{example}[Five changes]\label{timing}
+Let \(W=58,\ H=12,\ a=2,\ B=29,\ C=5,\ p=0,\ t=2\).
+Use a single horizontal slot \((1,0)\) and one vertical block
+\((0,2,0,29)\). There are two tracks and two sampled rows
+\(2,7\). Each track is marked and \(r=s=2\), so \(T=18\).
+The only long slab is \([1,29)\). Change its length from \(28\)
+to \(18\), giving \(B'=19,\ W'=38\). The vertical block now
+has \(19\) members per row.
+
+On track zero the initial offsets \((3,3)\), in order from bottom
+to top, must change to \((5,5)\) to make room below. Raise the
+upper position first. Transfer the horizontal tile, then decrease
+the two positions on track one, lower first. Valid times are
+\[
+\begin{array}{c|ccccc}
+  &\multicolumn{2}{c}{\text{Track }0}
+  &&\multicolumn{2}{c}{\text{Track }1}\\
+  &\text{upper}\,\uparrow&\text{lower}\,\uparrow&
+  \text{transfer}&\text{lower}\,\downarrow&\text{upper}\,\downarrow\\ \hline
+  B=29&8&12&15&19&23\\
+  B'=19&2&4&5&7&9
+\end{array}
+\]
+On the first track the vertical members change at even times.
+On the second they change at odd times because each period is
+odd. For example the last two changes in the shorter period
+take place at physical cuts \(19+7=26\) and \(19+9=28\).
+In each row the member on \([18,20)\) crosses the track
+boundary and retains its position, as Figure~\ref{fig:resize} shows.
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[plate,x=2.43mm,y=2.43mm]
+\foreach \period/\liftA/\liftB/\move/\dropA/\dropB/\base
+  in {29/8/12/15/19/23/17,19/2/4/5/7/9/0}{
+  \begin{scope}[shift={(0,\base)}]
+    \pgfmathtruncatemacro{\widthhere}{2*\period}
+    \pgfmathtruncatemacro{\laststart}{\widthhere-2}
+    \pgfmathtruncatemacro{\hend}{\period+\move}
+    \foreach \x in {0,2,...,\laststart}{
+       \pgfmathtruncatemacro{\low}{2*(\x>=\liftB && \x<\period+\dropA)}
+       \pgfmathtruncatemacro{\high}{5+2*(\x>=\liftA && \x<\period+\dropB)}
+       \pgfmathtruncatemacro{\crossing}{\x==\period-1}
+       \ifnum\crossing=1
+         \draw[target] (\x,\low) rectangle ++(2,5);
+         \draw[target] (\x,\high) rectangle ++(2,5);
+       \else
+         \draw[upright] (\x,\low) rectangle ++(2,5);
+         \draw[upright] (\x,\high) rectangle ++(2,5);
+       \fi
+    }
+    \draw[across] (\move,0) rectangle ++(\period,2);
+    \draw[wall] (0,0) rectangle (\widthhere,12);
+    \draw[guide] (\period,-.6) -- (\period,12.6);
+    \node[tick,above] at (\period,12.35) {\(P_1=\period\)};
+    \foreach \x in {0,\move,\hend,\widthhere}{
+       \draw[outline] (\x,0)--++(0,-.6);
+       \node[tick,below] at (\x,-.6) {\(\x\)};
+    }
+  \end{scope}
+}
+\node[align=left,anchor=west] at (40.5,6) {Tiles per sampled row\\[2pt]
+  \(29\ \longrightarrow\ 19\)};
+\end{tikzpicture}
+\caption{Changing a slab at a common scale. The horizontal interval
+changes from \([15,44)\) to \([5,24)\). Dark vertical tiles
+straddle the cut at \(P_1\) in both layouts. Each has the same
+bottom on both tracks. The end states of the slab agree, even
+though the two boards have different tile counts.}
+\label{fig:resize}
+\end{figure}
+
+\begin{corollary}\label{ratio}
+Both \(B/a\) and \(C/a\) can be reduced to \(O((m+1)^3)\)
+in polynomial bit time while preserving completion.
+\end{corollary}
+\begin{proof}
+Replace each slab of length at least \(T\) by its congruent
+representative in \([T,T+a-1]\). There are \(O(m+1)\) slabs
+and \(T/a=O((m+1)^2)\). Only cuts, run endpoints and binary
+multiplicities are updated. Transpose Lemma~\ref{resize} to
+reduce \(C/a\) as well. Neither operation changes the number
+of blocks or the retained indices.
+\end{proof}
+
+\section{Long lists and order comparisons}\label{paths}
+
+A retained row can still contain exponentially many slots.
+Most of them require only order comparisons and unary bounds.
+The question is which bounds can propagate from one slot to
+another. Direct each required vertical comparison from the earlier
+slot to the later one. Write \(v\preceq w\) if \(w\) is reachable
+from \(v\), allowing a path of length zero. Transpose this
+convention for horizontal slots.
+
+\begin{lemma}[Reachability]\label{pathslemma}
+For slots given in \(m\) blocks, the relation \(\preceq\) can be
+written as a union of polynomially many systems of integer linear
+constraints. Each system has an absolute constant number of
+variables, including any auxiliary variables. The systems can be
+produced in polynomial bit time. One can use all sampled rows,
+or any given ordered sublist of polynomial length with comparisons
+between successive listed rows.
+\end{lemma}
+\begin{proof}
+For all rows, split the row indices into \emph{layers} at the
+starts and ends of block index ranges. Keep empty layers as well.
+In a layer the short runs are identical, so only equal positions
+overlap from one row to the next. For a sublist make each listed
+row a layer. Let \(h\) be the number of layers and choose the
+layers of the two endpoints. Within one layer require ordered
+row indices and identical short positions. Across layers a path
+keeps its position in each layer and changes it by less than
+\(a\) at each interface. Every position is thus within \(ha\)
+of the starting position \(x\).
+
+\smallskip
+\noindent\emph{Near a run endpoint.}
+First consider all \(x\) within \((h+1)a\) of any short-run
+endpoint in any layer. In a given starting run use division to
+list only the \(O(h+1)\) members in each such neighborhood.
+For each resulting start, restrict every layer to positions
+within \(ha\) of \(x\). Enumerate these in the same way.
+Test reachability in this polynomial-size graph of layer
+positions. Use one system per successful start and end, fixing
+their short positions and letting the two row indices vary in
+the chosen layers.
+
+\smallskip
+\noindent\emph{Away from every endpoint.}
+The remaining starts lie in polynomially many intervals cut
+out by the neighborhoods and run endpoints. For a fixed such
+interval, throughout each layer of a prospective path the entire
+range within \(ha\) of a start lies inside a single run or in a
+gap. These choices are constant over the starting interval.
+A gap blocks the path. Otherwise write the successive run
+origins as \(d_0,\ldots,d_l\), and positions as \(d_i+ak_i\).
+At interface \(i\) the possible differences \(k_{i+1}-k_i\)
+are precisely the consecutive integers \(z\) satisfying
+\begin{equation}\label{steps}
+                       |d_{i+1}-d_i+az|<a .
+\end{equation}
+Every sequence of such steps stays inside the required runs
+by the distance condition. Sums of integer intervals fill the
+integer interval between the sums of their respective endpoints.
+Thus impose just that interval on \(k_l-k_0\), membership in the
+two endpoint runs, the starting interval and the two layer ranges.
+No intermediate \(k_i\) is needed. The arithmetic and number
+of systems are polynomial, with only the endpoint slots and their
+run indices as variables.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[plate,x=4.5mm,y=8mm]
+ \foreach \z/\d/\lo/\hi/\desc in {
+      0/0/30/30/{10},1/1/28/31/{9,10},
+      2/2/26/32/{8,9,10},3/0/24/33/{8,9,10,11}} {
+    \node[anchor=east] at (19.55,2*\z+.34) {\(d_{\z}=\d\)};
+    \node[anchor=west] at (39.45,2*\z+.34) {\(\desc\)};
+    \foreach \k in {6,...,13}{
+      \pgfmathtruncatemacro{\start}{\d+3*\k}
+      \pgfmathtruncatemacro{\show}{\start>=20 && \start<=36}
+      \pgfmathtruncatemacro{\here}{\start>=\lo && \start<=\hi}
+      \ifnum\show=1
+       \ifnum\here=1
+        \ifnum\z=0
+          \draw[across] (\start,2*\z) rectangle ++(3,.68);
+        \else
+          \draw[upright] (\start,2*\z) rectangle ++(3,.68);
+        \fi
+        \node[tick] at (\start+1.5,2*\z+.34) {\(\start\)};
+       \else
+        \draw[faint] (\start,2*\z) rectangle ++(3,.68);
+       \fi
+      \fi
+    }
+ }
+ \foreach \z/\x/\lo/\hi in {0/30/28/31,1/28/26/29,1/31/29/32,
+                           2/26/24/27,2/29/27/30,2/32/30/33}{
+    \foreach \u in {\lo,\hi} {
+       \pgfmathsetmacro{\landing}{\u+1.5+.33*sign(\x-\u)}
+       \draw[change] (\x+1.5,2*\z+.72) -- (\landing,2*\z+1.95);
+    }
+ }
+ \node[anchor=west,tick] at (39.45,7.35) {Run indices};
+\end{tikzpicture}
+\caption{The interval calculation in \eqref{steps} for \(a=3\).
+Read upward from \(x=30\), with runs of length \(60\) beginning
+at the displayed \(d_i\). Boxes show width-three intervals,
+labeled by their starts when reachable. The successive index
+changes lie in \([-1,0],[-1,0],[0,1]\). Their sum ranges over
+\([-2,1]\), so all four final indices from \(8\) to \(11\)
+occur.}
+\label{fig:paths}
+\end{figure}
+
+Figure~\ref{fig:paths} shows why the number of paths need not
+matter. The following order test also uses only their endpoints.
+
+\begin{lemma}[Extending prescribed values]\label{extend}
+For a finite partially ordered set of slots with unary bounds
+\(L_v,U_v\), put
+\[
+ \ell_v=\max_{u\preceq v} L_u,\qquad
+ d_v=\min_{v\preceq w} U_w .
+\]
+A nondecreasing choice within all bounds exists exactly when
+\begin{equation}\label{ordercondition}
+             L_u\le U_w\quad\text{whenever }u\preceq w .
+\end{equation}
+If some values are prescribed, require in addition that each
+lie in \([\ell_v,d_v]\) and that comparable prescribed pairs
+be ordered.
+\end{lemma}
+\begin{proof}
+Necessity follows along every path, including a path of length
+zero. Without prescriptions take \(v\mapsto\ell_v\).
+Otherwise take the maximum of \(\ell_v\) and all prescribed
+predecessor values, including the value at \(v\) if prescribed.
+As \(v\) increases the set in the maximum can only grow.
+Every contribution is at most \(U_v\), and the maximum at a
+prescribed \(v\) is exactly its prescribed value.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Perform the input and count checks on the original projections.
+Use both reductions of Corollary~\ref{ratio} and the retained
+system. We describe three operations, each polynomial in the
+combined input length.
+
+\smallskip
+\noindent\emph{Test order in each orientation.}
+A failure of \eqref{ordercondition} has a witness consisting of two
+comparable slots, one lower bound at the first and one upper bound
+at the second. Choose a system of Lemma~\ref{pathslemma} and the
+types of bounds. For a vertical slot \((j,x)\), a sample bound
+uses a horizontal block with run \([l,u)\) active at an index
+\(i\) satisfying \(x\le p+iB<x+a\). The test is \eqref{unary}.
+All rows and columns used for these opposite supports are available,
+even when their variables were omitted. The wall and domain
+choices need no extra index.
+
+After the block and side choices, the incidence inequalities,
+bounds and strict violation are integer linear constraints.
+Only the two endpoint slots, their run indices and at most two
+additional sample indices are needed. All coefficients have
+polynomial bit length. Lenstra's fixed-dimensional integer
+programming theorem \cite{Lenstra} therefore tests all witness
+systems in polynomial bit time. Likewise, for a specified \(v\)
+one may test for a predecessor lower bound at least \(q\)
+or a successor upper bound at most \(q\), for any integer \(q\).
+Binary search computes \(\ell_v,d_v\) where needed.
+
+\smallskip
+\noindent\emph{List only the slots that can interact in marked cells.}
+Among the retained horizontal slots select those whose short
+intervals meet a marked row strip. Select vertical slots by
+transposition. At a retained row, a marked column strip of
+length at most \(B\) meets at most \(B/a+2\) disjoint short
+intervals. There are \(O(m+1)\) marks and \(O(m+1)\) retained
+indices per axis. Corollary~\ref{ratio} therefore bounds the
+number of selected slots by \(O((m+1)^5)\).
+Use division to enumerate only
+the run indices meeting the marked strips.
+
+\smallskip
+\noindent\emph{Solve for the selected values.}
+Use their propagated bounds and the order comparisons for all
+comparable selected pairs. Add full separation clauses for every
+opposite pair of selected slots. Solve by Lemma~\ref{twosat}.
+A full packing on the reduced board satisfies these constraints.
+Conversely a solution extends by Lemma~\ref{extend} to satisfy
+every unary and order constraint. Any mixed collision in a cell
+of two marked strips would involve two selected slots, hence is
+excluded. This solves the retained system. Interpolation and
+clipping give a full packing, and reverse resizing gives
+feasibility for the original projections.
+\end{proof}
+
+\section{Recovering the grids from the two projections}\label{reconstruct}
+
+A decision test might say that a placement exists while leaving
+exponentially many bottom and left coordinates to be found. We
+now construct a placement on the \emph{original} board. We use
+the same end-state argument as in Lemma~\ref{resize}, but we solve
+only for selected tiles. We keep the original lengths throughout.
+
+\begin{theorem}[Reconstruction]\label{emit}
+Given \(m\) blocks in total, one can either reject incompatible
+projections or output a packing with exactly those slots as a union
+of \(O((m+1)^5)\) homogeneous rectangular grids. The computation
+takes polynomial bit time in the input including the lists.
+For the integral projection data of Section~\ref{slots}, the
+decision alone belongs to \(\mathsf{NL}\).
+\end{theorem}
+
+The time and space in this theorem concern a prescribed pair of
+projections. The logarithmic-space assertion starts with the
+integer board, tile lengths and samples, with no preliminary gcd
+calculation. In the construction we continue to allow two long
+lengths \(B,C\) as in Section~\ref{slots}.
+
+The same construction works on a short wall. If \(W<B\), reject
+any horizontal slots. The sample count can still be one. If it
+is zero, there is only track \(-1\), it is marked, and there are
+no retained column indices. In \eqref{cuts} the two wall cuts are
+then \(B-p\) and \(W-P_{-1}\). The procedure below uses no resizing
+and no horizontal transfers in this case. Transpose for \(H<C\).
+
+\subsection*{Which short intervals to keep}
+Keep the \(r\) sampled columns and \(s\) sampled rows of
+Lemma~\ref{retained}. A maximal string of unmarked column strips
+from \(P_l\) to \(P_u\) will be called a \emph{channel}.
+We include \emph{both} end columns, so its set of integer abscissae
+is \([P_l,P_u]\). Both end indices are retained. By the marking rule
+the horizontal support is the same set
+\[
+                         Y=Y_l=\cdots=Y_u .
+\]
+At each sampled row a single vertical run covers the whole
+channel or none meets it. A row channel is defined by transposition.
+
+Recall \(T=3+(r+1)(sa+1)\). Make a list of intervals of columns
+as follows.
+\begin{itemize}
+\item On each marked track, take the columns in each present
+slab of Section~\ref{shrink}, with the cuts in \eqref{cuts}.
+\item For each column channel take its entire interval, including
+the right sample.
+\end{itemize}
+For an interval of length less than \(T\) keep every column.
+For a longer one keep only its two end columns, using the same
+two-column rule at length exactly \(T\).
+As in Figure~\ref{fig:select}, select every vertical slot on a retained row whose short interval
+meets a kept column. Transpose the procedure for the horizontal
+slots, interchanging \(r,s\) as well.
+
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[plate,x=.47cm,y=.54cm]
+ \foreach \y/\myname in {5/{Marked strip},1/{Channel}}{
+  \node[anchor=east] at (-.45,\y+.65){\myname};
+  \draw[upright] (0,\y) rectangle ++(24,1.3);
+  \foreach \x in {2,4,...,22} {
+     \draw[faint] (\x,\y)--++(0,1.3);}
+ }
+ \foreach \x in {0,2,4,6,16,18,20,22}
+     \draw[across] (\x,5) rectangle ++(2,1.3);
+ \foreach \x in {0,22}
+     \draw[across] (\x,1) rectangle ++(2,1.3);
+ \foreach \x in {0,2,4,6,16,18,20,22} \fill[outline] (\x+1,5.65) circle[radius=1.45pt];
+ \foreach \x in {0,22} \fill[outline] (\x+1,1.65) circle[radius=1.45pt];
+ \foreach \x in {0,6,17.2,24}
+    \draw[guide] (\x,4.55)--(\x,6.75);
+ \node[tick,above] at (3,6.65){short};
+ \node[tick,above] at (11.6,6.65){long slab};
+ \node[tick,above] at (20.6,6.65){short};
+ \foreach \x in {0,24} \draw[guide] (\x,.6)--(\x,2.7);
+ \draw[change] (10.3,4.1)--(7.1,5.42);
+ \draw[change] (13.7,4.1)--(16.9,5.42);
+ \node[fill=white,inner sep=2pt] at (12,3.88){keep end members};
+ \node[tick] at (12,.36){one long interval across many sampled columns};
+\end{tikzpicture}
+\caption{Which members of one vertical run become variables.
+A dot marks a selected member. A cut through a member keeps
+the whole member. In a long channel the common forbidden support
+is the same throughout. Here the lengths are schematic.}
+\label{fig:select}
+\end{figure}
+
+On a retained row an interval of length below \(T\) meets at most
+\(2+\ce{T/a}=O((m+1)^2)\) disjoint short intervals. At a long
+interval at most two slots are selected by its ends. There are
+\(O((m+1)^2)\) intervals in the list and \(O(m+1)\) retained
+indices. Thus only \(O((m+1)^5)\) slots need be selected,
+even if charged separately to every interval that selects them.
+We never scan a long interval. For a run starting at \(x\)
+with \(d\) members, those meeting a nonempty \([L,U)\) have
+indices in
+\[
+              [0,d)\ \cap\
+              [\fl{(L-x)/a},\,\ce{(U-x)/a}) .
+\]
+This also enumerates the selected slots efficiently if a short
+interval of columns has exponentially many columns but few members.
+
+\subsection*{The explicit test}
+Perform the preliminary checks, including \eqref{corners}. Impose
+the following constraints on the selected variables.
+\begin{enumerate}
+\item Keep their domain and wall bounds. Impose each order
+comparison between two selected members of consecutive retained
+indices, measuring consecutiveness in the retained list before
+slot selection.
+\item If a selected vertical slot meets a column channel, require
+its long interval to avoid the entire set \(Y\) of that channel.
+Impose the transposed conditions on horizontal slots. These
+are unary bounds of the form \eqref{unary}, since a tile has to
+cover its own sample.
+\item Require disjointness of every opposite pair of selected slots.
+\end{enumerate}
+All are expressible as in Lemma~\ref{twosat}.
+The clipping argument in Lemma~\ref{clip} gives a packing satisfying
+the second condition whenever any packing exists. In particular
+it preserves slots containing a boundary sample, which already
+avoid the common support. Restrict such a packing to the selected
+slots. The first condition holds even across omissions by
+Lemma~\ref{retained}, and the third is automatic. This proves
+necessity.
+
+\subsection*{Filling an interval from its two ends}
+
+Consider an interval of columns of length at least \(T\) from
+the selection rule. Each active retained row has one vertical
+run across the interval. Its first and last members are specified.
+At either end column the offsets of active rows satisfy the required
+order. The following operation will be used several times.
+
+\begin{lemma}\label{fillends}
+If no horizontal tiles need to be considered in the interval,
+one can pass from the initial to the final vertical offsets in
+at most \(sa\) steps after the first column. Each row changes
+offset at most once. Bounds common to both ends hold throughout.
+\end{lemma}
+\begin{proof}
+Make all decreases in increasing order of retained row index,
+then all increases in decreasing order. For each change wait
+until the next short-member boundary of that row, at most
+\(a\) columns later. At a decrease the preceding row, whenever
+a comparison is required, has either reached its final value
+or is still no higher than that value. At an increase the
+analogous statement holds for the following row. All offsets
+are chosen from their two endpoint values and all switches
+are at member boundaries. The first and last members therefore
+keep their prescribed offsets. The intervening members can
+be given by at most two consecutive groups per row.
+\end{proof}
+
+\begin{proof}[Construction in Theorem~\ref{emit}]
+Start with a satisfying assignment for the explicit test.
+Keep just one variable for a slot, identified by its orientation,
+sample index and short start. A member can meet several selection
+intervals. If it crosses an interval boundary it contains a kept
+end column and has been selected. Thus any unselected member at
+a retained index lies entirely inside a unique long interval.
+Each subsequent filling preserves its specified end members.
+No two fillings prescribe different offsets to the same member.
+
+\smallskip
+\noindent\emph{First fill the marked column strips.}
+For a long time slab \([z_0,z_1)\) use its first and last
+columns on each present marked track. At each of these columns
+the selected vertical offsets are known. The selected horizontal
+tiles on that track avoid those vertical positions. A horizontal
+tile transferring strictly inside the slab will still transfer
+inside it, but its transfer time may change.
+
+As in Lemma~\ref{resize}, process the retained column indices
+\(i\) in increasing order. Prepare track \(i-1\) when it is marked
+and present, then transfer there in one step all selected
+horizontal tiles moving from \(i\) inside the slab. Just before
+preparation the survivors on the destination track are precisely
+the tiles present there at both ends. Departures have taken
+place because the left sample of a marked track is retained,
+unless it lies outside the board. Arrivals have not yet begun.
+Prepare the track by Lemma~\ref{fillends}. Every survivor is
+compatible with both vertical positions at each active row.
+Arrivals fit by the last end state. Use a last preparation at
+the right wall if needed. There are at most \(r+1\) preparations
+and \(r\) transfers of batches. The definition of \(T\) leaves
+time for all of them. Keep transfers at cuts unchanged. The
+procedure also schedules batches whose destination is unmarked,
+without any preparation there.
+
+This gives all vertical members meeting marked column strips
+on retained rows. They avoid the selected horizontal tiles at
+every marked column. For wall conditions and horizontal order
+use the same checks as in Lemma~\ref{resize}. In particular
+ties between old transfer times at the \emph{same} retained
+index remain ties. Also a selected horizontal tile required to
+avoid a support \(X_j\) in a row channel still avoids it.
+On either track used by the tile, membership in \(X_j\) stays
+constant within the slab because all run endpoints were used
+for the cuts. The tile uses only tracks from the two end states.
+This argument applies to every such avoidance condition.
+
+\smallskip
+\noindent\emph{Then fill the marked row strips.}
+Transpose the procedure. Use as transferring tiles the vertical
+members now present, which include all the original selected ones
+and every missing member just restored in a marked column strip.
+The two end states are compatible wherever the column strip is
+marked, by the first pass. That is the only region in which
+mixed disjointness needs to be preserved in this pass.
+At any such column the survivor argument applies verbatim.
+All columns use the same batch order and the same switches of
+the horizontal offsets. These depend only on the two end states
+of the row slab. A vertical member extending into a channel gets
+one transfer time on its entire width. On the unmarked part its
+channel conditions persist by the preceding constant-support
+argument. Wall and order constraints persist there as well.
+We now have disjointness at all marked-by-marked cells.
+
+\smallskip
+\noindent\emph{Fill the channels.}
+For each long column channel use Lemma~\ref{fillends} on its
+retained rows. Every offset avoids the common \(Y\) since the
+two end values do. End members, including those meeting a
+marked strip, are fixed by this operation. On short channels
+all retained members already avoid \(Y\). Do the same on the
+other axis. All comparisons between consecutive retained indices
+hold pointwise. A comparison across an interval boundary involves
+members that continued across it and kept consistent offsets.
+
+\smallskip
+\noindent\emph{Reinsert the omitted samples.}
+Copy each retained horizontal list with its offsets to the
+following omitted columns up to the next retained one.
+Lists of short intervals are identical across such a stretch.
+Order follows from retained order and wall conditions hold
+because the omitted samples are internal. A copied tile at
+sample \(P_i\) uses only the two adjacent unmarked strips.
+If its short interval meets a row channel with common support
+\(X_j\), then \(Y_i\) covers the entire channel. By
+\eqref{corners}, \(P_i\) is outside \(X_j\). No endpoint of a
+run in \(X_j\) is in either adjacent closed strip. Hence the
+copied tile avoids \(X_j\) as required. Reinsert omitted rows
+by transposition.
+
+At a column in an unmarked strip any horizontal tile has its
+short interval in the common \(Y\), and every vertical tile
+avoids \(Y\) in height. The transpose holds at an unmarked
+row. Every other cell is marked on both axes and has already
+been checked. This proves disjointness everywhere.
+
+\smallskip
+\noindent\emph{Read out the grids.}
+For a fixed retained vertical row, each long marked segment or
+long channel supplies at most two successive groups of equal
+offset, apart from end members, which can be listed separately.
+In short segments and short channels count individual members.
+A member meeting several pieces is listed just once. This uses
+the same \(O((m+1)^5)\) bound as selection. The second pass does
+not split the groups already built in the first pass, since
+transfers tied at one sample index stay tied. Nor does filling
+channels split a group in a marked strip.
+
+On a given row \(j\) the vertical slots in one abutting group
+with offset \(\tau\) form a grid of height \(C\) with bottom
+\(R_j-C+\tau\). Their copies on omitted rows differ successively
+by \(C\), making a single taller grid. Read horizontal grids
+in the transposed way. In particular a group costs only one grid,
+regardless of the number of omitted samples.
+
+Here is a uniform bound for later use. Let \(M=4m+2,\ R=2M\).
+On each axis there are at most \(M\) marks, \(R\) retained indices,
+\(2m+4\) slabs on each marked track and \(M\) channels.
+Each short interval in the selection rule contributes at most
+\(2+\ce{T/a}\le (R+1)^2+5\) members per retained opposite index.
+Each long interval contributes at most two end members and two
+interior groups per such index. Counting both axes before merging
+gives at most
+\begin{equation}\label{gridcap}
+          K(m)=2RM(2m+5)\bigl((R+1)^2+5\bigr)
+\end{equation}
+grids. The scheduling computations use a single next-boundary
+calculation per change, obtained by division. A whole group with
+common transfer time is updated as one record.
+All positions, counts and times have bit lengths polynomial in
+the input, and all loops have polynomially many iterations in the
+description length. This proves the constructive assertion.
+\end{proof}
+
+\begin{proof}[Space bound in Theorem~\ref{emit}]
+For the decision alone we explain why the explicit test can
+be output by a deterministic logarithmic-space transducer.
+Positions may have many more bits than its work tape. It
+suffices to store the \emph{indices} of their defining records
+and recompute requested bits. Binary addition, multiplication
+and division, including iterated addition for the slot count,
+admit logspace computations of their output bits, for example
+by the uniform threshold circuit results of Hesse, Allender and
+Barrington \cite{HAB}. We use these operations to constant
+composition depth. Long comparisons can be made by bit scans.
+
+Every mark is an outside index, a change of one input block or
+a neighbor of a run endpoint, found by division. Every time cut
+is given by \eqref{cuts} or by a run endpoint and the residue.
+One may enumerate these candidates with repetitions. To select
+consecutive distinct candidates, rescan for a strictly intermediate
+one. Ties can always be assigned to the first generating record.
+The retained indices and channel endpoints are obtained by
+a bounded number of such scans. Counts \(r,s\) and the number
+of short members meeting a short interval are polynomial in
+\(m+1\), so their counters fit in logarithmic space. A selected
+slot is specified by a retained index, a block, a selection
+interval and a polynomially bounded offset from its first
+meeting member. The latter is found by the floor formula above.
+Suppress duplicates by a scan for earlier descriptions with the
+same orientation, sample index and short start. Thus the potentially
+long slot index need never be stored.
+
+The transducer can now enumerate constraints using a constant
+number of slot descriptions at a time. Emit unary conditions
+separately for each forbidden interval, without forming their
+intersection. Use the common thresholds of Lemma~\ref{twosat}.
+A threshold is named by the input records defining its constraint.
+Pairwise implications can enforce monotonicity for every ordered
+pair of thresholds, including both directions for ties.
+These bounded nested scans give a logarithmic-space reduction to
+\(\sat\). Unsatisfiability can be witnessed in nondeterministic
+logarithmic space by guessing a literal and the two directed
+paths to and from its complement. Closure under complement
+\cite{Immerman,Szel} proves the assertion.
+\end{proof}
+
+
+\section{Choosing the projections and counting their blocks}\label{gridlower}
+
+\subsection*{Choosing a bounded number of blocks}
+
+The two lists are part of the input to the completion problem.
+For a fixed block bound, we can dispense with the lists altogether.
+
+\begin{corollary}\label{choose}
+Fix an integer \(m\ge1\). On a given integral board one can find,
+in polynomial bit time, a largest packing whose two projections
+for some pair of sample residues have at most \(m\) blocks in total.
+\end{corollary}
+\begin{proof}
+Every homogeneous grid of horizontal tiles gives one block.
+Indeed each column of tiles in it meets one sampled column, and
+these sampled columns have consecutive indices. The short intervals
+are identical on each of them. The transposed statement holds
+for vertical grids. Theorem~\ref{emit} gives the converse with
+an increase from \(m\) to at most \(K(m)\) grids as in
+\eqref{gridcap}. Thus it is enough to optimize over at most \(K(m)\)
+grids subject to the additional condition that their projections
+have a description in \(m\) blocks.
+
+Guess the numbers and orientations of the grids and blocks. Use
+integer variables for the sample residues, grid origins, row and
+column counts and the four entries of each proposed block.
+Require nonnegative origins and indices, valid residues and
+positive counts. All variables are bounded by the dimensions
+and tile lengths. Containment is linear. For every two grids choose a separating
+axis and direction, again giving a linear constraint.
+
+For a horizontal grid starting at \((x,y)\) with \(c\) columns
+and \(d\) rows, use a variable \(i\) for its first sample index.
+It is determined by \(x\le p+ib<x+b\). In the plane of
+sample index and short coordinate the grid then covers
+\[
+                   [i,i+c)\times[y,y+da).
+\]
+Treat desired horizontal blocks as rectangles in this same plane.
+Require them to have disjoint interiors and their union to equal
+the union of the horizontal grid projections. Use the second plane
+for the vertical projections. To express these requirements, guess
+a weak ordering of all endpoints on each axis. Test coverage on the
+elementary rectangles cut out by these coordinates. This suffices
+for half-open rectangles, since the left and lower edges belong
+to the same pieces as the open cell immediately above and to the
+right. Test only cells of positive width and height. The ordering
+uses linear equalities and inequalities, with unit slack for strict
+inequality. At any one integer index each component of the support
+has a unique decomposition into abutting short intervals of length
+\(a\), so equality of supports recovers exactly the required slots.
+
+The number of choices, constraints and variables depends only on
+\(m\). Maximize the sum of the products of the two counts in
+each grid. This is a quadratic objective on each bounded integer
+program. The fixed-dimensional algorithm of Ari and Hildebrand
+\cite[Theorem~1.1]{AH}, or independently Wei \cite{Wei},
+solves these programs in polynomial bit time. Allow the empty
+layout. The preceding two directions prove optimality for the
+specified class.
+\end{proof}
+
+\subsection*{An exponential lower bound}
+
+There can be no polynomial block bound for all positive instances.
+It suffices to count changes in a sequence which the projection
+records without knowing any of the omitted coordinates.
+
+\begin{proposition}\label{exponential}
+There are positive instances of binary length \(L\) for which
+every pair of projections certifying the required count uses
+\(2^{\Omega(L)}\) blocks, for every choice of the sample residues.
+\end{proposition}
+\begin{proof}
+For integer \(s\ge1\) take the two-band specialization of
+\cite[Sections~1--2]{Width}. In its notation
+\[
+ \begin{gathered}
+  a=2s+1,\quad h=s+1,\quad d=h,\quad b=da+1,\quad N=d+h,\\
+  q=(h+1)(a-1)+(s-1)a,\quad
+  W=qb+1,\quad H=2b+Na,\quad n=\fl{WH/(ab)} .
+ \end{gathered}
+\]
+The width threshold in that paper shows that \(n\) tiles fit.
+Its column-count and alternation lemmas say that every integral
+packing of this size has two vertical tiles in each unit column
+except at \(2h-1\) isolated interior columns. In increasing order
+the exceptional counts alternate between three and one, beginning
+and ending with three. The exceptional columns are multiples of
+\(b\), so their neighbors are ordinary.
+
+Let \(V(x)\) be the vertical tile count in column \(x\) and set
+\(V(-1)=0\). Each vertical block \((j,c,x_0,d')\) contributes
+exactly \(c\) to \(V(x)\) throughout \([x_0,x_0+d'a)\) and
+zero elsewhere. It can start a rise at only one column. There is
+a rise at zero, a rise at each count of three, and a rise just
+after each count of one. These are \(2h\) distinct rises.
+Consequently at least \(2h\) vertical blocks are needed (Figure~\ref{fig:rise}). The
+construction in \cite{Width} uses at most \(20h-12\) grids,
+giving the matching order of growth. All five input integers
+are bounded by polynomials in \(s\), so \(L=O(\log(2s))\).
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[plate,x=.47cm,y=.69cm]
+ \foreach \x/\v in {0/2,1/2,2/3,3/2,4/2,5/1,6/2,7/2,8/3,9/2,10/2,11/1,12/2,13/2,14/3,15/2,16/2}{
+  \draw[upright] (\x,0) rectangle ++(1,\v);
+ }
+ \foreach \x/\v/\bot in {0/2/0,2/3/2,6/2/1,8/3/2,12/2/1,14/3/2}{
+    \draw[sea,line width=1.8pt] (\x,\bot)--(\x,\v);
+    \draw[change] (\x+.3,3.85)--(\x,\v+.10);
+ }
+ \foreach \x/\pos in {2/64,5/80,8/208,11/256,14/272}
+     \node[tick,below] at (\x+.5,0) {\(\pos\)};
+ \foreach \y in {0,...,3} \node[tick,left] at (-.25,\y) {\(\y\)};
+ \node[anchor=east] at (-1,1.5) {\(V(x)\)};
+ \node[anchor=west] at (17.6,2.2) {six rises};
+ \node[anchor=west] at (17.6,1.45) {five exceptions};
+\end{tikzpicture}
+\caption{For \(s=2\) the threshold pallet is \(337\times62\),
+with \(261\) tiles of size \(5\times16\). The five labeled
+columns are those of the construction in \cite{Width}.
+Long stretches of ordinary columns are shortened here.
+Each arrow needs a new vertical block, irrespective of the
+row sample.}
+\label{fig:rise}
+\end{figure}
+
+The proof also applies if a block may repeat on an arbitrary
+subset of the sampled lines while keeping a single fixed run of
+short intervals. The vertical contribution is then the size of
+the subset on the same interval. The lower bound is for descriptions
+of this form. In fact the examples themselves admit direct
+arithmetic certificates of linear bit length \cite{Width}.
+
+\section{How many runs are needed?}\label{size}
+
+To turn the verifier into a certificate bound, choose the samples
+in an optimum. We adapt the sampling argument of
+\cite[Section~6]{Uniform}, keeping the two wall ratios separate.
+Return to \(B=C=b\) and \(W\ge H\ge b\).
+Write
+\[
+ u=W\bmod b,\qquad v=H\bmod b,\qquad
+ D_b=\min\{uv,(b-u)(b-v)\}.
+\]
+For bars of size \(1\times b\) in either orientation the minimum
+waste is \(D_b\) \cite[Lemma~1]{Barnes}. We include the details
+needed for thicker tiles.
+
+\begin{lemma}[Few vacancies on a sample]\label{sparse}
+In any integral optimum there is a residue modulo \(b\) whose
+sampled rows contain in total at most \(16aQ\) vacant cells.
+The same assertion holds for columns, in the same optimum.
+\end{lemma}
+\begin{proof}
+First bound the total waste by \(D_b+Eb\) with \(E=4aQ\).
+To leave \(uv\) cells using bars, fill the bottom \(H-v\) rows
+vertically and the first \(W-u\) columns above them horizontally.
+To leave \((b-u)(b-v)\) cells, fill the four rectangles
+\begin{align*}
+ &[0,b)\times[0,v), &&[b,W)\times[0,b),\\
+ &[u,W)\times[b,H), &&[0,u)\times[v,H).
+\end{align*}
+Each has a side divisible by \(b\). In the better of these two
+constructions, group parallel bars into packets of \(a\) and
+discard the last incomplete packet along each strip of bars.
+Each rectangle loses at most \(aW\) cells, proving the bound.
+
+\smallskip
+\noindent\emph{Use the residue table.}
+Let \(w_{ij}\) count vacant cells whose column and row are
+congruent to \(i,j\) modulo \(b\). Let \(d_i,f_j\) indicate
+the first \(u,v\) residues respectively, starting at zero.
+The original cell count in the entry is
+\((\fl{W/b}+d_i)(\fl{H/b}+f_j)\).
+A horizontal tile subtracts a function of \(j\) alone, and a
+vertical tile one of \(i\) alone. Hence
+\[
+                   w_{ij}=d_i f_j+\lambda_i+\mu_j
+\]
+with integer addends. Normalize by shifting a constant between the
+two families so that \(\min_i\lambda_i=0\). If any \(\mu_j\)
+is negative, nonnegativity of \(w_{ij}\) at a minimizing \(i\)
+forces \(\mu_j=-1,\ f_j=1\), and every minimizing \(i\) has
+\(d_i=1\). In that case use the equivalent form
+\[
+       (1-d_i)(1-f_j)+(\lambda_i+d_i-1)+(\mu_j+f_j).
+\]
+Thus we have one of the two products of indicators with nonnegative
+addends. Denote the two indicator support sizes by \(R,T_0\) and the new
+addends again by \(\lambda_i,\mu_j\).
+
+Total waste equals \(RT_0+b(\sum_i\lambda_i+\sum_j\mu_j)\).
+Since \(RT_0\ge D_b\), the sum of addends is at most \(E\).
+Moreover \(RT_0-(b-R)(b-T_0)\le bE\), so \(R+T_0\le b+E\).
+
+\smallskip
+\noindent\emph{Choose a light row residue.}
+If \(b-T_0>E\), some row residue outside the indicator support
+has \(\mu_j=0\). Its vacancies total at most \(E\).
+Otherwise \(R\le2E\). Choose a minimum \(\mu_j\), so
+\(b\mu_j\le E\). Its residue contains at most
+\(R+2E\le4E=16aQ\) vacancies. Exchange the two indices to
+choose the column residue.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{bound}]
+Choose a true separation for every pair of tiles in an optimum.
+On each axis direct the chosen separations from the earlier
+tile to the later one, assigning each edge the extent of its
+earlier tile on that axis. Coordinates strictly increase along
+edges. Replace coordinates by longest incoming path lengths,
+allowing an empty path. These lengths preserve all chosen
+separations and never increase the old coordinates.
+
+We now have an optimum with both coordinates of each tile of
+the form \(ia+jb\) for nonnegative integers \(i,j\). Thus
+starting abscissae occupy at most \(Q+1\) classes modulo \(a\),
+and ordinates at most \(S+1\). Choose the two samples of
+Lemma~\ref{sparse} in this optimum.
+
+\smallskip
+\noindent\emph{Charge each gap.}
+At most \(Q\) horizontal tiles meet each sampled row. On the
+at most \(S\) sampled rows they leave at most \((Q+1)S\)
+intervals in which to list vertical runs. A positive gap
+between runs costs at least one vacant cell. With the analogous
+column estimate the total number of runs is at most
+\[
+              (Q+1)S+(S+1)Q+32aQ\le4QS+32aQ .
+\]
+
+\smallskip
+\noindent\emph{Charge gaps in groups.}
+In a single row interval take \(Q+1\) successive positive gaps
+and one start in each of the \(Q+2\) runs they separate. Two
+starts agree modulo \(a\). The intervening tile widths are all
+\(a\), so the positive gaps between those starts sum to a
+positive multiple of \(a\). The whole group costs at least \(a\)
+vacancies. Using disjoint groups, an interval with \(G\)
+vacancies needs at most \(1+(Q+1)(1+G/a)\) runs.
+Sum this bound and its transpose to obtain at most
+\begin{align*}
+ &(Q+2)(Q+1)S+16Q(Q+1)\\
+ &\qquad{}+(S+2)(S+1)Q+16Q(S+1)\le 76Q^2S ,
+\end{align*}
+where \(1\le S\le Q\). Taking the better estimate proves
+\(O(QS+\min\{aQ,Q^2S\})\). Each run is one block with
+\(O(L)\) bits. Theorem~\ref{main} verifies these projections.
+\end{proof}
+
+\section{Deterministic space}\label{spaceproof}
+
+A polynomial bound on verification time in the description
+length need not give a useful bound on work space in \(L\).
+We give two direct simulations. Each can reread its input and
+recompute intermediate information.
+
+\begin{proof}[Proof of Theorem~\ref{space}]
+\emph{Enumerate the projections.}
+The estimates of Section~\ref{size} allow \(200D\) blocks in
+total. Enumerate the two sample residues and all block lists up
+to this cap. Apart from list lengths all fields can be bounded
+by board dimensions. Enumerating descriptions needs \(O(DL)\)
+bits. The preliminary checks, count and indexing a slot by its
+block and two indices use \(O(L)\) additional bits.
+The enumeration includes projections of some optimum.
+
+For each description work directly with the full formula of
+Section~\ref{slots}, using every threshold \(1,\ldots,b+1\).
+Simplify out-of-range tests to constants. Although the formula
+can be exponentially long, a literal is indexed in \(O(L)\) bits.
+One can generate every clause by loops over slot indices,
+orientations and thresholds with \(O(L)\) bits of counters and
+arithmetic. Test edges by rescanning clauses. A clause \(u\lor v\)
+gives \(\neg u\to v,\ \neg v\to u\). Repeat a literal for a unit
+clause and reject an empty clause directly.
+
+The formula fails exactly when some variable has paths both ways
+between its two literals \cite{APT}. Test reachability with the
+midpoint recursion of Savitch \cite{Savitch}. A simple path has
+length below the number of vertices, which is at most \(2^{O(L)}\).
+For length at most \(2^d\) enumerate a middle literal and check
+the two half-length bounds successively. At \(d=0\) test equality
+or one edge. Each of \(O(L)\) levels uses \(O(L)\) bits. The total
+for enumeration and testing is \(O(DL+L^2)\) bits.
+
+\smallskip
+\noindent\emph{Sweep unit columns.}
+A sweep with fixed \(H,a,b\) can keep one reservation per unit
+row \cite{Strip}. With all dimensions variable we group occupied
+rows by tile. At most \(k=\fl{H/a}\) tiles occupy a column.
+Keep their row
+intervals, orientations and remaining widths including the
+present column, together with the count of tiles begun so far.
+Start with an empty list and count zero. In each step retain
+tiles of remaining width greater than one, reduce these widths
+by one, and guess the new starts with their full widths.
+Check lengths, containment, disjoint row intervals and the
+count increment. After the last column require no reservations
+beyond it and count at least \(n\). These states describe exactly
+the possible sweeps, since each interval remains protected until
+its tile ends.
+
+A state and a step test use \(O(kL)\) bits. For a deterministic
+search enumerate a possible final state and a midpoint state at
+each subdivision, testing the two subintervals in succession.
+There are \(O(\log(W+1))\) levels, giving \(O(kL^2)\) bits.
+Choosing the smaller space bound proves the first assertion.
+
+\smallskip
+\noindent\emph{Estimate the exponent.}
+Let \(M=\min\{H/a,D\}\). As \(W\ge H\ge b\),
+\[
+             D=O\big((W/b)(H/b+a)\big).
+\]
+When \(H\le C_0ab\) for a fixed constant \(C_0\), multiplying
+the two bounds on \(M\) gives \(M^2=O(WH/b)\).
+Also \(M\le C_0 b\), so \(M^3=O(WH)\).
+
+For larger heights take \(C_0=10^{10}\). For \(a=1\), the
+bar constructions and the residue table in Lemma~\ref{sparse}
+give the optimum exactly. For \(a\ge2\) we use the uniform
+range theorem \cite[Theorem~1.1]{Uniform}. The normalized tile
+sides are coprime. When
+\[
+             H\ge C_0ab,\qquad WH\ge5C_0^2a(ab)^2,
+\]
+the theorem gives the optimum by arithmetic in \(O(L)\) space.
+Explicitly, for \(m=a,b\) let
+\[
+ D_m=\min\{uv,(m-u)(m-v)\},\qquad
+ u=W\bmod m,\qquad v=H\bmod m .
+\]
+The optimum is \(\fl{(WH-\max\{D_a,D_b\})/(ab)}\) in that
+range. In the remaining case \(H>C_0ab\), the area condition
+fails and
+\[
+ M=O(WH/b^2)=O(a^3),\qquad Ma\le H .
+\]
+Hence \(M^4=O(H^3)\), giving \(M=O((WH)^{3/8})\).
+
+A single homogeneous grid attains at least \(WH/(4ab)\), so
+we need the searches only for \(n>WH/(4ab)\). Then
+\[
+       2^L>A_0 B_0 a_0 b_0 n>g^4(WH)^2/4 .
+\]
+This uses the five original digit lengths, including when flooring
+shortened the board. Thus \(WH=O(2^{L/2})\). The powers \(3/8\)
+and \(1/3\) of \(WH\) give the stated exponents \(3/16\) and
+\(1/6\) of \(2^L\). Squares and boards admitting at most one
+orientation require only elementary arithmetic.
+\end{proof}
+
+\section{One projection and prescribed horizontal tiles}\label{signed}
+
+Suppose we know both coordinates of each horizontal tile but
+only the slots of the vertical ones. An upright tile now faces
+fixed obstacles. Only the order test remains, even if the
+horizontal family has a description in which contributions cancel.
+
+Fix a dimension bound \(d\). A horizontal term gives an integer
+coefficient \(c_i\), a rational polytope
+\(F_i\subseteq\mathbb R^{d_i}\) with \(d_i\le d\) and an integer
+affine map \(f_i\) to a lower left corner
+of a tile of size \(b\times a\). Supply rational linear inequalities
+and explicit finite integer coordinate bounds. All data are binary.
+First restrict each \(F_i\) by the four inequalities that place its
+image tile inside the board. Thus illegal anchors contribute
+nothing. At a legal anchor \(p\) sum \(c_i\) over all integer
+points mapped to \(p\) by their respective terms. Require these
+integer weights to be zero or one and the resulting horizontal
+tiles to be disjoint in their interiors. All weight-one tiles are
+prescribed. The vertical input consists of blocks as before,
+using all sampled rows.
+
+For instance, two terms of coefficient one may list \((kb,0)\)
+for \(0\le k\le M\) and for \(M\le k\le2M\). Add a term of
+coefficient \(-1\) at \((Mb,0)\) to cancel the duplicate.
+On a sufficiently wide board this prescribes \(2M+1\) tiles.
+
+\begin{theorem}[One fixed orientation]\label{fixed}
+For fixed \(d\), validity of the terms, simultaneous completion
+and the optional count test take polynomial bit time in the
+combined description. On success one can retrieve any tile of
+a single full completion by its index in polynomial bit time.
+This includes all prescribed horizontal tiles even if the
+threshold is smaller than their number.
+\end{theorem}
+\begin{proof}
+\emph{Validate the signed description.}
+Use the moment test of \cite{Signed}. Compute the sum of the
+anchor weights and the sum of their squares. The latter is
+\[
+ \sum_{i,j}c_i c_j
+ \#\{(u,v)\in (F_i\times F_j)\cap\mathbb Z^{d_i+d_j}
+                  \mid f_i(u)=f_j(v)\},
+\]
+using ordered pairs, including \(i=j\). Equality of the two
+sums tests all anchor weights since \(z(z-1)\ge0\) for every
+integer \(z\), with equality only at zero and one. For cell
+coverage repeat the test with two extra integer offsets per
+term in \([0,b)\times[0,a)\), equating the resulting cell
+coordinates. The first moment is now \(ab\) times the anchor
+count. This detects overlapping tiles.
+
+These counts use at most \(2d+4\) variables. Barvinok's
+fixed-dimensional counting theorem \cite{Barvinok} takes
+polynomial bit time. The explicit bounds keep the bit lengths
+of the counts and weighted sums polynomial. Check the vertical
+block ranges and short intervals as in Section~\ref{slots} and
+add their count to the horizontal count.
+
+\smallskip
+\noindent\emph{Test for a forbidden anchor or a bound violation.}
+A horizontal anchor \((X,Y)\) can obstruct vertical slot \((j,x)\)
+only if \(X<x+a\) and \(x<X+b\). In this case reject if
+\(Y\le R_j<Y+a\). Otherwise impose the applicable bound
+\[
+ \tau\ge Y+a+b-R_j\quad(Y+a\le R_j),\qquad
+ \tau\le Y-R_j\quad(Y>R_j).
+\]
+Together with the range and wall constraints this leaves exactly
+the test \eqref{ordercondition} on the vertical slots.
+
+For the immediate rejection count witnesses with one slot and
+one anchor. For a violation of \eqref{ordercondition} choose a
+comparable pair, a lower bound and an upper bound. Each bound
+uses either no anchor or one anchor. Take a separate count for
+each system in Lemma~\ref{pathslemma} and each choice of bound
+types. Substitute the term maps for the anchors. The additional
+slot and run indices and coordinates are bounded and their
+number is absolute, so the dimension is still fixed.
+
+Sum over the terms with their coefficients, or over ordered
+term pairs with products of coefficients, \emph{before} testing
+positivity. After summation, each tuple of anchors has weight
+equal to the product of its actual multiplicities, even when
+two anchors agree. These are now zero or one. Thus a positive
+count detects exactly the existence of a witness in that
+system. Repeated descriptions of a comparable pair are harmless.
+
+\smallskip
+\noindent\emph{Retrieve one tile.}
+Order the horizontal anchors lexicographically. Count prefixes
+by adding linear bounds to the domains, locating first one
+coordinate and then the other by binary search. Follow these
+anchors by the vertical slots in input block order, then by
+sampled index and short interval within the block. Multiplication
+and division locate the desired slot \(v\). Use \(\tau_v=\ell_v\)
+from Lemma~\ref{extend}. Binary search for the largest predecessor
+lower bound uses the same counts with one endpoint fixed and an
+extra threshold. The lemma guarantees that all queries refer to
+one simultaneous completion.
+
+The full completion retains every prescribed tile. Only for the
+original unrestricted question may one subsequently take the
+first \(n\) tiles and scale by \(g\), undoing any exchange of axes.
+\end{proof}
+
+\begin{example}[Forced heights]\label{forced}
+A single vertical block can require exponentially many distinct
+bottom coordinates. For \(N\ge2,\ a\ge2\) take
+\[
+ b=(N+1)a+1,\qquad W=2b+(N-1)a,\qquad H=b+(N+1)a .
+\]
+On sampled row \(b\) in residue zero prescribe \(N\) vertical
+slots starting at \(b+ka\) for \(0\le k<N\).
+With \(u_i=(N-i)a\), use two families of horizontal anchors
+indexed by \(0\le i<N\),
+\[
+                ((i+1)a,u_i-a),\qquad (b+ia,b+u_i).
+\]
+Each family uses a separate row interval for each anchor and
+both fit in the board. The lower tile indexed by \(i\) overlaps
+in abscissa exactly slots \(0,\ldots,i\). Its upper counterpart
+overlaps exactly \(i,\ldots,N-1\). At slot \(k\) the strongest
+lower bound on the bottom is therefore \(\max_{i\ge k}u_i=u_k\).
+The strongest upper bound is \(\min_{i\le k}u_i=u_k\). The forced
+bottoms work simultaneously, as in Figure~\ref{fig:forced}.
+For fixed \(a\) and \(N\) a power of two, the number of distinct
+heights is exponential in the binary input length. The heights
+themselves still have a short affine description.
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[plate,x=3mm,y=3mm]
+ \foreach \i in {0,1,2,3}{
+   \pgfmathtruncatemacro{\uheight}{8-2*\i}
+   \ifnum\i=1
+     \draw[target] (11+2*\i,\uheight) rectangle ++(2,11);
+     \draw[across] (2+2*\i,\uheight-2) rectangle ++(11,2);
+     \draw[across] (11+2*\i,\uheight+11) rectangle ++(11,2);
+   \else
+     \draw[upright] (11+2*\i,\uheight) rectangle ++(2,11);
+     \draw[across,fill=honey!40] (2+2*\i,\uheight-2) rectangle ++(11,2);
+     \draw[across,fill=honey!40] (11+2*\i,\uheight+11) rectangle ++(11,2);
+   \fi
+   \node[tick] at (7.5+2*\i,\uheight-1) {\(i=\i\)};
+   \node[tick] at (16.5+2*\i,\uheight+12) {\(i=\i\)};
+   \node[tick] at (12+2*\i,9.55) {\(\i\)};
+ }
+ \draw[wall] (0,0) rectangle (28,21);
+ \draw[guide] (0,11.5) -- (28,11.5);
+ \node[tick,left] at (-.1,11.5) {\(R_1=11\)};
+ \draw[guide] (0,6) -- (4,6);
+ \draw[guide] (24,17) -- (28,17);
+ \node[tick,left] at (-.1,6) {\(6\)};
+ \node[tick,right] at (28.1,17) {\(17\)};
+\end{tikzpicture}
+\caption{The forced positions for \(a=2,\ N=4,\ b=11\).
+Upright tiles are labeled by slot index \(k\). For \(k=1\)
+the two darker horizontal tiles force the bottom to be at least
+\(6\) and the top to be at most \(17\). The height is \(11\),
+so both bounds hold with equality.}
+\label{fig:forced}
+\end{figure}
+
+\section{Checks and scope}\label{scope}
+
+\subsection*{Finite checks}
+On three small boards, \(5{,}946\) projection pairs with at most
+two slots per orientation agreed with direct enumeration of the
+missing coordinates. Further comparisons with the expanded Boolean
+formula used \(500\) inputs allowing repeated blocks and \(75\)
+with resized slabs. In another \(200\) examples both axes had
+omitted lines and shortened periods. Direct geometric tests
+agreed before either reduction, after one and after both.
+On \(5{,}001\) reachability queries the endpoint calculation
+agreed with explicit graphs.
+
+With fixed horizontal tiles one can test the order criterion by
+giving every vertical slot \(v\) its largest possible value \(d_v\)
+from Lemma~\ref{extend}, then checking all lower bounds. Equivalently,
+move the tile from track \(j\) to \(j-1\) at the first time forced by
+its own upper bound or that of a successor. This test agreed with
+direct height enumeration on \(34{,}531\) projected inputs, including
+\(25{,}410\) infeasible ones, and recovered a packing in \(500\)
+further trials.
+
+On \(1{,}500\) small signed inputs the moment and witness tests
+agreed with direct checks. These included cancellation, repeated
+images and illegal anchors. On all \(385\) accepted inputs,
+indexed access recovered the prescribed anchors and a disjoint
+completion. The replays expand finite instances. They do not
+establish the complexity estimates or implement general
+fixed-dimensional lattice point counting.
+
+The grid constructor was compared with direct enumeration of
+all physical placements on seven small boards. The comparisons
+covered \(349{,}722\) nonempty projection pairs and included
+both positive and negative answers. Another \(1{,}000\) random
+instances used an independent search for collision-free coordinates.
+On the positive inputs from these two checks, the grids reproduced
+all \(54{,}917\) individual tile slots. A further \(240\)
+examples had large periods and many omitted indices. The grid
+constructor agreed with the period reduction on every one
+without expanding either multiplicity. These tests concern
+specific implementations. The fixed-dimensional optimization
+in Corollary~\ref{choose} is a mathematical algorithm.
+
+\subsection*{Limits}
+The space estimate counts work bits on a deterministic machine
+with an input that can be reread. The number of steps need not
+be polynomial in \(L\). Theorem~\ref{emit} says that for existence
+of polynomial-size certificates, blocks and homogeneous grids
+have the same power. Proposition~\ref{exponential} rules out both
+as universal formats. It leaves open whether every affirmative
+instance has some other polynomial-bit certificate verifiable in
+polynomial time.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the binary problem, directed the
+investigation and specified the verification and release criteria.
+OpenAI Codex developed the arguments, wrote the manuscript and
+software, drew the figures, and conducted the literature search
+and automated reviews.
+
+\appendix
+\section{A completion test using only short neighborhoods}\label{windows}
+
+A sampled row can contain exponentially many vertical slots.
+A vertical order path visits at most one of them. This gives a version of
+the decision test that avoids integer programming. We test the paths near marked strips directly.
+Every other path can be checked at a single sampled line.
+
+Perform the preliminary checks of Section~\ref{slots}. Mark the
+strips and form the retained index sets of Lemma~\ref{retained},
+with \(r\) columns and \(s\) rows. Apply Lemma~\ref{resize}
+to shorten both periods. The retained indices are unchanged.
+For each marked column strip \(\colstrip_i=[l_i,u_i)\), where
+\(l_i=\max(0,P_i)\) and \(u_i=\min(W,P_{i+1})\), take the larger
+interval
+\[
+               [l_i-sa,u_i+sa)\cap[0,W).
+\]
+Use this rule even for an empty outside strip, so an empty strip
+at the left wall contributes the first \(\min(W,sa)\) columns.
+Call a vertical slot at a retained row \emph{selected} if its
+short interval meets a marked column strip, and \emph{explicit}
+if it meets one of the larger intervals. For horizontal slots at
+retained columns use the marked row strips, enlarging them by
+\(ra\) at both ends. Every selected slot is explicit.
+
+Keep the wall, range and sample bounds of each explicit slot,
+using the opposite blocks at \emph{all} their sampled indices.
+Keep an order comparison if both of its slots are explicit.
+Consecutiveness is still measured in the full list of retained
+indices, including indices with no explicit slots. Require full
+disjointness of every opposite pair of explicit slots.
+
+Direct the order comparisons of the retained system from earlier
+to later indices. Write \(v\preceq w\) when a directed path joins
+\(v\) to \(w\), allowing a path of length zero. Denote the unary
+lower and upper bounds at any retained slot \(v\) by \(L_v,U_v\),
+respectively. These include the sample conditions.
+
+\begin{lemma}\label{windowpath}
+Every order path through a selected slot consists entirely of
+explicit slots. If a path from \(v\) to \(w\) contains a slot
+that is not explicit, there is an explicit path from \(v'\)
+to \(w'\) such that
+\[
+                      L_v\le L_{v'},\qquad U_{w'}\le U_w .
+\]
+\end{lemma}
+\begin{proof}
+Consider a vertical path. It has at most \(s\) vertices.
+The short intervals of successive vertices overlap, so their
+union is an interval of length at most \(sa\). If this interval
+meets a marked column strip, the entire union lies in its
+enlargement. This proves the first assertion.
+
+If a vertex is missing from the explicit list, the union therefore
+lies within one maximal string of unmarked column strips, say
+\([P_d,P_e)\). Both outside strips are marked. Hence \(P_d\)
+and \(P_e\) are on the board and the strip preceding \(P_d\)
+is marked. No endpoint of any vertical short run lies in the
+closed interval \([P_d,P_e]\). In each row of the path the run
+containing its vertex consequently covers \(P_d\). Replace the
+vertex by the slot of that run containing \(P_d\). This slot
+is explicit because the enlargement of the preceding strip
+contains \(P_d\). Every pair of consecutive replacements
+overlaps at this same column, so they form an explicit path.
+
+Along the string the horizontal supports satisfy
+\(Y_d=Y_{d+1}=\dots=Y_e\). The replacement leaves the row,
+the walls and the range bounds unchanged. If the old slot met
+a sampled column, the support to be avoided there was \(Y_d\),
+exactly the condition at the replacement. Otherwise the old slot
+had no sample bound. Here we used \(a\le B\), so a short interval
+meets at most one sampled column. The replacement thus has
+bounds at least as strong at both ends. The horizontal proof
+interchanges the axes.
+\end{proof}
+
+\begin{proposition}\label{windowcompletion}
+The explicit system is equivalent to completion of the original
+projections. Its construction and solution require polynomial
+bit time in the combined input length.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{resize}, a packing realizing the original slots
+induces one on the reduced board. Restricting it gives the explicit
+constraints, including the order comparisons across omissions by
+Lemma~\ref{retained}.
+
+Conversely suppose the explicit values are \(z_v\). For every
+\(v\preceq w\) we have \(L_v\le U_w\). Indeed an explicit path
+gives the inequality directly, and a path with a missing vertex
+gives it by Lemma~\ref{windowpath}. Now keep only the values at
+selected slots. For every retained slot \(w\) use the value
+\[
+ \max\bigl(\{L_v:v\preceq w\}\ \cup\
+           \{z_v:v\preceq w,\ v\text{ selected}\}\bigr).
+\]
+It is at least \(L_w\) and is nondecreasing on every order edge.
+Every lower bound in the maximum is at most \(U_w\). The value
+of each selected predecessor has the same upper bound because
+its path to \(w\) is explicit. If \(w\) itself is selected, all paths ending at
+\(w\) are explicit, so every term is at most \(z_w\), which
+occurs in the maximum. Thus the selected values are unchanged.
+A mixed collision in two marked strips would involve two selected
+slots and is impossible. This solves the retained system.
+Lemmas~\ref{retained} and~\ref{resize} give the original completion.
+
+There are \(O(m+1)\) retained indices and marked strips per axis.
+At a retained row an enlarged column strip meets at most
+\(\lceil B/a\rceil+2s+2\) disjoint short intervals. The analogous
+bound at a retained column is \(\lceil C/a\rceil+2r+2\).
+Both bounds are polynomial by the two reductions. For a run
+starting at \(x\) with \(d\) members, the members that meet
+\([l,u)\), with \(l<u\), have indices in
+\[
+ [0,d)\ \cap\
+ \left[\left\lfloor\frac{l-x}{a}\right\rfloor,
+       \left\lceil\frac{u-x}{a}\right\rceil\right).
+\]
+This permits direct enumeration and removal of duplicate indices.
+Division also locates the only possible opposite sample in a
+short interval. Testing the blocks active there computes the
+sample bounds. Lemma~\ref{twosat} now suffices. The maximum used
+to prove extension need never be evaluated. As in
+Section~\ref{shrink}, the count test uses the original products
+of the two block multiplicities.
+\end{proof}
+
+One may save Boolean variables in Lemma~\ref{twosat}. First
+propagate the explicit lower bounds forward by maxima and the
+upper bounds backward by minima, rejecting any empty interval.
+Introduce only the thresholds used by opposite pairs, evaluating
+constant tests immediately. Process the slots in increasing
+retained index. For each threshold \(h\) at a slot, carry the
+implication for \(h\) to each immediate successor, creating its
+test there if it is not constant. Require the true thresholds
+at each slot to form an initial segment. An assignment gives
+each slot its largest true threshold, or its propagated lower
+bound if none is true. The lower bounds are nondecreasing, and
+each true threshold is passed to every successor, so these
+values respect order. They also satisfy every original test
+with its assigned truth value. This procedure only copies
+thresholds already present in the explicit formula.
+
+\clearpage
+\begin{thebibliography}{99}
+\bibitem{Uniform}
+N. Abdul-Hadi, \emph{Uniform waste bounds and short certificates
+for pallet loading}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/869758de7dda0ad4ab777067025ae8e913f2ccb4/problems/14-pallet-loading/pallet.tex}{revision 869758d}.
+\bibitem{Signed}
+N. Abdul-Hadi, \emph{Verifying succinct pallet layouts},
+research note (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/869758de7dda0ad4ab777067025ae8e913f2ccb4/problems/14-pallet-loading/succinct-verification.md}{revision 869758d}.
+\bibitem{APT}
+B. Aspvall, M. F. Plass and R. E. Tarjan,
+\emph{A linear-time algorithm for testing the truth of certain
+quantified Boolean formulas}, Inform. Process. Lett.
+\textbf{8} (1979), 121--123.
+\href{https://doi.org/10.1016/0020-0190(79)90002-4}{doi:10.1016/0020-0190(79)90002-4}.
+\bibitem{Barnes}
+F. W. Barnes, \emph{Packing the maximum number of \(m\times n\)
+tiles in a large \(p\times q\) rectangle}, Discrete Math.
+\textbf{26} (1979), 93--100.
+\href{https://doi.org/10.1016/0012-365X(79)90115-8}{doi:10.1016/0012-365X(79)90115-8}.
+\bibitem{Barvinok}
+A. I. Barvinok, \emph{A polynomial time algorithm for counting
+integral points in polyhedra when the dimension is fixed},
+Math. Oper. Res. \textbf{19} (1994), 769--779.
+\href{https://doi.org/10.1287/moor.19.4.769}{doi:10.1287/moor.19.4.769}.
+\bibitem{TOPP}
+E. D. Demaine, J. S. B. Mitchell and J. O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 28 December 2026.
+\bibitem{Strip}
+gavenren, \emph{Integer compaction and a bit-polynomial fixed-strip
+pallet algorithm}, We-Solve research discussion
+\href{https://github.com/We-Solve/research/issues/187}{187},
+18 October 2026.
+\bibitem{Lenstra}
+H. W. Lenstra, Jr., \emph{Integer programming with a fixed number
+of variables}, Math. Oper. Res. \textbf{8} (1983), 538--548.
+\href{https://doi.org/10.1287/moor.8.4.538}{doi:10.1287/moor.8.4.538}.
+\bibitem{Marenco}
+J. Marenco, \emph{Column (and row) generation algorithms for the
+pallet loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+\bibitem{Savitch}
+W. J. Savitch, \emph{Relationships between nondeterministic and
+deterministic tape complexities}, J. Comput. System Sci.
+\textbf{4} (1970), 177--192.
+\href{https://doi.org/10.1016/S0022-0000(70)80006-X}{doi:10.1016/S0022-0000(70)80006-X}.
+
+\bibitem{HAB}
+W. Hesse, E. Allender and D.~A. Mix Barrington,
+\emph{Uniform constant-depth threshold circuits for division and
+iterated multiplication}, J. Comput. System Sci.
+\textbf{65} (2002), 695--716.
+\href{https://doi.org/10.1016/S0022-0000(02)00025-9}{doi:10.1016/S0022-0000(02)00025-9}.
+
+\bibitem{Immerman}
+N. Immerman, \emph{Nondeterministic space is closed under
+complementation}, SIAM J. Comput. \textbf{17} (1988), 935--938.
+\href{https://doi.org/10.1137/0217058}{doi:10.1137/0217058}.
+
+\bibitem{Szel}
+R. Szelepcs\'enyi, \emph{The method of forced enumeration for
+nondeterministic automata}, Acta Inform.
+\textbf{26} (1988), 279--284.
+\href{https://doi.org/10.1007/BF00299636}{doi:10.1007/BF00299636}.
+
+\bibitem{Width}
+N. Abdul-Hadi, \emph{A sharp width threshold for pallet loading
+with many bands}, companion manuscript (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/19f4243db3504908682fd802e2e781cac63aee75/problems/14-pallet-loading/width-threshold.tex}{revision \texttt{19f4243}}.
+
+
+\bibitem{AH}
+C. Ari and R. Hildebrand,
+\emph{Hidden convexity via symmetric displacement covers:
+mixed-integer quadratic programming and integer cubic programming
+in fixed dimension}, preprint (2026),
+\href{https://arxiv.org/abs/2609.18266v2}{arXiv:2609.18266v2}.
+
+\bibitem{Wei}
+L. Wei, \emph{Integer quadratic programming in fixed dimension is
+polynomial-time solvable}, preprint,
+\href{https://optimization-online.org/2026/09/integer-quadratic-programming-in-fixed-dimension-is-polynomial-time-solvable/}{Optimization Online, 14 September 2026}.
+\end{thebibliography}
+\end{document}

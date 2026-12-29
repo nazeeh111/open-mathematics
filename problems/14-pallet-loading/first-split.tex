@@ -1,0 +1,2647 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.18in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,patterns}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={The first split in a pallet packing},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfkeywords={pallet loading, rectangle packing, sequence pairs, simple permutations}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ind}[1]{[\,#1\,]}
+\newcommand{\N}{\mathbb Z_{\ge0}}
+\newcommand{\figsz}{\footnotesize}
+\definecolor{ink}{HTML}{183341}
+\definecolor{teal}{HTML}{126865}
+\definecolor{marine}{HTML}{91C7C3}
+\definecolor{pale}{HTML}{DCEDEA}
+\definecolor{amber}{HTML}{AB5D0D}
+\definecolor{gold}{HTML}{E2B764}
+\definecolor{cream}{HTML}{FAEAC8}
+\definecolor{mist}{HTML}{E8EFF1}
+\tikzset{plate/.style={font=\small,text=ink,line cap=round,
+ line join=round,>=Stealth},
+ rim/.style={draw=ink,line width=.7pt},
+ thinrim/.style={draw=ink,line width=.34pt},
+ faint/.style={draw=ink!32,line width=.32pt},
+ guide/.style={draw=ink!65,line width=.42pt,dash pattern=on 2pt off 1.5pt},
+ tick/.style={font=\figsz,inner sep=1.5pt},
+ point/.style={circle,draw=ink,line width=.7pt,fill=pale,minimum size=6.9mm,
+ inner sep=0pt,font=\small},
+ rulearrow/.style={draw=ink,line width=.68pt,-{Stealth[length=4.1pt,width=4.6pt]}}}
+% A complete rectangular grid of whole tiles, read from the lower left.
+\newcommand{\tiles}[6]{%
+  \begin{scope}[shift={(#1,#2)}]
+  \ifnum#3>#4\def\shade{cream}\else\def\shade{marine}\fi
+  \fill[\shade] (0,0) rectangle ({#3*#5},{#4*#6});
+  \foreach \i in {0,...,#5}{
+    \draw[thinrim] ({\i*#3},0)--({\i*#3},{#4*#6});}
+  \foreach \j in {0,...,#6}{
+    \draw[thinrim] (0,{\j*#4})--({#3*#5},{\j*#4});}
+  \end{scope}}
+\newcommand{\child}[6]{%
+  \draw[rim,fill=#6] (#1,#2) rectangle (#3,#4);
+  \node[font=\small] at ({(#1+#3)/2},{(#2+#4)/2}) {\(#5\)};}
+\setlength{\emergencystretch}{1.6em}
+\raggedbottom
+\allowdisplaybreaks[2]
+\title[The first split in a pallet packing]{The first split in a pallet packing}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 05A05, 52C15}
+\keywords{Pallet loading, rectangle packing, recursive patterns,
+sequence pairs, simple permutations}
+\date{}
+\begin{document}
+\begin{abstract}
+Fifty-three \(3\times7\) tiles fit on a \(43\times26\) pallet.
+How few disjoint rectangles can group the tiles if each rectangle
+may contain an arbitrary packing? We require at least two groups.
+Eight groups are necessary and sufficient.
+For an infinite family with short tile side \(2s+1\), the minimum
+is \(8s\), rising to \(8s+2\) if every vacancy must stay outside
+the groups. After adding a period of width, the first split
+can have two groups. For \(s\ge2\) the smallest possible
+maximum over a recursive hierarchy then drops to \(8s-2\).
+The proof counts edges in two connected graphs of horizontal
+rows and uses the order of the vertical tiles.
+Along a sequence of inputs of total binary length \(L\), the
+first split requires \(2^{L/12+O(1)}\) groups even though an
+optimum packing and split have a linear-bit description.
+We also prove integrality, give direct access to individual
+tiles and transfer the bounds to sequence pairs.
+\end{abstract}
+\maketitle
+
+\section{Can seven rectangles suffice?}\label{intro}
+
+The \(53\) tiles on the left of Figure~\ref{fig:opening} leave just
+five unit cells vacant. There is no room for another tile, since
+\(43\cdot26=53\cdot21+5\). On the right, seven of the groups are
+filled rectangular grids. Group \(E\) contains tiles in both
+orientations and has a small hole at its center.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plate,x=1.66mm,y=1.66mm]
+  \fill[ink] (0,0) rectangle (43,26);
+  \tiles{0}{0}{7}{3}{4}{1}
+  \tiles{0}{3}{3}{7}{5}{2}
+  \tiles{0}{17}{7}{3}{2}{3}
+  \tiles{14}{19}{3}{7}{5}{1}
+  \tiles{15}{3}{3}{7}{2}{1}
+  \tiles{22}{9}{3}{7}{2}{1}
+  \tiles{15}{10}{7}{3}{1}{2}
+  \tiles{21}{3}{7}{3}{1}{2}
+  \tiles{15}{16}{7}{3}{2}{1}
+  \tiles{28}{0}{3}{7}{5}{2}
+  \tiles{29}{14}{7}{3}{2}{4}
+  \draw[rim] (0,0) rectangle (43,26);
+  \node[below=3pt] at (21.5,0) {53 tiles};
+  \begin{scope}[xshift=7.86cm]
+    \fill[ink] (0,0) rectangle (43,26);
+    \child{0}{0}{28}{3}{A}{cream}
+    \child{0}{3}{15}{17}{B}{marine}
+    \child{0}{17}{14}{26}{C}{cream}
+    \child{14}{19}{29}{26}{D}{marine}
+    \child{15}{3}{28}{16}{E}{mist}
+    \child{15}{16}{29}{19}{F}{cream}
+    \child{28}{0}{43}{14}{G}{marine}
+    \child{29}{14}{43}{26}{H}{cream}
+    \draw[rim] (0,0) rectangle (43,26);
+    \node[below=3pt] at (21.5,0) {8 boxes};
+  \end{scope}
+\end{tikzpicture}
+\caption{One packing of the \(43\times26\) pallet and a grouping
+of the same tiles. Dark cells on the left are vacant. On the right
+the central vacancy belongs to the \(13\times13\) box \(E\).
+The two other gaps are outside all eight boxes.}
+\label{fig:opening}
+\end{figure}
+
+Morabito and Morales \cite[Figure~4(b)]{MM} gave an
+optimum for this instance. Its arrangement in eight blocks motivated
+the higher-order patterns of Martins and Dell
+\cite[Section~10]{MD}. We ask whether a different packing, or a
+different grouping of its tiles, can use fewer boxes. Even if each
+group can be as complicated as we like, the answer is no.
+
+\begin{definition}
+A \emph{split} places all tiles of a packing in at least two
+axis-parallel rectangular \emph{boxes} inside the pallet.
+The boxes have disjoint interiors. Each contains at least one
+tile, and each tile is contained in a box. Unused area may be
+inside or outside the boxes. In a \emph{hierarchy} we apply the
+same rule inside boxes, ending after finitely many splits with
+a single tile in each leaf.
+\end{definition}
+
+Neither a line separating the boxes nor a particular order of
+construction is required. Our lower bound counts the boxes at a
+single split, even if several have identical contents. It holds
+for real translations of the tiles and real box edges.
+
+\begin{theorem}\label{eight}
+Let \(b=3d+1\) for an integer \(d\ge2\). The maximum number of
+\(3\times b\) tiles on a \((6b+1)\times(3b+5)\) pallet is
+\(6b+11\). Among all optimum packings and all their splits, the
+minimum number of boxes is eight.
+\end{theorem}
+
+The first instance has \(d=2\). The point of Theorem~\ref{eight}
+is the minimum number of boxes. The tile count is known
+\cite{Short,Chains,Width}.
+
+\subsection*{The parameters}
+For the full family we use the notation of the width theorem
+\cite{Width}. Choose integers
+\begin{equation}\label{model}
+ \begin{gathered}
+  \beta\ge2,\qquad s\ge1,\qquad a=\beta s+1,\qquad h=a-s,
+       \qquad d\ge h,\qquad b=da+1,\\
+  N=d+h,\qquad H=\beta b+Na,\\
+  Q=(h+1)(a-1)+\ind{\beta\text{ even}}(s-1)a,\\
+  q=Q+ta,\qquad t\ge0,\qquad W=qb+1,\qquad
+  n=\fl{WH/(ab)} .
+ \end{gathered}
+\end{equation}
+The bracket is one if its condition holds and zero otherwise.
+A horizontal tile has width \(b\) and height \(a\), and a vertical
+tile has width \(a\) and height \(b\).
+At height \(H\), a full column contains \(\beta\) vertical
+tiles and \(N\) horizontal tiles. The parameter \(h\) counts
+columns with one extra vertical tile. We will see that these
+columns determine the size of a split.
+
+In the progression \(q\equiv s-1\pmod a\), the first width
+attaining the area count is \(Qb+1\) \cite[Theorem~1.1]{Width}.
+The construction and slot count in \cite[Sections~4--5]{Width}
+supply a packing with at most \(20h-12\) homogeneous grids
+for every \(t\ge0\). A grid is a filled
+rectangular array of tiles in one orientation. At the first width,
+a lower bound on the number of grids persists even when the grids
+are replaced by arbitrary rectangular subpackings.
+
+\begin{theorem}\label{main}
+For the family \eqref{model} the following statements hold.
+\begin{enumerate}
+\item At \(t=0\), every split of every \(n\)-tile packing has at
+least \(4h\) boxes.
+\item For any \(t\ge0\), every hierarchy of an \(n\)-tile packing
+has a split into at least \(4h\) boxes.
+\item With \(\beta=2,\ t=0\), the minimum split size over
+all optimum packings is exactly \(8s=8h-8\).
+For every \(t\ge0\) there is an optimum with a split into
+\(8s\) boxes, each containing one, two or four grids.
+The split and the packing have a common description of linear
+bit length. Verification and access to any one box, grid or tile
+take polynomial bit time.
+\end{enumerate}
+\end{theorem}
+
+For \(\beta=2\), Theorem~\ref{wide-sharp} will give the exact
+minimum of the largest split in a hierarchy. It is \(8s\) at
+the first width. For \(s\ge2\) adding even one period reduces
+this minimum to \(8s-2\), where it stays.
+
+When \(h\ge3\), Proposition~\ref{repeats} strengthens the first
+bound to \(5h-1+\ind{\beta\text{ even}}(s-1)\).
+For \(\beta=2,\ s=1\), we have \(a=3,h=2,Q=6\).
+Here \((6b+1)(3b+5)=(6b+11)3b+5\), so part~3
+implies Theorem~\ref{eight}. At \(\beta=2,\ s=2,\ t=0\) the minimum is
+sixteen. In fact a single two-band packing can have at least
+\(2^{s-1}\) different minimum splits. If every vacancy must lie
+outside the boxes, the minimum rises from \(8s\) to \(8s+2\)
+(Corollary~\ref{expose}).
+
+\subsection*{Size of the description}
+Problem 55 of the Open Problems Project \cite{TOPP} gives only
+five positive binary integers, the pallet sides, the tile sides
+and a requested count. Each tile may be turned independently
+through a right angle. The sides remain parallel to the walls,
+and the interiors of the tiles must be disjoint. Even membership
+of this decision problem in \(\mathsf{NP}\) remains open
+\cite{TOPP,Marenco}.
+
+Write \(L\) for the sum of the five binary lengths.
+With \(\beta=2,\ d=h=s+1,\ t=0\), we have
+\begin{equation}\label{scale}
+ \begin{aligned}
+ a&=2s+1,& b&=2s^2+3s+2,& Q&=4s^2+3s-1,\\
+ H&=4b-2,& W&=Qb+1,& n&=16s^3+28s^2+12s-3 .
+ \end{aligned}
+\end{equation}
+Consequently \(L=12\log_2 s+O(1)\). The minimum size of the
+first split is \(8s=2^{L/12+O(1)}\) on this sequence
+(Figure~\ref{fig:scaling}). Sharing subtrees in a hierarchy
+does not shorten an explicit list of children at that split.
+A formula for an entire list can be much shorter.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plate,x=.045cm,y=.189cm]
+ \foreach \y in {3,7,11,15,19,23}{
+   \draw[faint] (15,\y)--(265,\y);
+   \node[tick,anchor=east] at (13,\y) {\(2^{\y}\)};
+ }
+ \draw[rim] (15,24)--(15,2)--(265,2);
+ \foreach \x/\y in {22/3,65/7,113/11,161/15,209/19,257/23}{
+   \draw[guide] (\x,2)--(\x,\y);
+   \fill[teal] (\x,\y) circle[radius=2.4pt];
+   \draw[ink] (\x,2)--(\x,1.62);
+   \node[tick,anchor=north] at (\x,1.46) {\x};
+ }
+ \node[anchor=west] at (15,25.8) {Minimum number of boxes};
+ \node[anchor=north] at (140,-.85) {Total input length \(L\) in bits};
+\end{tikzpicture}
+\caption{Exact minima in \eqref{scale} on a logarithmic scale.
+From left to right \(s=1,2^4,2^8,2^{12},2^{16},2^{20}\).
+At \(257\) bits an explicit first split of an optimum needs
+at least \(8\,388\,608\) boxes, and this many suffice.}
+\label{fig:scaling}
+\end{figure}
+
+\subsection*{Context and route through the proof}
+The width theorem \cite{Width} gives the lower bound \(4h\) for
+\emph{grids} by counting increases in the two column counts.
+A single box in our sense can contain a complicated pattern with
+many increases. To extend the lower bound we first determine which
+vacancies a box can contain.
+
+Section~\ref{columns} recalls the column constraints from
+\cite{Width} and supplies their derivation. In Section~\ref{boxes}
+we prove that a box containing vacancies in two columns has full
+height. We classify boxes with vacancies in just one column and
+use the classification to count boxes in Section~\ref{count}.
+At the first width, two graphs on the endpoints of horizontal
+rows give an additional count. Their interior vertices let us
+account for boxes containing both orientations. With two vertical
+bands this argument is sharp. Section~\ref{construction} gives
+the matching packing and its index. Sections~\ref{perms}
+and~\ref{chains} treat permutations, changes of dimensions and the
+signed rectangular gaps of \cite{Chains}. Section~\ref{wider}
+settles the hierarchy question for two vertical bands. The last section
+describes finite checks and the scope of the conclusions.
+
+\section{Where can a column change?}\label{columns}
+
+Throughout a packing of size \(n\) is assumed. Floor all box edges
+and tile edges in a common coordinate system. An integral tile
+length \(w\) is preserved by
+\(\lfloor x+w\rfloor=\lfloor x\rfloor+w\). Monotonicity preserves
+nesting and separations. Every box containing a tile stays nonempty.
+We may therefore prove the lower bounds for integral packings and
+integral splits. We use half-open rectangles. Column \(x\) means
+the unit strip from \(x\) to \(x+1\), indexed from zero.
+
+Here are the column facts of \cite[Sections~2--3]{Width}, with
+details for the reader who wishes to check the lower bounds without
+using the construction. Put \(m=\fl{W/a}\). Since \(q\equiv s-1\)
+and \(b\equiv1\) modulo \(a\), we have
+\begin{equation}\label{loss}
+ W=ma+s,\qquad n=qN+\beta m+1,\qquad
+ WH-nab=Na-b=ha-1\le b-2.
+\end{equation}
+In particular \(Na<2b\). Write \(u_x\) for the number of horizontal
+tiles in column \(x\), and \(\beta+j_x\) for its vertical count.
+A column with no vacancies is \emph{ordinary}.
+
+\begin{lemma}[Column counts]\label{marks}
+There are exactly \(2h-1\) columns with vacancies. In increasing
+order they are
+\[
+              P_1,R_1,P_2,R_2,\ldots,P_{h-1},R_{h-1},P_h .
+\]
+They are interior multiples of \(b\). We call \(P_i\) an
+\emph{advance} and \(R_i\) a \emph{return}. The two kinds together
+are the \emph{marks}. Their counts are as follows.
+\[
+\begin{array}{lccc}
+\toprule
+  &\text{Horizontal}&\text{Vertical}&\text{Vacancies}\\
+\midrule
+ \text{Ordinary} & N & \beta&0\\
+ P_i & h-1 & \beta+1&a-1\\
+ R_i & N+d & \beta-1&1\\
+\bottomrule
+\end{array}
+\]
+\end{lemma}
+\begin{proof}
+Let \(X,Y\) count all horizontal and vertical tiles respectively.
+Choose any nonzero column residue modulo \(b\). The total vacancy
+in its \(q\) columns is congruent to \(qH-aX\) modulo \(b\).
+Indeed each horizontal tile meets exactly one of these columns
+and each vertical tile contributes a multiple of \(b\) cells.
+The \(b-1\) congruent totals must all vanish by \eqref{loss}.
+
+In any ordinary column the vertical count is \(\beta\) modulo \(a\)
+and at most \(\beta+1\). Since \(0<\beta<a\), it is \(\beta\).
+This gives \(u_x=N\) there. Summing over one nonzero residue
+modulo \(b\) gives \(X=qN\), hence \(Y=\beta m+1\).
+
+Each vertical tile meets each column residue modulo \(a\) once.
+Subtracting \(\beta\) per column gives
+\[
+ \sum_{x\equiv z\pmod a}j_x=
+ \begin{cases}
+   1-\beta & 0\le z<s,\\
+   1 & s\le z<a .
+ \end{cases}
+\]
+Thus \(\sum j_x=1\). Since \(j_x\le1\), there are at least \(h=a-s\)
+positive terms. The height inequality in each column gives
+\[
+ N-u_x\ \ge\ \left\lceil bj_x/a\right\rceil
+          =dj_x+\ind{j_x=1},
+\]
+using \(j_x\ge-\beta>-a\). Sum over the \(q+1\) multiples of \(b\).
+The left side is \((q+1)N-X=N\), the right side at least \(d+h=N\).
+Equality holds in every column. There is one positive term in each
+of the last \(h\) residues modulo \(a\), and all negative terms
+occur in the first \(s\) residues.
+
+To see the order, let \(f(x)\) count horizontal tiles starting
+at \(x\), extending all counts by zero outside the board.
+\begin{equation}\label{edge}
+           f(x)-f(x-b)=u_x-u_{x-1}.
+\end{equation}
+The right side vanishes outside residues \(0,1\) modulo \(b\).
+Starting from the left wall, the same follows for \(f\).
+So a horizontal tile begins at \(jb\) or one column later.
+
+Let \(l_{j+1}=f(jb+1)\) for \(0\le j<q\), with \(l_0=0\)
+and \(l_{q+1}=N\). At \(jb\), the \(l_j\) late tiles from
+the preceding interval meet \(N-l_{j+1}\) new tiles. Thus
+\[
+ 0\le l_j\le N,\qquad l_{j+1}-l_j=N-u_{jb}.
+\]
+A positive step is \(d+1\). Two positive steps require a negative
+step between them since \(N\le2d\). There are \(h\) positive
+values of \(j_x\) and just \(h-1\) units of negative change
+in \(j_x\) to distribute. Each intervening interval therefore has
+one mark with \(j_x=-1\), and no other mark is possible.
+The two end columns have residues \(0,s-1\) modulo \(a\),
+so neither is an advance. The equality for \(N-u_x\) now gives
+the displayed table.
+\end{proof}
+
+
+\begin{proposition}[Real optima]\label{real}
+For the exact dimensions \eqref{model}, every optimum has
+integral tile coordinates. Every rectangular box containing
+at least one whole tile and cutting no tile is the bounding
+box of the tiles it contains. In particular its edges are integral.
+\end{proposition}
+\begin{proof}
+Floor an optimum. If any original left edge was nonintegral,
+choose such a tile with largest floored right edge \(r\).
+Then \(r<W\). In the floored packing consider the cells of
+column \(r\) along the height of this tile. Any tile occupying
+such a cell must now start at \(r\). Its vertical interval
+also overlapped the chosen tile's interval in the original
+packing, since flooring would have preserved a separation.
+Its original left edge must therefore have been strictly
+greater than \(r\). This gives another nonintegral left edge
+and a larger floored right edge, a contradiction.
+
+Those cells must all be vacant, giving at least \(a\) vacancies
+in one column, impossible by Lemma~\ref{marks}. The analogous
+argument starting with the largest floored top among tiles with
+nonintegral bottom would leave a horizontal run of at least
+\(a\) vacant cells. This is impossible since marks are isolated.
+
+Now the tiles are integral. Any positive extension of a box
+past the left or right extremity of its tiles would expose
+an empty vertical strip along the height of a whole tile.
+The adjacent unit column would then have at least \(a\)
+vacancies, since all tile edges are integral. An extension
+at the top or bottom would likewise require at least \(a\)
+consecutive vacancies in a row.
+\end{proof}
+
+\subsection*{The two edges of a mark}
+Call the residue of the left edge of a vertical tile modulo \(a\)
+its \emph{phase}, always in \(0,\ldots,a-1\).
+At the cut between columns \(x-1\) and \(x\) only the multiplicity
+of phase \(x\bmod a\) can change. Indeed, vertical tiles ending
+or starting there all have that phase. Whenever the vertical count
+is constant the multiset of phases is constant too.
+
+\begin{lemma}[Phase changes]\label{phase}
+The residues satisfy
+\[
+        P_i\equiv-i\pmod a,\qquad
+        R_i\equiv z_i\pmod a,\quad 0\le z_i<s.
+\]
+At \(P_i\) the change between the two ordinary neighbors replaces
+one phase \(1-i\) by \(-i\), read modulo \(a\).
+At \(R_i\) it replaces one \(z_i\) by \(z_i+1\).
+On every ordinary column strictly between \(P_i\) and \(P_{i+1}\)
+there is a unique vertical tile of phase above \(s\), namely \(a-i\).
+\end{lemma}
+\begin{proof}
+Crossing an advance at \(x\) adds one phase \(x\) at the first cut
+and removes one phase \(x+1\) at the second. A return reverses
+these changes. The returns can only increase phases below \(s\)
+by one, by the residue sums in Lemma~\ref{marks}. All phases
+start at zero. The first advance must therefore replace zero
+by \(a-1\). Each remaining advance must use a phase above \(s\)
+to produce a new phase at least \(s\), since each output in
+\(s,\ldots,a-1\) occurs just once. The preceding advance supplies
+the only such input. This gives the stated order. In particular
+\(z_1=0\), since only phase zero is available to the first return.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plate,x=2.48cm,y=1cm]
+ \foreach \x/\u/\v in {0/0/0,1/4/0,2/4/1,3/3/1,4/3/2,5/2/2}{
+   \node[point,fill=pale] (p\x) at (\x,.58) {\(\u\)};
+   \node[point,rectangle,rounded corners=1pt,fill=cream] (r\x) at (\x,-.58) {\(\v\)};
+ }
+ \foreach \x/\y/\i/\at in {0/1/1/64,2/3/2/128,4/5/3/272}{
+    \draw[rulearrow,teal] (p\x)--node[above=2pt,tick] {\(P_{\i}=\at\)} (p\y);
+    \draw[guide] (r\x)--(r\y);
+ }
+ \foreach \x/\y/\i/\at in {1/2/1/80,3/4/2/256}{
+    \draw[guide] (p\x)--(p\y);
+    \draw[rulearrow,amber] (r\x)--node[below=2pt,tick] {\(R_{\i}=\at\)} (r\y);
+ }
+ \foreach \x in {0,5}{
+   \draw[ink!70,line width=.5pt,rounded corners=4pt]
+        (\x-.21,-1.04) rectangle (\x+.21,1.04);
+ }
+\end{tikzpicture}
+\caption{Vertical phases between consecutive marks on the
+\(337\times62\) board for \(5\times16\) tiles. Read from left to
+right. The circles and squares follow the two phase changes,
+independently of the actual vertical positions.
+Both phases agree only at the two ends of this list.}
+\label{fig:phases}
+\end{figure}
+
+\subsection*{The spacing needed here}
+Write \(p_i=P_i/b\) and \(r_i=R_i/b\).
+By Lemma~\ref{phase} and \(b\equiv1\pmod a\),
+\begin{equation}\label{gaps}
+ \begin{aligned}
+   p_1&\ge a-1,& q-p_h&\ge a-1,\\
+   r_i-p_i&\ge i+z_i,& p_{i+1}-r_i&\ge a-i-1-z_i .
+ \end{aligned}
+\end{equation}
+Each excess is a multiple of \(a\). Each interior lower bound
+lies in \([1,a-2]\). The sum of all lower bounds is \((h+1)(a-1)\).
+
+\begin{lemma}[Spacing at the threshold]\label{spacing}
+Reaching the area count requires \(q\ge Q\) in the progression
+\(q\equiv s-1\pmod a\). At \(q=Q\), every advance has a neighboring
+return at distance at most \((a-2)b\).
+\end{lemma}
+\begin{proof}
+For odd \(\beta\), summing \eqref{gaps} proves both assertions.
+We give the parity argument of \cite[Section~3]{Width} for
+even \(\beta\).
+
+On ordinary columns between the first and last advance, call the
+unique vertical tile of phase above \(s\) the distinguished tile.
+Its \emph{rank} is the number of vertical tiles below it. Write
+its bottom as \(Kb+ka\), where \(K\) is the rank and \(k\)
+counts horizontal tiles below it. The rank of every vertical
+tile in an ordinary column equals its bottom modulo \(a\), since
+\(b\equiv1\pmod a\) and \(\beta<a\). Thus a continuing vertical
+tile keeps its rank when compared on two ordinary columns.
+
+In fact the distinguished rank \(K\) stays fixed throughout.
+If the distinguished tile changes between adjacent ordinary
+columns, all the other vertical tiles continue, because their
+phases differ from its phase. Their ranks fix the one remaining
+rank. At each intermediate advance the two cut phases exceed \(s\),
+so the other vertical tiles again continue. At a return both cut
+phases are at most \(s\), so the distinguished tile itself continues.
+
+At each return one side of this tile contains the vacancy. That
+side loses one vertical tile and gains \(d\) horizontal tiles in
+the marked column. To check this, reduce the fixed height of each
+side modulo \(a\), using the vacancy on that side and the fact
+that its old and new vertical counts lie in \([0,\beta-1]\).
+At a lower return at least \(d\) horizontal tiles must therefore
+lie below the distinguished tile in either neighbor.
+Indeed the \(k+d\) horizontal tiles below it in the marked
+column each reach at least one neighbor, so \(k+d\le2k\).
+An upper return gives \(N-k\ge d\).
+
+The phase sums below and above the distinguished tile stay fixed
+between returns. If the tile continues, all replacements at a cut
+on a given side carry the cut phase. If it changes, all the
+other vertical tiles continue. Each return adds one to the sum
+on its own side. All these phases start at zero just after \(P_1\)
+and end at \(s\) just before \(P_h\), since \(h-1=(\beta-1)s\)
+increments occur. The numbers of lower and upper returns are
+\(Ks\) and \((\beta-1-K)s\). They differ by at least \(s\) as
+\(\beta\) is even. At least \(s-1\) pairs of consecutive returns
+must therefore use the same side.
+
+For such a pair \(R_{i-1},R_i\), suppose both intervening gaps
+in \eqref{gaps} are minimal. Away from \(P_i\), changing \(k\)
+requires a cut of the distinguished phase and a horizontal tile
+edge at the same cut. All other vertical tiles continue there.
+Horizontal edges occur only at \(jb\) or \(jb+1\).
+Before \(P_i\) the distinguished phase is \(1-i\), so an earlier
+such cut has \(j\le p_i-(a-1)\). After \(P_i\) the phase is
+\(-i\), so a later such cut has \(j\ge p_i+a-1\).
+Neither is available in a minimal intervening gap.
+
+At \(P_i\) the old distinguished tile ends at \(P_i+1\) and the
+new one starts at \(P_i\). They coexist in the marked column.
+Their bottom coordinates differ by at least \(b\), so their
+values of \(k\) differ by at least \(d+1\). Yet two returns
+on the same side confine both values to \([d,N]\) or both to
+\([0,N-d]\), each of length \(h\le d\). This contradiction forces
+an excess of at least \(a\) in one of the two gaps.
+
+These pairs of gaps are disjoint. Summing gives \(q\ge Q\).
+At equality each of the \(s-1\) required excesses occurs at
+a different intermediate advance and affects only one of its two
+gaps. Every advance, including the two end advances, has a
+neighboring return at a minimal gap.
+\end{proof}
+
+\section{Which vacancies can one box contain?}\label{boxes}
+
+Call a box \emph{uncut} if it contains every tile that meets its
+interior in positive area. A box of a split is uncut. In this
+section each box has integral edges and contains at least one
+tile. Write its horizontal interval as \([l,r)\). Its endpoint
+columns are \(l\) and \(r-1\). We say that the box \emph{contains
+a mark} when it contains a vacancy of that mark.
+
+\begin{lemma}[Local counts]\label{local}
+On ordinary columns in the span of an uncut box \(C\), the numbers
+of vertical and horizontal tiles in \(C\) are constant, say \(c,D\).
+All vacancies of a mark in the span either belong to \(C\) or
+lie outside \(C\). At a mark belonging to \(C\), the changes from
+the ordinary counts are
+\[
+\begin{array}{lrr}
+\toprule
+     & \text{Vertical}&\text{Horizontal}\\
+\midrule
+ \text{Advance} & 1 & -d-1\\
+ \text{Return} & -1 & d\\
+\bottomrule
+\end{array}
+\]
+The counts do not change at a mark outside \(C\). A mark in \(C\)
+cannot be at an endpoint column. If it is an advance, \(D\ge d+1\).
+If it is a return, \(D\ge d\).
+\end{lemma}
+\begin{proof}
+An ordinary column exists since the width is at least \(a\)
+and marks are isolated. The height is \(cb+Da\), with
+\(0\le c\le\beta<a\). Reduction modulo \(a\) determines \(c\)
+and then \(D\). In the parts of the column above and below \(C\)
+together the ordinary counts are \(\beta-c,N-D\).
+
+At a mark in the span write \(j\) for the change in the vertical
+count inside \(C\) and \(v\) for the vacancy there. Then
+\[
+          -a<j\le1,\qquad j\equiv-v\pmod a .
+\]
+Indeed \(c<a\) and \(Da\le Na<2b\). The same statements hold
+for the two outside parts together. At an advance the two changes
+sum to one, so one is one and the other zero. The first part
+takes all \(a-1\) vacant cells. At a return the vacancy is one
+cell, so the two changes are minus one and zero. The height gives
+the horizontal counts in the table.
+
+If an advance in \(C\) were an endpoint column, every vertical
+tile there would reach its ordinary neighbor inside \(C\).
+This contradicts the vertical rise. At a return the same argument
+uses the horizontal rise. At an interior return in \(C\) each
+of its \(D+d\) horizontal tiles meets at least one of the two
+neighbors. Thus \(D+d\le2D\). This last bound works equally
+well for a return outside \(C\) at an interior column of its span,
+with \(N-D\) in place of \(D\).
+\end{proof}
+
+\begin{theorem}[Two marks]\label{two}
+An uncut box containing at least two distinct marks contains
+every vacancy. It has full height and each of its two outside
+margins has width divisible by \(ab\). At \(q=Q\) the box is
+the whole board.
+\end{theorem}
+\begin{proof}
+\emph{The marks form one consecutive list.}
+By Lemma~\ref{local}, \(D\ge d\), so \(N-D\le h\le d\).
+Every advance in the span belongs to \(C\), since the outside
+part cannot lose \(d+1\) horizontal tiles. At least one advance
+occurs, even if the original two marks were both returns.
+Now \(D\ge d+1\), so \(N-D<d\). Every interior return in the
+span must belong to \(C\) as well, by the last inequality in
+the proof of Lemma~\ref{local}. The resulting consecutive list
+contains both kinds of marks.
+
+\emph{Both ends of the list are forced.}
+At the left endpoint of \(C\) all \(c\) vertical phases agree,
+since the tiles start there. They also agree at the right endpoint,
+where the tiles end. Here \(c\ge1\) since a return in \(C\)
+loses a vertical tile. Across each contributing mark the change
+inside \(C\) is precisely the replacement in Lemma~\ref{phase}.
+At any other column the multiset does not change.
+
+The first mark cannot be a return. Its input would be below \(s\),
+so all phases after it would be at most \(s\). The following
+advance has index at least two and needs a phase above \(s\).
+If the first mark is an advance of index at least two, all phases
+start above \(s\) and remain at least \(s\), excluding the following
+return. The list therefore begins with \(P_1\) and all phases
+start at zero.
+
+A final return would give a common final phase at most \(s\).
+But the preceding advance leaves a phase above \(s\) that this
+return cannot remove. A final advance of index less than \(h\)
+would give a common phase above \(s\), yet it cannot remove
+the preceding return's output at most \(s\). Thus the last mark
+is \(P_h\). Every vacancy belongs to \(C\).
+
+\emph{Both tile counts are forced.}
+All final phases equal \(s\). Their sum changes by \(a-1\) at
+the first advance, by minus one at each other advance and by
+one at every return. Hence \(cs=a-1=\beta s\), giving \(c=\beta\).
+
+Apply \eqref{edge} just to the horizontal tiles of \(C\).
+Sum on the residue one modulo \(b\) through column \(P_h+1\),
+extending both local counts by zero outside the box.
+Each advance contributes \(d+1\), each return contributes
+\(-d\), and the left boundary contributes zero or \(D\).
+No right boundary occurs since \(P_h\) is interior. The local
+number of starts at \(P_h+1\) therefore satisfies
+\[
+          D\ge f(P_h+1)\ge h(d+1)-(h-1)d=N.
+\]
+This proves \(D=N\), so \(C\) has full height.
+
+\emph{The margins are full periods.}
+In each outside margin every column meets \(N>0\) horizontal
+tiles. The sum of these counts on any one residue modulo \(b\)
+is the number of horizontal tiles there. Thus the residue classes
+have equal sizes, and the margin width is divisible by \(b\).
+The \(\beta>0\) vertical tiles per column give divisibility by
+\(a\) in the same way. Since \(a,b\) are coprime, each width
+is divisible by \(ab\).
+
+The width of \(C\) is now \(q'b+1\) with \(q'\equiv Q\pmod a\).
+Its loss is still \(ha-1\), so it reaches its own area count.
+Lemma~\ref{spacing} gives \(q'\ge Q\). When \(q=Q\), both
+margins must vanish.
+\end{proof}
+
+\subsection*{A box with only one mark}
+We call a box \emph{perfect} if it is completely tiled.
+In a perfect box the counts are constant throughout its span.
+The residue argument just used shows that its width is divisible
+by \(a\) if it contains a vertical tile and by \(b\) if it
+contains a horizontal tile. Thus two grids, one above the other,
+suffice to refill it. A perfect box containing both orientations
+has width divisible by \(ab\). In any perfect box with left edge
+\(l\), all vertical tiles have phase \(l\bmod a\), and all
+horizontal tiles have left edges congruent to \(l\) modulo \(b\).
+Indeed every tile meeting the first column starts there,
+and multiplicities of phases stay fixed throughout the box.
+
+\begin{lemma}[One mark]\label{one}
+Let \(x\) be the only mark in \(C\) and write
+\(u=x-l,\ v=r-x-1\) for the distances from that column to
+the two sides. The following table gives the counts, the height
+and the common residue of \(u,v\).
+\[
+\begin{array}{lcccc}
+\toprule
+     & c & D & \text{Height} & u,v\bmod ab\\
+\midrule
+ P_i &1&d+1&2b+a-1&(a-1)b\\
+ R_i &1&d&2b-1&b-1\\
+\bottomrule
+\end{array}
+\]
+No other mark is in the horizontal span, even at an endpoint.
+At \(q=Q\) only the return case is possible.
+\end{lemma}
+\begin{proof}
+Write \(j,k\) for the vertical and horizontal changes at \(x\).
+For a positive integer \(m\), let \(e_y^{(m)}\) be the coordinate
+vector indexed by \(y\bmod m\) in \(\mathbb Z^m\).
+Sum the local edge recurrence \eqref{edge} in each residue class,
+with the corresponding recurrence of step \(a\) for vertical tiles.
+The left sides telescope. The only changes on the right are at
+\(l,x,x+1,r\). Thus
+\begin{equation}\label{vectors}
+ \begin{aligned}
+ c(e_l^{(a)}-e_r^{(a)})+j(e_x^{(a)}-e_{x+1}^{(a)})&=0,\\
+ D(e_l^{(b)}-e_r^{(b)})+k(e_x^{(b)}-e_{x+1}^{(b)})&=0 .
+ \end{aligned}
+\end{equation}
+The two vectors indexed by \(x,x+1\) are distinct in either
+equation. Comparing coefficients gives \(c=|j|=1\) and \(D=|k|\).
+At an advance \(u,v\) are zero modulo \(b\) and minus one
+modulo \(a\). At a return they are zero modulo \(a\) and minus
+one modulo \(b\). This proves the table using \(b=da+1\).
+
+The ordinary horizontal count of \(C\) is at least \(d\), greater
+than the total \(h-1\) at any other advance. A return box thus
+cannot reach a second return either. For an advance box the
+outside count \(N-D=h-1<d\) excludes every interior return
+in its span by Lemma~\ref{local}. The leftmost column has residue
+\(1-i\) modulo \(a\). This is above \(s\) for \(i\ge2\), and
+there is no earlier return for \(i=1\). The rightmost column
+has residue \(-i-1\), at least \(s\) for \(i<h\), and there
+is no later return for \(i=h\). Thus neither endpoint can be
+a return.
+
+Finally at threshold every advance has a neighboring return
+at distance at most \((a-2)b\) by Lemma~\ref{spacing}.
+An advance box extends at least \((a-1)b\) on both sides.
+This is impossible.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plate,x=2.95mm,y=2.95mm]
+ \fill[ink] (0,0) rectangle (29,16);
+ \tiles{0}{0}{3}{7}{5}{1}
+ \tiles{0}{7}{7}{3}{2}{3}
+ \tiles{14}{9}{3}{7}{5}{1}
+ \tiles{15}{0}{7}{3}{2}{3}
+ \draw[rim] (0,0) rectangle (29,16);
+ \node[above=2pt] at (14.5,16) {An advance};
+ \node[below=3pt] at (14.5,0) {\(29\times16\)};
+ \begin{scope}[xshift=10.1cm,yshift=4.425mm]
+   \fill[ink] (0,0) rectangle (13,13);
+   \tiles{0}{0}{3}{7}{2}{1}
+   \tiles{6}{0}{7}{3}{1}{2}
+   \tiles{0}{7}{7}{3}{1}{2}
+   \tiles{7}{6}{3}{7}{2}{1}
+   \draw[rim] (0,0) rectangle (13,13);
+   \node[above=2pt] at (6.5,13) {A return};
+   \node[below=3pt] at (6.5,0) {\(13\times13\)};
+ \end{scope}
+\end{tikzpicture}
+\caption{Four grids around vacancies in one column for \(3\times7\) tiles,
+drawn at a common scale. The right-hand box is \(E\) in
+Figure~\ref{fig:opening}. The left-hand box cannot occur at the
+first attaining width. It does occur after adding a period.}
+\label{fig:pinwheel}
+\end{figure}
+
+\begin{corollary}\label{refill}
+An uncut box with a single mark can be refilled with the same
+number of tiles in four grids.
+\end{corollary}
+\begin{proof}
+At a return use vertical grids of widths \(u,v\) and height \(b\)
+at lower left and upper right. Use horizontal grids of widths
+\(u+1,v+1\) and height \(b-1\) at upper left and lower right.
+One cell remains vacant. At an advance put vertical grids of
+widths \(u+1,v+1\) and height \(b\) at lower left and upper right.
+Use horizontal grids of widths \(u,v\) and height \(b+a-1\)
+at upper left and lower right. The gap is one column of height
+\(a-1\). The table gives the required divisibilities in both cases.
+The two arrangements are shown in Figure~\ref{fig:pinwheel}.
+\end{proof}
+
+\begin{example}\label{stretch}
+In Figure~\ref{fig:opening}, replace each tile meeting column \(15\)
+by a horizontal run of the same height and orientation, increasing
+its total width by \(21\). Translate all tiles starting to the
+right of that column by \(21\). These runs reach from the old
+left edges to the translated right edges, so all separations
+are preserved. Column \(15\) was full, so the gain is the area
+of the added strip. The resulting \(64\times26\) pallet holds
+\(79\) tiles. Its box \([0,29)\times[10,26)\) is the advance
+box on the left of Figure~\ref{fig:pinwheel}.
+\end{example}
+
+\section{Counting the children}\label{count}
+
+For now consider a split in which no child contains two marks.
+Theorem~\ref{two} guarantees this at \(q=Q\). A mark is
+\emph{internal} if it belongs to a child and \emph{external}
+otherwise. By Lemma~\ref{local}, a mark cannot be shared between
+children. Thus internal marks correspond one-to-one to imperfect
+children.
+
+The start of a child is its left edge. We will account for two
+children per mark, allowing one exception. External marks force
+two starts. An internal mark gives us the imperfect child itself.
+To find the second start, we look where that child ends.
+
+\begin{lemma}[Starts at a mark]\label{external}
+Each external mark \(x\) requires a perfect child starting at
+\(x\) and another starting at \(x+1\).
+\end{lemma}
+\begin{proof}
+At \(x\) one orientation count rises, and at \(x+1\) the other
+rises. No imperfect child spans column \(x\), by
+Lemma~\ref{one}. Therefore the first rise requires a perfect
+start. At \(x+1\) any starting imperfect child would have to be
+a return box, since its left edge is one modulo \(b\)
+and an advance box starts at zero modulo \(b\).
+
+After a return such a box cannot start. To reach a later return it
+would have to span an intervening advance. After an advance at most
+one return box can start, for the same reason. It contributes only
+\(d\) of the rise \(d+1\) in horizontal count. Thus the second
+rise also requires a perfect start.
+\end{proof}
+
+\begin{lemma}[Starts at a right edge]\label{internal}
+For each imperfect child with right edge \(r\), except possibly
+one, a perfect child starts at \(r\) and both columns \(r-1,r\)
+are ordinary. These starts are distinct and additional to those
+in Lemma~\ref{external}.
+\end{lemma}
+\begin{proof}
+The endpoint residues from \eqref{vectors} are
+\begin{equation}\label{residues}
+\begin{array}{lcc}
+\toprule
+ & (l\bmod a,\,l\bmod b)&(r\bmod a,\,r\bmod b)\\
+\midrule
+ P_i & ((1-i)\bmod a,0)&(a-i,1)\\
+ R_i & (z_i,1)&(z_i+1,0)\\
+\bottomrule
+\end{array}
+\end{equation}
+Column \(r-1\) is ordinary by Lemmas~\ref{local} and~\ref{one}.
+Suppose \(r<W\) is ordinary too. The total counts do not change.
+
+If an advance box ends at \(r\), its departure removes \(d+1\)
+horizontal tiles from the count. Only a return box can be an
+imperfect child starting there. At most one can start, since
+two different return boxes would have to span an intervening
+advance. Its contribution is only \(d\), so a perfect child
+must start.
+
+If a return box ends at \(r\), its departure removes one vertical
+tile. Now no imperfect child can start. A return box starts at
+one modulo \(b\), while an advance box starts at zero or above
+\(s\) modulo \(a\). Here \(r\) is zero modulo \(b\) and lies in
+\(1,\ldots,s\) modulo \(a\).
+
+It remains to count the exceptions. The right edge of an advance
+box cannot be a mark, and reaches the wall only for \(P_h\).
+A return box cannot end at the wall. The only mark it could end
+at is the next advance. Its residue \(z_i+1\le s\) then forces
+this advance to be \(P_h\). In that case \(P_h\) is external.
+Otherwise the two boxes would both span \(P_h-1\), where their
+combined horizontal count \(2d+1\) exceeds \(N\).
+The two exceptions are mutually exclusive.
+
+Each ordinary right edge used in the count lies after its own
+mark and before the next mark, if any. The columns on both sides
+are ordinary. This proves the distinctness assertions.
+\end{proof}
+
+\begin{lemma}\label{broad}
+If no child contains two marks, the split uses at least \(4h-2\)
+boxes. Equality requires the exception in Lemma~\ref{internal}.
+\end{lemma}
+\begin{proof}
+There is at least one perfect start at zero. Among imperfect
+children only the first advance box could start there, and it
+does not have full height. By Lemmas~\ref{external}
+and~\ref{internal}, the total number of children is at least
+\[
+                      1+2(2h-1)-1=4h-2.
+\]
+Without the exception the same count gives one more.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plate,x=2.86mm,y=4.35mm]
+ \foreach \x in {14,21,28}{
+   \fill[ink!10] (\x,.46) rectangle ({\x+1},8.54);
+   \draw[guide] (\x,.46)--(\x,8.54);
+   \draw[guide] ({\x+1},.46)--({\x+1},8.54);
+ }
+ \foreach \x/\lab in {14.5/P_1,21.5/R_1,28.5/P_2}
+   \node[above=1pt] at (\x,8.54) {\(\lab\)};
+ \foreach \j/\l/\r/\name/\tone in {8/0/28/A/cream,7/0/15/B/marine,
+      6/0/14/C/cream,5/14/29/D/marine,4/15/28/E/mist,
+      3/15/29/F/cream,2/28/43/G/marine,1/29/43/H/cream}{
+   \node[left=4pt] at (0,\j) {\(\name\)};
+   \draw[fill=\tone,thinrim] (\l,{\j-.27}) rectangle (\r,{\j+.27});
+   \draw[ink,line width=1.6pt] (\l,{\j-.27})--(\l,{\j+.27});
+ }
+ \draw[ink] (0,.17)--(43,.17);
+ \foreach \x in {0,14,15,21,28,29,43}
+   \draw[ink] (\x,.17)--(\x,-.04);
+ \foreach \x in {0,21,43}
+   \node[tick,anchor=north] at (\x,-.1) {\x};
+ \foreach \x in {14,28}{
+   \node[tick,anchor=north east] at (\x,-.1) {\x};
+   \node[tick,anchor=north west] at ({\x+1},-.1) {\pgfmathparse{int(\x+1)}\pgfmathresult};
+ }
+\end{tikzpicture}
+\caption{Horizontal spans of the eight boxes in Figure~\ref{fig:opening}.
+Thick ticks mark starts. The two external advances require
+\(D,F\) and \(G,H\). The return lies inside \(E\), which ends
+at \(P_2=28\), the exceptional case of Lemma~\ref{internal}.
+Three boxes start at zero.}
+\label{fig:spans}
+\end{figure}
+
+\begin{proposition}\label{noadv}
+If no child contains two marks and every advance is external,
+then the split has at least \(4h\) children.
+\end{proposition}
+\begin{proof}
+At least two perfect children start before \(P_1\).
+Indeed, if only one child starts at zero, it fills the height.
+Its width is divisible by \(ab\), so it ends strictly before
+\(P_1\), forcing another perfect start. If this replacement
+is also alone, the same reasoning gives a third start before
+\(P_1\). In particular at \(q=Q\) at least two children
+start at zero, since \(P_1=(a-1)b<ab\) by Lemma~\ref{spacing}.
+The preceding count has thus reached at least \(4h-1\).
+
+We find one more start. Three starts before \(P_1\) already
+suffice, as in Figure~\ref{fig:spans}. So does a second start at \(P_1\). None of these
+starts can belong to an imperfect box, since a return box
+would span \(P_1\).
+
+Suppose, then, that just two children begin at zero, neither
+is replaced before \(P_1\), and a single child begins at \(P_1\).
+The new child supplies a vertical rise. We claim that it also
+contains horizontal tiles.
+
+If not, the drop from \(N\) to \(h-1>0\) horizontal tiles
+requires one of the initial children to end at \(P_1\) and
+the other to continue. The ending child has no vertical tiles
+because \(a\) does not divide \(P_1\). The continuing child
+therefore has all \(\beta\) vertical tiles and some horizontal
+ones. Its width is a multiple of \(b\), so it cannot end at
+\(P_1+1\). The new vertical tile at \(P_1\) also continues to
+\(P_1+1\), contradicting the ordinary count there.
+
+The mixed perfect child beginning at \(P_1\) must end at
+\(e=P_1+jab\) for some positive integer \(j\). This edge is
+zero modulo \(b\) and \(a-1>s\) modulo \(a\). It cannot
+equal \(W\) or any later mark. Both \(e-1\) and \(e\) are
+ordinary, so a child starts at \(e\). It is perfect, since
+return boxes start at one modulo \(b\). Its start is additional
+to all those counted above. In particular the right edge of
+any return box has residue at most \(s\) modulo \(a\).
+This gives \(4h\) children.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}, part~1]
+At \(q=Q\), no child can contain two marks by Theorem~\ref{two},
+and Lemma~\ref{one} rules out an advance box. Apply
+Proposition~\ref{noadv}.
+\end{proof}
+
+\subsection*{Counting horizontal rows at the first width}
+
+At \(q=Q\) we can count the two orientations separately.
+The difficulty is that a perfect child with both orientations
+then contributes to both counts. We will use the extra horizontal
+tile edges forced by these children.
+
+By Theorem~\ref{two} and Lemma~\ref{one}, the only imperfect
+children are return boxes. Refill these by Corollary~\ref{refill}
+and refill each perfect child with its vertical grid below its
+horizontal grid, omitting an empty grid. We count the original
+children in this refilled packing.
+Call a horizontal tile \emph{early} or \emph{late} according as
+its left edge is zero or one modulo \(b\). Call a perfect child
+\emph{mixed} if it carries both orientations. Each perfect child
+with horizontal tiles has just one of the two horizontal residues.
+
+For each return define two cuts \(U_i,V_i\).
+If the return is external set \(U_i=R_i+1,\ V_i=R_i\).
+If it is internal let \([U_i,V_i)\) be the span of its child.
+In both cases \(U_i\) is one modulo \(b\) and \(V_i\) is zero.
+Let
+\[
+       \epsilon_L=\ind{U_1=P_1+1},\qquad
+       \epsilon_R=\ind{V_{h-1}=P_h}.
+\]
+
+\begin{lemma}[Counting the horizontal children]\label{rowgraph}
+Make a directed edge from \(l\) to \(r\) for every perfect child
+with horizontal tiles and span \([l,r)\). Give it weight equal
+to its number of horizontal rows. The following are the cuts
+with nonzero outgoing weight minus incoming weight. At coincident
+cuts add the entries.
+\begin{equation}\label{flowtable}
+\begin{array}{lrrr}
+\toprule
+ &\text{Wall}&\text{Advance}&\text{Return}\\
+\midrule
+ \text{Early}& 0:\ N & P_i:\ -(d+1)& V_i:\ d\\
+ \text{Late} & W:\ -N& P_i+1:\ d+1& U_i:\ -d\\
+\bottomrule
+\end{array}
+\end{equation}
+Call an endpoint of an edge \emph{neutral} if it is absent
+from this table. If \(z\) is the number of distinct neutral
+cuts, the number of edges is at least
+\[
+                   4h-2-\epsilon_L-\epsilon_R+z .
+\]
+\end{lemma}
+\begin{proof}
+The weight difference is the change in the number of horizontal
+rows in perfect children. Before removing the return boxes,
+the change at each multiple of \(b\) affects only early rows
+and one column later it affects only late rows.
+Lemma~\ref{marks} gives the table with each return treated
+as external. In a return box the \(d\) late rows span
+\([U_i,R_i+1)\) and the \(d\) early rows span \([R_i,V_i)\).
+Removing them gives exactly \eqref{flowtable}.
+
+The only possible coincidences on each line are those
+defining \(\epsilon_L,\epsilon_R\). Indeed the return box
+lies strictly between neighboring advances, and its two cuts
+have phases \(z_i,z_i+1\) modulo \(a\). These are at most
+\(s\), whereas the phases of \(P_i+1\) for \(i>1\) and of
+\(P_i\) for \(i<h\) are above \(s\). The two entries at a
+coincidence combine to \(1\) or \(-1\).
+
+The graph on each line is connected when directions are
+ignored. In any component without the wall, the sum of
+the weight differences is zero. If the component contains
+\(j\) return entries and \(k\) advance entries, then
+\(dj=(d+1)k\). As \(0\le j\le h-1<d+1\), both numbers vanish.
+A component with only neutral endpoints is impossible, since
+its leftmost vertex has positive outgoing weight and no incoming
+weight. Thus each line has at least its number of vertices minus
+one in edges. The two residue classes are disjoint. Summing
+proves the bound.
+\end{proof}
+
+\begin{proposition}\label{repeats}
+At \(q=Q\) let \(r\) count the internal returns, and put
+\(e_0=\ind{\beta\text{ even}}(s-1)\). Every split has at least
+\[
+             5h-1+e_0+r-\epsilon_L-\epsilon_R
+\]
+children. In particular it has at least \(5h-1+e_0\) if
+\(h\ge3\).
+\end{proposition}
+\begin{proof}
+For \(1\le i<h\) the vertical phase \(a-i>s\) occurs once
+per column throughout \([P_i,P_{i+1}+1)\) and nowhere else.
+This follows from Lemma~\ref{phase}, including the two
+coexisting phases at an intermediate advance.
+The corresponding vertical tiles belong to a succession of
+perfect children, each with just one vertical tile per column.
+Together these successions use at least \(h-1+e_0\) children.
+In fact Lemma~\ref{spacing} gives at least \(e_0\) successive
+pairs of returns on the same side, each needing an ordinary
+change of distinguished level between them. The refilled
+position stays fixed in a continuing child, so these changes
+require distinct interior boundaries in the successions.
+
+Within one succession, take any maximal run of \(m\) consecutive
+mixed children. Their endpoints agree modulo \(b\), so the run
+cannot reach both ends of \([P_i,P_{i+1}+1)\). Thus at least
+\(m\) of its endpoints are strictly interior. Each such endpoint
+is neutral in Lemma~\ref{rowgraph}. Its phase is \(a-i\),
+excluding all return cuts and both walls. The only advance
+cuts of this phase are the two ends of the succession.
+Different runs use different interior endpoints, including
+across successions since their phases differ. Indeed within a
+succession two maximal runs are separated by at least one
+purely vertical child of positive width.
+Consequently the neutral cuts already allow us to add all
+\(h-1+e_0\) children to the bound of Lemma~\ref{rowgraph}
+with its \(z\) term omitted. More precisely each mixed child
+uses one of the neutral cuts just identified, while a purely
+vertical child contributes directly.
+
+There is also a purely vertical child ending at \(P_1+1\).
+The vertical count drops there, and every horizontal row at
+\(P_1\) is early. Likewise a purely vertical child starts at
+\(P_h\), since every horizontal row there is late. Their phases
+are zero and \(s\), distinct from all phases just counted.
+The \(r\) return boxes are separate as well. This gives the
+displayed bound. When \(h\ge3\) the two possible coincidences
+involve different internal returns.
+\end{proof}
+
+\subsection*{Two bands}
+
+\begin{theorem}\label{sharp}
+If \(\beta=2\) and \(q=Q\), every split has at least
+\(8s=8h-8\) children.
+\end{theorem}
+\begin{proof}
+Here \(a=2s+1\) and \(h=s+1\). Reflect vertically to put
+the other vertical tile, called the \emph{side tile}, below
+the distinguished tile between the first and last advances.
+All \(s\) returns are lower, and \(z_i=i-1\). The side phase
+rises from \(i-1\) to \(i\) at \(R_i\). On ordinary columns
+write \(ga\) and \(b+ka\) for the bottoms of the side and
+distinguished tiles. Thus \(0\le g\le k\).
+At an intermediate advance the side tile continues through
+both cuts, so \(g\le s\) on its two ordinary neighbors since
+the smaller distinguished level is at most \(N-(d+1)=s\).
+
+\emph{A short interval at each external return.}
+Write \(g^-,g^+\) for the side levels on the neighbors of
+an external \(R_i\). The overlap of the two side tiles in
+height is at most one. Indeed the side tiles disappear in
+column \(R_i\), and any tile there reaches at least one
+neighbor. The overlap must therefore be vacant.
+Hence \(|g^+-g^-|\ge d\). At least one level is at least
+\(d\). Choose such a neighbor for each external return.
+
+A perfect child containing a side tile is called a
+\emph{side child}. If the left neighbor is chosen, a new
+side child must start at
+\[
+                        C_i=R_i-b+1 .
+\]
+To prove this for \(i>1\), the gap \(R_i-P_i\) is either
+\((2i-1)b\) or \((2i-1+a)b\) by Lemma~\ref{spacing}.
+In the shorter gap the side level starts at most \(s\).
+Call a cut ordinary if the columns on both sides are ordinary.
+A change of side level at an ordinary cut requires phase \(i-1\)
+and a horizontal edge, since the distinguished tile continues. The last such cut before \(R_i\) is \(C_i\), and the
+preceding one is \(R_i-ab\), outside the shorter gap.
+
+In the longer gap the preceding gap is minimal. The
+distinguished level is at least \(d\) just before \(P_i\),
+and drops to at most \(s\) just after it. Its first possible
+ordinary change is at \(P_i+(a-1)b+1\), as in
+Lemma~\ref{spacing}. Since
+\[
+        R_i-ab=P_i+(2i-1)b\le P_i+(a-2)b ,
+\]
+the side level is still at most \(s\) through \(R_i-ab\).
+In either gap it must change at \(C_i\) to reach
+\(g^-\ge d>s\). The change requires a new side child and
+an endpoint of a horizontal child at \(C_i\), because all
+other vertical tiles continue and the refilled grids in
+continuing children stay fixed. This horizontal endpoint
+is neutral, of phase \(i-1\).
+
+For \(i=1\), \(C_1=P_1+1\). There is no horizontal
+cut strictly between \(C_1\) and \(R_1=P_1+b\), so the side
+level at \(C_1\) is \(g^-\). A side child continuing there
+would have a vertical tile at height \(g^-a\) in column
+\(P_1\) as well. This position would persist from before
+\(P_1\), since the phase is zero. It has rank zero there
+by its bottom residue. The new distinguished tile starts
+above it at \(P_1\). At most \(s\) horizontal rows and \(a-1\)
+vacant cells can therefore lie below it in column \(P_1\),
+so \(g^-a\le sa+a-1<da\), a contradiction.
+Here the required start coincides with a cut in the table.
+
+The side child starting at \(C_i\) ends by \(R_i\), so it
+is purely vertical since its width is at most \(b-1\).
+If the right neighbor was chosen, horizontal reflection
+instead gives a compulsory side boundary at \(R_i+b\).
+The \(b-1\) ordinary columns from \(R_i+1\) up to this cut
+therefore contain a purely vertical side child. The boundary
+is neutral except when \(i=s\), in which case it is \(P_h\).
+
+\emph{Intervals between returns.}
+Associate an interval \([L_i,D_i)\) to each return by the
+following rule. The intervals on the last two lines include
+the purely vertical child just proved to exist.
+\[
+\begin{array}{lcc}
+\toprule
+   & L_i & D_i\\
+\midrule
+ \text{Internal}& U_i & V_i\\
+ \text{External, left neighbor chosen}& R_i-b+1 & R_i+1\\
+ \text{External, right neighbor chosen}& R_i & R_i+b\\
+\bottomrule
+\end{array}
+\]
+These intervals include the marked column itself. Neither a
+return box nor the compulsory boundary on the chosen side
+can be crossed by another side child. On the unchosen side,
+the absence of a side tile in column \(R_i\) supplies the
+boundary.
+For \(1\le i<s\) the side child crossing \(P_{i+1}\)
+is therefore contained horizontally in \([D_i,L_{i+1})\).
+It is perfect and has phase \(i\). If it is purely vertical,
+count it directly. If it is mixed with at least one endpoint
+strictly inside that interval, take one such endpoint.
+It is a neutral horizontal cut of phase \(i\), since the
+only table cuts in the open interval are the two advance
+cuts of higher phase. All these neutral cuts are distinct.
+They are also different from the higher phase cuts used in
+Proposition~\ref{repeats} and the boundary cuts forced at
+external returns.
+
+There remains the possibility of a mixed child filling
+the whole interval \([D_i,L_{i+1})\) horizontally.
+Its two endpoints then agree modulo \(b\). If both are zero,
+the table of intervals forces \(R_{i+1}\) to be external
+with its right neighbor chosen. If both are one, \(R_i\)
+is external with its left neighbor chosen. Assign the
+mixed child to that return. No external return can be
+assigned twice, since it has only one chosen neighbor.
+
+\emph{Adding the counts.}
+Write \(e=s-r\) for the number of external returns.
+The count in Proposition~\ref{repeats} included
+the \(r\) internal return boxes. We now also have one
+purely vertical child at each external return. Thus
+the total contribution from return intervals is \(s\).
+The \(s-1\) children crossing the intervening advances
+can all be included if we have one extra unit in the
+horizontal bound for every assigned return.
+
+In fact there is such a unit for every external return.
+The forced neutral cuts at \(R_i-b+1\) or \(R_i+b\) are
+distinct and so far unused. A first return having its left
+neighbor chosen or a last return having its right neighbor
+chosen does not provide a neutral cut, but then respectively
+\(\epsilon_L=0\) or \(\epsilon_R=0\). Thus the baseline
+\(4h-2-\epsilon_L-\epsilon_R=4s+2-\epsilon_L-\epsilon_R\)
+and these forced neutral cuts together allow \(4s+e\).
+This covers all assignments.
+
+Consequently we may add to the \(4s\) horizontal count
+the two end children and the \(2s-1\) distinguished children
+from Proposition~\ref{repeats}, the \(s\) children in the
+return intervals, and the \(s-1\) crossing side children.
+Their sum is \(8s\).
+\end{proof}
+
+\subsection*{When advance boxes are available}
+We next prove the \(4h\) bound for wider pallets. The only
+split we need to consider is the one at which the marks cease to
+belong to a single child. No child of this split contains two marks.
+A large advance box such as the one in Example~\ref{stretch} can
+now hide both rises at an advance. We look for another start before
+the following return.
+
+Use the count in Lemma~\ref{broad}, choosing one perfect start
+wherever that proof requires one. Call any other start
+\emph{additional}. For example, if a perfect start has already
+been chosen at the right edge of an imperfect child, a second
+perfect start there is additional.
+
+\begin{lemma}\label{more}
+The following starts are additional to the chosen ones.
+\begin{enumerate}
+\item If \(P_1\) is external, a second perfect start occurs before
+\(P_1\).
+\item For each internal \(P_i\) with \(i<h\), an additional
+perfect start occurs strictly between \(P_i\) and \(R_i\),
+at one modulo \(b\).
+\item For an internal \(R_i\), an additional perfect start occurs
+strictly between \(R_i\) and \(P_{i+1}\), at zero modulo \(b\),
+unless \(i=h-1\) and \(P_h\) is external.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+If the first advance is external and just one box starts at
+zero, it fills the height. Its width is divisible by \(ab\),
+so it must end strictly before \(P_1\). Another perfect child
+must start there, since no imperfect child can occur this early.
+
+Suppose that \(P_i\) is internal and \(i<h\).
+Its box ends at an ordinary cut \(r\) before \(R_i\).
+No imperfect box can start at \(r\), since it is one
+modulo \(b\) and above \(s\) modulo \(a\), by \eqref{residues}.
+If two children start, we are done. A sole starting child is
+a mixed perfect box. It must replace at least the departing
+counts \(1,d+1\). Its right edge \(e\) has the same two
+residues as \(r\).
+
+This mixed box must end strictly before \(R_i\).
+Otherwise its right edge could be neither \(R_i\) nor
+\(R_i+1\), by the two residues. It would thus span \(R_i+1\)
+with at least \(d+1\) horizontal tiles starting at one modulo
+\(b\). At least \(d\) other horizontal tiles start at \(R_i\),
+by the rise there, and all continue to \(R_i+1\).
+This exceeds \(N\) on that ordinary column. Therefore \(e\)
+is an ordinary cut before \(R_i\). Its residues again exclude
+an imperfect start, so a new perfect child must begin there.
+
+Next suppose \(R_i\) is internal, excluding the final pair
+when \(P_h\) is external. Its right edge \(r\) is an ordinary
+cut by Lemma~\ref{internal}. If just one child starts there,
+it is mixed, replacing at least the departing counts \(1,d\).
+Its right edge \(e\) is zero modulo \(b\) and lies in
+\(1,\ldots,s\) modulo \(a\). Its horizontal count prevents
+it from spanning \(P_{i+1}\).
+If this advance is external, its index is less than \(h\)
+and its residue above \(s\), so \(e<P_{i+1}\).
+If it is internal, the mixed box must end by the left edge
+of the advance box, since together they would require at least
+\(2d+1>N\) horizontal tiles. That left edge has phase above
+\(s\), so equality is impossible. Once again \(e\) is an
+ordinary cut where no imperfect child can start, forcing an
+additional perfect start.
+\end{proof}
+
+\begin{theorem}\label{all}
+For every \(t\ge0\), any split in which no child contains two
+marks has at least \(4h\) children.
+\end{theorem}
+\begin{proof}
+Assume there are at most \(4h-1\). Lemma~\ref{broad} counts at
+least \(4h-2\). Whether \(P_1\) is external or internal,
+Lemma~\ref{more} supplies at least one additional start.
+Thus there is exactly one such start, and the exception in
+Lemma~\ref{internal} must occur. These statements also hold
+for the reflected packing under \(x\mapsto W-1-x\) on columns.
+
+\emph{The first and last advances.}
+Reflecting the two alternatives for the exception, either
+an advance box at \(P_1\) starts at zero or a return box
+at \(R_1\) starts at \(P_1+1\) and \(P_1\) is external.
+In the latter case the first and third parts of Lemma~\ref{more}
+supply two additional starts unless \(h=2\) and \(P_2\) is
+external. In that remaining case there are no advance boxes,
+so Proposition~\ref{noadv} already gives \(4h\).
+Therefore the first advance box starts at zero. Reflection
+forces the last advance box to end at \(W\).
+
+The first advance accounts for our one additional start,
+strictly between \(P_1\) and \(R_1\), at one modulo \(b\).
+By the second and third parts of Lemma~\ref{more}, all marks
+other than \(P_1,P_h\) must be external.
+
+\emph{What can start before the first return?}
+Denote the sole perfect box starting at zero by \(\mathcal A\).
+Together with the first advance box it fills the height there.
+Its counts are \(\beta-1,h-1\), so its width is a multiple of
+\(ab\). It cannot span \(R_1\). All its vertical phases are
+zero, whereas one of the \(\beta-1\) vertical tiles at \(R_1\)
+is the distinguished tile of phase \(a-1\), which continues
+through the return. Nor can \(\mathcal A\) end earlier.
+Its right edge would be zero modulo \(b\), distinct from
+\(P_1\) modulo \(a\), and thus an ordinary cut. No start is
+available at such a cut before \(R_1\). It follows that
+\(\mathcal A\) ends at \(R_1\).
+
+Let \(p\) be the right edge of the first advance box.
+Exactly two perfect children must start at \(p\).
+Indeed a sole starting child would replace precisely the
+counts \(1,d+1\), since \(\mathcal A\) continues.
+The argument of Lemma~\ref{more} forces it to end strictly
+before \(R_1\). Its sole replacement would use the one
+additional start, again with counts \(1,d+1\) and the
+same pair of starting residues. That replacement would
+again have to end before \(R_1\), requiring a second additional
+start.
+
+Of the two boxes beginning at \(p\), let \(\mathcal B\) carry
+the one distinguished vertical tile. The other, \(\mathcal C\),
+is horizontal. Both reach the column preceding \(R_1\), since
+there are no further intervening starts. Neither can end at
+\(R_1\). For \(\mathcal B\) its vertical phase is \(a-1\)
+while \(R_1\) has phase zero, and for \(\mathcal C\) the
+horizontal phase is one. Thus the sole box \(\mathcal D\)
+starting at \(R_1\) replaces \(\mathcal A\) except for one
+vacant cell. Its counts are \(\beta-2,N-1\).
+
+If \(\beta\ge3\), then \(\mathcal D\) is mixed and \(h\ge3\).
+It cannot span \(P_2\) since \(N-1>h-1\), or end exactly there
+since \(P_2\) has phase \(a-2\) instead of zero. But \(P_2\)
+is external, and no start is available between \(R_1+1\) and
+\(P_2\) to replace \(\mathcal D\). Hence \(\beta=2\).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plate,x=1cm,y=.186cm]
+ \foreach \x/\name in {0/p,3.55/R_1,7.1/R_1+1,10.65/x-1}{
+    \begin{scope}[xshift=\x cm]
+       \fill[ink] (0,0) rectangle (2.32,26);
+       \child{0}{19}{2.32}{26}{\mathcal B}{marine}
+       \node[below=3pt] at (1.16,0) {\(\name\)};
+    \end{scope}
+ }
+ \child{0}{0}{2.32}{10}{\mathcal A}{pale}
+ \child{0}{10}{2.32}{19}{\mathcal C}{cream}
+ \child{3.55}{0}{5.87}{9}{\mathcal D}{cream}
+ \child{3.55}{10}{5.87}{19}{\mathcal C}{cream}
+ \foreach \x in {7.1,10.65}{
+   \begin{scope}[xshift=\x cm]
+      \child{0}{0}{2.32}{9}{\mathcal D}{cream}
+      \child{0}{9}{2.32}{19}{\mathcal E}{pale}
+   \end{scope}
+ }
+ \foreach \x in {2.57,6.12,9.67}{
+   \draw[rulearrow] (\x,13)--++(.71,0);
+ }
+\end{tikzpicture}
+\caption{The forced order of boxes if the split were one box
+too small. Heights are schematic. The dark cell is the vacancy
+at the first return. The new box \(\mathcal E\) takes that cell
+and the interval of \(\mathcal C\), leaving \(\mathcal B\) and
+\(\mathcal D\) on opposite sides. They stay separated up to
+the last column shown.}
+\label{fig:order}
+\end{figure}
+
+\emph{Two vertical tiles per ordinary column.}
+Now \(\mathcal D\) is horizontal. At \(R_1+1\) the horizontal
+count falls by \(d\). The box \(\mathcal B\) continues since
+its phase differs from the cut phase, and \(\mathcal D\)
+has just started. Thus \(\mathcal C\) ends. A single new
+perfect box \(\mathcal E\) starts, carrying one vertical tile.
+It must occupy precisely the interval of \(\mathcal C\)
+together with the vacant cell at \(R_1\).
+Before the return, \(\mathcal B,\mathcal C\) split the interval
+of the first advance box on one side of \(\mathcal A\).
+For the new interval to be connected, \(\mathcal C\) must
+have been next to \(\mathcal A\), as in Figure~\ref{fig:order}.
+This leaves \(\mathcal B,\mathcal D\) on opposite sides of
+\(\mathcal E\).
+
+Let \(x=P_2\) if \(h>2\). If \(h=2\), let \(x\) be the left
+edge of the final advance box. There is no available start
+strictly between \(R_1+1\) and \(x\), so the three boxes
+in the last column of Figure~\ref{fig:order} persist through
+\(x-1\). The box \(\mathcal E\) cannot end at \(x\).
+Its vertical phase is one, whereas \(x\) has phase \(a-2>s\)
+for \(h>2\) and phase \(a-1=2\) for \(h=2\).
+
+If \(h=2\), the final advance box starts at \(x\).
+Its \(d+1\) horizontal tiles exclude \(\mathcal D\), and
+its vertical tile together with the one in \(\mathcal E\)
+excludes \(\mathcal B\). No other child can start at \(x\).
+The new box would have to occupy both sides of \(\mathcal E\).
+
+If \(h>2\), then \(\mathcal D\) ends at \(P_2\) because its
+horizontal count is too large there. The box \(\mathcal B\)
+continues since its phase is \(a-1\). Thus the new distinguished
+vertical tile starts on the former side of \(\mathcal D\).
+The vertical tile of phase one in \(\mathcal E\) continues
+through both cuts of this intermediate advance. The distinguished
+rank would change across the advance, contrary to the rank
+argument in Lemma~\ref{spacing}. Both cases are impossible.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}, part~2]
+Descend in the hierarchy as long as some child contains two
+marks. By Theorem~\ref{two} such a child is unique, contains
+all marks and is itself a member of \eqref{model} at its own
+area count. A finite hierarchy ending in single tiles must
+reach a split of the kind in Theorem~\ref{all}. That split
+has at least \(4h\) children.
+\end{proof}
+
+\section{A sharp split with two vertical bands}\label{construction}
+
+We now attain the lower bound \(8s\) of Theorem~\ref{sharp}
+for \(\beta=2\). At each intermediate advance we put the extra
+period after the advance. This lets us raise the distinguished
+tile by a single exchange, then group it with all the late rows
+above it in a mixed child. The mixed child reaches the next
+advance and ends one column later.
+
+Here \(a=2s+1,\ h=s+1\), and \(H=3b+(s+1)a-1\).
+For \(1\le i\le s+1\) put
+\[
+             X_i=\bigl(i(a-1)+a\max(0,i-2)\bigr)b .
+\]
+For \(1\le i\le s\) set
+\begin{equation}\label{locations}
+ \begin{aligned}
+ Y_i&=X_i+(2i-1+a\ind{i>1})b,&
+ M_i&=Y_i-b+1,& Z_i&=Y_i+b,\\
+ T_i&=X_i+(a-1)b\ind{i>1}+1,&
+ \lambda_i&=(s-i)a,& Z_0&=0 .
+ \end{aligned}
+\end{equation}
+The advances will be at \(X_1,\ldots,X_{s+1}\), the returns
+at \(Y_1,\ldots,Y_s\). In particular \(Z_s=X_{s+1}\).
+We measure vertical positions in stage \(i\) from \(\lambda_i\),
+which drops by \(a\) from one stage to the next.
+
+\subsection*{The boxes}
+In the following table, positions without subscripts have index
+\(i\). Each row gives a child with the indicated horizontal
+interval, bottom measured from \(\lambda_i\), and height.
+Use the rows for \(1\le i\le s\), with the exceptions below.
+\begin{equation}\label{list}
+\begin{array}{cclll}
+\toprule
+ \text{Box}&\text{Horizontal interval}&\text{Bottom}&\text{Height}&
+ \text{Filling}\\
+\midrule
+ A_i &[0,Z)                 &0        &a          &\text{horizontal}\\
+ B_i &[Z_{i-1},M)           &a        &b          &\text{vertical}\\
+ C_i &[T,M)                 &a+b      &b-1        &\text{horizontal}\\
+ D_i &[X,T)                 &a+b      &b          &\text{vertical}\\
+ E_i &[M,Z)                 &a        &2b-1       &\text{return}\\
+ F_i &[X+1,T)               &a+2b     &(d+i)a     &\text{horizontal}\\
+ G_i &[T,X_{i+1}+1)         &2b+a-1   &b+ia       &\text{mixed}\\
+ J_i &[Z,X_{i+1})           &b        &b+a-1      &\text{horizontal}\\
+\bottomrule
+\end{array}
+\end{equation}
+Use the four-grid square of Corollary~\ref{refill} for \(E_i\).
+In \(G_i\) use a vertical grid of height \(b\) below \(i\)
+horizontal rows. Omit \(J_s\). For \(i=1\), double the height
+of \(B_1\), omit \(C_1,G_1\) and replace \(D_1,F_1\) by
+\[
+\begin{array}{cclll}
+ D_1 &[X_1,X_2+1)           &2b+2a-1   &b          &\text{vertical}\\
+ F_1 &[X_1+1,X_2+1)         &2b+a-1    &a          &\text{horizontal}.
+\end{array}
+\]
+Finally put \(V=X_{s+1}\) and add three grids whose bottoms
+are now absolute.
+\begin{equation}\label{edges}
+\begin{array}{cclll}
+\toprule
+ \text{Box}&\text{Horizontal interval}&\text{Bottom}&\text{Height}&
+ \text{Filling}\\
+\midrule
+ C_* &[0,X_1)   &sa+2b &b+a-1       &\text{horizontal}\\
+ G_* &[V,W)     &0     &2b          &\text{vertical}\\
+ H_* &[V+1,W)   &2b    &(d+s+1)a    &\text{horizontal}\\
+\bottomrule
+\end{array}
+\end{equation}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plate,x=.96cm,y=.058cm]
+ \fill[ink] (0,0) rectangle (13.5,107);
+ \child{0}{0}{11.1}{7}{A_i}{cream}
+ \child{0}{7}{8.25}{36}{B_i}{marine}
+ \child{0}{36}{5.7}{65}{D_i}{marine}
+ \child{1.6}{65}{5.7}{107}{F_i}{cream}
+ \child{5.7}{36}{8.25}{64}{C_i}{cream}
+ \child{8.25}{7}{11.1}{64}{E_i}{mist}
+ \child{5.7}{64}{13.5}{107}{G_i}{pale}
+ \draw[guide,ink] (5.7,93)--(13.5,93);
+ \child{11.1}{0}{13.5}{29}{B_{i+1}}{marine}
+ \child{11.1}{29}{13.5}{64}{J_i}{cream}
+ \child{0}{71}{1.6}{78}{F_{i-1}}{cream}
+ \child{0}{78}{1.6}{107}{D_{i-1}}{marine}
+ \foreach \x/\name in {0/X_i,1.6/X_i+1,5.7/T_i,8.25/M_i,11.1/Z_i,13.5/X_{i+1}}{
+    \draw[ink] (\x,107)--(\x,108.4);
+    \node[tick,anchor=south] at (\x,109.2) {\(\name\)};
+ }
+ \foreach \y in {0,7,36,65,71,78,107}
+   \node[tick,anchor=east] at (-.1,\y) {\y};
+ \foreach \y in {0,29,64,93,107}
+   \node[tick,anchor=west] at (13.6,\y) {\y};
+\end{tikzpicture}
+\caption{Stage \(i=2\) for \(s=3,d=4\), so \(a=7,b=29\).
+Heights are exact relative to the local origin. Horizontal
+distances are schematic, with the first unit column enlarged.
+The incoming \(F_1,D_1\) reach that column, leaving the dark
+gap of height six. The dashed line divides the two grids
+in \(G_i\). Only the portions between \(X_i\) and \(X_{i+1}\)
+are shown.}
+\label{fig:stage}
+\end{figure}
+
+\begin{proposition}\label{upper}
+The lists \eqref{list}--\eqref{edges} give an \(n\)-tile packing
+in \(8s\) boxes, using \(12s-1\) homogeneous grids.
+\end{proposition}
+\begin{proof}
+\emph{Divisibilities.}
+The cuts satisfy
+\[
+ X_i+1\le T_i\le M_i<Z_i\le X_{i+1}.
+\]
+The first two inequalities are equalities only at \(i=1\).
+For \(i>1\), \(M_i-T_i=(2i-1)b\), and for every \(i\)
+we have \(X_{i+1}-Z_i=(a-1-2i)b\).
+Every horizontal grid has width divisible by \(b\) and height
+divisible by \(a\), using \(b-1=da\). The mixed box has width
+\(ab\) since \(X_{i+1}-X_i=(2a-1)b\) for \(i>1\).
+The widths of \(B_1\) and all \(D_i\) are \((a-1)b+1\).
+For \(i>1\), \(B_i\) has width \((2a-1)b+1\).
+The width of \(G_*\) is \((a-1)b+1+tab\).
+All these widths are divisible by \(a\).
+
+\emph{Before the first advance.}
+Below height \(sa\) the rows \(A_j\) fill the board.
+Above these are the doubled \(B_1\) and \(C_*\).
+
+\emph{A stage.}
+On \(X_i\le x<X_{i+1}\) the rows \(A_j\) with \(j>i\)
+fill the region below \(\lambda_i\). The remaining height is
+\(H-\lambda_i=3b+(i+1)a-1\).
+Write \(K_i\) for the stack formed by \(G_i\) when \(i>1\),
+and by \(F_1,D_1\) in that order when \(i=1\). In either
+case \(K_i\) fills from local height \(2b+a-1\) to the top
+and runs from \(T_i\) through column \(X_{i+1}\). For \(i=1\)
+the top part \(D_1\) also includes \(X_1\).
+
+At \(X_1\) we have \(A_1\), the doubled \(B_1\), a gap of
+height \(a-1\), and \(D_1\). At \(X_i\) for \(i>1\) we have
+\(A_i,B_i,D_i\), ending at height \(a+2b\). The preceding
+stack \(K_{i-1}\) starts at local height \(2b+2a-1\).
+This again leaves a gap of height \(a-1\).
+
+The remaining vertical stacks, from bottom to top, are
+\[
+\begin{array}{ll}
+\toprule
+ \text{Columns}&\text{Boxes above the local origin}\\
+\midrule
+ {}[X_i+1,T_i)& A_i,\ B_i,\ D_i,\ F_i\\
+ {}[T_i,M_i)& A_i,\ B_i,\ C_i,\ K_i\\
+ {}[M_i,Z_i)& A_i,\ E_i,\ K_i\\
+ {}[Z_i,X_{i+1})& B_{i+1},\ J_i,\ K_i\\
+\bottomrule
+\end{array}
+\]
+The first two lines are empty for \(i=1\), the last for \(i=s\).
+The entries abut by the displayed heights. In particular
+\(B_{i+1}\) starts at local height zero. The square \(E_i\)
+contains a single vacancy in column \(Y_i\).
+
+\emph{After the stages.}
+At \(V\), the bottom two bands are \(G_*\). The stack \(K_s\)
+begins at height \(2b+a-1\), leaving a gap of height \(a-1\).
+Beyond \(V\), \(G_*,H_*\) fill the pallet.
+
+The total loss is \(h(a-1)+(h-1)=ha-1\). Omitting \(C_1,G_1,J_s\)
+from eight rows per stage and adding the three outside boxes
+gives \(8s\) children. Splitting the \(s\) squares into four
+grids and the \(s-1\) mixed children into two yields \(12s-1\)
+grids.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}, part~3]
+Theorem~\ref{sharp} and Proposition~\ref{upper} give the exact
+minimum at the first width. To verify the description for any
+\(t\ge0\), compute the dimensions and count from \(s,d,t\)
+by \eqref{model} and \eqref{loss}, and compare with the input.
+We explain how to index all the children and their contents.
+
+Keep the three outside boxes and the first and last stages
+separate, counting the stage just once for \(s=1\).
+For the interior stages \(2\le i\le s-1\), make a list of
+eight boxes per index \(i\). Include the six boxes
+\(A_i,B_i,C_i,D_i,E_i,J_i\) together with \(F_j,G_j\)
+for \(j=s+1-i\). This simply reverses the order of the pairs
+\(F_j,G_j\) in the interior. Each such list has twelve grids.
+
+These lists all have the same tile count. As \(i\) increases
+by one, the changes in the tile counts of \(A_i,C_i,J_i\)
+are \(2a+1,2d,-2(d+1)\). The other three boxes with index
+\(i\) have constant counts. The changes for \(F_j,G_j\)
+as \(j\) decreases by one are \(-(a-1),-a\).
+The five differences sum to zero. Thus division selects the
+appropriate list, whether indexing boxes, grids or tiles.
+Inside one list a bounded number of comparisons locates a
+grid, and division and remainder give its row and column.
+All these operations use integers with \(O(L)\) bits.
+\end{proof}
+
+\begin{example}\label{twoexamples}
+For \(s=1\), the five occupied boxes in the stage are
+\(A_1,B_1,D_1,E_1,F_1\). Together with \(C_*,G_*,H_*\)
+they are the boxes of Figure~\ref{fig:opening}, labelled
+by omitting the subscripts. For \(s=2\) the exact minimum
+at \(t=0\) is sixteen. Here \(a=5,\ b=5d+1,\ d\ge3\),
+\(W=21b+1,\ H=3b+14\) and \(n=63d+72\). The first such
+pallet has dimensions \(337\times62\) and holds \(261\) tiles.
+\end{example}
+
+\subsection*{Many minimum splits of one packing}
+
+We can change which return vacancies lie inside children
+without moving the tiles.
+
+\begin{corollary}\label{expose}
+At \(\beta=2,\ q=Q\) there is one packing with at least
+\(2^{s-1}\) distinct splits of size \(8s\). If all vacancies
+are required to lie outside the children, the minimum over
+all optimum packings and their splits is \(8s+2\).
+\end{corollary}
+\begin{proof}
+For the second lower bound use the choices of left or right
+neighbors in Theorem~\ref{sharp}. Suppose all \(s\) returns
+are external. Write \(m\) for the number of changes of choice
+between successive returns. Now \(\epsilon_L=\epsilon_R=0\).
+Before assigning crossing
+children, the horizontal count exceeds \(4s\) by at least
+\[
+  2+s-\ind{\text{first left}}-\ind{\text{last right}}
+  =s+\ind{\text{first right}}+\ind{\text{last left}}.
+\]
+Indeed we have two from the bound in
+Lemma~\ref{rowgraph} and one from each compulsory neutral cut. A crossing child needing assignment
+requires two equal successive choices by the interval table.
+At most \(s-1-m\) assignments are possible. Thus there are
+at least \(1+m+\ind{\text{first right}}+\ind{\text{last left}}\)
+units left over, which is at least two.
+
+For both constructions start from Proposition~\ref{upper}.
+Choose any subset of \(\{2,\ldots,s\}\). For each chosen \(j\),
+in descending order, split \(E_j\) into its four grids.
+Cut \(A_j\) at \(Z_{j-1}\) and \(Y_j\), using its full
+current height. Its top and its horizontal span remain
+as in \eqref{list}, but its bottom may have moved down
+through earlier steps. Make the following five children.
+\begin{enumerate}
+ \item Join the prefix of \(A_j\) to \(A_{j-1}\), keeping
+       the name \(A_{j-1}\).
+ \item Join the middle piece to \(B_j\) and the lower left
+       grid of \(E_j\), giving a mixed box of width \(2ab\).
+ \item Join the suffix to the lower right grid of \(E_j\).
+ \item Join \(C_j\) to the upper left grid of \(E_j\).
+ \item Keep the upper right grid of \(E_j\).
+\end{enumerate}
+The widths of the three pieces are multiples of \(b\).
+The two vertical grids in the second step abut at \(M_j\),
+since \(M_j=Y_j-b+1\). The horizontal grids in the fourth
+step meet at the same cut. The three pieces meet their
+neighbors along the entire common side by \eqref{list}.
+Thus five children replace five without moving any tiles.
+Exactly the chosen returns are now external. This proves
+the first assertion.
+
+Finally use all indices \(2,\ldots,s\). Now \(A_1\) fills
+\([0,Z_1)\) from height zero to \(sa\). Split \(A_1\)
+at \(Y_1=ab\), \(B_1\) into its two rows, and \(E_1\)
+into its four grids. Join the prefix of \(A_1\), the lower
+row of \(B_1\) and the lower left grid of \(E_1\).
+Join the suffix of \(A_1\) to the lower right grid.
+Leave the other three grids separate. Again the cuts are
+tile edges and the unions are rectangular, now replacing
+three children by five. This exposes the last vacancy and
+gives \(8s+2\).
+\end{proof}
+
+\section{Permutations and changes of dimensions}\label{perms}
+
+\subsection*{Two orders for the tiles}
+A sequence pair lists the tiles in two orders
+\cite{Murata}. Read them in the first order, and write
+\(\pi_i\) for the position in the second order of the tile
+read at step \(i\). Let its width and height be \(w_i,h_i\).
+Use the convention that an earlier tile precedes a later tile
+horizontally when their values increase, and vertically when
+their values decrease. The two tests are
+\begin{equation}\label{lis}
+ \begin{aligned}
+ \sum_{i\in I} w_i&\le W &&\text{for each increasing subsequence }I,\\
+ \sum_{i\in J} h_i&\le H &&\text{for each decreasing subsequence }J .
+ \end{aligned}
+\end{equation}
+Here increasing and decreasing refer to the values of \(\pi\),
+with indices taken in increasing order.
+
+Given such a permutation, let \(x_i\) be the largest total width of
+an increasing subsequence extendible by \(i\), and \(y_i\) the
+largest total height of a decreasing subsequence extendible by
+\(i\). The empty subsequence has weight zero. These are lower
+left coordinates for a packing. For \(i<j\) one has either
+\(x_j\ge x_i+w_i\) or \(y_j\ge y_i+h_i\), and \eqref{lis} gives
+the wall bounds. Conversely the gridding theorem of Murata,
+Fujiyoshi, Nakatake and Kajitani \cite[Theorem~1]{Murata} gives
+two orders respecting horizontal or vertical separation for
+every pair in an actual packing. Hence \eqref{lis} holds.
+These statements apply to boxes of arbitrary rectangular sizes.
+If strict gaps are required in the gridding step, multiply all
+lower left coordinates by \(1+\epsilon\), keeping the rectangle
+sizes fixed and enlarging the walls temporarily. For small
+enough \(\epsilon>0\), all original separations are strict and
+every pair of intervals with positive overlap still overlaps.
+Thus the selected separations hold weakly in the original packing.
+
+An \emph{interval} of a permutation is a consecutive set of
+positions whose values are also consecutive. An \emph{inflation}
+replaces each entry of a smaller permutation by a nonempty
+interval, ordering the value ranges as in the smaller permutation.
+The smaller permutation is the quotient. It is \emph{simple} if
+its only nonempty intervals are singletons and the full set
+\cite{AA}.
+
+\begin{proposition}\label{equiv}
+For any collection of at least two rectangles with fixed
+orientations that fits the board, the minimum number of boxes
+in a split equals the minimum number of intervals in a partition
+with at least two parts of a permutation satisfying \eqref{lis}.
+The two sides minimize over all packings and all permitted
+permutations respectively. The same correspondence holds for
+a prescribed tree of splits and substitutions.
+\end{proposition}
+\begin{proof}
+For two disjoint intervals in a partition, every pair of entries
+across them has the same comparison. Thus in the packing at
+\((x_i,y_i)\) all tiles of the first interval are to the left
+of all tiles of the second, or all are below them.
+Their bounding boxes have disjoint interiors. Taking these
+bounding boxes at every level preserves nesting.
+
+Conversely take a split and use the two orders of its boxes.
+Within each box use two orders of its tiles. Inflate the box
+permutation by the internal permutations. Any increasing
+subsequence visits an increasing subsequence of boxes.
+Its total width within a visited box is at most the width of
+the box, so its total width is at most \(W\).
+The height argument uses decreasing subsequences.
+Iterating from the leaves proves the tree statement.
+\end{proof}
+
+\begin{corollary}\label{simple}
+For \(q=Q\), in every feasible oriented permutation of \(n\)
+tiles, each partition into at least two intervals has at least
+\(4h\) parts. The permutation is an inflation of a simple
+permutation of size at least \(4h\). For \(\beta=2\)
+both bounds improve to \(8s\), and this value is attainable.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{main} and Proposition~\ref{equiv}.
+Among partitions with at least two parts choose one minimizing their number.
+Any nonsingleton proper interval of its quotient would allow
+several parts to be merged, contradicting minimality.
+For \(\beta=2\) the partition from the construction has
+the minimum number of parts, so its quotient is simple.
+\end{proof}
+
+In particular, consider substitution trees with one tile at
+each leaf and an explicit list of children at every internal
+node. On the inputs \eqref{scale} the root list alone has
+exponential length in \(L\), even if identical subtrees
+are stored only once.
+
+\begin{figure}[ht]
+\centering
+\begin{minipage}{.48\linewidth}
+\centering
+\begin{tikzpicture}[plate,x=.68cm,y=.615cm]
+ \foreach \i in {1,...,8}{
+   \draw[faint] (\i,.7)--(\i,8.3) (.7,\i)--(8.3,\i);
+   \node[tick,anchor=east] at (.52,\i) {\i};
+   \node[tick,anchor=north] at (\i,.52) {\i};
+ }
+ \draw[teal,line width=1.5pt] (2,3)--(4,5)--(5,8);
+ \draw[amber,line width=1.4pt,dash pattern=on 3pt off 2pt]
+      (1,6)--(4,5)--(6,4)--(7,2);
+ \foreach \x/\y/\name in {1/6/A,2/3/B,3/1/C,4/5/E,
+                         5/8/G,6/4/F,7/2/D,8/7/H}
+   \node[point,minimum size=5.3mm,fill=white] at (\x,\y) {\(\name\)};
+ \node[tick] at (4.5,-.33) {First order};
+ \node[tick,rotate=90] at (-.39,4.5) {Second order};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{.5\linewidth}
+\centering
+\small
+\(\begin{array}{crrrr}
+\toprule
+ \text{Box} & w_i & h_i & x_i & y_i\\
+\midrule
+ A&28&3 &0 &0\\
+ B&15&14&0 &3\\
+ C&14&9 &0 &17\\
+ E&13&13&15&3\\
+ G&15&14&28&0\\
+ F&14&3 &15&16\\
+ D&15&7 &14&19\\
+ H&14&12&29&14\\
+\bottomrule
+\end{array}\)
+\end{minipage}
+\caption{The eight boxes of Figure~\ref{fig:opening} in the orders
+\(ABCEGFDH\) and \(CDBFEAHG\). The solid path \(B,E,G\)
+uses width \(15+13+15=43\). The dashed path \(A,E,F,D\)
+uses height \(3+13+3+7=26\). The two predecessor maxima
+recover the lower left corners on the right.}
+\label{fig:permutation}
+\end{figure}
+
+\subsection*{Equal line capacities}
+For wall length \(Z\) and tile sides \(a,b\) put
+\[
+          \mathcal F(Z;a,b)=
+          \{(i,j)\in\N^2:ia+jb\le Z\}.
+\]
+Equivalence by feasible partitions is classical in pallet
+loading \cite{Minimum,MD}. Suppose two instances have the same
+set \(\mathcal F\) on the width axis and likewise on the height
+axis, using the corresponding tile sides in each instance.
+Orient the tiles consistently. Each comparison in \eqref{lis}
+asks for membership of one pair in one of these sets.
+Thus the very same permutations work in the two instances.
+Proposition~\ref{equiv} transfers every tree of rectangular
+splits. In particular the minimum number of boxes in the first
+split agrees.
+
+For instance, \(43\times26\) with \(3\times7\) tiles and
+\(100\times61\) with \(7\times16\) tiles are equivalent
+\cite[Example~6.1]{Width}. For increasing \(j\) from zero,
+the lists of maximum \(i\) are
+\[
+          (14,12,9,7,5,2,0)\qquad\text{and}\qquad(8,6,4,1)
+\]
+on the two axes in either instance. Both optima are \(53\)
+and both require at least eight boxes, with equality attainable.
+The second area bound is \(54\). The split bound transfers at
+the common optimum.
+In fact the second height can be reduced to \(60\) without
+changing either list. A translation up by half a unit in the
+\(100\times61\) pallet then shows why the integrality assertion
+in Proposition~\ref{real} is specific to the exact dimensions
+\eqref{model}. Neither the bit length nor the divisibilities
+used in a signed gap below need be preserved.
+
+\section{Allowing a chain with arbitrary gap fillings}\label{chains}
+
+One way to describe many boxes at once is to specify a sequence
+of moves and repeat individual moves. We examine the precise
+chain rule of \cite[Section~2]{Chains}. In this section only,
+it is important that the grid endpoints in the rule are integral.
+
+\subsection*{The rule}
+Use a local board of width \(W\) and height \(H\). Choose
+\((u,v)=(a,b)\) or \((b,a)\). The central grids have tile size
+\(v\times u\), the side grids \(u\times v\).
+For \(\ell\ge0\) choose four nondecreasing lists of integer coordinates
+\[
+        p_0,\ldots,p_\ell,\quad q_0,\ldots,q_\ell,\quad
+        z_0,\ldots,z_\ell,\quad w_1,\ldots,w_{\ell+1}
+\]
+inside the board, with \(p_0=z_0=0,\ q_\ell=W,\ w_{\ell+1}=H\).
+The letters \(q_i,z_i\) here are local to the chain.
+For \(0\le i\le\ell\) require
+\[
+ \begin{gathered}
+  p_i\le q_i,\qquad z_i\le w_{i+1},\\
+  u\mid p_i,\ W-q_i,\ w_{i+1}-z_i,\qquad
+  v\mid z_i,\ H-w_{i+1},\ q_i-p_i .
+ \end{gathered}
+\]
+Each divisibility applies to the three expressions following it.
+For \(1\le i\le\ell\) require
+\[
+ X_iY_i\ge0,\qquad X_i=p_i-q_{i-1},\qquad Y_i=w_i-z_i .
+\]
+The grids and gaps are the following rectangles, with zero
+extents discarded.
+\[
+\begin{array}{lll}
+\toprule
+    &\text{Horizontal endpoints}&\text{Vertical endpoints}\\
+\midrule
+ \text{Central grid }(0\le i\le\ell)&p_i,\ q_i&z_i,\ w_{i+1}\\
+ \text{Upper side grid }(1\le i\le\ell)&p_{i-1},\ p_i&w_i,\ H\\
+ \text{Lower side grid }(1\le i\le\ell)&q_{i-1},\ q_i&0,\ z_i\\
+ \text{Gap }(1\le i\le\ell)&p_i,\ q_{i-1}&w_i,\ z_i\\
+\bottomrule
+\end{array}
+\]
+In a gap take the smaller endpoint first on each axis.
+These regions partition the board \cite[Section~2]{Chains}.
+Each gap may be empty or, if smaller than the board, contain
+an arbitrary packing. In particular a bound on the number of
+moves or a rule for describing their contents plays no role here.
+
+\begin{theorem}\label{chain}
+For every \(t\ge0\) in \eqref{model}, no such chain attains \(n\).
+\end{theorem}
+\begin{proof}
+If a chain attains \(n\), floor any real translates in its gaps.
+Every vacancy then lies in a gap. The representation
+\(H=Na+\beta b\) is unique among nonnegative combinations,
+since \(N<b\), \(\beta<a\) and the sides are coprime.
+For each central grid the three lengths
+\(z_i,w_{i+1}-z_i,H-w_{i+1}\) give such a representation.
+
+\emph{Horizontal central grids.}
+Here \(u=a,v=b\). Every central height is \(Na\). Thus
+\[
+ Y_i=Na-\gamma_i b,\qquad
+ \gamma_i=(z_i-z_{i-1})/b\in\N,\qquad
+ \sum_i\gamma_i=\beta,\qquad
+ X_i\equiv-W\equiv-s\pmod a.
+\]
+Every gap has height less than \(H\), so Theorem~\ref{two}
+excludes a gap with tiles and two marks. A gap with tiles and an
+advance would have to be an advance box of Lemma~\ref{one}.
+Positive \(Y_i\) is smaller than \(2b\), too short. For negative
+\(Y_i\) the width of a nondegenerate gap is \(-X_i\equiv s\pmod a\),
+while the width of an advance box is minus one modulo \(a\).
+We have \(0<s<a-1\).
+
+Hence each advance needs an empty gap. Since the marked columns
+are isolated, such a gap has width one and height at most \(a-1\).
+But a positive \(Y_i\) is at least \(Na-b=ha-1>a-1\).
+A negative \(Y_i\) requires \(\gamma_i\ge2\).
+At most \(\fl{\beta/2}<h\) gaps qualify, too few for the
+\(h\) advances.
+
+\emph{Vertical central grids.}
+Here \(u=b,v=a\). The central heights are \(\beta b\) and the
+successive increments of \(z_i\) sum to \(Na\). Thus
+\[
+ 0<\beta b-Na\le Y_i\le\beta b<H,\qquad X_i\equiv-1\pmod b .
+\]
+Again a gap with tiles cannot contain two marks. Both an empty
+gap covering an advance and an advance box would require width
+one modulo \(b\). The sign condition forces the width to be
+\(X_i\), excluding both possibilities.
+\end{proof}
+
+The case of short side three belongs to the chain separation
+of \cite[Section~9]{Chains}. Theorem~\ref{chain} allows both
+tile sides to grow. Reflection preserves the argument by
+reflecting the packing back. Transposition exchanges the side
+orders, as in the partition lemma of \cite[Section~2]{Chains}.
+
+\begin{corollary}\label{mixed}
+Suppose a hierarchy may stop at any node with a chain as above,
+including arbitrary packings in its proper gaps. Allow at most
+\(k\ge2\) nonempty children at each ordinary split.
+For \(k<4h\) the maximum in this class is exactly \(n-1\)
+at every \(t\ge0\). For \(\beta=2,\ t=0\) the same holds
+whenever \(k<8s\).
+\end{corollary}
+\begin{proof}
+Floor all edges globally. A translated chain retains all its
+local integer distances, so remains a chain. Use the descent in the proof of Theorem~\ref{main}, part~2. Every box reached
+while following all the marks is again a member of the family
+attaining its area count, so none can terminate by the chain rule.
+For \(\beta=2,\ t=0\) the first split itself needs \(8s\)
+children by Theorem~\ref{sharp}.
+
+For the lower bound use \(N\) horizontal rows of \(q\) tiles
+and \(\beta\) vertical bands of \(m\) tiles, one group above
+the other. This gives \(qN+\beta m=n-1\) by \eqref{loss}.
+Both grids split repeatedly into two boxes.
+\end{proof}
+
+At \(t>0\) the large split really may occur below the root.
+One cut separates the first attaining board from a strip of
+width \(tab\). The latter is tiled exactly in two grids by
+using the representation \(H=Na+\beta b\).
+
+\section{The largest split after adding a period}\label{wider}
+
+In this section \(\beta=2\), \(a=2s+1\), \(h=s+1\), and
+\(t\ge0\). We continue to use the notation of \eqref{model}.
+Call a split \emph{separating} if each child contains at most
+one mark. By Theorem~\ref{two}, every split at \(t=0\)
+is separating, and every hierarchy must reach a separating
+split at some width \(Qb+1+t'ab\), where \(0\le t'\le t\).
+
+\begin{theorem}\label{wide-sharp}
+The minimum size of a separating split over optimum packings
+equals the smallest possible maximum number of children at
+any split in a hierarchy of an optimum. Both values are
+\[
+ k_*(s,t)=\begin{cases}
+    8s   & t=0\text{ or }s=1,\\
+    8s-2 & t\ge1\text{ and }s\ge2 .
+ \end{cases}
+\]
+The same answer holds for hierarchies allowing a terminal
+chain with arbitrary gap fillings as in Section~\ref{chains}.
+\end{theorem}
+
+For example, the \(337\times62\) pallet in Example~\ref{twoexamples}
+needs a first split of size at least sixteen. Adding one period
+gives a \(417\times62\) pallet holding \(323\) tiles. It admits
+a first split of size two, but the smallest possible maximum
+over a hierarchy is fourteen.
+
+We first prove the lower bound for a separating split.
+Use the refills of Section~\ref{boxes}, including the four-grid
+filling of every internal advance. Reflect vertically if needed
+to put the side tile below the distinguished tile. All returns
+are lower, with \(z_i=i-1\). An ordinary cut has two ordinary
+neighboring columns.
+
+\subsection*{Two graphs with shifted advance cuts}
+
+In the notation of Lemma~\ref{rowgraph} keep \(U_i,V_i\)
+at every return. For an external advance set
+\[
+              \alpha_i=P_i,\qquad \omega_i=P_i+1 .
+\]
+For an internal advance let \([\alpha_i,\omega_i)\) be its child's span.
+In the table of that lemma replace \(P_i,P_i+1\) by \(\alpha_i,\omega_i\).
+Indeed in the advance child the \(d+1\) early horizontal rows
+run from \(\alpha_i\) to \(P_i\), and the \(d+1\) late rows from
+\(P_i+1\) to \(\omega_i\). Removing the advance child from the
+horizontal counts shifts the entries as stated.
+
+There can still be at most two coincidences. At the left end
+either \(\alpha_1=0\) or \(U_1=\omega_1=P_1+1\) can occur. At the right
+end the possibilities are \(\omega_h=W\) and \(V_s=\alpha_h=P_h\).
+To see this, an advance box and a return box cannot overlap
+horizontally. Their ordinary counts sum to \(2d+1>N\),
+and neither can reach the other's mark. They cannot abut
+either. The right edge of any nonfinal advance box and the
+left edge of any noninitial advance box have phases above
+\(s\), while the edges of return boxes have phases at most
+\(s\). This also excludes any other coincidences at advances
+by \eqref{residues}. Each coincidence leaves a nonzero entry,
+including at a wall since \(N-(d+1)=s>0\).
+
+The connectivity proof of Lemma~\ref{rowgraph} applies
+unchanged. With \(c\) coincidences and \(z\) neutral cuts,
+the number of perfect children containing horizontal rows is
+at least
+\[
+                     4s+(2-c)+z .
+\]
+We will allocate distinct neutral cuts or unused units of
+\(2-c\) to account for vertical tiles in mixed children.
+
+\subsection*{The side tiles and the return boxes}
+
+We prove that the two graphs, the return boxes and the purely
+vertical side children together supply at least \(4s+2s-1\)
+children, without using any neutral cuts of phase above \(s\).
+The short interval used in Theorem~\ref{sharp} may now be
+longer. We will use the residues of its endpoints.
+
+Consider an external return \(R_i\). As in the proof of
+Theorem~\ref{sharp}, the two neighboring side levels \(g^-,g^+\)
+differ by at least \(d\). Choose a neighbor with level at least
+\(d\). If it is the left neighbor we claim that some cut \(x_i\)
+satisfies
+\begin{equation}\label{wide-left}
+ P_i+1\le x_i<R_i,\qquad x_i\equiv1\pmod b,
+ \qquad x_i\equiv i-1\pmod a ,
+\end{equation}
+and is a side child boundary and a horizontal graph endpoint.
+
+There are \(s-i+1\) early rows at \(R_i-1\), by \eqref{edge}.
+Thus at least \(d-(s-i+1)\ge i\) late rows lie below the side
+tile there. For \(i>1\) there are only \(i-1\) late rows in
+the whole column \(P_i-1\). The side tile continues through
+the advance, with no vertical tile or vacancy below it at
+\(P_i\). Indeed both distinguished tiles lie above it, and
+the height below the side tile is divisible by \(a\), while
+the loss is less than \(a\). Consequently the late count
+below it is unchanged at the two cuts of the advance. Only
+early tiles can change at the first cut, and only late tiles
+at the second.
+
+The late count below the side tile must therefore increase
+at an ordinary cut \(x_i\) strictly between \(P_i+1\) and
+\(R_i\). Such a cut is one modulo \(b\). All early rows
+continue there, so the side tile's bottom changes. This
+forces a side child boundary of phase \(i-1\). Part of the old
+side tile interval must be filled by horizontal rows on the
+right. The distinguished tile continues and both columns
+are full. These rows cannot be in continuing children,
+whose refilled grids do not move at ordinary cuts.
+No imperfect child starts at this cut, since \(R_i\)
+is external and any overlapping advance box contains the
+distinguished tile. Thus a perfect child carrying horizontal rows
+starts there.
+
+For \(i=1\) there were no late tiles before \(P_1+1\). The
+same argument gives the claim unless there are already late
+tiles below the side tile at \(P_1+1\). In that case take
+\(x_1=P_1+1\). A side child continuing through this cut
+would keep the same bottom in columns \(P_1-1,P_1,P_1+1\),
+since phase zero cannot change at \(P_1\). The corresponding
+tile has rank zero on the first and last of these columns.
+In the middle column the new distinguished tile lies above
+it and the height below it again forces zero vacancy there.
+There could be no new late row below it. Thus the side child
+must start at \(x_1\), and a perfect child with a late row
+also starts there. Indeed every late row
+below the side tile is outside any advance box, which would
+contain the distinguished tile above it.
+
+If the right neighbor is chosen, reflection supplies a side
+boundary and horizontal graph endpoint \(y_i\) with
+\[
+ R_i+1<y_i\le P_{i+1},\qquad y_i\equiv0\pmod b,
+ \qquad y_i\equiv i\pmod a .
+\]
+Each chosen cut is neutral except possibly \(P_1+1\) for
+an external \(P_1\) or \(P_h\) for an external \(P_h\).
+In either exception the corresponding wall contributes a
+unit of \(2-c\), since the neighboring return is external.
+
+As in Theorem~\ref{sharp}, reserve an interval at each return.
+For an internal one take \([U_i,V_i)\). For an external
+one take \([x_i,R_i+1)\) if the left neighbor was chosen and
+\([R_i,y_i)\) otherwise. Each reserved interval contributes
+at least one child. An internal return contributes its box.
+For the left choice the side children on \([x_i,R_i)\) form
+a succession whose endpoints differ modulo \(b\). As in
+Proposition~\ref{repeats}, each maximal mixed run has at least
+as many distinct interior endpoints as children. These endpoints are neutral and have phase \(i-1\).
+The only possible advance entry in this strip is the
+right edge of an advance box, of higher phase. We can therefore
+include all the side children, keeping the cut \(x_i\)
+or its corresponding wall contribution available.
+Reflection gives the other choice.
+
+Between successive reserved intervals the side child crossing
+the intermediate advance is perfect, even if that advance is
+internal. It lies outside the advance box which contains the
+two distinguished tiles in the marked column. Its phase is
+\(i\) between \(R_i\) and \(R_{i+1}\).
+Every horizontal graph endpoint of phase \(i\) strictly
+between the reserved intervals is neutral, since both entries
+of the intermediate advance have phases above \(s\). A mixed child filling the entire interval between
+the reserved strips has endpoints agreeing modulo \(b\).
+As in Theorem~\ref{sharp}, residue zero requires the next
+return to be external with its right neighbor chosen.
+Residue one requires the previous return to be external
+with its left neighbor chosen. In these cases use the neutral
+cut or wall unit reserved at that external return. The
+assignments are injective and distinct from the interior cuts.
+This counts \(s\) return contributions and \(s-1\) crossing
+children in addition to \(4s\).
+
+\subsection*{The distinguished tiles}
+
+The distinguished phase \(a-i\) persists from the first cut
+of \(P_i\) through the marked column \(P_{i+1}\). Its
+perfect children form a succession on \([\ell_i,\rho_i)\), where
+\[
+ \ell_i=\begin{cases}P_i &P_i\text{ external},\\ \omega_i &P_i\text{ internal},\end{cases}
+ \qquad
+ \rho_i=\begin{cases}P_{i+1}+1 &P_{i+1}\text{ external},\\
+                         \alpha_{i+1}&P_{i+1}\text{ internal}.\end{cases}
+\]
+The interval contains \(R_i\). All horizontal graph endpoints
+of phase \(a-i\) strictly inside it are neutral. Indeed any
+return entry has low phase and the only advance entries with
+phase \(a-i\) can be at the two ends.
+
+Give an internal advance sign \(0\). Give an external
+intermediate advance sign \(+1\) if the distinguished level
+jumps upwards and \(-1\) if it jumps downwards.
+Give an external first advance sign \(+1\) and an external
+last advance sign \(-1\). Write \(\sigma_i\) for the sign.
+
+Every external intermediate advance forces a neutral
+horizontal cut in one neighboring succession.
+\begin{itemize}
+\item At sign \(+1\), the incoming distinguished level is at
+most \(s\). Yet just after \(R_{i-1}\) at least \(d\) early
+rows lie below the distinguished tile. Indeed \(d\) extra
+horizontal rows appeared below it at the first cut of the
+return, when only early rows could change. These early rows
+continue through the second cut. Thus on the way to \(P_i\)
+the number of early rows below the distinguished tile must
+decrease at an ordinary cut of residue zero modulo \(b\).
+\item At sign \(-1\), the outgoing level is at most \(s\),
+and just before \(R_i\) at least \(d\) late rows lie below
+the distinguished tile by reflection. Their number must
+increase at an ordinary cut of residue one modulo \(b\).
+\end{itemize}
+At either cut the rows of the opposite residue continue.
+The distinguished tile must therefore change height.
+Otherwise the rows of the opposite residue below it would
+be unchanged, as would the total number below it. Thus
+the cut has the distinguished tile's high phase.
+The old and new distinguished tiles are in different perfect
+children. As in the side argument, the vacated part of the
+old interval needs a new perfect child with horizontal rows.
+The cut lies strictly inside the corresponding succession,
+because the advance is external and a return box has only
+low phases. The chosen cuts are all distinct and neutral.
+
+For each succession list its two endpoints and these chosen
+cuts in increasing order, recording only residues modulo \(b\).
+The initial and terminal parts of this list are given by
+\[
+\begin{array}{ccc}
+\toprule
+ \text{Sign}&\text{Initial part from }\sigma_i&
+                \text{Terminal part from }\sigma_{i+1}\\
+\midrule
+ +1 &0&0,1\\
+  0 &1&0\\
+ -1 &0,1&1\\
+\bottomrule
+\end{array}
+\]
+Indeed the two interface residues come from \(\ell_i,\rho_i\),
+and any chosen cuts lie on their respective sides of \(R_i\).
+For each change of residue in the list, at least one
+purely vertical child lies in the intervening subinterval.
+Otherwise every child there would be mixed and its width
+would be divisible by \(b\). These contributions are distinct.
+
+Let \(v_i\) count the changes. Reading the nine combinations
+in the table gives
+\[
+           v_i=1-\sigma_i+\sigma_{i+1}
+                  +2\ind{\sigma_i=1,\ \sigma_{i+1}=-1}.
+\]
+On summing, the sign differences telescope to
+\(\sigma_h-\sigma_1\ge-2\). Hence \(\sum_{i=1}^s v_i\ge s-2\).
+If every advance is external, the sign sequence goes from
+\(+1\) to \(-1\) and has an adjacent pair in that order.
+Then the sum is at least \(s\).
+
+\subsection*{The total}
+
+At each intermediate advance count either its internal box
+or its chosen neutral cut. This gives \(s-1\) contributions.
+At each end count its internal box or, for an external end,
+the purely vertical child ending at \(P_1+1\) or starting at
+\(P_h\) as in Proposition~\ref{repeats}. An internal advance contributes its own child, distinct from
+return boxes and perfect children. A purely vertical end child
+ends before or begins after all reserved intervals. Together
+with the changes of residue the count is at least
+\[
+          4s+(2s-1)+(s-1)+2+\sum_i v_i\ \ge\ 8s-2 .
+\]
+It gives \(8s\) at the first width or whenever all advances
+are external. For \(s=1\) use the stronger bound \(4h=8\)
+of Theorem~\ref{all} at every width.
+
+\subsection*{One internal advance}
+
+For \(s\ge2,\ t\ge1\) the following construction saves two
+children. Use the layout of Section~\ref{construction} with
+the second advance now internal. Make these changes to its cuts
+and local origins.
+\[
+ X_i=\bigl(i(a-1)+(i-1)a\bigr)b\quad(1\le i\le s+1),
+ \qquad \lambda_i=(s-i+1)a\quad(2\le i\le s).
+\]
+Thus \(X_1\) is unchanged, and each later advance moves right
+by \(ab\). Define \(Y_i,M_i,Z_i,T_i\) by \eqref{locations}
+using the new \(X_i\). Set \(S=X_2-(a-1)b\), \(V=X_{s+1}\).
+
+For \(2\le i\le s\) use \eqref{list} with these changes.
+\begin{itemize}
+\item Start \(A_i\) at \(Z_1\) instead of zero.
+\item Omit \(D_2,F_2\) and still omit \(J_s\).
+\item Use height \((d+i-1)a\) for \(F_i\). In \(G_i\)
+place \(i-1\) horizontal rows above the vertical grid,
+giving height \(b+(i-1)a\).
+\end{itemize}
+Use the following list for the remaining boxes. Here all
+bottoms are absolute. The mixed box has its vertical grid
+below \(s\) horizontal rows. Use the four-grid fillings
+in Corollary~\ref{refill} for the return and the advance.
+\[
+\begin{array}{cclll}
+\toprule
+ \text{Box}&\text{Horizontal interval}&\text{Bottom}&\text{Height}&
+ \text{Filling}\\
+\midrule
+ C_* &[0,X_1)     &2b        &Na         &\text{horizontal}\\
+ B_1 &[0,M_1)     &0         &2b         &\text{vertical}\\
+ D_1 &[X_1,S)     &2b+a-1    &b+sa       &\text{mixed}\\
+ F_1 &[X_1+1,W)   &0         &a          &\text{horizontal}\\
+ E_1 &[M_1,Z_1)   &a         &2b-1       &\text{return}\\
+ J_1 &[Z_1,S)     &sa+b      &(d+1-s)a   &\text{horizontal}\\
+ I   &[S,T_2)     &sa+b      &2b+a-1     &\text{advance}\\
+ G_* &[V,W)       &a         &2b         &\text{vertical}\\
+ H_* &[V+1,W)     &2b+a      &(d+s)a     &\text{horizontal}\\
+\bottomrule
+\end{array}
+\]
+The widths of \(D_1,J_1,B_2,G_*\) are \(ab,(a-2)b\),
+\((3a-1)b+1\), and \((a-1)b+1+(t-1)ab\), respectively.
+The box \(I\) extends \((a-1)b\) to each side of column \(X_2\).
+These identities and \eqref{list} verify the divisibilities.
+
+Before \(X_1\) the stack is \(B_1,C_*\). At \(X_1\) it is
+\(B_1\), a gap of height \(a-1\), and \(D_1\). Over
+\([X_1+1,Z_1)\) it is \(F_1,E_1,D_1\). From \(Z_1\) to
+\(T_2\), \(F_1\) and the \(s-1\) rows \(A_i\) fill the bottom
+\(sa\), with \(B_2\) immediately above. The remaining height
+is \(2b+a-1\), filled first by \(J_1,D_1\) up to \(S\)
+and then by \(I\).
+
+For \(i\ge2\) the stack proof in Proposition~\ref{upper}
+now applies starting at \(T_2\). Indeed \(F_1\) fills the
+bottom \(a\) from \(X_1+1\) to the right wall. The local
+origins are one row higher, and \(F_i,G_i\) each have one
+less row at the top. All other local heights in the stack
+are unchanged. At \(V\), the bottom row \(F_1\) and the
+shifted \(G_*\) again leave a gap of height \(a-1\) below
+\(G_s\). Beyond \(V\) the three grids \(F_1,G_*,H_*\) fill
+the pallet.
+
+Thus the total loss is unchanged. Compared to the original
+list we have omitted \(A_1,D_2,F_2\) and added \(I\), giving
+\(8s-2\) children. Every child separates further into at most
+four grids and each grid admits binary splits.
+
+There are \(s+1\) four-grid children and \(s\) perfect
+mixed children. Thus \(12s+1\) grids suffice. Direct access
+still uses the indexing argument of Section~\ref{construction}.
+Handle the first two stages and the last separately, without
+duplication when \(s=2\). Reverse the pairs \(F_j,G_j\) on
+\(3\le j\le s-1\) by taking \(j=s+2-i\) there. The five
+differences in tile counts from the earlier proof are
+unchanged, so each interior list has the same size.
+
+\begin{proof}[Proof of Theorem~\ref{wide-sharp}]
+For \(t=0\) or \(s=1\) use the matching construction of
+Proposition~\ref{upper}, and otherwise use the construction
+just given. The lower bound on separating splits applies to
+any hierarchy by the descent in the proof of
+Theorem~\ref{main}, part~2.
+At the separating node \(t'\le t\), so the lower bound can
+only increase. If terminal chains are allowed, no chain can
+replace a required split on this descent by Theorem~\ref{chain}.
+\end{proof}
+
+\begin{corollary}
+For \(\beta=2\) and all \(t\ge0\), if every vacancy must
+lie outside the children, the minimum number of boxes in
+a split of an optimum is \(8s+2\).
+\end{corollary}
+\begin{proof}
+All marks are external, so we have the bound \(8s\) and
+\(c=0\). The same calculation as in Corollary~\ref{expose}
+leaves at least two further contributions. Indeed the chosen
+cuts \(x_i,y_i\) have the same residues as the corresponding
+boundaries at threshold, so an assignment still requires equal
+successive choices. The upper bound follows by extending the
+construction of that corollary. Only the last two grids
+\(G_*,H_*\) need to be extended by \(tab\).
+\end{proof}
+
+Consequently if ordinary splits have at most \(k\ge2\) children,
+the maximum in the class of Corollary~\ref{mixed} for two bands
+is \(n\) for \(k\ge k_*(s,t)\), and exactly \(n-1\) below that
+value. The lower packing for \(n-1\) is the same pair of grids
+as before.
+
+\section{Finite checks and scope}\label{checks}
+
+A small independent enumeration tests the distinction between
+counting boxes in a given layout and minimizing over all layouts.
+For \(3\times7\) tiles on \(43\times26\) there are twelve integral
+packings with \(53\) indistinguishable tiles, counting reflected
+layouts separately. Four require ten boxes and the others eight.
+
+To reproduce the enumeration, move through the columns from left
+to right. Record the remaining loss and the residual widths at
+the \(26\) heights. At the first free cell in a column, try both
+tile orientations whenever the required consecutive rows are
+free and the right wall permits the width. A vacant cell may also
+be left at a column divisible by seven, by the first paragraph
+of the proof of Lemma~\ref{marks}. Decrement occupied widths
+on moving to the next column. The initial residuals and final
+residuals are zero, and the initial loss is five. Caching counts
+and replaying successful choices gives the twelve layouts.
+
+For each layout consider all pairs of integral intervals of
+length at least three on the two axes. Keep the resulting box
+if it contains a tile and every tile meeting its interior is
+contained. Discard the whole board. Find the fewest such boxes
+covering all tiles by branching on a still uncovered tile.
+Forbid two selected boxes to share a tile or a vacant cell.
+These conditions suffice since any positive-area overlap would
+contain an entire unit cell. The following are the counts of
+proper boxes available in each layout, grouped by their results.
+\[
+\begin{array}{rrrr}
+\toprule
+ \text{Layouts} & \text{Perfect boxes} & \text{One-vacancy boxes}
+      & \text{Minimum split}\\
+\midrule
+ 4&175&0&10\\
+ 4&178&1&8\\
+ 4&193&1&8\\
+\bottomrule
+\end{array}
+\]
+The same procedure at width \(64\) and height \(26\) gives
+\(612\) integral layouts with \(79\) tiles. Of these, \(360\)
+admit a split into two boxes. If we require that no child
+contain two marks, the minimum split sizes across these
+layouts have the following distribution.
+\[
+\begin{array}{lrrrrrr}
+\toprule
+ \text{Minimum boxes}&8&9&10&11&12&13\\
+ \text{Layouts}&136&296&24&140&12&4\\
+\bottomrule
+\end{array}
+\]
+Here the test counted reflected copies separately after
+solving one case per reflection class. The distinction
+between the first split and a split deeper in the hierarchy
+is already visible with one additional period.
+
+Separately, we checked the indexed construction of
+Section~\ref{construction} on \(162\) inputs. Geometric sweeps
+verified the placements of \(12\,312\) children and \(18\,306\)
+grids, and \(3\,528\) tile lookups were compared with grid
+coordinates. On \(55\) inputs with at most \(20\,000\) tiles,
+the totals in each orientation agreed with the construction
+of \cite{Width}. The two placements differ for \(s>1\).
+The row graphs were checked on \(621\) splits of \(54\)
+two-band layouts at threshold. For the regroupings in
+Corollary~\ref{expose}, all \(613\,694\) tile positions over
+\(138\) splits agreed with the original twelve layouts.
+
+A separate check of Proposition~\ref{repeats} used \(144\)
+constructions with \(\beta\) in \(\{2,4,6,8\}\), \(1\le s\le9\)
+and \(d\) in \(\{h,2h-1,2h,5h+7\}\). The \(576\) pairs of
+consecutive returns on the same side exhibited \(1\,008\)
+changes of level at ordinary cuts. For the one-advance
+construction of Section~\ref{wider}, sweeps on \(126\) wider
+pallets checked \(8\,316\) boxes, \(12\,978\) grids and all
+vacancy columns. Tests of direct access included an \(s\)
+of \(1\,026\) bits. These are finite checks.
+The lower bounds for all packings follow from the proofs.
+
+Our conclusion concerns the number of rectangles at a split.
+It allows arbitrary rectangular subpackings, including those
+with mixed orientations. It does not address general nonrectangular
+pieces, such as the L-shaped regions of \cite{BLM}. Nor does it
+bound the bit length of a formula generating many children.
+Sections~\ref{construction} and~\ref{wider} exhibit
+such formulas.
+The unrestricted five-integer problem remains open.
+
+Nazeeh Abdul-Hadi selected the binary problem, directed the
+investigation and specified the verification and release criteria.
+OpenAI Codex developed the arguments, manuscript, figures and
+software and conducted the literature search and automated reviews.
+
+\begin{thebibliography}{99}
+\bibitem{Chains}
+N. Abdul-Hadi, \emph{Compressing recursive chains in pallet loading},
+companion preprint (2026).
+
+\bibitem{Short}
+N. Abdul-Hadi, \emph{Pallet loading with tiles of short side three},
+preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/869758de7dda0ad4ab777067025ae8e913f2ccb4/problems/14-pallet-loading/short-three.tex}{revision \texttt{869758d}}.
+
+\bibitem{Width}
+N. Abdul-Hadi, \emph{A sharp width threshold for pallet loading
+with many bands}, companion preprint (2026).
+
+\bibitem{AA}
+M.~H. Albert and M.~D. Atkinson, \emph{Simple permutations and
+pattern restricted permutations}, Discrete Math. \textbf{300}
+(2005), 1--15.
+\href{https://doi.org/10.1016/j.disc.2005.06.016}{doi:10.1016/j.disc.2005.06.016}.
+
+\bibitem{BLM}
+E.~G. Birgin, R.~D. Lobato and R. Morabito,
+\emph{An effective recursive partitioning approach for the packing
+of identical rectangles in a rectangle},
+J. Oper. Res. Soc. \textbf{61} (2010), 306--320.
+\href{https://doi.org/10.1057/jors.2008.141}{doi:10.1057/jors.2008.141}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 28 December 2026.
+
+\bibitem{Marenco}
+J. Marenco, \emph{Column (and row) generation algorithms for the
+pallet loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+
+\bibitem{Minimum}
+G.~H.~A. Martins and R.~F. Dell, \emph{The minimum size instance
+of a Pallet Loading Problem equivalence class},
+European J. Oper. Res. \textbf{179} (2007), 17--26.
+\href{https://doi.org/10.1016/j.ejor.2006.03.009}{doi:10.1016/j.ejor.2006.03.009}.
+
+\bibitem{MD}
+G.~H.~A. Martins and R.~F. Dell,
+\emph{Solving the pallet loading problem},
+European J. Oper. Res. \textbf{184} (2008), 429--440.
+\href{https://doi.org/10.1016/j.ejor.2006.11.012}{doi:10.1016/j.ejor.2006.11.012}.
+
+\bibitem{MM}
+R. Morabito and S. Morales,
+\emph{A simple and effective recursive procedure for the
+manufacturer's pallet loading problem},
+J. Oper. Res. Soc. \textbf{49} (1998), 819--828.
+\href{https://doi.org/10.1057/palgrave.jors.2600588}{doi:10.1057/palgrave.jors.2600588}.
+
+\bibitem{Murata}
+H. Murata, K. Fujiyoshi, S. Nakatake and Y. Kajitani,
+\emph{VLSI module placement based on rectangle-packing by
+the sequence-pair}, IEEE Trans. Comput.-Aided Design Integr.
+Circuits Syst. \textbf{15} (1996), 1518--1524.
+\href{https://doi.org/10.1109/43.552084}{doi:10.1109/43.552084}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,1958 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.16in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{url}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={A uniform one-tile bound for pallet loading},pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\res}[2]{\langle #1\rangle_{#2}}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\G}{\mathcal G}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\tr}{\mathsf T}
+\newcommand{\mm}{m_-}
+\newcommand{\mpo}{m_+}
+\newcommand{\rect}[2]{\mathcal R(#1,#2)}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\invscale}{10^{17}}
+\newcommand{\wscale}{10^{23}}
+\definecolor{ink}{HTML}{1E3747}
+\definecolor{sea}{HTML}{116B70}
+\definecolor{gold}{HTML}{CF8D21}
+\definecolor{fog}{HTML}{EEF2F1}
+\tikzset{
+  boxEdge/.style={draw=ink,line width=.55pt},
+  frameLine/.style={draw=ink,line width=.88pt},
+  aBox/.style={boxEdge,fill=sea!21},
+  bBox/.style={boxEdge,fill=gold!39},
+  pale/.style={boxEdge,fill=fog},
+  dark/.style={boxEdge,fill=sea!90!ink},
+  vacBox/.style={draw=ink,line width=.55pt,fill=gold!55},
+  motionArrow/.style={draw=ink,line width=.7pt,-{Stealth[length=2.1mm]}},
+  fine/.style={draw=ink!55,line width=.3pt}
+}
+\setlength{\emergencystretch}{1.7em}
+\raggedbottom
+\allowdisplaybreaks[2]
+\title[A uniform one-tile bound]{A uniform one-tile bound for pallet loading}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15}
+\keywords{Pallet loading, rectangle packing, binary multiplicity, modular
+waste, integral dissections}
+\begin{document}
+\begin{abstract}
+Can a constant multiple of the tile area serve as a length threshold,
+uniformly over coprime tile shapes? Write \(p=ab\) for the area of
+an \(a\times b\) tile, \(2\le a<b\), with quarter turns allowed.
+We prove that once both pallet lengths exceed an absolute constant
+times \(p\), the rounded modular bound of Barnes decides every count
+strictly below the area floor. In particular the optimum is determined
+to within one tile. For a prescribed positive waste \(K\) allowed by
+the bound, area of order \(p^2\lceil p/K\rceil\) suffices under the
+same length condition. Area of order \(Jp^2\) gives the exact optimum,
+where \(J\) is the distance of the inverse of \(a\) modulo \(b\)
+to zero. Both area orders are necessary in general. A lattice basis
+and ten pairs of squares permit a change of rectangle shape inside
+two vacancy tables without increasing the total waste.
+The tests take polynomial bit time. Below the area floor a bounded
+number of grids and cyclic arrays suffice on the stated wall range.
+\end{abstract}
+\maketitle
+
+\section{Two views of the same two vacancies}
+
+Can two vacant unit squares be side by side in one count and one
+above the other in another? Figure~\ref{fig:opening} packs nine
+\(3\times4\) tiles on an \(11\times10\) pallet. The two empty
+squares have lower left corners \(P=(7,3)\) and \(Q=(3,6)\).
+Reducing the coordinates modulo three gives \((1,0),(0,0)\).
+Reducing them modulo four gives \((3,3),(3,2)\).
+The horizontal and vertical dominoes describe the same loss of two.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.44cm,y=.44cm,font=\small]
+\foreach \i/\j in {0/0,4/0,0/3,7/4,3/7,7/7}{
+ \draw[aBox] (\i,\j) rectangle ++(4,3);}
+\foreach \i/\j in {8/0,4/3,0/6}{
+ \draw[pale] (\i,\j) rectangle ++(3,4);}
+\foreach \i/\j/\t in {7/3/P,3/6/Q}{
+ \draw[vacBox] (\i,\j) rectangle ++(1,1);
+ \node[inner sep=0pt,font=\footnotesize] at (\i+.5,\j+.5) {\(\t\)};}
+\draw[frameLine] (0,0) rectangle (11,10);
+\node[above] at (5.5,10.1) {\(11\times10\)};
+\node[below] at (5.5,-.2) {Nine tiles};
+\draw[motionArrow] (11.8,5) -- (13.8,5);
+\begin{scope}[shift={(14.8,2.45)},x=.74cm,y=.74cm]
+\draw[vacBox] (0,0) rectangle (2,1);
+\foreach \j in {1,2}{
+ \draw[boxEdge] (0,\j)--(3,\j) (\j,0)--(\j,3);}
+\draw[frameLine] (0,0) rectangle (3,3);
+\node at (.5,.5) {\(Q\)};
+\node at (1.5,.5) {\(P\)};
+\node[above] at (1.5,3.1) {Modulo \(3\)};
+\node[below] at (1.5,-.15) {\(2\times1\)};
+\end{scope}
+\begin{scope}[shift={(22.8,1.6)},x=.74cm,y=.74cm]
+\draw[vacBox] (3,2) rectangle (4,4);
+\foreach \j in {1,2,3}{
+ \draw[boxEdge] (0,\j)--(4,\j) (\j,0)--(\j,4);}
+\draw[frameLine] (0,0) rectangle (4,4);
+\node at (3.5,3.5) {\(P\)};
+\node at (3.5,2.5) {\(Q\)};
+\node[above] at (2,4.1) {Modulo \(4\)};
+\node[below] at (2,-.15) {\(1\times2\)};
+\end{scope}
+\end{tikzpicture}
+\caption{The origin is at the lower left in all three drawings. The
+two small tables record the vacant cells by coordinate residues.
+Both dominoes represent the same pair of cells.}
+\label{fig:opening}
+\end{figure}
+
+Each tile has a side divisible by three and a side divisible by four.
+Consequently both tables constrain the loss on \emph{every} pallet.
+The example suggests working backwards. Given two descriptions of
+the desired loss, can we build one packing that realizes them both?
+We give quantitative conditions for doing so even when the tile
+lengths grow with the pallet.
+
+\subsection{The two tests}
+
+In Problem~55 of the Open Problems Project \cite{TOPP}, five positive
+integers in binary specify the two pallet lengths, two tile lengths
+and a requested number \(n\) of copies. Each copy may be translated
+by a real vector and independently turned through a right angle.
+The tiles must lie inside the pallet, with axis-parallel edges and
+disjoint interiors. Surplus tiles may be discarded.
+
+Divide all lengths by the greatest common divisor of the two tile
+lengths, and round the two pallet lengths down. Write \(W,H\)
+for the new pallet lengths and \(a\le b\) for the new tile lengths.
+This preserves every attainable count. After division, round down
+both coordinates of each lower left corner. Separation and wall
+inequalities survive because their offsets are integral. Conversely,
+any such packing scales back to the original pallet. We use the
+integral representative on the normalized pallet for vacancy tables
+and area floors. A zero wall excludes any positive request. For
+\(a=1\) see Section~\ref{sec:res} on bars. Henceforth
+\[
+                2\le a<b,\qquad \gcd(a,b)=1,\qquad p=ab .
+\]
+A strip of width \(p\) can be tiled whenever its other length is
+a sum of \(a\)'s and \(b\)'s. This holds in particular at lengths
+at least \(p\). We call \(p\) a period for such strip extensions.
+
+Let \(\res zm\) denote the least nonnegative residue of \(z\) modulo
+\(m\). For \(m=a,b\), write \(r=\res Wm,\ s=\res Hm\) and set
+\begin{equation}\label{eq:barnes}
+ D_m=\min\{rs,(m-r)(m-s)\},\quad D_*=\max(D_a,D_b),
+ \quad k_*=D_*+\res{WH-D_*}p .
+\end{equation}
+Every packing leaves vacant area at least \(k_*\)
+\cite{Barnes}. The last term rounds up to the area congruence.
+Write \(K=WH-np\) for the allowed vacant area, or \emph{waste}.
+Put
+\[
+  B=\ceil{p/K}\quad(K>0),\qquad B=1\quad(K=0).
+\]
+
+\begin{theorem}[Prescribed waste]\label{th:waste}
+Suppose \(K\ge k_*\). A packing of at least \(n\) tiles exists if
+\begin{equation}\label{eq:walls}
+   \min(W,H)\ge C p,\qquad WH\ge C^2p^2 B,\qquad C=\wscale .
+\end{equation}
+\end{theorem}
+
+\begin{corollary}[One possible exception]\label{cor:one}
+Suppose both wall lengths are at least \(\wscale p\).
+Let \(N=\lfloor WH/p\rfloor\) and \(U=(WH-k_*)/p\).
+If \(U<N\), the optimum is \(U\). Otherwise the optimum is
+\(N\) or \(N-1\). Thus \(K\ge k_*\) decides every count below
+\(N\).
+\end{corollary}
+\begin{proof}
+Every such count has \(K\ge p\), so \(B=1\).
+Apply Theorem~\ref{th:waste} at \(\min(U,N-1)\).
+\end{proof}
+
+A second bound includes the last count. Let
+\[
+        A=\res{a^{-1}}b,\qquad J=\min(A,b-A).
+\]
+For instance \(b=2a+1\) gives \(J=2\) for every \(a\ge2\).
+
+\begin{theorem}[Inverse distance]\label{th:inverse}
+The optimum is \(U=(WH-k_*)/p\) whenever
+\begin{equation}\label{eq:inverse}
+   \min(W,H)\ge C_0 p,\qquad WH\ge C_0^2 p^2 J,\qquad
+   C_0=\invscale .
+\end{equation}
+\end{theorem}
+
+The constants bound the space used in our construction. Earlier
+estimates can give smaller numerical thresholds for some inputs.
+The improvement is in the dependence on the shape. Theorem~\ref{th:lower} gives a family where the last count
+fails with \(J\) and \(p/K\) of the same growing order and
+\(WH\) of order \(Jp^2\). In particular the possible one-tile loss in
+Corollary~\ref{cor:one} occurs even when both walls divided by \(p\)
+tend to infinity.
+
+Both tests use polynomially many bit operations on the five inputs.
+No list of tile positions is required. In Corollary~\ref{cor:one}
+a positive answer below the area floor also has a certificate of
+linear bit length, with direct access to any tile. We prove this
+in Section~\ref{sec:access}.
+
+For an example of the first case of Corollary~\ref{cor:one},
+take \(a=5,\ b=31\) and both walls congruent to \(15\) modulo
+\(31\). Then \(D_b=225>155=p\). On the stated wall range
+the optimum is exact for every choice of the residues modulo five.
+
+\subsection{Earlier work and plan of the proof}
+
+Barnes \cite{Barnes} proved eventual attainment for each fixed pair of
+coprime tile lengths. Exact optimization methods include the column
+generation algorithms of Marenco \cite{Marenco}. The issue here is
+a length threshold that works uniformly when every dimension is
+part of the binary input. An explicit list of all tiles can have
+exponential length.
+
+The earlier uniform construction \cite{Uniform} proves attainment
+at area of order \(ap^2\) with both walls at least a constant times \(p\). For a
+prescribed waste its area factor is \(B+\lceil\log_2(a+1)\rceil\).
+The companion manuscript \cite{Inverse} pairs different shapes
+of equal area, with a recursive filling for each pair. Its sufficient
+area factor for exactness is \(J+\lceil\log_2(a+1)\rceil\).
+Theorems~\ref{th:waste} and~\ref{th:inverse} remove the two
+logarithmic terms. The matching argument in \cite{Inverse}, the
+cyclic arrays in \cite{Uniform}, and the placement of many changes
+of path in parallel in both works are used below. We include the
+geometric details and the new space estimates.
+
+First we give the rule for passing from two lists of rectangles to
+one packing. The only local operation requiring a special construction
+will be a change of shape at equal area. Section~\ref{sec:pair}
+bounds the number of cuts independently of all dimensions.
+Section~\ref{sec:inverse} uses it to prove Theorem~\ref{th:inverse}.
+For the uniform one-tile bound, the local shapes must sometimes be
+much larger than the inverse distance permits. Sections~\ref{sec:basis}
+and~\ref{sec:stable} use a lattice basis and ten common squares
+to overcome this restriction. Section~\ref{sec:banks} finds these
+squares inside the given area. The proof of the geometric placement
+rule is in Section~\ref{sec:path}.
+
+\section{From two residue tables to one packing}\label{sec:res}
+
+\subsection{The lower bound}
+
+In a table of modulus \(m\), a vacant unit square with lower corner
+\((x,y)\) contributes one in position \((\res xm,\res ym)\).
+Let \(w_{ij}\) be the resulting entries. The first \(r\) column
+classes and the first \(s\) row classes have one more member than
+the others. Call these classes high.
+
+\begin{lemma}\label{lem:bar}
+The vacancy table is the indicator of the high--high or the
+low--low product, plus nonnegative integral functions of the row
+and the column separately. Thus the area of the table is at least
+\(D_m\), and a total less than \(m\) forces a single product.
+\end{lemma}
+\begin{proof}
+At a given row class each tile of width \(m\) covers the same number
+of cells in every column class. Tiles of height \(m\) give the
+transposed statement. Subtracting their contributions from the
+board gives integer functions \(\lambda,\mu\) with
+\[
+       w_{ij}=h_i h'_j+\lambda_i+\mu_j,\qquad
+       h_i=\one_{i<r},\quad h'_j=\one_{j<s}.
+\]
+Transfer a constant to make \(\min\lambda=0\).
+Then \(\min\mu\ge-1\). If this minimum is \(-1\), all minimizers
+of both functions are high, by nonnegativity of the entries.
+Replace \(h_i h'_j\) by \((1-h_i)(1-h'_j)\) and the functions
+by \(\lambda_i+h_i-1,\ \mu_j+h'_j\). These are nonnegative.
+Each unit added to a row or column function contributes \(m\)
+to the total.
+\end{proof}
+
+The two lower bounds and congruence modulo \(p\) give
+\eqref{eq:barnes}. When \(a=1\) and \(W,H\ge b\), the bound for
+\(b\) is sharp. For the high product leave the \(r\times s\)
+corner and fill the remaining two rectangles by bars. For the low
+product leave a \((b-r)\times(b-s)\) hole with left, right, bottom
+and top margins \(r,W-b,s,H-b\). Extend the bottom arm to the
+right edge of the hole, the right arm to its top, the top arm to
+its left and the left arm to its bottom. Each arm has a side
+divisible by \(b\). If a wall is shorter than \(b\), at most one
+orientation is possible and a grid is optimal.
+
+\subsection{The two lists}
+
+A \emph{grid} is a rectangle tiled by a rectangular array of
+identically oriented copies. For either modulus \(m\), start with
+a rectangle of dimensions
+\[
+                  \res{\sigma W}m,\quad \res{\sigma H}m ,
+\]
+choosing \(\sigma\in\{1,-1\}\) to give \(D_m\). Add rectangles
+with a side divisible by \(m\) to reach a target \(k\ge k_*\)
+congruent to \(WH\) modulo \(p\). For example a rectangle
+\(m\times((k-D_m)/m)\) suffices. Omit zero areas. In what follows
+all cuts go straight across one present rectangle on an integral
+line. The rectangles in each list can be kept separately.
+
+To explain the order of the cuts use the group
+\[
+   \G=(C_a*C_a)\times(C_b*C_b),
+\]
+where \(C_m\) is cyclic of order \(m\). In each free product
+call the generators \(x,y\), in that order. Use the same names
+for the simultaneous generators. A power of one generator is
+called a syllable. In projection \(m\), combine adjacent powers on
+the same axis modulo \(m\), erasing zeros until the word alternates.
+The resulting reduced word is unique. By the Chinese remainder
+theorem a syllable in one projection lifts to a single syllable
+trivial in the other. For the use of boundary words in tiling see
+Conway and Lagarias \cite{CL}.
+
+Write \(\rect uv=x^u y^v x^{-u}y^{-v}\).
+A rectangle of dimensions \(u,v\) with prefix \(P\) represents
+\(P\rect uv P^{-1}\). Start the positive product with empty
+prefix and the negative product with \((x^u y^v)^{-1}\).
+The latter conjugates \(\rect uv\) to \(\rect{-u}{-v}\).
+Extra rectangles have empty prefixes and trivial commutators.
+Thus each list represents \(\rect WH\) in its own projection.
+The rules for cutting are
+\begin{equation}\label{eq:cut}
+\begin{aligned}
+ \rect u{v+w}&=\rect uv\, y^v\rect uw y^{-v},\\
+ \rect{u+w}v&=x^u\rect wv x^{-u}\,\rect uv .
+\end{aligned}
+\end{equation}
+Keep the new terms in the order shown. Peeling repeatedly from
+the right or top leaves the prefix of the remainder unchanged.
+
+To \emph{issue} a rectangle, write the current product as \(LQR\)
+where \(Q\) is its factor. Issue \(LQL^{-1}\) and retain \(LR\).
+In particular a matched pair may be issued together even when
+the two rectangles are in different positions in their lists.
+The task is to find one local packing whose dimensions represent
+both issued factors, up to conjugation.
+
+\subsection{Local packings}
+
+Identical rectangles of sides less than \(p\) may simply be left
+empty in their local packing. The next construction permits unequal
+sides. A negative sign in one modulus is useful because simultaneous
+negation of the two exponents changes only the conjugating word.
+
+\begin{lemma}[Cyclic array {\cite[Section~9]{Uniform}}]\label{lem:array}
+Let \(\mm,\mpo\) be the two tile lengths in either order.
+Suppose \(N>E>0,\ M>F>0\) are integral with \(\mm\mid N,M\)
+and \(\mpo\mid E,F\). For positive integers \(R,T\) put
+\[
+       X=RE+TN,\qquad Y=RM+TF .
+\]
+There is a packing in \(X\times Y\) with waste
+\(RT(N-E)(M-F)\). One can select a grid by its two indices in
+polynomial bit time.
+\end{lemma}
+\begin{proof}
+Repeat the word of \(T\) ones followed by \(R\) zeros. Let \(f_z,g_z\)
+count the ones and zeros in the first \(z\) letters. For
+\(0\le i,j<R+T\), place a grid at
+\begin{equation}\label{eq:array}
+\begin{aligned}
+ X_{ij}&=iE+(N-E)(f_{i+j}-f_j),\\
+ Y_{ij}&=jF+(M-F)(g_{i+j}-g_i).
+\end{aligned}
+\end{equation}
+Use dimensions \(N\times F\) at a one in position \(i+j\), indexed
+from zero, and \(E\times M\) at a zero. The right and top edges
+are \(X_{i+1,j},Y_{i,j+1}\). Each line of widths or heights sums
+to its prescribed dimension, giving containment and separation
+when either index agrees.
+
+Compare \((i,j),(k,h)\) with \(i<k\). If \(j<h\), failure of the
+two increasing-axis separations implies
+\[
+ f_{k+h}-f_{i+j+1}< f_h-f_j\le h-j,\qquad
+ g_{k+h}-g_{i+j+1}< g_k-g_i\le k-i .
+\]
+Adding these strict integral inequalities contradicts \(f_z+g_z=z\).
+If \(j>h\), failure on both axes implies
+\[
+ f_{i+j+1}-f_{k+h}>f_j-f_h,\qquad
+ g_{k+h+1}-g_{i+j}>g_k-g_i.
+\]
+By monotonicity \(i+j=k+h\). Then both counts must increase at a
+single letter, which is impossible. Subtracting
+\((R+T)(TNF+REM)\) from \(XY\) gives the loss. Direct access follows
+from \(f_z=T\fl{z/(R+T)}+\min(T,\res z{R+T})\).
+\end{proof}
+
+\begin{corollary}[Two units of length]\label{cor:units}
+Let \(r,s,t,w,d,e\) be positive integers with \(rs=tw\).
+The two rectangles have dimensions \(rd\times se\) and
+\(td\times we\). Suppose \(N_1-E_1=d,\ N_2-E_2=e\), with \(N_i,E_i\)
+positive multiples of \(\mm,\mpo\), respectively. There is a
+packing of loss \(rsde\) in
+\begin{equation}\label{eq:local}
+       X=r E_1+t N_1,\qquad Y=s E_2+w N_2 .
+\end{equation}
+Its dimensions reduce to \((-rd,-se)\) modulo \(\mm\) and
+\((td,we)\) modulo \(\mpo\).
+\end{corollary}
+\begin{proof}
+Put \(g=\gcd(r,t),\ h=\gcd(s,w)\). The area identity gives
+\(r=gR,\ t=gT,\ s=hT,\ w=hR\) with \(\gcd(R,T)=1\).
+Apply Lemma~\ref{lem:array} with
+\((N,E,M,F)=(g N_1,g E_1,h N_2,h E_2)\).
+\end{proof}
+
+Figure~\ref{fig:opening} uses \(R=1,T=2,N=M=4,E=F=3\).
+The negative modulus is four. To issue the first rectangle of
+Corollary~\ref{cor:units}, append \(x^{rd}y^{se}\) to its current
+issuing prefix to conjugate the negative commutator back to the
+positive one. In the other modulus no change is needed.
+
+\subsection{The placement rule}
+
+Lift the two current products separately and multiply their lifts.
+Append \(y^Hx^W\) to obtain a state \(U\). The initial state may
+be taken as \(x^W y^H\) and the final state is \(y^H x^W\).
+The pair of issuing prefixes, with a sign correction if needed,
+lifts to one word \(g\). If the next state is \(V\), then
+\begin{equation}\label{eq:step}
+                   U=g\rect ce g^{-1}V\quad\text{in }\G ,
+\end{equation}
+where \(c,e\) are the two local dimensions reduced modulo \(p\).
+Such a change is a \emph{transition}. An idle transition has
+\(c=e=0\) and needs no local packing.
+
+\begin{lemma}[Placement]\label{lem:place}
+Suppose \(W\ge H\) and \(t\ge1\) transitions as above lead from
+\(x^W y^H\) to \(y^H x^W\). For each nonidle transition suppose
+\(0<c,e<p\) and a local packing is given with dimensions \(X,Y\)
+congruent to \(c,e\) modulo \(p\), each at most \(110000p\).
+The sum of the local losses is attainable if
+\[
+        H\ge Pp,\qquad WH\ge t(Pp)^2 ,
+\]
+where the syllable limits on each state and each conjugator
+before any turn of the path determine \(P\) as follows.
+\[
+\begin{array}{ccc}
+\toprule
+\text{State}&\text{Conjugator}&P\\ \midrule
+10000&10000&10^{14}\\
+110000&110000&10^{17}\\
+\bottomrule
+\end{array}
+\]
+\end{lemma}
+
+Section~\ref{sec:path} proves the lemma by reusing horizontal and
+vertical space between adjacent transitions. The second line
+includes the larger local packings that arise from our lattice
+basis. The use of the actual \(X,Y\) matters. A packing need not
+exist at the smaller dimensions \(c,e\).
+
+\section{A constant number of cuts for equal areas}\label{sec:pair}
+
+Suppose one list contains a single rectangle and the other two
+rectangles of the same combined area. A cut at the correct fraction
+of the first width might not be integral. Repeated cuts at integer
+positions can generate many different widths. We show that a
+bounded number suffice if a pair need only have the same area.
+In the stricter transformation problem of Wang, He, Pan and Xia
+\cite{Transform}, corresponding rectangles have the same shape and
+orientation. That requirement can force unboundedly many pieces
+even for rectangles of bounded aspect ratio.
+
+In this section a \emph{reading width} can be either side of an
+individual rectangle. Read the rectangle from the upper right,
+row by row in the chosen axes. A cut in the reading coordinates
+is always made on the associated physical axis.
+
+\begin{lemma}[Two reading widths {\cite[Section~5]{Inverse}}]\label{lem:rows}
+Align two lists of rectangles by cumulative area in reading order.
+Consider one nonempty overlap between consecutive rectangle ends
+in the combined order. If the smaller reading width divides the
+larger, the overlap can be issued in at most ten equal-area pairs.
+\end{lemma}
+\begin{proof}
+Let the widths be \(w\le W'\). Separate any incomplete rows
+on the wider side, treating a portion in just one row only once.
+Each such portion corresponds on the narrower side to at most
+a first row end, a rectangle of whole rows and a last row portion.
+Cut the wider row to match these areas, at most six pairs in all.
+
+If full wider rows remain and the narrower start is aligned, the
+same area consists of whole narrower rows and we need one pair.
+Otherwise the two partial narrower rows have lengths \(z,w-z\)
+for some \(0<z<w\), since \(w\mid W'\). Split one whole wider
+row into lengths \(z,W'-w,w-z\). Its middle matches \(W'/w-1\)
+narrower rows. The rest of the whole rows on both sides match
+in one more pair. This adds at most four pairs.
+\end{proof}
+
+\begin{lemma}[Four strips]\label{lem:four}
+Let \(F,G\) be powers of two with \(F\ge4G\). If \(x y\le FG\)
+for positive integers \(x,y\), a rectangle of dimensions \(x,y\)
+can be paired in at most four parts with pieces taken from strips
+of width \(F\) and total height at most \(4G\). Each unused strip
+end has a power-of-two height.
+\end{lemma}
+\begin{proof}
+Choose the least power of two \(t\) with \(t^2 F\ge xG\).
+We have \(t\le G\) since \(x\le FG\). Set \(u=G/t\).
+Write
+\[
+ x=x_0+r,\qquad y=y_0+s,\qquad
+ t\mid x_0,\quad u\mid y_0,\quad 0\le r<t,\quad 0\le s<u .
+\]
+Cut on these two lines. For each nonempty part use one strip
+of the height in the table, taking its area divided by that
+height as the required width.
+\[
+\begin{array}{cccc}
+\toprule
+\text{Area}&\text{Height}&\text{Area bound}&\text{Reason}\\\midrule
+ x_0y_0&G&FG&xy\le FG\\
+ x_0s&t&Ft&xu\le Ft\\
+ r y_0&u&Fu&ty\le Fu\quad(r>0)\\
+ r s&1&F&rs<G\\
+\bottomrule
+\end{array}
+\]
+For the third line \(r>0\) implies \(t>1\). Minimality gives
+\(t^2F<4xG\), hence \(t^2y<4G^2\le FG\) as needed.
+In all four lines the strip height divides the area. The heights
+sum to at most \(4G\).
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.47cm,y=.47cm,font=\small]
+\draw[aBox] (0,0) rectangle (6,8);
+\draw[bBox] (6,0) rectangle (7,8);
+\draw[pale] (0,8) rectangle (6,9);
+\draw[dark] (6,8) rectangle (7,9);
+\draw[frameLine] (0,0) rectangle (7,9);
+\node at (3,4) {\(A\)};
+\node at (6.5,4) {\(C\)};
+\node at (3,8.5) {\(B\)};
+\node[text=white] at (6.5,8.5) {\(D\)};
+\node[above] at (3.5,9.2) {\(7\times9\)};
+\node[below] at (3,-.12) {\(6\)};
+\node[below] at (6.5,-.12) {\(1\)};
+\draw[motionArrow] (7.8,4.5)--(10.2,4.5);
+\begin{scope}[shift={(11,0)}]
+\foreach \y/\h in {0/4,4/2,6/2,8/1}{
+  \draw[boxEdge] (0,\y) rectangle (16,\y+\h);
+  \node[right] at (16.12,\y+.5*\h) {\(\h\)};}
+\draw[aBox] (4,0) rectangle (16,4);
+\draw[pale] (13,4) rectangle (16,6);
+\draw[bBox] (12,6) rectangle (16,8);
+\draw[dark] (15,8) rectangle (16,9);
+\draw[frameLine] (0,0) rectangle (16,9);
+\node at (10,2) {\(A\)};
+\node at (14.5,5) {\(B\)};
+\node at (14,7) {\(C\)};
+\node[text=white] at (15.5,8.5) {\(D\)};
+\node[above] at (8,9.2) {Receiving width \(16\)};
+\node[below] at (8,-.12) {Unused ends on the left};
+\end{scope}
+\end{tikzpicture}
+\caption{With \(F=16,\ G=4\) the choice is \(t=u=2\).
+The letters match areas \(48,6,8,1\), in that order.
+Each white rectangle can subsequently be read with its height
+as the reading width.}
+\label{fig:four}
+\end{figure}
+
+\begin{lemma}[Bounded dissection]\label{lem:match}
+Two lists of at most three integral rectangles each, of the same
+positive total area, admit at most \(734\) equal-area pairs by
+integral cuts. At most \(72\) rectangles per list need be held
+at once, and every inherited prefix gains at most five syllables.
+The cuts take polynomial bit time.
+\end{lemma}
+\begin{proof}
+Let \(S\) be the total on each side. Choose a largest-area rectangle
+on each side, giving it reading width \(w\) at least its height \(h\).
+In every rectangle peel off at most eight strips, each of the
+largest power-of-two width still available. Stop if exhausted.
+Every peel leaves less than half the previous width. Thus the
+remainders on one side, at most three, have total area
+less than \(S/256\).
+
+Reserve the first strip in the largest rectangle. Its width \(F\)
+is greater than \(w/2\), so \(Fh>S/6\).
+If \(h<12\), all opposite remainders together have area below
+\(F\). Take this area from a single unit row of the reserved strip,
+one part for each opposite remainder. Otherwise let \(G\) be the
+largest power of two at most \(h/12\). Then
+\[
+       G>h/24,\qquad F>6G,\qquad FG>S/144 .
+\]
+Apply Lemma~\ref{lem:four} separately to the opposite remainders.
+Their strips use height at most \(12G\le h\). Do this in both
+directions. At most \(24\) pairs have been issued.
+
+On each side at most \(23\) other peeled strips, \(12\) unused ends
+and the rest of the reserved strip remain. Each of these at most
+\(36\) rectangles has a power-of-two side. Use it as the reading
+width and align the two lists by area. The last ends coincide, so
+there are at most \(71\) nonempty overlaps. The smaller of any two
+reading widths divides the larger. Lemma~\ref{lem:rows} gives
+\(24+71\cdot10=734\) pairs in all.
+
+For the size bounds, before issuing the first pairs at most
+\(23+12+25=60\) rectangles are needed on either side, counting
+all divided remainders and receiving strips. During the second
+part keep the at most \(36\) rectangles and the current row end,
+preparing at most ten pieces per overlap. These estimates are below
+\(72\). Taking always from the right or top leaves the prefix of the
+remaining part unchanged. Selecting the peeled strip, a receiving
+strip and its unused end takes at most three additional powers.
+Reading a portion of it takes at most two more. The cuts of a small
+remainder itself have depth at most two. All powers of two here
+are found from bit lengths and integer comparisons.
+\end{proof}
+
+\section{An area bound from the inverse distance}\label{sec:inverse}
+
+The next proof uses the initial wide strips and the local choice of
+modulus of \cite{Inverse}. The change is at the last corners.
+Every overlap now uses a bounded number of pairs even if its
+reading widths have no divisibility relation.
+
+\begin{proof}[Proof of Theorem~\ref{th:inverse}]
+Choose the axes with \(W\ge H\) and take \(k=k_*\).
+If \(k=0\), each tile length divides a wall. A grid suffices
+if they divide different walls. Otherwise one wall is a multiple
+of \(p\) and the other is at least \(p\). To express any
+\(z\ge p\) as a sum of tile lengths, choose \(0\le j<a\)
+with \(jb\equiv z\pmod a\). Then \(jb<p\), so use those \(j\)
+copies of \(b\) and fill the rest by \(a\)'s.
+
+For \(k>0\) let \(A'=\res{b^{-1}}a\) and
+\[
+       N=\min(aA,bA'),\qquad
+       D=\text{largest power of two at most }p/(2N).
+\]
+The sum \(aA+bA'\) is congruent to one modulo \(p\) and
+strictly between one and \(2p\). Hence it is \(p+1\).
+The two terms cannot agree since both would then be divisible by
+\(p\). Thus \(N\le p/2\). Also \(N\ge b\) since \(aA\equiv1\pmod b\)
+and \(aA>1\). We have \(N\le aJ+1\), and consequently
+\begin{equation}\label{eq:inverse-cap}
+  1\le D\le a/2,\qquad b/D<4N/a\le4J+4/a\le6J .
+\end{equation}
+Let \(\mm\) divide \(N\) and \(\mpo\) divide \(N-1\).
+For any equal-area pair with sides at most \(D\), use
+Corollary~\ref{cor:units} with units one, \(N_i=N\) and
+\(E_i=N-1\). Both dimensions in \eqref{eq:local} are strictly
+less than \(p\), since \(2DN\le p\).
+
+For each modulus prepare a list of total area \(k\) with at most
+five rectangles, all sides at most \(b\).
+After the minimizing product put \(l=\fl{b/m}\) and write
+\((k-D_m)/m=lq+z\) with \(0\le z<l\).
+Use \(lm\times q\) and \(zm\times1\). Since
+\(lm>b/2\) and \(k<b^2/4+p\le5b^2/4\), the height \(q<5b/2\)
+can be split into at most three heights at most \(b\).
+
+First take full columns of width \(D\) from the right of each
+rectangle. Align the two sequences by height, consuming from
+the top and issuing an identical pair at the next column end
+on either side. Stop when either sequence is exhausted.
+This takes at most \(10b/D\) pairs. On the exhausted side the
+remainders have widths less than \(D\), so the remaining area
+\(S\) in either list is at most \(5bD\). There are at most six
+rectangles on either side, including one possible partial column.
+
+Divide each residual \(x\times y\) rectangle in both directions
+into full lengths \(D\) and an eventual shorter length. This gives
+at most four rectangular regions of equal-sized pieces within
+each region. The number of pieces per original rectangle is
+\[
+          \ceil{x/D}\ceil{y/D}
+             \le xy/D^2+(x+y)/D+1 .
+\]
+Over both lists the count is at most
+\(2S/D^2+24b/D+12\le40b/D\), using \(b/D\ge2\).
+Visit each region one column at a time, from the right and top.
+Read each piece in rows. Align by cumulative area, stopping at
+each piece end on either side. One such overlap occupies at most
+three rectangles in each list, a first row end, some whole rows
+and a final row portion. Use Lemma~\ref{lem:match} on these two
+collections. Every resulting pair fits the cap \(D\). Padding
+each overlap to exactly 734 transitions with idle steps gives
+\begin{equation}\label{eq:inverse-count}
+       t\le (10+734\cdot40)b/D <180000 J .
+\end{equation}
+
+At most \(24\) regions, two remainders for the current column and
+piece, and two more for the current row and later rows accompany
+the \(72\) rectangles of Lemma~\ref{lem:match}. The inherited
+prefix starts with at most two powers for the sign. Selecting a
+full column and a piece of it adds at most two. Forming a region
+takes at most two more, selecting a column and piece another two,
+and reading a row portion another two. The five powers in
+Lemma~\ref{lem:match} bring the total below \(16\).
+A factor with prefix length \(16\) has at most \(4+2\cdot16\)
+syllables. Thus a lift of the two remaining lists and the final two
+powers has length at most \(2\cdot100(4+2\cdot16)+2<10000\).
+The same limit allows the preceding factors, inherited prefixes
+and sign correction in a conjugator. Equations~\eqref{eq:inverse}
+and~\eqref{eq:inverse-count} allow the first line of
+Lemma~\ref{lem:place}, proving attainment.
+\end{proof}
+
+\section{Choosing two units on each axis}\label{sec:basis}
+
+For the prescribed-waste theorem the scale in
+\eqref{eq:inverse-cap} may be as small as one. We need a local
+construction that does not deteriorate when \(J\) is large.
+We will choose two units \(d_1,d_2\) instead of measuring all
+lengths in units of one. Each unit has to do two jobs.
+It must allow short integral expressions for the side lengths.
+It must also be a difference of complementary tile multiples
+small enough to use in a cyclic array.
+
+Here \(D\) is a new positive integer with \(30000D\le a\).
+It is the largest length of an input piece to the local
+construction, independent of the earlier inverse cap.
+We first give the arithmetic, then explain how negative
+coefficients can be used in a dissection of positive rectangles.
+
+\begin{lemma}[A positive basis]\label{lem:basis}
+There is a sign \(\varepsilon\in\{1,-1\}\) and a basis
+\[
+ V=\begin{pmatrix}d_1&d_2\\z_1&z_2\end{pmatrix}
+ \quad\text{of}\quad
+ \Lambda=\{(d,z)\in\Z^2:\ d+\varepsilon b z\equiv0\pmod a\}
+\]
+whose four entries are positive. There exist positive integers
+\(L_1,L_2\) with \(L_1 L_2\ge D\) such that the basis satisfies
+\begin{equation}\label{eq:sizes}
+           d_i L_i\le3D,\qquad z_i L_i\le3a,\qquad i=1,2.
+\end{equation}
+The determinant has absolute value \(a\), and
+\(\gcd(d_1,d_2)=1\). Every integer \(t\in[1,D]\) has an expression
+\begin{equation}\label{eq:lift}
+        t=d_1\widehat t_1+d_2\widehat t_2,\qquad
+        |\widehat t_i|\le 6L_i .
+\end{equation}
+The basis and expressions can be found in polynomial bit time.
+\end{lemma}
+\begin{proof}
+Put \(k=\fl{\sqrt D}\). Of the \(k+1\) distinct residues
+\(b^{-1}t\bmod a\) for \(0\le t\le k\), two are at circular
+distance at most \(a/(k+1)\). Subtract the smaller index from
+the larger. Choosing the sign of the shorter circular difference
+gives
+\[
+   1\le d_1\le k,\qquad 1\le z_1\le a/(k+1),\qquad
+   d_1+\varepsilon b z_1=a r_1 .
+\]
+The integer \(r_1\) can be negative. Divide \(d_1,z_1,r_1\)
+by \(\gcd(r_1,z_1)\). Since \((r,z)\mapsto(ar-\varepsilon b z,z)\)
+maps \(\Z^2\) bijectively onto \(\Lambda\), the first vector is now
+primitive in that lattice.
+
+Set
+\[
+     L_2=\max(d_1,\ceil{D z_1/a}),\qquad L_1=\ceil{D/L_2}.
+\]
+Then \(L_2\le k+1\), \(z_1 L_2\le a\), and \(d_1 L_2\le D\).
+For the last inequality, if \(L_2=k+1\) then \(D>k(k+1)\).
+Also \(L_2\le D\) and \(L_1L_2< D+L_2\le2D\), giving
+\eqref{eq:sizes} for the first column.
+
+Bézout's identity in the \((r,z)\) coordinates extends the
+first column to a basis with determinant of either sign.
+If \(a d_1\ge D z_1\), choose determinant \(a\) and add a
+multiple of the first column to the second to make
+\(1\le d_2\le d_1\). Now \(L_2=d_1\) and
+\[
+             0<z_2=(a+d_2 z_1)/d_1\le a/d_1+z_1 .
+\]
+Otherwise use determinant \(-a\) and arrange \(1\le z_2\le z_1\).
+Here \(D z_1/a>d_1\ge1\), so \(a/z_1\le2D/L_2\), and
+\[
+             0<d_2=(a+d_1 z_2)/z_1\le a/z_1+d_1 .
+\]
+These estimates prove \eqref{eq:sizes}. Projection onto the
+first coordinate maps \(\Lambda\) onto all integers, so
+\(d_1,d_2\) are coprime.
+
+For each \(t\) lift \((t,z)\) with \(0\le z<a\) to its integral
+column of basis coefficients \(\widehat t=V^{-1}(t,z)^\tr\).
+Its first entry has absolute value at most
+\((D z_2+a d_2)/a\le6D/L_2\le6L_1\). The other entry follows
+by exchanging the indices.
+
+To compute a short vector put \(c=\res{b^{-1}}a\) and
+\(h=\fl{a/(k+1)}\). Binary search for the first \(t\in[1,k]\)
+with \(1\le\res{ct}a\le h\) or \(a-h\le\res{ct}a<a\).
+Both near endpoints count. For a positive integer \(v\),
+the indicator of \(\res{ct}a<v\) is
+\(\fl{ct/a}-\fl{(ct-v)/a}\), so a prefix count needs only
+a bounded number of floor sums. Each floor sum is computed
+by Euclidean division. Explicitly, in
+\(\sum_{i=0}^{n-1}\fl{(c i+f)/a}\) take out integral quotients
+of \(c,f\) first. For \(0<c<a,\ 0\le f<a\), write
+\(nc+f=q a+r\) with \(0\le r<a\). Counting by levels \(1,\ldots,q\)
+gives \(\sum_{i=0}^{q-1}\fl{(a i+r)/c}\).
+Indeed level \(j\) contributes \(n-\ceil{(ja-f)/c}\).
+The moduli follow the Euclidean algorithm, stopping at zero
+slope or zero count. The other basis operations are integer
+arithmetic and the extended Euclidean algorithm.
+\end{proof}
+
+We need to use the units on two axes at once. For a rectangle
+of width \(x\) and height \(y\), expand the product of the two
+expressions in \eqref{eq:lift}. Entry \(i,j\) has coefficient
+\(\widehat x_i\widehat y_j\) and unit area \(d_i d_j\).
+For two rectangles of equal area, the differences of their four
+coefficients need not vanish separately. The following calculation
+separates them.
+
+\begin{lemma}[Four area balances]\label{lem:null}
+Let \(x,y,u,v\) be integers in \([1,D]\) with \(xy=uv\). Put
+\[
+    d=(d_1,d_2),\quad \nu=(d_2,-d_1)^\tr,\qquad
+    P=\widehat x\widehat y^\tr-\widehat u\widehat v^\tr .
+\]
+There are integral column vectors \(q,s\) with
+\begin{equation}\label{eq:matrix}
+       P=\nu q^\tr+s\nu^\tr,\qquad
+       |q_j|\le8694 L_j,\qquad |s_i|\le459 L_i .
+\end{equation}
+They can be found in polynomial bit time.
+\end{lemma}
+\begin{proof}
+Since \(d P d^\tr=0\), the column \(P d^\tr\) is an integral
+multiple \(t\nu\) of the primitive vector perpendicular to \(d\).
+Choose \(q\) with \(d q=t\) by Bézout's identity.
+Every row of \(P-\nu q^\tr\) is an integral multiple of \(\nu^\tr\),
+which gives the claimed form.
+
+We have \(|P_{ij}|\le72 L_i L_j\) and
+\(|\nu_i|\le3 L_i\). Since
+\[
+     a=|\nu_1 z_1+\nu_2 z_2|
+       \le 3a\bigl(|\nu_1|/L_1+|\nu_2|/L_2\bigr),
+\]
+some \(h\) has \(|\nu_h|\ge L_h/6\).
+Subtract an integral multiple of \(\nu\) from \(q\) to make
+\(|q_h|\le|\nu_h|/2\), preserving \(d q=t\).
+Use this choice to compute \(s\). Column \(h\) of the identity
+gives \(|s_i|\le(72+9/2)6 L_i=459 L_i\).
+Row \(h\) now gives \(|q_j|\le(72+3\cdot459)6 L_j=8694 L_j\).
+\end{proof}
+
+\section{Ten common squares}\label{sec:stable}
+
+A sign in the preceding calculation will indicate which list
+contains a rectangle. Call the \(a\)-list positive and the
+\(b\)-list negative for this purpose only. The sign says nothing
+about which initial residue product was chosen in that list.
+
+\begin{lemma}[Local replacement]\label{lem:stable}
+Suppose \(1\le D,\ 30000D\le a\) and the integers \(x,y,u,v\)
+in \([1,D]\) satisfy \(xy=uv\). Put an \(x\times y\) rectangle in the first
+list and a \(u\times v\) rectangle in the second. Include ten
+squares of side \(30000D\) in each list. These lists can be issued
+in at most \(3000\) pairs. Every pair is identical or admits
+a packing as in Corollary~\ref{cor:units}, with both dimensions
+at most \(110000p\). Each unequal pair has nonzero width and
+height residues modulo \(p\). The cuts and the array descriptions can be computed
+in polynomial bit time.
+\end{lemma}
+
+\begin{proof}
+\emph{Realizing a difference.}
+Suppose the positive input width is written \(x=R-S\) with
+\(R,S>0\). Take an \(R\times y\) box from a fresh square
+in each list. Match the old \(x\times y\) to that part of the
+new negative box. This leaves a positive \(R\times y\) and
+a negative \(S\times y\). The same rule works on a negative
+input by exchanging the lists, and on heights by exchanging
+the axes. A sum of two positive lengths needs just a cut.
+Drop zeros.
+
+Apply this operation to \eqref{eq:lift} first for the width and
+then for the heights of the resulting pieces. At most three
+common boxes per original input are needed. Each current piece is
+assigned to a cell \((i,j)\) in a two by two table. A rectangle
+of \emph{coefficient dimensions} \(r,t\) in that cell has actual
+dimensions \(r d_i,t d_j\). The signed total of coefficient
+areas in the cell is now \(P_{ij}\).
+
+\emph{Balancing the four cells.}
+Use Lemma~\ref{lem:null}. For each nonzero \(q_j\), take a common
+box of dimensions \(d_1d_2\) by \(|q_j|d_j\). Assign its two
+copies to cells \((1,j),(2,j)\), with the signs of
+\(-\nu_i q_j\). These signs are opposite and the widths agree
+because
+\[
+                     d_1|\nu_1|=d_2|\nu_2|=d_1d_2 .
+\]
+For each nonzero \(s_i\) use dimensions \(|s_i|d_i\) by \(d_1d_2\)
+and the signs of \(-s_i\nu_j\). This needs at most four more
+common boxes. Every requested dimension is at most
+\(3\cdot8694D\) by \eqref{eq:sizes}--\eqref{eq:matrix}, so
+each box fits in its own square. Match the unused ends of the
+square identically, in at most two rectangles.
+
+In each cell the coefficient areas now satisfy
+\[
+     \widehat x_i\widehat y_j-\widehat u_i\widehat v_j
+                     -\nu_i q_j-s_i\nu_j=0.
+\]
+There are at most four rectangles in that cell. If it is nonempty,
+at most three are on either side. Apply Lemma~\ref{lem:match}
+\emph{in coefficient dimensions}. Multiply every cut position by
+the unit \(d_i\) or \(d_j\) of its physical axis. The cuts are
+integral. Including the immediate matches and the unused boxes,
+the total is at most \(4\cdot734+6+20+10<3000\).
+
+\emph{Packing a pair.}
+If \(\varepsilon=1\), use
+\[
+        N_i=d_i+bz_i,\quad E_i=bz_i,\qquad(\mm,\mpo)=(a,b).
+\]
+If \(\varepsilon=-1\), use
+\[
+        N_i=bz_i,\quad E_i=bz_i-d_i,\qquad(\mm,\mpo)=(b,a).
+\]
+The lengths are positive since \(d_i<b\).
+In either case \(\mm\mid N_i,\ \mpo\mid E_i,\ N_i-E_i=d_i\)
+and \(N_i\le6p/L_i\).
+
+Take a matched pair from cell \((i,j)\). In coefficient dimensions
+write \(r\times s\) on the side with modulus \(\mm\) and \(t\times w\)
+on the other. The coefficients after cutting satisfy
+\(r,t\le8694 L_i,\ s,w\le8694 L_j\).
+Corollary~\ref{cor:units} gives a packing in dimensions
+\[
+        X=r E_i+t N_i,\qquad Y=s E_j+w N_j .
+\]
+Each is at most \(104328p\), even when the two scales \(L_i,L_j\)
+differ greatly. Its loss is \(rs d_i d_j\).
+The residues are nonzero modulo \(p\) since each physical piece
+has positive sides strictly smaller than \(a\). This proves
+the lemma.
+\end{proof}
+
+\begin{example}\label{ex:balance}
+Consider the \(1\times6\) and \(2\times3\) rectangles in
+Figure~\ref{fig:balance}. Use \(a=300001,\ b=300004,\ D=9\).
+Here \(\varepsilon=-1\) and a possible basis is
+\[
+       V=\begin{pmatrix}3&2\\1&100001\end{pmatrix}.
+\]
+The lifts of \(1,6,2,3\), in this order,
+are \((-1,2)^\tr,(2,0)^\tr,(0,1)^\tr,(1,0)^\tr\).
+Thus \(P\) has first column \((-2,3)^\tr=-\nu\) and second
+column zero. We may take \(q=(-1,0)^\tr,\ s=0\).
+
+First use the width identity \(1=4-3\). A common \(4\times6\)
+box leaves a positive \(4\times6\) and a negative \(3\times6\).
+The old negative \(2\times3\) remains.
+A second common box of size \(6\times3\) corrects the first column
+of \(P\). In cell \((1,1)\) the positive \(6\times3\) now matches
+the negative \(3\times6\). In \((2,1)\) the positive \(4\times6\)
+matches the negative \(2\times3\) and \(6\times3\) together.
+In units \(2,3\) this last comparison is a \(2\times2\) square
+against a unit square and a \(3\times1\) rectangle. Three identical
+pairs suffice there.
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.392cm,y=.392cm,font=\small]
+\node at (5,8.2) {Width \(1=4-3\)};
+\draw[aBox] (0,0) rectangle (1,6);
+\draw[boxEdge] (2,0) rectangle (6,6);
+\draw[vacBox] (2,0) rectangle (3,6);
+\draw[motionArrow] (.5,6.2) .. controls (.5,7.4) and (2.5,7.4) .. (2.5,6.2);
+\draw[aBox] (7,0) rectangle (11,6);
+\node at (4.5,3) {\(-3\)};
+\node at (9,3) {\(+4\)};
+\node[below] at (.5,-.15) {\(+1\)};
+\node[below] at (4,-.15) {Cut};
+\node[below] at (9,-.15) {Keep};
+\draw[motionArrow] (11.8,3)--(13.8,3);
+\begin{scope}[shift={(14.8,0)}]
+\node at (11.2,8.2) {Two balanced cells};
+\draw[bBox] (0,3.7) rectangle (6,6.7);
+\draw[boxEdge] (7,.7) rectangle (10,6.7);
+\node at (3,5.2) {\(+6\times3\)};
+\node[rotate=90] at (8.5,3.7) {\(-3\times6\)};
+\node at (5,-.3) {Cell \((1,1)\)};
+\begin{scope}[shift={(11.6,.7)}]
+\draw[aBox] (0,0) rectangle (4,6);
+\draw[boxEdge] (0,3)--(4,3) (2,3)--(2,6);
+\node at (2,1.5) {\(A\)};
+\node at (1,4.5) {\(B\)};
+\node at (3,4.5) {\(C\)};
+\draw[bBox] (5,0) rectangle (11,3);
+\draw[boxEdge] (9,0)--(9,3);
+\draw[boxEdge] (5,3.5) rectangle (7,6.5);
+\node at (7,1.5) {\(A\)};
+\node at (10,1.5) {\(B\)};
+\node at (6,5) {\(C\)};
+\node at (5.5,-1) {Cell \((2,1)\)};
+\end{scope}
+\end{scope}
+\end{tikzpicture}
+\caption{Signs indicate the list containing a piece. Match the
+old unit-width strip with the marked part of the opposite copy.
+On the right the two shaded \(6\times3\) boxes are the two copies
+of the second common box. The letters show the three final
+translated pairs. Unused parts of the large squares are omitted.}
+\label{fig:balance}
+\end{figure}
+
+\begin{example}[Using all ten boxes]\label{ex:all}
+For \(D=8,\ a=240001,\ b=240012\), take \(\varepsilon=-1\)
+and use basis columns \((2,65455)^\tr,(5,43637)^\tr\).
+The lifts of \(1\) and \(3\) are \((3,-1)^\tr\) and
+\((4,-1)^\tr\). Matching \(1\times3\) to \(3\times1\)
+therefore uses two differences in width and four in height.
+For \(\nu=(5,-2)^\tr\) take \(q=(-2,1)^\tr\) and
+\(s=(2,-1)^\tr\) in \eqref{eq:matrix}. Both entries of each
+are nonzero, so all four correction boxes are used as well.
+\end{example}
+
+\section{Finding the common squares inside the waste}\label{sec:banks}
+
+We now prove Theorem~\ref{th:waste}. The ten squares in
+Lemma~\ref{lem:stable} are paid for by parts of the two lists
+that were already present. Two rounds of cuts suffice. The first
+works at different horizontal and vertical scales. It leaves
+only a few rectangles that need finer cuts. The second uses
+squares, so Lemma~\ref{lem:stable} will apply to the final pieces.
+
+\subsection{Controlling the proportions}
+
+For \(K>0\), take the target
+\[
+      k=\begin{cases}
+        k_*+p,&k_*<p\le K,\\
+        k_*,&\text{otherwise}.
+      \end{cases}
+\]
+Then \(0<k\le K\) and \(p/k\le B=\ceil{p/K}\).
+For \(K=0\) the tiling at the start of Section~\ref{sec:inverse}
+already suffices. Choose the physical axes with \(W\ge H\)
+before all further cuts. Later exchanges of reading axes do not
+change this order in the placement lemma.
+
+\begin{lemma}[Initial lists]\label{lem:proportions}
+After at most six identical pairs the two lists may be taken to
+have at most four rectangles each, of equal remaining area \(S>0\).
+Let \(X,Y\) be the two coordinate maxima among these rectangles.
+Choose common reading axes so that \(X\ge Y\). Then
+\begin{equation}\label{eq:prop}
+ X\le8b,\qquad Y\le8a,\qquad \rho:=XY/S\le16B,\qquad
+ X/Y\le128B .
+\end{equation}
+All rectangles issued in this reduction have sides less than \(p\).
+\end{lemma}
+\begin{proof}
+Start with the minimizing product and the rectangle
+\(m\times((k-D_m)/m)\) in each modulus. The latter rectangle
+may use either orientation. In the following calculations use
+horizontal and vertical maxima \(X',Y'\) before the final ordering
+of the common reading axes. All descriptions in the actual
+coordinate system retain the physical cut directions.
+
+If \(k<8a^2\), use both lists as they stand with the longer
+dimension of the minimizing product for \(b\) horizontal and
+the extra rectangles of widths \(m\). Then \(S=k\),
+\(X'\le b\) and \(Y'\le8a\), since the shorter product side
+for \(b\) is at most \(\sqrt k\). Thus \(\rho\le8p/k\).
+The list for \(a\) has at most two widths at most \(a\), so
+\(Y'\ge k/(2a)\). Also \(X'\ge k/(16a)\), by the two heights
+at most \(8a\). Consequently
+\[
+          X'/Y'\le2p/k,\qquad Y'/X'\le128a^2/k .
+\]
+The bounds follow. If \(b\ge8\), the strict height bound \(8a\)
+is at most \(p\). If \(b<8\), we have \(b^2/4<p\), so \(k<2p\).
+The extra heights are then below \(2b\le p\).
+All widths are strictly below \(p\) as well.
+
+Now let \(k\ge8a^2\). We have \(k<\max(b^2/4+p,2p)\), so \(b>2a\).
+Both rectangles in projection \(b\) have sides at most \(b\).
+Indeed their extra height is less than \(2a\) or less than
+\(a+a^2/(4b)\), according to the choice of \(k\).
+Choose the larger of these rectangles in area and give it
+width \(U\) at least its height \(V\), by an exchange of reading
+axes if needed. Then \(UV\ge k/2\), \(U\ge2a\)
+and \(V\ge k/(2b)\). Put
+\[
+       v=\min(V,\ceil{a/2}),\qquad d=\ceil{a/(2v)} .
+\]
+Reserve a \(da\times v\) corner. If \(v=\ceil{a/2}\) then
+\(d=1\). Otherwise \(da\le a^2/V\le U/4\).
+The reserved area lies between \(a^2/2\) and \(a^2\), and
+the width is at most \(a+a^2/(2V)\le a(1+p/k)\).
+
+There are at most three rectangles outside this corner, including
+the other container. On each, peel off the largest possible
+multiple of \(a\) in width, then in height on the remainder.
+Issue these at most six strips identically, adding them initially
+to the list for \(a\) as neutral terms. The reserved corner and
+the remaining pieces have total area \(a^2/2\le S<4a^2\).
+In projection \(a\) use the minimizing product and a rectangle of
+width \(a\) and height \((S-D_a)/a\). This is a positive integer
+height since \(D_a\le a^2/4\) and only multiples of \(a\)
+in area have been set aside. We have
+\[
+       a\le X'\le a(1+p/k),\quad a/4\le Y'\le4a .
+\]
+These inequalities give \(\rho\le8(1+p/k)\le16B\) and
+\(\max(X'/Y',Y'/X')\le 8 B\).
+Each side is below \(p\). The construction in projection \(a\)
+may start with the extra height \((S-D_a)/a\), since the earlier
+six strips already provide the other neutral terms.
+\end{proof}
+
+\subsection{A rule for cutting strips}
+
+We describe the same operation at two different scales.
+For dimensions \(M,N\), divide a rectangle of width \(x\)
+and height \(y\) into four regions using
+\[
+      x=q M+u,\qquad y=l N+v,\qquad 0\le u<M,\quad 0\le v<N .
+\]
+There is an array of \(q l\) complete \(M\times N\) cells,
+a right strip of width \(u\) and height \(lN\), a top strip of
+width \(qM\) and height \(v\), and an \(u\times v\) corner.
+Any region can be absent.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.285cm,y=.285cm,font=\small]
+\draw[pale] (0,0) rectangle (15,12);
+\foreach \i in {5,10}{\draw[boxEdge] (\i,0)--(\i,12);}
+\foreach \i in {4,8}{\draw[boxEdge] (0,\i)--(15,\i);}
+\draw[aBox] (15,0) rectangle (18,12);
+\draw[bBox] (0,12) rectangle (15,14);
+\draw[dark] (15,12) rectangle (18,14);
+\foreach \i in {4,8}{\draw[boxEdge] (15,\i)--(18,\i);}
+\foreach \i in {5,10}{\draw[boxEdge] (\i,12)--(\i,14);}
+\draw[frameLine] (0,0) rectangle (18,14);
+\node at (7.5,6) {\(M\times N\)};
+\node at (16.5,10) {\(1\)};
+\node at (16.5,6) {\(2\)};
+\node at (16.5,2) {\(3\)};
+\node at (12.5,13) {\(A\)};
+\node at (7.5,13) {\(B\)};
+\node at (2.5,13) {\(C\)};
+\node[above] at (9,14.4) {Source, \(18\times14\)};
+\node[below] at (9,-.4) {One \(3\times2\) corner};
+\draw[motionArrow] (19,9)--(22,11.5);
+\draw[motionArrow] (19,6)--(22,3.5);
+\begin{scope}[shift={(23,9.5)}]
+\draw[aBox] (1,0) rectangle (4,4);
+\draw[aBox] (4,0) rectangle (7,4);
+\draw[aBox] (7,0) rectangle (10,4);
+\draw[frameLine] (0,0) rectangle (10,4);
+\draw[frameLine] (5,0)--(5,4);
+\node at (2.5,2) {\(3\)};
+\node at (4.5,2) {\(2\)};
+\node at (6,2) {\(2\)};
+\node at (8.5,2) {\(1\)};
+\node[right] at (10.35,2) {Right strips};
+\end{scope}
+\begin{scope}[shift={(23,1)}]
+\draw[bBox] (5,2) rectangle (10,4);
+\draw[bBox] (5,0) rectangle (10,2);
+\draw[bBox] (0,2) rectangle (5,4);
+\draw[frameLine] (0,0) rectangle (10,4);
+\draw[frameLine] (5,0)--(5,4);
+\node at (7.5,3) {\(A\)};
+\node at (7.5,1) {\(B\)};
+\node at (2.5,3) {\(C\)};
+\node[right] at (10.35,2) {Top strips};
+\end{scope}
+\node[above] at (28,14.4) {Opposite list};
+\end{tikzpicture}
+\caption{Cutting with \(M=5,\ N=4\). Each set of strips goes to
+its own sequence of complete cells on the opposite side. Piece \(2\)
+splits at a cell boundary. The unused end below \(C\) has the full
+width \(M\). It will be kept at that width in the next round.}
+\label{fig:banks}
+\end{figure}
+
+\begin{lemma}[Two reserved sequences]\label{lem:strip}
+In each list reserve two disjoint sequences of whole \(M\times N\)
+cells. The first must have at least as many cells as the opposite
+list has height-\(N\) pieces in its right strips. The second
+must have at least as many as the opposite list has width-\(M\)
+pieces in its top strips. Then all strips can be issued by
+translations with at most two pairs per strip piece. In either
+list, besides complete cells, there remain at most one corner
+per input rectangle and two parts of cells.
+\end{lemma}
+\begin{proof}
+For the right strips, visit their height-\(N\) pieces in order.
+Receive them from the right in the first opposite sequence.
+Split a piece at a cell boundary if necessary. Every piece has
+width below \(M\), so this happens at most once per piece.
+At the end at most one cell is partially used.
+Likewise receive the width-\(M\) pieces of the top strips from
+above in the second sequence. Repeat for the other direction.
+Neither sequence is itself cut into input strips. A last cell in
+the second sequence can retain the entire width \(M\).
+\end{proof}
+
+\subsection{First round}
+
+Set \(c=4096\). If \(S<cX\), read each list in unit-height
+rows. Aligning by length takes at most \(8Y<8c\rho\)
+identical pairs, which finishes the dissection in this case.
+Otherwise use the integers
+\begin{equation}\label{eq:scale}
+\begin{aligned}
+  M_0&=\fl{S/(cY)},\qquad N_0=\fl{S/(cX)},\\
+  D&=\max(1,\fl{N_0/2^{20}}),\\
+  M&=D\fl{M_0/D},\qquad N=D\fl{N_0/D}.
+\end{aligned}
+\end{equation}
+Thus \(1\le D\le N\le M\), with both \(M,N\) divisible
+by \(D\). Since each floor of a real number at least one is
+at least half that number, we have
+\begin{equation}\label{eq:ratios}
+  X/M,\ Y/N\le4c\rho,\qquad M/N\le4X/Y\le512B,
+  \qquad M/D<2^{30}B .
+\end{equation}
+The last estimate uses \(N/D<2^{21}\).
+Also \(S\le4XY\), so \(N_0\le Y/1024\le a/128\).
+For \(D>1\) this implies \(30000D\le a\).
+
+A largest-area container on either side has dimensions \(w,h\)
+with \(wh\ge S/4\). Its array of complete cells has
+\(m=\fl{w/M}\) columns and \(l=\fl{h/N}\) rows. Since
+\(w\ge S/(4Y)\) and \(h\ge S/(4X)\), we get
+\[
+         m,l\ge c/4,\qquad
+         m l\ge S/(16MN)\ge c^2\rho/16 .
+\]
+Use two groups of \(\fl{m/4}\) columns in this array for
+Lemma~\ref{lem:strip}. Each has at least \(c^2\rho/128\)
+cells, greater than either demand \(4Y/N,\ 4X/M\le16c\rho\).
+The two directions together use at most \(128c\rho\) pairs.
+
+We now have at most six rectangles on each side besides the
+complete cells. Each has width at most \(M\) and height at most
+\(N\). Reserve the following further regions identically on both
+sides, in complete cells of the still untouched half of the large
+array.
+\begin{itemize}
+\item Two rectangles \(6M\times N\) receive strips in the second
+round.
+\item One \(M\times N\) cell permits a correction in area.
+\item A \(32M\times32N\) rectangle supplies the common squares for
+Lemma~\ref{lem:stable}.
+\end{itemize}
+These fit side by side at the top, since at least 512 columns and
+1024 rows are available. Each reservation leaves complete cells
+below it. Match the other complete cells one by one until one side
+runs out. This takes at most
+\[
+             S/(MN)\le16 c^2\rho\le 2^{32}B
+\]
+pairs. At most six complete cells are left unmatched. Indeed the
+two lists have equal remaining area, all reservations have the same
+area on both sides, and the six small rectangles on either side
+have total area at most \(6MN\).
+
+\subsection{Second round}
+
+Use the rule of Figure~\ref{fig:banks} on the at most six small
+rectangles on each side, this time with \(D\times D\) cells.
+An input of the full width \(M\) contributes exactly \(M/D\)
+columns of whole squares up to its height rounded down to a
+multiple of \(D\). Its entire remaining top strip enters the
+rule as well. In particular no reduction modulo \(M\) discards
+a full-width part.
+
+There are at most \(6N/D\) right-strip pieces and \(6M/D\)
+top-strip pieces on either side. Each \(6M\times N\) reservation
+contains \(6MN/D^2\) squares, enough for either sequence.
+Lemma~\ref{lem:strip} uses at most \(48M/D\) pairs.
+There are now at most eight small rectangles on each side with
+both dimensions at most \(D\). All other unused parts, apart from
+the paired \(32M\times32N\) reservations, are rectangular arrays
+of \(D\times D\) squares.
+
+\begin{lemma}[The last corners]\label{lem:last}
+The remaining small rectangles can be matched using the correction
+cell and the paired reservations, with at most \(10^8\) further
+pairs. Only ordinary rectangles and the arrays of
+Lemma~\ref{lem:stable} are used.
+\end{lemma}
+\begin{proof}
+For \(D=1\) the second round leaves no small rectangles, since
+every input has integral dimensions. Match the paired reservations
+identically in this case. For the rest of the proof assume \(D>1\),
+so \(N/D\ge2^{20}-1\).
+The two totals in the small rectangles differ by an integral
+multiple of \(D^2\) because all other remaining areas are multiples
+of \(D^2\) or come in identical pairs. Add at most eight individual
+\(D\times D\) squares to the smaller list from its correction cell.
+Take them together in the top row and retain the two unused
+rectangular regions for later. The lists of at most sixteen
+rectangles now have equal total area.
+
+Read them by rows, aligning by cumulative area at every rectangle
+end. There are at most \(31\) overlaps. Each gives at most three
+rectangular parts per side. Lemma~\ref{lem:match} yields at most
+\(31\cdot734=22754\) pairs, all sides at most \(D\).
+
+For each such pair use one square of side \(120000D\) from each
+paired reservation. Cut it into sixteen squares of side \(30000D\).
+Apply Lemma~\ref{lem:stable} using ten of these in each list.
+Match the other six identically. The reservations suffice since
+\[
+        \fl{32N/(120000D)}^2\ge 279^2 > 22754 .
+\]
+Set aside any shorter bottom strip and left edge strip once.
+Visit full squares in columns from the right, within a column
+from the top. Open only the next square and match unused parts
+of the paired reservations identically at the end. These need
+at most four rectangles, allowing shorter lengths at the edges
+and one partial column. Thus \(22754\cdot3006+4<10^8\)
+pairs suffice. No square has been added to the prescribed waste.
+\end{proof}
+
+Only complete square arrays on the two sides remain.
+Read each in columns of width \(D\), aligning by height.
+Their total widths on either side are at most \(26M\).
+Indeed the at most six unmatched complete \(M\times N\) cells
+and six bodies of small rectangles use at most \(12M\).
+The two second-round reservations use at most \(12M\), including
+one possible incomplete column in each. The correction cell uses
+at most \(2M\). The final alignment uses at most \(52M/D\)
+identical pairs.
+
+\subsection{Space and number of transitions}
+
+\begin{proof}[Proof of Theorem~\ref{th:waste}]
+The two rounds and the local replacement give at most
+\[
+  t\le 6+128c\rho+2^{32}B+100M/D+10^8<10^{12}B
+\]
+pairs, by \eqref{eq:prop} and \eqref{eq:ratios}.
+The unit-row case satisfies the same last bound.
+All ordinary rectangles have sides strictly below \(p\).
+The paired reservations have sides at most \(32M,32N\),
+also below \(p\) since \(M\le X/1024,\ N\le Y/1024\).
+Thus every nonidle transition meets the local hypotheses of
+Lemma~\ref{lem:place}.
+
+We give details of the simultaneous lists to justify use of that
+lemma even when the number of pairs is large. Always visit a
+rectangular array by whole columns from the right and, in each
+column, from the top. Keep the future columns as one rectangle.
+At most two additional regions hold the current column and
+the unvisited part of a current cell. A strip is likewise visited
+from one end. The two partially used cells of the first round
+are kept separately before the second round.
+
+In the first round at most sixteen regions arise from the original
+four containers. Separating the two receiving sequences and four
+further reservations in the large array requires at most twelve
+further cuts. Allow twenty more pieces for the current columns,
+strip pieces and partial cells. In the second round the six
+small inputs give at most \(24\) regions, with at most six
+additional unmatched complete cells. Even keeping the preceding
+bounds, the two receiving sequences, the divided correction cell,
+sixteen small rectangles and their current rows fit within \(160\)
+pieces per side. The current overlap uses at most \(72\) more
+by Lemma~\ref{lem:match}. Counting the open reservation column,
+its square and the sixteen slots with up to two unused ends each,
+the two expansions and four correction boxes of the lattice
+construction requires at most \(80\) more. Only one coefficient
+cell at a time needs its further \(72\) pieces. These estimates
+leave room within \(512\) for ordinary alignment and for the
+preliminary pairs.
+
+For inherited prefixes, in each round selecting a region of a
+container takes two cuts. The large array is separated into its
+two sequences and top reservations by vertical cuts and one top
+cut inside each vertical part. This adds at most two powers on
+a branch when peeling from the right. Selecting a column, a
+cell and a strip part adds at most three. Thus the initial sign,
+the two preliminary cuts of Lemma~\ref{lem:proportions} and
+both rounds fit within \(20\) powers. A partial row and the first
+application of Lemma~\ref{lem:match} add at most seven.
+From a reservation one may instead select a square, a slot and
+a box inside it by at most eight further powers. Expanding two
+coordinate lengths needs at most two more cuts along a piece's
+line of descent. In a difference the new larger box comes afresh
+from a slot. The coefficient dissection adds at most five
+powers. The resulting bound is below \(48\). These calculations
+use \eqref{eq:cut}, so traversing many successive cells does not
+build up the prefix of the remaining array.
+
+The state and simultaneous issuing conjugator, including the
+sign correction, each have length at most
+\[
+            2\cdot512(4+2\cdot48)+2(48+2)+2<110000.
+\]
+The hypotheses \eqref{eq:walls} imply \(H\ge10^{17}p\)
+and \(WH\ge t(10^{17}p)^2\) in landscape order.
+Lemma~\ref{lem:place} places the local packings. Their losses sum
+to the chosen \(k\le K\).
+\end{proof}
+
+\section{Placing the local packings}\label{sec:path}
+
+This section proves Lemma~\ref{lem:place}. We detail the
+positive-path method of \cite[Sections~3 and~4]{Uniform}
+and \cite[Section~6]{Inverse}. The additional feature here is
+the allowance for an array many periods larger than the
+residue dimensions of the step.
+
+\subsection{Free changes of a word}
+
+A path travels east and north from \((0,0)\) to \((W,H)\).
+Interchanging a positive east length followed by a positive
+north length moves the path northwest and sweeps a rectangle.
+Successive such changes have disjoint swept interiors.
+Our first path goes east through \(W\) and then north through \(H\).
+The final path goes north first.
+
+For a word \(U\), let \(S(U)\) be the path with every exponent
+\(z\) represented by an actual length \(2p+\res zp\).
+Write \(w(U),h(U)\) for its width and height. An active path
+\(S(U)\) is immediately preceded by an unused horizontal supply
+and followed by an unused vertical supply, both multiples of \(p\).
+Spent north lengths collect on the far left and spent east lengths
+on the far right. A multiple of \(p\) can be passed from its supply
+to a chosen position or released to its spent end by forward
+interchanges and parallel regroupings. Every perpendicular crossing
+has a side divisible by \(p\) and the other side at least \(p\),
+so at most two grids suffice by the filling sum in
+Section~\ref{sec:inverse}.
+
+\begin{lemma}\label{lem:free}
+Any two words of at most \(n\) syllables representing the same
+element of \(\G\) can be connected by at most \(50(n+1)^2\)
+changes of the realized word. Each change borrows at most \(3p\)
+from either supply and leaves no waste.
+\end{lemma}
+\begin{proof}
+First work with formal exponents modulo \(p\). Split each power
+by the Chinese remainder theorem into a power trivial in one
+projection and a power trivial in the other. Stably sort the
+resulting \(2n\) powers by their surviving projection. Parallel
+interchanges use a merge and split. Perpendicular ones have
+exponents divisible by complementary tile lengths. Within each
+projection combine adjacent like powers and remove zeros.
+The normal forms agree. The splits, at most
+\(2\binom{2n}{2}\) moves for each sort, and the reductions and
+their reversals fit the stated bound.
+
+On actual paths a split needs \(2p\) or \(3p\), a merge releases
+such a length and a zero syllable uses \(2p\). Forward interchanges
+of complementary powers give grids. For a reverse interchange,
+where north length \(v\) precedes east length \(u\), use
+\(P_0=3p\) and change the actual path
+\[
+ x^{P_0}y^v x^u y^{P_0}
+        \quad\longrightarrow\quad y^{P_0}x^u y^v x^{P_0}.
+\]
+The two paths enclose seven cells of the grid with widths
+\(u,P_0-u,u\) and heights \(v,P_0-v,v\). Take the left two
+in the bottom row, all three in the middle row, and the right
+two in the top row. Each cell has the required divisibilities.
+Release the outer lengths \(P_0\) to the spent ends.
+\end{proof}
+
+\subsection{One directed change}
+
+For \eqref{eq:step} first convert \(U\) freely to the word
+\[
+                  g\,x^c y^e y^{-e} x^{-c}g^{-1}U .
+\]
+Interchange the indicated first \(x^c y^e\) to \(y^e x^c\).
+The resulting word represents \(V\), since the operation has
+multiplied \(U\) on the left by \(g\rect ce^{-1}g^{-1}\).
+Finally convert freely to \(V\). An idle transition needs only
+one free conversion.
+
+For the directed interchange the two actual lengths at first
+are \(2p+c,\ 2p+e\). Borrow \(X-c\) and \(Y-e\) from the
+supplies. Both are nonnegative multiples of \(p\). Merge them
+into the indicated powers before crossing them. This gives a
+rectangle of dimensions \(2p+X,\ 2p+Y\). Place the local packing
+there with all four margins equal to \(p\).
+The four arms around it tile as shown in
+Figure~\ref{fig:exchange}. After crossing, separate and release
+the added multiples, leaving the prescribed realized powers.
+Only the local packing contributes to the loss.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.44cm,y=.44cm,font=\small]
+\foreach \i/\j/\w/\h in {0/0/4/4,4/0/2/4,0/4/4/2,4/4/2/2,6/4/4/2,4/6/2/4,6/6/4/4}{
+  \draw[aBox] (\i,\j) rectangle ++(\w,\h);}
+\draw[draw=ink,line width=1pt] (0,0)--(6,0)--(6,4)--(10,4)--(10,10);
+\draw[preaction={draw=white,line width=2pt},draw=ink,line width=1.25pt,dashed]
+     (0,0)--(0,6)--(4,6)--(4,10)--(10,10);
+\node[below] at (3,-.1) {\(P_0\)};
+\node[right] at (6.1,2) {\(v\)};
+\node[below] at (8,3.9) {\(u\)};
+\node[left] at (-.1,3) {\(P_0\)};
+\node[above] at (5,10.45) {Reverse interchange};
+\begin{scope}[shift={(16,.5)}]
+\draw[aBox] (0,0) rectangle (10,2);
+\draw[pale] (10,0) rectangle (12,7);
+\draw[aBox] (2,7) rectangle (12,9);
+\draw[pale] (0,2) rectangle (2,9);
+\draw[vacBox] (2,2) rectangle (10,7);
+\draw[frameLine] (0,0) rectangle (12,9);
+\node at (6,4.5) {\(X\times Y\)};
+\node at (5,1) {\(p+X\)};
+\node at (7,8) {\(p+X\)};
+\node[rotate=90] at (1,5.5) {\(p+Y\)};
+\node[rotate=90] at (11,3.5) {\(p+Y\)};
+\node[below] at (6,-.1) {\(2p+X\)};
+\node[above] at (6,9.95) {Directed interchange};
+\end{scope}
+\end{tikzpicture}
+\caption{Left, the solid path moves to the dashed path through
+seven tileable cells. Right, a local packing may exceed one period.
+Each surrounding arm has thickness \(p\). Both drawings are
+schematic.}
+\label{fig:exchange}
+\end{figure}
+
+Here are the numerical allowances for the two lines of
+Lemma~\ref{lem:place}. Write \(s\) for the common syllable
+limit before turning. A turn, explained below, permits a
+conjugator of length \(2s+1\). Thus the two endpoints of each
+free conversion have lengths below \(n_0\) in this table.
+Write \(B_0\) for the length allowed for one transition.
+\[
+\begin{array}{rrrr}
+\toprule
+s&n_0&B_0/p&P\\ \midrule
+10000&51000&10^{12}&10^{14}\\
+110000&551000&10^{15}&10^{17}\\
+\bottomrule
+\end{array}
+\]
+Indeed \(s+2(2s+1)+4<n_0\), and even including the added
+periods each axis requires at most
+\[
+                    3p\cdot100(n_0+1)^2+110000p<B_0 .
+\]
+The two displacements of all states agree modulo \(p\), by
+taking exponent sums in the two projections. Choose \(L_x,L_y\)
+to be \((3s+1)p\) plus their respective residues. Pad a state by
+\[
+               A(U)=x^{L_x-w(U)} S(U)y^{L_y-h(U)} .
+\]
+The two pads are positive multiples of \(p\). In actual lengths
+one transition therefore gives
+\begin{equation}\label{eq:packet}
+       x^{B_0} A(U)y^{B_0}\quad\longrightarrow\quad
+                         y^{B_0} A(V)x^{B_0}.
+\end{equation}
+For the final pads retain unused lengths. The strict borrowing
+estimate leaves more than \((3s+2)p\) per axis for this purpose.
+Pass all other unused multiples to the spent ends.
+Displacement conservation gives \eqref{eq:packet} exactly.
+
+\subsection{Reusing the supplies}
+
+The following step is why an area bound, together with a lower
+bound on the shorter side, suffices. A row of active paths can
+pass most of its supplies on to the next round.
+
+\begin{lemma}\label{lem:panel}
+For an integer \(l\ge1\), a block of at most \(l^2\) consecutive
+transitions from \(F\) to \(G\) can be performed as
+\begin{equation}\label{eq:panel}
+  x^I S(F)y^J\quad\longrightarrow\quad
+  y^{J+h(F)-h(G)} S(G)x^{I+w(F)-w(G)}
+\end{equation}
+in actual lengths, for any multiples \(I,J\) of \(p\) at least
+\(5l B_0\).
+\end{lemma}
+\begin{proof}
+Pad to \(l^2\) with idle steps. Partition the list into \(l\)
+groups of \(l\) steps, with boundary states
+\(F_0=F,F_1,\ldots,F_l=G\).
+After \(S(F_0)\) insert \(S(F_i^{-1})S(F_i)\) for
+\(1\le i<l\), in increasing order. Insert each pair of words
+from the outside in. Corresponding realized syllables have total
+length \(4p\) or \(5p\), available from the appropriate supply.
+Keep the inverse words as separators.
+
+Give each of the \(l\) active paths its padding and both reserves
+of \eqref{eq:packet}. In one round perform \eqref{eq:packet}
+on each path, on disjoint subwords. Between two updated paths
+we now have
+\[
+                 x^{B_0} S(F_i^{-1}) y^{B_0}.
+\]
+Pass the east length to the right and the north length to the
+left, obtaining \(y^{B_0}S(F_i^{-1})x^{B_0}\). This restores
+both interior supplies. Only the two outer ends require fresh
+lengths after sending their spent lengths out.
+
+Figure~\ref{fig:reuse} shows the exchange at a separator.
+Thus \(l\) rounds consume \((2l-1)B_0\) of each supply, plus
+less than \(10^7 l p\) for inverse words and pads. At the end
+release the pads and pass unused supplies and spent lengths out.
+The active paths are now \(S(F_1),\ldots,S(F_l)\).
+Each of the first \(l-1\) is followed by its inverse word.
+Cancel the pairs from the inside out, releasing multiples of
+\(p\). Only \(S(G)\) remains active, and the two displacements
+give \eqref{eq:panel}.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.56cm,y=.61cm,font=\small]
+\newcommand{\pathpart}[5]{%
+ \draw[#5] (#1,#2) rectangle ++(#3,1.15);
+ \node at (#1+.5*#3,#2+.575) {#4};}
+\foreach \h in {0,3.6}{
+ \pathpart{3}{\h}{5}{Left path}{pale}
+ \pathpart{11}{\h}{5}{\(S(F_i^{-1})\)}{boxEdge}
+ \pathpart{19}{\h}{5}{Right path}{pale}}
+\pathpart{8}{3.6}{3}{East}{aBox}
+\pathpart{16}{3.6}{3}{North}{bBox}
+\pathpart{8}{0}{3}{North}{bBox}
+\pathpart{16}{0}{3}{East}{aBox}
+\draw[motionArrow] (9.5,3.55).. controls (9.5,2.1) and (17.5,2.7)..(17.5,1.2);
+\draw[preaction={draw=white,line width=3.4pt},motionArrow]
+ (17.5,3.55).. controls (17.5,2.1) and (9.5,2.7)..(9.5,1.2);
+\node[above] at (13.5,4.82) {After a round};
+\node[below] at (13.5,-.1) {Ready for the next round};
+\end{tikzpicture}
+\caption{The word at a separator stays fixed. The east length
+\(B_0\) released on the left supplies the path on the right.
+The north length released on the right supplies the path on
+the left. The arrows describe successive operations on the word.}
+\label{fig:reuse}
+\end{figure}
+
+\begin{proof}[Proof of Lemma~\ref{lem:place}]
+Set \(l=\min(\fl{H/(Pp)},\ceil{\sqrt t})\), and let \(q\)
+be the least positive odd integer at least \(t/l^2\). Use \(q\) blocks as in
+Lemma~\ref{lem:panel}, adding idle blocks if necessary.
+Start with the realization of \(x^W y^H\) at the lower right
+corner, preceded by the remaining east length and followed by
+the remaining north length. On a nonfinal block use \(I=5lB_0\)
+and the entire available vertical length \(J\).
+The active path ends against the upper edge of the pallet.
+
+To turn, keep the vertical step before the active path and replace
+each east step of length \(u\) in that path by a west step of
+length \(u'=2p+\res{-u}p\). At any generic height the unfilled
+region reaches from the left wall to the active path or its
+preceding vertical step. Along a vertical syllable its right
+boundary moves left by a sum of preceding \(u+u'\), all multiples
+of \(p\). Hence these new strips tile, since the vertical syllable
+has length at least \(p\). The turn visits only unfilled area.
+
+Reflect in the horizontal midline and read the path upwards.
+The leading vertical supply becomes terminal. The formal operation
+\(\theta\) reverses the word and negates the horizontal exponents.
+It sends \(\rect ce\) to \(y^{-e}\rect ce y^e\).
+Applying it to \eqref{eq:step} therefore gives a transition from
+\(\theta(U)\) to \(\theta(V)\) with conjugator
+\[
+                    \theta(V)\theta(g)^{-1}y^{-e} .
+\]
+Its length is at most \(2s+1\). Reflect the local packing as well.
+Two turns restore the original word, so original and reflected
+lists alternate.
+
+At entry to a block the horizontal margin is the remaining
+width before the active word. Its residue modulo \(p\) is
+initially zero. Each turn subtracts \(I\) and the width of the
+new realized word, whose residue alternates between \(-W\)
+and \(W\). Thus the margin alternates between residues zero and
+\(W\). Use the current horizontal residue, \(W\) or \(-W\), in
+the pad target \(L_x\) of each block. Since \(q\) is odd the last
+margin is a multiple of \(p\).
+Use it all in the final block to obtain the full path north
+through \(H\) and then east through \(W\).
+
+For the space check, each state uses less than \(3s p\) on
+either axis. Every terminal vertical supply is a multiple of
+\(p\) and is large enough by \(H\ge lPp\). Each block including
+its turn costs less than \(10l B_0\) horizontally. For one
+block \(W\ge H\) suffices. Otherwise \(l<\ceil{\sqrt t}\),
+so \(H<2lPp\), and
+\(WH\ge t(Pp)^2\) imply
+\[
+          q\le t/l^2+2\le 2W/(lPp)+2,\qquad
+          10 q l B_0+3s p<W ,
+\]
+since \(B_0=Pp/100\) and \(W\ge lPp\). This leaves room for
+all steps and turns.
+\end{proof}
+
+\clearpage
+\section{Why the last count needs more area}\label{sec:lower}
+
+We include the unit-width specialization of the separated-column
+obstruction in \cite[Section~17]{Uniform}. The same sequence
+tests both area factors in this paper.
+
+\begin{theorem}\label{th:lower}
+For every integer \(k\ge100\), put
+\[
+          a=4k+1,\qquad b=4k+5,\qquad m=\fl{\sqrt k/10}.
+\]
+Choose \(W,H\) in \([mp,(m+1)p)\) by the congruences
+\[
+        (W,H)\equiv(1,k)\pmod a,\qquad
+        (W,H)\equiv(k,1)\pmod b .
+\]
+Then \(k_*=k\) and the ordinary area floor is impossible.
+Here \(J=k+1,\ p/k\) has order \(k\) and both walls have order
+\(\sqrt k\,p\).
+\end{theorem}
+\begin{proof}
+The two tile lengths are coprime since their difference is four
+and \(a\) is odd. Both high products have area \(k\), each
+strictly smaller than its alternative. The congruences give
+\(WH\equiv k\pmod p\). Suppose a packing leaves \(k\) vacancies.
+By Lemma~\ref{lem:bar} both tables are exactly the high products.
+Thus each column class \(j=0,\ldots,k-1\) modulo \(b\) contains
+one vacancy, and its physical column \(x_j=j+bz_j\) is
+zero modulo \(a\). Since \(b\equiv4\pmod a\), we have
+\[
+             z_j\equiv k j\pmod a,\qquad
+             |z_j-z_{j-1}|\ge k\quad(1\le j<k).
+\]
+
+Write \(M(x)\) and \(V(x)\) for the numbers of width-\(b\)
+and width-\(a\) tiles starting at column \(x\), respectively,
+and \(c(x)\) for its vacant height. Use zero off the board.
+The change in occupied height across the cut at \(x\) gives
+\[
+ a\bigl(M(x)-M(x-b)\bigr)+b\bigl(V(x)-V(x-a)\bigr)
+ =c(x-1)-c(x)+H(\one_{x=0}-\one_{x=W}).
+\]
+For \(x=j+bz,\ 1\le j<k\), both wall terms vanish.
+Sum from the left in steps of \(b\) and reduce modulo \(b\).
+Since \(a^{-1}\equiv k+1\pmod b\),
+\[
+ M(j+bz)\equiv(k+1)\bigl(\one_{z\ge z_{j-1}}-
+                                \one_{z\ge z_j}\bigr)\pmod b .
+\]
+For at least \(k\) values of \(z\) the two indicators differ.
+Each then requires at least \(k+1\) tile starts, for either sign.
+The positions for different \(j\)'s are disjoint. The packing
+would need at least \((k-1)k(k+1)\) tiles. Yet
+\[
+ \frac{WH}{p}<(m+1)^2p
+       \le (k/25)(4k+1)(4k+5)<(k-1)k(k+1)
+\]
+for \(k\ge100\). This is a contradiction.
+\end{proof}
+
+For \(k=100\) the pallet measures \(274\,285\times213\,031\).
+The area floor allows \(359\,787\) copies of a \(401\times405\)
+tile. The vacancy positions would require \(999\,900\) starts of
+one orientation alone. As \(k\) tends to infinity the same
+obstruction persists above every fixed multiple of \(p\) in
+each wall. Thus the hypothesis on area in
+Theorem~\ref{th:inverse} cannot use \(o(J)\) in place of \(J\)
+uniformly, and the corresponding statement holds for \(B\) in
+Theorem~\ref{th:waste}.
+
+\section{Decision, access and limits}\label{sec:access}
+
+Both decision tests use normalization, the two products in
+\eqref{eq:barnes}, area comparisons and, for Theorem~\ref{th:inverse},
+a modular inverse. These operations take polynomial bit time.
+The absolute constants in the proofs are sufficient for uniform
+existence. The tests do not carry out all the cuts.
+
+For the inverse construction a particular transition can also be
+selected in polynomial bit time, including the states and a local
+array. The complete-column ends in either list are unions of
+at most five finite arithmetic progressions. In a residual region
+all pieces have the same area, so its cumulative piece ends also
+form one finite arithmetic progression. The runs are disjoint
+within each list. By gcd and the Chinese remainder theorem,
+an intersection across lists is either empty or a finite
+arithmetic progression. To count distinct ends through any
+position, add the individual counts and subtract the pairwise
+intersection counts. Binary search then selects the required
+consecutive ends. The first phase uses one transition per common
+interval and the second exactly 734 positions per overlap,
+including idle steps.
+
+Entire visited columns and rows can be deleted in one cut each,
+with the remaining factors in the same order as for successive
+individual cuts. This follows from \eqref{eq:cut} and the choice
+to visit the rightmost and topmost parts first. Reconstructing a
+partial row and the bounded number of cuts inside its overlap now
+suffices to compute both lists and the next issuing prefixes.
+Use reduced projected words before lifting the states, so that
+opening an unissued rectangle does not change the state.
+
+\begin{proposition}[An explicit certificate]\label{prop:box}
+Under the hypotheses of Theorem~\ref{th:waste}, the packing can be
+given by a list of \(O(B)\) rectangles with disjoint interiors,
+each containing a grid or a cyclic array. Under the hypotheses of
+Theorem~\ref{th:inverse}, \(O(J)\) rectangles suffice for the
+optimum. In particular, in Corollary~\ref{cor:one} a feasible count
+below the area floor has a certificate of \(O(L)\) bits, where
+\(L\) is the input bit length. It can be verified and any requested
+tile selected in polynomial bit time.
+\end{proposition}
+\begin{proof}
+A full tiling at zero waste needs at most two grids.
+Otherwise in the placement proof \(l\le\ceil{\sqrt t}\) and
+\(ql^2\le t+2l^2\le9t\).
+Each transition has an absolute bound on the number of local
+moves, since all syllable limits are absolute. Inside its own
+padded word each such move crosses a bounded number of powers.
+The directed move adds at most one array to the grid rectangles.
+In a block there are \(O(l)\) powers outside the active word of
+any one path, including all the other paths and separators.
+Inserting and removing all inverse pairs and pads takes
+\(O(l)\) transfers across at most \(O(l)\) powers each.
+During each of the \(l\) rounds there are \(O(l)\) exchanges
+at separators of bounded length and at most a constant number
+of outside transfers across \(O(l)\) powers. A turn uses
+a bounded number of strips. Thus \(O(l^2)\) grid and array
+rectangles suffice per block. The count follows on summing.
+If a local array was reflected, the unreflected array can
+equally fill the same box.
+
+Give each box's lower corner and either its grid data or the six
+positive integers \(R,T,N,E,M,F\) from Lemma~\ref{lem:array}.
+Check \(N>E,\ M>F\) and test both tile orders for the required
+divisibilities, using the first valid order. Check all dimensions,
+containment and separation of the boxes. For an array use the count
+\[
+       (R+T)(TNF+REM)/p.
+\]
+The sum over the list must be at least the request. The data of
+each box use \(O(L)\) bits since all lengths and multiplicities
+are bounded by the wall lengths. This gives the linear bound
+when \(K\ge p\), hence \(B=1\).
+
+In each array list the grids for ones before those for zeros.
+Within each type order them by row \(j\), then by
+\(\res{i+j}{R+T}\). Each row has \(T\) grids of \(NF/p\) tiles
+and \(R\) grids of \(EM/p\) tiles. Within a type, division by
+the grid's tile count gives its zero-based rank \(z\) and the
+tile rank inside it as quotient and remainder.
+The array indices are
+\[
+\begin{array}{lll}
+ \text{one}  & j=\fl{z/T}, & i=\res{\res zT-j}{R+T},\\[2pt]
+ \text{zero} & j=\fl{z/R}, & i=\res{T+\res zR-j}{R+T}.
+\end{array}
+\]
+Equation~\eqref{eq:array} gives the position of the grid.
+Read its tiles row by row. Prefix counts
+select a box in the list, and one may keep only the first \(n\)
+tiles. Scaling back gives positions in the original units.
+\end{proof}
+
+For arbitrary \(B\) and \(J\), an explicit list of the stated size
+can itself be exponentially long. Its verification and indexing
+are polynomial in the \emph{list} size and input length.
+The arithmetic decision needs no such expansion. The indexed
+transition in the inverse construction does not by itself give
+access by tile number through all the free conversions.
+The existence of polynomially verifiable short descriptions
+for all affirmative instances of Problem~55 remains open.
+
+\subsection*{Verification and contributions}
+The accompanying programs test the cuts, the lattice calculation,
+both orientations of the enlarged interchange and the two
+projected word equations. The test \texttt{audit\_boxes.py}
+compares indexed tiles with direct enumeration on mixed lists of
+grids and arrays, including the change of scale to original units.
+Independent geometric sweeps of grid boxes check containment,
+separation and total area on selected constructions. The proofs
+above establish the general statements. The computational checks
+do not constitute a formal verification of the algorithms.
+
+Nazeeh Abdul-Hadi selected the binary problem, directed the
+investigation and specified the verification and release criteria.
+OpenAI Codex developed the arguments, wrote the manuscript and
+software, and carried out the literature checks and computational
+tests.
+
+\begin{thebibliography}{99}
+\bibitem{Uniform}
+N.~Abdul-Hadi, \emph{Uniform waste bounds and short certificates
+for pallet loading}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/869758de7dda0ad4ab777067025ae8e913f2ccb4/problems/14-pallet-loading/pallet.tex}{revision \texttt{869758d}}.
+
+\bibitem{Inverse}
+N.~Abdul-Hadi, \emph{Matching vacancy areas in pallet loading},
+companion manuscript (2026).
+
+\bibitem{Barnes}
+F.~W. Barnes, \emph{Packing the maximum number of \(m\times n\)
+tiles in a large \(p\times q\) rectangle}, Discrete Math.
+\textbf{26} (1979), 93--100.
+\href{https://doi.org/10.1016/0012-365X(79)90115-8}{doi:10.1016/0012-365X(79)90115-8}.
+
+\bibitem{CL}
+J.~H. Conway and J.~C. Lagarias, \emph{Tiling with polyominoes
+and combinatorial group theory}, J. Combin. Theory Ser.~A
+\textbf{53} (1990), 183--208.
+\href{https://doi.org/10.1016/0097-3165(90)90057-4}{doi:10.1016/0097-3165(90)90057-4}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem~55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 28 December 2026.
+
+\bibitem{Marenco}
+J.~Marenco, \emph{Column (and row) generation algorithms for the
+pallet loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+
+\bibitem{Transform}
+S.~Wang, K.~He, Y.~Pan and M.~Xia,
+\emph{Rectangle transformation problem}, Algorithmica
+\textbf{81} (2019), 2876--2898.
+\href{https://doi.org/10.1007/s00453-019-00563-y}{doi:10.1007/s00453-019-00563-y}.
+\end{thebibliography}
+\end{document}

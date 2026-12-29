@@ -1,0 +1,1608 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.18in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,patterns}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Short grid descriptions for packing unit squares in orthogonal regions},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\Opt}{\operatorname{Opt}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\fr}[1]{\{#1\}}
+\newcommand{\ind}[1]{[\,#1\,]}
+\newcommand{\C}{\mathcal C}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\E}{\mathsf E}
+\newcommand{\F}{\mathsf F}
+\newcommand{\Sband}{\mathsf S}
+\newcommand{\D}{\mathsf D}
+\definecolor{ink}{HTML}{183441}
+\definecolor{sea}{HTML}{006F72}
+\definecolor{gold}{HTML}{BB720D}
+\definecolor{sand}{HTML}{E9AF49}
+\tikzset{
+ plate/.style={draw=ink,text=ink,line join=round,font=\small},
+ frame/.style={draw=ink,line width=.8pt},
+ faint/.style={draw=ink!40,line width=.35pt},
+ hint/.style={draw=ink!68,densely dashed,line width=.45pt},
+ dark/.style={draw=ink,fill=sea!25,line width=.5pt},
+ light/.style={draw=ink,fill=sand!26,line width=.5pt},
+ blank/.style={pattern=north east lines,pattern color=gold!88!black},
+ flow/.style={line width=1.25pt,draw=sea,-{Latex[length=2.2mm]}},
+ key/.style={fill=white,inner sep=1.4pt},
+ tick/.style={font=\footnotesize,inner sep=1.4pt}}
+\setlength{\emergencystretch}{1.6em}
+\raggedbottom
+\allowdisplaybreaks[2]
+\title[Unit squares in orthogonal regions]{Short grid descriptions for packing\\
+unit squares in orthogonal regions}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 52C15, 68Q17. Secondary 68U05, 05B45}
+\keywords{Unit squares, orthogonal polygons, compact certificates,
+fixed-parameter algorithms, pallet loading}
+\date{}
+
+\begin{document}
+\begin{abstract}
+Let a bounded closed orthogonal region have boundary on \(k\) lines.
+Some maximum packing by translates of the unit square uses \(O(k^6)\)
+rectangular grids, even with holes and real coordinates. For binary
+rational input, \(O(k^6\log k)\) extra bits certify that at least a
+given number fit. Exact optimization takes \(2^{O(k^6\log k)}\) times
+a polynomial in the input length. Sampling each strip separately
+leaves \(O(k^2)\) points unassigned in the chosen maximum. Away from
+omissions and array edges, an increase in one offset forces a
+boundary for the other to stay still. A pair of paths accounts for
+at most one such increase per sweep, horizontal or vertical.
+For rational data on a rectangular pallet with all
+horizontal tiles prescribed in grids, deciding whether a given
+number of vertical tiles can be added is \(\NP\)-complete.
+\end{abstract}
+\maketitle
+
+\section{Two rooms with a step between them}\label{sec:start}
+
+Place two \(m\times m\) rooms one above the other, moving the upper
+one \(2/3\) of a unit to the right. Here \(m\) is a positive integer.
+How much does it cost to require all unit squares to start at the
+same fractional horizontal coordinate?
+
+A full row across the lower room starts at zero. Across the
+upper one it starts at \(2/3\). Thus one common offset costs at
+least one unit of width at almost every height in one room.
+Integrating gives an upper bound of \(2m^2-m\) squares, attained
+on the left of Figure~\ref{fig:rooms} for \(m=3\).
+Two grids recover all \(2m^2\) squares for every \(m\).
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[plate,x=.66cm,y=.66cm]
+\foreach \shift/\mode in {0/0,8/1}{
+ \begin{scope}[shift={(\shift,0)}]
+  \foreach \x in {0,1,2}{
+   \foreach \y in {0,1,2}{\draw[dark] (\x,\y) rectangle ++(1,1);}
+  }
+  \ifnum\mode=0
+   \fill[blank] ({2/3},3) rectangle (1,6);
+   \fill[blank] (3,3) rectangle ({11/3},6);
+   \foreach \x in {1,2}{
+    \foreach \y in {3,4,5}{\draw[light] (\x,\y) rectangle ++(1,1);}
+   }
+   \node[below] at ({11/6},-.15) {One horizontal offset, 15};
+  \else
+   \foreach \x in {0,1,2}{
+    \foreach \y in {3,4,5}{\draw[light] ({\x+2/3},\y) rectangle ++(1,1);}
+   }
+   \node[below] at ({11/6},-.15) {Two horizontal offsets, 18};
+  \fi
+  \draw[frame] (0,0)--(3,0)--(3,3)--({11/3},3)--({11/3},6)--
+    ({2/3},6)--({2/3},3)--(0,3)--cycle;
+  \draw[hint] (0,3)--(0,6.5);
+  \draw[hint] ({2/3},6)--({2/3},6.5);
+  \draw[ink,thin] (0,6.32)--({2/3},6.32);
+  \node[tick,above] at ({1/3},6.40) {\(2/3\)};
+ \end{scope}}
+\end{tikzpicture}
+\caption{With \(m=3\), one horizontal alignment loses three
+squares. The hatched strips have total width one.}\label{fig:rooms}
+\end{figure}
+
+A change of alignment at a corner can propagate a long way
+into the packing. We will see why a long propagation need not
+lead to a long description.
+
+\subsection*{The packing problem}
+Let \(X,Y\) be finite sets of real numbers, with
+\[
+ p=|X|\ge2,\qquad q=|Y|\ge2,\qquad k=p+q .
+\]
+Draw the vertical lines at \(X\) and the horizontal lines at \(Y\).
+A \emph{cell} is a bounded open rectangle between consecutive
+lines in each direction. Let \(P\) be the union of the closures of
+any specified collection \(\C\) of cells, and put \(s=|\C|\).
+This includes ordinary bounded closed orthogonal polygons, with
+or without holes. It permits disconnected components as well.
+
+Write \(\Opt(P)\) for the largest number of closed unit squares
+with sides parallel to the axes, contained in \(P\), with disjoint
+interiors. Translations are real. A \emph{grid} consists of all the
+unit squares with lower left corners
+\[
+ (x+i,y+j),\qquad 0\le i<c,\quad 0\le j<r,
+ \qquad i,j\in\mathbb Z,
+\]
+where \(c,r\) are positive integers. Its footprint is the filled
+rectangle of width \(c\) and height \(r\).
+
+\begin{theorem}[Grid bound]\label{th:grid}
+Some maximum packing of \(P\) is the union of \(O(k^6)\) grids
+with disjoint interiors. Each grid origin has the form
+\((\xi+i,\eta+j)\), with \(\xi\in X,\ \eta\in Y\) and integer
+\(i,j\). There is no dependence in the grid bound on the lengths
+of the edges.
+\end{theorem}
+
+For the computational statements, the coordinates are rational,
+given by binary numerators and positive binary denominators.
+The input lists the cells or the boundary of a polygon.
+A polygon gives the collection of cells by sorting coordinates
+and testing an interior point of each cell. The requested count
+is a binary integer. Write \(L\) for the total input length.
+
+\begin{theorem}[Certificates and optimization]\label{th:algorithm}
+Relative to the given coordinates, a maximum packing has a
+description in \(O(k^6\log k)\) bits. One can check that such a
+description packs at least a given count in polynomial bit time.
+An exact optimization algorithm takes
+\(2^{O(k^6\log k)}\operatorname{poly}(L)\) time.
+\end{theorem}
+
+The verifier checks feasibility. The assertion about a maximum
+ensures a witness for every feasible request. The optimization
+algorithm finds a maximum by searching a finite set of endpoints.
+
+\subsection*{Earlier results and scope}
+Problem 56 of the Open Problems Project asks about packing unit
+squares in a simple polygon \cite{TOPP56}. Abrahamsen and Stade
+\cite[Theorem~1]{AS} proved hardness even for orthogonally convex
+orthogonal polygons with half-integer coordinates. Their result
+settles the hardness question. El-Khechen, Dulieu, Iacono and
+van Omme \cite{EDIO} give a compactness argument for
+\(2\times2\) squares in an integer grid polygon. There are two
+possible coordinate residues per axis in that model.
+Abrahamsen and Stade minimize a coordinate sum and use reference
+centers \cite[Lemmas~6 and~7]{AS}. They also vary the parity of
+these centers by row and study how stacks grow at shifts and
+crossings \cite[Section~4.3, Lemmas~23--25]{AS}. We choose marks
+by component on both axes and count boundary paths even when
+some marks go unassigned. Scaling a rational polygon to an integer
+grid can give a square side of exponential size. Our grid bound
+is uniform in this side. Aamand, Abrahamsen, Ahle and
+Rasmussen \cite{AAAR} give polynomial algorithms for square
+tiling and domino packing from polygon corners.
+
+\begin{corollary}\label{cor:np}
+Deciding whether a binary number of axis-parallel unit squares fit
+in a rational orthogonal polygon is \(\NP\)-complete. This holds
+already for simple orthogonally convex polygons.
+\end{corollary}
+\begin{proof}
+Use Theorem~\ref{th:algorithm} for membership and the
+half-integer instances of \cite{AS} for hardness.
+\end{proof}
+
+Scaling the axes separately gives the same upper bounds for
+translates of any one rectangle. Section~\ref{sec:pallet}
+uses this to replace one orientation when quarter turns are allowed.
+Problem 55 \cite{TOPP55} stays open. The proof also leaves out
+polygons with oblique sides.
+
+\subsection*{Plan of the proof}
+The point count in Section~\ref{sec:samples} estimates \(\Opt(P)\)
+in polynomial time with error \(O(k^2)\). Sections~\ref{sec:runs}
+and~\ref{sec:paths} follow alignment boundaries across and within
+cells. Section~\ref{sec:grids} counts the grids, and
+Section~\ref{sec:slack} encodes their endpoints.
+
+\section{Samples chosen separately in each strip}\label{sec:samples}
+
+We choose a maximum packing minimizing the sum of the two
+coordinates of all lower left corners. This choice is possible.
+Area bounds the cardinality, and for a fixed cardinality the
+set of legal ordered placements is closed and bounded.
+
+\begin{lemma}[Contacts]\label{lem:contacts}
+Each square has left coordinate in \(X+\mathbb Z\) and bottom
+coordinate in \(Y+\mathbb Z\). If a square cannot move left and
+there is no wall preventing a small leftward move, it touches
+a square on its left with positive overlap of the open vertical
+intervals. The vertical statement holds as well.
+\end{lemma}
+\begin{proof}
+Moving one square a small distance to the left would reduce
+the sum. If its left edge is off all the vertical lines, the
+entering part stays in the same cells of the region for a
+sufficiently small move. The same conclusion holds on an internal line when a
+neighborhood on the entering side is in the region over the
+entire edge. There are only
+finitely many squares at positive horizontal distance. Shrink
+the move to avoid all of them. The only remaining obstruction
+is a contact of the asserted kind. Each time we follow such a
+contact to the left, the start decreases by exactly one.
+Stopping at the first coordinate in \(X\) gives the first claim.
+Moving down gives the other coordinate.
+\end{proof}
+
+Call a touching square as in the lemma a \emph{left blocker}.
+The choice of packing will be used throughout the geometric proof.
+The empty packing requires no grids.
+
+\subsection*{The sample lists}
+Between two consecutive horizontal lines take each maximal
+open horizontal interval of the region in that strip. We use
+\(I\) for the resulting open rectangle, including the height of
+the strip, and call it a horizontal component. Define vertical
+components \(J\) in the same way. Each cell of \(\C\) belongs to
+exactly one \(I\) and one \(J\).
+
+Choose \(0<\eps<1\) small enough that any difference between two
+members of \(X\), or two members of \(Y\), which is not an integer
+has distance greater than \(\eps\) from the integers. For rational
+data one can use \(\eps=1/(2D)\) with \(D\) a common denominator.
+For a horizontal component with interval \((l,r)\), take the marks
+\begin{equation}\label{eq:marks}
+        l+t-\eps,\qquad 1\le t\le\fl{r-l},\qquad t\in\mathbb Z .
+\end{equation}
+Use the lower endpoint of each vertical component for the
+vertical marks. The \emph{reference points} in a cell are all
+pairs of horizontal and vertical marks lying there.
+
+\begin{samepage}
+Since \(\fr{r-l}+\eps<1\), the next horizontal mark lies beyond \(r\).
+Similarly each vertical list includes the whole progression inside
+its component. Our choice of \(\eps\) avoids all arrangement lines and,
+by Lemma~\ref{lem:contacts}, all square edges. Each contained unit
+interval with endpoints off the marks therefore meets exactly one.
+Let \(N\) count the reference points.\par
+\end{samepage}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[plate,x=.66cm,y=.66cm]
+ \fill[blank] (4.5,3.25) rectangle (7.5,6.25);
+ \foreach \x in {4.5,7.5}{\draw[hint] (\x,0)--(\x,9.5);}
+ \foreach \y in {3.25,6.25}{\draw[hint] (0,\y)--(12.5,\y);}
+ \foreach \i in {0,1,2}{
+  \foreach \j in {0,1,2}{
+   \pgfmathtruncatemacro{\used}{ifthenelse(\i+3*\j==4,0,1)}
+   \ifnum\used=1
+    \pgfmathtruncatemacro{\last}{(\i==1?2:(\i==2?4:3))}
+    \foreach \l in {0,...,\last}{
+     \foreach \h in {0,1,2}{
+      \pgfmathsetmacro{\xx}{.8125+\l+(\i==1?4:(\i==2?(\j==1?7.5:7):0))}
+      \pgfmathsetmacro{\yy}{.8125+\h+(\j==1?3:(\j==2?(\i==1?6.25:6):0))}
+      \ifnum\h=1
+       \fill[sea] (\xx,\yy) circle[radius=1.8pt];
+      \else
+       \ifnum\l=0
+        \draw[ink,line width=.64pt] (\xx,\yy) circle[radius=1.95pt];
+       \else
+        \ifnum\l=\last
+         \draw[ink,line width=.64pt] (\xx,\yy) circle[radius=1.95pt];
+        \else
+         \fill[sea] (\xx,\yy) circle[radius=1.8pt];
+        \fi
+       \fi
+      \fi
+     }
+    }
+   \fi
+  }
+ }
+ \draw[frame] (0,0) rectangle (12.5,9.5);
+ \draw[frame] (4.5,3.25) rectangle (7.5,6.25);
+ \node[key] at (6,4.75) {hole};
+ \node[tick,above] at (4.5,9.58) {\(4\frac12\)};
+ \node[tick,above] at (7.5,9.58) {\(7\frac12\)};
+ \node[tick,left] at (-.12,3.25) {\(3\frac14\)};
+ \node[tick,left] at (-.12,6.25) {\(6\frac14\)};
+ \node[tick,below] at (6.25,-.12) {width \(12\frac12\)};
+ \node[tick,rotate=90] at (13.05,4.75) {height \(9\frac12\)};
+\end{tikzpicture}
+\caption{Samples around a rectangular hole with \(\eps=3/16\).
+To the right of the hole the marks in the middle strip start
+afresh at the wall of the hole. Above it the middle vertical
+strip does the same. Of the 99 points, the 67 filled ones give the elementary
+packing in Proposition~\ref{prop:estimate}. Each of the 32 hollow
+points is close to a line in each direction.}\label{fig:sampling}
+\end{figure}
+
+Call a square \emph{exceptional} if it meets a line of each
+direction, including contact on its boundary. All other
+squares are \emph{ordinary}.
+
+\begin{lemma}[One point per ordinary square]\label{lem:one}
+There are at most \(4pq\) exceptional squares. Every other
+square contains exactly one reference point in its interior.
+\end{lemma}
+\begin{proof}
+An exceptional square contains an intersection of two lines.
+At most four squares can contain one such point, since each
+occupies at least one open quadrant sufficiently close to it.
+
+A square missing the horizontal lines lies in one horizontal
+component and meets one abscissa from \eqref{eq:marks}. There
+its vertical interval lies in the closure of one vertical
+component and meets exactly one vertical mark. Only these two
+marks can give a reference point in the square. Transpose for
+squares missing the vertical lines.
+\end{proof}
+
+\begin{proposition}[An additive estimate]\label{prop:estimate}
+For \(s\) cells of the region,
+\[
+                    N-4s\le \Opt(P)\le N+4pq .
+\]
+The lower estimate has a constructive witness of at most \(3s\)
+grids. For rational data one can compute \(N\) and this witness
+in polynomial bit time.
+\end{proposition}
+\begin{proof}
+The upper bound follows from Lemma~\ref{lem:one}. For the lower
+bound, omit each point within distance one of both a vertical
+line and a horizontal line. In each cell there are at most two
+such extreme marks in either direction, so at most four points
+are lost. At every retained point \((P_0,Q_0)\) place the unit
+square with upper right corner \((P_0+\eps,Q_0+\eps)\).
+
+If the point is far from horizontal lines the square stays in
+its horizontal strip. The abscissa rule fits it in its horizontal
+component. Use the vertical component if the point is far from
+vertical lines. Two squares from the same horizontal strip have
+horizontal intervals with disjoint interiors or identical
+horizontal intervals. In the latter case the two points have
+the same abscissa, so their vertical intervals have disjoint
+interiors. Transpose for a common vertical strip. In the remaining
+case the points are separated by a line of each direction. Overlap
+of the squares would require the points to differ by less than one
+in both coordinates, contrary to their retention.
+
+In a cell with horizontal interval \((c,d)\) the abscissa indices
+in \eqref{eq:marks} are the integers
+\(\fl{c-l}<t\le\fl{d-l}\). The extreme marks are exactly the
+first and last if the list is nonempty. Use all interior abscissa
+indices with all ordinates, then each distinct extreme abscissa
+with the interior ordinates. These are at most three grids.
+The two list lengths give the number of points by multiplication.
+\end{proof}
+
+\begin{example}\label{ex:hole}
+Figure~\ref{fig:sampling} has an exact packing of 99 squares.
+In coordinates starting at the lower left, take a \(12\)-by-\(9\)
+grid starting at \((1/2,1/4)\) and omit the nine squares over
+the hole. For an upper bound, every unit square, taken half
+open on the right and top, contains one point of
+\((3/4,3/4)+\mathbb Z^2\). There are 108 such points in the
+bounding box, nine strictly in the hole. Here a common lattice
+proves optimality. The general estimate works with local marks even when no
+common offset can attain the maximum.
+\end{example}
+
+
+\begin{example}[Both signs of the error]\label{ex:error}
+Begin with \([0,1]^2\), attach a half-unit square to the upper
+half of its left side, then attach another to either half of its
+bottom side (Figure~\ref{fig:errors}). Each region has area
+\(3/2\) and holds exactly one unit square.
+
+Use \(\eps=1/4\). The lower and upper halves of the central
+square have horizontal marks \(3/4\) and \(1/4\), respectively.
+With the bottom extension on the left, the vertical marks on
+the left and right are \(1/4\) and \(3/4\). Neither makes a pair.
+Moving the bottom extension to the right reverses the vertical
+marks, giving two pairs. The two short outer strips cannot
+supply any further points.
+
+Take \(m^2\) disjoint copies of either region by translations
+\((2i,2j)\) with \(0\le i,j<m\). This uses \(k=8m\) lines and has
+\(\Opt(P)=m^2\), while \(N\) is zero or \(2m^2\), respectively.
+Thus the error of this particular estimate can be quadratic in
+the number of lines in either direction.
+\end{example}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[plate]
+ \foreach \shift/\a in {0/0,3.8/1}{
+  \begin{scope}[shift={(\shift,0)},x=1.85cm,y=1.85cm]
+   \fill[sea!11] (0,0) rectangle (1,1);
+   \fill[sand!30] (-.5,.5) rectangle (0,1);
+   \fill[sand!30] ({.5*\a},-.5) rectangle ++(.5,.5);
+   \ifnum\a=0
+     \draw[frame] (0,-.5)--(.5,-.5)--(.5,0)--(1,0)--(1,1)--
+         (-.5,1)--(-.5,.5)--(0,.5)--cycle;
+     \draw[gold!90!black,dashed,line width=1pt] (0,.25)--(.5,.25)
+                     (.5,.75)--(1,.75);
+     \node at (.25,-.77) {\(N=0\)};
+   \else
+     \draw[frame] (0,0)--(.5,0)--(.5,-.5)--(1,-.5)--(1,1)--
+         (-.5,1)--(-.5,.5)--(0,.5)--cycle;
+     \draw[gold!90!black,dashed,line width=1pt] (0,.75)--(.5,.75)
+                      (.5,.25)--(1,.25);
+     \node at (.25,-.77) {\(N=2\)};
+   \fi
+   \draw[faint] (0,0) rectangle (1,1);
+   \draw[sea,line width=1pt] (.25,.5)--(.25,1) (.75,0)--(.75,.5);
+   \ifnum\a=1
+     \fill[ink] (.25,.75) circle[radius=2pt] (.75,.25) circle[radius=2pt];
+   \fi
+  \end{scope}}
+ \begin{scope}[shift={(6.88,-.93)},x=.40cm,y=.40cm]
+  \foreach \i in {0,1,2}{
+   \foreach \j in {0,1,2}{
+    \draw[dark] ({3*\i},{3*\j}) rectangle ++(1,1);}}
+  \foreach \j in {0,1,2}{
+   \foreach \i in {1,4}{
+    \draw[light] (\i,{3*\j+1/3}) rectangle ++(2,{1/3});}}
+  \draw[light] ({6+1/3},1) rectangle ++({1/3},2);
+  \draw[light] ({1/3},4) rectangle ++({1/3},2);
+  \node at (3.5,-1.25) {Nine grids};
+ \end{scope}
+\end{tikzpicture}
+\caption{Left and middle, solid vertical segments show possible
+abscissae and dashed horizontal segments show possible ordinates.
+Their intersections give the reference points. At right, connecting
+unit rooms by narrow passages still forces one grid per room,
+as in Example~\ref{ex:snake}.}
+\label{fig:errors}
+\end{figure}
+
+We now return to the chosen maximum. A point is \emph{assigned}
+if it belongs to an ordinary square. Any other point is called
+an \emph{omission}, including a point covered by an exceptional
+square. If \(e\) squares are exceptional, the total number of
+omissions is
+\begin{equation}\label{eq:deficit}
+             D_0=N-\Opt(P)+e\le 4s+4pq.
+\end{equation}
+The estimate uses maximum cardinality. We do not assume that the
+assignment of a particular point is forced in every optimum.
+
+\section{How often can the alignment change?}\label{sec:runs}
+
+At an assigned point \((P_0,Q_0)\) write the square as
+\begin{equation}\label{eq:offset}
+ [P_0-1+u,P_0+u]\times[Q_0-1+v,Q_0+v],
+ \qquad 0<u,v<1.
+\end{equation}
+The offsets \(u,v\) measure how far the square extends right and
+up from the point. In a horizontal component \(u\) has at most
+\(p\) values, since \(P_0\) has fixed fractional part and the right
+edge is in \(X+\mathbb Z\). A vertical component gives at most
+\(q\) values of \(v\).
+
+In a cell, \(u\) cannot decrease to the right along adjacent
+assigned points of a row. The two squares contain the same
+ordinate in their open vertical intervals, so they must occur in
+the order of their abscissae. By the same reasoning \(v\) cannot
+decrease upwards in a column. We make no such comparison across
+an omission.
+
+\subsection*{A bound in the other direction}
+What prevents \(u\) from alternating up and down a long column?
+For a fixed threshold \(t\) call a point \emph{high} if it is assigned
+and \(u\ge t\). Count a new run each time a consecutive interval of
+high points begins. An omission breaks a run. Write
+\begin{align*}
+ \mu_I&=\#\{\text{cells in }I\}+\#\{\text{omissions in }I\},\\
+ \nu_J&=\#\{\text{cells in }J\}+\#\{\text{omissions in }J\}.
+\end{align*}
+Each sum over all components in one direction is \(s+D_0\).
+
+\begin{lemma}[Runs in a strip]\label{lem:runs}
+In a horizontal component \(I\), every column has at most
+\(20\mu_I\) runs of high points for any one threshold of \(u\).
+In a vertical component \(J\), every row has at most \(20\nu_J\)
+such runs for any one threshold of \(v\).
+\end{lemma}
+
+By symmetry we prove only the first assertion. A column
+lists the points at one mark of \(I\) in its strip and may be empty.
+A point is \emph{deep} if both horizontal boundaries are more than
+three units away. At each end of the open strip at most three
+unit-spaced marks fail this test, hence at most six in all.
+
+\begin{proof}[Proof of Lemma~\ref{lem:runs}]
+\emph{The first column.}
+At a deep assigned point, the square lies
+entirely in this strip. At the first mark of \((l,r)\) its left
+edge is before \(l+1\). A square of width one cannot block it
+from the left. The start must therefore be \(l\), so all such
+ordinary squares have the same \(u\). Together with the outside
+points this gives at most seven runs plus the number of omissions
+in the column.
+
+\smallskip
+\noindent\emph{Two consecutive columns in the same cell.}
+Let their marks be \(P_0,P_0+1\). They have the same list of
+ordinates. For any assigned point in the new column other than
+the first and last, there is a left blocker covering \(P_0\).
+Indeed the new square starts strictly between \(P_0\) and
+\(P_0+1\), with no vertical line between them.
+Its ordinate \(Q_0\) has both neighboring marks \(Q_0\pm1\) in
+the strip, so the whole square lies inside its height.
+
+The blocker's vertical interval at \(P_0\) is in the component
+containing this same strip, by the positive overlap. Its mark
+differs from \(Q_0\) by an integer of magnitude less than two.
+Hence it is \(Q_0\) or a neighboring mark, even if the blocker
+itself extends beyond the strip. An ordinary blocker has the
+same \(u\) as the new square. An exceptional blocker gives an
+omission at that old point.
+
+Write \(A,B\) for the sets of high row indices before and after
+the step, and \(C,D\) for the two sets of omissions. Let \(e_0\)
+count new high points on the first or last row of the column.
+The preceding observation gives
+\begin{equation}\label{eq:propagate}
+   \operatorname{runs}(B)\le
+   \operatorname{runs}(A)+|D|+3|C|+e_0 ,
+\end{equation}
+where the operator counts runs. To see this, begin with \(A\)
+and add members of \(B\) adjacent
+to it. This cannot increase the number of runs. Every old high
+point stays high unless omitted, so removing old highs outside
+\(B\) costs at most \(|D|\). Every remaining addition comes from
+an old omission in the same or a neighboring row, or from an
+outside row. This proves \eqref{eq:propagate}.
+On either outside row, \(u\) crosses the threshold at most once
+on each consecutive interval of assigned points. Hence all
+outside additions in this cell cost at most two plus twice its
+number of omissions, including the cases of one or zero rows.
+
+\smallskip
+\noindent\emph{Two consecutive columns in different cells.}
+The ordinate lists can now differ. Still, a deep assigned point in the new column is high exactly
+when its
+vertical interval overlaps that of an old high square in positive
+length. For necessity, the start is greater than \(l\), so there
+is no local wall on the left. A left blocker covers \(P_0\) with
+the same \(u\) and lies strictly inside the strip in height. It
+is ordinary. For sufficiency, an old high square with this overlap
+forces the new offset to be at least its own by disjointness.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[plate,x=1cm,y=1.13cm]
+ \foreach \l/\r in {.76/1.25,1.6/1.76,2.09/2.6,2.75/3.09}{
+  \fill[sea!13] (.45,\l) rectangle (3.75,\r);
+  \draw[faint] (.45,\l)--(3.75,\l) (.45,\r)--(3.75,\r);
+  \fill[pattern=north east lines,pattern color=ink!35]
+        (.45,\l) rectangle (3.75,\r);}
+ \foreach \l/\r/\mark in {.25/1.25/.9,1.6/2.6/1.9,2.75/3.75/2.9}{
+  \draw[dark] (-.45,\l) rectangle (.45,\r);
+  \fill[ink] (0,\mark) circle[radius=1.85pt];}
+ \foreach \l/\r/\mark in {.76/1.76/1.3,2.09/3.09/2.3}{
+  \draw[light] (3.75,\l) rectangle (4.65,\r);
+  \fill[ink] (4.2,\mark) circle[radius=1.85pt];}
+ \draw[ink,thin] (-.65,1.25)--(-.87,1.25)
+                 (-.65,1.6)--(-.87,1.6) (-.78,1.25)--(-.78,1.6);
+ \node[tick,left] at (-.91,1.425) {\(0.35\)};
+ \node[below] at (0,.05) {Old run};
+ \node[below] at (4.2,.05) {New list};
+ \node[right,align=left] at (5.12,2)
+  {Hatched bands show\\positive overlaps.\\[5pt]
+   A unit interval fits\\in neither old gap.};
+\end{tikzpicture}
+\caption{Vertical intervals only, with length one drawn at the same
+scale. Dots in each list are one unit apart. The sample ordinates
+can change on crossing a vertical line. Each new interval shown
+meets two members of the old run.}\label{fig:overlap}
+\end{figure}
+
+The old high squares in one run leave vertical gaps strictly
+shorter than one. In fact successive vertical starts differ
+by \(1+v'-v\) with \(0<v\le v'<1\).
+The new intervals meeting this run form a consecutive list among
+the assigned deep points. Indeed an intervening interval lies inside the span of the
+old run, as the new intervals on either side meet the run in
+positive length. To miss the run it would have to fit into such
+a gap
+(Figure~\ref{fig:overlap}). Taking the union over old runs and
+then counting in the full new list costs at most six additional
+runs plus the number of new omissions.
+
+If \(I\) meets \(c\) cells, there are at most \(c-1\) transitions
+to a different cell. Charge the initial seven, the six per such
+change and the two outside additions per cell. Each omission is
+charged at most once on entry, three times on exit and twice for
+outside additions. These bounds fit within \(20\mu_I\).
+\end{proof}
+
+\section{When two boundaries meet}\label{sec:paths}
+
+Fix one cell belonging to \(I\) and \(J\), with \(d\) omissions.
+Write its two lists of marks as \(m\) columns and \(n\) rows.
+Empty lists can be skipped. At assigned points use \(u(i,j)\)
+and \(v(i,j)\) for the offsets. We will bound the number of strict
+increases of \(u\) between consecutive assigned points of a row,
+and of \(v\) between consecutive assigned points of a column.
+Such a comparison always uses neighboring indices.
+
+\subsection*{Following one threshold}
+Choose as threshold \(t\) a value of \(u\) occurring in the cell.
+In each column write a one for a high point, a zero otherwise.
+Between two different bits in adjacent rows \(r,r+1\) mark a
+boundary, directed from the one to the zero. The boundary has
+index \(r\). We describe how these boundaries continue from one
+column to the next. We include the threshold in the identity of
+each path.
+
+\begin{lemma}[Boundary paths]\label{lem:paths}
+For all thresholds of \(u\) together, the boundaries lie on at
+most \(64k\mu_I\) paths. Along a path, column indices increase
+by one at each step. The direction stays fixed, and the boundary
+index either stays fixed or moves one in that direction. There
+are at most \(64k\nu_J\) paths of the transposed kind for \(v\).
+\end{lemma}
+\begin{proof}
+For the boundary of index \(r\) in a new column, start a fresh
+path if either column has an omission in rows \(r-1\) through
+\(r+2\), ignoring indices outside the cell. This costs at most
+eight starts per omission per threshold.
+
+Consider now an upward boundary with no such omission.
+The upper point is low and must have been low before.
+If the lower point was high before, continue the same boundary.
+Otherwise the lower point just became high. By the blocker
+argument in Lemma~\ref{lem:runs} the old row below it was high,
+unless the new high point is on the bottom row. In the former
+case continue the old upward boundary of index \(r-1\),
+advancing it one row. In the latter case start a new path.
+For a downward boundary use the reflected rule. A boundary that stays at the same index has a unique
+predecessor there. A move has a unique predecessor one row
+behind it. There can be no branching. Continuing at the same index requires the low
+point to remain low, and advancing requires it to become high.
+If two runs meet, the two facing boundaries can end.
+
+In the first column there are at most \(40\mu_I\) boundaries
+by Lemma~\ref{lem:runs}. After that the two outside rows give
+at most \(2+2d\) starts per threshold, by monotonicity between
+omissions. Together with the \(8d\) starts above this gives at
+most \(64\mu_I\) for each of at most \(k\) thresholds.
+Transposition proves the last assertion.
+\end{proof}
+
+\subsection*{A forced stationary step}
+Call an index pair \((i,j)\) \emph{near an omission} if there is
+one within two indices in both coordinates. There are at most
+\(25d\) such pairs. At all other positions the continuations used
+in the next proof are unaffected by the restart rule.
+
+\begin{lemma}[Charging an increase]\label{lem:charge}
+Put \(B=(64k\mu_I)(64k\nu_J)\).
+In the cell there are at most \(2B\) strict increases of \(u\)
+to the right and at most \(2B\) strict increases of \(v\) upwards.
+\end{lemma}
+\begin{proof}
+Suppose
+\[
+                 u(i+1,j)>u(i,j),
+\]
+where \(1<j<n\) and \((i,j)\) is away from omissions. Take
+the new value as threshold. The left blocker at column \(i\)
+is ordinary since the three possible points are assigned. It has
+this same value. It must lie in row \(j-1\) or \(j+1\),
+since row \(j\) has smaller offset.
+
+If it is below, the old upward boundary between rows \(j-1,j\)
+loses its low point. It advances one row if it continues.
+We also count a final step into the low position if the boundary
+terminates. The overlap of the blocker's vertical interval with
+the new square and the vertical monotonicity of \(v\) give
+\begin{equation}\label{eq:rise}
+ v(i,j)\ \ge\ v(i,j-1)\ >\ v(i+1,j)\ \ge\ v(i+1,j-1).
+\end{equation}
+For threshold \(v(i,j-1)\), a boundary for \(v\) therefore stays
+between columns \(i,i+1\) in both rows \(j-1,j\).
+
+If the blocker is above, the downward boundary at rows \(j,j+1\)
+takes the step. This time
+\[
+ v(i,j)\ \le\ v(i,j+1)\ <\ v(i+1,j)\ \le\ v(i+1,j+1).
+\]
+The threshold \(v(i+1,j)\) gives a stationary boundary in the
+opposite direction. In either situation, both bits at that
+boundary retain their values. Hence this is a step of one path,
+by the continuation rule. In both cases we charge the increase to the
+pair of paths just found.
+
+\smallskip
+\noindent\emph{Why a pair is used at most once in the horizontal sweep.}
+In one column a directed boundary has just one low endpoint.
+Suppose a pair is used in two columns at distance \(h>0\).
+Let the advancing boundary indices at the starts of those steps
+differ by \(g\) in absolute value. After the first charged step the path moves at most
+one per column without reversing. Thus \(1\le g\le h\). The other path is stationary
+on both charged row intervals. It needs to change column by \(h\),
+but between those intervals it has at most \(g-1\) steps.
+This is impossible. A terminating step can only be the last
+one charged on its path.
+
+There are at most \(B\) pairs in this sweep. The cases near omissions and on
+the two outside rows add at most \(25d+2k(1+d)\) increases.
+This is at most \(B\) since \(\mu_I,\nu_J\ge1+d\). Transpose
+the calculation for the vertical sweep. The same pair may occur
+there with the advancing and stationary roles exchanged.
+\end{proof}
+
+\begin{example}[A moving boundary in a maximum]\label{ex:actual}
+To keep the coordinates integral, draw the unit square with side
+four. In an \(18\times26\) box cut out three notches
+\[
+ [0,5]\times[0,2],\qquad
+ [0,2]\times[8,11],\qquad [16,18]\times[0,3],
+\]
+keeping the closure of the remaining region. Figure~\ref{fig:contact}
+uses \(0\le i<4,\ 0\le j<6\) and the starts
+\begin{align*}
+ x&=4i+2\ind{j\in\{1,2\}\text{ or }(j=3\text{ and }i\ge2)},\\
+ y&=4j+2\ind{i\le1}.
+\end{align*}
+Brackets have value one for a true condition and zero otherwise.
+For a fixed \(j\) the horizontal shifts are nondecreasing.
+Between successive rows, only a lower square with \(i\le1\)
+and an upper square with \(i'\ge2\) can overlap in height.
+Only \(i=1,i'=2\) then need a horizontal check.
+The lower shift is two only at \(j=1,2\), where the upper shift
+is also two. At both left notches the affected rows shift right
+or above the notch, and the rightmost square in row zero ends
+at \(x=16\). It attains the box bound of \(4\cdot6=24\) squares,
+since two starts with the same pair
+\((\fl{x/4},\fl{y/4})\) would overlap.
+
+Include the auxiliary lines \(x=15\) and \(y=23\).
+Take the marks half a drawing unit before each multiple of four
+measured from a component start, corresponding to \(\eps=1/8\)
+in the unit-square scale. The cell
+\((5,15)\times(11,23)\) has columns \(7.5,11.5\) and rows
+\(11.5,15.5,19.5\). Each point there belongs to an ordinary
+square. In the middle row \(u\) rises from \(1/8\) at \(B\)
+to \(5/8\) at \(D\). The blocker \(A\) meets \(D\) in a segment
+of length two in the drawing units. This realizes
+\eqref{eq:rise}.
+
+Adding the line \(x=7\) makes \(A\) exceptional. It now meets
+both \(x=7\) and \(y=11\). Its mark at \((7.5,11.5)\) counts as an
+omission, so the rise at \(D\) has no assigned high predecessor
+for threshold \(5/8\). This illustrates the omission term in
+\eqref{eq:propagate}.
+\end{example}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[plate]
+ \begin{scope}[x=.21cm,y=.21cm]
+  \foreach \x/\y/\w/\h in {0/0/5/2,0/8/2/3,16/0/2/3}{
+   \fill[blank] (\x,\y) rectangle ++(\w,\h);}
+  \foreach \i in {0,1,2,3}{
+   \foreach \j in {0,...,5}{
+    \pgfmathtruncatemacro{\xx}{4*\i+(\j==1?2:(\j==2?2:(\j==3?(\i>=2?2:0):0)))}
+    \pgfmathtruncatemacro{\yy}{4*\j+(\i<=1?2:0)}
+    \draw[ink,fill=ink!5,line width=.38pt] (\xx,\yy) rectangle ++(4,4);}}
+  \foreach \x/\y in {6/10,10/8,10/12}{\draw[dark] (\x,\y) rectangle ++(4,4);}
+  \draw[light] (4,14) rectangle ++(4,4);
+  \draw[frame] (0,2)--(5,2)--(5,0)--(16,0)--(16,3)--(18,3)--
+       (18,26)--(0,26)--(0,11)--(2,11)--(2,8)--(0,8)--cycle;
+  \draw[gold!95!black,line width=2pt] (10,12)--(10,14);
+  \foreach \x in {7.5,11.5}{
+   \foreach \y in {11.5,15.5,19.5}{
+    \fill[ink] (\x,\y) circle[radius=1.64pt];}}
+  \foreach \x/\y/\n in {8.85/12.75/A,5.6/16/B,12.7/9.65/C,12.7/13.65/D}{
+    \node[tick] at (\x,\y) {\(\n\)};}
+  \node[below] at (9,-.3) {\(A\) blocks \(D\)};
+ \end{scope}
+ \foreach \shift/\letter in {5.4/u,8.55/v}{
+  \begin{scope}[shift={(\shift,1.22)},x=.98cm,y=.98cm]
+   \draw[faint] (0,0) rectangle (2,3) (0,1)--(2,1) (0,2)--(2,2) (1,0)--(1,3);
+   \node at (1,3.55) {\(\letter\ge5/8\)};
+   \ifdim\shift pt<7pt
+    \foreach \x/\y/\n in {.5/.5/1,1.5/.5/1,.5/1.5/0,1.5/1.5/1,.5/2.5/0,1.5/2.5/0}{
+       \node at (\x,\y) {\n};}
+    \draw[sea,line width=1.4pt] (.06,1)--(.68,1) (1.32,2)--(1.94,2);
+    \draw[flow] (.68,1)--(1.32,2);
+    \node at (1,-.63) {Advances};
+   \else
+    \foreach \y in {.5,1.5,2.5}{
+      \node at (.5,\y) {1};
+      \node at (1.5,\y) {0};}
+    \draw[gold!88!black,line width=1.6pt] (1,.05)--(1,2.95);
+    \node at (1,-.63) {Stays still};
+   \fi
+  \end{scope}}
+\end{tikzpicture}
+\caption{A maximum of 24 squares and the threshold arrays
+for the six marked points. The hatched notches are outside the
+region. When the horizontal offset increases from \(B\) to \(D\),
+the first boundary steps up one row. The boundary in the last
+array stays between the two columns.}
+\label{fig:contact}
+\end{figure}
+
+\section{From changes of offset to whole grids}\label{sec:grids}
+
+Drawing a complete horizontal and vertical cut through every
+increase would produce many unnecessary parts. We use just the
+places where an actual boundary turns or meets another one.
+
+Represent the reference points of one cell by a rectangular
+array of little boxes. Label an assigned box by the pair \((u,v)\)
+and an omission by a separate symbol. Draw the outer border
+and each edge between boxes of different labels. Mark every
+vertex at which both a horizontal edge and a vertical edge
+are present. In particular the four outer corners are marked.
+
+\begin{lemma}[Counting the marked vertices]\label{lem:vertices}
+The number of marked vertices in the array of one cell is at
+most \(11B\), with \(B\) as in Lemma~\ref{lem:charge}.
+\end{lemma}
+\begin{proof}
+Index each interior vertex by its lower left incident box \((i,j)\).
+There are at most \(25d\) vertices near omissions. A horizontal
+comparison with a strict increase of \(u\), or a vertical one
+with a strict increase of \(v\), is incident to at most two vertices.
+These increases account for at most \(8B\) further vertices.
+
+Consider a remaining marked interior vertex. In the four boxes
+around it, \(u\) is constant along each row and \(v\) along each
+column. To have both a horizontal and a vertical edge, the two
+row values of \(u\) must differ, and so must the two column values
+of \(v\). Taking the larger value in each pair as threshold, we
+find a stationary step of a path of each kind.
+
+A pair of paths can meet like this only once. If the next
+meeting were \(h>0\) columns away, the first path, stationary
+in the first step, could change its boundary index by at most
+\(h-1\). The second would then have at most \(h-1\) steps in which
+to change its index by \(h\). At a fixed column the first path
+has just one index. Thus at most \(B\) interior vertices remain.
+
+On an outer column, \(u\) changes between assigned neighbors at
+most \(40k\mu_I\) times, by counting the two ends of each high
+run at every threshold. The other offset changes at most
+\(k(1+d)\) times on the assigned intervals of that column.
+Edges incident to omissions add at most \(2d\). Use \(40k\nu_J\)
+in the corresponding bound for an outer row. These four bounds
+and the corners total at most \(B\). Since \(25d\le B\), the
+stated estimate follows.
+\end{proof}
+
+\begin{lemma}[Row partition]\label{lem:partition}
+If there are \(V\) marked vertices, the array is a union of
+at most \(2V\) constant-label rectangles with disjoint interiors.
+\end{lemma}
+\begin{proof}
+In each row use the maximal intervals of constant label
+(Figure~\ref{fig:row}). Continue
+a rectangle from the previous row precisely when the interval
+and its label agree. Charge a new interval in the bottom row
+to its left corner on the border. In a later row, compare the
+two sets of interval endpoints directly above and below the
+separating line.
+
+If an endpoint of the new interval was absent below, or a former
+endpoint lies strictly inside it, choose one such point. The
+vertical edge starts or ends there. At least one incident
+horizontal edge is present as well, since otherwise the
+labels on each side would persist across the line and the
+vertical edge could neither start nor end there. The point is marked.
+
+In the remaining case the same interval occurs below, with a
+different label. Its left endpoint on the separating line is
+marked. Every charge thus goes to a marked point in the closure
+of the new interval on its bottom side. At most two intervals
+can use a given point.
+\end{proof}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[plate,x=.48cm,y=.48cm]
+ \foreach \shift in {0,13}{
+  \begin{scope}[shift={(\shift,0)}]
+   \fill[sea!24] (0,0) rectangle (10,5);
+   \fill[sand!32] (4,0)--(8,0)--(8,3)--(6,3)--(6,2)--(4,2)--cycle;
+   \fill[white] (2,3) rectangle (6,5);
+   \draw[faint,step=1] (0,0) grid (10,5);
+   \draw[frame] (0,0) rectangle (10,5);
+   \draw[frame] (4,0)--(4,2)--(6,2)--(6,5) (6,3)--(8,3)--(8,0)
+              (2,5)--(2,3)--(6,3);
+   \ifnum\shift=0
+    \foreach \x/\y in {0/0,4/0,8/0,10/0,4/2,6/2,2/3,6/3,8/3,
+                       0/5,2/5,6/5,10/5}{
+     \fill[ink] (\x,\y) circle[radius=2.1pt];}
+    \node at (5,-.85) {Marked vertices};
+   \else
+    \draw[ink,line width=.85pt,dashed] (0,2)--(4,2) (0,3)--(2,3)
+                            (8,3)--(10,3);
+    \foreach \x/\y/\n in {2/1/1,6/1/2,9/1.5/3,3/2.5/4,7/2.5/5,
+                           1/4/6,4/4/7,8/4/8}
+      \node[tick,key] at (\x,\y) {\n};
+    \node at (5,-.85) {Eight rectangles};
+   \fi
+  \end{scope}}
+\end{tikzpicture}
+\caption{The row partition for an abstract array with three
+labels. The dashed cuts complete intervals that cannot continue.
+For example, rectangle 3 keeps its width through row three and
+ends when the interval on the right widens.}\label{fig:row}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{th:grid}]
+Skip rectangles of omissions in Lemma~\ref{lem:partition}.
+In each remaining rectangle the marks are a unit grid and the
+offset pair is constant. Equation~\eqref{eq:offset} therefore
+gives an actual grid of squares. Its origin has the required
+form by Lemma~\ref{lem:contacts}.
+
+A horizontal component and a vertical component have at most one
+cell in common. Thus
+\[
+ \sum_{C\in\C}\mu_{I(C)}\nu_{J(C)}
+ \ \le\ \Big(\sum_I\mu_I\Big)\Big(\sum_J\nu_J\Big)
+   =(s+D_0)^2\le(9pq)^2,
+\]
+by \eqref{eq:deficit} and \(s\le pq\). Add the exceptional squares
+as individual grids. The total is at most
+\[
+ 4pq+22\cdot64^2 k^2(9pq)^2\le 10^6 k^6 ,
+\]
+using \(pq\le k^2/4\). The constant is only an explicit allowance
+for the finite search below.
+\end{proof}
+
+\begin{example}[A quadratic grid requirement]\label{ex:snake}
+A simple polygon can require \(\Omega(k^2)\) grids.
+For \(0\le i,j<m\) take the unit rooms with lower left corners
+\((3i,3j)\). In each row link consecutive rooms by horizontal
+passages of width \(1/3\), centered on their sides. Connect the
+rows at alternating ends by vertical passages of the same width
+(Figure~\ref{fig:errors}, right). The rooms form a single path,
+and attaching each passage and the next room creates no hole.
+There are at most \(6m+4\) lines.
+
+In a gap between two consecutive room columns, each component
+of a vertical section has length \(1/3\). No unit square can cross
+there. The transposed argument applies to a gap between room
+rows. Thus every square has to occupy one whole room. All
+\(m^2\) rooms can be used and no two squares abut.
+\end{example}
+
+\section{Short addresses for the grid edges}\label{sec:slack}
+
+The geometry so far bounds the number of grids. A second
+observation removes the dependence of each address on the
+lengths of the walls.
+
+\begin{lemma}[Concentrating spare length]\label{lem:spare}
+Suppose a packing has \(g\) grids whose footprints have
+\(x\)-endpoints in \(X+\mathbb Z\) and \(y\)-endpoints in
+\(Y+\mathbb Z\). There is a packing of at least the same count
+by \(g\) grids in which every \(x\)-coordinate of a grid endpoint
+has the form
+\begin{equation}\label{eq:address}
+       \fl{\xi}+t+\fr{\xi'},\qquad
+       \xi,\xi'\in X,\qquad t\in\mathbb Z,\quad |t|\le2g+1 .
+\end{equation}
+Here \(\fr{z}=z-\fl z\) denotes the fractional part.
+The corresponding assertion holds simultaneously for \(Y\).
+\end{lemma}
+\begin{proof}
+Keep the order of all grid endpoints and all given coordinates
+on each axis, including all ties. This preserves containment and
+separation, since it preserves the cells met by the interior of
+each footprint and every separating inequality between footprints.
+Keep the fractional part of each endpoint, so each grid dimension
+is still a positive integer.
+
+Consider the \(x\)-axis first, with all heights fixed. Between two
+consecutive fixed coordinates of \(X\), list the distinct endpoint
+positions, including the two fixed coordinates, as
+\(z_0<\cdots<z_m\). With \(f_i=\fr{z_i}\), the minimum required
+difference of consecutive integer parts is
+\[
+             \delta_i=\ind{f_{i+1}\le f_i},\qquad 0\le i<m .
+\]
+Write each difference as \(\delta_i+s_i\). The integers \(s_i\)
+are nonnegative, with sum
+\[
+          \fl{z_m}-\fl{z_0}-\sum_{i=0}^{m-1}\delta_i .
+\]
+Every distribution of this sum is permitted.
+
+The total count is the sum over the grids of width times height.
+With heights fixed it is affine in these spare amounts. Put the
+whole sum in a gap with largest coefficient. This cannot decrease
+the count. Each integer part now differs by at most \(m\le2g+1\)
+from the integer part of one of the two fixed coordinates, giving
+\eqref{eq:address}. Do this on all intervals of the \(x\)-axis.
+Then keep the widths fixed and carry out the vertical operation.
+\end{proof}
+
+\begin{example}\label{ex:room}
+Suppose five positions, including the two fixed ends, are
+\[
+       0,\quad 2\tfrac14,\quad 8\tfrac34,\quad
+       11\tfrac14,\quad 15 .
+\]
+The integer differences are \(2,6,3,4\), of which the last
+two must each be at least one. There are thirteen spare units.
+If the second gap has the largest coefficient, the new positions
+are \(0,\ 1/4,\ 13\tfrac34,\ 14\tfrac14,\ 15\).
+The order is unchanged and each movable integer part is within
+two of an end.
+\end{example}
+
+\begin{proof}[Proof of Theorem~\ref{th:algorithm}]
+Take \(K=10^6 k^6\). By Theorem~\ref{th:grid} and
+Lemma~\ref{lem:spare} some maximum uses at most \(K\) grids with
+addresses from \eqref{eq:address} and its vertical version. Each
+address needs two indices and a signed integer of magnitude at
+most \(2K+1\). Use four addresses per grid.
+
+The verifier decodes the endpoints. Check that each footprint
+has positive integer dimensions, is within the outer bounding
+box and meets no excluded open cell in its interior. Testing just the four corners would miss a hole.
+The cell tests suffice since the region is closed and each
+footprint is the closure of its interior. Test pairwise
+separation of the footprints. Any positive-area intersection
+would contain a point off all the tile seams, witnessing overlap
+of two squares. Add the products of the grid dimensions and accept
+if the sum is at least the requested count. Each dimension is
+bounded by the corresponding span of the board, so these products
+and all comparisons have polynomial bit cost. For an exact count,
+keep complete grids until the last one needed, then take whole
+rows and at most one partial row in that grid. This trims the
+decoded packing. The new cut need not have a short address.
+
+There are \(O(k^2 K)\) candidate coordinates on each axis.
+Enumeration of the lists of at most \(K\) grids thus gives the
+stated running time. None of these checks traverses the cells
+of an individual grid.
+\end{proof}
+
+\section{Freezing one orientation on a pallet}\label{sec:pallet}
+
+In Problem 55 the input consists of five positive binary integers.
+The first two are board lengths, the next two give the side lengths
+of a tile, and the last is the requested number of tiles.
+The translations are real and each tile may turn independently
+by a quarter turn. This time a grid contains tiles of just one
+orientation, in a full abutting array of that tile shape.
+
+\begin{corollary}[Replacing one orientation]\label{cor:replace}
+Suppose all tiles of one orientation in a packing are given
+by \(m\) grids. Keep those grids in place. The other tiles can
+be replaced by at least as many of their own orientation in
+\(O((m+1)^6)\) grids. With rational data the exact maximum
+number of additional tiles of that orientation can be found
+in time
+\[
+       2^{O((m+1)^6\log(m+2))}\operatorname{poly}(L),
+\]
+where \(L\) includes the frozen grid descriptions.
+\end{corollary}
+\begin{proof}
+Scale the axes separately to turn the free tiles into unit
+squares. Draw the lines through the edges of the board and the
+frozen footprints. There are at most \(4m+4\) lines. Take all
+closed cells remaining outside the frozen interiors. Discarding
+any isolated boundary segments between obstacles has no effect.
+Indeed a feasible square is the closure of its interior, and
+the points of this interior off the arrangement lines lie in
+the remaining cells. Apply Theorems~\ref{th:grid}
+and~\ref{th:algorithm} and undo the scaling.
+\end{proof}
+
+If an original packing is optimal, the count is unchanged.
+When the grid positions are free to choose, a real placement
+on the integer board gives a bit witness. First floor the
+origins of the frozen grids as
+whole rectangles and the origins of all other tiles individually.
+Every separation survives because every extent being added in a
+separating inequality is integral.
+
+There is also a version in which only a region separating the
+orientations is known. Suppose the interior of each horizontal
+tile lies on one side of a subdivision into cells on \(k\) lines,
+and the interior of each vertical tile on the other, allowing
+any assignment of the unused space. Equivalently, the open
+cells can be colored with two colors so that a tile's interior
+meets only cells of its own color. Include the board walls among
+the lines. Use Theorem~\ref{th:grid} on the two unions of closed
+cells separately, with the appropriate scalings. Then
+\(O(k^6)\) grids in total suffice to attain at least the given
+count. In particular, if every optimum needs at least \(G\) grids,
+any such subdivision of an optimum needs \(\Omega(G^{1/6})\) lines.
+
+\subsection*{The complexity of completion with prescribed grids}
+
+The extra input in Corollary~\ref{cor:replace} changes the
+decision problem. It is important here that the prescribed list
+gives \emph{all} the horizontal tiles. The free tiles must be vertical.
+
+\begin{theorem}[Fixed horizontal grids]\label{th:frozen}
+Take a rectangular board and tile lengths \(a<b\), with all
+horizontal \(b\times a\) tiles prescribed in grids. Use binary
+rational dimensions and origins, and binary grid counts.
+Deciding whether a given binary number of additional
+\(a\times b\) tiles fits is
+\(\NP\)-complete. Hardness holds for integral walls and integral
+grid origins with horizontal tiles of size \(4\times2\) and
+vertical tiles of size \(2\times4\).
+\end{theorem}
+\begin{proof}
+The fixed grids can be validated by checking footprints. Membership follows
+by scaling the free tiles and applying Theorem~\ref{th:algorithm}.
+
+Start with the hard instances of \cite[Theorem~1]{AS}, packing
+\(2\times2\) squares in a simple orthogonally convex polygon
+with integral corners. Translate the bounding box to
+\([0,U]\times[0,V]\). Take a new board of width \(W=U+8\)
+and height \(2V\). The intended middle region is the image of
+the polygon under
+\[
+                        (x,y)\longmapsto(x+4,2y).
+\]
+Between successive vertex ordinates the horizontal section of
+the original polygon is one interval \([l,r]\). In the corresponding
+doubled strip put
+\[
+ A=l+4,\quad B=r+4,\quad
+ \lambda=A\bmod4,\qquad \rho=(W-B)\bmod4 .
+\]
+Prescribe two horizontal grids across the entire strip height,
+occupying \([\lambda,A]\) and \([B,W-\rho]\) in the horizontal
+direction. Both widths are positive multiples of four and the
+height is an even integer. There are just two grid descriptions
+per strip, of polynomial bit length.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[plate]
+ \begin{scope}[x=.54cm,y=.54cm]
+  \foreach \x/\y in {0/0,2/0,2/3,4/3}
+    {\draw[dark] (\x,\y) rectangle ++(2,2);}
+  \draw[frame] (0,0)--(4,0)--(4,2)--(6,2)--(6,5)--
+      (2,5)--(2,3)--(1,3)--(1,2)--(0,2)--cycle;
+  \node at (3,-.85) {Four squares};
+ \end{scope}
+ \draw[flow] (3.55,1.4)--(4.58,1.4);
+ \begin{scope}[shift={(4.95,-.5)},x=.385cm,y=.385cm]
+  \foreach \x/\y in {0/0,0/2,8/0,8/2,1/4,10/4,2/6,2/8,10/6,10/8}{
+   \fill[ink!9] (\x,\y) rectangle ++(4,2);
+   \fill[pattern=north east lines,pattern color=ink!50]
+             (\x,\y) rectangle ++(4,2);
+   \draw[ink] (\x,\y) rectangle ++(4,2);}
+  \foreach \x/\y in {4/0,6/0,6/6,8/6}{
+   \draw[dark] (\x,\y) rectangle ++(2,4);}
+  \foreach \x/\y in {12/0,0/6}{
+   \draw[light] (\x,\y) rectangle ++(2,4);
+   \node[tick] at ({\x+1},{\y+2}) {\(+1\)};}
+  \draw[frame] (0,0) rectangle (14,10);
+  \node at (7,-1.17) {Four middle tiles and two side tiles};
+ \end{scope}
+\end{tikzpicture}
+\caption{In the original polygon the horizontal sections are
+\([0,4]\), \([1,6]\) and \([2,6]\), of heights \(2,1,2\) from bottom to
+top. The hatched grids are fixed. Each outside band contributes
+one tile.}\label{fig:reduction}
+\end{figure}
+
+Every free tile meets the interior of some strip. There its
+horizontal interval must lie in one of the three disjoint bands
+\[
+               [0,3],\qquad [4,U+4],\qquad [W-3,W].
+\]
+This choice is the same on every open strip it meets
+(Figure~\ref{fig:reduction}). In the middle,
+the vertical tiles correspond exactly to the old squares.
+Containment on the open strips suffices by taking closures.
+
+On either side the available width is at most three. Thus two
+tiles on the same side must have disjoint open vertical intervals.
+A side is usable precisely on strips whose remaining width there
+is at least two. Each maximal consecutive sequence of usable
+strips of total doubled height \(T\) admits exactly \(\fl{T/4}\)
+side tiles, by aligning them at the outer wall. Let \(S\) be the sum
+over the two sides. The optimum number of additional tiles is the
+original maximum plus \(S\). Add \(S\) to the requested count,
+which completes the reduction.
+\end{proof}
+
+For the \(4\times2\) grids the prescribed abscissae can be odd.
+This matters even on a
+\(6\times4\) board. A fixed \(4\times4\) footprint from \(x=1\)
+to \(x=5\) leaves no room for a vertical tile. Moving the footprint
+to \(x=0\) leaves room for one. In fact, when all horizontal
+origins have even abscissae, divide the horizontal axis by two.
+The free width is now one and every obstacle has integral
+horizontal endpoints. Floor just the free abscissae. Maximum
+counts in the resulting unit columns are independent, obtained
+by dividing each available height by four and rounding down.
+Group identical consecutive columns between obstacle endpoints
+to compute the sum in polynomial bit time.
+
+\section{Many grids are necessary on both sides}\label{sec:threshold}
+
+Could we always begin by guessing a short list of grids just for
+one orientation? A family from the width-threshold construction
+\cite{Width} already rules this out. The count argument there
+gives the lower bound separately for the two orientations. We
+include a specialization, with its attaining packing, to make
+this distinction explicit.
+
+For an odd integer \(h=2r+1\ge3\), put
+\begin{equation}\label{eq:model}
+\begin{gathered}
+ a=h+1,\qquad b=ha+1,\qquad Q=ha,\qquad M=hb,\\
+ W=Qb+1=Ma+1,\qquad H=hb+2ha,\qquad
+ n_*=2hQ+hM+1 .
+\end{gathered}
+\end{equation}
+A horizontal tile has width \(b\) and height \(a\), and a vertical
+one has width \(a\) and height \(b\). Then
+\[
+            WH-abn_*=ha-1=b-2,
+\]
+so \(n_*\) is the area bound.
+
+\begin{proposition}[Separate counts]\label{prop:many}
+The board in \eqref{eq:model} holds \(n_*\) tiles.
+Every packing of that count needs at least \(2h\) grids of
+horizontal tiles and at least \(2h\) grids of vertical tiles.
+These conclusions include real placements.
+\end{proposition}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[plate,x=.079cm,y=.079cm]
+ \newcommand{\across}[4]{%
+  \fill[sea!13] (#1,#2) rectangle (#3,#4);
+  \draw[ink!72,line width=.29pt,xstep=13,ystep=4,shift={(#1,#2)}]
+        (0,0) grid ({#3-#1},{#4-#2});
+  \draw[ink,line width=.4pt] (#1,#2) rectangle (#3,#4);}
+ \newcommand{\uprightgrid}[4]{%
+  \fill[sand!56] (#1,#2) rectangle (#3,#4);
+  \draw[ink!80,line width=.29pt,xstep=4,ystep=13,shift={(#1,#2)}]
+        (0,0) grid ({#3-#1},{#4-#2});
+  \draw[ink,line width=.4pt] (#1,#2) rectangle (#3,#4);}
+ \across{0}{0}{52}{4}
+ \uprightgrid{0}{4}{52}{17}
+ \uprightgrid{0}{17}{40}{30}
+ \across{0}{30}{39}{46}
+ \uprightgrid{0}{46}{104}{59}
+ \across{0}{59}{104}{63}
+ \uprightgrid{39}{33}{79}{46}
+ \across{40}{17}{53}{29}
+ \across{40}{29}{79}{33}
+ \across{52}{0}{65}{16}
+ \uprightgrid{53}{16}{65}{29}
+ \uprightgrid{65}{0}{157}{13}
+ \across{65}{13}{78}{29}
+ \uprightgrid{78}{13}{118}{26}
+ \across{79}{34}{105}{46}
+ \across{79}{26}{118}{34}
+ \across{104}{47}{117}{63}
+ \uprightgrid{105}{34}{117}{47}
+ \uprightgrid{117}{50}{157}{63}
+ \uprightgrid{117}{37}{157}{50}
+ \across{118}{13}{157}{37}
+ \draw[frame] (0,0) rectangle (157,63);
+ \foreach \x/\y/\d in {39/30/3,52/16/1,78/26/3,104/46/1,117/34/3}{
+  \fill[black] (\x,\y) rectangle ++(1,\d);
+  \draw[ink,line width=.4pt] ({\x+.5},-1)--++(0,-2);
+  \node[tick,below] at ({\x+.5},-3.5) {\(\x\)};
+ }
+ \node[tick,above] at (78.5,65) {\(157\)};
+ \node[tick,left] at (-1,31.5) {\(63\)};
+\end{tikzpicture}
+\caption{The case \(h=3\). The \(157\times63\) pallet holds 190
+tiles of size \(4\times13\). The five labeled columns contain the
+black gaps of heights \(3,1,3,1,3\). At each gap the number of
+tiles in each orientation changes, and then changes back.}
+\label{fig:pallet}
+\end{figure}
+
+\begin{proof}[Proof of the separate lower bounds in Proposition~\ref{prop:many}]
+It suffices to consider integral placements. When testing the
+horizontal bound, floor each horizontal grid as a whole and
+each vertical tile separately, as in Section~\ref{sec:pallet}.
+Use the opposite choice for the vertical bound.
+
+Let \(U,V\) count the tiles of the two orientations in a packing
+of \(n_*\). In the unit column starting at \(x\), write the respective
+counts as \(c_x,h+j_x\). Among the \(Q\) columns of a fixed
+nonzero residue modulo \(b\), each horizontal tile appears once.
+The total vacancy in this class is congruent to \(QH-aU\) modulo
+\(b\). The \(b-1\) nonnegative totals for these classes have the same
+residue, and their sum is at most \(b-2\). They must all vanish.
+
+In a full column the vertical count is congruent to \(h\) modulo
+\(a\) and is at most \(h+1\), since \(H<(h+2)b\).
+Thus it is \(h\), and the horizontal count is \(2h\). It follows
+that \(U=2hQ\) and \(V=hM+1\). Summing vertical counts over the
+columns of each residue \(z\) modulo \(a\) now gives
+\begin{equation}\label{eq:residue}
+             \sum_{x\equiv z\ (a)} j_x=
+             \begin{cases}1-h&z=0,\\1&1\le z\le h.\end{cases}
+\end{equation}
+Each vertical tile meets one such column. The class zero has
+\(M+1\) columns and the other classes have \(M\) each.
+
+As \(-h\le j_x\le1\), the height restriction says
+\[
+             2h-c_x\ge h j_x+\ind{j_x=1}.
+\]
+At least \(h\) positive deviations are required by
+\eqref{eq:residue}, and all nonzero deviations are on multiples
+of \(b\). Over those \(Q+1\) columns the left side sums to
+\(2h(Q+1)-U=2h\). The right side sums to at least \(h+h\).
+Every inequality is therefore an equality, with exactly \(h\)
+positive deviations, one in each nonzero residue modulo \(a\).
+
+To see how they are separated, let \(f_x\) count horizontal tiles
+starting at \(x\), with counts zero outside the board. Then
+\[
+                 f_x-f_{x-b}=c_x-c_{x-1}.
+\]
+For \(x\) outside residues zero and one modulo \(b\), the right side
+is zero. Induction from the left shows that horizontal tiles
+start only in these two residues. Put
+\(e_{i+1}=f_{ib+1}\) for \(0\le i<Q\), with \(e_0=0\) and
+\(e_{Q+1}=2h\). For \(0\le i<Q\), the full column at \(ib+1\) has \(2h\)
+horizontal tiles starting at \(ib\) or \(ib+1\). Thus
+\[
+              e_{i+1}-e_i=2h-c_{ib},\qquad
+              0\le e_i\le 2h,\qquad 0\le i\le Q.
+\]
+Only the \(e_Q\) delayed tiles reach the final column, giving
+the convention at \(Q+1\).
+
+A positive \(j_x\) makes a step of size \(h+1\), so two positive
+steps need a negative one between them. By \eqref{eq:residue}
+there are only \(h-1\) units of negative deviation. Each intervening
+interval therefore has a single \(-1\), with no others. Neither
+end column is positive since both have residue zero modulo \(a\).
+Both ends are full. The \(2h-1\) changes are isolated columns,
+each with full neighbors. At a positive deviation the vertical
+count rises and the horizontal count rises one column later.
+At a negative one the order is reversed. Each rise starts a
+new grid. Including the left wall gives \(2h\) rises per orientation.
+\end{proof}
+
+\begin{proof}[Proof of attainment in Proposition~\ref{prop:many}]
+Figure~\ref{fig:pallet} shows the first case of the following
+specialization of \cite{Width} with
+one unit of residual width in both moduli. A run of horizontal
+tiles extends to the right in steps of \(b\), and a run of vertical
+tiles in steps of \(a\). The \emph{phase} of a run is its starting
+abscissa modulo that step. We read a vertical stack from one
+wall towards the other, using
+\[
+ \begin{array}{cl}
+ \E,\F & \text{horizontal rows of phases zero and one},\\
+ \Sband_0,\Sband_1 & \text{vertical bands of phases zero and one},\\
+ \D & \text{one further vertical band, with phase specified below}.
+ \end{array}
+\]
+Exponents give the number of rows or bands.
+
+At stage \(i\), \(1\le i\le h\), read from the bottom for odd
+\(i\) and from the top for even \(i\). Define
+\begin{align*}
+ X_i&=ihb,&Y_i&=X_i+ib,&Z_i&=Y_i+b,\\
+ u&=r-\fl{(i-1)/2},& w&=r-\fl{i/2}.
+\end{align*}
+Use \(Y_i,Z_i\) only for \(i<h\). We have
+\(X_i<Y_i<Z_i\le X_{i+1}\). The incoming order at \(X_i\) is
+\begin{equation}\label{eq:word}
+ \E^u\,\Sband_0^u\Sband_1^{r-u}\,
+ \mathcal B\,\E^{h+1}\,
+ \Sband_1^{r-w}\Sband_0^w\,\E^w .
+\end{equation}
+Here \(\mathcal B\) contains \(\D\) of phase \(1-i\) modulo \(a\)
+and \(i-1\) rows \(\F\). All its runs will end at the same cut.
+At the sole tie \(Z_{h-1}=X_h\), read \eqref{eq:word} after the
+exchange at \(Z_{h-1}\) and before the change at \(X_h\).
+The intervening block \(\E^{h+1}\) has zero width and contributes no tiles.
+At \(i=1\) start this stack at the left wall. It has \(2h\)
+horizontal rows and \(h\) vertical bands and all phases are zero.
+
+\smallskip
+\noindent\emph{At \(X_i\) and \(X_i+1\).}
+End the central \(\E^{h+1}\) at \(X_i\). Start a new \(\D\) flush
+with the far edge of the freed space in the reading direction.
+The gap beside \(\mathcal B\) has height
+\((h+1)a-b=a-1\). One column later end \(\mathcal B\) and fill it
+and the gap with \(\F^{h+i}\). The new band has phase \(-i\).
+
+\smallskip
+\noindent\emph{At \(Y_i\) and \(Y_i+1\) for \(i<h\).}
+Since \(u>0\), replace the last \(\E\) of the initial reserve and
+\(\Sband_0^u\) by \(\Sband_0^{u-1}\E^{h+1}\). This leaves a gap of
+height \(b-ha=1\) just beyond the new horizontal rows. At
+\(Y_i+1\) end the next \(\Sband_1^{r-u}\) and the first \(h\) rows
+of \(\F^{h+i}\). Together with the gap they make exactly enough
+height for \(\Sband_1^{r-u+1}\).
+
+\smallskip
+\noindent\emph{At \(Z_i\).}
+Exchange \(\E^{h+1}\) with \(\Sband_1^{r-u+1}\). The new order is
+\[
+ \E^{u-1}\,\Sband_0^{u-1}\Sband_1^{r-u+1}\,
+ \E^{h+1}\,\F^i\D\,
+ \Sband_1^{r-w}\Sband_0^w\,\E^w .
+\]
+Reading from the other wall gives \eqref{eq:word} with the new
+values \(w,u-1\) in place of \(u,w\), and the new central package
+contains \(\D\) and \(i\) rows \(\F\).
+
+\smallskip
+\begin{samepage}
+\noindent\emph{Whole tiles at the cuts.}
+Since \(b\equiv1\pmod a\), the residues are
+\[
+ \begin{array}{c|ccccc}
+         &X_i&X_i+1&Y_i&Y_i+1&Z_i\\ \hline
+ \text{mod }a &-i&1-i&0&1&1\\
+ \text{mod }b &0&1&0&1&0
+ \end{array}
+\]
+and every run ends on its own tile edge. At the last stage
+\(u=w=0\). After \(X_h+1\) the remaining horizontal rows have
+phase one, as do both lists of side bands and the last \(\D\),
+since \(-h\equiv1\pmod a\). The right wall has phase one in
+both moduli and \(W-X_h=hb+1\). The runs extend to that wall.
+The gaps have total area
+\(h(a-1)+(h-1)=ha-1\), proving attainment.\qedhere\par
+\end{samepage}
+\end{proof}
+
+Taking \(h=2^t+1\) for \(t\ge1\), all five integers have
+\(O(t)\) digits. The separate grid requirements grow exponentially
+in their combined length. These lower bounds come directly from the changes in
+individual columns. In the other direction, the formulas above
+specify every stage using only \(h\) and the stage index.
+They need no list of \(2h\) entries. The hardness in
+Theorem~\ref{th:frozen} uses an extra list absent from the
+five-integer question. The grid replacement in
+Corollary~\ref{cor:replace} has a different role. It applies to
+\emph{any} family on which one orientation does have a short
+grid description.
+
+\section{Checks and scope}\label{sec:checks}
+
+The grid bound concerns the existence of a suitable maximum.
+It gives no compression of every prescribed layout. In particular,
+it leaves open whether some other short format works for all
+affirmative instances of Problem 55. A rule describing many
+translated grids at once need not supply a short list of the
+lines through their footprints.
+
+\subsection*{Local tests}
+For \(4\times4\) arrays with two offset values in each direction,
+each row of \(u\) has five choices for where the larger value
+begins. So does each column of \(v\). We checked the
+\(5^8=390625\) arrays obtained by making all these choices.
+We tested diagonal separation, then checked for an appropriate
+left or lower blocker at every interior increase. There were
+\(12440\) surviving arrays, including \(1502\) with interior
+increases in both directions. No pair received two charges
+within a sweep. Across all arrays, 242 pairs received one charge
+in each sweep. No pair met twice in stationary steps. The row
+partition recovered all labels. These tests do not assume that
+every surviving array occurs in a maximum.
+
+\subsection*{Physical placements}
+On 400 small regions with integer coordinates and square sides
+in \(\{2,3,4,5,7\}\), we considered all integral starts. Recursing
+on the first available unit cell gives the maximum, breaking
+ties by the sum of the starts. Lemma~\ref{lem:contacts} justifies
+the integral restriction after scaling. On 240 larger regions
+we used the elementary lower construction and moved squares
+left and down until blocked, checking local properties and grid
+reconstruction. The 640 cases included changing sample lists and
+omissions. None gave a strict increase of \(u\) to the right or
+of \(v\) upwards.
+
+Separate examples with 24 squares each gave an upward step
+(Figure~\ref{fig:contact}) and a downward step. In a third
+example with 55 squares, the same two paths received one charge
+in each sweep. In all three examples we checked maximum size
+and minimum coordinate sum. We also checked the short addresses
+in Figure~\ref{fig:rooms} with \(m=2^{4096}\).
+
+\begin{samepage}
+Here are the top three rows of one cell in the 55-square example,
+with the highest row first. Both comparisons are far from omissions.
+\[
+ 32u=\begin{pmatrix}17&17&17\\15&17&17\\1&1&1\end{pmatrix},
+ \qquad
+ 32v=\begin{pmatrix}5&7&7\\5&7&7\\5&5&7\end{pmatrix}.
+\]
+The center square has a left blocker in the upper left corner
+and a lower blocker in the lower right corner. At threshold
+\(17/32\) the \(u\)-boundary steps down, then stays still.
+At \(7/32\) the \(v\)-boundary steps left, then stays still.
+Each advance pairs with the stationary step of the other path.\par
+\end{samepage}
+
+\subsection*{Pallet tests}
+Independent row optimization on 5852 small inputs to the
+prescribed-grid construction agreed with the formula including
+both outside bands. In Figure~\ref{fig:pallet}, freezing the
+11 horizontal grids leaves a maximum of 118 vertical tiles.
+Freezing the 10 vertical grids leaves a maximum of 72 horizontal
+tiles. The figure gives the lower bounds and area gives the
+upper bounds. We checked the 190 tile positions and all five
+gaps individually. A separate sweep of the stack construction
+verified the changes in column counts on 43 boards up to
+\(h=511\). These checks support the examples. The bounds and
+complexity statements follow from the proofs.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the binary packing problem, directed
+the investigation and specified the verification and release
+criteria. OpenAI Codex developed the arguments, wrote the
+manuscript and software, and conducted the literature search
+and automated reviews.
+
+\begin{thebibliography}{99}
+\bibitem{Width}
+N. Abdul-Hadi,
+\emph{A sharp width threshold for pallet loading with many bands},
+companion manuscript (2026), Sections 2 and 4.
+
+\bibitem{AAAR}
+A. Aamand, M. Abrahamsen, T. Ahle and P.~M.~R. Rasmussen,
+\emph{Tiling with squares and packing dominos in polynomial time},
+Proc. 38th Int. Sympos. Comput. Geom., LIPIcs \textbf{224}
+(2022), 1:1--1:17.
+\href{https://doi.org/10.4230/LIPIcs.SoCG.2022.1}{doi:10.4230/LIPIcs.SoCG.2022.1}.
+
+\bibitem{AS}
+M. Abrahamsen and J. Stade,
+\emph{Hardness of packing, covering and partitioning simple polygons
+with unit squares}, SIAM J. Comput. \textbf{55} (2026),
+FOCS24-29--FOCS24-84.
+\href{https://doi.org/10.1137/24M171824X}{doi:10.1137/24M171824X}.
+Numbering follows \href{https://arxiv.org/abs/2404.09835v2}{arXiv:2404.09835v2}.
+
+\bibitem{TOPP55}
+E.~D. Demaine, J.~S.~B. Mitchell and J. O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 28 December 2026.
+
+\bibitem{TOPP56}
+E.~D. Demaine, J.~S.~B. Mitchell and J. O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 56, Packing unit squares
+in a simple polygon, \url{https://topp.openproblem.net/p56},
+accessed 28 December 2026.
+
+\bibitem{EDIO}
+D. El-Khechen, M. Dulieu, J. Iacono and N. van Omme,
+\emph{Packing \(2\times2\) unit squares into grid polygons is
+NP-complete}, Proc. 21st Canadian Conf. Comput. Geom. (2009),
+33--36. \href{https://cccg.ca/proceedings/2009/cccg09_09.pdf}{Conference paper}.
+\end{thebibliography}
+\end{document}
