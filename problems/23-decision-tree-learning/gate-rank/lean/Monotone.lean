@@ -63,3 +63,10 @@ import Monotone.Augment
 import Monotone.BaseWindow
 import Monotone.MatroidFee
 import Monotone.LocalControl
+import Monotone.Opposite
+import Monotone.MiddleSwap
+import Monotone.CoreTypes
+import Monotone.Punctured
+import Monotone.GridSwitch
+import Monotone.ControlCharge
+import Monotone.StateCut

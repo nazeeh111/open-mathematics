@@ -2,6 +2,12 @@
 
 The [combined learner](code/adaptive.py) always returns an ordinary tree with at most polynomially many leaf occurrences and the required uniform error. The unproved step for the general question is **polynomial total search time without a structural promise**. A model with polynomial query count but exponential computation still misses that requirement. The [lower bound](greedy.pdf) applies to particular output tests. It leaves other strategies available.
 
+## Switching between the two kinds of matroid tests
+
+[One switch](orientations.pdf#page=2) now suffices on the row and column example even though a common class needs at least $m^2-m$ controls on an $m$ by $m$ board. The [second construction](orientations.pdf#page=23) also separates this hypothesis from a fixed reading order at constant uniform error. Neither comparison is a hardness result for learners allowed to choose their own tests.
+
+There are two distinct limitations. First, [Lemma 8.1](orientations.pdf#page=13) uses a bound $t$ on matching restrictions across sections. Without it, the minimal mixed functions in Theorem 3.1 can have arbitrarily many positions. The unique cheap control can occur late in the list, as the [cost test](code/evidence/orientation_costs.jsonl) shows. Second, even if changing between the two types of matroid test were free, the [last example](orientations.pdf#page=27) would force at least $m-3$ controls. A short address can choose a different four-bit test at each word. The difficulty is to find those addresses without being told which data will remain relevant.
+
 ## A hidden rule at each level
 
 [Nested matroid gates](matroid.pdf) handle a disjoint formula in which each gate tests dependence or the Boolean dual of dependence. One child can be an entire formula. A tree for the target can interleave those children. The proof compares the cost of many different zero paths at once. At each relevant path the expensive children all contribute, so their costs do not have to be estimated from a single lucky branch. [Section 6](matroid.pdf#page=18) shows how to prevent a constant loss at every level when a few extra switches change the gate.

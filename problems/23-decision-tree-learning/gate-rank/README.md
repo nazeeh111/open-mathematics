@@ -6,12 +6,23 @@ We know how many bits there are ($n$) and an upper bound $s$ on the number of le
 
 | Algorithm | What comes out | Where the time goes |
 | --- | --- | --- |
+| [A different test after a switch](code/orientations.py) | An exact tree for global controls, or a tree with the requested accuracy for nested controls | Polynomial with logarithmically many global control bits, or a fixed number of control lists per canonical gate, under the [paired restriction condition](orientations.pdf#page=2) for fixed $t$. |
 | [Nested matroid gates](code/matroid.py) | An ordinary tree with the requested uniform accuracy | Polynomial time for hidden dependence tests or their Boolean duals at any depth on disjoint inputs. [A variant](code/matroid_local.py) also allows a fixed number of control lists per gate. |
 | [A hidden variable order](../hidden-order/code/learner.py) | An exact ordered program and an ordinary tree with the requested uniform accuracy | At most $(n+1)s$ membership queries and polynomial time if the target can be read once with a fixed number of states in some order. |
 | [General approximation](code/adaptive.py) | A polynomial-size tree with the requested accuracy | The general search takes quasipolynomial time. Several special cases take polynomial time. |
 | [Exact groups](code/prime_components.py) | An exact tree with every copy included | At most $(n+1)s$ adaptive queries. Time depends on how well either interaction graph splits into small groups. |
 | [Frequent pairs](code/frequent.py) | A tree with the requested uniform accuracy | All queries are fixed in advance. The time guarantee can ignore sufficiently rare interactions. |
 | [Exact selectors](code/selector_exact.py) | A tree correct on every input, with at most $ns^2/2$ leaves for a nonconstant target and one leaf for a constant | The number of queries is polynomial. The work between queries can be exponential. A small set of controls at each gate gives polynomial total time. |
+
+### One board, two questions
+
+Is any row full? Is every column marked? A full row guarantees both. A diagonal passes only the second test. A hidden switch chooses which question counts. The [opening picture](orientations.pdf#page=2) shows the same three marks under each rule.
+
+The [learner](code/README.md#one-board-and-two-questions) gets the answer on inputs of its choice. In this example the ten bits include the switch and nine squares. With six tests it writes **44 leaves**, including 16 places where the tree stops early. It gets 896 of the 1,024 inputs right. At ten tests it gets every input right with 80 leaves. [Figure 4](orientations.pdf#page=22) counts both quantities at every depth.
+
+[Theorem 3.1](orientations.pdf#page=5) describes the smallest ways to fail both a matroid dependence test and a spanning test. On seven or more bits there are just two shapes. One has a center and a rim. The other changes the answers of majority on two complementary inputs. This is a structural theorem for all increasing functions.
+
+The learning guarantee has an extra condition. Different switch settings may use different kinds of tests, provided neither of the two pairs in [Table 1](orientations.pdf#page=3) occurs on the same named data under those settings, for some fixed $t$. The proof uses this condition to make a short list of candidates with a guarantee that at least one works as part of the hidden set. The algorithm never has to know $t$. [Theorem 1.2](orientations.pdf#page=3) gives the exact global result. [Theorem 10.1](orientations.pdf#page=19) handles many levels, and [Section 13](orientations.pdf#page=27) explains why the original question remains open.
 
 ### When three edges close a cycle
 
@@ -82,6 +93,7 @@ For an increasing Boolean function let $L$ be its minimum number of leaves and l
 
 | Manuscript | Main claims | Files |
 | --- | --- | --- |
+| [Switching between matroid tests in monotone decision tree learning](orientations.pdf) | A classification, a learner allowing the switch to change the type of test and a width lower bound at constant error. | [LaTeX](orientations.tex) · [Source bundle](orientations.tar.gz) · [Learners and checks](code/README.md#one-board-and-two-questions) |
 | [Learning monotone decision trees with nested matroid gates](matroid.pdf) | Hidden disjoint dependence tests and their Boolean duals, with no height bound. | [LaTeX](matroid.tex) · [Source bundle](matroid.tar.gz) · [Learners and checks](code/README.md#learning-nested-matroid-gates) |
 | [The cost of lookahead in monotone decision tree learning](lookahead.pdf) | Optimizing the next several tests can force a large tree on exactly learnable targets. | [LaTeX](lookahead.tex) · [Source bundle](lookahead.tar.gz) · [Experiments](code/verify_lookahead.py) · [Figure checks](code/verify_figures.py) |
 | [Learning monotone decision trees from frequent pair interactions](interleaving.pdf) | Small groups after ignoring weak interactions of one sign. The learner controls the cost of expanding approximate block tests. | [LaTeX](interleaving.tex) · [Source bundle](interleaving.tar.gz) · [Learner](code/frequent.py) · [Checks](code/verify_frequent.py) |

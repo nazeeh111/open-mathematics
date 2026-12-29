@@ -109,7 +109,7 @@ def options(gate, raw, parts, programs, controls, stats):
         yield ss.Plan(passed[1], passed[0]), True
 
 
-def trial(pair, blocks, pieces, active, size, budget, stats):
+def trial(pair, blocks, pieces, active, size, budget, stats, *, propose=candidates):
     built = {}
     for area, (children, pure) in blocks.items():
         raw = sn.inside(pair, area)
@@ -120,7 +120,7 @@ def trial(pair, blocks, pieces, active, size, budget, stats):
         gate = sn.quotient(raw, children)
         parts = {p & -p: p for p in children}
         costs = {i: len(pieces[p]) for i, p in parts.items()}
-        choices = (0,) if pure else candidates(gate, costs, size, budget, stats)
+        choices = (0,) if pure else propose(gate, costs, size, budget, stats)
         best, guarded = None, False
         for used in choices:
             stats['first_successes'] += 1
@@ -139,7 +139,7 @@ def trial(pair, blocks, pieces, active, size, budget, stats):
     return built[active]
 
 
-def compile_lists(pair, size, epsilon, stats=None):
+def compile_lists(pair, size, epsilon, stats=None, *, propose=candidates):
     """Compile the complete lists with local searches at increasing widths."""
     demand(size >= 1 and 0 < epsilon < 1, 'bad parameters')
     active = sn.union(pair[1])
@@ -149,6 +149,10 @@ def compile_lists(pair, size, epsilon, stats=None):
                          cutoffs=0, exact_leaves=1, error='0')
         return int(bool(pair[1]))
     data = Counter()
+    program = mt.pure_list(pair, active)
+    if program is not None:
+        data['width'] = 0
+        return mt.materialize(program, active, epsilon, 1, data, stats)
     blocks = sn.hierarchy(pair, active)
     pieces = ss.chain_partition(pair, blocks)
     log = ceil_log(size)
@@ -156,7 +160,7 @@ def compile_lists(pair, size, epsilon, stats=None):
     for width in range(active.bit_count()+1):
         a = (width+log)//(1+log)
         bound = 9*(32+2*a)*log
-        program = trial(pair, blocks, pieces, active, size, width, data)
+        program = trial(pair, blocks, pieces, active, size, width, data, propose=propose)
         if program is not None and program.fee <= bound:
             data['width'] = width
             return mt.materialize(program, active, epsilon, bound, data, stats)

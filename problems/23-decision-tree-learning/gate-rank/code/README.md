@@ -123,6 +123,54 @@ python3 -B replay.py --only incidence incidence_large incidence_stress selector
 
 To split the five-bit census into independent ranges, run `python3 -B verify_fractional.py --dimension 5 --start 0 --stop 100` and continue with `--start 100` through the exclusive stop 7581. [verify_incidence.py](verify_incidence.py) and [verify_partial_gates.py](verify_partial_gates.py) use the same zero-based indices. Counts add over disjoint ranges and extrema take maxima. The default partial-composition census ends at four bits. The [frequency check](verify_frequency.py) works with exact ratios, rounding outwards to intervals in units of $10^{-8}$ only in the report. The [selector check](verify_selector.py) uses small set systems with the stated collision budgets. It compares two actual trees, the explicit padded rows and a direct simulation. These systems test the proof without imposing the asymptotic SAT parameters.
 
+## One board and two questions
+
+The lowest bit chooses a question. At zero ask whether some row is full. At one ask whether every column contains a mark. The other nine bits are the board in row order.
+
+```python
+from fractions import Fraction
+from orientations import learn
+from trees import predict, summary
+
+def board(x):
+    marks = x >> 1
+    if x & 1:
+        return int(all(marks & (73 << j) for j in range(3)))
+    return int(any((marks >> (3*i)) & 7 == 7 for i in range(3)))
+
+stats = {}
+tree = learn(10, 80, Fraction(1, 8), board, stats)
+wrong = sum(predict(tree, x) != board(x) for x in range(1024))
+print(summary(tree), stats["queries"], stats["cutoffs"], wrong)
+```
+
+The output is `(44, 6) 324 16 128`. The tree has 44 leaves at depth at most six. It used 324 different membership queries. The 16 early stops are already included in the 44 leaves. The last number is the count of wrong answers, including the diagonal with the switch high. The seventh test fixes that input. Use `Fraction(1, 2048)` for the exact 80-leaf tree.
+
+The [module](orientations.py) exports three learners. Each uses the same oracle convention. No control names, partition, price bound or pair parameter is supplied.
+
+* `learn_flat(n, size, ask, stats=None)` returns an exact tree. With $k$ admissible global controls at $t$, its time is $2^{O(k(1+\log t))}\operatorname{poly}(n,s)$.
+* `learn(n, size, epsilon, ask, stats=None)` pays for all the groups that could be needed together at each stage. [Theorem 9.1](../orientations.pdf#page=15) gives the depth bound.
+* `learn_local(n, size, epsilon, ask, stats=None)` compares several ways to read controls, including early checks for a single expensive child. [Theorem 10.1](../orientations.pdf#page=19) gives a sufficient condition at each gate.
+
+Set the keyword `shortcut=False` to start with incomplete lists and bypass the preliminary greedy tree. All three methods query the real function at gaps. The rare test uses a control that is high only once in $2^{30}$ settings. Its [record](evidence/orientation_layers.jsonl) gives separate errors and masses for the two settings.
+
+```sh
+python3 -B replay.py --only orientation_boards orientation_profile orientation_shapes orientation_costs orientation_long orientation_layers orientation_width orientation_tables
+python3 -B replay_orientations.py
+```
+
+For a resumable five-bit check run `python3 -B verify_orientations.py --bits 5 --start 0 --stop 100` and continue from 100, stopping at 7,581. Intervals include the first row and exclude the last. [The independent C++17 enumeration](orientation_census.cpp) combines all pairs of pure slices rather than iterating over every Boolean table. To split the final dimension, use consecutive ranges of the 7,422 possible lower slices.
+
+```sh
+work=$(mktemp -d)
+c++ -O3 -std=c++17 orientation_census.cpp -o "$work/mixed-seven"
+"$work/mixed-seven" 0 3000 > "$work/first.jsonl"
+"$work/mixed-seven" 3000 7422 > "$work/second.jsonl"
+python3 -B replay_orientations.py --from-parts "$work/first.jsonl" "$work/second.jsonl"
+```
+
+The checker rejects a gap, duplicate, out-of-order range or changed total. These computations check the stated dimensions. The argument at arbitrary order is in the [paper](../orientations.pdf).
+
 ## Learning nested matroid gates
 
 Here is the four-bit rule used at each level of the [tower](../matroid.pdf#page=21). Return 1 if one of the pairs AB, BC, AD is on. In a longer tower the bit C comes from the next copy of the rule. The last C is a single bit.

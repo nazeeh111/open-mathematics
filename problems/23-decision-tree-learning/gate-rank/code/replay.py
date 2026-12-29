@@ -8,6 +8,14 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 RUNS = {
+    'orientation_width': 'verify_orientation_width.py',
+    'orientation_layers': 'verify_orientation_layers.py',
+    'orientation_boards': 'verify_orientation_examples.py boards',
+    'orientation_costs': 'verify_orientation_examples.py costs',
+    'orientation_profile': 'verify_orientation_examples.py profile',
+    'orientation_shapes': 'verify_orientation_examples.py shapes',
+    'orientation_long': 'verify_orientation_examples.py long',
+    'orientation_tables': 'verify_orientations.py',
     'matroid_local': 'verify_matroid_local.py small',
     'matroid_tower': 'verify_matroid_local.py hierarchy',
     'matroid_guards': 'verify_matroid_local.py guards',
