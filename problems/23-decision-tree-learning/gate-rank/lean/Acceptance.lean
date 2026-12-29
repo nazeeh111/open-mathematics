@@ -944,6 +944,118 @@ theorem readerRisk {nu p q mass widthCost joint marginal risk total : ℚ}
     nu/64 < total :=
   Width.contradiction pos tiny early late states hit both coupled pinned transfer
 
+theorem ruleControls [DecidableEq I] {f g : Rule.Word I → Prop} {U D : Finset I}
+    (data : Rule.Word I → Finset I) (off : Disjoint U D)
+    (live : ∀ i ∈ D, Rule.Live g i)
+    (sections : ∀ x u v, Rule.Agree U u x → Rule.Agree U v x →
+       Rule.Agree (data x) u v → (f u ↔ f v))
+    (maximal : ∀ x, D ⊆ data x → data x = D)
+    {i : I} (h : Rule.Live (Rule.Matches f g D) i) : i ∈ U :=
+  Rule.controller data off live sections maximal h
+
+theorem ruleCorners [DecidableEq I] {f g : Rule.Word I → Prop}
+    {D : Finset I} {a b x : Rule.Word I}
+    (mono : ∀ u v : Rule.Word I, (∀ i, u i ≤ v i) → f u → f v)
+    (lo : Rule.Matches f g D a) (hi : Rule.Matches f g D b)
+    (inside : ∀ i ∉ D, a i ≤ x i ∧ x i ≤ b i) : Rule.Matches f g D x :=
+  Rule.force mono lo hi inside
+
+theorem ruleDraws (R : Finset I) (draws : Finset J) (p : J → ℕ)
+    (win : I → J → Prop) [∀ i j, Decidable (win i j)]
+    (one : ∀ i ∈ R, ∀ k ∈ R, ∀ j ∈ draws, win i j → win k j → i=k)
+    (price : ℕ) (low : ∀ i ∈ R, price ≤ ∑ j ∈ draws, if win i j then p j else 0) :
+    R.card*price ≤ ∑ j ∈ draws, p j :=
+  Rule.events R draws p win one price low
+
+theorem ruleCalls {N : ℕ → ℕ} {b : ℕ} (one : N 0 ≤ 1)
+    (tree : ∀ n, N (n+1) ≤ SearchCount.prior N b (n+1)) (p : ℕ) :
+    N p + SearchCount.prior N b p ≤ (2*b)^p :=
+  SearchCount.histories one tree p
+
+theorem ruleLeaves {w c p b n : ℕ} (h : b ≤ c) (a : c ≤ p)
+    (s : n ≤ 2^(w+(p-c))) : 2^b * n ≤ 2^(w+p) :=
+  SearchCount.copies h a s
+
+theorem pivotChanges (a : ℕ → ℕ) (n : ℕ)
+    (ok : ∀ j < n, a j ≤ a (j+1)+1 ∧ a (j+1) ≤ a j+1) :
+    Pivot.count a Pivot.jump n + a n =
+      a 0 + 2 * Pivot.count a Pivot.depart n + 2 * Pivot.count a Pivot.outward n :=
+  Pivot.tally a n ok
+
+theorem manyReturns {t u start births away changes finish clean : ℕ}
+    (big : 1024 ≤ t) (few : 1024*u ≤ t)
+    (initial : 256*start ≤ t + 256*u + 256) (flips : t ≤ 8*changes)
+    (exceptions : away ≤ u)
+    (id : changes+finish = start + 2*births + 2*away)
+    (lost : births ≤ clean + u + 1) : t ≤ 32*clean :=
+  Pivot.completions big few initial flips exceptions id lost
+
+theorem leaveCenter (a : ℕ → ℕ) (m : ℕ)
+    (dec : ∀ j < m, a (j+1) ≤ a j ∧ (2 ≤ a j → a (j+1) < a j)) :
+    a m ≤ 1 ∨ m + a m ≤ a 0 :=
+  Pivot.clearBand a m dec
+
+theorem pairResidues {x y a b n m : ℤ} (ne : x ≠ y) (pn : 0 < n) (pm : 0 < m)
+    (first : n ∣ (y-x)-(b-a)) (second : m ∣ (y^2-x^2)-(b^2-a^2))
+    (ab : -n < 2*(y-x) ∧ 2*(y-x) < n) (cd : -n < 2*(b-a) ∧ 2*(b-a) < n)
+    (ef : -m < 2*(y^2-x^2) ∧ 2*(y^2-x^2) < m)
+    (gh : -m < 2*(b^2-a^2) ∧ 2*(b^2-a^2) < m) :
+    x=a ∧ y=b :=
+  Colour.fromResidues ne pn pm first second ab cd ef gh
+
+theorem distinctLinks (E : Finset I) (V : Finset J) (x y : I → J)
+    (inside : ∀ i ∈ E, x i ∈ V ∧ y i ∈ V)
+    (unique : ∀ i ∈ E, ∀ j ∈ E, x i = x j → y i = y j → i = j) :
+    E.card ≤ V.card^2 :=
+  Colour.many E V x y inside unique
+
+theorem overlapCost [DecidableEq I] (epochs : Finset J)
+    (block : Finset I) (layout used : J → Finset I)
+    {L : ℕ} (step : ∀ j ∈ epochs, used j ⊆ block ∩ layout j)
+    (bound : ∀ j ∈ epochs, (block ∩ layout j).card ≤ L) :
+    (epochs.biUnion used).card ≤ epochs.card * L :=
+  Pivot.interference epochs block layout used step bound
+
+theorem accumulatedCost [DecidableEq I] (colors : Finset J) (used : Finset I)
+    (blocks : J → Finset I) {b d : ℕ} (count : b ≤ colors.card)
+    (paid : ∀ j ∈ colors, d ≤ (blocks j).card)
+    (inside : ∀ j ∈ colors, blocks j ⊆ used)
+    (few : ∀ i ∈ colors, ∀ j ∈ colors, i ≠ j → Disjoint (blocks i) (blocks j)) :
+    b*d ≤ used.card :=
+  Pivot.totalChildren colors used blocks count paid inside few
+
+theorem enoughWords {M B g z : ℕ} (many : 3*M ≤ 4*g)
+    (growth : 3*M ≤ B) (positive : 0 < M)
+    (cycles : g * (B/M) ≤ z) : B ≤ 2*z :=
+  Pivot.middleMass many growth positive cycles
+
+theorem exponentMargin {h : ℕ} (start : 152 ≤ h) :
+    1063*h+20 < 7*h^2 :=
+  Pivot.margin start
+
+theorem threeSignals {K : Type} (s : Finset I) (t : Finset J) (u : Finset K)
+    (p f : I → ℚ) (q g : J → ℚ) (r h : K → ℚ)
+    (a : (∑ i ∈ s, p i) = 1) (b : (∑ j ∈ t, q j) = 1) (c : (∑ k ∈ u, r k) = 1)
+    (y : (∑ j ∈ t, q j*g j) = 0) (z : (∑ k ∈ u, r k*h k) = 0) :
+    (∑ i ∈ s, p i * ∑ j ∈ t, q j * ∑ k ∈ u, r k*(Amplify.maj (f i) (g j) (h k))^2) =
+      ((∑ i ∈ s, p i*(f i)^2) + (∑ j ∈ t, q j*(g j)^2) +
+       (∑ k ∈ u, r k*(h k)^2) +
+       (∑ i ∈ s, p i*(f i)^2) * (∑ j ∈ t, q j*(g j)^2) * (∑ k ∈ u, r k*(h k)^2))/4 :=
+  Amplify.combine s t u p f q g r h a b c y z
+
+theorem powerGap {v : ℚ} (h : 1/2 ≤ v) (b : v ≤ 1) :
+    19*(1-v) ≤ 16*(1-Amplify.iter v) :=
+  Amplify.amplify h b
+
+theorem smallMoment {v : ℚ} (h : 0 ≤ v) (b : v ≤ 1/2) :
+    16*Amplify.iter v ≤ 13*v :=
+  Amplify.contract h b
+
+theorem errorFloor {rho v acc err : ℚ} (positive : 0 ≤ rho)
+    (mom : v ≤ rho^2) (corr : acc^2 ≤ v)
+    (gain : 1-2*err ≤ acc) : (1-rho)/2 ≤ err :=
+  Amplify.error positive mom corr gain
+
 end Acceptance
 
 #print axioms CubeTree.Grid.missing
@@ -1139,3 +1251,21 @@ end Acceptance
 #print axioms CubeTree.Width.repeated
 #print axioms CubeTree.Width.cut
 #print axioms CubeTree.Width.contradiction
+#print axioms CubeTree.Rule.controller
+#print axioms CubeTree.Rule.force
+#print axioms CubeTree.Rule.events
+#print axioms CubeTree.SearchCount.histories
+#print axioms CubeTree.SearchCount.copies
+#print axioms CubeTree.Pivot.tally
+#print axioms CubeTree.Pivot.completions
+#print axioms CubeTree.Pivot.clearBand
+#print axioms CubeTree.Colour.fromResidues
+#print axioms CubeTree.Colour.many
+#print axioms CubeTree.Pivot.interference
+#print axioms CubeTree.Pivot.totalChildren
+#print axioms CubeTree.Pivot.middleMass
+#print axioms CubeTree.Pivot.margin
+#print axioms CubeTree.Amplify.combine
+#print axioms CubeTree.Amplify.amplify
+#print axioms CubeTree.Amplify.contract
+#print axioms CubeTree.Amplify.error

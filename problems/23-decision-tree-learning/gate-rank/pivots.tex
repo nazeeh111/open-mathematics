@@ -1,0 +1,2385 @@
+\newcommand{\DoNotLoadEpstopdf}{} % All figures are drawn in TeX.
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz,booktabs}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage[expansion=false]{microtype}
+\hypersetup{
+ pdftitle={Hidden addresses and fixed pivot orders in monotone decision tree learning},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Proper learning under the uniform distribution},
+ pdfkeywords={Decision trees, membership queries, monotone functions, greedy algorithms, exact learning}}
+\setlength{\textwidth}{34pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\ceil}[1]{\lceil#1\rceil}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\AND}{\mathsf{AND}}
+\newcommand{\OR}{\mathsf{OR}}
+\newcommand{\ax}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\definecolor{ink}{RGB}{28,52,75}
+\definecolor{sea}{RGB}{0,103,96}
+\definecolor{ice}{RGB}{227,243,239}
+\definecolor{rust}{RGB}{152,60,26}
+\definecolor{sand}{RGB}{254,237,221}
+\definecolor{stone}{RGB}{91,109,120}
+\tikzset{
+ lab/.style={font=\sffamily\footnotesize,text=ink,inner sep=2pt},
+ smalllab/.style={font=\sffamily\scriptsize,text=stone,inner sep=2pt},
+ head/.style={font=\sffamily\small\bfseries,text=ink,inner sep=2pt},
+ point/.style={circle,fill=ink,draw=white,line width=.45pt,minimum size=6pt,inner sep=0pt},
+ on/.style={draw=sea,line width=1.65pt,line cap=round,line join=round},
+ off/.style={draw=stone!55,line width=.7pt,dash pattern=on 2pt off 2pt},
+ hot/.style={draw=rust,line width=1.8pt,line cap=round,line join=round},
+ thinlink/.style={draw=stone,line width=.6pt,line cap=round},
+ branch/.style={draw=ink,line width=.7pt,line cap=round},
+ item/.style={rounded corners=2pt,draw=sea,line width=.6pt,fill=ice,
+              text=ink,font=\sffamily\footnotesize,minimum height=19pt,inner xsep=7pt},
+ result/.style={fill=ink,text=white,font=\sffamily\footnotesize\bfseries,
+                rounded corners=2pt,inner sep=3pt}}
+\newcommand{\floor}[1]{\lfloor#1\rfloor}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\M}{\operatorname{Maj}}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\seq}{\operatorname{seq}}
+\newcommand{\hit}{\operatorname{hit}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\pref}{\operatorname{pref}}
+\newcommand{\midset}{\mathcal M}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\err}{\operatorname{err}}
+\newcommand{\card}[1]{\lvert#1\rvert}
+\newcommand{\code}[1]{\textsf{#1}}
+\newcommand{\half}{\tfrac12}
+\title[Hidden addresses and fixed pivot orders]{Hidden addresses and fixed pivot orders\\in monotone decision tree learning}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 68Q17, 06E30}
+\keywords{Decision trees, monotone Boolean functions, membership queries, greedy algorithms}
+
+\begin{document}
+\begin{abstract}
+A few bits of an input can select which other bits matter.
+We give an exact membership learner that can find such
+addresses by looking for the small functions they select.
+It uses at most $(n+1)s$ queries for an increasing function
+on $n$ bits with an $s$-leaf tree. Its total time is polynomial
+when a recursive cost defined from these functions is logarithmic.
+
+We compare this method with a natural split rule. Fix any
+order of the variables. Starting from the lower corner of the
+current restriction, raise the free bits in order and test the
+bit where the answer changes. We construct increasing targets
+learned exactly in polynomial time by our algorithm on which
+every such order requires at least $2^{n^{1/256}}$ leaves at
+each fixed uniform error below one half. The order may depend
+on the entire function. A probabilistic construction gives
+$2^{n^{1-o(1)}}$ leaves. Both bounds exceed every quasipolynomial
+in the dimension and the minimum exact tree size.
+The polynomial-time question for arbitrary increasing targets
+remains open.
+\end{abstract}
+\maketitle
+
+\section{Choosing a question}
+
+A light turns on according to a rule on seven switches.
+Three switches form an address. The other four are a shared
+switch $z$ and three private switches $y_1,y_2,y_3$. When
+exactly one address bit is on, say bit $i$, the light requires
+both $z$ and $y_i$. When exactly one address bit is off, say
+bit $j$, either $z$ or $y_j$ suffices. All address bits off
+forces darkness and all on forces light.
+
+The rule is increasing. A win with one address bit on already
+has $z=1$, so turning on another address bit cannot destroy
+it. If the roles were known, one could read the address
+and then at most two more bits. What if the seven wires
+are unlabeled and the only way to learn about them is to
+try inputs and observe the light?
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \x/\name in {1.06/Address,4.48/Selected rule,8.78/Relevant data}
+  \node[head] at (\x,4.14) {\name};
+\foreach \y/\addr/\rule/\g in {
+ 3.44/000/0/0,2.68/100/{z\land y_1}/1,1.92/010/{z\land y_2}/2,
+ 1.16/101/{z\lor y_2}/2,.40/111/1/0}{
+  \node[lab,font=\ttfamily\small] (a) at (1.06,\y) {\addr};
+  \node[item,minimum width=63pt,minimum height=16pt,inner sep=2pt] (b) at (4.48,\y) {$\rule$};
+  \draw[thinlink,->] (a)--(b);
+  \foreach \i/\tag in {0/z,1/y_1,2/y_2,3/y_3}{
+   \pgfmathtruncatemacro{\black}{(\g>0)&&((\i==0)||(\i==\g))}
+   \ifnum\black=1
+     \node[circle,fill=ink,minimum size=15pt,inner sep=0pt,text=white,
+       font=\footnotesize] at (7.19+1.04*\i,\y) {$\tag$};
+   \else
+     \node[circle,draw=stone!40,minimum size=15pt,inner sep=0pt,text=stone,
+       font=\footnotesize] at (7.19+1.04*\i,\y) {$\tag$};
+   \fi
+  }
+}
+\end{tikzpicture}
+\caption{Five of the eight addresses. The middle two tests
+involving $y_2$ have the same relevant bits but give different
+answers when $z$ and $y_2$ disagree. The learner identifies
+both the bit names and the truth table.}\label{fig:lamp}
+\end{figure}
+
+\subsection{The model}
+We are given $n,s$ and adaptive membership access to
+an increasing $f\colon\bits^n\to\bits$. The promise is that
+some exact ordinary binary decision tree for $f$ has at most
+$s$ leaves. Each internal node tests one input coordinate.
+A repeated subtree counts in full at every occurrence.
+No part of that comparison tree is supplied. A query specifies
+a complete word and returns one bit. All logarithms in the
+paper are binary unless a base is specified.
+
+Blanc, Lange, Qiao and Tan~\cite[Section~4]{blqt} ask for
+a learner that writes a tree of uniform error at most $\eps$
+with probability at least $2/3$ in total time polynomial in
+$n,s,1/\eps$. They permit a polynomial increase in size and
+the output need not compute an increasing function.
+Their almost-polynomial learner~\cite{almost} has a nonconstant
+exponent. Our positive result is deterministic and exact,
+with an additional parameter governing the time.
+
+\subsection{How to learn the address}
+Suppose we can obtain the small rule $g=z\land y_2$ by pinning
+some wires. Instead of keeping the whole set of pins, ask a
+new question about the other wires. For which settings does
+the truth table on $(z,y_2)$ agree with $g$?
+This event in Figure~\ref{fig:lamp} is exactly the address
+$010$. It depends on all three address wires, including bit
+names we were never given as such. Testing that event and
+locating its relevant bits exposes the address.
+
+This idea works with arbitrary small rules. A rule always
+includes the names of its relevant positions. The same
+truth table on a different set of bits gives a different
+rule. We may repeat the method after fixing the bits we
+found, paying for all answers including those on which the
+chosen rule never appears. Let $P(f)$ denote the minimum
+cost of the resulting strategy, defined independently of
+the learner in Section~\ref{sec:parameter}.
+
+\begin{theorem}[Exact learning]\label{thm:learner}
+Given $n,s$ and membership access as above, a deterministic
+learner writes an ordinary tree computing $f$ exactly.
+It uses at most $(n+1)s$ membership queries, takes total time
+$2^{O(P(f))}\poly(n,s)$ and outputs at most $2^{P(f)}$
+leaves. No value of $P(f)$ or other structure is supplied.
+\end{theorem}
+
+For example, suppose an unknown set of $k$ bits leaves at most
+$w$ relevant bits at each of its settings. The sets of
+surviving bits may overlap arbitrarily. Section~\ref{sec:address}
+gives a bound $P(f)=O(w+k\log(2+w))$ and conditions improving
+it to $O(w+k)$. A key feature of the parameter is that it
+also accommodates many levels of addresses with different
+choices on different paths.
+
+\subsection{How much does a fixed pivot order cost?}
+An increasing nonconstant function takes different values
+at its two corners. Raise the coordinates one at a time in
+some order. Exactly one step changes the value from zero to
+one. This finds a relevant bit by binary search. It suggests
+a particularly simple rule for choosing a split.
+
+\begin{definition}\label{def:pivot}
+Fix a permutation $\pi$ of the inputs. At a node, keep
+the earlier answers and set every remaining bit to zero.
+Raise the remaining bits in their order in $\pi$.
+A \emph{pivot tree for $\pi$} may stop with either answer
+or test the bit at the change of the true restricted function.
+Constant restrictions may be pruned to their correct answer.
+The same $\pi$ is used at every node.
+\end{definition}
+
+The walk used to choose a question is a calculation on
+hypothetical inputs. The branch taken in the resulting tree
+is determined by the answer on the actual input.
+The next pivot can lie anywhere in the remaining order.
+In particular the tree need not read its bits from left
+to right. An order chosen afresh at each node would allow
+every relevant bit, by passing a chain through one of its
+pivotal edges.
+
+\begin{theorem}[Cost of a fixed order]\label{thm:pivot}
+There are two sequences of increasing functions on $n$ bits
+with minimum exact ordinary tree size $s_*$ and
+$P(f)=O(\log s_*)$. For every fixed $0\le\eps<1/2$,
+for all sufficiently large members of each sequence, every
+pivot tree of uniform error at most $\eps$ satisfies the
+following bounds, simultaneously for all $\pi$.
+\begin{enumerate}
+\item The first sequence has a polynomial-time evaluator
+in the dimension $n$. For this explicit construction
+\[
+  \log n=\Theta((\log\log s_*)^2),\qquad
+  \#\text{leaves}\ \ge\ 2^{n^{1/256}} .
+\]
+\item The second uses tables of size polynomial in $n$
+chosen independently of $\eps$. A probabilistic construction
+gives
+\[
+  \log n=\Theta((\log\log s_*)^{3/2}),\qquad
+  \#\text{leaves}\ \ge\ 2^{n^{1-o(1)}} .
+\]
+\end{enumerate}
+On either sequence the learner of Theorem~\ref{thm:learner}
+runs in polynomial time in $n$ and $s_*$ even after an arbitrary
+renaming of the inputs, taking $s=s_*$.
+\end{theorem}
+
+The comparison allows full knowledge of $f$ when choosing
+the permutation, the stopping points and all predictions.
+Since $\log s_*=n^{o(1)}$, both lower bounds exceed
+$\exp((\log(ns_*))^C)$ for every fixed $C$. They concern a
+particular split rule. They place no restriction on general
+learning algorithms.
+
+\subsection{Relation to earlier work}
+Blanc, Lange and Tan~\cite{top} study repeatedly choosing
+a most influential variable. Our rule uses a single rising
+chain on each restriction. These choices can differ.
+For $A\lor(B\land C)$ the probabilities that flipping the
+individual bits changes the answer are $3/4,1/4,1/4$,
+respectively. The order $B,C,A$ chooses $C$.
+A fixed pivot order is also different from the hidden
+reading order in~\cite{reader}, where a bounded number of
+states suffices at each stage. Here a variable's position
+on a virtual chain helps decide whether to query it at all.
+
+Earlier approaches to proper learning with hidden inputs
+include recovering small groups of data from partial
+lists~\cite{sections,histories}, finding a global control
+set for matroid tests~\cite{orientations} and using short
+certificates on every remaining face~\cite{hidden}.
+The repair method of~\cite{repairs} gives another way to
+learn an address under an agreement condition. We compare
+its range with the present method in Section~\ref{sec:windows}.
+We use the truth tables of entire named restrictions as
+search candidates. The weight assigned to a candidate
+pays separately for the number of choices and the number
+of branches it creates.
+
+The first part of the paper proves Theorem~\ref{thm:learner}.
+The second starts with a five-bit obstruction, then proves
+Theorem~\ref{thm:pivot}. The last step returns to the positive
+result and gives the short learning strategies for both
+families.
+
+\section{A parameter defined by small rules}\label{sec:parameter}
+
+A \emph{restriction} fixes some bits and leaves the rest
+free. A bit is relevant if changing it alone can change
+the answer. Write $\supp f$ for the set of relevant bits,
+also called the support. Restricting a tree prunes tests
+and never increases its size.
+
+Let $E$ be the free positions at the current node. A rule
+$g$ consists of a set $D\subseteq E$ and a Boolean function
+on $D$ using every element of $D$. We include the two constants
+with $D=\varnothing$. For $y$ on the exterior $E\setminus D$
+define
+\begin{equation}\label{eq:activation}
+ A_g(y)=1
+ \quad\Longleftrightarrow\quad
+       f(y,z)=g(z)\quad\text{for every }z\in\bits^D .
+\end{equation}
+Here $f(y,z)$ fills the two disjoint parts by name.
+The indicator $A_g$, called the \emph{activation} of $g$,
+need not be increasing. For example it can describe exactly
+one address of intermediate weight.
+
+Keep only rules with $A_g$ sometimes one.
+Write $B_g=\supp A_g$ and $b_g=|B_g|$. A \emph{key} for $g$
+is a partial assignment on the exterior that forces $A_g=1$.
+Let $r_g$ be its minimum size. Pins on irrelevant bits of
+$A_g$ can be dropped, so a shortest key lies in $B_g$ and
+$r_g\le b_g$. A key and the support of an activation play
+different roles. If one of three switches being on suffices
+to select a rule, and only this selects it, the shortest
+key uses one bit while the activation depends on all three.
+
+\begin{definition}\label{def:cost}
+For an integer $w\ge0$ stop when $|\supp f|\le w$. Otherwise
+choose a rule on at most $w$ positions. Then
+$1\le r_g\le b_g$, since an empty key would mean that the
+whole function already uses at most $w$ bits. Set
+\begin{equation}\label{eq:price}
+ c(b,r,w)=\max\left\{b,\ceil{r\log(1+w/r)}\right\}.
+\end{equation}
+Test all $b_g$ bits of $B_g$ and continue separately for
+every answer. The least possible worst path cost is
+\begin{equation}\label{eq:dp}
+ d_w(f)=
+ \begin{cases}
+ 0,&|\supp f|\le w,\\[2pt]
+ \displaystyle\min_g\left\{
+ c(b_g,r_g,w)+\max_{x\in\bits^{B_g}}d_w(f_{B_g=x})
+                       \right\},&|\supp f|>w .
+ \end{cases}
+\end{equation}
+The minimum is over the rules just specified. Finally put
+\[
+                      P(f)=\min_{0\le w\le n}\{w+d_w(f)\}.
+\]
+\end{definition}
+
+Every nonterminal step fixes at least one new bit.
+On a nonconstant function one can always choose a constant
+rule, whose activation has the full support of the function.
+Thus the recursion is well defined. We always have $P(f)\le n$
+by taking $w=n$. The term $w$ pays for reading all remaining
+relevant bits at the end of a path.
+
+The condition $P(f)=O(\log(2(n+1)s))$ in
+Theorem~\ref{thm:learner} is sufficient for polynomial time.
+There is a basic limit on this exact approach. A strategy
+in~\eqref{eq:dp} itself gives a tree of depth at most
+$w+d_w(f)$. Hence $P(f)$ is at least the minimum exact depth.
+Even an OR of $n$ bits has $P(f)=n$ and a tree of size $n+1$.
+The general approximation question allows considerably more
+flexibility.
+
+\subsection{Why there are few rules with short keys}
+
+A direct enumeration of all data sets of size $w$ would
+cost up to $\binom nw$. The following estimate removes
+the dimension from the count. The data sets may overlap
+and a rule may have many different keys.
+
+\begin{lemma}\label{lem:named}
+For $r\ge1$ the number of named rules with $|D|\le w$ and
+$r_g\le r$ is at most
+\[
+                   (2\mathrm e)^r(1+w/r)^r ,
+\]
+where $\mathrm e$ is the base of the natural logarithm.
+\end{lemma}
+\begin{proof}
+Pin each bit independently with probability $\theta=r/(r+w)$.
+A pin is a fair bit. Fix one shortest key for each rule.
+It suffices that every pin of the key be made correctly
+and that all bits of $D$ stay free. This event has probability
+at least
+\[
+                      (\theta/2)^r(1-\theta)^w.
+\]
+Every remaining free bit outside $D$ is then irrelevant,
+and the surviving function on its support is exactly $g$.
+The events are disjoint for different named rules, since the
+restricted function has just one support and one truth table
+there. Invert the probability bound and use
+$(1+r/w)^w\le\mathrm e^r$ for $w>0$. At $w=0$ the factor
+for avoiding $D$ is one.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \x/\n in {1/1,2/2,3/3,4/4,5/5,6/6,7/7,8/8}{
+  \node[smalllab] at (2.17+1.02*\x,3.29) {$\n$};
+}
+\foreach \r/\name in {2.60/Key,1.71/Free data,.82/One draw}
+  \node[lab,anchor=east] at (2.45,\r) {\name};
+\foreach \i in {1,...,8}{
+ \foreach \y in {2.6,1.71,.82}{
+  \node[draw=stone!30,fill=white,rounded corners=1.4pt,minimum size=18pt]
+          at (2.17+1.02*\i,\y) {};
+ }
+}
+\foreach \i/\bit in {2/0,6/1}{
+ \foreach \y in {2.6,.82}{
+ \node[draw=rust,fill=sand,rounded corners=1.4pt,minimum size=18pt,
+  inner sep=0pt] at (2.17+1.02*\i,\y) {$\bit$};}}
+\foreach \i in {1,4,8}{
+ \foreach \y in {1.71,.82}{
+ \node[draw=sea,fill=ice,text=sea,rounded corners=1.4pt,
+ minimum size=18pt,inner sep=0pt] at (2.17+1.02*\i,\y) {$*$};}}
+\foreach \i/\bit in {3/1,5/0,7/*}{
+  \node[lab] at (2.17+1.02*\i,.82) {$\bit$};}
+\node[smalllab] at (6.76,.13) {Extra pins at 3 and 5 leave the rule unchanged.};
+\end{tikzpicture}
+\caption{The event used in Lemma~\ref{lem:named}. A star
+means the bit remains free. Blank cells in the first two
+rows impose no requirement. Once the key is fixed, free
+bit 7 cannot affect the answer.}\label{fig:keys}
+\end{figure}
+
+\section{Finding and trying the rules}\label{sec:learn}
+
+We prove Theorem~\ref{thm:learner}. We first count all logical
+membership calls as operations. At the end we show how to
+answer most of them from stored information.
+
+\subsection{Two elementary procedures}
+
+\emph{Universal words.}
+On $m$ coordinates a family of strength $t$ realizes every
+assignment on every set of at most $t$ coordinates.
+One can construct such a family deterministically in
+$2^{O(t)}\poly(m)$ time. Here is the small-bias argument
+using Alon, Goldreich, H{\aa}stad and Peralta
+\cite[Construction~3]{aghp}. Use the full cube if $m\le t$.
+Otherwise take the least power of two $Q\ge 2m\,2^t$.
+In the field $\F_Q$ output one word for each pair
+$a,z\in\F_Q$, using bits
+\[
+                  \lambda(za^j),\qquad 0\le j<m ,
+\]
+where $\lambda$ is a fixed nonzero binary linear functional.
+The average sign of a nonempty parity is at most $(m-1)/Q$
+in absolute value. Indeed averaging over $z$ gives zero
+unless $a$ is a root of the associated nonzero polynomial
+of degree at most $m-1$. Expanding the indicator of any
+prescribed pattern as a product of literal indicators,
+the sum of the absolute parity coefficients is one.
+The fraction of words realizing the pattern therefore differs
+from its uniform probability by less than $2^{-t}$.
+This proves coverage. The field can be built in time polynomial
+in $Q$ by enumerating monic binary polynomials and checking
+for factors of at most half their degree.
+
+\emph{A small support test.}
+Given any restriction, start with no known relevant bits.
+For every assignment on the known bits compare the two
+corners obtained by setting all other free bits low or high.
+If they differ, walk up a chain between them and add a
+bit at a change. This bit is relevant by the edge witnessed.
+Repeat until either $w+1$ bits have been found or all corner
+pairs agree. In the latter case monotonicity gives the
+entire function on its support. Thus rejection as well as
+success costs $2^{O(w)}\poly(n)$.
+
+\subsection{A deterministic search at one node}
+
+For a trial with fixed $w$ let $p$ be the remaining budget.
+Run the support test first. At success read every bit of
+the support and return the appropriate truth-table label.
+If the test fails and $p=0$, reject this trial.
+
+\smallskip
+\noindent\emph{List the possible rules.}
+Use two coding bits for every remaining position, one to
+indicate a pin and one for its value. Take universal words
+of strength $2(p+w)$. Run the support test on the resulting
+restrictions and keep the distinct named rules returned.
+Every rule with $|D|\le w$ and $r_g\le p$ appears, by matching
+a shortest key and avoiding $D$. Extra rules are harmless.
+For small cubes one may enumerate directly all restrictions
+with at most $p$ pins when this is cheaper.
+
+\smallskip
+\noindent\emph{Find candidate controls.}
+For each listed $g$ compute~\eqref{eq:activation} at any word
+by at most $2^w$ calls. At each word of a family of strength
+$p-1$ on the exterior, compare $A_g$ with its value after
+flipping each bit in turn. Collect the coordinates of
+observed changes in $B$. Then $B\subseteq B_g$. If $b_g\le p$
+this gives equality. For any relevant direction we can match
+the other at most $p-1$ relevant bits of an edge witnessing
+that direction. This step uses no monotonicity of $A_g$.
+
+\smallskip
+\noindent\emph{Verify a key.}
+Skip $B$ if empty or larger than $p$. Otherwise enumerate
+all $3^{|B|}$ partial assignments on it. To check that one
+forces $g$, for each word on $D$ compare $g$ with both
+corners of the still free exterior. Agreement throughout
+is equivalent to forcing, by monotonicity of $f$.
+Keep a smallest successful assignment or discard the rule
+if there is none. Its size $r$ is always at least $r_g$,
+even if $B$ missed some variables. For $b_g\le p$ it equals
+$r_g$.
+
+\smallskip
+\noindent\emph{Try the actions.}
+Charge $c=c(|B|,r,w)$ from~\eqref{eq:price}. The ceiling
+in the charge is the least integer $j$ with
+$2^j r^r\ge(r+w)^r$, so integer arithmetic suffices. Discard actions
+with $c>p$. For a given $B$ we need only retain the least
+charge. For each remaining action read every bit of $B$
+and recurse separately on each setting with budget $p-c$.
+If any required child fails, abandon the action. If all
+children succeed, return the resulting ordinary tree.
+Reject the trial if no action succeeds.
+
+This is a search for a way to finish the tree.
+It never infers $f$ from a guessed set of controls alone.
+Even an incomplete $B$ is a legal group of tests.
+Only the verified terminal tables give predictions. The
+learner need not recover any designated original address.
+
+\subsection{Counting every failed attempt}
+
+\begin{lemma}\label{lem:trial}
+For $w,p\ge0$ the trial costs $2^{O(w+p)}\poly(n)$ logical
+operations, including all recursive calls. It succeeds whenever
+$p\ge d_w(f)$. On any success the result computes $f$ exactly,
+has depth at most $w+p$ and has at most $2^{w+p}$ leaves.
+\end{lemma}
+\begin{proof}
+Success for the claimed budget follows inductively from an
+attaining rule in~\eqref{eq:dp}. Its activation support and
+minimum key are recovered exactly because $r_g\le b_g\le p$.
+If its action was merged into a cheaper one, the same children
+have at least the same remaining budget.
+
+Soundness is also inductive, with the support test as the
+terminal case. Since $c\ge |B|$, reading $B$ and writing a
+fresh child tree below every answer costs at most
+\[
+                      2^{|B|}2^{w+p-c}\le 2^{w+p}
+\]
+leaves. This counts every setting and every copy of an
+identical subtree. The same addition of depths gives $w+p$.
+
+At a single node the work apart from the child calls fits
+$2^{O(w+p)}\poly(n)$ by construction. To bound the number of
+calls, fix an edge charge $c\ge1$ and the two integers
+$b=|B|,r$ found by the procedure. Both lie in $[1,c]$.
+Since $r_g\le r$, by Lemma~\ref{lem:named} the number
+of candidate rules for this pair is at most
+\[
+        (2\mathrm e)^r(1+w/r)^r
+             \le 2^{3r+c}\le 2^{4c}.
+\]
+Each gives at most $2^b$ child calls. Summing over the at
+most $c^2$ pairs, there are at most $2^{7c}$ calls of
+charge $c$ from the node, even including those whose answers
+will be discarded.
+
+A history of positive charges adding to $j$ therefore gives
+at most $2^{7j}$ occurrences with that history. There are
+$2^p$ finite sequences of positive charges summing to at most
+$p$, including the empty sequence. For example, encode one
+by its set of partial sums in $\{1,\ldots,p\}$. Thus at
+most $2^{8p}$ calls are needed including the initial one.
+This pays for all unsuccessful trials inside the recursion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:learner}]
+Try totals $w+p$ in increasing order from zero. For each
+total try every split into nonnegative $w,p$, returning
+the first success. By Lemma~\ref{lem:trial} a total of
+$P(f)$ suffices and the stated time and size bounds follow,
+apart from accounting for actual membership queries.
+
+A \emph{prime of sign $a$} is an inclusion-minimal set of
+bits that forces answer $a$ when every member equals $a$.
+Its cone consists of all inputs with those pins.
+The total number of primes of both signs is at most $s$.
+Indeed take the input with exactly the prime positions equal
+to $a$. Each such bit is pivotal by minimality and monotonicity.
+Any exact tree must read them all on this input. The set of
+tests on its path with answer equal to the leaf label
+therefore recovers the prime. Distinct primes have distinct
+destination leaves.
+
+Keep two lists of genuine primes, initially empty, throughout
+the search. Use a known cone whenever it covers a logical query.
+Otherwise ask the target. If its reply is $a$, try moving
+each bit equal to $a$ away from $a$, keeping the change
+whenever the label stays $a$. One pass suffices by monotonicity.
+The remaining $a$ positions form a prime covering the original
+word, so it must be new. Add it and use the true answer.
+This costs at most $n+1$ queries per new prime and
+$\poly(n,s)$ time per logical call. The argument applies
+equally in failed branches and when collecting labels for
+the final tree.
+\end{proof}
+
+\section{When the method finds a hidden address}\label{sec:address}
+
+Call a set $J$ of $k$ bits an \emph{address} of width $w$
+if for every setting on $J$ the function depends on at most
+$w$ other bits. We call the positions outside $J$ the data.
+For each setting $x$ write $D_x$ for the relevant data set
+and $g_x$ for the rule on it. The dimension $n$ may be much
+larger than $k+w$. Even with $J$ known there could be $2^k$
+different sets $D_x$.
+
+\begin{lemma}\label{lem:maximal}
+Suppose $D_x$ is inclusion-maximal among these data sets.
+The activation of $g_x$ depends only on $J$. It holds
+precisely when the address selects that named rule.
+\end{lemma}
+\begin{proof}
+Let $D=D_x$. An exterior word matching $g_x$ fixes some
+address $y$ since $D$ is disjoint from $J$. Each bit of
+$D$ is relevant under the exterior fixing. Removing the
+extra data pins preserves its witnessing edge, so
+$D\subseteq D_y$. Maximality gives equality. The extra pins
+were therefore all outside the support after fixing $y$,
+and $g_y=g_x$. The converse follows immediately.
+\end{proof}
+
+Maximality cannot simply be omitted. Take the rule
+$x\lor(y\land z)$ and use $y$ as the address. At $y=0$
+the selected rule is $x$. Its activation is
+$\neg y\lor\neg z$, which also depends on the data bit $z$.
+At $y=1$ the selected rule is $x\lor z$, whose activation
+depends just on $y$.
+
+\begin{corollary}\label{cor:flat}
+An address of width $w$ on $k$ bits implies
+\[
+                   P(f)\le w+k\ceil{\log(2+w)} .
+\]
+\end{corollary}
+\begin{proof}
+Choose a rule as in Lemma~\ref{lem:maximal}. At a nonterminal
+node its activation uses $b\ge1$ remaining address bits.
+The charge in~\eqref{eq:price} is at most $b\ceil{\log(2+w)}$.
+After every answer the unqueried address bits still leave
+at most $w$ relevant data bits. Continue until the terminal
+test applies. The total of the $b$'s is at most $k$.
+\end{proof}
+
+\begin{proposition}\label{prop:breadth}
+Put $K=k+w>0$. Suppose there is a strategy starting at the
+root that at every reached nonterminal state, for every
+preceding answer sequence, chooses an inclusion-maximal
+data rule as above with
+\begin{equation}\label{eq:spread}
+                   b\ \ge\ \frac{t}{C}\left(\frac{t}{K}\right)^a .
+\end{equation}
+Here $t$ denotes the number of original address bits still
+untested, $b$ the number used by this activation, and
+$a\ge0$, $C\ge1$ are constants.
+Then $P(f)=O_{a,C}(k+w)$.
+\end{proposition}
+\begin{proof}
+Since $r\log(1+w/r)$ is increasing in $r>0$ for fixed $w$,
+the charge at this step is bounded by
+$O(b(1+\log(1+w/b)))$. To see the monotonicity, the derivative
+has the sign of $\ln(1+u)-u/(1+u)$ at $u=w/r$, which is
+nonnegative by integration. By~\eqref{eq:spread} the charge
+is at most $O_{a,C}(b(1+\log(K/t)))$. The value of $t$
+decreases by $b$ on this step. The intervals $(t-b,t]$
+on a path are disjoint. Replacing $t$ by any smaller positive
+argument in the logarithm increases the bound, so the sum
+is controlled by
+\[
+ \int_0^k (1+\log(K/u))\,du
+       = k+k\log(K/k)+k/\ln 2=O(K)
+\]
+for $k>0$. For $k=0$ there is nothing to prove.
+\end{proof}
+
+This includes the case where some maximal rule tests a fixed
+fraction of the remaining address at every reached node.
+There is also a useful condition at the root alone.
+If a maximal rule occurs on an address set containing no
+subcube of dimension greater than
+$K/(1+\log(1+w))$, an activation of support $b$ for that
+rule has $k-b\le K/(1+\log(1+w))$. Indeed all the remaining
+address bits are free on at least one accepting setting of
+its support. One use of~\eqref{eq:price} costs $O(K)$, and
+Corollary~\ref{cor:flat} on the remaining address costs
+another $O(K)$.
+
+\subsection{The seven switches revisited}
+For the example in Figure~\ref{fig:lamp}, take $w=2$.
+The activation of $z\land y_2$ uses exactly three bits,
+with a key of size three. Its charge is
+$\max(3,\ceil{3\log(5/3)})=3$. The three address tests
+give eight words. Two require just a leaf. Each of the
+other six requires a table on two bits. Thus one admissible
+tree uses
+\[
+                          2+6\cdot4=26
+\]
+leaves and depth five. A hand-written short-circuit order
+would need only three leaves per nonconstant section.
+The search is allowed to use the full four.
+
+In a membership run with $s=26$ the algorithm tried larger
+$w$ first within each total budget. It recovered these three
+positions after 56 distinct queries and wrote the tree of
+26 leaves. A second run permuted the roles and added an
+irrelevant bit. It recovered the same three roles and wrote
+26 leaves with 90 distinct queries. Both trees were checked on
+every input. The implementation saves every individual
+query word, including those used to minimize a prime,
+and counts a word only at its first request.
+
+\subsection{One rule can find many different addresses}
+\label{sec:example}
+
+Here is a family on which the single activation in
+Figure~\ref{fig:lamp} has a useful analogue. It also
+distinguishes several ways of looking for the address.
+The comparison is with specific sufficient conditions.
+It gives no lower bound on the time needed to learn the family.
+
+Take $p$ a growing multiple of four. Write
+\[
+ M=\binom{p}{p/2},\qquad k=p(M+1),\qquad
+ w=2k+1,\qquad L=\floor{\sqrt M}.
+\]
+The address consists of $p$-bit words $x,y_1,\ldots,y_M$.
+The data are one bit $a$ and $L$ bundles of $k$ bits each.
+In each bundle $k/4$ heavy bits have weight two and the other
+$3k/4$ light bits have weight one. For an unordered pair $e$
+of distinct bundles let $H_e$ test whether the total weight
+of the ones in them is at least $5k/4$. Put
+\[
+            G=a\lor H_{\{1,2\}},\qquad G_e=a\land H_e .
+\]
+The relevant sets of these rules have size $w$. For instance
+one can reach one unit below the cutoff with light bits
+other than a nominated bit, so that flipping it matters.
+
+Read $x$. Below its middle layer output zero, and above
+it output one. The $M$ words with exactly $p/2$ ones
+select the $M$ words $y_j$ bijectively. Read the selected
+$y_j$. Below its middle layer output zero and above it use
+$G$. At the middle use $G_e$, distributing the words as
+evenly as possible over the $\binom L2$ pairs. Each pair
+occurs at most four times for all sufficiently large $p$.
+
+The function increases because $0\le G_e\le G\le1$.
+The rule $G$ is selected precisely when $x$ is in the
+middle and the indicated $y_j$ is above the middle.
+Every address bit matters to that event. By
+Lemma~\ref{lem:maximal} this gives a single group of $k$
+bits. The charge is $O(k)$ since $w=2k+1$ and $r\le k$.
+An ordinary tree has depth at most $2p+w$. In the other
+direction $H_{\{1,2\}}$ is a restriction and has at least
+$\binom{3k/2}{5k/4}$ positive primes made entirely of light
+bits. Thus $\log s_*=\Theta(k)$, where $s_*$ is minimum
+exact tree size. The learner takes polynomial time in $n,s$.
+
+\begin{proposition}\label{prop:many}
+Fix $C\ge1$. Let $I$ be any set of at most $Ck$ positions
+such that each setting of $I$ leaves support of size at
+most $Ck$. Then $I$ contains all but $O_C(1)$ bits of
+\emph{each} $y_j$. Covering $I$ by supports of nonzero
+monomials in the multilinear expansion of this function
+requires at least $M$ monomials for large $p$.
+\end{proposition}
+\begin{proof}
+Choose $j$. Suppose $u$ of the bits of $y_j$ lie outside
+$I$. Fix positions in $I$ consistently with the $x$ word
+selecting $j$, with $a=1$, and with
+$p/2-\floor{u/2}$ ones in the pinned part of $y_j$.
+The latter number is between zero and $p-u$.
+In every bundle set half of its pinned heavy bits and half
+of its pinned light bits to one, rounding each count down.
+Complete the word on $I$ arbitrarily. This \emph{one} word
+allows $\binom{u}{\floor{u/2}}$ different middle completions
+of $y_j$, each giving a test $H_e$ by further restriction.
+
+Call a bundle good if it has at most $k/4$ pinned bits.
+There are at most $4C$ other bundles. Every good bundle
+appearing in any of these pairs keeps all its at least
+$k/2$ free light bits relevant. Indeed if $W'$ is the total
+free weight of the pair, rounding makes the residual cutoff
+lie between $W'/2$ and $W'/2+3$. After reserving a particular
+free light bit the remaining light and heavy bits can make
+every weight from zero to $W'-1$. There is a spare light
+bit, so the even steps from the heavy bits leave no gaps.
+For large $k$ we can reach one unit below the residual cutoff.
+
+Relevance after further restriction implies relevance before
+it. Hence all these good endpoints together number at most
+$2C$, for otherwise the chosen word on $I$ would have too
+large a support. Counting all endpoints gives
+\[
+                  \binom{u}{\floor{u/2}}
+                     \le 4\binom{\floor{6C}}2 .
+\]
+This bounds $u$ in terms of $C$ alone. Finally expand the
+function as a sum of the indicators of the $x$ words times
+their selected functions. No term uses positions in two
+different $y_j$'s. Multilinear expansion preserves this
+property, proving the covering claim.
+\end{proof}
+
+Two other comparisons clarify what a small selected rule
+can look like. Form one graph per sign, joining two bits if
+they occur together in a prime of that sign. Both graphs
+contain a clique on all $Lk$ bundle bits. In fact, choose
+any two such bits and a pair of bundles containing them.
+Inside $H_e$ one can expose their AND by leaving a cutoff
+one above their larger weight, and their OR by leaving a
+cutoff of one. The remaining light bits suffice for the
+required exterior weight. An AND on two bits after restriction
+witnesses a common positive prime, by minimizing the positive
+word with both on. Dually an OR witnesses a negative prime.
+
+Also, partition each bundle into $k/4$ groups of one heavy
+and three light bits. Expose each group at cutoff three.
+With one of its light bits pinned to zero or one we obtain,
+respectively,
+\[
+                  b\land(c\lor d),\qquad b\lor(c\land d)
+\]
+with $b$ the heavy bit. The first cannot be a matroid
+dependence test since the two circuits meeting at $b$ violate
+circuit elimination. The second cannot be a spanning test
+since minimal spanning sets have equal size. Nonconstant
+restrictions of each of these matroid classes stay in that
+class by deletion and contraction~\cite{kaiser,orientations}.
+Thus a common set of positions leaving only dependence or
+spanning tests, with the choice allowed to vary, must hit
+all $Lk/4$ groups. Otherwise the exterior restriction exposing
+an untouched group supplies a counterexample. This last
+comparison concerns one common set of tests at the root.
+
+\subsection{When a switch changes the rule}
+\label{sec:windows}
+
+A repair method~\cite[Theorems~1.2 and~4.2]{repairs} constructs
+an exact tree when the target has a short address under
+the following \emph{agreement}
+condition. If one address word is at most another bit by
+bit, and both select nonconstant functions, those functions
+must be identical. For such an address the time bound
+$4^k2^w\poly(n+1)$ has no logarithmic loss in the exponent.
+The method extends to nested expressions. A variable costs
+one, a constant costs zero and a disjoint AND or OR adds
+the two costs. An address with agreement and constant extreme
+sections costs its length plus the largest cost of a selected
+section. Let $\lambda$ be the minimum such expression cost.
+
+We modify the matching construction
+of~\cite[Theorem~7.1]{repairs}. The address pattern and
+the argument about the first control encountered come
+from that proof. We give the selected tests growing width,
+make their supports overlap and show that a different short
+address cannot even decrease the width by one.
+
+\begin{proposition}\label{prop:windows}
+For $m=2^q$ and all sufficiently large integers $q$, there
+is a balanced increasing function $f$ on $m+4q+1$ bits
+with an address of length $4q+1$ and width $w=2q+5$ such
+that $P(f)\le6q+6$ and $\log s_*=\Theta(q)$. Every address
+using fewer than $m/w$ of the data positions has width
+at least $w$. Moreover, every
+increasing $g$ with $\lambda(g)\le m/8$ satisfies
+\[
+                 \Pr[f(X)\ne g(X)]=\Omega(1/\sqrt q)
+\]
+on a uniform input $X$.
+\end{proposition}
+\begin{proof}
+Use $m$ data bits arranged in a cycle. The address consists
+of blocks $I,J$ of lengths $2q,2q+1$. Let $h$ be their
+total number of ones, and $b$ the number in $I$ minus $q$.
+Use the rule $h\ge2q+1$ except at the following entries,
+where the residues of $b$ are taken modulo eight.
+\begin{center}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$h$ & $b\bmod 8$ & Block choosing the window & Rule\\
+\midrule
+$2q$ & $1,6$ & $J$ & $U$\\
+$2q+1$ & $2,7$ & $J$ & $V$\\
+$2q$ & $4$ & $I$ & $U$\\
+$2q+1$ & $4$ & $I$ & $V$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For each choosing block, on each used weight layer assign
+its words as evenly as possible to the $m$ starting points
+of windows of $w$ consecutive bits. Give complementary
+words the same start. This is possible by pairing layers,
+since the middle layer of $I$ is unused and $J$ has odd
+size. The choice depends just on the word of the indicated
+block.
+
+Name the first four bits in the selected window $x,y,u,v$
+(Figure~\ref{fig:windows}).
+Let $H$ be majority of the remaining $2q+1$ bits. Use
+\[
+ U=x\land y\land(u\lor v\lor H),\qquad
+ V=x\lor y\lor(u\land v\land H).
+\]
+Both use every position of the window. They are dual and
+$U\le V$. Raising a bit in $I$ increases $b$ by one, while
+raising a bit in $J$ leaves it fixed. The table shows that
+every edge between nonconstant entries preserves the choosing
+word, hence the window, and changes $U$ to $V$. This gives
+monotonicity. Complementation negates $b$ and exchanges
+the layers and duals, so the target is balanced.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[head] at (5.53,3.38) {Two possible windows in the same data};
+\foreach \y/\start in {2.52/1,1.67/4}{
+ \foreach \j in {0,...,14}{
+   \ifnum\j<\start
+     \node[circle,draw=stone!50,minimum size=4pt,inner sep=0pt] at (.53+.71*\j,\y) {};
+   \else
+    \pgfmathtruncatemacro{\t}{\j-\start}
+    \ifnum\t<4
+      \node[draw=rust,fill=sand,rounded corners=1.3pt,
+       minimum size=16pt,inner sep=1pt] at (.53+.71*\j,\y)
+       {$\ifcase\t x\or y\or u\or v\fi$};
+    \else
+     \ifnum\t<11
+       \node[draw=sea,fill=ice,rounded corners=1.3pt,
+        minimum size=16pt,inner sep=0pt] at (.53+.71*\j,\y) {};
+     \else
+       \node[circle,draw=stone!50,minimum size=4pt,inner sep=0pt] at (.53+.71*\j,\y) {};
+     \fi
+    \fi
+   \fi
+ }
+}
+\node[lab] at (5.50,.88) {The seven empty squares in each row vote by majority.};
+\node[lab] at (5.50,.30) {When $u\ne v$, only $x$ and $y$ matter to the rule.};
+\end{tikzpicture}
+\caption{Two windows of length eleven, for illustration.
+A data bit can serve different roles in different windows.
+Reading it affects the first four positions of only four
+possible windows. The error proof uses just those positions.}
+\label{fig:windows}
+\end{figure}
+
+Every start occurs, for instance on the $J$ layer of weight
+$q-1$ when $b=1$ on the lower row. Each $U$ is supported
+on a maximal data set and its activation holds only on the
+lower layer. Flipping any address bit in a realizing word
+disables it. Every accepting address is isolated, so both
+the support and the shortest key of this activation have
+size $4q+1$. Since $w\le4q+1$, the charge is exactly
+$4q+1$, and $P(f)\le4q+1+w$. This gives the depth upper
+bound. In a $U$ section pin $x=y=1$ and $u=v=0$ to expose
+$H$, which has $\binom{2q+1}{q+1}$ positive primes.
+Every data bit meets $w$ windows. A proposed address with
+fewer than $m/w$ data bits therefore misses a whole window. Give its positions values consistent
+with the selection of that window and then fix the remaining
+original address bits to complete that selection. The
+surviving support still has size $w$. This proves the
+width assertion, in particular for every proposed address
+of length $O(q)$.
+
+For the error bound fix an expression of cost at most $m/8$
+for $g$. Explore both parts of a disjoint AND or OR in a
+fixed order. At an address consisting entirely of data bits
+read them and follow the selected section. Read individual
+data leaves. Stop at the first occurrence of any position
+$i$ of $I\cup J$ as a variable or in an address. In the
+latter case also read all data bits of that address.
+If there is more than one choice for $i$, use the first
+in a fixed order. If the exploration finishes, take any
+$i\in I\cup J$. The transcript reads at most $m/8$ data
+bits by the cost rules. Given the transcript all other
+bits are still independent and fair.
+
+For any two unread data bits $x,y$, after fixing the rest
+consistently with the transcript, $g$ cannot be majority on
+$i,x,y$. Indeed if exploration finished the output is
+already determined. Otherwise the route through previous
+address choices is fixed. A disjoint AND or OR cannot
+separate a majority triple. On a cross pair it could
+give only its own operation when both remain relevant,
+whereas fixing the third bit of majority yields either
+operation. All three bits must therefore reach the stopping
+node with the other factors neutral. A single variable is
+insufficient. At a stopping address both $x,y$ are outside
+it, so the two settings of $i$ would leave distinct
+nonconstant sections at comparable addresses. Agreement
+forbids this.
+
+At least $m/2$ starts still have all four leading bits
+unread, since a read bit can exclude only four starts.
+For $i\in I$ impose counts $q+b,q-b$ on $I\setminus\{i\},J$
+for $1\le b\le\sqrt q$ with $b\equiv1\pmod8$. For $i\in J$
+use the same counts on $I,J\setminus\{i\}$ with
+$b\equiv4\pmod8$ in that range. In either case these
+disjoint events together have probability $\Omega(1/\sqrt q)$.
+Indeed each central binomial probability is of order
+$1/\sqrt q$ by Stirling's formula, and the ratio at offsets
+of at most $\sqrt q+1$ is bounded below by
+$(1-O(1/\sqrt q))^{\sqrt q+1}$. There are $\Theta(\sqrt q)$
+choices of $b$.
+
+For each event the choosing block is uniform on a layer
+of size $\Omega(2^{2q}/\sqrt q)$, so the chance of four
+unread leading bits is at least $1/4$ for large $q$ by
+even allocation. Indeed if the layer has $N$ words, the
+fraction is at least $(m/2)\floor{N/m}/N$ and $N\ge 2m$. With conditional probability $1/2$ the
+bits $u,v$ differ. Then $U=x\land y$ and $V=x\lor y$
+regardless of all remaining data. Thus $f$ is majority
+on $i,x,y$ and at least one of their eight equiprobable
+patterns gives an error. Averaging proves the claim.
+\end{proof}
+
+The lower bound here concerns approximation by expressions
+of bounded cost. It gives no running time lower bound for
+an algorithm outside its guarantee.
+
+\section{A first obstruction to a fixed order}\label{sec:small}
+
+We turn to the second theorem. Before the asymptotic proof
+it is instructive to see what a fixed pivot order costs
+on a cube that fits on a single page. Juxtaposition denotes
+AND in this section. On five bits put
+\begin{equation}\label{eq:small}
+                 f=CD\lor BE\lor A(BD\lor CE).
+\end{equation}
+View $B,C$ as a left side and $D,E$ as a right side.
+The function tests for an edge with both endpoints on.
+When $A=0$ only a matching is allowed. When $A=1$ all
+four edges are allowed.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \x/\v in {0/0,3.23/1}{
+ \node[head] at (\x+1.44,3.3) {$A=\v$};
+ \draw[on] (\x+.50,2.49)--(\x+2.38,2.49)
+           (\x+.50,.75)--(\x+2.38,.75);
+ \ifnum\v=1
+   \draw[hot] (\x+.50,2.49)--(\x+2.38,.75)
+              (\x+.50,.75)--(\x+2.38,2.49);
+ \fi
+ \foreach \j/\y/\name in {.5/2.49/B,2.38/2.49/E,.5/.75/C,2.38/.75/D}
+   \node[fill=white,draw=ink,circle,minimum size=18pt,
+         inner sep=0pt,text=ink] at (\x+\j,\y) {$\name$};
+}
+\node[head] at (8.97,3.30) {Exact pivot trees};
+\foreach \y/\leaves/\count in {2.60/11/88,1.98/12/16,1.36/13/8,.74/14/8}{
+ \node[lab,anchor=east] at (7.42,\y) {\leaves};
+ \fill[sea,rounded corners=.8pt] (7.55,\y-.14) rectangle +(0.032*\count,.28);
+ \node[lab,anchor=west] at (7.62+.032*\count,\y) {\count};
+}
+\node[smalllab] at (7.10,.18) {Leaves};
+\node[smalllab] at (9.20,.18) {Orders};
+\end{tikzpicture}
+\caption{One switch adds two edges. Of the 120 orders,
+88 give an exact pivot tree with eleven leaves.
+An unrestricted tree uses ten. Each bar counts orders,
+including orders giving the same tree.}\label{fig:match}
+\end{figure}
+
+For instance take the order $A,B,C,D,E$. On the virtual
+chain the first three bits do not suffice. Raising $D$ wins,
+so the first question to the input is $D$. On answer zero
+the next pivot is $E$. On answer one it is $B$, since
+$A=B=D=1$ suffices. One permutation has given two different
+continuations.
+
+Here is a reproducible way to check optimality.
+For a restriction $u$ let $L(u,e)$ be the fewest leaves
+needed to make at most $e$ errors on the complete remaining
+cube, counted as words. If a constant prediction suffices,
+return one. Otherwise compute
+\[
+ L(u,e)=\min_{j}\ \min_{e_0+e_1\le e}
+          \big\{L(u_{j=0},e_0)+L(u_{j=1},e_1)\big\}.
+\]
+The allowances are nonnegative integers. The outer minimum
+ranges over free positions in the unrestricted problem and
+over just the true pivot for a fixed order. The recursion
+follows by splitting the two disjoint halves of the cube.
+For pivot trees minimize over the permutations only
+\emph{after} solving the root for each permutation.
+
+For~\eqref{eq:small} the two exact minima are 10 and 11.
+As certificates of the upper bounds, write a node by its
+variable followed by its zero and one subtrees, with a bit
+for each leaf. The following trees work, the second for the
+order just traced.
+\begin{center}
+\begin{tabular}{rl}
+Unrestricted & \texttt{BC0DA0E011ED0AC0111}\\
+Fixed pivot & \texttt{DE0BC0A011BC01ACE0111}
+\end{tabular}
+\end{center}
+The recurrence on all increasing tables gives no strict
+exact gap through four bits. At five bits 100 of 7,581
+labeled functions have a strict gap. Allowing respectively
+one, two and three errors gives 60 in each case, and allowing
+four gives none. These are finite calculations. The proof
+that the cost can grow very large is separate.
+
+\section{A hierarchy that a pivot can enter too often}\label{sec:layout}
+
+In an ordinary tree we can ask an address first, then read
+just the selected child. A pivot can ask questions about a
+child \emph{before} the address is known. The crucial point
+is repetition. While deciding which child is relevant, a
+pivot tree can spend many tests in many different children,
+each of which faces the same problem.
+
+\subsection{The construction in outline}
+
+We build two families with the same overall structure.
+The first uses explicit formulas and the second uses fixed
+tables shown to exist by sampling. In both, let $h$ tend
+to infinity through integers. We only need sufficiently
+large $h$. Use a power of two $k$, put $k_i=k/2^i$ for
+$0\le i\le h$, and let
+\begin{equation}\label{eq:parameters}
+ c_i=2^{-12-14i},\qquad T_i=c_i k_i,\qquad
+ \delta_i=c_i/4096,\qquad W=2k_h+1 .
+\end{equation}
+A \emph{selector} at level $i<h$ has $2k_i$ address bits
+and $q_i$ children. It returns zero if the number of address
+ones is below $k_i$, and one if above. An address of weight
+$k_i$ selects one of the children. Call its index a
+\emph{color}. Any map $\phi$ from the middle layer to the
+colors is allowed. Each child is a new selector at level
+$i+1$, or, at level $h$, a simple majority vote on $W$ bits.
+We call this entire construction starting at level zero a
+\emph{hierarchy}. Each block of bits, whether the address
+at one selector or the bits of one vote, has its own distinct
+positions.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[head] at (5.58,4.65) {A selector with six address bits};
+\foreach \x/\name in {
+  1.5/{Below three},5.58/{Exactly three},9.66/{Above three}}{
+  \node[lab] at (\x,4.03) {\name};
+}
+\foreach \x/\word in {1.5/{1,1,0,0,0,0},5.58/{1,1,0,0,1,0},9.66/{1,1,1,0,1,0}}{
+  \foreach \bit [count=\i] in \word {
+    \ifnum\bit=1
+    \node[draw=ink,fill=ink,text=white,font=\sffamily\footnotesize,rounded corners=1pt,minimum size=12pt,inner sep=0pt] at ({\x+.49*(\i-3.5)},3.49) {1};
+    \else
+    \node[draw=stone!50,fill=white,text=ink,font=\sffamily\footnotesize,rounded corners=1pt,minimum size=12pt,inner sep=0pt] at ({\x+.49*(\i-3.5)},3.49) {0};
+    \fi
+  }
+}
+\foreach \x/\v in {1.5/0,9.66/1}{
+ \draw[thinlink,->] (\x,3.13)--(\x,2.42);
+ \node[result] at (\x,2.04) {Return \v};
+}
+\draw[thinlink,->] (5.58,3.13)--(5.58,2.79);
+\node[item,minimum height=16pt] at (5.58,2.40) {Select $\phi(\{1,2,5\})$};
+\foreach \x/\i in {2.82/1,5.58/2,8.34/3}{
+  \ifnum\i=2
+    \draw[on,->] (5.58,2.01)--(\x,.98);
+    \node[result] at (\x,.60) {Child \i};
+  \else
+    \draw[off] (5.58,2.01)--(\x,.98);
+    \node[lab] at (\x,.60) {Child \i};
+  \fi
+}
+\end{tikzpicture}
+\caption{Only the middle layer needs a child. Here the
+set of ones is $A=\{1,2,5\}$ and the example map assigns
+it color two. As a pivot tree learns address bits, its
+hypothetical middle word can select many different children.}
+\label{fig:selector}
+\end{figure}
+
+Each position in the hierarchy has a particular role, even
+if some children are never selected. Write $R$ for the
+total number of roles. A \emph{layout} puts these roles
+injectively into a pool of $N$ raw input bits and specifies
+the color maps. A hierarchy is increasing because distinct
+middle words are incomparable. The following simple
+upper bound is independent of the maps.
+
+\begin{lemma}\label{lem:short}
+A hierarchy can be evaluated by an ordinary tree of depth
+at most $4k+1$.
+\end{lemma}
+\begin{proof}
+Read one entire address, stop on a strict tail and follow
+only the selected child in the middle. The depth is at most
+$2\sum_{i=0}^{h} k_i+1\le4k+1$.
+\end{proof}
+
+This bound holds for each layout separately. To defeat even
+an order chosen after seeing the target, we will include
+many layouts of one pool, using an additional address to
+choose among them. Good layouts will have substantial mass
+for every fixed order. Different layouts must overlap little
+in each block. This limits the number of extra probes an
+incorrect hypothetical choice of layout can contribute.
+We will also combine independent copies to bring the error
+lower bound close to one half.
+
+\begin{table}[t]
+\centering
+\caption{Parameters of the two constructions. $H_i$ is
+the number of different children we will force a path to
+visit at a selector after $T_i$ probes of its address.
+The height $h$ is the parameter tending to infinity.}
+\label{tab:plans}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & Explicit & Sampled tables\\
+\midrule
+$k$ & $2^{128h}$ & $2^{h^2}$\\
+$q_i$ & $(4k_i+1)(8k_i^2+1)$ & $T_i$\\
+$H_i$ & $\sqrt{T_i/128}$ & $2^{-512}T_i$\\
+Pool size $N$ & $k^{32(h+1)}$ & $2^{\ceil{\log R}}k^2$\\
+Depth limit $d_0$ & $\floor{k^{h/4}}$ & $k^{h-10}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{How to recognize a useful layout}
+
+Fix an order of the $N$ pool positions. Count ranks starting
+at one. Call the first $N/2$ positions \emph{early} and the
+rest \emph{late}. Around the center take the cuts
+\[
+                 l_i=N(1/2-\delta_i),\qquad
+                 r_i=N(1/2+\delta_i).
+\]
+The two bands at level $i$ consist of ranks in
+$(l_i,N/2]$ and $(N/2,r_i]$. For our parameters the cuts
+are integers and all $T_i$ are divisible by 128.
+For a block $B$ put $C_B(z)=|\{j\in B:\mathrm{rank}(j)\le z\}|$.
+
+We require three geometric conditions.
+\begin{enumerate}
+\item For every address $B$ at level $i$,
+\[
+ |C_B(N/2)-k_i|\le T_i/256 .
+\]
+Each of the two bands at level $i$ contains at most
+$T_i/1024$ of its bits.
+\item For such an address at level $i\ge1$ require
+\[
+ C_B(l_{i-1})\le k_i-T_i-1,\qquad
+ C_B(r_{i-1})\ge k_i+T_i+1 .
+\]
+\item For every bottom vote $B$ require
+\[
+ C_B(l_{h-1})\le W(1/2-\delta_{h-1}/2),\qquad
+ C_B(r_{h-1})\ge W(1/2+\delta_{h-1}/2).
+\]
+\end{enumerate}
+The first condition says that an address is almost balanced
+at the central cut and only a few address bits are very
+near the center. The second and third put a child's
+transition well inside the interval used by its parent.
+When the parent changes away from this interval, the
+tree must already have read part of that child.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\fill[sand] (3.50,.72) rectangle (5.59,3.21);
+\fill[ice] (5.59,.72) rectangle (7.68,3.21);
+\draw[thinlink] (.43,1.89)--(10.75,1.89);
+\foreach \x/\name in {3.50/l_i,5.59/{N/2},7.68/r_i}{
+ \draw[off] (\x,.45)--(\x,3.48);
+ \node[lab] at (\x,.16) {$\name$};
+}
+\foreach \x in {.75,1.13,1.74,2.21,3.03,3.8,6.68,8.07,8.81,9.3,9.94,10.48}
+ \node[point] at (\x,1.89) {};
+\node[lab] at (1.81,3.01) {Early pivot};
+\node[lab] at (9.37,3.01) {Late pivot};
+\draw[thinlink,->] (1.81,2.74)--(3.03,2.05);
+\draw[thinlink,->] (9.37,2.74)--(8.07,2.05);
+\node[head,text=rust] at (1.90,1.09) {Child already 1};
+\node[head,text=sea] at (9.30,1.09) {Child still 0};
+\node[smalllab] at (4.55,2.77) {Band};
+\node[smalllab] at (6.62,2.77) {Band};
+\node[smalllab] at (5.59,3.79) {Ranks in the pool order};
+\end{tikzpicture}
+\caption{The two ways an address bit can be a pivot far
+from the center at a departure from balance. At an early
+pivot the selected child must already accept. At a late
+pivot the child must still reject. Either event will cost
+probes in that child. The bands are widened for clarity.}
+\label{fig:cuts}
+\end{figure}
+
+The color requirement comes from the walk analyzed next.
+We permit up to $u$ exceptional probes \emph{per block on
+each path}. An exception can read any fresh bit of that
+block. For both families $u$ is bounded by a polynomial in
+$\log k$. All other probes must be genuine pivots of the
+current hierarchy. Probes in distinct parts of a hierarchy
+may be interleaved.
+
+\section{Why the pivot visits many children}\label{sec:walk}
+
+This section isolates the argument common to both constructions.
+A probe means an actual input test. Positions visited only
+along the virtual chain do not count as probes.
+
+\subsection{A walk on one address}
+
+Consider a selector in a hierarchy. Every genuine pivot in
+its subtree is a pivot for that subtree with its own earlier
+answers. Indeed, two consecutive virtual inputs that differ
+only there can change the full answer only if they change
+the output of the subtree. The virtual chain restricted to
+the subtree is just its own chain, with repetitions removed.
+The blocks are disjoint within one layout.
+
+Write $K=k_i$, $T=T_i$ for this selector. Consider the
+record of its first $T$ address probes, if they occur.
+The record gives the position, the answer and whether it
+was exceptional. It omits probes in all other blocks.
+At each prefix define
+\[
+ S=\{\text{observed address ones}\}
+        \ \cup\ \{\text{unread early address bits}\},
+ \qquad d=|S|-K .
+\]
+Thus $S$ is the set that is on at the central cut on the
+current virtual chain. A \emph{change} in this record
+is either an early zero, removing one element of $S$, or a
+late one, adding one. Other answers leave $S$ unchanged.
+
+If $a$ address ones have been seen, the middle layer on
+the rising chain starts with the $(K-a)$th unread address
+position and ends just before the $(K-a+1)$st. These ranks
+exist throughout the record since $T<K$. Only these two
+address positions can be genuine pivots. At $d>0$ both are
+early, and at $d<0$ both are late. At $d=0$ they are the
+last unread early and the first unread late position, and
+$S$ is the middle word itself. Hence every change at a
+genuine pivot with $d\ne0$ moves one unit toward zero.
+
+A \emph{departure} is a change from $d=0$. An excursion
+runs from a departure through the next return to zero.
+It is \emph{clean} when all its address probes, including
+the two endpoints, are genuine. A clean excursion leaves
+$d$ at $1$ or $-1$ until the return. It replaces exactly
+one early position of $S$ by one late position.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \y/\n in {1.01/{-1},2.11/0,3.21/{+1}}{
+ \draw[off] (1.3,\y)--(10.65,\y);
+ \node[lab,anchor=east] at (1.08,\y) {$\n$};
+}
+\draw[on] (1.4,2.11)--(2.49,1.01)--(4.67,1.01)--(5.76,2.11);
+\draw[thinlink] (5.76,2.11)--(6.85,2.11);
+\draw[hot] (6.85,2.11)--(7.94,3.21)--(9.03,3.21)--(10.12,2.11);
+\foreach \x/\y/\j in {1.4/2.11/0,2.49/1.01/1,3.58/1.01/2,4.67/1.01/3,5.76/2.11/4,6.85/2.11/5,7.94/3.21/6,9.03/3.21/7,10.12/2.11/8}{
+ \node[point] at (\x,\y) {};
+ \node[smalllab] at (\x,.50) {$\j$};
+}
+\node[head] at (1.02,3.77) {$d$};
+\node[lab,text=sea] at (3.58,2.70) {Remove $x$, add $y$};
+\node[lab,text=rust] at (8.56,3.87) {Add $v$, remove $u$};
+\node[lab] at (5.76,-.04) {Address probes so far};
+\end{tikzpicture}
+\caption{Two clean excursions. The first exchanges $x$ for
+$y$. Probe 5 keeps the set $S$ unchanged. Thus the color
+just before probe 6 equals the color just after probe 4.
+The dashed levels track the imbalance $d$, not the address
+weight on the actual input.}\label{fig:walk}
+\end{figure}
+
+Call a record \emph{regular} if it has at least $T/8$
+changes in each half. The following argument also works
+for abstract records using either of the two allowed ranks
+at each ordinary step, whether or not every such choice is
+realizable by a true pivot. All records below use fresh bits.
+
+\begin{lemma}[Many returns]\label{lem:excursions}
+Suppose the geometric conditions hold and a regular record
+has at most $u=o(T)$ exceptions. For sufficiently large
+parameters, at least $T/32$ clean excursions lie wholly
+within each half. In the second half retain those clean
+excursions wholly in that half whose departure is outside
+the two bands. There are at least $T/64$ retained excursions.
+At least $T/128$ of them have their ending set $S$ equal
+to the starting set of the next retained excursion.
+\end{lemma}
+\begin{proof}
+Initially $|d|\le T/256$. Ordinary changes can increase
+$|d|$ only from zero. Thus always
+$|d|\le T/256+u+1$. In one half let $J$ be the number of
+departures and $E$ the number of changes increasing $|d|$
+from a nonzero state. We have $E\le u$. Counting increases
+and decreases gives the identity
+\[
+   \#\text{changes}=|d_{\rm in}|-|d_{\rm out}|+2J+2E .
+\]
+At most one of the departures in this half has no return
+in the half, and at most $u$ complete excursions contain
+an exceptional address probe. Regularity therefore gives
+at least
+\[
+ \tfrac12(T/8-T/256-u-1-2u)-1-u
+       =31T/512-5u/2-3/2\ \ge\ T/32
+\]
+clean excursions in the half.
+
+Each such excursion reads at least one address on each
+side. These reads are among the nearest two unread positions
+on that side to the center, by the two possible ranks at
+$d=0,\pm1$. Thus while a side has two or more unread band
+positions each clean excursion consumes at least one of
+them. The first half leaves at most one per band. Discarding
+second-half departures in the bands loses at most two.
+
+Between a return and the next departure $S$ does not change.
+At most $u+2$ intervening complete excursions are spoiled
+or discarded in the second half. Each can break at most one
+link between successive retained excursions. Dropping the
+last end as well leaves at least $T/64-u-3\ge T/128$ links.
+\end{proof}
+
+We can now state the color requirement. A layout is
+\emph{good for the order} if it satisfies all geometric
+conditions and the following property for each selector at
+each level $i$. Every regular record with the two-rank rule
+and at most $u$ exceptions has at least $H_i$ different
+colors $\phi(S)$ just before its retained departures, with
+$H_i$ from Table~\ref{tab:plans}. The definition quantifies
+over records, so the tree may use the whole target in deciding
+how to stop or where to use its exceptions.
+
+\subsection{Each color entails work in a separate child}
+
+\begin{lemma}\label{lem:transfer}
+At a retained departure in an actual record the indicated
+child has already received at least $T_{i+1}$ probes of
+its own address if it is a selector. If it is a bottom vote
+it has received at least $\delta_{h-1}W/2$ probes.
+\end{lemma}
+\begin{proof}
+At an early departure the pivot takes the virtual address
+from weight $k_i-1$ to $k_i$. Immediately after that step
+the child selected by $S$ must output one. At a late departure
+the weight goes from $k_i$ to $k_i+1$, so immediately before
+the step the selected child must output zero. The step is
+at rank at most $l_i$ or strictly above $r_i$, respectively.
+
+With no pins the address weight in a child selector at
+the earlier cut is at most $k_{i+1}-T_{i+1}-1$ and at the
+later cut at least $k_{i+1}+T_{i+1}+1$. Each probe of
+its own address can alter a chain weight by at most one.
+With fewer than $T_{i+1}$ such probes the two weights still
+lie on strict tails in the wrong direction, regardless of
+all descendant probes. The same argument for the vote uses
+its margins of $\delta_{h-1}W/2$ from $W/2$. This counts
+every previous probe, including exceptional ones.
+\end{proof}
+
+\begin{corollary}\label{cor:forced}
+On a good layout, if every completed record is regular,
+any path reaching $T_0$ root address probes has by that
+time made at least
+\begin{equation}\label{eq:forced}
+         B_h=\frac{\delta_{h-1} W}{2}\prod_{i=0}^{h-1}H_i
+\end{equation}
+probes.
+\end{corollary}
+\begin{proof}
+At the root there are at least $H_0$ distinct indicated
+children. Each has already reached the bound of
+Lemma~\ref{lem:transfer} by its own departure deadline
+in the root record. Apply the same argument to the first
+$T_1$ address probes of each such child and iterate.
+The bottom votes forced this way are disjoint. Summing
+only their probes gives~\eqref{eq:forced}.
+\end{proof}
+
+\subsection{Stopping early incurs error}
+
+The preceding bound concerned paths reaching a threshold
+of probes. To use it on an approximate tree we must still
+account for paths that stop sooner.
+
+\begin{lemma}\label{lem:error}
+Suppose $\log R=o(\min_{i<h}T_i)$, $u=o(\min_{i<h}T_i)$
+and $d_0<B_h$. On a good layout, any pivot tree of depth
+at most $d_0$, with the permitted exceptions, has uniform
+error greater than $1/12$ for all sufficiently large $h$.
+\end{lemma}
+\begin{proof}
+For one selector, take its first $T_i$ address probes.
+If the path ends before this, append fresh bits of that
+address in a prescribed order for the purpose of the
+probability calculation alone. Each next answer is fair
+conditional on the past, including interleaved probes.
+This follows by conditioning on the history just before
+that fresh bit is read. In particular the indicators of
+changes are successive independent fair bits, since the
+side of the next probe is known before seeing its answer.
+
+For a half of length $T_i/2$ with $Z$ changes, the probability
+of fewer than $T_i/8$ changes is at most
+\[
+                  2^{T_i/8}\E 2^{-Z}
+                       =2^{T_i/8}(3/4)^{T_i/2}.
+\]
+The bound decays exponentially in $T_i$. Summing over
+both halves and at most $R$ selectors shows that with
+probability $1-o(1)$ every completed record is regular.
+No independence between selectors is needed. By
+Corollary~\ref{cor:forced}, paths reaching $T_0$ therefore
+have probability $o(1)$ in a tree of depth at most $d_0$.
+
+For the root, let $X_j$ be the number of ones among the
+first $j$ address answers minus $j/2$, again using padding
+if needed. With probability at least $15/16$ we have
+$|X_j|\le 2\sqrt{T_0}$ throughout $0\le j\le T_0$.
+Indeed stop at the first violation or at $T_0$. The stopped
+second moment is at most $T_0/4$ since each step taken adds
+$1/4$ in conditional expectation to the square. A violation
+contributes at least $4T_0$.
+
+Consequently leaves at which $j<T_0$ and
+$|X_j|\le 2\sqrt{T_0}$ have mass at least $15/16-o(1)$.
+Now condition just on any one such actual leaf, without
+conditioning on regularity. The remaining $2k-j$ address
+bits are independent fair bits. The maximum atom of the
+sum of $m\ge k$ such bits is at most $2/\sqrt{k}$.
+Indeed the middle atom at $m=2v$ is
+$\prod_{t=1}^v(1-1/(2t))\le1/\sqrt{v+1}$ by taking
+logarithms, and one more fair bit cannot increase it.
+By symmetry each strict tail of the final address weight
+about $k$ has conditional probability at least
+\[
+     \frac12-(2\sqrt{T_0}+2)\frac{2}{\sqrt k}>\frac13 ,
+\]
+using $T_0=k/4096$. The strict tails force opposite labels.
+Either prediction therefore errs on more than a third of
+that leaf. Multiplying by their total mass proves the claim.
+\end{proof}
+
+\section{Explicit layouts}\label{sec:explicit}
+
+Here $k=2^{128h}$. We give formulas for the colors and
+for a list of layouts. For \emph{each} pool order at least
+three quarters of this list will be good for that order.
+The good part of the list may change with the order.
+
+\subsection{Two sums identify a replacement}
+
+At one selector write $K=k_i$ and number its address
+positions from 1 to $2K$. For a middle set $A$ use color
+\[
+ \phi(A)=\left(
+  \sum_{j\in A} j\bmod(4K+1),\
+  \sum_{j\in A} j^2\bmod(8K^2+1)
+             \right).
+\]
+Provide a separate child for each pair of residues. There
+are $q_i=(4K+1)(8K^2+1)$ children, including any unused
+ones. If $A$ changes by losing $x$ and gaining $y$, the
+new color minus the old color determines $(x,y)$.
+Indeed the residues uniquely specify the signed integers
+$y-x$ and $y^2-x^2$ since both are strictly within half
+their respective moduli. Their ratio in reverse order
+gives $x+y$ because $x\ne y$.
+
+For each of the at least $T_i/128$ links of
+Lemma~\ref{lem:excursions}, take the ordered pair of start
+colors of the two linked excursions. Its difference recovers
+the first excursion's replacement. No replacement repeats,
+since both bits have been read. Thus these ordered pairs
+are distinct. With $v$ start colors there are only $v^2$
+such pairs, proving the required $H_i=\sqrt{T_i/128}$.
+
+For later use note that
+\begin{equation}\label{eq:explicitB}
+      \log B_h\ \ge\
+       \frac{241}{4}h^2+\frac{429}{4}h-10
+       \ >\ \frac h3\log k
+\end{equation}
+for large $h$. Indeed $\log T_i=128h-12-15i$, and
+$\log(\delta_{h-1}W/2)\ge113h-10$. This leaves room
+for the depth limit $d_0=\floor{k^{h/4}}$.
+
+\subsection{A list of placements with small intersections}
+
+For sufficiently large $h$ the number of roles is at most
+$R\le k^{4(h+1)}$, by summing the block sizes at the levels
+and using $q_i\le k^4$. Set
+\[
+       Q=k^{16(h+1)},\qquad N=Q^2,\qquad r=32(h+1).
+\]
+Take the pool to be the points of $\F_Q^2$ and give each
+role a distinct name $v\in\F_Q$. Index a list of
+$M=Q^{2r}$ entries by pairs of polynomials $A,B$ over
+$\F_Q$ of degree less than $r$, using all coefficient
+tuples. In that entry place role $v$ at
+\begin{equation}\label{eq:graphs}
+   \big(x_v,\ x_v^r A(x_v)+B(x_v)\big),\qquad x_v=A(v).
+\end{equation}
+If two first coordinates agree, declare this entry invalid
+and use the constant zero instead. Invalid entries count
+as bad.
+
+The polynomial graph method for controlling intersections
+is classical~\cite{nw}. Here the low and high coefficients
+serve different purposes. One polynomial chooses the first
+coordinates and the other supplies randomness for the
+second coordinates. The full graph still identifies the
+tuple. In fact two different valid entries meet in at most
+$2r-1$ points, since the difference of their ordinate
+polynomials is nonzero of degree at most $2r-1$.
+In this construction set $L=2r-1$, a bound even for the
+intersection of two entire layouts.
+
+\begin{lemma}\label{lem:explicit}
+For every fixed ordering of the pool a fraction $1-o(1)$
+of the list satisfies the geometric conditions of
+Section~\ref{sec:layout}. The bound is uniform in the order.
+\end{lemma}
+\begin{proof}
+Choose $A,B$ by fair independent coefficients. On any at
+most $r$ distinct roles the first coordinates are independent
+uniform field elements by interpolation. The probability
+of some repetition in the entire placement is at most
+$R^2/Q=o(1)$.
+
+For one block of $m$ roles and a rank set $U$ among the
+prefixes and bands to check, let $Y_v$ indicate that the
+point of role $v$ lies in $U$. For this calculation use
+the formula even when the entry will be invalidated. Write
+$\mu=|U|/N$. We claim
+\begin{equation}\label{eq:moment}
+ \E\left(\frac{1}{m}\sum_{v}(Y_v-\mu)\right)^r
+   \le r^{r+1}m^{-r/2}+\frac{2r^2}{Q}.
+\end{equation}
+For independent uniform pool points all summands in the
+moment expansion containing a singleton index have expectation
+zero. The remaining index sequences use at most $r/2$
+distinct names. There are at most
+$\sum_{j=1}^{r/2}m^j j^r\le r^{r+1}m^{r/2}$
+of these and each product is bounded in absolute value by
+one. Dividing by $m^r$ gives the first term.
+
+For an arbitrary expansion term compare just the distinct
+roles it uses with independent uniform points. Couple their
+first coordinates identically. If they are distinct,
+conditional on $A$ the second coordinates are independent
+uniform by interpolation of $B$ at these points. They can
+therefore be coupled identically too. A collision among
+the at most $r$ names in this term has probability at most
+$r^2/Q$, and can change the product by at most two.
+This proves~\eqref{eq:moment} without requiring independence
+for the entire block.
+
+Take $\tau=\delta_h/4$. For large $h$ we have
+$\tau\ge k^{-1/8}$ and $m\ge k_h\ge k^{0.99}$.
+The integer $r$ is even. Markov's inequality bounds the
+probability of a deviation greater than $\tau$ by
+\[
+ k^{r/8}
+ \left(r^{r+1}k^{-0.99r/2}+2r^2 k^{-16(h+1)}\right)
+                    \le k^{-9(h+1)} .
+\]
+For the first term use $\log r=o(\log k)$ and
+$32(0.99/2-1/8)=11.84$. For the second the exponent
+before the polynomial factor is $-12(h+1)$.
+There are $O(R)$ checks in total.
+
+To see that the tolerance suffices, each address has
+$2k_i$ positions. Its expected count in a band is
+$2k_i\delta_i=T_i/2048$ and the allowed deviation from
+that expectation is at most $T_i/8192$ under this event.
+The same deviation at the center is below $T_i/256$.
+At the parental cuts the expected offsets from $k_i$
+are $\pm2k_i\delta_{i-1}=\pm8T_i$, enough for the strict
+margins required. For bottom votes $\tau\le\delta_{h-1}/2$.
+Combining the estimates and the invalidity bound proves
+the lemma.
+\end{proof}
+
+We will select the list entry by an outer address of
+$D=2\log M=4r\log Q$ bits. In particular $D$ is even.
+Use an exception allowance $u=(D+1)L$ per block.
+It is polynomial in $\log k$, whereas the smallest
+$T_i$ for $i<h$ equals $2^{113h+3}$. Also
+$\log R=O(h\log k)$. Lemma~\ref{lem:error} now applies
+to every good entry at the depth in Table~\ref{tab:plans}.
+
+\section{Getting closer to the full exponent}\label{sec:table}
+
+In the explicit construction a selector of order $k_i$
+has order $k_i^3$ children, and the color argument guarantees
+only order $\sqrt{T_i}$ distinct visits. A different
+construction can force visits to a constant fraction of
+all children. The labels will be chosen once and fixed.
+No randomness is given to the tree or the learner.
+
+Take $k=2^{h^2}$ and exactly $q_i=T_i$ children at level
+$i$. At each selector independently label its address bits
+by independent uniform residues $a_j$ modulo $T_i$ and use
+\begin{equation}\label{eq:random}
+                         \phi(A)=\sum_{j\in A}a_j\bmod T_i .
+\end{equation}
+There is no requirement to recognize a single replacement
+from the change in color. We need many colors along every
+permitted record.
+
+For the resulting number $R$ of roles,
+\[
+ W\prod_{i<h}T_i\ \le\ R\ \le\ (h+1)(2k+1)k^h,
+             \qquad \log R=h^3+O(h^2).
+\]
+The first inequality counts only the votes and the second
+bounds the number and size of the blocks at each level. Put
+\[
+  N=2^{\ceil{\log R}}k^2,\quad M=N^3,\quad
+  L=\log N,\quad D=2\log M,\quad u=(D+1)L .
+\]
+All these parameters are integers and $D$ is even. Sample
+$M$ independent layouts. In each use an independent uniform
+injection into the pool of size $N$ and independent labels
+as in~\eqref{eq:random}. A layout is specified by its list
+of positions and residues. The whole table has polynomial
+size in $N$.
+
+\subsection{A uniform bound over possible records}
+
+Fix the pool order. For one random injection the geometric
+conditions hold with probability $1-o(1)$. Indeed for any
+one block the order ranks are a sample without replacement.
+For a rank set of fraction $\mu$, the probability that its
+sample fraction in a block of size $m$ differs from $\mu$
+by more than $\tau=\delta_h/4$ is bounded by
+$2\exp(-2m\tau^2)$ by Hoeffding's bound for this sampling
+model~\cite[Proposition~1.2]{sample}. Here every block has
+size at least $k_h=k^{1-o(1)}$ and $\tau=k^{-o(1)}$.
+Thus the bound times $O(R)$ tends to zero. The comparison
+of tolerances is exactly the one after~\eqref{eq:moment}.
+
+\begin{lemma}\label{lem:colors}
+Conditional on any such injection and order, the colors
+meet the requirement for $H_i=2^{-512}T_i$ simultaneously
+at all selectors with probability $1-o(1)$.
+\end{lemma}
+\begin{proof}
+Write $T=T_i$ at one selector. Before looking at any labels
+list all possible records of length $T$, with at most $u$
+exceptions. Each ordinary probe has at most two candidate
+ranks given the local history. Recording an exception flag,
+a choice between two ranks and an answer per step, together
+with names of exceptional probes in sequence, gives at most
+\begin{equation}\label{eq:records}
+                   8^T(2k)^u
+\end{equation}
+possibilities. Unused slots can be filled in a prescribed
+way. This upper bound even permits choices that no pivot
+tree could make. It depends on no colors.
+
+Fix one regular record in the list. From that record alone,
+take the first $t=T/64$ retained starts in time order, using
+Lemma~\ref{lem:excursions}. Let $S_1,\ldots,S_t$ be their
+sets just before departure. Between successive starts
+at least one element changes status, namely the departure
+itself. Every element that changes is either an early bit
+removed permanently or a late bit added permanently.
+These statements hold for exceptional probes as well.
+
+Consequently the increments
+\[
+            \phi(S_{j+1})-\phi(S_j),\qquad 1\le j<t ,
+\]
+are signed sums of independent labels on disjoint nonempty
+sets. Each sum is uniform modulo $T$, since one coefficient
+equal to $1$ or $-1$ suffices. The sums are independent.
+Taking partial sums is a bijection, so the translated list
+$\phi(S_j)-\phi(S_1)$ has the law of zero followed by $t-1$
+independent uniform residues. We did not condition on the
+first color. Translation preserves the number of distinct
+colors.
+
+For fewer than $2^{-512}T$ colors all these translated
+residues must lie in a set of at most that size. There are
+at most $2^T$ candidate sets. The probability is therefore
+at most $2^T 2^{-512(t-1)}$. Multiply by~\eqref{eq:records}
+to obtain
+\[
+                        2^{-4T+512+u\log(2k)} .
+\]
+Since $u=O(h^6)$ and $\min_{i<h}T_i=2^{h^2-15h+3}$,
+even summing over all selectors gives $o(1)$.
+This union over records allows the path itself to depend
+on all labels.
+\end{proof}
+
+\subsection{Simultaneous orders and local overlaps}
+
+\begin{lemma}\label{lem:layouts}
+With probability $1-o(1)$ the sampled table has both of
+the following properties.
+\begin{enumerate}
+\item For every pool order at least three quarters of its
+entries are good for that order.
+\item For every ordered pair of distinct entries, every
+one block of the first meets the entire second layout in
+at most $L$ positions.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For the first property fix one order. The goodness tests
+are independent across entries and each bad probability
+is at most $1/256$ for large $h$ by the preceding estimates.
+The probability of at least $M/4$ bad entries is at most
+$2^M(1/256)^{M/4}=2^{-M}$. This bound times $N!$ tends
+to zero since $M=N^3$.
+
+For the second property fix the first injection.
+Any specified $L$ positions in one block are contained
+in the second injection with probability at most
+$(R/N)^L\le k^{-2L}$. This follows by exposing the
+inclusions without replacement. A union bound for a
+violation, even counting overlaps of size exactly $L$,
+is at most
+\[
+         M^2 R(2k+1)^L k^{-2L}
+       \ \le\ 2^{L(7+\log(2k+1)-2h^2)}=o(1).
+\]
+We imposed this property separately. The first calculation
+did not assume independence conditional on the second.
+\end{proof}
+
+Choose and fix a table with these properties.
+Substituting the new $H_i$ into~\eqref{eq:forced} gives
+\begin{align*}
+ \log B_h
+ &\ge h^2-15h-10+\sum_{i=0}^{h-1}(h^2-524-15i)\\
+ &=h^3-\tfrac{13}{2}h^2-\tfrac{1063}{2}h-10 .
+\end{align*}
+This exceeds $h^3-10h^2=\log d_0$ for all sufficiently
+large $h$. The constants are deliberately loose, and the
+claim is asymptotic. Again $\log R$ and $u$ are negligible
+compared with the shortest record, so Lemma~\ref{lem:error}
+applies. Unlike the explicit construction we need the
+overlap bound only block by block, as we verify next.
+
+\section{From one layout to every order}\label{sec:outer}
+
+We have a list of $M$ entries on a common pool of $N$ bits.
+At least three quarters are good for any given order.
+A block in one valid layout meets any other valid layout
+in at most $L$ bits. Both constructions use $D=2\log M$
+and $u=(D+1)L$.
+
+\subsection{A second address}
+
+Add $D$ new bits. As before, below the middle weight return
+zero and above it return one. In the middle, rank the words
+lexicographically starting at zero and reduce the rank modulo
+$M$ to select a list entry. Evaluate just that entry on
+the pool. Call this increasing function $F$.
+
+\begin{lemma}\label{lem:outer}
+For every order, any pivot tree for $F$ of depth at most
+$d_0$ has error at least
+$\beta=1/(24(D+1))$.
+\end{lemma}
+\begin{proof}
+The pool order is obtained by deleting the outer address
+positions from the given order. Let $B=\binom D{D/2}$.
+The largest binomial coefficient is at least the average,
+so $B\ge2^D/(D+1)=M^2/(D+1)$. Every entry has at least
+$\floor{B/M}$ representatives. The fraction of middle words
+selecting good layouts is at least
+\[
+ \frac{3M}{4B}\floor{B/M}\ \ge\ \frac34(1-M/B)>\half
+\]
+eventually. Thus good outer words have probability at least
+$1/(2(D+1))$ in the full cube.
+
+Fix one such outer word and all bits outside its true layout.
+In the tree suppress tests whose answers have just been
+fixed, keeping track of the original path. The true layout
+bits remain uniform. Consider an unsuppressed test. At its
+virtual change in the original tree the outer address must
+indicate a valid layout, since otherwise this change of a
+pool bit has no effect. If the indicated entry is the true
+one, the test is a genuine pivot of the hierarchy in its
+induced order. The earlier observed bits of the hierarchy
+are exactly those already tested in the suppressed tree.
+
+Otherwise the tested bit belongs to both layouts. Between
+successive actual probes of outer bits, the outer pins stay
+the same and the unread outer bits rise in the same order.
+There is at most one possible virtual outer word of middle
+weight throughout such an interval. Thus all probes using
+a different entry within one interval are charged to that
+one entry. At most $L$ fresh probes in any particular true
+block can be charged there. Counting the initial and final
+intervals, the bound per block is $(D+1)L=u$.
+Lemma~\ref{lem:error} now gives conditional error greater
+than $1/12$. Averaging first over the unused pool bits
+and then the outer words gives the result.
+\end{proof}
+
+\subsection{Amplifying the error}
+
+Write $F^\dagger(x)=1-F(\mathbf{1}-x)$ for the Boolean
+dual, also increasing. With disjoint inputs $x,y$ and two
+fresh bits define
+\[
+ G(b_1,b_2,x,y)=
+ \begin{cases}
+  0,& b_1b_2=00,\\
+  F(x),& b_1b_2=01,\\
+  F^\dagger(y),& b_1b_2=10,\\
+  1,& b_1b_2=11 .
+ \end{cases}
+\]
+Here $b_1b_2$ denotes the two-bit word. This $G$ is
+increasing and balanced, meaning its two answers have
+equal uniform probability. Every depth-$d_0$ pivot tree
+for $G$ has error at least $\beta/4$. Indeed set the two
+bits to $01$ and fix all of $y$. A retained probe of $x$
+can be a pivot only when the virtual choice also uses $x$,
+so every such probe is a genuine pivot of $F$. Apply
+Lemma~\ref{lem:outer} and use the probability of $01$.
+
+Take an iterated majority of three of height
+\begin{equation}\label{eq:height}
+ a=\ceil{\log_{19/16}(48(D+1))}
+               +\ceil{\log_{16/13}(D+1)}
+\end{equation}
+on $m=3^a$ disjoint copies of $G$. Denote the resulting
+target by $f_h$. The choice of height is independent of the
+desired error. We have
+\begin{equation}\label{eq:dimension}
+       m=(D+1)^{O(1)},\qquad n=m(2+2(D+N)).
+\end{equation}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[result] (root) at (5.55,4.55) {Majority};
+\foreach \x/\i in {1.77/1,5.55/2,9.33/3}{
+  \node[item,minimum width=61pt] (g\i) at (\x,3.22) {Copy $G_{\i}$};
+  \draw[thinlink] (root)--(g\i);
+  \node[lab] (p\i) at (\x,2.27) {Local pivots};
+  \draw[thinlink,->] (p\i)--(g\i);
+  \foreach \t in {1,2,3,4,5}{
+    \node[fill=ice,draw=sea,minimum size=11pt,inner sep=0pt,rounded corners=1pt]
+    at ({\x+.48*(\t-3)},1.67) {};
+  }
+  \node[lab] at (\x,.95) {Mean $z_{\i}$};
+}
+\node[smalllab] at (5.55,.18) {Each transcript uses only the bits of its own copy.};
+\end{tikzpicture}
+\caption{One level of error amplification. For prediction
+we give away the first $d_0$ local probes of every copy,
+even those never requested by the global tree. This extra
+information still leaves uncertainty about the majority.}
+\label{fig:amplify}
+\end{figure}
+
+\begin{lemma}\label{lem:amplify}
+Every depth-$d_0$ pivot tree for $f_h$, under any global
+permutation, has error at least
+\[
+                  \frac{1-1/\sqrt{2(D+1)}}2 .
+\]
+\end{lemma}
+\begin{proof}
+Use signs $-1,1$ for the outputs. For each bottom copy take
+the transcript of the first $d_0$ successive local pivots
+in the induced order, stopping at a constant if needed.
+Let $Z$ be the conditional mean of that copy's sign given
+its transcript. The best possible labels on transcript
+leaves give error $(1-\E|Z|)/2$. This prediction itself
+uses a depth-$d_0$ pivot tree for the copy. Thus
+\[
+                \E Z=0,\qquad
+                \E Z^2\le\E|Z|\le 1-\beta/2 .
+\]
+
+The transcripts together determine the first $d_0$ probes
+of the global tree. Indeed, simulate that tree knowing its
+description, using the next recorded answer of the copy
+it asks about. A pivot inside a copy must be its next local
+pivot since only that copy changes at the global step.
+A constant copy cannot be queried. No copy runs out of
+recorded answers during this simulation.
+
+Given the tuple of transcripts, the copy outputs remain
+independent because the input blocks are independent and
+each transcript uses only its own block. Over the random
+transcripts, the conditional means for disjoint subtrees
+are themselves independent and centered. For three children
+with conditional means $Z_1,Z_2,Z_3$, the conditional mean
+of the parent is
+\[
+                    (Z_1+Z_2+Z_3-Z_1Z_2Z_3)/2 .
+\]
+This follows from the sign formula for majority.
+When squaring and taking expectations every cross term
+vanishes. Thus an upper bound $v$ on the three second
+moments gives the new bound
+\[
+                         \Psi(v)=(3v+v^3)/4 .
+\]
+Start at $v=1-\beta/2=1-1/(48(D+1))$. While $v\ge1/2$,
+\[
+       1-\Psi(v)=(1-v)(1+v(1+v)/4)\ge(19/16)(1-v).
+\]
+When $v\le1/2$ we have $\Psi(v)\le13v/16$.
+The first summand in~\eqref{eq:height} brings the bound
+to at most $1/2$, and the second brings it to at most
+$1/(2(D+1))$. By Cauchy--Schwarz the expected absolute
+conditional mean at the root is at most $1/\sqrt{2(D+1)}$.
+Even the best rule given all transcripts has at least the
+claimed error. The simulation proves the same for the tree.
+\end{proof}
+
+\begin{corollary}\label{cor:long}
+Fix $0\le\eps<1/2$ and put $\eta=(1/2-\eps)/2$.
+For large $h$ every pivot tree of error at most $\eps$
+has at least $\eta 2^{d_0}$ leaves.
+\end{corollary}
+\begin{proof}
+Truncate the tree at depth $d_0$ and give any predictions
+to the new leaves. By Lemma~\ref{lem:amplify} the error
+is at least $\eps+\eta$ eventually. Thus the original tree
+continues past $d_0$ on at least $\eta$ of the cube.
+Each such depth-$d_0$ prefix has mass $2^{-d_0}$ since
+its probes are fresh. The prefixes have separate subtrees
+and each requires a leaf.
+\end{proof}
+
+\section{The size of the target and the cost of learning it}
+\label{sec:return}
+
+It remains to compare with the smallest ordinary tree and
+to explain why the learner of Theorem~\ref{thm:learner}
+can cope with both hierarchies. In this section the layout
+facts are used only to exhibit a strategy in~\eqref{eq:dp}.
+The algorithm does not know the layout, the split into
+blocks or even the family from which the target came.
+
+\subsection{The correct size scale}
+
+\begin{lemma}\label{lem:size}
+The minimum exact number of leaves for $f_h$ satisfies
+$\log s_*=\Theta(mk)$ in both constructions.
+\end{lemma}
+\begin{proof}
+Evaluate every copy of $G$ separately, using two selection
+bits, at most $D$ outer bits and Lemma~\ref{lem:short}.
+The depth is at most $m(2+D+4k+1)$, giving the upper
+bound since $D=o(k)$. This also bounds the ordinary tree
+with all copies of all subtrees written out.
+
+For the reverse bound restrict each $G$ to its $01$ side
+and fix a valid outer entry. In each resulting hierarchy
+keep the root address free and set all its descendant bits
+low. Every middle choice now returns zero. Thus each copy
+reduces to the cutoff $k+1$ on $2k$ bits. Its multilinear
+polynomial in the $0,1$ basis has top coefficient of absolute
+value
+\[
+       \left|\sum_{j=k+1}^{2k}(-1)^{2k-j}\binom{2k}j\right|
+          =\binom{2k-1}k .
+\]
+The formula is inclusion--exclusion, and the equality follows
+by Pascal's identity. The majority of three has polynomial
+$xy+xz+yz-2xyz$. With disjoint inputs only the product
+term can contribute to the full monomial. Thus the absolute
+coefficient in the restricted composite is
+$2^{(m-1)/2}\binom{2k-1}k^m$.
+
+In any ordinary tree remove repeated tests on a path.
+The indicator of a positive leaf is a product of distinct
+literals. It contributes at most one in absolute value to
+the full coefficient. The sum over positive leaves represents
+the function, so even the restricted tree must have at least
+the indicated number of leaves. This proves the lower bound.
+\end{proof}
+
+\subsection{Finding an address through a bottom vote}
+
+We prove $P(f_h)=O(mk)$ by choosing $w=mW$.
+The important distinction is between the bits that make
+a particular route possible and the many other bits that
+could be used \emph{instead} if that route fails.
+
+Start in each copy of $G$ by choosing the $01$ side, one
+valid layout and one reachable route down its hierarchy
+to a bottom vote. Specify the side, the outer address and
+the address at each selector on that route. After these
+choices the function is a named rule on the union of the
+$m$ vote blocks, using all $mW$ variables. Its activation
+will find all these address positions at once. To control
+what happens when the answers differ, we give the argument
+also for every later round.
+
+\begin{lemma}\label{lem:learning}
+For either construction $P(f_h)=O(mk)$.
+\end{lemma}
+\begin{proof}
+A slot is the part of one original copy of $G$ still needed
+to evaluate the top function. Substitute slots that have
+become constant and omit any slots now irrelevant to that
+function. Different remaining slots have disjoint inputs.
+Besides the initial $G$, the following forms will suffice.
+\begin{enumerate}
+\item A function $F$ or $F^\dagger$ with untouched outer
+address and pool.
+\item A hierarchy, possibly dualized, starting at a specified
+level and having at most $L$ old pins in each block.
+\item A bottom vote with at most $L$ old pins.
+\end{enumerate}
+For the dual the same description holds with the middle
+words complemented in the selection maps and the children
+dualized. Since $L=o(k_h)$, every remaining selector can
+reach either strict tail and also its middle layer. A vote
+with these pins is a nonconstant threshold using every
+remaining bit. Thus each nonconstant slot can attain either
+answer.
+
+At a nonterminal state choose a reachable vote in every
+remaining slot. In a fresh $G$ choose the $01$ side. For
+an untouched outer address choose a valid layout. Follow
+a possible middle word at each encountered selector, using
+the vote itself for a slot already at a vote. Let $B$ be
+all the free selection and address bits on these routes,
+including every bit of each outer address used. Let $U$ be
+the union of the free positions of the chosen votes.
+Then $|U|\le w$ and $B\cap U=\varnothing$. The chosen
+routes leave a named rule $g$ with support exactly $U$.
+Indeed every retained slot matters to the top function,
+and the other votes can independently produce a word
+witnessing that relevance. Each free vote bit is relevant
+to its own vote.
+
+We claim that $A_g$ says exactly that all chosen votes are
+reached. For matching routes all settings outside $U$
+apart from the route bits are immaterial. Multiple address
+words giving the same selected child are allowed. Conversely
+a wrong side or a strict tail misses a required vote, as
+does a different child in the same layout by disjointness.
+A different valid layout misses at least one required vote
+bit because the chosen vote in a newly chosen layout has
+$W>L$ positions and the other entry meets that block in
+at most $L$. In this case the pool was untouched before
+this round. No other slot uses the missing position.
+The resulting section cannot equal the named rule on $U$.
+This proves the claim. Moreover each bit of $B$ is relevant
+to the activation. Flip that bit alone in a realizing word.
+It moves a chosen middle word to a strict tail, or the
+$01$ choice to a constant. Thus $B_g=B$ exactly.
+
+Read all of $B$ as one action. Consider \emph{every}
+outcome. At an initial $G$ the choice $10$ exposes a fresh
+dual side, with no previous tests in its pool. When an
+outer address selects a different valid layout, the tests
+of the planned route have pinned at most $L$ positions in
+each block of the new one. This is the only way pins in
+a new layout arise, since the entire outer address was
+read in this round. Within a selected hierarchy either
+the planned vote is reached, the result is constant, or
+at the first different child the rest of the tests are
+in a disjoint subtree. That child then inherits only the
+old pins and begins strictly deeper. Hence all the stated
+forms are preserved.
+
+In a hierarchy starting at level $i$ a round uses at most
+$2\sum_{j=i}^{h-1}k_j\le4k_i$ bits there. Each later round
+in that hierarchy starts strictly deeper or uses no more
+address bits. There are at most two initial rounds involving
+a side or outer choice per slot, each using at most
+$2+D+4k$ bits. In sum the groups along any path use
+$O(mk)$ bits and there are at most $h+2$ nonterminal
+rounds. A slot already at a vote needs no further group.
+When only votes remain the terminal test succeeds.
+
+Finally the charge for a group of size $b$ is at most
+$b+w/\ln2+1$, by $\ln(1+t)\le t$. Hence the entire
+strategy, including the final allowance $w$, has cost
+\[
+             O(mk+(h+2)mW)=O(mk),
+\]
+since $W=2k/2^h+1$. This proves the assertion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:pivot}]
+Lemmas~\ref{lem:size} and~\ref{lem:learning} give the
+learning bound. They are invariant under renaming.
+For the explicit construction $\log n=32(h+1)\log k+
+O(\log(D+1))$ by~\eqref{eq:dimension}. Thus
+$\log d_0/\log n\to1/128$. For fixed $\eta>0$ this gives
+$d_0+\log\eta\ge n^{1/256}$ eventually. For the table
+construction $\log n=h^3+O(h^2)$ and
+$\log d_0=h^3-10h^2$, so $d_0+\log\eta=n^{1-o(1)}$.
+Apply Corollary~\ref{cor:long}. In the two cases
+$\log\log s_*=\log k+O(\log m+1)$ gives respectively
+the square and the three-halves power relations claimed.
+
+For explicit evaluation choose a fixed field representation
+by the enumeration in Section~\ref{sec:learn}. Order the
+roles by level and child indices. Compute the outer rank
+by binomial counts, extract the selected coefficient tuple
+and check its first coordinates for collisions. All this
+takes polynomial time in $n$ since $Q,R\le N$ and the
+rank uses $D$ bits. Only the selected layout is needed.
+The evaluator for the second construction instead reads
+the fixed table. We do not claim an efficient deterministic
+construction of that table.
+\end{proof}
+
+\section{Checks and remaining questions}
+
+\subsection{Finite checks}
+The exact learner was run on every increasing function
+through five bits with the minimum exact leaf count as its
+input bound. For each run the tree was expanded, every input
+was tested and the genuine queries were counted. The 7,780
+runs covered 245,472 input words in total and included
+31,112 rejected actions. We count a tried group abandoned
+because of a failed child, after merging equal groups.
+Within a fixed total the implementation tries larger widths
+first. It orders groups by charge then by increasing binary
+mask, and child words by decreasing mask. On these cubes
+it enumerates nonempty pins directly. To test activation
+edges it takes the all-zero word at strength zero, both
+corners at strength one and the full exterior cube at higher
+strengths. Other covering families can give different counts.
+
+The returned size can exceed the
+input bound. For example a full table for two-bit AND uses
+four leaves even though three suffice. The size check is
+against the accepted depth budget in Lemma~\ref{lem:trial}.
+
+For the pivot comparison in Section~\ref{sec:small},
+one can enumerate increasing tables recursively. Choose
+the low and high slices of the last variable from the
+previous list and keep a pair precisely when the low slice
+is pointwise at most the high slice. For the split recurrence
+it suffices to solve one representative per permutation
+class and use the size of the class as its multiplicity.
+A separate way to check the calculation is to minimize the
+number of wrong words for a given leaf allowance, splitting
+that allowance between children. Both computations give the
+same optima through five bits. Among trees with the fewest
+leaves we return one with the fewest wrong words.
+
+Two smaller checks address possible errors in the proof of
+the large separation. On a twelve-bit address, records of
+length five with the cut after five, six or seven positions
+and at most one marked exception gave 79,872 records.
+The excursion count and the replacement rule were tested
+also on records with no returns. For the explicit placements,
+over $\F_8$ with $r=2$ and four roles, 512 of the 4,096
+coefficient tuples were invalid. For every pair of different
+entries the two full graphs met in at most three points, as predicted by the polynomial bound. These tests
+check individual assertions at small parameters. They do
+not replace the probability estimates or the induction over
+the growing height.
+
+\subsection{What remains open}
+The learner pays for two things when it selects a rule.
+It must find the rule among many named possibilities, and
+it must write a continuation for every answer to its tests.
+For a hidden address on $k$ bits with data width $w$,
+the second cost fits in depth $k+w$ if the address is known.
+Can one always find an exact tree in
+$2^{O(k+w)}\poly(n,s)$ total time when the address is hidden?
+Corollary~\ref{cor:flat} leaves a logarithmic factor and
+Proposition~\ref{prop:breadth} removes it in some cases.
+
+For the question of Blanc, Lange, Qiao and Tan~\cite{blqt}
+one must go further. A small exact tree can have very long
+paths, as the OR example shows. An approximation algorithm
+may stop on rare paths, but it must still bound the sum of
+their masses and pay for all the other paths. The fixed
+pivot construction shows that even optimizing a global
+permutation and all stopping decisions can fail. It leaves
+open how to choose other adaptive tests in polynomial time
+for arbitrary increasing targets.
+
+\clearpage
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{hidden}
+N.~Abdul-Hadi. Learning monotone decision trees with
+hidden controls.
+\href{https://github.com/nazeeh111/open-mathematics/blob/ba0990c326f5f13868805a416303aa74a22fcfcf/problems/23-decision-tree-learning/hidden-controls/controls.pdf}{Preprint, 2026}.
+
+\bibitem{reader}
+N.~Abdul-Hadi. A hidden variable order in monotone decision
+tree learning.
+\href{https://github.com/nazeeh111/open-mathematics/blob/ba0990c326f5f13868805a416303aa74a22fcfcf/problems/23-decision-tree-learning/hidden-order/order.pdf}{Preprint, 2026}.
+
+\bibitem{sections}
+N.~Abdul-Hadi. Locating relevant gate inputs in monotone
+decision tree learning.
+\href{https://github.com/nazeeh111/open-mathematics/blob/ba0990c326f5f13868805a416303aa74a22fcfcf/problems/23-decision-tree-learning/gate-rank/sections.pdf}{Preprint, 2026}.
+
+\bibitem{histories}
+N.~Abdul-Hadi. Weighted hitting sets for learning monotone
+decision trees.
+\href{https://github.com/nazeeh111/open-mathematics/blob/ba0990c326f5f13868805a416303aa74a22fcfcf/problems/23-decision-tree-learning/gate-rank/histories.pdf}{Preprint, 2026}.
+
+\bibitem{orientations}
+N.~Abdul-Hadi. Switching between matroid tests in monotone
+decision tree learning.
+\href{https://github.com/nazeeh111/open-mathematics/blob/ba0990c326f5f13868805a416303aa74a22fcfcf/problems/23-decision-tree-learning/gate-rank/orientations.pdf}{Preprint, 2026}.
+
+\bibitem{repairs}
+N.~Abdul-Hadi. Finding a hidden address in a monotone decision tree.
+\href{https://github.com/nazeeh111/open-mathematics/blob/51c02ad1526bf910893dc28c361e8ddc16a3027f/problems/23-decision-tree-learning/hidden-address/address.pdf}{Preprint, 2026}.
+
+\bibitem{aghp}
+N.~Alon, O.~Goldreich, J.~H{\aa}stad and R.~Peralta.
+\href{https://doi.org/10.1002/rsa.3240030308}{Simple constructions of almost $k$-wise independent random variables}.
+\emph{Random Structures Algorithms} \textbf{3} (1992), 289--304.
+
+\bibitem{sample}
+R.~Bardenet and O.-A.~Maillard.
+Concentration inequalities for sampling without replacement.
+\emph{Bernoulli} \textbf{21} (2015), 1361--1385.
+\ax{1309.4029}.
+
+\bibitem{almost}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Properly learning decision trees in almost polynomial time.
+\emph{FOCS 2021}, 920--929.
+\ax{2109.00637}.
+
+\bibitem{blqt}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Open problem: Properly learning decision trees in polynomial time?
+\emph{COLT 2022}, \href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{PMLR \textbf{178}}, 5619--5623.
+
+\bibitem{top}
+G.~Blanc, J.~Lange and L.-Y.~Tan.
+Top-down induction of decision trees: Rigorous guarantees and
+inherent limitations.
+\emph{ITCS 2020}, LIPIcs \textbf{151}, article 44.
+\doi{10.4230/LIPIcs.ITCS.2020.44}.
+
+\bibitem{kaiser}
+T.~Kaiser. Minors of simplicial complexes.
+\emph{Discrete Appl. Math.} \textbf{157} (2009), 2597--2602.
+\doi{10.1016/j.dam.2008.08.011}.
+
+\bibitem{nw}
+N.~Nisan and A.~Wigderson. Hardness vs randomness.
+\emph{J. Comput. System Sci.} \textbf{49} (1994), 149--167.
+\doi{10.1016/S0022-0000(05)80043-1}.
+
+\end{thebibliography}
+\end{document}

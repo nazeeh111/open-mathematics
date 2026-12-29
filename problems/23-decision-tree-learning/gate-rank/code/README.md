@@ -12,6 +12,7 @@ Use Python 3.10 or later. The learners use only the standard library. Run comman
 
 | Call | Use |
 | --- | --- |
+| `addresses.learn(n, size, ask)` | Exact [activation search](#hidden-addresses-and-pivot-orders). Time depends on the cost of finding the rules. |
 | `prime_components.learn(n, size, epsilon, ask)` | Exact adaptive [group learner](#learning-from-groups-of-bits). |
 | `frequent.learn(n, size, epsilon, ask)` | Fixed queries, uniform approximation. For this routine use a positive dimension and [check the sample size](#learning-from-groups-of-bits) first. |
 | `adaptive.learn(n, size, epsilon, ask)` | Automatic deterministic trials without structural parameters. [Time and size derivation](../README.md#why-the-combined-entry-point-works). |
@@ -122,6 +123,49 @@ python3 -B replay.py --only incidence incidence_large incidence_stress selector
 ```
 
 To split the five-bit census into independent ranges, run `python3 -B verify_fractional.py --dimension 5 --start 0 --stop 100` and continue with `--start 100` through the exclusive stop 7581. [verify_incidence.py](verify_incidence.py) and [verify_partial_gates.py](verify_partial_gates.py) use the same zero-based indices. Counts add over disjoint ranges and extrema take maxima. The default partial-composition census ends at four bits. The [frequency check](verify_frequency.py) works with exact ratios, rounding outwards to intervals in units of $10^{-8}$ only in the report. The [selector check](verify_selector.py) uses small set systems with the stated collision budgets. It compares two actual trees, the explicit padded rows and a direct simulation. These systems test the proof without imposing the asymptotic SAT parameters.
+
+## Hidden addresses and pivot orders
+
+The [paper](../pivots.pdf) starts with a lamp controlled by seven switches. The three low bits form an address. With one of them on, the lamp needs both a shared bit and a private one. With one off, either the shared bit or the indicated private bit suffices. The learner never receives these roles. [Run the five-bit comparison in a browser](https://nazeeh111.github.io/research/decision-tree-learning/pivots/).
+
+```sh
+python3 -B - <<'PY'
+from addresses import learn
+from trees import predict, summary
+from verify_addresses_exact import switch
+from verify_pivot_order import pairs, code
+from pivot_order import truth, best_order, output
+
+log = {}
+lamp = learn(7, 26, switch, log)
+assert all(predict(lamp, x) == switch(x) for x in range(128))
+print(summary(lamp), log["queries"], log["root"])
+
+table = truth(5, pairs)
+size, order = best_order(5, table, 0)
+for policy in ["free", "pivot"]:
+    t = output(table, order, policy=policy)
+    assert all(predict(t, x) == pairs(x) for x in range(32))
+    print(policy, summary(t)[0], code(t))
+PY
+```
+
+The lamp run prints `(26, 5) 56 7`. The first pair is the number of leaves and depth, followed by the number of distinct membership queries and the first group mask. Mask 7 means bits zero through two. The other two lines give ten leaves and eleven. Each string records a test followed by its zero and one subtrees, using digits at leaves.
+
+* [addresses.py](addresses.py) searches by increasing total budget, trying larger table widths first. It checks small rules by their whole truth tables. False guesses are safe because both children of every test must succeed and every terminal table is verified. A group that fails on one child is counted once as a failed action. The [time proof](../pivots.pdf#page=7) counts all failed choices. The source caches every oracle word, including those used to minimize a certificate. Its polynomial query cap does not by itself imply polynomial time.
+* [pivot_order.py](pivot_order.py) uses a binary search on a rising chain in `decisive`. The generator `walk` yields the tested singleton mask, the hypothetical word just before the change, and the bit read on the real input. The other routines compare exact and approximate trees on tiny truth tables. The chosen order is fixed before any actual input bits are read. The optimizer minimizes leaves and then mistakes within the allowed number of wrong words.
+* [The independent recurrence](verify_pivot_order.py) minimizes wrong words for each leaf allowance on the original cube. It checks all error allowances on every distinct relabeling through five bits, and checks an unrestricted representative of each orbit. For the five-bit example, `python3 -B verify_pivot_order.py browser` prints all 2,057 minimizing trees as JSON. In the portfolio repository pass that output file to `node tools/check-pivots.cjs FILE` to compare every tree. The Node test also checks paths, leaves, virtual changes and input mass without the file.
+
+Reproduce the thirteen reports in independent groups.
+
+```sh
+python3 -B replay.py --only address_examples address_cover address_force address_windows
+python3 -B replay.py --only address_tables
+python3 -B replay.py --only pivot_example pivot_census pivot_walks
+python3 -B replay.py --only pivot_labels pivot_colors pivot_layouts pivot_moments pivot_bounds
+```
+
+For a shorter run use `python3 -B verify_addresses_exact.py census --bits 5 --start 0 --stop 100` and resume from 100. The 7,581 rows are numbered from zero. Endpoints are excluded at the right. Add the count fields on contiguous disjoint intervals and compare to the [last row](evidence/address_tables.jsonl). The command `python3 -B verify_pivot_order.py census --bits 5` repeats just the largest order comparison. [Window checks](verify_windows.py) treat a majority as one bit for the local tables and compute the layer estimates by integer counts at seven values of $q$. [Hierarchy checks](verify_pivot_bounds.py) separate the walk records, signed differences, uniform residues, field graphs, conditional means and logarithmic size estimates. These are finite checks.
 
 ## One board and two questions
 

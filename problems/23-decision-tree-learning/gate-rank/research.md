@@ -2,6 +2,16 @@
 
 The [combined learner](code/adaptive.py) always returns an ordinary tree with at most polynomially many leaf occurrences and the required uniform error. The unproved step for the general question is **polynomial total search time without a structural promise**. A model with polynomial query count but exponential computation still misses that requirement. The [lower bound](greedy.pdf) applies to particular output tests. It leaves other strategies available.
 
+## What a small rule reveals
+
+An address is a set of $k$ bits such that every fixing leaves at most $w$ relevant positions. These data positions can depend on the fixing. For a given small truth table on named data bits, the [activation](pivots.pdf#page=4) is the event that the surrounding bits select that whole table. If the data set is maximal under inclusion, [Lemma 4.1](pivots.pdf#page=8) shows that only address bits can affect the event. The search can try partial guesses safely because every final prediction is checked on a whole cell.
+
+For arbitrary addresses the resulting upper bound is $2^{O(w+k\log(2+w))}\operatorname{poly}(n,s)$. A [sufficient condition](pivots.pdf#page=9) removes the logarithmic loss. A separate [repair theorem](../hidden-address/address.pdf#page=2) does so when nonconstant rules agree across comparable settings. [Proposition 4.5](pivots.pdf#page=12) adapts the address pattern of the repair paper to overlapping windows of growing width. A shorter width is impossible with a logarithmic address, and low-cost nested agreement expressions have an error floor. The activation strategy costs at most $6q+6$ when the number of data positions is $2^q$.
+
+**First open step.** Can one always get $2^{O(k+w)}\operatorname{poly}(n,s)$ time? Small groups can be hard to find. The number of candidates with a short forcing assignment of size $r$ can contribute $r\log(1+w/r)$ at a step, with a separate bill for each new step. One must control the total cost on every retained path.
+
+**Beyond addresses.** A long OR already forces the exact depth and hence this particular parameter to be large. The original question permits early stopping, with the total mass of the mistakes bounded by $\epsilon$. Even choosing the best global order for raising free bits and stopping optimally fails on [these examples](pivots.pdf#page=3). Their proof counts every copy of a child and all the mass surviving to a large depth. It imposes no restriction on a learner choosing other adaptive tests.
+
 ## Switching between the two kinds of matroid tests
 
 [One switch](orientations.pdf#page=2) now suffices on the row and column example even though a common class needs at least $m^2-m$ controls on an $m$ by $m$ board. The [second construction](orientations.pdf#page=23) also separates this hypothesis from a fixed reading order at constant uniform error. Neither comparison is a hardness result for learners allowed to choose their own tests.

@@ -12,7 +12,7 @@ The first step is optional with a matching populated dependency cache. The recor
 
 [Replay.lean](Replay.lean) reads the built project modules from the import root. It loads the external imports with zero trust level and replays the safe project declarations in dependency order. It rejects duplicates, preloaded project modules, missing expected names, new project axioms and unapproved transitive axioms. Runtime helpers marked unsafe or partial are excluded. A control removes `Quot.sound` from the allowlist and requires an axiom rejection.
 
-**Recorded check.** 520 named public statements among 1,993 safe declarations from 88 modules, including the root. There were 1,257 excluded unsafe or partial compiler declarations. All 138 consumer changes and the altered axiom list were rejected. The transitive axiom set was `Classical.choice`, `propext` and `Quot.sound`. No proof placeholders, native evaluation axioms or new axioms are used.
+**Recorded check.** 555 named public statements among 2,074 safe declarations from 94 modules, including the root. There were 1,288 excluded unsafe or partial compiler declarations. All 156 consumer changes and the altered axiom list were rejected. The transitive axiom set was `Classical.choice`, `propext` and `Quot.sound`. No proof placeholders, native evaluation axioms or new axioms are used.
 
 ## Scope of the formal results
 
@@ -134,6 +134,21 @@ The [paper](../orientations.pdf) has 33 additional public statements in seven mo
 | [StateCut](Monotone/StateCut.lean) | The risk in a state with one prediction, the conditional second moment, the repeated-witness estimate given a variance budget, and the cut and final error arithmetic. |
 
 The identification of the two large minimal forms, the entropy and graph arguments, and end-to-end correctness of the search and compilation remain mathematical proofs. The Python and C++17 programs have separate executable checks.
+
+## Hidden addresses and pivot orders
+
+The [paper](../pivots.pdf) adds 35 public statements across six modules. The consumer checks include eighteen changed conclusions for these modules.
+
+| File | What is proved |
+| --- | --- |
+| [RuleSupport](Monotone/RuleSupport.lean) | A matched rule uses a subset of the surviving positions. Under maximality its activation depends only on the hidden controls. |
+| [RuleCount](Monotone/RuleCount.lean) | Two exterior corners certify a key by monotonicity. Named supports are unique, disjoint events give the stated weighted count, and a branching recurrence bounds histories. A group charge pays for every copy. |
+| [PivotWalk](Monotone/PivotWalk.lean) | Counting changes, departures and returns under the specified hypotheses, and the bound on remaining band positions. |
+| [ColourEdge](Monotone/ColourEdge.lean) | Recovering a replacement from the two signed residues and counting distinct color links. |
+| [RoleCounts](Monotone/RoleCounts.lean) | Early and late probe bounds, summing disjoint costs, overlap across intervals, distribution of middle words, and two numerical margins. |
+| [MajorityMoment](Monotone/MajorityMoment.lean) | The expansion of the second moment under the required moment assumptions, the two contraction estimates and the last error conversion. |
+
+The formal results do not implement the activation learner. The key search and universal families, probability estimates, growing hierarchy, window comparison and the complete end-to-end learning and lower bound theorems are written proofs. The [experiments](../code/README.md#hidden-addresses-and-pivot-orders) test the executable code separately.
 
 ## Explicit assumptions at the interfaces
 
