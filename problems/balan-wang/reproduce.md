@@ -1,6 +1,6 @@
 # Reproduction guide
 
-Run commands from the directory containing this file. Use a checkout with the complete certificate tree. Only the searches and simulations require NumPy and SciPy. The integer and interval verifiers use Python 3.11 or later and the standard library, with an optional C++17 accelerator. The compressed Paley replay at 37 uses C++17. There is no external optimization service or model to call.
+Run commands from the directory containing this file. Use a checkout with the complete certificate tree. The searches, regeneration of numerical inputs and simulations require NumPy and SciPy. The integer and interval verifiers use Python 3.11 or later and the standard library, with an optional C++17 accelerator. The compressed Paley replay at 37 uses C++17. There is no external optimization service or model to call.
 
 ## Start with a small replay
 
@@ -11,6 +11,19 @@ python3 -B -O four/verify.py
 ```
 
 The first command tests examples from each family, including the two implementations on all 35 bases in dimension four. The second checks the two limiting rates with outward rounding and rational inequalities over the full parameter ranges. The third verifies the global seven-measurement optimum by regenerating the normalized signs and checking each polynomial root and comparison. Expect the unique winning orbit to be class 6.
+
+## Choose or check one replacement
+
+```sh
+python3 -B -O completion/verify.py completion/certificates/random4.json.gz
+python3 -B -O completion/audit.py completion/certificates/random4.json.gz
+python3 -B -O completion/finite.py
+python3 -B -O completion/check_aim.py completion/aimed.json
+python3 -B -O replay.py completion
+python3 -B -O replay.py completion-large
+```
+
+Only the last two commands here need NumPy and SciPy. The first four test the proof readers, a bound on mean error and a pointing tolerance. The standard suite regenerates the eleven smaller inputs, checks the optima and the interval arguments, compares the tables with LaTeX and independently repeats the 40 simulation comparisons. The larger suite regenerates the four inputs in dimension six and reads all 57,183 terminal cases in two ways. See the [sensor guide](completion/) to optimize new rows, resume a search or change the pointing requirements.
 
 ## Recover a measurement space and check its score
 
@@ -74,6 +87,8 @@ The second command rechecks every stored orbit mask and rebuilds the integer scr
 | `replay.py independent` | All direction records, including those underlying the equal elliptic grids, using a separate column-side integer calculation. This can take hours. |
 | `replay.py amplification` | Checks all seven worst-case least-squares intervals and their input directions with C++17 acceleration. The single-record `--direct` alternative in [the decoder guide](decoder/) needs only the standard library. |
 | `replay.py paley` | Compiles the two integer checkers, verifies the orbit data and replays the screen and final characteristic polynomial tests at 29 and 37 with 128 candidates for refinement. |
+| `replay.py completion` | Eleven designs, the seven-sensor example, robustness and the simulation tables. |
+| `replay.py completion-large` | The four six-dimensional designs and their compressed proofs. |
 | `replay.py tests` | Regression suites for designs, decoders, weights, projections, symmetry, rounded inputs, exact bounds and resumable searches. Numerical and compiler tests are skipped if the corresponding dependencies are absent. |
 | `replay.py lean` | Checks the [Lean input hashes](lean/replay.json), builds the pinned package and compares the printed axiom lists with the record. See [Lean instructions](lean/) for initial cache setup. |
 

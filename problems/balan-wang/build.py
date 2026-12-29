@@ -22,6 +22,10 @@ EPOCH=1797724800
 LEAN=['lean/*.lean','lean/README.md','lean/lean-toolchain','lean/lakefile.toml',
       'lean/lake-manifest.json','lean/replay.json']
 AUXILIARY={
+    'completion': ['completion/*.py','completion/*.lean','completion/*.csv','completion/README.md',
+                   'completion/certificates/*.json.gz','completion/large/*.json.gz','completion/aimed.json',
+                   'four/exact.py','certificates/frames/m4.json',
+                   'certificates/frames/m5-refined.json','certificates/frames/m6.json','requirements.txt',*LEAN],
     'unsigned': ['unsigned/*.py','unsigned/*.lean','unsigned/*.json','unsigned/*.csv',
                  'unsigned/README.md','unsigned/flags/*.json','unsigned/tables/*.json',
                  'unsigned/lifts/*.json','four/patterns.py','four/exact.py',

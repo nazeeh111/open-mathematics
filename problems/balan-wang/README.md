@@ -8,12 +8,13 @@ Each sensor reports a magnitude. In dimension $m$, the fewest real sensors that 
 
 - The [unrestricted bound](gain.pdf) gives $\omega(A)\le C m^{-2-1/110}$ for every real design with row lengths at most one. A sharper version uses a logarithmic factor. Both are polynomial bounds.
 - [Figure 1](gain.pdf#page=2) shows why the weakest square block controls phase retrieval. [Figure 4](gain.pdf#page=21) shows how the other singular values of a block can tell a different story. The [plot data](gain/spectra.csv) cover all 35 choices of four rows from the seven-sensor example.
+- [Choosing one sensor](completion.pdf) gives two equivalent geometric forms of the unrestricted question. With six sensors fixed, we can prove that a particular seventh sensor gives the best possible separation. We also prove an improvement in mean squared error for a specified range of noise.
 - [Unsigned minors and stability](unsigned.pdf) gives an equivalent test for a counterexample using only positive numbers. For seven sensors in dimension four, it also proves that the best separation and the smallest average error can favor different designs.
 - The [symmetry bound](symmetry.pdf) covers arrays with many ways to permute their sensor lines by an invertible map. For seven values of $m$, [explicit arrays](symmetry/) outperform every competitor with more such permutations than sensors.
 - The [Paley result](lines.pdf) identifies precisely when this highly symmetric construction loses information after one deletion. In an example with 126 sensors in 63 dimensions, the sensors split into two halves each missing six signal directions. Even ten additional sensors cannot guarantee recovery for that array.
 - The [design method](orbits.pdf) certifies how much a chosen set of directions can improve under one shared coordinate change and individual row normalization. A better worst-case guarantee can coexist with worse average reconstruction in noise.
 
-[Recover a design from rounded volumes](unsigned/) · [Use the seven arrays](symmetry/) · [Try the optimizer](orbits/) · [Check the Paley examples](lines/) · [Reproduce the calculations](reproduce.md) · [Proof coverage](verification.md)
+[Replace a sensor](completion/) · [Recover a design from rounded volumes](unsigned/) · [Use the seven arrays](symmetry/) · [Try the optimizer](orbits/) · [Check the Paley examples](lines/) · [Reproduce the calculations](reproduce.md) · [Proof coverage](verification.md)
 
 ## The exact question
 
@@ -36,6 +37,22 @@ $$
 The lower examples exist in every dimension and can be chosen exactly tight. They decay exponentially. A disproof would need a subexponential family along an unbounded sequence of dimensions. The [status and research record](status.md) gives the remaining determinant inequality, the source checks and the distinction from probabilistic results.
 
 For signals $x,y$ use the smaller of $\|x-y\|_2$ and $\|x+y\|_2$ as their distance, since an overall sign cannot be observed. The smallest ratio of output distance to this signal distance, over pairs distinct up to sign, is exactly $\omega(A)$ at the critical count. Smaller scores mean greater worst-case sensitivity. These statements are for the amplitude $|Ax|$, with the bound on the longest row fixed.
+
+## Can one replacement help?
+
+Suppose each sensor measures the magnitude of the projection onto its direction. Six directions in four dimensions are fixed. We can choose the seventh. Any set of four that omits this sensor puts a ceiling on what a replacement can achieve.
+
+| Choice of seventh sensor | Separation on new blocks | Separation on all blocks | Small-noise error coefficient |
+| --- | ---: | ---: | ---: |
+| Original | 0.01678 | 0.01678 | 0.70748 |
+| Best on new blocks | 0.11288 | 0.05872 | 1.12408 |
+| Joint choice | 0.05872 | 0.05872 | 0.64998 |
+
+A larger separation protects against worst-case errors. A smaller coefficient improves average error at small noise. [Figure 1](completion.pdf#page=2) shows why the two replacements tie on the full score. The joint choice minimizes the coefficient among all directions that attain the ceiling.
+
+For the rounded joint choice the reduction in the leading coefficient is **8.13%** relative to the original. For a uniform unit signal in four dimensions with independent Gaussian amplitude errors of standard deviation $\sigma/2$, clipping at zero and global least squares, the reduction in expected squared error exceeds $0.015\sigma^2$ whenever $0<\sigma\le0.005$. The [pointing calculation](completion.pdf#page=16) asks a different question. It gives the largest allowed error in aiming the new sensor while preserving the optimal separation and keeping the leading error coefficient at most $2/3$. No hardware was tested.
+
+The [directions, code and certificates](completion/) cover fifteen replacement problems in dimensions three through six. Each proof checks every potential direction by grouping cases according to determinant signs. The six fixed directions above come from a rounded Gaussian sample. The [seven-row global design](seven.pdf) also allows those six to move.
 
 ## Can local tests settle the question?
 
@@ -88,6 +105,7 @@ Here the extra energy constraint requires each unit signal to produce at least 9
 
 | Preprint | Result | Files |
 | --- | --- | --- |
+| [Choosing one sensor for stable real phase retrieval](completion.pdf) | Geometry of the unrestricted question, optimal replacement, pointing tolerance and a positive-noise comparison. | [LaTeX](completion.tex) · [Archive](completion-arxiv.tar.gz) · [Software](completion/) |
 | [A power improvement in deterministic instability at the real phase retrieval threshold](gain.pdf) | Up to powers of the logarithm, the exponents are $2+1/109$ for Euclidean errors and $5/2+1/210$ for separate error limits. The proof also controls every singular value and gives a summability test for exponential decay. | [LaTeX](gain.tex) · [Archive](gain-arxiv.tar.gz) · [Checks](gain/) |
 | [Unsigned minors and stability in real phase retrieval](unsigned.pdf) | Recovery from rounded volume data. Equivalent criteria in growing dimension. Exact seven-row determinant ratios, sensitivity of the optimum and a finite-noise comparison. | [LaTeX](unsigned.tex) · [Archive](unsigned-arxiv.tar.gz) · [Programs and data](unsigned/) |
 | [Stability limits for symmetric real phase retrieval](symmetry.pdf) | Classification of arrays with more projective symmetries than sensors, bounds from equally spaced rows, limits under low-rank changes, and finite comparisons for worst cases and average error. | [LaTeX](symmetry.tex) · [Archive](symmetry-arxiv.tar.gz) · [Arrays and checks](symmetry/) |

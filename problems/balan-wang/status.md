@@ -1,6 +1,6 @@
 # Research record and unresolved question
 
-Checked 28 December 2026. The new manuscripts are unrefereed. The full deterministic question remains open in this investigation.
+Checked 29 December 2026. The new manuscripts are unrefereed. The full deterministic question remains open in this investigation.
 
 ## Matching the statement
 
@@ -29,6 +29,8 @@ On 28 December the scan covered 31 remote tips, including [main at 1a69675](http
 Another scan on 28 December matched 31 remote tips at [main acd1e45](https://github.com/nazeeh111/open-mathematics/tree/acd1e45a0c840ae7822531179b0d574ed65bc664). It covered 9,144 distinct text and source files totaling 263,013,727 bytes. The hits outside these studies and indices concerned other problems. The public issue still had zero comments, PR 10117 still listed the statement as open, and both problem trackers retained open status.
 
 A follow-up scan covered 31 branches at [main b712406](https://github.com/nazeeh111/open-mathematics/tree/b7124060b3b7b33c879497bd221ad4e5ad1692ff), with 9,155 distinct text and source files totaling 263,229,488 bytes. The next remote listing changed only main. Its [new revision](https://github.com/nazeeh111/open-mathematics/tree/586983dcfa40a33a4c1d86a42e5ffe51f54a2dc7) updated the separate real GTZ problem. The new text was checked as well.
+
+On 29 December the search covered 31 branch tips including [main at 794d3c5](https://github.com/nazeeh111/open-mathematics/tree/794d3c5b6214d8c358b26d7ef138b3e9e3e98c97). The scan checked 9,292 distinct text and source files totaling 265,459,556 bytes. A further change to [14de9be](https://github.com/nazeeh111/open-mathematics/commit/14de9be14c8ab9cdcc56a77c3f535e3d63acca32) concerned pallet loading and index entries. The issue remained open with no comments. Its draft still admitted the main assertion. The [OpenTorus example](https://github.com/maximilianbehr/OpenTorus/blob/main/examples/balan-wang-stability/README.md) describes a finite search.
 
 No proof meeting the unrestricted statement was located in these checks. A search cannot exclude unpublished work or other formulations missed by indexing.
 
@@ -65,6 +67,24 @@ $$
 $$
 
 Rescale $Q$ to maximum row length one. Thus the full claim is **equivalent** to the existence of a constant $c>0$ with $\log\kappa(A)\ge cm$ for every such array and all sufficiently large $m$. Conversely a family with $\log\kappa=o(m)$ along any unbounded subsequence would disprove it. The [balancing estimate](designs.pdf) shows the same yes-or-no question can be restricted to unit norm tight frames. Its potential loss in the exponential base prevents inferring an optimal rate from the reduction.
+
+### One sensor and a geometric equivalent
+
+Remove one of the $2m-1$ rows. Let $b$ be the weakest square block score of the remaining array and $F$ the best full score after adding a unit row. For each possible direction, measure its distance from the nearest hyperplane spanned by $m-1$ remaining rows. Let $p$ be the largest such distance. For full spark, [Section 2 of the completion paper](completion.pdf#page=3) proves
+
+$$
+F^2\le b p\le \sqrt2 F.
+$$
+
+This gives an equivalent question. Can a well-conditioned old array leave a large region on the sphere clear of all its spanned hyperplanes? A disproof would need $-\log(bp)=o(m)$ along an unbounded sequence. A large empty region alone is possible for rows very close to one hyperplane.
+
+There is also a statement just about distances. Arrange $2k$ affine hyperplanes in $\mathbb R^k$ so that any $k$ have a unique intersection, all those vertices are in the unit ball and no $k+1$ planes meet. Write $H_k^*$ for the supremum of the smallest distance from any vertex to a plane missing it. Then
+
+$$
+\Omega_{k+1}^2\le H_k^*\le 2\sqrt{2(k+1)}\,\Omega_{k+1}.
+$$
+
+An exponential upper bound for these distances is equivalent to the unrestricted conjecture. The finite replacement certificates take the old rows as input. They provide no bound sharp enough to settle the growth problem as both the dimension and the number of old rows change.
 
 ### A positive-table formulation with an error tolerance
 
