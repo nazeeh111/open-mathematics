@@ -55,6 +55,21 @@ The [closing program](lean/ReplayJoined.lean) reconstructed all 63 groups of dep
 
 Together the 44 results depend on 6,114 declarations, counting the results themselves. The [supplementary check](library-check/README.md) replayed the 2,800 starting library declarations in an empty kernel environment. Both checks use Lean's own kernel.
 
+### Rebuilding the proof from the paper archive
+
+On 29 December 2026 we compiled the 219 modules again from the files under `anc/lean` in the preprint archive. Its Lean inputs match those in the [GitHub source archive](paper-source.tar.gz) at [the proof commit](https://github.com/nazeeh111/open-mathematics/commit/d150dd7efb68b5d8b2eb1a67526c9d5e21905bc2). The project import directory started empty. After an interruption during module 82, we rechecked the inputs, imports and outputs of the first 81 modules and compiled module 82 again. No object files were copied from the earlier verification.
+
+We checked all 385 project imports against the dependencies recorded by Lean. All 219 compiled files matched the inputs to the kernel replay byte for byte. The [SHA-256 list](rebuild/objects.sha256) records one digest for each compiled file. The compiler was Lean 4.19.0, commit `6caaee842e94`, for `arm64-apple-darwin23.6.0`.
+
+For an optional comparison, run the verifier above. From this problem directory, set `build` to the directory printed after `Clean build` and run
+
+```sh
+manifest="$PWD/rebuild/objects.sha256"
+(cd "$build" && shasum -a 256 -c "$manifest")
+```
+
+A matching build prints 219 lines ending in `OK`. Compiled files can differ on another platform. The kernel replay checks the mathematics independently of this comparison.
+
 ### Standard group notation
 
 The [mathlib theorem](mathlib/MathlibCheck.lean) states existence, finiteness, the universal property and divisibility of the order of every generated target. Its [verification](mathlib/README.md) matched 3,271 dependencies to the project proof, checked 21 new declarations and replayed 6,750 library declarations from an empty environment. The [input hashes](mathlib/sources.sha256) include the same list of 44 results.
