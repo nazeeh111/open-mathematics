@@ -2,6 +2,16 @@
 
 The [combined learner](code/adaptive.py) always returns an ordinary tree with at most polynomially many leaf occurrences and the required uniform error. The unproved step for the general question is **polynomial total search time without a structural promise**. A model with polynomial query count but exponential computation still misses that requirement. The [lower bound](greedy.pdf) applies to particular output tests. It leaves other strategies available.
 
+## Which disagreements identify controls?
+
+[Comparing small rules](markers.pdf) uses two different kinds of evidence. A full truth table on a small set $P$ can be forced by fixing some other bits. Delete redundant pins one at a time. If $P$ is made entirely of data, each surviving data pin must belong to some selected support containing all of $P$. Otherwise membership in the table event would ignore it. And every control word consistent with the remaining control pins has to select a support containing $P$.
+
+Call the union of those supports $S(P)$. For two data markers of size greater than $a$, if $|S(P)\cap S(Q)|\le a$ then no address can serve both. Their keys have opposite pins on a true control and at most $a$ opposite data pins. Take all conflicts if there are at most $a+1$ and any $a+1$ otherwise. If either marker already contains a control, using both markers in the list takes care of that case.
+
+The [local condition](markers.pdf#page=4) limits nearby markers by their **total number of positions**. The algorithm chooses a pair with weight proportional to the product of their sizes. Once disjoint markers cover more than $2w$ positions, at least half the pair weight gives lists containing a control. The search tries groups from sorted prefixes. For groups of size $j$ there are at most $(2\mathrm e L_0)^j$ child calls, where $L_0=2(5a+3)$. This bound includes children of guesses that fail. At a successful test every answer gets a new tree. These separate counts matter even on an address of mass $2^{-18}$ in the [examples](code/evidence/marker_examples.jsonl).
+
+**Where the proof stops.** With no overlap bound the number of opposite data pins can grow. The bound on time then has a logarithmic factor per control in the exponent. Choosing a single top score loses the guarantee even at width one for the ordered variant. Requiring comparable live address words to agree is also restrictive. [Theorem 1.3](markers.pdf#page=3) gives the worst approximation cost on a logarithmic scale. Its examples use overlapping pairs selected from one shared pool. They are learned by recognizing a full rule. The lower bounds concern the specified methods and leave unrestricted proper learning open.
+
 ## What a small rule reveals
 
 An address is a set of $k$ bits such that every fixing leaves at most $w$ relevant positions. These data positions can depend on the fixing. For a given small truth table on named data bits, the [activation](pivots.pdf#page=4) is the event that the surrounding bits select that whole table. If the data set is maximal under inclusion, [Lemma 4.1](pivots.pdf#page=8) shows that only address bits can affect the event. The search can try partial guesses safely because every final prediction is checked on a whole cell.

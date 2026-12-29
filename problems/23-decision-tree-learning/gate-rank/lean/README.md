@@ -12,7 +12,7 @@ The first step is optional with a matching populated dependency cache. The recor
 
 [Replay.lean](Replay.lean) reads the built project modules from the import root. It loads the external imports with zero trust level and replays the safe project declarations in dependency order. It rejects duplicates, preloaded project modules, missing expected names, new project axioms and unapproved transitive axioms. Runtime helpers marked unsafe or partial are excluded. A control removes `Quot.sound` from the allowlist and requires an axiom rejection.
 
-**Recorded check.** 555 named public statements among 2,074 safe declarations from 94 modules, including the root. There were 1,288 excluded unsafe or partial compiler declarations. All 156 consumer changes and the altered axiom list were rejected. The transitive axiom set was `Classical.choice`, `propext` and `Quot.sound`. No proof placeholders, native evaluation axioms or new axioms are used.
+**Recorded check.** 573 named public statements among 2,106 safe declarations from 99 modules, including the root. There were 1,302 excluded unsafe or partial compiler declarations. All 165 consumer changes and the altered axiom list were rejected. The transitive axiom set was `Classical.choice`, `propext` and `Quot.sound`. No proof placeholders, native evaluation axioms or new axioms are used.
 
 ## Scope of the formal results
 
@@ -149,6 +149,16 @@ The [paper](../pivots.pdf) adds 35 public statements across six modules. The con
 | [MajorityMoment](Monotone/MajorityMoment.lean) | The expansion of the second moment under the required moment assumptions, the two contraction estimates and the last error conversion. |
 
 The formal results do not implement the activation learner. The key search and universal families, probability estimates, growing hierarchy, window comparison and the complete end-to-end learning and lower bound theorems are written proofs. The [experiments](../code/README.md#hidden-addresses-and-pivot-orders) test the executable code separately.
+
+## Comparing small rules
+
+The [paper](../markers.pdf) has three results. The following are proofs of component statements in Lean 4.19.0.
+
+* [MarkerKey](Monotone/MarkerKey.lean) checks how a minimal set of pins forcing a named table restricts the possible data and control positions. Two pure markers with incompatible support requirements must have opposite pins on a control. [MarkerSpread](Monotone/MarkerSpread.lean) derives the conflict result from the support assumptions and reduces the neighborhood of a larger marker to sets of size $a+1$.
+* [MarkerVote](Monotone/MarkerVote.lean) sums the pair weights and proves a sorted prefix has the required density of controls by discrete summation by parts. It uses natural weights after a common rescaling. The existing [counting lemmas](Monotone/RuleCount.lean) also cover branch histories and copying when their charge hypotheses hold.
+* [GridTerms](Monotone/GridTerms.lean) double counts subsets of agreement rows, proves the single-winner estimate from the factorial count, and checks the numerical early-leaf implication. It assumes the mass bounds in the last step. [Overlap](Monotone/Overlap.lean) bounds how much weight can be charged to one input and proves the weighted Cauchy inequality and its error consequence on finite rational arrays.
+
+The five modules add 18 named checks and nine altered-consumer controls. The main search and its complete runtime, polynomial interpolation, local exploration, substitution of probability laws and asymptotic parameter choices remain paper proofs. An erroneous change to the conclusion of a consumer in [Acceptance.lean](Acceptance.lean) must fail at its own proof. The harness also checks axiom dependencies and kernel replay as above.
 
 ## Explicit assumptions at the interfaces
 

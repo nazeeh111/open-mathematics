@@ -12,6 +12,7 @@ Use Python 3.10 or later. The learners use only the standard library. Run comman
 
 | Call | Use |
 | --- | --- |
+| `markers.learn(n, size, ask)` | Exact [search by comparing small rules](#comparing-small-rules). Efficient for bounded overlap with logarithmic control length plus group size. |
 | `addresses.learn(n, size, ask)` | Exact [activation search](#hidden-addresses-and-pivot-orders). Time depends on the cost of finding the rules. |
 | `prime_components.learn(n, size, epsilon, ask)` | Exact adaptive [group learner](#learning-from-groups-of-bits). |
 | `frequent.learn(n, size, epsilon, ask)` | Fixed queries, uniform approximation. For this routine use a positive dimension and [check the sample size](#learning-from-groups-of-bits) first. |
@@ -123,6 +124,38 @@ python3 -B replay.py --only incidence incidence_large incidence_stress selector
 ```
 
 To split the five-bit census into independent ranges, run `python3 -B verify_fractional.py --dimension 5 --start 0 --stop 100` and continue with `--start 100` through the exclusive stop 7581. [verify_incidence.py](verify_incidence.py) and [verify_partial_gates.py](verify_partial_gates.py) use the same zero-based indices. Counts add over disjoint ranges and extrema take maxima. The default partial-composition census ends at four bits. The [frequency check](verify_frequency.py) works with exact ratios, rounding outwards to intervals in units of $10^{-8}$ only in the report. The [selector check](verify_selector.py) uses small set systems with the stated collision budgets. It compares two actual trees, the explicit padded rows and a direct simulation. These systems test the proof without imposing the asymptotic SAT parameters.
+
+## Comparing small rules
+
+[Paper](../markers.pdf) · [Interactive six-switch tree](https://nazeeh111.github.io/research/decision-tree-learning/markers/) · [Implementation](markers.py)
+
+The low three positions are data $x,y,z$. The other three are controls $A,B,C$. The learner gets none of these names. It gets the number of bits, an upper bound on the exact leaf count and a function accepting one integer word. Read the three controls and then at most one data bit to see why the example admits a tree with eleven leaves.
+
+```python
+from markers import learn
+from trees import predict
+from verify_markers import lamp
+
+log = {}
+tree = learn(6, 11, lamp, log, ordered=True)
+assert tree.bit == 8                  # mask of A
+assert log["queries"] == 40
+assert log["leaves"] == 13 and log["depth"] == 4
+assert all(predict(tree, x) == lamp(x) for x in range(64))
+```
+
+For an arbitrary increasing target of the stated size, omit all options to get an exact tree. The time guarantee needs the additional structure of the paper. No value of $\epsilon$ is needed. Supply `bounds=(k,w,a)` to try only one budget. That call can return `None` off promise. Here $k$ is the number of controls allowed, $w$ bounds a data group and $a$ bounds intersections between distinct groups. The [more general sufficient condition](../markers.pdf#page=4) also works. For `ordered=True` at $w=1,a=0$ the search uses the first three relevant names when available on a node satisfying the current budget. A wrong guess may leave too little budget to guarantee the order. Every selected position still has a changing edge.
+
+To compare the actual trees with the browser version, run `python3 -B marker_demo.py` and pass the resulting JSON file to `node tools/check-markers.cjs` in the portfolio repository. This tests 36 orders and all 2,304 paths. The browser recomputes the successful trial. It does not need a live oracle.
+
+```sh
+python3 -B replay.py --only marker_census marker_budgets marker_pins marker_examples marker_votes
+python3 -B replay.py --only marker_layers marker_pairs marker_graphs marker_moments marker_target
+python3 -B verify_markers.py census --bits 5 --start 0 --stop 250
+python3 -B verify_marker_targets.py layers --first 2 --stop 33
+```
+
+Ranges are half open. Continue the five-bit census at 250 through the exclusive endpoint 7581. Continue the control-weight check at 33 through 65. Separate ranges give additive counts. The first program tests ordinary trees, local pin checks, false guesses and adversarial conflicts. The second checks the [target constructions](marker_targets.py) including arithmetic on layers, graph terms and inverse weights. Its data argument is a callable on zero-based data names. This permits testing chosen inputs on very large implicit pools without allocating the whole cube.
 
 ## Hidden addresses and pivot orders
 

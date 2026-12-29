@@ -8,6 +8,16 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 RUNS = {
+    'marker_census': 'verify_markers.py census',
+    'marker_budgets': 'verify_markers.py budgets',
+    'marker_pins': 'verify_markers.py pins',
+    'marker_examples': 'verify_markers.py examples',
+    'marker_votes': 'verify_markers.py votes',
+    'marker_layers': 'verify_marker_targets.py layers',
+    'marker_pairs': 'verify_marker_targets.py pairs',
+    'marker_graphs': 'verify_marker_targets.py graphs',
+    'marker_moments': 'verify_marker_targets.py moments',
+    'marker_target': 'verify_marker_targets.py target',
     'address_windows': 'verify_windows.py',
     'address_tables': 'verify_addresses_exact.py census',
     'address_force': 'verify_addresses_exact.py rules',

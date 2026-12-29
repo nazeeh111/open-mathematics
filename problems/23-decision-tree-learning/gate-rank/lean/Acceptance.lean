@@ -1056,6 +1056,80 @@ theorem errorFloor {rho v acc err : ℚ} (positive : 0 ≤ rho)
     (gain : 1-2*err ≤ acc) : (1-rho)/2 ≤ err :=
   Amplify.error positive mom corr gain
 
+section
+open Rule Marker
+
+theorem forcingControl [DecidableEq I]
+    {C P Q K L U V T : Finset I} {a : ℕ} {x y : Word I}
+    (f g h : Word I → Prop) (S : Word I → Finset I)
+    (offP : Disjoint C P) (offQ : Disjoint C Q)
+    (activeP : ∀ i ∈ P, Rule.Live g i) (activeQ : ∀ i ∈ Q, Rule.Live h i)
+    (rule : ∀ z u v, Agree C u z → Agree C v z → Agree (S z) u v → (f u ↔ f v))
+    (stable : ∀ z u, Agree C u z → S u = S z)
+    (fp : Marker.Forces f g P K x) (fq : Marker.Forces f h Q L y)
+    (mp : ∀ i ∈ K, ¬ Marker.Forces f g P (K.erase i) x)
+    (mq : ∀ i ∈ L, ¬ Marker.Forces f h Q (L.erase i) y)
+    (left : ∀ z, P ⊆ S z → S z ⊆ U)
+    (right : ∀ z, Q ⊆ S z → S z ⊆ V)
+    (big : a < P.card) (far : (U ∩ V).card ≤ a)
+    (retained : T ⊆ Marker.Conflict K L x y)
+    (amount : T.card = min (a+1) (Marker.Conflict K L x y).card) :
+    ∃ i ∈ T, i ∈ C :=
+  Marker.hit offP offQ activeP activeQ rule stable fp fq mp mq left right big far
+    retained amount
+
+theorem boundedPartners [DecidableEq I] (cloud : Finset I → Finset I)
+    {P P0 Q V : Finset I} {a : ℕ} (anti : Antitone cloud)
+    (pick : P0 ⊆ P) (enough : a+1 ≤ Q.card)
+    (near : a < (cloud P ∩ cloud Q).card)
+    (allSmall : ∀ R ⊆ Q, R.card = a+1 → a < (cloud P0 ∩ cloud R).card → R ⊆ V) :
+    Q ⊆ V :=
+  Marker.nearby cloud anti pick enough near allSmall
+end
+
+theorem pairVotes (P : Finset I) (w : I → ℕ)
+    (miss received : I → I → ℕ) (D L : ℕ)
+    (half : ∀ i ∈ P, 2 * ∑ j ∈ P, miss i j ≤ ∑ j ∈ P, w j)
+    (bill : ∀ i ∈ P, ∀ j ∈ P, D * w j ≤ D * miss i j + L * received i j) :
+    D * (∑ i ∈ P, w i)^2 ≤ (2*L) * ∑ i ∈ P, w i * ∑ j ∈ P, received i j :=
+  Marker.voting P w miss received D L half bill
+
+theorem prefixCount (w hit : ℕ → ℕ) (n L : ℕ)
+    (positive : 0 < w 0) (has : 0 < n)
+    (order : ∀ i < n, w (i+1) ≤ w i)
+    (enough : (∑ i ∈ range n, w i) ≤ L * ∑ i ∈ range n, hit i * w i) :
+    ∃ k ≤ n, 0 < k ∧ k ≤ L * ∑ i ∈ range k, hit i :=
+  Marker.dense_prefix w hit n L positive has order enough
+
+theorem graphAgreements [DecidableEq I] (R : Finset I) (F : Finset J)
+    (agree : J → Finset I) (onlyRows : ∀ p ∈ F, agree p ⊆ R) :
+    (∑ p ∈ F, 2^(agree p).card) =
+      ∑ T ∈ R.powerset, (F.filter (fun p => T ⊆ agree p)).card :=
+  GridTerms.tally R F agree onlyRows
+
+theorem singleSignal (words : Finset I) (g : I → ℕ) :
+    (∑ x ∈ words, g x) ≤ (words.filter (fun x => g x = 1)).card +
+      ∑ x ∈ words, g x * (g x - 1) :=
+  GridTerms.one_winner words g
+
+theorem survivingNodes {early err active N H : ℕ} (big : 0 < N)
+    (wrong : early ≤ 256*err) (accurate : 512*err ≤ N)
+    (mass : H*N ≤ H*early + N*active) :
+    H ≤ 2 * active :=
+  GridTerms.early big wrong accurate mass
+
+theorem chargeOnce (s : Finset I) (c W : I → ℚ)
+    (mass : ∀ i ∈ s, 0 ≤ c i) (dom : ∀ i ∈ s, (∑ j ∈ s, c j) ≤ W i) :
+    (∑ i ∈ s, c i / W i) ≤ 1 :=
+  Overlap.once s c W mass dom
+
+theorem weightedFloor (words : Finset I) (m w : I → ℚ) (prob err : ℚ)
+    (mass : ∀ i ∈ words, 0 ≤ m i) (pos : ∀ i ∈ words, 0 < w i)
+    (live : 0 < ∑ i ∈ words, m i * w i) (nonneg : 0 ≤ prob)
+    (chance : prob * (∑ i ∈ words, m i / w i) ≤ err) :
+    prob * (∑ i ∈ words, m i)^2 ≤ err * ∑ i ∈ words, m i * w i :=
+  Overlap.error words m w prob err mass pos live nonneg chance
+
 end Acceptance
 
 #print axioms CubeTree.Grid.missing
@@ -1269,3 +1343,22 @@ end Acceptance
 #print axioms CubeTree.Amplify.amplify
 #print axioms CubeTree.Amplify.contract
 #print axioms CubeTree.Amplify.error
+
+#print axioms CubeTree.Marker.permits
+#print axioms CubeTree.Marker.local_key
+#print axioms CubeTree.Marker.opposing
+#print axioms CubeTree.Marker.keep
+#print axioms CubeTree.Marker.reverse
+#print axioms CubeTree.Marker.nearby
+#print axioms CubeTree.Marker.apart
+#print axioms CubeTree.Marker.hit
+#print axioms CubeTree.Marker.voting
+#print axioms CubeTree.Marker.deficit
+#print axioms CubeTree.Marker.dense_prefix
+#print axioms CubeTree.GridTerms.tally
+#print axioms CubeTree.GridTerms.one_winner
+#print axioms CubeTree.GridTerms.strict_score
+#print axioms CubeTree.GridTerms.early
+#print axioms CubeTree.Overlap.once
+#print axioms CubeTree.Overlap.inverse
+#print axioms CubeTree.Overlap.error

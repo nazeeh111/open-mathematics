@@ -12,6 +12,15 @@ from tempfile import NamedTemporaryFile
 BASE = Path(__file__).resolve().parent
 FLAGS = ['lean', '-j1', '-DwarningAsError=true']
 CHANGES = {
+    'forcingControl': ('i ∈ T, i ∈ C', 'i ∈ T, i ∉ C'),
+    'boundedPartners': ('    Q ⊆ V :=', '    ¬ Q ⊆ V :='),
+    'pairVotes': ('≤ (2*L) *', '< (2*L) *'),
+    'prefixCount': ('k ≤ L *', 'k < L *'),
+    'graphAgreements': ('2^(agree p).card', '3^(agree p).card'),
+    'singleSignal': ('g x = 1', 'g x = 2'),
+    'survivingNodes': ('H ≤ 2 * active', 'H < 2 * active'),
+    'chargeOnce': ('i / W i) ≤ 1', 'i / W i) < 1'),
+    'weightedFloor': ('m i)^2 ≤ err', 'm i)^2 < err'),
     'ruleControls': ('i ∈ U :=', 'i ∉ U :='),
     'ruleCorners': (': Rule.Matches f g D x :=', ': ¬ Rule.Matches f g D x :='),
     'ruleDraws': ('R.card*price ≤', 'R.card*price <'),
