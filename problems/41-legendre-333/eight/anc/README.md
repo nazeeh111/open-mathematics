@@ -167,6 +167,7 @@ are still unknown.
 python3 -B weak.py
 python3 -B sparse.py
 python3 -B recover.py
+python3 -B digits.py
 python3 -B hybrids.py
 ```
 
@@ -186,6 +187,13 @@ python3 -B hybrids.py
   permitted ambiguity is translation, reversal and exchange of the
   two sign words. All 42 controls are synthetic placements. They do
   not assert the existence of any pair.
+* `digits.py` uses just the primitive power at order 333 reduced modulo
+  three. Its input is a six by thirty-six matrix in the same basis as
+  `recover.py`. Its output includes the column unit needed to return
+  to the original coordinates. The 417 synthetic tests cover every
+  placement within the repeated column of each type. In 414 tests
+  only one placement survives. The other three each return three
+  placements, differing by the location of a constant triple.
 * `hybrids.py` checks the unsigned column patterns and all choices of
   signs at the eight sites. It checks reflections of the rows modulo
   three, all decimations of the column correlations and the possible
