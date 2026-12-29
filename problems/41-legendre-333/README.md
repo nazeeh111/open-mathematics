@@ -33,6 +33,32 @@ For a quick way to check proposed signs, see [Verify a proposed solution](#verif
 The [audit](#audit-of-prior-exclusions) explains which earlier claims were checked.
 The rest of this page gives the hypotheses for each result and links to the proofs.
 
+## Four cycles of sign columns
+
+[Illustrated paper (PDF)](orbits/paper.pdf) · [LaTeX](orbits/paper.tex) ·
+[Source bundle](orbits/arxiv.tar.gz) · [Reproduce the tests](orbits/anc/README.md)
+
+Arrange each word as nine rows and 37 columns using the two
+remainders of its index. Moving from column `j` to column
+`16j mod 37` divides the nonzero columns into four cycles.
+**No sign word in a solution can follow a fixed rotation of the
+nine rows on each cycle.** The four starting columns, four rotation
+rates, central column and entire partner are free.
+
+If just the sums on the triples of rows rotate, exactly one projected
+pair remains up to equivalence. Figure 3 prints two full words above
+it. They pass every proper projection, then give 10 at shift five.
+The first word of any successful lift must have trivial multiplier
+group. The search also allows a separate permutation of the nine
+rows on each cycle, still requiring the triple sums to rotate. Two
+enumerations agree on **35,735,681,088** full first words after
+the row tests and normalization in the period-nine case. Every one
+fails a necessary bound. The triple-sum hypothesis remains essential.
+
+Lean checks the [projected pair and affine maps](lean/Rotating.lean),
+[lag probes](lean/RotateLags.lean) and [local sign identities](lean/TripleMoments.lean).
+The large negative enumerations are outside Lean.
+
 ## How close can the two words be?
 
 If **either sign word** has a multiplier other than 1, every rotation
@@ -681,6 +707,10 @@ For the distance paper a fresh reviewer compared the two survivor
 lists, independently computed the norms on a basis of degree 18,
 and checked the final vectors in 72 rectangle coordinates. The
 review clarified which inverse pairs of orbits must be visited.
+The four-cycle review identified a missing term from uniform sign
+triples. The corrected formula was verified locally and in Lean.
+A separate reviewer reconstructed the permutation counts, all
+907 admissible first profiles and the 21 range totals.
 The [references and acknowledgments](paper/references.tex) distinguish
 prior mathematical results and searches, including the contributors to
 the original multiplier exclusions.

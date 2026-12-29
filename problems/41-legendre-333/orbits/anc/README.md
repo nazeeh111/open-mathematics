@@ -7,7 +7,7 @@ from `h` to `h+1` rotates the nine signs by a fixed number of rows.
 The four values of `i` can have different rotation rates. Column zero
 is free. There is no assumption on the other word.
 
-The calculations have two distinct ends.
+The calculations give three conclusions.
 
 * Under the stated rotations on the signs, every possible first word
   fails a necessary bound. The verification lifts the two remaining
@@ -17,6 +17,14 @@ The calculations have two distinct ends.
   recover that multiplier on the second word whenever its lag totals
   have the symmetry. This rules out a nonidentity multiplier on the
   first word. It leaves open lifts in which that word has no multiplier.
+* If the triple sums rotate, a larger sign test allows a separate
+  fixed permutation of all nine rows on each cycle. The permutation
+  need not respect the triples. A full search excludes these words
+  too. The two algorithms agree on 35,735,681,088 first words after
+  normalization and screening by row sums. None survives the Fourier
+  bounds. This test treats the cases where at least one cycle of
+  signs has period nine. When all periods divide three, multiplier
+  10 has already been excluded on that word.
 
 ## Run the checks
 
@@ -28,6 +36,7 @@ scopes, described below.
 python3 -B projection.py --check
 python3 -B rotations.py
 python3 -B signs.py --examples
+python3 -B permutations.py
 ```
 
 The first command regenerates all 27,033 short arrays in two ways. It
@@ -39,6 +48,8 @@ stabilizers and all 531,440 nonzero choices in the symmetry test.
 The third reconstructs the 196 pairs of row sums and all the terminal
 sign pairs, compares two exact counts at each lag, and reruns both
 sign searches on list 7. The examples printed are **rejections**.
+The fourth command reconstructs the 907 possible first row profiles
+and runs both permutation checks on the initial 243 choices.
 
 To repeat **all** enumerations run the following. The full commands
 include those checks. The optional cache stores per-range results and
@@ -51,15 +62,30 @@ export TEMPLATE_CACHE="$PWD/../template-cache"
 python3 -B projection.py --full --workers 2
 python3 -B rotations.py --full
 python3 -B signs.py --full --workers 2
+python3 -B permutations.py --full --workers 2
 ```
 
 Use `projection.py --part 0 206` to replay just those partner ranges
 among the 214 ranges numbered 0 to 213. Use `signs.py --jobs 7 14` to
 replay only those sign lists among 0 to 93. Use `signs.py --check` for
-all the stored sign rejections with no compilation. The program compares
+all the stored sign rejections with no compilation. Use
+`permutations.py --rows` for just the row profiles and
+`permutations.py --part 0 20` for selected ranges among 0 to 20.
+The common-action program compares
 the two ordered screen lists by SHA-256. Every terminal sign pair is
 reconstructed from the actual list indices and signs. The hash alone
 does not certify a negative search.
+
+## Two ways to generate the same signs
+
+The first permutation test tries every permutation of nine rows.
+The other reads the signs in one row as a string around the cycle.
+It constructs the strings either from all nine shifts of one string
+of period nine, or from three columns whose rows are closed under
+rotation with multiplicity. It checks that the prescribed triple
+sums hold. For the last symmetry the two programs use different
+cycles when both cycles have period nine. They also compute their
+Fourier tests in different integer coordinates.
 
 ## Read the data
 
@@ -75,6 +101,7 @@ row and column. Full words use the original positions from 0 to 332.
 | `primes.json` | Prime, witness and list of prime factors of its predecessor, in proof order. |
 | `counts.json` | By ledger index, one count vector per choice of the second margin, totals and central column, in the order given by `partner_tasks`. |
 | `pairs.json` | The projected pair and 94 lists. The pair stores the **second** array first since it gives the shorter enumeration. |
+| `ranges.json` | One row per permutation range. Counts are in the order of the three cases in the paper, with period nine on the cycle of 8 only, on the cycle of 4 only, or on both. |
 | `signs.json` | Input digest and one record per list. Each record gives the screen digest, three block lengths, visit and retention counts, and outputs of the two partner tests. |
 
 The labels `fixed`, `c`, `d`, `e`, `f` and `p31` in the ledger record how
