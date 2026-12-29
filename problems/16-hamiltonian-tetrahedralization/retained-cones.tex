@@ -1,0 +1,1353 @@
+\documentclass{amsart}
+\usepackage{amsmath,amssymb,booktabs,microtype,tikz}
+\usetikzlibrary{calc,arrows.meta}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\conv}{conv}
+\newcommand{\cone}{\mathcal C}
+\newcommand{\bb}{B^{\circ}}
+\newcommand{\loss}{\ell}
+\definecolor{deep}{RGB}{10,82,101}
+\definecolor{amber}{RGB}{207,124,28}
+\definecolor{rust}{RGB}{149,61,27}
+\tikzset{
+  base/.style={draw=black!67,line width=.48pt},
+  heavy/.style={draw=black,line width=.9pt},
+  route/.style={draw=deep,line width=1.35pt,line cap=round,line join=round},
+  warn/.style={draw=rust,line width=1.2pt,line cap=round},
+  dot/.style={circle,fill=black,inner sep=1.02pt},
+  tinylabel/.style={font=\scriptsize,inner sep=0pt},
+  tinyport/.style={circle,fill=white,draw=black,inner sep=1pt,font=\scriptsize},
+  note/.style={font=\footnotesize,inner sep=2pt}
+}
+\raggedbottom
+\allowdisplaybreaks[1]
+\title[Retaining tetrahedra at a prescribed opening]{Retaining tetrahedra at a prescribed opening\\
+of a four-connected triangulated sphere}
+\author{Nazeeh Abdul-Hadi}
+\date{December 29, 2026}
+\subjclass[2020]{Primary 52B45, 05C45. Secondary 52B10, 05C10}
+\keywords{Hamiltonian tetrahedralization, convex polytope, cyclic edge
+connectivity, induced forest, geometric flip}
+\begin{document}
+\begin{abstract}
+Stack a vertex on one triangular facet and cone it to the rest
+of a triangulated boundary. How many of these tetrahedra must
+a mesh lose to admit a Hamiltonian path in its face-adjacency graph?
+For each $k\ge2$ we construct four-connected boundary triangulations
+for which the minimum is $2k$ with any prescribed pair of end faces
+at the new vertex, and $2k-4$ with free ends. The lower bounds
+allow arbitrary vertex tetrahedralizations. Disjoint exchanges attain
+them in every realization, including one choice of $k$ exchanges
+that serves all three pairs. Every shortest sequence of flips
+and pyramid exchanges acts on disjoint pairs. For simplicial boundaries
+we characterize and count all marked minimizers.
+In a subfamily the cubic dual splits into two equal induced
+forests and every cycle misses at least $k$ vertices of the
+first forest.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+An order of tetrahedra can force both ends of a replacement.
+Suppose that a path enters a tetrahedron through one face and
+leaves through a second. If we enlarge the solid across a third
+face, a replacement of this part of the path has to keep the
+first two contacts. Even the best choice of such a replacement
+can cost more original tetrahedra than a path with free ends.
+We give an exact comparison in which the initial boundary has
+no separating triangle.
+
+A \emph{mesh} is a covering of a convex three-polytope by
+positive-volume tetrahedra on its vertices. Any two intersect
+in the convex hull of their common vertices, possibly empty.
+A \emph{traversal} lists the cells once each, with consecutive
+cells sharing a triangle. Problem~29 of the Open Problems
+Project~\cite{topp}, originating in~\cite{arkin}, asks whether
+every convex three-polytope has a mesh with a traversal.
+Our results concern the cost of obtaining one from a particular
+mesh.
+
+Let $F$ be a triangular facet of $Q$. Take $p$ strictly beyond
+$F$ and strictly beneath every other facet. Write juxtaposition
+for convex hull. Then $W=Q\cup pF$ is convex and the three
+lateral faces of $pF$ are triangular facets of $W$, called
+\emph{contacts}. Triangulate each facet of $Q$ on its vertices,
+obtaining a sphere $T$. We call its vertices \emph{sites}.
+The triangles other than $F$ give the \emph{cone mesh}
+\[
+                          \cone=\{pt:t\in T,\ t\ne F\}.
+\]
+Indeed each ray from $p$ meeting $Q$ enters on $F$ and has a
+unique last point in $Q$, on a facet other than $F$. Every point
+of such a facet is last on its ray, by the strict inequality
+at $p$. Central projection to the plane of $F$ thus gives a
+straight triangulation of $F$ and proves the mesh assertion.
+
+For a mesh $\mathcal M$ of $W$ define its \emph{loss} by
+\[
+             \loss(\mathcal M)=|\cone\setminus\mathcal M|.
+\]
+In a \emph{marked} traversal the first and last cells must
+own two prescribed distinct contacts. A mesh is \emph{common}
+if it allows a marked traversal for each pair, with the path
+chosen separately. In a \emph{free} traversal neither end is
+prescribed.
+
+\begin{theorem}\label{main}
+For integers $k\ge2$ and $r\ge1$ there is a four-connected
+triangulated sphere $T$ on $38k+6+r$ sites with an opening
+triangle $F$ having the following properties in every realization
+as above. The minimum losses over all meshes of $W$ are
+\[
+\begin{array}{lr}
+\text{one prescribed pair, whichever pair is given}& 2k,\\
+\text{one common mesh}&2k,\\
+\text{free ends}&2k-4.
+\end{array}
+\]
+Disjoint exchanges of two cones attain all three bounds.
+The exchanges can be strict $2$-to-$3$ flips or changes of a
+diagonal in a quadrilateral base. There are at least $2^k$
+different common minimizers, and at least $4^k$ if no four
+vertices of $W$ are coplanar.
+\end{theorem}
+
+The connectivity assertion concerns $T$, before stacking $p$.
+The examples exist as simplicial polytopes by Steinitz's theorem.
+If $Q$ is simplicial then all the indicated exchanges are strict.
+In this case the fewest cells of a qualifying mesh that avoid
+$p$ are respectively $k,k,k-2$. These numbers also give
+the minimum numbers of strict flips, allowing inverses
+(Corollary~\ref{avoid}). We also identify all
+marked minimizers and count the different meshes without
+counting their traversals.
+
+The dual $G=T^*$ has a node per triangle and a link per common
+side. A \emph{turn} at $F$ specifies two of its three links.
+A cycle taking that turn leaves a path on deleting $F$, with
+the right contacts in $\cone$. Its omissions are cones that
+we might have to replace. The order of a path is its number of vertices.
+
+\begin{theorem}\label{graph}
+Write $N=76k+8+2r$. The cubic plane graph $G$ has order $N$,
+is cyclically four-edge-connected and has circumference $N-k$.
+A longest cycle can take any prescribed turn at $F$. The longest
+path orders in $G$ and $G-F$ are $N-k+2$ and $N-k+1$.
+There is a partition into two induced forests $X,Y$, of equal
+order for $r\ge 8k-3$, such that every cycle of $G$ misses at
+least $k$ nodes of $X$ and every path misses at least $k-2$.
+The bounds on missed nodes are sharp.
+\end{theorem}
+
+The two theorems use the same four disks in each repeated
+part. In the middle, two consecutive disks require incompatible
+port choices for a single passage. On each side a disk prevents
+two passages from going through together. The lower bound for
+arbitrary meshes uses whole disks of surviving cones to separate
+portions of the solid. Counting the affected cones at the
+interfaces gives a second lost cone per obstruction, even when
+the lost cones on opposite sides of an interface can be replaced
+together.
+
+\subsection*{Related work}
+Lo, Schmidt, Van Cleemput and Zamfirescu~\cite{lo} used
+four-leg fragments in a circular arrangement and obtained
+the upper bound $37/38$ for the shortness coefficient of
+cyclically four-edge-connected cubic planar graphs.
+Our graph statement specifies a forest that must take the loss,
+together with the exact lengths for a family admitting geometric
+repairs. The forest question comes from~\cite{sat}, where two
+equal induced forests arise from reflex angles and a cycle
+through a designated set suffices under further conditions.
+The prescribed forest here need not come from a projection.
+We explain the angular obstruction in Section~\ref{angles}.
+
+For tetrahedralizations,~\cite{cuts} treats one or two visits
+at a four-cycle cut, and~\cite{five} constructs five-connected
+examples requiring a linear number of changes from every pull.
+The exact losses in~\cite{fans} concern trees of fans.
+The construction of~\cite{walls} counts initially unflippable
+walls that must disappear and uses disks inserted at triangles.
+Here the cost counts individual cones, the initial sphere is
+four-connected and a single round of disjoint operations suffices
+for all the stated optima.
+
+\section{Four ports}\label{disks}
+
+A disk has four boundary sites $0,1,2,3$ in cyclic order.
+Its internal dual joins triangles across internal sides.
+Port $i$ is the node on boundary side $i,i+1$ with indices
+modulo four. In the dual we draw the two left ports $0,3$ above one another
+and the two right ports $1,2$ likewise. A passage $ij$ is
+a simple path between the two indicated ports. A pair of
+passages uses disjoint paths. A \emph{through} passage has
+one port at each end of the disk. With all four ports used,
+the only possible pairings are
+\[
+                01\mid23 \qquad\hbox{and}\qquad 03\mid12.
+\]
+In fact $02\mid13$ would cross in the disk. The first pairing
+gives two through passages and the second gives a return
+at each end.
+
+\begin{table}[tb]
+\caption{Disks in site notation. Read rows of one disk
+consecutively, starting with triangle number zero. The symbols
+$a,b,c$ denote sites $10,11,12$.}\label{disktable}
+\centering
+\begin{tabular}{@{}ccl@{}}
+\toprule
+Disk & First number & Triangles\\
+\midrule
+$S$ & 0 & \texttt{456 457 568 469 47a 357 358 68b 69b}\\
+    & 9 & \texttt{49a 07a 037 238 28b 19b 19a 01a 12b}\\[2pt]
+$B$ & 0 & \texttt{014 034 145 156 167 127 348 238 459 489}\\
+    & 10 & \texttt{56a 59a 67b 27b 6ab 28c 89c 9ac 2bc abc}\\[2pt]
+$R$ & 0 & \texttt{234 035 345 016 126 246 056 456}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Use the three disks of Table~\ref{disktable}. The fourth,
+$\bb$, is $B$ with the boundary sites shifted by two modulo
+four and all triangle numbers retained. At each disk distinguish
+the following nodes, called the set $X$ within that disk.
+\begin{equation}\label{marks}
+\begin{aligned}
+ X_S&=\{0,1,2,3,5,8,9,10,13,15\},\\
+ X_B=X_{\bb}&=\{2,5,6,8,10,11,12,15,16,17,19\},\\
+ X_R&=\{0,1,3\}.
+\end{aligned}
+\end{equation}
+The four port owners, in port order, are
+\[
+\begin{array}{c|rrrr}
+       &0&1&2&3\\ \hline
+ S&16&17&12&11\\
+ B&0&5&7&1\\
+ \bb&7&1&0&5\\
+ R&3&4&0&1
+\end{array}
+\]
+Every three-cycle in these disks bounds a triangle, and there
+is no diagonal between boundary sites. These facts can be
+checked directly in the table. The disks $S,B$ are shown
+in Figure~\ref{figdisk}. The disk $S$ comes from a four-cycle
+in the triangulation dual to one-based record $20\,595$ of the order-$48$
+non-Hamiltonian cubic graphs without triangular faces in~\cite{mckay}. We found $B$ and $R$ by
+searching triangulations generated with \texttt{plantri}~\cite{plantri}.
+Only the displayed data are needed for verification.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=1.45pt,y=1.27pt]
+\begin{scope}[shift={(0,0)}]
+\coordinate (p0) at (0.00,100.00);
+\coordinate (p1) at (100.00,100.00);
+\coordinate (p2) at (100.00,0.00);
+\coordinate (p3) at (0.00,0.00);
+\coordinate (p4) at (41.96,58.04);
+\coordinate (p5) at (26.86,26.86);
+\coordinate (p6) at (58.04,41.96);
+\coordinate (p7) at (16.68,63.01);
+\coordinate (p8) at (63.01,16.68);
+\coordinate (p9) at (73.14,73.14);
+\coordinate (p10) at (36.99,83.32);
+\coordinate (p11) at (83.32,36.99);
+\fill[amber!22] (p4)--(p5)--(p6)--cycle;
+\fill[amber!22] (p4)--(p5)--(p7)--cycle;
+\fill[amber!22] (p5)--(p6)--(p8)--cycle;
+\fill[amber!22] (p4)--(p6)--(p9)--cycle;
+\fill[amber!22] (p3)--(p5)--(p7)--cycle;
+\fill[amber!22] (p6)--(p9)--(p11)--cycle;
+\fill[amber!22] (p4)--(p9)--(p10)--cycle;
+\fill[amber!22] (p0)--(p7)--(p10)--cycle;
+\fill[amber!22] (p2)--(p8)--(p11)--cycle;
+\fill[amber!22] (p1)--(p9)--(p10)--cycle;
+\draw[base] (p4)--(p5);
+\draw[base] (p4)--(p6);
+\draw[base] (p5)--(p6);
+\draw[base] (p4)--(p7);
+\draw[base] (p5)--(p7);
+\draw[base] (p5)--(p8);
+\draw[base] (p6)--(p8);
+\draw[base] (p4)--(p9);
+\draw[base] (p6)--(p9);
+\draw[base] (p4)--(p10);
+\draw[base] (p7)--(p10);
+\draw[base] (p3)--(p5);
+\draw[base] (p3)--(p7);
+\draw[base] (p3)--(p8);
+\draw[base] (p6)--(p11);
+\draw[base] (p8)--(p11);
+\draw[base] (p9)--(p11);
+\draw[base] (p9)--(p10);
+\draw[base] (p0)--(p7);
+\draw[base] (p0)--(p10);
+\draw[heavy] (p0)--(p3);
+\draw[heavy] (p2)--(p3);
+\draw[base] (p2)--(p8);
+\draw[base] (p2)--(p11);
+\draw[base] (p1)--(p9);
+\draw[base] (p1)--(p11);
+\draw[base] (p1)--(p10);
+\draw[heavy] (p0)--(p1);
+\draw[heavy] (p1)--(p2);
+\node[dot] at (p0) {};
+\node[dot] at (p1) {};
+\node[dot] at (p2) {};
+\node[dot] at (p3) {};
+\node[dot] at (p4) {};
+\node[dot] at (p5) {};
+\node[dot] at (p6) {};
+\node[dot] at (p7) {};
+\node[dot] at (p8) {};
+\node[dot] at (p9) {};
+\node[dot] at (p10) {};
+\node[dot] at (p11) {};
+\node[tinylabel] at (44.28,44.28) {0};
+\node[tinylabel] at (29.05,51.60) {1};
+\node[tinylabel] at (51.60,29.05) {2};
+\node[tinylabel] at (55.72,55.72) {3};
+\node[tinylabel] at (32.25,67.75) {4};
+\node[tinylabel] at (16.94,29.45) {5};
+\node[tinylabel] at (29.45,16.94) {6};
+\node[tinylabel] at (67.75,32.25) {7};
+\node[tinylabel] at (70.95,48.40) {8};
+\node[tinylabel] at (48.40,70.95) {9};
+\node[tinylabel] at (19.82,80.18) {10};
+\node[tinylabel] at (8.11,62.30) {11};
+\node[tinylabel] at (62.30,8.11) {12};
+\node[tinylabel] at (80.18,19.82) {13};
+\node[tinylabel] at (83.06,70.55) {14};
+\node[tinylabel] at (70.55,83.06) {15};
+\node[tinylabel] at (37.70,91.89) {16};
+\node[tinylabel] at (91.89,37.70) {17};
+\node[anchor=east,font=\footnotesize,inner sep=3pt] at (p0) {$0$};
+\node[anchor=west,font=\footnotesize,inner sep=3pt] at (p1) {$1$};
+\node[anchor=west,font=\footnotesize,inner sep=3pt] at (p2) {$2$};
+\node[anchor=east,font=\footnotesize,inner sep=3pt] at (p3) {$3$};
+\node[font=\small] at (50,-10) {$S$};
+\end{scope}
+\begin{scope}[shift={(128,0)}]
+\coordinate (p0) at (0.00,100.00);
+\coordinate (p1) at (100.00,100.00);
+\coordinate (p2) at (100.00,0.00);
+\coordinate (p3) at (0.00,0.00);
+\coordinate (p4) at (15.30,84.21);
+\coordinate (p5) at (38.42,72.96);
+\coordinate (p6) at (66.50,68.18);
+\coordinate (p7) at (85.63,61.59);
+\coordinate (p8) at (18.53,15.32);
+\coordinate (p9) at (32.65,39.94);
+\coordinate (p10) at (53.34,49.84);
+\coordinate (p11) at (75.85,32.23);
+\coordinate (p12) at (53.52,24.13);
+\fill[amber!22] (p1)--(p4)--(p5)--cycle;
+\fill[amber!22] (p1)--(p2)--(p7)--cycle;
+\fill[amber!22] (p3)--(p4)--(p8)--cycle;
+\fill[amber!22] (p4)--(p5)--(p9)--cycle;
+\fill[amber!22] (p5)--(p6)--(p10)--cycle;
+\fill[amber!22] (p5)--(p9)--(p10)--cycle;
+\fill[amber!22] (p6)--(p7)--(p11)--cycle;
+\fill[amber!22] (p2)--(p8)--(p12)--cycle;
+\fill[amber!22] (p8)--(p9)--(p12)--cycle;
+\fill[amber!22] (p9)--(p10)--(p12)--cycle;
+\fill[amber!22] (p10)--(p11)--(p12)--cycle;
+\draw[heavy] (p0)--(p1);
+\draw[base] (p0)--(p4);
+\draw[base] (p1)--(p4);
+\draw[heavy] (p0)--(p3);
+\draw[base] (p3)--(p4);
+\draw[base] (p1)--(p5);
+\draw[base] (p4)--(p5);
+\draw[base] (p1)--(p6);
+\draw[base] (p5)--(p6);
+\draw[base] (p1)--(p7);
+\draw[base] (p6)--(p7);
+\draw[heavy] (p1)--(p2);
+\draw[base] (p2)--(p7);
+\draw[base] (p3)--(p8);
+\draw[base] (p4)--(p8);
+\draw[heavy] (p2)--(p3);
+\draw[base] (p2)--(p8);
+\draw[base] (p4)--(p9);
+\draw[base] (p5)--(p9);
+\draw[base] (p8)--(p9);
+\draw[route] (p5)--(p10);
+\draw[route] (p6)--(p10);
+\draw[route] (p9)--(p10);
+\draw[base] (p6)--(p11);
+\draw[base] (p7)--(p11);
+\draw[base] (p2)--(p11);
+\draw[route] (p10)--(p11);
+\draw[base] (p2)--(p12);
+\draw[base] (p8)--(p12);
+\draw[base] (p9)--(p12);
+\draw[route] (p10)--(p12);
+\draw[base] (p11)--(p12);
+\node[dot] at (p0) {};
+\node[dot] at (p1) {};
+\node[dot] at (p2) {};
+\node[dot] at (p3) {};
+\node[dot] at (p4) {};
+\node[dot] at (p5) {};
+\node[dot] at (p6) {};
+\node[dot] at (p7) {};
+\node[dot] at (p8) {};
+\node[dot] at (p9) {};
+\node[dot] at (p10) {};
+\node[dot] at (p11) {};
+\node[dot] at (p12) {};
+\node[tinylabel] at (17.91,92.41) {0};
+\node[tinylabel] at (7.37,81.80) {1};
+\node[tinylabel] at (38.58,81.07) {2};
+\node[tinylabel] at (64.08,76.12) {3};
+\node[tinylabel] at (81.04,71.34) {4};
+\node[tinylabel] at (92.97,61.12) {5};
+\node[tinylabel] at (10.94,18.68) {6};
+\node[tinylabel] at (20.57,7.40) {7};
+\node[tinylabel] at (29.77,68.54) {8};
+\node[tinylabel] at (24.62,40.53) {9};
+\node[tinylabel] at (53.66,62.91) {10};
+\node[tinylabel] at (42.48,52.91) {11};
+\node[tinylabel] at (76.69,57.18) {12};
+\node[tinylabel] at (84.34,33.61) {13};
+\node[tinylabel] at (63.36,51.28) {14};
+\node[tinylabel] at (52.61,16.35) {15};
+\node[tinylabel] at (35.10,27.88) {16};
+\node[tinylabel] at (46.28,38.56) {17};
+\node[tinylabel] at (73.06,22.85) {18};
+\node[tinylabel] at (60.82,34.63) {19};
+\node[anchor=east,font=\footnotesize,inner sep=3pt] at (p0) {$0$};
+\node[anchor=west,font=\footnotesize,inner sep=3pt] at (p1) {$1$};
+\node[anchor=west,font=\footnotesize,inner sep=3pt] at (p2) {$2$};
+\node[anchor=east,font=\footnotesize,inner sep=3pt] at (p3) {$3$};
+\node[font=\small] at (50,-10) {$B$};
+\end{scope}
+\end{tikzpicture}
+
+\caption{The disks $S$ and $B$. The four boundary labels are
+sites. Interior labels number triangles and the shading marks
+$X$. The heavier interior lines in $B$ are the five spokes
+at site $a$.}\label{figdisk}
+\end{figure}
+
+\begin{lemma}\label{finite}
+The following assertions hold in the internal duals.
+\begin{enumerate}
+\item In $S$ no pair $01\mid23$ covers $X_S$.
+There are spanning single passages $02,13,03,12$, and
+no spanning singles $01,23$.
+\item In $B$ neither $02$ nor $23$ can cover $X_B$.
+The other four singles can each span the disk. For the
+two exceptions the possible single omissions, when every
+other node is covered, are exactly
+\begin{equation}\label{holes}
+ \begin{aligned}
+ H_{02}&=\{5,10,11,12,16,19\},\\
+ H_{23}&=\{5,6,8,10,12,17,19\}.
+ \end{aligned}
+\end{equation}
+In $\bb$ the exceptions are $02,01$ with lists
+$H_{02},H_{23}$, respectively.
+\item In $B$ there is a passage $02$ and a path from port
+$3$ to a free end, disjoint and together spanning. In $\bb$
+one can similarly use $01$ and a path from port $2$.
+\item In $R$ let $F$ be node $7$ and specify a turn by
+its \emph{unused} neighbor. The possible spanning through
+passages are as follows. There is also a passage covering
+every node except $F$.
+\[
+\begin{array}{c|c}
+\text{Unused neighbor or omission}&\text{Port pairs}\\ \hline
+2 & 02,\ 13\\
+5 & 23\\
+6 & 23\\
+F\text{ omitted} & 01
+\end{array}
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Here are the details of the finite check. Join two triangle
+numbers when their triples have two sites in common. To enumerate
+paths starting at $s$ and ending at $t$ on a permitted set $A$,
+begin the list with $s$. If $s=t$, output this list. Otherwise
+append each path obtained from a neighbor of $s$ in
+$A\setminus\{s\}$ to $t$ on that smaller set. This exhausts
+simple paths, once each by their first link.
+
+For $S$ take first the paths $01$, and for each take the paths
+$23$ on the remaining nodes when both ports remain. This gives
+$84$ pairs. In every case the uncovered set meets $X_S$.
+For each of $02,23$ in $B$ there are $207$ paths. All miss a
+node of $X_B$, and the singleton complements give~\eqref{holes}.
+The spanning singles are obtained by testing for empty complement.
+For (3) take the first path as before, then start at the remaining
+specified port and continue to any last node using the whole
+complement. For instance the following lists work, with a slash
+between the paths.
+\[
+\begin{array}{c@{\quad}l}
+ B&
+ 0\,\,2\,\,8\,\,9\,\,16\,\,17\,\,11\,\,10\,\,3\,\,4\,\,5\,\,13\,\,12\,\,14\,\,19\,\,18\,\,15\,\,7
+ \, /\, 1\,\,6\\
+ \bb&
+ 7\,\,6\,\,1\, /\,0\,\,2\,\,8\,\,9\,\,16\,\,17\,\,11\,\,10\,\,3\,\,4\,\,5\,\,13\,\,12\,\,14\,\,19\,\,18\,\,15
+\end{array}
+\]
+In $R$ the paths, read from left to right in the order
+of the rows in (4), are
+\[
+  34576120,\quad12057634,\quad12763450,\quad16345720,\quad3612054 .
+\]
+For later use, the singleton complements of the $84$ pairs in
+$S$ are exactly
+\[
+                     H_S=\{0,1,2,3,8,9,10,13\}.
+\]
+For $01\mid23$ there are six spanning pairs in each of
+$B,\bb$ and just one in $R$, namely $36754\,/\,021$.
+The companion program \texttt{check.py} performs the enumeration.
+\end{proof}
+
+\section{The sphere and its long paths}\label{ringsec}
+
+Take $k$ blocks in cyclic order, each consisting of the four
+successive disks
+\[
+                              S,\ B,\ \bb,\ S .
+\]
+Between block $k$ and block $1$ put $R$ followed by a strip
+$L_r$ of $r$ columns. A column has an upper and a lower
+triangle. The strip is a quadrilateral with the same boundary
+notation. Place a chain of $r$ edges from site $0$ to site $2$
+using $r-1$ new sites. Join both $1$ and $3$ to all sites of
+the chain to obtain the upper and lower rows respectively.
+For $r=1$ the chain is a single diagonal.
+
+To specify the gluing, put $m=4k+2$. Use two sites $U,V$
+and distinct sites $w_0,\ldots,w_{m-1}$ with indices modulo $m$.
+In disk number $j$, starting at zero, give its boundary sites
+the names
+\[
+                        (w_j,U,w_{j+1},V).
+\]
+All interior sites are private to their disk. In the dual,
+port $1$ of a disk goes to port $0$ of the next and $2$ goes
+to $3$. The two links at each such interface will be called
+upper and lower. Figure~\ref{assembly} illustrates the rule.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=1pt,y=1pt]
+\begin{scope}[shift={(9,0)}]
+ \coordinate (u) at (41,32); \coordinate (v) at (41,-32);
+ \foreach \j/\x in {0/0,1/41,2/82}{
+  \coordinate (w\j) at (\x,0);
+  \draw[base] (u)--(w\j)--(v);
+  \node[dot] at (w\j) {};
+ }
+ \node[dot,label=above:{$U$}] at (u) {};
+ \node[dot,label=below:{$V$}] at (v) {};
+ \node[note,left] at (w0) {$w_j$};
+ \node[note,right] at (w2) {$w_{j+2}$};
+ \node[note,fill=white] at (w1) {$w_{j+1}$};
+ \node[note] at (22,0) {$S$};
+ \node[note] at (60,0) {$B$};
+\end{scope}
+\begin{scope}[shift={(141,0)}]
+ \foreach \i/\name in {0/S,1/B,2/B^\circ,3/S}{
+     \begin{scope}[shift={({50*\i},0)}]
+       \filldraw[draw=black!70,fill=black!3] (0,-20) rectangle (36,20);
+       \node at (18,0) {$\name$};
+       \foreach \x/\y/\p in {0/13/0,36/13/1,36/-13/2,0/-13/3}
+         \node[tinyport] at (\x,\y) {\p};
+       \ifnum\i<3
+         \foreach \y in {-13,13} \draw[heavy] (40,\y)--(46,\y);
+       \fi
+     \end{scope}
+ }
+ \foreach \y in {-13,13}{
+   \draw[base,dashed] (-12,\y)--(-4,\y);
+   \draw[base,dashed] (190,\y)--(198,\y);
+ }
+ \node[note] at (93,32) {One block in the dual};
+\end{scope}
+\end{tikzpicture}
+\caption{Two consecutive disks on the sphere, and a block
+with its four disks shown as boxes. Port numbers refer to
+sides, irrespective of which way a drawing is turned.}
+\label{assembly}
+\end{figure}
+
+The quadrilaterals tile the sphere, as seen by drawing the
+$m$ paths $Uw_jV$ in cyclic order. The two tips $U,V$ are
+nonadjacent. Every triangle containing a private site lies
+inside a single disk. A triangle on shared sites alone must
+use the one possible edge between two of the $w_j$, in
+$L_1$, and is one of its faces. Thus all three-cycles are facial.
+The resulting simple sphere triangulation is four-connected
+by the separating triangle criterion for maximal planar graphs.
+There are $N=76k+8+2r$ triangles and $N/2+2$ sites.
+Every nonempty cut of its cubic dual corresponds to a nonempty
+even subgraph of $T$, by following the triangles around each
+site. With at most three links this must be a three-cycle, so
+such a cut can only isolate one triangle. This proves the claimed
+cyclic edge connectivity.
+
+\subsection{The two forests}
+
+Use~\eqref{marks} throughout. Number columns from $1$ through
+$r$. In $L_r$ put in $X$ the upper triangles except for those
+in odd columns up to and including $8k-3$. Put all remaining
+nodes in $Y$. Thus $F$ belongs to $Y$.
+
+\begin{lemma}\label{bisection}
+Both classes induce forests. They have the same size if $r\ge8k-3$.
+\end{lemma}
+\begin{proof}
+In each of $S,B,\bb,R$ the two induced subgraphs are forests,
+as checked by deleting leaves and isolated nodes in the tables.
+In $S$ the four ports belong to $Y$ and lie in distinct components
+there. Indeed the only links of $Y$ within $S$ are $6$ to $12$
+and $14$ to $17$. No monochromatic cycle can pass through $S$.
+Neither link between $B$ and $\bb$ is monochromatic. In the strip,
+the lower row is a path with some upper leaves in $Y$, and the
+remaining upper nodes give a forest in $X$. At the interface
+from $R$ to the strip only one link can be monochromatic.
+These checks exclude every monochromatic cycle.
+For the stated range the size of $X$ is
+\[
+                    42k+3+r-(4k-1)=N/2 .
+\]
+\end{proof}
+
+\subsection{Why each block costs a node}
+
+Consider the restriction of a simple path or cycle to a disk
+in which there is no endpoint. Provided the whole path or cycle
+is not confined to this disk, every visit is between distinct
+ports. There may be one or two visits. In particular the counts
+of used links at the left and right of the disk have the same
+parity. We use this observation also for a collection of disjoint
+paths whose ends are external to the disk.
+
+\begin{lemma}\label{barrier}
+Suppose that all the nodes of $X$ in two consecutive disks
+$B,\bb$ are visited, with no end there and no cycle component
+confined there. The numbers of links used at their three interfaces
+are even. If an adjacent $S$ is also visited on all its nodes
+of $X$, under the same conditions, no passage goes through that $S$.
+\end{lemma}
+\begin{proof}
+Otherwise, in the odd case one link is used at each interface.
+A single through passage covering $X_B$ has to leave $B$ on
+port $1$ by Lemma~\ref{finite}. It enters $\bb$ on port $0$,
+from which neither right port will work. This is impossible.
+With even counts on the adjacent $S$, a through passage would
+require two such passages. Their pairing would be $01\mid23$,
+also excluded by Lemma~\ref{finite}.
+\end{proof}
+
+Thus a path with both ends outside a block must miss a node of
+$X$ there. Otherwise neither flanking $S$ allows a through
+passage, so the path cannot reach the middle and return.
+The same applies to a cycle with a node outside the block.
+A cycle confined to one block misses the $42$ nodes of $X$
+in each other block. This proves the lower bounds on missed
+nodes in Theorem~\ref{graph}. The proof still applies to a
+path in $G-F$ since $F$ is outside the blocks.
+
+\subsection{Orders attaining the bounds}\label{orders}
+
+With one omission in $\bb$ a block admits a through passage
+from either left port to either right port. Use $02$ or $13$
+in each $S$, so each of these disks switches rows. Use $01$
+or $13$ in $B$, leaving by the upper link. Enter $\bb$ on
+port $0$, choose $01$ or $02$ according to the desired exit
+and omit any node of the corresponding list in
+Lemma~\ref{finite}. No other node is missed. One can instead
+put the omission in $B$, leaving by the lower link and using
+either right port in $\bb$.
+
+In $L_r$ take each rung in turn, using the horizontal link
+in the resulting row between consecutive rungs. This interchanges
+the rows for odd $r$ and preserves them for even $r$. In $R$ use
+any of the spanning paths with the specified turn at $F$.
+All choices can be joined, since every block has both choices
+of entry and exit independently. They give one cycle missing
+exactly $k$ nodes, all of $X$.
+
+For a free path omit both links between blocks $1$ and $2$.
+In their two adjacent disks $S$ use a return in each, turning
+back into its own block. In block $1$ use the two paths of
+Lemma~\ref{finite}(3) in $\bb$. Its right ports $1,2$ are joined
+by the return in $S$, leaving port $0$ and the free end.
+Use $B$ in full, leaving by its upper link. In block $2$
+use the paths of that lemma in $B$. The left return joins
+its ports $0,3$, leaving port $2$ and a free end. Enter $\bb$
+at port $3$ and traverse it in full. The two remaining outer
+disks $S$ can switch rows as before. See Figure~\ref{ends}.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=1pt,y=1pt]
+\foreach \offset/\name in {0/B^\circ,66/S,170/S,236/B}{
+  \begin{scope}[shift={(\offset,0)}]
+    \draw[base] (0,-23) rectangle (53,23);
+    \node[note] at (26.5,33) {$\name$};
+    \foreach \x/\y/\p in {0/15/0,53/15/1,53/-15/2,0/-15/3}
+     \node[tinyport] at (\x,\y) {\p};
+  \end{scope}
+}
+\draw[route] (-15,15)--(-4,15) (4,15)--(49,15)
+ (57,15)--(62,15) (70,15) .. controls (105,15) and (105,-15) .. (70,-15)
+ (62,-15)--(57,-15) (49,-15)--(21,-15);
+\draw[route]
+ (219,-15) .. controls (190,-15) and (190,15) .. (219,15)
+ (227,-15)--(232,-15) (227,15)--(232,15)
+ (240,15)--(285,-15) (240,-15)--(256,-15)
+ (293,-15)--(304,-15);
+\fill[rust] (21,-15) circle(2.7pt) (256,-15) circle(2.7pt);
+\draw[base,dashed] (144.5,-28)--(144.5,28);
+\node[note] at (144.5,-39) {Unused interface};
+\end{tikzpicture}
+\caption{Terminal visits. The disks are the last two of block
+$1$ and the first two of block $2$. The dots are the free ends.}
+\label{ends}
+\end{figure}
+
+All other blocks use one omission each. The intervening part
+of the ring connects the two terminal visits in a single path.
+For a path in $G$ take a spanning through passage in $R$.
+For one in $G-F$ take its passage missing only $F$. In both
+cases every row choice at the ends of the intervening part
+can be met. This includes $k=2$, where there is no other block.
+Theorem~\ref{graph} follows.
+
+\section{Counting lost cones in arbitrary meshes}\label{lowersec}
+
+Fix a mesh $\mathcal M$ of $W$ and a traversal.
+A cone is \emph{retained} if it is itself a cell of $\mathcal M$,
+and \emph{lost} otherwise. Use the same terms for its node.
+A disk is intact when all its cones are retained.
+A block is \emph{ordinary} if neither end of the traversal
+is a retained cone of that block. Thus at least $k-2$ blocks
+are ordinary, and all $k$ are ordinary for prescribed contacts.
+In fact $F$ is an interior triangle of $R$, so no cone of a block
+has a contact.
+
+\begin{lemma}\label{locality}
+The lost nodes induce components of order at least two in
+$G-F$. Each component is refilled on its own vertices.
+\end{lemma}
+\begin{proof}
+Join generic interior points of one new tetrahedron by a
+segment in its interior. We may avoid every old edge and
+cross old triangular faces transversally. The segment cannot
+enter a retained cone, so it stays within one component of
+lost cones. By taking closures this holds for the whole new
+tetrahedron. Each component must therefore be refilled separately.
+Every vertex of $W$ is extreme, so the only available vertices
+in the union of the component are vertices of its cones.
+A singleton could only be refilled with the old cone itself.
+\end{proof}
+
+Call a retained disk $S$ a \emph{barrier} if neither end is
+in it and no visit to it goes through from one side to the other.
+In an ordinary block with $B$ and $\bb$ intact, either intact
+flank $S$ is a barrier. Indeed the four ports of an intact
+disk are still its only possible exits. Each port is a single
+triangle with a unique cell on the other side, even if the
+neighboring cones have changed. Lemma~\ref{barrier} applies to
+the visits made by the traversal.
+
+\begin{lemma}\label{separate}
+Two barriers cannot occur if each of the two intervening
+portions of the ring contains a cone of the initial mesh.
+\end{lemma}
+\begin{proof}
+Delete the interiors of the two barriers from consideration.
+On the sphere the two remaining portions use disjoint sets of
+triangles and meet at most in the sites $U,V$. After coning,
+the two unions can meet only on $pU,pV$, by the projection
+description. Deleting $F$ does not enlarge this intersection.
+The two portions contain cells of $\mathcal M$ by their positive
+volumes. A new cell cannot straddle them, by the argument of
+Lemma~\ref{locality}, and no triangular adjacency joins them.
+Every visit to a barrier starts and finishes on the same
+side. Suppressing those visits would leave an order unable to
+pass from one nonempty portion to the other.
+\end{proof}
+
+The qualification about the intervening portions matters.
+Two consecutive disks $S$ can make returns on opposite sides
+of an unused interface as in Figure~\ref{ends}.
+
+\begin{proposition}\label{payment}
+If there are $m_0$ ordinary blocks, at least $2m_0$ cones
+are lost. At equality every component of lost cones consists
+of two adjacent cones.
+\end{proposition}
+\begin{proof}
+Call $B,\bb$ the middle of their block. In each ordinary
+block with a loss in the middle, count one such cone and
+a lost neighbor, which exists by Lemma~\ref{locality}.
+Both lie in the same block. A neighbor in a flank must be
+on its inner end, the end next to the middle.
+
+The remaining ordinary blocks, those with intact middles,
+form runs in the linear order $1,\ldots,k$ cut at $R,L_r$.
+Consider a maximal run of $s$ of them. There are $s+1$
+interfaces between blocks or at the two ends of this run.
+At each such interface set aside the entire flank of the run
+on each incident side. At either end of the run include also
+the two port cones just across the interface, called the guards.
+Thus an interior interface has two flanks, and an end interface
+has a flank and two guards. See Figure~\ref{zones}.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=1pt,y=1pt]
+\foreach \x/\w in {0/44,83/74,196/74,309/44}{
+  \fill[deep!9] (\x,-18) rectangle ++(\w,36);
+}
+\foreach \x in {19,132,245}{
+ \begin{scope}[shift={(\x,0)}]
+   \draw[base] (0,-12) rectangle (89,12);
+   \foreach \a in {25,64} \draw[base] (\a,-12)--(\a,12);
+   \node[note] at (12.5,0) {$S$};
+   \node[note] at (44.5,0) {$B\,\bb$};
+   \node[note] at (76.5,0) {$S$};
+ \end{scope}
+}
+\foreach \x in {120,233} {
+   \draw[base,dashed] (\x,-24)--(\x,24);
+   \foreach \y in {-5,5} \draw[base] (\x-12,\y)--(\x+12,\y);
+}
+\foreach \y in {-5,5}{
+   \fill[rust] (6,\y) circle (2pt) (347,\y) circle(2pt);
+   \draw[base] (6,\y)--(19,\y) (334,\y)--(347,\y);
+}
+\node[note] at (27,29) {Guards};
+\node[note] at (176,-30) {Three consecutive intact middles};
+\end{tikzpicture}
+\caption{The four shaded sets for a run of three blocks.
+At either end, include the two cones next to the run.
+Only the middle disks are known to be intact.}\label{zones}
+\end{figure}
+
+These sets are disjoint over all runs, and avoid the pairs
+already counted. In a neighboring block only outer port cones
+can be guards. At $R,L_r$ the two ends have distinct guard sets.
+Call an interface active if one of its set-aside flanks has a
+lost cone. Each active interface accounts for at least two
+losses. Indeed any lost neighbor of such a cone belongs to
+the same set, since the adjoining middle is intact.
+
+Over \emph{all} runs at most one interface is inactive.
+Otherwise choose one intact flank at each of two inactive
+interfaces. Both are barriers. Two flanks immediately next to
+each other across an interface belong to that same interface.
+Hence the two chosen barriers have a nonempty portion on
+each side between them, containing at least a middle or part of
+the opening region $R,L_r$. Lemma~\ref{separate} excludes this.
+Consequently the number of active interfaces is at least the
+total number of blocks in the runs. Together with the pairs
+already counted this proves the bound.
+
+At equality every counted pair and every active interface
+accounts for exactly two losses. There are no others. Within
+an active set these two cones are neighbors by the argument
+above. Distinct pairs cannot be adjacent. Indeed the inner and
+outer port owners of $S$ are disjoint and no inner owner is
+adjacent to an outer one, by Table~\ref{disktable}. In particular
+a guard cannot be adjacent to a counted pair in the middle of
+its own block, even if that pair uses an inner port. Guards at
+the two ends of $R,L_r$ are nonadjacent because the two left
+ports of $R$ are distinct from its right ports and $r\ge1$.
+Within a run the intact middles separate the sets.
+This proves the equality assertion.
+\end{proof}
+
+\section{Geometric repairs}\label{angles}
+
+An internal side $uv$ is \emph{free} when its two triangles
+$uvx,uvy$ have strictly convex union in the projection from $p$.
+Here internal refers to the disk obtained by deleting the opening.
+We give the two local facts needed for the upper bounds,
+as in the exchanges of~\cite{cuts,blocked}.
+
+\begin{lemma}\label{exchange}
+If $uv$ is free, one may replace its two cones by a passage
+that enters and leaves by the two remaining radial faces of
+either specified cone. The replacement is the same for both
+choices.
+\end{lemma}
+\begin{proof}
+The projected diagonals $uv,xy$ cross in their relative
+interiors. On the crossing ray the point of $uv$ is last.
+If the point of $xy$ comes strictly earlier, $xy$ pierces the
+open triangle $puv$. The two cones form a triangular bipyramid.
+Exchanging its two tetrahedra for the three on $xy$ gives the order
+\[
+                         puxy,\quad uvxy,\quad pvxy.
+\]
+Indeed the triangle $puv$ divides the bipyramid into the old
+two cones, and the three cones from its sides to the segment
+$xy$ partition the same solid. Each end cell owns one radial
+face of each old cone.
+
+In case of equality on the ray, a supporting plane at the
+crossing contains all four sites, since the crossing is interior
+to both segments. They form a convex quadrilateral in one facet.
+Change the base diagonal of its pyramid, using $puxy,pvxy$.
+The same port property holds. In either case all radial boundary
+triangles survive. Thus exchanges on disjoint pairs may be made
+together, including when a base is only part of a larger facet.
+\end{proof}
+
+\begin{lemma}\label{ear}
+At an interior site of degree five some spoke is free.
+This also holds at degree four if the site is not collinear
+in projection with two neighbors.
+\end{lemma}
+\begin{proof}
+Its link in the drawing is a simple polygon, filled by
+the positive triangles from the site. Triangulate it into
+positive triangles without the site, suppressing any straight
+corners and then restoring them by subdividing triangles.
+At degree five the three triangles have two ears that do not
+share an edge. At least one closed ear misses the site, since
+the site is distinct from every polygon vertex. At degree four
+one of the two triangles misses the site by the noncollinearity
+assumption. The spoke to the tip of such an ear crosses the
+open diagonal cutting it off. It cannot run through a diagonal
+endpoint in this embedded triangulation. That diagonal joins
+the two link neighbors of the tip, proving freeness.
+\end{proof}
+
+This explains one restriction missing from the two-forest
+description. In $S$ the five triangles around site $4$
+are $0,1,3,4,9$. All but triangle $4$ belong to $X_S$.
+Every spoke there therefore belongs to a triangle of $X_S$.
+Lemma~\ref{ear} shows that these distinguished triangles
+cannot all be blocked, where a triangle is blocked if none
+of its sides is free. Theorem~\ref{graph} rules out using the
+two forest properties alone to guarantee the cycle. It also matters how a forest is selected. In~\cite{sat}
+the designated triangle at each off-rim site uses that site
+as its own distinct corner. Our $42$ nodes of $X$ in a block
+use just $41$ sites, the $34$ private sites, five joints and
+$U,V$. They cannot have distinct representatives. In contrast,
+the cycles constructed next visit all the actual blocked
+triangles.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Proposition~\ref{payment} gives the lower bounds. For the
+upper bounds, inspect site $a$ in $B$ or $\bb$. Its incident
+triangles are
+\[
+                              10,11,14,17,19 .
+\]
+Every consecutive pair at this site meets each of $H_{02},H_{23}$.
+In fact, the link pairs of triangle numbers are
+\[
+                 (10,11),\ (11,17),\ (17,19),\ (19,14),\ (14,10).
+\]
+Choose a free spoke by Lemma~\ref{ear}. For either required
+exceptional passage we may omit a node beside that spoke.
+Its neighbor across the spoke is visited and must use its
+two remaining links. Lemma~\ref{exchange} restores the
+omission without changing any prescribed connection.
+The very same spoke thus works for both exceptional passages.
+
+Use this exchange in $\bb$ in each block, with the passage
+orders of Section~\ref{orders}. After deleting $F$ we get
+a common mesh. In the free construction do this only in the
+$k-2$ nonterminal blocks. No operation meets a contact.
+This proves attainment.
+
+For the common construction we could choose $B$ instead
+of $\bb$ in any of the blocks independently. At site $7$ the
+cyclic list of incident triangles is $4,5,13,12$, so again
+each consecutive pair meets both lists. Under the stated
+general position hypothesis, collinearity in the projection
+would imply coplanarity with $p$. Thus Lemma~\ref{ear}
+also supplies a free spoke at $7$. Sites $7$ and $a$ are
+nonadjacent, giving distinct choices. Different choices at a
+block lose different pairs of old cones. Multiplying over
+the blocks proves the multiplicity assertions.
+\end{proof}
+
+\begin{corollary}\label{avoid}
+If $Q$ is simplicial the minimum numbers of cells avoiding $p$
+for one prescribed pair, for a common mesh and for free ends are
+$k,k,k-2$. The same three numbers are the minimum numbers
+of strict flips in a sequence from $\cone$, allowing both
+$2$-to-$3$ and $3$-to-$2$ flips.
+\end{corollary}
+\begin{proof}
+Each lost cone has a triangular far facet whose new owner
+avoids $p$. One such owner cannot have three far facets.
+Their common site would have a closed three-triangle star
+in $T$, whereas every site has degree at least four.
+This gives half the loss as a lower bound, attained since
+the exchanges used above are strict in this case. Each strict
+flip can increase the number of cells avoiding $p$ by at
+most one. Indeed away from $p$ this follows from the cell
+count, and when $p$ is one of the five vertices, at most one
+four-subset avoids it.
+\end{proof}
+
+\subsection{Shortest sequences on the original cells}
+
+We allow a strict flip in either direction, and a change
+of diagonal on the base of a quadrilateral pyramid formed
+by two cells, provided the result is again a mesh. A sequence
+is recorded by its successive meshes.
+
+\begin{proposition}\label{shortest}
+For any of the three requirements of Theorem~\ref{main}, let
+$2d$ be the corresponding minimum loss. Every minimizing mesh
+is obtained by exchanging $d$ pairs of cones. Distinct pairs
+are disjoint and no cone in one pair shares a face with a cone
+in another pair. The minimum length of an allowed sequence is $d$.
+For each minimizing mesh exactly $d!$ shortest sequences lead
+to it, and these exhaust the shortest sequences.
+\end{proposition}
+\begin{proof}
+For a minimizing mesh Proposition~\ref{payment} is tight, also
+for free ends since $k-2\le m_0\le d=k-2$ then.
+Thus the lost cones form isolated adjacent pairs, refilled
+individually by Lemma~\ref{locality}. Consider a pair
+$puvx,puvy$. Its four radial boundary faces are intact,
+each being a face of a retained neighbor or a contact.
+By extremality only the five original vertices are available.
+The two old cells are gone. Hence $pux$ must be a face of
+$puxy$, and $pvx$ of $pvxy$. These two cells share $pxy$.
+In projection $u,v$ are therefore strictly on opposite
+sides of $xy$, just as $x,y$ were strictly on opposite
+sides of $uv$. The diagonals cross strictly, so
+Lemma~\ref{exchange} gives a refilling. It is unique, since
+the only remaining possible cell is $uvxy$, needed exactly
+when the two cones alone do not fill the volume.
+
+An allowed step removes at most two original cones.
+For the only possible exception, three cones participating
+in a strict inverse flip would fill a neighborhood of the
+open central edge. That edge must contain $p$ as an endpoint,
+since otherwise all three cones would share a face.
+In the original cone mesh this would be an internal edge
+from $p$ to a degree-three site, which does not exist.
+It follows that at least $d$ steps are required. Exchanging
+the isolated pairs in any order attains this bound.
+
+In a sequence of length $d$ every step removes two original
+cones and all $2d$ removed cones are distinct and stay lost.
+The two removed at each step are neighbors, hence form one
+of the final isolated pairs. Inductively, every earlier step
+has simply exchanged its pair. A strict inverse flip would
+have to use a third cell adjacent to the pair. It cannot
+be another original cone, and no cell in an earlier refilling
+can be adjacent to this pair, by isolation and preservation
+of radial boundary faces. Thus the step just exchanges its
+two cones. This leaves exactly the $d!$ orders asserted,
+including the empty order for $d=0$.
+\end{proof}
+
+\section{All minimizing marked meshes}\label{count}
+
+For this section suppose $Q$ is simplicial.
+Use row names $u,l$ for upper and lower. For every block
+make a list of candidate pairs of adjacent nodes in its middle
+$B,\bb$. Keep only pairs across free sides.
+For a pair $e$ let $e_B,e_{\bb}$ be its sets of local triangle
+numbers in the respective disks. These sets have total size two.
+In particular a pair straddling the two disks contributes one
+number to each. Define
+\[
+\begin{array}{c|cc}
+ &\text{Include }u\text{ if}&\text{Include }l\text{ if}\\ \hline
+ I(e)& e_B\cap H_{23}\ne\varnothing &e_B\cap H_{02}\ne\varnothing\\
+ J(e)& e_{\bb}\cap H_{02}\ne\varnothing &e_{\bb}\cap H_{23}\ne\varnothing
+\end{array}
+\]
+At most one set is nonempty. Across the interface the two links
+join numbers $5$ and $7$, and only $5$ occurs in the lists.
+Discard a pair if both sets are empty. Otherwise replace the
+empty set by $\{u,l\}$ and call the resulting two sets $A(e),Z(e)$
+in that order. They give the possible left and right rows at
+the outside of the whole block.
+
+For turn $t$ at $F$ let $P_t$ be the relation between the left
+and right rows of the opening region $R,L_r$. For $R$ alone
+it is
+\[
+            P^R_2=\{(u,l),(l,u)\},\qquad
+            P^R_5=P^R_6=\{(l,l)\}.
+\]
+To get $P_t$, interchange the output rows of $P^R_t$ when
+$r$ is odd.
+
+\begin{theorem}\label{classify}
+For a prescribed turn $t$, choose one candidate $e_i$ in each
+block, subject to
+\begin{equation}\label{compatible}
+\begin{aligned}
+ Z(e_i)\cap A(e_{i+1})&\ne\varnothing &&(1\le i<k),\\
+ \big(Z(e_k)\times A(e_1)\big)\cap P_t&\ne\varnothing .
+\end{aligned}
+\end{equation}
+Flipping the chosen pairs gives distinct meshes of minimum loss.
+For common minimizers require the last
+condition for each turn separately. This gives every minimizer
+except for the following extra meshes for $k=2$ and turn $2$.
+In the first $S$ of block $1$ and the last $S$ of block $2$
+independently flip any pair across a free side with at least one
+member in $H_S$. None of these extra meshes is common.
+\end{theorem}
+
+\begin{proof}
+Take any marked mesh of loss $2k$. By
+Proposition~\ref{shortest} its lost cones form $k$ isolated
+pairs, each exchanged as in Lemma~\ref{exchange}. Since $Q$
+is simplicial these are all strict flips.
+Close the marked traversal formally through $F$, counting the
+contacts as links. The middle cell $uvxy$ of each flipped pair
+has just two neighbors. They must occur with it in one
+three-cell visit. Using the shortcut between the end cells
+as well would close a separate cycle. If the entering and
+leaving ports were at one old cone, record that node alone.
+If they were at different old cones, record both in order.
+All exterior links are preserved, so this gives a simple cycle
+in $G$ with the specified turn and at most $k$ missed nodes.
+By Theorem~\ref{graph} and the block argument, it misses one
+node of $X$ in each block and no others. In particular each
+flip accounts for exactly one omission.
+
+In this cycle the parity of the number of used links at the
+interfaces is the same all the way around. Suppose first that it is even. At least $k$ of the
+$2k$ flanks $S$ are fully visited, since there are only $k$
+omissions. No such $S$ has a through passage. Two nonconsecutive
+such disks would separate the cycle, since each portion between
+them contains visited nodes. Thus $k=2$, and the two fully visited
+flanks must be the adjacent ones between blocks $1$ and $2$.
+Their common interface is unused, since two links there would
+join two returns into a separate cycle. Each remaining disk must
+give two through passages, as the cycle covers nodes on both
+sides of it along the resulting linear order.
+
+The two remaining flanks each need one omission in $H_S$.
+All these nodes are nonports, so their partners must be in
+the same disks. In $R$ the sole spanning pair uses turn $2$.
+Conversely the indicated choices of pairs suffice, using the
+returns at the unused interface, the one-omission path pairs
+in the opposite flanks, the spanning pairs in $B,\bb,R$ and
+the two separate rows in $L_r$. These form one cycle.
+There is always a free choice in each required $S$. At site
+$4$ every pair of consecutive sectors meets $H_S$, and
+Lemma~\ref{ear} applies.
+
+In the odd case there is one through passage per disk. In each block the
+middle pair $B,\bb$ must contain the omission by
+Lemma~\ref{barrier}. The outer ports of this middle pair
+have owners $0,1$ in the respective local numberings.
+Neither belongs to $X_B=X_{\bb}$. Consequently a node omitted
+in the middle cannot be paired for a flip with a node of a
+flanking $S$. The lost pairs must be precisely one per middle.
+
+Both flanking disks switch rows. If $B$ has the omission,
+the link from $B$ into $\bb$ must be lower, since $\bb$ is
+fully visited. An upper entry to the whole block then calls
+for $23$ in $B$, a lower entry for $02$. The right row
+is unrestricted. If $\bb$ has the omission, the link into it
+must be upper. An upper exit from the block calls for $02$
+in $\bb$ and a lower exit for $01$. Its left row at the
+block boundary is unrestricted. These are exactly the tests
+for $I,J$.
+
+Conversely, each indicated choice of a row and an omission
+has the required path by Lemma~\ref{finite}. For a pair across
+the middle interface, the omitted node leaves the other member
+of the pair using its two remaining links, just as for a pair
+within one disk. Lemma~\ref{exchange} therefore implements every
+row pair in $A(e)\times Z(e)$.
+
+A spanning through passage in a two-row strip uses exactly
+one horizontal link across every cut between successive columns,
+by parity. It must use every rung to cover both nodes of each
+column. This gives exactly the stated relation $P_t$ on joining
+it to $R$. The independent row choices at the block boundaries
+can thus be joined precisely under~\eqref{compatible}.
+Different choices of pairs lose different original cones, and
+the refilling of each pair was forced. This proves the bijection.
+The extra meshes in the even case use no middle pair
+and so cannot serve the other two turns. For a common mesh one
+fixes the middle pairs and may choose the rows afresh for each
+turn.
+\end{proof}
+
+\subsection{Counting meshes}
+
+The test uses only three nonempty subsets of a two-element set.
+For each candidate $e$ in the first block add one to the count
+at state $(A(e),Z(e))$. For the next block start new counts
+at zero. From state $(A,Z)$ and for each candidate $e$ with
+$Z\cap A(e)\ne\varnothing$, add the whole old count to the
+new state $(A,Z(e))$. After block $k$ keep the states passing
+the final test of~\eqref{compatible}. For the exceptional case of Theorem~\ref{classify}
+add the product of the two extra candidate counts. This takes
+$O(k)$ integer additions and at most one multiplication. In particular an intersection containing
+two choices still makes a single contribution.
+
+\subsection{An integer example}
+
+For $k=3$ and $r=1$, the supplied program \texttt{example.py}
+constructs $Q,p$ with integer coordinates. With $*$ denoting
+the full row set, the local counts of free candidates are
+\[
+\begin{array}{c|rrrrr}
+\text{Block}&(*,*)&(u,*)&(l,*)&(*,u)&(*,l)\\ \hline
+1&22&2&1&2&1\\
+2&23&3&1&2&2\\
+3&22&3&1&2&2
+\end{array}
+\]
+Here $u,l$ in a state mean singleton sets. The counts of
+minimum-loss meshes for turns $2,5,6$ are respectively
+$25\,480$, $23\,080$, $23\,080$. Exactly $22\,956$ of the
+meshes are common minimizers.
+
+For reproducibility we describe the coordinates. Number the
+sites starting at zero with $U,V$, followed by the $w_j$ in order.
+Append the interior sites in disk order and, within each
+disk, in increasing local order. On each edge $ij$, $i<j$,
+give the weight
+\[
+                  1+((5i+7j+ij)\bmod 17).
+\]
+Solve the weighted neighbor-average equations with the three
+sites of $F$ in increasing order fixed at $(0,0),(1,0),(0,1)$.
+Multiply both coordinates by the determinant of the reduced
+weighted Laplacian. In these integer coordinates take height
+zero on triangle number zero of the first disk. Propagate
+affine height functions to neighboring triangles, skipping $F$.
+Across side $ij$ add the edge weight times the signed doubled
+area with base $ij$, taken positive on the new triangle.
+Subtract the affine function through the three lifted rim sites
+and scale heights to relatively prime integers. If $d$ is the
+planar scale and $h$ the least height, use
+\[
+                 p=(\lfloor d/3\rfloor,\lfloor d/3\rfloor,1-16h).
+\]
+This construction only supplies data. The program checks
+consistency and all supporting inequalities directly.
+
+\section{Verification and scope}
+
+The companion files require Python 3.10 or later, with
+assertions enabled. The command \texttt{python3 -B check.py}
+verifies the local tables, the forests and the two spoke tests.
+It also assembles the cycles and paths on six sample spheres,
+including a balanced example with $k=3$ and $r=21$.
+For $k=2$ it also checks all $64$ choices of the two flank
+omissions in the even case at each of $r=1,2,13$.
+The arguments with four ports, the count of loss components
+and the gluing proofs apply to all the stated parameters.
+
+The command \texttt{python3 -B example.py} checks the integer
+example with $122$ vertices of $W$, comparing the count
+recurrence with enumeration of pair lists and binary rows.
+It constructs a common mesh of $240$ cells and a free mesh of
+$238$ cells. It checks their boundary triangles, volumes and
+four traversals, and all $56\,883$ unordered cell pairs in the
+two meshes. For each pair it clips the edges of either
+tetrahedron by the other, requiring only intersections in
+the common face. Any extreme point of the intersection must
+lie on an edge of at least one tetrahedron. Otherwise the
+two minimal containing faces have dimensions at least two and
+share a nonzero direction along which the point could move
+both ways. All tests use integer arithmetic.
+
+Our losses are measured from the specified cone mesh.
+No optimality among different starting vertices is asserted.
+The example supplies a limitation of the forest criterion
+and a family with sharp geometric repairs. The unrestricted
+existence problem for a traversal remains open.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi designed and developed the research framework,
+chose the problem, directed the investigation and set requirements
+for exact verification and publication. OpenAI Codex developed
+the constructions, arguments, illustrations, verification programs
+and manuscript. The checks were internal to the project.
+
+\begin{thebibliography}{99}
+\newcommand{\proj}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/a3034ceb11ba777549a61738f2fe78e13ea7137a/problems/16-hamiltonian-tetrahedralization/#1.pdf}{\emph{#2}}}
+
+\bibitem{blocked}
+N.~Abdul-Hadi, \proj{blocked-triangles}{Blocked triangles in projections
+of convex three-polytopes and prescribed paths through tetrahedra},
+preprint, 2026.
+
+\bibitem{walls}
+N.~Abdul-Hadi, \proj{blocked-walls}{Forced loss of blocked walls in
+Hamiltonian tetrahedralizations}, preprint, 2026.
+
+\bibitem{cuts}
+N.~Abdul-Hadi, \proj{four-cycle-cuts}{Four-cycle cuts and Hamiltonian
+tetrahedralizations of convex three-polytopes}, preprint, 2026.
+
+\bibitem{fans}
+N.~Abdul-Hadi, \proj{fan-trees}{Joining cycles and retaining tetrahedra
+in Hamiltonian tetrahedralizations of convex three-polytopes},
+preprint, 2026.
+
+\bibitem{five}
+N.~Abdul-Hadi, \proj{five-connected}{Pulling and Hamiltonian
+tetrahedralizations of five-connected convex three-polytopes},
+preprint, 2026.
+
+\bibitem{sat}
+N.~Abdul-Hadi, \proj{saturated}{Saturated projections and
+Hamiltonian tetrahedralizations of convex three-polytopes},
+preprint, 2026.
+
+\bibitem{arkin}
+E.~M. Arkin, M.~Held, J.~S.~B. Mitchell and S.~S. Skiena,
+\href{https://doi.org/10.1007/BF01782475}{\emph{Hamiltonian
+triangulations for fast rendering}}, The Visual Computer
+\textbf{12} (1996), 429--444.
+
+\bibitem{plantri}
+G.~Brinkmann, H.~Van den Camp and B.~D. McKay,
+\href{https://users.cecs.anu.edu.au/~bdm/plantri/}{\texttt{plantri}},
+planar graph generator.
+
+\bibitem{lo}
+O.-H.~S. Lo, J.~M. Schmidt, N.~Van Cleemput and C.~T. Zamfirescu,
+\href{https://doi.org/10.37236/8440}{\emph{Shortness coefficient of
+cyclically 4-edge-connected cubic graphs}}, Electronic Journal of
+Combinatorics \textbf{27} (2020), no.~1, P1.43.
+
+\bibitem{mckay}
+B.~D. McKay, \href{https://users.cecs.anu.edu.au/~bdm/data/planegraphs.html}{\emph{Plane graphs}},
+non-Hamiltonian cubic polyhedral graph tables.
+The \href{https://users.cecs.anu.edu.au/~bdm/data/}{data}
+are used under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+The disk in Table~\ref{disktable} is a relabeled submap.
+
+\bibitem{topp}
+The Open Problems Project,
+\href{https://topp.openproblem.net/p29}{\emph{Hamiltonian
+tetrahedralizations}}, Problem~29, accessed December 29, 2026.
+\end{thebibliography}
+\end{document}

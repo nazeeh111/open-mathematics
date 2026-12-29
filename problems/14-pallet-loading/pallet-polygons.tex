@@ -1,0 +1,1850 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.18in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={How many integer parameters describe a pallet packing?},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\ind}[1]{[\,#1\,]}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\VV}{\mathsf V}
+\newcommand{\calA}{\mathcal A}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\num}{\mathcal N}
+\definecolor{ink}{HTML}{192E3D}
+\definecolor{tileh}{HTML}{FAE7B7}
+\definecolor{tilev}{HTML}{89B9CE}
+\definecolor{deep}{HTML}{11566B}
+\definecolor{clay}{HTML}{8A3B14}
+\definecolor{mist}{HTML}{E8EDF0}
+\tikzset{frame/.style={draw=ink,line width=.62pt},
+ guide/.style={draw=ink!65,line width=.37pt},
+ lead/.style={draw=ink,line width=.5pt,-{Stealth[length=1.6mm]}},
+ note/.style={font=\footnotesize,align=center,text=ink,inner sep=2pt}}
+\setlength{\emergencystretch}{1.6em}
+\raggedbottom
+\allowdisplaybreaks[2]
+\title[Integer parameters for pallet packings]{How many integer parameters\\ describe a pallet packing?}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 11B25, 52C15}
+\keywords{Pallet loading, lattice points, affine images, residue classes, short generating functions}
+\date{}
+\begin{document}
+\begin{abstract}
+A rectangular array of tiles needs just two integer indices.
+What if the indices may range over any convex polygon and the
+tile positions may depend affinely on both indices? We give
+pallets for which every optimal packing requires exponentially
+many such arrays in the binary input length. Three indices
+still require exponentially many arrays, while four suffice
+with at most 53 arrays and linearly many bits in total.
+Even with cancellation and arbitrary real weights, two indices
+require superpolynomially many arrays. The signed lower bound
+uses a result about a single step on \(2n\) consecutive integers.
+With arbitrary polynomial weights of degree at most \(r\),
+a sum of residue classes producing this step needs
+\(2^{\Omega((\log(n/(r+1)))^{1/4})}\) classes
+as \(n/(r+1)\) tends to infinity.
+The unrestricted pallet decision problem remains open.
+\end{abstract}
+\maketitle
+
+\section{Choosing the packing as well as the description}\label{intro}
+
+A pallet measuring \(157\times63\) fits \(190\) copies of a
+\(4\times13\) tile. This leaves eleven unit squares vacant.
+Two of them lie at the centers of separate squares of side
+\(25\). Each square can be filled around its center in either
+of the ways shown below, without disturbing another tile.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.147cm,y=.147cm]
+\foreach \sign/\pos in {1/0,-1/62}{
+ \begin{scope}[shift={(\pos,0)},xscale=\sign]
+ \foreach \k in {0,1,2}{
+  \filldraw[fill=tilev,frame] (4*\k,0) rectangle ++(4,13);
+  \filldraw[fill=tilev,frame] (13+4*\k,12) rectangle ++(4,13);
+  \filldraw[fill=tileh,frame] (0,13+4*\k) rectangle ++(13,4);
+  \filldraw[fill=tileh,frame] (12,4*\k) rectangle ++(13,4);
+ }
+ \fill[ink] (12,12) rectangle (13,13);
+ \end{scope}
+}
+\draw[guide] (0,-1)--(0,-3) (25,-1)--(25,-3);
+\draw[guide,|<->|] (0,-2)--(25,-2) node[midway,fill=white,note]{25};
+\node[note] at (49.5,-2) {Reflected};
+\node[note] at (31,12.5) {One cell};
+\draw[lead] (26.6,12.5)--(13.5,12.5);
+\draw[lead] (35.4,12.5)--(48.5,12.5);
+\end{tikzpicture}
+\caption{Both arrangements use twelve tiles.
+In the first example these choices are independent.
+The two centers stay fixed.}\label{fig:wheel}
+\end{figure}
+
+Having many possible packings is compatible with having a
+short description of one of them. Our question is how short
+a description can be when the packing itself is free to change.
+
+\subsection*{Records}
+Use a bottom left corner, called an \emph{anchor}, to locate
+a tile. A record specifies one orientation and gives all the
+anchors
+\begin{equation}\label{record}
+             F(u),\qquad u\in C\cap\Z^e ,
+\end{equation}
+where \(C\) is a bounded convex set and \(F\) an affine map
+to the plane. The number of integer parameters is \(e\).
+For a rectangular grid the index pair ranges over a box.
+A triangular region of indices, for instance, can give a
+sequence of rows each one tile shorter than the previous one.
+
+In a \emph{positive} description take the union in each
+orientation, allowing duplicates. In a \emph{signed}
+description assign one real weight to the record. Add it
+once per parameter point, including repeated images.
+At every oriented anchor the resulting weight must be one
+if a tile is there and zero otherwise. We also consider weights
+that are polynomials in the parameters. In either format
+one may discard placements outside the pallet. This restricts
+\(C\) by a convex condition. For lower bounds we put no
+restriction on the number of faces or on real coefficients.
+
+\subsection*{The five binary inputs}
+The two walls \(W,H\), the two tile sides \(a,b\), and the
+requested count \(n\) are positive integers in binary. Their
+total bit length is \(L\). Positions may be real. Each tile
+independently chooses an axis-parallel orientation and the
+interiors must be disjoint. The complexity of the decision
+problem, including membership in \(\mathsf{NP}\), is open
+\cite{TOPP}. We study the minimum number of records for an
+optimal packing, allowing at most \(e\) parameters in each
+record. A lower bound for a single orientation leaves all tiles
+of the other orientation free.
+
+Our examples come from the first attaining width in
+\cite[Theorem~1.1]{Width}. For integers
+\(\beta\ge2,\ s\ge1,\ d\ge h\), put
+\begin{equation}\label{model}
+\begin{gathered}
+ a=\beta s+1,\qquad h=a-s,\qquad b=da+1,\qquad N=d+h,\\
+ Q=(h+1)(a-1)+(s-1)a\ind{\beta\text{ even}},\qquad
+ q=Q+\nu a,\qquad \nu\in\Z_{\ge0},\\
+ W=qb+1,\qquad H=\beta b+Na,\qquad n=\fl{WH/(ab)} .
+\end{gathered}
+\end{equation}
+This count is attained, leaving \(ah-1\) unit cells vacant.
+A full column contains \(\beta\) vertical tiles of width \(a\)
+and \(N\) horizontal tiles of width \(b\).
+The opening example has \(\beta=d=3,\ s=1,\ \nu=0\).
+
+Write \(K=\fl{(\beta-1)/2}\), so that \(\beta=2K+1\)
+or \(2K+2\). The first attaining width corresponds to \(\nu=0\).
+
+\begin{theorem}[Positive descriptions]\label{main}
+At the first attaining width in \eqref{model} the minimum
+numbers of positive records for a whole optimum satisfy
+\[
+\begin{array}{@{}lccc@{}}
+\toprule
+\text{Integer parameters per record}&2&3&4\text{ or more}\\
+\midrule
+\text{Least number of records}&\Theta(h)&\Theta(\min(K+1,s))&\Theta(1)\\
+\text{Upper bound, odd }\beta&8+30Ks&8+45\min(K,s)&53\\
+\text{Upper bound, even }\beta&8+20(h-1)&8+66\min(K+1,s+1)&74\\
+\bottomrule
+\end{array}
+\]
+The explicit upper bounds hold throughout \eqref{model}.
+They use disjoint records, injective on their integer
+domains, with a constant number of integer linear inequalities
+and \(O(L)\) bits per record.
+
+For every \(\nu\ge0\) the two-parameter lower bound holds
+for the horizontal tiles alone. With three parameters the
+vertical tiles alone require
+\[
+                   \Omega\left(1+\frac{sK}{K+s+\nu}\right)
+\]
+records. In particular the orders at the first width persist
+for \(\nu=O(K+s)\).
+\end{theorem}
+
+\begin{theorem}[Allowing cancellation]\label{signed}
+In \eqref{model}, every signed description of the horizontal
+anchors of any optimum with at most two integer parameters
+per record requires
+\[
+                    2^{\Omega((\log h)^{1/4})}
+\]
+records. For any fixed \(0<\delta<1\) this still holds with
+polynomial weights of total degree at most \(h^{1-\delta}\),
+with the implicit constant allowed to depend on \(\delta\).
+\end{theorem}
+
+For example take \(\beta=2K+1,\ K=s=2^t,\ d=h,\ \nu=0\).
+Then \(L=\Theta(t)\), and both wall lengths and the vacant
+area are exponential in \(L\). Both \(W/b\) and \(H/b\)
+also grow exponentially. The first two positive lower bounds
+are exponential in \(L\), and the signed lower bound is
+superpolynomial in \(L\).
+
+\subsection*{The arithmetic question}
+Suppose the contribution of each summand is confined to
+one residue class, with no limit on its period. Can a few
+summands produce a long interval of zeros followed by a long
+interval of ones? All logarithms without a subscript are to
+base two.
+
+\begin{theorem}[A step on the integers]\label{step}
+Take integers \(T\ge1\), \(r\ge0\). Suppose \(p_i\)
+are positive integers, \(r_i\) are integers and \(c_i\)
+are real polynomials of degree at most \(r\). If
+\[
+  \sum_{i=1}^m c_i(j)\ind{j\equiv r_i\bmod p_i}
+        =\ind{j\ge0}\qquad(-T\le j<T,\ j\in\Z),
+\]
+then for all sufficiently large \(T/(r+1)\),
+\[
+          \log m\ \ge\ 2^{-12}\big(\log(T/(r+1))\big)^{1/4}.
+\]
+The bound also holds for the reversed step.
+\end{theorem}
+
+A small number of residue classes can use very large periods.
+For instance, the singleton hits of period \(2T\) represent the
+step with \(T\) summands. Sun's local--global theorem for sums
+of periodic maps \cite{Sun} uses the number of distinct
+frequencies of their periods. That number can be large for a
+single class. Here we use the sparsity of the large classes and
+compare conditional second moments for the smaller ones.
+No bound on the size of the coefficients is needed.
+
+\subsection*{Plan}
+We give the four-parameter construction first. A horizontal
+slice reduces the signed lower bound to Theorem~\ref{step}.
+The three-parameter obstruction comes from short intervals
+of columns in which many vertical tiles must change position.
+We then prove the arithmetic theorem and give an application
+to short generating functions. The last section discusses
+verification and the distinction between few records and short
+records.
+
+\section{Writing a whole packing with four indices}\label{build}
+
+Begin with \(\beta=2K+1\). The construction of
+\cite[Sections~4--5]{Width} uses many stages, each consisting
+of a few rectangular grids. We separate the stage number into
+a quotient and a remainder. After this separation, both the
+grids and the range of each index are described by affine
+expressions.
+
+\subsection*{How to read a row of the tables}
+Each row gives an orientation, a phase \(\phi\), an interval
+\([l,r)\) of starts, a base \(y_0\) and a row count \(m\).
+The tile dimensions \((w_0,h_0)\) are \((b,a)\) for \(\HH\)
+and \((a,b)\) for \(\VV\). Use the two tile indices \(t,j\)
+and set
+\begin{equation}\label{how}
+\begin{aligned}
+ &x=\phi+w_0t,\qquad l\le x<r,\qquad 0\le j<m,\\
+ &y=y_0+h_0j \quad\text{from below},\qquad
+ y=H-y_0-h_0(j+1)\quad\text{from above}.
+\end{aligned}
+\end{equation}
+The interval in this rule restricts the \emph{left edge}.
+In particular a vertical tile may cross the right end of
+that interval. The inequalities \(0\le t\le W,\ 0\le j\le H\)
+may always be imposed. Empty ranges contribute nothing.
+
+\subsection*{The intervening stages}
+Let \(X_i=(a-1)ib\). Between \(X_i\) and \(X_{i+1}\) for
+\(1\le i<h\), take
+\[
+     0\le z<s,\quad 0\le c<K,\qquad v=Kz+c,\qquad
+     i=\begin{cases}
+       2v+1&\text{from above},\\
+       2v+2&\text{from below}.
+     \end{cases}
+\]
+Here \(v\) counts earlier visits to the same side. The opposite
+side has had \(Kz'+c'\) visits, where
+\[
+ (z',c')=
+ \begin{cases}
+ (z,c)&\text{from above},\\
+ (z,c+1)&\text{from below with }c<K-1,\\
+ (z+1,0)&\text{from below with }c=K-1 .
+ \end{cases}
+\]
+These are the only three cases. Use the abbreviations
+\begin{equation}\label{vars}
+\begin{gathered}
+  X=X_i,\quad F=X_{i+1},\quad Y=(ai+z)b,\quad Z=Y+b,\\
+  u=Ks-v,\quad w=h-i-u,\quad p=K-c,\quad p'=K-c',\\
+  U=ua+Kb,\qquad L_0=(u-1)a+(p-1)b .
+\end{gathered}
+\end{equation}
+The letter \(Y\) is the abscissa of the intervening vacancy
+of height one. Table~\ref{tab:stage} gives fifteen rules.
+
+\begin{table}[ht]
+\centering
+\caption{A stage of the odd-band construction. Each nonempty
+row gives one record in each of the three cases for the opposite side.}
+\label{tab:stage}
+\begin{tabular}{@{}cccll@{}}
+\toprule
+ &Phase&Start interval&Base&Rows\\
+\midrule
+\(\HH\)&\(0\)&\([X,F)\)&\(0\)&\(u-1\)\\
+\(\HH\)&\(0\)&\([X,Y)\)&\((u-1)a\)&\(1\)\\
+\(\HH\)&\(0\)&\([X,F)\)&\(H-wa\)&\(w\)\\
+\(\HH\)&\(1\)&\([X+1,Y+1)\)&\(U\)&\(d\)\\
+\(\HH\)&\(1\)&\([X+1,F+1)\)&\(U+da\)&\(i\)\\
+\(\HH\)&\(0\)&\([Y,Z)\)&\(L_0\)&\(d+1\)\\
+\(\HH\)&\(0\)&\([Z,F)\)&\(U-a\)&\(d+1\)\\
+\midrule
+\(\VV\)&\(z\)&\([X,Y)\)&\(ua\)&\(p\)\\
+\(\VV\)&\(z+1\)&\([X,Y+1)\)&\(ua+pb\)&\(c\)\\
+\(\VV\)&\(z\)&\([Y,F)\)&\((u-1)a\)&\(p-1\)\\
+\(\VV\)&\(z+1\)&\([Y+1,Z)\)&\(L_0+(d+1)a\)&\(c+1\)\\
+\(\VV\)&\(z+1\)&\([Z,F)\)&\(L_0\)&\(c+1\)\\
+\(\VV\)&\(z'\)&\([X,F)\)&\(H-wa-p'b\)&\(p'\)\\
+\(\VV\)&\(z'+1\)&\([X,F)\)&\(H-wa-Kb\)&\(c'\)\\
+\(\VV\)&\(a-i\)&\([X,F+1)\)&\(U+(d+i)a\)&\(1\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{example}\label{stage}
+Take \(K=s=2,\ d=9,\ \nu=0\).
+The tile has sides \(11,100\) and the pallet measures
+\(10001\times698\). At stage \(i=4\) measure from below,
+with \(z=0,\ c=1,\ u=3\). Then \(Y=4400,\ Z=4500\)
+and \(L_0=22\). The row for \(\VV\) on \([Y+1,Z)\)
+gives
+\[
+         x=1+11t,\qquad 400\le t\le408,\qquad
+         y=132+100j,\qquad j\in\{0,1\}.
+\]
+The eighteen starts lie in the dark rectangle of
+Figure~\ref{fig:return}.
+\end{example}
+
+\subsection*{The ends}
+For the initial grids measure from above and put \(u=Ks\),
+\(U=ua+Kb\). For the terminal grids measure from below.
+The same interpretation \eqref{how} gives
+\[
+\begin{array}{@{}cccll@{}}
+\toprule
+ &\text{Phase}&\text{Start interval}&\text{Base}&\text{Rows}\\
+\midrule
+\HH&0&[0,X_1)&0&u\\
+\VV&0&[0,X_1+1)&ua&K+1\\
+\HH&0&[0,X_1)&U+b&d+1\\
+\VV&0&[0,X_1+1)&H-U&K\\
+\HH&0&[0,X_1)&H-ua&u\\
+\midrule
+\VV&s&[X_h,W)&0&K+1\\
+\HH&1&[X_h+1,W)&(K+1)b&N\\
+\VV&s&[X_h,W)&(K+1)b+Na&K\\
+\bottomrule
+\end{array}
+\]
+
+\begin{proposition}\label{construct}
+For odd \(\beta\) the tables give the three explicit upper
+bounds of Theorem~\ref{main}.
+\end{proposition}
+\begin{proof}
+Here are details of the conversion from the grids of
+\cite[Sections~4--5]{Width}. With equal side counts there are
+no repeated visits to one side before the next visit to the
+other. Thus the first advance is at \(X_1\), the stride is
+\((a-1)b\), and the return after advance \(i\) is at
+\(X_i+(i+z)b=Y\). The groups of vertical bands on the active
+side have sizes \(p,c\) before this return and \(p-1,c+1\)
+afterwards. Their phases are \(z,z+1\). The two unchanged
+groups on the opposite side have sizes \(p',c'\) and phases
+\(z',z'+1\). These give the first seven vertical rows of the
+table, including the temporary rise of the \(c+1\) bands from
+\(Y+1\) to \(Z\). The remaining vertical band has phase
+\(X\bmod a=a-i\). For phase \(\phi\), the first legal cut at
+or after \(X\) is \(X+((\phi-X)\bmod a)\). A start of this
+phase precedes the first such cut at or after \(F\) exactly
+when it is less than \(F\). Hence \eqref{how} implements the
+cuts directly. The horizontal rows use the starts \(0,1\bmod b\)
+of the same construction. The extra reversal grids in that
+construction have zero extent here.
+
+This reproduces the given packing, including its two ends.
+In the terminal part \(X_h\equiv s\bmod a\), and adding
+\(\nu\) periods changes only the right boundary. The grids
+are disjoint and each start in a grid has unique indices.
+In each of the three cases all the expressions in
+\eqref{how} are affine in \(z,c,t,j\), including the bounds.
+In particular we never divide a variable interval length by
+the tile width. Thus \(8+3\cdot15=53\) records suffice.
+
+Fixing the shorter of the two ranges of \(z,c\) one value
+at a time gives at most \(8+45\min(K,s)\) records.
+Fixing both gives fifteen rows per stage and \(2Ks\) stages.
+All inequalities can be made closed by subtracting one at
+strict integer upper bounds. Each coefficient is formed by
+a bounded number of arithmetic operations on the input
+parameters, hence has \(O(L)\) bits.
+\end{proof}
+
+\begin{proposition}[Local choices]\label{choices}
+The same set of vacant cells in this construction occurs in
+at least \(2^{2s}\) different optimal packings.
+\end{proposition}
+\begin{proof}
+Use the stages with \(c=0\), two for each \(z\). Measure
+from the chosen wall and put \(y_*=ua+(K-1)b\).
+In the square
+\[
+          [Y-b+1,Y+b)\ \times\ [y_*,y_*+2b-1)
+\]
+the table gives \(d\) vertical tiles on each of the left
+and right sides and \(d\) horizontal tiles along each of the
+top and bottom sides. In coordinates from the lower left of
+this square their rectangles of coverage are
+\[
+\begin{array}{ll}
+[0,b-1)\times[0,b), & [b,2b-1)\times[b-1,2b-1),\\
+{}[0,b)\times[b,2b-1), & [b-1,2b-1)\times[0,b-1).
+\end{array}
+\]
+Indeed \(L_0=y_*-a\) and \(U=y_*+b\).
+Only the central cell is vacant, as in
+Figure~\ref{fig:wheel}. These squares lie in separate stages
+since \(X+b\le Y\le F-b\). Each square may be reflected
+independently, preserving the vacancy.
+\end{proof}
+
+\subsection*{An even number of vertical tiles}
+Now \(\beta=2K+2\). The initial visits are all on the
+lower side with \(K+1\) bands, followed by alternating
+visits to the upper and lower sides. The upper side has
+\(K\) bands. We give the changes to the preceding formulas
+to make precise how many indices this costs.
+
+\begin{proposition}\label{evenbuild}
+The even case of Theorem~\ref{main} has the stated
+explicit upper bounds.
+\end{proposition}
+\begin{proof}
+Use the even construction in \cite[Sections~4--5]{Width}.
+Write \(J,J'\) for the numbers of bands on the active and
+opposite sides respectively. Write \(v,v'\) for earlier
+visits to these sides. The following are the four cases.
+Measure from below except on upper visits.
+\[
+\begin{array}{@{}lccccr@{}}
+\toprule
+\text{Visits}& i & J& J'&v&v'\\
+\midrule
+\text{Initial}&1\le i<s&K+1&K&i-1&0\\
+\text{Last initial visit}&s&K+1&K&s-1&0\\
+\text{Alternating, upper}&s+1+2m&K&K+1&m&s+m\\
+\text{Alternating, lower}&s+2+2m&K+1&K&s+m&m+1\\
+\bottomrule
+\end{array}
+\]
+Here \(0\le m<Ks\). The two alternating cases are absent
+for \(K=0\), and a side without bands needs no grid rows.
+Put \(v=Jz+c\), \(0\le c<J\), and use the primed version
+when \(J'>0\). In particular \(z'=s,\ c'=0\) is possible
+on the last visit. Use
+\[
+ X_i=\big((a-1)i+a\min(i-1,s-1)\big)b,\qquad
+ X=X_i,\quad F=X_{i+1},\quad
+ Y=X+(i+z)b,\quad Z=Y+b.
+\]
+In the remaining quantities in \eqref{vars} use \(J\)
+in place of \(K\) on the active side and \(J'\) on the
+opposite one. In particular \(p'=J'-c'\). The first five
+and last three grids still need at most eight records in
+total. Their rows in \cite{Width} have fixed edges for each
+input, independently of the stage indices.
+
+For clarity, take Table~\ref{tab:stage} with these band
+counts. Put \(\eta=1\) for \(i\le s\) and \(\eta=i\)
+otherwise. For \(i<s\) put \(T_0=X+(a-1)b+1,\ G=X+ab\).
+Otherwise take \(T_0=F+1,\ G=F\). Make the following
+substitutions in that table.
+\begin{itemize}
+\item In the fifth horizontal row use \(T_0\) as right end
+and \(\eta\) as row count. In the last horizontal row use
+right end \(G\).
+\item In the two rows for the opposite side use \(J'\)
+as its band count. In the last vertical row use right
+end \(T_0\) and base \(U+(d+\eta)a\).
+\end{itemize}
+The additional rows in the construction are the following.
+Use the first for \(i\le s\) and the rest for \(i<s\).
+\[
+\begin{array}{@{}cccll@{}}
+\toprule
+ &\text{Phase}&\text{Start interval}&\text{Base}&\text{Rows}\\
+\midrule
+\HH&1&[X+1,T_0)&U+(d+1)a+b&i-1\\
+\VV&a-i&[T_0,G)&U+da&1\\
+\VV&a-i&[G,F+1)&U-a&1\\
+\HH&1&[T_0,F+1)&U+da+b&i\\
+\HH&0&[G,F)&U-a+b&d+1\\
+\bottomrule
+\end{array}
+\]
+These are the extra phase-one rows and the two changes of
+position before consecutive visits to the same side, with
+the cuts written as start constraints as in
+Proposition~\ref{construct}.
+
+There is no need to index both pairs \((z,c)\) and
+\((z',c')\) in one record. Only the two rows on the
+opposite side involve the second pair. Their start intervals
+are \([X,F)\) and they do not use \(Y\). On an alternating
+sequence use \((z',c')\) there, recovering \(m\) affinely
+from \(v'\). On the initial sequence \(v'=0\) and we use
+the active pair throughout. Every row therefore uses at
+most two stage parameters and two tile parameters. The
+four cases contribute at most \(20+16+15+15=66\) rows.
+The quotient has at most \(s+1\) values and the remainder
+at most \(K+1\). Fixing one or both as before proves the
+remaining bounds.
+\end{proof}
+
+\section{A step in a horizontal slice}\label{slice}
+
+We now allow any optimum of \eqref{model}, both parities and
+all the stated widths. We use half-open rectangles for counting
+incidences. For an integer placement the column at \(x\) is
+the unit strip beginning at \(x\).
+
+\subsection*{Geometry used from the width and projection results}
+We recall the assertions in the notation needed here. The
+column counts and rank facts are from
+\cite[Sections~2--3]{Width}. The rigidity, constant intervals
+and vacancy permutation are from
+\cite[Lemmas~2.1, 2.2, 4.1 and 4.2]{Moving}.
+
+\begin{enumerate}
+\item In every optimum the anchors are integral. The columns
+with vacancies are isolated interior multiples of \(b\),
+in the order
+\[
+       P_1,R_1,P_2,R_2,\ldots,P_{h-1},R_{h-1},P_h .
+\]
+Here an \emph{advance} \(P_i\) has \(\beta+1\) vertical tiles
+and \(a-1\) vacant cells. A \emph{return} \(R_i\) has
+\(\beta-1\) vertical tiles and one vacancy. All horizontal
+starts have abscissae \(0,1\bmod b\).
+Write \(X_i=p_i b\) for the advance positions. They need
+not have the particular values in Section~\ref{build}.
+
+\item Between the first and last advances, each full column
+has a distinguished vertical tile. Exactly \(J\) vertical tiles
+lie below it, with \(J\) constant throughout. Here \(J\) may
+depend on the packing. Its bottom \(Jb+ka\) records the
+number \(k\) of horizontal tiles below it, called its level.
+
+\item The two full neighbors of any internal advance \(P_i\),
+\(2\le i\le h-1\), have distinguished tiles at opposite levels,
+one low and one high. The other vertical tiles continue
+across the advance. There is a permutation \(t_1,\ldots,t_h\)
+of \(0,\ldots,h-1\) such that the low level is at most \(t_i\)
+and the high level at least \(t_i+d+1\). On each of the strips
+\begin{equation}\label{strips}
+ [X_i-(h-i)b,X_i),\qquad [X_i+1,X_i+1+(i-1)b)
+\end{equation}
+all columns are full and the vertical intervals are fixed.
+The strips at different advances do not overlap.
+\end{enumerate}
+
+For the integrality assertion, flooring all starts preserves
+the separations, since their offsets are integral. One may
+instead take ceilings on just one axis. If there were a
+fractional abscissa, the leftmost column losing a tile under
+this change would have at least \(a\) vacant cells. On changing
+ordinates, one row would have at least \(a\) consecutive
+vacant cells. Both contradict the column description. Thus a
+lower bound obtained from these integral anchors includes all
+real placements.
+
+\begin{lemma}[Many steps]\label{jumps}
+Put \(g=\fl{h/8}\ge1\). There are at least \(h-3g\) disjoint
+pairs of consecutive intervals of indices \(j\), each of the
+form
+\begin{equation}\label{stepindex}
+            [p_i-g,p_i),\qquad [p_i,p_i+g) .
+\end{equation}
+At each of the \(g\) bottoms
+\[
+                   y=Jb+ka,\qquad h-g\le k<h,
+\]
+count the horizontal anchors at \((jb,y)\) and \((jb+1,y)\)
+together. The count is one throughout one interval and zero
+throughout the other. For any one advance the step has the same
+direction at all these bottoms.
+\end{lemma}
+\begin{proof}
+Keep \(g+1\le i\le h-g\) with \(t_i<h-g\). At most
+\(2g+g\) indices are lost. In the low column the distinguished
+tile contains the entire height range from \(Jb+(h-g)a\)
+up to \(Jb+ha\), since \(b=da+1\) and \(d\ge h\).
+In the high column every vertical tile below the distinguished
+tile ends at or below \(Jb+t_i a\), by continuation from the
+low column. The distinguished tile starts above the selected
+range. The selected rows are therefore filled by horizontal
+tiles. Their bottoms have the asserted form, since the heights
+of the \(J\) preceding vertical tiles sum to \(Jb\).
+This stays true on the corresponding strips of
+\eqref{strips}.
+
+At column \(jb+1\), the only horizontal tiles present have
+left edge \(jb\) or \(jb+1\), and each such tile is present.
+The pairs in \eqref{stepindex} sample just these strips.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.51cm,y=.58cm]
+\foreach \k/\y in {0/277,1/288,2/299}{
+ \node[note,anchor=east] at (-.2,\k+.5) {\(\y\)};
+ \foreach \j in {0,...,21}{
+   \fill[mist] (\j,\k) rectangle ++(1,1);}
+ \fill[tileh] (0,\k) rectangle (4,\k+1);
+ \fill[deep] (5,\k) rectangle (10,\k+1);
+ \fill[tileh] (20,\k) rectangle (22,\k+1);
+ \foreach \j in {0,...,3,20,21}{
+    \node[text=ink,font=\small] at (\j+.5,\k+.5) {\(1\)};}
+ \foreach \j in {5,...,9}{
+    \node[text=white,font=\small] at (\j+.5,\k+.5) {\(0\)};}
+}
+\draw[guide,step=1] (0,0) grid (22,3);
+\foreach \j/\lab in {0/40,4/44,5/45,9/49,10/50,14/54,19/59,21/61}{
+ \node[note] at (\j+.5,-.48) {\(\lab\)};}
+\draw[clay,line width=1.05pt] (10,-.08)--(10,3.3);
+\node[note] at (10,3.8) {Advance at \(5000\)};
+\draw[lead] (9.8,3.45)--(7.5,3.45);
+\draw[lead] (10.2,3.45)--(12.5,3.45);
+\node[note,anchor=east] at (-.1,3.42) {Bottom};
+\node[note] at (11,-1.25) {Index \(j\)};
+\end{tikzpicture}
+\caption{Horizontal starts in Example~\ref{stage}. An entry
+\(\delta\) denotes a start at \(100j+\delta\). A printed zero
+therefore counts as a hit. Blank cells have no start.
+The number of hits drops from one to zero at \(j=50\).}
+\label{fig:horizontal}
+\end{figure}
+
+\subsection*{Reading a record on one line}
+If the linear part of \(F\) has rank two, fix \(y\) and
+\(\delta=0\) or \(1\). The solutions of
+\[
+             F(u)=(jb+\delta,y),\qquad (u,j)\in\Z^2\times\Z
+\]
+before imposing the domain are empty or a translate of a
+subgroup. This follows by subtracting any one solution.
+The possible \(j\)'s form a singleton or a residue class.
+Since \(u\) is uniquely determined and affine in \(j\), the
+convex domain restricts that class to an interval.
+A polynomial weight of degree \(r\) becomes a polynomial
+of degree at most \(r\) in \(j\). A record whose image lies
+on a transverse line contributes at most one value of \(j\)
+for each \(\delta\), even counting all its multiplicities.
+
+\begin{proof}[Two parameters in Theorem~\ref{main}]
+The grid list in \cite[Sections~4--5]{Width} gives \(O(h)\)
+records at any of these widths. For the converse suppose
+\(m<g\), since otherwise we are done. Choose a bottom in
+Lemma~\ref{jumps} avoiding all horizontal-line and point
+images of the \(m\) records.
+Keep the more frequent step direction, leaving \(l\ge(h-3g)/2\)
+pairs. There are \(lg\) required hits in the intervals of ones.
+Two such intervals have a whole interval of zeros of length \(g\)
+between them. Each of the at most \(2m\) progressions on
+the chosen line either has step greater than \(g\), and hits
+each interval of ones at most once, or has smaller or equal step,
+and cannot pass through an interval of zeros. Its contribution is
+at most \(\max(l,g)\). Thus \(2m\ge\min(l,g)\).
+The bounded cases \(h<8\) follow from nonemptiness.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{signed} from Theorem~\ref{step}]
+Again we may suppose \(m<g\) and choose a bottom avoiding
+the horizontal-line and point images. In the signed description
+the progressions may cross all the intervals of zeros.
+But together they have at most \(4m\) endpoints, including
+singletons. Since \(h-3g>4m\), some pair in
+\eqref{stepindex} contains no endpoint. On this whole pair
+each contribution is zero or a polynomial times the indicator
+of one residue class. Translate by \(p_i\) and apply
+Theorem~\ref{step} to at most \(2m\) classes with \(T=g\).
+When \(r\le h^{1-\delta}\), the logarithm of \(g/(r+1)\)
+is at least \(\delta\log h-O(1)\).
+\end{proof}
+
+\section{A fourth coordinate in the vertical starts}\label{vertical}
+
+We now prove the three-parameter lower bound. Even with
+extra periods in the width, many vertical anchors lie in
+short intervals with regular spacing. Taking residues gives
+each such anchor four integer labels. We will show why these
+labels respect long arithmetic progressions despite the
+extra periods.
+
+We may assume \(K\ge32,\ s\ge2,\ \nu\le Ks/1024\).
+Otherwise \(1+sK/(K+s+\nu)\) is bounded by an absolute
+constant and nonemptiness suffices.
+
+\subsection*{Accounting for extra periods}
+Write \(\beta=2K+1+\epsilon\) with \(\epsilon\in\{0,1\}\).
+In a full column number vertical tiles from zero at the
+bottom. The bottom of rank \(r\) is
+\begin{equation}\label{verticalheight}
+                      y=rb+ka,\qquad 0\le k\le N .
+\end{equation}
+The level \(k\) is the number of horizontal tiles below it.
+A phase is the left edge modulo \(a\).
+Reflect vertically if necessary so the smaller number \(J\)
+of side ranks lies below the distinguished tile.
+Thus \(J\le K\).
+
+We give the relevant phase facts from
+\cite[Section~3]{Width} and \cite[Section~7]{Moving},
+specifying their use away from the first attaining width.
+The distinguished phase between \(X_i\) and \(X_{i+1}\)
+is \(a-i>s\). The other phases are in \([0,s]\).
+At a return one side rank is missing. Call the return lower
+or upper according to that rank. Just one rank changes its
+phase, the missing rank, from some \(z_i\) to \(z_i+1\).
+Every side rank is missing \(s\) times.
+
+For the last assertions the argument of
+\cite[Lemma~7.2]{Moving} applies unchanged. Indeed
+\eqref{verticalheight} determines \(r\) modulo \(a\),
+hence exactly since \(r<\beta<a\). In the return column
+the vacancy adds one to the residue of each vertical bottom
+above it. Each such tile meets at least one full neighbor,
+where its rank is this residue. Thus the surviving ranks
+omit just the number of vertical tiles below the vacancy.
+The omitted rank is replaced across two consecutive cuts.
+The others keep their phases, since at any single cut all
+replacements have the same phase. Ordinary cuts preserve
+phases by rank for the same reason, and internal advances
+preserve every side rank by continuation. Starting from
+phase zero after \(P_1\), the \((\beta-1)s\) increases
+must therefore be distributed \(s\) per side rank.
+
+Call the open strip between \(X_i\) and \(X_{i+1}\) gap
+\(i\), and let \(Y_i\) be its return abscissa. The two
+distances in units of \(b\) are
+\begin{equation}\label{gaps}
+       (Y_i-X_i)/b=i+z_i+aL_i,\qquad
+       (X_{i+1}-Y_i)/b=a-i-1-z_i+aR_i,
+\end{equation}
+where \(L_i,R_i\) are nonnegative integers. The total number
+of extra periods, including those at the walls, is
+\(\Delta=\epsilon(s-1)+\nu\).
+In particular \(p_i=(a-1)i+ae_i\), with \(e_i\) nondecreasing
+and between zero and \(\Delta\).
+
+There are \(Js\) lower and \((\beta-1-J)s\) upper returns.
+At least \((\beta-1-2J)s-1\) adjacent pairs are both upper.
+Each such pair needs an extra period on at least one side
+of its intervening advance, by \cite[Lemma~3.3]{Width}.
+Distinct pairs use disjoint choices from \eqref{gaps}. Hence
+\[
+                      2(K-J)s\le\nu+1-\epsilon,\qquad
+                      J\ge7K/8 .
+\]
+For even \(\beta\) assign one such extra period to each of
+any \(s-1\) of these upper pairs. For odd \(\beta\) assign
+none. Write \(f_i\) for the number of unassigned extra
+periods in gap \(i\). Call the gap bad if \(f_i>0\) and
+good otherwise. Then
+\begin{equation}\label{bad}
+ \sum_i f_i\le\nu,\qquad
+        X_{i+1}-X_i\le4ab f_i\quad\text{in a bad gap}.
+\end{equation}
+Indeed there are at most two assigned periods in a gap.
+In a good gap a lower return has both distances minimal,
+and an upper return has at most one extra period on each side.
+
+\subsection*{Short intervals of starts}
+Consider vertical anchors with
+\begin{equation}\label{select}
+      X_2<x<X_{h-1},\qquad
+      y=rb+ka,\qquad 0\le r<J,\quad d<k\le N .
+\end{equation}
+Every vertical tile meets a full column. Thus its rank
+there is \(r=y\bmod a\). No anchor in \eqref{select}
+starts at an advance, since all lower ranks continue across
+internal advances. At both ends of every internal gap
+(\(2\le i\le h-2\)) the lower ranks have level at most
+\(h-1\). Indeed they continue across the bounding advances,
+each having a neighbor with distinguished level at most \(h-1\).
+
+\begin{lemma}[Short intervals]\label{windows}
+Every anchor satisfying \eqref{select} in a good gap has
+\begin{equation}\label{address}
+    x=(an'+w-1)b+1+a\ell,\qquad
+    w=x\bmod a\in[0,s],\qquad 0\le\ell<d
+\end{equation}
+for some integer \(n'\).
+In a good internal gap with a lower return and missing rank
+\(r_0\), there are at least \(d(J-r_0)\) such starts with
+\[
+             n'=i+e_i,\quad w=z_i\ \text{or}\ w=z_i+1 .
+\]
+They occupy a single interval of width \(b-1\) immediately
+beside the return.
+\end{lemma}
+
+\begin{proof}
+A lower rank can change level between full columns only
+at a vertical cut of its phase that is also a horizontal
+cut. Without a horizontal cut, the remaining space has
+only one filling by vertical intervals of length \(b\).
+A horizontal cut is a multiple of \(b\) or one unit later.
+
+First suppose the return is lower. By \eqref{gaps} the
+gap length is \((a-1)b\). For any lower phase \(w\)
+the only possible cuts are
+\begin{equation}\label{pair}
+         (p_i+i+w-1)b+1,\qquad(p_i+i+w)b ,
+\end{equation}
+since \(p_i\equiv-i\bmod a\), \(2\le i\le h-2\) and
+\(0\le w\le s\). This includes \(Y_i\) and \(Y_i+1\)
+for the two phases at those cuts. A rank of constant
+phase begins and ends at level at most \(h-1\), so it can
+rise higher only between the two cuts in \eqref{pair}.
+This interval contains no multiple of \(b\), so each
+surviving lower rank is also low at the return itself.
+For the missing rank apply \eqref{pair} separately on
+each side of the vacancy, using \(z_i\) to the left
+and \(z_i+1\) to the right. Each interval has width
+\(b-1=ad\), and \(p_i+i=a(i+e_i)\), giving \eqref{address}.
+
+We need a strict inequality in \eqref{select}, including
+when \(d=h\). Write \(r_0 b+ta\) for the height of the
+vacancy. We use the changes of horizontal ranks of
+\cite[Lemma~4.1]{Moving}. Record the horizontal tiles in
+order of height, starting from rank zero, according to
+whether their abscissae are zero or one modulo \(b\).
+At an advance \(d+1\) consecutive ranks, starting between
+zero and \(h-1\), change from zero to one. At a return
+the ranks in \([t-d,t)\) change from one to zero.
+Indeed the ranks below its vacancy map unchanged to the
+full neighbors, and those above it map down by \(d\),
+so \([t-d,t)\) is the overlap. Every advance block
+contains rank \(d\). That rank must change back at the
+intervening return. Therefore \(t>d\).
+
+The lower vertical tiles preceding the vacancy all end
+at or below \(r_0b+(h-1)a\). A horizontal tile immediately
+below the vacancy meets one full neighbor and still has
+\(r_0\) vertical tiles below it there, as in
+\cite[Lemma~7.3]{Moving}. Thus in that neighbor rank
+\(r_0\) has level at least \(t>d\). The same holds for
+ranks \(r_0+1,\ldots,J-1\), since levels do not decrease
+up a column. These ranks are low at the return, so they
+all change at the same cut on the high side. The \(d\)
+starts per rank in that interval give the claimed count.
+
+Now suppose the return is upper. The distinguished level
+there is at most \(h\le d\), by \cite[Lemma~3.2]{Width}.
+On a side of the return without an extra period that level
+cannot change. Indeed its cut phase \(a-i\) has no
+simultaneous horizontal cut there. On the left with one
+extra period the only possible changes are at
+\(X_i+(a-1)b+1\) and \(X_i+ab\).
+From \(X_i+ab\)
+to the return the lower levels are therefore at most \(d\).
+A lower rank keeps its phase and cannot change at
+\(X_i+ab\), a cut of the distinguished phase. Its only
+possible changes inside \((X_i,X_i+ab)\) are the same
+pair \eqref{pair}. This gives \eqref{address}.
+Reflect horizontally for the right side. A strip
+\([jb+1,(j+1)b)\) reflects to another of the same form
+inside width \(qb+1\), and the phase \(w\) becomes \(s-w\)
+since \(q\equiv s-1\bmod a\). This proves the lemma.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.023cm,y=.019cm]
+\begin{scope}
+\clip (0,0) rectangle (199,310);
+\foreach \j in {0,...,8}{
+ \filldraw[frame,fill=tilev] (11*\j,11) rectangle ++(11,100);
+ \filldraw[frame,fill=tilev] (1+11*\j,111) rectangle ++(11,100);
+ \filldraw[frame,fill=tileh] (0,211+11*\j) rectangle ++(100,11);
+ \filldraw[frame,fill=deep] (100+11*\j,110) rectangle ++(11,100);
+ \filldraw[frame,fill=deep] (100+11*\j,210) rectangle ++(11,100);
+}
+\filldraw[frame,fill=tilev] (-10,111) rectangle ++(11,100);
+\filldraw[frame,fill=tileh] (-1,0) rectangle ++(100,11);
+\foreach \j in {0,...,9}{
+ \filldraw[frame,fill=tileh] (99,11*\j) rectangle ++(100,11);}
+\end{scope}
+\draw[frame] (0,0) rectangle (199,310);
+\foreach \j in {0,...,8}{
+ \foreach \y in {110,210}{
+  \filldraw[draw=ink,fill=white] (100+11*\j,\y) circle[radius=1.52pt];}}
+\draw[clay,line width=.75pt] (99.5,110.5) circle[radius=3pt];
+\foreach \y/\lab in {0/22,11/33,111/133,211/233,310/332}{
+ \draw[guide] (0,\y)--(-4,\y);}
+\foreach \y/\lab in {0/22,111/133,211/233,310/332}{
+ \node[note,anchor=east] at (-4,\y) {\(\lab\)};}
+\foreach \x/\lab in {0/4301,99/4400,199/4500}{
+ \node[note,anchor=north] at (\x,-3) {\(\lab\)};}
+\node[note] at (100,329) {Near the fourth return};
+\draw[lead] (222,167)--(201,167);
+\draw[lead] (222,256)--(201,256);
+\node[note,anchor=west] at (223,167) {Rank \(0\), bottom \(132\)};
+\node[note,anchor=west] at (223,256) {Rank \(1\), bottom \(232\)};
+\node[note,anchor=west] at (223,118) {\(x=4401+11\ell\), \(0\le\ell<9\)};
+\draw[lead,draw=clay] (226,57)--(145,57)--(105,105);
+\node[note,anchor=west,text=clay] at (227,57) {One vacant cell};
+\end{tikzpicture}
+\caption{The local geometry for the \(11\times100\) tiles in
+Figure~\ref{fig:horizontal}. We show a crop with the
+vertical scale compressed. The eighteen white dots mark
+the starts in the right interval of the construction.
+The circled vacancy is in column \(4400\).}
+\label{fig:return}
+\end{figure}
+
+\begin{lemma}[Ordered phases]\label{order}
+The phases \(z_i\) of the good internal lower returns
+are nondecreasing in their left-to-right order.
+\end{lemma}
+\begin{proof}
+At an increment from \(z_i\) to \(z_i+1\) on missing rank
+\(r_0\), every lower rank farther in, that is, every
+\(r_0<r<J\), has phase \(z_i\) or \(z_i+1\). Indeed the
+proof of Lemma~\ref{windows} forces these ranks to be
+replaced at the same cut beside the return. Compare two
+such increments, even with intervening bad gaps.
+If the first is on the outer rank, the inner phase
+is already at least the earlier phase and cannot decrease.
+If the first is on the inner rank, it increases to one
+more than the earlier phase and at the later increment
+is at most one more than the later phase.
+On the same rank use monotonicity directly.
+\end{proof}
+
+\subsection*{Choosing the anchors to count}
+Discard an index \(i\) if some \(i<j\le h\) has
+\[
+                   \sum_{l=i}^{j-1} f_l>(j-i)/64 .
+\]
+At most \(64\nu\) indices are discarded. Starting at the
+first such \(i\), cover the whole interval through \(j-1\)
+for a witnessing \(j\). Continue beyond that interval.
+The disjoint intervals cover all discarded indices and
+their total length is at most \(64\sum f_l\).
+In particular no bad gap remains.
+
+Keep only internal gaps with lower returns. Group them
+by \(z_i\). Each group has at most \(J\) returns because
+a rank increments at most once from a given phase.
+The integers \(n_i=i+e_i\) increase strictly and have
+total span at most \(h+\Delta\le5Ks\).
+By Lemma~\ref{order} the group spans, each the largest
+minus the smallest \(n_i\) in that group, sum to at most
+\(5Ks\). Discard groups of span exceeding \(256K\).
+There are at most \(5s/256\) such groups.
+
+From each remaining return with missing rank \(r_0\)
+choose just the \(d(J-r_0)\) starts in the single
+interval supplied by Lemma~\ref{windows}. These starts
+have labels \((w,n_i,\ell,r)\). Before the deletions each
+rank was missing \(s\) times. After allowing for both end
+gaps and all deletions, the number of chosen starts is
+at least
+\begin{equation}\label{total}
+ d\left(\frac{sJ(J+1)}2-(2+64\nu)K-\frac{5sK^2}{256}\right)
+                   \ge sK^2d/4 .
+\end{equation}
+Here we used \(J\ge7K/8\), \(K\ge32,\ s\ge2\) and
+\(\nu\le Ks/1024\).
+
+Divide the retained returns once more, this time by the value
+\[
+                    \fl{\frac1K\sum_{l<i}f_l}.
+\]
+This gives at most \(1+\fl{\nu/K}\) consecutive groups.
+We call them parts to distinguish them from the phase
+groups. Within a part fewer than \(K\) unassigned periods
+can occur between two retained gaps.
+
+\begin{lemma}[Labels and progressions]\label{lift}
+The label \((w,n_i,\ell,r)\) determines the chosen anchor.
+Suppose a progression of \(m=4K\) steps in vertical anchors
+of the packing has two chosen endpoints in the same part.
+Their labels are congruent coordinatewise modulo \(m\).
+\end{lemma}
+\begin{proof}
+The label recovers \(x\) and \(r\). Two vertical tiles
+starting at the same \(x\) meet a common full column and
+cannot have the same rank.
+
+Along the progression, all second differences of
+\(r=y\bmod a\) are multiples of \(a\) of absolute value
+at most \(2(\beta-1)<a\), since ranks range from zero
+to \(\beta-1\). Thus \(r\), and then \(k=(y-rb)/a\),
+vary affinely. The conditions in \eqref{select} persist
+by interpolation. Now \(w=x\bmod a\) is a lower phase
+in \([0,s]\), so \(w\) also varies affinely since \(2s<a\).
+In particular the two endpoint ranks and phases agree
+modulo \(m\).
+
+We need two consecutive terms of the progression in good
+gaps. If the endpoints are in the same gap, every term
+qualifies. Otherwise let their gap indices be \(i<j\).
+If there is a bad gap between them, then \(j-i\ge64\)
+by the first deletion. The total length of the intervening
+bad gaps is at most \(4ab(j-i)/64\) by \eqref{bad}.
+The horizontal span of the progression is at least
+\((j-i-1)(a-1)b\). Thus at most a quarter of the span
+is bad. Since fewer than \(K\) bad intervals intervene,
+there are at most \(m/4+K-1<m/2\) bad terms, allowing
+one extra point per interval. This proves the assertion.
+
+The integer \(v=(x-(w-1)b-1)/a\) varies affinely.
+At each good term it is \(bn'+\ell\), \(0\le\ell<d\),
+by Lemma~\ref{windows}. The two consecutive good terms
+therefore give its common difference in the form
+\(b\gamma+\delta\), with \(|\delta|<d\).
+For the endpoint
+labels we have \(\ell_m-\ell_0\equiv m\delta\bmod b\).
+But \((m+1)(d-1)<b\) since \(a\ge4K+3\), so this is
+equality in the integers. The difference of the two
+\(n'\)-values is then \(m\gamma\), as required.
+\end{proof}
+
+\begin{proof}[Three parameters in Theorem~\ref{main}]
+Within one record choose one integer preimage of each
+chosen anchor it contributes. If two preimages are
+congruent coordinatewise modulo \(m=4K\), convexity gives
+\(m+1\) equally spaced integer points from one to the other.
+Their images form a progression of vertical anchors. This
+uses positivity, since all images must belong to the packing.
+
+Fix a part, and let \(s_j\) denote the largest minus the
+smallest \(z_i\) among its retained returns. In one source
+residue class, the four label residues are fixed by
+Lemma~\ref{lift}. Rank \(r\) is fixed and \(\ell\) has
+\(O(d/K)\) choices. There are \(O(1+s_j/K)\) choices
+of \(w\), since \(w\) is \(z_i\) or \(z_i+1\).
+For each \(w\), at most two phase groups apply, with
+\(n_i\)-span at most \(256K\) each. This leaves only
+\(O(1)\) possible \(n_i\) in the specified residue.
+
+Over at most \(m^3\) source residue classes the part gives
+\(O(Kd(K+s_j))\) chosen anchors per record.
+The phases are ordered, so \(\sum_j s_j\le s\).
+Summing over at most \(1+\fl{\nu/K}\) parts gives
+\(O(Kd(K+\nu+s))\) per record. Comparing with \eqref{total}
+proves the lower bound. The tables in Section~\ref{build}
+give the upper bounds, and at least one record is needed
+for every positive count.
+\end{proof}
+
+\section{Short periods and rare hits}\label{periods}
+
+We turn to Theorem~\ref{step}. The obstacle is cancellation.
+A term with a large period rarely hits the sample. But the
+terms with small periods could have very large values at just
+those hits. To handle this we compare second moments after
+fixing some of the digits of the sampled integer.
+
+\subsection*{Two uses of the same integer}
+Assume the step representation and let
+\(I=[-T,T)\cap\Z\), \(V\) the real vector space of functions
+on \(I\) given by polynomials of degree at most \(r\)
+separately on its two halves. We will use \(j\in I\) both to
+select the residue classes and to evaluate the polynomials.
+We want an average in which multiplication by the indicator
+of a single class has a small absolute error after replacing
+that indicator by its density.
+
+Use the following weights, identical on the two halves.
+Write \(j=k-T\) or \(j=k\) with \(0\le k<T\) and put
+\begin{equation}\label{weights}
+ x_k=(k+1/2)/T,\; w(x)=(4x(1-x))^r,\; w_j=w(x_k),
+ \quad
+ \langle u,v\rangle=\frac1{2T}\sum_{j\in I} w_j^2 u(j)v(j).
+\end{equation}
+This is an inner product on \(V\) since all the weights are
+positive. Write \(\norm{u}^2=\langle u,u\rangle\).
+The weights keep polynomials concentrated near the endpoints
+from dominating the error.
+
+\begin{lemma}\label{apaverage}
+When \(T/(r+1)\) is sufficiently large, for every residue
+class \(J\) modulo \(m_0\ge1\) and every \(u,v\in V\),
+\[
+ \left|\frac1{2T}\sum_{j\in I\cap J}w_j^2 u(j)v(j)
+             -\frac1{m_0}\langle u,v\rangle\right|
+     \le C\frac{r+1}{T}\norm{u}\norm{v}
+\]
+with an absolute \(C\).
+\end{lemma}
+\begin{proof}
+For \(r=0\), count occurrences in each half. Now take
+\(r\ge1\). On one half choose a polynomial \(p\) of degree
+at most \(r\) giving \(u(j)\) at the points \(x_k\).
+Set
+\[
+      f(x)=w(x)p(x),\qquad F(\theta)=f((1+\cos\theta)/2).
+\]
+This even trigonometric polynomial has degree at most \(3r\).
+Orthogonality of its Fourier terms and Cauchy--Schwarz on
+their coefficients give, with norms on \([0,\pi]\),
+\begin{equation}\label{trig}
+   \norm{F'}_2\le3r\norm F_2,\qquad
+   \pi\norm F_\infty^2\le(6r+1)\norm F_2^2 .
+\end{equation}
+
+We claim that the change of variables costs only a constant
+in squared norm. To see this, interpolate \(p\) on the
+\(r+1\) points \(1/4+j/(2r)\), \(0\le j\le r\).
+On \([0,1]\) the sum of the absolute values of the Lagrange
+basis polynomials is at most
+\[
+   \sum_{j=0}^r\frac{(2r)^r}{j!(r-j)!}
+        =\frac{(4r)^r}{r!}\le(4\mathrm e)^r .
+\]
+Indeed all numerator factors have absolute value at most
+one, and \(r!\ge(r/\mathrm e)^r\) by integrating the
+logarithm. At each interpolation point \(w\ge(3/4)^r\).
+Since \(w((1+\cos\theta)/2)=\sin^{2r}\theta\), it follows that
+\[
+   |F(\theta)|\le(\mathrm e/48)^r\norm F_\infty
+         \le16^{-r}\norm F_\infty
+             \quad\text{when }\sin\theta\le 1/16.
+\]
+By \eqref{trig} these ends contain at most
+\((6r+1)/256^r\le7/256\) of the squared norm.
+On the rest, the absolute Jacobian is at least \(1/32\).
+Hence
+\[
+                  \int_0^\pi F^2\,d\theta
+                    \le64\int_0^1 f^2\,dx .
+\]
+
+Construct \(g,G\) in the same way for \(v\). Total variation
+is unchanged by this monotone reparametrization. Thus
+\[
+ \operatorname{Var}_{[0,1]}(fg)
+ \le\norm{F'}_2\norm G_2+\norm F_2\norm{G'}_2
+ \le384r\norm f_{L^2(0,1)}\norm g_{L^2(0,1)}.
+\]
+Taking \(g=f\), the midpoint average of \(f^2\) differs from
+its integral by at most \(\operatorname{Var}(f^2)/T\), by
+summing the variations on the \(T\) equal subintervals.
+Thus for \(T\ge768r\) this average is at least half the
+integral. Apply this to both factors. The maximum of \(|fg|\)
+is at most its variation since \(f(0)=0\). The discrepancy
+of \(\one_J-1/m_0\) on any prefix of integers is at most
+one in absolute value. Summation by parts on each half and
+Cauchy--Schwarz over the two halves prove the estimate.
+\end{proof}
+
+\subsection*{Grouping digits into independent coordinates}
+Write \(\rho=\log(T/(r+1))\). Take \(\rho\) sufficiently
+large, put
+\begin{equation}\label{sizes}
+ D=\ce{2^{-12}\rho^{1/4}},\qquad B=2^{36}D^4,\qquad
+ P=B^{D-1},
+\end{equation}
+and suppose for contradiction that \(m\le2^D\).
+A term is small if its period \(p_i\) is at most \(P\).
+Our product space will have independent coordinates of
+cardinality at least \(B\). A small period will need at
+most \(D\) coordinates.
+
+Number the digit positions in base \(p\) starting with
+position one for the units digit. For each prime \(p\le B\)
+put \(u_p=\ce{\log_p B}\). Use one grouped coordinate
+consisting of the residue modulo
+\[
+                         M=\prod_{p\le B}p^{u_p},
+\]
+where the product is over primes. This combines all the first
+\(u_p\) digits of those primes. Beyond that prefix, group
+the remaining positions at each such prime into successive
+blocks of \(u_p\) digits. For primes \(p>B\) use single
+digits as blocks, with no prefix. Include a block as one
+coordinate exactly when its first position \(k\) has
+\(p^k\le P\). Include the entire block, even if the last
+position passes that cutoff. Use the independent uniform law
+\(\mu\) on these coordinates.
+
+Write \(X\) for a random point and \(X(j)\) for the point
+read from \(j\), taking the digit in position \(k\) to be
+\(\fl{j/p^{k-1}}\bmod p\). On a complete common period
+these points have distribution \(\mu\) by the Chinese
+remainder theorem.
+
+\begin{lemma}[Coordinate costs]\label{blockcost}
+The grouped modulus has \(\log M<\rho/256\).
+The product of the cardinalities of the blocks needed
+by any period \(q_0\), excluding the grouped coordinate,
+is at most \(q_0\). Any \(t\) specified coordinates can be
+read from a single residue modulo an integer at most \(MP^t\).
+\end{lemma}
+\begin{proof}
+The product of primes in \((n,2n]\) divides
+\(\binom{2n}{n}\le2^{2n}\). Summing the logarithmic bounds
+over dyadic intervals up to the first power of two at least
+\(B\) gives \(\sum_{p\le B}\log p\le4B\).
+Primes above \(\sqrt B\) need at most two prefix digits
+each. Each of the remaining at most \(\sqrt B\) primes
+costs at most \(2\log B\) bits. Hence eventually
+\[
+       \log M\le9B=(9/4096+o(1))\rho<\rho/256 .
+\]
+
+A period needs a block at prime \(p\) if it prescribes at
+least its first digit. If it needs \(v\ge1\) included blocks
+at \(p\le B\), the first position in the last such block
+is \(vu_p+1\), so \(p^{vu_p+1}\mid q_0\). The full product
+of the \(v\) cardinalities is only \(p^{vu_p}\).
+At \(p>B\) the analogous product is \(p^v\), again a
+divisor. This proves the second bound even for partially
+prescribed blocks.
+
+Completing a lone block with the earlier blocks of its
+prime costs at most \(P\) besides the grouped coordinate,
+by the first-position cutoff and the same calculation.
+This gives the third bound.
+\end{proof}
+
+A small term requires no digits beyond the included blocks.
+Let \(\calA\) consist of the empty set, the coordinate sets
+needed by the small terms, and all their subsets.
+The cardinality of each block is at least \(B\), so
+\begin{equation}\label{small}
+ |A|\le D\quad(A\in\calA),\qquad |\calA|\le(m+1)2^D.
+\end{equation}
+For any \(A\in\calA\), the product of its block cardinalities
+is at most \(P\), excluding the grouped coordinate. This
+still holds after completing each selected block by all
+earlier blocks of that prime, since we remain within the
+blocks used by one small term.
+
+\subsection*{Conditional densities}
+Let \(E_i(j)=\ind{j\equiv r_i\bmod p_i}\). For any set \(A\)
+of coordinates write \(b_i(A,u)\) for the conditional
+density of this class given \(X_A=u\), using a full
+common period that includes \(p_i\).
+To evaluate the density, start with \(1/p_i\).
+\begin{itemize}
+\item If the grouped coordinate is specified, it must agree
+with \(r_i\) modulo \(\gcd(p_i,M)\). Multiply the density
+by this gcd.
+\item If a specified block contains \(l\) positions prescribed
+by \(p_i\), require agreement with the corresponding digits
+of \(r_i\) in those \(l\) positions and multiply by \(p^l\).
+\end{itemize}
+Set the result to zero on any disagreement. The rule follows
+by taking a uniform residue modulo the least common multiple
+of the relevant prime powers and \(p_i\). It allows both
+skipped blocks and partially prescribed ones.
+Denote by \(b_i(X)\) the density given all coordinates.
+Under \(\mu\),
+\begin{equation}\label{conditioning}
+  \EE_\mu[b_i(A,X_A)\mid X_S=z]
+     = b_i(A\cap S,z_{A\cap S}).
+\end{equation}
+Indeed the coordinates of \(A\setminus S\) are still
+independent and uniform. For a small term
+\(b_i(X(j))=E_i(j)\).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.37cm,y=.37cm]
+\foreach \x/\n/\p in {0/1/1,12/2/{1/3},24/3/{1/6}}{
+ \begin{scope}[shift={(\x,0)}]
+  \fill[mist] (0,0) rectangle (9,8);
+  \ifnum\n=1
+   \foreach \j in {1,3,5,7}{\fill[deep] (7,\j) rectangle ++(1,1);}
+  \else
+    \ifnum\n=2
+      \foreach \j in {1,3,5,7}{\fill[deep] (6,\j) rectangle ++(3,1);}
+    \else
+      \fill[deep] (6,0) rectangle (9,8);
+    \fi
+  \fi
+  \draw[step=1,draw=white,line width=.62pt] (0,0) grid (9,8);
+  \draw[frame] (0,0) rectangle (9,8);
+  \foreach \j in {0,3,6,7,8}{\node[note] at (\j+.5,-.72) {\(\j\)};}
+  \foreach \j in {0,3,7}{\node[note,anchor=east] at (-.12,\j+.5) {\(\j\)};}
+  \node[note] at (4.5,-2) {Density \(\p\)};
+ \end{scope}
+}
+\node[note] at (4.5,9.25) {Both residues};
+\node[note] at (16.5,9.25) {One digit omitted};
+\node[note] at (28.5,9.25) {High digit alone};
+\end{tikzpicture}
+\caption{A small illustration of \eqref{conditioning}, using separate
+coordinates for the residue modulo eight and two ternary digits.
+For \(j\equiv7\bmod18\), rows give \(j\bmod8\),
+columns \(j\bmod9\). The middle panel forgets the units digit
+in base three. The right panel also forgets the row.
+Dark cells have the indicated conditional density.
+All others have density zero.}
+\label{fig:digits}
+\end{figure}
+
+\subsection*{A uniform estimate for the actual sample}
+We will use functions \(g(X)\) with values in \(V\).
+The value \(g(X(j))(j)\) uses \(j\) twice. It selects the
+residues, then it evaluates the resulting polynomial on the
+appropriate half. The next comparison separates these two uses.
+
+\begin{lemma}[Sample comparison]\label{comparison}
+Suppose \(g=\sum_{A\in\calA}g_A(X_A)\) with
+\(\norm{g_A(x_A)}\le H_0\) everywhere. For any weight
+\(0\le W_0(X)\le1\) depending on at most \(2D\) coordinates,
+\begin{align*}
+ &\left|\frac1{2T}\sum_{j\in I}
+ W_0(X(j))E_i(j) w_j^2 g(X(j))(j)^2
+ -\EE_\mu[W_0(X)b_i(X)\norm{g(X)}^2]\right|\\
+ &\hspace{35mm}\le
+ C|\calA|^2 H_0^2 MP^{4D}(r+1)/T .
+\end{align*}
+The estimate also holds with \(E_i=b_i=1\).
+\end{lemma}
+\begin{proof}
+Expand both squares over ordered pairs of components.
+For each pair, freeze the grouped coordinate and enough
+initial digit blocks to determine both components and \(W_0\).
+By Lemma~\ref{blockcost}, the at most \(4D\) coordinates
+require a single modulus at most \(MP^{4D}\). Each residue of that
+modulus intersects the specified class of \(E_i\) in a single
+class or in the empty set. Apply Lemma~\ref{apaverage} to
+the inner product of the two frozen components on each
+nonempty class. The main terms sum to the product-space
+expectation because the class densities are taken over a
+complete common period. Adding the errors proves the estimate.
+\end{proof}
+
+\section{Finding a restriction with energy to spare}\label{restriction}
+
+The small terms give a product-space function
+\begin{equation}\label{error}
+      F(X)(j)=\sum_{i:\,p_i\le P} b_i(X)c_i(j)-\ind{j\ge0}.
+\end{equation}
+For every \(X\), this vector in \(V\) is nonzero. A polynomial
+of degree \(r<T\) vanishing on the first half would vanish
+identically. On the actual sample, however, \(F(X(j))(j)\)
+is zero unless a large class hits \(j\).
+
+The difficulty is that the coefficients in \eqref{error}
+can be arbitrarily large. We cannot infer a small second
+moment merely from a small fraction of hits. We shall mark
+some partial assignments of the coordinates that predict
+large hits unusually well. First we give the argument that
+will work with any specified marks.
+
+\subsection*{Orthogonal components}
+Allow \(V\)-valued functions and integrate their squared
+norms over \(\mu\). For a set \(A\) of coordinates, an
+\emph{exact component on \(A\)} depends only on \(A\) and
+has mean zero in each of those coordinates separately.
+Every function is the orthogonal sum of such components.
+Indeed, in each coordinate split the identity into averaging
+over that coordinate and subtracting this average. Expand
+the product of these commuting projections, grouping by
+the coordinates where the average is subtracted. This is
+the usual product-space decomposition, also used in the
+study of global hypercontractivity \cite[Section~7]{Global}.
+
+Let \(\mathcal V\) be the space of functions with components
+only on sets in \(\calA\). It includes all functions of any
+single allowed set of coordinates, since \(\calA\) is closed
+under subsets. In particular \(F\in\mathcal V\).
+
+\subsection*{Removing the marked functions}
+For \(A\in\calA\) an assignment \(X_A=u\) defines a cylinder,
+the set of points satisfying it. Mark any such assignments
+whose union \(\mathcal Z\) has measure less than one. From
+\(F\) subtract its orthogonal projection onto the span of all
+functions
+\[
+           \ind{X_A=u}\,v(X_{B\setminus A}),
+       \qquad A\subseteq B\in\calA,\quad X_A=u\text{ marked},
+\]
+with arbitrary \(V\)-valued \(v\). The residual \(g\) is in
+\(\mathcal V\), agrees with \(F\) off \(\mathcal Z\), and
+is nonzero. This is an existence argument in a finite
+inner product space. There is no need to compute the projection.
+
+\begin{lemma}[Conditional second moments]\label{restrictionlemma}
+For any coordinate set \(C\) write
+\[
+       E(C,v)=\EE_\mu[\norm{g(X)}^2\mid X_C=v].
+\]
+Set \(\lambda=(64D)^2\) and
+\[
+        U=\max_{S\in\calA,\,z}\lambda^{-|S|}E(S,z)>0.
+\]
+No subset of a maximizing assignment is marked. For any
+set \(C\) of size at most \(31D\), allowed or not,
+\begin{equation}\label{extension}
+       E(C,v)\le\lambda^{|C|}U .
+\end{equation}
+The exact components satisfy
+\(\norm{g_A(x_A)}\le (1+\sqrt{\lambda})^D\sqrt U\)
+for all \(A\in\calA\).
+\end{lemma}
+\begin{proof}
+For \(B\cap C=\varnothing\), let \(h_B^{C,v}\) be the exact
+component on \(B\) of the function after fixing \(X_C=v\).
+A term \(g_{B\cup J}\) with \(J\subseteq C\) contributes
+to precisely this component, since it still has mean zero
+in each coordinate in \(B\). Hence
+\[
+        h_B^{C,v}=\sum_{J\subseteq C}g_{B\cup J}(\,\cdot\,,v_J).
+\]
+When \(B\cup C\notin\calA\), the term \(g_{B\cup C}\) is zero.
+Inclusion--exclusion in the last identity then gives
+\begin{equation}\label{inversion}
+        h_B^{C,v}=-\sum_{J\subsetneq C}
+                   (-1)^{|C|-|J|}h_B^{J,v_J}.
+\end{equation}
+
+We prove \eqref{extension} by induction on \(|C|\). It is
+automatic for \(C\in\calA\) by the definition of \(U\). If
+\(C\notin\calA\), equation~\eqref{inversion} applies to
+every \(B\) disjoint from \(C\). If instead \(C,v\) contains a
+marked assignment, all the components with \(B\cup C\in\calA\)
+vanish. To see this, test \(g\) against an arbitrary \(V\)-valued function
+of \(X_B\) multiplied by \(\ind{X_C=v}\). This product lies
+in the subspace removed by projection. Thus in either case
+we need only the components in \eqref{inversion}.
+
+Take the norm in the orthogonal sum of those components.
+For fixed \(J\) the squared norms on the right sum to at most
+\(E(J,v_J)\), because they are a sublist of the components
+after fixing \(J\). By the triangle inequality and induction,
+\begin{align*}
+ \sqrt{E(C,v)}
+    &\le \sum_{J\subsetneq C}\sqrt{E(J,v_J)}\\
+    &\le\lambda^{|C|/2}\sqrt U
+          \left((1+1/\sqrt\lambda)^{|C|}-1\right)
+      <\lambda^{|C|/2}\sqrt U .
+\end{align*}
+The last factor in parentheses is at most \(e^{31/64}-1<1\).
+This proves the desired inequality and makes it strict if
+there is a marked subset. Finally \(g_A(x_A)\) is the
+alternating sum of the conditional means given subsets of
+\(A\). Their norms are bounded by the square roots in
+\eqref{extension}. Summing gives the component bound.
+\end{proof}
+
+We will compare a number of empirical second moments with
+product-space averages. In view of \eqref{small} and
+Lemma~\ref{restrictionlemma}, each error in
+Lemma~\ref{comparison} is at most \(\epsilon U\) with
+\begin{equation}\label{epsilon}
+ \epsilon=C|\calA|^2(1+\sqrt\lambda)^{2D}MP^{4D}\,2^{-\rho}.
+\end{equation}
+Here \((r+1)/T=2^{-\rho}\).
+Even after a second factor \(M\) and additional factors of
+\(2^{O(D^2\log D)}\) this tends to zero, since
+\(\log M<\rho/256\) and \(D^2\log D=o(\rho)\).
+
+\section{Which assignments to mark}\label{marks}
+
+We choose the marks before taking the projection. We must
+cover the large contributions that could cancel \eqref{error}
+while keeping the union of the marks small. The following
+choice accounts for every subset of the digits a large class
+can see.
+
+\subsection*{Retained and omitted classes}
+Among terms with \(p_i>P\) retain those with
+\[
+                      p_i/\gcd(p_i,M)\le P^5 .
+\]
+Write \(D_i\) for the coordinates affecting the conditional
+density of a retained term. These are the grouped coordinate
+if \(\gcd(p_i,M)>1\), and the included blocks containing at
+least one position prescribed by \(p_i\). With
+\(d_i=|D_i|\) we have
+\begin{equation}\label{relevant}
+       d_i\le30D,\qquad p_i\ge B^{d_i-1}.
+\end{equation}
+The second inequality follows from Lemma~\ref{blockcost}.
+
+For the first, put \(R_i=p_i/\gcd(p_i,M)\) and let \(k\)
+count the distinct primes with at least one relevant block
+besides the grouped coordinate. Each divides \(R_i\). Thus
+\(k!\le R_i\le P^5\). Since
+\[
+  \log P^5=5(D-1)(36+4\log D),\qquad
+  \log(k!)\ge k\log k-k\log\mathrm e\quad(k\ge1),
+\]
+we get \(k<24D\) for all sufficiently large \(D\).
+At a prime with \(v\) relevant blocks, at least \(v-1\)
+entire blocks of prime factors occur in \(R_i\). Hence
+\(d_i\le 1+\log_B R_i+k\le30D\).
+An omitted large term has conditional density at most
+\(P^{-2}\) on the union of any three sets in \(\calA\).
+Indeed the grouped coordinate can give a factor at most
+\(\gcd(p_i,M)\), and the remaining blocks give at most
+\(P^3\).
+
+\subsection*{The score of a partial assignment}
+Put \(\kappa=10000D^2\lambda\) and define
+\begin{equation}\label{score}
+ \Phi(A,u)=\sum_{i\ {\rm retained}}\ %
+            \sum_{J\subseteq A\cap D_i}
+             \kappa^{d_i-|J|} b_i(J,u_J).
+\end{equation}
+The factor of \(\kappa\) for each remaining block will pay
+for the possible growth of the conditional second moment
+when we specify that block. Mark an assignment on \(A\in\calA\)
+if its score is at least
+\[
+                        (1+|A|/D)/8 .
+\]
+The increasing threshold will let us count only the new
+contributions to a score when we add coordinates.
+
+\begin{lemma}\label{marksize}
+The union \(\mathcal Z\) of marked cylinders has measure
+\(o(1)\) under \(\mu\).
+\end{lemma}
+\begin{proof}
+The score on all coordinates dominates every partial score
+by nonnegativity. Each \(b_i(J,X_J)\) has mean \(1/p_i\).
+Consequently
+\[
+ \mu(\mathcal Z)\le
+      8\sum_{i\ {\rm retained}}(\kappa+1)^{d_i}/p_i
+      \le 8m(\kappa+1)^D/P .
+\]
+For \(d_i\le D\) the last comparison uses \(p_i>P\).
+For \(d_i>D\) use \eqref{relevant}, \(P=B^{D-1}\)
+and \(\kappa+1\le B/256\), by the definitions of \(B\) and
+\(\lambda\). Thus
+\[
+               \mu(\mathcal Z)\le 8\cdot 2^D B/256^D=o(1).
+\]
+\end{proof}
+
+\subsection*{Charging the observed values}
+Take the residual \(g\) of Section~\ref{restriction} for
+these marks. Fix a maximizing assignment \(X_S=z\), denote
+its cylinder by \(C\) and put \(U_S=E(S,z)=\lambda^{|S|}U\).
+We have \(\mu(C)\ge1/(MP)\) by the small-period construction.
+By Lemma~\ref{restrictionlemma} no subset is marked, so
+\(\Phi(S,z)<1/4\).
+
+For any \(J\) of size at most \(30D\), first condition on
+\(S\cup J\), then use \eqref{extension}
+and \eqref{conditioning} to obtain
+\begin{equation}\label{charge}
+ \EE_\mu[\norm{g(X)}^2 b_i(J,X_J)\mid C]
+   \le U_S\,\lambda^{|J\setminus S|}
+                    b_i(J\cap S,z_{J\cap S}).
+\end{equation}
+For instance, to charge an entire retained class we use
+\(J=D_i\), since \(b_i(X)=b_i(D_i,X_{D_i})\).
+
+\begin{proof}[Proof of Theorem~\ref{step}]
+Consider the empirical quantity
+\[
+       \frac1{2T\mu(C)}\sum_{j\in I}
+          \one_C(X(j))\,w_j^2g(X(j))(j)^2 .
+\]
+By Lemma~\ref{comparison} without an extra class it is
+\(U_S+O(MP\epsilon U)=U_S+o(U)\).
+But \(g=F\) off \(\mathcal Z\), and the actual sample of
+\(F\) vanishes unless a large class hits \(j\). We give
+three upper bounds. Overcounting is harmless since we
+are charging squared values.
+
+\smallskip
+\noindent\emph{Retained large hits.}
+For each use \(W_0=\one_C\) and its own class in
+Lemma~\ref{comparison}. By \eqref{charge}, after division
+by \(\mu(C)\), the product-space terms sum to at most
+\[
+ U_S\sum_{i\ {\rm retained}}
+     \lambda^{d_i-|D_i\cap S|} b_i(D_i\cap S,z_{D_i\cap S})
+ \le U_S\Phi(S,z)< U_S/4 .
+\]
+
+\smallskip
+\noindent\emph{Marked assignments.}
+On \(C\), any mark on \(A\) must have \(A\not\subseteq S\).
+Its intersection with \(S\) is unmarked. By the difference
+of the two thresholds,
+\[
+        \Phi(A,X_A)-\Phi(A\cap S,X_{A\cap S})\ge1/(8D).
+\]
+In this difference only subsets of \(A\) using a coordinate
+outside \(S\) can contribute. Thus on \(C\)
+\begin{equation}\label{omega}
+ \one_{\mathcal Z}\le 8D
+ \sum_{i\ {\rm retained}}\ %
+       \sum_{\substack{J\subseteq D_i,\,J\not\subseteq S\\ |J|\le D}}
+              \kappa^{d_i-|J|} b_i(J,X_J).
+\end{equation}
+Use Lemma~\ref{comparison} with weight \(\one_C b_i(J,X_J)\)
+and no extra class. This weight is at most one and depends
+on at most \(2D\) coordinates. Apply \eqref{charge} to each
+resulting product-space term. For fixed \(i\) and \(V_0=J\cap S\),
+the nonempty choices of \(J\setminus S\) give a factor at most
+\[
+    \sum_{\varnothing\ne J'\subseteq D_i\setminus S}
+                      (\lambda/\kappa)^{|J'|}
+       \le (1+\lambda/\kappa)^{30D}-1
+       \le 1/(100D).
+\]
+Indeed \(30D\lambda/\kappa=3/(1000D)\).
+The remaining sum over \(i,V_0\) is bounded by
+\(\Phi(S,z)\). Thus the total charge here, with the
+same division by \(\mu(C)\), is at most
+\(8D U_S\Phi(S,z)/(100D)<U_S/50\).
+
+\smallskip
+\noindent\emph{Omitted large hits.}
+Make the same sample comparison as for a retained hit.
+For a component pair \(A,B'\in\calA\), condition on
+the union \(S\cup A\cup B'\). The conditional density
+is at most \(P^{-2}\) and the inner product of the two
+components has absolute value at most
+\((1+\sqrt\lambda)^{2D} U\). The corresponding total bound is
+\[
+             m|\calA|^2 (1+\sqrt\lambda)^{2D}U/P^2=o(U).
+\]
+Indeed \(m\le2^D\), and \eqref{small} shows that the
+logarithm of the coefficient of \(U\) is at most
+\(-6D\log D+O(D)\).
+
+\smallskip
+All comparison errors together, after division by \(\mu(C)\),
+are at most
+\[
+          \big(1+m+8Dm(1+\kappa)^{30D}\big)MP\epsilon U=o(U).
+\]
+To see this, use \eqref{epsilon}. Apart from \(M^2\) and
+\(2^{-\rho}\) the factors have combined logarithm
+\(O(D^2\log D)=o(\rho)\). The three upper bounds contradict
+\(U_S+o(U)\), since \(U_S\ge U>0\). Hence \(m>2^D\),
+giving the claim by \eqref{sizes}. Reflecting \(j\) to
+\(-1-j\) reverses the step without changing the class count
+or the degree bound.
+\end{proof}
+
+\section{Implications and limits}\label{limits}
+
+\subsection*{One period per generating-function term}
+The arithmetic argument also gives a separation for
+univariate generating functions. In the terminology of
+Nguyen and Pak \cite{NP}, the index bounds the number of
+binomial denominator factors in a summand.
+
+\begin{corollary}\label{gf}
+For integers \(T\ge2\) and \(r\ge0\) put
+\[
+ G_T(X)=\sum_{0\le i,j<T} X^{2Ti+j}
+      =\frac{(1-X^{2T^2})(1-X^T)}{(1-X^{2T})(1-X)}.
+\]
+This is a sum of four terms of index two, with \(O(\log T)\)
+bits in total. Any expression as a sum of terms
+\[
+                    cX^a/(1-X^p)^k ,
+   \qquad a\in\Z,\quad p\in\Z\setminus\{0\},\quad
+          0\le k\le1+r,\quad k\in\Z ,
+\]
+with real coefficients requires
+\(2^{\Omega((\log(T/(r+1)))^{1/4})}\) terms as
+\(T/(r+1)\) tends to infinity.
+In particular the index-one description length is
+superpolynomial in \(\log T\).
+\end{corollary}
+\begin{proof}
+Replace a negative \(p\) by its opposite by adjusting the
+monomial and the sign. Expand at zero, allowing finitely
+many negative powers. For \(k\ge1\) a term contributes
+at exponents \(a+up\), \(u\ge0\), the coefficients
+\[
+                     c\binom{u+k-1}{k-1}.
+\]
+These are polynomial in the exponent, of degree at most
+\(r\), on one residue class starting at \(a\).
+For \(k=0\) there is a single exponent. In each of \(T\)
+disjoint intervals of length \(2T\) the coefficients of
+\(G_T\) show the reversed step. If there are fewer than \(T\)
+terms, one interval contains no starting exponent.
+Apply Theorem~\ref{step} there.
+\end{proof}
+
+\subsection*{Why the number of faces matters}
+The signed obstruction has a different limit from the
+positive one. If we count just records, an extra integer
+parameter permits even a completely arbitrary finite pattern.
+
+\begin{proposition}\label{arbitrary}
+Any zero-one array on the lattice points of an integral
+rectangle in the plane is the difference of the multiplicities
+of two three-parameter records with integral inequalities.
+\end{proposition}
+\begin{proof}
+Let the array be \(f\) on \(D\cap\Z^2\). Choose an integer
+\(C\) with \(Q(x)=C-\norm{x}^2\ge0\) throughout the
+rectangle \(D\), using the Euclidean norm here.
+Use the map \((x,t)\mapsto x\) with domain
+\[
+ x\in D,\qquad 0\le t\le
+          Q(z)+f(z)-2z\cdot(x-z)\quad(z\in D\cap\Z^2).
+\]
+The upper bound indexed by \(z\) is
+\(Q(x)+\norm{x-z}^2+f(z)\). At integral \(x\) its minimum
+is \(Q(x)+f(x)\), since \(z\ne x\) costs at least one.
+The multiplicity is \(Q(x)+f(x)+1\). Subtracting the record
+for the zero array gives \(f\).
+\end{proof}
+
+Four signed records therefore suffice for any integral
+packing, using the legal anchor rectangle of each orientation.
+The displayed construction can use one inequality per possible
+anchor. The constant count alone gives no bound on the
+length of the required description.
+
+\subsection*{Verification}
+For clarity we recall how the bounded-dimensional format
+works as a certificate \cite{Verifier}. Take explicitly
+bounded rational polytopes with binary inequalities, integer
+affine maps and integer constant weights. First impose
+containment. For each oriented anchor let \(u\) be the total
+weight there. Check that the sum of all \(u\)'s reaches the
+request and that the sum of \(u(u-1)\) is zero. Each summand
+is nonnegative for integral \(u\). Thus all multiplicities
+are zero or one. The first moment is a sum of lattice-point
+counts. For the second, take all ordered pairs of records
+of the same orientation, including a record with itself.
+Equate the two images and count the pairs of source points,
+multiplying by the product of the weights.
+
+Repeat the zero test for covered unit cells by adjoining two
+integer offsets in the appropriate tile to each source point.
+Now both orientations are counted together. The dimension
+of any one count is at most \(2e+4\), so fixed-dimensional
+lattice-point counting \cite{Barvinok} takes polynomial bit
+time for fixed \(e\). The explicit bounds keep all counts
+of polynomial bit length. This test applies to the construction
+in Section~\ref{build} with weights one. The broader real
+and union conventions in the lower bounds do not require
+a verifier for arbitrary real inputs.
+
+\subsection*{Checks}
+We compared the records with the width construction on
+\(200\) pallets, using each of the three parameter bounds.
+The nonempty grids agreed in all \(142\,224\) comparisons.
+For smaller layouts we also compared \(671\,136\) expanded
+anchors over the three descriptions. The \(217\) direct anchor queries
+included \(K=2^{1024}+1,\ s=2^{1024}\).
+
+Sweeping actual tile edges checked containment, vacancy
+positions and the geometry of the selected starts on
+\(104\) layouts using the local choices of
+Proposition~\ref{choices}, \(15\) reflections, \(28\) cases with
+even \(\beta\), and ten further placements. The checks
+included \(7\,347\) vertical anchors at levels above \(d\)
+on the smaller side.
+For constant weights and \(1\le T\le4\), exact rank tests
+gave \(T\) as the minimum number of residue classes.
+The integer tests of conditional densities included
+assignments omitting lower digit places.
+These computations illustrate the arguments. The proofs give
+the unrestricted parameter ranges in the theorems.
+
+The positive and signed lower bounds concern the respective
+formats for describing optimal anchors. They permit other
+descriptions of the same packings, including the arithmetic
+construction in \cite{Width}. Whether every feasible
+five-integer input admits a polynomial-bit certificate remains open.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the binary problem, directed the
+investigation and specified the verification and publication
+criteria. OpenAI Codex developed the arguments, manuscript,
+diagrams and verification programs and conducted the
+source checks and computational tests.
+
+\begin{thebibliography}{99}
+\bibitem{Width}
+N. Abdul-Hadi, \emph{A sharp width threshold for pallet loading
+with many bands}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/19f4243db3504908682fd802e2e781cac63aee75/problems/14-pallet-loading/width-threshold.tex}{revision \texttt{19f4243}}.
+
+\bibitem{Moving}
+N. Abdul-Hadi, \emph{Moving runs in pallet projections},
+companion manuscript (2026).
+
+\bibitem{Verifier}
+N. Abdul-Hadi, \emph{Verifying succinct pallet layouts},
+research note (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/6e5f2ff153f07e01ebe5a7d2832b5146e922fa72/problems/14-pallet-loading/succinct-verification.md}{revision \texttt{6e5f2ff}}.
+
+\bibitem{Barvinok}
+A.~I. Barvinok, \emph{A polynomial time algorithm for counting
+integral points in polyhedra when the dimension is fixed},
+Math. Oper. Res. \textbf{19} (1994), 769--779.
+\href{https://doi.org/10.1287/moor.19.4.769}{doi:10.1287/moor.19.4.769}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J. O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem~55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 29 December 2026.
+
+\bibitem{Global}
+P. Keevash, N. Lifshitz, E. Long and D. Minzer,
+\emph{Hypercontractivity for global functions and sharp thresholds},
+J. Amer. Math. Soc. \textbf{37} (2024), 245--279.
+\href{https://doi.org/10.1090/jams/1027}{doi:10.1090/jams/1027}.
+
+\bibitem{NP}
+D. Nguyen and I. Pak, \emph{Complexity of short generating
+functions}, Forum Math. Sigma \textbf{6} (2018), e1.
+\href{https://doi.org/10.1017/fms.2017.29}{doi:10.1017/fms.2017.29}.
+
+\bibitem{Sun}
+Z.-W. Sun, \emph{A local--global theorem on periodic maps},
+J. Algebra \textbf{293} (2005), 506--512.
+\href{https://arxiv.org/abs/math/0404137}{arXiv:math/0404137}.
+\end{thebibliography}
+\end{document}

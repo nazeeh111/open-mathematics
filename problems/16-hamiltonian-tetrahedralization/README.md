@@ -11,6 +11,18 @@
 
 The general problem remains open. For an overview, see [simple polytopes](simple/), [two planes](two-plane-join.md), [maximum degree four](noncofacial.pdf) and the [computer-assisted theorem through 21 vertices](four-cycle-cuts.pdf). Degrees in the maximum-degree theorem count the original edges of the polytope.
 
+### Several paths at one boundary
+
+[The contact diagram](guide.md#how-many-exterior-paths-can-we-keep) shows how a path already drawn outside a convex piece constrains the order of tetrahedra inside. The [classification](exterior-paths.pdf) allows **any disjoint pairs of triangular facets** through seven vertices. At eight vertices only two marked boundaries require a geometric test. Both have a repair that changes just one exterior cell when the pairs come from the two-cell insertions in the paper. The [insertion corollary](exterior-paths.pdf#page=17) permits polygonal facets and any number of subsequent stackings.
+
+**Several paths already meet the boundary.** [How many prescribed paths can we keep?](exterior-paths.pdf) · [Filling a bipyramid](paired-fans.pdf) · [When two contacts lead to the same tetrahedron](paired-ears.pdf) · [Joining two cycles along a boundary edge](local-mergers.pdf)
+
+**Finding the missing connections.** [Crossing a band of triangles](annular-stars.pdf) · [Choosing the ends at a quadrilateral opening](face-choices.pdf) · [Joining cycles at a leaf](contour-leaves.pdf) · [Choosing a cut by logical clauses](bipolar-cuts.pdf) · [Walking in angular order around an edge](angular-turns.pdf) · [What a path on the surface gives inside](three-links.pdf)
+
+**How far a repair may have to reach.** [Counting the cells that must change](retained-cones.pdf) · [Repairing one omission](one-omission.pdf) · [Loss outside the visible edge](exterior-loss.pdf) · [Trading exterior pairs for interior sections](paired-sections.pdf) · [The cost of every prefix](prefix-loss.pdf) · [A trail that may visit a cell twice](placing-trails.pdf)
+
+[All sources and examples](guide.md#how-many-exterior-paths-can-we-keep) · [Review and reproduction](verification.md) · [Lean scope](lean/README.md)
+
 ### Choosing the mesh before choosing the ends
 
 At a triangular cut, the host cell has three other faces. Which two a walk needs may depend on the part of the walk far from the cut. [One mesh for three pairs](three-turns.pdf#page=31) gives a gluing theorem that preserves every Hamiltonian path and cycle of the host, under hypotheses on the piece being attached. The [illustrated guide](guide.md#can-one-mesh-work-for-every-choice-of-ends) shows why the exact position of a single vertex can change the answer to the associated minimization problem.

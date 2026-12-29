@@ -1,5 +1,19 @@
 # Cone duals and the moment-curve subfamily
 
+## Exterior paths and their contacts
+
+[Signed incidence and packing proofs](../exterior-paths/lean/README.md) · [The example](../exterior-paths.pdf) · [Diagram](../guide.md#how-many-exterior-paths-can-we-keep)
+
+A fixed eight-vertex core has six prescribed pairs of triangular faces. Each exterior group needs two contacts unless it contains an end of the walk. The groups together need at least ten. The formal proofs give two ways to bound the available total by nine. One uses cancellation of signed faces. The other uses disjoint tetrahedron interiors and nine rational test points. This excludes even walks allowed to take extra steps between any two core cells. The proof for uncontracted groups states the outside adjacency restrictions explicitly. It allows repeated visits to a group.
+
+The example tests also check an order after each single omission. The geometry connecting these hypotheses to a mesh, the surrounding fourteen-vertex construction and the complete classification of pairings use the paper and its exact programs. The Lean proofs concern the indicated core and specified contacts.
+
+## Selecting sides from the coordinates
+
+[Statements, limits and replay](angular/README.md) · [Spatial selection](angular/src/OpeningSelection.lean) · [Counts](angular/src/OpeningCount.lean) · [Three-turn paper](../three-turns.pdf)
+
+The spatial theorems start from real coordinates, supporting planes, a triangular opening, a triangulated far surface and local incidence labels. They prove angular restrictions on the blocked sides, transfer them to the finite tables and obtain witnesses for a selection. A strict crossing on a plain side gives a geometric exchange. In the other branches a witness can identify an alignment or an expanded side requiring another argument. The finite implications do not assert that every set of branch hypotheses is realizable. The [scope notes](angular/README.md#remaining-inputs-and-limits) describe the degree filter and three cases in which the earlier ring or expansion argument applies.
+
 ## From a marked cycle to an actual mesh
 
 [Construction](geometry/MarkedFlipConstruction.lean) · [Geometric example](geometry/MarkedFlipTriangularAssembly.lean) · [Paper, Lemma 6.1](../blocked-triangles.pdf#page=15) · [What is still open](../guide.md#what-would-settle-the-problem)

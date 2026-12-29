@@ -6,14 +6,37 @@ We know how many bits there are ($n$) and an upper bound $s$ on the number of le
 
 | Algorithm | What comes out | Where the time goes |
 | --- | --- | --- |
+| [Comparing small rules](code/markers.py) | Exact tree using at most $(n+1)s$ membership queries. All hidden parameters are optional. | $2^{O(w+k\log(2+a))}\operatorname{poly}(n,s)$ when $k$ controls select a rule on one of several groups of size at most $w$ and distinct groups share at most $a$ bits. [Local version](markers.pdf#page=4) |
+| [Recognizing a selected rule](code/addresses.py) | An exact ordinary tree using at most $(n+1)s$ membership queries | Polynomial total time when the [cost of recognizing the rules](pivots.pdf#page=4) is logarithmic in $2(n+1)s$. |
 | [A different test after a switch](code/orientations.py) | An exact tree for global controls, or a tree with the requested accuracy for nested controls | Polynomial with logarithmically many global control bits, or a fixed number of control lists per canonical gate, under the [paired restriction condition](orientations.pdf#page=2) for fixed $t$. |
 | [Nested matroid gates](code/matroid.py) | An ordinary tree with the requested uniform accuracy | Polynomial time for hidden dependence tests or their Boolean duals at any depth on disjoint inputs. [A variant](code/matroid_local.py) also allows a fixed number of control lists per gate. |
+| [Changing groups](../changing-groups/code/groups.py) | Exact disjoint products and an ordinary tree with no false positives | Polynomial time for fixed term width and logarithmically many hidden controls. Every setting can repartition the inputs. [Quadratic witnesses](../changing-groups/groups.pdf#page=3) · [Board](https://nazeeh111.github.io/research/decision-tree-learning/#changing-groups) |
 | [Finding a hidden address](../hidden-address/code/repair_learner.py) | An exact ordinary tree of depth at most $k+w$ | $4^k 2^w \operatorname{poly}(n+1)$ time for $k$ hidden controls and at most $w$ data bits per setting, when comparable live rules agree. [Two choices](../hidden-address/address.pdf#page=4) · [Example](https://nazeeh111.github.io/research/decision-tree-learning/repair/) |
 | [A hidden variable order](../hidden-order/code/learner.py) | An exact ordered program and an ordinary tree with the requested uniform accuracy | At most $(n+1)s$ membership queries and polynomial time if the target can be read once with a fixed number of states in some order. |
 | [General approximation](code/adaptive.py) | A polynomial-size tree with the requested accuracy | The general search takes quasipolynomial time. Several special cases take polynomial time. |
 | [Exact groups](code/prime_components.py) | An exact tree with every copy included | At most $(n+1)s$ adaptive queries. Time depends on how well either interaction graph splits into small groups. |
 | [Frequent pairs](code/frequent.py) | A tree with the requested uniform accuracy | All queries are fixed in advance. The time guarantee can ignore sufficiently rare interactions. |
 | [Exact selectors](code/selector_exact.py) | A tree correct on every input, with at most $ns^2/2$ leaves for a nonconstant target and one leaf for a constant | The number of queries is polynomial. The work between queries can be exponential. A small set of controls at each gate gives polynomial total time. |
+
+### Which switch comes first?
+
+[Flip the six switches](https://nazeeh111.github.io/research/decision-tree-learning/markers/) · [Paper](markers.pdf) · [LaTeX](markers.tex) · [Source bundle](markers.tar.gz) · [Run it](code/README.md#comparing-small-rules) · [Lean scope](lean/README.md#comparing-small-rules)
+
+A light follows $x$ if only $A$ is on, $y$ if only $B$ is on and $z$ if only $C$ is on. No selector means off and two or more mean on. Compare the settings that isolate two data bits. They give opposite instructions for two of the selectors. The learner collects these disagreements, tries a short list of groups and verifies every answer. On the example the top three scores all point to data. In the successful trial the fourth choice, $A$, gives a tree with 13 leaves. It is correct on all 64 inputs.
+
+The groups in [Theorem 1.1](markers.pdf#page=2) can overlap. The same group can switch between AND and OR or carry any other rules consistent with the target being increasing. The local condition also allows a row of windows of length $b$ with up to $b-1$ shared bits between neighbors. The resulting time is polynomial when $k+b$ is logarithmic in $2(n+1)s/\epsilon$.
+
+There are two limitations. The [ordered greedy split](markers.pdf#page=12) can require exponentially many leaves at error $1/512$. Also, an approximation by [nested addresses requiring agreement](markers.pdf#page=14) can cost a linear number of bits even at a fixed positive error. The examples in both results have efficient exact learners. The general question remains open.
+
+### Ten leaves or eleven?
+
+[Try the five-bit puzzle](https://nazeeh111.github.io/research/decision-tree-learning/pivots/) · [Paper](pivots.pdf) · [Source](pivots.tex) · [arXiv bundle](pivots.tar.gz) · [Run the learner](code/README.md#hidden-addresses-and-pivot-orders)
+
+Suppose three switches choose which other two switches can light a lamp. No wire has a label. One way to discover the address is to look for the two-bit rule first. On which settings of the other wires is its whole truth table correct? In the [seven-switch example](pivots.pdf#page=2) the answer gives away the address. The learner found a tree with **26 leaves and zero errors** after 56 distinct queries.
+
+The [cost](pivots.pdf#page=4) pays both for searching for a rule and for every branch created by its tests. For $k$ address bits leaving at most $w$ relevant bits it is at most $w+k\lceil\log_2(2+w)\rceil$. If a large fraction of the remaining address is revealed at every step it is $O(k+w)$. The [overlapping windows](pivots.pdf#page=12) show how this can work when raising an address bit changes one nonconstant rule to another.
+
+A different way to choose a test is to raise all unread bits in one fixed order and find the bit where the answer changes. In the [puzzle](pivots.pdf#page=14) this costs at least eleven leaves for an exact tree, where ten suffice with unrestricted tests. On [larger families](pivots.pdf#page=3) the gap exceeds every quasipolynomial, even for any fixed error below one half. The order can be chosen with full knowledge of the target. The new learner handles both families exactly in polynomial time. This leaves the general question open.
 
 ### One board, two questions
 
@@ -94,6 +117,8 @@ For an increasing Boolean function let $L$ be its minimum number of leaves and l
 
 | Manuscript | Main claims | Files |
 | --- | --- | --- |
+| [Learning monotone decision trees by comparing small rules](markers.pdf) | Overlapping groups, the cost of taking the top score and sharp bounds on nested agreement. | [LaTeX](markers.tex) · [Source bundle](markers.tar.gz) · [Learner and checks](code/README.md#comparing-small-rules) |
+| [Hidden addresses and fixed pivot orders in monotone decision tree learning](pivots.pdf) | Recognizing a rule through all its answers, overlapping windows and two lower bounds for a fixed pivot order. | [LaTeX](pivots.tex) · [Source bundle](pivots.tar.gz) · [Learner and checks](code/README.md#hidden-addresses-and-pivot-orders) |
 | [Switching between matroid tests in monotone decision tree learning](orientations.pdf) | A classification, a learner allowing the switch to change the type of test and a width lower bound at constant error. | [LaTeX](orientations.tex) · [Source bundle](orientations.tar.gz) · [Learners and checks](code/README.md#one-board-and-two-questions) |
 | [Learning monotone decision trees with nested matroid gates](matroid.pdf) | Hidden disjoint dependence tests and their Boolean duals, with no height bound. | [LaTeX](matroid.tex) · [Source bundle](matroid.tar.gz) · [Learners and checks](code/README.md#learning-nested-matroid-gates) |
 | [The cost of lookahead in monotone decision tree learning](lookahead.pdf) | Optimizing the next several tests can force a large tree on exactly learnable targets. | [LaTeX](lookahead.tex) · [Source bundle](lookahead.tar.gz) · [Experiments](code/verify_lookahead.py) · [Figure checks](code/verify_figures.py) |

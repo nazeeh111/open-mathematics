@@ -1,0 +1,1614 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass{amsart}
+\usepackage{amsmath,amssymb,booktabs,microtype,tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[pdfusetitle,hidelinks]{hyperref}
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\DeclareMathOperator{\conv}{conv}
+\newcommand{\ext}[1]{\mathsf{#1}}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\R}{\mathbb R}
+\definecolor{route}{RGB}{0,92,106}
+\definecolor{stop}{RGB}{144,54,19}
+\tikzset{point/.style={circle,fill=black,inner sep=1.35pt},
+         pathline/.style={draw=route,line width=1.05pt},
+         ptr/.style={pathline,-{Stealth[length=5pt]}}}
+\title[Exterior paths in tetrahedralizations]{Joining prescribed exterior paths in Hamiltonian tetrahedralizations}
+\author{Nazeeh Abdul-Hadi}
+\date{December 29, 2026}
+\subjclass[2020]{Primary 52B45, 05C45. Secondary 52B10, 52C40}
+\keywords{Tetrahedralization, Hamiltonian path, boundary matching, oriented matroid, geometric flip}
+\begin{document}
+\begin{abstract}
+An exterior path specifies two triangles of a convex three-polytope
+through which a traversal can enter and leave that path. Can we
+tetrahedralize the polytope on its vertices and visit all cells and
+all exterior paths exactly once, with both ends free?
+Every partial pairing of triangular facets works through seven
+vertices. On eight vertices just two marked boundaries can fail.
+For a tetrahedron with a tip on every face, success for the
+exceptional pairing requires a directed four-cycle determined by
+orientation signs and forces a unique filling of fifteen cells.
+For an octahedron with tips on opposite faces, the obstruction
+is concurrency of its three diagonals. We prove both tests
+geometrically. A finite verification covers all remaining cases,
+including polygonal facets and internal coplanarities. We exhibit a convex polytope on fourteen vertices
+with twelve prescribed exterior tetrahedra for which every eleven
+can be retained but all twelve cannot.
+\end{abstract}
+\maketitle
+
+\section{The exterior paths}
+
+A \emph{mesh} of a convex three-polytope $P$ is a covering by
+positive-volume tetrahedra with vertices in the vertex set of $P$.
+Two tetrahedra must meet in the convex hull of their common vertices,
+possibly empty. The dual graph has a node for each tetrahedron,
+called a cell. Its edges correspond to shared triangles.
+A traversal is a Hamiltonian path in this graph.
+Problem~29 of the Open Problems Project~\cite{topp} asks if some
+mesh of every such $P$ has a traversal.
+
+Suppose a part of the solid has already been traversed in several
+disjoint paths. We would like to keep those paths and fill in
+the remaining polytope $Q$. Merely finding a traversal of $Q$
+does not tell us how to make the connections.
+
+\subsection{A boundary condition}
+Choose a partial matching $M$ of triangular facets of $Q$.
+No triangle occurs twice. For a mesh $T$ of $Q$ the \emph{owner}
+of a triangular facet is its unique incident cell. Form $G(T,M)$
+from the dual of $T$ by adding one node for each pair in $M$.
+This node has as neighbors precisely the owners of its two triangles.
+It has just one neighbor if the owners coincide. We say that $M$
+\emph{works} if some $G(T,M)$ has a Hamiltonian path.
+Either end may be at an added node. With $M$ empty this is the
+original problem on $Q$.
+
+Each new node represents a nonempty exterior path. If the path has
+more than one cell, the two contacts must occur at its opposite
+ends. An exterior node used internally needs both contacts, one
+with each neighbor. An exterior node used at an end needs only one.
+This is exactly the condition for retaining all exterior paths as
+intervals and using only the specified contacts to reach them.
+To see this, expand a node into the corresponding path in the
+direction dictated by its used contacts. Conversely, contract each
+retained interval. We assume the two meshes fit on their common
+triangles when we use this interpretation in space.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small,scale=.95]
+\foreach \x/\word in {0/{T_1},1.4/{T_2},3.2/{T_3},4.6/{T_4}}{
+  \node[draw,minimum height=6mm,minimum width=8mm] at (\x,0) {$\word$};
+}
+\draw[gray] (.4,0)--(1,0);
+\draw[pathline] (1.8,0)--(2.8,0) (3.6,0)--(4.2,0);
+\draw[pathline] (0,.32)--(0,1.15)--(1.4,1.15)--(1.4,.32);
+\draw[pathline] (4.6,.32)--(4.6,1.15)--(3.2,1.15);
+\draw[densely dashed] (3.2,1.15)--(3.2,.32);
+\foreach \x in {0,.7,1.4,3.2,3.9,4.6}
+  \node[point,fill=route] at (\x,1.15){};
+\node[below] at (0,-.32){start};
+\node[above] at (3.2,1.16){end};
+\draw[-{Stealth},thin] (5.35,.48) -- (6.2,.48);
+\begin{scope}[xshift=7cm]
+\foreach \x/\word in {0/{T_1},1/{T_2},2.5/{T_3},3.5/{T_4}}{
+  \node[draw,inner sep=2pt] at (\x,0){$\word$};
+}
+\draw[gray] (.32,0)--(.68,0);
+\draw[pathline] (1.32,0)--(2.18,0) (2.82,0)--(3.18,0);
+\draw[pathline] (0,.26)--(.5,1.15)--(1,.26) (3.5,.26)--(3,1.15);
+\draw[densely dashed] (3,1.15)--(2.5,.26);
+\foreach \x/\t in {.5/P,3/R}
+ \node[draw,circle,inner sep=2pt,fill=white] at (\x,1.15){$\t$};
+\end{scope}
+\end{tikzpicture}
+\caption{Contracting two exterior intervals. The marked path
+$T_1,P,T_2,T_3,T_4,R$ uses both contacts of $P$ and just one
+of $R$. The dashed contact is available but unused.}
+\label{fig:initial}
+\end{figure}
+
+\subsection{Results}
+Stack a tip on each of the four faces of a tetrahedron $ABCD$.
+Name the tips $a,b,c,d$ opposite $A,B,C,D$, respectively.
+The resulting polytope $Q$ has twelve triangular facets.
+Each contains two capital letters. Pair the facets having the
+same capitals, for example $ABc$ with $ABd$. Write $M_*$ for
+these six pairs. We use the letters of a simplex in any order,
+except inside a determinant.
+
+For the second example take an octahedron, stack a tip on
+each of two opposite faces, and pair the two triangles meeting
+at each of the six edges of those faces. Thus in either example
+every facet occurs in a pair. A stacking puts the new vertex
+strictly beyond its base and strictly beneath every other
+facet. Once a boundary has been specified we allow every
+convex realization of it.
+
+\begin{theorem}\label{main}
+Let $Q$ be a convex three-polytope with at most eight vertices.
+Every partial matching of triangular facets works, except
+possibly on the two marked boundaries above, up to relabeling.
+Outside these two cases the cell list and order can both
+be chosen from the boundary incidences and matching alone.
+On the octahedral example the matching fails exactly when
+the three diagonals of the octahedron are concurrent.
+\end{theorem}
+
+\begin{corollary}\label{census}
+In general position, meaning no four vertices coplanar, the
+only possible exception is the tetrahedral example with $M_*$.
+It fails for exactly $35$ of the $36$ realizable order types
+of that boundary, counted up to relabeling and reflection.
+\end{corollary}
+
+The boundary reduction in Section~\ref{sec:surface} is
+computer-assisted. We first give direct proofs of both
+geometric tests. The order-type count is a separate verification
+in Section~\ref{sec:small}.
+
+Write $X_1,X_2,X_3,X_4$ for $A,B,C,D$ and $x_1,x_2,x_3,x_4$
+for the corresponding lower-case letters. Let $L$ be the matrix
+whose $i$th column gives the affine coordinates of $x_i$ in
+$ABCD$. For $i\ne j$ draw an arrow $i\to j$ if replacing column
+$j$ of $L$ by the $i$th unit vector gives positive determinant.
+Equivalently, the ordered tips with $x_j$ replaced by $X_i$
+have the orientation of $ABCD$.
+
+\begin{theorem}\label{criterion}
+For any convex realization of the indicated twelve triangular facets,
+$M_*$ works if and only if $\det L<0$ and the arrows contain a
+directed cycle of length four. Success forces general position
+and exactly one possible mesh admitting the required path.
+It has fifteen cells and all twenty-eight edges between the eight
+vertices.
+\end{theorem}
+
+Theorem~\ref{criterion} does not use the enumeration.
+The obstruction can be realized by six actual paths, each of two
+cells. For this we put a new vertex beyond each pair of facets,
+keeping the added regions disjoint. The exact hypotheses are given
+in Section~\ref{sec:repair}.
+
+\begin{theorem}\label{intro-repair}
+In the six-region construction, a traversal can retain all twelve
+exterior cells if and only if the test of Theorem~\ref{criterion}
+succeeds. Otherwise it suffices to lose one exterior cell.
+The pair containing it can be specified in advance.
+For an integer example in general position the individual cell
+can be specified as well.
+\end{theorem}
+
+\subsection{Prior work}
+Arkin, Held, Mitchell and Skiena~\cite{ahms} posed a traversal
+problem motivated by rendering. Chin, Ding and Wang~\cite{cdw}
+studied pulling and shelling. Escalona, Fabila-Monroy and
+Urrutia~\cite{efmu} use additional points to join cycles and
+also prove results without such points. Basic facts about
+triangulations and flips can be found in~\cite{drs}.
+
+The distinction between prescribed and free ends is essential
+at a triangular section~\cite{marks}. For instance, an owner
+of the section in an existing mesh need not be a possible end
+of a traversal of that mesh. Prescribing an even set of boundary
+triangles and asking for exactly two selected faces at each cell
+leads to a different condition~\cite{double}. That construction
+can leave several cycles. Here a completed exterior path brings
+two specified triangles \emph{and} an instruction to visit the
+path between them. The need to remember such pairings appears
+in the cap construction of~\cite{double}. The polygonal-facet
+analysis in~\cite{polygon} includes a seven-vertex
+obstruction to a single \emph{circuit} with an attachment
+base retained. Our question permits free ends and any filling
+of the core.
+
+For the unmarked question Theorem~\ref{main} would be a very
+small bound. The unmarked result of~\cite{cuts} already extends
+through $21$ vertices, allowing polygonal facets. The new issue
+is the simultaneous retention of all exterior paths. We first
+handle it on the two exceptional boundaries. The proof uses a signed
+count and a local geometric construction. Only after these
+arguments do we describe the finite classification.
+
+\section{Counting the available contacts}\label{sec:charge}
+
+In the next three sections assume the boundary of $Q$ is the
+one in Theorem~\ref{criterion}. An \emph{ear} means one of
+the four cells $ABCd,ABDc,ACDb,BCDa$.
+The four capitals are affinely independent. Indeed, they are
+pairwise joined by true edges, which is impossible for four
+coplanar extreme points. The plane of $ABC$ cuts $Q$ in just
+that triangle. Its three sides are true edges and give supporting
+lines in the plane. The triangle is internal, and all vertices
+other than $d$ off its plane are on the side of $D$, since the
+three other tips are adjacent to $D$. The same holds on the
+other three sides of the central tetrahedron. In particular
+the four ears and the central cell give a mesh. One can also
+see this by comparing their oriented boundary with that of $Q$.
+
+\begin{lemma}\label{minor}
+The diagonal entries of $L$ are negative and all other entries
+are positive. Every principal minor of order two is negative
+and every principal minor of order three is positive.
+\end{lemma}
+\begin{proof}
+The planes just considered give the entry signs. Write
+$\lambda_{ij}$ for the entries. For distinct $i,j$, take the
+supporting plane through $x_i$ and the two capitals other than
+$X_i,X_j$. Its affine form in tetrahedral coordinates $z$ can be
+written $r z_i+s z_j$ with $r,s>0$, positive on the open inner
+side. Hence
+\[
+ r\lambda_{ii}+s\lambda_{ji}=0,\qquad
+ r\lambda_{ij}+s\lambda_{jj}>0 .
+\]
+This proves the two-by-two assertion. In a principal determinant
+of order three, combine the diagonal product with the term for
+one transposition. Their sum is positive by the assertion just
+proved. Every other term is positive.
+\end{proof}
+
+Color $X_i$ and $x_i$ with color $i$. A cell having all four
+colors will be called rainbow. Give it sign $+1$ or $-1$ by
+listing its vertices in color order and comparing its orientation
+with $ABCD$. Its sign is the sign of the principal minor on the
+indices represented by tips. This follows by expanding the other
+columns, which are unit vectors.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small,scale=.78]
+\coordinate (A) at (0,0);
+\coordinate (B) at (4,0);
+\coordinate (C) at (1.4,3.4);
+\coordinate (d) at (1.8,1.07);
+\fill[route!10] (A)--(B)--(d)--cycle;
+\fill[route!19] (C)--(A)--(d)--cycle;
+\fill[route!5] (C)--(B)--(d)--cycle;
+\draw (A)--(B)--(C)--cycle (A)--(d)--(B) (d)--(C);
+\foreach \t/\p in {A/below,B/below,C/above,d/right}
+ \node[point,label=\p:$\t$] at (\t){};
+\node at (1.95,-1){One tip};
+\begin{scope}[xshift=6.4cm,yshift=1.4cm]
+\coordinate (A) at (0,0);
+\coordinate (B) at (4,0);
+\coordinate (c) at (1.55,1.92);
+\coordinate (d) at (2.35,-1.42);
+\fill[route!8] (A)--(B)--(c)--cycle;
+\fill[route!17] (A)--(B)--(d)--cycle;
+\draw (A)--(c)--(B)--(d)--cycle;
+\draw[pathline] (A)--(B);
+\foreach \t/\p in {A/left,B/right,c/above,d/below}
+  \node[point,label=\p:$\t$] at (\t){};
+\node at (2,-2.4){Two tips};
+\end{scope}
+\end{tikzpicture}
+\caption{The two ways to lose one contact. Left, the ear $ABCd$
+owns three facets incident with $d$. Right, $ABcd$ owns the two
+triangles of just one pair. Only boundary triangles are shown.}
+\label{fig:pair}
+\end{figure}
+
+\begin{lemma}\label{signed}
+In every mesh the sum of signs of the rainbow cells is $-3$.
+\end{lemma}
+\begin{proof}
+Orient space by $ABCD$. Replace each vertex in the oriented
+boundary sum of the cells by the capital of its color.
+Omit triangles with repeated colors and read the coefficient
+of $BCD$. An oriented rainbow cell contributes its sign.
+A nonrainbow cell contributes zero. Indeed if any triangle in it
+uses the last three colors, one color is repeated and the two
+contributing triangles cancel.
+
+Internal faces cancel in pairs. The answer therefore depends
+only on the boundary. In the mesh with four ears there is one
+positive central cell and there are four negative ears.
+\end{proof}
+
+Write $N_j$ for the number of rainbow cells with exactly $j$ tips.
+For a cell $\sigma$ let $b(\sigma)$ be its number of boundary
+facets and $p(\sigma)$ the number of different pairs those facets
+represent. A visit to $\sigma$ can use at most
+$\min(2,p(\sigma))$ contacts. Its loss in this count is
+\[
+        b(\sigma)-\min(2,p(\sigma)).
+\]
+This is nonnegative. The cells of Figure~\ref{fig:pair} each
+lose one contact. They account for all rainbow cells with one
+or two tips. Six exterior nodes require at least $2\cdot6-2=10$
+contacts in a Hamiltonian path. Since $\sum b(\sigma)=12$, we need
+\begin{equation}\label{cap}
+                 N_1+N_2\le 2 .
+\end{equation}
+
+By Lemmas~\ref{minor} and~\ref{signed}, with the last term
+interpreted as zero when $N_4=0$,
+\begin{equation}\label{deficit}
+ N_1+N_2=3+N_0+N_3+(\sgn\det L)N_4 .
+\end{equation}
+There is at most one all-tip cell. Consequently success forces
+$\det L<0$, $N_4=1$, $N_0=N_3=0$ and $N_1+N_2=2$.
+Both free ends must be exterior nodes.
+
+We record a useful way to certify a mesh, including the case
+of a nonsimplicial hull. The triangle lists on the boundary must
+give an actual triangulation of each polygonal facet.
+
+\begin{lemma}\label{positive-chain}
+Let $Q$ be a convex three-polytope with a fixed boundary
+triangulation on its vertices. Take positive-volume cells on
+the vertices, all oriented positively. Suppose each boundary
+triangle occurs once with the outward orientation, and every
+other triangle used occurs twice with opposite orientations.
+Then the cells form a mesh of $Q$.
+\end{lemma}
+\begin{proof}
+A generic oriented line, missing edges and vertices, has the
+same net crossing count up to each point off the faces as it
+has for $Q$. The contributions at each paired triangle cancel.
+Thus the multiplicity is one in the interior off the faces.
+Taking closures gives coverage, and interiors are disjoint.
+
+Take a point $x$ in the relative interior of a face $F$ of
+one cell. All cells containing $F$ as a face together cover
+a neighborhood of $x$ relative to $Q$. Indeed choose a ball
+about $x$ small enough to avoid every triangle of these cells
+that does not contain $F$. From an interior point of the
+first cell in that ball draw a generic segment to an interior
+point of $Q$ in the ball. Any first exit from the union would
+cross a triangle containing $F$. It cannot be an outer triangle,
+and its paired cell also contains $F$. This contradiction,
+followed by taking closures, proves the assertion.
+
+Consequently any other cell through $x$ must have $F$ as a
+face. Otherwise its interior would overlap that of an incident
+cell. Taking the smallest face of the first cell at each point
+of an intersection proves conformity.
+\end{proof}
+
+\section{A test on the four tips}
+
+\begin{proof}[Necessity in Theorem~\ref{criterion}]
+Write $K=abcd$. By~\eqref{deficit} a successful mesh contains
+$K$. Its four neighbors are obtained by replacing the tip
+$x_j$ at a face of $K$ by a capital $X_i$. We cannot have
+$i=j$ since $N_3=0$. The orientation reverses across the face,
+so $i\to j$.
+
+Let $H=L^{-1}$. Its $i$th column is the coordinate vector of
+$X_i$ relative to $K$. Its diagonal is strictly negative by
+Lemma~\ref{minor}. An arrow $i\to j$ means $H_{ji}<0$.
+No column can have three strictly negative entries. Its only
+positive entry would then express the corresponding tip as a
+convex combination of $X_i$ and the other tips. Thus each
+capital can supply at most one neighbor. Since we need four,
+the arrows form a permutation without fixed points.
+
+A two-cycle $i\leftrightarrow j$ is impossible in the mesh.
+Let $k,l$ be the other indices. Project in the direction of
+$x_kx_l$ by taking coordinates $i,j$ relative to $K$. The
+projected edge is the origin. The rays toward $x_i,x_j$ are
+the positive axes. Those toward $X_i,X_j$ are the two columns
+of
+\[
+       \begin{pmatrix} H_{ii}&H_{ij}\\H_{ji}&H_{jj}\end{pmatrix}.
+\]
+All four entries are negative, and the determinant is positive.
+Indeed, the complementary principal minor of $L$ divided by
+$\det L$ gives this determinant, by the inverse minor identity
+or by block elimination. Thus in the third quadrant the ray of
+$X_i$ precedes that of $X_j$ counterclockwise.
+The two neighbors replacing $x_j$ by $X_i$ and $x_i$ by $X_j$
+overlap near the relative interior of $x_kx_l$. Their normal
+sectors both cover the open angle between the two rays
+(Figure~\ref{fig:overlap}). Hence the permutation must be a
+four-cycle.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.05,font=\small]
+\fill[gray!13] (0,0)--(0:1.65) arc(0:90:1.65)--cycle;
+\fill[route!13] (0,0)--(90:1.65) arc(90:251:1.65)--cycle;
+\fill[stop!14] (0,0)--(205:1.65) arc(205:360:1.65)--cycle;
+\fill[black!32] (0,0)--(205:1.65) arc(205:251:1.65)--cycle;
+\draw (0:2.1)--(0,0)--(90:2.1);
+\draw[pathline] (0,0)--(251:2.05);
+\draw[stop,thick] (0,0)--(205:2.05);
+\foreach \angle/\word/\dir in {0/x_i/right,90/x_j/above,205/X_i/left,251/X_j/below}
+    \node[\dir] at (\angle:2.05) {$\word$};
+\node at (45:1.07){$K$};
+\node[point] at (0,0){};
+\draw[thin] (229:1.13)--(-1.17,-1.54)--(-2.01,-1.54)
+ node[left]{overlap};
+\end{tikzpicture}
+\caption{A two-cycle would prescribe intersecting interiors.
+The two neighboring sectors go from $x_j$ to $X_j$ and
+from $X_i$ to $x_i$, both counterclockwise.}
+\label{fig:overlap}
+\end{figure}
+
+Every tip is joined to every other in $K$. The neighbor
+associated to $i\to j$ contains the segment $X_ix_i$.
+All remaining edges are on the boundary. Thus every pair of
+vertices is joined in the mesh. No four vertices can now be
+coplanar, since they would form a convex quadrilateral with
+crossing diagonals.
+\end{proof}
+
+\begin{lemma}\label{unique}
+A convex three-polytope has at most one mesh containing every
+segment between two of its vertices as a mesh edge.
+\end{lemma}
+\begin{proof}
+Such a mesh forces general position by the diagonal argument.
+Two incompatible cells from two meshes would have an edge of
+one piercing a triangle of the other. To see this, subtract
+two convex representations of a point outside their common
+simplex. After canceling shared coefficients, choose a dependence
+of least support with the same weak signs. It is minimally
+dependent, since a multiple of a smaller dependence could
+otherwise be subtracted until one coefficient vanished.
+In general position it has five entries. Extremality rules out
+a singleton side, leaving two against three. Their normalized
+positive and negative parts give the strict piercing. If both
+meshes contain all edges, the piercing would occur in the mesh
+containing the triangle. Hence all cells are mutually compatible,
+and coverage forces the meshes to agree.
+\end{proof}
+
+\begin{proof}[Sufficiency in Theorem~\ref{criterion}]
+After relabeling, take the cycle $1\to2\to3\to4\to1$.
+Write $\rho=(ABCD)(abcd)$, acting on letters. The following
+table gives an ordered cell, the sign of its orientation
+relative to $ABCD$, and the number of cells to take starting
+with that row and applying $\rho$ repeatedly.
+\begin{equation}\label{mesh}
+\begin{array}{c@{\qquad}rc}
+\text{cell}&\text{sign}&\text{length}\\
+\midrule
+ ABac &+&4\\
+ ABad &-&4\\
+ BDac &+&2\\
+ Babd &+&4\\
+ abcd &-&1
+\end{array}
+\end{equation}
+The sign alternates down each orbit. In the first two rows
+use the two-by-two minors on rows $C,D$ and columns $a,c$
+or $a,d$. The only negative entry
+of the first minor is at the top right. In the second minor
+it is at the bottom right. The third
+row uses a negative principal minor with an odd permutation.
+The fourth uses the arrow $2\to3$, and the last uses $\det L$.
+The same computations in the rotated basis give the alternation,
+since $\rho$ reverses the orientation of the capitals.
+
+Here are details verifying that these fifteen cells form a mesh.
+Regard each ordered cell as a formal simplex with coefficient
+its indicated sign. Taking boundaries by alternating deletions
+leaves, in alphabetic order on each face,
+\[
+\begin{split}
+ &ABc-ABd-ACb+ACd+ADb-ADc\\
+ &\qquad {}+BCa-BCd-BDa+BDc+CDa-CDb .
+\end{split}
+\]
+Indeed the sum is the boundary of $ABCD$ together with the
+four oriented ears, as is also checked by the same deletions.
+All nonboundary triangles of the list occur twice.
+Lemma~\ref{positive-chain} proves that this is a mesh.
+The list contains all twenty-eight edges, so no four vertices
+can be coplanar.
+
+Write $\ext{AB}$ for the exterior node at $AB$, and similarly
+for the other five nodes. A Hamiltonian path reads across the
+following lines in succession.
+\begin{equation}\label{walk}
+\begin{gathered}
+\ext{AC},\ ACbd,\ BCbd,\ \ext{BC},\ BCab,\ Babd,\ ABad,\\
+\ext{AB},\ ABac,\ Aacd,\ ADcd,\ \ext{AD},\ ADbd,\ Dbcd,\\
+abcd,\ Cabc,\ CDbc,\ \ext{CD},\ CDac,\ BDac,\ \ext{BD}.
+\end{gathered}
+\end{equation}
+For example the first cell owns both triangles paired at $AC$.
+The first exterior node is an end. Between cells not separated
+by an exterior node, three common letters give the shared face.
+Lemma~\ref{unique} proves uniqueness.
+\end{proof}
+
+\begin{example}\label{move}
+A motion on a line changes the answer while preserving the entire
+boundary. Take
+\[
+ A=(8,0,0),\quad B=(0,8,0),\quad C=(0,0,8),\quad D=(0,0,0)
+\]
+and, for $0\le t\le1$, set
+\[
+\begin{aligned}
+ a&=(-1-t,5,2),& b&=(2,-1,5),\\
+ c&=(2,2,-1),& d&=(5,2,2).
+\end{aligned}
+\]
+For $[p q r s]=\det(q-p,r-p,s-p)$ we have
+\[
+ [ABCD]=-512,\qquad [abcd]=108+9t,\qquad [Cabc]=9-15t .
+\]
+Each of the seventy brackets on four labels is affine in $t$.
+Substituting the two endpoints gives the same nonzero sign
+at both ends except for $Cabc$. The twelve supporting triples
+are unchanged, since none is contained in that quadruple and
+all twelve remain strictly supporting. At $t=0$ the arrows are
+$1\to2\to3\to4\to1$. The arrow $3\to4$ uses $[abcC]=-[Cabc]$.
+It disappears at $t=3/5$. Thus the path exists exactly for
+$t<3/5$. At equality the cell $Cabc$ of~\eqref{mesh} is flat.
+\end{example}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small]
+\draw[->] (-.3,0)--(4.65,0) node[right]{$t$};
+\draw[->] (0,-1.2)--(0,1.83) node[above]{$[Cabc]$};
+\draw[densely dotted] (0,-.92)--(4,-.92)--(4,0);
+\draw[pathline] (0,1.38)--(2.4,0);
+\draw[stop,line width=1.05pt] (2.4,0)--(4,-.92);
+\node[left] at (0,1.38){$9$};
+\node[left] at (0,-.92){$-6$};
+\node[above] at (4,0){$1$};
+\node[point] at (2.4,0){};
+\node[below left] at (2.4,0){$3/5$};
+\foreach \off/\lab in {6.15/{t<3/5},9.15/{t\ge3/5}}{
+ \begin{scope}[xshift=\off cm]
+ \foreach \x/\y/\i in {0/1.3/1,1.55/1.3/2,1.55/-.25/3,0/-.25/4}
+   \node[circle,draw,inner sep=2pt] (p\i) at (\x,\y){$\i$};
+ \draw[ptr] (p1)--(p2);
+ \draw[ptr] (p2)--(p3);
+ \draw[ptr] (p4)--(p1);
+ \ifdim\off pt<7pt \draw[ptr] (p3)--(p4);\fi
+ \node at (.775,-1.02){$\lab$};
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{Moving $a$ changes one of the seventy orientation tests.
+The sign at the crossing is zero, so it supplies no arrow.}
+\label{fig:motion}
+\end{figure}
+
+\section{Changing one exterior cell}\label{sec:repair}
+
+We first give a local gluing rule with no bound on the lengths
+of the exterior paths. The rule uses an actual crossing of a
+triangle by a segment. For a region $Q$ with the boundary of
+Theorem~\ref{criterion}, suppose that the rest of a mesh is
+covered by six disjoint paths, paired according to $M_*$. A
+path assigned to $AB$ starts at the exterior owner of one of
+$ABc,ABd$ and ends at the exterior owner of the other. Exterior
+cells have disjoint interiors from $Q$ and meet it only in
+common faces of the two triangulations. In particular we can
+replace the mesh on $Q$ by any other mesh of $Q$.
+
+\begin{theorem}\label{switch}
+Let the exterior cell at $ABd$ be $ABdw$. Suppose that the open
+segment $Cw$ meets the relative interior of $ABd$ transversely.
+There is a traversal retaining every exterior cell except
+$ABdw$. It keeps each remaining exterior path as one interval,
+including the path shortened by deleting $ABdw$.
+The statement permits any simultaneous relabeling of the capitals
+and their tips.
+\end{theorem}
+
+\begin{proof}
+The following elementary exchange will be used three times.
+Suppose two tetrahedra share a triangle and the open segment
+between their opposite vertices crosses the open triangle.
+Their union is a triangular bipyramid. Subdivide it into three
+cells, one for each side of the triangle joined to the crossing
+segment. The intersection point splits the triangle into three
+triangles, proving that the cells fill the union, and the
+six boundary triangles are unchanged.
+
+First construct the seven-cell mesh
+\begin{equation}\label{seven}
+ ABCd,\quad ABCb,\quad ABbc,\quad ADbc,\quad
+ BCDb,\quad BCDa,\quad BDbc .
+\end{equation}
+Start with the four ears and $ABCD$. Exchange the central cell
+and $ACDb$ across $ACD$. The segment $Bb$ crosses by the
+column signs of $L$. Now exchange $ABDb$ and $ABDc$ across
+$ABD$. On $bc$ the $C$ coordinate vanishes once. At that point
+the $A,D$ coordinates are positive, and so is the $B$ coordinate
+by the negative principal minor on $B,C$. This gives~\eqref{seven}.
+Finally exchange $ABCd$ and $ABdw$ by the stated crossing.
+The three new cells are
+\[
+       R=ABCw,\qquad S=ACdw,\qquad T=BCdw .
+\]
+This operation is local to the two cells and hence does not
+disturb the rest of the exterior.
+
+Write $U,V,W,X,Y,Z$ for the exterior paths at $AB,AC,BC,AD,BD,CD$,
+respectively, with $U$ already shortened. This path still has
+a cell. A single exterior cell touching both $ABd$ and $ABc$
+would be $ABcd$ inside $Q$. One contact of $U$ is $ABc$.
+Its other contact, formerly the passage to $ABdw$, must be one
+of $ABw,Adw,Bdw$. If it is $Bdw$, interchange $A$ and $B$
+in the entire construction, including the choice of
+mesh~\eqref{seven}. The crossing hypothesis is unchanged.
+
+For $ABw$ use the following order.
+\[
+\begin{gathered}
+ X,\ ADbc,\ ABbc,\ U,\ R,\ ABCb,\ V,\ S,\ T,\\
+ W,\ BCDa,\ Y,\ BDbc,\ BCDb,\ Z .
+\end{gathered}
+\]
+For $Adw$ use instead
+\[
+\begin{gathered}
+ X,\ ADbc,\ ABbc,\ U,\ S,\ V,\ ABCb,\ R,\ T,\\
+ W,\ BCDa,\ Y,\ BDbc,\ BCDb,\ Z .
+\end{gathered}
+\]
+The first path $X$ leaves through $ADb$ and the last path $Z$
+is entered through $CDb$. Each internal exterior path joins
+the contacts indicated by its neighbors, using opposite ends.
+Every consecutive pair of cells written without an intervening
+path shares three letters. This verifies both orders.
+\end{proof}
+
+\subsection{Six pairs of cells}
+For each central edge, say $AB$, add a vertex $w=w_{AB}$ and
+the cells $ABdw,ABcw$. We require that these twelve cells
+together with the four ears and $ABCD$ form a face-to-face
+mesh of a convex polytope $P$ having precisely the fourteen
+vertices indicated. The four triangles $Adw,Bdw,Acw,Bcw$
+are boundary triangles, possibly in polygonal facets. The same
+notation applies at every central edge. Equivalently in this
+description, the four displayed triangles are the faces left
+over at this pair after the gluings. We assume no extra faces
+of different pairs are identified.
+
+\begin{lemma}\label{alternatives}
+Write $z_A,z_B,z_C,z_D$ for affine coordinates relative to
+$ABCD$. The following are equivalent.
+\begin{enumerate}
+\item Some mesh of $P$ omits $ABdw$ and keeps the other eleven
+exterior cells.
+\item Some mesh of $P$ does so and admits a traversal.
+\item $z_D(w)<0$.
+\end{enumerate}
+For $ABcw$ the corresponding test is $z_C(w)<0$. At least one
+of the two strict inequalities holds.
+\end{lemma}
+\begin{proof}
+The point $w$ is strictly beyond both $ABd$ and $ABc$.
+Their inward support forms are positive linear combinations
+of $z_C,z_D$, by the proof of Lemma~\ref{minor}.
+At least one of these two coordinates must be negative.
+At the intersection $y=(1-t)C+tw$ with the plane of $ABd$,
+where $0<t<1$, the coefficient of $d$ in the triangle is
+$t z_D(w)/z_D(d)$. The coefficients of $A,B$ are positive.
+Indeed a supporting plane of $P$ containing $Bdw$ has $A$
+strictly inside by positive volume of $ABdw$. It also has $C$
+strictly inside, since $BCd$ has cells on both sides. Its
+inward affine form is therefore positive at $y$. On the plane
+of $ABd$ this form vanishes on $Bd$, which proves positivity
+of the coefficient of $A$. Use the plane at $Adw$ for $B$.
+As $z_D(d)<0$, the crossing is strict exactly when $z_D(w)<0$.
+This proves (3) implies (2) by Theorem~\ref{switch}, and
+(2) implies (1).
+
+For necessity, the region left after fixing eleven cells is
+$Q\cup ABdw$. It contains no other new vertex by extremality.
+Some cell of this region must contain $w$ by coverage near $w$.
+If $ABdw$ is absent, such a cell uses an edge $wX$ with
+$X$ among $C,D,a,b,c$. This edge must pass through the
+intersection $ABd$. If $z_D(w)\ge0$, then $z_D(X)\ge0$
+also, so the edge can meet $ABd$ only on $AB$. This is impossible
+since $AB$ is an edge of the retained cell $ABcw$.
+The case at the other contact follows by symmetry.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.12,font=\small]
+\coordinate (O) at (0,0);
+\coordinate (w) at (-1.25,-1.05);
+\coordinate (C) at (2.1,0);
+\coordinate (D) at (0,2.1);
+\coordinate (d) at (1.8,-.36);
+\coordinate (c) at (-.36,1.8);
+\fill[route!9] (O)--(d)--(C)--(D)--(c)--cycle;
+\draw (d)--(O)--(c) (C)--(O)--(D);
+\draw[densely dashed] (w)--(1.25,1.05) node[above right]{$-\bar w$};
+\draw[pathline] (C)--(w)--(D);
+\foreach \n/\pos/\lab in {d/right/d,c/left/c,C/right/C,D/above/D,w/below/w}{
+  \node[point,label=\pos:$\bar{\lab}$] at (\n){};
+}
+\node[point,label=below right:$AB$] at (O){};
+\fill[stop] (1.282,-.256) circle(1.8pt);
+\fill[stop] (-.2793,1.3963) circle(1.8pt);
+\end{tikzpicture}
+\caption{The test at $AB$. Projection to coordinates $z_C,z_D$ takes the central
+edge to one point. Bars denote images. Here $-\bar w$ lies between
+$\bar C$ and $\bar D$, so either crossing is available.}
+\label{fig:normal}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{intro-repair}]
+If a mesh retains all twelve exterior cells, the remaining
+cells mesh $Q$. Indeed their interiors avoid the exterior
+cells, and the triangular interface admits no subdivision.
+Each exterior pair consists of two adjacent cells of dual degree
+two, each with a single contact to $Q$. A traversal using their
+common face visits them consecutively. If it skips their common
+face, both cells must be ends of the traversal. Add the skipped
+edge to close a cycle. In either case we can contract all pairs
+to obtain a spanning path or cycle in $G(T,M_*)$, where $T$ is
+the mesh on $Q$. The converse follows by expanding intervals.
+Apply Theorem~\ref{criterion}. Lemma~\ref{alternatives} and
+Theorem~\ref{switch} now give the upper bound of one loss at
+any prescribed pair.
+
+For the last assertion take the following integer coordinates.
+Subscripts on $w$ specify the pair.
+\[
+\begin{array}{c|rrrrrrrr}
+ &A&B&C&D&a&b&c&d\\
+\midrule
+ x&200&0&0&0&-40&120&120&80\\
+ y&0&200&0&0&40&-40&80&80\\
+ z&0&0&0&200&80&80&40&-40
+\end{array}
+\]
+\[
+\begin{array}{c|rrrrrr}
+ &w_{AB}&w_{AC}&w_{BC}&w_{AD}&w_{BD}&w_{CD}\\
+\midrule
+ x&100&125&-5&105&-5&-10\\
+ y&110&-5&130&-10&125&-5\\
+ z&-5&-5&-5&110&90&105
+\end{array}
+\]
+Each of the twenty-four indicated outer triangles is strictly
+supporting. At each pair the two added cells are on opposite
+sides of their common triangle and on the outside of $Q$ at
+their bases. Thus the oriented boundaries cancel internally
+and agree with the hull. All $\binom{14}{4}=1001$ brackets
+are nonzero. Lemma~\ref{positive-chain} proves that the cells fit face to face. Both tests of Lemma~\ref{alternatives} hold at each edge, since
+the two relevant coordinates of its new vertex are negative. The arrow test fails.
+These small determinant checks are reproduced in~\cite{data}.
+\end{proof}
+
+\begin{corollary}
+At each edge independently prescribe a nonempty subset of
+the two exterior cells that can occur as the sole loss.
+All $3^6$ assignments can be achieved in general position with
+the same core as in the example.
+\end{corollary}
+\begin{proof}
+At $AB$ let $m$ be its midpoint. Add
+\[
+               w=m+\varepsilon(u(C-m)+v(D-m)).
+\]
+Choose $u,v$ with the desired signs making both inward forms
+negative on the displacement. One may set each requested
+negative coordinate to $-1$ and any positive coordinate to
+a sufficiently small positive number. All other support tests
+at $m$ are strict. Thus for sufficiently small $\varepsilon>0$
+only the two indicated facets are visible. Each earlier vertex
+remains extreme by a linear functional exposing it strictly.
+Proceed successively, since at each unprocessed edge the two
+original incident facets remain. The strict tests permit small
+rational perturbations of each new point to avoid all earlier
+triple planes. Apply Lemma~\ref{alternatives}.
+\end{proof}
+
+\subsection{Removing a request or adding a link}
+
+\begin{proposition}\label{edge}
+In every realization of the twelve-facet boundary,
+every proper submatching of $M_*$ works.
+A single six-cell mesh serves all six requests to remove one pair.
+The same mesh works for $M_*$ if any one edge is added between
+two exterior nodes.
+\end{proposition}
+\begin{proof}
+Exchange $ABCD$ and $ACDb$ as in the first step above. Call
+the six cells
+\[
+\begin{array}{ccc}
+u=ABCb,&v=ABDb,&w=BCDb,\\
+U=ABCd,&V=ABDc,&W=BCDa .
+\end{array}
+\]
+Use numbers $1,\ldots,6$ for the exterior nodes, in order
+$\ext{AC},\ext{AD},\ext{CD},\ext{AB},\ext{BD},\ext{BC}$.
+The graph is shown in Figure~\ref{fig:one-less}.
+The nodes $1,2,3$ lie on length-two paths parallel to
+$uU,vV,wW$ respectively. They may be deleted from a traversal
+by shortening at an end or taking the parallel direct edge.
+The nodes $4,5,6$ subdivide the sides of the triangle on $U,V,W$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small,scale=1.1]
+\foreach \a/\p/\q/\i in {90/u/U/1,210/v/V/2,330/w/W/3}{
+ \coordinate (\p) at (\a:.86);
+ \coordinate (\q) at (\a:2.12);
+ \coordinate (e\i) at ({\a+14}:1.52);
+ \draw (\p)--(\q);
+ \draw[pathline] (\p)--(e\i)--(\q);
+}
+\draw (u)--(v)--(w)--cycle;
+\draw[pathline] (U)--(V)--(W)--cycle;
+\foreach \q in {u,v,w,U,V,W}
+ \node[draw,circle,minimum size=15pt,inner sep=0pt,fill=white] at (\q){$\q$};
+\foreach \i/\p in {4/{($(U)!.5!(V)$)},5/{($(V)!.5!(W)$)},6/{($(W)!.5!(U)$)}}
+ \node[draw=route,rectangle,inner sep=2pt,fill=white] at \p {$\i$};
+\foreach \i in {1,2,3}
+ \node[draw=route,rectangle,inner sep=2pt,fill=white] at (e\i){$\i$};
+\end{tikzpicture}
+\caption{A six-cell mesh. Circles are cells. Squares are exterior
+nodes. This one graph admits a traversal after deleting any
+one square or adding any one edge between squares.}
+\label{fig:one-less}
+\end{figure}
+
+If at least one pair is requested choose $B$ incident with a
+requested edge. Thus at least one of $4,5,6$ is present.
+Up to the symmetries permuting the three columns of the display,
+it suffices to give the following paths.
+\[
+\begin{array}{c@{\quad}l}
+\text{absent nodes}&\text{path}\\
+\midrule
+ 5,6& u,\ 1,\ U,\ 4,\ V,\ 2,\ v,\ w,\ W,\ 3\\
+ 6&u,\ 1,\ U,\ 4,\ V,\ 2,\ v,\ w,\ 3,\ W,\ 5\\
+ 3&1,\ u,\ w,\ v,\ 2,\ V,\ 4,\ U,\ 6,\ W,\ 5
+\end{array}
+\]
+In particular the two single deletions use the same fixed $B$.
+For the empty matching use the cells of~\eqref{seven} in order
+$ABCd,ABCb,ABbc,ADbc,BDbc,BCDb,BCDa$.
+
+With all six nodes present there are four kinds of additional
+edge. The following rows again suffice by symmetry.
+\[
+\begin{array}{c@{\quad}l}
+\text{extra edge}&\text{path}\\
+\midrule
+ 12&u,\ 1,\ 2,\ v,\ w,\ 3,\ W,\ 5,\ V,\ 4,\ U,\ 6\\
+ 45&u,\ 1,\ U,\ 4,\ 5,\ V,\ 2,\ v,\ w,\ 3,\ W,\ 6\\
+ 14&u,\ 1,\ 4,\ U,\ 6,\ W,\ 5,\ V,\ 2,\ v,\ w,\ 3\\
+ 15&u,\ 1,\ 5,\ V,\ 4,\ U,\ 6,\ W,\ 3,\ w,\ v,\ 2
+\end{array}
+\]
+The added edge is a graph hypothesis. For expanded intervals
+the corresponding connection must use compatible ends.
+\end{proof}
+
+\subsection{A certificate using disjoint interiors}\label{sub:points}
+For the integer example divide the eight core coordinates by $40$
+and use labels $0,\ldots,7$ in order $d,A,B,C,c,b,a,D$.
+Here is a second way to certify failure. It does not require
+checking any boundary equation.
+
+\begin{proposition}\label{packing}
+For \emph{any} family of tetrahedra on these eight sites with
+pairwise disjoint interiors, put
+$s(\sigma)=\min(2,p(\sigma))$, where $p$ counts the pairs
+in $M_*$ touched by faces of $\sigma$. Then
+$\sum_\sigma s(\sigma)\le9$. The bound is sharp.
+\end{proposition}
+\begin{proof}
+The table assigns $s(\sigma)$ distinct points to $\sigma$.
+A four-digit entry denotes a tetrahedron. Each indicated point
+is strictly inside every tetrahedron listed beside it.
+\[
+\begin{array}{c@{\quad}l}
+\text{point}&\text{tetrahedra}\\
+\midrule
+ (11,7,-1)/4&0123,\ 0124,\ 0125,\ 0126,\ 0127\\
+ (3,6,-1)/3&0123,\ 0234,\ 0235,\ 0236,\ 0237\\
+ (13,3,1)/5&0134,\ 0135,\ 0136,\ 0137,\ 1234,\ 1235,\ 1236\\
+ (9,-1,5)/3&0157,\ 1245,\ 1257,\ 1345,\ 1357,\ 1567\\
+ (11,3,7)/4&0147,\ 1247,\ 1347,\ 1457,\ 1467\\
+ (4,-1,8)/3&0357,\ 1357,\ 2357,\ 3457,\ 3567\\
+ (-1,2,5)/3&0367,\ 1356,\ 1367,\ 2356,\ 2367,\ 3467\\
+ (-1,5,7)/4&0267,\ 1246,\ 1267,\ 2346,\ 2367,\ 2567\\
+ (4,3,4)/2&0247,\ 1247,\ 2347,\ 2457,\ 2467
+\end{array}
+\]
+To verify the table, replace each successive vertex of the
+listed tetrahedron by the point and check that all four
+brackets keep the original sign. For example the first
+point in $0123$ has weights $(5,9,5,1)/20$. Counting the
+distinct matched pairs among the four faces gives $s=0,1,2$
+on $24,42,4$ cells respectively, with those same multiplicities
+of occurrence for each individual cell. Thus each row can
+supply at most one unit to the sum. The six-cell mesh of
+Proposition~\ref{edge} has three cells with $s=1$ and
+three with $s=2$.
+\end{proof}
+
+Even arbitrary edges between core nodes would not overcome
+the bound. The same obstruction applies to six nonempty
+groups of exterior nodes, with arbitrary edges within a group,
+no edges between groups, and each group allowed to meet just
+the core owners of its assigned pair. In a proposed traversal
+collapse each run in a single group to its label and delete
+all but the last occurrence of each label. Deletion may create
+a core-to-core step, which is allowed in the enlarged graph.
+Every retained label is next only to permitted owners.
+The result would need ten contacts, contradicting
+Proposition~\ref{packing}.
+
+\section{Two tips on an octahedron}\label{sec:oct}
+
+Label the octahedron $ABCabc$, with $A,a$ opposite and likewise
+for $B,b$ and $C,c$. Stack $U$ over $ABC$ and $V$ over $abc$.
+Match the two triangular facets at each side of $ABC$ and $abc$.
+Thus, for example, $\ext{AB}$ joins the owners of $UAB$ and $ABc$.
+
+\begin{theorem}\label{oct}
+This matching works exactly when the three diagonals of the
+octahedron are not concurrent.
+\end{theorem}
+\begin{proof}
+The two ears $UABC,Vabc$ and the octahedron form a subdivision.
+Indeed the three true edges of $ABC$ cut out just that triangle
+in its plane. This is an internal section since $ABC$ is not
+a facet. The vertices off $ABC$ other than $U$ are connected
+by edges, none of which can cross the section, so they lie
+opposite $U$. The argument at $abc$ is the same.
+
+Suppose first that the diagonals are not concurrent. Some pair,
+say $Aa,Bb$, is skew. Coplanar pairs would cross by the four
+true edges of their quadrilateral, and three pairwise intersecting
+lines are concurrent or coplanar. Cone the octahedron from $A$.
+The cells are the joins of $Aa$ to the four sides of $BCbc$.
+The open segment $Bb$ lies in its interior and misses $Aa$.
+It crosses one of $AaC,Aac$ in its relative interior. Indeed
+the only internal faces away from $Aa$ that it can meet are
+these two, and it must change cells. Neither can contain the
+whole segment since $Aa,Bb$ are skew. Interchange capitals
+and lower-case letters and swap $U,V$ if necessary so that
+the crossed face is $AaC$. Replace $AaBC,AaCb$ by
+$ABbC,aBbC,AaBb$. A traversal is
+\[
+\begin{gathered}
+\ext{AB},\ AaBc,\ \ext{ac},\ Vabc,\ \ext{bc},\ Aabc,\ AaBb,\\
+ABbC,\ \ext{AC},\ UABC,\ \ext{BC},\ aBbC,\ \ext{ab}.
+\end{gathered}
+\]
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small]
+\foreach \shift/\type in {0/1,5.25/2}{
+ \begin{scope}[xshift=\shift cm]
+ \coordinate (A) at (-1.45,.48);
+ \coordinate (a) at (1.45,-.48);
+ \coordinate (B) at (.65,1.18);
+ \coordinate (b) at (-.65,-1.18);
+ \coordinate (C) at (.32,-1.60);
+ \coordinate (c) at (-.32,1.60);
+ \ifnum\type=2
+   \coordinate (B) at (1.13,1.18);
+   \coordinate (b) at (-.26,-1.18);
+ \fi
+ \draw[gray] (A)--(B)--(a)--(b)--cycle;
+ \draw[gray] (C)--(A)--(c)--(a)--(C) (B)--(c)--(b);
+ \draw[gray,dashed] (B)--(C)--(b);
+ \draw[pathline] (A)--(a);
+ \draw[densely dashed,stop,thick] (B)--(b);
+ \draw[densely dotted,thick] (C)--(c);
+ \ifnum\type=1
+   \node[point,label=above left:$O$] at (0,0){};
+ \fi
+ \foreach \v/\d in {A/left,a/right,B/above,b/below,C/below,c/above}
+    \node[point,label=\d:$\v$] at (\v){};
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{Projections of the central octahedron, with tips omitted.
+On the left all three long diagonals meet. On the right
+$Aa$ and $Bb$ can be skew even though their images cross.
+The test uses their spatial positions.}
+\label{fig:oct}
+\end{figure}
+
+Now let the diagonals meet at $O$. We claim that a mesh edge
+$Ua$ forces the cell $UBCa$. Put $O$ at the origin and
+$A,B,C$ at the coordinate vectors, so $a=(-r,0,0)$ for
+$r>0$ and $b,c$ are on the other negative axes. All coordinates
+of $U$ are positive, since it is beyond $ABC$ but beneath
+$aBC,AbC,ABc$. Those of $V$ are negative.
+Let $Y$ be the point of $Ua$ with first coordinate zero.
+Its other coordinates are positive with sum less than one,
+by the strict inequality $-x/r+y+z<1$ at $U$.
+Thus $Ua$ crosses the open triangles $BCA,BCb,BCc$, the first
+on $UY$ and the last two at $Y$, since $O$ lies inside the
+segments $Bb,Cc$. It also crosses $BCV$.
+Indeed that plane has equation $h x+y+z=1$ with $h<-1/r$
+because $V$ is strictly beneath $aBC$. It cuts the open segment
+$Ya$. At the cut the coefficient of $V$ in the triangle is
+positive by the first coordinate, and the coefficients of
+$B,C$ are positive by the other two. Thus a mesh containing
+$Ua$ cannot have any of these four triangles. The owner of
+$UBC$ must be $UBCa$, proving the claim.
+
+Count lost contacts as in Section~\ref{sec:charge}. Each edge
+from $U$ to a lower-case vertex forces a distinct cell owning
+both contacts of one pair and hence losing one. The same holds
+from $V$ to $A,B,C$. An ear loses one as well. If $UV$ were
+an edge, its cyclic link would have at least three vertices.
+Each is a neighbor of both tips and so costs one loss by the
+claim. Only two losses are possible, so $UV$ is absent.
+
+Each tip now costs at least one loss. With no extra neighbor its
+link is a single triangle and the ear is present. Thus each tip
+either has its ear or has exactly one extra neighbor. If at $U$
+this is $a$, its link is $ABC$ triangulated from $a$. Replace
+these three cells by $UABC,ABCa$, using the crossing of $Ua$
+with $ABC$. Do the analogous operation if needed at $V$.
+The remaining octahedron uses exactly one diagonal. Two would
+cross, and every four of the six vertices contain an opposite pair.
+The operation at $U$ kept the edge $Aa$ if $a$ was the extra
+neighbor. Name the diagonal $Aa$. Each facet through $A$ on
+the octahedron has to be coned to $a$, since either other
+fourth vertex would require a different diagonal. Thus the middle cells
+\[
+                         AaBc,\qquad AabC
+\]
+are present even before the operations. The upper group consists of
+$UABC,AaBC$ or $UABa,UACa,UBCa$. The lower group has the
+corresponding two or three cells with case exchanged on the
+six central vertices and $V$ in place of $U$.
+
+All cell visits must attain their contact bounds, since
+the path needs at least ten contacts and two of the twelve
+have been lost. Thus both ends lie at exterior nodes.
+Each middle cell uses two contacts, so neither can take an
+ordinary step. No upper cell shares a triangle with a lower one.
+The upper cells must use exactly three contacts in total, two
+plus one in the ear case or one each otherwise. This is impossible
+since summing their path degrees gives twice their number and
+ordinary steps within the group contribute two each.
+\end{proof}
+
+\begin{corollary}
+Suppose each of these six pairs is realized by two exterior
+tetrahedra from one additional vertex, as in the six-region
+construction of Section~\ref{sec:repair}. Specifically, assume
+those twelve cells and a mesh of $Q$ form a mesh of the
+fourteen-vertex hull, with the four outer triangles per pair
+on its boundary. At concurrency a traversal must lose at least
+one exterior cell, and losing one in any specified pair suffices.
+\end{corollary}
+\begin{proof}
+If all twelve cells survive, each pair is consecutive unless
+its two cells are the ends of the traversal. In that case add
+the edge between the ends. Contracting the pairs now gives
+a spanning path or cycle in the forbidden augmented graph.
+
+By symmetry let the specified pair be $WBCU,WBCa$, with
+$W$ the new vertex at $BC$. Use the ear cells and the
+octahedral fan about $Bb$. Keep the coordinates of the
+preceding proof.
+
+Here $x_W$ is the first coordinate of $W$. If $x_W\ge0$,
+the open segment $WA$ pierces $BCU$.
+It crosses the plane, and the coefficient of $U$ at the cut
+is positive by the first coordinate. The other two coefficients
+are positive by the supporting planes $WCU,WBU$.
+Indeed $A$ lies strictly inside both supports because $ACU,ABU$
+are internal triangles. Exchange $WBCU,UABC$ for the three
+cells about $WA$. The following order uses each of the other
+five exterior pairs as a single interval.
+\[
+\begin{gathered}
+WBCa,\ WABC,\ ABCb,\ \ext{AC},\ WACU,\ WABU,\ \ext{AB},\\
+ABbc,\ \ext{bc},\ Vabc,\ \ext{ab},\ BCab,\ Babc,\ \ext{ac}.
+\end{gathered}
+\]
+
+If $x_W<0$, the open segment $Wb$ pierces $BCa$. This time
+the first coordinate is negative at the cut, giving a positive
+coefficient of $a$. The point $b$ is strictly inside the
+supports $WCa,WBa$, since $Cab$ is internal and $B,b$ cannot
+be cofacial. Exchange $WBCa,BCab$ for the three cells about
+$Wb$ and take the following order.
+\[
+\begin{gathered}
+WBCU,\ WBCb,\ ABCb,\ \ext{AC},\ UABC,\ \ext{AB},\ ABbc,\\
+\ext{bc},\ Vabc,\ \ext{ab},\ WCab,\ WBab,\ Babc,\ \ext{ac}.
+\end{gathered}
+\]
+\end{proof}
+
+\section{A boundary computation with polygonal facets}\label{sec:surface}
+
+We now prove the reduction to our two examples. The computation
+uses neither an ordering of tetrahedron volumes nor a perturbation.
+It applies when $Q$ has flat quadrilaterals through its interior
+as well as when some facets are polygons. The matching refers
+only to true triangular facets. A diagonal inserted to triangulate
+a polygon does not introduce additional requests.
+
+\begin{table}[t]
+\caption{Boundary test. A list is counted once for each boundary
+on which it is tried. The last column counts the cases left
+for the two geometric tests.}
+\label{tab:hulls}
+\centering
+\begin{tabular}{crrrrr}
+\toprule
+$n$&Boundaries&Simplicial&Cell lists&Matchings&Left\\
+\midrule
+4&1&1&1&10&0\\
+5&2&1&4&86&0\\
+6&7&2&36&1\,718&0\\
+7&34&5&532&54\,924&0\\
+8&257&14&11\,224&2\,416\,087&2\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Generating the boundaries}
+We give the details to avoid relying on an unverified enumeration.
+Triangulate each polygonal facet. Every triangulation of the
+sphere on more than four vertices has an edge whose endpoints
+have just two common neighbors. Indeed, in the absence of a
+separating triangle any edge works. Otherwise choose a side
+of a separating triangle with the fewest positive number of
+vertices in its interior. No interior vertex of this side
+can lie on a separating triangle. Such a triangle would have
+a side contained there with a smaller positive number of
+interior vertices. Take an edge incident to an interior vertex.
+
+Contracting the edge and combining duplicated sides gives a
+smaller triangulated sphere. The inverse splits a vertex into
+two along any pair of distinct neighbors in cyclic order and
+adds the two intervening triangles. Thus trying all such splits
+from the tetrahedron covers all triangulated spheres.
+
+To undo the triangulation of an original facet, merge two
+adjacent faces across their common diagonal. Keep the merge
+only if each endpoint retains degree at least three, the faces
+meet in just this side, and the new polygon meets each remaining
+face in at most one vertex or one common side. Undoing actual
+diagonals passes all these tests. Indeed within one original
+polygon the pieces are convex subpolygons in a dissection.
+Pieces from distinct original facets can meet only on a common
+edge or at a common vertex. Repeating all allowed merges from
+each sphere therefore covers every polytope in question.
+
+At both stages we remove duplicates by trying every directed
+edge as initial labels $0,1$ in both orientations of the
+sphere. Process labeled vertices in discovery order. Starting
+at the least numbered neighbor, scan the cyclic list and
+number each new neighbor on first encounter. Connectedness
+ensures that all labels are reached. Rotate each oriented face
+to put its least label first, sort the resulting face words
+and take the minimum over the starts. Equality provides an
+explicit isomorphism, and conversely an isomorphism permutes
+the starts. The counts in Table~\ref{tab:hulls} agree with
+Brinkmann and McKay~\cite[expanded Table~9]{bm}.
+
+\subsection{Choosing lists without coordinates}
+Choose any triangulation of each facet. To try a cell, require
+that it contain a triangle of this triangulation and that its
+four vertices do not belong to one facet. Such a cell has positive
+volume in every realization. The boundary triangle determines
+the orientation by the supporting plane. If the cell has
+several boundary triangles check agreement. For a four-set in
+increasing order try the sign giving the prescribed boundary
+orientation by the alternating deletion rule. Specifically the
+face obtained by removing the entry in position $j$, starting
+at zero, has coefficient $(-1)^j$ times this sign.
+
+Construct lists as follows. Initially require each boundary
+triangle with its prescribed sign. Pick one outstanding triangle
+and try all unused permitted cells supplying it with the required
+sign. At each of the four faces of the new cell, satisfy the
+current requirement if present and compatible. At a face not
+seen before, make the opposite orientation a requirement.
+Reject a wrong sign or reuse of a finished face. Accept a list
+when all requirements have been met.
+The checker also reconstructs from each accepted list the
+triangulation on each polygon and checks the oriented boundary
+and all internal cancellations. Lemma~\ref{positive-chain} now
+certifies the same list in every realization. We only need
+positive witnesses from these lists. No assertion that they
+exhaust all possible meshes is used.
+
+\subsection{Adding the exterior paths}
+At the first unused triangular facet either set it aside or
+pair it with any unused other one. This gives
+$I_s=I_{s-1}+(s-1)I_{s-2}$ matchings on $s$ labeled triangles,
+where $I_0=I_1=1$. For each matching, try the lists on this
+boundary. Search the graph by starting at a node and extending
+to each unvisited neighbor in turn. If the graph has a leaf,
+one may start there. Otherwise try all starts. A suffix of
+length greater than one cannot have an isolated node or more
+than two leaves in its induced graph. With two leaves the suffix
+must start at one of them. A preliminary test also rejects
+insufficient capacity as in Section~\ref{sec:charge}, counting
+only matched facets. Check the final node list for distinctness,
+length and adjacency.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+The programs \texttt{boundary.py} and \texttt{universal.cc}
+in~\cite{data} give Table~\ref{tab:hulls}.
+The $2\,472\,825$ combinations of a boundary representative
+and a matching include $461\,603$ with a nontriangular facet.
+All these have witnesses. The only two cases left have twelve
+triangular facets each. In one the degrees are four threes and
+four sixes. Each vertex of degree three is joined to three
+of the degree-six vertices, which form a tetrahedron. The
+requested pairs are precisely those at its six edges. In the
+other there are two degree-three vertices with disjoint neighbor
+sets. Deleting them gives the octahedron. The matching pairs
+the facets at each edge of the two exposed triangles.
+The two tests in Theorems~\ref{criterion} and~\ref{oct} apply.
+All other cases use the combinatorial witnesses just described,
+with the path order unchanged under any realization.
+\end{proof}
+
+\section{A gluing consequence}\label{sec:glue}
+
+Here is one way to use the classification when the surrounding
+polytope is large. The extra vertices are still original vertices
+of the input.
+
+\begin{corollary}\label{cap-insertion}
+Let $Q$ be the hull of four to eight vertices of a convex
+three-polytope $P$, with $\dim Q=3$. Suppose $P$ is obtained
+from $Q$ by the following two operations.
+\begin{enumerate}
+\item At each of several disjoint sets of triangular facets
+of $Q$ insert a vertex strictly beyond those facets and
+strictly beneath every other current facet. Each set consists
+of at least two triangles. Its graph joining triangles along
+sides admits a cover by disjoint paths with at least two
+triangles per path.
+\item Make any number of stackings on triangular facets.
+\end{enumerate}
+All the sites used are required to stay extreme.
+Then $P$ has a mesh with a traversal. Among the cells obtained
+by coning to the visible triangles in the first operation one
+can retain all but at most one before the stackings.
+Polygonal facets of $Q$ are allowed.
+\end{corollary}
+\begin{proof}
+The cones over the strictly visible triangles fill exactly
+the added part at each step. This follows by taking the first
+intersection of a ray from the inserted point with the previous
+polytope. Unused facets stay on the hull. Each path in a
+visible set now supplies an exterior path with two distinct
+triangular contacts on $Q$, at its first and last cones.
+Apply Theorem~\ref{main}. If a triangle is uncovered by the
+contacts, neither exception is possible. Otherwise every
+triangle in the visible sets must be an end triangle, so the
+paths consist of two cells each.
+
+Only the two fully matched exceptional cases need attention.
+The six paths need not have six different apices. If two
+paths use the same apex, some two such paths have adjacent
+cells across a side between their triangles, by connectivity
+of the strictly visible region. This connectivity follows by
+projecting the visible surface from the new vertex onto a
+separating plane. Concatenate those two paths at the adjacent
+cells. This leaves two contacts unused, and Theorem~\ref{main}
+applies with no exception. If all apices are distinct, the
+six-region constructions of Sections~\ref{sec:repair}
+and~\ref{sec:oct} apply directly. This proves the claim before
+the stackings.
+
+For a stacking on $abc$ let $pabc$ be the old owner and $q$
+the new vertex. The segment $pq$ crosses $abc$ in the relative
+interior. Indeed the triangle is the full section between the
+two pieces and its sides are exposed edges of the enlarged solid.
+Exchange $pabc,qabc$ for the three cells about $pq$. Their dual
+is a triangle. The old lateral contacts are on different cells,
+so the old visit can be replaced by a walk through all three.
+This is the degree-three restoration of~\cite{efmu}.
+\end{proof}
+
+In particular the first operation always permits a disk of
+two or three triangles. It also permits simultaneous additions
+on larger disks even when none of their triangle graphs
+admits a single spanning path, provided the indicated covers
+are available. The assumption about distinct sets means
+disjointness of \emph{facets}. Vertices and sides may be shared.
+
+\section{Counting order types in general position}\label{sec:small}
+
+The preceding boundary test works without counting realizations.
+For the independent count in Corollary~\ref{census}, we now
+assume general position. The inputs, verifier and independent
+checks are in~\cite{data}.
+
+\begin{table}[t]
+\caption{The enumeration. A type is a sign word up to relabeling
+and global sign. Extensions are counted from the preceding representatives
+before removing equivalent outcomes. The last column counts matchings on one labeled
+boundary, including the empty matching.}
+\label{tab:census}
+\centering
+\begin{tabular}{crrrrr}
+\toprule
+$n$&Extensions&Types&Realized&Boundaries&Matchings\\
+\midrule
+4&1&1&1&1&10\\
+5&10&1&1&1&76\\
+6&48&2&2&2&764\\
+7&524&30&30&5&9\,496\\
+8&46\,248&4\,788&4\,743&14&140\,152\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Sign words}
+For labels $0,\dots,n-1$ record the signs of all brackets on
+increasing quadruples. Sort subsets by the sum of the powers
+of two corresponding to their labels. The first sign may be
+taken positive by reflection. We call a class of realizable
+words under relabeling and simultaneous sign reversal an
+\emph{order type}. Single-element extension is a standard method
+for generating oriented matroids, see for example~\cite{ff}.
+
+Start with one tetrahedron. On adding a new label the program
+tries both signs at each new quadruple. It rejects a partial
+word as soon as a completed test fails.
+\begin{enumerate}
+\item On five sites the alternating four-point minors are the
+coefficients of an affine dependence. The two signs must occur
+with multiplicities two and three, since no vertex is a convex
+combination of the others.
+\item For six distinct labels the three terms in
+\begin{equation}\label{gp}
+ [ijab][ijcd]-[ijac][ijbd]+[ijad][ijbc]=0
+\end{equation}
+cannot all have the same sign. This determinant identity
+follows, for instance, by projection along $ij$ and the
+two-dimensional determinant identity for four vectors.
+Use every pair $ij$. Reordering the other four labels only
+permutes the signed terms up to a common factor.
+\end{enumerate}
+A triple is supporting when the other labels give the same
+sign in the fourth position. Check that the supporting triples
+use all vertices, number $2n-4$ and have two occurrences of
+each side used. These conditions are necessary by the
+triangulated sphere formula.
+
+Try every ordered supporting triple as labels $0,1,2$. Scan
+pairs of numbered vertices by larger label and then smaller
+label. At the first hull edge having just one unnumbered
+opposite vertex in its incident triangles, give that vertex
+the next number and restart the scan. This reaches every
+vertex of a true hull. Otherwise a path in the boundary dual
+from a fully labeled face to one not fully labeled would
+supply such an edge. The rule commutes with relabeling.
+Minimizing the boundary code and then the transported normalized
+word over the starts therefore identifies exactly the equivalent
+real inputs. Keep one representative before extending again.
+Deleting any vertex preserves general position and extremality,
+so this procedure cannot miss a realizable word.
+
+\subsection{Realizability}
+We use the sign words as a superset until this step.
+For every retained word the certificate is either an integer
+realization or a product contradiction. For the former we
+recompute all signs from the listed coordinates. Every
+coordinate has absolute value at most $10^5$. The six products
+in a bracket have total absolute value at most $6(2\cdot10^5)^3$,
+within signed 64-bit arithmetic.
+
+For the latter, write~\eqref{gp} as $P-Q+R=0$. When $P,Q$
+have equal signs and $R$ has the other sign, $\abs P>\abs Q$.
+An impossibility certificate is a list of such comparisons and
+positive integer weights. Raise each inequality to the power
+of its weight and multiply. The verifier checks the signs in
+each comparison and equality of all bracket multiplicities on
+the two sides. This is the biquadratic final polynomial method
+of Bokowski and Richter~\cite{br}. The verified lists account
+for $45$ impossible words of order eight. Every other word in
+Table~\ref{tab:census} has a coordinate witness. In particular
+the count of realizable exceptions in Theorem~\ref{main} does
+not treat all formal sign words as geometric inputs.
+
+\subsection{All meshes}
+The signs on a five-set determine the unique segment and
+triangle with a strict piercing. They are the two parts of
+the affine dependence in the first test. Thus compatibility
+of two cells is decided by forbidding the segment in one and
+the triangle in the other, in both orders. The proof of
+Lemma~\ref{unique} proves completeness of the test.
+
+Begin with all hull triangles as outstanding requirements.
+Choose a required triangle and try every remaining compatible
+cell containing it. On adding a cell, toggle each of its four
+faces in the set of requirements and remove it and all
+incompatible cells from further consideration. In any completion
+one of these choices must occur. Indeed at most one cell can lie
+on either side of the same face. An outstanding hull triangle
+still needs its owner, and an outstanding internal one still
+needs its other owner. With no requirements left, every used
+interior face has two opposite cells and every boundary face
+has one. The generic line count proves coverage. No further
+cell could be added. This proves exhaustiveness of the search.
+If there are $e$ interior edges, the number of cells is
+$n-3+e$ by Euler's formula and counting face incidences.
+In particular at order eight there are at most fifteen cells.
+
+\subsection{Every matching}
+Use the same matching recursion as in
+Section~\ref{sec:surface}, with $s=2n-4$.
+
+For a fixed cell list the graph and facet owners are constant
+on all types where the list occurs. The program records those
+types. It tries the list for a matching only if at least one
+of them still needs a witness. The capacity test of Section~2
+applies to any matching by counting only matched facets in
+$b(\sigma)$. For lists that pass, the search extends a path
+one neighbor at a time. An isolated node in a remaining graph
+of order greater than one is impossible. So are three leaves.
+If there are two leaves the suffix must start at one of them.
+At the outset one may start at a particular leaf if there is
+one, and otherwise every starting node is tried. These rules
+preserve at least one orientation of any solution. Every
+positive witness is checked for adjacency and distinctness.
+
+\begin{proof}[Proof of Corollary~\ref{census}]
+Concurrency is impossible in general position, by the
+coplanarity of the endpoints of two meeting diagonals.
+Across the five orders there are $665\,027\,430$ combinations of
+a realized representative and a labeled matching. For every
+failure all meshes of the type have been exhausted.
+The code \texttt{verify.cpp} finds no failures up to seven
+vertices. It finds $36$ failing combinations on eight vertices
+before the realizability restriction. One has a product
+contradiction. All have the boundary and matching of
+Theorem~\ref{criterion}. The remaining $35$ failures and
+the one successful type with this boundary and matching
+all have integer coordinates.
+
+A separate check in \texttt{stacked.py} uses only the integer
+witnesses. It determines the four tips from their degrees,
+checks compatibility by segment--triangle intersections, and
+enumerates maximal sets of mutually compatible cells of the
+correct total volume. A mesh must be maximal, since another
+cell would overlap its interior. Conversely the volume and
+compatibility tests suffice under convexity. The checker
+enumerates the used edges at the six added nodes first.
+The forced paths must then be visited in consecutive pieces.
+It joins these pieces in either direction by a subset recurrence.
+It recovers $4\,752$ meshes counted across the $36$ realizations.
+Exactly one works, with eight paths up to reversal. The two
+choices of contact for an exterior node with one neighbor
+are counted as the same node sequence.
+\end{proof}
+
+\section{Verification and limitations}
+
+The certificate package~\cite{data} includes the complete
+integer and product witnesses. The finite proof requires the
+checking algorithms and ordinary integer arithmetic. It does
+not require the numerical search that originally located
+coordinates. The program \texttt{motion.py} checks the brackets
+and counts in Example~\ref{move}. For example it gives $137$
+meshes at $t=0$ and $135$ at $t=1$. The program
+\texttt{exchange.py} checks the local orders, the fourteen-site
+example, and all twelve single losses, using intersections
+and volumes at the stated integer coordinates.
+
+A Lean~4.19.0 development in the same package proves
+the obstruction for the eight integer sites of
+Proposition~\ref{packing}. One proof uses signed face
+incidences. The second checks the fifty strict point assignments
+and needs only that distinct cells do not share a rational point
+with strictly positive barycentric weights in both. Neither
+proof needs a list of meshes. Both allow six nonempty groups
+with the indicated restrictions. The checker also verifies
+the graph witnesses on the six-cell list. The geometric
+interpretation of the hypotheses, the general theorems
+and the enumeration are outside these formal proofs.
+
+The obstruction is to retaining specified exterior paths.
+A traversal of the unrestricted polytope may change those paths
+or the cells meeting them. Indeed Theorem~\ref{intro-repair}
+does exactly this. Neither the test nor the small-order
+enumeration implies that an arbitrary convex three-polytope
+can always be divided into pieces to which the gluing rule
+applies. The general problem remains open.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi developed the research framework, chose the
+problem and directed the investigation of marked seams, exact
+geometry and verification. OpenAI Codex developed the arguments,
+implemented the searches and checks, and prepared the manuscript
+and drawings. The independent computations are internal checks.
+
+\begin{thebibliography}{99}
+\newcommand{\paperref}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/f7f51d695e16b83265fdf505f4d5413c1ea5454a/problems/16-hamiltonian-tetrahedralization/#1.pdf}{\emph{#2}}}
+\bibitem{cuts}
+N.~Abdul-Hadi, \paperref{four-cycle-cuts}{Four-cycle cuts and
+Hamiltonian tetrahedralizations of convex three-polytopes},
+preprint (2026).
+
+\bibitem{polygon}
+N.~Abdul-Hadi, \paperref{polygonal-stars}{Hamiltonian tetrahedralizations
+along a polygonal facet}, preprint (2026).
+
+\bibitem{marks}
+N.~Abdul-Hadi, \paperref{marked-contacts}{Marked contacts in Hamiltonian
+tetrahedralizations of convex three-polytopes}, preprint (2026).
+
+\bibitem{double}
+N.~Abdul-Hadi, \paperref{double-caps}{Prescribed boundary transitions and
+cycle covers in tetrahedralizations of convex three-polytopes},
+preprint (2026).
+
+\bibitem{ahms}
+E.~M. Arkin, M.~Held, J.~S.~B. Mitchell and S.~S. Skiena,
+\href{https://doi.org/10.1007/BF01782475}{\emph{Hamiltonian triangulations
+for fast rendering}}, The Visual Computer \textbf{12} (1996), 429--444.
+
+\bibitem{br}
+J.~Bokowski and J.~Richter,
+\href{https://doi.org/10.1016/S0195-6698(13)80052-2}{\emph{On the
+finding of final polynomials}}, European J. Combin. \textbf{11}
+(1990), 21--34.
+
+\bibitem{bm}
+G.~Brinkmann and B.~D. McKay,
+\href{https://users.cecs.anu.edu.au/~bdm/papers/plantri-full.pdf}{\emph{Fast generation of planar graphs}},
+MATCH Commun. Math. Comput. Chem. \textbf{58} (2007), 323--357,
+expanded version.
+
+\bibitem{cdw}
+F.~Chin, Q.-H. Ding and C.~A. Wang,
+\href{https://www.aporc.org/LNOR/5/ISORA2005F16.pdf}{\emph{On Hamiltonian tetrahedralizations of convex polyhedra}},
+Operations Research and Its Applications, Lecture Notes in Operations
+Research \textbf{5} (2005), 206--216.
+
+\bibitem{drs}
+J.~A. De Loera, J.~Rambau and F.~Santos,
+\href{https://doi.org/10.1007/978-3-642-12971-1}{\emph{Triangulations.
+Structures for Algorithms and Applications}}, Algorithms and Computation
+in Mathematics, vol.~25, Springer, Berlin, 2010.
+
+\bibitem{efmu}
+F.~Escalona, R.~Fabila-Monroy and J.~Urrutia,
+\emph{Hamiltonian tetrahedralizations with Steiner points},
+\href{https://arxiv.org/abs/1210.5484}{arXiv:1210.5484} (2012).
+
+\bibitem{ff}
+L.~Finschi and K.~Fukuda,
+\href{https://doi.org/10.1007/s00454-001-0056-5}{\emph{Generation of
+oriented matroids---a graph theoretical approach}},
+Discrete Comput. Geom. \textbf{27} (2002), 117--136.
+
+\bibitem{data}
+Open Mathematics, \href{https://github.com/nazeeh111/open-mathematics/tree/main/problems/16-hamiltonian-tetrahedralization/exterior-paths}{\emph{Joining prescribed exterior paths in Hamiltonian
+tetrahedralizations}}, certificates and verification programs,
+problem~16 (2026).
+
+\bibitem{topp}
+The Open Problems Project,
+\emph{Hamiltonian tetrahedralizations}, Problem~29,
+\url{https://topp.openproblem.net/p29}, accessed December 29, 2026.
+\end{thebibliography}
+\end{document}

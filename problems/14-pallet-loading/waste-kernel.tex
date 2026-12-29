@@ -1101,6 +1101,129 @@ determine the images uniquely. This also proves that changing
 counts for which the requests are positive.
 
 \FloatBarrier
+\section{A reduction checked in Lean}\label{sec:lean}
+
+For eight \(1\times3\) bars on \(5\times5\), the algorithm
+of Section~\ref{sec:proof} answers yes by arithmetic. The variant
+checked in Lean leaves this board unchanged and asks for
+\(18\) bits. How long a word can this verifier require when
+a few grids describe a packing?
+
+\subsection{Board size and word length}
+Write \(M=\max(1,K)\) and let \(\ell(M)\) count its binary digits.
+Starting with the five original integers, the Lean reduction
+returns an equivalent request for real placements. All five
+output integers are positive and satisfy
+\[
+   a'\le b'\le 6M,\qquad
+   \max\{W',H',n'\}\le U,\qquad U=900(6M)^4 .
+\]
+Each integer therefore fits in \(21+4\ell(M)\) bits, since
+\(900\cdot6^4=1\,166\,400<2^{21}\). An area deficit is rejected
+even though the size bound uses \(M=1\) in that case.
+
+The verifier computes the reduction itself. If arithmetic
+settles the request, it accepts only the empty string for a yes
+and rejects every string for a no. Otherwise the reduced board
+has waste \(K=M>0\). The Python reader of
+Section~\ref{sec:proof} tracks heights on horizontal intervals.
+The Lean reader keeps the set of free unit cells. In the lowest
+row still containing a free cell, it takes the leftmost such cell
+as the lower left corner of an \(a'\times b'\) tile for \(00\),
+a \(b'\times a'\) tile for \(01\), or a unit vacancy for \(10\).
+It rejects \(11\), an incomplete pair or a piece outside the free
+set. It checks the count and requires all cells to be used.
+Thus the bars above admit the string
+\[
+       01\quad00\quad00\quad01\quad00\quad00\quad10\quad01\quad01 .
+\]
+The seventh pair leaves the cell at \((2,2)\) vacant.
+
+On a board left for search, every accepted string has exactly
+\(2(n'+M)\) bits, two per tile and two per vacancy.
+The original request fits if and only if some string of at most
+\(2(U+M)\) bits is accepted. If \(M\le C L^d\) for fixed
+\(C,d\in\N\), this gives at most \(2\,332\,802\,C^4 L^{4d}\)
+bits.
+
+The Lean proof changes coordinates by signed maps.
+Each tile interval maps to a nonnegative multiple of the new
+side and each vacant unit interval retains length one.
+Lean checks the eleven grids in Figure~\ref{fig:opening},
+the existence of a \(127\)-symbol word for that board and the
+optimum in \eqref{eq:family}. For the opening request, Lean orders the walls
+as \(67\times56\), so transpose the layout before encoding it.
+The grid minimum in Theorem~\ref{th:change} and the bit costs
+in Section~\ref{sec:proof} are separate results. No running
+time bound for the Lean implementation is claimed.
+
+\subsection{Where the fourth power comes from}
+After the change of sides write \(W\ge H\), \(a\le b\) and
+\(p=ab\) for the current data. The Lean variant uses a different
+test for unequal sides. When \(H\ge3p\) and \(W\ge30ap\), it
+decides the request by testing \(K\ge\max(D_a,D_b)\) on this
+board. When \(H\ge3p\) and \(W<30ap\), it keeps the board for
+search. In this range
+\[
+           n'\le WH/p < 900a^2p \le U .
+\]
+For \(H<3p\), use \(m,q\) from \eqref{eq:threshold} and retain
+at most \(R\) whole periods of width, where
+\[
+    R=(K+1)(D+6),\qquad D=2\bigl(2(m+b)+q(4(m+b)+4)\bigr).
+\]
+It removes the excess periods, subtracting \(H\) tiles for
+each, and requires a fillable height if any are removed.
+Since \(q\le2\) and \(m<3b\), we have \(D\le80b+16\) and
+\(R+1\le 30(6M)^2\). Thus \(W'<(R+1)p\le30(6M)^4\) and
+\(n'\le3W'\) whenever this branch leaves a board for search.
+
+\begin{proposition}\label{prop:leanlength}
+For each integer \(a\ge2\) there is a feasible request of waste
+\(K=a\) for which every string accepted by this Lean verifier
+has at least \(1\,682a^4\) bits. Three grids suffice.
+\end{proposition}
+\begin{proof}
+Set \(b=a+1\), \(p=ab\) and \(t=30a-1\). Take
+\[
+     W=tp+a,\qquad H=tp+1,\qquad n=t^2p+tb .
+\]
+Then \(WH=np+a\). Split the left rectangle of width \(tp\)
+and height \(H\) into two grids using
+\[
+                     H=(tb-1)a+b .
+\]
+Below, place \(tb-1\) rows of \(b\times a\) tiles. Above,
+place one row of \(a\times b\) tiles. Both tile lengths divide
+the common width \(tp\). Fill the remaining strip of width
+\(a\) to height \(tp\) with a single column of \(a\times b\)
+tiles. Only an \(a\times1\) rectangle remains vacant, so the
+count is exactly \(n\).
+
+The sides are coprime and the packing passes both residue tests.
+Since \(b\le2K\), the side change does nothing. Both walls
+contain exactly \(t\) whole periods, with \(3\le t<30a\).
+The verifier therefore asks for the word on the original board.
+Completeness supplies one, and every accepted word costs
+\[
+             2(n+a)\ge 2t^2p\ge 2(29a)^2a^2=1\,682a^4
+\]
+bits, as claimed.
+\end{proof}
+
+Already \(a=2\) gives \(21\,063\) tiles on \(356\times355\)
+and requires \(42\,130\) bits. Thus the quartic order is sharp
+for this verifier. Also \(\fl{H/a}=tb\ge29K^2\), so the
+\(O(K^{3/2})\) height ratio used in the column search of
+Section~\ref{sec:proof} does not carry over to this reduction.
+
+Here \(L=\Theta(\log a)\), and the three grids take only
+\(O(\log a)\) bits to describe. Their bounding
+rectangles and tile counts can be checked directly in polynomial
+bit time. The example gives no lower bound for general \(\NP\)
+certificates.
+
+\FloatBarrier
 \section{The two squares revisited}\label{sec:example}
 
 Let \(t\ge5\) and take

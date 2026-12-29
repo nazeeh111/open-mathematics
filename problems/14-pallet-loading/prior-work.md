@@ -1,6 +1,6 @@
 # What is known about TOPP 55
 
-Checked on 14–27 December 2026. The question uses **five positive binary integers**, independent quarter turns, arbitrary real translations and pairwise disjoint interiors. An optimum for a particular set of dimensions, a polynomial algorithm in the *numerical* dimensions or a short description for a specified class of layouts leaves the unrestricted certificate question open.
+Checked on 14–29 December 2026. The question uses **five positive binary integers**, independent quarter turns, arbitrary real translations and pairwise disjoint interiors. An optimum for a particular set of dimensions, a polynomial algorithm in the *numerical* dimensions or a short description for a specified class of layouts leaves the unrestricted certificate question open.
 
 ## Status
 
@@ -13,6 +13,18 @@ Checked on 14–27 December 2026. The question uses **five positive binary integ
 - [Atlas Lean proposal 41926](https://github.com/facebookresearch/atlas-lean/pull/41926), checked at [1a029c4](https://github.com/facebookresearch/atlas-lean/commit/1a029c488adfc65fa1cfda473745c960009d7929), separates the encoding and certificate questions. Stating those targets does not prove the existence of the requested verifier.
 
 Searches covered the problem name, the TOPP number and identifier, manufacturer’s pallet loading, congruent rectangle packing, short certificates, high multiplicity, recent complexity claims, bar bounds, strip restrictions, width periodicity, shorter tile side two, special strip heights, repeated diagonal blocks, floor and row bounds, and claims about membership in NP. The checks included paper records and accessible full texts, arXiv, public proof discussions, GitHub repositories, issues and pull requests. No verified prior resolution of this precise question was located. The search cannot establish priority or exclude unpublished work.
+
+## December 29 review of the compact problem
+
+[TOPP 55](https://topp.openproblem.net/p55) still flags the claims attributed to Dowsland and Exeler. The [introduction to Marenco's paper](https://www.sciencedirect.com/science/article/abs/pii/S1572528625000507) is explicit about five integers and the missing certificate length bound. Our checks of papers, proof discussions, source histories, public proposals and repository branches found no complete proof for those inputs. This search has limitations. In particular, the full 1988 Exeler text, Nelißen's 1993 report and his complete 1995 article were unavailable for direct comparison.
+
+The [aiXiv index](https://aixiv.online/problems/complexity-of-pallet-loading-problem-open-problems-project-problem-55) and [Hexagon records](https://hexagonmath.org/users/user_a8757a10-7fa0-48e7-bb41-cbfd634574b7) include partial results from [this project](https://github.com/nazeeh111/open-mathematics/tree/6ca817b620a9f550b65b37f31772d2b95b418824/problems/14-pallet-loading). These listings provide no independent check. The [integer combination approach of Jansen, Ohnesorge and Schumacher](https://arxiv.org/abs/2609.31328) would require a short description of configurations enforcing planar disjointness here. Restricted results for [full cuts](https://doi.org/10.1080/03155986.1994.11732257) or [additive strip approximations](https://www.csd.uwo.ca/~ablochha/2DHMSPP.pdf) leave the last attainable count in a general rectangle open.
+
+### What the numerical comparisons establish
+
+- [Noel Friedrich's layouts](https://github.com/noel-friedrich/paper-packing/tree/409da61bcb9ca1e5a601e90e242a7bf637c44995) and [FUN article](https://doi.org/10.4230/LIPIcs.FUN.2026.18) establish the paper-size optima, including 1,038 A10 sheets in A0. Our [arithmetic check](iso-paper.md) gives a shorter upper bound and a correction concerning the smallest equivalent dimensions. The optimum is unchanged.
+- [Bhav Jain's manuscript](https://github.com/BhavJain07/open-problems-results/blob/f43c20a22a654d3e85a3ccdf5ce332f817278532/results/pallet-loading/paper/main.tex) and files provide the status table for the [replay on 684 boards](replay-counts.md#cover-iiib). We recheck lower placements geometrically. Our classifier also rules out the adjacent upper count in 470 cases. An unresolved label in the source is local to that search. [Birgin, Lobato and Morabito](https://users.ime.usp.br/~egbirgin/publications/blm.pdf#page=21) describe how the earlier list of 970 arose. [Delorme, Iori and Martello, Section 9.3 and Table 3](https://iris.unimo.it/retrieve/e31e124b-ea24-987f-e053-3705fe0a095a/Delorme-Iori-Martello-2017-Postprint.pdf#page=17) report solving 849 of those 970. Their description identifies 683 as then lacking a proof. We do not infer priority from a match or assume the two lists coincide.
+- [Nelißen's 1995 abstract](https://www.sciencedirect.com/science/article/abs/pii/037722179500030T) describes a structural tightening procedure. [Letchford and Amaral](https://www.lancaster.ac.uk/staff/letchfoa/articles/2001-pallet-loading.pdf) discuss the earlier 1993 refinement and the placement relaxation. [Martins and Dell, Section 6](https://calhoun.nps.edu/bitstream/10945/38216/1/solvingPLP.pdf#page=7) describe a divisibility argument for a repeated profile. The comparisons here concern specific tests with explicit definitions. We do not claim dominance over that entire line of work.
 
 ## Mixed vacancies
 

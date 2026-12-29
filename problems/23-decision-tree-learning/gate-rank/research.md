@@ -2,6 +2,26 @@
 
 The [combined learner](code/adaptive.py) always returns an ordinary tree with at most polynomially many leaf occurrences and the required uniform error. The unproved step for the general question is **polynomial total search time without a structural promise**. A model with polynomial query count but exponential computation still misses that requirement. The [lower bound](greedy.pdf) applies to particular output tests. It leaves other strategies available.
 
+## Which disagreements identify controls?
+
+[Comparing small rules](markers.pdf) uses two different kinds of evidence. A full truth table on a small set $P$ can be forced by fixing some other bits. Delete redundant pins one at a time. If $P$ is made entirely of data, each surviving data pin must belong to some selected support containing all of $P$. Otherwise membership in the table event would ignore it. And every control word consistent with the remaining control pins has to select a support containing $P$.
+
+Call the union of those supports $S(P)$. For two data markers of size greater than $a$, if $|S(P)\cap S(Q)|\le a$ then no address can serve both. Their keys have opposite pins on a true control and at most $a$ opposite data pins. Take all conflicts if there are at most $a+1$ and any $a+1$ otherwise. If either marker already contains a control, using both markers in the list takes care of that case.
+
+The [local condition](markers.pdf#page=4) limits nearby markers by their **total number of positions**. The algorithm chooses a pair with weight proportional to the product of their sizes. Once disjoint markers cover more than $2w$ positions, at least half the pair weight gives lists containing a control. The search tries groups from sorted prefixes. For groups of size $j$ there are at most $(2\mathrm e L_0)^j$ child calls, where $L_0=2(5a+3)$. This bound includes children of guesses that fail. At a successful test every answer gets a new tree. These separate counts matter even on an address of mass $2^{-18}$ in the [examples](code/evidence/marker_examples.jsonl).
+
+**Where the proof stops.** With no overlap bound the number of opposite data pins can grow. The bound on time then has a logarithmic factor per control in the exponent. Choosing a single top score loses the guarantee even at width one for the ordered variant. Requiring comparable live address words to agree is also restrictive. [Theorem 1.3](markers.pdf#page=3) gives the worst approximation cost on a logarithmic scale. Its examples use overlapping pairs selected from one shared pool. They are learned by recognizing a full rule. The lower bounds concern the specified methods and leave unrestricted proper learning open.
+
+## What a small rule reveals
+
+An address is a set of $k$ bits such that every fixing leaves at most $w$ relevant positions. These data positions can depend on the fixing. For a given small truth table on named data bits, the [activation](pivots.pdf#page=4) is the event that the surrounding bits select that whole table. If the data set is maximal under inclusion, [Lemma 4.1](pivots.pdf#page=8) shows that only address bits can affect the event. The search can try partial guesses safely because every final prediction is checked on a whole cell.
+
+For arbitrary addresses the resulting upper bound is $2^{O(w+k\log(2+w))}\operatorname{poly}(n,s)$. A [sufficient condition](pivots.pdf#page=9) removes the logarithmic loss. A separate [repair theorem](../hidden-address/address.pdf#page=2) does so when nonconstant rules agree across comparable settings. [Proposition 4.5](pivots.pdf#page=12) adapts the address pattern of the repair paper to overlapping windows of growing width. A shorter width is impossible with a logarithmic address, and low-cost nested agreement expressions have an error floor. The activation strategy costs at most $6q+6$ when the number of data positions is $2^q$.
+
+**First open step.** Can one always get $2^{O(k+w)}\operatorname{poly}(n,s)$ time? Small groups can be hard to find. The number of candidates with a short forcing assignment of size $r$ can contribute $r\log(1+w/r)$ at a step, with a separate bill for each new step. One must control the total cost on every retained path.
+
+**Beyond addresses.** A long OR already forces the exact depth and hence this particular parameter to be large. The original question permits early stopping, with the total mass of the mistakes bounded by $\epsilon$. Even choosing the best global order for raising free bits and stopping optimally fails on [these examples](pivots.pdf#page=3). Their proof counts every copy of a child and all the mass surviving to a large depth. It imposes no restriction on a learner choosing other adaptive tests.
+
 ## Switching between the two kinds of matroid tests
 
 [One switch](orientations.pdf#page=2) now suffices on the row and column example even though a common class needs at least $m^2-m$ controls on an $m$ by $m$ board. The [second construction](orientations.pdf#page=23) also separates this hypothesis from a fixed reading order at constant uniform error. Neither comparison is a hardness result for learners allowed to choose their own tests.
@@ -21,6 +41,10 @@ A search for sections of bounded arity can already handle triples. The open part
 [Theorem 1.2](lookahead.pdf#page=4) permits joint use of Gini and entropy lookahead, high influence, frequent entries of both complete certificate lists and a range of spectral objectives. The horizon for each purity score can be chosen from a growing menu. More precisely, along each path its successive values must be interleavable from at most $r$ nondecreasing sequences. The spectral rule has no such schedule constraint. This proof leaves other choices, completely unrestricted schedules and scoring a different approximate function open.
 
 The construction shows what a fast learner might exploit. One set of bits chooses which of several data majorities matters. With the control bits known, evaluating every majority would be wasteful. The [exact selector argument](lookahead.pdf#page=20) finds the needed structure here. The hard step beyond these examples is to handle many data bits that can occur together in overlapping selections. If $k$ control bits are known and every assignment leaves at most $w$ other bits relevant, an elementary search compares extreme completions to find the remaining bits. There are at most $2^{k+w}$ leaves after expansion. If the controls are unknown, branching on an obstruction of size at most $2w+1$ can take $(2w+1)^k$ trials. That expression can be superpolynomial even for $k+w=O(\log s)$. A general solution would also need to cover targets without this extra promise.
+
+## When every control word can rearrange the groups
+
+[The changing-groups learner](../changing-groups/) leaves a conjunction of monotone DNFs of width $r$ on disjoint inputs. A new partition can appear at every setting. The proof recovers the exact factors and uses the number of high answers to bound the size of the approximate tree. [Theorem 1.3](../changing-groups/groups.pdf#page=3) bounds the dimension of a smallest failed restriction by $4r^2$. This order is necessary even for a single product search. On a three by three board the learner needs 377 distinct membership queries. [Proposition 7.1](../changing-groups/groups.pdf#page=15) gives a linear-size decision list requiring linearly many controls at fixed width.
 
 ## When two possible tests suffice
 

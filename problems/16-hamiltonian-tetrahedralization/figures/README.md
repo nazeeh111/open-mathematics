@@ -25,3 +25,17 @@ pdftoppm -scale-to 1600 -singlefile -png transition.pdf transition
 ~~~
 
 The [enumeration programs](../three-turns/#reproduce-the-checks) test the minima and the counts. Checking a displayed walk alone establishes only the upper bound.
+
+## Contacts of six exterior paths
+
+[Source](contacts.tex) · [Drawing](contacts.png) · [Graph check](contacts.py) · [Explanation](../guide.md#how-many-exterior-paths-can-we-keep)
+
+The six circles are the cells $ABCb, ABDb, BCDb, ABCd, ABDc, BCDa$ in the order $u,v,w,U,V,W$. Lower-case letters within cell names denote the four tips, as in [the paper](../exterior-paths.pdf). The squares use the old edges AC, AD, CD, AB, BD, BC in this order. The program obtains the lines from common triangles and the two owners of each pair. It reads the drawing instructions, verifies the order on the right and counts paths in both graphs and after every other single omission.
+
+In a clean copy of this directory run
+
+~~~sh
+python3 -B contacts.py
+pdflatex -interaction=nonstopmode -halt-on-error contacts.tex
+pdftoppm -scale-to 1410 -singlefile -png contacts.pdf contacts
+~~~

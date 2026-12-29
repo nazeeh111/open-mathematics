@@ -1,0 +1,727 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.16in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{placeins,url}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Fractional covers and tilings with one vacant cell},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\N}{\mathbb Z_{\ge0}}
+\newcommand{\fl}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\ind}{\mathbf 1}
+\definecolor{ink}{HTML}{19364A}
+\definecolor{water}{HTML}{A6D6D5}
+\definecolor{sand}{HTML}{F6DB9E}
+\definecolor{rust}{HTML}{83380D}
+\definecolor{dim}{HTML}{536C77}
+\definecolor{paper}{HTML}{F5F7F7}
+\tikzset{
+ plate/.style={line cap=round,line join=round,text=ink,font=\small},
+ headline/.style={font=\small\sffamily\bfseries,text=ink},
+ wall/.style={draw=ink,line width=.9pt},
+ rule/.style={draw=ink,line width=.54pt},
+ fine/.style={draw=dim!70,line width=.33pt},
+ vacancy/.style={fill=ink,draw=ink,line width=.5pt},
+ split/.style={draw=ink,line width=1.12pt},
+ labelarrow/.style={draw=ink,line width=.65pt,-{Stealth[length=1.7mm]}}}
+% Lower left corner, tile width, tile height, column count, row count.
+\newcommand{\tiles}[6]{%
+  \begin{scope}[shift={(#1,#2)}]
+   \ifnum#3>#4\def\tint{sand}\else\def\tint{water}\fi
+   \fill[\tint] (0,0) rectangle ({#3*#5},{#4*#6});
+   \foreach \cc in {0,...,#5}
+     \draw[rule] ({\cc*#3},0)--({\cc*#3},{#4*#6});
+   \foreach \rr in {0,...,#6}
+     \draw[rule] (0,{\rr*#4})--({#3*#5},{\rr*#4});
+  \end{scope}}
+\newcommand{\hole}[2]{\draw[vacancy] (#1,#2) rectangle ++(1,1);}
+\newcommand{\rim}[1]{\draw[wall] (0,0) rectangle (#1,#1);}
+\newcommand{\seams}{%
+  \draw[split] (0,5)--(6,5)--(6,0) (5,11)--(5,6)--(11,6);}
+\setlength{\emergencystretch}{1.6em}
+\setlength{\textfloatsep}{15pt plus 2pt minus 2pt}
+\setlength{\intextsep}{13pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{.83}
+\renewcommand{\bottomfraction}{.78}
+\renewcommand{\textfraction}{.12}
+\raggedbottom
+\allowdisplaybreaks[2]
+\title[One vacant cell]{Fractional covers and tilings\\ with one vacant cell}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{Primary 05B45. Secondary 52C15, 68Q25, 90C27}
+\keywords{Rectangular tiling, fractional exact cover, pallet loading,
+coloring invariant, formal verification}
+\begin{document}
+\begin{abstract}
+Delete one cell from a rectangular board. A fractional exact
+cover by lattice placements of congruent rectangular tiles in
+either orientation guarantees a tiling by at most eight rectangular
+arrays. We give a proof checked in Lean for all positive integer
+side lengths. Testing four candidate cells decides real-coordinate
+pallet loading in polynomial bit time when normalization leaves
+one unit of spare area.
+We also prove separately that, for an integer total weight of
+tiles leaving one unit of fractional deficit, any cell with
+positive deficit can be the sole vacancy of an ordinary packing.
+\end{abstract}
+\maketitle
+
+\section{When can the weights be removed?}\label{sec:start}
+
+Remove the lower left cell of a \(4\times4\) board.
+Five \(1\times3\) bars fit, as Figure~\ref{fig:bars} shows.
+Give each bar in the left tiling weight \(2/3\) and each bar
+in the right tiling weight \(1/3\). Every cell except the corner
+receives total weight one. The horizontal bars have total weight
+\[
+                       \tfrac23\cdot1+\tfrac13\cdot4=2 .
+\]
+Can an ordinary tiling use exactly two horizontal bars?
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[plate]
+\begin{scope}[x=.79cm,y=.79cm]
+ \tiles{1}{0}{3}{1}{1}{1}
+ \tiles{0}{1}{1}{3}{4}{1}
+ \hole{0}{0}\rim{4}
+ \node[headline] at (2,4.53) {One horizontal bar};
+\end{scope}
+\begin{scope}[shift={(6.15cm,0)},x=.79cm,y=.79cm]
+ \tiles{0}{1}{1}{3}{1}{1}
+ \tiles{1}{0}{3}{1}{1}{4}
+ \hole{0}{0}\rim{4}
+ \node[headline] at (2,4.53) {Four horizontal bars};
+\end{scope}
+\end{tikzpicture}
+\caption{The dark cell is vacant. In the upper right \(3\times3\)
+square the three vertical bars on the left turn into three
+horizontal bars on the right. The two outer bars stay in place.}
+\label{fig:bars}
+\end{figure}
+
+No. Every horizontal bar crosses the second column. Vertical
+bars cover a multiple of three cells there. The horizontal
+count must be one or four. With orientation counts free, any
+fractional exact cover of a board missing one cell guarantees
+a tiling. Tile positions may change.
+
+\subsection*{The cover equations}
+Take positive integers \(W,H,a,b\). Index cells by their lower
+left corners, so the board is
+\[
+    \mathcal B=\{0,\ldots,W-1\}\times\{0,\ldots,H-1\}.
+\]
+Fix a cell \(z_*=(x,y)\in\mathcal B\). An integral placement \(P\)
+is the set of cells of an \(a\times b\) or \(b\times a\)
+rectangle inside the board with integer corners.
+A \emph{fractional exact cover} consists of a finite family
+\((P_i)_{i\in I}\) of such placements and real weights
+\(\lambda_i\ge0\) satisfying
+\begin{equation}\label{eq:load}
+       \sum_{i\in I}\lambda_i\ind_{\{z\in P_i\}}
+       =1-\ind_{\{z=z_*\}}\qquad (z\in\mathcal B).
+\end{equation}
+An indicator is one when its condition holds and zero otherwise.
+Repeated placements are allowed. A placement through \(z_*\)
+has weight zero and can be discarded. Summing \eqref{eq:load}
+gives \(ab\sum_i\lambda_i=WH-1\).
+
+An \emph{integral tiling} partitions \(\mathcal B\setminus\{z_*\}\) into
+placements. A \emph{grid} is a rectangular array of tiles in
+one orientation, with no spaces between them.
+Measure the four margins of the missing cell by
+\[
+           L=x,\qquad R=W-1-x,\qquad D=y,\qquad U=H-1-y .
+\]
+
+\begin{theorem}[Prescribed cell]\label{th:cell}
+The following are equivalent.
+\begin{enumerate}
+ \item The cover equations \eqref{eq:load} are feasible.
+ \item The board with that cell removed has an integral tiling.
+ \item Such a tiling exists with at most eight grids.
+ \item The arithmetic test below accepts.
+\end{enumerate}
+The empty region \(W=H=1\) always passes. Otherwise require
+\(\gcd(a,b)=1\). If both sides exceed one, also require all four
+margins to be positive. For each \(m\in\{a,b\}\) greater than
+one, require one of the following two rows modulo \(m\).
+\begin{equation}\label{eq:test}
+\begin{array}{c@{\qquad}c@{\qquad}c}
+  \text{choice} & W,H & L,R,D,U\\ \midrule
+  + & 1 & 0\\
+  - & -1 & -1
+\end{array}
+\end{equation}
+Each entry applies to every quantity in its column. The two
+moduli may choose different rows.
+\end{theorem}
+
+For \(m=2\) the board dimensions alone do not distinguish
+the rows. The margins do. A tile with one unit side needs
+only the test for the other side, and a unit square needs
+no residue test.
+
+The earlier note \cite{Cell} gives the criterion, the eight-grid
+construction and the diagonal search for coprime sides at least
+two. Here we prove the full statement, including the common
+divisor obstruction for real weights and the boundary cases,
+and connect it to real translations. Section~\ref{sec:force}
+derives the test from the equations. Section~\ref{sec:build}
+constructs a tiling from the margins. Section~\ref{sec:real}
+returns to the five binary inputs of pallet loading.
+Section~\ref{sec:spread} allows partial loads on every cell.
+
+\FloatBarrier
+\section{What the equations force}\label{sec:force}
+
+\subsection{A product of two colors}
+If a real function \(f\) on the cells sums to zero on every
+placement, then \eqref{eq:load} gives
+\begin{equation}\label{eq:balance}
+  \sum_{z\in\mathcal B} f(z)-f(z_*)=
+  \sum_{i\in I}\lambda_i\sum_{z\in P_i}f(z)=0.
+\end{equation}
+We choose the colors so that the missing cell attains an extreme
+value. This forces two one-dimensional sums to attain their
+extremes at the same time.
+
+\begin{lemma}\label{lem:sign}
+Every fractional exact cover satisfies \eqref{eq:test}
+for each tile side \(m>1\).
+\end{lemma}
+\begin{proof}
+For a residue \(0\le r<m\), give the integer \(i\) color
+\(c_r(i)=1-m\ind_{\{i\equiv r\pmod m\}}\).
+Every \(m\) consecutive integers have total color zero.
+Put \(r=x\bmod m\) and \(s=y\bmod m\). The cell color
+\[
+                         f(i,j)=c_r(i)c_s(j)
+\]
+sums to zero on either orientation because one side has
+length \(m\). The missing cell contributes \((m-1)^2\).
+
+Write \(\Delta(N,r)=\sum_{i=0}^{N-1}c_r(i)\). For
+\(u=N\bmod m\), only the last \(u\) terms after the whole
+periods affect the sum, so
+\[
+  \Delta(N,r)=u-m\ind_{\{r<u\}},\qquad
+  1-m\le\Delta(N,r)\le m-1 .
+\]
+By \eqref{eq:balance},
+\[
+              \Delta(W,r)\Delta(H,s)=(m-1)^2.
+\]
+Both factors must equal \(1-m\), or both must equal \(m-1\).
+The first extreme requires \((u,r)=(1,0)\) on an axis,
+and the second requires \((u,r)=(m-1,m-1)\).
+These are exactly the two rows of \eqref{eq:test}, since
+\(W=L+1+R\) and \(H=D+1+U\).
+\end{proof}
+
+\subsection{The common divisor and the boundary}
+In this subsection suppose the region is nonempty and both tile sides
+exceed one. If \eqref{eq:load} holds, some placement has positive
+weight, so both board dimensions are at least two.
+
+\begin{lemma}\label{lem:cop}
+For a nonempty region, \eqref{eq:load} forces \(\gcd(a,b)=1\).
+\end{lemma}
+\begin{proof}
+Suppose \(m=\gcd(a,b)>1\). Color columns by \(c_r\) as above,
+with \(r=x\bmod m\). In any row each tile covers either no
+columns or a consecutive run of length divisible by \(m\).
+The weighted sum of column colors on that row is therefore zero.
+In a row other than \(y\) the sum is \(\Delta(W,r)\).
+In row \(y\) it is \(\Delta(W,r)-(1-m)\).
+These cannot both be zero.
+\end{proof}
+
+For example, the center of \(9\times9\) passes both residue
+tests for \(2\times4\) tiles, and the remaining area is
+\(80=10\cdot8\). The common divisor rules out even a fractional
+exact cover.
+
+\begin{lemma}\label{lem:edge}
+If both tile sides exceed one and the region is nonempty,
+a fractional exact cover requires all four margins to be positive.
+\end{lemma}
+\begin{proof}
+By reflection and transposition suppose \(y=0\).
+A positive-weight tile covering \(A=(x,1)\) must also cover
+\(C=(i,1)\) for some neighbor \(i=x-1\) or \(x+1\), since
+its width is at least two. It cannot cover \(F=(i,0)\), as
+that would force it to cover the hole.
+Every tile covering \(F\) also covers \(C\), since it starts at
+the bottom and has height at least two. Thus \(C\) receives the
+full load of \(F\) and a further positive contribution from the
+chosen tile. This contradicts \eqref{eq:load}.
+\end{proof}
+
+Figure~\ref{fig:edge} compares two positions for \(2\times3\)
+tiles on \(7\times7\). At the corner the margins are \(0,6,0,6\), so both
+moduli choose \(+\). In the center all four margins are three.
+The choice is now \(-\) modulo two and \(+\) modulo three.
+Only the center survives the boundary test.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[plate]
+ \begin{scope}[x=.596cm,y=.596cm]
+  \node[headline] at (3.5,7.76) {Corner vacancy};
+  \fill[paper] (0,0) rectangle (7,7);
+  \fill[water] (0,1) rectangle (1,2);
+  \fill[sand] (1,0) rectangle (2,1);
+  \fill[sand] (1,1) rectangle (2,2);
+  \foreach \k in {1,...,6}
+    \draw[fine] (\k,0)--(\k,7) (0,\k)--(7,\k);
+  \draw[rule] (0,1) rectangle (2,2) (1,0) rectangle (2,2);
+  \hole{0}{0}\rim{7}
+  \node at (.5,1.5) {\(A\)};
+  \node at (1.5,1.5) {\(C\)};
+  \node at (1.5,.5) {\(F\)};
+  \node[align=center,font=\small,fill=paper,inner sep=2.3pt,text=rust] at (4,4.85)
+    {Excess load\\at \(C\)};
+  \draw[labelarrow] (3.02,4.00)--(1.7,2.04);
+ \end{scope}
+ \begin{scope}[shift={(6.33cm,0)},x=.596cm,y=.596cm]
+  \node[headline] at (3.5,7.76) {Central vacancy};
+  \tiles{0}{0}{2}{3}{2}{1}
+  \tiles{4}{0}{3}{2}{1}{2}
+  \tiles{3}{4}{2}{3}{2}{1}
+  \tiles{0}{3}{3}{2}{1}{2}
+  \hole{3}{3}\rim{7}
+ \end{scope}
+\end{tikzpicture}
+\caption{Both positions shown pass the residue tests on \(7\times7\)
+for \(2\times3\) tiles. At the corner, the tile at \(A\)
+overloads \(C\) by Lemma~\ref{lem:edge}. At the center,
+four grids of two tiles each give an exact tiling.}
+\label{fig:edge}
+\end{figure}
+
+\FloatBarrier
+\section{Filling four rectangles}\label{sec:build}
+
+\begin{proof}[Proof of Theorem~\ref{th:cell}]
+The three lemmas prove necessity. For the converse, discard
+the empty case, which uses no tiles. Divide the remaining cells
+into the following four rectangles, omitting any of area zero.
+\begin{equation}\label{eq:arms}
+ \begin{array}{c@{\qquad}c@{\qquad}c}
+   \text{lower left corner} & \text{width} & \text{height}\\ \midrule
+   (0,0)     & L+1 & D\\
+   (x+1,0)   & R & D+1\\
+   (x,y+1)   & R+1 & U\\
+   (0,y)     & L & U+1
+ \end{array}
+\end{equation}
+Below the hole the first two rectangles divide every row
+at \(x+1\). Above it the last two divide every row at \(x\).
+On the row through the hole the second and fourth rectangles
+cover exactly the two flanks. Each rectangle has one ordinary
+margin as a side and one increased by one.
+
+If one tile side is one, the other divides either all ordinary
+margins or all increased margins. Each rectangle takes one
+grid of bars, including the case of unit squares. Now assume
+\(a,b>1\). If the moduli make opposite choices in
+\eqref{eq:test}, one divides the ordinary side of each rectangle,
+the other its increased side. Again one grid per rectangle
+suffices.
+
+Put \(p=ab\). If both choose \(+\), each margin is a positive
+multiple of \(p\) by coprimality. If both choose \(-\), each increased
+margin is a positive multiple of \(p\).
+In either case each rectangle has a side divisible by \(p\)
+and its other side has length \(N\ge p-1\).
+Choose \(0\le j<a\) with \(jb\equiv N\pmod a\). Since
+\(jb\le(a-1)b\le p-1\), we have
+\[
+                        N=ia+jb,\qquad i,j\in\N .
+\]
+Split this side into lengths \(ia\) and \(jb\).
+The opposite dimension is divisible by both tile lengths,
+so each nonempty band takes one grid. This gives at most
+eight grids in all. Expanding the grids gives an integral
+tiling, and assigning weight one to its tiles gives
+\eqref{eq:load}.
+\end{proof}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[plate]
+ \begin{scope}[x=.447cm,y=.447cm]
+  \node[headline] at (5.5,12.01) {Four rectangles};
+  \fill[paper] (0,0) rectangle (11,11);
+  \foreach \k in {1,...,10}
+    \draw[fine] (\k,0)--(\k,11) (0,\k)--(11,\k);
+  \seams\hole{5}{5}\rim{11}
+  \foreach \px/\py/\lab in {3/2.5/{6\times5},8.5/3/{5\times6},
+           8/8.5/{6\times5},2.5/8/{5\times6}}{
+    \node[fill=paper,inner sep=2pt] at (\px,\py) {\(\lab\)};}
+ \end{scope}
+ \begin{scope}[shift={(6.52cm,0)},x=.447cm,y=.447cm]
+  \node[headline] at (5.5,12.01) {Eight grids};
+  \tiles{0}{0}{3}{2}{2}{1}
+  \tiles{0}{2}{2}{3}{3}{1}
+  \tiles{9}{0}{2}{3}{1}{2}
+  \tiles{6}{0}{3}{2}{1}{3}
+  \tiles{5}{9}{3}{2}{2}{1}
+  \tiles{5}{6}{2}{3}{3}{1}
+  \tiles{0}{5}{2}{3}{1}{2}
+  \tiles{2}{5}{3}{2}{1}{3}
+  \seams\hole{5}{5}\rim{11}
+ \end{scope}
+\end{tikzpicture}
+\caption{The central vacancy in \(11\times11\) has four
+margins of length five. For \(2\times3\) tiles both moduli
+choose \(-\).
+The bottom rectangle splits into a \(6\times2\) band of two
+tiles and a \(6\times3\) band of three tiles. Quarter turns give
+the other three rectangles and a total of twenty tiles.}
+\label{fig:arms}
+\end{figure}
+
+\FloatBarrier
+\section{Real coordinates and the five binary inputs}\label{sec:real}
+
+A real placement has the same two possible orientations as an
+integral one. Allow arbitrary real lower left coordinates,
+require containment in the board and forbid intersections
+of interiors. Contact along edges or at corners is allowed.
+
+\begin{corollary}[Keeping the cell fixed]\label{cor:real}
+Let \(n\in\N\) and \(WH=nab+1\). The equations
+\eqref{eq:load} are feasible if and only if \(n\) real placements
+fit while avoiding the interior of the prescribed cell.
+\end{corollary}
+\begin{proof}
+A tile with lower left corner \((r,s)\), width \(w\) and height
+\(h\) avoids the cell precisely when
+\[
+ r+w\le x \quad\text{or}\quad x+1\le r \quad\text{or}\quad
+ s+h\le y \quad\text{or}\quad y+1\le s .
+\]
+Rounding both coordinates down preserves all these separations
+since \(\fl{r+w}=\fl r+w\). The same argument preserves
+containment and every pairwise separation. The integral tiles
+occupy \(nab=WH-1\) distinct cells, hence all but the prescribed
+cell. They supply the weights. Conversely Theorem~\ref{th:cell}
+tiles exactly those cells, necessarily with \(n\) tiles.
+\end{proof}
+
+\subsection{Finding a vacancy without searching the board}
+Let \(n>0\) and \(WH=nab+1\), with no position prescribed.
+Rounding leaves one unit cell vacant even if the original
+packing left several gaps.
+
+\begin{lemma}\label{lem:diagonal}
+If \(WH=nab+1\) with \(n>0\) and a packing exists, one exists
+with the vacancy at \((t,t)\). At most four values of \(t\)
+need testing.
+\end{lemma}
+\begin{proof}
+For bars \(1\times m\) try \(t=0,m-1\). For \(m>1\) these
+are the possible common residues by \eqref{eq:test}. Replacing
+each coordinate by its least nonnegative residue preserves the test.
+For \(m=1\) zero suffices.
+
+Otherwise require coprimality. For each pair of choices in
+\eqref{eq:test}, use the Chinese remainder theorem to find the
+least \emph{positive} \(t\) in the two prescribed margin classes.
+Use \(ab\) for the zero class. Test \((t,t)\) by the same
+criterion. Indeed, for any feasible \((x,y)\), both coordinates
+are positive representatives of the same pair of classes.
+Thus \(t\le\min(x,y)\). Decreasing both coordinates to \(t\)
+preserves the residues and keeps all margins positive.
+\end{proof}
+
+For \(2\times3\) tiles on \(11\times11\), both \((2,2)\)
+and \((5,5)\) pass. For \(3\times4\) tiles on \(13\times13\)
+both moduli force \(+\), so the first positive candidate is
+\(12\). This is on the boundary. The area permits fourteen
+tiles, but they cannot fit \cite{Uniform}.
+
+\begin{theorem}[One unit after normalization]\label{th:raw}
+Let \(A,B,u,v,n\) be positive integers given in binary. Set
+\[
+ g=\gcd(u,v),\qquad
+ W=\fl{A/g},\qquad H=\fl{B/g},\qquad a=u/g,\qquad b=v/g .
+\]
+Suppose \(WH=nab+1\). Then \(n\) tiles of size \(u\times v\)
+fit by real placements on \(A\times B\) if and only if a
+candidate from Lemma~\ref{lem:diagonal} passes the test for
+\(W,H,a,b\). In that case at most eight grids suffice on the
+original board. Decision and construction of this grid list
+take polynomial time in the input bit length.
+\end{theorem}
+\begin{proof}
+Divide a real packing by \(g\) and round down its tile origins.
+The integral right and upper edges are bounded by \(W,H\).
+Conversely scale a tiling found on the normalized board by \(g\).
+Its grids fit inside the original walls even if division discarded
+a remainder. Lemma~\ref{lem:diagonal} and Theorem~\ref{th:cell}
+therefore give both directions and the grid bound.
+
+The test uses a bounded number of gcd computations, modular
+inverses, divisions and other elementary integer operations.
+The band construction uses the same operations. Every number
+has bit length at most a constant times the input length.
+The extended Euclidean algorithm gives the asserted bit bound.
+A verifier needs only grid origins, orientations, row and
+column counts. It checks containment and separation of the
+grid rectangles and adds their tile counts, without expanding
+the arrays.
+\end{proof}
+
+For example \(23\times22\) with twenty \(4\times6\) tiles
+reduces to Figure~\ref{fig:arms}. Scaling by two leaves a
+\(2\times2\) hole and an unused \(1\times22\) strip. The
+original spare area is \(26\).
+
+\FloatBarrier
+\section{Allowing the vacancy to spread}\label{sec:spread}
+
+What if the equations specify only the \emph{total} unused area?
+The placement linear program \cite{LA,Marenco} permits a load
+\(\ell_z=\sum_{i:z\in P_i}\lambda_i\le1\) on every cell.
+The weight of the packing is \(\sum_i\lambda_i\).
+For the next result the placements are integral, the weights
+are nonnegative reals, and \(d_z=1-\ell_z\) is the deficit at
+cell \(z\). This extension has a separate proof below.
+
+\begin{theorem}[Deficit vectors]\label{th:spread}
+Let \(n>0\) be an integer and \(WH=nab+1\).
+Let \(S\) consist of all cells passing Theorem~\ref{th:cell}.
+The possible deficit vectors of fractional packings of weight
+\(n\) are exactly
+\[
+       d_z\ge0,\qquad \sum_{z\in\mathcal B}d_z=1,\qquad
+       d_z=0\quad(z\notin S).
+\]
+In particular, any cell receiving less than full load can be
+made the sole vacancy of an integral tiling.
+\end{theorem}
+\begin{proof}
+For each \(z\in S\), take a tiling omitting \(z\) and give its
+tiles weight \(d_z\). This realizes the prescribed deficits
+at total weight \(n\). Conversely, suppose we have a fractional
+packing of weight \(n\). The deficit sums to one by area.
+
+If \(g=\gcd(a,b)>1\), every tile meeting a row covers equally
+many columns in each class modulo \(g\). The shortest class
+contains \(\fl{W/g}\) columns. Thus the row load is at most
+\(g\fl{W/g}\le W-1\), since \(g\nmid W\). There are at least
+two rows because some tile occurs. This contradicts total
+deficit one.
+
+Fix a tile side \(m>1\). Since \(WH\equiv1\pmod m\), neither
+wall is divisible by \(m\). Call a column class modulo \(m\)
+high if its index is below \(W\bmod m\) and low otherwise.
+Define high and low row classes using \(H\bmod m\). Let \(D_{ij}\) sum the deficits in column class \(i\)
+and row class \(j\). Take any high and low column classes
+\(i,i'\) and any high and low row classes \(j,j'\).
+The residue calculation of \cite{Cell,Uniform,Separated} gives
+\begin{equation}\label{eq:mix}
+       D_{ij}+D_{i'j'}-D_{ij'}-D_{i'j}=1 .
+\end{equation}
+Indeed, a high class occurs once more than a low one.
+The mixed difference of the board counts is the product of
+these two differences. A tile contributes zero, since its
+counts agree on at least one axis.
+
+The four entries in \eqref{eq:mix} are nonnegative and the
+whole table sums to one. All deficit must therefore lie in
+the two positive terms for \emph{every} choice of classes.
+Hence any cell with positive deficit is high on both axes
+or low on both. Its class must be unique of its kind on each
+axis, since otherwise a different choice omits it.
+A unique high class is class zero with wall remainder one.
+A unique low class is class \(m-1\) with remainder \(m-1\).
+This proves \eqref{eq:test} for that cell.
+
+If \(a,b>1\), two edge-adjacent cells cannot both have positive
+deficit. Their shared coordinate forces the same choice for a
+modulus \(m>1\), whereas their other coordinates differ by one.
+Suppose now that \(z_*=(x,0)\) has positive deficit.
+By nonadjacency, the cell \(A\) and each existing flank
+\(F\) of Lemma~\ref{lem:edge} have full load. Every positive-weight
+tile at \(A\) must also cover \(z_*\). Otherwise it would add
+weight above a flank \(F\) to a cell already receiving all
+of \(F\)'s load. Thus \(\ell_{z_*}\ge\ell_A=1\),
+a contradiction. Symmetry excludes all four edges.
+\end{proof}
+
+\begin{corollary}\label{cor:capacity}
+Under the hypothesis of Theorem~\ref{th:raw}, a packing exists
+if and only if one can assign nonnegative weights of total \(n\)
+to finitely many real placements in the original board, allowing
+overlap but requiring load at most one almost everywhere.
+\end{corollary}
+\begin{proof}
+Give an ordinary packing unit weights. For the other direction,
+divide by \(g\) and round the origins down, keeping the weights.
+All placements covering one common cell after rounding had
+pairwise intersecting interiors before rounding, since every
+separation persists. On each axis the greatest lower endpoint
+is then strictly below the least upper endpoint. Hence these
+placements shared a rectangle of positive area, and their
+weights sum to at most one. This is the common-intersection
+argument of \cite{Scales}. Theorem~\ref{th:spread} now gives
+a tileable vacancy on the normalized board. Scale back.
+\end{proof}
+
+On the board of Figure~\ref{fig:arms}, mixing the tilings
+with vacancies at \((2,2)\) and \((5,5)\) in equal proportions
+gives deficit \(1/2\) at each. The one-unit hypothesis matters.
+For \(4\times5\) tiles on \(22\times32\), the fractional optimum
+is \(35\) with deficit four. Only \(34\) tiles fit~\cite{Gap,LA}.
+
+\section{Scope and verification}\label{sec:scope}
+
+\subsection*{Relation to earlier results}
+The five-integer problem without the area restriction is
+Problem~55 of the Open Problems Project \cite{TOPP,Marenco}.
+Its unrestricted membership in \(\mathsf{NP}\) remains open.
+The general waste bounds in \cite{Uniform} and the reduction in
+\cite{Kernel} already give algorithms for bounded normalized
+waste. Here a single missing cell can be kept at a specified
+location throughout the construction.
+
+Barnes \cite[Lemmas~1 and~3--4]{Barnes} used modular bounds
+and four rectangles around a gap. He traces the bar bound to
+Brualdi and Foregger \cite{BF}. Martins and Dell
+\cite{MD} studied hollow blocks in pallet loading.
+The earlier proof \cite{Cell} uses mixed differences of
+residue counts. Lemma~\ref{lem:sign} factors a single weighted sum.
+
+For a rectangular hole, \cite[Section~2]{Holes} gives a test
+and twenty grids for coprime sides and margins at least \(2ab\).
+Our one-cell test covers every margin.
+
+The companion study \cite{Splits} determines
+the attainable orientation counts for a prescribed vacant cell.
+Figure~\ref{fig:bars} shows why the weights in \eqref{eq:load}
+alone cannot settle that question.
+
+Cell weights used to bound a packing from above
+\cite{Friedrich} play a different role from the placement
+weights here. Theorem~\ref{th:spread} describes the set of cell
+loads. It does not give a decomposition of the original placement
+weights into packings.
+
+\subsection*{Formal scope}
+The accompanying Lean formalization checks the fixed-cell
+equivalences, the passage to real coordinates, the diagonal
+search and the normalized decision with its eight-grid
+certificate. It permits either order of the sides and includes
+the empty region. For positive inputs, the program
+returns false whenever the normalized area equation fails.
+This can happen even for a perfect tiling. The bit complexity
+analysis and Section~\ref{sec:spread} are outside the Lean proof.
+
+A direct search compared the fixed-cell test with exact
+tiling on all \(32\,400\) choices of a cell, board dimensions
+from one to nine and tile sides from one to four.
+A further hundred tests include scaled inputs and walls
+of up to \(4\,109\) bits. These computations check the
+executable decisions. The proofs apply to arbitrary sizes.
+
+Nazeeh Abdul-Hadi selected the binary problem, directed the
+investigation and specified the verification and release criteria.
+OpenAI Codex developed the arguments and formalization, wrote
+the manuscript and software, prepared the diagrams and conducted
+the literature search and automated checks.
+
+\begin{thebibliography}{99}
+
+\bibitem{Cell}
+N.~Abdul-Hadi, \emph{One vacant cell admits an exact packing
+criterion}, research note (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/6e5f2ff153f07e01ebe5a7d2832b5146e922fa72/problems/14-pallet-loading/one-vacancy.md}{revision \texttt{6e5f2ff}}.
+
+\bibitem{Uniform}
+N.~Abdul-Hadi, \emph{Uniform waste bounds and short certificates
+for pallet loading}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/869758de7dda0ad4ab777067025ae8e913f2ccb4/problems/14-pallet-loading/pallet.tex}{revision \texttt{869758d}}.
+
+\bibitem{Holes}
+N.~Abdul-Hadi, \emph{Short grid descriptions for tilings with
+prescribed holes}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/main/problems/14-pallet-loading/prescribed-holes.tex}{source}.
+
+\bibitem{Kernel}
+N.~Abdul-Hadi, \emph{A logarithmic kernel for pallet loading by
+allowed waste}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/main/problems/14-pallet-loading/waste-kernel.tex}{source}.
+
+\bibitem{Splits}
+N.~Abdul-Hadi, \emph{Orientation counts for rectangular tilings
+with one hole}, companion manuscript (2026).
+
+\bibitem{Scales}
+N.~Abdul-Hadi, \emph{Sampling a pallet packing at every scale},
+preprint (2026).
+
+\bibitem{Separated}
+N.~Abdul-Hadi, \emph{How many rectangles must a pallet
+certificate describe?}, research note (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/6e5f2ff153f07e01ebe5a7d2832b5146e922fa72/problems/14-pallet-loading/separated-vacancies.md}{revision \texttt{6e5f2ff}}.
+
+\bibitem{Gap}
+N.~Abdul-Hadi, \emph{A positive fractional packing can exceed
+the integer optimum}, research note (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/5f294e7b37c060324dca4ed9626d446e0efdfe5b/problems/14-pallet-loading/fractional-gap.md}{revision \texttt{5f294e7}}.
+
+\bibitem{Barnes}
+F.~W. Barnes, \emph{Packing the maximum number of \(m\times n\)
+tiles in a large \(p\times q\) rectangle}, Discrete Math.
+\textbf{26} (1979), 93--100.
+\href{https://doi.org/10.1016/0012-365X(79)90115-8}{doi:10.1016/0012-365X(79)90115-8}.
+
+\bibitem{BF}
+R.~A. Brualdi and T.~H. Foregger, \emph{Packing boxes with
+harmonic bricks}, J. Combin. Theory Ser.~B \textbf{17} (1974),
+81--114.
+\href{https://doi.org/10.1016/0095-8956(74)90078-1}{doi:10.1016/0095-8956(74)90078-1}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem~55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 29 December 2026.
+
+\bibitem{Friedrich}
+N.~Friedrich, \emph{1038 A10s fit into one A0},
+13th International Conference on Fun with Algorithms,
+LIPIcs \textbf{366} (2026), 18:1--18:13.
+\href{https://doi.org/10.4230/LIPIcs.FUN.2026.18}{doi:10.4230/LIPIcs.FUN.2026.18}.
+
+\bibitem{LA}
+A.~N. Letchford and A. Amaral,
+\emph{Analysis of upper bounds for the pallet loading problem},
+European J. Oper. Res. \textbf{132} (2001), 582--593.
+\href{https://doi.org/10.1016/S0377-2217(00)00163-6}{doi:10.1016/S0377-2217(00)00163-6}.
+
+\bibitem{Marenco}
+J.~Marenco, \emph{Column (and row) generation algorithms for
+the pallet loading problem}, Discrete Optim. \textbf{59} (2026),
+100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+
+\bibitem{MD}
+G.~H.~A. Martins and R.~F. Dell, \emph{Solving the pallet loading
+problem}, European J. Oper. Res. \textbf{184} (2008), 429--440.
+\href{https://doi.org/10.1016/j.ejor.2006.11.012}{doi:10.1016/j.ejor.2006.11.012}.
+
+\end{thebibliography}
+\end{document}

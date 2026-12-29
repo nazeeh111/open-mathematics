@@ -1,0 +1,1336 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.13in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage{placeins,url}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Wide strips and narrow openings in tilings by one rectangle},
+pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\res}[2]{\langle #1\rangle_{#2}}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb Z_{\ge0}}
+\newcommand{\G}{\mathcal G}
+\newcommand{\cost}{\operatorname{wt}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\M}{\mathcal M}
+\newcommand{\len}[1]{\lvert #1\rvert}
+\definecolor{ink}{HTML}{193649}
+\definecolor{sea}{HTML}{056C72}
+\definecolor{amber}{HTML}{DA9222}
+\definecolor{ochre}{HTML}{914C08}
+\definecolor{fog}{HTML}{EBF0F1}
+\tikzset{panel/.style={font=\small\sffamily\bfseries,text=ink},
+ frame/.style={draw=ink,line width=.86pt},
+ edge/.style={draw=ink,line width=.53pt},
+ trace/.style={draw=ink,line width=.72pt,-{Stealth[length=2.1mm]}},
+ horiz/.style={fill=amber!34,draw=ink,line width=.54pt},
+ vert/.style={fill=sea!21,draw=ink,line width=.54pt},
+ stamp/.style={fill=white,draw=ink,circle,minimum size=5.7mm,inner sep=0pt,line width=.74pt,font=\small\bfseries\sffamily,text=ink}}
+\setlength{\emergencystretch}{1.7em}
+\setlength{\textfloatsep}{16pt plus 2pt minus 2pt}
+\setlength{\intextsep}{14pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{.87}
+\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.1}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title[Wide strips and narrow openings]{Wide strips and narrow openings\\ in tilings by one rectangle}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15, 68Q27}
+\keywords{Orthogonal polygons, tilings, binary coordinates, free products,
+pallet loading, kernelization}
+\begin{document}
+\begin{abstract}
+A rectilinear polygon with at most one hole is given by binary
+corner coordinates. We decide in polynomial bit time whether
+it can be tiled by a rectangle with coprime integer sides \(a,b\)
+in either orientation, provided consecutive vertical lines
+are sufficiently far apart. Horizontal lines may be just one
+unit apart. With \(s\) counting the pieces of the vertical
+decomposition and their side intervals, widths \(160sab\) suffice.
+A positive answer gives \(O(s^3)\) rectangular arrays of tiles.
+The algorithm records the tiles crossing an opening by two words.
+Their end letters determine how low the crossing tiles can lie.
+One cycle in the decomposition leads to a conjugacy equation.
+We also give a linear bound for reconnecting two columns, a
+certificate bound from a few sampled columns, and a polynomial
+kernel in the number of boundary lines for general prescribed regions.
+\end{abstract}
+\maketitle
+
+\section{What fits through a narrow opening?}
+
+Take two rectangles of height seven and the same odd width \(X\)
+divisible by five. Place one immediately to the right of the
+other, two units higher. The resulting polygon can be tiled by
+\(2\times5\) rectangles. Raise the second piece two more units
+and the answer changes, however large \(X\) is.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=.18cm,y=.34cm,font=\footnotesize]
+\begin{scope}[shift={(0,1)}]
+ \node[panel] at (15,11.25) {An opening of height five};
+ \foreach \i in {0,...,14}
+    \draw[vert] (2*\i,2) rectangle +(2,5);
+ \foreach \i in {0,...,2}{
+    \draw[horiz] (5*\i,0) rectangle +(5,2);
+    \draw[horiz] (15+5*\i,7) rectangle +(5,2);}
+ \draw[frame] (0,0)--(15,0)--(15,2)--(30,2)--(30,9)--(15,9)--(15,7)--(0,7)--cycle;
+ \draw[ink,dashed,line width=.82pt] (15,2)--(15,7);
+ \draw[ink,line width=1.05pt] (14,2) rectangle (16,7);
+ \node at (7.5,-.8) {\(X=15\)};
+ \node[left] at (0,3.5) {\(7\)};
+ \node[right] at (30,5.5) {\(7\)};
+\end{scope}
+\begin{scope}[shift={(40,0)}]
+ \node[panel] at (15,12.25) {An opening of height three};
+ \fill[fog] (0,0)--(15,0)--(15,4)--(30,4)--(30,11)--(15,11)--(15,7)--(0,7)--cycle;
+ \draw[frame] (0,0)--(15,0)--(15,4)--(30,4)--(30,11)--(15,11)--(15,7)--(0,7)--cycle;
+ \draw[ink,dashed,line width=.82pt] (15,4)--(15,7);
+ \draw[draw=ochre,line width=1pt,densely dashed,fill=amber!21] (14,2) rectangle (16,7);
+ \draw[ink,line width=.8pt] (15,0)--(15,4)--(30,4);
+ \node[anchor=east] at (12,5.3) {\(2\times5\)};
+ \draw[trace] (10,4.7) -- (14.6,3.1);
+ \node[right] at (30,7.5) {\(7\)};
+ \node[left] at (0,3.5) {\(7\)};
+\end{scope}
+\end{tikzpicture}
+\caption{A height-five tile must cross the join. On the right it
+cannot fit. The vertical scale is enlarged.}
+\label{fig:opening}
+\end{figure}
+
+Indeed every vertical unit column contains exactly one tile of
+height five, since \(7=5+2\) is the only filling. On the left these
+tiles occupy column pairs, so one must cross the join. The available
+height there is now three. This argument uses integral placements,
+justified below. A column test on each piece separately misses the
+obstruction.
+
+\subsection*{Regions and size}
+Specify finitely many vertical and horizontal lines at integer
+coordinates. Select any bounded open cells of their arrangement
+and take the closure of the union. This region may have holes,
+several components and corner contacts. We call the selection a
+\emph{mask}. All coordinates and the coprime positive tile lengths
+\(a,b\) are binary. Write \(p=ab\). Either orientation is allowed.
+A tiling covers the region with disjoint tile interiors. Write
+\(L\) for the input length. A \emph{grid} is a rectangular array
+of abutting tiles in one orientation.
+
+Cut vertically at the specified lines. Each occupied strip between
+consecutive cuts splits into rectangles called \emph{channels},
+one per maximal vertical interval of the region in the strip.
+An \emph{opening} is a positive-length intersection of facing
+channel sides at a cut. Put a vertex at each channel and an
+edge at each opening. The uncovered intervals on a vertical
+channel side, of positive length, are \emph{wall intervals}.
+Write
+\begin{equation}\label{eq:size}
+ s=1+v+e+f
+\end{equation}
+where \(v,e,f\) count channels, openings and wall intervals,
+respectively. On \(k\) input lines in all we have \(s=O(k^2)\),
+since a common refinement at one cut uses at most \(k\) intervals.
+
+\begin{theorem}\label{th:wide}
+Suppose each connected component of the channel graph contains
+at most one cycle, and each occupied vertical strip has width
+at least \(160sp\). Tileability can be decided in polynomial
+bit time. In the positive case the algorithm returns an integral
+tiling by \(O(s^3)\) grids.
+\end{theorem}
+
+In particular the graph hypothesis holds for an orthogonal
+polygon with zero or one hole and disjoint simple boundary curves. Its rectangular decomposition has Euler
+characteristic \(v-e\), since the channels meet along the disjoint
+openings on each cut and each such gluing subtracts one.
+Here the boundary curves have no self-contact or mutual contact,
+so taking closed openings introduces no further identifications.
+The number of independent cycles is the number of holes.
+The theorem imposes no separation in the other direction.
+Section~\ref{sec:chain} treats arbitrarily many rectangular
+holes under a divisibility condition. It needs only a constant
+multiple of \(p\) between consecutive vertical cuts.
+
+\begin{theorem}\label{th:sample}
+In any integral tiling, read the incident tiles from bottom to
+top in the first and last unit columns of each channel. In each
+column keep the two orientations in separate lists and record only
+the left coordinate modulo the tile width. Suppose each pair of
+lists has at most \(r\) constant runs in total. Then a tiling by
+\((s+r)^{O(1)}\) grids exists, with no restrictions on widths or
+cycles. All strip widths can be reduced for this implication to
+less than \((6r+7)p\), preserving a positive answer. A tiling of
+the shortened region always lifts back.
+\end{theorem}
+
+We will prove the statement for \(r\ge1\), with the empty region
+understood separately. The list bound ignores all interleaving
+of the two orientations. It is a hypothesis on the existence
+of a tiling and does not follow merely from the number of cuts.
+
+\begin{theorem}\label{th:kernel}
+For general masks on \(k\) lines there is a polynomial-time
+reduction to an equivalent instance with the same occupied
+cell indices on newly spaced lines. It has
+\(O(k^2\log(k+2))\) bits, including the new
+coprime tile dimensions. The minimum number of grids is unchanged.
+\end{theorem}
+
+For \(t\) prescribed rectangular holes inside a rectangle, one
+may take \(k\le4t+4\). The kernel in Theorem~\ref{th:kernel} bounds
+the length of a new \emph{instance}. Theorem~\ref{th:sample}
+instead gives a bound on an affirmative \emph{certificate}.
+
+\subsection*{Setting and earlier work}
+R\'emila \cite{Remila} studies two fixed tile rectangles and
+simply connected polygons with a running time quadratic in area.
+Aamand, Abrahamsen, Ahle and Rasmussen \cite{AAAR} address the
+binary representation for square tiling and domino packing.
+Here the rectangle itself is an input. The prescribed-region
+bound of \cite{Prescribed} gives \(k^{O(k)}\) grids without a
+width hypothesis. Its direct test for a disk with widely spaced
+lines uses large gaps on both axes. We use only one axis and
+allow a cycle. In particular the hole itself may have a step
+of height one.
+
+For the long strips we start with the projected words in
+\cite{Phase,Prescribed}. The parallel exchanges of \cite{Waste}
+handle many pairs at once. In Section~\ref{sec:channels} a moving
+reserve removes the extra factor for repeated reductions.
+Section~\ref{sec:fit} isolates the part of a word that must pass
+through an opening. Sections~\ref{sec:solve} and~\ref{sec:cycle}
+solve the resulting equations. The kernel uses the period and
+coordinate collapse of \cite{Prescribed} with a new simultaneous
+change of the two tile lengths.
+
+Problem~55 of the Open Problems Project \cite{TOPP} asks whether
+\(n\) tiles fit in a rectangle, with all five numbers binary and
+no prescribed location for unused area. Once the unused region
+is specified, the present results can certify the exterior.
+They do not select a short description of that region for
+every affirmative request.
+
+\subsection*{Rounding and filling}
+All initial placements may be real. To round, replace every
+lower coordinate by its floor. Separation between tiles and from
+each unselected cell of the arrangement persists, since the
+offsets in the inequalities are integers. Likewise the bounding
+rectangle still contains the tiles. Equality of areas gives a
+tiling. The same argument rounds whole grids.
+
+Call a length \(d\) \emph{fillable} if \(d\in\M=a\N+b\N\).
+With residues taken least nonnegative, it suffices to check
+\[
+                     a\res{d a^{-1}}b\le d .
+\]
+Indeed the residue is the least possible coefficient of \(a\).
+We read every residue modulo one as zero. In particular a
+fillable interval admits a stack in at most two runs.
+
+\FloatBarrier
+\section{A linear distance for reconnecting columns}\label{sec:channels}
+
+A full column in a channel meets a stack of tiles. Write \(A_i\)
+for a tile of height \(a\) and width \(b\) whose left edge is
+\(i\bmod b\). Write \(B_j\) for height \(b\), width \(a\) and
+left edge \(j\bmod a\). We call the subscript its \emph{phase}.
+Together with the column number these letters determine the tiles.
+A run is a nonempty constant block of letters.
+
+Keep the \(A\)'s alone and erase \(b\) consecutive copies of any
+one letter as often as possible. For \(B\) erase \(a\) at a time.
+Equivalently, for type \(A\) use the free product
+\[
+             \G_A=\mathop{*}_{i\in\Z/b\Z}
+                       \langle A_i\mid A_i^b=1\rangle,
+\]
+and similarly use \(\G_B\) with \(a\) in place of \(b\).
+A reduced word is a list of nonzero powers in distinct consecutive
+factors. Powers use least positive exponents. Its length \(\len W\)
+counts these powers, called syllables. The reduction is unique by
+free product normal form, or by considering two first erasures.
+Disjoint erasures commute and overlapping erasures agree.
+
+\begin{lemma}[Column invariant {\cite{Phase}}]\label{lem:invariant}
+Both reduced words stay constant along a channel.
+\end{lemma}
+\begin{proof}
+Across an internal cut at \(x\), keep the tiles crossing the cut.
+In each interval left between them, the ending and starting
+tiles have the same total height. In both lists the \(A\)-phase
+is \(x\bmod b\), and the \(B\)-phase is \(x\bmod a\).
+The two \(A\)-counts differ by a multiple of \(b\), and the
+\(B\)-counts by a multiple of \(a\). This gives the same group
+elements on each interval.
+\end{proof}
+
+\begin{theorem}[Connecting two stacks]\label{th:connect}
+Suppose stacks in two columns have the same height and the
+same pair of reduced words.
+\begin{enumerate}
+\item If each physical stack has at most \(R\) runs, they can
+be joined at any distance at least \((4R+2)p\) between the
+column numbers. The starts in this range can be given by
+\(O((R+1)^2)\) grids in polynomial bit time in the two run
+lists and the dimensions.
+\item If the two projected lists at either end have at most
+\(r\) runs together \emph{before erasure}, a distance
+\((6r+4)p\) suffices, regardless of physical interleaving.
+\end{enumerate}
+The incident tiles at both columns are kept, including the parts
+extending outside the indicated range.
+\end{theorem}
+
+\begin{proof}
+A band continues by abutting fresh tiles of its phase.
+At a cut with prescribed residues \(i\bmod b\) and \(j\bmod a\)
+we may replace any stack using just \(A_i,B_j\) by any other
+such stack of equal height. Every old tile in the changing interval ends and every new
+one starts at that cut. A round from column \(z\) to column
+\(z+p\) allows one change of this kind in each of several
+disjoint vertical intervals. Each interval chooses its own cut
+among \(z+1,\ldots,z+p\), by coprimality.
+
+\emph{Stable partition.}
+Label the physical runs separately, keeping their full lengths.
+In one round exchange each adjacent pair in the order \(B,A\).
+The pairs are disjoint. After at most \(R\) rounds all \(A\)'s
+precede all \(B\)'s. Indeed an initially inverted pair exchanges
+by the round equal to its original index distance. No outside
+run can enter between the two before they exchange. Each run
+initially between them must exchange with the endpoint of the
+opposite type, which by induction happens earlier. This is the
+parallel exchange of \cite{Waste} applied to whole runs.
+
+\emph{A reserve at the reading position.}
+Read the sorted \(A\)-runs from bottom to top. Just above the
+reduced prefix put a reserve consisting of \(B_0\)'s of total
+height divisible by \(p\), initially zero. The next run
+\(A_i^n\) is just above the reserve. If the prefix ends in
+\(A_i^d\), include that power in the change, otherwise set
+\(d=0\). One common end cut for \(A_i,B_0\) permits
+\begin{equation}\label{eq:reserve}
+ A_i^d B_0^{qa} A_i^n
+   \ \longrightarrow\
+ A_i^{\res{d+n}b} B_0^{(q+\fl{(d+n)/b})a}.
+\end{equation}
+This reduces the new prefix and leaves the reserve next to
+the unread runs. Zero powers occupy no space. A vanishing final
+power leaves a reduced prefix, so a single change suffices.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=.93cm,y=.33cm,font=\footnotesize]
+ \node[panel] at (2,22.9) {Before the cut};
+ \node[panel] at (9,22.9) {After the cut};
+ \foreach \x in {0,7}{
+   \draw[fill=fog,edge] (\x,0) rectangle +(4,3);
+   \node at (\x+2,1.5) {earlier powers};
+   \draw[fill=fog,edge] (\x,17) rectangle +(4,4);
+   \node at (\x+2,19) {unread suffix};}
+ \draw[horiz] (0,3) rectangle (4,7);
+ \draw[vert] (0,7) rectangle (4,13);
+ \draw[horiz] (0,13) rectangle (4,17);
+ \node at (2,5) {\(A_1^2\)};
+ \node at (2,10) {\(B_0^2\)};
+ \node at (2,15) {\(A_1^2\)};
+ \draw[horiz] (7,3) rectangle (11,5);
+ \draw[vert] (7,5) rectangle (11,17);
+ \node at (9,4) {\(A_1\)};
+ \node at (9,11) {\(B_0^4\)};
+ \draw[trace] (4.25,10)--(6.75,10);
+ \node[above] at (5.5,10.1) {cut at \(4\)};
+ \foreach \y in {3,17} \draw[densely dashed,ink!65] (4,\y)--(7,\y);
+\end{tikzpicture}
+\caption{For \(a=2,\ b=3\), a cut at \(4\) ends both phases.
+Three of the four height-two tiles become two height-three tiles.
+The reserve advances to the next unread run.}
+\label{fig:reserve}
+\end{figure}
+
+Now read the \(B\)'s, including the reserve just formed as
+a first run. Its length is divisible by \(a\), so it leaves the
+reduced \(B\)-word unchanged. Use \(A_0\)'s as the new reserve.
+The final stack consists of the two reduced words in order and
+a top reserve of \(A_0\)'s. Its size is fixed by the height.
+The two readings together used at most \(R+1\) rounds.
+The total from either end is at most \(2R+1\).
+
+Perform the first list of changes and then the second list
+in reverse, reversing each replacement. Schedule all rounds
+forward in space. There is a suitable common end cut each time.
+Continue the final bands over any excess distance. Their absolute
+phases recover exactly the prescribed incident tiles.
+
+In one round there are \(O(R+1)\) runs, including any separately
+marked reserve. In each changing interval count the starts before
+and after its cut separately. In each constant band the starts
+are one arithmetic progression of difference the tile width
+on every row. Each piece gives at most one grid. Assign a start
+at a round boundary to the following round, treating the final
+stretch separately. All operations are on run lengths and cut
+positions, including a modular inverse for scheduling. There is
+no loop over the lengths of the bands.
+
+\emph{Ignoring the interleaving.}
+For the second assertion, split a physical list just before
+each change of phase in either projection. This gives at most
+\(r\) pieces, each using at most one phase of each type.
+In a single round put the \(A\)'s before the \(B\)'s within
+each piece. Stable partition on these at most \(2r\) blocks
+takes at most \(2r\) more rounds. After joining like projected
+runs, the two readings take at most \(r+1\) rounds. This gives
+\(3r+2\) from each end. The first round may have an arbitrarily
+complicated original stack, so this argument by itself bounds
+distance only.
+\end{proof}
+
+\begin{proposition}\label{prop:lower}
+Even for \(2\times3\) tiles and empty reduced words, a distance
+linear in the run count can be necessary.
+\end{proposition}
+\begin{proof}
+Let \(U\) be \(j\) alternating letters \(A_0,A_1,A_0,\ldots\).
+Start with \(UU^{-1}\), writing inverse letters as two copies.
+The height is \(6j\). End with \(B_0^{2j}\). Both words reduce
+to the identity in both projections.
+
+On a column take the greatest reduced syllable length attained
+by a prefix of its \(A\)-projection. Across one cut, in every
+interval of the proof of Lemma~\ref{lem:invariant} the replaced
+subword consists of a power in one factor. Every prefix ending
+there has reduced length at most one greater than the common
+length at the beginning of this subword. Prefixes ending in
+persisting tiles retain the same group elements.
+Thus the maximum changes by at most one. It starts at least
+\(j\) and ends at zero. The first list uses at most \(2j\)
+runs. Theorem~\ref{th:connect} ensures realizability at a
+sufficiently large distance.
+\end{proof}
+
+\subsection*{Removing many periods at once}
+\begin{proof}[Proof of Theorem~\ref{th:sample}]
+In each occupied strip shorten the width, if necessary, to the
+unique congruent integer in
+\[
+               [(6r+6)p,\ (6r+7)p).
+\]
+Use this rule only for widths at least \((6r+7)p\).
+Skip empty strips or reduce their positive widths to at most
+\(p\) in the same residue class. Differences are multiples of
+\(p\), so translating later pieces does not change phases.
+Keep both endpoint columns in every shortened channel.
+Their new distance is at least \((6r+4)p\).
+The second part of Theorem~\ref{th:connect} fills each channel
+and preserves all tiles meeting neighboring strips.
+
+There are at most \(v\) occupied strips. Removing superfluous
+cuts inside empty stretches leaves at most \(v+1\) empty ones.
+Thus the whole width is \(O(s(r+1)p)\).
+The short-dimension result of \cite[Section~3]{Prescribed}
+gives a grid tiling polynomial in \(s+r\), since the boundary
+now uses \(O(s)\) lines after redundant lines are suppressed.
+To lengthen any gap, choose a generic vertical line inside
+it avoiding all grid edges parallel to it. Extend all crossing
+grids by the width to insert and translate all grids to its
+right. The crossing grids cover exactly the required intervals,
+and their new widths have the right divisibilities.
+No new grid is needed. The resulting lists give certificates
+of \((s+r)^{O(1)}L\) bits, verifiable by containment, separation
+and total area.
+\end{proof}
+
+Conversely a tiling by \(g\) grids has at most \(g\) projected
+runs in each sampled column in total. Thus on arbitrary masks
+the minimum possible sampled run count and the minimum grid
+count bound one another polynomially once the boundary size is
+included. Proposition~\ref{prop:lower} explains why keeping only
+the two reduced endpoint words in the distance estimate would
+lose information.
+
+\begin{corollary}[Short openings]\label{cor:short}
+Assume every opening has height at most \(jp\), for an integer
+\(j\ge1\). On any tileable mask, \((s+j)^{O(1)}\) grids
+suffice. This allows arbitrary horizontal distances, channel
+heights and numbers of cycles.
+\end{corollary}
+\begin{proof}
+Suppress redundant horizontal lines, leaving at most \(2v\)
+levels. Apply the coordinate collapse recalled in
+Section~\ref{sec:solve}. On the vertical axis the retained indices
+have at most \((2v+1)^2\) pairs. For each pair the possible
+grid levels form one progression of step \(p\), giving at
+most \(j+1\) levels per opening.
+
+In an endpoint column opposite a wall interval all incident
+tiles on that interval have the cut phase. In the two lists
+this contributes at most two runs together, irrespective of
+their interleaving. Opposite an opening, each grid contributes
+one run, and there are at most \((2v+1)^2(j+1)+1\) successive
+grid pieces. Counting a tile straddling a division level in
+both portions only overestimates the number of runs. Apply
+Theorem~\ref{th:sample} with
+\[
+              r=2f+e\bigl((2v+1)^2(j+1)+1\bigr).
+\]
+\end{proof}
+
+\FloatBarrier
+\section{What has to cross an opening?}\label{sec:fit}
+
+We now seek the two stacks at the ends of each channel.
+The opening itself might be too short to fit even one tile.
+Both its endpoints can lie inside the side of a tile which ends
+at the cut. We first express such partial heights algebraically.
+
+For a cut at \(x\) define the pair of words
+\[
+ E_x(d)=
+ \bigl(A_{x\bmod b}^{\res{d a^{-1}}b},
+       B_{x\bmod a}^{\res{d b^{-1}}a}\bigr),\qquad d\in\Z .
+\]
+The rule is additive in \(d\), using multiplication of word
+pairs. If an interval of height \(d\) is filled by tiles
+ending at \(x\), its pair of reduced words is \(E_x(d)\).
+This also holds for tiles starting there. For other \(d\)
+the formula still makes sense. All pairs below use the two
+factors independently.
+
+For a word of type \(A\), let its \emph{charge} be the sum of
+the exponents modulo \(b\). The charge of type \(B\) uses \(a\).
+Let the \emph{weight} of a pair be \(a\) times the sum of the
+least positive exponents of its reduced \(A\)-word plus \(b\)
+times the corresponding sum for \(B\). This is the least
+physical height realizing the pair. Indeed one may stack its
+\(A\)-powers and then its \(B\)-powers. Every erasure from any
+other stack removes height \(p\).
+
+\subsection*{Equations on the graph}
+Assign an unknown pair \(W_e\) to each opening \(e=[u,v]\)
+at \(x\), read upwards. The charges are required to equal those
+of \(E_x(v-u)\). On a vertical channel side multiply the \(W_e\)'s
+and the \(E_x(d)\)'s of its wall intervals in order from bottom
+to top. The equation for that channel says that its two products
+are equal.
+
+\begin{lemma}\label{lem:trace}
+Every tiling gives a solution of these equations. At each opening
+either leave the entire span in the gaps and set \(W_e=E_x(v-u)\),
+or select an interval \([\ell,h]\subseteq[u,v]\), with
+\(\ell<h\), such that
+\begin{equation}\label{eq:middle}
+     \cost\bigl(E_x(u-\ell)\, W_e\, E_x(h-v)\bigr)\le h-\ell .
+\end{equation}
+The heights of all gaps between selected intervals on each
+channel side, including the two end gaps, are fillable.
+An opening without a selection introduces no gap endpoint.
+\end{lemma}
+\begin{proof}
+Use the tiles that cross the cut in their interior. If any
+cross through this opening, take the span from the bottom of
+the first to the top of the last. This gives \([\ell,h]\).
+Between successive crossing tiles the remaining tiles on either
+side all end or start at \(x\). They have the same pair of words
+on both sides since the height is the same. Hence the two
+stacks inside the span give a common reduced pair \(P_e\). Put
+\[
+                    W_e=E_x(\ell-u) P_e E_x(v-h).
+\]
+If nothing crosses, use the specified value without a span.
+Outside these spans, each interval up to the next span or
+boundary is filled by tiles of the cut phases. Its pieces freely
+combine by additivity of \(E_x\), even when some pieces are
+unfillable by themselves. The side products are thus the
+projected pairs of the two incident columns. Apply
+Lemma~\ref{lem:invariant}. Charges follow from heights, and
+reducing the actual span proves \eqref{eq:middle}.
+\end{proof}
+
+The same reasoning works starting with a partition into grids.
+Take as crossing objects the grids straddling the cut, even when
+a column boundary of the grid lies exactly there. Each such
+grid supplies a power in just one factor, with the left phase
+of the grid. A grid meeting but not straddling the cut has the
+cut phase. This choice makes \(\ell,h\) grid edge coordinates.
+
+\subsection*{Recovering the crossing blocks}
+For a reduced \(A\)-word delete the initial and terminal powers
+of phase \(x\bmod b\), if present. The remaining word is its
+\emph{core}. If the core is nonempty, denote the exponent
+removed at the beginning by \(\alpha\), taking zero if needed.
+Do the same for \(B\) with leading exponent \(\beta\). If
+both cores vanish, the charges force \(W_e=E_x(v-u)\).
+Otherwise call the opening active and let \(c_e\) be the
+weight of its two cores.
+
+\begin{lemma}[Position test]\label{lem:test}
+For given words satisfying the graph equations and charges,
+the following test is necessary under the conclusion of
+Lemma~\ref{lem:trace}. It suffices for constructing matching
+column stacks at all cuts.
+At each active opening choose a bottom level \(z_e\) satisfying
+\begin{align}
+ u\le z_e &\le v-c_e,\label{eq:fit}\\
+ z_e-u &\equiv a\alpha\pmod b
+       &&\text{if the \(A\)-core is nonempty},\nonumber\\
+ z_e-u &\equiv b\beta\pmod a
+       &&\text{if the \(B\)-core is nonempty}.\nonumber
+\end{align}
+The gaps left by \([z_e,z_e+c_e]\) on each incident side must
+all be fillable. These choices can be made in polynomial bit
+time, or infeasibility reported.
+\end{lemma}
+
+\begin{proof}
+In \eqref{eq:middle} the added powers have the cut phases.
+They can change just the two end powers of each projection,
+leaving the core untouched. Reduce the displayed pair.
+If both cores vanish, its weight is a fillable length and
+the unused height is a multiple of \(p\), by the charges.
+The whole span can then be returned to the gaps.
+
+Otherwise put the initial cut-phase powers below the cores
+and the terminal ones above. If a projection has no core,
+put its sole possible cut-phase power below. The remaining
+height is a nonnegative multiple of \(p\), which can also
+be put below. Returning these additions to the gaps gives
+the required \(z_e\). The two leading powers give precisely
+the congruences in \eqref{eq:fit}. Every return enlarges
+the gaps by a fillable height.
+
+Conversely stack the cores, \(A\)'s first, at the chosen level.
+Use this same stack on both sides. A tile whose phase differs
+from the cut phase passes through the cut, and the two copies
+of a cut-phase band abut there. Fill the gaps independently on
+each side by at most two runs with the cut phases. The congruences
+supply the required initial powers. The charges supply the
+terminal powers, as well as the whole projection if its core
+is empty. This recovers the specified products on both sides
+of each channel.
+
+For the algorithm process active openings at a cut in increasing
+order of height. Their admissible bottoms form arithmetic
+progressions before the gap tests. The step is \(a,b\) or \(p\)
+by coprimality. Start each side at its own lower endpoint.
+For the current opening choose the lowest allowed bottom making
+both gaps below it fillable. Test the final gap at the top
+of each side too. Fillability below is monotone along the
+progression since every step belongs to \(\M\), so binary
+search suffices. Lowering an earlier bottom by a whole number
+of steps preserves fillability above it for the same reason.
+Induction proves that the greedy rule succeeds whenever
+any simultaneous choice exists.
+\end{proof}
+
+\begin{example}[A bent opening]\label{ex:bent}
+Set \(a=2,b=3\) and fix a large multiple \(D\) of six.
+Take the four successive widths \(D+2,D+1,D+2,D+2\) in a
+board of height nine. In the second strip remove the heights
+from two to five, in the third those from three to six.
+The opening labels of Figure~\ref{fig:bent} solve the equations.
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=.81cm,y=.47cm,font=\footnotesize]
+ \fill[sea!9] (0,0) rectangle (16,9);
+ \fill[white] (4,2)--(8,2)--(8,3)--(12,3)--(12,6)--(8,6)--(8,5)--(4,5)--cycle;
+ \draw[frame] (0,0) rectangle (16,9);
+ \draw[frame] (4,2)--(8,2)--(8,3)--(12,3)--(12,6)--(8,6)--(8,5)--(4,5)--cycle;
+ \foreach \x/\u/\v/\n in {4/0/2/1,4/5/9/2,8/0/2/3,8/6/9/4,12/0/3/5,12/6/9/6}{
+   \draw[line width=1.4pt,sea] (\x,\u)--(\x,\v);
+   \node[stamp] at (\x,{(\u+\v)/2}) {\n};}
+ \foreach \t in {0,2,3,5,6,9} \node[left] at (0,\t) {\(\t\)};
+ \foreach \x/\s in {2/2,6/1,10/2,14/2}
+   \node[above] at (\x,9.25) {\(D+\s\)};
+ \node at (8,4) {hole};
+ \begin{scope}[shift={(0,-2.2)}]
+  \node[anchor=east] at (1,0) {\(e\)};
+  \node[anchor=east] at (1,-1.2) {\(W_e\)};
+  \foreach \x/\n/\v in {2/1/A_0,4.4/2/A_0^2,6.8/3/A_0,9.2/4/B_1,11.6/5/B_1,14/6/B_1}{
+   \node at (\x,0) {\n};
+   \node at (\x,-1.2) {\(\v\)};}
+  \draw[ink!65] (-.2,-.58)--(15.3,-.58);
+ \end{scope}
+\end{tikzpicture}
+\caption{The six numbered openings form one cycle through six
+channels. A single letter or power in the table abbreviates a
+pair with the other word empty. The widths are schematic.}
+\label{fig:bent}
+\end{figure}
+
+Only the first two openings have nonempty cores. Both are
+filled to their full height by \(A_0\)'s, crossing the cut
+\(D+2\). On the right side of the first channel the resulting
+stack is \(A_0 B_0 A_0^2\). Its \(A\)-projection cancels.
+The opposite stack \(B_0^3\) has the same reduced pair.
+At \(2D+3\) the lower and upper openings can use the cut
+phases. The neighboring side intervals include height-one
+wall pieces that cannot themselves be filled. Combining them
+with the adjacent gaps is essential.
+\end{example}
+
+\FloatBarrier
+\section{Solving the equations in a tree}\label{sec:solve}
+
+Read the left side of each channel upwards and the right side
+downwards. Reversing a word means taking its group inverse.
+The combined cyclic product must be the identity. Each opening
+occurs twice with opposite signs. Work separately with the two
+projections. In either one write \(m\) for the order of a
+factor and \(t\) for the tile height, so \((t,m)\) is \((a,b)\)
+or \((b,a)\). Write \(F\) for the number of wall intervals in
+the graph component under consideration. They supply at most
+\(F\) syllables.
+
+In a tree take a leaf. The equation there forces the single
+opening word. Substitute it in its neighbor, then remove the
+leaf and repeat. Geometrically this is just pasting two
+boundaries, omitting the shared interval. At the root we
+check the remaining constant equation. Each forced word uses
+at most \(F\) syllables. Its charge can be checked directly.
+Each test uses products and reductions of power lists and
+arithmetic on binary integers. Use Lemma~\ref{lem:test} for the
+two projections together.
+
+\subsection*{What remains with one cycle}
+Leave one cycle edge \(e_0\) as a variable \(g\) and take the
+other edges as a spanning tree. The same pasting gives the
+remaining words in the forms
+\begin{equation}\label{eq:forms}
+         C_e,\qquad C_e\,g^{\delta_e}D_e,
+       \qquad \delta_e\in\{1,-1\},
+       \qquad \len{C_e}+\len{D_e}\le F .
+\end{equation}
+Take \(D_e\) empty for a constant word. Indeed the two
+occurrences of \(g\) are separated by deleting a tree edge
+exactly for edges on the cycle. A hanging subtree uses just its
+own wall intervals. For \(e_0\) itself take both constants empty.
+The root relation has the form
+\begin{equation}\label{eq:conj}
+                 U g=g V,\qquad \len U+\len V\le F .
+\end{equation}
+To see this, rotate the pasted product to \(U g V^{-1}g^{-1}\).
+Each wall interval has been used just once. These forms follow
+also by first processing the hanging trees and then going around
+the cycle.
+
+Both \(U\) and \(V\) have charge zero. In fact on a wall interval
+the signed change in height times \(t^{-1}\bmod m\) gives its
+charge. Between opposite occurrences of the same opening the
+height returns to the same level. The charge required of \(g\)
+is fixed by the height of \(e_0\). We check it and all other
+opening charges on each candidate.
+
+The constant terms can be long, but the total amount of
+information in all of them is polynomial. We must still control
+\(g\) without iterating through \(m\) phases or exponents and
+without destroying the space for the crossing tiles.
+
+\subsection*{A finite alphabet}
+For the next argument we recall the coordinate collapse of
+\cite[Section~3]{Prescribed}. Include zero among the input levels
+on each axis. Every integral coordinate has a unique expression
+\begin{equation}\label{eq:coords}
+          z=i a+j b+q p,\qquad
+          0\le i<b,\quad 0\le j<a,\quad q\in\Z .
+\end{equation}
+Keep the \(i\)'s of the input levels and the \(j\)'s of those
+levels. Round each index down to its largest retained predecessor
+or itself, leaving \(q\) unchanged. The map fixes the input levels.
+An \(a\)-step increases \(i\) by one, with a carry to \(q\)
+when needed. Thus a nonnegative multiple of \(a\) becomes a
+nonnegative multiple of \(a\). The same holds for \(b\).
+Apply this first to the two horizontal endpoints of each grid.
+In a generic row of the mask the consecutive filled intervals
+of grids stay in order inside each component, with the outer
+endpoints fixed. Discard zero widths and repeat in the vertical
+direction using generic columns. This gives a grid tiling using
+no more grids, with all edge coordinates in the retained sets.
+
+\begin{lemma}\label{lem:alphabet}
+If a tiling exists we can take \(g\) in \eqref{eq:conj} with
+all phases and exponents, respectively, drawn from
+\[
+ \mathcal P_m=\{\res{x}m:x\text{ an input vertical line}\},
+ \quad
+ \mathcal D_m=\{\res{(y-y')t^{-1}}m:
+                       y,y'\text{ input horizontal lines}\},
+\]
+including the added level zero in both lists.
+\end{lemma}
+\begin{proof}
+Apply the collapse and the grid version of Lemma~\ref{lem:trace}.
+A horizontal grid coordinate agrees modulo \(m\) with an input
+level since its corresponding index was retained. The charge
+of any contiguous piece of the opening expression is its height
+times \(t^{-1}\bmod m\), including the partial pieces at its ends.
+All the division levels used in this expression agree modulo
+\(m\) with input levels. Every reduced syllable is obtained
+from a contiguous subexpression, allowing intervening subwords
+that reduced to the identity. Thus the charge of that piece is
+its exponent, in the indicated list.
+\end{proof}
+
+\section{Shortening the remaining variable}\label{sec:cycle}
+
+For a single projection write \(w(M)\) for the sum of the least
+positive exponents of a reduced word \(M\). Unlike syllable
+length, this can differ for \(M\) and its inverse.
+Reduction never increases the sum. Replacing a contiguous
+subword \(M\) by a single power of the same charge, or the
+empty word at charge zero, can only decrease or preserve
+both \(w(M)\) and \(w(M^{-1})\). Indeed the replacement in each
+direction has the least nonnegative sum in its residue class.
+We will use this replacement away from any cancellations
+with the surrounding words.
+
+\begin{lemma}\label{lem:candidates}
+For \eqref{eq:conj} a polynomial-size list of candidates \(g\)
+of length at most \(6F+6\) can be computed in polynomial bit
+time. If a tiling exists, choices from the two lists together
+give words satisfying the graph equations, charges and
+Lemma~\ref{lem:trace}, including its fillable gaps.
+\end{lemma}
+
+\begin{proof}
+Begin with the tiling of Lemma~\ref{lem:alphabet}.
+For a variable occurrence, the expression inside
+\eqref{eq:middle} in this projection has the form
+\begin{equation}\label{eq:protect}
+                  P\, C_e\,g^{\delta_e} D_e\, Q,
+\end{equation}
+where \(P,Q\) are each empty or one syllable of the cut phase.
+For an opening with no selected interval, use the formal
+values \(\ell=h=u\) in \eqref{eq:middle} only. Its expression
+must have weight zero, and this notation introduces no
+geometric cut. It is enough to retain \(g\)'s charge,
+satisfy the root equation, and avoid increasing the reduced
+weight of any expression \eqref{eq:protect}. Then the very
+same spans and gaps will work. We may treat the projections
+separately.
+
+\emph{A nontrivial root equation.}
+If just one of \(U,V\) is trivial there is no solution. Otherwise
+suppose both are nontrivial and write
+\[
+      U=R u R^{-1},\qquad V=T v T^{-1}
+\]
+with \(u,v\) cyclically reduced. To compute such a form,
+when the first and last syllables have the same phase move
+the first to the end and combine. This strictly reduces the
+length. We have \(\len R+\len T\le F\). The two cyclic words
+have charge zero, so neither can be a single syllable.
+Put \(h=R^{-1}gT\), so \(u h=h v\).
+
+Here is a direct description of the possible \(h\)'s.
+Use the tree with a vertex for each group element and for
+each left coset of each cyclic factor. Join an element to
+its incident cosets. Reduced normal form gives the unique
+simple path between element vertices, with two edges per
+syllable. A cycle would give a nonempty reduced word equal to
+the identity. The bi-infinite path through the powers of \(u\)
+is a line since \(u\) is cyclically reduced. Left multiplication
+by \(u\) translates it by \(2\len u\). Off the line a vertex
+has displacement larger by twice its distance to the line,
+as seen by taking the closest point on the line. Thus the line
+is the precise set of minimum displacement, and similarly for
+\(v\). Left multiplication by \(h\) takes the line of \(v\)
+to that of \(u\). Consequently \(\len u=\len v\) and \(h\)
+is a prefix of the repetitions of \(u\) or \(u^{-1}\).
+
+On substituting \(g=RhT^{-1}\) in \eqref{eq:protect}, the
+words to the left and right of \(h^{\pm1}\) have lengths at
+most \(2F+1\) each. If \(\len h>5F+6\), delete a whole period
+of \(\len u\) syllables in the middle, leaving at least
+\(2F+3\) syllables at either end. This gives the shorter prefix
+in the same direction, also a solution since multiplication
+on the left by \(u\) or \(u^{-1}\) preserves \(u h=h v\).
+The deleted word has charge zero. The end cancellations in
+\eqref{eq:protect} are untouched, and the remaining middle
+still follows the same reduced periodic pattern. The weight
+cannot increase in either direction. Repeat to the bound.
+It suffices to list both sets of prefixes up to length \(5F+6\)
+and test the equations, giving \(\len g\le 6F+6\).
+
+\emph{Two trivial root words.}
+Now every \(g\) of the right charge solves the root equation.
+For the purpose of finding cancellations, invert the bare
+expression \(C_eg^{-1}D_e\) when the sign is negative. We thus
+have expressions \(C g D\), with an additional syllable or
+none at each outside end still to be accounted for. We must
+allow the weight in the original direction in all cases.
+
+Take the longest prefix \(I\) of \(g\) that cancels completely
+against some \(C\), and the longest suffix \(J\) that cancels
+completely against some \(D\). Empty choices are permitted.
+They can be guessed from the prefixes of \(C^{-1}\) and the
+suffixes of \(D^{-1}\). If they overlap, shorten the suffix
+to remove the overlap. In that case \(g=IJ\) is already on
+the list. Otherwise write \(g=IMJ\). If \(M\) has at most
+two syllables, guess them from Lemma~\ref{lem:alphabet}.
+
+If \(M\) is longer, keep its first and last syllables and
+replace its strict interior by one power of phase zero with
+the same charge, omitting a zero power. This choice is
+determined by the required charge of \(g\) and the retained
+parts. It yields
+\[
+                \len g_{\rm new}\le 2F+3 .
+\]
+To verify the replacement, first reduce \(CI\) and \(JD\).
+At the left junction with \(M\) there can be at most a partial
+merge with the first syllable of \(M\), since a full cancellation
+would contradict maximality of \(I\). The additional outside
+syllable can affect at most this first syllable of \(M\).
+Indeed if it cancels everything up to and including that
+syllable it is used up. The same argument applies on the right.
+Thus in the original reduced expression the strict interior
+of \(M\) contributes its full weight after the two end
+reductions. Perform the same end reductions with the replacement
+in place, then finish reducing if necessary. The sum cannot
+increase, including for expressions read backwards.
+
+In this case both end syllables are again guessed from the
+finite alphabet. There are polynomially many possibilities for
+the two prefixes or suffixes and the two syllables. This proves
+the claim for both root cases.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:wide}]
+Treat connected components separately. Try the two lists of
+Lemma~\ref{lem:candidates} in pairs, testing the charges, graph
+equations and Lemma~\ref{lem:test}. A tree needs just the
+forced words of Section~\ref{sec:solve}. These tests are
+necessary by Lemmas~\ref{lem:trace} and~\ref{lem:candidates}.
+
+For a passing choice, at a channel vertex the total length
+of all incident tree-edge words off the cycle in either
+projection is at most \(2F\). Indeed root the hanging trees at
+the cycle, or a tree component at an arbitrary vertex.
+The child subtrees are disjoint and contribute at most \(F\)
+in all. A possible parent edge contributes at most \(F\)
+more. At most two cycle edges occur, each of length at most
+\(7F+6\le 7s\) in each projection by \eqref{eq:forms}.
+Thus each side uses at most
+\[
+                   2(2F+14s)+2(e+1)\le 36s
+\]
+physical runs in the construction of Lemma~\ref{lem:test}.
+The last term pays for the gaps. The width assumption gives
+distance at least \((4\cdot36s+2)p\) between the columns
+at the ends of each channel. Theorem~\ref{th:connect} joins
+them. The shared stacks agree at the cuts, so listing a tile
+in the strip in which its left edge lies counts it exactly
+once. The bound is \(O(s^2)\) grids per channel and
+\(O(s^3)\) in all.
+
+All lists used by the algorithm have polynomial length.
+Arithmetic on heights, exponents and phases uses \(O(L+\log s)\)
+bits, and the greedy searches use polynomially many such
+operations. A product of the candidate counts is needed
+only for the two projections within one component. Costs
+over different components add. This proves the bit bound.
+\end{proof}
+
+In particular, any two width choices above the threshold
+and congruent strip by strip modulo \(p\) have the same
+answer. Shortening the widths to this range and then extending
+the crossing grids restores a witness at the original scale.
+The word and position tests can still give useful rejections
+on narrow strips. Their sufficiency here uses the stated room
+for the column changes.
+
+\FloatBarrier
+\section{More than one hole}\label{sec:chain}
+
+Several cycles can be handled if in each projection at most
+one of the holes can change a full column's reduced word.
+The two projections need not single out the same hole.
+
+\begin{theorem}\label{th:separated}
+Let a rectangle of width \(W\) and height \(H\) contain
+\(n\ge1\) strictly internal rectangular holes with disjoint
+horizontal projections. Require every hole width and every
+horizontal gap, including the two end gaps, to be at least
+\(2080p\). For each \(m=a,b\) suppose at most one hole has
+both dimensions nonzero modulo \(m\). Tileability is decidable
+in polynomial bit time. A positive answer gives \(O(n+1)\)
+grids. No separation of horizontal levels is required.
+\end{theorem}
+\begin{proof}
+Number the holes from the left. Write \(x_i,w_i,h_i\) for
+the left coordinate, width and height of hole \(i\).
+Let \(Z_0,\ldots,Z_n\) be the reduced pairs on the successive
+full-height channels. The end pairs are \(E_0(H),E_W(H)\).
+Write \(P_i,Q_i\) for the pairs in the lower and upper channels
+along hole \(i\). Their full sides meet the adjacent channels.
+The graph equations give
+\begin{equation}\label{eq:chain}
+  Z_{i-1}=P_i E_{x_i}(h_i) Q_i,\qquad
+  Z_i=P_i E_{x_i+w_i}(h_i) Q_i.
+\end{equation}
+In projection \(m\) the middle factors coincide whenever
+\(m\mid w_i\) or \(m\mid h_i\). Thus there is at most one
+index of possible change. If there is none, require equality
+of the end words in that projection. Otherwise the words are
+forced by the left end before that index and by the right
+end after it. Reject also if \(H\) is unfillable.
+
+By the Chinese remainder theorem choose \(r_j\bmod p\)
+so \(Z_j=E_{r_j}(H)\), taking the phase \(0\) or \(W\)
+in each projection according to this rule. Test hole \(i\)
+on its own between two auxiliary vertical walls. Place the
+left wall at \(r_{i-1}\bmod p\) and the right at \(r_i\bmod p\),
+both at distances from the hole in \([2080p,2081p)\).
+Keep the original heights and the hole fixed.
+The auxiliary problem has \(s=1+4+4+4=13\), so
+Theorem~\ref{th:wide} applies.
+
+To justify necessity, the traces and spans at the two cuts
+of an original tiling solve the auxiliary equations by
+\eqref{eq:chain}. Lemma~\ref{lem:candidates} also gives a
+short \emph{existential} choice starting with these traces,
+even if they do not use the auxiliary alphabet. In its proof
+the finite alphabet is used only to list the two retained
+end letters in the case of trivial root words. The shortening
+itself works with any phases and exponents. Equivalently, use
+the finite alphabet of the original collapsed mask. The
+position test and the channel construction therefore give a
+tiling of the auxiliary region, so its decision test must pass.
+
+Conversely keep the two opening stacks at each cut returned
+by the auxiliary construction, together with the lower and
+upper channel fillings. Consecutive stacks facing one another
+across a full-height channel have the same reduced pair \(Z_j\).
+Use a two-run or shorter stack of the given wall phases at
+each outer wall. Theorem~\ref{th:connect} joins the stacks,
+since each uses at most \(36\cdot13\) runs and
+\((4\cdot36\cdot13+2)p<2080p\).
+As before, assign starts to the strip containing them.
+There are only a bounded number of grids per hole and per
+joining channel. The tests are independent once the pairs
+\(Z_j\) have been fixed.
+\end{proof}
+
+\begin{example}\label{ex:chain}
+For \(a=2,b=3\), set \(H=7\) and let \(D\ge2080p\) be
+a multiple of six. Use three full gaps of width \(D\)
+and two holes, both of height one, with widths \(D+3,D+2\)
+and bottom levels two and three, respectively. Only the
+first hole can change the projection modulo two. Only the
+second can change the projection modulo three.
+The full channels have possible phases \(0,3,5\) modulo six.
+In this example each full channel can be cut into bands
+of heights \(2,2,3\). At the first hole use horizontal tiles
+in heights two and four. At the second use vertical tiles
+in the two heights three.
+\end{example}
+
+The linear grid bound is sharp in order. Use \(n\) holes of
+size \(D\times D\), all with bottom level \(D\), in a rectangle
+of height \(3D\) with all full gaps of width \(D\).
+Each elementary rectangle is a grid. A horizontal line
+through the holes meets \(n+1\) filled intervals, requiring
+at least that many grids.
+
+\FloatBarrier
+\section{A kernel in the number of boundary lines}\label{sec:kernel}
+
+Here we allow arbitrary widths and arbitrarily many holes.
+We will preserve the order of all retained grid levels, even
+though the initial coordinate collapse itself needs only the
+order along filled intervals. The distinction matters when
+positions of holes are prescribed.
+
+\subsection*{Shortening the gaps}
+The grid theorem of \cite[Sections~1 and~10]{Prescribed}
+ensures that a tileable mask on \(k\) lines has a tiling by at
+most
+\[
+ F(k)=10^{40}(k+1)^{40}
+                \bigl(2\cdot10^{17}(k+1)^{10}\bigr)^{8k}
+\]
+grids. We use this result for existence only.
+As in \cite[Section~9]{Prescribed}, a gap between consecutive
+lines of length greater than \((2F(k)+1)p\) may be reduced by
+\(p\). Indeed a minimum grid tiling has at most \(2F(k)\)
+parallel grid edges at distinct positions. There is room
+strictly inside the gap to take a strip of width \(p\) meeting
+no such edges. Shorten all crossing grids and translate the
+later ones. Conversely extend across a generic cut as in
+Theorem~\ref{th:sample}. Both operations preserve or reduce
+the number of grids, proving equality of the two minima,
+including infinity for impossible masks. Apply repeated
+reductions in one arithmetic step per gap, retaining lengths
+at most \((2F(k)+1)p\). Translate the first level on each axis
+to zero.
+
+\subsection*{Changing the sides}
+In \eqref{eq:coords} let \(I,J\) collect the retained indices
+from the two axes together. Each has at most \(k\) elements
+and contains zero. We seek new values of the two indices
+and a new period, preserving all comparisons of
+\[
+                 i/b+j/a+q,\qquad i\in I,\quad j\in J,\quad q\in\Z.
+\]
+It suffices to compare the two levels \(q=0,1\) since the
+sum of the fractions is in \([0,2)\).
+
+\begin{lemma}\label{lem:order}
+In polynomial bit time one can choose a positive integer
+\(D\le 3^{2k+1}\) and integer indices \(u_i,v_j\in[0,D)\)
+with \(u_0=v_0=0\) so that every comparison above agrees
+with that of
+\begin{equation}\label{eq:changed}
+                     u_i/(D+1)+v_j/D+q .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Use variables \(U_i,V_j,P\), fixing \(U_0=V_0=0\).
+Order all triples with \(q=0,1\) by their original coordinates.
+They are distinct by coprimality. Require consecutive values
+of \(U_i+V_j+qP\) in this order to differ by at least one.
+This is a feasible system \(A z\ge\mathbf1\), since we may
+start with \(U_i=ia,\ V_j=jb,\ P=p\).
+It implies \(P\ge1\) and \(0\le U_i,V_j<P\) by comparison
+with the zero indices. Each row has at most five nonzero
+entries, all equal to \(1\) or \(-1\).
+
+We give an explicit way to reach a vertex.
+If the tight rows have rank less than the number \(d\le2k+1\)
+of variables, take a nonzero integer vector in their nullspace
+and choose its sign so \(P\) does not increase.
+Along this ray some new row must become tight, since the
+coordinates remain bounded. Move to the first such row.
+It increases the tight rank, so at most \(d\) steps suffice.
+
+For the bit cost, use a maximal nonsingular minor of the tight
+rows and one free column to construct the direction by minors,
+setting other free coordinates to zero. Its entries have
+absolute value at most \(3^d\) by the row norm bound.
+If the current point has common denominator \(Q\), the next
+one can use \(Q\) times the absolute dot product of the new
+row with the direction, at most \(5\cdot 3^d Q\).
+Coordinates are bounded by the original \(p\). Thus rational
+elimination and comparisons use only polynomially many bits.
+
+At the vertex multiply by the absolute determinant of \(d\)
+independent tight rows. Cramer's rule gives integers \(u_i,v_j,D\).
+Replacing one column by ones leaves each row norm at most
+\(\sqrt6\), so \(D\le3^d\). The comparisons of
+\((u_i+v_j)/D+q\) have gaps at least \(1/D\). Changing only
+the first denominator to \(D+1\) alters a difference by at
+most
+\[
+                      \frac{D-1}{D(D+1)}<\frac1D .
+\]
+This gives \eqref{eq:changed} with coprime denominators.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:kernel}]
+Use the shortened gaps and the two new tile sides \(D,D+1\).
+Replace the retained coordinate \eqref{eq:coords} by
+\[
+                u_i D+v_j(D+1)+qD(D+1).
+\]
+By Lemma~\ref{lem:order} all comparisons on the retained levels
+are preserved. Equal \(j\)'s characterize differences divisible
+by \(a\), now by \(D\). Equal \(i\)'s characterize divisibility
+by \(b\), now by \(D+1\). Apply the coordinate collapse first
+and then carry every grid edge to the new coordinate.
+The elementary cells between ordered endpoints correspond
+bijectively and grid divisibilities are correct. The new input
+indices are precisely the indicated images of \(I,J\).
+Conversely collapse on those indices and use the inverse
+correspondence. Thus the minimum grid count is preserved.
+
+The period index of every boundary level is at most
+\(k(2F(k)+1)\). All output coordinates are nonnegative
+and less than
+\[
+                 (k(2F(k)+1)+2)D(D+1).
+\]
+Each takes \(O(k\log(k+2))\) bits. The occupied cells of
+the ordered arrangement need \(O(k^2)\) more bits.
+Computing the period cutoff, indices, ordering and vertex
+uses polynomial bit time.
+\end{proof}
+
+\begin{example}[The price of preserving order]\label{ex:lower}
+A polynomial numerical bound on the two new sides would be
+too small for this order rule. Let \(a=4^{n+1},\ b=a+1\)
+and take \(i_j=4^j,\ l_j=2\cdot4^j\) for \(0\le j\le n\).
+Keep the coordinates \(a i_j,\ b l_j,\ a i_j+b l_j\)
+and zero. With \(u_j=i_j/b,\ v_j=l_j/a\), the input order
+includes
+\[
+                  u_j<v_j,\qquad u_j+v_j<u_{j+1}\quad(j<n).
+\]
+The same comparisons for any new pair of index fractions
+force more than doubling from one \(u\) to the next.
+The first is at least the reciprocal of its denominator
+and the last is less than one. Thus the common denominator
+of these first fractions exceeds \(2^n\).
+All the indicated coordinates can be actual boundaries of a
+tileable region. Use a separate height-\(p\) rectangle from
+zero to each positive coordinate, leaving height \(p\)
+between consecutive rectangles. Each width is fillable and
+there are \(O(n)\) lines. This lower bound concerns the order
+rule only.
+\end{example}
+
+\subsection*{An alternative allowing multiplicities}
+If a new target may specify the required number of coverings
+at each point, there is a shorter way to change the sides.
+This variant explains the role of ordering. For a rectangle
+\([l,r]\times[d,h]\) write its signed corner measure
+\[
+              (\delta_l-\delta_r)\otimes(\delta_d-\delta_h).
+\]
+Cumulative sums recover coverage on the open cells. The
+same observation underlies the signed images for a special
+vacancy pattern in \cite[Section~2]{Crossed}.
+
+\begin{proposition}\label{prop:linear}
+Put \(D=\max(\len I,\len J)\). In a problem asking for
+specified nonnegative integer coverage multiplicities one
+can use tile sides \(D,D+1\), preserving the minimum number
+of grids. A negative entry of the transformed demand is
+an immediate rejection.
+\end{proposition}
+\begin{proof}
+Use the same formula as in Theorem~\ref{th:kernel}, now with
+\(u_i,v_j\) just the ranks starting at zero in \(I,J\).
+Push the signed corners of the target to the new coordinates
+and recover demand by cumulative sums. The new coordinate
+map is injective on the retained set by coprimality.
+It can reverse unrelated levels, but every positive difference
+divisible by a tile side stays positive and divisible by the
+corresponding new side. Indeed for equal \(j\) the order
+depends only on \(q\) and then \(i\), and symmetrically for
+equal \(i\).
+
+The coordinate collapse also works for a grid sum with
+multiplicities. Apply it to the signed corners. Target levels
+are fixed, a collapsed grid contributes zero, and all others
+still give grids. Similarly integral flooring of a real
+covering preserves the corner identity. After collapse, push
+the identity forward by the rank map. Each grid still has
+positive sides, so the new demand must be nonnegative.
+Conversely collapse any covering of the new demand onto the
+image ranks and pull the identity back. The original
+coverage is recovered exactly. For a zero-one target
+this implies disjoint interiors. Neither direction needs
+more grids.
+\end{proof}
+
+The transformed demand is computed by sorting at most \(k\)
+levels on each axis and summing the corner contributions of
+the occupied cells. Multiplicities can exceed one. For example,
+take \(a=2,\ b=3\), with filled intervals \([0,3]\) and
+\([4,6]\) throughout a height of six. The retained sets are
+\(I=\{0,2\}\) and \(J=\{0,1\}\). Ranking gives intervals
+\([0,3]\) and \([2,6]\), so the strip from two to three requires
+two coverings. The ordered reduction avoids this overlap.
+
+\section{Checks and limits}\label{sec:checks}
+
+The accompanying Python implementation constructs the
+channel graph, eliminates its tree edges, tests the two
+projections together and returns rectangular grids.
+A separate checker sweeps the grid endpoints and reconstructs
+the filled vertical intervals. A second comparison uses a
+column search with a remaining tile width in each unit row.
+Inside a strip an exact repeat of the entire reachable set
+permits skipping the corresponding number of steps. This
+calculation is used only on small heights.
+
+On \(2\times3\) tiles the tests vary the widths of two
+rectangular and two bent holes through all residue choices
+modulo six. Additional tests use several tile shapes, mirrored
+tile labels and chains of strips of differing heights.
+In all, the column search and the word test agreed on
+\(4\,806\) mask trials, with \(1\,124\) positive results. The test
+also checked 400 independent channel reconstructions and
+examples with tile lengths exceeding \(2^{521}\).
+A further \(954\) trials with several holes gave \(150\)
+positive results, with agreement throughout. In \(450\)
+of these tests the two projections had different holes
+at which they could change, with \(14\) positive results.
+For the coordinate reduction an independent search over whole
+grids agreed on all \(512\) masks using the levels \(0,2,3,6\)
+on both axes. It found \(51\) positive cases and equal minima
+on the original and changed masks. These checks concern the
+implementation. The general distance, decision and kernel
+bounds rest on the proofs.
+
+Two obstacles remain. With more than one independent cycle
+in a component, the final relation can have several variables
+appearing twice. The argument that shortens one variable
+protects its two ends against constant words. Another variable
+of unknown length can no longer be treated as a constant of
+bounded length. On narrow strips the time required for
+column changes can itself be decisive. The general kernel
+leaves both difficulties possible. It gives no polynomial
+bound on the number of grids for arbitrary prescribed masks
+or on the certificate length for unrestricted pallet loading.
+
+Nazeeh Abdul-Hadi directed the investigation and specified the
+verification and release criteria. OpenAI Codex developed
+the arguments, prepared the manuscript, software and figures,
+and performed literature and computational checks.
+
+\begin{thebibliography}{99}
+
+\bibitem{AAAR}
+A.~Aamand, M.~Abrahamsen, T.~Ahle and P.~M.~R. Rasmussen,
+\emph{Tiling with squares and packing dominos in polynomial time},
+38th International Symposium on Computational Geometry,
+LIPIcs \textbf{224} (2022), 1:1--1:17.
+\href{https://doi.org/10.4230/LIPIcs.SoCG.2022.1}{doi:10.4230/LIPIcs.SoCG.2022.1}.
+
+\bibitem{Phase}
+N.~Abdul-Hadi, \emph{Period reduction by full-column phases},
+research note (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/b4fad99aa7b8b65f0a792155a014bc701c32b9da/problems/14-pallet-loading/phase-peeling.md}{revision \texttt{b4fad99}}.
+
+\bibitem{Prescribed}
+N.~Abdul-Hadi, \emph{Short grid descriptions for tilings with
+prescribed holes}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/b4fad99aa7b8b65f0a792155a014bc701c32b9da/problems/14-pallet-loading/prescribed-holes.tex}{revision \texttt{b4fad99}}.
+
+\bibitem{Waste}
+N.~Abdul-Hadi, \emph{A logarithmic kernel for pallet loading by
+allowed waste}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/b4fad99aa7b8b65f0a792155a014bc701c32b9da/problems/14-pallet-loading/waste-kernel.tex}{revision \texttt{b4fad99}}.
+
+\bibitem{Crossed}
+N.~Abdul-Hadi, \emph{Four signed projections and a sharp width
+for pallet loading}, companion preprint (2026).
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J. O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem~55, Pallet loading,
+\url{https://topp.openproblem.net/p55}.
+
+\bibitem{Remila}
+E.~R\'emila, \emph{Tiling a polygon with two kinds of rectangles},
+Discrete Comput. Geom. \textbf{34} (2005), 313--330.
+\href{https://doi.org/10.1007/s00454-005-1173-3}{doi:10.1007/s00454-005-1173-3}.
+
+\end{thebibliography}
+\end{document}

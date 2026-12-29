@@ -24,7 +24,7 @@ cmp nonagon.tex "$out/nonagon.tex"
 )
 ~~~
 
-For this release, each source and each extracted archive was built separately using pdfLaTeX in TeX Live 2026. Both builds gave identical PDF bytes on that installation. The final logs had no warnings, missing characters or overfull or underfull boxes. Font embedding was checked and each page was inspected after rendering. Other installations can change PDF bytes. The [SHA-256 list](illustrated.sha256) covers the 23 PDFs, sources, archives, their companion directories, the guide figures and the new Lean sources and replay programs. From this directory run `shasum -a 256 -c illustrated.sha256`.
+For this release, each source and each extracted archive was built separately using pdfLaTeX in TeX Live 2026. Both builds gave identical PDF bytes on that installation. The final logs had no warnings, missing characters or overfull or underfull boxes. Font embedding was checked and each page was inspected after rendering. Other installations can change PDF bytes. The [SHA-256 list](illustrated.sha256) covers the 39 PDFs, sources, archives, their companion directories, the guide figures and the new Lean sources and replay programs. From this directory run `shasum -a 256 -c illustrated.sha256`.
 
 | Paper | Pages | Figures | Reproduction instructions |
 | --- | ---: | ---: | --- |
@@ -51,7 +51,23 @@ For this release, each source and each extracted archive was built separately us
 | [even-strips](even-strips.pdf) | 30 | 6 | [even-strips](even-strips/) |
 | [two-round-caps](two-round-caps.pdf) | 23 | 5 | [two-round-caps](two-round-caps/) |
 | [perimeter](perimeter.pdf) | 10 | 2 | [deep-chambers](deep-chambers/) |
-| **Total** | **476** | **119** | |
+| [exterior-paths](exterior-paths.pdf) | 21 | 7 | [exterior-paths](exterior-paths/) |
+| [paired-fans](paired-fans.pdf) | 12 | 3 | [paired-fans](paired-fans/) |
+| [paired-ears](paired-ears.pdf) | 16 | 5 | [paired-ears](paired-ears/) |
+| [local-mergers](local-mergers.pdf) | 12 | 3 | [local-mergers](local-mergers/) |
+| [annular-stars](annular-stars.pdf) | 27 | 10 | [annular-stars](annular-stars/) |
+| [face-choices](face-choices.pdf) | 16 | 4 | [face-choices](face-choices/) |
+| [contour-leaves](contour-leaves.pdf) | 21 | 5 | [leaf-switches](leaf-switches/) |
+| [bipolar-cuts](bipolar-cuts.pdf) | 28 | 5 | [bipolar](bipolar/) |
+| [angular-turns](angular-turns.pdf) | 17 | 5 | [angular-turns](angular-turns/) |
+| [three-links](three-links.pdf) | 23 | 8 | [three-links](three-links/) |
+| [retained-cones](retained-cones.pdf) | 15 | 4 | [retained-cones](retained-cones/) |
+| [one-omission](one-omission.pdf) | 26 | 6 | [one-omission](one-omission/) |
+| [exterior-loss](exterior-loss.pdf) | 11 | 3 | [exterior](exterior/) |
+| [paired-sections](paired-sections.pdf) | 17 | 5 | [paired-sections](paired-sections/) |
+| [prefix-loss](prefix-loss.pdf) | 7 | 2 | [prefix-loss](prefix-loss/) |
+| [placing-trails](placing-trails.pdf) | 8 | 2 | [placing-trails](placing-trails/) |
+| **Total** | **753** | **196** | |
 
 ## Which computations enter a proof?
 
@@ -76,6 +92,17 @@ For this release, each source and each extracted archive was built separately us
 * **Equators.** The certificate tests the local link criterion, the six-site witness and the sign assignments through seven sites. For the distance bounds, two finite exclusions on one fourteen-site block allow changes across its interfaces. The lifting and joining arguments give arbitrarily many blocks. The additional replay checks two boundary cycles in a construction on 1,601 sites.
 
 The [formal checks](lean/README.md) include a theorem on real coordinates constructing the mesh from a marked cycle, the affected regions and the order of all output cells. The finite Lean checks establish availability of a selection given geometric constraints. All three generated data files were regenerated from the published inputs and compared byte for byte.
+
+## What the exterior path calculations establish
+
+* **Boundary classification.** The [enumerator](exterior-paths/) tries 11,797 lists on 301 boundaries. It checks 2,472,825 partial matchings of actual triangular facets, including 461,603 on polytopes with polygonal facets. The proof that the accepted lists work in every realization uses their boundary triangles and oriented cancellation. The two exceptions are settled separately by geometric arguments. The [picture](figures/contacts.png) is one particular filling, so it cannot replace those arguments.
+* **General position.** A separate calculation begins with signs of determinants. At order eight, 4,788 formal sign types leave 4,743 realized types after the infeasibility certificates and coordinate witnesses. The 665,027,430 realized type and matching pairs count all orders from four through eight. The proof for exact coplanarities does not require treating the configurations as generic.
+* **Contact bounds.** [Two Lean proofs](exterior-paths/lean/) for the marked eight-site example establish the same strict shortfall in contacts. The ten Lean source and test files were checked at trust level zero. An independent search found 128 fillings under the stated constraints. The numerical search is unnecessary for either capacity bound. The fourteen-site check gives orders with each exterior cell in turn as the sole loss.
+* **Joining passages.** [Two cones](paired-fans/), [adjacent ears](paired-ears/) and [local mergers](local-mergers/) have separate geometric hypotheses. The merger tests include an exhaustive search allowing inverse flips. The strict five-flip upper bound does not extend to a planar rim. The [annular](annular-stars/) and [face choice](face-choices/) computations test their respective boundary prescriptions. The proof for an arbitrary number of patches uses the associated gluing argument.
+* **Surface and projection tests.** The [leaf example](leaf-switches/) has seven fillings of the specified support. The obstruction fixes both contacts. [Bipolar cuts](bipolar/) optimizes with a prescribed orientation and retained sides. [Angular order](angular-turns/) fixes the incident end triangles. For [three exceptional links](three-links/) the incidence and winding arguments prove the graph statements. The finite checks test the criteria, conversion to a solid and the limitation of endpoint rotations.
+* **Cost of preserving earlier cells.** The examples for [retained cones](retained-cones/), [one omission](one-omission/), [loss outside an edge](exterior/), [prescribed sections](paired-sections/) and [prefixes](prefix-loss/) use different sets of protected cells. Their lower bounds quantify over the alternatives specified in each paper. [Placing trails](placing-trails/) allows a second visit to a cell.
+
+The [angular development](lean/angular/) builds 75 project files with Lean 4.19.0 at trust level zero using the pinned Mathlib environment. The 25 angular modules and their consumer yield 537 reports covering 533 distinct declarations. The reports use only standard Lean axioms. The 444 specializations are conditional statements about finite tables. The spatial results also require the labeled surface and branch hypotheses. The formal proofs do not construct all the required cycles.
 
 ## Review and limits
 

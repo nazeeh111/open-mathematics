@@ -1,0 +1,1298 @@
+\documentclass{amsart}
+\usepackage{amsmath,amssymb,booktabs,microtype,tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[pdfusetitle,hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\DeclareMathOperator{\conv}{conv}
+\definecolor{sea}{RGB}{12,72,92}
+\definecolor{clay}{RGB}{133,52,27}
+\tikzset{picture/.style={font=\small,line cap=round,line join=round},
+  way/.style={line width=1.25pt,color=sea},
+  inactive/.style={dashed,color=clay,thick},
+  smallsite/.style={circle,inner sep=1.3pt,fill=black},
+  site/.style={circle,inner sep=1.1pt,minimum size=14pt,
+       fill=white,draw=black,font=\footnotesize}}
+\raggedbottom
+\title[Adjacent contacts in tetrahedralizations]{Canceling adjacent contacts in
+tetrahedralizations of convex three-polytopes}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 52B45, 05C45. Secondary 52B10, 05C70}
+\keywords{Tetrahedralization, Hamiltonian path, dual graph, bistellar flip,
+prescribed contacts, cycle cover}
+\date{December 29, 2026}
+\begin{document}
+
+\begin{abstract}
+An exterior path can meet a vertex cap at two faces of the same
+tetrahedron. Keeping both contacts then closes a component.
+We give a local replacement that cancels the pair and visits all its
+cells through the other two faces. It applies to an exterior path
+created by two consecutive cap cells and persists under arbitrarily
+many extensions through vertices of degree three with triangular
+incident facets. A second operation opens a forced cycle through
+several ears by a single flip. For a prescribed set of these
+operations we determine the minimum number of closed components
+in the cap construction. The bound on the
+number of remaining paths is unchanged by the cancellations.
+We give a simultaneous insertion theorem, a rational example with a
+quadrilateral facet and a rigid six-vertex edge star in general
+position where the passage fails. All constructions use the given
+vertices.
+\end{abstract}
+\maketitle
+
+\section{The two faces of an ear}
+
+A \emph{mesh} of a convex three-polytope is a subdivision into
+tetrahedra of positive volume on its vertices. The tetrahedra, called
+\emph{cells}, meet in the convex hull of their common vertices,
+possibly empty. In the dual graph the nodes are cells and the links
+correspond to shared triangles. A \emph{traversal} visits every cell
+once, crossing a shared triangle at each step. Problem~29 of the
+Open Problems Project~\cite{topp} asks if every convex three-polytope
+has a mesh with a traversal. We say the vertices are in
+\emph{general position} if no four are coplanar.
+
+Suppose we have already traversed the exterior of a smaller hull
+in several disjoint paths. Record the two triangular end faces of
+each path, called its \emph{contacts}. A subsequent step must respect
+both the positions of the contacts and their pairing. In particular,
+if two contacts of one path occur at the same new cell, joining them
+there closes a cycle. This can happen even when the step has no
+other contacts at all.
+
+Write a string of points for their convex hull. The simplest
+instance has exterior cells $xyaw,xybw$ with contacts $xya,xyb$.
+The cell $xyab$ receives both. If the three cells go all the way
+around $xy$, the inverse of a $2$-to-$3$ flip replaces them by
+$xabw,yabw$. Now one can cross the region from $xab$ to $yab$
+(Figure~\ref{fig:first}). The contacts $xya,xyb$ have disappeared,
+and all the cells of the replacement have been visited. We call
+this operation \emph{canceling the pair}.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[picture,x=24pt,y=23pt]
+\begin{scope}
+  \draw[way] (0,0)--(2,0)--(1,1.57)--cycle;
+  \draw[inactive] (1,1.57)--(0,2.55) (1,1.57)--(2,2.55);
+  \node[site] at (0,0) {$X$};
+  \node[site] at (2,0) {$Y$};
+  \node[site] at (1,1.57) {$T$};
+  \node[left] at (.32,.94) {$xya$};
+  \node[right] at (1.68,.94) {$xyb$};
+  \node[above] at (0,2.55) {$xab$};
+  \node[above] at (2,2.55) {$yab$};
+  \node[below] at (1,-.38) {A forced cycle};
+\end{scope}
+\draw[-{Stealth[length=5pt]}] (3.65,1.15)--(5.15,1.15)
+  node[above,midway] {$3\to2$};
+\begin{scope}[shift={(6.8,0)}]
+  \draw[way] (0,2.55)--(0,.85)--(2,.85)--(2,2.55);
+  \node[site] at (0,.85) {$U$};
+  \node[site] at (2,.85) {$V$};
+  \node[above] at (0,2.55) {$xab$};
+  \node[above] at (2,2.55) {$yab$};
+  \node[below] at (1,-.38) {A passage};
+\end{scope}
+\end{tikzpicture}
+\caption{The dual before and after canceling one pair. The old
+cells are $X=xyaw$, $Y=xybw$ and $T=xyab$. The new cells are
+$U=xabw$ and $V=yabw$. Heavy lines give the visits.}
+\label{fig:first}
+\end{figure}
+
+\subsection{The result for a cap}
+A \emph{cap} is the cone from a point $x$ over a triangulated
+polygon with $d\ge4$ sides and no interior vertices. We mean the
+combinatorics of a polygon. Its triangles in space need not lie
+in one plane. We require the cones to have positive volume
+and meet face to face with the given incidence pattern. The polygon
+triangles are its \emph{bases}, the cones on polygon sides its
+\emph{lateral faces}, and the cones on internal diagonals its
+internal faces. An \emph{ear} of the polygon has two polygon sides.
+We also call the corresponding cell an ear.
+
+For example, remove a vertex $x$ from a polytope, leaving a
+three-dimensional hull. Suppose $x$ lies off the supporting planes
+of all its facets. The facets strictly visible from $x$, with any
+compatible triangulation, give this polygon. Indeed, projection
+from $x$ onto a strictly separating plane gives a convex disk of
+first points of intersection with the smaller hull. An interior
+vertex of the disk would disappear from the boundary on insertion,
+contrary to extremality. The boundary sides give exactly the
+new triangles at $x$. Polygonal facets in the smaller hull are
+allowed. We use only the cap description in the theorem.
+
+Let $M$ be the matching of distinct exterior contacts.
+Each path gives one edge, whether its ends are both on the
+cap, both on unchanged faces, or one on each. There are no
+pre-existing closed components. Let $k$ count contacts on the
+lateral faces and $h$ count pairs with both contacts there.
+Give each used lateral face bit one, the rest bit zero. In an
+ordinary step select some internal faces and some bases so that
+every cap cell has two selected faces, counting its marked lateral
+faces. Glue at the lateral contacts. This gives paths between faces
+of the new boundary and possibly closed components. Let $M'$ denote
+the new pairing, counting only the paths.
+
+To compute the forced closures, add to $M$ a link across every
+ear whose two lateral faces are marked. Write $C$ for the number
+of cycles in this multigraph on contacts. A doubled edge is a cycle.
+A \emph{certified pair} is a doubled edge for which the exterior
+path and the ear together can be remeshed with the same triangulated
+boundary and traversed between the other two faces of the ear.
+We supply an explicit geometric certificate in
+Theorem~\ref{thm:fan}. Only the ear and the cells of the indicated
+path may be replaced. The two other faces of the ear must be
+boundary triangles of their union.
+
+Specify $r$ certified pairs. The allowed steps are ordinary steps
+after canceling any subset of the specified pairs. For a canceled
+pair, delete its exterior path from the matching, give its two
+contacts bit zero and treat its ear as an ordinary cell. Its visit
+must then use the two other faces. Substitute the certified passage
+for this visit. These replacements have disjoint cell sets because
+the pairs are distinct.
+
+Color adjacent polygon triangles oppositely. The two
+\emph{checkerboard words} on the polygon sides are obtained by
+copying the colors of the incident triangles, with either choice
+of initial color. Let $\epsilon$ be one if setting all $r$ specified
+pairs to zero gives a checkerboard word, and zero otherwise.
+
+\begin{theorem}\label{thm:cap}
+If $r=0$ and $\epsilon=1$, no allowed step exists.
+In every other case the minimum number of closed components is
+\begin{equation}\label{eq:min}
+                         C-r+\epsilon .
+\end{equation}
+When $\epsilon=0$, cancel all $r$ pairs. When $\epsilon=1$,
+leave any one of them in place and cancel the others.
+For either prescription let $b$ count the edges of $M$ on the
+remaining forced cycles. The minimum in~\eqref{eq:min} can be
+attained with
+\begin{equation}\label{eq:bound}
+               3\bigl(|M'|-|M|\bigr)\le d-1-2k+h-b .
+\end{equation}
+Here $k,h$ refer to the matching \emph{before} cancellation.
+\end{theorem}
+
+The minimum concerns only the stated operations. In particular we do
+not optimize over arbitrary changes to the exterior. The formula
+allows a closed component to be retained when a checkerboard word
+would otherwise stop the step. It gives a cycle-free step exactly
+when every forced cycle is a specified doubled edge and
+$\epsilon=0$.
+
+\subsection{Previous work}
+Arkin, Held, Mitchell and Skiena~\cite{arkin} studied Hamiltonian
+triangulations for graphics. Escalona, Fabila-Monroy and
+Urrutia~\cite{esc} used Steiner points to join cycles and gave
+a restoration argument at a vertex of degree three. The papers
+\cite{covers,caps} give cycle covers on the original vertices
+and prescribed boundary transitions. The cap checkerboard
+criterion, the forced links for an ordinary cycle-free step
+and its path count with $b=0$ are from~\cite{caps}. We give
+their short proofs in the form needed here.
+
+Replacements at stars of interior edges appear in~\cite{star}.
+There the contacts are on the same side of the star, one at
+each of two sectors. Our contacts are on opposite sides of
+one sector. The insertion tests in~\cite{insert} treat fixed
+visits through a fan, and~\cite{join} considers joining cycles
+by changes in neighboring fans. Here we replace an entire
+exterior path together with the cell that would close it.
+The cancellation rule in Theorem~\ref{thm:cap} accounts for
+both the number of closures and the next boundary matching.
+Section~\ref{sec:alternate} extends this count to cycles passing
+through several ears. In its eight-vertex example one switch
+restores feasibility and gives a Hamiltonian cycle.
+
+\section{Counting components}\label{sec:count}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cap}]
+Fix a subset of $s$ pairs to cancel and let $M_0$ denote the
+remaining matching. For the ordinary calculation the three counts
+are
+\[
+                |M_0|=|M|-s,\qquad k_0=k-2s,\qquad h_0=h-s .
+\]
+We first decide whether the cell degrees can be met. Give a diagonal
+bit one when the corresponding internal face is selected. Each
+triangle must have both bits among its three sides. Its base is
+then selected precisely when it has one side of bit one.
+
+Root the tree of triangles at any node. A subtree with a side
+to its parent always permits at least one bit on this side. If
+both child slots force the same bit, the parent side must take
+the other bit. Otherwise either bit works. Here an outer side
+is a slot with its prescribed bit. Failure at the root therefore
+means that all three slots force the same bit. Reading the forcing
+rules down the tree gives exactly the two checkerboard words.
+
+Assume the word is feasible. The links at the uncanceled ears
+are forced because their two marked lateral faces already supply
+both incidences. The canceled pairs previously formed isolated
+doubled edges, so $C-s$ forced cycles remain. Choose a feasible
+assignment with the fewest selected diagonals. A closed component
+using a diagonal could be opened there by deselecting the diagonal
+and selecting the two incident bases. Both bases were unused,
+since the cells lay on a closed component. Thus no such cycle
+remains. A closed component using no diagonal must be one of
+the forced cycles. Substituting the certified passages changes
+no components.
+
+This proves the minimum $C-s$ for the chosen subset whenever
+it is feasible. If canceling all $r$ pairs gives a checkerboard
+word and $r>0$, putting back one pair changes exactly two of
+the $d\ge4$ bits. The new word differs from the checkerboard
+word and its complement. It is feasible. This proves
+\eqref{eq:min} and the asserted choice of pairs.
+
+For that choice, among assignments attaining the minimum take
+one with the \emph{most} selected diagonals. On the cap cells
+alone they give a forest of $c$ paths, allowing single cells.
+There are $c-1$ unselected diagonals and $2c-k_0$ selected
+bases. The ends of the paths after gluing are precisely those
+bases and the $2|M_0|-k_0$ unchanged contacts. In particular
+\begin{equation}\label{eq:delta}
+                   |M'|=|M_0|+c-k_0 .
+\end{equation}
+
+Call a triangle saturated if two of its sides are selected.
+There are $d-2-(2c-k_0)$ saturated triangles. Charge each
+unselected diagonal touching one of them to one such triangle.
+A saturated triangle has only one unselected side, so it
+receives at most one charge.
+
+Both triangles at any remaining unselected diagonal have
+selected bases. Those bases must end the same path. Otherwise
+replace the two base selections by the diagonal, joining two
+paths without creating a cycle, contrary to maximality.
+The path between the bases must use an edge of $M_0$ with both
+contacts on the cap. Indeed the unique route in the tree of
+triangles uses the unselected diagonal. Distinct diagonals in
+this argument give different paths, each with just its two
+base ends. None can use any of the $b$ exterior edges already on
+the forced cycles. Consequently
+\[
+               c-1\le d-2-2c+k_0+h_0-b .
+\]
+Together with~\eqref{eq:delta} this gives
+\[
+\begin{aligned}
+          3\bigl(|M'|-|M|\bigr)
+          &\le d-1-2k_0+h_0-b-3s\\
+          &=d-1-2k+h-b .
+\end{aligned}
+\]
+In the last equality the contribution of the two deleted
+contacts cancels that of the deleted pair in the two counts
+$h$ and $|M|$.
+\end{proof}
+
+\begin{example}\label{ex:word}
+Suppose the cap has two cells. If its only two marks form a
+certified pair, cancel it. The reduced word is $0000$.
+The diagonal and both bases must be selected, so one path
+replaces one path. Equality holds in~\eqref{eq:bound}.
+If instead the two lateral faces at the other ear are also
+marked and lead to two separate unchanged contacts, cancellation
+would give a checkerboard word. Leaving the pair in place closes
+one component and is optimal under the rules of the theorem.
+\end{example}
+
+\subsection{Constructing the step}
+The choice of a largest set of diagonals in the proof can be
+replaced by a linear-time procedure. The result gives the full
+matching required for the next step.
+
+\begin{proposition}\label{prop:linear}
+Given the cap incidences, exterior matching and list of certified
+pairs, one can find the minimum in~\eqref{eq:min} and construct
+a step satisfying~\eqref{eq:bound} in $O(d+|M|)$ time, or report
+infeasibility. This counts operations on the contracted paths,
+with each contact and triangle indexed. Writing out any
+replacement passages costs their total length in addition.
+\end{proposition}
+
+\begin{proof}
+Count the forced cycles in a graph of maximum degree two.
+After choosing the cancellations, propagate the two possible
+bits up the triangle tree. At each node record one choice of
+child bits for each feasible parent bit. From a successful
+choice at the root read out an assignment in one downward
+pass. If the fully reduced word is infeasible, restore a single
+pair and repeat, unless there is no such pair.
+
+Find the closed components. In each one that uses a diagonal,
+remove one such diagonal and select the two bases as in the
+proof of Theorem~\ref{thm:cap}. The remaining cycles are the
+forced ones. Trace the open components and store their ends in
+a table, each end pointing to its mate.
+
+Now scan all unselected diagonals once. At a diagonal between two
+selected bases $A,B$ on different paths, let $A',B'$ be their
+current mates. Deselect the two bases, select the diagonal
+and pair $A'$ with $B'$. All these changes take constant time.
+No new base becomes active. If two bases already ended the
+same path when tested, then either they still do or one was
+deselected. Hence every diagonal left unselected at the end
+satisfies the condition used in the charging argument. The
+same bound follows without a global maximization.
+\end{proof}
+
+\begin{corollary}\label{cor:average}
+Let a simplicial core have $n\ge5$ vertices, all of degree at
+least four. Suppose each vertex gives a cap admitting a cycle-free
+step of Theorem~\ref{thm:cap}. If
+$|M|\le\lfloor(n-1)/2\rfloor$, some step gives
+$|M'|\le\lfloor(n-2)/2\rfloor$.
+\end{corollary}
+\begin{proof}
+Write $m=|M|$. Sum $d-1-2k+h$ over the vertices. The degree
+sum is $6n-12$, the sum of $k$ is $6m$, and the sum of $h$ is
+at most $2m$ because two distinct facets share at most two
+vertices. At some vertex, therefore,
+\[
+                  3\bigl(|M'|-m\bigr)\le 5-(12+10m)/n .
+\]
+The resulting real upper bound on $|M'|$ is increasing in $m$.
+At $m=\lfloor(n-1)/2\rfloor$ the right hand side of the display
+is negative for either parity. Integrality gives the claim.
+\end{proof}
+
+The hypothesis on the available steps is essential to this use
+of averaging. Even a single doubled edge without a replacement
+may prevent a cycle-free step.
+
+\section{A passage through one edge star}\label{sec:fan}
+
+We give a geometric test for the replacement required
+in Theorem~\ref{thm:cap}. All the points in the construction
+are vertices of the ambient convex polytope. They need not be
+in general position. Suppose a mesh contains the following
+complete star of the interior edge $xy$, with cells
+\begin{equation}\label{eq:star}
+ T_j=xy a_{j-1}a_j\quad(1\le j\le m),\qquad
+ X=xy a_0w,\quad Y=xy a_mw,\qquad m\ge1 .
+\end{equation}
+The labels $x,y,w,a_0,\ldots,a_m$ are distinct. In a normal
+section at an interior point of $xy$ the rays to
+$a_0,\ldots,a_m,w$ occur in that cyclic order.
+Consider the smaller convex hull
+\[
+                    H=\conv\{x,y,a_0,\ldots,a_m\}.
+\]
+In particular $w$ is excluded from this test.
+
+\begin{theorem}\label{thm:fan}
+Suppose that $xy$ and every $xa_j,ya_j$ are edges of $H$.
+For any $1\le i\le m$, the star in~\eqref{eq:star} has a filling
+on the same vertices, with its entire boundary triangulation
+unchanged, admitting a spanning dual path from
+$xa_{i-1}a_i$ to $ya_{i-1}a_i$. It has $2m$ cells.
+One may obtain it by $m-1$ strict $2$-to-$3$ flips followed
+by one $3$-to-$2$ flip.
+\end{theorem}
+
+If $T_i$ is an ear and the other $m+1$ cells are the exterior
+path around $xy$, its two contacts are $xya_{i-1},xya_i$.
+The theorem supplies exactly the required certificate. At
+$m=1$ the edge test holds automatically, since $H$ is then
+a tetrahedron.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[picture,x=19pt,y=19pt,font=\footnotesize]
+\begin{scope}
+  \coordinate (o) at (0,0);
+  \foreach \i/\an in {0/170,1/137,2/104,3/71,4/38,5/5}{
+     \coordinate (a\i) at (\an:2.15);
+     \node at (\an:2.68) {$a_{\i}$};
+  }
+  \coordinate (w) at (-89:1.57);
+  \fill[sea!14] (o)--(a2)--(a3)--cycle;
+  \draw (w)--(a0)--(a1)--(a2)--(a3)--(a4)--(a5)--cycle;
+  \foreach \i in {0,...,5} {
+     \draw (o)--(a\i);
+     \node[smallsite] at (a\i) {};
+  }
+  \draw (o)--(w);
+  \node[smallsite] at (w) {};
+  \node[below] at (w) {$w$};
+  \node[smallsite] at (o) {};
+  \node at (-.5,-.42) {$xy$};
+  \node at (0,1.23) {$T_3$};
+  \node at (0,-2.76) {Around the edge};
+\end{scope}
+\begin{scope}[shift={(6.54,0)}]
+  \foreach \i/\x/\y/\labelpos in {
+    0/-2.15/-.30/left,1/-1.85/1.65/left,
+    2/-.95/3/above,3/.95/3/above,
+    4/1.85/1.65/right,5/2.15/-.30/right}{
+     \coordinate (b\i) at (\x,\y);
+     \node[\labelpos] at (b\i) {$a_{\i}$};
+  }
+  \coordinate (q) at (0,-1.77);
+  \fill[sea!14] (b0)--(b5)--(q)--cycle;
+  \draw (q)--(b0)--(b1)--(b2)--(b3)--(b4)--(b5)--cycle;
+  \draw (b1)--(b3) (b1)--(b4) (b0)--(b4) (b0)--(b5);
+  \draw[way] (b2)--(b3);
+  \foreach \i in {0,...,5}\node[smallsite] at (b\i) {};
+  \node[smallsite] at (q) {};
+  \node[below] at (q) {$w$};
+  \node at (0,-2.76) {Order of the columns};
+  \foreach \i/\x/\y in {1/-.62/2.55,2/.32/2.10,3/-.72/1,4/.61/.35,5/.00/-.81}
+     \node at (\x,\y) {$\i$};
+\end{scope}
+\end{tikzpicture}
+
+\smallskip
+\begin{tikzpicture}[picture,x=28pt,y=22pt,font=\footnotesize]
+  \foreach \i in {1,...,4}\draw[black!45] (\i,0)--(\i,1);
+  \draw[way] (0,1)--(5,1)--(5,0)--(0,0);
+  \foreach \i in {1,...,5}{
+    \node[site] at (\i,1) {$x\i$};
+    \node[site] at (\i,0) {$y\i$};
+  }
+  \node[left] at (0,1) {$xa_2a_3$};
+  \node[left] at (0,0) {$ya_2a_3$};
+\end{tikzpicture}
+\caption{The star for $m=5$, with $T_3$ distinguished.
+The first drawing gives the order of rays. The second records
+triangles by their labels, independently of the spatial coordinates.
+Below, $xj$ and $yj$ are the two cones on triangle number $j$.
+The heavy path uses both layers.}
+\label{fig:fan}
+\end{figure}
+
+\begin{proof}
+First work with $T_1,\ldots,T_m$. In a vertex figure of $H$
+at $x$, the rays to $y,a_0,\ldots,a_m$ give the corners of a
+strictly convex polygon in this order, up to reversal.
+Indeed they are all the edge rays there. In that polygon the
+angular order from the corner for $y$ is the order about
+$xy$, since the lines in the section through this corner are
+cuts by planes through $xy$. A plane exposing $xy$ puts all rays to the $a_j$
+in an open half-plane of the normal diagram. Their unique
+cyclic gap greater than $\pi$ must be the one containing the
+ray to $w$, since all other gaps belong to single sectors.
+The order therefore runs from $a_0$ to $a_m$. The same argument
+applies at $y$.
+
+For three surviving consecutive labels $a,b,c$ in the chain,
+the segment $ac$ pierces the relative interior of $xyb$.
+In the figure at $x$, the projections of $ac$ and $yb$ are
+the diagonals of a convex quadrilateral. At the intersection
+of $ac$ with the plane $xyb$, the barycentric coefficients of
+$y,b$ are therefore strictly positive. To see the sign directly,
+project from $x$ to the section. A strict convex combination
+of the images of $y,b$ lifts to a positive linear combination
+of the vectors $y-x,b-x$. The crossing is unique and interior
+to $ac$. In the figure at $y$ the same reasoning gives a
+positive coefficient of $x$. All three coefficients are
+positive, as claimed. The argument persists on subsequences
+since the corners remain strictly convex.
+
+The corresponding flip is
+\begin{equation}\label{eq:clip}
+              xyab,\ xybc\quad\longrightarrow\quad
+              xabc,\ yabc,\ xyac .
+\end{equation}
+The piercing makes the union a convex triangular bipyramid.
+Both subdivisions fill it, as can also be seen by subdividing
+the pierced triangle from the crossing and coning to the two
+tips. A flip keeps the triangulated boundary of its region.
+Any intersection of a new cell with an exterior cell is a
+convex union of common boundary simplices, hence a face of
+both cells.
+
+If $m\ge2$, triangulate an abstract convex polygon on
+$a_0,\ldots,a_m$ so that the triangle dual is a path from the
+side $a_{i-1}a_i$ to the side $a_0a_m$. To do this, clip an
+endpoint of the current first side which is not on the last
+side. Take the new diagonal as the first side and repeat until
+one triangle remains. This gives the indicated path, allowing
+one triangle to be both ends. Perform~\eqref{eq:clip} in this
+order, also clipping the last remaining intermediate label
+when the chain has three labels. Each step gives the two cones
+on a triangle, called a \emph{column}. Thus there are $m-1$
+columns and the cell $xy a_0a_m$. When $m=1$ this cell is
+already present.
+
+Together with $X,Y$ the last cell forms a three-cell star.
+The three rays to $w,a_0,a_m$ surround the origin in a normal
+section, with each gap less than $\pi$. Hence the line $xy$
+meets the open triangle $wa_0a_m$. The intersection is on the
+open segment $xy$, since a hit at a pole or beyond it would
+contradict extremality of a pole. The inverse flip gives
+the last column, on $wa_0a_m$.
+
+Take the $x$ cells in column order, cross the last column and
+take the $y$ cells in reverse order. Successive columns share
+the edge between their underlying triangles, so consecutive
+cells on the same side share a triangle. The first and last
+cells own the two prescribed faces. See Figure~\ref{fig:fan}.
+\end{proof}
+
+\begin{corollary}\label{cor:propagate}
+An exterior path created as two consecutive cells $xy a_0w$,
+$xy a_mw$ of a previous cap, using just the two bases
+$xya_0,xya_m$ as contacts, has the following property.
+Propagate either end any number of times by deleting the
+third vertex $a$ of its current contact $xya$, when $a$ has
+degree three, its three incident facets are triangles and
+$xya$ is the only marked face there. Write $xyac$ for the
+removed tetrahedron, with new facet $xyc$. If the resulting pair is received
+at one ear, the pair is certified. Other deletions may intervene
+if they leave the path and its contacts unchanged.
+\end{corollary}
+\begin{proof}
+A propagation step adjoins $xyac$ to the path and replaces the contact
+by $xyc$. All deleted third vertices are distinct. At the
+receiving ear the displayed cells and the ear form the star
+of~\eqref{eq:star}. Indeed they close a cycle of sectors in a
+normal section, so no sector at the edge is missing.
+
+Starting from the ear tetrahedron, put back only the deleted
+third vertices in reverse order, omitting $w$. At each step
+the three neighbors $x,y,c$ are present. Their triangle is
+a facet and the new point stacks on it. More explicitly, in
+the hull at that deletion all other surviving vertices are
+strictly beyond the base plane as viewed from $a$, and in the
+trihedral cone at $a$ spanned by its three edge rays. These
+properties persist in the subset. The segment from $a$ to
+any such vertex crosses the base triangle. Thus the smaller
+hull grows by just the indicated tetrahedron. The three triangular
+facets at $a$ have supporting
+planes strict at every other vertex, also in the subset. In
+particular none of the sides of the base becomes a flat
+diagonal. All old edges persist, and the new vertex is joined
+by edges to $x$ and $y$. This proves the edge hypothesis on $H$.
+\end{proof}
+
+In a convex polytope the removal at a vertex of degree three
+cuts off just one tetrahedron
+when the remaining hull is three-dimensional. Indeed write
+coordinates in the three edge vectors at that vertex. Every
+other vertex has nonnegative coordinates, and the sum of the
+coordinates exceeds one except at the three neighbors, by
+extremality. If an incident facet is polygonal, a side of the base
+may become a flat diagonal on reinsertion. In that case the
+edge test in Theorem~\ref{thm:fan} should be made directly.
+
+\section{Opening a cycle through several ears}\label{sec:alternate}
+
+Two or more ears can belong to the same forced cycle. In this
+case we need only open it at \emph{one} of those ears.
+A single flip can suffice.
+
+\subsection{The local switch}
+Write the ear and its two marked lateral faces as
+\[
+              T=xyas,\qquad A=xya,\qquad B=xas .
+\]
+Here $x$ is the apex of the cap. Write $P=xys$ for its face
+toward the next cap cell, called the parent face, and $G=yas$
+for its base. The exterior cell at $A$ is $U=xyaw$. Its
+other selected face is $D$. Suppose that
+\begin{equation}\label{eq:switch}
+  ws\text{ pierces the relative interior of }xya,\qquad
+                 D\in\{xyw,yaw\}.
+\end{equation}
+The piercing must be interior to $ws$. We call this a
+\emph{switch at the ear}. The roles of the two lateral faces
+may first be interchanged, with the labels changed accordingly.
+
+\begin{lemma}\label{lem:switch}
+Under~\eqref{eq:switch}, the region of $T,U$ admits two
+disjoint visits covering its replacement. One joins $D$ to
+one of $P,G$, the other joins $B$ to the remaining face.
+The pairing is determined by which face $D$ is.
+\end{lemma}
+\begin{proof}
+The flip at $A$ gives the three pairwise adjacent cells
+\[
+                     xyws,\quad yaws,\quad xaws .
+\]
+The first owns $P$, the second $G$, the third $B$. The cell
+owning $D$ is one of the first two. Use it as a singleton,
+and use the link between the other two. Figure~\ref{fig:switch}
+shows the case $D=xyw$.
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[picture,x=24pt,y=21pt]
+\begin{scope}
+   \draw[way] (-.98,1.6)--(0,.85)--(2,.85)--(2.98,1.6);
+   \draw[inactive] (2,.85)--(1.32,-.12)
+                 (2,.85)--(2.68,-.12);
+   \node[site] at (0,.85) {$U$};
+   \node[site] at (2,.85) {$T$};
+   \node[above] at (1,.85) {$A$};
+   \node[above] at (-.98,1.6) {$D$};
+   \node[above] at (2.98,1.6) {$B$};
+   \node[below] at (1.32,-.12) {$P$};
+   \node[below] at (2.68,-.12) {$G$};
+\end{scope}
+\draw[-{Stealth[length=5pt]}] (3.65,.85)--(5.15,.85)
+   node[above,midway] {$2\to3$};
+\begin{scope}[shift={(6.7,0)}]
+  \draw[black!50] (0,.77)--(1.85,1.37) (0,.77)--(2,.27);
+  \draw[way] (-.78,1.6)--(0,.77)--(-.78,-.12)
+       (2.98,1.6)--(1.85,1.37)--(2,.27)--(3.05,-.12);
+  \node[site] at (0,.77) {$1$};
+  \node[site] at (2,.27) {$2$};
+  \node[site] at (1.85,1.37) {$3$};
+  \node[above] at (-.78,1.6) {$D$};
+  \node[above] at (2.98,1.6) {$B$};
+  \node[below] at (-.78,-.12) {$P$};
+  \node[below] at (3.05,-.12) {$G$};
+\end{scope}
+\end{tikzpicture}
+\caption{Switching one ear of a forced cycle. The remaining
+part of that cycle runs from $B$ back to $D$ outside the drawing.
+The heavy links on the right turn it into a path from $P$ to
+$G$. Numbers follow the order in Lemma~\ref{lem:switch}.}
+\label{fig:switch}
+\end{figure}
+
+\subsection{Counting with switches}
+Keep the $r$ specified doubled edges of Theorem~\ref{thm:cap}.
+On $q$ further forced cycles, each visiting at least two ears,
+specify one switch per cycle. The new rule permits any subset
+of these operations, with the visits of Lemma~\ref{lem:switch}
+required at each switch. In particular both $P$ and $G$ are
+used there. The other ears of the same cycle keep their forced
+links. Write $\eta=1$ if the word obtained by setting the two
+marks at each of the $r+q$ designated ears to zero is a
+checkerboard word, and $\eta=0$ otherwise.
+
+\begin{theorem}\label{thm:alternate}
+If $r+q>0$, a step always exists. The minimum number of
+closures in the enlarged rule is
+\[
+                             C-r-q+\eta .
+\]
+It is attained subject to~\eqref{eq:bound}, with $b$ counting
+the exterior edges on the forced cycles left in place.
+When $\eta=1$, omit any one designated operation. Otherwise
+perform all of them. The choices and the new pairing can
+again be found in linear time on the contracted data.
+\end{theorem}
+\begin{proof}
+First fix the operations to be performed. At a switch, regard
+the two replacement visits as belonging to the exterior. Remove
+the ear from the polygon and replace its two lateral sides by
+its parent side. This new side has bit one. In the old polygon
+this is equivalent for feasibility to putting zero on both
+lateral sides of the ear, since then the parent bit is forced
+to be one. This equivalence concerns the bits only.
+
+To update the pairing, truncate the exterior path at $A$
+by removing $U$. Continue from $D$ by the replacement visit
+to $P$ or $G$. If $U$ was a singleton, $D$ itself is the
+other old end. Continue the path at $B$ to the other of
+$P,G$. These are two distinct exterior paths since the cycle
+contains several ears. Both used to have both ends on the cap.
+One now ends at the new base $G$, and the other ends at $P$,
+a lateral face of the smaller cap. In particular
+\[
+               (d,k,h)\ \longmapsto\ (d-1,k-1,h-1),
+               \qquad |M|\ \longmapsto\ |M| .
+\]
+The expression $d-1-2k+h$ does not change.
+
+The old forced cycle has become a strand running from $P$
+through the unchanged forced links to the free end at $G$.
+In the graph of forced links it cannot be part of a cycle.
+Indeed its internal contacts already have degree two, and
+it can attach elsewhere only at $P$. Any new forced link
+caused by removing the ear uses $P$. If the smaller polygon
+is a triangle, a feasible word uses at most two lateral faces
+there and this same argument applies. Thus one forced cycle
+has been removed. These operations are disjoint for distinct
+cycles. Every uncanceled forced cycle retains its links, and
+every new forced link involves an end of one of the strands.
+No such link can contribute to a cycle.
+
+Each switched cycle uses at least two ears. Thus at most
+$\lfloor d/4\rfloor$ leaves are removed, and at least one
+triangle remains. Perform the designated cancellations of
+doubled edges as well. The feasibility test is exactly the
+checkerboard test on the original polygon with the two bits
+at every operated ear set to zero. If feasible, the proof of
+Theorem~\ref{thm:cap} applies on the remaining tree, with
+the chosen cancellations fixed. The mixed-bit rule, removal
+of cycles using diagonals and charging argument work also for
+one triangle. In that case a forced link simply joins its two
+marked sides, if there are two. For each switch the preservation
+of $d-1-2k+h$ gives the same path estimate on returning to
+the original counts.
+
+Each operation can remove only its own forced cycle. If all
+operations together are infeasible, omitting one changes
+exactly two of the original $d\ge4$ bits and restores feasibility.
+This proves the minimum and the bound. For the algorithm, trace
+the forced components, update the contact table once per
+specified operation and apply Proposition~\ref{prop:linear}
+to the remaining tree.
+\end{proof}
+
+When several switches are possible on one cycle, one may
+choose the ear before applying the theorem. If $d>4$ and
+two distinct ears are available on one cycle, the choice
+can avoid the checkerboard penalty. Changing that choice
+changes exactly four bits, fewer than the number of sides.
+
+\subsection{Finding a switch by visibility}
+
+\begin{proposition}\label{prop:visible}
+Let the cap at $x$ be obtained by deletion from a convex
+polytope $Q$. Suppose one forced cycle through several ears
+uses the exterior pair $xya,xyb$ joined by the two cells
+$xyaw,xybw$. Suppose $w$ sees precisely the two facets
+$xya,xyb$ of $Q$ and is strictly beneath all other facets.
+If $Q$ together with $w$ is in general position, then the
+cycle admits a switch.
+\end{proposition}
+\begin{proof}
+In the polygon of the cap, follow the triangles at $y$.
+The corresponding sectors about $xy$ have successive rays
+\[
+                   a=s_0,\ s_1,\ldots,\ s_j=b .
+\]
+The two end sectors are distinct ears since the edge of the
+matching is on a cycle through several ears. In particular
+$j\ge2$. Their rays are ordered in the wedge of $Q$ at $xy$,
+as seen by taking a normal section there.
+
+In the quotient by the line of $xy$, use the rays' vectors
+to $a,b$ as a basis, with origin on that line. The vector
+to $w$ has both coordinates negative since $w$ is beyond
+both facets. Its negative lies strictly in the wedge.
+No intermediate ray coincides with this negative vector's ray
+by general position. Thus either $s_1$ lies between $a$ and
+the negative ray, or $s_{j-1}$ lies between that ray and $b$,
+or both. See Figure~\ref{fig:angular}.
+
+In the first case the projected segment from $w$ to $s_1$
+enters the positive quadrant on the positive $a$ axis.
+Its spatial counterpart therefore enters $Q$ through $xya$.
+Indeed the two facet inequalities at the edge give precisely
+the quadrant, and all other inequalities are strict along the
+open segment. The hit is in the open triangle. At this ear
+the other marked lateral face is $xas_1$, and the exterior
+cell at $xya$ uses $xyw$. This gives~\eqref{eq:switch}.
+In the second case use $b$ and $s_{j-1}$ instead.
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[picture,x=27pt,y=27pt,font=\footnotesize]
+\begin{scope}
+  \coordinate (o) at (0,0);
+  \coordinate (w) at (-1.35,-1.17);
+  \coordinate (a) at (2.48,0);
+  \coordinate (b) at (0,2.2);
+  \coordinate (s) at (2.21,.68);
+  \coordinate (t) at (.66,1.96);
+  \coordinate (n) at (1.83,1.586);
+  \fill[sea!8] (o)--(a)--(s)--(t)--(b)--cycle;
+  \draw[black!45] (o)--(s) (o)--(t);
+  \draw (a)--(o)--(b);
+  \draw[inactive] (w)--(n);
+  \draw[way] (w)--(s);
+  \node[smallsite] at ($(w)!0.6324324!(s)$) {};
+  \node[below right] at ($(w)!0.6324324!(s)$) {$F$};
+  \foreach \i/\lab/\pos in {a/a/right,b/b/above,s/s_1/right,
+       t/s_{j-1}/above,w/w/below,o/xy/above left}{
+      \node[smallsite] at (\i) {};
+      \node[\pos] at (\i) {$\lab$};
+  }
+  \node[above right] at (n) {$-w$};
+\end{scope}
+\begin{scope}[shift={(5.85,.32)},x=23pt,y=23pt]
+  \coordinate (a) at (2,0);
+  \coordinate (y) at (-.24,2.12);
+  \coordinate (x) at (-.82,-.52);
+  \coordinate (f) at (.52,.53);
+  \coordinate (s) at (1.97,1.98935);
+  \coordinate (w) at (-1.03,-1.03);
+  \fill[sea!8] (x)--(y)--(a)--cycle;
+  \draw (x)--(y)--(a)--cycle;
+  \draw[way,dashed] (w)--(f);
+  \draw[way] (f)--(s);
+  \foreach \i/\lab/\pos in {a/a/right,x/x/above left,y/y/above,
+        s/s_1/above,w/w/below,f/F/above left}{
+     \node[smallsite] at (\i) {};
+     \node[\pos] at (\i) {$\lab$};
+  }
+\end{scope}
+\end{tikzpicture}
+\caption{Locating the flip. Left, projection along $xy$ puts
+$ws_1$ across the positive ray to $a$. Right, the strict
+inequalities at the other facets put the hit $F$ inside $xya$.
+Both diagrams are schematic.}
+\label{fig:angular}
+\end{figure}
+
+\begin{corollary}\label{cor:fresh}
+Suppose every exterior pair with both ends on the cap is
+joined by two cells as in Proposition~\ref{prop:visible}, with
+the stated visibility and general position. If a forced cycle
+exists, a step closing at most one component is possible. In the
+absence of forced cycles a noncheckerboard word suffices for a
+cycle-free step.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:fan} for $m=1$ handles every doubled edge.
+Proposition~\ref{prop:visible} handles the remaining cycles.
+Use Theorem~\ref{thm:alternate} if any switch is needed and
+Theorem~\ref{thm:cap} otherwise.
+\end{proof}
+
+\begin{example}\label{ex:eight}
+The original degrees are infeasible in this example.
+A switch opens the forced cycle and permits a single traversal.
+
+Put vertex $0$ at the origin. For $1\le i\le7$ put vertex $i$ at
+$(X_i,Y_i,1)/h_i$, using the following data.
+\[
+\begin{array}{c|rrrrrrr}
+ i &1&2&3&4&5&6&7\\ \hline
+ X_i&0&4&5&3&0&-1&12\\
+ Y_i&0&0&3&5&4&-2&13\\
+ h_i&10&4&2&2&2&26&55
+\end{array}
+\]
+Start with the hull of $1,\ldots,5$ and put in $0,6,7$
+in this order. The cap at $0$ has cells $0123,0134,0145$.
+The next two caps give exterior paths
+\[
+                  0126,\ 0156
+          \qquad\text{and}\qquad
+                  0237,\ 0347,\ 0457 .
+\]
+On lateral faces $012,023,034,045,015$ the word is $11011$.
+Both ends of the triangle tree force their diagonal off,
+leaving the middle triangle without a selected side. The
+two ear links and the two exterior paths also form a forced
+cycle.
+
+Switch at $0123$ with $0126$ across $012$. The new interval
+runs from $123$ to $134$ in the order
+\[
+ 1236,\ 0236,\ 0237,\ 0347,\ 0457,\ 0145,\ 0156,\ 0136,\ 0134.
+\]
+The two cells $1345,1235$ of the initial hull close this
+interval to a Hamiltonian cycle.
+\end{example}
+
+\section{Simultaneous insertions}\label{sec:insert}
+
+\begin{theorem}\label{thm:insert}
+Suppose a mesh of a convex three-polytope has a traversal or a
+Hamiltonian dual cycle. Choose distinct cells in this order, each
+with two boundary faces. At a chosen cell $xyab$ let those faces
+be $xya,xyb$, and suppose they are true triangular facets. Apply
+the following construction independently at the chosen cells.
+\begin{enumerate}
+\item Starting with $xya,xyb$, stack a vertex on either current
+triangle as often as desired. After each stacking replace that
+triangle in the list by the new one on $xy$.
+\item Add a vertex $w$ strictly beyond the two current triangles
+and strictly beneath every other facet.
+\end{enumerate}
+Here a stacking puts a vertex strictly beyond the one indicated
+facet and strictly beneath all others. Require that the insertions
+retain all earlier vertices. The resulting polytope has a mesh
+with the original type of order, keeping all unchosen cells and
+all transitions between the original cells. A transition at a
+chosen cell uses the same contact after replacement. If the cell
+received $\ell$ stackings, its new interval has $2\ell+2$ cells.
+\end{theorem}
+\begin{proof}
+At each step coning from the new vertex over the visible triangles
+fills precisely the added region. These operations can be carried
+out at any finite list of the indicated cells. Take a relative
+interior point of the triangle or common edge and move it slightly
+along a ray from an interior point. All strict inequalities at the
+other facets persist. Each old vertex has a linear functional
+uniquely maximizing there, with a strict gap at the chosen point.
+These gaps also persist for a sufficiently small move.
+
+At a chosen cell the two original triangles and all their successors
+have the same common edge. The stackings add sectors to the two
+ends of the chain starting with $xyab$. The last insertion
+adds two sectors completing its star. In the hull $H$ of
+Theorem~\ref{thm:fan} the stackings are still strict, since we
+can omit the other vertices as in Corollary~\ref{cor:propagate}.
+Thus the theorem applies with $m=1+\ell$. Its two end faces are
+the old remaining faces $xab,yab$. Every old transition there
+can be used, including a single transition at an endpoint of
+an open order.
+
+The chosen cells are distinct and their two marked facets are
+owned by them alone. Each operation changes only these facets
+or their successors on the outer boundary. The assembled regions
+have disjoint sets of cells. Their replacement keeps their
+boundaries, so the substitutions into the original order can
+all be made together.
+\end{proof}
+
+For example, take the bipyramid on a strictly convex $s$-gon
+with $s\ge3$. Choose the two poles so that their segment crosses
+the interior of the polygon. The $s$ cells joining the pole
+segment to the polygon sides give a cycle. Each has the required
+two facets. Thus the number of independent insertions in
+Theorem~\ref{thm:insert} and the lengths of their two chains
+are unbounded.
+
+\begin{example}\label{ex:poly}
+For an example with a polygonal facet use poles $0,1$ and a
+ring $2,3,4,5,6$ with the following coordinates.
+\[
+\begin{array}{c|rrrrrrr}
+  &0&1&2&3&4&5&6\\ \hline
+ X&0&0&4&3&0&-4&0\\
+ Y&0&0&0&3&4&0&-4\\
+ Z&-6&6&0&3&0&0&0
+\end{array}
+\]
+Take the five cells on $01$ and the consecutive ring edges.
+The quadrilateral facet $0234$ is divided along $03$.
+In the order $45,56,62$ choose the cells on these three
+ring edges. At each, stack first on the end starting at $0$,
+then on the end starting at $1$, taking respectively
+\[
+                         (0,0),\qquad(1,2),\qquad(3,1)
+\]
+stackings. Finish each cell's construction with the two-triangle
+insertion before proceeding to the next.
+
+For every insertion take the mean $z$ of the vertices of the
+chosen triangle or common edge. Use the point $(1+2^{-t})z$,
+with the ten successive exponents
+\[
+                       4,\ 4,\ 4,\ 5,\ 5,\ 4,\ 5,\ 6,\ 4,\ 6 .
+\]
+The support tests and the meshes can be checked by the program
+described in Section~\ref{sec:checks}. The resulting polytope has
+$17$ vertices and retains the quadrilateral. The initial mesh
+after all insertions has $18$ cells. The three new intervals
+of lengths $2,8,10$ and the two untouched cells give a
+Hamiltonian cycle on $22$ cells.
+\end{example}
+
+\section{The exact test for four sectors}\label{sec:lock}
+
+The preceding geometric hypothesis cannot simply be dropped.
+Write $K$ for a complete interior edge star with four cells
+on $xy$ and rim $a,b,c,d$ in cyclic order. All vertices are
+extreme in the ambient convex polytope. Fix the triangulation
+of the entire boundary of $K$. Call a diagonal $ac$ or $bd$
+\emph{interior} when its open segment lies in the interior
+of $K$.
+
+\begin{theorem}\label{thm:four}
+If there is an interior diagonal, one filling of $K$ supplies
+a spanning passage from $xij$ to $yij$ for every rim side $ij$.
+Otherwise the original four cells are its only filling on
+the given vertices and none of the four passages is possible.
+The assertion includes coplanarities.
+\end{theorem}
+\begin{proof}
+Suppose $ac$ is interior. If the two rays to $a,c$ in a normal
+diagram are opposite, the segment $ac$ crosses the open
+segment $xy$, by extremality as in Theorem~\ref{thm:fan}.
+The points form a convex quadrilateral in their plane, with
+$b,d$ on opposite sides. On either side the two sectors make
+a pyramid over this quadrilateral. Change the base diagonal
+in both pyramids.
+
+Otherwise the shorter angular interval from $a$ to $c$ contains
+one intervening ray, say that of $b$. The segment $ac$ meets
+the half-plane of that ray bounded by the line $xy$. The
+intersection point must lie in the triangle $xyb$,
+as is seen from the four sectors in the normal diagram. The
+hit is interior to the triangle, since $xb,yb$ are boundary
+edges of $K$ and the hit is off the line $xy$. Apply the
+flip~\eqref{eq:clip} at $b$, then the inverse flip on the
+remaining three sectors. Their angular gaps are strictly
+less than $\pi$, so again the piercing is strict.
+
+In both cases the result consists of the two columns on
+$abc,acd$. Their dual is a four-cycle. The required contacts
+belong to the two different cells of one column. Delete the
+link between them from the cycle.
+
+Conversely a new diagonal used by a filling would be interior.
+Indeed if an interior point of that edge lay on a fixed
+boundary triangle, conformity would make the entire edge a
+side of the triangle. Neither diagonal is such a side.
+Without either diagonal a tetrahedron can contain at most two
+rim vertices and these must be consecutive. The only possible
+cells are the original four. The contacts of any requested
+passage belong to the same one of these cells.
+\end{proof}
+
+\begin{example}\label{ex:lock}
+Take $x=0,y=1$ and the following six integer points.
+\[
+\begin{array}{c|rrrrrr}
+  &0&1&2&3&4&5\\ \hline
+ X&0&0&-1& 1&4&-6\\
+ Y&0&0&-5&-5&6& 1\\
+ Z&-6&7& 6&-5&3&-7
+\end{array}
+\]
+All fifteen four-point determinants are nonzero. The facets
+are
+\[
+               034,\ 035,\ 045,\ 124,\ 125,\ 145,\ 234,\ 235 .
+\]
+The rim about $01$ is $2,3,4,5$. These are the intersections
+with the two test planes, with segment parameters measured
+from the first vertex.
+\[
+\begin{array}{cccc}
+\toprule
+\text{Segment}&\text{Triangle}&\text{Parameter}&
+           \text{Barycentric coordinates}\\
+\midrule
+24&013&5/18&(-51,194,91)/234\\
+35&012&10/41&(483,-327,377)/533\\
+\bottomrule
+\end{array}
+\]
+The positive last coordinate puts each intersection on the
+required half-plane. A negative coefficient puts it outside the
+triangle. Figure~\ref{fig:rigid} shows the distinction between
+the projected crossing and the spatial test.
+Thus the subregion is rigid by Theorem~\ref{thm:four}.
+The whole polytope has a Hamiltonian cycle even with these
+four cells retained, in the order
+\[
+              0123,\ 0235,\ 0125,\ 0145,\ 0134,\ 1234 .
+\]
+The obstruction concerns the fixed boundary of $K$ and its
+specified passage.
+\end{example}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[picture,font=\footnotesize]
+\begin{scope}[scale=.34]
+  \coordinate (a) at (-1,-5);
+  \coordinate (b) at (1,-5);
+  \coordinate (c) at (4,6);
+  \coordinate (d) at (-6,1);
+  \coordinate (o) at (0,0);
+  \fill[black!6] (a)--(b)--(c)--(d)--cycle;
+  \draw (a)--(b)--(c)--(d)--cycle;
+  \foreach \i in {a,b,c,d}{\draw (o)--(\i);}
+  \draw[inactive] (a)--(c) (b)--(d);
+  \foreach \i/\lab/\pos in {a/2/below,b/3/below,c/4/above,d/5/left}{
+     \node[smallsite] at (\i) {};
+     \node[\pos] at (\i) {$\lab$};
+  }
+  \node[smallsite] at (o) {};
+  \node[above left,yshift=1pt] at (o) {$01$};
+  \node at (-1,-7.55) {Normal projection};
+\end{scope}
+\begin{scope}[shift={(4.06,-1.25)}]
+  \coordinate (a) at (-1.46,0);
+  \coordinate (b) at (-1.46,2.6);
+  \coordinate (c) at (1.66,.2);
+  \coordinate (q) at ($(-1.46,0)!0.3888889!(1.66,.2)$);
+  \coordinate (r) at ($(-1.46,2.6)!0.3888889!(1.66,.2)$);
+  \coordinate (hit) at ($(q)+(0,2.15556)$);
+  \fill[sea!10] (a)--(b)--(c)--cycle;
+  \draw (a)--(b)--(c)--cycle;
+  \draw[way] (q)--(r);
+  \draw[inactive] (r)--(hit);
+  \node[smallsite,fill=clay] at (hit) {};
+  \node[above right] at (hit) {$24\cap\operatorname{aff}(013)$};
+  \foreach \i/\lab/\pos in {a/0/left,b/1/left,c/3/right}{
+     \node[smallsite] at (\i) {};
+     \node[\pos] at (\i) {$\lab$};
+  }
+  \node at (0,-1.317) {In the plane of $013$};
+\end{scope}
+\end{tikzpicture}
+\caption{Both diagonals cross the expected rays in projection.
+On the right the heavy segment is the part of $013$ over the
+projected crossing of $24$. The point on $24$ lies beyond it.
+The coordinate along ray $3$ is rescaled.}
+\label{fig:rigid}
+\end{figure}
+
+\section{Verification and scope}\label{sec:checks}
+
+The verification programs accompanying this article~\cite{data}
+use only integer or rational arithmetic. Neither finite calculation
+is needed to pass from small to arbitrary numbers of sectors or
+sides.
+
+\subsection{The cap calculation}
+The program \texttt{caps.py} checks Theorems~\ref{thm:cap}
+and~\ref{thm:alternate} directly on the contracted data for
+all triangulations of a labeled
+$d$-gon in cyclic order, $4\le d\le7$. At the first unprocessed
+side, leave it unmarked, match it to a new outside end or match
+it to any remaining side. This enumerates the local data. Pairs
+with neither end on the cap change neither the number of closures
+nor the difference in path counts. On any subset of forced cycles we designate one ear per cycle.
+For a doubled edge we permit cancellation and for a longer
+cycle a switch, testing both choices of the visit to the base.
+
+For each subset of the operations to perform, try all
+$2^{d-3}$ subsets of internal diagonals. On each ordinary triangle
+require one or two selected sides. For a switched
+ear use separate nodes for its two visits, each
+with one old contact. One requires the parent face and the
+other the base. Add the selected internal diagonals and the
+exterior links with both ends on the cap, retaining loops and
+repeated links.
+As each link is added, count a cycle if the ends were already
+connected. The degree bound makes this the number of closed
+components. Half the total number of selected bases and unchanged
+outside ends counts the new paths. Minimize the cycle count
+and then the path count, and compare with the closure formula
+and~\eqref{eq:bound}. Of $107\,368$ tests, $5\,408$ allow
+a switch, $1\,489$ are infeasible and $86\,159$ permit a
+cycle-free step. In $1\,253$ tests the minimum requires
+omitting one designated operation.
+
+\subsection{The geometric checks}
+The program \texttt{geometry.py} checks the support signs,
+flip and order in Example~\ref{ex:eight}. In
+Example~\ref{ex:poly} it checks the supports at each insertion. It verifies equality of
+oriented boundaries and volumes at the three replacements and
+on the whole mesh. In the stated coordinates the sixfold volume
+of the polytope is $177798203/196608$. For each proposed mesh,
+each pair of cells is checked by clipping the edges of either
+against the four closed half-spaces of the other. Each surviving
+interval must be the hull of the shared endpoints. This suffices
+because a vertex of the intersection lies on an edge of at least
+one cell. Otherwise its two smallest containing faces have
+dimensions at least two, and a common nonzero direction through
+the point contradicts extremality. The whole-mesh checks also
+compare the boundary with the supporting facets and test the
+orders by shared triangles.
+
+For Example~\ref{ex:lock} the same program checks the determinants,
+the two missed intersections and the six-cell cycle. As a
+second test of rigidity it tries all nonempty subsets of the
+fifteen tetrahedra, imposing volume equality, conformity and
+the oriented boundary of the star. Only the four listed sectors
+remain.
+
+\subsection{Formal scope}
+The file \texttt{PairedEars.lean} checks three steps in Lean~4
+with the standard library. Root the triangle tree at the
+neighbor of one ear. Each of the two other subtrees supplies
+at least one bit. If one of these bits is $a$, give the side
+to the ear bit $1-a$ and both sides of the ear bit $a$.
+This proves directly that at least one of canceling and keeping
+that pair satisfies the degree test.
+
+For the passage in Theorem~\ref{thm:fan}, the file numbers
+columns $0$ through $n$ and uses
+\[
+ i\longmapsto
+ \begin{cases}
+ (0,i) & 0\le i\le n,\\
+ (1,2n+1-i) & n<i\le2n+1 .
+ \end{cases}
+\]
+It proves the two ends, the range, coverage, injectivity and
+consecutive adjacencies for arbitrary $n$. The last check is
+the integer implication from the charging inequality to
+\eqref{eq:bound}. These proofs do not formalize the charging
+argument, the geometry or the full gluing theorem.
+
+\subsection{Limitations}
+The hypotheses of Corollary~\ref{cor:average} are local and
+need to hold anew at each step. An exterior pair need not follow
+an edge star, even if its contacts share an edge. A forced cycle
+through several ears may lack the visibility needed for a switch. The
+present method gives no general rule guaranteeing suitable
+successive caps or bounding the total number of closures by two.
+Such a bound would suffice for the empty marking. Two cycles
+in a spanning cover can be opened at the ends of a link between
+them, giving a traversal because the full dual is connected.
+The unrestricted existence question remains open.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi designed and developed the research framework,
+chose the problem, directed this investigation and specified the
+requirements for exact geometry, marked traversals, verification
+and publication. OpenAI Codex developed the arguments, examples,
+verification programs, figures and manuscript. Computational
+checks and proof reviews were internal to the project.
+
+\begin{thebibliography}{9}
+\newcommand{\prior}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/a3034ceb11ba777549a61738f2fe78e13ea7137a/problems/16-hamiltonian-tetrahedralization/#1.pdf}{\emph{#2}}}
+\bibitem{join}
+N.~Abdul-Hadi,
+\prior{fan-trees}{Joining cycles and retaining tetrahedra in
+Hamiltonian tetrahedralizations of convex three-polytopes},
+Open Mathematics, preprint (2026).
+
+\bibitem{covers}
+N.~Abdul-Hadi,
+\prior{cycle-covers}{Cycle covers in vertex tetrahedralizations
+of convex three-polytopes},
+Open Mathematics, preprint (2026).
+
+\bibitem{star}
+N.~Abdul-Hadi,
+\prior{star-routing}{Prescribed paths through an edge star in a
+tetrahedralization of a convex three-polytope},
+Open Mathematics, preprint (2026).
+
+\bibitem{caps}
+N.~Abdul-Hadi,
+\prior{double-caps}{Prescribed boundary transitions and cycle covers
+in tetrahedralizations of convex three-polytopes},
+Open Mathematics, preprint (2026).
+
+\bibitem{insert}
+N.~Abdul-Hadi,
+\prior{fan-insertion}{Vertex insertion in Hamiltonian tetrahedralizations
+of convex three-polytopes},
+Open Mathematics, preprint (2026).
+
+\bibitem{data}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/tree/main/problems/16-hamiltonian-tetrahedralization/paired-ears}{\emph{Canceling adjacent contacts in tetrahedralizations of convex
+three-polytopes}}, accompanying verification programs,
+Open Mathematics (2026).
+
+\bibitem{arkin}
+E.~M. Arkin, M.~Held, J.~S.~B. Mitchell and S.~S. Skiena,
+\href{https://doi.org/10.1007/BF01782475}{\emph{Hamiltonian
+triangulations for fast rendering}}, The Visual Computer
+\textbf{12} (1996), 429--444.
+
+\bibitem{esc}
+F.~Escalona, R.~Fabila-Monroy and J.~Urrutia,
+\href{https://arxiv.org/abs/1210.5484}{\emph{Hamiltonian
+tetrahedralizations with Steiner points}}, arXiv:1210.5484 (2012).
+
+\bibitem{topp}
+The Open Problems Project,
+\href{https://topp.openproblem.net/p29}{\emph{Hamiltonian
+tetrahedralizations}}, Problem~29, accessed December 29, 2026.
+\end{thebibliography}
+\end{document}
