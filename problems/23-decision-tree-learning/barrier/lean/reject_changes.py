@@ -726,5 +726,23 @@ if __name__ == "__main__":
            "v*u*v≠v ∧ regularAt g v", TYPE_ERROR)
     reject("OrderedAcceptance.lean", "p*z*q=p*u*q :=\n  Direct.Ordered.between",
            "p*z*q≠p*u*q :=\n  Direct.Ordered.between", TYPE_ERROR)
+    reject("AddressAcceptance.lean", "(X ⊆ C ∧ P \\ C ⊆ repaired",
+           "(X ⊆ P ∧ P \\ C ⊆ repaired", TYPE_ERROR)
+    reject("AddressAcceptance.lean", "(options f free).card ≤ 2",
+           "(options f free).card ≤ 1", TYPE_ERROR)
+    reject("AddressAcceptance.lean", "∃ j ∈ options f U, j ∈ C",
+           "∃ j ∈ options f U, j ∉ C", TYPE_ERROR)
+    reject("AddressAcceptance.lean", "∀ Y, t.eval Y ↔ f Y",
+           "∀ Y, t.eval Y ↔ ¬ f Y", TYPE_ERROR)
+    reject("AddressAcceptance.lean", "2 * (4^k * 2^w)",
+           "2 * (3^k * 2^w)", TYPE_ERROR)
+    reject("AddressAcceptance.lean", "t.fresh univ ∧ t.depth ≤ k+w",
+           "t.fresh univ ∧ t.depth ≤ w", TYPE_ERROR)
+    reject("AddressAcceptance.lean", "t.leaves ≤ 2^(k+w)",
+           "t.leaves < 2^(k+w)", TYPE_ERROR)
+    reject("AddressAcceptance.lean", "learn w k f univ = some t",
+           "learn w 0 f univ = some t", TYPE_ERROR)
+    reject("AddressAcceptance.lean", "∀ x, t.eval x ↔ f x",
+           "∀ x, t.eval x ↔ ¬ f x", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))
