@@ -2,11 +2,12 @@
 
 **Can we learn a small decision tree quickly if changing an input from 0 to 1 can never lower the answer?** This is the monotone case of [Blanc, Lange, Qiao and Tan, §4](https://proceedings.mlr.press/v178/open-problem-blanc22a/open-problem-blanc22a.pdf#page=4). **It remains open.**
 
-We know how many bits there are ($n$) and an upper bound $s$ on the number of leaves of some correct tree. We can ask for the answer at any input. The goal is to write a single tree that gets at most an $\epsilon$ fraction of all inputs wrong. The algorithm must succeed with probability at least $2/3$ and run in time polynomial in $n,s,1/\epsilon$, including the time to write the tree. The five learners in this table are deterministic.
+We know how many bits there are ($n$) and an upper bound $s$ on the number of leaves of some correct tree. We can ask for the answer at any input. The goal is to write a single tree that gets at most an $\epsilon$ fraction of all inputs wrong. The algorithm must succeed with probability at least $2/3$ and run in time polynomial in $n,s,1/\epsilon$, including the time to write the tree. The learners in this table are deterministic.
 
 | Algorithm | What comes out | Where the time goes |
 | --- | --- | --- |
 | [Nested matroid gates](code/matroid.py) | An ordinary tree with the requested uniform accuracy | Polynomial time for hidden dependence tests or their Boolean duals at any depth on disjoint inputs. [A variant](code/matroid_local.py) also allows a fixed number of control lists per gate. |
+| [A hidden variable order](../hidden-order/code/learner.py) | An exact ordered program and an ordinary tree with the requested uniform accuracy | At most $(n+1)s$ membership queries and polynomial time if the target can be read once with a fixed number of states in some order. |
 | [General approximation](code/adaptive.py) | A polynomial-size tree with the requested accuracy | The general search takes quasipolynomial time. Several special cases take polynomial time. |
 | [Exact groups](code/prime_components.py) | An exact tree with every copy included | At most $(n+1)s$ adaptive queries. Time depends on how well either interaction graph splits into small groups. |
 | [Frequent pairs](code/frequent.py) | A tree with the requested uniform accuracy | All queries are fixed in advance. The time guarantee can ignore sufficiently rare interactions. |
@@ -29,6 +30,10 @@ Put four switches in a row. The answer is 1 when two neighbors are on. Start wit
 Why choose the end? After two tests it gives more confident predictions on average. Both Gini impurity and entropy prefer it. On 2,144 of the 7,581 increasing five-bit functions, optimizing two tests ahead and choosing again at each node also costs extra leaves for an exact tree, even with the best tie breaking. [Reproduce the comparison](code/README.md#checking-lookahead).
 
 The [large examples](lookahead.pdf#page=4) have depth at most $D$. Let a rule try every plan up to a fixed horizon $h$, take the first test of a best plan and start again. If $h/D$ tends to zero, this can cost more than any polynomial in the promised size $2^D$, even at a fixed error below one half. Yet a [different order of tests](lookahead.pdf#page=8) works, and the selector learner can find an exact tree in polynomial time on these examples. The result limits particular choices of tests. It leaves the general learning question open.
+
+### How much has to be remembered?
+
+The same rule on twelve bits can need sixteen states in one order and only four in another. A [deterministic learner](../hidden-order/) finds an exact program without seeing an order or a wiring diagram. In the [worked example](../hidden-order/order.pdf#page=20) it finds an order using nine states and turns the program into an ordinary tree. Its uniform error is $1/32$ at tolerance $1/16$. [Compare the orders and follow a path](https://nazeeh111.github.io/research/decision-tree-learning/order/).
 
 ### When the hidden tests share bits
 

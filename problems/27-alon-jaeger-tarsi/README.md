@@ -1,22 +1,51 @@
 # 27 · Alon–Jaeger–Tarsi nowhere-zero vectors
 
-**Resolved in every dimension.** For every finite field $F$ with $|F|\ge4$ and every invertible $n\times n$ matrix $A$, there exists $x$ with all coordinates of both $x$ and $Ax$ nonzero. Guoqing Wang and Wenkai Yang settled the remaining field of order five in their [27 December 2026 preprint](https://hexagonmath.org/2612.08926v1). Their [Corollary 10](https://hexagonmath.org/pdf/2612.08926v1#page=11) allows arbitrary separate forbidden values $a_i,b_i$. Set $a=b=0$ for the original statement. [Proof audit and credits](verification.md) · [Lean 4 theorem outside F₅](formal/Sharp/Field.lean) · [Earlier replay](formal/replay.txt)
+**Yes, in every dimension.** Let $F$ be a finite field with at least four elements and $A$ any invertible square matrix over $F$. There is a vector $x$ such that every entry of $x$ and of $Ax$ is nonzero. Guoqing Wang and Wenkai Yang settled the last field, $\mathbb F_5$, and proved the statement with arbitrary coordinate exclusions. Set both forbidden vectors to zero in [Corollary 10](https://hexagonmath.org/pdf/2612.08926v2#page=12). The empty vector handles dimension zero.
 
-## One more factor in characteristic five
+[Interactive guide](https://nazeeh111.github.io/research/nowhere-zero/) · [Paper PDF](graded.pdf) · [LaTeX](graded.tex) · [Source archive](graded-arxiv.zip) · [Lean statements](complete/Answers.lean) · [Replay Lean](complete/) · [Exact computations](verification/) · [Audit and credits](verification.md)
 
-[Two bases and one more factor in characteristic five](graded.pdf) · [LaTeX](graded.tex) · [Source and checks](graded-arxiv.zip) · [Replay guide](verification/) · [Lean coefficient proof](verification/Duality.lean) · [Lean replacement proof](verification/Replacement.lean)
+## How many choices remain?
 
-Can all affine witnesses lie in a single affine hyperplane? Over F₅ the answer is **no**. For arbitrary $a,b$, the set
+[Two bases and one more factor in characteristic five](graded.pdf) asks how small the witness set can be, and what happens after one more exclusion. Assign each input and output coordinate its own forbidden value. Write
 
-$$U=\{x:x_i\ne a_i,\ (Ax)_i\ne b_i\text{ for every }i\}$$
+$$U_{a,b}(A)=\{x:x_i\ne a_i,\ (Ax)_i\ne b_i\text{ for every }i\}.$$
 
-affinely spans the input space and has at least $5^{n/2}$ points. In particular, one can also prescribe a nonzero linear form and a value it must avoid. The paper proves a stronger algebraic statement over every field of characteristic five. In the polynomial ring modulo fifth powers of the variables, the product of two bases of linear forms stays nonzero after multiplication by any nonzero linear form.
+Over $\mathbb F_5$ these witnesses affinely span the input space. In particular some witness avoids any one prescribed proper affine hyperplane. [Theorem 1.2](graded.pdf#page=2) gives the two smallest distinct counts over all invertible $A$ and all $a,b$. In the last two rows the extra hyperplane also varies. For example, if more than 2,048 vectors remain in dimension eight, at least 2,304 remain.
 
-The argument uses Wang and Yang's cohomology estimate on a list of deficiency one. Start with one extra copy. If a successful product uses that copy, expand it in the unused original vectors, which span. At least one replacement keeps the coefficient nonzero. This gives the needed product without assuming that the remaining unused vectors still span.
+| Dimension | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Minimum before deletion | 3 | 8 | 24 | 64 | 192 | 512 | 1,536 | 4,096 |
+| Next count before deletion | 4 | 9 | 25 | 72 | 200 | 576 | 1,600 | 4,608 |
+| Minimum after deletion | 2 | 4 | 12 | 32 | 96 | 256 | 768 | 2,048 |
+| Next count after deletion | 3 | 6 | 13 | 36 | 100 | 288 | 800 | 2,304 |
 
-[Amir Jafari](https://hexagonmath.org/pdf/2612.04439v1) proved the sharp interpolation theorem outside field order five. With the characteristic-five case, for every $q\ge4$ the affine witnesses determine every polynomial of degree at most $q-4$. They can avoid $q-4$ further affine hyperplanes. The bound is sharp already in the plane. The paper also applies Jafari's trace argument when $q$ is a power of five.
+Try the map $(x,y)\mapsto(x+y,x-y)$ with zero forbidden throughout. For each of four nonzero choices of $x$, the only possible values of $y$ are $2x$ and $-2x$. Deleting the line $y=2x$ cuts the eight choices to four. Four independent copies give $8^4=4096$ choices and deleting the line in the first pair leaves $4\cdot8^3=2048$. In odd dimension add a single identity coordinate with 0 forbidden on input and 1 on output. It contributes three choices. In dimension one exclude 2 as well.
 
-The all-dimensional theorem at five has a written proof. The [Lean verification](verification/#lean-4) covers specific algebraic transfers and inequalities. The cohomological existence argument remains outside Lean. The [order-fifteen analysis](dimension15/) identifies the missing scalar-orbit and covariance constraints. The new list theorem includes both ranks 11 and 12 and removes the rank limit on the earlier one-extra-form theorem.
+Sections 4–8 prove the lower bounds for arbitrary matrices, offsets and hyperplanes. Appendix D gives a second proof through dimension four and characterizes equality at 64. The proof for higher dimensions bounds the affine dimension lost in one deletion, describes small polynomial supports on a product of nonzero field elements and counts relations among the forms. In particular, losing $k\ge2$ affine dimensions costs at least $3k+3$ in rank. Some of the resulting [bounds hold in every dimension](graded.pdf#page=13). The exact minima above stop at eight.
+
+### When is equality possible?
+
+[Appendix E](graded.pdf#page=28) classifies both minima in even dimensions through eight. For the first, $b=Aa$ and independent reorderings of the inputs and outputs must separate the matrix into invertible two-by-two blocks with no zero entries. The next possible count is exactly one eighth larger. The two smallest counts are 8 and 9, 64 and 72, 512 and 576, and 4,096 and 4,608.
+
+At the minimum after a deletion, one pair can influence other outputs. Its influence vanishes on the line that survives in the first pair. For instance, use zero targets and send
+
+$$(x,y,u,v)\longmapsto(x+y,x-y,u+v+\lambda(2x+y),u-v+\mu(2x+y)).$$
+
+Delete $y=2x$. The remaining first pairs have $y=-2x$, so both shifts vanish. As $(\lambda,\mu)$ varies, the ordinary count can be 64, 72 or 76. Exactly 32 remain every time. These are the only possible starting counts for 32 survivors in dimension four. [Explore all 25 shifts](https://nazeeh111.github.io/research/nowhere-zero/#pairs).
+
+[Appendix F](graded.pdf#page=33) deals with odd dimensions. Alongside the ordinary pairs, there is one exceptional block of size one or three. The three-dimensional example in [Figure 6](graded.pdf#page=35) uses the six edges on four vertices. Three consecutive differences give the inputs and the other three differences give the outputs. With one vertex fixed at zero, the four values must be distinct, giving $4\cdot3\cdot2=24$ witnesses. [Try changing the vertex values](https://nazeeh111.github.io/research/nowhere-zero/#vertices).
+
+[Appendix G](graded.pdf#page=39) proves the last row. In each dimension one matrix with one pair of forbidden vectors realizes the two minima together. A second construction realizes both next values together.
+
+## Proof and verification
+
+The [first version](https://github.com/nazeeh111/open-mathematics/blob/dc053c188e907d7dbf1c8ab01386c0c9856841b1/problems/27-alon-jaeger-tarsi/graded.tex) uses Wang and Yang’s cohomology estimate. Add one temporary copy of a vector. If the selected product uses it, express it as a linear combination of unused original vectors. At least one replacement preserves the required nonzero coefficient. This gives the extra factor at five. It covers both ranks 11 and 12 in the [dimension-fifteen reduction](dimension15/) and removes the rank limit. The [saved rational table](dimension15/feasible_line15.json) misses scalar-orbit integrality, constraints on the covariance of the histograms and compatibility of overlapping supports. A [direct count](dimension15/pair-cuts.md) shows the problem even without determinants. A split of fifteen columns can have at most 56 pairs across it, but the table gives more than 85. See the [exact diagnosis](verification.md#the-dimension-fifteen-question).
+
+Amir Jafari’s [Theorem 1.1 in version 3](https://hexagonmath.org/pdf/2612.04439v3#page=1) covers the sharp interpolation degree $q-4$ for all $q\ge4$. His [Corollary 12.3](https://hexagonmath.org/pdf/2612.04439v3#page=36) with $s=2$ includes the same list product statement in characteristic five. [Wang and Yang’s revision](https://hexagonmath.org/pdf/2612.08926v2#page=13) credits both manuscripts, gives sharper information about values of linear forms and determines the first three entries of the ordinary count. [Jonas J. Gebendorfer](https://doi.org/10.13140/RG.2.2.32306.85441) also obtained the list theorem over the five-element field by using one temporary copy.
+
+The [Lean 4.33.1 development](complete/README.md) builds on [yhay81’s formalization](https://github.com/lefttosolve2/open-math-agents/pull/389164). It checks the original and affine matrix results for all the fields in the question, the extra exclusion for any field of order five and the list theorem over `ZMod 5`. It checks [examples attaining both minima](complete/Blocks.lean) and [both next counts](complete/Next.lean) in all eight dimensions. It also verifies [the two sharp lower bounds through dimension four](complete/Sharp.lean) and the arithmetic of the character estimates. The classifications, the gaps above the minima, the lower bounds in dimensions five through eight and the extension to arbitrary coefficient fields of characteristic five have written proofs. The [earlier Lean project outside field order five](formal/Sharp/Field.lean) and [its replay](formal/replay.txt) remain available.
+
+Nazeeh Abdul-Hadi directed the investigation, including the dimension-fifteen starting point, the extra-form question and the verification work. OpenAI Codex developed the arguments here, drafted the paper and wrote the local tests and formal extensions. The [verification record](verification.md) separates the external proofs, the contributions here and the internal reviews.
 
 ## Earlier papers and finite cases
 
