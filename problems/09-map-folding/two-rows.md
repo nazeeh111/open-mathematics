@@ -35,6 +35,31 @@ What if a partner has the right height? Each straight step contributes a sign ca
 
 [TwoRuns](lean/TwoRuns.lean) compares two stretches of consecutive columns in the layer order. [WindowAlternative](lean/WindowAlternative.lean) uses this comparison to prove that removing the ends of a certain kind of interval preserves a condition on the interior cuts. The two examples explain why that condition alone cannot certify a matching. Both whole maps fold and both pass the interval test.
 
+## Finding the first split
+
+Draw the straight steps in a circle, keeping their original order. A cut is *available* when the signed counts along the layers agree after subtracting one for every step already passed. A segment closes if its changes in those counts cancel by erasing zero changes and neighboring inverse changes. This is stronger than requiring their sum to be zero. Cancellation records a pairing without crossings.
+
+[FirstDivision](lean/FirstDivision.lean) proves that every full core with more than two straight steps has an available cut giving at least two closed pieces. Here is the argument in brief.
+
+1. Suppose every available start gives a single piece. Its first and last steps have opposite changes. Two consecutive available gaps would split off a pair.
+2. Take a step beside an available gap. It must have an enclosing step. Otherwise it is either silent or has available gaps on both sides.
+3. Choose such a step with the largest sum of arm lengths. The two arms are the column intervals before and after the step. [FlatArms](lean/FlatArms.lean) and [FullAscent](lean/FullAscent.lean) show that its enclosing step must also be beside an available gap. Its arms are strictly larger, a contradiction.
+
+On 24 columns the first split starts at step 14 and isolates $(10,12)$. Step 2 becomes available in the larger piece. Starting there gives $(2,4)$ and frees step 4 from the earlier interval. The drawing in Section 17 of the [paper](two-rows.pdf) follows every piece.
+
+The argument uses the original enclosing steps. After restriction some of them are gone. [The obstruction theorem](lean/FirstDivision.lean) says where a proof of completeness could still fail. Either a smaller list admits no split or a final mixed pair has nonzero interior charge. The [division checker](boundary/divisions.py) tests every available splitting cut on nine orders. It also shows why combining several pieces before changing the cut is risky. On 32 columns this leaves a pair with interior charge $-2$.
+
+A second approach tries to fix the cut once. [CutObstruction](lean/CutObstruction.lean) and [CutConflict](lean/CutConflict.lean) narrow down the relevant steps. In the [136-column example](boundary/closure.py), every fixed cut fails the proposed rule at step 93. Its three negative children cannot supply a valid partner. Pairing it with step 91 farther down the same branch works. The full order, all 136 tests, and a 57-pair weave are checked separately.
+
+## Check one assignment
+
+```sh
+python3 -B boundary/interval.py 1110101111010
+python3 -B boundary/interval.py 0000010001001
+```
+
+The first word is the ENWS example. The interval test succeeds at cut 7. [ENWSTrace](lean/ENWSTrace.lean) checks a derivation on the physical input and [ENWS](lean/ENWS.lean) verifies an explicit order. The second word fails the interval test, and [MorganFailure](lean/MorganFailure.lean) also proves directly that it has no folding order. The [certificate generator](boundary/certificate.py) converts successful interval derivations into Lean proofs. The [joint replay instructions](joint-replay.md) include a deliberately corrupted example.
+
 ## Reproduce
 
 Run from this problem directory with Lean 4.19.0, leanc, a C compiler and Python 3.10 or newer. The source package contains the same scripts in `anc/`. Use a fresh output directory.
@@ -46,6 +71,9 @@ python3 -B boundary/counterexamples.py
 python3 -B boundary/windows.py
 python3 -B boundary/chain_example.py
 python3 -B boundary/wide_example.py
+python3 -B boundary/returns.py
+python3 -B boundary/closure.py
+python3 -B boundary/divisions.py
 ```
 
 The shell script runs [the census](check_two_rows.py), regenerates the three-row certificates and checks their LRAT proofs. It then builds the Lean sources and replays the logical declarations together. No external Lean package is required. To reuse a prior build of `verify-grid.sh`, set `GRID_BUILD` to its absolute path. Omit that setting for a clean check.
