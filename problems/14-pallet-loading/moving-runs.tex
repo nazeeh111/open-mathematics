@@ -1,0 +1,1466 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.18in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Moving runs in pallet projections},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\ind}[1]{[\,#1\,]}
+\newcommand{\E}{\mathsf E}
+\newcommand{\D}{\mathsf D}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\VV}{\mathrm V}
+\definecolor{ink}{HTML}{192E3D}
+\definecolor{tileh}{HTML}{F8E8BE}
+\definecolor{tilev}{HTML}{95C1D4}
+\definecolor{deep}{HTML}{11566B}
+\definecolor{clay}{HTML}{8A3B14}
+\definecolor{mist}{HTML}{E8EDF0}
+\setlength{\emergencystretch}{1.6em}
+\raggedbottom
+\allowdisplaybreaks[2]
+
+\newcommand{\tilegrid}[6]{%
+ \begin{scope}[shift={(#1,#2)}]
+ \ifnum#3>#4\relax\def\shadefill{tileh}\else\def\shadefill{tilev}\fi
+ \fill[\shadefill] (0,0) rectangle ({#3*#5},{#4*#6});
+ \foreach \c in {0,...,#5}{
+   \draw[ink,line width=.43pt] ({\c*#3},0)--({\c*#3},{#4*#6});}
+ \foreach \r in {0,...,#6}{
+   \draw[ink,line width=.43pt] (0,{\r*#4})--({#3*#5},{\r*#4});}
+ \end{scope}}
+\newcommand{\stackpiece}[5]{%
+ \filldraw[fill=#5,draw=ink,line width=.45pt]
+   (#1-.4,#2) rectangle (#1+.4,#3);
+ \ifnum#4>0\relax
+ \foreach \yy in {1,...,#4}{
+   \draw[ink,line width=.3pt]
+    (#1-.4,{#2+13*\yy})--(#1+.4,{#2+13*\yy});}
+ \fi}
+\newcommand{\tracebit}[3]{%
+ \fill[deep] (#2,#1) rectangle (#3,{#1+.49});}
+\newcommand{\wordline}[6]{%
+ \node[anchor=east] at (-.45,#1+.5) {\(#2\)};
+ \fill[tileh] (0,#1+.055) rectangle (18,#1+.945);
+ \fill[deep] (#3,#1+.055) rectangle (#4,#1+.945);
+ \foreach \rr in {0,...,17}{
+    \ifnum\rr<#3\relax\def\glyph{\color{ink}\E}\else
+    \ifnum\rr<#4\relax\def\glyph{\color{white}\D}\else
+    \def\glyph{\color{ink}\E}\fi\fi
+    \node[font=\scriptsize] at (\rr+.5,#1+.5) {\(\glyph\)};}
+ \ifnum#6>0\relax
+   \draw[ink,line width=.7pt] (#5,#1+.025) rectangle ({#5+#6},#1+.975);
+   \draw[white,line width=.33pt] (#5+.045,#1+.09) rectangle ({#5+#6-.045},#1+.91);
+   \node at (19.8,#1+.5) {\(#5\)};
+ \fi}
+
+\title[Moving runs in pallet projections]{Moving runs in pallet projections}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15}
+\keywords{Pallet loading, rectangle packing, succinct certificates, projections}
+\date{}
+\begin{document}
+\begin{abstract}
+Sampling every long tile length records each horizontal tile once.
+How many moving intervals describe what the samples see? We give
+pallets on which either orientation alone needs exponentially many
+intervals in the binary input length, for every optimum and every
+sample residue. This holds for real monotone endpoints even when
+each interval chooses its active layers freely. Keeping only the
+track containing each tile start still requires exponentially many
+intervals. We determine the orders of growth for several types of
+endpoints and bound the error of approximate descriptions.
+The proof finds a permutation of horizontal ranks and, on pallets
+with an odd number of vertical bands at their first attaining
+width, determines all columns containing vacancies.
+\end{abstract}
+\maketitle
+
+\section{Six samples with the same count}\label{intro}
+A \(43\times26\) pallet holds \(53\) rectangles of size \(3\times7\),
+leaving just five unit squares vacant. Run vertical lines through
+the centers of columns \(1,8,\ldots,36\), numbered from zero. Each
+horizontal tile meets just one line. Every line meets four horizontal
+tiles. How much of the packing does this constant count conceal?
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, text=ink]
+\begin{scope}[x=.195cm,y=.195cm]
+\node at (21.5,30.5) {\textbf{Horizontal samples}};
+\fill[black] (0,0) rectangle (43,26);
+\tilegrid{0}{0}{7}{3}{2}{1}
+\tilegrid{0}{3}{3}{7}{5}{2}
+\tilegrid{0}{17}{7}{3}{2}{3}
+\tilegrid{14}{0}{7}{3}{1}{1}
+\tilegrid{15}{3}{3}{7}{2}{1}
+\tilegrid{22}{9}{3}{7}{2}{1}
+\tilegrid{14}{19}{3}{7}{5}{1}
+\tilegrid{15}{10}{7}{3}{1}{2}
+\tilegrid{15}{16}{7}{3}{2}{1}
+\tilegrid{21}{0}{7}{3}{1}{3}
+\tilegrid{28}{0}{3}{7}{5}{2}
+\tilegrid{29}{14}{7}{3}{2}{4}
+\draw[ink,thick] (0,0) rectangle (43,26);
+\foreach \x in {1,8,15,22,29,36}{
+ \draw[clay,densely dashed,line width=.7pt] (\x+.5,0)--(\x+.5,26);
+ \node[font=\footnotesize] at (\x+.5,27.5) {\(\x\)};}
+\draw[ink] (0,-.8)--(0,-2.2) (43,-.8)--(43,-2.2)
+ (0,-1.5)--(43,-1.5) node[midway,fill=white,inner sep=2pt] {\(43\)};
+\draw[ink] (-.8,0)--(-2.2,0) (-.8,26)--(-2.2,26)
+ (-1.5,0)--(-1.5,26) node[midway,fill=white,inner sep=2pt] {\(26\)};
+\end{scope}
+\begin{scope}[xshift=10.24cm,x=.68cm,y=.634cm]
+\node at (3,9.38) {\textbf{Occupied tracks}};
+\fill[mist] (0,0) rectangle (6,8);
+\foreach \j/\tracks in {0/{0,5,6,7},1/{0,5,6,7},2/{0,3,4,5},
+  3/{0,1,2,5},4/{4,5,6,7},5/{4,5,6,7}}{
+ \foreach \k in \tracks{\fill[deep] (\j,\k) rectangle (\j+1,\k+1);}}
+\draw[white,line width=.8pt,xstep=.68cm,ystep=.634cm] (0,0) grid (6,8);
+\draw[ink,line width=.45pt] (0,0) rectangle (6,8);
+\foreach \j in {0,...,5}{\node at (\j+.5,8.46) {\(\j\)};}
+\foreach \k in {0,...,7}{\node at (-.42,\k+.5) {\(\k\)};}
+\node at (-.42,8.46) {\(k\)};
+\node at (6.36,8.46) {\(j\)};
+\node at (3,-.5) {\(24\) horizontal tiles};
+\end{scope}
+\end{tikzpicture}
+\caption{The dashed lines meet the wide tiles. The dark squares
+on the right record the track of each such tile, obtained by dividing
+its bottom coordinate by three and rounding down. Track four is
+occupied at samples \(2,4,5\). Black cells on the pallet are vacant.}
+\label{fig:small}
+\end{figure}
+
+Track four in Figure~\ref{fig:small} goes from occupied to empty and
+back again. We will force repeated changes even if we can choose
+the packing, the samples and which orientation to record.
+
+\subsection*{The two projections}
+Problem~55 of the Open Problems Project \cite{TOPP} asks for
+the complexity of deciding whether \(n\) tiles of size \(a\times b\)
+fit on a \(W\times H\) pallet. The five positive integers
+are given in binary with total length \(L\). Each tile may
+translate by real amounts and turn independently through a
+right angle. Interiors are disjoint and all sides are parallel to
+the walls. Membership in \(\mathsf{NP}\) remains open~\cite{TOPP,Marenco}.
+
+Use \(a<b\) and half-open intervals for incidence. A horizontal
+tile has width \(b\). For a sample residue \(0\le p<b\) take the lines
+\(x=p+jb<W\), \(j=0,1,\ldots\). At each \emph{layer} \(j\) the
+horizontal \emph{support} is the union of the height-\(a\) intervals
+of horizontal tiles meeting that line. The \emph{track} of such
+a tile with bottom \(y\) is \(\fl{y/a}\). The \emph{coarse}
+projection records the occupied tracks at each layer. No two
+tiles at a layer can have the same track. Transpose these definitions
+for vertical tiles, sampling rows with an independently chosen
+residue. In each direction write \(z\) for the short coordinate,
+real for support and an integer for tracks.
+
+A \emph{moving run} is a test of the form
+\begin{equation}\label{run}
+                 j\in I,\qquad l(j)\le z<r(j).
+\end{equation}
+Its active set \(I\) ordinarily consists of consecutive layers.
+A description uses \(m\) tests and a fixed Boolean function of the
+\(m\) bits to decide membership. This includes unions, overlap
+counts with a threshold, and thresholds on signed sums. We allow
+arbitrary real coefficients. We write \(m_{\HH},m_{\VV}\) for the
+numbers of tests in the two directions.
+
+\subsection*{A family of pallets}
+Following \cite[Theorem~1.1]{Width}, take integers
+\(\beta\ge2,\ s\ge1,\ d\ge h\), with
+\begin{equation}\label{model}
+\begin{gathered}
+ a=\beta s+1,\quad h=a-s,\quad b=da+1,\quad N=d+h,\\
+ Q=(h+1)(a-1)+(s-1)a\ind{\beta\text{ even}},\quad
+ q=Q+\nu a,\quad \nu\in\mathbb Z_{\ge0},\\
+ W=qb+1,\quad H=\beta b+Na,\quad n=\fl{WH/(ab)}.
+\end{gathered}
+\end{equation}
+Here \(\beta\) counts vertical tiles and \(N\) counts horizontal
+tiles in a full column. The threshold construction attains \(n\)
+using at most \(20h-12\) rectangular grids of parallel tiles.
+The opening example takes \(\beta=d=2,\ s=1,\ \nu=0\).
+
+\begin{theorem}[Either projection]\label{main}
+For every packing of \(n\) tiles in \eqref{model}, every sample
+residue and either support or coarse data, the following hold.
+\begin{enumerate}
+\item For horizontal runs with monotone endpoints on consecutive
+active layers,
+\(2m_{\HH}\ge h-2\). Each endpoint can choose its own direction.
+Vertical runs have \(3m_{\VV}\ge h-2\) even with arbitrary endpoints
+and arbitrary active sets.
+\item Allow arbitrary active sets also for the horizontal runs.
+For polynomial endpoints of degree at most \(D\ge1\),
+\[
+                         4D m_{\HH}\ge h-3 .
+\]
+For coarse data this part assumes integer endpoint values on
+the active layers.
+\end{enumerate}
+One optimum uses at most \(20h-12\) runs in total
+for the two projections, all with constant endpoints and
+consecutive active layers.
+\end{theorem}
+
+The upper bound follows directly from the grids. Each gives
+one run in its orientation, at any residue. Taking
+\(\beta=s=2^t,\ d=h,\ q=Q\), the five inputs have \(O(t)\)
+bits, \(h=2^{2t}-2^t+1\), and both \(W/b\) and \(H/b\) grow
+at least as \(2^t\). For fixed \(D\) the number of tests required
+on \emph{each} axis is \(2^{\Omega(L)}\). The same boards have
+arithmetic packing certificates of \(O(L)\) bits \cite{Width}.
+
+\subsection*{Why two arguments are needed}
+Counting the rises in vertical tile counts already forces many
+fixed blocks \cite{Two}. It leaves open the option of recording
+only horizontal tiles. Even the coarse data studied in \cite{Affine}
+might suffice for a verifier. We first find short coordinates
+on which the horizontal answer repeatedly changes, and bound the
+error if changes are missed. For arbitrary active sets a single
+test could encode those changes. We then find many distinct
+boundary heights, each present on many layers. The proof uses
+phase words and ranks as in \cite{Words,Ranks}. Its key step is
+a permutation of the ranks at which vacancies occur.
+For real endpoints acting on tracks we need a second argument.
+Here is the resulting comparison at the first attaining width.
+
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Runs at \(q=Q\)& Horizontal & Horizontal & Vertical\\
+& support & tracks & either\\
+\midrule
+Monotone, consecutive layers & \(h\) & \(h\) & \(h\)\\
+Monotone, any active sets & \(\min(\beta,s)\) & \(\min(\beta,s)\) & \(h\)\\
+Polynomial, any active sets & \(h\) & \(\min(\beta,s)\) & \(h\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each entry gives the minimum number up to constant factors,
+over all optima. Endpoints are real, polynomial degree is
+bounded by a fixed positive integer, and the bounds hold at
+any residue. Requiring polynomial endpoints to take integer
+values on active layers raises the horizontal track entry
+to order \(h\). See Corollary~\ref{sharp}.
+
+\section{A band that changes height}\label{bands}
+
+We recall the column facts needed from \cite[Sections~2--3]{Width}.
+Index a unit column by its left endpoint \(x\). Initially take
+integral placements. A column is full if it has no vacancy.
+All columns are full except \(2h-1\) interior multiples of \(b\).
+In increasing order they are
+\[
+ P_1,R_1,P_2,R_2,\ldots,P_{h-1},R_{h-1},P_h .
+\]
+Their names refer to the following counts.
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Column & Horizontal tiles & Vertical tiles & Vacant cells\\
+\midrule
+Full & \(N\) & \(\beta\) & \(0\)\\
+Advance \(P_i\) & \(N-d-1\) & \(\beta+1\) & \(a-1\)\\
+Return \(R_i\) & \(N+d\) & \(\beta-1\) & \(1\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Every horizontal tile starts at a multiple of \(b\) or one
+unit later. We will use both this restriction and the isolation
+of the vacant columns.
+
+\begin{lemma}[Rigidity]\label{rigid}
+Every real packing attaining \(n\) in \eqref{model} is integral.
+\end{lemma}
+\begin{proof}
+Floor all starts. On each axis we can instead take ceilings,
+since both maps are nondecreasing and commute with integral
+translations. All true separations and wall constraints survive.
+
+Suppose some abscissa is fractional. Change to ceilings on
+that axis. Among tiles that move, take one with a leftmost old
+start. Its first column loses the tile's entire height. No other
+moving tile can enter this column, and the stationary tiles
+missed the vacated segment already. This would leave at least
+\(a\) vacant cells there. Similarly, changing fractional
+ordinates to ceilings leaves at least \(a\) consecutive vacant
+cells in one row, impossible since vacant columns are isolated.
+\end{proof}
+
+Thus a sample residue can be floored without changing any
+incidence. A coarse track \(k\) is occupied precisely when the
+support contains the probe \((k+1)a-1\). Indeed an integral
+interval \([y,y+a)\) contains that probe exactly for
+\(ka\le y<(k+1)a\).
+
+\subsection*{Phases and levels}
+The phase of a vertical tile is its left edge modulo \(a\).
+Write \(X_i=p_i b\) for the position of \(P_i\), and \(r_i b\)
+for that of \(R_i\). The order-of-phases lemma of \cite{Width}
+gives
+\begin{equation}\label{timing}
+ p_i\equiv-i\pmod a,\qquad r_i\equiv z_i\pmod a,\quad
+ 0\le z_i<s .
+\end{equation}
+Between \(P_i\) and \(P_{i+1}\) every full column has one vertical
+tile of phase \(a-i>s\). The other vertical tiles have phases
+at most \(s\). Call these the \emph{side bands} and the unique
+one of phase above \(s\) the \emph{distinguished band}.
+Its physical tile can change. By the rank-and-level lemma of
+\cite{Width} the number \(K\) of vertical tiles below it stays
+fixed throughout the full columns strictly between \(P_1\) and
+\(P_h\). Its bottom is therefore
+\begin{equation}\label{level}
+               Kb+ka,\qquad 0\le k\le N,
+\end{equation}
+where the \emph{level} \(k\) counts horizontal tiles below it.
+This band continues across each return, with equal levels on
+the two sides.
+
+At an internal advance \(P_i\), \(2\le i\le h-1\), all side bands
+continue since both cut phases \(a-i,a-i+1\) exceed \(s\).
+The old distinguished tile ends at \(X_i+1\) and the new one
+starts at \(X_i\), so they coexist in the vacant column.
+Write \(l<u\) for their levels in the full neighbors, in
+order of height. Disjointness gives
+\begin{equation}\label{jump}
+ (u-l)a\ge b,\qquad
+ u-l\ge d+1,\qquad l\le h-1,\qquad u\ge d+1 .
+\end{equation}
+Call the two positions low and high.
+
+\begin{lemma}[Constant intervals]\label{constant}
+On each of the following two intervals of columns, all columns
+are full and the supports of both orientations are constant.
+\begin{equation}\label{plateaus}
+ [X_i-(h-i)b,X_i),\qquad [X_i+1,X_i+1+(i-1)b).
+\end{equation}
+Their horizontal supports differ on both fixed intervals of heights
+\begin{equation}\label{cores}
+ [Kb+(h-1)a,(K+1)b),\qquad [Kb+Na,(K+1)b+(d+1)a).
+\end{equation}
+Of the vertical samples in \([Kb,Kb+Na+b)\), exactly two change
+their vertical support bit between the two intervals of columns.
+There are at most three such samples in total.
+\end{lemma}
+\begin{proof}
+By \eqref{timing}, \(p_i-r_{i-1}\ge h-i+1\) and \(r_i-p_i\ge i\).
+This proves fullness and separates all these pairs from one another.
+A support change between full columns would require a horizontal
+cut \(jb\) or \(jb+1\) and a vertical cut at the same position.
+Since \(b\equiv1\bmod a\), the possible horizontal cuts strictly
+inside the left interval have phases from \(s+1\) through \(a-i\).
+The distinguished phase there is \(a-i+1\). On the right the
+possible cut phases run from \(a-i+1\) through \(a-1\), above
+the new distinguished phase \(a-i\). No vertical cut can match.
+
+By \eqref{jump} every low position covers the first height
+interval of \eqref{cores}, and every high position the second.
+The side bands continue unchanged. Thus each interval changes
+from vertical to horizontal or conversely. The two distinguished
+tiles meet distinct samples, one each. Their heights lie in
+\([Kb,Kb+Na+b)\), of length less than \(3b\).
+\end{proof}
+
+\begin{example}\label{large}
+Take \(\beta=3,\ s=4,\ d=h=9,\ q=120\). The pallet is
+\(14\,161\times588\), the tiles \(13\times118\), and \(n=5\,428\).
+In the construction of \cite{Width}, \(K=1\) and \(X_5=7\,080\).
+The levels drop from \(16\) to \(2\).
+The two intervals in \eqref{cores} are \([222,236)\) and
+\([352,366)\). They contain the probes of tracks \(17\) and \(27\)
+respectively. Figure~\ref{fig:jump} shows what both tracks record.
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,text=ink]
+\begin{scope}[x=1.58cm,y=.0104cm]
+\node at (1,640) {\textbf{The fifth advance}};
+\stackpiece{0}{0}{26}{1}{tileh}
+\stackpiece{0}{26}{144}{0}{tilev}
+\stackpiece{0}{144}{326}{13}{tileh}
+\stackpiece{0}{326}{444}{0}{deep}
+\stackpiece{0}{444}{562}{0}{tilev}
+\stackpiece{0}{562}{588}{1}{tileh}
+\stackpiece{1}{0}{26}{1}{tileh}
+\stackpiece{1}{26}{144}{0}{tilev}
+\stackpiece{1}{144}{262}{0}{deep}
+\stackpiece{1}{262}{274}{0}{black}
+\stackpiece{1}{274}{326}{3}{tileh}
+\stackpiece{1}{326}{444}{0}{deep}
+\stackpiece{1}{444}{562}{0}{tilev}
+\stackpiece{1}{562}{588}{1}{tileh}
+\stackpiece{2}{0}{26}{1}{tileh}
+\stackpiece{2}{26}{144}{0}{tilev}
+\stackpiece{2}{144}{262}{0}{deep}
+\stackpiece{2}{262}{444}{13}{tileh}
+\stackpiece{2}{444}{562}{0}{tilev}
+\stackpiece{2}{562}{588}{1}{tileh}
+\foreach \c/\x in {0/7079,1/7080,2/7081}{
+ \node[font=\footnotesize] at (\c,-28) {\(\x\)};}
+\foreach \y in {0,588}{\node[anchor=east,font=\footnotesize] at (-.46,\y) {\(\y\)};}
+\foreach \y in {233,363}{
+ \draw[white,line width=1.8pt] (-.46,\y)--(2.46,\y);
+ \draw[clay,densely dashed,line width=.8pt] (-.46,\y)--(2.46,\y);
+ \node[anchor=east,font=\footnotesize] at (-.46,\y) {\(\y\)};}
+\end{scope}
+\begin{scope}[xshift=6.35cm,x=.061cm,y=1cm]
+\node at (60,6.656) {\textbf{Horizontal track data}};
+\foreach \y/\k in {5.30/27,4.55/17}{
+ \node[anchor=east,inner sep=2.8pt] at (0,\y+.245) {\(\k\)};
+ \fill[mist] (0,\y) rectangle (121,\y+.49);}
+\tracebit{5.30}{13}{24}
+\tracebit{5.30}{37}{48}
+\tracebit{5.30}{61}{72}
+\tracebit{5.30}{85}{96}
+\tracebit{5.30}{109}{121}
+\tracebit{4.55}{0}{12}
+\tracebit{4.55}{25}{36}
+\tracebit{4.55}{49}{60}
+\tracebit{4.55}{73}{84}
+\tracebit{4.55}{97}{108}
+\foreach \j in {0,24,48,72,96,120}{
+ \node[font=\footnotesize] at (\j+.5,6.05) {\(\j\)};}
+\draw[clay,line width=.75pt] (56,4.49) rectangle (65,5.85);
+\draw[clay,line width=.45pt] (56,4.49)--(0,3.33) (65,4.49)--(121,3.33);
+\end{scope}
+\begin{scope}[xshift=6.35cm,x=.82cm,y=1cm]
+\fill[mist] (0,1.41) rectangle (9,2.91);
+\fill[deep] (5,2.16) rectangle (9,2.91) (0,1.41) rectangle (4,2.16);
+\draw[white] (0,2.16)--(9,2.16);
+\foreach \j [count=\c from 0] in {56,...,64}{
+ \draw[white] (\c,1.41)--(\c,2.91);
+ \node[font=\footnotesize] at (\c+.5,3.13) {\(\j\)};}
+\draw[clay,line width=.7pt] (4,1.41) rectangle (5,2.91);
+\node[anchor=east,inner sep=2.8pt] at (0,2.535) {\(27\)};
+\node[anchor=east,inner sep=2.8pt] at (0,1.785) {\(17\)};
+\draw[ink] (0,1.18)--(0,1.03)--(4,1.03)--(4,1.18)
+ (5,1.18)--(5,1.03)--(9,1.03)--(9,1.18);
+\node[font=\footnotesize] at (2,.68) {Four layers};
+\node[font=\footnotesize] at (7,.68) {Four layers};
+\node[font=\footnotesize] at (4.5,.02) {Sample residue \(0\)};
+\end{scope}
+\end{tikzpicture}
+\caption{The dark vertical bands coexist for one column, leaving
+the black interval \([262,274)\) vacant. Dashed lines mark the
+two track probes. On the right, dark cells mean that a horizontal
+tile occupies the track. The four layers on each side of layer
+\(60\) show the opposite values guaranteed by \eqref{plateaus}.}
+\label{fig:jump}
+\end{figure}
+
+\section{The cost of missing a change}\label{variation}
+For a bit function on an ordered set, count its changes by taking
+the supremum over finite increasing lists of points of the number
+of consecutive unequal bits. On a finite set this just counts
+adjacent differences. Write \(E_{\HH},E_{\VV}\) for the errors
+summed over the respective layers. On one layer the error is
+the length of the symmetric difference for support, or the
+number of wrong bits for tracks. We use measurable supports.
+
+\begin{theorem}[Approximation]\label{errors}
+Put \(F(v)=\fl{\max(0,v)^2/4}\) and use the following constants.
+\[
+ (C,B)=
+ \begin{cases}
+ ((d-h+1)a+1,b)&\text{for support},\\
+ (d-h+1,d)&\text{for tracks}.
+ \end{cases}
+\]
+For any proposed horizontal answer with at most \(2m_{\HH}\)
+changes along \(j\) at each fixed \(z\), and any vertical
+answer with at most \(2m_{\VV}\) changes along \(z\) at each
+fixed \(j\), respectively,
+\begin{equation}\label{error}
+ E_{\HH}\ge 2C F(h-1-2m_{\HH}),\qquad
+ E_{\VV}\ge 2B F(h-1-3m_{\VV}).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Write \(w_i=\min(h-i,i-1)\). Each side of \eqref{plateaus}
+contains at least \(w_i\) horizontal samples, at every residue.
+Fix one height in \eqref{cores}, or a track with probe there.
+If the proposed answer is constant from the first to the last
+sample in the pair of intervals, it makes at least \(w_i\)
+errors. For each \(v\ge1\), \(\max(0,h-2v)\) disjoint
+pairs have \(w_i\ge v\). At most \(2m_{\HH}\) of their
+stretches contain a change. Summing over \(v\) gives at least
+\[
+ \sum_{v\ge1}\max(0,h-2v-2m_{\HH})=F(h-1-2m_{\HH}).
+\]
+Each interval in \eqref{cores}
+has length \((d-h+1)a+1\), with at least \(d-h+1\) probes.
+Integrate over heights or sum over tracks.
+
+For the vertical answer each pair with \(w_i\ge v\) involves
+two of the same at most three sampled rows. On either affected
+row, a constant answer on the stretch costs at least \(B w_i\),
+since an interval of length \(b w_i\) contains at least
+\(d w_i\) probes. Across all three rows at most \(6m_{\VV}\)
+stretches, counted with their rows, can have a change. This
+gives the lower bound
+\[
+ B\sum_{v\ge1}\max(0,2(h-2v)-6m_{\VV})=2B F(h-1-3m_{\VV}).
+ \qedhere
+\]
+\end{proof}
+
+At fixed \(z\) each inequality of a monotone run gives a prefix
+or suffix of its consecutive active layers. At fixed \(j\)
+every run gives one short interval. A changed output requires
+a changed test bit, so zero error gives Theorem~\ref{main}(1).
+
+For Boolean combinations of polynomial signs alone, use the sums of the degrees in
+\(j,z\) for \(m_{\HH},m_{\VV}\) respectively. A nonzero univariate
+polynomial of degree \(D\) has at most \(D\) distinct roots,
+each allowing two changes when zero counts separately.
+A constant restriction contributes none.
+
+\begin{corollary}[Relative error]\label{relative}
+Take \(\beta=2,\ s=h-1,\ d=h^2,\ q=Q\) and let \(h\) tend to
+infinity. With \(m_{\HH},m_{\VV}=o(h)\) in
+Theorem~\ref{errors}, the lower limits of the errors divided
+by the true occupied amounts are at least \(1/8\) horizontally
+and \(1/16\) vertically, for support and for tracks.
+\end{corollary}
+\begin{proof}
+Here \(q=4h^2-5h\). Every nonzero integral column residue
+samples \(q\) full columns, so the horizontal tile count
+is \(qN\sim 4h^2d\). Subtraction from \(n\) gives
+\(2\fl{W/a}+1\sim8h^2d\) vertical tiles. These counts are
+the occupied track totals. Multiply by \(a\) for support.
+Now \(F(h-1-o(h))\sim h^2/4\) and both constants in
+\eqref{error} are asymptotic to \(d\) for tracks or \(da\)
+for support.
+\end{proof}
+
+\section{A permutation of horizontal ranks}\label{word}
+We now allow arbitrary active sets. Read a full column upward,
+omitting vertical tiles. Record \(\E\) for an early horizontal
+tile with start \(0\bmod b\), and \(\D\) for a delayed one
+with start \(1\bmod b\). Number the \(N\) letters from zero.
+
+\begin{lemma}[Changes of the word]\label{permutation}
+Adjacent full columns have the same word. From the left full
+neighbor of a return to its right neighbor a block of \(d\)
+consecutive \(\D\)'s changes to \(\E\)'s. At \(P_i\) a block
+of \(d+1\) consecutive \(\E\)'s changes to \(\D\)'s. No other
+letters change. The first ranks \(t_1,\ldots,t_h\) of the
+advance blocks form a permutation of \(0,\ldots,h-1\).
+\end{lemma}
+\begin{proof}
+A continuing horizontal tile between full columns keeps its
+rank. Indeed the bottom coordinate \(ta+zb\) determines the
+number \(z\) of vertical tiles below it modulo \(a\), hence
+exactly since \(0\le z\le\beta<a\), and then its rank \(t\).
+At any cut at least one of the two letter classes continues
+unchanged, proving the first assertion.
+
+\newpage
+At a vacant column the horizontal tiles are precisely the
+\(\D\)'s of its left neighbor and the \(\E\)'s of its right
+neighbor. Each belongs to just one of these lists because the
+column starts at a multiple of \(b\). If a horizontal tile has
+\(t\) horizontal and \(z\) vertical tiles below it in this
+column, with \(e\) cells vacant below it, then its full neighbor
+counts \(t',z'\) satisfy
+\begin{equation}\label{rankidentity}
+             ta+zb+e=t'a+z'b.
+\end{equation}
+
+At a return, \(z+e\le\beta<a\), so \(z'=z+e\) and
+\(t'=t-de\). Thus the \(N+d\) consecutive ranks map to a
+prefix of \([0,N)\) and a suffix of \([0,N)\), overlapping in
+\(d\) ranks. Indeed \(e\) is zero then one, and both images
+must stay in range. At a duplicated rank the two contributions
+must be the old \(\D\) and the new \(\E\). A single contribution
+means the letter stays the same.
+
+At an advance, \(t\le h-2<d\), \(z\le\beta+1\le a\) and
+\(e\le a-1\). If \(z'=z+e\), then \(t'=t-de\ge0\) forces
+\(e=0\). Otherwise \(z'=z+e-a\), so
+\[
+              t'=t+d(a-e)+1<N\le2d .
+\]
+This forces \(e=a-1\). The \(h-1\) ranks therefore map in order
+to the full ranks, skipping one block of length \(d+1\).
+The skipped ranks have no old \(\D\) and no new \(\E\).
+Their first rank \(t_i\) is the number of horizontal tiles
+below the vacancy.
+
+Count the \(\D\)'s in each residue of rank modulo \(d\).
+An advance adds one per residue and one more at \(t_i\),
+where \(0\le t_i<h\le d\). A return removes one per residue.
+At the left wall all letters are early and at the right wall
+all are delayed, since \(W\equiv1\bmod b\). The final \(d+h\)
+ranks have one per residue and one more at each of \(0,\ldots,h-1\).
+This proves the permutation assertion.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,text=ink,x=.545cm,y=-.375cm]
+\node at (9,-1.58) {\textbf{Horizontal rank}};
+\node at (19.8,-1.58) {\textbf{First rank}};
+\node at (19.8,-.56) {changed};
+\foreach \r in {0,...,17}{\node[font=\footnotesize] at (\r+.5,-.55) {\(\r\)};}
+\wordline{0}{0}{0}{0}{0}{0}
+\wordline{1}{P_1}{4}{14}{4}{10}
+\wordline{2}{R_1}{4}{5}{5}{9}
+\wordline{3}{P_2}{4}{15}{5}{10}
+\wordline{4}{R_2}{13}{15}{4}{9}
+\wordline{5}{P_3}{3}{15}{3}{10}
+\wordline{6}{R_3}{3}{6}{6}{9}
+\wordline{7}{P_4}{3}{16}{6}{10}
+\wordline{8}{R_4}{12}{16}{3}{9}
+\wordline{9}{P_5}{2}{16}{2}{10}
+\wordline{10}{R_5}{2}{7}{7}{9}
+\wordline{11}{P_6}{2}{17}{7}{10}
+\wordline{12}{R_6}{11}{17}{2}{9}
+\wordline{13}{P_7}{1}{17}{1}{10}
+\wordline{14}{R_7}{1}{8}{8}{9}
+\wordline{15}{P_8}{1}{18}{8}{10}
+\wordline{16}{R_8}{10}{18}{1}{9}
+\wordline{17}{P_9}{0}{18}{0}{10}
+\end{tikzpicture}
+\caption{The initial word and each word just after a vacant column
+in Example~\ref{large}. The outline marks the letters that change.
+Reading only the advances gives the permutation
+\(4,5,3,6,2,7,1,8,0\). At \(P_5\), rank two locates the vacancy
+in Figure~\ref{fig:jump}.}
+\label{fig:word}
+\end{figure}
+
+\newpage
+\begin{lemma}[Where the vacancy lies]\label{vacancy}
+At an internal advance with low and high levels \(l,u\), write
+\(t=t_i\). The vacant cells form the single interval
+\begin{equation}\label{endpoints}
+ [B(t),T(t)),\qquad B(t)=(K+1)b+ta,\qquad
+ T(t)=Kb+(d+1+t)a .
+\end{equation}
+Here \(l\le t\le u-d-1\). In the full neighbor with the low
+band, the letters in \([l,t)\) are all \(\D\) if it is the
+left neighbor and all \(\E\) if it is the right. In the full
+neighbor with the high band the same assertion holds for
+\([t+d+1,u)\).
+\end{lemma}
+\begin{proof}
+The continuing side bands lie below both positions or above
+both. After removing them, the space below the low band and the
+space above the high band have heights \(la\) and \((N-u)a\).
+Neither can have a vacancy because there are fewer than \(a\)
+vacant cells in all. The region between the distinguished
+tiles contains only horizontal tiles and vacancies. By the
+proof of Lemma~\ref{permutation}, no horizontal tile can have
+a positive proper part of the vacancy below it. Hence all
+\(a-1\) vacant cells are together. Counting from below gives
+\eqref{endpoints} and the bounds on \(t\).
+
+Between the two bands the horizontal tiles below the vacancy
+have bottoms congruent to \(K+1\bmod a\). Thus they belong to
+the neighbor with the low band, at ranks \(l,\ldots,t-1\).
+Those above the vacancy have bottoms congruent to \(K\bmod a\)
+and belong to the neighbor with the high band, at ranks
+\(t+d+1,\ldots,u-1\). Use the old \(\D\), new \(\E\)
+description of the vacant column.
+\end{proof}
+
+\section{Which vacancy endpoints are visible?}\label{visible}
+A height is \emph{visible} in a full column if horizontal
+support starts or ends there. Associate \(B(t_i)\) with the
+low position at \(P_i\) and \(T(t_i)\) with the high one.
+In each gap between internal advances take two candidates,
+one for the position just after \(P_i\) and one for that just
+before \(P_{i+1}\). All candidates across all gaps are distinct.
+Indeed each advance has opposite types on its two sides, the
+\(t_i\) are distinct, and \(B,T\) differ modulo \(a\).
+
+We show that one candidate per gap is visible on many layers.
+As the level goes from \(k\) to \(k'>k\), the band passes
+the letters with ranks in \([k,k')\), and likewise in reverse.
+
+\begin{lemma}[Ordinary cuts]\label{ordinary}
+In the gap from \(P_i\) to \(P_{i+1}\), \(2\le i\le h-2\),
+put \(r=\min(i-1,h-i-1)\). At a cut \(A\) between full columns
+where the distinguished band changes level, all letters passed
+have one phase. For \(\D\) the columns \([A-rb,A)\) lie inside
+the gap, are full and have constant support. For \(\E\) the
+same holds on \([A,A+rb)\).
+\end{lemma}
+\begin{proof}
+Such a cut has vertical phase \(a-i\). Every side band
+continues. A passed letter cannot persist, since its number
+of vertical tiles below it changes. Thus each passed letter
+has a cut at \(A\) and they all have the same phase.
+
+For \(\D\), \(A=jb+1\) with \(j\equiv a-i-1\bmod a\).
+The preceding mark is either \(P_i\) or \(R_i\).
+In the first case \(j-p_i\ge a-1\), and in the second
+\(j-r_i\ge h-i\) by \eqref{timing}. Throughout the proposed
+interval there is no mark. Its interior horizontal cuts have
+phases between \(a-i-r\) and \(a-i-1\), hence strictly between
+\(s\) and the distinguished phase. As in
+Lemma~\ref{constant}, the support stays fixed.
+
+For \(\E\), \(A=jb\) with \(j\equiv a-i\bmod a\).
+The next mark gives \(r_i-j\ge i\) or \(p_{i+1}-j\ge a-1\).
+The interior cut phases run from \(a-i+1\) through \(a-i+r\),
+all above the distinguished phase and below \(a\).
+\end{proof}
+
+\begin{proposition}[Visibility]\label{many}
+For every integer \(v\ge1\) at least \(h-1-2v\) distinct
+heights are visible on at least \(v\) horizontal layers each,
+for every choice of the sample residue. For coarse data there
+are at least \((h-1-2v)/2\) distinct track boundaries with
+the same property.
+\end{proposition}
+\begin{proof}
+Use a gap as in Lemma~\ref{ordinary}. Our goal is to see one
+of its candidates throughout \(rb\) consecutive full columns.
+Interchange the top and bottom walls if necessary so the left
+position in the gap is low. Reflection reverses the words, changes
+\(t\) to \(h-1-t\), and interchanges the two vacancy endpoints.
+
+Write \(t=t_i,\ t'=t_{i+1}\) and write \(k,k'\) for the two
+levels inside the gap, in left-to-right order. If \(k=t\),
+the top of the low band is \(B(t)\), with horizontal tiles
+immediately above it. They fill the space up to the top of
+the other position at that advance. Lemma~\ref{constant} gives
+the required interval. Similarly we are done if the right
+level is low and \(k'=t'\), or if it is high and \(k'=t'+d+1\).
+Assume these equalities all fail.
+
+Let \(U\) be the word from \(P_i\) to the intervening return
+and \(V\) the word from the return to \(P_{i+1}\).
+By Lemmas~\ref{permutation} and \ref{vacancy},
+\[
+ k<t,\qquad U[k,t)=\E,\qquad U[t,t+d+1)=\D ,
+\]
+where a letter on the right means all letters of the indicated
+ranks agree. The return turns \(d\) consecutive \(\D\)'s into
+\(\E\)'s. It preserves the level. An ordinary cut cannot jump
+over a boundary between unequal letters, by Lemma~\ref{ordinary}.
+
+\smallskip
+\noindent\emph{Two low positions.}
+Now \(k'<t'\), \(V[k',t')=\D\) and \(V[t',t'+d+1)=\E\).
+Recall that \(0\le t,t'<h\le d\).
+
+If \(t<t'\), rank \(t'-1\) stays \(\D\) and rank \(t'\)
+changes. The return therefore changes \([t',t'+d)\).
+The boundary \(\E,\D\) at \(t\) persists. Also \(k'\ge t\),
+since rank \(t-1\) stays \(\E\). For equality \(B(t)\) is
+visible at the right position, with a horizontal tile above
+the band. Otherwise the level must leave \(t\) upwards across
+\(\D\). Just before that cut the passed horizontal tile of
+rank \(t\) starts immediately above the band, exposing
+\(B(t)\). Apply Lemma~\ref{ordinary} before the cut.
+
+If \(t>t'\), rank \(t-1\) stays \(\E\) and rank \(t\)
+changes. The return changes \([t,t+d)\). The boundary
+\(\D,\E\) at \(t'\) persists and \(k\ge t'\), since rank
+\(t'-1\) stays \(\D\). Equality exposes \(B(t')\) at the
+left position. Otherwise the level must arrive at \(t'\)
+downwards across \(\E\). The top of the band then exposes
+\(B(t')\) after this cut. Apply Lemma~\ref{ordinary} after the cut.
+
+\smallskip
+\noindent\emph{Low followed by high.}
+Now \(k'>t'+d+1\). In \(V\) the ranks in
+\([t',t'+d+1)\) are \(\E\) and those in
+\([t'+d+1,k')\) are \(\D\). If the level at the return is
+greater than \(t\), the band has already left \(t\) upwards
+across \(\D\), exposing \(B(t)\) as before. Otherwise it
+has yet to reach \(t'+d+1>t\). To get above that level
+it must first arrive there upwards across \(\E\). This
+exposes its bottom \(T(t')\) just after the cut.
+In each crossing used here the passed letters abut the band
+on the indicated side, since all side bands persist and
+cannot be passed.
+
+Thus one candidate in every gap is visible on at least \(r\)
+layers. There are \(\max(0,h-1-2v)\) gaps with \(r\ge v\).
+Undo any reflections before counting heights.
+At a visible boundary \(y\) there is a horizontal interval
+of length at least \(a\) on one side and a vertical one of
+length at least \(b\) on the other. Hence the track bit changes
+between tracks \(\fl{y/a}-1\) and \(\fl{y/a}\). The possible
+indices \(\fl{y/a}\) are \((K+1)d+t\) and \((K+1)d+1+t\).
+At most two candidates give the same index.
+\end{proof}
+
+\newpage
+\subsection*{Polynomial endpoints and sign conditions}
+For the \(2m_{\HH}\) endpoints, let \(S\) be the sum of the
+degrees of the nonconstant ones and \(C_0\) the number of
+constant ones. A boundary of a Boolean output must be a
+boundary of at least one active test. For track queries, a change between consecutive indices forces
+an endpoint at the second index when all active endpoints are integral.
+A fixed boundary can be attained at most \(S\) times by the
+nonconstant endpoints together. Proposition~\ref{many} with
+\(v=S+1\) therefore gives
+\[
+ 2S+C_0\ge h-3\quad\text{for support},\qquad
+ 2S+2C_0\ge h-3\quad\text{for tracks}.
+\]
+Since \(S+C_0\le 2D m_{\HH}\), this proves part two of
+Theorem~\ref{main}.
+
+\begin{corollary}\label{sign}
+Suppose the horizontal support is described by the signs of
+nonzero real polynomials \(f(j,z)\), each active on an arbitrary
+set of layers. The decoder may depend on the layer.
+If \(J=\sum_f\deg_j f\) and \(Z=\sum_f\deg_z f\), then
+\(2J+Z\ge h-3\).
+\end{corollary}
+\begin{proof}
+At a visible height \(y\) some active polynomial must vanish,
+since otherwise all the input signs are locally constant.
+If this happens at more than \(J\) layers for the same \(y\),
+some \(f(j,y)\) vanishes identically in \(j\). Thus \(z-y\)
+divides \(f(j,z)\), and at most \(Z\) distinct heights can arise
+this way. Use \(v=J+1\) in Proposition~\ref{many}.
+\end{proof}
+
+The argument even permits each test to replace \(j\) by a
+parameter taking distinct values on its active layers. Only
+the number of distinct roots was used.
+
+\section{Grouping the horizontal grids}\label{twelve}
+
+Suppose that an interval can choose any subset of layers.
+How many different endpoint formulas do the grids in
+\cite{Width} really use? We will give a sharp order of growth
+at \(q=Q\). The upper bound also holds at all greater widths
+in \eqref{model}.
+
+\begin{proposition}[An arithmetic description]\label{small}
+One optimum has both of the following horizontal descriptions
+at any residue, each a union of at most
+\(25+3\min(\fl{\beta/2},s)\) runs with arbitrary active sets.
+\begin{enumerate}
+\item For exact support the endpoints are monotone.
+\item For track membership the endpoints are rational affine.
+\end{enumerate}
+For \(\beta=2\) twelve runs suffice in each case, and the
+support endpoints move by at most \(a\) per step. The active
+sets and formulas together can be specified by \(O(L)\) bits
+of arithmetic instructions. Membership takes polynomial bit
+time given the integer parts of the residue and the query
+coordinate.
+\end{proposition}
+\begin{proof}
+We use the construction of \cite[Sections~4--5]{Width}.
+It has \(\fl{\beta/2}\) side bands below the distinguished
+band and \(\beta-1-\fl{\beta/2}\) above. Write
+\(e=s\) for even \(\beta\) and \(e=0\) otherwise. The advance
+indices in this construction are
+\[
+ p_i=(a-1)i+a\min(i-1,\max(e-1,0)).
+\]
+There are at most three initial horizontal grids and one final
+one. The other grids are indexed by stages \(1\le i<h\).
+Separate these stages into the three sequences below, omitting
+empty ones. In each, \(\mu=0,1,\ldots\) ranges over the indicated
+stages, and \(v\) counts previous returns to the indicated side.
+\begin{center}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Sequence & Side & \(i\) & \(v\) & Step \(M\) of \(p_i\)\\
+\midrule
+Initial, \(i\le e\) & Lower & \(1+\mu\) & \(\mu\) & \(2a-1\)\\
+Alternating & Upper & \(e+1+2\mu\) & \(\mu\) & \(2(a-1)\)\\
+Alternating & Lower & \(e+2+2\mu\) & \(e+\mu\) & \(2(a-1)\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Write \(J\) for the number of side bands on this side and
+\(v=Jz+c\) with \(0\le c<J\). Use
+\[
+\begin{gathered}
+ u=Js-v,\quad w=h-i-u,\quad U=ua+Jb,\quad
+ A=(u-1)a+(J-c-1)b,\\
+ B=U+(d+r)a,\quad C=U+(d+i)a+b,\qquad
+ r=\begin{cases}1&i\le e,\\ i&i>e,\end{cases}\\
+ X=p_i b,\quad F=p_{i+1}b,\quad Y=X+(i+z)b,\quad Z=Y+b,\\
+ (T,G)=\begin{cases}(X+(a-1)b+1,X+ab)&i<e,\\
+ (F+1,F)&i\ge e.\end{cases}
+\end{gathered}
+\]
+Here \(X,F\) are consecutive advance columns and \(Y\) is
+the return. The additional exchanges at \(T,G\) are needed
+only when \(i<e\).
+
+The horizontal grids of one stage are as follows, with empty
+rectangles omitted. Heights are measured from the indicated
+wall. For an upper stage replace a height interval \([l,r')\)
+by \([H-r',H-l)\).
+\begin{center}
+\begin{tabular}{@{}ll@{\qquad\quad}ll@{}}
+\toprule
+Width interval & Height interval & Width interval & Height interval\\
+\midrule
+\([X,F)\) & \([0,(u-1)a)\) &
+\([X+1,T)\) & \([B+b,C)\)\\
+\([X,Y)\) & \([(u-1)a,ua)\) &
+\([Y,Z)\) & \([A,A+(d+1)a)\)\\
+\([X,F)\) & \([H-wa,H)\) &
+\([Z,G)\) & \([U-a,U+da)\)\\
+\([X+1,Y+1)\) & \([U,U+da)\) &
+\([T,F+1)\) & \([U+da+b,C)\)\\
+\([X+1,T)\) & \([U+da,B)\) &
+\([G,F)\) & \([U-a+b,U+da+b)\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\smallskip
+\noindent\emph{Grids other than the one at \(Y\).}
+Consider one width and height pair in one sequence. Its left
+edge has a fixed residue modulo \(b\), either zero or one.
+Let \(\epsilon\) be one if this residue exceeds the sample
+residue and zero otherwise. With \(p_*\) the first advance
+index of the sequence, \(p_i=p_*+M\mu\). Every active layer
+\(j\) satisfies
+\[
+ p_i+\epsilon\le j<p_i+M+\epsilon,\qquad
+ \mu=\fl{x},\qquad x=\frac{j-p_*-\epsilon}{M}.
+\]
+This follows from the displayed spans, including the shorter
+last step of the initial sequence. Thus a single division
+determines the only possible stage. Check its range and the
+table to decide activation.
+
+Each height endpoint has form \(C_0+\alpha a\mu\) with
+\(\alpha\in\{-1,0,1\}\), since \(u,w,r,i\) are affine in
+\(\mu\) and the combinations in each endpoint change by at
+most one row per step of \(\mu\). This gives monotone endpoints.
+To obtain the track interval divide both endpoints by \(a\)
+and round down, since successive starts in the grid are
+\(a\) apart. Writing \(c_0=\fl{C_0/a}\), the new endpoint
+\(c_0+\alpha\mu\) is the ceiling of
+\[
+       c_0+\alpha x-\ind{\alpha=1}(1-1/M).
+\]
+Indeed \(0\le x-\mu\le1-1/M\). In \eqref{run} on integer
+coordinates the outer ceiling can be omitted at either
+endpoint, giving a rational affine formula.
+
+\smallskip
+\noindent\emph{The grid at \(Y\).}
+Its only active layer is \(j=p_i+i+z\). Make separate runs
+by fixing either \(z\) or \(c\), whichever gives fewer
+choices. With one fixed, \(\mu\) is affine in the other by
+\(v=Jz+c\). Thus \(j\) is strictly increasing and affine in
+the remaining parameter. The endpoints are affine too.
+Rounding them down after division by \(a\) preserves affinity
+in that parameter, since the coefficient of \(b\) in each
+endpoint lies in \([0,\beta]\), even after reflection,
+and \(b=da+1,\ \beta<a\). Eliminate the parameter to obtain
+affine functions of \(j\).
+
+There are at most \(\min(J,s)\) such runs per sequence.
+The remaining table entries cost at most nine runs for
+the initial sequence and six for each alternating one.
+Together with four fixed grids this proves the count.
+For \(\beta=2\) only the initial sequence occurs, \(J=1\)
+and \(w=0\). There are at most nine table entries and three
+fixed grids. In the grid at \(Y\), fixing \(c=0\) makes
+each endpoint move by at most \(a\) per layer, as in the
+other entries.
+
+For a query it suffices to check three sequences and the
+two possible \(\epsilon\)'s. The computed stage identifies
+the active run even for the grid at \(Y\). Integer parts
+suffice by Lemma~\ref{rigid}. All intermediate integers
+have \(O(L)\) bits and the number of arithmetic operations
+is bounded independently of the parameters.
+\end{proof}
+
+\section{How the return columns are distributed}\label{coarse}
+
+Now take \(q=Q\) and \(\beta\ge3\). Number the vertical tiles
+in a full column from zero at the bottom. At a return \(R_i\)
+let \(r\) be the number of vertical tiles below the vacancy.
+We call \(r\) the \emph{missing rank}. The return is lower
+if \(r<K\) and upper if \(r>K\).
+
+\begin{theorem}[Return positions]\label{positions}
+The smaller of the two side-band counts is \(K_0=\fl{(\beta-1)/2}\).
+On a side with \(K_0\) bands, list the returns to that side
+in order and divide the list into blocks of \(K_0\).
+Every block uses each rank on that side as missing rank once.
+
+For odd \(\beta\) the locations of all vacant columns are
+forced. Their positions are \(p_i b\) and \(r_i b\) with
+\[
+        p_i=(a-1)i,\qquad r_i=ai+\fl{\frac{i-1}{\beta-1}} .
+\]
+\end{theorem}
+
+\begin{lemma}\label{sidephase}
+At \(R_i\) the phase in rank \(r\) increases from \(z_i\)
+to \(z_i+1\). The other vertical ranks keep their phases.
+Every rank other than \(K\) is missing exactly \(s\) times.
+\end{lemma}
+\begin{proof}
+A vertical tile in the return column meets at least one full
+neighbor. If it has \(j\) vertical tiles and \(e\in\{0,1\}\)
+vacant cells below it, its bottom is congruent to \(j+e\)
+modulo \(a\). Its rank in any full neighbor it meets is
+therefore \(j+e\). These ranks omit exactly \(r\). The old
+tile of rank \(r\) ends at the first cut and the new one
+starts at the second. For each other rank the tile continues
+or is replaced at a single cut, preserving its phase.
+
+Across adjacent full columns the phases by rank do not change.
+Continuing tiles keep their ranks and all replacements have
+the cut phase. The side bands continue across internal advances.
+Their phases just after \(P_1\) are zero \cite{Width}. The
+\(h-1=(\beta-1)s\) increments all apply to side bands, none
+of which can exceed phase \(s\). Thus each side rank receives
+exactly \(s\) increments.
+\end{proof}
+
+\subsection*{Which gaps have minimum length?}
+By \eqref{timing},
+\begin{equation}\label{spacing}
+ p_1,\ q-p_h\ge a-1,\qquad
+ r_i-p_i\ge i+z_i,\qquad p_{i+1}-r_i\ge a-i-1-z_i .
+\end{equation}
+All excesses are multiples of \(a\). Call the gap from
+\(P_i\) to \(P_{i+1}\) minimal if \(p_{i+1}-p_i=a-1\).
+For odd \(\beta\) all the inequalities are equalities.
+
+Recall the width argument of \cite[Section~3]{Width}.
+A lower return requires distinguished level at least \(d\),
+and an upper one level at most \(h\). For consecutive returns
+on the same side, one of their distances to the intervening
+advance must exceed its minimum in \eqref{spacing}.
+Indeed otherwise the distinguished level on each side of
+that advance would be the one at the nearby return, contradicting
+\eqref{jump}. Distinct repeated pairs use disjoint pairs of
+distances. For odd \(\beta\), the sides therefore alternate
+and have equal counts.
+
+For even \(\beta\) there are only \(s-1\) extra periods.
+The return totals on the two sides differ by at least \(s\)
+by Lemma~\ref{sidephase}, since the two band counts sum to
+the odd number \(\beta-1\). A list with counts differing
+by \(f>0\) has at least \(f-1\) adjacent equal pairs.
+Thus the difference is \(s\) and equality holds throughout.
+Each less frequent return separates two nonempty runs of
+the more frequent side. All excess is used at repeated pairs.
+This proves the assertion about \(K_0\). In either parity,
+every return on a side with \(K_0\) bands lies in a minimal gap.
+
+\begin{lemma}[Levels in a minimal gap]\label{lowreturn}
+Suppose \(R_i\) is a lower return in a minimal gap.
+In the return column every surviving lower rank \(j<K\)
+has bottom \(jb+ka\) with \(k\le h-1\). In one full neighbor,
+rank \(r\) has bottom \(rb+ka\) with \(k\ge d\) and a
+horizontal tile immediately below it.
+\end{lemma}
+\begin{proof}
+In this gap the distinguished band stays at one level.
+Indeed a change would require a cut of phase \(a-i\) at
+\(nb\) or \(nb+1\) with \(p_i<n<p_{i+1}\), which is impossible.
+It continues at the return. Its level is high since the return
+is lower and at least one bounding advance is internal.
+
+First take \(2\le i\le h-2\). On the far side of each
+bounding advance the distinguished band is low. Every lower
+rank \(j<K\) thus starts and ends the open gap with bottom
+\(jb+ka\) for \(k\le h-1\), since side bands continue at both
+advances. At \(Y=r_i b\) assign each surviving rank the
+level of its tile in the full neighbor it meets. This gives
+its actual bottom \(jb+ka\).
+
+If that level were higher, the rank would have to change
+level at cuts \(A\le Y<B\) with the same phase by
+Lemma~\ref{sidephase}. Each cut has form \(nb+\epsilon\)
+with \(p_i<n<p_{i+1}\) and \(\epsilon=0,1\). This holds at
+\(Y,Y+1\). At an ordinary level change a horizontal cut is
+necessary, since fixed horizontal support uniquely determines
+the vertical intervals of a full column. Two such cuts of
+equal phase can only be \(nb+1,(n+1)b\). Indeed their indices
+differ by at most \(a-3\) and \(b\equiv1\bmod a\). They
+cannot satisfy \(A\le Y<B\) for a multiple \(Y\) of \(b\).
+
+At \(R_1\) every surviving lower rank has phase zero. Its
+tile continues through the cut \(Y+1\) of phase one. The
+next possible simultaneous horizontal cut of phase zero is
+\(Y+(a-1)b+1>X_2\). Hence it has the same level as just before
+\(P_2\), where the required bound follows as above. Reflect
+left to right for \(R_{h-1}\).
+
+Finally the vacancy has height coordinate \(rb+ta\) with
+\(d\le t\le N\). These inequalities follow from the two
+overlapping images in the return case of Lemma~\ref{permutation},
+whose prefix length is \(t\). The \(r\) preceding vertical
+tiles end at or below \(rb+(h-1)a\), so a horizontal tile lies
+immediately below the vacancy. In the full neighbor it meets
+this tile still has \(r\) vertical tiles below it by
+\eqref{rankidentity}. The next vertical tile above it has
+rank \(r\) and level at least \(t\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{positions}]
+On a side with \(K_0\) bands order the side ranks from the
+wall inwards. Each phase counts the increments so far at
+that rank. When one rank increments from \(z\) to \(z+1\),
+all ranks farther in on that side have phase \(z\), or all
+have phase \(z+1\). To see this for a lower return, use the
+full neighbor of Lemma~\ref{lowreturn} in which rank \(r\)
+has level at least \(d\). Every lower rank \(j>r\) also has
+level at least \(d\) there. Its return-column tile has level
+at most \(h-1\) and must therefore meet only the opposite
+neighbor. Hence all these ranks are replaced at the same
+cut, of phase \(z\) or \(z+1\). Reflect for an upper return.
+
+For any two ranks on that side, the outer rank cannot lead
+the inner by more than one, by the rule at its last increment.
+It cannot trail by more than one either. It would still need
+another increment to reach \(s\), and the inner rank would
+already be too far ahead. Thus the counts always differ by
+at most one. After every \(K_0\) increments they are all
+equal, which proves the block assertion.
+
+For odd \(\beta\) the sides alternate and every block of
+\(2K_0=\beta-1\) returns uses each side rank once. This
+gives \(z_i=\fl{(i-1)/(\beta-1)}\). Substitute in the
+equalities of \eqref{spacing}.
+\end{proof}
+
+\section{Sharp orders with arbitrary active sets}\label{grid}
+
+Within one block of returns, horizontal track membership must
+change at many widely separated heights. Each height range
+occurs in every block. This gives a rectangular array in which
+each cell requires an endpoint, regardless of activation.
+
+\begin{lemma}[A grid of changes]\label{groups}
+Suppose \(q=Q,\ \beta\ge3\). Put \(S=s\) and set
+\[
+ R_*=\begin{cases}
+ \beta-2&\beta\text{ odd},\\
+ (\beta-2)/2&\beta\text{ even},
+ \end{cases}\qquad
+ R=\begin{cases}R_*&d\ge h+2,\\ \ce{R_*/2}&d\le h+1.\end{cases}
+\]
+For any sample residue and any optimum there are \(S\)
+pairwise disjoint closed intervals of layer indices and \(R\)
+pairwise disjoint closed intervals of track coordinates, with
+the following property. In each of the \(SR\) rectangles of
+their product there are two points \((j,c-1),(j,c)\) with
+different horizontal track bits.
+\end{lemma}
+\begin{proof}
+For even \(\beta\) take the blocks on the less frequent side
+from Theorem~\ref{positions}. For odd \(\beta\) take the
+whole blocks of \(\beta-1\) returns, using both sides. For
+each block take the interval spanning all \(r_i-1,r_i\) for
+its returns. These intervals are disjoint, since consecutive
+returns are separated by a further advance.
+
+First consider a lower return with missing rank \(r\) on a
+chosen side of \(K_0\) bands. We find a change between
+tracks \(c-1,c\) where
+\begin{equation}\label{group}
+                    wd\le c\le wd+h .
+\end{equation}
+For a nonzero integral sample residue take the full neighbor
+in Lemma~\ref{lowreturn}. Its vertical tile of rank \(r\)
+starts at \(y=rb+ka\), where \(d\le k\le N\).
+Thus \(c=\fl{y/a}\) satisfies \eqref{group} with \(w=r+1\).
+The support of this neighbor is constant on the \(b-1\)
+columns on that side up to the next multiple of \(b\).
+It is sampled at layer \(r_i-1\) or \(r_i\).
+
+For residue zero use the return column itself. The first
+vertical tile above the vacancy has full rank \(r+1\).
+Write \(y=(r+1)b+ka\) for its bottom. If \(r<K_0-1\)
+then \(0\le k\le h-1\) by Lemma~\ref{lowreturn}, so
+\(c=\fl{y/a}\) again uses \(w=r+1\). For \(r=K_0-1\)
+this tile is the distinguished band with \(d\le k\le N\),
+giving \(w=K_0+1\). The probe \(ca-1\) lies \(r+2\le a\)
+units below \(y\). It hits a horizontal tile, even if the
+single vacant cell is immediately below \(y\). The next
+probe hits the vertical tile.
+
+For an upper return count \(r\) from the top. Use the same
+calculation with \(y\) measured from above and
+\(c=\fl{(H-y)/a}\). The resulting \(w\) is \(\beta-r\),
+except at residue zero for \(r=K_0-1\), when it is
+\(\beta-K_0\). At residue zero the probe above \(H-y\)
+is \(a-\beta+r\ge1\) units above it, so it skips any adjacent
+vacant cell. Thus both directions of measurement give a
+change in the original track indices.
+
+For odd \(\beta\) omit the innermost upper rank, so there
+is no collision between the two middle groups. This leaves
+\(R_*\) distinct values of \(w\) in each block, the same
+values in every block. Use the intervals \([wd-1,wd+h]\).
+For \(d=h,h+1\) take alternate values in increasing order,
+starting with the first. The retained intervals are disjoint
+in all cases.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.63cm,y=.401cm,font=\footnotesize,text=ink]
+\node[font=\small] at (3.5,17.93) {\textbf{Return block}};
+\node at (-.38,16.7) {\(w\)};
+\foreach \w in {1,...,15}{
+ \fill[mist] (0,\w+.018) rectangle (7,\w+.982);
+ \node[anchor=east] at (-.15,\w+.5) {\(\w\)};}
+\foreach \w in {7,9}{
+ \fill[white] (0,\w+.018) rectangle (7,\w+.982);
+ \draw[ink!40,densely dashed] (0,\w+.5)--(7,\w+.5);}
+\foreach \zz in {0,...,6}{
+ \draw[white,line width=1.7pt] (\zz,1)--(\zz,16);
+ \node at (\zz+.5,16.7) {\(\zz\)};}
+\newcommand{\witness}[4]{%
+ \pgfmathsetmacro{\xx}{(106*(#1)+\zz-106)/1485}
+ \pgfmathsetmacro{\yy}{(#2)/198+.25}
+ \filldraw[draw=#3,fill=#4,line width=.8pt] (\xx,\yy) circle[radius=1.85pt];}
+\foreach \zz in {0,...,6}{
+ \foreach \rr in {0,...,5}{
+  \witness{14*\zz+14-2*\rr}{198*(\rr+1)+43-7*\zz+\rr}{deep}{deep}
+  \witness{14*\zz+13-2*\rr}{198*(15-\rr)+56+7*\zz-\rr}{clay}{white}}
+ \witness{14*\zz+2}{198*8+51+7*\zz}{deep}{deep}}
+\fill[deep] (1.72,.19) circle[radius=1.85pt];
+\node[anchor=west] at (1.8,.19) {Lower return};
+\draw[clay,line width=.8pt] (4.25,.19) circle[radius=1.85pt];
+\node[anchor=west] at (4.33,.19) {Upper return};
+\end{tikzpicture}
+\caption{One required change in every shaded cell. The example
+uses \(\beta=15,\ s=7,\ d=198\), residue zero and the construction
+of \cite{Width}. A dot plots the layer \(j\) and the index \(c\)
+of a change, grouped by return block and the value \(w\) in
+\eqref{group}. A monotone endpoint can meet at most \(19\) of
+these \(91\) cells, even if it skips arbitrary layers.}
+\label{fig:blocks}
+\end{figure}
+
+\begin{theorem}[Arbitrary activation and real coefficients]\label{realtracks}
+Under the assumptions of Lemma~\ref{groups}, allow each test
+its own arbitrary active set and a separate Boolean decoder
+for each layer. For either horizontal support or horizontal
+track data the following bounds hold.
+\begin{enumerate}
+\item For \(m\) runs with monotone real endpoints,
+\(2m(S+R-1)\ge SR\).
+For polynomial endpoints of degree at most \(D\ge1\),
+\(2m(S+D(R-1))\ge SR\).
+\item For \(m\) polynomial sign tests of total degree at
+most \(D\ge1\) in the layer and short coordinate,
+\[
+                    mD(S+R+2D-3)\ge SR .
+\]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Support yields tracks by the affine substitution
+\(z=(k+1)a-1\). For each required change in
+Lemma~\ref{groups}, some active endpoint must belong to
+\([c-1,c]\), or some nonzero active polynomial must have
+a root there at that layer.
+
+A monotone endpoint can visit at most \(S+R-1\) rectangles,
+since their two indices change only in their prescribed
+directions. For polynomial endpoints put a horizontal separator
+in each gap between track intervals, avoiding constant endpoints.
+Visiting \(v\) track intervals in a block requires crossing
+at least \(v-1\) separators there by continuity, even if
+the endpoint is inactive in between. Each line is crossed in
+at most \(D\) blocks. Counting one first visit per block
+and at most \(D\) crossings per separator gives the first
+assertion.
+
+For one nonzero polynomial use separators in both directions.
+Place the \(S-1\) vertical and \(R-1\) horizontal lines
+off any linear factors of the polynomial, taking the horizontal
+lines last to keep all intersections of lines off its zero set.
+The resulting closed cells cover the plane, one required
+rectangle in the interior of each cell.
+
+A connected component of the zero set meeting \(u\) cells
+has at least \(u-1\) points on the separators. Indeed the
+intersections of the component with the closed cells form
+a finite relatively closed cover. Its intersection graph
+is connected, since a disconnection would split the component
+into two disjoint nonempty closed subsets. Each graph edge
+needs a distinct separator point, since no such point is a
+grid vertex. All separators together supply at most
+\(D(S+R-2)\) points. The zero set has at most \(D(2D-1)\)
+components by Milnor's bound \cite[Theorem~2]{Milnor}
+in two variables. Adding these counts proves the claim.
+\end{proof}
+
+\begin{corollary}\label{sharp}
+At \(q=Q\), the least number of freely activated horizontal
+runs with real monotone endpoints is
+\(\Theta(\min(\beta,s))\) for both support and tracks.
+The same order holds for real polynomial endpoints of any
+fixed positive degree bound on tracks. For exact support,
+polynomial endpoints of bounded degree require \(\Theta(h)\)
+runs. Vertical runs require \(\Theta(h)\) in all these cases.
+\end{corollary}
+\begin{proof}
+Use Theorem~\ref{main}, Proposition~\ref{small} and
+Theorem~\ref{realtracks}. At least one test is always necessary.
+A sampled full column contains occupied and unoccupied
+horizontal tracks. The vertical track count is
+\(\beta\fl{W/a}+1\), not a multiple of \(\fl{W/a}>1\).
+Thus some vertical layer also has both answers.
+\end{proof}
+
+For \(\beta=2s+1,\ d=h+2\), all five inputs have \(O(\log s)\)
+bits and both \(W/b,H/b\ge s\). Even the smaller of the two
+orders of growth is exponential in the input length.
+
+\begin{corollary}[Variable degree]\label{variable}
+Let \(q\ge Q\) in \eqref{model}. Fix any sample residue
+\(p\in[0,b)\) and any integer \(D\ge1\). Minimize the
+number \(m\) of freely activated runs over all optimal
+\(n\)-tile packings and all descriptions of their horizontal
+support at residue \(p\) with endpoint polynomials of degree
+at most \(D\) in the original layer index \(j\).
+Then \(m=\Theta(1+h^2/(h+D))\), uniformly in \(D\).
+The same holds for tracks with integer-valued endpoints on
+active layers. This counts runs, without charging for
+coefficient sizes.
+\end{corollary}
+\begin{proof}
+For the lower bound take any optimum.
+In each gap used in Proposition~\ref{many}, choose
+\(\min(i-1,h-i-1)\) layers showing its common boundary.
+These disjoint stretches supply \(\fl{(h-2)^2/4}\)
+pairs of layers and boundaries. A constant endpoint covers at most
+two stretches and hence at most \(h-2\) pairs.
+A nonconstant endpoint taking the required value \(v>0\)
+times in a stretch has at least \(v-1\) derivative roots
+there by Rolle's theorem. Summing over stretches, it
+covers at most \(h+D\) pairs. Thus \(2m(h+D)\ge\fl{(h-2)^2/4}\)
+and \(m\ge1\).
+
+For the upper bound choose the optimum of
+Proposition~\ref{small}. Each layer uses at most \(34\)
+intervals, ten per sequence and four fixed grids. Split
+the first \(Q\) layers into groups of at most \(D+1\).
+Pad the lists with empty intervals and interpolate each
+endpoint separately on each group. On later layers only
+the final grid remains. Hence \(1+34\ce{Q/(D+1)}\) runs
+suffice. Combine \(Q\le4h^2\), since \(a\le2h-1\), with
+the \(20h-12\) grid bound.
+\end{proof}
+
+\clearpage
+\section{Checks and scope}\label{checks}
+The program \texttt{audit\_moving\_runs.py} sweeps the grids of
+\cite{Width} independently by their left and right edges. It
+reconstructs the words and detects vacancies from the resulting
+stacks. The finite checks used \(432\) grid layouts including reflections
+and added periods. Sweeping the grids gave \(4\,860\) internal
+advances and \(4\,440\) intervening gaps. We checked the words,
+vacancy endpoints, constant intervals and visible boundaries.
+An independent search through local words with \(3\le h\le8\)
+and \(d\in\{h,h+1,h+3\}\) allowed every jump across a block of
+equal letters, with any number of jumps on either side of a
+return. Removing the jumps that expose the proposed endpoints
+left no route in the \(10\,893\) strict cases tested. The twelve-run formulas were compared with
+the horizontal grids of \(22\) two-band layouts.
+
+The program \texttt{audit\_return\_blocks.py} checked \(384\)
+layouts at \(q=Q\), with \(15\,120\) returns. It checked the
+rank increments, the block orders and the changes between
+adjacent tracks. An additional search tested the increment
+rule for at most six ranks on a side and \(s\le5\).
+It counted complete schedules obeying that local rule, without
+assuming that each is realized by a packing.
+
+The arithmetic reader \texttt{activated\_runs.py} was compared
+with the projections of \(80\) layouts, covering \(64\,320\)
+layers. The comparison in \texttt{audit\_activated\_runs.py}
+checked each active interval, its monotonicity across uses,
+and the common affine formulas on tracks. A further \(90\)
+layer queries included parameters with \(s=2^{1024}\).
+The separate \texttt{audit\_moving\_figures.py} checked the
+figures and the table of horizontal grids against the width
+construction. These checks are finite. The general bounds
+follow from the proofs above.
+
+The lower bounds concern particular descriptions of one
+orientation. They allow the opposite orientation to be
+chosen freely. Tests with additional integer variables,
+general affine images of integer points in a polytope, or
+other arithmetic instructions need not obey the root or
+variation bounds. The unrestricted decision problem remains open.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the binary problem, directed the
+investigation and specified the verification and publication
+criteria. OpenAI Codex developed the arguments, diagrams,
+manuscript and verification software and carried out the
+source checks and computational tests.
+
+\begin{thebibliography}{99}
+\bibitem{Width}
+N. Abdul-Hadi, \emph{A sharp width threshold for pallet loading
+with many bands}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/19f4243db3504908682fd802e2e781cac63aee75/problems/14-pallet-loading/width-threshold.tex}{revision \texttt{19f4243}}.
+
+\bibitem{Two}
+N. Abdul-Hadi, \emph{Completing two projections of a pallet packing},
+companion manuscript (2026).
+
+\bibitem{Ranks}
+N. Abdul-Hadi, \emph{Horizontal ranks in pallet loading}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/e7b11606d666ec282ab0f4236f25b0fcd636b3fa/problems/14-pallet-loading/horizontal-ranks.tex}{revision \texttt{e7b1160}}.
+
+\bibitem{Words}
+N. Abdul-Hadi, \emph{Sampled phase words and the first excess in
+pallet loading}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/5f294e7b37c060324dca4ed9626d446e0efdfe5b/problems/14-pallet-loading/wall-words.tex}{revision \texttt{5f294e7}}.
+
+\bibitem{Affine}
+N. Abdul-Hadi, \emph{The complexity of completing pallet projections},
+companion manuscript (2026).
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J. O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem~55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 28 December 2026.
+
+\bibitem{Milnor}
+J. Milnor, \emph{On the Betti numbers of real varieties},
+Proc. Amer. Math. Soc. \textbf{15} (1964), 275--280.
+\href{https://doi.org/10.1090/S0002-9939-1964-0161339-9}{doi:10.1090/S0002-9939-1964-0161339-9}.
+
+\bibitem{Marenco}
+J. Marenco, \emph{Column (and row) generation algorithms for the
+pallet loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,1519 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.13in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{url}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Orientation counts on pallets with a triangular width profile},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\N}{\mathbb Z_{\ge0}}
+\newcommand{\fl}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil#1\right\rceil}
+\newcommand{\prof}{\mathcal P}
+\newcommand{\hull}{\mathcal C}
+\definecolor{ink}{HTML}{1C3340}
+\definecolor{sea}{HTML}{07606D}
+\definecolor{bluebox}{HTML}{8ABAC5}
+\definecolor{amber}{HTML}{F5E4BC}
+\definecolor{rust}{HTML}{85450E}
+\definecolor{quiet}{HTML}{516775}
+\tikzset{plate/.style={font=\small,text=ink,line join=round,
+ line cap=round,>=Stealth}, axis/.style={ink,line width=.64pt},
+ fine/.style={quiet!45,line width=.35pt},
+ guide/.style={quiet,densely dashed,line width=.55pt}}
+\newcommand{\tilegrid}[6]{%
+ \begin{scope}[shift={(#1,#2)}]
+ \ifnum#3<#4\def\boxcolor{bluebox}\else\def\boxcolor{amber}\fi
+ \fill[\boxcolor] (0,0) rectangle ({#3*#5},{#4*#6});
+ \foreach \c in {0,...,#5}{
+  \draw[ink,line width=.35pt] ({\c*#3},0)--({\c*#3},{#4*#6});}
+ \foreach \r in {0,...,#6}{
+  \draw[ink,line width=.35pt] (0,{\r*#4})--({#3*#5},{\r*#4});}
+ \end{scope}}
+\setlength{\emergencystretch}{1.6em}
+\raggedbottom
+\allowdisplaybreaks[2]
+\title[Orientation counts in pallet loading]{Orientation counts on pallets\\
+with a triangular width profile}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15, 90C10}
+\keywords{Pallet loading, rectangle packing, orientation counts, lattice polygons}
+\date{}
+\begin{document}
+\begin{abstract}
+Consider packing identical rectangles in a rectangle with independent
+quarter turns. Suppose the pairs of side counts that fit across the
+width have a triangular convex hull. At the optimum, the possible
+numbers of horizontal tiles form one arithmetic progression. We
+compute its endpoints and step in polynomial bit time and realize
+any term with at most four grids.
+Write \(P,R\) for the numbers of long and short sides that fit
+across the width. If \(R\) differs from a multiple of \(P\) by at most
+one, we decide every prescribed pair of orientation
+counts in polynomial bit time. Seven grids suffice, and the search
+reduces to two explicit bounds on the vertical count per strip.
+These packings admit recursive full cuts. Already at \(P=4\)
+some splits require non-guillotine packings. One tile below
+the optimum we exhibit prescribed splits whose exact minimum
+number of grids is exponential in the input length.
+\end{abstract}
+\maketitle
+
+\section{Counting orientations}\label{intro}
+
+A \(43\times59\) pallet takes \(34\) tiles of size \(7\times10\).
+How many can lie horizontally in a packing of that size?
+The complete list is \(4,10,16,22,28\). Figure~\ref{fig:open}
+shows how a line through three lattice points gives rise to
+five counts.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plate]
+\begin{scope}[x=.92cm,y=.55cm]
+ \fill[bluebox!21] (0,0)--(0,8)--(1,7)--(5,1)--(5,0)--cycle;
+ \foreach \i in {1,...,5} \draw[fine] (\i,0)--(\i,8);
+ \foreach \j in {1,...,8} \draw[fine] (0,\j)--(5.45,\j);
+ \draw[axis,->] (0,0)--(5.8,0) node[right] {\(i\)};
+ \draw[axis,->] (0,0)--(0,8.87) node[above] {\(j\)};
+ \foreach \i in {0,...,5} \node[below] at (\i,-.12) {\(\i\)};
+ \foreach \j in {2,4,6,8} \node[left] at (-.08,\j) {\(\j\)};
+ \foreach \i/\m in {0/8,1/7,2/5,3/4,4/2,5/1}
+  \foreach \j in {0,...,\m} \fill[ink] (\i,\j) circle (1.32pt);
+ \draw[sea,line width=1.1pt] (.30,8.05)--(5.40,.40);
+ \foreach \i/\j in {1/7,3/4,5/1}
+   \draw[sea,line width=1pt,fill=white] (\i,\j) circle (3.35pt);
+ \foreach \i/\j in {3/4,5/1} \fill[sea] (\i,\j) circle (1.75pt);
+ \node[text=sea,fill=white,inner sep=2pt] at (4.25,7.4) {\(3i+2j=17\)};
+ \node[below] at (2.65,-.96) {\(10i+7j\le59\)};
+\end{scope}
+\begin{scope}[shift={(7.52,0)},x=.082cm,y=.082cm]
+ \fill[ink] (0,0) rectangle (43,59);
+ \tilegrid{0}{0}{10}{7}{2}{1}
+ \tilegrid{0}{7}{7}{10}{3}{5}
+ \tilegrid{21}{0}{10}{7}{2}{4}
+ \tilegrid{21}{28}{7}{10}{3}{3}
+ \draw[axis] (0,0) rectangle (43,59) (21,0)--(21,59);
+ \node[below] at (10.5,-.92) {\((5,1)\)};
+ \node[below] at (31.5,-.92) {\((3,4)\)};
+ \node[below] at (21.5,-6.45) {\(43\times59\)};
+\end{scope}
+\end{tikzpicture}
+\caption{A height profile \((i,j)\) allows \(i\) rows of vertical
+and \(j\) rows of horizontal tiles. Choose two of the three circled
+profiles, allowing repetition. The two marked choices on the right
+give \(2(1+4)=10\) horizontal tiles and \(3(5+3)=24\) vertical ones.}
+\label{fig:open}
+\end{figure}
+
+We use a \(W\times H\) pallet and tiles with sides \(a<b\).
+All lengths are positive integers. Tiles translate by arbitrary
+real distances, stay parallel to the walls and have disjoint
+interiors. Boundary contact is allowed. We assume
+\(b\le\min(W,H)\). Otherwise at most one orientation fits, and
+the grid count is exact. Indeed two lower left corners with the
+same indices \((\fl{x/u},\fl{y/v})\) for fixed tile dimensions
+\(u\times v\) give overlapping interiors. We call a \(b\times a\) tile
+horizontal and an \(a\times b\) tile vertical. A \emph{split}
+\((k,l)\) asks for \(k\) horizontal and \(l\) vertical tiles.
+Both counts are nonnegative integers.
+
+For \(T\ge0\) define
+\[
+ \prof_T=\{(i,j)\in\N^2:bi+aj\le T\},\qquad
+ \hull_T=\operatorname{conv}\prof_T .
+\]
+Thus \(i\) counts long sides and \(j\) short sides. Write
+\[
+ P=\fl{W/b}=gp,\qquad R=\fl{W/a}=gr,\qquad
+ g=\gcd(P,R).
+\]
+Our hypothesis is that \(\hull_W\) is the triangle with vertices
+\((0,0),(P,0),(0,R)\). Equivalently,
+\begin{equation}\label{triangle}
+   Ri+Pj\le PR\qquad ((i,j)\in\prof_W).
+\end{equation}
+We impose no order on \(W,H\). Either wall may serve as the width
+provided the orientation counts are interchanged on transposition.
+A \emph{grid} is a rectangular array of identically oriented
+tiles with no gaps.
+
+\begin{theorem}\label{main}
+Suppose \eqref{triangle} holds.
+\begin{enumerate}
+\item The maximum total is
+\[
+  gZ,\qquad Z=\max_{(i,j)\in\prof_H}(ri+pj).
+\]
+The horizontal counts at this total form an arithmetic progression
+of step \(pr\), allowing a singleton. Every term admits a packing
+in at most four grids.
+\item If \(|R-mP|\le1\) for some positive integer \(m\),
+there is a decision algorithm for any split \((k,l)\).
+Every feasible split admits a packing in at most seven grids.
+\end{enumerate}
+The hypothesis, the optimum, the progression, the split decision
+in part~2 and the indicated packings are computable in polynomial
+time in the total binary input length.
+\end{theorem}
+
+\subsection*{Relation to earlier results}
+The shorter-wall version of the two-grid optimum is in
+\cite[Proposition~7.3]{Uniform}. We allow a triangular wall on the
+longer side as well, classify \emph{all} optimal splits and study
+prescribed counts below the optimum. In \cite[Section~1]{One}, writing the threshold as \(u\), a capacity of the form
+\(di+\mathbf1_{i\ge u}\) after removing \(i\) of \(P\) long sides
+satisfies \eqref{triangle} precisely when \(u=P\).
+Indeed the triangle allows \(di+i/P\) short sides. The case \(R=mP+1\) includes this endpoint with no hypothesis on the other wall.
+We also identify exactly what survives the sample inequalities
+of \cite{Sample} on every triangular width.
+
+With a split prescribed, the two orientations may be viewed as
+two types of rectangles with binary multiplicities, as in
+high-multiplicity strip packing \cite{Strip}. We reduce certain
+instances to one-dimensional packing with two item sizes.
+Polynomiality for any fixed number of sizes follows from
+Goemans and Rothvoss \cite{GR}. Here the geometry of a lattice
+polygon also gives a bound on the number of grids.
+
+Problem~55 of the Open Problems Project \cite{TOPP} specifies only
+the total \(n=k+l\). The complexity of that binary problem remains
+open \cite{Marenco}. Section~\ref{many} shows a sharp increase
+in the number of grids when a split is prescribed.
+
+
+\section{Two projections and the maximizing edge}\label{projections}
+
+Project every tile to its half-open height interval. At level \(y\)
+write \(h(y)\) for the number of horizontal tiles present, and
+\(v(y)\) for the number of vertical ones. Since their widths fit,
+\begin{equation}\label{loads}
+           Rh(y)+Pv(y)\le PR .
+\end{equation}
+This also holds at a lower endpoint by taking a level just above it
+and using finiteness. We will sometimes work with these intervals
+alone. Inequality~\eqref{loads} then serves as a necessary condition
+without requiring positions along the width.
+
+\begin{lemma}\label{chains}
+Every packing satisfies
+\begin{equation}\label{two}
+ \bigl(\ce{lp/r},k\bigr)\in P\hull_H,\qquad
+ \bigl(l,\ce{kr/p}\bigr)\in R\hull_H .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Order the vertical intervals by starting level, breaking ties
+arbitrarily. Give the \(i\)th interval, indexed from one, multiplicity
+\[
+            \ce{ip/r}-\ce{(i-1)p/r}.
+\]
+The active intervals at any level are consecutive in this order
+because they have equal lengths. A block of \(v\) consecutive
+intervals contributes at most \(\ce{vp/r}\) copies by subtraction.
+Keep each horizontal interval once. The resulting depth is at most
+\(P\) by \eqref{loads}. Assign the intervals in order of starting
+level to \(P\) lists, each time choosing a list on which the previous
+interval has ended or which is empty. If no such list existed,
+the depth would exceed \(P\). The counts on each list form a
+height profile. Summing gives the first inclusion.
+
+For the second inclusion give the horizontal intervals multiplicities
+\(\ce{ir/p}-\ce{(i-1)r/p}\) and keep all vertical intervals once.
+The same argument uses \(R\) lists. An interval of multiplicity
+greater than one occupies that many different lists.
+\end{proof}
+
+\subsection*{All optimal counts}
+On the line \(ri+pj=Z\), let \(i_*\) and \(j_*\) be the separate
+minima of the two coordinates among the maximizing profiles.
+Since \(\gcd(p,r)=1\), the maximizers are precisely
+\begin{equation}\label{edge}
+ (i_d,j_d)=\bigl(i_*+p(D-d),\,j_*+rd\bigr),\qquad 0\le d\le D ,
+\end{equation}
+for integer \(d\) and some \(D\in\N\). Indeed, consecutive lattice
+points along the line differ by \((-p,r)\), and every intervening
+lattice point satisfies the height inequality.
+
+\begin{proposition}\label{progression}
+Every split satisfying \eqref{two} has \(k+l\le gZ\).
+At equality, the splits satisfying \eqref{two} and those realized
+by packings coincide. Their horizontal counts are
+\begin{equation}\label{ap}
+                 k=gpj_*+prT,\qquad 0\le T\le gD,\quad T\in\mathbb Z .
+\end{equation}
+\end{proposition}
+\begin{proof}
+Apply the functional \(ri+pj\) to the first inclusion. We get
+\[
+ p(k+l)\le r\ce{lp/r}+pk\le PZ.
+\]
+At equality the ceiling costs nothing, so \(r\mid l\). The second
+inclusion gives \(p\mid k\) in the same way. Put \(l=rI,k=pJ\).
+Then \((I/g,J/g)\in\hull_H\) lies on the maximizing line. It lies
+between the endpoints in \eqref{edge}, since a convex combination
+attaining the maximum uses only maximizers. In particular
+\(gj_*\le J\le g(j_*+rD)\), and
+\[
+       rI+pJ=gZ=gr(i_*+pD)+gpj_* .
+\]
+Coprimality gives \(J=gj_*+rT\), proving \eqref{ap}.
+
+For attainment divide \(T=gd+q\), with \(0\le q<g\). Reserve
+two adjacent groups of widths \((g-q)\omega,q\omega\), where
+\[
+             \omega=\max(ra,pb),\qquad g\omega\le W .
+\]
+Use profile \(d\) in the first and, if \(q>0\), profile \(d+1\)
+in the second. The latter index then exists. In a group of width
+\(c\omega\) with profile \((i,j)\) place \(j\) rows of \(cp\)
+horizontal tiles and above them \(i\) rows of \(cr\) vertical tiles.
+The height is \(ja+ib\le H\). Ignore all zero-sized grids.
+These groups give \(p(gj_*+rT)\) horizontal tiles and \(gZ\)
+tiles in all. At \(T=0\) a single group suffices.
+\end{proof}
+
+This proves the geometric assertions in part~1 of Theorem~\ref{main}.
+For the opening board, \(P=4,R=6\). The largest numbers of short
+sides with \(0,1,2,3,4\) long sides are \(6,4,3,1,0\), respectively.
+These satisfy \eqref{triangle}. The height maximizers are
+\((5,1),(3,4),(1,7)\), giving \(g=2,p=2,r=3,Z=17,D=2\).
+For a simple large example, take coprime \(a,b\) and walls \(gab,fab\).
+The progression runs from zero to \(gfab\) in steps of \(ab\),
+as also follows by tiling squares of side \(ab\) \cite{Sample}.
+
+\subsection*{A short boundary calculation}
+The following includes the case of a zero period count in the
+consecutive-side family of \cite{Sample}. Take
+\[
+ \begin{gathered}
+ ta\le W<ta+(b-a),\quad H=mb+sa,\qquad
+ s,t\ge2,\quad m\ge0,\\
+                  (b-a)\max(s,t)<b
+ \end{gathered}
+\]
+with integer parameters. Then \(P=t-1,R=t\), and any fitting
+width sum with \(t\) terms uses only short sides. This proves
+\eqref{triangle}. The optimum is
+\[
+                   mt+st-\min(s,t).
+\]
+Indeed, writing \(i+j=m+s+d\) for a height profile, the score
+\(ti+(t-1)j\) is at most \(t(m+s-1)\) when \(d<0\). Equality
+requires \((i,j)=(m+s-1,0)\). If \(d\ge0\), then
+\(j\ge s+bd/(b-a)\) and the score is at most
+\[
+              t(m+s)-s+d\bigl(t-b/(b-a)\bigr).
+\]
+The maximum on this side occurs only at \((m,s)\).
+Both displayed profiles fit. The possible optimal horizontal
+counts are therefore \(0\) for \(s>t\), \(s(t-1)\) for \(s<t\),
+and both of these for \(s=t\). In the last case the two profiles
+are consecutive on the maximizing line.
+
+\section{Prescribing both counts}\label{prescribed}
+
+We now allow \(k+l\) to be strictly below the optimum.
+We use the following planar fact. An integer point in
+\(n\hull_U\), for \(n\ge1\), is the sum of \(n\) height profiles
+of at most three distinct kinds \cite{LN}. Section~\ref{algorithm}
+gives a polynomial construction, including the segment case.
+
+\subsection*{Divisible widths}
+If \(R=mP\), the first inclusion of \eqref{two} reads
+\((\ce{l/m},k)\in P\hull_H\). It suffices. Use a decomposition
+into \(P\) profiles. For \(c\) copies of \((i,j)\), take a group
+of width \(c\max(ma,b)\) with \(j\) horizontal rows of \(c\)
+tiles and \(i\) vertical rows of \(cm\) tiles. All groups fit in
+the width, since \(\max(Ra,Pb)\le W\). At most six grids occur.
+Delete the excess \(m\ce{l/m}-l<m\) from one last vertical row,
+if needed. This adds at most one grid.
+
+\subsection*{Widths on either side of a multiple}
+We consider the two cases
+\begin{equation}\label{one}
+ R=mP+\sigma,\qquad \sigma\in\{1,-1\},\qquad P\ge2 .
+\end{equation}
+Here \(m\ge1\), and \(m\ge2\) for the minus sign.
+Write \(b=ma+\sigma\delta\). We claim
+\begin{equation}\label{delta}
+             \delta>0,\qquad (P-1)\delta<a .
+\end{equation}
+For the plus sign the pair \((1,m(P-1)+1)\) violates
+\eqref{triangle} by one. Thus \(\max(Ra,Pb)\le W<Ra+\delta\),
+which gives both claims. For the minus sign, \(Pb\le W<(R+1)a\)
+gives \(b<ma\). The pair \((P-1,m)\) violates \eqref{triangle}
+by one, so \(Ra\le W<(P-1)b+ma=mPa-(P-1)\delta\).
+
+\begin{lemma}\label{remove}
+In a system of height intervals satisfying \eqref{loads},
+suppose \(R\) vertical intervals contain a common level.
+They can be deleted, reducing the available height by \(b\)
+and preserving \eqref{loads} for the remaining intervals.
+The same assertion holds for \(P\) horizontal intervals
+and a reduction by \(a\).
+\end{lemma}
+\begin{proof}
+Let \(s\) be the latest start and \(e\) the earliest end of
+the \(R\) intervals, so \(s<e\). They use the full capacity
+\(PR\) on \([s,e)\). Every other interval either ends by \(s\)
+or starts at or after \(e\). Leave the former in place and
+shift the latter down by \(b\). This fits the shorter height
+because \(s\le H-b\) and \(e\ge b\).
+
+Only levels \(y\in[e-b,s)\) can combine the two groups.
+Each deleted interval starts at some \(u\in[e-b,s]\).
+It occupied exactly one of the old levels \(y,y+b\), according
+as \(u\le y\) or \(u>y\). Thus the deleted intervals used \(PR\)
+of the \(2PR\) capacity available at those two levels.
+All surviving intervals now present at \(y\) came from one
+of these levels. This proves the claim, and the same argument
+works for horizontal intervals.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plate,x=.676cm,y=.276cm]
+ \begin{scope}
+   \fill[bluebox] (2,0) rectangle (7,6) (4,6) rectangle (9,12);
+   \fill[amber] (0,6) rectangle (4,10) (7,0) rectangle (11,4);
+   \draw[axis] (2,0) rectangle (7,6) (2,3)--(7,3)
+       (4,6) rectangle (9,12) (4,9)--(9,9)
+       (0,6) rectangle (4,10) (7,0) rectangle (11,4);
+   \foreach \j in {1.5,4.5}\node at (4.5,\j) {V};
+   \foreach \j in {7.5,10.5}\node at (6.5,\j) {V};
+   \node at (2,8) {H}; \node at (9,2) {H};
+   \draw[guide] (4,0)--(4,13.6) (7,0)--(7,13.6);
+   \node at (4,14.23) {\(s\)}; \node at (7,14.23) {\(e\)};
+   \draw[axis] (0,0) rectangle (11,12);
+   \foreach \i in {0,2,4,7,9,11}\node[below] at (\i,-.21) {\(\i\)};
+ \end{scope}
+ \begin{scope}[shift={(13.06,0)}]
+   \fill[amber] (0,6) rectangle (4,10) (2,0) rectangle (6,4);
+   \draw[axis] (0,0) rectangle (6,12)
+         (0,6) rectangle (4,10) (2,0) rectangle (6,4);
+   \draw[guide] (2,0)--(2,12) (4,0)--(4,12);
+   \node at (1,8) {H}; \node at (5,2) {H};
+   \foreach \i in {0,2,4,6}\node[below] at (\i,-.21) {\(\i\)};
+   \node at (3,14.23) {\(b=5\) removed};
+ \end{scope}
+\end{tikzpicture}
+\caption{Read the height coordinate from left to right.
+Bar thickness is the load in \eqref{loads}, here \(4\) for H and
+\(3\) for V. Four vertical intervals of length five fill capacity
+\(12\) between levels four and seven. After deletion the horizontal
+intervals share levels two to four.}
+\label{fig:contract}
+\end{figure}
+
+
+Put \(U=\fl{H/b}\) and reject if \(l>RU\), by the grid
+bound for vertical tiles alone. To treat the two signs together
+use a signed integer \(t\) in the range
+\begin{equation}\label{range}
+ [A,B]=
+ \begin{cases}
+     [0,\fl{l/R}]&\sigma=1,\\
+     [-U,-\ce{l/R}]&\sigma=-1.
+ \end{cases}
+\end{equation}
+The parameter \(t\) imposes a lower bound on the vertical
+count of each list in the first case and an upper bound \(-t\)
+in the second.
+Define
+\[
+ T(t)=\ce{(l-t)/m},\qquad
+ \hull(t)=\operatorname{conv}
+       \{(i,j)\in\prof_H:\ \sigma i\ge t\}.
+\]
+
+\begin{proposition}\label{qtest}
+Under \eqref{one}, a split fits if and only if some integer
+\(t\in[A,B]\) satisfies
+\begin{equation}\label{membership}
+                     (T(t),k)\in P\hull(t).
+\end{equation}
+Every success gives a packing in at most seven grids.
+\end{proposition}
+\begin{proof}
+We use Lemma~\ref{chains} in the following simple form.
+Whenever \(mh(y)+v(y)\le mP\), retain the first vertical
+interval and every \(m\)th one thereafter in start order.
+Along with all horizontal intervals these fit on \(P\) lists.
+For \(L\) vertical intervals we retain \(\ce{L/m}\).
+
+\emph{Plus sign, necessity.}
+From a packing delete full sets of \(R\) vertical intervals
+by Lemma~\ref{remove} until no such set overlaps.
+Let \(t\) be the number of deletions. On height \(H-tb\),
+the remaining intervals satisfy \(mh(y)+v(y)\le mP\).
+For \(h(y)=0\) this follows from \(v(y)\le R-1\).
+Otherwise \eqref{loads} gives
+\(v(y)\le m(P-h(y))+1-h(y)/P\), and \(v(y)\) is integral.
+Make the \(P\) lists and add \(t\) vertical levels to each.
+Their vertical total becomes
+\[
+             Pt+\ce{(l-Rt)/m}=T(t).
+\]
+This proves \eqref{membership}.
+
+\emph{Plus sign, construction.}
+Take a decomposition into \(P\) profiles of at most three kinds.
+Let \(s\ge t\) be the least vertical count. Remove \(s\)
+vertical levels from every profile and reserve height \(sb\)
+at the bottom. If \(l<Rs\), place all vertical tiles there
+in row order, using at most two grids. Above them use at most
+three horizontal grids, one for each profile kind.
+
+Otherwise fill the bottom with \(Rs\) vertical tiles. Above it
+use the divisible construction in \(P\) strips of width \(b>ma\).
+Total vertical capacity is
+\[
+              Rs+m(T(t)-Ps)=mT(t)+s\ge l .
+\]
+Fill the remaining vertical demand one group at a time in row
+order. At most two profile kinds have positive vertical counts
+above the bottom. Counting one bottom grid, three horizontal
+grids, two vertical grids and one partial row gives at most
+seven grids.
+
+\emph{Minus sign, necessity.}
+Delete full sets of \(P\) horizontal intervals instead.
+After \(s\) such deletions the height is \(H'=H-sa\) and
+\(h(y)<P\). Now \eqref{loads} gives
+\[
+ mh(y)+v(y)\le mP-1+h(y)/P,\qquad
+ mh(y)+v(y)\le mP-1 .
+\]
+Add \(\fl{H'/b}\) auxiliary vertical intervals end to end,
+starting at zero. This raises the load \(mh+v\) by at most one.
+Set \(t=-\fl{H'/b}\). The \(P\) lists now contain
+\(\ce{(l-t)/m}\) vertical intervals altogether, with at most
+\(-t\) on any list. In particular \(l-t\le -mPt\), so
+\(l\le -Rt\) and \(t\) is in \eqref{range}. Restore \(s\)
+horizontal levels to each list. This gives \eqref{membership}.
+
+\emph{Minus sign, construction.}
+Again take \(P\) profiles of at most three kinds.
+Let \(s\) be the least horizontal count on any list.
+Place \(s\) full rows of \(P\) horizontal tiles below the
+remaining lists. For \(c\) copies of a profile \((i,j)\), use
+a group of width \(cma\), with \(j-s\) horizontal rows of \(c\)
+tiles and \(i\) vertical rows of \(cm\) tiles. This works
+because \(b<ma\), except that the combined width is \(a\)
+too large for the allowance \(Ra\).
+
+Choose one group with \(j=s\). It has only vertical tiles
+above the full rows. Shorten its width by \(a\) and give
+each of its \(i\) rows one fewer tile. The total width is now
+\(Ra\le W\). The vertical capacity is still sufficient, since
+\[
+              mT(t)-i\ge mT(t)+t\ge l .
+\]
+Take exactly \(l\) of the vertical tiles, filling the groups
+one at a time in row order. There is at most one partial row.
+Counting the bottom part, at most two horizontal grids above
+it, at most three vertical grids and one partial row gives
+at most seven grids.
+\end{proof}
+
+\subsection*{Two choices suffice}
+Let \(h=H\bmod a\) and \(z(u)=\fl{(h-\delta u)/a}\). Put
+\begin{equation}\label{other}
+  t_*=\max(A,l-mT(B)),\qquad
+  t'=\fl{\frac{h-a(z(t_*)+1)}{\delta}} .
+\end{equation}
+\begin{theorem}\label{candidates}
+Test \eqref{membership} at \(t_*\). The only other test needed
+is at \(t'\), and only if \(A\le t'\) and
+\(m\ce{(t_*-t')/m}\le P-2\). One test suffices when \(m\ge P-1\).
+\end{theorem}
+\begin{proof}
+Write \(u_i\) for the vertical count on list \(i\) multiplied by
+\(\sigma\). Thus the actual count is \(\sigma u_i\).
+Set \(V=U\) for the plus sign and \(V=0\) for the minus sign.
+By lattice decomposition, \eqref{membership} is equivalent to
+the existence of integers \(u_1,\ldots,u_P\) with
+\begin{align}
+ t\le u_i\le V,\qquad
+ &\sum_i u_i=\sigma T(t),\label{slots}\\
+ k\le\sum_i\fl{\frac{H-b\sigma u_i}a}
+ &=P\fl{H/a}-mT(t)+\sum_i z(u_i).\label{cost}
+\end{align}
+Indeed the right side counts all horizontal slots left on the
+lists. Any number up to this capacity can be used.
+
+The smallest index in \eqref{range} with \(T(t)=T(B)\) is \(t_*\).
+Every success with \(t\ge t_*\) therefore gives success at \(t_*\).
+Suppose \(t<t_*\) succeeds. Then \(t_*=l-mT(B)\) and
+\(\Delta=T(t)-T(B)=\ce{(t_*-t)/m}\).
+For any \(v\) from \(t\) to \(t_*\), the slots \eqref{slots}
+at \(v\) can accommodate the required sum. For the plus sign,
+\(Pv\le T(v)\le T(t)\le PU\). For the minus sign
+\(Pv\le -T(v)\le0\) by \eqref{range}.
+
+Suppose first that \(m\Delta\ge P\).
+Distribute \(\sigma T(B)\) arbitrarily
+in the slots at \(t_*\). The horizontal capacity is at least
+\[
+ \fl{\frac{PH-bT(B)}a}-(P-1)
+ \ \ge\ \fl{\frac{PH-bT(t)}a}
+ \ \ge\ k .
+\]
+Here \(P\) floors lose at most \(P-1\) against the floor of
+the sum. For the plus sign \(b\Delta/a\ge m\Delta\ge P\).
+For the minus sign \(m\ge2\), so
+\[
+ \frac{b\Delta}a
+ \ge P\left(1-\frac{\delta}{ma}\right)
+ > P-\frac{P}{m(P-1)}\ge P-1
+\]
+by \eqref{delta}. Thus \(t_*\) succeeds.
+
+Now \(t_*-t\le m\Delta\le P-1\). By \eqref{delta},
+\(\delta(t_*-t)<a\), so \(z(t)-z(t_*)\le1\).
+If \(m\Delta=P-1\), raise all entries below \(t_*\) to \(t_*\).
+There are at most \(P-1\) such entries, since
+\[
+       \sigma T(t)\ge Pt_*-\Delta>Pt_*-P .
+\]
+Raising \(f\) entries adds at least \(f\) to the sum and loses at
+most \(f\) in \(\sum_i z(u_i)\). To reach \(\sigma T(B)\), decreases
+can only help and any necessary increase takes at most
+\(\max(0,\Delta-f)\) unit steps. Each loses at most one in \(z\),
+as \(\delta<a\). The total loss is at most
+\(\max(f,\Delta)\le P-1\), covered by the gain \(m\Delta\)
+in \eqref{cost}. Thus \(t_*\) succeeds again.
+
+Finally let \(m\Delta\le P-2\). Let \(v\) be the largest index from
+\(t\) to \(t_*\) with \(z(v)=z(t)\). Raise every \(u_i<v\)
+to \(v\). This leaves \(\sum z(u_i)\) unchanged.
+Adjust the sum of the new entries to \(\sigma T(v)\) within
+\([v,V]\). If it must decrease, decrease entries, which only
+increases their \(z\)-values weakly. If it must increase, at most
+\(T(t)-T(v)\) unit steps are needed, since the sum before raising
+was \(\sigma T(t)\). Each step loses at most one in \(z\),
+as \(\delta<a\). In either case the gain \(m(T(t)-T(v))\)
+in \eqref{cost} covers the loss. Thus \(v\) succeeds. It equals
+\(t_*\) or the last index at which \(z\) is strictly larger,
+namely \(t'\) in \eqref{other}. In the latter case \(t'\ge t\),
+so \(m\ce{(t_*-t')/m}\le m\Delta\le P-2\).
+\end{proof}
+
+\begin{example}
+The second candidate can be necessary for either sign.
+On \(16\times20\) with \(a=4,b=5\), take \(k=10,l=4\).
+Here \(P=3,R=4\) and \(m=\delta=1\). Choosing \(t_*=1\)
+leaves height \(15\), with room for just nine horizontal
+tiles. At \(t'=0\), one strip holds four vertical tiles and
+the other two hold five horizontal tiles each.
+
+On \(28\times21\) with \(a=4,b=7\), take \(k=5,l=14\).
+Here \(P=4,R=7,m=2\). At \(t_*=-2\) all four lists need
+two vertical levels, leaving at most one horizontal level each.
+At \(t'=-3\) take three copies of \((3,0)\) and one
+of \((0,5)\). The shortened group has five vertical tiles
+in each of three rows. Drop one of the fifteen.
+Both examples have \(m\ce{(t_*-t')/m}=P-2\).
+\end{example}
+
+\section{Comparison with sampling}\label{sample}
+
+We give the precise relation to \cite{Sample}, since a test that
+finds all optimal splits can still admit many impossible splits.
+For a fixed unit side \(b\) put
+\[
+ X(z)=\max_{(i,j)\in\prof_W}(i+jz),\qquad
+ Y(w)=\max_{(i,j)\in\prof_H}(i+jw).
+\]
+The sampled test requires nonnegative integer entries \(C_x,D_y\)
+for integers \(x\ge P,y\ge Q_0=\fl{H/b}\).
+With linear interpolation between adjacent integers it asks for
+\begin{equation}\label{tables}
+ \begin{gathered}
+ C_x+D_y\le xy,\qquad
+ C(X(z))\ge lz,\qquad D(Y(w))\ge kw
+                       \qquad(z,w\ge0).
+ \end{gathered}
+\end{equation}
+It requires a second table after exchanging \(a,b\) and \(k,l\),
+and imposes the grid bounds
+\(l\le R\fl{H/b},\, k\le P\fl{H/a}\).
+
+\begin{proposition}\label{equiv}
+Under \eqref{triangle} the sampled test is equivalent to \eqref{two}.
+\end{proposition}
+\begin{proof}
+By \eqref{triangle}, \(X(z)=\max(P,Rz)\).
+At \(z=P/R\) we have \(C_P\ge c=\ce{lP/R}\).
+Interpolate the crossing inequality at \(Y(w)\) to obtain
+\(c+kw\le PY(w)\) for all \(w\ge0\). These inequalities are
+equivalent to \((c,k)\in P\hull_H\). Indeed the hull is closed
+under coordinatewise decrease in the nonnegative quadrant, so
+a separating functional may be taken nonnegative. Normalize its
+first coefficient to one, or take the limit after dividing by
+\(w\) if that coefficient is zero.
+
+Conversely the inclusion implies both grid bounds by the coordinate
+maxima of \(\hull_H\). Take
+\[
+      C(x)=c+Q_0(x-P),\qquad D(y)=Py-c .
+\]
+Both functions are nonnegative on their domains, and the crossing
+slack equals \((x-P)(y-Q_0)\). The inclusion gives the row
+demand. At \(z=P/R\) the column demand holds, and the slope
+after that point is \(Q_0R\ge l\). This yields the first table.
+Interchanging the labels proves the other equivalence.
+\end{proof}
+
+\begin{corollary}\label{loss}
+For \(3\times4\) tiles on \(9\times12t\), \(t\) a positive integer,
+the sampled test admits exactly two impossible splits at each total
+from \(8t\) through \(9t-1\) and none at any other total.
+The optimum is \(9t\).
+\end{corollary}
+\begin{proof}
+Here \(P=2,R=3\) and the triangle condition holds. Write
+\(l=9u+j\), with \(0\le j\le8\), and assume \(l\le9t\).
+The height hull has intercepts \(3t,4t\). By \eqref{two}
+the sampled bounds are
+\[
+  \ce{2l/3}+\ce{3k/4}\le 6t,\qquad
+  \ce{3k/2}+\ce{4l/3}\le12t .
+\]
+For the geometric answer \(m=1\) and \(P-1=1\), so only
+\(t_*=\fl{l/3}\) is needed. Let \(U=12t-4t_*\) and
+\(F(i)=\fl{(U-4i)/3}\). Remove \(t_*\)
+vertical levels from each list in \eqref{membership}. The lists then share \(l-3t_*=0,1\) or \(2\) vertical levels. Their maximum
+horizontal totals in these cases are, respectively,
+\[
+     2F(0),\qquad F(0)+F(1),\qquad
+     \max\{2F(1),F(0)+F(2)\},
+\]
+omitting the last alternative when \(U<8\). Substitution
+gives the following deficits from \(8(t-u)\).
+\[
+\begin{array}{c|rrrrrrrrr}
+ j&0&1&2&3&4&5&6&7&8\\ \hline
+ 8(t-u)-k_{\rm sampled}&0&2&3&3&4&6&6&7&8\\
+ 8(t-u)-k_{\rm feasible}&0&2&3&4&5&6&6&7&8
+\end{array}
+\]
+Both sets of horizontal counts begin at zero and are intervals.
+For each \(0\le u<t\) the two extra pairs occur at \(j=3,4\),
+both of total \(8t+u\). A vertical grid attains the area bound
+\(9t\).
+\end{proof}
+
+There are \(2t\) false positives, exponentially many in the
+binary input length along \(t=2^d\). In \cite{Sample} a different
+family exhibits many false splits at the optimum itself.
+Proposition~\ref{progression} excludes that behavior whenever
+one wall satisfies \eqref{triangle}.
+
+
+\section{When full cuts fail}\label{cuts}
+
+A \emph{guillotine} packing can be separated into individual tiles
+by repeatedly cutting a current rectangle from edge to edge, parallel
+to a side and through no tile interior. Empty pieces are allowed.
+For background on guillotine pallet loading see \cite{TTS}.
+All the constructions in Theorem~\ref{main} are guillotine.
+Cut off the full rows, separate the groups, then separate the grids
+and any partial row. This conclusion can fail for prescribed counts
+as soon as the distance of \(R\) from the nearest multiple of \(P\)
+is two.
+
+We compare the sampled test, arbitrary packings and guillotine
+packings in two families. With \(i\) long levels the short-side
+maxima \(\fl{(H-bi)/a}\) are respectively \(4,2,1\) and \(5,3,2,1\).
+Hence the ordinary packing rows also follow from the general
+algorithm in \cite{Interleaved}. We give direct proofs, including
+which counts \emph{force} a non-guillotine packing. The common
+argument excluding full cuts is in Section~\ref{many}.
+
+\begin{theorem}\label{thirteen}
+Take \(3\times5\) tiles on a \(15g\times13\) pallet, \(g\ge1\).
+For \(0\le l\le10g\) write \(l=10q+j\), \(0\le j<10\).
+In each of the three problems below the horizontal counts form
+an interval starting at zero. Its upper endpoint is
+\[
+                    K=12g-9q-d_j
+\]
+with the following deficits.
+\[
+\begin{array}{l|*{10}{c}}
+ j&0&1&2&3&4&5&6&7&8&9\\ \hline
+ \text{Sampled test}&0&2&3&3&5&5&6&8&8&9\\
+ \text{Packing}&0&2&3&4&5&5+\mathbf1_{q=0}&6&8&8&9\\
+ \text{Guillotine packing}&0&2&3&4&5&6&6&8&8&9
+\end{array}
+\]
+The sampled test accepts exactly \(g+1\) infeasible splits.
+Exactly \(g-1\) splits can be packed but admit no guillotine
+packing. Each of these has an eight-grid construction.
+\end{theorem}
+
+Here \(P=3g,R=5g\), so \eqref{triangle} follows by multiplying
+the width inequality by \(g\). All three tests exclude \(l>10g\)
+by the vertical grid bound. The optimum is \(13g\), attained
+by one horizontal row and two vertical rows. For \(g=2\) the
+exceptional split is \(k=10,l=15\) (Figure~\ref{fig:cross}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plate,x=.354cm,y=.354cm]
+ \fill[ink] (0,0) rectangle (30,13);
+ \tilegrid{0}{0}{5}{3}{2}{1}
+ \tilegrid{10}{0}{3}{5}{5}{1}
+ \tilegrid{25}{1}{5}{3}{1}{4}
+ \tilegrid{0}{3}{3}{5}{2}{1}
+ \tilegrid{6}{5}{5}{3}{2}{1}
+ \tilegrid{16}{5}{3}{5}{3}{1}
+ \tilegrid{0}{8}{3}{5}{5}{1}
+ \tilegrid{15}{10}{5}{3}{2}{1}
+ \draw[axis] (0,0) rectangle (30,13);
+ \foreach \x in {0,6,10,16,25,30}
+   \draw[axis] (\x,0)--(\x,-.32) node[below] {\(\x\)};
+ \foreach \y in {3,5,8,10,13}
+   \draw[axis] (0,\y)--(-.32,\y) node[left] {\(\y\)};
+ \draw[axis] (30,1)--(30.32,1) node[right] {\(1\)};
+ \draw[axis] (15,13)--(15,13.32) node[above] {\(15\)};
+\end{tikzpicture}
+\caption{Ten horizontal and fifteen vertical tiles. The unused
+rectangles have areas \(8,2,5\). A first cut at \(x=25\) is
+possible. No arrangement with these counts permits a complete
+sequence of guillotine cuts.}
+\label{fig:cross}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thirteen}, bounds and constructions]
+The height polygon has nonnegative coordinates with
+\(i\le2,\ 3i+2j\le8\), as is seen by trying \(i=0,1,2\).
+By Proposition~\ref{equiv} the sample inequalities reduce to
+\[
+       3\ce{3l/5}+2k\le24g,\qquad
+       3l+2\ce{5k/3}\le40g .
+\]
+Substitution gives the first row.
+
+For a \(15\times13\) block use the minus case of
+Proposition~\ref{qtest}, with \(P=3,R=5,m=2\).
+The largest horizontal count with \(j\) vertical tiles is the
+maximum of \(\sum_{i=1}^3 f(u_i)\), where
+\[
+ f(0)=4,\quad f(1)=2,\quad f(2)=1,\qquad
+ 0\le u_1\le u_2\le u_3\le2,\quad j\le 2\sum_i u_i-u_3.
+\]
+Indeed the last inequality holds for the three vertical counts
+in \eqref{membership}. Conversely take the cap \(u_3\) and
+reduce the sum of the counts to \(\ce{(j+u_3)/2}\), which
+only increases horizontal capacity. In lexicographic order of
+the ten triples, the pairs of vertical capacity and horizontal
+total are
+\[
+ (0,12),(1,10),(2,9),(3,8),(4,7),
+ (6,6),(5,6),(6,5),(8,4),(10,3).
+\]
+Use \(q\) blocks at \((10,3)\), a block for the remainder
+\(j\) if nonzero, and fill every other block horizontally.
+This attains the last row of the table by guillotine packings.
+
+For \(j=5,\ q\ge1\), start with Figure~\ref{fig:cross}.
+Extend its left edge by \(15(q-1)\) and its right edge by
+\(15(g-q-1)\). On the left extend the bottom grid by
+\(3(q-1)\) columns and both upper grids by \(5(q-1)\)
+columns each. On the right extend the four-tile column by
+\(3(g-q-1)\) columns. This gives \(k=12g-9q-5\) and
+\(l=10q+5\), with the same eight grids. All lower counts
+follow by deletion.
+\end{proof}
+
+\begin{proof}[Excluding the extra sampled count at \(j=3\)]
+Suppose \(l=10q+3,\ k=12g-9q-3\).
+In Lemma~\ref{chains} use each of the two prefix counts
+\[
+            F_c(n)=\fl{(3n+c)/5},\qquad c=1,4 .
+\]
+Give vertical interval \(i\) multiplicity \(F_c(i)-F_c(i-1)\).
+Either choice retains \(6q+2\) intervals, and every consecutive
+block of \(v\) retains at most \(\ce{3v/5}\). Hence both give
+\(3g\) lists. As
+\(3(6q+2)+2k=24g\), each list has profile \((0,4)\) or
+\((2,1)\). Exactly \(3q+1\) have profile \((2,1)\).
+These fill height \(13\) and each has a vertical interval
+at level \(4\), in every possible order of its three intervals.
+
+The original vertical intervals at level \(4\) are a prefix,
+of length \(N\) say, since none can end before level \(5\).
+Thus \(F_1(N)=F_4(N)=3q+1\). This requires
+\(15q+4\le3N<15q+6\), an impossibility.
+\end{proof}
+
+\begin{proof}[The exceptional count at \(j=5\)]
+Suppose \(k=12g-9q-5,\ l=10q+5\). Floor lower coordinates.
+For guillotine packings we may also take the cuts integral.
+Discard empty branches of a cutting tree and rebuild from the
+leaves with each width and height as small as possible.
+A join takes a sum in one direction and a maximum in the other.
+Thus all dimensions are integral, the root still fits, and any
+slack can be assigned to one child at each cut.
+
+In a unit column containing \(x\) horizontal and \(y\) vertical
+tiles put \(D=8-2x-3y\). This is nonnegative by the height polygon.
+The sum over columns is \(120g-10k-9l=5\).
+Each residue class of columns modulo five has \(3g\) columns
+and meets every horizontal tile once. Its sum of \(D\)'s
+is therefore \(-2k\equiv1\pmod3\). All five sums must be one.
+The only possible column profiles \((x,y)\) are
+\[
+                  (4,0),\qquad(2,1),\qquad(1,2),
+\]
+with exactly five columns of the middle kind.
+
+First consider \(q=0\). Number the unit rows from zero.
+Each of the residue classes \(1,2\) modulo three has four rows
+and meets every horizontal tile once. On either class \(\mathcal R\)
+the width inequality gives
+\[
+              \sum_{y\in\mathcal R}\ce{3v(y)/5}\le12g-k=5 .
+\]
+Every vertical tile meets these two classes together in at least
+three rows, so one class has \(\sum v(y)\ge8\).
+For \(0\le v\le4\) one has \(\ce{3v/5}\ge2v/3\).
+Thus all five vertical tiles meet a common row. Their widths
+are disjoint, forcing fifteen columns with just one vertical
+tile, contrary to the middle count five.
+
+For \(q>0\) the exclusion of guillotine packings follows
+from Theorem~\ref{stairs} with \(d=2\).
+\end{proof}
+
+\subsection*{Growing all dimensions}
+The same classification holds for the pallet and tile sides
+\[
+ (W',H',a',b')=(15g\lambda+3g,\,13\lambda+2,\,3\lambda,\,5\lambda+1),
+ \qquad \lambda>3g
+\]
+with \(\lambda\) integral. On both axes send each coordinate \(x\)
+to \(\lambda x+\fl{x/5}\). This sends walls to walls, increases a
+distance of three to at least \(3\lambda\), and sends five to \(5\lambda+1\).
+Each new grid therefore fits inside the image of its old bounding
+box, with the same row and column counts. Conversely
+divide all coordinates by \(\lambda\) and floor them. This preserves
+the required integer separations for the old tiles and recovers
+both wall lengths. Both maps preserve a guillotine dissection,
+discarding any empty pieces that collapse. On either wall the
+same pairs of side counts fit in both problems, since these
+are the one-dimensional instances of the same maps. Thus the
+sampled test also agrees. Taking \(\lambda=3g+3\) gives coprime tile
+sides and allows all five binary inputs to grow.
+
+\subsection*{Four long sides suffice for failure}
+
+Theorem~\ref{main} gives guillotine packings for every triangular
+width with \(P\le3\). This bound too is sharp.
+
+\begin{theorem}\label{four}
+Let \(g\ge1\), \(a=2g+1\), \(b=3g+1\), \(W=3ga\), \(H=3b+a\).
+Then \(P=2g,\ R=3g\). For \(0\le l\le9g\) put \(l=9q+j\),
+\(0\le j<9\). The horizontal maxima are \(10g-8q-d_j\), where
+\[
+\begin{array}{l|*{9}{c}}
+ j&0&1&2&3&4&5&6&7&8\\ \hline
+ \text{Sampled test}&0&2&3&3&4&6&6&7&8\\
+ \text{Packing}&0&2&3&3+\mathbf1_{q=0}&5&6&6&7&8\\
+ \text{Guillotine packing}&0&2&3&4&5&6&6&7&8
+\end{array}
+\]
+For \(g=2\) the split \((9,12)\) on \(30\times26\) requires
+a non-guillotine packing.
+\end{theorem}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plate]
+\begin{scope}[x=.32cm,y=.32cm]
+ \fill[ink] (0,0) rectangle (12,15);
+ \foreach \n in {0,1,2,3}{\tilegrid{2*\n}{4*\n}{3}{3}{1}{1}}
+ \tilegrid{9}{0}{3}{3}{1}{5}
+ \tilegrid{0}{3}{2}{4}{1}{3}
+ \tilegrid{2}{7}{2}{4}{1}{2}
+ \tilegrid{3}{0}{2}{4}{1}{1}
+ \tilegrid{4}{11}{2}{4}{1}{1}
+ \tilegrid{5}{0}{2}{4}{1}{2}
+ \tilegrid{7}{0}{2}{4}{1}{3}
+ \draw[axis] (0,0) rectangle (12,15);
+ \foreach \x in {0,3,6,9,12}
+   \draw[axis] (\x,0)--(\x,-.3) node[below]{\(\x\)};
+ \foreach \y in {3,4,7,8,11,12,15}
+   \draw[axis] (0,\y)--(-.3,\y) node[left]{\(\y\)};
+\end{scope}
+\begin{scope}[shift={(5.32cm,0)},x=.18cm,y=.18cm]
+ \fill[ink] (0,0) rectangle (30,26);
+ \foreach \n in {0,1,2,3}{\tilegrid{5*\n}{7*\n}{7}{5}{1}{1}}
+ \tilegrid{22}{0}{7}{5}{1}{5}
+ \tilegrid{0}{5}{5}{7}{1}{3}
+ \tilegrid{5}{12}{5}{7}{1}{2}
+ \tilegrid{7}{0}{5}{7}{1}{1}
+ \tilegrid{10}{19}{5}{7}{1}{1}
+ \tilegrid{12}{0}{5}{7}{1}{2}
+ \tilegrid{17}{0}{5}{7}{1}{3}
+ \draw[axis] (0,0) rectangle (30,26);
+ \foreach \x in {0,5,10,15,22,30}
+   \draw[axis] (\x,0)--(\x,-.5) node[below]{\(\x\)};
+ \foreach \y in {5,7,12,14,19,21,26}
+   \draw[axis] (0,\y)--(-.5,\y) node[left]{\(\y\)};
+\end{scope}
+\end{tikzpicture}
+\caption{The two equivalent descriptions when \(g=2\).
+The squares on the left represent the horizontal tiles on the
+right. In the left picture exactly three unit cells are empty.}
+\label{fig:four}
+\end{figure}
+
+\begin{proof}
+The width and height profiles are respectively
+\[
+              3i+2j\le6g,\qquad 4i+3j\le15 .
+\]
+Indeed \(2b=3a-1\), and \(bi+aj\le W\) implies \(i\le2g<a\)
+and \(3i+2j\le6g+i/a\). The converse is immediate.
+At height \(H\) the four short-side maxima are \(5,3,2,1\).
+We can thus use a \(6g\times15\) board with types
+\(3\times3\) and \(2\times4\) in place of the horizontal
+and vertical tiles.
+
+To justify this change, on each axis retain the order of every
+pair of disjoint interval interiors. Place each tile just after
+its latest predecessor or at zero if none exists. This is possible
+in the old order, since all steps are positive. The resulting
+endpoints are lengths of chains of tiles. Each chain fitted on
+the old axis, hence fits on the new one. The argument works
+both ways and applies to whole grids. For a cutting tree the
+same conclusion follows from the sums and maxima of the two
+child dimensions. Each parent dimension is the maximum of
+lengths of chains determined by the tree.
+
+The sampled inequalities, in addition to the grid bounds, are
+\[
+       4\ce{2l/3}+3k\le30g,\qquad
+       4l+3\ce{3k/2}\le45g .
+\]
+These give the first row. To attain the last row, use \(q\)
+blocks of width six with nine vertical and two horizontal
+tiles, then a width-six block for \(j>0\) and fill the rest
+horizontally. In the residual block put \(\fl{j/3}\) full
+vertical rows below two strips of width three. For
+\(j=1,\ldots,8\), take respectively
+\[
+ (1,0),(2,0),(0,0),(1,0),(1,1),(0,0),(1,0),(1,1)
+\]
+additional vertical counts on the strips and fill upwards
+with squares. When \(j=3,\ q\ge1\), Figure~\ref{fig:four}
+gives the extra tile for two blocks. Extend the bottom and
+upper left grids by \(2(q-1)\) and \(3(q-1)\) columns,
+respectively, and the right grid by \(2(g-q-1)\) columns.
+This gives \(10g-8q-3\) squares and \(9q+3\) vertical tiles
+in eleven grids.
+
+\emph{The sampled excess at \(j=4\).}
+Suppose \(l=9q+4,\ k=10g-8q-4\). Apply the two prefix
+rules \(F_c(n)=\fl{(2n+c)/3}\), \(c=1,2\), as in the proof
+of Theorem~\ref{thirteen}. Both give \(6q+3\) vertical
+intervals on \(2g\) lists. Their combined length with all
+horizontal intervals is \(30g\), so every list is full.
+Exactly \(2q+1\) lists have profile \((3,1)\) and the
+others have \((0,5)\).
+
+In each mixed list exactly one vertical interval has started
+by height \(7/2\) and two by height \(15/2\), in any order
+of the four intervals. If \(N_1,N_2\) count the original
+vertical starts by these heights, then for both \(c\),
+\[
+           F_c(N_1)=2q+1,\qquad F_c(N_2)=4q+2 .
+\]
+Thus \(N_1=3q+1,\ N_2=6q+3\). At height \(15/2\) the
+original packing has \(N_2-N_1=3q+2\) vertical tiles and at
+least \(2g-2q-1\) squares from the pure lists. Their widths
+sum to at least \(6g+1\), a contradiction.
+
+At \(j=3\), Corollary~\ref{stepgap} with \(d=3,\ e=1\)
+excludes the extra tile for \(q=0\). For \(q>0\),
+Theorem~\ref{stairs} gives the guillotine exclusion.
+\end{proof}
+
+\section{The exact number of grids}\label{many}
+
+On a triangular width every optimal split takes at most four
+grids. One tile below the optimum the minimum for a prescribed
+split can be exponential in the binary input length. Earlier
+examples requiring many grids at the optimum occur outside the
+triangular case \cite{Uniform,Threshold}. Here we determine the
+minimum over all packings of each specified split.
+
+\begin{theorem}\label{stairs}
+For integers \(d\ge3,\ 1\le q<g,\ 1\le e\le\min(q,d-2)\), put
+\begin{gather*}
+ a=(d-1)g+1,\quad b=dg+1,\quad W=dga,\quad H=db+a,\\
+ l=d^2q+de,\qquad k=(d+2)(d-1)g-(d^2-1)q-de .
+\end{gather*}
+The width is triangular. With \(l\) vertical tiles the maximum
+horizontal count is \(k\), and the minimum number of grids for
+this split is \(3d+2\). No guillotine packing attains \(k\).
+When \(e=1\) the guillotine maximum is \(k-1\).
+The same conclusions with \(d=2,\ e=1\) hold for the
+exceptional pairs \(l=10q+5,\ k=12g-9q-5\) of
+Theorem~\ref{thirteen}, including the enlarged boards.
+\end{theorem}
+
+In each case the unrestricted optimum exceeds \(k+l\) by
+\(g-q\). Take \(g=2,\ q=e=1\) and let \(d\) grow. The input
+length is \(O(\log d)\), and \(3d+2\) grids are necessary
+one tile below the optimum. The construction nevertheless
+needs only five records of consecutive grids.
+
+\begin{proof}
+For \(d\ge3\), \(da-(d-1)b=1\).
+A pair \(bi+aj\le W\) has \(i\le(d-1)g<a\), hence
+\[
+       di+(d-1)j\le d(d-1)g+i/a .
+\]
+Drop the final fraction by integrality. The converse holds as
+well, so \(P=(d-1)g,\ R=dg\) and \eqref{triangle} holds.
+At height \(H\) there are at most \(d+2\) horizontal levels
+if no vertical level is used and \(d+1-i\) if \(1\le i\le d\)
+vertical levels are used. Both bounds are attained since
+\(b/a=1+g/((d-1)g+1)\), with the fraction in
+\([1/d,1/(d-1))\). Maximizing the score in
+Theorem~\ref{main} gives the stated difference \(g-q\).
+
+Use the change of lengths in Section~\ref{cuts}. Write \(u,v\)
+for the new widths of the horizontal and vertical tiles.
+Use tile heights \(d,d+1\) and board height \(D=d(d+2)\).
+The new widths are
+\[
+\begin{array}{c|ccc}
+         &u&v&\text{board width}\\ \hline
+ d=2     &5&3&15g\\
+ d\ge3   &d&d-1&d(d-1)g .
+\end{array}
+\]
+The height maxima just computed are exactly those for the new
+lengths. For \(d=2\) use the polygon \(3i+2j\le8\) in
+Theorem~\ref{thirteen}. We can therefore take integral coordinates
+in these dimensions even for lower bounds on real packings.
+
+\emph{Construction.}
+For \(d=2\) use Figure~\ref{fig:cross} and its extensions.
+For \(d\ge3\) we give coordinates in the original units, extending
+the pattern of Figure~\ref{fig:four}. Let
+\[
+        X=da(q-e),\qquad c=(d-1)(g-q)-e .
+\]
+Each row below specifies grids by lower left corner, column
+count and row count. Use every index in its indicated range.
+\[
+\begin{array}{c|cc|cc|l}
+ \text{type}& x&y&\text{columns}&\text{rows}&\text{indices}\\ \hline
+ \mathrm H&0&0&e+(d-1)(q-e)&1&\\
+ \mathrm H&X+iea&ib&e&1&1\le i\le d\\
+ \mathrm V&0&ib+a&d(q-e)+(i+1)e&1&0\le i<d\\
+ \mathrm V&X+iea+eb&ib&(d-i)e&1&0\le i<d\\
+ \mathrm H&dqa+eb&0&c&d+2&
+\end{array}
+\]
+Between heights \(ib\) and \(ib+a\), the preceding left
+vertical grid ends at \(X+iea\) when \(i>0\).
+The horizontal row ends by the start of the right vertical
+grid when \(i<d\), since \((d-1)b\le da\). Between heights
+\(ib+a\) and \((i+1)b\) the next left grid ends at
+\(X+(i+1)ea\le X+iea+eb\). All these grids end by \(dqa+eb\),
+and the last stack fits since \(dqa+(d-1)(g-q)b\le W\).
+The paired vertical grids give \(dq+e\) tiles per index.
+The horizontal counts sum to \(k\).
+
+For \(d\ge3,\ e=1\), one fewer horizontal tile is easy to
+separate by full cuts. In the new units fill \(q\) blocks of
+width \(d(d-1)\) with \(d^2\) vertical and \(d-1\) horizontal
+tiles each. Use one strip of width \(d\) for \(d\) vertical
+tiles and one horizontal tile. Fill the rest horizontally.
+
+\emph{Rows forced in every packing.}
+As in Lemma~\ref{chains}, retain \(T=\ce{lP/R}\) vertical
+intervals and all horizontal intervals on \(P\) lists.
+Their total unused height \(PD-dk-(d+1)T\) is \(e\).
+Another horizontal tile cannot fit. Each list is as full
+as possible for its vertical count since \(e<d\). A list
+with \(i>0\) vertical intervals has slack \(d-i\), and a
+pure horizontal list has zero slack. The number of purely horizontal lists is
+\[
+       P-(T+e)/d
+       =c=\begin{cases}
+          3g-3q-2&d=2,\\
+          (d-1)(g-q)-e&d\ge3 .
+       \end{cases}
+\]
+In particular \(c>0\).
+Every unit row \(y\) has horizontal and vertical counts
+\(h_y,v_y\) with \(h_y\ge c\).
+
+Mark rows \(y=i(d+1)-1\) for \(1\le i\le d\), numbering
+from zero. Every vertical tile meets exactly one marked row.
+For \(d\ge3\), the width bound gives \(v_y\le dq+e\) since
+\(e<d-1\). The sum over the marked rows is \(d(dq+e)\), so
+each attains this bound, has \(h_y=c\) and leaves \(e\) cells
+empty. These account for all \(de\) empty cells. For \(d=2\)
+the bound is \(v_y\le5q+3\) and the two marked counts sum to
+\(10q+5\). Thus they are \(5q+2,5q+3\) in some order, both
+horizontal counts are \(c\), and the rows leave four and one
+empty cells respectively, accounting for all five.
+
+Every unmarked row is full. For \(d\ge3\) it has \(v_y\le dq\),
+since \(v_y\) is divisible by \(d\). For \(d=2\) it has
+\(v_y\le5q\) by divisibility by five. In both cases it has
+strictly more horizontal and strictly fewer vertical tiles
+than any marked row.
+
+\emph{Counting grid starts and ends.}
+Write \(H_y,V_y\) for the numbers of tiles starting in row \(y\),
+taking zero outside the board, and let \(s=d+1\). Then
+\[
+ H_y-H_{y-d}=h_y-h_{y-1},\qquad
+ V_y-V_{y-s}=v_y-v_{y-1}.
+\]
+Thus
+\[
+     V_0>V_s>\cdots>V_{(d-1)s}>0,\qquad
+     0<V_{s-1}<V_{2s-1}<\cdots<V_{ds-1}.
+\]
+The first chain uses \(V_{ds}=0\). In one residue class modulo
+\(s\), a vertical grid contributes a constant on consecutive
+starts. Every strict drop requires a grid to end and every
+strict rise requires one to begin. The two distinct classes
+therefore need at least \(2d\) vertical grids.
+
+Before row \(d\) there are no endings and every row is full,
+so \(h_0=h_{d-1}\). Thus \(H_0>H_d=h_d>0\), while
+\(H_{ds}>H_{ds-d}\). One horizontal grid has last start zero,
+one has first start \(ds\), and a third meets start \(d\).
+Also \(H_{is}>0\) for \(1\le i<d\) by the rise after each
+marked row. These cover all nonzero residues modulo \(d\),
+giving at least \(d+2\) horizontal grids. This proves the
+minimum \(3d+2\).
+
+\emph{Full cuts.}
+Suppose a cutting tree exists. Follow its initial vertical
+cuts into a full-height block containing a hole. For \(d=2\)
+choose the hole on the row with only one. In the block,
+the numbers of empty cells on the marked rows are congruent
+modulo \(v\). Indeed each residue class of rows modulo \(d\)
+has \(d+2\) rows, exactly one marked. It meets every horizontal
+tile in the block once. All contributions from vertical tiles
+are multiples of \(v\).
+
+For \(d\ge3\), all the marked rows in this block therefore
+have the same positive deficit of at most \(e<v\). For \(d=2\)
+each has deficit one or four. In either case no deficit is
+a sum of tile widths. The block width is such a sum by any
+full row, so every row contains tiles. Thus a first horizontal
+cut is necessary.
+
+On either side of this cut the adjacent row must be full.
+Otherwise the next row inwards is full, and the tiles touching
+the cut still occupy their entire widths there. The remaining
+tiles in that full row would express the deficit as a sum of
+widths. But a full adjacent row forces \(d\) full rows on its
+side, since both tile heights are at least \(d\). This gives
+\(2d\) consecutive full rows, whereas the marked rows leave
+at most \(d\) in succession.
+\end{proof}
+
+\begin{corollary}\label{stepgap}
+For the sizes of Theorem~\ref{stairs} with \(d\ge3,\ g\ge1\)
+and any \(0\le l\le d^2g\), write \(l=d^2q+de+\rho\),
+\(0\le e,\rho<d\). The horizontal maximum is
+\[
+ (d+2)(d-1)g-(d^2-1)q-de-\rho
+ -\min\{d-1-e,\ \max(0,e-q)+\mathbf1_{\rho>0}\}.
+\]
+When \(\rho=0\) and \(1\le e\le d-2\), the sampled test accepts
+the count before the minimum is subtracted. It fits precisely
+when \(e\le q\).
+\end{corollary}
+\begin{proof}
+This is a closed form on a subfamily of \cite{Interleaved}.
+Put \(p=d-1\) and continue in the new units. Suppose the
+count before subtraction, less an integer \(h\), fits.
+The prefix lists now have \(T=dpq+pe+\rho\) vertical intervals
+and total slack \(e-\rho+dh\), so \(h\ge0\). Suppose \(e+h<p\).
+If \(J\) lists are full and purely horizontal, every other list
+with \(i\) vertical intervals has slack at least \(d-i\).
+Hence
+\[
+  e-\rho+dh\ge d(P-J)-T,\qquad J\ge P-pq-e-h.
+\]
+Thus \(v_y\le dq+e+h\), since
+\(\fl{d(e+h)/p}=e+h\). Summing over the \(d\) marked
+rows gives \(h\ge\mathbf1_{\rho>0}\).
+The number of empty cells on any row is congruent to \(v_y\)
+modulo \(d\) and hence at least \(v_y-dq\).
+Summing over all rows gives
+\[
+   de+\rho+d^2h\ge(d+1)l-Ddq=de+\rho+d^2(e-q)+d\rho .
+\]
+Therefore \(h\ge e-q+\mathbf1_{\rho>0}\), proving the upper bound.
+
+For loss \(p-e\), use \(q\) full blocks as in the proof of
+Theorem~\ref{stairs}. In one more block put \(e\) complete
+vertical rows and one more vertical tile in each of \(\rho\)
+strips of width \(d\) above them. Fill upwards and fill the
+other blocks horizontally. This option is needed only when
+\(e>0\), which implies \(q<g\). The residual block has
+\(p(d+1-e)-\rho\) horizontal tiles.
+
+For the other loss put \(e'=\min(q,e)\). Start with the
+construction of Theorem~\ref{stairs} for \(e'\), or with
+\(q\) full blocks and pure horizontal strips if \(e'=0\).
+We need this option only for \(e<p\). In the pure part replace
+\(e-e'\) strips by strips with \(d\) vertical tiles each and,
+if \(\rho>0\), replace one more by a strip with \(\rho\) vertical
+tiles. Fill the remainders horizontally. There is room since
+\(p(g-q)-e'\ge e-e'+\mathbf1_{\rho>0}\). Each replaced strip
+loses one more horizontal tile than the number of vertical
+tiles added.
+
+Finally the height hull in these units has inequalities
+\(i,j\ge0,\ i\le d,\ (d+1)i+dj\le D\), since all four
+vertices are integral. For \(\rho=0,\ 1\le e\le d-2\), the
+two rounded inclusions of \eqref{two} at \(h=0\) satisfy the
+coordinate bounds. On the sloping edge their slacks are
+\(e,0\), since \(d\mid l\) and the horizontal count is
+\(-e\bmod p\). This proves the sampled assertion.
+\end{proof}
+
+\clearpage
+\section{Bit complexity and short certificates}\label{algorithm}
+
+Let \(L\) be the total binary length of the input, including the
+counts when prescribed. The planar integer hull theorem of
+Harvey \cite{Harvey} computes \(\hull_U\) in polynomial bit time
+from the three inequalities \(x,y\ge0,\ bx+ay\le U\). The same bound applies
+to \(\hull(t)\) with its additional coordinate bound. The hull
+has \(O(L)\) vertices. Its upper boundary may also be computed
+by the Euclidean recursion of \cite[Lemma~22.2]{Uniform}.
+Checking \eqref{triangle} needs only the width vertices.
+Maximizing \(ri+pj\) over the height vertices gives \(Z\), and
+the extreme maximizing vertices give \eqref{edge}. Alternatively,
+maximizing \((H+1)(ri+pj)+i\) breaks ties toward the largest
+\(i\), since each strict loss in the original integer score costs
+at least \(H+1\). Use \(j\) in place of \(i\) for the other end.
+
+\begin{lemma}\label{decompose}
+For nonnegative integers \(U,x,y\) and an integer \(n>0\) one can test
+\((x,y)\in n\hull_U\) and on success produce a sum of \(n\)
+profiles of at most three kinds, given with their multiplicities,
+in polynomial bit time. This also holds for \(\hull(t)\).
+\end{lemma}
+\begin{proof}
+The decomposition follows from the lattice-polygon theorem of
+Levy and Nathanson \cite{LN}. For \(\hull(t)\), start with \(U=H\).
+If \(t\ge0\) is a lower bound, subtract it from the first coordinate
+of each profile. Replace \(U\) by \(U-bt\) and \(x\) by \(x-nt\),
+rejecting if either becomes negative. Add the subtracted amount
+back to each profile at the end. An upper bound is retained directly.
+
+Test membership using the hull. We give a direct search for just
+one triangle containing \(z=(x/n,y/n)\).
+If one coordinate is zero, use the floor and ceiling of the
+other coordinate with the required multiplicities. This also
+settles every degenerate hull.
+
+Join the origin to the other vertices to find a containing
+triangle with lattice vertices. Let \(D>0\) be its doubled area.
+When \(D=1\), the two edge vectors from one vertex form an
+integer basis, so multiplying the barycentric coordinates of
+\(z\) by \(n\) gives integer multiplicities. Each vertex is a
+profile, since it belongs to the original knapsack triangle.
+
+Suppose \(D>1\). Translate the triangle to \(0,u,v\) with
+\(\det(u,v)=D\). We first find a lattice point other than a vertex.
+If the coordinates of \(u\) have common divisor \(d>1\), use
+\(u/d\). Otherwise use the extended Euclidean algorithm to find
+\(w\) with \(\det(u,w)=1\). Replace \(w\) by
+\(w-\fl{\det(w,v)/D}u\). Its coefficients on \(u,v\) now have
+the form \(\alpha,1/D\), with \(0\le\alpha<1\) an integer multiple
+of \(1/D\). Their sum is at most one.
+
+We can arrange that every barycentric coordinate of the new
+lattice point is at most \(2/3\). If the coordinate at a vertex
+is \(1-\epsilon>2/3\), multiply the displacement from that vertex
+by \(\ce{1/(3\epsilon)}\). The other two coordinates now sum to
+a number in \([1/3,2/3]\). Joining the resulting point to the
+vertices gives subtriangles of doubled area at most \(2D/3\).
+Keep any positive-area one containing \(z\) and repeat. All
+lattice vertices stay in the original box. The determinant
+shrinks at each step, so \(O(\log(D+1))\) steps with polynomial
+bit lengths suffice.
+\end{proof}
+
+Apply Lemma~\ref{decompose} to the divisible case or to at most
+two instances of \eqref{membership}. All arguments have \(O(L)\)
+bits. A grid is specified by its lower left corner, orientation,
+number of columns and number of rows. Check containment, separation
+of every pair of grid rectangles, and the sum of products of the
+two counts for each orientation. Thus a positive certificate has
+\(O(L)\) bits and can be verified without expanding the packing.
+This completes the proof of Theorem~\ref{main}.
+
+For \(d\ge3\) in Theorem~\ref{stairs}, each row of the construction table
+describes one affine progression of grids as in \cite{Interleaved}.
+To verify the counts sum the arithmetic progressions. The
+containment inequalities are affine, so check both endpoints.
+Within each repeated row the grid height is at most \(b\)
+and successive origins rise by \(b\). Between two such rows
+at most two index differences permit vertical overlap.
+For each difference both horizontal overlap inequalities are
+linear in one index. Intersection of integer intervals decides
+whether both can hold. For a single grid against a progression,
+all four overlap inequalities are linear in one index.
+Thus the five records have \(O(L)\) bits in total and can
+be checked in polynomial bit time. Evaluating the affine formulas
+gives direct access to any grid within its record.
+
+\subsection*{Scope}
+Below the optimum the algorithm for prescribed counts covers
+\(R\bmod P\in\{0,1,P-1\}\), including all triangular widths with
+\(P\le3\). For any remaining width, if \(p\mid k\) and \(r\mid l\)
+then \eqref{two} is again exact. It reduces to
+\((l/r,k/p)\in g\hull_H\). Decompose into \(g\) profiles of at most
+three kinds and use the same groups of width \(c\omega\) as in
+Proposition~\ref{progression}, giving at most six grids.
+Sections~\ref{cuts} and~\ref{many} distinguish the guillotine
+and unrestricted answers in further families. For further restrictions on the
+height profiles see \cite{Interleaved}. The general prescribed
+split for the other remainders remains open.
+
+\subsection*{Verification}
+The accompanying code computes the upper boundary by Euclidean
+division and returns grids in the original coordinates. The finite
+audit compares the algorithm with an independent enumeration of
+interval systems on \(554\) small boards. It covers
+\(1\le a<b\le6,\ a\le4,\ b\le W\le14,\ b\le H\le12\)
+subject to \eqref{triangle}. Lower coordinates can be floored since
+all separating distances are integers. The enumeration chooses at
+each successive row how many intervals of each type begin, subject
+to the actual width bound and the remaining height. Every packing
+gives such a system. Conversely each accepted case in the comparison
+has its returned grid packing checked cell by cell. Across
+\(135\,527\) decisions in the scope of Theorem~\ref{main} the two
+answers agree. A further \(2\,313\) comparisons on \(17\) boards
+with \(R=mP-1\) give the same agreement.
+
+For Theorems~\ref{thirteen} and~\ref{four} we also compare
+with independent recursions over all integral first cuts.
+For Theorem~\ref{stairs} an audit of \(2\,376\) sampled
+pairs at \(3\le d\le13,\ 1\le g\le8,\ 0\le q<g,\ 1\le e\le d-2\)
+finds \(798\) feasible splits. The algorithm from
+\cite{Interleaved} agrees throughout. The audit expands
+the five records for each feasible case into \(3d+2\) grids
+and checks their bounding rectangles.
+
+The accompanying Lean files \texttt{SampleFace} and \texttt{SampleLayers}
+formalize the maximizing profile argument and the link between grid
+plans and real placements. \texttt{SampleProgression} verifies the
+optimum, the split classification, the four-grid construction and
+the opening example. \texttt{SampleBoundary} treats the short
+boundary calculation. \texttt{ProfileDecision} proves the criterion
+with at most two hull tests for the three remainders.
+\texttt{ProfileSeven} and \texttt{ProfileCutoff} establish the
+seven-grid bound and the cutoff in Theorem~\ref{candidates}.
+For Theorem~\ref{main}(2), \texttt{ProfileVerify} proves soundness
+and completeness of a verifier using at most three profile types.
+\texttt{ProfileJoint} proves the sampled reduction, and
+\texttt{ProfileNine} and \texttt{ProfileLoss} cover
+Corollary~\ref{loss}. \texttt{FifteenClassify} checks the split
+and cut criteria on \(15g\times13\) and their enlargements.
+The remaining cut and grid bounds, the efficient lattice
+decomposition and the bit complexity use the proofs above.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the binary packing problem, directed the
+investigation and set the verification criteria. OpenAI Codex developed
+the arguments, software, formalizations, figures and manuscript,
+and carried out the literature searches and computational checks.
+
+\clearpage
+\begin{thebibliography}{99}
+
+\bibitem{Uniform}
+N. Abdul-Hadi, \emph{Uniform waste bounds and short certificates
+for pallet loading}, preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/4666104b30caaad1a84683785229977489d47394/problems/14-pallet-loading/pallet.tex}{Source at revision \texttt{4666104}}.
+
+\bibitem{One}
+N. Abdul-Hadi, \emph{Pallet loading with one change in each line
+capacity}, preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/ebcb9f4ed8f2cbead724665cc4eb3908f4d88b87/problems/14-pallet-loading/one-change.tex}{Source at revision \texttt{ebcb9f4}}.
+
+\bibitem{Sample}
+N. Abdul-Hadi, \emph{Sampling a pallet packing at every scale},
+companion manuscript.
+
+\bibitem{Interleaved}
+N. Abdul-Hadi, \emph{Interleaved layers for prescribed orientations
+in pallet loading}, companion manuscript.
+
+\bibitem{Threshold}
+N. Abdul-Hadi, \emph{A sharp width threshold for pallet loading
+with many bands}, companion manuscript.
+
+\bibitem{Strip}
+A. Bloch-Hansen, R. Solis-Oba and A. Yu,
+\emph{High multiplicity strip packing with three rectangle types}.
+\href{https://www.csd.uwo.ca/~ablochha/2DHMSPP.pdf}{Extended manuscript}.
+
+\bibitem{TOPP}
+E. D. Demaine, J. S. B. Mitchell and J. O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}.
+
+\bibitem{GR}
+M. X. Goemans and T. Rothvoss, \emph{Polynomiality for bin packing
+with a constant number of item types}.
+\href{https://arxiv.org/abs/1307.5108}{arXiv:1307.5108v2} (2020).
+
+\bibitem{Harvey}
+W. Harvey, \emph{Computing two-dimensional integer hulls},
+SIAM Journal on Computing \textbf{28} (1999), 2285--2299.
+\href{https://doi.org/10.1137/S009753979528977X}{doi:10.1137/S009753979528977X}.
+
+\bibitem{LN}
+K. Levy and M. B. Nathanson, \emph{Pick's theorem and sums of
+lattice points}, in \emph{Connections in Discrete Mathematics},
+Cambridge University Press (2018), 278--282.
+\href{https://arxiv.org/abs/1511.02747}{arXiv:1511.02747}.
+
+\bibitem{Marenco}
+J. Marenco, \emph{Column (and row) generation algorithms for the
+pallet loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+
+\bibitem{TTS}
+A. G. Tarnowski, J. Terno and G. Scheithauer,
+\emph{A polynomial time algorithm for the guillotine pallet loading problem},
+INFOR \textbf{32} (1994), 275--287.
+\href{https://doi.org/10.1080/03155986.1994.11732257}{doi:10.1080/03155986.1994.11732257}.
+
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,749 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.12in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools,booktabs,array}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{url}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={The bit cost of checking pallet-loading certificates},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\bits}{\ell}
+\newcommand{\Pack}{\mathsf{Pack}}
+\newcommand{\Nat}{\mathbb N}
+\newcommand{\id}[1]{\text{\small\ttfamily #1}}
+\newcommand{\yes}{\mathsf{yes}}
+\newcommand{\no}{\mathsf{no}}
+\newcommand{\search}{\mathsf{search}}
+\newcommand{\word}[1]{\texttt{#1}}
+\definecolor{ink}{HTML}{153A42}
+\definecolor{warm}{HTML}{F7D9A4}
+\definecolor{cool}{HTML}{B7DCDC}
+\definecolor{line}{HTML}{517078}
+\tikzset{wall/.style={draw=ink,line width=.92pt},
+ fine/.style={draw=line,line width=.33pt},
+ tile/.style={draw=ink,line width=.7pt},
+ accent/.style={font=\small\sffamily\bfseries,text=ink},
+ axis/.style={draw=ink,line width=.6pt,-{Stealth[length=1.7mm]}},
+ piece/.style={font=\small\sffamily\bfseries,text=ink}}
+\setlength{\emergencystretch}{1.4em}
+\setlength{\intextsep}{12pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\raggedbottom
+\title[The bit cost of pallet-loading certificates]{The bit cost of checking pallet-loading certificates}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{Primary 68Q25, 68V15. Secondary 05B45, 52C15}
+\keywords{Pallet loading, packing certificates, bit complexity, Lean}
+\begin{document}
+\begin{abstract}
+A short string can prescribe tiles on a board whose dimensions are
+exponentially large. A checker that allocates the board before testing
+the string can spend exponential time even on a rejection.
+We give a Lean proof of a polynomial charge for checking every string
+in a waste-based reduction of pallet loading. With \(J\) one plus the
+combined binary length, the formal bound is \(O(J^6)\) under a
+quadratic charge at the largest word width used. We give accepted
+words attaining this order and a direct multitape implementation
+whose bit cost separates arithmetic from cell scans. The certificate length is polynomial in the
+five input lengths when normalized waste is polynomially bounded.
+\end{abstract}
+\maketitle
+
+\section{What the verifier must do}\label{sec:problem}
+
+Problem~55 of the Open Problems Project \cite{TOPP} asks for the
+complexity of packing identical rectangles with quarter turns.
+A list of individual placements may already have
+exponential length in the bits of the count. A second difficulty arises even when we have a short
+description. How much work can an arbitrary proposed certificate
+make the verifier do?
+
+Write \(\Pack(A,B,u,v,n)\) for the following predicate on positive
+integers. Choose \((w_i,h_i)\) independently from
+\(\{(u,v),(v,u)\}\) and real numbers \(x_i,y_i\) for \(1\le i\le n\).
+Require
+\[
+  0\le x_i\le A-w_i,\qquad 0\le y_i\le B-h_i
+\]
+and, for each distinct pair, at least one of
+\[
+ x_i+w_i\le x_j,\quad x_j+w_j\le x_i,\quad
+ y_i+h_i\le y_j,\quad y_j+h_j\le y_i .
+\]
+Boundary contact is allowed. Lean calls this predicate
+\id{PalletLoading.RealPacks}. Let \(g=\gcd(u,v)\) and put
+\begin{equation}\label{eq:waste}
+ K=\floor{A/g}\floor{B/g}-n(u/g)(v/g),\qquad k=\max(1,K).
+\end{equation}
+An area deficit gives a negative answer. The maximum with one
+keeps the size estimates uniform through deficits and exact tilings.
+
+For instance, ask for \(10\,000\) copies of
+\(10\,000\times10\,001\) on a \(100\,010\,001\times10\,000\)
+board. The five canonical fields total just 83 bits, but the board
+has over a trillion unit cells. The reduction considered here leaves
+this board unchanged. If the proposed word has only two bits, we
+can reject it as too short before allocating a single cell.
+Section~\ref{sec:sharp} explains the construction.
+
+We study the variant in \cite[\S7]{kernel}. That section proves a
+length bound and distinguishes its Lean reduction from the other
+algorithm in the same paper. Here we account for the arithmetic
+and the geometric work of the Lean variant. The upper bound includes
+all arithmetic branches. We also identify a family that attains it
+and give a sequential bit simulation.
+
+\newpage
+\section{The binary statement}\label{sec:statement}
+
+The input \(X\) consists of five separately delimited bit strings.
+The low bit comes first, so a string \(c\,t\) has value \(c+2[t]\),
+with the empty string worth zero. High zeros are allowed. All five
+values must be positive. A sixth stream supplies the certificate \(z\).
+Let \(L\) be the total length of the five fields, \(m=|z|\) and
+\(J=L+m+1\). For \(d>0\) write \(\bits(d)=1+\floor{\log_2 d}\) and
+put \(\bits(0)=1\).
+
+A trace records an action count \(T\) and a maximum magnitude \(P\).
+At the end we include \(T\) in the maximum to allow dense addresses.
+The signed word width and the charge are
+\begin{equation}\label{eq:charge}
+   \beta=1+\bits(\max(P,T)),\qquad \mathcal C=T\beta^2 .
+\end{equation}
+The same width applies to every action. Section~\ref{sec:arithmetic}
+specifies the operations and Section~\ref{sec:cells} the scan charges.
+This is a compositional resource measure for a fixed program. We
+use a direct simulation to interpret it as an upper bound up to
+a constant factor on a bit machine.
+
+\begin{theorem}[Checked in Lean]\label{th:main}
+There is a single verifier \(\mathcal V(X,z)\) with the following
+properties. Put
+\[
+ c=2\cdot10^{11},\qquad S=4096\bigl(512(2c)^2+1\bigr)^2,
+ \qquad D=S(65c)^2 .
+\]
+For \emph{every} input and certificate, including rejections,
+\begin{equation}\label{eq:main}
+   T\le S J^4,\qquad
+   \beta\le65cJ,\qquad \mathcal C\le D J^6 .
+\end{equation}
+Every acceptance gives five positive values satisfying \(\Pack\).
+Conversely, for positive fields with a packing there is an accepted
+word of at most \(2(900(6k)^4+k)\) bits.
+
+For \(C,d\in\Nat=\{0,1,\ldots\}\) and \(k\le CL^d\), set
+\(M=2\,332\,802\,C^4 L^{4d}\).
+The original packing exists if and only if some accepted word
+has length at most \(M\) and charge at most \(D(L+M+1)^6\).
+\end{theorem}
+
+\begin{theorem}[Sharp charge and bit simulation]\label{th:sharp}
+The largest charge for combined length \(J-1\) is \(\Theta(J^6)\).
+This holds even if the maximum is restricted to accepted words.
+A deterministic multitape machine can decide the verifier's answer
+in
+\begin{equation}\label{eq:tape}
+ O\bigl((L+1)^3+(m+1)^4\log_2(m+2)\bigr)
+\end{equation}
+bit steps.
+\end{theorem}
+
+Lean checks the lower bound for every combined length
+\(J-1\ge28\). The multitape simulation is a separate mathematical
+argument. The lower bound concerns the convention in
+\eqref{eq:charge}. A machine can use short coordinates during a
+long scan even if earlier arithmetic needed large words.
+
+\subsection*{Two length parameters}
+The distinction matters even for accepted inputs. On the board
+from Section~\ref{sec:problem} the normalized waste is \(10\,000\).
+The verifier will ask for exactly \(40\,000\) bits, two per tile
+and two per vacant cell. Place the tiles side by side with their
+long sides horizontal. They fill all but the last column.
+The same arrangement can be specified by one rectangle and
+two array dimensions. Thus a bound for this particular word
+format need not hold for a different description of the packing.
+
+\newpage
+\section{From real coordinates to the next free cell}\label{sec:model}
+
+Flooring all lower left coordinates preserves every separation.
+For integer \(w\), \(x+w\le y\) implies
+\(\floor{x}+w\le\floor{y}\). The same argument preserves containment.
+First dividing all coordinates by \(g\) gives integral tile lengths
+and permits the two reduced walls to be rounded down. Scaling
+back proves the converse.
+
+We use the following previously checked geometric reduction
+\cite[\S7]{kernel}. Its input is the five original integers.
+It computes a tag \(\yes,\no\) or \(\search(Q)\). The first two give
+the answer. For the third,
+\(Q=(W,H,a,b,N)\) is an equivalent real packing request, with
+\begin{equation}\label{eq:search}
+ 1\le a\le b\le6k,\qquad 1\le W,H,N\le900(6k)^4,\qquad
+ WH=Nab+k,\qquad k=K>0.
+\end{equation}
+The reduction can change tile lengths by signed coordinate maps
+preserving the unit vacancies. On thin boards it can remove whole
+periods of width \(ab\). These existence proofs supply the answer
+equivalence. The verifier computes only the arithmetic data.
+
+The tag \(\yes\) accepts just the empty word, and \(\no\) rejects
+every word. In the search case use two-bit symbols in the order
+read. At the first free cell in increasing order of \((y,x)\),
+place an \(a\times b\) tile for \word{00}, a \(b\times a\) tile for
+\word{01}, or a vacant unit square for \word{10}. Reject \word{11},
+an incomplete pair, an unavailable cell or a tile beyond the target
+count. Delete every cell of the piece. Success requires an empty
+list and a remaining count of zero.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.57cm,y=.57cm]
+\newcommand{\plate}[5]{%
+ \draw[tile,fill=#5] (#1,#2) rectangle ++(#3,#4);}
+\foreach \j/\lab in {0/{After six symbols},1/{The seventh symbol},2/{The full word}} {
+ \begin{scope}[shift={({9.1*\j},0)}]
+  \node[accent] at (2.5,5.8) {\lab};
+  \foreach \t in {1,2,3,4} {
+    \draw[fine] (\t,0)--(\t,5) (0,\t)--(5,\t);
+  }
+  \plate{0}{0}{3}{1}{warm}
+  \plate{3}{0}{1}{3}{cool}
+  \plate{4}{0}{1}{3}{cool}
+  \plate{0}{1}{3}{1}{warm}
+  \plate{0}{2}{1}{3}{cool}
+  \plate{1}{2}{1}{3}{cool}
+  \foreach \x/\y/\l in {1.5/.5/1,3.5/1.5/2,4.5/1.5/3,1.5/1.5/4,.5/3.5/5,1.5/3.5/6}
+    \node[piece] at (\x,\y){\l};
+  \ifnum\j=0
+    \fill[ink] (2.5,2.5) circle (2.2pt);
+    \node[font=\small] at (2.5,-.78) {7 cells free};
+  \else
+    \fill[ink] (2,2) rectangle (3,3);
+    \node[piece,text=white] at (2.5,2.5){7};
+    \ifnum\j=1
+      \node[font=\small] at (2.5,-.78) {\word{10} at \((2,2)\)};
+    \else
+      \foreach \y/\l in {3/8,4/9} {
+        \plate{2}{\y}{3}{1}{warm}
+        \node[piece] at (3.5,{\y+.5}){\l};}
+      \node[font=\small] at (2.5,-.78) {8 bars, 1 hole};
+    \fi
+  \fi
+  \draw[wall] (0,0) rectangle (5,5);
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{Reading \word{01 00 00 01 00 00 10 01 01} on a \(5\times5\)
+board with \(1\times3\) bars. The numbers give the symbol order.
+At the dot a horizontal bar would hit tiles 2 and 3.}
+\label{fig:bars}
+\end{figure}
+
+An integral packing and its unit vacancies partition the board.
+Whichever piece contains the first free cell must start there,
+since its own lower left cell is free and no later. Induction gives
+a word of exactly \(N+k\) symbols. Conversely every successfully
+deleted tile is contained and disjoint from earlier tiles. This
+proves the semantic and length assertions using \eqref{eq:search}.
+
+Figure~\ref{fig:bars} illustrates why the order of the tests matters.
+Dropping the last pair gives eight legal symbols, each of which
+would fit in turn. The length test alone rejects that prefix.
+Replacing the seventh pair by \word{01} preserves the length.
+Now the proposed horizontal tile has area three but deletes just
+one free cell. The seventh test must reject it.
+
+\newpage
+\section{Charging the arithmetic}\label{sec:arithmetic}
+
+A trace \((t,p)\) composes with \((s,q)\) as
+\((t+s,\max(p,q))\). A row of \(r\) slots and a list of integers
+contributes \(r\) and the largest absolute value on the list.
+Signs and addresses enter through \eqref{eq:charge}.
+Throughout, a slot allows a bounded operation on a constant number
+of words. The specification reserves fixed blocks of slots for
+certain loops. It suffices for bit simulation to realize each such
+block within a constant times its allowance.
+
+\subsection*{The straight-line part}
+Inputs, literals below 32 and constant answer tags cost one write.
+The scalar operations are addition, subtraction, multiplication,
+Euclidean quotient and remainder, minimum, maximum, comparisons,
+Boolean operations, conversion between naturals and integers, and
+selection. Subtraction on naturals and conversion to naturals
+truncate below zero. For division by zero the quotient is zero
+and the remainder is the dividend.
+For divisor \(d\ne0\) the remainder lies in \([0,|d|)\). A selection charges the test
+and \emph{both} alternatives. Thus even expressions in an unused
+alternative have a defined value and cost. We also allow the
+binary digit count of a word, implemented by scanning its bits.
+
+An operation charges its input expressions and one result write.
+Pairing wires adds the input charges, and assembling or projecting
+a fixed record costs a write. The peak includes each written
+magnitude, using the largest field of a record. A repeated expression
+is charged on each use. The inductive predicate \id{Fixed} derives
+the \emph{same} expression for all inputs. Apart from these
+operations it permits the two bounded algorithms below. The
+existence of a mathematical function giving the right output
+does not by itself qualify it as a circuit instruction.
+
+\subsection*{Extended Euclid}
+The state consists of two remainders \(r,s\) with a pair of signed
+coefficients on each. Initially use \(r=x,s=y\) with pairs
+\((1,0),(0,1)\). For \(r>0\), put \(q=\floor{s/r}\) and replace
+\[
+ (r,s)\longmapsto(s\bmod r,r),\qquad
+ (U,V)\longmapsto(V-qU,U)
+\]
+for the corresponding coefficient vectors. The returned state
+at \(r=0\) agrees with the extended gcd recurrence in mathlib \cite{mathlib}.
+Two continuing divisions more than halve \(r\). Indeed, if
+\(e=s\bmod r>0\), then \(r\bmod e<e\) and \(r\bmod e\le r-e\).
+The iteration budget \(2\bits(x)\) therefore suffices.
+
+Each visited state, including the last, costs 16 slots. These cover
+the test, quotient, remainder, two products, two differences and
+counter update with register moves. The unused slots in the terminal block pay for
+initialization, including the digit count and its doubling. The
+trace includes the temporary values and counter. For coefficient
+\(v\) of \(y\), use \(I=v\bmod x\) and recover its companion as
+\((Iy-\gcd(x,y))\mathbin{\mathrm{div}}x\).
+No gcd or modular inverse oracle is used.
+
+\subsection*{An accelerated interval search}
+Set \(D_0=2\max(K,0)\), even in unused branches, and let \(a\le b\) be the
+normalized tile sides. When \(a>D_0\) and \(K>0\), the reduction brackets
+\(I/a\), where \(I\) is the reduced inverse of \(b\) modulo \(a\).
+Start with \(l/q=0/1,\ h/r=1/1\). The residuals are
+\(X=Iq-al\) and \(Y=ah-Ir\). Stop if \(D_0<q+r\). For \(X>Y\)
+the update is
+\begin{equation}\label{eq:run}
+ j=\min\left\{\floor{\frac{X-1}{Y}},
+                 \floor{\frac{D_0-q}{r}}\right\},
+ \qquad (l,q)\longleftarrow(l,q)+j(h,r).
+\end{equation}
+For the other branch reflect the interval and negate \(I\),
+then reflect back. Initialization costs 12 slots. Each visited
+state costs 64, including two reflected trials of 28 slots each
+and eight for control. There are at most \(2\bits(a)\) updates.
+In the coprime search case each nonterminal update reduces the
+residual sum by a factor at most \(2/3\), as proved in
+\id{KernelAccelerate}. The metered loop uses that same budget.
+
+\newpage
+The loop also runs in unused alternatives. Its
+invariant is \(X,Y\ge0\), with positive denominators bounded by
+\(\max(1,D_0)\) and absolute numerators at most their denominators.
+For the update with \(X\ge Y>0\), both bounds on \(j\) are
+nonnegative and they preserve the residual and denominator bounds.
+If \(Y=0\) the first quotient is zero. Reflection preserves the
+invariant. Thus on \(h_0\)-bit inputs every product, dividend,
+quotient and column update takes \(O(h_0+1)\) bits, even when
+the geometric argument for the chosen interval is irrelevant.
+
+\subsection*{What remains in the circuit}
+The interval and the signed wall residues determine the two
+new sides and two wall images by fixed arithmetic. For example,
+with wall \(w\), signed residues \(i,j\), old sides \(a,b\) and
+new sides \(c,d\), one branch computes
+\[
+ t=\floor{\frac{w-j-b(i-j)I}{ab}},\qquad
+ w'=j+d\bigl((i-j)I'+tc\bigr),
+\]
+where \(I'\) is the new coefficient. A fill test reduces a single
+coefficient modulo a side. The residue test for side \(s\) compares
+\(K\) with the minimum of \(xy\) and \((s-x)(s-y)\), for the
+two wall remainders \(x,y\) modulo \(s\).
+
+Write \(W\ge H\) and \(a\le b\) for the current walls and sides,
+\(p=ab,\ f=\floor{H/a}+b,\ q=\floor{H/p}\).
+For \(K>0\) and \(H<3p\), the excess number of periods is
+\[
+ \max\{0,\floor{W/p}-(K+1)(2(2f+q(4f+4))+6)\}.
+\]
+Multiplying this by \(p\) and by \(H\) gives the two subtractions
+from width and count. No iteration over the removed strip occurs.
+The remaining cases use fixed comparisons \cite[\S7]{kernel}.
+
+\section{Why the charged work is polynomial}\label{sec:cells}
+
+\subsection*{A width invariant}
+The formal proof gives a register an index \(i>0\). Its output
+magnitude is below \(2^i\). Its trace has at most \(F(i)=512i^2\)
+actions and every magnitude in it is below \(2^{F(i)}\).
+The input indices are digit counts. Combine input indices by
+addition and allow one more bit for a result write. Products,
+sums and differences satisfy this rule. For signed division use
+\(\lvert u\mathbin{\mathrm{div}}v\rvert\le |u|+|v|\), by subtracting
+the remainder and using \(|v|\ge1\) when \(v\ne0\).
+The action estimates use
+\[
+ F(i)+F(j)\le F(i+j),\qquad
+ F(i)+256(i+1)+1\le F(i+1).
+\]
+For the two loops, \(256(i+1)\) covers the additional actions.
+The Euclidean proof allows a coefficient to gain \(i+1\) bits
+per step over at most \(2i\) steps. The interval invariant bounds
+the trial values by \(16(i+2)\) bits. Both scratch bounds fit
+inside \(F(i+1)\). Projecting an output or raising its index does
+not discard any scratch cost.
+
+For numerical input length \(L_0=\sum\bits(x_i)\) the full arithmetic
+expression has index at most \(R(L_0)=2\cdot10^{11}(L_0+1)\).
+The large factor comes from charging both alternatives and allowing
+slack at intermediate records. For example, the normalized board
+gets \(i=20(L_0+1)+36\), its slack gets \(j=5i+9\), and the side
+change gets \(24\,000(i+j+1)\). Adding the remaining indices gives
+\(20\,160\,101\,560L_0+58\,128\,304\,599\), below \(R(L_0)\).
+
+\subsection*{An allocation test}
+Charge \(8L+56\) for the five field loaders and positivity check.
+When a value is zero the verifier returns before reading the sixth
+stream. Otherwise \(L_0\le L\). The decoder reserves 16 slots per
+pair and final state, even on malformed words, plus \(8(m+1)\)
+for length handling. Allow 24 for dispatch and guards.
+
+If a search word has \(s\) symbols, check \(WH=Nab+k\)
+and \(s=N+k\) before creating the board. Hence
+\begin{equation}\label{eq:guard}
+    WH=Nab+k\le 36s^3+s .
+\end{equation}
+The verifier already knows the reduced side bound from the
+kernel theorem. It charges \(8(W+H+WH)\) to emit the free cells
+in row order. A word of the wrong length pays no initialization
+charge. In particular, the arithmetic that produces \(W,H\)
+can handle exponentially large dimensions without visiting
+their cells.
+
+\subsection*{Deleting a piece}
+Suppose the ordered list of free cells has length \(r>0\).
+Use its first cell as the origin of the next piece \(P\).
+Filter out the cells in \(P\) and let \(r'\) be the new length.
+Since the cells are distinct, the equality
+\[
+                    r'+\operatorname{area}(P)=r
+\]
+is equivalent to containment in the free set. Filtering preserves
+order. This one pass suffices for a test even when the piece
+extends past the board. The allowance \(64(r+1)\) covers an
+explicit pass with charge \(32r+4\) and 48 further slots for
+the piece, count and control. It includes failed attempts.
+A symbol on an empty list costs eight, and the final test
+costs \(8(r+1)\).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.27cm,y=.014cm]
+ \foreach \q/\j/\n in {0/25/1,1/22/2,2/19/3,3/16/4,4/13/5,5/10/6,6/7/7,7/6/8,8/3/9}{
+   \pgfmathsetmacro{\p}{4.6*\q}
+   \draw[fill=cool,draw=ink,line width=.48pt] (\p,0) rectangle ++(3,{\j*10});
+   \node[font=\footnotesize,text=ink] at ({\p+1.5},{\j*10+24}) {\j};
+   \node[font=\small] at ({\p+1.5},-28) {\n};
+ }
+ \draw[fill=ink,draw=ink] (27.6,0) rectangle ++(3,70);
+ \draw[draw=ink] (-.8,0)--(40.5,0);
+ \node[anchor=west,accent] at (16,245) {Free cells before each symbol};
+ \node[font=\footnotesize,anchor=west,text=ink] at (16,201)
+   {The vacancy removes just one cell.};
+ \draw[axis] (29.1,176)--(29.1,120);
+ \node[font=\footnotesize,anchor=west] at (41.1,-28) {Symbol};
+\end{tikzpicture}
+\caption{The word in Figure~\ref{fig:bars} incurs \(64(121+9)=8\,320\)
+slots for its nine attempts. The parser and length handling use 312 slots, the guard 24,
+initialization 280 and the end test 8, giving \(8\,944\) reader
+slots. Field loading and the arithmetic reduction are separate.}
+\label{fig:scan}
+\end{figure}
+
+\begin{proof}[Action bound in Theorem~\ref{th:main}]
+By \eqref{eq:guard}, the initial area and every list length are
+at most \(36s^3+s\). Each wall is at most the area. With
+\(U_s=36s^3+s\), initialization and all passes together cost at most
+\[
+ 8\bigl(3U_s+8(U_s+1)(s+1)\bigr)\le 8\cdot300(s+1)^4 .
+\]
+This inequality holds by expansion. Including the parser and
+guards gives an upper bound of \(24(m+1)+24+2400(m+1)^4\).
+
+Set \(i=R(L+m)=cJ\) and \(V=4F(i)=512(2cJ)^2\).
+The arithmetic and field loading each use at most \(F(i)\) slots.
+The reader bound gives
+\[
+ T\le 2F(i)+24(m+1)+24+2400(m+1)^4
+   \le4096(V+1)^2\le SJ^4 .
+\]
+The field loader needs at most \(L+2\) magnitude bits. Reader
+integers, including attempted endpoints and guard products, fit
+in \(8(i+1)\) bits by the register bounds on the reduced data
+and the count \(m\). To finish \eqref{eq:main} we need a linear
+width bound on arithmetic scratch as well.
+\end{proof}
+
+\newpage
+\section{The sharp order of the global charge}\label{sec:sharp}
+
+A product invariant reduces the scratch estimate from quadratic to linear.
+
+\begin{lemma}\label{lem:width}
+The arithmetic expression uses \(O(L+1)\) slots and every
+magnitude it records has \(O(L+1)\) bits.
+\end{lemma}
+\begin{proof}
+In a Euclidean state let \(M_0\) be the maximum of one and the absolute coefficients
+and put \(d_0=\max(1,r,s)\). If \(r>0\), the next state has
+\(d_1=r\) and \(M_1\le (1+q)M_0\). Therefore
+\[
+          M_1d_1\le M_0(1+q)r\le M_0(r+s)\le2M_0d_0 .
+\]
+Each temporary product is at most \(sM_0\) in magnitude.
+At the terminal zero divisor the recorded quotient is zero.
+Initially \(M_0=1\). For inputs of at most \(h\) bits there are
+at most \(2h\) updates, so the product bound gives \(O(h+1)\)
+bits throughout. This also handles an initial quotient of zero.
+
+The interval loop has linear bounds on width and slots.
+Each scalar operation preserves linear width. Induction over the
+fixed expression proves the lemma.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{th:main}]
+Quantitatively the Euclidean trace on \(h\)-bit arguments needs
+at most \(4h+3\) magnitude bits. Induction over \id{Fixed} now
+bounds scratch by \(32j\) bits for a register of index \(j\),
+using the trial estimate from Section~\ref{sec:cells}.
+The full arithmetic needs at most \(32i\) bits.
+Addresses fit since \(T\le2^{36}i^4<2^{64i}\).
+All peaks fit in \(64i\) bits, so \(\beta\le65i\).
+Multiplication proves \eqref{eq:main}. Section~\ref{sec:model}
+gives correctness and \(k\le k^4\) gives the promised length.
+\end{proof}
+
+\begin{proof}[Lower bound in Theorem~\ref{th:sharp}]
+Fix \(k\ge2\), put
+\(p=k(k+1)\), \(g=2^k\), and take
+\begin{equation}\label{eq:family}
+       (A,B,u,v,n)=(g(p+1),gk,gk,g(k+1),k).
+\end{equation}
+After normalization \(W=p+1,\ H=a=k,\ b=k+1\), with waste \(k\).
+The residue bounds are \(0,k\). The sides stay fixed since
+\(b\le2k\), and the thin branch removes no periods since \(W\)
+has just one. Hence the verifier searches on this board.
+The accepted code \((\word{01})^{k}(\word{10})^{k}\) gives \(k\)
+wide tiles followed by the \(k\) cells of the last column.
+Lean obtains a word of this length by completeness of the reader.
+
+Any accepted word has \(4k\) bits. Each attempt removes at most
+\(p\) cells, so the first \(k\) attempts cost at least
+\(64p\sum_{i=1}^k i=32p^2\) slots. An input already forces
+\(\beta\ge k+2\). Thus \(\mathcal C\ge32k^6\).
+For \(J\ge29\) take \(k=\floor{(J-1)/14}\). Since \(k+1<2^k\),
+the five fields fit in \(3k,2k,2k,2k,k\) bits, respectively.
+Pad the first with \(J-1-14k\) further high zeros.
+Now \(J\le21k\), giving \(32J^6\le21^6\mathcal C\).
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.45cm,y=.45cm]
+\foreach \j in {0,1,2,3}{
+  \draw[tile,fill=warm] ({5*\j},0) rectangle ++(5,4);
+  \node[piece] at ({2.5+5*\j},2){\word{01}};
+}
+\foreach \y in {0,1,2,3}{
+   \draw[fill=ink,draw=white,line width=.45pt] (20,\y) rectangle ++(1,1);
+}
+\draw[wall] (0,0) rectangle (21,4);
+\node[anchor=east,font=\small] at (-.2,2) {\(4\)};
+\draw[fine] (0,-.22)--(0,-.58)--(20,-.58)--(20,-.22);
+\node[font=\small,fill=white,inner sep=2pt] at (10,-.58)
+  {\(p=20\)};
+\draw[axis] (23.5,3.3)--(21.28,3.3);
+\node[font=\footnotesize,anchor=north] at (22.7,2.85) {4 holes};
+\end{tikzpicture}
+\caption{The normalized board in \eqref{eq:family} for \(k=4\).
+Scaling the four physical lengths by \(2^k\) forces \(\beta\ge k+2\)
+without changing the cell lists or the certificate.}
+\label{fig:sharp}
+\end{figure}
+
+\newpage
+\section{A bit machine with sequential storage}\label{sec:simulation}
+
+Cook and Reckhow \cite{CR} studied fixed programs with
+size-dependent instruction costs. The charge in \eqref{eq:charge}
+uses one maximum width, and includes multiplication and division.
+We give the simulation directly. It avoids random access to the
+list of cells.
+
+\begin{proof}[Bit-time assertion of Theorem~\ref{th:sharp}]
+Use separate input tapes for the five fields and the certificate,
+each ending in a delimiter. Equivalently one may supply the fields
+in order with the certificate last. Reverse each field on a work
+tape to perform the recurrence of Section~\ref{sec:statement}.
+A zero field allows rejection without inspecting the certificate.
+All field operations together cost \(O((L+1)^2)\) bit steps.
+
+Use a fixed number of scalar work tapes. On \(h\)-bit data,
+comparison, copying and signed addition use linear scans. Counting
+the digit length by a binary counter takes at most quadratic time.
+For a product add at most \(h\) shifted partial products of length
+at most \(2h+O(1)\). Long division uses at most \(h+O(1)\) shifts,
+comparisons and subtractions on \(O(h+1)\)-bit remainders.
+A sign correction gives Euclidean remainder, and the zero divisor
+is handled separately. These elementary bounds also follow from
+the classical algorithms in \cite[Ch.~1]{BZ}.
+The two loops have a constant number of live scalar fields.
+Since the expression is fixed, the scalar storage for an evaluation
+tree can be allocated once. Lemma~\ref{lem:width} bounds its
+total bit time by \(O((L+1)^3)\).
+
+Parse the certificate onto a symbol tape and count its length
+in \(O((m+1)\log_2(m+2))\) time. The constant number of guards
+costs \(O((L+\log_2(m+2)+1)^2)\). If there is a board to scan,
+\eqref{eq:guard} bounds all coordinates, areas, counters and
+attempted endpoints by a polynomial in \(m+1\). Store them with
+\(O(\log_2(m+2))\) bits each. Emit the ordered cells by two
+nested counters. For each symbol take the first cell, compute
+both endpoints and the area once, then copy surviving cells
+to a second tape. Count the survivors and rewind both tapes.
+Interchange the roles of the tapes and use an end marker to
+exclude stale records. This costs linear time in the bits of
+the scanned list, plus \(O(\log_2^2(m+2))\) per symbol for
+scalar arithmetic. There are \(O((m+1)^4)\) cell visits.
+These bounds give \eqref{eq:tape}.
+
+One can also compare this simulation to the charge on each run.
+A reversed field has intermediate values no larger than its decoded
+value, even with high zeros. The field scans themselves cost
+\(O(L+1)\) visits, covered by the loader. A positive input pays at
+least \(m\) slots for the word, giving \(\log_2(m+2)=O(\beta)\).
+A zero field needs no address for the end of the sixth stream.
+Every scalar update and every record visit uses a bounded number
+of operations on \(O(\beta)\)-bit words. The input reversals and
+list rewinds cost at most the corresponding forward scans. Thus
+the machine uses \(O(T\beta^2)\) bit steps on that run, without
+first computing \(T\) or \(\beta\).
+\end{proof}
+
+For fixed \(C,d\) the language of feasible inputs satisfying
+\(k\le CL^d\) is therefore in \(\mathsf{NP}\). Test the restriction
+arithmetically and use Theorem~\ref{th:main}. For unrestricted
+inputs \(k\) may be exponential in \(L\). Section~7 of \cite{kernel}
+gives a family requiring quartic length in \(k\) for this reader,
+even though three grids suffice. Neither lower bound rules out
+other certificate systems.
+
+\section{Checking the formal claims}\label{sec:check}
+
+We use Lean 4.19.0 \cite{Lean,release} and the namespace
+\id{PalletLoading.Waste.RAM}. The modules \id{ChargeSix},
+\id{ChargeLower} and \id{ArticleAudit} extend \id{RAMVerifier}.
+Here \id{Binary.Input} holds five bit lists and \id{Trace} holds
+the action count and peak. The principal types are
+\[
+\begin{array}{rcl}
+\id{Binary.pack}&:&\Nat^5\longrightarrow\id{Binary.Input},\\
+\id{Binary.verify}&:&\id{Binary.Input}\times\id{List Bool}
+                 \longrightarrow\id{Bool}\times\id{Trace}.
+\end{array}
+\]
+We group consecutive arguments. Write \(p=[X]\) and \(R(p)=\Pack(A,B,u,v,n)\).
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.02}
+\begin{tabular}{@{}l p{.56\linewidth}@{}}
+\toprule
+Declaration & Statement in mathematical notation\\
+\midrule
+\id{Binary.round\_trip} & For every natural tuple \(p\),
+\([\id{Binary.pack}(p)]=p\).\\
+\id{uniform} & One \id{Fixed} expression computes \id{front} on all tuples.\\
+\id{front\_val} & Its two values are exactly the kernel outcome and \(k\).\\
+\id{Queue.run\_eq} & The list and set readers agree on the bit and trace.\\
+\id{Audit.bounds} & Every trace satisfies the action bound in \eqref{eq:main}.\\
+\id{Sharp.width}, \id{Sharp.charge} & The width and charge bounds in \eqref{eq:main} hold for all \(X,z\).\\
+\id{Article.scale} & For all \(X,z\), \eqref{eq:main} and soundness hold together.\\
+\id{Audit.correctness} & Acceptance implies positive fields and \(R(p)\).\\
+\id{Audit.all\_waste} & For \(p>0\), \(R(p)\) is equivalent to acceptance
+of some word of length \(\le2(900(6k)^4+k)\) on its canonical fields.\\
+\id{Article.restricted} & For \(p>0,\ k\le CL^d\), the length and charge
+equivalence in Theorem~\ref{th:main} holds, including padded fields.\\
+\id{Lower.combined} & For each \(J\ge29\), some accepted \(X,z\) of
+combined length \(J-1\) has \(32J^6\le21^6\mathcal C\).\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The real packing equivalence uses \id{kernel\_spec} and
+\id{verify\_iff} in \id{PalletLoading.Waste}.
+We checked axiom dependencies by \id{\#print axioms}
+\cite{manual}. The reports use only propositional extensionality,
+classical choice and quotient soundness. The formal result concerns
+the specified charge. It makes no timing claim about the Lean
+compiler or the cost of producing a proof.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the binary problem, directed the
+investigation and specified the verification and release criteria.
+OpenAI Codex developed the proofs and formalization, wrote the
+manuscript and software, prepared the diagrams and conducted the
+literature search and automated checks.
+
+\begin{thebibliography}{99}
+
+\bibitem{kernel}
+N. Abdul-Hadi, \emph{A logarithmic kernel for pallet loading by
+allowed waste}, preprint (2026), especially \S7,
+\emph{A reduction checked in Lean}.
+\href{https://github.com/nazeeh111/open-mathematics/blob/main/problems/14-pallet-loading/waste-kernel.tex}{Source}.
+
+\bibitem{BZ}
+R.~P. Brent and P. Zimmermann, \emph{Modern Computer Arithmetic},
+Cambridge University Press, 2011.
+\href{https://assets.cambridge.org/97805211/94693/excerpt/9780521194693_excerpt.pdf}{Chapter 1 excerpt}.
+
+\bibitem{CR}
+S.~A. Cook and R.~A. Reckhow, \emph{Time bounded random access
+machines}, J. Comput. System Sci. \textbf{7} (1973), 354--375.
+\href{https://doi.org/10.1016/S0022-0000(73)80029-7}{doi:10.1016/S0022-0000(73)80029-7}.
+
+\bibitem{Lean}
+L. de Moura and S. Ullrich, \emph{The Lean 4 theorem prover and
+programming language}, CADE~28,
+Lecture Notes in Comput. Sci. \textbf{12699} (2021), 625--635.
+\href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J. O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem~55, Pallet loading.
+\url{https://topp.openproblem.net/p55}.
+
+\bibitem{mathlib}
+Mathlib Community, \emph{The extended Euclidean algorithm},
+\href{https://github.com/leanprover-community/mathlib4/blob/v4.19.0/Mathlib/Data/Int/GCD.lean}{\texttt{Mathlib.Data.Int.GCD}},
+version 4.19.0.
+
+\bibitem{release}
+Lean developers, \emph{Lean 4.19.0},
+\href{https://github.com/leanprover/lean4/releases/tag/v4.19.0}{release and source}.
+
+\bibitem{manual}
+Lean developers, \emph{The Lean Language Reference},
+\href{https://lean-lang.org/doc/reference/latest/ValidatingProofs/}{Validating a Lean Proof},
+especially \emph{Printing Axioms}.
+
+\end{thebibliography}
+\end{document}

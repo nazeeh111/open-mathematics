@@ -1,0 +1,2186 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.18in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{placeins}
+\usepackage{url}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Orientation counts in a fixed rectangular frame},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\N}{\mathbb Z_{\ge0}}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\hor}{\mathsf H}
+\newcommand{\ver}{\mathsf V}
+\newcommand{\A}{\mathcal A}
+\newcommand{\B}{\mathcal B}
+\definecolor{ink}{HTML}{1B3340}
+\definecolor{across}{HTML}{F3DBA6}
+\definecolor{upright}{HTML}{9CC9D5}
+\definecolor{sea}{HTML}{005B69}
+\definecolor{gold}{HTML}{925117}
+\definecolor{terracotta}{HTML}{9F3A27}
+\definecolor{quiet}{HTML}{61717B}
+\tikzset{plate/.style={font=\small,text=ink,line join=round,
+   line cap=round,>=Stealth}, guide/.style={quiet,densely dashed,line width=.5pt},
+   wall/.style={ink,line width=.75pt}, light/.style={quiet!36,line width=.3pt},
+   core/.style={terracotta,line width=1pt,dash pattern=on 3.3pt off 1.8pt},
+   arrow/.style={ink,line width=.55pt,->}}
+\newcommand{\tilegrid}[6]{%
+  \begin{scope}[shift={(#1,#2)}]
+  \ifnum#3>#4\def\boxcolor{across}\else\def\boxcolor{upright}\fi
+  \fill[\boxcolor] (0,0) rectangle ({#3*#5},{#4*#6});
+  \foreach \c in {0,...,#5}{
+    \draw[ink,line width=.31pt] ({\c*#3},0)--({\c*#3},{#4*#6});}
+  \foreach \r in {0,...,#6}{
+    \draw[ink,line width=.31pt] (0,{\r*#4})--({#3*#5},{\r*#4});}
+  \end{scope}}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\textfloatsep}{14pt plus 2pt minus 2pt}
+\setlength{\intextsep}{13pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{.88}
+\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.10}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title[Orientation counts in a fixed frame]{Orientation counts in a fixed rectangular frame}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45. Secondary 52C15, 68Q25, 90C27}
+\keywords{Rectangular tiling, orientation counts, pallet loading, binary coordinates}
+\date{}
+\begin{document}
+
+\begin{abstract}
+Remove a specified rectangle from a rectangular board. We determine
+all possible numbers of horizontal tiles in exact coverings of the
+remaining region by congruent rectangles, each in either axis-parallel
+orientation. The counts form a single arithmetic progression, possibly
+empty. For tile sides \(a,b\) its step is \(ab/\gcd(a,b)^2\).
+We compute the endpoints by a constant number of arithmetic
+operations and modular inversions. Every attainable count has a tiling
+described by at most twenty rectangular grids. All dimensions and
+coordinates may be given in binary. The proof uses the numbers of
+tiles starting on each row, a signed weighting across a cut, and four
+projections that select different residue classes of tile origins.
+A fractional exact cover exists exactly when a tiling does.
+Allowing fractional weights can extend the count interval by
+at most one step at one end, and this bound is sharp.
+\end{abstract}
+\maketitle
+
+\section{The fixed hole}\label{intro}
+
+A \(26\times27\) board has an \(8\times9\) hole at \((9,8)\),
+measured from the lower left corner. It takes \(105\) tiles of
+size \(2\times3\) to fill the region. How many can have their
+longer side horizontal? The complete answer is
+\[
+            30,\quad36,\quad42,\quad48,\quad54,\quad60,\quad66,\quad72 .
+\]
+Figure~\ref{fig:first} shows the two extremes. Row lengths and
+column lengths separately are consistent with \(78\) horizontal
+tiles. Even a fractional exact cover attains \(78\).
+Excluding this next count is the main difficulty in the general proof.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[plate]
+ \begin{scope}[x=.223cm,y=.223cm]
+  \fill[ink] (9,8) rectangle (17,17);
+  \tilegrid{20}{0}{2}{3}{3}{9}
+  \tilegrid{0}{21}{2}{3}{10}{2}
+  \tilegrid{0}{0}{2}{3}{1}{7}
+  \tilegrid{2}{0}{2}{3}{9}{1}
+  \tilegrid{2}{3}{3}{2}{1}{9}
+  \tilegrid{17}{3}{3}{2}{1}{9}
+  \tilegrid{5}{3}{3}{2}{4}{1}
+  \tilegrid{5}{17}{3}{2}{4}{2}
+  \tilegrid{5}{5}{2}{3}{2}{4}
+  \tilegrid{9}{5}{2}{3}{4}{1}
+  \draw[wall] (0,0) rectangle (26,27);
+  \node[white] at (13,12.5){\(8\times9\)};
+  \node at (13,-2.2){\(30\) horizontal};
+ \end{scope}
+ \begin{scope}[shift={(6.89cm,0)},x=.223cm,y=.223cm]
+  \fill[ink] (9,8) rectangle (17,17);
+  \tilegrid{20}{0}{3}{2}{2}{12}
+  \tilegrid{20}{24}{2}{3}{3}{1}
+  \tilegrid{0}{21}{3}{2}{6}{3}
+  \tilegrid{18}{21}{2}{3}{1}{2}
+  \tilegrid{0}{0}{2}{3}{1}{7}
+  \tilegrid{2}{0}{2}{3}{9}{1}
+  \tilegrid{2}{3}{3}{2}{1}{9}
+  \tilegrid{17}{3}{3}{2}{1}{9}
+  \tilegrid{5}{3}{3}{2}{4}{1}
+  \tilegrid{5}{17}{3}{2}{4}{2}
+  \tilegrid{5}{5}{2}{3}{2}{4}
+  \tilegrid{9}{5}{2}{3}{4}{1}
+  \draw[wall] (0,0) rectangle (26,27);
+  \node[white] at (13,12.5){\(8\times9\)};
+  \node at (13,-2.2){\(72\) horizontal};
+ \end{scope}
+\end{tikzpicture}
+\caption{The dark hole stays fixed. Replacing seven groups
+of six blue vertical tiles by groups of six tan horizontal tiles
+in the top and right strips takes the left tiling to the right one.}
+\label{fig:first}
+\end{figure}
+
+Let the board have width \(W\) and height \(H\).
+The hole has width \(w\), height \(h\) and lower left corner
+\((L,D)\). The other two margins are \(R=W-L-w\) and
+\(U=H-D-h\). Dimensions are positive integers, margins
+nonnegative integers. We allow the hole to touch any edge.
+
+The two tile orientations are
+\[
+        \hor=b\times a,\qquad \ver=a\times b .
+\]
+Usually \(b\) is the longer side, but the order of the labels
+will sometimes matter more than the sizes. If \(a=b\), the labels
+are arbitrary. Each tile may be translated by any real vector.
+Tile interiors must be disjoint. Write \(K\) for the number of
+tiles labeled \(\hor\) and \(N=(WH-wh)/(ab)\) for the total.
+A \emph{grid} is a rectangular array of tiles in one orientation.
+
+\begin{theorem}\label{main}
+For any fixed rectangular hole, the set of attainable \(K\) is
+empty or an arithmetic progression of step \(ab/\gcd(a,b)^2\).
+We can compute the progression and, for any member, a tiling by
+at most twenty grids in \(O(\Lambda^2)\) bit operations, where
+\(\Lambda\) is the binary input length.
+\end{theorem}
+
+Each grid is specified by its origin, its two extents and an
+orientation. A checker can use containment, disjointness, area and
+counts alone. The algorithm operates on the grid data without
+expanding the individual tiles.
+
+\subsection*{Context}
+De Bruijn \cite{deBruijn} proved divisibility conditions for
+filling a box by congruent bricks. Bower and Michael \cite{BM}
+showed that if two types of translated bricks can fill a box,
+a single cut into two boxes suffices when the numbers of the
+two types are free. R\'emila \cite{Remila} handles simply
+connected polygons and two fixed rectangles in time quadratic
+in the area. For binary corner coordinates, Aamand et al.\
+\cite{AAAR} treat square tiling and domino packing in regions
+that may have holes.
+
+Two companion manuscripts concern the same tile. The first
+\cite{Prescribed} bounds the number of grids for prescribed
+regions with few boundary lines when the orientation totals
+are free. For one hole and coprime sides it also gives a
+twenty-grid construction at margins of at least \(2ab\).
+The second \cite{Movable} computes all orientation totals for
+a movable hole. It covers fixed positions under nondivisibility
+conditions, including any specified vacant cell.
+We recall that case briefly and treat the remaining prescribed
+positions. There is no lower bound on a margin in
+Theorem~\ref{main}.
+
+Our question is related to pallet loading, Problem~55 of
+the Open Problems Project \cite{TOPP}. Pallet loading permits
+any shape of unused space. The present theorem requires all
+unused space to be the prescribed rectangle.
+
+\subsection*{Guide to the proof}
+The corners of the board and hole give a test for each tile
+side \(m\). When neither hole dimension vanishes modulo \(m\),
+a sign specifies all four margin residues. Otherwise that test
+does not locate the hole. We call \(m\) \emph{active} in the
+first case. The following table locates the formulas, after
+a common scaling and the elementary tests of
+Section~\ref{basic}.
+\[
+\begin{array}{lll}
+\text{Active sides}&\text{Additional condition}&\text{Section}\\ \hline
+2&\text{none}&\ref{signed}\\
+1&\text{none}&\ref{single}\\
+0&ab\mid w\ \text{or}\ ab\mid h&\ref{period}\\
+0&\text{otherwise}&\ref{cross},\ \ref{project}
+\end{array}
+\]
+In the third case a signed weighting detects a constraint at
+the side of the hole. In the last case we can fill the hole
+by a grid of one label. Four ways of projecting the resulting
+tiling settle the last possible count.
+
+\section{Initial tests and notation}\label{basic}
+
+We may work with integer tile coordinates. Round each lower
+left coordinate down. All wall inequalities and at least one
+separating inequality for each pair of tiles persist, because
+lengths are integral. The same holds for separation from the
+hole. Area equality still holds, giving a tiling.
+
+Call a nonnegative length \emph{fillable} if it is an integer
+combination of \(a,b\) with nonnegative coefficients. A nonempty
+rectangular region tiled exactly must have both dimensions
+fillable. If the hole spans a whole side, solve the one or two
+remaining rectangles separately by Lemma~\ref{solid} below,
+ignoring rectangles of zero area. Their progressions have the
+same step. To realize a sum, begin at the two minima and take
+the required number of steps in the first rectangle up to
+its maximum, then in the second. An empty region has count zero.
+
+Suppose henceforth that \(w<W\) and \(h<H\). Test that
+\(W,H,L,R,D,U\) are fillable by considering lines through
+and avoiding the hole. In particular all dimensions and
+margins are divisible by \(g=\gcd(a,b)\).
+Divide by \(g\), rounding again after scaling. This preserves
+both counts, and one can reverse the scaling. Reduce a solid
+rectangle in the same way. We now have coprime sides and write
+\(p=ab\) for their product after reduction. Reject a nonintegral
+tile count. For \(a=b=1\) divide the frame into at most four
+rectangles. Assign labels in row order, changing label in at
+most one row of one rectangle. Seven grids suffice in this case.
+
+In the sequel either interchanging the axes or interchanging
+\(a,b\) replaces \(K\) by \(N-K\). Doing both leaves \(K\)
+unchanged. We use either order of \(a,b\).
+
+\subsection*{Splitting a length}
+For every integer \(z\), including a negative one, let
+\[
+ \begin{array}{ll}
+  b\rho(z)\equiv z\pmod a,&0\le\rho(z)<a,\\
+  a\sigma(z)\equiv z\pmod b,&0\le\sigma(z)<b.
+ \end{array}
+\]
+Use zero modulo one. Thus
+\begin{equation}\label{split}
+ z=X(z)+Y(z)+p\,\nu(z),\qquad
+ X(z)=b\rho(z),\quad Y(z)=a\sigma(z)
+\end{equation}
+for a unique integer \(\nu(z)\). In any filling of \(z\)
+the number of \(b\)'s is \(\rho(z)\) modulo \(a\) and
+the number of \(a\)'s is \(\sigma(z)\) modulo \(b\).
+Therefore \(z\) is fillable exactly when \(\nu(z)\ge0\),
+and the total length of the \(a\)-steps ranges from
+\(Y(z)\) through \(z-X(z)\) in steps of \(p\).
+Equivalently \(X(z)\le z\) suffices for fillability since
+the remainder is divisible by \(a\).
+
+We often partition a rectangle with one side divisible by \(p\)
+into two strips and an array of squares of side \(p\).
+Take the strip thicknesses \(X(z),Y(z)\) along the other
+dimension \(z\). Each strip is a single grid and each square
+uses \(p\) tiles, with either label. More generally either
+strip can include some additional whole periods of length \(p\)
+fixed in its own orientation.
+
+\begin{lemma}[Allocating squares]\label{squares}
+In a collection of \(m\) such rectangles, any number of the
+available squares can be assigned to \(\hor\) and the rest to
+\(\ver\), using at most \(2m+2\) grids.
+\end{lemma}
+\begin{proof}
+Place the fixed strips at opposite ends. Assign horizontal
+squares to successive rectangles, completing one before
+passing to the next. In a rectangle with all its squares
+alike, a strip of that label can absorb them. Only one
+rectangle can have both kinds of square. Starting at the
+horizontal end, fill complete bands of thickness \(p\), then
+part of the next band if needed. Only the shared band adds
+two grids. See Figure~\ref{fig:bands}.
+\end{proof}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[plate,x=.103cm,y=.103cm]
+  \tilegrid{0}{0}{5}{3}{2}{20}
+  \tilegrid{10}{0}{5}{3}{3}{20}
+  \tilegrid{25}{0}{5}{3}{3}{10}
+  \tilegrid{25}{30}{3}{5}{5}{6}
+  \tilegrid{40}{0}{3}{5}{2}{12}
+  \draw[wall] (0,0) rectangle (46,60);
+  \foreach \x in {10,25,40}{
+     \draw[white,line width=1.6pt] (\x,0)--(\x,60);
+     \draw[core] (\x,0)--(\x,60);}
+  \foreach \y in {15,30,45}{
+     \draw[white,line width=1.6pt] (10,\y)--(40,\y);
+     \draw[core] (10,\y)--(40,\y);}
+  \node at (5,-4){\(10\)};
+  \node at (25,-4){\(2\cdot 15\)};
+  \node at (43,-4){\(6\)};
+
+  \begin{scope}[shift={(68,0)}]
+   \fill[across] (0,0) rectangle (25,60) (25,0) rectangle (40,30);
+   \fill[upright] (25,30) rectangle (40,60) (40,0) rectangle (46,60);
+   \draw[wall] (0,0) rectangle (46,60)
+        (25,0)--(25,60) (25,30)--(40,30) (40,0)--(40,60);
+   \node at (12.5,30){\(\hor\)};
+   \node at (32.5,15){\(\hor\)};
+   \node at (32.5,45){\(\ver\)};
+   \node at (43,30){\(\ver\)};
+   \node at (23,-4){Four grids};
+  \end{scope}
+\end{tikzpicture}
+\caption{A \(46\times60\) rectangle with \(3\times5\)
+tiles. Its width is \(10+6+2\cdot15\). Six of the eight
+outlined squares contain only horizontal tiles. The two vertical grids
+on the right can share an edge without merging.}
+\label{fig:bands}
+\end{figure}
+
+\subsection*{The corner test}
+The following necessary condition is used in \cite{Prescribed,Movable}.
+For each \(m\in\{a,b\}\) count the occupied cells by their
+two residues modulo \(m\). Difference the table cyclically
+in both coordinates. The one-dimensional interval \([x,z)\)
+contributes \(e_x-e_z\) after differencing, where \(e_x\)
+is the coordinate vector of \(x\bmod m\). Each tile has a
+side of length \(m\), so its contribution vanishes. Hence
+\[
+ (e_0-e_W)(e_0-e_H)^{\mathsf T}
+   =(e_L-e_{L+w})(e_D-e_{D+h})^{\mathsf T}.
+\]
+
+For an inactive \(m\) the right side is zero, so require
+\(m\mid W\) or \(m\mid H\). For an active \(m\), meaning
+\(m\nmid w\) and \(m\nmid h\), the two factors on the right
+are nonzero. Equality requires the corresponding factors
+to agree or both to have opposite signs. Thus require one of
+\begin{equation}\label{signs}
+ \begin{array}{c|l}
+  +1 & L,R,D,U\equiv0\pmod m\\
+  -1 & L+w,R+w,D+h,U+h\equiv0\pmod m .
+ \end{array}
+\end{equation}
+Record that sign for the active modulus. These tests, together
+with the preceding fillability conditions, will be assumed
+without further mention.
+
+\section{Starts, paths and residues}\label{starts}
+
+Let \(c_y,d_y\) count the starts of horizontal and vertical
+tiles on row \(y\), meaning tiles with lower edge at height \(y\).
+If \(F_y\) is the occupied width of that row, then
+\begin{equation}\label{rows}
+     b\sum_{t=0}^{a-1} c_{y-t}+a\sum_{t=0}^{b-1}d_{y-t}=F_y
+                  \qquad (y\in\mathbb Z).
+\end{equation}
+All arrays have finite support. A pair of nonnegative integer
+arrays satisfying these equations is a row profile. Transposition
+gives the column profiles. Our bounds use the following facts
+from the profile method of \cite{Movable}, with proofs included.
+
+\begin{lemma}\label{same}
+All row profiles for the same widths have horizontal totals
+congruent modulo \(p\). A profile is minimal in that total
+if there is a residue modulo \(b\) on which \(c_y<a\)
+at every index.
+\end{lemma}
+\begin{proof}
+Subtract one profile from another and write the differences
+as \(\Delta c,\Delta d\). Reducing \eqref{rows} modulo \(a\)
+and subtracting adjacent rows gives
+\(\Delta c_y\equiv\Delta c_{y-a}\pmod a\).
+Thus every \(\Delta c_y\) is divisible by \(a\).
+Let \(Z_t\) be its sum on the class \(t\bmod b\).
+Summing the difference of \eqref{rows} on this class gives
+\[
+             b\sum_{i=0}^{a-1} Z_{t-i}=-a\sum_y\Delta d_y .
+\]
+The right side is independent of \(t\), so \(Z_t=Z_{t-a}\).
+Coprimality makes all \(b\) sums equal, proving divisibility
+by \(ab\) for the whole difference. For the minimality
+claim subtract the given profile from any other. The terms
+in the stated residue class are nonnegative, so the total
+difference is nonnegative.
+\end{proof}
+
+\subsection*{Forced residues}
+Subtraction of adjacent equations gives
+\begin{equation}\label{jumps}
+  b(c_y-c_{y-a})+a(d_y-d_{y-b})=F_y-F_{y-1}.
+\end{equation}
+Working from zero, this determines \(c_y\bmod a\) and
+\(d_y\bmod b\). The least nonnegative representatives are
+mandatory. They can be found by exhibiting strips with the
+right residues. For instance a strip of \(q<a\) columns of
+horizontal tiles from height \(x\) to \(x+na\) gives a jump
+\(q\) at \(x\) and \(-q\) at \(x+na\) in the first difference
+in parentheses. If several strips use different starts
+modulo \(a\), their residues do not overlap.
+
+Subtract the mandatory starts and divide the residual counts
+by \(a,b\), respectively. Call the results \(u_y,v_y\).
+The remaining widths divided by \(p\) satisfy
+\begin{equation}\label{flow}
+          \sum_{t=0}^{a-1}u_{y-t}+\sum_{t=0}^{b-1}v_{y-t}=G_y.
+\end{equation}
+The horizontal total contributed by the residual starts is
+\(a\sum_y u_y\), and the vertical total is \(b\sum_y v_y\).
+
+\begin{lemma}[Three bands]\label{paths}
+Suppose \eqref{flow} has a nonnegative integral solution and
+\(G_y\) has successive values \(m+n,m,m+n\) over bands of
+lengths \(D,h,U\), vanishing elsewhere, with \(m,n\ge0\).
+The solution decomposes into \(m\) paths of length \(H\) and
+\(n\) paths of each length \(D,U\), using steps of length
+\(a,b\). In particular
+\[
+       a\sum_y u_y\ \ge\ mY(H)+n(Y(D)+Y(U)).
+\]
+The corresponding upper bound is obtained by replacing
+\(Y(z)\) by \(z-X(z)\).
+\end{lemma}
+\begin{proof}
+Use \(u_y,v_y\) as edge amounts from \(y\) to \(y+a,y+b\).
+Net outflow is \(G_y-G_{y-1}\). Follow positive edges from
+a positive supply to a negative one and subtract a unit.
+The edges go forward, so the repetition ends with no flow.
+Writing \(E=D+h\), only the source \(0\) can serve \(D\),
+and \(E\) can serve only \(H\). The remaining paths go
+from \(0\) to \(H\). Coincident sources and sinks give
+paths of length zero. Apply \eqref{split} to the three lengths.
+\end{proof}
+
+We use this decomposition only to obtain bounds. The algorithm
+does not expand any paths.
+
+\subsection*{A solid rectangle}
+For the outer dimensions use the notation
+\begin{equation}\label{outer}
+ \begin{aligned}
+ W&=br+as+pT, & r&=\rho(W),&s&=\sigma(W),\\
+ H&=ai+bj+pF, & i&=\sigma(H),&j&=\rho(H).
+ \end{aligned}
+\end{equation}
+If each tile side divides at least one outer dimension, then
+\(rj=si=0\).
+
+\begin{lemma}\label{solid}
+A solid \(W\times H\) rectangle is tileable exactly when
+both lengths are fillable and each tile side divides at least
+one outer dimension. Its counts are
+\begin{equation}\label{Kzero}
+          K=K_0+p z,\quad K_0=rH/a+Tai,\quad 0\le z\le TF,
+\end{equation}
+with \(z\) integral. At most six grids suffice.
+\end{lemma}
+\begin{proof}
+Necessity of the tests follows from the corner calculation
+with zero right side. When the tests pass, put \(r\) columns
+of horizontal tiles and \(s\) columns of vertical tiles through
+the full height. They fit since \(rj=si=0\). They give the
+mandatory residues in \eqref{jumps}. The remaining width
+is \(pT\). The path bounds give precisely the range in
+\eqref{Kzero}, and Lemma~\ref{same} gives the congruence.
+Use Lemma~\ref{squares} along height \(H\) in the remaining
+rectangle to realize every count.
+\end{proof}
+
+\subsection*{Separating classes of starts}
+In a tiled row of a solid rectangle, read the vertical tiles
+from left to right. The classes \(\sigma(x)\) of their left
+edges are
+\[
+                    0,1,\ldots,b-1,0,1,\ldots
+\]
+because a horizontal width leaves the class unchanged.
+The number of active vertical tiles is \(s\bmod b\), so the
+first \(s\) classes have one more active tile than the others.
+The difference is the same on every row of the board.
+Recover starts from the active counts by subtracting adjacent
+rows. This proves the following observation.
+
+\begin{lemma}\label{classes}
+In a solid rectangle the number of vertical starts on row
+\(y\) in class \(\sigma(x)=k\) is \(v_y\) plus one if
+\(k<s,\ b\mid y,\ 0\le y<H\), and \(v_y\) otherwise.
+In particular all classes have the same number of starts
+when \(b\nmid y\).
+
+For horizontal starts the analogous formula is \(u_y\) plus
+one for \(\rho(x)<r,\ a\mid y,\ 0\le y<H\), and \(u_y\)
+otherwise. This latter statement also holds in a frame with
+\(p\mid w\).
+\end{lemma}
+\begin{proof}
+For vertical tiles the difference of any two active counts
+is the sum of the preceding \(b\) differences of starts,
+including the current one. A constant difference of one
+through height \(H\) comes from a one at each multiple of
+\(b\) and zeros elsewhere. This case requires \(s>0\), hence
+\(b\mid H\). Sum over the \(b\) classes to obtain the
+formula. Exchange \(a,b\) for the horizontal case. If
+\(p\mid w\), skipping the hole changes neither class order
+nor the residues of the widths. Thus the same calculation
+applies.
+\end{proof}
+
+\section{Two active sides}\label{signed}
+
+We give the special case from \cite{Movable} in a form
+that returns both endpoints by counting strips. Let \(e,f\)
+be the signs in \eqref{signs} for \(a,b\), respectively.
+Both tile sides now exceed one.
+
+\begin{proposition}\label{twosigns}
+With both sides active, the initial tests suffice when
+all margins are positive. If a margin vanishes, also require
+at least one of \(w,h\) fillable. The construction below
+attains all feasible counts with at most fifteen grids.
+\end{proposition}
+\begin{proof}
+First take positive margins. Use the four arms, in order
+bottom, right, top and left, of sizes
+\[
+       (L+w)\times D,\quad R\times(D+h),\quad
+       (R+w)\times U,\quad L\times(U+h).
+\]
+Their origins are \((0,0),(L+w,0),(L,D+h),(0,D)\).
+This arrangement is related to the four-part filling of
+Barnes \cite{Barnes}.
+
+If the signs agree, each arm has one side divisible by \(p\).
+For two negative signs its other side is a fillable margin.
+For two positive signs it is a positive multiple of \(p\)
+plus a hole dimension, hence fillable by \eqref{split}.
+Put the fixed strips and squares of Lemma~\ref{squares}
+on these arms.
+
+If the signs differ, each arm admits a grid in one orientation.
+For an arm of size \(C\times Z\), set aside its left strip
+of width \(C\bmod p\), then a bottom strip of height
+\(Z\bmod p\) on the remaining width. Tile both in that
+orientation. The remainder is an array of squares of side \(p\).
+
+Let \(K_*\) be the horizontal count in the fixed strips
+and \(m_*\) the number of available squares. We claim that
+the answer is exactly
+\[
+               K_*+p z,\qquad 0\le z\le m_*,\qquad z\in\N .
+\]
+For the lower endpoint put only vertical tiles in the squares.
+Directly from \eqref{signs}, the horizontal strips are as follows.
+\[
+\begin{array}{c|cc}
+& \text{positive sign} & \text{negative sign}\\ \hline
+ r\text{ full columns, using } e
+        &\text{bottom and top}&\text{right and left}\\
+ i\text{ bottom rows, using } f
+        &\text{right and left}&\text{bottom and top}
+\end{array}
+\]
+Where the pairs coincide, the bottom rows use only the width
+left after taking the columns. In fact the first pair has
+width congruent to \(W\) modulo \(a\), and the second has height
+congruent to \(H\) modulo \(b\). These determine the two strip
+thicknesses \(br,ai\).
+
+The bottom rows start at a multiple of \(b\) and then
+advance by \(a\), so they miss at least one class modulo
+\(b\). On that class only the columns contribute.
+If \(e=1\), the two sets of columns have disjoint vertical
+ranges. If \(e=-1\), they start on distinct classes
+\(0,D\) modulo \(a\), as \(D\equiv-h\not\equiv0\).
+Thus there are at most \(r<a\) horizontal starts at
+each index in the missed class. Lemma~\ref{same} proves
+minimality. Exchanging the labels gives the upper bound,
+since both fixed strip counts are unchanged by which one
+is computed first.
+
+If any margin vanishes, both signs are positive and all
+margins are multiples of \(p\). For necessity, by symmetry
+suppose \(L=0\) and \(w\) is unfillable. Each tile
+immediately right of the hole must stay within its height.
+Extending it into a full row would leave an initial
+interval of length \(w\) on that row. Thus \(h\) is fillable.
+For sufficiency, if \(h\) is fillable take the full widths
+below and above the hole and the two side rectangles of
+height \(h\). The full width \(W\) is fillable by hypothesis.
+As before use \eqref{split} in each rectangle. Horizontal
+columns occur in disjoint height ranges above and below
+the hole. Horizontal rows in the two side rectangles start
+at the common height \(D\equiv0\pmod b\). The same
+minimality argument applies to both labels. If \(w\)
+is fillable transpose the construction.
+
+In each case assign the squares successively, so at most
+one arm is mixed. Each of the three other arms needs at
+most two strips and one grid of squares. In the mixed arm
+the squares themselves use at most four grids by complete
+and partial rows. Thus \(3\cdot3+2+4=15\) grids suffice.
+\end{proof}
+
+\section{One active side}\label{single}
+
+Exchange axes or labels as necessary so that \(a\mid w\)
+and \(b\) is active. Write \(e\) for the sign modulo \(b\)
+and \(\eta=(1-e)/2\), which is one exactly for a negative
+sign. Set \(x_0=Y(W)\), \(y_0=Y(H)\). The following equations
+define local integer parameters.
+\begin{equation}\label{units}
+\begin{aligned}
+ W&=x_0+bM, & w&=e x_0+bm, &
+ L&=\eta x_0+bl,& R&=\eta x_0+br',\\
+ H&=y_0+bZ, & h&=e y_0+bn, &
+ D&=\eta y_0+bd,& U&=\eta y_0+bu .
+\end{aligned}
+\end{equation}
+The congruences follow from \eqref{signs}. Since \(a\mid w\),
+we have \(a\mid m\) and \(m\ge0\). The margins and outer
+lengths are fillable, so \(l,r',d,u,M,Z\ge0\).
+The parameter \(n\) can be negative, but \(n>-a\).
+In particular
+\[
+     M=l+r'+m,\qquad Z=d+u+n,\qquad
+                  a\mid M\ \text{or}\ a\mid Z .
+\]
+The last alternative follows from \(a\mid W\) or \(a\mid H\).
+
+Use the quantities
+\[
+\begin{aligned}
+ C&=m/a,\qquad S=\fl{\frac{l+r'}a},\qquad
+ \theta=l+r'-aS,\qquad
+ \phi=[(l\bmod a)+(r'\bmod a)\ge a],\\
+ P&=\fl{Z/a},\qquad Q=\ce{n/a},\qquad
+ G=\fl{d/a}+\fl{u/a}.
+\end{aligned}
+\]
+Here brackets around a condition denote its zero-one indicator.
+The flag \(\phi\) tells whether the two side widths in units
+of \(b\) have one more group of \(a\) when combined than
+when taken separately. The product \(\theta Z\) is divisible
+by \(a\) because \(\theta\equiv M\pmod a\).
+
+\begin{proposition}\label{oneactive}
+If \(\phi=1\), also require \(P\ge Q\). These tests suffice.
+The attainable counts, realized in at most sixteen grids, are
+\begin{equation}\label{oneanswer}
+ K=\frac{y_0}{a}(M-em)+\frac{b\theta Z}a+p z,\qquad
+ \phi Q\le z\le SP+C
+ \begin{cases}
+      G & \phi=0,\\
+      \min(G,P-Q)&\phi=1,
+ \end{cases}
+\end{equation}
+for integral \(z\).
+\end{proposition}
+
+\subsection*{Bounds from rows}
+The mandatory vertical starts are given by two strips of
+width \(x_0\). For \(e=1\) their height ranges are
+\([0,D)\) and \([D+h,H)\). For \(e=-1\) the ranges are
+\([0,D+h)\) and \([D,H)\). In the negative case the
+starts in the two strips are distinct modulo \(b\).
+These strips give exactly the forced jumps modulo \(b\)
+since \(W\equiv x_0,\ w\equiv e x_0\pmod b\).
+
+Removing those strips and dividing widths by \(b\) leaves
+\(M,M-m,M\). As \(a\mid m\), the forced horizontal starts
+have multiplicity \(\theta\) at multiples of \(a\) below \(H\).
+If \(\theta>0\), then \(a\mid Z\) and \(a\mid H\).
+After removing these starts and dividing by \(a\), the
+remaining capacities are \(S+C,S,S+C\).
+By Lemma~\ref{paths} the paths of length \(H\) have
+\(y_0/a\) through \(y_0/a+bP\) steps of length \(a\)
+in increments of \(b\). The two shorter path lengths
+\(D,U\) have minima \(\eta y_0/a\) and respective ranges
+of \(\fl{d/a},\fl{u/a}\) increments.
+Counting \(a\) horizontal tiles per such step gives the
+initial minimum
+\[
+ \theta H/a+S y_0+2\eta C y_0
+           =(y_0/a)(M-em)+b\theta Z/a.
+\]
+Thus \(0\le z\le SP+CG\) in \eqref{oneanswer}.
+
+\subsection*{The extra column bounds}
+Suppose \(\phi=1\). In particular neither \(l\) nor \(r'\) is divisible by \(a\),
+so the same holds for \(L,R\).
+The transposed calculation first removes the mandatory
+horizontal starts. Their total is \((y_0/a)(M-em)\), and
+the heights divided by \(b\) are now \(Z,Z-n,Z\).
+
+Put \(\tau=Z\bmod a\) and \(\xi=(-n)\bmod a\).
+Since \(a\mid w\) and \(a\nmid L\), two distinct starting
+classes modulo \(a\) supply the vertical residues.
+They give multiplicity \(\tau\) over the full width and
+\(\xi\) over the interval of width \(w\). Indeed the two
+changes at \(L,L+w\) cancel in their class, and
+\(\tau>0\) requires \(a\mid W\).
+
+The remaining normalized heights are
+\(P,P-Q,P\), so \(P\ge Q\).
+In the column paths each step of length \(b\) supplies \(b\)
+horizontal tiles. The least number of these steps is
+\[
+      \theta(P-Q)+(\theta+a)Q=\theta Z/a+aQ,
+\]
+using \(\theta\tau=0\). The largest number is
+\[
+             M(P-Q)+(l+r')Q=\theta Z/a+aSP+aC(P-Q).
+\]
+This gives the extra bounds in \eqref{oneanswer}.
+
+\subsection*{Turning the bounds into tilings}
+From the exterior edges take
+\(\fl{l/a}\) and \(\fl{r'/a}\) widths of \(p\) through the
+whole height, in two rectangles. Each such width contributes
+\(y_0\) horizontal tiles and \(P\) free squares. Also put
+\(\theta\) columns of width \(b\) through the full height,
+filled horizontally. If \(\phi=0\), these columns consume
+the two remainders of \(l,r'\) modulo \(a\).
+If \(\phi=1\), take all \(\theta\) columns on the left.
+This fits since \(l\bmod a>\theta\). In this case two widths \(b\lambda\)
+and \(b\mu\) now remain beside the central width \(x_0+bm\),
+with \(\lambda,\mu>0\) and \(\lambda+\mu=a\).
+
+If \(\phi=0\), set \(d'=u'=0\). If \(\phi=1\), choose
+\[
+        Q\le j'\le P,\quad 0\le d'\le d,\quad 0\le u'\le u,
+                   \qquad d'+u'=Z-aj'.
+\]
+This is possible since \(0\le Z-aj'\le d+u\).
+Take bottom and top strips of heights \(bd',bu'\) over
+the full remaining width \(x_0+bm+p\), tiling both vertically.
+We call such strips \emph{caps}. Between them fill the two
+side widths \(b\lambda,b\mu\) horizontally through height
+\(y_0+pj'\). In total these two widths contribute
+\(y_0+pj'\) horizontal tiles.
+
+Consider the central width \(x_0+bm\) above the lower cap
+and below the upper one. In the positive case this width
+equals \(w\). Above and below the hole use vertical strips
+of width \(x_0\). In the negative case the hole has side
+margins \(x_0\). Use the four arms of Section~\ref{signed}.
+The side arms have width \(x_0\) and heights
+\(b(d+n-d'),b(u+n-u')\), so tile them vertically.
+The bottom and top arms have width \(bm\). Fill a band of
+height \(y_0\) in each horizontally. See Figure~\ref{fig:single}.
+
+In either case the two remaining rectangles have width \(bm=Cp\)
+and heights \(b(d-d')\) and \(b(u-u')\). Tile them
+vertically to obtain the minimum in~\eqref{oneanswer}.
+
+When \(\phi=1\), first increase \(j'\) from \(Q\) to \(P\).
+This uses \(P-Q\) steps of size \(p\) before any free square
+is horizontal. At \(j'=P\), distribute \(d'+u'=\tau\) so
+as to keep as many whole layers as possible. The number left is
+\[
+              \fl{(d-d')/a}+\fl{(u-u')/a}=\min(G,P-Q).
+\]
+Indeed if \(\tau\) is at most the sum of the remainders of
+\(d,u\) modulo \(a\), take just from the remainders.
+Otherwise use one whole layer as well, available because
+\(d+u\ge\tau\). The formula follows since \(P-Q-G\)
+is equal to
+\(\fl{((d\bmod a)+(u\bmod a)-\tau)/a}\).
+
+When \(\phi=0\) all \(G\) layers are available. In both
+cases the two exterior rectangles contribute another
+\((S-\phi)P\) free squares. Assigning squares now attains
+the stated maximum and all intermediate counts.
+
+The four rectangles with free squares take at most ten grids
+by Lemma~\ref{squares}, including their fixed bands. Two more
+grids suffice for the vertical strips of width \(x_0\).
+When \(\phi=0\) at most two full-height grids remain.
+For \(\phi=1\), add at most four grids for the caps and the two
+side widths, and one full-height grid if \(\theta>0\).
+If \(j'<P\) no squares have been turned, saving two grids.
+At \(j'=P\) and \(\theta>0\), both caps vanish by
+\(\theta\tau=0\). Thus at most sixteen grids suffice.
+This proves Proposition~\ref{oneactive}.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[plate]
+ \begin{scope}[x=.257cm,y=.257cm]
+  \fill[ink] (5,10) rectangle (9,15);
+  \tilegrid{0}{6}{3}{2}{1}{8}
+  \tilegrid{11}{6}{3}{2}{1}{8}
+  \tilegrid{0}{0}{2}{3}{7}{2}
+  \tilegrid{0}{22}{2}{3}{7}{1}
+  \tilegrid{3}{6}{3}{2}{2}{2}
+  \tilegrid{9}{6}{2}{3}{1}{3}
+  \tilegrid{5}{15}{3}{2}{2}{2}
+  \tilegrid{5}{19}{2}{3}{3}{1}
+  \tilegrid{3}{10}{2}{3}{1}{4}
+  \draw[wall] (0,0) rectangle (14,25);
+  \draw[white,line width=2.5pt] (0,6)--(14,6) (0,22)--(14,22);
+  \draw[core] (0,6)--(14,6) (0,22)--(14,22);
+  \node at (7,-1.9){\(K=24\)};
+ \end{scope}
+
+ \begin{scope}[shift={(4.52cm,0)},x=.257cm,y=.257cm]
+  \fill[ink] (5,10) rectangle (9,15);
+  \tilegrid{0}{0}{3}{2}{1}{11}
+  \tilegrid{11}{0}{3}{2}{1}{11}
+  \tilegrid{0}{22}{2}{3}{7}{1}
+  \tilegrid{3}{0}{3}{2}{2}{2}
+  \tilegrid{3}{4}{2}{3}{3}{2}
+  \tilegrid{9}{0}{2}{3}{1}{5}
+  \tilegrid{5}{15}{3}{2}{2}{2}
+  \tilegrid{5}{19}{2}{3}{3}{1}
+  \tilegrid{3}{10}{2}{3}{1}{4}
+  \draw[wall] (0,0) rectangle (14,25);
+  \draw[white,line width=2.5pt] (0,22)--(14,22) (3,4) rectangle (9,10);
+  \draw[core] (0,22)--(14,22) (3,4) rectangle (9,10);
+  \node at (7,-1.9){\(K=30\)};
+ \end{scope}
+ \begin{scope}[shift={(9.04cm,0)},x=.257cm,y=.257cm]
+  \fill[ink] (5,10) rectangle (9,15);
+  \tilegrid{0}{0}{3}{2}{1}{11}
+  \tilegrid{11}{0}{3}{2}{1}{11}
+  \tilegrid{0}{22}{2}{3}{7}{1}
+  \tilegrid{3}{0}{3}{2}{2}{5}
+  \tilegrid{9}{0}{2}{3}{1}{5}
+  \tilegrid{5}{15}{3}{2}{2}{2}
+  \tilegrid{5}{19}{2}{3}{3}{1}
+  \tilegrid{3}{10}{2}{3}{1}{4}
+  \draw[wall] (0,0) rectangle (14,25);
+  \draw[white,line width=2.5pt] (0,22)--(14,22) (3,4) rectangle (9,10);
+  \draw[core] (0,22)--(14,22) (3,4) rectangle (9,10);
+  \node at (7,-1.9){\(K=36\)};
+ \end{scope}
+\end{tikzpicture}
+\caption{A \(14\times25\) board with \(2\times3\) tiles and a
+\(4\times5\) hole at \((5,10)\). Here \(x_0=2,\ y_0=4\).
+The two side widths are three each. Removing the lower
+cap increases their shared horizontal height from \(16\)
+to \(22\). Turning the dashed square gives the last count.}
+\label{fig:single}
+\end{figure}
+
+\section{A signed weighting at the left edge of the hole}\label{cut}
+
+With neither modulus active, independent row and column
+profiles can leave a gap in the bounds. To use the left
+margin, give each tile a signed weight. The weighting will
+consume some of the available horizontal starts in the path
+calculation. It can also return vertical starts to that
+calculation.
+
+\begin{lemma}\label{weight}
+Suppose \(a\mid w\) and
+\(\rho(L)+\rho(R)=r+a\). Let \(u_y\) be the normalized horizontal
+starts in \eqref{flow}, for the exterior when \(p\mid w\)
+or for a full tiling obtained by filling the hole
+vertically. There are signed integers \(\xi_y,\zeta_y\) with
+finite support such that
+\begin{align}
+ \sum_{i=0}^{a-1}\xi_{y-i}+\sum_{i=0}^{b-1}\zeta_{y-i}
+      &=[D\le y<D+h],\label{signedrow}\\
+ \xi_y&\le u_y,\qquad \zeta_y\le0,\qquad
+                  a\sum_y\xi_y\ge h+X(-h).\label{signedineq}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Define the function
+\[
+                   f(x)=[x\le L,\ x\equiv L\pmod a].
+\]
+Give each tile of the exterior the weight
+\(f(\text{right edge})-f(\text{left edge})\).
+On any row the sum telescopes. We have \(\rho(L)>r\)
+since \(\rho(R)<a\). Thus \(f(0)=0\), while \(f(L)=1\)
+and \(f(L+w)=f(W)=0\).
+The total is one on rows meeting the hole and zero on
+the others. The sums of weights on horizontal and vertical
+tiles starting at each height give \(\xi,\zeta\) in
+\eqref{signedrow}.
+
+A positive horizontal weight requires a left endpoint in class
+\(\rho(L)-1\ge r\). The horizontal part of Lemma~\ref{classes}
+uses only \(a\mid w\), since skipping that length preserves the
+order modulo \(a\). Hence at most \(u_y\) such tiles start on
+row \(y\). For vertical tiles \(f(x+a)\le f(x)\), giving
+\(\zeta_y\le0\). Summing \eqref{signedrow} gives
+\(a\sum\xi_y=h-b\sum\zeta_y\). The second term on the right
+is a nonnegative multiple of \(b\) congruent to \(-h\) modulo
+\(a\), hence is at least \(X(-h)\).
+\end{proof}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[plate,x=.75cm,y=.68cm]
+  \foreach \x in {1,4,7,10}{
+      \draw[guide] (\x,.15)--(\x,4.65);
+      \fill[sea] (\x,0) circle (.095);}
+  \draw[wall] (0,0)--(15,0);
+  \foreach \x in {0,...,15}{
+     \draw[ink] (\x,0)--(\x,-.11);
+     \node[below] at (\x,-.12){\(\x\)};}
+  \fill[quiet!12] (10,0) rectangle (15,4.7);
+  \draw[sea,line width=.8pt] (10,0)--(10,4.7);
+  \fill[sea] (10,0) circle (.095);
+  \node[above,text=sea] at (10,4.7){\(L=10\)};
+  \foreach \x/\y/\z/\c/\s in {5/3.35/10/across/+1,4/2.05/9/across/-1,10/.75/13/upright/-1}{
+   \filldraw[fill=\c,draw=ink] (\x,\y) rectangle (\z,{\y+.9});
+   \node at ({(\x+\z)/2},{\y+.45}) {\(\s\)};}
+
+\end{tikzpicture}
+\caption{With \(a=3,b=5\), the marked abscissae have
+\(f(x)=1\). The intervals show three possible tile weights.
+A width-three interval starting at \(10\) can occur on
+a row above or below the hole.}
+\label{fig:cut}
+\end{figure}
+
+\section{A hole side divisible by the tile area}\label{period}
+
+Suppose, after transposition if necessary, that \(w=pC\).
+Use \eqref{outer} with \(T\) replaced in that formula by
+\(T+C\), so that in this section
+\[
+            W=br+as+p(T+C),\qquad H=ai+bj+pF.
+\]
+The two flags
+\begin{equation}\label{periodflags}
+     A=\frac{\rho(L)+\rho(R)-r}{a},\qquad
+     B=\frac{\sigma(L)+\sigma(R)-s}{b}
+\end{equation}
+are each zero or one. A flag of one means that the two
+margins need a whole period of extra width in the
+corresponding orientation. We have
+\[
+                  T=\nu(L)+\nu(R)+A+B.
+\]
+
+\subsection*{The count formula}
+Begin with \(Y_0=Y(D)+Y(U)\) and \(X_0=X(D)+X(U)\).
+Apply two corrections
+\begin{equation}\label{extra}
+   Y_* = Y_0+p[B=1,\ Y_0<ai],\qquad
+   X_* = X_0+p[A=1,\ X_0<bj].
+\end{equation}
+Define
+\[
+  G=\frac{D+U-Y_*-X_*}p,\quad
+  \lambda=\frac{h+Y_*+X(-h)-ai}p,\quad
+  \mu=\frac{h+X_*+Y(-h)-bj}p.
+\]
+
+All three numbers are integers by reduction modulo \(a,b\).
+Since \(0\le ai,bj<p\), both \(\lambda,\mu\) are nonnegative.
+
+\begin{proposition}\label{per}
+Require \(G\ge0\) in addition to the initial tests. Put
+\begin{align*}
+ K_* &= rH/a+Tai+C Y_*+p A\lambda,\\
+ J_* &= sH/b+Tbj+C X_*+p B\mu .
+\end{align*}
+The attainable counts are exactly
+\[
+       K_*\le K\le N-J_*,\qquad K\equiv K_*\pmod p .
+\]
+Every such count is realized by at most twenty grids.
+\end{proposition}
+
+\subsection*{Why the corrections are needed}
+In any column through the hole, the two occupied intervals
+require at least \(Y_0\) of horizontal height and \(X_0\) of
+vertical height. If \(B=1\) and \(Y_0<ai\), then \(i>0\)
+and \(s=0\). Also \(b\nmid L\).
+In the column equations the two changes at \(L,L+w\)
+occur in a different class modulo \(b\) from zero.
+Thus the forced horizontal starts at multiples of \(b\)
+give height \(ai\) across the whole width. In particular
+the horizontal height in the two intervals must exceed
+\(Y_0\). It is congruent to \(Y_0\) modulo \(p\),
+so at least \(Y_0+p\) is needed. Exchanging the labels
+gives the other correction. Together they require \(G\ge0\).
+
+If \(A=1\) then \(X_*\ge bj+X(-h)\). Indeed \(X_*\)
+is a multiple of \(b\) at least \(bj\), with difference
+congruent to \(-h\pmod a\). As \(X_*+Y_*\le D+U\),
+this gives \(\lambda\le F\). Likewise
+\(B=1\) implies \(\mu\le F\).
+
+\subsection*{The lower endpoint}
+First take \(Y_*=Y_0\). Since \(p\mid w\), the mandatory
+starts are \(r\) horizontal starts at multiples of \(a\)
+and \(s\) vertical starts at multiples of \(b\) throughout
+the height. After removing these we have the capacities
+\(T+C,T,T+C\) in \eqref{flow}. When \(A=1\) subtract
+the signed arrays in Lemma~\ref{weight}. By
+\eqref{signedineq} both remaining arrays are nonnegative.
+The capacities are now \(T+C,T-A,T+C\), including also
+the case \(A=0\) where we make no subtraction.
+Lemma~\ref{paths} yields
+\[
+ K\ \ge\ rH/a+(T-A)ai+(C+A)Y_0+A(h+X(-h))=K_* .
+\]
+
+Now suppose \(Y_*=Y_0+p\). Then \(s=0\) and
+\(Y_*=ai+Y(-h)\). In the column equations the forced
+horizontal heights are \(ai\) on the sides and \(Y_*\)
+in the middle. This follows from the two distinct starting
+classes used to prove \eqref{extra}. The contribution is
+\[
+                   (W-w)ai/p+C Y_* .
+\]
+When \(r=A=0\) this suffices. Otherwise \(a\mid H\)
+if \(r>0\), and \(a\nmid L\) if \(A=1\).
+In either case the forced vertical heights are \(bj\)
+on the sides and \(bj+X(-h)\) in the middle. Indeed the
+changes at \(L,L+w\) act on their own class if \(a\nmid L\).
+When \(a\mid H\) the initial residue \(j\) is zero.
+
+The remaining normalized capacities are \(F,F-\lambda,F\).
+In particular \(F\ge\lambda\) here. The column paths then
+give at least
+\[
+             br(F-\lambda)+(br+pA)\lambda
+\]
+more horizontal tiles, by counting steps of length \(b\).
+Adding the two terms gives \(K_*\) since \(rj=si=0\).
+The bound for the vertical total follows by exchange of
+the labels. The construction below attains the endpoints,
+so Lemma~\ref{same} also gives the required congruence.
+
+\subsection*{Preparing the two sides}
+In each side margin \(z=L,R\) take an outer rectangle
+of width \(p\,\nu(z)\) and full height. Take total width
+\(br\) from the two portions \(X(L),X(R)\), filling it
+horizontally at full height. This fits because \(rj=0\).
+If \(A=1\) use just the left portion for this, since
+\(\rho(L)>r\). The two widths left from these portions
+then sum to \(p\). We call them the horizontal pair.
+If \(A=0\) the pair is absent.
+
+Perform the same operation with the \(Y\) portions of
+the margins and total width \(as\), filling it vertically.
+The vertical pair of widths summing to \(p\) remains if
+\(B=1\). It is absent otherwise. These pairs are named by
+their orientations beside the hole.
+
+In each of \(D,U\) use \eqref{split} and assign the
+additional periods required by \eqref{extra} to the two
+intervals in any way that fits. This is possible by \(G\ge0\).
+Denote the resulting decompositions by
+\[
+ \begin{aligned}
+   D&=Y_D+X_D+pG_D, & U&=Y_U+X_U+pG_U,\\
+   Y_D+Y_U&=Y_*,&X_D+X_U&=X_*,\qquad G_D+G_U=G .
+ \end{aligned}
+\]
+
+\subsection*{Nesting the two pairs}
+Start the outer rectangles at their minimum horizontal
+counts. The middle rectangle of width \(p(C+A+B)\)
+contains the hole and the two possible pairs. Figure~\ref{fig:nest} shows the two orders. Use the
+following order, omitting an operation if its pair is absent.
+
+If \(A=1\), first put vertical caps at the bottom and top,
+over the entire middle width, of combined height
+\[
+           H-ai-p\lambda=X_*+pG-X(-h).
+\]
+This is a nonnegative multiple of \(b\). Divide it in
+multiples of \(b\) between the two ends within their
+respective allowances \(X_D+pG_D,X_U+pG_U\).
+Between the caps, fill the horizontal pair horizontally
+through height \(ai+p\lambda\).
+
+If \(B=1\), put horizontal caps at the two ends of the
+remaining rectangle, of combined height \(ai\).
+Divide it in multiples of \(a\) within \(Y_D,Y_U\),
+possible since \(Y_*\ge ai\). The height left is divisible
+by \(b\), since the earlier vertical caps have heights
+divisible by \(b\). Fill the vertical pair vertically there.
+
+In the central width \(pC\) use horizontal bands for the
+parts left from \(Y_D,Y_U\), and vertical bands for the
+parts left from \(X_D+pG_D,X_U+pG_U\). This central width
+contributes \(C Y_*\) horizontal tiles including its portions
+of the caps. Each full outer width of \(p\) contributes
+\(ai\), as does the vertical pair when present. The
+horizontal pair contributes \(ai+p\lambda\) if present.
+Adding the fixed full-height strips gives \(K_*\).
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[plate]
+ \begin{scope}[shift={(0cm,0)},x=.20cm,y=.20cm]
+  \fill[ink] (11,6) rectangle (17,11);
+  \tilegrid{0}{0}{3}{2}{2}{1}
+  \tilegrid{0}{2}{2}{3}{3}{9}
+  \tilegrid{24}{0}{3}{2}{2}{1}
+  \tilegrid{24}{2}{2}{3}{3}{9}
+  \tilegrid{6}{14}{2}{3}{9}{5}
+  \tilegrid{6}{0}{3}{2}{1}{7}
+  \tilegrid{21}{0}{3}{2}{1}{7}
+  \tilegrid{9}{0}{3}{2}{4}{1}
+  \tilegrid{9}{2}{2}{3}{1}{4}
+  \tilegrid{17}{2}{2}{3}{2}{4}
+  \tilegrid{11}{2}{3}{2}{2}{2}
+  \tilegrid{11}{11}{2}{3}{3}{1}
+  \draw[wall] (0,0) rectangle (30,29);
+  \draw[white,line width=2.5pt] (6,0)--(6,29) (24,0)--(24,29);
+  \draw[core] (6,0)--(6,29) (24,0)--(24,29);
+  \node at (15,-2.25){\(K=26\)};
+ \end{scope}
+ \begin{scope}[shift={(6.95cm,0)},x=.20cm,y=.20cm]
+  \fill[ink] (11,6) rectangle (17,11);
+  \tilegrid{0}{0}{3}{2}{2}{13}
+  \tilegrid{0}{26}{2}{3}{3}{1}
+  \tilegrid{24}{0}{3}{2}{2}{13}
+  \tilegrid{24}{26}{2}{3}{3}{1}
+  \tilegrid{6}{0}{3}{2}{6}{3}
+  \tilegrid{6}{21}{3}{2}{6}{4}
+  \tilegrid{6}{6}{2}{3}{1}{5}
+  \tilegrid{20}{6}{2}{3}{2}{5}
+  \tilegrid{8}{18}{2}{3}{6}{1}
+  \tilegrid{8}{6}{3}{2}{1}{6}
+  \tilegrid{17}{6}{3}{2}{1}{6}
+  \tilegrid{11}{11}{3}{2}{2}{2}
+  \tilegrid{11}{15}{2}{3}{3}{1}
+  \draw[wall] (0,0) rectangle (30,29);
+  \draw[white,line width=2.5pt] (6,0)--(6,29) (24,0)--(24,29);
+  \draw[core] (6,0)--(6,29) (24,0)--(24,29);
+  \node at (15,-2.25){\(K=110\)};
+ \end{scope}
+
+\end{tikzpicture}
+\caption{Two orders of the pairs for a \(6\times5\)
+hole at \((11,6)\) on a \(30\times29\) board with
+\(2\times3\) tiles. Both flags are one. Between the
+dashed lines the two outermost strips beside the hole
+are horizontal at left and vertical at right.}
+\label{fig:nest}
+\end{figure}
+
+\subsection*{All intermediate counts}
+For \(A=1\), reduce the combined height of the vertical
+caps in steps of \(p\) until it is \(bj\), reallocating
+between the two ends as needed. Each decrease adds \(p\)
+horizontal tiles in the horizontal pair. It does not change
+the central total, since the displaced vertical height there
+can still be used within the central width.
+There are \(F-\lambda\) such steps.
+
+At the last choice the vertical caps can be taken entirely
+from \(X_D,X_U\), leaving all \(G\) periods of height
+available in the central rectangles. Thus \(CG\) further
+steps are possible there. The exterior rectangles give
+another \((T-A-B)F\) steps. If \(B=1\), starting instead
+at the opposite endpoint and reversing the two labels and
+the order of the pairs gives \(F-\mu\) steps from that end.
+The two ranges meet, since
+\[
+  A(F-\lambda)+CG+(T-A-B)F+B(F-\mu)
+             =\frac{N-K_*-J_*}{p}.
+\]
+This identity follows by substitution, using \(rj=si=0\).
+No path of local moves between tilings is required.
+
+By Lemma~\ref{squares} the two exterior and two central
+rectangles use at most ten grids, including the fixed bands.
+The fixed full-height strips take at most \(4-A-B\) grids.
+The two pairs and their respective caps use at most
+\(4(A+B)\) grids, so twenty suffice. This proves
+Proposition~\ref{per}.
+
+\section{A hole that itself admits a grid}\label{cross}
+
+It remains to treat the case where both sides are inactive
+but neither hole dimension is a multiple of \(p\).
+Since \(a,b\) are coprime, by transposing if necessary we
+have
+\begin{equation}\label{gridhole}
+              w=ac,\qquad h=bd,\qquad b\nmid c,\quad a\nmid d.
+\end{equation}
+The hole can itself be filled vertically. Do this for the
+necessary conditions, marking its tiles as designated.
+The horizontal count \(K\) is unchanged. Keep the notation
+of \eqref{outer} and \eqref{Kzero}, with \(T=\nu(W)\).
+
+\subsection*{The count formula}
+Set \(q=\ce{c/b}\) and \(t=\ce{d/a}\). Define
+\begin{equation}\label{crossflags}
+\begin{aligned}
+ A &=\frac{\rho(L)+\rho(R)-r}{a},&
+ B &=\frac{\sigma(D)+\sigma(U)-i}{b},\\
+ u &=\frac{\sigma(L)+\sigma(R)+c-s}{b},&
+ v &=\frac{\rho(D)+\rho(U)+d-j}{a},\\
+ u'&=\max(u,q B),&v'&=\max(v,t A).
+\end{aligned}
+\end{equation}
+Both \(A,B\) are zero or one. Since \(s\) is the residue
+of \(\sigma(L)+\sigma(R)+c\) modulo \(b\), we have
+\(q-1\le u\le q+1\), and likewise \(t-1\le v\le t+1\).
+By adding lengths,
+\[
+     T=\nu(L)+\nu(R)+u+A,\qquad
+     F=\nu(D)+\nu(U)+v+B .
+\]
+
+\begin{theorem}\label{crossanswer}
+Under \eqref{gridhole} impose two further tests
+\[
+                       T\ge u'+A,\qquad F\ge v'+B.
+\]
+The attainable counts are exactly
+\begin{equation}\label{answer}
+  K=K_0+p z,\qquad
+            At+Bq+AB\le z\le TF-u'v',\qquad z\in\N .
+\end{equation}
+Twenty grids suffice for every such count.
+\end{theorem}
+
+\begin{example}\label{mainexample}
+For the board in Figure~\ref{fig:first},
+\[
+  r=i=0,\quad s=j=1,\quad T=F=4,\quad
+    c=4,\quad d=3,\quad q=t=2 .
+\]
+Both flags are one, \(u=v=1\) and \(u'=v'=2\).
+Thus \(5\le z\le12\), giving the claimed \(30\) through
+\(72\) in steps of six. Allowing one position coordinate
+to vary gives \(12\) through \(84\) in the same steps,
+for either choice of coordinate, by the row and column
+profiles of \cite{Movable}. The hole is fixed throughout
+the argument below.
+\end{example}
+
+\subsection*{The lower bound}
+By Lemma~\ref{solid}, \(K=K_0+p z\) with \(0\le z\le TF\).
+Consider the normalized flow \eqref{flow} on the filled board.
+If \(B=1\), then \(b\nmid D\). Each row of designated starts
+at \(D,D+b,\ldots,D+(d-1)b\) contains at least \(c\)
+vertical starts. Their number is a multiple of \(b\) since
+the mandatory vertical starts lie at multiples of \(b\).
+Thus at least \(q\) normalized \(b\)-steps start at each
+of these levels. Reserve \(Q=qB\) paths through the
+designated height using these steps, reserving none if
+\(B=0\).
+
+If \(A=1\), also subtract the signed flow of Lemma~\ref{weight}
+on the exterior. This is compatible with the reservation,
+since the signed vertical starts are nonpositive. Its
+horizontal total is at least \(h+X(-h)=pt\).
+The remaining capacities are \(T,T-Q-A,T\).
+In particular \(T\ge Q+A\). Combining with \(T\ge u+A\)
+proves the first extra test. Transposition together with
+exchange of labels gives the second.
+
+By Lemma~\ref{paths}, the remaining horizontal contribution
+is at least
+\[
+       (T-Q-A)ai+(Q+A)(ai+pB)
+\]
+because \(Y(D)+Y(U)=ai+pB\).
+Add the signed contribution and the mandatory \(rH/a\),
+and use \(QB=qB\). This proves the lower bound in
+\eqref{answer}.
+
+\subsection*{Three upper bounds}
+First make only the reservation, with no signed subtraction.
+The normalized vertical contribution including the
+reservation is at least
+\[
+    (T-Q)bj+Q\bigl(h+X(D)+X(U)\bigr)=Tbj+pQv .
+\]
+Thus \(TF-z\ge qBv\) by the area identity for the full board.
+Transposition and exchange of labels give \(TF-z\ge tAu\).
+
+For the third bound remeasure horizontal coordinates. Put
+\[
+               g(x)=\frac{x-a\sigma(x)}b,\qquad
+               g^*(x)=g(W)-g(W-x).
+\]
+A step of length \(b\) increases either function by one.
+A step of length \(a\) increases it by zero or \(a\).
+Also \(g^*\ge g\) since
+\(\sigma(x)+\sigma(W-x)\ge s\). Use \(g\) for endpoints
+at or left of \(L\), and \(g^*\) further right.
+Every horizontal tile now has width at least one and every
+vertical tile has nonnegative width. The width of the
+designated block becomes
+\[
+            g(W)-g(L)-g(R)=a u .
+\]
+
+Apply the transposed rule in height, measuring an \(a\)-step
+as at least one. The designated block now has height \(bv\).
+Areas still add up. Indeed the signed corner identity
+for a tiling persists when each coordinate is replaced by
+a function of itself. Taking the product of the new
+coordinates at each corner with its sign gives area
+additivity. Thus
+\[
+     K+p u v\le (r+aT)(i+bF)=K_0+pTF .
+\]
+We have proved
+\begin{equation}\label{three}
+             TF-z\ \ge\ \max(q Bv,t A u,u v).
+\end{equation}
+The right side is \(u'v'\) unless both maxima in
+\eqref{crossflags} strictly increase their first arguments.
+This leaves precisely
+\begin{equation}\label{hard}
+                 A=B=1,\qquad u=q-1,\qquad v=t-1 .
+\end{equation}
+Section~\ref{project} proves the missing bound.
+
+\subsection*{Preparing a construction for all counts}
+The following construction uses only the tests and the
+interval in \eqref{answer}. Reserve \(T-u'-A\) periods
+of width in two exterior rectangles on the left and right.
+This takes all available periods in \(L,R\) if \(u'=u\).
+If \(u'=u+1\) keep one of those periods in a margin for
+later use as \(b\) widths of \(a\).
+Similarly reserve \(F-v'-B\) periods of height at bottom
+and top, across the remaining width. These four exterior
+rectangles have respectively
+\[
+     (T-u'-A)F\quad\text{and}\quad
+                       (F-v'-B)(u'+A)
+\]
+free squares in the two pairs. Initially fill them
+vertically. Use \eqref{split} on the nonperiodic sides as in
+Lemma~\ref{squares}.
+
+From the two \(X\) portions of the remaining side margins,
+take total width \(br\) in full-height horizontal strips.
+If \(A=1\) take all of it on the left. Similarly take
+total height \(ai\) from the \(Y\) portions of the lower
+and upper margins in full-width horizontal strips, taking
+just from below if \(B=1\). These fit since \(rj=si=0\).
+Together with the fixed horizontal strips of the four
+exterior rectangles, these contribute
+\[
+                   rH/a+Tai=K_0 .
+\]
+Indeed the width \(br\) runs through the remaining height,
+with the same fixed width in the upper and lower
+exterior rectangles. The height \(ai\) contributes
+in each of the \(T\) periods of width.
+
+The remaining rectangle has width \(as+p(u'+A)\) and
+height \(bj+p(v'+B)\). The two horizontal side strips
+still to be placed have total width \(pA\), and the upper
+and lower horizontal strips have total height \(pB\).
+Each of their individual widths is a multiple of \(b\)
+and each height a multiple of \(a\), respectively.
+All other margins are available for vertical tiles.
+Together with the designated block they would form a
+vertical grid of width \(as+pu'\) and height \(bj+pv'\).
+Call the four lengths by which this grid would extend
+past the hole its padding.
+
+\subsection*{How much padding to use outside}
+For \(B=1\), take full-height vertical strips from the
+padding at left and right of total width \(as\).
+If \(u'>q\) we may take one more period of width.
+These choices fit because the available width is
+\(as+pu'-w\) and \(u'\ge q\). Split in multiples of
+\(a\) between left and right, exhausting one side first.
+For \(B=0\) take none. In the same way for \(A=1\)
+take vertical strips at bottom and top of combined
+height \(bj\), optionally one period more if \(v'>t\).
+The two operations fit together because they remove
+multiples of the appropriate tile sides.
+
+Use the horizontal side strips of total width \(pA\) at
+full remaining height, divisible by \(a\) when \(A=1\).
+Then use the horizontal top and bottom strips of total
+height \(pB\) over the remaining width, divisible by \(b\)
+when \(B=1\). Only the designated rectangle and the rest
+of its padding remain. Tile the padding vertically.
+The designated rectangle itself is the hole.
+
+With neither optional period taken, the horizontal count
+beyond \(K_0\), divided by \(p\), is now
+\(A v'+B u'+A B\). Each optional period taken lowers this
+by one. This reaches \(At+Bq+AB\) since \(u'\le q+1\)
+and \(v'\le t+1\). With neither taken, turn squares in
+the four exterior rectangles to increase \(z\) from this
+unreduced value up to
+\[
+ Av'+Bu'+AB+(T-u'-A)F+(F-v'-B)(u'+A)=TF-u'v' .
+\]
+This also proves that the interval is nonempty.
+
+\subsection*{Counting grids}
+The fixed horizontal strips outside the last rectangle
+and separate from the four exterior rectangles use at most
+\[
+                  (2-A)[r>0]+(2-B)[i>0]
+\]
+grids. The last horizontal strips use at most \(2(A+B)\).
+The remaining vertical padding uses at most four grids.
+Taking exterior vertical strips from that padding adds
+at most one grid per axis, since one side is exhausted first.
+
+When an optional period is taken the four exterior rectangles
+use at most eight grids, so the bound is
+\[
+                8+(4-A-B)+2(A+B)+6\le20 .
+\]
+Otherwise Lemma~\ref{squares} gives ten grids for those
+rectangles, and the vertical padding and strips together
+cost at most \(4+B[s>0]+A[j>0]\). Since \(rj=si=0\),
+\[
+ \begin{aligned}
+   (2-A)[r>0]+A[j>0]&\le 2-A,\\
+   (2-B)[i>0]+B[s>0]&\le 2-B .
+ \end{aligned}
+\]
+Thus \(10+4+4-A-B+2(A+B)\le20\) again.
+
+\section{Four projections of a tiling}\label{project}
+
+Assume \eqref{hard}. We will show that the filled tiling has
+\begin{equation}\label{missing}
+                        K\le p(TF-qt).
+\end{equation}
+Write \(c=(q-1)b+c_0\), \(d=(t-1)a+d_0\), where
+\(0<c_0<b\) and \(0<d_0<a\). By \eqref{crossflags},
+\[
+          s=\sigma(L)+c_0+\sigma(R),\qquad
+          j=\rho(D)+d_0+\rho(U).
+\]
+Hence \(s,j>0\), so \(r=i=0\) and \(K_0=0\).
+In particular \(a,b>1\).
+
+\subsection*{Selecting the tiles that survive}
+For horizontal coordinates choose an index \(k\) between
+zero and \(b-1\). For vertical coordinates choose \(l\)
+between zero and \(a-1\). Use the maps
+\begin{equation}\label{maps}
+       f_k(x)=\frac{x-a\sigma(x)}b+a[\sigma(x)>k],
+       \qquad
+       g_l(y)=\frac{y-b\rho(y)}a+b[\rho(y)>l].
+\end{equation}
+A step of length \(b\) in \(x\) becomes one. A step
+of length \(a\) becomes \(a\) if \(\sigma(x)=k\)
+at its start, and zero otherwise. This follows by
+increasing \(\sigma(x)\) by one cyclically. In \(y\) the
+same statement holds with the two lengths interchanged.
+Every horizontal tile becomes a unit cell. A vertical tile
+survives with its original size precisely when both of
+its starting classes are selected. Other vertical tiles
+have zero area.
+
+The surviving rectangles and unit cells tile the projected
+board. To see this, first apply \(f_k\) alone. On each
+physical row the endpoints of the successive tile intervals
+stay in order, since each interval maps to a nonnegative
+length. Thus the intervals still partition the row after
+empty intervals are dropped. Now apply \(g_l\) and argue
+on columns. This argument also shows that tiles on a
+common physical row stay in their original order, even if
+an intervening rectangle contracts to zero width.
+The two maps commute, so the corresponding claim holds on
+columns as well.
+
+Use a high index \(s\le k<b\) and the low index
+\(k_0=\sigma(L)\). In the other direction use
+\(j\le l<a\) and \(l_0=\rho(D)\).
+Take \((k,l)\) as the base projection. Its board is
+\(aT\times bF\). Replacing one index by the low index
+adds \(a\) to the width or \(b\) to the height. Each
+horizontal cell moves either zero or \(a\) to the right
+on the first switch and zero or \(b\) upwards on the
+second.
+
+Let \(P,P^x,P^y,P^{xy}\) be the indicators of lower left
+corners of surviving vertical tiles in the base projection
+and in the projections switching the first, the second or
+both indices, respectively. Extend the arrays by zero
+outside their boards. By area,
+\[
+                \sum_{\xi,\eta}P(\xi,\eta)=TF-K/p .
+\]
+The task is to locate at least \(qt\) starts in \(P\).
+
+\subsection*{Which line totals agree?}
+A surviving vertical tile with projected corner
+\((\xi,\eta)\) comes from the physical point
+\[
+                   x=ak+b\xi,\qquad y=bl+a\eta
+\]
+in the base projection, and similarly with the switched
+indices. Thus \(a\mid x\) exactly when \(a\mid\xi\), and
+\(b\mid y\) exactly when \(b\mid\eta\).
+At a physical height not divisible by \(b\) all classes of
+vertical starts have the same multiplicity by
+Lemma~\ref{classes}. Consequently
+\begin{equation}\label{preserve}
+\begin{aligned}
+ \sum_\xi P(\xi,\eta)&=\sum_\xi P^x(\xi,\eta)
+                                    &&(b\nmid \eta),\\
+ \sum_\eta P(\xi,\eta)&=\sum_\eta P^y(\xi,\eta)
+                                    &&(a\nmid \xi).
+\end{aligned}
+\end{equation}
+The second equality uses the same observation after
+transposition and exchange of the labels.
+
+Define
+\[
+ \begin{aligned}
+  x_0&=(L-ak_0)/b,& x_m&=x_0+ma,& x_*&=x_{q-1},\\
+  y_0&=(D-bl_0)/a,& y_m&=y_0+mb,& y_*&=y_{t-1}.
+ \end{aligned}
+\]
+All four projections put the lower left corner of the
+designated block at \((x_0,y_0)\).
+In the base projection its upper right corner is
+\((x_*,y_*)\). Indeed
+\(\sigma(L+w)=k_0+c_0\le s\), and
+\(\rho(D+h)=l_0+d_0\le j\), without a wrap modulo
+\(b,a\). In the other projections each switch adds
+one column or row of designated vertical tiles.
+
+Since \(A=B=1\), both \(\rho(L),\rho(R)>0\) and
+both \(\sigma(D),\sigma(U)>0\). Thus
+\[
+ 0<x_0\le x_*<aT,\quad 0<y_0\le y_*<bF,\qquad
+         a\nmid x_m,\quad b\nmid y_m .
+\]
+For example \(x_0=\rho(L)+a\nu(L)\) and
+\(aT-x_*=\rho(R)+a\nu(R)\).
+Figure~\ref{fig:projection} illustrates the four choices.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[plate]
+ \foreach \offset/\nx/\ny/\dx/\dy/\name/\starts in {
+  0/8/12/5/7/{P}/{1/1,1/4,3/1},
+  3.19/10/12/7/7/{P^x}/{6/9,0/0,0/3,0/6,3/1,5/1},
+  6.96/8/15/5/10/{P^y}/{6/12,0/0,2/0,4/0,1/4,1/7},
+  10.15/10/15/7/10/{P^{xy}}/{8/12,6/12,0/0,0/3,0/6,0/9,2/0,4/0,6/0}}{
+  \begin{scope}[shift={(\offset cm,0)},x=.306cm,y=.306cm]
+    \fill[across!50] (0,0) rectangle (\nx,\ny);
+    \foreach \x in {1,...,\nx}{\draw[light] (\x,0)--(\x,\ny);}
+    \foreach \y in {1,...,\ny}{\draw[light] (0,\y)--(\nx,\y);}
+    \foreach \x/\y in \starts
+      {\filldraw[fill=upright,draw=ink,line width=.5pt]
+         (\x,\y) rectangle ++(2,3);}
+    \fill[ink] (3,4) rectangle (\dx,\dy);
+
+    \draw[white,line width=.6pt] (5,4)--(5,\dy) (3,7)--(\dx,7);
+    \draw[wall] (0,0) rectangle (\nx,\ny);
+    \node at ({\nx/2},-1.32){\(\name\)};
+  \end{scope}
+ }
+\end{tikzpicture}
+\caption{The four projected tilings for \(K=72\) in
+Figure~\ref{fig:first}, using \(k=l=1,\ k_0=l_0=0\).
+Tan cells come from horizontal tiles. The other rectangles
+come from vertical tiles, with the designated ones in dark ink.
+The base projection has four vertical starts. Three can
+already be counted on the row and column through the
+designated start.}
+\label{fig:projection}
+\end{figure}
+
+\subsection*{Counting along the designated rows and columns}
+For \(0\le m<q-1\) the column of \(P\) at \(x_m\)
+contains at least \(t\) starts. Indeed \(P^y\) has \(t\)
+designated starts there and \eqref{preserve} applies.
+Similarly, each row of \(P\) at \(y_m\) with
+\(0\le m<t-1\) has at least \(q\) starts. The intersections
+of the indicated rows and columns are exactly the designated
+starts of \(P\), so
+\begin{equation}\label{weak}
+        \sum P\ge(q-1)t+(t-1)q-(q-1)(t-1)=qt-1 .
+\end{equation}
+
+Suppose equality holds. Then all starts of \(P\) belong to
+these rows or columns. Each indicated row has its
+\(q-1\) designated starts and one extra start. Each indicated
+column has its \(t-1\) designated starts and one extra.
+An extra tile on an indicated row lies wholly to the left
+of \(x_0\) or to the right of \(x_*\). This is also true
+when \(q=1\) and the block contracts to zero width. In fact
+all vertical starts of \(P\) at that projected height come
+from a common physical row of the designated block, and the
+projection preserves their order. The column statement is
+analogous, even when \(t=1\).
+
+\subsection*{How a cell moves}
+For a cell \((\xi,\eta)\) of the base board put \(M=1\)
+there if it comes from a horizontal tile and moves to the
+right on the first switch. Put \(M=0\) otherwise. Define
+\(V\) for the upward move on the second switch and set
+\(C=MV\) pointwise. Both indicators vanish on vertical
+tiles.
+
+Write \(\Delta_x,\Delta_y\) for backward first differences
+and \(S_x,S_y\) for backward sums over \(a\) columns
+and \(b\) rows respectively, including the current index.
+Extend the arrays by zero. On the base board,
+\begin{equation}\label{switch}
+\begin{aligned}
+ \Delta_x M&=S_y(P^x-P),\\
+ \Delta_y V&=S_x(P^y-P),\\
+ P^{xy}&=P^x+P^y-P-\Delta_x\Delta_y C.
+\end{aligned}
+\end{equation}
+
+To verify the first identity, the cells in vertical tiles
+have array \(S_x S_yP\). Moving the marked horizontal
+cells by \(a\) changes their cell array by
+\(-S_x\Delta_x M\). The coverage stays one.
+Cancel \(S_x\) from the left, which is possible since the
+arrays vanish at negative indices. The second identity
+is symmetric. For the third, take the change when switching
+both indices and subtract the two separate changes from
+the base. Only cells moving in both directions contribute
+to this mixed change among the horizontal cells. They
+give \(S_x S_y\Delta_x\Delta_y C\). The mixed change of
+vertical coverage is \(S_xS_y(P^{xy}-P^x-P^y+P)\).
+Cancel both sums from the left and below. No cell outside
+the base board enters these cancellations.
+
+\subsection*{The extra starts must line up}
+First let \(t\ge2\). Put
+\[
+             J(\eta)=\sum_{\xi<x_0}(P^x-P)(\xi,\eta).
+\]
+Summing the first equation of \eqref{switch} to the left
+of \(x_0\) and taking a row difference gives
+\begin{equation}\label{jumpJ}
+ M(x_0-1,\eta)-M(x_0-1,\eta-1)=J(\eta)-J(\eta-b).
+\end{equation}
+For \(y_0\le\eta<y_*\) we have \(M(x_0-1,\eta)=0\).
+Otherwise this cell would move into the designated block
+after the first switch.
+
+On every indicated row \(y_m\), \(P^x\) has exactly \(q\)
+starts by \eqref{preserve} and the equality assumption.
+All of them are designated. Thus \(J(y_m)=-1\) if the
+extra tile of \(P\) lies on the left, and zero if it lies
+on the right. Applying \eqref{jumpJ} at
+\(y_1,\ldots,y_{t-2}\) shows these values agree, so all
+the extra tiles in the indicated rows are on the same side.
+
+We may suppose this side is the left. Indeed reflection in
+the horizontal coordinate sends a high index \(k\) to
+\(b+s-1-k\), again a high index. For a surviving vertical
+start \(\xi\) the new start is \(aT-a-\xi\), as follows
+by reflecting the physical origin \(ak+b\xi\) to
+\(W-a-ak-b\xi\). The designated interval reflects too,
+since its new left endpoint is
+\((R-a\sigma(R))/b=aT-x_*\).
+Choose the low index anew from the reflected margin.
+The preceding conclusions hold for each high index.
+A reflection in the vertical coordinate has the analogous
+effect on indicated columns.
+
+Both \(J(y_0-b)\) and \(J(y_*)\) are nonnegative, since
+outside the indicated rows all starts of \(P\) are on the
+indicated columns, at abscissae at least \(x_0\).
+Apply \eqref{jumpJ} at \(y_0\) and \(y_*\). The bounds
+\(0\le M\le1\) force
+\begin{equation}\label{forcedmove}
+                 M(x_0-1,y_0-1)=M(x_0-1,y_*)=1 .
+\end{equation}
+For \(q\ge2\), apply the same argument to columns. Reflect
+vertically if necessary so that the extra tiles on the
+indicated columns are below \(y_0\). This keeps the extra
+tiles of the indicated rows on the left.
+Then \(V(x_0-1,y_0-1)=1\). The cell at \((x_0-1,y_0-1)\)
+would move to \((x_0-1+a,y_0-1+b)\), inside the
+designated block after both switches, a contradiction.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[plate,x=.49cm,y=.39cm]
+ \begin{scope}
+  \fill[across!44] (0,0) rectangle (10,12);
+  \foreach \x in {1,...,9}{\draw[light] (\x,0)--(\x,12);}
+  \foreach \y in {1,...,11}{\draw[light] (0,\y)--(10,\y);}
+  \fill[upright] (0,4) rectangle (2,10) (3,0) rectangle (7,3);
+  \fill[ink] (3,4) rectangle (7,10);
+  \draw[wall] (0,0) rectangle (10,12)
+    (0,4) rectangle (2,10) (0,7)--(2,7)
+    (3,0) rectangle (7,3) (5,0)--(5,3);
+  \draw[white] (3,7)--(7,7) (5,4)--(5,10);
+  \fill[terracotta] (2,3) rectangle (3,4);
+  \node at (5,-.9){Supposed equality};
+  \node[anchor=east] at (-.08,4){\(y_0\)};
+  \node[above] at (3,12){\(x_0\)};
+ \end{scope}
+ \begin{scope}[shift={(13,0)}]
+  \fill[across!44] (0,0) rectangle (12,15);
+  \foreach \x in {1,...,11}{\draw[light] (\x,0)--(\x,15);}
+  \foreach \y in {1,...,14}{\draw[light] (0,\y)--(12,\y);}
+  \fill[ink] (3,4) rectangle (9,13);
+  \draw[wall] (0,0) rectangle (12,15);
+  \draw[white] (3,7)--(9,7) (3,10)--(9,10)
+     (5,4)--(5,13) (7,4)--(7,13);
+
+  \fill[terracotta] (4,6) rectangle (5,7);
+  \draw[terracotta,thick,densely dashed] (2,3) rectangle (3,4);
+  \draw[white,line width=2.1pt] (2.5,3.5)--(4.5,6.5);
+  \draw[arrow,terracotta] (2.5,3.5)--(4.5,6.5);
+  \node at (6,-.9){After both switches};
+ \end{scope}
+\end{tikzpicture}
+\caption{Why equality in \eqref{weak} fails, shown
+schematically for \(a=2,b=3,q=t=3\). After reflection the
+extra vertical tiles lie to the left and below. The marked
+cell just below and left of the dark block must
+move two places right and three places up. Its destination
+is already covered.}
+\label{fig:collision}
+\end{figure}
+
+\subsection*{A block with zero projected width}
+Take \(q=1,\ t\ge2\). All starts of \(P\) are now on the
+indicated rows and strictly left of \(x_0\).
+In particular column \(x_0\) of \(P\) vanishes, and so does
+that of \(P^y\) by \eqref{preserve}. The first identity
+of \eqref{switch} gives
+\(M(x_0,\eta)\ge M(x_0-1,\eta)\). At both levels
+\(\eta=y_0-1,y_*\) these values are one by
+\eqref{forcedmove}. Thus at these two levels
+\(\Delta_x C(x_0,\eta)=\Delta_x V(x_0,\eta)\).
+
+Consequently
+\[
+\begin{aligned}
+ \sum_{\eta=y_0}^{y_*}\Delta_x\Delta_y C(x_0,\eta)
+ &=\sum_{\eta=y_0}^{y_*}\Delta_x\Delta_y V(x_0,\eta)\\
+ &=\sum_{\eta=y_0}^{y_*}(P-P^y)(x_0-a,\eta)\ \ge\ 0 .
+\end{aligned}
+\]
+The second identity follows by differencing the second
+line of \eqref{switch} and using the zero columns at
+\(x_0\). For the inequality every start of \(P\) at
+\(x_0-a\) lies in the range of summation, and column totals
+agree by \eqref{preserve}. At negative abscissae both
+columns are zero.
+
+Now sum the last identity of \eqref{switch} over the same
+range at \(x_0\). On the left \(P^{xy}\) has at least \(t\)
+designated starts. On the right \(P^x\) has exactly
+\(t-1\). Indeed its \(t-1\) designated tiles there cover
+\([y_0,y_*)\), and there is no start at \(y_*\) by
+\eqref{preserve}, since \(b\nmid y_*\) and \(P\) vanishes
+on that row. All other terms together contribute at most
+zero. This is a contradiction. Transposition and exchange
+of labels cover \(q\ge2,\ t=1\).
+
+\subsection*{A single designated start after both switches}
+Finally let \(q=t=1\). Then \(P\) is empty under the
+equality assumption. Every start of \(P^x\) lies on a row
+divisible by \(b\), and every start of \(P^y\) lies on a
+column divisible by \(a\), by \eqref{preserve}.
+
+Thus \(\Delta_x M=S_yP^x\) is nonnegative and has identical
+values on rows \(y_0-1,y_0\), since \(b\nmid y_0\).
+Summing from the left shows that \(M\) agrees on these rows.
+Similarly \(\Delta_y V\) is nonnegative and \(V\) agrees
+on columns \(x_0-1,x_0\). Hence
+\[
+       \Delta_x\Delta_y C(x_0,y_0)
+           =\Delta_x M(x_0,y_0)\,\Delta_y V(x_0,y_0)\ge0 .
+\]
+But the last identity of \eqref{switch} gives \(-1\), since
+\(P^{xy}\) contains the designated start at \((x_0,y_0)\)
+and the other three arrays vanish there.
+This last contradiction proves \(\sum P\ge qt\), since
+the sum is integral. It proves \eqref{missing} and completes
+Theorem~\ref{crossanswer}.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+The initial tests and the four cases in the table of
+Section~\ref{intro} exhaust the possibilities. A solid
+rectangle obtained from a hole spanning a side uses at
+most six grids for unequal sides after reduction, or
+at most four for identical geometries. Two rectangles
+therefore meet the bound as well. Restoring any common
+scale preserves all counts, with step \(ab/\gcd(a,b)^2\)
+in the original dimensions.
+
+The formulas use a bounded number of additions, products,
+divisions, comparisons and modular inversions. Splitting
+between two capacities always means using as much as
+possible of one, then using the other. The allocation
+of squares uses division with remainder. These procedures
+never loop up to an input magnitude. All intermediate
+integers have \(O(\Lambda)\) bits. Schoolbook arithmetic suffices. In the extended Euclidean
+algorithm there are \(O(\Lambda)\) quotients with total
+bit length \(O(\Lambda)\), since remainders halve every
+two steps and the logarithms of successive size ratios
+telescope. Division and the coefficient updates for an
+\(m\)-bit quotient take \(O(m\Lambda)\) bit operations.
+This gives the quadratic bound.
+\end{proof}
+
+\section{What fractional exact covers can change}\label{fraction}
+
+A fractional exact cover assigns nonnegative real weights
+to a finite list of tiles contained in the frame. At each
+point of the frame away from tile and region boundaries,
+the total weight of covering tiles must be one.
+Here \(K\) is the sum of weights of horizontal tiles. The equivalence between
+fractional and ordinary feasibility is known for a single
+vacant cell and coprime tile sides exceeding one \cite{Cell}.
+Here it holds for every rectangular hole.
+
+\begin{theorem}\label{lp}
+A fixed rectangular frame admits a fractional exact cover
+if and only if it admits a tiling. If feasible, the real
+interval of horizontal totals in such covers is the convex
+hull of the integral progression, with only the following
+possible exception.
+
+In the case \eqref{hard}, using the orientation
+\eqref{gridhole} after reduction, the upper endpoint can
+increase by at most \(p\). The lower endpoint is unchanged.
+Returning to the original labels, at most one endpoint can
+therefore change, by at most \(ab/\gcd(a,b)^2\).
+\end{theorem}
+
+\subsection*{Line partitions}
+We can assume integral positions in fractional covers too.
+Choose a common offset in \((0,1)^2\) for all unit cells,
+avoiding the finitely many boundary coordinates modulo one.
+Each tile contains a rectangular array of sampled points
+with the dimensions of that tile. Replace it by the
+corresponding cells, keeping its weight. This preserves
+the cover and the two counts. We can do the same after
+any common scaling that gives integral dimensions and
+hole coordinates.
+
+Each row of weighted intervals decomposes into a convex
+combination of interval partitions. Use intervals as edges
+directed from left to right between their endpoints.
+On each occupied segment the exact cover gives a unit flow.
+Repeatedly extract a positive path, subtracting its
+smallest edge weight. Each positive interval appears in
+some partition. The same argument applies in columns.
+
+Consequently the fillability tests still hold, including
+those allowing division by the common divisor. The corner
+test is linear in the weights. After reduction it gives
+\(WH\equiv wh\) modulo \(a\) and \(b\), so the area test
+also holds. For a solid rectangle the same argument gives
+the corresponding divisibilities. The edge test in
+Section~\ref{signed} persists. A tile of positive weight
+that would leave an unfillable prefix on a full row cannot
+belong to any interval partition on that row.
+
+\subsection*{The mandatory starts survive}
+The crucial fact is that a fractional cover still has the
+same lower bounds on starts from \eqref{jumps}. We cannot
+reduce the weights themselves modulo an integer.
+
+\begin{lemma}\label{fractionalstarts}
+For a fractional exact cover with integral positions,
+\(c_y\) is at least the least nonnegative residue at \(y\)
+determined by
+\[
+        b(\bar c_y-\bar c_{y-a})\equiv F_y-F_{y-1}\pmod a ,
+\]
+starting from zero. The corresponding assertions hold for
+vertical starts and for both labels in columns.
+\end{lemma}
+\begin{proof}
+Let \(c_y(k)\) be the horizontal start weight at height \(y\)
+in class \(\rho(x)=k\), for \(0\le k<a\).
+In any interval partition of a row segment, a horizontal
+tile increases the class by one cyclically, and a vertical
+tile leaves it unchanged. The differences of the numbers
+of horizontal tiles in any two classes are integers determined
+by the segment endpoints alone. Thus the same holds for
+the weighted active counts on the entire row, by the
+line partitions. Recovering starts from the sums of
+\(a\) consecutive starts, we get
+\[
+                     c_y(k)-c_y(l)\in\mathbb Z .
+\]
+
+Subtract \(\min_k c_y(k)\) from every class at height \(y\).
+This leaves nonnegative integers. Write \(m_y\) for their sum.
+On each row the corresponding active counts are now integers
+and their differences between classes have not changed.
+They therefore differ from the counts of a single interval
+partition by a common integer across all \(a\) classes.
+It follows that
+\[
+                b\sum_{i=0}^{a-1}m_{y-i}\equiv F_y\pmod a .
+\]
+Subtract adjacent rows to obtain \(m_y\equiv\bar c_y\pmod a\).
+Since \(c_y\ge m_y\ge0\), this proves the claim.
+\end{proof}
+
+\subsection*{Transferring the bounds}
+After removing the mandatory starts, the paths in
+Lemma~\ref{paths} can now have real weights. Include
+the two endpoint amounts when determining the smallest
+amount to extract. The same path bounds follow.
+Lemma~\ref{classes} also holds with real residual amounts,
+by convex combinations of line partitions and subtraction
+of adjacent rows. For the extremal test in Lemma~\ref{same},
+the comparison profile can be fractional. Its change
+from the integral profile is nonnegative on the selected
+class by Lemma~\ref{fractionalstarts}, and the sums on
+all classes are still equal. This transfers the solid
+rectangle bounds and those of Sections~\ref{signed}
+and~\ref{single}.
+
+There are three further uses of integrality in the
+bounds preceding the projections.
+
+\emph{The signed weighting.}
+The signed arrays in Lemma~\ref{weight} now have real values.
+The pointwise inequalities still follow from the class
+counts. A vertical tile has weight \(-1\) in that lemma
+precisely when its left edge is \(L\).
+Thus \(-\sum_y\zeta_y\) is the total vertical start weight
+in column \(L\) of the exterior. We have \(a\nmid L\)
+since \(\rho(L)>r\). The jump in occupied height at \(L\)
+is \(-h\), the first change in its residue class modulo \(a\).
+By Lemma~\ref{fractionalstarts}, the vertical start weight
+there is at least \(\rho(-h)\). Hence
+\(-b\sum_y\zeta_y\ge X(-h)\), giving the last inequality
+of \eqref{signedineq}.
+
+\emph{The period corrections.}
+For the first correction of \eqref{extra}, we have
+\(s=0,\ b\nmid L,\ b\mid w\).
+The two distinct classes of mandatory horizontal column
+starts give height \(ai+Y(-h)\) throughout the hole width.
+This is \(Y_0+p\), since \(0\le Y_0<ai<p\) and
+\(Y_0-ai\equiv-h\pmod b\) with both terms multiples
+of \(a\). This proves the correction without rounding
+a fractional total. Exchange the labels for the second
+correction. The arguments of Section~\ref{period}
+therefore transfer.
+
+\emph{The reserved paths.}
+When \(B=1\) in Section~\ref{cross}, each row of
+designated starts has height index not divisible by \(b\).
+The \(c\) consecutive designated starts include at least
+\(q\) in one class modulo \(b\). All \(b\) classes of
+vertical starts have equal total weight there by
+Lemma~\ref{classes} on the filled board. At least \(bq\)
+of weight is available, so the reservation is valid.
+The transposed argument is identical.
+
+The area bound in \eqref{three} is linear in tile weights.
+In \eqref{hard} use the same projections with weighted
+arrays of starts. Coverage follows by linearity of the
+corner identity, and \eqref{preserve} follows from
+Lemma~\ref{classes}. Since the designated starts still
+have weight one, the intersection count in \eqref{weak}
+is unchanged. This gives \(K\le p(TF-qt+1)\).
+
+We have proved every feasibility test from a fractional
+cover. Hence the constructions give a tiling. Convex
+combinations of the two endpoint tilings give the entire
+closed interval between their counts. The feasible set of
+weights on integral positions is compact, so both fractional
+extrema are attained. This proves Theorem~\ref{lp}.
+
+\subsection*{Sharpness}
+The exceptional case occurs in the opening example.
+Figure~\ref{fig:gap} compares the two count questions
+with the information from the line profiles.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[plate,x=.77cm,y=.84cm]
+  \foreach \x [evaluate=\x as \k using int(12+6*\x)] in {0,...,12}{
+     \draw[light] (\x,-.4)--(\x,2.36);
+     \node[below,font=\footnotesize] at (\x,-.45){\(\k\)};
+     \filldraw[fill=white,draw=sea,line width=.75pt] (\x,2) circle (2.65pt);}
+  \draw[sea,line width=3pt] (3,1)--(11,1);
+  \draw[terracotta,line width=3pt] (10,1)--(11,1);
+  \draw[ink,line width=.72pt] (10,.84)--(10,1.16);
+  \foreach \x in {3,...,10}{\fill[ink] (\x,0) circle (2.8pt);}
+  \node[anchor=east] at (-.35,2){Line profiles};
+  \node[anchor=east] at (-.35,1){Fractional covers};
+  \node[anchor=east] at (-.35,0){Tilings};
+  \node at (6,-1.39){Horizontal count \(K\)};
+\end{tikzpicture}
+\caption{For Figure~\ref{fig:first} the row and column
+equations each allow the counts marked by open circles. The
+fractional interval extends one step beyond the last of the
+eight attainable counts.}
+\label{fig:gap}
+\end{figure}
+
+\begin{proposition}\label{gap}
+For \(m,n\in\N\), take a board of dimensions
+\(26+6m,\ 27+6n\), tiles of size \(2\times3\), and a hole
+of size \(8\times9\) at \((9,8)\). The integral maximum is
+\[
+                6\bigl((4+m)(4+n)-4\bigr).
+\]
+The fractional maximum is exactly six greater.
+\end{proposition}
+\begin{proof}
+In Example~\ref{mainexample} only \(T=4+m,\ F=4+n\)
+change. Theorems~\ref{crossanswer} and~\ref{lp} give the
+integral maximum and the stated fractional upper bound.
+
+For the \(26\times27\) board Table~\ref{tab:cover} lists
+\(100+2\cdot28=156\) horizontal and \(54\) vertical copies.
+Let \(M_y(x),V_y(x)\) be their multiplicities at \((x,y)\),
+zero at omitted indices. For \(0\le x<26,\ 0\le y<27\),
+the table gives
+\[
+ \sum_{i=0}^2\sum_{j=0}^1 M_{y-j}(x-i)
+   +\sum_{i=0}^1\sum_{j=0}^2 V_{y-j}(x-i)
+    =2-2[9\le x<17,\ 8\le y<17].
+\]
+There are no copies outside the board. Dividing by two
+gives \(K=78\).
+
+\begin{table}[htb]
+\centering
+\caption{A double cover of the frame in Figure~\ref{fig:first}.
+In each row \(y\), letters give the abscissae of starts, with
+\texttt{a} for zero through \texttt{z} for \(25\).
+An uppercase letter means two starts. A dash means none.}
+\label{tab:cover}
+\smallskip
+{\small\ttfamily
+\begin{tabular}{rll@{\hspace{2.3em}}rll}
+\hline
+\(y\)&\(3\times2\)&\(2\times3\)&\(y\)&\(3\times2\)&\(2\times3\)\\
+\hline
+0&ADgjmoprUX&gikms&13&acdr&-\\
+1&-&-&14&grux&fhuw\\
+2&ADgjmpUX&oqs&15&Adr&dy\\
+3&gl&js&16&grux&-\\
+4&ADgjmpUX&-&17&Adfilopsv&jln\\
+5&gr&lnp&18&grux&dy\\
+6&acdfijmpsuX&av&19&Adfilopsv&-\\
+7&gr&-&20&mrux&gik\\
+8&adguX&cert&21&ADgjmpsv&py\\
+9&gr&av&22&mr&uwy\\
+10&guX&ace&23&ADGJmpsv&-\\
+11&cr&fhrt&24&-&moqsy\\
+12&guvx&ay&25&ADGJmpsuvx&-\\
+\hline
+\end{tabular}}
+\end{table}
+
+To enlarge the board, add a strip of width \(6m\) on the
+right. Tile height \(24\) horizontally and the remaining
+height vertically. Add a strip of height \(6n\) at the
+top, using horizontal tiles across width \(24+6m\) and
+vertical tiles in the remaining width two. This gives
+another \(24m+(24+6m)n\) horizontal tiles, as required.
+\end{proof}
+
+\section{Verification and scope}
+
+The integer implementation counts the longer side horizontally.
+A separate checker tested grid divisibility, containment,
+separation, counts and area.
+
+An independent search tried both orientations at the first
+uncovered cell in row order. This cell forces the lower
+left corner of its tile. We tested \(1\le H\le W\le M\)
+with every hole size and position giving integral tile
+count, including the empty frame. The limits were
+{\small\setlength{\arraycolsep}{3pt}
+\[
+\begin{array}{c|ccccc}
+ M &6&8&9&10&12\\ \hline
+ (a,b)&(1,1)&(1,2)&(1,3),(1,4),(1,5),(2,2)&
+ (2,4),(4,6)&(2,3),(2,5),(3,4),(3,5)
+\end{array}
+\]}
+The search agreed on \(72\,794\) frames, \(23\,688\)
+feasible, with \(51\,266\) plans checked.
+A separate generator gave \(2\,860\) examples covering
+all four cases, including \eqref{hard}. We checked
+\(12\,905\) plans, including one using twenty grids
+and examples with dimensions of \(1\,620\) bits.
+We do not claim that twenty is optimal.
+
+For Theorem~\ref{lp} we solved the linear program on all
+integral placements for \(168\) frames. We verified both
+extrema on \(83\) feasible inputs. Two gave a full step
+of excess. On the remaining \(85\) we allowed unit cells
+at positive cost, with original placements free, and
+verified a positive minimum. All objectives were certified
+by rational primal and dual solutions recovered from numerical
+solutions and checked with integer arithmetic.
+We also decoded Table~\ref{tab:cover} and checked every cell.
+
+A single fixed rectangular hole now has a complete count
+criterion, and \cite{Movable} treats free coordinates.
+For several prescribed holes, even a bound on the number of
+grids leaves the problem of imposing a count involving
+products of the two dimensions of each grid.
+Unrestricted pallet loading remains open \cite{TOPP}.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the binary problem, directed the
+investigation and specified the verification and publication
+criteria. OpenAI Codex developed the arguments, software,
+diagrams and manuscript and carried out the literature search
+and automated reviews. Earlier results and constructions are
+credited to the sources cited above.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{AAAR}
+A. Aamand, M. Abrahamsen, T.~D. Ahle and P.~M.~R. Rasmussen,
+\emph{Tiling with squares and packing dominos in polynomial time},
+\href{https://arxiv.org/abs/2011.10983}{arXiv:2011.10983} (2020).
+
+\bibitem{Cell}
+N. Abdul-Hadi, \emph{One vacant cell admits an exact packing
+criterion}, research note (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/6e5f2ff153f07e01ebe5a7d2832b5146e922fa72/problems/14-pallet-loading/one-vacancy.md}{Source at revision \texttt{6e5f2ff}}.
+
+\bibitem{Prescribed}
+N. Abdul-Hadi, \emph{Short grid descriptions for tilings
+with prescribed holes}, companion manuscript (2026).
+
+\bibitem{Movable}
+N. Abdul-Hadi, \emph{Orientation counts for rectangular tilings
+with one hole}, companion manuscript (2026).
+
+\bibitem{Barnes}
+F.~W. Barnes, \emph{Packing the maximum number of \(m\times n\)
+tiles in a large \(p\times q\) rectangle}, Discrete Math.
+\textbf{26} (1979), 93--100.
+\href{https://doi.org/10.1016/0012-365X(79)90115-8}{doi:10.1016/0012-365X(79)90115-8}.
+
+\bibitem{BM}
+R.~J. Bower and T.~S. Michael, \emph{When can you tile a box
+with translates of two given rectangular bricks?},
+Electron. J. Combin. \textbf{11} (2004), N7.
+\href{https://doi.org/10.37236/1848}{doi:10.37236/1848}.
+
+\bibitem{deBruijn}
+N.~G. de Bruijn, \emph{Filling boxes with bricks},
+Amer. Math. Monthly \textbf{76} (1969), 37--40.
+\href{https://doi.org/10.1080/00029890.1969.12000125}{doi:10.1080/00029890.1969.12000125}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J. O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem~55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 29 December 2026.
+
+\bibitem{Remila}
+E. R\'emila, \emph{Tiling a polygon with two kinds of rectangles},
+Discrete Comput. Geom. \textbf{34} (2005), 313--330.
+\href{https://doi.org/10.1007/s00454-005-1173-3}{doi:10.1007/s00454-005-1173-3}.
+
+\end{thebibliography}
+\end{document}

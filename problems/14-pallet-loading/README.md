@@ -10,7 +10,29 @@ A pallet measuring 20,101 by 20,302 fits **40,405** tiles of size 100 by 101. On
 
 Divide all lengths by the greatest common divisor of the tile lengths and round the walls down. Call the resulting walls $W,H$, the tile lengths $a,b$, and the area left by exactly $n$ tiles $K=WH-nab$. Negative $K$ rules out a packing. For $K\ge0$ the [reduction](waste_kernel.py) produces an equivalent five-integer input of $O(\log(K+2))$ bits in polynomial bit time. A word recording tiles and vacancies on the smaller board takes $O((K+1)^4)$ bits. This proves NP membership when the allowed waste is bounded by a fixed polynomial in the original bit length, even if **both** reduced walls are exponentially long. In general $K$ can also be exponential.
 
-[Run this example](replay-geometry.md#two-vacant-squares) · [Reproduction guide](replay-geometry.md) · [Prior work](prior-work.md) · [Formal scope](lean/README.md)
+[Run this example](replay-geometry.md#two-vacant-squares) · [Geometric certificates](replay-geometry.md) · [Orientation counts](replay-counts.md) · [Prior work](prior-work.md) · [Formal scope](lean/README.md)
+
+## How many tiles point each way?
+
+A $109\times109$ pallet holds exactly **140** tiles of size $7\times12$. A surprising obstacle to proving this is that even assigning weights to **every possible placement** allows 141. The weights can add up to whole numbers in both orientations, 68 and 73. Yet a packing has to pass the same counts of intersections through every change of scale. [The proof](sampled-scales.pdf) uses this extra condition. [Check the fractional example](replay-counts.md#sample-and-degree-tests) or [run all 684 benchmark boards](replay-counts.md#cover-iiib).
+
+A **split** specifies how many tiles have their longer sides horizontal and how many have them vertical. A necessary test can rule out a split. Passing one need not give a layout. To reject a total we must rule out **every** split at that total. To accept it one verified packing suffices.
+
+| Paper and source | What it establishes |
+|---|---|
+| [Changing both tile sides](scale-bounds.pdf) · [TeX](scale-bounds.tex) · [Archive](scale-bounds-arxiv.tar.gz) | Optimize modular bounds in polynomial bit time. Two tests certify rejection within this method. When both orientations fit, the pair can be encoded in one integer below $4(WH)^6$. |
+| [Shared counts at all scales](sampled-scales.pdf) · [TeX](sampled-scales.tex) · [Archive](sampled-scales-arxiv.tar.gz) | Use the same integer intersection counts after changing the tile lengths. On $214\times116$ the scales together exclude tile 132 of size $11\times17$. |
+| [Full rows and columns](saturated-lines.pdf) · [TeX](saturated-lines.tex) · [Archive](saturated-lines-arxiv.tar.gz) | A fully occupied column restricts every row it crosses. Keeping the numbers of crossings on all sampled lines gives a stronger test. Three integers certify passage, which can still leave the packing impossible. |
+| [Width needed by packets](packet-lanes.pdf) · [TeX](packet-lanes.tex) · [Archive](packet-lanes-arxiv.tar.gz) | A packet is a row of tiles in one orientation. For $37\times41$ tiles on a pallet 497 high, increasing the width from 4,063 to 4,064 changes the optimum from 1,330 to 1,331. |
+| [Triangular widths](profile-splits.pdf) · [TeX](profile-splits.tex) · [Archive](profile-splits-arxiv.tar.gz) | When the fitting count pairs have a triangular convex hull, every optimal split has a four-grid witness. One tile below the optimum a prescribed split can need exponentially many grids. |
+| [Interleaved layers](interleaved-layers.pdf) · [TeX](interleaved-layers.tex) · [Archive](interleaved-layers-arxiv.tar.gz) | Decide prescribed counts for triangular widths when at most two vertical tiles fit in a column, and on families with arbitrarily many levels. |
+| [Moving intervals](moving-runs.pdf) · [TeX](moving-runs.tex) · [Archive](moving-runs-arxiv.tar.gz) | At some optima even the sampled positions of one orientation require exponentially many moving intervals with monotone endpoints, regardless of the sample chosen. |
+| [More indices per record](pallet-polygons.pdf) · [TeX](pallet-polygons.tex) · [Archive](pallet-polygons-arxiv.tar.gz) | On an explicit family every optimum requires exponentially many positive affine records with two or three integer indices. Four indices permit a bounded number of records. Even cancellation can leave a superpolynomial obstruction with two. |
+| [One vacant unit](weighted-vacancy.pdf) · [TeX](weighted-vacancy.tex) · [Archive](weighted-vacancy-arxiv.tar.gz) | For one unit of waste after normalization, inspect four candidate cells. A fractional exact cover of a board missing a cell gives a tiling by at most eight grids. |
+| [Four projections](crossed-slots.pdf) · [TeX](crossed-slots.tex) · [Archive](crossed-slots-arxiv.tar.gz) | [Compute the optimum](replay-counts.md#four-projections) in the specified family of crossed residues through sixteen vacancies, with further intervals for unbounded waste. A change at fourteen allows 11,898 tiles on $5126\times2089$. |
+| [A movable hole](one-hole-splits.pdf) · [TeX](one-hole-splits.tex) · [Archive](one-hole-splits-arxiv.tar.gz) | For the movable rectangular holes in the theorem, at most two origins suffice to realize all attainable horizontal counts. Each tiling produced uses at most fourteen grids. |
+| [A specified rectangular hole](fixed-hole-counts.pdf) · [TeX](fixed-hole-counts.tex) · [Archive](fixed-hole-counts-arxiv.tar.gz) | The possible horizontal counts form one arithmetic progression, possibly empty, of step $ab/\gcd(a,b)^2$. Twenty grids suffice. A fractional exact cover exists precisely when a tiling exists. |
+| [Prescribed regions](wide-masks.pdf) · [TeX](wide-masks.tex) · [Archive](wide-masks-arxiv.tar.gz) | Reduce a rectilinear tiling instance by its number of boundary lines. Decide the wide-slab case with at most one hole in polynomial bit time. |
 
 ## What the certificates can describe
 
@@ -19,6 +41,7 @@ On a $43\times26$ board, recursive five-block packings of $3\times7$ tiles stop 
 | Paper and source | What it establishes |
 |---|---|
 | [Allowed waste](waste-kernel.pdf) · [TeX](waste-kernel.tex) · [Archive](waste-kernel-arxiv.tar.gz) | Reduce all five integers to $O(\log(K+2))$ bits. Preserve the answer and check a word for the smaller board. |
+| [Cost of checking a word](word-cost.pdf) · [TeX](word-cost.tex) · [Archive](word-cost-arxiv.tar.gz) | [Lean](lean/README.md#binary-verification-cost) verifies the sharp sixth-degree worst-case charge in the combined bit length for the stated register model. The paper also gives a multitape simulation. |
 | [Two large walls](uniform-walls.pdf) · [TeX](uniform-walls.tex) · [Archive](uniform-walls-arxiv.tar.gz) | When $2\le a<b$ and both walls reach $10^{23}ab$, a residue test decides every request below the area floor. The last tile can still fail. |
 | [Matching areas](inverse-areas.pdf) · [TeX](inverse-areas.tex) · [Archive](inverse-areas-arxiv.tar.gz) | Use a modular inverse and two vacancy patterns to bound the area needed for an exact answer. |
 | [Recursive chains](recursive-chains.pdf) · [TeX](recursive-chains.tex) · [Archive](recursive-chains-arxiv.tar.gz) | Compress repeated moves and reuse subtrees. A wall with a unique representation gives a polynomial-time algorithm within this class. |
@@ -85,7 +108,7 @@ Nazeeh Abdul-Hadi selected the problem and directed the investigation, verificat
 
 **For normalized tiles $3\times b$ we now give an explicit algorithm.** It constructs an optimum on every pallet in polynomial bit time. Both walls at least $5b$ guarantee the classical bar bound. A sequence of squares of side $5b-3$ shows the threshold factor is sharp. [Lean proves both statements about the threshold](lean/README.md#short-side-three).
 
-**Unrestricted TOPP 55 remains open.** The [status check](prior-work.md) covers papers, public proof threads and repositories through 27 December 2026. The uniform bounds paper gives a polynomial-time packing interval on every input. When the shorter normalized wall is below four long tile sides, at most two consecutive counts remain. For three of the four possible forms of a filling sum the interval is a single count. The two-band test also resolves the fourth form on sufficiently long strips.
+**Unrestricted TOPP 55 remains open.** The [status check](prior-work.md) covers papers, public proof threads and repositories through 29 December 2026. The uniform bounds paper gives a polynomial-time packing interval on every input. When the shorter normalized wall is below four long tile sides, at most two consecutive counts remain. For three of the four possible forms of a filling sum the interval is a single count. The two-band test also resolves the fourth form on sufficiently long strips.
 
 | Paper | Files |
 | --- | --- |
@@ -372,6 +395,8 @@ python3 profile_gap.py
 The tests compare the thin solver with a cell-mask placement search for pallet dimensions through 7 and tile dimensions through 5, check signed floor sums against direct summation, and exercise the equality counterexample and a thousand-bit count. The frontier solver is separately compared with exhaustive placements through width 7 and height 4, a scaled pinwheel instance, and large binary dimensions. The profile script checks both marginal lists, the color counts and eight explicit placements. The proofs above provide the universal statements.
 
 ## Lean 4 verification scope
+
+[The formal guide](lean/README.md#packing-predicates-used-below) connects the real packing predicate to the grid, chain, scaling, sampling, hole and word verifiers. [The cost theorem](lean/README.md#binary-verification-cost) bounds the register charge for every word, including rejected ones, by a constant times the sixth power of the combined bit length plus one. In one [explicit family](lean/KernelQuartic.lean), every word accepted by this verifier needs at least $1682K^4$ bits even though [three grids](lean/KernelTriple.lean) suffice. A lower bound for this word format leaves other representations open.
 
 [StackConclusion](lean/StackConclusion.lean) verifies the packing implications for modular inverses of at least two and checks the short-side color test. [BackwardSteps](lean/BackwardSteps.lean) gives a second construction and the exact count 2,598. [MixedVisits](lean/MixedVisits.lean) proves the charge for repeated visits under explicit sample hypotheses. The [scope note](lean/README.md#mixed-vacancies) separates these results from the geometric steps still proved on paper.
 
