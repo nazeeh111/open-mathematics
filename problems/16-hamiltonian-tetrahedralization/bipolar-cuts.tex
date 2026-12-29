@@ -1,0 +1,2214 @@
+\documentclass{amsart}
+\usepackage{amsmath,amssymb,booktabs,microtype,tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\DeclareMathOperator{\conv}{conv}
+\newcommand{\D}{\mathcal D}
+\newcommand{\R}{\mathbb R}
+\definecolor{ink}{RGB}{0,84,108}
+\definecolor{warm}{RGB}{139,58,19}
+\tikzset{site/.style={circle,fill=black,inner sep=1.22pt},
+         sem/.style={warm,line width=1.18pt},
+         retained/.style={line width=.86pt},
+         diag/.style={black!72,dash pattern=on 2pt off 1.6pt,line width=.55pt},
+         labelsite/.style={font=\footnotesize,inner sep=3.2pt},
+         arr/.style={-{Stealth[length=1.5mm]},shorten >=2.3pt,shorten <=1.9pt},
+         ra/.style={draw,fill=white,circle,minimum size=5pt,inner sep=0pt},
+         bu/.style={draw,fill=black,rectangle,minimum size=4.4pt,inner sep=0pt}}
+\raggedbottom
+\allowdisplaybreaks
+\title[Bipolar orientations and geometric repairs]{Bipolar orientations and geometric repairs\\
+in Hamiltonian tetrahedralizations}
+\author{Nazeeh Abdul-Hadi}
+\date{December 29, 2026}
+\subjclass[2020]{Primary 52B45, 05C45. Secondary 05C10, 52C45, 68R10}
+\keywords{Bipolar orientation, Hamiltonian path, tetrahedralization,
+convex subdivision, two-satisfiability}
+\begin{document}
+\begin{abstract}
+A path through a tetrahedralized piece can be built by tracing
+a cut in a triangulated disk and absorbing the missed triangles in
+convex polygons. We give a linear-time algorithm that chooses both
+the cut and the polygons for a given bipolar orientation of the
+sides to be retained. The feasibility test uses clauses of at most
+two literals. The same time bound holds for minimizing any
+nonnegative weights on the missed triangles. Varying the retained
+sides and the orientation gives an exact reduction for this method
+of constructing paths. In saturated projections we can instead
+use an orientation of the triangulation and choose the colors and
+extra sides together by a tree calculation.
+
+An alternative characterization uses three outgoing edges
+per interior site and a linear system with unknown signs.
+For prescribed omissions and their assignment to sites, a
+fixed three-orientation gives at most one sign solution,
+even at arbitrarily large real nullity. Four-connected examples show why the choice
+matters. On $72k+8$ sites of degree at most $16$, every cut
+from a projective direction misses at least $4k$ triangles
+blocked on all three sides. The original cone has a Hamiltonian
+path for each pair of prescribed end contacts.
+\end{abstract}
+\maketitle
+
+\section{The choice of a cut}
+
+A mesh of a convex three-polytope is a tetrahedralization on its
+vertices. Each tetrahedron has positive volume, and two of them
+intersect in the convex hull of their common vertices, possibly
+empty. A traversal is an order visiting each tetrahedron once,
+with successive tetrahedra sharing a whole triangular face.
+Problem~29 of the Open Problems Project~\cite{topp} asks whether
+every convex three-polytope has a mesh with a traversal.
+
+We consider the associated insertion problem. A triangular facet
+$F=xyz$ of a convex three-polytope $Q$ has a point $p$ strictly
+beyond it and strictly inside every other facet halfspace.
+A traversal of the enlarged solid $P=Q\cup pF$ should start at
+the cell owning $pxy$ and end at the cell owning $pyz$. Here
+juxtaposition denotes convex hull. These marks allow the traversal
+to replace one visit to $pF$ in a larger assembly.
+
+Triangulate the facets of $Q$ on their own vertices. Projection
+from $p$ onto the plane of $F$ sends the remaining triangles to
+a straight triangulation $\D$ of a triangle. Indeed each ray into
+the solid passes through $F$ and has a unique last point on the
+remaining facets by their strict support inequalities at $p$.
+Coning these facets from $p$ gives the \emph{cone mesh}.
+Call the $n$ projected points \emph{sites}. Capping $\D$ with
+$F$ gives a sphere triangulation $T$. We also use $T$ for its
+graph. The three sides of $F$ are the rim.
+
+\subsection{From two colors to a traversal}
+
+Color the sites red and blue, with $x,z$ red and $y$ blue.
+An edge or polygon is \emph{mixed} when both colors occur on it.
+When each color induces a connected graph in $T$, the mixed
+edges trace one cycle in the triangle dual. Indeed in each mixed
+triangle join the midpoints of the two mixed sides. The resulting
+circles have complementary regions corresponding to the
+monochromatic components. This follows by joining like-colored
+corners within each triangle and gluing across sides. With two
+components there is one circle. Its turn at $F$ uses $xy,yz$.
+Deleting $F$ leaves a path through the mixed triangles of $\D$.
+Call the remaining triangles \emph{omissions}.
+
+We use a \emph{completion} for a coloring to mean a spanning
+subgraph $H$ of $T$ containing the rim and subdividing $\D$ into
+strictly convex mixed polygons. All sites must be corners.
+A completion \emph{retains} $G$ if $G\subseteq H$. We require
+the two classes to be connected in $T$ whenever we use a
+completion for insertion.
+
+\begin{lemma}[Convex polygons {\cite{radial,sat}}]\label{glue}
+For a coloring connected in both colors, a completion gives a
+marked traversal with one local exchange per omission. Every interface $pab$ for a retained edge $ab$ of
+$H$ can be kept.
+\end{lemma}
+\begin{proof}
+Each polygon contains a mixed triangle. The triangles of the
+polygon form a tree under adjacency across its diagonals.
+Start with the path of mixed triangles, and repeatedly take
+an omitted triangle across a diagonal from the part already
+covered. We recall why this works after previous exchanges.
+
+The solid in the directions of a strictly convex polygon is
+convex. It is cut by the plane over any of its diagonals $ab$
+in exactly the triangle $pab$, by projection and the far edge
+$ab$. The segments $pa,pb$ are exposed edges of that solid
+because the polygon has strict corners. Let $pabu$ be the
+current cell on the covered side of the section and $pabv$
+the incoming cell. The segment $uv$ meets the section and
+cannot hit either exposed edge. At an interior crossing the
+pair is a triangular bipyramid. Replace it by
+\[
+                   puva,\qquad puvb,\qquad uvab .
+\]
+Both subdivisions can be checked by coning the boundary to
+the crossing point. The three new cells are pairwise adjacent.
+The two used contacts of the old owner, counting an end mark,
+lie among $pua,pub,uab$. They transfer to distinct new cells,
+so put the third between them.
+
+If the crossing is on the open edge $ab$, the two bases
+form a flat quadrilateral on the boundary of the solid.
+Switch its diagonal to $uv$. A supporting plane of the far edge contains both tips by the
+crossing, so $uab$ lies on the boundary.
+The two used contacts are $pua,pub$
+and transfer to the two new adjacent cells. These operations
+preserve all other contact faces, including those for subsequent
+additions. In each case the path covers exactly the enlarged
+part. This proves the assertion, including flat facets.
+\end{proof}
+
+\subsection{Orders and the main results}
+
+A \emph{bipolar orientation} is acyclic with unique source $x$
+and unique sink $y$. We fix the poles this way throughout.
+An \emph{ideal} is a coloring with the prescribed rim in which
+each mixed edge of the oriented graph points from red to blue.
+Following predecessors from red and successors from blue proves
+connectivity of each class in that graph.
+
+Our first input is a spanning subgraph $G$ of $T$ containing
+the rim, and a bipolar orientation $D$ of $G$. Only the edges of
+$G$ are ordered. In particular, colors on opposite sides of a
+face can vary independently until the geometry imposes a
+condition.
+
+\begin{theorem}\label{main}
+For a given $G,D$, the ideals admitting a completion retaining
+$G$ are exactly the solutions of a linear-size formula with at
+most two literals per clause. A solution and a completion can
+be constructed, or nonexistence decided, in $O(n)$ time and
+space. With arbitrary nonnegative weights on the triangles,
+the minimum total weight of the omissions and an attaining
+solution can be found within the same bounds.
+\end{theorem}
+
+Time bounds count arithmetic operations and comparisons, with
+incidences and rotations given. For decision the geometric tests
+use just orientation signs in the plane, including zero. The
+optimization uses additions, subtractions and comparisons of
+weights. Its proof takes advantage of two ordered boundary paths
+in each face. The cost of the diagonals between the two paths
+is determined by the difference of two prefix sums.
+
+\begin{theorem}\label{global}
+Let $K$ be any prescribed set of sides containing the rim.
+There is a coloring connected in $T$ in both colors and admitting
+a completion retaining $K$ if and only if some $G\supseteq K$
+and some $D$ pass Theorem~\ref{main}. We may require $xz$
+to be the only edge directed into $z$. For a fixed successful
+coloring, if $K$ spans the sites and has minimum degree at least
+two, exactly $c-2$ extra sides suffice for $G$, where $c$ counts
+the components of the monochromatic subgraph of $K$, including
+isolated sites. Fewer cannot work for this coloring.
+\end{theorem}
+
+Section~\ref{saturated} gives a second reduction for saturated
+projections. It allows many missing connections in $K$
+simultaneously, with a linear-time calculation per orientation
+of $T$. Section~\ref{signs} gives a different encoding of
+connectivity. It uses a three-orientation and one sign per site.
+For Hamiltonian dual cycles we identify the multiplicity in
+this encoding by orientations of a quadrangulation.
+Section~\ref{direct} treats disjoint exchanges. On a
+fixed orientation, restricting the choice of the neighboring
+triangle yields another binary test. Allowing all neighbors
+can require three literals, even in a four-connected example
+on fourteen sites. We show how to recover every permitted
+choice by varying the orientation.
+
+A direction in the drawing supplies a natural orientation.
+Sections~\ref{longfan} and~\ref{band} show two limitations of
+this choice. Even allowing projective directions, convex repairs
+can require polygons of unbounded size. In a second family
+no such direction gives a repairable cut, even for bounded
+degree and without specifying the turn. Both families have
+traversals in the original cone. None of our reductions assumes
+that a successful orientation can always be found. In fact
+there are examples in which every completion fails and a
+traversal exists by other changes of mesh~\cite{walls}.
+
+\subsection{Related work}
+
+Arkin, Held, Mitchell and Skiena~\cite{arkin} studied Hamiltonian
+triangulations for rendering. For the vertex problem in
+dimension three, one approach starts with the cone mesh and
+inserts omissions. The convex subdivision argument is from
+\cite{radial,sat}. In \cite{sat} the completion problem starts
+with a connected coloring and permits certain changes at
+sources of a graph of unflippable sides. Our tree calculation
+starts instead with an orientation and chooses all colors
+compatible with a degree constraint. The earlier result
+supplies the structure of the faces used in this calculation.
+
+The relation between corner assignments and bipolar orientations
+was used in~\cite{corners,intervals} to encode dual cycles,
+including cycles missing whole faces. The strict one-round
+criterion in~\cite{corners} motivates our test with specified
+neighbor choices. The geometric obstructions in~\cite{walls}
+apply to every traversal preserving certain walls. Our
+bounded-degree examples obstruct local separation of colors,
+a condition on the choice of the initial cut.
+
+\section{Two chains per face}\label{two}
+
+Write $M_G$ for the spanning subgraph of $G$ consisting of the
+monochromatic edges. If a coloring is connected in $T$ in both
+colors, any simple monochromatic polygon in $T$ encloses only
+sites of its own color. An opposite site would have to reach
+a rim site of that color without crossing the polygon. In
+particular, for any completion $H$ the graph $M_H$ is a forest.
+Otherwise an entire polygon of $H$ inside a monochromatic cycle
+would have only one color. Conversely, for a subdivision into
+strictly convex polygons, a monochromatic face gives a cycle in
+$M_H$. We will use this forest criterion also for nonconvex
+faces with simple boundaries.
+
+\begin{lemma}\label{chains}
+If $D$ is bipolar on $G$, then $G$ is two-connected. Each
+facial boundary is the union of two directed paths with the
+same initial and final sites. In an ideal, each such path has
+a red prefix and a blue suffix, either possibly empty.
+\end{lemma}
+\begin{proof}
+Every site lies on a directed $x$--$y$ path. Closing these paths
+with the edge $xy$ gives two-connectivity. Each facial boundary
+is therefore a simple cycle. At each site other than the poles,
+the direction changes at least twice around the rotation.
+Consequently at most
+\[
+                       2|E(G)|-2(n-2)
+\]
+corners have both sides entering or both leaving. By Euler's
+formula this is twice the number of faces, counting $F$.
+Every facial cycle needs at least one corner of each kind by
+acyclicity. Equality proves the assertion on the paths, and
+also shows that the incoming and outgoing edges separately
+occur in consecutive blocks. The color assertion follows
+along each arrow.
+\end{proof}
+
+Call the two paths the \emph{sides} of the face when discussing
+orders on its boundary. They run from its source to its sink.
+
+\begin{lemma}\label{tight}
+For an ideal on $G$ a completion retaining $G$ exists exactly
+when the following two conditions hold.
+\begin{enumerate}
+\item Every face of $G$ is mixed.
+\item On adding to $G$ all the mixed edges of $T$, each interior
+site is strictly inside the convex hull of its retained neighbors.
+\end{enumerate}
+In this case the graph obtained in \textup{(2)} is a completion.
+\end{lemma}
+\begin{proof}
+In a completion every face of $G$ contains a mixed triangle,
+and its sites are on the boundary since $G$ spans. The two
+classes are connected in $G$. Thus $M_G$ already consists of
+two trees, and any further monochromatic edge would create a
+cycle. All added sides must be mixed. Strict containment follows
+from the strict polygon angles and persists on adding neighbors.
+
+Conversely, adding mixed diagonals preserves the presence of
+both colors in each polygon. The graph stays two-connected.
+At an interior site the hull condition means that each gap
+between successive retained rays is strictly less than $\pi$.
+At a rim site the whole interior angle is less than $\pi$.
+Hence all bounded faces are strictly convex.
+\end{proof}
+
+\subsection{The clauses}
+
+Use $R_v$ for the assertion that $v$ is red. Impose the three
+rim colors. For each arrow $a\to b$ in $D$ impose
+\[
+                            R_b\ \Longrightarrow\ R_a .
+\]
+To mix a face, prescribe its source red and its sink blue.
+By Lemma~\ref{chains} these unit clauses are exact.
+
+For an interior site $v$ and a neighbor $u$ in $T$ write
+\[
+  W(v,u)=\{w\in N_T(v):\det(u-v,w-v)>0\}.
+\]
+This is the open semicircle of spokes counterclockwise from
+$vu$. The hull condition at $v$ is equivalent to retaining at
+least one spoke in every such semicircle. Necessity follows by
+strict containment. For sufficiency, a closed semicircle
+containing the retained rays leaves a gap of at least $\pi$
+starting at a retained ray. Even if there were no retained
+ray the test would fail. The use of open semicircles handles
+opposite collinear spokes.
+
+If $W(v,u)$ contains a neighbor in $G$, the test is automatic.
+Otherwise the rays of the semicircle lead into a single face of
+$G$. Indeed the rays form a consecutive interval in the rotation
+at $v$, and none is a side of $G$. The set is nonempty since the
+full star in $T$ surrounds $v$ strictly. By Lemma~\ref{tight}
+the test is now precisely that
+\begin{equation}\label{window}
+                         \{v\}\cup W(v,u)
+\end{equation}
+be mixed. All these sites are on the two directed sides of the
+same face. Place its source and sink each on just one of the
+sides for the purpose of listing sites. From each side represented
+in~\eqref{window} take its first represented site. Require one
+of the sites taken to be red. Similarly, from the last represented
+sites require one to be blue. Each requirement uses at most two
+literals, and both are exact by the prefix property.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=8.7mm,y=8.7mm,line join=round]
+ \coordinate (v) at (0,0);
+ \coordinate (a) at (-1.4,-1.65);
+ \coordinate (b) at (-2.65,-.4);
+ \coordinate (c) at (-2.45,1.2);
+ \coordinate (d) at (-1,2.45);
+ \coordinate (e) at (1,2.45);
+ \coordinate (f) at (2.45,1.2);
+ \coordinate (g) at (2.65,-.4);
+ \coordinate (h) at (1.4,-1.65);
+ \fill[ink!8] (v)--(c)--(d)--(e)--(f)--cycle;
+ \foreach \p/\q in {a/v,b/a,b/c,c/d,d/e,v/h,h/g,f/g,e/f}
+       \draw[retained,arr] (\p)--(\q);
+ \foreach \p in {b,c,d,e,f,g}\draw[diag] (v)--(\p);
+ \foreach \p in {a,b,c,d,e,f,g,h,v}\node[site] at (\p) {};
+ \foreach \p/\s/\r in {a/below/a,b/left/b,c/left/c,d/above/d,e/above/e,
+   f/right/f,g/right/g,h/below/h,v/below/v}
+    \node[labelsite,\s] at (\p) {$\r$};
+ \draw[sem,->] (-8.584:0.68) arc[start angle=-8.584,end angle=171.416,radius=.68];
+ \draw[warm,densely dotted] (-1.15,.17358)--(1.15,-.17358);
+ \begin{scope}[xshift=4cm,yshift=-11mm]
+   \node[anchor=west] at (-.75,3.05) {Two directed sides};
+   \node[anchor=west] at (-.75,2.25) {$b,c,d,e,f,g$};
+   \node[anchor=west] at (-.75,1.6) {$b,a,v,h,g$};
+   \draw[thin] (-.7,1.17)--(2.7,1.17);
+   \node[anchor=west] at (-.75,.65) {For $W(v,g)$ and $v$};
+   \node[anchor=west] at (-.75,-.05) {$R_v\lor R_c$};
+   \node[anchor=west] at (-.75,-.72) {$\neg R_v\lor\neg R_f$};
+ \end{scope}
+\end{tikzpicture}
+\caption{A face with a reflex corner at $v$. The dashed spokes
+are optional. Starting at $vg$, the open semicircle selects
+$c,d,e,f$. With $v$ included, the first and last sites on the
+two sides give the indicated clauses.}
+\label{fig:window}
+\end{figure}
+
+\begin{proof}[Linear decision bound in Theorem~\ref{main}]
+There are $O(n)$ tests. Index each optional edge by its face of
+$G$ and each endpoint by its position on a directed side,
+by visiting the triangles and the face boundaries. A topological
+rank suffices for comparing sites on the same side.
+In a doubled rotation at $v$, slide the two ends of the open
+semicircle forward. The right end advances while the determinant
+is positive, stopping at the first nonpositive value. Count the
+spokes of $G$ in the interval.
+
+To take the extremes in constant amortized time, store minimum
+and maximum queues for each of the two side indices, labelling
+the two sides separately in each face. An optional spoke stores
+the index of its tip on the appropriate face. For a minimum
+queue, discard from the back any ranks at least as large as
+the incoming one before appending it. Expire entries from the
+front as the left end advances. Use the reverse comparison for
+a maximum. Reading the fronts is necessary only when the interval
+contains no spoke of $G$, so all surviving entries then refer
+to the same face. Include $v$ in the comparisons. Each entry
+enters and leaves once. This proves the linear construction.
+The linear-time implication graph algorithm~\cite{apt} now
+finds the ideal or proves inconsistency. Lemma~\ref{tight}
+constructs the completion.
+\end{proof}
+
+\subsection{Which orientations suffice?}
+
+\begin{proof}[Proof of Theorem~\ref{global}]
+Take any successful coloring and completion $H$. Both classes
+are connected in $T$ and $M_H$ is a forest. While two components
+of a color remain, add a monochromatic edge of $T$ joining two
+of them. It splits a strictly convex polygon and leaves a forest.
+Thus each new polygon is mixed. We can now use this refined
+completion, in which each color induces a tree.
+
+Take as $G$ the prescribed sides and the two trees. We view $K$
+as a spanning subgraph, allowing isolated sites. The graph $M_K$
+has $c$ components and needs exactly $c-2$ further edges to make
+the trees. If an interior site of $G$ has degree one, give it an
+additional edge of the refined completion. It must be mixed
+since all monochromatic edges of that completion are already
+present. The degree adjustment is unnecessary at minimum
+degree two in $K$.
+
+Orient the red tree away from $x$, the blue tree towards $y$
+and all mixed edges from red to blue. There is no directed cycle.
+Every nonroot site has the edge to its own tree parent.
+At a leaf, the additional incidence needed for bipolarity is
+supplied by a mixed edge. The rim colors supply the incidences at
+the poles, and only $xz$ enters $z$. Theorem~\ref{main} applies.
+Conversely any success in that theorem gives the required
+coloring and completion. Since a successful $G$ already connects
+both colors it must add at least $c-2$ edges to $K$.
+\end{proof}
+
+For example, starting with two given monochromatic trees one
+can keep the mixed rim sides and one mixed edge at each otherwise
+uncovered leaf. When possible, this supplies a graph $G$ and
+an orientation on which the algorithm may change the colors.
+The optimization below includes those changes.
+
+\section{Optimizing the cut}\label{optimal}
+
+The binary formula has special structure. We prove the
+optimization part of Theorem~\ref{main} without assuming a
+general weighted satisfiability algorithm.
+
+\subsection{One change of color on a path}
+
+First apply the feasibility test. Call the rim sites and
+all sites of degree at least three in $G$ \emph{fixed}.
+Their colors really are determined. At a red site all
+predecessors in $G$ are red, and there is at most one of them
+since the red tree is reached from $x$. The analogous bound
+holds for successors at a blue site. Thus two entering edges
+force blue, and two leaving force red.
+
+Split $G$ into maximal paths with fixed endpoints and no fixed
+internal sites. Each path is directed, since each internal
+site has degree two and is not a pole. Paths with like-colored
+ends are constant. On any remaining path $w_0,\ldots,w_m$
+the ends are red and blue in that order. Its state is an integer
+$i$ in $0,\ldots,m-1$, with $w_p$ red for $p\le i$.
+Thus $w_iw_{i+1}$ is the unique mixed edge of the path.
+Call these the \emph{transition paths}.
+
+Each directed side of a face contains just one transition path.
+Indeed the face source is red and the sink blue, and the fixed
+sites on a directed side are already in that order by feasibility.
+The same two faces occur along the two banks of an entire
+transition path. Consequently the cyclic order of the faces
+visited across the mixed edges of $G$ is independent of the
+states. To see that there is one cycle, draw one arc between
+the two mixed edges in each face. On each side of the arc the
+like-colored sites are connected along the boundary. The same
+region count as for triangles gives one circle, since both colors
+are connected in $G$.
+
+Cut this cycle at $F$. Its first and last transitions are the
+single edges $xy,yz$, each with only one possible state. We
+can therefore treat the bounded faces in order, carrying from
+one to the next a table indexed by the state of the path
+between them.
+
+\subsection{One face}
+
+Write $i,j$ for the states on the incoming and outgoing
+transition paths, with domains $0\le i<m$ and $0\le j<q$.
+Assign the common ends of the two directed sides of this
+face to one of the sides for counting. On the first side
+every site has a threshold $a$ and is red exactly for $i\ge a$.
+Use $0,m$ for fixed red and blue sites. The second side has
+the analogous thresholds $b$ for $j$.
+
+The remaining conditions on this face are the semicircle
+clauses. They have the forms
+\[
+          (i\ge a)\ \lor\ (j\ge b),\qquad
+          (i<a)\ \lor\ (j<b).
+\]
+These include unit clauses by taking a false alternative.
+Thus for each $j$ the allowed $i$ form an interval
+$[L_j,U_j]$, possibly empty. Both bounds are nonincreasing
+in $j$. Indeed the lower bound is the maximum of $0$ and
+the $a$ from first clauses with $b>j$, and the upper bound is
+the minimum of $m-1$ and the $a-1$ from second clauses with
+$b\le j$. Grouping by $b$ and taking suffix maxima and prefix
+minima gives all bounds in linear time.
+
+To minimize omitted weight maximize twice the total weight
+of the mixed triangles. Within the face assign to each
+triangulation edge the sum of the weights of the incident
+triangles of this face. Include edges on the boundary, where
+only one weight enters. The desired score is the sum of
+the weights of mixed edges, since every mixed triangle has
+two of them.
+
+Let $P_i$ and $Q_j$ be the scores from edges with both ends
+on the first and on the second side, respectively. A single
+edge contributes on the interval between its endpoint
+thresholds, including the smaller and excluding the larger.
+Two updates in a difference array and a final prefix sum
+therefore give the tables.
+
+For each remaining edge take the threshold of its end on
+the first side. Write $A_i$ for the total weight of these
+edges with that threshold at most $i$. Define $B_j$
+symmetrically from the second side. They too are computed by
+prefix sums. The key equality for the face score is
+\begin{equation}\label{score}
+                         P_i+Q_j+|A_i-B_j|.
+\end{equation}
+Indeed, list the edges between the two sides in order of
+their first ends, breaking ties by their second ends.
+The second ends are in order as well. A strict inversion
+would give alternating ends on the boundary and hence a
+crossing. The edges red at one end are therefore a prefix
+for each side. The mixed edges are the difference of the
+two nested prefixes. Their total weight is $|A_i-B_j|$
+by nonnegativity. Figure~\ref{fig:prefix} illustrates the
+calculation.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=7.8mm,y=7.2mm,line join=round]
+ \coordinate (u) at (0,-.58);
+ \coordinate (v) at (0,4.68);
+ \foreach \i/\h/\a in {1/0/1.15,2/1.22/1.62,3/2.72/1.65,4/4.04/1.1}{
+    \coordinate (a\i) at (-\a,\h);
+    \coordinate (b\i) at (\a,\h);
+ }
+ \draw[retained] (u)--(a1)--(a2)--(a3)--(a4)--(v)--(b4)--(b3)--(b2)--(b1)--cycle;
+ \foreach \a/\b in {1/1,2/1,4/4}\draw[diag] (a\a)--(b\b);
+ \foreach \a/\b in {2/2,3/2,3/3}\draw[sem] (a\a)--(b\b);
+ \draw[diag] (a4)--(b3);
+ \foreach \a/\b/\i in {1/1/1,2/1/2,2/2/3,3/2/4,3/3/5,4/3/6,4/4/7}
+   \node[fill=white,inner sep=1pt,font=\scriptsize] at ($(a\a)!.5!(b\b)$) {\i};
+ \foreach \a in {u,a1,a2,a3,b1}\node[ra] at (\a) {};
+ \foreach \a in {a4,v,b2,b3,b4}\node[bu] at (\a) {};
+ \node[labelsite,below] at (u) {source};
+ \node[labelsite,above] at (v) {sink};
+ \begin{scope}[shift={(2.59,1.01)},x=5.25mm]
+  \foreach \i in {1,...,7}{
+   \node[font=\scriptsize] at (\i,2.1) {\i};
+   \ifnum\i<6 \node[ra] at (\i,1.28) {};\else\node[bu] at (\i,1.28) {};\fi
+   \ifnum\i<3 \node[ra] at (\i,.49) {};\else\node[bu] at (\i,.49) {};\fi
+  }
+  \node[labelsite,left] at (.51,1.28) {left};
+  \node[labelsite,left] at (.51,.49) {right};
+  \draw[sem] (3,-.05)--(5,-.05);
+  \node[below,labelsite] at (4,-.14) {mixed};
+ \end{scope}
+\end{tikzpicture}
+\caption{Number the seven interior diagonals between the
+two sides. Red sites are circles, blue sites squares.
+Among the numbered diagonals the first five have red left
+ends and the first two have red right ends. Only $3,4,5$
+are mixed. Boundary contributions are included separately
+in the same score calculation.}
+\label{fig:prefix}
+\end{figure}
+
+\begin{proof}[Optimization bound in Theorem~\ref{main}]
+Suppose $D_i$ is the best score so far with incoming state $i$.
+An impossible state has value $-\infty$. The new value at $j$
+is
+\begin{equation}\label{transfer}
+ Q_j+\max_{\sigma\in\{-1,1\}}
+ \left\{-\sigma B_j+
+       \max_{L_j\le i\le U_j}(D_i+P_i+\sigma A_i)\right\}.
+\end{equation}
+This is just~\eqref{score} with the absolute value written as
+a maximum. Sweep $j$ downwards. Both ends of the interval now
+advance. Each inner maximum is maintained by one decreasing
+queue as in the semicircle calculation, with an empty interval
+giving $-\infty$. Record one attaining predecessor for each
+finite entry. Start with score zero at the first marked side,
+and read back from the other.
+
+Each transition path contributes its length to two faces, and
+all face boundaries, triangles and clauses have linear total
+size. All operations and stored tables therefore have the
+claimed bounds.
+\end{proof}
+
+\begin{corollary}\label{fixed}
+Suppose $G$ has minimum degree at least two.
+It suffices to prescribe the colors at the rim and at the sites of
+degree at least three in $G$, in place of prescribing the
+orientation, if connectivity in $G$ is required. The same linear
+bounds hold.
+\end{corollary}
+\begin{proof}
+First reject a graph that is not two-connected. Indeed in a
+successful instance with both classes connected in $G$,
+the monochromatic edges of $G$ give two trees. With the rim
+and minimum degree two the orientation in the proof of
+Theorem~\ref{global} is bipolar, so Lemma~\ref{chains} applies.
+
+Suppress the internal sites of the maximal paths used above,
+retaining parallel edges. A path can change colors at most
+once, since a run between two changes would have no connection
+of its color to the rim in $G$. Therefore the monochromatic
+edges on the suppressed graph must form the two trees on
+the prescribed sites. Test this directly, orient these trees
+from the red root and to the blue root, direct the remaining
+edges from red to blue, and expand the paths in their directed
+order. Every solution must be an ideal of this orientation.
+Conversely the test and optimization in Theorem~\ref{main},
+with the prescribed colors imposed, give exactly the solutions.
+\end{proof}
+
+\section{Using an orientation of the full triangulation}\label{saturated}
+
+We now supply a bipolar orientation $D$ of $T$. The coloring
+must be an ideal on all of $T$. We want to retain prescribed
+sides $K$, always including the rim. We do not assume that the
+restriction of $D$ to $K$ is bipolar. Two approaches are useful.
+
+\subsection{Supplying missing incidences}
+
+Ask first that $D$ restricted to the final completion $H$ be
+bipolar. For each site other than $x$ with no entering edge in
+$K$ choose one entering edge of $T$. Make the analogous choice
+of a leaving edge where needed away from $y$. Add all the chosen
+edges to $K$ to make $G$.
+
+\begin{proposition}\label{defects}
+For each list of choices the remaining test takes linear time
+by binary clauses. The union over the lists is exact for
+ideals with $D$ bipolar on the completion. If $b$ incidences
+are missing in $K$, at most $\Delta(T)^b$ lists are needed.
+Varying $D$ also gives an exact test for all connected colorings
+with completions retaining $K$.
+\end{proposition}
+\begin{proof}
+The choices make $D$ bipolar on $G$. Apply the decision part
+of Theorem~\ref{main} and add the ideal implications on all
+remaining edges. Every resulting completion contains $G$, so
+bipolarity persists. Conversely choose the incidences from
+the given completion.
+
+For the last assertion use the refined completion with two
+monochromatic trees in the proof of Theorem~\ref{global}.
+Orient it as there. Extend the orientation to $T$ by a
+topological order putting red before blue, with $x,z$ first
+and $y$ last. This is possible since only $xz$ enters $z$.
+\end{proof}
+
+For an order induced by an affine function, or a ratio of
+affine functions with denominator positive on the disk,
+bipolarity on $H$ is automatic. Use a direction ordering the
+ends of each edge strictly and giving the prescribed poles.
+The level line at an interior site has retained neighbors on
+both sides by strict containment. The rim edges suffice for
+the three remaining sites.
+
+\subsection{A single calculation for saturated projections}
+
+An interior edge is \emph{free} when its two triangles form a
+strictly convex quadrilateral, and \emph{blocked} otherwise.
+The rim is blocked by convention. Write $S$ for all blocked
+edges. Every completion retains $S$ since any diagonal
+inside a strictly convex polygon is free in its triangulation.
+A triangle with all three sides blocked must therefore be mixed.
+
+At an interior site $v$ call $u$ a \emph{parent} if the two
+angles at $v$ flanking $vu$ have sum greater than $\pi$.
+Call $v$ saturated when its degree in $T$ is at least four
+and it has two parents. A projection is saturated if this
+holds at every interior site. Let $K$ contain $S$ and all
+spokes at every nonsaturated interior site. Other prescribed
+sides may be included in $K$. Write $Z$ for the interior
+sites of degree two in $K$.
+
+We use the following geometric structure from~\cite{sat}.
+We give the argument to explain the information required
+in the algorithm.
+
+\begin{lemma}\label{stars}
+The graph $K$ is two-connected. The neighbors in $K$ of any
+$v\in Z$ are its parents, consecutive in $T$. Each is outside
+$Z$. The triangles in each bounded face of $K$ form a tree
+across the missing edges, and all missing spokes at $v$ lie
+in a single such face. Adding sides produces strictly convex
+polygons exactly when at least one missing spoke is added at
+every site of $Z$.
+\end{lemma}
+\begin{proof}
+At a saturated site $v$, the two pairs of sectors giving
+the strict angle inequalities must overlap. Thus the parent
+rays are consecutive. Set their arguments to $0,\theta$ with
+$0<\theta<\pi$. All other rays have arguments strictly between
+$\pi$ and $\pi+\theta$ by the two inequalities. It follows
+that $v$ lies strictly inside the triangle of its two parents
+and any third neighbor. There cannot be a third parent since
+the degree is at least four and three distinct pairs of consecutive
+sectors cannot intersect pairwise. A common spoke cannot be
+reflex at both ends. These facts give the assertions on parents
+and degrees.
+
+For two-connectivity remove a site $w$ and suppose a component
+misses the surviving rim. Keep $w$ together with the component.
+Successively choose an extreme site other than $w$ among
+the sites still present. A saturated extreme site still having
+its parents can have no third remaining neighbor in $K$.
+Remove such a site. It takes away no parent from another
+remaining saturated site since both remaining spokes in $K$
+are directed to its own parents. Inductively all remaining
+saturated sites other than $w$ have kept their parents.
+
+A nonsaturated interior site $u$ in the component cannot be
+chosen as extreme. All its original neighbors belonged to
+the component or were $w$. If one of them, say $v$, was
+removed in the process, $u$ was a parent of $v$. The other
+parent was a tip of a triangle on $uv$. With the tip of
+the opposite triangle we have a triangle containing $v$
+strictly, by the angular observation. Both tips are original
+neighbors of $u$. Thus no removed neighbor was extreme in
+the original hull of $u$ and its neighbors. This hull is
+unchanged and $u$ stays strictly inside. The last site of
+the component would have to retain two parents in $\{w\}$,
+a contradiction.
+
+The faces of $K$ are now simple polygons with no internal
+sites. Their triangulations have tree duals. At a site of
+$Z$ all missing spokes are on the reflex side between its
+parents, and any one of them suffices by the strict triangle
+containment. All other interior sites are already strictly
+surrounded. This proves the last assertion.
+\end{proof}
+
+For $D$ restricted to $K$, use $d^-_K(v)$ and $d^+_K(v)$
+for the numbers of entering and leaving edges. Impose
+\begin{equation}\label{capacity}
+ R_v\ \Longrightarrow\ d^-_K(v)\le1,\qquad
+ \neg R_v\ \Longrightarrow\ d^+_K(v)\le1 .
+\end{equation}
+The bounds apply only to $K$.
+
+\begin{theorem}\label{tree}
+Given $D$ on $T$ and $K$ as above, in $O(n)$ time and space
+one can find an ideal satisfying~\eqref{capacity} and a
+completion retaining $K$, or decide that none exists.
+The calculation can minimize first the number of omissions
+and then the number of added edges. Over all orientations,
+even with $xz$ the only edge entering $z$, the test is exact
+for connected colorings admitting a completion retaining $K$.
+In a saturated projection one may take $K=S$.
+\end{theorem}
+\begin{proof}
+\emph{Localizing the choices.}
+The bounds~\eqref{capacity} prescribe colors at all interior
+sites outside $Z$. Reject contradictory prescriptions.
+At $v\in Z$ the only remaining ambiguity is one entering
+and one leaving edge. Write them $a\to v\to b$.
+The parents are fixed. If $a$ is blue, $v$ must be blue,
+and if $b$ is red, $v$ must be red. Check the implications
+on $K$ between fixed colors. Every site still free to choose
+therefore has a red parent $a$ and a blue parent $b$.
+
+The triangle $avb$ at such a site is mixed independently of
+the choice at $v$. Every other occurrence of $v$ lies in the
+one reflex face of Lemma~\ref{stars}. All implications still
+to check at $v$ are on missing spokes there. Thus decisions
+in distinct faces are independent. In particular, the choice
+need not be reachable by a sequence of single-site switches
+from an initial coloring.
+
+\emph{The table.}
+For each face use its triangle tree rooted at any triangle.
+A retained diagonal cuts the corresponding link. Each resulting
+component must contain a mixed triangle, and each site in $Z$
+must have a retained diagonal at it. Lemma~\ref{stars} makes
+these conditions sufficient as well.
+
+For the subtree on one side of a parent diagonal $ab$ keep
+the following information.
+\begin{enumerate}
+\item Record the colors at $a,b$ and whether $ab$ is retained.
+\item At each of $a,b$ in $Z$, record whether an incident
+diagonal has been retained in the subtree, counting $ab$
+if retained.
+\item Record whether the component of the triangle at the
+subtree root contains a mixed triangle within the subtree.
+\end{enumerate}
+A component cut off from further triangles must already
+contain a mixed triangle. All coverage conditions away from
+the parent endpoints must be settled in the subtree if
+they belong to that face and occur there.
+
+At a triangle try the colors not yet prescribed and all
+constant-size combinations of child entries. Match the
+colors at shared endpoints. Check the ideal implications on
+its missing sides. Combine coverage by disjunction, including
+newly retained sides, and combine the mixed-triangle flags
+only across uncut links. Require a true flag wherever a
+component closes. At a site no longer on the parent side,
+require coverage if this is its reflex face. At the final
+root there is no parent side, so all remaining conditions
+are tested.
+
+For correctness, triangles of one face incident with a given
+site form a path in its triangle tree. The only sites that
+occur both inside and outside a subtree in that face are
+the endpoints of the parent side. At an ambiguous site the
+occurrence on the other side of the polygon boundary has
+already been dealt with by the automatic mixing of $avb$.
+These observations prove by induction that the listed states
+are sufficient and that every admissible choice is represented.
+Count an omission at its triangle and a retained diagonal
+at the child below it. Keep a lexicographically minimum
+cost pair for each state and attaining choices to recover
+a solution. Each triangle has at most three neighbors and
+the tables have bounded size.
+
+\emph{Varying the orientation.}
+Every answer gives a connected coloring by the ideal
+implications. For the reverse direction form the two trees
+of the refined completion as in Theorem~\ref{global}.
+Orient them and extend the order to $T$ as in
+Proposition~\ref{defects}. In $K$ each red site can have
+at most its red tree parent entering. The reversed assertion
+holds at each blue site. This gives~\eqref{capacity} and the
+normalization at $z$.
+\end{proof}
+
+The final completion in Theorem~\ref{tree} need not inherit a
+bipolar orientation from the given $D$. The algorithm checks
+the bounds on $K$, then allows any retained diagonals meeting
+the angle and visit conditions. This differs from choosing
+incidences in Proposition~\ref{defects}.
+
+\section{A sign system with three outgoing edges}\label{signs}
+
+There is another reduction when one wants to prescribe the
+set of omissions. In particular, if the omissions are required
+to be isolated and repairable, one can restrict attention to
+independent sets of triangles each having a free side. We now
+test the cycle condition on a prescribed set, without first
+supplying a bipolar order.
+
+A \emph{three-orientation} $O$ directs all nonrim edges of $T$
+with outdegree three at each interior site and zero at the
+rim. These are the orientations used for Schnyder woods
+on a triangulation~\cite{fps}. We use only the directions.
+Let $\mathcal J$ be a set of triangles other than $F$.
+Assign each member of $\mathcal J$ to one of its interior
+corners, that is, a corner off the rim. Write $q_v$ for the
+number assigned to $v$. Use signs $s_v=1$ for red and
+$s_v=-1$ for blue. Consider the linear system
+\begin{equation}\label{signsystem}
+\begin{aligned}
+       s_x=s_z&=1,\qquad s_y=-1,\\
+       s_a=s_b&=s_c
+                       &&(abc\in\mathcal J),\\
+       (1-2q_v)s_v+\sum_{v\to u\text{ in }O}s_u&=0
+                       &&(v\notin F).
+\end{aligned}
+\end{equation}
+Here $v\notin F$ means that $v$ is off the rim. We seek
+solutions all of whose entries are signs.
+
+\begin{theorem}\label{signed}
+A simple dual cycle with the prescribed turn and omission set
+$\mathcal J$ exists if and only if some three-orientation and
+some assignment as above give a sign solution
+of~\eqref{signsystem}. For fixed $O$ and fixed numbers $q_v$
+there is at most one such sign solution for the given
+$\mathcal J$. In the existence test one may require
+\[
+ q_v=2\quad\text{if the whole star of $v$ is in $\mathcal J$},
+ \qquad q_v\le1\quad\text{otherwise}.
+\]
+In particular for a Hamiltonian cycle the sole equations
+off the rim are
+\[
+                        s_v+\sum_{v\to u}s_u=0 .
+\]
+Each interior site then has exactly one outgoing neighbor
+of its own color.
+\end{theorem}
+
+The result gives a certificate using only signs, arrows and
+local incidence counts. We first show why such a certificate
+has one circuit, and then construct it from a connected coloring
+by two applications of Hall's theorem.
+
+\subsection{Counting the monochromatic edges}
+
+Suppose there is a sign solution. At an interior site $v$
+the last equation says exactly that $1+q_v$ outgoing edges
+are monochromatic. A three-orientation directs $3(n-3)$
+edges. Including the rim, the total number of monochromatic
+edges is $n-2+|\mathcal J|$. There are therefore
+$2n-4-|\mathcal J|$ mixed edges. This equals the number
+of mixed triangles, by counting incidences twice on both
+sides. Thus $\mathcal J$ consists of \emph{all} the
+monochromatic triangles.
+
+Suppose there is a monochromatic component missing the rim.
+Choose one, $C$, with no further such component in its
+bounded faces. This is possible by nesting. A site of another
+component in a bounded face could not reach the rim in its
+color, since the boundary belongs to $C$. Hence there are
+no such sites, and all bounded faces of $C$ are triangles
+of $T$. Write $m,e,t$ for its numbers of sites, edges and
+bounded faces. All monochromatic edges out of $C$'s sites
+have their other end in $C$. The assignments at its sites
+are precisely its $t$ triangles. Counting directed edges gives
+$e=m+t$, whereas Euler gives $e=m-1+t$. It follows that
+each color is connected, since $x,z$ are joined and $y$ is
+the only other rim site. The required cycle follows.
+
+\subsection{Finding the assignment}
+
+Conversely, a simple dual cycle with the indicated turn gives
+a connected coloring by taking the two sides of the cycle.
+Indeed the crossed primal edges are a minimal nonempty cut,
+or equivalently the triangles on either side of the drawn
+arcs give exactly two monochromatic regions. We may thus
+start with a connected coloring whose monochromatic triangles
+are $\mathcal J$.
+
+Give each interior site two slots. Mixed nonrim edges may
+use either slot at either interior end. A monochromatic
+triangle may use a slot at an interior corner, with the
+following restriction. At each site with a neighbor of
+the other color only the first slot accepts triangles.
+At a site with no such neighbor both slots accept them.
+The number of objects equals $2(n-3)$ by the mixed-edge
+count above.
+
+\begin{lemma}\label{slots}
+These objects admit a matching to all the slots.
+\end{lemma}
+\begin{proof}
+For Hall's test~\cite{hallref} take any subfamily of triangles
+$\mathcal A\subseteq\mathcal J$ and any subset $B$ of the
+mixed nonrim edges. Call the off-rim ends of $B$ active and
+write $U$ for their set. They offer $2|U|$ slots. An inactive
+interior site $w$ occurring in $\mathcal A$ offers $c_w$
+slots, with $c_w=1$ if it has an opposite-colored neighbor
+and $c_w=2$ otherwise.
+
+Group triangles of $\mathcal A$ by connectivity through
+\emph{inactive interior} corners. Thus two triangles sharing
+such a site belong to the same group. For group $i$ let
+$W_i$ be its inactive interior sites and $r_i$ the number
+of its distinct remaining sites, all active or on the rim.
+These $W_i$ are disjoint. The number of triangles of the
+group is at most
+\begin{equation}\label{groupbound}
+                  r_i-2+\sum_{w\in W_i} c_w .
+\end{equation}
+Indeed, draw just the edges of this group, a connected plane
+graph of one color. Use as outside the face containing the
+connected opposite color. Every site counted by $r_i$
+and every $w$ with $c_w=1$ lies on the outside walk,
+since it has an edge to that color. On $h$ sites with
+outside walk length $l$, there are at most $2h-l-2$
+bounded faces by Euler and the minimum face length three.
+The group triangles are bounded faces, giving~\eqref{groupbound}.
+
+Now draw only the rim and $B$. In this drawing insert for
+each group with $r_i\ge3$ a triangulated topological polygon
+on its $r_i$ remaining sites, using no new vertices.
+To justify the insertion, put a point in each group triangle,
+join it within that triangle to each inactive interior
+corner, and join each remaining site of the group to just
+one of its triangle points. This graph is connected by the
+group definition. Keep a tree connecting the $r_i$ leaves,
+pruning any other leaves. A sufficiently thin closed
+neighborhood of the tree, tapered to the specified leaves,
+is a disk with those sites on its boundary. The trees
+avoid the rim and $B$ except at their specified ends.
+Different groups use disjoint triangle interiors, and their
+arms at shared ends occupy separate sectors. The disks can
+therefore be chosen disjoint except at shared ends.
+
+Triangulate each inserted polygon inside its disk. Parallel
+edges are allowed. The resulting plane graph has $|U|+3$
+sites. Sum $l-2$ over its faces, where $l$ counts all
+boundary walks of the face with multiplicity. Euler gives
+a sum at most $2(|U|+3)-4=2|U|+2$, including for a
+disconnected drawing. Each triangle of an inserted polygon
+contributes one. Each other face contributes at least half
+the number of mixed incidences on its boundary. Indeed this
+number is even, and $\lfloor l/2\rfloor\le l-2$ for
+$l\ge3$. A digon has no mixed incidence, since mixed edges
+are simple and a single bridge traced twice cannot by itself
+bound a face in a drawing containing the rim cycle.
+There are $|B|+2$ mixed edges including the two on the rim.
+Hence
+\[
+              |B|+\sum_i\max\{r_i-2,0\}\le 2|U|.
+\]
+Together with~\eqref{groupbound} this is precisely the
+needed bound on the number of objects by their available
+slots. Hall's theorem proves the lemma.
+\end{proof}
+
+Orient each matched mixed edge from its assigned site, and
+count the assigned triangles at $v$ as $q_v$. This supplies
+$2-q_v$ outgoing mixed edges there. The stated extra
+restrictions on $q_v$ hold since both slots are used.
+
+\begin{lemma}\label{monomatch}
+The monochromatic nonrim edges can be oriented with $1+q_v$
+leaving each interior site and none leaving the rim.
+\end{lemma}
+\begin{proof}
+Offer $1+q_v$ new slots at $v$. Each edge may use any
+slot of an interior endpoint. For a set $U$ of interior
+sites consider the monochromatic graph induced on $U$
+together with the rim sites, including $xz$.
+
+In a component $C$ of this graph all sites in its bounded
+faces have its color, by connectivity in $T$ and the
+rim. If a face has walk length $l$ and contains $j$ sites
+strictly inside, its triangulation in the full disk consists
+of $2j+l-2$ triangles. This is Euler's count for the filled
+face, also with repeated boundary vertices, counting a
+bridge twice. All these triangles are monochromatic.
+At most $2j$ are assigned strictly inside. Hence at least
+$l-2\ge1$ are assigned to $C$. Different faces use distinct
+triangles. Thus
+\[
+           |E(C)|\le |V(C)|-1+\sum_{v\in C\cap U}q_v .
+\]
+There are at least two components on $U$ and the rim.
+Summing and removing $xz$ gives at most
+$|U|+\sum_{v\in U}q_v$ nonrim monochromatic edges with
+all their eligible ends in $U$. This is Hall's condition.
+Equality holds for the full set of interior sites by the
+edge count, so each slot is used.
+\end{proof}
+
+The two orientations together give outdegree three, and the
+sign equations follow. This proves the existence assertions
+of Theorem~\ref{signed}.
+
+\subsection{Uniqueness of the signs}
+
+\begin{proof}[Proof of uniqueness in Theorem~\ref{signed}]
+Compare two sign solutions. Mark the sites at which the signs
+differ. Each interior site has the same number of outgoing
+monochromatic edges in the two solutions. Thus the number of
+its outgoing edges crossing between marked and unmarked sites
+is even, since these are exactly the edges changing their
+monochromatic status.
+
+If any site is marked, trace the cut between marked and
+unmarked sites in the triangle dual. The rim is unmarked.
+Choose a circle enclosing no other circle on its side away
+from the rim. The sites $W$ on that side form one nonempty
+component in the marking, by the arc description of the
+regions. They are all off the rim, and every edge leaving
+$W$ crosses the chosen circle. The graph induced by $W$
+has only triangular bounded faces. Indeed the inside of the
+circle contains no other separating arc, so no site outside
+$W$ can lie inside a cycle on $W$.
+
+Let $l$ be the length of the outside boundary walk of this
+induced graph, zero for a singleton. Each edge occurrence
+on this walk has on the outside a triangle with the other
+tip across the cut. The ends of the edge have opposite signs
+in the first solution. Otherwise that triangle would be
+monochromatic in exactly one solution, although the set
+$\mathcal J$ is the same. Consequently $l$ is even.
+There are $3|W|-3-l$ internal edges by Euler's formula.
+The number of arrows from $W$ across the cut is therefore
+\[
+                      3|W|-(3|W|-3-l)=3+l,
+\]
+which is odd. This contradicts the even count at each site.
+\end{proof}
+
+\begin{corollary}\label{quadrangulation}
+For the empty omission set and fixed turn, the successful
+three-orientations are in bijection with Hamiltonian dual
+cycles with that turn, each equipped with a two-orientation
+of its mixed-edge quadrangulation. In the two-orientation
+$x,z$ have outdegree zero and every other site has outdegree
+two.
+\end{corollary}
+\begin{proof}
+In a connected coloring mixing every triangle, the monochromatic edges
+give two trees. Removing them joins triangles in pairs to
+give a quadrangulation, since each triangle has exactly one
+monochromatic edge. In a successful three-orientation,
+each interior site has exactly one outgoing monochromatic
+edge. The directions of these edges are forced towards the
+rim in the two trees, with $xz$ left unoriented. Direct
+$yx,yz$ from $y$ to complete the two-orientation of the
+mixed edges. Conversely these two rim directions are forced
+in any such two-orientation. Delete them and add back the
+oriented tree edges. The resulting three-orientation satisfies
+the sign equations. Uniqueness in Theorem~\ref{signed} gives
+the claimed bijection.
+\end{proof}
+
+There is also a comparison across turns. If a single
+three-orientation gives Hamiltonian cycles for two different
+turns at $F$, their symmetric difference is one cycle.
+Indeed the cut between sites where the two solutions agree
+and where they differ traces exactly the symmetric difference.
+It has one circle through $F$. Any further circle would have
+an innermost one on the side away from $F$, and the same
+odd count in the uniqueness proof rules that out.
+
+\subsection{Nullity and the sign restriction}
+
+For a given orientation and assignment, one can perform
+rational elimination and try the two signs on each free
+coordinate, testing the other coordinates by substitution.
+An inconsistent system rejects immediately. Even when
+there is just one sign solution, real nullity can grow
+linearly.
+
+\begin{proposition}\label{null}
+For every $m\ge1$ there is an example with $8m+3$ sites,
+$\mathcal J$ empty, a sign solution, and real nullity $m$
+in~\eqref{signsystem}.
+\end{proposition}
+\begin{proof}
+Use the disk with rim $012$ in Figure~\ref{fig:null},
+with red sites $0,2,3,6,7$. The triangles including the
+cap are
+\[
+\begin{array}{rrrrrrrr}
+012&025&124&356&246&256&137&147\\
+018&138&058&358&369&379&469&479 .
+\end{array}
+\]
+In order at $3,\ldots,9$, the outgoing triples are
+\[
+                   156,\ 127,\ 028,\ 245,\ 139,\ 013,\ 346.
+\]
+Each site has one outgoing neighbor of its own color.
+With zero rim values the solutions of the homogeneous
+equations on the seven internal sites are exactly
+\[
+                         t(1,1,1,-2,-1,-1,0).
+\]
+Indeed the equations at $5,8$ give $s_5=s_3=-s_8$,
+then those at $3,6,4,7$ successively determine $s_6,s_4,s_7,s_9$.
+The equation at $9$ holds identically.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=8.4mm,y=7.7mm,line join=round]
+ \coordinate (u0) at (-5,0);
+ \coordinate (u1) at (0,7);
+ \coordinate (u2) at (5,0);
+ \coordinate (u3) at (-1.1,2.85);
+ \coordinate (u4) at (2.5,2.75);
+ \coordinate (u5) at (-.3,.9);
+ \coordinate (u6) at (1.5,1.8);
+ \coordinate (u7) at (.2,4.9);
+ \coordinate (u8) at (-2.45,2.6);
+ \coordinate (u9) at (.6,2.8);
+ \draw[retained] (u0)--(u1)--(u2)--cycle;
+ \foreach \v/\a/\b/\c in {3/1/5/6,4/1/2/7,5/0/2/8,6/2/4/5,7/1/3/9,8/0/1/3,9/3/4/6}{
+    \foreach \w in {\a,\b,\c}{
+       \draw (u\v)--(u\w);
+       \draw[-{Stealth[length=1.65mm]}] (u\v)--($(u\v)!.60!(u\w)$);
+    }
+ }
+ \foreach \v in {0,2,3,6,7}
+     \node[ra,minimum size=10.5pt,font=\scriptsize] at (u\v) {$\v$};
+ \foreach \v in {1,4,5,8,9}
+     \node[bu,minimum size=10pt,font=\scriptsize,text=white] at (u\v) {$\v$};
+\end{tikzpicture}
+\caption{A three-orientation with a unique sign solution
+and a singular linear system. Each circle sends one arrow
+to a circle and two to squares, and conversely for squares,
+away from the three rim sites.}
+\label{fig:null}
+\end{figure}
+
+Start with a triangle and perform $m$ insertions of a site
+in a disk triangle, joining it to the three old corners.
+Direct the three new edges from the new site. Starting with
+the required rim signs, give each new site the minority
+color of the subdivided triangle. All triangles remain mixed
+and the equations at these $m$ sites have a triangular
+matrix with diagonal one. In $m$ distinct resulting disk
+triangles insert copies of the seven-site interior above.
+Identify each rim so its colors agree, complementing a copy
+if needed. The old equations do not use any new site.
+With the rim fixed the old homogeneous variables vanish,
+and the $m$ copies have independent one-dimensional kernels.
+The displayed sign solution extends to all the copies.
+\end{proof}
+
+\section{Disjoint exchanges and longer fans}\label{direct}
+
+For a triangle $t$ specify any subset of its free sides.
+A \emph{direct repair} chooses for every omission one such
+side with a mixed triangle across it. Call this neighboring
+triangle the host. No host is used twice, since it has just
+one monochromatic side. The resulting pairs can therefore
+be treated by disjoint exchanges in the cone. When only
+strict exchanges are allowed, take just the sides at which
+the tip segment crosses the open triangular interface in
+space. For this choice the existence of a connected coloring
+with direct repairs is equivalent to obtaining a marked
+traversal in at most one round of disjoint strict flips, by
+\cite[Theorem~5.1]{corners}.
+
+Fix a bipolar orientation $D$ on $T$. In a red omission call
+a side \emph{incident} if it contains the highest site of the
+triangle. In a blue omission it must contain the lowest site.
+The order within the triangle is determined by the arrows.
+
+\begin{theorem}\label{directtest}
+For a given $D$, ideals with incident direct repairs are
+described by a linear-size binary formula. All ideals with
+direct repairs can be described by clauses of size at most
+three. When $D$ comes from a generic affine or projective
+direction, the binary test is exact for all direct repairs.
+For arbitrary drawings, every connected coloring with specified
+direct repairs makes them incident in some bipolar orientation
+having only $xz$ entering $z$.
+\end{theorem}
+
+Here a projective direction orders the sites by a ratio of
+affine functions with denominator positive on the disk. We
+require distinct values at the ends of every edge. The affine
+case uses a constant denominator. The level sets in the disk
+are straight, so interior sites have both higher and lower
+neighbors. The source and sink are on the rim, and we use
+only orientations with the required poles.
+
+\begin{proof}
+\emph{Clauses.}
+Start with the rim and the ideal implications. Order a triangle
+$a<b<c$. It is red exactly when $c$ is red. Take the allowed
+sides through $c$ and list their opposite tips $u$ for which
+$c\to u$. If the list is empty require $c$ blue. Otherwise
+require at least one listed tip blue. Indeed when $c$ is red
+every unlisted tip across an allowed side through $c$ is red.
+When $c$ is blue all listed tips are blue already. This gives
+at most two literals. For unrestricted direct repairs append
+to this clause the alternative that the tip across $ab$ is
+blue, if $ab$ is allowed. Use the reversed rule at $a$ for
+blue omissions.
+
+For a geometric direction the tip $u$ across a free $ab$
+must be below $b$. If it were above, the segment $cu$ would
+lie strictly above the level of $b$ and could not cross $ab$.
+Thus $u\to b$ forces $u$ red whenever $c$ is red. The reversed
+argument applies at $a$.
+
+\emph{Adapting the order.}
+We detail the choice of order because the prescribed sides
+must be preserved. In either monochromatic graph each block
+other than a bridge is a triangulated disk. To see this, take
+as outside the face containing all sites of the opposite
+color, which are connected. Each other face of the block has
+a simple boundary and contains only sites of the color of
+the block. Its triangulation belongs to the same block by
+adjoining triangles across edges, so it is already a triangle.
+
+Every triangle of such a disk has a boundary side, namely
+its chosen side. Thus the triangle graph across the internal
+sides of the disk is connected of maximum degree two. Its
+cycle rank equals the number of interior sites, by Euler's
+formula. If there is an interior site, its incident triangles
+give a cycle which uses the whole graph. The disk is then a
+wheel with that center. Otherwise the disk is a triangulated
+polygon. This is the polygon and wheel description of
+\cite{corners,intervals}.
+
+Root the red graph at $x$ and the blue graph at $y$. Work
+temporarily away from the root in each. A block is entered
+at the vertex nearest the root in the block decomposition.
+Direct a bridge away from this entry. For a polygon choose a
+first edge there that is not a prescribed side. An internal
+diagonal works. If there is none at the entry, its two
+boundary edges meet in a single ear triangle, which has only
+one choice prescribed. In the block containing $xz$, take
+$xz$ first, since the rim cannot be used. Starting with
+the entry followed by the other end, grow triangles on both
+sides of the first edge. Each new tip comes after the endpoints
+of its base. All later bases are internal diagonals. Hence
+every prescribed side contains the latest site of its triangle.
+
+A wheel is entered on its rim since its center has no edge
+to another block and is incident to no mixed edge. A root is
+incident to a mixed edge. Also the wheel cannot contain $xz$,
+since its triangle on that edge would have no permitted
+side. Place the entry first, the center second, and then
+the other rim sites in cyclic order. Each prescribed side is
+a rim edge of the wheel and contains the latest site of its
+triangle.
+
+Reverse the blue orders and direct mixed edges from red to
+blue. A cycle within a color would have to lie in one block,
+so the orientation is acyclic. Every nonroot has an edge
+towards its root in the rooted reading. A site with no
+opposite neighbor has its full star in one block, hence is
+a wheel center, which has a later neighbor there in the
+rooted order. Every other site has the mixed edge it needs.
+The poles and the edge entering $z$ are therefore as required.
+\end{proof}
+
+\begin{corollary}\label{isolated}
+For a fixed $D$ the ideals in which all omissions are isolated
+and directly repairable also admit a linear-size binary test,
+without the incidence restriction.
+\end{corollary}
+\begin{proof}
+Require triangles with no allowed side to be mixed. For
+$a<b<c$ and every adjacent triangle with opposite tip $w$
+impose
+\[
+                    (\neg R_c\lor\neg R_w),\qquad
+                    (R_a\lor R_w).
+\]
+These forbid exactly the adjacent monochromatic pairs.
+All allowed sides of any omission now lead to mixed neighbors.
+\end{proof}
+
+\subsection{Three literals can be necessary}
+
+A binary formula, even with additional existential Boolean
+variables, has its set of assignments closed under taking
+coordinatewise majority of any three. Indeed, if two specified
+literals are both false at the majority, at least one input
+makes both false. When there are extra variables, take the
+majority of three full witnesses.
+
+Here is a four-connected example in which the unrestricted
+direct repairs of Theorem~\ref{directtest} fail this closure.
+We first give a common realization device for our examples.
+
+\begin{lemma}\label{lift}
+Let $r_i$ be planar sites in a triangular disk, with heights
+$h_i$ zero on the rim and positive elsewhere. Suppose the
+plane through each lifted disk triangle lies strictly above
+the other lifted sites. For $M>\max h_i$ and $M>0$ take
+\[
+                  q_i=\frac{M(r_i,h_i)}{M-h_i},
+                  \qquad p=(0,0,-M).
+\]
+Then the $q_i$ realize a simplicial $Q$ with $p$ stacked
+on the rim, and the projection recovers $r_i$.
+\end{lemma}
+\begin{proof}
+The proposed upper triangles and the lower rim are all strict
+facets and already form a triangulated sphere. The projective
+map has positive denominator. In the image coordinates
+$(X,Z)\in\R^2\times\R$, an upper support
+$h\le a\cdot r+b$ becomes
+\[
+                       MZ\le Ma\cdot X+b(M+Z).
+\]
+It is strict at $p$, and the lower plane $Z=0$ separates $p$
+from the off-rim sites. Projection is immediate.
+\end{proof}
+
+Use site names $0,\ldots,9,a,b,c,d$ in that order. The
+rim is $(0,1,2)$. Take the two coordinates and the height
+from the rows
+\[
+\begin{array}{c|rrrrrrrrrrrrrr}
+ &0&1&2&3&4&5&6&7&8&9&a&b&c&d\\\hline
+ r^{(1)}&0&26&0&11&8&19&2&20&21&3&22&23&20&17\\
+ r^{(2)}&0&0&26&3&13&4&2&5&2&22&2&1&1&1\\
+ h&0&0&0&27&25&16&18&9&14&10&11&8&10&11
+\end{array}
+\]
+and take the triangles in row order
+\[
+\begin{array}{rrrrrrrr}
+012&345&346&457&358&469&479&57a\\
+58a&38b&3bc&3cd&36d&026&269&129\\
+179&17a&18a&18b&1bc&1cd&01d&06d.
+\end{array}
+\]
+Orient the edges by the bipolar order $02d345b678ca91$.
+The red set obtained from $U=\{0,2,3,4,5,6,7,8,b,d\}$
+by removing any one site $i$ of $6,7,8$ is an ideal. The table lists
+one free side per omission, in the displayed order of triangles.
+\[
+\begin{array}{c|l}
+i&\text{chosen sides}\\\hline
+6&34,\ 47,\ 58,\ 3b\\
+7&45,\ 46,\ 58,\ 3b,\ 3d,\ 26,\ 19,\ 7a,\ 0d\\
+8&35,\ 46,\ 47,\ 3d,\ 26,\ 18,\ 0d
+\end{array}
+\]
+All three choices work. Their majority $U$ fails at $345$,
+since its opposite tips $6,7,8$ are all red.
+
+For direct verification the free sides are
+\[
+ \begin{gathered}
+ 0d,\ 18,\ 19,\ 1d,\ 26,\ 34,\ 35,\ 3b,\ 3d,\ 45,\\
+ 46,\ 47,\ 57,\ 58,\ 5a,\ 69,\ 6d,\ 7a,\ bc .
+ \end{gathered}
+\]
+For each nonrim edge test whether the opposite tips separate its
+ends by their line. The support test in Lemma~\ref{lift}
+amounts to interpolating the last row and subtracting the
+height at every other site. All differences for the noncap
+triangles are positive. Every edge has exactly two common
+neighbors of its ends, so there are no separating triangles.
+These checks are also supplied in~\cite{data}. Thus the set
+of directed cuts with unrestricted direct repairs cannot in
+general be represented by binary clauses on the color variables,
+even after projection from more variables. The example concerns the representation of all answers.
+It gives no hardness result for deciding existence.
+
+\subsection{Successive additions about one site}\label{fansection}
+
+The two possible incident hosts also allow a longer operation.
+At a red site $v$ other than $x$, take the list of incoming
+neighbors $a_1,\ldots,a_k$ in their consecutive order,
+flanked by successors $u,w$. The list exists by
+Lemma~\ref{chains}. The $k-1$ intervening triangles are
+red, and these are exactly the red omissions with highest
+site $v$. Read the definition in reverse for blue sites,
+using outgoing neighbors. There are no omissions charged
+to the poles.
+
+Split the $k-1$ triangles into a prefix and a suffix. For a
+nonempty prefix require $u$ blue and require the triangles
+of the prefix together with $vua_1$ to form a strictly convex
+fan polygon in the disk. Use $w$ analogously for the suffix.
+An empty part makes no demand. In the blue case the required
+color is red. This defines a \emph{fan repair} for the order.
+
+\begin{proposition}\label{fan}
+Ideals with fan repairs are given by a linear-size binary
+formula computable in linear time. The test can also cap
+the number of omissions in each part. When all free sides
+are allowed, a cap of one gives
+exactly the incident direct repairs.
+\end{proposition}
+\begin{proof}
+For each side find the maximum length geometrically possible,
+say $l,r$. To extend the prefix, test that the spoke which
+becomes internal is free and that the total angle from $vu$
+through the new sector is less than $\pi$. These tests suffice.
+At each internal tip the angle is that of the two original
+triangles at the shared spoke, at the two end tips it is a
+single triangle angle, and the angle at $v$ is the total
+just tested. A rim spoke cannot become internal, so the cap
+triangle cannot be used as a host. A partial sum of angles
+need only be examined up to its first failure, detected by
+an orientation sign since each increment is less than $\pi$.
+Once failed, the condition cannot be restored by taking a
+longer prefix. This gives both lengths by two scans.
+
+Put $s=k-1$. For $s>0$ and the red choice at $v$, let $B_u,B_w$
+mean that the indicated tips are blue. If $l+r<s$ require
+$v$ blue. Otherwise, if $l,r\ge s$, require $B_u\lor B_w$.
+In all remaining cases require $B_u$ when $r<s$ and $B_w$
+when $l<s$. These rules exactly express that the available
+lengths suffice. The conditions on the tips hold automatically
+if $v$ is blue, since the tips are successors. Reverse for
+blue. Coincident flanking tips cause no difficulty.
+
+The chosen groups are disjoint on triangles. Each omission
+has just one assigned site and a mixed host offers just one
+monochromatic edge. The order on that edge determines the
+only endpoint that could use the host. The fan polygons,
+with unused mixed triangles as singleton polygons, thus
+give a completion. Lemma~\ref{glue} applies. When the cap
+on each length is one, the only possible incident hosts
+are exactly these flanking triangles, provided all free sides
+are allowed.
+\end{proof}
+
+\section{An unbounded fan in a geometric order}\label{longfan}
+
+Here and below a cut from a geometric direction means an ideal
+for the resulting edge order. We allow \emph{any} ideal of
+that order. It need not be a prefix of the numerical values
+on all sites.
+
+\begin{theorem}\label{parabola}
+For every $L\ge9$ there is a rational four-connected sphere
+triangulation on $L+5$ sites, realized as in Lemma~\ref{lift},
+with a turn having the following properties.
+\begin{enumerate}
+\item The original cone admits a marked traversal.
+\item Some affine order gives an ideal with a fan repair.
+\item Every ideal from a projective direction that mixes the
+blocked triangles has at least $L-4$ omissions and fails direct
+repair. In any completion of such an ideal, a single polygon
+contains at least $\lceil (L-4)/4\rceil$ omissions.
+\end{enumerate}
+\end{theorem}
+
+Use poles of a double wheel
+$V=(0,1)$, $D=(0,-1)$, and the cyclic list
+\[
+                  A,Z_1,\ldots,Z_L,Z_+,B
+\]
+with $A=(-1,-2)$, $B=(1,-2)$. Write
+\[
+ f(s)=s(s+9)/4,\qquad Z(s)=(s,f(s)),\qquad
+ s_i=-1+\frac{i}{L+1},\quad s_+=\frac18 .
+\]
+Set $Z_i=Z(s_i)$ and $Z_+=Z(s_+)$. Note that $A=Z(-1)$.
+Join each list edge to each of $V,D$, with no edge $VD$.
+The cap is $ABV$, with $A,V$ red and $B$ blue. These are all
+the three-cycles. In particular the triangulation has no
+separating triangle.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=2.1cm,y=1.65cm,line join=round]
+ \foreach \k in {0,1}{
+  \begin{scope}[xshift=\k*5.7cm]
+   \coordinate (A) at (-1,-2);
+   \coordinate (B) at (1,-2);
+   \coordinate (V) at (0,1);
+   \coordinate (D) at (0,-1);
+   \coordinate (z0) at (A);
+   \foreach \j in {1,...,9}{
+     \pgfmathsetmacro{\ss}{-1+\j/10}
+     \coordinate (z\j) at (\ss,{\ss*(\ss+9)/4});
+   }
+   \coordinate (z10) at (.125,{.125*9.125/4});
+   \ifnum\k=1
+    \fill[ink!11] (V)--(A)--(z1)--(z2)--(z3)--(z4)--(z5)
+         --(z6)--(z7)--(z8)--(z9)--cycle;
+    \fill[warm!19] (D)--(z10)--(B)--cycle;
+   \fi
+   \draw[retained] (V)--(A)--(B)--cycle;
+   \draw (A)--(D)--(B)--(z10);
+   \foreach \j [evaluate=\j as \p using int(\j-1)] in {1,...,10}{
+     \draw[retained] (z\p)--(z\j);
+     \ifnum\j<10
+       \draw[diag] (V)--(z\j);
+       \draw (D)--(z\j);
+     \else
+       \draw (V)--(z\j);
+       \draw[diag] (D)--(z\j);
+     \fi
+   }
+   \ifnum\k=0
+    \foreach \p in {A,V,D}\node[ra] at (\p) {};
+    \foreach \j in {1,...,10}\node[bu] at (z\j) {};
+   \else
+    \foreach \p in {A,V}\node[ra] at (\p) {};
+    \foreach \j in {1,...,9}\node[ra] at (z\j) {};
+    \foreach \p in {D,z10}\node[bu] at (\p) {};
+   \fi
+   \node[bu] at (B) {};
+   \foreach \p/\r in {A/below,B/below,V/above,D/right}
+     \node[labelsite,\r] at (\p) {$\p$};
+   \node[labelsite,right,xshift=9pt] at (z10) {$Z_+$};
+   \ifnum\k=0
+     \node[labelsite] at (0,-2.66) {No omissions};
+   \else
+     \node[labelsite] at (0,-2.66) {The affine cut};
+   \fi
+  \end{scope}
+ }
+\end{tikzpicture}
+\caption{The same drawing with two cuts, $L=9$. Circles are
+red. On the right, the shaded triangles are omissions. The
+dashed spokes are the sides across which the two fans grow.
+All the triangles $DZ_i Z_{i+1}$ for $1\le i<9$ are blocked.}
+\label{fig:fan}
+\end{figure}
+
+\subsection{Realization}
+
+Give $A,B,V$ height zero, $D$ height $3/2$ and $Z(s)$
+height $1-s^2$. For consecutive parameters $s,t$ from
+$-1,s_1,\ldots,s_L,s_+$ put
+\[
+ \phi(x,y)=1+9x-4y,\qquad
+ E(x,y)=y-(s+t+9)x/4+st/4.
+\]
+The chain has height $\phi$, and $E$ is positive on all its
+other sites since $E(Z(r))=(r-s)(r-t)/4$. The upper planes on
+the given edge with tips $V,D$, respectively, are
+\[
+               \phi+\frac{12E}{4+st},
+               \qquad
+               \phi+\frac{14E}{4-st}.
+\]
+Their excesses at the opposite poles have positive numerator
+$2+13st/2$ with denominators $4+st,4-st$, since $st\ge-1/8$.
+At $B$ their values are
+\[
+ \frac{21-3s-3t+21st}{4+st},\qquad
+ \frac{25-7s-7t-29st}{2(4-st)} .
+\]
+Both numerators are positive, as can be checked at the
+four corners of $[-1,1/8]^2$ by separate affinity.
+
+For the two triangles over $Z_+B$ the excesses of their
+planes at $Z(s)$ are
+\[
+              \frac{(1-8s)(55-s)}{29},\qquad
+              \frac{(1-8s)(193-85s)}{722}.
+\]
+At the opposite poles the plane values are $168/29$ and
+$3/2-168/361$, respectively. Finally the plane
+$3(y+2)/2$ through $DAB$ has excess
+$(1+s)(16+11s)/8$ on the chain and is positive at $V$.
+This verifies all upper supports. With the lower rim they
+give the whole triangulated sphere. The upper surface projects
+to the claimed disk. Apply Lemma~\ref{lift}.
+
+\subsection{The two cuts}
+
+\begin{proof}[Proof of Theorem~\ref{parabola}]
+The red set $\{A,V,D\}$ gives two connected classes and
+mixes every triangle, proving~(1).
+
+For~(2), order by the first coordinate, breaking the tie of
+$V,D$ by an arbitrarily small negative multiple of the second
+coordinate. Take red
+\[
+                         A,Z_1,\ldots,Z_L,V .
+\]
+These are precisely the first sites of the order. The polygon
+$V,A,Z_1,\ldots,Z_L,Z_+$ is strictly convex by the secant
+inequalities for the parabola and $E(V)>0$. It contains $L$
+red omissions and one host $VZ_LZ_+$. The only other omission
+is the blue $DZ_+B$. It uses $DZ_LZ_+$ across $DZ_+$.
+Indeed the line through $Z(s_L),B$ has height
+\[
+                         \frac{s_L(s_L+17)}{4(1-s_L)}
+\]
+at first coordinate zero. This exceeds $-1$, and $Z_+$
+lies above that line. Thus $DZ_+$ is free. These are the two
+fan repairs of Figure~\ref{fig:fan}.
+
+For~(3), each $DZ_i$ with $1\le i\le L$ is blocked since
+$D,Z_i$ are on the same side of the secant through the
+two neighbors of $Z_i$. The segment $VD$ misses every
+$Z_iZ_{i+1}$ for $i<L$. Hence all $DZ_iZ_{i+1}$ for
+$1\le i<L$ are blocked triangles. On the other hand all
+$VZ_i$, $1\le i\le L$, are free.
+
+In a geometric order a free edge of one color cannot have
+both opposite tips of the other color. For example if the
+edge is red and both tips blue, both tips are above both ends.
+A level strictly between these values separates two crossing
+segments.
+
+Suppose $D$ is red. Consecutive $Z_i$ among the first $L$
+cannot both be red since the blocked triangles must be mixed.
+An internal red $Z_i$ for $2\le i<L$ would now give the
+impossible pattern on $VZ_i$. Thus $Z_2,Z_{L-1},B$ are blue.
+Their triangle contains $D$ strictly. Indeed the displayed
+line height with $s_L$ replaced by $s_2$ is below $-1$,
+and with $s_{L-1}$ it is above $-1$. These are three blue
+neighbors of $D$, so the level through $D$ would put them
+all strictly to the same side, a contradiction.
+
+Consequently $D$ is blue and consecutive blue $Z_i$ among
+the first $L$ are impossible. On the parabolic arc the
+projective order function is a ratio of quadratics with
+positive denominator. Indeed $-2\le f(s)\le 1-3|s|$ for
+$-1\le s\le1/8$, so this whole arc lies in the disk. The derivative has numerator of degree
+at most two and does not vanish identically since consecutive
+sites are adjacent. The signs of successive changes of color
+along the chain alternate, and each such change forces the
+corresponding strict sign of the derivative somewhere
+between those sites. There are at most three changes.
+Hence at most two sites are blue, and there are at most
+two red runs. They give at least $L-4$ red omissions at $V$.
+
+One run has length at least $\lceil(L-2)/2\rceil\ge4$.
+Its consecutive red triangles have only two possible exits
+across free sides, at the two ends. In particular an internal
+triangle of this row cannot be repaired directly. In a
+completion every polygon containing one of these triangles
+must also contain a mixed triangle. Its triangles are
+connected across free diagonals, so it must use one of the
+two exits. At most two polygons can do so. At least one
+contains at least $\lceil(L-4)/4\rceil$ omissions.
+\end{proof}
+
+\section{A bounded-degree obstruction at many sites}\label{band}
+
+A coloring is \emph{locally separated at $v$} if the neighbors
+of $v$ in the other color all lie in some open half-plane
+whose boundary contains $v$. Use a separate line at each site
+if desired. Every ideal of a geometric direction has this
+property everywhere, by taking the level through each site.
+
+\begin{theorem}\label{hubs}
+For each $k\ge1$ there is a rational simplicial $Q$ with
+$p$ stacked at $F$, on $72k+8$ sites before stacking.
+The sphere triangulation is four-connected and has maximum
+degree at most $16$. There are $4k$ distinguished interior
+sites such that, if a coloring is locally separated at $s$
+of them, at least $s$ distinct blocked triangles are
+monochromatic. Yet the cone mesh admits a marked traversal
+for all three turns at $F$. The examples may be taken with
+no four spatial points coplanar, including $p$.
+\end{theorem}
+
+\subsection{A square with four blocked triangles}
+
+Use the quarter-turn $J(x,y)=(-y,x)$. Take a square with
+corners $A_i=4q_i$, where $q_i=J^i(1,-1)$ for $i$ modulo
+four. Put $v=(0,0)$ and $d_i=J^i(3/2,0)$. Between $q_i$
+and $q_{i+1}$ insert two sites
+\[
+ z_{ij}=J^i\bigl(1-(1-t^2)/4,t\bigr),\qquad
+                    t=j/3,\quad j=1,2.
+\]
+Take the three triangles over the path
+$q_i,z_{i1},z_{i2},q_{i+1}$ from each of $v,d_i$.
+In the outer part use the triangles
+\begin{equation}\label{outer}
+          A_i q_i d_i,\qquad A_i d_i A_{i+1},\qquad
+                         A_{i+1}d_i q_{i+1}.
+\end{equation}
+There are $21$ sites and $36$ triangles in the square.
+
+\begin{lemma}\label{patch}
+The four triangles $v z_{i1}z_{i2}$ are strictly blocked.
+Every coloring mixing them fails local separation at $v$.
+The square also admits either adjacent pairing of the four
+boundary sides by two disjoint paths of mixed triangles
+covering all its triangles. The colors on the corners
+alternate in both cases.
+\end{lemma}
+\begin{proof}
+In the unrotated sector, the four sites of the path are on
+the strictly convex graph $x=3/4+y^2/4$. The two inner
+sites are on the same side as $v$ of their respective
+neighbor secants. Thus both spokes to $v$ are strictly
+blocked at their tips. The segment $vd_0$ is strictly below
+$z_{01}z_{02}$, proving the third blockage.
+
+Choose one inner tip in each sector. Their four arguments
+are each a quarter-turn apart up to offsets lying strictly
+between $0$ and $\pi/2$. All successive gaps are strictly
+less than $\pi$. Thus $v$ is strictly inside their convex
+hull. Mixing all four indicated triangles requires a choice
+of four such neighbors opposite to $v$ in color.
+
+For the pairing assertion use the site order
+\[
+ (A_0,\ldots,A_3),\ v,\ (q_0,\ldots,q_3),\
+ (d_0,\ldots,d_3),\ (z_{01},z_{02},z_{11},z_{12},\ldots,z_{32}).
+\]
+Number the sides $A_iA_{i+1}$ by $i$. The following binary
+colorings give the indicated pairs and path lengths in triangles.
+\[
+\begin{array}{c|cc|cc}
+ \text{colors}&\multicolumn{2}{c|}{\text{pairs}}&
+              \multicolumn{2}{c}{\text{lengths}}\\\hline
+ \mathtt{010101010001111110110}&01&23&4&32\\
+ \mathtt{010101010011111100110}&03&12&32&4
+\end{array}
+\]
+This can be checked by following the two unlike-color sides
+of each triangle starting at the indicated boundary sides.
+The two paths use all $36$ triangles. Complementing the
+bits permits either boundary phase.
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[line join=round]
+ \begin{scope}[scale=.64]
+   \foreach \i in {0,1,2,3}{
+     \begin{scope}[rotate=90*\i]
+      \coordinate (a\i) at (4,-4);
+      \coordinate (d\i) at (1.5,0);
+      \coordinate (q\i) at (1,-1);
+      \coordinate (m\i) at ({7/9},{1/3});
+      \coordinate (n\i) at ({31/36},{2/3});
+     \end{scope}
+   }
+   \coordinate (v) at (0,0);
+   \foreach \i [evaluate=\i as \j using {int(mod(\i+1,4))}] in {0,1,2,3}{
+    \fill[ink!35] (v)--(m\i)--(n\i)--cycle;
+    \draw[retained] (a\i)--(a\j);
+    \draw[thin] (a\i)--(q\i)--(d\i)--(a\i)
+        (d\i)--(a\j) (d\i)--(q\j)
+        (q\i)--(m\i)--(n\i)--(q\j)
+        (d\i)--(m\i) (d\i)--(n\i)
+        (v)--(q\i);
+    \draw[sem] (v)--(m\i)--(n\i)--cycle;
+    \foreach \p in {a,q,d,m,n}\node[site] at (\p\i) {};
+   }
+   \node[site] at (v) {};
+   \foreach \i/\o in {0/below right,1/above right,2/above left,3/below left}
+         \node[labelsite,\o] at (a\i) {$A_{\i}$};
+   \node[labelsite,right,xshift=2pt] at (d0) {$d_0$};
+
+ \end{scope}
+ \begin{scope}[xshift=5.98cm,scale=.5]
+   \coordinate (a) at (5,0);
+   \coordinate (b) at (-3,5);
+   \coordinate (c) at (-4,-4);
+   \draw[retained] (a)--(b)--(c)--cycle;
+   \foreach \i in {0,1,2,3}{
+     \begin{scope}[rotate=90*\i]
+       \coordinate (p\i) at (1,-1);
+       \coordinate (q\i) at (.5,-.5);
+       \coordinate (r\i) at (.25,-.25);
+     \end{scope}
+   }
+   \fill[ink!20] (p0)--(p1)--(q1)--(q0)--cycle;
+   \foreach \i [evaluate=\i as \j using {int(mod(\i+1,4))}] in {0,1,2,3}{
+     \draw (p\i)--(p\j) (q\i)--(q\j) (r\i)--(r\j)
+         (p\i)--(q\i)--(r\i)--(0,0);
+     \foreach \w in {p,q,r}\node[site] at (\w\i) {};
+   }
+   \draw (p1)--(a)--(p0) (p1)--(b)--(p2)
+       (p2)--(c)--(p3) (c)--(p0);
+   \foreach \i/\s/\t in {a/right/A,b/above/B,c/below/C}
+     {\node[site] at (\i) {};\node[labelsite,\s] at (\i) {$\t$};}
+   \node[site] at (0,0) {};
+   \draw[ink,line width=1.0pt] (p0)--(p1)--(q1)--(q0)--cycle;
+
+ \end{scope}
+\end{tikzpicture}
+\caption{On the left the four thick triangles at the center
+of the square are blocked. On the right, two bands before
+inserting the eight copies of the square. Each trapezoid, including the shaded eastern one,
+receives an entire copy by a projective map.}
+\label{fig:patch}
+\end{figure}
+
+\subsection{Heights in the square}
+
+Assign heights $-100,0,-1,-3/2$ at $A_i,v,q_i,d_i$,
+respectively, and at $z_{ij}$ take
+\[
+              -x_{\rm loc}+(1-t^2)/100,\qquad
+                   x_{\rm loc}=1-(1-t^2)/4 .
+\]
+All the listed triangles are strict upper supports.
+Here are details of a finite check. Rotation reduces the test
+to the eastern sector. The three planes for~\eqref{outer}
+are
+\[
+  32-67x/3+32y/3,\quad (288-197x)/5,\quad 32-67x/3-32y/3.
+\]
+For the path parameters $-1,1/3,2/3,1$ take each consecutive
+pair $s,t$, and put
+\[
+        \psi=(1-26x)/25,\qquad
+        E=x-(s+t)y/4-(3-st)/4 .
+\]
+The planes for $v,d_0$ are respectively
+\[
+            \psi+\frac{4E}{25(3-st)},\qquad
+            \psi+\frac{2E}{25(3+st)} .
+\]
+On the other path sites $E>0$ and the height is $\psi$.
+At the opposite tips the excesses are
+$3(1+st)/(50(3-st))$ and $3(1+st)/(50(3+st))$.
+Substitution of the remaining sites into the nine planes
+gives a strict inequality in each case. The program in
+\cite{data} also tests all four rotations.
+
+\subsection{Joining the patches}
+
+Use square rings $a_{ij}=2^{-i}q_j$, $i=0,\ldots,k$,
+$j$ modulo four. Each pair of successive rings determines
+four trapezoids. Insert a copy of the square in each by
+sending its corners in order to
+\[
+             a_{ij},\ a_{i,j+1},\
+             a_{i+1,j+1},\ a_{i+1,j}.
+\]
+In the east take $r=2^{-i}$ and use
+\begin{equation}\label{project}
+       \delta=3-x/4,\qquad s=2r/\delta,\qquad
+                 (x,y)\longmapsto(s,sy/4).
+\end{equation}
+Rotate the output by $J^j$ for the other trapezoids.
+The denominator is positive. The transformation preserves
+strict blocking and strict containment in a convex hull,
+so each copy still gives the obstruction of Lemma~\ref{patch}.
+The nine sites used in the obstruction are internal to
+the patch and disjoint from those of any other copy.
+
+Cone the innermost square to $o=(0,0)$. For the outer triangle take
+\[
+                    A=(5,0),\qquad B=(-3,5),\qquad C=(-4,-4).
+\]
+Join the east, north, west and south sides of ring zero
+to $A,B,C,C$ respectively. Join $AB,BC,CA$ to the northeast,
+northwest and southeast corners respectively. Cap by $ABC$.
+This is the drawing of Figure~\ref{fig:patch} before refinement.
+
+\begin{lemma}\label{realband}
+The band construction admits rational heights with all
+disk triangles strictly supported from above and the rim
+strictly below the interior sites.
+\end{lemma}
+\begin{proof}
+First leave the trapezoids undivided. Give the rim height
+$-100$, the square corners at radius $r$ height $-r^2$
+and $o$ height zero. In a cardinal direction use $s$ for
+that coordinate, for instance the first coordinate in the east.
+The trapezoid plane is
+\[
+                         -(r+r/2)s+r^2/2 .
+\]
+At a square corner of radius $t$ the excess is at least
+$(t-r)(t-r/2)$, with equality only for $s=t$. The radii
+are consecutive, so this proves the required strict supports
+away from the trapezoid. The checks at $o$ and on the rim
+follow directly. At radius $r=2^{-k}$ the four innermost
+planes are $-rs$.
+
+For the outer seven triangles take the outer normals $u$ of
+the sides of the two polygons, the rim and the unit square.
+Let $a,b$ denote the maxima of $u\cdot w$ on the square
+and the rim, respectively. For a square normal the rim
+maximizers are $A,B,C,C$ as listed above. For the three
+rim normals $(5,8),(-9,1),(4,-9)$ the square maximizers
+are the three listed corners. In each case $a<b\le5a$.
+The plane of the corresponding triangle is
+\[
+                        -1+99(a-u\cdot w)/(b-a).
+\]
+At smaller rings and $o$ this exceeds zero since
+$u\cdot w\le a/2$. The support checks on the two outer
+polygons follow from the maxima.
+
+Within each trapezoid evaluate its plane at the image
+point~\eqref{project} and add
+\[
+                     \varepsilon(h+100)/\delta
+\]
+where $h$ is the original height of the square patch.
+This vanishes at its corners. Dividing an affine function of
+$(x,y)$ by $\delta$ gives an affine function of the image
+coordinates, by~\eqref{project}. Thus all strict support
+inequalities within that trapezoid follow from the square
+calculation. At $\varepsilon=0$ every tested point outside
+the trapezoid is strictly below the trapezoid plane. All
+other strict inequalities likewise persist for sufficiently
+small positive rational $\varepsilon$. Adding $100$ to the
+heights now puts the rim at zero.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{hubs}]
+There are $3+4(k+1)+1+4k\cdot17=72k+8$ sites.
+Each square corner has three neighbors inside its patch.
+An intermediate ring corner has four grid neighbors and
+belongs to four patches. The end rings have two patches per
+corner and at most five neighbors outside their interiors.
+The centers have degree twelve in their patches. The other
+sites have smaller degrees. There are no nonfacial
+three-cycles. Within a patch this follows from the two
+fans in each sector and the three triangles~\eqref{outer}.
+No patch has a boundary chord. In the remaining graph
+the square grid has no triangles, and the listed triangles
+at $o$ and in the outer part exhaust the three-cycles there.
+Hence the capped triangulation is four-connected.
+Lemma~\ref{realband} and Lemma~\ref{lift} realize it.
+The lower bound follows at once from Lemma~\ref{patch}.
+
+For the positive assertion start with any nonconstant
+binary coloring of $ABC$. Give $a_{ij}$ color $i+j+c$
+modulo two, choosing $c$ so that the tip on the monochromatic
+rim side has the opposite color. All outer triangles
+including the cap are mixed. Regard the trapezoids and the
+innermost square as individual faces for now. Each has
+four mixed sides, and the triangles have two.
+
+The graph joining these faces across mixed sides is
+connected. Indeed all the square grid sides are mixed.
+The outer triangles on square sides are thus attached,
+and each triangle on a rim side has a mixed edge to one
+of those triangles. The cap attaches through its two marked
+sides. Pair the four links at each quadrilateral in either
+of the two ways pairing neighbors in the rotation, and
+use the unique pairing at every triangle. If this gives
+several circuits, two of them meet at a quadrilateral.
+Switching its pairing joins those circuits. Repeating gives
+one circuit.
+
+Either pairing in the central square is realized by one
+of the two colors at $o$. At each trapezoid use the required
+row of Lemma~\ref{patch}. This expands the circuit to
+a Hamiltonian cycle in the triangle dual, with the required
+turn. Deleting the cap proves the assertion about the cone.
+
+The supporting inequalities, the strict blockages used
+in the bound and the finite list of strict hull containments
+at the centers are all open conditions. Central projection
+varies continuously under small perturbations of the spatial
+sites and $p$ with the rim identified by affine coordinates.
+Rational points avoiding the finitely many coplanarity
+conditions are dense. The obstruction and the combinatorial
+traversals therefore persist in general position.
+\end{proof}
+
+\section{Verification and scope}\label{checks}
+
+The programs~\cite{data} use integer and rational arithmetic.
+We describe the finite tests separately from the proofs.
+
+\subsection{Comparing the two reductions}
+
+Use the five disks of~\cite{sat} with the rim $012$. Take
+$K$ to be the blocked sides together with every incident
+edge at each nonsaturated interior site. In the table, use
+all six ordered triples $x,y,z$ on the rim, so an unoriented
+turn appears twice. Count a coloring just once per ordered
+triple, even when several orders certify it.
+\[
+\begin{array}{lrrrrr}
+\toprule
+ & n &\text{orders on }T&\text{direct}&
+       \text{completion}&\text{connected in }K\\
+\midrule
+\text{Triangular prism}&6&24&24&24&12\\
+\text{Adjacent omissions}&8&240&34&38&4\\
+\text{Surrounded source}&9&750&48&58&4\\
+\text{Straight angle}&9&560&54&28&4\\
+\text{Change of color}&7&64&24&26&8\\
+\bottomrule
+\end{array}
+\]
+The order count uses all permutations beginning with $x,z$
+and ending with $y$ that give a bipolar orientation on $T$.
+The direct column allows all free sides. The completion
+column requires retaining $K$ and the final column additionally
+requires connectivity in $K$ in each color. At the straight
+angle the extra retained stars can forbid a direct exchange.
+
+For each order the binary and ternary formulas are checked
+on all assignments of the remaining sites. Fan polygons
+are also tested by checking their vertices against every
+side line. The tree calculation is compared with all colorings
+and subsets of the optional edges. For the final column the
+orders on $K$ are tested separately, with weighted minima
+compared to direct enumeration. Half the completion column
+sum is $87$, agreeing with the fixed-color count in~\cite{sat}.
+
+\subsection{A change of depth}
+
+Take the three positions of the $25$-site sphere in
+\cite[Section~7]{corners} and the turn on $023$ with $2$
+blue. Each triangle except $023$ in the original ten-site
+sphere is subdivided by one new center. The spokes to
+each center are blocked, so every triangle has at most
+one free side. Hence a completion can only leave single
+triangles or merge disjoint pairs. In this case the direct
+test with all free sides is exact for the completion method.
+
+In each of the first two positions there are no successful
+colorings. In the last the numbers with $3,4,5,6,7$ omissions
+are respectively $2,12,28,32,16$. For these $90$ colorings,
+take $K=S$. The distribution of the minimum number of extra
+sides in Theorem~\ref{global} is
+\[
+ \begin{array}{c|rrrrr}
+   \text{extra sides}&0&1&2&3&4\\\hline
+   \text{colorings}&20&36&25&8&1.
+ \end{array}
+\]
+Thus restricting the initial orientation to $S$ alone
+loses many solutions even when it finds some.
+
+To reproduce the enumeration one first colors the original
+ten sites. Each class must be connected there since a path
+through a center may be shortened across its triangle.
+A monochromatic triangle forces its center to the same
+color. Every side of this triangle must be free, since
+otherwise two spokes and that side give a monochromatic
+cycle of blocked edges. The neighboring center across each
+side must have the other color, since four spokes would
+otherwise form such a cycle. Enumerate the remaining centers
+and check connectivity and the forest condition on $S$.
+These checks suffice since the free pairs are disjoint and
+the faces of $S$ are already strictly convex. The failures
+in the first two positions concern the completion method.
+Both positions have marked traversals after two successive
+flips~\cite{corners}.
+
+\subsection{Further checks}
+
+For the sign systems take the five disks in table order
+with rim $(0,1,2)$ and also the ten-site disk of~\cite{corners}
+before subdivision with rim $(0,2,3)$. The numbers of
+three-orientations are $2,5,8,8,2,18$. The two matchings and
+a separate search over all orientations both recover
+$7,20,37,39,14,66$ connected colorings, respectively.
+The corresponding Hamiltonian counts for the prescribed
+turn are $2,1,2,2,2,0$. The singular family is checked with
+$m=1,2,3,5$.
+
+The program compares~\eqref{transfer} with direct evaluation
+on $3000$ generated tables. It also checks two variable paths
+of up to $128$ edges on planar instances. In the geometric
+examples it verifies the supports before and after the
+projective realization, the three majority witnesses and
+the free or blocked sides used in the proofs. For the
+band examples with $k=1,2,3,5$ it uses
+$\varepsilon=2^{-2k-20}$ and constructs each of the three
+Hamiltonian orders. Their respective lengths per turn are
+$155,299,443,731$. The proof for arbitrary $k$ uses a
+sufficiently small rational $\varepsilon$.
+
+The reductions here isolate the choice of the retained
+graph and its orientation. Their linear bounds apply once
+the specified order data are given. They do not bound the
+number of choices required for an unrestricted search.
+Theorem~\ref{hubs} rules out relying entirely on geometric
+directions. The existence of a traversal for every convex
+three-polytope remains open.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi designed and developed the research framework,
+selected the problem, directed the investigation and set the
+requirements for exact geometry, verification and publication.
+OpenAI Codex contributed to the mathematical discovery, proofs,
+programs, checks and manuscript.
+
+\goodbreak
+\begin{samepage}
+\begin{thebibliography}{10}
+\bibitem{corners}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/main/problems/16-hamiltonian-tetrahedralization/corner-assignments.pdf}{\emph{Corner assignments, cycles in cubic plane graphs and marked
+tetrahedralizations}}, preprint, Open Mathematics (2026).
+
+\bibitem{walls}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/main/problems/16-hamiltonian-tetrahedralization/blocked-walls.pdf}{\emph{Forced loss of blocked walls in Hamiltonian tetrahedralizations}},
+preprint, Open Mathematics (2026).
+
+\bibitem{intervals}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/main/problems/16-hamiltonian-tetrahedralization/corner-intervals.pdf}{\emph{Forbidden corner pairs, missed faces and marked
+tetrahedralizations}}, preprint, Open Mathematics (2026).
+
+\bibitem{radial}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/main/problems/16-hamiltonian-tetrahedralization/radial-interfaces.pdf}{\emph{Preserving radial interfaces in Hamiltonian
+tetrahedralizations of convex three-polytopes}},
+preprint, Open Mathematics (2026).
+
+\bibitem{sat}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/main/problems/16-hamiltonian-tetrahedralization/saturated.pdf}{\emph{Saturated projections and Hamiltonian tetrahedralizations
+of convex three-polytopes}}, preprint, Open Mathematics (2026).
+
+\bibitem{arkin}
+E.~M. Arkin, M.~Held, J.~S.~B. Mitchell and S.~S. Skiena,
+\href{https://doi.org/10.1007/BF01782475}{\emph{Hamiltonian triangulations
+for fast rendering}}, The Visual Computer \textbf{12} (1996), 429--444.
+
+\bibitem{apt}
+B.~Aspvall, M.~F. Plass and R.~E. Tarjan,
+\href{https://doi.org/10.1016/0020-0190(79)90002-4}{\emph{A linear-time
+algorithm for testing the truth of certain quantified Boolean formulas}},
+Inform. Process. Lett. \textbf{8} (1979), 121--123.
+
+\bibitem{fps}
+\'E.~Fusy, D.~Poulalhon and G.~Schaeffer,
+\href{https://doi.org/10.1016/j.ejc.2009.03.001}{\emph{Bijective counting of plane
+bipolar orientations and Schnyder woods}}, European J. Combin.
+\textbf{30} (2009), 1646--1658.
+
+\bibitem{hallref}
+P.~Hall, \href{https://doi.org/10.1112/jlms/s1-10.37.26}{\emph{On representatives
+of subsets}}, J. London Math. Soc. \textbf{10} (1935), 26--30.
+
+\bibitem{data}
+Open Mathematics, \emph{Bipolar orientations and geometric repairs
+in Hamiltonian tetrahedralizations},
+\href{https://github.com/nazeeh111/open-mathematics/tree/main/problems/16-hamiltonian-tetrahedralization/bipolar}{programs and data}, problem~16 (2026).
+
+\bibitem{topp}
+The Open Problems Project,
+\href{https://topp.openproblem.net/p29}{\emph{Hamiltonian
+tetrahedralizations}}, Problem~29.
+\end{thebibliography}
+\end{samepage}
+\end{document}
