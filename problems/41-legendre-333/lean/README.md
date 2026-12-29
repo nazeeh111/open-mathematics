@@ -89,6 +89,7 @@ the resulting modules. See the [axiom report](../evidence/lean-axioms.txt).
 | [LayerParity](LayerParity.lean) | For every normalized length-333 pair, the number of odd overlaps between the two sets of negative signs is divisible by four. This excludes the exceptional scalar in the layer reconstruction argument. The full isometry theorem is outside Lean. |
 | [Nearby](Nearby.lean) | If two words of a solution differ in eight positions, choose either sign independently at every position to make two new words. At every nonzero relative shift their distance is between 159 and 175, or between 160 and 174 if their sums agree. |
 | [Harmonic](Harmonic.lean) | Integer consequences of relations on triples of coefficients at order nine or three. These yield congruences on the sums over each column and the reflection test. The cyclotomic implication establishing the relations and the negative searches are outside Lean. |
+| [SkewSpectrum](SkewSpectrum.lean) | Given the coefficient forms of two equal mixed powers after taking square roots for skew words, the row bounds force equal differences on triples and then on whole columns. With the last column test, uniqueness follows. The Galois argument and the sign searches are outside Lean. |
 | [Check](Check.lean) | A downstream application of compression, the classification and the axiom queries. |
 
 The only dependencies reported for the queried proofs are the standard

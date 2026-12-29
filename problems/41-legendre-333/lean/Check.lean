@@ -39,6 +39,7 @@ import RotateLags
 import LayerParity
 import Nearby
 import Harmonic
+import SkewSpectrum
 
 /-! A downstream client. Re-instantiate the theorem without the
 abbreviation for the length-111 relaxation. -/
@@ -313,3 +314,11 @@ example (a b c d : ZMod 333 → ℤ) (h : IsPair a b) (g : IsPair c d)
 #print axioms Legendre.Harmonic.inversion
 #print axioms Legendre.Harmonic.cycle
 #print axioms Legendre.Harmonic.three
+#print axioms Legendre.SkewSpectrum.band
+#print axioms Legendre.SkewSpectrum.repeats
+#print axioms Legendre.SkewSpectrum.times_three
+#print axioms Legendre.SkewSpectrum.totals
+#print axioms Legendre.SkewSpectrum.joint
+#print axioms Legendre.SkewSpectrum.recover
+#print axioms Legendre.SkewSpectrum.column_change
+#print axioms Legendre.SkewSpectrum.determined
