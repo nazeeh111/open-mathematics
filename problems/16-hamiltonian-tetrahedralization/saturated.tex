@@ -1,0 +1,1678 @@
+\documentclass{amsart}
+\usepackage{amsmath,amssymb,booktabs,microtype,tikz}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+\usetikzlibrary{calc}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\DeclareMathOperator{\conv}{conv}
+\newcommand{\R}{\mathbb R}
+\newcommand{\D}{\mathcal D}
+\definecolor{route}{RGB}{115,42,110}
+\definecolor{accent}{RGB}{0,91,105}
+\tikzset{
+  retained/.style={black,line width=.68pt},
+  free/.style={black!70,line width=.56pt,dash pattern=on 3pt off 2pt},
+  added/.style={accent,line width=1.65pt},
+  crossing/.style={route,line width=1.15pt,
+    preaction={draw=white,line width=2.45pt}},
+  redsite/.style={circle,draw=black,fill=white,text=black,line width=.6pt},
+  bluesite/.style={rectangle,draw=white,fill=black,text=white,line width=.35pt},
+  site/.style={minimum size=10pt,inner sep=0pt,font=\scriptsize\bfseries},
+  tag/.style={font=\footnotesize,inner sep=1.5pt}
+}
+\raggedbottom
+\title[Saturated projections and Hamiltonian tetrahedralizations]{Saturated projections and Hamiltonian\\
+tetrahedralizations of convex three-polytopes}
+\author{Nazeeh Abdul-Hadi}
+\date{December 28, 2026}
+\subjclass[2020]{Primary 52B10, 52B45. Secondary 05C45, 52C25}
+\keywords{Hamiltonian path, tetrahedralization, convex subdivision,
+edge flip, rigidity, equilibrium stress}
+\begin{document}
+\begin{abstract}
+We study how to replace one tetrahedron in a Hamiltonian
+tetrahedralization while keeping its two contacts with the rest
+of the path. The incoming polytope projects to a triangulated
+triangle. Call the projection saturated if each interior
+vertex has degree at least four and is the reflex corner
+at two unflippable edges. In this setting a coloring criterion
+gives a replacement on the original vertices, even when the
+initial path misses several adjacent triangles. For a given
+coloring with both classes connected we give a linear-time
+test for completing the retained edges to convex polygons
+visited by the path. The test allows local color changes.
+It extends to arbitrary projections by retaining every edge
+at each interior site that fails the saturation condition. We also determine the cone of nonnegative
+equilibrium stresses of the projection and identify the edges
+forced to be flat in every convex lifting.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+A path through a tetrahedralization may enter a tetrahedron
+through one face and leave through another. If we enlarge the
+solid at a third face, can we replace just this tetrahedron by
+a longer stretch of the path? Both old contacts must survive,
+and the new tetrahedra must fit the given coordinates. We study
+this question for an enlargement across a triangle.
+
+A \emph{mesh} of a convex three-polytope is a partition into
+positive-volume tetrahedra, called cells, using only the vertices
+of the polytope. Each pair of cells must intersect in the convex
+hull of their common vertices, possibly empty. A \emph{traversal}
+visits every cell exactly once, crossing a full triangular face
+at each step. Thus it is a Hamiltonian path in the face-adjacency
+graph. Problem~29 of the Open Problems Project~\cite{topp} asks
+whether every convex three-polytope admits such a mesh and path.
+
+\subsection{The marked insertion}
+Write $abc$ for the convex hull of the indicated points, and use
+the same convention for other simplices. Let $F=xyz$ be a
+triangular facet of a convex three-polytope $Q$. Choose $p$
+strictly beyond $F$ and strictly inside the supporting half-spaces
+of every other facet. Then
+\[
+                      P=\conv(Q\cup\{p\})=Q\cup pF.
+\]
+Indeed every segment from $p$ to a point of $Q$ meets the plane
+of $F$ in $F$, by the other facet inequalities. The only facet
+lost is $F$. The new facets are $pxy,pyz,pzx$, and all old
+vertices remain extreme. In the \emph{marked insertion problem}
+we seek a traversal of a mesh of $P$ whose first cell has face
+$pxy$ and whose last cell has face $pyz$. Relabeling realizes
+any two distinct lateral faces as marks. Corollary~\ref{splice}
+gives the application to replacement inside a larger mesh.
+
+Triangulate the facets of $Q$ other than $F$ on their own vertices.
+We call them the far facets. Project their triangles centrally
+from $p$ onto a plane strictly separating $p$ and $Q$. The result
+is a triangulated disk $\D$ with triangular boundary, the
+\emph{rim}. Call its vertices \emph{sites}, using the same labels
+as in space. Cap $\D$ by a copy of $F$ to get a triangulation
+$T$ of the sphere on $n$ sites. An interior site means a site
+off the rim. The dual $T^*$ has a node for each triangle and
+a link for each shared side.
+
+The cones $pt$ over the far triangles $t$ before projection give
+our initial mesh. In fact each point of a far facet is the last
+point of $P$ on its ray from $p$, by the strict support inequality
+at $p$. Each ray into the solid meets $F$ and has its last point
+on a far facet. Thus projection fills the rim without overlaps,
+and the cones cover $P$ and meet face to face. A path through
+adjacent triangles now gives a path through cells. The difficulty
+is to incorporate triangles that this path misses.
+
+\subsection{Which edges have to stay?}
+An interior edge of $\D$ is \emph{free} if its two incident
+triangles have strictly convex union. Such an edge can be flipped
+in the plane. Write $L$ for the set of free edges and $S$ for
+the spanning graph of the other edges, including the rim.
+In any subdivision obtained by merging triangles into strictly
+convex polygons with all sites still used, every edge of $S$
+must stay. Indeed the two triangles on a deleted edge would
+have their four vertices among the corners of one strictly
+convex polygon.
+
+The triangles around an interior site form its \emph{fan}.
+Call the incident edges its \emph{spokes}. At a nonfree
+interior edge the union of the two triangles has a reflex or straight
+angle at exactly one endpoint, always off the rim. For a reflex
+angle, direct the edge from that endpoint. If $v\to a$, call
+$a$ a \emph{parent} of $v$. At an interior site of degree at
+least four there are at most two parents (Lemma~\ref{angles}).
+
+Call the projection \emph{saturated} if every interior site
+has degree at least four in $T$ and has two parents. In this
+case there is no straight angle at a nonfree edge, again by
+Lemma~\ref{angles}. No restriction on unrelated collinear
+triples is needed. Counting the arrows gives
+\[
+                   |E(S)|=2n-3,\qquad |L|=n-3.
+\]
+Conversely these counts imply saturation under the degree
+bound if every nonfree interior edge has a reflex angle.
+A \emph{source} in a saturated projection is an interior site
+with no incoming arrow, equivalently a site off the rim of
+degree two in $S$.
+
+Color the sites red and blue, with $x,z$ red and $y$ blue.
+An edge or triangle is \emph{mixed} if it contains both
+colors. Let $M_G$ be the spanning graph of monochromatic
+edges of a graph $G$ on the sites.
+
+\begin{theorem}\label{main}
+In a saturated projection the marked insertion succeeds if
+there is a coloring with the following three properties.
+\begin{enumerate}
+\item Both colors induce connected subgraphs of $T$.
+\item $M_S$ is a forest.
+\item Every source has a neighbor of the other color in $T$.
+\end{enumerate}
+Every triangle $pab$ with $ab$ a nonrim edge of $S$ can be kept
+as a mesh face. If $m$ triangles of $\D$ are monochromatic, at
+most $m$ local exchanges suffice. Each exchange replaces two
+tetrahedra by three or switches the base diagonal of a pyramid.
+\end{theorem}
+
+The connected classes give one simple dual cycle through the
+mixed triangles. It makes the required \emph{turn} at $F$,
+using the two links across $xy$ and $yz$. The monochromatic
+triangles are its \emph{omissions}. Two adjacent omissions can
+be difficult to restore if neither has a free side leading to
+a visited triangle, as happens in Section~\ref{example}.
+
+We first complete $S$ to a subdivision into strictly convex
+polygons, each containing a visited triangle. Only the sources fail to lie strictly inside the hull
+of their $S$-neighbors. There we can change colors and add edges while keeping
+the monochromatic graph acyclic. Within each polygon we can
+then restore omissions successively, using cells created in
+earlier exchanges.
+
+Theorem~\ref{optimal} gives an exact test for this completion
+step with a given coloring. It allows sources whose whole
+neighborhood has one color. Section~\ref{dual} gives a
+different test by prescribing visits in $T^*$. Finally,
+Section~\ref{stress} determines which completions arise from
+convex liftings of the given projection. The traversal itself
+requires no such lifting.
+
+\subsection{Prior work}
+Arkin, Held, Mitchell and Skiena~\cite{arkin} studied traversal
+orders for rendering. Chin, Ding and Wang~\cite{chin} and
+Escalona, Fabila-Monroy and Urrutia~\cite{esc} gave examples in
+which pulling from any single vertex fails. Positive results
+on the original vertices include the maximum-degree-four
+case~\cite{degree} and the bound of $21$ vertices~\cite{cuts}.
+The latter work also treats marks.
+
+For a section bounded by three or four true edges, both
+contacts may be prescribed if each vertex strictly on the
+incoming side has degree at most four in the original polytope
+\cite[Theorem~1.2]{marked}. For a triangular section this
+extends a host traversal by replacing one cell. The choice
+of mesh matters. In the example of~\cite{seam}, two given
+meshes fail to admit a traversal both when joined directly
+and after a flip across the section. A flip across a different
+face succeeds. Here we work with a fixed projection and
+preserve specified triangular interfaces.
+
+The angular count for flippability goes back to Hurtado,
+Noy and Urrutia~\cite{hurtado}. Wagner and Welzl
+\cite[Definition~4.3 and Observation~4.4]{ww} give the
+consecutive-edge bound and direct locked edges toward the
+locking endpoint. We reverse that convention. We adapt the induced
+sparsity argument of~\cite{cuts} to include the rim.
+Earlier insertion criteria use isolated omissions~\cite{cuts}
+or assignments of pairs of incident triangles~\cite{corner}.
+The gluing result of~\cite{radial} starts with a subdivision
+into convex polygons. We construct such a subdivision from a
+coloring even when $S$ has degree-two sites. We include the
+gluing argument to make the treatment of successive exchanges
+explicit.
+
+Jaume and Rote~\cite{jr} relate vanishing stresses to the
+finest regular coarsening of a subdivision. In a saturated
+projection we identify the forced zeros from directed
+components, give coordinates for the entire nonnegative
+cone and compute the dimension of motions with the rim fixed.
+
+\section{Completing the subdivision}\label{complete}
+
+\begin{lemma}\label{angles}
+At an interior site $v$ of degree at least four in $T$, at
+most two incident edges have a reflex angle at $v$ in the
+union of their two triangles. If there are two, $va,vb$, then
+they are consecutive, no such union at another incident edge
+has a straight angle at $v$, and $v$ is strictly inside $abu$
+for every other neighbor $u$ in $T$.
+\end{lemma}
+\begin{proof}
+Each reflex angle uses two adjacent angular sectors of the
+fan at $v$, with sum greater than $\pi$. Any two such pairs
+must intersect, since all sectors together sum to $2\pi$.
+On a cyclic list of length at least four, at most two distinct
+adjacent pairs can intersect pairwise. A third pair summing
+to $\pi$ would also have to intersect both, so it is impossible.
+
+Put the consecutive rays $va,vb$ at angles $0,\theta$, where
+$0<\theta<\pi$, with their common sector between them.
+The preceding ray has angle less than $\theta-\pi$ in the
+negative direction and the next ray after $vb$ has angle
+greater than $\pi$. Every remaining ray therefore lies strictly
+between $\pi$ and $\pi+\theta$ modulo $2\pi$. The three gaps
+between $va,vb,vu$ are all less than $\pi$, proving the
+containment.
+\end{proof}
+
+For the next lemma let $S$ be any spanning subgraph of $T$
+containing the rim. Use $L=E(T)\setminus E(S)$.
+Specify a set $Z$ of interior sites, each with exactly two
+$S$-neighbors $a,b$, both outside $Z$. We require the following.
+\begin{enumerate}
+\item At each interior site outside $Z$ the site lies strictly
+inside the convex hull of its $S$-neighbors.
+\item For $v\in Z$ the spokes $va,vb$ are consecutive in $T$,
+and $v$ lies strictly inside $abu$ for \emph{every} other
+$T$-neighbor $u$.
+\end{enumerate}
+These two conditions can be checked even when some projected
+triples are collinear. In the saturated setting take $Z$ to
+be the sources. A parent of a source cannot be a source, and
+Lemma~\ref{angles} gives both conditions.
+
+\begin{lemma}\label{completion}
+Under these more general conditions, suppose the coloring
+satisfies conditions (1)--(3) of Theorem~\ref{main}, with $Z$ in place of the
+sources. One can change colors only in $Z$ and add edges of
+$L$ to $S$ to obtain a graph $H$ with the following properties.
+\begin{enumerate}
+\item Both colors are still connected in $T$ and $M_H$ is a forest.
+\item The bounded faces of $H$ are strictly convex polygons
+with no other sites in them or on their sides.
+\item The number of monochromatic triangles has not increased.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Suppose $v\in Z$ has differently colored $S$-neighbors and
+no mixed incident edge of $L$. Switch $v$ to the other color.
+Exactly one neighbor had that color. All neighbors of
+the old color form one consecutive list on the link of $v$,
+hence stay connected. The new color attaches at the one
+neighbor. In $M_S$ a leaf moves from one color to the other.
+All incident edges of $L$ become mixed, and no mixed edge of
+$L$ is lost.
+
+Figure~\ref{switchfig} shows how the dual path changes locally.
+Repeat while possible. The two $S$-neighbors at any site of
+$Z$ have fixed colors, and a switched site cannot switch again.
+At a switch exactly $\deg_T(v)-2$ monochromatic triangles
+disappear, since consecutive pairs of old same-color neighbors
+were precisely their opposite edges. None are created.
+
+Add one mixed edge of $L$ at each site in $Z$ having such an
+edge, using a common choice just once. Let $W$ be the remaining
+sites of $Z$. At each $v\in W$ the two $S$-neighbors have equal
+colors by termination. If both had the color of $v$, then
+initially $v$ would have had a mixed edge of $L$ by hypothesis,
+and it would have kept one. Thus both have the other color.
+In particular every site in $W$ is isolated in $M_S$.
+
+In the connected $T$-subgraph of each color take distances to
+the sites of that color outside $W$. The rim supplies at least
+one such site. From each $v\in W$ add an edge decreasing
+distance by one. These edges belong to $L$. Adding them in
+order of increasing distance attaches one isolated site at
+a time to the monochromatic forest. This proves (1) and (3).
+
+Every interior site now lies strictly inside the convex hull
+of its neighbors in $H$. The graph is connected, since a
+component disjoint from the rim would have an extreme site
+contradicting this property. It remains connected after deletion
+of any site $w$. Otherwise some component misses the surviving
+rim, and the convex hull of its sites together with $w$ has
+an extreme site different from $w$, again impossible. Thus
+facial boundaries are simple cycles. The angle of a bounded
+face is less than $\pi$ at an interior site by the strict
+hull property, and at a rim site by the rim angle. Every
+site is in $H$, and its straight edges belong to the original
+triangulation. This proves (2).
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=10.7mm,y=9.4mm,line join=round,line cap=round,
+ vertex/.style={minimum size=11pt,inner sep=0pt,font=\footnotesize}]
+\foreach \k in {0,1}{
+ \begin{scope}[xshift=\k*5.8cm]
+ \coordinate (v) at (0,0);
+ \coordinate (a) at (2,1.8);
+ \coordinate (b) at (2,-1.8);
+ \coordinate (u) at (-2,1);
+ \coordinate (w) at (-2,-1);
+ \ifnum\k=0
+   \fill[black!13] (v)--(a)--(u)--(w)--cycle;
+ \fi
+ \draw[black!70] (a)--(b)--(w)--(u)--cycle;
+ \foreach \q in {a,b}{
+   \draw[retained] (v)--(\q);
+   \draw[retained,->] (v)--($(v)!.72!(\q)$);
+ }
+ \draw[free] (v)--(w);
+ \ifnum\k=0
+   \draw[free] (v)--(u);
+   \draw[crossing] ($(a)!.5!(b)$)--($(v)!.5!(b)$)--($(b)!.5!(w)$);
+   \node[redsite,vertex] at (v) {$v$};
+   \node[tag] at (0,-2.28) {Before the switch};
+ \else
+   \draw[added] (v)--(u);
+   \draw[crossing] ($(a)!.5!(b)$)--($(v)!.5!(a)$)--($(v)!.5!(u)$)
+       --($(v)!.5!(w)$)--($(b)!.5!(w)$);
+   \node[bluesite,vertex] at (v) {$v$};
+   \node[tag] at (0,-2.28) {After adding $vu$};
+ \fi
+ \foreach \q in {a,u,w}
+   \node[redsite,vertex] at (\q) {$\q$};
+ \node[bluesite,vertex] at (b) {$b$};
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{A switch at a source. Circles are red and squares are
+blue. Arrows point to the parents. The path across mixed sides
+enters at $ab$ and leaves at $bw$ in both drawings. Switching
+$v$ brings both shaded triangles onto the path. Keeping the
+formerly dashed spoke $vu$ now puts $v$ strictly inside the
+triangle of its three retained neighbors.}
+\label{switchfig}
+\end{figure}
+
+\goodbreak
+\begin{corollary}\label{choices}
+Let $A$ consist of the sites in $Z$ with differently colored
+$S$-neighbors and no mixed incident edge of $L$ initially.
+The possible sets of sites switched up to termination are
+exactly the maximal independent sets of $T[A]$. For a set $I$
+so obtained the final number of monochromatic triangles is
+\[
+                 m-\sum_{v\in I}(\deg_T(v)-2).
+\]
+\end{corollary}
+\begin{proof}
+No new site becomes switchable. Each switch makes precisely
+itself and its still switchable neighbors unavailable. All
+edges between sites in $Z$ belong to $L$. The count follows
+from the switch calculation above. This argument uses no
+assumption that every site of $Z$ has an opposite-colored neighbor.
+\end{proof}
+
+\subsection{From the subdivision to the cells}
+
+\begin{lemma}[Convex regions, cf.~\cite{radial}]\label{glue}
+Let $H$ be a spanning subgraph of $T$ containing the rim
+whose bounded faces in the disk are strictly convex polygons,
+with every site used as a corner. If both colors are connected
+in $T$ and $M_H$ is a forest, a marked traversal can be built
+with all the interfaces $pab$, $ab\in E(H)$, retained. One
+exchange per monochromatic triangle suffices.
+\end{lemma}
+\begin{proof}
+The dual edges across mixed edges of $T$ give disjoint cycles.
+In each mixed triangle join the two crossed sides by an arc.
+The two corners on the same side of this arc are joined by
+their common edge. In a monochromatic triangle all corners
+are connected within the triangle. Gluing these descriptions
+shows that the regions cut out by the cycles correspond
+precisely to the connected components of the two colors.
+Hence there is one simple cycle. It passes through $F$
+across $xy$ and $yz$. Every polygon of $H$ has both colors,
+for otherwise its boundary would be a monochromatic cycle.
+Consequently the dual cycle visits at least one triangle in
+each polygon.
+
+Cut out $F$, keeping the two end contacts. Use the initial
+cells over the visited triangles in this order. In each
+polygon the triangles are joined across the diagonals in a
+tree. Indeed the graph is connected, and a triangulation of
+a $k$-gon has $k-2$ triangles and $k-3$ diagonals. Mark the
+visited nodes as covered. Repeatedly add an omitted cell
+adjacent in this tree to a covered node and mark its node
+as covered too. The tree is fixed throughout the construction.
+We justify this operation even after earlier changes in
+the same polygon.
+
+The part of $P$ in the cone of directions of the polygon
+is convex, as an intersection of two convex sets. It is
+initially tiled by the cones on the triangles of that polygon.
+Every diagonal $ab$ of its triangulation cuts
+this part in the full triangular section $pab$. Indeed
+the line cuts the polygon precisely along the diagonal,
+and the far points on its rays are on $ab$. The radial
+sides $pa,pb$ are exposed edges of this part, since the
+polygon has strict corners. Its lateral triangles over
+polygon sides are the contacts between parts.
+
+Consider the section $pab$ for the next addition. The
+unique cell on its covered side with this face is its
+current \emph{owner}. Let $x'$ be the fourth vertex of
+the owner and $y'$ that of the incoming cell. Their segment crosses the section by convexity.
+All sites and $p$ are extreme, and exposure precludes hitting
+either radial side. Figure~\ref{sectionfig} shows the two
+possible positions of the crossing.
+
+At an interior crossing the two
+cells form a triangular bipyramid. Replace them by
+\[
+              px'y'a,\qquad px'y'b,\qquad x'y'ab .
+\]
+Both subdivisions have the same boundary. To see that
+the new cells fill the same region face to face, cone the
+six boundary triangles to the crossing point. In the old
+subdivision this splits the section into three triangles.
+In the new one it splits the edge $x'y'$ into two segments.
+All the cones have positive volume, as do the new cells. All three new cells are pairwise adjacent.
+The two contacts of the owner, counting any end
+mark, are among $px'a,px'b,x'ab$. The face $pab$ leads
+to an omission and is unused. The three possible contacts
+transfer respectively to the three distinct cells displayed
+above. Put the cell receiving the entry first, the one
+receiving the exit last and the remaining cell between them.
+
+If the crossing is on the open edge $ab$, take a supporting
+plane of $P$ there on the far boundary. It contains $a,b,x',y'$
+because the crossing lies inside both segments. The four points form
+a convex quadrilateral, with $ab$ and $x'y'$ its diagonals.
+Switch the base diagonal of the pyramid from $p$. The face
+$x'ab$ was on the far boundary, so the two contacts were
+$px'a,px'b$ and transfer to the two new cells. No other
+cell in the part meets the open old diagonal, since the
+pyramid fills an inward neighborhood of it. The open
+diagonal projects strictly inside the polygon.
+
+Both operations preserve the outer contacts and every section
+needed for a later insertion. Indeed the lateral triangles of the
+two cells other than $pab$ are unchanged boundary triangles of
+their union. Thus the next unvisited cone is still present and
+the section to be used still has a unique covered owner. This
+owner need not be the original cell. The modified mesh
+remains face to face. Its subdivision on interfaces with unchanged cells is
+unchanged, and the intersection of a new simplex with an
+unchanged cell is convex and a union of faces of that
+simplex, hence a single face if nonempty. This proves the
+assertion.
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[line join=round,line cap=round]
+\foreach \k in {0,1}{
+ \begin{scope}[xshift=\k*5.75cm]
+  \coordinate (p) at (0,2.55);
+  \coordinate (a) at (-1.98,0);
+  \coordinate (b) at (1.98,0);
+  \ifnum\k=0
+   \coordinate (r) at (0,.95);
+   \fill[black!15] (a)--(b)--(r)--cycle;
+   \draw[accent,line width=.85pt] (a)--(r)--(b);
+   \node[tag] at (0,.36) {$C$};
+   \node[tag] at (0,-.47) {Interior crossing};
+  \else
+   \coordinate (r) at (0,0);
+   \node[tag] at (0,-.47) {Crossing on $ab$};
+  \fi
+  \draw[retained] (p)--(a)--(b)--cycle;
+  \draw[accent,line width=.85pt] (p)--(r);
+  \fill (r) circle (1.9pt);
+  \node[tag,above] at (p) {$p$};
+  \node[tag,left] at (a) {$a$};
+  \node[tag,right] at (b) {$b$};
+  \node[tag] at (-.59,1.09) {$A$};
+  \node[tag] at (.59,1.09) {$B$};
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{How the new cells intersect the old section $pab$.
+The dot marks where $x'y'$ crosses the section. Only
+$p,a,b,x',y'$ are used as vertices. Regions $A,B$ belong to
+$px'y'a,px'y'b$. The shaded region belongs to $C=x'y'ab$,
+which has positive volume only in the left drawing.}
+\label{sectionfig}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Apply Lemma~\ref{completion} with the sources as $Z$ and
+then Lemma~\ref{glue}. The bound on the number of exchanges
+follows from Corollary~\ref{choices}. The same proof gives
+the result under the more general hypotheses preceding
+Lemma~\ref{completion}.
+\end{proof}
+
+\goodbreak
+\begin{corollary}[A test without saturation]\label{fixedstars}
+In any projection retain the rim, all nonfree edges and every
+edge at each interior site that fails the degree or two-parent
+condition for saturation. Write $S'$ for this graph and $Z$
+for its degree-two interior sites. Theorem~\ref{main} holds
+with $S'$ in place of $S$ and $Z$ in place of the sources.
+\end{corollary}
+\begin{proof}
+Whenever the entire fan is retained, its site lies strictly
+inside the hull of its neighbors. At every other interior site
+both parents are retained. Any third
+retained neighbor then gives strict containment by
+Lemma~\ref{angles}. At a site of $Z$ the retained neighbors
+are precisely the two parents. A rim parent is outside $Z$.
+An interior parent has either its full fan or the incoming
+arrow in addition to its two outgoing arrows, so it also
+lies outside $Z$. The hypotheses preceding
+Lemma~\ref{completion} follow.
+\end{proof}
+
+\begin{corollary}[Insertion across a section]\label{splice}
+Suppose a plane cuts a convex three-polytope into two parts
+along a triangle $F$ whose sides are true edges. The first
+part has a traversal with owner $pF$ on the section.
+Mark the lateral faces of $pF$ used by the traversal,
+completing the pair arbitrarily if one or both ends are free.
+If the other part projected from $p$ satisfies the hypotheses
+of Theorem~\ref{main}, the whole polytope has a traversal
+retaining the order outside $pF$.
+\end{corollary}
+\begin{proof}
+Every segment from $p$ to an off-section vertex of the
+other part crosses the relative interior of $F$. Hitting
+a side is excluded by its exposure, and hitting a corner
+by extremality. Hence the union of the other part with
+$pF$ is convex and $p$ is strictly inside every far facet
+half-space. Indeed a crossing in the relative interior
+of $F$ is strictly inside any such half-space, so use a
+segment to an off-section vertex of that facet. The three
+lateral faces of $pF$ are retained by the marked
+replacement, which can therefore be inserted as one interval.
+Any cell outside $pF$ in the first part can meet the second
+part only on $F$, already a face of the old cell. Hence the
+unchanged interfaces also preserve the mesh condition.
+\end{proof}
+
+\section{An exact completion test}\label{exact}
+
+We can allow a source surrounded entirely by its own color
+if we decide which edges to add by looking at a whole face.
+It costs only a bounded amount of information per triangle.
+
+Use any projection and the retained graph $S'$ of
+Corollary~\ref{fixedstars}, so $S'=S$ under saturation. We
+may prescribe additional faces $pab$ to retain, provided
+$ab\in E(T)$. Let $G$ consist of $S'$ together with these
+additional edges $ab$. Let $Z$ be the interior sites of
+degree two in $G$. All other interior sites are already
+strictly inside the hull of their $G$-neighbors. At a site
+in $Z$ the two retained edges lead to its parents.
+
+Write $U$ for the interior sites that fail either local
+condition for saturation. All their incident edges belong
+to $G$. Fix a coloring with the required rim pattern and both
+classes connected in $T$. A \emph{completion} adds edges
+of $T$ to $G$ so that every bounded face is a strictly convex
+polygon containing a mixed triangle. Every site must be used.
+As in Section~\ref{complete}, we allow switches at $v\in Z$
+if its parents have different colors and no incident edge
+outside $G$ is mixed. We may stop switching at any time.
+
+\begin{theorem}\label{optimal}
+Given the triangle and edge incidences, $G$ and the coloring,
+one can decide in $O(n)$ time and space whether there is a
+completion, with switches allowed or with colors fixed.
+In the affirmative case one can minimize first the number of
+remaining omissions and then, subject to that, the number of
+edges added. A successful completion gives a marked insertion
+preserving all the prescribed faces with one exchange per
+remaining omission.
+\end{theorem}
+
+The test is exact for the indicated choice of switches and
+mergers of triangles. Failure does not exclude other colorings,
+other meshes or other traversals. To see why the calculation
+is local, we first examine the faces of $G$.
+
+\begin{lemma}\label{face-tree}
+The graph $G$ is $2$-connected. In each bounded face of $G$
+the triangles form a tree under adjacency across the missing
+edges. At $v\in Z$ all incident edges outside $G$ lie in one
+such face, the face with a reflex angle at $v$.
+\end{lemma}
+\begin{proof}
+Fix any site $w$. Suppose a component $C$ of $G-w$ misses
+the surviving rim. We will remove sites of $C$, keeping $w$
+throughout. At every stage each remaining site of
+$C\setminus U$ will still have both parents among the
+remaining sites of $C$ and $w$.
+This is true initially, since the parent edges belong to $G$.
+
+Choose an extreme point of the remaining sites together
+with $w$, distinct from $w$. If this point lies outside $U$,
+its only remaining $G$-neighbors are its parents.
+Otherwise Lemma~\ref{angles} would put it inside a triangle
+of remaining sites. Remove it. Both of its remaining edges
+in $G$ point outwards to its parents. In particular no remaining
+site of $C\setminus U$ loses a parent, since an edge can
+point in only one direction.
+
+It remains to see why $u\in U$ cannot be the extreme
+point chosen at any step. Originally $u$ was strictly inside
+the hull of its $T$-neighbors, all in $C\cup\{w\}$. If one
+of those neighbors $v$ was removed earlier, then $u$ was a
+parent of $v$, since $uv\in E(G)$ and $u$ was still present.
+The other parent $a$ is a tip of one triangle on $uv$, since
+the two outgoing spokes at $v$ are consecutive. Write $b$
+for the tip on the other side. By Lemma~\ref{angles}, $v$
+lies strictly inside $uab$. Both $a,b$ are original neighbors
+of $u$. Thus no removed neighbor is extreme in the original
+hull of $u$ and its neighbors. The hull has not changed,
+so $u$ is still strictly inside.
+
+The last site of $C$ would now have to be outside $U$ and
+have two distinct parents among $\{w\}$, which is impossible. Hence $G-w$ is connected
+for every $w$, as the surviving rim is connected. Every
+bounded face is therefore a simple polygon with all its sites
+on the boundary. Its triangles form a tree as in
+Lemma~\ref{glue}. At $v\in Z$ the parents are consecutive
+in $T$, leaving all other spokes in the reflex sector.
+\end{proof}
+
+\goodbreak
+\begin{proof}[Proof of Theorem~\ref{optimal}]
+\emph{Local requirements.}
+Adding a diagonal cuts a link of the corresponding tree.
+The resulting polygons are strictly convex exactly when at
+least one added diagonal is incident to every site of $Z$.
+Necessity follows from the reflex angle. For sufficiency,
+the full fans at sites of $U$ and Lemma~\ref{angles}
+elsewhere give
+strict containment in the hull of the retained neighbors at
+every interior site. The angle argument of
+Lemma~\ref{completion} applies.
+
+Say that an added diagonal \emph{covers} each of its endpoints.
+A mixed triangle gives its tree component a \emph{visit}.
+Each component must receive a visit. Equivalently, $M_H$
+must be a forest, where $H$ is the
+augmented graph. Indeed a face without a mixed triangle
+has a monochromatic boundary. Conversely, inside a simple
+monochromatic cycle of $H$ there can be no site of the other
+color. Such a site would need a path in $T$ of its color to
+the rim, which the cycle prevents. Every triangle on the
+inside is therefore monochromatic.
+
+Let $A\subseteq Z$ be the initially switchable sites.
+By Corollary~\ref{choices}, the possible switch sets, allowing
+early stopping, are precisely the independent subsets of
+$T[A]$. The switch argument needs only the colors of the
+neighbors. In particular it preserves connectivity in $T$
+and affects the mixed status of triangles only in the reflex
+face of the switched site. The triangle on the other side
+stays mixed because the parents have different colors. Two
+sites of $Z$ can be adjacent only across an edge outside $G$,
+so a conflict between switches is local to one face. Thus the
+trees can be processed independently.
+
+\emph{The table.}
+Root a face at any boundary side. For a triangle $abc$ with
+parent side $ab$, consider the part of the triangulation
+on its side of $ab$, including all its descendants. Defer
+the decision whether to add $ab$. The component containing
+$abc$ is still open. All others must already contain a mixed
+triangle. Enforce coverage at each site in $Z$ in this part of
+its reflex face, except at $a,b$.
+
+At $ab$ record five bits of information.
+\begin{enumerate}
+\item For each of $a,b$, was it switched in this face?
+\item For each of $a,b$, is it incident to an added diagonal
+in the part?
+\item Does the open component contain a mixed triangle?
+\end{enumerate}
+For each feasible record keep the least pair of costs in
+lexicographic order, counting monochromatic triangles and
+added diagonals in the part.
+
+\emph{Combining the records.}
+Choose at most one switch among the corners of $abc$, only
+from $A$ and only in its reflex face. Require agreement with
+the switch bits of the children across $ac$ and $bc$ whenever
+they exist. Determine whether $abc$ is mixed. For each child
+there are two choices.
+\begin{enumerate}
+\item Add the common diagonal. The child's open component
+closes, so it must already have a mixed triangle. Mark both
+ends of the diagonal as covered.
+\item Leave the diagonal out. Merge the two open components,
+recording a visit if either component had one.
+\end{enumerate}
+Combine the coverage bits from the children and the added
+diagonals. Require coverage at $c$ if $c\in Z$ and this is
+its reflex face. Sum the child costs, counting also $abc$ if
+monochromatic and each newly added diagonal once. The rule
+includes a leaf, with no child decisions. At the root, whose
+parent side is already in $G$, enforce both remaining coverage
+requirements and require a visit in the last open component.
+
+For a nonroot triangle the only sites shared with the
+unprocessed part of the face are the two endpoints of the
+parent side. The triangles at either
+endpoint occur consecutively around it. Agreement across their
+common sides therefore makes each switch decision consistent.
+The three corners of any triangle are pairwise adjacent, so
+the local switch rule enforces precisely independence. The
+only component that can still acquire a visit from outside
+is the open one. These facts prove by induction that the
+table loses no feasible choice and accepts only valid ones.
+
+There are at most $32$ records per side and at most two
+children, hence a bounded number of combinations per triangle.
+Counting arithmetic on $O(\log n)$-bit integers as one
+operation, the total time and storage are linear. Keeping one
+minimizing choice with each record recovers a witness by
+tracing back from the roots. The sums of the costs over faces
+give the global optimum. Lemma~\ref{glue} then applies.
+\end{proof}
+
+\section{Prescribing triangles in the dual}\label{dual}
+
+We now return to saturated projections and the original
+graph $S$ for the rest of this section and the next. Instead
+of supplying a coloring, we can prescribe just a set of
+triangles for a simple dual cycle to visit. At each interior site $v$
+write $\Delta_v=vab$ for the triangle between the two
+outgoing spokes, and call $ab$ its \emph{base}. Two distinct
+sites cannot claim the same triangle,
+since their common spoke would have two directions. Put
+\[
+                 X=\{F\}\cup\{\Delta_v:v\notin F\}.
+\]
+Here $v\notin F$ means that $v$ is not a rim site.
+Call the nodes of $X$ selected. We first record the
+sparsity of $S$, which will also be used in Section~\ref{stress}.
+
+\begin{lemma}\label{sparse}
+On any $r\ge2$ sites the graph $S$ induces at most $2r-3$
+edges. In particular $S$ is a Laman graph~\cite{laman}.
+\end{lemma}
+\begin{proof}
+Use the hull argument of~\cite{cuts}. Delete any site of
+degree at most two from the induced graph. Reinsertion preserves
+the bound, starting at two sites. At minimum degree three the
+sites cannot be collinear, since no edge can pass through a
+third site. A hull corner then has at most one outgoing edge in
+the induced graph. Otherwise the two parents and a third neighbor
+would contain it in their triangle. If there are no rim
+sites, three hull corners give the three necessary deficits
+from $2r$. One rim site contributes a deficit of two and
+there are at least two further hull corners. With two
+rim sites the bound is $2(r-2)+1$ including their edge,
+and with three it is $2(r-3)+3$. Equality on the full
+set follows from saturation.
+\end{proof}
+
+\begin{proposition}\label{twoforests}
+Both $X$ and its complement induce forests in the triangle
+dual $T^*$. Each has $n-2$ nodes.
+\end{proposition}
+\begin{proof}
+Every shared side of two selected triangles is the base
+$ab$ of at least one of them, since an interior spoke
+has a unique owner and no rim edge is outgoing.
+Put an arrow out of $\Delta_v$ across its base if the
+neighbor belongs to $X$. Each node has at most one
+outgoing arrow, with none at $F$. Each edge of the
+induced graph receives at least one direction.
+An undirected cycle of length at least three would thus
+have exactly one outgoing arrow per node on the cycle
+and be directed.
+
+On such a directed cycle write the successive triangles as
+\[
+                  \Delta_{v_i}=v_i v_{i+1} w_i
+\]
+with indices taken cyclically. In fact the base of
+$\Delta_{v_i}$ is a spoke of $\Delta_{v_{i+1}}$, since
+the latter's base is used to continue the cycle.
+Thus $w_i$ is either $v_{i+2}$ or $w_{i+1}$.
+If any $w_i$ is outside the cycle sites $v_j$, all $w_i$
+are the same outside point. Now $v_{i-1}$ is a nonparent
+neighbor of $v_i$ since the edge points from $v_{i-1}$
+to $v_i$. By Lemma~\ref{angles},
+\[
+          v_i\in\operatorname{int}\conv\{v_{i-1},v_{i+1},w_i\}.
+\]
+No $v_i$ can be extreme in the hull of the cycle sites
+and at most one additional point. This is impossible.
+
+Every edge of $S$ touches a triangle in $X$. Thus every link
+of the complementary induced graph crosses a free edge.
+These links lie in the disjoint trees of Lemma~\ref{face-tree}.
+Finally $|X|=1+n-3$ and $T$ has $2n-4$ triangles.
+\end{proof}
+
+We need a few additional requests in the possible presence
+of directed cycles. A \emph{directed face} here means a
+bounded face of $S$ with a simple boundary that is directed
+cyclically by the nonrim arrows. Choose any one triangle of
+$T$ in each such face. Denote by $X^+$ the union of $X$
+and the chosen triangles. We make no forest assertion for
+$X^+$.
+
+\begin{theorem}\label{prescribe}
+Suppose a simple cycle in $T^*$ takes the prescribed turn at
+$F$ and visits every node in $X^+$. Then the marked insertion
+succeeds. If the nonrim arrows have no directed cycle, the
+$n-2$ nodes of $X$ alone suffice.
+\end{theorem}
+\begin{proof}
+The cycle gives a coloring on its two sides, with the desired
+rim pattern and both classes connected in $T$, by the arc
+description in Lemma~\ref{glue}. Every $\Delta_v$ is mixed.
+Thus $v$ has an opposite-colored neighbor and at most one
+outgoing monochromatic edge. Direct the single monochromatic
+rim edge either way. The monochromatic graph of $S$ now has
+outdegree at most one everywhere. An undirected cycle must
+be directed and cannot use a rim site.
+
+Suppose such a cycle exists. On the side of its plane
+polygon away from the rim there is no opposite-colored
+site, since that color is connected to the rim in $T$.
+There is no interior site of the same color either. Its
+entire star would have that color, contrary to the mixed
+triangle at the site. Finally there is no $S$-chord
+on this side, since each boundary site has spent its only
+outgoing monochromatic edge. The polygon therefore bounds
+a directed face of $S$ with all its triangles monochromatic.
+Its chosen triangle could not have been visited, a
+contradiction. Apply Theorem~\ref{main}.
+\end{proof}
+
+\begin{corollary}\label{contract}
+Suppose $T$ can be reduced to an even-degree triangulation
+by edge contractions through simple sphere triangulations
+on at least four sites, never deleting a triangle of $X^+$.
+Here a contraction deletes the two incident triangles and
+identifies the two pairs of sides they leave. Then the
+marked insertion succeeds for every turn at $F$.
+\end{corollary}
+\begin{proof}
+The last triangulation is a simple maximal planar graph
+on at least four sites. Its dual is therefore simple, cubic
+and $3$-connected. The length of each facial boundary of
+the dual is even by the degree hypothesis. Summing the
+facial boundaries inside any simple cycle modulo two shows
+that the cycle is even. Thus the dual is bipartite. The Hamiltonian cycle theorem with
+one-edge avoidance~\cite[Corollary~7.1]{barnette} gives a spanning cycle
+omitting the undesired edge at the surviving $F$.
+In the dual, each contraction deleted the link between
+two nodes and suppressed those two nodes of degree two.
+Undo it by subdividing the two replacement links and
+ignoring the restored link. A simple cycle remains simple
+and keeps the incidences at every surviving node. The
+lifted cycle meets $X^+$, so Theorem~\ref{prescribe} applies.
+\end{proof}
+
+\subsection*{What sparsity alone supplies}
+There is always a coloring with properties (2) and (3) of
+Theorem~\ref{main}, even with a connected spanning graph of
+mixed edges in $S$. Duplicate $xy$. By Lemma~\ref{sparse}
+every induced subgraph on $r\ge2$ sites now has at most
+$2r-2$ edges. The arboricity theorem~\cite{nw} partitions
+the multigraph into two forests, necessarily spanning
+trees by the count. Each uses one copy of $xy$, and
+$xz,yz$ must be in different trees. Properly two-color
+the tree containing $yz$, with $y$ blue. The rim pattern
+is correct, all monochromatic edges of $S$ belong to
+the other tree and every site has an opposite-colored
+neighbor. One of the two color classes can nevertheless be
+disconnected in $T$, as the example in
+Section~\ref{prism} will show.
+
+\section{Equilibrium stresses in the projection}\label{stress}
+
+We now give a criterion for which completions can also be
+obtained by convex lifting. This is an additional property.
+The insertion proof needs only convexity of the individual
+polygons. The question is geometric. Even a Laman graph, generically
+rigid by~\cite{laman}, may admit infinitesimal motions in a
+particular drawing. Here we keep the actual projected sites
+of Lemma~\ref{sparse}.
+
+Write $r_v\in\R^2$ for the planar position of a site $v$,
+allowing a common rescaling of the coordinates.
+A \emph{stress} assigns real numbers $\omega_{vu}=\omega_{uv}$
+to the nonrim edges of $T$ and satisfies
+\begin{equation}\label{equil}
+            \sum_{u\sim v}\omega_{vu}(r_u-r_v)=0
+                      \qquad(v\notin F).
+\end{equation}
+No equilibrium is required on the rim. Let $\mathcal K$ be
+the cone of stresses with all entries nonnegative. A
+\emph{regular} subdivision here is the subdivision into
+maximal regions of affinity of a convex piecewise affine
+function on the disk. A regular triangulation has a strict
+crease at every interior edge.
+
+\begin{lemma}\label{lifting}
+The nonnegative stresses correspond to convex liftings
+affine on the triangles of $\D$, modulo addition of an
+affine function. A strict crease corresponds to a positive
+entry. In particular there is a stress $\omega^0$ positive
+on every nonrim edge of $S$. Its zero entries are the
+diagonals used to triangulate the far facets.
+\end{lemma}
+\begin{proof}
+This is the plane Maxwell--Cremona correspondence
+(see~\cite[Theorem~4.8]{jr}). Let $J$ be counterclockwise
+rotation through $\pi/2$. At an edge traversed from $v$
+to $u$, require the affine function on the left triangle
+minus that on the right to be
+\[
+            \omega_{vu}\,J(r_u-r_v)\cdot(r-r_v)
+\]
+at a variable planar point $r$. The differences sum to
+zero around every interior site by~\eqref{equil}. These
+circuits bound the bounded faces in the plane dual with
+the outside node removed and generate its cycle space.
+Thus the differences integrate to affine functions agreeing
+along edges, unique up to the choice on a first triangle.
+Nonnegative jumps give convexity along generic lines,
+hence convexity everywhere by continuity. Conversely,
+a continuous piecewise affine convex function gives exactly
+such jumps and the sum around a site gives~\eqref{equil}.
+
+Choose coordinates with $p=0$ and projection plane at
+height $\tau>0$. Divide the horizontal coordinates on that
+plane by $\tau$ to obtain the normalized directions $r_v$.
+The original vertices of $Q$ are $(r_v,1)/h_v$ with
+$h_v>0$ and $\tau<1/h_v$. Each far supporting inequality
+can be written $a\cdot X\le1$ since it is strict at $p$.
+Hence $a\cdot(r_v,1)\le h_v$, with equality on that facet.
+The interpolation of the $h_v$ is the maximum of these
+affine functions. Its strict creases are the true edges
+between far facets. Each added facet diagonal is free,
+because central projection takes its facet to a strictly
+convex polygon. It preserves segments and extreme points
+on that facet, whose plane misses $p$.
+\end{proof}
+
+An edge flat in this particular lifting need not be flat in
+every convex lifting. Jaume and Rote~\cite[Proposition~4.12]{jr}
+relate forced zeros to the finest regular coarsening. Here we
+can read them from the arrows and this one lifting.
+
+Let $D$ be the directed graph of nonrim edges of $S$,
+directed as before from the reflex endpoint. A \emph{source
+component} is a strongly connected component off the rim
+with no entering arrow. The one-site source components
+are the sources in Theorem~\ref{main}. For the next result
+use the stress $\omega^0$ of Lemma~\ref{lifting}.
+Let $\mathcal B$ be the source components for which every
+incident free edge has weight zero in $\omega^0$, and put
+\[
+    b=|\mathcal B|,\qquad
+    L_0=\{e\in L:e\text{ has an endpoint in some }C\in\mathcal B\}.
+\]
+Edges with both endpoints in a component count as incident.
+The set $\mathcal B$ is empty when all far facets are
+triangular, as will follow from the incidence count below.
+
+\begin{theorem}\label{stresscone}
+The cone $\mathcal K$ is linearly isomorphic to the nonnegative
+orthant with coordinates
+\begin{enumerate}
+\item one weight $\omega_e$ for each $e\in L\setminus L_0$,
+\item one multiplier $\lambda_C$ for each $C\in\mathcal B$.
+\end{enumerate}
+All entries on $L_0$ vanish. On the arrows internal to $C$
+the stress equals $\lambda_C\omega^0$. In particular
+\[
+                  \dim\mathcal K=n-3-|L_0|+b.
+\]
+With the rim fixed, the space of infinitesimal motions
+of $S$ has dimension $b$. These motions are assignments
+of velocities preserving each squared edge length to first
+order. Thus the projected framework
+is infinitesimally rigid exactly when $\D$ is a regular
+triangulation.
+\end{theorem}
+
+\begin{proof}
+For parents $a,b'$ at $v$ and each nonparent neighbor $u$,
+Lemma~\ref{angles} gives strictly positive coefficients
+$\alpha_{vu},\beta_{vu}$ such that
+\[
+   r_u-r_v=-\alpha_{vu}(r_a-r_v)-\beta_{vu}(r_{b'}-r_v).
+\]
+In these two independent directions~\eqref{equil} becomes
+\begin{equation}\label{recursive}
+ \omega_{va}=\sum_{u\ne a,b'}\alpha_{vu}\omega_{vu},\qquad
+ \omega_{vb'}=\sum_{u\ne a,b'}\beta_{vu}\omega_{vu},
+\end{equation}
+where the sums are over neighbors. The inputs at $v$ are
+precisely incoming arrows and incident free edges. In particular,
+a singleton source must have an incident free edge of
+positive weight in $\omega^0$. Thus each member of
+$\mathcal B$ contains a directed cycle.
+
+Divide each arrow entry by its strictly positive reference
+value $\omega^0_e$. With $q$ the vector of these ratios and
+$z$ the free weights, the equations take the form
+\begin{equation}\label{matrix}
+                      q=Aq+Bz,\qquad A,B\ge0 .
+\end{equation}
+A row indexed by $v\to a$ uses all the incoming arrows to $v$
+and all the free edges at $v$, with strictly positive coefficients
+there and zero elsewhere. Testing on $\omega^0$ gives
+$A\mathbf 1+Bz^0=\mathbf 1$. In particular $A$ has row sums
+at most one, with strict deficit exactly at tails incident
+to some positive reference free weight.
+
+Fix $C\in\mathcal B$. On its internal arrows the rows of $A$
+have sum one and use only internal arrows. They form an
+irreducible system, since one can follow directed paths inside
+$C$ from the head of any internal arrow to the tail of any
+other. In~\eqref{matrix} take a row whose $q$ is smallest
+on these arrows. Its right side is a weighted average of
+predecessor values plus nonnegative free contributions.
+Equality forces every predecessor to attain the same minimum
+and all these contributions to vanish. Propagation gives one
+constant $\lambda_C$ throughout and zero weight on all free
+edges incident to $C$. Here every site of $C$ is the tail of
+an internal arrow.
+
+Remove the internal rows and columns just considered for
+all $C\in\mathcal B$, writing $A'$ for the remaining principal
+submatrix. Every remaining row reaches a row of sum less
+than one by stepping to predecessors with positive coefficients
+in $A'$. Indeed, trace the tail backwards to a source
+component in the acyclic graph of strongly connected
+components. If that component is outside $\mathcal B$,
+continue within it to a site incident to a positive reference
+free weight. If it is in $\mathcal B$, the first arrow
+leaving it has a row that lost a positive entry when the
+internal columns were removed.
+
+It follows that $I-A'$ is invertible with nonnegative inverse.
+For completeness, the row sums of $(A')^k$ are nonincreasing
+with $k$, and the strict deficit reaches every row after
+finitely many steps. Some power has maximum row sum less
+than one, so $\sum_{k\ge0}(A')^k$ converges to that inverse.
+The case of an empty matrix is immediate. Thus arbitrary
+nonnegative coordinates in (1) and (2), with zero on $L_0$,
+have a unique extension to the remaining arrows, and it is
+nonnegative. This proves the cone statement.
+
+For signed stresses on $S$ set $z=0$. The minimum argument
+still gives one real constant on each removed component,
+and the inverse gives the remaining entries. The space of
+these stresses therefore has dimension $b$. The matrix
+mapping velocities at nonrim sites to first variations of
+half squared edge lengths on the nonrim edges of $S$ is
+square of order $2(n-3)$. Its transpose has kernel precisely
+these stresses by~\eqref{equil}. Hence its own nullity
+is $b$.
+
+Finally every source component on $k$ sites has at least
+one incident free edge. For $k=1$ this was proved above.
+For $k\ge2$ let $j$ count its internal arrows. The sum of
+its site degrees in $T$ is at least $4k$ and receives
+$2k+j$ incidences from the arrows, since none enter.
+Consequently there are at least $2k-j\ge3$ free incidences
+by Lemma~\ref{sparse}. If $b>0$, some free weight is thus
+forced zero, precluding regularity. If $b=0$, take every
+free weight positive. Equations~\eqref{recursive} and
+reachability from the source components make every arrow
+positive too. Apply Lemma~\ref{lifting}.
+\end{proof}
+
+\begin{corollary}\label{regular}
+For $U\subseteq L$ there is a convex lifting with strict
+creases precisely on the nonrim edges of $E(S)\cup U$ if and
+only if
+\begin{enumerate}
+\item $U\cap L_0=\varnothing$,
+\item every source component outside $\mathcal B$ is incident
+to some edge of $U$.
+\end{enumerate}
+If the arrows form an acyclic graph, every completion of
+Section~\ref{exact} in this saturated setting is regular.
+\end{corollary}
+\begin{proof}
+The first condition is necessary by Theorem~\ref{stresscone}.
+If (2) fails, a missed component receives no free input and
+no entering arrow. Its internal system has only the zero
+solution by the inverse in the proof of that theorem.
+All its outgoing weights are then zero. Conversely, give
+positive weights to $U$, zero to the other free edges, and
+set all $\lambda_C=1$. Each source component now supplies
+positive weights, which propagate along every arrow
+by~\eqref{recursive}. The last assertion follows because
+in an acyclic graph every source component is a singleton
+and every such site needs a third incident edge in a completion.
+\end{proof}
+
+\goodbreak
+\begin{corollary}\label{mincover}
+Disregard colors. Take the $k$ source components outside
+$\mathcal B$ and join two of them when a free edge outside
+$L_0$ connects them. If the maximum matching has size $\nu$,
+the fewest free edges that must be added to $S$ for a regular
+subdivision is $k-\nu$. For a subdivision into strictly convex
+polygons without the regularity requirement the same rule
+holds using only singleton sources and all free edges.
+\end{corollary}
+\begin{proof}
+For regularity, Corollary~\ref{regular} requires us to cover
+precisely the indicated list of components. Use one free edge per matched pair and one at
+each remaining component, which has an available edge by
+the reference stress. Conversely assign each component to
+one of the added edges covering it. The edges assigned
+twice give a matching. Without regularity every source
+needs at least one extra spoke, and these suffice by
+Lemma~\ref{angles} and the convexity argument in
+Lemma~\ref{completion}. The same counting proof applies.
+\end{proof}
+
+\section{Examples in rational coordinates}\label{examples}
+
+For a planar site $r_i=(u_i,v_i)$ use the spatial point
+\begin{equation}\label{lift}
+             q_i=(u_i,v_i,1)/h_i,\qquad p=(0,0,0).
+\end{equation}
+Normalize a projection at height $\tau$ as in
+Lemma~\ref{lifting}. Throughout this section use
+$\tau=1/(1+\max_i h_i)$, so the plane lies strictly below
+every vertex of $Q$. Use $h_i=1+u_i^2+v_i^2$ except in
+Section~\ref{prism}. A digit denotes either a site or
+the corresponding spatial vertex. Throughout the section
+the rim is $012$ and the marks are $p01,p12$.
+
+\subsection{A run of adjacent omissions}\label{example}
+
+For the first projection use
+\[
+\begin{array}{c|rrrrrrrr}
+ i &0&1&2&3&4&5&6&7\\ \hline
+ u_i &0&80&0&67&29&15&43&28\\
+ v_i &0&0&80&1&38&19&32&14\\
+ \text{color}&R&B&R&B&B&R&B&B
+\end{array}
+\]
+The far facets are
+\[
+          013,\ 025,\ 037,\ 057,\ 126,\ 136,\ 245,\
+          246,\ 367,\ 457,\ 467 .
+\]
+For example, their supporting planes can be checked by
+interpolating the three corresponding $h_i$ and testing
+the resulting affine function strictly below the other
+heights. The affine function $1+80(u+v)$ through the rim
+lies strictly above the remaining heights. Thus $p$
+is stacked on the rim facet of the hull of the $q_i$.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=7.35mm,y=7.5mm,line join=round,line cap=round]
+\foreach \k in {0,1}{
+\begin{scope}[xshift=\k*5.93cm]
+\coordinate (v0) at (0,0);
+\coordinate (v1) at (6.55,0);
+\coordinate (v2) at (0,6.60);
+\coordinate (v3) at (3.39,.56);
+\coordinate (v4) at (1.53,3.51);
+\coordinate (v5) at (1.30,2.16);
+\coordinate (v6) at (2.92,2.86);
+\coordinate (v7) at (2.20,1.14);
+\foreach \a/\b/\c in {0/2/5,1/3/6,3/6/7,4/6/7}
+  \fill[black!14] (v\a)--(v\b)--(v\c)--cycle;
+\draw[retained] (v0)--(v1)--(v2)--cycle;
+\foreach \a/\b in {3/0,3/1,4/2,4/6,5/0,5/7,6/1,6/2,7/0,7/3}{
+ \draw[retained] (v\a)--(v\b);
+ \ifnum\k=0
+   \draw[retained,->] (v\a)--($(v\a)!.63!(v\b)$);
+ \fi
+}
+\ifnum\k=0
+ \foreach \a/\b in {2/5,3/6,4/5,4/7,6/7}
+   \draw[free] (v\a)--(v\b);
+ \node[tag,anchor=north east] at (6.6,6.55) {Parent arrows};
+\else
+ \draw[added] (v4)--(v5);
+ \foreach \a/\b in {2/5,3/6,4/7,6/7}
+   \draw[black!55,densely dotted] (v\a)--(v\b);
+ \draw[crossing] ($(v0)!.5!(v1)$)--($(v0)!.5!(v3)$)--($(v0)!.5!(v7)$)
+ --($(v5)!.5!(v7)$)--($(v4)!.5!(v5)$)--($(v2)!.5!(v4)$)
+ --($(v2)!.5!(v6)$)--($(v1)!.5!(v2)$);
+ \node[tag,anchor=north east] at (6.6,6.55) {Mixed path and edge $45$};
+\fi
+\foreach \i in {0,2,5} \node[redsite,site] at (v\i) {\i};
+\foreach \i in {1,3,4,6,7} \node[bluesite,site] at (v\i) {\i};
+\end{scope}}
+\end{tikzpicture}
+
+\medskip
+\begin{tikzpicture}[x=18.5mm,line cap=round,
+ box/.style={draw,minimum width=25pt,minimum height=14pt,font=\footnotesize}]
+ \foreach \i/\s in {0/025,3/467,4/367,5/136}
+   \node[box,fill=black!14] (t\i) at (\i,0) {$\s$};
+ \foreach \i/\s in {1/245,2/457}
+   \node[box] (t\i) at (\i,0) {$\s$};
+ \foreach \i/\j/\e in {1/0/25,2/3/47,3/4/67,4/5/36}
+   \draw[retained,->] (t\i)--node[above=3pt,tag] {$\e$} (t\j);
+ \draw[free] (t1)--node[above=3pt,tag,text=black] {$45$} (t2);
+ \draw[added] (1.47,-.10)--(1.53,.10);
+\end{tikzpicture}
+\caption{Adjacent omissions. The redrawing preserves all
+orientations of triples. Circles and squares separate the
+colors. Dashed edges on the left are free. The heavy path
+on the right crosses mixed sides from $01$ to $12$. Below
+is the tree of the nonsimplicial face of $S$. Adding $45$
+separates $245$ from $457$. Arrows show how the remaining links
+lead to the four shaded omissions.}
+\label{examplefig}
+\end{figure}
+
+The respective parent pairs at $3,4,5,6,7$ are
+$01,26,07,12,03$. The free sides are $25,36,45,47,67$.
+There are two sources, $4$ and $5$, with a common mixed
+free edge $45$. The monochromatic edges in $S$ are
+$02,05,13,16,37,46$. They form two trees. The ordered mixed
+triangles, cutting out the rim, are
+\[
+               013,\ 037,\ 057,\ 457,\ 245,\ 246,\ 126 .
+\]
+No switch is needed. Adding $45$ gives the convex subdivision
+in Figure~\ref{examplefig}. In the tree shown there, each
+piece left by the cut has a visited triangle, $245$ or $457$. The four omissions are $025,136,367,467$.
+The only free side of $136$ leads to $367$, and both free sides
+of $367$ lead to omissions. Consequently the displayed order
+cannot restore each omission directly across a free side to an
+initially visited triangle. This claim is about that order.
+
+The following exchanges insert all four. Each row replaces one
+cell in the current order by the last three entries, also
+absorbing the incoming cell.
+\[
+\begin{array}{cccl}
+ \toprule
+ \text{side}&\text{owner}&\text{incoming}&\text{in order}\\
+ \midrule
+ 25&p245&p025&p405,\ 4025,\ p402\\
+ 47&p457&p467&p567,\ 5647,\ p564\\
+ 67&p567&p367&p537,\ p536,\ 5367\\
+ 36&p536&p136&p513,\ p516,\ 5136\\
+ \bottomrule
+\end{array}
+\]
+The final traversal is
+\[
+\begin{gathered}
+ p013,\ p037,\ p057,\ p537,\ p513,\ p516,\ 5136,\ 5367,\\
+ 5647,\ p564,\ p405,\ 4025,\ p402,\ p246,\ p126 .
+\end{gathered}
+\]
+In particular the last two rows use owners created by earlier
+rows. Other colorings or orders need not incur these exchanges.
+
+\subsection{A source surrounded by its own color}\label{same}
+
+A completion can exist even when condition (3) in
+Theorem~\ref{main} fails and we keep all colors fixed. Consider the sites
+\[
+\begin{array}{c|rrrrrrrrr}
+ i &0&1&2&3&4&5&6&7&8\\ \hline
+ u_i &0&0&26&3&1&5&12&6&5\\
+ v_i &26&0&0&1&4&2&10&12&7\\
+ \text{color}&R&B&R&R&B&B&B&B&B
+\end{array}
+\]
+The supporting triangles opposite $p$ and the parent pairs
+at $3,\ldots,8$ are respectively
+\[
+\begin{gathered}
+ 014,\ 026,\ 047,\ 067,\ 123,\ 134,\ 235,\ 256,\ 345,\
+ 458,\ 478,\ 568,\ 678,\\
+                 12,\ 01,\ 23,\ 02,\ 06,\ 47 .
+\end{gathered}
+\]
+As before the affine function through the rim heights,
+now $1+26(u+v)$, lies strictly above all interior heights.
+
+The sources are $5,8$. Site $8$ and all four of its neighbors
+$4,5,6,7$ are blue. Of its two free edges, $68$ would close
+the monochromatic cycle $678$. The other, $58$, serves both
+sources. The monochromatic edges after adding it are
+\[
+                    02,\ 23,\qquad 14,\ 48,\ 78,\ 67,\ 58 .
+\]
+These form a red tree and a blue tree. This proves connectivity
+in $T$ as well as the forest test. Theorem~\ref{optimal} thus
+succeeds with fixed colors and one added edge. The visited
+triangles are
+\[
+              014,\ 047,\ 067,\ 026,\ 256,\ 235,\ 345,\ 134,\ 123 .
+\]
+Restore $458,478,568,678$ in this order across $45,47,56,68$.
+
+The same projection distinguishes the two versions of the
+test. Change site $3$ to blue. Both colors are still connected
+in $T$ and already form trees in $S$. Now both choices at
+$8$ close a blue cycle. With fixed colors no completion is
+possible. But $5$ has differently colored parents $2,3$
+and only blue neighbors across free edges. Switch $5$ to red
+and add $58$, now mixed. This gives a completion.
+
+\subsection{Flat facets and two notions of connectivity}\label{prism}
+
+Take $A_0=(0,0)$, $A_1=(9,0)$, $A_2=(0,9)$ and
+$B_i=G+(A_i-G)/3$, where $G=(3,3)$. In~\eqref{lift}
+take height three at the $A_i$ and one at the $B_i$.
+The $A_i$ form the rim. There is one far triangle
+$B_0B_1B_2$ and three flat quadrilaterals
+$A_i A_{i+1} B_{i+1} B_i$, with subscripts modulo three.
+Indeed on each quadrilateral the height is affine and
+strictly below the other sites' heights when extended. Use
+diagonals $B_iA_{i+1}$, which are exactly the free edges.
+Number $A_0,A_1,A_2,B_0,B_1,B_2$ by $0,1,2,3,4,5$.
+
+At $B_i$ the spokes to $A_i,B_{i-1}$ are the two with
+reflex angles. The single source component consists of the
+three inner sites. It belongs to $\mathcal B$. Thus every
+free weight is forced to vanish. Weights three on $A_iB_i$
+and two on the inner cycle satisfy~\eqref{equil} and generate
+the whole cone. This is a saturated drawing with an
+infinitesimal motion fixing the rim. The triangulation is
+nonregular although its coarsening with the three original
+quadrilaterals is regular.
+
+For a direct check, fix the rim and give $3,4,5$ velocities
+$(1,-1),(1,2),(-2,-1)$ respectively. The derivative of
+$\frac12\|r_i-r_j\|^2$ is zero on every edge of $S$ and
+$-9$ on every free edge. Taking the scalar product of each
+equilibrium equation with the corresponding velocity and
+summing shows again that the sum of the free weights is zero.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=5.35mm,y=5.35mm,line join=round,line cap=round]
+\foreach \k in {0,1}{
+ \begin{scope}[xshift=\k*5.84cm]
+ \coordinate (v0) at (0,0);
+ \coordinate (v1) at (9,0);
+ \coordinate (v2) at (4.5,{4.5*sqrt(3)});
+ \coordinate (v3) at (3,{sqrt(3)});
+ \coordinate (v4) at (6,{sqrt(3)});
+ \coordinate (v5) at (4.5,{2.5*sqrt(3)});
+ \draw[retained] (v0)--(v1)--(v2)--cycle;
+ \foreach \a/\b in {3/1,4/2,5/0} \draw[free] (v\a)--(v\b);
+ \foreach \a/\b in {3/0,3/5,4/1,4/3,5/2,5/4}{
+  \draw[retained] (v\a)--(v\b);
+  \ifnum\k=0
+    \draw[retained,->] (v\a)--($(v\a)!.75!(v\b)$);
+  \fi
+ }
+ \foreach \a/\b in {0/1,1/3,1/4,1/2,0/5,3/5,4/5,2/5,3/4,2/4}
+   \coordinate (e\a\b) at ($(v\a)!.5!(v\b)$);
+ \ifnum\k=0
+   \draw[crossing] (e01)--(e13)--(e14)--(e12);
+   \draw[crossing] (e05)--(e35)--(e45)--(e25)--cycle;
+   \node[redsite,site] at (v4) {4};
+   \node[tag] at (4.5,-1.04) {Blue sites $1,5$};
+ \else
+   \draw[crossing] (e01)--(e13)--(e34)--(e35)--(e05)--(e25)--(e24)--(e12);
+   \node[bluesite,site] at (v4) {4};
+   \node[tag] at (4.5,-1.04) {Blue sites $1,4,5$};
+ \fi
+ \foreach \i in {0,2,3} \node[redsite,site] at (v\i) {\i};
+ \foreach \i in {1,5} \node[bluesite,site] at (v\i) {\i};
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{The same projection in two colorings, in affine
+coordinates. The free diagonals are dashed. On the left the
+two blue squares are nonadjacent. After deleting $F$ a separate
+circuit remains beside the path between the marks. On
+the right changing site $4$ joins them into one path.}
+\label{flatfig}
+\end{figure}
+
+After duplicating $01$, the trees
+\[
+              \{01,12,14,45,35\},\qquad
+              \{01,02,03,34,25\}
+\]
+give the decomposition of Section~\ref{dual}. Properly
+coloring the first gives blue sites $1,5$ and the others
+red. The mixed graph spans and is connected. But $1,5$
+are nonadjacent in $T$, so the blue class is disconnected
+(Figure~\ref{flatfig}). In fact every triangle is mixed.
+Changing site $4$ to blue gives two connected colors and
+keeps every triangle mixed. The path now crosses sides
+$01,13,34,35,05,25,24,12$ in that order, giving the traversal
+\[
+                 p013,\ p134,\ p345,\ p035,\ p025,\
+                 p245,\ p124 .
+\]
+
+\goodbreak
+To see the other type of exchange, start instead with blue
+sites $1,3$. The mixed path is
+\[
+                   p013,\ p035,\ p345,\ p134,\ p124 .
+\]
+Absorb $p025$ across $p05$ by replacing the base diagonal
+$05$ by $23$ in the quadrilateral $0253$. Then absorb
+$p245$ across $p24$ by replacing $24$ by $15$ in $1254$.
+The traversal becomes
+\[
+              p013,\ p023,\ p235,\ p345,\ p134,\ p145,\ p125 .
+\]
+The far boundary triangulation has changed, and the number
+of cells has stayed at seven.
+
+\subsection{A straight angle}\label{straight}
+
+The extra retained edges in Corollary~\ref{fixedstars}
+allow degeneracies. In the data of Section~\ref{same}
+move only the planar site $3$ to $(3,22)$ and recompute
+its height. The far triangles become
+\[
+ 014,\ 023,\ 034,\ 125,\ 145,\ 236,\ 256,\ 347,\ 367,\
+ 458,\ 478,\ 568,\ 678 .
+\]
+Now $3$ is on the open segment $06$. The union of $023,236$
+has a straight angle at $3$. Sites $3,4$ each have only
+one reflex angle of the required kind. Retaining their full
+fans and the nonfree edges leaves only $56,58,68$ available.
+Site $8$ is the only degree-two site off the rim.
+
+Take $1,3,5,6,8$ blue and the others red. Add $68$.
+The resulting monochromatic edges are $02,04,47,36,15,68$,
+a forest. Edge $56$ connects the two blue components in
+$T$, and the red class is connected already. The only
+omission is $568$. Absorb $p568$ across $p56$ by replacing
+$p256$ on the path by $p268,2568,p258$. This uses the
+collinear projection as given.
+
+\goodbreak
+\subsection{Failure for one coloring}\label{limits}
+
+Connectivity of both colors in $T$ and acyclicity of $M_S$ do not suffice for the exact completion
+test, even allowing the specified switches. For a small
+example take
+\[
+\begin{array}{c|rrrrrrr}
+ i &0&1&2&3&4&5&6\\ \hline
+ u_i &0&26&0&5&7&1&12\\
+ v_i &0&0&26&7&11&22&2
+\end{array}
+\]
+The far triangles are $016,025,035,036,125,145,146,345,346$.
+The parent pairs at $3,4,5,6$ are $06,35,02,01$.
+The only source is $4$, with free spokes $14,46$.
+
+Color all sites blue except $0,2$. The monochromatic edges
+of $S$ are $02,16,36,34,45$, one tree of each color. All
+neighbors of $4$ are blue. No switch is available, and
+adding either required spoke creates a blue cycle. There is
+no completion for this coloring. For the same marks take
+blue sites $1,5,6$ instead. All triangles are then mixed
+and the order is
+\[
+  p016,\ p036,\ p346,\ p146,\ p145,\ p345,\ p035,\ p025,\ p125 .
+\]
+This change of coloring lies outside the allowed switches.
+
+\section{Verification and scope}
+
+All coordinates are rational. For a direct check represent
+$q_i$ by the row $(u_i,v_i,1,h_i)$ and $p$ by $(0,0,0,1)$.
+The denominators are positive, so the signs of determinants
+of four rows give the affine orientations. Testing every
+triple against the other rows recovers the supporting
+planes, grouping coplanar vertices on one plane. For the
+examples in Sections~\ref{example}, \ref{same} and \ref{limits}
+every four-point determinant is nonzero. In Section~\ref{straight}
+the only zero occurs on $p036$. In the prism there are three
+quadrilateral facets.
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+ & Facets of $P$ & Cells & Interior faces & Pinned rank\\
+\midrule
+Adjacent omissions & 14 & 15 & 23 & 10\\
+Monochromatic star & 16 & 17 & 26 & 12\\
+Prism, either order & 7 & 7 & 9 & 5\\
+Straight angle & 16 & 14 & 20 & --\\
+Change of coloring & 12 & 9 & 12 & 8\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Here the cells and interior faces are counted in the final
+mesh. For each saturated projection, the last column gives
+the rank of the infinitesimal length equations on $S$
+with the rim fixed.
+
+The companion program \texttt{replay.py} checks the coordinates,
+the parent pairs and the mixed sides in the stated initial orders.
+It tests every intermediate mesh, including both changes of
+boundary diagonal. Exact determinants and rational arithmetic
+check positive volumes, total volume, pairwise intersections,
+boundary triangles, retained faces, consecutive contacts and
+end marks. For the intersection test, weakly separating planes
+through triples of vertices force every coefficient at an
+unshared vertex to vanish at any common point. The program also
+checks the pinned ranks and the stress calculations by exact
+row reduction.
+
+The program \texttt{test\_completion.py} compares the tables
+of Theorem~\ref{optimal} with direct enumeration of switch sets
+and added diagonals. With $G=S'$ the five drawings give
+$99$ colorings over all rim turns, up to color reversal,
+with both classes connected in $T$ and $M_G$ acyclic.
+Of these, $87$ admit a completion with fixed colors. Allowing
+switches raises the count to $98$. The exception is the
+coloring in Section~\ref{limits}. The comparison also covers
+all $123$ nonempty choices of additional prescribed edges
+across the five drawings. These are finite checks of the
+algorithm. The proofs use no enumeration.
+
+The results are conditional on a coloring or a prescribed
+cycle. Neither the forests of Proposition~\ref{twoforests}
+nor the spanning trees obtained from sparsity give the two
+connected classes required in general. The test starts with
+such a coloring and can fail, so by itself it does not settle
+even the marked insertion problem for saturated projections.
+The unrestricted question of Problem~29 remains open.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi designed and developed the research framework,
+selected the problem, directed the investigation and set the
+requirements for exact geometry, verification and publication.
+OpenAI Codex developed the arguments and constructions, wrote
+the programs and manuscript, performed the computational checks
+and conducted internal review in a separate context.
+
+\begin{thebibliography}{99}
+\bibitem{corner}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/d46e0be2b6a857344a9c468e43836eace595e3e0/problems/16-hamiltonian-tetrahedralization/corner-assignments.pdf}{\emph{Corner assignments, cycles in cubic plane graphs and marked
+tetrahedralizations}}, preprint, Open Mathematics, revision
+\texttt{d46e0be2b6a8} (2026).
+
+\bibitem{cuts}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/d46e0be2b6a857344a9c468e43836eace595e3e0/problems/16-hamiltonian-tetrahedralization/four-cycle-cuts.pdf}{\emph{Four-cycle cuts and Hamiltonian tetrahedralizations of
+convex three-polytopes}}, preprint, Open Mathematics, revision
+\texttt{d46e0be2b6a8} (2026).
+
+\bibitem{marked}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/d46e0be2b6a857344a9c468e43836eace595e3e0/problems/16-hamiltonian-tetrahedralization/marked-contacts.pdf}{\emph{Marked contacts in Hamiltonian
+tetrahedralizations of convex three-polytopes}}, preprint,
+Open Mathematics, revision \texttt{d46e0be2b6a8} (2026).
+
+\bibitem{degree}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/d46e0be2b6a857344a9c468e43836eace595e3e0/problems/16-hamiltonian-tetrahedralization/noncofacial.pdf}{\emph{Noncofacial vertices and Hamiltonian
+tetrahedralizations of convex three-polytopes}}, preprint,
+Open Mathematics, revision \texttt{d46e0be2b6a8} (2026).
+
+\bibitem{radial}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/d46e0be2b6a857344a9c468e43836eace595e3e0/problems/16-hamiltonian-tetrahedralization/radial-interfaces.pdf}{\emph{Preserving radial interfaces in Hamiltonian
+tetrahedralizations of convex three-polytopes}}, preprint, Open
+Mathematics, revision \texttt{d46e0be2b6a8} (2026).
+
+\bibitem{arkin}
+E.~M. Arkin, M.~Held, J.~S.~B. Mitchell and S.~S. Skiena,
+\href{https://doi.org/10.1007/BF01782475}{\emph{Hamiltonian triangulations
+for fast rendering}}, The Visual Computer \textbf{12} (1996), 429--444.
+
+\bibitem{chin}
+F.~Chin, Q.-H.~Ding and C.~A. Wang,
+\href{https://www.aporc.org/LNOR/5/ISORA2005F16.pdf}{\emph{On Hamiltonian
+tetrahedralizations of convex polyhedra}}, Operations Research and Its
+Applications, Lecture Notes in Operations Research \textbf{5} (2005),
+206--216.
+
+\bibitem{esc}
+F.~Escalona, R.~Fabila-Monroy and J.~Urrutia,
+\href{https://doi.org/10.1007/s40590-015-0080-8}{\emph{Hamiltonian
+tetrahedralizations with Steiner points}},
+Bol. Soc. Mat. Mex. \textbf{23} (2017), 537--547.
+
+\bibitem{hurtado}
+F.~Hurtado, M.~Noy and J.~Urrutia,
+\href{https://doi.org/10.1007/PL00009464}{\emph{Flipping edges in
+triangulations}}, Discrete Comput. Geom. \textbf{22} (1999), 333--346.
+
+\bibitem{jr}
+R.~Jaume and G.~Rote,
+\href{https://doi.org/10.20382/jocg.v7i1a10}{\emph{Recursively-regular
+subdivisions and applications}}, J. Comput. Geom. \textbf{7}
+(2016), 185--220.
+
+\bibitem{laman}
+G.~Laman,
+\href{https://doi.org/10.1007/BF01534980}{\emph{On graphs and rigidity
+of plane skeletal structures}}, J. Engrg. Math. \textbf{4}
+(1970), 331--340.
+
+\bibitem{nw}
+C.~St.~J.~A. Nash-Williams,
+\href{https://doi.org/10.1112/jlms/s1-39.1.12}{\emph{Decomposition of
+finite graphs into forests}}, J. London Math. Soc. \textbf{39}
+(1964), 12.
+
+\bibitem{barnette}
+OpenAI,
+\href{https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/preprints/Paired-states-and-Hamiltonian-cycles-in-cubic-bipartite-planar-graphs-September-24-2026}{\emph{Paired states and Hamiltonian cycles in cubic bipartite
+planar graphs}}, preprint, September 24, 2026.
+
+\bibitem{seam}
+Open Mathematics,
+\href{https://github.com/nazeeh111/open-mathematics/blob/d46e0be2b6a857344a9c468e43836eace595e3e0/problems/16-hamiltonian-tetrahedralization/gluing/seam.md}{\emph{Why a separating triangle does not give
+an immediate induction}}, problem 16, revision
+\texttt{d46e0be2b6a8} (2026).
+
+\bibitem{topp}
+Open Problems Project,
+\href{https://topp.openproblem.net/p29}{Problem 29, Hamiltonian
+tetrahedralizations}, accessed December 28, 2026.
+
+\bibitem{ww}
+U.~Wagner and E.~Welzl,
+\href{https://doi.org/10.1007/s00454-022-00436-2}{\emph{Connectivity of
+triangulation flip graphs in the plane}},
+Discrete Comput. Geom. \textbf{68} (2022), 1227--1284.
+\end{thebibliography}
+\end{document}

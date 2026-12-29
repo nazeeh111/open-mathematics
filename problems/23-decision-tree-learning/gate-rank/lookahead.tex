@@ -1,0 +1,1616 @@
+\newcommand{\DoNotLoadEpstopdf}{} % All figures are drawn in TeX.
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz,booktabs}
+\definecolor{navy}{RGB}{29,53,76}
+\definecolor{jade}{RGB}{0,100,99}
+\definecolor{mist}{RGB}{230,243,241}
+\definecolor{rulegray}{RGB}{116,133,144}
+\tikzset{
+ test/.style={circle,draw=navy,line width=.8pt,fill=white,
+   minimum size=16pt,inner sep=0pt,font=\small},
+ root/.style={test,draw=jade,text=jade,fill=mist,line width=1.3pt},
+ answer/.style={rectangle,rounded corners=1pt,fill=navy,text=white,
+   minimum width=14pt,minimum height=14pt,inner sep=0pt,font=\sffamily\footnotesize\bfseries},
+ treeedge/.style={draw=navy,line width=.65pt,line cap=round},
+ labeltext/.style={font=\sffamily\footnotesize,text=navy,inner sep=1pt},
+ gridline/.style={draw=rulegray!40,line width=.4pt}}
+\newcommand{\askat}[4]{\node[test] (#1) at (#2,#3) {$#4$};}
+\newcommand{\rootat}[4]{\node[root] (#1) at (#2,#3) {$#4$};}
+\newcommand{\leafat}[4]{\node[answer] (#1) at (#2,#3) {#4};}
+\newcommand{\splitat}[3]{%
+   \draw[treeedge] (#1) -- (#2);
+   \draw[treeedge] (#1) -- (#3);}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage[expansion=false]{microtype}
+\hypersetup{pdftitle={The cost of lookahead in monotone decision tree learning},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Learning under the uniform distribution},
+ pdfkeywords={Decision trees, monotone functions, greedy learning, lookahead, entropy}}
+\setlength{\textwidth}{34pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\cl}[1]{\lceil #1\rceil}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\Ex}{\mathbb E}
+\newcommand{\pr}{\Pr}
+\newcommand{\Inf}{\operatorname{Inf}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Ind}{\mathbf1}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\ax}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\title[Lookahead in monotone decision trees]{The cost of lookahead in\\monotone decision tree learning}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 68Q17, 06E30}
+\keywords{Decision trees, monotone functions, lookahead, information gain}
+
+\begin{document}
+\begin{abstract}
+How far ahead should one look when choosing a test in a
+decision tree? Consider a rule that optimizes Gini impurity
+or entropy over all adaptive trees of depth at most $h$, uses
+the first test and starts again. For every $h=o(D)$ we give
+increasing Boolean functions with exact trees of depth at most
+$D$ for which this rule needs $2^{\omega(D)}$ leaves at any
+fixed uniform error below one half. The bound survives switching
+between the two scores, increasing the horizon up to $h$ and
+making $o(D)$ arbitrary tests per path. The same examples
+admit a deterministic exact membership learner in time polynomial
+in the number of bits and $2^D$.
+
+We bound how many apparently weak tests an optimizer can
+justify by the information they provide for later decisions.
+The proof uses a sharp stopping rule for symmetric majorities.
+Further arguments let the tree also choose high influences,
+frequent coordinates in complete certificate lists or tests
+that optimize Fourier spectral norm several steps ahead.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+If a test looks unhelpful on its own, it might still tell us
+which test to make next. A natural remedy for a shortsighted
+split is to optimize several steps at once. One can even let
+the next node start a fresh optimization, using all the
+answers so far. How far ahead does this procedure have to look?
+
+We show that a horizon growing more slowly than the depth of
+an exact tree can fail, even for increasing Boolean functions
+on independent fair bits. Increasing means that changing an
+input from zero to one can never lower the output. The optimization can range over \emph{all} adaptive
+trees up to the specified horizon. Even an optimizer supplied
+with the truth table can be forced to spend many more tests
+than needed. The bad examples have an efficient exact learner
+that finds a different order of tests.
+
+This distinction matters for the problem of Blanc, Lange,
+Qiao and Tan~\cite[Section~4]{problem}. Given $n,s,0<\eps<1$
+and adaptive membership access to an increasing Boolean function
+with an $s$-leaf tree, the goal is to write one ordinary tree of
+uniform error at most $\eps$, with probability at least $2/3$,
+in time polynomial in $n,s,1/\eps$. The tree can be larger and
+its function need not be increasing. An ordinary tree tests
+individual bits and counts each occurrence of a leaf, including
+in repeated subtrees. Our lower bound concerns the \emph{tests
+in the returned tree}. The general learning question is open.
+
+\subsection{A four-bit example}\label{sec:example}
+
+Put four switches $a,b,c,d$ in a row. The answer is one
+if two neighbors are both on. In Boolean notation this is
+$(ab)\lor(bc)\lor(cd)$, where a product means AND.
+Figure~\ref{fig:four} shows how a better prediction after two
+tests can leave more work to do.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1pt,y=-1pt]
+  \path[fill=mist] (0,72) rectangle (188,96);
+  \path[fill=mist] (208,72) rectangle (396,96);
+  \draw[gridline] (198,-12) -- (198,166);
+  \node[labeltext] at (94,-9) {\textbf{Middle first}\quad 6 leaves};
+  \node[labeltext] at (302,-9) {\textbf{Endpoint first}\quad 8 leaves};
+  \rootat{M}{94}{16}{b}
+  \askat{Ml}{43}{50}{c}
+  \askat{Mr}{145}{50}{c}
+  \leafat{Mll}{17}{84}{0}
+  \askat{Mlr}{66}{84}{d}
+  \askat{Mrl}{122}{84}{a}
+  \leafat{Mrr}{171}{84}{1}
+  \leafat{Mlrl}{49}{118}{0}
+  \leafat{Mlrr}{81}{118}{1}
+  \leafat{Mrll}{107}{118}{0}
+  \leafat{Mrlr}{139}{118}{1}
+  \splitat{M}{Ml}{Mr}
+  \splitat{Ml}{Mll}{Mlr}
+  \splitat{Mr}{Mrl}{Mrr}
+  \splitat{Mlr}{Mlrl}{Mlrr}
+  \splitat{Mrl}{Mrll}{Mrlr}
+  \rootat{E}{302}{16}{a}
+  \askat{El}{251}{50}{c}
+  \askat{Er}{353}{50}{b}
+  \leafat{Ell}{225}{84}{0}
+  \askat{Elr}{274}{84}{b}
+  \askat{Erl}{330}{84}{c}
+  \leafat{Err}{379}{84}{1}
+  \askat{Elrl}{254}{118}{d}
+  \leafat{Elrr}{290}{118}{1}
+  \leafat{Erll}{314}{118}{0}
+  \askat{Erlr}{350}{118}{d}
+  \leafat{Elrll}{237}{152}{0}
+  \leafat{Elrlr}{271}{152}{1}
+  \leafat{Erlrl}{333}{152}{0}
+  \leafat{Erlrr}{367}{152}{1}
+  \splitat{E}{El}{Er}
+  \splitat{El}{Ell}{Elr}
+  \splitat{Er}{Erl}{Err}
+  \splitat{Elr}{Elrl}{Elrr}
+  \splitat{Erl}{Erll}{Erlr}
+  \splitat{Elrl}{Elrll}{Elrlr}
+  \splitat{Erlr}{Erlrl}{Erlrr}
+  \foreach \x in {94,302}{
+    \node[labeltext] at (\x-32,26) {0};
+    \node[labeltext] at (\x+32,26) {1};}
+  \node[labeltext] at (94,150) {Left branch 0\qquad Right branch 1};
+\end{tikzpicture}
+\caption{Two exact trees for the same function. Circles test
+bits and squares give final answers. The tree on the right gives
+a better score after two tests, at the shaded row. Finishing
+it takes two more leaves than on the left.}
+\label{fig:four}
+\end{figure}
+
+Testing $b$ first leaves $cd$ or $a\lor c$. Each requires
+three leaves. Testing $a$ first leaves $c(b\lor d)$ or $b\lor cd$.
+Each requires four leaves since it depends on three bits and
+each of the trees shown attains four. Reflection gives the other
+two choices of first test. Thus six leaves are optimal.
+
+Suppose instead we want to make the answer as predictable as
+possible after two tests. Read the four shaded nodes from left
+to right and compute the probability of a one at each. Each
+node is reached with probability $1/4$. The final column averages
+the squares of the four probabilities.
+\begin{center}
+\begin{tabular}{@{}l*{4}{c}r@{}}
+\toprule
+First bit & \multicolumn{4}{c}{Probabilities after two tests}
+           & Mean square\\
+\midrule
+Middle   & \makebox[2.3em]{$0$} & \makebox[2.3em]{$1/2$} &
+           \makebox[2.3em]{$1/2$} & \makebox[2.3em]{$1$} & $12/32$\\
+Endpoint & $0$ & $3/4$ & $1/4$ & $1$ & $13/32$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The pictured second tests maximize the gap between the two
+branch probabilities in each case, hence optimize both scores
+below. The endpoint wins on mean square. It also wins on entropy
+since a coin of bias $1/4$ has entropy less than one bit.
+The one-step choice is a middle bit. Repeating the two-step
+optimization needs eight leaves even with favorable tie breaking.
+Indeed, the two three-bit problems after the endpoint each have
+a two-step optimum with the pictured root, as one checks by
+trying the three choices.
+
+\subsection{Looking ahead for purity}
+
+Use an increasing function $g$ on a cube of free bits. It is the
+target restricted by the path to the present node. Put
+$\mu(g)=\pr[g=1]$ on this uniform cube. All logarithms are
+binary unless marked $\ln$. Our two scores for a probability $x$
+are
+\[
+   \Phi_2(x)=x^2,\qquad
+   \Phi_e(x)=x\log x+(1-x)\log(1-x),
+\]
+with $0\log0=0$. Maximizing the expected score after testing is
+equivalent to minimizing expected Gini impurity or entropy,
+respectively. In the first case this follows since the mean
+of the terminal probabilities stays fixed.
+
+Let $V_j^\Phi(g)$ be the maximum of
+$\Ex\Phi(\mu(g_\ell))$ over trees of depth at most $j$ on the
+free bits. Here $\ell$ is the leaf reached and $g_\ell$ is its
+restriction. A test with horizon $j\ge1$ is allowed if it is the
+root of such a tree attaining the maximum, up to any stated
+additive tolerance. The optimizing tree may stop early, and
+only its first test is prescribed. All trees use fresh bits
+along each path.
+
+\begin{corollary}\label{cor:pure}
+Let $1\le H=o(D)$ and $0\le E=o(D)$. There are increasing targets
+on $n=\poly(D)$ bits of exact decision tree depth at most $D$
+with the following property. At each test either score may be
+used with any horizon between $1$ and $H$ that never decreases
+along the path for that score. Allow $E$ other tests per path.
+Every such tree of fixed uniform error $\eps<1/2$ has
+$2^{\omega(D)}$ leaves. In other words, its size eventually
+exceeds every fixed power of $2^D$. This holds even with a growing choice
+of fixed horizons that may be interleaved in any order, as
+specified in Theorem~\ref{th:main}.
+\end{corollary}
+
+For comparison, with horizon $D$ one can choose the root of
+an exact tree of depth at most $D$ and repeat in its subtrees.
+The purity rule permits every one of these choices. This is an
+existence statement about the output, with no running time bound
+for the optimization.
+
+\subsection{Other choices of tests}
+
+An influence $\Inf_i(g)$ is the probability that flipping bit $i$
+changes $g$. A \emph{prime} of sign $b$ is a minimal set of
+coordinates forcing $b$ when set to $b$. Monotonicity makes these
+all the minimal certificates. For each sign we allow two lists.
+One consists of all primes of $g$. The other takes all primes of
+the original target, discards those inconsistent with the path
+and deletes pinned coordinates in the rest. This second list
+retains multiplicities and possible redundancies. Frequency means
+the fraction of a list containing a given free bit. Use zero for
+an empty list or an absent rank. Rank one is the largest value.
+
+We also consider a score on the entire remaining function. In
+Fourier calculations use signs $-1,1$ for inputs and outputs.
+For a real function $v$, write $\widehat v(S)$ for its coefficient
+on the product of the input signs in $S$ under the uniform law.
+Put
+\[
+        J_{t,p}(v)=\sum_S t^{|S|}|\widehat v(S)|^p .
+\]
+The choice $(t,p)=(1,1)$ gives Fourier spectral norm.
+Spectral lookahead minimizes $\Ex J_{t,p}(2g_\ell-1)$, with
+$g_\ell$ here denoting the zero-one output. Again it keeps
+only the root.
+
+\begin{theorem}\label{th:main}
+Fix $0<c\le1$ and a nonempty compact set $\cK$ of parameters
+\[
+          0<t\le1,\qquad 0<p<2,\qquad 1+t>2^{p-1}.
+\]
+There are constants $\kappa,\eta>0$ with the following property.
+For integer $D,H,E$ with $H\ge1$, $E\ge0$, write
+\[
+        R=\frac{D}{1+H+E},\qquad r=\fl{R^{1/16}} .
+\]
+For $R$ sufficiently large there is an increasing function $F$ on
+$n=\Theta(rD)$ bits with a tree of depth at most $D$.
+At every test one may use any of the following rules.
+\begin{enumerate}
+\item \textbf{Purity.} Use either $\Phi_2$ or $\Phi_e$ with
+horizon at most $H$ and additive tolerance $\kappa/(r^2D)$.
+For each score separately, the successive horizons on a path
+may be interleaved from at most $r$ nondecreasing sequences.
+\item \textbf{Influence.} Use a bit of influence at least
+$cv-\kappa/(r\sqrt D)$, where $v$ is the influence of rank
+$\fl{\kappa n}$.
+\item \textbf{Frequency.} Choose either sign and either list.
+Use a bit of frequency at least $cu-c/(20r)$, where $u$ is
+the frequency of rank $\fl{\kappa D}$ on that list.
+\item \textbf{Spectrum.} Use any $(t,p)\in\cK$ and any horizon
+at most $H$, with additive tolerance $2^{\eta D}$ in the
+minimization.
+\end{enumerate}
+All horizons are positive. Each choice may depend on the node.
+One may also make arbitrary tests, called exceptions. There is no
+rule for stopping or labeling. If $T$ and $U$ count all tests and
+the exceptions, respectively, on a uniform path of a tree of error
+at most $\eps$, then
+\[
+         \pr[T\ge\kappa n\ \text{or}\ U>E]\ge
+                          1/2-\eps-o(1).
+\]
+The little-oh term tends to zero as $R\to\infty$.
+With $s=2^D$ the targets admit a deterministic exact membership
+learner in $\poly(n,s)$ time, including writing the tree.
+\end{theorem}
+
+To read the bound, suppose $H+E=o(D)$. Then $r$ grows
+without bound, possibly very slowly. The tree must read a
+positive fraction of all $n$ bits on a positive fraction of
+inputs unless it exceeds the exception budget or loses its
+fixed advantage over guessing.
+
+In particular, any menu of at most $r$ horizons for each purity
+score works in any order. The menu can differ from path to path.
+We impose no schedule condition on spectral lookahead. A node
+at depth $d$ has probability $2^{-d}$. Thus at fixed error below
+one half with $U\le E$ the tree needs $2^{\Omega(n)}$ leaves.
+This proves Corollary~\ref{cor:pure}. It is enough there to
+use just the function in Section~\ref{sec:primary}.
+
+\subsection{Prior work and proof outline}
+
+The almost-polynomial learner of Blanc, Lange, Qiao and
+Tan~\cite{almost} searches for a tree. Earlier work on top-down
+induction includes~\cite{blt}. Esmeir and Markovitch~\cite{look}
+discuss lookahead in tree induction. Our use of coded addresses
+follows the smoothed lower bound of~\cite{smooth} and the
+optimal-prefix comparison of~\cite[Sections~6--7]{adaptive}
+for general targets. The latter uses signed addresses and
+memory functions. We will place the addresses in an antichain
+and use increasing functions at every address.
+
+Wang~\cite[Appendices K, L and S]{wang} gives influence bounds
+for monotone functions and a combination of rules for general
+targets. The switch construction below builds on that work and
+on the complete-list lower bound of~\cite[Section~7]{lists}.
+The short-certificate rule in~\cite{short} is different from
+frequency and is outside our theorem. The exact positive result
+here uses the selector learner of~\cite{selectors}.
+
+Our main function has many majority blocks, but a small number
+of switches decide which block to read. We replace the individual
+bits of the switches by majorities as well. This creates two
+ways to account for adaptive tests. An optimizer can justify
+a weak test by its value for future decisions. We bound how
+much of this value can accumulate. A frequent bit can stay
+attractive only while the lists keep losing rows. We bound
+this loss even if one changes lists after every answer.
+Finally we change the function on an exponentially small part
+of the cube to control spectral scores. Sections~\ref{sec:code}
+and~\ref{sec:spectrum} are needed only for that last rule.
+
+\section{The value of further tests}\label{sec:purity}
+
+Write $B_j^\Phi(g)=V_j^\Phi(g)-\Phi(\mu(g))$ for the expected
+improvement obtainable with $j$ tests. It is nonnegative and
+nondecreasing in $j$. For a bit $i$, write $g_b$ for the result
+of fixing it to $b$, and write $\Ex_b$ for a fair average.
+The gain from the bit alone is
+\[
+   I_i^\Phi(g)=\Ex_b\Phi(\mu(g_b))-\Phi(\mu(g)).
+\]
+For both scores this is a convex function of the two branch
+means. For $\Phi_2$ it is one quarter of their squared difference.
+For $\Phi_e$ it is the mutual information between the tested bit
+and the output. Convexity follows by applying the log-sum
+inequality separately to each outcome of the joint law and the
+product of its marginals, both affine in the branch means.
+Equivalently, $x\log(x/y)$ is convex in $(x,y)$ by the perspective
+of $x\log x$, with boundary values taken by limits.
+
+For an increasing function the difference of branch means is
+$\Inf_i(g)$. Taylor's inequality gives, for either score,
+\begin{equation}\label{eq:gain}
+  I_i^\Phi(g)\ge \Inf_i(g)^2/4,\qquad
+  B_j^\Phi(g)\le C_\delta\max_{\text{depth}\le j}
+               \Var(\mu(g_\ell))
+       \quad\text{if }\mu(g)\in[\delta,1-\delta] .
+\end{equation}
+For the upper bound subtract the tangent at $\mu(g)$. The ratio
+of the remainder to the squared displacement is bounded uniformly
+even at output means zero and one, by continuity off the diagonal
+and bounded second derivative near the specified means.
+In particular $I_i^\Phi(g)=O_\delta(\Inf_i(g)^2)$ there.
+
+\begin{lemma}\label{lem:reserve}
+Suppose a depth-$j$ optimizer can avoid bit $i$ on every path.
+Then
+\[
+   \Ex_b B_j^\Phi(g_b)\ge B_j^\Phi(g),\qquad
+   V_{j+1}^\Phi(g)-V_j^\Phi(g)\ge I_i^\Phi(g).
+\]
+It suffices that $i$ have at least $j$ other free bits
+interchangeable with it as a group. Without the avoidance
+hypothesis the first bound holds with $-I_i^\Phi(g)$ added
+on the right.
+\end{lemma}
+\begin{proof}
+Run an avoiding optimizer and also read $i$. Reading $i$ at
+the leaves adds an average gain at least $I_i^\Phi(g)$ by
+convexity in the two branch means. This proves the second
+claim. Reading $i$ first permits the same experiment and leaves
+$j$ tests for the optimizer on either branch. Subtract the mean
+of the immediate scores to get the first claim. For the symmetry
+assertion simulate the original tests of the group by successive
+distinct bits of the group other than $i$. Each path has the
+same mass and the same count of each answer in the group.
+Finally, even if the old optimizer needs $i$, revealing $i$
+beforehand cannot reduce the expected terminal score. Simulate
+the optimizer using the known value and use convexity if a
+leaf has received extra information.
+\end{proof}
+
+Suppose some bit that can be avoided has gain at least $a$.
+If $i$ is the root of an optimization of horizon $j+1$ up to
+error $e$, then
+\begin{equation}\label{eq:bank}
+     \Ex_b B_j^\Phi(g_b)-B_j^\Phi(g)
+                       \ge a-e-I_i^\Phi(g).
+\end{equation}
+Indeed $\Ex_b V_j^\Phi(g_b)\ge V_{j+1}^\Phi(g)-e$.
+Thus a weak test chosen for its promise of later gains makes
+the value of a further experiment increase in expectation.
+We will keep this value small even at an adaptive stopping time.
+
+\subsection{Fair streams}
+
+Whenever a group is used only through a symmetric function,
+we may generate its answers in order of request from a stream
+of independent fair bits. Use independent streams in different
+groups. We may assign the remaining bits in a fixed order when
+the procedure stops. Fresh adaptive queries have exactly this
+law, including when other groups are visited between queries.
+
+For odd $l$, let $Y$ be the majority of a stream of length $l$.
+Write $p_t$ for its conditional probability of one after the
+first $t$ answers. The filtration can include adaptive observations
+of other independent streams. Given a prefix of this stream the
+unread bits are still fair. In the following bound the further
+observations are from the same stream and stop at its end.
+
+\begin{lemma}\label{lem:stream}
+For $1\le h\le l$,
+\[
+   \Ex[p_{l-h}(1-p_{l-h})]\le C\sqrt{h/l}.
+\]
+If $t$ is the number of observations in the stream at an arbitrary
+bounded stopping time, then the expected conditional variance
+of $p_{\min(l,t+h)}$ given the stopped transcript is at most
+$\Ex[p_{l-h}(1-p_{l-h})]$. Equality holds at $t=l-h$.
+\end{lemma}
+\begin{proof}
+For the first bound assume $h\le l/2$, since a constant suffices
+otherwise. Resample the final $h$ answers independently.
+A disagreement requires the signed sum of the first $l-h$
+answers to lie between the negatives of two independent signed
+sums of length $h$. The expected length of this interval is
+$O(\sqrt h)$ by the second moment. Each value of the first
+sum has probability $O(1/\sqrt l)$ by the central binomial
+bound. The disagreement probability is twice the first
+expectation.
+
+For the second claim freeze the other streams. The number $t$
+is then a stopping time for the given stream. The conditional
+variance to be averaged equals $B_h^{\Phi_2}$ for the remaining
+majority, since observing as many bits as possible is optimal
+and the order is immaterial. Up through time $l-h$ this quantity
+is a submartingale by Lemma~\ref{lem:reserve}. From then on
+it is $p_t(1-p_t)$, a supermartingale. Apply bounded stopping
+to $\min(t,l-h)$ in the first part and to $\max(t,l-h)$ in the
+second. Both expectations are at most the expectation at $l-h$.
+Their sum is the expectation at $t$ plus the one at $l-h$,
+proving the assertion. Unfreezing the other streams preserves
+the estimate.
+\end{proof}
+
+Figure~\ref{fig:peak} illustrates the stopping argument.
+For a fixed starting time $t$, the expected variance gain is
+$\Ex p_{\min(l,t+h)}^2-\Ex p_t^2$. To compute each moment,
+sum over the binomial number of ones seen so far and use
+the binomial tail for the votes still needed.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=10.45pt,y=945pt]
+  \fill[mist] (24,0) rectangle (31,.125);
+  \foreach \y in {.03,.06,.09,.12}{
+    \draw[gridline] (0,\y) -- (31,\y);
+    \node[labeltext,anchor=east] at (-.43,\y) {$0\y$};}
+  \draw[treeedge] (0,.125) -- (0,0) -- (31,0);
+  \node[labeltext,anchor=east] at (-.43,0) {$0$};
+  \foreach \x in {0,4,8,12,16,20,24,28,31}{
+    \draw[treeedge] (\x,0) -- (\x,-.003);
+    \node[labeltext,anchor=north] at (\x,-.006) {$\x$};}
+  \node[labeltext] at (15.5,-.024) {Answers already seen};
+  \node[labeltext,anchor=west] at (-.2,.144) {Expected gain from up to seven more tests};
+  \draw[rulegray,densely dashed] (24,0) -- (24,.125);
+  \draw[jade,line width=1pt,line join=round] plot[mark=*,mark size=1.15pt] coordinates {
+  (0,0.0367412) (1,0.0368742) (2,0.0370533) (3,0.0372804)
+  (4,0.0375577) (5,0.0378884) (6,0.0382763) (7,0.0387264)
+  (8,0.0392447) (9,0.0398388) (10,0.0405181) (11,0.0412941)
+  (12,0.0421817) (13,0.0431995) (14,0.0443718) (15,0.0457306)
+  (16,0.0473192) (17,0.0491977) (18,0.0514530) (19,0.0542166)
+  (20,0.0577016) (21,0.0622873) (22,0.0687588) (23,0.0792375)
+  (24,0.1073451) (25,0.0988004) (26,0.0895638) (27,0.0793932)
+  (28,0.0678734) (29,0.0541742) (30,0.0361161) (31,0.0000000)
+  };
+  \fill[navy] (24,.1073451) circle[radius=2.9pt];
+  \node[labeltext,anchor=east] at (22.4,.104) {Seven bits left};
+  \draw[treeedge] (22.7,.104) -- (23.6,.1073451);
+\end{tikzpicture}
+\caption{A majority of 31 fair bits. At each time the plotted
+value is the expected increase in squared conditional mean from
+reading up to seven further bits. The mean gain peaks at time
+24. Choosing the starting time after seeing earlier answers
+cannot improve on this peak (Lemma~\ref{lem:stream}).}
+\label{fig:peak}
+\end{figure}
+
+We will also use a bound on the last $h$ tests of any such
+stream. If an output uses that stream only via $Y$, its immediate
+quadratic gain from one test is at most the gain for $Y$ itself.
+Conditionally on the path, its mean is affine in $p_t$ with
+slope of absolute value at most one. The sum of expected gains
+during the final $h$ positions, even with early stopping, is
+therefore at most $C\sqrt{h/l}$. Complete skipped positions
+and sum the squared increments of $p_t$. The same estimate
+up to $C_\delta$ applies to either score if the current output
+means remain in $[\delta,1-\delta]$, by~\eqref{eq:gain}.
+
+\section{A function with hidden switches}\label{sec:primary}
+
+The fast strategy first discovers which data block matters.
+Each switch looks unpromising one bit at a time, whereas
+individual data bits look useful. A tree that spends its tests
+on many data blocks has to copy the rest of the computation
+at every surviving branch. Figure~\ref{fig:gate} gives the
+efficient evaluation order.
+
+Here and in the rest of the paper $R\to\infty$. Constants may
+depend on $c$ and $\cK$. Use the parameters of Theorem~\ref{th:main}
+and put
+\[
+ W=\cl{2^{14}r/c},\quad d=\cl{2\log(rW)},\quad b=rW^2d.
+\]
+Fix a sufficiently large constant $C_*$, specified below.
+Let $A$ be the largest odd integer at most $D/(C_*b)$, and set
+\[
+     m=bA,\quad L=100m+1,\quad Q=\fl{D/r^5},
+                 \qquad T_*=\fl{rL/64}.
+\]
+In particular $m,L=\Theta(D)$, $A=\Theta(D/(r^3\log r))$,
+$H+E\le D/r^{16}$ and $Q+H=o(A)$. All floors used in lower
+bounds are positive for large $R$.
+
+There are $r$ independent majorities $Y_i$ on $L$ data bits each.
+There are also $r$ switches $G_i$ on a total of $m$ other bits.
+Define
+\begin{equation}\label{eq:primary}
+   f=\begin{cases}
+      0 & \text{no active switch},\\
+      Y_i & \text{only $G_i$ active},\\
+      1 & \text{at least two active switches}.
+   \end{cases}
+\end{equation}
+Active means equal to one. This increasing function has a tree
+of depth $D_0=m+L$ by testing the switches before any data.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1pt,y=-1pt,
+  box/.style={draw=navy,line width=.65pt,rounded corners=2pt,minimum height=24pt,
+    font=\small,inner sep=3pt}, every node/.style={text=navy}]
+  \node[labeltext] at (52,0) {\textbf{Read the switches}};
+  \node[labeltext] at (198,0) {\textbf{Count active switches}};
+  \node[labeltext] at (344,0) {\textbf{Return}};
+  \node[box,minimum width=99pt,minimum height=40pt] (G) at (52,61)
+       {$G_1,\ldots,G_r$};
+  \node[box,minimum width=116pt] (zero) at (198,25) {None};
+  \node[box,minimum width=116pt,fill=mist,draw=jade] (one) at (198,61)
+       {Only switch $i$};
+  \node[box,minimum width=116pt] (many) at (198,97) {At least two};
+  \node[box,minimum width=93pt] (lo) at (344,25) {$0$};
+  \node[box,minimum width=93pt,fill=mist,draw=jade] (data) at (344,61)
+       {Majority $Y_i$};
+  \node[box,minimum width=93pt] (hi) at (344,97) {$1$};
+  \draw[treeedge] (G.east) -- (120,61) coordinate (bus) (120,25) -- (120,97);
+  \foreach \u in {zero,one,many}{
+    \draw[treeedge,->] (bus |- \u.west) -- (\u.west);}
+  \draw[treeedge,->] (zero) -- (lo);
+  \draw[treeedge,->,draw=jade,line width=1pt] (one) -- (data);
+  \draw[treeedge,->] (many) -- (hi);
+\end{tikzpicture}
+\caption{The primary function. A depth-$m+L$ strategy reads
+all $m$ raw switch bits. Only the middle case asks for data,
+and there it reads at most one of the $r$ blocks of $L$ bits.
+The boxes describe computations, each implemented by testing
+one bit at a time.}
+\label{fig:gate}
+\end{figure}
+
+\subsection{The individual switches}
+
+Each switch is an OR of $W$ disjoint conjunctions, each on $W$
+copies of the same increasing comparator $P$. Its $d$ input bits
+are themselves majorities of $A$ fresh bits each. All groups are
+disjoint. The comparator accepts the largest $2^d\phi$ words in
+binary order. Choose $\phi$ by rounding to the nearest multiple
+of $2^{-d}$ with odd numerator the solution $x$ of
+\[
+       1-(1-x^W)^W=\lambda/r,\qquad
+                        (1+\lambda/2)e^{-\lambda}=1/2 .
+\]
+The latter equation has a unique positive solution. Rounding
+changes the success probability of a switch by at most
+$W^2 2^{-d}\le r^{-2}$ by coupling. Hence, on fair input,
+\begin{equation}\label{eq:coin}
+ \pr[G_i=1]=\lambda/r+O(r^{-2}),\qquad
+ \phi^W=\Theta(1/(rW)),\qquad 1-\phi=O(\log(rW)/W).
+\end{equation}
+In particular the comparator is nonconstant. An odd count
+makes every bit relevant. The first accepting integer is odd
+and changing a sufficiently significant bit also crosses the cut.
+Indeed for a bit of weight $2^j$, compare the last $2^j$ words
+of a block of length $2^{j+1}$ with its first $2^j$ words in
+the block containing the cut. The cut is interior to that block.
+
+\subsection{Observable conditions on prefixes}
+
+Consider any adaptive tree, possibly with access to independent
+extra bits. Until $Q$ switch probes and $T_*$ total probes, use
+the following conditions on the answers seen so far.
+\begin{enumerate}
+\item In every majority of size $A$ the absolute signed sum
+is at most $\sqrt{A/r}$.
+\item In each data stream of length $L$, with $t$ observations
+and $t_z$ occurrences of sign $z\in\bits$, one has
+$|t_z-t/2|\le L/100$. At least three quarters of the streams
+have kept their absolute signed sums at most $4\sqrt L$
+throughout their observed prefixes.
+\end{enumerate}
+With probability $1-o(1)$ the conditions hold throughout this
+range. For the first, a union bound over $b$ streams and the
+maximal exponential bound for a sign walk give
+$2b\exp(-A/(2rQ))=o(1)$. To get this bound, stop
+$\exp(\theta S_t-t\theta^2/2)$ at a crossing of the signed
+sum $S_t$ or at $Q$, and use $\cosh\theta\le e^{\theta^2/2}$.
+Optimize in $\theta$ and repeat for the opposite sign.
+The same estimate gives the $L/100$ condition. For the last
+condition stop each signed sum when its absolute value exceeds
+$4\sqrt L$ or at $L$. Its expected square equals the expected
+stopping time, so the chance of a crossing is at most $1/16$.
+Apply independence and Chebyshev's inequality to the full streams.
+We always evaluate a score on the ordinary prefix cube,
+without conditioning on these events.
+
+\begin{lemma}\label{lem:scores}
+Until the stated cutoffs at prefixes satisfying the conditions,
+and also immediately after the first failure of a condition, the
+following estimates hold.
+\begin{enumerate}
+\item Conditionally the switches are independent with individual
+success probabilities $(\lambda+o(1))/r$ uniformly. The mean
+of $f$ stays in $[\delta,1-\delta]$ for a fixed $\delta>0$,
+even if all the data values are given.
+\item Each switch bit has influence $o(1/(r\sqrt L))$ in $f$.
+Before the first failure, at least $rL/2$ free data bits have
+influence at least $a_0/(r\sqrt L)$ for some fixed $a_0>0$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Even with a one-step overshoot the bias of each small majority
+from $1/2$ is $O(1/\sqrt r)$ by the central binomial bound, since at
+least $A-Q$ bits remain. For any comparator, each pattern of its
+$d$ bits then has probability $2^{-d}(1+O(d/\sqrt r))$. In particular
+its failure probability is $(1-\phi)(1+O(d/\sqrt r))$. The probability
+of a conjunction is $\phi^W(1+o(1))$, since
+$W(1-\phi)d/\sqrt r=o(1)$. Independence on the prefix cube proves
+the first assertion using~\eqref{eq:coin}. The events of no
+success and at least two successes both have probability
+bounded away from zero.
+
+The influence of a raw switch bit is at most
+\[
+       O\left(\frac1{\sqrt A}
+          \frac{\log(rW)}W\frac1{rW}\right)
+                             =o\left(\frac1{r\sqrt L}\right).
+\]
+The three factors bound the probability of a tie in its majority,
+the pivotal probability of that input to the comparator and
+the probability that the other comparators in its conjunction
+all succeed. For the middle bound use the comparator failure
+probability and the fact that the given input has both values
+with probability at least $1/3$. For the little-oh comparison
+use $\sqrt{L/A}=O(\sqrt r\,W\sqrt d)$.
+
+Before failure, at least $5r/8$ data streams have $t\le L/8$
+and absolute signed sum at most $4\sqrt L$. In such a stream
+a remaining bit has pivotal probability $\Omega(1/\sqrt L)$.
+The required binomial count among $L-t-1$ other bits is
+within $2\sqrt L$ of the center, with correct parity, so the
+bound follows from Stirling's formula. Its switch is uniquely
+active with probability $\Omega(1/r)$. The number of these
+bits is at least $(5/8)(7/8)rL>rL/2$.
+\end{proof}
+
+\subsection{Certificate counts}
+
+Under the cutoffs all small majorities can attain either value.
+For a sign $z$, a prime in disjoint increasing composition is
+obtained by taking a prime in the outer gate and substituting
+one sign-$z$ prime in every selected input. To see this, put
+all unspecified free bits at $1-z$. Each selected input has
+to be forced and any redundant choice contradicts minimality.
+The converse follows by testing a single deletion. Simplify
+constant children first. For projected original lists we instead
+retain each compatible original choice, even if it projects to
+the empty set. Thus when a switch is used in a row the choices
+in that switch are independent of the other choices in the row.
+
+\begin{lemma}\label{lem:rank}
+Before failure and the cutoffs, in each sign and either convention
+the list for $f$ has at least $2^{0.94L}$ entries. At least $L/2$
+free data positions have frequency at least $1/(8r)$.
+\end{lemma}
+\begin{proof}
+There is a data majority with at most $L/64$ observations.
+A reduced row chooses $(L+1)/2-t_z$ of the $L-t$ free positions.
+It has to take at least $\fl{0.48L}$ and to omit at least that
+many. The central binomial bound gives at least $2^{0.94L}$
+choices for large $L$, also a lower bound with multiplicities
+by lifting. For positive rows attach a positive row of its switch.
+For negative rows attach negative rows of all other switches.
+These are minimal in the reduced convention. In the negative
+case, for instance, restoring any other switch allows two active
+switches. The original products also survive projection.
+
+A row uses data from at most one majority. For sign one it may
+force two switches or force one with its data. For sign zero
+it may turn all switches off or all but one with its data zero.
+Fixed data can remove options. In the projected list remember
+the original data block even if its part has vanished. If
+$t\ge L/4$ the number of data choices there is at most
+$2^{3L/4}$ after reduction and $2^{L-t_{1-z}}\le2^{0.885L}$
+in the projected list. Thus such blocks and the switch-only rows
+contribute at most $(r+1)2^{m+0.885L}=o(2^{0.94L})$. Some block
+with $t<L/4$ contributes at least a $1/(2r)$ fraction.
+Every free position there occurs in at least a quarter of
+its rows, by the binomial description. For original rows the
+fraction is $((L+1)/2)/(L-t_{1-z})$. The assertion follows.
+\end{proof}
+
+A high frequency within a switch need not stay small after
+an adversary has spent its exceptions. We account for its cost
+jointly across all the choices of list.
+For each switch $i$, sign $z$ and convention $v$, let $Z_{izv}$
+count its local rows and $Z^0_{izv}$ their initial number.
+Define the accumulated loss
+\[
+                   \mathcal L=\sum_{i,z,v}\log
+                                  (Z^0_{izv}/Z_{izv}) .
+\]
+
+\begin{lemma}\label{lem:loss}
+After $q\le Q$ switch probes, $0\le\mathcal L\le 8q/W$,
+and $\mathcal L$ never decreases. A switch test on a bit
+of local frequency at least $\theta$ in any of the four lists
+has conditional expected increment at least $\theta/2$.
+\end{lemma}
+\begin{proof}
+Restriction only discards or projects original rows. For
+reduction, each new prime lifts by adding favorable pinned bits
+and minimizing. Its free bits must remain, so different primes
+lift to different old ones. An answer opposite to the sign of
+the chosen list always discards every row containing that bit,
+giving an increment at least $-\log(1-\theta)\ge\theta$ on
+an event of probability $1/2$.
+
+For the upper bound, in a majority of size $A$, each exposure
+through $Q$ costs a factor at most four in either sign count.
+In the reduced list the new binomial count divided by the old
+one is the proportion of choices taking or omitting that position,
+as appropriate, at least $1/4$ since $Q=o(A)$. For projection
+a favorable pin loses nothing and the other ratio is also at
+least $1/4$. Fix a local list and select an original row
+uniformly. Its outer choices specify which small majorities
+are used. If they have received $t$ probes altogether, that
+choice retains a fraction at least $4^{-t}$ of its original
+weight by the product description. None of the majority blocks
+is fixed, and all comparator inputs remain attainable.
+Each block is used with probability at most $1/W$ in the original
+list. For positives exactly one conjunction is chosen uniformly.
+For negatives each conjunction uses one uniformly chosen comparator.
+Consequently $\Ex t\le q_i/W$ if $q_i$ probes were in switch $i$.
+Jensen's inequality gives $Z_{izv}/Z^0_{izv}\ge4^{-q_i/W}$.
+Summing the logarithms proves the claim.
+\end{proof}
+
+\section{Counting probes on a uniform path}\label{sec:count}
+
+We isolate the argument that continues to work when other
+independent bits and other split rules are added. Fix a tree,
+its rule assignments and the input distribution. Stop when
+the tree stops, after $T_*$ tests, after $Q$ switch tests, at
+the first failed observable condition, or just before taking
+exception number $E+1$, whichever comes first. One may stop
+earlier. At a stopping node use only answers already seen.
+
+\begin{proposition}\label{prop:stop}
+Suppose each switch test before stopping either is exceptional,
+has frequency at least $c/(20r)$ in some local switch list,
+or is a purity choice for $f$ with tolerance $a_0^2/(16r^2L)$
+and the horizon schedule in Theorem~\ref{th:main}. The expected
+number of switch tests by stopping is $o(Q)$. The stopped
+transcript predicts $f$ with error at least $1/2-o(1)$, even
+if given all data bits and all independent extra bits.
+\end{proposition}
+
+\begin{proof}
+Classify each switch probe by one applicable justification
+from the hypothesis. Write $q$ for the total number and $N_f,N_p$
+for those assigned respectively to frequency and purity.
+Lemma~\ref{lem:loss} and finite summation of conditional increments
+give
+\begin{equation}\label{eq:pay}
+  \frac{c}{40r}\Ex N_f\le\Ex\mathcal L\le\frac8W\Ex q,
+  \qquad\text{so}\qquad \Ex N_f\le\tfrac18\Ex q.
+\end{equation}
+
+\subsection*{Why purity cannot supply the missing probes}
+Keep up to $r$ horizons for each of the two scores.
+Each horizon, once used, can stay fixed or increase. This
+description is available online. For the successive horizons of
+one score, put a new horizon in position $j$ if the longest
+strictly decreasing subsequence ending there has length $j$.
+A decreasing subsequence uses at most one term from each
+nondecreasing sequence, and terms placed in any one position
+are nondecreasing. Thus the assignment sees only the path so far.
+
+For a stored horizon $l$ use the nonnegative value
+$B_{l-1}^\Phi(f_\rho)$ at the current prefix $\rho$.
+Start unused positions at zero. Before a purity test, update
+the corresponding horizon. This cannot decrease the sum of
+values. At every prefix before stopping one of the large
+data influences in Lemma~\ref{lem:scores} comes from a majority
+with more than $H$ free bits. It is avoidable in each shorter
+experiment by Lemma~\ref{lem:reserve}. Its gain is at least
+$a_0^2/(4r^2L)$. A switch probe has immediate gain
+$o(1/(r^2L))$ by~\eqref{eq:gain}. Thus for each of the $N_p$
+tests the chosen position has expected increment at least
+$a_0^2/(8r^2L)$ by~\eqref{eq:bank}.
+
+Every stored value has nonnegative conditional expected increment
+at a probe of an independent bit or a bit with at least $H$
+free companions in its majority. This includes every switch bit.
+At other probes the possible loss is bounded by the immediate
+gain for that score, by Lemma~\ref{lem:reserve}. These probes
+are among the final $H$ positions of data streams.
+The slope of the conditional mean in the corresponding majority
+probability is the conditional probability of unique activation,
+at most $C/r$ by Lemma~\ref{lem:scores}. Thus the squared
+increments for the output cost at most $C^2/r^2$ times those
+for that majority. By~\eqref{eq:gain} and the last estimate
+of Section~\ref{sec:purity}, summing over all $r$ streams bounds
+the total expected loss per stored position by
+$O(\sqrt{H/L}/r)$.
+
+We next bound each stored value at the stopping time, uniformly
+in how its horizon was selected. It is at most $B_H^\Phi(f_\rho)$.
+By~\eqref{eq:gain} and Lemma~\ref{lem:scores} it suffices to
+bound the mean square change of the conditional mean from $H$
+more observations. First reveal the next $H$ answers of \emph{each}
+data stream or all its remaining bits if fewer. Then simulate
+any proposed experiment, using those answers in order and
+requesting any further switch bits as specified by the experiment.
+This enlarged transcript can simulate the original leaf, so its
+variance of conditional means is at least as large. The data
+step changes a sum of independent conditional majority means
+with coefficients equal to the conditional probabilities of
+unique switch activation. Each coefficient is $O(1/r)$.
+Lemma~\ref{lem:stream} bounds its expected variance contribution
+by $O(\sqrt{H/L}/r)$. Each actual switch answer adds at most
+$O(1/A)$ to the conditional variance, since there are at least
+$A-Q-H$ untested bits in the group and a tie is necessary.
+This last statement needs no typicality for future paths.
+Adding mean square increments gives
+\[
+     \Ex B_H^\Phi(f_\rho)
+          =O\left(\frac1r\sqrt{H/L}+\frac HA\right).
+\]
+
+Summing over the at most $2r$ positions and using the preceding
+loss bound, we obtain
+\begin{align*}
+ \Ex N_p
+ &\le O(r^3 L)\left(
+             \frac2r\sqrt{H/L}+\frac HA\right)\\
+ &=o(Q).
+\end{align*}
+Indeed $H/L=O(r^{-16})$, $H/A=O(r^{-13}\log r)$ and
+$Q=\Theta(D/r^5)$. Combining~\eqref{eq:pay} with
+$q\le E+N_p+N_f$ proves the first assertion.
+
+\subsection*{Why the switch answers are needed}
+Now condition on all the data bits, all independent extra bits
+and the \emph{full} stopped transcript. For every feasible value
+of this information, the event on the switch cube fixes exactly
+the tested bits. Adaptive choices including the decision to
+stop are determined by the answers seen. The remaining switch
+bits are therefore independent and fair. Let $p_i$ be the
+conditional probability of activation of switch $i$. By
+Lemma~\ref{lem:scores}, $p_i=(\lambda+o(1))/r$ uniformly.
+The conditional mean of $f$ is
+\[
+  1-\prod_i(1-p_i)
+    -\sum_i(1-Y_i)p_i\prod_{j\ne i}(1-p_j)
+  =1-e^{-\lambda}-\lambda e^{-\lambda}
+                  \left(1-\frac1r\sum_iY_i\right)+o(1).
+\]
+This is within $o(1)$ of $1/2$ in mean absolute deviation
+by independence of the original fair data majorities and
+the defining equation for $\lambda$. This proves the second
+assertion.
+\end{proof}
+
+For $f$ alone and the first three rules, the proposition
+already gives the depth claim. Influence cannot justify a switch
+probe by Lemma~\ref{lem:scores} for sufficiently small $\kappa$,
+using $n=m+rL$ here. By Lemma~\ref{lem:rank} the required
+frequency is at least $c/(20r)$, and the local frequency is
+at least the global one by the product description. Take
+$\kappa$ small enough for the purity tolerance as well.
+The probability of reaching $Q$ switch probes by stopping is $o(1)$ by
+Markov's inequality. Early failure of the observable conditions
+also costs $o(1)$. Thus the only other ways the stopped prediction
+can differ from the tree's prediction have $T\ge T_*$ or $U>E$.
+For the primary function alone, $C_*>101$ gives $m+L\le D$
+eventually and we may require $\kappa<1/64$, since
+$T_* /(m+rL)\to1/64$. This proves the claim on the primary function. We next show how
+to retain the same obstruction with spectral choices available.
+
+\section{Addresses with few frequent positions}\label{sec:code}
+
+We add $m$ control bits. A small fraction of their settings
+will select a private function. Most settings give $f$.
+We need a few control probes to preserve both the Fourier
+information of each address and the low frequency of the
+controls in the primary rows of the complete lists.
+
+Use $k=2^\ell=\Theta(r)$ labels, where the constant will be
+fixed in Section~\ref{sec:spectrum}. Take an affine space
+$\mathcal A\subseteq\bits^m$, the disjoint union of $k$
+parallel affine spaces $\mathcal A_s$. Order words bitwise.
+A positive \emph{escape} is a minimal set of positions whose
+ones place a word outside the downward closure of $\mathcal A$.
+Thus no address has ones at all those positions. Negative
+escapes use zeros and the upward closure. Under control pins
+either recompute the minimal escapes of the restricted condition
+or project the original list as before. The closures are taken
+in the original cube.
+
+\begin{lemma}\label{lem:code}
+For large $R$ there is such a partition with the following
+properties, writing $a=\fl{m/r^2}$.
+\begin{enumerate}
+\item $|\mathcal A|=2^{a-1}$. Each address has at least $m/4$
+bits of each value. Any two distinct addresses differ in at
+least $m/16$ positions in each direction.
+\item The common parallel space of the $\mathcal A_s$ has
+dual minimum distance greater than $H+E+2$. That is, every
+nonzero binary vector orthogonal to it has larger weight.
+\item After any at most $E$ control pins each escape list is
+nonempty, every row has at most $a$ free bits and each free
+position has relative frequency $O(r^{-2})$. This holds for
+both signs and both conventions.
+\end{enumerate}
+\end{lemma}
+
+In a binary vector space of dimension $j$ fix a nonzero
+vector $e$. Take $M$ independent uniform columns, with
+$j\to\infty$ and $j/M=o(1)$. Count index sets with linearly
+independent columns whose sum is $e$.
+
+\begin{lemma}\label{lem:columns}
+Except with probability $2^{-\Omega(j)}$ the count is at least
+$2^{-j}\binom Mj/8$. For a specified index the count using it
+is at most $4\cdot2^{-j}\binom{M-1}{j-1}$ with the same
+probability guarantee.
+\end{lemma}
+\begin{proof}
+For the upper bound allow all nonempty sets of size at most $j$
+through the index. Their sum indicators are pairwise independent
+since any two distinct nonempty incidence vectors are independent
+over the binary field. For large $M$ the expectation satisfies
+\[
+   2^{-j}\sum_{l=1}^j\binom{M-1}{l-1}
+                   \le 2\cdot2^{-j}\binom{M-1}{j-1}.
+\]
+The variance is at most the expectation, so the claim follows since
+$2^{-j}\binom{M-1}{j-1}=2^{\omega(j)}$.
+
+For the lower bound count only successful sets of size $j$.
+For $0\le h\le j-1$ write
+\[
+       p_h=\prod_{i=0}^{h-1}(1-2^{i-(j-1)}).
+\]
+This is the probability that $h$ columns are independent modulo
+the line through $e$. A set of size $j$ succeeds exactly when
+its first $j-1$ columns are independent in this quotient and
+its last column completes the required sum. Thus the probability
+is $2^{-j}p_{j-1}$ with $p_{j-1}\ge1/4$, by separating the
+factor $1/2$ and bounding the remaining product below by
+$1-\sum_{v\ge2}2^{-v}$.
+
+For two sets meeting in $h<j$ indices, expose the common
+columns first. Conditional on their independence modulo $e$,
+each set succeeds independently with probability
+$2^{-j}p_{j-1}/p_h$. Otherwise both fail. The joint probability
+divided by the product of the two probabilities is therefore
+$1/p_h=1+O(2^{h-j})$. For two independent uniform $j$-sets
+with overlap $X$,
+\[
+           \Ex 2^X\le (1+j/M)^j.
+\]
+Indeed count subsets of the first contained in the second,
+using probability at most $(j/M)^v$ for each subset of size $v$.
+The variance divided by the squared mean is at most the reciprocal
+mean for the diagonal plus $O(2^{-j}(1+j/M)^j)$, exponentially
+small. Chebyshev's inequality completes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:code}]
+Take a uniform offset $u$ and $a-1$ independent uniform rows
+of length $m$ over the binary field. Independence here is
+probabilistic. The messages in $\bits^{a-1}$ specify linear
+combinations plus the offset. Two distinct messages give
+independent uniform words. Binomial tails and a union bound
+over $2^{o(m)}$ pairs prove the weight and separation claims
+with high probability. In particular the map is injective.
+Use the last $\ell$ message bits for the label. A fixed
+nonzero vector is orthogonal to the earlier rows with
+probability $2^{-(a-1-\ell)}$. Since
+\[
+     \log\sum_{i=0}^{H+E+2}\binom mi=o(a),
+\]
+the dual distance claim also holds with high probability.
+Here $m=\Theta(D)$ and $(H+E+2)/m=O(r^{-16})$.
+
+For escapes of sign $z$, form columns with first entry
+$u_i+z$ in the binary field and remaining entries from the
+$a-1$ rows. Write $e$ for the first coordinate vector.
+Constraints requiring value $z$ on a set of positions are
+inconsistent precisely when the columns there span $e$.
+Indeed consistency asks for a linear form equal to one on $e$
+and zero on those columns. Minimal escapes are exactly
+independent representations of $e$ by sums. A dependence
+could be removed from a sum, and conversely no proper subset
+of an independent representation spans $e$.
+
+Fix the pins first. For the original list remove the columns
+pinned against $z$ and count all representations on the rest
+before projecting. For the reduced list quotient by the span of
+the columns pinned to $z$ and use just the free columns.
+The image of $e$ is nonzero on the distance event, since all
+prescribed values on the pins occur in each address class.
+For the probability estimate expose only the favorable columns
+in the quotient case. Whenever $e$ survives, the other free
+columns project independently and uniformly. In both applications
+of Lemma~\ref{lem:columns} one has $a-E\le j\le a$,
+$m-E\le M\le m$. The ratio of its two bounds is $32j/M$.
+There are only $2^{o(a)}$ choices of pins, values, sign,
+convention and specified index, since $\log m=o(a)$.
+Taking the union bound before intersecting with the distance
+event proves all claims. This is a probabilistic existence proof.
+\end{proof}
+
+\subsection{Putting functions at the addresses}
+
+Use increasing functions $g_s$ on disjoint private bits, also
+disjoint from the controls $x$ and the primary bits. For now
+assume each has at most $2^{L/10}$ primes of either sign and
+is nonconstant. Define
+\begin{equation}\label{eq:outer}
+ F=\begin{cases}
+  0 & x\text{ strictly below an address},\\
+  1 & x\text{ strictly above an address},\\
+  g_s & x\in\mathcal A_s,\\
+  f & x\text{ incomparable with all addresses}.
+ \end{cases}
+\end{equation}
+The addresses are an antichain. The region strictly below
+is downward closed, the one strictly above is upward closed
+and a move from an address to a strictly larger word gives
+one. This proves monotonicity in the controls, and all other
+bits are increasing by construction.
+
+Figure~\ref{fig:address} shows the rule in four dimensions.
+The two private functions can use completely different bits.
+No move up in the cube leads from one address to the other.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1pt,y=-1pt]
+  \node[labeltext] at (113,0) {\textbf{Last two controls}};
+  \node[labeltext,anchor=east] at (40,17) {First two};
+  \foreach \i/\word in {0/00,1/01,2/10,3/11}{
+     \node[labeltext] at (59+36*\i,17) {$\word$};
+     \node[labeltext] at (24,38+25*\i) {$\word$};}
+  \foreach \i/\j/\value in {0/0/0,0/1/0,0/2/0,0/3/g_1,
+                             1/0/0,1/1/f,1/2/f,1/3/1,
+                             2/0/0,2/1/f,2/2/f,2/3/1,
+                             3/0/g_2,3/1/1,3/2/1,3/3/1}{
+     \fill[rulegray!8] (42+36*\j,26+25*\i) rectangle ++(34,24);
+     \node at (59+36*\j,38+25*\i) {$\value$};}
+  \foreach \i/\j in {0/3,3/0}
+     \draw[jade,line width=1pt] (42+36*\j,26+25*\i) rectangle ++(34,24);
+  \draw[navy,dashed,line width=.8pt] (78,51) rectangle ++(70,49);
+  \begin{scope}[shift={(211,0)}]
+    \draw[jade,line width=1pt] (0,33) rectangle (16,46);
+    \node[labeltext,anchor=west] at (23,40) {At an address, use $g_1$ or $g_2$.};
+    \draw[navy,dashed,line width=.8pt] (0,69) rectangle (16,82);
+    \node[labeltext,anchor=west] at (23,76) {Incomparable with both, use $f$.};
+    \node[labeltext] at (8,111) {$0,1$};
+    \node[labeltext,anchor=west] at (23,111) {Below or above, return a constant.};
+  \end{scope}
+\end{tikzpicture}
+\caption{How to use two incomparable addresses, $0011$ and
+$1100$, on four control bits. For example, $0101$ selects $f$.
+Raising its first bit gives $1101$, above $1100$, so the
+answer becomes one. This small diagram illustrates the rule
+only. The distance and frequency bounds use larger spaces.}
+\label{fig:address}
+\end{figure}
+
+After at most $E$ control pins and arbitrary primary and
+private pins, the conditional mass of the comparable region
+is at most
+\begin{equation}\label{eq:tiny}
+             \Delta=2^{1+E}|\mathcal A|2^{-m/4}
+                        =2^{-\Omega(D)} .
+\end{equation}
+This uses the weight bound separately for each closure.
+
+\begin{lemma}\label{lem:outside}
+At the prefixes of Section~\ref{sec:count} before stopping,
+with at most $E$ control probes, no control can be chosen by
+the first three rules. A switch probe chosen by any of them
+meets the frequency or purity requirement of
+Proposition~\ref{prop:stop}, for $\kappa$ sufficiently small.
+\end{lemma}
+\begin{proof}
+For influence, a primary influence is multiplied by the
+probability of incomparability, independently on the prefix
+cube. A control influence is at most $2\Delta$, since a change
+requires at least one comparable endpoint. Use
+Lemma~\ref{lem:scores} and $n=\Theta(rL)$.
+
+For purity the score of \emph{every} experiment differs on $F$
+and $f$ by at most $O(\sqrt\Delta)$. Both scores satisfy
+$|\Phi(x)-\Phi(y)|\le C\sqrt{|x-y|}$ on $[0,1]$, for entropy
+by integrating its logarithmic derivative. Average this bound
+over leaves and use~\eqref{eq:tiny}. Thus a chosen prefix for
+$F$ is within $\kappa/(r^2D)+O(\sqrt\Delta)$ of optimal for
+$f$. Extra independent bits cannot improve an optimum, as
+one can average over their values. A control root for $f$
+would sacrifice a step, losing at least $a_0^2/(4r^2L)$ by
+Lemma~\ref{lem:reserve}. This proves the purity assertions.
+
+For the lists, first consider a positive prime using primary
+bits in the reduced convention. Set all unspecified bits to
+zero. The resulting control word must be incomparable since
+at any other word the primary part could be deleted.
+The control ones contain a minimal escape, and the primary
+ones contain a prime of the current $f$. Conversely, the
+union of every such pair is prime. The control word with just
+those additional ones has weight at most $E+a<m/4$, hence
+cannot be at or above any address. It escapes the downward
+closure, so $f$ applies. Removing a control one puts it strictly
+below some address. Removing a primary one falsifies $f$.
+This proves the exact product description. Interchange
+zeros and ones for the other sign. Applying the description
+before restriction gives the product of the two projected
+lists with multiplicities, retaining even rows whose primary
+part projects away.
+
+All other rows number at most
+$2^m(1+k2^{L/10})$ for either sign. At the extreme completion
+a prime involving private bits must be at an address and use
+just a prime of its assigned private function. This bound
+passes to reduced lists by lifting and to the other lists by
+retaining occurrences. It is $o(2^{0.94L}/r)$.
+By Lemma~\ref{lem:rank} the required rank has frequency at least
+$1/(9r)$ for small $\kappa$. Every control frequency is
+$O(r^{-2})+o(1/r)$ by Lemma~\ref{lem:code}. Every allowed
+switch probe therefore has local frequency at least
+$c/(9r)-c/(20r)\ge c/(20r)$, using the product structure
+inside $f$.
+\end{proof}
+
+\section{Lookahead for spectral scores}\label{sec:spectrum}
+
+We now construct the private functions. Each needs few primes
+of both signs but must offer large improvements in spectral
+score even after some of its inputs have been tested.
+In this section use signs for all Boolean functions in Fourier
+calculations, except for zero-one indicators. Abbreviate $J_{t,p}$
+by $J$. Set
+\[
+    \tau=\min_{\cK}t>0,\qquad
+    \sigma=\min_{\cK}(1+t-2^{p-1})>0 .
+\]
+
+\subsection{A private majority}
+
+Take a majority on $2B+1$ bits with $B$ a large fixed integer.
+Its singleton coefficients are $4^{-B}\binom{2B}B$, by conditioning
+on a tie. These terms alone give $J\ge16$ for sufficiently
+large $B$, since $p$ is bounded away from two and $t\ge\tau$.
+Place independent copies at the bottom of a complete ternary
+majority tree of fixed height $u$ with $P=3^u$ bottom groups.
+Denote the balanced result by $v$. Then
+\[
+                             J(v)\ge 8^P.
+\]
+Indeed the coefficient using all three inputs to a ternary
+majority has magnitude $1/2$. The masks meeting every bottom
+group receive only the product term through all $(P-1)/2$
+internal nodes. They contribute at least
+$2^{-p(P-1)/2}16^P$. For either sign the number of primes
+of $v$ is at most $2^{C_B2^u}$ for a constant $C_B$, since
+each ternary level replaces a count $z$ by $3z^2$.
+
+Attach an independent trigger bit $z$ by AND, obtaining the
+sign function
+\[
+                    w=-1+(1+v)(1+z)/2
+\]
+on $b_0=(2B+1)P+1$ bits. Each $g_s$ is the majority of
+$N=2\cl{10L/P}+1$ independent copies of $w$.
+The number of primes of either sign has logarithm at most
+$N(2+C_B2^u)$ by choosing the majority positions and
+their rows. Fix $u$ sufficiently large that this is at most
+$L/10$ for large $L$, that $P\ge8$, and that $\sigma8^P\ge2$.
+Then $20L\le PN\le21L$. We can now take
+$C_*=10^5(2B+2)$ in Section~\ref{sec:primary}.
+In particular
+\[
+             m+\max\{D_0,b_0 N\}\le D.
+\]
+The target has this depth bound by reading all controls
+and then using at most one of the specified functions.
+
+\subsection{A useful trigger after adaptive probes}
+
+Call a copy of $w$ touched if it has received a probe. For
+a private function with at most $\alpha N$ touched copies,
+where $\alpha>0$ is a sufficiently small constant, choose
+an untouched copy. The pivotal indicator $B_1$ for that
+copy in the outer majority is the zero-one indicator of a
+tie among the others.
+
+\begin{lemma}\label{lem:tie}
+For every restriction as above, $J(B_1)\ge2^{PN}$.
+\end{lemma}
+\begin{proof}
+Further fix all the touched copies by setting at most
+$\alpha N b_0$ more bits. On the remaining $l$ copies other
+than the chosen one, the event specifies exactly $j$ positive
+answers for some $0\le j\le l$, since fewer than $(N-1)/2$
+copies were touched. The indicator has top coefficient of
+magnitude $2^{-l}\binom lj$ on the $l$ signs. In the expansion
+after substitution only this coefficient contributes to masks
+meeting all $l$ copies. Each copy contributes nonempty mass
+at least $2^{-p}8^P$ from the nonempty masks of $v$.
+Consequently the restricted indicator has score at least
+$2^{(3P-4)l}$. A single pin can multiply $J$ by at most
+$2/\tau$, using $|x\pm y|^p\le2(|x|^p+|y|^p)$ on a pair
+of coefficients differing at that bit. Since
+$l\ge(1-\alpha)N-1$, undoing all these pins gives the
+asserted bound for sufficiently small fixed $\alpha$.
+\end{proof}
+
+Choose $k$ to be the first power of two at least $C_1r$
+for a fixed $C_1$ large enough that
+$(T_*+H)/k\le\alpha N$. Thus even after $T_*+H$ arbitrary
+tests some private majority has a trigger as in the lemma.
+The total dimension is $n=2m+rL+kb_0N=\Theta(rD)$.
+
+Let $\mathcal P$ be the part of the spectral score of the
+current restriction of $F$ on masks containing at least
+one private bit. Any such nonzero coefficient comes from just
+one term $\Ind_{\mathcal A_s}(x)g_s$, with its current pins.
+In particular it factors over the controls and private bits.
+All remaining masks contribute at most
+\begin{equation}\label{eq:background}
+                          2^{m+2D_0}.
+\end{equation}
+Indeed at a fixed control word the background is constant
+in the primary bits or given by the restricted $f$. A depth-$D_0$
+tree for the latter gives at most $2^{2D_0}$ possible masks by
+expanding the path indicators of its at most $2^{D_0}$ leaves.
+This family includes the empty mask. The control part has at
+most $2^m$ choices and each coefficient has magnitude at most one.
+
+\begin{lemma}\label{lem:gain}
+At the prefixes above with at most $H+E$ control pins, testing
+the chosen trigger decreases $\mathcal P$ in expectation by at
+least $2^{PN-2m-2}$.
+\end{lemma}
+\begin{proof}
+Write $I$ for the restricted address indicator. It has mean
+at least $2^{-m}$, since the dual distance ensures every pattern
+on the pins occurs. Hence $J(I)\ge2^{-2m}$.
+As a function of the chosen sign $w$ the private answer is
+$B_2+B_1 w$, with $B_2$ independent of this copy's bits.
+For a pair of coefficients $a,b$ without and with the trigger
+the decrease before applying their common weight is
+\[
+      |a|^p+t|b|^p-\tfrac12(|a+b|^p+|a-b|^p).
+\]
+For any nonempty inner mask of $v$, the coefficients agree,
+both being the corresponding product coefficient of $I B_1 v/2$.
+Thus the decrease there is at least $\sigma|b|^p$.
+
+For empty inner mask the decrease is at least $-(1-t)|b|^p$.
+Indeed concavity of the $p/2$ power bounds the mean of the two
+powers by $(|a|^2+|b|^2)^{p/2}\le |a|^p+|b|^p$.
+If the common mask contains no private bit, only the trigger
+term is counted before this test and neither term afterwards,
+which also satisfies the lower bound. The coefficients with
+trigger and empty inner mask here come from $I B_1/2$ because
+$v$ is balanced. Terms from other private functions are unchanged.
+Multiplying by the common weights and summing gives a decrease
+at least
+\[
+           2^{-p}J(I)J(B_1)
+                       \big(\sigma J(v)-(1-t)\big).
+\]
+Apply Lemma~\ref{lem:tie} and the choices of constants.
+\end{proof}
+
+\subsection{Removing the first test}
+
+With at most $H+E$ control pins, freeing one control pin cannot
+increase $\mathcal P$. To see this, the Fourier expansion of
+an affine indicator has support equal to the dual of its
+parallel space, with all magnitudes equal to its density.
+Averaging a character over the parallel space proves the formula.
+After pinning, project the masks onto the free bits. No two
+dual masks collide since their difference would be supported
+on the pins. Thus the magnitudes persist, with possible sign
+changes, while freeing a pin can only restore a factor $t\le1$
+to the weight. The same comparison holds separately for each
+private term, after arbitrary restrictions of its own bits.
+A primary pin has no effect on $\mathcal P$.
+
+Now suppose that before $T_*$ tests, with at most $E$ control
+pins, a proposed lookahead of depth at most $h\le H$ starts
+on a primary bit or a control. Keep the subtree with lesser
+expected terminal $\mathcal P$, remove the root and undo its
+pin. The retained paths have the same relative probabilities,
+since the tested bit does not recur. At every leaf the comparison
+just proved applies, even if later probes depended on earlier
+answers. Extend each leaf by one useful trigger test.
+The resulting tree has depth at most $h$ and its full expected
+terminal score improves by at least
+\[
+               2^{PN-2m-2}-2^{m+2D_0}>2^{\eta D}
+\]
+for some fixed $\eta>0$, by~\eqref{eq:background} and
+$PN\ge20L$. Therefore every permitted spectral root is private.
+This comparison allows a different trigger at every retained
+leaf and arbitrary early stopping.
+
+\section{Conclusion of the proof and exact learning}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Use the stopping procedure of Proposition~\ref{prop:stop}.
+Before stopping the only probes of controls are exceptions.
+Indeed, inductively there have been at most $E$ control probes.
+Lemma~\ref{lem:outside} excludes another one under the first
+three rules and Section~\ref{sec:spectrum} confines the spectral
+rule to private bits. A switch probe therefore meets one of the
+conditions of Proposition~\ref{prop:stop}. A subsequence of a
+permitted purity schedule is still permitted. Choose the common
+constant $\kappa>0$ small enough for all preceding comparisons
+and $\kappa n\le T_*$. These are fixed requirements since
+$D/L$ and $n/(rL)$ are bounded above and below by positive
+constants.
+
+Predict the original leaf label at a natural stop and use any
+label at a forced stop. By the proposition the error for $f$
+is at least $1/2-o(1)$, so the same holds for $F$
+by~\eqref{eq:tiny}. The chance of reaching $Q$ switch probes
+by stopping is $o(1)$. A failed observable condition costs
+another $o(1)$. A different output on any remaining path
+requires $T\ge T_*$ or $U>E$. Subtraction yields the claimed
+probability bound.
+
+It remains to verify the learner. We use
+\cite[Theorem~1.1]{selectors}. A module is a set of relevant
+variables on which all nonconstant sections, obtained by fixing
+its exterior, agree. Modules that overlap no other module are
+called strong. Overlap means that the intersection and both
+differences are nonempty. In the canonical formula the strong
+modules are ordered by inclusion. Each internal node computes
+an increasing gate on its children. The cited theorem gives
+deterministic exact learning in $2^{O(p_0)}\poly(n,s)$ time if
+at each gate some children on at most $p_0$ original bits in
+total can be fixed to leave at most one other relevant child,
+for \emph{every} setting of the chosen children. It includes
+all AND and OR gates. The learner needs neither those choices
+nor the formula and writes at most $ns^2/2$ leaves here.
+
+We check this condition directly. In a selector consider at
+least two disjoint nonconstant data functions called slots.
+Each control word selects a constant or one slot, and each
+slot can be selected. Suppose every individual control and every
+relevant bit of each slot have a two-bit restriction equal to
+AND or OR. Call such pairs interacting. Two bits from distinct
+slots cannot interact.
+
+Any module containing a control and a data bit contains all
+data bits. Indeed, every exterior bit interacting with any
+member of a module interacts with every member. The two-bit
+section gives an interaction with the module output, and one
+may substitute a pivotal edge of any member in the inner
+function. Thus the bits of every other slot must be inside,
+and using one of those slots forces all bits of the first
+slot inside too. A module with no controls cannot meet two
+slots. Select each separately and fix the other inputs within
+that slot outside the module to expose a pivotal edge inside.
+The resulting nonconstant sections on the module would
+depend on disjoint sets of variables. Consequently the slots
+are strong modules. At a node above them either one child
+contains all data or each child meeting data is a whole slot.
+Taking all children with just controls suffices in either case.
+In the second case fix the remaining exterior of the node to
+expose its inner function. The settings of the control children
+can be realized independently by original bits. Thus at most
+one data child matters at each such setting.
+
+For~\eqref{eq:outer} the slots are $f$ and all $g_s$. Each
+control can be high at an address of any label by dual distance.
+Lowering it gives a word strictly below that address. This
+exposes an AND with any pivotal private bit of that label.
+For the primary slot start at an address low on the specified
+control and lower a different high bit. Raising the specified
+control now gives a word incomparable with every address, by
+the two-direction separation in Lemma~\ref{lem:code}. This
+gives an AND with any pivotal primary bit. Thus the argument
+applies with $m$ controls.
+
+Inside $f$ apply the same reasoning with all $m$ switch bits
+as controls and the $Y_i$ as slots. A pivotal edge of switch $i$
+gives AND with a pivotal bit of $Y_i$ when all other switches
+are off. With just switch $j\ne i$ active among the others it
+gives OR with a pivotal bit of $Y_j$. Modules inside a slot
+are exactly the modules of its inner function on those bits,
+since the slot can be selected. All remaining nodes lie entirely
+in a private function, a data majority or the controls of
+one of the two selectors. Each has at most $D$ original bits,
+so one can take all its children. We have $p_0\le D$, proving
+the learner assertion with $s=2^D$.
+\end{proof}
+
+The known upper bound on size has the right logarithmic scale.
+Fix controls selecting the primary function and switches
+selecting one data majority. Its minimal ones already require
+$\binom{L}{(L+1)/2}$ distinct leaves, since a positive leaf
+can contain at most one minimal one. Hence even the minimum
+logarithmic leaf count is $\Theta(D)$.
+
+\section{Finite checks and scope}
+
+We checked the trees in Figure~\ref{fig:four} by reading the
+nodes and edges from the drawing, tracing all sixteen inputs
+and checking the scores at every test. The computations below
+use the entire free cube at each node. For a leaf with $a$ ones and $b$ zeros among $l=a+b$
+completions, add $a^2/l$ for the quadratic score. For negative
+entropy multiply $a^a b^b/l^l$ across leaves, taking $0^0=1$.
+The binary logarithm of this product is the expected score
+times the size of the input cube. Thus rational comparisons
+suffice for both criteria, even when the choice of an optimal
+root is tied.
+
+Among all $7{,}581$ increasing functions on five labeled bits,
+at horizon two each score separately requires more leaves
+than the optimum exact tree on $2{,}144$ tables, even minimizing
+over all ties at every node. On $2{,}000$ tables neither score
+permits any root of a minimum exact tree. The corresponding
+counts at horizon three are both $300$. We also checked
+Lemma~\ref{lem:reserve} by optimizing with one test forbidden
+on each cube through five bits and horizons zero through two.
+In $192{,}708$ cases the best attainable score was unchanged
+by the ban. The two inequalities held in all of them.
+These finite comparisons illustrate the mechanism and do not
+establish the asymptotic bound.
+
+\subsection*{Checks of the constructions}
+We optimized the conditional variance in Lemma~\ref{lem:stream}
+also by backward induction on the observed counts. On majorities
+of $3,7,15,31,63$ bits, for horizons one and a quarter of the
+length rounded down to at least one, the best stopping value
+agreed exactly with the value at the final $h$ positions.
+The same calculation gives the curve in Figure~\ref{fig:peak}.
+At its maximum the exact gain is $115260935/1073741824$.
+For the online assignment of horizons we compared the number
+of positions used with exhaustive subsequence search for
+all $21{,}845$ strings of length at most seven over four symbols.
+
+We checked the count in Lemma~\ref{lem:columns} in dimension
+three using all $8^6$ arrays of six columns. For two triples
+with zero, one and two common indices the numbers of joint
+successes were $576,768,1536$ respectively. In dimension two
+on four columns, direct enumeration after pins agreed with
+the two constructions of the escape lists in $26{,}878$ cases
+with nonzero quotient target. These include $424$ cases in
+which projection gives duplicate rows.
+
+For a small version of the private functions, take a majority
+of three copies of an AND of a trigger and a three-bit
+majority. With $p=1$ we evaluated all Fourier coefficients
+directly for the trigger comparison at $t=1/2,3/4,1$,
+allowing every restriction on one other copy. All $243$
+comparisons satisfied the product lower bound in the proof
+of Lemma~\ref{lem:gain} before substituting the asymptotic
+estimates on the two factors.
+
+Finally we ran the selector learner on an instance
+of~\eqref{eq:outer}. Take eight control bits with address
+pairs $(85,170)$ and $(90,165)$ written as binary integers.
+Each pair selects its own AND of two new bits. Use
+$x_1\lor(x_2\land x_3)$ on three more bits as the primary
+function. The oracle was given to the learner with $n=15$
+and $s=2^{11}$. It used $3{,}139$ membership queries and
+wrote an ordinary tree with $236$ leaves and depth $11$.
+The tree agreed with the target on all $32{,}768$ inputs.
+This small instance tests the learner and the monotone
+extension formula independently of the asymptotic construction.
+
+\subsection*{Remaining question}
+The lower bound permits complete information about the target.
+It places no limit on the computation used to pick among the
+allowed roots. It leaves open the cost of a learner that uses
+other tests, or one that applies these choices to a different
+function approximating its target. For purity we bound the length of a strictly decreasing
+subsequence of horizons for each score. Whether one can remove
+that schedule condition is also open here.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{adaptive}
+N.~Abdul-Hadi.
+A limit on adaptive influence rankings for decision-tree learning.
+\href{https://github.com/nazeeh111/open-mathematics/blob/5494c62874a2688121f8e3ae85b5cb670c40dfe9/problems/23-decision-tree-learning/adaptive-greediness.pdf}{Preprint, 2026}.
+
+\bibitem{selectors}
+N.~Abdul-Hadi. Exact learning of monotone selectors and the
+cost of detecting relevance.
+\href{https://github.com/nazeeh111/open-mathematics/blob/1248f297398e652eccdf79ecce8c9a7f08f5f0b0/problems/23-decision-tree-learning/gate-rank/selectors.pdf}{Preprint, 2026}.
+
+\bibitem{short}
+N.~Abdul-Hadi. Influences and short certificates in monotone
+decision tree learning.
+\href{https://github.com/nazeeh111/open-mathematics/blob/f6cc0efcab2c4d58506427e12d5586ac92aa8fda/problems/23-decision-tree-learning/gate-rank/greedy.pdf}{Preprint, 2026}.
+
+\bibitem{lists}
+N.~Abdul-Hadi.
+Learning monotone decision trees from partial certificate lists.
+\href{https://github.com/nazeeh111/open-mathematics/blob/7ad45fbb7768642850b8fb72f3b6d4dd3a9688bb/problems/23-decision-tree-learning/gate-rank/certificates.pdf}{Preprint, 2026}.
+
+\bibitem{smooth}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Decision tree heuristics can fail, even in the smoothed setting.
+\ax{2107.00819}, 2021.
+
+\bibitem{almost}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Properly learning decision trees in almost polynomial time.
+\emph{FOCS 2021}, 920--929. \ax{2109.00637}.
+
+\bibitem{problem}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Open problem: Properly learning decision trees in polynomial time?
+\emph{COLT 2022}, \href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{PMLR \textbf{178}}, 5619--5623.
+
+\bibitem{blt}
+G.~Blanc, J.~Lange and L.-Y.~Tan.
+Top-down induction of decision trees: Rigorous guarantees
+and inherent limitations. \emph{ITCS 2020}. \ax{1911.07375}.
+
+\bibitem{look}
+S.~Esmeir and S.~Markovitch. Anytime learning of decision trees.
+\href{https://www.jmlr.org/papers/volume8/esmeir07a/esmeir07a.pdf}{JMLR \textbf{8} (2007)}, 891--933.
+
+\bibitem{wang}
+M.~Wang.
+\emph{The cost of returning a decision tree under the uniform distribution}.
+\href{https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf}{Preprint, revision of 15 December 2026}.
+\end{thebibliography}
+\end{document}

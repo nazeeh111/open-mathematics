@@ -1,0 +1,2110 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt,reqno]{amsart}
+\usepackage[letterpaper,left=1.12in,right=1.12in,top=1in,bottom=1.02in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext}
+\usepackage{amsmath}
+\usepackage{newtxmath}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{microtype,booktabs,tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Unsigned minors and stability in real phase retrieval},pdfauthor={Nazeeh Abdul-Hadi}}
+\definecolor{ink}{HTML}{18334A}
+\definecolor{sea}{HTML}{006C69}
+\definecolor{rust}{HTML}{AC421F}
+\definecolor{guide}{HTML}{B6C4CF}
+\definecolor{slate}{HTML}{465E72}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\clubpenalty=6000 \widowpenalty=6000 \displaywidowpenalty=4000
+
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{example}{Example}
+\newcommand{\paperid}{b768c1b24af245f1406a139ce7203fe51ef7aaf2}
+\newcommand{\companion}[1]{\href{https://github.com/nazeeh111/open-mathematics/blob/\paperid/problems/balan-wang/#1.pdf}{manuscript}}
+\raggedbottom
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{1em}
+\title[Unsigned minors and real phase retrieval]{\large Unsigned minors and stability\\ in real phase retrieval}
+\author{Nazeeh Abdul-Hadi}
+\date{December 2026}
+\subjclass[2020]{Primary 15A15, 42C15. Secondary 15A18, 51M04, 65G20}
+\keywords{Real phase retrieval, determinants, Pl\"ucker coordinates, circuit imbalance, flags, singular values}
+\begin{document}
+\begin{abstract}
+At the minimum number of real magnitude measurements,
+how well can a deterministic array separate signals?
+We give a way to search for stable arrays using only positive
+numbers. The numbers represent approximate volumes of square
+blocks. Each local test compares three products, asking whether
+the largest is close to the sum of the other two. We reconstruct
+a real subspace and bound its stability by adding errors along
+row exchanges. A second criterion treats nested subspaces.
+These give equivalent formulations of the Balan--Wang conjecture,
+which remains open.
+For seven rows and either three or four columns, we prove that
+the smallest possible worst ratio of volumes differing by one
+row is $3.0204817747\ldots$ and classify the minimizers.
+With four columns and maximum row norm one, this constraint
+lowers the best separation constant from $0.18452\ldots$ to
+$0.17476\ldots$. We determine its sharp initial rate of recovery
+as the constraint is relaxed and compare the two optimal designs
+under additive Gaussian noise.
+\end{abstract}
+\maketitle
+
+\section{From signal separation to volumes}
+
+A real sensor measures the magnitude of an inner product.
+Reversing a signal changes none of the readings, so the natural
+distance between signals $x,y\in\R^m$ is
+\[
+        d(x,y)=\min\{\|x-y\|,\|x+y\|\}.
+\]
+Throughout, vector norms are Euclidean and matrix norms are
+operator norms. Stack the sensors as the rows of $A$. The data
+are the coordinatewise magnitudes $|Ax|$. For a set $B$ of row
+labels let $A_B$ keep just those rows. Write
+\[
+ R(A)=\max_i\|A_{i,:}\|,\qquad
+ \omega(A)=\min_{|B|=m}\sigma_{\min}(A_B).
+\]
+Full spark means every $m$-row block is invertible. At $n=2m-1$
+rows the score $\omega$ measures the least possible separation.
+\begin{equation}\label{eq:amplitudes}
+ \inf_{x\ne\pm y}\frac{\||Ax|-|Ay|\|}{d(x,y)}=\omega(A),
+ \qquad
+ \sup_{x\ne\pm y}\frac{\||Ax|-|Ay|\|}{d(x,y)}=\|A\|.
+\end{equation}
+For each row the absolute difference of the two amplitudes is
+the smaller of the absolute measurements on $x-y$ and $x+y$.
+At least $m$ rows choose the same vector. Conversely, take $x-y$
+to be a unit least singular vector on a worst block, and $x+y$
+a unit vector killed by the remaining rows. This gives equality
+on the left. The right side follows from the triangle inequality
+with equality in the supremum by taking $y=0$. With fewer rows,
+partitioning them into two sets of size below $m$ and using two
+null vectors gives a pair of indistinguishable signals.
+
+\subsection{The question}
+At this minimum count put
+$\Omega_m=\max_{R(A)\le1}\omega(A)$. Compactness gives a maximum.
+It is positive, for example by a Vandermonde construction.
+Balan and Wang \cite[Conjecture 5.1]{BW} ask whether absolute
+constants $C>0$ and $0<\beta<1$ satisfy
+\begin{equation}\label{eq:BW}
+                 \Omega_m\le C\beta^m\qquad(m\ge2).
+\end{equation}
+See \cite[Conjecture 20]{Random} for the question and \cite{Ha} for
+\eqref{eq:amplitudes}. The matrix may be chosen deterministically
+and differently at each size.
+
+A useful test is to fix $m-1$ rows and compare the volumes
+obtained by completing them in two ways. For full-spark $A$ put
+\[
+       K(A)=\max_{|I\cap J|=m-1,\ |I|=|J|=m}
+             \frac{|\det A_I|}{|\det A_J|}.
+\]
+For a fixed common set the volume equals its base volume times
+the perpendicular height of the last row. Thus the ratio compares
+two heights. It is unchanged under a common invertible change of
+coordinates in the signal space.
+
+Here is why the ratio captures the exponential question. A row
+expressed in a basis of other rows has coefficients given by
+single exchanges, so $K(A)\le R(A)/\omega(A)$. Conversely, let
+$Q$ be an orthonormal column basis of $A$. Express all $n$ rows
+in any basis $B$ of size $m$. The resulting matrix
+$Q Q_B^{-1}$ contains an identity block. Its other $m(n-m)$
+entries have magnitude at most $K(A)$. Hence
+\begin{equation}\label{eq:conversion}
+       R(Q)\le1,\qquad
+       \omega(Q)\ge\big(1+m(n-m)K(A)^2\big)^{-1/2}.
+\end{equation}
+These comparisons lose at most a polynomial factor at the
+critical count. In particular, \eqref{eq:BW} asks whether
+$\log K(A)\ge c m$ uniformly for all sufficiently large $m$.
+Thus the best possible base can be studied using volumes
+alone, even though at fixed size the two objectives can have
+different optimizers. In what follows all unqualified logarithms are
+natural.
+
+\subsection{How to read the results}
+\emph{For the unrestricted problem,} Section~\ref{sec:lift}
+replaces the determinants by a table of
+positive numbers. No realizability hypothesis is imposed.
+Small relative errors in elementary identities suffice to recover
+a matrix with a certified score. Section~\ref{sec:flags} uses a
+table for all subset sizes at once. It explains why a method
+that keeps the ratios small along each order of row selection
+can still fail to give even a single matrix.
+Section~\ref{sec:growth} gives a precision bound, a criterion
+using only one determinant in each dimension, and small exact
+optima for nested spaces.
+
+\emph{For an exact comparison of sensor designs,} Section~\ref{sec:seven} solves the
+single-exchange problem for seven rows. Sections~\ref{sec:cost}
+and~\ref{sec:risk} compare the consequences for stability and for
+reconstruction in Gaussian noise. Section~\ref{sec:examples}
+gives finite tests and the remaining obstacle.
+
+\subsection{Related results}
+For a full-spark array, the minimal dependencies of the columns
+of $A^\top$ live on $m+1$ labels. The alternating vector of
+maximal minors is such a dependency. Thus $K(A)$ is the circuit
+imbalance of $A^\top$ in the terminology of
+\cite{DHNV,DEPRS}. See also \cite{Orbit} for the related
+optimization over row scalings.
+
+Squaring the volume table gives points of the squared
+Grassmannian when the data are exact. Al Ahmadieh and Vinzant
+\cite[Corollary 6.4]{AV} characterize this image by conditions
+from the principal minor problem. Devriendt, Friedman, Reinke
+and Sturmfels \cite[Section 3]{DFRS} discuss its equations.
+Our setting is the strictly positive real locus. We use the
+three products from a single short Pl\"ucker relation at a time,
+and quantify the effect of errors on the recovered subspace.
+The exact line-embedding principle underlying
+Lemma~\ref{le:diam} goes back to Menger, see \cite{DD}.
+Our estimate also applies when the input distances do not
+satisfy the triangle inequality exactly.
+
+Finally, a random matrix with a density has full spark almost
+surely, since each determinant is a nonzero polynomial.
+This gives no uniform lower bound. For independent standard
+Gaussian entries the $m$th root of the score at the critical
+count tends in probability to $1/4$ \cite{Sh,Ha}. Dividing by
+the largest row length preserves this rate, since that length
+divided by $\sqrt m$ tends to one in probability.
+The universality results of \cite{WHY} impose distributional
+hypotheses. On the deterministic side the upper bound
+$O(m^{-2-1/32000})$ in \cite{Gain} and the explicit lower
+examples in \cite{Ell} still leave a gap. The latter require
+any base in \eqref{eq:BW} to exceed $0.4784266948571$.
+\section{Recovering real measurements from approximate identities}
+\label{sec:lift}
+
+Fix $2\le m\le n-2$ and put $[n]=\{1,\ldots,n\}$.
+Suppose a table assigns a positive number $p_I$ to every
+$m$-element subset $I$ of $[n]$. Use concatenation for adjoining
+labels and a minus sign for deleting one. Define the local ratio
+\[
+  K=\max_{\substack{|J|=m-1\\ i,j\notin J,\ i\ne j}} p_{Ji}/p_{Jj}.
+\]
+Both orders of a pair are used, so $K\ge1$. For every $(m-2)$-set
+$S$ and four distinct labels $a,b,i,j$ outside it, form
+\begin{equation}\label{eq:side}
+  p_{Sab}p_{Sij},\qquad p_{Sai}p_{Sbj},\qquad p_{Saj}p_{Sbi}.
+\end{equation}
+If $L$ is the largest and $M,N$ are the others, define
+\[
+ \delta=\max |L-M-N|/L .
+\]
+The maximum runs over all these tests. Each two of the three
+products differ by a factor of at most $K^2$.
+
+For $p_I=|\det A_I|$, all tests have defect zero. In fact one
+can quotient by the rows in $S$. The three signed products then
+satisfy the ordinary two-dimensional determinant relation. We
+prove a converse with an error bound. It uses neither an initial
+sign assignment nor a bound on the ratio of distant entries.
+
+\begin{theorem}\label{th:lift}
+Set
+\[
+ d=\min(m,n-m),\quad E=m(n-m),\quad
+ G=(1+EK^2)^{1/2},\quad h=3d\sqrt E\,K\delta .
+\]
+Assume $100 K^2\delta\le 1$. From a single base $B$ and the
+entries at distance at most two from it, one can construct a real
+$n$ by $m$ matrix $C$ with $C_B=I_m$, unique up to row and
+column signs in the construction below. Distance counts single
+row exchanges. For an orthonormal column basis $Q$ of $C$,
+\begin{equation}\label{eq:output}
+         \min_{|J|=m}\sigma_{\min}(Q_J)\ \ge\ G^{-1}-h .
+\end{equation}
+If $h<G^{-1}$, put $p'_I=|\det C_I|$. Every adjacent pair $I,J$
+satisfies
+\begin{equation}\label{eq:recover}
+ \left|\frac{p'_I}{p'_J}-\frac{p_I}{p_J}\right|
+              \le \frac{G h}{G^{-1}-h}.
+\end{equation}
+In particular, zero defect is sufficient for exact realization,
+with $|\det C_I|=p_I/p_B$ for every $I$.
+\end{theorem}
+
+Here and below we label columns of a matrix in base $B$ by the
+members of $B$. Order has no effect on absolute determinants.
+An orthonormal column basis always has maximum row length at most
+one. A common scaling to make this maximum one can only improve
+the bound.
+
+\subsection{A worked example}
+
+Take two columns and four rows. Normalize rows 1 and 2 to be the
+standard basis, and suppose the six absolute minors are
+\[
+ \begin{array}{c|rrrrrr}
+       I&12&13&14&23&24&34\\ \hline
+       p_I&1&1&1&1&2&3
+ \end{array}
+ \qquad
+ C=\begin{pmatrix}1&0\\0&1\\1&1\\2&t\end{pmatrix}.
+\]
+By row and column signs one may take the first three unknown
+entries to be positive, as shown. The data involving a basis
+row give $|t|=1$. The last datum then gives $|t-2|=3$, forcing
+$t=-1$. Equivalently, the three products are $3,2,1$. The
+largest is the sum of the other two.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.28cm,y=1.28cm,line join=round,font=\small]
+  \begin{scope}
+    \fill[slate!10] (0,0)--(2,1)--(3,2)--(1,1)--cycle;
+    \foreach \j in {0,1,2}{\draw[guide!65,line width=.35pt] (-.17,\j)--(3.28,\j);}
+    \foreach \j in {0,1,2,3}{\draw[guide!65,line width=.35pt] (\j,-.18)--(\j,2.2);}
+    \draw[slate,densely dashed,thick] (1,1)--(3,2)--(2,1);
+    \draw[ink,->,line width=.9pt] (0,0)--(1,1);
+    \draw[slate,->,line width=1pt] (0,0)--(2,1);
+    \node[anchor=south east,inner sep=2pt] at (1,1) {$(1,1)$};
+    \node[anchor=north west,inner sep=2pt] at (2,1) {$(2,1)$};
+    \node[anchor=north east,inner sep=2pt] at (0,0) {$0$};
+    \node[slate,font=\sffamily\small] at (1.5,2.64) {If $t=1$, the area is $1$};
+    \fill[ink] (0,0) circle (1.35pt);
+  \end{scope}
+  \begin{scope}[shift={(5.09,1)}]
+    \fill[sea!13] (0,0)--(2,-1)--(3,0)--(1,1)--cycle;
+    \foreach \j in {-1,0,1}{\draw[guide!65,line width=.35pt] (-.17,\j)--(3.28,\j);}
+    \foreach \j in {0,1,2,3}{\draw[guide!65,line width=.35pt] (\j,-1.18)--(\j,1.2);}
+    \draw[sea,densely dashed,thick] (1,1)--(3,0)--(2,-1);
+    \draw[ink,->,line width=.9pt] (0,0)--(1,1);
+    \draw[sea,->,line width=1pt] (0,0)--(2,-1);
+    \node[anchor=south east,inner sep=1pt] at (1,1) {$(1,1)$};
+    \node[anchor=north west,inner sep=2pt] at (2,-1) {$(2,-1)$};
+    \node[anchor=north east,inner sep=2pt] at (0,0) {$0$};
+    \node[sea,font=\sffamily\bfseries\small] at (1.5,1.64) {If $t=-1$, the area is $3$};
+    \fill[ink] (0,0) circle (1.35pt);
+  \end{scope}
+\end{tikzpicture}
+\caption{Recovering a sign from an area. Each shaded parallelogram
+is spanned by rows 3 and 4. The data require the one on the right.
+The grid measures the area in coordinate units.}
+\label{fig:sign}
+\end{figure}
+
+For a large table one must check that choices made on overlapping
+rectangles agree. The next lemma gives this consistency even for
+approximate data.
+
+\subsection{How to infer the signs}
+
+There is a unique largest product in each test. A tie would give
+defect at least $1/K^2$. In base $B$, prescribe
+\[
+         |c_{ia}|=p_{B-a+i}/p_B,\qquad i\notin B,\ a\in B.
+\]
+For $a,b\in B$ distinct and $i,j\notin B$ distinct, put
+$S=B\setminus\{a,b\}$. Let $s_{ij,ab}=-1$ if the first product
+of \eqref{eq:side} is largest, and $s_{ij,ab}=1$ otherwise.
+We seek entry signs with product $s_{ij,ab}$ on the four
+corners of this rectangle.
+
+\begin{lemma}\label{le:rect}
+For any three distinct outside labels $i,j,k$,
+\[
+       s_{ij,ab}s_{ik,ab}s_{jk,ab}=1 .
+\]
+The analogous identity holds for three inside labels and a fixed
+outside pair.
+\end{lemma}
+\begin{proof}
+For this argument suppress $S$ in the subscripts and write
+\[
+  t_i=p_{ai}/p_{bi},\qquad
+  z_{ij}=p_{ab}p_{ij}/(p_{bi}p_{bj}).
+\]
+The sides of a test are now $z_{ij},t_i,t_j$. We have
+$1/K\le t_i\le K$ and $z_{ij}\le 2K/(1-\delta)\le 3K$.
+The choice of the largest side gives
+\[
+  \big|z_{ij}-|t_i-s_{ij,ab}t_j|\big|\le 3K\delta .
+\]
+Indeed if $t_i$ or $t_j$ is largest the two smaller sides
+sum to within $3K\delta$ of it. The test with labels $b,i,j,k$
+also gives a signed sum of $z_{ij},z_{ik},z_{jk}$ within
+$3K\delta$ of zero. All these statements hold as well with
+$t_i$ replaced by $1/t_i$ and $z_{ij}$ by $z_{ij}/(t_it_j)$,
+by interchanging $a,b$. The signs $s_{ij,ab}$ do not change.
+
+Suppose the sign product were negative. Put
+$u_i=t_i$, $u_j=s_{ij,ab}t_j$, $u_k=s_{ik,ab}t_k$.
+Some signed sum of
+\[
+             u_i-u_j,\quad u_i-u_k,\quad u_j+u_k
+\]
+has magnitude at most $12K\delta$. Up to an overall sign its
+half is one of $u_i,u_j,u_k,u_i-u_j-u_k$, allowing signs on
+single entries. Since $6K\delta<1/K$, only the last is
+possible. Repeating the argument with reciprocals gives
+\[
+ |u_i-u_j-u_k|\le 6K\delta,\qquad
+ |1/u_i-1/u_j-1/u_k|\le 6K\delta .
+\]
+It follows that $(u_j+u_k)(1/u_j+1/u_k)$ lies between
+$(1-6K^2\delta)^2$ and $(1+6K^2\delta)^2$. This is impossible
+over the reals. The product is at least four for equal signs
+and nonpositive for opposite signs.
+
+For the inside version apply the outside result to the
+complementary table $\widetilde p_J=p_{[n]\setminus J}$ in base
+$[n]\setminus B$. The three products, including the distinguished
+one, are preserved up to interchange of the last two.
+\end{proof}
+
+We can therefore assign positive signs on one outside row and
+one column of the rectangle of unknowns. This forces every other
+entry by the rectangle containing the two chosen indices.
+Lemma~\ref{le:rect} first gives all rectangles containing the
+chosen row, then all remaining rectangles. Reversing signs on
+entire rows or columns accounts for every other solution, with
+matching signs on the identity rows when needed. Write $C^B$
+for the resulting matrix and $V_B$ for its column space.
+
+\subsection{One exchange and a path}
+
+Let $B'=B-a+i$. In $C^B$ use the rows of $B'$ as the new
+identity matrix by multiplying on the right by the inverse of
+the corresponding square block. Write the result as $Z$.
+For $j\notin B$ different from $i$, and $b\in B$ different from
+$a$, its exterior entries are
+\begin{equation}\label{eq:exchange}
+ z_{ai}=1/c_{ia},\quad z_{ab}=-c_{ib}/c_{ia},\quad
+ z_{ji}=c_{ja}/c_{ia},\quad
+ z_{jb}=c_{jb}-c_{ja}c_{ib}/c_{ia}.
+\end{equation}
+The first three have the prescribed magnitudes in base $B'$.
+Set
+\[
+     U=|c_{jb}|,\qquad V=|c_{ja}c_{ib}/c_{ia}|,\qquad
+     W=p_{B'-b+j}/p_{B'} .
+\]
+These are the same three products as in \eqref{eq:side} after
+division by $p_Bp_{B'}$, with the first product giving $W$.
+Here $U,W\le K$, so $\max(U,V,W)\le3K$.
+If $W$ is largest, the last entry in \eqref{eq:exchange} is a
+sum in magnitude. Otherwise it is a difference in magnitude,
+with larger summand determined by the largest product.
+Consequently
+\[
+                 \big||z_{jb}|-W\big|\le 3K\delta .
+\]
+In particular $z_{jb}\ne0$. Its sign gives exactly the prescribed
+rectangle sign in the new base for rows $a,j$ and columns $i,b$.
+Indeed $z_{ai}z_{ab}z_{ji}z_{jb}$ is negative precisely when $U$
+is largest, and $U$ is the distinguished product for that new
+rectangle after the same division.
+
+Align the new chart $C^{B'}$ with the signs of $Z$ on exterior
+row $a$ and column $i$, by row and column signs preserving the
+identity rows. Then every exterior sign agrees by the preceding
+calculation. Thus the operator norm of the difference of these
+two matrices is at most $3\sqrt E\,K\delta$, by their Frobenius
+distance.
+
+Measure the distance between two $m$-planes by the operator
+norm of the difference of their orthogonal projections. For
+matrices with a common identity block this distance is at most
+the norm of their difference. Indeed, a unit vector in either
+space uses a coefficient vector of norm at most one, so its
+distance to the other space has the asserted bound. The larger
+of the two directional bounds equals the projection distance,
+as is also seen by squaring the difference of the projections
+and splitting into the range and kernel of the first one.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+  \foreach \stage/\x/\rows in {0/0/{1,2,3,4},1/3.49/{1,2,4,5},2/6.98/{1,4,5,7},3/10.47/{4,5,6,7}}{
+    \begin{scope}[shift={(\x,0)}]
+      \foreach \i in {1,...,7}{
+        \node[slate!65] at ({.35*(\i-1)},0) {\strut$\i$};
+      }
+      \foreach \i in \rows{
+        \fill[sea!12] ({.35*(\i-1)-.165},-.25) rectangle ++(.33,.50);
+        \draw[sea,line width=.75pt] ({.35*(\i-1)-.155},-.25)--++(.31,0);
+        \node[ink] at ({.35*(\i-1)},0) {\strut$\i$};
+      }
+      \node[ink] at (1.05,-.68) {$B_{\stage}$};
+    \end{scope}
+  }
+  \foreach \x/\from/\to in {2.46/3/5,5.95/2/7,9.44/1/6}{
+    \draw[ink,->,thick] (\x,0)--++(.68,0);
+    \node[rust] at ({\x+.34},.54) {$\from\mapsto\to$};
+  }
+\end{tikzpicture}
+\caption{Three exchanges take $B_0$ to $B_3$. Underlined labels
+are the basis rows at each step. We compare column spaces after
+matching row signs. Each step adds at most $3\sqrt{E}\,K\delta$
+to the projection error, irrespective of the conditioning of the
+coordinates.}
+\label{fig:path}
+\end{figure}
+
+Right multiplication did not change $V_B$. Independent row signs
+are orthogonal maps. Along any path of length at most $d$ from
+the starting base $B$ to $J$, compose the row signs and use the
+triangle inequality. This gives
+\[
+          \|P_{V_B}-P_{D V_J}\|\le h
+\]
+for some diagonal sign matrix $D$, which may depend on the path.
+In particular the errors add even if the successive changes of
+coordinates are badly conditioned.
+
+\begin{proof}[Proof of Theorem~\ref{th:lift}]
+For every $J$ there is such a path by exchanging the missing rows.
+The chart in base $J$ has operator norm at most $G$, since its
+exterior block has $E$ entries of magnitude at most $K$. Its
+column space, also after row signs, has least restriction to $J$
+at least $1/G$. For a plane $V$ with orthonormal basis $Q_V$ and
+restriction matrix $R_J$, the $m$ singular values of $R_J P_V$
+are those of $R_J Q_V$, since their row Gram matrices coincide.
+The singular value perturbation bound therefore gives
+\eqref{eq:output}.
+
+Suppose $h<1/G$. Let $Y$ be the aligned chart in base $J$, with
+column signs restoring the identity block. For a unit coordinate
+vector $e_a$ in that block choose $x\in V_B$ with $R_Jx=e_a$.
+Then $\|x\|\le(1/G-h)^{-1}$. The map $I-Y R_J$ vanishes on
+$D V_J$ and has norm at most $G$, since its only nonzero block
+row is the concatenation of the negative exterior block and an
+identity matrix. Hence
+\[
+       \|x-Y e_a\|\le G\|x-P_{D V_J}x\|
+                      \le Gh/(1/G-h).
+\]
+The two vectors give the corresponding single-exchange
+coefficients in their respective charts. Taking absolute values
+and applying Cramer's rule proves \eqref{eq:recover}. At zero
+defect all ratios agree. The graph of exchanges is connected and
+the constructed determinant at $B$ is one.
+\end{proof}
+
+\goodbreak
+\begin{corollary}\label{co:threshold}
+In the critical case $n=2m-1$, write $\omega(A)$ for the least
+singular value minimized over all square row blocks. Impose the
+budget of maximum row length one. The unrestricted exponential
+bound $\omega(A)\le C\beta^m$, for some universal $C>0$,
+$0<\beta<1$ and every full-spark real array, fails if and only
+if there are tables in unbounded
+dimensions $m\ge3$ with
+\begin{equation}\label{eq:relax}
+              \log K=o(m),\qquad
+              100 m^3 K^2\delta\le1 .
+\end{equation}
+\end{corollary}
+\begin{proof}
+If the bound is false, there is a sequence of normalized arrays
+of score $\exp(-o(m))$. Indeed the $m$th roots of the optimal
+scores have limit superior one, since each score is at most
+one by the row budget. Use the absolute determinants as the table.
+Cramer's rule gives $K\le1/\omega(A)$ by bounding the norm of
+a row times the inverse of a square block. Conversely,
+$G\le 2mK$ and $Gh\le6m^3 K^2\delta\le 0.06$.
+The construction gives an array of score at least $1/(4mK)$.
+\end{proof}
+
+\section{One table for nested spaces}\label{sec:flags}
+
+Consider a chain of subspaces
+\[
+     V_1\subset V_2\subset\cdots\subset V_N=\R^N,\qquad
+     \dim V_r=r .
+\]
+This is a complete flag. Choose an orthogonal matrix whose first
+$r$ columns span $V_r$ for every $r$. Its score is the least
+singular value seen among the restrictions of those columns to any
+$r$ rows, over all $r$. Each restriction tests how much of a vector
+in $V_r$ survives on the specified coordinates. Let $F_N$ be the
+maximum flag score. A maximum exists by compactness. It is positive
+by orthogonalizing the columns of a Vandermonde matrix at distinct
+real nodes in order.
+
+Let $\Pi_m$ denote the maximum of $\omega$ at the critical count
+among matrices with orthonormal columns. With $\Omega_m$ the
+maximum under the longest-row budget, we have
+\begin{equation}\label{eq:flagsandframes}
+   \Pi_m\le\Omega_m\le\sqrt{2m-1}\,\Pi_m,\qquad
+   \Pi_N\le F_N\le\Pi_{\lceil N/2\rceil}.
+\end{equation}
+For the first comparison use the operator norm bound
+$\sqrt{2m-1}$ and take an orthonormal column basis. For the last
+inequality take the middle space of the flag. If $N$ is even,
+delete one row to reach the critical count, then orthonormalize.
+The column Gram matrix after deletion is bounded above by the
+identity, so this step can only increase the score of the surviving
+blocks. We may assume positive flag score.
+
+For the remaining inequality start with a full-spark Parseval
+matrix $A$ with $N$ columns and $2N-1$ rows, where Parseval means
+$A^\top A=I$. Choose $N$ rows $B$ and order the remaining rows.
+Take $V_r$ for $r<N$ to be the row span of the first $r$ rows of
+$A_{B^c}A_B^{-1}$. For any $y\in V_r^\perp$, the vector
+$A_B^{-1}y$ is annihilated by those $r$ outside rows of $A$.
+Restoring them to any $N-r$ rows from $B$ gives
+\[
+  \|y_{I^c}\|\ge\omega(A)\|A_B^{-1}y\|\ge\omega(A)\|y\|,
+                     \qquad |I|=r .
+\]
+This is the required bound for $V_r$ on $I$. Indeed the squared
+least restrictions in the two complementary tests are both one
+minus the squared norm of the map $V_r^\perp\to\R^I$. For the
+$V_r$ test this follows by using the row Gram matrix of the
+restricted orthonormal basis. This proves \eqref{eq:flagsandframes}.
+
+\subsection{A scalar criterion on triples}
+
+This time assign $p_S>0$ to \emph{every} subset of $[N]$.
+The scale at each size is free. Let $K$ be the maximum of all
+single-exchange ratios within individual sizes. The three numbers
+to test for each $S$ and distinct $i,j,k\notin S$ are
+\begin{equation}\label{eq:tri}
+        p_{Si}p_{Sjk},\qquad p_{Sj}p_{Sik},\qquad p_{Sk}p_{Sij}.
+\end{equation}
+Let $\varepsilon$ be the maximum of $|L-M-N'|/L$ over these
+tests, where $L$ is largest and $M,N'$ are the other two entries.
+
+\begin{theorem}\label{th:flags}
+Let $N\ge5$.
+\begin{enumerate}
+\item A positive table consists of absolute minors on the first
+$|S|$ columns of a single real orthogonal matrix, up to a factor
+depending only on $|S|$, if and only if $\varepsilon=0$.
+\item If $10000 N^3 K^6\varepsilon\le1$, one can construct
+a complete flag of score at least $1/(3NK)$.
+\end{enumerate}
+Consequently a disproof of the unrestricted exponential bound is
+equivalent to positive tables in unbounded sizes with
+$\log K=o(N)$ and the error tolerance of part~2.
+\end{theorem}
+
+For necessity in part~1, contract the $|S|$ common rows, using
+their invertible block on the first $|S|$ columns. The remaining
+two columns on the three labels form three planar vectors. The
+signed relation between their first coordinates and their two by
+two determinants gives the asserted equality in magnitudes.
+Row reordering changes only signs. For the asymptotic implication
+from arrays to tables, apply \eqref{eq:flagsandframes} and use
+Cramer's rule at each rank of a maximizing flag to obtain
+$K\le1/F_N$. In the other direction use the same comparison with
+part~2. Since $\lceil N/2\rceil$ is proportional to $N$, the
+subexponential property survives the change of dimension.
+
+\subsection{From three labels to four}
+
+\begin{lemma}\label{le:diam}
+Suppose a symmetric positive list $d_{ij}$ on distinct pairs of
+at least five labels has maximum one and minimum $b>0$. For every
+triangle suppose the largest entry differs from the sum of the
+others by at most $\eta$, where $20\eta<b$. There are real points
+$x_i$ with
+\[
+              |d_{ij}-|x_i-x_j||\le 3\eta.
+\]
+\end{lemma}
+\begin{proof}
+Take $d_{12}=1$ and set $x_1=0,x_2=1,x_i=d_{1i}$ for $i>2$.
+Then $b\le x_i\le1-b+\eta$ and
+$|d_{2i}-(1-x_i)|\le\eta$. Call an interior pair $i,j$ bad
+if its distance is further than $3\eta$ from $|x_i-x_j|$.
+Testing with each endpoint shows that for a bad pair
+\[
+  |d_{ij}-(x_i+x_j)|\le\eta,\qquad
+  |d_{ij}-(2-x_i-x_j)|\le3\eta .
+\]
+Thus $d_{ij}\ge1-2\eta$ and $|x_i+x_j-1|\le2\eta$.
+
+If $i,j$ were bad choose a third interior label $k$. Neither
+$i,k$ nor $j,k$ can be bad. Indeed, if $i,k$ is bad then
+$|x_j-x_k|\le4\eta$, so $j,k$ must also be bad by the lower
+bound $b$. Three distances at least $1-2\eta$ violate the
+triangle test. Interchange $i,j$ for the other case. Now
+\[
+ 1-3\eta\le d_{ik}+d_{jk}
+      \le |x_i-x_k|+|x_j-x_k|+6\eta
+      \le 1-2b+10\eta .
+\]
+The last inequality follows by checking the endpoints of
+$[b,1-b+\eta]$ for the convex function of $x_k$, using
+$|x_i+x_j-1|\le2\eta$. This contradicts $20\eta<b$.
+\end{proof}
+
+For fixed $S$ with at least five labels left, apply the lemma to
+\[
+                 d_{ij}=\frac{p_{Sij}p_S}{p_{Si}p_{Sj}}
+\]
+after dividing by the maximum. The triangle tests are precisely
+\eqref{eq:tri} up to common factors. Pairs sharing a label differ
+by a factor at most $K^2$, hence $b\ge K^{-4}$. The numerical
+hypothesis of Theorem~\ref{th:flags} more than suffices. Each
+distance changes by a relative error at most $3K^4\varepsilon$.
+For four points on the real line, the largest product of two
+disjoint distances equals the sum of the other two products,
+as follows by arranging the points in order. Each original
+product changes by at most $7K^4\varepsilon$ times its own
+value. The function twice the maximum minus the sum of three
+entries changes by at most the sum of their absolute changes,
+since it is the maximum of three linear forms with coefficients
+$\pm1$. Cancelling common factors proves a defect bound
+\begin{equation}\label{eq:layererror}
+                   \delta\le \xi=30K^4\varepsilon
+\end{equation}
+for the four-label tests in that layer.
+
+When four labels remain, use instead the table
+$\widehat p_T=p_{[N]\setminus T}$. Its triangle tests and ratio
+bound are the same. Apply the preceding argument with empty
+common set to this table. The needed three products are unchanged
+up to permutation. This proves \eqref{eq:layererror} for all
+layers. The condition on $N$ has content. On four labels set all
+entries to one except the pair values, which are distances in
+a square with sides one and both diagonals two, measured along
+the edges. Every triangle test holds. The three products $4,1,1$
+cannot be absolute determinant products.
+
+\subsection{Fitting the layers together}
+
+We record the local form of the sign argument. Lemma~\ref{le:rect}
+and its chart construction only require that each two products
+in any one test differ by a factor at most $K^2$, and that
+$100K^2\delta\le1$. Indeed, in the proof the $t_i$'s for fixed
+$a,b$ then differ by a factor at most $K^2$. Rescale them all to
+$[1/K,K]$, rescaling the $z_{ij}$ by the same factor. The reciprocal
+list is rescaled inversely. No test changes. Also, the comparison
+of two charts at one exchange needs the entry bound $K$ only
+in these two charts, to bound $U,W$ in \eqref{eq:exchange}.
+
+For rank $r$ use the starting base $B_r=\{1,\ldots,r\}$ and
+construct the plane $V_r$ given by its chart. For $r=1,N-1$
+the identity block and the prescribed exterior magnitudes suffice,
+since the exterior block has just one column or one row. All
+sign choices are equivalent in these cases and all prescribed
+ratios are realized. For $r=N$ take the entire space. By
+Theorem~\ref{th:lift} every $V_r$ has least restriction at
+least
+\[
+                  (2NK)^{-1}-3N^2 K\xi .
+\]
+Indeed the chart norms are at most $2NK$, and the hypothesis
+ensures $100K^2\xi\le1$.
+
+Fix $1\le r\le N-2$ and introduce one new label $*$. Consider
+the rank $r+1$ table on $[N]\cup\{*\}$ with entries
+\[
+    q_J=p_J \quad (*\notin J),\qquad
+    q_{J*}=\lambda p_J,\quad
+    \lambda=p_{B_{r+1}}/p_{B_r}.
+\]
+A four-label test uses a single layer if $*$ is absent or in the
+common set. If $*$ is one of the four changing labels the test
+is exactly \eqref{eq:tri} up to a common factor. Every test
+thus has defect at most $\xi$ and product ratios at most $K^2$.
+We impose no comparison between remote values of different
+layers.
+
+Form the chart with base $B_r\cup\{*\}$. Its first $r$ columns
+on ordinary rows span $V_r$ up to row signs. The extra entries
+in column $*$ are in magnitude $p_{B_r j}/p_{B_{r+1}}$.
+In the chart with base $B_{r+1}$, the entries on ordinary rows
+give $V_{r+1}$ up to row signs. Its extra row has magnitudes
+$p_{B_{r+1}-j}/p_{B_r}$. Both charts have exterior entries
+bounded by $K$. Exchange $*$ for $r+1$, apply the local
+comparison, then discard row $*$. The resulting two matrices
+still have the identity block on $B_{r+1}$. The first column
+space contains a signed copy of $V_r$, since the pivot only
+changed coordinates. The second is a signed copy of $V_{r+1}$.
+Their projection distance is at most $3NK\xi$.
+
+Starting with $V_1$ and proceeding upward we may therefore choose
+row signs on the successive spaces so that
+\[
+       \|(I-P_{V_{r+1}})P_{V_r}\|\le 3NK\xi .
+\]
+The last inclusion in $\R^N$ is automatic. Correct the spaces
+in reverse order. Starting with $W_N=\R^N$, let
+$W_r=P_{W_{r+1}}V_r$. If the projection distance between
+$W_{r+1}$ and $V_{r+1}$ is at most $(N-r-1)3NK\xi$, every
+unit vector of $V_r$ has distance at most $(N-r)3NK\xi<1$
+from $W_{r+1}$. Thus the projection is injective on $V_r$.
+Its image $W_r$ is that close to $V_r$ in projection distance.
+Indeed the projection of each vector of $V_r$ onto $W_{r+1}$
+is already its projection onto $W_r$, and the two directional
+distances for equal dimensions agree by transposing the matrix
+of inner products between orthonormal bases.
+
+This gives a genuine flag. The singular value perturbation bound
+gives score at least
+\[
+       (2NK)^{-1}-6N^2K\xi\ge(3NK)^{-1}.
+\]
+At zero defect no correction is needed. Theorem~\ref{th:lift}
+gives the prescribed absolute minors up to scale at each rank.
+Choosing compatible orthonormal bases only changes those scales.
+This concludes the proof of Theorem~\ref{th:flags}.
+
+\subsection{Why the order of deletions matters}
+
+For an exact table set $z_i(S)=p_{Si}/p_S$. On inserting $k$,
+\[
+              z_i(Sk)=z_i(S)d_{ik}.
+\]
+One might try to force growth of the ratios by repeatedly picking a
+label $k$ after the other player places distinct real points with
+distances $d_{ik}$. Allow that player to use the whole order of
+previous choices. In this relaxed game start with $z_i=1$ for
+$i=1,\ldots,N$ and place the points at $i$. After choosing $t$,
+the remaining weights are $|i-t|$. Thereafter, whenever the last
+choice was $t$ and weights are proportional to $|i-t|$, place the
+remaining points at $1/(i-t)$. Choosing $j$ multiplies each
+weight by $|i-j|/(|i-t||j-t|)$, so the new weights are
+proportional to $|i-j|$. All ratios stay at most $N-1$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+   \node[ink,align=center] (start) at (0,0)
+        {$\varnothing$\\[-2pt]\small $z_i=1$};
+   \node[ink] (a) at (3,.70) {$\{1\}$};
+   \node[ink] (b) at (3,-.70) {$\{2\}$};
+   \node[ink] (c) at (6,.70) {$\{1,2\}$};
+   \node[ink] (d) at (6,-.70) {$\{1,2\}$};
+   \foreach \s/\t/\i/\dy in {start/a/1/above,start/b/2/below,a/c/2/above,b/d/1/below}{
+      \draw[ink,->,semithick] (\s)--node[midway,\dy=2.0pt,slate,font=\footnotesize\sffamily]{choose \i}(\t);
+   }
+   \draw[guide] (6.90,-1.02)--(6.90,1.02);
+   \node[anchor=west,sea] at (7.25,.70) {$z_3/z_4=1/2$};
+   \node[anchor=west,rust] at (7.25,-.70) {$z_3/z_4=2/3$};
+\end{tikzpicture}
+\caption{Two deletion orders lead to incompatible answers. The two
+paths reach the same set, yet the order-dependent rule predicts
+different ratios. For a valid table both must give
+$p_{\{1,2,3\}}/p_{\{1,2,4\}}$.}
+\label{fig:orders}
+\end{figure}
+
+Figure~\ref{fig:orders} shows why the dependence on the last label is essential to this rule.
+After choosing $1,2$ the weights on labels $3,4$ have ratio
+$1/2$. Reversing the choices gives $2/3$. A table assigns one
+ratio to the same set of two chosen labels. The preceding theorem
+shows how this requirement of a single table, together with
+the local tests, recovers real measurement spaces.
+\section{Further consequences for arbitrary arrays}\label{sec:growth}
+
+\subsection{How much precision is necessary}
+
+The criteria do not require infinitely precise real input, even as
+the dimension tends to infinity. Independently at every rank, scale
+the smallest entry to one. If the original table has width $K$,
+no scaled entry exceeds $K^n$ on $n$ labels, by a path of exchanges.
+Round each value down to $s$ significant binary digits. The result
+is a dyadic rational with relative error at most $u=2^{1-s}$.
+Multiplying a layer by a common power of two clears its denominators.
+
+Suppose the starting data are exact and $u\le1/4$. The new width
+is at most $2K$. Every product drops by at most $2u$ times its
+old value. The defect numerator increases by at most the sum of
+the three changes, at most $4u$ times the old maximum.
+The new maximum is at least $(1-u)^2$ times the old one, so the
+defect is at most $8u$. This applies both to
+\eqref{eq:side} and to \eqref{eq:tri}. Consequently
+\[
+    2^s\ge 6400 m^3 K^2
+      \quad\text{or respectively}\quad
+    2^s\ge 10240000 N^3 K^6
+\]
+suffices in \eqref{eq:relax} or Theorem~\ref{th:flags}.
+With $\log K=o(n)$ at criticality, the mantissa and the binary
+encoding of its exponent together require $o(n)$ bits per entry.
+The number of entries is still exponential.
+
+\subsection{A volume criterion}
+
+Consider square real matrices of size $j$ for which every nonempty
+square submatrix has least singular value at least one.
+This set $\mathcal E_j$ is nonempty, by common scaling of a
+matrix with all minors nonzero. Put
+\[
+  g_j=\inf_{U\in\mathcal E_j}\|U\|,\qquad
+  D_j=\inf_{U\in\mathcal E_j}|\det U|.
+\]
+Here $\|\cdot\|$ is the operator norm.
+
+\begin{proposition}\label{pr:det}
+For $j\ge2$,
+\[
+ \Omega_j\ge(1+2g_j^2)^{-1/2},\qquad
+ g_j\le j\sqrt{j+1}/\Omega_{j+1},\qquad
+ \prod_{k=1}^j (g_k/k)\le D_j\le g_j^j .
+\]
+In particular, the conjecture is equivalent to the existence of
+$c>0$ such that $\log D_j\ge c j^2$ for all sufficiently large $j$.
+\end{proposition}
+\begin{proof}
+Stack the identity above $U/\|U\|$ and delete one row.
+To invert a square block first recover the coordinates selected
+by the identity rows. For the remaining coordinates solve a square
+subsystem of $U$. Its inverse has norm at most one. The right side
+is the other part of the data multiplied by $\|U\|$, less the
+contribution of the known coordinates. Its norm is at most
+$\sqrt2\|U\|$ times the full data norm. This proves the first
+claim, including the case of no missing coordinates.
+
+Next take a maximizing array $A$ for $\Omega_{j+1}$. In a basis $B$
+of largest absolute determinant every entry of
+$Z=A_{B^c}A_B^{-1}$ has magnitude at most one. For equal-sized
+sets $S,T$ of exterior and basis indices, test the block replacing
+$T$ by $S$ on $A_B^{-1}y$, with $y$ supported in $T$. It gives
+\[
+       \|Z_{S,T} y_T\|\ge\Omega_{j+1}\|A_B^{-1}y\|
+                  \ge \Omega_{j+1}\|y_T\|/\sqrt{j+1}.
+\]
+Take any $j$ columns of $Z$, then scale by $\sqrt{j+1}/\Omega_{j+1}$.
+
+For the product inequality write $W=U^{-1}$ and let $h_k$ be
+its largest absolute minor of size $k$, with $h_0=1$. Every
+square $k$-block of $W$ is invertible, by complementary minors.
+Its inverse belongs to $\mathcal E_k$. Indeed, up to permutations
+it is the Schur complement of the complementary block of $U$.
+Each of its square submatrices is the corresponding Schur
+complement in a smaller square block of $U$. Testing the latter
+with the eliminated coordinates chosen to give zero on the
+eliminating rows proves the unit lower bound. For a block
+attaining $h_k$, the cofactor formula now gives
+$g_k\le k h_{k-1}/h_k$. Multiply and use $h_j=1/|\det U|$.
+The last upper bound is immediate from the singular values.
+
+An exponential upper bound for $\Omega_j$ forces exponential
+growth of $g_j$ by the first inequality, so the product has
+logarithm of order at least $j^2$. The reverse implication follows
+from $D_j\le g_j^j$ and the second inequality.
+\end{proof}
+
+In fact a counterexample in this formulation need only satisfy
+$|\det U|=\exp(o(j^2))$ in unbounded sizes. Apply the cofactor
+argument to the actual inverse blocks attaining $h_k$. Since
+all their inverse norms are at least one, some
+$j/2\le k\le j$ then gives an inverse block in $\mathcal E_k$
+of norm $\exp(o(k))$. The stacking argument produces a
+subexponential family. Finding such matrices remains open.
+
+\subsection{A sharp interpretation of the flag score}
+
+In \eqref{eq:flagsandframes} the outside rows were used only
+for their spans. Keeping this freedom gives an exact extremum.
+
+\begin{proposition}\label{pr:largest}
+For $n\ge 2m-1$ the supremum, over full-spark real $n$ by $m$
+matrices and $m$-row blocks $B$, of
+$\omega(A)/\|A_B\|$ is $F_m$.
+\end{proposition}
+\begin{proof}
+The argument for $\Pi_N\le F_N$ works with any $m-1$ outside
+rows and $\|A_B^{-1}y\|\ge\|y\|/\|A_B\|$.
+Conversely, take the first $m$ rows to be the identity and let
+$Q$ be an orthogonal matrix of flag score $F_m$. Use as remaining
+rows
+\[
+       H\,\operatorname{diag}(t^m,t^{m-1},\ldots,t) Q^\top ,
+       \qquad t\longrightarrow\infty ,
+\]
+where $H$ has $n-m$ rows and $m$ columns and all minors
+nonzero. Suppose for a sequence of unit inputs that the data on
+one block remain bounded. If it uses $r$ outside rows, invert the
+submatrix on those rows and the first $r$ columns of $H$. Each of
+the first $r$ components of $Q^\top x$ must tend to zero,
+since the remaining columns grow at most as $t^{m-r}$. For
+$r=m$ this is impossible. For $0<r<m$ every limit point lies
+in the orthogonal complement of the first $r$ columns of $Q$.
+The surviving $m-r$ identity measurements then have norm with lower limit
+at least $F_m$, by the complementary test. The identity block
+already has score one. There are finitely many blocks, proving
+the lower limit and eventual full spark. A common rescaling
+does not change the ratio.
+\end{proof}
+
+\subsection{The first three nontrivial flag optima}
+
+\begin{proposition}\label{pr:small}
+We have $F_2=1/\sqrt2$, $F_3=1/2$ and $F_4=t_*$, the unique root
+in $(0,1/2)$ of
+\[
+     2t^2+\sin\big(\arcsin(\sqrt2\,t)+\arcsin t\big)=1 .
+\]
+\end{proposition}
+\begin{proof}
+The first value follows from the two entries of a unit vector.
+In size three the first and last columns of a flag of score $t>0$
+have every entry of magnitude at least $t$ by complementarity.
+One of the three terms in their inner product has magnitude at
+least $2t^2$ to cancel the other two. It is at most $1-2t^2$ by
+normalization. The columns $(\sqrt2,1,1)^\top/2$ and
+$(-\sqrt2,1,1)^\top/2$ meet the bound.
+
+In size four let $x,y$ be the first two columns. Change row signs
+to make $x$ positive and order the rows so that $y_i/x_i$
+increases. Thus $p_{ij}=x_i y_j-x_j y_i>0$ for $i<j$.
+Form a new plane by replacing $p_{12},p_{34}$ by their geometric
+mean, and likewise $p_{13},p_{24}$, keeping $p_{14},p_{23}$.
+These data still satisfy
+\[
+            p_{13}p_{24}=p_{12}p_{34}+p_{14}p_{23}.
+\]
+They give a real oriented plane by expressing rows two and three
+in the basis of rows one and four, using the indicated ratios.
+
+For the bases $12,23,34,14$, the least restriction on the new
+plane is at least $t$. Indeed take the chart with the two given
+rows forming the identity, and call its exterior block $Z$.
+The least restriction is $(1+\|Z\|^2)^{-1/2}$ by the graph
+description. In each of these four bases the signs of $Z$ can
+be removed by row and column signs, since its entries are signed
+ratios of ordered minors and the base is cyclically adjacent.
+In detail the two exterior rows for bases $12,34$ have signs
+$(-,+)$ and $(+,-)$ respectively, for $23$ the two patterns
+are $(+,-),(-,+)$, and for $14$ both are $(+,+)$.
+The new entry magnitudes are the geometric means of those for
+the original and row-reversed planes. The operator norm of this
+entrywise geometric mean is at most the geometric mean of the
+norms by testing nonnegative unit vectors and applying
+Cauchy--Schwarz to the bilinear form.
+
+Write $u=\sqrt{x_1 x_4}$. A vector of the new plane with both
+endpoints $u$ has equal inner entries
+\[
+     \frac{(\sqrt{p_{13}p_{24}}+\sqrt{p_{12}p_{34}})u}{p_{14}}
+                    \le\sqrt{x_2 x_3}.
+\]
+Here the $p$'s on the right of the construction formulas are
+original minors. The inequality follows from
+$p_{14}x_2=p_{24}x_1+p_{12}x_4$ and
+$p_{14}x_3=p_{34}x_1+p_{13}x_4$.
+Its norm is at most one. Normalizing gives the symmetric unit
+vector $(a,b,b,a)$ with $a\ge t$. The plane is invariant under
+reversal, and its unit antisymmetric vector can be taken to be
+$(-c,-d,d,c)$ with $c,d>0$ by the two endpoint and inner minors.
+In particular $bc-ad>0$.
+
+Now $a^2+b^2=c^2+d^2=1/2$. The restriction to rows $2,3$
+gives $d\ge t/\sqrt2$. On rows $1,2$ the squared least singular
+value is $1/2-ac-bd$, hence at least $t^2$. Write
+$\sqrt2 a=\sin A,\sqrt2 d=\sin D$ using acute angles.
+Then $A+D<\pi/2$ and
+\[
+  2t^2+\sin(A+D)\le1,\qquad
+  A+D\ge\arcsin(\sqrt2 t)+\arcsin t.
+\]
+The displayed function defining $t_*$ increases strictly up to
+$1/2$ and takes values below and above one at the ends.
+This proves $t\le t_*$, since $t\le1/2$ from the first column.
+
+For equality use $a=t_*$, $d=t_*/\sqrt2$ with $b,c$ the positive
+completions. The two indicated unit vectors are orthogonal.
+The inner pair has least singular value $t_*$, the endpoint
+pair at least $t_*$ and the four other pairs have squared least
+singular values $1/2-|ac\pm bd|\ge t_*^2$. Use $(-b,a,a,-b)$
+as the last column, completing the basis arbitrarily. Its
+coordinate magnitudes and those of the first column are at least
+$t_*$. This proves the claim.
+\end{proof}
+
+\section{The best single exchange for seven rows}\label{sec:seven}
+
+The local tests also give a lower-bound method. We apply it to a
+finite version of the determinant question. The result concerns
+the ratio itself, which is also the circuit imbalance of the
+transpose. It is a different objective from maximizing $\omega$.
+For a full-spark matrix define $K(A)$ by the table
+$p_I=|\det A_I|$.
+
+\begin{theorem}\label{th:four}
+Let $\phi=(1+\sqrt5)/2$ and let $k$ be the positive root of
+\[
+              k^2=\phi k+\phi^3 .
+\]
+Over all full-spark real matrices with seven rows and either three
+or four columns,
+\[
+             \min_A K(A)=k,\qquad
+              3.0204817747156<k<3.0204817747157.
+\]
+The minimizing column space in each dimension is unique up to
+coordinate permutations and coordinate signs. The minimum is the
+same under a maximum row length of one. It is also the minimum
+possible ratio of the largest to the smallest absolute maximal
+minor, allowing the two row sets to be arbitrary.
+\end{theorem}
+
+Complementing a column space replaces its maximal minors by
+complementary ones up to signs and one common factor. This
+follows by completing an orthonormal basis and using the
+cofactor identity for complementary minors of an inverse.
+Complementation preserves adjacency. We prove the assertion for
+three columns.
+
+\subsection{The table attaining the bound}
+
+In this section use labels $0,\ldots,6$. Put
+\[
+ c=k/\phi,\qquad a=1+c/\phi,\qquad b=(ak-1)/c,\qquad
+ d=(k+1)/\phi,\qquad e=k+1-\phi .
+\]
+In lexicographic order of triples, take the following absolute
+minors, read from left to right and then down.
+\begin{equation}\label{eq:thirtyfive}
+\begin{array}{rrrrrrrrrrrrrrr}
+ 1&a&b&a&1&c&k&k&c&1&d&a&e&d&1\\
+ 1&d&a&c&e&d&k&1&k&c\\
+ \phi&1&\phi&1&1&\phi&\phi&1&1&\phi .
+\end{array}
+\end{equation}
+The rows of the display begin at $012,123,234$ respectively.
+All entries belong to $[1,k]$. They pass the four-label tests
+with defect zero, as checked below. Thus Theorem~\ref{th:lift}
+constructs a real matrix. The adjacent triples $012,024$ have
+ratio $k$ in the larger-to-smaller order. An explicit
+representative, with the first three rows forming the identity,
+is
+\begin{equation}\label{eq:chart7}
+  C_*=\begin{pmatrix}
+ 1&0&0\\0&1&0\\0&0&1\\1&-c&a\\d&-k&b\\a&-k&a\\c&-c&1
+ \end{pmatrix}.
+\end{equation}
+Expanding its minors using $\phi^2=\phi+1$ and
+$k^2=\phi k+2\phi+1$ gives \eqref{eq:thirtyfive}.
+For four columns take an orthonormal basis of its orthogonal
+complement.
+
+\subsection{The comparison method}
+
+For each pattern of signs of the ordered minors, the signed
+three-term determinant relation specifies which product in
+\eqref{eq:side} must equal the sum of the other two. Write the
+products as $L,U,V$ in this order, so $L=U+V$. Their logarithms
+are linear forms $\ell,u,v$ in the 35 log magnitudes $x_I$.
+For every ordered adjacent pair we also have
+\begin{equation}\label{eq:dir}
+           t-x_I+x_J\ge0,\qquad t=\log K(A).
+\end{equation}
+We use two consequences of the relation. For any competitor in
+this pattern,
+\begin{equation}\label{eq:equal}
+                  2\ell-u-v\ge2\log2 .
+\end{equation}
+For a reference table in the same pattern, denote reference
+values by a subscript zero. Concavity of the logarithm gives
+\begin{equation}\label{eq:tangent}
+ L_0(\ell-\ell_0)-U_0(u-u_0)-V_0(v-v_0)\ge0 .
+\end{equation}
+Indeed $L/L_0$ is the average of $U/U_0,V/V_0$ with weights
+$U_0/L_0,V_0/L_0$. These inequalities apply in every dimension.
+Their sharpness in any particular class must be checked separately.
+
+\subsection{Signs, certificates and uniqueness}
+
+We recall the enumeration of \cite{Seven}. After row signs,
+permutation and a change of basis all $15$ ordered triples containing
+zero have positive sign. To see this, quotient by row zero and
+choose representatives of the six remaining directions in an
+open half-plane, ordered by angle. Write the signs on the 20
+remaining triples in lexicographic order. Extend the initial list one
+position at a time using both signs. Whenever all terms of a
+three-term relation are assigned, discard an extension if its
+three signed products all have the same sign. Here the signed
+products at pivot $v$ and $i<j<l<h$ distinct from $v$ have the
+order and relative signs
+\[
+        [vij][vlh],\qquad -[vil][vjh],\qquad [vih][vjl],
+\]
+where brackets alternate with row order.
+
+The routine \texttt{patterns.py} retains 908 normalized lists.
+It groups them by changing the first two labels, choosing row
+signs to restore positive triples at the first label and sorting
+the remaining labels by their order in the quotient. Each
+obtained list is related by an allowed equivalence. The routine
+checks the groups it removes are disjoint and that they exhaust
+the 908 lists. It is sufficient to cover all realizable patterns.
+The computation uses eleven representatives, always taking the
+lexicographically largest remaining list with $+1>-1$.
+Number the representatives from zero.
+
+For ten of the lists there is a positive combination of
+\eqref{eq:dir} and \eqref{eq:equal} whose left side is just $t$
+and whose right side is at least $(17/10)\log 2$. Here and
+below only the selected rows of a certificate receive positive
+coefficients. Since $2^{17/10}>3.021$, this rules out those
+lists. For list 6 the reference table \eqref{eq:thirtyfive}
+satisfies the specified relations. We select tight edges in
+\eqref{eq:dir} and use \eqref{eq:tangent}. A positive combination
+of the 35 selected inequalities gives $t-\log k\ge0$.
+If equality holds, every one of these inequalities is tight.
+The 35 linear forms are independent after fixing $x_{012}=0$.
+Thus all absolute minors are forced up to scale. Their ratios
+determine the chart up to signs by the construction of
+Theorem~\ref{th:lift}, proving uniqueness. The same example
+attains the lower bound even for the unrestricted ratio of
+largest and smallest minor by \eqref{eq:thirtyfive}. Common
+scaling handles the longest-row budget.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.035cm,y=1.58cm,font=\footnotesize\sffamily,line cap=round]
+ \node[anchor=west,font=\small\sffamily\bfseries,ink] at (-.1,4.98) {Lower bound for the largest single-exchange ratio};
+ \foreach \y in {3.0,3.5,4.0,4.5}{
+   \draw[guide!80,line width=.4pt] (-.23,\y)--(10.33,\y);
+   \node[anchor=east,slate] at (-.30,\y) {\y};
+ }
+ \foreach \j in {0,...,10} {
+   \node[ink] at (\j,2.73) {\j};
+ }
+ \node[slate] at (5,2.40) {Sign class};
+ \draw[rust,line width=.65pt,dashed] (-.23,3.0204817747156)--(10.33,3.0204817747156);
+ \draw[sea,line width=1.1pt,fill=white] (0,4.00000000) circle (2.55pt);
+ \draw[sea,line width=1.1pt,fill=white] (1,4.27636662) circle (2.55pt);
+ \draw[sea,line width=1.1pt,fill=white] (2,3.66791540) circle (2.55pt);
+ \draw[sea,line width=1.1pt,fill=white] (3,4.50630731) circle (2.55pt);
+ \draw[sea,line width=1.1pt,fill=white] (4,3.36358566) circle (2.55pt);
+ \draw[sea,line width=1.1pt,fill=white] (5,3.57092772) circle (2.55pt);
+ \draw[sea,line width=1.1pt,fill=white] (7,3.80901802) circle (2.55pt);
+ \draw[sea,line width=1.1pt,fill=white] (8,3.26228393) circle (2.55pt);
+ \draw[sea,line width=1.1pt,fill=white] (9,4.41135350) circle (2.55pt);
+ \draw[sea,line width=1.1pt,fill=white] (10,3.36358566) circle (2.55pt);
+ \fill[rust] (6,3.0204817747156) ++(0,4pt)--++(-4pt,-4pt)--++(4pt,-4pt)--++(4pt,4pt)--cycle;
+ \draw[rust,thin] (6,3.10)--(6,3.50);
+ \node[rust,anchor=south,font=\footnotesize\sffamily\bfseries] at (6,3.47) {Attained};
+ \node[anchor=west,fill=white,inner sep=1pt,text=rust] at (10.48,3.02048) {$k$};
+\end{tikzpicture}
+\caption{Ten classes are excluded by strict separation.
+Open circles are certified lower bounds and need not be attained.
+The diamond is the exact minimum in class 6. The horizontal
+line marks its value.}
+\label{fig:classes}
+\end{figure}
+
+\subsection{Checking the certificate}
+Number the 420 ordered adjacent pairs lexicographically, starting
+at zero. Continue with the 105 relations in order of the pivot
+and then the four increasing labels. For each representative
+\texttt{dual.json} lists the selected row indices. For example,
+the list giving the sharp bound uses
+\[
+\begin{array}{rrrrrrrrr}
+72&77&83&84&91&93&94&253&255\\
+262&263&277&283&285&420&432&437&440\\
+441&448&461&462&467&468&470&480&486\\
+488&491&500&505&511&512&513&518 .
+\end{array}
+\]
+The checker \texttt{four\_bound.py} forms the linear parts on the
+left and deletes the coordinate of $x_{012}$. With these forms
+as columns it solves for the last unit vector, then verifies
+the combination in all coordinates including the deleted one.
+It checks full column rank, strict positivity of the solution,
+and the right side. For the ten eliminations the right side in
+units of $\log 2$ is twice the sum of the multipliers on the
+relations. For the sharp list the checker tests all 105 equalities
+and every selected edge on the proposed table, so subtracting
+the reference values gives the claimed right side.
+
+All operations use rationals and the relations for $\phi,k$.
+Inverting a linear expression in $k$ uses its conjugate
+$k\mapsto\phi-k$, followed by conjugation
+$\phi\mapsto1-\phi$ on the resulting norm. Each divisor is checked.
+Signs are computed by
+$2k=\phi+\sqrt{5+9\phi}$ and $2\phi=1+\sqrt5$, comparing
+squares only for summands of opposite signs. The computation
+therefore needs no logarithm evaluation. This finishes the proof
+of Theorem~\ref{th:four}.
+\section{What minimizing the ratio costs in stability}
+\label{sec:cost}
+
+The exact determinant optimum gives a natural test of the
+conversion \eqref{eq:conversion}. If we insist on the best
+possible single-exchange ratio, do we also get the most stable
+sensors? In dimension four the answer is negative. We quantify
+the loss, including the rate at which it first decreases when
+the ratio constraint is relaxed.
+
+Keep $k$ from Theorem~\ref{th:four}. For $h\ge0$ define
+\[
+ T(h)=\max\{\,\omega(Y):Y\in\R^{7\times4}\text{ full spark},
+                    \ R(Y)\le1,\ K(Y)\le k e^h\,\}.
+\]
+A positive score is available and any limit with positive score
+has full spark. Thus compactness gives a maximum.
+
+\begin{theorem}\label{th:frontier}
+Write $\tau=T(0)$. Then
+\[
+ 0.17476616349807<\tau<0.17476616349808 .
+\]
+The optimizer at zero is unique up to row signs, permutations
+and right orthogonal maps. There exists a constant
+$8.9351955488<\lambda<8.9351955489$ for which
+\begin{equation}\label{eq:tradeoff}
+       \frac{\tau}{T(h)}\ge 1-\lambda h\qquad(h\ge0),
+ \qquad
+       \frac{\tau}{T(h)}=1-\lambda h+O(h^2)
+                         \quad(h\downarrow0).
+\end{equation}
+For all sufficiently small $h\ge0$ the maximizing matrix is
+unique up to the same equivalences. The optimal value is
+real analytic from the right at zero.
+\end{theorem}
+
+The unrestricted maximum is
+$0.18452481556396\ldots$ by \cite{Seven}. Thus even the
+best choice of coordinates at the optimal determinant ratio
+sacrifices over five percent of that score. The coefficient in
+\eqref{eq:tradeoff} describes a first-order change only.
+
+\subsection{Optimizing one column space}
+
+Write the matrix \eqref{eq:chart7} as $[I_3;D]$, with the blocks
+stacked vertically. Let $C$ be the matrix with first three rows
+$-D^\top$ and last four rows $I_4$. Its columns span the
+orthogonal complement. Write its rows as $c_i^\top$. Put
+$Z_B=C_B^{-1}C_B^{-\top}$ for each four-set $B$.
+For this fixed $C$, minimize $s$ over symmetric $H$ subject to
+\begin{equation}\label{eq:metric}
+        H\succeq Z_B\quad\text{for every }B,\qquad
+        c_i^\top Hc_i\le s\quad(0\le i\le 6).
+\end{equation}
+The first inequalities imply $H$ is positive definite. The best
+score within the column space is the reciprocal square root of
+the minimum. Indeed $Y=C(H/s)^{1/2}$ has score at least
+$1/\sqrt{s}$ and row lengths at most one. Conversely, for any
+feasible $Y=CA$ of positive score $t$, use
+$H=AA^\top/t^2$ and $s=1/t^2$.
+
+Here is a certificate for \eqref{eq:metric}. Use the five row
+labels and four blocks
+\[
+    I=\{0,1,3,4,5\},\qquad
+    \mathcal B=\{0236,0456,1234,1256\}.
+\]
+In addition to $H,s$, introduce $d_i>0$ for $i\in I$ and a
+column $w_B\in\R^4$ for each $B\in\mathcal B$. Set $d_i=0$
+elsewhere. The equations are
+\begin{align}
+    \sum_i d_i&=1,\qquad
+    R_0:=\sum_i d_i c_i c_i^\top=\sum_{B\in\mathcal B}w_B w_B^\top ,
+                                                        \label{eq:dual0}\\
+   c_i^\top H c_i&=s\quad(i\in I),\qquad
+   (H-Z_B)w_B=0\quad(B\in\mathcal B).                  \label{eq:dual1}
+\end{align}
+The four columns $w_B$ are required to be independent. Once
+feasibility is verified, optimality follows. For any feasible
+$(H',s')$,
+\[
+     s'\ge\operatorname{tr}(R_0H')
+       \ge\sum_{B\in\mathcal B}w_B^\top Z_B w_B
+       =\operatorname{tr}(R_0H)=s .
+\]
+Equality forces $(H'-Z_B)w_B=0$ by positive semidefiniteness.
+Independence yields $H'=H$. Consequently $YY^\top$ is
+determined and only an orthogonal choice of signal coordinates
+remains.
+
+\subsection{Verifying the certificate and its dependence on the chart}
+
+The file \texttt{endpoint.py} checks the following facts. The
+32 scalar equations \eqref{eq:dual0}--\eqref{eq:dual1}, counting
+only the upper triangle of the symmetric equation, have an
+isolated solution with nonsingular derivative. Its $s$ lies
+between $32.740499039473$ and $32.740499039474$. The calculation
+also checks the stated bracket for $1/\sqrt s$ directly.
+
+For completeness, here is the validation procedure. The input
+gives a six-decimal starting point. Six approximate Newton steps
+give a center $z$ and an approximate inverse $L$ for the
+Jacobian of the system $f$. Take the closed maximum-norm box
+$U$ of radius $r=10^{-30}$ about $z$. On a mesh of $10^{-60}$
+the checker rounds all interval operations outwards, with square
+roots bounded by integer square roots. The inequalities checked
+are
+\[
+     \|L f(z)\|_\infty<r/2,\qquad
+     \sup_{v\in U}\|I-L f'(v)\|_{\infty\to\infty}<1/2 .
+\]
+The Jacobian uses centered differences of step one, exact for
+quadratic polynomials before interval enclosure. These tests
+make $v\mapsto v-Lf(v)$ a contraction of $U$ into itself and
+imply invertibility of both square factors in $L f'(v)$.
+
+Throughout the box the checker verifies positivity of the five
+weights, independence, positive definiteness of $H$ and strict
+inequalities in \eqref{eq:metric} outside the displayed lists.
+For a listed block it checks positive definiteness of the leading
+three-row principal submatrix of $H-Z_B$ and nonzero last
+coordinate of $w_B$. At the root the null equation then gives
+a positive semidefinite matrix of rank three by the Schur
+complement. Strict tests on interval matrices use a symmetric
+midpoint minus the diagonal of row sums of radii, followed by
+integer elimination. Diagonal dominance justifies this lower
+matrix bound. This proves the endpoint assertion.
+
+The implicit function theorem now gives a real analytic optimum
+$s(C')$ on all sufficiently close charts $C'$ with the same
+identity block. All strict tests persist. The equations and
+the optimality argument still apply. This observation will give
+the sharpness of the slope.
+
+\subsection{A global comparison at the endpoint}
+
+Let $Y$ have row budget one, full spark and the same signs of
+ordered maximal minors as $C$ up to a global sign. Define
+$u_B=C_B^{-\top}w_B$ and
+\begin{equation}\label{eq:func}
+    F(Y)=\sum_{B\in\mathcal B}\sum_i
+       d_i(c_i^\top R_0^{-1}w_B)
+                     (Y_{i,:}Y_B^{-1}u_B).
+\end{equation}
+We have $F(C)=s$ by \eqref{eq:dual0}--\eqref{eq:dual1},
+and $F(Y)\le\sqrt{s}/\omega(Y)$. To see the inequality, let
+$D_0=\operatorname{diag}(d_i)$, let $W$ have columns $w_B$,
+and form $P=D_0^{1/2} C R_0^{-1} W$. Its columns are orthonormal
+by \eqref{eq:dual0} and invertibility of $W$. The functional
+is the Frobenius inner product of $P^\top D_0^{1/2} Y$ with
+the transpose of the matrix with columns $Y_B^{-1}u_B$.
+The first norm is at most one. For the second use
+$\sum_B\|u_B\|^2=s$. The expression is invariant under
+invertible changes of the columns of its argument.
+
+Index variables by triples as in Section~\ref{sec:seven} and put
+\[
+ z_J=\log\frac{|\det Y_{J^c}|}{|\det C_{J^c}|}.
+\]
+Only differences matter. Write $L_e(z)=z_U-z_V$ for the
+ordered edge $e=(U,V)$ in that section. For $i\notin B$ and
+$j\in B$ set $U=(B-j+i)^c$, $V=B^c$, and define
+\[
+ a_{Bij}=s^{-1} d_i(c_i^\top R_0^{-1}w_B)
+           (u_B)_j\,(c_i^\top C_B^{-1})_j,
+       \qquad g(z)=\sum_{B,i,j}a_{Bij}L_e(z).
+\]
+Coordinates indexed by a block use its increasing row order.
+By Cramer's rule the change in each varying factor of
+\eqref{eq:func} is multiplication by $\exp L_e(z)$.
+The certificate checks $a_{Bij}\ge0$, with zeros allowed for
+$d_i=0$. Terms $i\in B$ stay constant. Thus
+\begin{equation}\label{eq:support}
+       \frac{\tau}{\omega(Y)}\ge\frac{F(Y)}s
+          \ge 1+g(z).
+\end{equation}
+
+Let $M_r$ be the linear form on increments in
+\eqref{eq:tangent} divided by $L_0$, using
+\eqref{eq:thirtyfive} for the reference. Index the 105
+relations from zero, separately from the edges. Use
+\[
+ \begin{split}
+ E_*={}&\{72,83,84,91,93,94,253,255,262,263,277,285\},\\
+ R_*={}&\{0,1,3,5,7,12,19,29,33,38,39,47,50,63,64,68,71,76,79,82,85,100\}.
+ \end{split}
+\]
+The program \texttt{sensitivity.py} certifies the identity
+\begin{equation}\label{eq:grad}
+     g=\sum_{r\in R_*}\alpha_r M_r
+                  -\sum_{e\in E_*}\nu_e L_e,\qquad
+     \alpha_r,\nu_e>0,\qquad \lambda=\sum_{e\in E_*}\nu_e .
+\end{equation}
+After deleting the coordinate $012$ the 34 forms are independent.
+The checker solves the square transposed system by interval
+elimination with pivots bounded away from zero and encloses
+$\lambda$ in the interval of Theorem~\ref{th:frontier}.
+Since every form vanishes on constants, the dropped coordinate
+follows.
+
+Each selected edge has reference ratio $k$. Under
+$K(Y)\le k e^h$ we therefore have $L_e(z)\le h$ there.
+As $M_r(z)\ge0$, \eqref{eq:support} implies the desired global
+inequality in sign class 6. In every other class
+$K(Y)\ge 2^{17/10}>3.24$ by the earlier certificates, so
+$h\ge 1-3.021/3.24$ by $\log u\ge1-1/u$.
+Now $\tau/\omega(Y)\ge\tau K(Y)>0.17\cdot 3.24$
+already exceeds $1-\lambda h$. Row signs and permutations
+preserve both objectives and allow the comparison within any
+representative of a class.
+
+\subsection{Why the slope is sharp}
+
+Use the 12 entries of the free block of $C'$ as parameters.
+In normalized log-minor coordinates, fixing $z_{012}=0$, the
+map to the 34 remaining coordinates has derivative of rank 12.
+Indeed the single replacements of the identity rows recover the
+12 nonzero entries up to signs fixed in this neighborhood.
+Differentiating the exact product identities makes every $M_r$
+vanish on the tangent space. Independence in \eqref{eq:grad}
+then implies that
+\[
+                         y=(L_e(z))_{e\in E_*}
+\]
+is a system of real analytic local coordinates, by the inverse
+function theorem.
+
+For the optimum within each such space, the smooth function
+$\sqrt{s(C')/s}$ dominates $1+g(z)$ by \eqref{eq:support},
+with equality at the reference. The derivatives agree there.
+Its partial derivatives in the $y$ coordinates at zero are
+therefore $-\nu_e$, all strictly negative. They stay negative
+in a small open cube about the origin. The best point in that
+cube under $y_e\le h$ is $y_e=h$ for every $e$, provided that
+point satisfies the remaining constraints.
+
+There are four more directed ratios equal to $k$ at the
+reference. The identities
+\[
+      L_{82}=L_{72}+L_{94}-L_{84},\qquad
+      L_{286}=L_{277}+L_{262}-L_{253}
+\]
+are exact. The other two, $L_{77}$ and $L_{283}$, have derivatives
+strictly between $-7$ and $-6$ along the proposed path at zero.
+The checker obtains these by solving $L_e(z')=1$ for
+$e\in E_*$, $M_r(z')=0$ for $r\in R_*$, and $z'_{012}=0$.
+All other inequalities are strict at zero. Thus the path is
+feasible for all sufficiently small $h>0$.
+
+Finally, for $h$ tending to zero every global maximizer must,
+up to equivalence, approach the maximizing space at zero.
+Otherwise a subsequence of the matrices converges to a
+different optimum there, since the scores are at least $\tau>0$.
+The local optimum is therefore the unique global one up to
+equivalence for small $h$. Differentiating along the diagonal
+path proves \eqref{eq:tradeoff} and finishes the proof of
+Theorem~\ref{th:frontier}.
+
+\section{Reconstruction with noisy magnitudes}
+\label{sec:risk}
+
+Call the maximizing array at $h=0$ in
+Theorem~\ref{th:frontier} $A_K$. Let $A_\omega$ maximize the
+unrestricted score, under the same longest-row budget. The
+second matrix is specified by the isolated solution in class 6
+of \cite{Seven}. For a uniform unit signal $x\in\R^4$ and an
+independent standard normal vector $g\in\R^7$, put
+\[
+  y=(|Ax|+\sigma g/2)_+,\qquad
+  \widehat x\in\arg\min_z \||Az|-y\|,\qquad
+  \mathcal R_A(\sigma)=\E\,d(x,\widehat x)^2 .
+\]
+Negative readings are replaced by zero. We minimize over all
+signals, with no unit-norm constraint. For a nonnegative $y$ one
+may first minimize over the signs of $y$ and then use ordinary
+linear least squares. At ties use the first minimizing sign vector
+in a fixed order. This specifies the global estimator.
+
+\begin{theorem}\label{th:noise}
+For every $0<\sigma\le 7\cdot10^{-4}$,
+\[
+        \mathcal R_{A_K}(\sigma)-\mathcal R_{A_\omega}(\sigma)
+                  > 10^{-3}\sigma^2 .
+\]
+The expectation here includes both signals and noise.
+\end{theorem}
+
+The small-noise coefficients in Table~\ref{tab:cost} suggest the
+ordering. To give an explicit range we bound the error left by
+the cubic expansion of \cite{Designs}. This range is sufficient
+and may be much smaller than the range on which the ordering holds.
+
+\begin{table}[ht]
+\caption{Three ways to choose seven sensors. Entries have been
+rounded to six decimal places. Smaller $K$ is preferable for
+volume ratios, larger $\omega$ for separation, and smaller $J$
+for leading mean squared error.}
+\label{tab:cost}
+\centering
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Design & $K$ & $\omega$ & $J$ & $L_3$\\
+\midrule
+Minimum $K$, then best score &3.020482&0.174766&0.599506&1.391767\\
+Maximum $\omega$ &3.202694&0.184525&0.583228&1.353238\\
+Harmonic &4.048917&0.148053&0.571429&1.226020\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{An explicit bound on interactions between sign errors}
+
+Let $A$ have seven rows and four columns, be full spark and
+satisfy $A^\top A\succeq I$. Define
+\[
+ B=(A^\top A)^{-1}A^\top,\qquad
+ T=I-AB,\qquad R=AA^\top,\qquad L=B^\top B .
+\]
+Here $T$ is the orthogonal projection onto the residual space
+and $R$ is a matrix, distinct from the row bound $R(A)$.
+For a set $U$ of one, two or three labels write $R_U,T_U,L_U$
+for the corresponding principal submatrices. Set
+\[
+  v_U=\sqrt{\det R_U\det T_U},\qquad
+  q_U=\left(1+2\sqrt{\operatorname{tr}(T_U^{-1} L_U)}\right)^2 .
+\]
+Those two determinants are positive. The rows on $U$ are
+independent, and the remaining rows span, so a nonzero vector
+supported on $U$ cannot belong to the column space of $A$.
+Use $v_i,q_i$ for singleton sets and $q=\max_i q_i$.
+
+Write $r_i=\sqrt{R_{ii}}$, $h_i=1-T_{ii}$, and
+$b_i=\sqrt{h_i/(1-h_i)}$. Define
+\[
+ \begin{split}
+ J&=\tfrac14\operatorname{tr}((A^\top A)^{-1}),\\
+ L_3&=\frac{1}{2\pi}\sum_i\frac{L_{ii}}{r_i}\,
+ \frac{2}{3\sqrt{2\pi}}
+  \left(-1+3b_i+2b_i^3+2(1-h_i)^{-3/2}\right).
+ \end{split}
+\]
+We will show
+\begin{equation}\label{eq:finite}
+   |\mathcal R_A(\sigma)-J\sigma^2-L_3\sigma^3|
+                       \le C_4\sigma^4+C_5\sigma^5
+\end{equation}
+with
+\begin{align}
+ C_4&=\frac{63}{16}\left(q^2+
+   \sum_{|U|=2}\frac{q_U+q}{v_U}
+   +\frac4\pi\sum_{i<j}
+       \frac{q_i+q_j+\max(q_i,q_j)}
+       {\sqrt{\det R_{\{i,j\}}\,T_{ii}T_{jj}}}\right),\label{eq:fourth}\\
+ C_5&=\frac{209}{32}\left(
+   \sum_{|U|=3}\frac{q_U+q}{v_U}
+   +\sum_i\frac{4q_i}{3\pi v_i^3}\right).
+                                                        \label{eq:fifth}
+\end{align}
+
+Use the signed noise convention. Conditional on $x$, multiply
+each noise entry by the true sign of its measurement. This keeps
+$g$ standard normal and independent of $x$. Let $s=\sigma\|g\|/2$.
+After restoring the true signs, the clipped data are $Ax+e$
+with $\|e\|\le s$. Orient a minimizing fit so that it flips at
+most three signs relative to these data. Call the flipped set
+$U$. If $U\ne\varnothing$, the residual of this fit and the
+residual using the true signs are each bounded by $s$. In
+particular the triangle inequality gives
+\begin{equation}\label{eq:badset}
+ \|T_{:,U}(Ax)_U\|\le s,\qquad
+ \|\widehat x-x\|^2\le q_U s^2
+\end{equation}
+in the chosen orientation. Indeed the wrongly signed data are
+$Ax$ minus twice $(Ax)_U$ on $U$, plus a signed copy of $e$.
+The first bound follows by applying $T$. For the second use
+$\|B\|\le1$ and
+$\|B_{:,U}T_U^{-1/2}\|^2\le\operatorname{tr}(T_U^{-1}L_U)$,
+since $T_{:,U}^\top T_{:,U}=T_U$.
+With no flips the bound is $s^2$.
+
+For the comparison define $D_0=\|B\sigma g/2\|^2$. Define $D_i$
+to be the squared Euclidean error when clipping and both sign
+choices are allowed on label $i$ alone, choosing the better
+residual. All other data in this restricted problem are the
+ordinary signed data $Ax+\sigma g/2$. Distinct fits cannot tie
+here except on a null set. With nonzero clipped value on $i$,
+the residual difference has a nonzero linear coefficient on the
+other Gaussian coordinates because
+$\sum_{j\ne i} T_{ij}^2=T_{ii}(1-T_{ii})>0$.
+The proof of \eqref{eq:badset} also applies to this one-row
+problem. Hence $D_i\le q_i s^2$, and $D_i-D_0$ vanishes outside
+\[
+                E_i=\{|(Ax)_i|\le s/\sqrt{T_{ii}}\}.
+\]
+This event also covers clipping at $i$.
+
+We compare the actual error to $D_0+\sum_i(D_i-D_0)$.
+For $1\le |U|\le3$ let $E_U'$ denote the first inequality of
+\eqref{eq:badset} for that set. Pointwise, outside the null
+sets just described, the absolute discrepancy is at most
+\begin{align}
+ &q^2s^4+
+    s^2\sum_{2\le|U|\le3}(q_U+q)\mathbf{1}_{E_U'}
+       \notag\\[-2pt]
+ &\hspace{12mm}+
+ s^2\sum_{i<j}\big(q_i+q_j+\max(q_i,q_j)\big)
+                                      \mathbf{1}_{E_i\cap E_j}. \label{eq:err}
+\end{align}
+To see this, suppose first that at most one $E_i$ occurs and
+at most one sign flips. Clipping or a flip can occur only on the same exceptional label.
+The true minimizing fit then coincides, up to global sign,
+with the appropriate one-row fit or the unchanged fit.
+Its Euclidean squared error is at most $qs^2$. Passing to
+distance up to sign can only change this error when the
+Euclidean distance is at least one, which costs at most $q^2s^4$.
+If at most one $E_i$ occurs but two or three signs flip, the
+reference expression lies between zero and $qs^2$. Use the
+corresponding term of the first sum. Finally, if two or more
+$E_i$ occur, their pair terms cover all absolute differences
+$|D_i-D_0|$ and also the change from $D_0$ in the actual
+squared error for zero or one flip. For a larger flipped set
+the first sum covers the latter change.
+
+For a linear map of rank $j=2,3$ on $\R^4$ with product $v$
+of its nonzero singular values, the probability that its value
+on $x$ has norm at most $s$ is at most $s^j/v$. For $j=2$
+the projection onto the two relevant coordinates is uniform
+in the unit disk. For $j=3$ the projected radial density is
+proportional to $r^2/\sqrt{1-r^2}$ on $(0,1)$. Its distribution
+function is at most $r^3$ there, by monotonicity of the factor
+multiplying $r^2$. In each direction the probability is
+therefore bounded by the relative volume in the unit ball.
+The preimage ellipsoid has volume fraction at most $s^j/v$
+after intersection with that ball.
+This applies conditionally on $g$ to $E_U'$ with $v=v_U$.
+For $E_i\cap E_j$, use the rectangle of side lengths
+$2s/\sqrt{T_{ii}}$ and $2s/\sqrt{T_{jj}}$ in the two
+measurement coordinates. Its probability is at most
+$4s^2/(\pi\sqrt{\det R_{\{i,j\}}T_{ii}T_{jj}})$.
+As $\E\|g\|^4=63$ and $\E\|g\|^5\le\sqrt{63\cdot693}<209$,
+these estimates give all of \eqref{eq:fourth} and the first
+sum of \eqref{eq:fifth}.
+
+It remains to integrate the one-row terms. The density of
+$|(Ax)_i|$ at $u\ge0$ is
+$4\sqrt{(1-u^2/r_i^2)_+}/(\pi r_i)$. After averaging over
+$g$, the one-row correction depends only on this magnitude.
+Replacing the density by its value at zero gives the one-row
+integral of \cite[Section 6]{Designs}, with
+noise scale $\sigma/2$. The sum of these integrals is precisely
+$L_3\sigma^3$. For clarity, put $z=2u/\sigma$ and let
+$\varphi,\Phi$ be the standard normal density and distribution
+function, $\bar\Phi=1-\Phi$. The integrand for the expected
+correction, in units of $\sigma^2 L_{ii}/4$, is
+\[
+ (z^2-1)\bar\Phi(z)-z\varphi(z)
+  +4\big(z\Phi(z)+\varphi(z)\big)
+       \big(z\bar\Phi(z/b_i)+b_i^{-1}\varphi(z/b_i)\big).
+\]
+The first two terms account for clipping and the last for a
+change of sign. Its integral from zero to infinity is the factor
+multiplying $L_{ii}/(2\pi r_i)$ in $L_3$.
+The density replacement costs at most $4u^2/(\pi r_i^3)$
+pointwise. For fixed noise and either true sign the correction
+has magnitude at most $q_i s^2$ and vanishes when
+$u>s/\sqrt{T_{ii}}$. Integrating the density error therefore
+costs at most $4q_i s^5/(3\pi v_i^3)$ before taking expectation
+over the noise. Since $\E D_0=J\sigma^2$, this finishes the
+proof of \eqref{eq:finite}.
+
+\begin{proof}[Proof of Theorem~\ref{th:noise}]
+The program \texttt{risk\_bounds.py} uses the certified boxes of
+\texttt{endpoint.py} and \cite{Seven}. It checks $A^\top A\succ I$
+for both arrays, $C_4<15000$, $C_5<250000$, and the strict
+coefficient bounds
+\[
+   J(A_K)>0.599506,\qquad J(A_\omega)<0.583228,\qquad
+   L_3(A_K)>1.391766>1.353238>L_3(A_\omega).
+\]
+All checks can use Gram matrices alone. For
+$A=C(H/s)^{1/2}$ and $U=(C^\top C)^{-1}$ one has
+$R=CHC^\top/s$, $T=I-CUC^\top$ and $L=sCUH^{-1}UC^\top$.
+The singular value test is $H/s\succ U$. For the unrestricted
+optimum take $C=A_\omega$, $H=I$, $s=1$. The checker encloses
+$\pi$ by the alternating series in Machin's formula. Applying
+\eqref{eq:finite}, the difference divided by $\sigma^2$ is
+greater than
+\[
+        0.016278-2(15000+250000\sigma)\sigma^2
+                                 >0.001
+\]
+throughout the stated range.
+\end{proof}
+
+\subsection{A less stable design can have lower average error}
+
+Consider the harmonic array $A_{\rm H}$ with rows
+\[
+ \tfrac1{\sqrt2}(\cos\theta_j,\cos3\theta_j,
+                    \sin\theta_j,\sin3\theta_j),\qquad
+ \theta_j=\pi j/7,\quad 0\le j\le6.
+\]
+Every row has length one. Summing roots of unity gives
+$A_{\rm H}^\top A_{\rm H}=(7/4)I$, so $J(A_{\rm H})=4/7$.
+In fact the four positive eigenvalues of $A^\top A$ sum to
+at most seven under our row budget. Cauchy--Schwarz gives
+$J\ge4/7$ for every full-rank array, with equality exactly
+when the four eigenvalues equal $7/4$.
+
+\begin{corollary}\label{co:harmonic}
+The harmonic array has score between $0.148052558062$ and
+$0.148052558063$. For every $0<\sigma\le6\cdot10^{-4}$,
+\[
+      \mathcal R_{A_\omega}(\sigma)-\mathcal R_{A_{\rm H}}(\sigma)
+           >10^{-3}\sigma^2 .
+\]
+\end{corollary}
+\begin{proof}
+The program \texttt{harmonic.py} isolates $u=2\cos(\pi/7)$ by
+bisecting $u^3-u^2-2u+1$ on $[9/5,2]$. The equation follows by
+dividing the alternating sum of powers $0$ through $6$ of
+$e^{i\pi/7}$ by its middle power. The three roots correspond
+to angles $\pi/7,3\pi/7,5\pi/7$, and only the first root exceeds
+one. The program uses the positive sine and repeated angle
+addition. For each of the 35 blocks it checks positive
+definiteness of the column Gram matrix shifted down by the
+square of the lower endpoint. At the upper endpoint the shifted
+determinant for the first four rows is negative.
+Maximizing over the 420 directed adjacent ratios gives the entry
+in Table~\ref{tab:cost} after rounding.
+The same calculation as for \eqref{eq:finite} gives
+$L_3<1.227$, $C_4<13400$, $C_5<380000$. The cubic term favors
+the harmonic array. After division by $\sigma^2$ the difference
+therefore exceeds
+\[
+      0.583227-4/7-(28400+630000\sigma)\sigma^2>0.001 .
+\]
+\end{proof}
+
+\subsection{A paired reconstruction experiment}
+
+For each trial we give every array the same signal and the same
+Gaussian noise vector. We take 65,536 independent draws and
+reuse them at the five indicated scales. The program uses the
+lower triangular Cholesky factor of $H/s$ in the construction
+of $A_K$ and the gauge of \cite{Seven} for $A_\omega$.
+Changing the coordinates of one array by an orthogonal matrix
+preserves its expected error by spherical symmetry, but can
+affect the sampling error of a paired difference.
+
+We add the harmonic array and one fixed Gaussian array
+normalized row by row. The latter illustrates one draw.
+At $\sigma=0.0005$ the four estimated normalized mean squared
+errors, in order $A_K,A_\omega$, harmonic, Gaussian, were
+$0.5980,0.5824,0.5707,0.7790$. At $\sigma=0.15$ the corresponding
+estimates were $1.4380,1.4085,1.6631,3.2851$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,line cap=round,font=\footnotesize\sffamily]
+    \node[anchor=west,font=\small\sffamily\bfseries,ink] at (-.14,3.80) {Paired difference in normalized squared error};
+    \foreach \x/\lab in {0/$-0.04$,1.60/$-0.02$,3.20/$0$,4.80/$0.02$,6.40/$0.04$,8.00/$0.06$,9.60/$0.08$}{
+       \draw[guide!75,line width=.4pt] (\x,-.34)--(\x,2.99);
+       \node[slate] at (\x,-.69) {\lab};
+    }
+    \draw[ink,line width=.7pt] (3.20,-.34)--(3.20,2.99);
+    \node[anchor=east,ink] at (-.27,3.24) {$\sigma$};
+    \node[anchor=west,ink] at (10.36,3.24) {Mean};
+    \node[anchor=east,ink] at (-.27,2.640) {0.0005};
+    \draw[sea,line width=.94pt] (4.181544,2.640)--(4.709979,2.640);
+    \draw[sea,line width=.8pt] (4.181544,2.551)--++(0,.178) (4.709979,2.551)--++(0,.178);
+    \fill[sea] (4.445761,2.640) circle (2.55pt);
+    \node[anchor=west,sea] at (10.36,2.640) {0.0156};
+    \node[anchor=east,ink] at (-.27,1.980) {0.005};
+    \draw[sea,line width=.94pt] (4.109237,1.980)--(4.741785,1.980);
+    \draw[sea,line width=.8pt] (4.109237,1.891)--++(0,.178) (4.741785,1.891)--++(0,.178);
+    \fill[sea] (4.425511,1.980) circle (2.55pt);
+    \node[anchor=west,sea] at (10.36,1.980) {0.0153};
+    \node[anchor=east,ink] at (-.27,1.320) {0.05};
+    \draw[slate,line width=.94pt] (3.012017,1.320)--(5.995265,1.320);
+    \draw[slate,line width=.8pt] (3.012017,1.231)--++(0,.178) (5.995265,1.231)--++(0,.178);
+    \fill[slate] (4.503641,1.320) circle (2.55pt);
+    \node[anchor=west,slate] at (10.36,1.320) {0.0163};
+    \node[anchor=east,ink] at (-.27,0.660) {0.15};
+    \draw[slate,line width=.94pt] (1.222084,0.660)--(9.902522,0.660);
+    \draw[slate,line width=.8pt] (1.222084,0.571)--++(0,.178) (9.902522,0.571)--++(0,.178);
+    \fill[slate] (5.562303,0.660) circle (2.55pt);
+    \node[anchor=west,slate] at (10.36,0.660) {0.0295};
+    \node[anchor=east,ink] at (-.27,0.000) {0.3};
+    \draw[slate,line width=.94pt] (2.698285,0.000)--(8.790910,0.000);
+    \draw[slate,line width=.8pt] (2.698285,-0.089)--++(0,.178) (8.790910,-0.089)--++(0,.178);
+    \fill[slate] (5.744598,0.000) circle (2.55pt);
+    \node[anchor=west,slate] at (10.36,0.000) {0.0318};
+    \node[anchor=west,sea] at (3.25,-1.20) {Positive favors the maximum-score array};
+    \draw[sea,->,semithick] (9.86,-1.20)--(10.55,-1.20);
+\end{tikzpicture}
+\caption{Paired simulations of $A_K$ and $A_\omega$. Dots estimate
+$(\mathcal R_{A_K}-\mathcal R_{A_\omega})/\sigma^2$ from 65,536
+trials. The bars extend two estimated standard errors on either
+side. Only the first noise level lies in the proved range.
+The plot gives sampling variability, without a simultaneous
+coverage guarantee.}
+\label{fig:noise}
+\end{figure}
+
+
+In Figure~\ref{fig:noise} both low-noise estimates favor
+$A_\omega$. At the three larger noise levels the bars cross
+zero. The comparison is inconclusive there.
+All fits use 64 sign choices up to global sign.
+The primary implementation minimizes the residual in the
+orthogonal complement. The second maximizes projection energy
+with the last sign fixed instead of the first and uses normal equations.
+They agree on the 25 reported means and standard errors to
+within $10^{-7}$. These are floating-point simulations of a
+specified estimator and noise model. No physical instrument
+or iterative recovery algorithm was tested.
+
+\section{What can be certified in finite examples}
+\label{sec:examples}
+
+\subsection{Recovering an array after rounding}
+
+For a concrete test, take the integer directions in the three
+files identified in the first three rows of Table~\ref{tab:round}.
+For each input, form the absolute minors, cancel their common
+integer factor at each size, and keep the indicated number of
+leading binary digits per entry, rounding down. Apply the
+construction to these rounded values. The other three inputs
+are flags from the search described below. A complete flag
+uses all prefix sizes and the triple tests \eqref{eq:tri}.
+
+\begin{table}[ht]
+\caption{Recovery from incomplete precision. Each input has a
+strictly positive defect. The fourth column gives the number of
+local tests. The last column gives the integer $a$ for which the
+recovered score lies in $(a,a+1]\cdot10^{-12}$.}
+\label{tab:round}
+\centering
+\begin{tabular}{@{}lrrrr@{}}
+ \toprule
+ Input & Rows & Bits & Tests & $a$\\
+ \midrule
+ \texttt{m4}          &7&19&105&129900784312\\
+ \texttt{m5-refined}  &9&23&1260&65141328757\\
+ \texttt{m6}          &11&24&11550&42825539501\\
+ \addlinespace
+ \texttt{n5}          &5&32&40&252238394012\\
+ \texttt{n6}          &6&37&160&154056670473\\
+ \texttt{n7}          &7&42&560&84849556643\\
+ \bottomrule
+\end{tabular}
+\end{table}
+
+The table checks the recovered spaces directly. For instance the
+seven-row entry with 19 bits tests 105 approximate identities.
+The subsequent score check looks at all 35 four-row restrictions.
+It uses orthonormal columns. Normalizing the rows separately
+would pose a different optimization problem.
+
+\subsection{How the numerical certificates work}
+
+For an integer basis matrix $C$ with $r$ columns, the squared least
+singular value on rows $I$ after orthonormalizing the columns is
+the minimum of $\|C_I v\|^2/\|C v\|^2$ over $v\ne0$. Consequently
+a strict lower bound $a/b$ holds precisely when the following matrix is positive definite.
+\begin{equation}\label{eq:pd}
+            b^2 C_I^\top C_I-a^2 C^\top C \succ 0 .
+\end{equation}
+The program
+\texttt{blocks.py} checks this by integer elimination for every
+set $I$ and verifies that the next upper endpoint fails on one
+supplied set. For a flag it repeats this for every nonempty
+prefix of columns. The second program, \texttt{audit.py}, instead
+forms the rational orthogonal projection
+$P=C(C^\top C)^{-1}C^\top$. It checks positivity after a scalar
+shift of the principal submatrix $P_{I,I}$. The two methods agree
+on all six recovered examples and on the eight flags in
+Figure~\ref{fig:bench}.
+
+For the search, the variables are the entries above the diagonal
+of a skew-symmetric matrix $H$. In a neighborhood of an initial
+orthogonal matrix $Q_0$ we use
+\[
+                  Q=Q_0(I+H)(I-H)^{-1}.
+\]
+We maximize a common lower bound on the least singular values
+of all square prefix restrictions, using sequential quadratic
+programming. The first start uses a discrete cosine basis.
+The others use orthogonalized Gaussian matrices. We use
+14 starts for $N=3$, 80 for $4\le N\le7$, and 16 for
+$8\le N\le10$. We keep a best
+observed iterate, multiply its entries by $10^{13}$ and round
+to integers. The numerical search supplies candidates. The
+guarantees concern the nested spaces of these integer matrices.
+
+The comparisons use equally spaced Vandermonde rows
+$(1,i,\ldots,i^{N-1})$, $0\le i<N$, and nine fixed integer
+matrices per size with entries sampled uniformly from
+$[-10^6,10^6]\cap\mathbb Z$. The random line plots their median.
+Every plotted score uses the same column normalization and
+every one is bracketed by integer tests. In size ten the
+optimized flag has score above $0.0122223$, compared with
+less than $0.0007278$ for the Vandermonde flag and less than
+$0.0004800$ for the best of the nine random flags.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.30cm,y=1.10cm,font=\footnotesize\sffamily,line cap=round,line join=round]
+  \node[anchor=west,font=\small\sffamily\bfseries,ink] at (0,.45) {Worst singular value across all prefix sizes};
+  \foreach \p/\val in {0/1,1/0.1,2/0.01,3/0.001,4/0.0001}{
+    \draw[guide!85,line width=.4pt] (0,-\p)--(7.12,-\p);
+    \node[slate,anchor=east] at (-.07,-\p) {\val};
+  }
+  \foreach \x/\j in {0/3,1/4,2/5,3/6,4/7,5/8,6/9,7/10}{
+    \node[ink] at (\x,-4.30) {\j};
+  }
+  \node[slate] at (3.5,-4.79) {Number of rows $N$};
+  \draw[slate,densely dotted,line width=1.05pt] (0,-1.0072831)--(1,-1.3517015)--(2,-1.5459126)--(3,-2.4153478)--(4,-2.5801107)--(5,-3.2564427)--(6,-3.2212116)--(7,-3.8694232);
+  \fill[slate] (0,-1.0072831) ++(0,2.2pt) --++(-2.4pt,-4pt) --++(4.8pt,0) --cycle;
+  \fill[slate] (1,-1.3517015) ++(0,2.2pt) --++(-2.4pt,-4pt) --++(4.8pt,0) --cycle;
+  \fill[slate] (2,-1.5459126) ++(0,2.2pt) --++(-2.4pt,-4pt) --++(4.8pt,0) --cycle;
+  \fill[slate] (3,-2.4153478) ++(0,2.2pt) --++(-2.4pt,-4pt) --++(4.8pt,0) --cycle;
+  \fill[slate] (4,-2.5801107) ++(0,2.2pt) --++(-2.4pt,-4pt) --++(4.8pt,0) --cycle;
+  \fill[slate] (5,-3.2564427) ++(0,2.2pt) --++(-2.4pt,-4pt) --++(4.8pt,0) --cycle;
+  \fill[slate] (6,-3.2212116) ++(0,2.2pt) --++(-2.4pt,-4pt) --++(4.8pt,0) --cycle;
+  \fill[slate] (7,-3.8694232) ++(0,2.2pt) --++(-2.4pt,-4pt) --++(4.8pt,0) --cycle;
+  \node[slate,anchor=west,font=\footnotesize\sffamily\bfseries] at (7.19,-3.8694232) {Random median};
+  \draw[rust,dashed,line width=.85pt] (0,-0.3890756)--(1,-0.6505150)--(2,-1.0546874)--(3,-1.4541947)--(4,-1.8360430)--(5,-2.2895359)--(6,-2.7227382)--(7,-3.1379931);
+  \draw[rust,fill=white,line width=.85pt] (0,-0.3890756) ++(-1.8pt,-1.8pt) rectangle ++(3.6pt,3.6pt);
+  \draw[rust,fill=white,line width=.85pt] (1,-0.6505150) ++(-1.8pt,-1.8pt) rectangle ++(3.6pt,3.6pt);
+  \draw[rust,fill=white,line width=.85pt] (2,-1.0546874) ++(-1.8pt,-1.8pt) rectangle ++(3.6pt,3.6pt);
+  \draw[rust,fill=white,line width=.85pt] (3,-1.4541947) ++(-1.8pt,-1.8pt) rectangle ++(3.6pt,3.6pt);
+  \draw[rust,fill=white,line width=.85pt] (4,-1.8360430) ++(-1.8pt,-1.8pt) rectangle ++(3.6pt,3.6pt);
+  \draw[rust,fill=white,line width=.85pt] (5,-2.2895359) ++(-1.8pt,-1.8pt) rectangle ++(3.6pt,3.6pt);
+  \draw[rust,fill=white,line width=.85pt] (6,-2.7227382) ++(-1.8pt,-1.8pt) rectangle ++(3.6pt,3.6pt);
+  \draw[rust,fill=white,line width=.85pt] (7,-3.1379931) ++(-1.8pt,-1.8pt) rectangle ++(3.6pt,3.6pt);
+  \node[rust,anchor=west,font=\footnotesize\sffamily\bfseries] at (7.19,-3.1379931) {Vandermonde};
+  \draw[sea,line width=1.2pt] (0,-0.3010300)--(1,-0.4610344)--(2,-0.5981888)--(3,-0.8123195)--(4,-1.0713504)--(5,-1.2882360)--(6,-1.6447712)--(7,-1.9128465);
+  \fill[sea] (0,-0.3010300) circle (2.25pt);
+  \fill[sea] (1,-0.4610344) circle (2.25pt);
+  \fill[sea] (2,-0.5981888) circle (2.25pt);
+  \fill[sea] (3,-0.8123195) circle (2.25pt);
+  \fill[sea] (4,-1.0713504) circle (2.25pt);
+  \fill[sea] (5,-1.2882360) circle (2.25pt);
+  \fill[sea] (6,-1.6447712) circle (2.25pt);
+  \fill[sea] (7,-1.9128465) circle (2.25pt);
+  \node[sea,anchor=west,font=\footnotesize\sffamily\bfseries] at (7.19,-1.9128465) {Optimized};
+\end{tikzpicture}
+\caption{Certified scores for finite flags. Higher is better.
+Moving up one grid line multiplies the score by ten. Lines connect
+measurements only at the eight indicated sizes.
+The median uses nine random integer flags at each size.}
+\label{fig:bench}
+\end{figure}
+
+\subsection{Reproduction and scope}
+
+The ancillary directory \texttt{unsigned/} contains the data and
+programs. Run \texttt{four\_bound.py} for the algebraic optimum,
+\texttt{examples.py} for Table~\ref{tab:round} and
+\texttt{examples.py -{}-benchmark} for Figure~\ref{fig:bench}.
+The endpoint, slope and error bounds use \texttt{endpoint.py},
+\texttt{sensitivity.py}, \texttt{risk\_bounds.py} and
+\texttt{harmonic.py}. These
+verifications require only Python's standard library. The optional
+optimizer and simulations use NumPy and SciPy. Run
+\texttt{trials.py} as in the ancillary guide and
+\texttt{trials\_audit.py} for the second implementation. Four Lean statements
+in \texttt{Unsigned.lean} check the real reciprocal obstruction,
+the signed cancellation step, their combination, and assembly
+of rectangle signs from two consistency laws.
+
+\subsection{The remaining deterministic question}
+The examples certify stability for their stated matrices. They
+give no hardware performance guarantee and do not determine a
+rate as $m$ grows. The missing step in \eqref{eq:BW} can be stated
+without matrices. Prove that every positive table satisfying the
+error tolerance in \eqref{eq:relax} has $\log K\ge c m$ for some
+absolute $c>0$ and all sufficiently large $m$, or exhibit such
+tables with $\log K=o(m)$ along an unbounded sequence.
+The order-dependent construction in Section~\ref{sec:flags}
+explains why small ratios along separate paths do not suffice.
+\newpage
+\subsection*{Contributions and verification}
+Nazeeh Abdul-Hadi posed the research task, specified the
+deterministic question and requested reproducible tests.
+OpenAI Codex developed the arguments, software and text.
+Separate Codex sessions reviewed individual proofs and
+calculations. One supplied the explicit matrix in
+\eqref{eq:chart7} and checked the algebraic certificate using a
+different representation of the number field. These are internal
+checks. The accompanying Lean proofs cover the four steps listed
+above. The main arguments are written proofs.
+
+\begin{thebibliography}{99}
+
+\bibitem{Designs}
+N. Abdul-Hadi, \emph{Certified frame design and small-noise risk in real
+phase retrieval}, preprint, 2026, \companion{designs}.
+
+\bibitem{Gain}
+N. Abdul-Hadi, \emph{A power improvement in deterministic instability
+at the real phase retrieval threshold}, preprint, 2026,
+\companion{gain}.
+
+\bibitem{Orbit}
+N. Abdul-Hadi, \emph{Optimizing real phase retrieval within a
+projective class}, preprint, 2026, \companion{orbits}.
+
+\bibitem{Ell}
+N. Abdul-Hadi, \emph{Real phase retrieval on the two circles of an
+elliptic curve}, preprint, 2026, \companion{elliptic}.
+
+\bibitem{Seven}
+N. Abdul-Hadi, \emph{The optimal seven real measurements for phase
+retrieval in dimension four}, preprint, 2026, \companion{seven}.
+
+\bibitem{AV}
+A. Al Ahmadieh and C. Vinzant, \emph{Characterizing principal minors
+of symmetric matrices via determinantal multiaffine polynomials},
+\href{https://arxiv.org/abs/2105.13444}{arXiv:2105.13444}.
+
+\bibitem{BW}
+R. Balan and Y. Wang, \emph{Invertibility and robustness of phaseless
+reconstruction}, Appl. Comput. Harmon. Anal. \textbf{38} (2015),
+469--488, \href{https://doi.org/10.1016/j.acha.2014.07.003}{doi:10.1016/j.acha.2014.07.003}.
+
+\bibitem{Random}
+A. S. Bandeira, D. Dmitriev, K. Lucca, P. Nizi\'c-Nikolac and
+A. R\"odder, \emph{Randomstrasse101: Open problems of 2025},
+\href{https://arxiv.org/abs/2603.29571}{arXiv:2603.29571}.
+
+\bibitem{DEPRS}
+D. Dadush, F. Eisenbrand, R. Pinchasi, T. Rothvoss and N. Singer,
+\emph{Excluding a line minor via design matrices and column number
+bounds for the circuit imbalance measure},
+\href{https://arxiv.org/abs/2510.20301}{arXiv:2510.20301}.
+
+\bibitem{DHNV}
+D. Dadush, S. Huiberts, B. Natura and L. A. V\'egh,
+\emph{A scaling-invariant algorithm for linear programming whose
+running time depends only on the constraint matrix},
+\href{https://arxiv.org/abs/1912.06252v4}{arXiv:1912.06252v4}.
+
+\bibitem{DFRS}
+K. Devriendt, H. Friedman, B. Reinke and B. Sturmfels,
+\emph{The two lives of the Grassmannian},
+\href{https://doi.org/10.1007/s44426-025-00007-x}{doi:10.1007/s44426-025-00007-x},
+\href{https://arxiv.org/abs/2401.03684}{arXiv:2401.03684}.
+
+\bibitem{DD}
+A. A. Dovgoshei and D. V. Dordovskii, \emph{Betweenness relation and
+isometric imbeddings of metric spaces},
+\href{https://umj.imath.kiev.ua/index.php/umj/article/view/3103}{Ukr.
+Mat. Zh. \textbf{61} (2009), no.~10}.
+
+\bibitem{Ha}
+C. E. H\"aggblom, \emph{Gaussian critical-threshold instability in real
+phase retrieval},
+\href{https://arxiv.org/abs/2609.28198}{arXiv:2609.28198}.
+
+\bibitem{Sh}
+Y. Shmalo, \emph{Extreme least singular values of Gaussian row
+submatrices and a phase retrieval stability problem}, Bull. Aust.
+Math. Soc. (2026),
+\href{https://doi.org/10.1017/S0004972726101713}{doi:10.1017/S0004972726101713}.
+
+\bibitem{WHY}
+S. Wen, C. E. H\"aggblom and X. Yang, \emph{Universality of smallest
+singular values of random row submatrices and phase retrieval problems},
+\href{https://arxiv.org/abs/2611.06736}{arXiv:2611.06736}.
+
+\end{thebibliography}
+\end{document}

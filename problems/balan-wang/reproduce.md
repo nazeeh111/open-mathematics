@@ -1,6 +1,6 @@
 # Reproduction guide
 
-Run commands from the directory containing this file. Use a checkout with the complete certificate tree. Only the searches and simulations require NumPy and SciPy. The integer and interval verifiers use Python 3.11 or later and the standard library, with an optional C++17 accelerator. The compressed Paley replay at 37 uses C++17. There is no external optimization service or model to call.
+Run commands from the directory containing this file. Use a checkout with the complete certificate tree. The searches, regeneration of numerical inputs and simulations require NumPy and SciPy. The integer and interval verifiers use Python 3.11 or later and the standard library, with an optional C++17 accelerator. The compressed Paley replay at 37 uses C++17. There is no external optimization service or model to call.
 
 ## Start with a small replay
 
@@ -11,6 +11,29 @@ python3 -B -O four/verify.py
 ```
 
 The first command tests examples from each family, including the two implementations on all 35 bases in dimension four. The second checks the two limiting rates with outward rounding and rational inequalities over the full parameter ranges. The third verifies the global seven-measurement optimum by regenerating the normalized signs and checking each polynomial root and comparison. Expect the unique winning orbit to be class 6.
+
+## Choose or check one replacement
+
+```sh
+python3 -B -O completion/verify.py completion/certificates/random4.json.gz
+python3 -B -O completion/audit.py completion/certificates/random4.json.gz
+python3 -B -O completion/finite.py
+python3 -B -O completion/check_aim.py completion/aimed.json
+python3 -B -O replay.py completion
+python3 -B -O replay.py completion-large
+```
+
+Only the last two commands here need NumPy and SciPy. The first four test the proof readers, a bound on mean error and a pointing tolerance. The standard suite regenerates the eleven smaller inputs, checks the optima and the interval arguments, compares the tables with LaTeX and independently repeats the 40 simulation comparisons. The larger suite regenerates the four inputs in dimension six and reads all 57,183 terminal cases in two ways. See the [sensor guide](completion/) to optimize new rows, resume a search or change the pointing requirements.
+
+## Recover a measurement space and check its score
+
+```sh
+python3 -B -O unsigned/blocks.py unsigned/lifts/block4.json
+python3 -B -O unsigned/audit.py unsigned/lifts/block4.json --table unsigned/tables/block4.json
+python3 -B -O replay.py unsigned
+```
+
+The first two commands verify the same 35 blocks in different coordinates. The second also checks the original rounded volume table. The last replays the seven-row optima, noise inequalities and finite examples. See the [worked example and search instructions](unsigned/) to generate your own measurements, resume an optimization or repeat the paired experiment.
 
 ## Check a symmetry limit or use a sensor array
 
@@ -23,6 +46,21 @@ python3 -B replay.py symmetry
 ```
 
 The reference values for the order-15 winner and prime Paley examples are prior results. The [symmetry guide](symmetry/) distinguishes their verification from the new upper certificates. The Lean replay also checks four theorems in [HarmonicCertificates.lean](symmetry/HarmonicCertificates.lean) after the ordinary library build.
+
+## Reproduce the power calculation and Figures 4 and 5
+
+These commands use the Python standard library. [The guide](gain/) explains the two choices of mean, the exact tests and which estimates are proved analytically.
+
+```sh
+python3 -B -O gain/check_powers.py
+python3 -B -O gain/check_tables.py
+python3 -B -O gain/check_moments.py certificates/frames/m4.json certificates/frames/m5-refined.json certificates/frames/m6.json
+python3 -B -O gain/blocks.py certificates/frames/m4.json --check-plot gain.tex
+```
+
+The first command checks the powers and all seven width comparisons. The second compares the two tables and the diagram with the LaTeX. The third checks the angular sums and row ratios for three literal integer arrays and complementary minors. The last compares all 35 markers in Figure 5 with a direct spectral calculation, using unit directions. In the extracted archive, run inside `anc/` and use `../gain.tex` for the last argument.
+
+The Lean replay checks eight statements in [Angular.lean](gain/Angular.lean) and eight in [MixedWidths.lean](gain/MixedWidths.lean). These include the weighted sum, movement of thresholds and the spectral comparison. The complete asymptotic argument is in the paper.
 
 ## Design and rank checks
 
@@ -39,11 +77,12 @@ The second command rechecks every stored orbit mask and rebuilds the integer scr
 
 | Command after `python3 -B -O` | What is recomputed |
 | --- | --- |
+| `replay.py unsigned` | Verify the exact determinant minimum, matrix, score, slope and error bounds. Regenerate the rounded examples and flag benchmark. Check all 14 score files by two methods. |
 | `replay.py symmetry` | Check all 18 orders by two different methods, verify seven sensing arrays, and compare four limits for the expected squared error. |
 | `replay.py lines` | Reconstruct all eight fields and the reported half sets, check both loss bounds and verify the example ranks directly through field order 125. |
 | `replay.py orbits` | Verify all 35 certificates, repeat the proofs on the other Gram matrix, check the metric error bounds and test the Paley class arguments through 17. |
 | `replay.py restrictions` | Regenerate the three lists of ordered restrictions, check the scores in each reduced dimension, and verify both volume ratios for every pair. |
-| `replay.py gain` | Compare the two extrapolation calculations on integer rows, check the powers, the complementary Gram minors after normalization and the cancellations with both choices of volume. |
+| `replay.py gain` | Compare extrapolation calculations and complementary minors, verify both power tables, regenerate the spectral sums and prove the three maximizers unique by isolating all roots. |
 | `replay.py projections` | Regenerate the Parseval profiles from three integer direction files and check the score, projected angles, row deletions and volume ratios with separate implementations. |
 | `replay.py channel` | Optimal harmonic weights at 19 rows, all eleven seven-row maximum norm certificates and both design comparisons, the dimension-five obstruction, an exact ambiguity and both criteria for each of six refined arrays. The Euclidean lower checks in high dimensions take longest. |
 | `replay.py criteria` | All 23 certificates for seven-row distortion, total energy and least squares. Rechecks both bounds on the rounded row-constrained least-squares example. |
@@ -52,7 +91,9 @@ The second command rechecks every stored orbit mask and rebuilds the integer scr
 | `replay.py independent` | All direction records, including those underlying the equal elliptic grids, using a separate column-side integer calculation. This can take hours. |
 | `replay.py amplification` | Checks all seven worst-case least-squares intervals and their input directions with C++17 acceleration. The single-record `--direct` alternative in [the decoder guide](decoder/) needs only the standard library. |
 | `replay.py paley` | Compiles the two integer checkers, verifies the orbit data and replays the screen and final characteristic polynomial tests at 29 and 37 with 128 candidates for refinement. |
-| `replay.py tests` | Design, decoder, harmonic weight, per-channel and projection regression suites. Numerical and compiler tests are skipped if the corresponding dependencies are absent. |
+| `replay.py completion` | Eleven designs, the seven-sensor example, robustness and the simulation tables. |
+| `replay.py completion-large` | The four six-dimensional designs and their compressed proofs. |
+| `replay.py tests` | Regression suites for designs, decoders, weights, projections, symmetry, rounded inputs, exact bounds and resumable searches. Numerical and compiler tests are skipped if the corresponding dependencies are absent. |
 | `replay.py lean` | Checks the [Lean input hashes](lean/replay.json), builds the pinned package and compares the printed axiom lists with the record. See [Lean instructions](lean/) for initial cache setup. |
 
 Separate invocations permit targeted checks. For example, the largest analytic tight record has 352,716 square blocks. The independent decoder check in dimension ten visits 262,144 sign classes after testing 92,378 square blocks.

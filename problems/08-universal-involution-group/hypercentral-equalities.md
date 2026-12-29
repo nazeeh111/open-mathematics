@@ -1,5 +1,7 @@
 # Six explicit equations decide the order of the full group
 
+> This historical reduction predates the [proof of the order](README.md). Its six equations now follow from the computer-assisted order calculation and the [direct check in the new coordinates](lean/check_historical.py). See the [verification record](verification.md#prior-calculation) for the distinction between numerical and Lean checks.
+
 The [six equations](hypercenter_six_equalities.txt) are ordinary word equalities in the original four marks. If they all hold, $G_4$ has order $2^{268}$. If any one fails, $G_4$ is countably infinite. All six pass in the finite image. Their joint validity in $G_4$ has not been established.
 
 A digit string denotes a left-normed commutator; digits $0,1,2,3$ stand for $a,b,c,d$. The symbol $1$ alone on the right denotes the identity. A symbol $B_i$ denotes entry $i$ (one-based) of the [116-word basis](upper_central_automorphic_bases.g). Each entry consists of an outer commutator string and four substitution words. The substitution words are ordinary products, and their digits in that GAP fixture are **one-based**. In an equation the right-hand side is the product in the printed order.

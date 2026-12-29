@@ -1,5 +1,54 @@
 # 14 · Binary pallet loading
 
+**[TOPP 55](https://topp.openproblem.net/p55) remains open.** The question asks whether $n$ identical rectangles fit inside one pallet. Each may turn through a right angle. The interiors must be disjoint. All five inputs are positive integers written in binary. Since $n$ can be exponential in the input length, a list of tile positions can be too long for an NP certificate.
+
+## How two vacant squares change the problem
+
+A pallet measuring 20,101 by 20,302 fits **40,405** tiles of size 100 by 101. Only two units of area remain. One can check this by packing **125** tiles of size 5 by 6 on a pallet measuring 56 by 67. The same two units remain. The [proof](waste-kernel.pdf) explains why the small instance and the original one have the same answer.
+
+![40,405 tiles reduce to 125. The reduced packing and a fourfold enlargement of its center show the two unit gaps.](allowed-waste.svg)
+
+Divide all lengths by the greatest common divisor of the tile lengths and round the walls down. Call the resulting walls $W,H$, the tile lengths $a,b$, and the area left by exactly $n$ tiles $K=WH-nab$. Negative $K$ rules out a packing. For $K\ge0$ the [reduction](waste_kernel.py) produces an equivalent five-integer input of $O(\log(K+2))$ bits in polynomial bit time. A word recording tiles and vacancies on the smaller board takes $O((K+1)^4)$ bits. This proves NP membership when the allowed waste is bounded by a fixed polynomial in the original bit length, even if **both** reduced walls are exponentially long. In general $K$ can also be exponential.
+
+[Run this example](replay-geometry.md#two-vacant-squares) · [Reproduction guide](replay-geometry.md) · [Prior work](prior-work.md) · [Formal scope](lean/README.md)
+
+## What the certificates can describe
+
+On a $43\times26$ board, recursive five-block packings of $3\times7$ tiles stop at **52**. A different arrangement fits **53**. In an infinite extension, a first split into rectangular children can itself require exponentially many children. The [width formula](width_threshold.py) still describes an optimum in linearly many bits. This separates two ways of describing the same physical layouts.
+
+| Paper and source | What it establishes |
+|---|---|
+| [Allowed waste](waste-kernel.pdf) · [TeX](waste-kernel.tex) · [Archive](waste-kernel-arxiv.tar.gz) | Reduce all five integers to $O(\log(K+2))$ bits. Preserve the answer and check a word for the smaller board. |
+| [Two large walls](uniform-walls.pdf) · [TeX](uniform-walls.tex) · [Archive](uniform-walls-arxiv.tar.gz) | When $2\le a<b$ and both walls reach $10^{23}ab$, a residue test decides every request below the area floor. The last tile can still fail. |
+| [Matching areas](inverse-areas.pdf) · [TeX](inverse-areas.tex) · [Archive](inverse-areas-arxiv.tar.gz) | Use a modular inverse and two vacancy patterns to bound the area needed for an exact answer. |
+| [Recursive chains](recursive-chains.pdf) · [TeX](recursive-chains.tex) · [Archive](recursive-chains-arxiv.tar.gz) | Compress repeated moves and reuse subtrees. A wall with a unique representation gives a polynomial-time algorithm within this class. |
+| [How many children?](first-split.pdf) · [TeX](first-split.tex) · [Archive](first-split-arxiv.tar.gz) | An optimum on $43\times26$ with $3\times7$ tiles needs at least eight children in a first split. In the family this number is unbounded. |
+| [Shared subtrees](tight-corners.pdf) · [TeX](tight-corners.tex) · [Archive](tight-corners-arxiv.tar.gz) | In one family an optimum tree needs exponentially many nodes but has a linear number of distinct subtrees. A different family defeats the chain rule. |
+| [Sampled intervals](projections.pdf) · [TeX](projections.tex) · [Archive](projections-arxiv.tar.gz) | Reconstruct a packing from two lists of rectangular groups of samples. Some optima require exponentially many groups. |
+| [Periodic prescriptions](affine-projections.pdf) · [TeX](affine-projections.tex) · [Archive](affine-projections-arxiv.tar.gz) | Completing one specified kind of periodic data is PSPACE-complete. Those extra data change the problem. |
+| [Prescribed holes](prescribed-holes.pdf) · [TeX](prescribed-holes.tex) · [Archive](prescribed-holes-arxiv.tar.gz) | An integral region with boundary on $k$ lines, if tileable, admits a tiling by $k^{O(k)}$ grids. |
+| [Fixed obstacles](unit-obstacles.pdf) · [TeX](unit-obstacles.tex) · [Archive](unit-obstacles-arxiv.tar.gz) | A unit-square optimum in a region with boundary on $k$ lines uses $O(k^6)$ grids. Prescribing every horizontal tile leads to an NP-complete extension. |
+
+## When one strip gains an extra tile
+
+| Paper and source | What it establishes |
+|---|---|
+| [The first extra tile](width-threshold.pdf) · [TeX](width-threshold.tex) · [Archive](width-threshold-arxiv.tar.gz) | The optimum for $5\times16$ tiles rises from 198 on $257\times62$ to 261 on $337\times62$. The new strip holds 62. |
+| [Two shifted walls](shifted-walls.pdf) · [TeX](shifted-walls.tex) · [Archive](shifted-walls-arxiv.tar.gz) | Determine when a strip one unit high makes room for one more tile. A second family allows two large offsets. |
+| [Ordered crossings](ordered-crossings.pdf) · [TeX](ordered-crossings.tex) · [Archive](ordered-crossings-arxiv.tar.gz) | A quadratic inequality rules out some critical widths. For one family the inequality is also sufficient. |
+| [Reflected crossings](reflected-crossings.pdf) · [TeX](reflected-crossings.tex) · [Archive](reflected-crossings-arxiv.tar.gz) | Turn unused positions into a second crossing table. The construction and the converse have different hypotheses. |
+| [One more row](displacement.pdf) · [TeX](displacement.tex) · [Archive](displacement-arxiv.tar.gz) | Recover a height threshold from changes in tile positions. On $899\times1479$, exactly 2,412 tiles of size $19\times29$ fit. |
+| [Interlaced columns](interlaced-columns.pdf) · [TeX](interlaced-columns.tex) · [Archive](interlaced-columns-arxiv.tar.gz) | An extra strip of width 9 raises the optimum from 263 to 270 in the $9\times31$ example. |
+| [Two sweeps](linear-sweeps.pdf) · [TeX](linear-sweeps.tex) · [Archive](linear-sweeps-arxiv.tar.gz) | Determine the threshold in families where both the number of bands and the excess over a residue bound grow. |
+
+## The remaining question
+
+For some very large boards the [one-tile theorem](uniform-walls.pdf) leaves just the area floor to check. A packing at the smaller count and a proof that the larger one is impossible are different tasks. Width reduction, changing the tile lengths and sharing repeated subtrees all shorten some descriptions. None currently gives a complete polynomial-bit description for all attainable last tiles. There are also difficult boards outside the large-wall hypotheses.
+
+Nazeeh Abdul-Hadi selected the problem and directed the investigation, verification and release. OpenAI Codex developed the arguments, examples, programs, formal proofs, illustrations and manuscripts and conducted the automated reviews. Individual papers credit the prior sources they use. These are research preprints. Independent computational checks and formalized statements are identified separately.
+
+## Earlier results by case
+
 **[Mixed vacancies and modular inverses](mixed-vacancies.pdf) give two sharp height tests.** On a pallet of width 874, the optimum for $13\times46$ tiles rises from 1,478 at height 1,012 to 2,353 at height 1,610. The new strip holds 874 tiles. Repacking recovers the area of one more. A second construction fits all 2,598 tiles of size $21\times32$ on $992\times1760$ in eight grids. The [stack reader](inverse_stacks.py) and [backward steps](reverse_steps.py) give direct access to any tile. [Compare the layouts](https://nazeeh111.github.io/research/pallet-loading/#vacancies) · [Decision ranges and checks](verification.md#mixed-vacancies) · [Lean scope](lean/README.md#mixed-vacancies)
 
 **[Staggered grids](staggered-grids.pdf) allow many changes of position at once.** For $30\times91$ tiles the optimum rises from 9,742 on $4004\times6643$ to 13,747 on $4004\times9373$. The extra strip holds 4,004 tiles and rearranging the rest gains one more. Both wall lengths, both period counts and the number of returns to earlier columns can all be exponential. [Lean](lean/FoldedGrids.lean) proves the construction for variable parameters. The paper also excludes the last tile on shorter pallets. [Decision ranges and checks](verification.md#staggered-grids) · [Formal scope](lean/README.md#staggered-grids)

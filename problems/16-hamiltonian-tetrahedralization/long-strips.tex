@@ -1,0 +1,1463 @@
+\documentclass{amsart}
+\usepackage{amsmath,amssymb,booktabs,microtype,tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Long strips on the boundary of a three-polytope and Hamiltonian tetrahedralizations},
+  pdfauthor={Nazeeh Abdul-Hadi},
+  pdfkeywords={Convex polytope, tetrahedralization, Hamiltonian cycle, projection, coplanarity}
+}
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\sgn}{\operatorname{sgn}}
+
+\newcommand{\om}[4]{\omega(#1,#2,#3,#4)}
+\title[Long strips and Hamiltonian tetrahedralizations]{Long strips on the boundary of a three-polytope
+and Hamiltonian tetrahedralizations}
+\author{Nazeeh Abdul-Hadi}
+\date{December 28, 2026}
+\subjclass[2020]{Primary 52B45, 52B10. Secondary 05C45, 05C10}
+\keywords{Convex polytope, tetrahedralization, Hamiltonian cycle, triangular facet,
+projection, coplanarity}
+
+\begin{document}
+\begin{abstract}
+Fix the coordinates of a convex three-polytope. Suppose two
+fans of triangular facets share a path on its boundary. We prove
+that a sufficiently long path forces a tetrahedralization on the
+given vertices whose face-adjacency graph has a Hamiltonian cycle.
+The length bound depends only on the size of the complementary
+disk. We allow a triangular cap at one end of the path, polygonal
+facets elsewhere and arbitrary coplanarities. The proof sweeps the
+disk by paths between the two fan vertices. We show how to carry
+two disjoint passages across the sweep, even where a path shrinks
+to a single edge. Separately, if the polytope has a triangular
+facet, we obtain a cyclic tetrahedralization of a larger hull by
+placing linearly many new vertices arbitrarily close to one corner.
+Identifying these vertices with the corner can give a mesh whose
+dual requires arbitrarily many disjoint paths to cover it.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Two fans of triangular facets can share a long path on the
+boundary of a convex three-polytope. The rest of the boundary
+can be much more complicated. Can the vertices of the path help
+us traverse a tetrahedralization of the entire polytope, even
+if we know no such traversal for the part left after removing
+the fans? We give a positive answer once the path is sufficiently
+long compared with the rest of the boundary.
+
+A \emph{mesh} of a convex three-polytope $P$ consists of
+positive-volume tetrahedra on its vertices covering $P$. Two
+tetrahedra must meet in the convex hull of their common vertices,
+possibly empty. The \emph{dual} joins two cells when they share a
+triangular face. A \emph{traversal} is a Hamiltonian path in the
+dual. The \emph{owner} of a boundary triangle is its unique
+incident cell. Problem~29 of the Open Problems Project~\cite{topp}
+asks whether every $P$ has a mesh with a traversal. The general
+problem remains open.
+
+\subsection{Two boundary configurations}
+Write $uvw$ for the triangle on three named vertices, and use
+similar notation for segments and tetrahedra. We use the word
+\emph{true} for edges and facets of the polytope itself. Suppose
+that $a,b,x_1,\ldots,x_N,x_{N+1}=c$ are distinct vertices.
+Our \emph{strip} has the true triangular facets
+\begin{equation}\label{strip}
+              ax_i x_{i+1},\qquad bx_i x_{i+1}.
+\end{equation}
+There are two choices for its ends.
+\begin{enumerate}
+\item On a \emph{triangular rim} use $1\le i\le N$ in
+\eqref{strip} and include the true facet $abx_1$. The remaining
+boundary is a disk with rim $abc$.
+\item On a \emph{quadrilateral rim} take a further distinct
+vertex $x_0=d$ and use $0\le i\le N$ in~\eqref{strip}.
+The remaining boundary is a disk with rim $a,d,b,c$.
+This rim need not be planar.
+\end{enumerate}
+The vertices $x_1,\ldots,x_N$ are private to the indicated patch.
+Fix a triangulation $D$ of the remaining disk on its own vertices.
+In particular, when the rim is quadrilateral the segment $ab$
+may be absent from $D$, a true edge in its interior, or a
+diagonal chosen in a polygonal facet.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\small,inner sep=1.5pt}]
+\foreach \l/\h in {0/1,6.48/0}{
+\begin{scope}[shift={(\l,0)}]
+\ifnum\h=1
+  \coordinate (a) at (0,1.65); \coordinate (b) at (0,-1.65);
+  \fill[black!14] (a)--(.96,0)--(b)--cycle;
+\else
+  \coordinate (a) at (2.4,1.65); \coordinate (b) at (2.4,-1.65);
+\fi
+\foreach \i in {0,...,5}{\coordinate (x\i) at (.96*\i,0);}
+\foreach \i in {1,...,4}{\draw[black!70] (a)--(x\i)--(b);}
+\draw[very thick] (x\h)--(x5);
+\ifnum\h=1
+  \draw[thick] (b)--(a)--(x5)--cycle;
+\else
+  \draw[thick] (a)--(x0)--(b)--(x5)--cycle;
+  \node[left] at (x0) {$d$};
+\fi
+\foreach \i in {1,...,4}{
+  \node[fill=white,inner sep=1pt] at (x\i) {$x_{\i}$};}
+\ifnum\h=0 \fill (x0) circle (1.5pt);\fi
+\foreach \v in {a,b,x5}{\fill (\v) circle (1.5pt);}
+\node[above] at (a) {$a$};
+\node[below] at (b) {$b$};
+\node[right] at (x5) {$c$};
+\end{scope}}
+\end{tikzpicture}
+\caption{Boundary patches with four private vertices. The heavy
+path is common to the two fans. The left patch has an extra
+triangle $abx_1$ in gray. The disk $D$ lies outside each drawing.}
+\label{fig:strip}
+\end{figure}
+
+Let $t$ count the triangles of $D$, and let $m$ count its
+edges with neither endpoint in $\{a,b\}$. Call two vertices
+\emph{cofacial} if they lie in a common facet. For $t\ge2$ put
+\begin{equation}\label{bound}
+ r(m)=\sum_{h=0}^{5}2^h\binom{m}{h},\quad
+ M=(2t-2)^{r(m)},\quad
+ B=\begin{cases}
+ 2M+3 & \text{if $a,b$ are cofacial},\\
+ 4M+3 & \text{otherwise}.
+ \end{cases}
+\end{equation}
+
+\begin{theorem}\label{main}
+For either patch of Figure~\ref{fig:strip}, suppose $t\ge2$ and
+$N\ge B$. There is a mesh of $P$ inducing the prescribed
+boundary triangulation with a Hamiltonian path in its dual.
+There is such a mesh with a Hamiltonian cycle unless $ab$
+is prescribed as a diagonal of a polygonal facet. In particular,
+a true edge $ab$ is allowed in the cycle assertion.
+All coordinates are fixed and coplanarities are allowed.
+\end{theorem}
+
+One can always avoid prescribing the diagonal $ab$ by
+triangulating its facet from another corner. Thus either patch
+forces a cycle when the boundary triangulation is free. The
+diagonal exception is necessary (Proposition~\ref{diagonal}). The
+bound~\eqref{bound} ensures a sufficient pattern of determinant
+signs independently of the coordinates. Section~\ref{examples}
+includes examples with much shorter strips. If $D$ consists
+of the single triangle $abc$, a cycle exists for every $N\ge2$,
+as we show in Section~\ref{route}.
+
+For example, fix a convex three-polytope $Q$ with triangular
+facet $abc$. Stack $x_N$ just beyond $abc$ and strictly beneath
+every other facet plane. Stack $x_{N-1}$ on $abx_N$, continuing
+in this manner to $x_1$. The triangular case applies in every
+realization once the number of stackings is sufficiently large.
+No solution on $Q$ is assumed.
+
+\subsection{How the strip is used}
+We draw $D$ in the plane and sweep it by paths from $a$ to $b$.
+The path at any stage is the \emph{front}. Crossing a triangle
+expands one edge into two or contracts two into one. Sometimes
+two triangles must be crossed together. Each front gives a row
+of tetrahedra, one for each edge. The unused vertices between
+two selected strip vertices supply a return path that closes
+the row into a cycle. Opening two links in this cycle lets us
+carry two disjoint passages through the row.
+
+There is one special difficulty. If $ab$ lies inside $D$, every
+sweep passes through the one-edge front $ab$. A cut along a
+triangle through this edge gives a traversal, but the interface
+offers only one contact. For a cycle we replace the part of the
+mesh near this front. Section~\ref{internal} gives a six-cell
+replacement and a different construction when one of those
+cells would be flat.
+
+\subsection{A change of vertex set}
+In a separate application we choose the coordinates of a small
+patch, keeping the old vertices fixed. Here $t=2|V(Q)|-5$ is
+the number of triangles of any triangulation of the complement of
+a triangular facet, by Euler's formula.
+
+\begin{theorem}\label{extension}
+Let $abc$ be a triangular facet of a convex three-polytope $Q$
+and let $U$ be a neighborhood of $a$. There is a convex hull
+obtained by adding $t$ vertices in $U$ with a traversal starting
+at the owner of $abx_1$. Adding one further vertex in $U$ gives
+a hull with a Hamiltonian dual cycle. Every original vertex stays
+extreme and every original facet other than $abc$ survives unchanged.
+The old coordinates do not change.
+\end{theorem}
+
+The two conclusions of Theorem~\ref{extension} concern the enlarged
+hulls. In Section~\ref{collapse} we choose examples where
+identifying all added sites with $a$ sends every mesh to a mesh
+on $Q$. Even so, the image of our cyclic mesh can require
+arbitrarily many paths.
+
+\subsection{Prior work}
+Hamiltonian triangulations arise in the rendering problem of
+Arkin, Held, Mitchell and Skiena~\cite{arkin}. A \emph{pull} at
+a vertex $p$ cones $p$ to triangulations of the facets missing
+$p$. Chin, Ding and Wang~\cite{chin} and Escalona,
+Fabila-Monroy and Urrutia~\cite{esc} give examples where no pull
+has a traversal. The latter authors also use additional points
+in the interior of a fixed hull. The strip theorem here uses
+only the given extreme points. The local extension theorem
+changes the hull in one prescribed neighborhood.
+
+The maximum-degree-four theorem~\cite{degree} gives a
+traversal even for nonsimplicial polytopes. In our strip
+each of $a,b$ has at least $N+1$ neighbors. Here high degree
+provides the vertices for constructing the mesh.
+
+Several earlier constructions concern related boundary patches. The pentagonal-strip theorem~\cite{pent} prescribes
+two contacts in a cone over a particular five-sided disk.
+The small-rim theorem~\cite{rim} uses distance and parity
+conditions in the disk or a cofacial independence condition in
+space. The collar construction~\cite{collars} glues disks along
+an even two-factor with local traversal hypotheses.
+The insertion theorem of~\cite{insertion} starts with a mesh
+having at most one interior edge. Restoration of a pendant
+fan~\cite{notes} uses a traversal of the remaining hull with
+conditions on its ends or its incident cells. The sweep here allows a complementary disk
+of arbitrary size, with no assumption on its internal adjacencies
+or on the existence of a spanning path in its triangle dual.
+
+The earlier exterior extension in~\cite{notes} places points
+near many edges selected from a tree of facets, in the spirit
+of triangle-strip constructions on surfaces~\cite{gopi}.
+The new points in Theorem~\ref{extension} can all be confined
+to one corner. For a related projection of arbitrary meshes under
+identifications of labels, see~\cite{real}. The boundary calculation
+below uses the positive chain argument of~\cite{recon}. We
+include the proof to deal explicitly with the flat cases.
+
+\section{Finding compatible strip labels}\label{labels}
+
+A row joins two selected strip vertices to edges of $D$.
+Its signed volumes determine whether we can use those edges.
+We seek a list of vertices for which the same choices work at
+each step, leaving at least one unused vertex between successive
+selections for the return path.
+
+Write
+\[
+             \om{p}{q}{u}{v}=\det(q-p,u-p,v-p).
+\]
+Orient space so that $\om{x_i}{x_{i+1}}{a}{b}>0$ for consecutive
+pairs on the strip. These determinants are nonzero by strict
+support. Their signs agree since the triangles on the $a$ side
+are consistently oriented.
+
+\begin{lemma}\label{sector}
+Project along the line $ab$ to a transverse plane with that line
+going to the origin. The successive strip rays occur in angular
+order and sweep an angle less than $2\pi$. If $ab$ is a true
+edge the angle is less than $\pi$.
+\end{lemma}
+\begin{proof}
+Each consecutive pair determines a sector of width less than
+$\pi$, with the same direction of rotation for every pair. Every
+point of the polytope projected into the closed sector belongs to
+$abx_i x_{i+1}$. In its affine coordinates the two $x$ coefficients
+are nonnegative by the sector condition, and the $a,b$ coefficients
+are nonnegative by the supports of~\eqref{strip}. Thus no
+other strip vertex can project into that sector by extremality.
+The successive sectors have disjoint interiors and the first and
+last rays differ. If $ab$ is an exposed edge, a supporting plane
+through it puts all other vertices strictly in one open half-space.
+\end{proof}
+
+Call a pair $y,z$ of private labels \emph{eligible} if their
+indices increase and the angular sweep from $y$ to $z$ along
+the strip is less than $\pi$.
+
+\begin{lemma}\label{chord}
+For an eligible pair $y,z$, delete temporarily the strip vertices
+strictly between them. On the resulting hull $yz$ is an edge with
+true triangular facets $ayz,byz$. In particular, for every vertex
+$u$ of $D$ other than $a,b$ we have
+\[
+             \om{y}{z}{a}{u}>0,\qquad
+             \om{y}{z}{u}{b}>0.
+\]
+\end{lemma}
+\begin{proof}
+Delete the intervening labels one at a time. At a vertex $v$ to
+be deleted, let $p,v,q$ be consecutive on the current strip.
+The four triangles at $v$ have rim $a,p,b,q$. Every remaining
+vertex occurs in the retained facets, so the new surface in
+the hole can use only these four rim vertices. The hole is
+nonplanar since $\om{p}{q}{a}{b}>0$.
+
+Filling the hole with diagonal $ab$ would require a new face
+$apb$. But $v,q$
+are on the same strict side of its plane by the signs at $ab$,
+so its support would already have been present. A retained
+facet cannot gain a vertex by deletion. Thus the new diagonal
+is $pq$ and the triangles on it through $a,b$ are strict.
+Iterate and apply their supports, using $\om{y}{z}{a}{b}>0$.
+\end{proof}
+
+For each eligible pair record the signs of $\om{y}{z}{u}{v}$
+on the edges $uv$ of $D$ in fixed directions. Include zeros.
+Call this record the \emph{color} of the pair. Only the $m$
+edges disjoint from $a,b$ need recording by Lemma~\ref{chord}.
+We will use equality of colors only for consecutive pairs
+of a list.
+
+\begin{lemma}\label{choose}
+For $N\ge B$ there is a list of $2t-1$ increasing private
+indices, all even and at most $N-1$, in a common angular
+interval of width less than $\pi$, whose consecutive pairs
+have one color.
+\end{lemma}
+\begin{proof}
+There are at most $r(m)$ colors. In homogeneous coordinates the
+determinants are linear forms in the six coordinates of the
+exterior product of the two point vectors. Divide this product
+by the positive form at $ab$. The normalized products lie in an
+affine space of dimension five. The number of sign vectors of
+$m$ affine forms in dimension $s$, including zeros, is at most
+$\sum_{h=0}^s2^h\binom{m}{h}$. Indeed, the set of each old sign
+vector is relatively open and convex in its affine span. A new
+hyperplane increases the count by two for each old set it cuts
+through, and by zero otherwise. Cut sets have distinct old sign
+vectors on the hyperplane, giving the recurrence by induction.
+Constant forms and dimension zero are immediate.
+
+When $a,b$ share a facet, a plane through them puts every
+private label strictly on one side. Use a plane exposing $ab$
+if it is a true edge. Otherwise use the common facet plane,
+which contains no private label. Thus the private rays lie in
+an open semicircle. They occur there in order since a consecutive
+step has width less than $\pi$. In the remaining case split
+the unwrapped angular interval of Lemma~\ref{sector} into two
+half-open semicircles. Among the even indices from $2$ through
+$N-1$ we have at least $M+1$ in the first case and at least
+$2M+1$ in the second. In either case we can retain more than
+$M$ in a single interval of width less than $\pi$.
+
+If there is no desired list, record at
+each retained index the longest increasing path ending there
+in each color, counting vertices and allowing a singleton.
+All coordinates of these vectors are in $\{1,\ldots,2t-2\}$.
+They are distinct, since at any increasing pair its color
+coordinate increases from the first endpoint to the second.
+There are at most $M$ such vectors, a contradiction.
+\end{proof}
+
+Only the existence of the list will be used below. Evenness is
+a convenient way to ensure at least one unused index between
+successive choices and at either end. The longest paths in the
+proof can be found by scanning increasing indices and updating
+only the colors that occur. Thus the sufficient test needs no
+enumeration of the bound~\eqref{bound}.
+
+\section{Sweeping a disk}\label{sweep}
+
+Take any two consecutive selected labels $y,z$. We use the
+auxiliary hull of Lemma~\ref{chord} only to obtain a drawing.
+The mesh will include every vertex of the original polytope.
+
+\begin{lemma}\label{drawing}
+There is a straight drawing of $D$ with horizontal coordinate
+$X$ such that $a,b$ are the strict left and right extremes and
+\[
+ \sgn(X(v)-X(u))=\sgn\om{y}{z}{u}{v}
+\]
+for every pair of vertices of $D$. The lower and upper paths from $a$ to
+$b$ are $ab$ and $acb$ on a triangular rim, and $adb$ and
+$acb$ on a quadrilateral rim.
+\end{lemma}
+\begin{proof}
+From a point $o$ in the open edge $yz$ project to a plane
+parallel to that edge and strictly separating it from all other
+vertices. On $D$ this is one-to-one. Every point there is last
+on its ray, by a facet inequality strict at $o$. Give the plane
+vertical direction $z-y$ and choose the horizontal sense by
+the determinant in the statement. Indeed, with $o$ as origin
+each ray is scaled by a positive factor to height one in the
+projection plane. In positive coordinates with $z-y$ a positive multiple of
+$(0,1,0)$, the determinant of $(0,1,0)$ and the two projected
+vectors $(X(u),Y(u),1)$ and $(X(v),Y(v),1)$ is $X(v)-X(u)$.
+The supports at $yz$ give the strict extremes $a,b$.
+A counterclockwise triangle in the drawing has outward
+orientation in space. The outward triangles on the $a$ side
+of the strip have orientation $-[a,x_i,x_{i+1}]$, so the
+boundary of $D$ runs from $a$ to $b$ on the indicated lower
+path. Each rim path is strictly increasing in $X$.
+\end{proof}
+
+Call a path \emph{increasing} if $X$ increases strictly on every
+step. Pair the triangles incident to each vertical edge of $D$,
+leaving the others single. We call each single triangle or pair
+a \emph{group}. Vertical edges are internal and a triangle cannot
+belong to two pairs.
+
+\begin{lemma}\label{events}
+The groups can be ordered $T_1,\ldots,T_k$ so as to change
+the lower rim path $L_0$ to the upper rim path $L_k$ through
+increasing paths $L_i$. Each group replaces its lower part on
+$L_{i-1}$ by its upper part on $L_i$. For a single triangle
+the change is one edge to two or two to one. For a pair at
+a vertical edge $uv$ the change is $puq$ to $pvq$, with $u$
+below $v$.
+
+If $ab$ is not internal to $D$, every intermediate front
+has at least two edges. If $ab$ is internal, it occurs as
+a one-edge front exactly once, between a contraction and
+an expansion.
+\end{lemma}
+\begin{proof}
+Direct every crossing of a nonvertical internal edge from the
+lower group to the upper group. The resulting directed dual is
+acyclic. Otherwise draw a simple directed cycle in the interior
+of the disk, joining the designated crossing points by simple
+arcs inside successive groups, avoiding all vertices. The cycle
+crosses nonvertical edges with their increasing directions either
+all entering or all leaving the enclosed region. Each crossed
+nonvertical edge meets the curve just once, so one endpoint is
+enclosed. No rim vertex is enclosed.
+
+At every interior vertex the incident triangles fill a neighborhood.
+There is a neighbor strictly to the left and one strictly to
+the right. From an enclosed vertex one can therefore reach the
+rim both by strictly decreasing and by strictly increasing paths.
+One of these two paths has no way to leave. Crossings of vertical
+edges inside paired groups do not affect this contradiction since
+neither path uses such an edge.
+
+Take any topological order. At a vertical edge $uv$ the opposite
+corners $p,q$ are on opposite horizontal sides, so the indicated
+replacement works even for a nonconvex pair. At each step the
+lower edges are exposed by the order and are consecutive when
+there are two, since the front is an increasing path. Replacing
+them leaves such a path. This proves the sweep assertion by
+induction.
+
+An edge once removed never returns. The only possible one-edge
+front is $ab$. On a triangular rim its incident triangle forms
+the first group by itself, since no edge from $a$ or $b$ is
+vertical. That step expands $ab$. If $ab$ is internal, its two
+incident triangles are again single groups. The first exposes
+$ab$ and the second removes it. With $ab$ as the entire front
+there is no intervening step.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\small,inner sep=1.5pt}]
+\foreach \s/\m in {0/0,4.14/1,8.28/2}{
+\begin{scope}[shift={(\s,0)}]
+\coordinate (a) at (0,0); \coordinate (b) at (3.05,0);
+\ifcase\m
+\coordinate (v) at (1.22,1.10);
+\fill[black!8] (a)--(b)--(v)--cycle;
+\draw[very thick] (a)--(b);
+\draw[thick,densely dashed] (a)--(v)--(b);
+\fill (v) circle (1.45pt);
+\node[above] at (v) {$v$};
+\node[below] at (1.52,-1) {Expansion};
+\or
+\coordinate (u) at (1.31,-.66); \coordinate (v) at (1.31,1.10);
+\fill[black!8] (a)--(u)--(b)--(v)--cycle;
+\draw (u)--(v);
+\draw[very thick] (a)--(u)--(b);
+\draw[thick,densely dashed] (a)--(v)--(b);
+\fill (u) circle(1.45pt); \fill (v) circle(1.45pt);
+\node[above] at (v) {$v$}; \node[below] at (u) {$u$};
+\node[below] at (1.52,-1) {Vertical pair};
+\or
+\coordinate (u) at (1.24,-.66); \coordinate (v) at (1.86,1.10);
+\fill[black!8] (a)--(u)--(b)--(v)--cycle;
+\draw[line width=1.6pt] (a)--(b);
+\draw (a)--(u)--(b);
+\draw[thick,densely dashed] (a)--(v)--(b);
+\fill (u) circle(1.45pt); \fill (v) circle(1.45pt);
+\node[above] at (v) {$q$}; \node[below] at (u) {$p$};
+\node[below] at (1.52,-1) {One-edge front};
+\fi
+\fill (a) circle (1.45pt); \fill (b) circle (1.45pt);
+\ifnum\m<2
+\node[left] at (a) {$p$}; \node[right] at (b) {$q$};
+\else
+\node[left] at (a) {$a$}; \node[right] at (b) {$b$};
+\fi
+\end{scope}}
+\end{tikzpicture}
+\caption{Three changes of front, read upwards. On the left and
+in the middle the heavy edges become the dashed ones. On the
+right a contraction first leaves just $ab$, then an expansion
+gives $aqb$. Two passages cannot use the single edge as a link.}
+\label{fig:sweep}
+\end{figure}
+
+\begin{example}\label{one}
+The last panel of Figure~\ref{fig:sweep} occurs for arbitrarily
+large $N$. Take $a=(-1,0,0)$, $b=(1,0,0)$ and
+\[
+ x_i=(0,1-s,2s-s^2),\qquad s=i/(N+1),\quad 0\le i\le N+1.
+\]
+In the plane of these points the arc and the origin form a
+strictly convex polygon, with the origin adjacent to $d,c$.
+The segment $ab$ meets this plane at the origin. Coning each
+arc edge from $a$ and $b$ gives the strip facets, and the
+two polygon sides at the origin give $abd,abc$. Indeed each
+supporting line of an arc edge extends through either apex to
+a plane strict at the other apex. The only sweep is
+$adb,ab,acb$.
+\end{example}
+
+\section{Turning the sweep into tetrahedra}\label{mesh}
+
+Our mesh will have one cone for each group triangle and one
+row for each step between labels. We verify coverage by adding
+oriented boundaries. This lets us work at the given coordinates
+even when some vertices are coplanar.
+
+We use brackets for oriented simplices on vertex labels.
+For instance, $[u,v]$ is an edge directed from $u$ to $v$
+and a path denotes the sum of its directed edges.
+A tetrahedron with positive determinant has positive orientation.
+Write $*$ for concatenation of lists of labels, extended linearly,
+with a repeated label giving zero.
+
+\begin{lemma}[Positive chains, cf.~\cite{recon}]\label{positive}
+If the boundaries of a list of positively oriented tetrahedra
+on vertices of $P$ sum on labels to an outward triangulation
+of the boundary of $P$, the list gives a mesh, without repetitions.
+\end{lemma}
+\begin{proof}
+A generic ray from a point off the triangles counts exits minus
+entrances. In the sum all contributions cancel except those of
+the boundary of $P$. Thus the interior multiplicity is one.
+The closed tetrahedra cover $P$ with disjoint interiors.
+No two owners of the same triangle can be on the same side of
+its plane. The equations therefore match identical triangles on
+opposite sides except at the given boundary.
+
+At a point of contact take a ball missing every closed simplex
+not containing the point. Inside this ball and the interior of
+$P$, a generic polygonal path between the interiors of any
+two incident cells crosses matched triangles and avoids edges.
+All crossed triangles contain the point, so its smallest
+containing face stays the same throughout. Apply this at a
+relative interior point of the intersection of two cells.
+Every face of either containing that point contains the whole
+intersection. This proves the required common-face property.
+\end{proof}
+
+Assign a strip label $x_s$ to each group and cone its triangles
+from $x_s$. Use increasing indices for successive groups.
+Between consecutive groups assigned $x_s,x_j$, a front
+$L$ runs from $a$ to $b$. We may break the index interval
+into steps at additional indices with no change in $L$.
+For a step $s$ to $j$ the \emph{row} consists of
+\begin{equation}\label{row}
+              [x_s,x_j,u,v] \quad(uv\text{ directed along }L).
+\end{equation}
+Require positive determinants for the row. When $j>s+1$ add
+the \emph{ladder} of cells
+\begin{equation}\label{ladder}
+ [a,x_h,x_{h+1},x_j],\quad -[b,x_h,x_{h+1},x_j]
+                  \qquad(s\le h\le j-2).
+\end{equation}
+All ladder cells are positive by the true supports of the strip.
+
+On a triangular rim the first group will be at $x_1$.
+On a quadrilateral rim start at index $1$ with the lower
+path $adb$ and proceed by consecutive rows to the first group.
+In both cases proceed after the last group by consecutive
+rows with $acb$ until index $N$. No group is needed at an
+unused end index.
+
+\begin{lemma}\label{chain}
+With the positivity requirements above these cells give a mesh
+of the original polytope.
+\end{lemma}
+\begin{proof}
+Orient every path from $a$ to $b$ and every group outwards.
+The group boundary is $L_{i-1}-L_i$. Thus coning a group
+at $x_s$ gives boundary $T_i+x_s*(L_i-L_{i-1})$. The row
+boundary is
+\[
+ x_j*L-x_s*L+[x_s,x_j]*(b-a).
+\]
+The first two terms telescope with the group contributions,
+leaving $D-x_1*L_0+x_N*L_k$ and the sum of the last terms.
+The ladder boundaries replace each coarse term
+$[x_s,x_j]*(b-a)$ by the sum of $[x_h,x_{h+1}]*(b-a)$ for
+$s\le h<j$. Indeed, at a fixed $h$ the two cells of
+\eqref{ladder} sum to $[x_h,x_{h+1},x_j]*(b-a)$. Their boundary is
+\[
+ \big([x_h,x_{h+1}]+[x_{h+1},x_j]-[x_h,x_j]\big)*(b-a).
+\]
+The result after summation is the given sphere, since
+$L_k=acb$ and $L_0=ab$ or $adb$. Every group cone is positive
+since its base lies in a facet strict at the private cone vertex.
+Apply Lemma~\ref{positive}.
+\end{proof}
+
+There are two useful ways to realize a step. For a two-edge
+front $aub$, take all intervening indices in order. Each
+row has two cells, both positive by the strict supports of
+$ax_hx_{h+1}$ and $bx_hx_{h+1}$, regardless of the colors of
+the intervening pairs. For a longer front take a consecutive
+pair from the selected list. All row signs are positive by
+Lemmas~\ref{choose} and~\ref{drawing}. The unused index between
+the two selected indices gives a nonempty ladder.
+
+\section{Two passages through each row}\label{route}
+
+On an increasing path $L$ a \emph{link} will mean a pair of
+consecutive edges. Specifying a link selects two contacts at
+a strip label $x_s$, namely the triangles $x_s*e$ for its
+two edges $e$. This terminology records where two paths will
+enter or leave a portion of the mesh.
+
+\begin{lemma}\label{transfer}
+At a group where the fronts below and above both have at
+least two edges, one can choose a link on each front so as
+to pass from the two lower contacts to the two upper contacts,
+using all cells of the group.
+\end{lemma}
+\begin{proof}
+For an expansion choose the changed lower edge and one of its
+neighbors. Use the same neighbor above and the new edge next
+to it. The neighbor gives a direct contact. The other two
+triangles are faces of the single group cell, so that cell
+connects them. A contraction is the reverse. For a vertical
+pair use the two changed edges on each side. Each of the
+two group cells connects the lower edge on its side to the
+upper edge on the same side. The shared face between the
+group cells is unused.
+\end{proof}
+
+\begin{lemma}\label{two}
+Between successive groups the chosen links can always be
+joined by two disjoint paths covering the intermediate cells,
+using at most two steps on the selected list.
+\end{lemma}
+\begin{proof}
+For a front of two edges use every consecutive original pair
+as in Section~\ref{mesh}. At each edge of the front the
+corresponding cells in consecutive rows share the cone on
+that edge from their common strip label. These two separate
+paths cover all the rows. There is only one possible link.
+
+For a longer front the row and its nonempty ladder admit a
+cycle. Follow the row in order along the front. Traverse the
+ladder back by following the $b$ cells in increasing $h$, then
+the $a$ cells in decreasing $h$. Within either side consecutive
+cells share a triangle. The two sides meet across $x_{j-2}x_{j-1}x_j$.
+The extreme row cells meet the ladder at $bx_s x_j$ and $ax_s x_j$.
+
+If the links specified at the two ends are distinct, cut
+the corresponding two adjacencies within the row on this
+cycle. The resulting two paths each have an entrance and an
+exit, including the possibility of a singleton when the cut
+links share a cell. Each endpoint has the required face
+$x_s*e$ or $x_j*e$. If the two links are equal, choose any
+different link on this front. Use two successive selected
+steps, taking this other link as the exit of the first and
+the entrance of the second. The paths join directly across
+the two matching triangles. Figure~\ref{fig:row} illustrates
+the use of distinct cuts.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.34cm,y=1cm,every node/.style={font=\small,inner sep=1.5pt}]
+\foreach \i in {1,3,4}{\draw[very thick] (\i,0)--++(1,0);}
+\foreach \i in {2,5}{\draw[densely dashed] (\i,0)--++(1,0);}
+\draw[very thick] (1,0)--(.5,0)--(.5,-1.12)--(6.5,-1.12)--(6.5,0)--(6,0);
+\foreach \i in {1,...,6}{
+  \fill (\i,0) circle (2pt);
+  \node[below=2pt] at (\i,0) {$e_{\i}$};}
+\foreach \i/\lab in {1/A_s,2/A_{s+1},3/A_{s+2},4/B_{s+2},5/B_{s+1},6/B_s}{
+  \fill (\i,-1.12) circle (2pt);
+  \node[below=2pt] at (\i,-1.12) {$\lab$};}
+\foreach \i in {2,3}{\draw[->,thick] (\i,.76)--(\i,.12);}
+\foreach \i in {5,6}{\draw[->,thick] (\i,.12)--(\i,.76);}
+\node at (2.5,1.06) {from $x_s$};
+\node at (5.5,1.06) {to $x_j$};
+\end{tikzpicture}
+\caption{Two passages for $j=s+4$. Each dot above stands for
+the row cell on the indicated front edge. Below, $A_h,B_h$
+are the two ladder cells at index $h$ in~\eqref{ladder}.
+Deleting the dashed links leaves one passage from $e_3$ to
+$e_5$ and another from $e_2$ through the ladder to $e_6$.}
+\label{fig:row}
+\end{figure}
+
+\begin{proposition}\label{ordinary}
+Under the hypotheses of Theorem~\ref{main}, if $ab$ is not
+internal to $D$, the prescribed boundary has a mesh with a
+Hamiltonian dual cycle.
+\end{proposition}
+\begin{proof}
+Choose links independently at each group by Lemma~\ref{transfer},
+except at the first group on a triangular rim. In that case use
+$x_1$ for the first group, the unique link on its two-edge upper
+front and the first selected label for the second group. On a
+quadrilateral rim use the first selected label for the first
+group. Thereafter advance one or two selected steps as specified
+by Lemma~\ref{two}. At most $2k-1\le 2t-1$ selected labels
+suffice. The last lies at most at $N-1$, so the required end
+rows exist.
+
+On a triangular rim the first group cell joins the two contacts
+of the first two-edge front. On a quadrilateral rim join the
+two cells of the very first row at their common face and carry
+the two paths forward to the first group. Each group or intervening
+portion extends the current two ends by disjoint passages covering
+all its cells. Consequently there is always just one path so far
+and no closed component. On the final two-edge front follow the
+remaining rows to the end and join the two cells of the last row.
+This closes a single cycle. Lemma~\ref{chain} verifies the mesh.
+\end{proof}
+
+For a triangular rim with $D=abc$ and $N\ge2$, take the single
+cell $abx_1c$ and the ladder of~\eqref{ladder} with $s=1$
+and $j=N+1$. The cell is positive in the order $[x_1,c,a,b]$
+by Lemma~\ref{sector}. The same boundary calculation gives the
+prescribed sphere, and the ladder joins the two sides of this
+cell in a cycle. If $N=1$ the hull is a tetrahedron.
+
+\section{When the front shrinks to one edge}\label{internal}
+
+Suppose $ab$ is internal to a quadrilateral disk $D$. Write
+$D_-,D_+$ for its two subdisks on the rims $adb,acb$, with
+$t_-,t_+$ triangles. We first obtain a path. We then show how
+to close a cycle when $ab$ is a true edge.
+
+\begin{lemma}\label{section}
+For every private $x$, the triangle $abx$ is the entire plane
+section through these three vertices. The section divides the
+polytope into two triangular-rim instances with $x$ first on
+each side, reading the strip in opposite directions.
+If $ab$ is a true edge, every segment joining a vertex
+of $D_-\setminus ab$ to a vertex of $D_+\setminus ab$ meets
+the relative interior of $abx$.
+\end{lemma}
+\begin{proof}
+The edges $ax,bx$ are exposed. A supporting plane containing
+$ab$ exists even for a facet diagonal. In the section plane
+these three supports restrict the section to the three inward
+half-planes of $abx$. This section cannot be a facet, since
+the true facets at $x$ are exactly the strip triangles through
+it. Thus the relative interior of the triangle lies inside $P$,
+and there are no further vertices on the section by extremality.
+
+The section boundary is the simple closed curve $abx$ on the surface.
+It separates the two disks with their respective strip parts.
+No true edge crosses the plane in the interior of the triangle,
+and the sides of the triangle run along true edges or the chosen
+diagonal. Cutting therefore introduces no vertices.
+For a true edge $ab$, a segment as in the statement cannot
+meet any of the three exposed sides, since both endpoints would
+then belong to the same side.
+\end{proof}
+
+\begin{proposition}\label{split}
+If $ab$ is internal to $D$, the hypotheses of Theorem~\ref{main}
+suffice for a traversal inducing the prescribed boundary.
+\end{proposition}
+\begin{proof}
+Put $M_\pm=(2t_\pm-2)^{r(m)}$, using the full disk's edge
+count $m$. Since $r(m)\ge1$,
+\[
+ M_-+M_+\le(2t-4)^{r(m)}\le M-2 .
+\]
+Cut at $x_j$ with $j=2M_-+3$. Each side has at least
+$2M_\pm+3$ private labels, counting $x_j$ on both sides,
+since $N\ge 2M+3$. On each side $ab$ is a true edge, even
+if the original $ab$ was a diagonal. Each subdisk has at most
+$m$ edges avoiding $a,b$. Thus for a side with at least two
+disk triangles, Proposition~\ref{ordinary} gives a cycle. Delete a
+cycle edge at the owner of the section. If the subdisk is a
+single triangle, the consecutive cells about $ab$ give a path
+starting at the section, by Lemma~\ref{sector}. Reverse one path
+and join the two owners. The meshes agree on the whole section.
+\end{proof}
+
+\begin{proposition}\label{diagonal}
+The exception for a prescribed diagonal in Theorem~\ref{main}
+is necessary. There are strips of every positive length where
+prescribing $ab$ in a quadrilateral facet rules out a cycle.
+For $N\ge2$ the other diagonal admits a cycle on those same
+coordinates.
+\end{proposition}
+\begin{proof}
+Use $a,b$ as in Example~\ref{one} and replace its arc by
+\[
+ x_i=(0,1-2s,4s(1-s)),\qquad s=i/(N+1),\quad 0\le i\le N+1.
+\]
+The same supporting lines give the strip facets. Now the origin
+is in the open segment $dc$, and the remaining facet is the
+quadrilateral $adbc$. Prescribe its diagonal $ab$.
+
+In any such mesh the owner of $abd$ must have fourth vertex
+$x_j$ for some private index $j$, since $a,b,c,d$ are coplanar.
+Its face $abx_j$ is the whole section by Lemma~\ref{section}.
+No cell can cross its plane, since then the interior of that
+cell would meet a mesh face. The only dual edge between the
+two sides is the one across $abx_j$ itself. This bridge excludes
+a Hamiltonian cycle.
+
+With diagonal $dc$, pull from $d$. The bases are the strip
+triangles with $1\le i\le N$. Their cones induce the diagonal
+$dc$ and form two paths, one for each fan. The corresponding
+cones at either end share $dx_i x_{i+1}$, giving a cycle for
+$N\ge2$.
+\end{proof}
+
+\subsection{A cycle through the two sides}
+Assume from now until the end of the section that $ab$ is a true
+edge. Let $abp$ and $abq$ be the triangles on it in $D_-$ and
+$D_+$ respectively. A sweep must contain the three fronts
+\begin{equation}\label{pinch}
+                     apb,\qquad ab,\qquad aqb .
+\end{equation}
+We replace this part of the sweep. In the coplanar case the
+replacement may also absorb a final sequence of groups below
+$apb$. The goal is to carry two passages across the replacement,
+one from each of two lower contacts to one of two upper contacts.
+We also have to verify its contribution to the oriented boundary.
+
+Write $s_1<\cdots<s_{2t-1}$ for the selected indices. Draw $D$
+using the consecutive selected labels
+\[
+               x=x_{s_\ell},\qquad x'=x_{s_{\ell+1}},
+                       \qquad \ell=2t_- -1.
+\]
+We may use this pair in Lemma~\ref{drawing} because the signs
+on $D$ agree throughout the selected list.
+
+\begin{lemma}\label{signs}
+If $r$ is a vertex of $D_-$ other than $a,b$ and $v$ any
+private label, then
+\[
+        \om{a}{r}{v}{q}>0,\qquad \om{b}{r}{v}{q}<0 .
+\]
+Also $[a,b,p,q]$ is positive.
+\end{lemma}
+\begin{proof}
+The orientation of the lower triangle is $[a,p,b]$. Its support
+is strict at $v,q$ since the two disks consist of whole facets
+and $v$ is private. In particular $\om{a}{b}{p}{q}>0$ and
+$\om{a}{b}{p}{v}>0$. In the latter inequality $p$ can be
+replaced by $r$ since both lie strictly on the same side of
+the section $abv$. By Lemma~\ref{section}, an interior point
+of $rq$ is a strictly positive convex combination of $a,b,v$.
+Substituting it for $q$ in the claimed signs proves both.
+\end{proof}
+
+\begin{lemma}[Different horizontal coordinates]\label{six}
+If $X(p)\ne X(q)$, the two groups in~\eqref{pinch} can be
+replaced by six positive cells carrying two passages.
+\end{lemma}
+\begin{proof}
+The comparison in Lemma~\ref{drawing} applies even if $pq$
+is not an edge. Thus $\om{x}{x'}{p}{q}\ne0$. Between $x$ and
+$x'$ there is a consecutive original pair $y=x_j,z=x_{j+1}$
+with $\om{y}{z}{p}{q}\ne0$, allowing the endpoints. Otherwise
+every successive label in that interval would lie in the plane
+through $p,q,x$, since no three vertices are collinear. By
+exchanging $a,b$ and reversing the orientation of space if necessary,
+take $\om{y}{z}{q}{p}>0$.
+
+Use the three cells
+\[
+ A=[a,p,y,q],\qquad C=[a,b,p,q],\qquad B=-[b,p,z,q]
+\]
+and the three row cells $R_{uv}=[y,z,u,v]$ on the path $aqpb$.
+Lemma~\ref{signs} gives positivity of the first three, the
+chosen sign gives it for $R_{qp}$, and the strip supports give
+it for the other two. Summing the six boundaries gives
+\begin{equation}\label{sixbd}
+ [a,p,b]+[a,b,q]-y*(apb)+z*(aqb)+[y,z]*(b-a),
+\end{equation}
+where a path in parentheses denotes its directed edge chain.
+Indeed the boundary of $A+C+B$ contains, besides the two disk
+triangles, the changes from $apb$ to $aqpb$ at $y$ and from
+$aqpb$ to $aqb$ at $z$. The row cancels the intervening path.
+
+The orders $A,C,B$ and $R_{pb},R_{qp},R_{aq}$ are the required
+passages. Figure~\ref{fig:six} shows the first running from $yap$ to $zqb$ through $apq$
+and $bpq$. The second runs from $ypb$ to $zaq$ through $yzp$
+and $yzq$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\small,inner sep=1.6pt}]
+\begin{scope}
+\coordinate (a) at (0,0); \coordinate (b) at (3.65,0);
+\coordinate (p) at (2.18,-1.04); \coordinate (q) at (1.34,1.04);
+\draw[thick] (a)--(p)--(b)--(q)--cycle;
+\draw[densely dashed] (a)--(b);
+\draw[very thick] (a)--(q)--(p)--(b);
+\foreach \v/\where in {a/left,b/right,p/below,q/above}{
+ \fill (\v) circle (1.5pt); \node[\where] at (\v) {$\v$};}
+\end{scope}
+\begin{scope}[shift={(5.43,0)}]
+\foreach \h in {-.65,.65}{
+ \draw[very thick,->] (0,\h)--(5.3,\h);
+ \foreach \i in {1.02,2.65,4.28}{\fill (\i,\h) circle (2pt);}}
+\foreach \i/\top/\bot in {1.02/A/R_{pb},2.65/C/R_{qp},4.28/B/R_{aq}}{
+ \node[above=2pt] at (\i,.65) {$\top$};\node[below=2pt] at (\i,-.65) {$\bot$};}
+\node[left] at (0,.65) {$yap$}; \node[left] at (0,-.65) {$ypb$};
+\node[right] at (5.3,.65) {$zqb$}; \node[right] at (5.3,-.65) {$zaq$};
+\end{scope}
+\end{tikzpicture}
+\caption{The six-cell replacement. On the left, $aqpb$ is
+the heavy path used for the row, in place of the dashed $ab$.
+On the right, dots denote tetrahedra and the outer labels are
+the four contact faces.}
+\label{fig:six}
+\end{figure}
+
+\begin{lemma}[Equal horizontal coordinates]\label{vertical}
+If $X(p)=X(q)$, a replacement ending at the contacts $xaq,xbq$
+either carries two passages or supplies one path joining those
+contacts and covering everything below them.
+\end{lemma}
+\begin{proof}
+Trace the sweep backwards from $apb$, writing $p_0=p$.
+Continue as long as the preceding change was a vertical pair
+\[
+            ap_{i+1}b\ \longrightarrow\ ap_i b .
+\]
+Stop at $ap_hb$. All $p_i$ have the horizontal coordinate of
+$q$. Either $p_h=d$ and we are at the initial front, or the
+preceding change is a contraction, say
+\begin{equation}\label{left}
+                   awp_hb\ \longrightarrow\ ap_hb .
+\end{equation}
+The other side is symmetric. There can be no expansion from
+$ab$ here, since that edge has yet to appear.
+
+First consider the list $p_0,\ldots,p_h,x$. If $p_h=d$,
+insert $x_1,\ldots,x_{s_\ell-1}$ between $d$ and $x$ in
+this list. Denote the resulting list by $v_0,\ldots,v_f$,
+so $v_0=p$ and $v_f=x$. Keep $C=[a,b,p,q]$. For $0\le i<f$
+take the two cells
+\begin{equation}\label{fan}
+ A_i=[a,v_i,v_{i+1},q],\qquad B_i=-[b,v_i,v_{i+1},q].
+\end{equation}
+Each pair on a disk edge is positive since the two disk
+triangles there have supports strict at $q$. Each pair on a
+strip edge is positive by strict support as well. If the last
+step is $p_h,x$ in case~\eqref{left}, use Lemma~\ref{signs}.
+
+The cells have an order
+\begin{equation}\label{turn}
+             A_{f-1},\ldots,A_0,C,B_0,\ldots,B_{f-1}
+\end{equation}
+with full-face contacts from $xaq$ to $xbq$. The boundary of
+their sum is
+\begin{align*}
+ &[a,p,b]+[a,b,q]+x*(aqb)\\
+ &\hspace{12mm}+\sum_{i=0}^{f-1}
+       \big([a,v_{i+1},v_i]+[b,v_i,v_{i+1}]\big).
+\end{align*}
+In fact the triangles at $q$ telescope along each fan. For
+$p_h=d$ the sum accounts for the vertical pairs and all the
+initial strip triangles up to $x$. This proves the second
+alternative of the lemma.
+
+In case~\eqref{left}, the last summand is $-x*(ap_hb)$.
+Add the positive cone $[x,a,w,p_h]$ on the contraction in
+\eqref{left}. Its boundary changes the incoming term to
+$-x*(awp_hb)$ and adds the required triangle $[a,w,p_h]$.
+We will replace this cone together with $A_h$ by three cells.
+Here $f=h+1$.
+
+The common face is $ap_hx$ and the opposite vertices are
+$w,q$. The orientations just proved put $w,q$ strictly on
+opposite sides of this face plane. Their segment meets the
+relative interior of the face, as can be checked at its three
+sides.
+\begin{itemize}
+\item At $ax$ use a plane exposing this true edge.
+\item At $ap_h$ use the supporting plane on $awp_h$. The
+vertex $q$ lies strictly inside its half-space since the whole
+facet belongs to $D_-$.
+\item At $p_hx$ use the plane through $x,x',p_h$. It contains
+$q$ since $X(p_h)=X(q)$. The vertices $w,a$ are on the same
+strict side because $X(w),X(a)<X(p_h)$.
+\end{itemize}
+Thus the intersection lies strictly inside all three bounding
+half-planes in the face plane. The two cells form a triangular
+bipyramid. Joining $w$ to $q$ divides it into three positive
+cells with the same oriented boundary (Figure~\ref{fig:flip}).
+
+Take the cell $awxq$ by itself from $xaw$ to $xaq$. From
+$xwp_h$ take $wp_hxq$, then $awp_hq$, then continue in
+\eqref{turn} just after $A_h$, ending at $xbq$. This works
+also for $h=0$, when the continuation starts at $C$.
+The two incoming edges $aw,wp_h$ are consecutive as required.
+The face joining $awp_hq$ to the continuation is $ap_hq$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\small,inner sep=1.8pt}]
+\foreach \s/\i in {0/0,6.35/1}{
+\begin{scope}[shift={(\s,0)}]
+\coordinate (a) at (0,0); \coordinate (x) at (2.62,1.24);
+\coordinate (p) at (4.68,0); \coordinate (w) at (1.58,-1.24);
+\coordinate (q) at (3.05,.49);
+\draw[thick] (a)--(w)--(p)--(x)--cycle;
+\draw[densely dashed] (w)--(x);
+\ifnum\i=0
+  \fill[black!10] (a)--(x)--(p)--cycle;
+  \draw[very thick] (a)--(x)--(p)--cycle;
+  \draw[densely dashed] (w)--(x);
+\else
+  \draw (a)--(p);
+  \draw[very thick,preaction={draw=white,line width=3pt}] (w)--(q);
+\fi
+\draw (a)--(q)--(p) (q)--(x);
+\foreach \v/\where/\val in {a/left/a,p/right/p_h,q/above right/q,x/above/x,w/below/w}{
+ \fill (\v) circle (1.45pt); \node[\where] at (\v) {$\val$};}
+\end{scope}}
+\draw[->,thick] (5.26,0)--(5.87,0);
+\end{tikzpicture}
+\caption{Changing the two tetrahedra at $ap_hx$ into three
+around $wq$. The dashed edge $wx$ is hidden and the new interior edge is heavy.
+The new cell $awxq$ carries one passage and the other two new
+cells carry the start of the second passage.}
+\label{fig:flip}
+\end{figure}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{main}]
+Only the cycle when $ab$ is a true internal edge remains.
+Use Lemma~\ref{six} or~\ref{vertical}. In either case the
+upper front is $aqb$. In Lemma~\ref{six} the lower front is
+$apb$. At a two-edge front we may fill any interval by
+consecutive original rows, including the intervals leading
+to and from the replacement.
+
+Here is the index count. Below $apb$ there are at most
+$t_- -1$ groups. If any are needed, they use at most
+$2(t_- -1)-1$ selected slots, all before slot $\ell$.
+Above $aqb$ there are at most $t_+-1$ groups, so the
+$2t_+-1$ slots after $\ell+1$ suffice. The first and last
+selected indices leave room for the initial and final rows.
+For a side with no remaining groups, the two-edge rows reach
+the end of the strip unless the fan already covers that side.
+
+In case~\eqref{left} the incoming front instead has three
+edges. Assign the remaining lower groups backwards from
+slot $\ell$, with the prescribed last link $aw,wp_h$.
+For each intervening front use one or two steps as in
+Lemma~\ref{two}. At most $t_- -2$ groups remain below,
+so at most $2(t_- -2)$ slots before $\ell$ are needed.
+If the replacement already covers the initial portion there
+are no lower groups or rows to add.
+
+All boundary terms match those in Lemma~\ref{chain} by
+\eqref{sixbd} and the calculation in Lemma~\ref{vertical}.
+Thus Lemma~\ref{positive} gives a mesh. As in
+Proposition~\ref{ordinary}, every extension of the two ends
+is by disjoint passages until the final row closes a single
+cycle.
+\end{proof}
+
+\section{An extension near one vertex}\label{local}
+
+We first describe a version of the construction using every
+strip label once as a group label. In this section the rim is
+triangular, $N=t$, all consecutive pairs have one color and
+none of the recorded signs is zero. There are $t$ single groups. Give
+group $i$ the label $x_i$, $1\le i\le t$, and take the single
+row on $L_i$ for each $1\le i<t$. No ladder is used. Lemma
+\ref{chain} again proves conformity.
+
+\begin{lemma}\label{snake}
+This mesh has a traversal starting at the owner of $abx_1$.
+It also has a traversal from the owner of $ax_1x_2$ to the
+owner of $ax_{t-1}x_t$.
+\end{lemma}
+\begin{proof}
+Traverse each row from one end to the other, alternating
+directions. Between rows, if the current end edge survives
+the next group, pass directly to its new copy. Insert the
+group cell between the two consecutive row cells on the
+two-edge side of its change. If the end edge changes,
+go through the group cell to the same end of the next row.
+All these connections are shared triangles. Two insertions
+cannot require the same adjacency, since that would expand
+an edge and then recreate it by a contraction.
+
+For the first claim begin with the first group cell, then
+enter row one at either end. The last group contracts two edges,
+since an expansion ending at $acb$ would require the already
+removed edge $ab$. Append its cell if the current exit changes
+and insert it on the two-edge side otherwise. For the second claim insert both
+extreme group cells on their two-edge sides. Start at the $a$ end
+of row one. There are $t-1$ rows, an even number, so the
+traversal ends at the $a$ end of the last row.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{extension}]
+Choose $p$ in a small ball about $a$ inside $U$, strictly
+beyond $abc$ and strictly beneath all the other supports.
+For instance move a short distance from $a$ toward a point
+stacked on $abc$. Choose $q$ in the open segment $ab$
+and put $v=c-q$. Require
+\[
+                 \det(v,u-p,w-p)\ne0
+                    \quad(uw\text{ an edge of }D).
+\]
+For each edge this affine function of $q$ cannot vanish
+identically. Otherwise the plane through $p,u,w$ would be
+parallel to $abc$, since $c-a,c-b$ span its directions.
+This is impossible since $p$ is beyond $abc$ and $u,w$
+lie in $Q$. The three points are noncollinear by a facet
+support containing $uw$ and strict at $p$. Avoid the finitely
+many forbidden choices.
+
+In the plane $qcp$ place
+\begin{equation}\label{arc}
+           x_i=p+i\eta v+(i\eta)^2(q-p),\qquad 1\le i\le t ,
+\end{equation}
+for small $\eta>0$. In coordinates taking $q,c,p$ to
+$(0,0),(1,0),(0,1)$, these sites lie on the strictly
+concave arc $(s,1-s^2)$. For $0<t\eta<1$ they form
+a strictly convex polygon in the order $q,x_1,\ldots,x_t,c$.
+See Figure~\ref{fig:local}.
+
+These points give precisely the triangular-rim strip.
+All old supports other than $abc$ are strict at the new
+vertices. The planes on $abx_1$ and the two final triangles
+through $x_t,c$ tend to the corresponding strict supports of
+the cap at $p$. The remaining new labels are on the required
+sides by the planar arc. At each intermediate triangle on the
+$a$ side the limiting plane contains $a,p$ and is parallel to
+$v$. Every old vertex except $a$ lies strictly on its inner side. Indeed, in the plane $qcp$ its trace through $p$
+is parallel to $qc$. It supports the triangle $qcp$ strictly
+away from $q,c$. Equivalently the supporting form is a
+positive combination of those at $pab,pac$, since it vanishes
+on $ap$ and is positive at both $b,c$. For sufficiently
+small $\eta$ the signs at the old vertices persist, and the
+arc gives strictness for the remaining new vertices.
+The $b$ side follows by symmetry. These supports form a
+closed boundary sphere and retain every old vertex.
+
+For $i<j$ the determinant on $uw$ is
+\[
+ \om{x_i}{x_j}{u}{w}
+  =(j-i)\eta\det(v,u-p,w-p)+O(\eta^2).
+\]
+Thus all pairs have one color with no zero signs for small
+enough $\eta$, since there are only finitely many pairs and
+edges. Apply the first part of Lemma~\ref{snake}.
+
+For the cycle use the second part of that lemma. There is a
+point $z$ arbitrarily near $a$ seeing exactly the facets
+$ax_i x_{i+1}$ for $1\le i<t$. Indeed the inward facet
+normals at $a$, normalized to take value one on a fixed
+direction to an interior point, are the vertices of a convex
+polygon in the dual space in cyclic order. Each is exposed
+by evaluating on a direction into the relative interior of
+its facet. Successive normals form a side by evaluating on
+their shared edge direction. The desired interval of normals
+can be strictly separated from its complement by a line through
+the two separating polygon sides. An affine form on the
+normalization plane is the restriction of a linear form.
+A displacement of $a$ can therefore be chosen with strictly
+negative evaluations at exactly this interval of normals.
+A sufficiently small displacement keeps every nonincident
+support strict. The visible patch is a fan with all its
+vertices on the rim. Each still belongs to an unchanged,
+nonvisible facet and hence stays extreme. Coning this
+patch from $z$ adds a path of $t-1$ tetrahedra between the
+two prescribed end faces. It closes the cycle and changes no
+other old facets.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small,inner sep=1.8pt}]
+\begin{scope}[x=4.65cm,y=2.8cm]
+ \coordinate (q) at (0,0);
+ \coordinate (c) at (1,0);
+ \coordinate (p) at (0,1);
+ \foreach \i in {1,...,5}{
+    \coordinate (x\i) at ({.115*\i},{1-(.115*\i)^2});
+ }
+ \draw[densely dashed] (q)--(p)--(.8,1);
+ \draw[black!65,densely dashed,domain=.575:1,samples=30]
+      plot (\x,{1-\x*\x});
+ \draw[thick] (q)--(x1)--(x2)--(x3)--(x4)--(x5)--(c)--cycle;
+ \foreach \v in {q,c,x1,x2,x3,x4,x5}{\fill (\v) circle (1.55pt);}
+ \fill[white] (p) circle (1.7pt); \draw (p) circle (1.7pt);
+ \node[left] at (p) {$p$}; \node[left] at (q) {$q$};
+ \node[right] at (c) {$c$};
+ \node[above] at (x1) {$x_1$}; \node[above right] at (x5) {$x_5$};
+\end{scope}
+\begin{scope}[shift={(8.45,1.4)}]
+ \foreach \i in {1,...,8}{
+   \coordinate (n\i) at ({1.96*cos(202.5-45*\i)},{1.53*sin(202.5-45*\i)});
+ }
+ \draw[thick] (n1)--(n2)--(n3)--(n4)--(n5)--(n6)--(n7)--(n8)--cycle;
+ \draw[densely dashed] (-2.18,0)--(2.18,0);
+ \foreach \i in {1,...,4}{\fill (n\i) circle (2pt);}
+ \foreach \i in {5,...,8}{\fill[white] (n\i) circle (2pt);\draw (n\i) circle (2pt);}
+ \node at (0,.62) {$n\cdot(z-a)<0$};
+ \node at (0,-.62) {$n\cdot(z-a)>0$};
+\end{scope}
+\end{tikzpicture}
+\caption{The local construction for $t=5$, schematically.
+On the left, the chain lies on a concave parabola with horizontal
+tangent at $p$. On the right, the four normalized inward normals
+$n$ of the facets to be seen from $z$ form a consecutive interval
+(solid dots). A line separates them from all remaining normals at $a$.}
+\label{fig:local}
+\end{figure}
+
+\section{What survives a collapse?}\label{collapse}
+
+\begin{proposition}\label{push}
+Suppose $Q$ is simplicial and $a$ with any three other
+original vertices is affinely independent. Take the neighborhood
+in Theorem~\ref{extension} sufficiently small. In either
+enlargement, sending the new labels to $a$ and discarding
+cells with repeated images maps every mesh to a mesh of $Q$.
+For both meshes constructed in that theorem the image is
+exactly the pull at $a$.
+\end{proposition}
+\begin{proof}
+The collapse commutes with simplicial boundary. With one
+repeated pair the surviving boundary terms cancel, and with
+further repetitions all terms vanish. The image boundary
+agrees with $D$ off $abc$, and the coefficient at $abc$
+is forced since the boundary of the image is zero.
+Every surviving tetrahedron has positive orientation. For
+a cell with one new site this follows by preserving the
+finitely many strict determinant signs at $a$. Apply
+Lemma~\ref{positive}. In the particular constructions every
+row cell has two new sites, as do the cells added to close
+the cycle. The surviving group cells are precisely the
+cones to $a$ over triangles of $D$ missing $a$.
+\end{proof}
+
+\begin{corollary}
+For every $R$ there is a simplicial polytope $Q$ and a
+vertex $a$ for which the enlargement with a cyclic mesh can
+be made in an arbitrarily small neighborhood of $a$, yet the
+dual of its image requires at least $R$ disjoint paths to
+cover its vertices. This holds even allowing any reordering
+of the image cells.
+\end{corollary}
+\begin{proof}
+By Theorem~1.1 of~\cite{five}, for each even $h\ge4$ there is
+a simplicial type for which the dual of every pull requires
+at least $h/6-2$ paths in a partition. Choose $h$ large
+enough and take a general-position realization by a small
+generic perturbation preserving all the strict facet
+inequalities. Apply Proposition~\ref{push}.
+\end{proof}
+
+The quantifier over all meshes in Proposition~\ref{push}
+concerns validity of their images. The path lower bound
+concerns the image of the constructed cycle. A different
+mesh of the original hull can have a traversal.
+
+\section{Exact examples and scope}\label{examples}
+
+The integer examples use the $84$-point realization in
+\cite{data} of the pulling obstruction of~\cite{esc}.
+Its vertices are indexed from zero. The chosen facet
+$(a,b,c)$ is $(0,1,5)$. The quadrilateral version removes
+the two triangles at $ab$ from the disk and uses the other
+opposite site as $d$. The coordinates of the old vertices
+are retained up to one common positive scale.
+
+For the local construction put $H=2^{170}$,
+$\eta=2^{-400}$, let $w$ be vertex $2$, and take
+\[
+ p=a+H^{-1}((b-a)+(c-a))+H^{-2}(a-w),\qquad
+ q=(13a+31b)/44 .
+\]
+For the last vertex take
+$z=(a+p+(t-1)\eta(c-q))/2$. Direct strict support tests
+verify the claimed visible patch for these choices.
+Every new point is within $2^{-120}$ of vertex zero in
+maximum coordinate distance in the original integer units.
+The determinants at vertex zero and triples of other old
+vertices are nonzero integers. All original coordinates have
+absolute value less than $2^{34}$. Moving the vertex by the
+stated amount changes each determinant by at most
+$6(2^{35})^2 2^{-120}<1$, so the collapse test applies.
+
+For the two large strip cycles of Table~\ref{tab:checks} take $N=4t+1$ and write
+$s=i/(N+1)$, $G=2^{200}$, $J=2^{160}$. For the triangular
+rim use
+\[
+ x_i=(1-s)q+sc+G^{-1}s(1-s)(q-w).
+\]
+For the quadrilateral rim use
+\[
+ x_i=q+G^{-1}\left((1-s)(q-c)+s(q-d)
+       +\frac{s(1-s)}{2J}(2q-c-d)\right).
+\]
+Use the even indices in increasing order. At an expansion
+choose the left neighbor of the changed edge if available
+and the right one otherwise. At a contraction make the same
+choice on the shorter front and follow the change backwards. For a repeated link choose the next link from
+left to right, wrapping to the first if necessary. Among
+currently available groups use the one containing the
+earliest triangle in the input list of~\cite{data}.
+There are $43$ unchanged intermediate fronts inserted for
+the triangular example and $44$ for the quadrilateral one.
+
+\begin{table}[ht]
+\centering
+\caption{Exact meshes. The first two orders use the two
+passages of Section~\ref{route}. The local orders use
+Section~\ref{local}.}
+\label{tab:checks}
+\begin{tabular}{lrrr}
+\toprule
+Example & Vertices & Cells & Largest row\\
+\midrule
+Triangular rim, cycle &737&3242&18\\
+Quadrilateral rim, cycle &733&3248&18\\
+Local path &247&1812&19\\
+Local cycle &248&1974&19\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the local path exactly $153$ cells survive at vertex
+zero. In their inherited order $57$ consecutive pairs fail
+to share a triangle. A count in that order alone would not
+exclude a different order. The four-fragment certificate
+in~\cite{data} excludes every traversal in the projected pull.
+For clarity, in the zero-based facet list the four blocks
+of indices $41i+4,\ldots,41i+40$ for $0\le i<4$ have
+disjoint vertex sets. Each has three outgoing dual edges.
+Completing the three external ends by one node gives a cubic
+graph with no Hamiltonian cycle, as checked by an exhaustive
+search. At least three blocks survive the removal of the
+triangles at any one vertex. A spanning path with neither
+end in a surviving block would have to use exactly two exits,
+and hence give the forbidden cycle on completing that block.
+Two path ends cannot serve all three blocks. The local cycle
+gives the same pull.
+
+The programs in \texttt{strip-cycles} use integer coordinates
+and determinants. A separate verifier recovers the rows from
+the cells of Table~\ref{tab:checks} and recomputes the coordinates
+from the displayed rational formulas. The tests check the supporting planes, signed
+incidences of triangular faces, positivity, volume sum and
+successive full-face contacts, including the final contact in
+a cycle. For the large examples conformity follows by
+Lemma~\ref{positive}. For every small test mesh we also check
+each unordered pair of cells by clipping their edges against
+the four closed half-spaces of the other tetrahedron, in both
+directions. This includes the two cycles of $51$ and $50$ cells
+on the same input with a quadrilateral facet, requiring $1275$
+and $1225$ pair checks respectively.
+
+In Example~\ref{one}, $t=2$, $m=0$ and $B=7$.
+At $N=7$ we obtain a $15$-cell cycle. At $N=9$
+the unsplit sweep has the one-edge middle front. The section at $x_5$ joins two paths of
+five cells each. The construction of Lemma~\ref{vertical} on
+the same input gives a cycle of $19$ cells. Moving $d$ by
+$10^{-6}$ in either direction along the first coordinate axis
+gives the six-cell replacement in Lemma~\ref{six} and a cycle
+of $20$ cells. Other tests include both orientations of the
+flip in Figure~\ref{fig:flip}, and both diagonal choices for
+Proposition~\ref{diagonal}. At $N=9$ its prescribed $ab$ gives
+a ten-cell path, while $dc$ allows an $18$-cell cycle.
+
+For an individual instance one can verify the signs on the rows
+actually used. The examples require no numerical use of the size
+bound in Theorem~\ref{main}. No computation is needed for the
+general constructions.
+
+\begin{samepage}
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi designed and developed the research framework,
+selected the problem, directed the investigation and set the
+requirements for exact geometry, verification and publication.
+OpenAI Codex developed the constructions, proofs, programs and
+manuscript and carried out internal reviews in separate contexts.
+The results have not been externally peer reviewed.
+\end{samepage}
+
+\newcommand{\papersource}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/d46e0be2b6a857344a9c468e43836eace595e3e0/problems/16-hamiltonian-tetrahedralization/#1}{\emph{#2}}}
+\begin{thebibliography}{99}
+\bibitem{degree} N.~Abdul-Hadi,
+\papersource{noncofacial.pdf}{Noncofacial vertices and Hamiltonian
+tetrahedralizations of convex three-polytopes}, preprint (2026).
+\bibitem{pent} N.~Abdul-Hadi,
+\papersource{pentagonal-strips.pdf}{Prescribed Hamiltonian paths in
+pentagonal regions of tetrahedralizations}, preprint (2026).
+\bibitem{rim} N.~Abdul-Hadi,
+\papersource{rim-paths.pdf}{Paths through triangulated disks with small
+boundary and Hamiltonian tetrahedralizations}, preprint (2026).
+\bibitem{collars} N.~Abdul-Hadi,
+\papersource{collars.pdf}{Hamiltonian tetrahedralizations by gluing
+along a two-factor}, preprint (2026).
+\bibitem{insertion} N.~Abdul-Hadi,
+\papersource{fan-insertion.pdf}{Vertex insertion in Hamiltonian
+tetrahedralizations of convex three-polytopes}, preprint (2026).
+\bibitem{five} N.~Abdul-Hadi,
+\papersource{five-connected.pdf}{Pulling and Hamiltonian tetrahedralizations
+of five-connected convex three-polytopes}, preprint (2026).
+\bibitem{real} N.~Abdul-Hadi,
+\papersource{realization-covers.pdf}{Hamiltonian tetrahedralizations across
+realizations of a three-polytope}, preprint (2026).
+\bibitem{recon} N.~Abdul-Hadi,
+\papersource{reconstruction.pdf}{Reconstruction of tetrahedralizations
+from the cells of dual degree four}, preprint (2026).
+\bibitem{arkin}
+E.~M. Arkin, M.~Held, J.~S.~B. Mitchell and S.~S. Skiena,
+\href{https://doi.org/10.1007/BF01782475}{\emph{Hamiltonian triangulations
+for fast rendering}}, The Visual Computer \textbf{12} (1996), 429--444.
+\bibitem{chin}
+F.~Chin, Q.-H. Ding and C.~A. Wang,
+\href{https://www.aporc.org/LNOR/5/ISORA2005F16.pdf}{\emph{On Hamiltonian
+tetrahedralizations of convex polyhedra}}, Operations Research and Its
+Applications, Lecture Notes in Operations Research \textbf{5} (2005),
+206--216.
+\bibitem{esc}
+F.~Escalona, R.~Fabila-Monroy and J.~Urrutia,
+\href{https://doi.org/10.1007/s40590-015-0080-8}{\emph{Hamiltonian
+tetrahedralizations with Steiner points}},
+Bol. Soc. Mat. Mex. \textbf{23} (2017), 537--547.
+Preprint \href{https://arxiv.org/abs/1210.5484}{arXiv:1210.5484}.
+\bibitem{gopi} M.~Gopi and D.~Eppstein,
+\href{https://arxiv.org/abs/cs/0405036}{\emph{Single-strip
+triangulation of manifolds with arbitrary topology}},
+arXiv:cs/0405036 (2004).
+\bibitem{notes} Open Mathematics,
+\papersource{descent/pendant-fan.md}{Removing and restoring a whole ring
+at a boundary edge} and
+\papersource{specialization/extension-hull.md}{Hamiltonian extensions
+preserving every vertex of a prescribed polytope},
+research notes, revision \texttt{d46e0be2b6a8} (2026).
+\bibitem{data} Open Mathematics,
+\papersource{hard-instance/README.md}{The 84-vertex obstruction to every
+pulling apex}, integer coordinates and verifier,
+revision \texttt{d46e0be2b6a8} (2026).
+\bibitem{topp} The Open Problems Project,
+\href{https://topp.openproblem.net/p29}{\emph{Hamiltonian
+tetrahedralizations}}, Problem~29, accessed December 28, 2026.
+\end{thebibliography}
+\end{document}

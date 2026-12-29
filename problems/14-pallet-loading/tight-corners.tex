@@ -1,0 +1,1789 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.18in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usepackage{url}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Recursive pallet loading at two tight bar bounds},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{definition}[theorem]{Definition}
+\setlength{\emergencystretch}{1.6em}
+\allowdisplaybreaks[2]
+\raggedbottom
+
+\definecolor{ctInk}{HTML}{142F42}
+\definecolor{ctTeal}{HTML}{277984}
+\definecolor{ctGold}{HTML}{E9B343}
+\definecolor{ctPale}{HTML}{EEF3F4}
+\tikzset{
+  ct diagram/.style={draw=ctInk,text=ctInk,inner sep=1.3pt,
+       font=\footnotesize,line join=round,line cap=round},
+  ct title/.style={font=\small\bfseries},
+  ct edge/.style={draw=ctInk,line width=.65pt},
+  ct side/.style={draw=ctInk,fill=ctGold!35,line width=.55pt},
+  ct center/.style={draw=ctInk,fill=ctTeal!46,line width=.55pt},
+  ct rule/.style={draw=ctInk,line width=.45pt,dash pattern=on 2pt off 1.8pt}
+}
+% Physical units for the 8 by 7 example. The fifth argument is tile width.
+\newcommand{\ctgrid}[5]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \ifnum#5=8 \def\ctfill{ctGold!29}\else\def\ctfill{ctTeal!47}\fi
+    \path[fill=\ctfill] (0,0) rectangle (#3,#4);
+    \pgfmathtruncatemacro{\ctcols}{#3/#5}
+    \pgfmathtruncatemacro{\ctrows}{#4/(15-#5)}
+    \foreach \i in {1,...,\ctcols}
+      \draw[ctInk!83,line width=\ctline] ({\i*#5},0) -- ++(0,#4);
+    \foreach \i in {1,...,\ctrows}
+      \draw[ctInk!83,line width=\ctline] (0,{\i*(15-#5)}) -- ++(#3,0);
+    \draw[ctInk,line width=\ctline] (0,0) rectangle (#3,#4);
+  \end{scope}}
+\newcommand{\ctsmallgrid}{%
+  \ctgrid{0}{0}{14}{16}{7}
+  \ctgrid{0}{16}{16}{14}{8}
+  \ctgrid{14}{0}{16}{14}{8}
+  \ctgrid{16}{14}{14}{16}{7}}
+\newcommand{\ctunitgap}{%
+  \ctgrid{0}{0}{49}{48}{7}
+  \ctgrid{0}{48}{48}{49}{8}
+  \ctgrid{49}{0}{48}{49}{8}
+  \ctgrid{48}{49}{49}{48}{7}}
+
+\title[Two tight bar bounds in pallet loading]{Recursive pallet loading at two tight bar bounds}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15, 90C10}
+\keywords{Pallet loading, packing of rectangles, bar bounds, square tilings, succinct certificates}
+\date{}
+\begin{document}
+\begin{abstract}
+Can one verify a packing without listing its tiles? We study
+recursive chains of rectangular grids at simultaneous equality in
+the two modular bounds on wasted area. The vacancies force a
+partition of an auxiliary rectangle into integral squares. Weighting these
+squares gives a lower bound on the product of the numbers of
+ways to express each wall as a nonnegative sum of tile lengths.
+Let \(V\) be the longer auxiliary side. Increasing the product
+bound by an absolute factor and requiring at least \(C\log(2V)\)
+choices on each wall for an absolute constant \(C\) suffice for
+a certificate of at most quadratic bit length in the binary input.
+In one family every optimal chain tree has exponentially
+many nodes, while an optimal chain with shared subtrees has only
+linearly many distinct nodes. We also give an infinite family where just
+one modular bound is tight. No recursive chain attains the optimum,
+even with full cuts and trims. We attain it with an explicitly
+indexed sequence of grids.
+\end{abstract}
+\maketitle
+
+\section{Six vacant cells}\label{ct:section}
+
+Can \(2\,004\) tiles of size \(8\times7\) fit on a
+\(430\times261\) pallet? They would leave just six unit cells. Figure~\ref{ct:real} gives a packing, and
+Table~\ref{ct:record} will specify it in five lines.
+The key to the short description is visible in the empty space.
+One opening is a \(2\times2\) square. Two further openings are
+single cells, each at the centre of an identical subpacking.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[ct diagram]
+  \begin{scope}[x=.021cm,y=.021cm]
+    \def\ctline{.19pt}
+    \ctgrid{0}{0}{70}{128}{7}
+    \ctgrid{0}{128}{184}{133}{8}
+    \ctgrid{70}{0}{128}{14}{8}
+    \ctgrid{184}{14}{14}{128}{7}
+    \ctgrid{184}{142}{232}{119}{8}
+    \ctgrid{198}{0}{232}{21}{8}
+    \ctgrid{416}{21}{14}{240}{7}
+    \begin{scope}[shift={(70,14)}]
+      \ctgrid{0}{0}{42}{72}{7}
+      \ctgrid{0}{72}{72}{42}{8}
+      \ctgrid{42}{0}{72}{42}{8}
+      \ctgrid{72}{42}{42}{72}{7}
+      \begin{scope}[shift={(42,42)}]\ctsmallgrid\end{scope}
+      \draw[ctInk,line width=1pt] (0,0) rectangle (114,114);
+    \end{scope}
+    \begin{scope}[shift={(198,21)}]
+      \ctgrid{0}{0}{8}{105}{8}
+      \ctgrid{0}{105}{105}{16}{7}
+      \ctgrid{8}{0}{105}{8}{7}
+      \ctgrid{105}{8}{8}{105}{8}
+      \ctgrid{105}{113}{105}{8}{7}
+      \ctgrid{113}{0}{105}{16}{7}
+      \ctgrid{210}{16}{8}{105}{8}
+      \begin{scope}[shift={(8,8)}]\ctunitgap\end{scope}
+      \begin{scope}[shift={(113,16)}]\ctunitgap\end{scope}
+      \draw[ctInk,line width=1pt] (0,0) rectangle (218,121);
+    \end{scope}
+    \draw[ct edge] (0,0) rectangle (430,261);
+    \foreach \u/\v in {127/71,254.5/77.5,359.5/85.5}{
+      \draw[white,line width=2.6pt] (\u,\v) circle[radius=5.1pt];
+      \draw[ctInk,line width=1.1pt] (\u,\v) circle[radius=5.1pt];
+    }
+    \node[ct title,above=4pt] at (215,261) {\(430\times261\) pallet};
+  \end{scope}
+  \begin{scope}[shift={(9.56cm,0)},x=.1827cm,y=.1827cm]
+    \def\ctline{.48pt}
+    \ctsmallgrid
+    \draw[ct edge] (0,0) rectangle (30,30);
+    \draw[ct edge] (14,14) rectangle (16,16);
+    \node[ct title,above=4pt] at (15,30) {\(30\times30\) detail};
+    \node at (3.5,4) {\(7{\times}8\)};
+    \node at (4,26.5) {\(8{\times}7\)};
+  \end{scope}
+\end{tikzpicture}
+\caption{The heavy outlines enclose subpackings of sizes
+\(114\times114\) and \(218\times121\). Dark tiles measure \(7\times8\)
+and light ones \(8\times7\). Rings mark the three openings. An
+enlargement at the first opening shows sixteen tiles around
+four vacant cells.}
+\label{ct:real}
+\end{figure}
+
+This is a small instance of Problem~55 of the Open Problems
+Project~\cite{CTTOPP}. The five inputs are positive binary integers
+\(A_0,B_0,a_0,b_0,n\). The question is whether \(n\) copies of an
+\(a_0\times b_0\) tile fit in an \(A_0\times B_0\) pallet with
+real translations, independent quarter turns and pairwise disjoint
+interiors. A packing with more tiles also suffices, by deletion.
+Since \(n\) can be exponential in the input length, even membership
+in \(\mathsf{NP}\) is open~\cite{CTTOPP,CTMarenco}.
+
+\subsection{Two views of the vacancies}
+Record each vacant cell by the residues of its lower left corner
+modulo eight, then modulo seven. Figure~\ref{ct:tables} shows
+the six vacancies forming a \(2\times3\) block of ones in one
+table and a \(3\times2\) block in the other.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[ct diagram]
+\begin{scope}[x=.455cm,y=.455cm]
+  \node[ct title,above=5pt] at (4,8) {Modulo \(8\)};
+  \path[fill=ctTeal!45] (6,6) rectangle (8,8);
+  \path[fill=ctGold!45] (6,5) rectangle (8,6);
+  \foreach \i in {0,...,7}{
+    \draw[ctInk!50,thin] (\i,0) -- (\i,8) (0,\i) -- (8,\i);
+    \node[below=1.8pt] at (\i+.5,0) {\(\i\)};
+    \node[left=1.8pt] at (0,\i+.5) {\(\i\)};}
+  \draw[ct edge] (0,0) rectangle (8,8) (6,5) rectangle (8,8);
+  \draw[ct rule] (6,0)--(6,8) (0,5)--(8,5);
+  \foreach \x in {6.5,7.5} \foreach \y in {6.5,7.5}
+    \node at (\x,\y) {\(\mathrm A\)};
+  \node at (6.5,5.5) {\(\mathrm B\)};
+  \node at (7.5,5.5) {\(\mathrm C\)};
+\end{scope}
+\begin{scope}[shift={(5.56cm,0)},x=.52cm,y=.52cm]
+  \node[ct title,above=5pt] at (3.5,7) {Modulo \(7\)};
+  \path[fill=ctTeal!45] (0,0) rectangle (2,2);
+  \path[fill=ctGold!45] (2,0) rectangle (3,2);
+  \foreach \i in {0,...,6}{
+    \draw[ctInk!50,thin] (\i,0) -- (\i,7) (0,\i) -- (7,\i);
+    \node[below=1.8pt] at (\i+.5,0) {\(\i\)};
+    \node[left=1.8pt] at (0,\i+.5) {\(\i\)};}
+  \draw[ct edge] (0,0) rectangle (7,7) (0,0) rectangle (3,2);
+  \draw[ct rule] (3,0)--(3,7) (0,2)--(7,2);
+  \foreach \x in {.5,1.5} \foreach \y in {.5,1.5}
+    \node at (\x,\y) {\(\mathrm A\)};
+  \node at (2.5,.5) {\(\mathrm B\)};
+  \node at (2.5,1.5) {\(\mathrm C\)};
+\end{scope}
+\begin{scope}[shift={(11.62cm,0)},x=1.21333cm,y=1.21333cm]
+  \node[ct title,above=5pt] at (1,3) {Auxiliary rectangle};
+  \draw[ct center] (0,1) rectangle (2,3);
+  \draw[ct side] (0,0) rectangle (1,1) (1,0) rectangle (2,1);
+  \node at (1,2.18) {\(\mathrm A\)};
+  \node at (1,1.78) {\(2\times2\)};
+  \node at (.5,.5) {\(\mathrm B\)};
+  \node at (1.5,.5) {\(\mathrm C\)};
+  \node[below=2pt] at (1,0) {\(U=2\)};
+  \node[rotate=90,above=2pt] at (0,1.5) {\(V=3\)};
+\end{scope}
+\end{tikzpicture}
+\caption{The letters mark vacancies from the openings of
+Figure~\ref{ct:real}, labelled \(\mathrm A,\mathrm B,\mathrm C\)
+from left to right. Dashes separate more and less frequent residues.
+On the right each opening gives one square.}
+\label{ct:tables}
+\end{figure}
+
+The openings begin at \((126,70)\), \((254,77)\) and \((359,85)\).
+Their separation on the pallet disappears in the tables. Equality
+in both modular bounds forces this block structure. For a recursive
+chain it also forces a partition of an auxiliary rectangle into
+squares, even when the physical openings have unequal side lengths.
+
+\subsection{Results and orientation}
+A \emph{grid} is a filled rectangular array of identically oriented
+tiles. A chain arranges grids along a diagonal and fills both sides
+with grids of the other orientation. Each gap can receive another
+chain. Section~\ref{ct:local} recalls the rule and its arithmetic
+from~\cite{CTChain}. Earlier work on hollow blocks and recursive
+layouts includes the heuristics of Martins and Dell~\cite{CTMartins}.
+
+How large must a board be for a chain to attain both bounds?
+Theorem~\ref{ct:main} relates the numbers of ways to express the
+walls as sums of tile sides to the cost of the auxiliary rectangle.
+Section~\ref{ct:lower} proves necessity by charging every square.
+Sections~\ref{ct:lift} and~\ref{ct:euclidean} give short certificates
+under a stronger inequality. Section~\ref{ct:examples} shows how
+much can depend on sharing a subtree or choosing a first cut.
+
+Finally, Theorem~\ref{ct:separation} gives a family where only one
+modular bound is tight. Even with full cuts and trims no chain
+is optimal. A different arrangement of grids attains the area bound.
+
+\newpage
+\section{Reading a recursive chain}\label{ct:local}
+
+\subsection{Integer coordinates and periods}
+Divide all lengths by \(\delta=\gcd(a_0,b_0)\). Round the walls
+down to \(W,H\) and let \(a,b\) be the resulting coprime tile
+sides in either order. Flooring both lower coordinates of each
+scaled tile preserves every separation and wall inequality since
+the added lengths are integral. Scaling back gives the converse.
+We assume \(W,H>0\) and \(a,b>1\), use half-open rectangles and
+call a vacant unit cell a vacancy.
+
+A \emph{filling sum} for a length \(Z\) is an expression
+\(Z=ia+jb\) with \(i,j\) nonnegative integers. When both walls
+admit filling sums, choose a local order \((A,B)=(a,b)\) or
+\((b,a)\), and write
+\begin{equation}\label{ct:periods}
+ W=fB+AR,\qquad H=dA+BT,\qquad 0\le f<A,\quad 0\le d<B.
+\end{equation}
+Here \(R,T\ge0\). All possible coefficients of \(B\) in a width
+sum are \(f,f+A,\ldots,f+pA\), where \(p=\lfloor R/B\rfloor\).
+Similarly \(q=\lfloor T/A\rfloor\) counts the alternatives to the
+first height sum. These \emph{period counts} are independent of
+the local order. Adding \(ab\) to a wall increases its count by one.
+
+\subsection{Signed gaps}
+Successive central grids may overlap in projection on either
+axis. A sign will indicate which axis, as in Figure~\ref{ct:step}.
+
+\begin{definition}[Chain rule]\label{ct:rule}
+At a node of size \(W\times H\) choose a local order \(A,B\).
+A chain has \(k\ge1\) steps and four nondecreasing lists
+indexed from \(0\) to \(k\), with
+\[
+ 0=x_0,\qquad X_k=W,\qquad 0=y_0,\qquad Y_k=H,\qquad
+ x_i\le X_i,\qquad y_i\le Y_i.
+\]
+Require \(x_i,W-X_i,Y_i-y_i\) divisible by \(A\) and
+\(y_i,H-Y_i,X_i-x_i\) divisible by \(B\). These conditions
+give filling sums on both walls. For \(1\le i\le k\) put
+\begin{equation}\label{ct:gap}
+ s_i=x_i-X_{i-1},\qquad t_i=Y_{i-1}-y_i,\qquad s_it_i\ge0.
+\end{equation}
+Fill the central rectangles
+\([x_i,X_i)\times[y_i,Y_i)\), \(0\le i\le k\), with
+\(B\times A\) tiles. At each step \(i\ge1\) use \(A\times B\)
+tiles in the side rectangles
+\[
+ [x_{i-1},x_i)\times[Y_{i-1},H),\qquad
+ [X_{i-1},X_i)\times[0,y_i).
+\]
+The step's gap lies between the two endpoints in each difference
+in~\eqref{ct:gap}. It has dimensions \(|s_i|,|t_i|\).
+
+A positive-area gap may stay empty or receive a packing by the
+same rule, with either local order. A gap containing tiles must
+be a proper subrectangle. A single full grid or an empty rectangle
+can also end a branch. The tree is finite. We allow local
+reflections. Independent cuts will be added only in
+Section~\ref{ct:obstruction}.
+\end{definition}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[ct diagram]
+  \begin{scope}[x=.34cm,y=.34cm]
+    \node[ct title,above=5pt] at (6.5,13) {Positive gap on \(13\times13\)};
+    \draw[ct center] (0,0) rectangle (5,8) (8,5) rectangle (13,13);
+    \draw[ct side] (0,8) rectangle (8,13) (5,0) rectangle (13,5);
+    \draw[ctInk!75,thin] (0,4)--(5,4) (8,9)--(13,9) (4,8)--(4,13) (9,0)--(9,5);
+    \draw[ct rule] (0,5)--(5,5) (8,0)--(8,5);
+    \draw[ct edge] (0,0) rectangle (13,13) (5,5) rectangle (8,8);
+    \node at (6.5,6.5) {\(3{\times}3\)};
+    \node[below=3pt] at (5,0) {\(X_0\)};
+    \node[below=3pt] at (8,0) {\(x_1\)};
+    \node[left=3pt] at (0,5) {\(y_1\)};
+    \node[left=3pt] at (0,8) {\(Y_0\)};
+    \node[below=19pt] at (6.5,0) {\(s_1=t_1=8-5=3\)};
+  \end{scope}
+  \begin{scope}[shift={(7.65cm,0)},x=.315714cm,y=.315714cm]
+    \node[ct title,above=5pt] at (7,14) {Negative gap on \(14\times14\)};
+    \draw[ct center] (0,0) rectangle (10,4) (4,10) rectangle (14,14);
+    \draw[ct side] (0,4) rectangle (4,14) (10,0) rectangle (14,10);
+    \draw[ctInk!75,thin] (5,0)--(5,4) (9,10)--(9,14) (0,9)--(4,9) (10,5)--(14,5);
+    \draw[ct rule] (0,10)--(4,10) (4,0)--(4,4);
+    \draw[ct edge] (0,0) rectangle (14,14) (4,4) rectangle (10,10);
+    \node at (7,7) {\(6{\times}6\)};
+    \node[below=3pt] at (4,0) {\(x_1\)};
+    \node[below=3pt] at (10,0) {\(X_0\)};
+    \node[left=3pt] at (0,4) {\(Y_0\)};
+    \node[left=3pt] at (0,10) {\(y_1\)};
+    \node[below=19pt] at (7,0) {\(s_1=t_1=4-10=-6\)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Two one-step chains with \(A=4,\ B=5\), each using
+eight tiles. The darker central grids overlap in height on
+the left and in width on the right. The signed differences locate
+the white gap in both cases.}
+\label{ct:step}
+\end{figure}
+
+\begin{lemma}\label{ct:partition}
+The central rectangles, side rectangles and gaps partition the
+node, ignoring zero areas.
+\end{lemma}
+\begin{proof}
+Let
+\[
+ S_i=([0,x_i)\times[0,H))\ \cup\
+     ([x_i,X_i)\times[0,Y_i)).
+\]
+These sets increase from the first central rectangle \(S_0\)
+to the full pallet \(S_k\). In \(S_i\setminus S_{i-1}\) the three
+new grids cover everything outside the strip between \(x_i\)
+and \(X_{i-1}\). For \(s_i>0\) this strip has the whole height
+to fill, and the two side grids leave \([y_i,Y_{i-1})\) uncovered.
+For \(s_i<0\) only \([Y_{i-1},Y_i)\) is to be filled there and
+the new central grid leaves \([Y_{i-1},y_i)\) uncovered. The sign
+condition orders these endpoints. At \(s_i=0\) the strip vanishes.
+\end{proof}
+
+\subsection{A test for an unordered list}
+The criterion from~\cite{CTChain} lets us recover the order
+from the gaps and their multiplicities. By divisibility write
+
+\[
+ s_i=A\alpha_i-fB,\qquad t_i=dA-B\beta_i.
+\]
+Define the extra periods required at the ends of step \(i\) by
+\[
+ P_i=\max(0,\lceil-\alpha_i/B\rceil),\qquad
+ Q_i=\max(0,\lceil-\beta_i/A\rceil).
+\]
+
+\begin{lemma}[Ordering the steps]\label{ct:charge}
+A nonempty multiset of integral parameter pairs
+\((\alpha_i,\beta_i)\) is realizable in some order if and only if
+\(s_it_i\ge0\) for each pair and
+\begin{align}
+ R-\sum_i(\alpha_i+BP_i)&\in B\mathbb Z,\qquad
+ R-\sum_i(\alpha_i+BP_i)\ \ge B\max_i P_i,\label{ct:charge1}\\
+ T-\sum_i(\beta_i+AQ_i)&\in A\mathbb Z,\qquad
+ T-\sum_i(\beta_i+AQ_i)\ \ge A\max_i Q_i.\label{ct:charge2}
+\end{align}
+\end{lemma}
+\begin{proof}
+Write \(X_i-x_i=(f+A v_i)B\) and
+\(Y_i-y_i=(d+B u_i)A\) with nonnegative integer indices.
+The four successive differences are
+\begin{align*}
+ x_i-x_{i-1}&=A(\alpha_i+Bv_{i-1}),&
+ X_i-X_{i-1}&=A(\alpha_i+Bv_i),\\
+ y_i-y_{i-1}&=B(\beta_i+Au_{i-1}),&
+ Y_i-Y_{i-1}&=B(\beta_i+Au_i).
+\end{align*}
+Monotonicity is equivalent to
+\(v_{i-1},v_i\ge P_i\) and \(u_{i-1},u_i\ge Q_i\).
+Also
+\[
+ R=\sum_i\alpha_i+B\sum_{j=0}^k v_j,\qquad
+ T=\sum_i\beta_i+A\sum_{j=0}^k u_j.
+\]
+Choose a step of maximum \(P_i\). Charge each earlier value to
+its left endpoint, each later one to its right endpoint and the
+maximum to both of its endpoints. No endpoint is used twice.
+This gives~\eqref{ct:charge1}, and the same argument with the
+\(Q_i\) gives~\eqref{ct:charge2}.
+
+Conversely \(P_iQ_i=0\), since two negative parameters would give
+\(s_i<0<t_i\). Sort by decreasing \(P_i\), breaking ties by
+increasing \(Q_i\). Thus the \(Q_i\) are nondecreasing.
+
+For \(1\le i\le k\) set \(v_i=P_i,\ u_{i-1}=Q_i\). The two sums
+determine \(v_0,u_k\), and~\eqref{ct:charge1}--\eqref{ct:charge2}
+give the missing adjacent bounds. Recover the four lists by
+the differences above and the central dimensions. They are
+nondecreasing and have the required endpoints.
+\end{proof}
+
+\begin{table}[ht]
+\caption{Five records for the packing of Figure~\ref{ct:real}.
+Each step gives \((\alpha,\beta)\) followed by the record
+filling the gap, if any. The fourth record uses the third twice.
+The tile counts are consequences of the records.}
+\label{ct:record}
+\centering
+\small
+\begin{tabular}{ccclrr}
+\hline
+Record & \(W\times H\) & \(A\) & Steps & Waste & Tiles\\
+\hline
+\(1\) & \(30\times30\) & \(8\) & \((2,2)\) & \(4\) & \(16\)\\
+\(2\) & \(114\times114\) & \(8\) & \((9,-2)\to1\) & \(4\) & \(232\)\\
+\(3\) & \(97\times97\) & \(8\) & \((6,7)\) & \(1\) & \(168\)\\
+\(4\) & \(218\times121\) & \(7\) & \(2\) copies of \((15,-6)\to3\) & \(2\) & \(471\)\\
+\(5\) & \(430\times261\) & \(8\) & \((16,-14)\to2,\ (29,-15)\to4\) & \(6\) & \(2\,004\)\\
+\hline
+\end{tabular}
+\end{table}
+
+For example, in the last line of Table~\ref{ct:record},
+\(f=2,\ d=2,\ R=52,\ T=35\). The two steps specify gaps
+of sizes \(114\times114\) and \(218\times121\). On the first
+axis the unused coefficient is \(52-16-29=7\). On the second,
+\(Q_1=Q_2=2\) and the unused coefficient is \(35-2-1=32\).
+Both tests pass. The two children together leave six cells,
+so this line certifies \((430\cdot261-6)/56=2\,004\) tiles.
+
+\section{The auxiliary rectangle and the two bounds}\label{ct:virtual}
+
+\subsection{The equality case in a residue table}
+Fix a target of \(n\) tiles and call \(K=WH-nab\) its \emph{waste}.
+Define \([x]_z\) to be the least nonnegative residue modulo \(z\).
+For either \(z=a\) or \(z=b\), put \(r=[W]_z,\ s=[H]_z\) and
+\[
+                 D_z=\min\{rs,(z-r)(z-s)\}.
+\]
+The bar bound \(K\ge D_z\) comes from treating a tile as a stack
+of bars of length \(z\)~\cite{CTBarnes}. The shape of the vacancy
+table at equality will be essential.
+
+\begin{lemma}\label{ct:corner}
+Every packing satisfies \(K\ge D_z\). If \(K=D_z>0\), then
+the vacancy table modulo \(z\) is the indicator of a corner
+of area \(D_z\). It has ones precisely on
+\([0,r)\times[0,s)\) or on \([r,z)\times[s,z)\), using integral
+indices.
+\end{lemma}
+\begin{proof}
+Let \(M_{ij}\) count the vacant cells whose column and row
+indices are \(i,j\) modulo \(z\). Write \(N_i,N'_j\) for the
+numbers of columns and rows of the corresponding residues.
+Each tile of height \(z\) covers the same number of cells in
+every row residue at a given column residue. Tiles of width
+\(z\) give the analogous column term. Thus for integer vectors
+\((U_i)_i,(V_j)_j\) we have
+\begin{equation}\label{ct:table}
+                 M_{ij}=N_i N'_j-U_i-V_j.
+\end{equation}
+
+If \(rs=0\) the bound is trivial. Otherwise, the \emph{high}
+column residues \(i<r\) have one more column each than the
+\emph{low} residues \(i\ge r\). Similarly \(j<s\) defines the
+high rows. Write \(m_{++},m_{--},m_{+-},m_{-+}\) for the four
+block minima of \(M\), with \(+\) denoting high and \(-\) low.
+The product term in~\eqref{ct:table} is constant on each block,
+where we may maximize \(U_i,V_j\) independently. Hence
+\[
+          m_{++}+m_{--}-m_{+-}-m_{-+}=1.
+\]
+One of the two same-class blocks is everywhere positive.
+Its size gives the bound. Equality forces exactly one minimizing
+block of ones, even when the sizes tie.
+\end{proof}
+
+\subsection{Factoring the two corners}
+Assume for now
+\begin{equation}\label{ct:both}
+                         K=D_a=D_b>0.
+\end{equation}
+This forces \(0<K<ab\), since \(D_z<z^2\) for the smaller
+modulus. Thus the target is the area bound \(\lfloor WH/(ab)\rfloor\).
+Choose one minimizing block for each modulus.
+Let \(x_z,y_z\) be its two positive side lengths, both below \(z\),
+and let \(\sigma_z=1\) for the high block and \(-1\) for the low block.
+Thus \(W,H\) have residues \(\sigma_z x_z,\sigma_z y_z\)
+modulo \(z\).  If there is a tie, we use the actual choices
+for a given packing.  Since \(x_a y_a=x_b y_b\), write
+\[
+ \frac{x_a}{y_b}=\frac{x_b}{y_a}=\frac{g}{h},\qquad \gcd(g,h)=1,
+ \qquad
+ (x_a,y_a)=(gU,hV),\qquad (x_b,y_b)=(gV,hU).
+\]
+Coprimality makes \(U,V\) positive integers.  Interchange the names
+of \(a,b\) if necessary to have \(U\le V\).
+We call the \(U\)-by-\(V\) rectangle the auxiliary rectangle.
+Its area multiplied by \(gh\) is the waste.
+In particular, both \(gV<b\) and \(hV<a\), so \(V<\min(a,b)\).
+The example of Figure~\ref{ct:tables} has
+\[
+ (\sigma_8,\sigma_7)=(-1,1),\qquad
+ (x_8,y_8)=(2,3),\quad (x_7,y_7)=(3,2),\qquad g=h=1.
+\]
+
+\subsection{The cost of a square}
+A terminal opening will correspond to a square of side \(t\)
+in the auxiliary rectangle. The two fractions below measure
+the parts of a width period and a height period used to make
+that opening. Their derivation is in Section~\ref{ct:lower}.
+
+For a side \(1\le t\le U\), a local order \(A,B\) and
+\(\varepsilon=\pm1\) define
+\begin{equation}\label{ct:fractions}
+ c_{A,B,\varepsilon}(t)=\frac{[\varepsilon gt A^{-1}]_B}{B},
+ \qquad
+ e_{A,B,\varepsilon}(t)=\frac{[-\varepsilon ht B^{-1}]_A}{A}.
+\end{equation}
+An inverse inside brackets is taken modulo their subscript.
+Both numbers lie strictly between zero and one since
+\(gt,ht<\min(a,b)\).  Set
+the cost of a square and the least cost per unit strip to be
+\begin{align}
+ w(t)&=\min_{A,B,\varepsilon}
+        \max\{c_{A,B,\varepsilon}(t),e_{A,B,\varepsilon}(t)\},
+       \label{ct:weight}\\
+ F(U)&=\min_{\substack{t_j\ge1\ \mathrm{integers}\\\sum_j t_j=U}}
+                          \sum_j\frac{w(t_j)}{t_j}.
+       \label{ct:F}
+\end{align}
+The division by \(t\) spreads a square's cost over the \(t\)
+unit strips that meet it. The function \(F\) depends implicitly
+on \(a,b,g,h\). In the definition there can be up to \(U\) terms.
+
+In the opening example, \(A=8,\ B=7,\ \varepsilon=1\)
+gives \(c=t/7,\ e=t/8\) for \(t=1,2\). Reversing the local order
+and the sign exchanges the two fractions. The remaining two
+choices replace each fraction by its complement to one. Hence
+\(w(1)=1/7,\ w(2)=2/7\). The two partitions of \(U=2\) give
+\[
+     F(2)=\min\{w(2)/2,\ 2w(1)\}=1/7.
+\]
+Two unit strips of Figure~\ref{ct:tables} meet only the large
+square and each accounts for \(1/7\). The third meets two unit
+squares and accounts for \(2/7\). Thus the total weight of the
+squares is \(4/7\), strictly more than \(VF(U)=3/7\). We will
+bound it from above by the product \((p+1)(q+1)=40\) of the
+numbers of representations of the two walls.
+
+\begin{samepage}
+\begin{theorem}\label{ct:main}
+Assume \eqref{ct:both} and filling sums on both walls.
+Put \(\ell=\lceil\log_2(2V)\rceil\).
+Every chain tree attaining this waste satisfies
+\begin{equation}\label{ct:necessary}
+                     VF(U)\le (p+1)(q+1)
+\end{equation}
+for its realized signs.  Conversely, for any choice of minimizing
+blocks, the conditions
+\begin{equation}\label{ct:sufficient}
+            \min(p,q)\ge 2048\ell,\qquad pq\ge 131072\,VF(U)
+\end{equation}
+suffice for a chain tree attaining \(K\).
+The tree has a representation by a directed acyclic graph with
+\(O(\ell)\) distinct nodes. Each node has at most two steps or
+a single repeated step. The minimum in~\eqref{ct:F} is attained
+with at most two parts. For total binary input length
+\(L_{\rm in}\), the certificate uses \(O(L_{\rm in}\ell)\) bits. Both verification and access
+to a specified tile take polynomial bit time without expanding
+the tree or the repetitions.
+\end{theorem}
+\end{samepage}
+
+The opening example shows that individual witnesses can fit
+well below the sufficient thresholds. The inequalities concern
+the chains of Definition~\ref{ct:rule}.
+In particular,~\eqref{ct:necessary} gives no exclusion for an
+arbitrary packing. The upper construction also works with the cost of
+any supplied one- or two-part partition in place of \(F(U)\).
+Verification requires no minimization. If
+\(0<K<\min(a,b)\) and \(K\ge D_a,D_b\), then~\eqref{ct:both}
+already follows from \(D_z\equiv K\bmod z\).
+
+\section{The square partition forced by a chain}\label{ct:lower}
+
+Assume the hypotheses of Theorem~\ref{ct:main} and fix a chain
+attaining the given waste. A \emph{child} in
+this argument is a gap, including one left empty. Its waste
+is its area minus the area of its tiles. All waste lies in
+the children by Lemma~\ref{ct:partition}.
+
+\begin{lemma}[Inherited corners]\label{ct:children}
+Every positive-waste descendant has a single corner of ones
+in each vacancy table. For a chain node with auxiliary dimensions
+\(u,v\) and local order \((a,b)\), the positive-waste children have auxiliary dimensions \(u,v_i\) with
+\(\sum_i v_i=v\). The local order \((b,a)\) splits \(u\)
+instead. Every empty child of positive area gives a square.
+\end{lemma}
+\begin{proof}
+Take any positive-waste child of the root.
+In either modulus its vacancy table, translated to global residues,
+is supported inside the parent block.  Hence in local residues it
+has an entire unused row and an entire unused column, say \(j_0,i_0\).
+Subtracting their two zero lines in \eqref{ct:table} gives
+\[
+                   M_{ij}=(N_i-N_{i_0})(N'_j-N'_{j_0}).
+\]
+Since this table is nonnegative and nonzero, it too is the indicator
+of a high--high or a low--low block.  This property propagates
+to every positive-waste descendant.  A local reflection preserves
+high and low classes, reversing their internal order.
+
+Consider a node with auxiliary dimensions \(u,v\), using residues
+\((gu,hv)\) modulo \(a\) and \((gv,hu)\) modulo \(b\) with its
+current signs.  In order \((a,b)\) a positive gap, meaning \(s_i,t_i>0\),
+begins at \(W\bmod a\) and ends at \(0\bmod a\) in the first
+coordinate.  Here \(W,H\) denote the local walls.  The gap's high
+class on this axis projects to \([W\bmod a,a)\), its low class
+to the complement.  The second coordinate begins at \(0\bmod b\)
+and ends at \(H\bmod b\), so its high class stays high.
+A negative gap has the other endpoint orders in these two moduli.
+Thus in either case a positive-waste child keeps the factor \(gu\)
+in the \(a\)-column projection and \(hu\) in the \(b\)-row projection.
+Writing \(\varepsilon=1\) for the positive gap and \(-1\) for the
+negative one, the child's signs are
+\begin{equation}\label{ct:signs}
+                   (-\varepsilon\sigma_a,\varepsilon\sigma_b).
+\end{equation}
+Equality of its two corner products now gives the other factors
+\(gv_i,hv_i\) for an integer \(v_i\ge1\), since \(\gcd(g,h)=1\).
+Waste adds, hence \(\sum_i v_i=v\) over the positive-waste children.
+Order \((b,a)\) gives the same statement with \(a,b\) and \(u,v\)
+interchanged.  Accordingly the auxiliary rectangle splits by
+parallel full cuts, with a single part also allowed.
+
+An empty positive-area gap has both side lengths smaller than
+each modulus because its table omits a row and a column.
+Its two projections have the same dimensions, forcing \(u=v_i\).
+It is therefore a square in the auxiliary partition.
+In particular the leaves give a partition into integral squares.
+An empty root would likewise have both dimensions below
+\(\min(a,b)\), contradicting the filling sums.
+\end{proof}
+
+The cuts just obtained span the auxiliary rectangle from one
+edge to the opposite edge. A single part is allowed, so the
+auxiliary dimensions can persist when the physical board shrinks.
+We never have to assume the child corners are minimizing to
+apply Lemma~\ref{ct:children} again. The proof uses only the
+indicator property of the parent.
+
+\subsection{Exact step parameters}
+Consider a child with positive waste that itself contains tiles.
+For order \((a,b)\) put
+\[
+     r_i=[\sigma_b g v_i a^{-1}]_b,\qquad
+     z_i=[\sigma_a h v_i b^{-1}]_a .
+\]
+These residues are nonzero.  If the child is filled recursively,
+with period counts \(p_i,q_i\), its two signed-step parameters are
+\begin{equation}\label{ct:choices}
+\begin{array}{c|cc}
+ \varepsilon & \alpha_i & \beta_i\\ \hline
+  1 & r_i+b(p_i+1)& z_i-a(q_i+1)\\
+ -1 & r_i-b(p_i+1)& z_i+a(q_i+1).
+\end{array}
+\end{equation}
+For example in the positive case the child dimensions are
+\[
+       (a-f)b+(r_i+bp_i)a,\qquad da+(a-z_i+aq_i)b.
+\]
+These are forced by \eqref{ct:signs} and the two period counts.
+In the negative case they are \(fb+(b-r_i+bp_i)a\) and
+\((b-d)a+(z_i+aq_i)b\).  Substitution gives \eqref{ct:choices}.
+
+All direct empty gaps of positive area at a given node have the
+same auxiliary side \(t\), equal to the dimension not being split.
+Their own projections are high in both moduli.  In local order
+\((A,B)\) this requires \((\sigma_A,\sigma_B)=(-\varepsilon,\varepsilon)\),
+so the sign \(\varepsilon\) is also common.  Their parameters are
+\[
+                  \alpha=\frac{fB+\varepsilon gt}{A},
+        \qquad    \beta=\frac{dA-\varepsilon ht}{B}.
+\]
+The signs give divisibility.  Since \(f,d\) are positive and
+\(gt,ht<\min(a,b)\), we have \(0<\alpha<B,\ 0<\beta<A\).
+Their charges divided by \(B,A\) are precisely \(c,e\)
+of \eqref{ct:fractions}.
+
+\begin{lemma}[Sum of the square weights]\label{ct:budget}
+Let the auxiliary squares induced by a chain attaining
+\eqref{ct:both} have sides \(t_1',\ldots,t_N'\), listed with
+multiplicities. Then
+\[
+                   \sum_{j=1}^N w(t_j')\le (p+1)(q+1).
+\]
+\end{lemma}
+\begin{proof}
+Work at a node of positive waste admitting filling sums.
+Write \(p,q\) for its local period counts.
+Let \(M\) be the number of direct empty gaps of positive area.
+Set
+\(C=\lfloor Mc\rfloor,\ D=\lfloor Me\rfloor\), using zeros if
+there are none.  Over the recursively filled positive-waste
+children put \(X=\sum_+(p_i+1)\) and \(Y=\sum_-(q_i+1)\).
+In~\eqref{ct:choices} the positive sign contributes \(p_i+1\)
+whole periods to the first sum in~\eqref{ct:charge1} after division
+by \(b\). The negative sign instead gives \(P_i=p_i+1\).
+On the second axis the signs exchange roles. Thus
+\[
+ p-C\ge X+\max_-(p_i+1),\qquad
+ q-D\ge Y+\max_+(q_i+1).
+\]
+An empty maximum is zero.  Dropping zero-waste children only
+decreases the right hand sides and other charges.
+Consequently
+\begin{align*}
+ \sum_i (p_i+1)(q_i+1)
+ &\le X(q-D-Y)+Y(p-C-X)\\
+ &\le (p-C)(q-D).
+\end{align*}
+The last difference is \((p-C-X)(q-D-Y)+XY\ge0\).
+Since \(p\ge C,\ q\ge D\), the unused part of
+\((p+1)(q+1)\) is at least \(1+C+D\).
+If \(M>0\), this covers the direct empty gaps because
+\(M w(t)\le M\max(c,e)<1+\max(C,D)\le 1+C+D\).
+Inducting on the tree height now bounds the sum of \(w(t)\)
+over all auxiliary squares by \((p+1)(q+1)\). We apply the
+induction hypothesis only to children containing tiles. Direct
+empty gaps have already been counted.
+\end{proof}
+
+\begin{proof}[Proof of necessity in Theorem~\ref{ct:main}]
+Each of the \(V\) unit strips parallel to the \(U\) side meets
+squares whose sides partition \(U\). Sum the contributions
+\(w(t)/t\) along each strip. A square of side \(t\) occurs on
+exactly \(t\) strips, so the sum of the weights is at least
+\(VF(U)\). Lemma~\ref{ct:budget} gives~\eqref{ct:necessary}.
+\end{proof}
+
+\section{Building a chain from a square partition}\label{ct:lift}
+
+For the converse we choose the cuts. We
+split the side \(U\) into at most two parts, put repeated squares
+in each long strip and reserve a nearly square rectangle at the
+end. Inside a strip, the signs of the gaps let us decide which
+wall requires a sum of costs and which requires only a maximum.
+This flexibility allows very unequal values of \(p\) and \(q\).
+
+\subsection{Lifting a cut}
+A signed auxiliary
+rectangle \(u\) by \(v\), with \(u\le U,\ v\le V\), prescribes the
+residues of each physical wall.  The residues and a nonnegative
+period count determine a unique filling-sum length.  For example,
+in order \((a,b)\) use
+\[
+ W=fb+(r+bp)a,\qquad
+ f=[\sigma_a gu b^{-1}]_a,\qquad r=[\sigma_b gv a^{-1}]_b.
+\]
+For the other wall use
+\[
+ H=da+(z+aq)b,\qquad
+ d=[\sigma_b hu a^{-1}]_b,\qquad z=[\sigma_a hv b^{-1}]_a .
+\]
+A pair of period counts \emph{suffices} if the construction works
+with those or larger counts on the two axes and leaves waste
+\(ghuv\). Extra periods preserve the remainders and increase
+only the left sides of the inequalities in Lemma~\ref{ct:charge}.
+Hence any construction at the given counts works with larger ones.
+
+\begin{lemma}[One cut]\label{ct:one-cut}
+Let \(v=\sum_i v_i\) with all parts positive. Assign either gap
+sign to each part and give it the child signs~\eqref{ct:signs}.
+Suppose the children have constructions at \(p_i,q_i\).
+A chain of order \((a,b)\) with exactly these signed child
+gaps exists if and only if
+\begin{align}
+ p&\ge\left\lfloor\frac{\sum_i r_i}{b}\right\rfloor
+          +\sum_+(p_i+1)+\max_-(p_i+1),\label{ct:splitP}\\
+ q&\ge\left\lfloor\frac{\sum_i z_i}{a}\right\rfloor
+          +\sum_-(q_i+1)+\max_+(q_i+1).\label{ct:splitQ}
+\end{align}
+\end{lemma}
+\begin{proof}
+With~\eqref{ct:choices} the signed gaps have the required dimensions.
+The sums of \(r_i\) and \(z_i\) have the parent's remainders modulo
+\(b\) and \(a\), since \(v=\sum_i v_i\). Thus the two congruences
+in Lemma~\ref{ct:charge} hold. Substituting the signed parameters
+in the remaining inequalities and taking whole periods gives
+\eqref{ct:splitP}--\eqref{ct:splitQ}. Each child has strictly smaller
+period counts on both axes. It is therefore a proper subrectangle.
+Waste adds to \(ghuv\). For a split of \(u\), interchange
+\(a,b\) and \(u,v\) while leaving the physical axes in place.
+\end{proof}
+
+In particular two positive gaps can combine pairs
+\((p_1,q_1),(p_2,q_2)\) with sufficient counts
+\begin{equation}\label{ct:binary}
+                (p_1+p_2+3,\ \max(q_1,q_2)+2).
+\end{equation}
+Two negative gaps have the transposed cost
+\((\max(p_1,p_2)+2,q_1+q_2+3)\).
+A single child costs one more on each axis and can flip either
+one of the signs, by \eqref{ct:signs}.  A square has a single
+empty step with no periods if its signs are opposite, by the
+empty-gap formulas above.  At most one preliminary sign change
+is needed otherwise, so \((1,1)\) always suffices.
+
+\subsection{Only two strips are needed}
+Modular inverses also appear in the treatment of repeated cuts
+in~\cite{CTUniform}. Here we have a choice of partition for
+the whole auxiliary rectangle. The next lemma keeps that choice
+small enough to search.
+
+\begin{lemma}\label{ct:merge}
+The minimum in \eqref{ct:F} is attained with at most two terms.
+For each \(t\), order \((a,b)\) has some sign giving
+\(\max(c,e)\le2w(t)\).
+\end{lemma}
+\begin{proof}
+Reversing the order and negating \(\varepsilon\) preserves the
+required pair of physical signs.  It changes the two fractions
+in absolute value by \(gt/(ab)\) and \(ht/(ab)\), respectively.
+Indeed for \(0<z<\min(a,b)\),
+\[
+            a[z a^{-1}]_b-b[-z b^{-1}]_a=z.
+\]
+Subtract \(z\) from the first term.  The result lies in \((0,ab)\)
+and is the unique multiple of \(b\) there congruent to \(-z\bmod a\).
+Negating the two residues gives the other sign.
+Each change is smaller than either of the compared positive
+fractions, proving the factor of two.
+
+Choose a minimizing partition and a minimizing local choice
+for each part.  If two parts \(s\ge t\) have the same physical
+sign pair, evaluate both with the local choice for \(s\).
+Each of the two fractions is subadditive in the side length
+for fixed local choices, by the least-residue inequality.
+Their maximum is therefore subadditive too.  It follows that
+\[
+       \frac{w(s+t)}{s+t}\le
+       \frac{w(s)+2w(t)}{s+t}\le
+       \frac{w(s)}s+\frac{w(t)}t .
+\]
+The last inequality uses \(2/(s+t)\le1/t\). Merge these two
+parts and repeat with minimizing choices for the new parts.
+There are only two opposite physical sign pairs.
+\end{proof}
+
+\begin{example}\label{ct:two-parts}
+With \(a=976,\ b=1113,\ g=9,\ h=26,\ U=21,\ V=29\),
+both positive corners minimize since \(gU+hV<a,\ gV+hU<b\).
+The one-part cost is \(w(21)/21=47/1113\).
+The parts \(2,19\) give \(115167/3439912<47/1113\).
+Thus a single term in \eqref{ct:F} need not suffice.
+\end{example}
+
+\subsection{Repeated squares}\label{ct:batches}
+For a strip \(t\times V\) from the chosen partition of \(U\)
+set \(N=\lfloor V/t\rfloor-1\). We first cover \(N\) consecutive
+\(t\)-squares. The remaining dimensions are \(t,v'\) with
+\(t\le v'<2t\). The last full square is deliberately kept in
+this remainder to avoid a very thin end piece.
+
+For the first \(N\) squares take order \((a,b)\) and a sign with
+\(w_0=\max(c,e)\le2w(t)\), as permitted by Lemma~\ref{ct:merge}.
+Group consecutive squares into batches of at most
+\(B_0=\lfloor 1/w_0\rfloor\), all but possibly the last full.
+A group of \(M\) squares with the required signs is a single
+repeated empty step with no periods. Indeed \(Mc,Me\le1\).
+Equality in the first would imply \(b\mid gMt\), impossible
+because \(0<gMt\le gV<b\). The second is strict because
+\(0<hMt\le hV<a\). The charge sums therefore give the two
+remainders exactly.
+At most two single-child steps adjust any input signs to the
+required pair, so \((2,2)\) always suffices for a batch.
+The number \(J\) of batches satisfies
+\begin{equation}\label{ct:batches-count}
+              J\le 1+4(V/t)w(t)
+\end{equation}
+since \(B_0\ge 1/(2w_0)\).
+
+\begin{lemma}[Balancing the two walls]\label{ct:balanced}
+If \(J>0\) put \(j=\lceil\log_2 J\rceil\). For each integer
+\(0\le k\le\lfloor j/2\rfloor\), we can form the list of batches
+with period counts bounded in either order by
+\begin{equation}\label{ct:tree-bound}
+              12\cdot2^{j-k},\qquad 9\cdot2^k+2j.
+\end{equation}
+The construction uses \(O(1+j)\) distinct nodes. In particular
+a run of \(n\) equal squares can be made with at most
+\(22\sqrt n\) periods on either axis.
+\end{lemma}
+\begin{proof}
+Repeatedly split the list into halves whose sizes differ by at
+most one. Use two positive gaps at each of the first \(j-2k\)
+levels from the root. On the remaining \(2k\) levels alternate
+between using two positive gaps and using two negative gaps.
+Stop a branch as soon as its list has size one.
+
+A pair of alternating levels takes at most \(2z+7\) periods
+on each axis from a common bound \(z\) below,
+by~\eqref{ct:binary} and its transpose. Starting at two gives
+\(9\cdot2^k-7\) for the alternating part. Each higher level
+replaces the width bound \(x\) by \(2x+3\) and adds two to the
+height bound. This gives~\eqref{ct:tree-bound}, including early
+leaves. Reversing all signs in the binary splits interchanges
+the two estimates, since a batch works with any input signs.
+
+At a given level, sublists containing only full batches have at most
+two sizes, and there is at most one sublist ending with a partial
+batch.  Each split on a level uses the same signs.  Thus identical
+sublists at the same level have identical input signs and share a
+single construction with the same chosen counts.  There are
+\(O(1+j)\) distinct nodes, including the sign changes.
+
+For a run of \(n\) equal squares make each square one batch and
+take \(k=\lfloor j/2\rfloor\) with \(j=\lceil\log_2 n\rceil\).
+There is at most one top level. The sharper intermediate bound
+\(9\cdot2^k-7\) thus gives at most \(9\cdot2^{\lceil j/2\rceil}\)
+on the first axis, and the second needs at most \(9\cdot2^k+2\).
+Both are at most \(22\sqrt n\) since
+\(2^{\lceil j/2\rceil}\le2\sqrt n\).
+\end{proof}
+
+\begin{example}\label{ct:sharing}
+For \(a=29,\ b=31\) take the \(58\,523\times58\,374\) pallet.
+The minimizing corners have dimensions \(1\times26\) and
+\(26\times1\), so \(g=h=U=1,\ V=26\). Both period counts are
+\(64\). The first list has \(25\) unit squares, with one more
+square set aside. For the positive gap,
+\((c,e)=(15/31,14/29)\), hence a batch holds two squares.
+Figure~\ref{ct:dag} follows the resulting thirteen batches.
+It counts the binary splits and batches, before adding any
+single-child sign changes or attaching the reserved square.
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[ct diagram,>=stealth,
+  entry/.style={draw=ctInk,line width=.55pt,minimum width=8mm,
+     minimum height=5.4mm,fill=ctPale},
+  tail/.style={entry,fill=ctGold!38}, done/.style={entry,fill=ctTeal!46}]
+  \node[ct title] at (3.875,4.78) {Before sharing};
+  \node[ct title] at (11.35,4.78) {After sharing};
+  \begin{scope}[x=.31cm]
+    \foreach \d/\u/\v/\shade in {
+        4/0/25/ctGold!38,
+        3/0/12/ctPale,3/12/13/ctGold!38,
+        2/0/6/ctPale,2/6/6/ctPale,2/12/6/ctPale,2/18/7/ctGold!38,
+        1/0/2/ctTeal!46,1/2/4/ctPale,1/6/2/ctTeal!46,1/8/4/ctPale,
+        1/12/2/ctTeal!46,1/14/4/ctPale,1/18/4/ctPale,1/22/3/ctGold!38,
+        0/2/2/ctTeal!46,0/4/2/ctTeal!46,0/8/2/ctTeal!46,
+        0/10/2/ctTeal!46,0/14/2/ctTeal!46,0/16/2/ctTeal!46,
+        0/18/2/ctTeal!46,0/20/2/ctTeal!46,0/22/2/ctTeal!46,0/24/1/ctGold!38}{
+      \draw[ctInk,fill=\shade,line width=.55pt]
+        (\u,{\d-.27}) rectangle ++(\v,.54);
+      \node at ({\u+.5*\v},\d) {\(\v\)};
+      \ifnum\d<4
+        \draw[ctInk!75,line width=.45pt]
+          ({\u+.5*\v},{\d+.27}) -- ++(0,.46);
+      \fi}
+  \end{scope}
+  \node[tail] (z) at (11.35,4) {\(25\)};
+  \node[entry] (h) at (10.2,3) {\(12\)};
+  \node[tail] (i) at (12.5,3) {\(13\)};
+  \node[entry] (p) at (10.2,2) {\(6\)};
+  \node[tail] (q) at (12.5,2) {\(7\)};
+  \node[done] (t) at (9.05,1) {\(2\)};
+  \node[entry] (u) at (11.35,1) {\(4\)};
+  \node[tail] (v) at (13.65,1) {\(3\)};
+  \node[done] (r) at (11.35,0) {\(2\)};
+  \node[tail] (s) at (13.65,0) {\(1\)};
+  \foreach \x/\y in {z/h,z/i,i/p,i/q,p/t,p/u,q/u,q/v,v/r,v/s}
+    \draw[ctInk,->,line width=.55pt] (\x) -- (\y);
+  \foreach \x/\y in {h/p,u/r}
+    \draw[ctInk,->,line width=.55pt] (\x) -- node[left=2pt] {\(\times2\)} (\y);
+  \node at (3.875,-.64) {\(25\) nodes};
+  \node at (11.35,-.64) {\(10\) nodes};
+\end{tikzpicture}
+\caption{Each number counts squares in a sublist. At a given
+depth equal sublists need only one record. For instance, all three
+sublists of size six use the same construction. A double use of
+a child is marked \(\times2\). The last sublist in each row
+includes the unique partial batch.}
+\label{ct:dag}
+\end{figure}
+
+\newpage
+\section{The last cut and the certificate}\label{ct:euclidean}
+
+Even a nearly square rectangle can give an expensive Euclidean
+division. In a \(t\times(t+1)\) rectangle the largest square
+leaves a strip of \(t\) unit squares. The next argument makes
+one preliminary cut and controls both resulting divisions.
+Kenyon~\cite{CTKenyon} studied how few integer squares suffice
+to tile a rectangle. Our cost here is the sum of the square
+roots of the lengths of runs of equal squares, as suggested
+by Lemma~\ref{ct:balanced}.
+
+\subsection{An average over the starting remainder}
+For \(1\le s<m\), run Euclidean division from \(r_{-1}=m,r_0=s\),
+using \(t_i=\lfloor r_{i-1}/r_i\rfloor\) and
+\(r_{i+1}=r_{i-1}-t_i r_i\) until the remainder is zero.
+Set \(E(m,s)=\sum_i\sqrt{t_i}\) and \(E(m,0)=0\).
+Write \(H_m=\sum_{d=1}^m1/d\).
+
+\begin{lemma}\label{ct:avg}
+For each integer \(m\ge1\),
+\begin{equation}\label{ct:average}
+                 \sum_{s=0}^{m-1} E(m,s)\le 4m H_m .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Take \(d_{-1}=0,\ d_0=1,\ d_{i+1}=t_i d_i+d_{i-1}\).
+Induction gives
+\[
+ d_i r_{i-1}+d_{i-1} r_i=m,\qquad
+ r_i\equiv(-1)^i d_i s\pmod m .
+\]
+Hence \(\sqrt{t_i}\le\sqrt{m/(d_i r_i)}\).
+For fixed \(d=d_i,\ r=r_i>0\), there are at most \(2c\) possible
+values of \(s\), where \(c=\gcd(d,m)\), and \(c\mid r\).
+A triple \(s,d,r\) occurs at most once since the positive
+remainders strictly decrease.  Also \(dr\le m\).
+Thus the contribution for \(d\) is at most
+\[
+      2c\sqrt{\frac{m}{dc}}
+             \sum_{1\le i\le m/(dc)} i^{-1/2}
+           \ \le\ \frac{4m}{d}.
+\]
+Summing over \(1\le d\le m\) proves \eqref{ct:average}.
+\end{proof}
+
+\begin{samepage}
+\begin{lemma}\label{ct:remainder}
+For \(1\le t\le U\) and \(t\le v'<2t\), the remaining
+\(t\times v'\) rectangle can be filled by full cuts into
+squares. On either axis its contribution to the sufficient
+period count, including the join to the initial batches, has
+an upper bound of expectation at most \(256\ell\) under a
+uniform choice of the first cut.
+\end{lemma}
+\end{samepage}
+\begin{proof}
+Cut \(v'\) into \(s,v'-s\), with \(s\) uniform on
+\(\{1,\ldots,t\}\), omitting a zero part. Both lengths run
+uniformly through the residues modulo \(t\). Remove one
+\(t\)-square from each part of length at least \(t\). Apply
+Euclidean full cuts to each nonzero remainder, removing one
+run of equal squares per quotient. By~\eqref{ct:average} the
+expected sum of the square roots of the run lengths is at most
+\(2+8H_t\), including the initial single squares.
+
+A run of \(n\) squares costs at most \(22\sqrt n\) by
+Lemma~\ref{ct:balanced}. Each binary join costs at most the
+sum of the two child bounds plus three on either axis.
+Charge each internal join within a Euclidean division to the
+run being joined, using \(3\le3\sqrt n\). For the two remaining
+joins, between the two pieces and to the initial batches, allow
+six more periods. Thus the common upper bound has expectation
+at most
+\[
+             25(2+8H_t)+6\le256\ell,
+\]
+since \(H_t\le1+\log_2 t\le\ell\).
+\end{proof}
+
+\subsection{The total cost}\label{ct:finish}
+\begin{proof}[Proof of sufficiency in Theorem~\ref{ct:main}]
+Choose a minimizing partition with at most two parts, and in
+each strip a cut with the common bound of
+Lemma~\ref{ct:remainder} at most \(256\ell\).
+Suppose \(p\ge q\).  In each nonempty initial list of batches
+take
+\[
+       k=\min\{\lfloor j/2\rfloor,\lfloor\log_2(q/128)\rfloor\}.
+\]
+We have \(j\le\ell\).  The second bound in \eqref{ct:tree-bound}
+is at most \(9q/128+2\ell\).  If \(k=\lfloor j/2\rfloor\),
+the first is at most \(24q/128\).  Otherwise \(2^k>q/256\)
+and \(2^j<2J\), so the first bound is at most \(6144J/q\).
+There are at most two strips by Lemma~\ref{ct:merge}, and
+\(\sum J\le2+4VF(U)\) by \eqref{ct:batches-count}.  Thus sufficient
+counts on the two axes are bounded respectively by
+\begin{align*}
+ &\frac{48q}{128}+\frac{12288+24576\,VF(U)}{q}+512\ell+3
+       \ \le\ p,\\
+ &\frac{18q}{128}+4\ell+512\ell+3\ \le\ q .
+\end{align*}
+For the first inequality the three terms proportional to \(p\)
+are bounded by \(3p/8,\ 3p/16,\ p/4\) using \eqref{ct:sufficient},
+and \(12288/q+3\le9\).  The second follows from \(q\ge2048\ell\).
+When \(p<q\), interchange the estimates by reversing the binary
+gap signs in the initial lists.  The other constructions work
+for all required signs.
+\end{proof}
+
+\subsection{Sharing and indexed access}\label{ct:read}
+\begin{proof}[Proof of the certificate bound in Theorem~\ref{ct:main}]
+Each Euclidean sequence uses \(O(\log(2t))\) divisions because
+the positive remainders at least halve every two steps.
+Also \(\prod_i t_i\le t\) by multiplying
+\(t_i\le r_{i-1}/r_i\).  The sum of \(1+\lceil\log_2 n\rceil\)
+over all its runs of sizes \(n\) is therefore \(O(\log(2t))\).
+Together with the sharing in Section~\ref{ct:batches} this gives
+\(O(\ell)\) distinct nodes in the full construction.
+For clarity, write a node once and use its number wherever the
+construction repeats it. Its translated copies need no separate
+records. The shapes built at depth \(d\) of a balanced tree can
+be generated directly from the at most three shapes at depth
+\(d-1\), stopping at single batches. The counts and references can
+then be computed from the leaves upwards. This method avoids
+constructing even an intermediate expanded tree.
+
+List the nodes with children first.  Give each node its physical
+dimensions, local order, signed gaps, multiplicities and references
+to earlier nodes for filled gaps. The verifier checks the signs
+in~\eqref{ct:gap}, both conditions of Lemma~\ref{ct:charge},
+positive multiplicities, matching child dimensions with a strict
+decrease in area, and agreement with the original board after
+normalization. A grid leaf must be divisible by its tile dimensions.
+The vacancy
+count is the sum of child losses and empty gap areas with
+multiplicity.  A repeated empty step uses one multiplication.
+The verifier needs no estimate involving logarithms or square
+roots. For indexed access, consider a run of identical steps after sorting
+as in Section~\ref{ct:local}.  Its first and last steps can have
+exceptional central dimensions.  Between them the endpoints
+are affine in the step index and the central dimensions are fixed.
+The two side rectangles at an interior step have the same width
+\(A(\alpha+BP_i)\) and total height \(H-t_i\).
+The child count is constant too.  Hence the number of tiles per
+interior step is constant.  Store the count of the first central
+grid separately, and group the two sides, the following central
+grid and the child at each step.  Division now locates the desired
+step and its translation.  Either index a grid directly or descend
+to an earlier node.  There are at most as many descents as nodes.
+All fields and intermediate counts have bit length linear in the
+input bit length, using the pallet dimensions as bounds on
+coordinates and the area as a bound on positive-area
+multiplicities.
+The constructed nodes have at most two records for steps. Each
+record uses \(O(L_{\rm in})\) bits, and \(V<\min(a,b)\) gives
+\(\ell=O(L_{\rm in})\). Thus \(O(L_{\rm in}\ell)\) bits suffice. All verification
+and indexing operations use polynomial bit time.
+\end{proof}
+
+\subsection{Finding a good split}
+Even with just two parts, listing all possible splits of \(U\)
+can take exponential time. We will round the denominators in
+the cost to powers of two, leaving a fixed number of integer
+variables for each choice of powers.
+\begin{corollary}\label{ct:search}
+Under the hypotheses of Theorem~\ref{ct:main} there is a
+deterministic polynomial bit-time sufficient test which always
+succeeds when
+\[
+       \min(p,q)\ge 2048\ell,\qquad pq\ge262144\,VF(U).
+\]
+On success there is a randomized algorithm of expected polynomial
+bit time producing a verifiable chain certificate.  Failure of the
+test is inconclusive.
+For a given partition with at most two terms meeting
+\eqref{ct:sufficient} at its actual cost, the randomized construction
+applies directly.
+\end{corollary}
+\begin{proof}
+Check the smaller period count and try the one-part cost first.
+For a split \(s+t=U\) guess the two local choices in
+\eqref{ct:weight} and powers of two \(S,T\) with
+\(S\le s<2S,\ T\le t<2T\).  There are \(O(\ell^2)\) guesses.
+For the first term introduce two integer quotient variables
+for the residues in \eqref{ct:fractions}.  For example write
+\[
+      r=\varepsilon g[A^{-1}]_B s-Bj,\qquad 0\le r<B,
+\]
+and similarly obtain \(z=[-\varepsilon hs B^{-1}]_A\).
+Take an integer \(D_1\) with
+\(Ar,Bz\le D_1\le ab\).  Do the same for \(t\) with \(D_2\).
+Require
+\[
+     131072\,V\left(\frac{D_1}{S}+\frac{D_2}{T}\right)
+                      \le abpq .
+\]
+After clearing denominators these are linear integer inequalities
+in a fixed number of variables, of polynomial bit length.
+Lenstra's theorem~\cite{CTLenstra} decides feasibility in polynomial
+bit time.  One can recover \(s\) by binary search with an extra
+upper bound on it.  A feasible split passes \eqref{ct:sufficient}
+at its actual cost.  Conversely, choosing the minimizing split and
+local choices loses a factor of at most two on replacing the
+denominators \(s,t\) by \(S,T\).  Lemma~\ref{ct:merge} now gives
+the stated sufficient range.
+
+For each strip choose its cut uniformly and independently from
+the set used in Section~\ref{ct:euclidean}.  The expected sum
+of the two bounds for the remaining rectangles, including their
+joins to the initial lists, is at most \(512\ell\), with a missing
+strip contributing zero.  With probability at least \(1/3\)
+this sum is at most \(768\ell\) by Markov's inequality.
+The estimates in Section~\ref{ct:finish} still fit with
+\(768\ell\) in place of \(512\ell\), since
+\(3/8+3/16+3/8=15/16\) and \(p,q\ge2048\ell\).
+Construct the graph for the chosen cuts and check its actual
+integer counts.  Each trial uses polynomially many arithmetic
+operations on integers of polynomial bit length, including
+unsuccessful trials.  Uniform integer sampling by rejection
+uses an expected linear number of random bits in the bit length
+of the range.  Repeating until success gives the claim.
+\end{proof}
+
+\section{The cost of expanding a tree or choosing a greedy cut}\label{ct:examples}
+
+A list of grids can describe many tiles at once. To compare
+this description with a shared recursive tree, we use a sweep
+that counts vacant rectangles. It sharpens the quadratic
+conversion in~\cite[Theorem~1.2]{CTUniform}.
+
+\begin{lemma}\label{ct:sweep}
+The complement of \(s\) pairwise interior-disjoint rectangular
+grids in a rectangular board partitions into at most \(3s+1\)
+rectangles.  Integral endpoints give an integral partition.
+\end{lemma}
+\begin{proof}
+Sweep from left to right.  In a vertical slab continue every
+unchanged maximal uncovered interval of the height axis from
+the preceding slab.  At a common event delete the ending grids
+before inserting the starting ones.  A deletion can create
+at most one new maximal uncovered interval and an insertion at
+most two.  This counts even temporary new intervals between
+events at the same abscissa.  There is at most one initial
+interval.  Continuing the surviving intervals until their next
+change yields the partition, using half-open rectangles.
+\end{proof}
+
+\subsection{Two families at simultaneous equality}
+In the next examples \(U\le V,\ a=V^3+1\) if \(V\) is even,
+and \(a=U^3+1\) if \(U\) is even and \(V\) odd.
+Take \(b=a+2\).  Both tile sides are odd and coprime.
+Use \(g=h=1\) and choose positive signs by taking
+\begin{align*}
+ W&=b[U b^{-1}]_a+a[V a^{-1}]_b+pab,\\
+ H&=b[V b^{-1}]_a+a[U a^{-1}]_b+qab.
+\end{align*}
+In both examples \(U+V<a\) and \(UV<a\), so the unique minimizing
+corners give \(K=D_a=D_b=UV\), the waste at the area floor.
+Also \(w(1)>1/3\), since the two relevant inverses are
+\((b-1)/2\bmod b\) and \((a+1)/2\bmod a\).
+
+\begin{example}\label{ct:large-dag}
+Take \(U=1,\ V=2^{2k}\) and \(p=q=2^{k+9}\) for \(k\ge6\).
+Then \(\ell=2k+1\) and \(p^2=262144V\).
+Theorem~\ref{ct:main} gives \(O(k)\) distinct nodes.
+Every expanded chain tree \emph{attaining this waste} has at
+least \(V/(3(p+1))\) nodes. Indeed the auxiliary partition of
+such a tree consists of \(V\) unit squares.
+Along a positive-waste branch the period counts cannot increase,
+by the two inequalities in the proof of Lemma~\ref{ct:budget}.  At a node with
+\(M\) direct empty gaps of positive area,
+\(M w(1)<1+\max(C,D)\le1+p\).  Thus even the number of nodes
+with such gaps is exponential in the input bit length.
+Moreover the \(a\)-corner has width one and the \(b\)-corner
+height one. Flooring the origins of any grid list preserves its
+dimensions and all separation inequalities.  Every empty integral rectangle has area at most
+one, so Lemma~\ref{ct:sweep} forces at least \((V-1)/3\) grids
+in \emph{any} optimal grid list.
+\end{example}
+
+\begin{example}\label{ct:greedy}
+Let \(F_0=0,F_1=1\) be the start of the Fibonacci sequence.
+For a multiple \(k\) of six with \(k\ge60\), set
+\[
+       U=F_kF_{k+1},\qquad V=U+1,\qquad p=q=F_{k/2}.
+\]
+Here \(U\) is even.  The bound \(F_j\le2^{j-2}\) for \(j\ge2\) gives \(\ell\le2k\). Also \(p\ge4096k\),
+since this holds at \(k=60\) and \(F_{j+3}\ge2F_j\).  Since \(VF(U)\le V/U<2\), Theorem~\ref{ct:main}
+applies.  A particular cut of the \(V\) side has lengths
+\[
+                  F_{k-1}F_{k+1},\qquad F_{k-1}F_k.
+\]
+Their sum is \(V\) by the Fibonacci identity
+\(F_{k-1}F_{k+1}-F_k^2=1\) for even \(k\).
+The two resulting side ratios are \(F_k/F_{k-1}\) and
+\(1+F_k/F_{k-1}\).  Their Euclidean quotients are at most two,
+with at most \(k\) runs each, so the bounds of
+Section~\ref{ct:euclidean} fit directly.
+
+Taking a largest square first would instead leave \(U\) unit
+squares after that cut, as in Figure~\ref{ct:fib}.
+Their total weight exceeds \(U/3\), whereas
+\[
+             (p+1)(q+1)\le4F_{k/2}^2\le4F_k<U/3 .
+\]
+Here \(F_k\ge F_{k/2}^2\) follows by the doubling identity.
+Lemma~\ref{ct:budget} excludes
+every chain inducing this greedy square partition, irrespective
+of its grouping or order of steps.
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[ct diagram]
+  \begin{scope}[x=.054cm,y=.054cm]
+    \node[ct title,above=6pt] at (52,105) {Largest square first};
+    \draw[ct center] (0,0) rectangle (104,104);
+    \path[fill=ctGold!48] (0,104) rectangle (104,105);
+    \foreach \x in {0,...,104}
+      \draw[ctInk,line width=.18pt] (\x,104) -- (\x,105);
+    \draw[ct edge] (0,0) rectangle (104,105);
+    \node at (52,52) {\(104\times104\)};
+    \node[fill=white,inner sep=3pt] at (52,83) {\(104\) unit squares};
+    \draw[ctInk,->,line width=.6pt] (52,89) -- (52,104.2);
+    \node[below=4pt] at (52,0) {\(105\) squares in all};
+  \end{scope}
+  \begin{scope}[shift={(7.54cm,0)},x=.054cm,y=.054cm]
+    \node[ct title,above=6pt] at (52,105) {Cut at height \(65\)};
+    \foreach \x/\y/\s in {0/0/65,65/0/39,65/39/26,91/39/13,91/52/13}{
+      \draw[ct center] (\x,\y) rectangle ++(\s,\s);
+      \node at ({\x+.5*\s},{\y+.5*\s}) {\(\s\)};}
+    \foreach \x/\y/\s in {0/65/40,40/65/40,80/65/24,80/89/16,96/89/8,96/97/8}{
+      \draw[ct side] (\x,\y) rectangle ++(\s,\s);
+      \node at ({\x+.5*\s},{\y+.5*\s}) {\(\s\)};}
+    \draw[ct edge] (0,0) rectangle (104,105);
+    \draw[ctInk,line width=1pt] (-2,65) -- (106,65);
+    \node[below=4pt] at (52,0) {\(11\) squares in all};
+  \end{scope}
+\end{tikzpicture}
+\caption{The two partitions of the \(104\times105\) auxiliary
+rectangle given by the formulas of Example~\ref{ct:greedy}
+at \(k=6\). The numbers on the right are side lengths.
+This smaller index illustrates the geometry. The exclusion of
+all chains using the greedy partition is proved for multiples of
+six with \(k\ge60\).}
+\label{ct:fib}
+\end{figure}
+
+\section{An obstruction at arbitrarily many periods}\label{ct:obstruction}
+
+Can a more flexible version of a chain always attain the area
+bound when some packing does? Allow a full cut from edge to edge
+at any node or the removal of an empty boundary strip. Each
+resulting piece can be treated recursively with either local order
+and with local reflections. The next example defeats even this
+enlarged class. Both moduli enter the proof although only one
+bar bound is tight.
+
+\begin{samepage}
+\begin{theorem}\label{ct:separation}
+Let \(m\ge7\) be odd and set
+\begin{align*}
+ a&=m^2-4,\qquad b=2a+1,\qquad P=ab,\qquad T=(b-2m)a+2b,\\
+ W&=T+JP,\qquad H=T+LP,\qquad K=m^2,\qquad n=(WH-K)/P .
+\end{align*}
+For all integers \(J,L\ge0\), the area floor is \(n\) and no
+packing from the enlarged chain class attains it.
+For \(J\ge7m+15,\ L\ge2\), an unrestricted axis-parallel
+packing attains \(n\). In this range the least number of grids
+in any optimal grid list is \(\Theta(m)\), with lower bound
+\((m-1)/3\).
+\end{theorem}
+\end{samepage}
+
+In this family the two period counts are exactly \(J,L\).
+For instance \(m=7,\ J=64,\ L=2\) gives \(45\)-by-\(91\) tiles,
+a \(265727\)-by-\(11837\) pallet and \(768110\) tiles at the area
+bound.  One can also take \(m=2^k+1\), \(J=L=20m\), \(k\ge3\).
+Then both tile lengths, both period counts and the minimum grid
+count grow exponentially in the input bit length.
+
+\subsection{Why the waste cannot split}\label{ct:impossible}
+\begin{proof}[Proof of the exclusion in Theorem~\ref{ct:separation}]
+Both walls are \(2\bmod a\) and \(m\bmod b\).  Indeed
+\(-2a\equiv1\bmod b\).  The sides are coprime, and
+\(WH\equiv m^2\bmod P\) with \(0<K<P\), proving the area claim.
+The corner products give \(D_a=4,\ D_b=m^2\).
+The coefficients \(b-2m\) and \(2\) in \(T\) are smaller than
+\(b\) and \(a\), respectively, giving the claimed period counts.
+
+Suppose a piece with waste \(K\) has both walls congruent to
+\(\pm2\bmod a\) and to \(\pm m\bmod b\).  In each gap of a chain
+there is one wall with residue \(\pm2\bmod a\) and one with
+residue \(\pm m\bmod b\), by \eqref{ct:gap} and the endpoint
+divisibilities.  In a full cut the uncut wall retains both
+properties.  Treat a discarded strip as an empty piece.
+We may assume integral endpoints. Indeed, for real cuts and trims
+round down all endpoints simultaneously in global coordinates.
+Integral differences are unchanged and weak order persists,
+including the sign condition in~\eqref{ct:gap}. Ignore pieces of
+zero area. A piece can now coincide with its parent, but the
+partition is still finite and all waste identities still hold.
+
+For every child of positive waste \(k\) we have
+\(k\le K<b-m\).  Its smaller \(b\)-corner product is congruent
+to \(k\bmod b\) and lies in \([0,k]\), so equals \(k\).
+The inherited factor cannot be \(b-m\), whence \(m\mid k\).
+If at least two children have positive waste, every such
+\(k\le K-m<a-2\).  The same reasoning modulo \(a\) gives
+\(2\mid k\) for each of them.  This contradicts their odd sum \(K\).
+
+The only child of positive waste thus has waste \(K\).
+Its other residue modulo \(b\) is \(\pm m\), since its corner
+product \(m^2\) already has one factor \(m\).
+Its other residue \(s\bmod a\) satisfies
+\((\pm2)s\equiv4\bmod a\), so is \(\pm2\) since \(a\) is odd.
+The hypothesis on the walls therefore persists.  No full grid
+can end this descent.  In an empty terminal rectangle both
+lengths would be at most \(K<b-m\), hence both would equal \(m\),
+incompatible with \(\pm2\bmod a\).  Finiteness gives a contradiction.
+\end{proof}
+
+\subsection{Splitting the waste in an unrestricted packing}\label{ct:attainment}
+
+We specialize the two lists of columns of
+\cite[Section~2]{CTLong}.  We include the transitions to verify
+the height requirement \(L\ge2\) directly.  Each step leaves
+a single gap of width one.  In the list for modulus \(b\)
+use \(m\) columns of height \(m\).  In the list for modulus \(a\)
+use two columns of height two followed by one column of height
+\(a\).  Both lists have total height \(m^2\).  The distinct
+positive ends, illustrated in Figure~\ref{ct:lists}, are
+\[
+                      2,\ 4,\ m,\ 2m,\ \ldots,\ m^2.
+\]
+They give \(m+2\) successive pieces of height \(d\) between
+consecutive ends, starting at zero.  The heights here index
+the two lists, independently of the physical height coordinate.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[ct diagram,x=.252cm,y=.55cm]
+  \node[left=7pt] at (0,2.5) {\(b=91\)};
+  \node[left=7pt] at (0,.5) {\(a=45\)};
+  \foreach \n in {0,...,6}{
+    \draw[ct center] ({7*\n},2) rectangle ++(7,1);
+    \node at ({7*\n+3.5},2.5) {\(7\)};}
+  \draw[ct side] (0,0) rectangle (2,1) (2,0) rectangle (4,1)
+                 (4,0) rectangle (49,1);
+  \node at (1,.5) {\(2\)};
+  \node at (3,.5) {\(2\)};
+  \node at (26.5,.5) {\(45\)};
+  \foreach \u in {0,2,4,7,14,21,28,35,42,49}{
+    \draw[ct rule] (\u,1)--(\u,2);
+    \node[below=4pt] at (\u,0) {\(\u\)};}
+  \draw[ctInk,line width=.95pt] (14,0) rectangle (21,3);
+  \node[above=4pt] at (17.5,3.08) {Fifth piece};
+\end{tikzpicture}
+\caption{Column heights for \(m=7\), laid out along a common
+axis of length \(49\). The union of the two sets of ends gives
+nine pieces of lengths \(2,2,3,7,7,7,7,7,7\). Each piece will
+produce one vacant rectangle of width one.}
+\label{ct:lists}
+\end{figure}
+
+For \(z=a,b\) a row of type \(z\) uses tiles of width \(z\)
+and height \(w_z=P/z\).  A band is a stack of such rows with
+a common current left endpoint.  It can advance by any
+nonnegative multiple of \(z\), using one grid.  We call the
+endpoint modulo \(z\) its phase.  A free band of height a
+multiple of \(P\) can advance any distance \(s\ge P\) using
+at most two grids.  Indeed write \(s=ia+jb\) with
+\(0\le j<a\) by congruence, whence \(i\ge0\).
+Adjacent bands may exchange order at a common endpoint because
+the region to its right in their combined height is empty.
+
+\subsection{The height available in one step}
+In each list let \(c_z\) count earlier columns, and let \(i_z\)
+be the offset within the current column at the beginning of a
+piece.  Use two bands of type \(z\), called early and late,
+with phases \(c_z,c_z+1\).  Give them row counts
+\[
+       e_z=[(H-i_z)w_z^{-1}]_z,\qquad
+       l_z=[i_z w_z^{-1}]_z .
+\]
+For the output use \(i_z+d\) in place of \(i_z\), writing primes
+for the output counts.  At the end of each column of height \(m\)
+or two the early group vanishes and the late group becomes the
+next early group with the same phase.  At the end of the last
+column of height \(a\), the late group vanishes and the early
+group remains in phase two.  The final nonempty phases are thus
+\(m\bmod b\) and \(2\bmod a\), respectively.
+Zero bands are omitted.
+
+\begin{lemma}\label{ct:freeheight}
+Use the bottom-to-top order early and late of type \(b\), early
+and late of type \(a\), then the free band. Write the early
+and late heights as
+\[
+            E=ae_b+be_a,\qquad D=al_b+bl_a
+\]
+and use \(E',D'\) for the output. With
+\(Z=\max(E,E'+d)\) we have
+\[
+      E\le Z\le H-D,\qquad E'\le Z-d\le H-D'.
+\]
+All four differences are multiples of \(P\).
+\end{lemma}
+\begin{proof}
+At a column boundary the
+total count for its type is \(b-2m\) for type \(b\) or \(2\)
+for type \(a\).  Otherwise the total can increase by at most
+\(z\), by the two residue formulas.  At each endpoint at least
+one list is at a boundary, so \(E+D,E'+D'\le T+P\) and
+both sums are congruent to \(H\bmod P\).
+Since \(w_b^{-1}\equiv-2\bmod b\) and \(w_a^{-1}\equiv1\bmod a\),
+the changes of the early counts are \(2d\) or \(2d-b\) for
+type \(b\), and \(-d\) or \(a-d\) for type \(a\).
+Here \(d\le m\).  Consequently
+\[
+ E'-E\in\{-d-P,-d,-d+P\},\quad
+ E'+D+d\le T+2P,\qquad E+D'-d\le T+2P .
+\]
+Indeed the last two sums exceed \(E+D\) and \(E'+D'\),
+respectively, by at most \(P\). The four bounds give the
+inequalities because \(H\ge T+2P\).
+The divisibilities follow from \(E'-E\equiv-d\pmod P\) and
+\(E+D\equiv E'+D'\equiv H\pmod P\).
+\end{proof}
+
+Allocate height \(Z\) to the early groups on input and \(Z-d\)
+to them on output. The lemma provides the missing height from
+the free band in each case. Its remaining portion goes to the
+late groups. The difference \(d\) will open the desired gap.
+
+For example, the fifth piece of Figure~\ref{ct:lists} begins
+at \(14\) and ends at \(21\). Both lists have finished two
+columns, so \(c_b=c_a=2\). The offsets are \(i_b=0,\ i_a=10\).
+At \(L=2\) the formulas give
+\[
+ (E,D)=(6\,832,910),\qquad (E',D')=(2\,730,5\,012).
+\]
+Here \(Z=6\,832\). The free band of height \(4\,095=P\)
+joins the late groups on input and the early groups on output.
+Figure~\ref{ct:physicalgap} shows the resulting gap.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[ct diagram]
+  \node[ct title] at (2.45,6.16) {Incoming bands};
+  \node[ct title] at (9.55,6.16) {Outgoing bands};
+  \draw[ct center] (0,0) rectangle (4.9,1.54)
+    (0,1.54) rectangle (4.9,3.51333);
+  \draw[ct side] (0,3.51333) rectangle (7.1,3.91778)
+    (0,3.91778) rectangle (7.1,5.73778);
+  \draw[ct center] (4.9,0) rectangle (12,1.21333)
+    (4.9,1.21333) rectangle (12,3.03333);
+  \draw[ct side] (7.1,3.03333) rectangle (12,5.05022)
+    (7.1,5.05022) rectangle (12,5.73778);
+  \draw[ct rule] (4.9,3.51333)--(4.9,5.73778) (7.1,0)--(7.1,3.03333);
+  \draw[ct edge] (4.9,3.03333) rectangle (7.1,3.51333);
+  \draw[ct edge] (0,0) rectangle (12,5.73778);
+  \node at (2.45,.77) {Early \(b\), \(3\,465\)};
+  \node at (2.45,2.46) {Early \(a\), \(3\,367\)};
+  \node at (2.45,3.71555) {Late \(a\), \(910\)};
+  \node at (2.45,4.83) {Late free, \(4\,095\)};
+  \node at (9.55,.60) {Early \(a\), \(2\,730\)};
+  \node at (9.55,2.12) {Early free, \(4\,095\)};
+  \node at (9.55,4.04) {Late \(b\), \(3\,465\)};
+  \node at (9.55,5.39) {Late \(a\), \(1\,547\)};
+  \node at (6,3.27333) {\(1\times7\)};
+  \node[left=4pt] at (0,3.51333) {\(6\,832\)};
+  \node[right=4pt] at (12,3.03333) {\(6\,825\)};
+  \node[below=4pt] at (4.9,0) {\(x\)};
+  \node[below=4pt] at (7.1,0) {\(x+1\)};
+\end{tikzpicture}
+\caption{The fifth step for \(m=7,\ J=64,\ L=2\), with
+\(x=126\,947\). In the unit strip the incoming late bands
+cover the region above \(6\,832\). The outgoing early bands
+cover the region below \(6\,825\). Labels give the actual band
+heights. The strip width and the gap height are exaggerated.}
+\label{ct:physicalgap}
+\end{figure}
+
+\subsection{From one set of bands to the next}
+\begin{lemma}\label{ct:transition}
+Let \(B_0\) be a multiple of \(P\). Suppose the current bands
+start at \(B_0\) plus their respective phases, with the free band
+at \(B_0\). A bounded number of grids advances them to the output
+configuration with \(B_0+7P\) in place of \(B_0\), leaving just one
+\(1\times d\) gap.
+\end{lemma}
+\begin{proof}
+Let \(r,j\in[0,P)\) be the integers with
+\[
+ r\equiv c_a\bmod a,\quad r\equiv c_b\bmod b,\qquad
+ j\equiv c_a\bmod a,\quad j\equiv c_b+1\bmod b .
+\]
+Set \(x=B_0+3P+r,\ y=x+1-2P,\ y'=x+1+P\).
+Exchange the late \(b\) band and early \(a\) band at \(B_0+j\).
+At \(y\), where both late bands can end, pass the early free
+portion down through them.  Advance all early groups to \(x\)
+and all late groups to \(x+1\), including their respective free
+portions.  These advances are possible since the two late phases
+are \(r+1\) in their respective moduli, and the early phases are
+\(r\).  The early free portion advances at least \(P\) to \(y\)
+and another \(2P-1\) to \(x\).
+
+Begin the output with early height \(Z-d\) at \(x\) and late
+height \(H-Z+d\) at \(x+1\).  In \([x,x+1)\) the old late
+groups fill the portion above \(Z\), and the new early groups
+fill the portion below \(Z-d\).  The only gap is
+\([x,x+1)\times[Z-d,Z)\).  At \(y'\) pass the early free portion
+back up through the two late row groups.  Exchange late \(b\)
+and early \(a\) at \(B_0+6P+j\), then advance to the output
+phases added to \(B_0+7P\), merging the free portions there.
+Indeed \(x+1<y'<B_0+6P\), the free advance \(y'-x\) is \(P+1\),
+and all other nonzero free advances are at least \(P\).
+The exchanges at \(B_0+j\) and \(B_0+6P+j\) use nonnegative
+row advances since \(j\) is the common least nonnegative
+representative of the indicated phases modulo \(P\).
+All other row advances have the required divisibilities by
+their phases.  This completes a step with a bounded number
+of grids. In fact each side of the gap needs at most eight
+advances of ordinary bands and three advances of free portions,
+hence at most fourteen grids.
+\end{proof}
+
+\begin{proof}[Proof of attainment in Theorem~\ref{ct:separation}]
+Initially \(B_0=0\) and all occupied phases are zero. Apply
+Lemma~\ref{ct:transition} to each of the \(m+2\) pieces.
+After the last step \(B_0=7(m+2)P\).  The row phases agree
+with \(W\), and \(W-B_0\ge P\) lets the free band finish.
+Total waste is the sum of the piece heights, namely \(m^2\).
+Thus \(O(m)\) grids give the required packing.  The list of ends
+also gives access to any step by its index using arithmetic on
+integers of bit length \(O(\log(WH))\).
+Indeed its starting offset is \(0,2,4\) at indices \(0,1,2\),
+and \((i-2)m\) at index \(3\le i\le m+1\). The final cap takes
+at most four grids. Verification of the parameter identities and
+the target count uses only integer arithmetic.
+\end{proof}
+
+\subsection{Why a shorter grid list cannot suffice}\label{ct:grids}
+Flooring the lower coordinates of a real grid list preserves
+the dimensions and separation of its grids. An optimal integral
+list leaves \(m^2\) vacancies. We show that at most \(m\) of
+them can belong to one empty rectangle.
+\begin{proof}[Proof of the grid bound in Theorem~\ref{ct:separation}]
+For the family of Theorem~\ref{ct:separation}, the vacancy
+table modulo \(b\) is the \(m\)-by-\(m\) corner of ones.
+Modulo \(a\) the only affordable same-class block is the
+two-by-two high corner, as \((a-2)^2>K\).  Subtract its
+indicator from \eqref{ct:table}.  What remains is nonnegative
+and is a sum of a row term and a column term with integer
+entries.  Indeed subtracting the corner removes exactly the
+product of the two high-class indicators from \(N_iN'_j\).
+Shift a constant between the terms to make both nonnegative
+by setting the minimum of one to zero.  The remaining total
+is \(K-4=a\), so the remainder is one full row or one full
+column of ones.
+
+Every empty integral rectangle has both dimensions at most
+\(m\) by the \(b\)-table.  Since \(m<a\), its rows have distinct
+residues modulo \(a\), as do its columns.  In the two-by-two
+corner together with one full line, a rectangle having at least
+two rows and two columns has area at most six.  A rectangle with
+a side one has area at most \(m\).  Each empty rectangle
+therefore has area at most \(m\), and at least \(m\) of them are needed.
+Thus for a list of \(s\) grids Lemma~\ref{ct:sweep} gives
+\(3s+1\ge m\). The construction gives the upper bound.
+\end{proof}
+
+\section{Scope and verification}\label{ct:scope}
+
+The necessary inequality in Theorem~\ref{ct:main} and the
+sufficient inequalities leave intermediate period counts open.
+We do not know whether every chain attaining both bounds admits
+a polynomial-bit certificate at its original dimensions. Theorem~\ref{ct:separation}
+also limits what a complete result about chains alone could achieve.
+The existence of polynomial-bit certificates with polynomial-time
+verification for all affirmative inputs of Problem~55 remains open.
+
+The accompanying arithmetic reader checks the records, computes
+the count and locates individual tiles independently of the choice
+of square partition. The constructor accepts a supplied partition
+into one or two parts and can try specified or randomly chosen cuts.
+It defaults to one part and permits finitely many random trials.
+The fixed-dimensional integer programming search of
+Corollary~\ref{ct:search} is a mathematical algorithm outside this
+implementation. An unsuccessful trial gives no impossibility result.
+
+For the size limits in the reader, let \(\lambda\) be the
+total bit length of the four original dimensions. A division
+sequence has at most \(2\log_2 t+1\) quotients. The product
+estimate in Section~\ref{ct:read} bounds the sum of
+\(1+\lceil\log_2 n\rceil\) over its run lengths \(n\) by
+\(5\log_2 t+2\). Across the two strips there are at most four
+such sequences, four initial single squares in the end pieces
+and two initial lists of batches with at most \(\ell\) levels
+each. Thus the total number of levels across these trees is at
+most \(22\ell+12\). At most three sublists per level, with at most
+two single-child sign changes per leaf, use at most nine nodes
+per level. There are fewer joins between trees than there are trees.
+Hence \(10(22\ell+12)\le340\ell\) nodes suffice. Since
+\(\ell\le\lambda\), the reader's limits of \(512\lambda\) nodes
+and \(1\,024\lambda\) step records cover these constructions.
+
+The five-line example was checked by reconstructing every occupied
+cell. Tests also cover repeated steps with exponential multiplicity,
+shared subtrees, unequal period counts and the Fibonacci examples.
+A separate implementation reconstructs the steps of
+Theorem~\ref{ct:separation}. Sweeps of the resulting grids and
+vacancies check complete boards for odd \(7\le m\le49\) at
+\((J,L)=(7m+15,2)\) and \((20m,20m)\). Larger instances were
+sampled by index. These are computational checks. The proofs in
+the paper do not depend on them.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the binary problem, directed the
+investigation and specified the verification and release criteria.
+OpenAI Codex developed the arguments, prepared the manuscript,
+figures and software, and conducted the literature search and
+automated reviews.
+
+\begin{samepage}
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{CTChain}
+N.~Abdul-Hadi, \emph{Compressing recursive chains in pallet loading},
+companion manuscript (2026).
+
+\bibitem{CTLong}
+N.~Abdul-Hadi, \emph{A sharp height threshold for pallet loading on
+long strips}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/bce829fba0b760567bd9fa1cf6fe8ddec3ff8fd8/problems/14-pallet-loading/long-strips.tex}{\mbox{revision \texttt{bce829f}}}.
+
+\bibitem{CTUniform}
+N.~Abdul-Hadi, \emph{Uniform waste bounds and short certificates
+for pallet loading}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/869758de7dda0ad4ab777067025ae8e913f2ccb4/problems/14-pallet-loading/pallet.tex}{\mbox{revision \texttt{869758d}}}.
+
+\bibitem{CTBarnes}
+F.~W. Barnes, \emph{Packing the maximum number of \(m\times n\) tiles in
+a large \(p\times q\) rectangle}, Discrete Math. \textbf{26} (1979),
+93--100.
+\href{https://doi.org/10.1016/0012-365X(79)90115-8}{doi:10.1016/0012-365X(79)90115-8}.
+
+\bibitem{CTTOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 28 December 2026.
+
+\bibitem{CTKenyon}
+R.~Kenyon, \emph{Tiling a rectangle with the fewest squares},
+J.~Combin. Theory Ser.~A \textbf{76} (1996), 272--291.
+\href{https://doi.org/10.1006/jcta.1996.0104}{doi:10.1006/jcta.1996.0104}.
+
+\bibitem{CTLenstra}
+H.~W. Lenstra, Jr., \emph{Integer programming with a fixed number of
+variables}, Math. Oper. Res. \textbf{8} (1983), 538--548.
+\href{https://doi.org/10.1287/moor.8.4.538}{doi:10.1287/moor.8.4.538}.
+
+\bibitem{CTMarenco}
+J.~Marenco, \emph{Column (and row) generation algorithms for the pallet
+loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+
+\bibitem{CTMartins}
+G.~H.~A. Martins and R.~F. Dell, \emph{Solving the pallet loading problem},
+European J. Oper. Res. \textbf{184} (2008), 429--440.
+\href{https://doi.org/10.1016/j.ejor.2006.11.012}{doi:10.1016/j.ejor.2006.11.012}.
+
+\end{thebibliography}
+\end{samepage}
+\end{document}

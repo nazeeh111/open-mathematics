@@ -1,0 +1,1589 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+% All figures are drawn within the document.
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage{tikz}
+\definecolor{TreeInk}{RGB}{25,54,70}
+\definecolor{TreeTeal}{RGB}{0,91,94}
+\definecolor{TreeRust}{RGB}{133,55,21}
+\tikzset{
+  test/.style={circle,draw=TreeInk,line width=.7pt,minimum size=18pt,
+    inner sep=1pt,fill=white,text=TreeInk},
+  answer/.style={rectangle,draw=TreeInk,minimum width=15pt,minimum height=14pt,
+    inner sep=1pt,fill=TreeInk!6,text=TreeInk},
+  bit/.style={fill=white,inner sep=1.3pt,font=\small},
+  guess/.style={draw=TreeTeal,line width=1.1pt},
+  miss/.style={draw=TreeInk,line width=.7pt,dash pattern=on 3pt off 2pt},
+  branch/.style={draw=TreeInk,line width=.75pt},
+  side/.style={font=\small,text=TreeInk},
+  outcome/.style={font=\small,align=center,text=TreeInk,inner sep=2pt}
+}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage[expansion=false]{microtype}
+\hypersetup{
+ pdftitle={A hidden variable order in monotone decision tree learning},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Proper learning under the uniform distribution},
+ pdfkeywords={Decision trees, ordered branching programs, monotone Boolean functions, mixed derivatives, finite semigroups}}
+\setlength{\textwidth}{34pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\wordset}{\mathcal A}
+\newcommand{\low}{\mathcal P}
+\newcommand{\high}{\mathcal N}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\vol}{V}
+\newcommand{\clk}{\mathcal R}
+\title[A hidden variable order]{A hidden variable order in\\monotone decision tree learning}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 68Q17, 68Q45, 06E30}
+\keywords{Proper learning, membership queries, ordered branching programs,
+mixed derivatives, submodular functions, finite semigroups}
+
+\begin{document}
+\begin{abstract}
+Suppose a monotone Boolean function has a decision tree with $s$
+leaves. Suppose also that, in some order of the input bits, one
+can read the bits from left to right once and compute the answer
+with at most $w$ states at each step. Neither representation is
+given. For every fixed $w$ we give a deterministic membership-query
+algorithm that writes an ordinary decision tree of uniform error
+at most $\eps$ in time polynomial in $n,s,1/\eps$. The two
+representations may read the bits in entirely different ways.
+
+The algorithm uses at most $(n+1)s$ queries. It first recovers an
+exact bounded-width program by finding an order for a sparse
+polynomial whose terms are themselves unknown. We use the rank
+of a matrix of mixed second derivatives to choose the order.
+Next we convert the recovered program into a tree. This step
+also works for nonmonotone programs. Its main ingredient is a
+comparison with arbitrary trees that can interleave queries to
+different parts of the program. The general learning question
+without the width assumption remains open.
+\end{abstract}
+\maketitle
+
+\section{A rule with two ways to read it}
+
+A device has $m$ switches. For each switch there are two backup
+bits. The device works if all switches are on. It also works if
+exactly one switch is off and both its backups are on.
+With two or more switches off it fails.
+
+There are two economical ways to evaluate this increasing rule.
+A decision tree can first read switches until it has seen two
+failures or has read all $m$. In the case of one failure, it
+checks the two relevant backups. Its number of leaves is
+\begin{equation}\label{eq:leaves}
+                   1+3m+\binom m2.
+\end{equation}
+There is one all-on path, a three-leaf tree for each possible
+single failure, and one path for each pair of first failures.
+
+A reader with limited memory can instead take the switches
+one by one, reading both backups immediately after each switch.
+Only three states are needed between triples. Within a triple
+a fourth state suffices to require that all remaining backups
+of this switch be on. Figure~\ref{fig:switch} illustrates what
+changes when the input positions are shuffled.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=0.94cm,y=0.73cm]
+\foreach \j in {0,1,2,3} {
+  \pgfmathtruncatemacro{\p}{\j+1}
+  \foreach \type/\offset in {a/0,b/4,c/8}{
+    \node[answer,minimum width=21pt] at (\j+\offset,3.55) {$\type_{\p}$};
+  }
+  \foreach \type/\offset in {c/0,a/1,b/2}{
+    \node[answer,minimum width=21pt] at (3*\j+\offset,1.1) {$\type_{\p}$};
+  }
+  \draw[branch,rounded corners=2pt] (3*\j-.42,.52) rectangle (3*\j+2.42,1.68);
+}
+\draw[guess] (3.5,2.94)--(3.5,4.15);
+\node[side,anchor=west] at (-.4,4.73) {Backups first};
+\node[side,anchor=east] at (11.43,4.73) {At least 16 states at the marked cut};
+\node[side,anchor=west] at (-.4,2.31) {One switch at a time};
+\node[side,anchor=east] at (11.43,2.31) {At most four states};
+\draw[guess] (2.5,.33)--(2.5,1.87);
+\end{tikzpicture}
+\caption{Switch $c_i$ has backups $a_i$ and $b_i$. In the first order,
+each possible string of the four $a$ bits requires a different
+memory state. In the second order, at a boundary between triples,
+one only needs to know whether all switches worked, one failed
+with good backups, or the answer is already no.}
+\label{fig:switch}
+\end{figure}
+
+Indeed, suppose all $a_i$ are read before any of the $b_i$ or $c_i$.
+If two strings of $a$ bits differ at position $i$, set $c_i=0$,
+all other switches to one, and $b_i=1$. The answer is exactly
+$a_i$. Thus the reader must distinguish all $2^m$ possible
+strings. This cost can be exponential even when both an efficient
+tree and a good reading order exist.
+
+\subsection{The model}
+
+An \emph{increasing} Boolean function satisfies $f(x)\le f(y)$
+whenever $x\le y$ coordinate by coordinate.
+A \emph{membership query} gives $f(x)$ at a chosen input $x$.
+A decision tree asks one bit at each internal node. Each leaf
+returns a bit. Its size is the number of leaf occurrences,
+including separate copies of identical subtrees.
+
+An \emph{ordered program} reads a permutation of the $n$ bits.
+It starts in one state, takes one transition for each successive
+bit and returns a bit determined by the final state. Transition
+rules may differ from one position to the next.
+The \emph{width} is the largest number of states at any one cut,
+including the last. There is a layer for every bit. If a transition
+skips a layer, its destination must be remembered across that
+layer. For a fixed order the least width equals the largest
+number of distinct remaining functions after a prefix. Indeed
+different such functions require different states, and the
+functions themselves can be used as states.
+
+\begin{theorem}\label{th:main}
+For every fixed $w$, suppose $f\colon\bits^n\to\bits$ is increasing
+and has both
+\begin{enumerate}
+\item an exact decision tree with at most $s$ leaves, and
+\item an ordered program of width at most $w$ in some order.
+\end{enumerate}
+Given $n,s,0<\eps<1$ and membership access to $f$, a deterministic
+algorithm uses at most $(n+1)s$ queries and writes a decision tree
+$T$ satisfying
+\begin{equation}\label{eq:goal}
+              \Pr[T(X)\ne f(X)]\le\eps,
+              \qquad X\text{ uniform on }\bits^n .
+\end{equation}
+Its time is polynomial in $n,s,1/\eps$ for fixed $w$.
+Its depth is $O_w(\log(2s/\eps))$. The algorithm is given neither
+representation, the order, nor $w$.
+\end{theorem}
+
+An order found by the algorithm can be different from the one
+witnessing the width bound. The unknown comparison tree may
+read bits in any order, even changing the order along different
+paths. The output tree may have more than $s$ leaves.
+This is the weakly proper convention of Blanc, Lange, Qiao and
+Tan~\cite[Section~4]{blqt}. While the guarantee is polynomial
+at each fixed width, the dependence of the degree on the width
+in our proof is very large.
+
+All logarithms are binary. We charge separately for reading
+the encodings of the parameters. A rational tolerance may
+subsequently be rounded down to a power of two within a factor
+of two. A function on no bits needs one query and one leaf.
+
+\subsection{The two parts of the argument}
+
+The first part uses monotonicity. Call a yes word \emph{minimal}
+if changing any one of its ones to zero changes the answer.
+Dually a \emph{maximal} no word becomes positive on raising any
+one zero. Write $\low$ and $\high$ for the two sets, respectively.
+We identify a word with the set of its one positions.
+
+\begin{theorem}[Recovery]\label{th:recover}
+Let $f$ be increasing and write $h=|\low|+|\high|$.
+With at most $(n+1)h$ membership queries, one can deterministically
+list $\low$ and construct an exact ordered program for $f$.
+If $f$ admits a program of width $w$ in any order, the returned
+width is bounded in terms of $w$ alone and the running time is
+polynomial in $n,h$ for fixed $w$.
+\end{theorem}
+
+The algorithm does not need $h$. The parameter $s$ in the main
+theorem bounds $h$. Two distinct minimal yes words cannot reach
+the same leaf of an exact tree, since their intersection would
+also reach it. For maximal no words use the union. A no word
+and a yes word certainly cannot reach the same leaf. This
+argument also applies on restrictions.
+
+The second part starts from a known ordered program. Even a
+two-state program for parity needs a tree of $2^n$ leaves for
+exact computation. We need to compare with the best tree for
+the specific function at hand.
+
+\begin{theorem}[Conversion]\label{th:compile}
+From a width-$w$ ordered program for any Boolean function $F$
+that has an exact tree of size $s$, one can construct a tree
+satisfying \eqref{eq:goal} with $F$ in place of $f$, with depth
+$O_w(\log(2s/\eps))$ and in polynomial time in $n,s,1/\eps$
+for fixed $w$. The program is given explicitly. No monotonicity
+is required.
+\end{theorem}
+
+Together these theorems prove Theorem~\ref{th:main}.
+The recovery algorithm in Sections~\ref{sec:order}--\ref{sec:recover}
+visits the bits in a fixed, possibly poor order to list minimal
+yes words. At a given prefix it can use the words already found
+to ask whether any new one is possible. The hard part is asking
+this question quickly. We change the order for this subproblem
+using a matrix of mixed derivatives. Sections~\ref{sec:price}--\ref{sec:finish}
+explain how to evaluate the resulting exact program by a tree.
+We predict one answer before each test and bound the maximum
+number of wrong predictions.
+
+\subsection{Related work}
+
+Nakamura~\cite{nakamura} studied learning bounded-width ordered
+binary decision diagrams in an unknown order, including positive
+results at width two and a limitation for proper equivalence
+queries alone. Our access is by membership queries alone. We
+assume monotonicity for recovery and allow time depending on
+the number of extremal words. Domingo, Mishra and Pitt~\cite{dmp}
+obtain both monotone normal forms by membership queries under
+a bound on the number of occurrences of each variable in one
+form. We use a restriction on the number of states across a cut.
+Neither the extremal-word query count on its own nor the passage
+from a bound on mistakes to a bound on uniform error is the main
+issue here.
+
+Mixed derivatives have long been used in lower bounds for
+distributed computation~\cite{abelson}. Here their ranks give
+a submodular function to which the layout method of
+Nagamochi~\cite{naga} applies. The two directions of the rank
+comparison in Section~\ref{sec:order} are important. Minimizing the
+surrogate rank need not minimize the actual number of states.
+For related work on the complexity of finding an order for an
+algebraic branching program see Bhargava, Dutta, Ghosh and
+Tengse~\cite{bdgt}. Their hardness for exact order optimization
+with a varying width bound is consistent with the fixed-width
+range and the loss in width allowed here. Ramya and
+Shastri~\cite{rs} also give hardness of approximation within
+any constant factor for circuit input.
+
+The mistake count is related to the classical rank of a decision
+tree~\cite{dm}. The use of two-leaf subtrees to account for
+interleaved computation is related to the comparison for
+disjoint substitutions in~\cite{disjoint}. Here the subproblems
+can have more than two possible states. We use a factorization
+forest~\cite{simon,kuf} to partition a long program into
+intervals and show how to test just the distinctions among
+their products that can be charged to the comparison tree.
+
+\section{Choosing an order from a sparse list}\label{sec:order}
+
+For now suppose a binary family $\wordset\subseteq\bits^n$ is
+given by the list of all its members. We want an order that lets
+a reader recognize membership in $\wordset$ with few states.
+Use indeterminates $z_1,\ldots,z_n$ and form the multilinear
+polynomial
+\[
+                    P=\sum_{a\in\wordset}\prod_{i\in a}z_i.
+\]
+For a cut $X\mid Y$ of the variable set $[n]$, write $C_X$ for
+the coefficient matrix. Its rows are indexed by subsets of $X$,
+its columns by subsets of $Y$, and the entry at $(a,b)$ is
+$\ind\{a\cup b\in\wordset\}$. Reading the bits in $X$ tells us a
+row. The remaining task is to answer according to that row.
+It is the number of distinct rows, including a zero row if it
+occurs, that matters.
+
+\subsection{The two matrices}
+
+Let $H$ be the full Hessian of $P$. Define
+\[
+ \lambda(X)=\rk H[X,Y],\qquad
+ H[X,Y]_{ij}=\frac{\partial^2 P}{\partial z_i\partial z_j}
+                \quad (i\in X,\ j\in Y).
+\]
+The rank here is over the rational function field in all the
+variables. In particular a minor is nonzero if its determinant
+is a nonzero polynomial. Evaluating at a single numerical point
+could miss such a minor.
+
+\begin{proposition}\label{pr:two}
+For any multilinear polynomial over a field, let $d$ be the rank
+of the coefficient matrix at a cut and $r$ the mixed derivative
+rank at the same cut. Then
+\begin{equation}\label{eq:ranks}
+                   r\le d\le 1+2^{\,2^r-1}.
+\end{equation}
+If all coefficients are zero or one, the number of distinct rows
+is at most $2^d$ and at least $d$.
+\end{proposition}
+
+We give a proof using leading monomials. It also works over fields
+of positive characteristic. The subsequent algorithm uses integer
+coefficients.
+
+\begin{lemma}\label{le:jac}
+Let $F$ be a vector of multilinear polynomials without
+constant terms in $z_1,\ldots,z_N$. Suppose its Jacobian has rank $h$ over the rational function field. The dimension
+of the linear span of the coordinate polynomials over the
+coefficient field is at most $2^h-1$.
+\end{lemma}
+
+\begin{proof}
+Use row operations on the coordinates to choose a basis
+$f_1,\ldots,f_b$ of the span with distinct leading monomials
+in lexicographic order. Let $D$ be the matrix whose rows are
+their exponents. These rows are distinct nonzero binary vectors.
+If $D$ has rank $t$, projecting to $t$ pivot columns is injective
+on its row space. Thus $b\le 2^t-1$.
+
+Choose a nonsingular $t$-row, $t$-column minor of $D$.
+In the corresponding minor of
+\[
+                        \left(z_j\frac{\partial f_i}{\partial z_j}\right)_{ij}
+\]
+take the coefficient of the product of the leading monomials of
+the selected rows. Each entry retains the monomials containing
+$z_j$ and discards the others. Using a smaller monomial in any one
+row makes the product strictly smaller. Thus the coefficient in
+question is the selected determinant of $D$ times the product
+of the corresponding leading coefficients. It is nonzero.
+Multiplying Jacobian columns by nonzero indeterminates preserves
+rank, and taking linear combinations of rows cannot increase it.
+Hence $t\le h$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{pr:two}]
+Let $u$ and $v$ list the squarefree monomials in $X$ and $Y$
+as column vectors. Then $P=u^{\mathsf T} C_X v$.
+Differentiating on opposite sides of the cut factors the matrix
+of mixed derivatives through $C_X$, so $r\le d$.
+
+Discard terms using only one side of the cut, including the
+constant term. This does not change the mixed derivatives.
+The discarded terms occupy a single row and a single column,
+and restoring them raises rank by at most two.
+Write the remaining polynomial as
+\[
+                 Q=\sum_{\varnothing\ne B\subseteq Y}q_B(X)z^B,
+                 \qquad z^B=\prod_{i\in B}z_i.
+\]
+Every $q_B$ has zero constant term. Regard the vector
+$(\partial_i Q)_{i\in X}$ as polynomials in $Y$ over the field
+of rational functions in $X$. Its Jacobian in $Y$ has rank $r$.
+Lemma~\ref{le:jac} bounds the row rank of the coefficient table
+$(\partial_i q_B)_{i,B}$ by $2^r-1$. Its transpose is the
+Jacobian of the vector $(q_B)_B$ in $X$. Apply the lemma again,
+this time over the original field. The coefficient rank for $Q$
+is at most $2^{2^r-1}-1$. This proves \eqref{eq:ranks}.
+For a binary array one can again project to pivot columns.
+The lower bound on the number of rows follows from the dimension
+of their span.
+\end{proof}
+
+\subsection{A rank for which the order can be found}
+
+The function $\lambda$ is symmetric by transposition and is
+\emph{submodular}, meaning that
+\begin{equation}\label{eq:submod}
+  \lambda(A\cap B)+\lambda(A\cup B)\le\lambda(A)+\lambda(B).
+\end{equation}
+Indeed take the columns indexed by $A$ in each half of the
+matrix $[I\ H]$, where $I$ is the identity matrix. Their span
+has dimension $|A|+\lambda(A)$, as is seen by eliminating
+the coordinates in $A$ using the identity columns. The
+dimension formula for two subspaces proves \eqref{eq:submod},
+since the span for $A\cap B$ lies in their intersection.
+
+For an order $\pi$ of $[n]$ let $k(\pi)$ be the largest value of
+$\lambda$ on any prefix set. Put $k_*=\min_\pi k(\pi)$.
+
+\begin{proposition}\label{pr:layout}
+Given a binary family with $m$ words, an order attaining $k_*$
+can be found deterministically in time
+$(2+n+m)^{O(k_*+1)}$. This order gives an exact program for the
+family of width at most
+\[
+                       W(k_*)=2^{\,1+2^{2^{k_*}-1}} .
+\]
+If some order has width $v$ then $k_*\le v$.
+\end{proposition}
+
+\begin{proof}
+First fix an integer allowance $k$. A determinant of order at
+most $k+1$ can be tested by symbolic expansion. Each entry contains
+at most $m$ monomials. Before collecting like terms, a determinant
+of order $a$ has at most $a!m^a$ signed products. Store exponent
+vectors, add the integer multiplicities and check whether any is
+nonzero. This takes $(2+n+m)^{O(k+1)}$ bit operations for
+$k\le n$, including the sizes of exponents and coefficients.
+All ranks need only be known up to the allowance. A fixed cut can
+be tested by trying minors, or by successively extending a
+nonsingular minor by one row and column.
+
+\smallskip
+\noindent\textit{A minimum cut inside an interval.}
+For $S\subseteq U\subseteq[n]$ we find a minimizer of
+$\lambda(X)$ subject to $S\subseteq X\subseteq U$, or establish
+that the minimum exceeds $k$. Try ranks $a=0,\ldots,k$ in order.
+Enumerate disjoint sets $B\subseteq U$ and $D\subseteq[n]\setminus S$
+of size $a$ such that $H[B,D]$ is nonsingular. For $a=0$ the
+empty minor qualifies. Require $B\subseteq X$ and $D\cap X=\varnothing$.
+For any two distinct positions $i,j$ outside $B\cup D$, impose
+the implication
+\begin{equation}\label{eq:closure}
+ i\in X\ \Longrightarrow\ j\in X
+ \quad\text{if}\quad
+       \det H[B\cup\{i\},D\cup\{j\}]\ne0 .
+\end{equation}
+Start with $S\cup B$ and close it under these implications.
+Discard it if it meets $D$ or leaves $U$. Otherwise it has
+rank $a$. Indeed eliminating the nonsingular block leaves
+only zero entries, since every nonzero one would extend the
+minor. Conversely any feasible cut of rank $a$ supplies such
+a minor and contains the resulting closure. The first success
+therefore achieves the minimum. This explicit cut routine
+takes $(2+n+m)^{O(k+1)}$ time.
+
+\smallskip
+\noindent\textit{Joining cuts to make an order.}
+We detail the width-only specialization of Nagamochi's
+layout method~\cite[Theorem~1]{naga}. Seek a chain of sets
+from $S$ to $U$, adding one position per step, with all values
+at most $k$. Reject if either endpoint exceeds $k$. Gaps of
+zero or one position are now settled. Otherwise find the
+minimum $b$ on this interval. If a minimizing $A$ lies strictly
+between the endpoints, recurse on the two intervals separated
+by $A$. We can find such a minimizer if it exists by forcing
+one gap position in and another out and trying all ordered
+pairs of distinct positions.
+
+Why can we commit to $A$? For any set $X$ on a feasible chain,
+both $X\cap A$ and $X\cup A$ lie in the interval. Both have
+value at least $b$. By \eqref{eq:submod} each has value at
+most $\lambda(X)$. Intersecting the chain with $A$ and taking
+its union with $A$ therefore give the two required chains
+after repetitions are removed. Conversely concatenate the two
+chains at $A$.
+
+If there is no interior minimizer, try each pair of distinct
+positions as the first and last additions. In each smaller
+interval the minimum has strictly increased. If $b=k$, reject
+immediately. Thus a recursion path has at most $k+1$ levels
+at which pairs of additions are tried. Between such levels
+splits at minimizers simply divide the length of the gap, and
+their number is at most linear in that length. At each level
+trying all pairs multiplies the sum of gap lengths by at most
+$n^2$. These observations give $(2+n)^{O(k+1)}$ calls to the
+cut routine. Start with the whole interval and try
+$k=0,1,\ldots$ until success. This proves the running time.
+
+Finally, build the program from the list of words by identifying
+equal sets of remaining suffixes after each prefix. The empty
+set of suffixes is included when a prefix has no continuation.
+At a cut there are at most $m+1$ states, and the state lists
+and transitions can be built in polynomial time by sorting.
+Proposition~\ref{pr:two} gives the stated width and the comparison
+with any other order.
+\end{proof}
+
+\subsection{A consequence for sparse polynomials}
+
+There is an algebraic consequence in which the exponents may
+be arbitrary. A read-once oblivious algebraic branching program
+in a given order is a product of matrices, one per variable,
+whose entries are univariate polynomials in that variable.
+The outside dimensions are one and the maximum intermediate
+dimension is the width. We use the coefficient-rank
+characterization of Nisan~\cite{nisan}, as formulated for
+this model in~\cite[Theorem~3.6]{bdgt}.
+
+\begin{corollary}\label{co:algebraic}
+Let a nonzero polynomial over a field be given by a list of
+its nonzero terms, with exponents in binary. Write $L$ for
+two plus the number of variables, the number of terms and
+the total length of the exponent data, added together.
+If the polynomial has such a program of width $w$ in some
+order, an order and a program of width at most $1+2^{2^w-1}$
+can be found in $L^{O(w+1)}$ field and elementary index operations.
+We allow field zero tests.
+\end{corollary}
+
+\begin{proof}
+In a good order the coefficient array at any prefix has
+rank at most $w$, by cutting the matrix product at the prefix.
+Here indices are exponent vectors. For each original variable
+introduce a separate group of formal variables, one per
+binary place used in its exponents. Encode an exponent by the
+squarefree product of the variables in its one positions.
+We may include an unused place for a missing variable. This
+gives a sparse multilinear polynomial over the same field.
+At cuts between whole groups the coefficient arrays agree up
+to a relabelling and extra zero rows and columns.
+
+Use the mixed derivative rank of the encoded polynomial,
+allowing only cuts between groups. On the ground set of groups
+this is again submodular since taking the union of the
+selected groups preserves intersection and union. In the
+cut routine use individual derivative rows and columns for
+the minor. Force their whole groups in and out respectively.
+Discard a conflict. Implications in \eqref{eq:closure} now
+apply to the groups containing the two positions. An implication
+within one group has no effect. The same elimination and
+closure proof applies. There are at most $L$ formal positions
+and at most $L$ terms. The coefficients in the determinant
+expansions now require field operations. In the good order
+the maximum rank is at most $w$, so the search ends by that
+allowance. By Proposition~\ref{pr:two} the coefficient ranks
+in the returned group order have the claimed bound.
+
+For completeness, a basis of rows at a cut gives a basis
+of polynomials in the remaining original variables. In each
+basis polynomial take the coefficients of the distinct powers
+of the next variable. All lie in the next row span. Expressing
+them in its basis gives a matrix of univariate polynomials
+taking the next basis vector of polynomials to the present
+one. Start with the given polynomial itself and end with
+the constant basis $1$. Each array with zero rows and columns
+omitted has dimensions at most the number of terms, and only
+exponents on the original list can occur. Thus ordinary linear
+algebra suffices.
+\end{proof}
+
+The rank estimate allows a loss in width even at the best
+derivative order. The corollary gives neither an exact optimizer
+for algebraic width nor a constant-factor approximation for
+growing $w$.
+
+\section{Finding the words before knowing the order}\label{sec:recover}
+
+We now have a membership oracle for $f$ and no list.
+This section proves Theorem~\ref{th:recover}. A reader may
+wonder why it helps to optimize the order of a list when that
+list is still missing. The important point is to finish whole
+parts of the list in a known order. At the next step we can
+isolate a part whose width is guaranteed to be small.
+
+\subsection{A width bound for the completed part}
+
+Fix the coordinate order $1,\ldots,n$ for the search. It can
+be unrelated to any good program order. Visit prefixes in a
+depth-first traversal, visiting the zero child first. At
+prefix $a\in\bits^j$, let
+\begin{equation}\label{eq:mask}
+ \low_a^-=\{z\in\low:z_{[j]}\le a,\ z_{[j]}\ne a\}.
+\end{equation}
+Every prefix on the right is strictly earlier in lexicographic
+order. When we reach $a$, all its words in \eqref{eq:mask}
+will be available. We ignore earlier prefixes incomparable
+with $a$.
+
+\begin{lemma}\label{le:filter}
+If $f$ has an ordered program of width $w$, then $\low$
+has a recognizing program of width at most $w2^w$ in the
+same order. Each family $\low_a^-$, still on all $n$ positions,
+has width at most $3w2^w$ in that order.
+\end{lemma}
+\begin{proof}
+Remember the actual state and the set of states attainable
+by lowering exactly one earlier one to zero. Advance each
+old state by the current bit. When this bit is one, also
+include in the set the state reached by taking zero from the
+old actual state. At the end, accept if the actual state accepts
+and no changed one does. This recognizes precisely the minimal
+yes words by monotonicity.
+
+The prefix condition in \eqref{eq:mask} needs only three states
+even if the positions are arbitrarily interleaved. Record whether
+there is a forbidden one, a missing one with no forbidden one,
+or agreement so far. At the end, the second case qualifies.
+Take the product of the two programs.
+\end{proof}
+
+There is a sharper estimate directly in terms of the ranks.
+Suppose the polynomial for $\low$ has maximum mixed rank $k$
+in some order. Then every filtered family has maximum mixed
+rank at most $2k$ in this order. To see this, set the variables
+of the prefix zeros to zero, obtaining $G$. This keeps the
+allowed monomials and cannot increase a mixed rank. Derivative
+rows or columns on eliminated variables become zero, and the
+other entries are specializations. Let $B$ be the positions
+of the prefix ones. To remove words with identical prefix,
+subtract from $G$ the polynomial consisting of terms containing
+all of $B$. The latter polynomial is the value at $t=0$ of
+\[
+        t^{|B|} G\big((z_i/t)_{i\in B},(z_i)_{i\notin B}\big).
+\]
+Multilinearity gives only nonnegative powers of $t$. For
+indeterminate $t$ the substitution scales derivative rows and
+columns and multiplies the matrix by a scalar, preserving the
+rank bound. Every larger minor still vanishes after specializing
+$t=0$. Rank subadditivity proves the estimate.
+
+\subsection{When a new word can occur}
+
+On the remaining positions put
+\begin{equation}\label{eq:sub}
+     h_a(y)=\ind\{\text{some }z\in\low_a^-
+                        \text{ satisfies }z_{>j}\le y\}.
+\end{equation}
+This is an increasing function below $f(a,y)$. Notice that
+$h_a$ can be one even though the word producing that answer
+was found under a different prefix.
+
+\begin{lemma}\label{le:find}
+There is a minimal yes word with prefix $a$ if and only if
+some maximal no word $y$ of $h_a$ has $f(a,y)=1$.
+Every maximal no of $h_a$ for which the oracle returns zero
+is a maximal no of the restricted target $f(a,\cdot)$.
+\end{lemma}
+
+\begin{proof}
+If $f(a,y)=1$, minimize the word $(a,y)$ while retaining yes.
+When $h_a(y)=0$ the minimal word cannot have a strictly smaller
+prefix, by \eqref{eq:sub}. Thus it starts with $a$.
+Conversely, let $(a,u)$ be minimal. No word in \eqref{eq:mask}
+can lie below it, so $h_a(u)=0$. Extend $u$ upwards to a
+maximal no of $h_a$. The target stays positive. Finally, at
+a maximal no of $h_a$, every strictly larger suffix makes
+$h_a$ and hence the target positive.
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \i/\x/\y in {1/0/0,2/-1.2/1.12,3/1.2/1.12,4/0/2.24}
+  \coordinate (r\i) at (\x,\y);
+\draw[branch] (r1)--(r2)--(r4)--(r3)--cycle;
+\node[answer] at (r1) {$00$};
+\node[answer,fill=TreeTeal,text=white] at (r2) {$10$};
+\node[answer,draw=TreeRust,line width=1.1pt] at (r3) {$01$};
+\node[answer,fill=TreeTeal,text=white] at (r4) {$11$};
+\node[side] at (0,-.55) {Suffix $y$ under prefix $a=10$};
+\draw[branch,->] (1.58,1.12)--(2.74,1.12);
+\node[side,anchor=west] at (2.9,1.93) {Earlier word $\quad 00\mid10$};
+\node[side,anchor=west] at (2.9,1.39) {Largest remaining no of $h_a$ is $01$.};
+\node[side,anchor=west] at (2.9,.85) {Query $\quad f(10\mid01)=1$.};
+\node[side,anchor=west] at (2.9,.31) {A new word lies at or below $10\mid01$.};
+\end{tikzpicture}
+\caption{Suppose the minimal yes words are $00\mid10$ and
+$10\mid01$. Only the first has been found. Filled suffixes
+are already explained by it. One query at the outlined suffix
+proves that the search must continue under $10$.}
+\label{fig:prefix}
+\end{figure}
+
+\subsection{Implementing the prefix test}
+
+Construct an ordered program for $\low_a^-$ by
+Proposition~\ref{pr:layout}. If the program has width $v$,
+a program of width at most $2^v$ for $h_a$ is obtained as follows.
+Track the set of all states of the first program that are still
+possible. On a position among the first $j$ use both transitions
+and take the union. On the other positions use only zero for a
+zero input, and both choices for a one. Accept if any resulting
+state accepts. Layers requiring no input can be absorbed into
+the following transition or the final output. This is existential
+projection followed by upward closure.
+
+Equivalently, store only the minimal possible remaining suffixes
+of words in the list, restricted to the positions yet to be read.
+An empty set of possible suffixes means rejection. A set containing
+the empty suffix at termination means acceptance. Erasing larger
+suffixes when a smaller one is present leaves the same upward
+closure. At any layer its minimal suffix set is determined by the
+set of possible program states. Thus this implementation has the
+same upper bound on width.
+
+Enumerate maximal no words of $h_a$ one at a time. The dual of
+the state construction in Lemma~\ref{le:filter} recognizes them
+by tracking single zero-to-one changes. In that program, mark
+the states from which an accepting state can still be reached,
+working backwards from the last layer. Starting from the beginning,
+follow all paths through marked states in depth-first order, counting
+distinct input strings separately. Every prefix visited extends to
+an output. The time to start, the delay between outputs and the
+time to finish are polynomial in the program size and the dimension
+of the input, including when the list is empty.
+
+For each word enumerated, determine the answer to $f(a,y)$.
+Stop enumerating immediately on the first yes. In that case visit
+both children, or record the word if $j=n$. On exhaustion with
+no yes, skip the whole subtree. For $j=n$ there is just one
+possible suffix, the empty word. The same test applies.
+
+By Lemma~\ref{le:find}, skipping is correct provided the filtered
+family is complete. This holds initially and is preserved in
+the depth-first traversal. Indeed, if a prefix were incorrectly
+skipped for the first time, every smaller prefix needed in
+\eqref{eq:mask} would already have been handled correctly.
+Thus the test uses the exact filtered family, a contradiction.
+
+\subsection{The query count}
+
+Keep a list of global maximal no words. If $(a,y)$ lies below a
+stored one, its answer is already known to be zero. Otherwise
+ask the oracle. For each such new negative answer, greedily try
+raising the prefix zeros while keeping the answer negative.
+Every suffix zero is already necessary by Lemma~\ref{le:find}.
+A necessary zero remains necessary as the other bits increase.
+After the scan we have a global maximal no, new by the initial
+list check. Store it. This operation costs at most $n+1$ queries
+including the initial negative answer. Positive answers inside
+that scan have already been paid for.
+
+Every prefix test ending in yes can be charged to the prefix
+of a minimal yes word. At most $(n+1)|\low|$ prefixes have
+this property and each needs at most one positive answer outside
+the scans. All other queries are covered by the negative searches.
+The total is at most
+\begin{equation}\label{eq:queries}
+                       (n+1)(|\low|+|\high|).
+\end{equation}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{th:recover}]
+A global maximal no can dominate only one rejected candidate
+at a fixed prefix. Otherwise the union of the two candidates
+would still be negative there, contradicting maximality on the
+face. Thus the time spent on previously known answers is also
+bounded. There are at most $|\high|$ rejected candidates at
+each prefix, since each can be extended to a global maximal no.
+Only a prefix of a minimal yes word generates children.
+There are at most $1+2n|\low|$ visited prefixes.
+
+Every order search is on at most $|\low|$ words. Its optimum
+mixed rank is bounded in terms of $w$ by Lemma~\ref{le:filter}
+and Proposition~\ref{pr:layout}. All the constructed widths are
+therefore bounded in terms of $w$, and the stated time bound
+follows. Build the final program by the same procedure on
+$\low$ with no positions projected out. Its upward closure is
+exactly $f$.
+\end{proof}
+
+The same proof works if a constant bound is given only on the
+best maximum mixed rank for $\low$. Indeed such a bound already
+implies bounded program width after taking upward closure. Even
+when the parameter is large, the traversal and query count
+remain valid. The time required for a single enumeration can
+then be large.
+
+\section{A lower bound for interleaved tests}\label{sec:price}
+
+For the rest of the proof the input is a known ordered program.
+We will use an exact evaluation procedure that predicts the
+answer to each bit query just before making it. Correct predictions
+can cost time. Only wrong predictions will be counted in the
+depth estimate. Our aim is few wrong predictions \emph{on every
+input}. The uniform distribution enters only at the very end.
+
+Call an internal node with two leaf children a \emph{cherry}.
+Let $\vol(F)$ be the least number of cherries in any exact
+decision tree for $F$, with zero for a constant. For example
+a long conjunction has a tree with just one cherry. Pruning
+cannot increase this count. Each newly created cherry replaces
+a subtree that already contained a cherry. Consequently
+$\vol$ is nonincreasing under restriction.
+
+\subsection{A price that distinguishes the two answers}
+
+Let $U,D$ be disjoint sets of words on a block of bits.
+Define $m(U,D)$ to be the minimum number of accepting leaves
+of any tree that accepts all of $U$ and rejects all of $D$.
+Other words impose no constraints.
+This price is zero when $U$ is empty, and one when $U$ is
+nonempty and $D$ is empty. For a Boolean test $H$ write
+$m(H)=m(H^{-1}(1),H^{-1}(0))$.
+
+For a nonempty positive set, $m(H)=1$ if and only if that
+set is a subcube. Indeed one accepting leaf must describe
+exactly the positive set. Conversely one can test the prescribed
+bits, stopping at the first failed requirement.
+For any total $H$,
+\begin{equation}\label{eq:one-side}
+              \vol(H)\le m(H).
+\end{equation}
+Take a tree minimizing the number of accepting leaves,
+remove repeated queries and replace every constant subtree
+by a leaf. Every remaining cherry contains an accepting leaf.
+
+If $D$ is the union of $D_1,\ldots,D_k$, then
+\begin{equation}\label{eq:conjunction}
+               m(U,D)\le\prod_{j=1}^k m(U,D_j).
+\end{equation}
+Run the separate trees in sequence, continuing only when the
+last tree accepted. Repeated tests can be suppressed.
+
+\begin{lemma}[Product bound]\label{le:product}
+Use disjoint blocks indexed by $i$, with disjoint local
+sets $U_i,D_i$ in each block, and $U_i$ nonempty.
+After fixing the exterior bits, suppose $F$ has one common
+value on $\prod_i U_i$, and changing \emph{any one} block
+$i$ to any element of $D_i$ forces the opposite value.
+Put $m_i=m(U_i,D_i)$. For a nonempty list of blocks,
+\begin{equation}\label{eq:product}
+                  \frac{\prod_i m_i}{\max_i m_i}
+                       \le\max(1,\vol(F)).
+\end{equation}
+The bound holds regardless of the order in which a tree mixes
+tests from different blocks.
+\end{lemma}
+
+\begin{proof}
+Prune the exterior positions and take the common value to
+be yes, interchanging the two labels if necessary.
+Fix an upper bound $R\ge1$ for the local prices. We show
+by induction on a separating tree $T$ with $c(T)$ cherries
+that, whenever some local price exceeds one,
+\begin{equation}\label{eq:fixed-cap}
+                     \prod_i m_i\le R\,c(T).
+\end{equation}
+Allow empty $U_i$ in this induction. In that case the product
+is zero. Otherwise the large price ensures that some $D_i$
+is nonempty. The tree must be nonconstant.
+
+Suppose its first query is in block $i$. If all other prices
+are at most one, the product is at most $R$ and the tree has
+a cherry. Otherwise a different large price will remain in
+both branches. Restrict the two sets in block $i$ according
+to the answer, obtaining prices $m_{i,0}$ and $m_{i,1}$.
+Each is at most $m_i$, since there are fewer constraints.
+Also $m_i\le m_{i,0}+m_{i,1}$, by joining local trees at the
+query. Thus the two inductive bounds, both with the original
+$R$, can be added. The sum of the children's cherry counts
+is at most the parent's. This proves \eqref{eq:fixed-cap}.
+Choosing $R=\max_i m_i$ gives \eqref{eq:product}. If all
+prices were one the conclusion is immediate.
+\end{proof}
+
+The loss of one factor is useful. One block can have a very
+large accepting price and few cherries, for example a long
+disjunction. The lemma says that the other large prices still
+have to be paid together.
+
+\section{Splitting the program into intervals}\label{sec:forest}
+
+A width-$w$ program can be padded to the same set of $w$ states
+at every layer. A bit then specifies one of two maps from this
+set to itself. Let $M$ be the finite monoid of all such maps,
+with multiplication in reading order. Thus $uv$ applies $u$
+first and $v$ second. The desired answer is a Boolean predicate
+of the product of the chosen maps.
+
+For any nonempty interval of positions, its \emph{product set}
+is the set of all products realizable on that interval. Product
+sets concatenate by setwise multiplication, because the intervals
+use disjoint raw bits. The nonempty subsets of $M$ with this
+multiplication form a finite monoid.
+
+We use Simon's factorization forest theorem~\cite{simon}, in
+the form of Kufleitner~\cite[Section~2]{kuf}. Applied to the
+word of one-position product sets, it supplies a rooted tree of
+consecutive intervals of bounded height, depending only on $w$.
+Leaves are single positions. Each internal node has either
+\begin{itemize}
+\item two children, or
+\item at least three children with the very same product set
+$S$, where $S^2=S$.
+\end{itemize}
+This is an auxiliary tree of intervals. It asks no input questions.
+
+It can be found by a polynomial-time computation for fixed $w$.
+Tabulate the product sets of all intervals, then compute the
+least possible heights, shorter intervals first. A binary split
+costs one plus the greater of the child heights. For the other
+splits the common set must be the product set of the whole
+interval. If this set is idempotent, draw a forward edge between
+two boundaries whenever the shorter interval between them has
+that set. A path from start to end specifies a split. Minimize
+the largest child height on the path, tracking whether it has
+reached three edges. A path of two edges can also be accepted,
+as a binary split.
+
+\subsection{The induction}
+
+We shall prove the following assertion simultaneously for
+every predicate of every interval product.
+If the predicate gives the Boolean function $F$ of the raw bits
+of that interval, its value can be computed exactly with at most
+\begin{equation}\label{eq:aim}
+       C\,\clk(F)\quad\text{wrong predictions},\qquad
+       \clk(F)=1+\log(1+\vol(F)),
+\end{equation}
+where $C$ depends only on $M$ and the height. The time per
+evaluation is polynomial in $n$ for fixed $w$. Neither
+$\vol(F)$ nor a tree minimizing it is needed by the procedure.
+
+Constants are detected from the product set. At a singleton
+one query suffices. At a binary node with predicate $P$,
+compute on the left child every predicate $P(ub)$ obtained
+by fixing an attainable product $b$ on the right. Similarly
+compute $P(av)$ on the right for each attainable $a$ on the
+left. These are restrictions of $F$, so by induction their
+total cost in mistakes is $O_M(\clk(F))$. Here and below
+constants in $O_M$ also allow dependence on the height, itself
+bounded in terms of $M$.
+
+Choose a representative product on each side consistent with
+the answers. We may replace the actual products one at a time
+by their representatives without changing $P$. In particular
+we have computed the answer without always having to learn
+the full product of either child.
+
+\subsection{A long row of interchangeable product sets}
+
+Suppose now there are $m\ge3$ children with product set $S$,
+$S^2=S$. The set $S$ is a semigroup, and every nonempty run
+of children can realize every element of $S$.
+Write $P$ for the requested predicate on $S$.
+Evaluate the first child by all predicates $P(ub)$ for $b\in S$
+and the last by all predicates $P(av)$ for $a\in S$. As above
+these are restrictions and cost $O_M(\clk(F))$ mistakes altogether.
+Fix representatives matching those answers.
+
+To describe the interior children, identify two products
+$u,v\in S$ exactly when
+\begin{equation}\label{eq:quot}
+                       P(aub)=P(avb)\quad(a,b\in S).
+\end{equation}
+This is a congruence, since multiplying a product on the left
+or right only changes the contexts in \eqref{eq:quot}.
+Write $T$ for the quotient and $\pi\colon S\to T$ for the
+quotient map. We have $T^2=T$. Each interior child supplies
+one \emph{letter} of $T$. The required answer is a fixed
+Boolean function of the product of those letters, using
+the two exterior representatives. An exact letter can always
+be read at cost $O_M(\clk(F))$ mistakes by computing all
+the corresponding predicates $P(aub)$ on its child.
+Again every predicate so requested is a restriction of $F$.
+
+If many letters need to be read, a separate such charge for
+each would be too expensive. The next sections show how to
+read many cheaper tests and limit the number of exact letters.
+We use $T^1$ for $T$ with an identity available for empty
+contexts.
+
+\section{The tests worth computing}\label{sec:worth}
+
+For $v\in T$, use the test
+\begin{equation}\label{eq:test}
+                         H_v(u)=\ind\{vuv=v\}.
+\end{equation}
+The \emph{signature} of $u$ is the vector of these answers.
+We may omit identically false tests.
+The same tests apply to products of consecutive letters.
+The reason for the particular equation is that a success
+between two copies of $v$ can be deleted, leaving just $v$.
+
+\begin{figure}[hb]
+\centering
+\begin{tikzpicture}[x=.77cm,y=.72cm]
+\foreach \y/\col in {2/TreeTeal,0/TreeRust} {
+ \foreach \i/\a in {0/a,1/v,3/v,5/v,7/v,8/b} {
+  \node[side] at (\i,\y) {$\a$};
+ }
+ \foreach \i in {1,2,3} {
+   \node[answer,minimum width=17pt] at (2*\i,\y) {$u_{\i}$};
+ }
+ \draw[branch,->] (8.55,\y)--(9.74,\y);
+}
+\node[side] at (11.65,2) {$a\,v\,b$};
+\node[side] at (11.65,0) {$a\,(v u_2 v)\,b$};
+\draw[guess] (.63,2.44)--(.63,2.67)--(7.37,2.67)--(7.37,2.44);
+\node[side] at (4,3.15) {All three tests succeed};
+\draw[miss] (2.64,-.43)--(2.64,-.68)--(5.36,-.68)--(5.36,-.43);
+\node[side] at (4,-1.18) {The second test fails};
+\end{tikzpicture}
+\caption{The letters $v$ in the gaps are fixed in advance.
+When $v u_i v=v$, contract the three factors to one.
+Any one failure survives all the other contractions. For each
+fixed failed value $v u_i v\ne v$, the exterior contexts
+$a,b$ can distinguish the two results.}
+\label{fig:collapse}
+\end{figure}
+
+\begin{lemma}\label{le:price}
+Fix $v\in T$ and $l,r\in T^1$. Choose a list of nonempty
+intervals of interior children, with at least one child
+between successive intervals. On interval $i$ let $G_i$
+be the Boolean function of its raw bits given by
+$H_v(lu_i r)$, where $u_i$ is its product in $T$.
+If the test is nonconstant, then, with at most $|T|-1$
+indices omitted,
+\begin{equation}\label{eq:charge}
+                 \sum_{i\text{ retained}}\log m(G_i)
+                  \le (|T|-1)\log\max(1,\vol(F)).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Every interval can realize all of $T$. Let $U_i$ be its set
+of successes. For each attainable $z=vl u_i r v\ne v$ let
+$D_{i,z}$ be its set of raw words giving $z$.
+Fix this same $z$ for all intervals. By \eqref{eq:quot},
+there are exterior contexts $a,b$ in $S$ distinguishing
+$v$ and $z$. More precisely, for any lifts of those two
+elements to $S$, $P$ takes different values between $a,b$,
+and the same $a,b$ work for all lifts.
+
+Before the first interval use the product $a\,v l$,
+between intervals use $r v l$, and after the last use $r v\,b$.
+Here we lift factors of $T$ arbitrarily to $S$, omitting
+an adjoined identity. Each required product can be supplied
+by its nonempty exterior run. All successes contract to $v$,
+whereas a single change into $D_{i,z}$ gives $z$ between
+the contexts, as in Figure~\ref{fig:collapse}.
+The outer products $a,b$ are kept separate when interpreting
+the result. We have obtained a restriction of the original
+$F$ meeting the hypotheses of Lemma~\ref{le:product}.
+
+Omit a largest factor $m(U_i,D_{i,z})$ for this $z$.
+The logarithms of the rest sum to at most
+$\log\max(1,\vol(F))$. Omit the union of the exceptional
+indices chosen for the different $z$ and add the bounds.
+All logarithms are nonnegative. Inequality~\eqref{eq:conjunction}
+gives \eqref{eq:charge}.
+\end{proof}
+
+\subsection{How to use a price without knowing it}
+
+A test of one letter of the form $H_v(lu r)$ will be called
+a unary test. There are constantly many possible tests in terms
+of $M$. Use the family needed below. For each type of test,
+apply Lemma~\ref{le:price} separately to the even and the odd
+interior positions, so the spacing condition is satisfied.
+
+On every child we can detect constants and test whether the
+accepting set of a nonconstant predicate is a subcube. Tabulate
+the number of raw inputs realizing each product by multiplying
+interval tables and summing counts for equal products. Repeat
+with each bit fixed to either value. This tells which bits are
+fixed throughout the accepting set. If its size equals the
+size of the face defined by those pins, it is the whole face.
+The counts have $O(n+1)$ bits.
+
+For every nonconstant unary test $G_i$ whose accepting set
+is \emph{not} a subcube, compute and retain its answer now.
+We have two procedures.
+\begin{enumerate}
+\item Apply the induction to $G_i$ on that child. By
+\eqref{eq:one-side} its cost is $O_M(1+\log m(G_i))$ mistakes.
+\item Read the exact letter by the context predicates of
+Section~\ref{sec:forest} at cost $O_M(\clk(F))$ mistakes.
+\end{enumerate}
+Run the first until it finishes or makes its first mistake.
+On each mistake, switch to the other procedure, resuming
+where it stopped. Finish as soon as either returns. For an
+individual input the number of mistakes is at most twice
+the smaller of the two full mistake counts plus one.
+Indeed unfinished procedures alternate mistakes. Keep
+separate records, counting even a mistake on a bit already
+known to the other procedure.
+
+For each nonexceptional term $m(G_i)\ge2$, so the additive
+constant is paid for by its logarithm. For the constantly many
+possible exceptions use the second bound. Summing
+\eqref{eq:charge} proves a total of $O_M(\clk(F))$ mistakes.
+The algorithm did not need to identify the exceptions.
+
+After this computation, a unary test is either known or it
+asks whether a specified list of bits has specified values.
+Predict those values and stop on the first failure. In particular
+a conjunction of arbitrarily many such tests, evaluated until
+the first failure, costs at most one further mistake.
+
+\subsection{When the signature determines a product}
+
+For products $p,q\in T^1$ on the two sides of a letter $u$,
+a return from the pair $(pu,q)$ to $(p,uq)$ can make the
+exact letter unnecessary. The next lemma states just what
+the return must do.
+
+\begin{lemma}\label{le:swap}
+Suppose $p,q\in T^1$, $u\in T$ and for some $t\in T^1$,
+\[
+                         put=p,\qquad tuq=q.
+\]
+Then $pzq=puq$ for every $z\in T$ of the same signature as $u$.
+\end{lemma}
+
+\begin{proof}
+Every element $a$ of a finite monoid has an idempotent positive
+power. Once two powers agree, the powers are periodic beyond
+that point, so a sufficiently large multiple of the period
+works. Take $h\ge1$ with $(ut)^h$ idempotent and put
+\[
+                    s_0=t(ut)^{h-1},\qquad v=s_0u s_0.
+\]
+Thus $u s_0$ is idempotent, $p u s_0=p$ and
+$s_0 u q=(tu)^h q=q$. Consequently $v\in T$,
+$vuv=v$, $puv=p$ and $vuq=q$.
+The signature assumption gives $vzv=v$. Hence
+\[
+                pzq=(puv)z(vuq)=pu(vzv)uq=puq .
+\]
+\end{proof}
+
+\section{Finishing a long interval}\label{sec:finish}
+
+Call the test $H_v$ \emph{rectangular} if the set of pairs
+$(u,u')\in T\times T$ with $H_v(uu')=1$ is a Cartesian product.
+The product set $TT$ equals $T$.
+There are two cases.
+
+\subsection{A nonrectangular test}
+
+Suppose some $H_v$ is nonrectangular. Group consecutive
+interior children into pairs, leaving a gap of one child
+between pairs. This gives at least $m/3-O(1)$ pairs.
+On each pair the accepting set of raw inputs cannot be a
+subcube. Indeed both child maps onto $T$ are surjective.
+The image of a raw subcube under the two separate maps is
+a Cartesian product, whereas the image of the accepting set
+is precisely the given nonrectangular relation.
+Thus the accepting price on every such pair is at least two.
+Lemma~\ref{le:price} gives $m=O_M(\clk(F))$.
+
+Now read all signatures of the interior children. The
+non-subcube tests were already charged, and all other tests
+together cost $O_M(m)$ more mistakes. We show why, after
+the signatures are known, only a bounded number of exact
+letters can still matter.
+
+\begin{lemma}\label{le:sensitive}
+At each of $d$ positions prescribe a nonempty set of possible
+letters of $T$ with a common signature at that position.
+Allow arbitrary independent choices within the sets.
+Any Boolean predicate of the product depends on at most a
+constant number of the positions in terms of $T$ alone.
+The relevant positions can be found in polynomial time for
+fixed $T$.
+\end{lemma}
+
+\begin{proof}
+Construct a directed graph on $T^1\times T^1$ with edges
+\[
+                       (p,uq)\longrightarrow(pu,q)
+                  \qquad(u\in T,\ p,q\in T^1).
+\]
+A word describes a walk by moving one letter at a time from
+suffix to prefix. If an edge stays inside a strongly connected
+component, a return path gives a product $t$ with $put=p$ and
+$tuq=q$. Use the identity for a return path of length zero.
+By Lemma~\ref{le:swap} replacing this letter by any other
+allowed one leaves the product unchanged. Thus at any word
+at most $K=|T^1|^2$ positions are sensitive, meaning that
+changing that position alone can change the answer.
+
+We pass from each individual word to the union of all sensitive
+positions. Put the independent uniform distribution on the
+allowed alphabets, each of size at most $B=\max(2,|T|)$.
+Let $E$ be a nonempty set of words. Suppose that at each
+word of $E$ at most $j$ coordinates admit a replacement of
+that coordinate alone that takes the word outside $E$.
+Then $E$ has mass at least $B^{-j}$. To prove this, slice on the last coordinate
+and induct on the length. If all slices are nonempty, use the
+same bound on each. If some slice is empty, every word in a
+nonempty slice can leave by the last coordinate. The bound
+therefore applies within that slice with $j-1$ in place of $j$,
+and a whole slice has mass at least $1/B$.
+
+For a relevant position $i$ fix two allowed letters giving
+different answers in some context. The set of exterior words
+distinguishing them is nonempty. From any word in this set,
+a position whose change can leave the set must be sensitive
+under at least one of the two completions. Apply the preceding
+bound with $j=2K$. Hence position $i$ is sensitive on mass
+at least $B^{-2K-1}$, including the choice of its own letter.
+The sum over $i$ of these masses is at most $K$. This gives
+at most $KB^{2K+1}$ relevant positions.
+
+For each position compute the sets of attainable prefix and
+suffix products using the allowed letters. Try every such
+pair of contexts with all choices at the position. This detects
+relevance exactly, since the two contexts can be realized
+independently.
+\end{proof}
+
+Apply the lemma to the predicate specified by the exterior
+representatives. Read the relevant letters exactly and fill
+in the others by arbitrary representatives of their signatures.
+Every exact read costs $O_M(\clk(F))$ mistakes. This finishes
+the induction in the nonrectangular case.
+
+\subsection{All tests rectangular}
+
+Now the row can be very long. We first show how to find, with
+a bounded number of mistakes, \emph{all} the prefix positions
+at which certain possibilities disappear.
+
+For any nonempty test $H=H_v$ write
+$H(uv')=L(u)B(v')$ for the two indicator functions of its
+rectangle. Choose $a,b$ with $H(ab)=1$. Then
+\[
+                L(u)=H(ub),\quad B(u)=H(au),\quad I(u)=H(aub).
+\]
+Associativity gives $L(uv')B(w)=L(u)B(v'w)$. Taking $w=b$
+and then taking $u=a$ shows
+\[
+                    L(uv')=L(u)I(v'),\qquad
+                    B(v'w)=I(v')B(w).
+\]
+In particular, for $d\ge2$,
+\begin{equation}\label{eq:scan}
+               H(u_1\cdots u_d)
+       =L(u_1)\left(\prod_{j=2}^{d-1} I(u_j)\right) B(u_d).
+\end{equation}
+All the unary tests $H,L,I,B$ have the form paid for in
+Section~\ref{sec:worth}. Each interval signature can now be
+read at a cost of $O_M(1)$ additional mistakes by conjunction
+scans, using $H$ itself on one letter.
+
+For $x\in T$ define its profile
+\[
+            K(x)=\{g\in T:g^2=g,\quad g=a x b
+                                   \text{ for some }a,b\in T^1\}.
+\]
+Extending an interval on either side can only shrink its profile.
+
+\begin{lemma}\label{le:profiles}
+The signature of $x$ determines $K(x)$.
+After charging the unary tests, the profiles of all nonempty
+prefixes of a given interval can be obtained with $O_M(1)$
+further mistakes. The same holds for all suffixes.
+\end{lemma}
+\begin{proof}
+We have
+\begin{equation}\label{eq:profiles}
+                 K(x)=\bigcup_{v:\,vxv=v}K(v).
+\end{equation}
+One inclusion follows from $v=vxv$. Conversely, if $g=a x b$
+is idempotent, put $v=b g a$. Then $v x v=v$ and
+$g=a x v x b$, as required.
+
+We also have $K(x)=\bigcup_{z\in T}K(xz)$.
+For the inclusion requiring proof, if $g=a x b$ is idempotent
+take $z=b g$, so $a x z=g$. Thus to find $K(x)$ it suffices
+to know for each $v$ whether some $z$ satisfies $H_v(xz)=1$.
+For a nonempty test this is the condition $L(x)=1$.
+For $x=u_1\cdots u_j$ the condition is $L(u_1)=1$ followed
+by $I(u_i)=1$ for $2\le i\le j$. Stop on its first failure.
+One scan settles every prefix for this $v$. The argument
+from the other end uses $K(x)=\bigcup_{z\in T}K(zx)$
+and the tests $B,I$.
+\end{proof}
+
+\subsection{Evaluating the product}
+
+Here is a recursion for the exact product in $T$ of an interval
+of interior letters. It uses only a bounded number of exact
+letter reads, profile scans and signature scans, with the
+bound depending on $T$ alone. A one-letter request is read
+directly. On a longer interval write $K$ for its full profile,
+obtained by one prefix scan. Set $h=|T|+1$.
+
+From the left, take the shortest nonempty prefix of the
+remaining interval with profile $K$. Compute this piece by
+reading its last letter exactly and recursively evaluating its
+proper prefix if nonempty. This proper prefix has profile
+strictly containing $K$. Repeat until $h$ pieces have been
+taken or no such piece remains. A nonempty remainder in the
+latter case has a strictly larger profile and can be evaluated
+recursively.
+
+After $h$ left pieces perform the analogous operation from the
+right on what remains, with the \emph{same} target $K$.
+Each right piece is evaluated by separating its first letter.
+Empty remaining intervals require no work. The only new
+case has $h$ pieces on each side with a nonempty middle. Write
+$p,q$ for the two known products and $u$ for the unknown
+middle product.
+
+\begin{lemma}\label{le:middle}
+In this last case, the signature of $u$ suffices to determine
+$p u q$.
+\end{lemma}
+
+\begin{proof}
+Write $x\preceq y$ if $x=a y b$ for some $a,b\in T^1$.
+This relation is transitive. Let $x=p u q$. Every nonempty
+product of consecutive whole pieces on the left has profile
+$K$. Its profile is between that of the full word and that
+of any one of its pieces. The same holds on the right.
+
+Among the $h$ nonempty running products of left pieces two
+are equal. Write $z$ for the earlier product and $y$ for the
+nonempty intervening segment. Then $zy=z$. An idempotent
+positive power $g$ of $y$ satisfies $zg=z$ and $g\in K(y)=K(x)$.
+Consequently
+\[
+                       x\preceq p\preceq z\preceq g\preceq x.
+\]
+Similarly $q\preceq x$, using products taken from the right.
+
+We include the finite semigroup calculation. If $X=Yt$
+and $Y=a X b$, then $Y=a^j Y(t b)^j$ for all positive $j$.
+Choose $j$ making $(tb)^j$ idempotent. It follows that
+$Y(tb)^j=Y$ and hence $Y=X b(tb)^{j-1}$. Dually, if $X=tY$
+and $Y\preceq X$ then $Y$ is a left multiple of $X$.
+Applied to $x$ this gives $p=x b'$ and $q=a' x$.
+
+We also have $x v x=x$ for some $v$. Indeed write $x=a g b$
+and put $y'=a g$. Since $x\preceq y'\preceq g\preceq x$,
+the preceding calculation gives $y'=x r$ and $g=l y'$.
+Thus
+\[
+                   x r l x=y' l y' b=y'g b=x.
+\]
+Take $v=r l$. Finally $t=q v p$ satisfies
+\[
+         p u t=x v p=x v x b'=p,\qquad
+         t u q=q v x=a'x v x=q.
+\]
+Apply Lemma~\ref{le:swap}. Any representative of the measured
+signature of $u$ gives the same product.
+\end{proof}
+
+There are at most $2h+1$ recursive calls at a stage. Each
+nonempty recursive subinterval has a strictly larger profile,
+or is a single letter read directly. The recursion therefore
+has bounded height and bounded branching in terms of $T$.
+This proves the promised bound on the number of operations.
+Each exact letter costs $O_M(\clk(F))$ mistakes, and the
+other scans together cost $O_M(1)$ after the initial charge.
+This completes the rectangular case and proves \eqref{eq:aim}.
+
+\subsection{Time and ordinary tree output}
+
+\begin{proof}[Proof of Theorem~\ref{th:compile}]
+All product tables and quotient calculations use finite sets
+of bounded size in terms of $w$. At a fixed height there are
+polynomially many local operations and invocations of lower
+intervals. The procedures alternating after a mistake can
+be suspended and resumed. A partial run costs no more than
+the corresponding full run on the same input. The interval
+height is bounded in terms of $w$, so evaluation takes
+polynomial time for fixed $w$. Record each raw answer on
+first reading it. Virtual procedures can still count a wrong
+prediction when reading a stored answer, but actual predictions
+are needed only for fresh bits.
+
+Since $\vol(F)\le s$, the maximum number of wrong predictions
+on a path is at most $r=O_w(\log(2s))$. Expand the evaluation
+procedure under both answers whenever it asks a fresh bit.
+The same known answers can be replayed from the beginning at
+a node. On a uniform input the next fresh bit is fair, even
+given the transcript. Pad completed paths by artificial fair
+bits up to a depth $D$. If $Z$ counts wrong predictions in
+these $D$ trials, then $\E[2^{-Z}]=(3/4)^D$. Hence
+\[
+          \Pr[\text{still unfinished after }D\text{ tests}]
+                \le \Pr[Z\le r]\le 2^r(3/4)^D.
+\]
+The unfinished probability is exactly the number of unfinished
+depth-$D$ nodes times $2^{-D}$. Thus we need no value of $r$.
+Try successive cutoffs until that probability is at most
+$\eps$, putting arbitrary constant answers at the unresolved
+nodes. By the displayed bound this occurs by
+$O_w(\log(2s/\eps))$ levels, or sooner if all bits have
+been used. The total number of nodes over all attempted
+expansions is at most a constant times $2^D$ for the final
+$D$. Every copy is included. This proves the theorem.
+\end{proof}
+
+\section{Examples and limitations}\label{sec:end}
+
+\subsection{The device of Figure~\ref{fig:switch}}
+
+The following counts are from the accompanying implementation
+with the coordinates supplied in the difficult order, all $a$
+bits, then all $b$ bits, then all switches. The learner was
+given the leaf bound \eqref{eq:leaves} and error $1/16$.
+It had no description of the switches. In the last two columns
+a separate enumeration checks the resulting trees.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\hline
+Switches & Bits & Queries & Initial width & Found width & Leaves & Errors\\
+\hline
+3 & 9 & 62 & 8 & 5 & 112 & $16/512$\\
+4 & 12 & 110 & 16 & 9 & 300 & $128/4096$\\
+\hline
+\end{tabular}
+\end{center}
+
+The initial width counts distinct remaining functions at
+the widest cut in the supplied order. In fact
+it is $2^m$ for this family. During the $b$ bits one only needs
+the set of indices at which both backups can still succeed,
+and afterwards one can record the allowed remaining single
+failures, or the result of a failure already seen. More precisely,
+after at least one switch the remaining functions are indexed
+by subsets of the remaining switches when none has failed, and
+there are at most two further possibilities, constant no or
+the conjunction of the remaining switches. That conjunction
+already occurs for the empty subset. The first-cut lower bound
+gives equality.
+
+The found width need not be the smallest possible. In particular,
+Figure~\ref{fig:switch} gives width four in the second row.
+The algorithm minimizes a different rank. The computed word
+lists and the exact ordered programs were correct on all inputs
+in both cases. The approximation occurs in the final expansion.
+
+The implementation can accept an order immediately if a direct
+construction certifies width at most four. For small ground sets
+it can also check the subset lattice for a chain at a given
+rank bound, memoizing failed subsets. This alternative is limited
+to $n\le14$ and $2^n\le(n+1)^{2k+1}$ for the current allowance $k$.
+Both shortcuts preserve the guarantees. A program may also stop
+early if all reachable states at the end have the same answer.
+
+\subsection{The width requirement is substantial}
+
+The example above shows that the reading order matters. The
+next observation shows that no choice of the order can always
+give bounded width, even for an approximation.
+
+\begin{proposition}\label{pr:scope}
+For all sufficiently large $m$ there is a balanced increasing
+function on $m+4\ceil{\log m}$ bits with a decision tree of
+at most $32m^4$ leaves, for which every ordered program of
+width at most $m$, in every order, has uniform error greater than
+$2^{-4\ceil{\log m}-3}$.
+\end{proposition}
+\begin{proof}
+Put $d=4\ceil{\log m}$. Read $d$ address bits. Below weight
+$d/2$ return zero, above it return one, and at each address of
+weight $d/2$ return one of the $m$ other bits, chosen separately for that address.
+Each such rule is increasing, since distinct addresses in the
+middle layer are incomparable. It is balanced by symmetry and
+fairness of each selected bit. The direct tree has at most
+$2^{d+1}\le32m^4$ leaves.
+
+There are $m^{\binom d{d/2}}$ rules. Any two differ on uniform
+mass at least $2^{-d-1}$, so a single program can be within
+$2^{-d-3}$ of at most one. With $n=m+d$, padding each layer
+to $m$ states and taking state one as the initial state gives
+at most $n!\,m^{2mn}2^m$ ordered programs including all orders.
+Since $\binom d{d/2}\ge 2^d/(d+1)$, the number of rules is
+larger for sufficiently large $m$.
+\end{proof}
+
+This is a limitation of a representation. The functions in the
+proof have a simple order of \emph{adaptive} tests if the address
+positions are known. They also admit a logarithmic number of
+hidden controls leaving one-bit sections, as in~\cite{controls}.
+The small-tree promise permits such choices to recur in different
+ways on different branches. Theorem~\ref{th:main} uses an extra
+bound on the number of states for a common reading order.
+
+\subsection{Checks and remaining question}
+
+The Lean~4 proofs include the boundary count for exact trees,
+the prefix characterization in Lemma~\ref{le:find}, the bound
+on rejected candidates, and the query count for a record of
+distinct successful prefixes and fresh maximal negatives.
+They also prove the product bound with interleaved probes, the
+return calculation of Lemma~\ref{le:swap}, the profile identity
+\eqref{eq:profiles}, and the middle product rule given the two
+repetitions and their idempotents in the full profile. They do not establish the complete
+learning algorithm, the layout and rank arguments, the entire
+factorization induction or its time bound.
+
+Separate checks run the learner on all $199$ increasing functions
+on zero through four bits. They test the rank calculations for
+all cuts of their minimal word families. Further checks cover the
+return rule on all $75$ associative multiplication tables of
+sizes one through three whose products fill the table's alphabet,
+and interleaved prices on small partial problems. The tests
+give finite comparisons. They are independent of the general
+proofs.
+
+The remaining question in~\cite[Section~4]{blqt} is how to
+obtain polynomial total time from monotonicity and a bound on
+ordinary tree size alone. In our method the difficulties are
+both the time to test a prefix of the unknown list and the
+cost of processing a large semigroup. The query count in
+\eqref{eq:queries} is already polynomial without the width
+assumption.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{disjoint}
+N.~Abdul-Hadi, \emph{Learning monotone decision trees by disjoint
+substitution and variable comparisons}, preprint, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/84c844b4d4a9349fe576383e7245f2746b80c17b/problems/23-decision-tree-learning/hierarchies/substitution.pdf}{Manuscript}.
+
+\bibitem{controls}
+N.~Abdul-Hadi, \emph{Learning monotone decision trees with hidden
+controls}, preprint, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/b7124060b3b7b33c879497bd221ad4e5ad1692ff/problems/23-decision-tree-learning/hidden-controls/controls.pdf}{Manuscript}.
+
+\bibitem{abelson}
+H.~Abelson, \emph{Lower bounds on information transfer in
+distributed computations}, J. ACM \textbf{27} (1980), 384--392.
+\doi{10.1145/322186.322200}.
+
+\bibitem{bdgt}
+V.~Bhargava, P.~Dutta, S.~Ghosh and A.~Tengse,
+\emph{The complexity of order-finding for ROABPs},
+preprint, 2024. \arx{2411.18981}.
+
+\bibitem{blqt}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan,
+\emph{Open problem: Properly learning decision trees in polynomial time?},
+Proc. Mach. Learn. Res. \textbf{178} (2022), 5619--5623.
+\href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{COLT}.
+
+\bibitem{dm}
+Y.~Dahiya and M.~Mahajan, \emph{On (simple) decision tree rank},
+FSTTCS 2021, LIPIcs \textbf{213} (2021), article~15.
+\doi{10.4230/LIPIcs.FSTTCS.2021.15}.
+
+\bibitem{dmp}
+C.~Domingo, N.~Mishra and L.~Pitt,
+\emph{Efficient read-restricted monotone CNF/DNF dualization by
+learning with membership queries}, Mach. Learn. \textbf{37}
+(1999), 89--110. \doi{10.1023/A:1007627028578}.
+
+\bibitem{kuf}
+M.~Kufleitner,
+\emph{A proof of the factorization forest theorem},
+preprint, 2007. \arx{0710.5130}.
+
+\bibitem{naga}
+H.~Nagamochi, \emph{Linear layouts in submodular systems},
+Technical Report 2012-004, Kyoto University, 2012.
+\href{https://www.amp.i.kyoto-u.ac.jp/tecrep/ps_file/2012/2012-004.pdf}{Report}.
+
+\bibitem{nakamura}
+A.~Nakamura, \emph{Query learning of bounded-width OBDDs},
+Theoret. Comput. Sci. \textbf{241} (2000), 83--114.
+\doi{10.1016/S0304-3975(99)00267-4}.
+
+\bibitem{nisan}
+N.~Nisan, \emph{Lower bounds for non-commutative computation},
+STOC 1991, 410--418. \doi{10.1145/103418.103462}.
+
+\bibitem{rs}
+C.~Ramya and P.~Shastri,
+\emph{On the hardness of order finding and equivalence testing for
+ROABPs}, FSTTCS 2025, LIPIcs \textbf{360} (2025), article~49.
+\doi{10.4230/LIPIcs.FSTTCS.2025.49}.
+
+\bibitem{simon}
+I.~Simon, \emph{Factorization forests of finite height},
+Theoret. Comput. Sci. \textbf{72} (1990), 65--94.
+\doi{10.1016/0304-3975(90)90047-L}.
+
+\end{thebibliography}
+\end{document}

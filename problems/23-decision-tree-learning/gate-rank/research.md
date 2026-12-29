@@ -2,6 +2,52 @@
 
 The [combined learner](code/adaptive.py) always returns an ordinary tree with at most polynomially many leaf occurrences and the required uniform error. The unproved step for the general question is **polynomial total search time without a structural promise**. A model with polynomial query count but exponential computation still misses that requirement. The [lower bound](greedy.pdf) applies to particular output tests. It leaves other strategies available.
 
+## Switching between the two kinds of matroid tests
+
+[One switch](orientations.pdf#page=2) now suffices on the row and column example even though a common class needs at least $m^2-m$ controls on an $m$ by $m$ board. The [second construction](orientations.pdf#page=23) also separates this hypothesis from a fixed reading order at constant uniform error. Neither comparison is a hardness result for learners allowed to choose their own tests.
+
+There are two distinct limitations. First, [Lemma 8.1](orientations.pdf#page=13) uses a bound $t$ on matching restrictions across sections. Without it, the minimal mixed functions in Theorem 3.1 can have arbitrarily many positions. The unique cheap control can occur late in the list, as the [cost test](code/evidence/orientation_costs.jsonl) shows. Second, even if changing between the two types of matroid test were free, the [last example](orientations.pdf#page=27) would force at least $m-3$ controls. A short address can choose a different four-bit test at each word. The difficulty is to find those addresses without being told which data will remain relevant.
+
+## A hidden rule at each level
+
+[Nested matroid gates](matroid.pdf) handle a disjoint formula in which each gate tests dependence or the Boolean dual of dependence. One child can be an entire formula. A tree for the target can interleave those children. The proof compares the cost of many different zero paths at once. At each relevant path the expensive children all contribute, so their costs do not have to be estimated from a single lucky branch. [Section 6](matroid.pdf#page=18) shows how to prevent a constant loss at every level when a few extra switches change the gate.
+
+The [three-bit example](matroid.pdf#page=23) shows a limit of the search. Read a short address, then apply one of three rules on the indicated triple of data bits. Include both $x\land(y\lor z)$ and $x\lor(y\land z)$ for every triple, and majority to prevent a decomposition. The construction uses a middle layer of the address cube, so it stays increasing. A control set that leaves one orientation at the whole gate must meet every triple. Its size is at least $m-2$ on $m$ data bits. A tree reading the address first is polynomial in $m$.
+
+A search for sections of bounded arity can already handle triples. The open part of this approach is the growing arity case below. Any solution would still have to account for small trees lacking a short address.
+
+## Looking beyond a good first score
+
+[Theorem 1.2](lookahead.pdf#page=4) permits joint use of Gini and entropy lookahead, high influence, frequent entries of both complete certificate lists and a range of spectral objectives. The horizon for each purity score can be chosen from a growing menu. More precisely, along each path its successive values must be interleavable from at most $r$ nondecreasing sequences. The spectral rule has no such schedule constraint. This proof leaves other choices, completely unrestricted schedules and scoring a different approximate function open.
+
+The construction shows what a fast learner might exploit. One set of bits chooses which of several data majorities matters. With the control bits known, evaluating every majority would be wasteful. The [exact selector argument](lookahead.pdf#page=20) finds the needed structure here. The hard step beyond these examples is to handle many data bits that can occur together in overlapping selections. If $k$ control bits are known and every assignment leaves at most $w$ other bits relevant, an elementary search compares extreme completions to find the remaining bits. There are at most $2^{k+w}$ leaves after expansion. If the controls are unknown, branching on an obstruction of size at most $2w+1$ can take $(2w+1)^k$ trials. That expression can be superpolynomial even for $k+w=O(\log s)$. A general solution would also need to cover targets without this extra promise.
+
+## When two possible tests suffice
+
+[Theorem 1.2](../hidden-address/address.pdf#page=2) resolves the growing-width search above if comparable settings giving nonconstant sections always give the same section. This covers the [last example of the switching paper](orientations.pdf#page=27). The learner deletes one bit from a minimal yes input and looks for ways to restore the answer. One repair can work for several losses. Maximizing that count gives [at most two candidates](../hidden-address/address.pdf#page=4), including a true control whenever the direct table test fails. This keeps the total time to $4^k 2^w \operatorname{poly}(n+1)$ without knowing any names.
+
+[The nested search](../hidden-address/address.pdf#page=7) can alternate these addresses with disjoint conjunctions and disjunctions. Its cost can be large even for a short address changing AND to OR on the same two bits, as the [middle-layer construction](../hidden-address/address.pdf#page=17) shows. The open case asks what replaces the two choices when a [single minimal repair](../hidden-address/address.pdf#page=20) needs both a control and a data bit.
+
+## What an unknown order can buy
+
+Suppose the target can read its bits once in an unknown order with bounded memory. [Theorem 1.2](../hidden-order/order.pdf#page=3) recovers an exact program in polynomial time by changing the order used to search for a new minimal yes input. A [mixed derivative bound](../hidden-order/order.pdf#page=5) controls the memory needed in the new order. [Theorem 1.3](../hidden-order/order.pdf#page=3) pays for separate copies when the program is expanded into a tree. The two parts have different obstacles at high width. The search may have to distinguish many ways to complete a prefix. The conversion has to evaluate products of many possible state changes.
+
+[An address example](../hidden-order/order.pdf#page=21) has polynomial-size trees but requires large width in every common order even for approximation at the stated variable error. [Hidden controls](../hidden-controls/) handle this example. The general problem allows an address to select new rules with their own orders and no common bound on the remaining memory.
+
+## How to search when a bit can affect several tests
+
+[Definition 4.1](../hidden-controls/controls.pdf#page=10) permits the hidden controls to change as bits are fixed. The remaining cost can never increase. When every individual influence is small relative to the rarer answer, the [influence estimate](../hidden-controls/controls.pdf#page=7) gives enough probability of trying an answer that lowers the cost. The [running time proof](../hidden-controls/controls.pdf#page=15) pays for the trials that fail. For fixed certificate width a logarithmic initial cost suffices, even at variable accuracy.
+
+A different approach [samples short certificates by thinning](../hidden-controls/controls.pdf#page=19). The potential in that proof tracks the probability that a word keeps its label when some of its bits are erased. Knowing only that an exact tree has $s$ leaves still permits certificate lengths of order $\log s$. The quadratic loss in length in this proof prevents a polynomial bound at that scale.
+
+A partition of low mean cost could give many short certificates. It need not identify a cheap order of tests. [Theorem 1.2 and Section 6](../average-cost/partitions.pdf#page=2) separate expected partition cost from tree evaluation under the uniform distribution. The remaining issue is how to exploit the stronger guarantee that the certificates come from an actual small tree.
+
+## Paying for rejected choices
+
+[Theorem 4.1](../partial-trees/pieces.pdf#page=9) gives an increasing family where one initial choice costs the rank search $2^{\Omega(r^2)}$ distinct calls at fixed error. Here $r$ is the minimum number of wrong branch predictions in the worst case. The choice can be the most influential bit. [Theorem 5.2](../partial-trees/pieces.pdf#page=13) pays for trying different group lengths, including the unsuccessful ones, and handles the same family in polynomial time. Pruning can also change the cost. The lower bound on one recursion therefore does not imply a lower bound on proper learning.
+
+The next question is how to find a short sequence of useful groups when influences tie or the conditional order changes. [Definition 1.3](../partial-trees/pieces.pdf#page=4) gives a different sufficient condition using a hidden formula, and the [verification record](../partial-trees/verification.md) specifies which parts have formal proofs.
+
 ## Why grouping helps and where it fails
 
 The [exact graph learner](integrity.pdf#page=9) only needs a decomposition of one sign of an incomplete list. This matters even on four disjoint ANDs joined by OR. The graph for AND has four components and the graph for OR joins different components. The learner tries both signs. It can check a product of maximal zeros without walking the entire product. Every covered tuple at the current settings of the removed bits is a different maximal zero of the true restricted function. There are at most $s$. An uncovered tuple gives a new global certificate.

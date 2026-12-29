@@ -1,0 +1,1623 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.18in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usepackage{url}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Compressing recursive chains in pallet loading},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\N}{\mathbb Z_{\ge0}}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\ind}[1]{[\,#1\,]}
+\definecolor{tileink}{HTML}{1C3340}
+\definecolor{tileh}{HTML}{F3E3B7}
+\definecolor{tilev}{HTML}{88BCCC}
+\definecolor{tealline}{HTML}{075F6B}
+\definecolor{ochreline}{HTML}{935118}
+% The arguments give the lower left corner, tile sides, columns and rows.
+\newcommand{\tilegrid}[6]{%
+  \begin{scope}[shift={(#1,#2)}]
+  \ifnum#3>#4\def\boxcolor{tileh}\else\def\boxcolor{tilev}\fi
+  \fill[\boxcolor] (0,0) rectangle ({#3*#5},{#4*#6});
+  \foreach \c in {0,...,#5}{
+    \draw[tileink,line width=.34pt] ({\c*#3},0)--({\c*#3},{#4*#6});}
+  \foreach \r in {0,...,#6}{
+    \draw[tileink,line width=.34pt] (0,{\r*#4})--({#3*#5},{\r*#4});}
+  \end{scope}}
+
+\setlength{\emergencystretch}{1.6em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title[Recursive chains in pallet loading]{Compressing recursive chains in pallet loading}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15, 90C10}
+\keywords{Pallet loading, binary input, packing, recursive layouts, succinct certificates}
+\date{}
+\begin{document}
+\begin{abstract}
+Can an exponentially long sequence of rectangular grids be
+replaced by a few repeated moves? For a class of pallet packings
+with two kinds of rectangular gaps, we prove that six move types
+suffice when the gaps are empty. We give a polynomial-time
+algorithm for the optimum in this class using fixed-dimensional
+integer quadratic programming. We also allow a new sequence in
+each gap, with either tile orientation at every level. Even for
+unbounded recursion depth the optimum has a certificate of
+\(O((1+pq)L^3)\) bits, where \(L\) is the binary input length and
+\(p,q\) count alternatives to one representation of each wall
+as a sum of tile lengths. If one wall has a unique representation,
+we can find the recursive optimum in polynomial time. Finally,
+we exhibit an infinite family on which even recursive five-block
+cuts and arbitrary fillings of the gaps miss one tile.
+\end{abstract}
+\maketitle
+
+\section{The cost of describing a packing}
+
+Take a \(43\times26\) pallet and tiles of size \(3\times7\).
+A strip along the right edge has room for no tile at all in
+the first layout of Figure~\ref{opening}. Moving the empty cells
+into the interior allows one more tile. In fact
+\[
+                43\cdot26=52\cdot21+26=53\cdot21+5 .
+\]
+Thus the second layout is optimal. Morabito and Morales
+\cite[example N1]{FiveMM} already reported both counts.
+What is it about the \emph{rule for constructing the layout}
+that prevents it from recovering those 21 cells?
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.162cm,y=.162cm]
+  \fill[tileink] (0,0) rectangle (43,26);
+  \tilegrid{0}{0}{3}{7}{14}{2}
+  \tilegrid{0}{14}{7}{3}{6}{4}
+  \draw[tileink,semithick] (0,0) rectangle (43,26);
+  \node[below=3pt,font=\small] at (21.5,0) {52 tiles, 26 empty cells};
+  \begin{scope}[xshift=7.69cm]
+  \fill[tileink] (0,0) rectangle (43,26);
+  \tilegrid{0}{0}{7}{3}{2}{4}
+  \tilegrid{0}{12}{3}{7}{5}{2}
+  \tilegrid{14}{0}{3}{7}{5}{1}
+  \tilegrid{14}{7}{7}{3}{2}{1}
+  \tilegrid{15}{10}{3}{7}{2}{1}
+  \tilegrid{15}{17}{7}{3}{1}{2}
+  \tilegrid{21}{10}{7}{3}{1}{2}
+  \tilegrid{29}{0}{7}{3}{2}{3}
+  \tilegrid{28}{9}{3}{7}{5}{1}
+  \tilegrid{22}{16}{3}{7}{7}{1}
+  \tilegrid{15}{23}{7}{3}{4}{1}
+  \draw[tileink,semithick] (0,0) rectangle (43,26);
+  \node[below=3pt,font=\small] at (21.5,0) {53 tiles, 5 empty cells};
+  \end{scope}
+\end{tikzpicture}
+\caption{Two packings to the same scale. The darkest regions
+are vacant. On the left one cut separates the tiled strips
+after trimming the edge. On the right three small gaps replace
+the unused column. Theorem~\ref{separate} explains why repeated
+five-block cuts cannot reach 53.}
+\label{opening}
+\end{figure}
+
+The same question matters on much larger boards. Problem~55
+of the Open Problems Project \cite{TOPP} gives five positive
+binary integers \(A,B,a_0,b_0,n\) and asks whether \(n\) copies
+of an \(a_0\times b_0\) rectangle fit in an \(A\times B\)
+rectangle. Each copy can be translated freely and turned by a
+quarter turn. Its sides must stay parallel to the walls and
+interiors must be disjoint. Listing one position per tile can
+take exponentially many bits. Even membership of the unrestricted
+problem in \(\mathsf{NP}\) remains open \cite{TOPP,Marenco}.
+
+Let \(g=\gcd(a_0,b_0)\). Divide all lengths by \(g\) and round the
+pallet dimensions down to \(W,H\). In any real placement one can
+then round both lower coordinates of every tile down. An inequality
+\(x+c\le x'\) with integer \(c\) is preserved by flooring both
+coordinates, and the same argument applies at the top and right walls.
+The reverse transformation multiplies all coordinates by \(g\).
+Thus we work on an integer board, with coprime sides \(a,b\) in
+either order. A zero wall gives an immediate negative answer. We
+use half-open rectangles and call the uncovered area the \emph{loss}.
+An uncovered unit cell is a vacancy.
+
+For \(Z\ge0\) put
+\[
+  \mathcal F(Z)=\{(i,j)\in\N^2:ia+jb=Z\},\qquad
+  \pi(Z)=\max(0,|\mathcal F(Z)|-1).
+\]
+Say \(Z\) is expressible if \(\mathcal F(Z)\ne\varnothing\).
+Changing the order of \(a,b\) preserves \(\pi\). Let \(L\) be the
+total binary length of the five input integers and put
+\(p=\pi(W)\), \(q=\pi(H)\).
+
+A \emph{chain} has central grids of \(b\times a\) tiles running
+from lower left to upper right. The gaps between successive
+central grids can arise in two ways. Their horizontal projections
+can overlap, or their vertical projections can overlap. The
+other two sides of the chain carry grids of \(a\times b\) tiles.
+Section~\ref{geom} gives the precise rule, including equality cases.
+We allow further chains in the gaps, choosing the order of the sides
+at every node. We ask whether the resulting layout has
+\emph{capacity} at least \(n\), meaning that it contains at least
+that many tiles. One can take its first \(n\) tiles
+for the original decision problem.
+
+\begin{theorem}\label{main}
+For the recursive chain class the following bounds hold.
+\begin{enumerate}
+\item For a single chain with empty gaps, six move types with
+binary counts suffice to attain the optimum, using \(O(L)\) bits.
+\item At any fixed recursion depth there are polynomial-bit
+certificates for all affirmative instances in the class.
+\item At unrestricted finite depth there are certificates of
+\(O((1+pq)L^3)\) bits for all affirmative instances in the class.
+\end{enumerate}
+The verifier is sound for the class and for real packings on the
+original pallet. Verification and access to an individual tile
+are polynomial in the total bit length, without expanding
+multiplicities or repeated subtrees.
+\end{theorem}
+
+Theorem~\ref{alg} strengthens the first assertion to a polynomial-time
+optimization algorithm. It also gives one for unbounded recursion
+when either wall has a unique expression. More generally, the
+size bound is polynomial whenever \(pq\) is polynomial in \(L\).
+Both normalized walls and the optimum may be exponential in \(L\).
+For example, for an integer \(m\ge2\) take consecutive sides \(a=m,\ b=m+1\), and walls
+\((m-1)a,(m-1)b\). Both wall expressions are unique and the optimum
+is \((m-1)^2\). More generally, a bounded product of the numbers of
+alternatives does not bound the number of tiles in a column or row.
+
+\begin{theorem}\label{separate}
+Let \(d,J\ge2\) be integers, put \(b=3d+1\), and let the tile sides be \(3,b\).
+For
+\[
+             W=3Jb+1,\qquad H=4b-2,
+\]
+the unrestricted optimum is \(JH+1\). The optimum is \(JH\) for
+the following enlarged rule. One may trim empty strips and cut
+the board from edge to edge or by a five-block cut as in
+\eqref{eq:five-cut}, recursively applying this same rule in all pieces. At any point one may instead use a chain and put
+\emph{arbitrary} packings in its proper gaps. Empty and perfectly gridded
+rectangles, reflections and transposition are allowed.
+\end{theorem}
+
+The permission to use arbitrary packings is confined to the gaps.
+For instance, a single cut with an unrestricted left child of
+width \(6b+1\) already suffices when \(J>2\).
+The theorem precludes an unrestricted completeness proof by this
+particular enlargement, even when both walls are exponentially large.
+It places no lower bound on general certificates.
+
+\subsection*{How the argument works}
+A step may move the next central grid to the right with a vertical
+overlap, or above with a horizontal overlap. The intervening gap
+has two signed dimensions. Section~\ref{arith} proves that a pair
+of resource inequalities decides whether a collection of such steps
+can coexist. The steps can be rearranged, carrying their fillings
+with them. This permits the six-type reduction in Section~\ref{short}.
+
+In a recursive layout a gap may be almost as large as its parent.
+We measure the complexity of a rectangle by how many ways each
+wall can be built from tile lengths. A split spends a limited
+supply of these choices. When it spends nothing, the sequence of
+splits reduces to a problem of ordering two lists of strips.
+Sections~\ref{small}--\ref{reader} prove and use this dichotomy.
+Section~\ref{opt} gives the optimization algorithms. The
+last geometric argument, in Section~\ref{sec:five}, can be read
+separately using the chain definition and the two resource inequalities.
+
+\section{Grids and signed gaps}\label{geom}
+
+\begin{definition}\label{rule}
+At a node of size \(W\times H\) choose an order \(a,b\).
+A chain of length \(\ell\ge0\) uses four nondecreasing lists
+\[
+ p_0,\ldots,p_\ell,\qquad q_0,\ldots,q_\ell,\qquad
+ z_0,\ldots,z_\ell,\qquad w_1,\ldots,w_{\ell+1}
+\]
+of integer coordinates in the board. They satisfy
+\[
+\begin{gathered}
+   p_0=z_0=0,\qquad q_\ell=W,\qquad w_{\ell+1}=H,\\
+   p_i\le q_i,\qquad z_i\le w_{i+1}\qquad(0\le i\le\ell),\\
+   a\mid p_i,\ W-q_i,\ w_{i+1}-z_i,\qquad
+   b\mid z_i,\ H-w_{i+1},\ q_i-p_i,\\
+   X_iY_i\ge0,\qquad
+   X_i=p_i-q_{i-1},\quad Y_i=w_i-z_i\qquad(1\le i\le\ell).
+\end{gathered}
+\]
+Here each divisibility applies to all three expressions following it.
+Place the following grids, omitting rectangles of zero area.
+\[
+\begin{array}{clc}
+\text{grid}&\text{rectangle}&\text{tile}\\ \hline
+ C_i\ (0\le i\le\ell)&[p_i,q_i)\times[z_i,w_{i+1})&b\times a\\
+ U_i\ (1\le i\le\ell)&[p_{i-1},p_i)\times[w_i,H)&a\times b\\
+ D_i\ (1\le i\le\ell)&[q_{i-1},q_i)\times[0,z_i)&a\times b
+\end{array}
+\]
+The gap \(E_i\) lies between \(q_{i-1},p_i\) horizontally and
+\(z_i,w_i\) vertically, using the smaller endpoint first on each axis.
+A \emph{recursive chain} is an empty box or such a chain with each
+gap empty or filled recursively. A nonempty child must be in a
+positive-area gap strictly smaller in area than the parent. The tree
+is finite. A full single grid is the case \(\ell=0\). A grid with
+unused margins needs its own chain construction.
+\end{definition}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.345cm,y=.345cm,font=\small]
+  \fill[tileink] (0,0) rectangle (17,14);
+  \foreach \x/\y/\r/\s/\t in {0/0/9/2/0,4/3/13/11/1,14/6/17/14/2}{
+    \filldraw[fill=tileh,draw=tileink] (\x,\y) rectangle (\r,\s);
+    \node at ({(\x+\r)/2},{(\y+\s)/2}) {\(C_{\t}\)};}
+  \foreach \x/\y/\r/\s/\t in {0/2/4/14/U_1,4/11/14/14/U_2,9/0/13/3/D_1,13/0/17/6/D_2}{
+    \filldraw[fill=tilev,draw=tileink] (\x,\y) rectangle (\r,\s);
+    \node at ({(\x+\r)/2},{(\y+\s)/2}) {\(\t\)};}
+  \node[below=2pt] at (8.5,0) {The seven grids};
+  \begin{scope}[xshift=7.35cm]
+    \fill[tileink] (0,0) rectangle (17,14);
+    \tilegrid{0}{0}{3}{2}{3}{1}
+    \tilegrid{4}{3}{3}{2}{3}{4}
+    \tilegrid{14}{6}{3}{2}{1}{4}
+    \tilegrid{0}{2}{2}{3}{2}{4}
+    \tilegrid{4}{11}{2}{3}{5}{1}
+    \tilegrid{9}{0}{2}{3}{2}{1}
+    \tilegrid{13}{0}{2}{3}{2}{2}
+    \draw[tileink,semithick] (0,0) rectangle (17,14);
+    \node[below=2pt] at (8.5,0) {The 38 tiles};
+  \end{scope}
+\end{tikzpicture}
+\caption{Two ways to separate successive central grids on
+a \(17\times14\) board. The projections of \(C_0,C_1\) overlap
+horizontally, leaving a dark \(5\times1\) gap. Those of
+\(C_1,C_2\) overlap vertically, leaving a \(1\times5\) gap.
+Example~\ref{example} gives the two moves.}
+\label{picture}
+\end{figure}
+
+\begin{lemma}\label{partition}
+The displayed grids and gaps partition the board.
+Transposing the board and exchanging the order of \(a,b\) preserves
+the class and the capacity.
+\end{lemma}
+\begin{proof}
+All grids have the required divisibilities. For \(j<i\), the central
+grids \(C_j,C_i\) are separated at step \(j+1\) by the \(x\) coordinates
+if \(X_{j+1}\ge0\), and by the \(y\) coordinates otherwise.
+The same-kind side grids have disjoint horizontal interiors.
+For \(U_j,D_i\) use \(p_j\le q_{i-1}\) if \(j<i\) and
+\(w_j\ge z_i\) if \(j>i\). For \(j=i\) use the sign condition.
+For \(C_j,U_i\) use horizontal separation if \(j\ge i\), vertical
+separation otherwise. For \(C_j,D_i\) use horizontal separation
+if \(j<i\), vertical separation otherwise.
+
+For a positive-area gap with both signs positive, the central
+grids are separated from it horizontally. Upper grids with
+index below \(i\) and lower grids with index above \(i\) are
+also separated horizontally. The other side grids are separated
+vertically. With both signs negative, central grids are separated
+vertically. The upper grids through \(i\) and lower grids from
+\(i\) on are separated horizontally, the rest vertically.
+Every earlier gap ends by \(q_{i-1}\) and by \(w_i\),
+so at least one axis separates it from \(E_i\).
+
+To check coverage, the sum of the areas of
+\(C_{i-1},U_i,D_i,E_i\) expands to
+\[
+       H(p_i-p_{i-1})+(q_i-p_i)z_i
+                       -(q_{i-1}-p_{i-1})z_{i-1}.
+\]
+Summing and adding \(C_\ell\) gives \(WH\).
+For transposition use \(p'_i=z_i,\ q'_i=w_{i+1},\
+z'_i=p_i,\ w'_{i+1}=q_i\). The signed dimensions become
+\((-Y_i,-X_i)\). Central grids and gaps transpose, and the side
+regions can be gridded by the displayed rule. Induct on the children.
+\end{proof}
+
+
+\section{An exact test for an unordered list of moves}\label{arith}
+
+Both wall lengths at a chain are expressible. For example, the
+three pieces \(p_i,q_i-p_i,W-q_i\) give a representation of \(W\).
+Coprimality gives unique integers
+\begin{equation}\label{split}
+ W=fb+Ra,\quad H=da+Tb,\qquad
+ 0\le f<a,\quad 0\le d<b,\qquad R,T\ge0.
+\end{equation}
+The choices for the coefficient of \(b\) in the first expression
+are \(f,f+a,\ldots,f+a\fl{R/b}\). Hence
+\(p=\fl{R/b},\ q=\fl{T/a}\).
+For some nonnegative \(v_i,u_{i+1}\) one has
+\[
+  q_i-p_i=(f+a v_i)b,\qquad w_{i+1}-z_i=(d+b u_{i+1})a.
+\]
+Define a \emph{move} by the two signed integers
+\[
+ \alpha_i=(p_i-p_{i-1})/a-bv_{i-1},\qquad
+ \beta_i=(z_i-z_{i-1})/b-au_i.
+\]
+Then its two signed dimensions are
+\[
+ X_i=a\alpha_i-fb,\qquad Y_i=da-b\beta_i.
+\]
+A move carries the following four nonnegative charges.
+\[
+ P_i=\max(0,\ce{-\alpha_i/b}),\quad
+ Q_i=\max(0,\ce{-\beta_i/a}),\qquad
+ A_i=\alpha_i+bP_i,\quad B_i=\beta_i+aQ_i.
+\]
+Here \(A_i,B_i\) denote adjusted increments and have no relation
+to the original pallet lengths. In subsequent formulas a sum over
+moves includes multiplicity. The maximum of an empty list of charges
+is zero.
+
+\begin{theorem}\label{budgets}
+A finite multiset of moves can be arranged in a chain with the
+given side order if and only if \eqref{split} holds, each
+\(X_iY_i\ge0\), and
+\begin{equation}\label{budget}
+  R-\sum_i A_i\in b(\max_i P_i+\N),\qquad
+  T-\sum_i B_i\in a(\max_i Q_i+\N).
+\end{equation}
+Sort by decreasing \(P_i\), breaking ties by increasing \(Q_i\).
+This order works whenever any order works. A specified filling of
+each gap may travel with its move.
+\end{theorem}
+\begin{proof}
+The increments of \(p_i,q_i\) are \(a(\alpha_i+bv_{i-1})\)
+and \(a(\alpha_i+bv_i)\). The increments of \(z_i,w_{i+1}\)
+are \(b(\beta_i+au_i)\) and \(b(\beta_i+au_{i+1})\).
+Thus both \(v_{i-1},v_i\) dominate \(P_i\) and both \(u_i,u_{i+1}\)
+dominate \(Q_i\). Also
+\[
+ R=\sum_{i=1}^{\ell}\alpha_i+b\sum_{i=0}^{\ell}v_i,\qquad
+ T=\sum_{i=1}^{\ell}\beta_i+a\sum_{i=1}^{\ell+1}u_i.
+\]
+For a maximizing index \(j\) charge \(P_i\) to \(v_{i-1}\) for
+\(i\le j\) and to \(v_i\) for \(i\ge j\). This counts the maximum
+twice and uses distinct positions. The identical argument for
+\(Q_i\) proves necessity, including the divisibility in \eqref{budget}.
+
+Negative \(\alpha_i,\beta_i\) together would give \(X_i<0<Y_i\).
+Consequently \(P_iQ_i=0\), so the proposed order makes \(P_i\)
+nonincreasing and \(Q_i\) nondecreasing. Set
+\[
+ v_i=P_i,\quad u_i=Q_i\quad(1\le i\le\ell),\qquad
+ v_0=(R-\textstyle\sum A_i)/b,\quad
+ u_{\ell+1}=(T-\textstyle\sum B_i)/a.
+\]
+The four increment conditions follow. Starting at \(p_0=z_0=0\),
+construct \(p_i,z_i\) by the indicated increments and set
+\(q_i=p_i+(f+a v_i)b,\ w_{i+1}=z_i+(d+b u_{i+1})a\).
+The total identities give \(q_\ell=W,\ w_{\ell+1}=H\). This proves
+all conditions in Definition~\ref{rule}. The unsigned gap dimensions
+\((|X_i|,|Y_i|)\) depend only on the move, which proves the last
+assertion. This also covers the empty multiset, when the endpoint
+charges give a single full central grid.
+\end{proof}
+
+\begin{example}\label{example}
+Take \(a=2,b=3,W=17,H=14\). The moves \((-1,1),(2,-1)\)
+have charges \((P,Q)=(1,0),(0,1)\). Both adjusted increments
+are \((A_i,B_i)=(2,1)\). The available resources \(R=7,T=4\)
+in \eqref{split} exactly meet both budgets. The signed gaps
+\((-5,-1),(1,5)\) cost ten cells together, leaving 38 tiles.
+See Figure~\ref{picture}.
+\end{example}
+
+
+
+\section{How many moves must be recorded?}\label{short}
+
+\begin{proposition}\label{six}
+In any one chain, its empty gaps can be replaced using at most
+six move types with no decrease in capacity. This leaves the moves
+with children unchanged. The replacement takes polynomial time
+on a list of runs.
+\end{proposition}
+
+\begin{proof}
+We need to preserve the two total demands in \eqref{budget},
+avoid increasing the two maximum charges and avoid increasing
+the loss. By Theorem~\ref{budgets} the order of the moves can
+then be reconstructed.
+
+\smallskip
+\noindent\emph{Two groups of moves.}
+Put the empty moves with \(X,Y\ge0\) in the positive group.
+The rest have \(X,Y\le0\). In the positive group write
+\(u=\alpha,v=\beta\). Define
+\begin{equation}\label{uv}
+  c=\ce{fb/a},\qquad k=\fl{da/b},\qquad
+  u\ge c,\quad v\le k,\qquad
+  \text{loss}=(au-fb)(da-bv).
+\end{equation}
+The negative group has the identical description on taking
+\(u=\beta,v=\alpha\) and exchanging \(a,b\) and \(f,d\) in
+\eqref{uv}. Thus the unbounded coordinate in one group is the
+bounded coordinate in the other.
+
+For the moment use the positive group's notation. If \(v<0\),
+replace it by the unique congruent value in \([-a,-1]\). This
+keeps \(v+aQ\) unchanged, can only decrease \(Q\) and weakly
+decreases loss. Thus we need only two intervals for \(v\).
+In the ordinary interval \([0,k]\) its adjusted demand is \(v\).
+In the other interval \([-a,-1]\) it is \(v+a\). Each interval
+has a constant charge. Apply this normalization in both groups.
+
+\smallskip
+\noindent\emph{Exchange between groups.}
+An excess unit of \(u\) is one above the lower bound \(c\).
+Whenever possible, give an excess unit from one group to the
+\(v\) coordinate in the other, increasing it within its own
+interval. Both refer to the same original coordinate. This transfer
+preserves total adjusted demands and charges. Both losses weakly
+decrease, since reducing \(u\) or increasing \(v\) in \eqref{uv}
+can only help. Do this in both directions. Each transfer amount is
+the smaller of the total excess in one group and the total room in
+the other group's intervals. The two amounts are independent.
+We need only the counts in the intervals and the sums of \(u,v\)
+in each group. In particular these transfers use binary arithmetic
+even for exponentially many moves. At the end,
+\begin{equation}\label{room}
+   \text{if either group has excess, the other has no room.}
+\end{equation}
+
+\smallskip
+\noindent\emph{Compression within one group.}
+Keep both interval counts and the totals in that group fixed.
+If there is excess, place all of it on a single move with
+largest \(v\). The coefficient of the excess is \(a(da-bv)\),
+and the contribution with every \(u=c\) depends only on
+the number of moves and \(\sum v\). It is therefore optimal to
+maximize this one \(v\). Start all \(v\)'s at their lower
+endpoints. Give the distinguished move, if present, as much of
+the available increase as possible, choosing it from the ordinary
+interval if that interval occurs. Allocate the remainder first to
+the other ordinary moves, then to the others in the negative
+interval. Inside each of the two remaining lists divide the
+assigned sum as evenly as possible by quotient and remainder.
+
+At most one of the two lists is partially increased, so together
+they need at most three types. Without room they need at most two.
+Excess adds at most one distinguished type. If both groups have
+excess, \eqref{room} gives at most \(3+3\) types. With just one
+group in excess the bound is \(4+2\), and with neither in excess
+it is \(3+3\). Equal types may be put consecutively on sorting.
+Zero contributions to both demands and to loss can be dropped.
+Every remaining copy spends at least one unit of \(R+T+WH\).
+Thus the multiplicities use \(O(L)\) bits, as do the coordinates
+by the budgets.
+\end{proof}
+
+\begin{example}\label{exchange}
+For \(a=3,b=5,f=1,d=2\) take moves \((4,0),(0,4)\).
+The two unsigned gap sizes are \(7\times6\) and \(5\times14\).
+Transfer one unit of \(\alpha\) from the first move to the second,
+and one of \(\beta\) in the other direction. The result
+\((3,1),(1,3)\) has gap sizes \(4\times1\) and \(2\times9\).
+Both pairs use \(R=T=4\). The loss falls from 112 to 22,
+so the \(17\times26\) board gains six tiles. See Figure~\ref{fig:exchange}.
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.215cm,y=.215cm,font=\small]
+ \fill[tileink] (0,0) rectangle (17,26);
+ \tilegrid{0}{0}{5}{3}{1}{2}
+ \tilegrid{0}{6}{3}{5}{4}{4}
+ \tilegrid{12}{0}{5}{3}{1}{2}
+ \tilegrid{12}{20}{5}{3}{1}{2}
+ \draw[tileink,semithick] (0,0) rectangle (17,26);
+ \node[white] at (8.5,3) {\(7\times6\)};
+ \node[white,rotate=90] at (14.5,13) {\(5\times14\)};
+ \node[below=2pt] at (8.5,0) {22 tiles};
+ \node at (29,17) {\((4,0)\to(3,1)\)};
+ \draw[->,tealline,line width=1pt] (20,13)--(38,13);
+ \node at (29,9) {\((0,4)\to(1,3)\)};
+ \begin{scope}[shift={(41,0)}]
+ \fill[tileink] (0,0) rectangle (17,26);
+ \tilegrid{0}{0}{5}{3}{1}{2}
+ \tilegrid{0}{6}{3}{5}{3}{4}
+ \tilegrid{5}{0}{3}{5}{3}{1}
+ \tilegrid{9}{5}{5}{3}{1}{2}
+ \tilegrid{9}{11}{3}{5}{1}{3}
+ \tilegrid{14}{0}{3}{5}{1}{4}
+ \tilegrid{12}{20}{5}{3}{1}{2}
+ \draw[tileink,semithick] (0,0) rectangle (17,26);
+ \node[below=2pt] at (8.5,0) {28 tiles};
+ \end{scope}
+\end{tikzpicture}
+\caption{The exchange in Example~\ref{exchange}. The moves share
+the same two budgets before and after the exchange. The dark area
+decreases by \(90\), exactly six tiles of area \(15\).}
+\label{fig:exchange}
+\end{figure}
+
+\begin{lemma}\label{sparse}
+At any node, \(O(L)\) distinct pairs consisting of a move and a
+choice of child suffice to preserve the capacity. Each multiplicity
+has \(O(L)\) bits. No new child layout need be supplied.
+\end{lemma}
+\begin{proof}
+A child of capacity \(c_i\) in a gap, with \(c_i=0\) for an empty
+gap, contributes the nonnegative integer triple
+\[
+                   (A_i,B_i,X_iY_i-ab c_i).
+\]
+Drop zero triples. Apply the elementary subset-sum argument for
+integer cones \cite{ES} to the distinct types with positive
+multiplicity. For \(s\) types the \(2^s\) subset sums lie in a box
+with at most \((1+R)(1+T)(1+WH)\) integer points. If two coincide,
+cancel common elements. Both remaining sets are nonempty. Add
+copies of the types of one set and remove the same number of
+copies of the types of the other, taking the largest possible
+common decrement. This deletes at least one type. Total demands
+and loss are unchanged, and neither maximum in \eqref{budget}
+can increase. Iterate and use Theorem~\ref{budgets}. The bound on
+multiplicities follows as in Proposition~\ref{six}.
+\end{proof}
+
+For fixed depth this gives a tree of distinct children per node
+with polynomially many entries, by applying the lemma from the
+bottom up. At arbitrary depth one also needs a bound on the number
+of different subproblems. We give it next.
+
+\section{When a wall has a unique expression}\label{small}
+
+The distinction between a full grid and a grid with slack matters
+here. For instance, the \(6\times6\) board admits two \(3\times5\)
+tiles, but its recursive chain capacity is zero.
+
+\begin{lemma}\label{pure}
+Let \(W=ma\) with \(1\le m<b\). Every tile in a recursive chain has
+width \(a\). If \(H\) is inexpressible the capacity is zero.
+Otherwise write \(H=da+Tb\) as in \eqref{split} and
+\(k=\fl{da/b}\). The maximum capacity is
+\begin{equation}\label{pures}
+ \begin{cases}
+    m(T+k), & T\ge k,\\
+    0,& T=0<k,\\
+    mT(1+\fl{d/\ce{Tb/a}}), &0<T<k .
+ \end{cases}
+\end{equation}
+A bounded number of move types with empty gaps attains it.
+\end{lemma}
+\begin{proof}
+The only expression of \(W\) uses \(a\) alone. In order \(a,b\)
+we have \(f=v_i=0\) for all \(i\). There are no central tiles,
+and every gap width is a multiple of \(a\). In order \(b,a\) the
+central widths are all \(W\), so no side tiles occur and all gaps
+have width \(W\). Inducting down the tree gives the width assertion.
+Interchanging axes gives the corresponding result for height.
+An inexpressible wall precludes any nonempty chain. The homogeneous
+bound is \(m\fl{H/b}=m(T+k)\), for example by counting crossings
+of the unit columns. If \(T\ge k\), use the moves \((m,k),(0,T-k)\)
+in order \(a,b\). They satisfy \eqref{budget} and the signs.
+Their loss is \(ma(da-bk)\), giving the bound.
+
+Suppose \(T<k<a\). In the first order all \(\alpha_i,\beta_i\)
+are nonnegative and sum respectively to \(m,T\), by \eqref{budget}.
+The gap heights \(da-b\beta_i\) are positive. If \(\beta_i>0\)
+this height is inexpressible, since its canonical coefficient
+of \(a\) is \(d\) and the remaining coefficient is negative.
+For \(\beta_i=0\) both walls of any positive gap are multiples of
+\(a\) below \(ab\), forcing width and height \(a\) simultaneously
+for any tile in it. This is impossible since \(a\ne b\).
+Thus all gaps are empty, and the count from the loss formula is
+\[
+                      mT+\sum_i\alpha_i\beta_i\le2mT .
+\]
+
+In order \(b,a\) the parameters of \eqref{split} are now
+\(m,0,T,d\), respectively. Each step has \(\alpha_i=0\),
+\(\beta_i\ge0\), \(\sum\beta_i=d\), with gap dimensions
+\(W,\ a\beta_i-Tb\). If \(T=0\) all positive gaps again have
+incompatible pure walls and all central heights are zero.
+For \(T>0\) we need \(\beta_i\ge\ce{Tb/a}\), and the gap height
+is inexpressible since \(0<T<a,\ \beta_i\le d<b\).
+Every central height is \(Tb\), giving \(mT\) tiles per central
+grid. The largest possible number of steps is
+\(\fl{d/\ce{Tb/a}}\ge1\). Dividing \(d\) as evenly as possible
+among this many steps needs at most two types and attains
+\eqref{pures}, at least the bound from the first order \(2mT\).
+\end{proof}
+
+\begin{corollary}\label{smallcor}
+If \(p=0\) or \(q=0\), \(O(L)\) move records suffice to attain
+the recursive optimum, including the records for all descendants.
+\end{corollary}
+\begin{proof}
+Consider \(p=0\) and a nonempty layout with expressible walls,
+and use the order chosen at its root. A pure width is covered
+by Lemma~\ref{pure} in the appropriate order. Otherwise \(0<f<a\),
+\(0<R<b\). Equation~\eqref{budget} forces \(0\le\alpha_i\le R\).
+A positive gap width of the form \(a\alpha_i-fb\) cannot be
+expressible, since the canonical expression would be
+\((a-f)b+(\alpha_i-b)a\). For \(fb-a\alpha_i>0\), expressibility
+requires \(\alpha_i=0\), giving the pure width \(fb\).
+After Lemma~\ref{sparse}, replace the nonempty children by their
+optimal pure layouts. For \(q=0\) transpose.
+\end{proof}
+
+
+\section{Bounding the recursive tree}\label{depth}
+
+Call a node \emph{large} when \(p,q\ge1\), computing both numbers
+for the current board. We count children of positive capacity.
+An empty gap needs no further record.
+
+\begin{lemma}\label{product}
+Let \(p_i^*,q_i^*\) denote the two numbers for a large child.
+With repeated children counted separately,
+\[
+                  \sum_i p_i^*q_i^*\le pq .
+\]
+Also \(p_i^*\le p,\ q_i^*\le q\). If a single large child has
+product \(pq\), its two wall lengths are multiples of the same
+tile side.
+\end{lemma}
+\begin{proof}
+In a positive-sign gap with a nonempty child, \(a\alpha_i-fb>0\)
+is expressible. Its representation with least coefficient of \(b\)
+gives \(p_i^*=\fl{\alpha_i/b}-\ind{f>0}\).
+For the height \(da-b\beta_i>0\) the coefficient \(d\) is already
+canonical, so \(\beta_i\le0\) and \(q_i^*=\fl{-\beta_i/a}\le Q_i\).
+In a negative-sign gap the corresponding statements are
+\[
+ \alpha_i\le0,\qquad p_i^*=\fl{-\alpha_i/b}\le P_i,\qquad
+ q_i^*=\fl{\beta_i/a}-\ind{d>0}.
+\]
+These computations are independent of the order chosen
+\emph{inside} the gap.
+
+Let \(S\) sum \(p_i^*\) over the positive large children and \(D\)
+sum \(q_i^*\) over the negative large children. The first budget
+gives \(p\ge S+\max_{-} p_i^*\), since each positive child uses
+\(A_i=\alpha_i\ge b p_i^*\). The second gives
+\(q\ge D+\max_{+}q_i^*\). Thus
+\[
+ \sum_i p_i^*q_i^*
+ \le S(q-D)+D(p-S)
+ =pq-(p-S)(q-D)-SD\le pq .
+\]
+Equality of one product with \(pq\) requires both coordinates
+unchanged. In the positive case
+\(\fl{\alpha_i/b}\le p\) forces \(f=0\), and
+\(\fl{-\beta_i/a}=q\ge Q_i\) forces \(-\beta_i=qa\).
+Both child lengths are multiples of \(a\). In the negative case
+\(d=0,\ -\alpha_i=pb\) and both lengths are multiples of \(b\).
+\end{proof}
+
+Call an edge between large nodes \emph{neutral} if the product
+is unchanged. The parent then has only one large child.
+A run of such edges may be very long.
+
+\begin{lemma}\label{plateau}
+After the first edge in a run of neutral edges, all further edges
+can be replaced by \(O(L)\) legal chain nodes and their pure
+side pieces, without reducing the capacity.
+\end{lemma}
+\begin{proof}
+First stop at any node with a wall divisible by \(ab\).
+An expressible opposite wall gives a perfect tiling inside the
+class. For \(ab\mid W\), use a single step with
+\(p_0=p_1=q_0=z_0=0,\ q_1=W,\ z_1=Tb,\ w_1=da,\ w_2=H\).
+This grids two strips. Use transposition for the other wall.
+
+After the first neutral edge the two walls are multiples of
+one side, say \(a\). Until a stop, neither is divisible by \(b\).
+Write them as
+\[
+                   W=(bp+i)a,\qquad H=(bq+j)a,\qquad
+                   0<i,j<b .
+\]
+In order \(a,b\) only a positive neutral gap is possible, since
+the negative case would require \(d=0\), hence \(b\mid H\).
+In the positive case \(T=qa\) and \(-\beta=qa\) give the gap the
+full height. Its width is \((bp+i')a\), \(0\le i'<i\).
+In the opposite order the gap has full width, reducing \(j\)
+instead. This preserves the common divisor even for an edge into
+a terminal wall with remainder zero.
+
+Consider a full-height gap. The two exterior strips together have
+width \((i-i')a<ab\). All central grid widths are multiples of
+\(ab\), so no nonempty central grid fits outside this gap.
+Other positive-area gaps have widths divisible by \(a\) and below
+\(ab\), forcing tile width \(a\) by Lemma~\ref{pure}. The remaining
+side grids have that same width per tile. Thus one may combine the
+two exterior strips and attain their homogeneous bound with no
+decrease. Indeed \(T=qa\ge a>\fl{ja/b}\) in Lemma~\ref{pure}.
+A cut at \(c=(i-i')a\) is itself a legal chain with
+\[
+ (p_0,p_1,p_2)=(q_0,q_1,q_2)=(0,c,W),\qquad
+ (z_0,z_1,z_2)=(0,0,0),\quad(w_1,w_2,w_3)=(H,H,H).
+\]
+Its two full-height gaps are proper children. The horizontal version
+follows by transposition. The constructions still work if the
+opposite remainder is zero.
+
+
+It remains to order these removals. Temporarily split them into
+vertical and horizontal units of thickness \(a\). The subsequence
+on each axis has fixed order, decreasing its own remainder by
+one at a time. A vertical unit earns \(qa+\fl{ja/b}\) tiles
+at current height \((bq+j)a\), and a horizontal unit earns
+\(pa+\fl{ia/b}\). Assign a vertical unit lowering \(i\) to
+\(i-1\) the cost \(\fl{ia/b}-\fl{(i-1)a/b}\) and assign horizontal
+costs symmetrically. Relative to giving every unit the reward at the
+initial opposite length, the loss for each pair of opposite units
+is the cost of the one removed first. This follows by telescoping
+along each axis.
+
+For either list draw the points \((t,h(t))\), \(0\le t\le N\),
+where \(N\) is its length and \(h(t)\) the sum of its first \(t\)
+costs. The lower convex hull, with collinear interior points removed,
+partitions the list into consecutive blocks. Their means are
+increasing and each prefix within a block costs at least its length
+times the block mean. For a fixed pair of opposite blocks, multiply
+each cost in one block by the number of units of the other still
+remaining at that time. These weights are nonnegative and
+nonincreasing along the block. Summing prefix inequalities against
+successive drops in the weights shows that replacing costs by their
+mean can only decrease the weighted sum. Apply this on both sides.
+Each pair of units is counted once, so the combined loss is at
+least the smaller mean times the product of the block lengths.
+Merging the two lists of whole blocks by increasing means attains
+all these bounds at once.
+
+Finally each hull has \(O(L)\) edges. If \(i\) is the initial
+remainder and \(r=ia\bmod b\), the cumulative cost is
+\(h(t)=\ce{(at-r)/b}\). Make the affine change \(y=bh(t)-at+r\).
+The graph now gives the least nonnegative \(y\equiv r-at\bmod b\)
+at each integer \(t\). The lower vertices are extreme also in the
+convex hull obtained by allowing all nonnegative \(y\) in the
+same congruence classes, since this just adds an upward ray.
+For a descending edge \(U,V\) from left to right, \(t_V>2t_U\).
+Otherwise \(2U-V\) satisfies the congruence and has nonnegative
+coordinates in the permitted range of abscissae, contradicting
+extremality of \(U\). Reading ascending edges from the right gives
+the same doubling of the distance from that end. There is at most
+one horizontal edge. This proves the logarithmic bound, with the
+first edge from either endpoint counted separately. Coalesce
+each block into a single strip using the preceding legal cut.
+\end{proof}
+
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.52cm,y=.84cm,font=\small]
+\foreach \s/\start/\name in {0/12/Vertical,7.45/11/Horizontal}{
+  \begin{scope}[xshift=\s cm]
+    \draw[thin,black!25] (0,1)--(11,1) (0,2)--(11,2)
+                             (0,3)--(11,3) (0,4)--(11,4);
+    \draw[tileink,thin] (0,4.35)--(0,0)--(11.4,0);
+    \node[above] at (5.5,4.45) {\name\ strips};
+    \foreach \t in {0,...,11}
+      \node[below,font=\footnotesize] at (\t,0) {\(\t\)};
+    \foreach \y in {1,2,3,4}
+      \node[left,font=\footnotesize] at (0,\y) {\(\y\)};
+    \ifnum\start=12
+       \draw[tealline,line width=1.3pt] (0,0)--(1,0)--(4,1)--(9,3)--(11,4);
+       \foreach \t/\y in {0/0,1/0,4/1,9/3,11/4}
+          \fill[tealline] (\t,\y) circle (2pt);
+       \foreach \t/\y in {2/1,3/1,5/2,6/2,7/3,8/3,10/4}
+          \draw[fill=white,tileink] (\t,\y) circle (1.55pt);
+    \else
+       \draw[ochreline,line width=1.25pt] (0,0)--(3,1)--(11,4);
+       \foreach \t/\y in {0/0,3/1,11/4}
+          \fill[ochreline] (\t,\y) circle (2pt);
+       \foreach \t/\y in {1/1,2/1,4/2,5/2,6/3,7/3,8/3,9/4,10/4}
+          \draw[fill=white,tileink] (\t,\y) circle (1.55pt);
+    \fi
+  \end{scope}}
+\end{tikzpicture}
+\caption{Eleven removals on each axis with \(a=5,\ b=13,\ i=12,\ j=11\).
+The horizontal axis counts removals. The vertical axis gives
+their total cost. The
+lower hulls have slopes \(0,1/3,2/5,1/2\) and \(1/3,3/8\).
+Taking the left block first at the tie gives four vertical
+removals, eleven horizontal ones, then seven vertical ones.}
+\label{fig:hull}
+\end{figure}
+
+\begin{proposition}\label{hullalgorithm}
+Given the initial and final dimensions of the strip removals in
+Lemma~\ref{plateau}, the optimal order and the corresponding chain
+records can be computed in polynomial bit time.
+\end{proposition}
+\begin{proof}
+Figure~\ref{fig:hull} illustrates the ordering rule. There is no
+need to visit all the intervening abscissae. Between two known
+vertices, subtract their chord from the cumulative costs, multiply
+by the positive horizontal length, and take the leftmost minimum.
+A zero minimum ends the search in this interval. A negative one
+selects a new lower vertex, since it is the left end of an exposed
+face. Recurse on both subintervals. Start with the two endpoints,
+handling a list of length zero separately. Lemma~\ref{plateau}
+bounds the number of searches by \(O(L)\).
+
+For clarity, a single search minimizes
+\[
+            p_0t+q_0\fl{(At+D)/B},\qquad 0\le t\le N
+\]
+over integers, with \(A\ge0,\ B>0\). Here \(p_0,q_0\) are signed
+coefficients. Divide \(A,D\) by \(B\), absorbing the quotients in
+the linear and constant terms, so \(0\le A,D<B\). If the floor
+is constant choose the better endpoint, with ties to the left.
+Otherwise \(A>0\) and the floor assumes every integer from zero
+to \(M=\fl{(AN+D)/B}\). If \(p_0<0\), keep the last point
+at each level. These are \(N\) and
+\(\fl{(Bj+B-1-D)/A}\) for \(0\le j<M\).
+For \(p_0\ge0\) keep the first point at each level, namely zero
+and \(\fl{(Bj+B+A-1-D)/A}\) for \(0\le j<M\), the latter
+at level \(j+1\). Substitution gives the same minimization with
+the two coefficients exchanged and denominator \(A\). Compare
+the result with the saved endpoint, breaking ties to the left.
+The denominators follow Euclid's algorithm. Each update uses a
+quotient of \(O(L)\) bits, so even the crude bound of \(O(L^2)\)
+bits for the evolving linear coefficients suffices. Finally
+merge the blocks by rational comparison and attach the strips
+as in Lemma~\ref{plateau}.
+\end{proof}
+
+\begin{proof}[Size bound in Theorem~\ref{main}]
+Use Lemma~\ref{sparse} at every node, recording one child per
+retained type. Consider the tree of large nodes, keeping even
+separate occurrences for the following upper bound, and stop at
+the perfect tilings in Lemma~\ref{plateau}. Sum over its nodes
+the product of the node minus the sum of the products of its
+large children. This telescopes to \(pq\) at the root. Each leaf
+and each strictly decreasing unary node costs at least one by
+Lemma~\ref{product}. Branching nodes number at most the number of
+leaves minus one. Hence the number of maximal runs of neutral edges
+is \(O(1+pq)\). Retain the first edge in each such run and apply
+Lemma~\ref{plateau} to the rest. Its replacement uses \(O(L)\)
+records per run, since each side piece is pure.
+
+Each retained original node has \(O(L)\) move types and hence
+at most that many different small children, each of which needs
+\(O(L)\) records by Corollary~\ref{smallcor}. The estimate also
+holds if the root itself is small. In total there are
+\(O((1+pq)L^2)\) records. An index into this list, a coordinate,
+a multiplicity and a signed move parameter each take \(O(L)\) bits,
+since \(p\le W,\ q\le H\). Length prefixes can be included with
+the same asymptotic bound. This proves all size assertions.
+\end{proof}
+
+\section{Verification and access by index}\label{reader}
+
+List nodes with children before parents. Record the two wall lengths,
+the side order and a list of runs. A run gives \((\alpha,\beta)\),
+a positive binary multiplicity and either an earlier node number or
+an empty marker. Empty roots are unnecessary because \(n>0\).
+An empty list of runs denotes a full central grid. To impose a
+depth bound, assign each node one plus the maximum of its child
+depths, with empty maximum zero, and test the root depth.
+
+Check positivity and bounds by the normalized input walls. At
+each node compute \eqref{split} by modular inversion, using residue
+zero at modulus one, and check the signs and \eqref{budget}.
+Verify the absolute gap dimensions for each referenced child,
+including strict decrease of area. The loss is
+\[
+               \sum_i (X_iY_i-ab c_i),
+\]
+where the sum uses the recorded multiplicities. Check nonnegativity
+of each term and subtract the sum from \(WH\), checking that the
+result is a nonnegative multiple of \(ab\). The quotient is the
+capacity. Require the normalized root dimensions and capacity at
+least \(n\). Theorem~\ref{budgets} and Lemma~\ref{partition} prove
+soundness by induction. Conversely the retained records in the
+size proof pass these checks. A limit of \(W+H+WH\) copies per
+run at the corresponding node still permits the short witnesses.
+
+\smallskip
+\noindent\emph{A two-level example.}
+Take a \(7\times16\) pallet and \(2\times5\) tiles. Read the
+following table from top to bottom, using each move once.
+\[
+\begin{array}{c|c|c|c|c}
+ \text{node} & \text{walls} & (a,b)&\text{moves}&\text{capacity}\\ \hline
+ 0&2\times16&(2,5)&(1,1),\ (0,1)&3\\
+ 1&7\times16&(5,2)&(1,0),\ (0,8)\to 0&11
+\end{array}
+\]
+The first row leaves two cells vacant. In the second row the last
+move has signed dimensions \((-2,-16)\). Its gap takes the entire
+first row as a child. The other gap has zero area. The total loss
+is \(2\cdot16-3\cdot10=2\), giving \((112-2)/10=11\) tiles.
+Without the arrow the same moves give only eight.
+\smallskip
+
+For index access take the order in Theorem~\ref{budgets} with
+each run consecutive. At a move write \(p',q',z'\) for the current
+\(p_{i-1},q_{i-1},z_{i-1}\), put \(\Delta x=a A_i,\ \Delta y=b B_i\),
+and set
+\[
+  p_i=q'+X_i,\quad q_i=q'+\Delta x,\quad
+  z_i=z'+\Delta y,\quad w_i=z_i+Y_i.
+\]
+Start at \(p_0=z_0=0,\ q_0=W-a\sum_i A_i\).
+Enumerate \(C_{i-1},U_i,D_i\), then the gap child, with
+\(C_\ell\) last. The first move in a run uses the explicit
+rectangles. Each subsequent copy contributes exactly
+\begin{equation}\label{prefix}
+       c_i+\frac{(f+a P_i)b(\Delta y+Y_i)
+                     +\Delta x(H-Y_i)}{ab}
+\end{equation}
+tiles. Indeed the central width has settled to \((f+aP_i)b\)
+and both side widths are \(\Delta x\). Their heights sum to
+\(H-Y_i\). Thus after the first move we can skip any number
+of copies by multiplication. A selected copy is found by
+division, skipping zero counts without division. Its boundaries
+follow by adding multiples of \(\Delta x,\Delta y\), since
+\(p_i=q_{i-1}+X_i\). Inside a grid use row and column division.
+For a child translate by the smaller of the two gap endpoints
+on each axis and descend once with the residual index. Each
+descent decreases the node number. All capacities are bounded
+by board area. Integer arithmetic, sorting and the described
+traversal are polynomial in the total encoded length, including
+on malformed records with the stated range and length checks.
+This completes the proof of Theorem~\ref{main}.
+
+\section{Finding an optimum without guessing the runs}\label{opt}
+
+A short description does not by itself tell us how to find it.
+For example, multiplying two unknown move coordinates by a third
+unknown multiplicity appears to give a cubic loss, with nonlinear
+constraints on the demands. We instead use the \emph{total} of
+one coordinate as a variable. Only one move per interval needs
+a variable value of the other coordinate.
+
+\begin{theorem}\label{alg}
+There are deterministic polynomial bit-time algorithms to find
+an optimal layout in each of the following classes.
+\begin{enumerate}
+\item A single chain with empty gaps, in either order.
+\item All recursive chains if one wall has a unique expression.
+\item For each fixed \(s\), trees with at most \(s\) chain nodes
+in the expanded tree and one common order of the two tile sides.
+Every node may have arbitrarily many moves.
+\end{enumerate}
+The output is given by runs. An empty board layout is always available.
+\end{theorem}
+
+We use the following result on integer quadratic programming.
+In fixed dimension one can minimize an arbitrary rational quadratic
+polynomial on the integer points of a bounded rational polyhedron,
+or certify infeasibility, in polynomial bit time
+\cite[Theorem~1.1]{AH}. Only the pure integer case is needed.
+See also the independent result of Wei \cite{Wei}. The objective
+need not be convex. The constraints in this invocation must be linear.
+
+\begin{proof}
+If a wall is inexpressible the optimum is zero. First fix the
+order at the root. Thus \(f,d\) in \eqref{split} and \(c,k\)
+in \eqref{uv} are constants for the optimization.
+
+\smallskip
+\noindent\emph{One chain.}
+For each sign and each of its two intervals \([l,h]\), branch on
+whether that class occurs. In each present class introduce four
+integers. Let \(m\) be the number of moves, \(S\) the sum of \(v\),
+\(e\) the total excess of \(u\) above \(c\), and \(v_*\) the value
+on a distinguished move. Impose
+\[
+      m\ge1,\qquad e\ge0,\qquad l\le v_*\le h,\qquad
+      (m-1)l\le S-v_*\le(m-1)h .
+\]
+In the notation of the positive group these moves contribute
+\[
+       mc+e,\qquad S+\ind{l<0}ma
+\]
+to the two demands, and the loss is
+\begin{equation}\label{iqploss}
+       (ac-fb)(mda-bS) + a e(da-bv_*).
+\end{equation}
+For the negative group use the exchanges in \eqref{uv} and put
+the demands in the reverse order. All interval endpoints and the
+indicator are constants. The present classes determine the maximum
+charges, each zero or one. Enforce \eqref{budget} with two integer
+quotients bounded below by these maxima.
+
+Every feasible choice has a realization. Give the distinguished
+move \(u=c+e\), the other moves \(u=c\), and divide \(S-v_*\)
+as evenly as possible among the others. For \(m=1\) their required
+sum is zero. Conversely, after the normalization of
+Proposition~\ref{six}, all excess within each class can be
+concentrated on a move of largest \(v\) without increasing loss.
+Thus minimizing the sum of \eqref{iqploss} is exact. In particular
+the exchange between groups is not required for this reduction.
+There are at most eighteen integer variables. We may bound each
+\(m\) by \(W+H+WH\) by dropping zero triples first. All coordinates,
+totals and quotients are bounded by the demands, these counts and
+the constant interval endpoints. The polyhedra can therefore be
+bounded with \(O(L)\)-bit coefficients. Apply the cited theorem
+and take the better of the two orders, compressing the resulting
+layout by Proposition~\ref{six}.
+
+\smallskip
+\noindent\emph{A unique expression.}
+By transposition suppose \(p=0\). A pure width is settled by
+Lemma~\ref{pure}. Otherwise \(0<f<a,\ 0<R<b\). In a fixed root
+order every nonempty child has \(\alpha=0\) and width \(fb<W\),
+by Corollary~\ref{smallcor}. Its height is \(b\beta-da\).
+We must have \(\beta\ge a\). For \(d>0\) expressibility requires
+at least this much, since
+\[
+                  b\beta-da=(\beta-a)b+(b-d)a
+\]
+has the least nonnegative coefficient of \(a\). For \(d=0\),
+a smaller positive \(\beta\) would give both walls pure multiples
+of \(b\) below \(ab\) and capacity zero.
+
+Merge \(s\ge2\) such moves, taking the sum of their \(\beta\)'s.
+This preserves both demands and the charges. With old gap heights
+\(h_i\), the new height is \(h'=\sum_i h_i+(s-1)da\le H\).
+The new gap attains its homogeneous bound by Lemma~\ref{pure} in
+order \(b,a\), since \(\beta\ge2a\) gives coefficient
+\(b\fl{\beta/a}-d\ge b\) of \(a\) in that order. Every old child
+tile had width \(b\). Hence the old gap losses \(L_i\) satisfy
+\[
+   fb(h'\bmod a)\ \le\ fb\sum_i(h_i\bmod a)\ \le\ \sum_i L_i .
+\]
+This accounts also for the exterior tiles displaced by the larger
+gap. One child therefore suffices.
+
+Branch on whether to include the extra move \((0,\beta)\).
+It uses only the additional second demand \(\beta\).
+Write \(\beta=ja+i,\ j\ge1,\ 0\le i<a\) and put
+\(U=jb-d,\ k'=\fl{ib/a}\). The child height is \(ib+Ua\).
+The floor is imposed by linear inequalities. For \(U\ge k'\)
+the capacity is \(f(U+k')\). Otherwise \(j=1\), so \(U=b-d\)
+is constant and positive and the capacity is
+\[
+                  fU\left(1+\fl{i/\ce{Ua/b}}\right).
+\]
+This floor has a constant divisor too. Subtract \(ab\) times the
+child capacity from \(fb(b\beta-da)\) to obtain the extra loss.
+All new variables are bounded by the wall lengths or fixed multiples
+of them. We have again only finitely many fixed-dimensional quadratic
+programs, and the pure child is reconstructed by Lemma~\ref{pure}.
+
+\smallskip
+\noindent\emph{A bounded number of nodes.}
+Enumerate the finitely many rooted trees with at most \(s\) nodes,
+the common order, and the signs of the child moves. For a child
+with sign \(\varepsilon\in\{1,-1\}\) its wall lengths must be
+\[
+             W'=\varepsilon(a\alpha-fb),\qquad
+             H'=\varepsilon(da-b\beta).
+\]
+Both lengths must be positive and bounded by the corresponding
+parent lengths. Branch on which inequality is strict to ensure
+a proper gap. The important point is that in this order
+\[
+          f'=(-\varepsilon f)\bmod a,\qquad
+          d'=(\varepsilon d)\bmod b .
+\]
+Thus the coefficients determining the intervals and the base
+values in \eqref{uv} are constants throughout the tree, even though
+the child dimensions are variables. Impose \eqref{split} at every
+node with variable nonnegative \(R,T\). Each child move occurs
+once. Its charges have linear descriptions by cases, for example
+\(P=0,\ \alpha\ge0\), or \(P\ge1,\ 0\le\alpha+bP<b\).
+Require each budget quotient to dominate every relevant charge.
+Use the four-class program for the remaining empty gaps at each
+node, with the root's bound on multiplicities. The total loss is
+exactly the sum of the empty-gap losses over the tree. No product
+of two variables occurs in the constraints. The dimensions and
+charges are bounded as before. Any child returning no tiles can
+be dropped, leaving its gap empty. Minimization and reconstruction
+now give the third assertion.
+\end{proof}
+
+In the last assertion the bound is on the number of nodes before
+sharing, not just the number of different descriptions. With an
+order change the child's new canonical residues can depend on
+a variable move. This is why the common order appears in the
+statement.
+
+\section{A separation for recursive five-block patterns}\label{sec:five}
+
+On a \(43\times26\) pallet, Morabito and Morales reported 52 as
+the best first-order count for \(7\times3\) tiles and exhibited an
+optimum of 53 \cite[pp.~825--826, example N1, Table~2 and Figure~4]{FiveMM}.
+Martins and Dell used the eight-block solution to motivate their
+higher-order cuts \cite[Section~10, pp.~436--437, Figure~3]{FiveMD}.
+We give an obstruction for a family containing this example.
+It applies at arbitrary recursion depth, even when all five pieces
+can be subdivided independently.
+
+\subsection*{The cuts}
+Use local coordinates on a rectangle of width \(W\) and height \(H\).
+A guillotine cut runs all the way across the rectangle. A five-block
+cut uses four coordinates
+\[
+             0\le x\le u\le W,\qquad 0\le t\le c\le H .
+\]
+Figure~\ref{fig:pinwheel} and the following table give its five pieces.
+\begin{equation}\label{eq:five-cut}
+\begin{array}{c|cc}
+ &\text{horizontal}&\text{vertical}\\ \hline
+ \text{southwest}&[0,x)&[0,c)\\
+ \text{northwest}&[0,u)&[c,H)\\
+ \text{southeast}&[x,W)&[0,t)\\
+ \text{northeast}&[u,W)&[t,H)\\
+ \text{center}&[x,u)&[t,c)
+\end{array}
+\end{equation}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.70cm,y=.62cm,font=\small]
+ \fill[tileh] (0,0) rectangle (3,5);
+ \fill[tileh] (6,2) rectangle (9,7);
+ \fill[tilev] (0,5) rectangle (6,7);
+ \fill[tilev] (3,0) rectangle (9,2);
+ \fill[tileink!10] (3,2) rectangle (6,5);
+ \draw[tileink,semithick] (0,0) rectangle (9,7)
+       (3,0)--(3,5) (0,5)--(6,5)
+       (6,7)--(6,2) (3,2)--(9,2);
+ \node at (1.5,2.5) {SW};
+ \node at (3,6) {NW};
+ \node at (6,1) {SE};
+ \node at (7.5,4.5) {NE};
+ \node at (4.5,3.5) {center};
+ \node[below] at (3,0) {\(x\)};
+ \node[above] at (6,7) {\(u\)};
+ \node[left] at (0,5) {\(c\)};
+ \node[right] at (9,2) {\(t\)};
+ \begin{scope}[shift={(12,0)}]
+    \fill[tileink] (0,0) rectangle (1,5);
+    \draw[step=1,thin,tileink!55] (0,0) grid (7,7);
+    \draw[tileink,semithick] (0,0) rectangle (7,7);
+    \foreach \k in {0,...,6}{
+       \node[below] at (\k+.5,0) {\(\k\)};
+       \node[left] at (0,\k+.5) {\(\k\)};}
+    \node[above] at (3.5,7) {Vacancies modulo 7};
+ \end{scope}
+\end{tikzpicture}
+\caption{Left, a five-block cut. Right, the table forced by
+\eqref{eq:five-support} for every integral 53-tile packing in
+Figure~\ref{opening}. A dark square represents one vacant cell
+with those two residues. The five vacancies can lie in different
+physical columns.}
+\label{fig:pinwheel}
+\end{figure}
+
+We allow reflections, quarter turns and exchange of axes at each
+step. In particular the other sense of the pinwheel is allowed.
+A \emph{first-order pattern} is obtained by finitely many cuts of
+either kind, with empty or single-tile leaves. Grids can be split into
+such leaves, and a trim is a guillotine cut with one side left empty.
+The cuts and the tile translations may be real.
+See Morabito and Morales \cite[p.~820, item~(ii)]{FiveMM} and
+Birgin, Lobato and Morabito \cite[Section~3, Figure~3]{FiveBLM}.
+
+Zero-area pieces are discarded and a cut leaving just its parent
+is suppressed. Every other degenerate five-block cut reduces to
+guillotine cuts. For \(x=u\) split vertically there, then horizontally
+in each part. For \(t=c\) reverse the roles. If a boundary reaches
+the outer edge, rotate to put \(x=0\). Cut off the bottom strip at
+\(t\), split the rest at \(u\), then split its left part at \(c\).
+Omit empty parts throughout. Thus in a genuine five-block cut all
+the displayed inequalities are strict.
+
+\begin{theorem}\label{thm:five}
+Let the tiles have sides \(3,b\). For integers \(d,J,r\) put
+\begin{equation}\label{eq:five-family}
+\begin{gathered}
+ b=3d+1,\quad d\ge2,\quad J\ge1,\qquad
+ W=3Jb+1,\quad H=3b+r,\\
+ 2\le r\le b-2,\qquad r\equiv2\pmod3 .
+\end{gathered}
+\end{equation}
+The first-order maximum is \(JH\).
+The unrestricted maximum is \(JH+1\) if \(J\ge2\) and \(r\ge5\),
+and \(JH\) otherwise.
+\end{theorem}
+
+Trimming a unit column attains \(JH\). Tile the remaining width
+\(3Jb\) in two strips of heights \(2b\) and \(b+r\), using tiles
+of height \(b\) and 3 respectively. The area bound is \(JH+1\).
+At this count the entire board has just \(r\) vacant cells.
+
+\subsection*{The location of the vacancies}
+Floor all cut and tile coordinates in one global frame. This keeps
+the order of parallel boundaries, preserves every integral tile
+length and hence gives a dissection with the same count. The
+degeneracies just described cover any collapsed pieces. For a packing
+without cuts one can likewise floor the tile coordinates alone.
+
+Suppose the area bound is attained. In an integral subrectangle
+whose boundary cuts no tile, let \(X_i\) and \(Y_j\) count columns
+and rows of residues \(i,j\) modulo \(b\), using global coordinates
+starting at zero. Write \(F_{ij}\) for the number of vacancies at
+their intersections. Each tile meets every residue once along its
+long side. Its contribution to the occupied counts therefore depends
+on just one index. Taking differences in both indices gives
+\begin{equation}\label{eq:five-difference}
+ F_{ij}-F_{i'j}-F_{ij'}+F_{i'j'}
+       =(X_i-X_{i'})(Y_j-Y_{j'}).
+\end{equation}
+On the whole board \(X_i\) is constant for \(i\ne0\). The vectors
+\((F_{ij})_j\) for those \(i\) coincide, since a nonzero constant
+difference would cost at least \(b\) vacancies. They vanish since
+\(r<b-1\). Comparing \(i=0\) with any other index now gives
+\begin{equation}\label{eq:five-support}
+ F_{ij}=
+ \begin{cases}
+ 1 & i=0,\quad 0\le j<r,\\
+ 0 & \text{otherwise}.
+ \end{cases}
+\end{equation}
+
+\begin{lemma}\label{lem:five-child}
+Consider any such subrectangle of width \(U\) and height \(V\).
+If either side is divisible by \(b\), it is perfectly tiled.
+Otherwise, if it touches the left or right edge of the board,
+then \(U\equiv1\pmod b\).
+Wherever the subrectangle lies, if \(U=pb+1\) and \(V=qb+s\),
+\(0\le s<b\), its waste is exactly \(s\) and
+\begin{equation}\label{eq:five-area}
+                       p(q+s)+q\equiv0\pmod3 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+The subrectangle's vacancy counts are bounded entrywise by
+\eqref{eq:five-support}. They have an all-zero row and column.
+If one side is a multiple of \(b\), the right side of
+\eqref{eq:five-difference} vanishes, forcing every entry to vanish.
+Otherwise two \(Y_j\)'s differ, so all \(X_i\) with \(i\ne0\)
+coincide. The more frequent column residues thus consist of 0
+alone or of all residues except 0. At either vertical board edge
+the more frequent residues include 0, since the first and last
+board columns both have residue 0. This proves the edge assertion.
+
+For \(U=pb+1\) and \(s>0\), the sole more frequent column residue
+must be 0. Its vacancy counts exceed a common baseline by one
+on the \(s\) more frequent row residues, by \eqref{eq:five-difference}.
+The baseline is zero since there are fewer than \(b\) vacancies.
+The case \(s=0\) follows from perfect coverage.
+Dividing \(UV-s\) by \(b\) and reducing modulo 3 gives
+\eqref{eq:five-area}.
+\end{proof}
+
+\subsection*{Excluding a first-order cut}
+Fix \(b\) and take a first-order counterexample of least area
+in \eqref{eq:five-family}, varying both \(J\) and \(r\).
+We record the consequences for any child of width \(U=pb+1\),
+with \(V=qb+s\) as in Lemma~\ref{lem:five-child}.
+Hereafter congruences without a displayed modulus are modulo 3.
+\begin{enumerate}
+\item If \(q=1\) or 2, then \(p\not\equiv0\) by
+\eqref{eq:five-area}, so \(U>b\).
+\item If \(q=1\), then \(V\equiv1\).
+Indeed \(V\equiv0\) contradicts \eqref{eq:five-area}.
+Some column is full since \(U>b>r\). Its height is a sum of
+3's and \(b\)'s. Residue 2 requires at least two \(b\)'s.
+\item If \(q=0\) and \(U>1\), then \(V\equiv0\).
+Again there is a full column, now shorter than \(b\).
+\item A proper first-order child with \(q=3\) and \(V\equiv2\)
+is impossible. Indeed \(p\equiv0\) by \eqref{eq:five-area}, and
+\(2\le s\le r\), \(s\equiv2\). For \(p=0\) no tile fits and
+the waste exceeds \(s\). Otherwise this is a smaller counterexample.
+\end{enumerate}
+Only the last item uses recursion. Also, a perfectly tiled rectangle
+of positive height below \(b\) has height divisible by 3.
+
+In a vertical guillotine cut at least one width is not divisible
+by \(b\). That piece has width \(1\bmod b\) by the lemma and height
+\(H\), contradicting item~4. In a horizontal cut both widths are
+\(3Jb+1\), so each \(q\) is 0 or 3 by \eqref{eq:five-area}.
+The two wastes sum to \(r\), so the \(q\)'s sum to 3. The shorter
+height is divisible by 3 by item~3. The taller piece contradicts
+item~4.
+
+Now consider a genuine cut \eqref{eq:five-cut}, reflecting if
+necessary. We first prove \(x\bmod b\in\{0,1\}\). Otherwise
+both bottom widths have residues outside \(\{0,1\}\) modulo \(b\).
+The lemma forces \(c,t\) to be multiples of \(b\) and both bottom
+pieces to be perfect. Since \(0<t<c<4b\), we have \(t=b\) or \(2b\).
+The southeast area forces \(W-x\equiv0\), hence \(x\equiv1\).
+The southwest area then forces \(c\equiv0\), so \(c=3b\).
+The northwest piece has width \(u>1\) and height \(r<b\).
+Whether it is perfect or has width \(1\bmod b\), its height must
+be divisible by 3, a contradiction. A half turn replaces \(x\)
+by \(W-u\), giving the same restriction on \(u\bmod b\).
+
+\emph{Equal residues.}
+By a half turn we may take \(x,u\equiv0\pmod b\).
+The two left pieces and the center are perfect. The right pieces
+have widths \(1\bmod b\) and their \(q\)'s sum to 3.
+If these are 1 and 2, the corresponding \(p\)'s are both nonzero
+modulo 3. Each opposite left width \((3J-p)b\) is then nonzero
+modulo 3. Perfection forces both left heights to be divisible by 3,
+contrary to their sum \(H\equiv2\).
+
+Otherwise one right piece is shorter than \(b\).
+Its height is divisible by 3 by item~3 unless its width is one.
+Only the northeast piece can have width one. In that case, if it
+is short, the northwest and central heights sum to its height.
+Both are below \(b\) and both pieces are perfect, giving the same
+divisibility. The taller right piece contradicts item~4.
+
+\emph{Opposite residues.}
+The two corners of widths \(p_i b+1\), \(i=1,2\), are diagonally
+opposite. Put \(V_i=q_i b+s_i\) for their heights. Each has a
+perfect vertical neighbor. Thus \(q_i\le2\), since \(q_i=3\)
+would make that neighbor shorter than \(b\) and give
+\(V_i\equiv2\), excluded by item~4. If \(q_i>0\), the perfect
+horizontal neighbor has width \((3J-p_i)b\not\equiv0\) by item~1.
+Its height is \(H-V_{3-i}\), so
+\begin{equation}\label{eq:five-opposite}
+                q_i>0\quad\Longrightarrow\quad V_{3-i}\equiv2 .
+\end{equation}
+
+For \((x,u)\equiv(0,1)\pmod b\) these corners are southeast
+and northwest, both wider than one. Their heights sum to less than
+\(H<4b\). If either \(q_i>0\), \eqref{eq:five-opposite} and
+items~2--3 force the other \(q\) to be 2. Applying the implication
+back gives two heights at least \(2b\), impossible.
+Thus \(q_1=q_2=0\), and both heights are divisible by 3.
+Their combined waste \(s_1+s_2\) is at most \(r\). The center has
+width \(1\bmod b\) and height \(H-s_1-s_2\ge3b\) congruent to 2,
+contradicting item~4.
+
+For \((x,u)\equiv(1,0)\pmod b\) the corners are southwest and
+northeast. Their heights sum to more than \(H\), but \(s_1+s_2\le r\).
+Thus \(q_1=q_2=2\). By \eqref{eq:five-opposite} both heights are
+\(2\bmod3\), so \(s_1,s_2\equiv0\) and \(s_1+s_2<r\).
+The center has height \(b+s_1+s_2-r<b\) and width \(-1\bmod b\).
+Only tiles of width \(b\) fit. Even one row wastes at least
+\(b-1>r\) cells. This exhausts the cuts and proves the first-order
+bound.
+
+\subsection*{The unrestricted count}
+For \(J\ge2\) the unrestricted formula also follows from
+\cite[Theorem~1.3]{FiveShort}. We give a direct argument for all
+\(J\) here. Call a tile vertical if its height is \(b\).
+At the area bound every column of nonzero residue modulo \(b\)
+is full by \eqref{eq:five-support}. Each has exactly two vertical
+tiles, since \(H\equiv2\) and \(H<4b\). Sample the \(3J\) columns
+of one such residue. Each horizontal tile meets this sample once,
+so there are \(J(H-2b)\) horizontal and \(2Jb+1\) vertical tiles.
+
+Each of the column residue classes 1 and 2 modulo 3 has \(Jb\)
+columns and meets every vertical tile once. Each therefore contains
+a column with three vertical tiles. If \(r=2\), each of these two
+columns wastes two cells, an impossibility. If \(J=1\), the two
+columns must be at \(b,2b\), the only possible multiples of \(b\)
+in those classes. Column \(b+1\) is full and has \(b+r\) cells
+in horizontal tiles. Each such tile meets column \(b\) or \(2b\),
+since the intervening width is \(b-1\). Those two columns have
+at most \(2r<b+r\) cells available in total, again impossible.
+
+For \(J\ge2,\ r\ge5\), start with a \((6b+1)\times(3b+5)\)
+rectangle. The table gives eleven grids by their two intervals
+and the width of a tile.
+\[
+\begin{array}{c|cc|c}
+ &\text{horizontal}&\text{vertical}&\text{tile width}\\ \hline
+ A &[0,2b)      &[0,b+5)       & b\\
+ B &[0,2b+1)    &[b+5,3b+5)    & 3\\
+ C &[2b,4b+1)   &[0,b)         & 3\\
+ D &[2b,4b)     &[b,b+3)       & b\\
+ E &[2b+1,3b)   &[b+3,2b+3)    & 3\\
+ F &[2b+1,3b+1) &[2b+3,3b+2)   & b\\
+ G &[3b,4b)     &[b+3,2b+2)    & b\\
+ H &[4b+1,6b+1) &[0,b+2)       & b\\
+ I &[4b,6b+1)   &[b+2,2b+2)    & 3\\
+ J &[3b+1,6b+1) &[2b+2,3b+2)   & 3\\
+ K &[2b+1,6b+1) &[3b+2,3b+5)   & b
+\end{array}
+\]
+Reading the successive vertical strips from left to right, their
+bottom-to-top lists are
+\[
+ AB,\quad CD\,{\ast}\,B,\quad CDEFK,\quad CDG\,{\ast}\,FK,\quad
+ CDGJK,\quad C\,{\ast}\,IJK,\quad H I J K .
+\]
+Each star denotes a gap of width one. Their heights, in order, are
+2, 1 and 2. Add \(r-5\) units of height with horizontal rows
+of width \(6b\), then tile the extra width \(3(J-2)b\) exactly
+as in the initial two-strip construction. The waste is \(r\),
+completing the proof of Theorem~\ref{thm:five}.
+
+
+\begin{corollary}\label{cor:five-chain}
+Single chains with empty gaps, recursive chains and the first-order
+rule enlarged by allowing a chain at any stage with arbitrary
+packings in its proper gaps all have maximum \(JH\) in
+Theorem~\ref{thm:five}. This implies Theorem~\ref{separate}.
+\end{corollary}
+\begin{proof}
+Use the same least-area argument in the enlarged class.
+One may still floor all coordinates globally, since the distances
+between each chain's boundaries are integral. The chain in a
+piece with nonintegral origin keeps its entire local geometry.
+Each interior filling can be floored as well. Reflections may
+be undone before analysis, and transposition is handled by
+Lemma~\ref{partition}, transposing arbitrary gap packings too.
+The cut arguments apply without change because each of their
+children still obeys the enlarged rule. It remains to exclude
+a chain at the root. We do this directly from the budgets, using
+no recursive assumption about the gaps.
+
+In side order \(3,b\), the parameters \(f,d,T\) of \eqref{split}
+are \(1,(b+r)/3,2\), respectively. Here and below the parameter
+\(d\) in \eqref{split} is local to that formula. The second budget
+forces all \(\beta_i\ge0\) and their sum is 2.
+For a move with \(\beta=1\), \(Y=r\) and \(X=3\alpha-b\ge2\).
+If \(X<b\) no tile fits, costing at least \(2r\). Otherwise only
+tiles of height 3 fit. Each column then loses at least two cells,
+again impossible. For \(\beta=2\), \(Y=r-b<0\), and \(X\ne0\).
+The gap has height \(b-r<b\) indivisible by 3, so it must contain
+a vacancy. Yet its bottom is \(w_i\equiv r\pmod b\), so every row
+has residue in \([r,b)\), contrary to \eqref{eq:five-support}.
+
+In side order \(b,3\), one has \(3f=2b+1\), local \(d=2\)
+and \(T=(b+r)/3<b\). Now \(\beta_i\ge0\) and
+\(\sum_i\beta_i=T\). Thus \(Y=2b-3\beta\ge b-r>0\), and
+\(X=b\alpha-(2b+1)\ge b-1\).
+If \(3\beta>b\) the height is below \(b\) and congruent to 2
+modulo 3, losing at least \(2(b-1)>r\) cells. Otherwise the gap
+loss, being nonnegative and congruent to \(XY\equiv3\beta\pmod b\),
+is at least \(3\beta\). Here \(3\beta=b\) is impossible.
+Summing gives loss at least \(3T=b+r\), a contradiction.
+
+In fact a single chain with empty gaps always attains \(JH\).
+Use order \(3,b\) and the two moves \((d,2)\), \((d+1,0)\),
+where again \(d=(b-1)/3\). Their signed dimensions are
+\((-1,r-b)\) and \((2,b+r)\). The unused demands in
+\eqref{budget} are \((J-1)b\) and zero. The loss is
+\((b-r)+2(b+r)=H\). Thus the same maximum holds for single
+chains, recursive chains and the enlarged rule.
+\end{proof}
+
+For comparison, a chain with recursively first-order fillings is
+itself first-order. Peel off the first step. When \(X_1,Y_1\ge0\)
+use \((x,u,t,c)=(q_0,p_1,z_1,w_1)\) in \eqref{eq:five-cut}.
+The southwest and northwest pieces are \(C_0,U_1\). The bottom
+grids together cover the southeast piece below \(z_1\) and split
+there on tile boundaries. The northeast piece is the translated
+suffix and the center is the gap. If both signs are reversed use
+the opposite sense of the pinwheel, with the same four corner
+intervals and with center endpoints interchanged.
+Zero dimensions reduce to the degenerate cuts already described.
+No converse is required.
+
+Diagonal and staircase layouts have other uses in pallet loading.
+Martins and Dell \cite[Section~3, Figure~1]{FiveMD} use perfect
+partitions of both walls to generate hollow blocks. Yi, Chen and
+Zhou \cite[Section~3.3, Figure~2]{FiveYCZ} distinguish one- and
+two-dimensional arrangements of holes in nested pinwheels.
+Ahn, Park and Yoon \cite[p.~7676]{FiveAPY} use staircases in
+branch and bound. Our exclusion concerns the stated recursive
+cuts. It does not exclude higher-order patterns or the additional
+L-shaped partitions of \cite[Section~4]{FiveBLM}.
+
+
+\section{Scope and verification}
+The bound in Theorem~\ref{main} uses the numbers of wall expressions.
+A long chain can also be verified on an instance with many expressions
+if a small list of runs is supplied. The proof of the size bound
+may use an expanded tree to prove existence. The verifier never
+needs that tree. The separation in Section~\ref{sec:five} applies
+to the layout rules themselves, even with no restriction on the
+size of their descriptions. A general certificate theorem would
+have to account for packings outside these rules.
+
+The Lean~4 theorem \texttt{verify\_sound} takes a successful
+check of a table of runs and produces a real packing for the
+five input integers. Conversely, for positive inputs,
+\texttt{verify\_tree\_iff} shows that such a table exists for every
+geometric recursive chain of sufficient capacity on the normalized
+board. The proof extracts moves and child references. A separate
+version, \texttt{verify\_iff}, includes the depth limit. The reader
+uses arithmetic on the multiplicities. Only the proofs need the
+expanded lists.
+
+The formal theorem \texttt{Cuts.separation} includes real cuts,
+degenerate pieces and arbitrary real packings in proper gaps.
+Its proof uses an additive weight on cut rectangles to derive the
+edge restriction. The theorem \texttt{Cuts.program\_iff} gives the
+exact range of accepted counts in this family.
+
+The size, indexing and optimization bounds are mathematical proofs
+outside Lean. The formal verifier takes typed data. It does not
+certify a byte parser or the Python programs. Those programs read
+recursive tables, recover tiles by index, order strips and, via
+\texttt{compact}, compress a single chain with no child references.
+An independent check reconstructs the four coordinate lists and
+tests the placement on the original pallet. The implementation
+does not include a general integer quadratic solver.
+
+Nazeeh Abdul-Hadi selected the binary problem, directed the research
+and specified verification and release criteria. OpenAI Codex developed
+the arguments, manuscript, software and formal proofs and conducted
+the literature search and automated reviews.
+
+\begin{thebibliography}{99}
+\bibitem{FiveShort}
+N. Abdul-Hadi, \emph{Pallet loading with tiles of short side three},
+preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/869758de7dda0ad4ab777067025ae8e913f2ccb4/problems/14-pallet-loading/short-three.tex}{revision \texttt{869758d}}.
+
+\bibitem{FiveAPY}
+S. Ahn, C. Park and K. Yoon,
+\emph{An improved best-first branch and bound algorithm for the
+pallet-loading problem using a staircase structure},
+Expert Syst. Appl. \textbf{42} (2015), 7676--7683.
+\href{https://doi.org/10.1016/j.eswa.2015.05.045}{doi:10.1016/j.eswa.2015.05.045}.
+
+\bibitem{FiveBLM}
+E.~G. Birgin, R.~D. Lobato and R. Morabito,
+\emph{An effective recursive partitioning approach for the packing
+of identical rectangles in a rectangle},
+J. Oper. Res. Soc. \textbf{61} (2010), 306--320.
+\href{https://doi.org/10.1057/jors.2008.141}{doi:10.1057/jors.2008.141}.
+\href{https://lobato.it/publications/blm.pdf}{Authors' version}.
+
+\bibitem{FiveMD}
+G.~H.~A. Martins and R.~F. Dell,
+\emph{Solving the pallet loading problem},
+European J. Oper. Res. \textbf{184} (2008), 429--440.
+\href{https://doi.org/10.1016/j.ejor.2006.11.012}{doi:10.1016/j.ejor.2006.11.012}.
+
+\bibitem{FiveMM}
+R. Morabito and S. Morales,
+\emph{A simple and effective recursive procedure for the manufacturer's
+pallet loading problem}, J. Oper. Res. Soc. \textbf{49} (1998), 819--828.
+\href{https://doi.org/10.1057/palgrave.jors.2600588}{doi:10.1057/palgrave.jors.2600588}.
+
+\bibitem{FiveYCZ}
+J. Yi, X.-G. Chen and J. Zhou,
+\emph{The pinwheel pattern and its application to the manufacturer's
+pallet-loading problem}, Int. Trans. Oper. Res. \textbf{16} (2009), 809--828.
+\href{https://doi.org/10.1111/j.1475-3995.2009.00715.x}{doi:10.1111/j.1475-3995.2009.00715.x}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 28 December 2026.
+
+\bibitem{ES}
+F. Eisenbrand and G. Shmonin, \emph{Carath\'eodory bounds for integer
+cones}, Oper. Res. Lett. \textbf{34} (2006), 564--568.
+\href{https://doi.org/10.1016/j.orl.2005.09.008}{doi:10.1016/j.orl.2005.09.008}.
+
+\bibitem{Marenco}
+J. Marenco, \emph{Column (and row) generation algorithms for the pallet
+loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+
+\bibitem{AH}
+C. Ari and R. Hildebrand,
+\emph{Hidden convexity via symmetric displacement covers:
+mixed-integer quadratic programming and integer cubic programming
+in fixed dimension}, preprint (2026),
+\href{https://arxiv.org/abs/2609.18266v2}{arXiv:2609.18266v2}.
+
+\bibitem{Wei}
+L. Wei, \emph{Integer quadratic programming in fixed dimension is
+polynomial-time solvable}, preprint,
+\href{https://optimization-online.org/2026/09/integer-quadratic-programming-in-fixed-dimension-is-polynomial-time-solvable/}{Optimization Online, 14 September 2026}.
+\end{thebibliography}
+\end{document}

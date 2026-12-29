@@ -1,6 +1,17 @@
+\newcommand{\DoNotLoadEpstopdf}{}
 \documentclass[11pt,reqno]{amsart}
-\usepackage{amsmath,amssymb,microtype}
-\usepackage[margin=1.05in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext}
+\usepackage{amsmath}
+\usepackage{newtxmath}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{microtype,booktabs,tikz}
+\definecolor{ink}{HTML}{18334A}
+\definecolor{sea}{HTML}{006C69}
+\definecolor{rust}{HTML}{AC421F}
+\definecolor{guide}{HTML}{B6C4CF}
+\definecolor{slate}{HTML}{465E72}
+\usepackage[letterpaper,left=1.12in,right=1.12in,top=1in,bottom=1.02in]{geometry}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={A power improvement in deterministic instability at the real phase retrieval threshold},pdfauthor={Nazeeh Abdul-Hadi}}
 \newtheorem{theorem}{Theorem}[section]
@@ -18,102 +29,179 @@
 \newcommand{\ep}{\varepsilon}
 \newcommand{\smin}{\sigma_{\min}}
 \newcommand{\av}{\operatorname{avg}}
-\newcommand{\one}{\mathbf 1}
+\newcommand{\one}{\mathbf{1}}
 \newcommand{\LL}{\mathcal L}
 \newcommand{\vol}{\operatorname{vol}}
 \newcommand{\dist}{\operatorname{dist}}
 \allowdisplaybreaks[2]
 \raggedbottom
-\title[A power improvement in deterministic instability]{A power improvement in deterministic instability\\ at the real phase retrieval threshold}
+\setlength{\emergencystretch}{1em}
+\title[A power improvement in deterministic instability]{\large A power improvement in deterministic instability\\ at the real phase retrieval threshold}
 \author{Nazeeh Abdul-Hadi}
 \date{December 2026}
 \subjclass[2020]{Primary 15A18, 52C10. Secondary 42C15, 60D05}
 \keywords{Real phase retrieval, least singular value, erasures, row subsets, complementary frames}
 \begin{document}
 \begin{abstract}
-Every real array of $2m-1$ rows of length at most one in dimension
-$m$ has an $m$-row block with least singular value at most
-$C m^{-2-1/32000}$. This improves the inverse-square bound for
-arbitrary deterministic designs. If each sensor error is bounded
-individually, the exponent for the lower Lipschitz constant
-is $5/2+1/32000$. The proof bounds the largest sum of absolute
-extrapolated values when the data on a basis are signs. It uses
-sampling by reciprocal mean absolute determinants. Complementary
-frames give the same law on square blocks. This controls the
-contribution of nearly dependent tuples to a twelfth moment estimate
-for counts in thin slabs. We give versions for unequal ranks and
-a transfer to every singular value of every block. The universal
-exponential bound of Balan and Wang remains open.
+How well can $2m-1$ real magnitude measurements separate
+signals in $\mathbb R^m$? For any choice of measurement rows
+of length at most one, we prove that some $m$ rows have least
+singular value at most $m^{-2-17/481}$ up to a logarithmic factor.
+This bounds the best lower Lipschitz constant for phase retrieval
+modulo sign. With maximum error on the readings the corresponding
+power is $5/2+9/640$. No randomness in the rows is assumed.
+The proof compares two estimates for the probability of a
+change in the number of rows in a thin slab. A close pair in
+a three-dimensional projection forces a change. We compare
+several slab widths, using a different moment estimate for
+each consecutive pair of widths. A symmetry in the sum over
+angles controls the effect of nearly dependent rows.
+We also bound the entire singular spectrum of each block and
+give a sharp constraint imposed by one additional measurement.
+The exponential bound conjectured by Balan and Wang remains open.
 \end{abstract}
 \maketitle
 
-\section{Bounds for measurement arrays}
+\section{How well can the readings separate two signals?}
+A sensor with row $a_i$ returns $|a_i x|$ on a real signal $x$.
+The readings agree for $x$ and $-x$. We therefore use the distance
+\[
+            d_\pm(x,y)=\min(\|x-y\|_2,\|x+y\|_2).
+\]
+At the minimum count for recovery, the design problem is to
+keep the readings of any two well-separated signals as far
+apart as possible. The following square-block quantity measures
+exactly how well a design does this.
+
 For real $A$ of size $n\times m$, $n\ge m$, let $A_B$ select
 the rows indexed by $B$. Write
 \[
- \tau_p(A)=\min_{|B|=m}\,\min_{\|x\|_2=1}\|A_B x\|_p,\qquad
+ \tau_p(A)=\min_{|B|=m}\,\min_{\|x\|_2=1}\|A_Bx\|_p,\qquad
  \omega(A)=\tau_2(A),\qquad R(A)=\max_i\|A_{i,:}\|_2 .
 \]
 Thus $\omega$ is the least singular value minimized over all
 square row blocks. Full spark means every such block is invertible.
-We use Euclidean norms and their induced operator norms when the norm
-is unspecified. All constants below are absolute.
+Unspecified norms are Euclidean or their induced operator norms.
+The constants in the bounds are absolute.
+
+We state the powers with their logarithmic losses. Put
+\[
+ N_1=640/9,\quad N_2=481/17,\qquad
+       g_\nu(t)=t^{1/N_\nu}/(\log(2t))^{C_*}\quad(t\ge1).
+\]
 
 \begin{theorem}\label{th:gain}
-Let $\ep=1/32000$. At the critical count $n=2m-1$, $m\ge2$,
+There exist absolute constants $C,C_*>0$ with the following
+properties.
+At the critical count $n=2m-1$, $m\ge2$,
 \begin{equation}\label{eq:gain}
- \tau_\infty(A)\le C R(A)m^{-5/2-\ep},\qquad
- \omega(A)\le C R(A)m^{-2-\ep}.
+ \tau_\infty(A)\le C R(A)m^{-5/2}/g_1(m),\qquad
+ \omega(A)\le C R(A)m^{-2}/g_2(m).
 \end{equation}
 For general $n>m$ let $b=n-m$, $a=\min(m,b)$.
 With $\|A\|_{\mathrm F}$ the Frobenius norm one has
 \begin{align}
  \omega(A)&\le C\frac{\|A\|_{\mathrm F}}{\sqrt n}
-                 m^{-1/2}a^{-3/2-\ep},\label{eq:energy}\\
+                 m^{-1/2}a^{-3/2}/g_2(a),\label{eq:energy}\\
  \tau_\infty(A)&\le
        \frac{C\|A\|_{\mathrm F}}{m^{3/2}\sqrt b
-                   \max(m,b,a^{1+\ep})}
+                   \max(m,b,a g_1(a))}
                           \qquad(m,b\ge2).\label{eq:box}
 \end{align}
 For all $1\le p\le\infty$, $\tau_p(A)\le m^{1/p}\tau_\infty(A)$.
 \end{theorem}
 
-At $n=2m-1$ the optimal lower Lipschitz constant of the amplitude map
-$x\mapsto |Ax|$ with output norm $\ell_p$ and signal distance
-$\min(\|x-y\|,\|x+y\|)$ equals $\tau_p(A)$. Indeed let $u=x-y$,
-$v=x+y$. Each coordinate difference in absolute value is the smaller
-of the absolute row evaluations on $u,v$. At least $m$ rows make
-the same choice, giving the lower estimate. For equality take $u$
-a unit minimizing direction on a worst block and $v$ a unit vector
-killed by the complementary rows. For full spark at this count the
-sets with deficient complement in Balan and Wang \cite{BW} are exactly
-the sets of size at least $m$. Adding rows can only increase the least
-singular value. At other counts we use only the square-block criteria.
+In particular, at the critical count,
+\[
+      \omega(A)\le C R(A)m^{-2-1/29},\qquad
+      \tau_\infty(A)\le C R(A)m^{-5/2-1/72},
+\]
+since fixed positive powers dominate the logarithms.
 
-Conjecture 5.1 of \cite{BW} asks for a bound $C R(A)\beta^m$
-at the critical count with $0<\beta<1$. For independent standard
-normal entries, the root of order $m$ of $\omega(A)/R(A)$ tends
-to $1/4$ in probability \cite{Sh,Ha}. For logarithmic laws with
-independent identically distributed centered, variance-one,
-bounded-density subgaussian entries see \cite{WHY}.
-The two-circle designs of \cite{El} require any universal base
-to exceed $0.4784266948571$. Theorem~\ref{th:gain} applies
-without a distributional or sign condition. The exponent gain
-is chosen for a simple verification of the estimates.
+\subsection{Why the square blocks determine stability}
+At $n=2m-1$ the best lower Lipschitz constant satisfies
+\begin{equation}\label{eq:amplitude}
+ \inf_{x\ne\pm y}\frac{\||Ax|-|Ay|\|_p}{d_\pm(x,y)}
+                 =\tau_p(A),\qquad 1\le p\le\infty .
+\end{equation}
+Indeed put $u=x-y$ and $v=x+y$. The absolute change in
+reading $i$ equals $\min(|a_i u|,|a_i v|)$. At least $m$ rows
+choose the same vector, proving the lower bound. For equality,
+take $u$ a unit minimizing direction on a worst block and $v$
+a unit vector killed by the remaining $m-1$ rows. Then
+$x=(v+u)/2$ and $y=(v-u)/2$ have distance one and their
+readings differ only on the block. With fewer rows we could
+split them into two groups of size at most $m-1$ and take a
+unit null vector for each, giving indistinguishable signals.
 
-The angular proofs of \cite{IS,Ex} gave the exponents $2$ and
-$5/2$ at the critical count. The moving projections in the manuscript
-communicated by Speciel \cite{Sp} motivated the counting arguments in
-\cite{In,Cr}. One obstacle was that a vanishing fraction of tuples
-can carry substantial reciprocal volume. We obtain a power bound on
-that contribution by going to square blocks and then passing to
-the complementary frame. We work with the mean absolute determinant
-of all extensions of a row set, so evaluation at a normal has a
-controlled first moment. A close pair of directions forces a deficit
-in the number of rows in a narrow slab relative to a wider one.
-We compare the probability of such a deficit with a twelfth moment
-bound. The proof below includes the maximal inequality used from
-\cite{Ex}.
+The upper Lipschitz constant for $p=2$ is $\|A\|$, by
+the triangle inequality and the case $y=0$. For full spark,
+a global least-squares fit to $|Ax|+\xi$ has error in $d_\pm$
+at most $2\|\xi\|_2/\omega(A)$. Indeed its residual is at most
+$\|\xi\|_2$. Conversely, the midpoint of the two extremal
+outputs in \eqref{eq:amplitude} for $p=2$ can be obtained from
+either signal with noise of norm $\omega(A)/2$. Every decoder
+then has error at least $1/2$ for one of them. This is a
+worst-case statement for amplitudes.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,line cap=round]
+\begin{scope}[shift={(2.05,1.6)},scale=1.47]
+  \foreach \a/\k in {0/1,60/2,120/3}{
+    \draw[guide,dashed] ({-1.03*cos(\a)},{-1.03*sin(\a)})--(0,0);
+    \draw[slate,->] (0,0)--({1.0*cos(\a)},{1.0*sin(\a)});
+    \node[slate] at ({1.2*cos(\a)},{1.2*sin(\a)}) {$a_{\k}$};
+  }
+  \draw[sea,line width=1.05pt,->] (0,0)--(.683013,-.183013);
+  \draw[rust,line width=1.05pt,->] (0,0)--(.183013,.683013);
+  \node[sea] at (.80,-.31) {$x$};
+  \node[rust] at (.095,.81) {$y$};
+  \fill[ink] (0,0) circle (1pt);
+\end{scope}
+\begin{scope}[shift={(6.32,0)}]
+  \foreach \k/\a/\b/\h in {1/.683013/.183013/2.5,2/.183013/.683013/1.4,3/.5/.5/.3}{
+    \node[slate,left] at (-.24,\h) {$a_{\k}$};
+    \draw[sea,line width=1.4pt] (0,\h+.12)--({6*\a},\h+.12);
+    \fill[sea] ({6*\a},\h+.12) circle (2pt);
+    \draw[rust,line width=1.4pt] (0,\h-.12)--({6*\b},\h-.12);
+    \fill[rust] ({6*\b-.068},\h-.188) rectangle ++(.136,.136);
+    \draw[guide] (0,\h+.32)--(0,\h-.32);
+  }
+  \node[sea,above] at (3.91,2.78) {$|a_i x|$};
+  \node[rust,above] at (1.05,2.78) {$|a_i y|$};
+  \node[ink] at (5.62,3.1) {Change};
+  \foreach \h/\chg in {2.5/{1/2},1.4/{1/2},.3/0}
+     \node[ink] at (5.62,\h) {$\chg$};
+\end{scope}
+\end{tikzpicture}
+\caption{Three unit rows at $0^\circ,60^\circ,120^\circ$.
+Take $u=(1,-\sqrt3)/2$ and $v=(\sqrt3,1)/2$.
+The signals $x,y$ above have distance one. The third reading
+does not change, and the first two give an output distance
+$1/\sqrt2$. This equals $\omega$ since each pair of rows has
+absolute inner product $1/2$.}
+\label{fig:amplitude}
+\end{figure}
+
+\subsection{The exponential question}
+For full spark at this count, the sets with deficient complement
+in Balan and Wang \cite{BW} are exactly those of size at least
+$m$. Adding rows can only increase the least singular value.
+Thus their $\omega$ agrees with ours. At other counts we use
+only the square-block criteria.
+
+Conjecture 5.1 of \cite{BW} asks for $C R(A)\beta^m$ as an
+upper bound for $\omega$ at $n=2m-1$ for some $0<\beta<1$. Independent standard Gaussian entries give an
+$m$th root of $\omega(A)/R(A)$ converging in probability
+to $1/4$ \cite{Ha,Sh}. For logarithmic laws with independent
+identically distributed centered, variance-one, bounded-density
+subgaussian entries see \cite{WHY,YWS}. Full spark holds outside a
+proper algebraic set. This generic injectivity says nothing
+quantitative about the smallest block. The two-circle designs
+of \cite{El} require any universal base to exceed
+$0.4784266948571$. Theorem~\ref{th:gain} allows arbitrary
+deterministic designs.
 
 \section{An extrapolation bound}
 
@@ -125,7 +213,12 @@ with every $d$ rows independent. Define
     =\max_{|B|=d}\max_{x\ne0}
        \frac{\|A_{B^c}x\|_1}{\|A_Bx\|_\infty}.
 \]
-These quantities are unchanged under invertible right multiplication.
+In words, prescribe a reading between $-1$ and $1$ on every
+selected row. Now ask how large the sum of the absolute readings
+on the remaining rows can be. The vector $A_B^{-1}v$ is the
+unique signal with prescribed signed readings $v$.
+
+Both quantities are unchanged under invertible right multiplication.
 The order of labels in a block is immaterial if both data and
 coefficients are ordered consistently. An orthonormal basis of
 the orthogonal complement of the column space gives an $n\times e$
@@ -140,16 +233,76 @@ $(A'_{B^c})^\T A'_{B^c}=I-(A'_B)^\T A'_B$ have equal determinants.
 The coefficient identity follows from $A^\T A'=0$ and the norm identity
 from maximization against two sign vectors.
 
+We use two norms on these extrapolation matrices. Put
+\[
+ \mathcal R_1(A)=\mathcal R(A),\qquad
+ \mathcal R_2(A)=\sqrt{de}\max_B\|Z_B\|.
+\]
+The second uses the Euclidean operator norm. Both are unchanged
+under complementation and $\mathcal R_1\le\mathcal R_2$ by norm comparison.
+
 \begin{theorem}\label{th:main}
-Write $m=\min(d,e)$ for this theorem and its proof. With $\ep=1/32000$ and an absolute $c>0$,
+Put $m=\min(d,e)$ in this theorem and its proof. For
+$\nu\in\{1,2\}$ and absolute $c,C_*>0$,
 \begin{equation}\label{eq:goal}
- \mathcal R(A)\ge c\,de\max(d,e,m^{1+\ep}).
+ \mathcal R_\nu(A)\ge c\,de\max(d,e,m g_\nu(m)).
 \end{equation}
 \end{theorem}
-In particular at $n=2d-1$, one can bound all $d$ selected readings
-by one while the omitted readings have mean absolute value at least
-$c d^{2+\ep}$. One can take the selected readings to be signs, by
-convexity on the cube.
+At $n=2d-1$, one can bound all $d$ selected readings by
+one while the omitted readings have mean absolute value at
+least $c d^2g_1(d)$. One can take the selected readings
+to be signs, by convexity on the cube. The gain for the
+Euclidean operator norm is larger.
+
+\subsection{Guide to the proof}
+Assume that for every choice of $d$ rows, small readings there
+keep the omitted readings moderately small. We shall use this
+assumption twice, obtaining incompatible estimates for the same
+probability. The array stays fixed. Only the choices made in the
+proof are random.
+
+\begin{enumerate}
+\item \emph{Account for small determinants.}
+Give a row set more weight when its completions to a square
+matrix have small mean absolute determinant. In a plane, each
+row now contributes to a sum over its neighbors. Reading the
+sum in reverse bounds a higher moment. Apply this estimate
+both to the array and to its orthogonal complement. This controls
+the contribution from almost dependent rows (Sections~3--5).
+\item \emph{Predict similar counts.}
+Choose a direction and count the rows with small readings.
+These rows lie in a slab about a hyperplane. Divide each count
+by the width. Weights may favor rows that respond to a second
+direction. A moment estimate bounds the probability of a large
+difference between two normalized counts, even when the second
+direction is chosen after sampling (Section~6).
+\item \emph{Produce a missing response.}
+In a three-dimensional projection find two nearly parallel rows
+and turn a plane to contain them. In one direction along this
+plane, the rows in a narrow slab barely respond. Rows in a wider
+slab respond strongly (Section~7).
+\item \emph{Locate the change.}
+Insert intermediate widths. Somewhere between two successive
+widths there must be a large change in the count of rows with
+appreciable response. Each comparison has its own moment order.
+The geometry makes the change more frequent than the estimate
+in Section~6 allows (Section~8).
+\end{enumerate}
+
+Section~9 converts the contradiction to the stability bound.
+Section~10 gives consequences for the ordered singular values of
+every square block. Section~11 describes the gap to exponential
+decay.
+
+The angular arguments of \cite{IS,Ex} gave the powers $2$ and
+$5/2$ at the critical count. Moving projections in the manuscript
+communicated by Speciel \cite{Sp} motivated the counting arguments
+in \cite{Cr,In}. A difficulty is that a vanishing fraction of
+tuples can carry a substantial fraction of the reciprocal volume.
+The complementary-frame argument below gives a power bound
+on this contribution. We include the maximal inequality
+used from \cite{Ex}. The choices of powers leave strict margins
+and are not claimed to be optimal.
 
 \section{Weights from mean absolute determinants}
 
@@ -176,15 +329,20 @@ Thus for every nonnegative test $f$,
    =\frac{S_{h-j}}{S_h}\E_{\rm del} f(F,Y),\qquad
  S_{h-j}\ge S_h.
 \end{equation}
-The equality follows by counting lists in both orders, the inequality
-by Jensen's inequality. The reverse change of law uses the density
+Indeed $1/(D_F V_F(Y))=1/D_{F\cup Y}$. The two list counts agree
+since
+\[
+ \binom n{d-h}(e+h)_j=\binom n{d-h+j}(d-h+j)_j,
+ \qquad (a)_j=a(a-1)\cdots(a-j+1).
+\]
+The inequality follows from Jensen's inequality. The reverse change of law uses the density
 $(S_{h-j}/S_h)V_F(Y)$ relative to the deletion experiment.
 
 Write $a_i$ for row $i$ as a functional and use the norm
 \[
                  N(x)=\frac{\|Ax\|_1}{e+1}.
 \]
-On each $E_F$ of dimension $1\le h\le14$ choose Euclidean coordinates
+On each $E_F$ of dimension $1\le h\le23$ choose Euclidean coordinates
 in which $N$ is comparable to Euclidean length. For example, a basis
 of maximum absolute determinant in the $N$-unit ball gives coordinates
 in which the maximum norm is a lower bound and the sum norm an upper
@@ -236,21 +394,26 @@ For $i\in J$, let $\alpha_i(l)$ be the coefficient of $a_i$ on
 expanding $f_J$ in the basis $J+l$, and put
 \[
  G_{J,i}=1+\frac1e\max_{l\notin J}|\alpha_i(l)|,\qquad
- D=\frac{d+\mathcal R(A)}{e+1}.
+ D_\nu=\frac{d+\mathcal R_\nu(A)}{d^{1-1/\nu}(e+1)}.
 \]
-For any functional $g$ of dual norm at most one, the sum of the absolute
-coefficients on \emph{any} basis is at most $D$. This follows by
-testing $g$ on signals with data in the unit cube of that basis.
+For a functional $g$ of dual norm at most one, the $\ell_\nu$
+norm of its coefficients on \emph{any} basis is at most $D_\nu$.
+For $\nu=1$ test $g$ on signals with data in the unit cube.
+For $\nu=2$ test signals with data $v$ in the Euclidean unit
+ball on $B$. Indeed
+$\|v\|_1+\|Z_B v\|_1\le\sqrt d+\sqrt e\|Z_B\|$.
+Write $D=D_1$ when only the first estimate is used.
 
 Let $H=J-i$ and let $\delta_{J,i}$ be the smallest projective angle
 from $z_i$ to another exterior line in $E_H$.
 \begin{lemma}\label{le:plane}
-For every $J$ one has
+For every $J$ and $\nu\in\{1,2\}$ one has
 \begin{align}
  (e\,r_{J,i}\delta_{J,i})^{-1}&\lesssim e^{-2}+G_{J,i}-1,
                  \label{eq:point}\\
- \av_{i\in J}(G_{J,i}-1)&\lesssim
-             \frac{D}{de}\log(2+d+e+\mathcal R(A)).\label{eq:single}
+ \left(\av_{i\in J}(G_{J,i}-1)^\nu\right)^{1/\nu}&\lesssim
+ \frac{D_\nu}{d^{1/\nu}e}\log(2+d+e+\mathcal R(A)).
+ \label{eq:single}
 \end{align}
 \end{lemma}
 \begin{proof}
@@ -282,17 +445,16 @@ space by Hahn--Banach. For $l\notin H$ write
 Here $g=(g_1,g_2)^\T$. Include also the negative representatives
 at angles $\theta_l+\pi$ with coefficient vectors $-F_l$.
 For two distinct lines the map taking their unit vectors to the
-corresponding $F$'s has operator norm at most $CD$ into the sum norm.
+corresponding $F$'s has operator norm at most $CD_\nu$ into $\ell_\nu$.
 Indeed up to sign its output gives the coefficients on $H$
 of a linear combination of $g_1,g_2$ on the associated full basis.
 Thus
 \[
-        \|F_l\|_1\lesssim D,\qquad
-        \|F_l-F_k\|_1\lesssim D|\theta_l-\theta_k|.
+        \|F_l\|_\nu\lesssim D_\nu,\qquad
+        \|F_l-F_k\|_\nu\lesssim D_\nu|\theta_l-\theta_k|.
 \]
 The second estimate also holds between antipodes. The coefficients
-on $H$ of the expansion of $f_J$ are a fixed vector of sum norm at most
-$CD$, minus the image of $f$ under the map on $i,l$. The fixed vector
+on $H$ of the expansion of $f_J$ are a fixed vector of $\ell_\nu$ norm at most $CD_\nu$, minus the image of $f$ under the map on $i,l$. The fixed vector
 represents $f_J-f^\T g$ on $H$.
 With $|\theta_l-\theta_i|\le\pi/2$, the absolute value in coordinate
 $k$ of the image is at most
@@ -301,19 +463,21 @@ $k$ of the image is at most
        \frac{|F_l(k)-F_i(k)|}{|\theta_l-\theta_i|}\right).
 \end{equation}
 This follows by resolving $f$ along $u(\theta_i)$ and its perpendicular.
-In an angular range $r\le\theta_l-\theta_i\le2r$ the sum of
-coordinatewise maximal absolute increments is bounded by $CD r$,
-by adding successive increments in angular order. The negative angles
+In an angular range $r\le\theta_l-\theta_i\le2r$ the $\ell_\nu$ norm
+of the coordinatewise maximal absolute increments is bounded
+by $CD_\nu r$. Bound the maxima by the sum of absolute
+increments along the rays from $\theta_i$ in angular order,
+then use the triangle inequality in $\ell_\nu$. The negative angles
 obey the same bound. The gaps between distinct lines are at least
 $c/(e D)$, since $\|z_l\|\lesssim e$ and a unit functional in the plane
 extends with bounded dual norm, so every inverse coefficient is at
 most $CD$. Thus only the logarithmic number of ranges in
 \eqref{eq:single} is needed. Including the one remaining coefficient
-at $i$, bounded by $D$, proves the claim.
+at $i$, bounded by $D_\nu$, proves the claim.
 \end{proof}
 
 \subsection*{The estimate for unequal ranks}
-We give the averaging detail to avoid a logarithmic loss in the
+Here we use $\nu=1$. We give the averaging detail to avoid a logarithmic loss in the
 unbalanced case. Write $g_{J,i}=e^{-2}+G_{J,i}-1$ and
 $P_J=(\av_{k\in J}\sqrt{g_{J,k}})^2$. For every level-two set $H$,
 \begin{equation}\label{eq:unbal}
@@ -348,11 +512,15 @@ Interpolate the $F_i$ linearly in angle, taking
 $b_k=|F'(k)|$. Their sum is bounded by $CD$. At every point in the
 arc about $\theta_i$ of radius $\delta_{H+i,i}/2$, each difference
 quotient in \eqref{eq:slope} is at most twice $\mathcal M b_k$,
-by enlarging the interval to include that point. The arcs have disjoint
-interiors. All terms other than the quotients, including the one
-coefficient at $i$, contribute at most $C(e^{-2}+D/(de))$ to $P_{H+i}$
-by Cauchy--Schwarz. Summing the integrals proves \eqref{eq:unbal},
-also when $H$ is empty.
+by enlarging the interval to include that point. By Cauchy--Schwarz
+on the remaining terms, including the coefficient at $i$,
+\[
+ P_{H+i}\lesssim e^{-2}+\frac{D}{de}
+    +\frac{(\sum_{k\in H}\sqrt{\mathcal M b_k})^2}{e(d-1)^2}.
+\]
+The arcs have disjoint interiors. Integrate and apply the maximal
+estimate with $d-2$ functions to get \eqref{eq:unbal}. For
+$H=\varnothing$ the last sum vanishes.
 
 Average \eqref{eq:unbal} at level two. By \eqref{eq:law} its left
 side is
@@ -360,492 +528,1165 @@ side is
  (e+2)\frac{S_1}{S_2}
   \E_1\left[P_J\av_{i\in J}\delta_{J,i}r_{J,i}\right]\gtrsim1,
 \]
-by \eqref{eq:point} and Jensen's inequality.
+by \eqref{eq:point} and Jensen's inequality
+$P_J\,\av_{i\in J}g_{J,i}^{-1}\ge1$.
 Taking $e$ the larger rank, for large $e$ this forces
 $D\gtrsim de$ and hence $\mathcal R(A)\gtrsim de^2$.
 For bounded $d,e$ one has $\mathcal R(A)\ge1$ by considering both
 directions of a single exchange. This proves the part of
 \eqref{eq:goal} with $\max(d,e)$.
 
-\section{Reciprocal volume and small distances}\label{sec:tail}
-It remains to prove the term $m^{1+\ep}$. Suppose to the contrary
-that, for arbitrarily large $m$,
-\begin{equation}\label{eq:assume}
-        \mathcal R(A)\le de\,m^{1+1/32000},
-               \qquad K=m^{1/31000}.
-\end{equation}
-This suffices since $m^{1+\ep}$ stays bounded for bounded $m$.
-By the preceding result both ranks are $O(m^{1+1/32000})$.
-Thus \eqref{eq:single} on \emph{both} arrays gives
-\begin{equation}\label{eq:G}
-                    \av_{i\in J} G_{J,i}\lesssim K
-\end{equation}
-uniformly, absorbing the logarithm into the small difference of powers.
+\section{Two kinds of small distances}\label{sec:tail}
 
-We first have
-\begin{equation}\label{eq:one}
-            1\le S_1/S_h\lesssim K^{h-1}\qquad(1\le h\le14).
+Write $X\prec Y$ for $X\le C(\log m)^c Y$ for absolute
+$C,c>0$ along the sequence under consideration. We prove
+the remaining term in Theorem~\ref{th:main} by contradiction.
+If it fails for a fixed $\nu$, there are arbitrarily large
+$m=\min(d,e)$ and arrays for which
+\begin{equation}\label{eq:assume}
+   \mathcal R_\nu(A)\le de\,mK,\qquad
+   K=m^{1/N_\nu}/\xi,
+   \qquad m=(K\xi)^{N_\nu},
 \end{equation}
-To see this, take $2\le h\le14$, a level-$(h-1)$ set $F$ and
-any $h-2$ additional labels $Y$, giving $J=F\cup Y$.
-For $i\in F$, $r_{J,i}\lesssim r_{F,i}$ by \eqref{eq:comp}.
-The average in \eqref{eq:G} remains $O(K)$ on restricting to $F$.
-Hence
+where $\xi=m^{o(1)}$ grows faster than every fixed power of
+$\log m$. Indeed the unbalanced estimate handles bounded $m$.
+If no logarithmic factor suffices, choose successively larger
+$m$ at which $de\,m^{1+1/N_\nu}/\mathcal R_\nu$ exceeds
+$(\log(2m))^j$ for $j=1,2,\dots$. Take $\xi$ to be the smaller
+of that ratio and $\exp\sqrt{\log m}$. In particular
+$K\to\infty$, $\xi=K^{o(1)}$ and
+$d,e\lesssim mK$ by the unbalanced estimate.
+
+We can use either array in a complementary pair since the
+quantity on the left of \eqref{eq:assume} is unchanged.
+We keep the two ranks in their original order.
+
+For both arrays \eqref{eq:single} now gives, uniformly in $J$,
+\begin{equation}\label{eq:G}
+            (\av_{i\in J}G_{J,i}^\nu)^{1/\nu}\prec K .
+\end{equation}
+We first show that
+\begin{equation}\label{eq:one}
+              1\le S_{h-1}/S_h\prec K
+                    \qquad(2\le h\le23).
+\end{equation}
+Take a level-$(h-1)$ set $F$ and add any $h-2$ labels $Y$,
+giving $J=F\cup Y$. For $i\in F$,
+$r_{J,i}\lesssim r_{F,i}$ by \eqref{eq:comp}.
+The bound \eqref{eq:G} still applies to the mean over $F$.
+Thus \eqref{eq:point} and Jensen's inequality give
 \[
-             \av_{i\in F} r_{F,i}\delta_{J,i}\gtrsim 1/(eK)
+ 1\prec e K\av_{i\in F}r_{F,i}\delta_{J,i}.
 \]
-by \eqref{eq:point} and Jensen's inequality. Average at level $h-1$
-with $Y$ uniform. By \eqref{eq:law} the result is $S_h/S_{h-1}$
-times the mean gap under the following experiment. Choose $H$ at
-level $h$, then $Y$ uniformly outside $H$, then $i$ uniformly
-outside $H\cup Y$. Use $F=H+i$ and $J=H\cup Y+i$.
-This is the same uniform choice of labels as adding $i$ first.
-The nearest gaps in the plane for $H\cup Y$ sum to at most $\pi$,
-so the mean gap is at most $\pi/(e+2)$. This proves
-$S_{h-1}/S_h\lesssim K$ at each step.
+Average at level $h-1$ with $Y$ uniform.
+By \eqref{eq:law} the mean on the right is $S_h/S_{h-1}$ times
+a mean gap. To compute it choose $H$ at level $h$, then add
+$Y$ uniformly and finally choose $i$ uniformly outside $H\cup Y$.
+This has the same law as adding $i$ first to form $F$, then
+choosing $Y$. The nearest gaps in the plane at $H\cup Y$ sum to
+at most $\pi$, so the mean gap is at most $\pi/(e+2)$.
+This proves \eqref{eq:one}.
+
+\subsection{A higher moment from a symmetric sum}
+For a set $J$ of level one put
+\[
+       T_J=\av_{l\notin J}\frac{D_J}{p_{J+l}},\qquad Q=S_0/S_1 .
+\]
+The number $T_J$ is large when some completions have very small
+determinant compared to the mean. The deletion identity gives
+$\E_1 T_J=Q$. Sampling a square block and removing a label
+biases the law at level one by $T_J/Q$. We therefore need
+one extra power of $T_J$ before deleting the label.
 
 \begin{lemma}\label{le:square}
-If $0\le f\le1$ is a function of level-one sets and $B$ has level zero
-with $i$ uniform in $B$, then
+For a level-zero block $B$,
 \begin{equation}\label{eq:square}
-    \frac{S_0}{S_1}\E_0 f(B-i)\lesssim K^2(\E_1 f)^{1/2}.
+   Q\prec K,\qquad
+   \E_0\av_{i\in B} T_{B-i}^\nu
+     = Q^{-1}\E_1 T_J^{\nu+1} \prec K^\nu .
 \end{equation}
+For $\nu=2$ these estimates hold also with the root-mean-square
+in place of the arithmetic mean in $D_F$ at levels one and two.
+All quantities in \eqref{eq:square} use the same choice of mean.
 \end{lemma}
+
 \begin{proof}
-In the plane at a level-two set $H$ put
+We describe the change of norm for the second assertion below.
+In both cases let $H$ have level two. Use the angle $\Delta_{ij}$
+between lines in $E_H$, and let $\delta_i$ be the smallest such
+angle from line $i$. Indices in the plane range over the $e+2$
+labels outside $H$. Set
 \[
-   w_i=\frac1{e\|z_i\|},\quad \delta_i=\delta_{H+i,i},\quad
-   f_i=f(H+i),\quad U(f)=\sum_{i\notin H} w_i^2 f_i/\delta_i .
+ w_i=\frac1{(e+2)V_H(i)},\quad a_i^*=\frac{w_i}{\delta_i},
+ \qquad
+ L_{ij}=\frac{e+2}{e+1}\frac{V_H(i)V_H(j)}{V_H(i,j)}\quad(i\ne j),
+ \qquad L_{ii}=0 .
 \]
-Then $w_i/\delta_i\lesssim G_{H+i,i}$ by
-\eqref{eq:comp}, \eqref{eq:point}. Thus
+The matrix $L$ is symmetric. Direct cancellation gives the
+\emph{exact} identity
+\begin{equation}\label{eq:potential}
+          T_{H+i}=\sum_j L_{ij} w_j .
+\end{equation}
+By \eqref{eq:comp} and Lemma~\ref{le:plane},
+$L_{ij}\asymp 1/\sin\Delta_{ij}$ for $i\ne j$, and
+$a_i^*\lesssim G_{H+i,i}$. It follows that
+\begin{equation}\label{eq:linesum}
+             \sum_j L_{ij}\delta_j\lesssim\log(2m) .
+\end{equation}
+Indeed, the intervals of lengths $\delta_j$ centered at the
+corresponding points on the projective circle have disjoint
+interiors. For $r\le\Delta_{ij}<2r$ each such length is at most
+$2r$, so their sum is $O(r)$. The angle bound of Section~4
+allows only $O(\log m)$ dyadic ranges.
+
+Apply the power mean inequality to \eqref{eq:potential} with
+weights $L_{ij}\delta_j$ and values $a_j^*$. Using
+\eqref{eq:linesum}, multiplying by $w_i$ and summing gives
+\begin{align}
+ \sum_i w_i T_{H+i}^{\nu+1}
+ &\prec\sum_{i,j}w_i L_{ij} w_j(a_j^*)^\nu
+       =\sum_j w_j(a_j^*)^\nu T_{H+j} .\label{eq:reverse}
+\end{align}
+The last equality is the point of using a symmetric matrix.
+Each $T$ on the right now refers to the \emph{same} level-one
+set as the coefficient it multiplies.
+
+Apply $\E_2$ to \eqref{eq:reverse}. The weights $w_i$ change
+the law by \eqref{eq:law}, giving a common factor $S_1/S_2$.
+The deleted label is then uniform in $J$. Using \eqref{eq:G}
+for this conditional average gives
 \[
-  \E_2 U(f)\lesssim\frac{S_1}{S_2}
-              \E_1\left[f(J)\av_{i\in J}G_{J,i}\right]
-                \lesssim\frac{S_1}{S_2}K\,\E_1 f
+ \E_1 T_J^{\nu+1}
+   \prec \E_1\left[T_J\av_{j\in J}G_{J,j}^\nu\right]
+   \prec K^\nu\E_1 T_J=K^\nu Q .
 \]
-by \eqref{eq:law}, \eqref{eq:G}. Let $\Delta_{ij}$ denote
-the projective angle of $z_i,z_j$. For fixed $i$, the sum of the
-$\delta_j$ with $r\le\Delta_{ij}<2r$ is at most $C r$, by disjointness
-of the intervals of these lengths centered at the respective directions.
-Consequently over ordered pairs in this range
+Jensen gives $Q\prec K$. Applying \eqref{eq:law} once more,
+from level one to zero, gives the equality in \eqref{eq:square}.
+
+\smallskip\noindent
+\emph{The root-mean-square version.}
+Now take $\nu=2$ and use $D_F=(\av_{B\supset F}p_B^2)^{1/2}$
+at levels one and two, averaging over square completions.
+The counting identity \eqref{eq:law} still holds. We do not
+need the conditional mean of $V_F$ to be one.
+Use $N(x)=\|Ax\|_2/\sqrt{e+1}$, and Euclidean coordinates for
+this norm on $E_H$. Then
+$\sum_i z_i z_i^\T=(e+1)I_2$. If
+$p_{H+i+j}=c_H|\det(z_i,z_j)|$, summing the squared areas
+for fixed $i$, then over $i$, gives
 \[
- \sum_{i,j}\frac{w_iw_j f_i}{\sin\Delta_{ij}}
-  \lesssim \frac1r\left(\sum_{i,j}\frac{w_i^2 f_i^2}{\delta_i}\delta_j
-                      \sum_{i,j}\frac{w_j^2}{\delta_j}\delta_i
-                  \right)^{1/2}
-  \lesssim (U(f)U(1))^{1/2}.
+ D_{H+i}^2=c_H^2\|z_i\|^2,\qquad
+ D_H^2=c_H^2\frac{2(e+1)}{e+2}.
 \]
-There are $O(\log m)$ ranges, by the gap bound in
-Lemma~\ref{le:plane}. Sum and take expectations using Cauchy--Schwarz.
-Since $V_H(i,j)\asymp\|z_i\|\|z_j\|\sin\Delta_{ij}$, the left side
-after averaging is comparable to $(S_0/S_2)\E_0 f(B-i)$ by
-\eqref{eq:law}. Absorb $\log m$ into $K$ to conclude.
+This proves the comparisons for $L_{ij}$ and $w_i$.
+
+For any unit dual functional the Euclidean norm of its
+coefficients on a full basis $B$ is at most
+\[
+       (1+\|Z_B\|^2)^{1/2}/\sqrt{e+1}\lesssim e\sqrt d\,K .
+\]
+Indeed this bounds $N$ on signals with unit data on $B$.
+The interpolation proof of \eqref{eq:single} uses only
+this coefficient bound, extension of the plane coordinates
+and the polynomial lower bound on the angular gaps. The same
+gap argument applies since $\|z_i\|\le\sqrt{e+1}$.
+Thus \eqref{eq:G} holds for this choice of $N$ and $f_J$.
+
+For $a_i^*\lesssim G_{H+i,i}$, the small-angle argument is
+unchanged. For a larger nearest angle take a unit vector in
+the plane perpendicular to the restriction of $f_{H+i}$.
+If row $i$ contributes half or more of the squared readings
+on this vector, then $a_i^*$ is bounded. Otherwise the other
+rows contribute at least $(e+1)/2$. Their squared lengths
+sum to at most $2(e+1)$, so some absolute reading is at least
+half its row length. The determinant formula of Section~4
+applies. This proves all estimates needed for the second
+version.
 \end{proof}
+
+\subsection{Comparing two rows of the same block}
+We return to the arithmetic mean for $r_{B,i}$. An entry of
+$Z_B$ can be normalized either by its column or by its row.
+The second normalization uses the complementary array.
 
 \begin{lemma}\label{le:ratio}
-For $B$ of level zero and $i,k$ uniform distinct in $B$,
+Let $i,k$ be distinct uniform labels of the random block $B$
+at level zero. Then
 \begin{equation}\label{eq:ratio}
-     \PP_0\{ r_{B,i}\le a r_{B,k}\}\lesssim K^2 a^{1/8}
-                                            \qquad(0<a\le1).
+ \E_0\left(\frac{r_{B,k}}{r_{B,i}}\right)^\theta\prec K^\lambda,
+ \qquad
+ \begin{array}{c|cc}
+ \nu&\theta&\lambda\\\hline
+ 1&1/2&1\\
+ 2&1&3/2
+ \end{array}
 \end{equation}
 \end{lemma}
 \begin{proof}
-Let $l$ be uniform outside $B$. On $J$ of level one let $f(J)$ be
-the fraction of exterior evaluations $|a_l v_J|$ outside the interval
-$(a^{1/4},a^{-1/4})$. Their mean is one and the mean reciprocal
-over $J$ at level one and a uniform exterior label is $S_0/S_1$.
-Thus $\E_1 f\lesssim a^{1/4} S_0/S_1$. By \eqref{eq:square}, on
-taking $J=B-i$ and omitting one exterior label $i$ we have
+For fixed $B$ write $z_{li}=|(Z_B)_{li}|$ with $l\notin B$,
+$i\in B$. Define
 \[
-  \PP_0\{\gamma_{li}\notin(a^{1/4},a^{-1/4})\}
-                  \lesssim K^2 a^{1/8}.
+ c_i=\frac{1+\sum_l z_{li}}{e+1},\quad
+ d_i=\left(\frac{1+\sum_l z_{li}^\nu}{e+1}\right)^{1/\nu},\quad
+ h_l=\left(\frac{1+\sum_i z_{li}^\nu}{d+1}\right)^{1/\nu}.
 \]
-Now $\gamma_{li}= r_{B,i}|(Z_B)_{li}|$ by Cramer's rule.
-Using primes on the complementary array,
-$\gamma'_{il}=r'_{B^c,l}|(Z_B)_{li}|$, so
+The terms $1$ account for the unchanged block. Cramer's rule
+gives $c_i=1/r_{B,i}$. Put
 \[
-             \frac{r_{B,i}}{r_{B,k}}
-           = \frac{\gamma_{li}\gamma'_{kl}}
-                   {\gamma_{lk}\gamma'_{il}} .
+ X_i=d_i\frac{1+\sum_l z_{li}^{-1}}{e+1},\qquad
+ Y_l=h_l\frac{1+\sum_i z_{li}^{-1}}{d+1},\qquad
+ X=(\av_i X_i^\nu)^{1/\nu},\quad Y=(\av_l Y_l^\nu)^{1/\nu}.
 \]
-All four evaluations have the stated probability bound, by the
-complementary law and the same proof on the other array.
-The ratio exceeds $a$ when all four lie in the interval.
+Thus $X_i$ is $T_{B-i}$ with the mean of order $\nu$.
+Since the absolute exchange matrix transposes under
+complementation, $Y_l$ is its counterpart on the other array.
+The square-block laws agree after complementation. Therefore
+\begin{equation}\label{eq:xy}
+ X,Y\ge1,\qquad \E_0 X^\nu,\ \E_0 Y^\nu\prec K^\nu .
+\end{equation}
+The lower bound follows from the arithmetic and harmonic
+means, and the upper estimates follow from Lemma~\ref{le:square}.
+
+Set $H_i=\av_l(z_{li}/h_l)$, $J_k=\av_l(h_l/z_{lk})$ and
+$L_i=d_i/c_i$. Then $\av_i H_i^\nu\le2$ by Jensen and
+$\av_k J_k\le2Y$. For every $l$ we have
+\[
+ \frac{c_i}{c_k}=
+  \frac1{L_i}\frac{z_{lk}}{c_k}\frac{z_{li}}{h_l}
+                 \frac{d_i}{z_{li}}\frac{h_l}{z_{lk}} .
+\]
+Take geometric means over $l$, bounding each factor separately
+by its arithmetic mean. The averages of $z_{lk}/c_k$ and
+$d_i/z_{li}$ are at most $2$ and $2X_i$ respectively. Hence
+\begin{equation}\label{eq:fourmeans}
+              c_i/c_k\le 4H_iX_iJ_k/L_i .
+\end{equation}
+
+For $\nu=1$ we have $L_i=1$. Average the square root of
+\eqref{eq:fourmeans} in $i,k$ independently. Cauchy--Schwarz
+in $i$ and Jensen in $k$ give a bound $C\sqrt{XY}$. Average
+in $B$ using \eqref{eq:xy} and Cauchy--Schwarz once more.
+
+For $\nu=2$ split the columns according to whether their
+root-mean-square is large relative to their mean.
+The part of $\av_{i,k}c_i/c_k$ from $L_i>\sqrt X$ is at most
+\[
+       \frac4{\sqrt X}(\av_i H_i X_i)(\av_k J_k)
+                         \lesssim \sqrt X\,Y.
+\]
+On the remaining columns use Cauchy--Schwarz directly on the
+sum defining $c_i$, pairing with the column for $k$. It gives
+\[
+ \frac{c_i}{c_k}\le
+     \frac1{(e+1)c_i}+
+     \av_l\frac{z_{li}}{c_i}\frac{z_{li}}{h_l}\frac{h_l}{z_{lk}} .
+\]
+The first term is at most one. For fixed $l$ the last factor
+has mean in $k$ at most $2Y_l$. Also
+$\av_i(z_{li}/h_l)^2\le2$. Cauchy--Schwarz in $i$ and then
+in $l$ bounds this part of the mean by
+\[
+  1+C Y\left(\av_i\one_{\{L_i\le\sqrt X\}}\av_l(z_{li}/c_i)^2
+          \right)^{1/2}
+    \le 1+C'Y\sqrt X ,
+\]
+since the inner average is at most $2L_i^2$.
+Now $\E_0[Y\sqrt X]\le(\E_0Y^2)^{1/2}(\E_0 X)^{1/2}
+\prec K^{3/2}$. In both cases excluding $i=k$ costs at most a
+factor of two.
 \end{proof}
+
+\subsection{Short tuples}
+
+Let $P_h=S_1/S_h$ for $h\ge1$. In particular $P_3\prec K^2$.
+We will use the following estimate in several dimensions.
 
 \begin{lemma}\label{le:short}
-For $F$ sampled at level fourteen let $Y$ be a uniform ordered list
-of $1\le j\le13$ distinct exterior labels and $Z$ the matrix of their
-restrictions $z_i$ to $E_F$. Write $V=V_F(Y)$ and
-$P=S_1/S_{14}$. For $0<a\le1$,
+Take $F$ of level $3\le H\le21$, and choose a uniform ordered list
+$Y$ of $1\le j<H$ distinct exterior labels. Let $Z$ consist of
+their rows in $E_F$ and let $\sigma$ be the least of the $j$
+singular values of $Z$. For $0<a\le1$,
 \begin{equation}\label{eq:short}
-       \E_{14}\frac{\one_{\{\smin(Z)\le a\}}}{V}
-                               \lesssim P K^5 a^{1/8}.
+ \E_H\frac{\one_{\{\sigma\le a\}}}{V_F(Y)}
+                          \prec P_H K^{1+\lambda} a^\theta.
 \end{equation}
-Here $\smin$ is the smallest of the $j$ singular values.
 \end{lemma}
+
 \begin{proof}
-Take $J$ at level $h$, $1\le h\le13$, and $i$ uniform in $J$.
-Extend by $h$ uniform distinct rows $Y_0$ to a square block $B$,
-writing $k$ for the first new label.
-For \emph{each} $J$, with probability at least $1/2$,
-all those restrictions in $E_J$ have bounded length, by
+First take a set $J$ of level $h=H-j$ and $i$ uniform in $J$.
+Extend $J$ to a square block $B$ by a uniform list $Y_0$ of $h$
+rows with first member $k$. Conditional on $J$, with probability
+at least $1/2$ all these rows have bounded length in $E_J$ by
 \eqref{eq:length}. On this event
 \[
- V_J(Y_0)=r_{B,k} V_J(Y_0-k)\lesssim \min(1,r_{B,k})
+ V_J(Y_0)=r_{B,k}V_J(Y_0-k)\lesssim\min(1,r_{B,k}).
 \]
-where both volumes are bounded by \eqref{eq:comp}.
-Also $r_{B,i}\lesssim r_{J,i}$. Weighting back to level zero gives
+Also $r_{B,i}\lesssim r_{J,i}$ by \eqref{eq:comp}. If $r_{J,i}\le C a$
+for a fixed constant $C$, on the same event
 \[
- \PP_h\{r_{J,i}\le a\}
- \lesssim\frac{S_0}{S_h}
-     \E_0 \min(1,a r_{B,k}/r_{B,i})
- \lesssim\frac{S_0}{S_h}K^2 a^{1/8}.
+          V_J(Y_0)\lesssim \min(1,a r_{B,k}/r_{B,i}).
 \]
-Indeed on $r_{J,i}\le a$ the preceding minimum with $r_{B,k}$
-is bounded by $C\min(1,a r_{B,k}/r_{B,i})$. The pair $i,k$
-in the deletion law is uniform among distinct labels of $B$.
-The last step integrates \eqref{eq:ratio} by the layer formula
-over $0<t<1$, using $\int_0^1 t^{-1/8}\dd t<\infty$.
+Write $\mathcal A=\{r_{J,i}\le Ca\}$ and let $\mathcal L$ be
+the bounded-length event. Conditioning on $J,i$ gives
+\[
+ \tfrac12\PP_h(\mathcal A)
+ \le\E_h\one_{\mathcal A\cap\mathcal L}
+ \lesssim \E_h\frac{\min(1,a r_{B,k}/r_{B,i})}{V_J(Y_0)}.
+\]
+Use \eqref{eq:law} and $\min(1,x)\le x^\theta$ for $x\ge0$.
+The two labels $i,k$ are
+uniform and distinct in the deletion experiment, so
+\[
+ \PP_h\{r_{J,i}\le C a\}
+       \prec (S_0/S_h) K^\lambda a^\theta
+\]
+by Lemma~\ref{le:ratio}.
 
-For $\smin(Z)\le a$ some row is within $\sqrt j\,a$ of the
-span of the remaining ones, by taking a coefficient of magnitude at
-least $1/\sqrt j$ in a minimizing combination. Hence for some $i\in Y$,
-$r_{F\cup Y,i}\lesssim a$ by \eqref{eq:comp}. Use \eqref{eq:law}
-with $h=14-j$ as the new level and sum the preceding bound over
-the $j$ labels. The two density factors give
-$(S_h/S_{14})(S_0/S_h)\lesssim P K^2$ by \eqref{eq:square}
-applied to $f=1$. This gives even $P K^4 a^{1/8}$.
+For $\sigma\le a$, some row in $Y$ lies within $\sqrt j\,a$ of
+the span of the others, since a unit minimizing combination has
+a coefficient of size at least $1/\sqrt j$. By \eqref{eq:comp}
+we then have $r_{F\cup Y,i}\lesssim a$ for some $i\in Y$.
+Apply \eqref{eq:law} to that event at level $H$ and sum over
+the $j$ choices. The factors give
+$(S_h/S_H)(S_0/S_h)=P_H Q$. Since
+$Q\prec K$,
+this proves \eqref{eq:short}.
 \end{proof}
-\section{Slab counts}\label{sec:slabs}
 
-Take the array with $e=m$, so $d\ge m$. Fix from now on
-\begin{equation}\label{eq:scales}
- \begin{gathered}
- m=K^{31000},\quad R=K^{800},\quad T=K^{15000},
-       \quad t=K^{290},\\
- s=K^{-650},\quad b=K^{-14},\quad B=K^{690},\quad \eta=K^{-14000}.
- \end{gathered}
-\end{equation}
-Here $R,T$ will be wide slabs, $t$ a narrower one, $s$ an angular
-cutoff, $b,\eta$ two thresholds for conditioning and $B$ a bound
-on a product of coefficients. Sample $F$ at level fourteen, write
-$z_j$ for exterior restrictions in the fixed Euclidean coordinates
-of $E_F$, and take a uniform unit vector $y$ there. For
-weights $0\le a_j\le1$ depending only on $F$ define
+\section{Counts with a direction chosen after sampling}
+\label{sec:slabs}
+
+For a fixed array we choose a small number of coordinates in
+which a signal can move. In that space we sample a point by
+volume. We count the rows whose evaluation there is small,
+measuring offsets in units of $1/e$. The comparison will be
+between two counts, each divided by the corresponding width.
+
+The moment order $p$ and the largest order $k$ will both be
+even, with $2\le p\le k\le20$. Start by choosing $F$ at level
+$h_*=p+1$. Within $F$ choose distinct labels $i,l$ and a list
+$Z$ of $k-p$ further distinct labels, all uniformly in order. Put
 \[
- M_t(a)=\frac1t\sum_{j\notin F}a_j
-                       \one_{\{|m\langle z_j,y\rangle|\le t\}} .
+       E_F\subset W=E_{F-i}\subset T_*=E_{F\setminus(\{i,l\}\cup Z)}.
 \]
-Write $M_t$ for the unweighted statistic and call the selected
-indices the $t$-slab. Expectations without subscript in this
-section include $F,y$.
+These spaces have dimensions $p+1$, $p+2$ and $k+3$. The
+list $Z$ allows several moment orders to use the same cutoff
+on row lengths, as we will see in Section~\ref{sec:move}.
+Give $W$ a Euclidean metric as in Section~3 depending only on
+$F,i$. In the induced metric on $E_F$ take $y'$ uniformly by
+volume on $1\le\|y'\|\le2$. For weights $b_j$ depending only
+on $F,i,l,Z$ set
+\[
+            M_v(b)=\frac1v\sum_{j\notin F} b_j
+                  \one_{\{|e a_j y'|\le v\}} .
+\]
 
 \begin{lemma}\label{le:count}
-For $1\le v\le U\le4T$, with $P=S_1/S_{14}$ as in
-Lemma~\ref{le:short},
+Let $e^{-1}\le v\le U\le e$ and $|b_j|\le1$. With the
+parameters $\theta,\lambda$ from \eqref{eq:ratio}, put
 \[
- \E M_v^j\lesssim P\quad(1\le j\le13),\qquad
- \E M_v^{14}\lesssim P K^2,\qquad
- \E|M_v(a)-M_U(a)|^{12}\lesssim P K^5(v^{-6}+K^{-1750}).
+ u=3+\lambda,\qquad
+ d_p(v)=\max(v^{-p/2},v^{1-p}),\qquad
+ f_p(v)=\max(1,v^{1-p}) .
 \]
+Averaging over the choices just described gives
+\begin{equation}\label{eq:moment}
+ \E |M_v(b)-M_U(b)|^p \prec
+ P_{p+1}\left[
+   \frac{K^{\one_{\{p=2\}}}}{P_3}d_p(v)
+       +K^{u-2} f_p(v)(U/e)^\theta\right] .
+\end{equation}
 \end{lemma}
 \begin{proof}
-For $j\le14$ distinct labels and $Z,V$ as in Lemma~\ref{le:short},
-now including $j=14$, the probability all are in the $v$-slab
-is at most $C(v/m)^j/V$. Indeed give $y$ an independent radius
-uniform between one and two. The result has bounded density
-on a bounded shell. The constraints with twice the widths have
-volume bounded as stated by changing variables in the row span,
-using \eqref{eq:comp}. In the $q$th power expansion, terms on
-$j\le q$ distinct labels cost at most
-$C v^{j-q} S_{14-j}/S_{14}$ by \eqref{eq:law}. This proves the
-first two bounds by monotonicity and Lemma~\ref{le:square}.
-
-For $j\le12$ distinct labels the density of the list of offsets
-$m Z y$ at $w\in\R^j$ equals
+Fix $j\le p$ distinct exterior labels $Y$ and write $X$ for
+their row matrix in $E_F$. Conditional on $F,i,l,Z$, the
+joint density of their offsets $e X y'$ at $w\in\R^j$ is
 \begin{equation}\label{eq:density}
- \frac{c_j}{m^j\sqrt{\det(ZZ^\T)}}
- \left(1-\norm{Z^\T(ZZ^\T)^{-1} w/m}^2\right)^{(12-j)/2}
+ \frac{c_{j,h_*}}{e^j\sqrt{\det(XX^\T)}}
+ \left[(4-r^2)_+^{(h_*-j)/2}-(1-r^2)_+^{(h_*-j)/2}\right],
+ \qquad r=\|X^\T(XX^\T)^{-1}w/e\|.
 \end{equation}
-inside the ellipsoid where the norm is less than one, and zero
-outside. Here $c_j>0$ depends only on $j$.
-This follows by taking the first $j$ spherical coordinates
-along an orthonormal basis of the row span and applying the
-linear change of variables. For $j=13$ the same calculation gives
-exponent $-1/2$.
+Here $a_+=\max(a,0)$. For the volume $\beta_s$ of the
+unit ball in $\R^s$ the constant is
+$c_{j,h_*}=\beta_{h_*-j}/[(2^{h_*}-1)\beta_{h_*}]$.
+Indeed the shortest preimage has length $r$. The volume
+of the fiber is a difference of two ball volumes.
 
-In the twelfth power expansion of the difference each label
-of multiplicity $l$ contributes the $l$th power of
-$v^{-1}\one_{\{|w_i|\le v\}}-U^{-1}\one_{\{|w_i|\le U\}}$
-times its fixed weight to power $l$. The absolute integral in that
-coordinate is at most $C v^{1-l}$.
-When $\smin(Z)>\eta$ the density on the box is the constant
-prefactor in \eqref{eq:density} times $1+O(K^{-4000})$, since
-$(U/(m\eta))^2=O(K^{-4000})$. Under a constant density each singleton
-makes the integral zero. The remaining terms have $j\le6$ and cost
-at most $C P v^{-6}$ after summation, using \eqref{eq:comp}
-and \eqref{eq:law}. The relative approximation error costs
-$O(P K^{-4000})$. On the omitted tuples use the prefactor as
-an upper bound for the density, then Lemma~\ref{le:short} at
-$a=\eta$. Their cost is at most $C P K^5\eta^{1/8}$.
+Let $\sigma$ be the least row singular value. On $|w_i|\le U$
+the density differs from its value at zero by at most
+\[
+          \frac{C}{e^j V_F(Y)}
+                       \min\{1,(U/(e\sigma))^2\} .
+\]
+Use \eqref{eq:comp} and the expansion in $r^2$ near zero.
+Elsewhere boundedness of the bracket suffices.
+
+Expand the $p$th moment. Each label of multiplicity $a$ gives
+the $a$th power of
+$v^{-1}\one_{\{|w_i|\le v\}}-U^{-1}\one_{\{|w_i|\le U\}}$,
+times $b_i^a$, where the coordinate is indexed by that label.
+Its absolute integral is $O(v^{1-a})$. When $a=1$ the signed
+integral vanishes. For the constant part of the density
+only $j\le p/2$ can therefore contribute. The $O(e^j)$
+choices and \eqref{eq:law} give a bound
+\[
+             C v^{j-p} S_{p+1-j}/S_{p+1}.
+\]
+We have $v^{j-p}\le d_p(v)$. For $p\ge4$ the remaining level
+is at least three. For $p=2$ it is two, costing one extra
+factor $S_2/S_3\prec K$ in the comparison with $P_{p+1}/P_3$.
+
+For the error term use all $j\le p$ and $v^{j-p}\le f_p(v)$.
+Write the minimum in the error bound as the integral over
+$0<t<1$ of $\one_{\{\sigma\le U/(e\sqrt t)\}}$. Apply
+\eqref{eq:short}, using the bound $S_{p+1-j}/S_{p+1}\le P_{p+1}$
+for cutoffs exceeding one. The proof of that estimate covers
+the singular value event by an event in the $D$'s alone, so it
+also holds in our induced metric and with the further labels.
+Now $\int_0^1 t^{-\theta/2}\dd t<\infty$. This gives
+\eqref{eq:moment}.
 \end{proof}
 
-\subsection*{Well-conditioned tuples in a wide slab}
-Take $A_0$ a sufficiently large absolute constant.
-Call a list of thirteen distinct exterior indices good if
-$\norm{z_j}\le A_0$ on the list and the least singular value
-of the thirteen projected rows is at least $b$.
-Then
-\begin{equation}\label{eq:many}
-   \E\,R^{-13}\#\{\text{ordered good lists in the $R$-slab}\}
-                       \gtrsim 1 .
+\subsection{Testing a response above a threshold}
+Fix a large absolute $A_1$ and a positive number $b$. We first
+limit the length of a row on $T_*$. Then measure its response
+to a direction $w\in W$, counting only the excess above $b$.
+Put
+\begin{equation}\label{eq:marks}
+ b_j=\one_{\{\sup_{x\in T_*,\,N(x)\le1}|a_j x|\le A_1\}},
+ \qquad b_j(w) = b_j\bigl(|a_j w|-b\bigr)_+ .
 \end{equation}
-Indeed a uniform ordered list has all lengths within the bound
-with probability at least $3/4$ by the first moment bound \eqref{eq:length}.
-On these lengths a least singular value below $b$ gives
-$V\le C b$, with probability at most
-$C b S_1/S_{14}\lesssim K^{-1}$. On good lists the density
-formula at $j=13$ is bounded below by $c/m^{13}$ on the box,
-since $R/(mb)$ tends to zero and $V\lesssim A_0^{13}$.
-There are $(m+14)\cdots(m+2)$ ordered lists, proving \eqref{eq:many}.
+In each coordinate hyperplane of $W$ take the unit sphere.
+Write $\mathcal S$ for their union.
 
-For fixed $F$ take a net of unit vectors $w'$ in $E_F$ of mesh
-$b/(100 A_0)$, of size at most $C K^{196}$ by ball packing.
-For each such vector we use the weights
+\begin{lemma}\label{le:net}
+The right side of \eqref{eq:moment} also bounds
 \[
-           a_j(w',\lambda)
-           =\one_{\{\norm{z_j}\le A_0,\,
-                     |\langle z_j,w'\rangle|\ge \lambda b\}},
-                \qquad \lambda=1/2,\ 1/8 .
+     \E\sup_{w\in\mathcal S}
+                |M_v(b(w))-M_U(b(w))|^p
 \]
-Say an outcome is regular if for every net member
+in the sense of $\prec$, uniformly in the fixed threshold $b$.
+\end{lemma}
+\begin{proof}
+The functions $b_j(w)$ are bounded and Lipschitz on the unit
+sphere, with absolute constants by the row cutoff and norm
+comparison. In particular taking a positive part costs nothing
+in the Lipschitz bound.
+
+On each sphere take nets of mesh $2^{-a}$, starting at $a=0$
+and stopping at the first mesh at most $e^{-3}$. A net of at most
+$C 2^{pa}$ points suffices by packing disjoint spherical caps on
+a sphere of dimension $p$. Join each point to a nearest point
+at the preceding level. For an edge the weights differ by
+$O(2^{-a})$. Bound the moment of the maximum increment by
+the sum of the $p$th moments. Applying Lemma~\ref{le:count}
+to the rescaled differences gives a factor $2^{-pa}$ which
+cancels the number of points. Use the same lemma for the
+initial nets and sum in $L^p$ over $O(\log m)$ levels.
+The last approximation costs $O(e^{-2}/v)=O(e^{-1})$
+pointwise, absorbed by the first term of \eqref{eq:moment}
+since $P_{p+1}\ge P_3$ and $v\le e$.
+\end{proof}
+
+\section{A pair of almost parallel rows}\label{sec:pair}
+
+We now construct a sample with a large change in its counts.
+Begin in dimension three. Rows with small readings point almost
+along a plane, so projecting onto that plane gives two nearby
+directions. The pair will determine a direction of weak response.
+The main task here is to find enough other rows with a strong
+response in that same direction.
+
+\subsection{Scales}
+Use the following ordered lists, with $k$ the first order.
+The numbers $N_\nu$ are those of Theorem~\ref{th:gain}.
 \[
-               |M_R(a(w',1/2))-M_T(a(w',1/2))|
-                                    \le K^{-14}/2.
+\begin{array}{c|ccccc}
+  \nu&\theta&u&\Delta&N_\nu&\text{successive orders}\\\hline
+  1&1/2&4&10&640/9&20,18,14,2\\
+  2&1&9/2&98/17&481/17&14,8,2
+\end{array}
 \]
-By Markov's inequality and the union bound, the probability
-of irregularity is at most
-\begin{equation}\label{eq:irreg}
-                 C P K^{196+168+5-1740}=C P K^{-1371}.
+For each order $p$ in the list define
+\begin{equation}\label{eq:budget}
+ \Gamma=K^\Delta \xi^7,\quad B_p=K^p\xi,\qquad
+             w_p=\left(\Gamma B_p K^{\one_{\{p=2\}}}\xi\right)^{2/p}.
 \end{equation}
-Discarding irregular outcomes in \eqref{eq:many} costs at most
-$(\E M_R^{14})^{13/14}(C P K^{-1371})^{1/14}=o(1)$,
-since $1\le P\lesssim K^{13}$ by \eqref{eq:one}.
+The factor at $p=2$ pays for the extra $K$ in
+\eqref{eq:moment}. The cost of finding the pair will be
+roughly $\Gamma$ and the cost of freeing $p$ labels will
+be at most $B_p$, apart from volume factors.
 
-\subsection*{Choosing the pair}
-Use eleven ordered distinct labels $I$ from the $R$-slab as
-auxiliary rows. Write $\Pi$ for projection within $E_F$ off
-the eleven projected rows, onto a three-dimensional space. For this list call a further label $i$
-from the $R$-slab eligible if at least $R K^{-14}$ final labels
-$j$ in that slab give a good list $(I,i,j)$. Let $N_I$ count
-the eligible labels, setting $N_I=0$ on irregular outcomes.
-The cost of discarding the ineligible lists in \eqref{eq:many}
-is at most $K^{-14}\E M_R^{12}=o(1)$.
-Thus
+\begin{table}[ht]
+\centering
+\caption{The parameters of the selection. The last two columns
+give the power of $K$ in each definition. Powers of $\xi$
+decide the comparisons when the main powers agree.}
+\label{tab:powers}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Purpose & Definition & $\nu=1$ & $\nu=2$\\
+\midrule
+Reference angle & $s_0=\Gamma^{-1}$ & $-10$ & $-98/17$\\
+Singular value cutoff & $\eta=(K^u\Gamma\xi)^{-1/\theta}$ & $-28$ & $-349/34$\\
+Coefficient cutoff & $L_0=K(K^2\Gamma)^{1/(2\nu)}\xi$ & $7$ & $50/17$\\
+First width & $w_k$ from \eqref{eq:budget} & $3$ & $48/17$\\
+Pair selection & $R=\Gamma\xi$ & $10$ & $98/17$\\
+Wide count & $T=R\xi/\eta$ & $38$ & $545/34$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All widths measure the offsets after multiplication by $e$.
+Here $\xi=K^{o(1)}$ grows faster than every fixed power of
+$\log m$. We will use the comparisons
+\begin{equation}\label{eq:prelim}
+  K^2\xi\,T/e=o(1),\qquad K^5R\Gamma/e=o(1),
+  \qquad R/\eta=o(T),\qquad s_0 L_0 w_k=o(1).
+\end{equation}
+The first two follow by substituting $m=(K\xi)^{N_\nu}\le e$.
+The third ratio is $\xi^{-1}$. The last expression is
+$\xi^{-8/5}$ for $\nu=1$ and $\xi^{-83/28}$ for $\nu=2$.
+In particular all four estimates retain a strict margin after
+multiplication by any fixed power of $\log m$.
+
+\subsection{Labels that survive a later deletion}
+
+Choose $D$ of level three. Use fixed Euclidean coordinates in
+$E_D$ satisfying \eqref{eq:length} and write $x_j$ for the
+exterior rows there. We will later delete a uniform list $Y$ of
+$k$ labels from $D$. For now use only the distribution of $Y$.
+Keep a label $j\notin D$ in a list $L=L(D)$ if
 \[
-       \E R^{-11}\sum_I (N_I/R) M_R\gtrsim 1,
-       \qquad
-       \E R^{-11}\sum_I (N_I/R)^2\gtrsim K^{-13}.
+ \PP_Y\left\{\sup_{x\in E_{D\setminus Y},\,N(x)\le1}|a_jx|
+                                \le A_1\right\}\ge 99/100 .
 \]
-For the second inequality apply Cauchy--Schwarz, since
-$\E R^{-11}\sum_I M_R^2\le\E M_R^{13}\lesssim K^{13}$.
+For a sufficiently large absolute $A_1$ this gives $|L|\ge e/2$.
+Indeed for each $Y$ the mean of these suprema over the exterior of
+$D$ is bounded by \eqref{eq:length} at level $k+3$ and norm
+equivalence. Use Markov's inequality twice. In particular all
+$\|x_j\|$ for $j\in L$ are bounded. Use this $A_1$ throughout
+\eqref{eq:marks}. The list need not survive as a whole. Its individual probability bounds will suffice.
 
-Whenever there is an eligible label the matrix of auxiliary rows
-has least singular value at least $b$. Therefore the unit
-normalization $y_0$ of $\Pi y$ satisfies
-$\norm{y-y_0}\lesssim R/(mb)$. For every eligible $i$ one has
-$\norm{\Pi z_i}\ge b$ and
-$|\langle z_i,y_0\rangle|\lesssim R/(mb)$.
-Consequently its projected line makes angle $O(R/(mb^2))=o(s)$
-with the plane perpendicular to $y_0$ in the three-space.
-Project onto this plane and partition its projective circle
-into $O(1/s)$ arcs of length at most $s/2$. Cauchy--Schwarz
-on the arc counts gives at least $c s N_I^2-N_I$
-ordered distinct eligible pairs $i,l$ with
+Choose $y$ uniformly by volume on $1\le\|y\|\le2$ in $E_D$.
+For $1\le v\le T$ put
 \[
-                         \sin\angle(\Pi z_i,\Pi z_l)\le s.
+ C_v=\{j\notin D:|ea_j y|\le v\},\qquad
+ B_v=|C_v|/v.
 \]
-It follows that the expected number of resulting lists $Y=(I,i,l)$
-divided by $R^{13}$ is at least $c s K^{-13}$, since the diagonal
-cost is $O(K^{13}/R)$. Omit any such list with least singular
-value at most $\eta$. By the shell bound in the proof of
-Lemma~\ref{le:count} and Lemma~\ref{le:short}, the normalized
-loss is at most $C P K^{5-1750}=o(sK^{-13})$.
+Here the counts include all exterior labels, even those outside $L$.
+We have
+\begin{equation}\label{eq:3counts}
+  \E B_v\prec K,\qquad \E B_v^2\lesssim P_3\prec K^2,\qquad
+  \E B_v^3\prec K^3.
+\end{equation}
+For $j=1,2$ distinct exterior labels the probability of inclusion
+is at most $C(v/e)^j/V_D(Y')$ for their list $Y'$, as in
+\eqref{eq:density} in dimension three. For $j=3$ use the volume
+bound by the invertible linear change of coordinates.
+Terms in the $q$th moment with $j\le q$ distinct labels therefore
+cost $O(v^{j-q} S_{3-j}/S_3)$ by \eqref{eq:law}. Use
+\eqref{eq:one} and Lemma~\ref{le:square}.
 
-\section{Changing the normal}\label{sec:move}
+\subsection{A usable height above a line}
 
-Let $Y=(I,i,l)$ be a remaining list and put $J=F\cup Y$.
-Write $v$ for the unit normal in $E_F$ to the restrictions indexed by
-$Y$, with sign chosen so that
+For $i\in L\cap C_R$ and $j\in L\cap C_T$, $j\ne i$, put
+$h_{ij}=\dist(x_j,\R x_i)$. A pair of interest has $x_i$
+no longer than $x_j$. We group the pairs by the length
+of $x_i$ and the height $h_{ij}$. This lets us apply a
+\emph{single} positive threshold to all selected samples.
+
+There are fixed dyadic scales $r,h$ with
+$r,h\lesssim1$ and $rh\gtrsim K^{-2}/\xi$ for which
+\begin{equation}\label{eq:mixed}
+       (\log(2m))^{-2}\lesssim
+                    \E\frac1R\sum_i\|x_i\|U_i ,
+\end{equation}
+where
+\[
+ U_i=\frac1T\sum_{\substack{j\in L\cap C_T,\ \|x_j\|\ge r\\
+                                  h\le h_{ij}<2h}} h_{ij}
+ \quad\text{if }i\in L\cap C_R,\quad r\le\|x_i\|<2r ,
+\]
+and $U_i=0$ otherwise.
+
+Indeed for every $D$ a positive fraction of all ordered
+exterior pairs $i,j$ lie in $L^2$ with $i\ne j$ and
+$\|x_i\|\le\|x_j\|$. The expected fraction with area
+$\|x_i\|h_{ij}<K^{-2}/\xi$ is $o(1)$ by
+\eqref{eq:comp} and the mean reciprocal volume
+$P_3\prec K^2$. The remaining pairs in $L^2$ have two-row
+least singular value at least $c K^{-2}/\xi$ since the
+two lengths are bounded. By \eqref{eq:density} in dimension
+three,
+\[
+        \PP_y\{i\in C_R,\ j\in C_T\}
+                  \ \gtrsim\ \frac{RT}{e^2\|x_i\|h_{ij}} .
+\]
+The shortest preimages of the rectangle have lengths
+$O(K^2\xi\, T/e)=o(1)$. Multiplying by $\|x_i\|h_{ij}$
+cancels the area in the denominator. There are
+$O((\log m)^2)$ bin pairs to consider. Retaining one of
+them and relaxing $\|x_j\|\ge\|x_i\|$ to $\|x_j\|\ge r$
+gives \eqref{eq:mixed}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,line cap=round]
+\begin{scope}[shift={(3.17,2.10)}]
+  \node[ink] at (0,2.08) {Two offsets at the same sample};
+  \fill[sea!9] (-2.12,-.47) rectangle (2.12,.47);
+  \fill[rust!12] (-.63,-1.36) rectangle (.63,1.36);
+  \fill[ink!20] (-.63,-.47) rectangle (.63,.47);
+  \foreach \r in {-.63,.63}
+    \draw[rust,thick,dashed] (\r,-1.36)--(\r,1.36);
+  \foreach \r in {-.47,.47}
+    \draw[sea,thick] (-2.12,\r)--(2.12,\r);
+  \draw[slate,->] (-1.34,0)--(2.46,0) node[right] {$e a_jy$};
+  \draw[slate,->] (0,-.89)--(0,1.55) node[right] {$e a_i y$};
+  \draw[<->,sea] (-1.57,-.47)--node[left,fill=white,inner sep=1pt] {$2R$}(-1.57,.47);
+  \draw[<->,rust] (-.63,-1.04)--node[below,inner sep=1.5pt] {$2T$}(.63,-1.04);
+  \fill[ink] (.34,.23) circle (2pt);
+  \node[slate] at (0,-1.90) {Area $4RT$ in offset coordinates};
+\end{scope}
+\draw[guide] (7.15,.06)--(7.15,4.32);
+\begin{scope}[shift={(10.72,1.17)}]
+  \node[ink] at (0,3.01) {Two projected rows};
+  \draw[guide] (0,0)--(2.45,0);
+  \draw[guide] (38:2.65)--({2.65*cos(38)},0);
+  \draw[sea,line width=1pt,->] (0,0)--(2.72,0) node[below] {$x_i$};
+  \draw[rust,line width=1pt,->] (0,0)--(38:2.65) node[above] {$x_j$};
+  \draw[slate] (1.89,0)--(1.89,.20)--(2.09,.20);
+  \draw[ink] (.64,0) arc (0:38:.64);
+  \draw[slate,<->] (2.37,0)--(2.37,1.63);
+  \node[slate] at (2.72,.86) {$h$};
+  \fill[ink] (0,0) circle (1.55pt);
+  \node[slate,align=center] at (-1.47,1.64) {$h=\dist(x_j,\R x_i)$};
+  \draw[guide] (-.69,1.39)--(-.18,1.06)--(2.35,1.06);
+  \node[slate] at (.05,-.97) {Area $\|x_i\| h$ in the row plane};
+\end{scope}
+\end{tikzpicture}
+\caption{The cancellation in \eqref{eq:mixed}. The joint density
+near zero is proportional to $1/(e^2\|x_i\|h)$ up to fixed
+factors. The weight $\|x_i\|h$ in the sum cancels it. The scales
+are schematic.}
+\label{fig:mixed}
+\end{figure}
+
+\subsection{An angular window}
+
+For either $a=R$ or $a=T$ the one-row density bound gives
+\begin{equation}\label{eq:rowmass}
+      \E\frac1a\sum_{j\in C_a}\|x_j\|\lesssim1 .
+\end{equation}
+The length cancels its reciprocal in that bound.
+Discard $U_i<(\log(2m))^{-4}$ at a cost
+$O((\log(2m))^{-4})$ in \eqref{eq:mixed}. Since
+$U_i\lesssim B_T$, the contribution from $U_i>K^{31/10}$
+is bounded by $C K^{-31/10}\E[B_R B_T^2]\prec K^{-1/10}$
+using H\"older and \eqref{eq:3counts}. In one fixed dyadic
+interval $[V,2V)$ the remaining contribution is at least
+$c(\log(2m))^{-3}$. Henceforth retain just those $i$ in
+that interval, put $\rho_i=\|x_i\|$ on the retained labels
+and set $\rho_i=0$ elsewhere. Write
+\[
+      A_*=\frac1R\sum_i \rho_i,\qquad
+             s=s_0 V h/r,\qquad t=w_k/V .
+\]
+Then $1\prec V\le K^{31/10}$, $s=o(1)$ and $K^2\xi R/e=o(s)$.
+Indeed $h/r$ and $r/h$ are at most $C K^2\xi$, while
+$\Delta>31/10+2$. The last comparison follows from
+\eqref{eq:prelim}. The width $t$ may fall below one but is
+larger than $e^{-1}$ by Table~\ref{tab:powers}.
+
+When $A_*>0$, taking one retained $i$ gives
+\[
+       V r/h \le \frac2T\sum_{j\in C_T}\|x_j\|,
+\]
+since the summands of $U_i$ have height at most $2h$ and
+length at least $r$. Thus \eqref{eq:rowmass} bounds
+$\E[\one_{\{A_*>0\}}V r/h]$. Cauchy--Schwarz gives
+\begin{equation}\label{eq:mass}
+      \Gamma^{-1}\prec
+         \frac{s_0(\E V A_*)^2}
+                   {\E[\one_{\{A_*>0\}}V r/h]}
+                   \le \E\,s A_*^2 .
+\end{equation}
+
+Each retained line lies within angle $O(K^2\xi R/e)=o(s)$
+of the plane perpendicular to $y$. Project onto this plane
+and divide the circle of unoriented lines into $O(1/s)$
+arcs of length at most $s/2$. Applying Cauchy--Schwarz to
+the sums of $\rho_i$ in these arcs gives
+\begin{equation}\label{eq:close}
+ \Gamma^{-1}\prec \E\frac1{R^2}
+ \sum_{\substack{i\ne l\\\sin\angle(x_i,x_l)\le s}}\rho_i\rho_l .
+\end{equation}
+The discarded diagonal contributes $O(1/R)$ by boundedness
+of the lengths on $L$ and \eqref{eq:rowmass}, and
+$\Gamma/R=\xi^{-1}$.
+
+Next discard pairs with two-row least singular value at most
+$\eta$. By the two-row density upper bound and
+Lemma~\ref{le:short} in dimension three, their cost is
+\begin{equation}\label{eq:singularcost}
+             \prec P_3 K^{1+\lambda}\eta^\theta
+                      \prec K^u\eta^\theta=\Gamma^{-1}/\xi .
+\end{equation}
+
+\subsection{Changing the order of selection}
+
+Write $J=D\cup\{i,l\}$. Consider a second experiment. Take $J$
+at level one and choose a uniform ordered pair $i,l$ in $J$.
+Denote this law by $\mathbb P_*$. For any condition
+$\mathcal A$ on $D,i,l,y$,
+\begin{equation}\label{eq:swap}
+ \E R^{-2}\sum_{i\ne l}\rho_i\rho_l\one_{\mathcal A}
+ \lesssim P_3\,\PP_*\{\text{there is a } y
+             \text{ with }\rho_i\rho_l>0\text{ satisfying }\mathcal A\}.
+\end{equation}
+Indeed the weights are bounded and require both labels to be
+in $C_R$. Use the two-row density upper bound and \eqref{eq:law}.
+In the second experiment \eqref{eq:G} holds for every $J$, so
+$\E_*G_{J,i}^\nu G_{J,l}^\nu\prec K^{2\nu}$. Discard the pairs
+for which both coefficients $G_{J,i},G_{J,l}$ exceed $L_0$.
+By \eqref{eq:swap} and Markov's inequality the cost is
+\begin{equation}\label{eq:gcost}
+                 \prec P_3 K^{2\nu}/L_0^{2\nu}
+                 \prec K^{2+2\nu}/L_0^{2\nu}=\Gamma^{-1}\xi^{-2\nu}.
+\end{equation}
+
+Thus each discarded contribution is smaller than
+$\Gamma^{-1}$ by a fixed power of $\xi$.
+Apply \eqref{eq:swap} to the
+surviving pairs. By symmetry of the ordered pair we may require
+$G_{J,i}\le L_0$ at a cost of at most two. It follows that
+\begin{equation}\label{eq:deletion}
+    \Gamma^{-1}/P_3\prec
+    \PP_*\{\text{a sample } y \text{ retains this pair}\}.
+\end{equation}
+Here the event requires positive weights $\rho_i,\rho_l$,
+$\sin\angle(x_i,x_l)\le s$, least row singular value above
+$\eta$ for the pair, and $G_{J,i}\le L_0$. Choose one such
+$y$ for each success. There are only finitely
+many choices of labels.
+
+\section{Comparing successive widths}\label{sec:move}
+
+\subsection{Turning the plane}
+For the chosen $D,i,l,y$ put $J=D\cup\{i,l\}$. Take a
+unit vector $v$ in $E_D$ perpendicular to $x_i,x_l$ with
+sign chosen so that
 \begin{equation}\label{eq:align}
- \norm{v-y}\lesssim R/(m\eta),\qquad R/\eta=o(T).
+       \|v-y/\|y\|\|\lesssim R/(e\eta),\qquad R/\eta=o(T).
 \end{equation}
-Indeed the thirteen evaluations of $y$ have absolute value
-at most $R/m$ and the projected tuple has least singular value
-above $\eta$. The vector $v$ is a scalar multiple of $v_J$, with
-absolute multiplier comparable to one, since $N$ is comparable to
-Euclidean length on $E_F$.
-
-Let $d_a$, $a\in Y$, be the duals in the span of the $z_a$,
-write $\rho_a=1/\|d_a\|$ and $w_a=\rho_a d_a$. For $j\notin J$
-put $u_j=m\langle z_j,v\rangle$ and $b_{ja}=\langle z_j,d_a\rangle$.
-One has
-\begin{equation}\label{eq:coef}
-      \|d_a\|\lesssim mG_{J,a},\qquad
-      |b_{ja}|\lesssim G_{J,a}|u_j|.
-\end{equation}
-Indeed $\rho_a\asymp r_{J,a}$ by \eqref{eq:comp}, so the first
-bound follows from \eqref{eq:point}. Evaluate the expansion of $f_J$
-in $J+j$ first on $v$, then on $d_a$, to get
-$f_J(d_a)=\alpha_a(j)+m f_J(v)b_{ja}/u_j$.
-Here $|f_J(v)|\asymp1$ and $|f_J(d_a)|\lesssim\|d_a\|$.
-This proves the second bound. These estimates apply also to
-any other list in the same coordinates.
-
-For each $p$ of the two indices $i,l$ we claim
-\begin{equation}\label{eq:far}
- \begin{split}
- &\rho_p\le A_0 s,\quad
- \norm{z_j}\le A_0,\quad |u_j|\le 2T,\quad
-        |\langle z_j,w_p\rangle|\ge b/3\\
- &\hspace{22mm}\text{for at least }T K^{-14}/3
-                                     \text{ labels }j\notin J .
- \end{split}
-\end{equation}
-The first bound is the projected sine bound.
-For clarity take $p=i$ and use the eligibility of $l$.
-In the three-space let $w_y$ be a unit vector perpendicular to
-$\Pi z_l$ and $y_0$. The $R K^{-14}$ or more good completions
-of $(I,l)$ have distance at least $b$ to the span of these twelve
-rows in $E_F$. In the three-space their components along
-$y_0$ are $O(R/(mb))$. The normalization of the projection of
-$y_0$ perpendicular to $\Pi z_l$ differs from $y_0$ by
-$O(R/(mb^2))$. Together with $w_y$ this normalization forms
-an orthonormal basis for the plane perpendicular to $\Pi z_l$.
-Thus the completions have $|\langle z_j,w_y\rangle|\ge 3b/4$
-for large $m$. Use the nearest net member and regularity.
-We obtain at least $T K^{-14}/2$ labels of length at most $A_0$
-in the $T$-slab with absolute component at least $0.49 b$
-on $w_y$.
-
-The normal $v$ is in the three-space and perpendicular to
-$\Pi z_l$. By \eqref{eq:align} it differs from the projected
-normalization of $y_0$ by at most
-$C(R/(m\eta)+R/(mb^2))=o(b)$.
-Hence $w_i$ agrees with $w_y$ up to sign and an error $o(b)$.
-The $T$-slab labels just obtained have absolute offsets at most
-$2T$ at $v$ by \eqref{eq:align}. Discard the at most thirteen
-labels in $J\setminus F$. This proves \eqref{eq:far} for $i$,
-and interchanging the two proves it for $l$.
-
-We can now forget $y$. In the experiment sampling $J$ at level
-one and deleting a uniform ordered list $Y$ of thirteen labels to
-obtain $F$, the probability of \eqref{eq:far} for both of the
-last two labels is at least
-\begin{equation}\label{eq:large}
-                             c s K^{-26}=c K^{-676}.
-\end{equation}
-In fact the expected normalized count just proved is at least
-$c s K^{-13}$. For each list the spherical upper bound is
-$C(R/m)^{13}/V_F(Y)$. Summing and dividing by $R^{13}$ gives at most
-a constant times $S_1/S_{14}$ times the deletion probability, and
-$S_1/S_{14}\lesssim K^{13}$.
-
-Additionally require
-\begin{equation}\label{eq:product}
-                         \prod_{a\in Y}G_{J,a}\le B .
-\end{equation}
-By \eqref{eq:G} the first moment of the product is at most
-$C K^{13}$. Indeed sampling with replacement gives the thirteenth
-power of the mean, and conditioning on distinctness costs a bounded
-factor. Hence the loss is at most $C K^{13}/B=C K^{-677}$.
-For at least one $p$ of the two
-labels, $G_{J,p}\le \sqrt B$. Use $w=w_p$ for this label.
-For \emph{every} exterior label $j\notin J$,
+Indeed the two offsets at $y$ have magnitude at most $R$
+and the two-row least singular value exceeds $\eta$.
+Write $u_j=ea_jv$. Let $w$ be a unit vector in $E_D$
+perpendicular to $v$ and $x_l$. Thus $w\in E_{J-i}$.
+We claim that
 \begin{equation}\label{eq:hole}
-        |\langle z_j,w\rangle|
-            = \rho_p|b_{jp}|\lesssim s\sqrt B\, |u_j|.
+   |a_jw|\lesssim(1/e+r s L_0)|u_j|\qquad(j\notin J).
 \end{equation}
-
-\subsection*{Slabs near a prescribed normal}
-Given any such $F,Y$ take the following patch of unit vectors in
-$E_F$, with $c_0>0$ sufficiently small and absolute,
+We have $|a_i w|\le2rs$ since $x_i$ lies close to the
+line through $x_l$. Expand $f_J$ in the basis $J+j$ and
+evaluate it on $v,w$. With $|f_J(v)|\asymp1$ and
+$|f_J(w)|\lesssim1$ we get
 \[
-    y'=\frac{v+\sum_{a\in Y}\lambda_a d_a/m}
-              {\norm{v+\sum_{a\in Y}\lambda_a d_a/m}},
-             \qquad |\lambda_a|\le c_0/G_{J,a}.
+ |a_j w|=
+  \left|\frac{a_jv}{f_J(v)}
+    (f_J(w)-\alpha_i(j)a_i w)\right|
+      \lesssim (1/e+r s G_{J,i})|u_j| .
 \]
-The added vector has length $O(c_0)$ by \eqref{eq:coef}
-and is perpendicular to $v$. For $j\notin J$ the absolute
-change in $u_j$ before normalization is $O(c_0|u_j|)$.
-Consequently
-\begin{equation}\label{eq:patchbounds}
- \frac12 |u_j|\le |m\langle z_j,y'\rangle|\le2|u_j|
-                         \quad(j\notin J),\qquad
- |m\langle z_a,y'\rangle|\le c_0/G_{J,a}\quad(a\in Y).
+This gives \eqref{eq:hole}.
+
+In contrast, each label $j$ counted in $U_l$ satisfies
+\begin{equation}\label{eq:far}
+            |u_j|\le 2T,\qquad |a_jw|\ge h/2 .
 \end{equation}
-The thirteen dual vectors have volume comparable to $1/V_F(Y)$ by duality to
-the thirteen projected rows and \eqref{eq:comp}. On the unit sphere in $E_F$ the
-patch thus has normalized area at least $c/(m^{13} B V_F(Y))$,
-using \eqref{eq:product}. Indeed the map
-$z\mapsto(v+z)/\norm{v+z}$ in tangent coordinates has
-area element $(1+\norm z^2)^{-7}\dd z$, by differentiation.
+The first bound follows from \eqref{eq:align} and the
+length cutoff on $L$. Since $v,w$ span $x_l^\perp$, the
+height $h_{lj}$ is the Euclidean length of $(a_jv,a_jw)$.
+Use $T/e=o(h)$ and $h_{lj}\ge h$. Neither $l$ nor $i$
+contributes to $U_l$ since $2rs=2s_0 V h=o(h)$.
+There are at least $TV/(2h)$ labels in \eqref{eq:far}.
 
-For fixed $F$ the patches of different unordered sets are disjoint.
-Suppose two sets $Y,Y'$ gave the same $y'$, and write
-$J'=F\cup Y'$. In $E_F$ project off the restrictions indexed by $Y\cap Y'$.
-Let $M$ be the largest resulting length among differing labels
-multiplied by its own $G_{J,a}$ or $G_{J',a}$.
-Each such projected length dominates its own row distance.
-Thus $M\gtrsim1/m$ by \eqref{eq:coef}.
-For $j\in Y'\setminus Y$ one has
-$|u_j|\le2c_0/G_{J',j}$ by \eqref{eq:patchbounds}.
-Expand $z_j=(u_j/m)v+\sum_{a\in Y} b_{ja} z_a$ and project.
-The weighted length of $j$ is $O(c_0(1/m+M))$ by \eqref{eq:coef}.
-The reverse bound holds on $Y\setminus Y'$, contradicting
-the definition of $M$.
+\subsection{A common list of labels}
+Choose $Y=(j_1,\ldots,j_k)$ uniformly in order without
+replacement from $D$.
+For an order $p$ from Section~\ref{sec:pair} take its first
+$p$ labels $Y_p$ and put $F=J\setminus Y_p$. Write $Z$ for
+the remaining list. Then
+\begin{equation}\label{eq:spaces}
+ T_*=E_{D\setminus Y}=E_{F\setminus(\{i,l\}\cup Z)},\qquad
+ W=E_{F-i},\qquad E_D\cap W=E_{J-i}.
+\end{equation}
+In particular $T_*$ is the same for every order. The space
+$W$ contains $v,w$ and is contained in $T_*$. In general
+the original $y$ lies only in the larger space.
 
-Thus the probability of the union of these patches under
-level fourteen and a uniform unit direction is at least
+For each label contributing to $U_l$, the probability over
+$Y$ of losing that label to the length cutoff in
+\eqref{eq:marks} is at most $1/100$ by the definition of $L$.
+With probability at least $0.98$ at least half the labels
+survive, by linearity and Markov's inequality.
+By \eqref{eq:G}, with probability $1-o(1)$ every label $a$
+in $Y$ satisfies $G_{J,a}\le K\xi^{1/k}$.
+Indeed the moment bound still applies after excluding $i,l$,
+and $k$ is bounded. Hence simultaneously
+\begin{equation}\label{eq:product}
+               \prod_{a\in Y_p}G_{J,a}\le B_p
+                        \quad\text{for each order }p.
+\end{equation}
+Call the outcome successful when \eqref{eq:deletion} supplies
+the pair and both further tests pass. The probability of success
+is at least $\Gamma^{-1}/P_3$ up to logarithmic factors.
+
+For each fixed $p$ the same unconditioned law is obtained
+by choosing $J$ at level one, deleting $Y_p$ first and
+then picking $i,l,Z$ uniformly in what remains. Each assignment
+of the $k+2$ distinct labels given $J$ has probability
+$1/(d-1)_{k+2}$. We keep the success test inside the event
+when changing the order of sampling.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small,x=1cm,y=1cm]
+ \foreach \x/\y/\letter/\n in {0/2.64/J/1,8.5/2.64/D/3,0/0/F/{p+1},8.5/0/{D\setminus Y}/{k+3}} {
+   \node[ink] at (\x,\y+.15) {$\letter$};
+   \node[slate] at (\x,\y-.32) {level $\n$};
+ }
+ \draw[sea,thick,->] (1,2.74)--(7.38,2.74);
+ \node[sea,fill=white,inner sep=3pt] at (4.2,2.74) {remove $i,l$};
+ \draw[rust,thick,->] (0,1.89)--(0,.57);
+ \draw[rust,thick,->] (8.5,1.89)--(8.5,.57);
+ \node[rust,right] at (.12,1.23) {remove $Y_p$};
+ \node[rust,left] at (8.38,1.23) {remove $Y$};
+ \node[ink] at (4.2,1.46) {$E_D\cap W=E_{J-i}$};
+ \node[slate] at (4.2,1.00) {contains $v,w$};
+ \draw[sea,thick,->] (1,.15)--(3.30,.15);
+ \draw[sea,thick,->] (5.17,.15)--(7.38,.15);
+ \node[sea,above] at (2.1,.15) {remove $i$};
+ \node[sea,above] at (6.25,.15) {remove $l,Z$};
+ \node[ink] at (4.2,.15) {$F-i$};
+ \node[slate] at (4.2,-.32) {level $p+2$};
+ \draw[guide] (-2,-.74)--(10.5,-.74);
+ \foreach \x/\lab in {0/{E_F},4.2/W,8.5/{T_*}}{
+   \node[ink] at (\x,-1.20) {$\lab$};
+ }
+ \node[slate] at (0,-1.71) {sample $y'$};
+ \node[slate] at (4.2,-1.71) {vary the direction};
+ \node[slate] at (8.5,-1.71) {check the row length};
+ \node[slate] at (2.1,-1.2) {$\subset$};
+ \node[slate] at (6.4,-1.2) {$\subset$};
+\end{tikzpicture}
+\caption{Two orders for choosing the same $k+2$ labels.
+Removing the pair first leaves the three-dimensional space
+$E_D$. Removing $Y_p$ first gives the space for the moment
+estimate of order $p$. The remaining list $Z$ ensures the
+length test always uses the same space $T_*$.}
+\label{fig:orders}
+\end{figure}
+
+\subsection{A region of nearby directions}
+
+Fix $p$ for the moment and put $h_*=p+1$. Work in the
+metric on $E_F$ induced from $W$.
+The original $v$ need not have unit length in this metric, but
+its length is bounded above and away from zero by absolute
+constants. Use $z_q$ for the vectors representing $a_q$ in
+$E_F$, $q\in Y_p$. Take $d_q$ in their span dual to these vectors,
+so $a_b d_q=\mathbf{1}_{\{b=q\}}$ for $b\in Y_p$.
+For each $j\notin J$ we have
+\begin{equation}\label{eq:coef}
+  \|d_q\|\lesssim eG_{J,q},\qquad
+              |a_jd_q|\lesssim G_{J,q}|u_j| .
+\end{equation}
+In fact $1/\|d_q\|\asymp r_{J,q}$ by \eqref{eq:comp}.
+Use \eqref{eq:point} and $\delta_{J,q}\le\pi/2$.
+For the second inequality evaluate the expansion of $f_J$ on
+$J+j$ at $d_q,v$, as for \eqref{eq:hole}.
+
+Consider the region in the annulus of $E_F$ given by
+\begin{equation}\label{eq:patch}
+ y'=\tau\,\frac{v+\sum_{q\in Y_p}\lambda_q d_q/e}
+                 {\|v+\sum_{q\in Y_p}\lambda_q d_q/e\|},
+     \qquad 1\le\tau\le2,\quad
+                 |\lambda_q|\le c_0/G_{J,q}.
+\end{equation}
+The added vector has length $O(c_0)$ and is perpendicular to $v$.
+By \eqref{eq:coef} the relative change of each exterior evaluation
+before radial normalization is $O(c_0)$. Therefore, for small
+enough absolute $c_0>0$ and an absolute $H_0\ge2$,
+\begin{align}
+ H_0^{-1}|u_j|\le |ea_j y'| &\le H_0 |u_j|
+                                   &&(j\notin J),\label{eq:patchbounds}\\
+                 |ea_q y'| &\le H_0 c_0/G_{J,q}
+                                   &&(q\in Y_p).\notag
+\end{align}
+We take $H_0$ large enough using only the norm comparisons and
+the fixed dimensions. It is independent of the counting scales
+and of the constants used to enlarge the wide slab.
+
+The normalized volume of \eqref{eq:patch} is at least
+\begin{equation}\label{eq:area}
+                      c/(e^{p}B_p V_F(Y_p)).
+\end{equation}
+Indeed the volume of the dual vectors is the reciprocal of
+that of the $z_q$, hence comparable with $1/V_F(Y_p)$.
+In the coordinates perpendicular to $v$, the angular Jacobian
+of $z\mapsto(v+z)/\|v+z\|$ is
+$\|v\|(\|v\|^2+\|z\|^2)^{-h_*/2}$, bounded below on this region.
+Use \eqref{eq:product} and include the full radial interval.
+
+For fixed $F,i,l,Z$, regions arising from different unordered
+sets $Y_p$ are disjoint. Indeed suppose two meet. Project in
+$E_F$ off the rows common to $Y_p$ and $Y'_p$. Write $M_0$ for
+the largest projected length of a differing row $q$ multiplied by
+its own $G_{J,q}$ or $G_{J',q}$. That length before multiplication
+is at least its distance to the span of the other rows in
+its own list, so $M_0\gtrsim1/e$ by \eqref{eq:coef}.
+For $j\in Y'_p\setminus Y_p$ we have
+$|u_j|\le H_0^2 c_0/G_{J',j}$ by \eqref{eq:patchbounds}.
+Project the expansion
+\[
+ z_j=\frac{u_j}{e\|v\|^2}v+\sum_{q\in Y_p}(a_jd_q)z_q.
+\]
+By \eqref{eq:coef} the projected length multiplied by
+$G_{J',j}$ is $O(c_0(1/e+M_0))$. The reverse argument gives
+the same for the other differing labels. This contradicts the
+definition of $M_0$ for small enough $c_0$.
+
+\subsection{Locating a change in the count}
+
+Let $p_1,\ldots,p_b$ be the successive orders. The first
+comparison starts at the narrow width $t=w_k/V$.
+Its upper width, apart from a constant factor, is $w_{p_2}$.
+The next comparison starts there, and the last ends at the
+wide scale $T$. More precisely set
+\begin{equation}\label{eq:breaks}
+      W_0=t,\qquad W_j=w_{p_{j+1}}\quad(1\le j<b),
+      \qquad W_b=2T .
+\end{equation}
+Each width exceeds the preceding one by at least a fixed
+positive power of $K$ for large $m$. This follows from
+Table~\ref{tab:margins} below, using $1\prec V$ for the
+first comparison.
+
+We first check how the responses change on a region of the
+form \eqref{eq:patch}. Given $y'$ there, subtract a bounded
+multiple of $y'$ from $w$ to make one coordinate in $W$
+zero. We can do this since one coordinate of $y'$ has
+magnitude at least $1/\sqrt{p+2}$. The resulting vector has
+length bounded above and away from zero. Indeed $v,w$ are
+orthonormal in the metric of $E_D$. On their common plane
+with $W$, both metrics are comparable to $N$. The direction
+of $y'$ differs by $O(c_0)$ from that of $v$. Choose $c_0$
+small enough.
+
+Normalize this adjusted vector to a vector $w'\in\mathcal S$.
+By the construction and \eqref{eq:patchbounds} there is an
+absolute $C\ge2$, common to all orders, such that
+\begin{align}
+ C^{-1}|u_q|\le |e a_q y'| &\le C|u_q| \qquad(q\notin J),
+                 \label{eq:slide}\\
+ C^{-1}|a_q w|-C|a_q y'|\le |a_q w'|
+                &\le C|a_q w|+C|a_q y'|
+                         \qquad(\text{all }q). \label{eq:markmove}
+\end{align}
+Throughout a slab of width at most $2CT$ the additive error
+in \eqref{eq:markmove} is $O(T/e)=o(h)$.
+
+We now work with the original successful sample, before drawing
+any $y'$. For fixed positive constants $\beta_j$ set
+\[
+ I_j=\frac1{W_j}\sum_{\substack{q\notin J\\|u_q|\le W_j}}
+                  b_q(|a_q w|-\beta_j h)_+
+                  \qquad (1\le j\le b).
+\]
+All length marks $b_q$ use the same space $T_*$. With
+$\beta_b=1/4$, \eqref{eq:far} and retention give $I_b\ge V/32$.
+Set $\gamma_b=1/32$. Working backwards, define constants by
+\[
+        \beta_{j-1}=\frac{\beta_j}{4C^2},
+        \qquad \gamma_{j-1}=\frac{\gamma_j}{2C^4}
+                       \qquad(2\le j\le b).
+\]
+Choose the first $j$ such that $I_j\ge\gamma_j V$.
+For $p=p_j$ test at widths and threshold
+\begin{equation}\label{eq:target}
+     v_* = W_{j-1}/C,\qquad U=CW_j,\qquad
+                            b_*=\beta_j h/(2C).
+\end{equation}
+By construction these choices satisfy $e^{-1}\le v_*<U\le e$.
+Use $b_*$ as the threshold in \eqref{eq:marks}.
+
+For every $y'$ in the corresponding region, rows counted by
+$I_j$ are in the upper slab. For each such row, the lower
+bound in \eqref{eq:markmove} absorbs the perturbation in the
+difference between the two thresholds. Its excess is at least
+$1/C$ times its original excess. Hence
+\[
+                 M_U(b(w'))\ge I_j/C^2\ge\gamma_j V/C^2.
+\]
+At the lower width any row outside $J$ that is counted has
+$|u_q|\le W_{j-1}$. For $j>1$, \eqref{eq:markmove} now gives
+\[
+              M_{v_*}(b(w'))\le C^2 I_{j-1}
+                            <\gamma_j V/(2C^2).
+\]
+Indeed the excess is at most $C$ times the one in $I_{j-1}$
+since $C\beta_{j-1} h=b_*/2$. The remaining rows, those in
+$Y_p$, vanish on $w$, and give zero excess by the same estimate.
+
+For $j=1$ the lower count vanishes. For the rows outside $J$,
+\eqref{eq:hole} bounds the response after adjustment by
+\[
+        C'\left(\frac{t}{e}+r s L_0 t\right)
+          =C'\left(\frac{t}{e}+s_0 L_0 w_k h\right)=o(h)
+\]
+by \eqref{eq:prelim}. Again the rows in $Y_p$ have zero
+excess. Thus the discrepancy is at least a fixed multiple
+of $V$ in every case.
+
+\subsection{The two probability bounds}
+
+At least one index $j$ accounts for at least $1/b$ of the
+successful samples. Fix it and use $p=p_j$. In the law of
+Section~\ref{sec:slabs} let $\Pi$ be the probability of the
+union of the regions from successes with that index.
+We claim
 \begin{equation}\label{eq:lower}
-            \frac{c}{B}\frac{S_1}{S_{14}}K^{-676}
-                            = cP K^{-1366}.
+      \frac{P_{p+1}}{P_3}\frac{\Gamma^{-1}}{B_p}\prec\Pi .
 \end{equation}
-Indeed at most $13!$ orders have the same set, the number of
-ordered lists per $F$ is comparable to $m^{13}$, and for every
-event $\mathcal A$ on $F,Y$ we have
+Given $F,i,l,Z$, the regions for distinct sets $Y_p$ are
+disjoint. A given set has at most $p!$ orders. Choose the first
+$p$ labels uniformly in order outside $F$ and write $A_j$
+for the event of success with index $j$, reconstructing $J$
+and $Y$ from these labels and $Z$. There are $\asymp e^p$
+choices. Thus \eqref{eq:area} yields
 \[
-  \E_{F,Y}\frac{\one_{\mathcal A}}{V_F(Y)}
-      = \frac{S_1}{S_{14}}\PP_{\mathrm{del}}(\mathcal A)
+       \Pi\gtrsim B_p^{-1}
+                 \E\frac{\one_{A_j}}{V_F(Y_p)}
+            =\frac{P_{p+1}}{B_p}\PP_{\rm del}(A_j).
 \]
-with level fourteen and a uniform exterior list on the left and level
-one followed by uniform deletions on the right.
+This is \eqref{eq:law} with the additional uniform choices
+from $F$. The designated order is kept \emph{inside} the event.
+There is no assertion of uniform sampling after conditioning
+on success. This proves \eqref{eq:lower}.
 
-\subsection*{Final comparison}
-Use a net member $w'$ within $b/(100A_0)$ of $w$.
-For the marked sites with weights $a(w',1/8)$ the absolute
-component along $w$ is at least $b/10$. By
-\eqref{eq:hole} and \eqref{eq:patchbounds}, those outside $J$
-have absolute offset at $y'$ at least
-\[
-                 \frac{c b}{s\sqrt B}
-                         =c K^{291}>t
-\]
-for large $m$. The marked $t$-slab therefore has at most thirteen
-labels. On the other hand the $4T$-slab has at least
-$T K^{-14}/3$ marked labels by \eqref{eq:far}.
-It follows that
-\[
-         \abs{M_t(a(w',1/8))-M_{4T}(a(w',1/8))}\ge K^{-14}/24
-\]
-for each direction in the union, with some net member.
-As in \eqref{eq:irreg}, the twelfth moment estimate and the union
-bound give an upper probability at most $C P K^{-1371}$.
-This contradicts \eqref{eq:lower} for large $m$.
-It rules out \eqref{eq:assume} and proves Theorem~\ref{th:main}.
+On the union the supremum in Lemma~\ref{le:net} is at least
+$cV$. That lemma and Markov's inequality give
+\begin{equation}\label{eq:upper}
+     \Pi \prec P_{p+1}
+       \left[\frac{K^{\one_{\{p=2\}}}}{P_3} w_p^{-p/2}
+                         +K^{u-2}(W_j/e)^\theta\right].
+\end{equation}
+For $j>1$ the lower width is $w_p/C\to\infty$ and
+$1\prec V$. For $j=1$, $v_*=w_k/(CV)$ and $p=k$.
+Even if $v_*<1$, we have
+$V^{-p}d_p(v_*)\prec w_k^{-p/2}$ and
+$V^{-p} f_p(v_*)\prec1$ by substitution, since $w_k\ge1$.
 
+Comparing \eqref{eq:lower} and \eqref{eq:upper} and using
+$P_3\prec K^2$ and $e\ge m$ gives
+\begin{equation}\label{eq:finalmargin}
+           1\prec\Gamma B_p
+   \left[ K^{\one_{\{p=2\}}}w_p^{-p/2}
+                   +K^u(W_j/m)^\theta\right].
+\end{equation}
+The first term including the prefactor is $\xi^{-1}$ by
+\eqref{eq:budget}. The second tends to zero even after
+multiplication by any fixed power of $\log m$, by
+Table~\ref{tab:margins}. This is the required contradiction
+and proves Theorem~\ref{th:main}.
+
+\begin{table}[!t]
+\centering
+\caption{Successive comparisons in \eqref{eq:finalmargin}.
+Each pair $(a,b)$ means $K^a\xi^b$, omitting constant factors.
+The last column gives the entire second term, including
+$\Gamma B_p$. For $p=k$ the starting width uses $w_k/V$.
+When the leading power in the last column is zero the second
+power is strictly negative.}
+\label{tab:margins}
+\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$\nu$ & Order $p$ & $w_p$ & $W_j$ & Density term \\
+\midrule
+1 & 20 & $(3,9/10)$ & $(28/9,1)$ & $(0,-487/18)$\\
+1 & 18 & $(28/9,1)$ & $(24/7,9/7)$ & $(-116/63,-3391/126)$\\
+1 & 14 & $(24/7,9/7)$ & $(13,9)$ & $(-19/18,-415/18)$\\
+1 & 2 & $(13,9)$ & $(38,25)$ & $(-5/9,-271/18)$\\
+\addlinespace
+2 & 14 & $(48/17,9/7)$ & $(117/34,9/4)$ & $(-10/17,-1227/68)$\\
+2 & 8 & $(117/34,9/4)$ & $(149/17,9)$ & $(-43/34,-192/17)$\\
+2 & 2 & $(149/17,9)$ & $(545/34,17)$ & $(0,-56/17)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Why use several orders?}
+
+Write $[x]$ for the main power of $K$ in $x$. A large first
+order $k$ allows a small $[w_k]=2+2\Delta/k$, keeping the
+first slab narrow enough for the response to vanish.
+A small last order reduces the factor $B_p$ where $W_j$
+is largest. Both effects enter \eqref{eq:finalmargin}.
+\newpage
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,line cap=round]
+ \node[ink,anchor=west,font=\small\bfseries] at (-.38,3.82) {Which widths should we compare?};
+ \node[slate,anchor=west] at (-.38,3.23) {One comparison at order 14};
+ \draw[guide,thin] (0,2.56)--(11.18,2.56);
+ \draw[rust,thick,->] (0,2.56)--(10.5,2.56);
+ \fill[rust] (0,2.56) circle (1.85pt);
+ \node[rust,fill=white,inner sep=3pt] at (5.25,2.56) {required power $40.29$};
+ \node[slate,anchor=west] at (-.38,1.90) {Three comparisons with decreasing orders};
+ \foreach \a/\b/\order/\power in {0/3.5/14/27.71,3.5/7/8/27.03,7/10.5/2/28.29} {
+    \draw[sea,thick,->] (\a,1.18)--(\b-.05,1.18);
+    \fill[sea] (\a,1.18) circle (1.8pt);
+    \node[ink,fill=white,inner sep=2.2pt] at ({(\a+\b)/2},1.18) {order $\order$};
+    \node[sea,fill=white] at ({(\a+\b)/2},.69) {$\power$};
+ }
+ \foreach \x/\label in {0/{w_{14}/V},3.5/{w_8},7/{w_2},10.5/{2T}}{
+   \draw[guide] (\x,1.06)--(\x,.39);
+   \node[ink,anchor=north] at (\x,.33) {$\label$};
+ }
+\end{tikzpicture}
+\caption{The Euclidean case with $k=14$ and $\Delta=98/17$.
+Each number gives the main power of $K$ required in $m$ by
+that comparison, rounded to two decimals. The largest of the
+three lower numbers sets the limit. Spacing is schematic.}
+\label{fig:widths}
+\end{figure}
+
+For a fixed first order $k\ge4$ the condition $s_0L_0 w_k=o(1)$ requires
+\[
+     \Delta\left(1-\frac1{2\nu}-\frac2k\right)\ge3+1/\nu.
+\]
+A nonpositive parenthesis excludes the order. Otherwise use
+equality, as all subsequent requirements on $[m]$ increase
+with $\Delta$. Put $D(p)=(\Delta+u+p)/\theta$ and
+$A(p)=2+2(\Delta+\one_{\{p=2\}})/p$. Starting with $p=2$,
+compute for increasing even $p$
+\[
+ L(p)=\min\left\{D(p)+\Delta+\frac{\Delta+u}{\theta},
+   \ \min_{\substack{2\le q<p\\q\ {\rm even}}}
+             \max\{D(p)+A(q),L(q)\}\right\}.
+\]
+The first choice ends at $T$. The others go to order $q$.
+Taking the larger cost at each transition gives the least
+required power $L(k)$.
+The search stops once $(k+u)/\theta$ exceeds the best value
+already attained. The code \texttt{check\_powers.py}
+returns $640/9$ and $481/17$. This optimizes only the
+comparisons used in this proof.
+
+\newpage
 \section{From extrapolation to stability}
 
 Return to $m$ columns and $n=m+b$ rows. First record the finite
@@ -881,11 +1722,11 @@ $\delta\downarrow0$. The unperturbed maximum is $m+\mathcal R(A)$,
 by convexity on each cube. This proves the formula.
 \end{proof}
 
-We record an elementary way to control the cost of passing to
-orthonormal columns. This also allows the total energy hypothesis
-in \eqref{eq:energy}. This is a column subset selection
-problem for $A^\T$ in the spectral norm, as studied for instance
-in \cite{CXX}. We include the short argument used here.
+To use the total energy in \eqref{eq:energy}, we first restrict
+the signals to the common kernel of a few rows. The goal is to
+reduce the operator norm while keeping most dimensions.
+This is a column subset selection problem for $A^\T$ in the
+spectral norm, as studied for instance in \cite{CXX}.
 
 \begin{lemma}\label{le:compression}
 For a real full-spark matrix $A$ of $m$ columns, $n\ge m\ge 4$,
@@ -931,65 +1772,77 @@ For $m<4$ take no rows. The remaining array $Y$ has
 $l=m-\lfloor m/4\rfloor$ columns, $N=l+b$ rows and
 $\|Y\|\le4\sqrt{E/m}$. Every $l$-row block is invertible, and
 $\tau_p(Y)\ge\tau_p(A)$ by restoring the chosen rows.
-When $m,b\ge2$, take a block of $Y$ and a signal $y$ attaining
+Put $j=\min(l,b)$, so $3a/4\le j\le a$ and
+$g_\nu(j)\asymp g_\nu(a)$. When $m,b\ge2$, take a block of
+$Y$ and a signal $y$ attaining
 $\mathcal R(Y)$ with unit maximum datum on the block. Then
 \[
- c\,l b\max(l,b,\min(l,b)^{1+\ep})\le \mathcal R(Y)
+ c\,l b\max(l,b,j g_1(j))\le \mathcal R(Y)
          \le \sqrt b\,\|Y\|\,\|y\|,\qquad
             \tau_\infty(Y)\le 1/\|y\| .
 \]
 This proves \eqref{eq:box} by Theorem~\ref{th:main}.
-For $n=2m-1$ use $E\le n R(A)^2$ to obtain \eqref{eq:gain},
-with $m=2$ immediate by the row bound.
-
-For \eqref{eq:energy} whiten $Y$, putting $Q=Y(Y^\T Y)^{-1/2}$.
-Then $\omega(Y)\le\|Y\|\omega(Q)$, by testing each inverse.
-The complementary Parseval array $Q'$ has $\omega(Q')=\omega(Q)$.
-Indeed $Q_B Q_B^\T=I-Q'_B(Q'_B)^\T$ and
-$(Q'_{B^c})^\T Q'_{B^c}=I-(Q'_B)^\T Q'_B$
-have the same least eigenvalue. Let $P$ denote the array of smaller
-rank $j=\min(l,b)$. At least $2j-1$ of its rows have length at most
-$2\sqrt{j/N}$, automatically if $N\le4j$ and by the sum of their
-squared lengths otherwise. Apply \eqref{eq:gain} to those rows,
-using the row bound directly if $j=1$. Hence
+For the Euclidean bound, every extrapolation matrix of $Y$
+has norm at most $\|Y\|/\omega(Y)$. Thus for $m,b\ge2$,
 \[
-       \omega(A)\le 4\sqrt{E/m}\,\omega(P)
-                         \le C\sqrt{E/(mN)}\, j^{-3/2-\ep}.
+ c\,l b\,j g_2(j)
+  \le \mathcal R_2(Y)
+  \le \sqrt{l b}\,\|Y\|/\omega(Y).
 \]
-Now $N\ge3n/4$ and $j\ge3a/4$.
+Use $l\ge3m/4$ and $m b\ge n a/2$ to obtain
+\eqref{eq:energy}.
+
+If $m=1$ use the minimum row length.
+
+When $b=1$ whiten $Y$ by $Q=Y(Y^\T Y)^{-1/2}$.
+Then $\omega(Y)\le\|Y\|\omega(Q)$ by testing each inverse.
+Let $v$ be a unit vector spanning the null space of $Q^\T$.
+Deleting row $i$ gives a square row Gram matrix
+$I-v_{-i}v_{-i}^\T$ whose least eigenvalue equals $v_i^2$.
+Thus $\omega(Q)\le1/\sqrt{l+1}$, as required. At $n=2m-1$
+use $E\le nR(A)^2$ for \eqref{eq:gain}, with $m=2$
+immediate by the row bound.
+
 \end{proof}
 
-\section{A transfer to all singular values}\label{sec:transfer}
+\section{How the bound controls the whole spectrum}
+\label{sec:transfer}
 
-Write $\Omega_r$ for the supremum of $\omega$ over real matrices
-of size $(2r-1)\times r$ with maximum row length at most one,
-including $\Omega_1=1$. These suprema are positive by taking
-Vandermonde rows at distinct real nodes and normalizing.
-The next bound transfers any estimate
-of $\Omega_r$ to individual singular values. It strengthens the
-quadratic growth bound of \cite{Ex} when used with
-Theorem~\ref{th:gain}.
+Write $\Omega_{r,l}$ for the supremum of the square-block score
+$\omega$ over all real $l$ by $r$ arrays with maximum row length
+one. When $l=2r-1$ write simply $\Omega_r$, with $\Omega_1=1$.
+All these suprema are positive, for instance by normalizing
+Vandermonde rows at distinct real nodes.
 
 \begin{theorem}\label{th:transfer}
-Let $A$ have $n>m$ rows and $m$ columns and let $B$ be any
+Let $A$ have $n>m$ rows and $m$ columns, and let $B$ be any
 $m$-set. Write $\sigma_j(B)$ for the $j$th singular value of
-$A_B$ in increasing order. For every integer $1\le r\le n-m$
-with $3r\le j\le m$,
+$A_B$ in increasing order. For $1\le r\le n-m$ and
+$r\le l< j\le m$,
 \begin{equation}\label{eq:transferspectrum}
-             \sigma_j(B)\ge \frac{\sqrt{j-r}-\sqrt{2r-1}}{\sqrt r}\,
-                                    \frac{\omega(A)}{\Omega_r} .
+      \sigma_j(B)\ge
+       \frac{\sqrt{j}-\sqrt{l}}{\sqrt r}\,
+               \frac{\omega(A)}{\Omega_{r,l}} .
 \end{equation}
-In particular for all $1\le j\le m$,
+For $r=1$ one also has the sum constraint
+\begin{equation}\label{eq:tailsum}
+            \sum_{j=2}^m
+            \frac{\omega(A)^2}{\sigma_j(B)^2-\omega(A)^2}\le1
+\end{equation}
+when $A$ is full spark. All denominators are then positive.
+In particular for $1\le j\le m$,
 \begin{equation}\label{eq:spectrum}
-      \sigma_j(B)\gtrsim\sqrt j\ \min(j,n-m)^{3/2+\ep}\omega(A).
+      \sigma_j(B)\gtrsim\sqrt j\,r_*^{3/2}g_2(r_*)\omega(A),\quad r_*=\min(j,n-m).
 \end{equation}
-These inequalities do not require a bound on row lengths.
+These inequalities require no normalization of the rows.
 \end{theorem}
 
-We give the restricted invertibility argument we use.
-It is a case of the weighted theorem
-of Youssef \cite[Theorem~1.1]{Y}, using the method of
-Spielman and Srivastava \cite{SS}.
+The proof uses a change of metric followed by an orthogonal
+projection. This lets us keep the whole space generated by the
+$j$ weakest singular directions. We first state the restricted invertibility estimate
+we use, a case of Youssef's weighted theorem
+\cite[Theorem~1.1]{Y}. We give the argument of Spielman and
+Srivastava \cite{SS} for this case.
 
 \begin{lemma}\label{le:ri}
 Let a random vector $v$ with finite support in $\R^k$ satisfy
@@ -1034,56 +1887,291 @@ have rank $l$ and the final barrier is $(\sqrt k-\sqrt l)^2$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{th:transfer}]
-Assume full spark. Take $r$ rows outside $B$ and let $V$ have
-orthonormal columns spanning their kernel. Put $Y=A_BV$,
-of size $m\times(m-r)$. Restoring the $r$ rows shows that
-$\omega(Y)\ge\omega(A)$. By interlacing for the compression of
-$A_B^\T A_B$, at least $k=j-r$ singular values of $Y$ are at
-most $\sigma_j(B)$. Let $U$ consist of $k$ corresponding
-orthonormal left singular vectors, and let $W$ have orthonormal
-columns spanning $\ker Y^\T$, of dimension $r$.
-Every $r$ rows of $W$ are independent, by complementing the
-whitened $Y$.
-
-For any vector $e$ supported on $r$ indices $I$ in $\R^m$ put
-$x=(Y^\T Y)^{-1}Y^\T e$. Then $Yx=e-WW^\T e$ and
+Assume full spark. Identify the coordinates on $\R^m$ with the rows
+of $B$. Take $r$ exterior rows, indexed by $H$, and let $W$ be
+the row space of $A_H A_B^{-1}$. For every $y\perp W$ and every
+$r$-set $I$ of coordinates, replacing $I$ by $H$ and testing the
+signal $A_B^{-1}y$ gives
 \[
-    \omega(A)\frac{\norm{U^\T e}}{\sigma_j(B)}
-       \le \omega(Y)\norm x
-       \le \norm{(Yx)_{I^c}}\le\norm{W^\T e}.
+                \|y_{I^c}\|\ge\omega(A)\|A_B^{-1}y\|.
 \]
-Write $u_i^\T,w_i^\T$ for row $i$ of $U,W$. Set
-$p_i=\norm{w_i}^2/r>0$, so $\sum_i p_i=1$.
-The random vector $u_i/\sqrt{p_i}$ with index probabilities
-$p_i$ has second moment matrix $I_k$.
-Take $2r-1<k$ indices by Lemma~\ref{le:ri}.
-On these indices the rows $w_i^\T/\sqrt{p_i}$ all have length
-$\sqrt r$. By the definition of $\Omega_r$ there is a unit
-linear combination of $r$ of them with norm at most
-$\sqrt r\,\Omega_r$. If the coefficients are $c_i$, take
-$e_i=c_i/\sqrt{p_i}$ on those indices and zero elsewhere.
-Then $\norm{U^\T e}\ge\sqrt k-\sqrt{2r-1}$, giving
-\eqref{eq:transferspectrum}. For $j\ge9$ take
-$r=\min(\lfloor j/9\rfloor,n-m)$, so $k\ge8r$ and the
-difference of square roots is at least $\sqrt k/2$.
-Now apply \eqref{eq:gain}, using $\Omega_1=1$ when $r=1$.
-For smaller $j$ use $\sigma_j(B)\ge\omega(A)$.
+
+Here is the metric step. Suppose $0<M\le I_m$ is a positive
+definite matrix for which
+$\|y_I\|^2\le y^\T M y$ holds for all these $I,y$.
+Let $V$ have orthonormal columns spanning $M^{-1/2}W$.
+For every vector $z$ supported on $I$, we then have
+\begin{equation}\label{eq:metric}
+       z^\T(M^{-1}-I_m)z\le\|V^\T M^{-1/2}z\|^2.
+\end{equation}
+Indeed $|z^\T y|\le\|z\|\|M^{1/2}y\|$ for $y\perp W$.
+As $M^{1/2}W^\perp=(M^{-1/2}W)^\perp$, the projection of
+$M^{-1/2}z$ on this last space has length at most $\|z\|$.
+Subtract its squared length from the full squared length.
+
+Let $X$ have $j$ orthonormal left singular vectors of $A_B$
+for its $j$ smallest singular values. Take
+$0<a<\omega(A)/\sigma_j(B)\le1$.
+The choice $M=I_m-a^2XX^\T$ is permitted since
+$\|A_B^{-1}y\|\ge\|X^\T y\|/\sigma_j(B)$.
+By \eqref{eq:metric} the matrix
+$D=\sqrt{1-a^2}\,M^{-1/2}V$ satisfies
+\[
+                 a\|X^\T z\|\le\|D^\T z\|,\qquad \|D\|\le1
+\]
+for $z$ supported on at most $r$ coordinates. Denote the rows
+of $X,D$ by $x_i^\T,d_i^\T$ and put
+$p_i=\|d_i\|^2/\|D\|_{\rm F}^2$. If $p_i=0$, then $x_i=0$ by
+the one-coordinate test. Consequently $x_i/\sqrt{p_i}$ sampled
+with the positive probabilities $p_i$ has second moment matrix
+$I_j$.
+
+By Lemma~\ref{le:ri} there are $l$ such indices with least row
+singular value at least $\sqrt j-\sqrt l$. On those indices the
+$d_i/\sqrt{p_i}$ have equal length $\|D\|_{\rm F}\le\sqrt r$.
+By the definition of $\Omega_{r,l}$ there is a unit combination
+of $r$ of these vectors with norm at most
+$\sqrt r\,\Omega_{r,l}$. For the coefficients $c_i$ of that
+combination take $z_i=c_i/\sqrt{p_i}$ on the chosen rows and
+zero elsewhere. We obtain
+$a(\sqrt j-\sqrt l)\le\sqrt r\,\Omega_{r,l}$.
+Letting $a$ increase to its endpoint proves \eqref{eq:transferspectrum}.
+
+For $r=1$ take instead
+$M=I_m-u^2 A_B^{-\T}A_B^{-1}$ with $0<u<\omega(A)$,
+which is again permitted. Sum \eqref{eq:metric} over coordinate
+unit vectors. Since $V$ is a unit vector,
+\[
+ \sum_{j=1}^m\frac{u^2}{\sigma_j(B)^2-u^2}
+ \le V^\T M^{-1}V
+ \le 1+\frac{u^2}{\sigma_1(B)^2-u^2}.
+\]
+Cancel the first summand and let $u$ increase to $\omega(A)$.
+This also shows that $\sigma_2(B)>\omega(A)$ when $m\ge2$.
+
+To obtain \eqref{eq:spectrum}, for $j\ge8$ set
+$r=\min(\lfloor j/8\rfloor,n-m)$ and $l=2r-1$.
+Then $\sqrt j-\sqrt l\ge\sqrt j/2$. Apply \eqref{eq:gain} to
+$\Omega_r$ if $r\ge2$. For $r=1$ use $\Omega_1=1$, and for
+$j<8$ use $\sigma_j(B)\ge\omega(A)$.
 \end{proof}
 
-For $n\ge 2m-1$ this gives
-$|\det A_B|\ge(c\,\omega(A))^m(m!)^{2+\ep}$.
-Also, the exponential conjecture is equivalent to the existence
-of $c,C>0$ such that $\sigma_j(B)\ge C e^{cj}\omega(A)$ for
-all $j$ and every block at the critical count.
-Indeed the forward implication uses \eqref{eq:transferspectrum}
-and the same choice of $r$. For the reverse take $j=m$ and
-use $\sigma_m(B)\le\sqrt m\,R(A)$.
+At $n\ge2m-1$ this gives
+\[
+ |\det A_B|\ge
+  \left(\frac{c\,\omega(A)}{(\log(2m))^{C_*}}\right)^m
+             (m!)^{2+17/481}.
+\]
+Moreover, a universal exponential upper bound at $n=2m-1$
+is equivalent to the existence of $c,C>0$ with
+$\sigma_j(B)\ge C e^{cj}\omega(A)$ for all $j$ and every block
+at this count. For the forward direction use
+\eqref{eq:transferspectrum} with the same $r,l$. For the reverse
+take $j=m$ and use $\sigma_m(B)\le\sqrt m\,R(A)$.
+
+\subsection{Exactly what one extra row forces}
+\label{sec:single}
+
+If one knows the length of an omitted row, the right side of
+\eqref{eq:tailsum} can be reduced. The resulting estimate is
+sharp when only the singular values of the original block are
+prescribed.
+
+\begin{proposition}\label{pr:augment}
+Fix $m\ge2$, $0<s_1\le\cdots\le s_m$, $0<t\le s_1$ and $R>0$.
+There exist a real square matrix $B$ with these singular values
+and a row $a^\T$ of length at most $R$ such that every $m$ rows
+of the augmented matrix have least singular value at least $t$
+if and only if $s_2>t$ and
+\begin{equation}\label{eq:cap}
+        \Phi_t(B):=\sum_{j=2}^m\frac{t^2}{s_j^2-t^2}
+          \le\frac{R^2-t^2}{R^2+s_1^2-t^2}.
+\end{equation}
+The rows of $B$ can rotate together in their index space.
+No individual length constraint is imposed on them.
+\end{proposition}
+
+\begin{proof}
+First suppose $t<s_1$. We can rotate signal coordinates so
+that $B=U\operatorname{diag}(s_j)$ for an orthogonal $U$.
+Replacing row $i$ gives the required lower bound precisely when
+\[
+ B^\T B+aa^\T-t^2 I\succeq B^\T e_i e_i^\T B .
+\]
+Conjugate by $B^{-1}$ on the right and its transpose on the left.
+With $D=\operatorname{diag}(1-t^2/s_j^2)$ and $x_j=a_j/s_j$
+this says $U(D+xx^\T)U^\T\succeq e_i e_i^\T$.
+For all $i$ at once this means that the inverse has diagonal
+entries at most one. Such a $U$ exists exactly when
+$\tr(D+xx^\T)^{-1}\le m$. Indeed an orthonormal basis can make
+all diagonal entries of a symmetric matrix equal. Choose a unit
+vector with quadratic form equal to the mean of the eigenvalues,
+then repeat on its orthogonal complement, whose mean is unchanged.
+
+The rank-one inverse formula subtracts from $\tr D^{-1}$ the amount
+\[
+ \frac{\sum_j a_j^2 s_j^2/(s_j^2-t^2)^2}
+      {1+\sum_j a_j^2/(s_j^2-t^2)} .
+\]
+This is largest for $a=R e_1$. To see it, scale to length $R$
+and write the quotient as a weighted average of its values on the
+axes, with weights $a_j^2(1+R^2/(s_j^2-t^2))$.
+The value on axis $j$ is
+\[
+ \frac{s_j^2}{s_j^2-t^2}\frac{R^2}{R^2+s_j^2-t^2},
+\]
+decreasing in $s_j$. The minimum trace is therefore
+\[
+       \frac{s_1^2}{R^2+s_1^2-t^2}
+              + (m-1)+\Phi_t(B).
+\]
+This proves \eqref{eq:cap}. At $t=s_1$ necessity follows by
+approaching from below, forcing $s_2>t$. For sufficiency use
+$a=R e_1$ directly. Then $D+xx^\T$ is positive definite since
+$s_2>t$, and the same trace and diagonal argument applies.
+\end{proof}
+
+For any given full-spark design with more than $m$ rows, apply
+necessity to any block and any omitted row with $t=\omega(A)$.
+For instance, if $B=I_m$, $R=1$, then \eqref{eq:cap} reduces to
+$t^2\le1-\sqrt{1-1/m}$ after solving the quadratic.
+This is attained by adjoining $m^{-1/2}(1,\ldots,1)$.
+Indeed each replacement leaves $m-2$ singular values equal to
+one, with the two remaining squared values $1\pm\sqrt{1-1/m}$.
+
+\subsection{Checking every block with integers}
+
+A small $\omega$ can result from one weak direction. The sum
+$\Phi_{\omega}(B)$ records how close the other directions come
+to being weak as well. The maximum can occur on a different
+block. For the unit rows of the three examples in \cite{Designs},
+Table~\ref{tab:tails} gives rigorous enclosures. For each array the last column gives the unique block maximizing the sum. This is a statement about these specific
+arrays.
+
+\begin{table}[ht]
+\centering
+\caption{The largest spectral sum at the actual score. All intervals
+are rounded outwards. Labels start at zero. The last column refers
+to the sum over $j\ge2$.}
+\label{tab:tails}
+\begin{tabular}{@{}rrccc@{}}
+\toprule
+$m$ & Blocks & $\omega$ & $\max_B\Phi_{\omega}(B)$ & Maximizing block\\
+\midrule
+4 & 35 & $[.184524,.184525]$ & $[.168809,.168810]$ & $2,3,4,6$\\
+5 & 126 & $[.093185,.093186]$ & $[.126450,.126451]$ & $1,2,3,4,7$\\
+6 & 462 & $[.061306,.061307]$ & $[.087992,.087993]$ & $0,1,4,5,8,9$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,line cap=round]
+\node[slate,anchor=west] at (-.2,4.71) {Contribution of the remaining directions $\Phi_{\omega}(B)$};
+\foreach \y/\lab in {0/.06,1.4/.10,2.8/.14,4.2/.18}{
+ \draw[guide,thin] (0,\y)--(11.44,\y);
+ \node[slate,left] at (0,\y) {$\lab$};
+}
+\foreach \x/\lab in {1.04/.20,3.12/.30,5.20/.40,7.28/.50,9.36/.60,11.44/.70}{
+ \draw[slate] (\x,0)--(\x,-.10);
+ \node[slate,below] at (\x,-.10) {$\lab$};
+}
+\draw[slate] (0,4.2)--(0,0)--(11.44,0);
+\node[slate] at (5.72,-.97) {Least singular value of the block $\sigma_1(B)$};
+\fill[sea] (7.34481,1.16571) circle (2pt); % 0123
+\fill[sea] (8.48712,1.34729) circle (2pt); % 0124
+\fill[sea] (0.71812,1.04429) circle (2pt); % 0125
+\fill[sea] (10.32270,1.17623) circle (2pt); % 0126
+\fill[sea] (10.32271,1.17623) circle (2pt); % 0134
+\fill[sea] (0.71812,1.04429) circle (2pt); % 0135
+\fill[sea] (8.48713,1.34729) circle (2pt); % 0136
+\fill[sea] (6.04286,1.06461) circle (2pt); % 0145
+\fill[sea] (0.71812,0.85011) circle (2pt); % 0146
+\fill[sea] (6.04286,1.06461) circle (2pt); % 0156
+\fill[sea] (5.41940,1.01684) circle (2pt); % 0234
+\fill[sea] (4.35692,1.48131) circle (2pt); % 0235
+\fill[sea] (0.71812,0.77034) circle (2pt); % 0236
+\fill[sea] (0.71812,1.03860) circle (2pt); % 0245
+\fill[sea] (4.20423,2.16942) circle (2pt); % 0246
+\fill[sea] (3.56689,0.94482) circle (2pt); % 0256
+\fill[sea] (10.72960,1.42517) circle (2pt); % 0345
+\fill[sea] (0.71812,1.10274) circle (2pt); % 0346
+\fill[sea] (7.75073,2.07416) circle (2pt); % 0356
+\fill[sea] (4.62479,1.88530) circle (2pt); % 0456
+\fill[sea] (0.71812,0.77034) circle (2pt); % 1234
+\fill[sea] (4.35691,1.48131) circle (2pt); % 1235
+\fill[sea] (5.41940,1.01684) circle (2pt); % 1236
+\fill[sea] (7.75071,2.07417) circle (2pt); % 1245
+\fill[sea] (0.71812,1.10274) circle (2pt); % 1246
+\fill[sea] (10.72959,1.42517) circle (2pt); % 1256
+\fill[sea] (3.56689,0.94482) circle (2pt); % 1345
+\fill[sea] (4.20424,2.16941) circle (2pt); % 1346
+\fill[sea] (0.71812,1.03860) circle (2pt); % 1356
+\fill[sea] (4.62479,1.88531) circle (2pt); % 1456
+\fill[sea] (6.70446,1.54947) circle (2pt); % 2345
+\fill[sea] (4.76721,3.80832) circle (2pt); % 2346
+\fill[sea] (6.70446,1.54947) circle (2pt); % 2356
+\fill[sea] (0.74556,1.27843) circle (2pt); % 2456
+\fill[sea] (0.74557,1.27843) circle (2pt); % 3456
+
+\coordinate (m) at (0.71812,1.03860);
+\coordinate (g) at (4.76721,3.80832);
+
+\draw[rust,line width=.8pt] (m) circle (5pt);
+\draw[rust,line width=.8pt] (g) circle (5pt);
+\draw[rust] (m)++(.17,.14)--(1.60,3.08)--(1.92,3.08);
+\node[rust,right] at (1.92,3.08) {$1,3,5,6$};
+\draw[rust] (g)++(.22,0)--(5.45,3.81);
+\node[rust,right] at (5.45,3.81) {$2,3,4,6$};
+\end{tikzpicture}
+\caption{All 35 choices of four rows from the seven-row example.
+The leftmost circled point minimizes $\sigma_1$.
+The highest point maximizes $\Phi_{\omega}$.
+Several markers coincide at this scale. Each coordinate comes
+from enclosing the squared singular values to width $2^{-52}$.}
+\label{fig:scatter}
+\end{figure}
+
+Here is a check that avoids dividing by zero on a minimizing
+block. Use a certified interval $0<L<\omega\le H$ and put
+$z=L^2$. For a normalized row Gram matrix $G=BB^\T$, set
+$Q=z\tr(G-zI)^{-1}$. For a rational number $h$,
+\[
+ \Phi_L(B)>h
+ \quad\Longleftrightarrow\quad Q>h\quad\text{and}\quad
+             G-\left(z+\frac{z}{Q-h}\right)I\succ0.
+\]
+In fact the omitted contribution is $z/(s_1^2-z)$. To evaluate
+the test for integer row directions, let $H_0$ be their raw Gram
+matrix and $D_0$ its diagonal matrix. Replace $G-cI$ by the
+congruent $H_0-cD_0$ for the positivity test. The trace uses
+$Q=z\tr((H_0-zD_0)^{-1}D_0)$, computable by cofactors.
+If $\Phi_L(B)\le u$ and $\rho=(H/L)^2$ with $(\rho-1)u<1$,
+then
+\[
+   \Phi_L(B)\le\Phi_{\omega}(B)\le\frac{\rho u}{1-(\rho-1)u}.
+\]
+Indeed each summand $v$ increases to at most
+$\rho v/(1-(\rho-1)v)$.
+
+The file \texttt{check\_tail.py} uses this test on all blocks.
+The independent \texttt{audit\_tail.py} expands
+$\det(H_0-cD_0)$ directly and encloses all roots to width
+$2^{-44}$. The number below $b$ equals the sign variations in
+the coefficients of $\det(H_0-(b-x)D_0)$, ignoring zeros.
+Descartes' rule is exact here since all roots are real. Applying
+the rule also at $-x$ gives the complementary count, as the
+sum of the variations is at most the degree after removing
+zero roots. Run the checker with \texttt{-{}-unique} to separate
+each maximizing sum from all competitors. Without that step,
+the first program supplies a witness only for the lower bound.
 
 \section{What the power estimate leaves open}
 
 In the original normalization let $\Omega_m=\sup\omega(A)$ over
 $2m-1$ rows with maximum row length one. Theorem~\ref{th:gain}
-implies $\liminf(-\log\Omega_m)/\log m\ge 2+1/32000$.
+implies $\liminf(-\log\Omega_m)/\log m\ge 2+17/481$.
 The target in \cite{BW} is $\liminf(-\log\Omega_m)/m>0$.
 
 One can express the missing inequality using the same coefficients
@@ -1104,13 +2192,14 @@ for a Parseval representative $Q$ of the same column space,
 The equality follows by evaluating $Q Q_B^{-1}$.
 Since $R(Q)\le1$, the conjecture is equivalent to a uniform
 positive lower bound on $(\log\kappa)/m$ in large dimensions.
-In fact for all $d,e\ge2$, $\kappa$ defined with blocks of size $d$
-satisfies
+More generally take $d,e\ge2$, set $m=\min(d,e)$ and use
+blocks of size $d$ to define $\kappa$. Then
 \[
-     \kappa\le\mathcal R\le de\kappa,\qquad
-     \kappa\ge c\max(d,e,\min(d,e)^{1+\ep}).
+     \kappa\le\mathcal R_1\le\mathcal R_2\le de\kappa,\qquad
+     \kappa\ge c\max(d,e,m g_2(m)).
 \]
-The latter follows from Theorem~\ref{th:main}.
+Indeed $\|Z_B\|\le\sqrt{de}\,\kappa$, so we can use
+Theorem~\ref{th:main} with $\nu=2$.
 Here $\kappa$ is the circuit imbalance of $A^\T$ in the terminology
 of \cite{DHNV}. Indeed every minimal dependence has $d+1$ labels,
 and solving for any one row gives the ratios in that dependence.
@@ -1118,16 +2207,121 @@ See also \cite{DEPRS} for the relation to rank-two restrictions.
 For the real linear code given by the column space of $A$, the
 $e$-height at redundancy $e$ is the maximum absolute row sum of
 the $Z_B$ by \cite[Corollary~11]{RZYSJ}. Thus the same theorem
-gives a lower bound $c d\max(d,e,\min(d,e)^{1+\ep})$ for this height.
+gives a lower bound $c d\max(d,e,m g_1(m))$ for this height.
 
 The comparison in Lemma~\ref{le:ratio} concerns a typical pair
 under determinant weighting. Its cost depends on the extrapolation norm through Lemma~\ref{le:plane}. In the proof the factor $K$ already
 enters the error for counts of a fixed number of labels. An
 exponential allowance for $K$ would dominate the saving in
-that estimate. We do not obtain the required bound on the
-largest coefficient, or construct a sequence with
+that estimate. We have neither a linear lower bound on $\log\kappa$ nor a sequence with
 $\log\kappa=o(m)$.
 
+\subsection{A summability test for the conjecture}
+
+Crossing the inverse-square exponent has a consequence for
+matrices with a lower bound on \emph{all} square submatrices.
+Let $\mathcal E_d$ be the class of real square matrices of size
+$d$ for which every nonempty square submatrix, of every size,
+has least singular value at least one. This class is nonempty
+by scaling a matrix with all minors nonzero. Put
+\[
+   H(p)=\sup_{d\ge1}\ \sup_{U\in\mathcal E_d}
+          \sum_{j=1}^d \sigma_j(U)^{-p}\qquad (p>0).
+\]
+This measures how fast the singular values of $U^{-1}$ must decay.
+
+\begin{corollary}\label{co:half}
+We have $H(p)<\infty$ for $p>481/979$. In particular
+$H(1/2)<\infty$. The exponential conjecture is equivalent to
+$H(p)=O(1/p)$ as $p\downarrow0$.
+\end{corollary}
+\begin{proof}
+Stack $U$ above $\lambda I_d$ with $\lambda>0$. Each square
+row block is invertible. If it uses $r<d$ identity rows its
+inverse, in suitable coordinates, is
+\[
+ \begin{pmatrix}
+    \lambda^{-1} I_r&0\\
+    -\lambda^{-1} V^{-1}W&V^{-1}
+ \end{pmatrix},
+\]
+where $V$ is a $(d-r)$-square submatrix of $U$ and $W$ is the
+remaining part of those rows. Every nonempty square $V$ occurs
+by choosing the identity rows on the complementary columns.
+The block with $r=d$ has inverse tending to zero. For each
+fixed $U$ there are finitely many blocks, so
+\[
+ \lim_{\lambda\to\infty}
+    \omega\!\begin{pmatrix}U\\\lambda I_d\end{pmatrix}
+                  =\min_V\smin(V)\ge1 .
+\]
+Apply \eqref{eq:spectrum} to the unscaled block $U$ and pass
+to the limit. This gives
+\begin{equation}\label{eq:allblocks}
+   \sigma_j(U)\ge c\,j^2g_2(j),\qquad 1\le j\le d .
+\end{equation}
+Summation proves the first assertion, since $2+17/481=979/481$.
+The inverse-square estimate alone would give the divergent
+harmonic series at $p=1/2$.
+
+Under the exponential conjecture, the transfer
+\eqref{eq:transferspectrum} with
+$r=\lfloor j/8\rfloor$, $l=2r-1$ for $j\ge8$ gives
+$\sigma_j(U)\ge c\exp(c'j)$ by the same limit. Summing the
+geometric series proves the asserted growth of $H$.
+
+Conversely assume $H(p)\le C/p$ for all sufficiently small $p>0$.
+Taking $p=2C/d$ gives $d\|U\|^{-p}\le H(p)\le d/2$, so
+$\|U\|\ge2^{d/(2C)}$ for large $d$. To apply this to an arbitrary
+full-spark array $A$ at $n=2m-1$, $R(A)=1$, take an $m$-row block
+$B$ maximizing the absolute determinant. All entries of
+$Z_B=A_{B^c}A_B^{-1}$ have absolute value at most one.
+Every $r$-square submatrix of $Z_B$ has least singular value
+at least $\omega(A)/\sqrt m$. Indeed extend a unit input on
+its columns by zeros to a vector $y$ of length $m$.
+The signal $A_B^{-1}y$ has norm at least $1/\sqrt m$. Replacing
+those $r$ rows of $B$ by the selected exterior rows leaves
+precisely the tested output and zeros. This is the comparison
+used in \cite{Unsigned}. Thus deleting one column of $Z_B$
+and multiplying by $\sqrt m/\omega(A)$ produces an element
+of $\mathcal E_{m-1}$ of norm at most $m^{3/2}/\omega(A)$.
+The exponential lower bound just proved forces the conjecture.
+\end{proof}
+
+In particular \eqref{eq:allblocks} implies
+\[
+ \inf_{U\in\mathcal E_d}\log|\det U|
+    \ \ge\ (2+17/481)\log(d!)-O(d\log\log(3d)).
+\]
+The exponential question asks for a lower bound of order
+$d^2$ here \cite{Unsigned}. Indeed exponential growth of the
+singular values gives it by multiplication. Conversely such
+a determinant estimate forces exponential operator norm by
+$|\det U|\le\|U\|^d$, and the same comparison applies.
+
+\subsection*{Contributions and verification}
+Nazeeh Abdul-Hadi proposed this investigation of Balan and
+Wang's conjecture, specified arbitrary deterministic designs
+and requested reproducible checks. OpenAI Codex developed the
+arguments, software, text and figures. Separate Codex sessions
+reviewed the principal arguments. One identified the need to
+control row lengths on a space containing $E_D$ as well as
+$W$. Others checked the passage to a higher moment and the
+successive comparisons. One caught a lost logarithmic margin
+at order two. These were internal checks.
+
+The source archive includes the rational calculation of the
+powers in Tables~\ref{tab:powers} and~\ref{tab:margins} and the
+block computations. The file \texttt{Angular.lean} verifies
+the weighted power means and reversal of the symmetric sum
+in \eqref{eq:reverse}. The companion \texttt{MixedWidths.lean}
+includes the weighted Cauchy--Schwarz step for \eqref{eq:mass}
+and the scalar resolvent test. The main geometric and
+probabilistic estimates remain written proofs. A separate
+symmetric elimination calculation enclosed all eigenvalues
+in the 623 blocks of Table~\ref{tab:tails}.
+
+\newpage
 \begin{thebibliography}{99}
 \bibitem{IS}
 N. Abdul-Hadi, \emph{An inverse-square bound for real phase retrieval
@@ -1137,6 +2331,10 @@ at the injectivity threshold}, preprint, 2026,
 N. Abdul-Hadi, \emph{Crowding in projections of real measurement arrays},
 preprint, 2026,
 \href{https://github.com/nazeeh111/open-mathematics/blob/a1a01bf5d413b0854f137f0928d1dec979479ea6/problems/balan-wang/crowding.pdf}{manuscript}.
+\bibitem{Designs}
+N. Abdul-Hadi, \emph{Certified frame design and small-noise risk in real
+phase retrieval}, preprint, 2026,
+\href{https://github.com/nazeeh111/open-mathematics/blob/7697c0df02040619b7b4719cac3e88bd5a7e379f/problems/balan-wang/designs.pdf}{manuscript}.
 \bibitem{El}
 N. Abdul-Hadi, \emph{Real phase retrieval on the two circles of an
 elliptic curve}, preprint, 2026,
@@ -1148,6 +2346,10 @@ real measurement arrays}, preprint, 2026,
 \bibitem{Ex}
 N. Abdul-Hadi, \emph{Row exchanges, worst Fourier blocks and optimal positive measurement arrays}, preprint, 2026,
 \href{https://github.com/nazeeh111/open-mathematics/blob/a1a01bf5d413b0854f137f0928d1dec979479ea6/problems/balan-wang/exchange.pdf}{manuscript}.
+\bibitem{Unsigned}
+N. Abdul-Hadi, \emph{Unsigned minors and stability in real phase retrieval},
+preprint, 2026,
+\href{https://github.com/nazeeh111/open-mathematics/blob/7697c0df02040619b7b4719cac3e88bd5a7e379f/problems/balan-wang/unsigned.pdf}{manuscript}.
 \bibitem{BW}
 R. Balan and Y. Wang, \emph{Invertibility and robustness of phaseless
 reconstruction}, Appl. Comput. Harmon. Anal. \textbf{38} (2015),
@@ -1179,7 +2381,8 @@ R.~M. Roth, Z. Zhu, C. Yuan, P.~H. Siegel and A. Jiang,
 Y. Shmalo, \emph{Extreme least singular values of Gaussian row
 submatrices and a phase retrieval stability problem}, Bull. Aust.
 Math. Soc. (2026),
-\href{https://doi.org/10.1017/S0004972726101713}{doi:10.1017/S0004972726101713}.
+\href{https://doi.org/10.1017/S0004972726101713}{doi:10.1017/S0004972726101713},
+\href{https://arxiv.org/abs/2607.06249}{arXiv:2607.06249}.
 \bibitem{Sp}
 \emph{A solution to the Motzkin--Schmidt strip problem}, manuscript
 communicated by R. Speciel, 11 December 2026,
@@ -1193,6 +2396,10 @@ S. Wen, C. E. H\"aggblom and X. Yang, \emph{Universality of smallest
 singular values of random row submatrices and phase retrieval
 problems}, 2026,
 \href{https://arxiv.org/abs/2611.06736}{arXiv:2611.06736}.
+\bibitem{YWS}
+X. Yang, S. Wen and Y. Shmalo, \emph{Extreme least singular values
+of random row submatrices with bounded-density subgaussian entries},
+2026, \href{https://arxiv.org/abs/2608.07410}{arXiv:2608.07410}.
 \bibitem{Y}
 P. Youssef, \emph{Restricted invertibility and the Banach--Mazur
 distance to the cube}, 2013,
