@@ -29,9 +29,60 @@ FILES = (
     "check_support.py",
     "check_surplus.py",
     "check_trace.py",
+    "check_counts.py",
+    "check_four.py",
+    "check_hull.py",
+    "check_graph_fields.py",
+    "check_graph.py",
+    "check_scope.py",
+    "check_eight.py",
+    "check_cubic.py",
+    "check_columns.py",
+    "check_elementary.py",
+    "check_shapes.py",
+    "check_gap.py",
+    "check_odd.py",
+    "check_second.py",
     "expected.txt",
     "lean_replay.py",
     "replay.py",
+)
+
+COMPLETE = (
+    "Blocks.lean",
+    "Low.lean",
+    "Sharp.lean",
+    "Answers.lean",
+    "Consequences.lean",
+    "Coordinate.lean",
+    "Deficiency.lean",
+    "DualCount.lean",
+    "DualDensity.lean",
+    "Duality.lean",
+    "GridTransfer.lean",
+    "Indexed.lean",
+    "ListTheorem.lean",
+    "NumberChecks.lean",
+    "OddNumbers.lean",
+    "Next.lean",
+    "Original.lean",
+    "README.md",
+    "RelationTransfer.lean",
+    "Selected.lean",
+    "Temporary.lean",
+    "Top.lean",
+    "Transport.lean",
+    "Transpose.lean",
+    "Truncation.lean",
+    "axioms.txt",
+    "lake-manifest.json",
+    "lakefile.toml",
+    "lean-toolchain",
+    "partition.py",
+    "replay.py",
+    "upstream/LICENSE",
+    "upstream/NOTICE",
+    "upstream/WangYang.lean",
 )
 
 
@@ -39,11 +90,12 @@ def build():
     root = Path(__file__).resolve().parent
     anc = root / "verification"
     files = {f"anc/{name}": anc / name for name in FILES}
+    files.update({f"anc/complete/{f}": root / "complete" / f for f in COMPLETE})
     files["graded.tex"] = root / "graded.tex"
     payload = {name: src.read_bytes() for name, src in sorted(files.items())}
     with ZipFile(root / "graded-arxiv.zip", "w") as archive:
         for name, data in payload.items():
-            entry = ZipInfo(name, (2026, 12, 27, 0, 0, 0))
+            entry = ZipInfo(name, (2026, 12, 29, 0, 0, 0))
             entry.create_system = 3
             entry.external_attr = 0o100644 << 16
             archive.writestr(entry, data, compress_type=ZIP_DEFLATED)

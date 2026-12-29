@@ -122,7 +122,7 @@ theorem even (k : ℕ) : Attains (2*k+2) (8^(k+1)) (4*8^k) := by
 theorem odd (k : ℕ) : Attains (2*k+3) (8^(k+1)*3) (4*8^k*3) :=
   combine (n := 2*k+2) (m := 1) (even k) singleton
 
-/-- Both counts in each row of Table 1 occur for the same matrix and offsets. -/
+/-- Both minima in each column of Table 1 occur for the same matrix and offsets. -/
 theorem table :
     Attains 1 3 2 ∧ Attains 2 8 4 ∧ Attains 3 24 12 ∧ Attains 4 64 32 ∧
     Attains 5 192 96 ∧ Attains 6 512 256 ∧ Attains 7 1536 768 ∧ Attains 8 4096 2048 :=

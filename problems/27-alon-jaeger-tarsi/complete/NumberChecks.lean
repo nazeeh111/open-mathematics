@@ -1,5 +1,6 @@
 import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.IntervalCases
 
 /-!
 # Integer certificates for the character estimates at five
@@ -78,21 +79,59 @@ def Row.passes (r : Row) : Bool :=
 set_option maxHeartbeats 4000000 in
 theorem table : rows.all Row.passes = true := by decide +kernel
 
+/-- The strengthened bound for ten labels used in the odd gap theorem. -/
+def tenRow : Row := ⟨5, 10, 1, [1,123,-231,579], [], 243⟩
+
+theorem further : tenRow.passes = true ∧ 4 * 243 * 5^5 < tenRow.numerator := by
+  decide +kernel
+
 def lastRow : Row :=
-  ⟨8,17,10000,[-86733,162144,-266116,364848,-378661,232060].map (10000 * ·),
-    [(7,82685),(8,38030),(9,7593),(12,118)],2194⟩
+  ⟨8,17,3,[-45370,95920,-167350,238800,-255640,162800].map (3 * ·),
+    [(7,15),(8,6),(9,1)],3396⟩
 
-/- Full signed list of floor corrections ordered from z=0 up to z=13. -/
+/- The factor of three is already included in this row. Dividing by 5^9
+gives the corrections for three times the number of witnesses. -/
 set_option maxHeartbeats 4000000 in
-theorem seventeen : lastRow.checkBound = true ∧
-    (List.range 14).map (fun z => lastRow.slack z / (10000 * 5^9)) =
-      [0,0,0,0,0,0,0,0,0,1,4,17,0,-22] := by decide +kernel
+theorem seventeen :
+    lastRow.numerator = 4 * 19903252622 ∧
+    10190 * 4 * 5^9 < lastRow.numerator ∧
+    (List.range 14).map (fun z => lastRow.slack z / (5^9)) =
+      [0,0,0,0,0,0,0,0,0,3,9,35,-31,-54] := by decide +kernel
 
-theorem count_after_overlap (a : ℤ) : 2048 < 2194 + a*(a-1) - 22*a := by
-  nlinarith [sq_nonneg (2*a-23)]
+/-- The integer tangent inequality for the sum over coordinate pairs. -/
+theorem tangent (r s : ℤ) :
+    18*r + 10*s - 30 ≤ 4*r*(r-1) + 4*r*s + s*(s-1) := by
+  by_cases h : 2*r+s ≤ 5
+  · nlinarith [mul_nonneg (show 0 ≤ 5-(2*r+s) by omega)
+                           (show 0 ≤ 6-(2*r+s) by omega)]
+  · nlinarith [mul_nonneg (show 0 ≤ (2*r+s)-5 by omega)
+                           (show 0 ≤ (2*r+s)-6 by omega)]
+
+/-- Contributions with a fixed six-element and seven-element union. -/
+theorem six (f g : ℕ) (h : 2*f+g = 6) :
+    2*f*(f-1) + 6*f*g ≤ 24*f := by
+  have hf : f ≤ 3 := by omega
+  have hg : g ≤ 6 := by omega
+  interval_cases f <;> interval_cases g <;> first | decide | omega
+
+theorem seven (f g : ℕ) (h : 3*f+2*g ≤ 7) :
+    4*f*g + 3*g*(g-1) ≤ 18 := by
+  have hf : f ≤ 2 := by omega
+  have hg : g ≤ 3 := by omega
+  interval_cases f <;> interval_cases g <;> first | decide | omega
+
+/-- Combine the signed inequality and the incidence inequality from the paper. -/
+theorem count_after_overlap (n a b c d e : ℕ)
+    (hcount : 10190 + 3*e + 9*d + 35*c < 3*n + 31*b + 54*a)
+    (hpairs : 54*a + 35*b ≤ 2040 + 24*c + 9*d + 3*e) :
+    2717 ≤ n := by omega
 
 #print axioms binom_eq
 #print axioms table
+#print axioms further
 #print axioms seventeen
+#print axioms tangent
+#print axioms six
+#print axioms seven
 #print axioms count_after_overlap
 end AJT.Certificates
