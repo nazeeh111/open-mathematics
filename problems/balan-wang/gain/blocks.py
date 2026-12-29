@@ -2,7 +2,7 @@
 
 The columns s1,...,sm and tail are rounded only if every point of the
 enclosing interval rounds identically. Optional plot coordinates reproduce
-Figure 4 for the supplied seven-row design. No numerical package is needed.
+Figure 5 for the supplied seven-row design. No numerical package is needed.
 """
 import argparse
 import csv

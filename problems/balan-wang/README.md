@@ -6,8 +6,8 @@ Each sensor reports a magnitude. In dimension $m$, the fewest real sensors that 
 
 **What is proved so far**
 
-- The [unrestricted bound](gain.pdf) gives $\omega(A)\le C m^{-2-1/110}$ for every real design with row lengths at most one. A sharper version uses a logarithmic factor. Both are polynomial bounds.
-- [Figure 1](gain.pdf#page=2) shows why the weakest square block controls phase retrieval. [Figure 4](gain.pdf#page=21) shows how the other singular values of a block can tell a different story. The [plot data](gain/spectra.csv) cover all 35 choices of four rows from the seven-sensor example.
+- The [unrestricted bound](gain.pdf) gives $\omega(A)\le C m^{-2-1/29}$ for every real design with row lengths at most one. A sharper version uses a logarithmic factor. Both are polynomial bounds.
+- [Figure 1](gain.pdf#page=2) shows why the weakest square block controls phase retrieval. [Figure 4](gain.pdf#page=18) explains why the proof uses several widths. [Figure 5](gain.pdf#page=23) shows how the other singular values of a block can tell a different story. The [plot data](gain/spectra.csv) cover all 35 choices of four rows from the seven-sensor example.
 - [Choosing one sensor](completion.pdf) gives two equivalent geometric forms of the unrestricted question. With six sensors fixed, we can prove that a particular seventh sensor gives the best possible separation. We also prove an improvement in mean squared error for a specified range of noise.
 - [Unsigned minors and stability](unsigned.pdf) gives an equivalent test for a counterexample using only positive numbers. For seven sensors in dimension four, it also proves that the best separation and the smallest average error can favor different designs.
 - The [symmetry bound](symmetry.pdf) covers arrays with many ways to permute their sensor lines by an invertible map. For seven values of $m$, [explicit arrays](symmetry/) outperform every competitor with more such permutations than sensors.
@@ -30,7 +30,7 @@ Full spark means every $m$-row block is invertible. The maximum exists by compac
 The [unrestricted power bound](gain.pdf) and [two-circle construction](elliptic.pdf) give
 
 $$
- \Omega_m=O(m^{-2-1/110}), \qquad
+ \Omega_m=O(m^{-2-1/29}), \qquad
  \liminf_{m\to\infty}\Omega_m^{1/m}\ \ge\ \beta_{\rm grid}>0.4784266948571 .
 $$
 
@@ -106,7 +106,7 @@ Here the extra energy constraint requires each unit signal to produce at least 9
 | Preprint | Result | Files |
 | --- | --- | --- |
 | [Choosing one sensor for stable real phase retrieval](completion.pdf) | Geometry of the unrestricted question, optimal replacement, pointing tolerance and a positive-noise comparison. | [LaTeX](completion.tex) · [Archive](completion-arxiv.tar.gz) · [Software](completion/) |
-| [A power improvement in deterministic instability at the real phase retrieval threshold](gain.pdf) | Up to powers of the logarithm, the exponents are $2+1/109$ for Euclidean errors and $5/2+1/210$ for separate error limits. The proof also controls every singular value and gives a summability test for exponential decay. | [LaTeX](gain.tex) · [Archive](gain-arxiv.tar.gz) · [Checks](gain/) |
+| [A power improvement in deterministic instability at the real phase retrieval threshold](gain.pdf) | Up to powers of the logarithm, the exponents are $2+17/481$ for Euclidean errors and $5/2+9/640$ for separate error limits. The proof also controls every singular value and gives a summability test for exponential decay. | [LaTeX](gain.tex) · [Archive](gain-arxiv.tar.gz) · [Checks](gain/) |
 | [Unsigned minors and stability in real phase retrieval](unsigned.pdf) | Recovery from rounded volume data. Equivalent criteria in growing dimension. Exact seven-row determinant ratios, sensitivity of the optimum and a finite-noise comparison. | [LaTeX](unsigned.tex) · [Archive](unsigned-arxiv.tar.gz) · [Programs and data](unsigned/) |
 | [Stability limits for symmetric real phase retrieval](symmetry.pdf) | Classification of arrays with more projective symmetries than sensors, bounds from equally spaced rows, limits under low-rank changes, and finite comparisons for worst cases and average error. | [LaTeX](symmetry.tex) · [Archive](symmetry-arxiv.tar.gz) · [Arrays and checks](symmetry/) |
 | [Optimizing real phase retrieval within a projective class](orbits.pdf) | A unique optimal metric, checkable upper and lower bounds, a sharp threshold for a lower energy constraint, a spectral comparison and exact optima within five Paley classes. | [LaTeX](orbits.tex) · [Archive](orbits-arxiv.tar.gz) · [Optimizer and data](orbits/) |
@@ -140,25 +140,27 @@ The [eight further Lean checks](gain/MixedWidths.lean) include both weighted mea
 
 The [main theorem](gain.pdf) bounds every real array. With the longest row of length one, the sharpest estimates proved here are
 $$
- \omega(A)\le C(\log(2m))^{C_*}m^{-2-1/109},\qquad
- \tau_\infty(A)\le C(\log(2m))^{C_*}m^{-5/2-1/210}.
+ \omega(A)\le C(\log(2m))^{C_*}m^{-2-17/481},\qquad
+ \tau_\infty(A)\le C(\log(2m))^{C_*}m^{-5/2-9/640}.
 $$
 Here $C,C_*$ are absolute. These asymptotic inequalities give no numerical error bar for a particular array. The [certificate programs](gain/) compute finite bounds separately.
 
-**How the proof works.** Count the projected rows close to a hyperplane, first in a narrow band and then in a wider one. Divide each count by the corresponding width. If every block were too stable, two nearly parallel rows would make these normalized counts disagree too often. The proof chooses the angle cutoff using the first sample. The final test only uses a width fixed in advance. A comparison with the orthogonal complement controls how much almost dependent rows can bias the counts. The [diagram of the selection orders](gain.pdf#page=14) shows why the two experiments can be compared.
+**How the proof works.** Project the rows into three dimensions. Two nearly parallel rows determine a plane. Look at rows close to the plane and count how many respond strongly along a direction inside it. In a narrow band no such row responds. In a wider band many do. Somewhere between the two widths there must be a large change in the count per unit width.
+
+The [sampling diagram](gain.pdf#page=15) shows how to compare these counts while varying how many coordinates are free. Each step uses a different moment. [Figure 4](gain.pdf#page=18) shows how this improves the power. To control nearly dependent rows, the argument uses a [symmetric sum over angles](gain.pdf#page=7) and a comparison with the complementary measurement space.
 
 **Other row counts.** For $n>m$ put $d=\min(m,n-m)$. Write $\|A\|_F/\sqrt n$ for the root mean square row length. In particular
 $$
- \omega(A)\le C\frac{\|A\|_F}{\sqrt n}\,m^{-1/2}d^{-3/2-1/110}.
+ \omega(A)\le C\frac{\|A\|_F}{\sqrt n}\,m^{-1/2}d^{-3/2-1/29}.
 $$
 
 **Omitted readings.** The [extrapolation bound](gain.pdf#page=3) applies to every full-spark array with $m$ columns and $m+b$ rows, where $m,b\ge2$, without a row-length hypothesis. A signal exists whose readings on some basis $B$ are signs and whose remaining readings satisfy
 $$
- \sum_{j\notin B}|(Ax)_j|\ge c\,m b\max(m,b,\min(m,b)^{1+1/211}).
+ \sum_{j\notin B}|(Ax)_j|\ge c\,m b\max(m,b,\min(m,b)^{1+1/72}).
 $$
-At the critical count the Euclidean operator norm estimate also forces an absolute ratio of adjacent maximal minors of at least $c m^{1+1/110}$.
+At the critical count the Euclidean operator norm estimate also forces an absolute ratio of adjacent maximal minors of at least $c m^{1+1/29}$.
 
-**The whole spectrum.** At the critical count every square block, with singular values in increasing order, satisfies $\sigma_j(A_B)\ge c\,j^{2+1/110}\omega(A)$. [Section 10](gain.pdf#page=18) transfers any universal estimate in smaller dimensions to an inequality for these singular values. [Section 11](gain.pdf#page=22) asks how fast they must grow in a matrix whose square submatrices of every size have least singular value at least one. In that class the sum of the reciprocal square roots is uniformly bounded. Exponential growth would require control of the sums with powers tending to zero.
+**The whole spectrum.** At the critical count every square block, with singular values in increasing order, satisfies $\sigma_j(A_B)\ge c\,j^{2+1/29}\omega(A)$. [Section 10](gain.pdf#page=20) transfers any universal estimate in smaller dimensions to an inequality for these singular values. [Section 11](gain.pdf#page=24) asks how fast they must grow in a matrix whose square submatrices of every size have least singular value at least one. In that class the sum of the reciprocal square roots is uniformly bounded. Exponential growth would require control of the sums with powers tending to zero.
 
 ### Earlier estimates and tests
 
@@ -215,7 +217,7 @@ At $n=2m$ and $n=2m+1$, [near-square erasure bounds](near.pdf) give deterministi
 
 For $n=2m-1$ let $\tau_\infty=\min_{|B|=m,\ \|u\|_2=1}\|A_Bu\|_\infty$. This is the exact lower Lipschitz constant for amplitudes in the maximum norm. It also equals the smallest maximum Euclidean row change that destroys injectivity. For unit rows constrained to stay unit, the smallest maximum rotation angle is $\arcsin\tau_\infty$.
 
-The [power estimate](gain.pdf) gives $\tau_\infty\le C m^{-5/2-1/211}$ for every design under the row budget. The inequalities $\omega/\sqrt m\le\tau_\infty\le\omega$ make the universal exponential question equivalent for the two criteria. A worst block for either criterion has a simple test. The coordinates of every exterior row in the block basis must have the same sign pattern up to overall reversal. For the maximum norm only one corner per surviving block is needed.
+The [power estimate](gain.pdf) gives $\tau_\infty\le C m^{-5/2-1/72}$ for every design under the row budget. The inequalities $\omega/\sqrt m\le\tau_\infty\le\omega$ make the universal exponential question equivalent for the two criteria. A worst block for either criterion has a simple test. The coordinates of every exterior row in the block basis must have the same sign pattern up to overall reversal. For the maximum norm only one corner per surviving block is needed.
 
 One [noise-independent decoder](radius.pdf) guarantees error at most $\|e\|_\infty/\tau_\infty$ when $\|e\|_\infty<c\|x\|_2$. One may take $c=\tau_\infty/2$ in dimensions two through four and $c=\tau_\infty^2/(1+2\tau_\infty)$ for larger dimensions. Dimension-five examples rule out a uniformly larger order than $\tau_\infty^2$ for that error multiplier. A [rational implementation and separate checker](radius/) cover dimensions two through four with an explicit rounding allowance.
 

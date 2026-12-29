@@ -1,11 +1,11 @@
-"""Check the two tables of powers in the slab proof with exact arithmetic.
+"""Check the scale comparisons in the slab proof with exact arithmetic.
 
 A pair (a,b) represents K^a xi^b with xi growing faster than every
 power of log m and slower than every positive power of K. An error
 ratio must have lexicographically negative powers. The geometry and
 the inequalities being compared are inputs, not verified by this code.
 """
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from fractions import Fraction as F
 
 
@@ -41,112 +41,120 @@ ONE, K, XI = Powers(0), Powers(1), Powers(0, 1)
 
 
 @dataclass(frozen=True)
-class Scales:
-    cost: Powers
-    angle: Powers
-    singular: Powers
-    coefficient: Powers
-    product: Powers
-    narrow: Powers
-    first: Powers
-    wide: Powers
+class Plan:
+    nu: int
+    theta: F
+    u: F
+    delta: F
+    n: F
+    orders: tuple[int, ...]
 
 
-def parameters(nu):
+def plan(nu):
     require(type(nu) is int and nu in (1, 2), "norm index")
-    alpha = F(nu, nu + 1)
-    theta = alpha / 2
-    u = 3 + alpha
-    k, delta, n = (14, 14, 210) if nu == 1 else (8, 9, 109)
-    require(delta * (1 - F(1, 2 * nu) - F(2, k)) == 4 + F(1, nu), "angle balance")
-    require(delta + (2*delta + 2*u + k) / theta == n, "density balance")
-    return theta, u, k, delta, n
+    if nu == 1:
+        return Plan(1, F(1, 2), F(4), F(10), F(640, 9), (20, 18, 14, 2))
+    return Plan(2, F(1), F(9, 2), F(98, 17), F(481, 17), (14, 8, 2))
 
 
-def profile(nu):
-    theta, u, k, delta, _ = parameters(nu)
-    cost = K**delta * XI**10
-    angle = K / cost
-    singular = (K**u * cost * XI)**(-1 / theta)
+def profile(nu, *, slack=7, orders=None, exponent=None):
+    c = plan(nu)
+    p = c.orders if orders is None else orders
+    require(type(p) is tuple and len(p) >= 1 and
+            all(type(j) is int and j >= 2 and j % 2 == 0 for j in p)
+            and p == tuple(sorted(set(p), reverse=True)), "moment orders")
+    cost = K**c.delta * XI**slack
+    singular = (K**c.u * cost * XI)**(-1/c.theta)
     coefficient = K * (K**2 * cost)**F(1, 2*nu) * XI
-    product = K**k * XI
-    narrow = (cost * product * XI)**F(2, k)
     first = cost * XI
     wide = first * XI / singular
-    return Scales(cost, angle, singular, coefficient, product, narrow, first, wide)
+    widths = [(cost * K**(j+int(j == 2)) * XI**2)**F(2, j) for j in p]
+    m = (K * XI)**(c.n if exponent is None else exponent)
+    return c, p, m, cost, singular, coefficient, first, wide, widths
 
 
-def verify(nu, **changes):
-    """Test every strict comparison, allowing exact perturbations of the scales."""
-    theta, u, k, _, n = parameters(nu)
-    require(all(type(p) is Powers for p in changes.values()), "supply pairs of powers")
-    require(set(changes) <= set(Scales.__annotations__), "scale name")
-    s = replace(profile(nu), **changes)
-    require(ONE < s.narrow < s.first < s.wide, "width order")
-    require(s.singular < K**(-3) and s.coefficient > ONE, "cutoffs")
-    require(s.angle * s.cost == K, "angular mass identity")
-    m = (K * XI)**n
-    count, cutoff = K**40, K**F("3.1")
-    # The surplus e is at least m. Substituting m for e here makes the
-    # estimates weaker and also covers a possible switch to the complement.
-    preliminary = {
-        "mixed rectangle": K**3 * s.wide / m,
-        "large U": K**3 / cutoff,
-        "large M": K**3 / count,
-        "angle tends to zero": s.angle * cutoff,
-        "projection": K**3 * s.first * count / (m * s.angle),
-        "narrow width grows": cutoff / s.narrow,
-        "moving a direction": count * s.wide / m,
-    }
+def verify(nu, **options):
+    c, orders, m, cost, eta, coef, R, T, w = profile(nu, **options)
+    require(c.delta*(1-F(1, 2*nu)-F(2, orders[0])) >= 3+F(1, nu),
+            "insufficient first order")
+    require(all(ONE < a < b for a, b in zip(w, w[1:]+[T], strict=True)), "width order")
+    require(ONE < R < T < m and eta < ONE and coef > ONE, "primary scales")
+    vh = K**F(31, 10)
+    hmin = ONE / (K**2 * XI)
+    # Both bin sizes lie between a constant multiple of hmin and a
+    # constant. V is bounded below up to logs. Use e >= m throughout.
     ratios = {
-        "diagonal": s.cost / s.first,
-        "short pair": s.cost * K**u * s.singular**theta,
-        "two coefficients": s.cost * K**(2 + 2*nu) / s.coefficient**(2*nu),
-        "rotation": s.first / (s.singular * s.wide),
-        "product": K**k / s.product,
-        "narrow error": s.angle * s.coefficient * s.narrow,
-        "repeated labels": s.cost * s.product / s.narrow**(k // 2),
-        "density": s.cost * s.product * K**u * (s.wide / m)**theta,
+        "area loss": K**2*hmin,
+        "upper truncation": K**3/vh,
+        "initial density": T/(m*hmin),
+        "angle": vh/(cost*hmin),
+        "projection": (R/(m*hmin))/(hmin/cost),
+        "minimum width": vh/(w[0]*m),
+        "diagonal": cost/R,
+        "small pair": cost*K**c.u*eta**c.theta,
+        "large coefficients": cost*K**(2+2*nu)/coef**(2*nu),
+        "rotation": R/(eta*T),
+        "threshold": coef*w[0]/cost,
+        "prefix products": ONE/XI,
     }
-    for key, pair in (preliminary | ratios).items():
-        require(pair < ONE, key)
+    for j, a, b in zip(orders, w, w[1:]+[T], strict=True):
+        product = K**j*XI
+        ratios[f"repeated {j}"] = cost * product * K**int(j == 2) / a**(j//2)
+        ratios[f"density {j}"] = cost * product * K**c.u * (b/m)**c.theta
+    for key, value in ratios.items():
+        require(value < ONE, f"{key}: exponent {value} is not negative")
     return ratios
 
 
 def necessary(nu, k):
-    """Infimum allowed by the eight scale comparisons at even moment k.
+    """Smallest main power of m for a fixed largest order and the stated tests.
 
-    Auxiliary restrictions are omitted. This is a lower bound on N for
-    this particular calculation, with no claim on the optimal design rate.
+    Optimize over decreasing sequences of even orders by working backwards.
+    The estimate ignores preliminary tests and logarithmic slack.
     """
-    theta, u, _, _, _ = parameters(nu)
+    c = plan(nu)
     require(type(k) is int and k >= 4 and k % 2 == 0, "moment order")
-    slope = 1 - F(1, 2 * nu) - F(2, k)
+    slope = 1 - F(1, 2*nu) - F(2, k)
     if slope <= 0:
         return None
-    delta = (4 + F(1, nu)) / slope
-    return delta + (2 * delta + k + 2 * u) / theta
+    delta = (3 + F(1, nu))/slope
+    final = delta+(delta+c.u)/c.theta
+    minimum = {}
+    for j in range(2, k+1, 2):
+        density = (delta+c.u+j)/c.theta
+        best = final + density
+        for i in range(2, j, 2):
+            nxt = 2+2*(delta+int(i == 2))/i
+            best = min(best, max(nxt+density, minimum[i]))
+        minimum[j] = best
+    return minimum[k]
 
 
 def lower_limit(nu):
-    """Search stops when the increasing lower bound rules out larger orders."""
-    theta, u, _, _, _ = parameters(nu)
+    """The first density test grows at least as (k+u)/theta."""
+    c = plan(nu)
     best, order = None, None
     k = 4
-    while best is None or (k + 2*u) / theta < best:
-        value = necessary(nu, k)
-        if value is not None and (best is None or value < best):
-            best, order = value, k
+    while best is None or (k+c.u)/c.theta < best:
+        n = necessary(nu, k)
+        if n is not None and (best is None or n < best):
+            best, order = n, k
         k += 2
     return best, order
 
 
-if __name__ == "__main__":
+def main():
     for nu in (1, 2):
-        print("norm index", nu, "gain", F(1, parameters(nu)[-1]), "up to logarithms")
-        for key, value in vars(profile(nu)).items():
-            print(f"  {key:<20} {value}")
-        print("Error ratios")
-        for key, value in verify(nu).items():
-            print(f"  {key:<20} {value}")
-        print("minimum allowed N and minimizing k", *lower_limit(nu))
+        c, p, m, gamma, eta, L, R, T, widths = profile(nu)
+        print("norm", nu, "gain", 1/c.n, "up to logarithms")
+        print("m", m, "Gamma", gamma, "eta", eta, "L", L, "R", R, "T", T)
+        print("widths", " ".join(f"{j}: {z}" for j, z in zip(p, widths, strict=True)))
+        for key, val in verify(nu).items():
+            print(f"  {key:<20} {val}")
+        value, order = lower_limit(nu)
+        require((value, order) == (c.n, c.orders[0]), "first order")
+        print("minimum allowed N and first order", value, order)
+
+
+if __name__ == "__main__":
+    main()

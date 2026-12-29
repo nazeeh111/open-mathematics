@@ -3,11 +3,11 @@
 For $2m-1$ real unit sensors, the [paper](../gain.pdf) proves
 
 $$
- \omega(A)\le C m^{-2-1/110},\qquad
- \tau_\infty(A)\le C m^{-5/2-1/211}.
+ \omega(A)\le C m^{-2-1/29},\qquad
+ \tau_\infty(A)\le C m^{-5/2-1/72}.
 $$
 
-The first bound measures changes in the Euclidean norm of the readings. The second measures the largest individual change. Allowing fixed powers of $\log(2m)$ improves the two exponents to $2+1/109$ and $5/2+1/210$. The exponential conjecture remains open.
+The first bound measures changes in the Euclidean norm of the readings. The second measures the largest individual change. Allowing fixed powers of $\log(2m)$ improves the two exponents to $2+17/481$ and $5/2+9/640$. The exponential conjecture remains open.
 
 ## Reproduce the checks
 
@@ -15,6 +15,8 @@ Use Python 3.11 or later with its standard library. Start in the problem directo
 
 ```sh
 python3 -B -O gain/check_powers.py
+python3 -B -O gain/check_tables.py
+python3 -B -O gain/check_moments.py certificates/frames/m4.json certificates/frames/m5-refined.json certificates/frames/m6.json
 python3 -B -O gain/check_tail.py certificates/frames/m4.json certificates/frames/m5-refined.json certificates/frames/m6.json
 python3 -B -O gain/audit_tail.py --unique gain/tail.jsonl certificates/frames/m4.json certificates/frames/m5-refined.json certificates/frames/m6.json
 python3 -B -O gain/check_extrapolation.py certificates/frames/m4.json certificates/frames/m5-refined.json certificates/frames/m6.json
@@ -28,7 +30,7 @@ Pick four of the seven sensors in the [first example](../certificates/frames/m4.
 
 The other directions tell us something different. Proposition 10.3 bounds their combined contribution
 $\Phi_\omega=\sum_{j=2}^m\omega^2/(s_j^2-\omega^2)$.
-It is larger when several directions are weak together. The two circled points in Figure 4 are shown below, rounded to six decimals. Labels start at zero.
+It is larger when several directions are weak together. The two circled points in Figure 5 are shown below, rounded to six decimals. Labels start at zero.
 
 | Rows | $s_1$ | $s_2$ | $s_3$ | $s_4$ | $\Phi_\omega$ |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -61,18 +63,34 @@ The `strict_cap` field reports whether the computed intervals prove strict inequ
 
 [check_powers.py](check_powers.py) represents $K^a\xi^b$ by the pair $(a,b)$ of rational exponents. Here $\xi$ grows faster than every fixed power of $\log m$ and slower than every positive power of $K$. A ratio with $a<0$, or with $a=0$ and $b<0$, goes to zero even after multiplication by fixed logarithmic powers.
 
-The script recomputes both tables of powers. It checks eight comparisons per norm, the preliminary scale restrictions and the cancellation in the two equations that set the exponents. It minimizes the necessary lower bound on $N$ in $m=(K\xi)^N$ over all even moment orders allowed by these comparisons. The minima are 210 at order 14 for the sum of absolute extrapolated readings and 109 at order 8 for the Euclidean operator norm. This calculation takes the geometric inequalities as inputs. It gives no finite threshold dimension and only optimizes the estimates in Section 8.5.
+[Table 2 and Figure 4](../gain.pdf#page=18) compare several widths. A common challenge is to find a scale at which rows that were nearly invisible begin to respond. A higher moment helps at a narrow width. A lower moment reduces the cost of a wide interval. The proof uses the same sample for all the comparisons.
+
+| Noise norm | Moment orders | Power $N$ in $m=(K\xi)^N$ |
+| --- | --- | ---: |
+| Maximum | 20, 18, 14, 2 | $640/9$ |
+| Euclidean | 14, 8, 2 | $481/17$ |
+
+The program works backwards from the last interval. It compares stopping at each step with switching to every smaller even order. A separate [enumeration test](test_choices.py) checks the optimum by generating every decreasing sequence starting with an even order up to 20. These numbers are sharp for the stated power comparisons. The optimal frame asymptotics remain open.
+
+The [table reader](check_tables.py) checks the entries of Tables 1 and 2 and the four rounded powers in Figure 4 against the actual LaTeX. The [regression tests](test_gain.py) include a choice with a leading exponent of zero and a second exponent of $97/17$. That choice fails. With the power 7 used in the proof the second exponent is $-56/17$.
+
+## The sum over angles
+
+The key identity in [Lemma 5.1](../gain.pdf#page=7) exchanges the order of two sums so the determinant weight and the large coefficient concern the same set of labels. Run [check_moments.py](check_moments.py) on integer rows with at least two columns and two extra rows. In this calculation each row is used with its given length. The checker makes no assumption about a row budget.
+
+The program recomputes absolute minors by two methods. For every plane it checks the reversible sum using the reciprocal of the largest entry in each kernel column in place of an angular gap. This choice tests the identity and power inequality without a trigonometric approximation. The geometric comparison with angular distances is a written proof. Every term tested is rational after taking powers and cancelling common factors, including for the root-mean-square choice. The program also checks the first-moment ratio estimate on every block using the explicit coefficient 16.
 
 ## Lean verification
 
-With [the pinned build](../lean/README.md) set up, run from `lean/`
+Run from the [pinned Lean directory](../lean/README.md) with the dependency cache available.
 
 ```sh
 lake build
+lake env lean ../gain/Angular.lean
 lake env lean ../gain/MixedWidths.lean
 ```
 
-[MixedWidths.lean](MixedWidths.lean) checks two weighted mean inequalities, their two finite exchange applications, the lower bound on angular mass, the scale cancellation, the alternative between count tests and the scalar comparison used for the spectral sum. The change of measure and main estimates require the written argument. The eight printed axiom lists contain only standard Lean axioms.
+[Angular.lean](Angular.lean) covers the two power means, the reversal of the symmetric sum, its normalization, and the next moment assuming the indicated changes of measure and coefficient bound. It also checks how the thresholds behave when the direction moves, and the arithmetic that gives a discrepancy at the first successful comparison. [MixedWidths.lean](MixedWidths.lean) includes the weighted Cauchy–Schwarz step, the scalar spectral comparison and auxiliary inequalities from the earlier two-width argument. These files cover parts of the argument. The integral estimates, measure changes and final asymptotic bounds are written proofs.
 
 ## Extrapolation from bounded data
 

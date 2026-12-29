@@ -47,16 +47,20 @@ python3 -B replay.py symmetry
 
 The reference values for the order-15 winner and prime Paley examples are prior results. The [symmetry guide](symmetry/) distinguishes their verification from the new upper certificates. The Lean replay also checks four theorems in [HarmonicCertificates.lean](symmetry/HarmonicCertificates.lean) after the ordinary library build.
 
-## Reproduce the power calculation and Figure 4
+## Reproduce the power calculation and Figures 4 and 5
 
-The [guide](gain/) explains the scales and both checks of the spectral sum. The following two commands use only the Python standard library. The second prints four singular values and the sum for each choice of four of seven sensors and compares all 35 plot markers with the source.
+These commands use the Python standard library. [The guide](gain/) explains the two choices of mean, the exact tests and which estimates are proved analytically.
 
 ```sh
 python3 -B -O gain/check_powers.py
+python3 -B -O gain/check_tables.py
+python3 -B -O gain/check_moments.py certificates/frames/m4.json certificates/frames/m5-refined.json certificates/frames/m6.json
 python3 -B -O gain/blocks.py certificates/frames/m4.json --check-plot gain.tex
 ```
 
-Use `../gain.tex` for the last argument when working inside `anc/` of the extracted archive. The aggregate Lean replay also verifies eight statements in [MixedWidths.lean](gain/MixedWidths.lean).
+The first command checks the powers and all seven width comparisons. The second compares the two tables and the diagram with the LaTeX. The third checks the angular sums and row ratios for three literal integer arrays and complementary minors. The last compares all 35 markers in Figure 5 with a direct spectral calculation, using unit directions. In the extracted archive, run inside `anc/` and use `../gain.tex` for the last argument.
+
+The Lean replay checks eight statements in [Angular.lean](gain/Angular.lean) and eight in [MixedWidths.lean](gain/MixedWidths.lean). These include the weighted sum, movement of thresholds and the spectral comparison. The complete asymptotic argument is in the paper.
 
 ## Design and rank checks
 

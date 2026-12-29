@@ -32,6 +32,8 @@ A follow-up scan covered 31 branches at [main b712406](https://github.com/nazeeh
 
 On 29 December the search covered 31 branch tips including [main at 794d3c5](https://github.com/nazeeh111/open-mathematics/tree/794d3c5b6214d8c358b26d7ef138b3e9e3e98c97). The scan checked 9,292 distinct text and source files totaling 265,459,556 bytes. A further change to [14de9be](https://github.com/nazeeh111/open-mathematics/commit/14de9be14c8ab9cdcc56a77c3f535e3d63acca32) concerned pallet loading and index entries. The issue remained open with no comments. Its draft still admitted the main assertion. The [OpenTorus example](https://github.com/maximilianbehr/OpenTorus/blob/main/examples/balan-wang-stability/README.md) describes a finite search.
 
+A second check on 29 December covered 31 tips, including [main at e16b8ad](https://github.com/nazeeh111/open-mathematics/tree/e16b8ad11ff8fa99c91ebcd4ab67af3a63382c00). The 9,358 distinct text and source files totaled 267,567,876 bytes. Other matches concerned questions on local operations, real GTZ and periodic sequences. A subsequent update to the decision-tree verification branch concerned the hidden address construction. Issue 10116 was still open with no comments and the same linked draft admitted the main theorem.
+
 No proof meeting the unrestricted statement was located in these checks. A search cannot exclude unpublished work or other formulations missed by indexing.
 
 ## Which random results apply
@@ -47,7 +49,7 @@ Our [Gaussian perturbation theorem](smoothing.pdf) permits a prescribed real cen
 For the maximum $\Omega_m$ at unit maximum row norm the [new estimate](gain.pdf) gives
 
 $$
- \liminf_{m\to\infty}\frac{-\log\Omega_m}{\log m}\ \ge\ 2+\frac1{109}.
+ \liminf_{m\to\infty}\frac{-\log\Omega_m}{\log m}\ \ge\ 2+\frac{17}{481}.
 $$
 
 The desired denominator is $m$, with a strictly positive limit inferior. The all-dimension [two-circle examples](elliptic.pdf) require any universal exponential base to exceed $0.4784266948571$.
@@ -134,7 +136,7 @@ Indeed $I-(1-t)QQ^\top$ is positive semidefinite on every $(m-1)$-coordinate res
 
 For any norm on the data invariant under sign changes and permutations, a block locally maximizing the inverse norm must have the sign property in the [exchange theorem](exchange.pdf). Its exterior coefficient matrix has a sign pattern of rank one. For the maximum norm this gives one candidate corner up to sign, and the maximum of the vector relaxation over blocks is exact. For ordered positive maximal minors this leaves only intervals. For an unrestricted design there can still be many candidate blocks. The sign rule supplies no exponential lower bound on any coefficient magnitude.
 
-At the critical count the lower Lipschitz constant in the maximum norm satisfies $\omega/\sqrt m\le\tau_\infty\le\omega$. The [deterministic bound](gain.pdf) gives $\omega=O(m^{-2-1/110})$ and $\tau_\infty=O(m^{-5/2-1/211})$ under the unit row cap. With fixed powers of $\log(2m)$ allowed, the exponents are $2+1/109$ and $5/2+1/210$. The Euclidean exponent uses a stronger bound on the second moment of the interpolation coefficients.
+At the critical count the lower Lipschitz constant in the maximum norm satisfies $\omega/\sqrt m\le\tau_\infty\le\omega$. The [deterministic bound](gain.pdf) gives $\omega=O(m^{-2-1/29})$ and $\tau_\infty=O(m^{-5/2-1/72})$ under the unit row cap. With fixed powers of $\log(2m)$ allowed, the exponents are $2+17/481$ and $5/2+9/640$. The Euclidean exponent uses a stronger bound on the second moment of the interpolation coefficients.
 
 ### A test using all square submatrices
 
@@ -142,12 +144,12 @@ Let $\mathcal E_d$ consist of $d$ by $d$ real matrices $U$ with every nonempty s
 $$
  H(p)=\sup_{d\ge1}\sup_{U\in\mathcal E_d}\sum_{j=1}^d\sigma_j(U)^{-p}.
 $$
-The [spectral transfer](gain.pdf#page=18) and [Corollary 11.1](gain.pdf#page=22) prove $H(p)<\infty$ for $p>109/219$. This includes $p=1/2$. The conjecture is equivalent to $H(p)=O(1/p)$ as $p$ decreases to zero.
+The [spectral transfer](gain.pdf#page=20) and [Corollary 11.1](gain.pdf#page=24) prove $H(p)<\infty$ for $p>481/979$. This includes $p=1/2$. The conjecture is equivalent to $H(p)=O(1/p)$ as $p$ decreases to zero.
 
 The associated determinant infimum obeys
 $$
  \inf_{U\in\mathcal E_d}\log|\det U|\ \ge\
-   (2+1/109)\log(d!)-O(d\log\log(3d)).
+   (2+17/481)\log(d!)-O(d\log\log(3d)).
 $$
 This lower bound grows like $d\log d$. The [equivalent determinant problem](unsigned.pdf) asks for a lower bound of order $d^2$.
 
@@ -156,14 +158,14 @@ This lower bound grows like $d\log d$. The [equivalent determinant problem](unsi
 For $d$ columns and $d+e$ rows, put $m=\min(d,e)$ and assume $d,e\ge2$ and full spark. Let $Z_B=A_{B^c}A_B^{-1}$. The largest sum of absolute omitted readings given sign data on a basis is $\mathcal R_1=\max_B\|Z_B\|_{\infty\to1}$. The scaled Euclidean operator norm is $\mathcal R_2=\sqrt{de}\max_B\|Z_B\|$. In particular
 $$
  de\kappa(A)\ge \mathcal R_2\ge \mathcal R_1,\qquad
- \mathcal R_1\ge c\,de\max(d,e,m^{1+1/211}),\qquad
- \mathcal R_2\ge c\,de\max(d,e,m^{1+1/110}).
+ \mathcal R_1\ge c\,de\max(d,e,m^{1+1/72}),\qquad
+ \mathcal R_2\ge c\,de\max(d,e,m^{1+1/29}).
 $$
 Here $\kappa$ is the [circuit imbalance](https://arxiv.org/abs/1912.06252) of the transpose. The $e$-height of the column space in [Roth et al., Corollary 11](https://arxiv.org/abs/2602.20366) is at least $\mathcal R_1/e$.
 
-Square blocks are sampled with weight proportional to reciprocal absolute determinant. The complementary array gives the same law on complementary blocks. Smaller sets are weighted by the reciprocal of the **mean** absolute determinant over their extensions. Choosing the more favorable of the two arrays and taking a geometric mean over the omitted labels controls the contribution of nearly dependent rows.
+For a square block the sampling weight is the reciprocal of its absolute determinant. For a smaller set it is the reciprocal of the mean absolute determinant of its extensions. On a two-dimensional projection a weighted sum over pairs of lines has a useful symmetry. Interchanging the two indices makes it possible to average the large coefficients on the same set. [Lemma 5.1](gain.pdf#page=7) gives the extra moment needed when the sampling law changes. Comparing the array with its orthogonal complement then controls the influence of very small determinants.
 
-An eighth moment in dimension nine treats Euclidean noise. A fourteenth moment in dimension fifteen treats individual error limits. In each case, a pair of nearly parallel projected rows forces too many regions with a discrepancy between two normalized counts. [Table 2 and Section 8.5](gain.pdf#page=16) explain how the two powers follow. The [arithmetic checks](gain/) also minimize the required dimension exponent over candidate even moment orders. Improving the power further requires strengthening at least one of the comparisons or changing the argument.
+The Euclidean proof uses moments of orders 14, 8 and 2. For individual errors the orders are 20, 18, 14 and 2. Each successive pair of widths has its own moment and dimension. The length cutoff remains the same. [Section 8.5](gain.pdf#page=17) keeps the successful comparison inside the event when changing the sampling law. [Figure 4](gain.pdf#page=18) shows the gain from several comparisons. The [arithmetic checks](gain/) optimize the powers under the stated inequalities. The optimal rate for arbitrary frames remains unknown.
 
 The angular estimate loses a factor determined by the largest extrapolated sum. Allowing exponential growth there overwhelms the power saving for configurations of a fixed number of labels. The proof supplies neither the required linear lower bound on $\log\kappa$ nor a subexponential example. The following earlier approaches explain some of the difficulties. Conditions that assumed the inverse-square order concern a hypothesis now excluded by the new theorem.
 
