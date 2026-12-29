@@ -7,7 +7,6 @@ from tempfile import TemporaryDirectory
 import os
 import json
 import subprocess
-import sys
 import zlib
 
 from columns import run as columns
@@ -35,6 +34,8 @@ class Jobs:
 
     def __call__(self,name,data,*args):
         src = HERE/(name+'.cpp')
+        if not src.exists():
+            src = HERE.parents[1]/'code'/(name+'.cpp')
         cfg = json.dumps([name,list(args)]).encode()
         key = digest(cfg+b'\0'+src.read_bytes()+b'\0'+data)
         output = self.cache/(name+'-'+key+'.z')
@@ -152,13 +153,25 @@ def arithmetic(jobs):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--cache',type=Path,help='reuse completed C++ jobs in this directory')
-    parser.add_argument('--only',choices=('arithmetic','signs'))
+    parser.add_argument('--only',choices=('arithmetic','signs','prior'))
+    parser.add_argument('--full',action='store_true',help='also recompute the common-action search')
+    parser.add_argument('--range',nargs=2,type=int,metavar=('START','END'),
+                        help='add just these prior projection inputs, excluding END')
     args = parser.parse_args()
     with TemporaryDirectory() as tmp:
         jobs = Jobs(tmp,args.cache)
-        if args.only!='signs':
+        if args.only in (None,'arithmetic'):
             arithmetic(jobs)
-        if args.only!='arithmetic':
+        if args.only in (None,'prior') or args.full or args.range:
+            import prior
+            prior.audit(B)
+            if args.full and args.range:
+                parser.error('--range and --full are mutually exclusive')
+            if args.full:
+                prior.replay(jobs)
+            if args.range:
+                prior.replay(jobs,*args.range,signs=False)
+        if args.only in (None,'signs'):
             signs(jobs)
 
 
