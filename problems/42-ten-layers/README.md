@@ -24,6 +24,8 @@ The classification of the first two layers leaves [411 representatives](prefixes
 
 [Three groups in sorting networks on eighteen inputs](blocks/paper.pdf) · [LaTeX source](blocks/paper.tex) · [Source bundle](blocks/blocks-arxiv.zip) · [Replay guide](blocks/) · [Offline checks](blocks-replay.zip)
 
+[A minimum set of two-layer endings for sorting networks](endings/paper.pdf) · [LaTeX source](endings/paper.tex) · [Source bundle](endings/endings-arxiv.zip) · [Illustrated guide](endings/) · [Offline checks](endings-replay.zip)
+
 ## Reproduce the bounds
 
 From this directory run the following commands with Python 3.10 or later.
@@ -118,6 +120,23 @@ An optional [second checker](selection/#independent-graph-check) builds a graph 
 
 ~~~sh
 python3 -B selection/graph.py --resume .graph-work
+~~~
+
+## How many endings suffice?
+
+![One six-bit input passing through five comparison layers](endings/six.svg)
+
+The middle layer leaves the word `010101`. Only wires 2 and 5 disagree with the sorted word `000111`. The final comparisons stay on their own sides of the middle. The preceding layer must therefore compare 2 with 5. [Work through the example](endings/#follow-one-input) or see the proof in the [paper](endings/paper.pdf).
+
+On 18 wires, 945 fixed endings of two layers suffice for every prefix that admits such a completion. Each can be connected to the prefix by a permutation. A different example forces each entry, so no shorter list suffices. Allowing reflection and complementation brings the minimum to 489. If the earlier of the last two matchings can be chosen within prescribed boundaries, 269 profiles suffice and are necessary. These minima allow prefixes of any depth.
+
+The classification gives 88,842 cases when two opening layers and a final profile are chosen together up to symmetry. Each leaves six matchings to find. A separate test with six layers remaining rules out every ten-layer sorter beginning with the first four layers of [the eleven-layer example](networks/18.txt). Other openings remain possible.
+
+The [archive](endings-replay.zip) includes the source, traces and reference networks. Run the first command for a fresh check, or the second to check the ending lists alone. The [guide](endings/#replay) explains how to resume the longer calculation.
+
+~~~sh
+python3 -B endings/replay.py
+python3 -B endings/replay.py --part library
 ~~~
 
 ## Checking the last two layers
