@@ -1,9 +1,61 @@
-# Two calculations for the length-333 Legendre pair problem
+# Eight disagreements in the length-333 Legendre pair problem
 
-The unrestricted problem remains open. A sign word has 333 entries,
-each equal to 1 or −1. Its length-37 margin is the list of sums in
-the 37 residue classes. A comparison at distance eight means the
-words disagree in exactly eight places after the chosen alignment.
+The unrestricted question remains open. These programs test two
+consequences of the sign equations. They require no symmetry on the
+two words. A *margin* at length 37 or 111 is the list of sums in
+the residue classes for that length. An *alignment* fixes a relative
+shift and chooses whether to read one word backwards.
+
+## Why the list has fourteen rows
+
+From this directory, use Python 3.10 or later with assertions enabled.
+The independent arithmetic check uses only the standard library.
+
+```sh
+python3 -B smaller.py
+python3 -B census.py --data
+python3 -B census.py --full --cache ../census-cache --workers 2
+```
+
+The smaller test replays the obstructions through six disagreements.
+It checks the two files `separation.json` and `distance-six.json` in the
+archive, or reads the same files from the repository's evidence
+directory. The census uses 64 files of signed multisets and three
+prime lists. The 67 compressed files are stored once, inside the
+source bundle. The repository driver can read that archive directly.
+From the extracted bundle it uses the files in this directory.
+The option `--source PATH` selects a directory of these files or a
+source archive explicitly.
+
+A fresh check starts with an empty private cache. Reusing that cache
+resumes the completed parts. Without `--cache` the driver uses a
+temporary directory. A cache from someone else cannot certify an
+exclusion. Use `--data` for file integrity alone, `--parts 0 1` for the
+first two sections alone, or `--primes` for the prime lists alone.
+The full run verifies the prime membership of every factor used and
+the coverage of all marked positions. The part and prime tests alone
+do not prove the count.
+
+| Result | Count |
+|---|---:|
+| Normalized choices with one positive site at 0 and one negative site at 1 | 56,406,211 |
+| Classes after affine maps and exchange | 2,096,144 |
+| Even half-difference | 181 |
+| Coprime divisor test | 1,507,057 |
+| Conjugation-fixed primes | 18,880 |
+| Character of order 37 | 522,735 |
+| Classes reaching the vector test | 47,291 |
+| Divisor choices for the vector test | 101,142 |
+| Margin pairs recovered and verified at all 37 lags | 14 |
+
+In `casesXX.txt.xz` the first eight characters are the column labels,
+using `0123456789abcdefghijklmnopqrstuvwxyz_`. The first four are
+positive. The last four are negative. The tags `E`, `U`, `G` and
+`F` are described in `arithmetic.py`. The optional data following a
+vertical bar include integer vectors and any paired nonlinear factors.
+In `primesXX.txt.xz` each line gives a witness and indices of already
+proved primes, with repetitions. The list begins with the primes
+through 100,000 in increasing order. The first index is zero.
 
 ## Unit sum at length 37
 
@@ -13,9 +65,6 @@ quadratic character modulo 37, up to sign and a common translation.
 In this case the half-sum at length 111 must have sum of absolute
 values **at least eleven**. This implies at least eleven agreements
 of the actual signs in that alignment. No multiplier is assumed.
-
-Run the independent checker from this directory with Python 3.10
-or later, with assertions enabled. No external packages are needed.
 
 ```sh
 python3 -B units.py
@@ -111,3 +160,38 @@ They yield 10,560 placements of the eight signed disagreements
 above the fourteen margins and 184 different length-111 projections.
 These are possibilities for further tests. The 325 common signs
 are still unknown.
+
+## Recovering and testing the actual disagreement sites
+
+```sh
+python3 -B weak.py
+python3 -B sparse.py
+python3 -B recover.py
+python3 -B hybrids.py
+```
+
+* `weak.py` independently distributes the eight sites among the three
+  rows over each column. It sorts the row totals and allows both orders
+  in a tie, giving 11,118 records. Of these, ten survive the reflection
+  congruence for the signed half-difference. The program checks the ten
+  exclusions in `weak.json` using `retained.py` and `units.py`. Five
+  fail at a conjugation-fixed prime, one by its residue degree, three
+  by the relative norm and one by an ideal character.
+* `sparse.py` checks the ninth-root exception by starting with the
+  half-difference. Its 24 surviving pairs reduce to the same eight
+  forms as in `ninth.py`.
+* `recover.py` reconstructs the signed eight-site word from the exact
+  squared Fourier magnitudes at orders 333 and 111. The input consists
+  of two integer coefficient matrices. See `power` for the bases. The
+  permitted ambiguity is translation, reversal and exchange of the
+  two sign words. All 42 controls are synthetic placements. They do
+  not assert the existence of any pair.
+* `hybrids.py` checks the unsigned column patterns and all choices of
+  signs at the eight sites. It checks reflections of the rows modulo
+  three, all decimations of the column correlations and the possible
+  complementary pairs among the resulting words. Its function
+  `recover(sites)` accepts eight distinct indices between 0 and 332.
+  On a match it returns the table index, signed half-difference up to
+  exchange, 37 sums of the half-sum, and its 333 required correlations.
+  This is a necessary test. The 325 signs outside the given sites are
+  still unknown.
