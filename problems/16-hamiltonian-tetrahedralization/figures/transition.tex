@@ -1,0 +1,61 @@
+\documentclass{article}
+\usepackage{amsmath,tikz}
+\usetikzlibrary{arrows.meta,calc}
+\pagestyle{empty}
+\definecolor{accent}{RGB}{20,74,102}
+\colorlet{light}{accent!10}
+\newsavebox{\drawing}
+\newcommand{\showdrawing}[1]{%
+\sbox{\drawing}{#1}%
+\pdfpagewidth=\wd\drawing
+\pdfpageheight=\dimexpr\ht\drawing+\dp\drawing\relax
+\pdfhorigin=0pt
+\pdfvorigin=0pt
+\shipout\hbox{\usebox{\drawing}}%
+}
+\definecolor{proposed}{RGB}{151,50,31}
+\begin{document}
+% The three drawings preserve the ten orientation signs of the
+% five projected vertices. See Figure 11 in three-turns.tex.
+\showdrawing{%
+\begin{tikzpicture}[x=12.5pt,y=12.5pt,line join=round,line cap=round,
+    every node/.style={font=\normalsize,inner sep=2pt}]
+\useasboundingbox (-2,-10.8) rectangle (33,4.8);
+\foreach \shift/\height/\relation/\labeltext/\absent/\nmeshes in
+    {0/-.6/</Before/4/342,11.5/0/=/Aligned/4/342,23/.6/>/After/3/1}{
+    \begin{scope}[shift={(\shift,0)}]
+      \coordinate (a) at (1,2);
+      \coordinate (b) at (0,0);
+      \coordinate (c) at (8,-5);
+      \coordinate (d) at (4,\height);
+      \coordinate (e) at (6,0);
+      \node at (3.8,3.8) {\labeltext\quad $t \relation \tau$};
+      \fill[accent!8] (b)--(d)--(e)--(c)--cycle;
+      \draw[black!75,line width=.75pt] (b)--(a)--(d)--(e)--(c)--cycle (b)--(d);
+      \draw[line width=1.7pt,accent] (c)--(d);
+      \draw[line width=1.3pt,proposed,preaction={draw=white,line width=2.2pt},
+        dash pattern=on 3pt off 1.75pt] (b)--(e);
+      \foreach \pt/\name/\pos in {a/4/above,b/7/left,c/9/below,e/15/above right}{
+        \fill (\pt) circle (1.6pt) node[\pos] {$\name$};
+      }
+      \fill (d) circle (1.6pt);
+      \ifdim\height pt>0pt
+        \node[above right] at (d) {$12$};
+        \draw[black,line width=.7pt] (4.42857,0) circle (3.1pt);
+      \else
+        \node[below left] at (d) {$12$};
+      \fi
+      \node at (3.8,-7.2) {\absent\ old cells lost};
+      \ifnum\nmeshes=1
+        \node at (3.8,-8.45) {1 optimal mesh};
+      \else
+        \node at (3.8,-8.45) {342 optimal meshes};
+      \fi
+    \end{scope}
+}
+\draw[line width=1.7pt,accent] (3.5,-10)--(5.5,-10) node[right=3pt,black] {edge $9$ to $12$};
+\draw[line width=1.3pt,proposed,dash pattern=on 3pt off 1.75pt]
+ (16.5,-10)--(18.5,-10) node[right=3pt,black] {proposed edge $7$ to $15$};
+\end{tikzpicture}%
+}
+\end{document}

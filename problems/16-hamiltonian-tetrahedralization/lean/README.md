@@ -1,5 +1,58 @@
 # Cone duals and the moment-curve subfamily
 
+## From a marked cycle to an actual mesh
+
+[Construction](geometry/MarkedFlipConstruction.lean) · [Geometric example](geometry/MarkedFlipTriangularAssembly.lean) · [Paper, Lemma 6.1](../blocked-triangles.pdf#page=15) · [What is still open](../guide.md#what-would-settle-the-problem)
+
+In real three-space, let a vertex $p$ lie strictly beyond a triangular facet $abc$ and strictly beneath all other facets of a convex polytope $Q$. Suppose a closed walk of neighboring boundary triangles starts and ends at $abc$, crosses $ac$ first and $bc$ last, and visits every other triangle on the walk just once. It may miss triangles. Each missed triangle must share a side with a visited one, with the two projected diagonals crossing strictly inside each segment. This is the **cycle hypothesis**. Finding such a walk is a separate problem.
+
+**What the theorem checks.** The theorem `PolytopeGeometry.MarkedFlip.traversal_with_allocation` returns a mesh of the enlarged hull and a Hamiltonian path whose end faces are $pac$ and $pbc$. It also proves both triangles are exposed facets. A cell has four affinely independent vertices. Together the cells cover the hull. Every pair intersects in the convex hull of its common vertices and consecutive cells share three vertices. The vertices remain extreme and every one occurs. The inputs include the halfspaces of the hull, its original vertex set, the supported triangles covering the far surface with face-to-face intersections, and the side incidences and cycle above. The theorem does not assume an output mesh, a Hamiltonian path or disjoint choices of neighbors.
+
+The [allocation](geometry/MarkedFlipEval.lean) assigns each omission a different host on the walk. Each such pair of old cells is replaced by three cells at a strict piercing or two at a flat boundary diagonal. The proof allows both kinds together. The [local order](geometry/MarkedFlipBlocks.lean) and [region equalities](geometry/MarkedFlipRegion.lean) specify exactly which cells change and where their replacements occur in the path. Every retained old cell has an interval of length one. The number of new cells is the old count plus the number of three-cell replacements.
+
+**Two examples.** In the [triangular case](geometry/MarkedFlipTriangularAssembly.lean) one omitted triangle goes to the fourth visit and all six output positions are checked. In the [mixed case](geometry/MarkedFlipBlocksCheck.lean) a strict and a flat replacement meet along an interface, giving five cells from four. The examples have separate [integer](geometry/triangular_check.py) and [rational](geometry/mixed_check.py) tests.
+
+From this directory, with the geometry project's pinned Lean 4.19.0 and mathlib dependencies, the final target imports all 37 new geometry modules. The independent build compiled those modules individually with warnings treated as errors. The 96 printed reports used only `propext`, `Classical.choice` and `Quot.sound`.
+
+~~~sh
+(
+    set -e
+    cd geometry
+    lake build MarkedFlipTriangularAssembly
+    python3 -B triangular_check.py
+    python3 -B mixed_check.py
+)
+~~~
+
+## Choosing a common set of changes
+
+[Three pairs of end faces](../three-turns.pdf) · [Data and tests](../three-turns/)
+
+For each side that cannot be used, assign the failure to an endpoint. An endpoint on the rim takes none. At an interior site under the hypotheses of the charge test, at most two spokes can be assigned there and two must be consecutive. The paper proves these geometric restrictions. The Lean proof uses them as explicit hypotheses about an arbitrary assignment. It asks whether every possible selection could contain an unavailable side.
+
+* [ThreeTurnCharges](ThreeTurnCharges.lean) proves the inference, and [ThreeTurnChargeCatalogue](ThreeTurnChargeCatalogue.lean) applies it to 2,375 selections at the 84 remaining original openings. For each admissible assignment **one selection works for all three turns**. The assignment may affect the choice.
+* [InteriorCharges](InteriorCharges.lean) proves the inference used at an opening in a strip. [InteriorCatalogue](InteriorCatalogue.lean) checks the 350 primary tables and four further cases. Two cases also use an extreme-point hypothesis. In each qualifying set at least three sites receive at most one charge. Lean derives the numerical inequality and verifies the two incidence lists. [InteriorIndividual](InteriorIndividual.lean) checks the six single-turn conflicts.
+
+These files verify the finite implications on encoded data. Reading triangle incidences from rotations, deriving the angle and extreme-point bounds, checking the cycle words and lifting them to arbitrary odd lengths are separate parts of the argument. The code below regenerates each checked table, compares its bytes and runs Lean at trust level zero. All 95 reports in the first group and 374 in the second were empty. The larger table takes longer to check.
+
+~~~sh
+(
+    set -e
+    out=$(mktemp -d)
+    python3 -B replay_charges.py ../three-turns > "$out/ThreeTurnChargeCatalogue.lean"
+    python3 -B replay_interior.py ../three-turns > "$out/InteriorCatalogue.lean"
+    python3 -B replay_individual.py ../three-turns > "$out/InteriorIndividual.lean"
+    for name in ThreeTurnChargeCatalogue InteriorCatalogue InteriorIndividual; do
+        cmp "$name.lean" "$out/$name.lean"
+    done
+    for name in ThreeTurnCharges ThreeTurnChargeCatalogue InteriorCharges InteriorIndividual InteriorCatalogue; do
+        LEAN_PATH="$out" lean -t0 -j1 -s 60000 -DwarningAsError=true "$name.lean" -o "$out/$name.olean"
+    done
+)
+~~~
+
+The separate [strip-closing file](../closing/StripClosing.lean) verifies eight local statements involving switch order, parity, simultaneous movements and bounds. Its [replay instructions](../closing/#replay) distinguish them from the sign invariant, complete constructions and geometry.
+
 ## Hexagonal layers
 
 [Paper](../triangular-annuli.pdf) · [Exact checks](../annuli/) · [AnnularTrace](geometry/AnnularTrace.lean) · [Independent import](geometry/AnnularTraceCheck.lean)
