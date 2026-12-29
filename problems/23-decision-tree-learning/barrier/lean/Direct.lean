@@ -119,3 +119,6 @@ import Direct.OrderedQueries
 import Direct.OrderedProduct
 import Direct.OrderedMiddle
 import Direct.AddressPromise
+import Direct.GroupsBound
+import Direct.GroupsSearch
+import Direct.GroupsRepair
