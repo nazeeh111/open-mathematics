@@ -36,6 +36,9 @@ import Distance
 import Rotating
 import TripleMoments
 import RotateLags
+import LayerParity
+import Nearby
+import Harmonic
 
 /-! A downstream client. Re-instantiate the theorem without the
 abbreviation for the length-111 relaxation. -/
@@ -290,3 +293,23 @@ example (a b c d : ZMod 333 → ℤ) (h : IsPair a b) (g : IsPair c d)
 #print axioms Legendre.Rotating.final_check
 #print axioms Legendre.Rotating.even_score
 #print axioms Legendre.Rotating.mod_three
+#print axioms Legendre.LayerParity.squares
+#print axioms Legendre.LayerParity.square_bit
+#print axioms Legendre.LayerParity.zero
+#print axioms Legendre.LayerParity.reflect
+#print axioms Legendre.LayerParity.paired
+#print axioms Legendre.LayerParity.four
+#print axioms Legendre.LayerParity.obstruction
+#print axioms Legendre.Nearby.sign
+#print axioms Legendre.Nearby.local_bound
+#print axioms Legendre.Nearby.estimate
+#print axioms Legendre.Nearby.discrete
+#print axioms Legendre.Nearby.parity
+#print axioms Legendre.Nearby.band
+#print axioms Legendre.Nearby.balanced
+#print axioms Legendre.Nearby.other_shifts
+#print axioms Legendre.Harmonic.triple_div
+#print axioms Legendre.Harmonic.column
+#print axioms Legendre.Harmonic.inversion
+#print axioms Legendre.Harmonic.cycle
+#print axioms Legendre.Harmonic.three
