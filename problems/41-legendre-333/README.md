@@ -33,6 +33,35 @@ For a quick way to check proposed signs, see [Verify a proposed solution](#verif
 The [audit](#audit-of-prior-exclusions) explains which earlier claims were checked.
 The rest of this page gives the hypotheses for each result and links to the proofs.
 
+## Recovering the pair from all distances
+
+Take all 333 shifts of each word. Erase the shift indices and the names
+of the words. Keep the distance between each two of the 666 resulting
+words, with the rows and columns in the same unknown order.
+
+**These distances determine any length-333 Legendre pair up to
+exchange, separate translations and a common multiplication of
+positions by a unit.** This holds even if the pair has no extra
+symmetry. To allow reversal of one word as well, use the two tables
+from the two relative orientations as an unordered pair.
+
+The proof recovers the two groups of shifts, then their common cyclic
+order up to a choice of generator. Combining it with the
+[common multiplier theorem](lean/Common.lean), the number of
+distance-preserving permutations can only be 333, 666 or 999.
+This gives an equivalence test. It leaves open whether any such
+table exists at length 333.
+
+[Illustrated article](metric/paper.pdf) · [LaTeX](metric/paper.tex) ·
+[Source bundle](metric/arxiv.tar.gz) · [Verification](metric/anc/README.md) ·
+[Lean parity proof](lean/LayerParity.lean)
+
+Figure 1 shows why the first step can be hard. In the length-45
+example every row has the same histogram of distances. An exact
+search over the unlabelled table finds all 90 isometries. The
+second example has length 1773. Both examples pass every lag
+by two integer checks.
+
 ## Four cycles of sign columns
 
 [Illustrated paper (PDF)](orbits/paper.pdf) · [LaTeX](orbits/paper.tex) ·
@@ -711,6 +740,10 @@ The four-cycle review identified a missing term from uniform sign
 triples. The corrected formula was verified locally and in Lean.
 A separate reviewer reconstructed the permutation counts, all
 907 admissible first profiles and the 21 range totals.
+A reader of the distance reconstruction proof identified the need
+to distinguish row and column orbits and supplied the centralizer
+argument. A second reader checked that repair and the exceptional
+prime seven in the column argument.
 The [references and acknowledgments](paper/references.tex) distinguish
 prior mathematical results and searches, including the contributors to
 the original multiplier exclusions.
