@@ -115,3 +115,6 @@ import Direct.CutConditional
 import Direct.ControlsTail
 import Direct.SixResults
 import Direct.SixPenalty
+import Direct.OrderedQueries
+import Direct.OrderedProduct
+import Direct.OrderedMiddle
