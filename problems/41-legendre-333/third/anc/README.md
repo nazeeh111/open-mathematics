@@ -15,6 +15,8 @@ python3 -B projections.py ../mixed.json --cache ../cache --workers 2 --method bo
 python3 -B lift.py --cache ../cache --workers 2
 python3 -B few.py --cache ../cache --workers 2
 python3 -B changes.py --cache ../cache --workers 2
+python3 -B reverse_check.py --cache ../cache --workers 2 --compare
+python3 -B boundary.py
 python3 -B distance.py
 python3 -B direct.py --cache ../cache --workers 2
 ```
@@ -28,7 +30,8 @@ The cache is optional. Start with a new directory for an independent calculation
 * `projections.py` completes the 308 pairs of column differences. The first solver uses direct changes of the lag equations and enumerates without any symmetry reduction. The second uses analytic coefficients and a common cyclic rotation of selected triples. They return the same two arrays, with both sums and all 111 lags checked.
 * `lift.py` tests the case in which, on each three-cycle of mixed triples, the exceptional sign has either a common depth or three distinct depths. It also computes the possible support sizes by a weight enumerator over the field of three elements.
 * `few.py` checks all five small nonzero support cases, trying both overall signs. Its input tables come from the lag sums of actual sign words. Each surviving assignment is checked again on those words.
-* `changes.py` enumerates the remaining near symmetries of the signs. `distance.py` handles the other shifts, units, and exchanges using the projections and a separate test on the second word.
+* `changes.py` enumerates the remaining near symmetries of the signs. The second program `reverse_check.py` constructs polynomials from actual signed correlations in the opposite cyclic order. With `--compare` it checks the two results at every possible distance and combines opposite actions before comparing their totals. `distance.py` handles the other shifts, units, and exchanges using the projections and a separate test on the second word.
+* The [two boundary records](boundary.json) contain four sign words of length 333 and both tables of integer lag sums. The program `boundary.py` reconstructs them from the five numbers in the trial records and checks every entry. They differ from the tested images at 82 sites. Their first nonzero lag sums are −18 and 34. Both are rejected.
 * `direct.py` compares a shift and bit count in Python with signed products in `lags.cpp`. Each computes every lag of every terminal pair from the constant-depth and five small-support tests. None passes the integer equations.
 
 ## Numerical checks
