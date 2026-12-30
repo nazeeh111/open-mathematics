@@ -40,6 +40,30 @@ One construction begins with triangles on the surface. Pick a vertex $p$ and loo
 
 ## Which paper should I read?
 
+### When can the paths close?
+
+Think of a bipyramid with two tips, one above the rim and one below. Its rim is a cycle of edges in space. Each rim edge belongs to two triangles, one at either tip. Mark that edge when a path outside the bipyramid already connects these triangles. We need to keep every such path as a single interval of our walk.
+
+**[Closing prescribed exterior paths around a bipyramid](paired-cycles.pdf)** · 26 pages · 7 figures
+
+With the ends free, the paths always fit. [Figure 6](paired-cycles.pdf#page=19) shows how far apart two visits can be when the line between the tips must stay. To close the walk we have to use both contacts of every path. A flat rim then permits at most two marks. A nonplanar rim with at least seven sites permits all its sides to be marked, or any subset.
+
+Why does it matter which site lies off the plane? Mark all but one side of a heptagon. [Figure 4](paired-cycles.pdf#page=13) shows a cut that works when the off-plane site is 2. It divides the rim into a pentagon and a quadrilateral. When the off-plane site is 3, every cut of this kind that puts the vacancy on the quadrilateral leaves a flat piece on one side. Closing then needs four tetrahedra that use neither tip, one more than before. [Figure 7](paired-cycles.pdf#page=23) shows how to use a cycle to shorten part of a larger fan and still know its two end faces.
+
+[LaTeX](paired-cycles.tex) · [arXiv source](paired-cycles-arxiv.tar.gz) · [Exact algorithms](paired-cycles/) · [Lean proofs](paired-cycles/lean/)
+
+**[The span of paired contacts in a Hamiltonian tetrahedralization](vertical-span.pdf)** · 16 pages · 7 figures
+
+In a fan along a boundary edge, one path already joins the two ends. Suppose the other paths again pair the side triangles at individual positions. If the first and last marks span $L$ positions, including both marks, the minimum number of extra tetrahedra is $\max(0,L-2)$. [Figure 1](vertical-span.pdf#page=2) shows why two distant marks cost four changes. [Figure 5](vertical-span.pdf#page=9) shows a tradeoff between inserting fewer new cells and keeping more old ones.
+
+[LaTeX](vertical-span.tex) · [arXiv source](vertical-span-arxiv.tar.gz) · [Checks and Lean proofs](vertical-span/)
+
+**[Adding an edge at a prescribed vertex of a pulling tetrahedralization](prescribed-exits.pdf)** · 15 pages · 6 figures
+
+Start with a cone mesh of a polytope of minimum vertex degree four. Choose a vertex other than the apex that some cell misses. At most two moves suffice to add an edge there. The construction tells us exactly where a walk must enter and leave the changed region. [Figure 6](prescribed-exits.pdf#page=14) shows the difference between keeping the whole outside order and keeping just its two end faces.
+
+[LaTeX](prescribed-exits.tex) · [arXiv source](prescribed-exits-arxiv.tar.gz) · [Checks](prescribed-exits/)
+
 ### Can the repair stay inside one region?
 
 It depends on the shape of the region and on which faces the walk must keep. A **star** is the collection of tetrahedra containing a fixed edge. Look along that edge. If it lies on the boundary, the cells appear in a fan with two ends. Around an interior edge they form a ring. The vertices other than the two ends of the edge form its **rim**.
@@ -356,7 +380,7 @@ One round of disjoint flips can leave an unbounded number of paths necessary at 
 
 ## What has been checked
 
-All forty-four papers above are author preprints. Each source contains its bibliography and vector figures. Each arXiv archive contains the standalone source, so no checkout is needed to typeset the paper. The separate checks link to the code and data needed to reproduce the computations. The [four figures in this guide](figures/) have their own source and a small exact test.
+All forty-seven papers above are author preprints. Each source contains its bibliography and vector figures. Each arXiv archive contains the standalone source, so no checkout is needed to typeset the paper. The separate checks link to the code and data needed to reproduce the computations. The [four figures in this guide](figures/) have their own source and a small exact test.
 
 Each of these manuscripts was reviewed in a separate Codex context. The programs were run again on copies of the release inputs. Both a clean direct build and a clean build from the unpacked archive produced the same PDF for each paper. The review is internal. The [Lean 4 record](lean/README.md) identifies exactly which statements have formal proofs. The general existence question has no formal proof here.
 

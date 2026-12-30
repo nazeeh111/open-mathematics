@@ -11,6 +11,12 @@
 
 The general problem remains open. For an overview, see [simple polytopes](simple/), [two planes](two-plane-join.md), [maximum degree four](noncofacial.pdf) and the [computer-assisted theorem through 21 vertices](four-cycle-cuts.pdf). Degrees in the maximum-degree theorem count the original edges of the polytope.
 
+### When can a walk return to its start?
+
+[Two drawings of a seven-sided rim](paired-cycles.pdf#page=13) show why this depends on the exact coordinates. The [cycle criterion](paired-cycles.pdf) treats any number of exterior paths, each joining the two triangles on one rim edge of a convex bipyramid. On a nonplanar rim of seven or more vertices they always close. On a planar rim at most two close. Open paths are always possible under this pairing. The [algorithms](paired-cycles/) construct optimal fillings.
+
+The [guide](guide.md#when-can-the-paths-close) explains how these results give an insertion rule, how far apart the marks on a [linear fan](vertical-span.pdf) can be, and how to make an [addition at one vertex](prescribed-exits.pdf) even with polygonal facets. The [formal checks](lean/README.md#closing-paths-on-a-rim) cover the five- and seven-site cycle certificates and separate counting arguments on linear fans.
+
 ### What can stay in place during a repair?
 
 The [guide to five local constructions](guide.md#can-the-repair-stay-inside-one-region) starts with a fan whose ends meet the same exterior path. The [fan construction](axial-ends.pdf) and [opposite-face test](opposite-stars.pdf) give explicit ways to rejoin prescribed faces. Exact examples show the cost of keeping the [exterior of a nonconvex star](nonconvex-stars.pdf) or the [central bipyramid](checkerboard-caps.pdf). The [blocked-wall theorem](all-apices.pdf) allows a free choice of apex and of every boundary diagonal. All these examples have traversals. The general problem remains open.

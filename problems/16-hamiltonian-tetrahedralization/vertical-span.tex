@@ -1,0 +1,1241 @@
+\documentclass{amsart}
+\usepackage{amsmath,amssymb,booktabs,microtype,tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\F}{\mathcal F}
+\definecolor{sea}{RGB}{0,78,96}
+\definecolor{rust}{RGB}{151,56,21}
+\tikzset{pic/.style={font=\footnotesize,line cap=round,line join=round},
+  used/.style={draw=sea,line width=1.2pt},
+  guide/.style={draw=black!60,line width=.55pt},
+  cut/.style={draw=rust,line width=.85pt,densely dashed},
+  dot/.style={circle,fill=black,inner sep=1.3pt},
+  junction/.style={circle,draw,fill=white,minimum size=15pt,inner sep=.5pt},
+  ext/.style={rectangle,draw=rust,fill=white,minimum size=14pt,inner sep=.9pt}}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\title[The span of paired contacts]{The span of paired contacts in a\\
+Hamiltonian tetrahedralization}
+\author{Nazeeh Abdul-Hadi}
+\date{December 30, 2026}
+\subjclass[2020]{Primary 52B45, 05C45. Secondary 52B10, 05C70}
+\keywords{Tetrahedralization, Hamiltonian path, path cover, convex polytope,
+bistellar flip, prescribed contacts}
+\begin{document}
+\begin{abstract}
+Consider a convex fan of $m$ tetrahedra about a boundary edge.
+One exterior path has its contacts at the two end triangles.
+Each other exterior path has contacts at the two lateral
+triangles of one position. Endpoints may leave a contact unused.
+How much of the fan must change to visit every cell and every
+exterior path once?
+If the marked positions span $\ell$ positions, the minimum number
+of flips is $\max(0,\ell-2)$. This is also the minimum excess
+of the number of cells in the fan over $m$. We give the exact
+minimum loss of old cells and a linear-time algorithm for
+weighted losses with a fixed path budget. For several paths,
+minimizing flips and minimizing lost cells can be incompatible.
+We determine all nondominated pairs on explicit families. The results apply in the given coordinates. The examples
+include rational polytopes with arbitrarily many quadrilateral
+facets. An induction requiring all contacts and a numerical
+bound on the new pairs can fail for every proper subhull.
+\end{abstract}
+\maketitle
+
+\section{Paired contacts}
+
+A \emph{mesh} of a convex three-polytope is a covering by
+tetrahedra of positive volume on the vertices of the polytope.
+Any two tetrahedra must meet in the convex hull of their common
+vertices, possibly empty. The nodes of the dual graph are these
+tetrahedra, or \emph{cells}. Two nodes are adjacent when the
+corresponding cells share a triangle. A \emph{traversal} is a
+Hamiltonian path in this graph. Problem~29 of the Open Problems
+Project~\cite{topp} asks whether every convex three-polytope has
+a mesh with a traversal.
+
+One method builds the traversal in parts. Suppose all cells outside
+one region have been put into paths, each with two prescribed
+triangles of contact with the region. The remaining task is to
+fill the region and join those intervals into a traversal.
+We determine the exact costs of doing so for a class of
+pairings at an edge.
+
+\subsection{The fan}
+Write a string of point labels for their convex hull.
+Let $\F$ be a convex three-polytope with vertices
+$a,b,r_0,\ldots,r_m$ and with precisely these triangular facets,
+with $m\ge1$.
+\begin{equation}\label{eq:facets}
+       abr_0,\quad abr_m,\qquad
+       U_i=ar_{i-1}r_i,\quad V_i=br_{i-1}r_i
+                     \quad (1\le i\le m).
+\end{equation}
+Call $a,b$ the poles and $r_0,\ldots,r_m$ the rim.
+The \emph{axial mesh} consists of the $m$ cells
+\[
+           T_i=abr_{i-1}r_i,\qquad 1\le i\le m .
+\]
+This is the cone from $a$ on all facets missing $a$. We call $i$
+a \emph{position} and put $F_i=abr_i$ for $0\le i\le m$.
+The end triangles are $F_0,F_m$. The other $F_i$ are the
+\emph{sections} of the axial mesh.
+
+Suppose paths cover the exterior of the fan. An exterior path $Z$ has $F_0,F_m$ as its contacts. Choose
+$S\subseteq\{1,\ldots,m\}$. At each $i\in S$ a further path
+$X_i$ has contacts $U_i,V_i$. These are the \emph{vertical pairs}
+and the positions of $S$ are \emph{marked}. Each path is nonempty
+and its two contacts occur at its opposite ends. A single cell
+can have both contacts.
+
+For any mesh of $\F$, the \emph{owner} of a facet is the unique
+cell on it. Add to the dual one node per exterior path, with
+a link to each of its two owners. When they coincide, keep the
+two links distinct. A path cover is a partition of the nodes
+into paths, allowing singletons. In particular a path cannot
+use both links of an exterior node when their owners coincide.
+A cover expands to a cover of the full mesh by visiting each
+exterior path as one interval. An exterior node at an end needs
+only one contact, and a singleton needs none. Conversely every
+such cover using only the assigned contacts between the intervals
+and the fan, and no direct steps between different intervals,
+contracts to a cover of this graph. The two meshes are assumed
+to fit at their common faces. The ambient polytope can have
+polygonal facets.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[pic,x=33pt,y=21pt]
+\foreach \i in {1,...,8}\coordinate (p\i) at (\i,0);
+\draw[guide] (p1)--(p8) (p1)--(1,1.1)--(8,1.1)--(p8);
+\draw[used] (p2)--(2,-1.1) (p7)--(7,-1.1);
+\foreach \i in {1,...,8}\node[junction] at (p\i) {$T_{\i}$};
+\node[ext] at (4.5,1.1) {$Z$};
+\foreach \i in {2,7}\node[ext] at (\i,-1.1) {$X_{\i}$};
+\begin{scope}[yshift=-3.45cm]
+\draw[used] (2,-1.12)--(2,0)--(1,0)--(1,1.1)--(8,1.1)--(8,0)
+    --(5.3,0)--(5.3,-1.12)--(7,-1.12);
+\draw[cut] (2,0)--(5.3,0);
+\node[junction] at (1,0) {$T_1$};
+\node[junction] at (2,0) {$T_2$};
+\node[junction] at (8,0) {$T_8$};
+\node[junction] at (5.3,0) {$P$};
+\node[ext] at (4.5,1.1) {$Z$};
+\foreach \i in {2,7}\node[ext] at (\i,-1.12) {$X_{\i}$};
+\node[above] at (3.55,0) {unused};
+\node[draw=sea,fill=white,inner sep=1.6pt] at (5.3,-1.12) {eight cells};
+\end{scope}
+\end{tikzpicture}
+\caption{Two marks far apart. Above, each $X_i$ can only be
+an end, and the two sectors at which the ends are needed are
+not consecutive around the cycle. Below, positions $3$ through
+$7$ form a single chamber. Its cell on $ab$ is $P=abr_2r_7$.
+To end at $X_7$, use the reflected construction of
+Section~\ref{sec:orders} with rim fan from $r_7$, crossing the
+last column directly before appending $X_7$.}
+\label{fig:intro}
+\end{figure}
+
+\subsection{Results}
+A \emph{flip} is a strict $2$-to-$3$ move or its inverse. In
+the forward move the open segment between the opposite vertices
+of two cells crosses the relative interior of their common
+triangle. The three new cells join this segment to the three
+sides of the triangle. We change only the mesh inside $\F$.
+The \emph{span} $\ell$ of $S$ is zero for $S=\varnothing$,
+and otherwise
+\[
+                      \ell=\max S-\min S+1.
+\]
+
+\newpage
+\begin{samepage}
+\begin{theorem}\label{thm:one}
+For a traversal with the prescribed exterior paths, the minimum
+number of flips from the axial mesh and the minimum excess of
+the number of cells of $\F$ over $m$ are both
+\[
+                             \max(0,\ell-2).
+\]
+The minimum number of lost cells of the axial mesh is zero for
+$\ell\le2$ and $\ell-1$ otherwise. All three minima can be
+attained together, in every realization of~\eqref{eq:facets}.
+\end{theorem}
+\end{samepage}
+
+For example, just the two marks of Figure~\ref{fig:intro} force
+four flips and the loss of five old cells. One may add any of
+the intervening marks without increasing either minimum.
+In particular $2m-2$ cells suffice for every
+vertical pattern when $m\ge2$. The proof also gives the following
+extensions.
+
+\begin{theorem}\label{thm:many}
+Fix $q\ge1$ and allow a cover by at most $q$ paths.
+\begin{enumerate}
+\item Assign nonnegative costs to the individual lost cells
+$T_i$ and lost sections $F_i$. A minimum-cost filling and
+cover can be found in $O(mq)$ arithmetic operations. One may
+also charge the excess number of cells or the number of flips.
+\item For each $k\ge1$ there are examples with $m=15k-3$ and
+$q=3k$ in which the nondominated pairs
+\[
+  (\text{excess number of cells},\ \text{number of lost cells})
+\]
+are exactly $(4k+t,7k-t)$, $0\le t\le k$ integral. The same list
+holds with the number of flips in place of the excess.
+\end{enumerate}
+\end{theorem}
+
+Here a pair is nondominated if there is no other attainable pair
+weakly smaller in both coordinates and strictly smaller in at least
+one. The examples in the second part can be realized on $22k+1$
+vertices in general position or with $k$ quadrilateral facets.
+For these realizations one can impose just the retention of
+certain exterior cells. The paths need not be supplied.
+
+\subsection{Prior work}
+The traversal question arose in work on rendering by
+Arkin, Held, Mitchell and Skiena~\cite{arkin}. Pulling constructions
+were studied by Chin, Ding and Wang~\cite{chin}.
+Escalona, Fabila-Monroy and Urrutia~\cite{esc} obtained a traversal
+after allowing additional vertices and gave a counterexample
+to the sufficiency of pulling. Our question concerns changes on
+the original vertices of a region, with the outside fixed.
+
+The bipyramid construction in~\cite{paired} treats arbitrary
+pairings around an interior edge and also a boundary fan when
+its end triangles are not paired together. The companion
+article~\cite{ends} treats a fan with its ends paired together,
+giving at most $2m-1$ cells with arbitrary lateral pairings.
+It uses the shortening operation and the two-row construction
+recalled in Sections~\ref{sec:geometry} and~\ref{sec:orders}. The present restriction to vertical pairs permits
+an exact lower bound over all fillings. The common feature of
+these pairs is that no retained section separates the two contacts
+of any one of them. Exact costs for other arrangements include
+trees of fans~\cite{trees} and contacts at triangular
+sections~\cite{sections}. In Section~\ref{sec:deletion} we return
+to the distinction between retained intervals and compulsory
+contacts, using the cap matching of~\cite{caps} and the cancellation
+of adjacent contacts in~\cite{ears}.
+
+\section{What a retained section separates}\label{sec:geometry}
+
+We first account for all possible fillings, whether or not one
+plans to obtain them by flips. All incidences in
+\eqref{eq:facets} are incidences of actual facets of $\F$.
+We impose no general position hypothesis.
+
+\begin{lemma}\label{lem:partition}
+In any mesh of $\F$ the cells on $ab$ have the form
+\[
+ P_{ij}=abr_i r_j,\qquad (i,j]\in\mathcal I,
+\]
+where $\mathcal I$ partitions the positions into consecutive,
+nonempty intervals. The retained triangles $F_s$ are precisely
+those at the interval boundaries. Each of them is the full
+section of $\F$ by its plane.
+\end{lemma}
+\begin{proof}
+Each side of $F_s$ is a true edge. For $0<s<m$, its plane cuts
+the interior. Indeed $r_{s-1}$ and $r_{s+1}$ are on opposite
+sides by the axial mesh. Supporting planes at the three edges
+therefore restrict this section to the three half-planes cutting
+out $F_s$. At $s=0,m$ the full-section assertion holds by the
+facet hypothesis.
+
+A normal section at an interior point of $ab$ gives a wedge.
+The axial mesh shows that the rays to $r_0,\ldots,r_m$ occur
+in that order, with consecutive rays distinct. In any other mesh
+the cells at $ab$ subdivide the same wedge, using a subsequence
+of those rays, including the two extreme rays. This proves the
+claim.
+\end{proof}
+
+Call the region between consecutive retained triangles $F_i,F_j$
+a \emph{chamber}. The two end triangles are included among
+the retained ones. Each chamber is a convex linear fan on
+$a,b,r_i,\ldots,r_j$ and contains exactly one cell on $ab$,
+its \emph{central cell} $P_{ij}$. Indeed the full sections
+split $\F$ along old edges. The original axial cells from
+$i+1$ through $j$ fill the corresponding intersection of
+halfspaces. In a mesh keeping the sections there is no further
+crossing from one chamber to another except the link through the
+shared section between their central cells.
+
+\begin{lemma}\label{lem:counts}
+A chamber of length $L=j-i$ contains at least $2L-1$ cells.
+Exactly $L$ old cells are lost there if $L>1$, and none if
+$L=1$. The lower bound on the number of cells can be attained
+in $L-1$ flips without changing a boundary triangle of the
+chamber.
+\end{lemma}
+\begin{proof}
+Slice close to $a$ in the chamber. All its other vertices are
+neighbors of $a$. Their rays give a strictly convex polygon with
+$L+2$ corners, in the order $b,r_i,\ldots,r_j$ up to reversal.
+The cells containing $a$ give a triangulation of this polygon
+without additional vertices. There are exactly $L$ such cells.
+The count at $b$ is the same, with just $P_{ij}$ counted twice.
+This gives the lower bound, allowing further cells containing
+neither pole. The assertion on the old cells follows from
+Lemma~\ref{lem:partition}.
+
+Here is the shortening argument of~\cite{ends}. For three rim
+vertices $x,y,z$ consecutive in the current subsequence, $xz$
+crosses $aby$ in their relative interiors. In the section at $a$
+the images of $xz$ and $by$ are the diagonals of a convex
+quadrilateral. Thus the open segment $xz$ meets the plane of
+$aby$ with positive barycentric coefficients on $b,y$.
+The section at $b$ likewise gives positivity on $a,y$.
+Both tests concern the same point. Figure~\ref{fig:cross} shows the two tests.
+They apply on every subsequence, since every subset of the corners remains in
+strictly convex position. The flip
+\begin{equation}\label{eq:shorten}
+                  abxy,\ abyz \ \longrightarrow\
+                  axyz,\ bxyz,\ abxz
+\end{equation}
+is therefore strict. The subdivision obtained by cutting $aby$
+at the crossing and coning to $x,z$ refines both sides.
+The boundary triangulation is unchanged. Any outside cell meets
+a replacement cell in a convex union of common boundary faces,
+which is a common face when nonempty.
+
+Remove $r_{i+1},\ldots,r_{j-1}$ from the subsequence in that order,
+keeping the cells created on both sides by~\eqref{eq:shorten}.
+This leaves $P_{ij}$ and gives the lower bound with equality.
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[pic,x=25pt,y=22pt]
+\begin{scope}
+ \coordinate (b) at (0,.65);
+ \coordinate (x) at (1.02,2.35);
+ \coordinate (y) at (3,2.5);
+ \coordinate (z) at (4.2,0);
+ \draw[guide] (b)--(x)--(y)--(z)--cycle;
+ \draw[used] (x)--(z);
+ \draw[cut] (b)--(y);
+ \foreach \v/\p in {b/left,x/above,y/above,z/right}
+   \node[dot,label=\p:$\v$] at (\v) {};
+ \node at (2,-.8) {Section at $a$};
+\end{scope}
+\begin{scope}[xshift=6.8cm]
+ \coordinate (a) at (0,.2);
+ \coordinate (x) at (.5,2.1);
+ \coordinate (y) at (3.1,2.55);
+ \coordinate (z) at (4.3,.4);
+ \draw[guide] (a)--(x)--(y)--(z)--cycle;
+ \draw[used] (x)--(z);
+ \draw[cut] (a)--(y);
+ \foreach \v/\p in {a/left,x/above,y/above,z/right}
+   \node[dot,label=\p:$\v$] at (\v) {};
+ \node at (2,-.8) {Section at $b$};
+\end{scope}
+\end{tikzpicture}
+\caption{The two diagonal tests for~\eqref{eq:shorten}. View the
+segment $xz$ in a small section at each pole. The two strict
+crossings put its intersection with the plane of $aby$ inside
+that triangle.}
+\label{fig:cross}
+\end{figure}
+
+Let $z_s$ be one if the section $F_s$ has been lost and zero
+otherwise. Put $z_0=z_m=0$. Summing the lemma gives the following
+bounds, where $N$ is the number of cells in $\F$ and $D$ is
+the length of any flip sequence from the axial mesh.
+\begin{equation}\label{eq:local}
+ \begin{aligned}
+ D&\ge N-m\ge \sum_{s=1}^{m-1}z_s,\\
+ T_i\text{ is lost}\quad &\Longleftrightarrow\quad
+                         z_{i-1}=1\ \text{or}\ z_i=1 .
+ \end{aligned}
+\end{equation}
+The first inequality holds since one flip changes the number
+of cells by one. Both inequalities can be equalities simultaneously
+for any chosen word of lost sections. Next we show that the same
+filling also minimizes the number of paths for this word.
+
+\section{Joining the chamber visits}\label{sec:orders}
+
+An interval $(i,j]$ is \emph{occupied} if it has length greater
+than one or contains a mark. Equivalently, some node besides
+$P_{ij}$ belongs to the chamber, counting also its assigned
+vertical paths. Each $X_s$ belongs to just one chamber,
+even if its two contacts receive different owners.
+
+\begin{lemma}\label{lem:ladder}
+For every occupied chamber the minimum-size filling in
+Lemma~\ref{lem:counts} has a spanning path from $P_{ij}$ through
+the chamber, including all its assigned vertical paths.
+\end{lemma}
+\begin{proof}
+For length one use $P_{ij},X_j$. For greater length, the cells
+of the construction other than $P_{ij}$ form two rows,
+\[
+      a r_i r_{s-1}r_s,\qquad b r_i r_{s-1}r_s
+                  \qquad(i+2\le s\le j).
+\]
+The two cells with the same $s$ form a column. Each row is a path
+in column order. The two cells of each column are adjacent,
+and both cells of the last column are adjacent to $P_{ij}$.
+Column $s$ owns the two faces at position $s$. The first
+column also owns those at $i+1$.
+
+Begin at $P_{ij}$ and visit the columns in decreasing order
+of $s$. Cross from one row to the other once per column,
+alternating the starting row. Use the exterior path at that
+column for the crossing when present. In the first column, visited
+last, use either assigned path if both are present and append
+the other at the end. A path added at the end needs only one
+contact. This gives the order illustrated in Figure~\ref{fig:ladder}.
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[pic,x=40pt,y=21pt]
+\foreach \i in {2,...,7}{
+  \coordinate (a\i) at (\i,2.4);
+  \coordinate (b\i) at (\i,0);
+  \draw[guide] (a\i)--(b\i);
+}
+\coordinate (p) at (8.1,1.2);
+\draw[guide] (a2)--(a7)--(p)--(b7)--(b2);
+\draw[used] (p)--(a7)--(b7)--(b6)--(a6)--(a5)--(b5)
+          --(b4)--(a4)--(a3)--(b3)--(b2)--(a2)--(1.05,2.4);
+\foreach \i in {2,...,7}{
+ \node[junction] at (a\i) {$a_{\i}$};
+ \node[junction] at (b\i) {$b_{\i}$};
+}
+\foreach \i in {2,4,7}\node[ext] at (\i,1.2) {$X_{\i}$};
+\node[ext] at (1.05,2.4) {$X_1$};
+\node[junction] at (p) {$P$};
+\end{tikzpicture}
+\caption{A chamber of length seven with $i=0$.
+Here $a_s,b_s$ abbreviate the two cells in column $s$.
+The walk from $P=P_{0,7}$ crosses the rows through
+$X_7,X_4,X_2$ and takes $X_1$ as its last interval.}
+\label{fig:ladder}
+\end{figure}
+
+The central cells and $Z$ form a cycle, in interval order with
+$Z$ joining the last to the first. For one chamber this cycle
+has two links with the same ends. All the nodes of an occupied
+chamber other than its central cell can meet the rest of the
+graph only through that cell. This is where the positions of the
+exterior paths are used. No vertical pair crosses a section.
+
+\begin{theorem}\label{thm:runs}
+For a fixed partition $\mathcal I$ the smallest number of paths
+over all its fillings is
+\begin{equation}\label{eq:runs}
+             \max\left(1,\sum_R\left\lceil |R|/2\right\rceil\right),
+\end{equation}
+where $R$ ranges over the maximal consecutive runs of occupied
+intervals. Runs are counted in the linear order of $\mathcal I$.
+The minimum-size construction of Lemma~\ref{lem:counts}
+attains this bound in exactly $\sum_s z_s$ flips.
+\end{theorem}
+\begin{proof}
+A set of cycle links \emph{covers} the occupied central cells
+if each such cell is incident with at least one of the links.
+We claim that the optimum is the minimum size of a nonempty
+covering set.
+
+Take a path cover and let $D_0$ consist of its unused cycle
+links. At least one link is unused. The used cycle links alone
+form $|D_0|$ paths on the cycle nodes, counting isolated nodes.
+Two of these paths cannot connect through the remaining nodes,
+since any excursion into one chamber can only return to the
+same central cell. If both cycle links at an occupied central cell
+are used, none of the other nodes of this chamber can belong to
+a path meeting the cycle. They require at least one additional
+path. Add one incident link to $D_0$ at each such cell. The
+result covers all occupied central cells and has size at most
+the number of paths.
+
+Conversely omit the links of a nonempty covering set. At every
+occupied chamber its central cell has at least one free incidence.
+Use Lemma~\ref{lem:ladder} to append the remaining visits there.
+The number of paths is unchanged.
+
+Finally one link can cover two occupied central cells only if
+they are consecutive in one run. In a run pair the first two,
+then the next two, and so on. For an unpaired last cell take its link
+to the following node, possibly $Z$. This gives the lower bound
+and the construction in~\eqref{eq:runs}. If there are no occupied
+chambers, omit just one link.
+See Figure~\ref{fig:runs} for an example.
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[pic,x=25pt,y=20pt]
+\foreach \i in {1,...,11}\coordinate (p\i) at (\i,0);
+\draw[used] (p1)--(1,1.1)--(11,1.1)--(p11);
+\node[ext] at (6,1.1) {$Z$};
+\foreach \i in {1,3,5,7,8,10}{
+  \pgfmathtruncatemacro{\j}{\i+1}
+  \draw[used] (p\i)--(p\j);
+}
+\foreach \i in {2,4,6,9}{
+ \pgfmathtruncatemacro{\j}{\i+1}
+ \draw[cut] (p\i)--(p\j);
+}
+\foreach \i in {1,...,11}\node[junction] at (p\i) {};
+\foreach \i in {2,3,4,6,7,9}{
+   \draw[used] (\i,-.365)--(\i,-1.14);
+   \node[dot,fill=sea] at (\i,-1.14) {};
+}
+\end{tikzpicture}
+\caption{Occupied chambers have a pendant stroke representing
+the additional visits there. The three runs have lengths
+$3,2,1$. Omitting the four dashed links gives four paths.
+The link at the end of the odd run on the left covers only
+one occupied chamber.}
+\label{fig:runs}
+\end{figure}
+
+\section{The cost of a cut}\label{sec:cut}
+
+\begin{proof}[Proof of Theorem~\ref{thm:one}]
+A single traversal allows just one omitted link of the cycle
+in Theorem~\ref{thm:runs}. All marks must therefore lie in one
+chamber or two consecutive chambers. If $\ell\le2$, the original
+axial mesh works. For $\ell\ge3$, the one or two chambers covering
+the marks have total length at least $\ell$. At least $\ell-2$
+sections have been lost, and at most one of these chambers can
+be a singleton. Hence at least $\ell-1$ original cells are lost.
+
+Conversely take the first marked position alone and put all
+positions strictly after it through the last marked position
+into one chamber. Keep each remaining position alone.
+The two occupied chambers are consecutive. Equations
+\eqref{eq:local} and~\eqref{eq:runs}, with their constructions,
+give all three optima.
+\end{proof}
+
+\subsection{A weighted choice of sections}
+Let $w_i$ be the price of losing $T_i$, and $c_i$ the price of
+losing $F_i$ for $1\le i<m$. Put $c_m=0$. A charge per flip
+or per unit of cell excess can be added uniformly to the
+section prices, by~\eqref{eq:local} and Theorem~\ref{thm:runs}.
+Indeed an arbitrary filling of a given partition can be replaced
+by the minimum-size filling without increasing any of these
+costs or the number of paths.
+
+\begin{proposition}\label{prop:scan}
+One can minimize
+\begin{equation}\label{eq:objective}
+             \sum_{i=1}^m
+             \bigl(w_i\max(z_{i-1},z_i)+c_i z_i\bigr)
+\end{equation}
+subject to a budget of $q\ge1$ paths using $O(mq)$ operations
+and $O(q)$ working storage. A table of $O(mq)$ entries recovers
+the sections and the corresponding paths. Individual sections
+and individual cells may be required to stay.
+\end{proposition}
+\begin{proof}
+Read the positions in increasing order. Before position $i$
+record the preceding bit $p=z_{i-1}$, the parity $o$ of the current
+run of occupied \emph{completed} chambers, and the number $h$
+already charged to the sum in~\eqref{eq:runs}. The initial state
+is $(0,0,0)$. Try $z=z_i$ with the cost of position $i$ in
+\eqref{eq:objective}. For $z=1$ the current chamber is unfinished.
+For $z=0$ it ends here and is occupied precisely when $p=1$
+or $i\in S$. The state changes according to Table~\ref{tab:dp}.
+
+\begin{table}[hbt]
+\centering
+\caption{Processing position $i$. The last section bit is forced
+to zero. The minimum cost is stored separately at each state.}
+\label{tab:dp}
+\begin{tabular}{@{}llc@{}}
+\toprule
+Decision & Condition & New state\\
+\midrule
+Drop a section & $z=1$ & $(1,o,h)$\\
+Close an empty chamber & $z=0,\ p=0,\ i\notin S$ & $(0,0,h)$\\
+Close an occupied chamber & $z=0,\ (p=1\text{ or }i\in S)$
+ & $(0,1-o,h+1-o)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The rule charges one on the first, third and subsequent odd
+members of a run. Thus the final $h$ is the sum before taking
+the maximum with one in~\eqref{eq:runs}. Discard states with
+$h>q$. At equal states retain only the smaller total cost,
+since the possible continuations and their incremental costs
+coincide. Requiring a section to stay fixes its bit to zero.
+Requiring a cell to stay fixes its two incident bits to zero.
+If there is no surviving final state, the requirements are
+infeasible.
+
+There are at most $4(q+1)$ states per layer and two choices
+per state. Two layers suffice to compute the minimum. Keeping
+predecessors allows backtracking. The chamber orders, cuts and
+flip sequence then take linear time in the fan size, excluding
+the time to write out the original exterior paths.
+\end{proof}
+
+\subsection{Grouping consecutive marks}
+For comparing several costs, one can avoid the state table.
+A group is a nonempty consecutive string in the ordered list
+of marks. Its length $L$ below is its span in the full list of
+positions, including intervening unmarked positions.
+Set
+\begin{equation}\label{eq:groupcost}
+         f(L)=\max(0,L-2),\qquad
+         g(L)=\begin{cases}0&L\le2,\\ L-1&L\ge3.\end{cases}
+\end{equation}
+
+\begin{lemma}\label{lem:groups}
+For each partition of the marked list into at most $q$ groups
+there is a filling and a cover by at most $q$ paths for which
+\[
+       (N-m,\ \text{old cells lost})
+                 =\left(\sum f(L),\sum g(L)\right).
+\]
+The filling uses $\sum f(L)$ flips. Conversely, for every filling
+admitting such a cover, some partition into at most $q$ groups
+has both sums at most the corresponding actual losses.
+The first sum is also at most the number of flips in any sequence
+producing the filling.
+\end{lemma}
+\begin{proof}
+With no marks take the empty partition and the axial mesh.
+For each group of marks make its own span into at most two
+occupied chambers exactly as in the proof of
+Theorem~\ref{thm:one}, leaving every other position alone.
+Each group requires at most one omitted cycle link, taken at
+the common section if there are two chambers. Theorem~\ref{thm:runs}
+and~\eqref{eq:local} give the claim.
+
+For the converse take a covering set of at most $q$ links.
+Assign each chamber with marks to an incident link of this set.
+A link gets at most two such chambers and two must be consecutive.
+Collect all their marks as a single group. These groups are
+consecutive in the marked list and have disjoint spans.
+For each group the same length count as for a single traversal
+bounds the lost sections and cells of its assigned chambers below
+by $f(L)$ and $g(L)$. Sum and apply~\eqref{eq:local}.
+\end{proof}
+
+\section{Different optima on the same fan}\label{sec:tradeoff}
+
+Set $m=15k-3$ and take $k$ copies of the following pattern, with
+three unmarked positions between successive copies. A copy spans
+twelve positions and has the seven marks
+\begin{equation}\label{eq:seven}
+                          1,\ 3,\ 4,\ 6,\ 8,\ 10,\ 12 .
+\end{equation}
+For the copy with index $j$, $0\le j<k$, add $15j$ to these
+positions.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[pic,x=25pt,y=19pt]
+\foreach \row in {0,1}{
+ \begin{scope}[yshift=-1.65*\row*1cm]
+ \draw[guide] (1,0)--(12,0);
+ \foreach \i in {1,...,12}
+     \node[circle,draw=black!70,fill=white,inner sep=1.6pt] at (\i,0) {};
+ \foreach \i in {1,3,4,6,8,10,12}
+     \node[circle,fill=sea,inner sep=2.3pt] at (\i,0) {};
+ \ifnum\row=0
+    \foreach \i in {1,...,12}\node[above] at (\i,.18) {$\i$};
+    \foreach \i/\j in {1/4,6/8,10/12}
+       \draw[used] (\i-.25,-.32)--(\i-.25,-.65)--(\j+.25,-.65)--(\j+.25,-.32);
+    \node at (6.5,-1.25) {Four lost sections, seven lost cells};
+ \else
+    \foreach \i/\j in {1/1,3/4,6/12}
+       \draw[used] (\i-.25,-.32)--(\i-.25,-.65)--(\j+.25,-.65)--(\j+.25,-.32);
+    \node at (6.5,-1.25) {Five lost sections, six lost cells};
+ \fi
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{Two ways to group the seven marked positions (solid
+dots). Each bracket accounts for one path in the construction
+of Lemma~\ref{lem:groups}. The two unmarked positions outside
+the brackets in the top row remain singletons.}
+\label{fig:trade}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:many}]
+Proposition~\ref{prop:scan} gives the first assertion. For the
+second take $q=3k$. Start with any partition into at most $3k$
+groups as in Lemma~\ref{lem:groups}. First suppose all groups
+lie in individual copies. In one copy let there be $r$ groups.
+Write $f_*,g_*$ for the two sums on this copy. We claim
+\begin{equation}\label{eq:affine}
+          f_*\ge 13-3r,\qquad g_*\ge12-2r,\qquad
+          f_*+g_*\ge26-5r .
+\end{equation}
+
+For a group with $t$ marks all successive gaps are two, except
+possibly for the gap between $3$ and $4$. If it does not
+contain both, $L=2t-1$ and
+\[
+        f(L)\ge2t-3,\qquad g(L)=2t-2 .
+\]
+For $t=1$ the first inequality has slack one. At most one group
+contains both $3$ and $4$. For that group $L=2t-2$, so
+$f(L)=2t-4$ and $g(L)\ge 2t-4$. This proves the first two
+bounds by summation. To bound the sum of costs, the ordinary
+contribution is at least $4t-5$. The exceptional contribution
+is $4t-7$ when $t\ge3$. When $t=2$ it is zero, one less than
+$4t-7$. But position $1$ is then a separate singleton, giving
+back the missing unit. This proves~\eqref{eq:affine}.
+
+If a group crosses a gap between copies, split it there into
+two groups of lengths $L_1,L_2$. Its old length was
+$L_1+3+L_2$. By~\eqref{eq:groupcost} this operation saves at least
+three in the first cost and four in the second. After $b$ such
+splits the number of groups is at most $3k+b$. Applying
+\eqref{eq:affine} and restoring the savings gives for the
+original sums $f,g$
+\[
+                 f\ge4k,\qquad g\ge6k,\qquad f+g\ge11k .
+\]
+By Lemma~\ref{lem:groups} the same three bounds hold for the
+actual costs, also with flips in place of cell excess.
+
+Figure~\ref{fig:trade} exhibits groupings with costs $(4,7)$
+and $(5,6)$ for a single copy. Choose the second in any $t$
+copies and the first in the others. All listed pairs follow.
+For any integral pair $(u,v)$ satisfying the three bounds,
+set $t=\max(0,7k-v)$. Then $0\le t\le k$, $4k+t\le u$ and
+$7k-t\le v$. This excludes any further nondominated pair.
+\end{proof}
+
+\section{Realizing the marked paths}\label{sec:real}
+
+A \emph{two-cell attachment} at a true edge $uv$ with triangular
+facets $cuv,duv$ adds a vertex $w$ beyond these facets and the
+cells $wcuv,wduv$. With $w$ close to the midpoint of $uv$ and
+slightly outwards along a line from the interior, only the two
+given facets are visible. All earlier vertices remain extreme
+by strict exposing functionals. The two added cells form a path
+with the stated facets as its contacts.
+
+\begin{lemma}\label{lem:real}
+For any $S$ and any convex fan as in~\eqref{eq:facets}, one can
+realize $Z$ and every $X_i$ by two-cell attachments. In the
+resulting hull, when these exterior cells are retained, the least
+number of paths for a fixed filling is unchanged on dropping the
+requirement that the exterior intervals be respected.
+\end{lemma}
+\begin{proof}
+The edges to use are $ab$ and $r_{i-1}r_i$ for $i\in S$.
+Their pairs of facets are disjoint. Thus the indicated strict
+insertions can be made successively. Each pair has just two links
+to the fan, one at each cell, in addition to its internal link.
+The remaining region after fixing the exterior cells is precisely
+$\F$. There is no further vertex available there, by extremality.
+
+If a cover skips the internal link of a pair, its two cells have
+degree at most one. When they lie on different paths, insert
+their link, joining the paths. When they lie on the same path
+they are its ends. Insert the link to close this path, then open
+the cycle at a link into the fan. This restores one path.
+The operations never undo a previously restored internal link.
+Contract all pairs at the end.
+\end{proof}
+
+Only the incidence and boundary properties in this proof will
+matter. In the next construction two boundary triangles can be
+coplanar, their common side still part of the specified mesh.
+
+\begin{proposition}\label{prop:flat}
+For $S\subseteq\{1,\ldots,m\}$ these two-cell attachments can
+be realized on $m+4+|S|$ rational vertices, either in general
+position or with one quadrilateral facet for each pair of
+consecutive positions in $S$ and no other nontriangular facets.
+\end{proposition}
+\begin{proof}
+Take $a=(0,0,1)$ and $b=(0,0,-1)$. In the plane $z=0$ put
+\[
+               H=(m+1)^2,\qquad p_i=(i,H-i^2),
+               \qquad r_i=(p_i,0),\qquad 0\le i\le m .
+\]
+The origin and $p_0,\ldots,p_m$ form a strictly convex polygon
+in this order. Indeed the successive slopes on the upper chain
+strictly decrease, its side lines lie strictly above the origin
+and the two sides from the origin support the chain.
+Coning the triangulation from the origin to $a,b$ in the two
+halfspaces gives the axial mesh after combining the two cones
+at each position. The section polygons at $a,b$ give exactly
+the triangles in~\eqref{eq:facets}.
+
+For $i\in S$ set
+\[
+ t_i=i-\tfrac12,\qquad
+ s_i=(t_i,H-t_i^2+D),\qquad
+ x_i=((1-\epsilon)s_i,\epsilon).
+\]
+Use $D=0$ or $D=1/4$ uniformly, with $\epsilon>0$ sufficiently
+small. Projecting $x_i$ from $a$ to $z=0$ gives $s_i$.
+Projection from $b$ gives $\lambda s_i$ with
+$\lambda=(1-\epsilon)/(1+\epsilon)$.
+Both points lie strictly beyond side $p_{i-1}p_i$ and satisfy
+all the other side inequalities strictly. For $s_i$
+this follows since the height of the parabola above the line
+at side $j$ is
+$-(t_i-j+1)(t_i-j)$. It equals $1/4$ at $j=i$
+and is at most $-3/4$ at all other $j$. The end sides from
+the origin are also strict. Use continuity for $\lambda s_i$.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[pic,x=23pt,y=23pt]
+\foreach \shift/\face in {0/0,6.2/1}{
+ \begin{scope}[xshift=\shift cm]
+ \coordinate (l) at (-2,0);
+ \coordinate (p) at (0,2);
+ \coordinate (r) at (2,0);
+ \ifnum\face=0
+   \coordinate (x) at (-1,2);
+   \coordinate (y) at (1,2);
+   \node at (0,-.74) {Projection from $a$};
+ \else
+   \coordinate (x) at (-.96,1.59);
+   \coordinate (y) at (.96,1.59);
+   \node at (0,-.74) {Projection from $b$};
+ \fi
+ \draw[guide,dashed] (l)--(p)--(r);
+ \draw[used] (l)--(x)--(p)--(y)--(r);
+ \foreach \v in {l,p,r,x,y}\node[dot] at (\v) {};
+ \node[above] at (p) {$p_i$};
+ \node[left] at (l) {$p_{i-1}$};
+ \node[right] at (r) {$p_{i+1}$};
+ \node[above left] at (x) {$x_i$};
+ \node[above right] at (y) {$x_{i+1}$};
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{Two adjacent attachments in the case $D=1/4$.
+The labels $x_i,x_{i+1}$ denote the projected points.
+The figure is schematic. The straight angle on the left gives
+one quadrilateral. The strict turn on the right keeps $r_i$
+a vertex.}
+\label{fig:flat}
+\end{figure}
+
+In the first projection the new slopes on side $i$ are
+$1-2i\pm(1/2+2D)$, with the larger one first.
+All comparisons are strict for $D=0$. For $D=1/4$ consecutive
+marked positions give equal slopes at their common vertex
+$p_i$, since $s_i,s_{i+1}$ are on the tangent there
+(Figure~\ref{fig:flat}).
+These are the only equalities. In the second projection the two
+new points move strictly inside that tangent because the origin
+is strictly inside. Thus the corner at $p_i$ becomes strict,
+and all strict tests remain so. This proves the asserted support
+properties at both poles. In space at each equality the segment
+$x_i x_{i+1}$ crosses $ar_i$ internally at
+$((1-\epsilon)p_i,\epsilon)$. The two upper triangles are
+therefore the parts of a convex quadrilateral.
+
+The same comparisons apply to every subset of the insertions.
+At each step the next point is beyond its two designated
+triangles and beneath all other current facets, with equality
+possible at an upper join. The two cones on the strictly visible
+faces fill exactly the added region, by first intersection of
+rays from the inserted point with the old hull. The boundary
+triangles are the ones just checked by projection, with the
+indicated subdivisions. Every vertex stays extreme, since the
+second projection is strictly convex at the projected rim and
+inserted vertices, and the poles are the extremes in height.
+The facets $F_0,F_m$ still support strictly.
+
+Finally add $Z$ at $ab$ by a strict insertion close to its
+midpoint. It preserves every quadrilateral. Choose all
+parameters rationally. For $D=0$ perturb the vertices by
+sufficiently small rational amounts avoiding all four-point
+planes. All the finite strict support and visibility tests
+persist. The construction hence works on the resulting fixed
+coordinates. For $D=1/4$ make no perturbation.
+\end{proof}
+
+For~\eqref{eq:seven} repeated $k$ times, exactly $k$ pairs
+of marked positions are consecutive. Since $m=15k-3$ and
+$|S|=7k$, this gives the examples on $22k+1$ vertices.
+By Lemma~\ref{lem:real}, whose proof applies to these
+attachments, the tradeoff of Theorem~\ref{thm:many} holds
+on requiring only retention of their exterior cells. Flip counts
+here always concern changes inside $\F$.
+
+\section{Why compulsory contacts can prevent a deletion}\label{sec:deletion}
+
+The cycle in Section~\ref{sec:orders} also limits an inductive
+strategy. We make its rules precise. They are stronger than the
+free-end requirement for a traversal.
+
+On a convex core $Q$, a matching $M$ of triangular facets records
+the two terminal contacts of each completed exterior path.
+An adjacent pair consists of two facets sharing an edge.
+Call it \emph{fresh} when the exterior path consists of precisely
+two cones from a common vertex to the two facets, with the link
+between them. Let $b(M)$ count adjacent pairs that are not
+fresh. Consider the budget
+\begin{equation}\label{eq:budget}
+                   2|M|+2b(M)\le n-2 ,
+\end{equation}
+where $n$ is the number of vertices of the current core.
+The extra term reflects a geometric issue. A fresh pair received
+at a common cell completes a three-cell star and permits the
+inverse exchange of~\cite{ears}. For a longer exterior path
+this argument need not apply.
+
+A step chooses a proper subset of the core vertices with
+three-dimensional hull $H$. Fill the region between $H$ and
+$Q$ compatibly, keeping $H$ as a union of cells. Keep the old
+paths and continue through the new cells, using every contact
+facing the added region, as in~\cite{caps}. No additional link
+to the old exterior may be introduced. Each new cell must
+have two selected faces, including any used contacts to $H$.
+All resulting components must be paths with both contacts on
+$H$, forming the new matching $M'$. No endpoint may be spent
+in the exterior. We allow the following additional operation.
+A fresh pair received at a single cell may be canceled by the
+inverse flip of the three-cell star. For the
+incidence calculation erase its two marks, require that cell
+to use its other two faces and substitute the visit through
+the two new cells. These are the only changes to
+old paths allowed in the step.
+
+\begin{theorem}\label{thm:deletion}
+For every even $n\ge 8$ there is a convex $n$-vertex core in
+general position with a matching satisfying~\eqref{eq:budget}
+at equality and $b(M)=1$. No step of the stated kind, even
+deleting arbitrarily many vertices, preserves the budget.
+No two contacts in different pairs share an edge.
+The matching nevertheless admits a traversal with free ends.
+\end{theorem}
+\begin{proof}
+Use the fan with $m=n-3$ odd and
+\[
+                         S=\{3,5,\ldots,m-2\}.
+\]
+One can take points on the moment curve $(t,t^2,t^3)$ at
+successive integers, in the order $a,r_0,\ldots,r_m,b$.
+The sign of the affine form of a triple on the curve is, up to
+a global sign, the sign of the cubic with those three roots.
+Thus the facets are precisely~\eqref{eq:facets}, and all four-point
+determinants are nonzero.
+
+Take each vertical pair fresh and let $Z$ be longer than two
+cells. To realize this last choice start with the two cells
+at $ab$ in Lemma~\ref{lem:real}. Stack one more vertex over a
+free triangular side of one of these cells by a strict stacking.
+The new point and the old opposite vertex have a segment crossing
+the stacked facet internally. Indeed the point is strictly beneath
+all other facets and the old opposite vertex is strictly inside
+the halfspace of the stacked facet. The other facet inequalities
+are strict along the open segment. The flip gives a triangle of
+three cells in the dual, with the two former used faces on
+different cells. Replace the old visit by the three-cell path
+between them. This gives $Z$ with four cells.
+
+There are $(m-3)/2$ vertical pairs and the one end pair. The
+successive odd indices leave the contacts of different pairs
+nonadjacent, and~\eqref{eq:budget} holds at equality.
+Theorem~\ref{thm:one} gives the free-end traversal.
+
+\subsection*{Both poles must remain}
+Suppose first that $H$ omits at least one pole. Complete its
+filling and consider all retained $F_i$ as in
+Lemma~\ref{lem:partition}, before any optional cancellations.
+Every cell on $ab$ lies outside $H$. No internal $F_i$ can be a
+triangle of the mesh of $H$ or an interface triangle, since it
+contains the missing pole. The connected interior of $H$ therefore
+lies in one chamber.
+
+For any retained internal section take the side away from $H$.
+There are no contacts to $H$ on that side. Indeed its only
+intersection with $H$ can be on the section itself, which has
+no interface triangle. Each vertical pair there has both its
+contacts there. The end path $Z$ has exactly one contact on
+that side. Summing degrees two over the cells on this side,
+the link through the section must be selected by parity. A
+canceled pair changes the count by two. This applies at every
+retained section. Both end contacts of $Z$ are compulsory.
+Hence the whole cycle of central cells and $Z$ is closed,
+including when there is only one central cell. This is forbidden.
+
+\subsection*{The gaps between retained rim vertices}
+Suppose now that $a,b$ both remain. The retained rim vertices
+have indices $i_0<\cdots<i_t$ with $t\ge1$. The hull $H$ is
+the linear fan on this subsequence. To see this, use the two
+strictly convex section polygons at $a,b$. Consecutive rays
+in each subsequence give sides of the respective polygons,
+so all listed triangles support strictly. They exhaust the
+facets, having reached the bound of twice the number of vertices
+minus four.
+
+An interior gap between $i<j$ consecutive in this list, with
+$d=j-i-1>0$ removed vertices, has just the two new bases
+\[
+                        ar_i r_j,\qquad br_i r_j .
+\]
+There can also be an initial or a final gap. Each such nonempty
+end gap has just one new base, $F_{i_0}$ or $F_{i_t}$, respectively.
+One can see these bases by taking the angular sections
+at the retained rim vertices, as in Figure~\ref{fig:gaps}. The regions outside $H$ in distinct
+gaps share no triangular face. At an intermediate retained vertex
+the section between them lies in $H$. Thus no new exterior cell
+or step between such cells joins distinct gaps.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[pic,x=23pt,y=18pt]
+\draw[guide] (0,0)--(11,0);
+\foreach \i in {0,...,11}{
+  \draw[guide] (\i,-.14)--(\i,.14);
+  \node[below] at (\i,-.14) {$\i$};
+}
+\foreach \i in {2,3,7,9}\node[dot] at (\i,0) {};
+\draw[used] (2,0)--(2,1.65)--(3,1.65)--(3,0)
+       (3,1.65)--(7,1.65)--(7,0) (7,1.65)--(9,1.65)--(9,0);
+\foreach \i in {4.5,6.5,8.5}
+   \draw[cut] (\i,.25)--(\i,1.45);
+\node[above] at (5,1.65) {retained rim};
+\node at (.9,1.05) {end};
+\node at (10.06,1.05) {end};
+\node[below] at (5,-1.23) {three interior deletions};
+\draw[guide] (4,-.95)--(4,-1.15)--(6,-1.15)--(6,-.95);
+\end{tikzpicture}
+\caption{For $m=11$ the retained rim vertices are $2,3,7,9$.
+Positions $5,7,9$ are marked in the two interior gaps.
+Their vertical paths must all reach the smaller hull. Position
+$3$ has both rim vertices retained, and its pair stays fresh.}
+\label{fig:gaps}
+\end{figure}
+
+Every affected vertical pair has both contacts in a single gap.
+Inside an interior gap there can be no common owner for its
+two contacts. Such an owner would contain $ab$, whose entire
+angular neighborhood in that gap belongs to $H$ near the
+interior of $ab$. Hence no fresh cancellation is possible there.
+The gap is nonempty, and all visits must continue to $H$.
+Its two bases must therefore be the contacts of exactly one path.
+
+Let $g$ vertical pairs be affected in the gap. Then
+$g\le\lceil(d+1)/2\rceil$. For $g>0$ the new path includes
+old exterior cells and is longer than two cells. Its two bases
+are adjacent. Relative to the old pairs in this gap, the
+left side of~\eqref{eq:budget} changes by
+\[
+                             4-2g>-d.
+\]
+For $g=0$ it increases by at least two. In an end gap of
+$d>0$ deleted vertices there are at most $\lfloor(d-1)/2\rfloor$
+affected pairs, since positions $1,2,m-1,m$ are unmarked.
+These can save at most twice that many units. The original
+end path extends to the new end contacts, still adjacent and
+still longer than two cells. The change due to this gap is again
+strictly greater than $-d$. Adding over all nonempty gaps,
+the left side decreases by strictly less than the decrease in
+the right side. This excludes the step.
+\end{proof}
+
+The same obstruction occurs for every fixed integer penalty
+$w\ge2$ in the budget $2|M|+w b(M)\le n-2$.
+Indeed take arbitrarily large $n$ with $n-w$ even and choose
+$(n-4-w)/2$ of the odd positions from $3$ through $m-2$.
+There are $\lfloor(n-6)/2\rfloor$ available. The initial budget
+is again tight. In an interior gap meeting a mark, the change
+is now $2+w-2g\ge 4-2g$. All other estimates are unchanged.
+
+The obstruction in Theorem~\ref{thm:deletion} concerns the
+continuation rules. In particular a step which may use one
+of the two final endpoints outside the remaining hull has
+different possibilities.
+
+\section{Verification and limitations}
+
+The proofs above do not require a census of fillings.
+We give independent finite checks and a Lean~4 verification
+of the discrete counting statements in~\cite{data}.
+
+\subsection{Checking actual meshes}
+The coordinate program constructs both families of
+Proposition~\ref{prop:flat}. It enumerates all subsets of marks
+and all words of sections through $m=5$ in both families and
+also tests the nondominated examples for $k=1,2$. It checks
+$1\,374$ meshes on $128$ point sets, verifying supports, nonzero
+volumes, face incidences, the crossings used in every flip and
+the selected paths in the full dual.
+
+To test the intersection of two cells, the program enumerates
+planes through triples of their vertices. Keep oriented planes
+with the cells in opposite closed halfspaces. For each nonshared
+vertex require a strict inequality at some kept plane.
+The sum of these oriented affine forms then vanishes on the
+common vertices and is strict with opposite signs at all others
+on the two sides. This certifies exactly the required common
+face. The program checks $48\,134$ distinct pairs summed over
+the instances.
+
+\subsection{Checking the lower bounds}
+For a separate comparison use a fan on the moment curve and one
+with the rim in a plane. Starting with the signed boundary,
+choose any unsatisfied triangle. Try each positive-volume cell
+giving the required sign there and no conflict on another
+triangle. Require opposite signs on new internal faces and
+exclude a third use of a face. This branches on the cell that
+any completion must supply, so it misses no filling. Check
+pairwise separation and volume in each completed list.
+All mark sets are then tried independently, giving
+$6\,492$ graphs in Table~\ref{tab:mesh}. The graph solver starts a path
+at any leaf when present, since it is an end in every cover.
+It tries both extension to a neighbor and a new path with the
+remaining budget. These computations agree with
+Theorems~\ref{thm:one} and~\ref{thm:runs}.
+
+\begin{table}[tb]
+\centering
+\caption{Small filling counts. The last column counts both
+families, with all $2^m$ choices of marks per filling.}
+\label{tab:mesh}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$m$ & Moment curve & Planar rim & Graphs\\
+\midrule
+1&1&1&4\\
+2&2&2&16\\
+3&6&5&88\\
+4&25&14&624\\
+5&138&42&5\,760\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The weighted scan agrees with $10\,758$ comparisons by direct
+partition and link enumeration. The deletion program tests
+the construction of Theorem~\ref{thm:deletion} at $n=8$.
+It tries all $162$ proper full-dimensional subhulls with a fixed
+filling of each subhull. General position makes their boundary
+triangulations unique, so this choice still allows every
+exterior filling. There are $1\,739$ such choices of subhull
+and exterior filling, giving $237$ acyclic assignments.
+None satisfies the smaller budget, even counting a pair made
+entirely of new cells as fresh without testing its length.
+
+\subsection{Formal statements}
+The file \texttt{VerticalSpan.lean} uses Lean~4.19.0 and the
+standard library. The theorem \texttt{incident\_optimum} proves
+the greedy link count on an arbitrary list of occupied chambers.
+The empty list of required links is allowed there. A traversal
+must separately omit at least one cycle link. The theorem
+\texttt{can\_iff} verifies the decision form of Table~\ref{tab:dp}
+for arbitrary lists with nonnegative integer costs.
+For the repeated pattern, \texttt{repeated\_losses} proves the
+three lower bounds directly on section words with the stated
+run budget.
+
+The last proof uses a different calculation from
+\eqref{eq:affine}. For each of the three cost functions,
+include a price per charged group. These prices are $3,2,5$,
+respectively, and the resulting lower bounds per copy are
+$13,12,26$. At each position a row of four integers, indexed by
+the preceding bit and parity, supplies a lower bound for
+the remaining cost. The kernel checks for both choices of
+the next bit that the stated bound is at most the immediate
+payment plus the bound at the next state. The terminal row of the last copy permits a large value at
+the states with a missing last section, since admissible words
+cannot end there. The other copies include the gap and
+pass a four-entry row to the next copy. Induction verifies
+the lower bounds for an arbitrary positive number of copies.
+The final proof subtracts the allowance for $3k$ groups.
+These formal statements use no problem-specific axioms.
+They do not formalize the geometry, the reduction from meshes
+to section words, the construction of the paths or the
+deletion theorem.
+
+\subsection{Scope}
+The key assumption for the lower bounds is that a retained
+section separates no vertical pair. Other exterior paths may
+cross such a section and join visits that the cycle count treats
+as separate. In particular we obtain no obstruction to the
+existence of a traversal when all the cells may be changed.
+Problem~29 remains open in general.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi developed the research framework, selected
+the problem and directed the investigation of exact geometry,
+endpoint data, verification and exposition. OpenAI Codex
+developed the proofs and examples, implemented the checks
+and the formal arguments, and prepared the manuscript and
+drawings. The checks and reviews are internal to the project.
+
+\clearpage
+\begin{thebibliography}{99}
+\newcommand{\paperref}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/146ad4c06c7c7a43bd9270bee7111f997d782c92/problems/16-hamiltonian-tetrahedralization/#1.pdf}{\emph{#2}}}
+\bibitem{ears}
+N.~Abdul-Hadi, \paperref{paired-ears}{Canceling adjacent contacts
+in tetrahedralizations of convex three-polytopes}, preprint (2026).
+
+\bibitem{trees}
+N.~Abdul-Hadi, \paperref{fan-trees}{Joining cycles and retaining
+tetrahedra in Hamiltonian tetrahedralizations of convex
+three-polytopes}, preprint (2026).
+
+\bibitem{paired}
+N.~Abdul-Hadi, \paperref{paired-fans}{Joining exterior paths
+through a bipyramid in a tetrahedralization}, preprint (2026).
+
+\bibitem{sections}
+N.~Abdul-Hadi, \paperref{paired-sections}{Paired caps and triangular
+sections in Hamiltonian tetrahedralizations}, preprint (2026).
+
+\bibitem{ends}
+N.~Abdul-Hadi,
+\paperref{axial-ends}{Paired ends and a moving rim in Hamiltonian
+tetrahedralizations}, companion preprint (2026).
+
+\bibitem{caps}
+N.~Abdul-Hadi, \paperref{double-caps}{Prescribed boundary transitions
+and cycle covers in tetrahedralizations of convex three-polytopes},
+preprint (2026).
+
+\bibitem{data}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/tree/main/problems/16-hamiltonian-tetrahedralization/vertical-span}{\emph{The span of paired contacts in a Hamiltonian
+tetrahedralization}}, verification programs and Lean proofs,
+Open Mathematics (2026).
+
+\bibitem{arkin}
+E.~M. Arkin, M.~Held, J.~S.~B. Mitchell and S.~S. Skiena,
+\href{https://doi.org/10.1007/BF01782475}{\emph{Hamiltonian
+triangulations for fast rendering}}, The Visual Computer
+\textbf{12} (1996), 429--444.
+
+\bibitem{chin}
+F.~Chin, Q.-H. Ding and C.~A. Wang,
+\href{https://www.aporc.org/LNOR/5/ISORA2005F16.pdf}{\emph{On
+Hamiltonian tetrahedralizations of convex polyhedra}},
+Operations Research and Its Applications, Lecture Notes in
+Operations Research \textbf{5} (2005), 206--216.
+
+\bibitem{esc}
+F.~Escalona, R.~Fabila-Monroy and J.~Urrutia,
+\href{https://arxiv.org/abs/1210.5484}{\emph{Hamiltonian
+tetrahedralizations with Steiner points}}, arXiv:1210.5484 (2012).
+
+\bibitem{topp}
+The Open Problems Project,
+\href{https://topp.openproblem.net/p29}{\emph{Hamiltonian
+tetrahedralizations}}, Problem~29, accessed December 29, 2026.
+\end{thebibliography}
+\end{document}

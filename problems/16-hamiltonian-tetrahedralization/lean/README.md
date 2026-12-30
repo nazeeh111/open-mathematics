@@ -6,6 +6,16 @@
 
 Two triangles can meet the same rim edge, one at each pole of the star. The formal proof checks the local diagonal choice, a distinctness test on four cells, the counting bound on the tree of pieces and an abstract bound for the number of flips. The geometry, the dissection hypothesis, the passage through the pieces and the construction of the infinite family are proved in the article. The five reported declarations used only propositional extensionality and quotient soundness, or no axioms.
 
+## Closing paths on a rim
+
+The [five- and seven-site proofs](../paired-cycles/lean/) use Lean 4.19.0 and the standard library. The ternary sign data include zero determinants. Given the five-set rule and a nonzero word, [WeakCycles.lean](../paired-cycles/lean/WeakCycles.lean) proves existence of a signed list of cells and a cyclic order with all prescribed contacts. The check includes every face, forbids the pole edge and requires each cell to have a strict sign. The binary proof on five sites even allows arbitrary binary assignments.
+
+[WeakCatalogue.lean](../paired-cycles/lean/WeakCatalogue.lean) gives two families of 21 signed rotations covering the nonflat heptagon words. [WeakLower.lean](../paired-cycles/lean/WeakLower.lean) uses strict integer examples to show that fewer cannot suffice among these 28 prescribed rotations. The paper proves uniqueness of the two minimum choices. This bound is specific to that family of tests.
+
+From `paired-cycles/lean/` run `python3 -B check.py`. The clean replay checks both generators, builds all 18 modules with zero trust and treats warnings as errors. Each of the 23 theorem reports lists no axioms. The determinant rule, interpretation as an exact filling, full classification and induction are in the [paper](../paired-cycles.pdf).
+
+For a linear fan, [VerticalSpan.lean](../vertical-span/VerticalSpan.lean) verifies the discrete link minimum, weighted decision recurrence and lower bounds for repeated patterns. The [instructions](../vertical-span/) distinguish standard Lean dependencies from the geometric and deletion arguments in the article. The [prescribed vertex insertion](../prescribed-exits.pdf) has no Lean proof here.
+
 ## Exterior paths and their contacts
 
 [Signed incidence and packing proofs](../exterior-paths/lean/README.md) · [The example](../exterior-paths.pdf) · [Diagram](../guide.md#how-many-exterior-paths-can-we-keep)
