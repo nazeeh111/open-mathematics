@@ -28,6 +28,8 @@ The classification of the first two layers leaves [411 representatives](prefixes
 
 [Median selection and output deadlines in sorting networks](deadlines/paper.pdf) · [LaTeX source](deadlines/paper.tex) · [Source bundle](deadlines/deadlines-arxiv.zip) · [Illustrated guide](deadlines/) · [Offline checks](deadlines-replay.zip)
 
+[Recovering comparison layers from binary observations](levels/paper.pdf) · [LaTeX source](levels/paper.tex) · [Source bundle](levels/levels-arxiv.zip) · [Illustrated guide](levels/) · [Offline checks](levels-replay.zip)
+
 ## Reproduce the bounds
 
 From this directory run the following commands with Python 3.10 or later.
@@ -122,6 +124,22 @@ An optional [second checker](selection/#independent-graph-check) builds a graph 
 
 ~~~sh
 python3 -B selection/graph.py --resume .graph-work
+~~~
+
+## What can we learn from balanced inputs?
+
+![Two four-wire tests showing which pair exchanged](levels/signals.svg)
+
+If a layer sends `1100` to `0011`, there are two ways to pair the lost ones with the gained ones. A second observation breaks the tie. [Follow the two tests](levels/#read-one-layer).
+
+On eighteen wires a balanced input has nine zeros. Record every wire after every layer. When the first matching is the nine adjacent pairs, between 961 and 1,104 balanced inputs are needed in the worst case to recover every comparison that can exchange in the first four layers. Through layer five the exact minimum is 18,646 even when the inputs may be unbalanced. [Read the proof](levels/paper.pdf) or inspect the [1,104 probes](levels/balanced.txt).
+
+The balanced history of [the eleven-layer example](networks/18.txt) identifies 60 of its 78 comparisons. On the input with a single one on wire 1, the 60 comparisons alone leave that one on wire 16. The reference finishes its trip to wire 18 in layer five. A [different reconstruction](levels/rebuilt18.txt) finishes it in layer eleven. Both networks sort every input. This experiment leaves the depth-ten question open.
+
+The [standalone archive](levels-replay.zip) includes two independent small enumerations and the reference lists. From the extracted directory or here, run
+
+~~~sh
+python3 -B levels/replay.py
 ~~~
 
 ## How many endings suffice?

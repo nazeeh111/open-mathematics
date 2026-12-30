@@ -1,0 +1,1830 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,booktabs,microtype}
+\providecommand{\DoNotLoadEpstopdf}{}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Recovering comparison layers from binary observations},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\definecolor{sea}{HTML}{174C65}
+\definecolor{brick}{HTML}{953A18}
+\definecolor{steel}{HTML}{4A616B}
+\definecolor{ice}{HTML}{DBEBF1}
+\definecolor{sand}{HTML}{FAE6D5}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\word}[1]{\ensuremath{\mathtt{#1}}}
+\newcommand{\F}{\mathcal F}
+\newcommand{\G}{\mathcal G}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Lev}{\mathcal L}
+\newcommand{\cg}[4]{\draw[#1,line width=.88pt] (#2,#3) -- (#2,#4);
+\fill[#1] (#2,#3) circle (.72mm) (#2,#4) circle (.72mm);}
+\tikzset{wire/.style={steel!85,line width=.48pt},
+ tab/.style={rounded corners=.75mm,inner sep=1.25mm,fill=ice,text=sea},
+ edge/.style={line width=.8pt,sea}}
+\tikzset{seen/.style={sea,line width=.74pt},
+ other/.style={brick,dash pattern=on 1.15pt off .86pt,line width=.82pt}}
+\newcommand{\printedgate}[5]{\draw[#2] (#3,-#4)--(#3,-#5);
+ \fill[#2] (#3,-#4) circle (.59mm) (#3,-#5) circle (.59mm);}
+\raggedbottom
+\title[Recovering comparison layers]{Recovering comparison layers\\from binary observations}
+\author{Nazeeh Abdul-Hadi}
+\date{December 30, 2026}
+\subjclass[2020]{Primary 68P10, 68Q17; Secondary 05B07, 05B40}
+\keywords{comparator network, sorting network, test set, reconstruction,
+covering, Fano plane}
+\begin{document}
+
+\begin{abstract}
+Suppose the bit on each wire of a comparator network is recorded
+after each layer, on all inputs with a prescribed number of zeros.
+We prove that the record determines every comparison that exchanges
+on these inputs. We characterize the collections of levels which
+determine all active comparisons through a given depth.
+With the nine adjacent pairs given as the first layer on eighteen
+wires, the minimum number of balanced inputs for recovery through
+layer four lies between $961$ and $1\,104$. The lower bound uses
+two disjoint Fano planes. For recovery through layer five the
+minimum, allowing arbitrary inputs, is $18\,646$.
+We also give an exact procedure to complete a record to a sorting
+network by separating the unobserved levels. A computation recovers
+an eleven-layer sorter on eighteen wires from the observations on
+balanced inputs alone. The existence of a ten-layer sorter remains
+open.
+\end{abstract}
+\maketitle
+
+\section{What a record can reveal}
+
+Suppose the input to a layer is $\word{1100}$ and its output is
+$\word{0011}$. Each of the first two wires must have given up a
+one. Each of the last two must have received one. Did wire~1 send
+its one to wire~3 or to wire~4? If the layer leaves $\word{0101}$
+unchanged, it cannot compare wires~2 and~3. The pairs must therefore
+be $(1,3)$ and $(2,4)$. Figure~\ref{fig:four} shows how these two
+experiments can occur in a single network.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.69cm,y=.62cm,font=\small]
+\foreach \h/\leftword/\rightword in {0/1100/0011,6/0101/0101}{
+ \begin{scope}[shift={(\h,0)}]
+ \foreach \i in {1,...,4}{\draw[wire] (.52,-\i)--(4.25,-\i);}
+ \cg{brick}{1.68}{-1}{-3}
+ \cg{brick}{3.08}{-2}{-4}
+ \ifnum\h=0
+ \foreach \i/\a/\b in {1/1/0,2/1/0,3/0/1,4/0/1}{
+  \node at (0,-\i) {$\a$};\node at (4.76,-\i) {$\b$};}
+ \node[sea] at (2.36,-4.9) {Both pairs exchange};
+ \else
+ \foreach \i/\a in {1/0,2/1,3/0,4/1}{
+  \node at (0,-\i) {$\a$};\node at (4.76,-\i) {$\a$};}
+ \node[sea] at (2.36,-4.9) {Both pairs stay put};
+ \fi
+ \end{scope}}
+\end{tikzpicture}
+\caption{One layer on two inputs. After the preceding layer
+$(1,2),(3,4)$ the possible words with two zeros are $\word{1100}$,
+$\word{0101}$ and $\word{0011}$. The third is sorted.
+The marked pairs are simultaneous. A crossing without a dot has
+no effect.}
+\label{fig:four}
+\end{figure}
+
+We work on $n$ wires in their original order $1,\ldots,n$.
+A layer is a matching. A comparison $(i,j)$ with $i<j$ sends the
+smaller key to $i$ and the larger to $j$. Unused wires keep their
+values. All matchings are fixed in advance. The \emph{depth} is the
+number of layers, and the \emph{size} is the total number of
+comparisons. A sorter returns the keys in increasing order on the
+given wires.
+
+For $0\le k\le n$, the \emph{level} $\Lev_k$ consists of the
+binary words with $k$ zeros. We count zeros so that in the sorted word
+$s_k=0^k1^{n-k}$ the boundary after wire $k$ has index $k$.
+Write $P_t(x)$ for the state on input $x$ just after layer $t$,
+with $P_0(x)=x$.
+The \emph{history} on a test set $X$ gives the vectors $P_t(x)$
+for every $x\in X$ and every cut $t$, indexed by input and cut.
+The input labels matter. Observing just the set of distinct output
+words is a different problem.
+A comparison is \emph{active on $X$} if it exchanges on at least
+one member of $X$. With no subscript, activity refers to the full
+binary cube. This convention is equivalent to activity on distinct
+ordered keys, by thresholding and breaking ties.
+
+\begin{theorem}\label{thm:overview}
+The history on any one complete level uniquely determines the comparisons
+active on that level, with their layers. In particular, on eighteen
+wires the history on $\Lev_9$ determines every active comparison in
+the first four layers.
+\end{theorem}
+
+We prove the first assertion for a larger class of test sets in
+Section~\ref{sec:recover}, and give the sharp criterion for whole
+levels in Section~\ref{sec:visible}. For a given number of layers,
+a set of \emph{probes} is a fixed collection of binary inputs
+that suffices to recover the active part of \emph{every} such
+network from its history. Sorted inputs are known without a probe.
+
+\begin{theorem}\label{thm:summary}
+Suppose the first layer on eighteen wires is known to consist
+of the nine adjacent pairs. The following bounds hold for
+recovery of all active comparisons through the indicated layer.
+\[
+\begin{array}{clrr}
+\toprule
+\text{Layer}&\text{Permitted probes}&\text{Lower bound}&\text{Upper bound}\\
+\midrule
+4&\text{nine zeros}&961&1\,104\\
+5&\text{arbitrary}&18\,646&18\,646\\
+6&\text{arbitrary}&19\,664&19\,664\\
+\bottomrule
+\end{array}
+\]
+\end{theorem}
+
+Here recovery includes the positions of the comparisons in each
+matching. The only computer-assisted part of this theorem is the
+upper bound of $1\,104$, given by a short list of probes. The
+transition between four and five layers comes from the two signals
+entering a comparison. Each can depend on up to eight inputs
+at layer four and up to sixteen at layer five.
+
+\subsection{Relation to sorting depth}
+The motivating question asks whether the minimum depth $D(18)$ is
+ten or eleven \cite{table,leaps}. To verify a sorter it suffices
+to check all binary words. Indeed, any map $z\mapsto
+\mathbf 1_{\{z>c\}}$ commutes with minimum and maximum. If an
+output has a larger key before a smaller one, take $c$ equal to
+the smaller key. The binary output still has that inversion.
+This is the zero-one principle \cite{knuth}.
+
+Ehlers and M\"uller proved $D(17)=10$ \cite{em}. A maximum at
+wire~18 stays there and each comparison it meets leaves the other
+wire unchanged. Deleting this wire gives $D(18)\ge 10$.
+Al-Haj Baddar and Batcher gave an eleven-layer construction
+\cite{bb}. Dobbelaere's table \cite{table} supplies the
+$78$-comparison, eleven-layer example used here. Its entry of
+size $77$ has depth twelve. At depth ten the matching constraint
+allows up to $90$ comparisons. We impose no further size limit.
+
+Completing the first layer to maximum cardinality restricts its
+image, so it preserves the sorting property. For an existence
+question we can take its pairs consecutive
+\cite{bcz,ccems}. To see this, assign the labels $1,2$ to the two
+ports of one pair, $3,4$ to the next, and so on, leaving a possible
+unpaired port last. Within a pair give the lower label to the
+minimum port. Carry the labels forward, sending the lower label of
+each comparison to its minimum exit. Wire each new layer using
+these labels. On the input of distinct labels in the old circuit
+the final labels are increasing since the old circuit sorts.
+Thus the relabelled sorter has the required physical output
+order. We use this normalization for the small census in
+Section~\ref{sec:checks}. The probe minima concern unrestricted
+prefixes with the stated first layer. We make no assertion that
+the extremal prefixes fit into a ten-layer sorter.
+
+\subsection{Related questions}
+Parberry studied the verification problem through networks
+with a single exception \cite{par}. A related problem fixes a
+prefix and seeks tests sufficient to check any choice of two
+remaining matchings \cite{tests}. In the present problem the
+matchings to be recovered are unknown, and a test reveals the
+values at every cut. This extra information lets us recover
+every gate active on the observed level. The first-encounter
+method \cite{enc} recovers active gates for test sets built up
+by adding missing corners of squares. The opposite corners needed
+for that construction lie on neighbouring levels. Here we work
+within a level.
+
+After recovery one must still choose the comparisons invisible
+in the record. In Section~\ref{sec:bands} we give a complete
+procedure for this step. Section~\ref{sec:checks} compares
+it with direct enumeration at small widths and uses it to
+construct sorters at widths up to eighteen. The latter
+experiments start from particular histories. The set of
+possible histories at depth ten on eighteen wires remains to be
+searched.
+
+\section{Recovering one matching}\label{sec:recover}
+
+The \emph{change list} at a site in a given layer is the set of
+observed inputs on which its bit changes at that layer. A nonempty
+list consists entirely of losses of ones or entirely of gains of
+ones, because the site is either the minimum or the maximum
+exit of its comparison.
+
+\begin{lemma}\label{lem:step}
+Suppose $x,y$ are binary words and each has a one
+in at most one position where the other has a zero. This remains true of
+their states after every prefix.
+\end{lemma}
+\begin{proof}
+Let $z$ be the coordinatewise minimum of $x$ and $y$. Each of
+$x,y$ has at most one additional one compared with $z$. Every prefix is
+monotone and preserves the number of ones. The two images thus
+each extend the image of $z$ by at most a single one.
+\end{proof}
+
+Call a set of tests \emph{connected to the sorted words} if each
+test can reach a sorted word along a sequence of tests in which
+consecutive words satisfy Lemma~\ref{lem:step}. We include
+the known sorted inputs as tests for this definition.
+
+\begin{theorem}\label{thm:read}
+Let $X$ be connected to the sorted words. Then the following
+statements hold for each matching in the history on $X$.
+\begin{enumerate}
+\item Each nonempty change list occurs at one or two losing sites
+and at the same number of gaining sites.
+\item These sites have a unique pairing that realizes the
+observations.
+\item Every realization uses precisely the resulting comparisons
+active on $X$ together with an arbitrary matching on the other sites
+whose comparisons are in order on the observed incoming words.
+\end{enumerate}
+The choices in part~3 can be made separately at each layer.
+\end{theorem}
+\begin{proof}
+Each exchange pairs a loss with a gain, and its two ends
+change on exactly the same inputs. Fix a nonempty list $C$.
+Walk from a member of $C$ towards a sorted word. At the first
+step leaving $C$, write $u,v$ for the two states just before
+the matching, in order of this walk. At $u$ every pair belonging
+to $C$ reads $\word{10}$. At $v$ every such pair is in order.
+At least one bit from each of these disjoint pairs has changed.
+Lemma~\ref{lem:step} permits at most one fall and one rise.
+There are therefore at most two pairs.
+
+For two pairs, exactly one losing site has fallen to zero at $v$,
+and exactly one gaining site has risen to one. They must be in
+different pairs. The losing site still holding a one must be
+paired with the gaining site now holding a one. The two remaining
+sites, both zero, are paired as well. This determines both
+comparisons. A single pair is already determined by its two sites.
+
+Finally, any additional comparison must use two unused sites and
+leave all the observed incoming words unchanged. Conversely such
+comparisons, chosen as matchings, leave the history unchanged by
+induction on the layers.
+\end{proof}
+
+A whole level is connected in the required sense. Exchange a one
+on the wrong side of its boundary with a zero on the other side
+until the word is sorted. Figure~\ref{fig:four} attains the
+multiplicity two in Theorem~\ref{thm:read}. For implementation it
+is enough to group sites by their lists and try the two possible
+pairings of a group of four, checking every observed transition.
+No path needs to be stored.
+
+
+\section{Which levels see the whole opening?}\label{sec:visible}
+
+Fix $n\ge2$ and $t\ge1$, and put $s=2^{t-1}$. Say that a family
+of levels \emph{determines the first $t$ layers} if two
+$t$-layer networks with the same history on these levels agree
+after erasing every globally inactive comparison from each.
+
+\begin{theorem}\label{thm:levels}
+Let $K\subseteq\{0,\ldots,n\}$. The levels with indices in $K$
+determine the first $t$ layers precisely under the following
+conditions. Intervals in this statement consist of integers.
+\begin{align*}
+ 2s\le n\quad &\Longrightarrow\quad K\cap[s,n-s]\ne\varnothing,\\
+ 2s\ge n\quad &\Longrightarrow\quad
+ [\max(1,n-s),\min(s,n-1)]\subseteq K .
+\end{align*}
+The two conditions agree when $2s=n$. In the second case the
+minimum number of probes, even allowing arbitrary sets of
+individual inputs, is
+\[
+ \sum_{k=\max(1,n-s)}^{\min(s,n-1)}
+       \left(\binom{n}{k}-1\right).
+\]
+\end{theorem}
+\begin{proof}
+Take an active gate in any of the first $t$ layers and an input
+on which it reads $\word{10}$. Trace each incoming bit back to
+the input wires on which it depends. At each step back the
+number of possible predecessors at most doubles, giving at most
+$s$ input sites on each side. Retain the ones in the first set
+and the zeros in the second. Monotonicity keeps the first signal
+one and the second zero for every way of filling the other sites.
+The two prescriptions are compatible since both come from the
+same input.
+
+Write $p$ and $q$ for the numbers of prescribed ones and zeros.
+Both are positive, since the all-zero and all-one inputs are
+fixed. Every level in $[q,n-p]$ witnesses the gate.
+For $2s\le n$ this interval contains $[s,n-s]$. For $2s\ge n$
+it meets $[\max(1,n-s),\min(s,n-1)]$, since $q\le s$,
+$n-p\ge n-s$ and $q\le n-p$. Theorem~\ref{thm:read} gives
+recovery under the claimed conditions.
+
+For necessity we use disjoint sets $A,B$ of at most $s$ inputs
+each. Form the minimum over $A$ and the maximum over $B$ in
+parallel in at most $t-1$ layers. In each group pair the current
+candidates arbitrarily and retain the appropriate exit of
+each gate along with a possible unpaired candidate. After $r$
+rounds there are at most $\ceil{|A|/2^r}$ minimum candidates,
+and likewise for the maximum. The minimum is obtained at
+$\min A$ and the maximum at $\max B$. If $\min A<\max B$, a
+comparison at those sites in layer $t$ exchanges precisely
+when all of $A$ are ones and all of $B$ are zeros.
+
+For $2s\le n$ take the first $s$ and last $s$ sites for $A,B$.
+The possible zero counts are exactly $s,\ldots,n-s$. If all
+these levels are missed the gate cannot be distinguished from
+an idle layer. For $2s\ge n$ consider any unsorted word at any
+of the required levels. Take its one positions for $A$ and
+its zero positions for $B$. The inversion supplies
+$\min A<\max B$, and the gate now exchanges on this word alone.
+Consequently every such word is required as a probe. Adding the
+known sorted words recovers the complete levels, proving the
+formula.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.52cm,y=.77cm,font=\scriptsize]
+\foreach \i in {1,...,17}{
+ \node at (\i,0) {\i};
+ \foreach \r in {1,2,3,4}{
+ \draw[steel!35,line width=.25pt] (\i-.44,-\r-.26) rectangle
+      (\i+.44,-\r+.26);}}
+\foreach \i in {4,...,14}
+ \fill[sea] (\i-.39,-1.21) rectangle (\i+.39,-.79);
+\foreach \i in {8,...,10}
+ \fill[sea] (\i-.39,-2.21) rectangle (\i+.39,-1.79);
+\foreach \i in {2,...,16}
+ \fill[brick] (\i-.39,-3.21) rectangle (\i+.39,-2.79);
+\foreach \i in {1,...,17}
+ \fill[brick] (\i-.39,-4.21) rectangle (\i+.39,-3.79);
+\foreach \r/\t/\q in {1/3/one,2/4/one,3/5/all,4/6/all}{
+  \node[anchor=east] at (.22,-\r) {$t=\t$};
+  \node[anchor=west] at (17.76,-\r) {\q};}
+\node[above] at (9,.24) {Number of zeros};
+\end{tikzpicture}
+\caption{Complete levels determining an arbitrary prefix on
+eighteen wires. In each of the top two rows it suffices to
+choose any one marked level. In each of the bottom two rows
+every marked level is required.}
+\label{fig:threshold}
+\end{figure}
+
+At width eighteen the first four layers are seen by any
+one of levels $8,9,10$. This proves Theorem~\ref{thm:overview}.
+Through layer five the required levels are $2,\ldots,16$,
+giving $262\,091$ individual probes. Through layer six every
+unsorted word is required, giving $262\,125$ probes.
+Figure~\ref{fig:threshold} illustrates the transition.
+The next section examines the effect of knowing the first layer.
+
+\section{A known matching of adjacent pairs}\label{sec:pairs}
+
+Suppose $n=2m$ and the first layer is
+\[
+ (1,2),(3,4),\ldots,(2m-1,2m).
+\]
+We may use a post-layer word itself as input since this matching
+is idempotent. Encode each pair by its number of ones, so the
+digits $0,1,2$ stand for $\word{00},\word{01},\word{11}$.
+Call a pair with digit $1$ \emph{mixed}. Inputs with the same
+digit word have the same behaviour from this cut onwards.
+We call a digit word sorted when its expanded binary word is
+sorted. In other words, it has the form $0^a1^b2^c$ with $b\le1$.
+For example, $\word{111}$ expands to $\word{010101}$ and is
+unsorted. A balanced input has $m$ zeros, or equivalently digit
+sum $m$.
+
+\begin{lemma}\label{lem:requests}
+For $t\ge2$ put $h=2^{t-2}$. If a gate after the known first
+layer and up through layer $t$ is active, there are sets
+$A,B\subseteq [m]$, each of size at most $h$, such that the
+following prescriptions force an exchange at that gate.
+\[
+\begin{array}{c|ccc}
+\text{Pair index}& A\setminus B&B\setminus A&A\cap B\\ \hline
+\text{Digit}&2&0&1
+\end{array}
+\]
+Conversely, for any such sets require a one on the lower port
+of each pair in $A\setminus B$ and a zero on the upper port
+of each pair in $B\setminus A$. For a pair in both sets require
+a one at the upper port and a zero at the lower port. If some
+required one precedes a required zero, there is a comparison in layer $t$
+exchanging precisely on the prescribed digit words.
+\end{lemma}
+\begin{proof}
+Trace the two incoming signals back to the cut after layer one
+and retain the ones and zeros from an activating input, as in
+Theorem~\ref{thm:levels}. Let $A,B$ be the sets of pairs
+containing these positive and negative requests. A pair with
+both requests must be mixed. A pair with only positive
+requests may have both bits set to one, and similarly for
+negative requests. All original requests still hold.
+
+For the converse, the two requested port sets are disjoint, each
+has size at most $h$, and the inversion hypothesis makes both
+nonempty. Compute their minimum and maximum in parallel in
+$t-2$ layers and compare as in Theorem~\ref{thm:levels}. The
+conditions for exchange are exactly the digit prescriptions.
+\end{proof}
+
+In the proof, the lower port is the one with smaller wire index.
+Figure~\ref{fig:requests} gives an example in which the two
+sets overlap.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.86cm,y=.67cm,font=\small]
+\foreach \j in {1,...,9}{
+ \node[steel] at (\j,0) {\j};
+ \draw[steel!40] (\j-.43,-.48) rectangle (\j+.43,-2.5);}
+\foreach \j in {1,2,4,6}{
+ \fill[sea] (\j-.38,-.54) rectangle (\j+.38,-1.44);
+ \node[white] at (\j,-.99) {$+$};}
+\foreach \j in {2,3,4,7}{
+ \fill[brick] (\j-.38,-1.54) rectangle (\j+.38,-2.44);
+ \node[white] at (\j,-1.99) {$-$};}
+\foreach \j/\v in {1/2,2/1,3/0,4/1,5/*,6/2,7/0,8/*,9/*}
+ \node at (\j,-3.02) {$\v$};
+\foreach \j/\v in {1/11,2/01,3/00,4/01,5/00,6/11,7/00,8/01,9/11}
+ \node[tab,font=\ttfamily\small] at (\j,-4.03) {\v};
+\node[anchor=east] at (.22,0) {Pair};
+\node[anchor=east] at (.22,-.99) {$A$};
+\node[anchor=east] at (.22,-1.99) {$B$};
+\node[anchor=east] at (.22,-3.02) {Digit};
+\node[anchor=east] at (.22,-4.03) {Bits};
+\end{tikzpicture}
+\caption{Four positive and four negative requests. Pairs 2 and 4
+must be mixed. Stars can be filled freely. Filling pairs 5, 8 and 9
+with $0,1,2$, respectively, gives a balanced word.}
+\label{fig:requests}
+\end{figure}
+
+\subsection{An exact count just beyond a power of two}
+
+\begin{theorem}\label{thm:pairpower}
+Let $m=2^u+1$ with $u\ge1$. Given the first layer of adjacent
+pairs, the minimum number of arbitrary probes for recovery
+through layer $u+2$ on $2m$ wires is
+\[
+                  3^m-2^{m+1}-2m+5.
+\]
+\end{theorem}
+\begin{proof}
+Here $h=m-1$. Consider a digit word having at least one $0$
+and at least one $2$. To require exactly this word, take $A$
+to consist of all the nonzero digits and $B$ of all the digits
+other than $2$. Both sizes are at most $m-1$. If the word is
+unsorted, the first one and last zero of its binary expansion are
+among the required ports. The converse in Lemma~\ref{lem:requests} shows that
+some input with this digit word is necessary.
+
+There are $3^m-2\cdot 2^m+1$ words having both extreme digits.
+They include $2m-3$ sorted words, at zero counts $2,\ldots,2m-2$.
+One further probe is required. Take $A=B$ to be any $m-1$
+pairs. At least two must be mixed, giving an inversion between
+them. The resulting request needs a probe with at least $m-1$
+mixed pairs, so none of the words counted so far suffices.
+
+Use all the required unsorted words with both extreme digits and
+add the all-mixed word. We may also use any sorted word for free.
+Given a request from the first part of
+Lemma~\ref{lem:requests}, try to choose distinct
+$i\notin A$ and $j\notin B$. If possible, set digit $i$ to $0$
+and digit $j$ to $2$. These choices respect the prescriptions
+and put both extreme digits in a completion. Otherwise both
+complements are the same singleton, and the all-mixed word
+works.
+
+To see connectivity, keep one $0$ and one $2$ and move all other
+digits to $1$ by one-bit steps. Each word
+with just the two retained extreme digits is one exchange of bits
+away from the all-mixed word. We have a connected set containing a
+sorted word, for instance $0,1,2$ when $m=3$, or any sorted
+binary word with two zeros in general. Theorem~\ref{thm:read}
+completes the proof.
+\end{proof}
+
+For three, five and nine pairs the formula gives $10$, $174$ and
+$18\,646$. If $h\ge m$, every unsorted digit word can be required
+individually by the same argument. Conversely taking all of them
+gives the entire first-layer image. That image is connected to the
+sorted words, for one can successively decrease each digit to zero
+in unit steps. This proves the last two rows of
+Theorem~\ref{thm:summary}.
+
+\subsection{Balanced tests on eighteen wires}
+
+Now $m=9$, $t=4$ and $h=4$. The two request sets can both be
+enlarged to size four, adding distinct unused pairs to one set
+at a time. Indeed, $(4-|A|)+(4-|B|)$ fresh pairs are enough,
+and there are $9-|A\cup B|$ available. There are
+$\binom94^2=15\,876$ resulting ordered requests.
+
+\begin{proposition}\label{prop:upper}
+There is a set of $1\,104$ balanced probes determining the first
+four layers, with the first matching given as above.
+\end{proposition}
+\begin{proof}
+The certificate \texttt{levels/balanced.txt} contains one
+nine-digit word per line. The distribution of mixed pairs
+is given below. The implicit sorted input $\word{000012222}$
+in digit notation is additional.
+\[
+\begin{array}{c|rrrrr}
+\text{Mixed pairs}&1&3&5&7&9\\ \hline
+\text{Probes}&629&470&3&1&1
+\end{array}
+\]
+Verify that every word has digit sum nine, and that the list
+has no repetitions. Append the sorted input. For each pair
+of four-sets, intersect the lists of words having the prescribed
+digit at each site in their union. All these intersections are
+nonempty. Finally expand the digits into bits, join two words
+when they differ by one exchange of a zero and a one, and search
+this graph from the sorted word. All $1\,105$ vertices are
+reached. These checks are performed in \texttt{independent.py}.
+A second implementation builds the covered requests from
+the words and repeats the connectivity check.
+Lemma~\ref{lem:requests} and Theorem~\ref{thm:read} give the result.
+\end{proof}
+
+The certificate was found by a covering search. After including
+the words with one mixed pair we covered the requests with two
+or three joint positions by varying a set of probes with three
+or five mixed pairs. The all-mixed probe handles four joint
+positions. A word with seven mixed pairs connects it to the
+other words. Only the displayed finite checks are needed for
+the upper bound.
+
+
+\section{A lower bound from pairs of Fano planes}\label{sec:fano}
+
+The obstruction to using very few probes is local at first.
+Fix two of the nine pair positions to be mixed. If the coverage
+count at these positions is tight, the other seven positions
+acquire a cyclic order with a prescribed midpoint operation.
+We will see that these prescriptions cannot hold simultaneously
+around three of the nine positions.
+
+\begin{theorem}\label{thm:lower}
+Given the nine adjacent first comparisons, every set of balanced
+probes determining the first four layers has at least $961$
+members.
+\end{theorem}
+
+\subsection{Counting requests}
+
+We can assume the digit words are distinct. For $r=|A\cap B|$,
+two four-sets $A,B$ prescribe $r$ mixed positions and $4-r$
+positions of each of the two extreme digits. In the following
+table, the counts include requests for which the inversion
+condition of Lemma~\ref{lem:requests} has yet to be checked.
+\[
+\begin{array}{c|rrrrr}
+r&0&1&2&3&4\\ \hline
+\text{Requests}&630&5\,040&7\,560&2\,520&126
+\end{array}
+\]
+The count is $\binom94\binom4r\binom5{4-r}$. If $r\ge2$,
+the mixed pairs alone supply the required inversion. For $r=0$
+there is an inversion unless the four zeros all precede the four
+twos. There are nine exceptions, one for each choice of the
+unprescribed position. Each of the other $621$ requests has a
+unique balanced completion with one mixed pair, and they are
+distinct. We charge these $621$ probes first.
+
+Let $U,V,W,X$ count probes with $3,5,7,9$ mixed positions,
+respectively. A balanced word has equal numbers of $0$ and $2$,
+so only odd numbers of mixed positions occur.
+For each two-element set $I$ of positions let $u_I,v_I$ count
+the probes of the first two of these kinds that have digit~$1$
+on $I$. Then
+\begin{equation}\label{eq:incidence}
+ \sum_I u_I=3U,\qquad \sum_I v_I=10V .
+\end{equation}
+
+\begin{lemma}\label{lem:localcount}
+For every $I$ we have $6u_I+v_I\ge168$. The global bounds are
+\begin{equation}\label{eq:budget}
+ 18U+10V\ge6\,048,\qquad 5V+35W+126X\ge126 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix $I$ and specify two further positions $A$ to be twos.
+In this section $A$ and $B$ denote sets of two prescribed
+twos and two prescribed zeros, respectively. We must supply
+all ten pairs $B$ among the five remaining positions. This is
+the case $r=2$. Let $u,v$ count the probes contributing to
+$u_I,v_I$ that have the specified twos at $A$. Each of the
+$u$ probes supplies the three edges of a triangle on the five
+positions, each of the $v$ probes a single edge. Probes with
+seven or more mixed positions have too few twos.
+
+We have $2u+v\ge8$. For $u\le2$ this follows from
+$3u+v\ge10$. Three triangles cover at most eight edges.
+Indeed, two edge-disjoint triangles on five vertices meet in a
+vertex, and no third triangle can be edge-disjoint from both.
+Thus $u=3$ requires $v\ge2$. Larger $u$ give the claim directly.
+
+Sum over the $21$ choices of $A$. A probe counted by $u_I$
+offers three choices of $A$, one counted by $v_I$ offers one.
+This gives the local bound. Summing over $36$ choices of $I$
+and using \eqref{eq:incidence} gives the first global bound.
+The second follows by covering every four-element set of mixed
+positions, the case $r=4$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.76cm,y=.75cm,font=\small]
+\foreach \offset/\third in {0/r,3.1/s,6.2/t}{
+ \begin{scope}[shift={(\offset,0)}]
+ \fill[ice] (0,0)--(2,0)--(1,1.45)--cycle;
+ \draw[edge] (0,0)--(1,1.45)--(2,0);
+ \draw[brick,line width=1.4pt] (0,0)--(2,0);
+ \foreach \u/\v in {0/0,2/0,1/1.45}{\fill[sea] (\u,\v) circle (.78mm);}
+ \node[below] at (0,0) {$b_1$};\node[below] at (2,0) {$b_2$};
+ \node[above] at (1,1.45) {$\third$};
+ \end{scope}}
+\begin{scope}[shift={(9.6,0)}]
+ \fill[ice] (0,0)--(2,0)--(1,1.45)--cycle;
+ \draw[edge] (0,0)--(1,1.45)--(2,0)--cycle;
+ \foreach \u/\v in {0/0,2/0,1/1.45}{\fill[sea] (\u,\v) circle (.78mm);}
+ \node[below] at (0,0) {$r$};\node[below] at (2,0) {$s$};
+ \node[above] at (1,1.45) {$t$};
+\end{scope}
+\end{tikzpicture}
+\caption{Four triangles covering the ten edges on five points.
+The edge $\{b_1,b_2\}$ occurs three times. Every other edge occurs
+once. We will apply this picture once for twos and once for zeros.}
+\label{fig:triangles}
+\end{figure}
+
+\subsection{What the equality case forces}
+
+Call $I$ \emph{tight} if $u_I=28$ and $v_I\le2$. Fix such an $I$
+and write $S$ for the seven positions outside it.
+A probe counted by $u_I$ has the form
+\[
+              (T,Z,c),\qquad S=T\sqcup Z\sqcup\{c\},
+\]
+where $T,Z$ are the triples of twos and zeros and $c$ is the
+third mixed position. Thus $T$ and $Z$ play different roles.
+For disjoint pairs $A,B\subset S$, let $D_{AB}$ count these
+$28$ probes with $A\subset T,\ B\subset Z$.
+
+\begin{lemma}\label{lem:odd}
+For a tight $I$, each row of $D$ has one entry $3$ and nine
+entries $1$. The same holds for each column. In particular the
+$28$ probes of type $U$ cover all the requests with mixed set
+$I$ even if one or two probes of type $V$ were available.
+\end{lemma}
+\begin{proof}
+For a given row $A$, let $u_A$ be the number of triples $T$
+containing $A$, counted with multiplicity. These numbers sum
+to $3\cdot28=84$ over $21$ rows. A row with $u_A<4$ needs
+at least two of the $v_I$ single edges by the proof of
+Lemma~\ref{lem:localcount}. It must have $u_A=3$, since two
+triangles and two edges cannot cover ten edges. Each single
+edge belongs to just one row. Consequently either every
+$u_A=4$, or one row has $3$, one has $5$, and all others
+have $4$.
+
+A row with four triangles covering every edge has only odd
+entries. The two edge occurrences beyond one copy of $K_5$
+form a multigraph with even degrees, since every triangle and
+$K_5$ have even degrees. With only two edges, this requires a
+double edge. If all $u_A=4$, at most two rows can miss any
+edge before the single edges are used. In the other case the
+row with three triangles uses up both single edges, so only the
+rows with three and five triangles can fail the oddness test.
+In either case at most two rows can contain even entries.
+
+Now hold $B$ fixed. On the five points outside $B$, the
+pairs $A$ for which $D_{AB}$ is even form a simple graph of
+even degrees. Modulo two this is the sum of $K_5$ and the
+triangles on $T$ for all tests containing $B$ in $Z$. This
+graph has at most two edges by the row bound, so it has none.
+Every entry of $D$ is therefore odd, in particular positive.
+Each row now needs at least four triangles and has exactly
+four by the sum. Interchanging the roles of $T$ and $Z$ gives
+the same conclusion for columns. The double-edge argument
+gives the stated entries.
+\end{proof}
+
+Call $B$ the \emph{partner} of $A$ when $D_{AB}=3$. This is
+a bijection from the pairs in the row index to those in the
+column index.
+The four zero triples for row $A$ have the form
+\begin{equation}\label{eq:fourtri}
+ B\cup\{r\},\quad B\cup\{s\},\quad B\cup\{t\},\quad \{r,s,t\},
+ \qquad \{r,s,t\}=S\setminus(A\cup B).
+\end{equation}
+Indeed the first three triangles containing $B$ must have
+distinct third vertices since no other edge is repeated.
+Figure~\ref{fig:triangles} shows the pattern.
+
+\begin{lemma}\label{lem:planes}
+The seven triples omitted as $T$ form a Fano plane $\F$ on $S$.
+The seven omitted as $Z$ form a Fano plane $\G$. These two sets
+of lines are disjoint.
+\end{lemma}
+\begin{proof}
+Read \eqref{eq:fourtri} in the partner column $B$.
+In the three joint tests with $A\subset T$ and $B\subset Z$,
+the triples $T$ are $A$ with $r,s,t$ in turn.
+In the fourth test of row $A$, the zero triple is $\{r,s,t\}$,
+so $T$ consists of $A$ and one of the two points of $B$.
+Thus the four triples containing $A$ are distinct. This holds
+for every $A$, so no triple $T$ is repeated. Of the five
+possible triples through $A$ just one is missing.
+Hence the missing triples form a Steiner triple system on
+seven points, that is, a Fano plane. The same holds for $Z$.
+
+We recall a convenient description. Choose three noncollinear
+points and label them by a basis of the three-dimensional
+vector space over the field of two elements. Label the third
+point on each of the three joining lines by the sum of the
+other two labels. These give six different nonzero vectors.
+The seventh point must be joined to each basis point along
+with the sum of the other two basis points, since these are the
+only partners left at that basis point. Give it the sum of all
+three basis labels. The three pairwise sums form the remaining
+line. Thus the sum of the labels on every line is zero.
+In particular, the three third points obtained from the three
+pairs of a noncollinear triple are distinct and form a line.
+
+Write $f(A)$ for the third point on the $\F$-line through $A$.
+It is the point of $B$ omitted by $T$ in the fourth test
+of row $A$. Within a test $(T,Z,c)$ and for $A\subset T$,
+the partner of $A$ fails to lie in $Z$ exactly when $f(A)=c$.
+The three values of $f$ for a fixed $T$ are distinct. Thus
+each test contains either two or three pairs $A$ whose partners
+are in $Z$. The sum of these numbers is $21\cdot3=63$.
+Exactly seven tests therefore have three.
+
+On each of these seven tests the three values $f(A)$ are the
+three points of $Z$, making $Z$ an $\F$-line. The same three
+partner incidences counted from the other side show that
+$T$ is a $\G$-line. All seven such $T$ are distinct and
+none is an $\F$-line. This proves disjointness.
+\end{proof}
+
+\subsection{The midpoint rule}
+
+For a three-element set $J$ of mixed positions define $L(J)$
+to be the set of pairs of positions outside $J$ that never
+appear together as twos in a type $U$ probe with mixed set
+exactly $J$. The definition uses all probes with this mixed set.
+In particular it makes no choice of a particular pair inside
+$J$.
+
+\begin{lemma}\label{lem:midpoint}
+For a tight $I$ there is a labelling of $S$ by $\Z/7\Z$ such
+that for every $c\in S$
+\[
+ L(I\cup\{c\})=\bigl\{\{x,y\}:x\ne y,\quad x+y=2c\bigr\}.
+\]
+In these coordinates the missing pairs form a perfect matching
+on the six points other than $c$.
+\end{lemma}
+\begin{proof}
+We first give coordinates for the two disjoint planes.
+For more on the geometry of such pairs see Costa and Pavone
+\cite{costa}. Write triples without braces and let translation
+mean adding the same residue to all entries. The lines of
+$\F$ and $\G$ can be taken to be the translates of $013$ and
+$023$, respectively.
+
+Here are details of the simultaneous labelling. The translates
+of $013$ form a Fano plane, since its six ordered nonzero
+differences are the six nonzero residues. A chosen $\G$-line
+is noncollinear in $\F$. By the vector description in
+Lemma~\ref{lem:planes}, map its three points to $023$ in
+the model for $\F$. The only $\F$-line disjoint from $023$
+is $156$, leaving point $4$. The three $\G$-lines through
+$4$ pair $023$ with $156$. No such pair can be one of the
+$\F$-pairs through $4$. Relative to the latter pairing this
+is a derangement of three points. The two possibilities are
+conjugate under permutations of the basis $023$ of $\F$.
+Choose the one giving $134,245,460$. This determines the
+remaining lines of $\G$. For each point of $023$ the two
+remaining partners in $156$ must lie with it on a line.
+The resulting seven lines are the translates of $023$.
+
+The seven tests with three partner incidences are now fixed.
+For each $\G$-line $T$ take the unique disjoint $\F$-line $Z$
+and the leftover $c$. In particular $(023,156,4)$ occurs.
+For each $A\subset 023$ its partner $B$ is contained in $156$,
+contains $f(A)$, and has $\G$-third point in $A$. These
+conditions give the following table. The last column is the
+fourth test of row $A$ in \eqref{eq:fourtri}.
+\[
+\begin{array}{cccc}
+ \toprule
+ A& f(A)& B & (T,Z,c)\\ \midrule
+ 23&5&56&(236,014,5)\\
+ 03&1&15&(035,246,1)\\
+ 02&6&16&(012,345,6)\\ \bottomrule
+\end{array}
+\]
+The same argument applies to each translate of $(023,156,4)$.
+The four displayed tests, counting $(023,156,4)$ itself,
+and their translates account for all $28$ tests. To check
+distinctness, at $c=4$ the four triples $T$ are
+$023,125,136,056$, and translating this list gives four
+distinct triples at each value of $c$.
+The pairs of points outside $4$ missing from these four triples
+are $01,26,35$. Each has sum $1=2\cdot 4$ modulo seven. Translation
+proves the formula for every $c$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{scope}[x=.66cm,y=.61cm]
+\foreach \r/\v in {0/023,1/125,2/136,3/056}
+ \node[anchor=east] at (-.34,-\r) {$\v$};
+\foreach \i/\j in {0/0,1/1,2/2,3/3,4/5,5/6}{
+ \node at (\i,.9) {$\j$};
+ \foreach \r in {0,1,2,3}
+    \draw[steel!40] (\i-.37,-\r-.35) rectangle (\i+.37,-\r+.35);}
+\foreach \r/\i in {0/0,0/2,0/3,1/1,1/2,1/4,2/1,2/3,2/5,3/0,3/4,3/5}
+   \fill[sea] (\i,-\r) circle (1.15mm);
+\node at (2.5,-4.25) {Positions of twos};
+\end{scope}
+\begin{scope}[shift={(6.25cm,-.65cm)},x=1cm,y=1cm]
+\foreach \i in {0,...,6}\coordinate (z\i) at ({90-360*\i/7}:1.25);
+\draw[steel!55] (z0)--(z1)--(z2)--(z3)--(z4)--(z5)--(z6)--cycle;
+\foreach \i/\j in {0/1,2/6,3/5}
+  \draw[brick,line width=1.1pt] (z\i)--(z\j);
+\foreach \i in {0,...,6}{
+  \fill[sea] (z\i) circle (.72mm);
+  \node at ({90-360*\i/7}:1.56) {$\i$};}
+\draw[brick,line width=.75pt] (z4) circle (1.35mm);
+\node at (0,-1.94) {Pairs missing at $c=4$};
+\end{scope}
+\end{tikzpicture}
+\caption{The four rows with third mixed position $4$.
+Two columns form a missing pair if they have no dot in a
+common row. On the right the three missing pairs are joined.
+Reflection about $4$ interchanges their ends.}
+\label{fig:mid}
+\end{figure}
+
+\begin{lemma}[Incompatible coordinates]\label{lem:stars}
+There cannot be three positions for which every incident pair
+is tight.
+\end{lemma}
+\begin{proof}
+Suppose there are three. Choose two of them, $p$ and $q$.
+Label the other seven by $\Z/7\Z$ using
+Lemma~\ref{lem:midpoint} for the pair $\{p,q\}$. For each such
+point $x$ let $a_x$ be the coordinate map for $\{p,x\}$,
+translated so that $a_x(q)=0$. Thus $a_x$ maps the set
+$\{q\}\cup((\Z/7\Z)\setminus\{x\})$ bijectively onto $\Z/7\Z$.
+Translation preserves the midpoint rule.
+
+The same $L(\{p,q,x\})$ is obtained from either coordinate
+map. For each nonzero $d\in\Z/7\Z$ this gives
+\[
+             a_x(x-d)=-a_x(x+d).
+\]
+Define
+\[
+             h_x(d)=a_x^{-1}\bigl(2a_x(x+d)\bigr)-x .
+\]
+The preimage here is different from $q$, so the subtraction is
+in the original coordinates. The displayed symmetry implies
+$h_x(-d)=-h_x(d)$.
+
+In $L(\{p,x,x+d\})$, the partner of $q$ is $x+h_x(d)$ by
+the coordinates at $\{p,x\}$. Using instead the coordinates at
+$\{p,x+d\}$ it is $x+d-h_{x+d}(d)$. Consequently
+\[
+               h_x(d)+h_{x+d}(d)=d.
+\]
+Following the step $d$ around the seven points alternates
+between a value and its difference from $d$. The cycle has odd
+length, so both values equal $d/2$. It follows that in
+$L(\{p,x,y\})$ the partner of $q$ is $z=(x+y)/2$ whenever
+$x\ne y$. Interchanging $p$ and $q$, in $L(\{q,x,y\})$ the
+partner of $p$ is the same $z$.
+
+Choose $x$ to be the third of the three positions from the
+hypothesis and $y$ any other of the seven points. Then
+$\{x,y\}$ is tight. In its own coordinates, write $P,Q,Z$
+for the labels of $p,q,z$. The two conclusions about partners
+give
+\[
+            Q+Z=2P,\qquad P+Z=2Q.
+\]
+Hence $3(P-Q)=0$ modulo seven. This contradicts the distinctness
+of the labels.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lower}]
+Suppose at most $960$ probes suffice. After charging the
+$621$ probes with one mixed pair, we have
+$U+V+W+X\le339$. By \eqref{eq:budget},
+\[
+                  8V+18(W+X)\le54.
+\]
+If $X=0$, then $5V+35W\le(35/18)\cdot54=105$, contradicting
+the other bound in \eqref{eq:budget}. Thus $X=1$ and $V\le4$.
+For every $I$ we have $6u_I+v_I\ge168$ and $v_I\le4$, so
+$u_I\ge28$. Summing gives $U\ge336$ and hence $V\le2$.
+
+Give each pair $I$ the nonnegative integer weight $u_I-28$.
+The sum of these weights is $3U-36\cdot28\le6$, since
+$U\le338$. At each position the sum of the incident weights
+is even. Each type $U$ probe mixed at that position contributes
+two incidences, and we subtract $8\cdot28$. The sum of all
+incident weights, counting both ends, is at most twelve.
+At most six positions can therefore have positive incident
+weight. At least three have all incident pairs tight,
+contrary to Lemma~\ref{lem:stars}.
+\end{proof}
+
+Together with Proposition~\ref{prop:upper} this proves the
+first row of Theorem~\ref{thm:summary}.
+
+
+\section{Sorting the unobserved levels}\label{sec:bands}
+
+Let $K$ be a set of observed levels, always including $0,n$.
+We assume a history of depth $d$ on these levels is given.
+It can first be checked for consistency. Start with the specified
+inputs, use Theorem~\ref{thm:read} at each transition, and
+verify that the recovered matching produces the recorded
+outgoing columns on every observed input. If any transition
+fails or the final recorded states are unsorted, there is no
+sorting realization.
+
+Write $R_t$ for the matching of recovered gates in layer $t$.
+At each time $t$, an \emph{optional} pair consists of two sites
+unused by $R_t$ whose bits are in order on every incoming
+observed word. Theorem~\ref{thm:read} describes all realizations
+of the history. Here we seek one that sorts the remaining inputs
+as well. A \emph{slot} is a wire together with a layer number.
+
+\subsection{Which levels can need a comparison?}
+
+Fix a layer and work at its incoming cut. For each wire $i$
+write
+\[
+\begin{split}
+ H_i&=\max\{k\in K:\text{some input in }\Lev_k
+                      \text{ gives a one on }i\},\\
+ L_i&=\min\{k\in K:\text{some input in }\Lev_k
+                      \text{ gives a zero on }i\}.
+\end{split}
+\]
+The extrema exist because $0,n$ are included. They are taken over
+the observed levels alone. A \emph{gap} $(a,b)$ will mean the
+integer zero counts strictly between consecutive members $a,b$
+of $K$, with $b\ge a+2$.
+
+\begin{lemma}\label{lem:split}
+An optional comparison $i<j$ has the following classification.
+\begin{enumerate}
+\item If $H_i\ge L_j$, keep its inclusion or omission as a
+shared decision.
+\item If $H_i<L_j$ and $(H_i,L_j)$ is a gap, the comparison can
+exchange only in this gap, in every realization.
+\item If $H_i<L_j$ and $(H_i,L_j)$ is not a gap, the comparison
+is always in order.
+\end{enumerate}
+After the shared decisions, any unused slot can belong to
+comparisons from at most two different gaps.
+\end{lemma}
+\begin{proof}
+In case~2 let $a=H_i$ and $b=L_j$. On level $a$ the bit at
+$j$ is always one. On any level $k<a$ it is also one, since
+we can add zeros to the input to reach level $a$ and apply
+monotonicity. On level $b$ and every level with more zeros
+the bit at $i$ is always zero. This proves the assertion.
+
+If a recorded level $c$ lies strictly between $H_i$ and $L_j$,
+then on that level $i$ is always zero and $j$ always one.
+The same argument covers all inputs. If the two extrema are
+consecutive in $K$ but differ by one, the open interval contains
+no integer and the argument of case~2 applies. This proves
+case~3.
+
+At a given slot $i$, an edge of case~2 using it as the smaller
+index is assigned to the gap immediately after $H_i$. An edge
+using it as the larger index is assigned to the gap immediately
+before $L_i$. There is at most one gap of each kind.
+\end{proof}
+
+Case~1 merits special care. If $L_j\le k\le H_i$ with $k\in K$,
+both sites can vary on level $k$. There is an input with a
+one at $i$ and hence at $j$, and another with a zero at $j$
+and hence at $i$. The comparison is in order on those inputs.
+It can still exchange on unobserved levels on both sides of
+$k$.
+
+\begin{example}\label{ex:two}
+On eighteen wires start with the nine adjacent pairs. Take the
+following four further layers.
+\[
+\begin{array}{c|l}
+2&(1,17),(2,18),(4,6),(11,13)\\
+3&(1,9),(6,8),(10,18),(11,15)\\
+4&(8,10),(9,11)\\
+5&(9,10)
+\end{array}
+\]
+Let $X=\{1,2,17,18\}$, $E=\{9,10\}$,
+$B=\{11,\ldots,16\}$ and $D=\{3,\ldots,8\}$.
+Write $\min X$ for the minimum of the inputs at $X$,
+and similarly for the other extrema. The inputs to the
+last comparison are
+\begin{align*}
+ f&=\min\{\max(\min X,\min E),\min B\},\\
+ g&=\max\{\min(\max X,\max E),\max D\}.
+\end{align*}
+To have $f=1$ and $g=0$, all inputs at $B$ must be one and
+all at $D$ zero. One of $X,E$ must be all ones and the other all
+zeros. These conditions suffice. The comparison therefore
+exchanges on just two inputs, one with eight zeros and one
+with ten. It is invisible on the entire intervening level.
+\end{example}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.425cm,y=.69cm,font=\scriptsize]
+\foreach \i in {1,...,18}{
+ \node[steel] at (\i,0) {\i};
+ \foreach \r in {1,2}{
+  \pgfmathtruncatemacro{\valuebit}{(\i>=11 && \i<=16) ||
+   (\r==1 && (\i<=2 || \i>=17)) || (\r==2 && (\i==9 || \i==10))}
+  \ifnum\valuebit=1
+    \fill[sea] (\i-.465,-\r-.35) rectangle (\i+.465,-\r+.35);
+    \node[white] at (\i,-\r) {1};
+  \else
+    \fill[ice] (\i-.465,-\r-.35) rectangle (\i+.465,-\r+.35);
+    \node[sea] at (\i,-\r) {0};
+  \fi}}
+\foreach \i in {2.5,8.5,10.5,16.5}
+ \draw[brick,line width=.65pt] (\i,-.46)--(\i,-2.54);
+\foreach \i/\v in {1.5/X,5.5/D,9.5/E,13.5/B,17.5/X}
+ \node[brick] at (\i,-2.98) {$\v$};
+\node[anchor=east] at (.2,-1) {$k=8$};
+\node[anchor=east] at (.2,-2) {$k=10$};
+\end{tikzpicture}
+\caption{All activating inputs for the last gate of
+Example~\ref{ex:two}. The first and last two wires belong to $X$.
+The dark entries are ones. Changing which of $X$ and $E$ is
+all ones skips level nine.}
+\label{fig:two}
+\end{figure}
+
+\subsection{Combining independent solutions}
+
+Call a choice of all the $R_t$ and a matching of the selected
+shared edges at each layer a \emph{core}. Omit the edges of
+case~3. For a gap $G$, a local choice uses a matching of
+case~2 edges assigned to $G$ in each layer, disjoint from
+the core. Let $C_G$ be the network of the core and that
+choice alone. A local choice is successful if $C_G$ sorts
+every input at every level in $G$.
+
+\begin{theorem}\label{thm:join}
+A consistent history with sorted final observations extends
+to a sorter if and only if some core admits successful local
+choices for all gaps with no slot used by two gaps. In fact,
+on each level in $G$ the network combining the choices has
+the same history as $C_G$.
+\end{theorem}
+\begin{proof}
+Every compatible combination realizes the prescribed observations,
+by Theorem~\ref{thm:read}. In particular its states on all levels
+of $K$ are the ones used to calculate $H_i,L_i$. For a test
+in $G$, every local gate assigned to any other gap is in order
+by Lemma~\ref{lem:split}. Removing these gates therefore leaves
+the entire execution on that test unchanged. This proves the
+statement on histories, hence sufficiency.
+
+Conversely, start with a sorting realization. Read its core from
+the recovered and shared gates. Discard the gates of case~3,
+which act identically in every realization. The remaining local
+choices are compatible because they came from matchings.
+The statement on histories proves that each is successful.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.72cm,y=.79cm,font=\small]
+\foreach \x/\s in {0/0,4/4,8/8,12/12}{
+ \draw[steel,dashed] (\x,-2.85)--(\x,.28);
+ \node at (\x,.63) {$\s$};}
+\foreach \x in {1,2,3,5,6,7,9,10,11}
+ \node[steel,font=\scriptsize] at (\x,.63) {\x};
+\foreach \x in {1,2,3,5,6,7,9,10,11}
+ \fill[steel!65] (\x,0) circle (.55mm);
+\foreach \x in {0,4,8,12}\fill[sea] (\x,0) circle (1mm);
+\draw[steel] (0,0)--(12,0);
+\fill[ice] (.32,-1.64) rectangle (3.68,-.72);
+\fill[sand] (8.32,-1.64) rectangle (11.68,-.72);
+\node[sea] at (2,-1.18) {$(0,4)$};
+\node[brick] at (10,-1.18) {$(8,12)$};
+\node[tab,fill=white,draw=steel] (slot) at (6,-2.6) {One wire at one layer};
+\draw[sea,->] (slot.west) to[bend left=15] (2,-1.7);
+\draw[brick,->] (slot.east) to[bend right=15] (10,-1.7);
+\end{tikzpicture}
+\caption{A slot with $L_i=4$, $H_i=8$ when the recorded zero
+counts are $0,4,8,12$. As an upper exit it could help in
+$(0,4)$, as a lower exit in $(8,12)$. The two local calculations
+cannot both use it.}
+\label{fig:slot}
+\end{figure}
+
+\begin{corollary}\label{cor:cost}
+For a fixed core, if in each gap we assign a nonnegative cost
+to each unsorted input, the total cost on unobserved levels
+is the sum of the local costs for compatible choices.
+One can minimize the sum by trying both possible owners of
+each contested slot, allowing the owner to leave it unused.
+\end{corollary}
+\begin{proof}
+The gaps partition the unobserved levels. Apply the last
+assertion of Theorem~\ref{thm:join} on each level.
+The two possible owners suffice by Lemma~\ref{lem:split}.
+\end{proof}
+
+It is also possible to start with independent solutions and
+branch only on actual collisions. Suppose two gaps use the
+same slot. In one branch forbid that slot to the first gap
+and in the other forbid it to the second. Every compatible
+solution belongs to at least one of the two branches. Each
+branch adds a new prohibition. Thus this search terminates
+and is complete. Keeping just one locally best matching for
+each gap without resolving collisions would not give this
+conclusion.
+
+\subsection{Dormant comparisons}
+
+Activity in the reference network is not a safe test for
+discarding an optional pair. Consider four wires and the record
+on level three of
+\[
+       (3,4)\quad/\quad (1,4),(2,3)\quad/\quad (3,4)
+           \quad/\quad \varnothing .
+\]
+A slash separates layers. All displayed comparisons are active
+on this level. In layer three one can also use $(1,2)$.
+With the displayed layers alone, the pair $(2,3)$ at the
+last cut is in order on every input. Yet there is a sorting
+completion that uses $(1,2)$ in layer three and then $(2,3)$
+in layer four. On $\word{1001}$ the extra layer-three gate
+turns $\word{1001}$ into $\word{0101}$, activating $(2,3)$.
+
+There is a similar issue for shared decisions. On five wires
+take $K=\{0,2,5\}$ and the network
+\[
+  (4,5)\quad/\quad(1,2),(3,5)\quad/\quad
+                \varnothing\quad/\quad(1,2).
+\]
+The final comparison is shared and is inactive on the full
+cube in this particular network. Inserting $(2,5)$ in layer
+three preserves all observed states. The last pair now takes
+$\word{10001}$ to $\word{01001}$ on input $\word{11000}$.
+Once a shared comparison is chosen, it must be applied in
+every local computation. The same examples also apply after
+appending a common sorting suffix.
+
+\subsection{The endpoint projections}
+
+For the original sorting problem one may label a first pair
+$(1,18)$, carrying the labels through the circuit as in
+Section~1. We recall how this relates the level computations
+to two seventeen-wire problems \cite{filters}. Fix a minimum
+on wire~1 in one experiment and a maximum on wire~18 in a
+separate experiment. In each case omit the constant wire
+and its comparisons, keeping all layer positions. The two
+networks agree on the sixteen interior wires. The remaining
+endpoint is idle in the first layer. Later endpoint contacts
+at the same time must use distinct interior wires. A repeated
+comparison of the two endpoints is inactive after their
+first meeting.
+
+Conversely, suppose two seventeen-wire sorters satisfy these
+conditions. Take the union of their matchings on the original
+indices and restore the first pair. Just after that layer the
+end bits are ordered, so the word begins in zero or ends in one.
+In the former case the remaining computation is the one with
+wire~1 deleted. In the latter case use the other projection.
+The common first matching on the interior can be repeated
+without changing its output. This proves sorting.
+
+On level $k$ these two families use respectively $k-1$ and
+$k$ zeros on the surviving wires. Their histories must come
+from the same comparisons on the common interior. In particular
+one cannot independently use a slot in the two projections
+for contacts with different endpoints. At depth ten each
+projected sorter would be depth-optimal. No assumption that the
+published seventeen-wire sorters exhaust the possibilities is
+used here.
+
+
+\section{Computations and independent checks}\label{sec:checks}
+
+We describe the algorithms with enough detail to separate the
+finite claims from the general theorems. Only the list of
+$1\,104$ probes in Proposition~\ref{prop:upper} is needed for
+the bounds in Theorem~\ref{thm:summary}. The other calculations
+test the constructions and give exact counts for a few small
+widths. None requires a SAT solver.
+
+\subsection{Generating histories}
+Fix a first matching and one internal level $k$. Represent a
+state by a column for each wire, with one bit per input at that
+level. A comparison replaces its two columns by their intersection
+and union. A possible active comparison $i<j$ must have a one
+in column $i$ at some entry where column $j$ has a zero.
+Conversely each such comparison is active if used.
+
+Starting after the given first matching, take all submatchings
+of the possible active comparisons. Continue recursively, keeping
+the states at all earlier cuts. A layer with no active comparisons
+is allowed. By Theorem~\ref{thm:read}, two distinct choices of
+matching active on that level at the same step give distinct next states. Every
+possible history occurs, since removing all comparisons inactive
+on the observed inputs preserves the history.
+The implementation can reuse the list of next states from an
+identical current state. Such reuse does not merge histories.
+
+At the last step retain only transitions to the sorted state.
+There is a shortcut here. For a pair $i<j$ active at the last
+step we must have $i\le k<j$, and the inputs on which the
+incoming bit at $i$ is one must be exactly those on which the
+incoming bit at $j$ is zero. Indeed on this level the two
+incoming bits must sum to one on every test. Enumerate the
+matchings of these candidate pairs and check the outgoing
+state. This rule is for a single level and requires no assumption
+that the last comparisons join adjacent wires.
+
+\subsection{Completing a history}
+The program \texttt{decomposition.py} implements
+Theorem~\ref{thm:join}. It tries all submatchings of the shared
+edges in each layer until a successful core is found or all
+choices have failed. Given the core and the current slot
+prohibitions, each gap can be processed in increasing time.
+At each step enumerate the matchings of available local pairs
+which exchange on some current gap test. A local edge that never
+exchanges on these tests at this step can be omitted. Its
+omission preserves those states and cannot affect another gap.
+The activity test here uses the states resulting from the
+actual earlier choices. In contrast, the shared edges selected
+for the core are always applied.
+
+For a pruning test mark the positions reachable in the future
+from each current wire, allowing either exit of any possible
+comparison. The program keeps just the smallest and largest
+marked positions. Starting with the singleton sets at the final
+cut, work backwards through the layers. At a site include its
+own set from the next cut and those of every possible partner
+there. This overestimates the positions of any key, since along
+an actual execution the key either stays put or traverses
+a single edge per step. Such reachability tests are also used
+in sorting network search \cite{parnine,back}.
+On a test with $k$ zeros, a current one must be able to reach
+a position with index greater than $k$, and a zero must be
+able to reach a position at most $k$. Failure of either condition
+excludes the current branch. At the final cut the same test
+checks the required bits directly.
+
+If each gap succeeds, check the slots used by the local
+matchings. Resolve any collision by the two branches following
+Corollary~\ref{cor:cost}. The procedure is finite, with no
+stopping rule based on effort or size. Its cost can be large.
+
+\begin{proposition}\label{prop:small}
+For each width and depth in Table~\ref{tab:small}, with the
+given first layer of adjacent pairs and a possible last idle
+site, the last two columns are the numbers of histories sorting
+level $\lfloor n/2\rfloor$ and of those admitting a full
+sorting realization.
+\end{proposition}
+
+\begin{table}[t]
+\caption{A check by two enumerations. The middle column counts
+all schedules before any test is applied, with the first
+matching fixed. Histories distinguish executions at different
+cuts.}\label{tab:small}
+\centering
+\begin{tabular}{rrrrr}
+\toprule
+Wires&Depth&Schedules&Histories&Extendible\\
+\midrule
+3&2&4&1&0\\
+3&3&16&3&2\\
+4&2&10&1&0\\
+4&3&100&5&2\\
+5&4&17\,576&79&0\\
+5&5&456\,976&747&101\\
+6&4&438\,976&175&0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+The first enumeration, in \texttt{census.py}, uses the active
+histories just described and runs the completion procedure at
+each sorted history. For an independent enumeration use the
+following recursion. To list matchings on $r$ vertices either
+leave the last vertex idle and use a matching on the first
+$r-1$, or pair it with each of its $r-1$ possible partners and
+use a matching of the remaining $r-2$ sites. The cases are
+disjoint and cover all matchings. Thus their numbers satisfy
+\[
+            M_0=M_1=1,\qquad
+            M_r=M_{r-1}+(r-1)M_{r-2}.
+\]
+After the given first matching try the full product of
+$M_n^{d-1}$ row choices. Simulate every input. If the observed
+level finishes sorted, insert the history into one set. If every
+input finishes sorted, insert the same history into a second set.
+Their cardinalities are the required two numbers. For this use
+the last state need not be stored, since it is prescribed.
+The program \texttt{independent.py} uses ordinary tuples of bits
+and performs this enumeration without trajectory pruning.
+The two counts agree in every row.
+\end{proof}
+
+For example, on six wires every one of the $175$ histories
+in the last row fails to extend. Normalization of the first
+layer recovers the known lower bound $D(6)\ge5$ \cite{bcz}.
+The positive rows check that accepting a history and accepting
+an extension are different tests.
+
+\subsection{Reconstructing real networks}
+
+\begin{proposition}\label{prop:larger}
+The eleven-layer network in Figure~\ref{fig:large} with $78$
+comparisons has the same balanced history as the displayed
+network with $84$ comparisons. Both sort every input on eighteen wires.
+Exactly $60$ comparisons are forced by that history.
+\end{proposition}
+\begin{proof}
+Use the reference in \texttt{networks/18.txt} from
+Dobbelaere's table \cite{table}. On the $\binom{18}9=48\,620$
+balanced inputs the counts of active comparisons by layer are
+\[
+                  9,\ 8,\ 6,\ 8,\ 6,\ 6,\ 4,\ 6,\ 4,\ 2,\ 1 .
+\]
+They sum to $60$. By Theorem~\ref{thm:read} all are forced.
+These gates alone produce the full history, so no other gates
+are forced by the history alone. Running the completion
+calculation with just these observations and the two constant
+levels produces \texttt{levels/rebuilt18.txt}. Check that at
+every cut the labelled states agree on all the balanced inputs.
+Finally verify each of the two full networks on all
+$262\,144$ binary inputs, checking the matchings and the
+order on the original wires. The zero-one principle applies.
+\end{proof}
+\begin{figure}[!tp]
+\centering
+\begin{tikzpicture}[x=.271cm,y=.245cm,font=\scriptsize]
+\begin{scope}[shift={(0,0)}]
+\fill[ice!60] (0.00,-.32) rectangle (5.60,-18.68);
+\node at (2.80,1.15) {1};
+\node at (8.40,1.15) {2};
+\fill[ice!60] (11.20,-.32) rectangle (15.80,-18.68);
+\node at (13.50,1.15) {3};
+\node at (18.10,1.15) {4};
+\fill[ice!60] (20.40,-.32) rectangle (25.00,-18.68);
+\node at (22.70,1.15) {5};
+\node at (26.80,1.15) {6};
+\fill[ice!60] (28.60,-.32) rectangle (31.20,-18.68);
+\node at (29.90,1.15) {7};
+\node at (32.50,1.15) {8};
+\fill[ice!60] (33.80,-.32) rectangle (36.40,-18.68);
+\node at (35.10,1.15) {9};
+\node at (37.70,1.15) {10};
+\fill[ice!60] (39.00,-.32) rectangle (40.60,-18.68);
+\node at (39.80,1.15) {11};
+\node[anchor=west,font=\small\bfseries,text=sea] at (-1.15,3.8) {Reference network};
+\draw[wire] (0.00,-1)--(40.60,-1);
+\node[anchor=east,inner sep=1.2pt] at (-0.30,-1) {1};
+\draw[wire] (0.00,-2)--(40.60,-2);
+\draw[wire] (0.00,-3)--(40.60,-3);
+\node[anchor=east,inner sep=1.2pt] at (-0.30,-3) {3};
+\draw[wire] (0.00,-4)--(40.60,-4);
+\draw[wire] (0.00,-5)--(40.60,-5);
+\draw[wire] (0.00,-6)--(40.60,-6);
+\node[anchor=east,inner sep=1.2pt] at (-0.30,-6) {6};
+\draw[wire] (0.00,-7)--(40.60,-7);
+\draw[wire] (0.00,-8)--(40.60,-8);
+\draw[wire] (0.00,-9)--(40.60,-9);
+\node[anchor=east,inner sep=1.2pt] at (-0.30,-9) {9};
+\draw[wire] (0.00,-10)--(40.60,-10);
+\node[anchor=east,inner sep=1.2pt] at (-0.30,-10) {10};
+\draw[wire] (0.00,-11)--(40.60,-11);
+\draw[wire] (0.00,-12)--(40.60,-12);
+\node[anchor=east,inner sep=1.2pt] at (-0.30,-12) {12};
+\draw[wire] (0.00,-13)--(40.60,-13);
+\draw[wire] (0.00,-14)--(40.60,-14);
+\draw[wire] (0.00,-15)--(40.60,-15);
+\node[anchor=east,inner sep=1.2pt] at (-0.30,-15) {15};
+\draw[wire] (0.00,-16)--(40.60,-16);
+\draw[wire] (0.00,-17)--(40.60,-17);
+\draw[wire] (0.00,-18)--(40.60,-18);
+\node[anchor=east,inner sep=1.2pt] at (-0.30,-18) {18};
+\printedgate{1}{seen}{0.80}{1}{7}
+\printedgate{1}{seen}{1.80}{2}{11}
+\printedgate{1}{seen}{2.80}{3}{16}
+\printedgate{1}{seen}{3.80}{4}{6}
+\printedgate{1}{seen}{4.80}{5}{10}
+\printedgate{1}{seen}{0.80}{8}{17}
+\printedgate{1}{seen}{3.80}{9}{14}
+\printedgate{1}{seen}{1.80}{12}{18}
+\printedgate{1}{seen}{4.80}{13}{15}
+\printedgate{2}{seen}{6.40}{1}{13}
+\printedgate{2}{seen}{7.40}{2}{5}
+\printedgate{2}{seen}{8.40}{4}{12}
+\printedgate{2}{seen}{7.40}{6}{18}
+\printedgate{2}{seen}{9.40}{7}{15}
+\printedgate{2}{seen}{10.40}{8}{9}
+\printedgate{2}{seen}{10.40}{10}{11}
+\printedgate{2}{seen}{6.40}{14}{17}
+\printedgate{3}{seen}{12.00}{2}{14}
+\printedgate{3}{seen}{13.00}{3}{8}
+\printedgate{3}{seen}{14.00}{5}{17}
+\printedgate{3}{seen}{15.00}{7}{10}
+\printedgate{3}{seen}{13.00}{9}{12}
+\printedgate{3}{seen}{15.00}{11}{16}
+\printedgate{4}{seen}{16.60}{1}{2}
+\printedgate{4}{seen}{16.60}{3}{4}
+\printedgate{4}{seen}{16.60}{5}{13}
+\printedgate{4}{seen}{17.60}{6}{14}
+\printedgate{4}{seen}{18.60}{8}{10}
+\printedgate{4}{seen}{19.60}{9}{11}
+\printedgate{4}{seen}{16.60}{15}{16}
+\printedgate{4}{seen}{16.60}{17}{18}
+\printedgate{5}{other}{21.70}{1}{3}
+\printedgate{5}{seen}{22.70}{2}{12}
+\printedgate{5}{seen}{21.70}{4}{5}
+\printedgate{5}{seen}{21.70}{6}{8}
+\printedgate{5}{seen}{23.70}{7}{17}
+\printedgate{5}{seen}{21.70}{11}{13}
+\printedgate{5}{seen}{21.70}{14}{15}
+\printedgate{5}{other}{21.70}{16}{18}
+\printedgate{6}{seen}{25.80}{2}{9}
+\printedgate{6}{seen}{26.80}{5}{11}
+\printedgate{6}{seen}{27.80}{6}{7}
+\printedgate{6}{seen}{27.80}{8}{14}
+\printedgate{6}{seen}{25.80}{10}{17}
+\printedgate{6}{seen}{26.80}{12}{13}
+\printedgate{7}{other}{29.40}{2}{4}
+\printedgate{7}{other}{30.40}{3}{6}
+\printedgate{7}{seen}{29.40}{5}{8}
+\printedgate{7}{seen}{30.40}{7}{9}
+\printedgate{7}{seen}{29.40}{10}{12}
+\printedgate{7}{seen}{30.40}{11}{14}
+\printedgate{7}{other}{29.40}{13}{16}
+\printedgate{7}{other}{30.40}{15}{17}
+\printedgate{8}{other}{32.00}{2}{3}
+\printedgate{8}{seen}{32.00}{4}{6}
+\printedgate{8}{seen}{33.00}{5}{7}
+\printedgate{8}{seen}{32.00}{8}{10}
+\printedgate{8}{seen}{33.00}{9}{11}
+\printedgate{8}{seen}{32.00}{12}{14}
+\printedgate{8}{seen}{33.00}{13}{15}
+\printedgate{8}{other}{32.00}{16}{17}
+\printedgate{9}{other}{34.60}{3}{4}
+\printedgate{9}{seen}{34.60}{6}{9}
+\printedgate{9}{seen}{35.60}{7}{8}
+\printedgate{9}{seen}{34.60}{10}{13}
+\printedgate{9}{seen}{35.60}{11}{12}
+\printedgate{9}{other}{34.60}{15}{16}
+\printedgate{10}{other}{37.70}{4}{5}
+\printedgate{10}{other}{37.70}{6}{7}
+\printedgate{10}{seen}{37.70}{8}{9}
+\printedgate{10}{seen}{37.70}{10}{11}
+\printedgate{10}{other}{37.70}{12}{13}
+\printedgate{10}{other}{37.70}{14}{15}
+\printedgate{11}{other}{39.80}{5}{6}
+\printedgate{11}{other}{39.80}{7}{8}
+\printedgate{11}{seen}{39.80}{9}{10}
+\printedgate{11}{other}{39.80}{11}{12}
+\printedgate{11}{other}{39.80}{13}{14}
+\end{scope}
+\begin{scope}[shift={(0,-23)}]
+\fill[ice!60] (20.40,-.32) rectangle (25.00,-18.68);
+\node at (22.70,1.15) {5};
+\node at (26.80,1.15) {6};
+\fill[ice!60] (28.60,-.32) rectangle (31.20,-18.68);
+\node at (29.90,1.15) {7};
+\node at (32.50,1.15) {8};
+\fill[ice!60] (33.80,-.32) rectangle (36.40,-18.68);
+\node at (35.10,1.15) {9};
+\node at (37.70,1.15) {10};
+\fill[ice!60] (39.00,-.32) rectangle (40.60,-18.68);
+\node at (39.80,1.15) {11};
+\node[anchor=west,font=\small\bfseries,text=sea] at (-1.15,1.15) {Reconstruction};
+\node[anchor=west,align=left,font=\small] at (-1.1,-3.6) {Layers 1 through 4\\are unchanged.};
+\draw[sea,line width=.85pt] (-.2,-7.3)--(-.2,-10.1);\foreach \y in {-7.3,-10.1} \fill[sea] (-.2,\y) circle (.58mm);
+\node[anchor=west,align=left] at (1.2,-8.7) {Exchanges on some\\balanced input};
+\draw[brick,densely dashed,line width=.85pt] (-.2,-13.2)--(-.2,-16);\foreach \y in {-13.2,-16} \fill[brick] (-.2,\y) circle (.58mm);
+\node[anchor=west,align=left] at (1.2,-14.6) {Only exchanges on\\other levels};
+\draw[wire] (20.40,-1)--(40.60,-1);
+\node[anchor=east,inner sep=1.2pt] at (20.10,-1) {1};
+\draw[wire] (20.40,-2)--(40.60,-2);
+\draw[wire] (20.40,-3)--(40.60,-3);
+\node[anchor=east,inner sep=1.2pt] at (20.10,-3) {3};
+\draw[wire] (20.40,-4)--(40.60,-4);
+\draw[wire] (20.40,-5)--(40.60,-5);
+\draw[wire] (20.40,-6)--(40.60,-6);
+\node[anchor=east,inner sep=1.2pt] at (20.10,-6) {6};
+\draw[wire] (20.40,-7)--(40.60,-7);
+\draw[wire] (20.40,-8)--(40.60,-8);
+\draw[wire] (20.40,-9)--(40.60,-9);
+\node[anchor=east,inner sep=1.2pt] at (20.10,-9) {9};
+\draw[wire] (20.40,-10)--(40.60,-10);
+\node[anchor=east,inner sep=1.2pt] at (20.10,-10) {10};
+\draw[wire] (20.40,-11)--(40.60,-11);
+\draw[wire] (20.40,-12)--(40.60,-12);
+\node[anchor=east,inner sep=1.2pt] at (20.10,-12) {12};
+\draw[wire] (20.40,-13)--(40.60,-13);
+\draw[wire] (20.40,-14)--(40.60,-14);
+\draw[wire] (20.40,-15)--(40.60,-15);
+\node[anchor=east,inner sep=1.2pt] at (20.10,-15) {15};
+\draw[wire] (20.40,-16)--(40.60,-16);
+\draw[wire] (20.40,-17)--(40.60,-17);
+\draw[wire] (20.40,-18)--(40.60,-18);
+\node[anchor=east,inner sep=1.2pt] at (20.10,-18) {18};
+\printedgate{5}{other}{21.20}{1}{3}
+\printedgate{5}{seen}{22.20}{2}{12}
+\printedgate{5}{seen}{21.20}{4}{5}
+\printedgate{5}{seen}{21.20}{6}{8}
+\printedgate{5}{seen}{23.20}{7}{17}
+\printedgate{5}{other}{21.20}{10}{16}
+\printedgate{5}{seen}{24.20}{11}{13}
+\printedgate{5}{seen}{22.20}{14}{15}
+\printedgate{6}{seen}{25.80}{2}{9}
+\printedgate{6}{other}{26.80}{3}{4}
+\printedgate{6}{seen}{26.80}{5}{11}
+\printedgate{6}{seen}{27.80}{6}{7}
+\printedgate{6}{seen}{27.80}{8}{14}
+\printedgate{6}{seen}{25.80}{10}{17}
+\printedgate{6}{seen}{26.80}{12}{13}
+\printedgate{6}{other}{26.80}{15}{16}
+\printedgate{7}{other}{29.40}{2}{4}
+\printedgate{7}{other}{30.40}{3}{6}
+\printedgate{7}{seen}{29.40}{5}{8}
+\printedgate{7}{seen}{30.40}{7}{9}
+\printedgate{7}{seen}{29.40}{10}{12}
+\printedgate{7}{seen}{30.40}{11}{14}
+\printedgate{7}{other}{29.40}{13}{18}
+\printedgate{7}{other}{30.40}{15}{17}
+\printedgate{8}{other}{32.00}{2}{3}
+\printedgate{8}{seen}{32.00}{4}{6}
+\printedgate{8}{seen}{33.00}{5}{7}
+\printedgate{8}{seen}{32.00}{8}{10}
+\printedgate{8}{seen}{33.00}{9}{11}
+\printedgate{8}{seen}{32.00}{12}{14}
+\printedgate{8}{seen}{33.00}{13}{15}
+\printedgate{8}{other}{32.00}{16}{17}
+\printedgate{9}{other}{34.60}{3}{4}
+\printedgate{9}{seen}{34.60}{6}{9}
+\printedgate{9}{seen}{35.60}{7}{8}
+\printedgate{9}{seen}{34.60}{10}{13}
+\printedgate{9}{seen}{35.60}{11}{12}
+\printedgate{9}{other}{34.60}{14}{15}
+\printedgate{9}{other}{34.60}{16}{18}
+\printedgate{10}{other}{37.20}{4}{5}
+\printedgate{10}{other}{37.20}{6}{7}
+\printedgate{10}{seen}{37.20}{8}{9}
+\printedgate{10}{seen}{37.20}{10}{11}
+\printedgate{10}{other}{37.20}{12}{13}
+\printedgate{10}{other}{37.20}{14}{16}
+\printedgate{10}{other}{38.20}{15}{17}
+\printedgate{11}{other}{39.80}{5}{6}
+\printedgate{11}{other}{39.80}{7}{8}
+\printedgate{11}{seen}{39.80}{9}{10}
+\printedgate{11}{other}{39.80}{11}{12}
+\printedgate{11}{other}{39.80}{13}{14}
+\printedgate{11}{other}{39.80}{15}{16}
+\printedgate{11}{other}{39.80}{17}{18}
+\end{scope}
+\end{tikzpicture}
+\caption{Two eleven-layer sorters with identical balanced
+histories. Above is Dobbelaere's network \cite{table}. Below
+are the last seven layers of the reconstruction, aligned with
+the corresponding layers above. The first four layers are
+identical. Solid comparisons exchange on a balanced input,
+dashed ones only on other inputs. All gates under one layer
+number act simultaneously.}
+\label{fig:large}
+\end{figure}
+
+The same reconstruction was run at each width from three to
+eighteen, with level $\lfloor n/2\rfloor$ observed. At seventeen
+wires the $74$-comparison example \cite{em,table} gives
+$58$ visible gates. The reconstructed sorter uses $75$
+comparisons, again at depth ten. The counts concern the
+particular examples, with no size optimality claim.
+
+\subsection{Following one input}
+Consider the word with a single one, on wire~1. At each gate
+on its path the one follows the larger index. In
+Figure~\ref{fig:large}, remove all the dashed gates from the
+reference network. The resulting $60$ gates still sort the
+entire balanced level. Where does the single one end up?
+
+\[
+\begin{array}{l|rrrrrrrr}
+\toprule
+\text{Cut}&4&5&6&7&8&9&10&11\\
+\midrule
+\text{Reference}&16&18&18&18&18&18&18&18\\
+\text{Solid gates alone}&16&16&16&16&16&16&16&16\\
+\text{Reconstruction}&16&16&16&16&17&17&17&18\\
+\bottomrule
+\end{array}
+\]
+All three computations follow $1,7,15,15,16$ through the
+first four layers, including the starting position. In the
+reference network the dashed edge $(16,18)$ in layer five
+completes this path. The solid gates alone leave a one
+followed by two zeros at the end. In the reconstruction the
+dashed edges $(16,17)$ and $(17,18)$ in layers eight and
+eleven do the job together.
+
+By contrast, for nine zeros even the intermediate states
+agree in all three computations. For a direct check start
+with all balanced words, apply each matching and discard
+duplicate words after each step. The counts after layers
+one through eleven are
+\[
+      3\,139,\ 556,\ 294,\ 126,\ 59,\ 21,\ 10,\ 6,\ 3,\ 2,\ 1 .
+\]
+For the first count, the pair digits may have any distribution
+with sum nine, so it is the coefficient of $x^9$ in
+$(1+x+x^2)^9$. After the fourth layer there are just $126$
+states on which to check the next transition. The counts alone
+would not certify equality of histories. The check in
+Proposition~\ref{prop:larger} also compares which state each
+input reaches.
+
+\subsection{Reproduction}
+
+Download the
+\href{https://github.com/nazeeh111/open-mathematics/blob/7871cd72ab82805a9fa1e42581caf14d83c9c210/problems/42-ten-layers/levels-replay.zip}{offline source and certificate archive}
+at revision \texttt{7871cd72}. From the root of the extracted
+archive, with Python~3.10 or later and assertions enabled, run
+\begin{center}
+\texttt{python3 -B levels/replay.py}
+\end{center}
+The command does not require network access or additional
+packages. It checks the small examples, the probe certificate
+and the seven-point calculations, compares the two enumerations
+in Table~\ref{tab:small}, and reconstructs the reference
+examples. The two largest widths also use a separate scalar
+checker on both networks. For just the two eighteen-wire lists,
+the commands are
+\begin{center}
+\begin{tabular}{l}
+\texttt{python3 -B check.py 18 11 networks/18.txt}\\
+\texttt{python3 -B check.py 18 11 levels/rebuilt18.txt}
+\end{tabular}
+\end{center}
+Internally the column program numbers wires from zero and
+assigns the least significant input bit to the first wire.
+The comparison lists number wires from one. The separate enumeration
+uses the displayed order of bits in tuples. The check of a
+labelled history always keeps a fixed input order within that
+calculation.
+
+The main replay also accepts \texttt{--state} followed by a
+progress file. Resumption checks file digests and the order
+of completed tasks, trusts the earlier local successes and
+repeats the most recent one. The command without that option
+performs the entire calculation afresh. These are reproducible
+finite computations. They have not been formalized in a proof
+assistant.
+
+\subsection{The remaining question}
+At width eighteen one can, in principle, enumerate all
+ten-layer histories sorting level nine and apply
+Theorem~\ref{thm:join} to each. The prescribed first matching
+is sufficient for this search, and all active comparisons in the first four layers
+would be visible. The probe bound in Section~\ref{sec:pairs}
+identifies those layers from a record. It does not establish
+that sorting the probes suffices to sort the cube. The
+eighteen-wire reconstruction above starts from a history at
+depth eleven. A resolution still requires a ten-layer sorter
+or an exclusion covering all ten-layer possibilities.
+
+\clearpage
+\section*{Acknowledgments}
+The comparison lists used for the constructions are due to their
+original authors and to Bert Dobbelaere's collection. The author
+used AI assistance in developing and checking the arguments,
+software, figures and exposition. An independent review supplied
+the seven-point argument and the incompatibility of its local
+coordinates. Another review identified the need to retain
+dormant shared choices, supplied the four- and five-wire
+regression examples, and checked the small searches independently.
+
+\begin{thebibliography}{14}
+\raggedright
+\bibitem{filters}
+N.~Abdul-Hadi, \emph{Two-layer filters and endpoint projections
+in the search for shallow sorting networks}, manuscript, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/f38b6f9518d238fa280ec1c8575ef08add473d28/problems/42-ten-layers/paper.pdf}{Text}.
+
+\bibitem{enc}
+N.~Abdul-Hadi, \emph{First encounters and central restrictions
+in sorting networks}, manuscript, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/f38b6f9518d238fa280ec1c8575ef08add473d28/problems/42-ten-layers/encounters/paper.pdf}{Text}.
+
+\bibitem{tests}
+N.~Abdul-Hadi, \emph{Sharp test sets for the last two layers
+of a sorting network}, manuscript, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/ebd7d6c0445d074be69e9a41e608f2d0b34449f5/problems/42-ten-layers/tests/paper.pdf}{Text}.
+
+\bibitem{bb}
+S.~W. Al-Haj Baddar and K.~E. Batcher,
+\emph{An 11-step sorting network for 18 elements},
+Parallel Process. Lett. \textbf{19} (2009), 97--103.
+\href{https://doi.org/10.1142/S0129626409000092}{doi:10.1142/S0129626409000092}.
+
+\bibitem{bcz}
+D.~Bundala, M.~Codish, L.~Cruz-Filipe, P.~Schneider-Kamp and
+J.~Z\'avodn\'y, \emph{Optimal-depth sorting networks},
+\href{https://doi.org/10.1016/j.jcss.2016.09.004}{J. Comput.
+System Sci. \textbf{84} (2017), 185--204}.
+\href{https://arxiv.org/abs/1412.5302}{arXiv:1412.5302}.
+
+\bibitem{ccems}
+M.~Codish, L.~Cruz-Filipe, T.~Ehlers, M.~M\"uller and
+P.~Schneider-Kamp, \emph{Sorting networks: To the end and back
+again}, \href{https://doi.org/10.1016/j.jcss.2016.04.004}{J.
+Comput. System Sci. \textbf{104} (2019), 184--201}.
+\href{https://arxiv.org/abs/1507.01428}{arXiv:1507.01428}.
+
+\bibitem{costa}
+S.~Costa and M.~Pavone, \emph{Orthogonal and oriented Fano
+planes, triangular embeddings of $K_7$, and geometrical
+representations of the Frobenius group $F_{21}$},
+\href{https://doi.org/10.3934/math.20241676}{AIMS Math.
+\textbf{9} (2024), 35274--35292}.
+\href{https://arxiv.org/abs/2408.03743}{arXiv:2408.03743}.
+
+\bibitem{table}
+B.~Dobbelaere, \emph{Smallest and fastest sorting networks for
+a given number of inputs}.
+\href{https://bertdobbelaere.github.io/sorting_networks.html\#N18L77D12}{\texttt{N18L77D12}}
+and \href{https://bertdobbelaere.github.io/sorting_networks.html\#N18L78D11}{\texttt{N18L78D11}},
+accessed 30 December 2026.
+
+\bibitem{em}
+T.~Ehlers and M.~M\"uller, \emph{New bounds on optimal sorting
+networks}, Evolving Computability, Lecture Notes in Comput.
+Sci. \textbf{9136}, Springer, 2015,
+\href{https://doi.org/10.1007/978-3-319-20028-6_17}{167--176}.
+\href{https://arxiv.org/abs/1501.06946}{arXiv:1501.06946}.
+
+\bibitem{back}
+M.~Marinov and D.~Gregg, \emph{Sorting networks: The final
+countdown}, 2015.
+\href{https://arxiv.org/abs/1502.05983}{arXiv:1502.05983}.
+
+\bibitem{knuth}
+D.~E. Knuth, \emph{The Art of Computer Programming, Vol.~3,
+Sorting and Searching}, second edition, Addison-Wesley, 1998,
+Section~5.3.4.
+
+\bibitem{leaps}
+D.~Munro, \emph{Fastest sorting network $D(18)$}, Leaps in Bounds.
+\href{https://leapsinbounds.org/constants/sorting-network-depth-18/}{Record},
+accessed 30 December 2026.
+
+\bibitem{par}
+I.~Parberry, \emph{Single-exception sorting networks and the
+computational complexity of optimal sorting network verification},
+Math. Systems Theory \textbf{23} (1990), 81--93.
+\href{https://ianparberry.com/research/sortingnetworks/}{Author's bibliography}.
+
+\bibitem{parnine}
+I.~Parberry, \emph{A computer-assisted optimal depth lower
+bound for nine-input sorting networks},
+Math. Systems Theory \textbf{24} (1991), 101--116.
+\href{https://doi.org/10.1007/BF02090393}{doi:10.1007/BF02090393}.
+\end{thebibliography}
+\end{document}
