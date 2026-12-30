@@ -762,5 +762,25 @@ if __name__ == "__main__":
            "S.card < r :=", TYPE_ERROR)
     reject("GroupsAcceptance.lean", "    u a = u i :=",
            "    u a ≠ u i :=", TYPE_ERROR)
+    reject("SweepAcceptance.lean", "B.card ≤ 2 * (B ∩ C).card",
+           "B.card < 2 * (B ∩ C).card", TYPE_ERROR)
+    reject("SweepAcceptance.lean", "X.card = t).card ≤ 4",
+           "X.card = t).card ≤ 3", TYPE_ERROR)
+    reject("SweepAcceptance.lean", "f (H ∪ (X \\ A))",
+           "f (X \\ A)", TYPE_ERROR)
+    reject("SweepAcceptance.lean", "moves f P b)).card ≤ L ∨ W <",
+           "moves f P b)).card < L ∨ W <", TYPE_ERROR)
+    reject("SweepAcceptance.lean", "D ⊆ C ∧ 0 < D.card",
+           "D ⊆ C ∧ 1 < D.card", TYPE_ERROR)
+    reject("SweepAcceptance.lean", "(B.card+1)/2",
+           "B.card/2", TYPE_ERROR)
+    reject("SweepAcceptance.lean", "Nonempty (Routes f W b) :=",
+           "Nonempty (Routes f W 0) :=", TYPE_ERROR)
+    reject("SweepAcceptance.lean", "k ≤ 2 * (∑ i ∈ C, score",
+           "k ≤ 1 * (∑ i ∈ C, score", TYPE_ERROR)
+    reject("SweepAcceptance.lean", " * (4*k*b) :=",
+           " * (3*k*b) :=", TYPE_ERROR)
+    reject("SweepAcceptance.lean", "∧ endAt X :=",
+           "∧ ¬endAt X :=", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))

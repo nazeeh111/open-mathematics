@@ -19,6 +19,12 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: problems/23-decision-tree-learning
+      - name: Check the two search rules and the learned trees
+        working-directory: problems/23-decision-tree-learning/prime-moves/code
+        run: |
+          set -euo pipefail
+          python3 -B check_all.py | cmp - check_all.txt
+          python3 -B check_examples.py | cmp - check_examples.json
       - name: Change the input groups and check the quadratic obstruction
         working-directory: problems/23-decision-tree-learning/changing-groups/code
         run: |
@@ -245,13 +251,13 @@ jobs:
       - name: Typecheck independent formulations and report axioms
         run: |
           set -euo pipefail
-          for file in Acceptance DirectAcceptance AdaptiveAcceptance LengthAcceptance GateAcceptance LearnAcceptance ExactAcceptance WindowAcceptance NormalAcceptance JointAcceptance PrimeAcceptance RankAcceptance PredicateAcceptance WeightAcceptance FlowAcceptance DepthAcceptance OverlapAcceptance PoolAcceptance StabilityAcceptance WeakAcceptance BandAcceptance PeakAcceptance FirstAcceptance ExplainAcceptance AnchorAcceptance FanAcceptance CompareAcceptance CrownAcceptance TollAcceptance EdgeGateAcceptance SliceAcceptance BudgetAcceptance PilotAcceptance RelayAcceptance TwinAcceptance CutAcceptance BucketAcceptance ControlsAcceptance SixAcceptance OrderedAcceptance AddressAcceptance GroupsAcceptance ProfileAcceptance; do
+          for file in Acceptance DirectAcceptance AdaptiveAcceptance LengthAcceptance GateAcceptance LearnAcceptance ExactAcceptance WindowAcceptance NormalAcceptance JointAcceptance PrimeAcceptance RankAcceptance PredicateAcceptance WeightAcceptance FlowAcceptance DepthAcceptance OverlapAcceptance PoolAcceptance StabilityAcceptance WeakAcceptance BandAcceptance PeakAcceptance FirstAcceptance ExplainAcceptance AnchorAcceptance FanAcceptance CompareAcceptance CrownAcceptance TollAcceptance EdgeGateAcceptance SliceAcceptance BudgetAcceptance PilotAcceptance RelayAcceptance TwinAcceptance CutAcceptance BucketAcceptance ControlsAcceptance SixAcceptance OrderedAcceptance AddressAcceptance GroupsAcceptance SweepAcceptance ProfileAcceptance; do
             if ! lake env lean -DwarningAsError=true "$file.lean" 2>&1 | tee "$RUNNER_TEMP/$file.log"; then
               echo "::error title=$file::$(head -c 2100 "$RUNNER_TEMP/$file.log" | tr '\n' ' ')"
               exit 1
             fi
           done
-          for file in DirectAcceptance AdaptiveAcceptance LengthAcceptance GateAcceptance LearnAcceptance ExactAcceptance WindowAcceptance NormalAcceptance JointAcceptance PrimeAcceptance RankAcceptance PredicateAcceptance WeightAcceptance FlowAcceptance DepthAcceptance OverlapAcceptance PoolAcceptance StabilityAcceptance WeakAcceptance BandAcceptance PeakAcceptance FirstAcceptance ExplainAcceptance AnchorAcceptance FanAcceptance CompareAcceptance CrownAcceptance TollAcceptance EdgeGateAcceptance SliceAcceptance BudgetAcceptance PilotAcceptance RelayAcceptance TwinAcceptance CutAcceptance BucketAcceptance ControlsAcceptance SixAcceptance OrderedAcceptance AddressAcceptance GroupsAcceptance ProfileAcceptance; do
+          for file in DirectAcceptance AdaptiveAcceptance LengthAcceptance GateAcceptance LearnAcceptance ExactAcceptance WindowAcceptance NormalAcceptance JointAcceptance PrimeAcceptance RankAcceptance PredicateAcceptance WeightAcceptance FlowAcceptance DepthAcceptance OverlapAcceptance PoolAcceptance StabilityAcceptance WeakAcceptance BandAcceptance PeakAcceptance FirstAcceptance ExplainAcceptance AnchorAcceptance FanAcceptance CompareAcceptance CrownAcceptance TollAcceptance EdgeGateAcceptance SliceAcceptance BudgetAcceptance PilotAcceptance RelayAcceptance TwinAcceptance CutAcceptance BucketAcceptance ControlsAcceptance SixAcceptance OrderedAcceptance AddressAcceptance GroupsAcceptance SweepAcceptance ProfileAcceptance; do
             echo "::notice title=$file::$(grep '\.accepted' "$RUNNER_TEMP/$file.log" | head -1)"
           done
       - name: Replay safe declarations and run the original smoke tests
@@ -349,7 +355,7 @@ jobs:
           test "$(grep -c '^RelayAcceptance' negative.log)" -eq 22
           test "$(grep -c '^TwinAcceptance' negative.log)" -eq 19
           test "$(grep -c '^CutAcceptance' negative.log)" -eq 28
-          test "$(grep -c ' rejected ' negative.log)" -eq 376
+          test "$(grep -c ' rejected ' negative.log)" -eq 386
           echo "::notice title=Budget results::$(grep -c '^Replayed Direct[.]Budget[.]' replay.log) named theorems, $(grep -c '^BudgetAcceptance' negative.log) expected rejections, 7 regenerated tables"
           echo "::notice title=Pilot results::$(grep -c '^Replayed Direct[.]Pilot[.]' replay.log) named theorems, $(grep -c '^PilotAcceptance' negative.log) expected rejections, 8 regenerated tables"
           echo "::notice title=Relay results::$(grep -c '^Replayed Direct[.]Relay[.]' replay.log) named theorems, $(grep -c '^RelayAcceptance' negative.log) expected rejections"
@@ -384,10 +390,16 @@ jobs:
           wanted = re.findall(r"^  \x60(Direct\.Groups\.\S+?)(?:,)?$", source, re.M)
           found = re.findall(r"^Replayed (Direct\.Groups\.\S+)$", Path("replay.log").read_text(), re.M)
           assert len(set(wanted)) == len(wanted) == 46 and sorted(found) == sorted(wanted), (wanted,found)
+          wanted = re.findall(r"^  \x60(Direct\.Sweep\.\S+?)(?:,)?$", source, re.M)
+          found = re.findall(r"^Replayed (Direct\.Sweep\.\S+)$", Path("replay.log").read_text(), re.M)
+          assert len(set(wanted)) == len(wanted) == 72 and sorted(found) == sorted(wanted), (wanted,found)
           PY
           test "$(grep -c '^GroupsAcceptance' negative.log)" -eq 9
           test "$(grep -c 'depends on axioms' GroupsAcceptance.log)" -eq 7
           echo "::notice title=Changing groups::46 named theorems, 9 expected rejections"
+          test "$(grep -c '^SweepAcceptance' negative.log)" -eq 10
+          test "$(grep -c 'depends on axioms' SweepAcceptance.log)" -eq 8
+          echo "::notice title=Moving between primes::72 named theorems, 10 expected rejections"
           test "$(grep -c '^AddressAcceptance' negative.log)" -eq 9
           test "$(grep -c 'depends on axioms' AddressAcceptance.log)" -eq 6
           echo "::notice title=Hidden addresses::68 named theorems, 9 expected rejections"
