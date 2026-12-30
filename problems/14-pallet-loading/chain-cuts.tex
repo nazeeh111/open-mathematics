@@ -1,0 +1,1035 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.18in,includehead]{geometry}
+\usepackage{lmodern,mathtools,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Vacancy peaks in recursive pallet loading},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\N}{\mathbb Z_{\ge0}}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\res}[2]{[\,#1\,]_{#2}}
+\newcommand{\indic}[1]{\boldsymbol{1}_{#1}}
+\definecolor{ink}{HTML}{183747}
+\definecolor{teal}{HTML}{106E75}
+\definecolor{sky}{HTML}{A4CFD9}
+\definecolor{gold}{HTML}{F2D79E}
+\definecolor{ochre}{HTML}{92420F}
+\definecolor{pale}{HTML}{E3EFF1}
+\newcommand{\gridpart}[6]{%
+  \begin{scope}[shift={(#1,#2)}]
+  \ifnum#3>#4\def\fillcol{gold}\else\def\fillcol{sky}\fi
+  \fill[\fillcol] (0,0) rectangle ({#3*#5},{#4*#6});
+  \foreach \x in {0,...,#5}
+    \draw[ink,line width=.26pt] ({\x*#3},0)--({\x*#3},{#4*#6});
+  \foreach \y in {0,...,#6}
+    \draw[ink,line width=.26pt] (0,{\y*#4})--({#3*#5},{\y*#4});
+  \end{scope}}
+\setlength{\emergencystretch}{1.6em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title[Vacancy peaks in pallet loading]{Vacancy peaks in recursive pallet loading}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15, 90C10}
+\keywords{Pallet loading, binary input, packing, recursive layouts, integer cones}
+\begin{document}
+\begin{abstract}
+A pallet may have few ways to fill its width with tile lengths and
+exponentially many ways to fill its height. We give short certificates
+for recursive chains of grids enlarged by full cuts subject to a
+width condition. Suppose the coprime tile lengths are \(a<b\), the
+allowed waste is \(K\), and the width has at most a fixed number
+of filling sums. If the requested count can be reached in this class,
+it has a certificate of \( (1+K/(a\sqrt b))L^{O(1)}\) bits, where
+\(L\) is the binary input length. The height is unrestricted.
+The proof replaces arbitrarily deep parts of the layout by one
+stack of panels with nested widths. A rise followed by a fall in
+the vacant heights above the panels costs at least a square root.
+We show that the leading constant is sharp even at the area
+bound. Checking the certificate and locating a tile both take
+polynomial bit time without expanding the stack.
+\end{abstract}
+\maketitle
+
+\section{Why count changes of direction?}
+
+A \(69\times66\) pallet holds 189 tiles of size \(3\times8\).
+They leave 18 unit cells, too few for another tile. One way to
+describe the packing is to start with two rectangular panels.
+The narrower one carries 96 tiles and the wider one carries 89.
+Set them against the same wall and place the wider one below.
+The strip to their right has room for four more tiles
+(Figure~\ref{fig:intro}). Adding three numbers now gives the count for the whole pallet.
+
+In a much larger packing one could face an exponentially long
+list of such panels. Putting equal widths together is natural,
+but the order of the distinct widths still matters. Above each
+group of panels we want to know the number of tiles that fit
+in a column. Each extra panel changes the height available by
+an integer. What matters to the count is the remainder after
+division by a tile length. The sequence of remainders can turn
+back on itself. We prove that each peak forces a certain amount of
+waste and that long monotone parts admit short descriptions.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[text=ink]
+\begin{scope}[x=.114cm,y=.114cm]
+  \fill[ink] (0,0) rectangle (69,66);
+  \gridpart{0}{0}{3}{8}{15}{2}
+  \gridpart{0}{16}{8}{3}{6}{5}
+  \gridpart{45}{0}{8}{3}{3}{5}
+  \gridpart{48}{15}{3}{8}{7}{2}
+  \foreach \i in {0,1,2,3}{
+    \pgfmathtruncatemacro{\xx}{16*\i}
+    \pgfmathtruncatemacro{\yy}{31+9*\i}
+    \gridpart{\xx}{\yy}{3}{8}{6}{1}
+  }
+  \foreach \i in {1,2,3}{
+    \pgfmathtruncatemacro{\xx}{16*(\i-1)}
+    \pgfmathtruncatemacro{\yy}{30+9*\i}
+    \pgfmathtruncatemacro{\zz}{3*(4-\i)}
+    \gridpart{\xx}{\yy}{8}{3}{2}{\zz}
+    \pgfmathtruncatemacro{\xx}{16*\i+2}
+    \pgfmathtruncatemacro{\zz}{3*\i}
+    \gridpart{\xx}{31}{8}{3}{2}{\zz}
+  }
+  \gridpart{66}{31}{3}{8}{1}{4}
+  \draw[ink,thick] (0,0) rectangle (69,66) (0,31)--(69,31) (66,31)--(66,66);
+  \node[below=2pt,font=\small] at (34.5,0) {\(69\)};
+  \node[left=2pt,font=\small] at (0,15.5) {\(31\)};
+  \node[left=2pt,font=\small] at (0,48.5) {\(35\)};
+\end{scope}
+\begin{scope}[shift={(8.55,0)},anchor=west,font=\small]
+  \node[font=\small\bfseries] at (0,7.15) {Tiles by region};
+  \node at (0,6.42) {\(66\times35\)};
+  \node[anchor=east] at (4.1,6.42) {\(96\)};
+  \node at (0,5.85) {\(3\times35\)};
+  \node[anchor=east] at (4.1,5.85) {\(4\)};
+  \node at (0,5.28) {\(69\times31\)};
+  \node[anchor=east] at (4.1,5.28) {\(89\)};
+  \draw[ink] (.1,4.88)--(4,4.88);
+  \node at (0,4.47) {Total};
+  \node[anchor=east] at (4.1,4.47) {\(\mathbf{189}\)};
+  \node[font=\small\bfseries] at (0,3.25) {Vacant area};
+  \node at (0,2.58) {Three narrow gaps};
+  \node[anchor=east] at (4.1,2.58) {\(6\)};
+  \node at (0,2.02) {Top right};
+  \node[anchor=east] at (4.1,2.02) {\(9\)};
+  \node at (0,1.46) {Bottom panel};
+  \node[anchor=east] at (4.1,1.46) {\(3\)};
+  \draw[ink] (.1,1.06)--(4,1.06);
+  \node at (0,.65) {Total};
+  \node[anchor=east] at (4.1,.65) {\(\mathbf{18}\)};
+\end{scope}
+\end{tikzpicture}
+\caption{All 189 tiles. The dark areas are empty. The thick
+lines enclose the two panels and the column on the right.
+If every split must cut from edge to edge all the way down
+to the tiles, only 188 fit (Section~\ref{sec:example}).}
+\label{fig:intro}
+\end{figure}
+
+\subsection{Statement}
+Problem 55 of the Open Problems Project~\cite{TOPP} asks whether
+\(n\) copies of an \(a_0\times b_0\) tile fit in an
+\(A\times B\) pallet. Translations may be real and each tile may
+turn through a right angle. Sides stay parallel to the walls and
+interiors must be disjoint. The five positive integers are in
+binary, of total length \(L\). Membership of the general problem
+in \(\mathsf{NP}\) remains open~\cite{Marenco}.
+
+Divide by \(\gcd(a_0,b_0)\), floor the two wall lengths, and write
+\(W,H\) for the resulting dimensions in a chosen order. Write
+\(a\le b\) for the new tile lengths. This preserves feasibility.
+Flooring both lower coordinates of each scaled tile preserves
+every separation \(x+c\le x'\) and each wall inequality, since
+the added lengths \(c\) are integers. Multiply coordinates by
+the gcd for the reverse implication. We use half-open rectangles.
+Zeros among \(W,H\) exclude every positive request. For
+\(a=b=1\) the answer is immediate. Assume \(1\le a<b\).
+
+Write \(\mathcal F(X)=\{(r,s)\in\N^2:ra+sb=X\}\).
+A length is \emph{expressible} if it has such a filling sum. Put
+\[
+   \pi(X)=\max(0,|\mathcal F(X)|-1),\qquad
+   K=WH-nab,\qquad \theta=a\sqrt b.
+\]
+The waste of a packing is the area left vacant, so capacity at
+least \(n\) means waste at most \(K\). We assume \(K\ge0\).
+The direction called width stays fixed throughout the construction.
+
+\begin{definition}\label{def:class}
+One may begin on a smaller integer rectangle in the pallet.
+Require both walls of every used rectangle to be positive and
+expressible. Use any finite tree built by the following rules.
+\begin{enumerate}
+\item When a tile side divides the width, fill the width with
+columns of that side and put as many tiles as possible into each.
+\item Stack rectangles of equal width by horizontal cuts. A
+vertical cut into adjacent rectangles of equal height is also
+allowed provided every child whose width \(X\) is divisible by
+neither tile length satisfies \(\pi(X)<\pi(\text{parent width})\).
+Each cut uses at least two children.
+\item Use a chain of rectangular grids as in
+Section~\ref{sec:chain}. A gap may stay empty, with arbitrary
+dimensions, or be filled recursively as a proper child.
+\end{enumerate}
+\end{definition}
+
+Every width extension by whole periods \(ab\) at an expressible
+height is permitted. A strip of that width tiles perfectly, and
+adding \(ab\) to an expressible width increases \(\pi\) by one.
+We shall also see that every vertical cut into expressible widths
+is allowed from a width divisible by a tile length.
+
+\begin{theorem}\label{main}
+Let \(p=\pi(W)\). If a layout in Definition~\ref{def:class}
+has capacity at least \(n\), one does so with a certificate of at
+most
+\begin{equation}\label{eq:cost}
+       (1+K/\theta)\,(CL)^{C(p+1)}
+\end{equation}
+bits for an absolute constant \(C\).
+There is a deterministic verifier sound and complete for this
+class. It also certifies a packing of \(n\) tiles on the original
+pallet and gives access to any specified tile. The costs are
+polynomial in the combined binary lengths of the input, the
+certificate and, for access, the index. No step expands a repeated
+run, a shared subtree or a row of tiles.
+\end{theorem}
+
+In particular the decision problem within the class belongs to
+\(\mathsf{NP}\) when \(p\) is bounded and \(K/\theta\) is bounded
+by a fixed polynomial in \(L\). The other wall can have exponentially
+many filling sums. Both walls and \(K\) can be exponentially large.
+Theorem~\ref{sharp} gives an example at the area bound. The short
+certificate asserts existence of a packing. The compression in the
+proof need not run in polynomial time.
+
+The earlier recursive chain estimate
+\(O((1+\pi(W)\pi(H))L^3)\)~\cite[Theorem~1.1]{Chain}
+controls both wall counts. We use the local move criterion of
+that paper and the integer cone argument of
+Eisenbrand and Shmonin~\cite{ES}. The new ingredients are
+the replacement of whole subtrees by ordered stacks and the
+arithmetic constraint on changes of direction within a stack.
+The resulting rule permits a larger class, including the cuts in
+Definition~\ref{def:class}. It still has a known limitation.
+For example 53 tiles of size \(3\times7\) fit on \(43\times26\),
+but even the larger rule of \cite[Theorem~1.2]{Chain} permits
+only 52. Indeed the columns in our first rule can be made by
+ordinary full cuts and trims, and every other step is admitted
+there as well.
+
+\section{Which children keep the width count?}\label{sec:chain}
+
+Here \(w,h\) always denote local wall lengths. We call the width
+\emph{divisible} if at least one tile length divides it, and
+\emph{mixed} otherwise. Our aim is to reduce \(\pi(w)\) without
+having to follow every step along a long sequence where that
+number stays constant.
+
+\subsection{The chain criterion}
+Use a local order \(u,v\) of the two tile lengths, which may
+change at any node. Write
+\begin{equation}\label{eq:walls}
+    w=fv+Ru,\qquad h=du+Tv,\qquad
+    0\le f<u,\qquad 0\le d<v .
+\end{equation}
+Coprimality gives unique such expressions with integer \(R,T\)
+and expressibility says that \(R,T\ge0\). Changing \(f\) to
+\(f+u\) and \(R\) to \(R-v\) shows that
+\(\pi(w)=\lfloor R/v\rfloor\).
+
+A move has integer parameters \(\alpha,\beta\) and signed
+dimensions
+\[
+              X=u\alpha-fv,\qquad Y=du-v\beta.
+\]
+Require \(XY\ge0\). The gap measures \(|X|\times|Y|\).
+A nonempty filling must use a positive-area gap of area less
+than \(wh\). Write
+\begin{align*}
+ P&=\max(0,\ce{-\alpha/v}),& Q&=\max(0,\ce{-\beta/u}),\\
+ I&=\alpha+vP,& J&=\beta+uQ.
+\end{align*}
+The chain criterion~\cite[Theorem~3.1]{Chain} allows a finite
+multiset of moves exactly when
+\begin{equation}\label{eq:budget}
+ R-\sum I\in v(\max P+\N),\qquad
+ T-\sum J\in u(\max Q+\N).
+\end{equation}
+Each sum counts multiplicity. Empty maxima are zero.
+The waste of the chain equals the sum of the gap wastes, a
+gap with no child contributing \(XY\). The criterion applies
+to any contents in the gaps because its geometry uses only their
+dimensions.
+
+We recall the construction to specify the verifier. Sort by
+decreasing \(P\), breaking ties by increasing \(Q\). Since
+\(P Q=0\), the \(Q\)'s are nondecreasing.
+Start with \(l=z=0,\ r=w-u\sum I\). At each move put
+\[
+       l'=r+X,\qquad r'=r+uI,\qquad z'=z+vJ,\qquad t=z'+Y .
+\]
+Use the three grids in the table, omitting zero areas.
+\begin{center}
+\begin{tabular}{ccc}
+Horizontal extent&Vertical extent&Tile size\\ \hline
+\([l,r)\)&\([z,t)\)&\(v\times u\)\\
+\([l,l')\)&\([t,h)\)&\(u\times v\)\\
+\([r,r')\)&\([0,z')\)&\(u\times v\)
+\end{tabular}
+\end{center}
+The gap starts at \((\min(l',r),\min(z',t))\).
+Replace \(l,r,z\) by \(l',r',z'\). At the end put a
+\(v\times u\) grid on \([l,w)\times[z,h)\).
+These grids and gaps partition the whole board by
+\cite[Lemma~2.2 and Theorem~3.1]{Chain}.
+
+\subsection{Monotonicity on each edge}
+\begin{lemma}\label{edges}
+Put \(p'=\pi(w)\) at a node. Every child of width \(w'\)
+satisfies \(\pi(w')\le p'\). A child keeping \(p'\) has
+divisible width, except possibly at a horizontal cut.
+If \(w\) is divisible, all vertical cuts into expressible
+widths satisfy the rule in Definition~\ref{def:class}.
+\end{lemma}
+\begin{proof}
+Horizontal cuts preserve \(w\).
+For a vertical cut, write each width as
+\(f_jv+(p_jv+i_j)u\), with \(0\le f_j<u,\ 0\le i_j<v\)
+and \(p_j=\pi(w_j)\). Adding gives
+\[
+        p'=\sum_j p_j+
+               \left\lfloor\frac{\sum_j f_j}u\right\rfloor+
+               \left\lfloor\frac{\sum_j i_j}v\right\rfloor .
+\]
+The rule on mixed children gives the second assertion for
+permitted vertical cuts. If \(u\mid w\), then \(\sum f_j\)
+is a multiple of \(u\). For any child retaining \(p'\)
+each \(f_j\) must be zero, so every child width is divisible by
+\(u\). This proves the last assertion.
+
+For a chain, use the move producing the child. If \(X>0\)
+the canonical expression for \(X\) has coefficient \(0\) of
+\(v\) when \(f=0\), and coefficient \(u-f\) when \(f>0\).
+Thus
+\[
+     \pi(X)=\fl{\alpha/v}-\indic{f>0}.
+\]
+Here \(\alpha>0\), so \(I=\alpha\le R\). Equality
+\(\pi(X)=p'\) requires \(f=0\), whence \(u\mid X\).
+For \(X<0\), the expression \(-X=fv-\alpha u\) requires
+\(\alpha\le0\). Therefore
+\(\pi(-X)=\lfloor-\alpha/v\rfloor\le P\le p'\).
+Equality forces \(\alpha=-p'v\) and \(v\mid X\).
+\end{proof}
+
+If either wall is a positive multiple of \(ab\), the board has
+a perfect filling by at most two grids. Indeed, use a filling
+sum on the opposite wall and make one strip per nonzero
+coefficient. A vertical split here has divisible children.
+We replace such a subtree at once, regardless of the earlier
+packing of the rectangle.
+
+\begin{lemma}\label{zero}
+If \(w=i u\) with \(1\le i<v\), every tile in the class
+has width \(u\). The first rule attains the maximum.
+\end{lemma}
+\begin{proof}
+This width has a unique expression. A vertical cut can split
+it only into multiples of \(u\), and a horizontal cut keeps
+the same width. In chain order \(u,v\) one has \(f=0\),
+\(R=i<v\), hence \(P=0\) and the increments \(I=\alpha\)
+sum to \(i\). The central grids have zero width, and all gap
+widths are multiples of \(u\). In order \(v,u\) one has
+\(f=i,\ R=0\), so all \(\alpha=0\). The central grids span
+the width, and every gap has width \(w\). Induction gives
+the width assertion, including at leaves. At most
+\(\lfloor h/v\rfloor\) tiles meet each unit column, proving
+the claimed maximum after summing over the width.
+\end{proof}
+
+\section{An ordered stack and its waste}\label{sec:stack}
+
+Consider an expressible board of height \(h\) and width
+\begin{equation}\label{eq:stair}
+             w=(p'v+i)u,\qquad p'\ge1,\quad 0<i<v.
+\end{equation}
+Here \(u\) is the tile length dividing \(w\).
+The length \(p'uv\) will remain common to all the panels.
+We measure the remaining width in units of \(u\).
+
+\begin{definition}\label{panels}
+A panel has width \((p'v+t)u\) for some \(1\le t\le i\)
+and positive expressible height. It contains any layout of
+our class. Given a finite multiset of panels, require that
+\(h_0\), the height left after subtracting all their heights
+from \(h\), be nonnegative and expressible, with zero allowed.
+For each \(t\), denote the total height of its panels by \(H_t\)
+and their total waste divided by \(u\) by \(D_t\). Both are
+integers, and
+\begin{equation}\label{eq:congruence}
+              D_t\equiv t H_t\pmod v.
+\end{equation}
+Define the residual heights
+\[
+        r_j=\res{h_0+\sum_{t<j}H_t}{v}
+        \qquad (1\le j\le i+1),
+\]
+where brackets mean the least nonnegative residue.
+\end{definition}
+
+\begin{lemma}\label{stack}
+The panels can be assembled by permitted cuts with total
+waste \(uD\), where
+\begin{equation}\label{eq:loss}
+               D=\sum_{t=1}^i D_t+\sum_{j=1}^i r_j .
+\end{equation}
+Only a bounded number of extra cuts and strips per distinct
+width is needed, plus an absolute constant. Equal copies of
+a panel can be given by a single horizontal cut with a
+repetition count.
+\end{lemma}
+\begin{proof}
+Place the panels against the left wall, widest at the bottom.
+The remaining height \(h_0\) above the common width \(p'uv\)
+tiles perfectly. At the \(j\)th extra column of width \(u\),
+exactly the panels with \(t\ge j\) are present. The column
+above them is free to the top. Fill it with \(u\times v\)
+tiles, leaving \(r_j\) unused units of height.
+The last number \(r_{i+1}=\res h v\) lies beyond the board
+and contributes no waste.
+
+For an explicit order of cuts, start at the top with the
+perfect rectangle if \(h_0>0\). Process panel widths in
+increasing order. When necessary widen the current rectangle
+to the new width by adding a column strip to its right.
+Attach all panels of the new width below it. After the last
+group widen to \(w\) if needed. Skip the first widening if
+there is no rectangle yet. Each intermediate height is a sum
+of expressible heights, and every width is divisible by \(u\).
+This also covers the empty list.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[text=ink,font=\small]
+\begin{scope}[x=.155cm,y=.155cm]
+  \fill[ink] (0,0) rectangle (45,40);
+  \fill[gold] (0,0) rectangle (42,12);
+  \fill[pale] (0,12) rectangle (36,23);
+  \fill[gold] (0,23) rectangle (30,32);
+  \fill[white] (0,32) rectangle (24,40);
+  \gridpart{24}{32}{3}{8}{2}{1}
+  \gridpart{30}{23}{3}{8}{2}{2}
+  \gridpart{36}{12}{3}{8}{2}{3}
+  \gridpart{42}{0}{3}{8}{1}{5}
+  \draw[ink,semithick] (0,0) rectangle (45,40)
+     (0,12)--(42,12) (0,23)--(36,23) (0,32)--(30,32);
+  \draw[teal,densely dashed,thick] (24,0)--(24,40);
+  \node at (12,6) {\(t=6,\ H_6=12\)};
+  \node at (12,17.5) {\(t=4,\ H_4=11\)};
+  \node at (12,27.5) {\(t=2,\ H_2=9\)};
+  \node at (12,36) {\(h_0=8\)};
+  \foreach \j in {1,...,7}
+      \node[below,font=\scriptsize] at ({22.5+3*\j},0) {\(\j\)};
+  \draw[ink,<->] (0,-2.8)--(24,-2.8);
+  \node[below] at (12,-2.8) {Common width \(24\)};
+\end{scope}
+\begin{scope}[shift={(8.1cm,1.55cm)},x=.64cm,y=.70cm]
+  \node[anchor=west,font=\small\bfseries] at (-.5,5.6) {Unfilled heights};
+  \foreach \j/\r in {1/0,2/0,3/1,4/1,5/4,6/4,7/0}{
+    \fill[ink] ({\j-.82},0) rectangle ({\j-.18},\r);
+    \node[above] at ({\j-.5},\r) {\(\r\)};
+    \node[below] at ({\j-.5},0) {\(\j\)};}
+  \draw[ink] (-.05,0)--(7.05,0);
+  \node at (3.5,-1.35) {Extra column \(j\)};
+\end{scope}
+\end{tikzpicture}
+\caption{Three panels in a \(45\times40\) stack with \(u=3,v=8\).
+The panels' internal layouts are suppressed. A dashed line marks
+their common width. The seven columns to its right contribute
+\(3(1+1+4+4)=30\) units of waste, shown in black.}
+\label{fig:stack}
+\end{figure}
+
+\begin{lemma}\label{nest}
+If any panel is itself such a stack with the same common
+width, replace it by its list of panels, adding its unused
+height to \(h_0\). Reorder the resulting list as above. The
+total waste does not increase.
+\end{lemma}
+\begin{proof}
+Let the replaced panel have extra width \(t\) in units of \(u\).
+For \(j>t\), its contribution to the height available in the
+outer column is unchanged. For \(j\le t\), the new available
+height equals the old available height plus that of column
+\(j\) within the panel. The least residue of a sum is at most
+the sum of the least residues. No internal panel waste is
+counted twice, so \eqref{eq:loss} proves the result.
+\end{proof}
+
+\section{Replacing a subtree by a single stack}\label{sec:flatten}
+
+Call a node of width count \(p'\) \emph{terminal at this count}
+if each child either has smaller width count or has a wall
+divisible by \(ab\). The latter child can be tiled perfectly as
+above, ending the recursion. A strip is terminal in this sense.
+Below the word terminal is used only at the current count.
+
+\begin{proposition}\label{flatten}
+On a board satisfying \eqref{eq:stair}, any layout of
+Definition~\ref{def:class} can be replaced without loss of
+capacity by a stack as in Lemma~\ref{stack} all of whose
+panels are terminal.
+\end{proposition}
+\begin{proof}
+A terminal node is already a one-panel list. We show how to
+replace each other node by a stack of proper panels, with any
+new nodes inside the panels already terminal. Applying the
+argument to the original children and using Lemma~\ref{nest}
+then proves the result by induction.
+
+A horizontal cut is itself a stack with \(t=i\) throughout.
+At a vertical cut, Lemma~\ref{edges} shows that a child
+retaining \(p'\) is unique, that its width is
+\((p'v+t)u\) for \(0\le t\le i\), and that all other widths
+are multiples of \(u\) smaller than \(uv\).
+Here \(t>0\), since otherwise the node was terminal.
+Retain this child as the panel. By Lemma~\ref{zero} the
+remaining children cannot beat the column strip in the stack.
+
+It remains to consider a chain. For clarity we consider both
+possible local orders explicitly.
+
+\smallskip
+\noindent\emph{Order \(u,v\).}
+In \eqref{eq:walls} we have \(f=0,\ R=p'v+i\).
+A negative \(X\) retaining \(p'\) would give width \(p'uv\),
+which tiles perfectly. Hence there is a positive \(X\)
+retaining \(p'\) with
+\(\alpha=p'v+t,\ 1\le t\le i\).
+By \eqref{eq:budget}, the other adjusted width increments
+sum to at most \(i-t<v\), and
+\[
+              R-\sum I=0,\qquad \max P=0 .
+\]
+Thus the other \(\alpha\)'s are nonnegative, summing to \(i-t\).
+There are no central grids of positive width. Other gaps have
+width less than \(uv\) and divisible by \(u\). By Lemma~\ref{zero},
+every tile outside the selected panel has width \(u\)
+and height \(v\).
+
+If \(h'\) is the height of the selected panel, then
+\(h'=du-v\beta\), so \(h-h'\) is a nonnegative multiple of \(v\).
+On each unit column through this panel the available height
+outside it is \(h-h'\). On each other unit column it is \(h\).
+Divide each available height by \(v\), round down, sum and
+divide by \(u\). This bounds the number of exterior tiles
+because each meets \(u\) unit columns. The one-panel stack
+attains the bound by aligning the panel with the lower left
+corner and using columns outside it.
+
+\smallskip
+\noindent\emph{Order \(v,u\).}
+Write \(h=rv+Su\) with \(0\le r<u\).
+Now \(f=i,\ R=p'u\) in the local order. A move retaining
+\(p'\) must have \(\alpha=-p'u\), so its \(P\) is \(p'\).
+This uses all of the first budget for the maximum and forces
+every \(I\) to be zero. The gap dimensions are therefore
+\begin{equation}\label{eq:mirrored}
+     (kv+i)u,\qquad h_j=u\beta_j-rv,\qquad 0\le k\le p'.
+\end{equation}
+Indeed \(\alpha=-ku\) and \(X<0\) forces \(Y\le0\).
+All \(\beta_j\) are nonnegative, and
+\(S-\sum_j\beta_j\) is a nonnegative multiple of \(v\).
+
+Retain the gaps containing children as panels. Enlarge each
+one to the full width by adding \(p'-k\) periods, which fill
+exactly since its height is expressible. When \(k<p'\),
+the new vertical cut is terminal. Its old child has count
+\(k\) and the added width is divisible by \(uv\).
+The height left over is nonnegative and expressible. In fact, if
+\(J\) is the set of retained gaps,
+\[
+       h_0=h-\sum_{j\in J}h_j
+           = (1+|J|)rv+\left(S-\sum_{j\in J}\beta_j\right)u .
+\]
+At least one retained gap already had the full width, and
+was proper. Hence every retained height is less than \(h\).
+
+The stack uses only panels with \(t=i\).
+The additional waste above them is \(ui\res{h_0}{v}\).
+Since \(S-\sum_j\beta_j\) is divisible by \(v\), we have
+\[
+      \res{h_0}{v}
+       =\res{\sum_{j\notin J}h_j}{v}\le\sum_{j\notin J}h_j.
+\]
+Every omitted gap was empty and at least \(iu\) wide, so
+its waste pays for this last strip. This proves the required
+comparison in the second order.
+\end{proof}
+
+The use of both orders is important. In the first order just one
+proper panel survives. In the second order an arbitrarily large
+number may survive, but all have the same width after the
+extensions. Subsequent nesting is what introduces many different
+widths into a single list.
+
+\section{What a peak costs}\label{sec:peaks}
+
+Take any stack with residual heights \(r_1,\ldots,r_{i+1}\).
+Put
+\[
+      z_t=r_{t+1}-r_t,\qquad 1\le t\le i .
+\]
+By \eqref{eq:congruence},
+\begin{equation}\label{eq:jump}
+             D_t\equiv t z_t\pmod v.
+\end{equation}
+Delete zero differences before counting a rise followed by
+a fall. Thus a \emph{peak} is a pair \(x<y\) with
+\(z_x>0>z_y\) and \(z_t=0\) for \(x<t<y\).
+
+\begin{lemma}\label{peak}
+Every stack has at most \(D/\sqrt v\) peaks.
+\end{lemma}
+\begin{proof}
+At a peak put \(U=z_x,\ V=-z_y\), and
+\(\rho=r_{x+1}=\cdots=r_y\).
+Both \(U,V\) are positive and at most \(\rho\).
+The congruences at \(x,y\) say that
+\[
+              v\mid (y-x)UV+D_xV+D_yU .
+\]
+Every term on the right is nonnegative and the first is
+positive. Charge this peak
+\[
+                E=(y-x)\rho+D_x+D_y.
+\]
+Then \(v\le\rho E\le E^2\). The charge uses the columns
+\(x+1,\ldots,y\) and the internal panel losses at \(x,y\).
+Different peaks use disjoint columns and different end
+indices. Their charges add to at most \(D\)
+by \eqref{eq:loss}. This proves the bound.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.07cm,y=.68cm,font=\small,text=ink]
+  \fill[gold!65] (3,0) rectangle (7,5);
+  \foreach \j in {4,5,6}
+     \draw[white,thick] (\j,0)--(\j,5);
+  \draw[ink] (.2,0)--(11.8,0);
+  \draw[teal,line width=1pt] (.45,3)--(1,3)--(1,2)--(3,2)
+     --(3,5)--(7,5)--(7,1)--(9,1)--(9,3)--(11.5,3);
+  \draw[ink,dashed] (3,2)--(3,0) (7,1)--(7,0);
+  \draw[ochre,<->,thick] (2.55,2)--(2.55,5)
+    node[midway,left] {\(U\)};
+  \draw[ochre,<->,thick] (7.45,1)--(7.45,5)
+    node[midway,right] {\(V\)};
+  \draw[ink,<->] (3,5.55)--(7,5.55)
+    node[midway,above] {\(y-x\) columns};
+  \node[below] at (3,0) {\(x\)};
+  \node[below] at (7,0) {\(y\)};
+  \node at (5,2.8) {\(\rho\)};
+  \node[below=12pt] at (3,0) {charge \(D_x\)};
+  \node[below=12pt] at (7,0) {charge \(D_y\)};
+  \node[anchor=west] at (8.65,4.8) {\(E\ge\sqrt v\)};
+\end{tikzpicture}
+\caption{At one peak, the middle columns have common vacant
+height \(\rho\). The two endpoint groups of panels also pay
+towards the charge. The divisibility in Lemma~\ref{peak}
+uses both jumps, even when the flat part is only one column wide.}
+\label{fig:peak}
+\end{figure}
+
+\subsection{Sharpness on actual packings}
+The inequality cannot be improved by a constant factor,
+even if the panels are single chains and the whole packing
+is optimal.
+
+\begin{theorem}\label{sharp}
+For every integer \(m\ge3\), let
+\(u=m(m-1),\ v=m^2+m-1\).
+There is a two-panel stack of width \((v+m+2)u\)
+with one peak and total waste \((m+2)u\).
+Its width has two filling sums, its height has
+\(m+1\) filling sums, and it attains the area bound.
+In particular \(D/\sqrt v\) tends to one.
+\end{theorem}
+\begin{proof}
+The tile lengths are coprime since \(v\) has residues
+\(-1,1\) modulo \(m,m-1\), respectively.
+Both panels have common core width \(uv\) and use chain
+order \(v,u\). For each line of the table use \(N\)
+identical moves and no children. The panel's width is
+\((v+t)u\) and its height is \(h_t=dv+N\beta u\).
+\[
+\begin{array}{c|ccccccc}
+ &t& N& d& \alpha&\beta& X&Y\\ \hline
+ \text{narrow}&m+1&m&u-2m+1&m-1&u-4&1-m&-1\\
+ \text{wide}&m+2&m-1&2m-1&m&2m+3&m&1
+\end{array}
+\]
+Indeed \(0<d<u\) in each case. The local parameters are
+\(f=t,\ R=u,\ T=N\beta\). Both budgets hold with equality
+since \(N\alpha=u\). For \(X=v\alpha-tu\) use
+\(m(m+1)=v+1\) and \((m-1)(m+2)=v-1\).
+For \(Y=dv-u\beta\) use \(v-u=2m-1\) and
+\((2m-1)^2=4u+1\). Thus the sign test holds, and each
+panel has waste \(NXY=u\).
+
+Take \(h_0=0\). The two heights have residues \(m\)
+and \(1-m\) modulo \(v\), since \(h_t\equiv-NY\pmod v\).
+Only the last extra column contributes positive waste, with
+height \(m\). The next residual height, beyond the board, is
+one. The peak therefore costs \(m+2\) in units of \(u\).
+Since \(m+2<v\), the total area left is less than one tile.
+The width has \(\pi(w)=1\) by \eqref{eq:stair}.
+Finally the combined height is
+\[
+        uv+\bigl(mv-(2m+3)\bigr)u .
+\]
+Since \(0<2m+3<v\), it has exactly \(m+1\) filling sums.
+\end{proof}
+
+This example concerns the cost of a peak in a given stack.
+It gives no lower bound on the number of peaks needed by other
+optima. In fact a perfect core and a single strip also attain
+the same count. Here \(u<v\), so the sharp local scale
+\(u\sqrt v\) equals the \(\theta\) in Theorem~\ref{main}.
+
+\section{Reducing the support}\label{sec:reduce}
+
+We need to retain few different panels even if their counts
+are large. Linear sums by themselves are easy to preserve.
+The point of separating the monotone parts is that the
+remainders in \eqref{eq:loss} then behave like linear sums too.
+
+\begin{lemma}\label{sparse}
+For integer vectors in a fixed dimension with \(O(L)\)-bit
+coordinates, any finite nonnegative integer combination can
+be written using \(O(L)\) of the given vectors, with new
+nonnegative integer coefficients.
+\end{lemma}
+\begin{proof}
+We include the elementary version of the integer cone
+argument~\cite{ES}. Choose a representation with smallest
+support size \(k\). If two subsets of its support give the
+same sum, cancel their intersection. Subtract the least
+coefficient on one nonempty side from all coefficients on
+that side and add it on the other side. The sum stays
+fixed and the support shrinks. Hence all \(2^k\) subset
+sums are different. They lie in a box containing at most
+\((1+k\,2^{O(L)})^{O(1)}\) points, giving \(k=O(L)\).
+\end{proof}
+
+\begin{proposition}\label{reduce}
+A stack of waste \(uD\) can be replaced, using panels drawn
+from the same list, by one of the same waste with
+\[
+        O\bigl((1+D/\sqrt v)L\bigr)\quad\text{distinct widths},
+        \qquad
+        O\bigl((1+D/\sqrt v)L^2\bigr)\quad\text{distinct panels}.
+\]
+The unused height \(h_0\) is unchanged.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{peak} we can break the indices \(1,\ldots,i\)
+into at most \(2+2D/\sqrt v\) consecutive intervals such that
+the \(z_t\)'s have one weak sign on each interval. Indeed
+after removing zeros the number of falls followed by rises
+is at most one more than the number of rises followed by
+falls. Assign zeros to either neighboring interval.
+
+On each interval keep the sum of the four-coordinate vectors
+\begin{equation}\label{eq:vector}
+                    (H_t,D_t,z_t,t z_t)
+\end{equation}
+over widths with at least one panel. A missing width has
+\(z_t=0\) and contributes nothing. Apply Lemma~\ref{sparse}
+with initial coefficients one. A new coefficient \(m_t\)
+means using \(m_t\) copies of the entire group of panels
+at \(t\). This preserves total height, the sum of panel
+wastes and \(h_0\).
+
+Crucially the actual new jumps on the interval are precisely
+\(m_t z_t\). Start at the old residual height on its left.
+The proposed jumps have the old total and one weak sign, so
+every partial height remains between the two old endpoints.
+All are therefore between zero and \(v-1\). Each jump is
+congruent to \(m_t H_t\) modulo \(v\). This identifies the
+partial heights as the required least residues, including
+the right endpoint. Proceed from left to right through the
+intervals. Finally
+\begin{equation}\label{eq:sum}
+      \sum_{j=1}^i r_j=i r_1+\sum_{t=1}^i(i-t)z_t .
+\end{equation}
+Preserving the last two coordinates of \eqref{eq:vector}
+thus keeps the column waste as well.
+
+At each retained width use Lemma~\ref{sparse} a second time,
+now with the two coordinates given by the height and waste of
+each individual panel. This keeps the entire residual profile
+and reduces the number of different panels there to \(O(L)\).
+Both applications have \(O(L)\)-bit coordinates because the
+heights, widths and losses never exceed the corresponding
+board lengths or area. Each panel is of positive integer
+height, so all final multiplicities are bounded by the board
+height.
+\end{proof}
+
+\subsection{At a cut or chain}
+A cut node also requires only \(O(L)\) different children.
+For a horizontal cut retain the total height and total waste,
+and for a vertical cut the total width and total waste.
+Lemma~\ref{sparse} preserves these two coordinates. Both the
+permitted widths and the matching opposite lengths remain
+valid because we use only old children. Every child in the
+expanded cut was proper, so retaining the sum still requires
+at least two pieces with multiplicity.
+
+At a chain apply the same lemma to the three coordinates
+\((I,J,\text{gap waste})\) as in \cite[Lemma~4.3]{Chain}.
+Discard zero vectors. This retains the two sums in
+\eqref{eq:budget}, and neither of the two maxima can
+increase. Gap dimensions and fillings travel with the moves.
+All nonzero vectors are nonnegative and have an entry at
+least one, so the multiplicity of any retained move is at
+most \(w+h+wh\). A fixed order of positions in the original
+chain is not required.
+
+\section{Length and verification}\label{sec:length}
+
+\begin{proof}[Size estimate in Theorem~\ref{main}]
+We count records, including child references. Repeated children
+are counted only once when writing their contents. We give
+the details of the dependence on the waste to keep it linear
+in \eqref{eq:cost}.
+
+At a board of actual waste \(k\) and width count \(p'\),
+stop at a perfect filling if either wall is divisible by \(ab\).
+Otherwise begin with the following two cases.
+\begin{enumerate}
+\item Suppose its width is divisible by a tile length.
+When \(p'=0\) use Lemma~\ref{zero}. When \(p'>0\), use
+Proposition~\ref{flatten} and then Proposition~\ref{reduce}.
+Here \(uD\le k\) and \(u\sqrt v\ge\theta\).
+There are \(O((1+k/\theta)L^2)\) different terminal panels.
+Apply the cut or chain reduction to each of their roots.
+Together with Lemma~\ref{stack} this uses
+\(O((1+k/\theta)L^3)\) records up to and including the
+references to children of smaller width count. The sum of
+the wastes of these children is at most \(k\), even counting
+repetitions if expanded. All descendants with a period wall
+are handled at constant extra cost per reference.
+\item Suppose its width is mixed. Combine all consecutive
+horizontal cuts at the top into a single cut, keeping their
+nonhorizontal descendants as children. Compress this cut
+when present. We obtain \(O(L)\) nonhorizontal roots of
+width count \(p'\). Compress each such cut or chain.
+There are \(O(L^2)\) child references so far. By
+Lemma~\ref{edges}, each child still at count \(p'\) has
+divisible width, and can be dealt with by the first case.
+All remaining references go to smaller width counts.
+\end{enumerate}
+
+The expansions in this reasoning describe existence only.
+Counting each distinct referenced child once, the local work
+in either case is at most
+\[
+         C_0 L^5(1+k/\theta)
+\]
+records, for an absolute \(C_0\). Indeed the \(O(L^2)\)
+children in the second case have total waste at most \(k\).
+The number of remaining subproblems of strictly smaller
+width count satisfies the same bound, and their total waste
+is again at most \(k\). When a subproblem is later improved,
+replace every occurrence by that solution on the same board.
+This cannot reduce the parent's capacity.
+
+To sum these bounds, give a subproblem of waste \(k'\)
+weight \(1+k'/\theta\). The sum of the weights passed to the
+next stage is at most \((C_0L^5+1)(1+k/\theta)\).
+Each stage strictly decreases the nonnegative width count on
+every continuing branch. If we start with a trimmed width
+\(w\le W\), then \(\pi(w)\le p+1\). Indeed for expressible
+\(W\) the formula \eqref{eq:walls} gives \(W<(p+2)ab\),
+and every inexpressible \(W\) is smaller than \(ab\), by
+taking the least nonnegative coefficient \(f\) in that
+formula. The starting waste on the trimmed board is at
+most \(K\). Summing the resulting geometric bound gives
+\((1+K/\theta)(C_1 L)^{C_1(p+1)}\) records.
+
+Every numerical field can be written in \(O(L)\) bits.
+For a move this follows from the bounds on its charges and
+signed dimensions. For a child reference one may also use
+a direct geometric estimate. The expanded tree has depth
+at most \(WH\), since each child has strictly smaller
+positive integer area. At most \(WH\) nodes occur at one
+depth since their interiors are disjoint. Thus node numbers
+need only \(O(L)\) bits. The bounds above on multiplicities
+and the use of length prefixes prove \eqref{eq:cost} after
+enlarging \(C\).
+\end{proof}
+
+\subsection{Checking the records}
+The certificate gives an axis choice and a list of nodes,
+children before parents. Each node specifies its dimensions.
+Require expressibility, positive dimensions at most those of
+the normalized pallet in that order, and a positive request
+at most the capacity of the final node. The final rectangle
+may start at the origin. A strip stores its orientation.
+A cut stores its direction and a list of earlier node numbers
+with positive multiplicities. Test equal lengths on the common
+axis and equality of the sum on the other. Also test the width
+condition using \eqref{eq:walls} and require at least two
+children counting multiplicities.
+
+A chain stores the local orientation and a list of moves.
+Each has signed parameters, a positive multiplicity and an
+earlier node number or an empty marker. Test signs, the
+two budgets and the gap dimensions against every referenced
+child. Check strict area decrease. Each copy of a move
+contributes waste \(XY-uvc\), where \(c\) is its child
+capacity or zero. Check nonnegativity and compute the node
+capacity by subtracting total waste from \(wh\) and dividing
+by \(uv\). Check integrality and the area bounds.
+The strip and cut capacities follow from division and
+weighted sums. These tests and the chain criterion prove
+soundness by induction. The size proof supplies accepted
+records whenever a layout in the class has sufficient
+capacity.
+
+All lists have explicit lengths. The implementation encodes
+a nonnegative integer \(m\) by the binary expansion of
+\(m+1\) preceded by one zero per bit after its leading bit.
+For signed parameters encode \(2m\) if \(m\ge0\) and
+\(-2m-1\) otherwise. Tags and directions have fixed size.
+Reject a list length exceeding the number of bits left,
+a truncated field or trailing data. No loop counter on
+untrusted input is based on the expanded size of a repeated
+block. Every intermediate length, product or capacity has
+polynomial bit length even during validation, since already
+accepted capacities are bounded by board area.
+
+\subsection{Locating one tile}
+Order the children of a cut by their record order. For a
+repeated block multiply its child count by the multiplicity
+to skip it. Within one block divide the residual index by the
+child count to find the copy and the index inside it. Empty
+blocks can always be skipped. The displacement of the chosen
+copy is given by its index times the appropriate wall length.
+
+For chains use the sorted order of moves in Section~\ref{sec:chain}.
+Count the three grids in the order of its table, then the
+gap child, and finally the last grid after all the moves.
+In a run of identical moves compute the first contribution
+from the table. For every later copy the central width is
+\((f+uP)v\) and its height is \(vJ+Y\). Both side widths
+are \(uI\), and the side heights sum to \(h-Y\).
+The common later count is therefore
+\[
+              c+\frac{(f+uP)v(vJ+Y)+uI(h-Y)}{uv}.
+\]
+For the selected copy the coordinates \(r,z\) are advanced
+by multiples of \(uI,vJ\) from their initial values for the
+run. After the first copy \(l=r-uI+X\).
+Skip or enter the corresponding grids by arithmetic and
+descend into a child only when necessary. Each descent
+decreases the node number. In a single grid, quotient and
+remainder give the row and column. Undo the axis change
+and restore the original units at the end. Keeping the
+first \(n\) tiles suffices. This proves all verification and
+access claims of Theorem~\ref{main}.
+
+\section{The example and the scope of the result}\label{sec:example}
+
+The packing in Figure~\ref{fig:intro} uses \(u=3,v=8\)
+for the stack, with \(p'=2,\ i=7,\ h_0=0\).
+The two chains both have local order \(8,3\).
+Each uses just one repeated move, with no gap children.
+\[
+\begin{array}{c|cccc|ccc|rr|r}
+(w,h)&f&R&d&T&\alpha&\beta&\text{copies}&X&Y&\text{tiles}\\ \hline
+(66,35)&6&6&1&9&2&3&3&-2&-1&96\\
+(69,31)&7&6&2&5&3&5&1&3&1&89
+\end{array}
+\]
+The residual heights at indices \(6,7,8\) are \(0,3,2\).
+This gives a peak with \(U=3,V=1,\ D_6=2,\ D_7=1\).
+Its positive multiple of eight in Lemma~\ref{peak}
+is \(3+2+3=8\). The last strip measures \(3\times35\)
+and holds four tiles. Hence \(96+89+4=189\), attaining
+\(\lfloor69\cdot66/24\rfloor\).
+
+For comparison, let \(F(w,h)\) be the best count when every
+split runs all the way across its own rectangle down to
+individual tiles. Empty leaves are allowed. The following
+short computation gives 188.
+\begin{verbatim}
+F = {}
+for w in range(1, 70):
+    for h in range(1, 67):
+        single = int((w,h) in [(3,8),(8,3)])
+        xs = [F[x,h] + F[w-x,h] for x in range(1,w)]
+        ys = [F[w,y] + F[w,h-y] for y in range(1,h)]
+        F[w,h] = max([single] + xs + ys)
+assert F[69,66] == 188
+\end{verbatim}
+Indeed, every first cut has one of the two directions.
+Flooring all coordinates of a real cutting tree preserves
+tile lengths and nested cuts, with collapsed empty rectangles
+deleted. The recurrence therefore suffices for real cuts too.
+This finite comparison is independent of the size proof.
+
+The class still excludes general interlocking layouts.
+The bound in Theorem~\ref{main} grows with the number of
+representations of one wall and with the allowed waste.
+Removing these restrictions and replacing the construction
+rule by one covering every attainable total are separate
+questions.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the problem and directed the
+investigation, verification and preparation of the manuscript.
+OpenAI Codex developed the arguments, calculations, programs
+and figures.
+
+\begin{thebibliography}{9}
+\bibitem{Chain}
+N. Abdul-Hadi, \emph{Compressing recursive chains in pallet loading},
+research preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/28c782a5da23e6e3581323ea917476e654f3321c/problems/14-pallet-loading/recursive-chains.tex}{Source at revision \texttt{28c782a5}}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 29 December 2026.
+
+\bibitem{ES}
+F. Eisenbrand and G. Shmonin, \emph{Carath\'eodory bounds for integer
+cones}, Oper. Res. Lett. \textbf{34} (2006), 564--568.
+\href{https://doi.org/10.1016/j.orl.2005.09.008}{doi:10.1016/j.orl.2005.09.008}.
+
+\bibitem{Marenco}
+J. Marenco, \emph{Column (and row) generation algorithms for the pallet
+loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+\end{thebibliography}
+\end{document}

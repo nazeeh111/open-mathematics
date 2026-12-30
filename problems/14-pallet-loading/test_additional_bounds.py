@@ -89,9 +89,14 @@ class DispatchTests(TestCase):
         out = classify(*args)
         self.assertEqual((out.result, out.proof), ("NO", "incompatible degree profiles"))
         self.assertIs(decide(*args), False)
-        self.assertIsNone(bounds._split_bounds(122,124,5,11,275))
+        # Formerly unresolved. W mod 5 and 11 and H mod 5 and 11
+        # force N=45, D=44. The crossed case would need H>=3*N+D=179.
+        args = 122,124,5,11,275
+        self.assertEqual(bounds._split_bounds(*args),(False,"three vacancies",None))
+        with patch.object(bounds, "small_waste", return_value=None):
+            self.assertIsNone(bounds._split_bounds(*args))
         board = 2860598462502,411563,19,27438
-        self.assertEqual(classify(*board, gap_plan(*board).upper).result, "UNKNOWN")
+        self.assertEqual(classify(*board, gap_plan(*board).upper).proof, "central residue bound")
 
     def test_degree_guards(self):
         # Both the complete orientation interval and a single capacity
@@ -112,7 +117,10 @@ class DispatchTests(TestCase):
             with patch.object(bounds.scale_bounds, "orientations", return_value=(m, m)):
                 self.assertFalse(bounds._degree_exclusion(args, m))
         m = 2**512+7
-        self.assertIsNone(bounds._split_bounds(55*m+12, 124, 5, 11, 124*m+27))
+        args = 55*m+12, 124, 5, 11, 124*m+27
+        self.assertEqual(bounds._split_bounds(*args),(False,"three vacancies",None))
+        with patch.object(bounds,"small_waste",return_value=None):
+            self.assertIsNone(bounds._split_bounds(*args))
 
     def test_lanes(self):
         args = (199,69,10,13,105)

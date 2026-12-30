@@ -1,0 +1,791 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.18in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz,booktabs,placeins}
+\usetikzlibrary{arrows.meta,calc,patterns}
+\usepackage{url}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Fractional pallet loading with an even number of short layers},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\N}{\mathbb Z_{\ge0}}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ind}[1]{[\,#1\,]}
+\newcommand{\card}{\mathop{\rm card}}
+\definecolor{ink}{HTML}{1C3340}
+\definecolor{warm}{HTML}{F4E4B9}
+\definecolor{cool}{HTML}{81B9CA}
+\definecolor{teal}{HTML}{075F6B}
+\definecolor{rust}{HTML}{935118}
+\tikzset{plot/.style={font=\small,text=ink,line join=round,
+  line cap=round,>=Stealth}}
+\setlength{\emergencystretch}{1.6em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title[Fractional pallet loading with even layers]{Fractional pallet loading\\with an even number of short layers}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 90C27. Secondary 52C15, 68Q25}
+\keywords{Pallet loading, fractional packing, identical rectangles,
+low-rank prices, interval covers}
+\date{}
+
+\begin{document}
+\begin{abstract}
+A rectangular pallet is to hold identical rectangles in
+either axis-parallel orientation. We determine the exact
+fractional and integral optima on a family with consecutive
+tile sides and an even number of short layers. We also
+determine the two directional relaxations retaining only
+start heights or only start columns. Their losses relative
+to the best single product of cell prices differ from the
+loss for actual placements. An optimal cell price has rank
+two. For a matching packing we distribute mass at two sets
+of columns with prescribed sums in every residue class,
+then split the resulting interval lists among heights.
+The witnesses have linear bit length and allow verification
+and indexed queries in polynomial bit time.
+\end{abstract}
+\maketitle
+
+\section{The example and the theorem}
+
+How many \(5\times6\) tiles fit on a \(97\times26\) pallet?
+Each tile can turn through a right angle independently.
+The area permits \(84\). There is room for \(83\) as
+shown in Figure~\ref{fig:board}. If we give the tiles
+nonnegative weights and bound the load at almost every
+point by one, we can do better, reaching \(84-3/14\).
+We prove that this is the exact fractional optimum.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plot,x=.112cm,y=.112cm]
+ \fill[ink] (0,0) rectangle (97,26);
+ \fill[warm] (0,0) rectangle (96,20);
+ \fill[cool] (0,20) rectangle (95,26);
+ \foreach \x in {0,6,...,96}{\draw[ink,line width=.42pt] (\x,0)--(\x,20);}
+ \foreach \y in {0,5,...,20}{\draw[ink,line width=.42pt] (0,\y)--(96,\y);}
+ \foreach \x in {0,5,...,95}{\draw[ink,line width=.42pt] (\x,20)--(\x,26);}
+ \draw[ink,line width=.78pt] (0,0) rectangle (97,26);
+ \node[above right] at (0,27) {\(19\) vertical tiles};
+ \node[below right] at (0,-1) {\(4\) rows of \(16\) horizontal tiles};
+ \node[below left] at (97,-1) {\(\mathbf{83}\) tiles};
+ \draw[<->,ink] (100,0)--(100,26) node[midway,right]{\(26\)};
+ \node[above left] at (97,27) {Width \(97\)};
+\end{tikzpicture}
+\caption{An optimal packing. The dark strips have total
+area \(32\). An additional whole tile would leave area
+\(2\) unused. The fractional bound rules this out.}
+\label{fig:board}
+\end{figure}
+
+The difficulty is making the positions agree between rows.
+Keeping just the start heights gives an upper bound of
+\(84-1/13\). Restoring the horizontal positions reduces this
+value by another \(25/182\).
+
+\subsection*{Models}
+Write \(a<b\) for the integer tile sides, \(W,H\) for the
+integer wall lengths and \(n\) for a positive request.
+The horizontal orientation has width \(b\), height \(a\).
+The vertical one has width \(a\), height \(b\).
+Ordinary packings allow real translations inside the pallet,
+edges parallel to the axes, and disjoint interiors. A
+fractional packing is a finite weighted list of placements
+with load at most one almost everywhere.
+
+Integer origins suffice in both models. Flooring coordinates
+preserves separation because each tile length is integral.
+A set of images covering the same unit cell came from tiles
+whose interiors met pairwise. On each axis their greatest
+lower endpoint was strictly less than their least upper
+endpoint. Thus they shared a region of positive area, so
+the load bound survives. Conversely every integer packing
+is allowed. We use half-open intervals, numbering rows and
+columns from zero. A \emph{placement price} assigns
+nonnegative weights to the cells so that every integer
+placement covers at least one unit. Summation shows that
+its total cost bounds the fractional packing weight.
+A \emph{product} gives cell \((x,y)\) price \(C_x R_y\)
+for two nonnegative vectors.
+
+The row relaxation assigns total weights to each start
+height and orientation. Occupied intervals must be inside
+the height, and at every row the active horizontal and
+vertical totals must lie in
+\[
+      \operatorname{conv}\{(i,j)\in\N^2:ib+ja\le W\}.
+\]
+For necessity, slice a weighted packing in one row. Assign
+each active interval a subset of \([0,1)\) of measure its
+weight. As one sweeps from left to right, release the sets
+of departing intervals and allocate disjoint available
+sets at each start. The load bound guarantees enough free
+measure, and finite unions of intervals suffice. For a
+uniform point in \([0,1)\), the selected intervals are
+disjoint. Their expected counts give the required pair.
+The column relaxation retains start columns instead,
+with the analogous hull condition at each column.
+
+The set packing bound and strip convex hull comparison
+appear in Letchford and Amaral \cite[Lemmas~1--2, p.~589]{LA}.
+Marenco \cite{Marenco} considers exact integer programming
+methods and the complexity of binary pallet loading.
+A companion study \cite{Odd} treats an odd number of short
+layers. There a cyclic arrangement of strips with gaps
+gives a matching fractional packing. Here the short layer
+count is even, and the construction uses two complementary
+pairs of interval lists. We include the proofs of the
+common product and projection arguments.
+
+\subsection*{Parameters}
+Choose integers
+\begin{equation}\label{param}
+ r\ge3,\qquad f=2r-2,\qquad q\ge f,\qquad
+       a=q+1,\quad b=q+2,\quad t=r+1 .
+\end{equation}
+The basic dimensions and reference count are
+\begin{equation}\label{board}
+   W=qtb+1=ta^2-r,\qquad H=fa+b,\qquad N=(fq+a)t .
+\end{equation}
+The equalities use \(a^2=qb+1\). Define
+\[
+        c=a-r,\qquad D=(a+b)r-a,\qquad E=a^2+1 .
+\]
+
+\begin{theorem}\label{main}
+For \eqref{param}--\eqref{board}, the optima are
+\[
+\begin{array}{lr}
+\text{Minimum cost of a single product}&N\\
+\text{Greatest weight in the column relaxation}&N\\
+\text{Greatest weight in the row relaxation}&N-2/E\\
+\text{Greatest fractional packing weight}&N-2r/D\\
+\text{Greatest number of whole tiles}&N-1 .
+\end{array}
+\]
+Among optimal placement prices both the least ordinary
+matrix rank and the least nonnegative rank are two.
+The latter counts the fewest products in a sum representing
+the matrix.
+\end{theorem}
+
+\begin{theorem}\label{reader}
+Let \(g\) be the common divisor obtained by taking the gcd
+of the two original tile sides. The same conclusions hold
+when division by \(g\) gives the sides in \eqref{param} and
+flooring the divided walls gives \eqref{board}, in either
+wall order. Rows refer to slices parallel to the longer wall.
+Every positive binary request on this family is decidable in
+polynomial bit time. A record of linear bit length specifies
+the optima, with polynomial-time verification, individual
+placement queries and price sums on boxes of cells.
+\end{theorem}
+
+The example uses \(r=3,\ q=4,\ N=84,\ D=28,\ E=26\).
+In general the ratio of the placement loss to the row
+loss from \(N\) is \(rE/D\). It exceeds \(a/3\) because
+\(D<r(2a+1)\). Taking \(q=f=2^j-2\), \(j\ge3\), makes
+the ratio exponential in the total binary input length for
+the request \(N\). Both normalized wall lengths, the number
+of layers and both tile lengths are then exponential as well.
+The unrestricted complexity question in \cite{TOPP} remains
+open.
+
+\section{Two bounds that attain the reference count}
+
+Set \(F(z)=\max\{qi+aj:ia+jb\le z,\ i,j\in\N\}\).
+Appending a letter gives score increments at least \(q,a\)
+over lengths \(a,b\). Since \(a(ia+jb)=b(qi+aj)+i\),
+we have \(F(W)=aqt\) and \(F(H)=fq+a\). The listed
+fillings of \(qt\) long sides and \(f\) short sides with
+one long side attain these bounds, and \(a<b,\ f<b\)
+exclude the next score. Multiplying the two sequences of
+first differences and dividing by \(qa\) gives a product
+of cost \(N\).
+
+\begin{proposition}
+Every product costs at least \(N\). The column relaxation
+attains \(N\).
+\end{proposition}
+\begin{proof}
+Write \(C,R\) for sums of the two factors of a feasible
+product, and \(\alpha,\beta\) for minimum sums over
+\(a,b\) columns. Both minima are positive. Concatenation gives
+\[
+ C\ge qt\beta,\qquad C\ge qr\beta+a\alpha,\qquad
+ R\ge f/\beta+1/\alpha .
+\]
+Indeed \(W=qrb+a^2\), and an interval of \(a\) rows must
+cost at least \(1/\beta\), with the analogous test for
+\(b\) rows. Write \(M=fq+a\). Give the second bound on
+\(C\) coefficient \(at/M\) and the first the remainder.
+This is a convex combination since \(fq-ar=(r-2)q-r\ge0\).
+With \(z=\beta/\alpha\),
+\[
+ MCR\ge t(fq^2z+a^2)(f/z+1)=t\bigl(M^2+f(qz-a)^2/z\bigr).
+\]
+
+For the column relaxation let \((v,h)\) count the active
+intervals of lengths \(a,b\), respectively. Then \(av+qh\le
+F(H)\). Multiply this inequality at each column by the
+corresponding difference of \(F\). Each interval is charged
+at least \(qa\) per unit of weight, giving the upper bound.
+
+For equality, start \(a\) consecutive intervals of length
+\(a\) at \(kqb\) for \(0\le k<t\), each with weight one.
+Successive groups overlap in one column. For each
+\(1\le k\le r\), make a list of \(qt\) intervals of length
+\(b\), covering the width except for column \(kqb\).
+Give each interval weight \(f/r\). The active pair is
+\((1,f)\) off overlaps and \((2,f-f/r)\) on them.
+The latter lies below the chord from \((1,f)\) to \((f,0)\)
+since \(r\le f-1\). Both endpoints fit and the hull permits
+deletion of any fraction of an orientation by thinning.
+The total is \(at+fqt=N\).
+\end{proof}
+
+\section{The two sharper upper bounds}\label{upper}
+
+We first give two functions of the column index \(x\).
+Put \(\sigma=r/D,\ \rho=(2r-1)/D\), and define
+\begin{equation}\label{PQ}
+ P_x=\begin{cases}
+ \sigma&x\bmod b=0,\\ \rho&\text{otherwise},
+ \end{cases}
+ \qquad
+ P_x+Q_x=\begin{cases}
+ \rho&x\bmod a<c,\\ 2\sigma&\text{otherwise}.
+ \end{cases}
+\end{equation}
+Then \(0\le Q\le P\), since \(\sigma\le\rho\le2\sigma\).
+Every \(b\) consecutive columns have \(P\)-sum one, and
+every \(a\) consecutive columns have \((P+Q)\)-sum one.
+Indeed \(a\rho+\sigma=c\rho+2r\sigma=1\).
+On any \(a\) columns among \(b\) consecutive columns
+the \(P\)-sum is at least \(1-\rho\).
+
+\begin{lemma}\label{charge}
+There is a two-product placement price of cost \(N-2r/D\).
+There are row charges certifying the bound \(N-2/E\).
+\end{lemma}
+\begin{proof}
+Both constructions use the same marked rows. At each row
+assign a nonnegative function of \(x\), the cell price,
+and a pair \((h_y,v_y)\) charging horizontal and vertical
+tiles in the row relaxation. Let \(A=P-Q\) and \(z=b/E\).
+The table lists every nonzero assignment. Entries involving
+\(P,Q,A\) are functions of the column.
+\begin{equation}\label{table}
+\begin{array}{l|lll}
+\text{Row}&\text{Cell price}& h_y& v_y\\ \midrule
+ a-1,\ fa+1&P&1&(q+1/E)/a\\
+ ka,\quad 1\le k\le f &Q&z&(qz+1/E)/a\\
+ ka+i,\quad 1\le i<k\le f-1&A/(f-2)&1/q&1/a\\
+ (k+1)a-1,\quad 1\le k\le f-1&
+  (1-(k-1)/(f-2))A&1-z-(k-1)/q&qh_y/a
+\end{array}
+\end{equation}
+Here \(z<1/q\), so the final entries are nonnegative.
+Every cell price is a nonnegative combination of \(A,Q\)
+with coefficients depending on \(y\) only.
+
+Call the marks \(ka\) the internal marks. Between marks
+\(ka,(k+1)a\) group \(k\) consists of \(k-1\) early points
+and the last point at \((k+1)a-1\). Its totals are
+\(A,1-z\) in cell price and \(h\). Each next group moves
+one additional share \((A/(f-2),1/q)\) from its last point
+to the next early point.
+
+An interval of \(a\) rows that contains an end mark at
+\(a-1\) or \(fa+1\) gives price at least \(P\) and \(h\)-sum
+at least one. Any other such interval contains exactly
+one internal mark and either a whole group or a suffix of
+one group with the prefix of the next. The new prefix has
+at least the totals of the omitted prefix, so the same
+bounds hold. Thus horizontal tiles are covered.
+
+An interval of \(b=a+1\) rows starting before \(a\) or
+after \((f-1)a\) contains an end mark and an internal mark.
+An interval starting at \(ka\) with \(1\le k\le f-1\)
+contains two internal marks and all of group \(k\).
+In either case the price dominates \(P+Q\), and the
+\(v\)-sum is at least \((q(1+z)+2/E)/a=1\).
+
+Otherwise the start is \(ka+i\) with \(1\le i<a\) and
+\(1\le k\le f-2\). The interval includes the last point of
+group \(k\) and the next internal mark. Each early point
+missed in group \(k\) has a counterpart one position later
+relative to the next mark, within the interval. The first
+early point of the new group is also included. The price
+therefore dominates \(P+A/(f-2)\), and the \(h\)-sum is
+at least \(1+1/q\), enough for the \(v\)-sum to reach one.
+On \(a\) consecutive columns the price is at least
+\[
+      1-\rho+\frac{1-2\rho}{f-2}\ \ge\ 1,
+\]
+since \(f\rho\le a\rho<1\). This covers every vertical tile.
+
+In a column the sum of the cell prices is
+\(2P+fQ+(f-1)A=(f+1)P+Q\).
+The full width has \(P\)-sum \(qt+\sigma\) and
+\((P+Q)\)-sum \(ta-2r\sigma\) since \(W=ta^2-r\).
+Thus the cost is \(N-(2r-f)\sigma=N-2r/D\).
+
+For the row bound write \(g_y=av_y-qh_y\). The table
+has \(g_y=1/E\) at both ends and all internal marks and
+zero elsewhere. At every row \(h_y\ge b g_y\).
+The charge pair is
+\[
+  (h_y,v_y)=(h_y-bg_y)(1,q/a)+g_y(b,a),
+\]
+since \(a^2=qb+1\). Its value on any feasible row is
+at most \(qt h_y+g_y\), by the score and the width.
+Summing gives \(qt(f+1+z)+(f+2)/E=N-2/E\).
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plot,x=.374cm,y=.68cm]
+ \foreach \x in {0,5,...,25}{
+   \draw[ink!20] (\x,0)--(\x,3);
+   \node[below,font=\scriptsize] at (\x,-.08) {\(\x\)};}
+ \foreach \i/\word in {0/{End},1/{Group},2/{Internal}}{
+   \node[left] at (-.3,\i+.5) {\word};
+   \draw[ink!14] (0,\i+.5)--(26,\i+.5);}
+ \draw[ink!35] (0,0) rectangle (26,3);
+ \foreach \i in {4,21}
+   \fill[ink] (\i+.15,.15) rectangle ++(.70,.70);
+ \foreach \i in {9,14,19}
+   \fill[teal] (\i+.12,1.18) rectangle ++(.76,.64);
+ \foreach \i in {11,16,17}
+   \fill[teal] (\i+.5,1.5) circle (2.7pt);
+ \foreach \i in {5,10,15,20}
+   \fill[rust] (\i+.15,2.15) rectangle ++(.70,.70);
+ \draw[ink,line width=.8pt] (12,3.1)--(12,3.45)--(18,3.45)--(18,3.1);
+ \node[above,font=\footnotesize] at (15,3.46) {Six rows};
+ \node[right] at (26,-.32) {\(y\)};
+\end{tikzpicture}
+\caption{The prices for \(r=3,\ q=4\), with height measured
+horizontally. The bracketed interval misses the early point
+\(11\) and gains \(16,17\). The final point of the third
+group, at \(19\), has zero cell price but a positive row charge.}
+\label{fig:marks}
+\end{figure}
+
+\section{Attaining the row bound}
+
+Put \(\lambda=qa/E<1\).
+For \(0\le k\le f\) start vertical weight \(V_k\) at
+height \(ka\). Give each even \(k\) weight \(a\), give
+\(k=1\) weight \(b\lambda\), and give the other odd indices
+zero. For horizontal tiles put weights \(X_k,Z_k\) at
+\(ka,ka+1\), respectively, where
+\[
+ Z_k=\frac qa\sum_{j<k}V_j+\frac{\lambda}a\min(k,2),
+ \qquad X_k=qt-\frac qa V_k-Z_k.
+\]
+These are nonnegative because \(Z_0=0\), the expression
+for \(X_k\) is nonincreasing and \(X_f=q-(qb+2)\lambda/a=0\).
+
+Writing horizontal counts first, the following three pairs fit.
+\[
+   L_0=(qr,a),\qquad L_1=(qt,0),\qquad
+   L_2=(qr-a,a+b).
+\]
+The first and third fill the width. On
+\([ka+1,(k+1)a)\) the active pair is
+\((X_k+Z_k,V_k)\), a mixture of \(L_0,L_1\)
+with weight \(V_k/a\) on \(L_0\), since \(b\lambda<a\).
+The initial and final rows use \(L_0\).
+On row \(ka\), \(1\le k\le f\), the active pair is
+\((X_k+Z_{k-1},V_k+V_{k-1})\). At \(k=1,2\)
+this is \((1-\lambda)L_0+\lambda L_2\). Otherwise it equals
+\(L_0\). The total start weight is
+\[
+         (f+1)qt+(ra+b\lambda)/a=N-2/E .
+\]
+This proves equality in the row bound.
+
+\section{Two complementary interval lists}\label{lists}
+
+The main issue is to assign positions that persist across
+the rows. Start with four functions on columns. Each will
+specify the weight of a list of intervals covering the
+given column. We will distribute the starts of these
+intervals among the heights in the next section.
+
+Set
+\[
+ K=\frac{2a}{D},\qquad L=\frac{2c}{D},\qquad
+ V=1-K,\qquad B=rV .
+\]
+We have \(0<L<K<1\), \(cK=aL\), \(L+2B=f\).
+Put mass \(2/D\) at each of the \(ac\) columns
+\begin{equation}\label{Tdef}
+             x=(i+1)a+jb,\qquad
+             0\le i<a,\quad 0\le j<c ,
+\end{equation}
+and zero elsewhere. Denote the resulting function by \(T(x)\).
+These columns are distinct by their two residues
+\(x\bmod b=a-i\) and \(x\bmod a=j\). They lie in
+\([0,W)\), since \(i+j+1\le a+c-1\le qt\) and
+\(x=(i+j+1)b-1-i\).
+Define \(U(x)\) to be \(V\) at the \(r\) columns
+\[
+         x=sqb,\qquad 1\le s\le r ,
+\]
+and zero elsewhere. Their residues modulo \(b,a\)
+are respectively zero and \(a-s\).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plot,x=.71cm,y=.63cm]
+ \node[above] at (2.5,6.9) {\(T\), mass \(1/14\) per entry};
+ \foreach \i in {0,...,4}
+    \node at (\i+.5,6.35) {\(\i\)};
+ \node[left] at (-.2,6.35) {\(i\)};
+ \foreach \j in {0,1}{
+   \node[left] at (-.2,5.5-\j) {\(j=\j\)};
+   \foreach \i in {0,...,4}{
+      \pgfmathtruncatemacro{\xx}{5*(\i+1)+6*\j}
+      \fill[cool!50] (\i,5-\j) rectangle ++(1,1);
+      \node at (\i+.5,5.5-\j) {\(\xx\)};}}
+ \draw[step=1,ink] (0,4) grid (5,6);
+ \begin{scope}[shift={(8,0)}]
+ \node[above] at (1.5,6.9) {\(U\), mass \(9/14\) per entry};
+ \foreach \i in {1,2,3}{
+   \node at (\i-.5,6.35) {\(\i\)};
+   \fill[warm] (\i-1,5) rectangle ++(1,1);
+   \node at (\i-.5,5.5) {\(\the\numexpr24*\i\relax\)};}
+ \draw[step=1,ink] (0,5) grid (3,6);
+ \node[left] at (-.2,6.35) {\(s\)};
+ \end{scope}
+ \begin{scope}[shift={(0,1.6)},x=.071cm]
+ \foreach \x in {0,24,48,72,96}{
+   \draw[ink!30] (\x,-.7)--(\x,1.55);
+   \node[below,font=\scriptsize] at (\x,-.7) {\(\x\)};}
+ \draw[ink!45] (0,1)--(97,1);
+ \draw[ink!45] (0,0)--(97,0);
+ \node[left] at (-2,1) {\(T\)};
+ \node[left] at (-2,0) {\(U\)};
+ \foreach \x in {5,10,15,20,25,11,16,21,26,31}
+    \fill[teal] (\x+.5,1) circle (1.7pt);
+ \foreach \x in {24,48,72}
+    \fill[rust] (\x-1.2,-.25) rectangle (\x+2.2,.25);
+ \node[right] at (99,-.72) {\(x\)};
+ \end{scope}
+\end{tikzpicture}
+\caption{The two mass patterns on \(97\) columns.
+Each table entry is a column number. Increasing \(i\)
+moves a \(T\)-entry forward by five, and increasing \(j\)
+moves it forward by six.}
+\label{fig:transport}
+\end{figure}
+
+\begin{lemma}\label{interval}
+The following four column loads come from weighted
+interval lists.
+\[
+\begin{array}{l|cc}
+ &\text{Length }b&\text{Length }a\\ \midrule
+ \text{First pair} & L+T(x) & K-T(x)\\
+ \text{Second pair} & B-U(x) & V+U(x).
+\end{array}
+\]
+\end{lemma}
+\begin{proof}
+For a load function \(G\), extend by zero outside the board.
+For length \(w\) let
+\[
+   C_w(x)=\sum_{j\ge0}G(x-jw).
+\]
+If these sums are nondecreasing and all full residue
+sums are equal, put start weight \(C_w(x)-C_w(x-1)\) at
+each \(x\). These differences are nonnegative, vanish
+outside \(0\le x\le W-w\), and telescope over the last
+\(w\) starts to \(G(x)\). We check the two conditions.
+
+For length \(b\), residue zero occurs \(qt+1\) times and
+the others \(qt\) times. Each positive residue has total
+\(T\)-mass \(L\), and residue zero has total \(U\)-mass \(B\).
+Thus both load functions have equal full residue sums.
+For \(L+T\), as a positive residue increases by one,
+the index \(i\) in \eqref{Tdef} decreases by one and
+each of the \(c\) deposits occurs one block earlier since
+\(x=(i+j)b+(a-i)\). Thus within a block the partial
+sums are nondecreasing. The move from the last residue
+to zero adds one more \(L\), enough to cover even all
+the previous deposits. For \(B-U\) only residue zero
+is reduced, and the drop never exceeds \(B\).
+Truncating at the right wall preserves these comparisons
+because the final partial sums all agree.
+
+For length \(a\), residues \(0,\ldots,c-1\) occur \(ta\)
+times and the remaining ones \(ta-1\) times.
+The former have total \(T\)-mass \(K\) and the latter
+have total \(U\)-mass \(V\), one deposit per residue.
+Both lists again have equal full residue sums.
+At residue \(j<c\), the \(i\)-th deposit of \(T\) occurs
+in block \(i+1+j\), so all the subtractions move later
+as the residue increases. At residue \(a-s\) the deposit
+of \(U\) occurs in block \(as-1\) since \(qb=a^2-1\).
+Thus these additions move earlier as the residue increases.
+The transition between the two sets of residues gives no
+decrease. At the return to zero, the extra \(K\) or \(V\)
+covers the full possible change. This proves the lemma.
+\end{proof}
+
+\section{Splitting the lists among heights}\label{lift}
+
+We now give the coefficients for making copies of the four
+lists. We use ordered pairs of coefficients for the first
+and second lists of a given length. For instance \((x,y)\)
+at length \(b\) gives column load \(x(L+T)+y(B-U)\).
+
+Put \(\gamma=L/(K+L)\). For \(0\le k\le f\), set
+\begin{align}
+ u_k &=\tfrac2f\ind{k\ \text{odd}},\nonumber\\
+ \alpha_k &=
+ \begin{cases}
+ (1-\gamma/2)/f&k=0,f,\\
+ \gamma/f& k\text{ odd},\\
+ (2-\gamma)/f&\text{otherwise},
+ \end{cases}
+ &
+ \beta_k &=\frac{1-(K+L)\alpha_k-Bu_k}{V+B}.
+ \label{coeff}
+\end{align}
+Use the length-\(a\) lists with coefficients
+\((\alpha_k,\beta_k)\) for vertical placements starting at
+height \(ka\). Use the length-\(b\) lists for horizontal
+placements at \(ka+1\) with coefficients
+\begin{equation}\label{shift}
+ z_k=\left(\frac{k}{f}-\sum_{i<k}\alpha_i,\quad
+                \sum_{i\le k}u_i-\sum_{i<k}\beta_i\right),
+\end{equation}
+and at \(ka\) with coefficients
+\[
+             x_k=(\alpha_k,u_k+\beta_k)-z_k .
+\]
+
+\begin{lemma}
+All coefficients are nonnegative. The resulting placements
+fit in the pallet and give load at most one.
+\end{lemma}
+\begin{proof}
+The sums of \(u_k\) and \(\alpha_k\) are one.
+The sum of \(\beta_k\) is one as well since
+\(L+2B=f\) and \(V=1-K\).
+For odd \(k\), \(\beta_k=0\) by \(L+2B=f\).
+For even \(k\) we have \(0\le\beta_k\le 2/f\). Indeed,
+after multiplying its numerator by \(f\), the smallest
+possibility is \(f-2K-L>0\) and the largest is
+\(f-K-L/2\le2(V+B)\) since \(K+L/2<2\).
+
+For the first coordinates in \eqref{shift} and its complement,
+\[
+      \sum_{i<k}\alpha_i\le k/f\le\sum_{i\le k}\alpha_i .
+\]
+For \(k<f\) the last sum equals
+\((k+1-\gamma/2)/f\) if \(k\) is even and
+\((k+\gamma/2)/f\) if it is odd. For the second coordinates,
+\(\sum_{i<k}\beta_i\le\sum_{i\le k}u_i\) by counting
+even and odd indices and using \(\beta_i\le2/f\).
+Reversing the symmetric sequences and using their equal
+totals gives \(\sum_{i<k}u_i\le\sum_{i\le k}\beta_i\).
+This verifies nonnegativity. Also \(z_0=x_f=(0,0)\).
+The starts are therefore valid by height, and
+Lemma~\ref{interval} handles width.
+
+Write \(Y_k\) for the load of the vertical starts at
+\(ka\) in a fixed column. Between \(ka+1\) and
+\((k+1)a\) the active weights come from just this index.
+Including its two horizontal lists gives column load
+\begin{align*}
+ &Y_k+\alpha_k(L+T)+(u_k+\beta_k)(B-U)\\
+ &\qquad=(K+L)\alpha_k+(V+B)\beta_k+Bu_k-u_kU
+       =1-u_kU .
+\end{align*}
+The first and last rows also have this formula at \(k=0,f\),
+respectively. At row \(ka\), \(1\le k\le f\), the two
+vertical contributions are \(Y_{k-1},Y_k\). The active
+horizontal coefficients are \(z_{k-1}+x_k\), equal to
+\[
+          (\alpha_{k-1}+\alpha_k-1/f,\ \beta_{k-1}+\beta_k).
+\]
+Adding gives
+\[
+    2-B(u_{k-1}+u_k)-(L+T)/f=1-T/f
+\]
+since \(u_{k-1}+u_k=2/f\). Both formulas bound the load
+by one.
+\end{proof}
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{main}]
+The total coefficients on the length-\(b\) lists are
+\((1,2)\), and on the length-\(a\) lists \((1,1)\).
+Their total start weights are the common residue sums
+from Lemma~\ref{interval}, respectively
+\[
+    (qt+1)L,\quad qt B,\quad (ta-1)K,\quad taV .
+\]
+Thus the packing has total weight
+\(qtf+ta+L-K=N-2r/D\), attaining Lemma~\ref{charge}.
+A nonzero nonnegative matrix of rank one factors into
+nonnegative vectors by taking a nonzero column and the
+ratios to it. The product bound thus excludes ordinary
+rank one as well as nonnegative rank one.
+
+For whole tiles use \(f\) rows of \(qt\) horizontal tiles
+and one row of \(ta-1\) vertical tiles. The last row fits
+since \(r<a\). These \(N-1\) tiles meet the integral
+upper bound.
+\end{proof}
+
+\section{Binary certificates and direct access}\label{read}
+
+\begin{proof}[Proof of Theorem~\ref{reader}]
+Divide all coordinates by \(g\) and floor them. The
+separation and load argument of Section~1 applies because
+both tile lengths are now integral. Conversely multiply
+an integer layout by \(g\). The same maps preserve both
+projections. Indeed a set of projected intervals sharing
+a row after flooring overlapped pairwise before flooring
+and hence shared an original row. The fitting pairs in the
+other direction are unchanged. Their convex hull allows
+coordinatewise decrease by thinning.
+
+To transport a price, compose each prefix sum with
+\(z\mapsto\fl{z/g}\), then take successive differences.
+The cost is unchanged, and every physical tile interval
+maps to one with the required length. Thus the upper
+bounds use the same numbers of products in original units.
+The interval concatenations giving the one-product lower
+bound still fit.
+
+Sort the two reduced tile lengths and the two reduced
+walls. The longer wall is \(W\). Recover \(q=a-1\),
+\(f=(H-b)/a\) by exact division, and \(r=f/2+1\).
+Check \eqref{param} and \eqref{board}. An unmatched
+instance remains undecided. Let \(L_0\) be the largest
+bit length among the five inputs. Encode \(r,q\) in
+that order as two unsigned fields of \(L_0\) bits each,
+padding with zeros. Both are bounded by input lengths
+in physical units. Check the exact binary syntax, equality
+to the recovered fields, the hypotheses and the totals in
+the proofs. The verified record certifies the capacity.
+The original request is feasible exactly when \(n<N\).
+In that case retain the first \(n\) tiles of the two
+grids in row order. Every member of the stated family
+has a record by the recovery formulas.
+
+We give details of access to the longer descriptions.
+
+\smallskip
+\noindent\emph{Fractional placements.}
+Use an index \(k=0,\ldots,f\). Within \(k\), list the
+horizontal starts at \(ka\) in order of increasing column,
+then the ones at \(ka+1\), then the vertical ones at
+\(ka\). Include zero weights to keep the block lengths
+\(W-b+1,W-b+1,W-a+1\) fixed. Lists of zero total weight may be ignored. Division locates any slot. To evaluate a
+prefix of \eqref{coeff}, count the even and odd indices
+and account for the two endpoints separately. Thus
+\eqref{shift} takes boundedly many operations.
+
+To get the start weights from Lemma~\ref{interval}, for
+residue \(s\) and block index \(m\) count deposits through
+that block. At length \(b\) and \(s>0\), set \(i=a-s\)
+and count \(0\le j<c\) with \(i+j\le m\). At length \(a\)
+and \(s<c\), set \(j=s\) and count \(0\le i<a\) with
+\(i+1+j\le m\). These counts multiplied by \(2/D\)
+give the two prefixes of \(T\), with zero on other
+residues. For \(U\) count \(1\le j\le r\) with
+\(qj\le m\) at residue zero modulo \(b\).
+At residue \(s\ge c\) modulo \(a\) test
+\(a(a-s)-1\le m\). Each deposit is \(V\).
+The constant parts of the four lists contribute the
+constant times \(m+1\). Two such prefix evaluations give
+each start. Multiply coordinates and lengths by \(g\)
+and undo the wall exchange.
+
+\smallskip
+\noindent\emph{Prices and projections.}
+In \eqref{PQ} a column prefix uses one division per
+period. In \eqref{table} the two end rows are tested
+directly. Count the internal marks by division by \(a\).
+Each complete group adds exactly \(A\) to the cell
+price. In the only possible incomplete group \(k\),
+the number of early marks below integer height \(z\)
+is \(\max(0,\min(k-1,z-1-ka))\). This gives two
+one-dimensional prefix factors in each direction, so
+a rectangular sum uses a bounded number of products
+of differences. The single-product score \(F(z)\) is
+also immediate. With \(m=\fl{z/b}\) compare \(am\)
+with \(z-m-1\) when \((m+1)a\le z\), using \(am\)
+alone otherwise. Indeed at each feasible list length
+\(j>m\) the best score is
+\(qj+(z-ja)=z-j\).
+Both projected lists have direct formulas. The row
+prefix \(\sum_{j<k}V_j\) uses the number of even indices
+and the test \(k>1\). In the column lists, compare the interval number
+with \(kq\) to account for the unit gap in list \(k\).
+
+Gcd and fixed-field processing take polynomial bit time.
+All displayed queries otherwise take a bounded number
+of arithmetic operations. The numerators and denominators
+have linear bit length because the explicit formulas
+have bounded degree in the fields. The universal load
+and coverage checks follow from the proved inequalities.
+No verification loop needs to visit the individual
+placements or cells.
+\end{proof}
+
+\subsection*{Scope and checks}
+The reader \texttt{even\_layers.py} uses the two-field
+certificate. Its companion \texttt{audit\_even\_layers.py}
+tests the arithmetic and the geometry separately. The
+expanded checks on small boards complement the proof.
+The requirement \(b-a=1\) in the reduced units is used
+in \eqref{Tdef}. With larger differences the two orders
+of deposits need not be compatible. The argument does
+not guarantee a short description on every binary input.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the problem, directed the
+investigation and specified the verification and publication
+criteria. OpenAI Codex developed the arguments, illustrations,
+manuscript and software and carried out the literature
+searches and computational checks.
+
+\begin{thebibliography}{9}
+
+\bibitem{Odd}
+N. Abdul-Hadi, \emph{Fractional pallet loading with an odd
+number of short layers}, companion preprint (2026).
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J. O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading.
+\url{https://topp.openproblem.net/p55}, accessed 29 December 2026.
+
+\bibitem{LA}
+A.~N. Letchford and A. Amaral,
+\emph{Analysis of upper bounds for the pallet loading problem},
+European J. Oper. Res. \textbf{132} (2001), 582--593.
+\href{https://doi.org/10.1016/S0377-2217(00)00163-6}{doi:10.1016/S0377-2217(00)00163-6}.
+
+\bibitem{Marenco}
+J. Marenco,
+\emph{Column (and row) generation algorithms for the pallet
+loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+\end{thebibliography}
+\end{document}

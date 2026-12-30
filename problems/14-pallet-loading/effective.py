@@ -5,7 +5,7 @@ exhaustive=True. On other inputs it can still return a proved answer.
 SearchLimit means that a search was not exhausted. ValueError means
 the inputs are invalid or the requested guarantee does not apply.
 """
-from additional_bounds import LARGE_WALL, additional, large_pallet
+from additional_bounds import LARGE_WALL, additional, central_case, large_pallet
 from capacity_lift import bounds as equivalent_bounds
 from cyclic import bar_bound, footprint, normalized
 from distant import _compact
@@ -90,6 +90,9 @@ def decide(A, B, u, v, n, *, exhaustive=False):
         return n <= sum(g.columns*g.rows for g in side_three(W, H, a, b))
     if H >= 3*a*b and W >= 30*a*a*b:
         return True
+    special = central_case(A,B,u,v,n)
+    if special is not None:
+        return special[0]
     if H >= LARGE_WALL*a*b:
         decision = large_pallet(A, B, u, v, n)
         if decision is not None:

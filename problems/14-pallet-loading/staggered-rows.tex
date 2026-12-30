@@ -1,0 +1,1863 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.18in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{url}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Staggering equal rectangles across successive rows of a pallet},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\N}{\mathbb Z_{\ge0}}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\ind}[1]{[\,#1\,]}
+\definecolor{ink}{HTML}{173342}
+\definecolor{across}{HTML}{F7EAC4}
+\definecolor{upright}{HTML}{85B8C8}
+\definecolor{sea}{HTML}{075D69}
+\definecolor{gold}{HTML}{90501A}
+\definecolor{quiet}{HTML}{5A6E79}
+\tikzset{plate/.style={font=\small,text=ink,line join=round,line cap=round,
+    >=Stealth}, guide/.style={quiet,densely dashed,line width=.42pt},
+  wall/.style={ink,line width=.74pt}, edge/.style={ink,line width=.36pt}}
+\setlength{\emergencystretch}{1.65em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title[Staggering equal rectangles across a pallet]{Staggering equal rectangles across successive rows of a pallet}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 90C27. Secondary 52C15, 68Q25}
+\keywords{Pallet loading, rectangle packing, weighted intervals, binary input}
+\date{}
+
+
+\newcommand{\packetrow}[6]{%
+  \path[fill=#1] (#2,#3) rectangle ++(#4,{#5*#6});
+  \ifnum#6>1
+    \foreach \ii in {1,...,\number\numexpr#6-1\relax}{
+      \draw[ink!56,line width=.26pt] (#2,{#3+\ii*#5}) -- ++(#4,0);}
+  \fi
+  \draw[edge] (#2,#3) rectangle ++(#4,{#5*#6});}
+\newcommand{\Run}{\mathcal R}
+\newcommand{\Peak}{\mathcal D}
+
+\begin{document}
+\begin{abstract}
+How much width is needed to pack \(1\,965\) copies of a
+\(55\times61\) rectangle at height \(800\)?
+We prove that the least width is \(8\,242\), even for finite
+fractional packings. The proof extends to a family in
+which each complete column of groups of tiles has \(f\) short
+and \(s\) long intervals. Write \(f=(K-1)(s+1)-h\), with
+\(K\ge3\) and \(1\le h<s\). A counting bound on the peak number
+of simultaneous long intervals is attained geometrically throughout
+\(s/h\le K-1/(K-1)\) and on further sequences of ratios.
+A second family meets a stronger lower bound when \(s>Kh\).
+The construction passes spare width from one column to another at
+packet boundaries. We give bounds outside the exact ranges and a
+polynomial bit algorithm to recognize the instances and read
+individual tile coordinates.
+\end{abstract}
+\maketitle
+
+\section{One more unit of width}\label{intro}
+
+At width \(8\,241\) and height \(800\) the available area exceeds
+that of \(1\,965\) rectangles of size \(55\times61\) by \(225\).
+Is that enough? The degree tests of \cite{Degree} permit
+\(1\,215\) tiles of width \(61\) and \(750\) of width \(55\).
+Yet every packing falls short. At width \(8\,242\) all
+\(1\,965\) fit, as in Figure~\ref{fig:lead}.
+
+The important lengths here are
+\[
+     549=9\cdot61,\qquad 550=10\cdot55,\qquad
+     800=9\cdot55+5\cdot61.
+\]
+A horizontal row of nine tiles of width \(61\) makes a
+\emph{packet} \(A\), and ten of width \(55\) make a packet \(B\).
+Each of fifteen columns, called \emph{lanes}, contains nine \(A\)'s
+and five \(B\)'s. Every lane receives \(549\) units of width.
+We must share seven more units, each providing the extra width
+of one \(B\) at a time.
+
+Why will six units never do? For the lower bound we allow
+nonnegative weights on finitely many placements, with the
+weight over each point at most one. We ask for the given total
+weight of tiles. In this relaxation there is no requirement that
+tiles come in packets. Nonetheless the counts at each height
+force a weighted collection of lane orders. Each extra unit can
+serve at most twelve \(B\)'s and \(6\cdot12<15\cdot5\).
+The transition from tile weights to lane orders is in
+Section~\ref{pricing}. Section~\ref{tracks} proves the limit
+of twelve.
+
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[plate,x=.193cm,y=.0081cm]
+\packetrow{upright}{0}{0}{5}{61}{5}
+\packetrow{across}{0}{305}{4}{55}{9}
+\packetrow{across}{5}{0}{4}{55}{6}
+\packetrow{upright}{4}{330}{5}{61}{5}
+\packetrow{across}{4}{635}{4}{55}{3}
+\packetrow{upright}{9}{0}{5}{61}{3}
+\packetrow{across}{9}{183}{4}{55}{9}
+\packetrow{upright}{8}{678}{5}{61}{2}
+\packetrow{across}{14}{0}{4}{55}{6}
+\packetrow{upright}{13}{330}{5}{61}{5}
+\packetrow{across}{13}{635}{4}{55}{3}
+\packetrow{upright}{18}{0}{5}{61}{3}
+\packetrow{across}{18}{183}{4}{55}{9}
+\packetrow{upright}{17}{678}{5}{61}{2}
+\packetrow{across}{23}{0}{4}{55}{5}
+\packetrow{upright}{22}{275}{5}{61}{5}
+\packetrow{across}{22}{580}{4}{55}{4}
+\packetrow{upright}{27}{0}{5}{61}{2}
+\packetrow{across}{27}{122}{4}{55}{9}
+\packetrow{upright}{26}{617}{5}{61}{3}
+\packetrow{across}{32}{0}{4}{55}{5}
+\packetrow{upright}{31}{275}{5}{61}{5}
+\packetrow{across}{31}{580}{4}{55}{4}
+\packetrow{upright}{36}{0}{5}{61}{2}
+\packetrow{across}{36}{122}{4}{55}{9}
+\packetrow{upright}{35}{617}{5}{61}{3}
+\packetrow{across}{41}{0}{4}{55}{4}
+\packetrow{upright}{40}{220}{5}{61}{5}
+\packetrow{across}{40}{525}{4}{55}{5}
+\packetrow{upright}{45}{0}{5}{61}{1}
+\packetrow{across}{45}{61}{4}{55}{9}
+\packetrow{upright}{44}{556}{5}{61}{4}
+\packetrow{across}{50}{0}{4}{55}{4}
+\packetrow{upright}{49}{220}{5}{61}{5}
+\packetrow{across}{49}{525}{4}{55}{5}
+\packetrow{upright}{54}{0}{5}{61}{5}
+\packetrow{across}{54}{305}{4}{55}{4}
+\packetrow{across}{53}{525}{4}{55}{5}
+\packetrow{across}{59}{0}{4}{55}{6}
+\packetrow{upright}{58}{330}{5}{61}{1}
+\packetrow{across}{58}{391}{4}{55}{3}
+\packetrow{upright}{57}{556}{5}{61}{4}
+\packetrow{across}{63}{0}{4}{55}{9}
+\packetrow{upright}{62}{495}{5}{61}{5}
+\draw[wall] (0,0) rectangle (67,800);
+\foreach \x/\l in {2/0,12/2,21/4,30/6,39/8,48/10,57/12,65/14}
+ \node[below=2pt] at (\x,0) {\(\l\)};
+\draw[<->,edge] (-2,0)--node[fill=white,inner sep=2pt,rotate=90]{\(800\)}(-2,800);
+\draw[edge,fill=across] (5,859) rectangle ++(4,55);
+\node[right] at (10,887) {\(A\) \quad nine tiles};
+\draw[edge,fill=upright] (36,856) rectangle ++(5,61);
+\node[right] at (42,887) {\(B\) \quad ten tiles};
+\end{tikzpicture}
+\caption{Fifteen lanes at width \(15\cdot549+7\). Each small
+rectangle represents one packet. The excess width of a \(B\)
+is exaggerated by drawing the packet widths as \(4\) and \(5\).
+Heights keep the ratio \(55:61\). The white gaps let a lane move
+sideways between consecutive packets.}
+\label{fig:lead}
+\end{figure}
+
+The unrestricted question asks for the complexity of pallet loading
+with five positive integers in binary \cite{TOPP}. The board and the
+tile have prescribed sides, the tiles can turn through right angles,
+and their interiors must be disjoint. Translations can be real.
+Even a drawing with one item per packet can be exponentially large.
+The results below give a formula for the least width on a class of
+inputs and a way to locate any one tile using the five numbers.
+The general question remains open.
+
+The companion paper \cite{Packet} treats the passage to weighted
+intervals and gives an exact construction at \((f,s)=(9,4)\).
+The paper \cite{Degree} develops the counting bound for unequal
+numbers of short and long packets, the degree tests and constructions
+by rotation. We repeat the counting proof to analyze when it can be
+tight. Our geometric problem is to place all the intervals at fixed
+horizontal coordinates for their entire duration. Sections
+\ref{low}--\ref{extra} give the constructions. We combine them
+in Section~\ref{combine}, then describe direct access to a tile
+in Section~\ref{reader}.
+
+\section{Bounds and exact ranges}\label{statements}
+
+Take integer lengths \(0<a<b\), put \(u=b-a\) and choose integers
+\[
+ L=s+1,\qquad K=r+1,\qquad f=rL-h,\qquad
+ r\ge2,\quad 1\le h<s,\quad su<a.
+\]
+For the moment packets may have arbitrary widths \(U\) and
+\(U+\delta\), where \(U,\delta>0\). Their heights are \(a\)
+and \(b\), respectively. Each \emph{word} of \(f\) letters \(A\)
+and \(s\) letters \(B\) divides the height \(H=fa+sb\) into
+intervals of these lengths, read upwards.
+
+Let \(t\) be a positive integer. A weighted schedule assigns
+nonnegative real weights to words, of total weight \(t\).
+Its \emph{peak} is the maximum weight of active \(B\)'s at any
+height. Throughout, intervals include the lower endpoint and
+exclude the upper. A geometric layout uses \(t\) words of unit
+weight and puts their packets, in lane order, within
+\[
+                             tU+d\delta.
+\]
+We call the integer \(d\) the \emph{budget}. The peak of such a
+layout is at most \(d\), since every lane has an active packet
+at each height. A schedule alone does not assign horizontal
+coordinates.
+
+Define the counting bound and its refinement by
+\begin{align}
+  D_0&=\ce{\frac{st}{Ks-h}}, \label{track}\\
+  D&=\max\left\{D_0,\
+    \ce{\frac{(rL+1)t}{r(KL-h+1)}},\ D_2\right\},\qquad
+  D_2=
+   \begin{cases}
+    \displaystyle\ce{\frac{(Ks-1)t}{K(Ks-h-1)}}&s>Kh,\\
+    0&s\le Kh .
+   \end{cases} \label{D}
+\end{align}
+To state the constructive bound put \(\eta=Kh-s\) and \(J=-\eta\).
+We first describe the case
+\begin{equation}\label{special}
+                      0<KJ\le rh+1.
+\end{equation}
+Put \(V=\fl{(Ks-1)/h}=K^2+\fl{(KJ-1)/h}\).
+Divide \(t\) into \(b'\) complete blocks and a remainder \(T\),
+and set
+\begin{equation}\label{Fspecial}
+ \begin{aligned}
+ t&=b'K(V-1)+T,\qquad 0\le T<K(V-1),\\
+ F&=b'V+\ce{\frac{(Ks-1)T}{K(Ks-h-1)}} .
+ \end{aligned}
+\end{equation}
+Outside \eqref{special} use
+\begin{equation}\label{alpha}
+ \alpha=
+ \begin{cases}
+       1/K& \eta\le0,\\
+       h/s& \eta>0,\ h\le r\eta,\\
+       z/(Kz-c)&0<r\eta<h,\quad
+       c=\ce{\dfrac{\eta}{h-r\eta}},\quad z=rc+1.
+ \end{cases}
+ \qquad F=\ce{\frac{t}{K-\alpha}} .
+\end{equation}
+Thus \(K-\alpha\) lanes fit per unit of budget up to rounding.
+
+\begin{theorem}\label{main}
+Any integer budget bounding the peak of a weighted schedule
+is at least \(D\). A geometric layout exists at budget \(F\).
+In particular \(D_0=D=F\) for every \(t\) in each of the ranges
+\begin{equation}\label{exact}
+ \frac{s}{h}\le K-\frac1r,\qquad
+ \frac{s}{h}=K,\qquad
+ \frac{s}{h}=K-\frac{1}{r+1/c}\quad(c=1,2,\ldots).
+\end{equation}
+Under \eqref{special}, we have \(D=F\) for \(t\le K(V-1)\),
+and for every \(t\) if \(h\mid KJ-1\).
+In the ranges of \eqref{exact} the counting inequality before rounding is sharp
+for weighted schedules with real peak. Evaluating the bounds and
+locating any packet of the layout take polynomial time in the
+binary input length, for integral widths.
+\end{theorem}
+
+For instance \(K=3\) gives all ratios at most \(5/2\), the
+ratios \(8/3,13/5,18/7,\ldots\), and \(3\). At \(9\) short
+and \(5\) long packets we have \(r=2,h=3\), hence \(D_0=\ce{5t/12}\).
+At \(t=15\) this gives the seven extra units in Figure~\ref{fig:lead}.
+None of the ranges in \eqref{exact} requires a separate
+divisibility hypothesis.
+
+\begin{corollary}\label{applied}
+Suppose also \((f-1)u<a\). Take relatively prime positive
+integers \(p,q\) and a board height \(H'\) satisfying
+\begin{equation}\label{slopes}
+   \frac ba<\frac pq<\frac f{f-1},
+   \qquad H\le H'<H+\min(u,a-su).
+\end{equation}
+Set
+\[
+   U=qb,\qquad \delta=pa-qb,\qquad W_0=tU,
+   \qquad N=t(fq+sp).
+\]
+Let \(\iota\in\{1,\ldots,p-1\}\) be the inverse of \(q\)
+modulo \(p\). If
+\begin{equation}\label{price}
+                       D\delta\le R:=\frac{b+\iota\delta}{p},
+\end{equation}
+the least width for \(N\) tiles of sides \(a,b\), at height \(H'\),
+is between \(W_0+D\delta\) and \(W_0+F\delta\), inclusive.
+The same bounds hold for finite fractional packings of weight
+\(N\). Whenever \(D=F\) these two least widths coincide.
+One can recognize the hypotheses from the five original
+integers, and in the constructive range locate any one tile,
+in polynomial bit time.
+\end{corollary}
+
+The example uses \(p=10,q=9\), so \(\delta=1\),
+\(\iota=9\) and \(R=7\). More generally \(p=q+1\),
+\(a=qu+1\), \(b=(q+1)u+1\) with \(q\ge f\)
+give \(\delta=1\), \(R=u+1\). Taking \(u\) sufficiently large
+therefore realizes any allowed \(f,s,t\).
+The upper bound uses none of the price assumptions beyond
+positivity of the extra width.
+
+
+\section{From tiles to weighted words}\label{pricing}
+
+We include the reduction to explain why a peak obstruction
+applies even to fractional packings. The change of lengths below
+is the conservative scale argument of Fekete and Schepers~\cite{FS}.
+The grouping argument is a special case of \cite[\S9]{Packet}.
+
+\begin{lemma}\label{change}
+Assign each side length a new nonnegative length independently
+on each axis. Suppose every sum of side lengths fitting a given
+wall has new sum at most the new wall length. A fractional packing
+transfers to these new lengths with the same weights.
+\end{lemma}
+
+\begin{proof}
+Work on one axis at a time. Move a left endpoint \(x\) to the
+largest new sum over words of old length at most \(x\), and give
+the interval its prescribed new length. Appending one letter
+shows that the right endpoint is inside the new wall, and that
+two disjoint intervals stay disjoint. Consequently all rectangles
+covering a point in the new board met pairwise in the original
+board. A finite family of pairwise intersecting half-open intervals
+has a common point, so the original rectangles had one as well.
+Their total weight is at most one.
+\end{proof}
+
+On the height axis, a sum fitting \(H'\) has at most \(f+s\)
+terms. With \(f+s\) terms it has at most \(s\) sides of length
+\(b\). Thus it fits \(H\). Conversely all sums with fewer terms
+fit since \((f+s-1)b<H\) by \((f-1)u<a\).
+We may first replace the height by \(H\).
+
+\begin{lemma}\label{scores}
+Assume \eqref{slopes} and \eqref{price}. In a fractional
+packing of weight \(N\) at width \(W<W_0+D\delta\),
+the total weights of tiles of widths \(b,a\) are \(fqt,spt\),
+respectively. It induces a weighted schedule of weight \(t\)
+with peak at most \(\fl{(W-W_0)/\delta}\).
+\end{lemma}
+
+\begin{proof}
+An ordinary disjoint row of \(I\) tiles of width \(a\) and \(J\)
+of width \(b\) has score \(qI+pJ\). If this equals \(pqt+z\)
+for \(z\ge1\), then \(I\equiv z\iota\pmod p\), so
+\(I\ge z\iota-p(z-1)\). Its excess width over \(W_0\) is
+\[
+          \frac{zb+I\delta}{p}\ge zR-(z-1)\delta\ge R.
+\]
+Thus every fitting row has score at most \(pqt\).
+
+For \(1\le w\le f/(f-1)\), change heights \(a,b\) to \(1,w\).
+By the height description, the new wall \(f+sw\) suffices,
+as \((f+s-1)w\le f+sw\).
+Change widths \(a,b\) to \(1,p/q\). The score bound gives
+new width \(pt\). Let \(k,\ell\) be the weights of tiles of old
+widths \(b,a\), respectively. Lemma~\ref{change} and area give
+\[
+                  k\,p/q+\ell w\le pt(f+sw).
+\]
+Both sides agree at the interior value \(w=p/q\), since
+\(k+\ell=N\). Their slopes coincide, giving
+\(\ell=spt\) and \(k=fqt\).
+
+On each original horizontal line at height \(y\) in the
+compacted board, a fractional row is an average of disjoint
+rows. To see this, scan intervals by increasing left endpoint
+and allot each its weight in unused colors from \([0,1)\),
+releasing colors at right endpoints. Only finitely many pieces
+are needed by always taking available colors from left to right.
+A color gives a disjoint row. Integrating the average scores
+over the height yields
+\[
+                   q\ell b+pk a=pqtH.
+\]
+All disjoint rows of positive color measure have maximum
+score at every height, since loads are constant between endpoints.
+At equality the counts take the form
+\((I,J)=(pj,q(t-j))\) and width is \(W_0+j\delta\).
+Thus \(j\le\fl{(W-W_0)/\delta}\).
+
+Give each tile's height interval weight equal to its placement
+weight divided by \(p\) for a vertical tile of width \(a\), and
+divided by \(q\) for a horizontal tile of width \(b\).
+The total active weight is \(t\) and the weight on intervals
+of length \(b\) is the row average of \(j\). At each internal
+endpoint, match the ending and starting weights, splitting as
+needed. The resulting paths fill \([0,H)\). All have \(f\)
+short and \(s\) long intervals, by the characterization of
+fitting sums. This gives the schedule.
+\end{proof}
+
+For the upper width, fill every \(A\) with \(q\) tiles of
+width \(b\) and every \(B\) with \(p\) tiles of width \(a\).
+This gives the stated count \(N\) and proves the geometric
+part of Corollary~\ref{applied} once Theorem~\ref{main} holds.
+
+
+\section{Three ways to count intervals}\label{tracks}
+
+Let a schedule have peak at most \(d\), permitting \(d\)
+real for the inequalities before rounding. Put
+\[
+         m=f+s=KL-h-1,\qquad g=Kd-t,\qquad w=sg-hd.
+\]
+Here \(w\) measures unused capacity in the next proof.
+The \emph{round} of a letter is the number of preceding letters,
+starting at zero. If \(i\) of them were \(A\)'s and \(j\)
+were \(B\)'s, its bottom is \((i+j)a+ju\).
+Thus round and then \(j\) determine the order of all endpoints
+since \(su<a\).
+
+\begin{lemma}[Track count {\cite{Degree}}]\label{runs}
+We have \(w\ge0\).
+\end{lemma}
+\begin{proof}
+Color the \(B\) intervals with \([0,d)\) as in
+Lemma~\ref{scores}. Call a disjoint class a \emph{track}.
+Two starts in one round overlap. In successive occupied rounds
+the second \(j\) must exceed the first, since the starts are
+at least \(a+u\) apart. Each run of consecutive occupied rounds
+therefore has length at most \(s\). At most \(K-1\) runs give
+at most \((K-1)s<Ks-h\) intervals. At least \(K\) runs need at
+least \(K-1\) idle rounds, leaving at most \(Ks-h\) starts.
+Summing over the tracks gives \(st\le(Ks-h)d\).
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[plate,x=.81cm,y=.68cm]
+\foreach \n in {0,...,13}{
+  \node[font=\scriptsize] at (\n+.5,3.55) {\(\n\)};
+  \draw[edge,quiet!45] (\n,1.95)--(\n,3.15);}
+\draw[edge,quiet!45] (14,1.95)--(14,3.15);
+\foreach \n/\j in {0/0,1/1,2/3,3/4,5/0,6/1,7/2,8/4,10/0,11/2,12/3,13/4}{
+  \draw[edge,fill=upright] ({\n+\j/6},2.1) rectangle ++({7/6},.9);
+  \node at ({\n+\j/6+7/12},2.55) {\(\j\)};}
+\foreach \n in {4,9}
+ \draw[gold,thick,->] (\n+.5,1.35)--(\n+.5,1.96);
+\node[font=\footnotesize,anchor=east] at (-.15,3.55) {round};
+\node[font=\footnotesize,anchor=east] at (-.15,2.55) {rank \(j\)};
+\node[font=\footnotesize,text=gold] at (7,.83) {two rounds without starts};
+\end{tikzpicture}
+\caption{A full track for \(f=9,s=5\). The three runs omit
+ranks \(2,3,1\), respectively. The letter with rank \(j\)
+starts \(ju\) into its round. For clarity \(a=6,b=7\) here.
+The ranks need only increase within a run.}
+\label{fig:track}
+\end{figure}
+
+\begin{lemma}[Charging short packets]\label{short}
+We have \(r w\ge d-Kg\).
+\end{lemma}
+\begin{proof}
+Number just the \(A\)'s of a word, starting at one.
+Give its \(i\)-th \(A\) cost \(r+\ind{L\mid i}\),
+where brackets denote an indicator. Each word supplies
+cost \(X=rf+r-1\).
+
+We claim that a cover of \([0,H)\) by \(A\) intervals taken
+from any words costs at least \(r(m+2)\).
+Indeed the cover requires at least \(m+1\) intervals by length.
+If there are exactly \(m+1\), sort them by start. The first
+starts in round zero at offset zero and the last in round \(m-1\)
+at offset \(su\). Consecutive starts are at most \(a\) apart,
+so the rounds advance by one at each step except for a single
+repetition. During each advance, \(j\) cannot increase.
+It follows that \(j=0\) up to the repetition and \(j=s\)
+after it. If round \(v\) is repeated, the two lists of
+\(A\)-ranks are
+\[
+                   1,\ldots,v+1\quad\hbox{and}\quad
+                   v+1-s,\ldots,f.
+\]
+The overlap has length \(L\), so the cost is
+\(X+rL+1=r(m+2)\). A longer list already pays this much.
+
+For the fractional implication let \(C(y)\) be the minimum
+cost to cover \([0,y)\) using all possible \(A\) intervals.
+If \(t\le d\) the desired inequality is immediate.
+Otherwise the \(A\) load everywhere is at least \(t-d>0\),
+so these minima exist. The function is nondecreasing, and
+a packet \([x,y)\) costs at least \(C(y)-C(x)\).
+Summing with weights and telescoping over the ordered endpoints
+gives \(tX\ge(t-d)C(H)\ge(t-d)r(m+2)\).
+Rearrangement gives the result.
+\end{proof}
+
+
+\begin{lemma}[Marking long packets]\label{long}
+For \(s>Kh\) we have \(K w\ge g\).
+\end{lemma}
+\begin{proof}
+A full track has \(Ks-h\) starts. The proof of
+Lemma~\ref{runs} forces exactly \(K\) runs, separated by
+single idle rounds with no idle rounds at the ends.
+Regard each run as the list \(0,\ldots,s-1\) with ranks
+omitted, as in Figure~\ref{fig:track}. There are \(h\)
+omissions over all its runs. A rank \(j\) in run
+\(\ell\), numbered from zero, after \(x\) earlier omissions
+in the track, starts in round \(\ell L+j-x\). Thus the
+number of preceding short packets in its word is \(i=\ell L-x\).
+
+In the domain \(0\le i\le f,\ 0\le j<s\), mark every pair of the form
+\[
+          (i,j)=\bigl(\ell L-x,(r-\ell)h+x\bigr),
+          \qquad 0\le\ell\le r,\quad 0\le x\le h .
+\]
+When \(i\) increases among the marks, \(j\) never increases.
+In a word the sequence of \(i\)'s is nondecreasing with \(j\)
+and each \(j\) occurs just once. Hence a word meets at most
+one mark.
+
+A full track meets a mark in every run. If \(x_0\) omissions
+precede run \(\ell\) and \(x_1\) occur in it, the position
+\((r-\ell)h+x_0\), counting retained ranks from zero, exists
+because \((r-\ell)h+x_0+x_1\le Kh<s\).
+Its actual rank is \((r-\ell)h+x\), giving the mark.
+The total deficit in track lengths is \(w\), so the full
+tracks weigh at least \(d-w\). Comparing the two counts gives
+\(t\ge K(d-w)\).
+\end{proof}
+
+Substituting \(g=Kd-t\) and \(w=sg-hd\) in the three
+inequalities yields \eqref{D}. For example, at \(f=9,s=4\)
+the counting ratio \(d/t\ge4/11\) improves to \(11/30\)
+by Lemma~\ref{short}. At \(f=14,s=7\) the ratio \(7/19\)
+improves to \(10/27\) by Lemma~\ref{long}.
+
+
+\section{Handing one spare unit to the next group}\label{low}
+
+Number lanes from zero. An \emph{offset} \(e\) in lane \(i\)
+puts a packet at \(iU+e\delta\). Its right edge has offset
+\(e\) for \(A\), or \(e+1\) for \(B\), from the next base
+line \((i+1)U\). These offsets as functions of height are the
+left and right \emph{profiles} of the lane. The right profile
+of one lane must lie below or equal to the next left profile.
+Each offset must stay fixed throughout its packet.
+
+Write
+\[
+ T_j=jLa,\qquad v=La-sb=a-su>0,\qquad
+ P_j=T_j-ha,\qquad Q_j=P_j-v.
+\]
+Thus \(P_r=fa\) and \(Q_{r+1}=H\). A run of \(s\)
+consecutive \(B\)'s beginning at \(T_j\) ends at \(T_{j+1}-v\).
+Such a run beginning at \(P_j\) ends at \(Q_{j+1}\).
+Write \(X_j\) and \(Y_j\) for the words with those respective
+runs, filling the rest of the height with \(A\)'s. The only
+indices used for \(X_j,Y_j\) are \(0\le j<r\) and \(1\le j\le r\),
+respectively.
+
+\begin{proposition}\label{bridge}
+Suppose \(g,d\) are integers satisfying
+\[
+                  1\le g\le d\le rg,\qquad dh\le sg .
+\]
+At budget \(d\) one can put \(Kd-g\) lanes side by side.
+\end{proposition}
+
+Here is the idea. A group receiving one occupied unit below
+a certain height can return that unit below a different height.
+The group spends \(n\) more units and adds \(Kn-1\) lanes.
+Adjusting the height from one group to the next makes fractional
+ratios \(d/g\) possible. To describe the group let
+\[
+   S_x=T_1-xa,\qquad E_x=T_r-xa-v,\qquad
+   \chi_\tau(y)=\ind{0\le y<\tau}.
+\]
+Offsets within a group are measured relative to the budget
+already spent.
+
+\begin{lemma}\label{parts}
+Let \(0\le x,y<h\), \(1\le n\le r\) be integers with
+\(nh\le s+x-y\). There is a sequence of \(Kn-1\) lanes whose
+left profile is at least \(\chi_{S_x}\) and whose right
+profile is at most \(n+\chi_{S_y}\). All offsets including
+right edges are between zero and \(n+1\). For \(y=0\), one
+may instead use \(Kn-2\) lanes with every offset at most \(n\).
+\end{lemma}
+
+\begin{proof}
+Set \(m'=n-1\). We describe the four consecutive parts shown in Figure~\ref{fig:parts}.
+
+\smallskip
+\noindent\emph{First part.}
+Put \(r-1\) words with one \(B\) run apiece starting at
+\(T_j-xa\), in order \(j=1,\ldots,r-1\).
+On the initial \(A\)'s use offset one, on all later
+letters zero. The first run starts at \(S_x\) and each ends
+\(v\) before the next starts. Thus the outgoing profile is
+\(\chi_{E_x}\).
+
+\smallskip
+\noindent\emph{Second part.}
+For \(j=0,\ldots,m'-1\) in order, put \(m'-j\) copies
+of \(X_j\). Before \(T_j\) use left offset \(n-\ell\)
+during \([T_\ell,T_{\ell+1})\). Assign the parallel \(B\)
+runs offsets \(1,\ldots,m'-j\) in lane order. On the final
+\(A\)'s use \(\chi_{E_x}\). The cut at \(E_x\) lies on
+an \(A\) boundary because \(E_x-(T_{j+1}-v)\) is a nonnegative
+multiple of \(a\).
+After the copies of \(X_j\) the right profile is bounded by
+\(n-\ell\) on \([T_\ell,T_{\ell+1})\) for \(0\le\ell\le j\)
+and by \(\chi_{E_x}\) at and above \(T_{j+1}\).
+These bounds follow successively because one run ends
+before the next begins. For \(m'=0\) the second part is empty.
+
+
+\smallskip
+\noindent\emph{Third part.}
+Use one split word \(Z_j\) at each level
+\(j=m',m'-1,\ldots,0\), in that decreasing order. Set
+\[
+      c_j=(n-j)h-x,\qquad
+      j^*=\begin{cases}j+1&j<m',\\ r&j=m'.\end{cases}
+\]
+The word is
+\[
+      A^{jL} B^{c_j} A^{(j^*-j)L-h}
+           B^{s-c_j} A^{f-j^*L+h}.
+\]
+Here \(1\le c_j\le c_0\le s-y\), and the last two runs
+begin at \(P_{j^*}+c_jb\) and \(Q_{j^*+1}\).
+Use the initial offsets of \(X_j\) up to \(T_j\).
+For the first \(B\) run and the intervening \(A\)'s
+use \(n-j\), then \(n-j-1\) for the second \(B\) run.
+On the terminal \(A\)'s use
+\[
+               J(z)=\max(1,n+1-\ell)
+               \quad (Q_\ell\le z<Q_{\ell+1}).
+\]
+Successive \(Q\)'s are an integral multiple of \(a\) apart,
+so this prescription never splits a packet. Empty runs are
+omitted, retaining the indicated cuts.
+
+In \(Z_{m'}\), the first drop to zero is needed only at
+\(P_r+c_{m'}b=E_x+v+c_{m'}u>E_x\).
+For \(Z_j\) followed by \(Z_{j-1}\), the first run of the
+former ends at \(T_j+c_jb\). The second run of the latter starts at
+\begin{equation}\label{jgap}
+             P_j+c_{j-1}b=T_j+c_jb+hu .
+\end{equation}
+Thus the right profile of \(Z_j\) has already dropped from
+\(n+1-j\) to \(n-j\) when \(Z_{j-1}\) needs the lower offset.
+Before \(T_j\) the common initial profile or the larger offset
+in \(Z_{j-1}\) suffices. From \(Q_{j+1}\) the latter has the
+tail profile \(J\), initially \(n-j\), which bounds the former
+until their tails coincide. For \(j=m'\) the former has no
+tail and its right profile stays at most one after its first run.
+
+\smallskip
+\noindent\emph{Fourth part.}
+For \(j=2,\ldots,r\) put \(b_j=\min(m',j-1)\) copies of \(Y_j\).
+Use \(n+\chi_{S_y}\) on their initial \(A\)'s, offsets
+\(n-b_j,\ldots,n-1\) on the parallel \(B\) runs, and \(J\)
+on the terminal \(A\)'s.
+The first \(B\) run of \(Z_0\) ends at
+\(c_0b\le(s-y)b<S_y\). From there to \(Q_2\) the right
+profile is at most \(n\), then follows \(J\) if \(m'>0\).
+For each succeeding group the previous runs are complete
+at \(Q_j<P_j\), and \(J=n-b_j\) on \([Q_j,Q_{j+1})\).
+This proves the interfaces and the outgoing bound, also
+valid directly from \(Z_0\) when \(m'=0\).
+
+The second and fourth parts contain \(m'r\) lanes together.
+The total is \((r-1)+m'r+n=Kn-1\).
+For the shorter last group omit \(Z_0\).
+If \(m'>0\), the right profile of \(Z_1\) lies at most at
+\(n\) throughout and below or equal to \(J\) above \(Q_2\).
+We may use just \(n\) on the initial \(A\)'s of the fourth
+part. If \(m'=0\), the first part alone suffices.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{bridge}]
+For \(i=0,\ldots,g\) define
+\[
+          e_i=\fl{\frac{id}{g}},\qquad
+          x_i=\fl{h\left(\frac{id}{g}-e_i\right)} .
+\]
+Then \(x_0=x_g=0\) and \(0\le x_i<h\). For \(i<g\)
+set \(n_i=e_{i+1}-e_i\). We have \(1\le n_i\le r\) and
+\[
+        n_i h+x_{i+1}-x_i
+        =\fl{\frac{(i+1)dh}{g}}-\fl{\frac{idh}{g}}
+        \le \ce{\frac{dh}{g}}\le s .
+\]
+Begin with \(X_0\) at offset zero. Its right profile
+\(\chi_{sb}\) is at most \(\chi_{S_0}\). Append the groups
+of Lemma~\ref{parts} with parameters \(x_i,x_{i+1},n_i\),
+increasing their offsets by \(e_i\). Use the shorter version
+for the last group. The profiles match in the required direction,
+the budget never exceeds \(d\), and the number of lanes is
+\(1+\sum_{i<g}(Kn_i-1)-1=Kd-g\).
+\end{proof}
+
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[plate,x=.32cm,y=.049cm]
+\packetrow{across}{1}{0}{4}{6}{4}
+\packetrow{upright}{0}{24}{5}{7}{5}
+\packetrow{across}{0}{59}{4}{6}{11}
+\packetrow{across}{5}{0}{4}{6}{10}
+\packetrow{upright}{4}{60}{5}{7}{5}
+\packetrow{across}{4}{95}{4}{6}{5}
+\packetrow{upright}{9}{0}{5}{7}{5}
+\packetrow{across}{9}{35}{4}{6}{10}
+\packetrow{across}{8}{95}{4}{6}{5}
+\packetrow{across}{14}{0}{4}{6}{6}
+\packetrow{upright}{13}{36}{5}{7}{1}
+\packetrow{across}{13}{43}{4}{6}{9}
+\packetrow{upright}{12}{97}{5}{7}{4}
+\packetrow{upright}{18}{0}{5}{7}{4}
+\packetrow{across}{18}{28}{4}{6}{3}
+\packetrow{upright}{17}{46}{5}{7}{1}
+\packetrow{across}{17}{53}{4}{6}{12}
+\packetrow{across}{23}{0}{4}{6}{5}
+\packetrow{across}{22}{30}{4}{6}{4}
+\packetrow{upright}{21}{54}{5}{7}{5}
+\packetrow{across}{21}{89}{4}{6}{6}
+\packetrow{across}{27}{0}{4}{6}{5}
+\packetrow{across}{26}{30}{4}{6}{10}
+\packetrow{upright}{25}{90}{5}{7}{5}
+\draw[very thick,gold] (1,0)--(1,24)--(0,24)--(0,125);
+\draw[very thick,gold] (31,0)--(31,30)--(30,30)--(30,125);
+\draw[guide] (28,0)--(28,125);
+\draw[edge,->] (-2.4,24) node[left] {\(S_2\)} --(-.4,24);
+\draw[edge,->] (33.4,30) node[right] {\(S_1\)} --(31.5,30);
+\foreach \x/\lab in {11/X_0,16/Z_1,20/Z_0,25/Y_2,29/Y_3}
+ \node[below=3pt] at (\x,0) {\(\lab\)};
+\node[below=3pt] at (5,0) {first part};
+\draw[edge,<->] (28,135)--(30,135);
+\node[anchor=east] at (27,135) {two extra units};
+\end{tikzpicture}
+\caption{The four parts of Lemma~\ref{parts} with \(r=3\),
+\(s=5\), \(h=3\) and \((x,y,n)=(2,1,2)\).
+The heavy lines give the outside profiles. The incoming unit
+below \(S_2\) is returned below \(S_1\).
+Widths are \(4,5\) and heights \(6,7\).}
+\label{fig:parts}
+\end{figure}
+
+
+\section{A block of \texorpdfstring{\(K^2-1\)}{K squared minus one} lanes}\label{square}
+
+When \(s\ge Kh\), a symmetric variation permits a larger block.
+We give the placements since this case also illustrates how the
+middle words in the next construction fit.
+
+\begin{proposition}\label{Kblock}
+For \(s\ge Kh\), budget \(K\) suffices for \(K^2-1\) lanes.
+\end{proposition}
+\begin{proof}
+Begin with \(r-j\) copies of \(X_j\) for \(j=0,\ldots,r-1\),
+in increasing order. Before the \(B\) run use offset \(r-\ell\)
+on \([T_\ell,T_{\ell+1})\). During the run put the copies at
+offsets \(0,\ldots,r-j-1\), then give all copies offset zero.
+This fits because successive runs have a gap \(v\). At the
+right end of the block use the half-turn image of these lanes,
+namely \(j\) copies of \(Y_j\) for \(j=1,\ldots,r\). These
+start with offset \(K\). Their \(B\) runs use offsets
+\(K-j,\ldots,K-1\), and their terminal offsets are \(K-\ell\)
+on \([Q_\ell,Q_{\ell+1})\).
+
+In between put words in order \(j=r-1,\ldots,0\). The word
+at level \(j\) has \(c_j=(r-j)h\) long packets from \(T_j\),
+and the other \(s-c_j\) from \(P_{j+1}+c_jb\). Use the
+initial and terminal profiles just described. Give the first
+run and middle \(A\)'s offset \(r-j\), and the second run
+offset \(r-j-1\). The first of these words needs offset zero
+only at \(P_r+hb=T_r+hu\), after the last \(X\) run has
+ended. Between consecutive split words \eqref{jgap} gives
+the required order of drops, with equal profiles on their
+common initial and terminal portions. At the last split word,
+the first run ends at \(rhb\le(s-h)b<P_1\), before the first
+\(Y\) run begins. The total number of lanes is
+\(2\sum_{j=1}^r j+r=K^2-1\).
+\end{proof}
+
+
+\section{Transferring width across several layers}\label{chains}
+
+The remaining case has \(s>rh\), with \(\eta=Kh-s>0\).
+The preceding small groups do not always let us use the full
+budget efficiently. We now arrange a sequence of layers, each
+consisting of several lanes. Most transfers of spare width go
+from one layer to the next. A small number pass between lanes
+of a single layer.
+
+\begin{proposition}\label{cascade}
+Suppose that \(n,g\) are positive integers and
+\[
+                n<g\le rn+1,\qquad 0<g\eta\le nh.
+\]
+Put \(d=Kg-n\). There is a geometric layout of \(Kd-g\)
+lanes at budget \(d\).
+\end{proposition}
+
+The first case \(r=2,n=1,g=2\) has \(d=5\) and gives thirteen
+lanes. Three layers suffice for the twenty-one lanes in
+Figure~\ref{fig:chain}. Neither construction needs a search.
+
+\subsection{A rule for keeping packet positions fixed}
+
+Represent the \(d\) units of extra width by \(d\) tokens. A token
+travels from left to right as height increases. It can lie in a
+gap between lanes, or be held by a \(B\) run for the duration of
+that run. A transfer from one lane to a later one can cross an
+intervening lane only at a packet boundary there. Several tokens
+may cross at once. At the start or end of a holding period the
+token enters or leaves its own lane at a packet boundary.
+
+\begin{lemma}\label{tokens}
+It suffices to start with one token in each of \(d\) runs at
+height zero and to specify rightward transfers covering every
+interior run start and end exactly once. Each transfer must
+start no later than it finishes and cross the intermediate
+lanes at packet boundaries in nondecreasing time order.
+A run can be split into two at a packet boundary for these rules.
+\end{lemma}
+\begin{proof}
+Every run beginning after time zero has exactly one predecessor
+in an earlier lane. Following predecessors terminates at a
+bottom run. The transfers therefore describe disjoint token
+paths. Set a packet's left offset to the number of tokens
+strictly to its left. This number cannot change during the packet.
+Its right offset adds one precisely for a \(B\), which holds
+one token. Thus every right offset is at most the next left
+offset, and all offsets lie between zero and \(d\).
+\end{proof}
+
+\subsection{Parameters of a layer}
+
+The construction uses \(g\) regular layers. Additional layers
+keep particular transfers aligned. Divide the regular layers
+among \(n\) consecutive groups by setting
+\[
+   J_\beta=\fl{\beta g/n},\qquad
+   \ell_\beta=J_{\beta+1}-J_\beta\qquad (0\le\beta<n).
+\]
+The first \(n-1\) groups have \(r\) layers each, the last
+group has \(\lambda=\ell_{n-1}=\ce{g/n}\) layers.
+Within a group the first \(\ell_\beta\) layers are regular
+and the others are called blank. This fits because \(g\le rn+1\)
+gives \(1\le\ell_\beta\le r\) before the last group, and
+\(2\le\lambda\le r+1\).
+
+Number the layers by \(c=\beta r+i\), using the index \(i\)
+within group \(\beta\) starting at zero. The last index is
+\(C=(n-1)r+\lambda-1\), where \(i=\lambda-1\) can equal
+\(r\). Write \(z_c\) for the indicator of a regular layer,
+and \(\rho(c)\) for the number of regular layers strictly
+before \(c\). In particular
+\[
+   \rho(c)=J_\beta+\min(i,\ell_\beta)\quad(0\le c\le C),
+   \qquad
+   \rho(c)=
+   \begin{cases}
+   0&c<0,\\
+   g&c>C.
+   \end{cases}
+\]
+The incoming and outgoing shifts are
+\begin{align}
+ x_c&=(\beta+\ind{i>0})h-\ce{\rho(c)hn/g},
+ \label{shifts}\\
+ y_c&=(\beta+1)h-\ce{\rho(c+1)hn/g}.\notag
+\end{align}
+They lie in \([0,h)\), since \(hn/g<h\) and
+\(J_\beta\le\beta g/n<J_\beta+1\). We have
+\(x_0=y_C=0\) and \(y_c=x_{c+1}\) for \(c<C\).
+Since \(hn/g\ge\eta\), in a regular layer
+\begin{equation}\label{progress}
+ y_c\le x_c+h-\eta\quad (i=0),\qquad
+ y_c\le x_c-\eta\quad (i>0).
+\end{equation}
+In a blank layer \(x_c=y_c\). In particular \(x_C\ge\eta\).
+
+
+\subsection{The words and their order}\label{mult}
+
+There is a prefix of \(X\)'s, then layers \(0\) to \(C\)
+in order, then a suffix of \(Y\)'s. The prefix uses \(p_j\)
+copies of \(X_j\) in increasing order \(j=0,\ldots,r-1\).
+The suffix uses \(s_j\) copies of \(Y_j\) in increasing order
+\(j=1,\ldots,r\). The multiplicities are
+\begin{equation}\label{outercounts}
+  p_j=\sum_{\nu=1}^{r-j}\rho(\nu),\qquad
+  s_j=\sum_{\nu=1}^{j}\bigl(g-\rho(C+1-\nu)\bigr)
+          -\ind{j\ge\lambda}.
+\end{equation}
+Within layer \(c\), take levels \(j=r-1,\ldots,0\) in
+\emph{decreasing} order. In each level use the order
+\[
+ \underbrace{Y_{j+1},\ldots,Y_{j+1}}_{B(c,j)}
+ \quad \underbrace{Z_j^c}_{\text{if regular}}\quad
+ \underbrace{X_j,\ldots,X_j}_{A(c,j)}
+ \quad \underbrace{M_c}_{\text{if }0<j=i,\ c<C}.
+\]
+Here the symbols \(A(c,j),B(c,j)\) count copies of words,
+and are distinct from the letters \(A,B\). Set
+\begin{align}
+  A(c,j)&=\rho(c+r-j+1)-\rho(c+1)-\ind{c<C,\ j=i},
+  \label{counts}\\
+  B(c,j)&=\rho(c)-\rho(c-j-1)
+                -\ind{c>0,\ j=(c-1)\bmod r}.\notag
+\end{align}
+The subtractions are legitimate. In the first line, when
+\(j=i,\ c<C\), the interval of layers from \(c+1\) through
+\(c+r-i\) contains the next group start, or a remaining regular
+layer of the last group. In the second line, when the indicator
+is one, the interval from \(c-j-1\) through \(c-1\) contains a
+group start.
+
+We specify a word by its \(B\) runs, filling every other interval
+with \(A\)'s. Temporarily write \(x=x_c,y=y_c\).
+The split word \(Z_j^c\) uses the cut
+\begin{equation}\label{cuts}
+  a_j=(r-j)h-
+      \begin{cases}
+         x&i=0,\\
+         \eta& j<i,\\
+         0&\text{otherwise}.
+      \end{cases}
+\end{equation}
+Its first \(a_j\) long packets start at \(T_j\), except when
+\(c=C\) and \(j=i\), when they start at \(T_j-xa\).
+Its other \(s-a_j\) long packets start at
+\(P_{j+1}+a_j b\) and finish at \(Q_{j+2}\).
+
+The connecting word \(M_c\), when present, uses
+\(b_c=(r-i)h+y\). Its first \(b_c\) long packets start at
+\(T_i-xa\). The remaining \(s-b_c\) start at
+\(T_i-ya+b_cb\) and finish at \(T_{i+1}-ya-v\).
+The intervening short run has \(x-y\) packets, zero in a
+blank layer. These are genuine words. Both cuts are between
+one and \(s-1\) since \(s>rh,\ 0<\eta<h,\ x,y<h\).
+The gaps are nonnegative integral multiples of \(a\), including
+the final gap after \(M_c\), which is
+\(((r-i)L-h+y)a\).
+
+\begin{lemma}\label{totals}
+The construction has \(Kd-g\) lanes, of which \(d\)
+start with a \(B\).
+\end{lemma}
+\begin{proof}
+Counting the prefix and all layers before \(c\) gives
+\begin{equation}\label{left}
+ \Pi(c)=
+ \sum_{j=1}^{r}\ \sum_{v'=c-j}^{c+j}\rho(v')
+     -c-\max\left(0,\fl{\frac{\min(c,C)-1}{r}}\right)
+ \qquad(0\le c\le C+1).
+\end{equation}
+Indeed at zero the double sum is the prefix size.
+In the difference at \(c+1\) and \(c\) the double sum contributes
+\(\sum_{j=1}^r(\rho(c+j+1)-\rho(c-j))\).
+This counts the two differences in \eqref{counts} and the
+\(rz_c\) split words. The two indicators together with
+the possible \(M_c\) subtract
+\(\ind{c>0}+\ind{c<C,\ i=0}\), exactly the remaining
+difference in \eqref{left}.
+
+Add \(\sum_{j=1}^r s_j\) to \(\Pi(C+1)\).
+The terms involving \(\rho\) below \(C+1\) cancel, leaving
+\[
+          \sum_{j=1}^{r}(2j+1)g-(C+n)-(r+1-\lambda)
+              =(K^2-1)g-Kn=Kd-g .
+\]
+At height zero the \(B\)'s come from \(X_0\) and \(Z_0^c\).
+Summing \eqref{counts} at \(j=0\) gives
+\(p_0+\sum_c A(c,0)=rg-n\), because the subtractions are
+one per group. Adding the \(g\) split words gives \(d\).
+\end{proof}
+
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[plate,x=.146cm,y=.029cm]
+\packetrow{upright}{0}{0}{5}{10}{8}
+\packetrow{across}{0}{80}{4}{9}{15}
+\packetrow{upright}{5}{0}{5}{10}{8}
+\packetrow{across}{4}{80}{4}{9}{15}
+\packetrow{upright}{10}{0}{5}{10}{8}
+\packetrow{across}{8}{80}{4}{9}{15}
+\packetrow{across}{15}{0}{4}{9}{9}
+\packetrow{upright}{12}{81}{5}{10}{8}
+\packetrow{across}{12}{161}{4}{9}{6}
+\packetrow{across}{19}{0}{4}{9}{9}
+\packetrow{upright}{17}{81}{5}{10}{3}
+\packetrow{across}{17}{111}{4}{9}{6}
+\packetrow{upright}{16}{165}{5}{10}{5}
+\packetrow{across}{23}{0}{4}{9}{9}
+\packetrow{upright}{22}{81}{5}{10}{3}
+\packetrow{upright}{21}{111}{5}{10}{5}
+\packetrow{across}{21}{161}{4}{9}{6}
+\packetrow{upright}{27}{0}{5}{10}{6}
+\packetrow{across}{27}{60}{4}{9}{6}
+\packetrow{upright}{26}{114}{5}{10}{2}
+\packetrow{across}{26}{134}{4}{9}{3}
+\packetrow{across}{25}{161}{4}{9}{6}
+\packetrow{upright}{32}{0}{5}{10}{6}
+\packetrow{upright}{31}{60}{5}{10}{2}
+\packetrow{across}{31}{80}{4}{9}{6}
+\packetrow{across}{30}{134}{4}{9}{3}
+\packetrow{across}{29}{161}{4}{9}{6}
+\packetrow{across}{37}{0}{4}{9}{7}
+\packetrow{across}{36}{63}{4}{9}{2}
+\packetrow{across}{35}{81}{4}{9}{6}
+\packetrow{upright}{34}{135}{5}{10}{3}
+\packetrow{upright}{33}{165}{5}{10}{5}
+\packetrow{across}{41}{0}{4}{9}{7}
+\packetrow{across}{40}{63}{4}{9}{2}
+\packetrow{upright}{39}{81}{5}{10}{3}
+\packetrow{across}{39}{111}{4}{9}{6}
+\packetrow{upright}{38}{165}{5}{10}{5}
+\packetrow{across}{45}{0}{4}{9}{7}
+\packetrow{upright}{44}{63}{5}{10}{4}
+\packetrow{across}{44}{103}{4}{9}{1}
+\packetrow{upright}{43}{112}{5}{10}{4}
+\packetrow{across}{43}{152}{4}{9}{7}
+\packetrow{upright}{49}{0}{5}{10}{5}
+\packetrow{across}{49}{50}{4}{9}{6}
+\packetrow{upright}{48}{104}{5}{10}{3}
+\packetrow{across}{48}{134}{4}{9}{2}
+\packetrow{across}{47}{152}{4}{9}{7}
+\packetrow{upright}{54}{0}{5}{10}{5}
+\packetrow{upright}{53}{50}{5}{10}{3}
+\packetrow{across}{53}{80}{4}{9}{6}
+\packetrow{across}{52}{134}{4}{9}{2}
+\packetrow{across}{51}{152}{4}{9}{7}
+\packetrow{across}{59}{0}{4}{9}{6}
+\packetrow{across}{58}{54}{4}{9}{3}
+\packetrow{across}{57}{81}{4}{9}{6}
+\packetrow{upright}{56}{135}{5}{10}{2}
+\packetrow{upright}{55}{155}{5}{10}{6}
+\packetrow{across}{63}{0}{4}{9}{6}
+\packetrow{across}{62}{54}{4}{9}{3}
+\packetrow{upright}{61}{81}{5}{10}{2}
+\packetrow{across}{61}{101}{4}{9}{6}
+\packetrow{upright}{60}{155}{5}{10}{6}
+\packetrow{across}{67}{0}{4}{9}{6}
+\packetrow{upright}{66}{54}{5}{10}{5}
+\packetrow{upright}{65}{104}{5}{10}{3}
+\packetrow{across}{65}{134}{4}{9}{9}
+\packetrow{upright}{71}{0}{5}{10}{5}
+\packetrow{across}{71}{50}{4}{9}{6}
+\packetrow{upright}{70}{104}{5}{10}{3}
+\packetrow{across}{69}{134}{4}{9}{9}
+\packetrow{across}{76}{0}{4}{9}{6}
+\packetrow{upright}{75}{54}{5}{10}{8}
+\packetrow{across}{73}{134}{4}{9}{9}
+\packetrow{across}{80}{0}{4}{9}{15}
+\packetrow{upright}{77}{135}{5}{10}{8}
+\packetrow{across}{84}{0}{4}{9}{15}
+\packetrow{upright}{82}{135}{5}{10}{8}
+\packetrow{across}{88}{0}{4}{9}{15}
+\packetrow{upright}{87}{135}{5}{10}{8}
+\draw[wall] (0,0) rectangle (92,215);
+\foreach \l/\u/\v in {0/18/prefix,20/36/{\(c=0\)},38/57/{\(c=1\)},59/74/{\(c=2\)},76/92/suffix}{
+   \draw[edge,quiet] (\l,-4)--(\l,-9)--(\u,-9)--(\u,-4);
+   \node[below=1pt] at ({(\l+\u)/2},-9) {\v};}
+\draw[->,gold,line width=.78pt] (47,244) node[above] {\(M_1\)}
+ -- (47,221);
+\draw[preaction={draw=white,line width=2.6pt},draw=ink,line width=1.25pt] (44,63)--(44,112)--(43,112)--(43,152)
+ -- (48,152)--(48,103)--(49,103)--(49,63)--cycle;
+\end{tikzpicture}
+\caption{The layout for \(r=2,s=8,h=3,\ g=3,n=1\)
+uses twenty-one lanes and eight spare units. The connector
+\(M_1\) in the central layer has four long packets, one short
+packet and four more long packets between its initial and
+terminal short runs. The outline picks out these nine packets.
+Packet widths are drawn as \(4,5\), heights as \(9,10\).}
+\label{fig:chain}
+\end{figure}
+
+
+\subsection{Routing the tokens}
+
+We prove Proposition~\ref{cascade} by specifying the transfers
+of Lemma~\ref{tokens}. A single run in \(X_j\) or \(Y_j\)
+is identified by the word. In a split word or a connector we
+refer to its first and second runs. For a blank layer the two
+runs of its connector are contiguous and keep the same token.
+
+There are four kinds of transfers. The first two supply the
+ordinary starts at \(T_j\) and \(P_j\), with a separate rule
+for the top level. The third follows the index \(i\) from one
+layer to the next. The fourth stays in one layer. All checks
+use three simple facts about boundaries.
+\begin{itemize}
+\item Initial \(A\)'s have boundaries at multiples of \(a\).
+Terminal \(A\)'s have boundaries congruent to \(-v\) modulo \(a\).
+\item A run of \(X_j\) can be crossed at \(T_j+kb\) for
+\(0\le k\le s\), and one of \(Y_j\) at \(P_j+kb\).
+\item From one layer to the next we cross the remaining lanes
+of the source layer at release, then wait in the gap and
+cross the preceding lanes in the destination layer at arrival.
+The prefix and suffix use the special conventions below.
+\end{itemize}
+
+\smallskip
+\noindent\emph{Transfers from \(X\).}
+For \(1\le j<r\), release the tokens of \(X_{j-1}\)
+at \(T_j-v\). Use them at \(T_j\) for \(X_j\) and any
+regular first run of \(Z_j^c\) starting there.
+In the prefix first supply the \(X_j\)'s of the prefix itself,
+then send the surplus to layer zero. For the other layers
+take the sources from the preceding layer.
+Counting the matches by \eqref{counts} gives
+\begin{align*}
+ p_{j-1}-p_j &=A(0,j)+1,\\
+ A(c-1,j-1)&=A(c,j)+z_c-\ind{c=C,\ j=i}
+                      \qquad(1\le c\le C).
+\end{align*}
+There are no \(X\)'s in layer \(C\). At release, other copies
+of \(X_{j-1}\) end together. Any following connector on that
+level has already finished its second run. The lower levels
+have their last long packets finished by \(Q_j\).
+At arrival every preceding lane in the target layer has an
+initial \(A\) boundary or a run starting there. Indeed a modified
+first run at the same level occurs only in the last layer where
+there are no \(X_j\)'s. In the prefix cross any remaining copies
+of the source at release and the groups of index \(j\) or
+greater at \(T_j\).
+
+At \(j=r\) send the one token of the prefix \(X_{r-1}\)
+to the second run of \(Z_{r-1}^0\). It begins at
+\(P_r+hb=T_r+hu\). For \(1\le c\le C\),
+\[
+                    A(c-1,r-1)=z_c-\ind{r\mid c}.
+\]
+Thus there is also one such transfer from layer \(c-1\)
+precisely to regular layers with \(0<i<r\). These targets
+have the same starting time \(P_r+hb\). In the destination
+layer the only intervening copies are \(Y_r\), all crossed
+at that \(B\) boundary.
+
+\smallskip
+\noindent\emph{Transfers into \(Y\).}
+For \(2\le j\le r\), \(Y_{j-1}\) and any second run
+of \(Z_{j-2}^c\) end at \(Q_j\) and supply \(Y_j\)
+at \(P_j\) in the next layer. At the suffix use the same
+rule, adding the tokens of its own \(Y_{j-1}\)'s.
+The counts are
+\begin{align*}
+  B(c+1,j-1)&=B(c,j-2)+z_c\qquad(0\le c<C),\\
+  s_j-s_{j-1}&=B(C,j-2)+1 .
+\end{align*}
+There are no \(Y\)'s in layer zero. All remaining lanes
+of the source layer have \(B\) runs ending at \(Q_j\)
+or are in their terminal \(A\)'s. The destination layer
+has initial \(A\) boundaries at \(P_j\) up to its copies
+of \(Y_j\). In the suffix cross groups of index below \(j\)
+at \(Q_j\), then copies of \(Y_j\) at \(P_j\).
+
+For \(j=1\) the first run of \(Z_0^c\) in a regular layer
+with \(i>0\) ends at \((s-h)b<P_1\). It supplies a copy
+of \(Y_1\) in the next layer or the suffix, since
+\[
+         B(c+1,0)=z_c-\ind{i=0}\quad(c<C),\qquad s_1=1 .
+\]
+Cross the remaining \(X_0\)'s at \((s-h)b\), a boundary
+in their runs. The destination has initial \(A\) boundaries
+at \(P_1\).
+
+
+\smallskip
+\noindent\emph{Transfers along the groups.}
+Every layer \(c<C\) supplies one more token to layer \(c+1\).
+If \(i=0\), use the first run of \(Z_0^c\).
+By \eqref{progress}, \(rh-x_c\le s-y_c\), so the release
+time satisfies
+\[
+               (rh-x_c)b\le(s-y_c)b<T_1-y_ca .
+\]
+The remaining \(X_0\)'s admit the cut at release.
+For \(i>0\) use the second run of \(M_c\). It ends at
+\(T_{i+1}-y_ca-v\), by which time all lower levels have
+finished their long runs, since \(Q_{i+1}\) is earlier.
+
+When \(i+1<r\), supply the first run of the next connector
+\(M_{c+1}\), or the modified first run at level \(i+1\)
+if \(c+1=C\). It starts at \(T_{i+1}-y_ca\) because
+\(x_{c+1}=y_c\). Preceding lanes in its layer have initial
+\(A\) boundaries at this time. When \(i+1=r\), supply
+the second run of \(Z_{r-1}^{c+1}\). At a new group
+it begins at \(P_r+(h-y_c)b\ge T_r-y_ca\). If instead
+the last layer has index \(i+1=r\), its start is
+\(P_r+(h-\eta)b\ge T_r-y_ca\) since \(y_c=x_C\ge\eta\).
+Again \(Y_r\) permits the cut at arrival.
+
+\smallskip
+\noindent\emph{Transfers within a regular layer.}
+For \(1\le j<r\), take the token of the first run
+of \(Z_j^c\) to the second run of \(Z_{j-1}^c\).
+When \(j\ne i\), the two cuts differ by \(h\) and
+\eqref{jgap} applies. Cross copies of \(X_j\) at the
+release time and of \(Y_j\) at the arrival time.
+For \(j=i\) write \(x=x_c,y=y_c\) and
+\[
+                         V=T_j+(r-j)hb.
+\]
+If \(c<C\), the connector \(M_c\) interrupts this transfer as in Figure~\ref{fig:cross}.
+The first run of \(Z_j^c\) ends at \(V\) and supplies
+the second run of \(M_c\) starting at \(V+yu\).
+The first run of \(M_c\) ends in time to supply
+the second run of \(Z_{j-1}^c\), since
+\begin{equation}\label{hand}
+          V-(x-y)a+yu\ \le\ V-\eta a+(h-\eta)u.
+\end{equation}
+Here \(x-y\ge\eta\) and \(y<h-\eta\) by \eqref{progress}.
+Cross \(X_j\) on the first transfer at release and
+\(Y_j\) on the second at arrival. If \(c=C\), there is
+no connector. The modified first run ends at \(V-xa\),
+which is at most the right side of \eqref{hand}, and
+no copies of \(X_j\) intervene.
+
+\begin{proof}[Conclusion of Proposition~\ref{cascade}]
+The \(X\) and \(Y\) rules cover all their starts and ends
+except the bottom starts and top ends. In a regular layer
+the first runs at positive levels are supplied by the \(X\)
+or group rules, and their tokens are used within the layer.
+At level zero the first run begins at the bottom and supplies
+either the group transfer or \(Y_1\).
+Second runs below level \(r-1\) are supplied within the layer
+and feed the \(Y\) rule. The top second run is supplied by
+the \(X\) or group rule and finishes at \(H\). The connectors
+have their outside ends in the group rule and exchange their
+internal tokens as in \eqref{hand}, retaining a single token
+in a blank layer. All moves are rightward. In view of
+Lemma~\ref{totals}, Lemma~\ref{tokens} now gives the result.
+\end{proof}
+
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[plate,x=1cm,y=.079cm]
+\begin{scope}[shift={(0,-70)}]
+\clip (-.1,72) rectangle (10.8,142);
+\packetrow{across}{0}{63}{2}{9}{2}
+\packetrow{upright}{0}{81}{2}{10}{3}
+\packetrow{across}{0}{111}{2}{9}{6}
+\packetrow{upright}{4.4}{63}{2}{10}{4}
+\packetrow{across}{4.4}{103}{2}{9}{1}
+\packetrow{upright}{4.4}{112}{2}{10}{4}
+\packetrow{across}{8.8}{50}{2}{9}{6}
+\packetrow{upright}{8.8}{104}{2}{10}{3}
+\packetrow{across}{8.8}{134}{2}{9}{2}
+\end{scope}
+\draw[very thick,sea,->] (2,41)--(4.4,42);
+\draw[very thick,gold,->] (6.4,33)--(8.8,34);
+\node[above right,text=sea] at (2,42) {\(111\)};
+\node[below left,text=sea] at (4.4,41) {\(112\)};
+\node[above right,text=gold] at (6.4,34) {\(103\)};
+\node[below left,text=gold] at (8.8,33) {\(104\)};
+\foreach \x/\n in {1/Z_1^1,5.4/M_1,9.8/Z_0^1}
+  \node[above] at (\x,74) {\(\n\)};
+\node at (5.4,37.5) {\(A\)};
+\node at (1,36) {\(B\)};
+\node at (9.8,39) {\(B\)};
+\end{tikzpicture}
+\caption{Boundary times in the middle layer of
+Figure~\ref{fig:chain}. Drawn at equal lane spacing,
+the arrows show spare units moving right. At height \(103\)
+the connector releases a unit used at \(104\) on its right.
+Its next long run receives another unit at \(112\) from the
+left. The short packet between the two runs lasts nine units.}
+\label{fig:cross}
+\end{figure}
+
+
+
+\section{One track with an extra run}\label{extra}
+
+When \(s>Kh\) the counting bound alone can be too small.
+Here we attain the marking bound of Lemma~\ref{long} on a
+whole interval of budgets. In this section assume
+\[
+               J=s-Kh>0,\qquad KJ\le rh+1,\qquad
+               V=\fl{(Ks-1)/h}.
+\]
+Notice that \(J\le h\), \(L-h\ge(K+1)J\), and
+\(K^2\le V\le K^2+r\).
+
+\begin{theorem}\label{extraall}
+For every integer budget \(1\le d\le V\), the maximum integer
+number of lanes, both for weighted schedules and for geometric
+layouts, is
+\begin{equation}\label{best}
+             Kd-\ce{\frac{Khd}{Ks-1}}
+                =\fl{\frac{K(Ks-h-1)d}{Ks-1}}.
+\end{equation}
+If \(h\mid KJ-1\), the formula holds for every integer budget,
+and the least budget for \(t\) lanes is
+\(\ce{Vt/(K(V-1))}\). In the divisible case the least real peak
+for weighted schedules is the same fraction before rounding.
+All these layouts have polynomial bit access.
+\end{theorem}
+
+The upper bound on the number of lanes in \eqref{best} is
+exactly Lemma~\ref{long}. The case \(K=3,h=J=1\) recovers
+the thirty lanes at cost eleven from \cite[\S10]{Packet}.
+With \(K=3,h=2,J=1\) the budget drops to ten and supplies
+twenty-seven lanes. For the construction, give all but one
+of the tokens exactly \(K\) runs of long packets. The remaining
+token has \(K+1\) runs.
+
+\begin{proposition}\label{specialblock}
+Suppose \(2\le g\le K,\ 1\le e<g\) are integers and
+\(gJ-eh\ge1\). A budget \(d=Kg+e\) supplies \(Kd-g\) lanes.
+\end{proposition}
+
+\subsection{An array of runs}
+
+For this construction, a \emph{slot} is a list of long
+packets on a track at a single level in a single layer.
+The ranks of a complete list are \(0,\ldots,s-1\).
+We specify a packet of rank \(x\) by its preceding short
+count \(p\), so it occupies
+\[
+                      [pa+xb,\,pa+(x+1)b).
+\]
+In this section \(p\) is a count within a word, independent
+of the prices in Corollary~\ref{applied}.
+
+An ordinary track has levels \(i=0,\ldots,r\).
+It has one distinguished slot with a gap of \(h\)
+consecutive ranks. Within that slot the count is \(iL\)
+before the gap and \(iL-h\) after it.
+A level \(i\) before the distinguished level is a complete
+slot \(X_i\), with count \(iL\). A level after it is
+a complete slot \(Y_i\), with count \(iL-h\).
+An ordinary track designated at level \(j\) in layer
+\(\beta\) has its level \(i\) in layer \(m=\beta+i-j\).
+
+The exceptional track has one slot in each layer
+\(m=0,\ldots,K\), as follows.
+\begin{itemize}
+\item In layer zero use count zero and omit the final \(h+J\)
+ranks. In layer \(K\) use count \(f\) and omit the first
+\(c=(K-e)h+J\) ranks.
+\item For \(1\le m<g\), omit \(J\) ranks beginning at
+\((K-m)h\). The counts before and after the gap are
+\(mL-h-mJ\) and \(mL-h-(m+1)J\).
+\item For \(g\le m<K\), take a complete slot at \(mL-h-gJ\).
+\end{itemize}
+For \(1\le m<K\) these counts lie strictly between
+\((m-1)L\) and \(mL-h\). Indeed \(L-h\ge(K+1)J\).
+
+Use the following lists to assign ordinary tracks.
+Each ordinary level in a list designates a separate ordinary
+track at that level in that layer. The symbol \(*\) denotes
+the exceptional slot.
+\begin{equation}\label{slots}
+\begin{array}{c|l}
+ \text{Layer }m&\text{Slots with omitted ranks, in order}\\ \hline
+ 0&r,r-1,\ldots,1,*\\
+ 1\le m<g&r,\ldots,m,*,m-1,\ldots,0\\
+ K&*,r-1,\ldots,r-e
+\end{array}
+\end{equation}
+In each list place the gaps consecutively from rank zero to
+rank \(s-1\), with no overlap. Their lengths sum to \(s\)
+in every row. This agrees with all the exceptional gaps specified
+above. Level \(r\) of an ordinary track omits an initial
+segment if designated, and level zero a final segment if
+designated. Thus no packet actually uses a count outside
+\([0,f]\). The number of ordinary tracks is
+\[
+                 r+K(g-1)+e=d-1 .
+\]
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[plate,x=.76cm,y=.75cm]
+\foreach \m in {0,...,3}{
+  \node[anchor=east] at (-.2,-\m) {\(m=\m\)};}
+\foreach \x/\m/\w/\labeltext in {
+ 0/0/4/2,4/0/4/1,0/1/4/2,4/1/4/1,11/1/4/0,
+ 0/2/4/2,7/2/4/1,11/2/4/0,7/3/4/1,11/3/4/0}{
+ \draw[edge,fill=across] (\x,{-\m-.38}) rectangle ++(\w,.76);
+ \node at ({\x+\w/2},-\m) {\(\labeltext\)};}
+\foreach \x/\m/\w in {8/0/7,8/1/3,4/2/3,0/3/7}{
+ \draw[edge,fill=upright] (\x,{-\m-.38}) rectangle ++(\w,.76);
+ \node at ({\x+\w/2},-\m) {\(\ast\)};}
+\foreach \x in {0,4,7,8,11,15}{
+ \draw[edge] (\x,.47)--(\x,.63);
+ \node[above,inner sep=2pt] at (\x,.64) {\(\x\)};}
+\end{tikzpicture}
+\caption{Gap lengths for \(K=g=3,\ e=2,\ h=4,\ J=3\).
+Every rank from zero through fourteen is omitted once per
+layer. Numbers inside the bars give ordinary levels and stars
+mark the exceptional track. For example, in layer one the
+cut at eight joins the first eight ranks of the exceptional
+slot to the last seven ranks of the slot at level one.}
+\label{fig:omissions}
+\end{figure}
+
+\subsection{Forming the words}
+
+Each complete slot gives one word. At each boundary \(x\)
+between consecutive gaps in a row of \eqref{slots},
+join the first \(x\) ranks of the later slot to the remaining
+\(s-x\) ranks of the earlier slot, as in
+Figure~\ref{fig:omissions}. This gives one split word.
+Its short count never decreases. Indeed the second count
+of the higher level is at least the first count of the lower,
+also for a boundary involving the exceptional slot by the
+strict inequalities above. Fill all other positions with short
+packets. This uses each retained rank of every slot exactly
+once. The number of words is the number of slots minus one
+per listed layer, namely
+\[
+                         Kd+1-(g+1)=Kd-g .
+\]
+
+Use increasing layer order, including layers outside
+\([0,K]\) if needed. Within a layer use decreasing order
+of the short count of the first long packet, placing a split
+word before a complete word in a tie. Equivalently, for
+\(i=r,\ldots,0\), put the split word beginning at \(iL\)
+if present, followed by all \(X_i\), then all \(Y_i\).
+For \(i=m\) with \(1\le m<K\), insert the word starting
+with the exceptional slot just after those \(Y_i\)'s.
+Here and below, starting with a slot concerns the first
+long packet. The split word beginning at zero in layer
+zero uses the exceptional slot before its cut.
+
+\subsection{Checking all transfers}
+
+\begin{proof}[Proof of Proposition~\ref{specialblock}]
+Let each track carry one token. Each starts with a packet
+at zero and ends with a packet reaching \(H\).
+At a gap of length \(w\) with both pieces present, the short
+count drops by \(w\). The release precedes the next start
+by exactly \(wu\). These two pieces are in increasing lane
+order. For an ordinary gap at level \(i\) only copies of
+\(X_i,Y_i\) can intervene. Cross \(X_i\) at release and
+\(Y_i\) at arrival, both at boundaries of their long packets.
+For an exceptional gap no lane intervenes.
+
+For transfers to the next layer, a complete or partial slot
+ending with rank \(s-1\) has terminal short boundaries
+at times congruent to \(-v\) modulo \(a\).
+A slot beginning at rank zero has initial boundaries at
+multiples of \(a\). In particular a transfer from count
+\(p\) ending with rank \(s-1\) to count \(p+L\)
+beginning at rank zero has slack \(v\). Cross the remaining
+lanes of the source layer at release, and preceding lanes
+of the target layer at arrival. To see why these cuts work,
+the short counts at rank zero are nonincreasing in lane
+order by construction. The same holds at rank \(s-1\).
+For the latter, between the two pieces at an ordinary gap,
+the parallel copies have final counts \(iL\) then \(iL-h\).
+The receiving word starts the next lower group and ends at
+\(iL-h\). At an exceptional gap the two words are adjacent.
+Thus the intervening lanes have terminal or initial boundaries
+as required. This handles the successive ordinary levels
+except for empty end pieces, and all consecutive interior
+exceptional levels.
+
+We detail the four outside cases.
+\begin{itemize}
+\item If the first slot is ordinary, it omits its prefix at
+level \(r\). It receives the preceding \(X_{r-1}\)
+token at \(P_r+hb=T_r+hu\), after release at \(T_r-v\).
+Only \(Y_r\) can precede its receiving word in the new
+layer. Cross these at arrival.
+\item If the last slot is ordinary at level \(i\), it omits its suffix.
+It releases at \(T_i+(s-h)b=Q_{i+1}-hu\).
+Cross any following copies of \(X_i\) at release. At
+\(Q_{i+1}\) cross all remaining lanes in this layer, which
+have finished their long packets by then. Enter the next
+\(Y_{i+1}\) at \(P_{i+1}\) as usual.
+\item The first exceptional slot ends at \(rhb<(rh+1)a\).
+Cross following \(X_0\)'s at this release. The next slot
+starts at \((L-h-J)a=(rh+1)a\).
+\item The last exceptional slot starts at \(fa+cb\).
+The preceding slot ends at \((KL-h-gJ)a-v\), leaving slack
+\[
+       (gJ-eh-1)a+v+cu\ge v+cu>0 .
+\]
+Only \(Y_r\)'s precede the receiving word in that layer.
+Cross them at arrival.
+\end{itemize}
+These transfers meet the conditions of Lemma~\ref{tokens}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{extraall}]
+For any \(1\le d\le V\), put
+\(g=\ce{Khd/(Ks-1)}\). Then \(1\le g\le K\)
+and \(sg-dh\ge g/K>0\).
+If \(d\le Kg\), use the square blocks and the remainder
+construction of Section~\ref{combine} below. They supply
+\(Kd-\ce{d/K}\ge Kd-g\) lanes.
+If \(d>Kg\), put \(e=d-Kg\).
+Thus \(gJ-eh=sg-dh\ge1\) by integrality. Since \(J\le h\),
+we have \(e<g\), and Proposition~\ref{specialblock} applies.
+
+At \(d=V\) the ceiling defining \(g\) is \(K\), since
+\(V\ge K^2\) and \((Ks-1)/h<V+1\).
+This gives a block of \(K(V-1)\) lanes at cost \(V\).
+If \(h\mid KJ-1\), then \(Ks-1=Vh\). Concatenating whole
+blocks and applying \eqref{best} to any remaining budget
+meets the same upper bound, since each whole block has exactly
+the unrounded rate \(K(V-1)/V\). Rescaling its word weights
+proves the real peak assertion. The direct access argument
+follows in Section~\ref{reader}.
+\end{proof}
+
+\section{Combining the constructions}\label{combine}
+
+\begin{proof}[Proof of Theorem~\ref{main}, apart from direct access]
+Only the upper bound remains. Use \(d=F\).
+When we obtain more than \(t\) lanes, discard the excess on
+the right. The offset bound remains \(d\) relative to the
+new right wall.
+
+For all \(\eta\le0\) the following elementary construction
+works at any budget \(d\). Write \(d=Kj+e\), \(0\le e<K\).
+Put \(j\) blocks of Proposition~\ref{Kblock} beside one
+another, adding the earlier budgets to the offsets in each
+block. When \(e>0\), add the block of Proposition~\ref{bridge}
+with budget \(e\) and \(g=1\), permissible since \(eh\le s\).
+This supplies
+\[
+            j(K^2-1)+Ke-\ind{e>0}
+             =Kd-\ce{d/K}=\fl{(K-1/K)d}
+\]
+lanes. In the first line of \eqref{alpha} this suffices at \(d=F\).
+
+Under \eqref{special}, apply Theorem~\ref{extraall} to the
+blocks in \eqref{Fspecial}. For \(0<T<K(V-1)\) the ceiling
+in \eqref{Fspecial} is at most \(V\), since \eqref{best}
+already gives \(K(V-1)\) lanes at that budget. By the same
+formula the indicated cost for the last block supplies at
+least \(T\) lanes. For \(t\le K(V-1)\) equality with the
+necessary budget follows by \eqref{best}. When \(h\mid KJ-1\)
+it follows for all \(t\) by the last part of the theorem.
+
+Now suppose \(\eta>0\). Set \(g=\min(d,Kd-t)\).
+Since \(\alpha\ge h/s\) and \(\alpha\le1\),
+\[
+         g\ge\alpha d,\qquad dh\le sg,\qquad Kd-g\ge t.
+\]
+For the last line of \eqref{alpha}, the inequality
+\(\alpha\ge h/s\) follows from \(z\eta\le ch\),
+which is the definition of the ceiling for \(c\).
+If \(d\le rg\), Proposition~\ref{bridge} applies.
+Otherwise put
+\[
+                      n=Kg-d.
+\]
+We have \(n<g\) and \(nh\ge g\eta>0\).
+If \(g\le rn+1\), Proposition~\ref{cascade} applies.
+
+It remains to consider \(g>rn+1\).
+Here \(g\eta\le nh\) implies \(h>r\eta\), so the last
+line of \eqref{alpha} applies. Define \(b'=g-rn\).
+The inequality \(g\ge zd/(Kz-c)\) gives \(c g\le zn\),
+or \(c b'\le n\). Split the pair \((g,n)\) as
+\[
+               (g,n)=b'(rc+1,c)+(r n',n'),
+               \qquad n'=n-c b'.
+\]
+Use one block of Proposition~\ref{cascade} for each summand,
+omitting the last if \(n'=0\). The first type satisfies
+\(z\eta\le ch\) and the second \(r\eta<h\). Both the cost
+\(Kg-n\) and the number of lanes \(K(Kg-n)-g\) add exactly.
+
+Throughout \eqref{exact}, the value of \(\alpha\) equals
+\(h/s\) by substitution. Thus \(F=D_0\), proving all
+integer equalities. For real peak, first take \(t'=Ks-h\).
+The construction uses \(s\) spare units, meeting the counting
+bound. Multiplying all word weights by \(t/t'\) proves real
+sharpness at every \(t\).
+\end{proof}
+
+For example, let \(r=2,h=5,s=13\).
+Then \(\eta=2,\ c=2,\ z=5\). The block with
+\((g,n)=(5,2)\) has \(d=13\) and \(34\) lanes.
+A budget of \(d=21\) for the same ratio permits
+\(\fl{34\cdot21/13}=54\) lanes, obtained by taking
+\(g=9,n=6\) in Proposition~\ref{cascade}.
+The layer groups then have alternating regular counts one
+and two. Their unused levels show why the blank layers are
+included.
+
+
+\section{Recovering an instance and reading one tile}\label{reader}
+
+The binary input consists of two board sides, two tile sides
+and a target count \(N\). We may divide by the greatest common
+divisor of the tile sides, rounding the two board lengths down.
+Indeed in the divided units each fitting sum is integral, so
+Lemma~\ref{change} justifies this rounding. A layout on the
+rounded board can be scaled back directly.
+
+\subsection{Recovering the parameters}
+
+Sort the tile sides as \(a<b\) in the divided units.
+Try each board side as \(H'\). The bounds on the height slack
+in \eqref{slopes} force
+\[
+           m=\fl{H'/a},\qquad
+           s=\fl{(H'-ma)/u},\qquad f=m-s .
+\]
+Check \(f=r(s+1)-h,\ r\ge2,\ 1\le h<s\) by taking
+\(r=\ce{f/(s+1)}\). Form \(H=fa+sb\).
+
+To recover \(p,q,t\) observe that
+\[
+                   Na=qtH+st\delta .
+\]
+The error term is below \(H\). Indeed \eqref{price}
+implies \((pD-\iota)\delta\le b\), so \(D\delta<b\).
+For the strict inequality, \(pD-\iota\ge D\) with
+equality possible only for \(D=1,\ \iota=p-1\).
+In this case \(q=p-1\), giving \(\delta=a-qu<b\).
+Moreover \(st\le(Ks-h)D\le(m-1)D\), and \((m-1)b<H\).
+It follows that
+\[
+       x=\fl{Na/H}=qt,\qquad y=(N-fx)/s=pt,\qquad
+       t=\gcd(x,y).
+\]
+Test integrality and all the hypotheses with these recovered
+values. If they hold, reject a width below \(W_0+D\delta\),
+and accept one at or above \(W_0+F\delta\).
+A width between these bounds may require another argument.
+
+\subsection{Direct access}
+
+For a positive instance the parameters and choice of axes
+give a short descriptor. To verify it, check the hypotheses
+of the geometric construction, the two dimensions and the tile
+count. To retrieve one tile we first show how to read one packet
+given its lane and its round. We find its letter, the number of
+earlier \(B\)'s in its lane, and its left offset. These determine
+both coordinates.
+
+Repeated identical blocks in Section~\ref{combine} are indexed
+by division. In Proposition~\ref{bridge} the number of lanes
+before group \(i\) is \(1+K e_i-i\).
+Binary search locates the group, handling the initial lane
+separately. In each of its four parts the multiplicities are
+constant or arithmetic progressions, possibly capped.
+Their partial sums permit a second binary search for the level.
+The same applies to Proposition~\ref{Kblock}. The run formulas
+now give the answer by comparisons and integer arithmetic.
+
+For Proposition~\ref{cascade} we give the details that avoid
+traversing a layer or tracing the path of a token.
+Any sum of \(\rho(v')\), or \(v'\rho(v')\), over at most
+\(2r+1\) consecutive integer arguments has a direct formula.
+The interval meets a bounded number of the groups of length
+\(r\), and possibly the two constant tails and the final group.
+Within each group \(\rho\) is affine up to a cutoff, then
+constant. Sums of \(1,v',(v')^2\) suffice.
+This evaluates \eqref{left}, since the coefficient in the
+double sum is \(r+1-|v'-c|\) except that it is \(r\) at \(c\).
+Similarly \eqref{outercounts} and \eqref{counts} and their
+partial sums over \(j\) have only constant or linear weights
+on such intervals. Binary search therefore locates the layer,
+level and copy of the lane.
+
+In the prefix an \(X_j\) has initial offset \(p_\ell\) on
+\([T_\ell,T_{\ell+1})\), parallel run offsets \(0,\ldots,p_j-1\),
+and terminal offset zero. In the suffix a \(Y_j\) has initial
+offset \(d\), parallel run offsets \(d-s_j,\ldots,d-1\),
+and terminal offset \(d-s_\ell\) on \([Q_\ell,Q_{\ell+1})\).
+These follow from the prefix and suffix crossing conventions.
+
+For a lane within a layer, fix its packet bottom \(y\).
+A token is to the left precisely when its path ends in an
+earlier lane, or its path has a transfer straddling the lane
+whose crossing of this lane is still in the future.
+Here straddling means that the source is strictly earlier
+and the destination is at or after this lane. The crossing
+time in the destination is the start of the destination run.
+Rightward motion ensures that each token contributes at most
+once. Count as follows.
+
+
+\begin{itemize}
+\item Count all tokens finishing in earlier layers. There are
+\(B(v',r-1)+z_{v'}\) such exits in each earlier layer \(v'\).
+Their sum telescopes to
+\[
+            \sum_{v'=c-r}^{c}\rho(v')
+                 -\max(0,\fl{(c-1)/r}).
+\]
+\item Count arrivals from the left into the present layer,
+with destination at or after the specified lane and start
+strictly above \(y\). They enter single runs of \(X,Y\),
+first runs of \(Z,M\), and the second run of the highest
+\(Z\). Bottom starts may be included since their time is zero.
+\item Count departures from earlier lanes within the layer
+to a later layer, with release strictly above \(y\).
+Include exits at height \(H\), thereby counting tokens
+finishing to the left within this layer. These are the ends
+of single runs, second runs, and the first run of \(Z_0^c\).
+\item Finally count transfers within this layer. Only the
+current and adjacent levels can contribute. Their crossing
+times are given in the proof of Proposition~\ref{cascade}.
+\end{itemize}
+In the second and third steps ordinary starts and ends are
+affine in \(j\) for each type, with a bounded number of
+exceptions, including the connector. Each count reduces to
+the partial sums described above and possibly a partial group
+of identical lanes. In a blank layer the connector's contiguous
+runs use an incoming and an outgoing transfer with no internal
+exchange. Thus the same procedure applies. Counts and offsets
+depend only on the endpoint order, which is unchanged if
+\(a,b\) are replaced by \(s+1,s+2\) for these comparisons.
+
+
+For Proposition~\ref{specialblock} we give the corresponding
+counts. The ordinary tracks have indices \((\beta,j)\) in
+three rectangles of integer points,
+\[
+  \{0\}\times[1,r],\qquad [1,g-1]\times[0,r],\qquad
+  \{K\}\times[r-e,r-1].
+\]
+A track contributes
+\(\min(K,\max(0,m-\beta+j))\) slots before layer \(m\).
+Add \(\min(K+1,\max(0,m))\) exceptional slots and subtract
+the number of listed layers in \eqref{slots} before \(m\).
+This gives the lane index of the start of layer \(m\).
+In a layer, the numbers of parallel \(X_i,Y_i\) are the
+counts with \(i=j+m-\beta\) for \(\beta>m,\beta<m\),
+respectively. Sums over a range of \(i\)'s are computed
+by taking differences of counts with \(i\) above a threshold.
+All these operations sum positive parts or indicators over
+rectangles. For example, for \(0\le x,y<N\) the sum of
+\((z-x-y)_+\) is \(T(z)-2T(z-N)+T(z-2N)\), where
+\(T(z)=z(z+1)(z+2)/6\) for \(z>0\), zero otherwise.
+Two different side lengths use the same subtraction in each
+variable. Binary searches now locate the layer and level.
+
+Use the same token count for the offset. Earlier terminal
+exits correspond to \(\beta+r-j<m\) and the exceptional
+exit if \(m>K\). All complete ordinary arrivals and departures
+are counted by ranges of levels as above. Among the distinguished
+ordinary slots, the body of each list in \eqref{slots} has
+first starts at \(T_i\) and last ends at \(Q_{i+1}\).
+Again only ranges of levels are needed, treating the two
+outside slots separately. A transfer within the layer can
+straddle the queried lane only at its level or at the
+neighboring split. Use the boundary times given in the proof,
+including the delayed crossing at \(Q_{i+1}\) for the last
+ordinary slot. The exceptional track adds at most one
+contribution, obtained directly from its specified times.
+
+Finally a lane contains \(fq+sp\) tiles. If a prefix of
+\(k\) packets includes \(j\) long packets it contains
+\(kq+j(p-q)\) tiles. One more binary search selects the
+packet of the requested tile, and its index within the packet
+gives its position. All searches are logarithmic in a bound
+on the indices and all intermediate integers have bit length
+at most a constant times the input length. This completes
+the algorithmic assertions of Theorem~\ref{main} and
+Corollary~\ref{applied}.
+
+
+\section{Examples and scope}\label{examples}
+
+For the prices \(q=f,\ p=f+1\) choose \(u=F-1\),
+\(a=fu+1,\ b=a+u\) in each row below. The table compares
+the degree threshold \(E=\ce{(s+1)t/(f+s+1)}\) of
+\cite{Degree} with the present bounds. The last column is the
+width of the layout, which is minimal when \(D=F\).
+\[
+\begin{array}{rrr|rrr|rrr}
+ f&s&t&E&D&F&N&H&W_0+F\\ \hline
+  9&5&15&6&7&7&1\,965&800&8\,242\\
+  9&5&12&5&5&5&1\,572&538&4\,433\\
+ 10&5&13&5&5&5&2\,015&635&5\,855\\
+ 15&8&21&8&8&8&7\,413&2\,494&35\,603\\
+ 23&13&34&13&13&13&28\,594&10\,128&226\,011\\
+ 20&11&97&37&37&37&61\,207&22\,747&1\,468\,617\\
+  9&4&30&11&11&11&3\,630&1\,223&27\,281\\
+ 28&15&30&11&11&11&36\,570&12\,233&244\,451\\
+ 14&7&27&10&10&10&8\,127&3\,031&57\,088\\
+ 21&11&19&7&7&7&12\,977&4\,130&53\,074\\
+ 19&10&43&16&16&17&24\,123&9\,005&262\,274
+\end{array}
+\]
+The second row illustrates the benefit of splitting the long
+run. Restricting to rotations of \(A^9B^5\), as in the rotation
+problem of \cite{Degree}, would permit only eleven lanes at
+budget five. Indeed each circular run of length \(205\)
+starts at \(37i\), \(0\le i\le9\), or \(538-41j\),
+\(1\le j\le4\). By direct comparison each covers at least
+three of the marks
+\[
+                    40,\ 122,\ 204,\ 278,\ 352,\ 426,\ 500
+                    \pmod {538}.
+\]
+The marks permit at most \(35\) hits, whereas twelve lanes
+would need \(36\). Proposition~\ref{bridge} supplies twelve.
+
+For \(f=20,\ s=11\) the ratio falls outside \eqref{exact}
+but the rounded formulas agree at \(t=97\).
+The next four rows use Theorem~\ref{extraall}.
+The first three have \(h\mid KJ-1\). For \(f=21,\ s=11\)
+we have \(K=3,h=3,J=2\) and \(V=10\). Here the divisibility
+fails but the nineteen lanes fit in one block. In the last row
+the bounds here leave one unit of width unresolved.
+
+The accompanying reader uses integer arithmetic and returns
+an inconclusive result outside its recognized range. The checks
+include all displayed instances, sweeps of every packet boundary
+in small layouts, and direct coordinate queries with inputs
+exceeding a thousand bits. These checks are independent of
+the proofs. The principal remaining question for this family
+is how to close the gap between necessary and constructible
+budgets outside the exact ranges. Arbitrary heights and target
+counts in the five-integer problem remain outside the scope of
+the result.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the binary problem, directed the
+investigation and specified the verification and publication
+criteria. OpenAI Codex developed the arguments, software,
+diagrams and manuscript and carried out the literature search
+and automated reviews. Earlier methods are credited to the
+sources cited above.
+
+\begin{thebibliography}{9}
+
+\bibitem{Packet}
+N. Abdul-Hadi, \emph{When a pallet meets a weighted row bound},
+companion manuscript (2026).
+
+\bibitem{Degree}
+N. Abdul-Hadi, \emph{What degree tests miss in pallet loading},
+companion manuscript (2026).
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J. O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 29 December 2026.
+
+\bibitem{FS}
+S.~P. Fekete and J. Schepers, \emph{A general framework for bounds
+for higher-dimensional orthogonal packing problems}.
+\href{https://arxiv.org/abs/cs/0402044}{arXiv:cs/0402044}.
+
+\end{thebibliography}
+\end{document}
+

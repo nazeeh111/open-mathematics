@@ -1,0 +1,2161 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.14in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={When the track bound is sharp in pallet loading},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\ord}{\preccurlyeq}
+\newcommand{\ind}[1]{[\,#1\,]}
+\newcommand{\rootform}{\mathcal Q}
+\newcommand{\sgnord}{\nu}
+\newcommand{\tA}{\mathsf A}
+\newcommand{\tB}{\mathsf B}
+\newcommand{\Tr}{\mathcal T}
+\newcommand{\capL}{\mathcal L}
+\newcommand{\capS}{\mathcal S}
+\newcommand{\abs}[1]{\left| #1\right|}
+\definecolor{ink}{HTML}{18333E}
+\definecolor{tint}{HTML}{B2DDE2}
+\definecolor{darktint}{HTML}{4A939E}
+\definecolor{gold}{HTML}{F9E6B9}
+\definecolor{deep}{HTML}{064E5E}
+\definecolor{umber}{HTML}{83461D}
+\definecolor{quiet}{HTML}{526A71}
+\tikzset{plate/.style={font=\small,text=ink,line join=round,
+ line cap=round,>=Stealth}, edge/.style={ink,line width=.55pt},
+ fine/.style={ink!60,line width=.32pt},
+ guide/.style={quiet,densely dashed,line width=.5pt}}
+\setlength{\emergencystretch}{1.65em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title[When the track bound is sharp]{When the track bound is sharp in pallet loading}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 90C27. Secondary 52C15, 68Q25}
+\keywords{Pallet loading, congruent rectangles, interval scheduling,
+ continued fractions, binary input}
+\date{}
+\begin{document}
+
+\begin{abstract}
+Consider stacks of \(f\) short packets and \(s\) long packets. A long
+packet needs one extra unit of width. For
+\(f=(K-1)(s+1)-h\), with \(K\ge3,\ 1\le h<s\), a counting argument
+allows at most \(K-h/s\) stacks per extra unit, provided the excess
+height of \(s\) long packets is less than one short height.
+Write \(x/y=s/h\) in lowest terms. We prove that the bound is
+attainable exactly when \(x^2+y^2-Kxy\le1\). In that case it gives
+the exact integer budget at every stack count, with fixed packet
+positions. Otherwise two recursive inequalities improve the bound
+even for real weights. We transfer the results to congruent
+rectangles in either orientation, with both counts free. We give
+binary tests for the resulting families and direct coordinate
+access for the blocks attaining equality.
+\end{abstract}
+\maketitle
+
+\section{Sharing width between stacks}\label{intro}
+
+What is the least width needed for \(114\,015\) rectangles of
+size \(721\times741\) on a pallet of height \(41\,517\)?
+The rectangles may turn through a right angle, and their positions
+may be real. The answer is
+\[
+                   1\,467\,201=55\cdot26\,676+21.
+\]
+The product on the right reserves a base width for each of
+\(55\) stacks. The remaining \(21\) units must pass from stack
+to stack as we move up the pallet.
+
+To see where these numbers come from, group \(36\) rectangles of
+width \(741\) into a row of height \(721\), or \(37\) rectangles of
+width \(721\) into a row of height \(741\). The two widths are
+\(26\,676\) and \(26\,677\). Each stack uses \(36\) short rows and
+\(21\) long ones. It pays for a unit of extra width whenever it
+uses a long row. A counting argument will show that \(21\) units
+are necessary even if no such grouping is prescribed. The main
+work is to realize this count with each rectangle fixed in place.
+
+\subsection{Packets and tracks}
+Call the short and long rows \emph{packets} \(\tA,\tB\). First
+allow arbitrary widths \(U,U+\delta\), with \(U,\delta>0\).
+Their heights \(a,b\) and the integer counts satisfy
+\begin{equation}\label{data}
+ 0<a<b,\quad s(b-a)<a,\quad
+ L=s+1,\quad K\ge3,\quad 1\le h<s,\quad f=(K-1)L-h .
+\end{equation}
+A word of \(f\) letters \(\tA\) and \(s\) letters \(\tB\)
+partitions \([0,H)\) into successive intervals, with
+\(H=fa+sb\). We read heights upwards and use half-open intervals.
+A \emph{weighted schedule} assigns nonnegative real weights to
+words. Its total weight is \(t>0\), and its peak is the largest
+weight of long intervals active at a height. A \emph{track} is a
+set of disjoint long intervals. Intuitively, these are successive
+uses of the same extra unit.
+
+For integer \(t,d\) a \emph{layout} uses \(t\) words of unit
+weight in a fixed left-to-right order of lanes, in width
+\(tU+d\delta\). A packet keeps one horizontal position throughout
+its height. We call \(d\) the budget. Any layout gives a
+schedule of peak at most \(d\). The reverse problem has two
+parts. We may choose the words, and we have to leave room for
+the short packets when assigning the extra width. Figure~\ref{fig:lane}
+illustrates the distinction.
+
+\newcommand{\lane}[4]{%
+  \begin{scope}[shift={({5*#1},0)}]
+  \foreach \xx/\yy/\ww/\hh in {#2}{
+     \ifnum\ww=6 \def\packetpaint{darktint}\else\def\packetpaint{gold}\fi
+     \fill[\packetpaint] (\xx,\yy) rectangle ++(\ww,\hh);
+     \draw[edge] (\xx,\yy) rectangle ++(\ww,\hh);}
+  \node[font=\footnotesize] at ({#3+2.5},-2.2) {#4};
+  \end{scope}}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[plate,x=.152cm,y=.134cm]
+\lane{0}{0/0/6/5,0/5/6/5,0/10/6/5,0/15/5/4,0/19/5/4,0/23/5/4,0/27/5/4,0/31/5/4,0/35/5/4,0/39/5/4}{0}{1}
+\lane{1}{1/0/5/4,1/4/5/4,1/8/5/4,1/12/5/4,0/16/6/5,0/21/6/5,0/26/6/5,0/31/5/4,0/35/5/4,0/39/5/4}{1}{2}
+\lane{2}{1/0/6/5,1/5/6/5,1/10/6/5,1/15/5/4,1/19/5/4,1/23/5/4,1/27/5/4,0/31/5/4,0/35/5/4,0/39/5/4}{1}{3}
+\lane{3}{2/0/5/4,2/4/5/4,2/8/5/4,2/12/5/4,1/16/6/5,1/21/5/4,1/25/5/4,1/29/5/4,0/33/6/5,0/38/6/5}{2}{4}
+\lane{4}{2/0/6/5,2/5/6/5,2/10/5/4,2/14/5/4,2/18/5/4,1/22/6/5,1/27/5/4,1/31/5/4,1/35/5/4,1/39/5/4}{2}{5}
+\lane{5}{3/0/5/4,3/4/5/4,3/8/5/4,2/12/5/4,2/16/5/4,2/20/5/4,2/24/5/4,1/28/6/5,1/33/6/5,1/38/6/5}{3}{6}
+\lane{6}{3/0/5/4,3/4/5/4,3/8/5/4,2/12/6/5,2/17/6/5,2/22/6/5,2/27/5/4,2/31/5/4,2/35/5/4,2/39/5/4}{3}{7}
+\lane{7}{3/0/5/4,3/4/5/4,3/8/5/4,3/12/5/4,3/16/5/4,3/20/5/4,3/24/5/4,2/28/6/5,2/33/6/5,2/38/6/5}{3}{8}
+\draw[ink,line width=.85pt] (0,0) rectangle (43,43);
+\node[font=\small] at (21.5,-6.4) {Lane number};
+\node[font=\small] at (21.5,46.4) {Width \(8\cdot 5+3\)};
+\begin{scope}[shift={(50,0)}]
+\node[anchor=west] at (0,41) {\(\tA\) \quad short, \(5\times4\)};
+\filldraw[edge,fill=gold] (0,34) rectangle (5,38);
+\node[anchor=west] at (0,30.5) {\(\tB\) \quad long, \(6\times5\)};
+\filldraw[edge,fill=darktint] (0,22.5) rectangle (6,27.5);
+\node[anchor=west] at (0,17) {Long runs in lane 4};
+\draw[edge] (0,10)--(35,10);
+\foreach \x/\y in {16/21,33/43}{
+ \filldraw[edge,fill=darktint] ({.8*\x},8.4) rectangle ({.8*\y},11.6);}
+\foreach \x in {0,16,21,33,43}{
+ \draw[edge] ({.8*\x},8.1)--++(0,-1.1);
+ \node[font=\scriptsize] at ({.8*\x},4.8) {\(\x\)};}
+\node[font=\footnotesize] at (17.2,0) {Height};
+\end{scope}
+\end{tikzpicture}
+\caption{Eight words with seven short and three long packets
+share three extra units. In lane 4 the long run splits after its
+first packet. The white gaps let the horizontal offsets change
+at packet boundaries. These packet dimensions illustrate the
+layout problem before subdivision into congruent tiles.}
+\label{fig:lane}
+\end{figure}
+
+\subsection{The criterion}
+The elementary \emph{track bound} is
+\begin{equation}\label{track}
+                       st\le (Ks-h)d .
+\end{equation}
+It applies even to weighted schedules of real peak at most \(d\).
+For a pair of positive integers \(v>w\) write
+\[
+     \rootform_K(v,w)=v^2+w^2-Kvw .
+\]
+We call \(v/w\) \emph{admissible} if its reduced numerator
+and denominator \(x,y\) satisfy \(\rootform_K(x,y)\le1\).
+Reduction matters. The ratio \(6/2\) at \(K=3\) passes
+because \(\rootform_3(3,1)=1\).
+
+\begin{theorem}\label{main}
+Under \eqref{data} the following are equivalent.
+\begin{enumerate}
+\item[(i)] Some weighted schedule attains equality in
+\eqref{track} with positive total weight.
+\item[(ii)] The ratio \(s/h\) is admissible.
+\item[(iii)] For every positive integer \(t\), the least integer
+budget for a layout is
+\[
+                          D_0=\ce{\frac{st}{Ks-h}}.
+\]
+\end{enumerate}
+In this case the same integer formula holds for weighted
+schedules, and the least real peak is \(st/(Ks-h)\).
+\end{theorem}
+
+Thus the example at the beginning lies just on the boundary,
+since \(\rootform_3(21,8)=1\). With \(s=11,h=4\) the value
+is \(5\). A budget of \(11\) then falls short for
+\(29\) words, and \(12\) suffices. Rounding can still give
+the right answer at some counts for an inadmissible ratio.
+
+\subsection{Previous work}
+The five positive binary integers of the pallet loading problem
+describe two walls, two tile sides and a requested count.
+Even membership in NP remains open in the unrestricted problem
+\cite{TOPP}. Marenco~\cite{Marenco} discusses this compact input
+in the context of integer programming. The recognition and
+coordinate questions below concern a particular family.
+
+The reduction from weighted rows to schedules appears in
+\cite[\S9]{Lanes}, which also gives a sharp example with nine
+short and four long packets and explains a difficulty with
+prescribed words. The companion article \cite{Degree} proves
+\eqref{track} and gives an exact formula when the words must
+be circular shifts of one consecutive long run.
+The companion article \cite{Stagger} proves sharpness for
+all \(s/h\le K-1/(K-1)\), for \(K\), and for the ratios
+\[
+            K-\frac1{K-1+1/c}\qquad(c=1,2,\ldots).
+\]
+It gives further layouts beyond \(s=Kh\) and proves the
+first cases of both inequalities in Section~\ref{arith}.
+Here we classify sharpness for unrestricted words, including
+all deeper steps of the recurrence. For instance, at \(K=3\)
+the ratios \(21/8\) and \(34/13\) satisfy the new criterion.
+
+The quadratic form is familiar elsewhere. For the quiver of two
+vertices and \(K\) parallel arrows, the positive integer pairs
+with \(\rootform_K\le1\) are its positive roots in the quadrant
+under consideration \cite[p.~2]{Ringel}. Weist~\cite[Example~3.11]{Weist}
+uses reflections to construct representations supported by trees,
+including the successive dimensions \((3,8)\) and \((8,21)\).
+The numerical coincidence motivates a comparison. Our trees
+must also respect the order of time intervals at both vertices
+of an incidence, and the proofs below use only ordered finite sets.
+
+Section~\ref{arith} gives the numerical bounds. Sections~\ref{arrays}
+and~\ref{geom} build layouts. Sections~\ref{long} and~\ref{short}
+prove the two obstructions, and Section~\ref{secondary} shows
+why even their conjunction can be insufficient. We return
+to the original rectangles in Section~\ref{tiles}. An appendix
+explains how to read a tile of a block attaining equality without
+expanding its lanes.
+
+
+\section{The count and two improvements}\label{arith}
+
+\subsection{A track misses at least \texorpdfstring{\(K-1\)}{K-1} rounds}
+Write \(u=b-a\), and number the \(m=f+s=KL-h-1\) packets
+in each lane from zero. We call a packet's number its
+\emph{round}. A long packet preceded by \(p\) short and \(j\)
+long ones has rank \(j\) among the long packets. Its start time is
+\begin{equation}\label{clock}
+                  pa+jb=(p+j)a+ju,\qquad 0\le j<s .
+\end{equation}
+We use \((p,j)\) to specify this job. The condition \(su<a\)
+makes the order of all packet endpoints the lexicographic order
+of round and number of preceding long packets.
+
+For a schedule of peak at most \(d\), distribute the long jobs
+over tracks of total weight \(d\). In detail, scan all jobs by
+start time and allot each its weight in available intervals
+of \([0,d)\), releasing them at the job's end time. The peak
+condition suffices. Taking available intervals from left to
+right gives a finite partition into pieces carrying tracks.
+A track's weight is its piece length. We allow empty tracks.
+
+\begin{lemma}\label{runs}
+A track contains at most \(Ks-h\) jobs. At equality it has
+\(K\) nonempty runs of consecutive occupied rounds, with a
+single idle round between successive runs and no other idle
+rounds. Within each run the ranks \(j\) increase strictly.
+\end{lemma}
+
+\begin{proof}
+Two jobs in one round overlap. If jobs in consecutive rounds
+are disjoint, the second rank must be at least the first plus
+one, by \eqref{clock} and \(b=a+u\). A run has length at
+most \(s\). At least \(Ks-h>(K-1)s\) jobs therefore require
+at least \(K\) runs. These leave at least \(K-1\) rounds
+idle, so equality is the only possibility.
+\end{proof}
+
+Call a track attaining this count full. Summing the lemma over
+the tracks gives \eqref{track}. Put
+\begin{equation}\label{slack}
+       g=Kd-t,\qquad w=(Ks-h)d-st=sg-hd.
+\end{equation}
+The total weight of full tracks is at least \(d-w\), since
+every other track loses at least one job.
+
+A full track is obtained by deleting \(h\) cells from \(K\)
+lists of ranks \(0,\ldots,s-1\), keeping one list per run.
+Number the runs \(0,\ldots,K-1\). If a retained cell in run
+\(\ell\) has \(x\) preceding deletions, including those in
+earlier runs, its round and preceding short count are
+\begin{equation}\label{delete}
+              \ell L+j-x,\qquad p=\ell L-x .
+\end{equation}
+In particular the first run keeps a prefix and the last a
+suffix. Otherwise a retained job would have \(p<0\) or \(p>f\).
+
+\subsection{A descent for the ratio}
+Let
+\[
+ \lambda=\frac{K+\sqrt{K^2-4}}2,\qquad
+ R_{-1}=0,\quad R_0=1,\quad R_{i+1}=KR_i-R_{i-1}.
+\]
+The quotients \(R_{i+1}/R_i\) start at \(K\) and decrease
+strictly to \(\lambda\), since the update is \(x\mapsto K-1/x\).
+Successive numerator-denominator vectors have determinant of
+absolute value one. Thus each fraction is reduced. A rational
+strictly between two neighbors has numerator at least the sum
+of their numerators, since its reduced vector is a positive
+integral combination of theirs.
+
+\begin{lemma}\label{descent}
+A ratio \(s/h>1\) is admissible precisely when
+\[
+                s/h<\lambda
+   \qquad\text{or}\qquad
+                s/h=R_{i+1}/R_i\quad(i\ge0).
+\]
+Otherwise the sequence
+\begin{equation}\label{recurrence}
+   (s_0,h_0)=(s,h),\qquad
+   (s_{j+1},h_{j+1})=(h_j,Kh_j-s_j)
+\end{equation}
+has a first \(i\ge0\) with \(h_{i+1}<0\) and \(h_i>0\).
+In this case \(R_{i+1}/R_i\) is the largest admissible
+ratio below \(s/h\).
+\end{lemma}
+
+\begin{proof}
+The map in \eqref{recurrence} preserves the gcd and the
+quadratic form. The larger root \(\lambda\) is irrational
+since \((K-1)^2<K^2-4<K^2\) for \(K\ge3\).
+Below it the form is negative. Above it, a positive step
+keeps the ratio above \(\lambda\) and has
+\(0<h_{j+1}<h_j/\lambda\). Thus a nonpositive next value
+is inevitable. A zero occurs exactly for the displayed
+quotients, by reversing the steps from \(K/1\). In lowest
+terms the form then equals \(1\). At a negative exit the
+reduced last positive pair \(v,w\) has \(v>Kw\), so
+\(v(v-Kw)+w^2>1\). Reversing from \(K/1\) now gives the
+first displayed quotient below \(s/h\), as claimed.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[plate,x=17.8cm,y=1cm]
+\draw[edge,-{Stealth[length=4pt]}] (-.012,0)--(.646,0);
+
+\draw[deep,line width=2pt] (-.009,0)--(.2178,0);
+\draw[deep,line width=.55pt] (.218034,-.09)--(.218034,.09);
+\draw[deep] (.218034,-.10)--(.218034,-.67)--(.172,-.67);
+\node[text=deep,anchor=east] at (.172,-.67) {\(\lambda\simeq2.6180\)};
+\foreach \x/\lbl in {.1/{5/2},.6/{3},.35/{11/4}}{
+ \draw[edge] (\x,-.07)--(\x,.07);
+ \node[above] at (\x,.1) {\(\lbl\)};}
+\fill[deep] (.6,0) circle (2.35pt);
+\fill[deep] (.266667,0) circle (2.35pt);
+\fill[deep] (.225,0) circle (2.1pt);
+\fill[deep] (.219048,0) circle (1pt);
+\draw[deep] (.266667,-.10)--(.303,-.68);
+\node[text=deep,anchor=west] at (.303,-.68) {\(8/3\)};
+\draw[deep] (.225,.1)--(.245,.70);
+\node[text=deep,above] at (.245,.70) {\(21/8\)};
+\draw[draw=umber,fill=white,line width=1pt] (.35,0) circle (2.6pt);
+\node[below,anchor=north] at (.57,-.1) {\(s/h\)};
+\node[anchor=west,text=deep] at (.002,.98) {Continuous range};
+\end{tikzpicture}
+\caption{For \(K=3\) every rational to the left of
+\(\lambda\) qualifies. To its right the qualifying ratios
+are the isolated points \(3,8/3,21/8,55/21,\ldots\).
+The open circle at \(11/4\) marks a strict failure.}
+\label{fig:ratio}
+\end{figure}
+
+\subsection{Bounds at a negative exit}
+Write \(Q=R_{i+1},\ R=R_i,\ C=R_{i-1}\), and \(A=Q-R\).
+From \eqref{recurrence} we have
+\begin{equation}\label{positive}
+                Rh-Cs=h_i>0,\qquad Rs-Qh=-h_{i+1}>0 .
+\end{equation}
+
+\begin{theorem}\label{dual}
+If the descent has a negative exit, every weighted schedule
+of total weight \(t\) and peak at most \(d\) satisfies
+\begin{equation}\label{two}
+                 Qw\ge Rg-Cd,\qquad
+                 Aw\ge Rd-Qg .
+\end{equation}
+Equivalently, in addition to \eqref{track} we have
+\begin{equation}\label{bound}
+ d\ge t\max\left\{\frac{Qs-R}{Q(Ks-h-1)},\
+                    \frac{As+Q}{A(Ks-h)+KQ-R}\right\}.
+\end{equation}
+\end{theorem}
+
+Both inequalities rule out equality in \eqref{track}, since
+then \(w=0,\ g/d=h/s\) and both right sides in \eqref{two}
+are positive by \eqref{positive}. In particular (i) implies
+(ii) in Theorem~\ref{main}. We will prove the first inequality
+in Section~\ref{long} using long jobs, and the second in
+Section~\ref{short} using short jobs. At \(i=0\) they read
+\(Kw\ge g\) and \((K-1)w\ge d-Kg\), respectively.
+
+\begin{theorem}\label{primal}
+Take \(b_0/c_0\) to be \(s/h\) reduced if admissible, and
+\(Q/R\) otherwise. At any positive integer budget \(d\) there
+is a layout of
+\begin{equation}\label{supply}
+                  Kd-\ce{dc_0/b_0}
+\end{equation}
+lanes, or any smaller positive number. In particular, when
+\(s/h\) is admissible the bound \eqref{track} suffices at
+every integer budget.
+\end{theorem}
+
+Once Theorem~\ref{primal} is proved, (ii) implies (iii) by
+taking \(d=D_0\), and (iii) implies (i) by taking \(t=Ks-h\).
+Scaling all word weights of that last construction by a common
+factor gives the asserted real peak at any positive total weight.
+
+
+\section{An ordered array of intervals}\label{arrays}
+
+Our main construction couples two orders. In the application a
+label will index a track, and a color will index a lane. The order
+along a track is time order. The order in a lane is the rank of a
+long packet. We first build a table in which each shared interval
+can be located in both orders.
+
+\subsection{The two row orders}
+Fix coprime positive integers \(S>H_0\). In this section \(H_0\)
+is a number of columns. Each label has its own rectangle of cells
+\[
+                   0\le u<K,\qquad 0\le x<H_0 .
+\]
+The flattened index of a cell is \(uH_0+x\). The occupied cells
+of a label are read in this order and numbered from zero, giving
+their \emph{ranks}. Every occupied cell receives a color.
+We need both the plus and minus conventions. Define the
+ordered row number by
+\[
+       \nu(u)=u\quad\text{in plus},\qquad
+       \nu(u)=K-1-u\quad\text{in minus}.
+\]
+
+\begin{definition}\label{list}
+A full array has \(H_0\) labels and \(S\) colors.
+Every label occupies \(S\) cells and every color uses one cell
+in each column. It has the following order properties.
+\begin{enumerate}
+\item[(a)] For plus, every label uses a prefix of row zero and
+a suffix of row \(K-1\). For minus, it uses a suffix and a
+prefix, respectively. Empty segments are allowed. A nonempty
+end segment has one color. Different labels use different
+colors in the same end row.
+\item[(b)] Cells of one label in one row at columns \(x,x+1\)
+have the same color. Along a color, read by increasing column,
+the ordered row \(\nu(u)\) never decreases. Whenever the label
+changes within a row, the rank increases by at least two.
+\item[(c)] Each nonempty incidence of a label and a color is
+one interval of columns in one row. The bipartite graph with
+vertices the labels and colors and edges these incidences is
+a tree.
+\end{enumerate}
+\end{definition}
+
+Within one color, the pairs \((\nu(u),\text{rank})\) therefore
+increase strictly in lexicographic order. In particular two
+cells of the same color in a physical row have distinct ranks,
+even when they belong to different labels.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[plate,x=.60cm,y=.60cm]
+\newcommand{\smalltable}[3]{%
+\begin{scope}[shift={(#1,0)}]
+\node at (1.5,3.65) {Label #2};
+\foreach \row [count=\r from 0] in {#3}{
+ \foreach \z [count=\x from 0] in \row{
+    \ifnum\z<0
+       \fill[quiet!9] (\x,{2-\r}) rectangle ++(1,1);
+       \draw[quiet,line width=.48pt] ({\x+.27},{2.27-\r})--++(.46,.46)
+               ({\x+.27},{2.73-\r})--++(.46,-.46);
+    \else
+       \ifnum\z=4 \fill[tint] (\x,{2-\r}) rectangle ++(1,1);\fi
+       \ifnum\z=2 \fill[gold] (\x,{2-\r}) rectangle ++(1,1);\fi
+       \node at ({\x+.5},{2.5-\r}) {\(\z\)};
+    \fi}}
+\foreach \w in {1,2}{\draw[fine] (0,\w)--(3,\w) (\w,0)--(\w,3);}
+\draw[edge] (0,0) rectangle (3,3);
+\foreach \x in {0,1,2}{
+ \node[font=\scriptsize,text=quiet] at ({\x+.5},-.42) {\(\x\)};}
+\end{scope}}
+\smalltable{0}{0}{{0,0,0},{3,3,3},{-1,4,4}}
+\smalltable{5}{1}{{1,1,1},{4,-1,2},{6,6,6}}
+\smalltable{10}{2}{{2,2,-1},{5,5,5},{7,7,7}}
+\foreach \r in {0,1,2}{
+ \node[font=\footnotesize,anchor=east] at (-.12,{2.5-\r}) {\(\r\)};}
+\node[anchor=west,align=left,font=\footnotesize] at (14.0,1.5)
+ {rows \(u\) down\\columns \(x\) across\\\(\times\) vacant};
+\begin{scope}[shift={(0,-2.65)}]
+\foreach \n/\u in {0/2,1/6.5,2/11}{
+ \node[draw=ink,fill=white,circle,inner sep=2pt] (l\n) at (\u,0) {\(\n\)};}
+\foreach \i/\x in {0/.2,3/2,4/4.25,1/6.5,2/8.75,5/11,6/7.45,7/12.7}{
+ \ifnum\i=4 \def\fillc{tint}\else\ifnum\i=2 \def\fillc{gold}\else\def\fillc{white}\fi\fi
+ \node[draw=ink,fill=\fillc,minimum width=13pt,minimum height=13pt,inner sep=0pt]
+  (c\i) at (\x,-1.8) {\(\i\)};}
+\foreach \u/\v in {0/0,0/3,0/4,1/4,1/1,1/2,1/6,2/2,2/5,2/7}
+  \draw[edge] (l\u)--(c\v);
+\node[anchor=west,font=\footnotesize] at (14,0) {labels};
+\node[anchor=west,font=\footnotesize] at (14,-1.8) {colors};
+\end{scope}
+\end{tikzpicture}
+\caption{The plus array at \(K=3,\ S=8,\ H_0=3\).
+The three crosses are successive positions of a single vacancy.
+Colors 4 and 2 move in the opposite direction. The lower panel
+shows all ten incidences. Each color occurs once per column
+across the three tables.}
+\label{fig:table}
+\end{figure}
+
+\begin{theorem}\label{tables}
+For every admissible \(S/H_0\) in lowest terms there is a
+full array of each sign.
+\end{theorem}
+
+\subsection{Base cases}
+For \(S=KH_0\), coprimality gives \(H_0=1\). Fill the sole
+label and use a different color in each row. For
+\(S\le(K-1)H_0\) give label \(c=0,\ldots,H_0-1\) the
+following set of flattened positions as integer intervals.
+\begin{equation}\label{windows}
+ \begin{array}{ll}
+ \text{minus}&[c,c+S),\\
+ \text{plus}&[0,KH_0)\setminus[c,c+KH_0-S).
+ \end{array}
+\end{equation}
+The starts of the \(H_0\) windows run through a complete
+residue system modulo \(H_0\), so each column has \(S\)
+occupied positions, counting labels. Here and below a
+\emph{position} in a fixed column is a pair (row, label).
+
+Give the occupied positions of column zero distinct colors.
+At a step from column \(x-1\) to \(x\), \(1\le x<H_0\),
+exactly one position is lost and one gained. Move the color
+of the lost position to the gained position, keeping all
+others fixed. For minus the lost position is on the label
+congruent to \(x-S\) modulo \(H_0\), the gained position
+on label \(x\) in row zero. The move is from a higher
+row number since \(S>H_0\). For plus the move is from row
+zero to a higher row number, since \(KH_0-S\ge H_0\).
+The two labels are \(x\) and \(x+S\bmod H_0\).
+The end segments and their colors obey (a), since segments in the
+same end row share an end column, so their colors differ.
+Property (b) follows from the transfer directions.
+
+For \(H_0>1\), the \(H_0-1\) moves connect all labels.
+Indeed the pairs form a path obtained by omitting one step
+from the cycle of addition by \(S\) or \(-S\) modulo \(H_0\).
+For \(H_0=1\) there is only one label.
+The incidence graph is therefore connected. Starting with \(S\)
+color segments and adding one per move gives \(S+H_0-1\)
+segments. Since this is the least possible number of edges
+in a connected graph on these vertices, no two segments can
+give the same edge, and the graph is a tree.
+
+\subsection{Lifting by vacancies}\label{lift}
+Suppose \((K-1)H_0<S<KH_0\) and put
+\[
+                         M=KH_0-S .
+\]
+A lower array with dimensions \((H_0,M)\) and the opposite
+sign will specify the vacancies of our new array. Its colors
+are the new labels. A cell in the lower array has row \(v\),
+column \(z\), label \(b\), color \(c\), and rank \(x\) within
+its label. At column \(x\) of the new array leave a vacancy
+with name \(b\) and index \(z\) at position \((u,c)\), where
+\begin{equation}\label{turn}
+        u=v\ \text{for upper minus},\qquad
+        u=K-1-v\ \text{for upper plus}.
+\end{equation}
+The positions of distinct vacancies in a column are distinct.
+Otherwise the lower color would use the same row and
+rank twice. In each upper label \(c\), reading vacancies in
+order of \((u,x)\) encounters the indices \(0,\ldots,M-1\)
+in order. This is precisely the monotone order along lower
+color \(c\), since \(u\) is the lower ordered row.
+The remaining \(S\) cells of that label are occupied.
+
+At column zero assign distinct colors to the \(S\) occupied
+positions. When a vacancy moves from \(P\) at \(x\) to
+\(P'\ne P\) at \(x+1\), transfer the color at \(P'\)
+backwards to \(P\) and keep all uninvolved colors in place.
+The following verification will also serve when some lower
+cells are absent in Section~\ref{short}.
+
+\begin{lemma}\label{transfer}
+The transfers are disjoint and give the order properties
+in Definition~\ref{list}. The graph on upper labels with
+one edge for each transfer is a tree.
+\end{lemma}
+\begin{proof}
+A position cannot be vacant at two consecutive columns under
+different names. The corresponding lower color in one row
+would then change label at consecutive ranks, violating
+the jump by at least two in (b). Hence \(P'\) is available
+at \(x\), \(P\) at \(x+1\), and all transfers are disjoint.
+Each transfer changes upper label since a lower color on a
+single lower label occupies an interval of one row.
+
+For fixed vacancy name the lower cells are read in rank order.
+Their physical rows increase weakly, so their upper ordered
+rows \(K-1-v\) decrease weakly. The reverse transfer thus
+respects the color order. At a transfer within the same
+physical row, let the vacancy indices be \(z,z'\) at \(x,x+1\).
+The lower label changes color in a single row, hence
+\(z'\ge z+2\). The two ranks of the moving upper color are
+\[
+                       uH_0+x-z',\qquad uH_0+x-z.
+\]
+Indeed the first position is just before vacancy \(z'\)
+on its label, and the second just after vacancy \(z\).
+This proves the rank jump. Adjacent occupied columns at
+one position retain their color by construction.
+
+At either end row of a given upper label the vacancies form
+a single segment at the prescribed end, or are empty. For
+example, in upper plus, a vacancy in row zero comes from
+the last row of a lower minus label, a prefix in its
+columns and a terminal interval in its ranks. It therefore
+occupies a suffix in the upper columns. All its occurrences
+in that lower row have the same color and no other lower
+label uses that color on the row. The other end and sign
+follow by reversing the row convention. Thus the occupied
+end segments obey (a).
+
+Finally replace, in the lower incidence tree, each lower
+label by a path through its neighboring colors in the order
+in which they occur. Each replacement preserves connectivity
+and decreases the edge and vertex counts by one. The resulting
+tree on upper labels has one edge per transfer, because each
+lower incidence is one segment. All upper labels are thus
+connected through their colors. Counting \(S+H_0-1\) color
+segments gives (c), as in the base case.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{tables}]
+If a lift is needed, the lower ratio is
+\(H_0/(KH_0-S)\). It is still admissible, by invariance
+of \(\rootform_K\) and of the gcd. Its second coordinate
+\(M\) is positive and smaller than \(H_0\), so the
+construction terminates.
+\end{proof}
+
+
+\section{From the array to a layout}\label{geom}
+
+\subsection{Rounding two orders at once}
+The block used in Theorem~\ref{primal} has parameters
+\begin{equation}\label{block}
+ 1\le g<d\le s,\qquad d/g\text{ admissible},\qquad
+ d/g\le s/h,\qquad T=Kd-g .
+\end{equation}
+We want \(T\) lanes at budget \(d\). First take \(d,g\)
+coprime. In Theorem~\ref{tables} use the plus array
+\((S,H_0)=(T,d)\). Its ratio \(K-g/d\) is admissible since
+\(\rootform_K(T,d)=\rootform_K(d,g)\).
+
+A label \(c\) is now a track, and a color \(w\) is a lane.
+In the undilated table there are \(d\) jobs in each lane,
+\(T\) in each track. The interval shared by an incident
+pair \((w,c)\) has four data
+\[
+ \ell=\text{row},\quad j=\text{first column},\quad
+ b'=\text{first rank on label }c,\quad n=\text{length}.
+\]
+The supply of \(d\) long jobs per lane must be increased
+to \(s\), possibly by a nonintegral factor \(\alpha=s/d\).
+We will round endpoints consistently in both orders.
+
+\begin{lemma}\label{shift}
+There exist shifts \(0\le\gamma_w,\eta_c<1\) and integer
+levels \(L_w,E_c\) such that on every incidence
+\begin{equation}\label{couple}
+       \alpha j+\gamma_w\equiv \alpha b'+\eta_c\pmod1,
+       \qquad L_w=E_c+\ell .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix a value of each kind at one vertex of the incidence
+tree. At each edge both values at either endpoint determine
+those at the other. Propagate away from the chosen vertex.
+\end{proof}
+
+Set \(J=\fl{\alpha j+\gamma_w}\) and
+\(B=\fl{\alpha b'+\eta_c}\). By \eqref{couple}
+the two roundings give the same positive length
+\[
+ n'=\fl{\alpha(j+n)+\gamma_w}-J
+   =\fl{\alpha(b'+n)+\eta_c}-B\ \ge1 .
+\]
+Use \(n'\) jobs with long ranks \(J,\ldots,J+n'-1\)
+in the lane, giving each the preceding short count
+\begin{equation}\label{phase}
+     P=\ell L-X,\qquad X=\ell s+J-B .
+\end{equation}
+In particular their rounds are \(\ell+B,\ldots,\ell+B+n'-1\).
+
+\begin{lemma}\label{rounded}
+These jobs give valid words of the required counts. In each
+track, row \(\ell\) occupies a nonempty interval of consecutive
+rounds in layer \(E_c+\ell\). The long ranks increase strictly
+within that row, and consecutive rows have exactly one idle
+round between them.
+\end{lemma}
+\begin{proof}
+Adjacent endpoints in each order round identically, so every
+lane uses all long ranks \(0,\ldots,s-1\). The integer
+\(\ell d+j-b'\) counts prior vacant cells on label \(c\),
+hence lies in \([0,g]\). Equation \eqref{couple} gives
+\[
+ X=\alpha(\ell d+j-b')+\gamma_w-\eta_c,\qquad
+          0\le X\le \ce{\alpha g}\le s .
+\]
+Thus the ranges of \(P\) in successive rows are disjoint and
+increasing. In the first row \(j=b'=0\) at the beginning of
+the prefix, so \(P=0\). At the end of the last row,
+\(j+n=d,\ b'+n=T\). Therefore
+\[
+ X=Ks-\fl{\alpha T+\eta_c}\ge h,\qquad P\le f .
+\]
+
+Along a lane the physical rows never decrease. At a change
+of track within a row the next primitive track rank is at
+least one beyond the preceding exclusive end, by the jump
+of at least two in Definition~\ref{list}. Even with distinct
+shifts, \(\alpha\ge1\) ensures that the next rounded track
+rank is at least the preceding rounded end. Since the rounded
+lane ranks meet, \(P\) cannot decrease. Inserting the short
+jobs determines a word.
+
+Similarly on one row of a track, consecutive segments have at
+least one vacant column between them. Their rounded long ranks
+are therefore disjoint and increasing. Their track ranks meet,
+so the rounds are consecutive. Formula \eqref{clock} gives
+disjoint long intervals there. Each row has a job because
+\(T>(K-1)d\). Passing to the next row adds one to the
+round beyond the preceding exclusive end. This leaves one
+idle round, enough to reset the long rank since \(su<a\).
+\end{proof}
+
+\subsection{Ordering the lanes}
+Order the layers by increasing level \(L_w\). Independently
+for each long rank \(j=0,\ldots,s-1\) in each layer, sort its
+short counts \(P\) in decreasing order from left to right,
+carrying along the track of each job. The lanes so obtained
+are still words. Indeed each order statistic of lists whose
+entries increase weakly with \(j\) also increases weakly.
+This operation preserves the start times and the track of each
+job, but it may change the words.
+
+\begin{lemma}\label{right}
+Ties can be resolved so that during a run in a layer each
+track moves only to the right or stays in its lane.
+\end{lemma}
+\begin{proof}
+Successive long jobs on that run have data \((P,j),(P',j')\)
+with \(P+j+1=P'+j'\) and \(j'>j\). Hence \(P'\le P\).
+If \(P'<P\), every lane up to the previous lane has short
+count at least \(P\) at rank \(j'\). Thus the new job is
+strictly farther right.
+
+If \(P'=P\) then \(j'=j+1\). Process ranks in increasing
+order. In a group tied at the new rank, consider the jobs
+that continue an equal short count on their track. Their
+former lane indices are distinct, since they came from the
+same rank. Each former index is at most the last index of
+the new group, by monotonicity of the order statistics.
+Give these jobs the rightmost available places in order
+of decreasing former index. The \(k\)-th largest former
+index is no farther right than the \(k\)-th place from
+the right end. Fill the other places arbitrarily.
+\end{proof}
+
+\subsection{Offsets}
+For a track \(c\) visiting a layer \(z\), let
+\([a_{c,z},b_{c,z})\) be its interval of integer rounds
+there. Its visits are to \(K\) successive layers, and
+\begin{equation}\label{layergap}
+                   a_{c,z+1}=b_{c,z}+1
+\end{equation}
+between visits. Define \(F_z(r)\) to count tracks whose
+last layer precedes \(z\), together with tracks visiting
+\(z\) that have \(a_{c,z}>r\). In round \(r\) of a lane
+in layer \(z\) give the packet the left offset
+\begin{equation}\label{offset}
+          F_z(r)+
+          \#\{\text{earlier lanes of layer }z
+                  \text{ long in round }r\}.
+\end{equation}
+The right offset is the same for \(\tA\), one greater for
+\(\tB\). If the offsets are \(l,r'\) in global lane \(i\)
+numbered from zero, its horizontal interval is
+\([iU+l\delta,(i+1)U+r'\delta)\). We emphasize that the
+offsets are specified once for an entire packet.
+
+\begin{lemma}\label{placement}
+The positions in \eqref{offset} give a layout of budget \(d\).
+\end{lemma}
+\begin{proof}
+The tracks counted in either offset are distinct, so the
+walls hold. In a fixed round adjacent offsets within a
+layer agree at the facing sides. For any fixed lane its
+right offset cannot increase in the next round. A track
+entering the active set has already been counted by \(F_z\),
+a continuing track can only move right by Lemma~\ref{right},
+and a departing track ceases to contribute.
+
+Let \(J_i(r)\) count the earlier long packets in lane \(i\)
+before round \(r\). Within a layer this is nondecreasing
+in \(i\), by the sorting of short counts. The time interval
+in the lane is
+\[
+           [ra+uJ_i(r),\ (r+1)a+uJ_i(r+1)).
+\]
+Thus between adjacent lanes in a layer the left round \(r\)
+can overlap only right rounds \(r-1,r\). The preceding offset
+comparisons give separation in both cases.
+
+In the last lane of layer \(z\) the right offset counts
+exactly the tracks already past their last layer and
+the visiting tracks with \(r<b_{c,z}\). Each contributes
+to \(F_{z+1}(r')\) whenever \(r'\le r+1\), by
+\eqref{layergap}. This covers every possible overlap since
+\(su<a\). The argument skips any empty layers, as no track
+visits them. At each height the adjacent-lane inequalities
+therefore order all the horizontal intervals.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{primal}]
+The preceding construction realizes \eqref{block} when
+\(d,g\) are coprime. Otherwise concatenate copies of the
+block for their reduced pair, still using the same \(s,h\).
+In all cases the first \(v\) lanes use at most \(vU+d\delta\)
+width, so truncation is allowed.
+
+For the stated pair \(b_0,c_0\) we have \(b_0\le s\).
+For an inadmissible ratio this follows from the determinant
+observation before Lemma~\ref{descent}, including the
+immediate case \(s/h>K\). Write \(d=m_0 b_0+r\),
+\(0\le r<b_0\). Concatenate \(m_0\) blocks with parameters
+\(b_0,c_0\). If \(r>0\), set \(g'=\ce{rc_0/b_0}\).
+When \(g'<r\), the ratio \(r/g'\le b_0/c_0\) is admissible.
+Indeed any inadmissible ratio below \(b_0/c_0\) would lie
+between consecutive quotients \(R_{i+1}/R_i\) below or
+starting at \(b_0/c_0\), forcing numerator larger than \(b_0\).
+Apply \eqref{block} with \(r,g'\).
+
+When \(g'=r\), use \(r\) single-width blocks. Each consists of
+\(K-1\) lanes with all long jobs consecutive after
+\(0,L,\ldots,(K-2)L\) short jobs, respectively. The long runs
+are disjoint since \(sb<La\). Give the initial short packets
+left offset one and the other packets left offset zero. In
+either case the total number of lanes is \eqref{supply}.
+\end{proof}
+
+\subsection{A second construction at a negative exit}
+For later examples we record a useful construction from
+\cite{Degree}. It can save width beyond the range where the
+track bound is sharp. Put \(r=s-h\) and define
+\[
+ n=\min\{j>0:jr\equiv0\ \text{or }-1\pmod L\},
+ \qquad M=\ce{nr/L}.
+\]
+The value of \(n\) is \(L/\gcd(r,L)\) if the gcd is larger
+than one, and the least positive residue of \(-r^{-1}\)
+modulo \(L\) otherwise.
+
+\begin{lemma}[Circular runs]\label{rotate}
+At integer budget \(d\) there is a layout of
+\[
+                    (K-1)d+\fl{dM/n}
+\]
+lanes, with one consecutive circular run of long jobs in each.
+\end{lemma}
+\begin{proof}
+Write \(k_j=((j\bmod n)r)\bmod L\) and
+\(w_j=\fl{(j+1)M/n}-\fl{jM/n}\). In period \(j\) on
+the unwrapped time axis, assign \(K-1+w_j\) intervals
+of length \(sb\) by their ending period. Number them from
+\(z=0\). Use starts
+\begin{equation}\label{unwrap}
+   Z_{j,z}=
+   \begin{cases}
+     jH-k_j b,&z=0,\ k_j>0,\\
+     jH+(Lz-k_j)a,&\text{otherwise}.
+   \end{cases}
+\end{equation}
+For \(0\le v<n\) we have \(\fl{vM/n}=\fl{vr/L}\),
+since \(n r=ML\) or \(ML-1\). Hence \(w_j=1\) exactly
+when \(k_j+r\ge s\), and \(k_{j+1}\) is the new residue
+modulo \(L\) with \(s\) replaced by zero.
+
+All starts after the first are ordinary multiples of \(a\)
+within the period. A crossing interval ends at \((s-k_j)b\)
+after its boundary, before the first ordinary start at
+\((L-k_j)a\). Ordinary starts are spaced \(La>sb\) apart.
+After the last one there remains a time of
+\((r+1+k_j-Lw_j)a\) before the next boundary. Its coefficient
+is at least zero, and at least \(k_{j+1}+1\) if \(k_{j+1}>0\).
+Thus the next crossing interval fits since \(k_{j+1}u<a\).
+The intervals ending in the first \(d\) periods are disjoint
+in \([0,dH)\), as \(k_0=0\).
+
+Fold each interval back modulo \(H\), making its long jobs
+the run of a lane. For a start \(Z\) the offsets at height
+\(0\le y<H\) are
+\[
+            \ce{\frac{Z-y}{H}},\qquad
+            \ce{\frac{Z+sb-y}{H}} .
+\]
+They differ by one exactly on the run, can change only
+at packet boundaries, and lie between zero and \(d\).
+Disjointness before folding gives the required left-to-right
+order. Summing over \(j\) proves the count.
+\end{proof}
+
+\begin{corollary}\label{single}
+At \(t=Ks-h\) the least integer budget is \(s\) for an
+admissible ratio and \(s+1\) otherwise, both for weighted
+schedules and for layouts.
+\end{corollary}
+\begin{proof}
+On a negative exit, \eqref{two} excludes \(s\). At budget
+\(s+1=L\), Lemma~\ref{rotate} supplies at least
+\((K-1)L+s-h\ge Ks-h\) lanes.
+\end{proof}
+
+
+\section{Marking long jobs at a negative exit}\label{long}
+
+For the rest of the proof of Theorem~\ref{dual}, fix a
+negative exit \(i\) in \eqref{recurrence}. Retain the notation
+\(Q=KR-C\), with \(R=R_i,\ C=R_{i-1}\).
+We first construct \(R\) sets of marks. A word sees at most
+one mark of each set. A full track, however, sees at least
+\(Q\) marks counted with multiplicity.
+
+\subsection{Mark lists}
+If \(i=0\), take a single empty list. Otherwise put
+\(\eta=Kh-s\), so \(0<\eta<h\). We require \(R\) lists of
+\(\eta+1\) cells \((v,x)\), \(0\le v<K,\ 0\le x<h\),
+strictly increasing in \(vh+x\) within a list. Call these
+cells \emph{defects}, because each causes a repeated value
+in a sequence of marks. Write \(z=0,\ldots,\eta\) for the
+rank of a defect in its list. Assign the defects \(C\) colors,
+so that in each color
+\begin{equation}\label{defects}
+ (v,z)\text{ are distinct, and }x\text{ is nondecreasing
+ in lexicographic order of }(v,z).
+\end{equation}
+The lists here are independent of the full arrays in
+Section~\ref{arrays}. We prove existence below.
+
+Within each list, let \(D(Y)\) count the defects of index
+strictly less than \(Y\). In run \(\ell\) set \(v=K-1-\ell\).
+For all \(0\le x\le h\) mark the long job
+\begin{equation}\label{marks}
+          (p,j)=\bigl(\ell L-x,\ vh+x-D(vh+x)\bigr)
+\end{equation}
+when \(0\le p\le f\). The second coordinate is always in
+\([0,s-1]\). Indeed \(Y-D(Y)\) increases in steps of zero
+or one, starting at zero and ending at
+\(Kh-(\eta+1)=s-1\), or at \(Kh<s\) in the empty case.
+
+\begin{lemma}\label{hit}
+Each word meets at most \(R\) marks and each full track meets
+at least \(Q\), counting multiplicities.
+\end{lemma}
+\begin{proof}
+For one list read the pairs \((v,x)\) in order. Then \(p\)
+strictly decreases while \(j\) weakly increases. In a word
+each rank appears once, with preceding short count nondecreasing
+in the rank. This proves the first claim.
+
+For each run of a full track scan the \(s\) possible ranks,
+including deletions. With \(x\) earlier deletions the target
+rank is \(vh+x-D(vh+x)\). The scanned rank minus the target
+begins nonpositive, ends nonnegative, and grows by zero or
+one at a step. A retained equality gives a hit by
+\eqref{delete}. At a deleted equality, the next rank is
+again an equality unless the target stays fixed. At the last
+rank the target cannot grow past \(s-1\). Thus each missed
+run for a list can be charged to a deletion at equality where
+the target stays fixed. This is a defect \((v,x)\). Its rank
+\(z\) in the list satisfies
+\begin{equation}\label{charge}
+                         j-x=vh-z.
+\end{equation}
+
+No color can be charged twice. At distinct runs the row number
+\(v\) decreases in time, but the number \(x\) of prior
+deletions increases strictly between charges, contradicting
+\eqref{defects}. Within one run increasing \(x\) in a color
+forces strictly increasing \(z\). This would decrease
+\(j-x\) in \eqref{charge}, although \(j-x\) never decreases
+within the run. Finally two charges on one deletion in a
+single color would have the same \(v,z\), contrary to
+distinctness. There are at least \(KR-C=Q\) hits.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[plate,x=.79cm,y=.72cm]
+\foreach \i in {0,...,10}{
+ \node[font=\scriptsize,text=quiet] at ({\i+.5},3.4) {\(\i\)};}
+\foreach \y/\lab in {2/0,1/1,0/2}{
+ \node[anchor=east] at (-.16,{\y+.5}) {Run \(\lab\)};}
+\foreach \x/\y in {9/2,10/2,5/1,0/0}{
+ \fill[gold] (\x,\y) rectangle ++(1,1);
+ \draw[umber,line width=.83pt] ({\x+.30},{\y+.30})--++(.40,.40)
+   ({\x+.30},{\y+.70})--++(.40,-.40);}
+\foreach \x/\y/\n in {6/2/2,8/2/1,4/1/1,7/1/1,2/0/1,4/0/2}{
+ \fill[tint] (\x,\y) rectangle ++(1,1);
+ \node[font=\small,text=deep] at ({\x+.5},{\y+.5}) {\(\n\)};}
+\foreach \w in {1,...,10}{\draw[fine] (\w,0)--(\w,3);}
+\foreach \w in {1,2}{\draw[fine] (0,\w)--(11,\w);}
+\draw[edge] (0,0) rectangle (11,3);
+\draw[umber,-{Stealth[length=4pt]}] (8.45,-.85)
+   --(5.5,-.85)--(5.5,1.08);
+\node[anchor=west,font=\footnotesize,text=umber] at (8.5,-.85)
+  {Missed target};
+\node[anchor=east,font=\footnotesize] at (-.16,3.4) {Rank};
+\node[anchor=west,font=\small] at (11.33,2.5) {3 hits};
+\node[anchor=west,font=\small] at (11.33,1.5) {2 hits};
+\node[anchor=west,font=\small] at (11.33,.5) {3 hits};
+\end{tikzpicture}
+\caption{A full track for \(K=3,s=11,h=4\). The three
+defect lists are \((v,v),(v,v+1)\) for \(v=0,1,2\),
+one list per \(v\), all of the same color. Crosses are
+deletions, numbers are hit multiplicities. In the middle run
+the target of list 1 stays at 5 while \(x\) advances from
+2 to 3. The deletion misses one mark. The track still
+meets eight.}
+\label{fig:miss}
+\end{figure}
+
+\subsection{Choosing the defects}
+For the induction we allow either \(v\) or \(K-1-v\)
+as the ordered row in \eqref{defects}, denoting this choice
+by \(\nu(v)\). Only the ordering inside a color changes.
+The lists themselves always increase by \(vh+x\).
+
+\begin{lemma}\label{choose}
+The required lists exist for both orders.
+\end{lemma}
+\begin{proof}
+The case \(i=0\) is immediate. Otherwise use the lists at
+\((s',h')=(h,\eta)\) with the opposite order. There are \(C\)
+lower lists and \(R_{i-2}\) lower colors. Write
+\(\theta=K\eta-h\). Each lower list has \(\theta+1\)
+defects when \(\theta>0\), and is empty otherwise.
+Because every ratio before the exit exceeds \(\lambda\),
+\(h>(K-1)\eta\), and if \(\theta>0\) then
+\(h-\eta>\theta\).
+
+At each time \(t'=0,\ldots,\eta\) use \(KC\) slots indexed
+by a row \(v\) and a lower list \(c\). With \(D_c\) the
+count from that lower list define
+\begin{equation}\label{slot}
+  x=\nu(v)\eta+t'-D_c(\nu(v)\eta+t'),\qquad Y=vh+x .
+\end{equation}
+In order of \((\nu(v),t')\) the \(x\)'s for a fixed \(c\)
+never decrease. At a row change they agree. They begin at
+zero and end at \(K\eta-\max(0,\theta+1)\le h-1\).
+It suffices to choose \(KC-R_{i-2}=R\) disjoint paths of
+slots, one slot per time, strictly increasing in \(Y\).
+Each path gives an upper list, and each selected slot has
+upper color \(c\) and rank \(t'\). This guarantees
+\eqref{defects} for the chosen order. Slots may share a
+numerical value.
+
+Subtract \(t'\) from \(Y\) so that paths must be weakly
+increasing. For a sequence of finite lists of adjusted values
+the maximum number of slot-disjoint paths is
+\begin{equation}\label{cut}
+ \min_{-\infty=z_{-1}\le z_0\le\cdots\le z_{\eta}=+\infty}
+ \sum_{j=0}^{\eta}
+ \#\{\text{slots at time }j\text{ in }(z_{j-1},z_j]\},
+\end{equation}
+with extended integer cuts. A path meets one of these sets
+at its first value at most the corresponding cut. To see
+attainment, start a path at every first slot. Scan the next
+slots in increasing order, matching to an unused path with
+endpoint at most the value being scanned whenever possible.
+Continue with the matched paths. For the number \(M_j(v')\)
+of resulting paths ending at most at \(v'\), one has
+\[
+ M_j(v')=\min_{u'\le v'}
+ \left(M_{j-1}(u')+
+     \#\{\text{slots at time }j\text{ in }(u',v']\}\right).
+\]
+The right side is an upper bound. For equality choose the
+value of the last unmatched slot at most \(v'\), since then
+all eligible earlier paths have been used. If all such slots
+were matched take \(u'=-\infty\). Iteration gives
+\eqref{cut}.
+
+Follow the fixed slot \((v,c)\) through time. Its adjusted
+value is nonincreasing, falling by one at a lower defect
+\((\nu(v),t')\). If the cut misses this entire sequence,
+at some step it falls from \(z_{t'}+1\) to \(z_{t'}\).
+Indeed, take the first time the value does not exceed its
+cut. If uncounted, it is at most the preceding cut,
+whereas its predecessor exceeded that cut. At a defect of
+lower rank \(j\), the required cut is
+\[
+                         vh+\nu(v)\eta-j-1 .
+\]
+Within each lower color, read the defects by
+\((K-1-v,j)\). Their times \(t'\) are nondecreasing by
+the opposite row convention. Their required cuts strictly
+decrease, since these pairs are distinct and \(h-\eta>\theta\).
+Thus at most one sequence can be missed per lower color.
+Every cut costs at least \(KC-R_{i-2}\), as required.
+\end{proof}
+
+\begin{proof}[Proof of the first inequality in \eqref{two}]
+By Lemma~\ref{hit} the total hit weight is at most \(Rt\)
+and at least \(Q(d-w)\). Substitute \(t=Kd-g\)
+and \(Q=KR-C\).
+\end{proof}
+
+The strict obstruction to the original ratio is now proved,
+completing Theorem~\ref{main}. The second inequality can give
+a better bound on how much width is missing.
+
+
+\section{Pricing covers by short jobs}\label{short}
+
+While long jobs of weight at most \(d\) are active, short jobs
+cover every height with weight at least \(t-d\). The key point
+will be that a short cover using only two more jobs than a
+word has to pass through certain prescribed ranks.
+
+\begin{lemma}\label{extract}
+Short intervals covering every point with weight at least
+\(c\ge0\) can supply covers of total weight \(c\), using
+each interval at most up to its weight.
+\end{lemma}
+\begin{proof}
+Use a set of colors of length \(c\). At height zero assign
+each color an interval covering zero. Keep it assigned until
+its right endpoint. At each successive endpoint, the colors
+needing a new assignment have enough unassigned weight
+among the active intervals, since each assigned part still
+active occupies just one part of the color set. An unused
+interval may have started before the current height. Charge
+its assigned portion only once and keep it until its end.
+Splitting the finite set of color intervals as necessary
+gives the covers. When all weights and \(c\) are integral,
+unit colors suffice.
+\end{proof}
+
+\subsection{Short ranks and repeated rounds}
+In this section and the next, use \emph{one-based} short ranks
+\(n=1,\ldots,f\) and one-based rounds \(1,\ldots,m=f+s\).
+If \(j\) long packets precede a short job, it starts at
+\((n+j-1)a+ju\), in round \(n+j\). Give each short job base
+price \(A=Q-R\). For each of \(R\) colors \(z\) add one
+for every test
+\begin{equation}\label{test}
+             n=\ell L-X_{\ell,z}(j),\qquad 1\le\ell\le K-2.
+\end{equation}
+For each color the integers \(X_{\ell,z}(j)\in[0,h-1]\)
+will be nondecreasing in lexicographic order of \((\ell,j)\).
+One word pays at most once for a fixed \((\ell,z)\), since
+the earlier long count cannot decrease with the short rank.
+Thus a word costs at most \(X_*\), and our goal is a minimum
+cover cost of \(Z_*\), where
+\begin{equation}\label{prices}
+ X_*=Af+(K-2)R,\qquad Z_*=A(m+1)+(K-1)R .
+\end{equation}
+
+Remove redundant intervals from any cover and order the rest
+by their starts. Rounds advance by zero or one. Indeed a step
+of two would leave a gap, as \(su<a\). At a step of one
+the count \(j\) cannot increase. The first and last jobs
+have \((n,j)=(1,0),(f,s)\), so there is at least one repeat
+and the cover has at least \(m+1\) jobs.
+
+\begin{lemma}\label{easycovers}
+Every cover with \(m+1\) or with at least \(m+3\) jobs after
+the removal costs at least \(Z_*\). With \(m+2\) jobs it
+suffices to obtain \(C\) test hits.
+\end{lemma}
+\begin{proof}
+With one repeat, say in round \(p\), the prefix through
+its first occurrence has \(j=0\), and the suffix from its
+second has \(j=s\). The short ranks are \(1,\ldots,p\)
+and \(p-s,\ldots,f\), so \(L\le p\le f\).
+In each color the first test occurs in the prefix and the
+last in the suffix, as its rank is at least \(f-s\).
+For \(1\le\ell\le K-3\), either test \(\ell+1\) occurs
+in the prefix or test \(\ell\) occurs in the suffix. Indeed,
+\[
+ p<(\ell+1)L-X_{\ell+1,z}(0)
+       \ \Longrightarrow\ p-s\le \ell L-X_{\ell,z}(s).
+\]
+This gives at least \(K-1\) hits in that color, counting
+the two pieces separately. With three or more repeats the
+base prices suffice since \(2A\ge(K-1)R\). Finally
+\((K-1)R-A=C\), proving the last assertion.
+\end{proof}
+
+If \(i=0\), use all \(X_{\ell,z}(j)=0\). The lemma then
+suffices since \(C=0\). For the rest of this section take
+\(i\ge1\) and \(\eta=Kh-s\), so \(0<\eta<h\).
+
+\subsection{An array with one shortened color}
+We need \(C\) labels, each using \(s+1\) cells of the
+\(K\)-by-\(h\) rectangle, with \(R\) colors. We first
+place \(s\) cells per label. The identity \(Rh-Cs=h_i\)
+accounts for the missing cells.
+
+\begin{lemma}\label{exception}
+For either sign one can place \(s\) cells per label with
+properties (a)--(c) of Definition~\ref{list}, with \(H_0=h\).
+Each color uses every column once except for one color,
+which occupies an end segment on one label in one end row,
+missing \(h_i\) columns. Each label uses every row.
+The transfers form a tree on the \(C\) labels.
+\end{lemma}
+\begin{proof}
+When \(i=1\), \(C=1,\ R=K\). Use one color per row,
+omitting the first \(h_1\) cells of row zero for minus
+and the last \(h_1\) for plus.
+
+Otherwise apply the opposite sign at the lower parameters
+\((h,\eta)\). There are \(R_{i-2}\) lower labels and \(C\)
+lower colors. Use the vacancy prescription of
+Section~\ref{lift}. Each column has \(R_{i-2}\) vacancies
+and \(KC-R_{i-2}=R\) occupied cells. Within each new label
+the vacancy indices read \(0,\ldots,\eta-1\), except that
+the label corresponding to the exceptional lower color
+lacks \(h_i\) initial or terminal indices. Perform all
+reverse transfers as before.
+
+If initial indices are missing, all existing vacancies
+of this exceptional label lie in row \(K-1\). Indeed
+in lower plus the shortened segment is then in the last
+row and in lower minus it is in row zero. The row rule
+\eqref{turn} gives the assertion in both cases.
+Insert the missing vacancies in row zero. If terminal
+indices are missing, the existing vacancies instead lie
+in row zero and we insert the missing ones in row \(K-1\).
+Use the end required to leave the occupied segment as
+in (a). Its position was occupied throughout, so this
+merely shortens a stationary color. It survives because
+\(h_i<h\).
+
+The verification of Lemma~\ref{transfer} now applies.
+For precision, the no-collision argument uses only the
+order properties of the lower colors, and the inserted
+vacancies restore the correct indices before computing
+the two ranks at a transfer. No insertion touches a transfer.
+The replacement of each lower label by a path is unchanged,
+and no incidence is lost in the shortening. Each label now
+has \(\eta\) vacancies and \(s\) occupied cells, with at
+least \(h-\eta\) in every row.
+\end{proof}
+
+\begin{lemma}\label{restore}
+In the minus array of Lemma~\ref{exception} one can restore
+one vacant cell per label so that property (a) still holds.
+Number the resulting cells of each label in order by
+\(j=0,\ldots,s\). In each color the pairs \((K-1-v,j)\),
+where \(v\) is the physical row, are distinct and \(x\) is
+nondecreasing in this order.
+\end{lemma}
+\begin{proof}
+Extend the exceptional color by one into its missing end.
+Root the tree of transfers at its label. For each edge give
+one cell to the child. In detail, if a color moves from
+\((v,c)\) at \(x\) to \((v',c')\) at \(x+1\), either
+extend the old segment at \((v,c)\) to \(x+1\) or extend the
+new one at \((v',c')\) back to \(x\), according to which
+label is the child. Both candidate positions are vacant
+by the reverse transfer rule. Every label receives one cell.
+Any end segment receiving a cell grows at the allowed end.
+
+Within each color the segments remain in row order and
+their column intervals meet at most at a common endpoint.
+At a transfer in the same row the two old endpoint ranks
+\(j,j'\) satisfy \(j'\ge j+2\). If the old segment grows,
+its new endpoint rank is \(j+1\) and the new segment
+starts no earlier than \(j'\). If the new one grows,
+it starts at \(j'\) and the previous one ends no later
+than \(j+1\). This allows for a different restoration
+in the neighboring label. Thus ties in column are consistent
+with strictly increasing ranks within a row.
+\end{proof}
+
+\subsection{Two repeats}
+In a restored label write \(\lambda_0\) for the length of
+the prefix in row \(K-1\), and \(\mu_0\) for the length of
+the suffix in row zero. For the prefix color \(z\) impose
+\(X_{1,z}(0)\ge\lambda_0-1\). For the suffix color \(z'\)
+impose \(X_{K-2,z'}(s)\le h-\mu_0\). At each internal cell
+in row \(v\), column \(x\), of rank \(j\) and color \(z\),
+set \(X_{K-1-v,z}(j)=x\). Lemma~\ref{restore} gives a
+nondecreasing completion for each color. For example, take
+the running maximum starting at zero and using prescribed
+values and lower bounds.
+
+A cover of \(m+2\) jobs has repetitions at rounds \(p\le q\),
+allowing \(p=q\). The first piece ends at the first occurrence
+of \(p\), the middle visits \(p,\ldots,q\) once each,
+and the last starts at the last occurrence of \(q\).
+The outside pieces have \(j=0,s\), respectively. Write
+\(J_y\) for the middle count at round \(y\), nonincreasing
+with \(y\).
+
+For a given label, count its prefix test on the first piece
+if present, or its suffix test on the last piece if present.
+If both fail, then
+\[
+ p\le L-\lambda_0,\qquad
+ q\ge(K-2)L-(h-\mu_0)+s+1,\qquad
+                    \mu_0\le J_y\le s-\lambda_0 .
+\]
+The last bounds follow from \(J_p\le p-1,\ J_q\ge q-f\).
+For any \(j\) in that range its internal cell \((v,x)\)
+prescribes a test at round
+\[
+                      Y(j)=(K-1-v)L-x+j .
+\]
+This function is nonincreasing. On a single row the column
+increases by at least one at a step, and a row change reduces
+the multiple of \(L\) by at least \(L>h\).
+Its values lie in the middle piece, since
+\[
+ Y(s-\lambda_0)\ge L-h+1+s-\lambda_0\ge p,\qquad
+ Y(\mu_0)\le(K-2)L+\mu_0\le q .
+\]
+So \(j\mapsto J_{Y(j)}\) is a nondecreasing self-map of the
+integer interval \([\mu_0,s-\lambda_0]\). Iterating from
+its least element gives a fixed point, hence a test hit.
+Different labels pay distinct hits by Lemma~\ref{restore},
+including when several colors charge one job. Thus we have
+the required \(C\) hits.
+
+\begin{proof}[Proof of the second inequality in \eqref{two}]
+We have just proved the price bounds \eqref{prices}.
+If \(t\ge d\), extract covers of total weight \(t-d\)
+by Lemma~\ref{extract}. It follows that
+\(tX_*\ge(t-d)Z_*\), which is automatic if \(t<d\).
+Substituting \(f=(K-1)L-h\) and \(A=Q-R\) gives
+\(Aw\ge Rd-Qg\). This completes Theorem~\ref{dual}.
+\end{proof}
+
+
+\section{What equality in the short bound forces}\label{secondary}
+
+The two improved inequalities can still admit an impossible
+schedule. The simplest short-cover pricing already has a
+further consequence. Here we assume \(s>Kh\), so \(i=0\).
+The second inequality in \eqref{two} is equivalent to
+\[
+                  ((K-1)s+K)g\ge ((K-1)h+1)d .
+\]
+By scaling the weights, it suffices to study equality at
+\begin{equation}\label{shallow}
+ d=(K-1)s+K,\qquad g=(K-1)h+1,\qquad t=Kd-g.
+\end{equation}
+Write
+\[
+             J=s-Kh,\qquad B=L-h,\qquad
+             D=d+B=m+2=(K+1)B-J.
+\]
+
+\begin{theorem}\label{transferA}
+A weighted schedule at \eqref{shallow} with peak at most
+\(d\) exists precisely when \(B/J\) is admissible for
+\(K+1\). If so, a schedule of unit-weight words exists.
+\end{theorem}
+
+The conclusion here is about schedules. The following argument
+does not assign positions to the original packets.
+
+\subsection{Two kinds of covers}
+We will use a simple observation on reconstructing words.
+At each short rank, prescribe a distribution of the number of
+earlier long letters. These distributions come from weighted
+words if their total masses agree and the cumulative weight
+through any fixed value is nonincreasing from rank to rank.
+Necessity follows by reading a word. For sufficiency place the
+distributions on the same interval in increasing order.
+At any point of the interval the prescribed counts then
+increase weakly with rank, giving a word. The finitely many
+breakpoints give the required weights. Integral data give
+integral weights. The same observation holds with the two
+types exchanged.
+
+At \(i=0\) the price is \(K-1+\ind{L\mid n}\).
+Equality requires every short interval to be used in the
+extraction of Lemma~\ref{extract}, and each resulting cover
+to cost \(Z_*=(K-1)(m+2)\). Indeed all short prices are
+positive and the total available price is exactly
+\((t-d)Z_*\). No cover has a redundant interval.
+The possibilities are the following.
+\begin{itemize}
+\item A simple cover has \(m+1\) jobs. At the repeated
+round \(p\), the two pieces use ranks \(1,\ldots,p\)
+with \(j=0\) and \(p-s,\ldots,f\) with \(j=s\).
+\item A double cover has \(m+2\) jobs and avoids ranks
+divisible by \(L\). Between the repetitions the counts
+\(j\) are nonincreasing and satisfy \(0<j<s\), since
+within a repeated round the starts increase strictly.
+\end{itemize}
+By total job count the weight of double covers is
+\(ft-(m+1)(t-d)=B\). Simple covers have weight
+\(t-d-B=(K-2)D\).
+
+Let \(A_n\) be the weight of occurrences of short rank \(n\)
+in double covers. Each simple cover uses every rank once
+and repeats \(L\) consecutive ranks, one per residue
+modulo \(L\). The number of ranks of residue \(x\),
+\(0\le x<L\), is \(K-2+\ind{1\le x\le B}\).
+Subtracting the simple-cover contributions gives
+\[
+            \sum_{\substack{1\le n\le f\\ n\equiv x\bmod L}}
+                   A_n=D\ind{1\le x\le B}.
+\]
+Thus all double-cover ranks belong to the bands
+\(n=vL+x,\ 0\le v\le K-2,\ 1\le x\le B\).
+
+\subsection{Reading a double cover as a full track}
+Consider the auxiliary word problem
+\begin{equation}\label{auxiliary}
+ K'=K+1,\qquad s'=B,\qquad h'=J,\qquad
+            t'=D,\qquad d'=B .
+\end{equation}
+Here \(1\le J<B\) and the auxiliary track bound holds
+with equality. Use any durations satisfying \eqref{data}
+with \(s'\) in place of \(s\).
+
+In a double cover put the initial piece in row 0 and the
+last piece in row \(K\), using their residues \(x\) as
+column numbers from 1 to \(B\). They use a prefix and a
+suffix, respectively, because each is consecutive in rank
+and neither can cross the intervening missing ranks.
+Put a middle job of rank \(vL+x\) in row \(\ell=v+1\).
+The middle short ranks increase strictly. Thus the cover
+uses \(D\) distinct cells of a \((K+1)\)-by-\(B\) rectangle
+in row order and omits exactly \(J<B\). If a middle job
+has \(z\) prior omissions its ordinal is \(\ell B+x-z\).
+Its round is one less than its ordinal, so
+\begin{equation}\label{middle}
+                           j=s-\ell h-z.
+\end{equation}
+Conversely these data give a double cover for any \(J\)
+omissions with the stated end conditions. Indeed
+\(h\le j\le s-h\) in the middle, and the counts never
+increase there. The first middle job repeats the last
+initial round, and the last middle round repeats at the
+start of the final piece. The intervals leave no gap
+since \(su<a\).
+
+The same cell sets give precisely the full tracks for
+\eqref{auxiliary}. By \eqref{delete} the auxiliary long
+job at \((\ell,x)\) has rank \(x-1\) and preceding short count
+\(P'=\ell(B+1)-z\). Adjacent occupied rounds have increasing
+long ranks, and successive rows are separated by one idle
+round. The end conditions give the required bounds on \(P'\).
+We have a bijection of individual covers and tracks.
+We still need to reconstruct words.
+
+\subsection{Matching cumulative weights}
+Write \(A_{v,x}=A_{vL+x}\) and \(A_{v,x}(j)\) for the
+part of that weight with at most \(j\) earlier long jobs.
+Let \(V_v(x)=\sum_{i<v}A_{i,x}\), summing over bands.
+The auxiliary jobs have weight \(D\) at each rank.
+Counts \(P'\) are ordered first by row, and within a middle
+row by \(j\), since
+\[
+                        P'=\ell(B+1+h)-s+j .
+\]
+The outer rows have constant counts \(0,f'\), with
+\(f'=K(B+1)-J\). Thus the cumulative tests for the
+auxiliary words are exactly
+\begin{equation}\label{tails}
+ V_v(x)+A_{v,x}(j)\quad\text{nonincreasing in }x,
+ \qquad 0\le v\le K-2,\quad 0\le j<s .
+\end{equation}
+At the lower end, the initial piece is included at \(j=0\)
+in the first band. In the other bands this cutoff gives
+\(V_v(x)\). The outermost upper cutoff just gives total \(D\).
+
+Let \(W_p\) denote the simple-cover weights by repeated round,
+zero outside \(L\le p\le f\). The original rank totals require
+\begin{equation}\label{windowsum}
+                       A_n+\sum_{p=n}^{n+s} W_p=D .
+\end{equation}
+Subtracting consecutive equations gives
+\(W_{n+L}-W_n=A_n-A_{n+1}\). In particular at
+\(n=vL+x,\ 1\le x<B\), iteration from \(W_x=0\) gives
+\[
+                      W_n=V_v(x)-V_v(x+1).
+\]
+For \(j<s\) the cumulative contribution from simple covers
+at \(n\) is \(\sum_{p\ge n} W_p\). Thus the original
+cumulative difference between \(n\) and \(n+1\) is
+\(W_n+A_{v,x}(j)-A_{v,x+1}(j)\), exactly the difference
+in \eqref{tails}. Original words therefore supply auxiliary
+words meeting the track bound.
+
+Conversely, from auxiliary full tracks form double covers
+and for \(1\le v\le K-2\) set
+\[
+ W_{vL+x}=
+ \begin{cases}
+   D-V_v(1),&x=0,\\
+   V_v(x)-V_v(x+1),&1\le x<B,\\
+   V_v(B),&x=B,\\
+   0,&B<x<L.
+ \end{cases}
+\]
+These weights are nonnegative by \eqref{tails} and sum to
+\(D\) for each \(v\). In a length-\(L\) window starting
+at \(vL+x,\ 1\le x\le B\), the tail of group \(v\)
+contributes \(V_v(x)\), and the head of group \(v+1\)
+contributes \(D-V_{v+1}(x)\). This includes the missing
+groups at either end with contributions zero. A window
+starting in a gap contributes \(D\).
+This proves \eqref{windowsum}. The original cumulative tests
+within each band now follow from \eqref{tails}.
+On entering a band, \(W_{vL}=D-V_v(1)\ge A_{v,1}\).
+On leaving one or crossing a gap the double contribution
+cannot increase. These checks also apply when \(B=L-1\).
+The resulting words have short weight at least \(t-d\)
+at each height because they preserve the short marginals
+of the covers.
+
+\begin{proof}[Proof of Theorem~\ref{transferA}]
+The preceding equivalence reduces the question to equality
+in \eqref{auxiliary}. Apply Theorem~\ref{main} with
+\(K+1,B,J\) in place of \(K,s,h\). In the affirmative
+case unit-weight auxiliary words are available. Integer
+tracks, double covers, simple weights and the reconstruction
+all preserve integrality.
+\end{proof}
+
+\begin{example}\label{ex:strict}
+Take \(K=3,s=30,h=8,\ t=172,\ d=63\). Then
+\(g=17,\ w=6\), so both inequalities in \eqref{two} hold,
+with equality in the second. But \(B=23,\ J=6\) and
+\(\rootform_4(23,6)=13>1\). The schedule is impossible.
+At budget \(64\), Lemma~\ref{rotate} gives
+\(128+\fl{64\cdot5/7}=173\) lanes, so truncation
+gives the exact budget \(64\). This instance distinguishes
+the two inequalities from a full test of feasibility, even
+before any coordinates are requested.
+\end{example}
+
+
+\section{Returning to the original five integers}\label{tiles}
+
+\subsection{A range with a forced split}
+Now \(a,b\) are the integer tile sides. The rectangles can
+use either orientation and arbitrary real translations,
+with disjoint interiors. A finite fractional packing assigns
+nonnegative weights to finitely many placements and allows
+weight at most one at any point, using half-open rectangles.
+Ordinary packings are the special case of unit weights.
+Take \(t\) a positive integer. Assume \eqref{data} and choose
+coprime positive integers \(p,q\) with
+\begin{equation}\label{slopes}
+ (f-1)(b-a)<a,\qquad
+ \frac ba<\frac pq<\frac f{f-1},\qquad
+        0\le H'-H<\min\{b-a,a-s(b-a)\}.
+\end{equation}
+Here \(H'\) is the available height. Write
+\begin{equation}\label{original}
+ U=qb,\quad\delta=pa-qb,\quad W_0=tU,\qquad
+                       N=t(fq+sp).
+\end{equation}
+A short packet contains \(q\) tiles of width \(b\), a long
+one \(p\) tiles of width \(a\). No such grouping or split
+is imposed on competing packings.
+
+Let \(D\) be \(D_0\) for admissible \(s/h\). Otherwise
+use the ceiling of the right hand side of \eqref{bound}.
+If \(s>Kh\), increase this \(D\) by one when it equals
+the unrounded short bound and \(B/J\) fails the criterion
+of Theorem~\ref{transferA}. This refinement follows by
+scaling all word weights to \eqref{shallow}.
+With \(b_0,c_0\) as in Theorem~\ref{primal} and
+\(M,n\) as in Lemma~\ref{rotate}, put
+\begin{equation}\label{upper}
+ F=\min\left\{\ce{\frac{b_0t}{Kb_0-c_0}},\
+             \ce{\frac{nt}{(K-1)n+M}}\right\}.
+\end{equation}
+
+\begin{theorem}\label{pallet}
+Let \(1\le\iota<p\) satisfy \(\iota q\equiv1\pmod p\).
+If
+\begin{equation}\label{guard}
+                     D\delta\le \frac{b+\iota\delta}{p},
+\end{equation}
+the least width at height \(H'\) for \(N\) copies of the
+tile, for ordinary or finite fractional packing, lies in
+\[
+                      [W_0+D\delta,\ W_0+F\delta].
+\]
+In particular the endpoints coincide for every admissible
+\(s/h\), and for every pair at \(t=Ks-h\).
+\end{theorem}
+
+\begin{proof}
+The upper bound follows by subdivision of the layouts.
+We recall the weighted row argument of \cite[\S9]{Lanes}
+and \cite{Degree} for the converse. A useful change of
+lengths is the conservative scale method of Fekete and
+Schepers~\cite[Theorem~6 and Corollary~8]{FS}. On one
+axis assign new positive lengths so that every sum fitting
+the old wall still fits the new one. Move a starting
+coordinate \(x\) to the largest new sum whose old sum
+is at most \(x\), including the empty sum. Appending the
+interval to such a sum shows that intervals fit the new
+wall and disjoint pairs remain disjoint. Consequently
+rectangles covering a common point after the change
+intersected pairwise before it. A finite family of pairwise
+intersecting half-open intervals has a common point.
+Applying this in each axis proves that the weight constraint
+is preserved.
+
+In the height \(H'\) at most \(m=f+s\) sides fit.
+With \(m\) sides there are at most \(s\) long ones, and
+all shorter lists fit even in \(H\), since
+\((m-1)b<H\). Thus we may compact the height to \(H\).
+Only \(f\) short and \(s\) long sides can sum to \(H\).
+
+Suppose the width \(W\) is less than \(W_0+D\delta\).
+A disjoint row containing \(I\) tiles of width \(a\) and
+\(J_0\) of width \(b\) has score \(qI+pJ_0\).
+Write \(R_*=(b+\iota\delta)/p\).
+A score \(pqt+v,\ v\ge1\), would give
+\(I\equiv v\iota\pmod p\), whence
+\(I\ge v\iota-p(v-1)\) since \(\iota<p\).
+The excess width over \(W_0\) would be
+\[
+      \frac{vb+I\delta}{p}\ge vR_*-(v-1)\delta\ge R_*,
+\]
+contrary to \eqref{guard}. Thus the row score is at most
+\(pqt\).
+
+Let the total weights of widths \(b,a\) be \(k,\ell\)
+in a hypothetical packing of weight \(N\).
+Replace widths \(a,b\) by \(1,p/q\) in wall \(pt\).
+Replace heights \(a,b\) by \(1,z\) in wall \(f+sz\)
+for \(1\le z\le f/(f-1)\). The row score and the height
+description justify these changes, since
+\((m-1)z\le f+sz\). The area inequality now reads
+\[
+                   k\,p/q+\ell z\le pt(f+sz).
+\]
+It is an equality at the interior point \(z=p/q\), by
+\(k+\ell=N\). Comparing slopes gives
+\(\ell=spt,\ k=fqt\).
+
+At each height on the compacted board, decompose the
+horizontal intervals into disjoint rows of total weight
+one by the greedy allocation used before Lemma~\ref{runs}.
+The integral of the weighted row score is
+\(q\ell b+pk a=pqtH\). Thus almost every row attains
+score \(pqt\), and the average is exact on every half-open
+cell of the height partition. Equality rows have
+\((I,J_0)=(pj,q(t-j))\) and width \(W_0+j\delta\).
+Hence \(0\le j\le\fl{(W-W_0)/\delta}<D\).
+
+Give each vertical interval the placement weight divided by
+\(p\) for a tile of width \(a\), by \(q\) for one of width
+\(b\). At every height their total weight is \(t\), of which
+the long intervals carry the row average of \(j\). At each
+internal endpoint the ending weight equals the starting
+weight, so we may match the two, splitting weights if needed.
+The resulting paths fill the height. They have exactly the
+required letter counts and give a weighted schedule of peak
+at most \(D-1\), a contradiction.
+\end{proof}
+
+\subsection{Recognition and verification}\label{recognition}
+The parameters can be recovered in polynomial time from
+the binary lengths of two board sides, the two tile sides,
+and \(N\), on the promise \eqref{data}, \eqref{slopes},
+\eqref{original}, \eqref{guard}. Sort the tile sides and
+try both choices of \(H'\). The height assumptions give
+\[
+ \begin{gathered}
+ m=\fl{H'/a},\qquad s=\fl{(H'-ma)/(b-a)},\qquad f=m-s,\\
+ K=1+\ce{f/(s+1)},\qquad h=(K-1)L-f .
+ \end{gathered}
+\]
+Use the effective height \(H=fa+sb\) in
+\[
+                         Na=qtH+st\delta .
+\]
+We have \(st\le(Ks-h)D\le(m-1)D\), and
+\(D\delta\le R_*<b\). To check the strict inequality,
+\(\delta\le R_*\) implies \((p-\iota)\delta\le b\),
+and equality \(R_*=b\) would require
+\(\iota=p-1,\delta=b\), hence \(q=p-1,\ a=b\).
+Since \((m-1)b<H\), it follows that \(st\delta<H\).
+Consequently
+\[
+       x=\fl{Na/H}=qt,\qquad y=(N-fx)/s=pt,\qquad
+                      t=\gcd(x,y).
+\]
+Require exact positive integers and check every hypothesis
+on the recovered parameters. A failed recognition carries
+no negative conclusion.
+
+The admissibility test takes one gcd and a quadratic
+comparison. In the case of a negative exit each positive
+step in Lemma~\ref{descent} more than halves the second
+coordinate. The recurrence, the ceilings, the secondary
+test and the modular inverse therefore all have polynomial
+bit cost. If \(D=F\) we obtain a decision on the promised
+input by one width comparison. With \(D<F\), the lower
+and upper comparisons may still settle the input.
+
+For a positive certificate it suffices to record the axis
+choice and \(K,s,h,t,p,q\). A verifier checks the dimensions,
+the count and the sufficient width by \eqref{upper}, using
+the stated construction. This takes polynomial bit time
+without enumerating packets. Indeed the existence theorems
+cover every valid descriptor. In particular a positive
+descriptor need only satisfy \eqref{data},
+\(\delta>0\), the height inequality \(H\le H'\), and the
+count and width requirements. The price hypotheses are
+needed for the exclusion. The appendix addresses the
+stronger task of computing individual coordinates.
+
+\subsection{Examples}
+In the table use \(q=f,\ p=f+1,\ a=f(D-1)+1,\ b=a+D-1\).
+Then \(\delta=1\), \(R_*=D\), and the required inequalities
+hold. Every row has \(D=F\). The two large end columns are
+the available height and the least width.
+\begin{equation*}
+\begin{array}{rrrrr|rr|rrr}
+ K&s&h&t&D&a&b&N&H&W\\ \hline
+ 3&3&1&8&3&15&17&584&156&955\\
+ 3&8&3&21&8&106&113&7\,413&2\,494&35\,603\\
+ 3&21&8&55&21&721&741&114\,015&41\,517&1\,467\,201\\
+ 3&34&13&89&34&1\,882&1\,915&464\,669&172\,384&9\,714\,829\\
+ 4&56&15&209&56&8\,581&8\,636&6\,923\,752&1\,822\,252&281\,568\,200\\
+ 3&11&4&29&12&221&232&18\,299&6\,972&134\,572\\
+ 3&29&11&76&30&1\,422&1\,451&292\,676&111\,757&5\,403\,554\\
+ 3&30&8&172&64&3\,403&3\,466&785\,352&287\,742&32\,192\,272
+\end{array}
+\end{equation*}
+
+In the third row the width for \(21\) extra units is
+attained by the array construction. The circular construction
+needs \(22\) by the rotation optimum of \cite{Degree}.
+In the last row the array construction gives \(65\), but
+the circular construction suffices at \(64\). The obstruction
+in Example~\ref{ex:strict} is needed for the matching lower
+bound. In contrast, for \(K=3,s=11,h=4,t=166\), the bounds
+here are \(63\) and \(64\). Thus Theorem~\ref{main} settles
+the sharpness of \eqref{track} without giving the optimum
+for every ratio. The unrestricted five-integer question
+remains open.
+
+
+\appendix
+\section{Reading a tile of a block attaining equality}\label{direct}
+
+\begin{theorem}\label{indexing}
+For admissible \(s/h\) a layout of \(Ks-h\) lanes at budget
+\(s\) admits tile queries in polynomial bit time. More generally,
+the block \eqref{block} has this property whenever
+\(h\le g\fl{s/d}\). Repetitions and truncations of these
+blocks admit the same access.
+\end{theorem}
+
+In the general test in this theorem we first reduce \(d,g\)
+to coprime parameters. The condition is preserved, since
+\(\fl{mx}\ge m\fl{x}\) for positive integer \(m\).
+The full block in the first assertion satisfies the condition
+with equality before reduction.
+
+We first treat \(s=md\), using \(m\) locally for the positive
+integer dilation. The construction of Section~\ref{geom}
+then needs no rounding shifts. An interval can be queried
+using two counts in the plus array
+\((S,H_0)=(Kd-g,d)\). The point of this appendix is that
+the counts themselves have short recurrences.
+
+\subsection{Level populations}
+In a general full array let \(E\) be the level of a label
+and \(z\) the level of a color. We require \(z=E+v\)
+when they meet in physical row \(v\). Write \(A(E),B(z)\)
+for the respective populations. These names are local to
+the appendix. The common additive constant in the levels
+has no effect on the layout.
+
+For \(S=KH_0,\ H_0=1\), assign the label level zero.
+In the minus window of \eqref{windows}, index the labels
+by \(n=0,\ldots,H_0-1\), putting
+\[
+          c=nS\bmod H_0,\qquad E=\fl{nS/H_0}.
+\]
+This is the unwrapping of the consecutive length-\(S\)
+windows. Indeed \(c+EH_0=nS\), so adding \(E\) to
+the row numbers puts the window exactly at
+\([nS,(n+1)S)\). Each color level \(z=0,\ldots,S-1\)
+occurs once. Its position at column \(x\) lies in the label
+and rank given by the quotient and remainder of \(zH_0+x\)
+by \(S\). The assignment respects transfers since a position
+changes label precisely at an unwrapped window boundary.
+
+For plus put \(M=KH_0-S\) and use the omitted windows of
+length \(M\), now taking \(c=nM\bmod H_0\) and
+\(E=\fl{nM/H_0}-M\). With \(I_k\) the indicator of
+\(0,\ldots,k-1\) and \(*\) convolution on the integers,
+\[
+                    B(z)=(I_K*A)(z)-I_M(z+M) .
+\]
+This counts all candidate positions and subtracts the
+one omitted color, if present. The transfer of an occupied
+color reverses an omitted transfer at the same level.
+
+In a lift put \(\sigma=1,\ \beta=K-1\) for plus, and
+\(\sigma=-1,\ \beta=0\) for minus. Use primes for lower
+objects and set \(E=\sigma z'\) on an upper label.
+A vacancy coming from lower label \(E'\) has
+\(E+v=\sigma E'+\beta\) by \eqref{turn}.
+Consequently all reverse transfers preserve levels, and
+\begin{equation}\label{pop}
+ A(E)=B'(\sigma E),\qquad
+ B(z)=(I_K*A)(z)-A'(\sigma(z-\beta)).
+\end{equation}
+We will justify interval sums of these populations below.
+
+\subsection{Two cell queries}\label{queries}
+Use the sign-dependent ordered row \(\nu\) of
+Section~\ref{arrays}. The following counts use inclusive
+upper cutoffs.
+\begin{itemize}
+\item \(F(z,x,k,j)\) counts colors at level \(z\) whose
+cell in column \(x\) satisfies
+\((\nu(v),\text{rank})\le(k,j)\) in lexicographic order.
+\item \(G(E,j,p)\) counts labels at level \(E\) whose rank
+\(j\) has flattened position \(vH_0+x\le p\).
+For \(j<0\) count all the labels, and for \(j\ge S\)
+count none.
+\end{itemize}
+In a base case each level has at most one label, so \(G\)
+is immediate. For \(F\) in minus use the quotient and
+remainder just described. In plus sum the label populations
+over the rows strictly before the cutoff, subtract the
+omitted position if its row lies there, then check the one
+candidate for the cutoff row. The omitted position itself
+is given by the minus calculation with length \(M\).
+The case \(H_0=1,\ S=K\) needs only direct comparison.
+
+At a lift, put \(M=KH_0-S\). For \(0\le j<S\) the count
+\(G\) vanishes when \(p<j\) and equals \(A(E)\) when
+\(p\ge j+M\). Otherwise take \(p=vH_0+x\). We have
+\begin{equation}\label{Gquery}
+                  G(E,j,p)=A(E)-F'(\sigma E,p-j,v,x).
+\end{equation}
+Indeed rank \(j\) is too late precisely if vacancy of index
+\(p-j\) occurs no later than \((v,x)\). The lower color
+columns enumerate these vacancies and the lower ordered
+row is the upper physical row.
+
+For \(F\), return zero if \(k<0\) and \(B(z)\) if
+\(k\ge K\). Otherwise put
+\[
+ v=\nu(k),\quad E=z-v,\quad e'=\sigma(z-\beta),
+ \qquad a_0=vH_0+x-j.
+\]
+Override \(a_0\) by \(M+1\) for \(j<0\), by zero for
+\(j\ge S-1\). Write \(b_0=\min(M,\max(0,a_0))\), and put
+\[
+ P_0=
+ \begin{cases}
+ A(E)&a_0\le0,\\
+ 0&a_0>M,\\
+ F'(\sigma E,a_0-1,v,x-1)&1\le a_0\le M .
+ \end{cases}
+\]
+Then
+\begin{equation}\label{Fquery}
+ \begin{split}
+ F(z,x,k,j)={}&\sum_{\nu(v')<k} A(z-v')+P_0-A'(e')\\
+              &{}+G'(e',x,(K-1-k)M+b_0-1).
+ \end{split}
+\end{equation}
+Before vacant cells are excluded, the partial row requires
+at least \(a_0\) earlier vacancies, giving \(P_0\).
+The vacant candidates come from lower rank \(x\) at level
+\(e'\). Their lower rows exceed \(K-1-k\), or equal it
+with column index at least \(b_0\). Subtracting these
+candidates proves \eqref{Fquery}.
+
+\begin{lemma}\label{states}
+With previously computed values retained, the two recurrences
+need only polynomially many queries in the bit length.
+\end{lemma}
+\begin{proof}
+Successive lifts have logarithmic depth. Except possibly at
+the last lift the second dimension more than halves, since
+a further lift needs \(H_0>(K-1)M\).
+
+Consider the tree of calls to \(F\), substituting
+\eqref{Gquery} into \eqref{Fquery}. When
+\(1\le a_0\le M\), the one-step call has arguments
+\[
+        (\sigma(z-v),\ vH_0+x-j-1,\ v,\ x-1).
+\]
+If the two-step call through \(G'\) reaches another \(F\),
+its arguments are those of two formal one-step moves except
+that the final rank cutoff is one larger. To check this,
+divide \((K-1-k)M+a_0-1\) by \(M\), with quotient
+\(K-1-k\) and remainder \(a_0-1\), and use
+\(\sigma v+K-1-k=\beta\). Thus the level and ordered row
+are determined by depth. The other two arguments undergo
+an affine recurrence with linear part
+\[
+                         \begin{pmatrix}1&-1\\1&0\end{pmatrix}.
+\]
+Its sixth power is the identity, so each perturbation by
+one contributes bounded error to both later coordinates.
+At depth \(n\) this gives \(O((n+1)^2)\) distinct pairs.
+
+Outside the indicated range the one-step call is absent.
+The remaining two-step call either terminates or produces a
+cutoff equal to the largest rank, because the remainder on
+division by \(M\) is \(M-1\). With the cutoff convention the
+rest of this path cannot branch. These additional paths still
+leave a polynomial total.
+\end{proof}
+
+\subsection{From counts to coordinates}
+Return to \((S,H_0)=(Kd-g,d)\). Locate a lane's layer \(z\)
+by binary search on cumulative color counts. Let \(i\)
+be the zero-based local index and \(n_z=B(z)\). At a
+physical long rank \(0\le j<s\), put \(x=\fl{j/m}\) and
+\(v=j\bmod m\). If its cell has row \(\ell\) and rank \(b'\),
+the round is \(\ell+mb'+v\). Within that row it lies between
+\(\ell L+j-mg\) and \(\ell L+j\). These ranges for different
+rows are disjoint. Hence the number of lanes in the layer
+with more than \(j\) long packets before round \(r\) is
+\begin{equation}\label{Pquery}
+ P(j,r)=F\left(z,x,\ell,\fl{\frac{r-1-\ell-v}{m}}\right),
+ \qquad \ell=\fl{\frac{r-1-j+mg}{L}} .
+\end{equation}
+Put \(P(s,r)=0\). The number \(J_i(r)\) of earlier longs
+in lane \(i\) is the first \(j\) with \(P(j,r)<n_z-i\),
+by the ordering in Section~\ref{geom}.
+
+Let \(V(j)\) count long packets active at round \(r\)
+in this layer with long rank less than \(j\). At most
+two rows satisfy
+\(\ell L-mg\le r\le\ell L+s-1\). For each such
+\(0\le\ell<K\), divide \(r-\ell\) by \(m\) with quotient
+\(b'\) and remainder \(v\). Its contribution to \(V(j)\) is
+\begin{equation}\label{Vquery}
+ G\left(z-\ell,b',\ell d+\min\{d-1,\fl{(j-1-v)/m}\}\right)
+               -G(z-\ell,b',\ell d-1).
+\end{equation}
+This specifies row \(\ell\) and tests \(mx+v<j\) on its
+flattened position.
+
+Take \(j=J_i(r)\), \(z_*=n_z-P(j,r)\) and
+\(n_*=V(j+1)-V(j)\). Among lanes with exactly \(j\) earlier
+long jobs, the \(n_*\) that are now long come last, since
+earlier-long counts stay sorted at \(r+1\). Thus this packet
+is long precisely if \(i\ge z_*-n_*\). The second term of
+\eqref{offset} is
+\[
+                        V(j)+\max(0,i-z_*+n_*).
+\]
+For the first term \(F_z(r)\) set \(k=\fl{(r+mg)/L}\).
+Count all labels at levels \(E\le z-\min(K,k+1)\).
+If \(k<K\) and \(kL>r\), add
+\[
+                   G(z-k,\fl{(r-k)/m},kd-1).
+\]
+Indeed all rows higher than \(k\) start later, and the
+correction counts the labels still before row \(k\).
+This gives the packet's horizontal position. Its height
+coordinate is \(ra+(b-a)J_i(r)\).
+
+A lane has \(fq+sp\) tiles. Its first \(r\) packets use
+\(qr+(p-q)J_i(r)\) tiles, so binary search and one remainder
+locate a given tile. Equivalently, if \(P_j\) is the number
+of preceding short packets at long rank \(j\), then the tile
+count through that long packet is \(qP_j+p(j+1)\).
+A comparison of \(P_j\) with a given integer uses just one
+query in \eqref{Pquery}. This avoids nesting two searches.
+
+\subsection{Adding an initial run}
+Write \(s=md+e,\ 0\le e<d,\ h\le mg\). Start with
+the block for \(md\). Change each preceding short count
+in row \(\ell\) by adding \(\ell e\). Prepend \(e\)
+long packets to the first long run of each lane, assigning
+them to the track of its first job. A track row contains
+at most one job of rank zero, at its beginning if present.
+The new short counts are nondecreasing, with the permitted
+maximum raised by \((K-1)e\). Old rounds in row \(\ell\)
+shift by \((\ell+1)e\), and an inserted prefix begins
+\(e\) rounds earlier. Thus successive visits still have
+at least one idle round between them. The placement proof
+uses only the inequality
+\(a_{c,z+1}\ge b_{c,z}+1\), and works unchanged.
+
+For direct queries in \eqref{Pquery} use
+\(x=\max(0,\fl{(j-e)/m})\), \(v=j-mx\) and replace
+\(r-1-\ell-v\) by \(r-1-\ell(1+e)-v\).
+For \eqref{Vquery} use quotient and remainder of
+\(r-\ell(1+e)-e\), and replace \(j\) by \(\max(0,j-e)\).
+The inserted jobs come from primitive column zero.
+With \(T'=r-\ell(1+e)\), the number of these active
+in the row below rank \(j\) is
+\[
+ F(z,0,\ell,\fl{T'/m})
+      -F(z,0,\ell,\fl{(T'-\min(e,j))/m}).
+\]
+For \(F_z(r)\) count the nominal future starts as before
+with the correction for row \(k\) when \(k<K,\ kL+e>r\),
+now using quotient \(\fl{(r-k(1+e)-e)/m}\).
+Subtract that row's currently active insertions, since
+they make their visits begin earlier.
+
+\subsection{Summing populations}
+It remains to justify the interval sums used above. The
+base populations are translates of those of
+\(\fl{aZ/H_0}\), \(0\le a<H_0,\ Z\ge H_0\), including
+ordinary intervals. Applying \eqref{pop} symbolically gives
+integer combinations of translated or reflected base
+populations convolved with \(I_K^{*r}\). Reflecting a
+convolution changes each factor by a shift of \(-(K-1)\).
+At depth \(n\), \(r\le n+1\) and all accumulated shifts
+apart from the signed base translation are multiples of
+\(K-1\) with coefficients \(O((n+1)^2)\). Gathering
+identical terms at each step therefore takes polynomial
+time. Multiplicities have polynomial bit length since the
+number of uncollected branches is at most exponential in
+depth.
+
+By inclusion-exclusion on the upper bounds \(K-1\) of
+the \(r\) summands, one needs cumulative counts
+\[
+ \sum_{a=0}^{N-1}\binom{z-\fl{aZ/H_0}+r}{r},
+       \qquad N=\min\{H_0,\ce{(z+1)H_0/Z}\}
+\]
+for \(z\ge0\), evaluated at shifts of \(jK\) with coefficients
+\((-1)^j\binom rj\). Negative cutoffs give zero and reflected
+terms follow by complement. The summand is a polynomial
+in the floor value. Expand it in the binomial basis by forward
+differences.
+
+For completeness consider the full triangular table
+\[
+ M_{p,t}(n,a,b,q)=\sum_{i=0}^{n-1}
+      \binom ip\binom{\fl{(ai+b)/q}}t,\qquad p+t\le r ,
+\]
+with nonnegative parameters and \(q>0\). Reduce \(a,b\)
+modulo \(q\). Their quotients \(A_0,B_0\) give factors
+\(\binom ip\binom{A_0 i+B_0}e\) by the binomial addition
+formula. Expand these by differences up to degree \(p+e\).
+For \(0<a<q,\ 0\le b<q,\ n>0,\ t>0\), set
+\(Y=\fl{(a(n-1)+b)/q}\). Then
+\[
+ M_{p,t}(n,a,b,q)=
+ \binom n{p+1}\binom Yt-
+ M_{t-1,p+1}(Y,q,q-b+a-1,a).
+\]
+Indeed the step entering \(y\ge1\) occurs at
+\(i=\ce{(yq-b)/a}\) and contributes the binomial increment
+\(\binom{y-1}{t-1}\). Summing the tail of \(\binom ip\)
+from that index gives the identity. Cases \(t=0,\ a=0\)
+or \(n=0\) follow by binomial summation. After quotient
+reduction the denominators follow the Euclidean algorithm.
+At each step compute the whole table once. The degree,
+the number of terms and the bit lengths are polynomially
+bounded, as the binomials have polynomial lower index and
+the transformed upper parameters have polynomial bit length.
+Together with Lemma~\ref{states} this proves
+Theorem~\ref{indexing}.
+
+\subsection*{Checks and scope}
+Independent expansions agreed with the indexed positions
+in \(154\,631\) packet comparisons over \(131\) blocks,
+including \(1\,919\) individual tile lookups. Further
+checks of the extension with insertions covered \(144\,152\)
+packets. The eight pallets in Section~\ref{tiles} were
+checked at their original dimensions by sweeping \(77\,380\)
+packet intervals in lane order and verifying the subdivisions.
+These checks illustrate the formulas. For the general
+nonintegral dilation of Lemma~\ref{shift} the verifier still
+uses only the arithmetic bounds, but we have no proof of
+polynomial bit access to arbitrary coordinates.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the binary problem, directed the
+investigation and specified the verification and publication
+criteria. OpenAI Codex developed the arguments, software,
+figures and manuscript and carried out the literature searches
+and automated checks. The double-cover reduction arose during
+an independent check of the two recursive inequalities.
+
+\begin{thebibliography}{9}
+\bibitem{Lanes}
+N. Abdul-Hadi, \emph{When a pallet meets a weighted row bound},
+preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/28c782a5da23e6e3581323ea917476e654f3321c/problems/14-pallet-loading/packet-lanes.tex}{Source at revision \texttt{28c782a}}.
+
+\bibitem{Degree}
+N. Abdul-Hadi, \emph{What degree tests miss in pallet loading},
+companion manuscript (2026).
+
+\bibitem{Stagger}
+N. Abdul-Hadi, \emph{Staggering equal rectangles across successive
+rows of a pallet}, companion manuscript (2026).
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J. O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 29 December 2026.
+
+\bibitem{FS}
+S.~P. Fekete and J. Schepers, \emph{A general framework for bounds
+for higher-dimensional orthogonal packing problems}.
+\href{https://arxiv.org/abs/cs/0402044}{arXiv:cs/0402044}.
+
+\bibitem{Marenco}
+J. Marenco, \emph{Column (and row) generation algorithms for the
+pallet loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+
+\bibitem{Ringel}
+C.~M. Ringel, \emph{Indecomposable representations of the Kronecker
+quivers}. \href{https://arxiv.org/abs/1009.5635}{arXiv:1009.5635}.
+
+\bibitem{Weist}
+T. Weist, \emph{Tree modules of the generalized Kronecker quiver}.
+\href{https://arxiv.org/abs/0901.1780}{arXiv:0901.1780}.
+\end{thebibliography}
+\end{document}
+

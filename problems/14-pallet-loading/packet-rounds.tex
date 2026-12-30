@@ -1,0 +1,2628 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.18in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz,booktabs,placeins}
+\usetikzlibrary{arrows.meta,calc,patterns}
+\usepackage{url}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={What degree tests miss in pallet loading},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\N}{\mathbb Z_{\ge0}}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\ind}[1]{[\,#1\,]}
+\definecolor{tileink}{HTML}{1C3340}
+\definecolor{tileh}{HTML}{F3E3B7}
+\definecolor{tilev}{HTML}{88BCCC}
+\definecolor{tealline}{HTML}{075F6B}
+\definecolor{ochreline}{HTML}{935118}
+% The arguments give the lower left corner, tile sides, columns and rows.
+\newcommand{\tilegrid}[6]{%
+  \begin{scope}[shift={(#1,#2)}]
+  \ifnum#3>#4\def\boxcolor{tileh}\else\def\boxcolor{tilev}\fi
+  \fill[\boxcolor] (0,0) rectangle ({#3*#5},{#4*#6});
+  \foreach \c in {0,...,#5}{
+    \draw[tileink,line width=.34pt] ({\c*#3},0)--({\c*#3},{#4*#6});}
+  \foreach \r in {0,...,#6}{
+    \draw[tileink,line width=.34pt] (0,{\r*#4})--({#3*#5},{\r*#4});}
+  \end{scope}}
+
+\setlength{\emergencystretch}{1.6em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\newcommand{\fracpart}[1]{\{#1\}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\VV}{\mathcal V}
+\newcommand{\A}{\mathsf A}
+\newcommand{\B}{\mathsf B}
+\newcommand{\capr}{\mathcal C}
+\newcommand{\rect}{\mathcal R}
+\newcommand{\begfig}{\sffamily\small}
+\newcommand{\normalgrid}[2]{%
+  \draw[tileink,line width=.82pt] (0,0) rectangle (#1,#2);}
+\newcommand{\leftlane}[1]{%
+  \tilegrid{#1}{0}{7}{9}{4}{1}
+  \tilegrid{#1}{9}{9}{7}{3}{3}}
+\newcommand{\rightlane}[1]{%
+  \tilegrid{#1+1}{0}{9}{7}{3}{2}
+  \tilegrid{#1}{14}{7}{9}{4}{1}
+  \tilegrid{#1}{23}{9}{7}{3}{1}}
+\tikzset{plot/.style={font=\small,text=tileink,line join=round,
+   line cap=round,>=Stealth}}
+\title[What degree tests miss in pallet loading]{What degree tests miss in pallet loading}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 90C27. Secondary 68Q25, 52C15}
+\keywords{Pallet loading, degree sequences, orthogonal packing, integer and fractional packing}
+\date{}
+\begin{document}
+\begin{abstract}
+How wide must a pallet of given height be to hold a given
+number of identical rectangles? We compute the least width
+passing four successive tests, from modular area bounds to
+complete sampled degree lists, on a family with variable
+tile sides and unbounded numbers of layers. All four give
+the same answer. The actual minimum can exceed this width
+by exponentially many units in the binary input length.
+Every intermediate width in our separating family holds
+exactly one tile fewer, and even a fractional packing
+cannot reach the target. A sum of two products of cell
+weights certifies the fractional exclusion, and one product
+never suffices there. For a second family we determine
+the exact fractional optimum, even for exponentially many
+tiles. The loss from the target is four times the loss in a
+relaxation retaining the start heights alone.
+We give a sharp width formula for cyclic shifts of a stack,
+identify cases where this is optimal among all packings,
+and compute a second range in which two area inequalities
+already give the true minimum. The constructions permit
+direct access to individual tiles without listing the stacks.
+\end{abstract}
+\maketitle
+
+\section{Two widths separated by one unit}
+
+A pallet of height \(30\) is to hold \(65\) copies of a
+\(7\times9\) tile. Width \(137\) looks promising. Area permits
+the request. Even after imposing the degree inequalities of
+Gale and Ryser on samples of rows and columns, one split
+survives. It asks for \(45\) tiles with their long sides
+horizontal and \(20\) with their long sides vertical.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plot,x=.078cm,y=.078cm]
+ \node[anchor=west] at (0,35) {\begfig Width 137};
+ \node[anchor=east] at (137,35) {\(\mathbf{64}=45+19\)};
+ \fill[tileink!72] (0,0) rectangle (137,30);
+ \tilegrid{0}{0}{9}{7}{15}{3}
+ \tilegrid{0}{21}{7}{9}{19}{1}
+ \normalgrid{137}{30}
+\begin{scope}[shift={(0,-46)}]
+ \node[anchor=west] at (0,35) {\begfig Width 138};
+ \node[anchor=east] at (138,35) {\(\mathbf{65}=45+20\)};
+ \fill[tileink!72] (0,0) rectangle (138,30);
+ \leftlane{0}\rightlane{27}\leftlane{55}\rightlane{82}\leftlane{110}
+ \normalgrid{138}{30}
+\end{scope}
+\end{tikzpicture}
+\caption{Both boards have height \(30\). Dark gaps are empty.
+In the lower packing the four vertical tiles of each group
+start together, either at the bottom or at height \(14\).}
+\label{fig:first}
+\end{figure}
+
+Yet the required width is \(138\). Here is the obstruction,
+assuming for now that the split is forced. On a horizontal
+slice give each horizontal tile price \(4\) and each vertical
+tile price \(3\). A tile costs at least \(9/4\) units of width
+per unit of price. At width \(137\) the total price is therefore
+at most \(60\). Its integral over height must equal
+\(4\cdot7\cdot45+3\cdot9\cdot20=60\cdot30\).
+Thus every slice has price \(60\), with the usual half-open
+convention. Its number of vertical tiles must be \(4h\), and
+the occupied width is \(135+h\). In particular \(h\le2\).
+
+Each tile bottom is reached from height zero by a gapless
+sequence of tile heights. Indeed, at any positive starting
+height some tile must finish, since the slice price is constant.
+The same argument extends the sequence through the tile up to
+the top. The only decomposition of \(30\) into sevens and nines
+is \(7+7+7+9\), up to permutation. Consequently every vertical
+tile starts at \(0,7,14\) or \(21\). Each meets a slice at
+height \(7\) or \(21\). The two slices together can meet at most
+\(16\) vertical tiles. We need \(20\).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plot,x=.30cm,y=.54cm]
+\foreach \j/\h/\z in {0/0/9,1/7/16,2/14/23,3/21/30}{
+ \pgfmathsetmacro{\v}{3-\j}
+ \draw[tileink!40] (0,\v)--(30,\v);
+ \filldraw[draw=tileink,fill=tilev] (\h,\v-.28) rectangle ++(9,.56);
+ \node[anchor=east] at (-1,\v) {\(\h\)};
+ \node[anchor=west,font=\footnotesize] at (31,\v) {\([\h,\z)\)};
+}
+\foreach \h in {7,21}{
+ \draw[ochreline,very thick] (\h,-.65)--(\h,3.7);
+ \node[above,ochreline] at (\h,3.7) {\(\h\)};
+}
+\node[anchor=east, font=\footnotesize\sffamily] at (-1,4) {Start};
+\node[anchor=west, font=\footnotesize\sffamily] at (31,4) {Interval};
+\end{tikzpicture}
+\caption{Two marks meet all four possible intervals of height
+nine. Each mark tests a different horizontal slice of the pallet.}
+\label{fig:two}
+\end{figure}
+
+The same argument will exclude even a weighted packing of
+total \(65\). Each placement in such a packing has a
+nonnegative real weight, and the sum of weights covering a
+point is at most one almost everywhere. We consider finite
+lists of placements. The integral and fractional problems
+both allow translations by real vectors, sides parallel to
+the axes, independent quarter turns and boundary contact.
+We work with half-open rectangles so that the load constraint
+holds everywhere.
+
+\subsection*{Background and scope}
+The binary decision problem in \cite{TOPP,Marenco} has five
+positive integer inputs, two wall lengths, two tile lengths and
+a target count. The count can be exponential in the input
+length. We give exact decisions on identifiable families
+where both walls, both tile lengths and the count can all be
+exponential. We do not settle the unrestricted complexity.
+
+Conservative changes of size \cite{FS} and the modular bound of
+Barnes \cite{Barnes} lead to the probes in \cite{Scales}.
+The next tests use a single table of integer intersection counts
+across all changes of size \cite{Sample}, then saturation
+and degree lists \cite{Degrees}. These tests were devised for
+the count of each orientation. Only their sum is fixed in the original
+problem. It matters that the same
+split must survive all tests under consideration.
+
+Our starting point is the row equality principle of \cite{Lanes}.
+There the two packets of a stack occur equally often, or in
+one example nine and four times. We let both multiplicities
+vary and differ. We find the first width passing even the
+full list test, an obstruction from timing, the optimum for
+a cyclic construction and the actual loss of tiles in the gap.
+The proof of the geometric lower bound below includes the part
+of the row equality principle we use. The ordinary counts
+in Figure~\ref{fig:first} also follow from the earlier
+short-strip algorithm \cite[Theorem 25.1]{One}. Here the example lets
+us see what the successive tests retain or lose.
+In Section~\ref{sec:exact} the full placement relaxation
+has value exactly \(454/7\), between the integral optimum
+\(64\) and the optimum \(1819/28\) with row totals alone.
+
+\section{The width bounds}\label{sec:main}
+
+Write \(W,H\) for the wall lengths and \(a<b\) for the tile
+sides. Put \(u=b-a\). We first use an exact height.
+Take positive integers \(f,s,t,p,q\) satisfying
+\begin{equation}\label{standing}
+ f>s,\qquad (f-1)u<a,\qquad
+ \gcd(p,q)=1,\qquad 1<\frac pq<\frac f{f-1}.
+\end{equation}
+Put
+\[
+ m=f+s,\qquad H=fa+sb,\qquad N=t(fq+sp).
+\]
+The target is \(N\). We recover the parameters from the five
+inputs in Section~\ref{sec:read}, including the case of unused
+height at the top.
+
+A \emph{packet} is a row of tiles set side by side. We read the letters of
+a stack from the bottom up.
+\begin{center}
+\begin{tabular}{clcc}
+\toprule
+Letter & Tiles & Width & Height\\ \midrule
+\(\A\) & \(q\) horizontal & \(qb\) & \(a\)\\
+\(\B\) & \(p\) vertical   & \(pa\) & \(b\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+A \emph{word} is any order of \(f\) letters \(\A\) and \(s\)
+letters \(\B\). Laying out \(t\) words as stacks uses \(N\)
+tiles with split
+\begin{equation}\label{split}
+                  k=fqt,\qquad l=spt ,
+\end{equation}
+where \(k\) counts the horizontal tiles. A stack can move
+sideways between packets. The extra width required by these
+movements is the issue.
+
+Assume first that the taller packet \(\B\) is wider, and put
+\begin{equation}\label{param}
+ \delta=pa-qb>0,\qquad U=qb,\qquad W_0=tU,\qquad
+ R=\frac{b+i\delta}{p},
+\end{equation}
+where \(1\le i<p\) and \(qi\equiv1\pmod p\).
+The integer \(R\) measures when a more expensive row can fit.
+For the division of \(f\) by \(s+1\) use the notation
+\begin{equation}\label{rem}
+ S=s+1,\qquad f=(c-1)S+e,\quad 0\le e\le s,\qquad
+ r=\max(0,e-1).
+\end{equation}
+In particular \(c\ge2\). Three numbers describe our bounds.
+\begin{align}
+ E&=\ce{\frac{St}{m+1}},&
+ D&=\ce{\frac{st}{cs+r}},&
+ G&=\ce{\frac{t}{c+\alpha}} .\label{budgets}
+\end{align}
+The first two come from counting crossings and counting
+simultaneous packets. The third comes from the rate
+\(c+\alpha\) of the cyclic construction. Here is the complete
+rule for computing it.
+\begin{itemize}
+\item If \(r=0\), set \(L=1\) and \(M=0\).
+\item If \(r>0\) and \(g=\gcd(r,S)>1\), use \(L=S/g\),
+\(M=r/g\).
+\item Otherwise choose \(1\le L<S\) with \(Lr\equiv-1\pmod S\)
+and put \(M=(Lr+1)/S\).
+\end{itemize}
+Put \(\alpha=M/L\). Then \(0\le\alpha\le r/s\).
+In the last case use \(Lr\ge S-1=s\). Equality
+\(\alpha=r/s\) holds precisely when \(r=0\) or \(r\mid s\)
+with \(r>0\). As \(m+1=cS+e\) and \(se\ge Sr\), we have
+\begin{equation}\label{order}
+             E\le D\le G\le\ce{t/c}.
+\end{equation}
+
+\newpage
+\begin{theorem}[The taller packet is wider]\label{main}
+Assume \eqref{standing} and \eqref{param} for the dimensions and
+target above, and \(E\delta\le R\).
+\begin{enumerate}
+\item The least width passing the independent modular tests
+at \(N\) is \(W_0+E\delta\). The least width is identical for
+the simultaneous integer tables, for any positive number of
+saturation rounds or their limit, and for the full degree
+profiles. At that width \eqref{split} passes all these tests.
+\item Let \(W_{\rm frac}\) and \(W_{\rm pack}\) be the least
+widths for weight \(N\) and for \(N\) actual tiles, respectively.
+Then
+\[
+ W_0+\min(D\delta,R)\ \le\ W_{\rm frac}
+ \ \le\ W_{\rm pack}\ \le\ W_0+G\delta .
+\]
+In particular both minima are \(W_0+D\delta\) when
+\(D\delta\le R\) and \(D=G\).
+\item At every integer width
+\[
+           W_0+E\delta\le W<W_0+\min(D\delta,R)
+\]
+the maximum number of tiles is exactly \(N-1\).
+\end{enumerate}
+The stated lower and upper bounds, and hence every minimum
+they determine, take polynomial bit time to compute.
+Each constructive bound gives a description of linear bit
+length with direct access to the position of any tile.
+\end{theorem}
+
+The parameters of Figure~\ref{fig:first} are
+\((f,s,t,p,q)=(3,1,5,4,3)\), with \(W_0=135,\ \delta=1\),
+\(E=2,\ D=G=R=3\). Theorem~\ref{main} explains the width
+difference. At \(138\) the area bound also rules out a
+\(66\)th tile. Keeping the five parameters but changing the
+sides to \(31,41\) gives the same change from width \(617\) to \(618\)
+at height \(134\). Here \(R=11\), so the old row price
+remains optimal beyond the transition.
+
+\begin{corollary}[An exponential error in width]\label{exp}
+The difference \(W_{\rm pack}-(W_0+E\delta)\) can grow
+exponentially in the total binary input length. This holds
+also for \(W_{\rm frac}\), with both tile sides and both
+normalized wall lengths growing exponentially.
+\end{corollary}
+\begin{proof}
+Let \(j\ge1\) and \(s\ge1,\ c\ge2\) be integers. Take
+\[
+ f=(c-1)(s+1)+1,\qquad u=(c(s+1)+1)j,\qquad
+ t=cu .
+\]
+Set \(q=f,\ p=q+1,\ a=qu+1,\ b=a+u\).
+The sides are coprime, \(\delta=1,\ i=q\), and
+\(R=u+1\). Since \(e=1\),
+\[
+            D=G=u,\qquad E=c(s+1)j=u-j .
+\]
+Thus the two errors equal \(j\), and all \(j\) intermediate
+integer widths have optimum \(N-1\). Take \(s=2j+3,\ c=j+1\)
+and \(j=2^h\). Every field, including either width and the
+count, is polynomial in \(j\), and each length is at least \(j\).
+The input length is \(\Theta(h)\).
+\end{proof}
+
+\begin{theorem}[The shorter packet is wider]\label{short}
+Keep \eqref{standing} and the definitions of \(H,N\), but put
+\[
+ \delta=qb-pa>0,\quad W_0=tpa,\quad
+ R=(a+i\delta)/q,\quad D_{\A}=\ce{ft/m},
+\]
+where \(1\le i<q\) and \(ip\equiv1\pmod q\).
+If \(D_{\A}\delta\le R\), all four numerical minima in
+Theorem~\ref{main}, the ordinary minimum and the fractional
+minimum equal \(W_0+D_{\A}\delta\).
+Two integral changes of size suffice for exclusion below
+that width. The same bit and access bounds apply.
+\end{theorem}
+
+The tie \(pa=qb\) is simpler. All packets have the same width.
+The \(t\) stacks fill the board exactly at \(tpa\), so area
+gives every minimum. Throughout, the formulas for a given
+\(N\) decide whether that many tiles fit whenever the lower
+and upper bounds agree. For a smaller requested count we can
+discard tiles from any successful construction.
+
+\section{Four tests for a split}\label{tests}
+
+The tests below concern a split \((k,l)\) of nonnegative
+integers with sum \(N\), except where real counts are
+explicitly allowed. If either orientation cannot fit, the
+single-orientation grid bound decides the instance directly.
+For the list and table arguments we assume both orientations
+fit. Their order of strength runs from the modular
+inequalities to degree profiles. The proof uses a small
+portion of each test. We include the implications needed here.
+
+\subsection{Changing size}
+For sides \(v_1,v_2\), a wall of length \(w\) and \(z\ge0\), write
+\[
+ F_w(z;v_1,v_2)=\max\{i+jz:i,j\in\N,\ iv_1+jv_2\le w\}.
+\]
+The maximum includes the empty sum. It is the least length preserving all fitting sums when the lengths \(v_1,v_2\) become \(1,z\) respectively.
+Apply this function to every starting coordinate and to the
+wall. A previous separation is preserved, since a fitting
+sum can be extended by the intervening tile. Apply the same
+operation independently on the other axis. Hence every ordinary
+packing survives. So does every fractional packing for positive
+new lengths. A family with a common point afterwards had
+pairwise intersection of its interiors before the change.
+On each axis the greatest lower endpoint is then strictly below
+the least upper endpoint. The family thus shared positive area,
+so its total weight is at most one. This argument also permits
+rounding all starts down for integer side lengths.
+
+The default order on both axes is \(a,b\). Set
+\[
+ X(z)=F_W(z;a,b),\qquad Y(w)=F_H(w;a,b).
+\]
+Each horizontal tile has new area \(z\), each vertical tile
+new area \(w\). We have
+\begin{equation}\label{area}
+             kz+lw\le X(z)Y(w).
+\end{equation}
+On either axis the new lengths and the new wall may also
+be multiplied by the same positive factor.
+
+\subsection{Modular inequalities}
+For real \(x,y\ge0\), set
+\[
+ B(x,y)=\fl{x}\fl{y}+\fl{x}\{y\}+\fl{y}\{x\}
+                 +(\{x\}+\{y\}-1)_+,
+\]
+where braces denote fractional parts and \(s_+=\max(s,0)\).
+This function is nondecreasing in each argument. It is at
+most \(xy\). Indeed the last term is at most \(\{x\}\{y\}\).
+At all \(z,w>0\) require
+\begin{equation}\label{mod}
+ \begin{aligned}
+   kz+lw &\le B(X(z),Y(w)),\\
+   k/w+l/z&\le B(X(z)/z,Y(w)/w).
+ \end{aligned}
+\end{equation}
+To see necessity, sample columns at \(\theta+\mathbb Z\)
+and rows at \(1-\theta+\mathbb Z\) with \(\theta\)
+uniform in \((0,1)\). The expected number of intersections
+on a board of size \(x,y\) is \(B(x,y)\). Both line counts
+round up precisely on an interval of length
+\((\{x\}+\{y\}-1)_+\), up to endpoints. Each horizontal
+tile meets exactly one sampled row, each vertical tile
+one sampled column. The expected contributions are their areas.
+Dividing the two axes further by \(z,w\) gives the second
+inequality. These bounds apply to real weights as well.
+For all tests the same split must work at all scales.
+
+\subsection{Integer intersection tables}
+For either order \((v_1,v_2)\) of \((a,b)\), set
+\[
+ P=\fl{W/v_1},\quad Q=\fl{H/v_1},\quad
+ X_1(z)=F_W(z;v_1,v_2),\quad Y_1(w)=F_H(w;v_1,v_2).
+\]
+Write \(K,J\) for the numbers of tiles of sizes
+\(v_2\times v_1,\ v_1\times v_2\). The table test of
+\cite{Sample} requires the single-orientation bounds
+\begin{equation}\label{caps}
+ k\le\fl{W/b}\fl{H/a},\qquad
+ l\le\fl{W/a}\fl{H/b},
+\end{equation}
+and nonnegative integer entries \(C_i,D_j\) for \(i\ge P,j\ge Q\)
+such that, with linear interpolation,
+\begin{align}
+ C_i+D_j&\le ij,\label{cross}\\
+ C(X_1(z))&\ge Kz,\qquad D(Y_1(w))\ge Jw
+                                      \quad(z,w\ge0).\label{dem}
+\end{align}
+Use a separate table in each order. Every integer size
+at least \(P\), respectively \(Q\), occurs since the wall
+functions are continuous and unbounded. To obtain a table from an
+ordinary packing, take as \(C_i\) the greatest number of
+incidences between \(i\) sampled columns and tiles of the
+first kind, over all offsets and transformed widths. Define
+\(D_j\) by rows and the second kind. The two choices can be
+combined independently. Each incidence uses a distinct
+crossing, and averaging gives \eqref{dem}. Zero ratios follow
+by continuity. The caps follow by partitioning the possible
+lower left corners of one orientation by the two integer
+quotients by its side lengths. Conversely averaging
+\eqref{cross} with the opposite offsets above yields
+\eqref{mod}, by \eqref{dem}.
+
+\subsection{Marked tiles}
+Here we give the two tests of \cite{Degrees} in terms of
+their defining lists. Fix a marking, first vertical, then
+horizontal. A marked tile has dimensions \(v_1\times v_2\).
+There are \(J\) marked and \(K\) unmarked tiles as before.
+Use the unit \(v_1\) horizontally and \(v_2\) vertically.
+Write
+\[
+ P=\fl{W/v_1},\quad Q'=\fl{H/v_2},\quad
+ X_1(z)=F_W(z;v_1,v_2),\quad Y_2(w)=F_H(w;v_2,v_1).
+\]
+Every marked tile is now a unit square. Each contains
+exactly one sampled crossing. At a column the number of
+marked tiles is its \emph{degree}. In the original height,
+a column of degree \(h\) can have at most
+\(\fl{(H-v_2 h)/v_1}\) unmarked tiles. Interchanging
+the axes gives the row capacity \(\fl{(W-v_1 h)/v_2}\).
+
+Take lists of column degrees of lengths \(P\) and \(P+1\),
+and lists of row degrees of lengths \(Q'\) and \(Q'+1\).
+The shorter list in each direction is called low. The entries
+are nonnegative integers of sum \(J\) in each list, bounded by
+\(Q'\) in the columns and \(P\) in the rows. Let \(C_0,C_1\)
+be the sums of the individual column capacities in the two
+lists. Define \(D_0,D_1\) by rows. The tests use
+\begin{equation}\label{first}
+\begin{aligned}
+ (1-x)C_0+xC_1&\ge Kz,\qquad x=X_1(z)-P\in[0,1],\\
+ (1-y)D_0+yD_1&\ge Kw,\qquad y=Y_2(w)-Q'\in[0,1].
+\end{aligned}
+\end{equation}
+Require each inequality throughout its indicated interval of
+nonnegative ratios. Call an entry at its degree bound saturated.
+
+The \emph{profile test} requires \eqref{caps} and lists
+satisfying \eqref{first} for both markings. Every pairing of
+a column list with a row list in its marking must occur as
+the column and row sums of a zero-one matrix. This last
+condition can be expressed by the Gale--Ryser inequalities
+\cite{Gale,Ryser}. The four matrices in one marking need only
+have the stated margins.
+
+The \emph{saturation test} starts with zero lower bounds on
+the low lists' entries, retaining \eqref{caps}. In one round
+use the least possible maximum number of saturated columns
+over the two column lists subject to the current bounds and the
+column inequality in \eqref{first}. Compute the corresponding
+number for rows independently. An impossible choice means
+rejection. Use the column result as the next lower bound on
+low row entries, and the row result on low column entries.
+These quantities are nondecreasing, so either a rejection or a
+stationary pair is reached. Use both markings.
+
+\begin{lemma}\label{imp}
+An ordinary packing passes the profile test. Passage of this
+test implies passage through every saturation round. Passage
+through one round implies the integer table test.
+\end{lemma}
+\begin{proof}
+Choose actual samples maximizing unmarked incidences for
+each size in \eqref{first}. Their marked degrees give the
+four lists. Combining any two perpendicular choices gives
+the required matrix, since the two coordinate maps are
+independent. Averaging proves \eqref{first}, as the capacity
+sums dominate those incidence counts.
+
+If the four matrices exist, every saturated column meets
+every row of the low list. Hence each such row has degree
+at least the larger of the two numbers of saturated columns.
+The same statement holds with the axes exchanged. These two
+maxima bound the iterates by induction.
+
+For clarity we prove the first-round implication. Use the
+notation of the table test and put
+\[
+ U_i=\fl{\min_{w\ge0}(iY_1(w)-Jw)},\qquad
+ V_j=\fl{\min_{z\ge0}(jX_1(z)-Kz)}.
+\]
+These are nonnegative by the caps. Each capacity sum of a
+column list of length \(i\) is at most \(U_i\). Indeed changing
+the heights \(v_1,v_2\) into \(1,w\) keeps each column's
+unmarked capacity plus \(w\) times its degree at most \(Y_1(w)\).
+Similarly, using the other marking, the row sums are at most
+\(V_j\). Thus the linear interpolations of \(U,V\) satisfy
+\eqref{dem} on their respective first intervals.
+
+Here is the extension argument of \cite[Section~4]{Sample}.
+Suppose both orientations fit. Let \(z_*,w_*\) first give
+\(X_1=P+1,\ Y_1=Q+1\), respectively. At those points choose
+maximizing profiles with largest slope,
+\[
+        i+jz_*=P+1,\qquad h+rw_*=Q+1 .
+\]
+If \(2jv_2\le W\), then
+\(W-2jv_2\ge2iv_1-W>(2i-P-1)v_1\).
+Using \(2j\) changed sides and as many unit sides as fit gives
+at least \(P+1\) with a larger slope, impossible. Therefore
+\(2iv_1<W\) and \(2i\le P\). Likewise \(2h\le Q\).
+
+The first intervals give
+\[
+ \ce{Kz_*}+\ce{Jw_*}\le(P+1)(Q+1)
+\]
+by using \(U_{P+1}\) and its definition at \(w_*\).
+If \(K>Qj,\ J>Pr\), the left side is at least
+\(Q(P+1-i)+P(Q+1-h)+2\), too large. Take \(K\le Qj\),
+exchanging axes if necessary. Put \(u_0=U_P,\ u_1=U_{P+1}\).
+Interpolate \(C\) from these two entries up to \(P+1\), then
+extend with slope \(Q\), and take
+\[
+                D(y)=\min(Py-u_0,(P+1)y-u_1).
+\]
+Since \(0\le U_i\le iQ\) and \(u_1-u_0\ge Q\), the bend is
+integral, the entries are nonnegative, and \eqref{cross}
+holds. Both lines of \(D\) meet the demand by definition
+of \(U_i\). Beyond \(z_*\) the slope \(j\) gives
+\(C(X_1(z))\ge u_1+Qj(z-z_*)\), as required. Apply this
+argument separately for each choice of unit.
+\end{proof}
+
+We use this lemma only to compare the tests. The lower bound
+against fractional packings will follow from slice constraints,
+without any integrality assumption on sampled degrees.
+\FloatBarrier
+
+\section{When a row cannot gain another unit of price}\label{price}
+
+We continue with \(pa>qb\). At the original height, since
+\((f-1)u<a\) and \(su<a\), one has
+\[
+                 (m-1)b<H<(m+1)a .
+\]
+Every list of at most \(m-1\) sides fits in a column. A list
+of \(m\) fits exactly when at most \(s\) are long. Only
+\(f\) short and \(s\) long sides can fill the height exactly.
+In particular
+\begin{equation}\label{support}
+ Y(w)=\max\{m,\ f+sw,\ (m-1)w\}.
+\end{equation}
+The middle line is active throughout \(1\le w\le f/(f-1)\).
+
+\begin{lemma}[The next row]\label{next}
+Give a vertical tile price \(q\) and a horizontal tile price
+\(p\) in a row. Suppose \(\delta\le R\). The least width
+permitting a row of price greater than \(pqt\) is \(W_0+R\).
+Rows of price exactly \(pqt\) have vertical and horizontal
+counts
+\[
+           (ph,q(t-h)),\qquad 0\le h\le t ,
+\]
+with width \(W_0+h\delta\).
+\end{lemma}
+\begin{proof}
+For \(x\) vertical and \(y\) horizontal tiles with
+\(qx+py=pqt+j\), we have
+\[
+ p(ax+by-W_0)=bj+\delta x,\qquad x\equiv ij\pmod p.
+\]
+If \(j\ge1\) then \(ij<jp\) gives \(x\ge ij-(j-1)p\).
+Thus the excess width is at least
+\(jR-(j-1)\delta\ge R\). At \(j=1\) take
+\(x=i,\ y=qt-(qi-1)/p>0\). At \(j=0\) use coprimality.
+\end{proof}
+
+Consequently at \(\zeta=p/q\),
+\[
+             X(\zeta)\le pt\quad\text{if }W<W_0+R,
+\]
+strictly if \(W<W_0\). Since \(1<\zeta<f/(f-1)\),
+\eqref{area} applied at \(z=w=\zeta\) bounds the total by
+\(N\), as \(pt(f+s\zeta)=\zeta N\).
+At total \(N\) there must be equality. Varying \(w\) in
+\eqref{area} with \(z=\zeta\) gives two affine functions
+ordered on an interval with equality at an interior point.
+Their slopes agree. Hence \(l=spt\) and \(k=fqt\).
+This is valid even for real splits. The strict inequality
+\(W<W_0+R\) is essential for this deduction.
+
+\begin{proposition}\label{exclude}
+If \(E\delta\le R\), no split at \(N\) passes \eqref{mod}
+below \(W_0+E\delta\).
+\end{proposition}
+\begin{proof}
+It is enough to check \(W=W_0+E\delta-1\), since \(X\)
+and the modular bound are nondecreasing in the width.
+Use the forced split. Take
+\[
+    z=\zeta-\eta,\qquad
+    \eta=\frac{1}{2q(qt+1)(f-1)},\qquad w=\frac f{f-1}.
+\]
+At \(\zeta\), each row with price below \(pqt\) loses
+at least \(1/q\) in changed width. Of the maximizing rows
+the one with \(h=E-1\) has the fewest horizontal tiles.
+Its new loss \(\lambda=q(t-E+1)\eta\) is smaller than
+\(1/q\). Accordingly
+\[
+ X(z)=pt-\lambda,\qquad
+ Y(w)=m+\gamma,\qquad \gamma=\frac{s}{f-1}.
+\]
+Here \(0<\lambda<\gamma\le1\), so the first right hand side
+of \eqref{mod} falls from \(pt(m+\gamma)\) by precisely
+\((m+1)\lambda\). Indeed the column count rounds down with
+probability \(\lambda\) and then the row count is always
+\(m+1\). The left hand side, previously equal to
+\(pt(m+\gamma)\), falls by just \(fqt\eta\). This is
+insufficient because \((m+1)(t-E+1)>ft\).
+\end{proof}
+
+\section{All the lists at the smaller width}\label{pass}
+
+Put \(T_E=W_0+E\delta\). If \(E=1\), then
+\(t\le c\), since \(m+1=cS+e\) and \(e<S\).
+The ordinary construction in Lemma~\ref{simple} below
+provides the split at \(T_E\). We first verify the more
+interesting case \(E\ge2\) without using a packing.
+
+\begin{lemma}\label{floors}
+Suppose \(E\ge2\) and \(E\delta\le R\). Then
+\[
+ \fl{T_E/a}=pt-1,\qquad \fl{T_E/b}=qt,\qquad
+ \fl{H/a}=m,\qquad\fl{H/b}=m-1 .
+\]
+\end{lemma}
+\begin{proof}
+Set \(z_0=p-q\). Then \(q>(f-1)z_0\),
+\[
+ a=(qu+\delta)/z_0,\qquad b=(pu+\delta)/z_0,\qquad
+ R=\frac{u+\nu\delta}{z_0},\qquad
+ \nu=\frac{1+iz_0}{p}\in\{1,\ldots,z_0\}.
+\]
+In particular
+\begin{equation}\label{slack}
+               (E-1)\delta\le R-\delta\le u/z_0 .
+\end{equation}
+Thus \(E\delta\le2u/z_0<a\), since \(q\ge f\ge2\).
+Also \(E\le\ce{t/2}<t\), and
+\[
+ (t-E)\delta\le fE\delta/S\le fu/z_0<a.
+\]
+Use \(T_E=pta-(t-E)\delta=qtb+E\delta\) for the first two
+claims. The other two follow from the height inequalities.
+\end{proof}
+
+\begin{proposition}\label{passes}
+Under the hypotheses of Lemma~\ref{floors}, the split
+\eqref{split} passes the full profile test at \(T_E\).
+\end{proposition}
+\begin{proof}
+The two caps \eqref{caps} follow from the floors, using
+\(f\le m\) and \((f-1)pt\ge m-1\). The lists are in
+Table~\ref{table}. A balanced division always means
+nonnegative integers differing by at most one. Sorting
+the lists has no effect.
+
+\begin{table}[ht]
+\centering
+\caption{Degrees and total capacities for unmarked tiles.
+A superscript in square brackets is a repetition count.
+On each row line \(n\) denotes its sample size.}
+\label{table}
+\small
+\begin{tabular}{lllr}
+\toprule
+Mark & Sample & Degrees & Capacity\\
+\midrule
+Vertical & \(pt-1\) columns & \(s^{[pt-2]},\,2s\) & \(fpt-(m+1)\)\\
+ & \(pt\) columns & \(s^{[pt]}\) & \(fpt\)\\
+ & \(n=m-1,m\) rows & \(p j_i,\ \sum j_i=st\) & \((n-s)qt\)\\[2pt]
+\midrule
+Horizontal & \(qt\) columns & \(f^{[qt]}\) & \(sqt\)\\
+ & \(qt+1\) columns & \(f^{[qt]},\,0\) & \(sqt+m-1\)\\
+ & \(n=m,m+1\) rows & \(q(t-j_i)\) & \((n-f)pt\)\\
+ & & \(\sum j_i=(n-f)t\) & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For every row list, balance its indicated sum over \(n\)
+values \(j_i\). Each \(j_i\le E\), since
+\[
+      \frac{s}{m-1}\le\frac{s+1}{m+1},\qquad
+      \frac{n-f}{n}\le\frac{s+1}{m+1}\quad(n\le m+1).
+\]
+Such a row admits \(p j_i\) vertical and \(q(t-j_i)\)
+horizontal tiles together. They leave width \((E-j_i)\delta<a\),
+so the unmarked capacities are exact in either marking.
+They sum as shown. A column occupied by \(2s\) vertical tiles
+has capacity \(f-s-1\) since \(0<su<a\).
+An empty column admits \(m-1\) vertical tiles. These facts
+give the column capacities. The sums of marked degrees
+are \(spt\) and \(fqt\), respectively.
+
+\emph{Vertical marking.}
+Use \(z,w\) for the unmarked width and height relative to
+the corresponding marked lengths. Here
+\[
+ X_1(z)\ge\max(qtz,\ pE+q(t-E)z).
+\]
+On \(pt-1\le X_1(z)\le pt\) we have \(z\le p/q\), and
+\[
+ fpt+(m+1)(X_1(z)-pt)\ \ge\ fqtz
+\]
+by \((m+1)(t-E)\le ft\). The row interpolation equals
+\(qt(Y_2(w)-s)\ge fqt w\), since \(Y_2(w)\ge s+fw\).
+
+\emph{Horizontal marking.}
+Now \(X_1(z)\ge qt+E(pz-q)_+\), so that
+\[
+       sqt+(m-1)(X_1(z)-qt)\ \ge\ sptz
+\]
+by \((m-1)E\ge st\). The row interpolation is
+\(pt(Y_2(w)-f)\ge spt w\), since \(Y_2(w)\ge f+sw\).
+This proves \eqref{first} throughout both intervals.
+
+\emph{The eight matrices.}
+When the positive column degrees are equal, fill each row by
+successive columns in cyclic order, starting just after the
+previous row finished. The total sum gives the right number of
+complete turns. Each row uses distinct columns since its
+degree is at most the number of positive columns.
+
+For the exceptional list in the first line of the table,
+at least \(\min(st,m-1)\ge2s\) rows have positive degree in
+either row choice. Give one entry of each of \(2s\) such
+rows to the exceptional column. The remaining degrees are at
+most \(pE\le p(t-1)\le pt-2\) and sum to \(s(pt-2)\).
+Use the same cyclic rule on the \(pt-2\) ordinary columns.
+\end{proof}
+
+\begin{example}
+At width \(137\) in Figure~\ref{fig:first}, the low vertical
+marking has eighteen columns of degree one and a single
+column of degree two. Balance \(5\) over three rows and
+multiply by four. This gives degrees \(8,8,4\). Put the
+exceptional column in the first two rows. The remaining
+eighteen columns can be split into sets of \(7,7,4\).
+This certifies one pairing directly. The other pairings
+can use different positions for the entries.
+\end{example}
+
+\section{The times of the long packets}\label{timing}
+
+We now pass from sampled degrees to complete words. This
+step inverts a counting argument only at equality in the row
+bound. A family of words with weights gives a \emph{schedule}.
+Its \emph{peak} is the largest sum of weights of letters \(\B\)
+active at any height. A letter is active from the sum of the
+preceding heights up to, but excluding, its upper endpoint.
+
+\begin{lemma}[From placements to words]\label{words}
+If a fractional packing reaches \(N\) at
+\(W<W_0+R\), under \(\delta\le R\), then \(W\ge W_0\)
+and there exists a schedule of total weight \(t\) and peak at
+most \(d=\fl{(W-W_0)/\delta}\).
+\end{lemma}
+\begin{proof}
+We specialize the forward direction of
+\cite[Section~9]{Lanes}. On a horizontal slice each
+placement meeting it gives an interval with a weight.
+Color these intervals with subsets of \([0,1)\) of measure
+equal to the weight, using disjoint colors on intersecting
+intervals. Process left endpoints in order. All earlier
+intervals still present meet at the current endpoint. There
+is enough color left by the load constraint, and the colors
+can be finite unions of half-open intervals. Each color
+therefore selects a disjoint row.
+
+The row price is at most \(pqt\) for each color. But by
+\eqref{split} the integral of the weighted row price is
+\[
+               pa k+qb l=pqtH .
+\]
+Thus almost every color attains the price bound on every
+fixed slice. Indeed the weighted value is constant between
+endpoints and right continuous. By Lemma~\ref{next} each
+such row has counts \(ph,q(t-h)\) with \(h\le d\).
+
+Keep the height intervals only, dividing the weights of
+horizontal tiles by \(q\) and those of vertical tiles by
+\(p\). Averaging over colors, the new active weight is \(t\)
+at every height and the vertical part is at most \(d\).
+At each internal endpoint the weight ending equals the
+weight beginning. Hence the intervals decompose into
+weighted paths from \(0\) to \(H\). Follow any path of
+positive weight, subtract the smallest weight on it, and
+repeat. Each subtraction exhausts at least one interval
+and preserves balance. The height profile forces every
+path to have exactly \(f\) short and \(s\) long intervals.
+These paths give the schedule.
+\end{proof}
+
+\begin{proposition}\label{chain}
+In any schedule of total weight \(t\) and peak at most \(d\),
+\[
+                        st\le d(cs+r).
+\]
+\end{proposition}
+\begin{proof}
+A long letter preceded by \(h\) letters, of which \(j\)
+are long, starts at
+\[
+        ha+ju,\qquad 0\le h<m,\qquad 0\le j<s.
+\]
+Call \(h\) the round. Consider a disjoint sequence of long
+intervals. At most one starts in a given round since \(su<a\).
+In consecutive occupied rounds the index \(j\) must increase
+strictly, since each interval has length \(a+u\).
+Hence every \(S=s+1\) successive rounds have at most \(s\)
+starts. If \(e=0\), the \(m=cS-1\) rounds consist of
+\(c-1\) such blocks and \(s\) remaining rounds. If \(e\ge1\),
+there are \(c\) blocks and \(e-1\) remaining rounds. The
+bound in either case is \(cs+r\).
+
+Color the long letters with subsets of \([0,d)\) as in
+Lemma~\ref{words}. For each color we have just bounded the
+number of intervals. Integrating counts all \(st\) units of
+long letters.
+\end{proof}
+
+The peak used in Lemma~\ref{words} has an integer bound.
+Thus \(d\ge D\), even when the schedule itself is fractional.
+This proves the first inequality in Theorem~\ref{main}(2).
+It also explains the two marks in Figure~\ref{fig:two}.
+Degree lists cannot enforce the strict order of the indices
+within consecutive occupied rounds.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plot,x=.75cm,y=.56cm]
+\foreach \h in {0,...,12}{
+ \node[font=\scriptsize] at (\h,-.8) {\(\h\)};
+ \draw[tileink!25] (\h,-.36)--(\h,3.4);
+}
+\foreach \j in {0,1,2,3}{
+ \node[anchor=east,font=\scriptsize] at (-.55,\j) {\(\j\)};
+ \foreach \h in {0,...,12}{
+  \ifnum\h<\j\else
+   \ifnum\h<\numexpr10+\j\relax
+    \fill[tileink!40] (\h,\j) circle[radius=1.2pt];
+   \fi
+  \fi
+ }
+}
+\foreach \h/\j in {0/0,1/1,2/2,3/3,5/0,6/1,7/2,8/3,10/1,11/2,12/3}{
+ \filldraw[fill=tilev,draw=tileink] (\h,\j) circle[radius=3.1pt];
+}
+\foreach \k in {0,5,10}{
+ \draw[tealline,thick] (\k-.33,-1.35)--++(0,-.25)
+    --++({min(4,12-\k)+.66},0)--++(0,.25);
+}
+\draw[tealline,thick] (0,0)--(3,3) (5,0)--(8,3) (10,1)--(12,3);
+\node[anchor=east,font=\scriptsize] at (-.55,4) {\(j\)};
+\node at (6,-2.25) {\begfig Round \(h\)};
+\end{tikzpicture}
+\caption{With \(f=9\) and \(s=4\), a string of consecutive
+starts must climb. The highlighted disjoint intervals use
+four, four and three starts in the indicated blocks. This is
+a sequence for one color. A joint schedule can face further
+restrictions.}
+\label{fig:rounds}
+\end{figure}
+
+\section{From intervals to stacks}\label{fold}
+
+For a geometric construction we must keep every tile at the
+same horizontal position throughout its height. A bound on
+the number of active packets alone does not specify their
+positions. We use intervals on a line of length \(dH\), then
+identify the \(d\) copies of the pallet height.
+
+\begin{lemma}[Folding]\label{wrap}
+Let the two packet widths be \(U,U+\delta\).
+In each of \(t\) words suppose the wider packets form one
+consecutive run when the top and bottom are identified.
+Let \(v\) be the common duration of that run. Suppose we can
+place disjoint intervals
+\[
+        [Z_i,Z_i+v)\subseteq[0,dH),\qquad 0\le i<t ,
+\]
+in increasing order, so that reducing the \(i\)th interval
+modulo \(H\) gives exactly the heights of the wide run of
+the \(i\)th word. For \(v=H\) require period-aligned starts.
+Then the words have a packing of width \(tU+d\delta\).
+\end{lemma}
+\begin{proof}
+At \(0\le y<H\), the strip occupied by the \(i\)th word
+extends from
+\[
+ iU+\delta\ce{\frac{Z_i-y}{H}}
+ \quad\text{to}\quad
+ (i+1)U+\delta\ce{\frac{Z_i+v-y}{H}} .
+\]
+The difference of the ceilings is the number of translates
+\(y+jH\) in the interval, hence is one precisely on the wide
+run. Each edge changes only at a packet boundary.
+The ceilings lie between zero and \(d\), and
+\(Z_i+v\le Z_{i+1}\) gives separation of consecutive strips.
+Fill each packet by its specified tiles.
+\end{proof}
+
+\begin{lemma}[One period]\label{simple}
+For \(t\le c\), the width \(tU+\delta\) suffices in
+\eqref{param}.
+\end{lemma}
+\begin{proof}
+Use \(\A^{iS}\B^s\A^{f-iS}\) for \(i=0,\ldots,t-1\).
+The intervals start at \(iSa\). They are disjoint since
+\(Sa>sb\), and \((t-1)S\le f\). Apply Lemma~\ref{wrap}
+with \(d=1\).
+\end{proof}
+
+This finishes the case \(E=1\) in Section~\ref{pass}.
+Lemma~\ref{imp} and Propositions~\ref{exclude} and
+\ref{passes} prove Theorem~\ref{main}(1).
+
+\section{How many rotations fit?}\label{rotation}
+
+A rotation here means a cyclic shift of the letters in
+\(\A^f\B^s\). No packet is divided. To include a shorter
+residual stack later, use \(F=(C-1)S+e\) in place of \(f\),
+for an integer \(C\ge1\), and put \(J=Fa+sb\). The parameters
+\(r,L,M,\alpha\) are unchanged. In this section it suffices
+to assume \(su<a\) and \(pa>qb\). Define
+\[
+            A_C(d)=Cd+\fl{d\alpha}.
+\]
+
+\begin{theorem}[Rotations]\label{rot}
+For any integer \(d\ge0\) one can place \(A_C(d)\) stacks
+of rotations in width \(A_C(d)U+d\delta\) and height \(J\).
+Any initial segment of \(t\) of them fits in width
+\(tU+d\delta\). A stack of given index is obtained by a
+bounded number of integer operations after computing
+\(L,M\).
+
+Any weighted schedule of such rotations
+of total weight \(t\) has peak at least \(t/(C+\alpha)\).
+This value is attained. Thus \(A_C(d)\) is also the largest
+number of unit-weight rotations of peak at most \(d\).
+\end{theorem}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plot,x=.036cm,y=.83cm]
+\foreach \j in {0,1,2}{
+ \node[anchor=east] at (-7,-\j) {\(\j\)};
+ \draw[fill=tileink!5,draw=tileink!30] (0,-\j-.34) rectangle (281,-\j+.34);
+}
+\foreach \j/\first/\last/\name/\shade in
+ {0/0/92/1/tilev,0/105/197/2/tilev,0/212/281/3/tileh,
+  1/0/23/3/tileh,1/42/134/4/tilev,1/147/239/5/tilev,1/258/281/6/tileh,
+  2/0/69/6/tileh,2/84/176/7/tilev,2/189/281/8/tilev}{
+ \filldraw[fill=\shade,draw=tileink] (\first,-\j-.34) rectangle (\last,-\j+.34);
+ \node at ({(\first+\last)/2},-\j) {\(\name\)};
+}
+\node[anchor=west,font=\footnotesize\sffamily] at (0,.77) {Height within a period};
+\node[anchor=east,font=\footnotesize\sffamily] at (281,.77) {281};
+\draw[ochreline,very thick] (281,.29)--(281,-.29) (0,-.71)--(0,-1.29)
+ (281,-.71)--(281,-1.29) (0,-1.71)--(0,-2.29);
+\end{tikzpicture}
+\caption{Eight rotations in three periods. For \(a=21,b=23\),
+\(f=9,s=4\), each wide run has length \(92\). Read each line
+from left to right, then continue on the next. Runs 3 and 6
+cross a period boundary. The numbers of runs \emph{ending}
+in successive periods are \(2,3,3\).}
+\label{fig:rotate}
+\end{figure}
+
+\begin{proof}
+We place the long runs on the line and apply
+Lemma~\ref{wrap}. In period \(j\ge0\) put
+\[
+ k_j=((j\bmod L)r)\bmod S,\qquad
+ w_j=\fl{(j+1)\alpha}-\fl{j\alpha}.
+\]
+There will be \(C+w_j\) runs \emph{ending} in period \(j\),
+counting a run ending exactly at the right boundary.
+Their lengths are \(sb\), and the start at rank
+\(0\le z<C+w_j\) is
+\begin{equation}\label{start}
+ Z_{j,z}=
+ \begin{cases}
+       jJ-k_j b,&z=0,\ k_j>0,\\
+       jJ+(Sz-k_j)a,&\text{otherwise}.
+ \end{cases}
+\end{equation}
+The first case is a run entering from the preceding period.
+After folding it gives \(\B^{s-k_j}\A^F\B^{k_j}\).
+The second case gives \(\A^h\B^s\A^{F-h}\)
+with \(h=Sz-k_j\).
+
+\emph{Checking the remainders.}
+If \(r=0\), all \(k_j,w_j\) vanish. Otherwise \(0\le k_j<s\).
+Indeed for \(\gcd(r,S)>1\) no multiple of \(r\) is
+\(-1\) modulo \(S\), while for coprime \(r,S\) the first
+such multiple has index \(L\). Since \(MS-Lr\) is zero
+or one, for \(0\le j<L\) we have
+\(\fl{j\alpha}=\fl{jr/S}\).
+The difference before rounding is less than \(1/S\).
+
+Within each cycle of \(L\) periods, \(w_j=1\) at an ordinary
+carry \(k_j+r\ge S\), and also at the exceptional return
+\(k_j+r=s\) when \(MS-Lr=1\). The new remainder is zero
+at this exceptional return. Otherwise the new remainder
+is \(k_j+r-Sw_j\). In particular
+\begin{equation}\label{switch}
+ e+k_j-Sw_j=
+ \begin{cases}
+  k_{j+1}+1,&k_{j+1}>0,\\
+  0\ \text{or}\ 1,&k_{j+1}=0 .
+ \end{cases}
+\end{equation}
+The case \(r=0\) also satisfies this formula.
+
+\emph{Checking the intervals.}
+The first run starts at zero. Ordinary starts within a
+period are \(Sa>sb\) apart. An entering run ends at
+\((s-k_j)b\) past the period boundary, strictly before
+\((S-k_j)a\), the first possible ordinary start there.
+If an ordinary run occurs, its last start index is
+\(h=(C-1+w_j)S-k_j\). The unused time after that run
+in the period is
+\[
+           (F-h)a=(e+k_j-Sw_j)a\ge0 .
+\]
+Thus every ordinary index is admissible. If the next
+period has an entering run, the unused time is
+\((k_{j+1}+1)a>k_{j+1}b\), as needed.
+
+A period with no ordinary run has \(C=1,\ w_j=0,\ k_j>0\).
+Then \(F=e,\ k_{j+1}=k_j+r\) and \(e=r+1\).
+The two portions of entering and departing runs use
+\((s+r)b\le sb+ea=J\), so these too are disjoint.
+If \(F=0\), the formula simply places one full run per period.
+This proves the construction, including the shorter residual
+stacks. The number of runs ending by \(dJ\) is \(A_C(d)\).
+For a given zero-based stack index \(i\), take
+\[
+      j=\fl{\frac{(i+1)L-1}{CL+M}},\qquad
+      z=i-Cj-\fl{j\alpha}.
+\]
+These are exactly the period and rank, since
+\(A_C(j)\le i<A_C(j+1)\).
+
+\emph{Optimality for rotations.}
+If \(F=0\), every stack is wide everywhere and the peak
+is \(t\), as asserted. For \(F>0\) the admissible circular
+starts in one period are exactly
+\[
+           ha\ (0\le h\le F),\qquad J-kb\ (1\le k<s).
+\]
+Repeat these choices along the line. Formula~\eqref{start}
+selects the earliest possible start after each finish.
+In fact the first ordinary start after an entering run
+has index
+\(\ce{(s-k_j)b/a}=S-k_j\).
+The subsequent ones advance by \(\ce{sb/a}=S\).
+Every start of the other type lies after \(Fa\).
+When there is an ordinary run, by \eqref{switch} the time
+remaining after the last such run is at most \(a\) if
+\(k_{j+1}=0\).
+Otherwise it equals \((k_{j+1}+1)a\), strictly between
+\(k_{j+1}b\) and \((k_{j+1}+1)b\).
+Thus the first available start of the other type is exactly
+the entering run for the next period when this run exists.
+
+If a period has only an entering run, then \(C=1,\ w_j=0\),
+\(F=e\) and \(k_j>0\). We have \(k_{j+1}=k_j+F-1<s\).
+The first possible ordinary index \(S-k_j\) exceeds \(F\).
+After the entering run the remaining time is \(Fa+k_j b\).
+Its quotient by \(b\), rounded down, is \(F-1+k_j\), since
+\(0<Fu<b\). This too gives exactly the earliest allowed
+start, at \(J-k_{j+1}b\) within the period.
+
+Repeat a full cycle in both directions. Mark the last unit
+of every selected interval, using its left endpoint.
+Every admissible interval contains a mark. Indeed consider the
+first selected interval ending strictly after its start.
+The preceding finish is no later than that start. By the
+earliest-start rule the selected interval begins no later
+than the proposed one. Both durations are \(sb\) and
+all endpoints are integers, which proves the assertion.
+
+There are \(CL+M\) marks modulo \(LJ\). Project them
+modulo \(J\), keeping multiplicities. Every circular wide
+run contains at least \(L\) projected marks, since its
+\(L\) translates modulo \(LJ\) are disjoint and each contains
+one. A schedule of peak \(d\) therefore satisfies
+\[
+                        Lt\le (CL+M)d.
+\]
+Conversely, the full cycle has peak at most \(L\) after
+folding. Give each of its \(CL+M\) words weight \(t/(CL+M)\).
+This attains the lower bound.
+\end{proof}
+
+Taking \(C=c\) gives the upper bound in
+Theorem~\ref{main}(2). The optimum for rotations can
+differ from the optimum for all words. At \(f=9,s=4\)
+the rate above is \(8/3\). For thirty words one needs
+twelve extra units by rotations. Eleven suffice when
+the positions of the long letters are unrestricted
+\cite[Section~10]{Lanes}.
+
+\section{How many tiles are lost?}\label{loss}
+
+The previous construction has an extra use. One column of
+tiles near a boundary can be turned to create a narrow strip
+of additional room. Several new stacks can share that strip.
+
+\begin{proposition}[A column exchange]\label{exchange}
+Keep \eqref{standing} and \(pa>qb\).
+Write \(W=W_0+d\delta+x\), with \(d\ge1,\ 0\le x<\delta\)
+integers. For an integer \(0\le k_0\le q\) put
+\(z=\fl{(k_0u+x)/\delta}\). If
+\begin{equation}\label{donor}
+              t\le A_c(d)+A_{c-1}(z),
+\end{equation}
+then at least \(N-k_0\) tiles fit. This construction needs
+no bound on \(R\).
+\end{proposition}
+\begin{proof}
+If \(t\le A_c(d)\) use Theorem~\ref{rot}. Otherwise let
+\(h=A_c(d),\ v=t-h>0\), and lay out \(h\) stacks in width
+\(J=hU+d\delta\). Stack zero has word \(\B^s\A^f\) and is
+flush left. Reflect the packing horizontally so this stack
+is flush right. In its upper part, starting at height \(sb\),
+remove the rightmost \(k_0\) columns of \(f\) horizontal
+tiles. The region has width \(k_0b\). From its left edge
+at \(J-k_0b\) place \(k_0\) columns of \(f-1\) vertical
+tiles. They fit since \((f-1)b<fa\). We have lost \(k_0\)
+tiles and freed \([J-k_0u,J)\) above height \(sb\).
+
+To the right of \(J\) place \(S\) horizontal rows, each
+of \(vq\) tiles. Their total height \(Sa\) exceeds \(sb\).
+Above them use the interval
+\[
+                   [J+x-z\delta,W).
+\]
+Its left endpoint is at least \(J-k_0u\). The available
+width is \(vU+z\delta\) and the remaining height is
+\((f-S)a+sb\). Theorem~\ref{rot} with \(C=c-1\)
+places \(v\le A_{c-1}(z)\) stacks there. Together the
+two parts on the right add all \(v(fq+sp)\) tiles. Figure~\ref{fig:loan} illustrates
+the exchange.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}(3)]
+There is nothing to prove if the interval is empty.
+Use \(d=E,\ x=0\) and \(k_0=1\) at its left endpoint.
+The excess number of stacks satisfies
+\[
+ t-A_c(E)\le t-cE\le eE/S<E.
+\]
+Since \((E-1)\delta\le u\) by \eqref{slack},
+\(A_{c-1}(\fl{u/\delta})\ge E-1\).
+Proposition~\ref{exchange} gives \(N-1\) tiles and the
+lower bound on width excludes \(N\) throughout the interval.
+\end{proof}
+
+\begin{corollary}\label{two}
+If \(D\delta\le R\), then throughout
+\(W_0+\delta\le W<W_0+D\delta\) the ordinary optimum is
+\(N-1\) or \(N-2\). It equals \(N-1\) there if \(p-q\ge2\).
+\end{corollary}
+\begin{proof}
+Take \(D\ge2\), since otherwise the interval is empty.
+Set \(\beta=r/s\). We claim
+\[
+      t\le cD+\fl{\beta D}\le c+A_{c-1}(2(D-1)).
+\]
+The first inequality defines \(D\). For the second,
+\(2(c-1)\ge c\). If \(r=0\) this suffices. Otherwise
+let \(\ell=\ce{s/r}\ge2\). Then \(\alpha\ge1/\ell\).
+Indeed if \(\ell r=s\) we have equality, and otherwise
+\(\ell r\ge S\) and \(\alpha\ge r/S\).
+Since \(\beta<1/(\ell-1)\),
+\[
+ \fl{\beta D}\le\fl{\frac{D-1}{\ell-1}}
+            \le\fl{\frac{2(D-1)}{\ell}}
+            \le\fl{2(D-1)\alpha}.
+\]
+This proves the claim. From \(D\delta\le R\) and the
+calculation in \eqref{slack}, \(u\ge(p-q)(D-1)\delta\).
+Apply Proposition~\ref{exchange} at \(d=1,\ x=0\) with
+\(k_0=2\le q\), or \(k_0=1\) if \(p-q\ge2\).
+Theorem~\ref{main}(2) handles the upper bound.
+\end{proof}
+
+\begin{proposition}\label{sharp}
+There are arbitrarily large instances where one unit below
+the exact threshold the optimum is \(N-2\), even when area
+would permit \(N-1\).
+\end{proposition}
+\begin{proof}
+Take \(c\ge2,\ s\ge c+2\), and put
+\[
+ f=q=(c-1)s+c,\quad p=q+1,\quad a=q+1,\quad b=q+2,\quad t=2c .
+\]
+Then \(e=1,\ u=\delta=1,\ R=D=G=2\) and
+\eqref{standing} holds. At \(W=W_0+1\), Corollary~\ref{two}
+guarantees \(N-2\) tiles. To exclude \(N-1\), let
+\[
+ V=WH-(N-1)ab=b(a-c(s-1))-f,\quad
+ x=W\bmod a=a-2c+1,\quad y=H\bmod a=s.
+\]
+The bar bound \cite{Barnes} requires
+\begin{equation}\label{bar}
+                 V\ge\min(xy,(a-x)(a-y)).
+\end{equation}
+For completeness, after flooring the positions record the
+number of uncovered cells for each pair of residues modulo
+\(a\). Divide each axis into low and high classes at its
+remainder. The sum of the two diagonal block averages
+minus the two off-diagonal averages is one on the empty
+board. Each tile changes this table by row or column
+addends only, so the difference remains one.
+Nonnegative entries imply \eqref{bar}.
+
+Here all four blocks are nonempty. Subtracting the
+right hand side of \eqref{bar} from \(V\) gives
+\[
+ a\bigl(q-c(s-1)-\min(s,2c-1)+2\bigr)
+ =
+ \begin{cases}
+    2a(c+1-s),&s\le 2c-1,\\
+    a(3-s),&s\ge 2c-1.
+ \end{cases}
+\]
+Both expressions in their ranges are negative. In particular
+for \(s=2c\), the raw spare area \(V\) equals two.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plot,x=.052cm,y=.071cm]
+ \fill[tileink!7] (0,0) rectangle (216,60);
+ \filldraw[draw=tileink,fill=tilev] (0,0) rectangle (110,21);
+ \filldraw[draw=tileink,fill=tileh] (0,21) rectangle (90,60);
+ \foreach \i in {0,1}{
+   \filldraw[draw=tileink,fill=tilev] (90+7*\i,21) rectangle ++(7,32);
+ }
+ \draw[dashed,tileink] (110,0)--(110,60);
+ \filldraw[draw=tileink,fill=tileh] (110,0) rectangle (216,26);
+ \filldraw[draw=tileink,fill=tilev!52] (105,26) rectangle (216,60);
+ \fill[pattern=north east lines,pattern color=tileink] (105,26) rectangle (110,60);
+ \node at (45,41) {Retained rows};
+ \node at (55,10.5) {\(\B^s\)};
+ \node at (163,13) {\(S\) rows};
+ \node at (163,43) {Shorter stacks};
+ \draw[<->] (90,64)--(110,64) node[midway,above] {\(k_0b\)};
+ \draw[<-] (107.5,53)--(126,70) node[right] {\begfig Borrowed width};
+ \draw[<-] (96.5,32)--(78,23)--(70,23) node[left,fill=tileh,inner sep=1pt] {\scriptsize turned};
+ \node[left] at (0,21) {\(sb\)};
+ \node[right] at (216,26) {\(Sa\)};
+ \node[below] at (110,0) {\(J\)};
+\end{tikzpicture}
+\caption{The column exchange, schematically, with \(k_0=2\).
+Only the last stack on the left is shown. Its turned columns
+free width \(k_0u\). The hatching shows the part used on
+the right. Since \(Sa>sb\), the two changes are compatible.}
+\label{fig:loan}
+\end{figure}
+
+\FloatBarrier
+\section{When the shorter packet needs more width}\label{other}
+
+We prove Theorem~\ref{short}. In this section
+\(\delta=qb-pa>0,\ W_0=tpa\). The first price increase
+now costs \(R=(a+i\delta)/q\), with \(ip\equiv1\pmod q\).
+Here are two explicit area inequalities for every width
+below \(T=W_0+D_{\A}\delta\), without assuming an
+orientation split.
+
+\begin{proof}[Lower bound for Theorem~\ref{short}]
+Let \(M_0=qt,\ d=D_{\A}-1\).
+A row with \(x\) horizontal and \(y\) vertical tiles and
+\(px+qy=pM_0+j\) satisfies
+\[
+ q(bx+ay-W_0)=aj+\delta x,\qquad x\equiv ij\pmod q.
+\]
+As in Lemma~\ref{next}, if \(j\ge1\) the excess width is
+at least \(jR-(j-1)\delta\ge R\), impossible for \(W<T\).
+At \(j=0\) we have \(x=qh,\ y=p(t-h)\) and \(h\le d\).
+Also \(x<M_0\) for every row since \(T\le tqb\).
+
+The two simultaneous changes in the table give upper bounds
+for each new wall. Entries within a pair are in the order
+\(a,b\).
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+& Widths & Heights & New width at most & New height at most\\
+\midrule
+1 & \((q,p)\)& \((f-1,f)\) & \(pM_0\) & \(f(m-1)\)\\
+2 & \((qM_0,pM_0+1)\)& \((1,1)\) & \(pM_0^2+qd\) & \(m\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first height bound holds since
+\(m(f-1)+s=f(m-1)\), and shorter columns have at most
+\(m-1\) tiles. For the second width the sum becomes
+\(M_0(px+qy)+x\). Any price below the maximum loses
+at least \(M_0\) and gains less than \(M_0\), while at
+price \(pM_0\) the gain is at most \(qd\).
+
+Add the two new area inequalities after multiplying them by
+\[
+         \lambda=(p-q)M_0+1,\qquad \mu=qf-p(f-1)>0
+\]
+respectively. Both orientations now cost
+\[
+       C=\lambda qf+\mu qM_0
+        =\lambda p(f-1)+\mu(pM_0+1).
+\]
+Their combined available area is at most
+\[
+ \lambda pM_0 f(m-1)+\mu m(pM_0^2+qd)
+     =CN-\mu q(ft-md)<CN .
+\]
+This excludes every fractional packing of weight \(N\)
+and even every real split of that total in the area test.
+\end{proof}
+
+\begin{proof}[Packing at the bound]
+Repeat the word \(\B^s\A^f\) along the line, with durations
+\(b,a\), starting at zero. Let \(z_j\) be the endpoint after
+\(j\) letters. Use the \(t\) intervals
+\[
+             [z_{if},z_{if}+fa),\qquad 0\le i<t .
+\]
+Any \(f\) successive letters take at least time \(fa\), so the
+intervals are disjoint. The last end is at most
+\(z_{tf}\le z_{mD_{\A}}=D_{\A}H\).
+Writing \(if=vm+j,\ 0\le j<m\), the start within the
+period is \(jb\) for \(j\le s\), or \(H-(m-j)a\) otherwise.
+The resulting words are
+\[
+ \B^j\A^f\B^{s-j}\quad(j\le s),\qquad
+ \A^{f-h}\B^s\A^h\quad(j>s,\ h=m-j).
+\]
+Lemma~\ref{wrap} with base width \(pa\) and run duration
+\(fa\) gives a packing at \(T\). Lemma~\ref{imp} and the
+area lower bound prove all the asserted minima.
+\end{proof}
+
+\begin{example}
+Take \(a=14,\ b=17,\ p=6,\ q=5,\ f=3,\ s=2,\ t=4\).
+Here \(W_0=336,\ H=76,\ \delta=1,\ R=3=D_{\A}\).
+The minimum for \(108\) tiles is \(339\). The four wide
+intervals start at \(0,48,93,138\) and have length \(42\).
+They use three periods, the last incompletely.
+\end{example}
+
+\section{Two products of cell weights}\label{sec:dual}
+
+The obstruction in Section~\ref{timing} uses equality.
+We now give a quantitative version. On each cell we assign
+a nonnegative weight so that \emph{every} legal placement of
+a tile on the lattice covers weight at least one. Then
+the total weight of the board bounds any fractional packing,
+since we may first floor the origins as in Section~\ref{tests}.
+This is a feasible dual solution for the placement linear
+program. There can be exponentially many cells.
+Friedrich \cite[Section 3.2]{Friedrich} considers simple
+weight functions, including additive ones, and uses a
+linear program with prefix sums for specific paper sizes.
+Here we seek a short description with a proof of every
+placement inequality at once.
+
+A product assigns to cell \((x,y)\) the weight \(u_x v_y\)
+for nonnegative vectors \(u,v\). We will specify the weight
+matrix by two such products, with efficient access even to
+the sum over any rectangle of cells. We call the smallest
+number of products whose sum is a given matrix its
+\emph{nonnegative rank}.
+
+\begin{theorem}\label{dual}
+Assume \eqref{standing} and \eqref{param} with
+\(H=fa+sb,\ N=t(fq+sp)\) and \(\delta\le R\).
+Here we need only one step to fit before the next row price.
+Let
+\[
+ W_0\le W<W_0+\min(D\delta,R),\qquad
+ W-W_0=d\delta+v,\quad 0\le v<\delta ,
+\]
+with integers \(d,v\). Write
+\begin{align*}
+ A&=q\min\{p(t-d)-i,\ \ce{(b+pv)/\delta}\},\qquad B=A+s,\\
+ \Delta&=\min(p-q,\ fq-(f-1)p),\qquad K=cs+r .
+\end{align*}
+Then a sum of two products gives a placement dual of total
+\begin{equation}\label{dualvalue}
+                 N-\Delta\,\frac{st-dK}{B}<N .
+\end{equation}
+The description has linear bit length. Its validity and the
+sum over any rectangular set of cells can be checked in
+polynomial bit time.
+
+If \(W\ge W_0+E\delta\), then no single product of total
+less than \(N\) is a feasible dual. Thus the least
+nonnegative rank of a dual excluding \(N\) is exactly two
+in this interval.
+\end{theorem}
+
+We give the construction on the normalized board of exact
+height. The last paragraph of the proof treats original units.
+
+\subsection{The horizontal factors}
+For any nonnegative integer \(x\) put
+\[
+ \begin{aligned}
+ X_0(x)&=\max\{qj+pk: aj+bk\le x\},\\
+ X_+(x)&=\max\{q(A+1)j+pAk: aj+bk\le x\},
+ \end{aligned}
+\]
+where the maxima are over nonnegative integers. Both functions
+are nondecreasing. We claim
+\begin{equation}\label{twowidths}
+          X_0(W)=pqt,\qquad X_+(W)=Apqt+pqd .
+\end{equation}
+Indeed let \(h=pqt-qj-pk\ge0\) by Lemma~\ref{next}.
+If \(h=0\), then \(j\le pd\) with equality attained.
+For \(h\ge1\), we have \(j\le pt\) and
+\(j\equiv-ih\pmod p\), whence
+\[
+ j-pd\le p(t-d)-ih+p(h-1)\le h(p(t-d)-i)
+\]
+since \(t-d\ge1\). Also
+\(\delta(j-pd)\le pv+bh\) by the width constraint.
+It follows that \(q(j-pd)\le Ah\).
+This proves \eqref{twowidths}.
+
+\subsection{The vertical factors}
+We specify marks by giving the top endpoints of the marked
+rows. Set
+\begin{equation}\label{mark}
+ \begin{aligned}
+ \mathcal{M}={}&\{kSa+jb:0\le k<c,\ 1\le j\le s\}\\
+             &{}\cup\{fa+jb:s-r<j\le s\}.
+ \end{aligned}
+\end{equation}
+All indices are integers. Within each of the first \(c\)
+blocks the final endpoint precedes the next block, since
+\(sb<Sa\). If \(r>0\), the last group starts strictly after
+the preceding block, since \(ea>(r-1)b\).
+Thus there are \(K\) marks. Write
+\(I(y)=|\mathcal{M}\cap[1,y]|\).
+
+Define a function on integer heights \(0\le y\le H\) by
+\[
+ \begin{aligned}
+ \pi(h,j)&=
+ \begin{cases}
+    \min(j,s), & h\le f,\\
+    0,         & h> f,
+ \end{cases}\\
+ F(y)&=\max_{ha+jb\le y}
+   \{B(qh+pj)-\Delta\pi(h,j)\}
+      \qquad(h,j\in\N).
+ \end{aligned}
+\]
+It is nondecreasing. At \(Y=ha+jb\) with
+\(0\le h\le f,\ 1\le j\le s\), the pair \((h,j)\)
+is the unique maximizing pair for the unpenalized price
+\(qh+pj\), by a margin of at least \(\Delta\). A longer
+list does not fit since \(ju<a\). Another list of the
+same length loses at least \(p-q\), and a shorter list
+loses at least \(qh+pj-(h+j-1)p\ge fq-(f-1)p\).
+Because \(B>s\), the same maximizer works for \(F(Y)\).
+Applying this to \(H\) and to all marked endpoints gives
+\begin{equation}\label{heightvalues}
+ F(H)=B(fq+sp)-s\Delta,\qquad
+ F(Y)-F(Y-1)\ge A\Delta\quad(Y\in\mathcal{M}).
+\end{equation}
+
+\begin{lemma}\label{hcost}
+Whenever the arguments lie in \([0,H]\),
+\begin{align*}
+     F(y+a)-F(y)&\ge Bq,\\
+     F(y+b)-F(y)+\Delta(I(y+b)-I(y))&\ge Bp .
+\end{align*}
+\end{lemma}
+\begin{proof}
+Adding one short letter never increases \(\pi\).
+Adding one long letter increases it by one at most, and
+only if a maximizing pair at \(y\) has \(h\le f,\ j<s\).
+In that case we show \(y<Y\le y+b\) for a mark \(Y\).
+
+If \(h=0\), then \(jb\le y<jb+a\), since otherwise
+we could add a short letter. Use \(Y=(j+1)b\).
+If \(h>0\), then
+\[
+                   y=ha+jb+x,\qquad 0\le x<u .
+\]
+Otherwise replacing one short letter by a long one increases
+the objective, as \(B(p-q)>s\Delta\).
+Write \(h=kS+\ell,\ 0\le\ell\le s\), so \(k<c\).
+The table gives a mark \(Y\) at a distance between \(u\)
+and \(b\) above \(ha+jb\).
+
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+Condition & \(Y\) & \(Y-ha-jb\)\\
+\midrule
+\(\ell=0\) & \(kSa+(j+1)b\)& \(b\)\\
+\(1\le\ell,\ \ell+j\le s\)& \(kSa+(\ell+j)b\)& \(\ell u\)\\
+\(\ell+j\ge S,\ k+1<c\)& \((k+1)Sa+(\ell+j-s)b\)& \(a-(s-\ell)u\)\\
+\(\ell+j\ge S,\ k+1=c\)& \(fa+(\ell+j-e+1)b\)& \(a+(\ell-e+1)u\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the last two lines \(\ell\ge2\). In the last line
+\(\ell\le e\), so \(r=e-1\) and
+\(s-r<\ell+j-e+1\le s\). All the distance bounds now
+follow from \(su<a\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{dual}]
+For any integer prefix function \(G\) write
+\(\partial G(j)=G(j+1)-G(j)\). Give cell \((x,y)\) weight
+\begin{equation}\label{cell}
+ \frac{\partial X_0(x)\,\partial(F-A\Delta I)(y)
+            +\partial X_+(x)\,\partial(\Delta I)(y)}{pqB}.
+\end{equation}
+All factors are nonnegative by \eqref{heightvalues}.
+For a tile of width \(b\) the two horizontal increments
+summed over that width are at least \(p,Ap\), by extending
+a maximizing prefix. For width \(a\) they are at least
+\(q,(A+1)q\). Thus a horizontal tile receives at least
+\(p(F(y+a)-F(y))/(pqB)\) and a vertical one at least
+\[
+ \frac{q}{pqB}\bigl(F(y+b)-F(y)+\Delta(I(y+b)-I(y))\bigr).
+\]
+Both are at least one by Lemma~\ref{hcost}. Summing
+\eqref{cell} over the board telescopes. Equations
+\eqref{twowidths} and \eqref{heightvalues} give a numerator
+of \(pqtF(H)+pqd\Delta K\), proving \eqref{dualvalue}.
+Its strict inequality follows from \(d<D\).
+
+For the converse, let a single product have column vector
+\(u\) and row vector \(v'\). Write \(U_a,U_b,V_a,V_b\)
+for the minimum interval sums in these vectors at lengths
+\(a,b\). Independent choices of start coordinates give
+\(U_bV_a,U_aV_b\ge1\).
+The sums of the vectors are at least
+\(U_a X(U_b/U_a)\) and \(V_a Y(V_b/V_a)\), by concatenating
+intervals. For \(W\ge T_E\) the split \eqref{split} passes
+every area inequality by Theorem~\ref{main}(1) at \(T_E\)
+and monotonicity at larger widths. Indeed the interval
+in this case gives \(E\delta<R\), so the numerical
+hypothesis holds. Consequently the product
+has total at least \(kU_bV_a+lU_aV_b\ge N\), as in the
+product criterion of \cite{Scales}.
+
+The parameters determine every weight. Sums over rectangles
+use differences of prefix values. The values of
+\(X_0,X_+\) are optima of integer programs in two variables,
+so can be computed in polynomial bit time \cite{Lenstra}.
+The number \(I(y)\) is found by dividing by \(Sa\), counting
+complete blocks and the possible partial block, and checking
+the final group by division by \(b\).
+For \(F(y)\), try the nonnegative lengths of lists among
+\(\fl{y/a},\fl{y/a}-1,\fl{y/a}-2\). For each length take as
+many long letters as fit, since replacing a short letter
+raises the objective. At the third length an all-long list
+fits, as \((m-2)u<2a\). Its value dominates all shorter
+lists, proving this rule. All values use linearly many bits.
+Checking the hypotheses and \eqref{dualvalue} proves the
+bound without checking individual cells.
+
+Finally divide the original coordinates by the common tile
+divisor and floor as in Section~\ref{sec:read}. On the height
+axis also apply the map to the largest fitting sum below
+or at each height. Compose the prefix functions with these
+maps before taking differences. Each tile interval in
+original units maps to one of at least the required length,
+so the same verification works. The total on the board is
+unchanged. In fact both \(F\) and \(I\) already change only
+at fitting sums, so evaluating at the floored coordinate
+clipped at \(H\) suffices. The one-product obstruction also
+holds in original units, since every fitting pair still fits
+in those units.
+\end{proof}
+
+\subsection{Sharpness for a row relaxation}
+Consider the relaxation that records the total weights of
+tiles of each orientation starting at each integer height.
+At every row the two active totals must lie in the convex
+hull of the pairs fitting across the width. This is necessary
+for a fractional packing by the coloring argument in
+Lemma~\ref{words}. See also the strip argument of
+Letchford and Amaral \cite[Lemma 1]{LA}. Here we retain
+the start heights but forget the positions along the row.
+
+\begin{proposition}\label{rowsharp}
+For every integer \(u\ge2\), take
+\[
+ a=3u+1,\quad b=4u+1,\quad H=3a+b,\quad W=60u+17.
+\]
+The row relaxation has optimum \(1819/28=65-1/28\).
+The ordinary optimum is \(64\). A single product of cell
+weights cannot exclude \(65\).
+\end{proposition}
+\begin{proof}
+Take \(p=4,\ q=3,\ f=3,\ s=1,\ t=5\).
+In Theorem~\ref{dual}, \(W-W_0=2=E,\ R=u+1,\ D=3\),
+and \(\Delta=1,\ A=27\). Its bound applies even to the
+row relaxation. Indeed, for each pair fitting in a row the
+two horizontal charges just used sum, with multiplicities,
+to at most \(X_0(W),X_+(W)\), respectively. These inequalities
+persist for every convex combination. Multiply by the two
+nonnegative vertical factors in \eqref{cell} and sum over
+the rows. Each tile weight is charged at least once by
+Lemma~\ref{hcost}. Thus \eqref{dualvalue} bounds the total.
+
+For equality, use the following nonzero weights at the
+indicated bottom heights.
+\[
+\begin{array}{c|rrrrrrr}
+ \text{Start} & 0&a&b&2a&a+b&3a&2a+b\\ \hline
+ \text{Horizontal}&9&9&6&171/28&6&0&9\\
+ \text{Vertical}&8&0&0&27/7&0&8&0
+\end{array}
+\]
+The possible pairs of active weights, in horizontal and
+vertical order, are
+\[
+      (9,8),\quad (15,0),\quad
+      (339/28,27/7),\quad (6,83/7).
+\]
+The third pair mixes the first two in proportion \(27:29\).
+The fourth mixes \((9,8)\) and \((2,17)\) in proportion
+\(4:3\). These integer pairs fit, since the widest of their
+rows has width \(\max(60u+17,59u+19)=60u+17\).
+The weights sum to \(1819/28\), as claimed.
+The assertions about the ordinary optimum and products
+follow from Theorems~\ref{main} and~\ref{dual}.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plot,x=.33cm,y=.215cm]
+ \draw[->] (-.7,0)--(31,0) node[right] {\(y\)};
+ \draw[->] (0,-.4)--(0,19) node[above] {\begfig Active};
+ \foreach \y in {4,8,12,16}{
+   \draw[tileink!15] (0,\y)--(30,\y);
+   \node[left,font=\scriptsize] at (0,\y) {\(\y\)};
+ }
+ \foreach \x in {0,9,14,21,23,30}{
+    \node[below,font=\scriptsize] at (\x,-.15) {\(\x\)};
+    \draw[tileink!25] (\x,0)--(\x,17);
+ }
+ \draw[ochreline,line width=1.15pt]
+ (0,9)-|(9,15)-|(14,{339/28})-|(21,6)-|(23,9)--(30,9);
+ \draw[tealline,line width=1.22pt,dashed]
+ (0,8)-|(9,0)-|(14,{27/7})-|(21,{83/7})-|(23,8)--(30,8);
+ \draw[ochreline,line width=1.15pt] (5,19)--(7,19)
+    node[right] {\footnotesize Horizontal};
+ \draw[tealline,line width=1.22pt,dashed] (17,19)--(19,19)
+    node[right] {\footnotesize Vertical};
+\end{tikzpicture}
+\caption{The optimal row totals for \(137\times30\) in the
+relaxation. The two levels change together. Convex combinations
+of fitting rows justify these values separately at each height.}
+\label{rowfig}
+\end{figure}
+\FloatBarrier
+
+\section{Four optima on the same pallet}\label{sec:exact}
+
+For the examples in Proposition~\ref{rowsharp}, restoring
+the positions along the rows costs another \(3/28\) of a tile.
+This factor of four between the two losses persists for
+unbounded numbers of tiles. We can give short descriptions
+of both an optimal fractional packing and its prices.
+
+\begin{theorem}\label{exact}
+Take positive integers \(d,\ell,u\) with
+\[
+       1\le\ell\le d\le u,\qquad \ell=1\ \text{or}\ u=d .
+\]
+Put
+\begin{align*}
+ t&=2d+\ell, & a&=3u+1, & b&=4u+1,\\
+ N&=13t, & W&=3tb+d, & H&=3a+b.
+\end{align*}
+With \(\varepsilon=\ell/(3d+1)\), the four optima are
+\[
+\begin{array}{lr}
+\text{Least cost of a one-product placement dual}&N\\
+\text{Greatest weight with row totals only}&N-\varepsilon/4\\
+\text{Greatest weight with actual placements}&N-\varepsilon\\
+\text{Greatest number of whole tiles}&N-1 .
+\end{array}
+\]
+Here rows are parallel to the wall of length \(W\).
+The minimum rank of an optimal placement dual is two,
+both for ordinary matrix rank and for nonnegative rank.
+The witnesses use linear bit length. Verification, access
+to one placement and the price of any box of cells take
+polynomial bit time.
+\end{theorem}
+
+The example \(d=2,\ \ell=1\) gives
+\(65,\ 1819/28,\ 454/7,\ 64\), in that order.
+Taking \(d=u=2^j,\ \ell=d\) makes the two tile lengths,
+both walls and \(N\) exponential in the input length.
+
+\begin{proof}
+We first reduce the calculation to \(u=d\). Then the two
+prices can be compared on just four rows and their
+reflections. To match the smaller price, we superpose strips
+of intervals and use each interval at a few prescribed heights.
+
+\subsection*{The change of size}
+Only \(\ell=1\) needs a change of \(u\). We use equivalence of
+wall partitions as in \cite{MD}. For \(i,j\in\N\) put
+\(P=3i+4j\) and \(h=i+j\), so \(ia+jb=uP+h\).
+The test for width is
+\[
+        P\le12t-1,\qquad\text{or}\qquad
+        P=12t\quad\text{and}\quad h\le3t+d .
+\]
+Indeed \(P\le12t-1\) gives \(h\le4t-1\) and
+\(4t-1\le3t+d+u\) since \(t=2d+1\).
+For \(P\ge12t+1\) we have \(h\ge3t+1\), which is too large.
+The height test is \(P\le13\), since then \(h\le4\), whereas
+\(P\ge14\) gives \(h\ge4\). Thus both wall profiles are
+independent of \(u\) in this range.
+
+For a change from \(a,b\) to \(a',b'\), map each origin
+coordinate \(z\) to
+\begin{equation}\label{exactmap}
+     L(z)=\max\{ia'+jb': ia+jb\le z,\ i,j\in\N\}.
+\end{equation}
+The argument of Section~\ref{tests} transfers actual
+packings and fractional ones in either direction. It also
+transfers the row relaxation. Map the start heights only.
+Intervals active at a new row used to overlap pairwise
+and thus shared an original row. Their weights give a
+coordinatewise decrease of that row's pair. The hull of
+fitting pairs permits such a decrease by thinning each
+coordinate independently.
+
+To carry a price back, compose the prefix sums of each
+factor with \(L\) and take differences. Each tile interval
+maps to one of at least its new length by appending the
+tile to a maximizing sum. Each wall maps onto the new wall,
+since \(W=4da+3(t-d)b\) and \(H=3a+b\) are fitting sums.
+Thus the total cost is preserved, as is the bound on the
+number of products. For a common scale and unused height as in
+Section~\ref{sec:read}, first divide and floor. Map the
+height to the largest fitting sum at most that height.
+The upper bounds transfer from the exact board and the
+lower constructions still fit. All interval concatenations
+used below for the one-product lower bound still fit as well.
+
+\subsection*{One product}
+For the rest of the construction take \(u=d\), so \(a=3d+1\)
+and \(4a=3b+1\). Write \(C,R'\) for the total column and
+row factors of a product. Let \(\alpha,\beta\) be the
+minimum sums on intervals of \(a,b\) columns, respectively.
+Each is positive. Concatenating intervals gives
+\[
+ C\ge 3t\beta,\qquad
+ C\ge 3(t-d)\beta+4d\alpha,\qquad
+ R'\ge 3/\beta+1/\alpha .
+\]
+For the last bound, every interval of \(a\) rows must cost
+at least \(1/\beta\), and one of \(b\) rows at least
+\(1/\alpha\). Give the second column bound weight \(4t/(13d)\)
+and the first the remaining weight, nonnegative since \(t\le3d\).
+With \(z=\beta/\alpha\) we obtain
+\[
+ 13CR'\ge t(27z+16)(3/z+1)
+         =t\bigl(169+3(3z-4)^2/z\bigr).
+\]
+For equality use on each axis successive differences of
+\(F(x)=\max\{3i+4j:ia+jb\le x,\ i,j\in\N\}\)
+and divide their product by twelve. Appending a letter
+covers each tile. We have \(F(W)=12t\) and \(F(H)=13\).
+Indeed the exclusion of \(P\ge12t+1\) above uses only
+\(u\ge d\), and \(3t\) copies of \(b\) fit.
+
+\subsection*{Two prices on the same rows}
+Let \(A_x\) indicate \(d\le x\bmod b<b\), and let
+\(B_x=1-A_x\). Their sums are \(3ta\) and \((3t+1)d\).
+A width of \(b\) sees exactly \(a,d\) units, respectively.
+A width of \(a\) sees at least \(a-d\) of \(A\) and exactly
+\(a\) of \(A+B\).
+
+Use the following entries and their reflections
+\(y\mapsto H-1-y\), adding at coincidences. Other entries
+are zero. Put \(c_0=b/(4a)\).
+\begin{equation}\label{exactrows}
+\begin{array}{c|cccc}
+y & a-1 & b-1 & 2a-1 & 2a\\ \midrule
+P_y & a & 0 & a-d & d/2\\
+Q_y & 0 & a & 0 & 0\\ \midrule
+h_y & 1 & c_0 & 1-c_0 & c_0/2\\
+v_y & 3/4 & 1/4 & 3(1-c_0)/4 & 3c_0/8
+\end{array}
+\end{equation}
+The cell price is \((A_xP_y+B_xQ_y)/a^2\).
+The last two lines charge each active horizontal or vertical
+tile, respectively, in the row relaxation.
+
+By reflection take a start \(y\) in the first half of
+possible starts, so \(y<2a\). For an interval of height
+\(a\), the three ranges \(y<a,\ a\le y<b,\ b\le y\)
+include the following priced rows, respectively.
+\[
+       a-1,\qquad \{b-1,2a-1\},\qquad
+       \{2a-1,2a,a+b-1\}.
+\]
+For height \(b\) the corresponding lists are
+\[
+ \{a-1,b-1\},\quad \{b-1,2a-1,2a,a+b-1\},\quad
+ \{2a-1,2a,a+b-1,a+b\}.
+\]
+Here \(a+b-1,a+b\) are the reflections of \(2a,2a-1\).
+For \(d=1\) the middle two entries coincide and both
+contributions are used. Each assertion follows by comparing
+the listed indices with the first and last row of the interval.
+
+For height \(a\) these lists give at least
+\((a,0),(a-d,a),(a,0)\) in the two row factors \(P,Q\).
+With width \(b\) the numerator is at least \(a^2\).
+For height \(b\) the first two lists give at least \((a,a)\)
+and the last gives \((2a-d,0)\). In the last case
+\((2a-d)(a-d)\ge a^2\) since \(a=3d+1\).
+Thus every placement costs at least one. The cost of the board is
+\[
+   \frac{3ta(4a-d)+(3t+1)d\cdot2a}{a^2}
+     =13t-\frac{\ell}{a}.
+\]
+A nonnegative matrix of ordinary rank one factors into two
+nonnegative vectors. The one-product bound therefore excludes
+ordinary rank one as well as nonnegative rank one.
+
+For the row relaxation, the same lists give \(h\)-sum at
+least one over height \(a\), and \(v\)-sum at least one over
+height \(b\), using \(3(2-c_0)/4\ge1\). On the two rows
+\(b-1,H-b\), the charge is occupied width divided by \(4a\).
+Elsewhere the pair of charges is \(h_y(1,3/4)\).
+Every fitting pair has charge at most \(3t h_y\) there by
+\(F(W)=12t\). Both bounds persist for convex combinations.
+The total is at most
+\[
+           3t(4-c_0)+\frac{2W}{4a}
+                =13t-\frac{\ell}{4a}.
+\]
+
+\subsection*{Attaining the row bound}
+Write \(p_0=3(t-d)\), \(v_0=3\ell b/a\). Use the following
+start weights.
+\[
+\begin{array}{c|ccccccc}
+\text{Start} & 0 & a & b & 2a & a+b & 3a & 2a+b\\ \midrule
+\text{Horizontal} & p_0 & p_0 & 3d & p_0-3v_0/4 & 3d & 0 & p_0\\
+\text{Vertical} & 4d & 0 & 0 & v_0 & 0 & 4d & 0
+\end{array}
+\]
+All are nonnegative since \(v_0\le4d\). Three pairs
+in horizontal, vertical order fit across the width.
+\[
+       L_0=(p_0,4d),\qquad L_1=(3t,0),\qquad
+       L_2=(p_0-a,4d+b).
+\]
+Here \(p_0-a=3\ell-1\). The last pair exchanges \(a\)
+horizontal tiles for \(b\) vertical ones. Adding the active
+weights gives \(L_0\) or \(L_1\), or one of two mixtures.
+From height \(2a\) up to \(3a\) the mixture puts weight
+\(v_0/(4d)\) on \(L_0\) and the rest on \(L_1\).
+From \(3a\) up to \(2a+b\) it puts \(3\ell/a\) on \(L_2\)
+and the rest on \(L_0\). The starts sum to
+\(12t+2d+v_0/4=13t-\ell/(4a)\).
+
+\subsection*{Attaining the placement bound}
+We work in units of \(1/(2a)\). A strip will be a sequence
+of intervals placed consecutively along the width, starting
+at zero. Write \([a]\) and \([b]\) for individual intervals
+of the indicated lengths. We now read packets
+\(\A=[b]^3\) and \(\B=[a]^4\) from left to right.
+Their widths are \(3b\) and \(3b+1\).
+
+For \(0\le i<d\), let \(Z_i\) be the string of length \(d\)
+with \(\A\) in the \(\ell\) consecutive cyclic positions
+starting at \(i\), and \(\B\) elsewhere. Positions start at
+zero. Use the following \(2a\) complete strips, including
+all repetitions.
+\begin{equation}\label{fullstrips}
+\begin{array}{llr}
+ \text{Strip} & \text{Index} & \text{Copies}\\ \midrule
+ \A^{d+\ell}\B^d &&1\\
+ \B^d\A^{d+\ell} &&a-3\ell\\
+ \A^d\B^\ell Z_i &0\le i<d &3\\
+ \B^d[b]^j[a][b]^{3\ell-1-j}\B^d &0\le j<3\ell &1
+\end{array}
+\end{equation}
+Every strip has width \(W\). The first three lines have
+counts \(L_0\) of intervals of lengths \(b,a\), and the
+last has \(L_2\). Every interval of length \(b\) gives a
+horizontal tile at each of the four heights \(0,a,a+b,2a+b\).
+Every interval of length \(a\) gives a vertical tile at each
+of \(0,3a\). All tiles have weight one in our units.
+
+In addition take \(a\) strips of \(3t\) intervals of length
+\(b\) with a single gap of length \(d\). Write \(U_*=3db\).
+Use one strip for each of the gaps
+\[
+  G_j=[U_*+jb,U_*+jb+d),\qquad 1\le j<3\ell ,
+\]
+and put the remaining \(a-3\ell+1\) gaps at the far right.
+Each interval of these strips gives horizontal tiles at
+heights \(b,2a\). Figure~\ref{fig:pricestrips} shows how the
+gaps are placed.
+
+Let \(T(x)\) count the intervals of length \(b\) at \(x\)
+in the complete strips. Let \(J(x)\) be the corresponding
+count in the strips with gaps. Outside the height range
+\([b,3a)\) the load is exactly \(2a\), one unit from every
+complete strip. From height \(2a\) up to \(a+b\) it is
+\(2J(x)\). In the rest of \([b,3a)\) it is \(T(x)+J(x)\).
+Since \(J(x)\le a\) everywhere and \(J(x)=a-1\) in the
+gaps \(G_j\), it suffices to prove
+\begin{equation}\label{stripcheck}
+     T(x)\le a+\ind{x\in\bigcup_j G_j}.
+\end{equation}
+
+Start with the left part \(0\le x<U_*\). The first and
+third lines of \eqref{fullstrips} give \(1+3d=a\).
+The other strips begin with intervals of length \(a\).
+
+Next take \(U_*\le x<U_*+3\ell b\). The first two lines
+give at most \(a-3\ell+1\) and the third gives zero.
+Each strip of the last line has a middle part from
+\(U_*+d\) to \(U_*+3\ell b\). Its intervals of length
+\(b\) cover that part except for
+\[
+        [U_*+jb+d,\ U_*+(j+1)b).
+\]
+These omitted intervals partition the middle part except for
+the \(G_j\). Thus the last line contributes \(3\ell-1\) there,
+with one extra in each \(G_j\).
+
+Finally take \(x\ge U_*+3\ell b\). Only the second line
+and the strings \(Z_i\) can contribute. The second gives
+\(a-3\ell\). We show that one copy of each \(Z_i\) gives
+at most \(\ell\). Put \(x_0=U_*+3\ell b\). A packet at
+position \(k\) of \(Z_i\) starts at
+\[
+     x_0+3kb+\ell+\#\{\text{earlier letters \(\B\) in \(Z_i\)}\}.
+\]
+The offset from \(x_0+3kb\) is between \(\ell\) and \(d\).
+Away from the first \(d\) units at a boundary only one
+position can contribute, and \(\ell\) strings have \(\A\)
+there. At the two outer ends this upper bound still holds.
+
+At a boundary between positions \(k-1\) and \(k\), where
+\(1\le k<d\), the case \(\ell=d\) is immediate. Otherwise
+\(\ell-1\) strings have \(\A\) on both sides. One ends
+an \(\A\)-block and one starts an \(\A\)-block. Their
+respective offsets at the boundary are
+\[
+         \ell+\max(0,k-\ell),\qquad
+         \ell+\min(k,d-\ell).
+\]
+Indeed the block ending there covers the last \(\min(k,\ell)\)
+of the first \(k\) letters, while the block starting there
+wraps into the first \(k\) letters only when \(k+\ell>d\).
+The first offset is at most the second. Hence these two
+strings never contribute together near the boundary.
+This proves \eqref{stripcheck} and the load bound.
+
+In the complete strips the number of intervals of length
+\(b\) is
+\[
+  (2a-3\ell)3(t-d)+3\ell(3\ell-1)=3ta .
+\]
+Subtracting their width from \(2aW\) leaves \(4ta-\ell\)
+intervals of length \(a\). Including the strips with gaps,
+the total number of tile occurrences is
+\[
+      4(3ta)+2(4ta-\ell)+2(3ta)=2aN-2\ell .
+\]
+Dividing by \(2a\) attains the claimed fractional optimum.
+For whole tiles, use three rows of \(3t\) horizontal tiles
+and one row of \(4t-1\) vertical tiles. Indeed
+\(W=4ta-(d+\ell)\) and \(d+\ell\le a\).
+The fractional upper bound excludes the next tile.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plot,x=.073cm,y=.45cm]
+ \def\drawstrip#1#2#3#4{%
+  \begin{scope}[shift={(#1,#2)}]
+    \ifnum#3=9 \def\stripcolor{tileh}\else\def\stripcolor{tilev}\fi
+    \fill[\stripcolor] (0,0) rectangle ({#3*#4},.78);
+    \draw[tileink,line width=.35pt] (0,0) rectangle ({#3*#4},.78);
+    \foreach \k in {1,...,#4}{
+       \draw[tileink,line width=.35pt] ({#3*\k},0)--({#3*\k},.78);}
+  \end{scope}}
+ \def\tagstrip#1#2#3{%
+   \node[left,font=\footnotesize] at (-1,#1+.39) {\(#2\)};
+   \node[right,font=\footnotesize] at (138,#1+.39) {\(\times #3\)};}
+ \tagstrip{9}{\A^3\B^2}{1}
+ \drawstrip{0}{9}{9}{9} \drawstrip{81}{9}{7}{8}
+ \tagstrip{8}{\B^2\A^3}{4}
+ \drawstrip{0}{8}{7}{8} \drawstrip{56}{8}{9}{9}
+ \tagstrip{7}{\A^2\B\A\B}{3}
+ \drawstrip{0}{7}{9}{6} \drawstrip{54}{7}{7}{4}
+ \drawstrip{82}{7}{9}{3} \drawstrip{109}{7}{7}{4}
+ \tagstrip{6}{\A^2\B^2\A}{3}
+ \drawstrip{0}{6}{9}{6} \drawstrip{54}{6}{7}{8}
+ \drawstrip{110}{6}{9}{3}
+ \tagstrip{5}{j=0}{1}
+ \drawstrip{0}{5}{7}{9} \drawstrip{63}{5}{9}{2}
+ \drawstrip{81}{5}{7}{8}
+ \tagstrip{4}{j=1}{1}
+ \drawstrip{0}{4}{7}{8} \drawstrip{56}{4}{9}{1}
+ \drawstrip{65}{4}{7}{1} \drawstrip{72}{4}{9}{1}
+ \drawstrip{81}{4}{7}{8}
+ \tagstrip{3}{j=2}{1}
+ \drawstrip{0}{3}{7}{8} \drawstrip{56}{3}{9}{2}
+ \drawstrip{74}{3}{7}{9}
+ \draw[tileink,thin] (-10,2.89)--(149,2.89);
+ \tagstrip{2}{G_1}{1}
+ \drawstrip{0}{2}{9}{7} \drawstrip{65}{2}{9}{8}
+ \tagstrip{1}{G_2}{1}
+ \drawstrip{0}{1}{9}{8} \drawstrip{74}{1}{9}{7}
+ \tagstrip{0}{\text{End}}{5}
+ \drawstrip{0}{0}{9}{15}
+ \draw[ochreline,line width=.65pt] (63,2) rectangle (65,9.78);
+ \draw[ochreline,line width=.65pt] (72,1) rectangle (74,9.78);
+ \node[above,font=\footnotesize] at (64,9.95) {\(G_1\)};
+ \node[above,font=\footnotesize] at (73,9.95) {\(G_2\)};
+ \node[above right,font=\footnotesize] at (0,9.95) {Complete strips};
+ \node[above left,font=\footnotesize] at (137,9.95) {Width \(137\)};
+\end{tikzpicture}
+\caption{The \(14\) complete strips and \(7\) strips with
+gaps for \(d=2,\ \ell=1\). The long intervals have length
+nine and the short intervals length seven. The two outlined
+ranges \(63\le x<65\) and \(72\le x<74\) each meet eight
+long intervals above the rule. A gap in one of the lower
+strips reduces the combined load to fourteen. Numbers on
+the right count copies.}
+\label{fig:pricestrips}
+\end{figure}
+
+\subsection*{Verification and access}
+Recover \(u=b-a\) after the division and ordering of
+Section~\ref{sec:read}. Divide \(W\) by \(3b\) to get
+quotient \(t\) and remainder \(d\). Check
+\(\ell=t-2d\), all hypotheses and \(0\le H'-H<u\).
+The three integers \(d,\ell,u\), each padded to the
+maximum input field length, specify all witnesses.
+The verifier checks these fields against the recovered
+values and checks the displayed totals. The strip and
+price inequalities just proved apply without enumerating
+their indices.
+
+For clarity write \(a_*=3d+1\). Give each occurrence
+weight \(1/(2a_*)\) also after changing size. In the order
+of \eqref{fullstrips}, followed by the strips with gaps,
+there are three groups of strips. Their sizes and numbers
+of occurrences per strip are
+\[
+\begin{array}{lrr}
+ &\text{Strips}&\text{Occurrences in each}\\ \midrule
+ \text{First three lines}&2a_*-3\ell&12(d+\ell)+8d\\
+ \text{Last line}&3\ell&4(3\ell-1)+2(8d+1)\\
+ \text{With gaps}&a_*&6t
+\end{array}
+\]
+Quotients and remainders locate the strip and the index
+within it. Each rotation \(Z_i\) has at most three runs.
+Consequently a bounded number of comparisons locates the
+run, and division selects the interval and start height.
+Apply \eqref{exactmap} to both starts if changing size.
+
+There is a direct evaluation of \eqref{exactmap} in both
+directions. Write \(i=4h+r_0\), \(0\le r_0<4\), and
+\(k=3h+j\). The two lengths become
+\[
+       r_0a+kb+h,\qquad r_0a'+kb'+h .
+\]
+For each feasible \(r_0\), take
+\[
+ k=\fl{(z-r_0a)/b},\qquad
+ h=\min\bigl(\fl{k/3},\fl{z-r_0a-kb}\bigr).
+\]
+A smaller \(k\) loses at least \(b'\) before adjusting
+\(h\), and \(h\le t\le3d<b'\). For the score \(3i+4j\)
+the objective is simply \(3r_0+4k\).
+Thus four trials suffice. Prefix sums of \(A,B\) use
+division by \(4d+1\) on the board with \(u=d\), and
+\eqref{exactrows} has only eight entries per factor.
+Composing with \eqref{exactmap} gives the physical box
+prices. The reader composes the two-product prefixes
+even at \(u=d\), mapping each coordinate to its largest
+fitting sum. This can move individual prices but preserves
+both coverage and total cost. All operations have
+polynomial bit cost and all
+intermediate integers use linear bit length.
+\end{proof}
+\FloatBarrier
+
+\begin{corollary}\label{widergap}
+Drop the restriction that \(\ell=1\) or \(u=d\) in
+Theorem~\ref{exact}, keeping \(1\le\ell\le d\le u\).
+Set \(v=\min(u,d+\ell-1)\) and \(a_v=3v+1\).
+The one-product and ordinary optima remain \(N\) and
+\(N-1\), respectively. The row optimum is
+\(N-\ell/(4a_v)\). The full placement optimum \(P_*\)
+satisfies
+\[
+             N-\frac{\ell}{3d+1}\ \le P_*
+             \ \le N-\frac{\ell}{a_v}.
+\]
+\end{corollary}
+\begin{proof}
+For the lower bound on \(P_*\), move the strips from \(d\)
+to \(u\) by \eqref{exactmap}. A fitting pair has score at
+most \(12t\) in width or \(13\) in height. Increasing the
+parameter by one therefore increases its length by at most
+the increase in the corresponding wall. This also transfers
+the whole-tile construction.
+
+For the other bounds it suffices to work at \(u=v\).
+Indeed if \(v<u\), then \(v=t-d-1\), so \(4t-1=3t+d+v\).
+The proof of equivalence of wall profiles applies from \(v\)
+to \(u\). The one-product argument is unchanged.
+In the two-product construction take residues from \(v\)
+through \(b-1\) for \(A\) and replace \(d\) by \(v\)
+in \eqref{exactrows}. Each interval of width \(b\) sees
+\(a_v,v\), and width \(a_v\) sees at least \(a_v-v\)
+in \(A\). Thus the same covering inequalities hold.
+The column sums are \(3ta_v,3tv+d\), giving total
+\[
+   \frac{3ta_v(4a_v-v)+(3tv+d)2a_v}{a_v^2}
+     = N-\frac{\ell}{a_v}.
+\]
+This excludes \(N\) whole tiles. The proof of the row
+upper bound uses the unchanged width remainder \(d\).
+For attainment use the same start weights with
+\(p_0=3(t-d)\) and \(v_0=3\ell b/a_v\).
+The third row still fits because \(p_0-a_v=
+3(d+\ell-v)-1\ge2\), so the same mixtures prove equality.
+\end{proof}
+
+\subsection{What changes under a quarter turn}
+The full placement problem treats the axes alike.
+A relaxation retaining only one set of starting coordinates
+can distinguish them. On the opening board, for example,
+retaining start columns allows \(65\) instead of \(1819/28\).
+
+\begin{proposition}\label{narrowrelax}
+Interchange the axes in the row relaxation of
+Theorem~\ref{exact}. The resulting optimum is \(N\). This last equality holds whenever
+\(1\le\ell\le d\le u\).
+\end{proposition}
+\begin{proof}
+Keep the same coordinates and retain start columns.
+The intervals now have lengths \(a,b\) along the width.
+At any column the active totals \(i,j\) satisfy \(4i+3j\le13\)
+since their other lengths are \(b,a\), by the height test
+above and convexity. Charge this inequality
+by the successive differences of \(F\) in the proof above.
+Since \(F(W)=12t\) and its increments over lengths \(a,b\)
+are at least \(3,4\), respectively, each unit of weight receives charge
+at least twelve. This gives the bound \(13t\).
+
+For \(0\le r<d\) put
+\[
+   m_r=1+[r<\ell],\qquad s_r=2r+\min(r,\ell).
+\]
+Lay four consecutive intervals of length \(a\), each with
+weight one, beginning at each
+\[
+        3kb+r,\qquad s_r\le k\le s_r+m_r .
+\]
+There are \(t\) groups. Since \(4a=3b+1\), adjacent groups
+touch when \(r\) changes and otherwise overlap in one column.
+Together they fill the width \(3tb+d\).
+
+Add two lists of consecutive intervals of length \(b\),
+each interval of weight \(3/2\). In each list leave one
+unit gap for each \(r\). Their respective gap columns are
+\[
+  3(s_r+1)b+r,\qquad 3(s_r+m_r)b+r .
+\]
+These are the first and last overlaps at level \(r\).
+Between gaps, and from them to the two walls, the remaining
+lengths are multiples of \(b\), so each list uses \(3t\)
+intervals. The active totals are \((1,3)\) off the overlaps,
+and \((2,0)\) or \((2,3/2)\) on them. The first two integer
+pairs fit in \(H\). The last pair is the mean of \((1,3)\)
+and \((3,0)\), which both fit. The total is \(4t+9t=N\).
+
+Given an index, two arithmetic progressions locate its group
+or gap. Indeed \(s_r\) and both gap indices are affine on
+each of \(r<\ell\) and \(r\ge\ell\). Scaling and flooring as in
+Theorem~\ref{exact} handle the original units.
+\end{proof}
+
+
+\subsection{A symmetric price certificate on the opening board}
+For \(d=u=2\), \(\ell=1\), there is another optimal dual on the
+\(137\times30\) board. Index cells from zero. Mark the following cells and their
+images under \((x,y)\mapsto(136-x,29-y)\).
+\[
+\begin{array}{c|cccc}
+ y&6&8&13&14\\ \midrule
+ x\bmod9&2,\ldots,8&0,1&3,\ldots,7&2
+\end{array}
+\]
+The first four rows give \(105+32+75+15=227\) marks.
+The half-turn doubles that number. Write \(A,B,D\) for the
+first three residue sets and \(E=\{2,8\}\), the union of the
+two central marks modulo nine. Thus \(D,E\) partition \(A\)
+and \(A,B\) partition all nine residues.
+The eight marked rows have indices \(6,8,13,14,15,16,21,23\).
+
+Every seven consecutive rows include \(A\), or \(B,D\), or
+\(D\) together with both central rows. A tile of width nine
+therefore contains at least seven marks. Every nine consecutive
+rows include \(A,B\), or \(B,D,E\), or both copies of \(D\)
+and both central rows. In the first two cases each column
+contributes at least one mark. In the last case the pattern
+\(2D+E\) has twelve marks per nine columns, with at most two
+in a column. Any seven columns in this period give at least
+eight. Thus price \(1/7\) per mark covers both orientations
+and has total \(454/7\).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plot,x=.41cm,y=.36cm]
+ \begin{scope}
+ \node[above] at (4.5,9.4) {\begfig Column residue};
+ \foreach \x in {0,...,8}
+   \node[font=\scriptsize] at (\x+.5,8.6) {\(\x\)};
+ \foreach \y/\h/\k in {0/6/A,1/8/B,2/13/D,3/14/-,4/15/-,5/16/D,6/21/B,7/23/A}{
+   \node[left] at (-.1,\y+.5) {\(\h\)};
+   \ifnum\y=3 \node[right] at (9.3,\y+.5) {\(\{2\}\)};
+   \else \ifnum\y=4 \node[right] at (9.3,\y+.5) {\(\{8\}\)};
+   \else \node[right] at (9.3,\y+.5) {\(\k\)};\fi\fi
+ }
+ \node[above] at (-1,8.1) {\(y\)};
+ \foreach \y/\l/\r in {0/2/8,1/0/1,2/3/7,5/3/7,6/0/1,7/2/8}{
+   \foreach \x in {\l,...,\r}{
+     \fill[tealline] (\x+.5,\y+.5) circle (3pt);}}
+ \foreach \x/\y in {2/3,8/4}{
+   \fill[ochreline] (\x+.18,\y+.14) rectangle ++(.64,.72);}
+ \draw[tileink!38,step=1] (0,0) grid (9,8);
+ \draw[tileink,line width=.6pt] (0,4)--(9,4);
+ \end{scope}
+ \begin{scope}[shift={(15,0)}]
+   \node[above] at (5,9.4) {\begfig A tile across the middle};
+   \foreach \x in {0,...,8}
+     \node[font=\scriptsize] at (\x+.5,8.6) {\(\x\)};
+   \draw[tileink!38,step=1] (0,-1) grid (9,8);
+   \foreach \y in {1,4}{
+      \foreach \x in {3,...,7}{
+        \fill[tealline] (\x+.5,\y+.5) circle (3pt);}}
+   \foreach \x/\y in {2/2,8/3}{
+      \fill[ochreline] (\x+.18,\y+.14) rectangle ++(.64,.72);}
+   \foreach \y in {0,...,8}{
+      \node[left,font=\scriptsize] at (-.1,\y-.5) {\(\the\numexpr11+\y\relax\)};}
+   \draw[tileink,very thick] (0,-1) rectangle (7,8);
+   \node[below] at (4.5,-1.25) {\footnotesize Nine marks inside};
+ \end{scope}
+\end{tikzpicture}
+\caption{At left only the eight priced rows are shown.
+The two central squares give \(E\). At right all nine rows
+of a vertical tile starting at \((0,11)\) are shown. The
+outlined tile has price \(9/7\).}
+\label{fig:mask}
+\end{figure}
+
+
+\FloatBarrier
+
+
+\section{Recognition and verification without expansion}\label{sec:read}
+
+\subsection{Recovering the parameters}
+Return to positive integers \(A,B,a_0,b_0,n\) in binary.
+Let \(g=\gcd(a_0,b_0)\), let \(a,b\) be the sorted tile
+lengths after division by \(g\), and divide both walls by
+\(g\), rounding down. The resulting lengths in a chosen
+axis order are \(W,H'\). These operations preserve
+feasibility. In units of \(g\) we may floor all coordinates,
+using the separation and intersection argument of
+Section~\ref{tests}. Conversely multiply a layout by \(g\).
+The one-dimensional fitting profiles are unchanged in the
+corresponding new units.
+
+For \(a<b\), recover the height parameters by
+\[
+ m=\fl{H'/a},\qquad
+ s=\fl{\frac{H'-ma}{b-a}},\qquad f=m-s,\qquad H=fa+sb.
+\]
+Check \(f>s\ge1\) and \((f-1)(b-a)<a\). Equivalently,
+relative to such parameters the allowed slack is exactly
+\begin{equation}\label{heightguard}
+                   0\le H'-H<\min(u,a-su).
+\end{equation}
+By \eqref{support}, every fitting profile already fits
+under \(H\). Mapping each height coordinate \(y\) to
+the largest sum of the two tile lengths at most \(y\)
+preserves separations, including real placements and weights.
+Hence compaction from \(H'\) to \(H\) preserves the tested
+profiles, the numerical tests and both packing questions.
+It is essential to exclude a column of \(m+1\) short sides.
+For example \(2\cdot5+8=18\). Raising this height to
+\(20\) adds less than \(8-5\), but now four short sides fit.
+At width \(24\) this permits twelve \(5\times8\) tiles.
+
+Given \(N=n\), use
+\begin{equation}\label{recover}
+       Na=qtH+st(pa-qb).
+\end{equation}
+In Theorem~\ref{main}, \(E\delta<b\).
+For \(E\ge2\) this was shown in Lemma~\ref{floors}.
+For \(E=1\), the inequality \(\delta\le R\) implies
+\((p-i)\delta\le b\). Equality \(\delta=b\) would require
+\(i=p-1\), hence \(q=p-1\) and \(a=b\), impossible.
+Now \(st\le(m-1)E\) and \((m-1)b<H\) give \(st\delta<H\).
+In Theorem~\ref{short}, \(D_{\A}\delta\le R\)
+implies \((q-i)\delta\le a\), so \(R\le a\).
+We have \(st\delta\le(s/f)mD_{\A}\delta<H\).
+Therefore \(qt\) is respectively the floor or the ceiling
+of \(Na/H\). They agree for the tie \(pa=qb\), which we
+handle by equal-width stacks. The denominator here is the effective height.
+
+Try both roundings \(x\). If \(y=(N-fx)/s\) is a positive
+integer and \(x>0\), set
+\[
+               t=\gcd(x,y),\qquad p=y/t,\quad q=x/t.
+\]
+Test the hypotheses and the sign of \(pa-qb\) directly.
+Also try both orders of the walls. This constant list contains
+every promised description, including cases where the
+minimum of the numerical tests equals \(W_0+R\).
+Outside the hypotheses a missing description has no
+implication for feasibility.
+
+For Theorem~\ref{dual} by itself, \(E\delta\le R\) may
+fail. Instead use \(x=\fl{W/b}\) in the same reconstruction.
+Indeed \(\delta\le R\) gives \((p-i)\delta\le b\), hence
+\(\delta\le b,\ R\le b\), and \(W_0\le W<W_0+R\)
+forces \(x=qt\). Check the whole interval and \(\delta\le R\)
+directly. For instance \((W,H,a,b,N)=(56,21,5,6,39)\) gives
+\(f=3,\ s=1,\ p=4,\ q=3,\ t=3\). Now \(\delta=2\),
+\(R=3\) and \(E=2\). Although \(E\delta>R\), the dual
+cost \(389/10\) excludes \(39\). Three rows of nine and
+one of eleven attain \(38\).
+
+\subsection{A positive certificate}
+Record an axis choice, the seven integers \(a,b,p,q,f,s,t\),
+and a choice of construction. A rotation or exchange record
+also supplies the integers \(d,k_0,x\) from Proposition~\ref{exchange}.
+Pure rotations use \(k_0=0\). The unused remainder
+\(x\) may be set to zero. A verifier can check the
+following conditions directly.
+\begin{enumerate}
+\item The tile lengths match the normalized input, \(H\le H'\),
+and the defining arithmetic and sign restrictions hold.
+\item For the taller wide packet, check \(d\ge1\),
+\(0\le x<\delta,\ 0\le k_0\le q\), \eqref{donor} and the
+width \(W_0+d\delta+x\le W\). Require \(n\le N-k_0\)
+when \(t>A_c(d)\). Otherwise require \(k_0=0,\ n\le N\) and omit
+the exchange.
+\item For the shorter wide packet, including a tie, check \(n\le N\) and
+\(W_0+D_{\A}\delta\le W\).
+\end{enumerate}
+For a constructive record one may drop the next-price
+restrictions. For the shorter wide packet one may even omit
+\eqref{standing}, requiring just positive parameters,
+\(a<b\) and \(pa\le qb\), by the proof of its construction.
+In the equality case the packets stack without sideways movement.
+The tests are sound because all widths, separations and counts
+were proved for the entire indicated layouts. They need no
+iteration over the words, positions or sample lines. If there
+are surplus tiles, retain just the first \(n\) by rank.
+
+\subsection{Reading one tile}
+Set \(T_0=fq+sp\) and number stacks and tiles from zero.
+Ordinarily each stack contains \(T_0\) tiles. In the exchange
+only stack zero loses \(k_0\) tiles. Thus rank \(j\) is in
+stack \(\fl{(j+k_0)/T_0}\), setting \(k_0=0\) without an
+exchange. For a nonzero stack index \(i\) the preceding
+stacks contain \(iT_0-k_0\) tiles. Theorem~\ref{rot}
+locates each rotation by two quotients. In a reflected
+stack a grid of width \(w\) at coordinate \(x_1\) moves to
+\(J-x_1-w\). Replace the rightmost \(k_0\) columns of the
+top part of stack zero as in Proposition~\ref{exchange}.
+For a residual stack first count the \(S\) bottom rows.
+Use the theorem at index \(i-h\) for its remaining part.
+There are at most four rectangular grids per stack.
+For the shorter wide packet the division of \(if\) by
+\(m\) gives the three grids directly. Enumerate the grids
+in the construction order, and within a grid enumerate
+successive rows from left to right. A quotient and
+remainder by its column count locate the tile. Undo any
+axis exchange and multiply by \(g\).
+
+For definiteness let \(b_0'\) be the maximum bit length of
+an original input field. Encode each nonnegative integer of a
+positive certificate in exactly \(b_0'\) bits, padding with
+leading zeros. Use one bit for the axis choice and one for the
+type of layout. The fields in order are
+\(a,b,p,q,f,s,t,d,k_0,x\). The last three must be zero
+for a short-height wide packet, including a tie.
+The resulting string has exactly \(2+10b_0'\) bits.
+Reject any other length or a nonbinary symbol. For our packing records
+\(f,s\le H'\), and \(p,q,t,d,k_0,x\) in a successful layout
+are bounded by the width. Indeed the packet widths do not
+exceed the layout width, even in the exchange, where \(d\ge1\).
+Thus a fixed number of binary fields and their lengths have
+linear total bit length. Recognition, checking and rank
+queries use a bounded number of arithmetic operations and
+Euclidean algorithms on integers of linear bit length. In
+particular the verifier performs no loop indexed by a value supplied
+as a binary field. The proofs of both main theorems provide
+records at their constructive thresholds. At every width
+at least that large the same field values work, with the
+padding adjusted to the input.
+
+\subsection*{Checks and limitations}
+The companion programs \texttt{packet\_rounds.py} and
+\texttt{round\_loss.py} separate the five-input decision
+from verification of an individual construction. A missing
+decision leaves the request open. Tests replay the examples
+of heights \(30,134,76\), the height guard, bit flips in the certificate,
+rotation counts and tile queries in the exponential family.
+The program \texttt{round\_prices.py} answers queries for
+rectangular sums of the dual in Theorem~\ref{dual}.
+The file \texttt{exact\_rounds.py} verifies all four values
+in Theorem~\ref{exact} and locates a weighted occurrence
+or evaluates a rectangular price sum on demand. It uses
+physical coordinates. The tile reader in \texttt{packet\_rounds.py}
+uses units of the common divisor. The
+programs \texttt{exact137.py} and \texttt{rank137.py}
+give separate replays on the opening family. The tests
+include requests in reversed wall order and with a
+nontrivial common factor in the tile lengths. These checks
+supplement the proofs. The present threshold theorems
+are not formalized in Lean.
+
+Even on the price boundary, different words can improve
+the rotational construction. The bounds need not decide
+the interval from \(D\) to \(G\) when those integers differ.
+Once \(W_0+R\) is reached, the proof forcing a single split
+may also cease to apply. The open problem is to obtain a
+uniformly short witness for every affirmative five-integer
+instance, with polynomial verification in the original
+bit length.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the problem, directed the
+investigation and specified the verification and publication
+criteria. OpenAI Codex developed the arguments, manuscript,
+illustrations and software, and performed the literature
+searches and automated checks.
+
+\begin{thebibliography}{99}
+
+\bibitem{Scales}
+N. Abdul-Hadi, \emph{Optimizing modular upper bounds for pallet loading},
+preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/28c782a5da23e6e3581323ea917476e654f3321c/problems/14-pallet-loading/scale-bounds.tex}{Source at revision \texttt{28c782a}}.
+
+\bibitem{Sample}
+N. Abdul-Hadi, \emph{Sampling a pallet packing at every scale},
+preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/28c782a5da23e6e3581323ea917476e654f3321c/problems/14-pallet-loading/sampled-scales.tex}{Source at revision \texttt{28c782a}}.
+
+\bibitem{Degrees}
+N. Abdul-Hadi, \emph{Saturated lines and degree lists in pallet loading},
+preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/28c782a5da23e6e3581323ea917476e654f3321c/problems/14-pallet-loading/saturated-lines.tex}{Source at revision \texttt{28c782a}}.
+
+\bibitem{Lanes}
+N. Abdul-Hadi, \emph{When a pallet meets a weighted row bound},
+preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/28c782a5da23e6e3581323ea917476e654f3321c/problems/14-pallet-loading/packet-lanes.tex}{Source at revision \texttt{28c782a}}.
+
+\bibitem{One}
+N. Abdul-Hadi, \emph{Uniform waste bounds and short
+certificates for pallet loading}, preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/28c782a5da23e6e3581323ea917476e654f3321c/problems/14-pallet-loading/pallet.tex}{Source}
+and \href{https://github.com/nazeeh111/open-mathematics/blob/28c782a5da23e6e3581323ea917476e654f3321c/problems/14-pallet-loading/one_three.py}{code} at revision \texttt{28c782a}.
+
+\bibitem{Barnes}
+F.~W. Barnes, \emph{Packing the maximum number of \(m\times n\)
+tiles in a large \(p\times q\) rectangle}, Discrete Math.
+\textbf{26} (1979), 93--100.
+\href{https://doi.org/10.1016/0012-365X(79)90115-8}{doi:10.1016/0012-365X(79)90115-8}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J. O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 29 December 2026.
+
+\bibitem{FS}
+S.~P. Fekete and J. Schepers, \emph{A general framework for bounds
+for higher-dimensional orthogonal packing problems}.
+\href{https://arxiv.org/abs/cs/0402044}{arXiv:cs/0402044}.
+
+\bibitem{Friedrich}
+N. Friedrich, \emph{1038 A10s fit into one A0},
+13th International Conference on Fun with Algorithms,
+LIPIcs \textbf{366} (2026), 18:1--18:13.
+\href{https://doi.org/10.4230/LIPIcs.FUN.2026.18}{doi:10.4230/LIPIcs.FUN.2026.18}.
+
+\bibitem{Gale}
+D. Gale, \emph{A theorem on flows in networks},
+Pacific Journal of Mathematics \textbf{7} (1957), no.~2, 1073--1082.
+\href{https://doi.org/10.2140/pjm.1957.7.1073}{doi:10.2140/pjm.1957.7.1073}.
+
+\bibitem{Lenstra}
+H.~W. Lenstra, Jr., \emph{Integer programming with a fixed number
+of variables}, Math. Oper. Res. \textbf{8} (1983), 538--548.
+\href{https://doi.org/10.1287/moor.8.4.538}{doi:10.1287/moor.8.4.538}.
+
+\bibitem{LA}
+A.~N. Letchford and A. Amaral, \emph{Analysis of upper
+bounds for the pallet loading problem},
+European J. Oper. Res. \textbf{132} (2001), 582--593.
+\href{https://doi.org/10.1016/S0377-2217(00)00163-6}{doi:10.1016/S0377-2217(00)00163-6}.
+
+\bibitem{Marenco}
+J. Marenco, \emph{Column (and row) generation algorithms for the
+pallet loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+
+\bibitem{MD}
+G.~H.~A. Martins and R.~F. Dell, \emph{The minimum size
+instance of a pallet loading problem equivalence class},
+European J. Oper. Res. \textbf{179} (2007), 17--26.
+\href{https://doi.org/10.1016/j.ejor.2006.03.009}{doi:10.1016/j.ejor.2006.03.009}.
+
+\bibitem{Ryser}
+H.~J. Ryser, \emph{Combinatorial properties of matrices of zeros and ones},
+Canad. J. Math. \textbf{9} (1957), 371--377.
+\href{https://doi.org/10.4153/CJM-1957-044-3}{doi:10.4153/CJM-1957-044-3}.
+
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,1215 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.15in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage{placeins}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Pallet loading when a full column allows one tall tile},
+pdfauthor={Nazeeh Abdul-Hadi},pdfkeywords={pallet loading, orthogonal packing, binary complexity}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\N}{\mathbb Z_{\ge0}}
+\newcommand{\hz}{\mathsf H}
+\newcommand{\vt}{\mathsf V}
+\newcommand{\res}[2]{\langle #1\rangle_{#2}}
+\definecolor{ink}{HTML}{173647}
+\definecolor{teal}{HTML}{15615C}
+\definecolor{sea}{HTML}{8CC7BF}
+\definecolor{foam}{HTML}{DDEFE9}
+\definecolor{amber}{HTML}{A95314}
+\definecolor{gold}{HTML}{EFBD68}
+\definecolor{cream}{HTML}{FAEAC8}
+\definecolor{mist}{HTML}{E9EEF1}
+\tikzset{plate/.style={font=\small,line cap=round,line join=round,
+ text=ink,>=Stealth},
+ rim/.style={draw=ink,line width=.75pt},
+ seam/.style={draw=ink,line width=.4pt},
+ guide/.style={draw=ink!65,line width=.46pt,dashed},
+ caplabel/.style={font=\footnotesize,inner sep=1.3pt},
+ labeltext/.style={font=\small\sffamily\bfseries},
+ arrow/.style={draw=ink,line width=.6pt,-{Stealth[length=4pt,width=4pt]}}}
+% Origin, tile width and height, number of columns and rows.
+\newcommand{\tilegrid}[6]{%
+\begin{scope}[shift={(#1,#2)}]
+  \ifnum#3>#4\def\shade{cream}\else\def\shade{sea}\fi
+  \fill[\shade] (0,0) rectangle ({#3*#5},{#4*#6});
+  \foreach \ii in {0,...,#5}
+    \draw[seam] ({\ii*#3},0)--({\ii*#3},{#4*#6});
+  \foreach \ii in {0,...,#6}
+    \draw[seam] (0,{\ii*#4})--({#3*#5},{\ii*#4});
+\end{scope}}
+\setlength{\emergencystretch}{1.7em}
+\setlength{\intextsep}{13pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{16pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{.88}
+\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.1}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title[One tall tile in a full column]{Pallet loading when a full column\\ allows one tall tile}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15, 90C10}
+\keywords{Pallet loading, packing congruent rectangles, line capacities,
+polynomial bit complexity, succinct certificates}
+\begin{document}
+\begin{abstract}
+Suppose a column holds at most \(f+1\) tiles. A list of \(f+1\)
+fits exactly when at most one stands tall, and any \(f\) fit.
+We determine the optimum in polynomial bit time at every width.
+The tile sides, both walls and the requested count are binary.
+In the main case four possible numbers of columns of tall tiles
+suffice. In the remaining width each horizontal layer has at most
+one block of tall tiles. We prove sufficiency of this form by
+sampling columns, pairing adjacent height intervals and comparing
+two alternating matchings. An optimum has a linear-bit description
+with polynomial-time access to any tile. Omitting the initial
+columns can lose a number of tiles asymptotic to \(f\).
+\end{abstract}
+\maketitle
+
+\section{One column can change the answer}\label{sec:start}
+
+How many \(5\times7\) tiles fit on an \(88\times22\) pallet?
+At most 55 by area. Figure~\ref{fig:lead} attains 55. The
+first column holds three tall tiles. The rest consists of four
+layers with thirteen tiles each. Requiring the entire packing
+to have the layer form defined below would give only 54.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[plate,x=.149cm,y=.149cm]
+ \tilegrid{0}{0}{5}{7}{1}{3}
+ \tilegrid{5}{0}{5}{7}{4}{1}
+ \tilegrid{25}{0}{7}{5}{9}{1}
+ \tilegrid{5}{7}{7}{5}{3}{1}
+ \tilegrid{26}{5}{5}{7}{4}{1}
+ \tilegrid{46}{5}{7}{5}{6}{1}
+ \tilegrid{5}{12}{7}{5}{6}{1}
+ \tilegrid{47}{10}{5}{7}{4}{1}
+ \tilegrid{67}{10}{7}{5}{3}{1}
+ \tilegrid{5}{17}{7}{5}{9}{1}
+ \tilegrid{68}{15}{5}{7}{4}{1}
+ \draw[rim] (0,0) rectangle (88,22);
+ \draw[ink,line width=1.1pt] (5,0)--(5,22);
+ \foreach \x in {0,5,26,47,68,88}
+   \node[below,caplabel] at (\x,-.4){\(\x\)};
+ \node[left,caplabel] at (-.5,11){\(22\)};
+ \foreach \x/\y/\n in {15/3.5/1,36/8.5/2,57/13.5/3,78/18.5/4}
+   \node[circle,fill=white,draw=ink,inner sep=1.35pt,font=\footnotesize]
+       at (\x,\y){\n};
+\end{tikzpicture}
+\caption{An optimal packing. The labels mark the four blocks
+of tall tiles, one in each layer. Their starting positions
+advance by \(21\), although each block has width \(20\).}
+\label{fig:lead}
+\end{figure}
+
+The height explains part of the pattern. Four tiles stacked
+vertically fit if and only if at most one stands tall.
+Three fit even if all stand tall. We show that this simple
+condition on columns suffices for a polynomial algorithm, even
+when the number of layers is exponentially large.
+
+\subsection*{The input}
+The pallet has width \(W\) and height \(H\).
+The tile sides are \(a<b=a+u\). We call a tile of width
+\(b\) horizontal, of type \(\hz\), and one of width \(a\)
+vertical, of type \(\vt\). Each tile has its own orientation.
+Translations are real, the edges stay parallel to the axes,
+and only intersections of interiors are forbidden. The two
+wall lengths, the two tile lengths and the prescribed count \(n\)
+are positive binary integers of total bit length \(B\).
+There is no coprimality restriction.
+
+By a column or row we mean a section along a generic
+vertical or horizontal line, respectively. Our hypothesis is
+\begin{equation}\label{eq:profile}
+ f=\fl{H/b}\ge1,\qquad m=f+1=\fl{H/a},\qquad
+             u\le H-ma<2u .
+\end{equation}
+Thus a column with \(m\) tiles, called \emph{full}, allows
+at most one \(\vt\), and one is possible. Every list of at
+most \(f\) tiles fits vertically. In particular \(u<a\).
+One may interchange the two walls before testing \eqref{eq:profile}.
+
+\begin{theorem}\label{th:main}
+Under \eqref{eq:profile}, with arbitrary \(W\), the optimum
+and a description of an optimal packing can be computed in
+polynomial bit time. The description has \(O(B)\) bits.
+It can be verified and any specified tile can be recovered
+in polynomial bit time.
+\end{theorem}
+
+Here is the decision test in the main case. Write
+\[
+ L=f-1,\quad W=Mb+w,\quad 0\le w<b,\quad
+ d=\ce{(a-w)/u},\quad G=n-mM .
+\]
+In particular \(d=0\) if \(w\ge a\).
+When \(G\le0\) the horizontal grid suffices.
+For the remaining requests we need at most four choices.
+
+\begin{theorem}[Four trials]\label{th:four}
+Suppose \eqref{eq:profile} holds, \(a>Lu\) and \(G>0\).
+Try
+\begin{equation}\label{eq:trials}
+                 j\in\{0,d,d+1,f-G+1\},
+                 \qquad 0\le ja\le W .
+\end{equation}
+Write \(W-ja=Cb+z\), \(0\le z<b\). For \(g\in\N\) put
+\begin{equation}\label{eq:R}
+ R_z(0)=0,\qquad R_z(g)=\ce{(ag-z)/u}\quad(g>0).
+\end{equation}
+Then \(n\) tiles fit if and only if for at least one trial
+there exist \(m\) nonnegative integers \(g_i\) such that
+\begin{align}
+          fj+mC+\sum_i g_i &\ge n,\label{eq:count}\\
+          \sum_i R_z(g_i)+\max(0,2t-m-1)&\le C,
+      \qquad t=\#\{i:g_i>0\}.\label{eq:price}
+\end{align}
+\end{theorem}
+
+The integer \(j\) counts initial columns of \(f\) vertical tiles.
+Each \(g_i\) is a gain above \(C\) tiles in one of the remaining
+layers. For Figure~\ref{fig:lead}, \(f=3,\ M=12,\ w=4\).
+Taking \(j=d=1\) leaves \(C=11,\ z=6\).
+Four gains of two cost \(4\cdot2+3=11\).
+
+\subsection*{Relation to earlier results}
+The general binary problem is Problem~55 of the Open Problems
+Project \cite{TOPP}. Listing all tiles may require exponentially
+many bits \cite{Marenco}. Line capacities underpin the equivalence
+of pallet instances studied by Martins and Dell \cite{MD}.
+We use the change of lengths in \cite[\S2]{One} and the
+circular counting and floor optimization arguments of
+\cite[\S\S7,22]{Uniform}, with proofs included below.
+
+For comparison, put \(q=\fl{W/a}-\fl{W/b}\).
+If \(f\ge2,\ a>Lu,\ w<a\) and \(q=1\), both axes have the single
+change considered in \cite{One}. Indeed
+\(H=fb+y\), where \(a-Lu\le y<a\), and \(W=Mb+w\).
+The horizontal and vertical thresholds there are \(d\) and \(L\),
+respectively. Our argument permits any number of changes along
+the width. The new step is to use one sample of columns to
+place the vertical tiles of its full columns into \(m\) overlapping
+height intervals. Pairing consecutive intervals recovers the
+cost of separating the blocks in \eqref{eq:price}.
+
+\FloatBarrier
+\section{From a list of gains to a packing}\label{sec:lay}
+
+We start with two reductions and the geometric meaning of a trial.
+Use half-open rectangles when counting incidences.
+
+\begin{lemma}[Changing lengths {\cite{One}}]\label{lem:path}
+Replace the widths and heights of the two types independently.
+Assume that every list of widths fitting the old wall fits the
+new one, and likewise for heights. Then every packing transfers
+with its orientations unchanged. With integral new lengths
+the new coordinates can be integral. Moreover the tiles of
+each column in the new packing have original heights fitting
+together in the original wall, and similarly for rows.
+\end{lemma}
+\begin{proof}
+For each pair choose one separating direction and order. On each
+axis these choices give an acyclic directed graph because all
+lengths are positive. Place each lower endpoint at the length
+of a longest path to its tile, summing the new lengths and omitting
+the last tile. Original lengths along every such path fit the
+original wall. Thus the new coordinates satisfy both the wall
+bounds and every chosen separation. Tiles on a common new column
+must have had vertical separations chosen between every pair.
+This proves the last assertion.
+\end{proof}
+
+\begin{proposition}[The two-grid case]\label{prop:flat}
+Suppose \eqref{eq:profile} and \(a\le Lu\). Put
+\(W=ka+v,\ 0\le v<a\), and \(h=\min(k,\fl{v/u})\).
+The optimum is \(fk+h\).
+\end{proposition}
+\begin{proof}
+Use \(k-h\) columns of \(f\) verticals and \(h\) columns
+of \(m\) horizontals. They occupy width \(ka+hu\).
+For an upper bound change the short and long sides to \(L,f\)
+and the two walls to \(Lk+h,f^2\). Any original row of
+\(k-\delta\) tiles has at most \(h+L\delta\) long widths,
+by \(a\le Lu\) and the definition of \(h\).
+The column condition \eqref{eq:profile} permits the change of
+height. Now \(0\le h<L\), so area in the new dimensions gives
+\(\fl{(Lk+h)f^2/(Lf)}=fk+h\).
+\end{proof}
+
+Henceforth \(a>Lu\). We can use height \(ma+u\) throughout.
+It admits the same vertical lists as \(H\), since
+\(fb\le ma+u\) and a full column admits exactly zero or
+one vertical. Lemma~\ref{lem:path} justifies this compaction.
+
+\begin{lemma}[Layer construction]\label{lem:construct}
+For any \(j\) with \(0\le ja\le W\), inequalities
+\eqref{eq:count} and \eqref{eq:price} suffice for a packing.
+\end{lemma}
+\begin{proof}
+Place \(j\) columns of \(f\) verticals on the left. Work in the
+remaining width \(Cb+z\), measuring positions from its left edge.
+Order the gains to minimize the number of adjacent positive pairs.
+This minimum is
+\[
+                         c_m(t)=\max(0,2t-m-1).
+\]
+Indeed the zeros can separate the positives into at most \(m-t+1\)
+runs. Place one zero after each of the first \(\min(t,m-t)\)
+positives, then append all remaining entries.
+
+Number the layers upwards from \(i=0\). In layer \(i\), write
+\(g=g_i\) and \(r=R_z(g)\). Let \(p_i\) be the sum of the costs
+\(R_z\) in earlier layers plus the number of adjacent positive
+pairs whose second member is at or before \(i\).
+Use \(p_i\) horizontal tiles at height \(ia+u\) starting at zero.
+Starting at \(p_i b\), place a block of \(r+g\) verticals
+at height \(ia\) if \(g>0\). Its width is
+\[
+          a(r+g)=rb+\varepsilon,\qquad
+          \varepsilon=ag-ur\le z .
+\]
+If \(g=0\), leave a gap of width \(z\) instead. In either case
+follow this by \(C-p_i-r\) horizontal tiles at height \(ia\).
+The price inequality makes all counts nonnegative and each
+layer fits.
+
+The elevated horizontal prefix in the next layer clears the
+current one. For adjacent positive gains the next block begins
+at \((p_i+r+1)b\), beyond the current block. When the next
+gain is zero, its gap absorbs any overhang beyond \((p_i+r)b\).
+After a zero gain the next prefix ends at the same position,
+so the next block can start there. These checks separate every
+pair of adjacent layers. Layers farther apart are disjoint
+since \(b<2a\). Counting gives \eqref{eq:count}.
+\end{proof}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[plate,x=.27cm,y=.27cm]
+ \begin{scope}[shift={(0,2.5)}]
+  \node[labeltext] at (12,16.5) {Consecutive gains};
+  \tilegrid{0}{0}{5}{7}{2}{1}
+  \tilegrid{10}{0}{7}{5}{2}{1}
+  \tilegrid{0}{7}{7}{5}{2}{1}
+  \tilegrid{14}{5}{5}{7}{2}{1}
+  \draw[rim] (0,0) rectangle (24,12);
+  \draw[amber,line width=1.1pt] (10,5)--(10,7)--(14,7)--(14,5);
+  \foreach \x in {0,10,14,24} \node[below,caplabel] at (\x,-.35){\(\x\)};
+  \node[caplabel] at (12,6){\(4\)};
+ \end{scope}
+ \begin{scope}[shift={(30,0)}]
+  \node[labeltext] at (8.5,19) {A zero in between};
+  \tilegrid{0}{0}{5}{7}{2}{1}
+  \tilegrid{10}{0}{7}{5}{1}{1}
+  \tilegrid{0}{7}{7}{5}{1}{1}
+  \tilegrid{10}{5}{7}{5}{1}{1}
+  \tilegrid{0}{12}{7}{5}{1}{1}
+  \tilegrid{7}{10}{5}{7}{2}{1}
+  \draw[rim] (0,0) rectangle (17,17);
+  \draw[amber,line width=1pt] (7,7) rectangle (10,10);
+  \node[caplabel] at (8.5,8.5){\(3\)};
+  \foreach \x in {0,7,10,17} \node[below,caplabel] at (\x,-.35){\(\x\)};
+ \end{scope}
+\end{tikzpicture}
+\caption{In both examples \(a=5,\ b=7,\ z=3\).
+Each gain of one uses two verticals. At left the second block
+starts at 14, leaving four units between its left edge and
+the first block's right edge. At right a gap of width three in
+the middle layer lets the next block start at 7.}
+\label{fig:layers}
+\end{figure}
+\FloatBarrier
+\section{Sampling columns}\label{sec:sample}
+
+For \(x\ge0\) integral, write
+\[
+ P(x)=\fl{\frac{ux+w}{a}},\qquad R(g)=R_w(g).
+\]
+Thus \(P(x)\ge g\) precisely when \(x\ge R(g)\).
+A row with \(M-x\) horizontal tiles accommodates at most
+\(x+P(x)\) verticals, so it has at most \(M+P(x)\) tiles.
+Let \(P_s(C)\) be the maximum of \(\sum_i P(x_i)\) over \(s\)
+nonnegative integers of sum \(C\). Equivalently, this is the
+largest total gain on at most \(s\) positions with total cost
+\(\sum_iR(g_i)\le C\), ignoring adjacency.
+Here and below \(R(0)=0\) even when \(P(0)=1\).
+
+Take integral positions and sample the unit columns of each
+residue modulo \(b\). There are \(b-w\) small samples of size
+\(M\) and \(w\) large samples of size \(M+1\). Every horizontal
+tile meets each sample exactly once. Every vertical tile meets
+it at most once.
+
+\begin{lemma}[Circular count {\cite{Uniform}}]\label{lem:circle}
+Suppose each small sample has at most \(C\) vertical hits and each
+large one at most \(C+s\), with \(s\ge1\). The number \(Y\) of
+vertical tiles satisfies \(Y\le C+P_s(C)\).
+\end{lemma}
+\begin{proof}
+On the directed cycle of length \(b\), each vertical tile covers
+an arc of length \(a\) starting at its left residue. Insert unit
+arcs until the multiplicity of each edge is \(C\), plus \(s\)
+on the path of length \(w\) from zero. Regard each arc as a
+single directed edge between its endpoints. By the degree
+balances the resulting multigraph decomposes into \(s\) paths
+from 0 to \(w\) and cycles. For \(w=0\) take empty paths.
+Assign each cycle to any path for counting. The resulting length
+totals are \(x_i b+w\), with \(x_i\ge0\) and \(\sum x_i=C\).
+At most \(\fl{(x_i b+w)/a}=x_i+P(x_i)\) of the original arcs
+can be in part \(i\). Sum these bounds.
+\end{proof}
+
+Let \(X=fM+T\) be the number of horizontal tiles in a packing
+of \(mM+G\) tiles. Hence \(Y=M+G-T\).
+
+\begin{lemma}\label{lem:sample}
+If \(T\ge f\), then \(M\ge T\) and \(G\le P_m(M-f)\).
+If \(f\ge2\) and \(T<f\), write
+\begin{equation}\label{eq:counts}
+ T=-f\ell+r,\quad 0\le r<f,\quad
+ C=M+L\ell-r,\quad Z=G+\ell .
+\end{equation}
+Then \(0\le\ell\le M,\ C\ge0,\ Y=C+Z\).
+The bounds on vertical hits are \(C\) and \(C+f\), respectively,
+and \(Z\le P_f(C)\).
+\end{lemma}
+\begin{proof}
+For \(T\ge f\), the full column bound gives at most
+\(mM-X=M-T\) vertical hits on a small sample and \(m\) more
+on a large one. Apply Lemma~\ref{lem:circle}.
+
+Now suppose \(f\ge2\) and \(T<f\). If a column contains
+\(h\) horizontals and \(1+i\) verticals, then
+\[
+ f-h\ \ge\ \max\{i,fi/L\}\qquad(-1\le i\le L).
+\]
+For \(i=-1,0\) this is the full column bound. Otherwise the
+column has at most \(f\) tiles, so \(f-h\ge i+1\).
+Summation over a sample of size \(k\) gives at most
+\[
+ k+I(fk-X)\quad\text{vertical hits},\qquad
+ I(y)=y-\max(0,\ce{y/f}) .
+\]
+Substituting \(M,M+1\) yields the bounds \(C,C+f\).
+A small sample exists, giving \(C\ge0\), and \(X\ge0\)
+gives \(\ell\le M\). The remaining claims follow by substitution
+and Lemma~\ref{lem:circle}.
+\end{proof}
+
+For \(f=1\) the first case is attained by the layer rule at
+\(j=0\), since there is at most one adjacent pair. When \(T\le0\)
+we have \(X\le M\). Vertical tiles have disjoint horizontal
+projections, so \(Y\le\fl{W/a}=M+P(M)\). One positive layer
+suffices to attain the latter bound on the total gain. This
+proves Theorem~\ref{th:four} for \(f=1\).
+
+\begin{corollary}[A one-tile interval]\label{cor:one}
+For \(f\ge2\) and \(M\ge d\), put
+\[
+ U=\max\{P_m(M-f),P_f(M),U_3\},\qquad
+ U_3=\begin{cases}
+ f-\ce{(fd-M)/L}& d<L,\ M<fd,\\
+ 0&\text{otherwise}.
+ \end{cases}
+\]
+Ignore a term with negative budget. The optimum lies between
+\(mM+U-1\) and \(mM+U\). For \(M<d\) the optimum is \(mM\).
+\end{corollary}
+\begin{proof}
+For \(M<d\) every horizontal list has at most \(M\) entries.
+Apply Lemma~\ref{lem:path} with unit squares on an \(M\) by \(m\)
+board. For the upper bound with \(M\ge d\), consider an optimum,
+so \(G\ge0\). Only the second case of Lemma~\ref{lem:sample}
+needs discussion.
+The first gain in a position costs \(d\), and each further
+unit costs at least \(L\), since \(a>Lu\). In a tuple attaining
+\(P_f(M+L\ell)\), delete \(\ell\) units. If \(d\ge L\)
+or the total was at least \(f+\ell\), we can save \(L\ell\)
+and obtain \(G\le P_f(M)\). Otherwise \(G<f\). When
+\(M\ge fd\) the \(f\) first gains fit. When \(M<fd\), a total
+of \(z\) gains costs at least \(fd+L(z-f)\), giving \(G\le U_3\).
+
+For the lower bound, \(P_m(M-f)\) pays all adjacencies.
+From a tuple for \(P_f(M)\), deleting one unit above a first
+gain pays at least \(L\), enough for all adjacencies on at most
+\(f\) positive positions. A first gain does as well when \(d\ge L\).
+
+It remains to handle \(d<L\), including the case with only first
+gains. Write \(h=\max(0,\ce{(fd-M)/L})\).
+It suffices to achieve \(f-h-1\), since
+\(\fl{M/d}\le f-h\) when \(M<fd\).
+For \(h\ge d-1\), \(d+1\) columns of verticals fit in
+\(db+w\), giving gain \(f-d\) with horizontal layers in the
+rest. Otherwise choose \(j=h+2\), with \(j\le d\).
+Use a unit gain in every remaining layer. Each costs \(d-j\),
+and \(M-j\ge m(d-j)+f\) follows from \(M\ge fd-Lh\).
+The net gain is \(m-j=f-h-1\).
+\end{proof}
+\section{Forcing a tight sample}\label{sec:tight}
+
+In this section and the next two, assume \(f\ge2,\ a>Lu\),
+and suppose that a packing of \(mM+G\) tiles with \(G>0\)
+exists although every trial \eqref{eq:trials} fails.
+We derive a contradiction. We may take the count to be exact
+by deleting excess tiles. We have \(M\ge d\) by
+Corollary~\ref{cor:one}. The case \(T\ge f\) in
+Lemma~\ref{lem:sample} would succeed at \(j=0\).
+Use \eqref{eq:counts} from now on.
+
+\begin{lemma}\label{lem:spend}
+We have \(G>f-d\). If \(G\le f\), then
+\begin{equation}\label{eq:spend}
+                  M<md-f(f-G).
+\end{equation}
+\end{lemma}
+\begin{proof}
+First take \(j=d+1\). As \(db+w\ge(d+1)a\), we can keep
+\(M-d\) horizontal tiles per layer. This gives gain \(f-d\).
+Now if \(G\le f\), take \(j=f-G+1\), so \(1\le j\le d\).
+After the pure columns, the residual width is
+\((M-j)b+w+ju\), with \(w+ju<b\).
+Unit gains in all \(m\) layers cost \(m(d-j)+f\) including
+adjacencies. They would fit if \(M\ge md-f(f-G)\), giving
+net gain \(m-j=G\).
+\end{proof}
+
+\begin{lemma}[Excluded lists]\label{lem:list}
+Let \(\kappa=L\), or take \(\kappa=f\) when \(a\ge fu\).
+Consider at most \(m\) nonnegative gains of sum at least \(Z+1\).
+Their total cost under \(R\) is greater than
+\[
+ M+\kappa\ell-\eta,\qquad
+ \eta=\begin{cases}
+ 1 &\text{if }\kappa=L\text{ and all }m\text{ entries are positive},\\
+ 0 &\text{otherwise}.
+ \end{cases}
+\]
+Here we charge no adjacencies.
+\end{lemma}
+\begin{proof}
+Suppose the indicated budget suffices. Trim the total to
+\(Z+1=G+\ell+1\) and let \(t\) be the number of remaining
+positive entries. This can only relax the budget.
+Every unit above the first in a position costs at least \(\kappa\).
+If \(t\le G\), delete \(\ell+1\) such units. If
+\(d\ge\kappa\), arbitrary units can be deleted at the same
+saving. In either case the remaining cost is at most
+\(M-\kappa-\eta\). At most \(f\) adjacencies are needed,
+and at most \(f-1\) if \(t\le f\), so \(j=0\) succeeds.
+
+Otherwise \(t\ge G+1,\ d<\kappa\), hence \(G\le f\).
+By the first and subsequent costs,
+\[
+ M\ge td-\kappa(t-G-1)
+   \ge td-f(t-G-1)
+   =md-f(f-G)+(f-d)(m-t).
+\]
+This contradicts Lemma~\ref{lem:spend}.
+\end{proof}
+
+\subsection*{A change of height}
+
+Keep all widths. Set the heights of \(\hz,\vt\) to
+\(L=f-1\) and \(f\), and the wall height to \(f^2\).
+Lemma~\ref{lem:path} applies. A list of at most \(f\)
+tiles still fits, and a full list with one vertical uses
+\(fL+f=f^2\). The original cap of \(m\) tiles per column
+continues to hold even for \(f=2\), when the new height alone
+would permit four horizontals. Use integral positions.
+
+Some small sample of \(M\) columns has exactly \(C\) vertical
+hits. Otherwise \(C\ge1\) and the bounds on the two sample sizes
+become \(C-1\) and \(C-1+m\). Lemma~\ref{lem:circle} yields
+\[
+             C+Z=Y\le C-1+P_m(C-1).
+\]
+This gives an excluded list in Lemma~\ref{lem:list} with
+\(\kappa=L\), since \(C-1\le M+L\ell-1\).
+
+Fix such a sample. The number of tiles meeting it is
+\(X+C=mM-\ell\), and the total number of vacant unit cells
+on it is
+\begin{equation}\label{eq:unused}
+                  f^2M-LX-fC=r<f .
+\end{equation}
+A column with fewer than \(f\) tiles would have at least \(f\)
+vacancies. Thus exactly \(\ell\) columns have \(f\) tiles,
+and all other sampled columns are full. We call the former
+\emph{short}. Every full column has either one vertical and
+no vacancies or all horizontals and one vacancy. In a short
+column the number of horizontals equals the number of vacancies.
+Let \(r_0\) count the all-horizontal full columns and let
+\(r_1\) count all horizontal hits in the short columns.
+Then
+\[
+                       r_0+r_1=r .
+\]
+
+\subsection*{Overlapping bands}
+
+In a full column the vertical tile, if present, starts
+after some number \(i\) of horizontals and no gap.
+Thus it occupies one of the \(m\) bands
+\[
+             I_i=[iL,iL+f),\qquad 0\le i\le f .
+\]
+Let \(c_i\) count the sampled full columns with their vertical
+in band \(I_i\), so
+\begin{equation}\label{eq:c}
+                \sum_i c_i=M-\ell-r_0 .
+\end{equation}
+Consecutive bands overlap on the single unit row at \(iL\)
+for \(1\le i\le f\). These \(f\) rows have distinct residues
+modulo \(f\). Each residue class of rows therefore partitions
+the bands into singletons and one adjacent pair, as shown in
+Figure~\ref{fig:bands}. Each band contains one row of the class,
+and the pair shares a row.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[plate,x=.72cm,y=.205cm]
+  \begin{scope}
+   \foreach \i in {0,...,5}{
+     \draw[seam,fill=sea] (\i,{4*\i}) rectangle +(.78,5);
+     \node[caplabel,below] at ({\i+.39},-.65){\(I_{\i}\)};
+   }
+   \foreach \y in {3,8,13,18,23}{
+     \fill[amber,opacity=.18] (-.4,\y) rectangle +(6.65,1);
+     \draw[amber,line width=.6pt] (-.4,{\y+.5})--(6.25,{\y+.5});
+     \node[caplabel,left] at (-.46,{\y+.5}){\(\y\)};
+   }
+   \node[labeltext] at (3,28.4) {Five rows, six bands};
+  \end{scope}
+  \begin{scope}[shift={(9,0)}]
+    \node[labeltext] at (3,28.4) {The induced partition};
+    \foreach \y/\n in {3/0,13/3,18/4,23/5}{
+     \draw[seam,fill=foam,rounded corners=2pt] (2,{\y-1}) rectangle +(2,3);
+     \node at (3,{\y+.5}){\(\{\n\}\)};
+    }
+    \draw[seam,fill=cream,rounded corners=2pt] (1.4,7) rectangle +(3.2,3);
+    \node at (3,8.5){\(\{1,2\}\)};
+    \foreach \y in {3,8,13,18,23}
+      \draw[guide] (-2.75,{\y+.5})--(1.28,{\y+.5});
+    \node[caplabel] at (3,-2.1){Rows \(3\bmod 5\)};
+  \end{scope}
+\end{tikzpicture}
+\caption{For \(f=5\), consecutive vertical bands start four
+rows apart. In the indicated row class, only bands 1 and 2 meet
+the same row. The horizontal axis on the left indexes the bands.}
+\label{fig:bands}
+\end{figure}
+
+Call a row class \emph{clean} if all its intersections with the
+fixed column sample are occupied. At most \(r\) classes are
+unclean. On the path with vertices \(0,\ldots,f\), call an edge
+clean when the class pairing its endpoints is clean.
+For a singleton or pair \(S\) write
+\[
+             c(S)=\sum_{i\in S}c_i,\qquad
+             g(S)=P(c(S)+\ell),\qquad g_i=g(\{i\}).
+\]
+
+\begin{lemma}\label{lem:class}
+In a clean class, let \(h_S\) count horizontal hits in short
+columns on the row for \(S\). That row has precisely \(M+g(S)\)
+tiles. Over the \(f\) groups in the class,
+\[
+ \sum_S h_S=r_1,\qquad \sum_S g(S)=Z,\qquad
+                 R(g(S))\le c(S)+\ell-h_S .
+\]
+\end{lemma}
+\begin{proof}
+In the full sampled columns that row has \(c(S)\) vertical
+hits and no vacancies. Every horizontal tile meets the sample
+exactly once. Thus the horizontal count on the row is
+\(M-\ell-c(S)+h_S\), giving at most
+\(M+P(c(S)+\ell-h_S)\) tiles. Each short column contributes
+\(f\) occupied cells to this row class, one per vertical tile
+and the rest horizontal hits. This gives the first sum.
+
+The \(f\) rows together have \(fM-C\) horizontal tiles since
+every sampled vertical hit occurs in exactly one of them.
+They contain all \(Y=C+Z\) vertical tiles, each once, so the
+total gain is \(Z\). But the upper estimates \(g(S)\) cost
+at most
+\[
+              \sum_S(c(S)+\ell)=M+L\ell-r_0 .
+\]
+Lemma~\ref{lem:list} with \(\kappa=L\) on these \(f\)
+entries bounds their sum by \(Z\). All the row estimates are
+therefore equalities, as required.
+\end{proof}
+
+\FloatBarrier
+\section{Pairing the bands}\label{sec:matching}
+
+\begin{proposition}\label{prop:matching}
+If \(\sum_i g_i\le Z\), one of the four trials succeeds.
+In particular this holds if \(a\ge fu\).
+\end{proposition}
+\begin{proof}
+The last assertion follows from Lemma~\ref{lem:list} with
+\(\kappa=f\), since the \(m\) singletons together cost at most
+\(M+f\ell-r_0\). Assume \(\sum_i g_i\le Z\). Comparing
+the singletons with the class of any clean edge \(e=\{i,i+1\}\)
+gives
+\begin{equation}\label{eq:merge}
+                       g_i+g_{i+1}\le g(e).
+\end{equation}
+
+Delete the unclean edges of the path. In each component pair
+consecutive vertices disjointly, leaving at most one unmatched.
+There are at most \(r+1\) components, so the number \(t\) of
+resulting groups satisfies \(2t\le m+r+1\). At least one pair
+is chosen since \(r<f\).
+Begin with the clean class of one chosen pair.
+For each of the other pairs replace its two singleton gains in
+this starting list by their sum.
+
+We check the joint cost of these replacements. The two
+singleton rows in the starting class are at distance \(f\),
+with their overlap row strictly between them. A short column
+with horizontal hits in both singleton rows must have a
+horizontal hit at the overlap. Indeed that cell is occupied
+by cleanness of the new edge. A vertical tile of height \(f\)
+cannot occupy it without hitting one of the two singleton rows.
+Consequently, writing \(h_i,h_{i+1}\) for the singleton counts
+in the starting class, and \(h_e\) for the count on the
+overlap in its own class, we have
+\[
+                    h_i+h_{i+1}\le\ell+h_e .
+\]
+By \eqref{eq:merge} and Lemma~\ref{lem:class},
+\[
+\begin{aligned}
+ R(g_i+g_{i+1})
+ &\le R(g(e))\le c_i+c_{i+1}+\ell-h_e\\
+ &\le (c_i+\ell-h_i)+(c_{i+1}+\ell-h_{i+1}).
+\end{aligned}
+\]
+Thus all the new gains retain total \(Z\) at cost at most
+\(M+L\ell-r_0-r_1=C\).
+
+Let \(t'\le t\) be the number of positive entries.
+If \(t'\le G\) or \(d\ge L\), delete \(\ell\) units at a
+saving of at least \(L\ell\), deleting only above the first
+unit when necessary. At most \(M-r\) slots have been used,
+and \(c_m(t')\le r\) pays the adjacencies. This gives the
+trial \(j=0\).
+
+Otherwise \(d\le f-2\) and \(G<t'\le t\le f\).
+The cost of the first and subsequent gains implies
+\[
+                 M\ge t'd-L(t'-G)+r .
+\]
+Subtract \(md-f(f-G)\) from the right hand side. The difference is
+\[
+ (f-d)(f-t')+(t'-G)+r-d
+ \ \ge\ 2(f-t')+1+r-d\ \ge\ f-1-d\ \ge0
+\]
+by \(2t'\le m+r+1\), contradicting \eqref{eq:spend}.
+\end{proof}
+
+Only the case \(Lu<a<fu\) remains, with
+\(\sum_i g_i>Z\). In that case separating a paired row into its
+two bands would create extra gains. We take the same amount
+from every singleton to account for the excess.
+
+\section{When the singleton gains are too large}\label{sec:large}
+
+Put
+\[
+ \gamma=a-Lu,\qquad 0<\gamma<u,\qquad D=\sum_i g_i-Z>0 .
+\]
+Removing any single term \(g_i\) leaves \(f\) entries with
+cost at most \(M+L\ell\), by \eqref{eq:c}. Thus their sum is
+at most \(Z\), by Lemma~\ref{lem:list}. It follows that
+\[
+ x_i=g_i-D\ge0,\qquad
+                g(e)=D+x_i+x_{i+1}\quad(e\text{ clean}).
+\]
+The second identity compares the total on the clean class
+to the singleton total. Here \(D\) is a common subtraction
+from each of the \(m\) gains.
+
+For any positive integer \(D\) put
+\begin{equation}\label{eq:offsets}
+ \begin{gathered}
+ p_D=R(D),\qquad Q_D=M-p_D,\qquad
+ \lambda_D=w+up_D-aD,\quad 0\le\lambda_D<u,\\
+ T_D=G+p_D-fD,\qquad h=\ce{m/2}.
+ \end{gathered}
+\end{equation}
+Consider two arithmetic tests, using the cost
+\(R_{\lambda_D}\) of \eqref{eq:R}. All entries in a test
+are nonnegative integers and their sum is the indicated gain.
+\begin{center}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Test & Entries & Gain & Maximum total cost\\
+\midrule
+A & \(h\) & \(\max(0,T_D)\) & \(Q_D\)\\
+B & \(m\) & \(T_D-1\) & \(Q_D-f\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+A negative gain or budget means that the test fails.
+
+Passing test A gives a packing with \(j=p_D+D\) pure columns,
+leaving \(Q_Db+\lambda_D\). At most \(h\) positive entries
+can be arranged without adjacency. Passing test B gives one
+with \(j=p_D+D-1\) pure columns, leaving \(Q_Db+a+\lambda_D\).
+Add one to every entry in B. Its cost stays unchanged because
+\(R_{a+\lambda_D}(x+1)=R_{\lambda_D}(x)\) even at \(x=0\).
+The \(f\) reserved slots pay all adjacencies.
+In either case substitution in \eqref{eq:count} gives at least
+the requested number. We first show that one test passes
+at the observed \(D\), then move the test to \(D=1\).
+
+\begin{lemma}\label{lem:reduce}
+With \(D=\sum_i g_i-Z>0\), at least one of A and B passes.
+\end{lemma}
+\begin{proof}
+Write \(p=p_D,\ Q=Q_D,\ \lambda=\lambda_D\) and \(t=\ell-p\),
+where \(t\) here may have either sign.
+Since \(D\le g_i=P(c_i+\ell)\) and \(c_i+\ell\le M\),
+we have \(p\le M\). For \(x\ge0\),
+\[
+      R(D+x)=p+R_\lambda(x).
+\]
+Thus \(s_i=c_i+t-R_\lambda(x_i)\ge0\).
+Writing \(S=\sum_i s_i\), \eqref{eq:c} yields
+\begin{equation}\label{eq:totalcost}
+ \sum_i x_i=T_D+t,\qquad
+ \sum_i R_\lambda(x_i)=Q+ft-r_0-S .
+\end{equation}
+If \(T_D\le0\), test A passes. If \(t<0\), add \(-t-1\)
+units to one term. Every unit costs at most \(f\) since
+\(a<fu\). This gives B by \eqref{eq:totalcost}.
+Take \(t\ge0,\ T_D>0\) from now on.
+
+For each edge \(e=\{i,i+1\}\), let
+\[
+ \delta_e=R_\lambda(x_i+x_{i+1})-R_\lambda(x_i)-R_\lambda(x_{i+1}).
+\]
+The possible values are \(-1,0,1\), by taking ceilings with
+offset \(\lambda/u\in[0,1)\). At any clean edge,
+Lemma~\ref{lem:class} gives
+\[
+ R_\lambda(x_i+x_{i+1})\le c_i+c_{i+1}+t-h_e .
+\]
+For the other singletons of that class we have
+\(R_\lambda(x_j)\le c_j+t-h_j\). Consequently
+\begin{equation}\label{eq:two}
+              s_i+s_{i+1}\ge t+\delta_e,\qquad
+              S\ge t+\delta_e+r_1 \qquad(e\text{ clean}).
+\end{equation}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[plate,x=1.03cm,y=.83cm]
+\foreach \height/\last/\first/\finish/\col in
+ {4/5/0/4/sea,3/5/1/3/gold,1.2/6/0/4/sea,.2/6/1/5/gold}{
+ \begin{scope}[shift={(0,\height)}]
+   \draw[guide] (0,0)--(\last,0);
+   \pgfmathtruncatemacro{\secondvertex}{\first+2}
+   \foreach \i in {\first,\secondvertex,...,\finish}{
+       \draw[fill=\col!65,draw=ink,rounded corners=5pt,line width=.48pt]
+          (\i-.32,-.38) rectangle +(1.64,.76);}
+   \foreach \v in {0,...,\last}
+      \node[caplabel,circle,fill=white,draw=ink,minimum size=4.4mm] at (\v,0){\(\v\)};
+ \end{scope}}
+\node[left,labeltext] at (-.8,3.5) {\(m=6\)};
+\node[left,labeltext] at (-.8,.7) {\(m=7\)};
+\node[right,caplabel] at (6.6,4) {3 groups};
+\node[right,caplabel] at (6.6,3) {4 groups};
+\node[right,caplabel] at (6.6,1.2) {4 groups};
+\node[right,caplabel] at (6.6,.2) {4 groups};
+\end{tikzpicture}
+\caption{Two ways to pair consecutive vertices, now including
+unclean edges. Every edge is used exactly once between the
+two lists. For even \(m\), the second list needs one further
+merger to leave \(\lceil m/2\rceil\) groups.}
+\label{fig:alternate}
+\end{figure}
+
+Use either alternating set of edges in Figure~\ref{fig:alternate}.
+Add together the entries in each chosen pair. Delete \(t\)
+units, saving at least \(Lt\) since even a first unit costs
+at least \(L\) for \(\lambda<u\). When \(m\) is odd each
+alternating choice leaves \(h\) groups. When \(m\) is even,
+one choice leaves \(h\) and the other \(h+1\). In the latter
+case merge two arbitrary groups at cost at most one. Thus test A
+passes if one alternating set has sum of its \(\delta_e\)'s,
+plus one for the possible extra merger, at most
+\[
+                         B_0=S+r_0-t .
+\]
+Indeed the final cost is then at most
+\(Q+ft-r_0-S+B_0-Lt=Q\).
+
+First suppose no clean edge has \(\delta_e=1\).
+If some clean edge has \(\delta_e=0\), then \(B_0\ge r\)
+by \eqref{eq:two}. An alternating set needing no extra merger
+suffices since at most \(r\) edges are unclean.
+If all clean edges have \(\delta_e=-1\), then \(B_0\ge r-1\).
+The same choice works if it includes a clean edge.
+Otherwise we can assume \(m\) is even and all \(m/2\) edges
+of that choice are unclean, since at least one clean edge exists.
+The other choice costs at most \(r-m/2+1\le r-1\),
+as \(m\ge4\) in the even case.
+
+Now let some clean edge have \(\delta_e=1\).
+Then \(S\ge t+1+r_1\). If \(t\ge1\), there are at most
+\(2S/(t+1)\) clean edges of value one by the first inequality
+in \eqref{eq:two}. Therefore
+\[
+              \sum_e\delta_e\le r+\frac{2S}{t+1}
+                   \le 2(S+r_0-t)=2B_0 .
+\]
+For the second inequality it suffices to check \(S=t+1+r_1\),
+where it reduces to \(2r_1/(t+1)\le r\).
+Including the possible extra merger, the two alternating
+costs sum to at most \(2B_0+1\). At least one is at most
+\(B_0\), by integrality.
+
+Finally if \(t=0\), then \(S+r_0\ge1\).
+Delete one unit from a positive \(x_i\). By \eqref{eq:totalcost}
+the resulting gain is \(T_D-1\) at cost at most
+\(Q-1-L=Q-f\). This is test B.
+\end{proof}
+
+\begin{lemma}\label{lem:retreat}
+If test A or B passes at any positive integer \(D\), at least
+one test passes at 1.
+\end{lemma}
+\begin{proof}
+The increments of \(p_D=LD+\ce{(\gamma D-w)/u}\)
+are \(L\) or \(f\). From 1 to \(D\) let there be \(v\)
+increments of size \(L\) and \(k\) of size \(f\).
+Thus
+\begin{equation}\label{eq:retreat}
+\begin{aligned}
+ Q_1&=Q_D+Lv+fk, & T_1&=T_D+v,\\
+ \lambda_D-\lambda_1&=k(u-\gamma)-v\gamma .
+\end{aligned}
+\end{equation}
+To move a passing list back to 1, add \(v\) units to any one
+entry. Under the new remainder that entry costs at most
+\(Lv+k\) more, because
+\[
+           av+\lambda_D-\lambda_1=Luv+k(u-\gamma).
+\]
+If test A now has excess gains they can be deleted. When
+\(k=0\), no other cost increases and we are done.
+Otherwise each remaining entry costs at most one extra slot.
+Test A therefore moves back to 1 since \(k+h-1\le fk\).
+The same holds for B if \(k\ge2\), since \(k+f\le fk\).
+
+Suppose B passes and \(k=1\).
+If some entry has no increase in cost at the new remainder,
+add \(v\) units to a different entry. The total increase
+is at most \(Lv+1+(f-1)=Lv+f\), as required.
+Otherwise every entry has cost one higher, and its new cost
+equals \(R_0(x)=\ce{ax/u}\), since the old cost differs
+from \(R_0(x)\) by at most one.
+
+In this last case add \(v+1\) units to one entry instead.
+Its increase is exactly \(Lv+f\), by
+\[
+       a(v+1)+\lambda_D-\lambda_1=Lu(v+1)+u .
+\]
+The other \(f\) entries together cost \(f\) more.
+Thus the total is at most \(Q_D-f+Lv+2f=Q_1\), with gain
+\(T_D-1+v+1=T_1\). Merge all the other entries into
+the increased entry at no further cost, using
+\[
+       R_{\lambda_1}(y+x)\le R_{\lambda_1}(y)+R_0(x).
+\]
+This gives test A at 1.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:four}]
+Lemma~\ref{lem:construct} proves sufficiency. For necessity the
+case \(f=1\) was settled in Section~\ref{sec:sample}. If all
+four trials failed in the presence of a packing for \(f\ge2\),
+Proposition~\ref{prop:matching} would force both \(a<fu\) and
+a positive singleton excess. Lemmas~\ref{lem:reduce}
+and~\ref{lem:retreat} give A or B at 1.
+These are precisely the constructions with \(j=d+1\)
+or \(j=d\), respectively, a contradiction.
+\end{proof}
+\FloatBarrier
+\section{Solving a trial in polynomial bit time}\label{sec:algorithm}
+
+The number \(m\) of layers and even the prescribed number of
+tiles can greatly exceed the length of the input. We show how
+to avoid iteration over either quantity.
+
+\begin{lemma}[Sums of floors {\cite{Uniform}}]\label{lem:hull}
+For integers \(p,r,q\), with \(q>0\), let
+\(F(x)=\fl{(px+r)/q}\) on a finite integer interval.
+Write \(F^*\) for the upper boundary of the convex hull of
+its graph on that interval. For \(t\ge1\) and an integral sum
+\(S\) with mean in the interval,
+\[
+ \max\left\{\sum_{i=1}^t F(x_i):\ \sum_{i=1}^t x_i=S\right\}
+     =\fl{tF^*(S/t)} .
+\]
+The hull, the maximum and an attaining tuple with at most
+three distinct values given by multiplicity can be computed
+in polynomial bit time. Negation gives the corresponding result
+for minimizing sums of ceilings.
+\end{lemma}
+
+\begin{proof}
+The upper bound follows by concavity.
+If the mean is a vertex use it throughout. On an edge
+with abscissas \(x<y\), write \(S-tx=k(y-x)+e\) with
+\(0\le e<y-x\). Use \(k\) copies of \(y\) and the remaining
+copies of \(x\), increasing one of the latter by \(e\)
+when \(e>0\). Only that modified entry can lose anything
+from interpolation. Its loss is less than one since the
+unrounded affine function lies above the edge.
+
+For the hull algorithm translate to \([0,N]\) and remove an
+integral affine part by Euclidean division, leaving
+\(0\le p,r<q\). Keep the endpoints. If \(F(N)=0\)
+we are done. Otherwise \(p>0\) and the first occurrence
+of each positive level suffices in addition to the endpoints.
+Indeed maximizing \(F(x)-\theta x\) for \(\theta>0\)
+uses only such first occurrences or zero. For \(\theta\le0\)
+the last point attains the maximum.
+
+Put \(Y=F(N)\). The first occurrence of level \(Y-j\) has
+abscissa
+\[
+             -\fl{\frac{qj+r-qY}{p}},
+                   \qquad 0\le j<Y .
+\]
+For \(\theta>0\), the objective on these candidates is a
+constant plus \(\theta\) times this last floor before negation,
+minus \(j\). Thus it suffices to compute the upper hull of
+the displayed floor before negation, map its vertices back,
+adjoin the endpoints and take the upper boundary. Restore the
+removed affine part. The denominators follow the Euclidean
+algorithm, and each level adds at most two candidate vertices.
+All coordinates and products used to compare slopes have
+polynomial bit length. In particular the interval length never
+increases and the next offset has absolute value at most
+\(q(N+1)\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Proposition~\ref{prop:flat} supplies the first case.
+Otherwise apply Theorem~\ref{th:four}. At a trial \(j\),
+write \(W-ja=Cb+z\) and set \(N=n-fj-mC\). If \(N\le0\)
+no gains are needed. Otherwise trim any successful list to sum
+exactly \(N\), since neither cost nor the number of positives
+can increase. For a fixed number \(t\) of positive entries,
+\(1\le t\le\min(N,m)\), let \(R_*\) be the lower hull of
+\(R_z\) on the positive integers from 1 to \(N\).
+The minimum price is
+\begin{equation}\label{eq:fixed}
+               \ce{tR_*(N/t)}+c_m(t).
+\end{equation}
+This follows from Lemma~\ref{lem:hull} and the ordering in
+Lemma~\ref{lem:construct}.
+
+Before rounding, the expression in \eqref{eq:fixed} is
+piecewise affine in \(t\). Indeed an edge of the form
+\(Ax+D\) contributes \(AN+Dt\). Hence it suffices to try
+the first and last integers of each piece, with breakpoints
+at \(N/x\) for hull vertices \(x\) and at \((m+1)/2\).
+Rounding the whole sum is valid since the adjacency term
+is integral at integral \(t\). These tests take polynomial
+bit time. The optimum can be obtained by binary search up to
+the area bound, or by Corollary~\ref{cor:one} when \(f\ge2\).
+
+A certificate stores \(j\) and at most three distinct positive
+values with their multiplicities. To verify feasibility, check
+\eqref{eq:count} and \eqref{eq:price} directly, taking the
+remaining entries to be zero. No hull is needed for this check.
+The two-grid case uses two counts. All stored integers have
+\(O(B)\) bits. To verify optimality as well, run the decision
+test for one further tile.
+
+For access, order the positive entries by value and insert
+the zeros as in Lemma~\ref{lem:construct}. If \(z_0=\min(t,m-t)\),
+the first \(i\) layers have
+\[
+     \min(z_0,\ce{i/2})+\min(t-z_0,\max(0,i-2z_0))
+\]
+positive entries. Write \(v_i\) for this number. Their gains
+and costs are recovered by truncating the three multiplicities,
+and they use \(\max(0,v_i-z_0-1)\) adjacencies. Thus the
+tile count in a prefix of layers can be evaluated directly.
+
+Index tiles starting at zero, first in the initial grid and
+then in order of the layers. Locate a tile in the grid by
+division. For any other index, use binary search for the
+last layer whose starting index does not exceed it. This
+skips empty layers, which have the same starting index as
+the next layer. Lemma~\ref{lem:construct} gives the position
+within the layer by arithmetic on at most three blocks.
+Taking the first \(n\) tiles of a larger packing proves
+feasibility for any smaller request.
+\end{proof}
+\section{How much do the four choices matter?}\label{sec:examples}
+
+Each formula in \eqref{eq:trials} is the only successful
+one on some request. The next table gives the best total
+for each indicated number of initial columns. A dash means
+that the trial is out of range. To fix the meaning of the last
+column, the requested count \(n\) in every row is the optimum.
+\begin{center}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rrrrrrr|rrrr@{}}
+\toprule
+\(a\)&\(b\)&\(W\)&\(H\)&\(d\)&\(G\)&\(n\)&
+\(0\)&\(d\)&\(d+1\)&\(f-G+1\)\\
+\midrule
+3&4&21&10&2&2&17&\textbf{17}&16&16&16\\
+5&7&88&22&1&7&55&54&\textbf{55}&54&--\\
+5&7&20&22&0&4&12&11&11&\textbf{12}&11\\
+6&7&88&37&2&5&77&76&76&76&\textbf{77}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The width correction \(q=\fl{W/a}-\fl{W/b}\) is respectively
+\(2,5,2,2\). The entries follow from \eqref{eq:fixed}.
+They can also be checked by listing the ordered gains within
+each small budget. In the last row, a single initial column
+leaves width \(82=11\cdot 7+5\). All six layers gain one
+at cost one each, and the five transitions use the remaining
+five slots.
+
+\begin{proposition}\label{prop:cost}
+In the range \(a>Lu,\ f\ge2,\ w<a\), omitting all trials but
+\(j=0\) costs at most \(\ce{fw/b}\) tiles.
+The loss can be unbounded even for \(q=2\).
+Over the whole range it can be asymptotic to \(f\) while
+\(W/H\) tends to infinity.
+\end{proposition}
+\begin{proof}
+Compact to height \(fa+b\). With \(j=0\) use one layer
+of \(\fl{W/a}\) verticals and \(f\) layers of \(M\)
+horizontals. The area bound is
+\(\fl{W/a+fM+fw/b}\), proving the first assertion.
+
+For \(q=2\) take \(f\ge5,\ u>f+2\) and set
+\[
+  a=(f-1)u+1,\quad b=fu+1,\quad
+  W=(f+2)a,\quad H=fb+1 .
+\]
+Then \(M=f,\ w=a-u+1\). The vertical grid attains the
+area floor \(f(f+2)\), a gain of \(f\). Since \(R(1)=1\)
+and \(R(2)=f\), a list at \(j=0\) containing any gain above
+one can gain at most two. For unit gains the largest allowed
+number is \(\fl{(2f+2)/3}\) by \eqref{eq:price}. The loss
+grows with \(f\).
+
+For the last assertion take \(r\ge2\) and
+\[
+ \begin{gathered}
+ m=r^4,\quad f=m-1,\quad d=r^2,\quad j=d+1-r,\quad
+ M=mr+j-1,\\
+ a>(m-1)ru,\qquad w=a-du,\qquad H=ma+u .
+ \end{gathered}
+\]
+Then \(R(g)\ge dg\). Without initial columns the gain is
+exactly \(\fl{M/d}=r^3\), attained by nonadjacent unit gains.
+After \(j\) initial columns the width left is
+\(mr b-ru=(mr-1)b+b-ru\). Every layer can gain one
+at cost \(r-1\), and \(m(r-1)+f=mr-1\).
+The new gain is \(m-j\). Thus the loss is at least
+\(m-r^3-r^2+r-1\), asymptotic to \(f\), and \(W/H\sim r\).
+The latter family has \(q=1\), since \(a>(M-d)u\).
+It falls within the scope of
+\cite{One}. Here it measures the loss of a restricted
+construction.
+\end{proof}
+
+\clearpage
+\section*{Scope and computational checks}
+
+The proofs concern the vertical line condition \eqref{eq:profile},
+with either ordering of the walls. They leave the unrestricted
+binary problem open. The following checks supplement the proofs.
+
+For \(2\le a\le8,\ 1\le u<a,\ 2\le f,\ (f-1)u<a\) and
+\(1\le W<17b\), a dynamic program tried every possible number
+of initial columns. In each remaining width it processed the
+layers in order, keeping the best total gain at each cost and
+remembering whether the last gain was positive. This charges
+each adjacency directly, without the formula for \(c_m(t)\).
+The optimum over these lists agreed with the four trials on
+all 8,103 inputs, including 5,320 with \(q\ge2\).
+On 316 inputs the optimum was one below the upper endpoint
+of Corollary~\ref{cor:one}.
+
+We also checked 219 small optima by expanding the proposed
+packing and ruling out one further tile by a separate cell
+search. Integral positions suffice by Lemma~\ref{lem:path}.
+The first free unit cell in row order is either unused or
+the lower left cell of a new tile. Both orientations were
+considered. In addition to the area bound, the search used
+the fact that each tile meets every pair of residues modulo
+\(a\) in the two coordinates. In 52 cases area alone allowed
+one more tile.
+
+Further tests covered the two-grid case, \(f=1\), unused
+height above the compacted value and 217 large inputs with
+widths of up to 1,867 bits. The latter checks used selected
+tile indices and consecutive layers without expanding the
+entire packing.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the binary problem, directed the
+investigation and specified the verification and release criteria.
+OpenAI Codex developed the arguments, wrote the manuscript and
+software, prepared the figures and conducted the reference
+and computational checks.
+
+\begin{thebibliography}{9}
+\bibitem{One}
+N. Abdul-Hadi, \emph{Pallet loading with one change in each
+line capacity}, preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/main/problems/14-pallet-loading/one-change.tex}{Source}.
+
+\bibitem{Uniform}
+N. Abdul-Hadi, \emph{Uniform waste bounds and short certificates
+for pallet loading}, preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/597baed85614e610f80bcac11d902b985a6a011a/problems/14-pallet-loading/pallet.tex}{Revision \texttt{597baed}}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading.
+\url{https://topp.openproblem.net/p55}, accessed 29 December 2026.
+
+\bibitem{Marenco}
+J. Marenco, \emph{Column (and row) generation algorithms for the
+pallet loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+
+\bibitem{MD}
+G.~H.~A. Martins and R.~F. Dell, \emph{The minimum size instance
+of a Pallet Loading Problem equivalence class},
+European J. Oper. Res. \textbf{179} (2007), 17--26.
+\href{https://doi.org/10.1016/j.ejor.2006.03.009}{doi:10.1016/j.ejor.2006.03.009}.
+\end{thebibliography}
+\end{document}

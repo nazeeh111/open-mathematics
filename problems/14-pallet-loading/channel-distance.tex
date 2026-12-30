@@ -1,0 +1,1331 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.14in,includehead]{geometry}
+\usepackage{lmodern,mathtools,amssymb,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage{url,placeins}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Full columns and short descriptions in pallet loading},
+            pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\res}[2]{[\,#1\,]_{#2}}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\ind}[1]{\mathbf{1}_{\{#1\}}}
+\newcommand{\AArow}{\mathsf{A}}
+\newcommand{\BBrow}{\mathsf{B}}
+\newcommand{\poly}{\operatorname{poly}}
+\definecolor{ink}{HTML}{193347}
+\definecolor{lagoon}{HTML}{086868}
+\definecolor{sea}{HTML}{A8D4DB}
+\definecolor{gold}{HTML}{F3D899}
+\definecolor{ochre}{HTML}{984810}
+\definecolor{pale}{HTML}{E8F1F4}
+\tikzset{diagram/.style={line join=round,text=ink,draw=ink,font=\small,
+      >=Stealth}, frame/.style={draw=ink,thick},
+      axis/.style={ink!65,line width=.45pt},
+      focus/.style={lagoon,line width=1.25pt},
+      labelbox/.style={fill=white,inner sep=1.6pt,font=\small},
+      labelsm/.style={font=\footnotesize,inner sep=1.5pt}}
+\newcommand{\gridbox}[6]{%
+ \begin{scope}[shift={(#1,#2)}]
+ \ifnum#3>#4\def\tcolor{sea}\else\def\tcolor{gold}\fi
+ \fill[\tcolor] (0,0) rectangle ({#3*#5},{#4*#6});
+ \foreach \c in {0,...,#5}
+   \draw[ink,line width=.36pt] ({\c*#3},0)--({\c*#3},{#4*#6});
+ \foreach \r in {0,...,#6}
+   \draw[ink,line width=.36pt] (0,{\r*#4})--({#3*#5},{\r*#4});
+ \end{scope}}
+\setlength{\emergencystretch}{1.6em}
+\raggedbottom
+\allowdisplaybreaks[2]
+\title[Full columns in pallet loading]{Full columns and short descriptions\\ in pallet loading}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15, 90C10}
+\keywords{Pallet loading, packing, binary input, interleavings,
+periodic tilings, compact certificates}
+\date{}
+\begin{document}
+\begin{abstract}
+We study packings of one rectangle in either orientation, with all
+five inputs in binary. In a fully tiled interval of columns, suppose
+that at each cut the replacement in every gap keeps the counts of
+the two orientations. We give the exact distance needed to join
+two specified columns under this condition. It holds automatically
+when the pallet height has a unique expression in the tile lengths.
+A formula using adjacent pairs handles exponentially many prescribed
+phase changes. We then leave the columns unspecified. If the
+height, measured in long tile sides, the number of full intervals
+and the total width outside them in the same units are bounded by
+\(T\), we prove a bound of \(T^{O(1)}\) ordinary grids for a packing
+of at least the same count. No limit is imposed on the interval
+lengths. We give a fixed-parameter search on this promise, and
+a separate grid bound allowing changes of the orientation counts.
+The general binary certificate problem remains open.
+\end{abstract}
+\maketitle
+
+\section{A long part of the pallet with no vacancies}
+
+A \(33\times17\) pallet holds \(37\) rectangles of size \(3\times5\).
+The area leaves just six unit cells. In Figure~\ref{fig:opening}
+the central part is full, but the tiles need not keep their heights
+above the floor as one goes from left to right. Two changes of order
+move a band of upright tiles from the top of the pallet to the bottom.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[diagram,x=.357cm,y=.305cm]
+ \fill[ink] (0,0) rectangle (33,17);
+ \gridbox{3}{0}{5}{3}{3}{2}
+ \gridbox{18}{5}{5}{3}{3}{2}
+ \gridbox{0}{6}{5}{3}{3}{2}
+ \gridbox{15}{11}{5}{3}{3}{2}
+ \gridbox{0}{12}{3}{5}{5}{1}
+ \gridbox{15}{6}{3}{5}{1}{1}
+ \gridbox{18}{0}{3}{5}{5}{1}
+ \gridbox{0}{0}{3}{5}{1}{1}
+ \gridbox{30}{12}{3}{5}{1}{1}
+ \draw[frame] (0,0) rectangle (33,17);
+ \draw[focus,dashed] (3,-.3)--(3,17.3) (30,-.3)--(30,17.3);
+ \draw[lagoon,<->] (3,18.45)--(30,18.45)
+    node[midway,labelbox,text=lagoon] {27 full columns};
+ \foreach \x in {0,3,15,18,30,33}{
+    \draw[axis] (\x,0)--++(0,-.45);
+    \node[below,labelsm] at (\x,-.48){\(\x\)};}
+ \node[left] at (-.2,8.5){\(17\)};
+ \draw[ochre,->,line width=1.2pt] (12,14.45)--(14,14.45)--(16.5,8.5)
+                  --(19,2.55)--(21,2.55);
+\end{tikzpicture}
+\caption{All \(37\) tiles. The two dark gaps each have area three.
+At cuts \(15\) and \(18\) the upright band passes two horizontal
+rows at once. Only the interval between the dashed lines has to
+be full.}
+\label{fig:opening}
+\end{figure}
+
+Long lists of tiles cause a difficulty in Problem~55 of the Open
+Problems Project~\cite{TOPP}. Given positive integers
+\(A,B,a_0,b_0,n\), does an \(A\times B\) rectangle admit \(n\)
+copies of an \(a_0\times b_0\) rectangle? Translations can be
+real, the sides must be parallel to the walls, each copy can turn
+by a right angle and interiors must be disjoint. The integers are
+binary. Their total bit length \(L\) can be logarithmic in the
+number of tiles. A list of individual positions can therefore be
+too long to prove membership in \(\mathsf{NP}\).
+
+Divide by \(\gcd(a_0,b_0)\), floor both pallet lengths and write
+\(W,H\) for them in either order. Name the new tile sides
+\(a\le b\). We can work with integer placements in these units.
+Indeed flooring the two lower coordinates of every scaled tile
+preserves every separating inequality \(x+d\le x'\) and every
+wall inequality, since the added lengths \(d\) are integers.
+Multiplying the resulting placements by the gcd proves the converse.
+We use half-open cells with indices starting at zero.
+A zero wall rules out a positive count. Apart from elementary
+cases we take \(2\le a<b\) and write \(p=ab\).
+
+A horizontal tile, denoted \(\AArow\), has height \(a\) and
+width \(b\). An upright tile, denoted \(\BBrow\), has height
+\(b\) and width \(a\). A grid is a rectangular array of
+abutting tiles in a single orientation. A column is a strip
+of width one and height \(H\). It is full if each of its cells
+is covered.
+
+\newpage
+\begin{definition}
+A \emph{channel} is an interval of consecutive full columns.
+At a cut between two of them, set aside the tiles crossing
+the cut. In each remaining vertical interval all tiles on the
+left end and all tiles on the right begin. Call the channel
+\emph{conservative} if, in each such interval at every internal
+cut, the two counts agree separately by orientation.
+\end{definition}
+
+A filling sum of \(H\) is a pair of nonnegative integers
+\((u,v)\) with \(H=ua+vb\). If the height has just one filling
+sum, every channel is conservative. Otherwise a change of the
+two counts together with the rest of that column would give
+a second sum.
+
+\subsection{The size of a certificate}
+Choose \(s\) pairwise disjoint channels in a packing, and let
+\(m\) be the number of columns outside their union, including
+any full columns which were not chosen. Put
+\begin{equation}\label{parameter}
+               T=2+\ce{H/b}+s+\ce{m/b}.
+\end{equation}
+
+\begin{theorem}\label{th:grid}
+If an integral packing of at least \(n\) tiles admits such
+a choice of conservative channels, then some packing of at least
+\(n\) tiles uses at most \(T^{O(1)}\) grids. Without the
+conservation condition the bound is \(T^{C^{s+1}}\), where
+\(C\) is an absolute constant.
+\end{theorem}
+
+The hypothesis concerns the existence of a packing. The
+replacement can move its vacancies and change its channels.
+A grid certificate gives the original axis choice and, for each
+grid, a corner, orientation and two positive multiplicities.
+Test the walls, disjoint interiors of the grid rectangles and
+the sum of the products of the multiplicities. Multiply the
+coordinates by the gcd and undo the axis choice. Any surplus may
+be dropped by taking the first \(n\) tiles in grid order.
+An index in one grid gives row and column by division and
+remainder. All fields needed by the construction take \(O(L)\)
+bits. This verifier is sound for the original problem.
+Theorem~\ref{th:grid} gives completeness with polynomial bit
+length when \(T\) is polynomial in \(L\) and the channels are
+conservative, or when \(T\) is polynomial and \(s\) is bounded.
+
+\begin{theorem}\label{th:fpt}
+Given a bound \(T_0\) on~\eqref{parameter}, a search in
+\(f(T_0)L^{O(1)}\) bit time, with computable \(f\), always
+produces a packing of at least \(n\) tiles if one exists
+with \(T\le T_0\). Every positive result gives an actual
+packing. Consequently this decides the problem on the promise
+that a positive instance has such a witness.
+\end{theorem}
+
+For example if all vacancies of one packing occur in the first
+and last \(cb\) columns, and the height is at most \(cb\), take
+the intervening full channel. Where the two margins overlap, take
+no channel. The grid bound is polynomial in \(1+c\), even in the
+absence of conservation. The number of vacancies need not be
+bounded in terms of \(c\).
+
+\subsection{Comparison with earlier results}
+The full-column invariant of \cite{Phase} and the parallel
+exchanges of \cite[Section~4]{Kernel} give sufficient distances
+to join two stacks. The moving reserve in \cite[Section~2]{Wide}
+makes the sufficient distance linear in the number of runs,
+even with changes of the two counts. Here we compute the
+minimum distance under conservation. Accounting for the precise
+cut residues permits us to simplify the two end stacks together
+without lengthening a short channel.
+
+When \(s=0\), Theorem~\ref{th:grid} follows from the ratio
+bound of \cite[Section~6]{Uniform}. Its proof uses two
+snapshots in a set of parallel strips. The links through several
+chambers in \cite[Section~7]{Turns} permit changes of order at
+seams put in by a width reduction. Here the full intervals
+are already present and can have any lengths. The paired
+changes of position in Section~\ref{sec:interp} keep their
+endpoints compatible. For the final upright tiles we use
+the grid theorem of \cite{Units}.
+
+The hypothesis on the intervals is substantial. Even if \(H/b<4\), there
+are packings attaining the area floor for which \emph{every}
+choice at that count has exponentially large \(T\) in either
+order of the axes. Section~\ref{sec:limit} gives the exact
+parameter on an example from \cite{First}. The lower bound on
+this parameter has no implication against other certificates.
+
+\FloatBarrier
+\section{The shortest distance between two stacks}\label{sec:distance}
+
+Translate the first marked column to index \(0\).
+The last marked column then has index \(D\ge0\).
+A \emph{phase} of a tile is the residue of its left edge
+modulo its width. In a specified column the phase of an
+incident tile determines its whole horizontal span. In fact
+the tile of width \(w\) there has its unique start of the given
+phase in \([x-w+1,x]\) at column \(x\).
+A stack is the bottom-to-top word of orientations and phases.
+The two incident stacks prescribe whole tiles, including
+their parts outside the channel. A connection covers all
+columns \(0,\ldots,D\) and has precisely the prescribed stacks at
+the two ends. For prescribed integral endpoint tiles even a
+real connection yields an integral one. All remaining tiles
+are contained between the two marked columns. Flooring their
+origins preserves this containment and every separation from
+the endpoint tiles. The area covered inside the channel stays
+fixed. Conservation itself will always refer to an integral
+connection.
+
+\begin{lemma}\label{invariant}
+In a conservative channel the two projections of the stack,
+keeping only \(\AArow\)'s or only \(\BBrow\)'s, stay fixed.
+If the first projected lists have no \(b\) consecutive copies
+of one \(\AArow\)-phase and no \(a\) consecutive copies of one
+\(\BBrow\)-phase, every connection is conservative.
+\end{lemma}
+\begin{proof}
+The phase of every tile replaced at a cut is the cut
+coordinate modulo that tile's width. With the counts fixed
+each projected word therefore persists. At a first
+nonconservative cut the changes in the two counts in one
+interval are \(kb,-ka\) for some nonzero integer \(k\), by
+equality of heights and coprimality. One type then has the
+forbidden constant block on the outgoing side.
+\end{proof}
+
+Call projections as in the second part of the lemma
+\emph{reduced}. We first consider only conservative connections,
+so both prescribed stacks must have the same two projections.
+If they agree, number the ranks separately from below, starting
+at zero. Let \(u,v\) be the numbers of \(\AArow,\BBrow\) ranks
+and \(r_i,s_j\) their respective phases. We can assume both
+counts positive, since identical one-type stacks continue
+unchanged at every distance.
+
+Write \(P_{ij}=U_i+V_j\). Choose \(U_0,V_0\) in \([0,p)\)
+and the remaining entries successively by
+\begin{equation}\label{pot}
+ \begin{array}{ccc}
+ U_i\equiv r_i\pmod b,& U_i\equiv0\pmod a,&
+       0\le U_i-U_{i+1}<p,\\
+ V_j\equiv0\pmod b,& V_j\equiv s_j\pmod a,&
+       0\le V_{j+1}-V_j<p .
+ \end{array}
+\end{equation}
+Use the difference conditions only where both indices exist.
+The Chinese remainder theorem and the intervals of length
+\(p\) make the choices unique.
+
+A pair \(ij\) is a \emph{positive inversion} if \(\AArow_i\)
+precedes \(\BBrow_j\) at the start and follows it at the end.
+For such a pair define
+\begin{align}
+ M_{ij}&=\min\{P_{kl}: k\ge i,\ l\le j,\ 
+              \AArow_k\BBrow_l\text{ adjacent in the first stack}\},
+              \label{min}\\
+ T_{ij}&=P_{ij}-p\fl{(M_{ij}-1)/p}.\label{time}
+\end{align}
+A negative inversion becomes positive on reading both stacks
+from top to bottom. Use the same formulas with both projections
+reversed and both ranks renumbered. Each orientation retains
+its own tile width.
+
+\begin{theorem}\label{th:time}
+The least distance for a conservative connection is the
+largest \(T_{ij}\) over inversions of both signs, with empty
+maximum zero. There is one schedule in which every pair changes order
+at its own earliest possible cut
+\(T_{ij}\). Each pair need change at most once. Every greater
+distance works as well.
+\end{theorem}
+
+\begin{proof}
+For a positive inversion let \(c_{ij}\) be the first cut
+after which \(\BBrow_j\) is below \(\AArow_i\). Both ranks
+must change tiles at that cut. Indeed a tile continuing across
+it separates the replacements below and above, with counts of
+each type unchanged in each intervening interval. Therefore
+\[
+             c_{ij}\ge1,\qquad c_{ij}\equiv P_{ij}\pmod p .
+\]
+Suppose \(kl\) is a positive inversion with \(k\ge i,\ l\le j\).
+Then \(c_{kl}\le c_{ij}\), since \(\BBrow_l\) is also below
+\(\AArow_k\) at the first change of \(ij\).
+Every pair in the index rectangle between these two pairs
+is a positive inversion by the two original orders.
+Along a single step towards \(ij\) the value of \(P\)
+increases by an amount in \([0,p)\). Thus
+\((c-P)/p\) cannot decrease. Combining this with \(c_{kl}\ge1\)
+gives
+\[
+     c_{ij}\ge P_{ij}-p\fl{(P_{kl}-1)/p}.
+\]
+Among these preceding pairs a minimum of \(P\) occurs at an
+initial adjacent pair. Indeed the initial interval from
+\(\AArow_k\) to \(\BBrow_l\) contains an adjacent \(\AArow\BBrow\).
+The first rank can only increase and the second can only decrease.
+Conversely every adjacent pair in~\eqref{min} is an inversion
+by the final ordering. This proves the bound~\eqref{time}.
+
+Change each inversion at its indicated cut, leaving every
+other pair unchanged. The cuts are positive, have the required
+residues and respect the precedences. In fact the sets over
+which the minima are taken only grow along the precedences,
+and \(P\) does not decrease. The reflected computation has
+the same properties.
+
+We check that at every column the resulting comparisons
+give an interleaving. For each \(\AArow_i\), the \(\BBrow\)'s
+lying below it form a prefix. The ranks added to that prefix
+enter in increasing order, or the ranks removed leave in reverse
+order. These are the single-row precedences.
+The prefix lengths must be nondecreasing with \(i\).
+Otherwise some \(\BBrow_j\) lies below one \(\AArow_i\)
+but above the next. Neither pair could have the same
+comparison at both endpoints, since the two endpoint
+prefix lists were nondecreasing. The two inversions would
+then have the same sign and would have changed out of order.
+This proves the assertion.
+
+At a cut all ranks changing their order have the required
+common end for their own width. Their new positions tile
+the same intervals between the unchanged ranks. A rank not
+changing any comparison stays put. Abut another tile on it
+when its own width requires one. This realizes all the cuts
+and both stacks. Continue the final ranks for any unused
+distance. The argument includes \(D=0\) when there are no
+inversions.
+\end{proof}
+
+\begin{corollary}\label{corners}
+For the positive inversions it suffices to maximize
+\begin{equation}\label{score}
+          P_{ij}-p\fl{(P_{kl}-1)/p}
+\end{equation}
+over an initial \(\AArow_k\BBrow_l\) and a final
+\(\BBrow_j\AArow_i\), each adjacent, with \(k\ge i,\ l\le j\).
+Use the reflected statement for the other sign.
+\end{corollary}
+\begin{proof}
+The final interval from \(\BBrow_j\) to \(\AArow_i\) contains
+an adjacent \(\BBrow\AArow\). Replacing \(ij\) by this pair
+can only enlarge both \(P_{ij}\) and the set of eligible
+initial pairs. Conversely both pairs in a comparison satisfying
+these conditions are inversions.
+\end{proof}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[diagram,x=1cm,y=.85cm]
+ \node[anchor=west,font=\small\bfseries] at (-.5,4.75){Earliest cuts};
+ \foreach \x/\lab in {0/0,1/1,2/0}
+    \node at (\x,4){\(\BBrow_{\lab}\)};
+ \foreach \y/\lab in {0/0,1/1,2/2,3/0}
+    \node at (-.8,\y){\(\AArow_{\lab}\)};
+ \foreach \x in {0,...,2}{
+    \foreach \y in {0,...,3}{
+       \pgfmathtruncatemacro{\t}{6+3*\x+4*\y}
+       \draw[draw=ink,fill=pale] (\x-.42,\y-.4) rectangle (\x+.42,\y+.4);
+       \node at (\x,\y){\(\t\)};}}
+ \draw[focus,->] (0,-.7)--(2,-.7) node[midway,below,labelsm]{\(+3\) per step};
+ \draw[focus,->] (2.72,0)--(2.72,3) node[midway,right,labelsm]{\(+4\)};
+ \begin{scope}[shift={(4.0,.22)},x=.301cm,y=.176cm]
+  \node[anchor=west,font=\small\bfseries] at (0,21.9){Order of the seven ranks};
+  \foreach \x in {0,6,12,18,24}{
+    \draw[axis,dashed] (\x,-1)--(\x,17.5);
+    \node[below,labelsm] at (\x,-1.3) {\(\x\)};}
+  \foreach \k in {0,...,3}{
+   \pgfmathtruncatemacro{\t}{6+4*\k}
+   \pgfmathtruncatemacro{\y}{6-2*\k+1}
+   \draw[lagoon,line width=.94pt] (0,\y)--(\t,\y)--(\t,\y+3)
+       --(\t+3,\y+3)--(\t+3,\y+6)--(\t+6,\y+6)
+       --(\t+6,\y+9)--(25,\y+9);}
+  \foreach \l in {0,...,2}{
+   \pgfmathtruncatemacro{\t}{6+3*\l}
+   \pgfmathtruncatemacro{\y}{8+3*\l}
+   \draw[ochre,line width=.99pt,densely dashed] (0,\y+1.5)--(\t,\y+1.5)
+     --(\t,\y-.5)--(\t+4,\y-.5)--(\t+4,\y-2.5)--(\t+8,\y-2.5)
+     --(\t+8,\y-4.5)--(\t+12,\y-4.5)--(\t+12,\y-6.5)--(25,\y-6.5);}
+ \end{scope}
+\end{tikzpicture}
+\caption{For \(a=2,b=3\), the starting lists of phases are
+\(0,2,1,0\) and \(0,1,0\) from below. Subscripts on the left
+show phases. Each step to the right adds three and each step up
+adds four. On the right the solid traces go up and the dashed
+ones go down. A vertical segment denotes a change of elevation
+between abutting tiles of a rank.}
+\label{fig:time}
+\end{figure}
+
+\begin{corollary}\label{worst}
+For fixed positive rank counts \(u,v\), the largest possible
+minimum distance among compatible reduced data is
+\begin{equation}\label{worstval}
+                    p+(u-1)(p-a)+(v-1)(p-b).
+\end{equation}
+\end{corollary}
+\begin{proof}
+Starting at the initial pair in~\eqref{score} costs at most \(p\).
+Each change in the first index adds at most \(p-a\), and
+each in the second adds at most \(p-b\). For equality take
+all \(\AArow\)'s below all \(\BBrow\)'s initially, then the
+opposite order. Give them the phases
+\[
+      r_i=\res{a(i-u+1)}b,\qquad s_j=\res{-bj}a .
+\]
+These projections are reduced. The initial adjacent pair needs
+cut \(p\) and the increase at each step towards the final adjacent
+pair is maximal. Figure~\ref{fig:time} gives an example.
+\end{proof}
+
+\begin{lemma}[Changing the phase list]\label{resample}
+Split the \(\AArow\) ranks into consecutive groups. Require
+each group to be contiguous in the physical stack at both ends.
+Within each group form a new list of the same size by omitting
+and repeating old entries in their original order. Make the
+same changes at both ends. The minimum distance under
+conservation cannot increase.
+\end{lemma}
+\begin{proof}
+Give each new rank the exchange times of its chosen old rank.
+It has the same comparisons with the \(\BBrow\)'s at each
+end. The choices in rank order are nondecreasing, so all required
+precedences still hold, allowing equality. The construction in
+Theorem~\ref{th:time} works with these times. The conclusion
+does not require the new projections to be reduced.
+\end{proof}
+
+In particular, a constant-phase group may move as a single
+rectangle of ranks. If there are \(g\) such groups and \(v\)
+upright ranks, there are \(O(gv+g+v)\) grids for the full
+channel and its endpoint tiles. Each group changes elevation
+at most \(v\) times, and each upright rank at most \(g\) times.
+
+\FloatBarrier
+\section{Reading long lists without expanding them}\label{sec:reader}
+
+A single orientation run can contain many different phases.
+We allow two kinds of records.
+\begin{enumerate}
+\item For the projection of either type, use a list of arithmetic
+progressions modulo its width. Each progression specifies its
+length, initial phase and step.
+\item For each endpoint interleaving, use a list of words
+\((\AArow^d\BBrow^e)^h\), where \(d,e\ge0,\ d+e>0,\ h>0\).
+\end{enumerate}
+All integers are binary. The phase lists are shared by the
+two endpoints, and the number of ranks of each type has to
+agree in the two descriptions.
+The word for the lower bound~\eqref{worstval} needs a bounded
+number of records for any \(u,v\). Taking \(a=2^k,\ b=a+1\)
+and \(u=v=a-1\) gives exponentially many phase changes in
+a description of \(O(k)\) bits.
+
+\begin{theorem}\label{compressed}
+On these records one can compute the minimum distance under
+conservation and the first change of any specified pair in
+polynomial bit time. For any feasible distance one can compute
+the total number of tiles meeting the channel and retrieve
+any one by its ordinal in polynomial bit time. If the
+projections are reduced this yields an exact decision even
+without imposing conservation.
+\end{theorem}
+
+\begin{proof}
+The projections can be checked for reduction by counting
+constant runs. A nonzero step modulo the width makes all
+consecutive entries different within its progression. Only
+endpoint runs need be merged across progression boundaries.
+Equation~\eqref{pot} gives an arithmetic progression of lifts
+on each phase progression. For example if the step in the
+first list is \(\delta\), then \(U_{i+1}-U_i\) is
+\(-a\res{-\delta a^{-1}}b\). Updating across boundaries is
+a single modular computation.
+
+Within one repeated interleaving record an adjacent pair of
+opposite types occurs at ranks forming an arithmetic progression
+\[
+                 (i_0+dz,j_0+ez),\qquad 0\le z<h'
+\]
+with \(h'\le h\), for each of the two orders. Add singleton
+records for boundary pairs. Split each progression at the
+boundaries of either phase list. The value of \(P\) is affine
+on each resulting progression. Reversing the order of the
+ranks also gives progressions.
+
+For a fixed \(ij\), clip each possible source progression to
+the two rank inequalities in~\eqref{min}. Its lowest value
+is at one end of the clipped interval. This answers a query
+for a single exchange. For the minimum distance one can test
+if any score~\eqref{score} exceeds a trial value. For any
+two progressions write \(x\) for the position on the initial
+one and \(y\) for the position on the final one. Impose
+their interval bounds, both rank inequalities and
+\[
+   pz\le P_{kl}(x)-1\le pz+p-1,\qquad
+   P_{ij}(y)-pz>\text{trial value}.
+\]
+These are linear inequalities in three integers \(x,y,z\).
+Fixed-dimensional integer programming~\cite{Lenstra} decides
+feasibility in polynomial bit time. Use both directions
+and binary search up to~\eqref{worstval}.
+
+Order the tiles first by type, then by rank and finally
+from left to right. A rank of width \(w\) and phase \(r\)
+has its first origin at \(-\res{-r}w\). Its tile count is
+\begin{equation}\label{number}
+               1+\fl{(D-r)/w}-\fl{-r/w}.
+\end{equation}
+On a progression with \(r=\res{r_0+t\delta}w\) the difference
+of floors is unchanged on replacing \(r\) by \(r_0+t\delta\).
+The resulting linear floor sums on any prefix take polynomial
+bit time. For completeness, in
+\(\sum_{t=0}^{N-1}\fl{(st+c)/w}\) remove the integer
+quotient parts of \(s,c\) by the formulas for the constant
+and linear sums. With \(0\le s,c<w\), write \(sN+c=Qw+R\).
+If \(Q=0\) the residual sum is zero. Otherwise count the
+points at each level \(1\le j\le Q\), of which there are
+\(N-\ce{(jw-c)/s}\). The new sum has data
+\((N,w,s,c)=(Q,s,w,R)\) by reversing the order of levels.
+This is Euclidean descent.
+
+Binary search by the prefix counts locates the chosen rank.
+To find its elevation at a column of this tile, compare that
+rank with one rank of the other type using the endpoint order
+and the computed cut time. Binary search counts how many
+of the other type are now below it. Adding their heights to
+the heights of its preceding same-type ranks gives the ordinate.
+All lengths and counts above are bounded by fixed products of
+the input magnitudes, or sums of polynomially many such terms.
+The arithmetic and search bounds follow.
+\end{proof}
+
+\subsection{An arithmetic implementation}
+The elementary reader uses reduced lists. If both interleavings
+use repeated mixed records (\(h>1,\ d,e>0\)), require these
+records to have one common pair \(d,e\). This permits
+exponentially many adjacent pairs at both ends. If only one
+interleaving has such records, their sizes are unrestricted.
+
+When one progression of opposite pairs is a singleton the
+maximum in~\eqref{score} only needs the endpoints of the other
+after clipping. Otherwise use the common strides. At final
+index \(y\) the allowed initial indices lie in a fixed interval
+intersected with \([y+l,y+r]\) for constants \(l,r\).
+The minimum initial lift is attained at the lower or upper end
+according to the sign of its slope. That end is affine on at
+most two intervals. Use the identity
+\[
+               -\fl{(P-1)/p}=\fl{(p-P)/p}.
+\]
+On each interval the maximization is now a linear function of
+\(y\) plus \(p\) times the floor of an affine function of \(y\).
+The Euclidean upper hull of \cite[Section~22]{Uniform} supplies
+the maximum in polynomial bit time. This avoids the need for
+a general integer programming implementation.
+
+\subsection{What is checked on the original board}
+The channel certificate specifies its distance and its
+first column on the normalized board, with the bottom along
+the lower wall. Check that it fits and that its prescribed
+stubs stay inside. Additional grids may lie to the left,
+to the right or above. Check them against each other directly.
+To test a grid on the left, in each orientation find by binary
+search the interval of ranks in the first stack that meet the
+grid's vertical span. Each of their initial starts must be at
+least the right edge of the grid. In relative coordinates,
+if the right edge is \(-x\), this forbids exactly the phases
+\(1,\ldots,w-x-1\), with an empty list for \(x\ge w-1\).
+Count the forbidden hits by a difference of linear floor sums.
+At the right use the last stack, testing whether
+\[
+        r+w\fl{(D-r)/w}+w \le x
+\]
+for the left edge \(x>D\) in relative coordinates. Compare
+the sums of \(\fl{(D-r)/w}\) and \(\fl{(x-w-r)/w}\) on this
+interval of ranks. The individual differences have a common
+weak sign, so testing the sums suffices. These are all possible
+conflicts with the channel. The count follows by
+\eqref{number} and the grid multiplicities. This is a complete
+check for these data. No assertion about other packings follows
+from rejection.
+
+\begin{example}\label{opening}
+Let \(a\ge3,\ b=2a-1,\ H=4a+b,\ W=Jp+a,\ J\ge2\).
+Take columns \(a,Jp-1\) as the two marks. With the left
+mark translated to zero the lists are
+\[
+  (r_0,r_1,r_2,r_3)=(0,0,b-a,b-a),\qquad s_0=0.
+\]
+Initially all horizontal ranks are below the upright one.
+Reverse these two groups at the end. The first exchange is
+at \(p-a\) relative to the first mark, the second at \(p\).
+Both fit. The first two horizontal ranks span \([a,W)\)
+and the last two \([0,Jp)\). The upright rank fills
+\([a,Jp)\) in the horizontal direction. Put upright tiles at
+the bottom and the top of each of the two margins of width
+\(a\). These fit since \(2a\ge b\), and leave two gaps of
+height \(2a-b=1\). The count is
+\[
+               4Ja+Jb-1+4=JH+3 .
+\]
+The area left is \(2a<p\), so this is optimal, as in
+Figure~\ref{fig:opening} with \(a=3,\ J=2\). This example
+illustrates the reader. It asserts no necessity of the
+prescribed phases for an optimum.
+\end{example}
+
+\FloatBarrier
+\section{Selecting the columns to keep}\label{sec:choose}
+
+We turn to the grid bound in Theorem~\ref{th:grid}. No
+stacks or phases are supplied in this statement. We work from
+any packing satisfying its hypothesis.
+
+If \(s=0\), the conclusion follows from the ratio theorem
+of \cite[Section~6]{Uniform}. More precisely, on a board whose
+two sides measured in units of \(b\) sum to at most \(T'\),
+there is an optimum in \(O((1+T')^7)\) grids. If one orientation
+cannot fit, a single grid is optimal. Indeed for tile dimensions
+\(w,h\) the pairs \((\fl{x/w},\fl{y/h})\) of the origins must
+be distinct. We can hence assume \(W,H\ge b\) and \(s>0\).
+
+\begin{lemma}\label{onlyA}
+If \(H\) has no filling sum using a \(\BBrow\), the grid bound
+is polynomial in \(T\).
+\end{lemma}
+\begin{proof}
+Every full column consists of \(\AArow\)'s, so \(a\mid H\).
+On a channel of more than \(2b\) columns choose the column
+\(b\) steps from its first. Delete all incident tiles and
+translate the remaining tiles on its right leftwards by \(b\).
+On each horizontal line the deleted interval has length \(b\)
+and contains the chosen column, so the translation is legal.
+All deleted tiles lie in the channel, which remains full in
+its shorter form. Continue until the remaining width is at
+most \(m+2sb\), apply the ratio bound and append the removed
+width as one horizontal grid. This restores at least the
+original count.
+\end{proof}
+
+Henceforth write
+\begin{equation}\label{walls}
+ H=\alpha a+\beta b,\quad \beta\ge1,\qquad
+ W=Qb+r,\quad H=hb+t,\qquad 0\le r,t<b .
+\end{equation}
+Here \(\alpha,\beta\) refer to a filling sum chosen for a
+comparison packing. Its counts need not occur in the given
+channels.
+
+\begin{lemma}\label{sample}
+Either a packing reaching the requested count exists in at
+most five grids, or some column residue modulo \(b\) has
+at most \(20Ta\) vacancies over the entire given packing.
+\end{lemma}
+\begin{proof}
+Put \(D_*=\min(rt,(b-r)(b-t))\).
+We first construct layouts with loss at most \(D_*+5Tab\).
+For \(rt\), take \(\beta\) upright bands of height \(b\) and
+fill the rest horizontally to width \(Qb\). In the remaining
+strip of width \(r\) use upright tiles to height
+\((h-\beta)b\), rounding down every upright width to a
+multiple of \(a\). The rounding loses at most \(ahb\).
+
+For \((b-r)(b-t)\) set aside \(\beta-1\) upright bands.
+In the height \(H'=H-(\beta-1)b\) left over use the
+four rectangles
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+Tiles & Horizontal interval & Vertical interval\\
+\midrule
+\(\AArow\)& \([0,b)\)& \([0,t)\)\\
+\(\AArow\)& \([r,W)\)& \([b,H')\)\\
+\(\BBrow\)& \([0,r)\)& \([t,H')\)\\
+\(\BBrow\)& \([b,W)\)& \([0,b)\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+They leave \([r,b)\times[t,b)\). The long horizontal
+rectangle has height \(\alpha a\). Thus rounding across
+the short tile side in all five rectangles loses at most
+\(ab+a(H+b)\). The estimates also hold for zero remainders,
+with empty pieces omitted.
+
+If the better construction does not suffice, the given
+packing leaves at most \(D_*+5Tab\) cells vacant. We recall
+the sampling argument of \cite[Section~6]{Uniform} to
+specify the dependence on \(T\). Count vacant cells \(w_{ij}\)
+at each pair of residues modulo \(b\). A tile subtracts a
+term depending on only one residue, so the table has the form
+\[
+  w_{ij}=\chi_i\psi_j+\lambda_i+\mu_j,\qquad
+        \lambda_i,\mu_j\in\ZZ_{\ge0}.
+\]
+The indicators select either \(i<r,\ j<t\) or both complementary
+classes. To see nonnegativity, start with the first product and
+shift a common constant to give \(\min_i\lambda_i=0\).
+Any negative \(\mu_j\) is then \(-1\) with \(j<t\), and
+\(\lambda_i\ge1\) where \(i\ge r\).
+Replacing the product by its complementary product and the
+addends by \(\lambda_i+\chi_i-1,\mu_j+\psi_j\)
+gives the desired representation.
+
+Let \(R,S\) be the two sizes of the chosen product.
+With \(E=5Ta\), summation gives
+\[
+  \sum_i\lambda_i+\sum_j\mu_j\le E,\qquad R+S\le b+E ,
+\]
+since \(RS\ge D_*\) and \(RS-(b-R)(b-S)\le bE\).
+If \(b-R>E\), a residue outside the first set with
+\(\lambda_i=0\) has at most \(E\) vacancies. Otherwise
+\(S\le2E\). A minimum \(\lambda_i\) has \(b\lambda_i\le E\),
+so the total for this residue is at most \(4E\).
+\end{proof}
+
+Take the residue \(\rho\) from Lemma~\ref{sample}. Keep
+all horizontal coordinates and compact vertically. Direct
+an edge from the lower tile to the higher one for each pair
+whose horizontal projections overlap in their interiors,
+giving the edge the height of the lower tile. The coordinates
+increase along directed edges. Longest path lengths ending at
+each tile, with an empty path allowed, give new nonnegative
+lower coordinates satisfying all separations. They do not
+increase. In a full column there is no vertical slack, so all
+incident tiles retain their positions. Each column has the
+same vacancy count as before. The new ordinates are sums of
+the form \(ia+jb\), with \(j\le H/b\), hence they occupy
+at most \(T\) residues modulo \(a\).
+
+\subsection{Chambers and sampled runs}
+Treat a channel of fewer than \(6b\) columns as undesignated
+material. In each remaining one choose the column of residue
+\(\rho\) between \(b\) and \(2b-1\) steps from its first
+column, and the analogous one counting from its last.
+The new channel consists of these two marks and everything
+between them. The distance between the marks is a multiple
+of \(b\) and exceeds \(b\). Two consecutive channels also
+leave at least \(2b\) columns between their nearest marks.
+
+Call the pieces outside the new channels, \emph{including}
+the column at each incident mark, the chambers. A mark
+belongs to one chamber. Keep whole tiles in mind, but clip
+their portions to each chamber. The sum of the chamber widths
+is at most \(10Tb\). If no channel remains use the ratio
+theorem directly.
+
+Sample every column of residue \(\rho\) in the chambers.
+There are at most \(12T\). Every horizontal tile meeting a
+chamber meets exactly one of its sampled columns. Indeed
+its width is \(b\), and every chamber end inside the pallet
+is a sampled column. A tile continuing past this end contains
+that column. No tile meets two different chambers.
+
+\begin{lemma}\label{runs}
+In each sampled column mark the \(\BBrow\)-intervals
+individually and the maximal runs of abutting \(\AArow\)'s,
+without requiring that their horizontal origins agree.
+There are \(O(T^3)\) marked intervals in total.
+\end{lemma}
+\begin{proof}
+There are at most \(12T^2\) upright intervals. They leave
+\(O(T^2)\) complementary intervals. Within any one of these,
+consider \(T\) consecutive positive gaps between horizontal
+runs. Two of the first lower coordinates in the \(T+1\)
+runs agree modulo \(a\). The difference consists of multiples
+of \(a\) and some intervening positive gaps, whose total
+must therefore be at least \(a\). Use disjoint groups of \(T\)
+gaps. Their number over all intervals is at most \(20T\)
+by Lemma~\ref{sample}. The incomplete last groups add
+\(O(T^3)\) gaps.
+\end{proof}
+
+\subsection{Matching the two sides of a channel}\label{sec:links}
+Fix every \(\BBrow\)-tile meeting a mark. In a conservative
+channel link the horizontal tiles at one mark to those of
+the same rank at the other. The vertical translation of a
+link is a multiple of \(b\), since equal numbers of horizontal
+tiles lie below the two members. Their left edges differ by
+the channel distance, by equality of phases and the choice
+of marks. Subdivide the marked runs at either end to match
+whole pieces by translation. This takes \(O(T)\) pieces
+per channel because the upright ranks number at most \(T\).
+
+We allow a second kind of channel for use in the general
+case. For this kind we impose a length condition in
+Section~\ref{sec:finish}. In each of the two projections
+erase consecutive blocks of identical phases, \(b\) letters
+at a time for \(\AArow\) and \(a\) for \(\BBrow\). The
+reduced lists agree at both ends by \cite{Phase}. Briefly,
+the result of erasure is unique since overlapping erasures
+are in a single constant run and disjoint ones commute.
+At any cut, the changes of the counts in each gap are
+multiples of the erasure sizes, and the phases are fixed by
+the cut. Reducing the replaced pieces first gives invariance.
+
+Choose erasures at both ends. Keep the erased \(\AArow\)'s
+fixed, and link only the survivors, in order. Each erased
+block lies entirely on one side of each survivor. Hence
+the number of erased \(\AArow\)'s below a survivor is a
+multiple of \(b\). The two translations of a link still
+have the required divisibilities. There are at most
+\(\fl{H/p}\le T\) erasures per end. In the original projected
+list the erased ranks occupy \(O(T)\) intervals even when
+marked by their block of erasure. Indeed reversing a
+deletion inserts one constant group and can split only one
+old group. Each inserted block has a single phase.
+Including the physical upright intervals and matching
+the surviving runs thus still takes \(O(T)\) pieces per
+channel. The estimates of Lemma~\ref{runs} hold with these
+extra subdivisions.
+
+\FloatBarrier
+\section{Changing both ends together}\label{sec:interp}
+
+A horizontal run in Lemma~\ref{runs} can contain many
+phases. We now give it few phases without requiring space
+for an additional turn in any conservative channel.
+The method adapts the two snapshots in \cite[Section~6]{Uniform}
+and the ordered paths of \cite[Section~7]{Turns}.
+
+\begin{lemma}\label{interpolate}
+One can replace the chamber layouts with the following
+properties.
+\begin{enumerate}
+\item The counts in the chambers, counting clipped tiles as
+whole tiles, do not change. All fixed tiles stay put.
+\item The horizontal tiles can be grouped into \(O(T^8)\)
+grids, counting a clipped grid as one grid.
+\item On each linked piece the new list of horizontal phases
+is obtained by taking old entries in nondecreasing order,
+allowing omissions and repetitions. The choices agree at
+both ends of each link.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Write row numbers as \(jb+z\), with \(0\le z<b\).
+A \emph{track} is specified by \(j\) and the chamber.
+Subdivide the interval of \(z\)'s at zero, \(b\), the
+height remainder and the residues of the two ends of every
+marked interval, including the subdivisions of
+Section~\ref{sec:links}. There are \(O(T^3)\) resulting
+slabs of consecutive integer values of \(z\).
+
+Within one slab the list of tracks is fixed. On a track
+each sampled horizontal run is present throughout or absent
+throughout. If present, it gives a \emph{slot}, occupied by a
+horizontal tile on every row of the slab. Its position can
+change only at boundaries of its tiles, spaced \(a\) apart.
+Slots on a track have the order of the sampled columns.
+A fixed tile meeting a mark stays an obstacle with unchanged
+position throughout the slab.
+
+At each end of a chamber a slot may be linked to one in
+the next chamber. By construction the two members of a link
+are in fixed tracks throughout the slab. They change position
+by the same amount at the same value of \(z\). The links
+are order-preserving between chambers. Joining the tracks
+through them gives paths, each containing at most one track
+in any chamber. Give the paths a total order respecting
+bottom-to-top order in every chamber. This is possible by
+going from left to right, inserting any new paths among
+those continuing, whose order is preserved. Paths which
+have already ended need not change their relative order.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[diagram,x=.91cm,y=.275cm]
+  \foreach \y in {0,3,6,9}{
+    \draw[draw=ink,fill=sea] (1,\y) rectangle (3,\y+3);
+    \draw[draw=ink,fill=sea] (8,\y+5) rectangle (10,\y+8);
+    \pgfmathtruncatemacro{\rowrank}{\y/3}
+    \node at (2,\y+1.5) {\(\AArow_{\rowrank}\)};
+    \node at (9,\y+6.5) {\(\AArow_{\rowrank}\)};}
+  \draw[draw=ink,fill=gold] (1,12) rectangle (3,17);
+  \draw[draw=ink,fill=gold] (8,0) rectangle (10,5);
+  \node at (2,14.5) {\(\BBrow_0\)};
+  \node at (9,2.5) {\(\BBrow_0\)};
+  \foreach \y in {0,5,10}{
+    \draw[focus,->] (3,\y+1.5)--(8,\y+6.5);}
+  \foreach \i/\y in {0/0,1/5,2/10,3/15}{
+    \node[left,labelsm] at (.92,\y+1.5) {\(j=\i\)};
+    \node[right,labelsm] at (10.08,\y+1.5) {\(j=\i\)};
+    \draw[ink,line width=1pt] (.87,\y+1.5)--(1.13,\y+1.5)
+                       (9.87,\y+1.5)--(10.13,\y+1.5);}
+  \node at (2,19) {Left mark};
+  \node at (9,19) {Right mark};
+  \node at (5.5,-1.9) {Rows \(5j+1\) at both marks};
+\end{tikzpicture}
+\caption{Links at two marks spaced by a multiple of five in
+Figure~\ref{fig:opening}. Here the subscripts are ranks.
+On the selected rows only ranks \(0,2,3\) of the horizontal
+tiles occur. Their links go up one track. The upright
+rank is kept fixed at both marks.}
+\label{fig:links}
+\end{figure}
+
+Each unfixed upright tile belongs to one chamber. As \(z\)
+increases in a slab, it either stays on the same track or
+drops once to the preceding track with its horizontal
+coordinate unchanged. This follows by writing its interval
+of \(b\) rows in the form \(jb+z\). A drop goes to an
+earlier path. Changing the time of the drop within the
+slab changes the lower coordinate but preserves a single
+interval of height \(b\). The two affected ends of that
+interval are exactly \(b\) apart.
+
+For a slab of at least \(100T^3a+100\) rows per track
+preserve the first and last snapshots on every track.
+Process the paths in the indicated order. Upon reaching
+a path, all upright tiles departing to earlier paths have
+already gone. Those coming from later paths have yet to
+arrive. The remaining upright tiles are precisely those
+staying on this path in both snapshots.
+
+Move all the slots of the path to their last positions.
+Order slots by chamber and then by their sample column,
+counting two linked slots as one. Make the leftward moves
+in that order, then make the rightward moves in reverse.
+Indeed, for a leftward move the preceding neighbor is at
+or to the left of its final position. The neighbor on
+the right cannot be hit by the move. For a rightward move
+reverse the argument. This reasoning holds in both chambers
+of a linked slot since its two parts move together.
+Clipping at a mark changes only the exposed end, away from
+any other slot in its chamber. Stationary obstacles are
+compatible with both snapshots. All moves are discrete
+changes at tile boundaries, so no swept intermediate
+positions are needed.
+
+Wait for the next legal boundary of each slot to be moved,
+at most \(a\) steps. After all moves on the path, on the
+next step transfer to it all arriving upright tiles together.
+They fit by the last snapshot. Their departure from later
+paths only releases space. There are at most \(12T^2\)
+slot visits over all paths of a slab, since a sample
+contributes at most one slot per track in its own chamber.
+There are at most \(T(s+1)\) paths. This fits the allotted
+time. Keep the final positions through the end of the slab.
+Within shorter slabs make no changes.
+
+The two end snapshots preserve each horizontal tile crossing
+a boundary of slabs, including the return from residue \(b-1\)
+to zero. A change made inside a slab is only at a boundary
+of whole tiles. Each upright tile retains its one drop or
+lack of a drop. These placements therefore fit together.
+Each horizontal tile still belongs to its old sampled run
+at the same vertical position. Each slot through a long slab
+uses first its original initial position and then its original
+last one. Short slabs give at most \(O(T^3)\) successive
+tiles in a slot by dividing the length by \(a\).
+Assign tiles to slabs by their bottom row. The number of
+constant-position groups is at most
+\[
+            O(T^3)\cdot O(T^2)\cdot O(T^3)=O(T^8).
+\]
+A clipped portion occurs only at a mark, and all tiles of that
+slot then have the same clipping rule. Finally the two snapshot
+choices within a long slab are in their original order.
+A tile straddling a slab boundary keeps its old value and
+can use its own original rank. The links retain their common
+translations, giving the last assertion.
+\end{proof}
+
+\FloatBarrier
+\section{Reconstructing the whole pallet}\label{sec:finish}
+
+\begin{proof}[Proof of Theorem~\ref{th:grid}]
+At a conservative channel, apply Lemma~\ref{resample}
+to the linked pieces after Lemma~\ref{interpolate}.
+The minimum distance has not increased, so the actual
+distance between the marks suffices. Consecutive equal
+positions in each piece have equal phases. There are
+\(O(T^8)\) groups by the previous lemma, and the upright
+ranks number at most \(T\). Thus \(O(T^9)\) grids per
+channel suffice, including whole tiles at either mark.
+
+For now suppose each nonconservative channel kept in the
+construction has distance at least \(C_1 T^{10}p\)
+between its marks, with \(C_1\) a sufficiently large absolute
+constant. The erased pieces at its ends are unchanged.
+After the original erasures the surviving projections agree
+by the links. Any further erasures then give identical reduced
+words. The upright projections have not changed at all.
+The two stacks have at most \(O(T^8)\) physical constant
+runs each. The connection theorem in
+\cite[Section~2]{Wide} gives a filling at distance at least
+\((4R+2)p\) for stacks with at most \(R\) runs, using
+\(O((R+1)^2)\) grids. It keeps the incident tiles, so it
+applies here and gives \(O(T^{16})\) grids. The bound there
+on starts inside the strip also covers our convention
+after adding the incident tiles at the first mark.
+
+We check the count, because the tiles at the marks occur
+in both the channel and the description of a chamber. Assign
+every tile meeting a channel to that channel, including the
+tiles at both marks. The remaining horizontal tiles of the
+chambers still number exactly as before, and the unfixed
+upright tiles have retained their count. Within a channel the
+area between and including the marks is fixed. For each linked
+pair of horizontal tiles let \(\delta\) denote the distance from
+the origin of the first tile to its mark. The lengths beyond
+the marks, excluding the marked unit columns themselves, are
+\(\delta\) on the left and \(b-1-\delta\) on the right.
+Their sum is always \(b-1\) since the marks are a multiple
+of \(b\) apart. Every other protrusion is fixed. Hence
+the total area in tiles assigned to the channel is fixed.
+This also proves the count assertion for nonconservative
+channels.
+
+In each chamber hold the horizontal tiles and the clipped
+endpoint tiles fixed. The orthogonal region available for
+unfixed upright tiles has only \(\poly(T)\) boundary lines
+because the horizontal tiles have been grouped into grids.
+After scaling horizontally by \(1/a\) and vertically by \(1/b\),
+this is a packing of unit squares in the closure of a union
+of rectangular cells. By \cite[Theorem~1.1]{Units} a maximum
+uses \(O(k^6)\) grids if the boundary uses \(k\) lines.
+Each origin can be chosen at integer offsets from boundary
+lines, so restoring the scales gives integer coordinates.
+These maxima retain at least the previous numbers of tiles.
+No new tile crosses a mark. Together with the channel grids
+and the remaining horizontal grids this gives a polynomial
+number of grids. This proves the first assertion.
+
+To remove the extra length assumption, recall that two
+filling sums for \(H\) imply \(H\ge p\). Thus in the
+presence of any nonconservative channel \(a\le T\).
+Before choosing the sample, absorb into the undesignated
+columns any nonconservative channel of length less than
+\(2C_1T^{10}p+6b\), recomputing \(T\) and repeating until
+none qualifies. Each absorption removes a channel and the
+new parameter is at most a fixed power of the previous one,
+since \(p/b=a\le T\). The process takes at most the original
+\(s\) steps. The surviving nonconservative channels meet the
+required condition even after moving the marks inward.
+The polynomial bound in the final parameter gives
+\(T^{C^{s+1}}\) in terms of the original one.
+\end{proof}
+
+The constants in these steps are effective. For instance,
+the \(12T^2\) upright intervals in the samples leave at most
+\(24T^2\) intervals before the subdivision for links.
+Fewer than \(20T\) additional pieces per mark suffice to
+mark erasures and match the ranks. The argument of
+Lemma~\ref{runs} then uses fewer than \(200T^3\)
+pieces in all. There are fewer than \(500T^3\) slabs.
+Counting \(110T^3\) positions per slot per slab allows
+\(10^6T^8\) groups. For the large-distance test one can use
+\(C_1=10^8\). Larger constants suffice throughout.
+
+\section{Search with a bound on the parameter}\label{sec:search}
+
+\begin{proof}[Proof of Theorem~\ref{th:fpt}]
+Try both axis orders. All caps below are computable functions
+of \(T_0\). If \(a\le T_0\), Theorem~\ref{th:grid} gives
+such a cap on the needed grids since \(s\le T_0\).
+Use the bounded-grid search of \cite[Theorem~4.1]{Basis},
+which takes \((2ak)^{O(k)}L^{O(1)}\) bit operations at
+grid cap \(k\). Thus take \(a>T_0\). In a qualifying order
+\(H\le T_0 b<p\), so every full channel is conservative.
+
+The elementary one-orientation and direct bar constructions
+are arithmetic tests. When both ratios are bounded use
+\cite[Section~6]{Uniform}. Equivalently, guess the bounded
+number of grids, their orientations and the multiplicity in
+the direction of each long side. The other multiplicity and
+the grid coordinates are integer variables. Guess one
+separating direction per pair. All constraints and the
+total count are then linear. For Lemma~\ref{onlyA} use a
+variable for the shortened width, bounded by \((2s+m/b)b\),
+or simply by \(3T_0b\). Require the width difference to be
+\(kb\) for an integer \(k\ge0\). The restored strip contributes
+\(k(H/a)\) tiles, a linear term.
+
+In the remaining case use the conservative placements
+built above. We detail the integer program, because a bound
+on the number of grids alone would leave products of two
+unbounded multiplicities.
+\begin{enumerate}
+\item Guess the number of channels. Use variables for the
+two marks of each, in order, with distances \(D\ge b\)
+divisible by \(b\). Require at least \(2b\) between consecutive
+channels and at most \(10T_0 b\) columns in each chamber.
+Each exterior grid lies in one chamber and outside all
+marked columns. Its multiplicity in the direction of the
+long side is at most \(10T_0\). Guess these multiplicities
+and handle these grids by the preceding linear constraints.
+
+\item At a channel guess the number \(v\le T_0\) of upright
+ranks. Check that \(u=(H-vb)/a\) is a nonnegative integer.
+Guess a bounded number of nonempty groups of consecutive
+horizontal ranks. Their sizes are integer variables summing
+to \(u\). A group has a single phase and is contiguous at
+both marks. Guess the endpoint interleavings of these groups
+and the individual upright ranks, retaining their internal
+orders. This determines all elevations at the two marks by
+linear formulas.
+
+\item Use local coordinates \(0,D\) for the marks. For each
+group or upright rank of tile width \(w\), choose a first
+origin \(x\in[1-w,0]\) and a last origin
+\(x'\in[D-w+1,D]\), with \(x'-x=kw\) for an integer \(k\).
+These are horizontal coordinates. Check containment of the
+endpoint rectangles after restoring the position of the
+first mark. Check their separation from the exterior grids
+using one guessed separating inequality per pair. The
+distance between channels ensures that those in different
+channels cannot conflict if the gaps are at least \(2b\).
+Every conflict between an exterior grid and a channel
+would involve an endpoint tile.
+
+\item Assign one integer cut in \([1,D]\) to each inverted
+pair of an upright rank and a group. Impose congruence to
+both first origins modulo the respective widths.
+Impose the linear precedences of Theorem~\ref{th:time}
+in both directions. These give a conservative connection.
+Conversely the grouped schedules above meet these tests.
+An upright rank contributes \(k+1\) tiles. All horizontal
+ranks together contribute
+\[
+                        u(1+D/b)
+\]
+because the distance is divisible by \(b\). The coefficient
+\(u\) is already known, so this too is linear.
+\end{enumerate}
+Test that the total reaches \(n\). All moduli and tile sides
+are constants of the input instance, so congruences here
+use ordinary integer variables for the quotients.
+The number of guesses and the dimension of each system
+are bounded in terms of \(T_0\). The bit lengths needed
+for coefficients are \(O(L+\log(2T_0))\). Fixed-dimensional
+integer programming~\cite{Lenstra} proves the time bound.
+The construction of the lists from a successful system
+is effective, including simultaneous exchanges in a channel.
+Theorem~\ref{th:grid} and its chamber construction supply
+the required guesses for every affirmative input under the
+promise. A failed search outside the promise is inconclusive.
+\end{proof}
+
+\section{How many full intervals can be necessary?}\label{sec:limit}
+
+The parameter~\eqref{parameter} charges both the number
+of intervals chosen and the width left out. To see why
+one term cannot simply be ignored, consider the first-width
+family of \cite{First}.
+
+\begin{proposition}\label{lower}
+For an integer \(z\ge2\), set
+\[
+ \begin{gathered}
+  a=2z+1,\quad h=z+1,\quad b=ha+1,\quad
+  Q=(h+1)(a-1)+(z-1)a,\\
+  W=Qb+1,\qquad H=2b+2ha=4b-2,\qquad n=\fl{WH/(ab)} .
+ \end{gathered}
+\]
+The request fits. Among all integral packings reaching it,
+all choices of channels and both axis orders, the minimum
+of~\eqref{parameter} is \(2z+9\).
+\end{proposition}
+\begin{proof}
+Attainment and the following locations are given by
+\cite[Section~1 and Lemma~2.1]{First}, with parameters
+\(\beta=2,\ s=z,\ d=h\) there. The \(k=2h-1\) columns
+with vacancies are distinct interior multiples of \(b\).
+The height has the unique filling sum \(2h a+2b\) because
+\(2h<b\) and \(2<a\). Hence the \(k+1\) intervening
+intervals of full columns are conservative.
+Taking them all gives \(m=k\le b\), so
+\(s+\ce{m/b}=k+2\).
+
+Conversely, if \(s>0\), there are at most \(s-1\) internal
+intervals outside the selected channels and two end intervals.
+An internal one containing \(j>0\) marked vacancy columns
+has length at least \((j-1)b+1\). An end interval with
+\(j>0\) such columns has length at least \(jb+1\), since
+both end columns have indices divisible by \(b\) and are full.
+Thus \(m\ge(k-s+1)b+1\). The same bound for \(s=0\)
+follows from \(Q\ge k+1\). This proves
+\(s+\ce{m/b}\ge k+2\). Here \(\ce{H/b}=4\). Reversing the
+axes already costs \(2+\ce{W/b}=Q+3>2z+9\).
+\end{proof}
+
+Taking \(z=2^j\) makes this minimum exponential in the
+input length. Thus even a bound of four on the height
+ratio does not control the number and total width of the
+interruptions needed by the theorem. These instances do
+have short arithmetic packing certificates~\cite{First}.
+The unrestricted polynomial certificate question concerns
+\emph{all} possible affirmative descriptions.
+
+\subsection*{Verification and contributions}
+The accompanying programs implement the exact distance and
+the single-channel certificate on the domain in
+Section~\ref{sec:reader}. They compare with a separate finite
+search over possible interleavings, reconstruct the example
+of Figure~\ref{fig:opening} and query individual tiles
+on binary inputs. The results on several undescribed channels
+are existence and search proofs. They can use ordinary grid
+certificates. No formal verification or implementation of
+the general search of Theorem~\ref{th:fpt} is claimed here.
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Check of the implementation & Comparisons\\
+\midrule
+Shortest distances against forward search & \(11\,307\)\\
+Shortest connections expanded in physical coordinates & \(407\)\\
+Exchanges on repeated interleavings & \(88\,618\)\\
+Individual exterior grid positions & \(444\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the forward search, at each cut keep every interleaving
+having the same continuing tiles at the same ranks as some
+reachable interleaving. The other positions between them have
+common ends for each orientation, so all such transitions
+are legal. This search allows a pair to exchange more than once.
+It is only a check on small data. We also checked individual
+queries when each of the two endpoint interleavings has up to
+\(2(2^{191}-3)\) letters.
+
+Nazeeh Abdul-Hadi selected the problem and directed the
+investigation, verification and preparation of the manuscript.
+OpenAI Codex developed the proofs, illustrations, programs
+and computational checks.
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt}
+
+\bibitem{First}
+N. Abdul-Hadi, \emph{The first split in a pallet packing},
+research preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/28c782a5da23e6e3581323ea917476e654f3321c/problems/14-pallet-loading/first-split.tex}{Source at revision \texttt{28c782a5}}.
+
+\bibitem{Basis}
+N. Abdul-Hadi, \emph{A finite basis for pallet loading with
+one tile side fixed}, research preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/28c782a5da23e6e3581323ea917476e654f3321c/problems/14-pallet-loading/fixed-side.tex}{Source at revision \texttt{28c782a5}}.
+
+\bibitem{Kernel}
+N. Abdul-Hadi, \emph{A logarithmic kernel for pallet loading
+by allowed waste}, research preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/28c782a5da23e6e3581323ea917476e654f3321c/problems/14-pallet-loading/waste-kernel.tex}{Source at revision \texttt{28c782a5}}.
+
+\bibitem{Turns}
+N. Abdul-Hadi, \emph{Circle covers and width reductions for
+pallet loading}, research preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/28c782a5da23e6e3581323ea917476e654f3321c/problems/14-pallet-loading/turns.tex}{Source at revision \texttt{28c782a5}}.
+
+\bibitem{Phase}
+N. Abdul-Hadi, \emph{Period reduction by full-column phases},
+research note (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/28c782a5da23e6e3581323ea917476e654f3321c/problems/14-pallet-loading/phase-peeling.md}{Source at revision \texttt{28c782a5}}.
+
+\bibitem{Units}
+N. Abdul-Hadi, \emph{Short grid descriptions for packing
+unit squares in orthogonal regions}, research preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/28c782a5da23e6e3581323ea917476e654f3321c/problems/14-pallet-loading/unit-obstacles.tex}{Source at revision \texttt{28c782a5}}.
+
+\bibitem{Uniform}
+N. Abdul-Hadi, \emph{Uniform waste bounds and short certificates
+for pallet loading}, research preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/28c782a5da23e6e3581323ea917476e654f3321c/problems/14-pallet-loading/pallet.tex}{Source at revision \texttt{28c782a5}}.
+
+\bibitem{Wide}
+N. Abdul-Hadi, \emph{Wide strips and narrow openings in
+tilings by one rectangle}, research preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/28c782a5da23e6e3581323ea917476e654f3321c/problems/14-pallet-loading/wide-masks.tex}{Source at revision \texttt{28c782a5}}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J. O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem~55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 30 December 2026.
+
+\bibitem{Lenstra}
+H.~W. Lenstra, Jr., \emph{Integer programming with a fixed number
+of variables}, Math. Oper. Res. \textbf{8} (1983), 538--548.
+\href{https://doi.org/10.1287/moor.8.4.538}{doi:10.1287/moor.8.4.538}.
+\end{thebibliography}
+\end{document}
+

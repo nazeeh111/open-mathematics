@@ -2,7 +2,7 @@
 
 [Orientation counts and benchmark replay](replay-counts.md) · [Geometric constructions](replay-geometry.md) · [Lean theorem index](lean/README.md) · [Status and attribution](prior-work.md)
 
-For the [recent papers and their source archives](README.md#how-many-tiles-point-each-way), extract the source in a fresh directory before compiling. The check below builds the archived source with each diagram included. It also compares the source with the neighboring TeX file. Set `paper` to another filename stem to select a different paper in that table.
+For the [recent papers and their source archives](README.md#proofs-and-source-archives), extract the source in a fresh directory before compiling. The check below builds the archived source with each diagram included. It also compares the source with the neighboring TeX file. Set `paper` to another filename stem to select a different paper in that table.
 
 ```sh
 set -e
@@ -59,6 +59,20 @@ The direct geometric, numerical and binary tests are independent of the PDF buil
 
 [Uniform bounds](pallet.pdf) · [Source](pallet.tex) · [Source archive](pallet-arxiv.tar.gz) · [Scope and references](prior-work.md) · [Lean](lean/)
 
+**Two complementary checks.** On the $137\times30$ demonstration, [the placement proof](packet-rounds.pdf) gives exact fractional weight $454/7$. The [29-bit certificate](replay-widths.md#checking-a-price) gives a different bound, $1819/28$, which is sharp if only the row constraints are kept. On the large family the [26-grid construction](central-hits.md) and [binary certificate](peak-bits.md) are checked against physical coordinates. See [the Lean scope](lean/README.md#central-residues-and-a-single-bit-string) for the stronger equivalence covering every count in that subfamily.
+
+To run the focused suite and the placement checks, execute these commands here.
+
+~~~sh
+python3 -B -m unittest test_peak_binary test_packet_readers test_price_record
+python3 -B audit_marked_prices.py
+python3 -B audit137.py
+python3 -B audit_exact_rounds.py
+python3 -B audit_central_hits.py --standalone
+~~~
+
+Additional guides give the hypotheses and scope of the [width](replay-widths.md), [staircase](replay-stairs.md), [crossing](replay-crossing-times.md), [two-vacancy](replay-two-vacancies.md) and [three-unit](replay-three-units.md) checks. A failed positive verifier rules out that record alone. An impossibility claim requires a separately proved exclusion.
+
 ## The five inputs
 
 Give the board width $A$, board height $B$, tile sides $a_0,b_0$ and count $n$ in that order. All are positive integers. Decimal, `0b` binary and `0x` hexadecimal are accepted. Only the Python standard library is needed. Python 3.10 or newer supports the test suite.
@@ -110,7 +124,7 @@ Consider $W=(Ja+s)b$, $H=(Ka+t)b$ with $J,K\ge1$ and $1\le s,t<a$. Let $h$ be th
 * Theorem 1.1 concerns arbitrary placements. For $J=1$ and $0<he<a-s$, attainment requires $\lfloor st/a\rfloor\le Khe$ or $a-t\le Khe$. The proof charges a second visit at a join to a strict increase in one common sample. With $h=1$ the earlier second bound had $K\max(e,2e-2)$ on the right. For $58\times175$ on $13650\times26950$ it allowed 36,243. The improved bound and a matching packing give 36,242.
 * If $s=h x$ and $xt=Ma+e$, Theorem 1.3 gives $N-1$ unconditionally and $N$ if $M\le eK$ and $x(tb\bmod a)\le eb$. For $J=1$ and $s+t\le a$ both tests are necessary. Here $h=1$ uses the [multiples reader](multiples.py). For $h\ge2$ the [stack reader](inverse_stacks.py) also handles the returns of Theorem 1.5, where $M$ may exceed $eK$. The two wall lengths, number of layers, number of steps within a layer and number of returns can all be exponential.
 * [Backward steps](reverse_steps.py) tests the complementary product, using the greatest common divisor in Section 10 to group the steps. The dispatcher tries offset zero. An explicit offset can be supplied to `reverse_steps.find`. At each offset the verifier accepts the first successful wall order, trying the input order first. On $992\times1760$ with $21\times32$ tiles, the previous construction gives 2,597. Two steps leave two gaps of size $16\times2$ and attain 2,598.
-* For $19\times29$ tiles on $899\times1479$, these tests leave 2,412 through 2,413. Neither a failed sufficient test nor the absence of a certificate proves infeasibility.
+* For $19\times29$ tiles on $899\times1479$, these tests leave 2,412 through 2,413. [The order argument](displacement.pdf) now excludes 2,413.
 
 ```sh
 python3 classify.py 874 1012 13 46 1478
@@ -127,7 +141,7 @@ python3 audit_inverse_stacks.py
 python3 audit_reverse_steps.py
 ```
 
-The answers in order are YES, NO, YES, NO, YES, YES, YES, NO and UNKNOWN. The eighth request is a scaled and transposed version of the seventh with strips too thin to help. Its unnormalized area would allow 2,600. The [interactive comparison](https://nazeeh111.github.io/research/pallet-loading/#vacancies) displays the longer wall horizontally.
+The answers in order are YES, NO, YES, NO, YES, YES, YES, NO and NO. The eighth request is a scaled and transposed version of the seventh with strips too thin to help. Its unnormalized area would allow 2,600. The [interactive comparison](https://nazeeh111.github.io/research/pallet-loading/#vacancies) displays the longer wall horizontally.
 
 For a step with no returns the reader sums floors on intervals, handles at most two candidate corrections or counts the two possible increments after clipping, then finds the containing grid by binary search. With returns it first finds the most recent common shift. Neither verifier evaluates a layer. Each accepts a fixed number of binary fields and checks the requested count against the capacity recomputed from the input. For example, to read one tile in construction order run the following in the problem directory.
 
@@ -618,7 +632,7 @@ for W, e in ((114778052485, 2), (114778031728, 14)):
     assert s.count == p.lower
 ```
 
-For $[W,H,a,b]=[251000497,2507,5,502]$ both constructions give the optimum 250,700,495. The shorter prescription uses nine grids. For the long-board procedure an inconclusive interval can remain. On $[2860598462502,411563,19,27438]$ the guaranteed count is 2,258,328,796,832 and the upper count is one higher. The earlier arithmetic tests and these two new constructions do not decide that last count. This is an obstruction to this approach only.
+For $[W,H,a,b]=[251000497,2507,5,502]$ both constructions give the optimum 250,700,495. The shorter prescription uses nine grids. For the long-board procedure an inconclusive interval can remain. On $[2860598462502,411563,19,27438]$ the guaranteed count is 2,258,328,796,832 and the upper count is one higher. The [central-residue proof](central-hits.pdf) now excludes the higher count. [Replay both directions](peak-bits.md).
 
 - `gap_upper` checks both axis orders. `None` adds no upper bound. `ladder` and `gap_plan` return `None` outside their respective domains. For a returned plan the arithmetic certificate is complete for requests through `lower`. Above `upper` a request is impossible.
 - `gap_maximum` and `gap_last` implement the last-count tests with `exhaustive=True` on the sample promises in Theorem 2.2. The latter returns grids on a positive answer and `None` only on complete exclusion. The unrestricted search may be prohibitively large. `SearchLimit` is inconclusive. A missing domain or search promise gives `ValueError`. No decision depends on timing out.

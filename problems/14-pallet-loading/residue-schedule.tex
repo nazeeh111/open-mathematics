@@ -1,0 +1,985 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.16in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz,placeins,url}
+\usetikzlibrary{arrows.meta}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={A residue schedule for three-level pallet packings},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\cg}[1]{\left\lceil #1\right\rceil_d}
+\newcommand{\res}[2]{\langle #1\rangle_{#2}}
+\newcommand{\lo}{L_{\rm lo}}
+\newcommand{\hi}{L_{\rm hi}}
+\newcommand{\grid}{\Gamma}
+\newcommand{\A}{\mathsf A}
+\newcommand{\B}{\mathsf B}
+\definecolor{ink}{HTML}{19374C}
+\definecolor{teal}{HTML}{0F6369}
+\definecolor{blue}{HTML}{78B1C4}
+\definecolor{gold}{HTML}{935118}
+\definecolor{sand}{HTML}{F6D79A}
+\definecolor{pale}{HTML}{EDF3F3}
+\definecolor{guide}{HTML}{889CA7}
+\tikzset{diagram/.style={draw=ink,text=ink,font=\small,line join=round,
+    line cap=round,>=Stealth}}
+\setlength{\emergencystretch}{1.7em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title[Three-level pallet packings]{A residue schedule for three-level pallet packings}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15, 90C27}
+\keywords{Pallet loading, congruent rectangles, crossing tables,
+indexed packing, binary multiplicity}
+\date{}
+\begin{document}
+\begin{abstract}
+We study a family of pallet packings in which each full column
+has the same two orientation counts. We construct the packing
+in blocks, using a single residue to recover the two offsets
+carried between blocks. In a range of three-level instances
+the construction attains a necessary time bound and gives a
+polynomial bit-time decision. Even when the walls and the
+count are exponential, one can locate any tile directly.
+In a wider range we determine the least spacing permitted
+by the ordered block rules.
+\end{abstract}
+\maketitle
+
+\section{Seven steps for more than a million tiles}
+
+Can \(1\,200\,902\) rectangles of size \(21\,639\times21\,608\)
+fit in a pallet of size \(633\,546\,618\times886\,300\)?
+They can. Our construction uses seven blocks of instructions
+that specify where horizontal bands change places.
+Two offsets record the progress of the unfinished rows.
+Their sums at the six internal boundaries are
+\[
+                       5,\quad3,\quad8,\quad6,\quad4,\quad9.
+\]
+Starting at zero, subtract two and add seven whenever needed
+to stay in \([3,9]\). This gives the list. How do we choose
+the interval and recover both offsets from their sum?
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[diagram,x=1.39cm,y=.33cm]
+ \foreach \y in {0,3,6,9}{
+   \draw[guide!45,thin] (0,\y)--(7,\y);
+   \node[left] at (-.12,\y) {\(\y\)};}
+ \foreach \x/\a/\b/\s in {1/1.5/3.5/5,2/0/3/3,3/3.5/4.5/8,
+                          4/2.5/3.5/6,5/0/4/4,6/3.5/5.5/9}{
+   \filldraw[draw=teal,fill=blue] (\x-.23,0) rectangle (\x+.23,\b);
+   \ifdim\a pt>0pt
+     \filldraw[draw=gold,fill=sand] (\x-.23,\b) rectangle (\x+.23,\s);
+   \fi
+   \node[above,fill=white,inner sep=1.8pt] at (\x,\s+.11) {\(\s\)};
+ }
+ \foreach \x in {0,...,7}{
+   \node[below] at (\x,-.24) {\(\x\)};}
+ \foreach \x in {0,7}{\fill[ink] (\x,0) circle (2pt);}
+ \node[below] at (3.5,-1.55) {Number of completed blocks};
+ \node[anchor=west] at (-.2,11.7) {Sum of offsets};
+ \filldraw[fill=blue,draw=teal] (3.15,11.28) rectangle ++(.27,.83);
+ \node[anchor=west] at (3.51,11.7) {Larger};
+ \filldraw[fill=sand,draw=gold] (5.23,11.28) rectangle ++(.27,.83);
+ \node[anchor=west] at (5.59,11.7) {Smaller};
+\end{tikzpicture}
+\caption{At steps two and five only one row is unfinished.
+The half-unit offsets at step three will give integral cuts.}
+\label{fig:walk}
+\end{figure}
+\FloatBarrier
+
+\subsection{The packing question}
+Given five positive integers \(A,B,a_0,b_0,n\) in binary,
+can \(n\) identical \(a_0\times b_0\) tiles fit in an
+\(A\times B\) pallet? The interiors must be disjoint.
+Translations may be real and each tile can use either
+axis-parallel orientation. Touching is allowed.
+In the fractional version take a finite collection of placements
+with nonnegative weights and require load at most one almost
+everywhere and total weight \(n\). Extra tiles or weight
+can always be discarded.
+
+This is the setting of Problem~55 of the Open Problems
+Project \cite{TOPP}. The tile list can have exponential length.
+The general certificate question remains open.
+We use the height reduction and crossing tables in
+\cite[Sections~9--11 and 19]{Uniform}. For the width left open
+by that reduction, \cite{Ordered} gives ordered block schedules,
+including one obtained by translating interval cuts.
+The time bound of \cite{Times} applies at overlapping layers.
+That paper also gives a two-offset schedule when one remainder
+is one. We allow the remainder to vary and determine the
+least spacing for the full class of ordered blocks in our
+range.
+
+\subsection{Which boards are covered?}
+Divide lengths by \(g=\gcd(a_0,b_0)\) and round the pallet
+lengths down. Denote the resulting wall lengths in a chosen
+order by \(W,H\), and the coprime tile lengths in a chosen
+order by \(a,b\). This preserves both packing questions.
+Indeed if the scaled pallet is \((W+\xi)\times(H+\eta)\),
+sample it at \((i+\sigma,j+\tau)\), with \(i,j\) integral and
+\(\xi<\sigma<1,\ \eta<\tau<1\). A common choice off all
+tile edges and exceptional null sets exists by finiteness.
+Each tile then meets an array of unit samples with its own
+integer dimensions. Conversely, scale a grid packing by \(g\).
+
+We state the remaining hypotheses explicitly. Let \(p=ab\).
+Take positive integers \(z,h,d,e,m_0,n_0,Z\) with
+\begin{equation}\label{eq:shape}
+ \gcd(z,h)=1,\quad 3h<z,\qquad
+ D=z-h,\quad R=z+D,\quad T=3R-z .
+\end{equation}
+Here \(R\) and \(T\) count bands of the two heights \(M,N\).
+The number of levels is \(\ce{T/R}=3\).
+The hypotheses of the last-width problem from
+\cite{Ordered,Times} become
+\begin{align}
+ &a,b\ge2,\qquad M=am_0,\quad N=bn_0,\quad M-N=e,\nonumber\\
+ &H=RM+TN,\qquad RM<p,\quad TN<p,\label{eq:height}\\
+ &dR+eT\le a,\qquad dT+eR\le b,\label{eq:waste}\\
+ &0<Z<p,\quad a\mid Z,\quad b\mid Z+1,\quad dR(Z+1)<p,
+                                                        \label{eq:inv}\\
+ &W=4p-(R+T)dZ-dR,\quad W,H\ge\max(a,b),\nonumber\\
+ &WH-np=deRT .\label{eq:wall}
+\end{align}
+The coefficients \(Rm_0<b\) and \(Tn_0<a\) ensure that a
+fully tiled column has just these numbers of tile heights
+\(a,b\). Indeed two different fillings would differ by a
+nonzero multiple of \((b,-a)\). We call \eqref{eq:waste}
+\emph{strict} when both inequalities are strict.
+For instance \(deRT<\min(a,b)\) implies strictness since
+each factor in the two products is at least two.
+
+\subsection{An exact interval and a larger constructive range}
+Use the spacing and rounding conventions
+\[
+   \Lambda=\frac{p-dRZ}{dZ},\qquad
+   \grid=d^{-1}\mathbb Z,\qquad \cg x=\frac{\ce{dx}}d .
+\]
+Define
+\begin{equation}\label{eq:bounds}
+ \lo=\cg{z/2},\qquad
+ \hi=\min\{l\in\grid:l\ge\lo,\quad 2l+\fl l\ge2D-1\}.
+\end{equation}
+These are rational numbers. To compute \(\hi\), write
+\(2D-1=3v+r,\ 0\le r<3\). Then
+\[
+              d\hi=\max\{\ce{dz/2},\,dv+\ce{dr/2}\}.
+\]
+Indeed \(2l+\fl l\) is increasing and at \(l=v+t\),
+\(0\le t<1\), it equals \(3v+2t\).
+
+\begin{theorem}\label{th:main}
+Assume \eqref{eq:shape}--\eqref{eq:wall}.
+\begin{enumerate}
+\item Every packing requires \(\Lambda\ge\lo\).
+A packing exists whenever \(\Lambda\ge\hi\).
+The least spacing for an ordered block schedule as defined in
+Section~\ref{sec:block} is exactly \(\hi\).
+\item In particular, when \(2h<D\le3h+2\), the answer is
+yes exactly when \(\Lambda\ge\lo\). This equivalence also
+holds for fractional packings if \eqref{eq:waste} is strict.
+\item Recognition, the two threshold tests and the position
+of any specified tile in the construction take polynomial time
+in the original bit length. A positive certificate within the
+constructive range requires just two bits.
+\end{enumerate}
+\end{theorem}
+
+Here \(D>2h\) is equivalent to the assumed \(z>3h\).
+For \(D\le3h+2\),
+\[
+             2\lo+\fl{\lo}\ge z+\fl{z/2}\ge 2D-1,
+\]
+so the two thresholds agree. The translated-cut construction
+alone has threshold \(D-1\) here. Indeed \(D<z\), so each
+translate cuts \([0,D]\) at most once. A cut at one forces
+the other part of length \(D-1\) to cost at most one level.
+Conversely spacing \(D-1\) suffices for every cut and for the
+uncut interval \cite[Theorem~1.2]{Ordered}.
+
+\begin{example}\label{ex:open}
+In the opening example
+\[
+    z=7,\quad h=2,\quad D=5,\quad R=12,\quad T=29,\qquad
+    d=2,\quad m_0=n_0=1,\quad e=31.
+\]
+With \(Z=697a\) we have \(\Lambda=7/2+1/1394\),
+enough by Theorem~\ref{th:main}. Translated cuts need spacing
+four. Taking \(e=30\) and changing the sides as in
+Section~\ref{sec:binary} gives a board below the threshold.
+\end{example}
+
+\section{A necessary spacing from time order}\label{sec:time}
+
+We first exclude every arrangement below \(\lo\).
+In particular we allow real translations and arbitrary
+choices of orientation.
+
+\begin{lemma}\label{lem:time}
+Under \eqref{eq:shape}--\eqref{eq:wall} an ordinary packing
+requires \(\Lambda\ge\lo\). The same bound holds for a
+fractional packing if \eqref{eq:waste} is strict.
+\end{lemma}
+\begin{proof}
+In the notation of \cite[Theorem~2.1]{Times},
+\(q=3,\ z=qR-T,\ D=R-z\) and
+\[
+                J=\fl{\frac{2z}{D}}=2
+\]
+since \(z=D+h,\ D>2h\). The height, inverse, waste and
+width assumptions of that result are exactly
+\eqref{eq:height}--\eqref{eq:wall}, and
+\(\gcd(R,T)=\gcd(D,z)=1\).
+Since \(D\ge3\) does not divide two, the required positive
+integer at most \(q-2\) can only be one. Its inequality
+is \(\ce{dz/2}\le d\Lambda\). The cited theorem gives the
+same implication with weights under the stated strictness.
+\end{proof}
+
+For context, the time comparison is obtained by taking the
+complement of two systems of cumulative counts. The resulting
+paths use offsets \(0,\ldots,dz-1\) in three layers.
+With spacing \(d\Lambda\), each step takes at least one unit
+of time. The outer layers fix both ends of a jump across the
+middle layer, allowing the spacing to be shortened. The proof
+does not assume that a packing is built from bands.
+
+\begin{corollary}\label{cor:extra}
+Put \(g_0=\gcd(m_0,n_0),\ \mu=m_0/g_0,\ \nu=n_0/g_0\).
+Let \(\tau\) be the greatest integer at most \(Rm_0\) with
+\(\nu\tau\equiv-1\bmod\mu\).
+If \(e\tau<bg_0\), the necessary lower bound can be increased
+to
+\[
+                   \max\left\{\lo,\cg{(3z-4h)/5}\right\}.
+\]
+Again the extension to fractional weights requires strictness.
+\end{corollary}
+\begin{proof}
+Apply the three-level obstruction \cite[Proposition~7.4]{Times}.
+Let \(L=\fl{d\Lambda}\). In that result
+\(B'=dD,\ C=dz\), so \(B'<C\). By Lemma~\ref{lem:time}
+we have \(\delta=2L-B'\ge dh>0\).
+The obstruction requires
+\(C\ge 3L-4\delta=4dD-5L\).
+Use \(4D-z=3z-4h\) and integrality of \(L\).
+\end{proof}
+
+\section{Ordered blocks and what they produce}\label{sec:block}
+
+We recall the geometric rule of \cite[Section~4]{Ordered}
+and its extension to offsets in \(\grid\) in
+\cite[Section~9]{Times}. We describe the class precisely
+since the optimality assertion of Theorem~\ref{th:main}
+refers to this class.
+
+\subsection{The rules}
+There are \(R\) rows, ordered from top to bottom.
+Each row starts at level zero with offset zero and finishes
+at level three with offset \(z\). A finished row will never
+change again. An ordered block schedule at spacing \(l>0\)
+uses the following operations.
+
+\begin{enumerate}
+\item Select an interval of active rows. All rows above it
+have yet to start, and all rows below it have finished.
+The entering levels and offsets \((r_i,u_i)\) in this interval
+are in nondecreasing lexicographic order.
+If \(l<z\), the offsets \(u_i\) themselves must also
+be nondecreasing.
+\item For each active row choose an integer level \(s_i\)
+and an offset \(v_i\in\grid\) with
+\begin{equation}\label{eq:step}
+       r_i<s_i\le3,\qquad u_i\le v_i\le z,\qquad
+                   \sum_i(v_i-u_i)=R.
+\end{equation}
+For consecutive rows require
+\begin{equation}\label{eq:down}
+        s_i\le s_{i+1},\qquad
+        s_i l+v_i\le s_{i+1} l+u_{i+1}.
+\end{equation}
+\item Finish any suffix of these rows having offset \(z\),
+possibly empty. Each other active row retains \((s_i,v_i)\).
+Continue until all rows have finished.
+\end{enumerate}
+There must be \(z\) blocks because the total increment is \(Rz\).
+The rules are monotone in \(l\).
+
+\subsection{From blocks to cuts}
+For use in indexing, recall the table attached to a schedule.
+Write \(R\) rows of entries, and append the following columns
+at each block. A singleton places \(R\) in one row and zero
+elsewhere. Visit rows in increasing order within each step.
+\begin{enumerate}
+\item Process each group of equal entering level \(r\) in
+decreasing order of that level. For \(w=r+1,\ldots,3\), add a
+singleton in each row of this group having \(s_i>w\).
+\item For each pair \(i,i+1\) in the active interval, let
+\(p_i\) sum the increments \(v_j-u_j\) through row \(i\)
+in this block. Append one column having entries \(R-p_i,p_i\)
+in rows \(i,i+1\) and zeros elsewhere.
+\item For \(w=1,2,3\), append one singleton for every finishing
+row with \(s_i<w\).
+\end{enumerate}
+Every column sums to \(R\). The sum of row \(i\) before the
+block is \(r_iR-u_i\). Before the last part it has increased by
+\((s_i-1-r_i)R+R-(v_i-u_i)\), giving \(s_iR-v_i\).
+Thus the final sum of every row is \(3R-z=T\) and there are
+\(T\) columns.
+
+\begin{lemma}[Ordered block construction]\label{lem:geom}
+A schedule at spacing \(l\le\Lambda\) gives an ordinary packing
+of the requested number of tiles.
+\end{lemma}
+\begin{proof}
+Use the block construction lemma in \cite[Section~4]{Ordered}
+at spacing \(\Lambda\). Its extension to multiples of \(1/d\)
+is given in \cite[Section~9]{Times}. We specify the actual
+coordinates and why fractional offsets cause no loss.
+
+In cell \((i,j)\) of the crossing table let \(c_{ij}\) be
+its entry and \(P,Q\) the sums strictly before it in the row
+and column. For \(H'=P+Q+c_{ij}\), set
+\begin{equation}\label{eq:cuts}
+ \begin{aligned}
+         \ell&=\ce{H'/R},\\
+         x_{ij}&=\ell p-dZH'-d(Q+c_{ij}),\\
+         y_{ij}&=\ell p-dZH'-dQ .
+ \end{aligned}
+\end{equation}
+Both \(x_{ij}\) and \(y_{ij}\) measure horizontal distances.
+Put \(x_{0j}=y_{i0}=0,\ x_{i,T+1}=y_{R+1,j}=W\).
+With row and column indices starting at one the grids are
+\[
+\begin{array}{c|c|c|c|c}
+\text{Index}&\text{Span}&\text{Bottom}&\text{Height}&\text{Tile width}\\\hline
+ M_i &[y_{ij},x_{i,j+1})&(R-i)M+jN&M&b\\
+ N_j &[x_{ij},y_{i+1,j})&(R-i)M+(j-1)N&N&a
+\end{array}
+\]
+with \(j=0,\ldots,T\) in the first line and \(i=0,\ldots,R\)
+in the second. The block lemma gives nonnegative lengths.
+In the two lines the lengths have the forms
+\(\Delta\ell\,p-d\Delta H'(Z+1)\) and
+\(\Delta\ell\,p-d\Delta H' Z\), respectively.
+Here \(d\Delta H'\) is an integer, so \eqref{eq:inv} gives
+the necessary divisibilities.
+
+As one moves to the right, at \(x_{ij}\) a band of height
+\(M\) is replaced by a band of height \(N\) at the same bottom.
+At \(y_{ij}\) the opposite replacement uses the same top.
+Thus the grid indicators plus the indicators of
+\[
+  [x_{ij},y_{ij})\times
+     [(R-i)M+jN,(R-i)M+jN+e)
+\]
+sum to the board indicator. This identity follows by adding
+the changes at every cut, including simultaneous cuts.
+All summands are nonnegative, proving containment and disjointness.
+The total area of the displayed gaps is \(deRT\).
+\end{proof}
+
+\section{The schedule from a residue}\label{sec:residue}
+
+We now build a schedule at \(l=\hi\).
+A state \((a',b')\) lists the offsets of the unfinished rows
+in increasing order, with leading zeros added to reach two
+entries. A single surviving row has level one. Two surviving
+rows have levels one and two. New rows enter above them.
+The two operations of \cite[Section~9]{Times} admit the
+following version for arbitrary \(h\).
+
+\begin{center}
+\small
+\begin{tabular}{c|ccc}
+\toprule
+ Step & Entering offsets & Chosen levels & Outgoing offsets\\
+\midrule
+ \(\A\)&\((0,a',b')\)&\((1,2,3)\)&\((x,y,z)\)\\
+ \(\B\)&\((0,0,a',b')\)&\((1,2,2,3)\)&\((x,y,z,z)\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Finish exactly the suffix reaching \(z\). In step \(\A\),
+choose \(t\in\grid\) with
+\begin{equation}\label{eq:A}
+       D-l\le t\le l,\qquad x=a'+t,\qquad y=b'+D-t,
+                       \qquad 0<x\le y\le z .
+\end{equation}
+These conditions ensure \eqref{eq:down}, and the sum of
+increments is \(D+z=R\). In step \(\B\) use two incoming
+and two outgoing positive offsets. Require
+\begin{equation}\label{eq:B}
+       b'\ge z-l,\quad 0<x\le y\le a',\quad x\le l,
+                 \qquad x+y=a'+b'-h .
+\end{equation}
+Again \eqref{eq:down} holds and the sum of increments is
+\(2z-h=R\). In either case each chosen level strictly
+exceeds its entering level. Thus it suffices to give a sequence
+of \(z\) steps from \((0,0)\) to \((0,0)\). Every new row
+will then receive total increment \(z\), so exactly \(R\)
+rows are used.
+
+\subsection{Choosing the interval}
+The sum of the two offsets changes by \(-h\) modulo \(z\)
+in each step. We must decide when to increase the sum by
+\(D=z-h\) instead of decreasing it by \(h\).
+Use the parameters
+\[
+       u=z-l,\qquad V=\max\{\ce u,\,2h+1\},\qquad
+       P_*=\min\{\fl l+h,\,D-1\}.
+\]
+In this range \(z/2\le l\le D-1\). Indeed \(D>2h\) gives
+\(D-1\ge\ce{z/2}\), and \(3(D-1)\ge 2D-1\).
+Consequently \(h<u\le l\). The inequalities defining \(l\)
+give
+\begin{align}
+ P_*+1&\ge \max\{V,2u-h\},\label{eq:P}\\
+ D+V-1&\le 2l+h .\label{eq:V}
+\end{align}
+For \eqref{eq:P}, both \(D\) and \(\fl l+h+1\) are at least
+\(V\). The remaining comparisons are \(D\ge2u-h\), by
+\(2l\ge z\), and \(\fl l+h+1\ge2u-h\), by
+\(2l+\fl l\ge2D-1\).
+For \eqref{eq:V}, substitute either \(2h+1\) or
+\(z-\fl l\) for \(V\) and use the same two inequalities.
+
+Write \(\res{x}{z}\) for the least nonnegative residue of \(x\)
+modulo \(z\). At the first and last boundaries set
+\(S_0=S_z=0\). At each intermediate boundary use
+\begin{equation}\label{eq:sum}
+    S_k=V-h+\res{-kh-(V-h)}{z},\qquad 1\le k<z .
+\end{equation}
+Thus \(S_k\) is the unique representative of \(-kh\) in
+\([V-h,V-h+z-1]\). The first and last interior sums are
+\[
+                      S_1=D,\qquad S_{z-1}=z+h.
+\]
+Indeed \(V\le D\) and \(V\ge2h+1\).
+A nonterminal step increases the sum by \(D\) exactly when
+\(S_k<V\), and decreases it by \(h\) otherwise.
+
+
+\subsection{Splitting the sum}
+For \(S\le P_*\) use the state \((0,S)\).
+For \(P_*<S\le D+V-1\) define
+\begin{equation}\label{eq:split}
+       b'(S)=\max\{u,\cg{S/2},S-l\},\qquad a'(S)=S-b'(S).
+\end{equation}
+The maximum enforces three requirements. The larger offset must
+be ready to finish, it must be at least half the sum, and the
+smaller offset must be affordable in a new row.
+For these pairs
+\begin{equation}\label{eq:pair}
+ D-l=u-h\le a'(S)\le l,\qquad
+         u\le b'(S)\le l+h<z,\qquad b'(S)-a'(S)\le h .
+\end{equation}
+Indeed \(2u-h\le S\le2l+h\) by
+\eqref{eq:P}--\eqref{eq:V}. Each term in the maximum
+is at most \((S+h)/2\), using
+\(2\cg{S/2}-S\le1/d\) for integral \(S\).
+This proves the difference bound and the remaining inequalities.
+
+\begin{lemma}\label{lem:valid}
+Consecutive sums with these states give legal steps
+\(\A\) or \(\B\).
+\end{lemma}
+\begin{proof}
+If \(S_k<V\), the state is \((0,S_k)\) and the next
+sum is \(S_k+D>P_*\). Use \(\A\) with \(t=a'(S_k+D)\).
+The other offset is \(S_k+D-t\), and \eqref{eq:pair}
+gives all the required bounds.
+
+Suppose \(S_k\ge V\). The current larger offset \(b'\)
+satisfies \(u\le b'\le l+h\) by \eqref{eq:pair} or by
+\(V\le S_k\le P_*\) for a singleton.
+When the next state has at most one positive entry, take
+\(\A\) with \(t=b'-h\). This puts \(y=z\), \(x=S_k-h\).
+At the final step \(x=y=z\). Earlier \(x=S_{k+1}\)
+lies strictly between zero and \(z\).
+
+It remains to go from one positive pair to another.
+Write \(S=S_k\), so that \(S-h=S_{k+1}\ge P_*+1\).
+Use \(\B\) with \(x=a'(S-h),\ y=b'(S-h)\).
+Only \(y\le a'(S)\) in \eqref{eq:B} needs checking.
+We have \(2u\le S\le2l+h\), whence
+\[
+  b'(S-h)=\max\{u,\cg{(S-h)/2}\},\qquad
+  a'(S)=\min\{S-u,\fl{dS/2}/d,l\}.
+\]
+Every term on the left is at most every term on the right.
+For the central comparison use \(dh\ge1\), giving
+\(\ce{d(S-h)/2}\le\fl{dS/2}\).
+This proves the last case.
+\end{proof}
+
+Lemmas~\ref{lem:geom} and~\ref{lem:valid} prove geometric
+sufficiency in Theorem~\ref{th:main}.
+
+\begin{example}
+In Example~\ref{ex:open}, \(l=u=7/2,\ V=5,\ P_*=4\).
+The steps and states are
+\[
+\begin{array}{c|rrrrrrrr}
+ k&0&1&2&3&4&5&6&7\\ \hline
+ S_k&0&5&3&8&6&4&9&0\\
+ 2a'&0&3&0&7&5&0&7&0\\
+ 2b'&0&7&6&9&7&8&11&0\\
+ \text{Next step}&\A&\A&\A&\B&\A&\A&\A&-
+\end{array}
+\]
+The fourth block changes four rows. Figure~\ref{fig:table}
+shows its five columns and where they lie in the full table.
+\end{example}
+
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[diagram]
+ \begin{scope}[x=.38cm,y=.38cm]
+  \foreach \i/\j/\val in {1/25/10,
+     1/27/24,
+     1/28/24,
+     2/23/17,
+     2/25/14,
+     2/26/3,
+     2/29/24,
+     3/22/24,
+     3/23/7,
+     3/24/6,
+     3/26/21,
+     4/18/16,
+     4/21/24,
+     4/24/18,
+     5/14/19,
+     5/18/8,
+     5/19/7,
+     5/20/24,
+     6/13/24,
+     6/14/5,
+     6/15/12,
+     6/19/17,
+     7/11/17,
+     7/15/12,
+     7/16/5,
+     7/17/24,
+     8/10/24,
+     8/11/7,
+     8/12/8,
+     8/16/19,
+     9/6/18,
+     9/9/24,
+     9/12/16,
+     10/4/21,
+     10/6/6,
+     10/7/7,
+     10/8/24,
+     11/1/24,
+     11/4/3,
+     11/5/14,
+     11/7/17,
+     12/2/24,
+     12/3/24,
+     12/5/10}{
+    \fill[teal] (\j-1,12-\i) rectangle ++(1,1);}
+  \draw[guide!50,very thin,step=1] (0,0) grid (29,12);
+  \draw[ink,semithick] (0,0) rectangle (29,12);
+  \foreach \x in {5,8,12,17,20,24}{
+    \draw[ink,semithick] (\x,0)--(\x,12);}
+  \foreach \x/\k in {2.5/1,6.5/2,10/3,14.5/4,18.5/5,22/6,26.5/7}{
+    \node at (\x,12.85) {\k};}
+  \node[anchor=west] at (0,14.2) {Blocks of columns};
+  \draw[gold,very thick] (12,4) rectangle (17,8);
+ \end{scope}
+ \begin{scope}[x=.82cm,y=.67cm,shift={(1.4,-5.6)}]
+  \foreach \i/\j/\val in {5/14/19,6/13/24,6/14/5,6/15/12,7/15/12,7/16/5,7/17/24,8/16/19}{
+    \fill[sand] (\j-13,8-\i) rectangle ++(1,1);
+    \node at (\j-12.5,8.5-\i) {\(\val\)};}
+  \draw[guide!70,thin,step=1] (0,0) grid (5,4);
+  \draw[gold,thick] (0,0) rectangle (5,4);
+  \foreach \x in {13,...,17}{\node[above] at (\x-12.5,4) {\(\x\)};}
+  \foreach \y in {5,...,8}{\node[left] at (0,8.5-\y) {\(\y\)};}
+  \node[anchor=west] at (5.95,3.6) {Block four};
+  \node[anchor=west] at (5.95,2.65) {Entries multiplied by two};
+  \node[anchor=west] at (5.95,1.7) {Each column sums to \(24\)};
+  \node[anchor=west] at (5.95,.75) {Blank cells are zero};
+ \end{scope}
+\end{tikzpicture}
+\caption{Above, the nonzero entries of the \(12\times29\)
+crossing table. Below, the detail in rows five to eight.
+The displayed integers are also the widths of the gaps in
+pallet units. The heights of all gaps are \(31\).}
+\label{fig:table}
+\end{figure}
+\FloatBarrier
+
+\section{Why the block rule cannot use a smaller spacing}\label{sec:limit}
+
+The next result allows arbitrary active intervals, all
+ordered choices of levels, and all increments in \(\grid\).
+We impose no limit on the number of rows retained.
+The bound concerns the ordered blocks of
+Section~\ref{sec:block}. Other forms of placement may use
+smaller spacing.
+
+\begin{lemma}\label{lem:synthetic}
+Every ordered block schedule has spacing at least \(\lo\).
+\end{lemma}
+\begin{proof}
+Suppose a schedule has smaller spacing \(l\).
+Choose a positive rational \(u_0/v_0\) in lowest terms with
+\[
+                    dl<u_0/v_0<d\lo .
+\]
+Set \(e=v_0dR+u_0,\ m_0=n_0=1\).
+Choose an arbitrarily large positive integer \(j\) with
+\(u_0j\equiv-1\bmod v_0\), and take
+\[
+         b=(ej+1)/v_0,\qquad a=b+e,\qquad Z=aj .
+\]
+Then \(\gcd(a,b)=1\) since \(v_0b-ej=1\), and
+\(Z+1=(j+v_0)b\). Use the prescribed \(W,H\) of
+\eqref{eq:height} and \eqref{eq:wall}.
+Here
+\[
+              d\Lambda=b/j-dR=u_0/v_0+1/(v_0j).
+\]
+For large \(j\) this lies strictly between \(dl\) and \(d\lo\).
+The standing assumptions hold. Indeed \(b>deRT\) eventually,
+\(p-dRZ=ajd\Lambda>dR\), and
+\(W=4(p-dRZ)+zdZ-dR\) exceeds both tile sides.
+The height coefficients \(R,T\) give \(RM,TN<p\).
+The residues
+\[
+     (W,H)\equiv(-dR,-eT)\pmod a,\qquad
+     (W,H)\equiv(dT,eR)\pmod b
+\]
+give \(p\mid WH-deRT\), so the count is a positive integer.
+By Lemma~\ref{lem:geom} the schedule would yield a packing
+contrary to Lemma~\ref{lem:time}.
+\end{proof}
+
+\begin{proposition}\label{prop:all}
+Every ordered block schedule has spacing at least \(\hi\).
+\end{proposition}
+\begin{proof}
+Suppose a schedule has spacing \(l<\hi\). By
+Lemma~\ref{lem:synthetic} we have \(l\ge\lo\).
+Write \(l_0=\fl{dl}/d\). Consequently
+\begin{equation}\label{eq:fail}
+       2l_0\ge z,\qquad 2l_0+\fl{l_0}<2D-1 .
+\end{equation}
+In particular \(l<\hi\le D-1<z\), so the entering offsets
+must be nondecreasing. When adjacent levels differ by one,
+a drop bounded by \(l\) is automatically bounded by \(l_0\).
+We will use this rounding only for a single level change.
+
+Call a row \emph{partial} at a block boundary if its offset
+lies strictly between zero and \(z\). Within a block, call
+a row \emph{completed} if it reaches offset \(z\) from below,
+even if it is retained at that offset for further steps.
+
+\emph{At most two partial rows.}
+Every partial row must participate in the next block and has
+level one or two. Indeed active levels increase strictly and
+cannot exceed three. Two partial rows cannot both be at level
+one. They would both have entered the preceding block at
+offset zero, and the comparison at equal levels would force
+the earlier one to leave at zero. Nor can two partial rows
+both be at level two. In the following block both must advance
+to level three and reach \(z\), incompatible with the later
+row entering below \(z\).
+For these comparisons, \eqref{eq:down} also holds between
+nonconsecutive active rows by transitivity and \(u_i\le v_i\).
+
+\emph{The last partial row.}
+In each block there must be positive increments at both levels
+one and three. Otherwise, summing \eqref{eq:down} from the
+first positive increment to the last bounds the total increment
+by \(z+l<R\). A positive increment at level three must complete
+its row. There can only be one, since an earlier completion
+at the same level would require the later entering offset to be
+\(z\). If a partial row enters the block, the last such row
+therefore completes at level three. All following rows in the
+active interval enter at offset \(z\).
+Write \(b'\) for this last partial offset.
+The increments at levels one and two sum to
+\(R-(z-b')=D+b'\). They are bounded by \(z+l\)
+by the same summation. Because \(b'\in\grid\), this gives
+\begin{equation}\label{eq:last}
+                         b'\le l_0+h .
+\end{equation}
+
+\emph{The critical boundary.}
+Let \(S\) sum the partial offsets after \(k\) blocks.
+Since all increments to date total \(kR\),
+\[
+                       S\equiv-kh\pmod z
+\]
+and \(S\) is an integer. By coprimality there is a boundary
+with \(S\) congruent to \(w=z-\fl{l_0}-1\).
+Here
+\[
+         h<w<z-l_0,\qquad w<D ,
+\]
+using \(\fl{l_0}\le D-2\) and \(l_0\ge z/2\).
+The boundary is internal. By \eqref{eq:last},
+\(S\le2(l_0+h)<w+z\), the strict inequality being
+\eqref{eq:fail}. Thus \(S=w\).
+
+\emph{The boundary has just one partial row.}
+Suppose it has two. They reached levels one and two in the
+preceding block. There was no completion at level one there,
+since a positive outgoing offset at that level requires
+entering at zero and at most one such offset is possible.
+At most one row completed at each of levels two and three.
+There must have been two completions, since one would
+increase the partial sum by \(D>w\).
+
+The level-two completion followed the partial row at level
+two. If their outgoing offsets are \(z\) and \(y\), respectively,
+the completing row had a positive entering offset \(a'\ge y\)
+by \eqref{eq:down}. The final level-three completion entered
+at \(b'\ge z-l_0\) by the same inequality. These were
+both partial at the previous boundary, so the two new partial
+rows entered at zero. The new level-one offset \(x\) satisfies
+\(x\le l_0\) and \(x\le y\), using the entering order in
+the next block. Moreover
+\[
+       x+y=a'+b'-h,\qquad
+       x\ge b'-h,\qquad a'\ge b'-h .
+\]
+Thus \(w=x+y\ge2(z-l_0)-2h>\fl{l_0}+1\) by
+\eqref{eq:fail}. This contradicts
+\(w=z-\fl{l_0}-1\le\fl{l_0}+1\).
+
+\emph{The next block is impossible.}
+Its only incoming partial offset is \(w\), which completes
+at level three. Before this completion all active rows enter
+at zero. A completion at level two there would require
+\(w\ge z-l_0\), which fails. A completion at level one would
+prevent any intervening row at level two, since it would have
+to enter at least at \(z-l_0>0\). In this case the total
+increment could be at most \(z+(z-w)<R\).
+Thus exactly one row completes. The outgoing partial sum is
+\(w+D>z\). It must be split between two partial rows.
+The first offset is at most \(l_0\) by the comparison to
+the second, whose entering offset is zero.
+The second offset is at most \(l_0+h\) by \eqref{eq:last}.
+This gives
+\[
+                    w+D\le2l_0+h,
+\]
+contradicting \eqref{eq:fail}.
+\end{proof}
+
+\section{The original five inputs}\label{sec:binary}
+
+\subsection{Recognition}
+Try both orders of the walls and both orders of the reduced
+tile sides. With \(\res{x}{m}\) as before, put
+\[
+ r=\res{-W}a,\quad s=\res{-H}a,\qquad
+ u_1=\res Wb,\quad v=\res Hb .
+\]
+The displayed assumptions require
+\[
+              (r,s,u_1,v)=(dR,eT,dT,eR).
+\]
+Check positivity, then recover \(d=\gcd(r,u_1)\) and
+\(R=r/d,\ T=u_1/d,\ e=s/T\). Compute
+\(z=3R-T,\ h=2z-R\). The height coefficients must be
+\[
+        Rm_0=\res{Ha^{-1}}b,\qquad
+        Tn_0=\res{Hb^{-1}}a ,
+\]
+and \(Z=a\res{-a^{-1}}b\).
+Check all divisions for integrality, and test
+\eqref{eq:shape}--\eqref{eq:wall} including the actual
+requested count. Failure to recover an admissible description
+leaves the problem undecided by this test.
+Coprimality and the bounds in \eqref{eq:height} guarantee
+recovery. The Euclidean algorithm and threshold comparisons
+use integers of linear bit length.
+
+\subsection{Verification and tile access}
+A positive certificate consists of two bits specifying
+whether to reverse the walls and whether to reverse the
+tile sides. The verifier can reject any other length,
+recover the parameters and check \(\Lambda\ge\hi\).
+Lemmas~\ref{lem:geom} and~\ref{lem:valid} verify all crossings
+at once. The companion reader uses the first successful
+pair of choices in lexicographic order as a canonical code.
+The verifier recomputes that choice as well.
+In the exact range every feasible input therefore has an
+accepted code, and every accepted code gives a packing on
+the original board.
+
+To locate an entry of the table, let \(j'\) be the number of
+positive offsets after \(k\) blocks. Then
+\[
+             m'=\frac{kR-S_k}{z}
+\]
+rows have finished, forming the bottom suffix. The \(j'\)
+unfinished rows have levels \(1,\ldots,j'\).
+Thus the number of columns preceding block \(k\), numbering
+blocks from zero, is
+\begin{equation}\label{eq:start}
+          \frac{m'T+\tfrac12j'(j'+1)R-S_k}{R}.
+\end{equation}
+This follows by summing all row prefixes and dividing by
+the column sum \(R\). At \(k=z\) the same expression is \(T\).
+Equations~\eqref{eq:sum} and~\eqref{eq:split} compute all
+the needed data by a bounded number of arithmetic operations.
+Binary search in \eqref{eq:start} identifies the block containing
+a requested column.
+
+For the next operation use \(\B\) exactly when the current
+and next states are both pairs of positive offsets.
+Indeed the increase by \(D\) starts from a singleton
+or from zero, and a decrease by \(h\) between positive pairs
+uses \(\B\). Knowing the operation fixes the three or four
+active rows immediately above the finished suffix.
+The current and next states determine the entering and
+outgoing offsets, inserting leading zeros for new rows and
+trailing values \(z\) for finishing rows.
+The sparse column rules in Section~\ref{sec:block} then use
+a bounded number of operations. For an active row its entering
+sum and the entries earlier in this block give the horizontal
+prefix. Rows above have sum zero and those below have sum \(T\).
+The vertical prefix uses only the queried column.
+This recovers both cuts in \eqref{eq:cuts}.
+
+Finally order the \(M\)-bands, then the \(N\)-bands, by their
+indices. The respective total tiled lengths are \(W-dT\)
+and \(W+dR\), by summing the spans of the runs.
+Through the runs ending at \(x_{ij}\) and \(y_{ij}\) these
+lengths are \(x_{ij}-dP\) and \(y_{ij}+dQ\).
+The formulas telescope since \(y_{ij}-x_{ij}=dc_{ij}\).
+Multiplying the corresponding length by the band height
+and dividing by the tile area counts the tiles.
+Locate the band by division, and binary search for the first
+cumulative count at least the desired one-based index.
+An empty run adds zero and so cannot be selected.
+Division within a grid in row order gives the selected
+tile. Restore the wall order and multiply by \(g\).
+These searches have bounded nesting depth and their integer
+endpoints have linear bit length. This completes the proof
+of Theorem~\ref{th:main}.
+
+For example, the first tile in the opening packing has
+lower left corner \((0,756\,621)\) and width \(21\,608\).
+Tile \(600\,451\) has lower left corner
+\((311\,298\,630,237\,781)\) and width \(21\,639\).
+The last tile has lower left corner
+\((633\,524\,979,821\,414)\) and width \(21\,639\).
+
+\subsection{Exponential instances}
+For any \(z,h,d\) under consideration and an integer \(b_0'>0\)
+use
+\[
+ \begin{gathered}
+   m_0=n_0=1,\qquad e=dR+b_0',\qquad j=dRT+1,\\
+   b=ej+1,\qquad a=b+e,\qquad Z=aj .
+ \end{gathered}
+\]
+The construction in Lemma~\ref{lem:synthetic} with denominator
+one works already for this \(j\).
+Indeed \(b>deRT\), \(p-dRZ=a(jb_0'+1)>dR\),
+and all remaining checks there apply. Now
+\(d\Lambda=b_0'+1/j\).
+For \(z=7,\ h=2,\ d=2\), the two options at the threshold are
+\[
+\begin{array}{c|rr|rr|r|c}
+ b_0' & W&H&a&b&n&\text{Fits}\\ \hline
+ 6&554\,727\,066&857\,711&20\,941&20\,911&1\,086\,546&\text{No}\\
+ 7&633\,546\,618&886\,300&21\,639&21\,608&1\,200\,902&\text{Yes}
+\end{array}
+\]
+Both have strict products. The first answer holds even with
+fractional placements.
+
+For an infinite family take \(h=d=2^t\) with \(t\ge1\),
+\(D=2h+1,\ z=3h+1\).
+Choose \(b_0'=\ce{dz/2}\) for yes and one less for no.
+The thresholds coincide at \((3h+1)/2\), whereas translated
+cuts alone need \(D-1=2h\). The difference in required spacing
+is \((h-1)/2\). The count, tile lengths and both
+normalized walls are each bounded below by \(h\) and above by
+a fixed power of \(h\). For the count this follows also from
+\(W>p,\ H>2h\) and \(deRT<p\). Indeed
+\[
+ W-p=\bigl(3d\Lambda-dD\bigr)Z-dR>0
+\]
+since \(d\Lambda>dz/2-1,\ d=h\ge2,\ z=3h+1\)
+and \(Z>dR\).
+Thus all five numbers, and even the number of blocks, are
+exponential in the total input bit length.
+
+\subsection{Checks and scope}
+The reader \texttt{residue\_schedule.py} implements the
+construction. Its companion \texttt{audit\_residue\_schedule.py}
+compares the formulas with explicit tables and checks grid
+disjointness in original units. Tests covered \(257\,820\)
+table entries, with direct index comparisons at \(25\,792\)
+positions, and \(4\,062\) nonempty grids in sixteen layouts.
+A larger case used a \(434\)-bit tile count and queries by
+number without expanding the packing.
+These checks supplement the proofs.
+The present results have not been formalized in Lean.
+
+The optimality proof concerns the particular ordered blocks
+of Section~\ref{sec:block}. Outside the interval of matching
+bounds an unrestricted packing might use less spacing.
+For example \(z=8,\ h=d=1\) gives \(\lo=4\) and \(\hi=5\).
+The stronger numerical test in Corollary~\ref{cor:extra}
+also gives four. These arguments leave the intervening case
+open. They give no general bound on certificates for all
+five-integer inputs.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the problem and directed the
+investigation, including its verification and publication
+criteria. OpenAI Codex developed the mathematical arguments,
+manuscript, illustrations and software, and carried out the
+computational checks and literature review.
+
+\begin{thebibliography}{9}
+
+\bibitem{Uniform}
+N.~Abdul-Hadi, \emph{Uniform waste bounds and short certificates
+for pallet loading}, preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/28c782a5da23e6e3581323ea917476e654f3321c/problems/14-pallet-loading/pallet.tex}{Source at revision \texttt{28c782a}}.
+
+\bibitem{Ordered}
+N.~Abdul-Hadi, \emph{Ordered crossings and a quadratic obstruction
+in pallet loading}, preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/28c782a5da23e6e3581323ea917476e654f3321c/problems/14-pallet-loading/ordered-crossings.tex}{Source at revision \texttt{28c782a}}.
+
+\bibitem{Times}
+N.~Abdul-Hadi, \emph{When crossing times rule out pallet packings},
+companion preprint (2026).
+See Theorem~2.1, Proposition~7.4 and Section~9.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem~55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 29 December 2026.
+
+\end{thebibliography}
+\end{document}

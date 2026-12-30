@@ -9,7 +9,7 @@ from dataclasses import asdict, dataclass
 import json
 import sys
 
-from additional_bounds import LARGE_WALL, additional, large_pallet
+from additional_bounds import LARGE_WALL, additional, central_case, large_pallet
 from bands import one_dimension, verify_bands
 from capacity_lift import bounds as equivalent_bounds, verify as verify_equivalent
 from crossing import interlace, verify_crossing
@@ -135,6 +135,10 @@ def classify(A, B, a, b, n):
         boxes = one_vacancy_grids(W,H,a,b,*hole)
         return layout([Grid(x,y,u,v,w//u,h//v) for x,y,w,h,u,v in boxes],
                       "one vacancy")
+    special = central_case(*original)
+    if special is not None:
+        ok, proof, evidence = special
+        return Answer("YES" if ok else "NO", proof, board, evidence)
     if min(W,H) >= LARGE_WALL*p:
         decision = large_pallet(*original)
         if decision is not None:

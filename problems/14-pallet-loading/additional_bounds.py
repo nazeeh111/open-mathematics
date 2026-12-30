@@ -6,6 +6,33 @@ and a witness may leave undecided counts strictly between them.
 from dataclasses import dataclass
 from itertools import chain
 
+import central_hits
+import all_walks
+import band_repeats
+import cover_bounds
+import cover_prices
+import even_layers
+import residue_schedule
+import wide_windings
+import exact_rounds
+import layered_flows
+import odd_layers
+import repeated_blocks
+import two_track_reader
+import winding_two
+import marked_prices
+import round_prices
+import short_covers
+import track_bounds
+import track_stretch_code
+import crossed_slots
+import crossing_times
+import general_lanes
+import packet_rounds
+import profile_tall
+import three_free
+import two_deficit
+import unique_deficit
 import degree_profiles
 import displacement
 import interlaced_columns
@@ -40,6 +67,199 @@ def large_pallet(A, B, a, b, n):
     answer = large_wall_bound(A, B, a, b, n)
     if answer is not None:
         return answer, "large-wall waste bound" if answer else "waste or tiling obstruction", None
+    return None
+
+
+def central_case(A, B, a, b, n):
+    """Test the central-residue theorem. Restore original axes in the grids."""
+    plan = central_hits.bounds(A,B,a,b)
+    if plan is None:
+        return None
+    if n > plan.upper:
+        return False, "central residue bound", plan
+    if not plan.exact:
+        return None
+    if not central_hits.verify(A,B,a,b,n,plan):
+        raise ArithmeticError("central residue certificate failed")
+    if plan.small_witness:
+        gs = tuple(Grid(*g) for g in central_hits.grids26(A,B,a,b))
+        if not verify_grids(A,B,a,b,n,gs):
+            raise ArithmeticError("central grid certificate failed")
+        return True, "26 central grids", gs
+    return True, "central residue schedule", plan
+
+
+def small_waste(A, B, a, b, n):
+    """Use actual, uncompacted normalized walls. Free vacancies have no location data."""
+    W,H,u,v,_ = key = normalized(A,B,a,b,n)
+    k = W*H-n*u*v
+    if k == 2:
+        grids = two_deficit.two_deficit(*key)
+        if grids is None:
+            return False, "two vacancies", None
+        boxes = tuple(Grid(*g) for g in grids)
+    elif k == 3:
+        answer = three_free.solve_three(*key)
+        if answer.status != "integral":
+            return False, "three vacancies", None
+        if not three_free.verify(*key,answer):
+            raise ArithmeticError("three-vacancy construction failed")
+        boxes = tuple(Grid(x,y,c,d,w//c,h//d) for x,y,w,h,c,d,_ in answer.arrays)
+    elif k == 4 and min(u,v)==5 and max(u,v)%5==3:
+        # Theorem 1.2 of three-units. Each further strip contributes H tiles.
+        long = max(u,v)
+        if min(W,H)==5*long-4 and (max(W,H)+1)%(5*long)==0 and max(W,H)+1>=10*long:
+            return False, "four-vacancy obstruction", None
+        return None
+    else:
+        return None
+    if not verify_grids(A,B,a,b,n,boxes):
+        raise ArithmeticError("free-vacancy certificate failed")
+    return True, "two vacancies" if k==2 else "three vacancies", boxes
+
+
+@dataclass(frozen=True)
+class TallWitness:
+    """The four-trial reader in normalized units, with a choice of axes."""
+
+    transpose: bool
+    plan: profile_tall.Plan
+
+    def tile(self, index):
+        x,y,w,h = self.plan.tile(index)
+        if self.transpose:
+            x,y,w,h = y,x,h,w
+        return Grid(x,y,w,h,1,1)
+
+
+def verify_tall(A,B,a,b,n,witness):
+    W,H,u,v,_ = normalized(A,B,a,b,n)
+    if type(witness) is not TallWitness or type(witness.transpose) is not bool:
+        return False
+    if witness.transpose:
+        W,H = H,W
+    return profile_tall.verify(W,H,u,v,n,witness.plan)
+
+
+def other_layers(A, B, a, b, n):
+    """Upper or matching bounds using many selected layers."""
+    args = A,B,a,b,n
+    # Some tests give a strict upper bound without providing a matching
+    # layout. A request in the intervening interval passes to the next test.
+    for reader,name in ((winding_two, "two turns on the residue circle"),
+                        (wide_windings, "several turns on the residue circle"),
+                        (layered_flows, "layered residue"),
+                        (all_walks, "joint walk prices")):
+        plan = reader.bounds(A,B,a,b)
+        if plan is None:
+            continue
+        if n > plan.upper:
+            return False, name+" bound", plan
+        if reader in (winding_two,wide_windings):
+            if n > plan.lower:
+                continue
+        elif not plan.exact:
+            continue
+        if not reader.verify(*args,plan):
+            raise ArithmeticError("residue layout certificate failed")
+        return True, name+" layout", plan
+    return None
+
+
+def packet_tests(A, B, a, b, n):
+    """Every verifier takes all five physical inputs. Keep the axis flag."""
+    args = A,B,a,b,n
+    comparison = exact_rounds.recognize(*args)
+    if comparison is not None:
+        if not exact_rounds.verify(*args, comparison):
+            raise ArithmeticError("exact strip certificate failed")
+        return n <= comparison.values[-1], "four strip optima", comparison
+    odd = odd_layers.recognize(*args)
+    if odd is not None:
+        if not odd_layers.verify(*args,odd):
+            raise ArithmeticError("odd-layer certificate failed")
+        return n < odd.target, "odd layers", odd
+    even = even_layers.recognize(*args)
+    if even is not None:
+        if not even_layers.verify(*args,even):
+            raise ArithmeticError("even-layer certificate failed")
+        return n < even.target, "even layers", even
+    size = track_stretch_code.exact_family(*args)
+    if size is not None:
+        return n <= size, "stretched stacks and exchange", size
+    for reader,name in ((packet_rounds, "packet rounds"),
+                        (general_lanes, "staggered rows"),
+                        (two_track_reader, "two exceptional tracks"),
+                        (short_covers, "short intervals"),
+                        (cover_prices, "majority of tall rows"),
+                        (band_repeats, "repeated bands"),
+                        (track_bounds, "track bound")):
+        decision = reader.decide(*args)
+        if decision is not None:
+            checker = cover_bounds if reader is cover_prices else reader
+            if decision.fits and not checker.verify(*args,decision.witness):
+                raise ArithmeticError("packet certificate failed")
+            return decision.fits, name, decision.witness
+    blocks = repeated_blocks.decide(*args)
+    if blocks is not None:
+        ok, code = blocks
+        if ok and repeated_blocks.read(*args,code) is None:
+            raise ArithmeticError("repeated block certificate failed")
+        return ok, "nine repeated blocks", code
+    plateau = track_stretch_code.plateau(*args)
+    if plateau is not None:
+        ok, code = plateau
+        if ok and track_stretch_code.read(*args,code) is None:
+            raise ArithmeticError("stretched track certificate failed")
+        return ok, "stretched tracks", code
+    dual = round_prices.prices(*args)
+    if dual is not None:
+        if not round_prices.verify(*args,dual):
+            raise ArithmeticError("row price certificate failed")
+        return False, "marked row prices", dual
+    return None
+
+
+def order_tests(A, B, a, b, n):
+    """Additional decisions for the two wall orders. None is inconclusive."""
+    args = A,B,a,b,n
+    W,H,u,v,_ = normalized(*args)
+    for reader,name in ((crossing_times, "crossing times"),
+                        (residue_schedule, "three-layer schedule")):
+        crossing = reader.decide(*args)
+        if crossing is False:
+            return False, name, None
+        if crossing is not None:
+            if not reader.verify(*args,crossing):
+                raise ArithmeticError("crossing certificate failed")
+            return True, name, crossing
+    for test in (other_layers, packet_tests):
+        found = test(*args)
+        if found is not None:
+            return found
+    for x,y,flip in ((W,H,False),(H,W,True)):
+        count,plan = profile_tall.bounds(x,y,u,v)
+        if count is not None:
+            if n>count:
+                return False, "one tall tile per full column", None
+            witness = TallWitness(flip,plan)
+            if not verify_tall(*args,witness):
+                raise ArithmeticError("four-trial certificate failed")
+            return True, "one tall tile per full column", witness
+    if 0 < W*H-n*u*v < min(u,v):
+        # Both tests use the original, unshortened wall profiles.
+        try:
+            crossed = crossed_slots.decide(*args)
+        except ValueError:
+            crossed = None
+        if crossed is not None:
+            return crossed, "crossed residue positions", None
+        for x,y in ((W,H),(H,W)):
+            try:
+                found = unique_deficit.solve(x,y,u,v,n)
+            except ValueError:
+                continue
+            return found is not None, "unique height and divisible factors", None
     return None
 
 
@@ -224,6 +444,9 @@ def _sample_proof(args):
 def _split_bounds(A, B, a, b, n):
     """Only a proved construction can give a positive answer."""
     args = A, B, a, b, n
+    result = small_waste(*args)
+    if result is not None:
+        return result
     result = _pattern(*args)
     if result is not None:
         return result
@@ -234,6 +457,9 @@ def _split_bounds(A, B, a, b, n):
     unequal = decide_unequal(*reduced)
     if unequal is not None:
         return unequal.fits, "nine and four packets", unequal
+    result = order_tests(*args)
+    if result is not None:
+        return result
     k = sample_split.split(*args)
     if k is None:
         return False, "no common sampled split", _sample_proof(args)
@@ -243,4 +469,9 @@ def _split_bounds(A, B, a, b, n):
             return False, "saturated line obstruction", None
     if _degree_exclusion(args, k):
         return False, "incompatible degree profiles", None
+    proof = marked_prices.find(*args)
+    if proof is not None:
+        if not marked_prices.verify(*args,proof):
+            raise ArithmeticError("optimized mark certificate failed")
+        return False, "optimized mark prices", proof
     return None

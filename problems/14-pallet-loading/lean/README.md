@@ -477,6 +477,51 @@ python3 -B check_word_cost.py
 
 The [register replay](RAMReplay.lean) matched [1,180 records](audit_ram.py), with 189 accepted words. The [binary replay](RAMBinaryReplay.lean) matched [1,280 records](audit_binary.py), including the same 1,180 cases, with 199 accepted codes and input lengths up to 17,609 bits. The [example checks](check_word_cost.py) exercise the arithmetic coefficients and the two readers. The JSON parsers, Python oracles and test generators are outside the formal equivalence.
 
+## Central residues and a single bit string
+
+For the following family, Lean connects arbitrary real placements all the way to one finite binary input to the verifier. Use the [physical five-integer predicate](CyclicGeometry.lean). Divide by the tile gcd and floor the walls. Allow both wall orders, either tile order, and any remainders lost in the flooring. The reduced board has
+
+$
+ a=19,\quad b=19d+2,\quad W=Qb-30,\quad H=15b-7,
+ \qquad d\ge3,\quad Q\ge128,\quad Q\equiv14\pmod{19}.
+$
+
+The result is the equivalence of the following three statements for any positive requested count $n$.
+
+1. A packing exists in the original units, with independently chosen orientations and pairwise disjoint interiors.
+2. The count satisfies $n\le\lfloor WH/(19b)\rfloor-1$.
+3. The bit reader accepts some single string of at most $5+52(\ell(A)+\ell(B))$ bits, where $A,B$ are the original walls and $\ell$ counts binary digits.
+
+| Link in the proof | Lean entry |
+|---|---|
+| Twenty-six grids suffice for the lower count, with scaling and a possible transpose | [CentralPlan](CentralPlan.lean), [CentralReader](CentralReader.lean) |
+| An arbitrary hypothetical placement at the area floor gives the sampled column constraints | [CentralUpper](CentralUpper.lean) |
+| Select a layer, account for the cost of each crossing and force a contradiction | [BlockCut](BlockCut.lean), [PeakCover](PeakCover.lean), [PeakAssembly](PeakAssembly.lean) |
+| Exact physical optimum, equivalence to 26 grid boxes, and the large numerical example | [PeakOptimal](PeakOptimal.lean) |
+| Recognition of the family on the original integers | [PeakReader](PeakReader.lean) |
+| Packing and reading the fields, including rejection of trailing data | [PeakBinary](PeakBinary.lean), [PeakFields](PeakFields.lean), [PeakStream](PeakStream.lean) |
+| Equivalence on the recognized inputs and rejection of every word for tile 2,258,328,796,833 | [PeakDecision](PeakDecision.lean) |
+
+The [short proof](peak-proof.md) explains the upper argument. This is a second derivation of the fixed short-side subfamily of [the article](../central-hits.pdf). The variable short-side theorem has a written proof. The [certificate format](../peak-bits.md) and [literal string](../peak-26.bits) give a concrete example. The Python file reader and the bit-time analysis are separate from the Lean equivalence. In particular a Lean computation of one example is only a replay. The universal results above are proved independently of that computation.
+
+The 22 modules through PeakDecision contain 115 requested axiom reports. All report only subsets of the standard three foundations listed below. The example needs 42 bits for a horizontal coordinate and 19 for a vertical one. After building the project, use the source path including its directory so Lean can resolve the adjacent data file.
+
+~~~sh
+lake env lean -DwarningAsError=true "$PWD/PeakReplay.lean"
+~~~
+
+The [replay](PeakReplay.lean) has seven executable checks including the 3,177-bit witness, a nonbinary character and incorrect lengths.
+
+## Staircase records and prescribed counts
+
+A record describes a progression of rectangular grids. At each step the grid moves horizontally by a fixed integer, rises by one long side, and changes its number of columns by a fixed integer. The horizontal change and the change in the number of columns may be negative. The arithmetic tests in the [reader](../stair_records.py) compare whole progressions without listing their grids.
+
+For $a=(d-1)g+1$, $b=dg+1$, $W=dga$, $H=db+a$, with $d\ge3$ and $g\ge1$, two distinct questions matter. A **split** prescribes both the horizontal count $k$ and the vertical count $l$. The five integers in TOPP 55 prescribe only their sum.
+
+The 71 staircase modules through [StairOptimal](StairOptimal.lean) prove a separation at each of the two sharp record counts, four and five. For each count, arbitrarily large instances have a prescribed split at which the minimum number of grids and the loss from allowing full cuts only both exceed any chosen polynomial in the input length. The theorem exhibits a shortest record list that simultaneously attains the grid minimum with short fields. Other encodings can be longer. [StairClassification](StairClassification.lean) contains the divisibility distinction. The formal unrestricted optimum for those examples is $k+l+1$. The split with the costly representation is one tile below this value, and another split gives the same total in just two grids.
+
+The [paper](../stair-records.pdf) and [replay](../replay-stairs.md) distinguish these quantifiers. The full column formulas at the end of Proposition 3.3 and the simultaneous bounds of eight and seven records for arbitrary splits in Proposition 5.4 are left as written proofs in this release. This result does not bound the complexity of every representation of a five-integer YES instance.
+
 ## Reproducing the additional checks
 
 Run `lake build` in this directory first. The [Lake configuration](lakefile.toml) includes the main results and their imports, including the theorem replays in [SampleReplay](SampleReplay.lean) and [ProfileReplay](ProfileReplay.lean). The build checks those proofs directly. The commands below cover the additional files outside the default build. The printed axiom dependencies for these results use only `propext`, `Classical.choice` and `Quot.sound`.

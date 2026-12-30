@@ -1,0 +1,1500 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.16in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{placeins,url}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Sharp thresholds for fractional pallet loading with small waste},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\N}{\mathbb Z_{\ge0}}
+\newcommand{\fl}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\ind}{\mathbf 1}
+\definecolor{ink}{HTML}{19364A}
+\definecolor{water}{HTML}{A6D6D5}
+\definecolor{sand}{HTML}{F6DB9E}
+\definecolor{rust}{HTML}{83380D}
+\definecolor{dim}{HTML}{536C77}
+\definecolor{paper}{HTML}{F5F7F7}
+\tikzset{
+ plate/.style={line cap=round,line join=round,text=ink,font=\small},
+ headline/.style={font=\small\sffamily\bfseries,text=ink},
+ wall/.style={draw=ink,line width=.9pt},
+ rule/.style={draw=ink,line width=.54pt},
+ fine/.style={draw=dim!70,line width=.33pt},
+ vacancy/.style={fill=ink,draw=ink,line width=.5pt},
+ split/.style={draw=ink,line width=1.12pt},
+ labelarrow/.style={draw=ink,line width=.65pt,-{Stealth[length=1.7mm]}}}
+% Lower left corner, tile width, tile height, column count, row count.
+\newcommand{\tiles}[6]{%
+  \begin{scope}[shift={(#1,#2)}]
+   \ifnum#3>#4\def\tint{sand}\else\def\tint{water}\fi
+   \fill[\tint] (0,0) rectangle ({#3*#5},{#4*#6});
+   \foreach \cc in {0,...,#5}
+     \draw[rule] ({\cc*#3},0)--({\cc*#3},{#4*#6});
+   \foreach \rr in {0,...,#6}
+     \draw[rule] (0,{\rr*#4})--({#3*#5},{\rr*#4});
+  \end{scope}}
+\newcommand{\hole}[2]{\draw[vacancy] (#1,#2) rectangle ++(1,1);}
+\setlength{\emergencystretch}{1.6em}
+\setlength{\textfloatsep}{15pt plus 2pt minus 2pt}
+\setlength{\intextsep}{13pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{.83}
+\renewcommand{\bottomfraction}{.78}
+\renewcommand{\textfraction}{.12}
+\raggedbottom
+\allowdisplaybreaks[2]
+
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\res}[2]{\langle#1\rangle_{#2}}
+
+\title[Small waste in fractional pallet loading]{Sharp thresholds for fractional pallet loading\\ with small waste}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{Primary 05B45. Secondary 52C15, 68Q25, 90C27}
+\keywords{Pallet loading, fractional packing, congruent rectangles,
+placement linear program, integrality gap}
+\begin{document}
+\begin{abstract}
+How little area can a fractional packing leave unused while
+no packing of the same integer number of tiles exists?
+For congruent axis-parallel rectangles with quarter turns,
+the answer in normalized units is three.
+We classify every gap at three. The tile sides must be \(3,b\)
+with \(b\equiv2\bmod3\), and the board dimensions belong to
+one explicit family. When the unused area must be strictly
+smaller than both tile sides, the answer is four.
+In both families the optima differ by one tile and weights
+in half units suffice. We give a polynomial bit-time decision
+at waste three and a rounding criterion for larger waste
+when one wall has a unique representation by the tile sides.
+\end{abstract}
+\maketitle
+\enlargethispage{8pt}
+
+\section{An extra tile in three layers}
+
+Can a \(22\times39\) board hold \(57\) tiles of size
+\(3\times5\)? They would leave just three square units empty.
+Take three copies of the board and put \(38\) tiles on each,
+as in Figure~\ref{fig:open}. Superimpose them and give every
+tile weight \(1/2\). No point away from the edges belongs to
+more than two tiles. The total weight is \(57\).
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[plate,x=.153cm,y=.153cm]
+% Begin layers
+\begin{scope}[shift={(0,0)}]
+\node[headline] at (11,41.5) {Layer 1};
+\tiles{0}{0}{3}{5}{3}{3}
+\tiles{0}{24}{3}{5}{3}{3}
+\tiles{10}{15}{3}{5}{4}{1}
+\tiles{12}{30}{5}{3}{2}{3}
+\tiles{14}{9}{5}{3}{1}{2}
+\tiles{14}{20}{3}{5}{1}{2}
+\tiles{17}{20}{5}{3}{1}{3}
+\tiles{19}{0}{3}{5}{1}{3}
+\draw[wall] (0,0) rectangle (22,39);
+\end{scope}
+\begin{scope}[shift={(25,0)}]
+\node[headline] at (11,41.5) {Layer 2};
+\tiles{0}{9}{3}{5}{1}{6}
+\tiles{3}{15}{3}{5}{2}{3}
+\tiles{9}{0}{5}{3}{2}{3}
+\tiles{9}{9}{3}{5}{1}{2}
+\tiles{9}{20}{5}{3}{1}{3}
+\tiles{9}{29}{3}{5}{1}{2}
+\tiles{12}{10}{5}{3}{2}{3}
+\tiles{13}{29}{3}{5}{3}{2}
+\tiles{14}{24}{3}{5}{1}{1}
+\draw[wall] (0,0) rectangle (22,39);
+\end{scope}
+\begin{scope}[shift={(50,0)}]
+\node[headline] at (11,41.5) {Layer 3};
+\tiles{0}{0}{5}{3}{2}{3}
+\tiles{0}{15}{5}{3}{2}{3}
+\tiles{3}{9}{5}{3}{1}{2}
+\tiles{3}{30}{5}{3}{2}{3}
+\tiles{8}{10}{3}{5}{2}{1}
+\tiles{9}{24}{5}{3}{1}{2}
+\tiles{10}{0}{3}{5}{4}{2}
+\tiles{10}{19}{3}{5}{4}{1}
+\tiles{17}{24}{5}{3}{1}{2}
+\draw[wall] (0,0) rectangle (22,39);
+\end{scope}
+% End layers
+\end{tikzpicture}
+\caption{Each layer uses \(38\) tiles. Six cells are covered
+once and the remaining \(852\) twice.}
+\label{fig:open}
+\end{figure}
+
+Only \(56\) ordinary tiles fit. Which other boards gain
+a tile this way? Can it happen when the unused area is
+smaller than either tile length?
+
+\subsection{The two decisions}
+The five inputs \(A,B,u,v,n\) are positive binary integers.
+Place copies of a \(u\times v\) rectangle inside an
+\(A\times B\) rectangle, with sides parallel to the axes.
+Real translations and independent quarter turns are allowed.
+In an ordinary packing the interiors are pairwise disjoint.
+In a fractional packing finitely many placements receive
+nonnegative real weights, and the load, the sum of weights
+covering a point, is at most one almost everywhere.
+We ask whether \(n\) tiles fit and whether weight \(n\) fits.
+A \emph{gap} means that weight \(n\) fits but \(n\)
+ordinary tiles do not. Vacancies may move freely.
+
+Set \(g=\gcd(u,v)\), divide the lengths by \(g\) and put
+\[
+ W=\fl{A/g},\qquad H=\fl{B/g},\qquad
+ a=\min(u,v)/g,\qquad b=\max(u,v)/g,\qquad p=ab .
+\]
+The \emph{normalized waste} is \(K=WH-np\).
+A grid is a rectangular array of copies in one orientation,
+without internal spaces. A weighted grid gives the same
+weight to all its tiles.
+
+\begin{theorem}[All gaps at three]\label{th:three}
+Suppose \(K=3\). A gap occurs exactly when, up to exchanging
+the board axes,
+\begin{equation}\label{eq:three}
+ \begin{gathered}
+ a=3,\qquad b=5+3t,\qquad Q=8+3v',\\
+ W=5b-3,\qquad H=Qb-1,\qquad t,v'\in\N .
+ \end{gathered}
+\end{equation}
+Both decisions and positive constructions take polynomial
+time in the bit length of the inputs. If \(n\) ordinary tiles
+fit, twenty grids suffice. In \eqref{eq:three} the fractional
+optimum is \(n\), attained in at most twenty-eight grids
+with weights \(1/2\) or one. The ordinary optimum is \(n-1\).
+\end{theorem}
+
+\begin{theorem}[Below the short side]\label{th:four}
+There are gaps with \(K=4<a\). In particular take
+\begin{equation}\label{eq:four}
+ a=5,\qquad b=8+5t,\qquad
+ W=5jb-1,\qquad H=5b-4,\qquad t\in\N,\quad j\ge2
+\end{equation}
+with integer \(j\). The fractional optimum is
+\(n=j(5b-4)-1\), attained in at most twenty-four grids
+of weight \(1/2\) or one. The ordinary optimum is \(n-1\).
+\end{theorem}
+
+In both families every optimal fractional packing has load
+strictly between zero and one on a set of positive area.
+This includes real placements in the original board before
+normalization.
+
+\begin{corollary}\label{cor:min}
+The least normalized waste allowing a gap is three.
+Subject to \(K<a\), the least such waste is four.
+\end{corollary}
+\begin{proof}
+Area excludes negative waste, and for \(K=0,1,2\)
+the decisions agree by \cite[Corollary~7.1]{Two}.
+Theorems~\ref{th:three} and~\ref{th:four} give the two thresholds.
+\end{proof}
+
+\subsection{Guide to the proof}
+We start with two simple observations about cells and full lines.
+Section~\ref{sec:seed} proves the first separation.
+Sections~\ref{sec:short}--\ref{sec:middle} exclude all other
+gaps at three. The main difficulty is when one modulus
+concentrates the vacancies in a row of residue classes and
+the other in a column. The physical endpoints then place
+conditions on each wall separately.
+Section~\ref{sec:strict} gives a four-unit separation.
+Section~\ref{sec:general} treats larger values of \(K\).
+
+\FloatBarrier
+\section{Cells and full lines}\label{sec:tools}
+
+\subsection{Real translations and sampling}
+After dividing by \(g\), write the scaled wall lengths as
+\(W+\delta,H+\eta\) with \(0\le\delta,\eta<1\).
+Take a common pair of shifts
+\[
+                  \delta<s<1,\qquad \eta<t<1
+\]
+and sample at \((i+s,j+t)\) for integer \(i,j\).
+Choose the shifts off all tile edges and all exceptional
+sets of measure zero at the sampled points. This is possible
+since only finitely many points meet the board.
+The samples inside a tile of width \(w\), height \(h\)
+and origin \((x,y)\) have indices in a \(w\times h\) array
+starting at \((\lceil x-s\rceil,\lceil y-t\rceil)\).
+All sampled indices lie in
+\[
+       \mathcal B=\{0,\ldots,W-1\}\times\{0,\ldots,H-1\}.
+\]
+Thus on the lattice we have the same weights and sampled
+loads. In particular a load taking only values zero and one
+almost everywhere gives such a lattice load. Conversely, every
+lattice packing scales back into the original walls. Related
+rounding and sampling arguments appear in \cite{Packets,Scales}.
+
+Index each cell by its lower left corner. If \(\ell_z\) is
+the load on a cell \(z\in\mathcal B\), call \(1-\ell_z\)
+its deficit. Total deficit at weight \(n\) is \(K\).
+A line means a row or column of cells. It is \emph{full}
+if its cells all have load one.
+
+\subsection{The residue table}
+Fix a tile side \(m\). Write \(r_m=W\bmod m,\ s_m=H\bmod m\).
+The first \(r_m\) column classes modulo \(m\) are high,
+the remaining ones low, since a high class has one extra
+column. Similarly the first \(s_m\) row classes are high.
+Let \(Z_{ij}\) sum deficits on the cells with residues \(i,j\).
+
+\begin{lemma}\label{lem:table}
+If \(r_ms_m>0\), any fractional packing has total deficit at least
+\[
+                  \min\{r_ms_m,(m-r_m)(m-s_m)\}.
+\]
+At equality the table is the indicator of the smaller product
+of classes, high with high or low with low. In case of a tie it
+is a convex combination of the two indicators.
+\end{lemma}
+\begin{proof}
+For high and low column classes \(i,i'\) and high and low
+row classes \(j,j'\),
+\[
+             Z_{ij}+Z_{i'j'}-Z_{ij'}-Z_{i'j}=1 .
+\]
+The board gives the product of the two differences of class
+sizes. Every tile has equal counts on at least one axis.
+Averaging gives a sum of means on the two positive products
+of at least one. At the minimum total mass, the two mixed
+products have zero entries, and any larger positive product
+has no mass. The displayed equality then makes each positive
+product constant.
+\end{proof}
+
+This is the weighted form of the residue calculation behind
+the bar bound \cite{Uniform,Barnes}. If \(0<K<m\), both
+product sizes are positive and congruent to \(K\) modulo
+\(m\), so one must equal \(K\) for weight \(n\) to fit.
+A tie requires \(r_m+s_m=m\) and \(r_ms_m=K<m\).
+Hence \(m=K+1\) and the two factors are \(1,K\) in some order.
+
+\subsection{Turning weights into counts on a single line}
+Call an expression \(L=ia+jb\) with \(i,j\in\N\) a
+\emph{filling} of \(L\).
+
+\begin{lemma}\label{lem:flow}
+On each line, the tile intervals with their weights,
+supplemented by single cells of weight equal to their deficit,
+form a convex combination of ordinary partitions of the line.
+The total coefficient of partitions using at least one
+vacancy is at most the line deficit.
+\end{lemma}
+\begin{proof}
+Make each interval a forward arc between its endpoints.
+The flow across each unit cell is one. Subtracting consecutive
+cut values gives conservation at internal vertices.
+Follow positive arcs from the start to the end, subtract
+the smallest weight along this path and repeat.
+The resulting paths have coefficients summing to one.
+Counting their vacancy arcs gives the last assertion.
+\end{proof}
+
+Thus if a full column has a unique filling of its height,
+the numbers of tiles in the two orientations on that column
+are fixed, even though the placements themselves may carry
+nonintegral weights.
+
+\section{Why the fifty-seventh tile needs weights}\label{sec:seed}
+
+Assume \eqref{eq:three}. Modulo \(b\) the low product has
+size three, the high product \((b-3)(b-1)>3\).
+By Lemma~\ref{lem:table} total deficit is at least three.
+At equality every deficient cell has
+\[
+                    x\equiv-1,-2,-3,\qquad y\equiv-1\pmod b ,
+\]
+with one unit of deficit in each of the three residue pairs.
+
+\subsection{An exact half-weight packing}
+For the numerical board, the following data reproduce
+Figure~\ref{fig:open}. Throughout the paper each entry
+\((x,y,w,h)\) describes a grid with lower left corner
+\((x,y)\), total width \(w\) and total height \(h\).
+The tile column specifies the width and height of an
+individual tile. A blank entry there repeats the preceding
+orientation in the same group.
+
+\begin{center}
+\small
+\begin{tabular}{@{}c@{\qquad}c@{\quad}l@{}}
+\toprule
+Group & Tile & Grid boxes \\
+\midrule
+% Begin Half
+Layer 1 & \(3\times 5\) & \((0,0,9,15)\quad (0,24,9,15)\quad (10,15,12,5)\) \\
+ &  & \((14,20,3,10)\quad (19,0,3,15)\) \\
+ & \(5\times 3\) & \((12,30,10,9)\quad (14,9,5,6)\quad (17,20,5,9)\) \\
+\addlinespace[2pt]
+Layer 2 & \(3\times 5\) & \((0,9,3,30)\quad (3,15,6,15)\quad (9,9,3,10)\) \\
+ &  & \((9,29,3,10)\quad (13,29,9,10)\quad (14,24,3,5)\) \\
+ & \(5\times 3\) & \((9,0,10,9)\quad (9,20,5,9)\quad (12,10,10,9)\) \\
+\addlinespace[2pt]
+Layer 3 & \(3\times 5\) & \((8,10,6,5)\quad (10,0,12,10)\quad (10,19,12,5)\) \\
+ & \(5\times 3\) & \((0,0,10,9)\quad (0,15,10,9)\quad (3,9,5,6)\) \\
+ &  & \((3,30,10,9)\quad (9,24,5,6)\quad (17,24,5,6)\) \\
+% End Half
+\bottomrule
+\end{tabular}
+\end{center}
+
+Adding the grid indicators gives two in every cell except
+\begin{equation}\label{eq:half}
+          (8,9),\ (9,9),\ (9,19),\ (12,9),\ (12,29),\ (13,9),
+\end{equation}
+where it gives one. For example the point \((9.5,9.5)\)
+belongs only to the \(3\times10\) grid at \((9,9)\).
+One can check the entire sum just on the intervals between
+successive grid edges. Halving all weights gives total
+weight \(57\).
+
+Every horizontal coordinate of a grid edge or edge of a cell
+in \eqref{eq:half} is \(5i-c\), \(0\le c\le3\).
+For vertical coordinates \(0\le c\le1\).
+Replace such an endpoint by \(bi-c\).
+The order on these endpoints is unchanged and the six marked
+cells retain unit dimensions. Distances divisible by five
+become divisible by \(b\), since their two labels \(c\)
+agree. Divisibility by three is preserved since \(b\equiv5\pmod3\).
+Thus all enlarged grids can be retiled at the same weights.
+This is an endpoint change of the type in~\cite{Kernel}.
+
+For \(Q>8\) append a strip of height \((Q-8)b\), divisible
+by \(3b\). Split the width as \(3(b-1)+2b\) and fill with
+two grids of weight one. Six cells still have deficit \(1/2\).
+The total weight is therefore \(n\), proving fractional
+optimality.
+
+\subsection{Why a fractional cell is necessary}
+Suppose an optimal lattice load were everywhere zero or one.
+We would have three vacant cells. Call width \(b\) horizontal
+and width three vertical. On a full row every ordinary
+partition has two horizontal tiles and \(b-1\) vertical
+tiles. Indeed the horizontal count is congruent to two
+modulo three and is less than five. Lemma~\ref{lem:flow}
+gives the same weights on the row.
+
+The \(Q\) rows of residue zero modulo \(b\) are full.
+Every vertical tile meets exactly one of them. Hence total
+vertical weight is \(Q(b-1)\), and total horizontal weight is
+\begin{equation}\label{eq:class}
+                 X=n-Q(b-1)=2H/3-1 .
+\end{equation}
+Every row class modulo three has \(H/3\) rows and counts
+every horizontal tile once. Each class is one unit short
+of its full-row contribution. Each must contain a vacancy.
+There are only three, so each class has one, and each
+punctured row needs horizontal weight one.
+
+The length left on such a row is \(5b-4\), divisible by
+three. In an ordinary partition the horizontal count can be
+zero or three. This already excludes an ordinary packing,
+as in \cite[Theorem~1.2(3)]{Short}.
+
+For a load taking only values zero and one both kinds of partitions
+must occur by Lemma~\ref{lem:flow}. The partition with no
+horizontal tile forces the two flank lengths to be divisible
+by three. In the other partition the horizontal count on
+each flank is therefore a multiple of three. One flank
+has length at least \(3b\). The shorter has length at most
+\(2b-4\), and each flank has residue \(-1,-2\) or \(-3\)
+modulo \(b\). The shorter length must be \(b-i\) for
+\(1\le i\le3\), and divisibility by three gives \(i=2\).
+The two lengths sum to \(5b-4\), so both have residue \(-2\).
+All three vacancies would lie in a single column class
+modulo \(b\), a contradiction.
+
+\subsection{Fifty-six ordinary tiles}
+Here is the specialization of the short-side-three
+construction~\cite{Short} used in Figure~\ref{fig:ordinary}.
+The columns again give the origins and dimensions of the
+grids and the tile orientations.
+\[
+ \begin{array}{c@{\qquad}c@{\qquad}c}
+   \text{Origin}&\text{Grid size}&\text{Tile}\\ \midrule
+ (0,0)&(2b-4)\times2b&3\times b\\
+ (0,2b)&(2b-1)\times b&3\times b\\
+ (0,3b)&2b\times(H-3b)&b\times3\\
+ (2b,2b-1)&(3b-3)\times(Q-2)b&3\times b\\
+ (2b-3,0)&3b\times(2b-1)&b\times3
+ \end{array}
+\]
+The first \(2b-1\) rows each miss one cell. The next row
+misses four cells and the next \(b\) rows miss one each.
+This gives total unused area \(3b+3\), attaining \(n-1\).
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[plate,x=.159cm,y=.159cm]
+ \node[headline] at (11,42) {Weight \(57\)};
+ \fill[paper] (0,0) rectangle (22,39);
+ \foreach \j in {9,19,29}
+   \fill[water!60] (0,\j) rectangle ++(22,1);
+ \hole{8}{9}
+\hole{9}{9}
+\hole{9}{19}
+\hole{12}{9}
+\hole{12}{29}
+\hole{13}{9}
+ \draw[wall] (0,0) rectangle (22,39);
+ \foreach \j/\n in {9/4,19/1,29/1}{
+  \draw[fine] (22,\j+.5)--(25,\j+.5);
+  \node[right,inner sep=1.5pt,font=\footnotesize] at (25,\j+.5) {\(\n\) at \(y=\j\)};}
+ \begin{scope}[shift={(43,0)}]
+  \node[headline] at (11,42) {\(56\) tiles};
+  \tiles{0}{0}{3}{5}{2}{2}
+\tiles{0}{10}{3}{5}{3}{1}
+\tiles{0}{15}{5}{3}{2}{8}
+\tiles{10}{9}{3}{5}{4}{6}
+\tiles{7}{0}{5}{3}{3}{3}
+  \draw[wall] (0,0) rectangle (22,39);
+ \end{scope}
+\end{tikzpicture}
+\caption{At left, the six dark cells have load \(1/2\)
+in Figure~\ref{fig:open}. At right, five ordinary grids
+leave eighteen cells empty, in white.}
+\label{fig:ordinary}
+\end{figure}
+
+\FloatBarrier
+\section{Excluding other gaps for short sides through three}
+\label{sec:short}
+
+Throughout the classification suppose weight \(n\) fits with
+\(K=3\). We construct \(n\) ordinary tiles except in
+\eqref{eq:three}. A strip whose width is divisible by \(p\)
+can be filled with at most two grids if its height admits a
+filling. Simply split the height at the two contributions.
+We also use the transposed construction.
+
+\subsection{Two layouts}
+For a central \(r\times s\) vacancy with left, right, bottom
+and top margins \(L,R,D,U\), use the four arms
+\begin{equation}\label{eq:arms}
+\begin{array}{c@{\qquad}c}
+ \text{Origin}& \text{Dimensions}\\ \midrule
+ (0,0)&(L+r)\times D\\
+ (L+r,0)&R\times(D+s)\\
+ (L,D+s)&(R+r)\times U\\
+ (0,D)&L\times(U+s)
+\end{array}
+\end{equation}
+Variants of this arrangement occur in
+\cite{Uniform,Barnes,MD}.
+
+The second layout, a cyclic array from~\cite{Uniform}, gives
+three separated vacancies. Suppose
+\[
+             N-D=1,\qquad a\mid N,\qquad b\mid D .
+\]
+The names of the tile sides may be exchanged for this
+construction. The base board has dimensions
+\begin{equation}\label{eq:core}
+                   (N+3D)\times(3N+D).
+\end{equation}
+For \(j=0,1,2,3\), put an \(N\times D\) grid at \((jD,jN)\).
+For \(j=0,1,2\) also put
+\[
+ \begin{array}{c@{\qquad}c}
+   (jD,jN+D)&D\times(3-j)N\\
+   (N+jD,0)&D\times(j+1)N .
+ \end{array}
+\]
+The four diagonal grids fill their respective bands
+together with the grids on their left and right.
+In row \(jN-1\), \(j=1,2,3\), the two flanks end at
+\(jD\) and begin at \(jD+1\). These are the only gaps.
+We use the picture in Figure~\ref{fig:cross} below.
+
+\subsection{Bars and the shortest tiles}
+For unit squares fill all but three cells. For dominoes
+\(WH\) is odd. Take the usual horizontal rows and a
+vertical last column, leaving one cell, then remove one tile.
+If \(b=3\), one wall, say \(W\), is divisible by three.
+Tile a strip of width three except for the final row.
+Here \(a=1\) or \(2\), and \(H\ge a\). For \(a=2\), both
+walls are odd and \(H-1\) is even. The remaining width
+\(W-3\) is a multiple of \(p\) and \(H\) has a filling.
+
+Now let \(a\le3<b\). By Lemma~\ref{lem:table}, exchange
+axes to get one of
+\begin{equation}\label{eq:short}
+              (W,H)=(Pb+3,Qb+1)
+              \quad\text{or}\quad(Pb-3,Qb-1).
+\end{equation}
+Here \(P,Q\) are nonnegative integers. At \(b=4\) choose
+the first by exchanging axes.
+
+If \(a=1\), the first case leaves a \(3\times1\) corner by
+tiling \((W-3)\times H\) and \(3\times(H-1)\).
+In the second case \(P,Q\ge2\).
+Otherwise only one orientation is possible, and the minimum
+deficit by line partitions is at least \((b-3)(b-1)>3\).
+Use \eqref{eq:arms} around a \(3\times1\) vacancy
+with \(L=b-3,\ D=b-1\). Each arm has a multiple of \(b\)
+as one length.
+
+If \(a=2\), both walls are odd and \(P,Q\) are even.
+They are at least two. Indeed \(Q=0\) would give height one
+and \(P=0\) would allow only tiles of width two on width
+three, losing at least one unit on every row.
+Use four arms in \((2b\pm3)\times(2b\pm1)\) around a central
+\(3\times1\) vacancy. For the positive signs all margins
+equal \(b\). For the negative signs they are \(b-3,b-1\).
+Both added strips have thickness divisible by \(2b\), and
+the perpendicular lengths are fillable.
+
+\subsection{Short side three, positive sign}
+Suppose \(a=3\), \(W=Pb+3,\ H=Qb+1\).
+Height one is impossible. At \(W=3\) stack \(Q\) tiles.
+For \(W>3\), if \(3\mid H\), use
+\((W-3)\times H\) horizontally and
+\(3\times(H-1)\) vertically.
+
+Otherwise \(3\mid W\). Choose \(j=1\) or \(2\) with
+\(3\mid jb+1\). Use the same construction up to height
+\(jb+1\), then extend by a full-width vertical grid.
+If \(H<jb+1\), then \(j=2,\ H=b+1\) and \(b\equiv1\bmod3\).
+The height has no filling, forcing total deficit at least
+\(W>3\) by Lemma~\ref{lem:flow}. This argument includes
+the tie at \(b=4\).
+
+\subsection{Short side three, negative sign}
+Write
+\[
+ W=Pb-3,\qquad H=Qb-1,\qquad
+ c=b\bmod3\in\{1,2\},\qquad b\ge5 .
+\]
+We first show
+\begin{equation}\label{eq:PandQ}
+                         P\ge4,\qquad Q\ge2c .
+\end{equation}
+Only rows of index \(-1\bmod b\) can have deficit, so
+there is a full row. In a filling of \(Pb-3\), the number
+of \(b\)'s is congruent to \(P\bmod3\) and less than \(P\).
+Thus \(P\ge3\). At \(P=3\) no horizontal tile meets a full
+row. But any tile of height three meets such a row, so
+all positive weight would be vertical. This leaves at
+least \(b-1\) cells per column by the interval partitions.
+
+Let \(ib-1\) be the index of the first deficient row.
+At a deficient cell in that row use a column partition of
+positive coefficient containing this vacancy. The portion
+below the cell gives a filling of \(ib-1\). Subtracting the
+number of \(b\)'s from \(i\) leaves a positive integer
+congruent to \(c\) modulo three. Thus \(i\ge c\).
+Reflection gives the same distance requirement from the top,
+proving \eqref{eq:PandQ}.
+
+If \(P\ge6\), take a central \(3\times1\) vacancy in
+\((6b-3)\times(2cb-1)\) with margins \(3b-3,cb-1\).
+The ordinary margins are divisible by three and the
+increased margins by \(b\). Extend first to height \(H\)
+by a vertical grid. For the subsequent width extension
+either \(3\mid P\) or \(3\mid H\) by the area congruence.
+In the first case the added width is a multiple of \(3b\),
+and \(H\) has a filling since
+\(H=(cb-1)+(Q-c)b\). In the second case a horizontal
+grid suffices.
+
+We may now assume \(P=4\) or \(5\), so \(3\mid H\) and
+\(Q\equiv c\bmod3\). When \(c=1\), \eqref{eq:PandQ} gives
+\(Q\ge4\). Use the separated layout \eqref{eq:core}
+with \(N=b,D=b-1\). Extend first in width by horizontal
+tiles, then in height by a multiple of \(3b\).
+The width has the filling \(3(b-1)+(P-3)b\).
+
+\begin{lemma}\label{lem:shortlast}
+When \(P=4\) or \(5\) and \(c=2\), fractional feasibility
+requires \(P=5,\ Q\ge8\).
+\end{lemma}
+\begin{proof}
+Full rows have horizontal weight \(P-3\) and vertical weight
+\(b-1\). As in \eqref{eq:class}, the class of rows of
+residue zero modulo \(b\) fixes total vertical weight at
+\(Q(b-1)\). Total horizontal weight is
+\[
+                 n-Q(b-1)=(P-3)H/3-1 .
+\]
+Each of the three row classes modulo three needs a deficient
+row. The only indices available are \(ib-1\) with
+\(2\le i\le Q-2\), by the proof of \eqref{eq:PandQ}.
+Thus \(Q\ge6\), and its residue forces \(Q\ge8\).
+
+At \(P=4\) an ordinary row partition using zero or one vacancy
+needs at least one horizontal tile, since neither \(4b-3\)
+nor \(4b-4\) is divisible by three. The loss from a baseline
+of one horizontal tile is at most half the number of
+vacancies in any partition. By convexity the total loss is
+at most \(3/2\). The three classes require loss three.
+\end{proof}
+
+The remaining case of the lemma is exactly \eqref{eq:three}.
+This finishes all short sides through three.
+
+\FloatBarrier
+\section{When the waste is smaller than both tile sides}
+\label{sec:both}
+
+Some of the next arguments apply to any \(0<K<\min(a,b)\).
+For a modulus \(m=a,b\) call a high product positive and a
+low product negative. If a single product carries the
+deficit for each modulus, write their signs as \(\sigma,\tau\).
+We need
+\begin{equation}\label{eq:products}
+       \begin{gathered}
+       (W,H)\equiv\sigma(r,s)\pmod a,\qquad
+       (W,H)\equiv\tau(u,v)\pmod b,\qquad rs=uv=K
+       \end{gathered}
+\end{equation}
+with positive integral factors. From now on \(u,v\) in
+the formulas denote these factors. They no longer name the
+input tile sides. All relevant factorizations follow from
+the two pairs of wall residues. We will handle a mixture
+at one modulus separately.
+
+\begin{lemma}[Positions of endpoints]\label{lem:split}
+Assume \(0<K<\min(a,b)\). Then every positive placement
+has each of its two horizontal endpoints splitting \(W\)
+into lengths with fillings. Its two vertical endpoints
+similarly split \(H\).
+If a deficient cell has full neighbors on the same row,
+whenever present, its two horizontal endpoints also split
+\(W\) into fillable lengths. The vertical version holds as well.
+\end{lemma}
+\begin{proof}
+The larger tile side exceeds \(K+1\), so by
+Lemma~\ref{lem:table} its product is forced. On each axis
+it permits deficits in at most \(K\) residue classes.
+Every positive tile therefore meets a full row and a full
+column. Use a partition containing the corresponding interval
+in Lemma~\ref{lem:flow} to get both fillings.
+
+At the cell immediately to the left of an isolated deficit,
+some positive tile ends before the deficit, as the loads
+are different. This gives the first endpoint. The right
+neighbor gives the second. At a wall use the full length,
+fillable by the first part, and the empty length.
+\end{proof}
+
+For any prescribed pair of residues of a wall, the least
+fillable length is the sum of the two least nonnegative
+contributions \(ia\) and \(jb\), each determined modulo
+\(p\) by the other tile side. Every further period \(p\)
+adds one more filling. In particular, uniqueness means
+both contributions are less than \(p\).
+
+\subsection{A unique filling}
+Suppose \(H\) has the unique filling
+\(H=\alpha a+\beta b=U+V\).
+Here \(0<U,V<p\), since neither side divides \(H\).
+Call tiles of width \(b\) horizontal and those of width
+\(a\) vertical. Their global weights are \(X,Y\).
+Every full column has horizontal weight \(\alpha\) and
+vertical weight \(\beta\) by Lemma~\ref{lem:flow}.
+
+When both products have single signs, count horizontal tiles
+on a class modulo \(b\) outside the product, and vertical
+tiles similarly modulo \(a\). Each tile of the indicated
+type meets its class exactly once. This gives
+\begin{equation}\label{eq:weights}
+       X=\alpha(W-\tau u)/b,\qquad
+       Y=\beta(W-\sigma r)/a .
+\end{equation}
+Using \(X+Y=n\) gives
+\begin{equation}\label{eq:height}
+                        \tau u U+\sigma r V=K .
+\end{equation}
+This is the weighted version of the unique-filling count
+in~\cite{Uniform}. Both signs negative are impossible.
+Two positive signs give at least \(uv+rs=2K\),
+since \(U\equiv v\bmod b\) and \(V\equiv s\bmod a\).
+A unique width has the corresponding equation with the
+two axes exchanged.
+
+\subsection{The tie at modulus four}
+Return to \(K=3\) and \(a,b>3\). A mixture at modulus four
+might remove all full classes for that modulus. We prove
+that a consistent pair of signs can nevertheless be used
+in the arithmetic tests.
+
+\begin{lemma}\label{lem:tie}
+Take \(a=4,b\ge5\) and a unique height filling.
+If weight \(n\) fits, choosing \(\sigma=-\tau\)
+satisfies \eqref{eq:products} and \eqref{eq:height}.
+\end{lemma}
+\begin{proof}
+Only \(\tau\) is forced by the larger modulus. Write
+\[
+      U=hb+\tau v,\qquad V=\beta b,\qquad
+      H=(h+\beta)b+\tau v .
+\]
+We have \(h,\beta\in\{1,3\}\), since \(0<U,V<4b\)
+and both coefficients must be odd by reduction modulo four.
+The first identity of \eqref{eq:weights} still holds.
+Consequently
+\[
+                         Y=\frac{\beta W+\tau uh}{4}.
+\]
+For opposite signs, \eqref{eq:height} reduces to
+\(r=uh/\beta\). Whenever this is one or three, the residues
+also work. Indeed \(H\equiv\beta b,\ hb\equiv-\tau v\bmod4\)
+yield \(WH\equiv3\equiv(-\tau r)\beta b\bmod4\).
+As \(H\) is odd, \(W\equiv-\tau r\) and
+\(H\equiv-\tau(3/r)\bmod4\).
+There are just two exceptions.
+
+\smallskip
+\noindent\emph{First, \((h,\beta,u)=(3,1,3)\).}
+We have \(H=4b+\tau\). When \(\tau=1\), the bottom row must
+be full. Otherwise a full cell directly above a deficient
+one would receive positive weight from a tile missing the
+bottom row. That tile has width at least four, so it reaches
+a column outside the three possible deficient classes
+modulo \(b\). In that column bottom tiles already supply full
+load on the next row. Reflection excludes top deficits too.
+
+Thus the only possible heights of deficient cells are \(ib\)
+for positive sign and \(ib-1\) for negative sign, with
+\(i=1,2,3\). None is \(0\bmod4\) in the first case or
+\(-1\bmod4\) in the second. But
+\((W,H)\equiv\tau(3,1)\bmod4\), and the product of sign
+\(\tau\) there would use precisely that row class.
+So both products have single, opposite signs, forcing
+\(r=9\) by \eqref{eq:height}, a contradiction.
+
+\smallskip
+\noindent\emph{Second, \((h,\beta,u)=(1,3,1)\).}
+We have \(H=4b+3\tau,\ W=4q+\tau\), and \(Y=3q+\tau\).
+Each column class modulo four counts all vertical tiles.
+For negative sign the class with \(q-1\) columns has vertical
+weight at most \(3(q-1)\), impossible.
+For positive sign each of the three classes with \(q\)
+columns needs an excess of one over \(3q\).
+A full column has vertical weight three. A partition with
+vacancies has at most four vertical tiles. By
+Lemma~\ref{lem:flow} each excess of one therefore needs
+deficit at least one. The remaining class is full and has
+vertical weight \(3q+3\), contradicting \(Y=3q+1\).
+\end{proof}
+
+The same choice of signs works if both walls have unique
+fillings. If neither wall is unique at this tie, choose
+\(\sigma\) to align the factors, so \(r=u,\ s=v\).
+
+\FloatBarrier
+\section{Two products of size three}\label{sec:middle}
+
+We continue with \(K=3,\ a,b>3\). Use the signs just obtained.
+In the following constructions the names \(a,b\) may be
+exchanged. Each target wall agrees modulo \(p\) with its
+corresponding base wall. Thus once we prove it is at least
+as long, two strips add at most four grids. All base walls
+below have fillings.
+
+\subsection{Aligned directions}
+Suppose \(r=u,\ s=v\).
+At opposite signs let \(a\) be the negative side.
+Choose \(0<N,D,M,C<p\) satisfying
+\[
+           N-D=r,\qquad M-C=s,\qquad
+           a\mid N,M,\qquad b\mid D,C .
+\]
+For example, take \(N\) to be the multiple of \(a\) in
+\((0,p)\) congruent to \(r\bmod b\), then \(D=N-r>0\).
+The least fillable lengths are \(N+D,M+C\).
+The four arms in \eqref{eq:arms} about a central
+\(r\times s\) gap have margins \(D,D,C,C\).
+They are two \(N\times C\) and two \(D\times M\) grids.
+
+For equal signs \(\epsilon\), neither wall has a unique
+filling by \eqref{eq:height} and the choice at modulus four.
+The first lengths with two fillings are
+\(2p+\epsilon r,\ 2p+\epsilon s\). Indeed for \(d=1,3\)
+the least fillable length of residue \(\epsilon d\bmod p\)
+is \(p+\epsilon d\). Both least contributions are positive
+and their sum is at most \(2p-a-b<2p-d\). The length
+\(d\) alone is too short. Again use a central \(r\times s\)
+vacancy. The margins are all \(p\) at positive sign.
+At negative sign they are \(p-r,p-s\) on the two axes.
+Every arm has a side \(p\) and a fillable perpendicular
+side, so two grids per arm suffice.
+
+\subsection{Crossed directions with opposite signs}
+Take
+\[
+             \sigma=-1,\quad \tau=1,\quad
+             (r,s)=(3,1),\quad (u,v)=(1,3)
+\]
+by exchanging tile names and axes.
+Choose \(N-D=1,\ a\mid N,\ b\mid D,\ 0<N,D<p\).
+We will prove that weight \(n\) requires
+\begin{equation}\label{eq:threebounds}
+                         W\ge N+3D,\qquad H\ge 3N+D .
+\end{equation}
+These lengths suffice by \eqref{eq:core}.
+
+Suppose first that \(a,b>4\). Every deficient cell has
+\(x\equiv0\bmod b\), \(y\equiv-1\bmod a\).
+All deficits are isolated along their rows and columns.
+The three compulsory classes of \(x\bmod p\) are
+\(D,2D,3D\). Indeed \(D\equiv-1\bmod a\) and each of
+the three low classes modulo \(a\) must have positive deficit.
+By Lemma~\ref{lem:split}, \(x+1\) and \(W-x\) have fillings.
+Both are congruent to one modulo \(b\), so each is at least
+\(N\). Thus all three classes must have representatives in
+\begin{equation}\label{eq:window}
+                             [D,W-N].
+\end{equation}
+If \(2D<p\), then \(3D-p<D\). The third class therefore
+needs \(W-N\ge3D\). If \(2D>p\), the second class needs
+\(W-N\ge2D\). A wall shorter than \(N+3D\) by a positive
+multiple of \(p\) fails this condition, since \(3D-p<2D\).
+Equality \(2D=p\) is excluded by \(D\equiv-1\bmod a\).
+
+For the height use \(y+1\) in the three classes
+\(N,2N,3N\bmod p\). The lengths \(y,H-1-y\) are
+fillable and congruent to \(-1\bmod a\), hence at least
+\(D\). The same argument on \([N,H-D]\) gives the
+other inequality in \eqref{eq:threebounds}.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[plate]
+ \begin{scope}[x=.22cm,y=.22cm]
+  \node[headline] at (10.5,25.7) {Three separated cells};
+  \foreach \j in {0,1,2,3}
+    \draw[rule,fill=sand] ({5*\j},{6*\j}) rectangle ++(6,5);
+  \foreach \j in {0,1,2}{
+    \pgfmathtruncatemacro{\xx}{5*\j}
+    \pgfmathtruncatemacro{\yy}{6*\j+5}
+    \pgfmathtruncatemacro{\hh}{3-\j}
+    \tiles{\xx}{\yy}{5}{6}{1}{\hh}
+    \pgfmathtruncatemacro{\xx}{6+5*\j}
+    \pgfmathtruncatemacro{\hh}{1+\j}
+    \tiles{\xx}{0}{5}{6}{1}{\hh}}
+  \hole{5}{5}\hole{10}{11}\hole{15}{17}
+  \draw[wall] (0,0) rectangle (21,23);
+  \node at (10.5,-1.9) {\(21\times23\)};
+ \end{scope}
+ \begin{scope}[shift={(6.35cm,.2cm)},x=.104cm,y=.91cm]
+  \node[headline] at (33.5,6) {One class misses the interval};
+  \draw[wall] (0,0)--(67,0);
+  \fill[water!65] (24,.3) rectangle (42,5.1);
+  \foreach \y/\i/\x/\z in {4.3/1/24/54,2.8/2/18/48,1.3/3/12/42}{
+   \draw[fine] (0,\y)--(67,\y);
+   \node[left] at (0,\y) {\(\ifnum\i=1 D\else\i D\fi\)};
+   \foreach \t in {\x,\z}{
+    \fill[ink] (\t,\y) circle[radius=1.3pt];
+    \node[above,inner sep=2pt,font=\footnotesize] at (\t,\y) {\(\t\)};}}
+  \draw[draw=rust,line width=1pt] (24,2.8)--(42,2.8);
+  \foreach \x in {0,24,42,67}{
+     \draw[rule] (\x,-.08)--(\x,.10);
+     \node[below,inner sep=3pt] at (\x,0) {\(\x\)};}
+ \end{scope}
+\end{tikzpicture}
+\caption{At left \(N=6,D=5\) gives sixteen \(6\times5\)
+tiles. At right the same shape has \(a=5,b=6\),
+\(N=25,D=24\). For \(W=67\) the middle class has no
+representative between \(24\) and \(42\). A \(67\times69\)
+board fails even though both walls have two fillings.}
+\label{fig:cross}
+\end{figure}
+
+If one side equals four, the crossed case is used only
+when at least one wall has a unique filling.
+For a unique height, \eqref{eq:height} gives \(U-3V=3\).
+Since \(V\equiv-1\bmod a,\ b\mid V,\ 0<V<p\), we have
+\(V=D,\ U=3N\). Thus \(3D<3N<p\), making \(N+3D\)
+the least fillable width. For a unique width write
+\(W=U+V\) with \(a\mid U,\ b\mid V\).
+Then \(3U-V=3\), \(U=N,\ V=3D<p\). Since
+\(p-3D\) is a positive multiple of \(b\ge4\), \(3N<p\)
+as well. This proves \eqref{eq:threebounds} also at the tie.
+
+\subsection{Crossed directions with equal signs}
+Here \(a,b\ge5\). Arrange \(r=3,\ u=1\), and take
+\[
+ \sigma=\tau=\epsilon,\qquad
+ N-D=\epsilon,\qquad a\mid N,\quad b\mid D,\quad
+ 0<N,D<p .
+\]
+Exchanging both axes and both tile names replaces \(N,D\)
+by \(p-D,p-N\). Thus we may assume both are below \(p/2\).
+They cannot meet or straddle \(p/2\) or \(p/3\).
+Indeed for \(j=2,3\) the numbers \(p-jN,p-jD\) are
+multiples of \(a,b\) respectively and differ by only \(j\).
+If one were zero, the other would be a nonzero multiple
+of a tile side exceeding \(j\).
+
+Both walls have multiple fillings. The least fillable
+contributions to \(W\) are \(N\) and the least nonnegative
+residue of \(-3D\bmod p\). For \(H\) they are the least
+residue of \(3N\bmod p\) and \(p-D\).
+
+\smallskip
+\noindent\emph{Both \(N,D\) below \(p/3\).}
+The first walls with two fillings are
+\[
+                     W_0=N-3D+2p,\qquad H_0=3N-D+2p.
+\]
+Use an inner \((N+3D)\times(3N+D)\) board at
+\((x,y)=(p-3D,p-D)\). Fill it by \eqref{eq:core} for
+positive sign. At negative sign exchange \(N,D\) and
+transpose that construction. To surround the inner board
+place a \((p+N)\times y\) grid at the origin and an
+\(x\times(p+3N)\) grid at \((0,y)\), together with their
+half-turn copies. The divisibilities follow from \(a\mid N\)
+and \(b\mid D\). This uses fourteen grids.
+
+\smallskip
+\noindent\emph{Both \(N,D\) above \(p/3\).}
+The first lengths with two fillings are \(W_0=N-3D+3p\)
+and \(H_1=3N-D+p\).
+We claim the height \(H_1\) cannot work at any width of
+the indicated residues.
+
+At positive sign the middle of the three row classes modulo
+\(b\) has \(y\equiv1\bmod b\), and \(y\equiv0\bmod a\).
+Thus \(y\equiv N\bmod p\). The only positions at this
+height are \(N,N+p\), related by reflection.
+But \(N+1\) has no filling. Its least fillable representative
+is \(2N+(p-D)=p+N+1\). This violates
+Lemma~\ref{lem:split} at the upper endpoint of the vacancy
+at \(N\). At negative sign the class is
+\(y\equiv N-1\bmod p\), with positions \(N-1,N+p-1\).
+The lower endpoint \(N-1\) has least fillable representative
+\(2N+(p-D)=p+N-1\), again impossible.
+
+We now construct the exact remaining threshold
+\begin{equation}\label{eq:middle}
+              W_0=N-3D+3p,\qquad H_0=3N-D+2p .
+\end{equation}
+Use board A for positive sign and board B for negative sign.
+The following finite layouts are drawn in Figure~\ref{fig:middle}.
+In the data each entry still denotes a whole grid box.
+
+\begin{center}
+\small
+\begin{tabular}{@{}c@{\qquad}c@{\quad}l@{}}
+\toprule
+Group & Tile & Grid boxes \\
+\midrule
+% Begin Middle
+A & \(5\times 7\) & \((0,0,50,21)\quad (7,36,15,14)\quad (7,65,35,21)\) \\
+ &  & \((21,51,15,14)\quad (35,21,15,14)\quad (42,66,15,35)\) \\
+ &  & \((43,35,35,21)\) \\
+ & \(7\times 5\) & \((0,21,7,80)\quad (7,21,28,15)\quad (7,50,14,15)\) \\
+ &  & \((7,86,35,15)\quad (22,36,14,15)\quad (36,35,7,30)\) \\
+ &  & \((43,56,35,10)\quad (50,0,28,35)\quad (57,66,21,35)\) \\
+\addlinespace[2pt]
+B & \(5\times 7\) & \((14,0,25,49)\quad (39,20,35,28)\quad (54,48,20,14)\) \\
+ &  & \((35,49,5,21)\quad (69,62,5,35)\quad (40,63,15,7)\) \\
+ &  & \((14,69,20,21)\quad (0,90,55,7)\) \\
+ & \(7\times 5\) & \((0,0,14,90)\quad (39,0,35,20)\quad (40,48,14,15)\) \\
+ &  & \((14,49,21,20)\quad (55,62,14,35)\quad (34,70,21,20)\) \\
+% End Middle
+\bottomrule
+\end{tabular}
+\end{center}
+
+Directly summing the grid indicators gives one everywhere
+except at the following cells, where the sum is zero.
+\[
+\begin{array}{c@{\quad}c@{\quad}c@{\quad}l}
+ & (a,b) & (N,D) & \text{Vacancies}\\ \midrule
+ \mathrm A&(5,7)&(15,14)& (21,50),\ (35,35),\ (42,65)\\
+ \mathrm B&(7,5)&(14,15)& (39,48),\ (54,62),\ (34,69)
+\end{array}
+\]
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[plate,x=.067cm,y=.067cm]
+ \node[headline] at (39,109) {A. Positive sign};
+ \draw[rule,fill=water] (0,0) rectangle ++(50,21);
+\draw[rule,fill=sand] (0,21) rectangle ++(7,80);
+\draw[rule,fill=sand] (7,21) rectangle ++(28,15);
+\draw[rule,fill=water] (7,36) rectangle ++(15,14);
+\draw[rule,fill=sand] (7,50) rectangle ++(14,15);
+\draw[rule,fill=water] (7,65) rectangle ++(35,21);
+\draw[rule,fill=sand] (7,86) rectangle ++(35,15);
+\draw[rule,fill=water] (21,51) rectangle ++(15,14);
+\draw[rule,fill=sand] (22,36) rectangle ++(14,15);
+\draw[rule,fill=water] (35,21) rectangle ++(15,14);
+\draw[rule,fill=sand] (36,35) rectangle ++(7,30);
+\draw[rule,fill=water] (42,66) rectangle ++(15,35);
+\draw[rule,fill=water] (43,35) rectangle ++(35,21);
+\draw[rule,fill=sand] (43,56) rectangle ++(35,10);
+\draw[rule,fill=sand] (50,0) rectangle ++(28,35);
+\draw[rule,fill=sand] (57,66) rectangle ++(21,35);
+\hole{21}{50}
+\hole{35}{35}
+\hole{42}{65}
+ \foreach \x/\y in {21/50,35/35,42/65}{
+   \draw[white,line width=1.45pt] (\x+.5,\y+.5) circle[radius=4.4pt];
+   \draw[rust,line width=.85pt] (\x+.5,\y+.5) circle[radius=4.4pt];}
+ \draw[wall] (0,0) rectangle (78,101);
+ \node at (39,-6.3) {\(78\times101\)};
+ \begin{scope}[shift={(108,0)}]
+  \node[headline] at (37,109) {B. Negative sign};
+  \draw[rule,fill=sand] (0,0) rectangle ++(14,90);
+\draw[rule,fill=water] (14,0) rectangle ++(25,49);
+\draw[rule,fill=sand] (39,0) rectangle ++(35,20);
+\draw[rule,fill=water] (39,20) rectangle ++(35,28);
+\draw[rule,fill=sand] (40,48) rectangle ++(14,15);
+\draw[rule,fill=water] (54,48) rectangle ++(20,14);
+\draw[rule,fill=sand] (14,49) rectangle ++(21,20);
+\draw[rule,fill=water] (35,49) rectangle ++(5,21);
+\draw[rule,fill=sand] (55,62) rectangle ++(14,35);
+\draw[rule,fill=water] (69,62) rectangle ++(5,35);
+\draw[rule,fill=water] (40,63) rectangle ++(15,7);
+\draw[rule,fill=water] (14,69) rectangle ++(20,21);
+\draw[rule,fill=sand] (34,70) rectangle ++(21,20);
+\draw[rule,fill=water] (0,90) rectangle ++(55,7);
+\hole{39}{48}
+\hole{54}{62}
+\hole{34}{69}
+  \foreach \x/\y in {39/48,54/62,34/69}{
+   \draw[white,line width=1.45pt] (\x+.5,\y+.5) circle[radius=4.4pt];
+   \draw[rust,line width=.85pt] (\x+.5,\y+.5) circle[radius=4.4pt];}
+  \draw[wall] (0,0) rectangle (74,97);
+  \node at (37,-6.3) {\(74\times97\)};
+ \end{scope}
+\end{tikzpicture}
+\caption{Each rectangle is a grid. The three circled
+unit squares on each board are the only gaps. Moving the
+edges by \eqref{eq:move} keeps these squares of unit size.}
+\label{fig:middle}
+\end{figure}
+
+\begin{lemma}\label{lem:move}
+The two layouts give packings on \eqref{eq:middle} throughout
+the range \(p/3<N,D<p/2\).
+\end{lemma}
+\begin{proof}
+Use the following form for each endpoint, including those
+of the three vacant cells,
+\begin{equation}\label{eq:move}
+                            z=jN-iD+tp .
+\end{equation}
+For an abscissa take \(0\le i\le3,\ 0\le j\le1\).
+For an ordinate take \(0\le i\le1,\ 0\le j\le3\).
+One can check these ranges on the finite data by taking
+\(i=\epsilon z\bmod a,\ j=\epsilon z\bmod b\).
+Keep \(i,j,t\) fixed and replace \(N,D,p\) by the target
+values for the same sign. The board walls have the stated
+expressions by \eqref{eq:middle}.
+
+We check comparisons between endpoints. Apart from an
+integer multiple of \(p\), each difference is \(d_jN-d_iD\),
+where the coefficients are the differences of labels.
+For opposite signs or one zero, up to sign this is a sum
+of at most four terms in \((p/3,p/2)\).
+For one or two terms it lies between \(0\) and \(p\).
+For three or four it lies between \(p\) and \(2p\).
+For equal nonzero signs, one coefficient has absolute
+value one. If both do, the expression is \(\pm\epsilon\).
+Otherwise, up to sign it is one or two copies of \(N\)
+or \(D\) adjusted by one. It lies strictly between zero
+and \(p\), since \(p-2N,p-2D\ge5\).
+Thus all orders, including equalities, are preserved.
+
+A length is divisible by \(a\) precisely when the two
+\(i\) labels agree, and similarly for \(b,j\).
+For either coordinate of each vacant square the two labels
+change together by \(\epsilon\), with the period index
+unchanged, giving length one. These facts preserve the
+partition, the grids and the three vacancies.
+\end{proof}
+
+This completes the proof of Theorem~\ref{th:three}.
+Indeed we have described the necessary tests and constructed
+ordinary packings at every passing threshold except
+\eqref{eq:three}. The layouts in \eqref{eq:middle} use at
+most sixteen initial grids. Adding the two strips gives
+at most twenty. All the tests and grid coordinates require
+a bounded number of integer operations and modular inversions
+on numbers of bit length linear in the input length.
+
+
+\FloatBarrier
+\section{A gap with four units below the short side}
+\label{sec:strict}
+
+Theorem~\ref{th:three} leaves open the possibility of exact
+rounding whenever \(K<a\). We now rule this out.
+The smallest board in our family is \(79\times36\) with
+\(5\times8\) tiles. The fractional optimum is \(71\) and
+the ordinary optimum \(70\).
+
+\begin{proof}[Proof of Theorem~\ref{th:four}]
+In \eqref{eq:four}, the low product modulo \(b\) has size
+four and the high product has size \((b-1)(b-4)>4\).
+Consequently any packing has deficit at least four, and
+at equality all deficit is in columns \(x\equiv-1\bmod b\).
+
+In any full column every filling uses exactly two tiles
+of height \(b\). The number must be two modulo five, and
+it is smaller than five. The horizontal weight there is
+therefore \((3b-4)/5\), by Lemma~\ref{lem:flow}.
+At weight \(n\) the \(5j\) columns of residue zero modulo
+\(b\) are all full, so the global horizontal and vertical
+weights are
+\[
+                  X=j(3b-4),\qquad Y=n-X=2jb-1 .
+\]
+If the load on every cell were zero or one, the four
+vacancies would leave some column class modulo five full.
+Each of those columns contributes vertical weight two.
+Each vertical tile meets the class exactly once.
+This would make \(Y\) even.
+
+It remains to attain the two claimed optima.
+We give two sets of grids in the same notation as before.
+Group C uses weight \(1/2\) on \(79\times36\).
+Group D uses weight one on the narrower \(39\times36\)
+board before the addition of a full strip.
+
+\begin{center}
+\small
+\begin{tabular}{@{}c@{\qquad}c@{\quad}l@{}}
+\toprule
+Group & Tile & Grid boxes \\
+\midrule
+% Begin Strict
+C & \(5\times 8\) & \((0,0,15,16)\quad (0,5,40,16)\quad (16,20,15,16)\) \\
+ &  & \((32,20,15,16)\quad (39,0,40,8)\quad (39,23,40,8)\) \\
+ &  & \((48,13,15,8)\quad (48,15,15,8)\quad (64,0,15,16)\) \\
+ & \(8\times 5\) & \((0,0,64,5)\quad (0,16,16,20)\quad (0,21,32,15)\) \\
+ &  & \((15,0,24,15)\quad (16,15,32,5)\quad (31,21,8,15)\) \\
+ &  & \((39,8,40,5)\quad (39,31,40,5)\quad (40,5,24,10)\) \\
+ &  & \((40,13,8,10)\quad (47,21,16,15)\quad (63,13,16,10)\) \\
+ &  & \((63,16,16,20)\) \\
+\addlinespace[2pt]
+D & \(5\times 8\) & \((0,0,15,8)\quad (0,23,15,8)\quad (16,5,15,8)\) \\
+ &  & \((16,28,15,8)\quad (24,13,15,8)\) \\
+ & \(8\times 5\) & \((0,8,16,15)\quad (0,31,16,5)\quad (15,0,24,5)\) \\
+ &  & \((15,23,16,5)\quad (16,13,8,10)\quad (31,7,8,5)\) \\
+ &  & \((31,21,8,15)\) \\
+% End Strict
+\bottomrule
+\end{tabular}
+\end{center}
+
+Group C contributes two copies of every cell except
+\[
+ \begin{gathered}
+      (15,15),\ (31,20),\ (39,13),\ (39,14),\\
+      (39,21),\ (39,22),\ (47,20),\ (63,15),
+ \end{gathered}
+\]
+which occur once each. Thus the \(142\) placements counting
+repetitions give weight \(71\). In Group D the twelve grids
+are pairwise disjoint and give \(34\) tiles.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[plate,x=.115cm,y=.115cm]
+ \node[headline] at (39.5,41) {C. Eight half-loaded cells};
+ \fill[paper] (0,0) rectangle (79,36);
+ \foreach \i in {15,31,39,47,63}{
+   \fill[water!65] (\i,0) rectangle ++(1,36);
+   \node[font=\footnotesize] at (\i+.5,-3.8) {\(\i\)};}
+ \hole{15}{15}
+\hole{31}{20}
+\hole{39}{13}
+\hole{39}{14}
+\hole{39}{21}
+\hole{39}{22}
+\hole{47}{20}
+\hole{63}{15}
+ \draw[wall] (0,0) rectangle (79,36);
+ \begin{scope}[shift={(88,0)}]
+  \node[headline] at (19.5,41) {D. Ordinary grids};
+  \tiles{0}{0}{5}{8}{3}{1}
+\tiles{0}{23}{5}{8}{3}{1}
+\tiles{16}{5}{5}{8}{3}{1}
+\tiles{16}{28}{5}{8}{3}{1}
+\tiles{24}{13}{5}{8}{3}{1}
+\tiles{0}{8}{8}{5}{2}{3}
+\tiles{0}{31}{8}{5}{2}{1}
+\tiles{15}{0}{8}{5}{3}{1}
+\tiles{15}{23}{8}{5}{2}{1}
+\tiles{16}{13}{8}{5}{1}{2}
+\tiles{31}{7}{8}{5}{1}{1}
+\tiles{31}{21}{8}{5}{1}{3}
+  \draw[wall] (0,0) rectangle (39,36);
+  \node at (19.5,-3.8) {\(39\times36\)};
+ \end{scope}
+\end{tikzpicture}
+\caption{Group C loses four units of load in five distinct
+column classes modulo five. The central column contains four
+half-loaded cells. Adding a \(40\times36\) tiled strip to
+Group D gives \(34+36=70\) ordinary tiles on the full board.}
+\label{fig:strict}
+\end{figure}
+
+For both layouts write each endpoint as \(8q-c\),
+where \(0\le c\le1\) horizontally and \(0\le c\le4\)
+vertically, and change it to \(bq-c\). As before this
+preserves comparisons and keeps each of the eight cells
+of Figure~\ref{fig:strict} a unit square. It preserves
+divisibility by five, carrying multiples of eight to
+multiples of \(b\). Thus C realizes \(j=2\).
+In D a grid has one length a fixed multiple of \(b\)
+and the other affine in \(b\), so the tile count is affine
+in \(b\). Direct addition at \(b=8,13\) gives \(34,59\),
+respectively. Hence D gives \(5b-6\) tiles at width \(5b-1\).
+
+Finally append a strip of width \(5(j-2)b\) to C and
+\(5(j-1)b\) to D, with zero width omitted.
+Fill at weight one using heights \(3b-4\) and \(2b\).
+The resulting weights are \(n\) and \(n-1\).
+The sampling argument of Section~\ref{sec:tools} carries the
+exclusion of a zero-one load back to arbitrary real placements.
+\end{proof}
+
+\FloatBarrier
+\section{Larger deficits at a unique wall}\label{sec:general}
+
+The four-unit example relies on the tie at modulus five.
+There is a useful rounding argument without a bound on
+the numerical value of \(K\). It applies to a unique
+height filling and two products whose horizontal dimensions
+divide one another. In particular it covers prime \(K\)
+whenever the other hypotheses hold.
+
+\begin{theorem}\label{th:div}
+Let \(0<K<\min(a,b)\). Assume each modulus has a unique
+product of size \(K\), with notation as in \eqref{eq:products}.
+Suppose \(H\) has a unique filling and either \(r\mid u\)
+or \(u\mid r\). Then fractional weight \(n\) fits if and
+only if \(n\) ordinary tiles fit. Both decisions, verification
+of the construction below and access to an individual grid
+take polynomial bit time.
+\end{theorem}
+\begin{proof}
+Use the average counts of \cite[Section~10]{Uniform},
+allowing convex combinations of row partitions.
+Assume fractional feasibility. By \eqref{eq:height} give
+the negative side the name \(a\), the positive side \(b\).
+Write
+\[
+   d=\gcd(r,u),\qquad r=dR,\quad u=dT,\quad
+   s=eT,\quad v=eR .
+\]
+Here \(\gcd(R,T)=1\), and \(e\) is an integer since \(rs=uv\).
+The equation \(uU-rV=K=dRTe\) gives
+\[
+           U=RM,\qquad V=TC,\qquad M-C=e.
+\]
+Indeed \(R\mid U,\ T\mid V\) by coprimality.
+Also \(a\mid RM,TM\), since \(V+s=TM\) is divisible by
+\(a\). Likewise \(b\mid TC,RC\), using \(U-v=RC\).
+Thus \(a\mid M,\ b\mid C\), with \(0<M,C<p\).
+Take \(0<N,D<p\) with \(a\mid N,\ b\mid D,\ N-D=d\).
+The residues give
+\[
+        H=RM+TC,\quad W=TN+RD-\ell p
+\]
+for an integer \(\ell\). Put \(S=R+T\).
+
+Every full row has a partition into lengths \(a,b\).
+In a full row class modulo \(b\) there are
+\((H-v)/b=SC/b\) rows. Each vertical tile meets one.
+By \eqref{eq:weights}, the average weight of width-\(a\)
+tiles on such a row is
+\[
+                \frac{T}{S}\frac{W+r}{a}
+                  =\frac{TN}{a}-\ell\,\frac{Tb}{S}.
+\]
+If \(T=1\), each ordinary partition has at least \(N/a\)
+width-\(a\) tiles, since its count is congruent to
+\(N/a\bmod b\) and \(0<N/a<b\). Thus \(\ell\le0\).
+Similarly a full row class modulo \(a\) contains \(SM/a\)
+rows. The average width-\(b\) count is
+\(RD/b-\ell Ra/S\). At \(R=1\) this is at least \(D/b\)
+and again \(\ell\le0\). One of these cases applies by the
+divisibility hypothesis.
+
+These conditions suffice by the cyclic layout.
+For \(T=1\) put \(m=R\). The base board is
+\((N+mD)\times(mM+C)\).
+For \(0\le i\le m\), use an \(N\times C\) grid at
+\((iD,iM)\). Add, for \(0\le i<m\), the grids
+\[
+          \begin{array}{c@{\qquad}c}
+           (iD,iM+C) & D\times(m-i)M\\
+           (N+iD,0) & D\times(i+1)M .
+          \end{array}
+\]
+On the band \(iM\le y<iM+C\) the first \(i\) upper
+grids, one diagonal grid and the remaining lower grids
+fill the width. In the intervening bands of height \(e\)
+a single gap of width \(d\) remains. Their total area is
+\(mde=K\). For \(R=1\) transpose this layout with
+\(m=T\), exchanging \(N,D\) with \(M,C\).
+Extend to \(W\) by the remaining strip of width \(-\ell p\).
+
+The formulas use only the input integers, modular inverses
+and a bounded number of additional arithmetic operations.
+The band check proves feasibility for the whole indexed
+list, which can be exponentially long.
+\end{proof}
+
+For example, let \(m\ge2\) and choose the tile names
+\(a=m+3,\ b=m+2\), in decreasing order for this formula.
+Put \(N=M=a,\ D=C=b\). Take
+\[
+       W=a+mb+jab,\qquad H=ma+b,\qquad j\in\N .
+\]
+At \(K=m\) the two products have sizes
+\(m\times1\) and \(1\times m\). Both signs are forced.
+The height filling is unique since \(ma<ab\).
+The indexed construction uses \((m+1)^2\) tiles in its
+base board, plus \(jH\) in the extension strip.
+Choosing \(m=2^t\) shows why access by index matters even
+here. Both walls and the number of listed grid positions
+in the base layout grow exponentially in \(t\).
+
+\section{What the thresholds settle}
+
+The placement relaxation and related upper bounds have a
+long history in pallet loading~\cite{LA,Marenco}.
+For \(4\times5\) tiles in a \(22\times32\) board the
+fractional optimum is \(35\) and the ordinary optimum \(34\).
+The numerical instance appears in~\cite{LA}.
+The note~\cite{Gap} gives exact certificates, a family
+obtained by strip extensions and the exclusion of an
+integral vacancy pattern. Its waste equals the short side.
+Theorem~\ref{th:four} retains four units of waste while
+increasing the short side to five.
+
+The integer optimum in \eqref{eq:three} is already implied by
+\cite[Theorem~1.2(3)]{Short}, applied after transposition.
+For example \(b=11,Q=8\) gives \(87\times52\) with \(11\times3\)
+tiles. The Cover IIIB data~\cite{Jain} record an integer
+optimum of \(136\) there. Our construction gives fractional
+weight \(137\) on that board.
+The earlier cyclic and grid results~\cite{Uniform} and
+the kernel~\cite{Kernel} already give ordinary algorithms
+for bounded normalized waste. The classification here
+concerns exactly when placement weights change a decision.
+
+The unrestricted five-input problem is Problem~55 of the
+Open Problems Project~\cite{TOPP}. Its membership in
+\(\mathsf{NP}\) remains open. A positive grid witness can be
+checked using the elementary rectangles between its listed
+edges. The number of such rectangles is bounded for the
+specific thresholds here. Theorem~\ref{th:div} uses a formula
+for a longer list. A corresponding certificate bound for
+general waste is still missing.
+
+\subsection*{Checks}
+An independent placement search agreed with the ordinary
+decision on all \(308\) instances with
+\(1\le W\le H\le14,\ a\le8,\ a\le b\le10,\ \gcd(a,b)=1\)
+and \(WH=nab+3\) for positive \(n\).
+The short-side-three optimum implementation of~\cite{Short}
+agreed on \(3\,871\) tests. Additional checks verified
+positive witnesses with large coordinates directly by the
+grid endpoints. These checks supplement the proofs.
+
+Nazeeh Abdul-Hadi selected the binary problem, directed the
+investigation and specified the verification and release
+criteria. OpenAI Codex developed the arguments, wrote the
+manuscript and software, prepared the diagrams and conducted
+the literature search and automated checks.
+\clearpage
+
+
+\begin{thebibliography}{99}
+
+\bibitem{Two}
+N.~Abdul-Hadi, \emph{Fractional pallet loading with two
+vacant cells}, companion manuscript (2026).
+
+\bibitem{Short}
+N.~Abdul-Hadi, \emph{Pallet loading with tiles of short side three},
+preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/e8f3efb53976bfe56f722bc340ef6a574f3bc5ac/problems/14-pallet-loading/short-three.tex}{revision \texttt{e8f3efb}}.
+
+\bibitem{Uniform}
+N.~Abdul-Hadi, \emph{Uniform waste bounds and short certificates
+for pallet loading}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/869758de7dda0ad4ab777067025ae8e913f2ccb4/problems/14-pallet-loading/pallet.tex}{revision \texttt{869758d}}.
+
+\bibitem{Kernel}
+N.~Abdul-Hadi, \emph{A logarithmic kernel for pallet loading by
+allowed waste}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/main/problems/14-pallet-loading/waste-kernel.tex}{source}.
+
+\bibitem{Gap}
+N.~Abdul-Hadi, \emph{A positive fractional packing can exceed
+the integer optimum}, research note (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/5f294e7b37c060324dca4ed9626d446e0efdfe5b/problems/14-pallet-loading/fractional-gap.md}{revision \texttt{5f294e7}}.
+
+\bibitem{Packets}
+N.~Abdul-Hadi, \emph{When a pallet meets a weighted row bound},
+preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/main/problems/14-pallet-loading/packet-lanes.tex}{source}.
+
+\bibitem{Scales}
+N.~Abdul-Hadi, \emph{Sampling a pallet packing at every scale},
+preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/main/problems/14-pallet-loading/sampled-scales.tex}{source}.
+
+\bibitem{Barnes}
+F.~W. Barnes, \emph{Packing the maximum number of \(m\times n\)
+tiles in a large \(p\times q\) rectangle}, Discrete Math.
+\textbf{26} (1979), 93--100.
+\href{https://doi.org/10.1016/0012-365X(79)90115-8}{doi:10.1016/0012-365X(79)90115-8}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem~55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 29 December 2026.
+
+\bibitem{Jain}
+B.~Jain, \emph{Pallet loading}, Cover IIIB status table,
+\href{https://github.com/BhavJain07/open-problems-results/blob/f43c20a22a654d3e85a3ccdf5ce332f817278532/results/pallet-loading/status.tsv}{revision \texttt{f43c20a}}.
+
+\bibitem{LA}
+A.~N. Letchford and A. Amaral,
+\emph{Analysis of upper bounds for the pallet loading problem},
+European J. Oper. Res. \textbf{132} (2001), 582--593.
+\href{https://doi.org/10.1016/S0377-2217(00)00163-6}{doi:10.1016/S0377-2217(00)00163-6}.
+
+\bibitem{Marenco}
+J.~Marenco, \emph{Column (and row) generation algorithms for
+the pallet loading problem}, Discrete Optim. \textbf{59} (2026),
+100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+
+\bibitem{MD}
+G.~H.~A. Martins and R.~F. Dell, \emph{Solving the pallet loading problem},
+European J. Oper. Res. \textbf{184} (2008), 429--440.
+\href{https://doi.org/10.1016/j.ejor.2006.11.012}{doi:10.1016/j.ejor.2006.11.012}.
+
+\end{thebibliography}
+\end{document}

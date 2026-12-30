@@ -1,0 +1,1215 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.18in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Several windings and exact widths in pallet loading},
+pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\res}[2]{\langle #1\rangle_{#2}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\opt}{\operatorname{Opt}}
+\newcommand{\dist}[1]{\left\|#1\right\|_a}
+\definecolor{ink}{HTML}{192E3D}
+\definecolor{hor}{HTML}{FBE7B9}
+\definecolor{ver}{HTML}{76B3CC}
+\definecolor{deep}{HTML}{11566B}
+\definecolor{rust}{HTML}{8A3B14}
+\definecolor{mist}{HTML}{E8EDF0}
+\tikzset{frame/.style={draw=ink,line width=.58pt},
+ guide/.style={draw=ink!65,line width=.37pt},
+ lead/.style={draw=ink,line width=.5pt,-{Stealth[length=1.6mm]}},
+ note/.style={font=\footnotesize,align=center,text=ink,inner sep=2pt}}
+\setlength{\emergencystretch}{1.6em}
+\raggedbottom
+\allowdisplaybreaks[2]
+\title[Several windings in pallet loading]{Several windings and exact widths in pallet loading}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15, 05C21}
+\keywords{Pallet loading, orthogonal packing, interval selection,
+width threshold, compressed certificates}
+\date{}
+\begin{document}
+\begin{abstract}
+A pallet of width \(44Q-17\) and height \(386\) takes exactly
+\(\lfloor(386(44Q-17)-434)/836\rfloor\) tiles of sides \(19,44\)
+for every integer \(Q\ge33\). We prove this by controlling
+the possible lengths of walks around a circle of projected
+intervals. Different walks may go around different numbers
+of times. An interval count shows how the extra visits forced
+on shorter walks compensate for those missing on longer ones.
+A construction orders the possible positions of a unit step
+and reuses a group of rows at successive positions. Under
+arithmetic conditions we obtain the first admissible width
+or an exact count at every width above a stated threshold.
+The algorithms use polynomial bit time. The windings,
+both walls, both tile sides and the number of layers can
+all grow exponentially in the input length.
+\end{abstract}
+\maketitle
+
+\section{A formula at consecutive widths}\label{intro}
+
+Can an exact packing rule cover every sufficiently large
+width of a given form even when the remainder in the area
+bound keeps changing? Consider tiles with sides \(19,44\)
+and a pallet of height \(386\). Figure~\ref{fig:seed}
+shows \(723\) tiles at width \(1567\). The waste is only
+\(434\), below the area of one tile. At the preceding
+width of the same residue modulo the tile area, namely
+\(731\), the same waste would permit \(337\) tiles,
+but only \(336\) fit.
+
+Let \(\opt(W,H;a,b)\) denote the maximum number of tiles
+with sides \(a<b\) fitting in a pallet of width \(W\) and
+height \(H\). Each tile can be translated by a real vector
+and placed in either axis-parallel orientation. Interiors
+must be disjoint. We call a tile of height \(b\) vertical
+and one of width \(b\) horizontal. A \emph{grid} is a gapless
+rectangular array of tiles in one orientation.
+
+\begin{theorem}\label{introthm}
+Let \(b=19\kappa+6,\ H=9b-10,\ W=Qb-17\), where
+\(\kappa,Q\) are integers with \(\kappa\ge2\).
+For \emph{every} \(Q\ge33\) we have
+\[
+             \opt(W,H;19,b)
+              =\fl{\frac{WH-170-6b}{19b}} .
+\]
+At \(Q=17\) the right side exceeds the optimum by one.
+Consequently among the positive integers \(Q\equiv17\bmod19\)
+the area bound first becomes attainable at \(Q=36\).
+\end{theorem}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=.223pt,y=.322pt]
+ \newcommand{\hh}[4]{\filldraw[fill=hor,draw=ink,line width=.31pt]
+   (#1,#2) rectangle (#3,#4);}
+ \newcommand{\vh}[4]{\filldraw[fill=ver,draw=ink,line width=.31pt]
+   (#1,#2) rectangle (#3,#4);}
+ \fill[ink] (0,0) rectangle (1567,386);
+\hh{76}{44}{252}{82}
+\hh{247}{0}{1567}{38}
+\vh{0}{0}{247}{44}
+\hh{76}{82}{428}{120}
+\hh{423}{38}{1567}{76}
+\vh{252}{38}{423}{82}
+\hh{76}{120}{560}{177}
+\hh{561}{76}{1529}{133}
+\vh{428}{76}{561}{120}
+\hh{38}{177}{698}{215}
+\hh{693}{133}{1529}{171}
+\vh{560}{133}{693}{177}
+\hh{38}{215}{874}{253}
+\hh{869}{171}{1529}{209}
+\vh{698}{171}{869}{215}
+\hh{38}{253}{1006}{310}
+\hh{1007}{209}{1491}{266}
+\vh{874}{209}{1007}{253}
+\hh{0}{310}{1144}{348}
+\hh{1139}{266}{1491}{304}
+\vh{1006}{266}{1139}{310}
+\hh{0}{348}{1320}{386}
+\hh{1315}{304}{1491}{342}
+\vh{1144}{304}{1315}{348}
+\vh{1320}{342}{1567}{386}
+\vh{0}{44}{76}{176}
+\vh{1529}{76}{1567}{208}
+\vh{0}{177}{38}{309}
+\vh{1491}{209}{1567}{341}
+ \draw[frame] (0,0) rectangle (1567,386);
+ \foreach \i/\x/\y in {0/123.5/22,1/337.5/60,2/494.5/98,
+  3/626.5/155,4/783.5/193,5/940.5/231,6/1073.5/288,
+  7/1229.5/326,8/1443.5/364}
+    \node[note,font=\scriptsize] at (\x,\y) {\(\i\)};
+ \node[note,anchor=east] at (-3,110) {\(76\)};
+ \node[note,anchor=east] at (-3,243) {\(38\)};
+ \node[note,anchor=west] at (1570,142) {\(38\)};
+ \node[note,anchor=west] at (1570,275) {\(76\)};
+ \node[note] at (783,-45) {width \(1567\), height \(386\)};
+\end{tikzpicture}
+\caption{The \(29\) grids for \(\kappa=2,\ Q=36\).
+The numbered parts of a vertical band rise past groups of
+horizontal tiles. The other blue grids at the sides have
+widths \(38\) and \(76\). Those widths will be exactly the
+possible positions of the first extra unit on a walk of
+three turns. The vertical scale is enlarged.}
+\label{fig:seed}
+\end{figure}
+
+Problem~55 of The Open Problems Project \cite{TOPP} asks
+for the complexity of deciding the feasibility of a requested
+count when the two walls, two tile sides and count are positive
+integers in binary. Membership in \(\mathsf{NP}\) remains open
+\cite{TOPP,Marenco}. We address a width threshold and several
+exact classes in that model. The proof uses the sample counts
+of \cite{Turns}, the interval selection method of \cite{Intervals},
+the position count of \cite{Central} and the simultaneous
+families of \cite{Flows}. A companion paper \cite{Two}
+derives a sharp width when each of the projected walks must
+make two turns. Here the parameter specifying the expected
+number of turns can be large, and the individual walks need
+not have that number of turns. We count crossings of several
+disjoint intervals and keep track of both longer and shorter
+walks.
+
+\section{The width and supply tests}\label{main}
+
+\subsection{Pallets}
+
+Divide both tile sides by their greatest common divisor.
+Divide the walls by the same number and round down.
+This preserves every attainable count. Indeed flooring
+each lower coordinate after division preserves all true
+separations because the tile sides are integral. It also
+preserves containment in the rounded walls. Scaling back
+proves the converse. We use integral half-open coordinates
+and may test both orders of walls.
+
+Assume the parameters below are positive integers, allowing
+also \(\gamma=0\). Write
+\begin{equation}\label{base}
+ \begin{gathered}
+ a=zL+\tau,\qquad b=\kappa a+L,\qquad \gcd(L,\tau)=1,\\
+ 1\le\beta<z,\qquad 3\le T\le z,\qquad
+        (T-1)h\tau<x<L,\qquad y=L-x.
+ \end{gathered}
+\end{equation}
+Thus \(\gcd(a,b)=1\). Use
+\begin{equation}\label{walls}
+ \begin{aligned}
+ m&=hz+q,& F&=qL-h\tau,& H&=(m+\beta)b-F,\\
+ r&=(\gamma+1)(T-1),& D&=\gamma a+TL-y,& W&=Qb-D .
+ \end{aligned}
+\end{equation}
+Require
+\begin{equation}\label{guard}
+     m\le z\ce{L/\tau}+1,\qquad W\ge b,\qquad
+                          D+F+Th\tau<b .
+\end{equation}
+Here \(m\le a,\ \kappa>\gamma\), and
+\(H=\beta b+(hR+q\kappa)a\) with \(R=z\kappa+1\).
+Write \(\res ua\) for the least nonnegative residue modulo \(a\).
+The waste at count \(n\) is \(WH-nab=DF+be\) with integral
+\emph{excess} \(e\). Its required congruence is
+\[
+            e\equiv (WH-DF)/b\equiv\beta W-mD\bmod a .
+\]
+Put
+\begin{equation}\label{params}
+       E=Th\tau,\qquad c=z-\beta,\qquad
+       w=\res{D b^{-1}}a,\qquad
+       Q_*=\frac{(m+\beta)w-Thz}{\beta},
+\end{equation}
+where the inverse is modulo \(a\). Note \(E<a\), since
+\(T\le z\) and \(h\tau<L\).
+
+There are two types of positions in the proof. The first
+is a set of \(r\) intervals of length \(y\) each. Short walks
+also have to cross a further interval. We use two possible
+lengths for this last interval, \(P\) and \(P+x\). Put
+\begin{equation}\label{budget}
+ \begin{gathered}
+       P=a-TL+y,\qquad n_0=(T-2)h,\qquad
+       b_0=(T-2)\tau,\\
+       M_+=\max_{1\le d\le n_0}
+           \big(h\tau d-y\ce{d/z}\big),\qquad
+       M=\max(0,M_+).
+ \end{gathered}
+\end{equation}
+For a nonnegative integer \(g\), say that the
+\emph{cleanliness test at \(g\)} passes if
+\begin{equation}\label{clean}
+  \begin{aligned}
+   &rq y<c\big(h(y+g)-M_+\big)\\
+   &\qquad\text{or}\\
+   &q\big(\gamma(P+j)+j\big)
+   <c\min\{P+j+g-b_0,\ h(P+j+g-hb_0)\}
+  \end{aligned}
+\end{equation}
+for some \(j\in\{0,x\}\).
+At \(\gamma=0,\ P\ge h b_0\) the test passes for every
+\(g\ge1\), by taking \(j=0\).
+
+\begin{theorem}\label{upper}
+Under \eqref{base}--\eqref{guard} every packing has \(e\ge0\).
+A packing with \(e\le E\) requires
+\begin{equation}\label{weak}
+                      r q y\ge c(hy-M).
+\end{equation}
+If \eqref{clean} passes at \(g=E-e\), we necessarily have
+\(e=E\) and \(rq\ge hc\) for such a packing.
+If \eqref{clean} passes at zero or \(\tau w\le a\),
+then \(Q\ge Q_*\) is necessary for \(e\le E\).
+\end{theorem}
+
+The supply comparison \(rq\ge hc\) is necessary also when
+\(y\ge h z\tau\), by \eqref{weak} since \(M=0\).
+
+\begin{theorem}\label{construct}
+Under \eqref{base}--\eqref{guard}, assume
+\[
+             \beta\mid z,\quad \beta\mid q,\qquad
+                       q\ge\ce{h/r} c .
+\]
+Write \(n_*=(w-T)m/\beta+Tq/\beta=Q_*-w\).
+At every \(Q\ge n_*+T\) there is a packing with
+\[
+               e=E+\beta\res{W-n_*b}a
+\]
+using at most \(3m/\beta+1+2h\) grids.
+\end{theorem}
+
+\begin{corollary}\label{allres}
+If \(\gamma=0,\ \beta=1,\ q\ge\ce{h/r}c\) and \(P\ge h b_0\),
+then at every
+\(Q\ge n_*+T\) satisfying \eqref{base}--\eqref{guard},
+\[
+                \opt(W,H;a,b)=\fl{\frac{WH-DF-bE}{ab}}.
+\]
+\end{corollary}
+\begin{proof}
+The test in \eqref{clean} passes whenever \(E-e\ge1\).
+Thus no excess below \(E\) is possible. The
+trim in Theorem~\ref{construct} is less than \(a\), giving
+the first permitted excess in the required congruence class.
+\end{proof}
+
+\begin{corollary}\label{first}
+Suppose \(\beta\mid z,\ \beta\mid q,\ \gcd(\beta,a)=1,\ r\mid h\).
+Assume \eqref{clean} passes at zero, or both \(y\ge h z\tau\)
+and \(\tau w\le a\). For widths with
+\(\beta W-mD\equiv E\bmod a\), excess \(E\) is attainable
+if and only if
+\[
+                   rq\ge hc,\qquad Q\ge Q_* .
+\]
+When the supply comparison holds, \(Q_* b-D\) is the first
+such width. At any width attaining \(E\), that packing
+is optimal.
+\end{corollary}
+\begin{proof}
+The necessity follows from Theorem~\ref{upper}.
+The integer \(Q_*\) satisfies
+\[
+        \beta Q_* b-(m+\beta)D\equiv-Thz b
+                               \equiv Th\tau\bmod a .
+\]
+Thus the permitted values are precisely \(Q\equiv Q_*\bmod a\).
+Since \(w>T\) as proved below, \(Q_*=n_*+w>n_*+T\).
+Apply Theorem~\ref{construct}. There is no trim at these
+widths as \(W-n_*b\equiv wb-D\equiv0\bmod a\).
+No smaller excess is possible because it would be negative.
+\end{proof}
+
+\begin{theorem}\label{auxiliary}
+Under \eqref{base}--\eqref{guard} put
+\[
+    l=\fl{\frac{hR}{\kappa+1}},\qquad
+    \Delta=y(hz-l)=y\ce{\frac{h(z-1)}{\kappa+1}} .
+\]
+If \(Q\ge(q+l+\beta)(a+2)\) and
+\(qD\ge(\beta-1)\res Wa\), a packing exists at the
+least excess at least \(E+\Delta\) congruent to
+\(\beta W-mD\bmod a\).
+\end{theorem}
+
+For example, if \(y\ge h z\tau,\ rq<hc,\ \Delta\le a\),
+and \(\beta W-mD\equiv E\bmod a\), the two theorems give
+the exact optimum at excess \(E+a\) whenever the auxiliary
+construction applies. The supply inequality by itself
+rules out \(E\), independently of the width.
+In Section~\ref{grow} we give examples on both sides of
+this supply threshold.
+
+\begin{proof}[Deduction of Theorem~\ref{introthm}]
+Use \(z=T=3,\ \tau=\beta=1,\ L=6,\ x=5,\ \gamma=0,\ h=q=2\).
+Here \(r=2,\ m=8,\ F=10,\ D=17,\ E=6\).
+We have \(D+F+E=33<b,\ w=6,\ n_*=30,\ Q_*=36\).
+Also \(P=2=hb_0\), so Corollary~\ref{allres} gives the
+asserted formula at \(Q\ge33\).
+For \(Q\equiv17\bmod19\) the area bound has excess six,
+since \(6Q-9\cdot17\equiv6\bmod19\) and \(170/b+6<19\).
+At \(Q=17\) the necessary width comparison of
+Theorem~\ref{upper} fails, as \(\tau w\le a\).
+
+For the lower count there, start with a vertical band,
+then two horizontal groups of height \(b-6\) each, and finally
+a group of height \(6b+2\). Exchange the band upwards past
+the first two groups at horizontal ends \(6b,12b\), each
+time starting the outgoing group \(17\) earlier and resuming
+the band at the horizontal end. This is the repeated exchange
+of \cite[Section 5]{Intervals}. Each of the first two band
+runs has width \(6b-17\), a multiple of \(19\), and the last
+leaves a trim of \(13\). Each exchange leaves \(17\cdot6\)
+vacant cells. On top, fill width \(6b-17\) with six vertical
+bands, leaving height two vacant, then fill the rest with
+horizontal rows. This uses nine grids and leaves
+\[
+         2\cdot17\cdot6+13b+2(6b-17)=170+25b,
+\]
+one tile area beyond the waste at the area bound.
+\end{proof}
+
+\section{Opening the walks}\label{walks}
+
+We prove Theorem~\ref{upper} from an arbitrary packing with
+\(e\le E\). The following argument spells out the projection
+steps in \cite[Section 3]{Two} to keep track of the exception
+budget when \(T\) varies.
+
+\subsection{Two sample totals}
+At column \(s\) write \(V_s,B_s\) for the counts of vertical
+and horizontal tiles, \(t_s=H-bV_s-aB_s\) for the vacant height,
+and \(g_s=V_s-\beta\).
+Since \(t_s+Lg_s\equiv0\bmod a\), put
+\[
+ J_s=(t_s+Lg_s)/a,\qquad A_s=zJ_s-g_s.
+\]
+These are nonnegative integers with \(t_s=\tau J_s+LA_s\).
+Indeed \(-\beta\le g_s<m\) and \(\beta L<a\) give
+\(J_s\ge0\). If \(A_s<0\), then \(J_s\ge\ce{L/\tau}\)
+and \(g_s\ge z\ce{L/\tau}+1\), contradicting \eqref{guard}.
+
+A column sample \(i\) consists of all columns of residue \(i\)
+modulo \(b\). It has \(Q-d_i\) columns, where \(d_i=0\) for
+an ordinary sample \(0\le i<b-D\), and \(d_i=1\) for a special
+one \(b-D\le i<b\). Write \(G_i,T_i\) for the sums of
+\(g_s,t_s\) in this sample. Each horizontal tile meets it
+exactly once. If their number is \(X\), then
+\[
+ T_i=(Q-d_i)(mb-F)-aX-bG_i .
+\]
+Define \(G=\max_i(G_i+md_i),\ \lambda_i=G-md_i-G_i\),
+\(\lambda=\sum_i\lambda_i,\ \eta=Q(mb-F)-aX-bG\).
+Substituting and summing gives
+\begin{equation}\label{samples}
+        T_i=\eta+Fd_i+b\lambda_i,\qquad e=\eta+\lambda .
+\end{equation}
+A sample is clean if \(\lambda_i=0\). There are at most
+\(\lambda\) exceptional residues.
+
+\begin{lemma}\label{totals}
+There are clean samples of both kinds. For some
+\(h\le v\le Th\) we have
+\[
+ \begin{array}{c|cc}
+    & \sum J_s&\sum A_s\\\midrule
+ \text{clean ordinary}&v&0\\
+ \text{clean special}&v-h&q
+ \end{array}
+ \qquad\text{and}\qquad e=\tau v+\lambda .
+\]
+\end{lemma}
+\begin{proof}
+Some sample is clean by definition, so \(\eta\ge-F\)
+and \(\lambda\le e+F<b-D\). Thus a clean ordinary sample
+exists, giving \(\eta\ge0\), hence \(\lambda\le e<D\).
+The last inequality uses \(D\ge(T-1)L+x>Th\tau\).
+A clean special sample also exists. Passing from ordinary
+to special clean samples changes \(G_i,T_i\) by \(-m,F\).
+Solving for the two totals gives changes \(-h,q\).
+If the ordinary totals are \(v,u\), then \(v\ge h\) and
+\(\tau v+Lu+\lambda=e\le Th\tau\). Since
+\(L>(T-1)h\tau\) this forces \(u=0\).
+\end{proof}
+
+In particular negative excess is impossible.
+Put \(g=E-e\ge0\) and \(d=Th-v\). Then
+\begin{equation}\label{join}
+          \lambda=\tau d-g,\qquad
+          0\le\lambda\le(T-1)h\tau<x .
+\end{equation}
+
+\subsection{An integral selection}
+
+\begin{lemma}\label{walk}
+There are \(c=z-\beta\) families of \(h\) walks each.
+In any family the walks have positive integer windings
+\(j\) with sum at most \(v\). A walk goes from zero to
+\(jb-D\) on the line, with three kinds of step.
+\begin{enumerate}
+\item A forward interval of length \(a\).
+\item A forward extra unit on a clean special residue.
+\item A signed unit on an exceptional residue, called a join.
+\end{enumerate}
+Each walk uses at most \(\lambda\) joins.
+Across all families and walks at most \(q\) extra units
+can occur in any one special residue modulo \(b\).
+\end{lemma}
+\begin{proof}
+Project all vertical tiles to intervals on the list of clean
+columns. Add \(A_s\) extra unit intervals on each clean special
+column. The multiplicity on the list is \(\beta+zJ_s\),
+and by Lemma~\ref{totals} we added \(q\) extra units in each
+clean special sample.
+
+We select \(c\) disjoint families, each of multiplicity \(J_s\).
+Use cuts between positions as vertices, including the two ends,
+and each nonempty interval as a forward edge of capacity one.
+Prescribed multiplicities give net outflows by taking consecutive
+differences with zero multiplicities at both ends.
+For a subset of cuts let \(r_i\) be its indicators in order.
+The total prescribed net outflow for one family is
+\(j'=\sum_{i=1}^l(r_{i-1}-r_i)J_i\), indexing the clean
+list from one to \(l\). The outgoing capacity is at least
+the full net outflow \(\beta(r_0-r_l)+zj'\).
+For \(j'\ge1\) this is at least \(cj'\), and nonpositive
+demands are automatic. The integral flow criterion \cite{FF}
+therefore selects multiplicity \(cJ\), by attaching a source
+and a sink for the surpluses and deficits. One \(c\)-th of
+that flow meets the demands for a single family, so the same
+criterion gives an integral subflow for it. Repeat with the
+remaining flow. Restore each physical interval to its original
+length \(a\).
+
+For each family project its intervals to the circle of length
+\(b\). On clean residues the coverage is \(v\) on the ordinary
+part and \(v-h\) on the special part. Add \(h\) copies of the
+distinguished arc \([b-D,b)\), and identify the endpoints of
+each exceptional unit. The directed graph of arcs is balanced,
+as the change in coverage is outdegree minus indegree, and
+the two clean neighbors of a contracted run have equal coverage.
+Split the graph into simple directed cycles. Each has constant
+coverage on clean residues by the same difference identity.
+The distinguished copies have a common tail, so occur in
+different cycles. Each such cycle has positive constant
+coverage \(j\) since some special residue is clean. Their
+coverages sum to at most \(v\).
+
+Open each of these cycles just after the distinguished arc
+and lift it to the line starting at zero, using the actual
+lengths and joining identified endpoints within their
+contracted runs. Include the initial and terminal joins.
+Simplicity gives at most \(\lambda\) signed unit steps.
+Closing by the arc of length \(D\) gives displacement \(jb\),
+as its quotient by \(b\) counts signed crossings of any clean
+cell. The open walk thus ends at \(jb-D\). All extra units
+used are distinct. This proves the lemma.
+\end{proof}
+
+A walk cannot cross a clean unit backwards. Every extra unit
+therefore occurs within \([0,jb-D)\), since otherwise a
+backward crossing of a clean unit would be needed to reach
+that step or return to the endpoint. In particular a walk
+of winding one would have no extra units, since \([0,b-D)\)
+is ordinary. The signed sum of its joins would be congruent
+to \(b-D\equiv-(T-2)L-x\bmod a\), impossible since
+\(\lambda<x<L\) and \(a-(T-2)L-x>L\).
+Consequently all windings are at least two and
+\begin{equation}\label{drange}
+              0\le d=Th-v\le(T-2)h=n_0 .
+\end{equation}
+
+\section{Comparing different windings}\label{positions}
+
+Number the special residues by offsets \(p=0,\ldots,D-1\)
+from \(b-D\). We count extra units at offsets with
+\begin{equation}\label{testmask}
+    \res pa\in\mathcal I
+       =\bigcup_{k=1}^{T-1}[kL-y,kL).
+\end{equation}
+All intervals in the count refer to their integer positions.
+The last interval ends at \((T-1)L<D-\gamma a\).
+Thus exactly \(r y\) offsets pass the test, counting
+\(\gamma+1\) copies of each of \(T-1\) disjoint intervals.
+
+\begin{lemma}\label{weighted}
+For a winding \(j\) write \(j-T=zB+u\) with
+\(B\in\Z,\ 0\le u<z\). Its walk needs at least
+\[
+                       (1-B)y-\lambda
+\]
+extra units satisfying \eqref{testmask}.
+If \(j<T\), for either \(s=0\) or \(s=x\) it also needs at
+least \(P+s-\lambda\) extra units at offsets with
+\(\res pa\in[a-P-s,a)\).
+\end{lemma}
+\begin{proof}
+Let \(t\) be the signed running total of all unit steps,
+including joins, excluding the physical intervals of length
+\(a\). We have \(B\ge-1\) and
+\[
+             t_{\rm end}\equiv jb-D
+                       \equiv y+uL-B\tau\bmod a .
+\]
+Since \(y+uL-B\tau\le a-x\), the next smaller representative
+is at most \(-x<-\lambda\). Thus
+\[
+                       t_{\rm end}\ge y+uL-B\tau .
+\]
+
+Every extra start has the form \(ib-D+p\) for
+\(1\le i<j,\ 0\le p<D\), with nondecreasing \(i\).
+Start a counter at \(i=1\), increase it just before each
+extra unit as necessary to obtain this representation, and
+finish by bringing it to \(j-1\). Follow the level
+\[
+                      Z=TL-y-iL+t .
+\]
+At an extra start \(ib-D+p\equiv t\bmod a\), hence
+\(p\equiv Z\bmod a\). The level starts at
+\((T-1)L-y\), ends at or above \(L-Ba\), and can increase
+only on a forward unit step, then by one.
+
+If \(B=-1\), which is precisely \(j<T\), the level must
+cross the entire last interval of \(\mathcal I\) and the
+first interval translated by \(a\). These are \(2y\) distinct
+upward steps. It must also cross \([a-P-s,a)\), because
+\(a-P-x=(T-1)L\). For either count, at most
+\(\lambda\) crossings are joins. Figure~\ref{fig:mask}
+illustrates this argument.
+
+If \(B=0\), we have \(t_{\rm end}\ge y\).
+Consider the first upward crossings by \(t\) of the \(y\)
+levels \(0,\ldots,y-1\). If every one of them has \(i<T\),
+then at the step the level \(Z\) is in the interval of
+\(\mathcal I\) with \(k=T-i\).
+If any such step has \(i\ge T\), then \(Z\le-1\) just
+before it. To finish at or above \(L\), the level must
+cross the entire first interval \([L-y,L)\).
+Either way at least \(y-\lambda\) extra units have the
+required offsets. When \(B\ge1\) the first lower bound
+is nonpositive, completing the proof.
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=.127cm,y=.78cm]
+ \foreach \x in {9,30,73}{
+    \filldraw[frame,fill=ver] (\x,0) rectangle (\x+12,.68);
+ }
+ \filldraw[frame,fill=hor] (51,0) rectangle (64,.68);
+ \draw[frame] (0,0)--(90,0);
+ \foreach \x in {0,9,21,30,42,51,64,73,85}{
+   \draw[guide] (\x,0)--(\x,-.13);
+   \node[note] at (\x,-.45) {\(\x\)};
+ }
+ \node[note] at (15,1.14) {\(k=1\)};
+ \node[note] at (36,1.14) {\(k=2\)};
+ \node[note] at (57.5,1.14) {\(P=13\)};
+ \node[note] at (79,1.14) {\(k=1\)};
+ \draw[lead] (30,1.52)--(30,1.96)--(85,1.96)--(85,1.52);
+ \node[note] at (57.5,2.38) {required upward crossings for \(j=2\)};
+ \draw[guide] (51,-.91)--(51,-1.19)--(64,-1.19)--(64,-.91);
+ \node[note] at (57.5,-1.54) {\([a-P,a)\)};
+\end{tikzpicture}
+\caption{Levels for \(a=64,\ T=3,\ L=21,\ y=12\).
+A short walk must go from \(30\) to at least \(85\).
+It must cross both blue intervals on that route, and the
+yellow one. The right blue interval is the leftmost one
+translated by \(64\). The bracket shows the range of
+levels the walk must traverse.}
+\label{fig:mask}
+\end{figure}
+
+\begin{proof}[Supply comparisons in Theorem~\ref{upper}]
+In each family, summing \(j-T=zB+u\) gives
+\[
+          z\sum B\le\sum j-hT\le-d,
+             \qquad\sum B\le-\ce{d/z}.
+\]
+The first bound of Lemma~\ref{weighted} therefore gives at
+least
+\[
+        h(y+g)+y\ce{d/z}-h\tau d
+\]
+extra units in the indicated offsets per family. This uses
+\eqref{join}. Supply is at most \(r q y\) across all families,
+proving \eqref{weak}. If \(d>0\), the same calculation
+rules out the first strict comparison of \eqref{clean}.
+
+Suppose still that \(d>0\). In each family there must be
+at least \(l=\ce{d/(T-2)}\) short walks. Each contributes
+at most \(T-2\) to the deficit in the sum of windings,
+and the other walks make no positive contribution.
+Fix \(s=0\) or \(x\). The number of offsets with
+\(\res pa\in[a-P-s,a)\) is \(\gamma(P+s)+s\), since the
+last partial period stops at \(D-\gamma a=a-P\).
+Selecting \(l\) short walks per family and using
+Lemma~\ref{weighted}, we need at least
+\[
+       c l(P+s-\lambda)
+       \ \ge\ c l(P+s+g-l b_0)
+\]
+extra units at these offsets. We have \(1\le l\le h\).
+The last expression is concave in \(l\), so its minimum
+is at one of the endpoints. This rules out the second strict
+comparison in \eqref{clean} as well.
+
+Consequently if \eqref{clean} passes at \(g\), then
+\(d=0\). Equation~\eqref{join} forces \(\lambda=g=0\).
+The first count in this proof then gives \(r q y\ge c h y\),
+as required.
+\end{proof}
+
+\subsection{Rows with vacancies}
+
+Let a row sample consist of all rows of one residue modulo
+\(b\), writing \(f_j=0\) for the first \(b-F\) residues
+and \(f_j=1\) for the rest. Before packing, the intersection
+of column sample \(i\) and row sample \(j\) has
+\((Q-d_i)(m+\beta-f_j)\) cells. Each horizontal tile takes
+a count depending only on \(j\), each vertical one a count
+depending only on \(i\). Subtracting, the number of vacancies
+is \(d_i f_j+u_i+v_j\) for integer functions \(u_i,v_j\).
+Summing in \(j\) and using \eqref{samples}, we may take
+\(u_i=\lambda_i,\ \sum_jv_j=\eta\), by transferring a constant.
+A clean ordinary column sample gives \(v_j\ge0\).
+Since \(\eta\le E<b-F\), some ordinary row sample has
+\(v_j=0\), so has exactly \(\lambda\) vacancies.
+
+\begin{proof}[Width comparison in Theorem~\ref{upper}]
+Take this row sample. If \eqref{clean} passes at zero,
+it also passes at \(g\ge0\) and \(\lambda=0\).
+Otherwise assume \(\tau w\le a\).
+A row with \(\epsilon\) vacancies and \(s\) vertical tiles
+has \(as=jb-D-\epsilon\) for some \(j\ge1\).
+Using \(zb\equiv-\tau\bmod a\), \(wb\equiv D\bmod a\),
+we obtain
+\[
+                      \tau j\equiv\tau w-z\epsilon\bmod a .
+\]
+If \(\epsilon=0\), we have \(j\ge w\).
+In the other case \(\tau w\le a\), so the representative
+immediately below \(\tau w-z\epsilon\) is nonpositive.
+In either case \(\tau j\ge\tau w-z\epsilon\).
+
+Each vertical tile meets this sample exactly once.
+Let \(Y\) be the total number of such tiles. Summing over
+the \(m+\beta\) rows gives
+\[
+         aY\ge(m+\beta)(wb-D)-\lambda-zb\lambda/\tau .
+\]
+On the other hand \(G=zv\) by the clean ordinary sample.
+Summing \(G_i=G-md_i-\lambda_i\) over column residues gives
+\[
+              aY=\beta W+zvb-mD-\lambda .
+\]
+Together these imply
+\[
+         \beta Q\ge (m+\beta)w-z(v+\lambda/\tau)
+                         \ge(m+\beta)w-Thz .
+\]
+This completes the necessary comparisons.
+\end{proof}
+
+\section{An ordering that attains the bound}\label{chain}
+
+We prove Theorem~\ref{construct}. Our first task is to order
+\(r\) possible pairs of margins. They arise from the positions
+used in the proof of Lemma~\ref{weighted}. On a walk with
+\(T\) turns and no joins, the first extra unit starts at
+a multiple of \(a\) in one of the intervals \([ib-D,ib)\)
+with \(1\le i<T\). For a fixed \(i\) these multiples are
+precisely
+\[
+                ib-(iL+d a),\qquad 0\le d\le\gamma .
+\]
+Indeed \(0<iL\le(T-1)L<D-\gamma a<a\), and \(P=a-TL+y>0\).
+
+\subsection{Layers and margins}
+
+Take all pairs \((i,d)\) above in decreasing order of
+\(\ell=iL+d a\), numbering them by \(j=0,\ldots,r-1\).
+Write \(i_j,d_j,\ell_j\) for the resulting entries.
+The first has \(\ell_0=D-x\) and \(i_0=T-1\).
+Successive differences \(\ell_{j-1}-\ell_j\) are at
+least \(L\), either \(L\) or \(a-(T-2)L\).
+Assign the following margins to each entry.
+\begin{equation}\label{margins}
+       l_j=i_j b-\ell_j,\qquad
+       p_j=(T-i_j)b-(D+y-\ell_j) .
+\end{equation}
+They are positive multiples of \(a\) less than \((T-1)b\).
+For the second margin use
+\(D+y-\ell_j=(T-i_j)L+(\gamma-d_j)a\).
+
+Use one stack of \(\beta\) vertical bands, of combined
+height \(G=\beta b\), initially below all horizontal rows.
+Partition those rows into groups, each either small or large,
+with heights
+\[
+         U=\beta(b-L)<G,\qquad U+a>G
+\]
+respectively. Put \(s=z/\beta\) and \(C=s-1\).
+Write \(g_0=\ce{h/r}\).
+Start with \(o=(q-g_0 c)/\beta\) small groups, which is a
+nonnegative integer under Theorem~\ref{construct}.
+For these use zero margins and displacement \(-D\).
+
+Partition the \(h\) layers into \(g_0\) chains of length \(r\)
+except possibly the last, which may be shorter. A chain
+of length \(t\le r\) uses the first \(t\) entries in the list.
+In bottom-to-top order its groups are
+\[
+       Y_0,\ X_0,\ Y_1,\ X_1,\ \ldots,\ Y_{t-1},\ X_{t-1},\ Y_t .
+\]
+Each \(Y_j\) consists of \(C\) small groups used separately.
+Each \(X_j\) is one large group.
+The margins and displacement for each individual group are
+\begin{equation}\label{instructions}
+ \begin{array}{c|ccc}
+    &\text{left}&\text{right}&\text{displacement}\\ \midrule
+   Y_0&l_0&0&-x\\
+   X_j\ (0\le j<t)&l_j&p_j&y\\
+   Y_j\ (1\le j<t)&l_j&p_{j-1}&y+\ell_j-\ell_{j-1}\\
+   Y_t&0&p_{t-1}&y-\ell_{t-1}
+ \end{array}
+\end{equation}
+All small groups have negative displacements and all large
+ones positive displacements. In each row of
+\eqref{instructions} the margins plus the displacement
+sum to \(-D\) modulo \(b\), as follows from \eqref{margins}.
+
+Each pair \(Y_j X_j\) has the same left margin throughout,
+and \(X_j Y_{j+1}\) has the same right margin throughout.
+Either pair has height \(sU+a=zb+\tau\).
+Fill the lower \(zb\) units of each such margin with a vertical
+grid, leaving height \(\tau\) vacant. In this way every
+internal \(Y_j\) serves two fillings. Figure~\ref{fig:order}
+gives an example.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=1.2cm,y=.032cm]
+ \draw[guide] (0,0)--(8.6,0);
+ \foreach \j/\x/\a/\b/\l in {0/1/448/256/106,1/3/192/512/85,
+                             2/5/512/192/42,3/7/256/448/21}{
+   \pgfmathsetmacro{\yl}{\a/2}
+   \pgfmathsetmacro{\yr}{\b/2}
+   \filldraw[frame,fill=ver] (\x-.5,0) rectangle (\x,\yl);
+   \filldraw[frame,fill=hor] (\x,0) rectangle (\x+.5,\yr);
+   \node[note] at (\x-.25,\yl+11) {\(\a\)};
+   \node[note] at (\x+.25,\yr+11) {\(\b\)};
+   \node[note] at (\x,-18) {\(\ell_{\j}=\l\)};
+ }
+ \filldraw[frame,fill=ver] (.3,296) rectangle (.7,307);
+ \node[note,anchor=west] at (.85,301.5) {left margin};
+ \filldraw[frame,fill=hor] (4.6,296) rectangle (5,307);
+ \node[note,anchor=west] at (5.15,301.5) {right margin};
+\end{tikzpicture}
+\caption{Ordering for \(a=64,\ b=277,\ D=115,\ T=3\).
+Each pair sums to \(704\). The list is sorted by the
+quantities \(\ell_j\) under the bars. This order allows
+each shared block of small groups to move backwards.}
+\label{fig:order}
+\end{figure}
+
+In all there are \(m/\beta=o+hs+g_0 C\) individual groups,
+of which \(h\) are large. Their heights together with the
+stack height give
+\[
+            G+(m/\beta)U+ha=(\beta+m)b-qL+h\tau=H .
+\]
+
+\subsection{Where the stack crosses each group}
+
+An exchange uses the elementary change of order of
+\cite[Section 5]{Turns}. At incoming horizontal end \(V\),
+end the stack at \(V+\delta\), where \(\delta\) is the
+group displacement. Start the horizontal group at \(V+\delta\)
+below the stack and resume the stack at \(V\).
+If \(\delta>0\), two copies of the stack coexist over that
+width, disjoint since the group is taller than the stack.
+If \(\delta<0\), two copies of the shorter group coexist.
+For group height \(U'\) the waste is \(\delta(U'-G)\).
+
+We specify all incoming horizontal ends directly. First
+\(w\ge T+z\). To see this, put \(l=\res{-y L^{-1}}a\)
+using the inverse of \(L\) modulo \(a\). The positive multiple
+\(lL+y\) of \(a\) has \(l\ge z\) since \(y<L\).
+Also \((a-l)L\equiv y\bmod a\) exceeds \(y\), whence
+\(a-l\ge z+1\). Thus \(T+l<a\) and
+\(w=T+l\), as \(D\equiv TL-y\bmod a\).
+
+Index the individual groups from one across the entire list.
+Give group \(i\) its own margins \(L_i',R_i'\) and shift
+\(\delta_i\) from the above instructions.
+Set \(n_0'=0\). The increment \(n_i'-n_{i-1}'\) is \(w-T\)
+plus the addition in the corresponding row of \eqref{increments}.
+\begin{equation}\label{increments}
+ \begin{array}{c|r}
+   \text{group}&\text{addition}\\\midrule
+   \text{one of the first \(o\)} &T\\
+   Y_0&1\\
+   X_j&0\\
+   Y_j\ (1\le j<t)&i_{j-1}-i_j\\
+   Y_t&i_{t-1}
+ \end{array}
+\end{equation}
+Put \(V_0=0,\ V_i=n_i' b+L_i'\).
+The congruences
+\[
+  V_i\equiv L_i',\qquad V_i+\delta_i\equiv W-R_i'
+                            \pmod b
+\]
+give complete tiles in both horizontal runs.
+Also \(V_i+\delta_i\equiv V_{i-1}\bmod a\),
+since each margin is a multiple of \(a\) and
+\[
+              wb\equiv D,\qquad(w-T)b\equiv-y\pmod a .
+\]
+These ensure complete tiles in all vertical runs between
+exchanges.
+
+We check spacing, including a change of turn index within
+a chain. The first exchange begins at least \((T-1)b\)
+from the left wall, since its increment is at least
+\(w-T+1\ge z+1\) and \(\lvert\delta_1\rvert<b\).
+Consecutive horizontal ends have difference at least \(b\).
+There are three cases.
+\begin{itemize}
+ \item Within a block \(Y_j\) the margins are equal and the
+ increment is at least \(z-(T-2)\ge2\). At a large group
+ the incoming margin is unchanged and the increment is \(w-T\).
+ \item At the first group of an internal \(Y_j\), the change
+ of left margin is
+ \((i_j-i_{j-1})b+\ell_{j-1}-\ell_j\). It cancels the
+ multiple of \(b\) from the corresponding addition in
+ \eqref{increments}, leaving
+ \((w-T)b+\ell_{j-1}-\ell_j\).
+ \item At the start of \(Y_t\) the same calculation gives
+ \((w-T)b+\ell_{t-1}\). At a chain start the previous
+ margin is zero, as also throughout the initial \(o\) groups.
+\end{itemize}
+The largest positive shift is \(y\) and each negative
+magnitude is at most \(D\). Since
+\(D+y=\gamma a+TL<b\), exchange intervals are disjoint.
+
+Counting additions in \eqref{increments}, the sum over the
+\(Y\) blocks of a chain is \(CT\), by telescoping from
+\(i_0=T-1\). Hence the final coefficient is precisely
+\[
+      (w-T)m/\beta+T(o+g_0 C)=n_* .
+\]
+The last left margin is zero, so the last stack resumes
+at \(n_*b\). At width \(Q\ge n_*+T\) there remains
+width at least \(Tb-D>(T-1)b\). This exceeds every
+right margin, and the stack continues until less than \(a\)
+width is left. In particular no margin overlaps an exchange.
+
+To read the rectangles, let \(B_i\) be the sum of the group
+heights before group \(i\), whose height is \(U_i\).
+The three runs associated to this group are
+\[
+ \begin{aligned}
+ &[L_i',V_i)\times[B_i+G,B_i+G+U_i),\\
+ &[V_i+\delta_i,W-R_i')\times[B_i,B_i+U_i),\\
+ &[V_{i-1},V_i+\delta_i)\times[B_i,B_i+G).
+ \end{aligned}
+\]
+The last stack is at height \(H-G\).
+The vertical grids of the left and right margins begin at the
+lowest elevations of their respective incoming and outgoing
+groups. The preceding spacing argument proves disjointness.
+
+\subsection{Costs}
+
+The first \(o\) groups cost \(\beta LD\) each.
+In a chain of \(t\) layers the two margins for any layer
+have total width \(Tb-D-y\), and the large group costs
+\((a-\beta L)y\). The negative shifts on the \(Y\) blocks,
+counting one per block, have total magnitude
+\[
+     x+\sum_{j=1}^{t-1}(\ell_{j-1}-\ell_j-y)
+                  +\ell_{t-1}-y=D-ty .
+\]
+Each is applied to \(C\) groups of height difference
+\(\beta L\), so the chain costs
+\[
+       t(Tb-D-y)\tau+t(a-\beta L)y+cL(D-ty)
+             =cLD+t(Tb-D)\tau .
+\]
+Here \(cL=a-\tau-\beta L\).
+The total before the final trim is
+\(qLD+h(Tb-D)\tau=DF+bE\).
+Trimming the stack costs \(b\beta\res{W-n_*b}a\).
+The three runs per group, the last stack and the two margins
+per layer give the stated grid count.
+This proves Theorem~\ref{construct}.
+
+\section{The auxiliary packing}\label{aux}
+
+We prove Theorem~\ref{auxiliary}. This adapts the individual
+band construction of \cite[Section 5]{Two}. With the same
+\(\beta\) bands below the horizontal rows, make \(q\) groups
+of \(\kappa\) rows. Divide the remaining \(hR\) rows
+into \(l\) groups of \(\kappa+1\) rows, adding the remainder
+to the last group. The first groups have height \(b-L<b\),
+the remaining ones height greater than \(b\).
+In the latter set of groups leave a joint left margin of width
+\(P'=Tb-D-y\), a positive multiple of \(a\).
+Fill height \(hzb\) there with vertical tiles.
+Height \(h\tau\) remains vacant.
+
+Number the groups from the bottom starting at zero, and bands
+from the top starting at zero. Each group passes every band
+individually. Give each of the first \(q\) groups total shift
+\(-D\), split as follows.
+Put \(\rho=\res Wa\).
+Partition \([0,qD)\) in band order with first length
+\(qD-(\beta-1)\rho\) and remaining lengths \(\rho\)
+each. For group \(i<q\), give the exchange with band \(j\)
+a negative shift of magnitude equal to the intersection length
+of the \(j\)-th part with \([iD,(i+1)D)\).
+For the \(l\) remaining groups give a positive shift \(y\)
+to the exchange with band zero, and use zero shift elsewhere.
+All signs are allowed. All horizontal groups finish in the
+phase of \(W\) modulo \(b\), since \(P'+y=Tb-D\).
+All bands except possibly the first finish in the phase of
+\(W\) modulo \(a\).
+
+Process the exchanges in stages \(t=i+j\).
+The two pieces at a crossing are adjacent because group \(i\)
+has crossed the \(j\) higher bands and band \(j\) has crossed
+the \(i\) lower groups. Order within either list is unchanged,
+so pairs in a stage are disjoint. Take the incoming horizontal
+end in
+\[
+          [(t+1)(a+2)b,\ (t+1)(a+2)b+ab).
+\]
+Its residue modulo \(b\) must equal the left margin plus
+the preceding shifts on the group. Its residue modulo \(a\)
+must equal the negative sum of shifts on the band through
+this exchange, since this is the new start of the band.
+The Chinese remainder theorem gives this integer uniquely.
+The first exchange starts after the margin since \(P'<Tb\)
+and \(T<a\). The shifts have magnitude less than \(b\),
+so exchange intervals of successive stages are disjoint.
+The last stage has \(t=q+l+\beta-2\).
+Even its latest ends are below \((q+l+\beta)(a+2)b-b<W\).
+Extend the runs to the greatest compatible end at most \(W\).
+
+Before a final trim of band zero the cost is
+\[
+     h\tau P'+qDL+y(hzb+h\tau-lb)=DF+b(E+\Delta) .
+\]
+The trim adds less than \(ab\), so congruence forces exactly
+the excess claimed in Theorem~\ref{auxiliary}.
+There are \((q+l)(\beta+1)\) horizontal runs,
+\(\beta(q+l+1)\) vertical runs and one grid for the margin.
+
+\section{Verification and scale}\label{grow}
+
+\subsection{Reading an instance}
+
+From the four normalized dimensions, divide \(b\) by \(a\)
+to recover \(\kappa,L\), and \(a\) by \(L\) for \(z,\tau\).
+Use \(D=\res{-W}b,\ F=\res{-H}b,\ \beta=\res{Hb^{-1}}a\).
+Then
+\[
+      m=(H+F)/b-\beta,\qquad h=(mL-F)/a,\qquad q=m-hz.
+\]
+Divide \(D\) by \(a\) to obtain quotient \(\gamma\) and
+remainder \((T-1)L+x\), which splits by division by \(L\).
+Check every hypothesis, including integrality, and try both
+orders of walls. A failed test alone gives no exclusion.
+
+In \eqref{budget}, only \(n_0\) and the first and last positive
+multiples of \(z\) up to \(n_0\) need be tested.
+Indeed the expression increases between successive multiples,
+and its restriction to multiples is linear.
+To use Theorem~\ref{upper}, the first candidate excess is
+\(\res{\beta W-mD}a\). A violated necessary condition
+raises the lower bound on excess by \(a\).
+For a candidate greater than \(E\) we use just nonnegativity.
+The first two constructive excesses come from
+Theorems~\ref{construct} and~\ref{auxiliary}.
+For completeness, the earlier repeated step in
+\cite[Section 5]{Intervals} can also be used when \(Q>qw\).
+Take one moving band and \(q\) groups of height \(b-L\),
+using ends \(jwb\) for \(1\le j\le q\) and shifts \(-D\).
+The width \(wb-D\) is a multiple of \(a\).
+On height \(hzb+h\tau\) use a filled left margin of that
+same width, filling height \(hzb\). Put any remaining
+\(\beta-1\) bands at the top. This gives
+\[
+         e=wh\tau+\res{W-qwb}a+(\beta-1)\res Wa .
+\]
+Indeed the costs before the trims sum to
+\(qLD+(wb-D)h\tau=DF+bwh\tau\).
+The three constructions supply counts separately.
+One can always use their greatest applicable count.
+
+The parameters and the construction choice give certificates
+of linear bit length. A verifier recomputes the conditions
+and the count and compares with the request, dropping any
+surplus tiles. No list of projections or cells is needed.
+In the exact ranges the upper proofs give completeness.
+All expressions have linear bit length, and the arithmetic
+and modular inversions take polynomial bit time.
+
+\subsection{Direct access}
+
+For the chain layout, divide the group index after the first
+\(o\) groups by \(rs+C\), then divide the remainder by \(s\)
+to locate the layer or the final block. Within the layer list,
+\[
+ i_j=T-1-\res{j}{T-1},\qquad d_j=\gamma-\fl{j/(T-1)} .
+\]
+The cumulative height is \(U\) times the number of groups plus
+\(a\) times the number of large groups. The additions in
+\eqref{increments} contribute \(CT\) per full chain.
+Within a chain, before block \(Y_j\) for \(j\ge1\),
+they contribute \(C(T-i_{j-1})\).
+A partial block contributes its size times its addition.
+These rules locate any run or margin in a bounded number of
+arithmetic operations.
+
+In the auxiliary layout, shift prefixes are intersections
+with a prefix of either interval partition on \([0,qD)\).
+The positive shifts use band zero alone.
+Thus any specified pair of consecutive exchanges on a group
+or band can be located by two applications of the two congruences
+in Section~\ref{aux}. A group descends by \(b\) at each
+exchange. A band rises by the sum of the group heights crossed,
+an affine sum within each range with a possible exception
+at the last group. This locates each grid in polynomial bit time
+without visiting preceding exchanges. The repeated-step layout
+has explicit affine endpoints as well.
+
+\subsection{Examples with many turns}
+
+For \(a=64,\ b=277,\ z=T=3,\ h=4,\ L=21,\ \tau=\beta=\gamma=1,\)
+\(x=9\) we have \(y=12=h z\tau,\ r=h=4,\ w=39,\ D=115\).
+Consider the two choices
+\[
+\begin{array}{rr|rr|rr|r}
+ q & Q & W & H & rq & hc & \opt\\\midrule
+ 1&958&265\,251&3861&4&8&57\,768\\
+ 2&549&151\,958&4117&8&8&35\,289
+\end{array}
+\]
+Both widths have the target congruence and \(E=12\).
+In the first row the supply fails. Here \(l=10,\ \Delta=24\)
+and \(Q\ge12\cdot66\), so the auxiliary layout gives the
+optimum at excess \(76\).
+In the second row \(Q_*=549\), so this is the first admissible
+width by Corollary~\ref{first}. At the preceding congruent
+width \(134\,230\), even \(31\,172\) tiles cannot fit.
+In Figure~\ref{fig:order} the four pairs correspond to this
+second row.
+
+\begin{proposition}\label{growth}
+For every integer \(t\ge3\), choose
+\[
+ \begin{gathered}
+ z=t^2,\quad \beta=T=t,\quad \gamma=t-1,\quad
+       \tau=t+1,\quad h=t(t-1),\\
+ x=(T-1)h\tau+1,\qquad y=h z\tau,\qquad
+ L=x+y,\qquad\kappa=h+t+2,\\
+ q\in\{z-2t,z-t\}.
+ \end{gathered}
+\]
+Use \eqref{base}--\eqref{walls}. Choose the first \(Q\)
+at least \((m+\beta+2)(a+2)\) with \(\beta W-mD\equiv E\bmod a\).
+For \(q=z-t\) the area bound is attained. For \(q=z-2t\)
+the optimum is one below the area bound. All five binary
+inputs at these decisions, the turn parameter \(T\), both
+walls in units of \(b\), and \(r\) can grow exponentially
+in the total input length.
+\end{proposition}
+\begin{proof}
+Since \(L\equiv1\bmod\tau\), coprimality holds.
+Also \(r=h,\ \beta\mid z,\ \beta\mid q\), and
+\(a\equiv1\bmod\beta\).
+We have \(m<(h+1)z\le z\ce{L/\tau}+1\) and
+\[
+        b-D-F-E=(\kappa-\gamma)a-x-(T-2)L
+                                      -qL-(T-1)h\tau>0 ,
+\]
+since \(x<L,\ (T-1)h\tau<L,\ q<z,\ T\le z\) and
+\(\kappa-\gamma=h+3\).
+Thus the parameters meet \eqref{guard}, and \(Q\) exists by
+invertibility of \(\beta b\) modulo \(a\).
+Here \(w=T+hz^2\), since \(-y\equiv h z^2 L\bmod a\)
+and \(T+hz^2<a\).
+We have \(\tau w\le a\) by \(zx\ge(T-1)\tau\).
+Also \(DF/b+E<F+E=qL+(T-1)h\tau<a\),
+so the target excess gives the area bound.
+
+The supply comparison reads \(q\ge z-\beta\).
+For the greater \(q\) it holds at equality, and
+\(Q>Q_*\). Corollary~\ref{first} gives the positive result.
+For the smaller \(q\) it fails. We have
+\(\Delta\le y(z-1)<a\) as \(\kappa+1\ge h\), and
+\(qD\ge(\beta-1)\res Wa\) by \(q\ge\beta,\ D>a\).
+The auxiliary width condition follows from \(q+l\le m\).
+Thus the attained excess is \(E+a\).
+All dimensions and counts are polynomial in \(t\) in size,
+since reaching the required residue adds fewer than \(a\)
+to the stated starting value of \(Q\). They and the other
+parameters listed in the assertion grow at least linearly in
+\(t\), proving the bit-length claim.
+\end{proof}
+
+\section*{Scope and contributions}
+
+The comparison between shorter and longer walks gives a supply
+bound without determining their order. The construction uses
+complete chains with at most one shorter chain. When \(r\)
+does not divide \(h\) that last chain can use more small groups
+than the supply bound alone demands. Moreover the two width
+conditions for necessity and construction need not coincide
+away from the target congruence. Unrestricted binary pallet
+loading remains open.
+
+Nazeeh Abdul-Hadi selected the problem, directed the investigation
+and specified the verification and presentation criteria.
+OpenAI Codex developed the arguments, manuscript, diagrams
+and verification software and carried out the source checks
+and computational tests. The proof is independent of the
+finite replays.
+
+\begin{thebibliography}{9}
+\bibitem{Turns}
+N. Abdul-Hadi, \emph{Circle covers and width reductions for pallet
+loading}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/3954f5369518dbce4ae7b88ad1defccffc9692cd/problems/14-pallet-loading/turns.tex}{revision \texttt{3954f53}}.
+
+\bibitem{Intervals}
+N. Abdul-Hadi, \emph{Interval selection and repeated exchanges in pallet loading},
+preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/0db3eb86c0d4f29d48c8612f31bc7eec34182ca3/problems/14-pallet-loading/intervals.tex}{revision \texttt{0db3eb8}}.
+
+\bibitem{Central}
+N. Abdul-Hadi, \emph{Forced residue positions in pallet loading},
+companion preprint (2026), Sections 4--5.
+
+\bibitem{Flows}
+N. Abdul-Hadi, \emph{Dividing projected intervals in pallet loading},
+companion preprint (2026), Sections 4--5.
+
+\bibitem{Two}
+N. Abdul-Hadi, \emph{A sharp width threshold from two turns in pallet loading},
+companion preprint (2026), Sections 3--5.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 29 December 2026.
+
+\bibitem{FF}
+L.~R. Ford, Jr. and D.~R. Fulkerson, \emph{Maximal flow through a
+network}, Canad. J. Math. \textbf{8} (1956), 399--404.
+\href{https://doi.org/10.4153/CJM-1956-045-5}{doi:10.4153/CJM-1956-045-5}.
+
+\bibitem{Marenco}
+J. Marenco, \emph{Column (and row) generation algorithms for the pallet
+loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+\end{thebibliography}
+\end{document}

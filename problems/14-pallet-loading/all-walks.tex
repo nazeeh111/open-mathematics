@@ -1,0 +1,1067 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.18in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz,placeins}
+\usetikzlibrary{arrows.meta}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Counting all the walks in a pallet packing},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\res}[2]{\langle #1\rangle_{#2}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\opt}{\operatorname{Opt}}
+\newcommand{\bits}{\operatorname{bits}}
+\newcommand{\pp}[1]{(#1)_+}
+\newcommand{\dist}[1]{\left\|#1\right\|_a}
+\definecolor{ink}{HTML}{192E3D}
+\definecolor{demand}{HTML}{126477}
+\definecolor{supply}{HTML}{F6C963}
+\definecolor{accent}{HTML}{9B3D21}
+\definecolor{faint}{HTML}{E8EDF0}
+\tikzset{chart/.style={font=\footnotesize,text=ink,draw=ink,
+ line cap=round,line join=round,>=Stealth},
+ head/.style={font=\small\sffamily\bfseries,align=center},
+ small/.style={font=\scriptsize,inner sep=2pt}}
+\setlength{\emergencystretch}{1.6em}
+\raggedbottom
+\allowdisplaybreaks[2]
+\title[Counting all the walks in a pallet packing]{Counting all the walks in a pallet packing}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15, 05C21}
+\keywords{Pallet loading, geometric packing, weighted counting, integral flows, short certificates}
+\date{}
+\begin{document}
+\begin{abstract}
+A pallet of size \(776\,564\) by \(3835\) holds exactly
+\(84\,048\) rectangles with sides \(127\) and \(279\).
+Adding one rectangle would require at least \(32\) unit steps
+in a system of projected walks with only \(30\) available.
+We prove a family of such obstructions, with the same shortfall
+of two steps at arbitrarily large numbers of layers.
+In general we charge the walks together, assigning weights to
+the first levels they reach. We decide in polynomial bit time
+whether any pair of real parameters gives the strict inequality
+in this test. A successful comparison has a linear-length binary
+certificate. Combined with indexed constructions, the bounds
+give exact decisions on families where both pallet dimensions,
+both tile sides and the requested count can be exponentially large.
+\end{abstract}
+\maketitle
+
+\section{An obstruction by two steps}\label{intro}
+The pallet loading question has five positive integers as input.
+Can \(n\) identical rectangular tiles of sides \(a_0,b_0\)
+fit in a pallet of sides \(A_0,B_0\)? Each tile can use an
+arbitrary real translation and either axis-parallel orientation.
+Tiles may touch but their interiors must be disjoint.
+The question whether every affirmative input has a short,
+efficiently verifiable proof remains open for binary inputs
+\cite{TOPP,Marenco}.
+
+For the example in the abstract, area permits one more tile.
+Indeed
+\[
+ 776\,564\cdot3835=84\,049\cdot127\cdot279+14\,723 .
+\]
+The twelve grids in Section~\ref{applications} give a packing
+at the smaller count. Why can we rule out \emph{every} possible
+arrangement at the larger one?
+
+Suppose the larger count is attained. Project the vertical
+tiles to intervals on the horizontal axis. The selection argument
+of \cite{Intervals,Flows} groups some of those intervals into
+families. Each family gives two walks, initially around a circle
+of length \(279\), then opened out on a line. We will see
+that there are four families. The walks advance in steps of \(127\),
+apart from extra unit steps and at most one exceptional join per walk.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[chart,x=.51cm,y=.43cm]
+ \node[head,anchor=west] at (0,8.4) {Eight walks};
+ \node[head,anchor=west] at (13,8.4) {Ten possible offsets};
+ \foreach \i in {0,...,7}{
+   \node[anchor=east] at (.75,7-\i) {\(\the\numexpr\i+1\relax\)};
+   \foreach \r in {0,...,3}
+      \fill[demand] (1.35+1.16*\r,6.65-\i) rectangle ++(.86,.7);
+ }
+ \foreach \i in {0,...,3}{
+    \draw[ink!60] (6.52,7.35-2*\i)--++(.22,0)--++(0,-1.7)--++(-.22,0);
+    \node[anchor=west] at (6.95,6.5-2*\i) {Family \(\the\numexpr\i+1\relax\)};
+ }
+ \foreach \X/\k in {13/20,20.4/147}{
+   \foreach \i in {0,...,4}{
+     \node[small] at (\X+.54+1.31*\i,5.9) {\(\the\numexpr\k+\i\relax\)};
+     \foreach \j in {0,...,2}{
+       \filldraw[draw=ink,fill=supply,line width=.34pt]
+         (\X+.11+1.31*\i,4.7-1.08*\j) rectangle ++(.86,.7);
+     }
+   }
+   \draw[ink!60] (\X+.11,2.11)--++(0,-.22)--++(6.1,0)--++(0,.22);
+ }
+ \node at (19.75,7.04) {Three units per offset};
+ \node at (19.75,.9) {Two groups of five offsets};
+ \node[head] at (4.8,-1.55) {\(8\cdot4=32\) required};
+ \node[head] at (19.75,-1.55) {\(10\cdot3=30\) available};
+\end{tikzpicture}
+\caption{The last tile in the opening example. A walk requires four
+distinct extra steps even after allowance for an exceptional join.
+No offset can supply more than three steps across all eight walks.}
+\label{fig:units}
+\end{figure}
+
+Every walk must go twice around the circle when closed.
+In the open walk the end is \(386=3\cdot127+5\), so
+the first five upward steps in the signed unit count must occur.
+At most one can be a join. The other four must start at one
+of ten offsets into a distinguished interval of length \(172\).
+No step can be reused, and each offset supplies at most three.
+Figure~\ref{fig:units} shows the contradiction.
+
+The proof below derives these restrictions without knowing
+the orientation counts. In a second example, a walk can make
+two, three or more turns. Counting the demands across all walks
+still excludes the last tile. The method builds on the ordered
+column samples of \cite{Turns}, the flow selection in
+\cite{Intervals} and the common offsets for multiple families
+in \cite{Flows}. We replace the choice of a single walk per family
+by a weighted sum over \emph{all} walks. Two real parameters
+determine how many early levels to use and what a single step
+can contribute. We can test the entire continuous family exactly.
+
+\section{A test on the input integers}\label{test}
+
+Divide the four lengths by \(g=\gcd(a_0,b_0)\), floor the pallet
+dimensions and order the tile sides as \(a<b\). A square tile
+can be handled separately. The normalization preserves feasibility.
+In the new units round every lower coordinate down. The side lengths
+are integers, so every true separating inequality and containment
+is preserved. In the other direction multiply all coordinates by
+\(g\). Use half-open integer rectangles in these units. We may try
+both orders of the walls, writing the chosen width and height
+as \(W,H\) and the optimum as \(\opt(W,H;a,b)\).
+
+\subsection{The height class}
+Write \(\res xa\) for the least nonnegative residue of \(x\)
+modulo \(a\), and \(\dist x\) for distance to \(a\Z\).
+We use the integer hypotheses of \cite[Section 2]{Intervals}.
+Suppose \(4\le a<b\le\min(W,H)\) and
+\begin{equation}\label{board}
+ \begin{gathered}
+ W=Qb-D,\qquad H=(m+\beta)b-F=\alpha a+\beta b,\\
+ 0<\alpha<b,\qquad 1\le\beta<m\le a,\qquad
+ D,F>0,\qquad D+F\le b.
+ \end{gathered}
+\end{equation}
+Take the attaining indices \(k,z\) in
+\[
+ L=\res{kb}a=\min_{1\le i\le\beta}\res{ib}a,\qquad
+ \tau=\res{-zb}a=\min_{1\le i<m}\res{-ib}a.
+\]
+Assume that positive integers \(h,q\) satisfy
+\begin{equation}\label{basis}
+ z>\beta,\qquad zL+k\tau=a,\qquad
+ m=hz+qk,\qquad F=qL-h\tau .
+\end{equation}
+Then
+\[
+ K=(kb-L)/a,\qquad R=(zb+\tau)/a,\qquad
+ kR-zK=1,\qquad \alpha=hR+qK.
+\]
+The integer \(h\) counts the layers, or walks in each family.
+Set \(\theta=h\tau\). In this class \(\theta<L<a/2\).
+Indeed if \(\theta\ge L\), then \(F>0\) forces \(q>1\).
+For \(i=\ce{L/\tau}\le h\), the index \(iz+k<m\) gives
+negative residue \(i\tau-L<\tau\), a contradiction.
+
+\subsection{The target}
+At count \(n\) the waste \(WH-nab\) has form \(DF+be\) with
+\(e\) integral. We call it the excess. Put
+\[
+ E=\res{(WH-DF)/b}a,\qquad
+ N=\frac{WH-DF-bE}{ab},\qquad
+ B=\min_{1\le j\le a}\{j\theta+\dist{jb-D}\}.
+\]
+The count \(N\) has excess \(E\). Our range is
+\begin{equation}\label{strict}
+              \theta\le E<\min(D,b-D-F,B).
+\end{equation}
+For \(j\ge1\) put \(\delta_j=\dist{jb-D}\).
+Write \(j_0\) for the least positive \(j\) with \(\delta_j=0\).
+We have \(B<a\) from \(j=1\), and \(B\le j_0\theta\).
+
+To describe possible budgets put
+\[
+ V=\fl{E/\tau},\qquad U=\fl{(E-\theta)/L},\qquad
+ c=z-\beta,\qquad d=h+\fl{K(q+U)/R}.
+\]
+For each \emph{integer} \(h\le v\le V\), use
+\begin{equation}\label{budgets}
+ \begin{aligned}
+ A(v)&=2v-1+(2d+1)(v-h),&
+ u_v&=\min\{U,(E-v\tau)/L\},\\
+ f&=c-ku A(v),&
+ \lambda&=E-v\tau-Lu.
+ \end{aligned}
+\end{equation}
+The packing will furnish integer values of \(u,v\). In the
+test we allow \(u\) to vary continuously in \([0,u_v]\).
+
+\subsection{Weights and offsets}
+The two parameters of the test are real numbers \(s,w\) with
+\begin{equation}\label{domain}
+ \frac Vh<s\le j_0,\qquad
+ w\ge w(s)=\max_{1\le j<j_0}\frac{s-j}{\delta_j}.
+\end{equation}
+Since \(1\le V/h<j_0\), the interval is nonempty and
+\(w(s)>0\). The number \(w\) limits the contribution of a step.
+A walk making \(j\) turns is asked for \(s-j\) units of weight
+before the allowance for joins.
+
+For \(i\ge1\) let
+\[
+ C_i=\#\{p\in\Z:0\le p<D,\quad p\equiv D-ib\pmod a\}.
+\]
+For \(x\in\mathbb R\) put \(\pp{x}=\max(x,0)\). Use the bound
+\begin{equation}\label{cap}
+ G(s)=\sum_{i=1}^{a-1} C_i\pp{s-i-1},\qquad
+ P(s,w)=\min\{Dw,G(s)\}.
+\end{equation}
+
+\begin{theorem}\label{main}
+Suppose \eqref{board}--\eqref{strict} hold. If there are \(s,w\)
+in \eqref{domain} such that
+\begin{equation}\label{compare}
+       f>0,\qquad
+       \boxed{\quad f(hs-v-h\lambda w)>k(q+u)P(s,w)\quad}
+\end{equation}
+for both \(u=0\) and \(u=u_v\) at every indicated integer \(v\),
+then
+\[
+                       \opt(W,H;a,b)\le N-1.
+\]
+The existence of such real parameters is decidable in polynomial
+bit time. Whenever they exist a successful rational choice has
+linear bit length and can be verified without enumerating
+the levels, the walks or the budgets.
+\end{theorem}
+
+The endpoint test holds throughout each interval in \(u\).
+Indeed \(f\) is affine, and the difference in \eqref{compare}
+is concave in \(u\), since the two factors on the left have
+opposite slopes. The same \(s,w\) must work for every budget.
+Failure of the test gives no converse.
+
+The range \(E<B\) is intrinsic to this comparison.
+Indeed if \(j\theta+\delta_j\le E\), take \(v=hj,\ u=0\).
+Then \(\lambda\ge\delta_j\), so \(s-j-\lambda w\le0\)
+for every admissible pair. No strict inequality is possible.
+
+\section{From a packing to the walks}\label{reduction}
+
+We record the part of \cite[Sections 3--5]{Flows} needed for
+the proof. In particular we do not assume the earlier sufficient
+inequality for an exclusion. A tile of width \(b\) is horizontal,
+and a tile of height \(b\) is vertical.
+
+\begin{lemma}\label{walks}
+Counts above \(N\) are impossible. If \(N\) tiles fit and the
+positivity condition on \(f\) holds, there is an integer budget
+\(h\le v\le V,\ 0\le u\le u_v\) with the following properties.
+There are \(f\) families, each of \(h\) walks. In any one family
+their positive integer windings \(j\) sum to at most \(v\).
+A walk of winding \(j\) runs from \(0\) to \(jb-D\) on the line
+and uses
+\begin{enumerate}
+\item forward steps of length \(a\),
+\item extra unit steps, forward, at clean positions in
+       \([ib-D,ib)\) for integer \(i\),
+\item at most \(\lambda\) signed unit joins at exceptional positions.
+\end{enumerate}
+Clean positions cannot be crossed backwards. At a given offset
+\(p\) from the left endpoint of those intervals, at most
+\(k(q+u)\) extra steps are available across all families and all
+windings combined.
+\end{lemma}
+
+\begin{proof}
+In column \(x\), let \(V_x,B_x\) be the vertical and horizontal
+counts, \(g_x=V_x-\beta\) and \(t_x=H-bV_x-aB_x\). By
+\(t_x+bg_x\equiv0\bmod a\) and \eqref{basis} we have
+\[
+ J_x=(kt_x+Lg_x)/a,\qquad A_x=(zt_x-\tau g_x)/a
+\]
+integral, with
+\[
+ g_x=zJ_x-kA_x,\quad t_x=\tau J_x+LA_x,\quad
+ B_x=\alpha-RJ_x+K A_x.
+\]
+Both coefficients are nonnegative. For \(J_x\) use
+\(g_x\ge-\beta\) and \(L\beta<a\). For \(0<g_x<m\),
+\(t_x\ge\tau\) by the minimum defining \(\tau\).
+This gives \(zt_x\ge\tau g_x\) if \(g_x\le z\).
+For larger \(g_x\) subtract \((z,\tau)\) from \((g_x,t_x)\)
+and repeat, preserving the congruence and nonnegativity of
+the second coordinate.
+
+A column sample consists of the columns of one residue \(i\)
+modulo \(b\). Call \(i<b-D\) ordinary and the other residues
+special, using \(d_i=0,1\), respectively. Write \(G_i,T_i\)
+for the sums of \(g_x,t_x\) in a sample. Every horizontal
+tile meets each sample once. If there are \(X\) such tiles,
+\[
+ T_i=(Q-d_i)(mb-F)-aX-bG_i.
+\]
+Set \(M_*=\max_i(G_i+md_i)\) and
+\(\lambda_i=M_*-md_i-G_i\). With \(\lambda=\sum_i\lambda_i\),
+\(\eta=Q(mb-F)-aX-bM_*\), summing gives
+\[
+               T_i=\eta+Fd_i+b\lambda_i,\qquad e=\eta+\lambda .
+\]
+A clean residue has \(\lambda_i=0\). The others are exceptional.
+For \(e\le E\), some clean residue gives \(\eta\ge-F\),
+so \(\lambda\le E+F<b-D\). A clean ordinary residue exists,
+giving \(\eta\ge0\). This rules out counts above \(N\), for
+which \(e<0\). At \(e=E\), we have \(\lambda\le E<D\),
+so a clean special residue also exists. The sums of
+\((A_x,J_x)\) are constant on clean ordinary samples, say
+\((u,v)\). On clean special samples the changes of \(G_i,T_i\)
+are \(-m,F\), so the two sums are \((u+q,v-h)\).
+This proves the budget assertions, including \(\eta=Lu+\tau v\).
+
+On the ordered list of clean columns consider a maximal block
+of columns with \(J_x>0\). The function which equals \(A_x\)
+on ordinary columns and zero on special ones is a sum of
+at most \(u A(v)\) interval indicators on that block.
+Here are details of this variation bound. For column \(x\)
+in period \(\ell=\fl{x/b}\), let \(j_x,a_x\) be cumulative
+sums of \(J,A\) on its sample through \(x\), and \(j'_x,a'_x\)
+the sums before \(x\). The numbers of horizontal starts through
+\(x\) and through \(x-b\) are
+\[
+ (\ell+1)\alpha-Rj_x+K a_x,\qquad
+ \ell\alpha-Rj'_x+K a'_x.
+\]
+They are nondecreasing. The test at \(v=h,u=U\) gives
+\(kU<c<z\), hence \(KU<R\). Thus on the ordinary piece
+of each period \(j,j'\) are nonincreasing. Where both are
+constant, \(a,a'\) are nondecreasing, so each condition
+\(a'_x<r\le a_x\) for \(1\le r\le u\) describes an interval.
+Their indicators sum to \(A_x\).
+
+If the block meets \(t\ge1\) ordinary pieces, these are
+in consecutive periods. The column of a fixed clean special
+sample between consecutive pieces uses at least one unit
+of \(J\), hence \(t-1\le v-h\). At such a transition the
+increase of either cumulative \(j\) is at most
+\(\fl{(\alpha+Ku)/R}\le d\) by the two start counts.
+Since \(1\le j_x\le v\) and \(0\le j'_x\le v-1\) on ordinary
+pieces, splitting at all their decreases gives at most
+\(t+2(v-1)+2d(t-1)\le A(v)\) intervals of constancy.
+With no ordinary piece the variation claim is immediate.
+
+Restrict the projected vertical tiles to the block, and add
+\(kA_x\) extra unit intervals at each special position in it.
+Their combined multiplicity is \(\beta+zJ_x-kM_x\), where
+\(M_x\) is the function just bounded. Discard projections
+also meeting clean positions outside the block. To see that
+multiplicity \(fJ_x\) can be selected, put an edge of capacity
+one from the cut before each interval to the cut after it.
+The successive changes in the desired multiplicity, extended
+by zero, prescribe the net outflows.
+
+For a set of cuts indicated by \(r_0,\ldots,r_l\), number
+positions from \(1\) to \(l\). Write
+\(j=\sum_i(r_{i-1}-r_i)J_i\). Only \(j\ge1\) needs attention,
+since the required net outflow is \(fj\). Each interval
+indicator has weighted sum at most one. The discarded
+prefixes contribute at most \(\beta r_0\), and discarded
+suffixes at most \(\beta(1-r_l)\), since each adjacent
+clean position has \(J=0\). Count a projection discarded at
+both ends just once. The outgoing capacity is at least
+the remaining net outflow, hence at least
+\[
+ \beta(r_0-r_l)+zj-ku A(v)-\beta r_0-\beta(1-r_l)
+       = z(j-1)+f\ge fj .
+\]
+This is the integral flow criterion after adding a source
+and sink for surpluses and deficits \cite{FF}. A fraction
+\(1/f\) of the selected flow meets the demands for one copy
+of \(J\), so the same criterion selects an integral subflow
+with that multiplicity. Repeat on the remaining edges. Join
+corresponding selections over the blocks and restore the
+original widths of projected tiles. The discard rule prevents
+reuse. A special sample supplies at most \(k(q+u)\) extra
+units over all families.
+
+Project one family's intervals to forward arcs on the circle
+of length \(b\). Their coverage on clean ordinary and special
+residues is \(v\) and \(v-h\), respectively. Add \(h\)
+distinguished arcs \([b-D,b)\) and identify the endpoints
+of exceptional units. The graph on integer endpoints is
+balanced, since outdegree minus indegree is the change in
+coverage, now constant on clean residues. Split the edges
+into simple directed cycles. Each cycle has a constant
+coverage on clean residues by the same difference identity.
+The distinguished arcs share a tail and lie on different
+cycles. Since there is a clean special residue, each of
+these cycles has positive coverage \(j\). Their sum is
+at most \(v\).
+
+Open each such cycle just after its distinguished arc and
+lift it from zero, joining identified endpoints by signed
+unit steps in the contracted runs, including at the ends.
+A simple cycle visits each run at most once, so at most
+\(\lambda\) joins are needed. Reattaching the distinguished
+arc gives displacement \(jb\) by counting signed crossings
+at any clean residue. This proves the stated walk description.
+\end{proof}
+
+\section{Charging the early levels}\label{charge}
+
+\begin{proof}[Proof of the geometric assertion in Theorem~\ref{main}]
+Assume \(N\) tiles fit. Apply Lemma~\ref{walks}. In a walk
+of winding \(j\) track the signed total \(t\) of unit steps,
+counting both extra units and joins. It starts at zero and
+satisfies
+\[
+              t_{\rm end}\equiv jb-D\pmod a,\qquad
+              t_{\rm end}\ge-\lambda.
+\]
+We show that this walk can charge at least \(s-j-\lambda w\)
+to its extra steps, assigning at most \(w\) to any one step.
+If this lower bound is nonpositive, charge nothing.
+
+Otherwise \(j<s\le j_0\), and the definition of \(w\) gives
+\[
+                 \delta_j\ge(s-j)/w>\lambda .
+\]
+No representative of \(jb-D\) in \([-\lambda,0]\) is possible.
+Thus \(t_{\rm end}\ge\delta_j\). For each integer \(t\ge0\)
+with \(tw<s-j\), charge the first upward crossing from \(t\)
+to \(t+1\) the amount
+\[
+                         \min\{w,s-j-tw\}.
+\]
+The crossings are distinct and these amounts sum to \(s-j\),
+including a possible partial last amount. At most \(\lambda w\)
+is charged on joins. Retain only the charges on extra steps.
+Summing over all \(h\) walks in the family gives at least
+\(hs-v-h\lambda w\).
+
+Because no clean position can be crossed backwards, each
+charged extra step lies in \([0,jb-D)\). Its start is
+\[
+ x=ib-D+p,\qquad 1\le i<j,\quad 0\le p<D,\qquad
+ p\equiv D-ib+t\pmod a .
+\]
+The congruence holds since the other steps have length \(a\).
+We have
+\[
+          tw<s-j\le s-i-1<s-i\le w\delta_i .
+\]
+In particular \(i<j_0\). Since \(t<\delta_i\),
+adding \(t\) to \(\res{D-ib}a\) cannot reach \(a\).
+The number of possible offsets \(p\) for this pair \((i,t)\)
+therefore does not exceed \(C_i\).
+
+At one such offset, all families together can use at most
+\(k(q+u)\) extra units. For fixed \(i,t\) each of their
+charges is at most \(\min\{w,\pp{s-i-1-tw}\}\). Summed over
+\(t\ge0\) this upper weight is \(\pp{s-i-1}\).
+Thus \(k(q+u)G(s)\) bounds the entire charge. Counting an
+offset for more than one pair only enlarges the upper bound.
+There is also the bound \(k(q+u)Dw\), by counting the \(D\)
+offsets directly. The smaller bound contradicts
+\eqref{compare} after summing the demand over the \(f\) families.
+\end{proof}
+
+For the opening example the parameters are
+\[
+ z=5,\quad k=\beta=1,\quad L=25,\quad
+ \tau=h=2,\quad q=3,\quad D=172,\quad F=71.
+\]
+We have \(E=9,\ \theta=4,\ U=0,\ B=13\).
+The only possible budgets have \(2\le v\le4\),
+\(u=0,\ \lambda=9-2v\). Each family has two walks.
+Winding one allows no extra steps and would require at least
+\(\delta_1=20\) joins. Thus both windings are two,
+\(v=4\) and \(\lambda=1\). The target \(2b-D=386\) has
+residue five modulo \(127\). Each walk must cross the
+five levels \(t=0,\ldots,4\). The offsets are
+\[
+                     p=20+t\quad\text{or}\quad p=147+t .
+\]
+This gives exactly the count in Figure~\ref{fig:units}.
+The same comparison is obtained from \(s=3,\ w=1/5\)
+by multiplying the weights by five.
+
+\section{Searching over real parameters}\label{alg}
+
+We prove the algorithmic assertion in Theorem~\ref{main}.
+The number of budgets, offsets and candidate winding numbers
+can be exponential. We avoid enumerating all three.
+
+\subsection{A separating line at a failed trial}
+
+First test positivity of \(f\) at every endpoint, as detailed
+below. For fixed \(s\), the best choice is \(w=w(s)\), since
+\(\lambda\ge0\) and decreasing \(w\) cannot increase
+\(P(s,w)\). Also it suffices to run two independent searches,
+one with \(G(s)\) and one with \(Dw(s)\) in place of \(P\).
+For fixed \(s\) the smaller of these bounds is the same for
+all budgets. We call each of these alternatives a cap.
+
+For a chosen cap, take the minimum of the differences in
+\eqref{compare} over endpoint budgets. This function of \(s\)
+is concave and piecewise affine. Indeed \(w(s)\) and \(G(s)\)
+are convex piecewise affine, and their coefficients in any
+difference are nonpositive. The pointwise minimum of concave
+functions is concave.
+
+At a rational trial \(s\), take \(j\) attaining the maximum
+in \eqref{domain}, and put \(\delta=\delta_j\). Replace
+\(w(x)\) for arbitrary \(x\) by the line \((x-j)/\delta\),
+and \(G(x)\) by the affine sum of its terms active at \(s\).
+Each replacement is a lower bound with equality at \(x=s\).
+We may include an active term that vanishes there. Write
+the resulting cap as \((Cx-T)/\delta\). For the first cap
+use \(n=\max(0,\fl{s}-1)\) and
+\[
+ C=\delta\sum_{i=1}^n C_i,\qquad
+ T=\delta\sum_{i=1}^n(i+1)C_i .
+\]
+For the second use \(C=D,\ T=Dj\).
+
+Write \(y=Lu\), so \(y\) is integral at either endpoint,
+and \(f_0=Lf=Lc-kyA(v)\). For this budget the difference
+multiplied by \(\delta L\) is bounded above by the line
+\begin{equation}\label{line}
+ \begin{aligned}
+   \xi x+\zeta,\qquad
+   \xi&= h f_0(\delta-\lambda)-k(Lq+y)C,\\
+   \zeta&= f_0(h\lambda j-v\delta)+k(Lq+y)T .
+ \end{aligned}
+\end{equation}
+Equality holds at \(s\). Choose a budget minimizing this value
+there. A positive minimum proves success. Otherwise a successful
+point for this cap must lie strictly to the right if \(\xi>0\)
+or strictly to the left if \(\xi<0\). When \(\xi=0\) the cap fails
+everywhere.
+
+\subsection{Testing all budgets}
+
+Let \(Y=LU,\ v_0=\fl{(E-Y)/\tau}\). At \(s=P/Q'\) with \(Q'>0\)
+compare the integers \(\xi P+\zeta Q'\) in three pieces.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Range & Endpoint & Degree in \(v\) at most\\
+\midrule
+\(h\le v\le V\) & \(y=0\) & 1\\
+\(h\le v\le v_0\) & \(y=Y\) & 2\\
+\(v_0<v\le V\) & \(y=E-\tau v\) & 3\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the third piece \(\lambda=0\). The same partition tests
+\(f_0>0\) in advance with degrees at most two. We minimize
+each polynomial at integer arguments. For a quadratic it
+suffices to test the endpoints and the neighbors of a vertex
+opening upward. For a cubic \(a_3v^3+a_2v^2+a_1v+a_0\)
+the only possible strict local minimum is
+\[
+          \frac{-a_2+\sqrt{a_2^2-3a_3a_1}}{3a_3}
+\]
+when the radicand is positive. Its second derivative is
+positive regardless of the sign of \(a_3\). Replacing the
+square root by its integer part changes the floor by at most
+one. Test the two endpoints and any integers in the interval
+from one below to two above the resulting floor. Monotonicity
+between critical points proves that these tests suffice.
+
+\subsection{Computing the active lines}
+
+Use the upper hull of
+\((i,\fl{(pi+t)/a})\) on an integer interval
+\cite[Sections 4.4 and 6.2]{Turns}. Its vertices take
+polynomial bit time by Euclidean division. The two modular
+minima and both signs in \(B\) use linear objectives on such hulls. To compute \(w(s)\)
+consider both signs of \(jb-D\) on \(1\le j<j_0\).
+Their residues are positive. The largest ratio with either
+denominator is \(w(s)\), since the overall maximum is positive.
+For its value \(w_*\), the linear objective
+\[
+            s-j-w_*\res{\pm(jb-D)}a
+\]
+has positive coefficient on the floor. It attains zero
+on at least one of the upper hulls. Thus comparing the actual
+ratios at the vertices suffices without knowing \(w_*\) beforehand.
+
+For \(C,T\), count multiples of \(a\) in \([ib-D,ib)\).
+This gives
+\[
+ C_i=\fl{\frac{ib-1}a}-\fl{\frac{ib-D-1}a}.
+\]
+We need a floor sum and a weighted floor sum. Here is a short
+recursion to compute both. For \(Y_i=\fl{(pi+t)/a}\),
+\(0\le i<n\), compute the triple
+\[
+ \left(\sum_i Y_i,\ \sum_i iY_i,\ \sum_i\binom{Y_i}{2}\right),
+ \qquad \binom{u}{2}=u(u-1)/2 .
+\]
+First reduce \(p,t\) modulo \(a\). Adding back an affine
+function \(l_i\) uses the sums of \(1,i,i^2\), the first two
+entries of the triple, and
+\(\binom{Y_i+l_i}{2}=\binom{Y_i}{2}+l_iY_i+\binom{l_i}{2}\).
+
+For reduced \(p,t\) and \(n>0\), put
+\(m'=\fl{(p(n-1)+t)/a}\). If \(m'=0\) all entries vanish.
+Otherwise \(p>0\) and level \(j+1\) starts at
+\[
+             X_j=\fl{\frac{aj+a-t+p-1}p},
+                   \qquad 0\le j<m' .
+\]
+If the triple for this shorter problem is \((x,y,z')\),
+summing over the indices \(X_j,\ldots,n-1\) gives
+\[
+ \left(nm'-x,\ \binom n2m'-z',\ n\binom{m'}2-y\right).
+\]
+The divisors follow the Euclidean algorithm. Applying the
+recursion with \(p=b\) and \(t=b-1,b-D-1\) gives exactly
+the two prefix moments of \(C_i\) after reindexing.
+
+\subsection{A bound on how far to search}
+
+Put \(\mu=\ce{D/a}\) and
+\[
+             H_* = Lch(a+E)+ k(Lq+LU)\max\{D,a^2\mu\}.
+\]
+For either cap the successful set is an interval cut out by
+strict affine inequalities and \eqref{domain}. Indeed the
+differences are minima of finitely many affine expressions,
+including those in \eqref{line}. All slopes after the indicated
+scaling are integers of absolute value at most \(H_*\), since
+\(0<f_0\le Lc,\ 0\le\lambda\le E,\ C_i\le\mu\) and
+\(0<\delta\le a\). The intercepts are integers too. Hence
+the interval endpoints have denominators at most \(H_*\),
+including the two domain endpoints. If the interval is
+nonempty it has positive length by continuity, even if it
+contains \(j_0\). Its length is therefore at least \(1/H_*^2\).
+
+Write \(\bits(t)=1+\fl{\log_2 t}\) for \(t\ge1\).
+Bisect the domain, using \eqref{line} at each failed midpoint.
+After \(\bits(aH_*^2)\) trials the remaining length would be
+less than \(1/H_*^2\), so failure by then proves failure of
+this cap.
+The auxiliary trial \(s=B/\theta\) also lies in the domain
+and may be tried first. These arguments prove exact recognition
+over the real domain \eqref{domain}.
+
+Write \(M=\max(A_0,B_0,a_0,b_0)\) and \(b_*=\bits(M)\).
+Every individual dimension and \(k,q,c,h,L,U,E,\mu\) is
+bounded by \(M\), so \(H_*\le4M^6\). Thus the number of bisections
+per cap is at most \(13b_*+4\). The midpoints have a common
+denominator dividing \(h\) times the corresponding power of two
+and are at most \(a\). Their numerators and denominators each
+fit in \(15b_*+5\) bits. All intermediate values in the hulls,
+recursions, line comparisons and integer square roots also have
+bit length \(O(b_*)\). In the recursion the length never increases,
+the reduced divisor decreases, and the computed sums have at most
+polynomial magnitude in \(M\).
+
+A certificate consists of one axis bit and the two positive
+binary fields of this length for \(s\), padded on the left
+with zeros. Reject malformed fields. The verifier recomputes
+the wall parameters by
+\[
+ \begin{aligned}
+  D&=\res{-W}b,& F&=\res{-H}b,&
+  \alpha&=\res{Ha^{-1}}b,\\
+  \beta&=(H-\alpha a)/b,&m&=(H+F)/b-\beta,&
+  (q,h)&=((m\tau+zF)/a,(mL-kF)/a).
+ \end{aligned}
+\]
+It checks the hypotheses and \eqref{compare} at just this \(s\)
+with \(w=w(s)\). The proof gives soundness for any accepted
+record and completeness for the existence of parameters in the
+test. This finishes Theorem~\ref{main}.
+
+\section{Attaining the next smaller count}\label{layouts}
+We specify which constructions turn an exclusion at \(N\)
+into an exact decision. The distinction is necessary when
+only an upper bound is known. The following facts use the
+long-board construction of \cite{Intervals} and the unequal
+first step of \cite[Section 6]{Flows}.
+
+\begin{proposition}\label{matching}
+Under a successful test in Theorem~\ref{main}, equality
+\(\opt(W,H;a,b)=N-1\) holds if
+\begin{equation}\label{long}
+                       b\ge4a^3,\qquad W\ge800a^4 b .
+\end{equation}
+Another sufficient condition uses
+\[
+ \begin{gathered}
+ J=\fl{E/\theta},\quad p=j_0,\quad
+ X_i=(J+ip)b\quad(0\le i<q),\\
+ \Delta=\res{Jb-D}a,\qquad r=\res{W-X_{q-1}}a,\qquad
+ \rho=\res Wa .
+ \end{gathered}
+\]
+It is
+\begin{equation}\label{short}
+ Q>J+(q-1)p,\qquad
+ J\theta+\Delta(hz+k)+kr+(\beta-k)\rho=E+a.
+\end{equation}
+In either case any grid is accessible in polynomial bit time,
+and every positive target can be decided within that bound.
+\end{proposition}
+\begin{proof}
+In \eqref{long}, the first admissible excess of
+\cite[Theorem 2.2]{Intervals} is either \(E\) or \(E+a\).
+Indeed the lower threshold there is nonnegative and at most
+the constructive cost, itself at most \(B<a\). In the first
+case one less tile always fits, and in the second the first
+admissible excess is strictly above the constructive cost.
+Thus \(E+a\) is attainable in both cases.
+
+For \eqref{short} put \(g_1=kb,\ \ell=g_1-L,\ P=Jb-D-\Delta\).
+A stack of \(k\) vertical bands rises through \(q\) horizontal
+groups of height \(\ell\). At each step use two horizontal grids
+\[
+ [0,X_i)\times[g_1+i\ell,g_1+(i+1)\ell),\qquad
+ [X_i-D,W)\times[i\ell,(i+1)\ell).
+\]
+The vertical grids have height \(g_1\). At bottom height zero
+use width interval \([0,P)\), then at height \((i+1)\ell\)
+use \([X_i,X_{i+1}-D)\) for \(0\le i<q-1\), and at height
+\(q\ell\) use \([X_{q-1},W-r)\). Between the exchanges the
+stack separates consecutive groups. In an exchange the two
+copies of a group coexist over width \(D\) with a gap of
+height \(L\). These exchanges are disjoint since \(pb>D\).
+The widths are positive multiples of the required tile sides
+or zero, by the congruences above.
+
+Above these groups use height \(hzb+\theta=hRa\).
+Place \(hz\) vertical bands over width \(P\) at the left,
+and horizontal rows from \(Jb-D\) to \(W\). Place the
+remaining \(\beta-k\) vertical bands on top, filling
+width \(W-\rho\). The heights sum to \(H\). The waste is
+\[
+ qDL+kb(\Delta+r)+\theta P+\Delta(hzb+\theta)+(\beta-k)b\rho
+                    =DF+b(E+a)
+\]
+by \eqref{short}. The list has \(3q+4\) slots including possible
+empty grids. A quotient and remainder by three give a step
+and its two horizontal grids or following vertical grid. The
+last four slots are the initial stack and the three upper grids.
+
+In both cases the verifier supplements the record of
+Section~\ref{alg} by checking the applicable construction
+condition on the input. The long construction has indexed
+access by \cite[Section 7]{Intervals}. One discards surplus
+tiles for smaller requests and undoes normalization and any
+axis exchange. No loop over the grids is needed.
+\end{proof}
+
+\section{When a fixed price misses two steps}\label{applications}
+
+The natural price \(w=1/\theta\) makes the term \(v\) cancel
+from \(hs-v-h\lambda w\). It can be too large. We give an
+unbounded family in which every admissible cutoff at that
+price fails. Decreasing the price by \(1/(\theta(\theta+1))\)
+suffices. In integer units the required charge exceeds the
+supply by precisely two.
+
+\begin{theorem}\label{slope}
+For any integer \(h\ge2\) put
+\begin{equation}\label{slopedata}
+ \begin{gathered}
+ d_0=2h+1,\quad L=d_0^2,\quad q=2h-1,\quad
+ a=5L+2,\quad b=ha+L,\\
+ D=a+2L-d_0,\quad F=qL-2h,\quad H=7hb-F,\quad
+ p=1+\res{Db^{-1}-1}a .
+ \end{gathered}
+\end{equation}
+Take any integer \(Q\) with
+\[
+             Q\ge 3+(q-1)p,\qquad Qb-7hD\equiv4h+1\pmod a
+\]
+and put \(W=Qb-D\). Then
+\[
+                 \opt(W,H;a,b)=\fl{\frac{WH}{ab}}-1 .
+\]
+Theorem~\ref{main} applies with \(s=3,\ w=1/d_0\), but
+never with \(w=1/(2h)\).
+\end{theorem}
+
+\begin{proof}
+Here \(\beta=k=1,\ z=5,\ \tau=2,\ m=7h-1\). The tile
+sides are coprime since \(L\) is odd. The positive minimum
+is \(L\). For the negative minimum \(5b\equiv-2\bmod a\).
+A smaller residue would require \(ib\equiv-1\bmod a\),
+hence \(2i\equiv5\bmod a\). The least such positive integer
+is \((a+5)/2>m\). We have \(m<a,\ \alpha=(mb-F)/a\)
+in range and \(D+F+4h+1=(2h+6)L+2<b\).
+Since
+\[
+              (WH-DF)/b\equiv\beta W-mD\pmod a,
+\]
+we have \(E=4h+1\). Also \(DF/b<3L\) by
+\(D<7L,\ F<2hL,\ b>(5h)L\). Thus \(DF/b+E<a\)
+and \(N\) is the area bound.
+
+The first three distances are \(L-d_0,d_0,L+d_0\).
+Hence \(B=6h+1\) from winding two, since each \(j\ge4\)
+costs at least \(8h\). The parameters of the comparison are
+\[
+ \theta=2h,\quad V=2h,\quad U=0,\quad f=4,\quad
+ C_1=2,\quad C_2=1 .
+\]
+In fact the offsets for \(C_1\) are \(L-d_0,a+L-d_0\)
+and the only offset for \(C_2\) is \(a-d_0\).
+We have \(w(3)=1/d_0\). Then \(G(3)=2\) and the
+left side of \eqref{compare} is least at \(v=2h\)
+because its slope is \(4(2h/d_0-1)<0\). At this budget
+\(\lambda=1\). After multiplication by \(d_0\)
+the two sides are
+\[
+       4h(d_0-1)=8h^2,\qquad 2qd_0=8h^2-2 .
+\]
+This proves the exclusion.
+
+At \(w=1/(2h)\) the domain requires \(2<s\le3+1/(2h)\).
+Here \(G(s)=2(s-2)+\pp{s-3}\), which is smaller than
+\(Dw\). At \(v=2h\) the difference in \eqref{compare} is
+\[
+                       2(s-3)-(2h-1)\pp{s-3}\le0 .
+\]
+Figure~\ref{fig:price} shows the two comparisons for \(h=2\).
+
+To attain \(N-1\), use \(J=2,\ \Delta=d_0\) in
+Proposition~\ref{matching}. We have \(W\equiv E+mD\bmod a\)
+and \(pb\equiv D\bmod a\), so
+\[
+ W-X_{q-1}\equiv E+5hD-d_0\equiv1-(5h+1)d_0\pmod a .
+\]
+For the last step use \(D\equiv2b-d_0,\ 5b\equiv-2\pmod a\).
+Since \(1<(5h+1)d_0<a\), the remainder is
+\(r=a+1-(5h+1)d_0\), giving exactly \eqref{short}.
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[chart,x=1cm,y=1cm]
+ % x = 12(s-5/2), y = 2.6 times the difference.
+ \foreach \y/\t in {-2.6/{-1},-1.3/{-1/2},1.04/{2/5}}{
+   \draw[ink!18] (0,\y)--(9,\y);
+   \node[left] at (-.08,\y) {\(\t\)};
+ }
+ \foreach \x/\s in {0/{5/2},3/{11/4},6/3,9/{13/4}}{
+   \draw[ink!20] (\x,-2.67)--(\x,1.2);
+   \node[below] at (\x,-2.72) {\(\s\)};
+ }
+ \draw[ink!80,->] (0,-2.67)--(0,1.73);
+ \draw[ink!80,->] (0,0)--(9.74,0) node[right] {\(s\)};
+ \node[left] at (-.08,0) {\(0\)};
+ \node[anchor=west] at (.15,1.72) {Demand minus supply};
+ \draw[demand,line width=1.22pt] (0,.52)--(6,1.04)--(9,-.65);
+ \draw[accent,densely dashed,line width=1.22pt] (0,-2.6)--(6,0)--(9,-.65);
+ \fill[demand] (6,1.04) circle (2.4pt);
+ \fill[accent] (5.92,-.08) rectangle (6.08,.08);
+ \node[above,text=demand] at (6.5,1.1) {\(w=w(s)\)};
+ \node[below,text=accent] at (5.9,-.7) {\(w=1/4\)};
+\end{tikzpicture}
+\caption{At \(h=2\) and \(5/2\le s\le13/4\) the smallest
+admissible price is \(w(s)=(s-2)/5\). The solid line shows
+the least margin over the three budgets. At \(s=3\) it is
+\(2/5\). The dashed line reaches zero, which does not give
+a strict obstruction.}
+\label{fig:price}
+\end{figure}
+
+\begin{example}[Two terms in the offset sum]
+For \((W,H,a,b)=(12\,306,1297,43,93)\) the area bound is
+\(3991\). Here \(z=6,\ k=q=\beta=\tau=1,\ L=7,\ h=2\),
+\(D=63,\ F=5,\ E=6,\ B=7\). Take \(s=7/2,\ w=1/2\).
+Then \(U=0,\ f=5,\ C_1=C_2=2\). The combined demand is
+five, while \(G(s)=4\) bounds the supply. The short layout
+has \(J=3,\ \Delta=1,\ r=30\), giving the optimum \(3990\).
+\end{example}
+
+\newpage
+\begin{example}[The opening pallet]\label{seed}
+Set \(h=2,\ Q=2784\) in Theorem~\ref{slope}. We obtain
+\(a=127,\ b=279,\ H=3835,\ W=776\,564\).
+Here \(p=78,\ r=73\). For a direct check the following table
+gives the nonempty grids of \eqref{short}. Each quadruple
+lists the lower left corner, the column count and the row count.
+\begin{center}
+\small
+\begin{tabular}{@{}rrrr@{\qquad}rrrr@{}}
+\toprule
+\multicolumn{4}{c}{\(279\times127\) tiles}&
+\multicolumn{4}{c}{\(127\times279\) tiles}\\
+\(x\)&\(y\)&Cols.&Rows&\(x\)&\(y\)&Cols.&Rows\\
+\midrule
+0&279&2&2&0&0&3&1\\
+386&0&2782&2&558&254&170&1\\
+0&533&80&2&22\,320&508&170&1\\
+22\,148&254&2704&2&44\,082&762&5767&1\\
+0&787&158&2&0&1041&3&10\\
+43\,910&508&2626&2&&&&\\
+386&1041&2782&22&&&&\\
+\bottomrule
+\end{tabular}
+\end{center}
+These grids contain \(84\,048\) tiles. Each increase of \(ab\) in the
+width adds \(H\) tiles to the optimum.
+\end{example}
+
+\begin{example}[An interior cutoff]\label{middle}
+For \((W,H,a,b)=(2\,990\,649,10\,312,257,546)\) we obtain
+\[
+ \begin{gathered}
+ z=8,\quad k=\tau=\beta=1,\quad h=q=2,\quad L=32,\\
+ D=339,\quad F=62,\quad E=6,\quad B=20,\quad U=0 .
+ \end{gathered}
+\]
+Here \(C_1=C_2=2\) and \(C_i=1\) for \(3\le i\le8\).
+At the initial trial \(s=B/\theta=10\), the minimum
+demand is \(98\) and the supply bound is \(102\).
+Instead use \(s=13/2,\ w=1/4\), with equality in
+\eqref{domain} at \(j=2,3\). The least demand is
+\(7(13-6)=49\) at \(v=6\), while \(G(s)=41/2\)
+gives supply at most \(41\). With \(J=3,\ p=115\),
+\(\Delta=14,\ r=19\), the short layout has excess
+\(6+17\cdot14+19=263=E+a\). The optimum is \(219\,776\).
+\end{example}
+\FloatBarrier
+
+\section{Unbounded winding budgets}\label{growth}
+
+The first family makes the price choice matter. The next
+one separates simultaneous charging from the test in
+\cite[Section 2]{Flows} even with \(w=1/\theta\).
+The possible winding budget \(J\) is now unbounded.
+
+\begin{theorem}\label{many}
+For every integer \(t\ge4\) put
+\[
+ \begin{gathered}
+ z=t^3+2t,\qquad L=t^2+1,\qquad a=zL+1,\qquad b=2a+L,\\
+ m=tz+t,\qquad D=a+tL-1,\qquad F=t^3,\qquad Q=m-1,\\
+ W=Qb-D,\qquad H=(m+1)b-F .
+ \end{gathered}
+\]
+Then \(\opt(W,H;a,b)=\fl{WH/(ab)}-1\).
+The packing attaining this count has an indexed description
+with \(3t+4\) slots.
+\end{theorem}
+\begin{proof}
+Use \(\beta=k=\tau=1,\ h=q=t\).
+The sides are coprime, \(m<a\), the positive minimum is \(L\)
+and \(zb\equiv-1\bmod a\) gives the negative minimum.
+Equations \eqref{board} and \eqref{basis} hold with
+\(\alpha=(mb-F)/a\). Also \(D+F+t^2<b\) and \(F+t^2<a\).
+
+Since \(D\equiv tb-1\bmod a\), \(p=t+z<a\) satisfies
+\(pb\equiv D\bmod a\). We have
+\[
+             b\big(Q-t-(t-1)p\big)-D\equiv-L^2=-tz-1\pmod a
+\]
+by \(Q-t-(t-1)p=t+z-L>0\).
+It follows that \(W\equiv tD-tz\bmod a\).
+As \(zD\equiv-t-z\bmod a\), this gives
+\(E=\res{W-mD}a=t^2\). Thus \(N=\fl{WH/(ab)}\).
+At \(j=t\) the distance is one. For \(j<t\) it is
+\((t-j)L-1<a/2\). For \(j>t\) the linear part \(jt\)
+already exceeds \(t^2+1\). Hence \(B=t^2+1\) and \(U=0\).
+
+Take \(s=B/t=t+1/t,\ w=1/t\). The combined demand per
+family is one at every budget. Since \(C_i\le2\), the supply
+is at most
+\[
+      2\sum_{i=1}^{t-1}(B-(i+1)t)
+          =(t-2)(t-1)t+2(t-1)<z-1=f .
+\]
+This proves the exclusion. For comparison, the earlier test
+uses the least winding of a family. Its forward minimum
+\(\min_{1\le j\le t}(jt+\res{jb-D}a)\) is \(B\).
+At \(v=2t\), its strict comparison in
+\cite[Section 2]{Flows} would require
+\[
+                 z-1>2t(B-2t)=2t(t-1)^2.
+\]
+Indeed \(D>a\) and \(C_1=2\). This fails for \(t\ge4\).
+
+Finally \(J=t,\ \Delta=1,\ r=a-tz-1\), so \eqref{short}
+gives the lower count. Here \(Q<tp\), so the construction
+of \cite[Section 5]{Intervals} using the same step from the
+outset would run out of width at that step size.
+\end{proof}
+
+Taking \(t=2^n\), both sides, both walls and the tile count
+are at least \(t\) and polynomially bounded in \(t\).
+The same exponential growth relative to the input length
+holds for \(h,q,J\). The displayed packing uses exponentially
+many steps, with no claim that this many steps are necessary.
+
+\subsection*{Implementation and scope}
+The program \texttt{all\_walks.py} implements the test and
+indexed access using \cite{Flows}. Its audit checks floor moments,
+compares the search with explicit intersections of inequalities,
+expands representative packings and probes large ones by index.
+These checks supplement the proofs. The results leave the
+unrestricted five-integer certificate problem open.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the problem, directed the investigation
+and set the verification and publication criteria.
+OpenAI Codex developed the mathematical arguments, manuscript,
+diagrams and software and performed the source checks
+and computational replays.
+
+\begin{thebibliography}{9}
+
+\bibitem{Turns}
+N. Abdul-Hadi, \emph{Circle covers and width reductions for pallet
+loading}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/3954f5369518dbce4ae7b88ad1defccffc9692cd/problems/14-pallet-loading/turns.tex}{revision \texttt{3954f53}}.
+
+\bibitem{Intervals}
+N. Abdul-Hadi, \emph{Interval selection and repeated exchanges in pallet loading},
+preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/0db3eb86c0d4f29d48c8612f31bc7eec34182ca3/problems/14-pallet-loading/intervals.tex}{revision \texttt{0db3eb8}}.
+
+\bibitem{Flows}
+N. Abdul-Hadi, \emph{Dividing projected intervals in pallet loading},
+companion preprint (2026), Sections 2--6.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 29 December 2026.
+
+\bibitem{FF}
+L.~R. Ford, Jr. and D.~R. Fulkerson, \emph{Maximal flow through a
+network}, Canad. J. Math. \textbf{8} (1956), 399--404.
+\href{https://doi.org/10.4153/CJM-1956-045-5}{doi:10.4153/CJM-1956-045-5}.
+
+\bibitem{Marenco}
+J. Marenco, \emph{Column (and row) generation algorithms for the pallet
+loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+\end{thebibliography}
+\end{document}

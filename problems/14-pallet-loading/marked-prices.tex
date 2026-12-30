@@ -1,0 +1,1019 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.18in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz,booktabs,placeins}
+\usetikzlibrary{arrows.meta,calc,patterns}
+\usepackage{url}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Two products of cell prices for pallet loading},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\N}{\mathbb Z_{\ge0}}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\ind}[1]{[\,#1\,]}
+\definecolor{tileink}{HTML}{1C3340}
+\definecolor{tileh}{HTML}{F3E3B7}
+\definecolor{tilev}{HTML}{88BCCC}
+\definecolor{tealline}{HTML}{075F6B}
+\definecolor{ochreline}{HTML}{935118}
+\setlength{\emergencystretch}{1.4em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\tikzset{plot/.style={font=\small,text=tileink,line join=round,
+   line cap=round,>=Stealth}}
+\newcommand{\M}{\mathcal M}
+\newcommand{\R}{\mathcal R}
+\newcommand{\D}{\mathcal D}
+\newcommand{\sx}{\sigma}
+\newcommand{\inc}{\partial}
+\newcommand{\ord}{\operatorname{ord}}
+\title[Two products of cell prices]{Two products of cell prices for pallet loading}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 90C27, 05B45. Secondary 68Q25, 90C05}
+\keywords{Pallet loading, interval packing, duality, nonnegative rank,
+binary input, floor sequences}
+\date{}
+\begin{document}
+\begin{abstract}
+The price of a cell can rule out a proposed rectangle count
+if each legal placement covers at least one unit of price.
+How much can two products of row and column factors certify?
+We first identify the relaxation that keeps the start
+height of each placement with a class of price matrices
+whose cheapest intervals start at common columns. An
+optimum in this class needs at most linearly many products
+in the binary input length. A strict improvement over a
+product with a tight height profile needs at most three
+products, and in a frequent boundary case two suffice.
+We then construct a family of two-product prices that can
+be searched without listing any rows. Testing for a strict
+exclusion reduces to linearly many rational quadratics.
+Each successful record has linear bit length and gives the
+price of any rectangular region in polynomial bit time.
+\end{abstract}
+\maketitle
+\section{One bound for all positions}
+
+A \(137\times30\) pallet cannot hold \(65\) tiles of sides
+\(7,9\). Here is one way to certify this. Assign nonnegative
+prices to the unit cells of the pallet. If every placement
+covers price at least one and the entire pallet costs less
+than \(65\), disjoint placements cannot reach the target.
+The same test even excludes fractional weight \(65\).
+There are \(4110\) cells and \(5978\) possible placements
+on this small board. Both numbers can be exponential in
+the length of an input.
+
+We ask how much information the prices really need. In the
+example a single product of a column vector and a row vector
+costs at least \(65\). Two products can reach \(65-1/28\)
+by comparing the orientations in each row. The reader in
+this paper finds those prices from two slopes, \(4/3\) and
+\(9/7\). Their certification uses only a few interval
+inequalities. Allowing the cheapest interval to move from
+row to row can lower the cost further to \(65-1/7\), again
+with two products. The exact small values are proved in
+\cite[\S\S11--12]{Degree}. We use this board to distinguish
+the roles of matrix rank and alignment.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plot,x=4.9cm,y=.53cm]
+  \foreach \x/\l in {0/64,.25/{64.25},.5/{64.50},.75/{64.75},1/65}{
+    \draw[tileink!28] (\x,0)--(\x,5.5);
+    \node[below,font=\footnotesize] at (\x,0) {\(\l\)};
+  }
+  \foreach \y/\x/\key/\amount in
+  {5/1/One product/{65},3.75/{27/28}/Keep start heights/{65-1/28},
+   2.5/{6/7}/Keep both coordinates/{65-1/7},1.25/0/Whole tiles/{64}}{
+     \node[anchor=east] at (-.035,\y) {\key};
+     \draw[tileink!22,line width=1.25pt] (0,\y)--(1,\y);
+     \draw[tealline,line width=1.5pt] (0,\y)--(\x,\y);
+     \fill[ochreline] (\x,\y) circle[radius=2.1pt];
+     \node[anchor=west] at (1.035,\y) {\(\amount\)};
+  }
+  \draw[tileink] (0,0)--(1,0);
+\end{tikzpicture}
+\caption{One tile separates the product bound from the ordinary
+optimum on the \(137\times30\) pallet. The two intermediate
+optima correspond to allowing weights, first on start heights
+and then on positions. The horizontal axis starts at \(64\).}
+\label{fig:prices}
+\end{figure}
+
+\subsection*{The problem and its relaxations}
+The decision problem \cite{TOPP,Marenco} has five positive
+binary inputs. Write \(W,H\) for the walls, \(a<b\) for the
+tile sides and \(n\) for the count. A square tile uses just
+one orientation and its rectangular grid is optimal.
+Otherwise the two choices of width and height are
+\((w_1,h_1)=(a,b)\) and \((w_2,h_2)=(b,a)\).
+Each tile may choose independently. Real translations are
+allowed and only overlap of interiors is forbidden.
+Use \(L\) for the sum of the five binary lengths.
+
+We also consider a finite list of placements with nonnegative
+weights, of total weight to be maximized, subject to load at most
+one almost everywhere. Integer lower corners suffice. Indeed
+flooring origins preserves every separating inequality. Tiles
+covering a cell after this operation originally intersected in
+pairs with positive area. In each coordinate the largest start
+was strictly less than the smallest end, so the tiles originally
+shared a region of positive area. Hence their total weight is at
+most one. This also proves the usual reduction by the common
+tile divisor \(g\). Divide all dimensions and positions by
+\(g\), floor both walls and the origins, and multiply by \(g\)
+for the reverse implication.
+
+For integer placements use cells indexed from zero.
+The \emph{placement dual} assigns nonnegative prices to cells
+so that every tile covers price at least one. Its minimum cost
+equals the fractional optimum by linear programming duality.
+A product has the form \(U_x V_y\), with both vectors
+nonnegative. The smallest number of products summing to a
+given price matrix is its nonnegative rank. Bounds from any
+feasible prices are valid on the real problem by the preceding
+argument.
+
+The \emph{row relaxation} keeps, for each orientation, just the
+weights of tiles starting at each integer height. The active
+weights in each row must be a convex combination of the
+integer pairs fitting across that row. Let \(R\) denote its
+optimum. We give three results.
+\begin{enumerate}
+\item The minimum cost when the cheapest intervals of each
+width have common starting columns is exactly \(R\).
+It is attained with \(O(L)\) products. The number of rows
+may still be exponential.
+\item Under a tightness hypothesis, if row information can
+strictly improve a specified product price, three products
+suffice for some improvement. In particular two suffice when
+one endpoint of the optimal row segment uses only one
+orientation.
+\item We give explicit two-product prices under a condition
+on the height alone. We decide in polynomial bit time
+whether any choice of their two real parameters excludes
+\(n\). The successful records take \(O(L)\) bits and support
+queries for sums over rectangles.
+\end{enumerate}
+
+\subsection*{Related work}
+Letchford and Amaral \cite[Lemmas 1 and 2]{LA} derive the
+strip convex combinations from the placement relaxation.
+We retain the starts across all rows when optimizing
+over such combinations. Their Theorem~2 uses the placement
+dual to compare the relaxation with a bound of Barnes.
+Friedrich \cite[\S3.2]{Friedrich} discusses restricted price
+maps, including additive ones, and uses cumulative prices
+for the full linear program. Changing sides while preserving
+each fitting list is the conservative scale principle
+\cite{FS}. The one-product calculation is treated in
+\cite{Scales}. The comparison in Figure~\ref{fig:prices}
+comes from the packet method of \cite{Degree}.
+The two-product construction below changes the marked rows,
+permits either majority of orientations in a full column
+and optimizes both price ratios. We do not assert that
+its range includes all two-product matrices.
+
+\section{What the row relaxation remembers}\label{sec:row}
+
+Assume in this and the next section that \(W,H\ge b\).
+With a single orientation only, the fractional and whole
+optima are both the product of the two grid counts. For
+example, partition its possible integer starts in each
+direction into consecutive groups of size the tile length
+in that direction, with the last group possibly shorter.
+Each pair of groups gives a common cell of the corresponding
+placements and hence allows total weight at most one.
+
+Put
+\[
+ \R=\{(i,j)\in\N^2:ai+bj\le W\},\qquad
+ X_c(x)=\max_{ai+bj\le x}(c_1i+c_2j),\qquad
+ \sx(c)=X_c(W)
+\]
+for \(c\in\mathbb R^2_{\ge0}\), where counts are always
+nonnegative integers. We write \(\inc G(x)=G(x+1)-G(x)\)
+for the forward difference of a prefix sum.
+The function \(X_c\) is nondecreasing. Appending one
+interval to a list attaining its value gives
+\begin{equation}\label{append}
+ X_c(x+w_i)-X_c(x)\ge c_i
+       \quad(0\le x\le W-w_i).
+\end{equation}
+
+\begin{definition}
+A price matrix has \emph{common starts} if for each of the
+two widths \(w_i\) there is a start column \(x_i\) at which
+the sum of prices on a width-\(w_i\) interval is minimum
+in every row. The minimum value may depend on the row.
+\end{definition}
+
+\begin{theorem}\label{common}
+The minimum cost of a placement dual with common starts is
+\(R\). There is an optimal such dual with \(x_1=x_2=0\).
+Its nonnegative rank is at most two plus the number of
+bends of \(z\mapsto \sx(1,z)\) for \(z>\fl{b/a}\).
+In particular the rank is \(O(L)\).
+\end{theorem}
+
+\begin{proof}
+Write \(u_{it}\ge0\) for the start weights of orientation
+\(i\) at \(0\le t\le H-h_i\), and \(d_{iy}\) for their sums
+over \(t\le y<t+h_i\). The row constraints are
+\[
+      (d_{1y},d_{2y})\in\operatorname{conv}\R .
+\]
+The set is closed under coordinatewise decrease within the
+nonnegative quadrant, by thinning counts. These constraints
+are necessary for fractional placements. For a fixed row,
+color each interval with a subset of \([0,1)\) of length
+equal to its weight. Intersecting intervals must have
+disjoint color sets. Processing left endpoints in order
+works because all earlier intervals still active intersect
+at that endpoint, using half-open conventions. Finite
+unions of intervals suffice. Each color now selects a
+fitting pair and averaging gives the claim.
+
+The row relaxation has the following dual expression.
+\begin{equation}\label{rowdual}
+ R=\min\left\{\sum_{y=0}^{H-1}\sx(c_y):
+ c_y\in\mathbb R^2_{\ge0},\
+ \sum_{t\le y<t+h_i} c_{iy}\ge1
+ \quad\text{for every legal \(i,t\)}\right\}.
+\end{equation}
+Indeed choose a probability distribution on \(\R\) in
+each row, requiring its mean to dominate the active pair.
+Dualize these two comparisons with multipliers \(c_{iy}\).
+The dual variable for the total probability in that row
+must dominate every \(c_{1y}i+c_{2y}j\) for \((i,j)\in\R\),
+so its smallest value is \(\sx(c_y)\).
+The finite primal is feasible and bounded.
+
+For a price matrix with common starts, let \(c_{iy}\) be
+the two minimum costs in row \(y\). Testing each interval
+of \(h_i\) consecutive rows in the fixed columns starting at
+\(x_i\) gives the constraints of \eqref{rowdual}.
+Concatenating any fitting list of widths in row \(y\)
+gives row cost at least \(\sx(c_y)\).
+Thus such a price matrix costs at least \(R\).
+
+Conversely take a minimizer in \eqref{rowdual}.
+Put \(k=\fl{b/a}\). We can impose \(c_{2y}\ge k c_{1y}\)
+without increasing the objective. Indeed whenever this
+fails, raise the second cost to \(kc_{1y}\). Replacing
+any interval of width \(b\) by \(k\) intervals of width
+\(a\) proves that the support value is unchanged.
+For these costs \eqref{append} is exact at \(x=0\) for
+both widths. Give each row the prices \(\inc X_{c_y}\).
+They cover all placements, have common starts at zero
+and cost \(R\).
+
+To reduce the number of products, take the rays
+\((1,k),(0,1)\) and \((1,z)\) at each bend in the
+statement. On each sector between consecutive rays the
+support function \(\sx\) is linear. Express each \(c_y\)
+as a nonnegative combination of the two bounding rays,
+with coefficients \(\alpha_{yr}\) on the rays \(r\),
+zero on unused rays. Use the matrix
+\[
+               \sum_r\inc X_r(x)\,\alpha_{yr}.
+\]
+By \eqref{append} the two interval minima in that row
+are again \(c_{1y},c_{2y}\), attained at zero. Linearity
+in the sector gives exactly the same row cost. The number
+of bends is \(O(L)\) by Lemma~\ref{hull} below.
+\end{proof}
+
+The two possible starts need not be given in advance.
+For example, any feasible single product has common starts.
+The value \(R\) therefore lies between the fractional optimum
+and the best product cost. Figure~\ref{fig:prices} gives
+strict inequalities at both ends, even though a sum of two
+products attains the fractional optimum there.
+
+\begin{proposition}\label{compact}
+Write \(m=\fl{H/a}\). The value \(R\) and a matrix as
+in Theorem~\ref{common} can be specified by a rational
+linear program of size polynomial in \(m,L\).
+The row factors can be supported on at most
+\(\binom{m+2}{2}\) rows altogether.
+\end{proposition}
+\begin{proof}
+Let \(T=\{ia+jb:i,j\in\N,\ ia+jb\le H\}\).
+There are at most \(\binom{m+2}{2}\) pairs. Move each
+start to the largest member of \(T\) at most that start.
+Two formerly disjoint height intervals stay disjoint,
+by appending the length of the earlier one. A set of
+intervals active together after the change originally
+shared a row, by pairwise intersection. Its counts
+still belong to the same downward closed set.
+Thus we may restrict starts to \(T\). Every end is in
+\(T\) too. Only the slabs between consecutive elements of
+\(T\) need row constraints. The part above \(\max T\)
+is empty after compaction.
+
+Each slab needs only the vertices of the hull of \(\R\)
+in its convex combination. There are \(O(L)\) by
+Lemma~\ref{hull} and the two coordinate axes.
+In the dual of this smaller program place each slab's
+price on its last row. A legal interval starting at
+\(y\) still contains every charged last row contained
+in the corresponding interval with start
+\(\max(T\cap[0,y])\). Indeed the first such row is at
+least \(y\), and the right endpoint only moves forward.
+The construction of Theorem~\ref{common} now applies.
+A rational optimal solution of polynomial bit size exists
+by the determinant bound for basic solutions.
+\end{proof}
+
+\section{Strict improvement at a product price}\label{sec:strict}
+For a positive pair \(\gamma=(\gamma_1,\gamma_2)\) with
+\(\gamma_2\ge k\gamma_1,\ k=\fl{b/a}\), set
+\[
+ V=\max_{i b+j a\le H}\left(\frac{i}{\gamma_1}
+                        +\frac{j}{\gamma_2}\right),
+ \qquad B=\sx(\gamma)V .
+\]
+The maximum uses nonnegative integers. Using prefix maxima
+in each direction gives a product of cost \(B\).
+Call the height \emph{tight for \(\gamma\)} if every list
+attaining \(V\) has physical length exactly \(H\).
+
+\begin{theorem}\label{three}
+Assume the height is tight for \(\gamma\). If \(R<B\),
+there is a placement dual with common starts at zero of
+cost strictly below \(B\) using at most three products.
+Two products suffice if any of the following holds.
+\begin{enumerate}
+\item The width maximum at \(\gamma\) has a unique count pair.
+\item The ratio \(\gamma_2/\gamma_1\) is \(k\).
+\item A width maximum at \(\gamma\) consists entirely of
+one of the two widths.
+\end{enumerate}
+Conversely any common-start dual of cost below \(B\)
+implies \(R<B\).
+\end{theorem}
+
+\begin{proof}
+The converse is Theorem~\ref{common}. We first arrange for
+a positive price increment on every row. Choose \(\eta>0\)
+so small that
+\[
+ G(y)=\max_{i b+j a\le y}
+ \left(\frac{i}{\gamma_1}+\frac{j}{\gamma_2}
+                +\eta(y-ib-ja)\right)
+\]
+has \(G(H)=V\). This is possible because there are only
+finitely many competing lists and every list with slack
+has a strict deficit at \(H\). Now \(\inc G(y)\ge\eta\),
+and adding a tile of type \(i\) increases the available
+score by at least \(1/\gamma_i\) over height \(h_i\).
+Thus \(c_y^0=\gamma\,\inc G(y)\) is feasible in
+\eqref{rowdual} and has cost \(B\).
+
+Let \(c^*\) attain \(R\) there, with the ratio restriction
+as in Theorem~\ref{common}. Interpolate by
+\[
+ c_y=(1-\theta)c_y^0+\theta c_y^*,
+                \qquad 0<\theta<1 .
+\]
+The constraints persist. Convexity gives cost at most
+\((1-\theta)B+\theta R<B\). All the new ratios approach
+\(\gamma_2/\gamma_1\) as \(\theta\) tends to zero, since
+every initial multiplier is strictly positive. There are
+only finitely many rows. For sufficiently small \(\theta\)
+the ratios lie in one sector if the base ratio is interior
+to it, and at most the two adjoining sectors if it is a
+bend. The ray construction of Theorem~\ref{common} uses
+at most three products, or two when there is only one
+sector. This covers (1) and (2).
+
+If \((0,j)\) is a maximizing pair at the bend, it remains
+maximizing for larger ratios. For ratios above the bend
+raise the first component of \(c_y\) until the ratio equals
+the bend, leaving the second component fixed. The total
+support value is unchanged and the covering inequalities
+remain true. This uses just the sector on the other side.
+For a maximizing \((i,0)\) do the reverse, raising the
+second component at smaller ratios. This proves (3).
+\end{proof}
+
+\begin{example}\label{eg:135}
+For the opening board take \(\gamma=(1,4/3)\).
+The width maximum is \(20\), attained in particular by
+\(15\) intervals of width nine. The height maximum
+\(13/4\) requires one interval of length nine and three
+of length seven, without slack. Theorem~\ref{three} says
+that as soon as the row relaxation excludes \(65\), two
+products can certify some strict exclusion.
+\end{example}
+
+A small number of products does not yet give a short
+certificate. For example the proof by interpolation may
+use a different coefficient at each row. We turn to
+a family for which the coefficients themselves have
+short formulas.
+
+\section{A two-parameter family}\label{family}
+
+Normalize the data by the common divisor as above and
+choose either order of the walls. From here on \(W,H,a,b\)
+refer to those units. We no longer need \(W\ge b\).
+Suppose
+\begin{equation}\label{model}
+ m=\fl{H/a},\quad s=\fl{\frac{H-ma}{b-a}},\quad
+ 1\le s<m,\quad f=m-s .
+\end{equation}
+Thus a column of \(m\) tiles can contain at most \(s\)
+of the taller ones, and every choice up to that maximum
+fits. No condition is placed on the width or the number
+of taller tiles that fit in shorter lists. Put
+\begin{equation}\label{parameters}
+ S=s+1,\quad f=(c-1)S+e,\quad 0\le e\le s,\quad
+ r=\max(0,e-1),\quad K=cs+r .
+\end{equation}
+Here \(c\ge1\). We use the width support
+\(X(z)=\sx(1,z)\) and write \(P(z)=X(z)/z\) for \(z>0\).
+The following formulas describe the entire search problem.
+\begin{align}
+ z&\ge1,\qquad (f-1)(z-1)\le1,\qquad 0\le v\le z,\label{domain}\\
+ d&=z-1,\qquad
+ \lambda=\frac{d(z-v)}{\max\{s(z-v),z\}},\qquad
+ \beta=\frac{dz}{\max\{s(z-v),z\}} .\label{weights}
+\end{align}
+Thus \(s\lambda\le d\), \(\beta\le d\) and
+\(\lambda+\beta v/z=\beta\).
+
+\begin{theorem}\label{search}
+For each real pair in \eqref{domain} a sum of two products
+is a placement dual of cost
+\begin{equation}\label{cost}
+ U(z,v)=\frac{(f+sz-s\lambda)X(z)}{z}
+       +\frac{K\beta}{z}\left(X(v)-\frac vz X(z)\right).
+\end{equation}
+It bounds even the row relaxation in the chosen direction.
+Deciding whether \(U(z,v)<n\) for some allowed pair takes
+polynomial bit time. A positive outcome of this search
+always supplies rational \(z,v\) of \(O(L)\) bits in total.
+For such a record one can verify the strict bound and
+evaluate the price of any rectangle of cells in polynomial
+bit time, without expanding either axis.
+\end{theorem}
+
+When \(v=z\) the two products combine to a single product.
+For smaller \(v\) they give different relative costs to the
+two widths. The reduction in the first term in \eqref{cost}
+is paid for by the second term, which is nonnegative
+since \(P\) is nonincreasing.
+
+\begin{example}
+On the opening board \((m,s,f,K)=(4,1,3,2)\).
+With \(z=4/3,\ v=9/7\) the width supports are \(20,137/7\).
+The first follows by \(3i+4j\le60\) for \(7i+9j\le137\),
+attained at \((0,15)\). For the second take \((8,9)\).
+We have \(\lambda=1/84,\ \beta=1/3\), giving
+\(U=1819/28\). This is sharp for the row relaxation by
+\cite[Proposition 11.3]{Degree}.
+\end{example}
+
+\subsection{Changing the height units}
+Replace vertical lengths \(a,b\) by \(m,m+1\) and the
+height by \(H_*=m^2+s\), leaving widths alone. Every list
+of length at most \(m-1\) fits in the new height.
+Lists of length \(m\) have exactly the same test as before.
+Use the prefix map
+\begin{equation}\label{change}
+ D(y)=\max\{im+j(m+1):ia+jb\le y,\quad i,j\in\N\}.
+\end{equation}
+The pair \((f,s)\) gives \(D(H)=H_*\).
+Appending a letter shows that a length-\(a\) or length-\(b\)
+interval maps to an interval of at least its replacement
+length. Thus vertical covering inequalities for nonnegative
+row charges pull back by composition of their prefix sums
+with \(D\). This argument does not need a reverse change.
+
+\subsection{Which rows carry extra price?}
+Use a mark at the row just below each endpoint in the set
+\begin{equation}\label{marks}
+ \begin{aligned}
+ \M={}&\{im+j(m+1): i=\min(kS,f-1),\quad
+                  0\le k<c,\quad 1\le j\le s\}\\
+   &{}\cup\{(f-1)m+j(m+1):s-r<j\le s\}.
+ \end{aligned}
+\end{equation}
+In this formula the indices are integers.
+The complete groups have distinct first coordinates.
+When the extra group is present \(e\ge2\), so its first
+coordinate exceeds all the earlier ones. Since \(j<m\),
+the sum determines \(j\) by its residue modulo \(m\).
+There are exactly \(K\) distinct marks.
+Write \(I(y)=|\M\cap[1,y]|\). The choice of \(f-1\)
+in place of \(f\) will give the required margin at the marks
+even at the endpoint \((f-1)d=1\).
+
+\section{A potential on the height}\label{vertical}
+
+For \(0\le y\le H_*\), define
+\begin{equation}\label{penalty}
+ \begin{aligned}
+ \pi(i,j)&=\begin{cases}
+       \min(j,s),&i\le f,\\
+       0,&i>f,
+      \end{cases}\\
+ F(y)&=\max_{im+j(m+1)\le y}\{i+jz-\lambda\pi(i,j)\},
+        \qquad i,j\in\N .
+ \end{aligned}
+\end{equation}
+The subtraction puts a smaller price on certain lists of
+heights. We compensate for it only on the marks.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plot,x=.95cm,y=.93cm]
+ \foreach \x in {0,...,10}{
+    \draw[tileink!14] (\x,0)--(\x,3.9);
+    \node[below,font=\scriptsize] at (\x,0) {\(\x\)};}
+ \foreach \h in {1,2,3,3.5}{
+    \draw[tileink!20] (0,\h)--(10,\h);
+    \node[left,font=\scriptsize] at (0,\h) {\(\h\)};}
+ \draw[-{Stealth}] (0,0)--(10.7,0) node[right] {\(y\)};
+ \draw[-{Stealth}] (0,0)--(0,4.15) node[above] {\(F(y)\)};
+ \draw[tealline,line width=1.1pt]
+    (0,0)-|(3,1)-|(4,1.5)-|(6,2)-|(7,2.5)-|(8,3.5)--(10,3.5);
+ \foreach \x/\h in {0/0,1/0,2/0,3/1,4/1.5,5/1.5,6/2,7/2.5,8/3.5,9/3.5,10/3.5}{
+    \fill[tealline] (\x,\h) circle[radius=1.6pt];}
+ \foreach \x/\h in {4/1,7/2}{
+    \draw[ochreline,line width=2.5pt] (\x,\h)--(\x,\h+.5);
+    \fill[ochreline] (\x,\h+.5) circle[radius=2.1pt];}
+ \draw[->,ochreline] (2.8,2.48) node[above] {First mark}--(3.91,1.34);
+ \draw[->,ochreline] (5.45,3.47) node[above] {Shifted mark}--(6.92,2.34);
+ \draw[->] (9.5,2.45) node[below] {No jump}--(9.5,3.39);
+\end{tikzpicture}
+\caption{For \(f=2,\ s=1,\ z=2,\ v=1\) the marked endpoints
+are \(4\) and \(7\). The required jump is \(1/2\).
+Leaving the second endpoint at \(10\) would fail, since
+\(F(9)=F(10)=7/2\).}
+\label{fig:move}
+\end{figure}
+
+\begin{lemma}\label{jump}
+The height potential is nondecreasing, with
+\[
+ F(0)=0,\quad F(H_*)=f+sz-s\lambda,\quad
+ F(Y)-F(Y-1)\ge d-\lambda\quad (Y\in\M).
+\]
+\end{lemma}
+\begin{proof}
+Monotonicity and the initial value follow from the definition.
+Consider \(Y=im+j(m+1)\) with \(i\le f,\ 1\le j\le s\).
+A longer list cannot fit since \(j<m\).
+An equal-length competitor replaces \(u\ge1\) long letters
+by short ones. Its loss in score is \(u(d-\lambda)\)
+if \(i+u\le f\), and \(ud-j\lambda\) otherwise. These
+are nonnegative since \(s\lambda\le d\). When \(i<f\),
+the second case requires \(u\ge2\) and both losses are
+at least \(d-\lambda\).
+
+For a shorter competitor with at most \(f\) short letters,
+replace short letters by long ones and extend to an all-long
+list of length \(i+j-1\) to obtain an upper bound on its
+score. This is only a score comparison. The auxiliary list
+need not fit. The penalty increases by at most \(\lambda\)
+per replacement, so the comparison is valid. If \(i>0\)
+the loss against this bound is at least \(1-(i-1)d\),
+nonnegative by \eqref{domain} and at least \(d\) when
+\(i<f\). If \(i=0\) the loss is \(z-\lambda\).
+Finally a shorter list with more than \(f\) short letters
+loses at least \(z+(f+1-i)d-s\lambda\ge z\).
+The pair \((i,j)\) therefore attains the maximum,
+giving the terminal value at \((f,s)\).
+For a mark we have \(i<f\), and every list fitting at
+\(Y-1\) is among the competitors just considered.
+\end{proof}
+
+\begin{lemma}\label{windows}
+Whenever both endpoints are in \([0,H_*]\),
+\begin{align*}
+ F(y+m)-F(y)&\ge1,\\
+ F(y+m+1)-F(y)+\lambda(I(y+m+1)-I(y))&\ge z .
+\end{align*}
+\end{lemma}
+\begin{proof}
+Appending a short letter never increases \(\pi\).
+Appending a long letter increases it by at most one.
+Choose a pair \((i,j)\) attaining \(F(y)\) with \(j\)
+as large as possible. An increase in \(\pi\) can occur
+only for \(i\le f,\ j<s\). We show that in this case
+\((y,y+m+1]\) contains a mark.
+
+If \(i=0\), the unused height is less than \(m\), since
+otherwise we could append a short letter. Use the mark
+\((j+1)(m+1)\). For \(i>0\) there is no unused height.
+Even one unit would let us replace a short letter by a
+long one without decreasing the score, contrary to our
+tie rule. Write \(k=i+j\), so \(y=km+j\).
+An endpoint \(k'm+j'\) works if
+\[
+          k'=k,\quad j'>j
+     \qquad\text{or}\qquad
+          k'=k+1,\quad j'\le j+1 ,
+\]
+where always \(1\le j'\le s\).
+
+First consider the complete, unshifted groups of
+\eqref{marks}. In the group with first coordinate \(qS\)
+take any \(k=qS+l\) with \(0\le l\le s\).
+If \(j<l\), use \(k'=k,\ j'=l\).
+Otherwise \(l\le j<s\), so use \(k'=k+1,\ j'=l+1\).
+These groups handle all \(k\) through \(f-1\) if \(e=0\),
+and through \(m-e\) if \(e\ge1\).
+
+All remaining \(k\) up to \(m-1\), if any, have exactly
+one shifted mark at \(k'=k,\ j'=k-f+1\).
+Indeed for \(e=0\) this gives \(1,\ldots,s\) and
+for \(e\ge1\) it gives \(s-r+1,\ldots,s\).
+Since \(i\le f\), we have \(j\ge k-f\).
+If equality holds, the mark at \(k\) works.
+Otherwise \(k<m-1\) because \(j<s\). The next shifted
+mark has \(j'=k-f+2\le j+1\), as required.
+\end{proof}
+
+\begin{proof}[The price construction in Theorem~\ref{search}]
+Use two horizontal and two vertical prefix functions
+\[
+\begin{aligned}
+ U_1(x)&=X_{(1,z)}(x),&
+ U_2(x)&=X_{(1,v)}(x),\\
+ V_1(y)&=F(y)-\frac vz\beta I(y),&
+ V_2(y)&=\beta I(y).
+\end{aligned}
+\]
+Both horizontal functions are nondecreasing. This holds for
+the vertical functions as well, since
+\((v/z)\beta=\beta-\lambda\le d-\lambda\)
+and Lemma~\ref{jump} pays for the subtracted jump.
+On the changed height axis put
+\begin{equation}\label{dual}
+           \frac{\inc U_1(x)\,\inc V_1(y)
+                     +\inc U_2(x)\,\inc V_2(y)}{z}
+\end{equation}
+on cell \((x,y)\).
+A width-\(b\) interval in this row receives price at least
+\((z\inc V_1+v\inc V_2)/z=\inc F\) by \eqref{append}.
+For width \(a\) the corresponding lower bound is
+\((\inc V_1+\inc V_2)/z=(\inc F+\lambda\inc I)/z\).
+Summing these quantities up a tile gives at least one by
+Lemma~\ref{windows}. For any fitting pair, the sum of the
+two lower charges, counted with multiplicity, is at most
+the row cost by concatenation. This is true also of convex
+combinations, proving the bound for the row relaxation.
+
+Pull the vertical prefixes back by \(D\). The two interval
+bounds persist and the cost remains unchanged. Summing
+\eqref{dual} telescopes to
+\[
+  \frac{X(z)(F(H_*)-(v/z)\beta K)+X(v)\beta K}{z},
+\]
+which is \eqref{cost}. In physical units compose each
+prefix with \(x\mapsto\fl{x/g}\), using the same map on
+the other axis. A physical interval of tile length then
+maps to exactly the normalized length, and each dimension
+has the same fitting count pairs in the corresponding
+units. This completes the proof of feasibility.
+\end{proof}
+
+\section{Optimizing without enumeration}\label{sec:search}
+
+The search uses a simple property of the width support.
+We include the arithmetic because listing a long horizontal
+row would defeat the bit bound.
+
+\begin{lemma}\label{hull}
+For \(0\le x\le W\) one can compute the upper hull of
+\[
+        \left(j,\fl{\frac{x-bj}{a}}\right),
+                  \qquad 0\le j\le\fl{x/b},
+\]
+in polynomial bit time. It has \(O(L)\) vertices.
+The same conclusion holds on the height axis.
+\end{lemma}
+\begin{proof}
+Consider the more general list
+\((i,\fl{(p i+t)/n})\), \(0\le i\le U,\ n>0\).
+All indices are integers. By shearing and translating the
+ordinate, reduce \(p,t\) modulo \(n\). Now the sequence is
+nondecreasing and rises by at most one at a time.
+Set \(Y=\fl{(pU+t)/n}\).
+When \(Y=0\) the two endpoints suffice.
+
+Otherwise \(p>0\). Keep both endpoints and the earliest
+index at each level \(1,\ldots,Y\). Later indices at the
+same level lie on or below the segment to the right
+endpoint. At level \(Y-k\) the earliest point is
+\[
+       \left(-\fl{\frac{nk+t-nY}{p}},\ Y-k\right),
+                       \qquad 0\le k<Y.
+\]
+Thus we may recurse with denominator \(p\).
+To see why the recursive upper hull suffices, a point
+below a segment in the recursive list maps to the right
+of the corresponding segment at the same level. Since
+all the levels are ordered, this point lies on or below
+the resulting upper hull. Take the hull after adding the
+two endpoints and undo the shear and translation.
+
+Each step adds at most two vertices. The denominators
+are the positive remainders of the Euclidean algorithm.
+The domain lengths never increase. After a reduction
+the new intercept has absolute value at most \(n(U+1)\).
+All coordinates have \(O(L)\) bits on the two axes,
+and the hull tests use products of differences.
+\end{proof}
+
+\subsection{A bounded range for the slopes}
+For fixed \(z\), we can restrict to
+\begin{equation}\label{reduced}
+            \rho z\le v\le z,\qquad \rho=(s-1)/s .
+\end{equation}
+Indeed, on \(v\le\rho z\) the cost \eqref{cost} is
+\[
+ \frac{(f+sz)X(z)}z+
+ \frac{d}{z}\left[
+ \frac Ks\left(X(z)-z\,\frac{X(z)-X(v)}{z-v}\right)-X(z)
+ \right].
+\]
+The chord slope to \(z\) is nondecreasing in \(v\)
+by convexity, so the right endpoint is at least as good.
+In \eqref{reduced} the cost simplifies to
+\begin{equation}\label{simplecost}
+  U=mP(z)+(1-1/z)\{K X(v)-(K-s)v P(z)\}.
+\end{equation}
+In particular \(\beta=d\) in this range.
+
+The largest \(z\) we need test is
+\[
+ Z=\begin{cases}
+       f/(f-1),& f>1,\\
+       1+m\fl{W/a},&f=1 .
+    \end{cases}
+\]
+We justify the second case. Let \(I_0=\fl{W/a}\).
+If \(W<b\), then \(X\) is constant and \(v=z\) minimizes
+\eqref{simplecost}, giving \(sI_0+I_0/z\).
+At \(Z\) this is less than \(sI_0+1\), so the same strict
+tests against integers are possible as on the unbounded
+interval. If \(W\ge b\) and \(s\ge2\), then
+\(X(z)\ge z\) and \(s\lambda\le z-1\), so \eqref{cost}
+gives \(U\ge z\). Beyond \(Z\) this is worse than
+\(U(1,1)=mI_0\).
+
+There remains \(f=s=1,\ W\ge b\).
+Now \(K=1\), and \(v=0\) minimizes the cost, giving
+\[
+              U(z,0)=\frac{2X(z)+(z-1)I_0}{z}.
+\]
+Put \(J=\fl{W/b}\) and \(i=\fl{(W-Jb)/a}\le1\),
+using \(b<2a\) from \eqref{model}.
+For \(z\ge I_0\), every line of slope below \(J\)
+is dominated by \(i+Jz\). Thus \(U(z,0)=
+2J+I_0+(2i-I_0)/z\), nondecreasing since
+\(I_0\ge i+J\ge2i\).
+
+\subsection{One moving bend}
+For \(1<z\le Z\) the optimal \(v\) minimizes
+\[
+          X(v)-\tau(z)v,\qquad
+          \tau(z)=\frac{K-s}{K}P(z),
+\]
+on \([\rho z,z]\). The value \(\tau(z)\) is nonincreasing,
+since \(P(z)\) is the maximum of terms \(i/z+j\).
+Consider the rightmost minimizer over the entire nonnegative
+half-line. It is the bend just before the first slope of
+\(X\) strictly greater than \(\tau(z)\), or \(+\infty\)
+if there is none. In the latter case use the right endpoint
+of the allowed interval. In the former case clip the bend
+to \([\rho z,z]\). The chosen bend can only move left as
+\(z\) increases.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plot,x=1cm,y=1cm]
+ \begin{scope}
+  \draw[->] (0,0)--(5,0) node[right] {\(v\)};
+  \draw[->] (0,0)--(0,3.7) node[above] {\(X(v)\)};
+  \draw[tileink,thick] (0,.68)--(1.5,.68)--(2.68,1.1)
+               --(3.81,2.16)--(4.51,3.38);
+  \draw[ochreline,dashed,thick] (1.36,.308)--(4.9,2.432);
+  \fill[ochreline] (2.68,1.1) circle [radius=2.6pt];
+  \draw[tealline,<->,thick] (1.17,.23)--(4.27,.23);
+  \draw[dotted] (2.68,1.1)--(2.68,0);
+  \node[below] at (1.17,0) {\(\rho z\)};
+  \node[below] at (2.68,0) {\(v_*\)};
+  \node[below] at (4.27,0) {\(z\)};
+  \node[anchor=west,ochreline] at (3.83,1.44) {\(\tau\)};
+  \node[font=\footnotesize\sffamily] at (2.1,3.25) {Support slope};
+ \end{scope}
+ \begin{scope}[xshift=6.6cm]
+  \draw[->] (0,0)--(5,0) node[right] {\(z\)};
+  \draw[->] (0,0)--(0,3.7) node[above] {\(v\)};
+  \draw[tileink!65,dashed] (0,0)--(4.3,3.44) node[above] {\(z\)};
+  \draw[tileink!65,dashed] (0,0)--(4.6,1.84) node[right] {\(\rho z\)};
+  \draw[ochreline,dotted,very thick] (0,2.65)-|(1.65,1.6)-|(3.1,.9)--(4.55,.9);
+  \draw[tealline,very thick] (.25,.2)--(2,1.6)--(3.1,1.6);
+  \draw[tealline,very thick] (3.1,1.24)--(4.55,1.82);
+  \fill[tealline] (3.1,1.6) circle[radius=2.2pt];
+  \filldraw[draw=tealline,fill=white] (3.1,1.24) circle[radius=2.2pt];
+  \node[font=\footnotesize\sffamily] at (1.42,3.25) {Clipping};
+ \end{scope}
+\end{tikzpicture}
+\caption{Schematic search. At left a line of slope \(\tau\)
+supports the graph at \(v_*\). At right the unconstrained
+choice steps down, while both interval endpoints rise.
+The heavier solid line gives an optimal choice. Either
+endpoint of a jump gives the same cost at the jump.}
+\label{fig:bend}
+\end{figure}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{search}]
+Partition \(1\le z\le Z\) at the bends of \(X(z)\)
+and of \(X(\rho z)\), ignoring the latter when \(\rho=0\).
+Also split where \(\tau(z)\) crosses a slope of \(X\).
+If \(\tau\) stays constant at such a slope over an interval,
+its endpoints suffice. By monotonicity and Lemma~\ref{hull}
+there are only \(O(L)\) pieces. On any one, \(X(z)=i+jz\)
+and a minimizing \(v\) is either a fixed bend, \(\rho z\)
+or \(z\). The rule on the interior still gives an optimum
+at both endpoints by continuity. At \(z=1\) the coefficient
+of the term involving \(v\) vanishes. If \(Z=1\), just
+use \(z=v=1\).
+
+Put \(t=1/z\). In the fixed case \(P(z)=it+j\), so
+\(U-n\) in \eqref{simplecost} is quadratic or simpler
+in \(t\). When \(v\) is proportional to \(z\), both
+\(tX(v)\) and \(tvP(z)\) are affine in \(t\).
+Then \(t(U-n)\) is quadratic or simpler, with the same
+sign as \(U-n\). In either case check the endpoints and
+the vertex if it is an interior minimum. Each endpoint
+is obtained from a rational break or a crossing of
+\(\tau(z)\) with an integer. All quadratic coefficients
+and their vertices use only a bounded number of rational
+operations on \(O(L)\)-bit data. Hence any strict improvement
+has a witness with \(O(L)\) bits. The assertion concerns
+the strict test. A rational minimizer of the cost itself
+is unnecessary.
+
+An exclusion record consists of the axis choice and the
+numerators and positive denominators of \(z,v\).
+A verifier checks \eqref{model}, \eqref{domain}, the
+parameters in \eqref{parameters} and the strict inequality
+in \eqref{cost}. No minimum computation is necessary.
+To find the price of a rectangle, difference each prefix
+at its two endpoints and use the two products in
+\eqref{dual}. The two horizontal prefixes and \(D\)
+use Lemma~\ref{hull}. For a mark count, the unshifted
+complete groups have starts \(kSm\), spacing \(Sm\)
+and last offset \(s(m+1)<Sm\). A division counts whole
+groups, a second counts the partial group, and a third
+handles the shifted group if present.
+
+Finally, to evaluate \(F(y)\), put \(g_0=\fl{y/m}\le m\).
+It suffices to try lengths \(g_0\) and \(g_0-1\) when
+nonnegative. For \(g_0\ge1\), the list of \(g_0-1\)
+long letters fits and scores at least
+\((g_0-1)z-s\lambda>(g_0-2)z\).
+For each length \(l\), the greatest feasible long count is
+\(\min(l,y-lm)\). Test the largest such count on each
+of the two sides \(l-j\le f\) and \(l-j>f\), skipping an
+empty side. On each side increasing \(j\) cannot decrease
+the score. This accounts for every prefix computation.
+\end{proof}
+
+\section{Verification and scope}
+
+The accompanying \texttt{marked\_prices.py} takes the
+original five integers. It tries both choices of the height
+axis. Its search returns one rational exclusion or no
+conclusion. Its verifier reconstructs the height data from
+the input and checks a proposed rational pair independently
+of the search. It uses \eqref{reduced} and the finite upper
+cutoff. The proof above shows that these restrictions preserve
+the answer to the strict test.
+
+For example, on \((W,H,a,b,n)=(56,21,5,6,39)\) one gets
+\(m=4,\ s=1\) and the witness \(z=4/3,\ v=6/5\).
+Here \(X(z)=12\), as follows from \(5i+6j\le56\):
+we have \(j\le9\) and \(3i+4j\le(168+2j)/5\),
+with \(j=9\) leaving no room for \(i>0\).
+Nine copies of the long width attain the bound.
+Also \(X(v)=56/5\) by \((i,j)=(10,1)\).
+The bound is \(389/10\). Three rows of nine tiles and
+one row of eleven attain \(38\) whole tiles.
+
+A literal bit format is useful for separating the search
+from the check. In \texttt{price\_record.py}, write the two
+rational slopes in lowest terms with positive denominators.
+A nonnegative integer \(u\) with binary word \(b\) of length
+\(h\) uses the string \(1^h0b\). The word for zero is the
+single digit \(0\). An initial bit records whether to take
+the second wall as width. The four integers are the numerator
+and denominator of \(z\), followed by those of \(v\).
+For the example of Figure~\ref{fig:prices} the record is
+\[
+       \mathtt{0}\ \mathtt{1110100}\ \mathtt{11011}\
+       \mathtt{111101001}\ \mathtt{1110111}.
+\]
+It has \(29\) bits, read as \(0,4,3,9,7\) after the
+lengths have been removed. The resulting price is below
+\(65\), but this particular record does not exclude \(64\).
+
+The first zero after each run of ones determines exactly
+how many payload bits to read. Reject a zero length, a
+truncated field, a noncanonical payload, a nonbinary digit,
+an unreduced pair, a zero denominator or an unused suffix.
+These rules recover the four indicated integers uniquely.
+Then apply the independent verification of
+Theorem~\ref{search}. Conversely whenever the strict test
+succeeds, choose the rational point supplied by the proof
+and reduce both fractions. The word length is twice the
+sum of the four binary lengths plus five. This is \(O(L)\),
+and the parser and arithmetic check take polynomial time
+in the combined input and record length.
+
+The checks in \texttt{audit\_marked\_prices.py} compare
+prefix costs with direct sums and the slope rule with a
+search of all intersections on small boards. They also
+exercise a family \cite[Corollary 2.2]{Degree} whose tile
+sides, wall lengths and count all grow exponentially.
+Those checks support the written proof. No formalization
+of these price theorems is claimed.
+
+Theorem~\ref{common} specifies the optimum if one keeps the
+minimum start positions aligned. Theorem~\ref{three} gives
+a rank guarantee for a strict improvement under tightness.
+Neither bounds the bit length of all row coefficients when
+both \(H/a\) and \(W/a\) are large. The explicit family
+in Theorem~\ref{search} has short coefficients, but its
+search is complete only for the stated formulas. In
+particular these negative certificates do not prove
+membership in \(\mathsf{NP}\) for unrestricted binary
+pallet loading.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the research question, directed
+the investigation and specified the verification and
+publication criteria. OpenAI Codex developed the arguments,
+software, figures and manuscript and conducted the
+literature and computational checks.
+
+\begin{thebibliography}{9}
+
+\bibitem{Degree}
+N. Abdul-Hadi, \emph{What degree tests miss in pallet loading},
+companion preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/main/problems/14-pallet-loading/packet-rounds.tex}{Source and proofs}.
+
+\bibitem{Scales}
+N. Abdul-Hadi, \emph{Optimizing modular upper bounds for pallet loading},
+preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/28c782a5da23e6e3581323ea917476e654f3321c/problems/14-pallet-loading/scale-bounds.tex}{Source at revision \texttt{28c782a}}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J. O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 29 December 2026.
+
+\bibitem{FS}
+S.~P. Fekete and J. Schepers, \emph{A general framework for bounds
+for higher-dimensional orthogonal packing problems}.
+\href{https://arxiv.org/abs/cs/0402044}{arXiv:cs/0402044}.
+
+\bibitem{Friedrich}
+N. Friedrich, \emph{1038 A10s fit into one A0},
+13th International Conference on Fun with Algorithms,
+LIPIcs \textbf{366} (2026), 18:1--18:13.
+\href{https://doi.org/10.4230/LIPIcs.FUN.2026.18}{doi:10.4230/LIPIcs.FUN.2026.18}.
+
+\bibitem{LA}
+A.~N. Letchford and A. Amaral, \emph{Analysis of upper
+bounds for the pallet loading problem},
+European J. Oper. Res. \textbf{132} (2001), 582--593.
+\href{https://doi.org/10.1016/S0377-2217(00)00163-6}{doi:10.1016/S0377-2217(00)00163-6}.
+
+\bibitem{Marenco}
+J. Marenco, \emph{Column (and row) generation algorithms for the
+pallet loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+
+\end{thebibliography}
+\end{document}

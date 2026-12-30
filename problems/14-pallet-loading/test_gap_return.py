@@ -150,14 +150,21 @@ class IntervalTests(unittest.TestCase):
             self.assertEqual((p.move.cost, p.steps.cutoff(p.board), p.steps.mixed),
                              (1, G, T))
 
-    def test_gap_is_not_rejection(self):
+    def test_central_residues_close_the_old_gap(self):
         args = (2860598462502, 411563, 19, 27438)
         z = gap_plan(*args)
         self.assertEqual(z.upper, z.lower+1)
         self.assertGreater(z.error, z.steps.cutoff(z.board)+1)
         with self.assertRaises(ValueError):
             gap_maximum(*args, exhaustive=True)
-        self.assertEqual(classify(*args, z.upper).result, "UNKNOWN")
+        # The old interval still has slack. A separate upper proof decides it.
+        answer = classify(*args,z.upper)
+        self.assertEqual((answer.result,answer.proof),("NO","central residue bound"))
+        self.assertEqual(answer.witness.upper,z.lower)
+        lower = classify(*args,z.lower)
+        self.assertEqual((lower.result,lower.proof),("YES","26 central grids"))
+        self.assertEqual(len(lower.witness),26)
+        exact_layout(args,z.lower,lower.witness)
         self.assertTrue(verify_gap(*args, z.lower, z))
         self.assertFalse(verify_gap(*args, z.upper, z))
         args = (1313351197670, 137589, 17, 19656)

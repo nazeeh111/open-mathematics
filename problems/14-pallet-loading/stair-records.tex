@@ -1,0 +1,1167 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.08in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{url}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Short descriptions and the cost of full cuts in pallet loading},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\fl}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\VV}{\mathrm V}
+\newcommand{\bits}{\operatorname{bits}}
+\definecolor{ink}{HTML}{16313A}
+\definecolor{rulegray}{HTML}{36515A}
+\definecolor{gold}{HTML}{F1C56B}
+\definecolor{blue}{HTML}{85BFC6}
+\definecolor{deep}{HTML}{55929E}
+\definecolor{cream}{HTML}{FAEAC3}
+\definecolor{copper}{HTML}{D99567}
+\definecolor{sea}{HTML}{005967}
+\definecolor{rust}{HTML}{843816}
+\definecolor{sand}{HTML}{FAF4E5}
+\tikzset{plate/.style={text=ink,line cap=round,line join=round,>=Stealth},
+ outline/.style={ink,line width=.73pt},
+ cell/.style={ink,line width=.31pt},
+ letter/.style={font=\sffamily\bfseries\scriptsize,fill=white,inner sep=1.2pt,
+ minimum width=9pt,minimum height=9pt,rounded corners=.7pt},
+ strap/.style={font=\sffamily\small,text=ink}}
+% One filled block, with its tile boundaries and an optional letter.
+% Inputs are x, y, tile width, tile height, columns, rows, fill and letter.
+\newcommand{\Grid}[8]{%
+ \begin{scope}[shift={(#1,#2)}]
+ \fill[#7] (0,0) rectangle ({#3*#5},{#4*#6});
+ \foreach \j in {0,...,#5}
+  \draw[cell] ({\j*#3},0)--({\j*#3},{#4*#6});
+ \foreach \j in {0,...,#6}
+  \draw[cell] (0,{\j*#4})--({#3*#5},{\j*#4});
+ \draw[outline] (0,0) rectangle ({#3*#5},{#4*#6});
+ \if\relax\detokenize{#8}\relax\else
+  \node[letter] at ({#3*#5/2},{#4*#6/2}) {#8};
+ \fi
+ \end{scope}}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\allowdisplaybreaks[2]
+\title[Records and full cuts in pallet loading]{Short descriptions and the cost of full cuts\\
+in pallet loading}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 52C15. Secondary 68Q25, 90C10}
+\keywords{Pallet loading, rectangle packing, short certificates, guillotine cuts}
+\date{}
+
+\begin{document}
+\begin{abstract}
+A grid is a rectangular array of identical tiles. A single record
+can describe many grids if their corners and column counts follow
+arithmetic progressions. We determine the fewest records needed
+for a family of packings with prescribed orientation counts.
+The answer is four or five according to a divisibility test, even
+when a list may use more than the minimum number of grids.
+We also determine the maximum horizontal count under recursive
+full cuts for every vertical count on these pallets. For either
+record minimum, one tile below the unrestricted optimum, both
+the grid minimum and the loss under full cuts can be exponential
+in the binary input length. A list attaining both minima can be
+encoded in linearly many bits. If the orientation counts may change,
+two grids suffice even at the unrestricted optimum.
+\end{abstract}
+\maketitle
+
+\section{Eleven grids in two different packings}\label{sec:start}
+
+Each packing in Figure~\ref{fig:two} uses eleven rectangular grids.
+In both cases eleven is the minimum for the indicated numbers of
+horizontal and vertical tiles. On the left the four horizontal
+grids labelled A are translates of one another. On the right the
+bottom grid E has three columns, whereas the next three have one
+each. Can a different packing remove the need to describe E separately?
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plate]
+\begin{scope}[x=.17cm,y=.17cm]
+ \fill[ink] (0,0) rectangle (30,26);
+ \Grid{0}{0}{7}{5}{1}{1}{gold}{A}
+ \Grid{5}{7}{7}{5}{1}{1}{gold}{A}
+ \Grid{10}{14}{7}{5}{1}{1}{gold}{A}
+ \Grid{15}{21}{7}{5}{1}{1}{gold}{A}
+ \Grid{0}{5}{5}{7}{1}{1}{blue}{B}
+ \Grid{0}{12}{5}{7}{2}{1}{blue}{B}
+ \Grid{0}{19}{5}{7}{3}{1}{blue}{B}
+ \Grid{7}{0}{5}{7}{3}{1}{deep}{C}
+ \Grid{12}{7}{5}{7}{2}{1}{deep}{C}
+ \Grid{17}{14}{5}{7}{1}{1}{deep}{C}
+ \Grid{22}{0}{7}{5}{1}{5}{cream}{D}
+ \draw[outline] (0,0) rectangle (30,26);
+ \node[strap,below] at (15,-.6) {\(30\times26\), tiles \(5\times7\)};
+ \node[strap,below] at (15,-3.4) {\(9\) horizontal, \(12\) vertical};
+\end{scope}
+\begin{scope}[shift={(6.06,0)},x=.11946cm,y=.11946cm]
+ \fill[ink] (0,0) rectangle (63,37);
+ \Grid{28}{10}{10}{7}{1}{1}{gold}{A}
+ \Grid{35}{20}{10}{7}{1}{1}{gold}{A}
+ \Grid{42}{30}{10}{7}{1}{1}{gold}{A}
+ \Grid{0}{7}{7}{10}{4}{1}{blue}{B}
+ \Grid{0}{17}{7}{10}{5}{1}{blue}{B}
+ \Grid{0}{27}{7}{10}{6}{1}{blue}{B}
+ \Grid{31}{0}{7}{10}{3}{1}{deep}{C}
+ \Grid{38}{10}{7}{10}{2}{1}{deep}{C}
+ \Grid{45}{20}{7}{10}{1}{1}{deep}{C}
+ \Grid{52}{0}{10}{7}{1}{5}{cream}{D}
+ \Grid{0}{0}{10}{7}{3}{1}{copper}{E}
+ \draw[outline] (0,0) rectangle (63,37);
+ \node[strap,below] at (31.5,-.85) {\(63\times37\), tiles \(7\times10\)};
+ \node[strap,below] at (31.5,-4.84) {\(11\) horizontal, \(21\) vertical};
+\end{scope}
+\end{tikzpicture}
+\caption{Each letter denotes one arithmetic record. Thin lines separate
+tiles and heavier lines delimit grids. The dark regions are unused.
+The two drawings have different scales.}
+\label{fig:two}
+\end{figure}
+
+The answer is no. Even a packing using more than eleven grids
+needs five records for the split on the right. The obstruction
+comes from the numbers of tiles crossing particular rows.
+
+We work on a pallet of width \(W\) and height \(H\). The tiles have
+sides \(a<b\), and all four lengths are positive integers.
+A horizontal tile has width \(b\) and height \(a\), and a vertical
+tile has width \(a\) and height \(b\). Tiles may be translated by
+real distances. They stay parallel to the walls, are contained in
+the pallet and have pairwise disjoint interiors. We allow boundary
+contact. A \emph{split} \((k,\ell)\) prescribes \(k\) horizontal
+and \(\ell\) vertical tiles.
+
+A \emph{grid} consists of adjacent tiles in one orientation arranged
+in a rectangle of positive integral numbers of rows and columns.
+We count the grids in a partition of the packing into such rectangles.
+Minimizing over all packings of a split gives its \emph{grid minimum}.
+A grid with arbitrary real origin is allowed in this minimum.
+
+\begin{definition}\label{def:record}
+An \emph{arithmetic record} chooses one orientation and seven integers
+\[
+                  m,\ u,\ x,\ \Delta x,\ y,\ v,\ \Delta v .
+\]
+For each \(0\le i<m\) it places a grid of \(u\) rows and \(v+i\Delta v\)
+columns at lower left corner
+\[
+                       (x+i\Delta x,\ y+ib).
+\]
+The counts \(m,u,v+i\Delta v\) must be positive. If \(m>1\),
+each grid has height at most \(b\). A list describes a packing
+when the resulting grid rectangles lie in the pallet and have
+pairwise disjoint interiors.
+\end{definition}
+
+Thus one letter in Figure~\ref{fig:two} encodes one record. We count
+records in this particular format, including its prescribed vertical
+step. A \emph{guillotine packing} can be cut into individual tiles
+and empty rectangles by a sequence of horizontal or vertical cuts,
+each passing from edge to edge of the current rectangle without
+crossing a tile interior. Cuts may have real coordinates.
+
+\subsection*{The family and the results}
+Fix integers \(d\ge3\), \(g\ge1\) and put \(p=d-1\). Our tiles and
+pallet are
+\begin{equation}\label{eq:board}
+       a=pg+1,\qquad b=dg+1,\qquad W=dga,\qquad H=db+a .
+\end{equation}
+For the first result take integers
+\begin{equation}\label{eq:range}
+             1\le q<g,\qquad 1\le e\le\min\{q,d-2\}.
+\end{equation}
+Write
+\begin{equation}\label{eq:split}
+ \begin{aligned}
+ c&=p(g-q)-e, & A&=dq+e,\\
+ k&=(d+2)c+pq+2e, & \ell&=dA .
+ \end{aligned}
+\end{equation}
+In particular \(c>0\). At this vertical count the maximum horizontal
+count is \(k\), and the grid minimum for \((k,\ell)\) is \(3d+2\)
+\cite[Theorem~6.1]{Profiles}. We give direct proofs of the needed facts.
+
+\begin{theorem}[Shortest lists]\label{th:records}
+For \eqref{eq:board}--\eqref{eq:split} the minimum number of records is
+\[
+                 \begin{cases}
+                 4 &\text{if } d+1\mid q-e,\\
+                 5 &\text{otherwise}.
+                 \end{cases}
+\]
+This minimum holds over all lists for the split, without any bound on
+the number of grids used. One list attains both minima.
+\end{theorem}
+
+The parameters in Figure~\ref{fig:two} are \((3,2,1,1)\) and
+\((3,3,2,1)\). The example \((3,6,5,1)\) in Figure~\ref{fig:trace}
+shows that four records can also suffice when \(q>e\).
+
+In any four-record solution one horizontal
+record must be a single tall grid. The other has constant column count. The vertical records exchange a fixed number of columns per
+step. For all feasible splits on these pallets eight records suffice
+by Proposition~\ref{prop:all}.
+
+\begin{samepage}
+\begin{theorem}[Full cuts]\label{th:cuts}
+For every pallet \eqref{eq:board}, the possible vertical counts range
+from \(0\) to \(d^2g\). Write any such count by Euclidean division as
+\[
+        L=d^2Q+dE+r,\qquad 0\le E,r<d .
+\]
+The maximum horizontal count in a guillotine packing with \(L\)
+vertical tiles is
+\begin{equation}\label{eq:cuts}
+  \Gamma(L)=(d+2)pg+Q-L-\min\{p-E,\ E+\mathbf1_{r>0}\}.
+\end{equation}
+In particular, the loss of horizontal tiles under full cuts at the
+split \eqref{eq:split} is exactly \(\min\{p-e,e\}\).
+\end{theorem}
+
+\end{samepage}
+The unrestricted total optimum \(g(d^2+p)\) needs only two grids
+and admits full cuts. The same is true for the total \(k+\ell\)
+if we are free to change the split. For instance, in the left
+pallet of Figure~\ref{fig:two}, the split \((9,12)\) requires eleven
+grids, yet \((3,18)\) gives the same total with two grids.
+Theorem~\ref{th:cuts} compares packings at a fixed vertical count.
+
+\begin{corollary}\label{cor:large}
+For either choice \(z\in\{0,1\}\) and every \(n\ge0\), put
+\[
+ m=2^n,\quad d=2m+1,\quad e=m,\quad q=m+z,\quad g=q+1.
+\]
+The split \eqref{eq:split} has total one below the unrestricted
+optimum. Its grid minimum is \(6m+5\), its record minimum is \(4+z\),
+and full cuts cost exactly \(m\) horizontal tiles. Some list
+attains both minima using \(O(N)\) bits, where \(N\)
+is the sum of the binary lengths of \(W,H,a,b,k,\ell\).
+Along each sequence the grid minimum and the loss under full
+cuts grow exponentially in \(N\).
+\end{corollary}
+
+\subsection*{Relation to previous work}
+Problem~55 of the Open Problems Project \cite{TOPP} asks for the
+complexity of deciding whether \(n\) tiles fit when only the total
+count is prescribed. Marenco \cite{Marenco} discusses the obstacle
+to a short certificate posed by the number of tile positions.
+Tarnowski, Terno and Scheithauer \cite{TTS} study the guillotine
+problem. Our record problem prescribes both orientation counts and
+fixes the description format. The complexity question for arbitrary
+binary pallet inputs remains open.
+
+The record in Definition~\ref{def:record} was used in \cite[Section~7.2]{Layers}
+for interleaved layers. The family \eqref{eq:board}, the sharp split
+\eqref{eq:split} and its five-record construction are from
+\cite{Profiles}. That paper also excludes guillotine packings at the
+sharp split and gives the exact loss for \(e=1\). We determine when
+four records suffice, prove that every four-record solution has the
+same column counts up to ordering of the records, and give the
+full-cut maximum for every vertical count. A different description
+model, using affine images of lattice points in convex sets, is
+studied in \cite{Parameters}. The minimum in Theorem~\ref{th:records}
+is specific to Definition~\ref{def:record}.
+
+\section{The rows forced by a sharp split}\label{sec:rows}
+
+We first give a direct row count for the geometric result from
+\cite{Profiles}. Keeping the order of the lower coordinates will
+let us use the same argument for repeated grids.
+
+\subsection{Changing the units}
+Set
+\[
+             w=dpg,\qquad D=d(d+2),\qquad B=d+1 .
+\]
+The normalized pallet is \(w\times D\). Horizontal tiles become
+\(d\times d\) and vertical tiles become \(p\times B\).
+We retain the orientation labels.
+
+\begin{lemma}\label{lem:scale}
+Any packing of grids in the original units gives a packing of grids
+with integral coordinates in the normalized units, preserving each
+grid's orientation and numbers of rows and columns. A difference of
+at least \(b\) between two lower ordinates becomes a difference of at
+least \(B\). Guillotine packings transfer in both directions.
+\end{lemma}
+\begin{proof}
+For nonnegative integers \(i,j\) one has
+\begin{equation}\label{eq:scale}
+ \begin{aligned}
+       ib+ja\le W &\iff id+jp\le w,\\
+       ib+ja\le H &\iff iB+jd\le D.
+ \end{aligned}
+\end{equation}
+Indeed \(da-pb=1\), so \(p(ib+ja)=a(id+jp)-i\).
+A pair fitting the width has \(i<a\) because \(W=(b-1)a\).
+This gives \(id+jp\le w+i/a\), and integrality gives the first
+equivalence. For~height, \(i\le d\). With \(i=0\) the largest
+\(j\) is \(d+2\) since \(a\le dg<2a\). With \(1\le i\le d\)
+it is \(d+1-i\) since \((d-i)g<a\). These are exactly the bounds
+from \(iB+jd\le D\).
+
+Map each lower ordinate \(y\) to
+\[
+       Y(y)=\max\{iB+jd: i,j\in\mathbb Z_{\ge0},\ ib+ja\le y\}.
+\]
+Use \(X(x)\) defined in the same way with score \(id+jp\)
+for the abscissa. For instance, if \(y'\ge y+ib+ja\), then
+\(Y(y')\ge Y(y)+iB+jd\). This proves the claimed spacing and
+preserves every separating inequality between grid rectangles.
+The same inequalities at the walls give containment.
+
+For full cuts, refine a dissection until each leaf is a tile
+or an empty rectangle. Map the cut coordinates along with the
+walls. Both maps are nondecreasing, and each mapped tile leaf has
+room for the new tile. Empty strips can be discarded or added as
+needed. Conversely, use the reverse changes of units, taking for
+example the height score \(ib+ja\) under \(iB+jd\le y\).
+The equivalences \eqref{eq:scale} ensure containment in either
+direction. Collapsed empty pieces can be omitted.
+\end{proof}
+
+The same argument gives the unrestricted total optimum directly.
+Change the height score to \(id+jp\) while keeping the width score
+\(id+jp\). Among height pairs the maximum score is \(d^2+p\).
+For \(i=0\) it is at most \(p(d+2)=d^2+p-1\), and for \(i>0\)
+it is at most \(id+(d+1-i)p\), maximized at \(i=d\).
+Both tiles now have area \(dp\), giving the upper bound
+\(g(d^2+p)\). In the original units fill a grid of \(dg\) columns and
+\(d\) rows of vertical tiles, using the full width and height \(db\).
+Place \(pg\) horizontal tiles in one row above them. They fit since
+\(pgb=W-g\). These two grids admit full cuts and attain the bound.
+The total in \eqref{eq:split} is \(g(d^2+p)-(g-q)\).
+Removing \(g-q\) tiles from one end of the top row attains that
+total in two grids.
+
+\subsection{Omitting an interval of rows}
+Return to the \(w\times D\) normalization of Lemma~\ref{lem:scale}.
+Use integral coordinates and number the unit rows from zero. Write \(h(y)\) and \(v(y)\)
+for the numbers of horizontal and vertical tiles meeting the
+interior of row \(y\). Each grid contributes its column count on
+its occupied rows and zero elsewhere.
+
+\begin{lemma}\label{lem:cover}
+For any packing of \(K\) horizontal and \(L\) vertical tiles,
+every row \(y\) satisfies
+\begin{equation}\label{eq:cover}
+          dK+pL\le (d+1)w+d h(y).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Put \(j=\fl{y/d}\) and omit the rows \(jd,\ldots,jd+d-1\).
+The two lists of sample rows are
+\[
+  d-1,2d-1,\ldots,jd-1
+       \qquad\text{and}\qquad
+  (j+1)d,(j+2)d,\ldots,(d+1)d .
+\]
+Either list may be empty. Together they have \(d+1\) entries.
+The omitted interval is the only run of \(d\) consecutive
+unsampled rows. Every tile therefore meets a sample unless it
+is horizontal and occupies exactly the omitted interval.
+The sampled widths sum to at most \((d+1)w\), and the missed
+width is at most \(dh(y)\).
+\end{proof}
+
+\begin{lemma}[Marked rows]\label{lem:marks}
+For the counts in \eqref{eq:split}, no packing with \(\ell\)
+vertical tiles has more than \(k\) horizontal tiles. At equality
+mark rows \(z_i=iB+d\) for \(0\le i<d\). Then
+\[
+ \begin{array}{c|ccc}
+      & h(y) & v(y) & w-dh(y)-pv(y)\\ \hline
+     y=z_i     & c & A & e\\
+     y\ne z_i\ \text{for all }i & >c & <A & 0 .
+ \end{array}
+\]
+In particular \(p\mid h(y)\) on all unmarked rows.
+\end{lemma}
+\begin{proof}
+Substitution gives
+\begin{equation}\label{eq:weights}
+     dk+p\ell=(d+1)w+dc,\qquad dc+pA=w-e.
+\end{equation}
+If \(K\ge k\) horizontal tiles accompany \(\ell\) vertical ones,
+\eqref{eq:cover} gives \(h(y)\ge c+K-k\).
+Thus \(v(y)\le A\) since \(e<p\).
+Every vertical tile meets exactly one marked row, as these
+rows are precisely the ones congruent to \(d\) modulo \(B\).
+Their vertical counts sum to \(\ell=dA\), forcing equality
+on each. Since \(e<d\), each marked row then has \(h(y)=c\),
+so \(K=k\).
+
+The unused area is
+\(Dw-d^2k-pB\ell=de\), all accounted for by the marked rows.
+On every other row \(dh(y)+pv(y)=w\). This forces
+\(p\mid h(y)\). The bounds \(h(y)\ge c,\ v(y)\le A\)
+are strict there by the second identity in \eqref{eq:weights}
+and \(0<e<p\).
+\end{proof}
+
+\begin{corollary}\label{cor:grids}
+A packing of the sharp split uses at least \(d+2\) horizontal
+grids and at least \(2d\) vertical grids.
+\end{corollary}
+\begin{proof}
+A strict increase in a row count requires a grid of the
+corresponding orientation to begin. A strict decrease requires
+one to end. Each rise in \(h\) immediately after a mark gives a
+different horizontal grid. Two more are needed at the first mark.
+One ends just before it, and one is present there since \(c>0\).
+
+Each rise in \(v\) at a mark requires a vertical grid starting
+at a height congruent to \(d\) modulo \(B\). Each drop immediately
+after a mark requires a vertical grid whose upper edge is at a
+multiple of \(B\). Its lower edge is also at a multiple of \(B\).
+Consequently the two groups of \(d\) grids are disjoint.
+\end{proof}
+
+\section{What four records force}\label{sec:rigidity}
+
+Successive lower ordinates in a record are \(b\) apart.
+In height \(db+a\), a horizontal record therefore contains at
+most \(d+1\) grids and a vertical record at most \(d\). By Corollary~\ref{cor:grids} there must be at
+least two records of each orientation. Throughout this section
+suppose there are just four. Each vertical record has exactly
+\(d\) grids. All repeated records have one row per grid because
+\(b<2a\).
+
+The unmarked rows form the intervals
+\[
+              I_i=\{iB,\ldots,iB+d-1\},\qquad 0\le i\le d .
+\]
+We call \(I_1,\ldots,I_{d-1}\) the interior intervals.
+Figure~\ref{fig:trace} shows the row counts in a four-record
+example with \(q>e\).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plate,x=.277cm,y=.277cm]
+ \fill[ink] (0,0) rectangle (36,15);
+ \Grid{0}{0}{3}{3}{3}{1}{gold}{A}
+ \Grid{8}{4}{3}{3}{3}{1}{gold}{A}
+ \Grid{16}{8}{3}{3}{3}{1}{gold}{A}
+ \Grid{24}{12}{3}{3}{3}{1}{gold}{A}
+ \Grid{0}{3}{2}{4}{4}{1}{blue}{B}
+ \Grid{0}{7}{2}{4}{8}{1}{blue}{B}
+ \Grid{0}{11}{2}{4}{12}{1}{blue}{B}
+ \Grid{9}{0}{2}{4}{12}{1}{deep}{C}
+ \Grid{17}{4}{2}{4}{8}{1}{deep}{C}
+ \Grid{25}{8}{2}{4}{4}{1}{deep}{C}
+ \Grid{33}{0}{3}{3}{1}{5}{cream}{D}
+ \draw[outline] (0,0) rectangle (36,15);
+ \foreach \y in {3,7,11}{
+  \fill[sand] (36.6,\y) rectangle (52.7,{\y+1});
+  \draw[rust,line width=.67pt] (36.05,{\y+.5})--(37.1,{\y+.5});
+  \node[font=\footnotesize,text=rust] at (39.3,{\y+.5}) {\(\y\)};
+  \node[font=\footnotesize,text=rust] at (43.9,{\y+.5}) {\(1\)};
+  \node[font=\footnotesize,text=rust] at (47.4,{\y+.5}) {\(16\)};
+  \node[font=\footnotesize,text=rust] at (51.2,{\y+.5}) {\(1\)};
+ }
+ \foreach \j in {0,...,3}{
+  \node[font=\footnotesize] at (39.3,{4*\j+1.5}) {\(I_{\j}\)};
+  \node[font=\footnotesize] at (43.9,{4*\j+1.5}) {\(4\)};
+  \node[font=\footnotesize] at (47.4,{4*\j+1.5}) {\(12\)};
+  \node[font=\footnotesize] at (51.2,{4*\j+1.5}) {\(0\)};
+ }
+ \node[strap] at (18,16.2) {Normalized packing, \(36\times15\)};
+ \node[strap] at (39.3,16.2) {Row};
+ \node[strap] at (43.9,16.2) {\(h\)};
+ \node[strap] at (47.4,16.2) {\(v\)};
+ \node[strap] at (51.2,16.2) {Gap};
+ \draw[rulegray,line width=.4pt] (36.9,15)--(52.7,15)
+  (36.9,0)--(52.7,0);
+\end{tikzpicture}
+\caption{The split \((17,48)\) on \(234\times70\) with \(13\times19\)
+tiles, after changing the units. Each dark cell is the entire gap
+on a marked row. In the original units the moving horizontal
+grids have three columns, and the column counts in the two
+vertical records change by four at each step.}
+\label{fig:trace}
+\end{figure}
+
+\begin{lemma}\label{lem:alignment}
+In normalized coordinates, one vertical record begins its grids
+at \(iB\) and the other at \(iB+d\), for \(0\le i<d\).
+Both \(h\) and \(v\) are constant on each \(I_i\).
+Their values agree across all interior intervals.
+\end{lemma}
+\begin{proof}
+For a vertical record let \(y_i\) be the normalized lower ordinate
+of grid \(i\). Lemma~\ref{lem:scale} gives \(y_{i+1}\ge y_i+B\).
+Since \(D=dB+d\), the offsets \(y_i-iB\) form a nondecreasing
+sequence in \([0,d]\). The rise in \(v\) at the first mark forces
+one record to begin at \(d\), and all its offsets are \(d\).
+The drop after the last mark forces a grid to end at \(dB\).
+Only the final grid of a record can do this, so that record has
+all offsets zero.
+
+Write \(U_i\) for the column count starting at \(iB\) and \(V_i\)
+for the count starting at \(iB+d\). At the mark \(z_i\) we have
+\(U_i+V_i=A\). On \(I_0\) the vertical count is \(U_0\), on
+\(I_d\) it is \(V_{d-1}\), and on \(I_i\) for \(1\le i<d\)
+it is
+\[
+           U_i+V_{i-1}=A-(V_i-V_{i-1}).
+\]
+The last expression is independent of \(i\) because \(V_i\)
+is an arithmetic progression. Full occupancy on every \(I_i\)
+then gives the assertion for \(h\).
+\end{proof}
+
+\begin{lemma}\label{lem:singleton}
+One horizontal record is a single grid. The other has \(d+1\)
+grids, each covering exactly one interval \(I_i\).
+\end{lemma}
+\begin{proof}
+Suppose both records repeat. Each grid has normalized height \(d\),
+and successive starts in one record are separated by at least
+\(B=d+1\). Thus after each grid its record misses at least one row.
+
+The drop in \(h\) at the first mark forces a grid of one record,
+say P, to end at height \(d\). It occupies \(I_0\) and P misses
+row \(d\). The other record, say Q, is present at row \(d\)
+since \(c>0\). Hence Q is absent at row zero, as a grid there
+would make Q miss row \(d\). Constancy of \(h\) on \(I_0\) and
+the constant contribution of P imply that Q is absent throughout
+\(I_0\). Its first grid must therefore start at \(d\).
+
+Now Q has the same contribution at \(d\) and \(d+1\). The rise
+in \(h\) forces P to start a grid at \(d+1\), covering \(I_1\).
+But Q is present at \(d+1\) and absent at \(2d\), both in \(I_1\).
+This contradicts Lemma~\ref{lem:alignment}.
+
+There must therefore be a singleton. The other record needs
+\(d+1\) grids by Corollary~\ref{cor:grids}. Its normalized span
+is at least \(dB+d=D\), forcing equality in every spacing bound
+and the first lower ordinate to be zero.
+\end{proof}
+
+\begin{proposition}[Column counts]\label{prop:rigidity}
+In a four-record packing there is an integer \(n\ge0\) with
+\begin{equation}\label{eq:div}
+        q=e+(d+1)n .
+\end{equation}
+Put \(s=e+dn\) and \(t=e+pn\). The singleton consists of \(d+2\)
+rows and \(c\) columns. The repeated horizontal grids have \(t\)
+columns each, and the vertical grids have
+\[
+                   U_i=(d-i)s,\qquad V_i=(i+1)s .
+\]
+\end{proposition}
+\begin{proof}
+At the marks the singleton is the only horizontal grid present,
+so it covers every mark and has \(c\) columns. It follows that
+it covers each interior interval completely. On these intervals
+the moving horizontal grids all have the same number of columns
+by Lemma~\ref{lem:alignment}. There are at least two such intervals.
+Hence the entire progression is constant, say \(t\).
+
+On an interior interval \(p\mid(t+c)\) by Lemma~\ref{lem:marks}.
+But \(c\equiv-e\pmod p\) and \(0<e<p\), so \(p\nmid t\).
+The singleton cannot miss even one unmarked row. It therefore
+fills the entire height \(D\), giving \(d+2\) rows. Counting
+horizontal tiles yields
+\[
+                (d+1)t=pq+2e,\qquad t\equiv e\pmod p .
+\]
+The equality and \(q\ge e\) give \(t\ge e\). Setting
+\(t=e+pn\) proves \eqref{eq:div}.
+
+For the vertical counts, every unmarked interval now has the same
+vertical count \(J\), since the horizontal count is \(t+c\).
+Thus \(U_0=J\), \(V_0=A-J\), and \(V_i-V_{i-1}=A-J\).
+Finally \(V_{d-1}=J\), so \(A=(d+1)(A-J)\).
+By \eqref{eq:div}, \(A/(d+1)=e+dn=s\), proving the asserted formulas.
+\end{proof}
+
+\section{Constructing and checking the records}\label{sec:build}
+
+\begin{proof}[Proof of Theorem~\ref{th:records}]
+The lower bounds follow from Corollary~\ref{cor:grids} and
+Proposition~\ref{prop:rigidity}. We give both constructions in
+the original units. A row of either table specifies one record.
+The coordinates are lower left corners. The displayed indices
+run through consecutive integers, so a line starting at \(i=1\)
+uses its value there as its first entry.
+
+\smallskip
+\noindent\emph{Four records.}
+Assume \eqref{eq:div} and use \(s,t\) from Proposition~\ref{prop:rigidity}.
+The column counts found there determine the following placement.
+\begin{equation}\label{eq:four}
+\begin{array}{cc|cc|cc|l}
+ &\text{type}&x_i&y_i&\text{columns}&\text{rows}&\text{indices}\\ \hline
+ \mathrm A&\HH&isa&ib&t&1&0\le i\le d\\
+ \mathrm B&\VV&0&a+ib&(i+1)s&1&0\le i<d\\
+ \mathrm C&\VV&tb+isa&ib&(d-i)s&1&0\le i<d\\
+ \mathrm D&\HH&dsa+tb&0&c&d+2&\text{single}
+\end{array}
+\end{equation}
+The step fits inside a horizontal grid because
+\[
+                  tb-sa=eg-n\ge0,
+\]
+using \(da-pb=1\) and \(n\le q<g\).
+Since \(t+c=p(g-s)\), the total width is
+\(dsa+(t+c)b=W-(g-s)\le W\). All grids fit the height, in
+particular \((d+2)a\le H\).
+
+To see separation, compare \(\mathrm A_i\) with \(\mathrm B_j\).
+If \(j\ge i\), the latter lies above the former. Otherwise
+its right edge is at most \(isa\). Likewise \(\mathrm C_j\)
+lies to the right of \(\mathrm A_i\) for \(j\ge i\), and below
+for \(j<i\). Between \(\mathrm B_i\) and \(\mathrm C_j\) with
+\(i\le j\) the right edge \((i+1)sa\) is at most \(tb+jsa\).
+For \(i>j\), \(\mathrm B_i\) lies above \(\mathrm C_j\).
+All three records end by the left edge of D. The moving
+horizontal grids give \((d+1)t=pq+2e\) tiles. Each pair
+\(\mathrm B_i,\mathrm C_i\) gives \((d+1)s=A\) vertical tiles.
+
+\smallskip
+\noindent\emph{Five records.}
+For completeness we give the construction of \cite{Profiles}
+in the same notation. Set \(X=d(q-e)a\).
+\begin{equation}\label{eq:five}
+\begin{array}{cc|cc|cc|l}
+ &\text{type}&x_i&y_i&\text{columns}&\text{rows}&\text{indices}\\ \hline
+ \mathrm A&\HH&X+iea&ib&e&1&1\le i\le d\\
+ \mathrm B&\VV&0&a+ib&d(q-e)+(i+1)e&1&0\le i<d\\
+ \mathrm C&\VV&X+eb+iea&ib&(d-i)e&1&0\le i<d\\
+ \mathrm D&\HH&dqa+eb&0&c&d+2&\text{single}\\
+ \mathrm E&\HH&0&0&e+p(q-e)&1&\text{single}
+\end{array}
+\end{equation}
+For A, B and C the same comparisons apply, using
+\(ea\le eb\) and the right edge \(X+(i+1)ea\) of \(\mathrm B_i\).
+The extra horizontal grid E lies below A and B. Its width
+\((e+p(q-e))b\le eb+X\) separates it from C. The right
+edge of D is \(dqa+p(g-q)b\le W\). The vertical counts again
+sum to \(dA\). The horizontal grids outside D give
+\(de+e+p(q-e)=pq+2e\) tiles.
+
+Both tables give \(3d+2\) grids. Thus the constructions also
+attain the geometric minimum and show that the upper bound in
+Lemma~\ref{lem:marks} is attained.
+\end{proof}
+
+\subsection{Checking a list without expanding it}
+We recall the arithmetic verification argument of \cite[Section~7.3]{Layers}.
+For each record check positivity of the counts and the height
+rule in Definition~\ref{def:record}. It suffices to check column
+counts and all containment inequalities on the first and last
+grids since the expressions are affine in the index. The record
+contributes
+\[
+                   u\left(mv+\frac{m(m-1)}2\Delta v\right)
+\]
+tiles to its chosen orientation. Summing checks the prescribed
+split. The height rule separates grids in a common record.
+
+For two repeated records with starting ordinates \(y,y'\)
+and respective grid heights \(h,h'\), put \(j=i+\delta\).
+Vertical overlap of grids \(i,j\) requires
+\[
+                 -h'<y'-y+\delta b<h .
+\]
+Since \(h,h'\le b\), the only candidates are
+\(\fl{(y-y')/b}\) and its successor, including for negative
+\(y-y'\). At a fixed difference the two index ranges
+and the two strict inequalities for horizontal overlap concern
+one integer \(i\). Each inequality gives an interval, possibly
+empty, by integer division. For a singleton record, fix its
+index at zero and use all four strict inequalities in the remaining
+index. This handles tall singletons too. The tests use a constant
+number of arithmetic operations per pair, with strict inequalities
+allowing tiles to touch.
+
+\begin{proposition}\label{prop:bits}
+Let \(z\) be the minimum record count in Theorem~\ref{th:records}.
+There exists a list of \(z\) records attaining the grid minimum whose
+fields use at most \(z(8N+15)\) bits, with \(z\) known in advance.
+Such a list can be found and checked in polynomial bit time.
+\end{proposition}
+\begin{proof}
+Let \(\bits(x)\) be the binary length of a nonnegative integer,
+taking \(\bits(0)=1\). Store a signed integer \(x\) with one sign
+bit, a run of \(\bits(|x|)\) ones followed by a zero, and the
+binary magnitude. Set both increments of a singleton to zero.
+In any valid record so normalized, \(x,\Delta x,v,\Delta v\)
+have magnitudes at most \(W\), by the first two entries when
+both exist. Also \(m,u,y\le H\) since all tile dimensions
+are positive integers. Including the orientation bit costs at most
+\[
+   1+4(2\bits(W)+2)+3(2\bits(H)+2)\le 8N+15
+\]
+per record. The parameters can be recovered from the input by
+\(g=b-a,\ d=(b-1)/g\) and division of \(\ell\) as in
+\eqref{eq:split}. All defining conditions can be checked directly.
+The tables and the verifier use only a bounded number of operations
+on integers of \(O(N)\) bits.
+\end{proof}
+
+The bound concerns the constructed list. A singleton can have
+arbitrarily large increments without changing any grid. A list may also
+use extra grids. For example, split D in the left drawing
+of Figure~\ref{fig:two} after its second row. The result has twelve
+grids in five records and places exactly the same tiles.
+
+\section{The exact loss under full cuts}\label{sec:cuts}
+
+Here we allow every vertical count. Consider a guillotine
+dissection in the normalized units. Its tree has leaves that
+are tiles or empty rectangles. Children of a vertical cut have equal
+heights. Children of a horizontal cut have equal widths.
+By Lemma~\ref{lem:scale} we may use integral dimensions throughout.
+For a node of width \(x\), height \(y\) and tile counts \(K,L\)
+write
+\begin{equation}\label{eq:node}
+   U=dK+BL,\qquad F=dK+pL,\qquad R=\fl{x/p}.
+\end{equation}
+Thus \(U\) sums the tile heights and \(F\) sums the widths.
+In the inequalities below these quantities are evaluated at
+the node being discussed.
+
+\begin{lemma}\label{lem:ordinary}
+At every node,
+\begin{equation}\label{eq:ordinary}
+       U\le yR,\qquad F\le\fl{y/d}x .
+\end{equation}
+When \(B\nmid y\) one also has
+\begin{equation}\label{eq:strong}
+                          U\le(y-d)R+x .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Each row meets at most \(R\) tiles and each column at most
+\(\fl{y/d}\), giving \eqref{eq:ordinary}. For \eqref{eq:strong}
+use induction on the dissection. When \(0<y<d\) no tile fits,
+and \(x\ge pR\) makes the right side nonnegative. An empty
+leaf of height at least \(d\) is immediate. At a horizontal tile
+leaf \(U=x=d\). A vertical tile leaf has height \(B\).
+
+At a vertical cut with \(y\ge d\), add \eqref{eq:strong} for
+the two children. Their values of \(R\) sum to at most the parent's
+value, and \(y-d\ge0\). At a horizontal cut at least one child
+height is also indivisible by \(B\). Add \eqref{eq:strong}
+on that child to the first bound of \eqref{eq:ordinary}
+on the other.
+\end{proof}
+
+\begin{lemma}[An integer at each multiple of \(d\)]\label{lem:index}
+At every node with \(d\mid y\) there exists an integer \(C\ge0\)
+satisfying
+\begin{align}
+            U&\le yC, \label{eq:u}\\
+            U&\le (y-d)C+x \quad\text{if } B\nmid y, \label{eq:uplus}\\
+       F+dpC&\le (y/d+p)x .\label{eq:side}
+\end{align}
+\end{lemma}
+\begin{proof}
+Take \(C=0\) at an empty leaf and \(C=1\) at a horizontal
+tile leaf. A vertical tile leaf cannot have \(d\mid y\).
+
+At a vertical cut both child heights are \(y\). Add their
+integers. Each inequality follows by addition.
+
+At a horizontal cut for which both child heights are divisible
+by \(d\), take the larger child integer. This gives \eqref{eq:u}.
+If \(B\nmid y\), a child of height \(y'\) with \(B\nmid y'\)
+has \(y'\ge d\). Increase its integer to the chosen maximum in
+\eqref{eq:uplus} and add \eqref{eq:u} on the other child,
+using the same maximum. For \eqref{eq:side}, use the side bound
+on a child attaining the maximum and the ordinary bound on \(F\)
+on the other.
+
+In the remaining case the two child heights are nonmultiples of
+\(d\) with sum \(y\). Take \(C=R\). Lemma~\ref{lem:ordinary}
+gives \eqref{eq:u} and \eqref{eq:uplus}. The floors of the two
+child heights divided by \(d\) sum to \(y/d-1\). Thus
+\[
+           F+dpR\le (y/d-1)x+dx=(y/d+p)x ,
+\]
+which gives \eqref{eq:side}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:cuts}]
+A vertical tile meets exactly one marked row in the normalization
+of Section~\ref{sec:rows}. Each mark can hold at most \(w/p=dg\)
+vertical tiles, so \(L\le d^2g\) even without cuts.
+
+Put \(P=pg\), so \(w=dP\). At the root \(d\mid D\) but
+\(B\nmid D\), since \(D=B^2-1\). Apply Lemma~\ref{lem:index}.
+If \(C\le P+Q\), inequality \eqref{eq:uplus} gives
+\[
+         d(K+L)+L=U\le d(d+2)P+d(d+1)Q .
+\]
+Substitute \(L=d^2Q+dE+r\) and round down to obtain
+\[
+                K+L\le(d+2)P+Q-E-\mathbf1_{r>0}.
+\]
+Otherwise \(C\ge P+Q+1\), and \eqref{eq:side} gives
+\[
+          d(K+L)-L=F\le d(d+2)P-dp(Q+1) .
+\]
+Here rounding down gives \(K+L\le(d+2)P+Q-p+E\).
+The larger of the two upper bounds is \(\Gamma(L)+L\). The two cases exhaust the possibilities because \(C\) is integral.
+
+To attain the bound, divide the normalized width into
+\(g\) blocks of width \(dp\). In each of the first \(Q\)
+blocks place \(d\) rows of \(d\) vertical tiles with a row
+of \(p\) horizontal tiles on top. Start with the other blocks
+filled horizontally. Before placing the remaining \(dE+r\)
+vertical tiles, the horizontal count is
+\[
+                   K_0=(d+2)P+Q-d^2Q .
+\]
+When \(Q=g\), both remainders vanish and this suffices.
+
+For \(Q<g\) there are two ways to modify a single remaining block.
+Each uses full cuts. First, put \(E\) full rows of \(d\) vertical
+tiles at the bottom and cut the rest into \(p\) strips of width \(d\).
+In \(r\) strips place one further vertical tile and \(d-E\)
+horizontal tiles. In the others place \(d+1-E\) horizontal
+tiles. These fit since for \(0\le i\le d\),
+\[
+                     iB+(d+1-i)d\le D .
+\]
+The block now has \(p(d+1-E)-r\) horizontal tiles. This gives
+\(K=K_0-dE-r-(p-E)\).
+
+Second, cut the block into \(p\) strips of width \(d\) from the
+outset. Use \(E\) strips with \(d\) vertical tiles and one
+horizontal tile each. If \(r>0\), use another with \(r\) vertical
+and \(d+1-r\) horizontal tiles. All unused strips retain \(d+2\)
+horizontal tiles. The count is
+\(K=K_0-dE-r-(E+\mathbf1_{r>0})\).
+This construction needs at most \(p\) strips whenever its loss
+is the smaller of the two, including ties.
+Returning to the original units proves \eqref{eq:cuts}.
+For \(L=\ell\) from \eqref{eq:split}, \(E=e\) and \(r=0\),
+so the result follows from the geometric optimum in
+Lemma~\ref{lem:marks} and its attaining construction.
+\end{proof}
+
+\subsection{Comparison at every vertical count}
+We give a row proof of the unrestricted endpoint
+from \cite[Corollary~6.2]{Profiles}. Let \(\Phi(L)\) be the
+largest number of horizontal tiles accompanying \(L\) vertical
+ones without a cutting requirement. Keep \(L=d^2Q+dE+r\)
+and put \(\varepsilon=\mathbf1_{r>0}\).
+
+\begin{proposition}[Unrestricted maximum]\label{prop:general}
+For \(0\le L\le d^2g\),
+\[
+  \Phi(L)=(d+2)pg+Q-L-\min\{p-E,\ \max(0,E-Q)+\varepsilon\}.
+\]
+\end{proposition}
+
+\begin{proof}
+Consider a normalized packing with \(K\) horizontal tiles.
+Write \(P=pg\) and \(j=(d+2)P+Q-L-K\). Unused area is
+\[
+           Dw-d^2K-pBL=dE+r+d^2j.
+\]
+As \(dE+r<d^2\), this gives \(j\ge0\). We may assume
+\(E+j<p\), since otherwise \(j\ge p-E\).
+Set \(c'=p(g-Q)-E\). By Lemma~\ref{lem:cover},
+\[
+       d h(y)\ge dK+pL-(d+1)w=d(c'-j)-r,
+\]
+so \(h(y)\ge c'-j\). The width constraint now gives
+\(v(y)\le dQ+E+j\), since one more would require at least
+\[
+        d(c'-j)+p(dQ+E+j+1)=w+p-E-j>w .
+\]
+In particular \(v(y)<d(Q+1)\), so
+\(d(h(y)+v(y))\le w+v(y)\) yields \(h(y)+v(y)\le P+Q\).
+Sum the bound on \(v(y)\) over the marked rows and the last
+bound over all rows. We obtain
+\[
+         L\le d(dQ+E+j),\qquad dK+BL\le D(P+Q).
+\]
+Equivalently \(r\le dj\) and \(dE+r\le d(Q+j)\).
+Thus \(j\ge\varepsilon\) and
+\(j\ge E-Q+\varepsilon\), as required.
+
+The loss \(p-E\) is available by the first full-cut construction
+when \(Q<g\). When \(Q=g\), the \(g\) complete blocks attain
+the formula. For the other loss assume \(Q<g,\ E<p\), and put
+\(E'=\min(E,Q)\). Use \eqref{eq:five} with \(q=Q,e=E'\)
+if \(E'>0\). When \(E'=0\) use \(Q\) complete blocks of width
+\(da\) and \(p(g-Q)\) horizontal columns of width \(b\).
+In both cases there are \(d^2Q+dE'\) vertical tiles and
+\((d+2)P+Q\) tiles in total.
+There are \(p(g-Q)-E'\ge E-E'+\varepsilon\) pure horizontal
+columns. In \(E-E'\) of them put \(d\) vertical tiles apiece,
+and if \(r>0\) put \(r\) vertical tiles in one further column.
+A changed column with \(i\) vertical tiles fits \(d+1-i\)
+horizontal tiles above them by \eqref{eq:scale}. It loses one
+more horizontal tile than the number of vertical tiles added.
+The final loss is \(E-E'+\varepsilon\), as needed.
+\end{proof}
+
+\begin{proposition}[Short lists for every split]\label{prop:all}
+On the pallets \eqref{eq:board}, every feasible split admits a
+description by at most eight records. Every split feasible under full
+cuts admits such a packing in at most seven single grids. Both
+descriptions can be found in polynomial bit time.
+\end{proposition}
+\begin{proof}
+First realize the maximum horizontal count at the prescribed \(L\).
+The \(Q\) complete blocks of the full-cut construction fit in two
+grids. Combine their vertical tiles in \(dQ\) columns and their top
+rows in \(pQ\) columns. Either modification of the remaining space
+uses at most four grids for the two kinds of strips and one further
+grid for the pure horizontal columns. In the
+first modification a bottom grid holds the \(E\) vertical rows.
+Above it are the \(r\) vertical tiles, the horizontal grid on top of
+those tiles, and the horizontal grid in the adjacent strips.
+In the second modification each of the two strip types uses at most
+one vertical grid and one horizontal grid. Empty grids are omitted.
+This gives at most seven grids separated by full cuts. Reaching seven
+requires \(Q>0\), so one grid is a single horizontal row.
+
+For the unrestricted maximum only the second construction in
+Proposition~\ref{prop:general} needs further attention. Before the
+final pure horizontal columns, use the shortest list for \(Q,E'\)
+with its tall singleton D removed. If \(E'=0\) use the two grids
+of complete blocks instead. There are at most four records so far.
+The freed space contains at least \(p(g-Q)-E'\) columns of
+width \(b\). Indeed the moving part of \eqref{eq:five} ends at
+\(dQa+E'b\), and in \eqref{eq:four} it ends \(n\) units earlier
+by \eqref{eq:div} and \(da-pb=1\).
+
+If \(E=E'\), only a possible strip with \(r\) vertical tiles
+and the pure columns remain. They use at most three more grids.
+If \(E>E'>0\), then \(E'=Q\), so \eqref{eq:four} applies with
+\(n=0\) and only three records precede the strips. Thus even
+with the two extra grids for the \(E-E'\) strips carrying
+\(d\) vertical levels the total is at most eight. When \(E'=0\)
+the corresponding bound is seven. Reaching eight requires
+a single horizontal row above the \(E-E'\) strips.
+
+For clarity the table gives upper bounds before truncation.
+The \(+1\) counts the surviving pure horizontal columns as one grid.
+\[
+\begin{array}{l|c|c|c}
+ \text{Construction} &\text{Initial records}&\text{Added grids}&
+ \text{Total records}\\ \hline
+ \text{Full cuts} & 2&4+1&7\\
+ E'=0 & 2&4+1&7\\
+ E'=E>0 &4&2+1&7\\
+ 0<E'<E &3&4+1&8
+\end{array}
+\]
+
+Finally decrease the horizontal count as needed. If the stated
+budget is attained, remove tiles first from the one-row grid just
+identified. Stopping within it costs no additional record.
+After deleting it entirely there is room for one more record.
+Remove whole horizontal records until at most one needs partial
+deletion. A singleton can be shortened to complete rows and one
+partial row. In these constructions each repeated horizontal record has one row per grid
+and constant column count, so retain a prefix of complete grids
+and at most one partial grid. Both operations cost at most one
+additional record and preserve full cuts whenever applicable.
+All sizes follow from the formulas and integer division. This takes polynomial bit time even at large multiplicities.
+\end{proof}
+
+\begin{corollary}\label{cor:block}
+For each \(0\le Q<g\), as \(L\) ranges from \(d^2Q\) to
+\(d^2(Q+1)-1\), the largest difference between the unrestricted
+and guillotine horizontal maxima is \(\min\{Q,\fl{p/2}\}\).
+\end{corollary}
+\begin{proof}
+Compare Proposition~\ref{prop:general} with \eqref{eq:cuts}.
+Replacing \(E\) in the second argument of the minimum by
+\(\max(0,E-Q)\) changes the minimum by at most \(Q\).
+Put \(u=\fl{p/2}\).
+The subtracted term in \eqref{eq:cuts} is at most \(u\) except
+when \(p=2u+1,\ E=u,\ r>0\). Then it is \(u+1\) and its
+unrestricted counterpart is at least one. At \(E=u,\ r=0\)
+the two terms are \(u\) and \(\max(0,u-Q)\), proving equality.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plate]
+\begin{scope}[x=.035cm,y=.035cm]
+ \fill[ink] (0,0) rectangle (195,93);
+ \Grid{0}{0}{16}{13}{2}{1}{gold}{}
+ \Grid{26}{16}{16}{13}{2}{1}{gold}{}
+ \Grid{52}{32}{16}{13}{2}{1}{gold}{}
+ \Grid{78}{48}{16}{13}{2}{1}{gold}{}
+ \Grid{104}{64}{16}{13}{2}{1}{gold}{}
+ \Grid{130}{80}{16}{13}{2}{1}{gold}{}
+ \Grid{0}{13}{13}{16}{2}{1}{blue}{}
+ \Grid{0}{29}{13}{16}{4}{1}{blue}{}
+ \Grid{0}{45}{13}{16}{6}{1}{blue}{}
+ \Grid{0}{61}{13}{16}{8}{1}{blue}{}
+ \Grid{0}{77}{13}{16}{10}{1}{blue}{}
+ \Grid{32}{0}{13}{16}{10}{1}{deep}{}
+ \Grid{58}{16}{13}{16}{8}{1}{deep}{}
+ \Grid{84}{32}{13}{16}{6}{1}{deep}{}
+ \Grid{110}{48}{13}{16}{4}{1}{deep}{}
+ \Grid{136}{64}{13}{16}{2}{1}{deep}{}
+ \Grid{162}{0}{16}{13}{2}{7}{cream}{}
+ \draw[outline] (0,0) rectangle (195,93);
+ \node[strap,below] at (97.5,-3) {Four records, \(26+60=86\) tiles};
+\end{scope}
+\begin{scope}[shift={(7.42,0)},x=.035cm,y=.035cm]
+ \fill[ink] (0,0) rectangle (195,93);
+ \Grid{0}{0}{13}{16}{5}{5}{blue}{}
+ \Grid{0}{80}{16}{13}{4}{1}{gold}{}
+ \Grid{65}{0}{13}{16}{5}{5}{blue}{}
+ \Grid{65}{80}{16}{13}{4}{1}{gold}{}
+ \Grid{130}{0}{13}{16}{2}{5}{blue}{}
+ \Grid{130}{80}{16}{13}{2}{1}{gold}{}
+ \Grid{162}{0}{16}{13}{2}{7}{cream}{}
+ \draw[outline] (0,0) rectangle (195,93);
+ \foreach \x in {65,130,162}{
+  \draw[white,line width=1.45pt] (\x,0)--(\x,93);
+  \draw[ink,line width=.74pt,densely dashed] (\x,0)--(\x,93);
+  \draw[ink,fill=ink] ({\x-3},100)--({\x+3},100)--(\x,95)--cycle;
+ }
+ \node[strap,below] at (97.5,-3) {Full cuts, \(24+60=84\) tiles};
+\end{scope}
+\end{tikzpicture}
+\caption{Both pallets are \(195\times93\) and use \(13\times16\)
+tiles. Keep \(60\) vertical tiles. The best full-cut packing loses two
+horizontal tiles. Triangles indicate the first vertical cuts.
+The unrestricted optimum, allowing the vertical count to change,
+is \(87\).}
+\label{fig:cuts}
+\end{figure}
+
+\section{Binary size and verification}\label{sec:scope}
+
+\begin{proof}[Proof of Corollary~\ref{cor:large}]
+The parameters satisfy \eqref{eq:range}. Since \(q-e=z\) and
+\(d+1>1\), Theorem~\ref{th:records} gives exactly \(4+z\) records.
+The grid minimum is \(3d+2=6m+5\). From \eqref{eq:split},
+\[
+              k+\ell=(d+2)pg+q=g(d^2+p)-1.
+\]
+Here \(p=2m\), so Theorem~\ref{th:cuts} gives loss \(m\).
+Figure~\ref{fig:cuts} shows the case \(m=2,\ z=0\).
+
+To bound the input length, \(d,g\le3m\), so \(a\le9m^2\),
+\(b\le10m^2\), \(W\le81m^4\) and \(H\le39m^3\).
+The total optimum \(g(d^2+p)\) is at most \(33m^3\).
+Hence every input is less than \(2^{4n+7}=128m^4\), while
+\(k\ge m\). Thus
+\[
+                    n+1\le N\le 6(4n+7).
+\]
+The grid minimum and the loss under full cuts both grow as
+\(2^{\Theta(N)}\). Proposition~\ref{prop:bits} gives the linear
+bit bound for a shortest list.
+\end{proof}
+
+\subsection*{Checks in the original units}
+The last column gives the horizontal maximum under full cuts.
+\[
+\begin{array}{c|c|c|c|r|r|r}
+ (d,g,q,e)& W\times H & a\times b &(k,\ell)&
+ \text{Grids}&\text{Records}&\text{Cuts}\\ \hline
+ (3,2,1,1)&30\times26&5\times7 &(9,12)&11&4&8\\
+ (3,3,2,1)&63\times37&7\times10 &(11,21)&11&5&10\\
+ (3,6,5,1)&234\times70&13\times19 &(17,48)&11&4&16\\
+ (5,3,2,2)&195\times93&13\times16 &(26,60)&17&4&24\\
+ (5,4,3,2)&340\times122&17\times21 &(30,85)&17&5&28
+\end{array}
+\]
+The program \texttt{stair\_records.py} constructs the records
+and checks their dimensions, counts and pairwise separation.
+For the first three examples \texttt{record\_obstruction.py}
+projects candidate lists of at most four records onto
+the height axis, discarding horizontal positions. It tests all
+partitions of four slots between the two orientations and allows
+empty slots. Only the first and third examples pass this necessary
+test. Thus even the relaxed computation excludes four records for
+the \(63\times37\) board.
+\par
+The program \texttt{audit\_stair\_records.py} checks the drawn
+grids against the constructions and verifies all five examples
+cell by cell. For \(3\le d\le7,\ 1\le g\le3\), it also checks a
+witness for every split predicted feasible in
+Proposition~\ref{prop:all}. It verifies \(40\,640\) layouts
+without a cutting constraint and \(40\,499\) with full cuts.
+A separate recursion in \texttt{audit\_cut\_records.py} checks
+\eqref{eq:cuts} by enumerating all first cuts at integral
+coordinates on small boards. It compares \(631\) entries in
+normalized units and \(231\) in the original units.
+
+\subsection*{Formal scope}
+The accompanying Lean~4 proofs use real placements for the geometric
+statements. The module \texttt{StairExact} proves the sharp grid
+minimum. The full-cut bound and its constructions are in
+\texttt{StairIndex} and \texttt{StairGuillotine}. The modules
+\texttt{StairCollision} and \texttt{StairCheck} verify the arithmetic
+overlap test and its implication for real packings.
+In \texttt{StairClassification} the proof of the record minimum
+is accompanied by five direct checks. The modules \texttt{StairTight}
+and \texttt{StairOptimal} prove the simultaneous bounds on field
+length, record count, grid count and loss under full cuts. The last step identifying the two
+vertical column sequences in Proposition~\ref{prop:rigidity},
+the record budgets for all splits in Proposition~\ref{prop:all},
+the running-time discussion and the Python implementation
+lie outside these formal statements.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the binary pallet loading problem,
+directed the investigation and specified the verification criteria.
+OpenAI Codex developed the arguments, software, formalizations,
+figures and manuscript and carried out the literature and
+computational checks.
+
+\begin{thebibliography}{9}
+
+\bibitem{Parameters}
+N. Abdul-Hadi, \emph{How many integer parameters describe a pallet
+packing?}, preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/28c782a5da23e6e3581323ea917476e654f3321c/problems/14-pallet-loading/pallet-polygons.tex}{Source at revision \texttt{28c782a}}.
+
+\bibitem{Layers}
+N. Abdul-Hadi, \emph{Interleaved layers for prescribed orientations
+in pallet loading}, preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/28c782a5da23e6e3581323ea917476e654f3321c/problems/14-pallet-loading/interleaved-layers.tex}{Source at revision \texttt{28c782a}}.
+
+\bibitem{Profiles}
+N. Abdul-Hadi, \emph{Orientation counts on pallets with a triangular
+width profile}, preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/28c782a5da23e6e3581323ea917476e654f3321c/problems/14-pallet-loading/profile-splits.tex}{Source at revision \texttt{28c782a}}.
+
+\bibitem{TOPP}
+E. D. Demaine, J. S. B. Mitchell and J. O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem~55, Pallet loading,
+\url{https://topp.openproblem.net/p55}.
+
+\bibitem{Marenco}
+J. Marenco, \emph{Column (and row) generation algorithms for the
+pallet loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+
+\bibitem{TTS}
+A. G. Tarnowski, J. Terno and G. Scheithauer,
+\emph{A polynomial time algorithm for the guillotine pallet loading
+problem}, INFOR \textbf{32} (1994), no.~4, 275--287.
+\href{https://doi.org/10.1080/03155986.1994.11732257}{doi:10.1080/03155986.1994.11732257}.
+
+\end{thebibliography}
+\end{document}

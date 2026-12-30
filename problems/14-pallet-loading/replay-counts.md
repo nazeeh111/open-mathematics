@@ -17,7 +17,7 @@ python3 -B classify.py 109 109 7 12 141
 python3 -B classify.py 2860598462502 411563 19 27438 2258328796833
 ```
 
-Read the JSON fields `result`, `proof` and `witness`. In order, the answers are `YES` by a rectangular split array, `NO` by the absence of a common sampled split, and `UNKNOWN`. A null witness can accompany a decision computed by a bound. An unresolved request gives no conclusion about feasibility.
+Read the JSON fields `result`, `proof` and `witness`. In order, the answers are `YES` by a rectangular split array, `NO` by the absence of a common sampled split, and `NO` by the [central residue bound](peak-bits.md). The last board has a 26-grid certificate at the preceding count. A null witness can accompany a decision computed by a bound. An unresolved request gives no conclusion about feasibility.
 
 | Try after `python3 -B classify.py` | Result | First applicable proof |
 |---|---|---|

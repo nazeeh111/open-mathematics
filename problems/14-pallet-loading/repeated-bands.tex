@@ -1,0 +1,1416 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.16in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz,placeins}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Exact widths from repeated bands in pallet loading},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\ind}[1]{[\,#1\,]}
+\newcommand{\hh}{\mathsf A}
+\newcommand{\ttall}{\mathsf B}
+\definecolor{ink}{HTML}{163147}
+\definecolor{blue}{HTML}{055F73}
+\definecolor{pale}{HTML}{D8ECEC}
+\definecolor{deep}{HTML}{519EAA}
+\definecolor{sand}{HTML}{F5E2AF}
+\definecolor{accent}{HTML}{924711}
+\definecolor{quiet}{HTML}{425D67}
+\tikzset{plate/.style={font=\small,text=ink,line join=round,line cap=round,>=Stealth},
+ edge/.style={draw=ink,line width=.55pt},
+ fine/.style={draw=ink!65,line width=.34pt},
+ guide/.style={draw=quiet,densely dashed,line width=.52pt}}
+\setlength{\emergencystretch}{1.6em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title[Exact widths from repeated bands]{Exact widths from repeated bands in pallet loading}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 90C27. Secondary 52C15, 68Q25}
+\keywords{Pallet loading, orthogonal packing, binary certificates}
+\date{}
+\begin{document}
+\begin{abstract}
+A count of repeated ranks in a stack of rows gives a lower bound
+on the width needed to pack identical rectangles. Even when
+the rate in this count is sharp, rounding to a whole number
+of stacks can leave an undecided width. We construct layouts
+attaining the rounded bound at every count in an explicit range
+and give a further arithmetic test for individual counts.
+The construction lengthens selected rows of an array of ranks
+and puts the compensating omissions on diagonals. It allows
+direct access to any rectangle. Under explicit conditions on
+the five binary inputs the resulting width is optimal among
+all packings, even with fractional weights and real translations.
+Both pallet dimensions, both tile sides and the count can grow
+exponentially in the input length.
+\end{abstract}
+\maketitle
+\enlargethispage{3pt}
+
+\section{A question about one unit of width}\label{opening}
+
+Can \(8\,774\) copies of a \(301\times326\) rectangle fit
+in a \(160\,417\times5\,367\) pallet? There are \(515\)
+square units to spare. The least possible width is nevertheless
+\(160\,418\). This paper gives both the obstruction and a way
+to read the coordinates of any tile at that width.
+
+The choice of numbers lets us assemble two kinds of rows,
+which we call \emph{packets}.
+\begin{center}
+\begin{tabular}{@{}lcrr@{}}
+\toprule
+Packet & Tiles & Width & Height\\ \midrule
+Short \(\hh\) & \(12\) horizontal & \(3\,912\) & \(301\)\\
+Tall \(\ttall\) & \(13\) vertical & \(3\,913\) & \(326\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Seven short packets and ten tall ones make a stack of \(214\)
+tiles and height \(5\,367\). We want \(41\) such stacks.
+Putting each in a separate strip of width \(3\,913\) would use
+\(160\,433\). We need to save \(15\) units by sharing width
+at the short packets while keeping each packet fixed.
+
+The count in Section~\ref{lower} permits a saving of
+\(\fl{11\cdot41/30}=15\). For \(30\) stacks one can save \(11\)
+at the exact rate. On the remaining \(11\) stacks we must save
+four. Figure~\ref{fig:eleven} shows how. The converse in
+Section~\ref{physical} will allow an arbitrary choice of
+orientation for each tile and no prior grouping of tiles.
+
+\newcommand{\drawlane}[2]{%
+  \xdef\ys{0}%
+  \foreach \cnt/\flag/\off in {#2}{
+    \ifnum\flag=1\def\paint{deep}\else\def\paint{sand}\fi
+    \pgfmathtruncatemacro{\last}{\cnt-1}
+    \foreach \iy in {0,...,\last}{
+      \filldraw[draw=ink,line width=.28pt,fill=\paint]
+        ({6*#1+\off},{\ys+(11+\flag)*\iy}) rectangle ++({6+\flag},{11+\flag});}
+    \pgfmathtruncatemacro{\topedge}{\ys+(11+\flag)*\cnt}
+    \xdef\ys{\topedge}%
+  }}
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[plate,x=.112cm,y=.036cm]
+  \fill[ink] (0,0) rectangle (73,197);
+\drawlane{0}{7/0/0,10/1/0}
+\drawlane{1}{6/1/0,7/0/1,4/1/1}
+\drawlane{2}{7/0/1,6/1/1,4/1/2}
+\drawlane{3}{6/1/1,3/0/2,3/1/2,4/0/3,1/1/3}
+\drawlane{4}{5/0/2,4/1/2,2/0/3,5/1/3,1/1/4}
+\drawlane{5}{4/1/2,6/1/3,5/0/4,2/0/5}
+\drawlane{6}{4/1/3,5/0/4,6/1/4,2/0/5}
+\drawlane{7}{5/0/4,4/1/4,2/0/5,6/1/5}
+\drawlane{8}{4/1/4,6/1/5,7/0/6}
+\drawlane{9}{4/1/5,7/0/6,6/1/6}
+\drawlane{10}{10/1/6,7/0/7}
+  \draw[edge,line width=.95pt] (0,0) rectangle (73,197);
+  \draw[edge] (0,-4)--(0,-16) (73,-4)--(73,-16);
+  \draw[edge,<->] (0,-12)--(73,-12)
+    node[midway,fill=white] {\(11\cdot6+7=73\)};
+  \begin{scope}[shift={(78,0)}]
+   \node[anchor=west,font=\sffamily\small] at (0,189){One block};
+   \filldraw[edge,fill=sand] (0,161) rectangle ++(6,11);
+   \filldraw[edge,fill=deep] (0,141) rectangle ++(7,12);
+   \node[anchor=west] at (9,166){\(6\times11\)};
+   \node[anchor=west] at (9,147){\(7\times12\)};
+   \node[anchor=west] at (0,123){\(11\) stacks};
+   \node[anchor=west] at (0,105){\(4\) units saved};
+   \node[anchor=west,font=\sffamily\small] at (0,69){Full packing};
+   \node[anchor=west] at (0,46){\(30+11=41\)};
+   \node[anchor=west] at (0,25){\(11+4=15\)};
+  \end{scope}
+\end{tikzpicture}
+\caption{All \(187\) packets of the smaller block.
+Widths are compressed to \(6,7\) to show where the extra
+unit goes. Heights \(11,12\) keep the order of all endpoints.
+The height shown is \(197\). Narrow dark slits are empty.}
+\label{fig:eleven}
+\end{figure}
+
+\subsection*{What is already known}
+The five-integer question of the Open Problems Project
+\cite{TOPP,Marenco} asks for the complexity of packing identical
+rectangles in a rectangle, with quarter turns permitted.
+The dimensions and the requested count are in binary. A list
+of the tiles can have exponential length. We resolve a family
+of inputs, leaving the general complexity open.
+
+The passage from all placements to weighted stacks uses a
+conservative change of size \cite{FS} and the row-price
+argument of \cite{Lanes}. The paper \cite{Tall} treats stacks
+with at least as many tall as short packets. Its second
+bound, proved again below, counts ranks modulo one less than
+the number of short packets. Even for some parameters at which
+the bound is attained before rounding, the construction in
+\cite{Tall} can require one extra unit after rounding.
+A small example there uses a separate \(23\)-stack layout.
+
+Our approach uses the diagonal counting method of
+\cite{Short}, originally used for covers by short intervals in
+the opposite range of multiplicities. Here each diagonal is
+part of a prescription for disjoint tall intervals. Several
+tables may have rows extended, yet their contributions can
+be summed in polynomial bit time. In particular, the special
+\(23\)-stack layout just mentioned can be replaced by a
+uniform formula. We prove the arithmetic and geometric
+statements used in our construction.
+
+\section{Statements}\label{main}
+
+Let \(a<b\) be positive integer heights. Short and tall
+packets have positive widths \(U\) and \(U+\delta\), respectively,
+with \(\delta>0\). Use positive integers \(f,s,t\), with
+\begin{equation}\label{basic}
+        2\le f\le s,\qquad s(b-a)<a,\qquad
+        M=f+s,\quad H=fa+sb .
+\end{equation}
+A \emph{word} lists \(f\) short and \(s\) tall packets from
+bottom to top. A \emph{layout} of \(t\) words places one word
+in each of \(t\) lanes, in a fixed left-to-right order.
+Each packet keeps its horizontal position throughout its
+height. At each height the packets must have disjoint interiors
+in this order. We use half-open intervals throughout.
+An integer saving \(c\) means that the layout fits in width
+\[
+                       tU+(t-c)\delta .
+\]
+For a \emph{weighted schedule}, give each word a nonnegative
+real weight of total \(t\) over the words. The same saving
+requires that the active weight of tall packets be at most
+\(t-c\) at every height. Every layout gives such a schedule.
+
+Put
+\begin{equation}\label{division}
+ \begin{gathered}
+ R=f-1,\qquad K=1+\ce{s/R},\qquad e=(K-1)R-s,\\
+ B=R-e,\qquad J=f-Ke,\qquad
+ h=(K-1)e-1,\qquad C=(K-1)R-1 .
+ \end{gathered}
+\end{equation}
+Thus \(K\ge3\), \(0\le e\le f-2\), and \(s=(K-2)R+B\).
+We impose the restrictions
+\begin{equation}\label{range}
+      e>0,\qquad J>0,\qquad g=\max(1,B-KJ),\qquad g\mid J .
+\end{equation}
+They imply
+\[
+       h>0,\qquad B=J+h,\qquad C=Kh+(K-1)J.
+\]
+Our target saving and its improvement over \(K\) lanes per
+unit saved are measured by
+\begin{equation}\label{target}
+             c_*=\fl{\frac{Ct}{KC-h}},
+         \qquad A_*=\fl{\frac{hc_*}{C}} .
+\end{equation}
+In fact \(Kc_*-A_*\le t\). The integer \(A_*\) counts
+the lanes we may drop from \(Kc_*\) while retaining the saving.
+
+\begin{theorem}\label{thm:all}
+Assume \eqref{basic} and \eqref{range}. If
+\begin{equation}\label{all}
+                 (e-1)\ce{C/h}<R ,
+\end{equation}
+the greatest integer saving is \(c_*\) for every \(t\),
+both for layouts and for weighted schedules.
+In particular, this holds whenever \(e\le K\).
+Our constructions permit polynomial bit-time access to any
+individual packet.
+\end{theorem}
+
+In particular \(e=1\) permits every \(K\ge3,\ f>K\),
+with \(s=(K-1)(f-1)-1\). At \(e=2\), the requirement on
+\(J\) permits all \(J\ge2\) and also \(J=1\) when \(K=3\).
+We give a more general test that can depend on \(t\).
+
+\begin{definition}\label{usable}
+Call \(A=0\) usable. For an integer \(A\ge1\) put
+\begin{equation}\label{calc}
+       c_A=\ce{CA/h},\qquad u_A=hc_A-CA,\qquad
+       D_A=ec_A-RA .
+\end{equation}
+Set \(r=K-2\) and \(m_A=\ce{u_A/r}\).
+Call \(A\) \emph{usable} if \(u_A=0\) or if
+\begin{equation}\label{cap}
+   m_A\le D_A,\qquad (m_A-1)(e-1)<B,\qquad
+           \bigl(g\mid r\ \text{or}\ m_A=D_A\bigr).
+\end{equation}
+\end{definition}
+
+\begin{theorem}\label{thm:test}
+Under \eqref{basic} and \eqref{range}, it suffices that
+\(1\) or \(A_*\) be usable for all conclusions of
+Theorem~\ref{thm:all} about this count \(t\).
+All the tests take polynomial bit time.
+\end{theorem}
+
+\begin{example}\label{demo}
+The opening block of \(11\) lanes has \(f=7,\ s=10,\ K=3\),
+giving \(R=6,\ e=2,\ B=4,\ J=1,\ h=3,\ C=11\).
+Here \(c_*=4\) and \(A_*=1\), with
+\(c_1=4,\ u_1=1,\ D_1=2\). The choice \(r=1\)
+passes \eqref{cap}. The block of \(30\) lanes has
+\(c_*=11,\ A_*=3,\ u_3=0\).
+\end{example}
+
+The connection to five integers requires no promise on the
+arrangement of competing packings. A fractional packing is a
+finite list of placements with nonnegative real weights of
+total load at most one almost everywhere. An ordinary packing
+takes all its weights equal to one.
+
+\begin{theorem}\label{thm:original}
+Take positive binary integers \(W,H',a,b,N\), sorting the
+tile sides so that \(a<b\). Suppose the hypotheses of
+Theorem~\ref{thm:test} hold for positive integer multiplicities.
+Take coprime positive integers \(p_0,q_0\) satisfying
+\begin{equation}\label{raw}
+ \begin{gathered}
+ b/a<p_0/q_0<f/(f-1),\qquad N=t(fq_0+sp_0),\\
+ 0\le H'-H<\min(b-a,a-s(b-a)),\\
+ U=q_0 b,\qquad \delta=p_0 a-q_0 b .
+ \end{gathered}
+\end{equation}
+For \(1\le i<p_0\) with \(iq_0\equiv1\bmod p_0\),
+suppose further that
+\begin{equation}\label{guard}
+                (t-c_*)\delta\le\frac{b+i\delta}{p_0}.
+\end{equation}
+Then the least width at height \(H'\) for \(N\) copies of
+the \(a\times b\) tile is
+\[
+                       tq_0b+(t-c_*)\delta ,
+\]
+both for integral counts and for fractional weight \(N\).
+Tiles admit real translations, independently chosen quarter
+turns and boundary contact. The hypotheses can be recognized
+in polynomial bit time. Every affirmative instance in this
+family has a certificate of linear bit length with polynomial
+bit-time verification and tile lookup, without listing the lanes.
+\end{theorem}
+\FloatBarrier
+
+\section{The count that bounds the saving}\label{lower}
+
+Number the packets of a word by \emph{rounds}
+\(1,\ldots,M\). A tall job is described by \((n,j)\),
+where \(n\) is its one-based rank among the tall packets and
+\(j\) counts the earlier short packets. Its round is \(n+j\),
+and its starting height is
+\[
+       (n-1)b+ja=(n+j-1)a+(n-1)(b-a).
+\]
+All packet endpoints are ordered first by the number of
+completed packets, then by the number of completed tall ones.
+This follows from \eqref{basic}. A \emph{track} consists of
+pairwise disjoint tall intervals, even from different words.
+
+\begin{lemma}[Repeated ranks {\cite[Section~3]{Tall}}]\label{bound}
+Under \eqref{basic} and \(e>0\), every weighted schedule
+with saving \(c\) satisfies
+\[
+                       (KC-h)c\le Ct .
+\]
+\end{lemma}
+\begin{proof}
+Write \(d=t-c\). Color the tall jobs with portions of a
+color interval of length \(d\). Proceed in order of starting
+height, releasing the colors at a job's upper endpoint.
+Give each job disjoint available portions of total length
+equal to its weight. The bound on active weight makes this
+possible. Using intervals of available colors from left to
+right gives a finite partition of the color interval into
+parts carrying tracks. Use the lengths of the parts as track
+weights, allowing empty tracks.
+
+In one track two jobs cannot share a round, and in consecutive
+occupied rounds their ranks must increase strictly. Indeed
+the later starting height must increase by at least \(b\).
+Thus any consecutive run has length at most \(s\), and
+a track has at most \(M-1\) jobs. Call a track of this size
+full. As \(M-1>s\), it has two nonempty runs separated by
+one idle round. The first run starts at round one. Its
+ranks must be \(1,\ldots,p\) since a rank is at most its
+round and the ranks must increase. Reversing the order gives
+the suffix with final rank \(s\). Its length is \(M-1-p\),
+so its first rank is \(p-R+1\). In particular \(R\le p\le s\).
+Every rank occurs once and precisely the \(R\) ranks in
+\([p-R+1,p]\) occur twice.
+
+Put \(D=(M-1)d-st\). This is the total weight of missing
+jobs relative to full size, so the full tracks have weight
+at least \(d-D\). There are just \(K-2\) ranks divisible
+by \(R\) among \(1,\ldots,s\) since \(B<R\). Every one occurs
+in the schedule with weight \(t\), while a full track has
+\(K-1\) jobs at those ranks. Hence
+\[
+                     (K-1)(d-D)\le(K-2)t .
+\]
+Using \(D=Rt-(s+R)c\) gives the result.
+\end{proof}
+
+For equality before rounding, every track of smaller size
+would have to avoid ranks divisible by \(R\). A rounded
+saving may leave room for some such jobs. The next sections
+organize precisely these additional jobs.
+
+\section{How many blocks are needed?}\label{reduce}
+
+The main construction will prove the following statement.
+A \emph{block} is a layout used as a unit when placing several
+layouts side by side.
+
+\begin{proposition}\label{block}
+For every positive usable \(A\), there is a block of
+\(t_A=Kc_A-A\) lanes saving \(c_A\). The position and type
+of any one packet can be computed in polynomial bit time.
+\end{proposition}
+
+We first show why these particular sizes suffice.
+The definitions give
+\begin{equation}\label{ident}
+ \begin{gathered}
+ eC-Rh=B,\qquad C=Kh+(K-1)J,\\
+ 0\le u_A<h,\qquad hD_A=AB+eu_A,\qquad D_A>A .
+ \end{gathered}
+\end{equation}
+The last inequality uses \(B=h+J>h\).
+
+\begin{lemma}\label{arith}
+The test of Definition~\ref{usable} takes a bounded number of
+arithmetic operations. The integer \(1\) passes this test
+exactly when \eqref{all} holds. If \(1\) is usable then
+every positive \(A\) is usable or can be written \(A=m+A'\),
+with \(m\ge1\) and \(A'\) usable, so that
+\(c_A=mc_1+c_{A'}\). Here \(c_0=u_0=0\).
+\end{lemma}
+\begin{proof}
+The operation count follows directly from the test.
+Since \(u_1=(K-1)D_1-c_1+1\), the first inequality
+in \eqref{cap} for \(A=1\) is equivalent to
+\[
+      u_1\le rD_1\quad\Longleftrightarrow\quad
+      D_1<c_1\quad\Longleftrightarrow\quad(e-1)c_1<R .
+\]
+By \eqref{ident}, \(u_1\le rD_1\) is also equivalent
+to \((e-1)u_1\le rB\), which implies
+\((m_1-1)(e-1)<B\). For \(e=1\) this last inequality is automatic.
+
+It remains to check the disjunction when \(g\nmid r\).
+Write \(\lambda=e-J\). Since
+\(g=\max(1,(K-1)\lambda-1)\), we have \(\lambda\ge2\).
+Now \eqref{ident} gives
+\[
+ c_1=K+1,\qquad D_1=\lambda+1,\qquad
+ u_1=g=r\lambda+\lambda-1 .
+\]
+Thus \(m_1\ge\lambda+1=D_1\), with equality if \(u_1\le rD_1\).
+This proves the assertion for \(1\).
+
+Assume now that \(1\) is usable. If \(u_1=0\) then all
+residues vanish. Otherwise, every \(A\) with \(u_A<u_1\)
+is usable. Indeed, when \(g\mid r\), we have \(m_A\le m_1\)
+and
+\[
+     \frac{u_A}{D_A}=\frac{hu_A}{AB+eu_A}
+                 \le\frac{hu_1}{B+eu_1}=\frac{u_1}{D_1}\le r
+                 \qquad(A\ge1).
+\]
+When \(g\nmid r\), we have \(u_1=g\). The condition
+\(g\mid J\) implies \(g\mid B,h,C\), so \(u_A<u_1\)
+forces \(u_A=0\).
+
+If \(A\) is unusable, then \(u_A\ge u_1>0\).
+Since \(u_A\) is the least nonnegative residue of \(Au_1\)
+modulo \(h\), the integer \(m=\fl{u_A/u_1}\) satisfies
+\(1\le m\le A\). Hence
+\[
+             A'=A-m,\qquad u_{A'}=u_A-mu_1<u_1 .
+\]
+The preceding argument applies to \(A'\), and substitution
+gives \(c_A=mc_1+c_{A'}\).
+\end{proof}
+
+\begin{proof}[Theorems~\ref{thm:test} and~\ref{thm:all}
+assuming Proposition~\ref{block}]
+A simple block of \(K\) lanes saves one. Number its lanes
+from zero. In lane \(i\) put the \(f\) short packets together
+after \(v_i=\min(iR,s)\) tall packets. Give those first \(v_i\)
+packets the left coordinate \(iU+(i-1)\delta\), and the rest
+the left coordinate \(iU+i\delta\). The first lane has no
+initial tall packets and the last has no final tall ones.
+The initial tall packets in the next lane end by the end of
+the current short run since \(Rb<fa\). These observations
+give containment and separation.
+
+Set \(A=A_*\). For \(A>0\), apply
+Proposition~\ref{block} directly if possible, and otherwise
+use Lemma~\ref{arith} to concatenate \(m\) copies for 1
+and at most one further block. Together they give
+\(Kc_A-A\) lanes saving \(c_A\). Since \(c_A\le c_*\),
+append \(c_*-c_A\) simple blocks. This also works for \(A=0\),
+starting with no lanes. Complete to \(t\) by adding
+\(t-Kc_*+A\) lanes at full width. There are at most four
+types of blocks in the description, including individual lanes.
+A division locates a copy. Lemma~\ref{bound} proves optimality.
+
+By Lemma~\ref{arith} this also proves the uniform conclusion
+under \eqref{all}. Suppose \(e\le K\). For \(J<e\) we have
+\(c_1=K+1\), so
+\((e-1)c_1=Ke+e-K-1<Ke+J-1=R\).
+If \(J\ge e\), then \(B\ge Ke-1\) and
+\[
+      (K-2)(Ke-1)-(e-1)(h-1)=(K-e)h\ge0 .
+\]
+Thus \((e-1)u_1\le rB\), again giving \eqref{all}.
+\end{proof}
+
+\section{Exceptional tracks}\label{table}
+
+Fix a positive usable \(A\). In this section and until the
+end of Section~\ref{access} abbreviate \(c=c_A\), \(u=u_A\),
+\(D=D_A\), \(t=t_A\), and set \(q=D-A\). In particular
+\(q>0\). We will build \(D\) tracks with \(M-2\) jobs each,
+called exceptional, and add full tracks as needed.
+For reference,
+\begin{equation}\label{book}
+    t=Kc-A,\qquad
+    u=(K-1)D-c+A,\qquad qB=DJ+eu .
+\end{equation}
+The first two identities follow from the definitions,
+and the last uses \eqref{ident}.
+
+\subsection{Allocating the extensions}
+Give the exceptional tracks labels \(i=0,\ldots,D-1\).
+Distribute \(u\) units in label order, filling each label
+to \(r=K-2\) before moving on. Let \(\eta_i\) denote the
+allotment to label \(i\) in this construction.
+There are \(m_A\) positive allotments and at most three
+consecutive ranges of constant allotment. In particular
+\begin{equation}\label{ext}
+        0\le \eta_i\le K-2,\qquad \sum_{i=0}^{D-1}\eta_i=u .
+\end{equation}
+Each label will have
+\[
+                     w_i=J+e\eta_i
+\]
+omissions. This is positive and strictly smaller than \(B\).
+For \(e>1\) this follows from
+\(e\eta_i\le(K-2)e<(K-1)e-1=h\). For \(e=1\),
+\(u\le K-3\), so no label receives a full allotment.
+
+\subsection{Omitting cells on diagonals}
+For each label draw rows \(\ell=0,\ldots,K\) and columns
+\(x=1,\ldots,B\). List the labels in order, \(w_i\)
+copies of label \(i\). By \eqref{book} the length is \(qB\).
+Divide the list into \(q\) groups of length \(B\).
+If one group starts with label \(k\), and its \(x\)-th entry
+is \(i\), omit the cell
+\begin{equation}\label{omit}
+                  (\ell,x)=(K+k-i,x)
+             \quad\text{on label }i .
+\end{equation}
+To see why this rule is legal, first consider the labels
+with positive allotments. For \(1\le i<m_A\), the list entry
+where label \(i\) starts has zero-based position
+\[
+     i(J+er)=i\bigl(B-(e-1)\bigr).
+\]
+Such an \(i\) requires \(e>1\). By \eqref{cap} the entry lies
+strictly inside group \(i-1\), numbering groups from zero.
+That group begins with label \(i-1\), since the preceding
+label started by its left boundary. If label \(i\) continues
+into the next group, it starts that group. It cannot reach
+another group since \(w_i<B\). Consequently the only rows
+with omissions on labels of positive allotment are \(K\)
+and \(K-1\), and omissions on \(K-1\) have \(x>1\).
+This includes label zero, whose omissions are all on row \(K\).
+
+If \(m_A=D\), this accounts for every omission. Otherwise
+either \(u=0\) or \(g\mid r\). In both cases each \(w_i\)
+is a multiple of \(g\), since \(g\mid J,B,h,C,u\), including
+the case of a partial allotment. Each group begins with at least
+\(g\) copies of its first label. At most \(B-g\le KJ\)
+positions remain. These need at most \(K\) further labels,
+so \(\ell\ge0\).
+No label can start two groups because \(w_i<B\).
+
+On row zero of each label the omitted cells form a terminal
+segment, since reaching \(\ell=0\) leaves no further change
+of label within that group. The omissions on row \(K\) form
+an initial segment. Neither end row disappears.
+Write \(Z=-i-\ell\) for the \emph{diagonal} of a row. Within
+one group exactly one cell per column is omitted from
+\(Z=-K-k\), and its row number cannot increase as \(x\)
+increases. Different groups have different diagonals.
+
+Now extend rows \(1,\ldots,\eta_i\) of label \(i\) through
+column \(R=B+e\) with all additional cells occupied.
+The following detail is important for the last possible
+extended row.
+
+\begin{lemma}\label{touch}
+Each extended row is intact. The row immediately following
+an extended row has its first cell present.
+\end{lemma}
+\begin{proof}
+By \eqref{ext}, an extended row has number at most \(K-2\).
+We have just seen that the first possible omission on a
+label with extensions is on row \(K-1\), in a column \(x>1\).
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[plate,x=.75cm,y=.67cm]
+\foreach \labeln/\xshift in {0/0,1/9}{
+\begin{scope}[shift={(\xshift,0)}]
+ \node[anchor=west,font=\sffamily\small] at (-.2,5.48){Label \(\labeln\)};
+ \foreach \row in {0,...,3}{
+   \node[anchor=east,font=\footnotesize] at (-.14,3.5-\row){\(\row\)};
+   \foreach \x in {1,...,4}{
+     \def\paint{pale}
+     \ifnum\row=0\def\paint{sand}\fi
+     \ifnum\row=3\def\paint{sand}\fi
+     \filldraw[edge,fill=\paint] (\x-1,3-\row) rectangle ++(1,1);
+   }}
+ \foreach \x in {1,...,4}{
+   \node[font=\footnotesize] at (\x-.5,4.46){\(\x\)};
+   \node at (\x-.5,3.5){\(\x\)};
+   \node at (\x-.5,2.5){\(\x\)};
+   \pgfmathtruncatemacro{\nn}{6+\x}
+   \node at (\x-.5,1.5){\(\nn\)};
+   \node at (\x-.5,.5){\(\nn\)};
+ }
+ \ifnum\labeln=0
+  \foreach \x in {5,6}{
+    \node[font=\footnotesize,blue] at (\x-.5,4.46){\(\x\)};
+    \filldraw[edge,fill=deep] (\x-1,2) rectangle ++(1,1);
+    \node at (\x-.5,2.5){\(\x\)};}
+  \foreach \x in {1,2,3}{
+    \filldraw[edge,fill=white] (\x-1,0) rectangle ++(1,1);
+    \draw[accent,thick] (\x-.74,.24)--++(.48,.52)
+                        (\x-.74,.76)--++(.48,-.52);}
+
+ \else
+  \filldraw[edge,fill=white] (3,1) rectangle ++(1,1);
+  \draw[accent,thick] (3.26,1.24)--++(.48,.52)
+                       (3.26,1.76)--++(.48,-.52);
+ \fi
+ \foreach \row in {0,...,3}{
+   \pgfmathtruncatemacro{\diag}{-\row-\labeln}
+   \ifnum\diag=-3
+    \draw[accent,line width=1.12pt] (0,3-\row) rectangle ++(4,1);
+   \fi}
+\end{scope}}
+\node[anchor=west,font=\footnotesize\sffamily] at (0,-.76){The one omission group};
+\foreach \x/\i in {0/0,1/0,2/0,3/1}{
+  \filldraw[edge,fill=white] (5+\x,-1.26) rectangle ++(1,1);
+  \node at (5.5+\x,-.76){\(\i\)};}
+\node[anchor=west,font=\footnotesize] at (9.45,-.76){\(Z=-3\)};
+\end{tikzpicture}
+\caption{Two exceptional tracks for Example~\ref{demo}. Each
+occupied cell shows its tall rank. The first label extends
+into columns 5 and 6. The four crosses lie on a single
+diagonal, outlined in a heavier stroke.}
+\label{fig:two}
+\end{figure}
+
+\subsection{Reading the jobs}
+A \emph{layer} is a group of consecutive lanes. Indices of
+layers are integers in increasing order from left to right.
+A track will make its visits to the layers in decreasing order.
+For a surviving cell \((\ell,x)\) of label \(i\), define its
+band \(v\), tall rank \(n\), and layer \(z\) by
+\begin{equation}\label{job}
+ \begin{gathered}
+ v=\max(0,\min(K-2,\ell-1)),\qquad Z=-i-\ell,\\
+                     n=vR+x,\qquad z=Z+v.
+ \end{gathered}
+\end{equation}
+Thus the bands divide the ranks into consecutive groups
+of \(R\), with only \(B\) ranks in the last band.
+No row of that last band is extended, so \(1\le n\le s\).
+
+Write \(w\) for the number of earlier omissions on label \(i\),
+in row order. Prescribe the number \(j\) of earlier short
+packets by
+\begin{equation}\label{prior}
+  j=\begin{cases}
+       0&\ell=0,\\
+       f-\ell e-w+e\min(\ell-1,\eta_i)&1\le\ell<K,\\
+       f&\ell=K.
+    \end{cases}
+\end{equation}
+
+\begin{lemma}\label{visits}
+The cells of each label describe three visits in layers
+\(-i,-i-1,-i-2\), in that order. A visit uses a job
+in each of a nonempty interval of rounds, with strictly
+increasing tall ranks. Between consecutive visits there is
+one idle round. The jobs in a label form a track.
+\end{lemma}
+\begin{proof}
+The initial row gives a prefix in layer \(-i\) and the
+last row a suffix in layer \(-i-2\). All middle rows give
+layer \(-i-1\). On them \(e\le j\le f-e\).
+Indeed, on the extended rows \(j=f-e\) by Lemma~\ref{touch}.
+Elsewhere the lower bound follows from
+\[
+        j\ge f-(K-1)e-w_i+e\eta_i=e .
+\]
+When the first row after an extension starts, its first
+cell has the same \(j\) as the preceding cell, again by
+Lemma~\ref{touch}. Through the middle rows \(j\) never
+increases. The tall ranks increase strictly because the
+successive bands have length at most \(R\).
+
+Every label has \((K+1)B+e\eta_i-w_i=(K+1)B-J=M-2\)
+surviving cells. The one-based ordinal of a middle cell is
+\[
+            \ell B+x-w+e\min(\ell-1,\eta_i).
+\]
+By \eqref{job} and \eqref{prior}, its round \(n+j\)
+is this ordinal plus one. The initial prefix has round
+equal to its ordinal. The suffix ends in round \(M\),
+with rounds two greater than their ordinals.
+This proves the visit and idle-round claims. Consecutive
+rounds with strictly increasing tall ranks give disjoint
+intervals, and one idle round suffices for separation
+regardless of rank by \eqref{basic}.
+\end{proof}
+
+\begin{example}\label{jobs}
+For label zero of Figure~\ref{fig:two}, the middle visit
+uses ranks 1 through 10 with five earlier short packets.
+It occurs in rounds 6 through 15, between a prefix in
+rounds 1 through 4 and a final job in round 17.
+Label one has the same prefix. Its middle uses ranks
+\(1,2,3,4\) and \(7,8,9\), with counts \(j=5\)
+and \(j=3\) respectively. Its suffix uses \(7,8,9,10\)
+in rounds 14 through 17.
+\end{example}
+\FloatBarrier
+
+\section{Balancing the tall ranks}\label{balance}
+
+Each label is now a track. We still have to make words.
+There should be equally many jobs of each tall rank in
+a layer. Also, the numbers of earlier short packets must
+allow a nondecreasing sequence along each lane. We add
+full tracks, called \emph{ordinary} here, to meet these
+requirements. The balancing follows the diagonal method
+in \cite[Section~5]{Short}. We include the proof because
+the extensions on several labels and the change from
+covers to tracks affect the boundary comparisons.
+
+\subsection{Counting by diagonal}
+Let \(A_v^Z(x)\) count the exceptional jobs of band \(v\),
+column \(x\) and diagonal \(Z\). Their layer is \(Z+v\).
+Use zero for ranks beyond \(s\). Let \(A_v^Z(x,j_0)\)
+count only those with \(j\le j_0\). Define
+\[
+       V_v^Z(x)=\sum_{0\le w<v} A_w^Z(x).
+\]
+At a fixed \(Z\), the total \(V_{K-1}^Z(x)\) equals \(P_Z\)
+for \(1\le x\le B\) and \(X_Z\) for \(B<x\le R\),
+independently of the column in each interval. Indeed on
+the first columns each omission group removes one cell
+on a fixed diagonal. In the remaining columns we count
+the extensions, giving
+\begin{equation}\label{diag}
+ \begin{gathered}
+ X_Z=\#\{(i,\ell):0\le i<D,\ 1\le\ell\le \eta_i,\
+                        i+\ell=-Z\},\\
+ \sum_Z P_Z=(K+1)D-q=:P',\qquad \sum_Z X_Z=u .
+ \end{gathered}
+\end{equation}
+
+\begin{lemma}\label{orders}
+At any integer cutoff \(0\le j_0\le f\),
+\begin{equation}\label{firstorder}
+       V_v^Z(x)+A_v^Z(x,j_0)
+                   \quad\text{is nonincreasing in }x .
+\end{equation}
+At each boundary \(1\le v\le K-2\) one has
+\begin{align}
+ P_Z-V_v^Z(1)-A_v^Z(1,j_0)
+ &\ge X_{Z+1}-V_{v-1}^{Z+1}(R)-A_{v-1}^{Z+1}(R,j_0).
+ \label{secondorder}
+\end{align}
+The latter comparison holds also when both \(A\) terms are
+omitted.
+\end{lemma}
+\begin{proof}
+For fixed \(Z\) read the cells in column \(x\le B\)
+by increasing row number. Between consecutive columns,
+up to \(B\), the one omitted row, if any, can only move
+to a smaller row number or stay. Match the surviving cells
+in order. Each matched cell stays in its row or goes to
+a larger row number. Staying keeps the same label and
+earlier-short count since the two cells are consecutive.
+A move increases the band, except at the two outside
+junctions. There \(j\) increases, from zero to a middle
+count or from a middle count to \(f\).
+Thus the pair \((v,j)\) cannot decrease in lexicographic
+order. Past column \(B\) only intact extensions continue,
+with unchanged \(j\). This proves \eqref{firstorder}.
+
+At the boundary match every cell in column \(R\) to the first
+cell of the next row on the same label. By Lemma~\ref{touch}
+that cell is present. Its diagonal decreases by one, its
+band increases by one, and \(j\) is unchanged. Consequently
+all cells counted on the right of \eqref{secondorder} map
+injectively to cells counted on the left. The same matching
+works with just a cutoff on the band.
+\end{proof}
+
+\subsection{Completing the visits}
+An ordinary track starts in layer \(z\). It uses the first
+\(p\) ranks with \(j=0\) there and the ranks \(p-R+1\)
+through \(s\) with \(j=f\) in layer \(z-1\), where \(R\le p\le s\).
+The two visits are separated by one idle round since
+\(p-R+1+f=p+2\).
+Prescribe its multiplicity \(W_{p,z}\) for
+\(1\le v\le K-2,\ z=Z+v\) by
+\begin{align}
+  W_{vR+x,z}&=V_v^Z(x)-V_v^Z(x+1)
+                 &&(1\le x<R),\label{w1}\\
+  W_{vR,z}&=P_Z-V_v^Z(1)-X_{Z+1}+V_{v-1}^{Z+1}(R).
+                 \label{w2}
+\end{align}
+Use zero outside these formulas. For \(x>B\) the
+difference in \eqref{w1} vanishes, so the support is
+within \(R\le p\le s\).
+Both multiplicities are nonnegative, by \eqref{firstorder}
+at band \(v-1\) and cutoff \(f\), and by the last statement
+of Lemma~\ref{orders}.
+
+\begin{lemma}\label{balancelemma}
+After adding the ordinary tracks, each layer \(z\) has
+the same number \(T_z\) of jobs at every tall rank.
+For every cutoff \(j_0\), the count with \(j\le j_0\)
+in a given layer is nonincreasing with the rank.
+\end{lemma}
+\begin{proof}
+Subtract the count through \(j_0<f\) at rank \(n+1\)
+from that at rank \(n\), in the same layer \(z\), for
+\(1\le n<s\). The ordinary tracks contribute \(W_{n,z}\),
+since only their prefixes contribute.
+For \(n=vR+x,\ 1\le x<R\), the total difference is
+\[
+ V_v^Z(x)+A_v^Z(x,j_0)-V_v^Z(x+1)-A_v^Z(x+1,j_0)
+       \quad (Z=z-v).
+\]
+This holds also at \(v=0\) since \(V_0^Z=0\).
+For \(n=vR\) the total difference equals the left side
+of \eqref{secondorder} minus its right side. Both are
+nonnegative.
+
+At \(j_0=f\), the ordinary suffixes now contribute an
+additional \(-W_{n+R,z+1}\), from entries at \(n+1\).
+This cancels the previous expression exactly. For \(x>0\)
+use \(V_{v+1}^Z=V_v^Z+A_v^Z\) in \eqref{w1}, and for
+\(n=vR\) use \eqref{w2} with \(v+1\). In the last band
+only \(x,x+1\le B\) are compared, so \(V_{K-1}^Z=P_Z\)
+is constant. At the final boundary the extension of
+\eqref{w2} to \(v+1=K-1\) gives zero since
+\(V_{K-1}^Z(1)=P_Z\) and \(V_{K-2}^{Z+1}(R)=X_{Z+1}\).
+\end{proof}
+
+We record the cumulative count \(S_z(n)\) of ordinary
+tracks starting at \(z\) with \(p<n\). For
+\(1\le n=vR+x\le s+1,\ 1\le x\le R\),
+\begin{equation}\label{prefix}
+       S_z(n)=\sum_{\ell=1}^v(P_{z-\ell}-X_{z-\ell+1})
+                                  -V_v^{z-v}(x).
+\end{equation}
+Indeed \eqref{w1} telescopes across each successive band
+and \eqref{w2} gives the boundary term.
+Let \(Q_z=S_z(s+1)\), the total starting in layer \(z\).
+At rank 1 the number of jobs in addition to the \(Q_z\)
+prefixes is \(A_0^z(1)+W_{R,z+1}=P_z-X_{z+1}\).
+Consequently
+\begin{equation}\label{size}
+ T_z=Q_z+P_z-X_{z+1}
+     =\sum_{\ell=0}^{K-2}(P_{z-\ell}-X_{z-\ell})-X_{z+1},
+\end{equation}
+using \(V_{K-2}^{z-K+2}(B+1)=X_{z-K+2}\).
+For example, all layers with lanes for Figure~\ref{fig:two}
+are shown below.
+\[
+\begin{array}{c|rrrrrr|r}
+ z&-4&-3&-2&-1&0&1&\text{Total}\\\hline
+ P_z&1&1&2&2&1&0&7\\
+ X_z&0&0&0&1&0&0&1\\
+ Q_z&0&1&1&1&1&1&5\\
+ T_z&1&2&2&3&2&1&11
+\end{array}
+\]
+The five ordinary tracks have prefix lengths \(6,6,10,10,10\)
+in increasing order of starting layer.
+
+\begin{corollary}\label{totals}
+The construction has \(t\) jobs at every tall rank
+and uses \(t-c\) tracks.
+\end{corollary}
+\begin{proof}
+By \eqref{size}, \eqref{diag} and \eqref{book},
+\[
+ \sum_z T_z=(K-1)P'-Ku=Kc-A=t .
+\]
+The number of tracks is
+\(\sum_z Q_z+D=t-P'+u+D=t-c\).
+\end{proof}
+
+\section{From tracks to actual positions}\label{positions}
+
+For a layer \(z\), sort its jobs at each tall rank \(n\)
+by increasing number \(j\) of earlier short packets.
+By Lemma~\ref{balancelemma}, the numbers in a fixed
+position of these lists are nondecreasing in \(n\).
+They give a word. Insert enough short packets to realize
+each value of \(j\), putting the remaining short packets
+at the end. Put these \(T_z\) words into lanes from left
+to right. At a fixed round the number of earlier short
+packets is nondecreasing across those lanes, because each
+tall rank occurs no later in a lane on the left.
+
+\begin{lemma}\label{order}
+Ties can be resolved so that during a visit to one layer
+a track never moves to a lane farther right.
+\end{lemma}
+\begin{proof}
+In consecutive rounds of one visit the ranks \(n,n'\)
+satisfy \(n'>n\). Since \(n'+j'=n+j+1\), we have
+\(j'\le j\). With strict inequality all lanes weakly
+to the right of the previous position have too many
+earlier short packets at the new rank, so the new job
+is farther left. With equality \(n'=n+1\). Process
+the ranks successively, assigning continuations with the
+same \(j\) to the leftmost slots of their new tied group
+in order of their previous lane. Since counts do not
+decrease along a lane, the first index of that group is
+at or to the left of each previous index. Those previous
+indices are distinct, so every such continuation can
+stay or move left. Other ties may be broken arbitrarily.
+\end{proof}
+
+\begin{proposition}\label{fixed}
+The words admit fixed packet positions in width \(tU+(t-c)\delta\).
+\end{proposition}
+\begin{proof}
+At layer \(z\) and round \(r\) let \(F_z(r)\) count
+tracks starting in layers strictly to the left of \(z\),
+together with tracks visiting \(z\) whose visit there
+ends strictly before \(r\). At a packet in global lane
+\(i\), numbered from zero, set
+\[
+ \begin{aligned}
+ l&=F_z(r)+\#\{\text{earlier lanes of this layer tall
+                                          in round }r\},\\
+ l'&=l+\ind{\text{this packet is tall}} .
+ \end{aligned}
+\]
+Assign the horizontal interval
+\begin{equation}\label{position}
+               [iU+l\delta,\ (i+1)U+l'\delta).
+\end{equation}
+Both offsets lie between zero and the number of tracks,
+so this respects the walls and gives the required width.
+
+Within a layer, facing offsets agree at a common round.
+For a fixed lane the right offset \(l'\) is nondecreasing
+with the round. A track continuing a visit can only move
+left by Lemma~\ref{order}, and after its last job it is
+included in \(F_z\). At a fixed round the number of earlier
+tall packets is nonincreasing across the layer. Thus a
+packet of round \(r\) can overlap in height only rounds
+\(r,r+1\) of the next lane of this layer. Indeed the
+beginning of the same round on the right is no later
+than the beginning on the left, and two rounds apart
+always give separation by \eqref{basic}. The offset
+comparisons give horizontal separation in both cases.
+
+At a boundary from \(z\) to \(z+1\) the left packet may
+overlap any of the three rounds \(r-1,r,r+1\) on the right.
+Every track counted at the right edge of the last lane
+in \(z\) contributes to \(F_{z+1}(r')\) for \(r'\ge r-1\).
+Indeed it either started in a layer at or to the left
+of \(z\), or its visit to \(z+1\) ended at least two
+rounds before the first job of its visit to \(z\), which
+has begun by \(r\). The same comparison holds across
+empty layers, since a visit cannot cross one.
+Thus adjacent lanes are horizontally ordered at every
+height. This proves separation everywhere.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[plate,x=.505cm,y=.55cm]
+\foreach \i in {0,1,2}{
+ \begin{scope}[shift={({8.35*\i},0)}]
+  \node[anchor=west,font=\sffamily\small] at (-.1,4.72){Label \(\i\)};
+  \foreach \ell in {0,...,3}{
+   \foreach \x in {0,...,4}{
+    \def\paint{pale}
+    \ifnum\ell=0\def\paint{sand}\fi
+    \ifnum\ell=3\def\paint{sand}\fi
+    \filldraw[edge,fill=\paint] (\x,3-\ell) rectangle ++(1,1);}}
+   \ifnum\i<2
+    \foreach \x in {5,6}{\filldraw[edge,fill=deep] (\x,2) rectangle ++(1,1);}
+    \draw[blue,line width=1.15pt] (0,1) rectangle (1,2);
+    \fill[ink] (.5,1.5) circle[radius=2.1pt];
+   \fi
+ \end{scope}}
+\foreach \i/\y/\x in {0/0/0,0/0/1,0/0/2,0/0/3,1/1/4,
+                  1/0/0,1/0/1,1/0/2,2/1/3,2/1/4}{
+ \begin{scope}[shift={({8.35*\i+\x},\y)}]
+   \filldraw[edge,fill=white] (0,0) rectangle (1,1);
+   \draw[accent,thick] (.21,.22)--(.79,.78) (.21,.78)--(.79,.22);
+ \end{scope}}
+\foreach \x/\lab in {0/0,1/0,2/0,3/0,4/1,9/1,10/1,11/1,12/2,13/2}{
+  \filldraw[edge,fill=white] (4+\x,-1.95) rectangle ++(1,1);
+  \node at (4.5+\x,-1.45){\(\lab\)};}
+\node[anchor=east,font=\footnotesize] at (3.82,-1.45){First};
+\node[anchor=east,font=\footnotesize] at (12.78,-1.45){Second};
+\end{tikzpicture}
+\caption{Two extended labels at \(K=3,\ e=2,\ J=2,\ A=1\).
+The two omission groups give the label lists below the tables.
+The two dots indicate the first cells after the
+extended rows. The second such row also has an omission in
+column 5. Only its first cell must be present.}
+\label{fig:multiple}
+\end{figure}
+
+\begin{example}
+In Figure~\ref{fig:multiple}, \(f=8,\ s=12,\ R=7,\ B=5\)
+and \(h=3,\ C=13\). We have \(c_1=5,\ u_1=2,\ D_1=3\).
+Thus \(r=1\) in \eqref{cap} requires two labels with
+extensions. On label one the omission in column 5
+of row 2 illustrates the boundary case in Lemma~\ref{touch}.
+The resulting \(14\) lanes use nine tracks.
+\end{example}
+\FloatBarrier
+
+\section{Reading a packet without constructing the tables}\label{access}
+
+We finish Proposition~\ref{block} with an explicit indexing
+algorithm. Its arguments are integer parameters and a lane
+and round. The calculation of a packet's left coordinate
+uses \(U,\delta\) only in \eqref{position}. Thus it suffices
+to compute the integer offsets. We use \eqref{prefix} with
+the argument of \(S_z\) clamped to \([1,s+1]\).
+
+\subsection{Locating the lane}
+Number the list positions for the omissions from zero.
+Let \(L(i)=\sum_{j<i}w_j\), and let \(I(x)\) be the
+label containing position \(x\), characterized by
+\(L(I(x))\le x<L(I(x)+1)\). Each calculation uses only
+the three ranges of constant \(w_i\).
+
+For each of the two diagonal populations \(P_Z,X_Z\)
+we can compute a sum over any integer interval, and the
+same sum with weight \(Z\). For \(X_Z\) this follows
+from \eqref{diag} on each range of constant \(\eta_i\),
+by counting pairs of integers in two intervals with
+given sum \(-Z\). To see the calculation explicitly,
+for intervals \([0,x),[0,y)\) their number at sum \(k\) is
+\[
+ (k+1)_+-(k+1-x)_+-(k+1-y)_++(k+1-x-y)_+,
+ \qquad a_+=\max(a,0).
+\]
+Translation handles arbitrary endpoints. The desired sums
+now use only sums of integers and squares.
+
+The same computation counts all \((i,\ell)\) with
+\(i+\ell=-Z\) in the unmodified tables. For \(P_Z\)
+subtract one at each
+\[
+                   -Z=K+I(jB),\qquad 0\le j<q .
+\]
+These corrections occur in increasing order. For each
+interval of labels of constant \(w_i=w\) beginning at
+\(i_0\), the relevant \(j\)'s form an interval found by
+division or binary search. On it,
+\[
+                  I(jB)=i_0+\fl{\frac{jB-L(i_0)}w}.
+\]
+The sum uses a single Euclidean floor sum. In detail, for
+nonnegative integer coefficients, first remove quotient
+parts in \(\sum_{i=0}^{n-1}\fl{(ai+b)/m}\), \(m>0\).
+For \(0\le a,b<m\) write \(an+b=ym+w\), \(0\le w<m\).
+If \(y=0\) the sum is zero. Otherwise \(a>0\), and
+counting by heights \(y-j\), \(0\le j<y\), gives
+\[
+          \sum_{i=0}^{n-1}\fl{\frac{ai+b}{m}}
+            =\sum_{j=0}^{y-1}\fl{\frac{mj+w}{a}} .
+\]
+Thus successive moduli follow Euclidean division.
+
+In \(\sum_{y\le z}T_y\) from \eqref{size}, the moving
+sum gives each \(P_Z-X_Z\) multiplicity
+\(\min(K-1,\max(0,z-Z+1))\), piecewise affine in \(Z\).
+The final \(X\) term is a single prefix. The moments
+therefore give the sum in polynomial bit time.
+Binary search over \(1-D-K\le z\le K-2\) finds the
+layer of the requested lane and its index in the layer.
+The range follows from \eqref{diag} and \eqref{size},
+since \(X_Z\) occurs only at diagonals of extended rows.
+
+\subsection{One job at a given rank}
+For \(V_0^Z(x)\) use zero. With \(1\le v\le K-2\)
+and \(x\le B\), count the same pairs for \(P_Z\) with
+\(\ell\le v\). If a group has this diagonal, subtract one
+when its omitted row in column \(x\) is at most \(v\).
+The group is found from \(I(jB)=-Z-K\), if it exists,
+and its label at column \(x\) is \(I(jB+x-1)\).
+For \(x>B\) count the pairs for \(X_Z\) with \(\ell\le v\).
+This gives \eqref{prefix}.
+
+At rank \(n\) in layer \(z\), ordinary tracks supply
+\(Q_z-S_z(n)\) jobs with \(j=0\) and
+\(S_{z+1}(n+R)\) with \(j=f\). Exceptional jobs can
+come only from labels \(-z,-z-1,-z-2\), one from each
+if present. Each label meets at most two omission groups.
+Thus \eqref{job} and \eqref{prior} give the counts directly.
+An order statistic recovers the earlier-short count
+\(j(n)\) in the requested lane. The round \(n+j(n)\)
+is strictly increasing in \(n\). Binary search now gives
+the packet type and the number \(j_*\) of earlier short
+packets at a specified round \(r\).
+
+\subsection{Reading the left edge}
+To compute \(F_z(r)\), first count the ordinary tracks
+starting to the left by summing \(Q_y\) for \(y<z\),
+using \eqref{size}, and add the number of labels with
+\(-i<z\). Add \(S_z(r)\) and the number of visits to
+\(z\) in exceptional tracks ending before \(r\).
+At most three labels are again relevant.
+
+At round \(r\), the ordinary tracks in layer \(z\)
+supply \(Q_z-S_z(r)\) jobs at zero and
+\(S_{z+1}(r-1)\) at \(f\). The latter expression uses
+the first suffix round \(p+2\). The exceptional jobs
+are explicit, since on a middle visit the requested
+ordinal is \(r-1\). Inverting the ordinal only requires
+skipping up to two intervals of omissions, then dividing
+over the ordinary and extended rows.
+
+Every active tall job of that round with \(j<j_*\)
+precedes the requested lane. For equality, all tall
+jobs in the group have rank \(n=r-j_*\). The group at
+that rank begins just after the values strictly below
+\(j_*\). Intersecting its indices with the preceding lanes
+counts exactly the remaining jobs. This gives \(l\)
+in \eqref{position}. If \(n\) is outside \(1,\ldots,s\),
+the group is empty.
+
+All integers used here have bit length at most a constant
+times the sum of the input bit lengths. Indeed every count
+and moment is bounded by a fixed-degree polynomial in the
+counts and dimensions. The searches and floor sums use
+polynomially many bit operations. Together with
+Proposition~\ref{fixed} and Corollary~\ref{totals}, this
+completes Proposition~\ref{block}.
+
+\section{Return to the five inputs}\label{physical}
+
+\begin{proof}[Proof of Theorem~\ref{thm:original}]
+For the upper bound, split every short packet into \(q_0\)
+rectangles of width \(b\) and every tall packet into \(p_0\)
+rectangles of width \(a\). Theorem~\ref{thm:test} gives the
+announced packing.
+
+We give the converse to avoid any assumption on the order
+or split of the tiles in a competing packing. The argument
+is the row-price method in \cite[Section~9]{Lanes} and
+\cite[Section~8]{Tall}. If the total weight exceeds \(N\),
+reduce weights to make the total exactly \(N\).
+
+A change of two lengths on an axis preserves feasibility if
+every sum fitting the old wall fits the new wall after the
+change, as in the conservative scales of \cite{FS}.
+Indeed map a starting coordinate \(x\) to the largest new
+sum whose old sum is at most \(x\), including the empty list.
+Appending a length proves containment and preserves every
+separation. If some rectangles share an interior point after
+the change, they intersected pairwise in their interiors before
+it. A finite family of pairwise intersecting open intervals has
+a common open interval. Applying this on both axes gives
+a region of positive area, proving that the load bound holds
+after the transformation as well. We may use half-open
+rectangles throughout, since finitely many such rectangles
+containing a point contain a common interior region above
+and to its right.
+
+Along the height,
+\[
+                 (M-1)b<H\le H'<(M+1)a.
+\]
+Every list with fewer than \(M\) sides fits in \(H\).
+A list of length \(M\) fits \(H'\) exactly when it has
+at most \(s\) long sides. Thus height \(H\) suffices,
+and the only multiset summing to it has \(f\) short and
+\(s\) long lengths.
+
+Put \(d=t-c_*,\ W_0=tq_0b,\ R_*=(b+i\delta)/p_0\).
+Since \(d\ge1\), \eqref{guard} gives \(\delta\le R_*\).
+Suppose that \(W<W_0+d\delta\). A disjoint row with
+\(x\) widths \(a\) and \(y\) widths \(b\) must have score
+\(q_0x+p_0y\le p_0q_0t\). For if the score had excess
+\(v\ge1\), then \(x\equiv iv\bmod p_0\), so
+\(x\ge iv-p_0(v-1)\). The excess width would satisfy
+\[
+            ax+by-W_0=\frac{bv+\delta x}{p_0}
+                 \ge vR_*-(v-1)\delta\ge R_* ,
+\]
+contradicting \eqref{guard}.
+
+Write \(k,l\) for the horizontal and vertical tile weights.
+Replace widths \(a,b\) by \(1,p_0/q_0\) in width \(p_0t\).
+Replace heights \(a,b\) by \(1,z\) in height \(f+sz\)
+for every \(1\le z\le f/(f-1)\). These changes are
+legal by the row bound and \((M-1)z\le f+sz\).
+The area inequality is
+\[
+                  k p_0/q_0+l z\le p_0t(f+sz).
+\]
+It is tight at the interior point \(z=p_0/q_0\), since
+\(k+l=N\). Consequently the two slopes agree, forcing
+\(l=sp_0t,\ k=fq_0t\).
+
+On a horizontal slice color the tile intervals by portions
+of \([0,1)\) of their weights, using the greedy coloring of
+Lemma~\ref{bound}. Almost every color gives a row of score
+\(p_0q_0t\). Indeed the integral of the mean score through
+the height is
+\[
+                    q_0lb+p_0ka=p_0q_0tH .
+\]
+The mean cannot exceed this constant score and is constant
+on each half-open strip between successive tile endpoints.
+Equality rows have \(x=p_0j,\ y=q_0(t-j)\) for an integer
+\(0\le j\le t\) by coprimality. They use width \(W_0+j\delta\),
+so \(j\le d-1\).
+
+Give the height interval of each vertical tile its weight
+divided by \(p_0\), and of each horizontal tile its weight
+divided by \(q_0\). At every height the total active weight
+of these intervals is \(t\), with tall weight at most \(d-1\).
+At internal endpoints the starting and ending weights agree.
+Follow a positive-weight path from zero to \(H\), subtract
+its smallest weight along the path and repeat, ignoring
+zero weights. At least one interval disappears at each step.
+The paths give a schedule of total weight \(t\).
+Each path uses \(f\) short and \(s\) tall intervals by the
+uniqueness of the height multiset. Its saving of at least
+\(c_*+1\) contradicts Lemma~\ref{bound}.
+
+\emph{Recognition.} Sort the tile sides and try both orders
+of the walls. At the chosen height \(H'\), \eqref{raw} gives
+\[
+         M=\fl{H'/a},\qquad
+         s=\fl{\frac{H'-Ma}{b-a}},\qquad f=M-s.
+\]
+Use the effective height \(H=fa+sb\). With \(A'=Kc_*-t\),
+\[
+  (M-1)d-st=ec_*-RA'\ge0 ,
+\]
+since \(A'\le hc_*/C\) and \(eC-Rh=B>0\).
+The inequality \(\delta\le R_*\) gives
+\((p_0-i)\delta\le b\), hence \(R_*\le b\).
+Thus \(st\delta\le(M-1)d\delta\le(M-1)b<H\).
+Now \(Na=q_0tH+st\delta\) gives
+\[
+      x=\fl{Na/H}=q_0t,\qquad
+      y=(N-fx)/s=p_0t,\qquad t=\gcd(x,y) .
+\]
+Require positive integral values, recover \(p_0,q_0\)
+and test every hypothesis. This uses polynomial bit time.
+A failure of recognition gives no conclusion for the
+unrestricted question.
+
+\emph{Positive certificates.} Let \(L\) be the maximum bit
+length of an input field. Record one bit for the axis choice,
+then \(f,s,t,p_0,q_0\) as unsigned \(L\)-bit fields with
+leading zeros. Reject all strings of other lengths or with
+nonbinary symbols. Require the five values to be positive,
+\eqref{basic}, \eqref{range}, \(1\) or \(A_*\) usable,
+and
+\[
+ \begin{gathered}
+   p_0a>q_0b,\qquad H\le H',\qquad
+   t(fq_0+sp_0)\ge N,\\
+   tq_0b+(t-c_*)(p_0a-q_0b)\le W .
+ \end{gathered}
+\]
+These conditions alone imply a packing by subdivision.
+If necessary keep only the first \(N\) tiles by rank.
+The guard and the slope restrictions are used for the
+upper bound on the count. Every feasible instance under
+the theorem's promises admits the recovered certificate.
+The fields fit because \(f,s\le H'\), and \(p_0,q_0,t\le W\)
+since each packet occurs and each lane occupies at least
+one unit of width.
+
+\emph{One address.} Divide the zero-based tile index by
+\(fq_0+sp_0\) to obtain its lane. For a block of
+Proposition~\ref{block}, the number of tiles up to and
+including tall rank \(n\) equals \(np_0+j(n)q_0\).
+Search these increasing endpoints. Division within the
+remaining short run, or the selected tall packet, gives
+the number of earlier packets of each type and the column
+in its packet. For simple blocks these counts follow
+directly from the three runs. Full-width individual lanes
+use all short packets first. Sum the widths of preceding
+blocks, then use \eqref{position} and the column index
+to get the horizontal coordinate. The counts of preceding
+packets give the bottom height. Restore the original axes.
+The argument in Section~\ref{access} proves polynomial bit
+cost without expanding a block.
+\end{proof}
+
+\section{An infinite family and a replay}\label{family}
+
+\begin{corollary}\label{exponential}
+For every integer \(k\ge1\), set
+\[
+ \begin{gathered}
+     t=30k+11,\qquad v=19k+6,\qquad
+     a=12v+1,\qquad b=13v+1,\\
+     H'=7a+10b,\qquad N=214t .
+ \end{gathered}
+\]
+The least width for \(N\) tiles, including finite fractional
+packing, is \(W=12tb+19k+7\). The narrower pallet of
+width \(W-1\) has more area than the prescribed tiles.
+Both tile lengths, both walls and the count can all be
+exponential in the input bit length.
+\end{corollary}
+\begin{proof}
+Use Example~\ref{demo} with \(p_0=13,\ q_0=12\).
+Then \(c_*=\fl{11t/30}=11k+4\), giving
+\(t-c_*=19k+7\). Also \(\delta=1,\ i=12\),
+so \eqref{guard} holds with equality. The area excess
+at width \(W-1\) is
+\[
+     (W-1)H'-Nab=(166k-146)v+23k-8>0 .
+\]
+Taking \(k=2^j\) gives input length \(\Theta(j)\),
+since all the fields are polynomial in \(k\).
+The tile lengths are coprime by \(13a-12b=1\).
+\end{proof}
+
+For comparison, the rounded construction in
+\cite[Section~7]{Tall} has parameters \(B=4,\ h=3\),
+\(K=3,\ M_{\rm aux}=15\) in its notation for the
+auxiliary size. Its largest admissible index there is
+\[
+       D_0=\fl{\frac{4(\fl{t/2}+1)-1}{15}}=4k+1 .
+\]
+Thus the formula saves
+\(\fl{(t+\fl{3D_0/4})/3}=11k+3\).
+The cyclic construction of \cite[Section~8]{Rounds}
+uses \(\ce{9t/14}\) units of extra width here, since
+\(s+1=11\) and \(9(f-1)\equiv-1\bmod11\).
+Its excess over \(19k+7\) is \(\ce{(4k+1)/14}\).
+These comparisons concern the specified constructions.
+
+At \(k=1\) we recover the opening example. We include
+some other original inputs. Every listed width is minimal.
+The entries are in the original integer units.
+\[
+\begin{array}{rrr|rr|rrr}
+ f&s&t & a& b &W&H'&N\\ \hline
+ 7&10&41&301&326&160\,418&5\,367&8\,774\\
+ 7&10&11&61&67&7\,377&1\,097&1\,980\\
+ 5&11&23&193&209&57\,701&3\,264&4\,669\\
+ 7&17&35&426&451&268\,371&10\,649&14\,875\\
+ 6&19&34&495&521&336\,593&12\,869&16\,796\\
+ 8&13&7&53&57&5\,192&1\,165&2\,002
+\end{array}
+\]
+Take \(q_0=12\) in the first and third rows and \(q_0=s\)
+in the others, always with \(p_0=q_0+1\).
+
+\subsection*{Verification and scope}
+The companion program \texttt{band\_repeats.py} implements the
+decision, bit reader and direct queries. An independent way
+to reproduce the ordinary multiplicities on small instances
+is to impose equality of the rank totals before using any
+diagonal formulas. If \(A_{z,n}\) counts all exceptional
+jobs at layer \(z\) and rank \(n\), equality gives
+\[
+          W_{n+R,z+1}=W_{n,z}+A_{z,n}-A_{z,n+1}
+                         \quad(1\le n<s).
+\]
+At nonzero residues modulo \(R\), start with zero below \(R\)
+and propagate forwards. At residue zero, start above \(s\)
+with zero and propagate backwards. The companion audit
+compares this reconstruction with the direct reader. It
+also checks every physical tile on the six displayed boards,
+the preceding widths and individual large addresses.
+These tests supplement the proofs. The arguments in this
+paper have not been formalized in Lean.
+
+The condition \eqref{cap} is sufficient for the given construction.
+We do not prove it necessary for a layout or for a schedule.
+In general the bound of Lemma~\ref{bound} may itself be strict,
+and the first higher-priced row can change the forced split.
+A uniformly short certificate for every affirmative instance
+of the unrestricted problem remains open.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the problem, directed the investigation
+and specified the verification and publication criteria.
+OpenAI Codex developed the proof, examples, software, figures
+and manuscript, and carried out literature searches and
+computational checks.
+
+\begin{thebibliography}{99}
+\bibitem{Lanes}
+N. Abdul-Hadi, \emph{When a pallet meets a weighted row bound},
+preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/28c782a5da23e6e3581323ea917476e654f3321c/problems/14-pallet-loading/packet-lanes.tex}{Source at revision \texttt{28c782a}}.
+
+\bibitem{Rounds}
+N. Abdul-Hadi, \emph{What degree tests miss in pallet loading},
+companion manuscript (2026).
+
+\bibitem{Short}
+N. Abdul-Hadi, \emph{Short intervals and exact widths in pallet
+loading}, companion manuscript (2026).
+
+\bibitem{Tall}
+N. Abdul-Hadi, \emph{Pallet loading with a majority of tall rows},
+companion manuscript (2026).
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J. O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 30 December 2026.
+
+\bibitem{FS}
+S.~P. Fekete and J. Schepers, \emph{A general framework for bounds
+for higher-dimensional orthogonal packing problems}.
+\href{https://arxiv.org/abs/cs/0402044}{arXiv:cs/0402044}.
+
+\bibitem{Marenco}
+J. Marenco, \emph{Column (and row) generation algorithms for the
+pallet loading problem}, Discrete Optim. \textbf{59} (2026),
+100927. \href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+\end{thebibliography}
+\end{document}
