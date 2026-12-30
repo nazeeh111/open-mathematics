@@ -1,0 +1,1229 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+% All figures are drawn within the document.
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage{tikz}
+\definecolor{TreeInk}{RGB}{25,54,70}
+\definecolor{TreeTeal}{RGB}{0,91,94}
+\definecolor{TreeRust}{RGB}{133,55,21}
+\tikzset{
+  test/.style={circle,draw=TreeInk,line width=.7pt,minimum size=18pt,
+    inner sep=1pt,fill=white,text=TreeInk},
+  answer/.style={rectangle,draw=TreeInk,minimum width=15pt,minimum height=14pt,
+    inner sep=1pt,fill=TreeInk!6,text=TreeInk},
+  bit/.style={fill=white,inner sep=1.3pt,font=\small},
+  guess/.style={draw=TreeTeal,line width=1.1pt},
+  miss/.style={draw=TreeInk,line width=.7pt,dash pattern=on 3pt off 2pt},
+  branch/.style={draw=TreeInk,line width=.75pt},
+  side/.style={font=\small,text=TreeInk},
+  outcome/.style={font=\small,align=center,text=TreeInk,inner sep=2pt}
+}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage[expansion=false]{microtype}
+\hypersetup{
+ pdftitle={Learning monotone decision trees with changing groups},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Proper learning under the uniform distribution},
+ pdfkeywords={Decision trees, minimal certificates, membership queries, monotone functions, recognition}}
+\setlength{\textwidth}{34pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Fr}{\mathcal F_r}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\OR}{\mathsf{OR}}
+\newcommand{\AND}{\mathsf{AND}}
+\newcommand{\myn}{\mathcal N}
+\title[Decision trees with changing groups]{Learning monotone decision trees\\with changing groups}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 06E30, 05C65}
+\keywords{Decision trees, monotone Boolean functions, disjoint inputs,
+minimal certificates, membership queries}
+
+\begin{document}
+\begin{abstract}
+Suppose $k$ unknown bits choose a partition of the other
+inputs and a rule for each part. All parts must accept.
+Within a part, acceptance can always be certified by at most
+$r$ high bits. Both the partition and the rules can change
+with every setting of the $k$ bits. For an increasing target
+having an $s$-leaf decision tree, we find such a representation
+or certify that none exists, using membership queries in time
+$(8r^2)^k(2+n+s)^{O(r)}$ on $n$ bits.
+We then write an ordinary decision tree of uniform error at
+most $\eps$ and depth at most
+$k+6r\log_2 s+4\ceil{\log_2(1/\eps)}$.
+This gives a polynomial-time special case of the question of
+Blanc, Lange, Qiao and Tan for fixed $r$ and logarithmic $k$.
+
+The recognition algorithm uses a local characterization.
+If no single partition works, failure already occurs on a
+restriction with at most $4r^2$ free positions. We construct
+minimal failures on $\floor{(r+2)^2/4}$ positions for every
+$r\ge2$. The quadratic order is therefore necessary.
+\end{abstract}
+\maketitle
+
+\section{A different partition at every switch setting}
+
+A board has nine lights in three rows. Two switches change
+the rule for accepting the board. With both switches off, all
+lights must be on. With just the first switch on, each row
+needs a light. With just the second on, each column needs a
+light. With both on, one light anywhere suffices.
+Figure~\ref{fig:board} shows what happens on a fixed board.
+
+The rule is increasing. Turning on lights or switches can
+only help. Now hide which bits are the switches and how the
+board is wired. The learner can set all eleven bits and see
+one answer. Its task is to write a decision tree for the rule.
+
+Even the two intermediate settings pose a problem. The
+groups for one setting cut across every group for the other.
+Nor does the rule require a fixed small number of data bits.
+An $m$ by $m$ board can use all $m^2$ of them. We exploit a
+different property. A yes from any \emph{one} group has
+a short explanation, although a yes from the whole board
+may require many bits.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \j/\ab/\name/\vote in {0/00/All lights/No,1/10/Each row/Yes,2/01/Each column/No,3/11/Any light/Yes}{
+ \begin{scope}[shift={(\j*2.90,0)}]
+ \node[outcome] at (0,1.30) {$\ab$};
+ \node[outcome] at (0,.87) {\name};
+ \ifnum\j=0
+   \draw[branch,rounded corners=2pt] (-.66,-.66) rectangle (.66,.66);
+ \fi
+ \ifnum\j=1
+   \foreach \u in {-1,0,1}{
+    \draw[guess,rounded corners=2pt,fill=TreeTeal!7] (-.69,\u*.46-.19) rectangle (.69,\u*.46+.19);
+   }
+ \fi
+ \ifnum\j=2
+  \foreach \u in {-1,0,1}{
+   \ifnum\u=1
+    \draw[TreeRust,line width=1.1pt,dashed,rounded corners=2pt] (\u*.46-.19,-.69) rectangle (\u*.46+.19,.69);
+   \else
+    \draw[guess,rounded corners=2pt,fill=TreeTeal!7] (\u*.46-.19,-.69) rectangle (\u*.46+.19,.69);
+   \fi
+  }
+ \fi
+ \ifnum\j=3
+  \draw[guess,rounded corners=2pt,fill=TreeTeal!7] (-.68,-.68) rectangle (.68,.68);
+ \fi
+ \foreach \u in {-1,0,1}{
+  \foreach \v in {-1,0,1}
+    \draw[TreeInk,fill=white] (.46*\u,.46*\v) circle (.097);
+ }
+ \foreach \u/\v in {-1/1,0/0,-1/-1}
+    \fill[TreeInk] (.46*\u,.46*\v) circle (.101);
+ \node[outcome] at (0,-1.02) {\textbf{\vote}};
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{The same three lights are on in every panel. They
+meet every row but miss the rightmost column. The two
+switch settings in the middle are incomparable, so the two
+answers are consistent with monotonicity.}
+\label{fig:board}
+\end{figure}
+
+\subsection{Model and results}
+Identify each Boolean word with the set of its high positions
+in $[n]=\{1,\ldots,n\}$. An increasing rule $f$ satisfies
+$f(x)\le f(y)$ for $x\subseteq y$. A membership query names
+any word and receives its label. Fixing some positions gives
+a \emph{restriction}. The other positions are free. We ignore
+irrelevant positions, those whose value never affects the
+answer. A function is \emph{live} if it is nonconstant.
+
+A \emph{positive prime} is an inclusion-minimal set of high
+positions forcing yes. For an increasing rule it is a minimal
+positive word. A \emph{negative prime} is a minimal set of
+positions whose being low forces no. A monotone DNF of
+width at most $r$ is a disjunction of conjunctions of at most
+$r$ variables. Equivalently every positive prime has size at
+most $r$. The terms may overlap arbitrarily.
+
+\begin{definition}\label{def:product}
+For $r\ge1$ let $\Fr$ consist of constants and all functions
+of the form
+\begin{equation}\label{eq:product}
+             v_1(x_{Y_1})\land\cdots\land v_m(x_{Y_m}),
+\end{equation}
+where the $Y_i$ are pairwise disjoint and each $v_i$ is a
+live monotone DNF of width at most $r$. We call the $v_i$
+the factors. A \emph{control set} for $f$ at width $r$ is a
+set $C$ such that each fixing of $C$ leaves a function
+in $\Fr$.
+\end{definition}
+
+At width one, each live factor is an OR. At width two, it
+may, for example, test whether both ends of some edge of
+a graph are high. Every such graph is allowed. In the
+board example the two switches form a control set at width
+one. At setting $00$ take nine singleton factors, and at
+$11$ take one factor containing all positions.
+
+\begin{theorem}[Learning with changing groups]\label{th:main}
+Let $f$ be increasing and have some decision tree with at
+most $s$ leaves. Given $n,s,r,k$ and membership access to
+$f$, one can determine whether there is a control set of size
+at most $k$ at width $r$. On success one can find such a set
+and recover all its products exactly. This takes deterministic
+time
+\begin{equation}\label{eq:time}
+                    (8r^2)^k(2+n+s)^{O(r)} .
+\end{equation}
+For $0<\eps<1$, on success one can also write a decision
+tree of uniform error at most $\eps$ and depth at most
+\begin{equation}\label{eq:depth}
+                 k+6r\log s+4\ceil{\log(1/\eps)} .
+\end{equation}
+The tree accepts only positive inputs. The total time,
+including writing it, is at most
+\[
+          (8r^2)^k(2+n+s)^{O(r)}\eps^{-4}.
+\]
+\end{theorem}
+
+All logarithms are binary. A tree is an ordinary binary
+decision tree with a single position at each test and a
+Boolean label at each leaf. Every copy is counted, even
+for equal subtrees. In particular~\eqref{eq:depth} permits
+at most $16\cdot2^k s^{6r}\eps^{-4}$ leaf occurrences.
+Our output is allowed to be larger than the comparison
+tree. We make no monotonicity claim for the approximation.
+Increasingness is a hypothesis on the target.
+The bounds allow an additive polynomial in the input
+encoding length. One may cap $k$ at $n$ and $r$ at
+$\max(1,n)$, and use the dyadic tolerance
+$2^{-\ceil{\log(1/\eps)}}$.
+
+The main step finds a small reason for the failure of
+a proposed partition. The reason rules out \emph{every}
+partition on a specified subcube.
+
+\begin{theorem}[Size of an obstruction]\label{th:minor}
+If an increasing function is outside $\Fr$, some restriction
+to at most $4r^2$ free positions is still outside $\Fr$.
+Conversely, for every $r\ge2$ there is an increasing function
+on $\floor{(r+2)^2/4}$ positions outside $\Fr$ for which
+every proper restriction belongs to $\Fr$.
+\end{theorem}
+
+The proof is constructive. With the leaf bound, a single
+run of the recognition algorithm takes $(2+n+s)^{O(r)}$
+time. It either returns the exact disjoint product or gives
+the pins and the free positions of an obstruction. No leaf
+bound is needed for the structural statement. One can
+always use $s=2^n$ for that purpose.
+
+\subsection{Relation to the learning problem}
+Blanc, Lange, Qiao and Tan~\cite[Section~4]{open} ask for a
+polynomial-time proper learner when the unknown target is
+increasing. Their almost-polynomial algorithm~\cite{almost}
+can use uniform examples alone in this case and gives a
+stronger size guarantee. O'Donnell and Servedio~\cite{OS}
+allow a different output representation. For fixed $r$ and
+$k=O(\log(2ns/\eps))$, Theorem~\ref{th:main} gives the desired
+polynomial total time, using membership queries and with
+success probability one. All the sections, partitions and
+controls are hidden.
+
+There are two separate costs. Identifying the disjoint groups
+is related to learning both monotone normal forms. See
+Domingo, Mishra and Pitt~\cite{DMP} for read restrictions
+and Boros et al.~\cite{BGEK} for incremental generation at
+bounded dimension. Here a single variable may occur in
+arbitrarily many terms. We give the bounded-output argument
+needed for our equality test in Section~\ref{sec:test}.
+
+Writing a small tree from the product requires an additional
+estimate. We use a high-frequency rule for width
+gates~\cite{width} and the product law for the minimum
+number of yes leaves~\cite[Section~5]{address}. A direct
+count of the last tests on negative inputs gives the depth
+in~\eqref{eq:depth}. The dependence on $\log(1/\eps)$ in
+that bound is independent of $r$.
+
+Earlier control results allow a short certificate of either
+sign on every remaining face~\cite{controls}, or a small
+support per address under agreement~\cite{address}. The
+search by small truth tables in~\cite{pivots} also allows
+changes of rule. Our factors can involve many inputs and
+both signs of a whole product can require long certificates.
+The control search by forbidden restrictions
+in~\cite{switching} treats matroid tests. The class
+in Definition~\ref{def:product} has a different local
+obstruction. Section~\ref{sec:limits} gives examples and
+explains the remaining gap.
+
+\section{What forces two positions into the same group}
+\label{sec:force}
+
+For a nonconstant function, start with every bit high and
+delete a bit whenever the answer stays yes. Each deletion
+that fails will still fail after further deletions, so one
+pass gives a positive prime $P$. The same procedure can
+start from any positive word. We can minimize a set of
+zeros dually. Constants are detected at the two extreme words.
+
+Keep $P$ as a reference word. Its positions will be called
+\emph{reference positions}. All others are \emph{exterior}.
+For $B\subseteq P$ a \emph{repair} is an inclusion-minimal
+exterior set $X$ such that
+\begin{equation}\label{eq:repair}
+                     f((P\setminus B)\cup X)=1 .
+\end{equation}
+We say that $B$ is the loss. It need not be a singleton.
+The empty loss has the unique empty repair. A nonempty
+loss has no empty repair, and may have no repair at all.
+
+\begin{lemma}\label{le:force}
+Consider a disjoint product as in~\eqref{eq:product}.
+\begin{enumerate}
+\item Each positive prime has at most $r$ positions in any
+one factor.
+\item Each position of a repair belongs to a factor containing
+a position of the loss.
+\item Suppose a word gives no, and switching on any one of
+a nonempty set of low positions gives yes. All these positions
+belong to the same factor.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The trace of a positive prime on a factor is minimal for
+that factor. This proves the first assertion. For the second,
+let $x\in X$. Removing $x$ from the repaired word changes
+the answer. If its factor missed $B$, the word after removal
+would still dominate the reference word on that factor.
+Its factor would accept and all other factors would be
+unchanged, a contradiction. For the third assertion choose
+a factor rejecting the original word. Each of the indicated
+changes must affect that factor.
+\end{proof}
+
+These tests can be used on a small face of a larger cube.
+Fixing positions in a product leaves a product on the
+remaining positions. The old partition restricts to this
+face after discarding unused names and constant factors.
+In particular, if two positions that are relevant on the face
+must be together in every representation there, then they
+must be together in every representation on the larger
+cube.
+
+\subsection{Recording which reference positions must stay together}
+Maintain a partition of $P$ into blocks $C$. Start with
+singletons. A block has an accompanying set $W_C$ of
+exterior positions, initially empty. We maintain
+\begin{equation}\label{eq:invariant}
+                        |W_C|\le 2r(|C|-1)
+\end{equation}
+and the following assertion. Leave $C\cup W_C$ free and
+pin everything else as in $P$. Every representation of
+this face in $\Fr$ puts $C$ in one factor. The assertion
+is allowed to hold because there is no representation.
+Each position of $C$ is relevant, since with $W_C$ low all
+of $C$ are required. In particular $C$ itself is a positive
+prime on this face. If $|C|>r$ we have an obstruction.
+
+For every current block $C$ and each $B\subseteq C$, list
+all repairs of $B$ of size at most $r$. Try every exterior
+set of the indicated sizes and use~\eqref{eq:repair} and
+single deletions to check minimality. Write $U_C$ for the
+union of the repairs on this list over all losses in $C$.
+At the start of such a pass every block has size at most $r$.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[side] at (-2.4,1.9) {Lose $a$};
+\node[side] at (2.4,1.9) {Lose $b$};
+\node[test] (a) at (-2.4,1.18) {$a$};
+\node[test] (b) at (2.4,1.18) {$b$};
+\node[test] (u) at (-3.25,-.05) {$u$};
+\node[test,fill=TreeTeal!15] (v) at (0,-.05) {$v$};
+\node[test] (w) at (3.25,-.05) {$w$};
+\draw[branch] (a)--(u);
+\draw[guess] (a)--(v)--(b);
+\draw[branch] (b)--(w);
+\node[side] at (-2.36,-.67) {Add $u,v$};
+\node[side] at (2.36,-.67) {Add $v,w$};
+\end{tikzpicture}
+\caption{If the two additions are minimal, the shared
+position $v$ forces $a$ and $b$ into the same factor. The
+other reference positions can stay high during these tests.}
+\label{fig:link}
+\end{figure}
+
+\begin{lemma}[A shared repair position]\label{le:combine}
+If $U_C\cap U_D\ne\varnothing$ for distinct blocks, we can
+merge $C$ and $D$ preserving~\eqref{eq:invariant}, or
+exhibit an obstruction on at most $4r^2$ free positions.
+\end{lemma}
+\begin{proof}
+Take two listed repairs $X,Y$ sharing a position. Use
+$W_C\cup W_D\cup X\cup Y$ as the new witness and
+$C\cup D$ as the new block. On this face the old witnesses
+still apply. Each repair is minimal in its own test, since
+all the exterior bits outside that repair can be kept low.
+By Lemma~\ref{le:force} the shared position must be in the
+factor of each block. Figure~\ref{fig:link} shows the case
+of singleton losses. The witness grows by at most $2r$
+beyond the sum of the old sizes, as allowed. If the new
+block has size $h>r$, its face is an obstruction on
+$h+2r(h-1)\le4r^2$ positions since $h\le2r$.
+\end{proof}
+
+After a merger start the pass over again. Henceforth assume
+the $U_C$ are pairwise disjoint. An exterior position in
+none of them will initially be ignored.
+
+\subsection{A repair too large for the list}
+In the course of comparing our tentative product with $f$
+we may find a repair larger than $r$. Its size could be much
+larger than $r^2$. The following reduction avoids paying
+for all of it.
+
+\begin{lemma}\label{le:long}
+Let $B\subseteq C$ for a current block $C$. Given a repair
+$X$ of $B$ with $|X|>r$, we can find an obstruction on at
+most $\max(3r^2-r,r+2)$ positions in polynomial time.
+\end{lemma}
+\begin{proof}
+If $|X|\le r|B|$, leave $C\cup W_C\cup X$ free and pin
+the rest as in $P$. All of $X$ must belong to the factor
+of $C$ by Lemma~\ref{le:force} and the witness. Minimize
+the repaired word on the face. Every position of $X$ is
+retained, since deleting any one failed even before this
+minimization. We have too many members of one prime in a
+single factor. The size is at most $r+2r(r-1)+r^2$.
+
+Otherwise restore the members of $B$ one by one. After each
+restoration minimize the remaining exterior set by deletion,
+keeping the current reference positions fixed. We obtain
+nested sets from $X$ down to the empty set. Some restoration
+of a position $b$ discards at least $r+1$ positions. Keep
+$b$ and any $r+1$ of these discarded positions free. Pin
+everything else at the word just before the restoration.
+With $b$ low all the retained positions are necessary, by
+minimality before the step. With $b$ high none is needed.
+The restriction is
+\begin{equation}\label{eq:fork}
+                     b\lor(x_1\land\cdots\land x_{r+1}).
+\end{equation}
+The singleton prime $\{b\}$ allows only one nonconstant
+factor. The other prime is too large for that factor.
+\end{proof}
+
+\section{Testing a proposed partition}\label{sec:test}
+
+For a block $C$ propose a DNF $g_C$ on $C\cup U_C$.
+For every loss $B\subseteq C$ and every listed repair $X$
+of $B$, include the term with high set
+\begin{equation}\label{eq:proposal}
+                       (C\setminus B)\cup X .
+\end{equation}
+Delete redundant terms, keeping the distinct inclusion-minimal
+ones. Write $g$ for the conjunction of the $g_C$. These
+factors use disjoint positions.
+
+For a word missing precisely $B$ from $C$, its factor says
+yes exactly when the exterior ones contain a listed repair
+of $B$. Indeed a term might have been formed for a larger
+loss $B'\supseteq B$. Restoring $B'\setminus B$ and
+minimizing the exterior set then gives a listed repair of $B$.
+This also proves that removing redundant terms did not affect
+the test.
+
+If a remaining term~\eqref{eq:proposal} has size greater
+than $r$, leave $C\cup W_C\cup X$ free and pin the rest as
+in $P$. That term is a positive prime on this face. Otherwise
+a proper positive subset would give a smaller term by
+minimizing its exterior part, which has at most $r$ members.
+The witness and Lemma~\ref{le:force} put the entire prime
+in one factor. The resulting obstruction uses at most
+$r+2r(r-1)+r=2r^2$ positions. We may now assume $g\in\Fr$.
+
+\subsection{Small lists can certify equality}
+A comparison tree with $s$ leaves supplies a useful bound
+on the number of comparisons we must make, even though
+we do not see the tree.
+
+\begin{lemma}\label{le:list}
+An increasing function having an $s$-leaf tree has at most
+$s$ primes in total, counting both signs. The same bound
+holds on each restriction.
+\end{lemma}
+\begin{proof}
+Evaluate each positive prime on its own word. The high
+answers on its path suffice for yes, since setting the
+untested bits low preserves the path. Thus the high answers
+are exactly the prime and each prime gets its own yes leaf.
+The argument for negative primes is dual. Pinned tests can
+be bypassed without increasing the number of leaves.
+\end{proof}
+
+For one factor, its negative primes are the minimal sets
+meeting every term. We state the enumeration fact we will
+use. Its proof is the bounded-output version of incremental
+generation at fixed dimension~\cite{BGEK,width}.
+
+\begin{lemma}\label{le:hit}
+Given a family of subsets of $[n]$ of size at most $r$ each
+and a positive cap $b$, one can list all its minimal hitting
+sets, stopping after $b$ distinct outputs, in time
+$(2+n+b)^{O(r)}$ for $r\ge1$.
+\end{lemma}
+\begin{proof}
+Call the given sets edges. A hitting set meets every edge.
+An empty edge rules out any solution. An empty family has
+just the empty solution. Otherwise minimize the full ground
+set to get one solution. Maintain a queue of distinct
+solutions, processing each at most once, and stop on reaching
+the cap.
+
+For each solution $T$ processed and each $x\in T$, form the
+edges $E\setminus\{x\}$ for all $E$ meeting $T$ just in $x$.
+They lie outside $T$ and have size at most $r-1$. Recursively
+list minimal hitting sets $U$ for them with the same cap.
+For each such $U$ minimize
+\[
+                        (T\setminus\{x\})\cup U
+\]
+in the original problem. Every member of $U$ remains. It
+alone meets some edge of the reduced family, and the only
+old member of $T$ on the original edge was $x$. Thus the
+part of the new solution outside $T$ is exactly $U$. A
+batch of $b$ different $U$ gives $b$ distinct solutions, even
+if some were already known. Append each new one to the queue.
+
+If the search terminates below the cap, every recursive list
+was complete. To reach a desired solution $T^*$ from a
+different one $T$, choose $x\in T\setminus T^*$. The set
+$T^*\setminus T$ hits the reduced edges. Take a minimal
+$U$ in it. The new solution has fewer members outside $T^*$.
+When none remain, minimality gives equality. This proves
+completeness by induction on rank. There are at most $bn$
+recursive lists per call and the number of edges never
+increases. With distinct initial edges there are at most
+$(n+1)^r$ of them. Each call does polynomial work in these
+quantities apart from recursion, for at most $r$ reductions
+of rank.
+\end{proof}
+
+\begin{lemma}\label{le:diff}
+In time $(2+n+s)^{O(r)}$ we can certify $g=f$ or produce an
+input on which the two answers differ.
+\end{lemma}
+\begin{proof}
+Enumerate the Cartesian product of the minimal term lists
+of the factors. Their unions are the positive primes of $g$,
+without repetition. Query each union. A no gives a
+discrepancy. On a yes try deleting each member. A surviving
+yes also gives a discrepancy, since $g$ has become zero.
+Each completed comparison therefore certifies a new positive
+prime of $f$. At most $s+1$ unions are visited, by
+Lemma~\ref{le:list}. Exhaustion gives $g\le f$.
+
+Next enumerate the negative primes of the factors, using
+Lemma~\ref{le:hit} with cap $s+1$ for each. These are exactly
+the negative primes of $g$. A maximal word with these zeros
+is either positive for $f$, giving a discrepancy, or is also
+maximal negative for $f$ since $g\le f$. Again at most $s$
+tests can pass in total. Exhaustion gives $f\le g$.
+\end{proof}
+
+\subsection{When the proposed answer is no}
+Suppose $f(x)=1$ but $g_C(x)=0$ for some $C$. Restore every
+reference position outside $C$ and minimize the exterior
+ones. Monotonicity gives a repair of the loss $C\setminus x$.
+It has more than $r$ members. Otherwise that factor would
+have said yes. Apply Lemma~\ref{le:long}.
+
+The opposite error is more delicate. The individual repairs
+can all be genuine and still fail when used together.
+
+\section{When several repairs fail together}\label{sec:fail}
+
+Suppose $g(x)=1$ and $f(x)=0$. Write the input as
+\[
+                      x=(P\setminus B)\cup X,
+                   \qquad X\cap P=\varnothing.
+\]
+For each affected block $C_j$, meaning one with
+$B_j=B\cap C_j$ nonempty, put $X_j=X\cap U_{C_j}$.
+Apply the following three reductions as long as possible,
+updating the sets after each step.
+\begin{enumerate}
+\item Restore a single member of $B$ if $f$ stays zero.
+\item Delete a member of $X$ if $g$ stays one.
+\item Undo a whole change in an affected block, restoring
+$B_j$ and deleting $X_j$, if $f$ stays zero.
+\end{enumerate}
+Each step preserves the discrepancy. In the third step
+the restored block has its reference term, and the other
+blocks keep their terms. The integer $|B|+|X|$ decreases,
+so polynomially many tests suffice. Keep $x,B,X$ for the
+result at termination.
+
+The sets $X_j$ now form a partition of $X$. Indeed, any
+unused exterior position or one in an unaffected block
+could have been deleted. Each $X_j$ is a listed minimal
+repair of $B_j$. The factor contains such a repair and no
+member of $X_j$ can be spared. In particular each $X_j$ is
+nonempty. There are $q\ge2$ affected blocks, since an
+isolated listed repair would have made $f$ positive.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[side,anchor=east] at (-.4,1.42) {Reference};
+\node[side,anchor=east] at (-.4,.67) {Failure};
+\node[side,anchor=east] at (-.4,-.08) {Undo group 2};
+\foreach \j in {1,2,3}{
+ \begin{scope}[shift={({(\j-1)*2.54},0)}]
+ \draw[TreeInk!35,rounded corners=2pt] (-.27,-.42) rectangle (1.84,2.23);
+ \node[side] at (.23,1.95) {$b_{\j}$};
+ \node[side] at (1.32,1.95) {$x_{\j}$};
+ \foreach \x/\y in {.23/1.42,1.32/.67}{\fill[TreeTeal] (\x,\y) circle (.108);}
+ \foreach \x/\y in {1.32/1.42,.23/.67}{\draw[TreeInk] (\x,\y) circle (.104);}
+ \ifnum\j=2
+  \fill[TreeTeal] (.23,-.08) circle (.108);
+  \draw[TreeInk] (1.32,-.08) circle (.104);
+ \else
+  \draw[TreeInk] (.23,-.08) circle (.104);
+  \fill[TreeTeal] (1.32,-.08) circle (.108);
+ \fi
+ \end{scope}
+}
+\node[side,anchor=west] at (7.10,1.42) {Yes};
+\node[side,anchor=west,text=TreeRust] at (7.10,.67) {No};
+\node[side,anchor=west] at (7.10,-.08) {Yes};
+\end{tikzpicture}
+\caption{A conflict between three repairs. Filled positions
+are high. Require $b_j\lor x_j$ for each $j$, and also
+$b_1\lor b_2\lor b_3$. Each $x_j$ can replace its $b_j$
+on its own. Replacing all three at once fails. Restoring
+any $b_j$ suffices, even if its $x_j$ is removed.}
+\label{fig:undo}
+\end{figure}
+
+\subsection{At most \texorpdfstring{$r$}{r} affected blocks}
+When $q\le r$, the first reduction at termination gives
+an OR on $B$ if $X$ is high, the remaining exterior bits
+are low and $P\setminus B$ is high. Thus all members of
+$B$ are forced together. The old witnesses link each of
+their blocks to them.
+
+If the combined size of the affected blocks is at most $r$,
+merge them, adjoining $X$ to the union of their witnesses.
+This preserves~\eqref{eq:invariant}. Combining $q$ blocks
+frees $2r(q-1)$ places in the allowance, and
+$|X|\le rq\le2r(q-1)$. Restart the pass.
+
+\begin{lemma}\label{le:overflow}
+If $q\le r$ and the affected blocks together have more than
+$r$ members, a restriction with at most $4r^2$ free positions
+is outside $\Fr$.
+\end{lemma}
+\begin{proof}
+Keep all of $B$ and $X$ free. If $|B|>r$ this already
+suffices. With the remaining positions pinned at $P$, the
+set $B$ is a prime when $X$ is low, while the OR test with
+$X$ high forces $B$ into one factor. This uses at most
+$2r^2$ names.
+
+If $|B|\le r$, start with $B$ and add whole affected blocks
+in any order until the resulting set $S$ first has size
+$K>r$. Each added block already meets $B$, so $K\le2r-1$.
+Leave free only
+\[
+                S\ \cup\ X\ \cup\!
+                    \bigcup_{\text{added }C_j} W_{C_j},
+\]
+pinning everything else at $P$. The OR test on $B$ and
+each added block's former test are all restrictions of this
+one face. They may use different pins within the face. Thus
+all of $S$ must belong to one factor. But $S$ is a positive
+prime on the face, by the original minimality of $P$.
+This is impossible.
+
+For the count, every unadded affected block contributes
+at least one position to $S$. Thus the sum of $|C_j|-1$
+over the added blocks is at most $K-q$. The number of free
+positions is at most
+\[
+         K+rq+2r(K-q) \ \le\ (1+2r)(2r-1)-rq < 4r^2 .
+\]
+\end{proof}
+
+\subsection{More than \texorpdfstring{$r$}{r} affected blocks}
+We need not keep all of $X$ free. Instead we
+change the reference prime, keeping only one lost position
+and the changes in $r$ other blocks.
+
+Choose $b\in B_1$. For $2\le j\le r+1$ and every $a\in X_j$
+test the word
+\begin{equation}\label{eq:upper}
+                   (P\setminus B_j)\cup(X\setminus\{a\}) .
+\end{equation}
+If any answer is yes, minimize its exterior ones. This gives
+a repair of $B_j$ of size greater than $r$. Indeed a short
+one would be listed and hence contained in $U_{C_j}$.
+It would then lie in $X_j\setminus\{a\}$, contradicting
+minimality of $X_j$. Use Lemma~\ref{le:long}.
+
+\begin{lemma}\label{le:many}
+If all tests~\eqref{eq:upper} give no, the face obtained by
+pinning at the failing word $x$ outside
+\begin{equation}\label{eq:newface}
+                    \{b\}\cup\bigcup_{j=2}^{r+1}(B_j\cup X_j)
+\end{equation}
+is outside $\Fr$.
+\end{lemma}
+\begin{proof}
+Restoring $b$ to $x$ makes the answer positive by the first
+reduction. The high set on the free positions is
+\[
+                   A=\{b\}\cup\bigcup_{j=2}^{r+1}X_j .
+\]
+It is a positive prime on this face. Removing $b$ returns
+to $x$. Removing $a\in X_j$ leaves a word dominated by
+the corresponding negative test~\eqref{eq:upper}.
+
+For each $2\le j\le r+1$, choose $a_j\in X_j$. In the new
+prime remove $a_j$ and restore $B_j$. This gives yes by
+the third reduction. Indeed the word dominates the one
+obtained by undoing group $j$ at the original failure.
+Minimize the restored positions to a nonempty set
+$Y_j\subseteq B_j$. It repairs the loss of $a_j$ from $A$.
+Each $y\in Y_j$ also repairs the loss of $b$ by itself,
+since at $x$ restoring $y$ alone gives yes.
+
+In any disjoint representation, Lemma~\ref{le:force}
+therefore puts $a_j$ and $b$ in the same factor, via any
+member of $Y_j$. We obtain $r+1$ members of one positive
+prime in that factor. This contradicts the width bound.
+\end{proof}
+
+The face in~\eqref{eq:newface} has at most $1+2r^2$ free
+positions. The preliminary tests can instead have led to
+the distinct bound in Lemma~\ref{le:long}. Both bounds fit
+$4r^2$ for every $r\ge1$.
+
+\section{Recognition and the size of a witness}\label{sec:size}
+
+\begin{proof}[Proof of the upper bound in Theorem~\ref{th:minor}]
+Run the procedure of Sections~\ref{sec:force}--\ref{sec:fail}.
+Every pass either certifies equality with a proposed product,
+returns one of the stated obstructions or merges at least
+two blocks of $P$. The last event can occur at most $|P|-1$
+times. Every returned obstruction has at most $4r^2$ free
+positions. Membership in $\Fr$ is preserved by pins, so no
+member can produce an obstruction. This proves both
+recognition and the upper bound.
+
+Each pass uses at most $2^r$ losses per block and tests
+at most $(n+1)^r$ exterior sets per loss when forming the
+lists. The operations on those lists are polynomial in
+their length and $n$. Larger repairs are obtained only by
+deletion from a specified word. The discrepancy test has
+the required cost by Lemma~\ref{le:diff}. This proves the
+time bound $(2+n+s)^{O(r)}$.
+\end{proof}
+
+\begin{proof}[Proof of the lower bound in Theorem~\ref{th:minor}]
+Let $t\ge2$, $m\ge1$ and $r=t+m-1$. Make an array with
+$m+1$ rows of $t$ bits each. Call row zero the \emph{core}
+and the other rows ordinary. Require both of the following.
+\begin{enumerate}
+\item Every ordinary row contains at least one high bit.
+\item Some row, possibly the core, is entirely high.
+\end{enumerate}
+The function is increasing. Its positive primes are
+the full core with one position of every ordinary row,
+and any full ordinary row with one position of each
+other ordinary row. Their sizes are respectively $r+1$
+and $r$. Indeed every positive word contains one of these
+sets, and the sets are pairwise incomparable.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \u/\titletext in {0/Minimal yes,1/One bit short,2/Pin a zero}{
+ \begin{scope}[shift={({3.84*\u},0)}]
+ \node[outcome] at (0,1.51) {\titletext};
+ \fill[TreeInk!7,rounded corners=2pt] (-1.03,.67) rectangle (1.03,1.15);
+ \draw[TreeInk!45] (-1.03,.58)--(1.03,.58);
+ \foreach \r in {0,1,2,3}{
+   \foreach \c in {0,1,2,3}{
+     \draw[TreeInk,fill=white] (.46*\c-.69,.91-.56*\r) circle (.098);
+   }
+ }
+ \ifnum\u=0
+   \foreach \c in {0,1,2,3}{\fill[TreeTeal] (.46*\c-.69,.91) circle (.105);}
+   \foreach \r in {1,2,3}{\fill[TreeTeal] (-.69,.91-.56*\r) circle (.105);}
+ \fi
+ \ifnum\u=1
+   \foreach \r in {0,1,2,3}{
+    \foreach \c in {1,2,3}{\fill[TreeTeal] (.46*\c-.69,.91-.56*\r) circle (.105);}
+   }
+   \draw[TreeRust,line width=.9pt,rounded corners=2pt] (-.90,1.13) rectangle (-.48,-.99);
+ \fi
+ \ifnum\u=2
+   \node[fill=white,inner sep=1pt,text=TreeRust] at (-.69,-.21) {$0$};
+   \draw[guess,rounded corners=2pt] (-.95,-.43) rectangle (.95,.01);
+ \fi
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{A minimal failure at $r=6$. The core is shaded.
+Left, a prime of size seven. Middle, any one of the four
+outlined zeros would complete a row, linking those positions.
+Right, a fixed zero prevents its row from ever being full.
+The other three bits in that row can be tested by an
+independent OR.}
+\label{fig:rectangle}
+\end{figure}
+
+Take the prime $P$ consisting of the core and one position
+in each ordinary row. Set just the chosen ordinary positions
+and one core position low, and everything else high. The
+result is a no because no row is full. Every ordinary row
+still has a high bit since $t\ge2$. Restoring any one of
+the lows gives yes. By Lemma~\ref{le:force} these positions
+are in one factor. Varying the low core position links
+every member of $P$ through a chosen ordinary position.
+This contradicts the size $r+1$ of $P$.
+
+Now pin a single bit. A low core bit removes all the longer
+primes. A high core bit shortens all of them. A high bit
+in an ordinary row can serve as the chosen position in that
+row whenever the full core is used. In all three cases a
+single DNF of width at most $r$ suffices. A low bit in an
+ordinary row prevents that row from being full. Split off
+the OR of its remaining bits. The other rows with the core
+now have the same rule on one fewer ordinary row, so all
+their primes have size at most $r$. If no ordinary row
+remains they just require the full core. This proves
+minimality under restriction.
+
+For $r\ge2$ take $t=\floor{(r+2)/2}$ and $m=r+1-t$.
+The number of positions is $t(m+1)=\floor{(r+2)^2/4}$,
+as claimed. Figure~\ref{fig:rectangle} shows the square
+case. For $r=1$, the three-bit function~\eqref{eq:fork}
+is itself a minimal failure.
+\end{proof}
+
+\subsection{Finding the hidden controls}
+For a proposed set $Z$ of controls, try all of its assignments.
+If all sections pass recognition, store the products and
+return $Z$. Otherwise take the first failure, including
+the failing assignment to $Z$ in its pins. Let $T$ be the
+free set of its obstruction. Every genuine control set must
+meet $T$. Otherwise the fixed positions determine a full
+setting of the genuine controls and the obstruction is a
+restriction of a member of $\Fr$.
+
+Start at $Z=\varnothing$. On failure try $Z\cup\{i\}$ for
+each $i\in T$, unless $|Z|=k$. Each proposed name is new.
+If $Z$ is contained in a genuine solution, some trial is
+still contained in that solution. This proves completeness.
+Every reported success has passed exact equality checks.
+The work over all attempts is at most
+\[
+                (2+n+s)^{O(r)}
+                        \sum_{j=0}^k (4r^2)^j2^j ,
+\]
+which gives~\eqref{eq:time}. Trying successive budgets
+also finds a minimum-size set within the same asymptotic
+bound at the first success.
+
+\section{Writing a tree without multiplying the error}
+\label{sec:tree}
+
+The exact products can be much shorter than their tree
+expansions. We bound the number of high answers needed
+to settle their factors. This gives one cutoff for a
+whole section, independent of the number of groups.
+
+Write $p(v)$ for the least number of yes leaves in an exact
+tree for $v$. Thus $p(0)=0$, $p(1)=1$. A live increasing
+function has $p=1$ precisely when it has a unique positive
+prime. Necessity follows from Lemma~\ref{le:list} and its
+proof. In the converse direction the function is a conjunction
+and we can stop at the first no.
+
+\begin{lemma}[Products and last tests]\label{le:price}
+For functions on disjoint sets of positions,
+\begin{equation}\label{eq:multiply}
+                p\left(\bigwedge_i v_i\right)=\prod_i p(v_i).
+\end{equation}
+For a live monotone DNF $v$ of width at most $r$ with
+$M(v)$ negative primes,
+\begin{equation}\label{eq:price}
+                          M(v)\le r p(v).
+\end{equation}
+\end{lemma}
+\begin{proof}
+For~\eqref{eq:multiply}, attach a separate copy of the
+next tree at each yes leaf for one inequality. For the
+reverse inequality, proceed by induction on the number
+of available positions. Constants are immediate. At a first
+test in factor $i$ all other factors are unchanged. Apply
+induction to each child and use
+$p(v_{i,0})+p(v_{i,1})\ge p(v_i)$, since joining the two
+child trees gives a tree for $v_i$. Unused positions can
+be fixed arbitrarily. This is the product law of
+\cite[Section~5]{address}.
+
+For~\eqref{eq:price}, choose a tree attaining $p(v)$ and
+prune constant subtrees and repeated tests. For each
+negative prime $N$ evaluate the maximal word with those
+zeros. It ends at a no leaf. Its last test must have been
+answered low. If high had forced no, both answers would
+have forced no by monotonicity.
+
+Change that last answer to high and keep all other input
+bits. This flips a member $i$ of $N$ and produces yes by
+minimality. Associate $N$ with the new yes leaf and $i$.
+Choose one positive prime inside the high answers of
+each yes path. For the associated leaf this prime must
+contain $i$, since otherwise it would also be present at
+the original no word. Given the yes leaf and $i$ one
+recovers the old no leaf as the immediate low child of
+that unique test. Its low answers are exactly $N$.
+There are at most $r$ choices of $i$ per yes leaf.
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[outcome] (start) at (0,1.9) {Common prefix};
+\node[test] (i) at (0,1.02) {$i$};
+\node[answer] (no) at (-1.65,-.04) {No};
+\node[outcome] (down) at (1.65,-.04) {Further tests};
+\node[answer] (yes) at (1.65,-.94) {Yes};
+\draw[branch] (start)--(i);
+\draw[branch] (i)--node[bit] {$0$}(no);
+\draw[guess] (i)--node[bit] {$1$}(down);
+\draw[guess,dashed] (down)--(yes);
+\node[side,anchor=east] at (-2.14,-.04) {Zeros $N$};
+\node[side,anchor=west] at (2.18,-.94) {Prime contains $i$};
+\end{tikzpicture}
+\caption{The last-test count. A negative prime gives the
+left leaf. Changing its last answer gives a path to the
+right, possibly with no further tests. The new leaf and
+the name $i$ determine the original leaf.}
+\label{fig:charge}
+\end{figure}
+
+\subsection{A computable budget}
+Handle constant sections immediately. In a live product
+take all factors having just one positive prime and collect
+their required bits into one set. Put $e=\ceil{\log(1/\eps)}$.
+If the set has at least $e$ members, return zero on this
+section. Its positive mass is at most $2^{-e}$. Otherwise
+test the required bits and stop at the first low answer.
+
+Each remaining factor $v$ satisfies $p(v)\ge2$. Keep
+the list of its negative primes, initially of size $M=M(v)$.
+The list is available from Lemma~\ref{le:diff} or can be
+regenerated with cap $s+1$. Each prime is a clause requiring
+at least one high position. Delete satisfied clauses and
+erase known low positions from the others, keeping multiplicity.
+An empty clause settles the factor at zero. An empty list
+settles it at one.
+
+While a factor is live, ask a free bit occurring in the
+most remaining clauses. This is the direct-input case of
+the width-gate rule in~\cite{width}. Indeed the largest
+remaining word is positive, so it contains a positive prime
+of size at most $r$. Every remaining clause meets that
+prime in an unread bit. If $m$ clauses remain, the chosen
+test hits at least $\ceil{m/r}$ of them. A high answer deletes
+all of these clauses. A low answer cannot increase their number.
+
+Let $b_r(M)$ be the number of iterations of
+$m\mapsto m-\ceil{m/r}$ required to go from $M$ to zero.
+This bounds the number of high answers, since the update is
+nondecreasing in $m$. Each $r$ high answers reduce the count
+by at least half, since $(1-1/r)^r\le 1/2$. By
+Lemma~\ref{le:price}, after $r\ceil{\log p(v)}$ high answers
+at most $r$ clauses remain. A further $r$ suffice. Thus
+\[
+          b_r(M(v))\le r(\ceil{\log p(v)}+1)\le2r\log p(v).
+\]
+For the last inequality check $p=2,3$ directly and use
+$\log p\ge2$ for $p\ge4$. The sum $B$ of these computable
+budgets over all remaining factors of one section satisfies
+\begin{equation}\label{eq:budget}
+                     B\le 2r\log s
+\end{equation}
+by~\eqref{eq:multiply}, since the restriction has an exact
+tree of at most $s$ leaves. We never have to compute $p$.
+
+\subsection{One stopping rule for all the factors}
+Evaluate the remaining factors in any fixed order, stopping
+on the first zero. When one factor is settled at one, move
+to the next. If none remain, return one. Otherwise stop
+after $T=3(B+e)$ further tests and return zero on unfinished
+paths. An unfinished path has strictly fewer than $B$ high
+answers. If it already had $B$, a further high answer on
+the next fresh position would violate the budget.
+
+Under the uniform law, conditional on all controls and the
+required bits already tested, successive fresh answers are
+independent fair bits until stopping. Pad a shorter run
+with independent fair bits. For $H$ highs in $T$ trials,
+\[
+       \Pr[H<B]\le 2^B\E 2^{-H}=2^B(3/4)^T\le 2^{-e}.
+\]
+The last inequality uses $(3/4)^3<1/2$. The implementation
+may equivalently take the first $T$ with
+\begin{equation}\label{eq:binomial}
+                    2^{-T}\sum_{j=0}^{B-1}\binom{T}{j}\le\eps .
+\end{equation}
+This never increases depth. Take $T=0$ when $B=0$.
+
+\begin{proof}[Completion of Theorem~\ref{th:main}]
+Read the recovered controls in any order. At each setting
+use the preceding construction. Returning zero for many
+required bits and truncating an unfinished product are
+alternative cases for a section. Each has conditional error
+at most $\eps$. Errors average over the control words.
+Every reported yes has been certified. The total depth is
+at most $k+e+3(B+e)$, giving~\eqref{eq:depth}. Each node
+of the ordinary tree can be written with polynomial work
+on the stored lists. Clause counts, the integer sums in
+\eqref{eq:binomial} and the needed precision fit the stated
+time by~\eqref{eq:budget}. Combining the leaf count with
+the recognition time proves the result.
+\end{proof}
+
+\section{Examples, scope and the remaining question}\label{sec:limits}
+
+\subsection{Switches on a board}
+Return to Figure~\ref{fig:board}. On an $m$ by $m$ board,
+testing each row up to the first high bit gives at most
+$1+m+\cdots+m^m$ leaves for the row rule. The column rule
+has the same bound. The other two settings are a conjunction
+and a disjunction on $m^2$ bits. The full tree therefore
+has size $s=2^{O(m\log m)}$, while the row setting has
+$m^m$ positive primes.
+
+The example does not require the short certificate property
+in~\cite{controls}, which asks for a certificate of bounded
+size on every face after the controls are fixed. In fact
+no choice of $O(\log s)$ raw controls suffices for that
+property at fixed width on this family. Fix the switches
+to demand a one in each row. In every row where the
+proposed controls occupy more than half the positions,
+pin one of these controls high. Pin their other data
+positions low. Only $O(\log m)$ rows have been settled.
+In each remaining row at least $m/2$ positions are free.
+A yes requires a high in every remaining row, and a no
+requires all free bits of some remaining row low. These
+additional pins are allowed in the face condition even
+if the proposed controls omitted either switch.
+
+For the three by three board, label the lights in row order,
+followed by the switches. The implementation finds both
+switches in twelve search states using 377 distinct queries.
+The least possible number of leaves in an exact tree is
+100 by exhaustive minimization over the first test on every
+face. Table~\ref{tab:run} gives a complete check of the
+output on the $2^{11}$ inputs.
+
+\begin{table}[ht]
+\centering
+\caption{One learned product table, four ordinary trees.
+The misses are all positive inputs.}
+\label{tab:run}
+\begin{tabular}{c r r r}
+\hline
+Tolerance & Depth & Leaves & Misses out of 2,048\\
+\hline
+$1/4$ & 9 & 76 & 142\\
+$1/8$ & 11 & 85 & 64\\
+$1/64$ & 11 & 88 & 8\\
+$1/4096$ & 11 & 100 & 0\\
+\hline
+\end{tabular}
+\end{table}
+
+\newpage
+\subsection{A short decision list can need many controls}
+The leaf bound alone does not imply the hypothesis of
+Theorem~\ref{th:main} at small $k$. Even an increasing
+decision list gives a sharp example.
+
+\begin{proposition}\label{pr:list}
+For $m\ge1$, use distinct variables $a_i,b_i$, put
+$f_{m+1}=1$ and define
+\[
+                  f_i=a_i\lor(b_i\land f_{i+1}),
+                       \qquad i=m,\ldots,1.
+\]
+The rule $f_1$ has a tree with $2m+1$ leaves. Its minimum
+number of controls at width $r$ is $\max(0,m-r)$.
+\end{proposition}
+\begin{proof}
+Test $a_i$ first, continuing to $b_i$ only for a low
+answer and to $f_{i+1}$ only for a high $b_i$. This adds
+two leaves per pair. If $m>r$, use the first $m-r$ positions
+$a_i$ as controls. If some chosen bit is high, only the $b_j$'s preceding
+the first such bit are required. Otherwise there
+is the conjunction of all those $b_j$'s with the last
+$r$ pairs of the list. Those pairs have a DNF of width
+at most $r$ by direct expansion. The same argument works
+with no controls for $m\le r$.
+
+If fewer than $m-r$ controls are used, let $a_i$ be the
+first free $a$ position. At least $m-i+1-((m-r-1)-(i-1))=r+1$
+of the $b_j$ with $j\ge i$ remain free. Retain $r+1$ of
+them and $a_i$, set all other $a$ positions low and all
+other $b$ positions high. This gives~\eqref{eq:fork}, an
+obstruction avoiding the proposed controls.
+\end{proof}
+
+Complementing all inputs and the output gives a dual
+learner for a disjunction of disjoint monotone CNFs.
+Even allowing either learner for the whole target leaves
+a gap. Let $u$ be the OR of two disjoint length-$m$
+conjunctions and let $v$ be its Boolean dual on fresh
+positions. The product $u\land v$ has a tree with at
+most $(m^2+m+1)^2$ leaves by evaluating the two parts in
+order. Given fewer than $m-r$ controls, set $v$'s positions
+and the controls of $u$ high. Both terms of $u$ have more
+than $r$ free positions. Any one position in each term
+can be left low with all the others high, producing a no
+word that either bit repairs. Lemma~\ref{le:force} forces
+the two terms into one factor, which is impossible.
+Fixing $u$ high and the controls of $v$ low gives the dual
+obstruction. These examples limit the structural promise.
+They impose no lower bound on a learner free to choose
+another description.
+
+\subsection{Verification}
+A Lean~4 proof treats a width-$r$ factor as a predicate
+in which each yes word contains a forcing set of at most
+$r$ positions owned by the factor. It proves the rectangular
+lower bound for all $r\ge2$, including monotonicity, failure
+of every product representation and membership after every
+single pin. It also proves closure under restriction, the
+factor constraints for linked positions and repairs, the
+obstruction hitting argument and the correctness of a
+mathematical search for a common control set. The formal
+search uses a smallest obstruction chosen from all faces.
+The efficient construction of small obstructions, the
+upper bound on their size, enumeration costs, tree assembly
+and its error guarantee rely on the written proofs.
+The implementation has separate finite checks.
+
+An independent test for membership in $\Fr$ joins two
+positions when they occur in a common negative prime.
+Every such pair belongs to a single factor by
+Lemma~\ref{le:force}. Conversely, writing the function as
+the conjunction of the clauses given by its negative primes
+groups those clauses by connected component. A positive
+prime of any such component extends to a positive prime of
+the whole function by choosing minimal positive words in the
+other components. Thus it suffices to count the members
+of each positive prime in each component. We handle constants
+separately.
+
+This test checked 935 emitted obstructions and the minimum
+control counts in 788 learning instances. There were 16,000
+full input comparisons. A separate check of all 7,780
+increasing truth tables through five bits compared the
+minimum yes-leaf count with~\eqref{eq:price} on the 7,768
+live functions. A further test checked 136 single pins of
+the lower examples through width six, using both roundings
+of the rectangle when distinct and the three-bit example
+at width one.
+
+The open step for the general question of~\cite{open} is to
+control total search time without assuming that a few bits
+expose tractable sections. Even when those sections have
+small descriptions, an algorithm has to find them and pay
+for the leaves of the tree it writes.
+
+\begin{thebibliography}{10}
+\bibitem{address}
+N.~Abdul-Hadi, \emph{Finding a hidden address in a monotone
+decision tree}, preprint, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/51c02ad1526bf910893dc28c361e8ddc16a3027f/problems/23-decision-tree-learning/hidden-address/address.pdf}{Manuscript}.
+
+\bibitem{pivots}
+N.~Abdul-Hadi, \emph{Hidden addresses and fixed pivot orders
+in monotone decision tree learning}, preprint, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/da57c359c5dfab4c4ecdb8cbce5b4f1b6bacece3/problems/23-decision-tree-learning/gate-rank/pivots.pdf}{Manuscript}.
+
+\bibitem{width}
+N.~Abdul-Hadi, \emph{Learning monotone decision trees with
+hidden DNF and CNF gates}, preprint, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/49b62178767ff274faf8dc1013eb20a5aa226343/problems/23-decision-tree-learning/weighted-gates/branching.pdf}{Manuscript}.
+
+\bibitem{controls}
+N.~Abdul-Hadi, \emph{Learning monotone decision trees with
+hidden controls}, preprint, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/33b6807977f3a3df1a7fcd45bcc95010e9744537/problems/23-decision-tree-learning/hidden-controls/controls.pdf}{Manuscript}.
+
+\bibitem{switching}
+N.~Abdul-Hadi, \emph{Switching between matroid tests in monotone
+decision tree learning}, preprint, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/ba0990c326f5f13868805a416303aa74a22fcfcf/problems/23-decision-tree-learning/gate-rank/orientations.pdf}{Manuscript}.
+
+\bibitem{almost}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan,
+\emph{Properly learning decision trees in almost polynomial time},
+2021. \arx{2109.00637}.
+
+\bibitem{open}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan,
+\emph{Open problem: Properly learning decision trees in polynomial time?},
+Proc. Mach. Learn. Res. \textbf{178} (2022), 5619--5623.
+\href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{COLT}.
+
+\bibitem{BGEK}
+E.~Boros, V.~Gurvich, K.~Elbassioni and L.~Khachiyan,
+\emph{An efficient incremental algorithm for generating all
+maximal independent sets in hypergraphs of bounded dimension},
+Parallel Process. Lett. \textbf{10} (2000), 253--266.
+\doi{10.1142/S0129626400000251}.
+
+\bibitem{DMP}
+C.~Domingo, N.~Mishra and L.~Pitt,
+\emph{Efficient read-restricted monotone CNF/DNF dualization by
+learning with membership queries}, Mach. Learn. \textbf{37}
+(1999), 89--110. \doi{10.1023/A:1007627028578}.
+
+\bibitem{OS}
+R.~O'Donnell and R.~A.~Servedio, \emph{Learning monotone
+decision trees in polynomial time}, SIAM J. Comput.
+\textbf{37} (2007), 827--844. \doi{10.1137/060669309}.
+\end{thebibliography}
+\end{document}

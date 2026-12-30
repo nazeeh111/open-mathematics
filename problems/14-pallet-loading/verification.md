@@ -1,5 +1,26 @@
 # Reproducing the pallet-loading results
 
+[Orientation counts and benchmark replay](replay-counts.md) · [Geometric constructions](replay-geometry.md) · [Lean theorem index](lean/README.md) · [Status and attribution](prior-work.md)
+
+For the [recent papers and their source archives](README.md#how-many-tiles-point-each-way), extract the source in a fresh directory before compiling. The check below builds the archived source with each diagram included. It also compares the source with the neighboring TeX file. Set `paper` to another filename stem to select a different paper in that table.
+
+```sh
+set -e
+paper=sampled-scales
+out=$(mktemp -d)
+tar -xzf "$paper-arxiv.tar.gz" -C "$out"
+cmp "$paper.tex" "$out/$paper.tex"
+(
+  cd "$out"
+  for pass in 1 2 3
+  do
+    pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode "$paper.tex"
+  done
+)
+```
+
+The direct geometric, numerical and binary tests are independent of the PDF build. [The formal scope](lean/README.md#packing-predicates-used-below) distinguishes universal Lean proofs, a reference cost model and executable comparisons. The complete Python suite also includes tests outside those proofs. The additional commands below reproduce earlier results by case.
+
 [Mixed vacancies](mixed-vacancies.pdf) · [Source](mixed-vacancies.tex) · [Source archive](mixed-vacancies-arxiv.tar.gz)
 
 [Staggered grids](staggered-grids.pdf) · [Source](staggered-grids.tex) · [Source archive](staggered-grids-arxiv.tar.gz)
@@ -1191,7 +1212,7 @@ Three independent automated readings checked the movement criterion and geometry
 
 ## Contributions and review
 
-Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed certificates with two large dimensions, and specified verification and publication requirements. OpenAI Codex developed the arguments, performed the literature searches, wrote the text and software, executed the formalization and tests, and carried out the independent automated checks. This allocation of work applies to all eighteen papers in this directory. The separate automated reviews are not human peer review. See [prior work](prior-work.md) for credits and the distinction from earlier results.
+Nazeeh Abdul-Hadi selected the problem, directed the work toward compressed certificates with two large dimensions, and specified verification and publication requirements. OpenAI Codex developed the arguments, performed the literature searches, wrote the text and software, executed the formalization and tests, and carried out the independent automated checks. The individual papers describe contributions and credit their sources. The separate automated reviews are not human peer review. See [prior work](prior-work.md) for credits and the distinction from earlier results.
 
 ## Rebuild the papers
 
@@ -1214,4 +1235,4 @@ do
 done
 ```
 
-All eighteen distributed PDFs were built from fresh extractions, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.
+The eighteen PDFs in the preceding list were built from fresh extractions, with shell escape disabled, and rendered for visual review page by page. Font embedding and cross-references were checked. Local PDF metadata may differ on another TeX installation.

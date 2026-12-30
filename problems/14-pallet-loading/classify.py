@@ -9,6 +9,7 @@ from dataclasses import asdict, dataclass
 import json
 import sys
 
+from additional_bounds import LARGE_WALL, additional, large_pallet
 from bands import one_dimension, verify_bands
 from capacity_lift import bounds as equivalent_bounds, verify as verify_equivalent
 from crossing import interlace, verify_crossing
@@ -134,6 +135,11 @@ def classify(A, B, a, b, n):
         boxes = one_vacancy_grids(W,H,a,b,*hole)
         return layout([Grid(x,y,u,v,w//u,h//v) for x,y,w,h,u,v in boxes],
                       "one vacancy")
+    if min(W,H) >= LARGE_WALL*p:
+        decision = large_pallet(*original)
+        if decision is not None:
+            ok, proof, evidence = decision
+            return Answer("YES" if ok else "NO", proof, board, evidence)
     if ((0 < k < a or 0 < k == bar_bound(W,H,a) == bar_bound(W,H,b))
             and max(representations(W,a,b), representations(H,a,b)) <= 1):
         witness = decide(W,H,a,b,n)
@@ -391,6 +397,10 @@ def classify(A, B, a, b, n):
         if not verify_pass(*original, step):
             raise ArithmeticError("sample order certificate failed")
         return Answer("YES", "sample order", board, step)
+    result = additional(*original)
+    if result is not None:
+        ok, proof, evidence = result
+        return Answer("YES" if ok else "NO", proof, board, evidence)
     return Answer("UNKNOWN", "no applicable decision or witness", board)
 
 

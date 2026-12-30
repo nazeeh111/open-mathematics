@@ -28,8 +28,9 @@ Since the theorem applies to any choice of widths and heights, it also
 applies when orientations may be chosen freely.
 
 The predicate expresses disjoint interiors by the four axis-separation
-inequalities. The geometric derivation of this predicate is outside these
-files.
+inequalities. For positive side lengths, `PalletLoading.Hole.geometric` in
+[HoleInterface](HoleInterface.lean) proves that these separations are
+equivalent to disjoint open interiors.
 
 The thin-pallet lemma `PalletLoading.integer_horizontal_separation` proves
 that two items whose heights sum to more than the pallet height must be
@@ -352,6 +353,164 @@ The new modules have separate conclusions. All use Lean 4.19.0, the pinned Mathl
 - [HeightCases](HeightCases.lean) proves `PalletLoading.Height.height_cases`. With signed length $t$ coprime to $a\ge4$, $2\beta\ge a-2$, $\beta<m\le a$, $F>0$ and $a\mid F+mt$, either a split slope exists or residue one occurs by index $\beta$ for the opposite sign. If $m<a$, the latter branch gives the strict minimum or the two-gap arithmetic with one middle copy. `Height.bridge_cost` proves the phase and area identities for arbitrary multiplicities. This does not verify the geometry of the schedule.
 
 These general lemmas are stated for abstract intervals or integer arrays. Except for the explicit family, the derivation from a packing, the other lemmas, the height theorem, the indexed algorithms and complexity bounds have written proofs in the [paper](../turns.pdf). Lean does not verify the Python implementation.
+
+## Packing predicates used below
+
+For the original five positive integers, `RealPacks W H a b n` in [CyclicGeometry](CyclicGeometry.lean) asks for $n$ tiles on a board of width $W$ and height $H$. Each tile chooses its own orientation and has real coordinates. [RealPalletLoading](RealPalletLoading.lean) proves that flooring the coordinates preserves feasibility. [Normalize](Normalize.lean) proves that dividing all lengths by the tile gcd and rounding the board dimensions down preserves the answer.
+
+Two other definitions recur in the proofs. `FitsInto` in [AxisChange](AxisChange.lean) says that every nonnegative integer combination of the two lengths fitting under one wall still fits after a change of lengths and wall. `Cert` in [GridCertificate](GridCertificate.lean) bounds the number of separated rectangular grids and gives a lower bound on their total covered area. Within a grid all tiles have the same orientation.
+
+## Recursive chains and five-block cuts
+
+The [chain paper](../recursive-chains.pdf) asks what a finite tree of interleaved grids can certify. A run records a signed move, its multiplicity and an optional reference to an earlier child. A node can reuse a child in several gaps. The input to the reader is a list of typed nodes in child-first order.
+
+- [ChainProgram](ChainProgram.lean) defines `PalletLoading.ChainRuns.verify` on the original five integers and a program, with an optional depth limit. [ChainVerification](ChainVerification.lean) proves `verify_sound`. Every acceptance gives a packing with independent orientations and real coordinates. The verifier computes with the multiplicities directly, without expanding a run into moves.
+- [ChainGeometry](ChainGeometry.lean) gives the rectangles and gaps of a chain. [ChainOrder](ChainOrder.lean) proves that two simultaneous budgets characterize the existence of a feasible ordering. [ChainSound](ChainSound.lean) and [ChainRuns](ChainRuns.lean) build the layout, and [ChainDerivation](ChainDerivation.lean) relates its capacity and depth to the reader's summary.
+- [ChainArithmetic](ChainArithmetic.lean), [ChainExtraction](ChainExtraction.lean) and [ChainEncoding](ChainEncoding.lean) recover a node from integral chain geometry. [ChainTable](ChainTable.lean) and [ChainComplete](ChainComplete.lean) combine the children. For positive inputs, `verify_iff` includes the depth condition and `verify_tree_iff` in [ChainTree](ChainTree.lean) gives equivalence to a finite chain tree of sufficient capacity on the board divided by the tile gcd, with both walls rounded down. This converse is specific to chain trees. The bounds on program length, fast indexing and optimization are written arguments.
+- [ChainRunExamples](ChainRunExamples.lean) checks the Boolean reader on repeated moves, shared subtrees and a depth limit. One example passes at depth five and fails at depth four.
+
+For a separation from unrestricted packing, take $b=3d+1$, $d\ge2$, $J\ge1$, $0\le r\le b-2$, $r\equiv2\pmod3$, $W=3Jb+1$ and $H=3b+r$. The tiles have sides $3,b$.
+
+- `PalletLoading.Cuts.separation` in [CutSeparation](CutSeparation.lean) proves the maximum $JH$ under recursive first-order five-block cuts, even with the additional chain rule. The unrestricted maximum is $JH+1$ when $J\ge2$ and $r\ge5$, and $JH$ otherwise. On $43\times26$ with $3\times7$ tiles the two maxima are 52 and 53. [FiveBlockFamily](FiveBlockFamily.lean) supplies the unrestricted construction, [FiveBlockBoundary](FiveBlockBoundary.lean) handles the endpoints and [FiveBlockExamples](FiveBlockExamples.lean) transfers the result to the original dimensions.
+- [CutPattern](CutPattern.lean) allows real cuts and degenerate pieces. [CutChain](CutChain.lean) permits arbitrary real packings in proper gaps of a chain leaf. [CutData](CutData.lean) and [CutWeights](CutWeights.lean) give the local losses, [CutWheel](CutWheel.lean) excludes a tight five-piece cut, and [CutCompose](CutCompose.lean) carries the restriction through the tree.
+- [CutTrees](CutTrees.lean), [CutWitness](CutWitness.lean) and [CutPrograms](CutPrograms.lean) give the corresponding upper bound for every accepted program and a two-run witness of depth one. [CutInputs](CutInputs.lean) proves `originalProgram` and `originalReal` with either wall or tile order after gcd normalization. [CutSingle](CutSingle.lean) checks examples where the geometry of a gap matters even when its area suffices.
+
+## Changes of scale and short rejection certificates
+
+In the [scale bounds paper](../scale-bounds.pdf), a probe changes the two tile lengths on each axis and chooses a common modulus. A split counts how many tiles have each orientation. All probes must admit the **same** split.
+
+- [SupportAxes](SupportAxes.lean) and [SupportBound](SupportBound.lean) derive the modular area inequalities from a real packing. [SupportPeak](SupportPeak.lean) evaluates a wall by Euclidean division. `wall_bits` in [SupportDepth](SupportDepth.lean) shows that twice the binary length of the first positive side suffices as a recursion limit for that evaluation.
+- [SupportIntervals](SupportIntervals.lean) reduces a probe to an integer interval of possible counts. [SupportChecker](SupportChecker.lean) proves that two disjoint intervals suffice to witness failure of the entire family. An accepted probe pair rules out a packing.
+- [SupportUnits](SupportUnits.lean), [SupportPositive](SupportPositive.lean) and [SupportPositivePairs](SupportPositivePairs.lean) reduce to positive probes with a choice of unit. [SupportClip](SupportClip.lean), [SupportSideClip](SupportSideClip.lean) and [SupportClosed](SupportClosed.lean) control ratios at the outer edges and on the boundaries of pieces. [SupportRays](SupportRays.lean), [SupportSigns](SupportSigns.lean), [SupportSize](SupportSize.lean) and [SupportBits](SupportBits.lean) give bounded representatives. [SupportCone](SupportCone.lean) and [SupportCompact](SupportCompact.lean) obtain bounds independent of the requested count.
+- [SupportVertex](SupportVertex.lean), [SupportCell](SupportCell.lean) and [SupportArea](SupportArea.lean) give the field bound $N=WH$ when both orientations fit, and $N=WH+1$ otherwise. [SupportCode](SupportCode.lean) packs the pair into one natural number $c<4N^6$. `PalletLoading.Support.Code.check_iff` says that some code is accepted exactly when the modular tests admit no split. `sound` then excludes the original real packing. A failed code alone leaves the question open.
+
+Several examples distinguish these conclusions.
+
+- [SupportExample](SupportExample.lean) shows that 15 tiles of sides $3,4$ on $14\times13$ pass all common changes of length. Two independent probes impose incompatible orientation counts. [SupportGap](SupportGap.lean) and [SupportObstruction](SupportObstruction.lean) prove that the modular tests admit 35 tiles on $24\times22$ with sides $3,5$, while 34 is optimal. [SupportFamily](SupportFamily.lean) gives growing coprime examples of both phenomena.
+- [SupportCover](SupportCover.lean) proves the optima 136 on $164\times135$ with $7\times23$ tiles and 27 on $39\times15$ with $4\times5$ tiles. [SupportInfimum](SupportInfimum.lean) finds the unattained infimum $86/3$ for the latter board's unrounded common modular bounds over equivalent profiles.
+- [FloorScaling](FloorScaling.lean) treats multiplication and rounding. [PaperScale](PaperScale.lean) and [PaperLayout](PaperLayout.lean) prove that $1189\times841$ with sides $37,26$ and $868\times614$ with sides $27,19$ have the same answer at every count. Thirteen grids attain 1,038. [PaperProfiles](PaperProfiles.lean) characterizes this class by five comparisons and proves the componentwise minimum with the side labels fixed.
+
+## Joint sampling
+
+The [sampling paper](../sampled-scales.pdf) requires one pair of integer tables to work at all scales for each choice of unit. Each table records bounds on tile incidences on samples of parallel lines.
+
+- [SampleTable](SampleTable.lean) derives simultaneous bounds from a placement. [SampleReal](SampleReal.lean) proves equivalence of rational and real scales. [SampleBarnes](SampleBarnes.lean) and [SampleOriginal](SampleOriginal.lean) recover the modular inequalities and the original sample constraints. [SampleBreak](SampleBreak.lean) and [SampleExtend](SampleExtend.lean) reduce each table pair to two adjacent entries.
+- [SampleEndpoints](SampleEndpoints.lean), [SampleFinite](SampleFinite.lean) and [SampleSystems](SampleSystems.lean) give at most three systems in five natural variables when both orientations fit. The variables are one horizontal count and four table entries. The formal finite set of ratios can be exponentially large in the binary input. The paper gives the efficient selection of ratios.
+- [SampleHelly](SampleHelly.lean), [SampleRows](SampleRows.lean), [SampleReject](SampleReject.lean) and [SampleSound](SampleSound.lean) give rejection witnesses with at most 32 indexed inequalities per system, hence at most 96 in total. The fixed bounds and branch conditions remain in force. [SampleCorrespondence](SampleCorrespondence.lean) connects the least-wall formulation to the formal tables. Its examples show why the four slopes must be validated. Positive slopes within the numerical bounds alone can give a false rejection.
+- [SupportSample](SupportSample.lean) and [SupportSampleGap](SupportSampleGap.lean) show that 141 tiles of sides $7,12$ on the square of side 109 admit all horizontal counts from 66 to 75 under the modular tests. The optimum is 140. [SampleBoards](SampleBoards.lean), [SampleSplits](SampleSplits.lean) and [SampleSeparate](SampleSeparate.lean) compare the stronger tests, including the $214\times116$ board with $11\times17$ tiles and optimum 131. [SampleReplay](SampleReplay.lean) checks the slopes and the short lists of inequalities proving rejection at 141 and 132 on those two boards.
+- [SampleGap](SampleGap.lean) gives a limitation of the joint test itself. On $37\times30$ with $3\times8$ tiles, the split $(18,28)$ passes at total 46 and every other split at that total fails. The true optimum is 45.
+
+## Triangular widths and prescribed counts
+
+In the [width profiles paper](../profile-splits.pdf), take $0<a<b\le W$, $P=\lfloor W/b\rfloor$ and $R=\lfloor W/a\rfloor$. A triangular width means that $bi+aj\le W$ implies $Ri+Pj\le PR$ for all nonnegative integer pairs. Write $P=gp$, $R=gr$ with $p,r$ coprime. A split $(k,l)$ uses $k$ horizontal tiles of width $b$ and $l$ vertical tiles of width $a$.
+
+- [SampleLayers](SampleLayers.lean) connects labelled real placements and plans assembled by full cuts. [SampleFace](SampleFace.lean) and [SampleProgression](SampleProgression.lean) prove that the optimum is $g\max\{ri+pj:bi+aj\le H\}$. At that total the horizontal counts form an arithmetic progression of step $pr$, possibly a singleton. Every term has a four-grid construction. [SampleBoundary](SampleBoundary.lean) treats a boundary family where replacing one short tile in a full row by a long tile exceeds the width.
+- [ProfileTimeline](ProfileTimeline.lean), [ProfileContract](ProfileContract.lean), [ProfileRanks](ProfileRanks.lean) and [ProfileChains](ProfileChains.lean) project to height intervals, remove a complete layer and assign selected intervals to lists. [ProfileExact](ProfileExact.lean), [ProfileSlots](ProfileSlots.lean), [ProfileMinus](ProfileMinus.lean), [ProfileMinusBuild](ProfileMinusBuild.lean) and [ProfileMinusCost](ProfileMinusCost.lean) establish the list criteria on either side of a multiple of $P$.
+- [ProfileEconomy](ProfileEconomy.lean), [ProfileCandidates](ProfileCandidates.lean), [ProfileMinusCandidates](ProfileMinusCandidates.lean) and [ProfileClip](ProfileClip.lean) reduce the possible list bounds. [ProfileResidues](ProfileResidues.lean), [ProfileDescent](ProfileDescent.lean), [ProfilePair](ProfilePair.lean) and [ProfileHull](ProfileHull.lean) prove that a feasible integer total uses at most three distinct profiles with multiplicities. [ProfileMembership](ProfileMembership.lean) converts the list criteria into planar support inequalities.
+- For $R\bmod P\in\{0,1,P-1\}$, [ProfileDecision](ProfileDecision.lean) and [ProfileCutoff](ProfileCutoff.lean) give at most two hull tests for **any** prescribed split. [ProfileTrim](ProfileTrim.lean), [ProfileGroups](ProfileGroups.lean), [ProfileNarrow](ProfileNarrow.lean) and [ProfileSeven](ProfileSeven.lean) prove that seven grids suffice. [ProfilePacket](ProfilePacket.lean), [ProfileRequest](ProfileRequest.lean) and [ProfileVerify](ProfileVerify.lean) give a Boolean reader checking the board hypothesis and a query with three profile pairs and their multiplicities. By `Packet.verify_count`, some split with $k+l=n$ has an accepted record exactly when the board meets the stated width and remainder conditions and admits $n$ tiles. Failure of those conditions leaves the packing question open.
+- [ProfileProjection](ProfileProjection.lean) and [ProfileJoint](ProfileJoint.lean) identify the joint sample test with rounded height projections on a triangular width. [ProfileDivisible](ProfileDivisible.lean) gives a six-grid construction when $p\mid k$ and $r\mid l$ and the projected condition holds. [ProfileNine](ProfileNine.lean) and [ProfileLoss](ProfileLoss.lean) find exactly two impossible sampled splits at each total $8t,\ldots,9t-1$ on $9\times12t$ with $3\times4$ tiles, $t\ge1$. The optimum is $9t$. [ProfileReplay](ProfileReplay.lean) checks both cases needing the second query, altered records and a feasible example outside the guard.
+
+
+### When a full cut loses a tile
+
+A guillotine packing can be cut into individual tiles by repeatedly cutting one current rectangle from edge to edge. [FifteenCuts](FifteenCuts.lean) and [FifteenRealCuts](FifteenRealCuts.lean) show how to tighten a real cutting tree to integral dimensions. `supported_cut` and `optimal_cut` in [FifteenClassify](FifteenClassify.lean) give guillotine packings for feasible splits in the three remainder classes above and at every feasible optimal split on a triangular width.
+
+- For $3\times5$ tiles on $15g\times13$, $g\ge1$, [FifteenSample](FifteenSample.lean) proves the optimum $13g$ and the sampled thresholds. [FifteenBands](FifteenBands.lean) and [FifteenRows](FifteenRows.lean) exclude the extra counts. [FifteenStates](FifteenStates.lean) and [FifteenSafe](FifteenSafe.lean) give a separate loss bound for cutting trees.
+- [FifteenBlocks](FifteenBlocks.lean) gives the guillotine constructions. [FifteenGrid](FifteenGrid.lean) allows arbitrary separated grid rectangles, and [FifteenException](FifteenException.lean) constructs the exceptional layouts using eight grids. [FifteenExact](FifteenExact.lean) and [FifteenCount](FifteenCount.lean) show that the sampled test admits $g+1$ impossible splits. Exactly $g-1$ feasible splits require a non-guillotine packing. They are $(12g-9q-5,10q+5)$ for $1\le q<g$.
+- [FifteenStretch](FifteenStretch.lean) and [FifteenGrow](FifteenGrow.lean) transport these conclusions to $(15gd+3g)\times(13d+2)$ with sides $3d,5d+1$ for integer $d>3g$. The examples include $(10,15)$ on $30\times13$ and its enlargement to $216\times93$. The general minimum-grid results in the paper use written proofs. The eight-grid construction here establishes an upper bound.
+
+## A prescribed cell and one unit of waste
+
+The [weighted vacancy paper](../weighted-vacancy.pdf) and the [one-vacancy note](../one-vacancy.md) distinguish a prescribed hole from the question of finding one.
+
+- At a specified in-bounds unit cell, give finitely many integral placements nonnegative real weights. Require load zero at that cell and one at every other cell. [HoleCharge](HoleCharge.lean), [HoleInterior](HoleInterior.lean) and [HoleCoprime](HoleCoprime.lean) derive the residue, boundary and divisibility restrictions. [HoleArms](HoleArms.lean) and [HoleWheel](HoleWheel.lean) tile the four rectangles around an interior hole. [HoleDivision](HoleDivision.lean) and [HoleArrays](HoleArrays.lean) pass between grids and individual placements. [HoleRod](HoleRod.lean) handles a unit tile side, when boundary holes can occur.
+- [HoleCriterion](HoleCriterion.lean) and [HoleAll](HoleAll.lean) prove that `fixed` recognizes exactly the integrally tileable masks for positive tile sides in either order. The weighted equations, an integral tiling and a tiling by at most eight grids are equivalent. [HoleReal](HoleReal.lean) gives the corresponding real-placement statement when $WH=nab+1$. This is an exact cover with one cell removed.
+- If the site is free and $n>0$, some diagonal site $(t,t)$ suffices whenever there is a packing with one unit of waste. [HoleSearch](HoleSearch.lean) tests at most four residue candidates for sides greater than one. [HoleNormalize](HoleNormalize.lean) proves `single_iff` on the original inputs. Acceptance is equivalent to both a packing and one unit of waste **after** division by the tile gcd and flooring both walls. Outside that promise a false result leaves the original question open.
+- [HoleAudit](HoleAudit.lean) and [HoleExamples](HoleExamples.lean) compare the statements with the explicit load equations and exercise the fixed and free cases. [HoleInterface](HoleInterface.lean) proves that `locate` returns a site shared by the weighted cover, real packing and grid certificate when the search succeeds under the area hypothesis. Its `geometric` lemma identifies disjoint open interiors with the four weak separations for positive sizes. `real_question` applies that equivalence to the original packing predicate.
+
+## Reduction by waste and the binary reader
+
+For positive inputs $A,B,u,v,n$, let $g=\gcd(u,v)$, $W=\lfloor A/g\rfloor$, $H=\lfloor B/g\rfloor$, and let $a,b$ be $u/g,v/g$ in increasing order. Put $K=\max(1,WH-nab)$ and $U=900(6K)^4$. An area deficit is rejected. Using a minimum value of one keeps the size bounds positive.
+
+- In [KernelRaw](KernelRaw.lean), `PalletLoading.Waste.kernel_spec` returns an equivalent five-integer instance with positive fields, tile sides at most $6K$, and both walls and the count at most $U$. [KernelLength](KernelLength.lean) proves that every field fits in $21+4\ell(K)$ bits, where $\ell(K)$ is the number of binary digits of $K$. [KernelReduction](KernelReduction.lean) distinguishes arithmetic answers from an instance left for search.
+- By `Waste.verify_iff` a real packing exists exactly when some accepted word has at most $2(U+K)$ bits. If arithmetic establishes feasibility, only the empty word is accepted. If arithmetic excludes a packing, every word is rejected. On a search instance, [KernelReader](KernelReader.lean) parses `00` and `01` as the two orientations and `10` as a vacancy. [KernelWord](KernelWord.lean) and [KernelComplete](KernelComplete.lean) place each symbol at the leftmost free cell of the lowest available row. The pair `11`, an incomplete pair, an overlap, a wrong count or an uncovered cell causes rejection.
+- [KernelQuick](KernelQuick.lean) proves the optimized reader agrees with the original on every word. [KernelScans](KernelScans.lean) proves that `Quick.inspect` has the same Boolean answer. Its charge for the geometric phase is at most $300(L+1)^4$ for any word of $L$ bits. A pass over $s$ free cells costs $s+1$, with an allowance of eight passes per symbol and a separate charge for building the board. This is a reference count of cell scans. It excludes the cost of arithmetic and of executing Lean.
+- [KernelAudit](KernelAudit.lean) and [KernelScope](KernelScope.lean) check the original real-coordinate interface. Every accepted word for a search instance of count $n'$ has exactly $2(n'+K)$ bits. If $K$ is polynomially bounded in the sum of the five binary lengths, `polynomial_waste` and `polynomial_scans` give polynomial bounds on witness length and scan charge. The [waste paper](../waste-kernel.pdf) distinguishes the Lean reduction from the Python algorithm. These results leave the complexity of unrestricted binary pallet loading open.
+
+The proof of the reduction has three parts.
+
+1. [KernelFill](KernelFill.lean) handles filling sums and perfect tilings. [KernelVacancy](KernelVacancy.lean), [KernelIndex](KernelIndex.lean), [KernelMap](KernelMap.lean) and [KernelTransport](KernelTransport.lean) control how tile intervals and vacancies change under a signed coordinate map. [KernelWalls](KernelWalls.lean), [KernelPeriod](KernelPeriod.lean) and [KernelChange](KernelChange.lean) preserve the waste and the number of full tile-area periods on both axes.
+2. [KernelFarey](KernelFarey.lean), [KernelGap](KernelGap.lean) and [KernelAccelerate](KernelAccelerate.lean) obtain the neighboring fractions used to reduce the tile sides. [KernelPlan](KernelPlan.lean) checks the arithmetic record and [KernelCanonical](KernelCanonical.lean) chooses it from the input.
+3. [KernelWalk](KernelWalk.lean) and [KernelSweep](KernelSweep.lean) express a placement by advances of a boundary. [KernelMixed](KernelMixed.lean) groups the boundary into bands after a vacancy-free sweep. [KernelPhase](KernelPhase.lean) and [KernelSignal](KernelSignal.lean) give the phase constraints. [KernelRelay](KernelRelay.lean), [KernelSort](KernelSort.lean), [KernelParallel](KernelParallel.lean) and [KernelRapid](KernelRapid.lean) connect the bands. [KernelPeel](KernelPeel.lean) and [KernelWidth](KernelWidth.lean) shorten and extend the board by whole periods. [KernelBound](KernelBound.lean) and [KernelSize](KernelSize.lean) give the numerical bounds in the remaining cases.
+
+The examples give both exact counts and limits on the reader.
+
+- [KernelExamples](KernelExamples.lean) proves that 40,405 tiles of sides $100,101$ fit on $20\,101\times20\,302$ and a further tile is impossible. It also checks eleven grids and the existence of a 127-symbol word on the $56\times67$ board with $5\times6$ tiles.
+- [KernelQuartic](KernelQuartic.lean) exhibits feasible inputs left unchanged for search where every accepted word has at least $1682K^4$ bits. [KernelTriple](KernelTriple.lean) verifies a list of three nonempty separated grids covering exactly the requested tile area for the same family. The lower bound is specific to this reader.
+- For coprime $a,b>2$, [KernelObstruction](KernelObstruction.lean) proves that the optimum on $(mab+1)\times(ab+1)$ is $m(ab+1)$. For $a=2$ with positive odd $b$ and $m\ge1$, [KernelBoundary](KernelBoundary.lean) proves that the optimum increases to $m(2b+1)+1$ on that board.
+
+## Binary verification cost
+
+The verifier accepts five finite lists of bits and one certificate. The least significant bit of each integer comes first. Zeros appended to an integer are allowed. A zero input value, including an empty field, is rejected. Let $L$ be the number of bits supplied across all five fields, $m$ the number in the certificate and $J=L+m+1$. These bounds cover rejections as well as acceptances.
+
+| Quantity | Bound |
+|---|---|
+| Number of actions | $P J^4$ |
+| Maximum signed width, including addresses | $Q J$ |
+| Charge, equal to actions times the square of the width | $P Q^2 J^6$ |
+
+Here $P=4096(512\cdot400000000000^2+1)^2$ and $Q=65\cdot200000000000$. The large constants account for repeated subexpressions. The charge belongs to the register model in the files. It includes the binary loader, arithmetic, word parser and geometric check. It does not measure the Lean compiler, a particular processor or the cost of running the external audit.
+
+- [RAMCircuit](RAMCircuit.lean) and [RAMProgram](RAMProgram.lean) give the expression grammar and the arithmetic front end. [RAMEuclid](RAMEuclid.lean) and [RAMStair](RAMStair.lean) account for all iterations of the Euclidean and accelerated interval algorithms. [RAMListReader](RAMListReader.lean) relates the ordered cell list to the finite-set check. [RAMBinary](RAMBinary.lean) handles the five fields.
+- [RAMVerifier](RAMVerifier.lean) gives a first, degree-eight charge bound. [ChargeSix](ChargeSix.lean) bounds the width linearly. In [ArticleAudit](ArticleAudit.lean), `PalletLoading.Waste.RAM.Article.scale` proves all three displayed bounds and the implication to a packing with real coordinates. Its companion `Article.restricted` proves the following equivalence for positive inputs satisfying $K\le CL^d$ in the convention above. A packing exists if and only if a certificate of at most $M=2332802\, C^4L^{4d}$ bits is accepted with charge at most $P Q^2(L+M+1)^6$.
+- [ChargeAttempts](ChargeAttempts.lean), [ChargeFamily](ChargeFamily.lean) and [ChargeLower](ChargeLower.lean) give a matching order of growth. For every $J\ge29$, `Lower.combined` gives an accepted example at exactly that combined length plus one, with charge at least $32J^6/21^6$. It uses leading zeros in some binary fields. The lower bound is specific to this charging model. The [paper](../word-cost.pdf) gives a separate written upper bound using a multitape machine.
+- For fixed $C,d$ this gives polynomial bounds in $L$. For unrestricted $K$, even the sixth-degree bound is in the **combined** length. [KernelQuartic](KernelQuartic.lean) explains why one cannot simply substitute a polynomial in $L$ for $K$ in this reader.
+
+Run the following from this directory after the Lake build.
+
+```sh
+set -eo pipefail
+python3 -B audit_ram.py | lake env lean -j1 -DwarningAsError=true --run RAMReplay.lean
+python3 -B audit_binary.py | lake env lean -j1 -DwarningAsError=true --run RAMBinaryReplay.lean
+python3 -B check_word_cost.py
+```
+
+The [register replay](RAMReplay.lean) matched [1,180 records](audit_ram.py), with 189 accepted words. The [binary replay](RAMBinaryReplay.lean) matched [1,280 records](audit_binary.py), including the same 1,180 cases, with 199 accepted codes and input lengths up to 17,609 bits. The [example checks](check_word_cost.py) exercise the arithmetic coefficients and the two readers. The JSON parsers, Python oracles and test generators are outside the formal equivalence.
+
+## Reproducing the additional checks
+
+Run `lake build` in this directory first. The [Lake configuration](lakefile.toml) includes the main results and their imports, including the theorem replays in [SampleReplay](SampleReplay.lean) and [ProfileReplay](ProfileReplay.lean). The build checks those proofs directly. The commands below cover the additional files outside the default build. The printed axiom dependencies for these results use only `propext`, `Classical.choice` and `Quot.sound`.
+
+The following files reopen the public statements, print axiom dependencies or test additional examples. [CutAudit](CutAudit.lean) checks the cut and chain implications, and [CutReplay](CutReplay.lean) covers fractional cuts, collapsing edges and a chain with an unrestricted gap. [SupportAudit](SupportAudit.lean), [SupportAdvancedAudit](SupportAdvancedAudit.lean) and [SupportCodeAudit](SupportCodeAudit.lean) check the scale theorems, interfaces and examples, including the field bound when neither orientation fits.
+
+```sh
+for mod in CutAudit CutReplay SupportAudit SupportAdvancedAudit SupportCodeAudit
+do
+  lake env lean -j1 -DwarningAsError=true "$mod.lean" || exit 1
+done
+```
+
+The following commands use Bash and Python 3.10 or later with assertions enabled. Run them from this directory. The Python programs write one JSON record per line. The shell checks both sides of each pipeline.
+
+```sh
+set -eo pipefail
+python3 -B ../audit_chain_lean.py | lake env lean -j1 --run ChainCrossCheck.lean
+lake env lean -j1 --run ProgramReplay.lean
+python3 -B audit_support.py | lake env lean -j1 --run SupportReplay.lean
+python3 -B audit_code.py | lake env lean -j1 --run SupportCodeReplay.lean
+python3 -B audit_holes.py .. | lake env lean -j1 --run HoleReplay.lean
+python3 -B audit_kernel.py | lake env lean -j1 --run KernelReplay.lean
+python3 -B audit_scans.py | lake env lean -j1 --run KernelScanReplay.lean
+```
+
+- [The chain generator](../audit_chain_lean.py) and [ChainCrossCheck](ChainCrossCheck.lean) compare acceptance, capacity and depth with the [Python reader](../chain_records.py). [ProgramReplay](ProgramReplay.lean) generates its own two-run examples.
+- [The support generator](audit_support.py) and [SupportReplay](SupportReplay.lean) compare wall values, count intervals and probe pairs. [The code generator](audit_code.py) and [SupportCodeReplay](SupportCodeReplay.lean) check the single-number reader and decoded fields.
+- [The hole generator](audit_holes.py) takes `..` to locate [one_vacancy.py](../one_vacancy.py). [HoleReplay](HoleReplay.lean) compares the mask and five-input decisions.
+- [The kernel generator](audit_kernel.py) and [KernelReplay](KernelReplay.lean) compare reduction outputs and word decisions. [The scan generator](audit_scans.py) and [KernelScanReplay](KernelScanReplay.lean) compare answers and charges with a separate implementation using sets of cells.
+
+The two chain checks compare 4,746 and 58,560 decisions respectively. The support checks include 4,152 probe pairs and 2,883 codes. The last three commands compare 32,500 cases for a vacancy, 672 reduction records and 1,000 scan records.
+
+These finite comparisons check agreement on the generated cases. The Lean theorems supply the universal implications. The Python implementations are tested by comparison. The formal cost results apply to the specified Lean verifier and its register model.
 
 ## Direct checks
 

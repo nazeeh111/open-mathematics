@@ -744,5 +744,23 @@ if __name__ == "__main__":
            "learn w 0 f univ = some t", TYPE_ERROR)
     reject("AddressAcceptance.lean", "∀ x, t.eval x ↔ f x",
            "∀ x, t.eval x ↔ ¬ f x", TYPE_ERROR)
+    reject("GroupsAcceptance.lean", "Fintype.card J = ((r+2)/2)*((r+3)/2)",
+           "Fintype.card J = (r+2)*(r+3)", TYPE_ERROR)
+    reject("GroupsAcceptance.lean", "¬Product r v ∧",
+           "Product r v ∧", TYPE_ERROR)
+    reject("GroupsAcceptance.lean", "∀ i b, Product r (pin v i b)",
+           "∀ i b, ¬Product r (pin v i b)", TYPE_ERROR)
+    reject("GroupsAcceptance.lean", "∃ i ∈ ctrl, i ∉ fixed",
+           "∃ i ∈ ctrl, i ∈ fixed", TYPE_ERROR)
+    reject("GroupsAcceptance.lean", "c.card ≤ k ∧ ∀ z",
+           "c.card < k ∧ ∀ z", TYPE_ERROR)
+    reject("GroupsAcceptance.lean", "(search r v k ∅).Nonempty",
+           "(search r v 0 ∅).Nonempty", TYPE_ERROR)
+    reject("GroupsAcceptance.lean", "∃ i ∈ B, u i = u j",
+           "∃ i ∈ B, u i ≠ u j", TYPE_ERROR)
+    reject("GroupsAcceptance.lean", "S.card ≤ r :=",
+           "S.card < r :=", TYPE_ERROR)
+    reject("GroupsAcceptance.lean", "    u a = u i :=",
+           "    u a ≠ u i :=", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))
