@@ -1,0 +1,88 @@
+# Single-state avoidance with a bounded number of cycles
+
+A complete binary automaton has two total maps on $n$ states. Write $xw$ for the result of reading a word from state $x$, from left to right. Assume that every state can reach every other state, and that some word sends them all to the same state. Let $\operatorname{av}(q)$ be the shortest length of a word that sends **no** state to the specified target $q$.
+
+**Two cycles.** If one letter has exactly two directed cycles, then for every $q$ and every positive integer $s$ with $s^2\ge n$,
+
+$$
+\operatorname{av}(q)\le (7+18s)n .
+$$
+
+Fixed points count as cycles. Both cycles may have arbitrary trees leading into them. Taking $s=\lceil\sqrt n\rceil$ gives $O(n^{3/2})$. The [Lean theorem](lean/Cycles.lean) uses the [original automaton definitions](../lean/StateAvoidance.lean).
+
+**More cycles.** If one letter has a fixed number $c\ge3$ of cycles, the bound below is $O_c(n^{2-1/c}(\log n)^{1-1/c})$. Both the exponent and the constant depend on $c$. The unrestricted binary exponent remains open in this work.
+
+The proofs use the averaging idea in [Xinping Su's binary construction](https://doi.org/10.5281/zenodo.25666048). The new step in the two-set argument is to charge for predecessors that return from the target's part of the image. Su's [general bound](https://doi.org/10.5281/zenodo.25337336) has different hypotheses. See also the [earlier two-ring examples](../resolution/) and the [one-cycle proof](../resume/cycles/).
+
+## Proof for two cycles
+
+We prove a more general statement. Suppose a word $p$ of length at most $n$ sends the whole state set into $P\cup D$, where $P,D$ are disjoint, $q\in P$ and some input goes to $D$. Write $m=|D|$.
+
+* For each $y\in P$ there is a word of length at most $n$ for which $y$ is the unique predecessor of $q$ in $P\cup D$.
+* There is a list $G$ of $m$ words of length at most $n$. Each sends $P$ into $P$. For each $x\in D$, the list of outputs $xg$ over $g\in G$ contains each point of $D$ once.
+
+Then the same bound holds with $s^2\ge m$. For a letter $a$ with two cycles, use $p=a^n$. If $q$ is outside its image we are done. Otherwise let $P$ be the cycle containing $q$ and $D$ the other cycle. Powers of $a$ give the individual tests on $P$ and the shifts of lengths zero through $m-1$ give $G$.
+
+### Finding the first decrease
+
+For $v=up$ with $|u|\le n$, let $e(v)$ count the inputs in $P$ sent to $D$ and $h(v)$ the inputs in $D$ sent to $P$. A shortest path from $q$ to an input that $p$ sends to $D$ gives some $e(v)>0$. At least $e(v)$ points of $P$ have no predecessor in $P$ under $v$.
+
+Over all these words and all points in $P$ with no predecessor in $P$, let $b$ be the minimum number of predecessors in $D$. Thus $h(v)\ge b e(v)$ for every $v$. Follow a minimizing word by the individual test for the point it misses. The resulting suffix has length at most $3n$ and its predecessors of $q$ in $P\cup D$ are $b$ points of $D$. If $b=0$, prepend $p$ and finish.
+
+For $b>0$ some word satisfies $h(v)>b e(v)$. To prove this, give mass $b$ to each point of $P$, one to each point of $D$ and zero elsewhere. Under equality every point of $P$ receives at least $b$ and the total it receives over $P$ is exactly $b|P|$. Thus the mass reaching $q$ is always $b$ if equality holds for every short test.
+
+Let $r$ be this mass row, $M_u$ the transition matrix of $u$ acting on rows and $f$ the indicator column of inputs sent to $q$ by $p$. Some word $u$ gives $rM_uf\ne b$, since a reset followed by a path to an input sent to $D$ gives zero. For a shortest such word of length $l$, form a matrix indexed by $0\le i,j\le l$ with entry $rM_{a_i}M_{c_j}f-b$, where $a_i$ is its prefix of length $l-i$ and $c_j$ its suffix of length $j$. The matrix vanishes below the diagonal and has nonzero diagonal. Its rank is at most $n+1$ by adjoining a constant coordinate. Hence $l\le n$, proving the strict inequality for some short test.
+
+### Eliminating the remaining predecessors
+
+Let $T\subseteq D$ be all current predecessors of $q$ in $P\cup D$, of size $t>0$. For each $g\in G$, count the inputs sent into $T$ by $vg$, giving a score of one per input in $D$ and $t$ per input in $P$. The sum of these scores is
+
+$$
+t\big(m-h(v)+t e(v)\big).
+$$
+
+Each input sent to $D$ by $v$ contributes for exactly $t$ shifts. If $h(v)>te(v)$ the minimum score is less than $t$, so no input from $P$ contributes there. Prepend this minimizing block. Use the strict inequality first at $t=b$. For all later steps fix any $v$ with $e(v)>0$. Then the new count $t'$ satisfies
+
+$$
+t'<t,\qquad m(t-t')\ge t(b-t).
+$$
+
+To count steps, put $L(x)=\min(x,s)+2s-\lfloor 2m/\max(x,s)\rfloor$ for $0\le x\le m$. This nondecreasing integer lies in $[0,3s]$. If $x<y$ and $m(y-x)\ge x^2$, then $L(y)>L(x)$. For $x<s$ the first term increases. Otherwise $xy=x^2+x(y-x)\le2m(y-x)$, so the quotients differ by at least one. Consequently $L(t)+3s-L(b-t)$ drops at each step. Use $(x,y)=(t',t)$ for $t\le b-t$ and $(b-t,b-t')$ otherwise. At most $6s$ steps follow the first decrease. Each costs at most $3n$. Finally prepend $p$ to protect against all starting states. This gives $n+3n+3n+6s\cdot3n$ letters.
+
+## Proof for more cycles
+
+Write $c=d+1$ and let $p=a^n$ project onto the $r$ states $R$ on the cycles of the chosen letter $a$. Assume $q\in R$. Choose a multiset $U$ of words of length at most $n$.
+
+1. Include one path between each ordered pair in $R$ and $r$ extra copies of each chosen path starting at $q$.
+2. With $f$ as above, include words giving a basis among the columns $(M_uf,1)$ with $|u|\le n$.
+
+Thus $N=|U|\le2r^2+n+1\le3nr$. Draw $u$ uniformly from $U$ and independently choose a shift $j$ by summing independent uniform offsets, one from zero through the length minus one for each cycle. The result is uniform modulo each length separately and $j<n$. The random word $V=upa^j$ has length at most $3n$. Its mean transition matrix on $R$ is positive. Since the extra paths reach every endpoint equally often and the last two factors permute $R$, each $y\in R$ satisfies $\Pr(qV=y)\ge1/(3n)$.
+
+There is a stationary mass row constant on each cycle with positive integer entries at most $(3n^4)^d$. Indeed, let $l_i$ be cycle lengths and $A_{ij}$ count pairs $(x,u)$ with $x$ on cycle $i$ and $xup$ on cycle $j$. The positive stochastic matrix with entries $A_{ij}/(Nl_i)$ has a unique stationary probability row. Dividing its entries by $l_i$ gives weights per state satisfying $Nl_j w_j=\sum_i A_{ij}w_i$. The final shift ensures stationarity on individual states. The system has rank $d$. Signed maximal minors of $d$ independent rows give, up to sign, positive integer weights bounded by $d!(Nn)^d\le(3n^4)^d$.
+
+Put $K=w(q)$. Some basis word changes the mass at $q$ after projection, by the shortest-discrepancy argument above with the new row and $K$ in place of $b$. The shift zero has positive probability. Thus the mass under $V$ has mean $K$ and is nonconstant. Start with a choice taking it below $K$.
+
+For a suffix whose predecessor set $T\subseteq R$ has mass $W<K$, prepend a block minimizing the new mass $W'$. The mean is $W$ and on the event $qV\in T$ the new mass is at least $K$. Therefore
+
+$$
+K-W'\ge(1+|T|/(3n))(K-W).
+$$
+
+At nonempty steps the mass strictly decreases and $T$ misses the cycle of $q$. For an integer $1\le k\le n$, the steps with $0<|T|<k$ have distinct count vectors on the $d$ other cycles. There are at most $\binom{k+d-1}{d}$ such vectors. Steps with at least $k$ predecessors multiply the positive integer gap by at least $1+k/(3n)$, and the gap never exceeds $K$. There are at most $6n\log(K)/k$ of these steps. Prepending $p$ finishes the proof. Choosing $k$ of order $(n\log n)^{1/(d+1)}$ gives the claimed estimate for fixed $c$.
+
+## Reproducible checks
+
+Run the following from this directory in the repository with Python 3.10 or later and Lean 4.19.0. The Python programs use the standard library. Set `LEAN_BIN` to the absolute path of the Lean executable if necessary.
+
+```sh
+python3 -IB search.py
+python3 -IB certificate.py | diff -u certificates.json -
+python3 -IB mixed.py | diff -u mixed.json -
+sh lean/replay.sh
+```
+
+* [Acceptance.lean](lean/Acceptance.lean) checks the binary theorem in terms of total rows, reachability, a reset word and avoidance. The two disjoint cycles and entry into their union after $n$ steps are explicit hypotheses. [Frame.lean](lean/Frame.lean), [Gates.lean](lean/Gates.lean), [Contraction.lean](lean/Contraction.lean), [Discrepancy.lean](lean/Discrepancy.lean) and [Progress.lean](lean/Progress.lean) prove the projection result, discrepancy and step count. The axiom check permits only the standard Lean dependencies listed in [axioms.txt](lean/axioms.txt).
+* [Weighted.lean](lean/Weighted.lean) checks the finite descent given the averaging and sampling identities, a first discrepancy, a list of possible small masses and a finite power inequality for the proposed step budget. The stationary construction, determinant bound, profile count and asymptotic estimates have the written proof above.
+* [certificate.py](certificate.py) constructs and replays words on 4,717 qualifying tables. This includes exhaustive enumeration through four states up to letter interchange and a seeded sample through twelve. On the [20,481-state table](../resolution/dfa.json.gz), it independently verifies the sequence $256,128,64,32,0$ and a 46,099-letter word whose image is $\{1,501,10241\}$. This is a witness. The [shortest length](../minimum/) is 45,863.
+* [mixed.py](mixed.py) constructs stationary weights with rational arithmetic and checks the binomial count, gap growth and constructed words for 2,708 seeded target and letter cases plus three examples. The [seven-state example](mixed.json) has successive masses $7628,7557,2930,0$, even though the first step increases the number of predecessors from one to two.
+* [search.py](search.py) uses forward and reverse subset searches and tests exact block budgets. For the seven-state example there is no strictly decreasing path when initial words have length at most one and blocks have length at most seven. Relaxing those budgets works. This finite obstruction leaves open the asymptotic question.
