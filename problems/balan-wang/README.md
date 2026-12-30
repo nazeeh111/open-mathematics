@@ -9,6 +9,7 @@ Each sensor reports a magnitude. In dimension $m$, the fewest real sensors that 
 - The [unrestricted bound](gain.pdf) gives $\omega(A)\le C m^{-2-2/55}$ for every real design with row lengths at most one. For Euclidean errors any fixed power below $2+17/464$ works. The exponential question remains open.
 - The [design software](gain/) chooses weights for fixed sensor directions. A separate verifier checks the best attainable guarantee in Parseval form. [Figure 6](gain.pdf#page=26) shows why different error budgets can favor different weights.
 - [Figure 1](gain.pdf#page=2) shows why the weakest square block controls phase retrieval. [Figure 4](gain.pdf#page=18) explains why the proof uses several widths. [Figure 5](gain.pdf#page=24) shows how the other singular values of a block can tell a different story. The [plot data](gain/spectra.csv) cover all 35 choices of four rows from the seven-sensor example.
+- [Finding weak row sets](spread.pdf) shows how to search just $m+1$ blocks after a random start. This works for any fixed full-spark design. The [software](spread/) gives a pair of signals that certifies the weakness it finds. A separate deterministic search proves that two square blocks have very different volumes.
 - [Choosing one sensor](completion.pdf) gives two equivalent geometric forms of the unrestricted question. With six sensors fixed, we can prove that a particular seventh sensor gives the best possible separation. We also prove an improvement in mean squared error for a specified range of noise.
 - [Unsigned minors and stability](unsigned.pdf) gives an equivalent test for a counterexample using only positive numbers. For seven sensors in dimension four, it also proves that the best separation and the smallest average error can favor different designs.
 - The [symmetry bound](symmetry.pdf) covers arrays with many ways to permute their sensor lines by an invertible map. For seven values of $m$, [explicit arrays](symmetry/) outperform every competitor with more such permutations than sensors.
@@ -38,6 +39,16 @@ $$
 The lower examples exist in every dimension and can be chosen exactly tight. They decay exponentially. A disproof would need a subexponential family along an unbounded sequence of dimensions. The [status and research record](status.md) gives the remaining determinant inequality, the source checks and the distinction from probabilistic results.
 
 For signals $x,y$ use the smaller of $\|x-y\|_2$ and $\|x+y\|_2$ as their distance, since an overall sign cannot be observed. The smallest ratio of output distance to this signal distance, over pairs distinct up to sign, is exactly $\omega(A)$ at the critical count. Smaller scores mean greater worst-case sensitivity. These statements are for the amplitude $|Ax|$, with the bound on the longest row fixed.
+
+## Can a short test find the weak spot?
+
+Suppose seven sensors measure a four-dimensional signal. To look for a weak set of four sensors, keep two, then draw the five remaining directions in the plane perpendicular to the first two. A line and its reverse represent the same sensor. Order the lines around a half-circle and test each pair of neighbors, including the last and first. Five tests suffice to find the weakest completion of the starting pair.
+
+[Try the example](https://nazeeh111.github.io/research/balan-wang/#neighbors) or [check the certificates](spread/). The webpage numbers sensors starting at one. The programs start at zero.
+
+The general search begins with $m-2$ uniformly chosen rows. The root mean square of the certified upper bound on $\omega$ is at most $C/m^2$ for **every** fixed full-spark array with row lengths at most one. [Figure 4](spread.pdf#page=20) shows what happens if we ask for a stronger result, within twice the true minimum. On one optimized design in dimension seven every starting set succeeds. On one random design only 21 of 1,287 succeed.
+
+A list fixed before seeing the rows behaves differently. [Section 7](spread.pdf) constructs full-spark designs that protect every specified block. In the [nine-dimensional example](spread/examples/) all 17 consecutive blocks, including those that wrap around, score above $0.0382805187$. One omitted block scores at most $0.0000029695$. A test of the listed blocks alone would overestimate the guarantee by a factor greater than 12,891.
 
 ## Can one replacement help?
 
@@ -106,6 +117,7 @@ Here the extra energy constraint requires each unit signal to produce at least 9
 
 | Preprint | Result | Files |
 | --- | --- | --- |
+| [Finding weak row sets and unequal determinants in real frames](spread.pdf) | Circular search, a deterministic volume gap and designs for prescribed blocks. | [LaTeX](spread.tex) · [Archive](spread-arxiv.tar.gz) · [Software](spread/) |
 | [Choosing one sensor for stable real phase retrieval](completion.pdf) | Geometry of the unrestricted question, optimal replacement, pointing tolerance and a positive-noise comparison. | [LaTeX](completion.tex) · [Archive](completion-arxiv.tar.gz) · [Software](completion/) |
 | [A power improvement in deterministic instability at the real phase retrieval threshold](gain.pdf) | A bound for every data norm from the sum to the maximum, a spectral test for the conjecture, optimal weights for a sum budget and recovery with outliers. | [LaTeX](gain.tex) · [Archive](gain-arxiv.tar.gz) · [Software](gain/) |
 | [Unsigned minors and stability in real phase retrieval](unsigned.pdf) | Recovery from rounded volume data. Equivalent criteria in growing dimension. Exact seven-row determinant ratios, sensitivity of the optimum and a finite-noise comparison. | [LaTeX](unsigned.tex) · [Archive](unsigned-arxiv.tar.gz) · [Programs and data](unsigned/) |

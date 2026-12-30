@@ -33,7 +33,7 @@ def py(*args):
 
 
 def tests():
-    for group in ('design','decoder','exchange','radius','crowding','volumes','gain','lines','orbits','symmetry','unsigned','completion'):
+    for group in ('design','decoder','exchange','radius','crowding','volumes','gain','lines','orbits','symmetry','unsigned','completion','spread'):
         py('-m','unittest','discover','-s',group)
 
 
@@ -257,6 +257,18 @@ def amplification():
     py('decoder/check_amplify.py',*files('amplification/*.json'))
 
 
+def spread():
+    for module, target in [('bench.py','witnesses.csv'), ('population.py','population.csv')]:
+        args=['--compare'] if module=='bench.py' else []
+        out=subprocess.check_output([sys.executable,'-B','-O','spread/'+module,*args],cwd=ROOT)
+        check(out.splitlines()==(ROOT/'spread'/target).read_bytes().splitlines(),
+              'finite comparisons '+target)
+        print(out.decode().rstrip(),flush=True)
+    py('spread/audit.py')
+    py('spread/check_tables.py')
+    py('spread/list_examples.py')
+
+
 def lean():
     base=ROOT/'lean'
     rec=json.loads((base/'replay.json').read_text())
@@ -310,6 +322,14 @@ def lean():
           '424a2b12c9d34d3ab1a5e732ccb3c64c7b6655f39241fb162b6aae1c0600e7d1','gap Lean source')
     for key in ('upper','transverse','gram','quadratic','lower','product','budget','equivalence'):
         reports['CriticalFrames.Geometry.Completion.'+key]=extra
+    extra='../spread/Search.lean'
+    check(hashlib.sha256((base/extra).read_bytes()).hexdigest()==
+          '57580f88fa257c257ff6ce759ecb8cfbb04d2a30cbb158a98f2423d1949fa0d8','core and volume search Lean source')
+    for key in ('step_moments','recenter','off_diagonal','excess_mass',
+                'choose_child','ramp','layer_bounds','round_up',
+                'round_down','plane_response','probe_quotient',
+                'core_moment','sign_replacement','sign_variance','exact_pair'):
+        reports['CriticalFrames.Search.'+key]=extra
     for source in sorted(set(reports.values())):
         p=subprocess.run(['lake','env','lean',source],cwd=base,stdout=subprocess.PIPE,
                          stderr=subprocess.STDOUT,text=True)
@@ -327,7 +347,7 @@ def lean():
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('suite',nargs='?',default='quick',
-                   choices=['quick','tests','rates','full','paley','independent','amplification','lean','criteria','channel','projections','restrictions','gain','weights','weight-comparisons','lines','orbits','symmetry','unsigned','completion','completion-large'])
+                   choices=['quick','tests','rates','full','paley','independent','amplification','lean','criteria','channel','projections','restrictions','gain','weights','weight-comparisons','lines','orbits','symmetry','unsigned','completion','completion-large','spread'])
     p.add_argument('--fast',action='store_true',help='full only, C++17 integer Schur acceleration')
     a=p.parse_args()
     if a.fast and a.suite!='full':
@@ -339,5 +359,5 @@ if __name__=='__main__':
     elif a.suite=='independent':
         py('design/independent.py',*files('frames/*.json'),*files('elliptic/grid-*.json'))
     else:
-        {'quick':quick,'rates':rates,'tests':tests,'amplification':amplification,'lean':lean,'criteria':criteria,'channel':channel,'projections':projections,'restrictions':restrictions,'gain':gain,'weights':weights,'weight-comparisons':weight_comparisons,'lines':lines,'orbits':orbits,'symmetry':symmetry,'unsigned':unsigned,'completion':completion,'completion-large':completion_large}[a.suite]()
+        {'quick':quick,'rates':rates,'tests':tests,'amplification':amplification,'lean':lean,'criteria':criteria,'channel':channel,'projections':projections,'restrictions':restrictions,'gain':gain,'weights':weights,'weight-comparisons':weight_comparisons,'lines':lines,'orbits':orbits,'symmetry':symmetry,'unsigned':unsigned,'completion':completion,'completion-large':completion_large,'spread':spread}[a.suite]()
     print('Passed',a.suite,flush=True)

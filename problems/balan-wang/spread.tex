@@ -1,0 +1,1982 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext}
+\usepackage{amsmath}
+\usepackage{newtxmath}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{microtype,booktabs,tikz}
+\usepackage[letterpaper,left=1.12in,right=1.12in,top=1in,bottom=1.02in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Finding weak row sets and unequal determinants in real frames},pdfauthor={Nazeeh Abdul-Hadi}}
+\definecolor{ink}{HTML}{132F46}
+\definecolor{sea}{HTML}{006B65}
+\definecolor{mist}{HTML}{E3F3F1}
+\definecolor{rust}{HTML}{A43C16}
+\definecolor{guide}{HTML}{BAC9D3}
+\definecolor{slate}{HTML}{475D70}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{{\mathsf T}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\av}{\operatorname{avg}}
+\newcommand{\smin}{\sigma_{\min}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\opt}{\mathop{\rm opt}}
+\newcommand{\rank}{\operatorname{rank}}
+\allowdisplaybreaks[2]
+\raggedbottom
+\setlength{\emergencystretch}{1em}
+\title[Finding weak row sets and unequal determinants]{\large Finding weak row sets and unequal determinants\\ in real frames}
+\author{Nazeeh Abdul-Hadi}
+\date{December 2026}
+\subjclass[2020]{Primary 15A18, 15A15. Secondary 42C15, 60G42}
+\keywords{Phase retrieval, least singular value, maximal minors, volume sampling, leverage scores}
+\begin{document}
+\begin{abstract}
+Given $2m-1$ real measurement rows in dimension $m$, how can one find
+a poorly conditioned set of $m$ rows? We keep $m-2$ rows uniformly
+at random and order the remaining rows around a projective line.
+Testing the $m+1$ neighboring pairs gives a block whose least
+singular value has root mean square at most $C/m^2$ for every fixed
+full-spark array of row lengths at most one. Two linear tests per pair suffice.
+Any fixed list guaranteeing this scale needs at least order $m^2$
+blocks. We construct full-spark designs for arbitrary prescribed
+lists. We also give a deterministic algorithm for finding two square blocks
+whose volumes differ by a factor of at least
+$\exp(c\sqrt m/\log m)$ under any choice of positive row scalings.
+The second algorithm tracks inclusion probabilities under sampling
+proportional to squared volume. We prove a sharp order of variation for
+these probabilities under conditioning. The two blocks may differ
+in many rows. Exponential instability in the conjecture of Balan and
+Wang would require an exponential volume ratio in one exchange.
+\end{abstract}
+\maketitle
+
+\section{Two searches in the same measurement array}
+A real sensor with row $a_i$ returns the magnitude $|a_i x|$ of
+a linear measurement of a signal $x\in\R^m$. A global change of
+sign leaves every reading unchanged. With the minimum number
+$2m-1$ of sensors, the sharp separation between signals up to sign
+is controlled by a square block. For the matrix $A$ of sensor rows
+write
+\[
+  R(A)=\max_i\|a_i\|_2,\qquad
+  \omega(A)=\min_{|B|=m}\smin(A_B).
+\]
+Here $A_B$ keeps the rows in $B$. We call an array \emph{full spark}
+if all its square blocks of this size are invertible. Even at $m=32$
+the minimum runs over more than $9\cdot10^{17}$ blocks.
+The purpose of our first search is to certify a small value by
+examining few of them.
+
+\begin{theorem}[A random starting set]\label{th:probe}
+Fix a real full-spark $(2m-1)\times m$ matrix, $m\ge2$.
+Keep a uniformly random set $H$ of $m-2$ rows. Project the remaining
+rows onto the plane perpendicular to those kept. Order the resulting
+unoriented lines around the plane. Complete $H$ by each pair of
+cyclic neighbors. For these $m+1$ blocks,
+\[
+    \E_H \min_{B\ \mathrm{tested}}\smin(A_B)^2
+       \ \le\ \frac{C}{m^4}\,\frac{\|A\|_{\rm F}^2}{2m-1}
+       \ \le\ \frac{C R(A)^2}{m^4}.
+\]
+One can replace the minimum by the square of a certified upper bound
+obtained by two inverse-transpose solves on each tested block.
+\end{theorem}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small]
+ \node[anchor=west,font=\sffamily\bfseries,ink] at (0,4.42) {Five projected lines};
+ \node[anchor=west,font=\sffamily\bfseries,ink] at (6.45,4.42) {Five candidate pairs};
+ \node[anchor=west,slate,font=\sffamily\footnotesize] at (0,3.99) {Opposite ends represent the same line};
+ \node[anchor=west,slate,font=\sffamily\footnotesize] at (6.45,3.99) {Smaller values indicate weaker blocks};
+ \begin{scope}[shift={(2.77,1.84)}]
+ \draw[guide] (0,0) circle(1.50);
+ \fill[mist] (0,0)--(90:1.5) arc(90:116.61:1.5)--cycle;
+ \fill[mist] (0,0)--(270:1.5) arc(270:296.61:1.5)--cycle;
+ \draw[sea,line width=2.15pt] (90:1.5) arc(90:116.61:1.5);
+ \foreach \a/\j/\col in {17.75/4/slate,35.47/6/slate,90/3/sea,116.61/5/sea,143.23/2/slate}{
+    \draw[\col,thick] (\a:1.5)--(\a+180:1.5);
+    \fill[\col] (\a:1.50) circle(2.3pt);
+    \draw[\col,fill=white] (\a+180:1.50) circle(1.8pt);
+    \node[\col,font=\sffamily\bfseries\footnotesize] at (\a:1.81) {\j};
+ }
+ \fill[ink] (0,0) circle(1.4pt);
+ \end{scope}
+ \draw[guide] (5.94,.15)--(5.94,3.52);
+ \foreach \j/\k/\s/\v/\col/\t in {4/6/.206688/0.2067/slate/0,6/3/.625767/0.6258/slate/1,3/5/.187398/0.1874/sea/2,5/2/.253668/0.2537/slate/3,2/4/.572408/0.5724/slate/4}{
+   \pgfmathsetmacro{\yy}{3.31-.65*\t}
+   \node[anchor=east,\col] at (7.50,\yy) {\j, \k};
+   \draw[guide!58,line width=.5pt] (7.80,\yy)--(11.92,\yy);
+   \draw[\col,line width=3.0pt] (7.80,\yy)--({7.80+6.3*\s},\yy);
+   \node[\col,anchor=east] at (13.40,\yy) {\v};
+ }
+\end{tikzpicture}
+\caption{An example in dimension four. Keep rows $0,1$ of
+\texttt{free-4}. In circular order the pair $3,5$ gives the
+smallest bound from the two tests. The shortest angular gap,
+between $4$ and $6$, gives a different choice. The numbers
+are reciprocals of the larger inverse response, rounded to four
+decimal places. Section~\ref{sec:data} identifies the data.}
+\label{fig:circle}
+\end{figure}
+
+Only the starting set is random. In particular, the guarantee
+applies to a design chosen after inspecting other designs, as long
+as the fresh draw is independent of that choice. A single trial
+finds an upper witness of order $R(A)m^{-2}$ with probability at
+least $1/2$ after adjusting the constant. It is generally much harder
+to certify a lower bound, since it must hold for every block.
+
+For the second search write $p_B=|\det A_B|$ and consider
+\[
+  \mathcal D(A)=\max_{B,C}\frac{p_B}{p_C},
+  \qquad
+  \kappa(A)=\max_{|B\cap C|=m-1}\frac{p_B}{p_C}.
+\]
+Both maxima use $m$-subsets. The first compares any two volumes.
+The second holds a common base of $m-1$ rows fixed and compares
+two heights above it.
+
+\begin{theorem}[Separated volumes]\label{th:ratio}
+Fix $0<a<1/2$. For every full-spark real $n\times m$ matrix
+with $a\le m/n\le1-a$ and $n$ sufficiently large in terms of $a$,
+\[
+                   \log\mathcal D(A)\ \ge\ c_a\frac{\sqrt n}{\log n}.
+\]
+The constant $c_a>0$ is independent of row lengths. On rational input
+two witnessing sets can be found deterministically in polynomial
+bit complexity.
+\end{theorem}
+
+The bound holds anew after any positive row scaling. The witnessing
+sets can depend on the scaling. It also holds on every family
+obtained by fixing $m-r$ independent rows and choosing the remaining
+$r$ from any $2r$ other rows, with $n$ replaced by $2r$. Indeed
+project the $2r$ rows onto the common kernel of the fixed rows and
+expand determinants in adapted coordinates. Every completion volume
+acquires the same factor.
+
+\subsection{The role of one exchange}
+The conjecture of Balan and Wang \cite[Conjecture 5.1]{BW} asks
+whether $\omega(A)\le C R(A)\beta^m$ for every critical array,
+with $\beta<1$ independent of $m$. At this count full spark makes
+the complement rank deficient exactly when at least $m$ rows
+are retained. Adding more rows cannot reduce the least singular
+value, giving the definition of $\omega$ above. For any
+$1\le q\le\infty$ put
+\[
+ \tau_q(A)=\min_{|B|=m}\min_{\|u\|_2=1}\|A_B u\|_q,\qquad
+ d_\pm(x,y)=\min(\|x-y\|_2,\|x+y\|_2).
+\]
+At $n=2m-1$ we have the exact formula
+\begin{equation}\label{eq:phase}
+ \inf_{x\ne\pm y}\frac{\||Ax|-|Ay|\|_q}{d_\pm(x,y)}
+   =\tau_q(A),\qquad \tau_2(A)=\omega(A).
+\end{equation}
+Indeed the absolute difference of two real magnitudes is the
+smaller of the absolute sum and absolute difference. One choice
+holds in at least $m$ coordinates. For the reverse bound take
+$x=u+v$, $y=u-v$ with $u$ a minimizing unit direction and $v$ a
+unit vector in the kernel of the complementary rows. This also
+explains the two signals in our certificates.
+
+For full spark the entries of $A_{B^c}A_B^{-1}$ are signed
+exchange ratios, by Cramer's rule. With $Q$ an orthonormal
+column basis for the column space of $A$,
+\begin{equation}\label{eq:kappa}
+ \frac{\omega(A)}{R(A)}\le\frac1{\kappa(A)},\qquad
+ \frac{\omega(Q)}{R(Q)}\ge(1+m(n-m)\kappa(A)^2)^{-1/2}.
+\end{equation}
+For the first bound use the norm of each row times the inverse
+norm. For the second, $Q_{B^c} Q_B^{-1}=A_{B^c}A_B^{-1}$, and
+$\|Q_B^{-1}\|=\|Q Q_B^{-1}\|$ with one identity block in the latter
+matrix. Bound the squared norm of the other block by its squared
+Frobenius norm and use $R(Q)\le1$.
+Thus the conjecture is equivalent to a uniform positive lower bound
+on $m^{-1}\log\kappa$ for all large $m$. A disproof would require
+unbounded dimensions with $\log\kappa=o(m)$.
+Along a path of row exchanges one has
+\[
+                  \log\mathcal D\le \min(m,n-m)\log\kappa.
+\]
+This loss explains why Theorem~\ref{th:ratio} leaves the conjecture open.
+
+\subsection{Context}
+The unrestricted problem is Conjecture 20 in \cite{Random}.
+For independent standard real Gaussian entries at the critical
+count the $m$th root of $\omega$ tends in probability to $1/4$
+\cite{Sh,Ha}. The same rate holds for the bounded-density
+subgaussian model of \cite{WHY,YWS} with independent identically
+distributed centered entries of variance one. Dividing by the
+largest row length preserves this rate in both models, since
+the logarithm of that length is $o(m)$ in probability by the
+law of large numbers on one row and a second moment bound on
+the whole matrix. Full spark excludes determinant
+zeros. It holds on an open set of full measure, where these
+probability statements supply no uniform rate.
+
+An earlier bound for arbitrary arrays gives
+$\omega(A)\le C R(A)m^{-2-2/55}$ \cite{Gain}. Its power is
+stronger than that of Theorem~\ref{th:probe}. Here the gain is
+a guarantee on a uniformly sampled starting set and a small
+list of tests. We use angular estimates from \cite{IS,Ex}
+and prove the versions we need. On the volume side,
+Ogranovich \cite{Og} studies the extremal ratio for positive
+two-planes. See also \cite{DFRS} for the connection between
+maximal minors and orthogonal projections. Blanchi \cite{Bl}
+uses successive projections to study the mean logarithmic
+deficit of subframe volumes. His proof and ours both address the
+possibility of nearly equal angles after projection. Here a
+change in the inclusion probabilities gives a worst-case comparison
+for determinants of arbitrary sign.
+
+\section{Completing a random set by two rows}\label{sec:two}
+Let $n>m\ge2$, $N=n-m+2$ and $D=\min(m,N)$. A \emph{core}
+is a set $H$ of $m-2$ rows. Write $E_H$ for the plane they
+annihilate. Fix any orthonormal basis $u_1,u_2$ of this plane
+and let $\mathcal B_H$ be the $N$ completions by neighboring
+lines as in Theorem~\ref{th:probe}. For conjugate exponents
+$p,q$ define
+\begin{equation}\label{eq:tests}
+ L_{H,p}=\max_{\substack{B\in\mathcal B_H\\s=1,2}}
+            \|A_B^{-\T}u_s\|_p,\qquad
+ Z_{H,q}=1/L_{H,p}.
+\end{equation}
+Here $A_B^{-\T}$ is the transpose of $A_B^{-1}$. It gives the
+coefficients expressing a vector in the basis of rows. A large
+coefficient vector signals a weak block.
+
+For a maximizing response $v=A_B^{-\T}u_s$ take $\|w\|_q=1$
+and $v^\T w=\|v\|_p$. Then $x=A_B^{-1}w$ has length at least
+$u_s^\T x=L_{H,p}$. This gives a witness
+\begin{equation}\label{eq:quot}
+       \frac{\|A_B x\|_q}{\|x\|_2}\ \le\ Z_{H,q}.
+\end{equation}
+For Euclidean errors take $w$ parallel to $v$. For maximum error take
+the signs of $v$. For sum error use a coordinate where $|v_i|$ is
+largest. Scaling $w$ does not affect the quotient.
+On any tested block and any unit $u\in E_H$,
+\begin{equation}\label{eq:unit}
+        \|A_B^{-\T}u\|_p\le \sqrt2 L_{H,p}
+\end{equation}
+by expanding $u$ in the two test directions.
+
+\begin{theorem}[Moments of the tests]\label{th:mom}
+Let $H$ be uniform among all cores of a full-spark array, and put
+\[
+ b_q=\frac{R(A)}{m^{1-1/q}N\sqrt D}.
+\]
+For $1<q<\infty$, $p=q/(q-1)$, we have
+\[
+    (\E Z_{H,q}^p)^{1/p}\le C_p b_q.
+\]
+At the endpoints,
+\[
+   (\E Z_{H,1}^r)^{1/r}\le C\sqrt r\, b_1\quad(1\le r<\infty),
+    \qquad (\E Z_{H,\infty}^{1/2})^2\le C b_\infty .
+\]
+At $n=2m-1$ one may replace $R(A)$ throughout by
+$\|A\|_{\rm F}/\sqrt n$.
+\end{theorem}
+
+Theorem~\ref{th:probe} follows by taking $q=2$. The maximum-error
+test alone gives, with probability at least $1/2$, a single $x$ and
+block $B$ satisfying \eqref{eq:quot} with right side $C' b_q$
+simultaneously for all $q$. Indeed use Markov's inequality on
+$\sqrt{Z_{H,\infty}}$ and $\|A_Bx\|_q\le m^{1/q}\|A_Bx\|_\infty$.
+
+\subsection{Why the circular list suffices}
+At the critical count the exact minimum among completions is also
+on this list. The next observation localizes the sign test of
+\cite[Section 1]{Ex} to two allowed exchanges.
+
+\begin{proposition}\label{pr:adjacent}
+Suppose $n\ge2m-2$ and $n>m$. For any fixed core $H$ of a
+full-spark array, every completion minimizing $\smin(A_B)$ is in
+$\mathcal B_H$.
+\end{proposition}
+\begin{proof}
+Write $B=H+i+k$ for such a completion. Take a unit vector $v$
+maximizing $\|A_B^{-1}v\|_2$ and put $x=A_B^{-1}v$,
+$b_l=A_B^{-1}e_l$, $l\in B$. The eigenvector equation gives
+$\langle x,b_l\rangle=\|x\|_2^2 v_l$. Fix an exterior row $j$
+and put $r=a_j x$, $z_l=a_j b_l$. Every $z_l$ is nonzero.
+For $l=i,k$, the new signal $x-(r/z_l)b_l$ has the same data
+on $B-l$ and zero at $j$. Its length cannot exceed $\|x\|_2$.
+Consequently
+\[
+   2\langle x,b_l\rangle r z_l\ \ge\ r^2\|b_l\|_2^2 .
+\]
+If $v_i=v_k=0$, every exterior $r$ is zero too. The $n-m+2\ge m$
+rows outside $H$ would annihilate $x$. Choose $l=i$ or $k$ with
+$v_l\ne0$. If any $r=0$, both $x\pm(v_l/z_l)b_l$ give data of
+norm one on $B-l+j$, while their mean squared length exceeds
+$\|x\|_2^2$. This is impossible. Thus the product $z_i z_k$ has
+the same strict sign for every exterior $j$. In the plane, the
+projected rows $i,k$ are a basis, and $z_i,z_k$ are the
+coordinates of the projection of $j$. All the other lines are
+on the same side of this pair on the projective circle.
+\end{proof}
+
+\subsection{Two ways to sum over a plane}
+For each $(m-1)$-set $J$ choose a unit normal $x_J$ and put
+\[
+ U_{J,k}=\max_{j\notin J}|(A_{J+j}^{-\T}x_J)_k|
+        \qquad(k\in J).
+\]
+In the plane $E_H$ write $r_i$ for the length of the projection of
+$a_i$ and $\delta_i$ for the angle to its nearest other line.
+The circle of lines has circumference $\pi$, so $\sum_i\delta_i\le\pi$.
+Write $\delta_{H,i}$ when several cores occur. A two-dimensional
+calculation gives
+\begin{equation}\label{eq:cot}
+              U_{H+i,i}=\frac{\cot\delta_i}{r_i}.
+\end{equation}
+Indeed the coefficient at $i$ when expressing a normal to line $i$
+in the two projected rows $i,j$ has magnitude $|\cot\theta|/r_i$
+for angle $\theta$ between them. Thus this maximum needs just a
+nearest neighbor. The other coordinates of $U_{H+i,\cdot}$ may
+attain their maxima at different exterior rows.
+
+\begin{lemma}[Local angular sums]\label{le:angular}
+For each core $H$ one has
+\begin{align}
+ \sum_{i\notin H}\delta_i\sum_{k\in H+i} U_{H+i,k}^p
+    &\le C_p L_{H,p}^p &&(1<p<\infty),\label{eq:sump}\\
+ \sum_{i\notin H}\delta_i
+    \left(\sum_{k\in H+i}\sqrt{U_{H+i,k}}\right)^2
+    &\le C m L_{H,1} . \label{eq:sum1}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Orient the projected unit vectors $u(\theta_i)$ in angular
+order and write, with consistent signs on the rows,
+\[
+        a_i^\T/r_i=u(\theta_i)+A_H^\T f_i .
+\]
+Extend by the antipodal rule $f(\theta_i+\pi)=-f_i$ and
+interpolate linearly. Let $g_k=|f_k'|$ on the intervening arcs,
+where $f_k'$ denotes the derivative of component $k$ of the
+interpolant. These functions are $\pi$-periodic.
+The linear map $W_{ij}$ taking $u(\theta_i),u(\theta_j)$ to
+$f_i,f_j$ gives, after negation, the coefficients on $H$ when
+expressing a planar vector on block $H+i+j$. Thus for cyclic
+neighbors it has norm at most $\sqrt2 L_{H,p}$ from the Euclidean
+plane to $\ell_p$. Applying this bound to a vertex and to each
+edge difference gives
+\[
+     \|f_i\|_p\le\sqrt2 L_{H,p},\qquad
+     \|g(\theta)\|_p\le\sqrt2 L_{H,p}.
+\]
+This argument uses the chord length bound by the arc length.
+
+For arbitrary $j$, choose the lift at signed angular distance
+$0<|h|\le\pi/2$ from $i$. The value of $W_{ij}$ on the unit
+tangent at $i$ is
+\[
+                \frac{f_j-\cos(h) f_i}{\sin h}.
+\]
+Componentwise, its magnitude is bounded by $|f_i|$ plus $\pi/2$
+times the averages of $g$ over the intervening arc. Every point
+within distance $\delta_i/2$ of $\theta_i$ belongs to an enlargement
+of this arc of at most twice its length. With $\mathcal M$ denoting
+the maximal average over arcs containing the given point, we get
+\[
+              U_{H+i,k}\le |(f_i)_k|+\pi\,\mathcal M g_k(\theta)
+                    \qquad(k\in H)
+\]
+throughout that neighborhood. These neighborhoods have disjoint
+interiors. For $k=i$, use \eqref{eq:cot} and \eqref{eq:unit}.
+Integrating and using $\|\mathcal M g_k\|_p\le C_p\|g_k\|_p$
+proves \eqref{eq:sump}. For \eqref{eq:sum1} the vertex terms
+cost at most $C m L_{H,1}$ by Cauchy--Schwarz. The remaining
+terms follow from the second estimate below.
+\end{proof}
+
+\begin{lemma}\label{le:max}
+On a circle of normalized length one the maximal average satisfies
+$\|\mathcal M g\|_p\le C_p\|g\|_p$ for $p>1$ and bounded $g\ge0$.
+For bounded nonnegative $g_1,\dots,g_l$ with $\sum g_j\le L$,
+\[
+              \int\left(\sum_{j=1}^l\sqrt{\mathcal M g_j}\right)^2
+                      \le C l L.
+\]
+\end{lemma}
+\begin{proof}
+Here are details of the dyadic argument in \cite[Section 3]{Ex}.
+For a fixed dyadic grid let $E_k$ be averaging over cells at
+level $k$ and $D_t g=\max_{0\le k\le t} E_k g$.
+The disjoint first cells where an average exceeds $\lambda$
+give $\lambda|\{D_t g>\lambda\}|\le\int_{\{D_tg>\lambda\}}g$.
+Integrate against $p\lambda^{p-2}\,d\lambda$ and apply
+H\"older to obtain $\|D_tg\|_p\le p\|g\|_p/(p-1)$.
+
+Write $S_k=\sum_j\sqrt{D_k g_j}$ and $S_{-1}=0$. On a level-$k$
+cell, the same first-crossing estimate for levels $k$ through $t$
+bounds the fraction where the local maximum exceeds $\lambda$
+by $\min(1,E_k g_j/\lambda)$. Integrating the square-root tail
+gives
+\[
+ E_k(S_t-S_{k-1})\le2\sum_j\sqrt{E_k g_j}\le2\sqrt{lL}.
+\]
+Multiply by $S_k-S_{k-1}\ge0$, integrate and sum over $k$.
+Expanding the square in increments shows
+$\int S_t^2\le4\sqrt{lL}\int S_t\le8lL$.
+Pass to the full grid by monotone convergence.
+
+Translate the grid uniformly. An arc of length $h\le1/2$
+lies in a dyadic cell of length between $2h$ and $4h$ with
+probability at least $1/2$. Use the whole circle for longer arcs.
+Thus any arc average at a point, or its square root, is at most
+eight times the corresponding mean over translated grids of the
+dyadic maximum, or its square root. Take suprema and apply Jensen's
+inequality, summing the square roots before squaring in the second
+estimate.
+\end{proof}
+
+\section{Averaging without any randomness in the design}
+It remains to combine estimates at different cores. A useful
+feature of the incidence $H\subset J=H+i$ is that one number
+attached to $J$ controls the total projected length for
+\emph{every} deletion from $J$.
+
+\begin{lemma}[A common length bound]\label{le:length}
+There are positive numbers $M_J$ such that for every $i\in J$,
+the sum of projected lengths in the plane for $H=J-i$ is at most
+$M_J$. For $J$ a uniform $(m-1)$-set and $r\ge1$,
+\[
+       (\E M_J^r)^{1/r}\le C\sqrt r\,R(A)N/\sqrt D .
+\]
+At the critical count one may replace $R(A)$ by
+$\|A\|_{\rm F}/\sqrt n$ on the right.
+\end{lemma}
+\begin{proof}
+Write $j=m-1$, $k=N-1$, $b_l(x)=|a_l x|$, and put
+\[
+ \Delta_J=\sup_{\|x\|_2\le1}
+     \left|\sum_{l\notin J} b_l(x)-\frac{k}{j}\sum_{l\in J} b_l(x)\right|,
+ \qquad M_J=2\big(\Delta_J+(1+k/j)R(A)\big).
+\]
+For any unit $x$ in the plane of $H$, only row $i$ in $J$
+can contribute to the second sum. Thus
+$\sum_{l\notin H}b_l(x)\le M_J/2$.
+Adding the estimates for two orthogonal unit vectors bounds
+the total projected length.
+
+Let $l=\min(j,k)$. Draw ordered lists of length $l$ independently
+without replacement from $J$ and its complement. Conditional on $J$,
+the difference inside the supremum is $k/l$ times the mean of the
+corresponding sum of paired differences, with the complement first.
+Hence Jensen bounds the $r$th moment of $\Delta_J$ by $(k/l)^r$
+times that of the supremum of the absolute paired sum.
+Unconditionally the $2l$ labels are in uniform order. Within each
+pair flip the order by an independent fair sign $\epsilon_i$.
+By the triangle inequality we can treat the two lists separately.
+
+For a fixed list of rows $c_1,\ldots,c_l$ consider
+\[
+        Y=\sup_{\|x\|_2\le1}\left|\sum_s\epsilon_s |c_s x|\right|,
+        \qquad V=\sum_s\|c_s\|_2^2.
+\]
+We have $\E Y\le2\E\|\sum_s\epsilon_s c_s\|_2\le2\sqrt V$.
+For the first inequality remove the outer absolute value at cost
+two by symmetry and the availability of $x=0$. Then replace the
+inner absolute values one at a time. With the other signs fixed,
+twice the expected supremum in one sign has the form
+\[
+  \max_{x,y}\big(f(x)+f(y)+|c_s x|-|c_s y|\big).
+\]
+It cannot decrease on removing the two absolute values, by the
+reverse triangle inequality and interchanging $x,y$.
+
+Changing one sign changes $Y$ by at most $2\|c_s\|_2$. In the
+martingale revealing the signs, the corresponding difference
+is conditionally symmetric and bounded by $\|c_s\|_2$.
+Using $\cosh t\le\exp(t^2/2)$ gives
+$\PP(Y-\E Y>u)\le\exp(-u^2/(2V))$ for $u>0$ when $V>0$.
+Integrating against $ru^{r-1}$ gives
+$(\E Y^r)^{1/r}\le C\sqrt{rV}$, also true when $V=0$.
+Now $V\le lR(A)^2$ and $l\ge D/2$. At criticality $k/j\le2$,
+so use $V\le\|A\|_{\rm F}^2$ and $R(A)\le\|A\|_{\rm F}$
+instead.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:mom}]
+By homogeneity set $R(A)=1$, or $\|A\|_{\rm F}=\sqrt n$ at
+criticality. Write $Y_H=\sum_{i\notin H}r_i$. Call an incidence
+$(H,i)$ good if
+\[
+       r_i\le10Y_H/N,\qquad \delta_i\le 5\pi/(4N).
+\]
+At least $N/10$ incidences per core are good, by the bounds on
+the two sums. Since $N\ge3$, these angles are at most $5\pi/12$.
+By \eqref{eq:cot} and Lemma~\ref{le:length}, for good incidences
+\begin{equation}\label{eq:good}
+               M_{H+i} U_{H+i,i}\ \ge\ c N/\delta_i.
+\end{equation}
+
+Take $1<p<\infty$ and nonnegative weights $\alpha_H$. On a good
+incidence the product $\sqrt{\delta_i}(M_{H+i} U_{H+i,i})^{p/2}$
+is at least $c_p N^{p-1/2}$. Summing gives
+\begin{align*}
+ c_p N^{p+1/2}\sum_H\alpha_H
+    &\le\sum_{H,i}\alpha_H\sqrt{\delta_{H,i}}\,
+               M_{H+i}^{p/2}U_{H+i,i}^{p/2}\\
+    &\le\left(\sum_J M_J^p\right)^{1/2}
+      \left(C_p\sum_H\alpha_H^2 L_{H,p}^p\right)^{1/2}.
+\end{align*}
+For the second line group first by $J=H+i$. Cauchy--Schwarz
+within $J$ gives the square root of the product
+\[
+ \left(\sum_{i\in J}\alpha_{J-i}^2\delta_{J-i,i}\right)
+ \left(\sum_{k\in J}U_{J,k}^p\right)
+\]
+multiplying $M_J^{p/2}$. Apply Cauchy--Schwarz over $J$, then
+regroup by $H$ and use \eqref{eq:sump}. Choose
+$\alpha_H=L_{H,p}^{-p}$. Square and cancel the common sum to get
+\[
+ \E_H Z_{H,q}^p
+   \le C_p N^{-2p-1}\frac{N}{m-1}\E_J M_J^p
+   \le \frac{C'_p}{m N^p D^{p/2}}.
+\]
+Here $N/(m-1)$ is the ratio of the two numbers of sets.
+
+For $p=\infty$ use \eqref{eq:unit}, \eqref{eq:cot} and
+\eqref{eq:good} directly. On every good incidence
+$Z_{H,1}\le C M_{H+i}/N^2$. Average $r$th powers over good
+labels and then all cores. Since at least a tenth of the labels
+qualify and $J$ is uniform under uniform incidences, this gives
+the stated result.
+
+For $p=1$ set $Q_J=\sum_{i\in J}\alpha_{J-i}\delta_{J-i,i}$
+and $T_J=(\sum_{k\in J}\sqrt{U_{J,k}})^2$, again with
+$\alpha_H\ge0$. By \eqref{eq:good} and twice applying H\"older,
+\begin{align*}
+ c N^{4/3}\sum_H\alpha_H^{1/3}
+ &\le \sum_{H,i}
+   (\alpha_H\delta_{H,i}M_{H+i}U_{H+i,i})^{1/3}\\
+ &\le \sum_J M_J^{1/3}(Q_J T_J)^{1/3}\\
+ &\le \left(\sum_J\sqrt{M_J}\right)^{2/3}
+             \left(Cm\sum_H\alpha_H L_{H,1}\right)^{1/3}.
+\end{align*}
+The last step uses \eqref{eq:sum1}. Put
+$\alpha_H=L_{H,1}^{-3/2}$ and cube. Cancellation gives
+\[
+  \left(\E_H \sqrt{Z_{H,\infty}}\right)^2
+   \le C m N^{-4}\left(\frac{N}{m-1}\right)^2
+                      \left(\E_J\sqrt{M_J}\right)^2
+   \le \frac{C'}{m N\sqrt D}.
+\]
+\end{proof}
+
+\subsection{How many weak blocks are guaranteed?}
+The minima of $x\mapsto\|A_Bx\|_q$ over the Euclidean unit sphere
+are continuous in the rows. Thus the bounds on the minimum among
+\emph{all} completions of $H$ extend to arbitrary arrays by
+approximation with full-spark arrays. We do not need continuity of
+the probes at singular matrices. A dependent core, a zero projection
+or coincident lines give a singular completion directly.
+
+\begin{corollary}\label{co:many}
+Every real critical array has at least
+$\binom{2m-1}m/(m(m+1))$ distinct blocks satisfying
+$\smin(A_B)\le C R(A)/m^2$. There exists one list of
+$O(m^2\log(2m))$ cores that works for all such arrays of a
+given dimension. More precisely, for each array at least one
+listed core has a completion satisfying that bound.
+\end{corollary}
+\begin{proof}
+At least half the cores succeed by Theorem~\ref{th:probe} and
+Markov's inequality. Each successful block accounts for at most
+$\binom m2$ cores. This proves the count.
+
+For the list, take $R(A)\le1$. The unit ball has a Euclidean
+$m^{-3}$-net in the ball of size at most $(1+2m^3)^m$ by packing
+disjoint balls of half the radius. The product net for all rows
+has size $\exp(O(m^2\log(2m)))$. For each net point the probability
+that $t$ independent cores all fail is at most $2^{-t}$. A union
+bound gives a simultaneous list of the stated size. Returning to
+the original rows changes the least singular value on a fixed
+block by at most $\sqrt m\,m^{-3}$. Increase the constant and
+use homogeneity.
+\end{proof}
+
+This list is existential. Including all completions gives an
+array-independent list of $O(m^4\log(2m))$ square blocks.
+
+\section{From inclusion probabilities to two determinants}
+We turn to the deterministic search in Theorem~\ref{th:ratio}.
+It uses the following probability law as a computational device.
+Assign probability proportional to $p_B^2$ to each $m$-set $B$.
+As labels are declared present or absent, condition this law on
+all declarations. We call a consistent collection of declarations
+a \emph{node}. At a node let $N$ be the number of undecided labels
+and $h$ the number still required. We only make decisions when
+$0<h<N$.
+
+Project the undecided rows onto the common kernel of the included
+rows. Multiplying the resulting matrix on the right by an
+invertible matrix makes its columns orthonormal. Call the result
+$Q$ and put
+\[
+  P=QQ^\T,\qquad p_i=P_{ii},\qquad p=h/N.
+\]
+The use of lower-case $p_i$ for a probability will be confined to
+single labels. The construction multiplies all completion volumes
+by one common factor. Cauchy--Binet now gives probabilities
+$\det(P_{B,B})$ for the $h$-subsets of the undecided labels.
+In particular $p_i$ is the inclusion probability of $i$, as seen by
+multiplying its squared row weight by a variable in Cauchy--Binet.
+These are the leverage scores of the remaining matrix, and their
+average is $p$. For background on projection determinantal measures
+see \cite{Ly,KT}.
+
+If $i$ is declared present ($X=1$) or absent ($X=0$), then on
+surviving entries the new projection is
+\begin{equation}\label{eq:update}
+ P'_{jk}=P_{jk}+
+      \frac{p_i-X}{p_i(1-p_i)}P_{ji}P_{ik}.
+\end{equation}
+Both choices have positive probability by full spark. On inclusion
+project the columns in signal coordinates orthogonally away from
+the row of $Q$ at $i$. On exclusion the Gram matrix of the
+remaining rows is $I-Q_i^\T Q_i$. Its inverse equals
+$I+Q_i^\T Q_i/(1-p_i)$, proving the other case.
+
+\begin{theorem}[Conditional leverage]\label{th:leverage}
+Fix $0<a<1/2$. For any real full-spark array with
+$m/n\in[a,1-a]$ and $n$ sufficiently large, some
+node within $T=\lfloor\min(m,n-m)/2\rfloor$ decisions has
+\begin{equation}\label{eq:dev}
+              \sum_{i=1}^{N}|p_i-p|\ge c_a\sqrt n .
+\end{equation}
+A deterministic polynomial-time search on rational input suffices.
+The order $\sqrt n$ cannot be increased, even if one allows
+all nodes of the tree.
+\end{theorem}
+
+First we prove how this theorem yields the determinant bound.
+The argument also gives a concrete way to find the two bases.
+
+\subsection{Grouping completions by one count}
+At the node from \eqref{eq:dev}, mark the labels $i$ with $p_i>p$.
+Let $K$ count marked labels in a completion and let $s$ be the
+number marked. Write
+\[
+    f(z)=\E_{\rm vol}(1+z)^K,\qquad
+    g(z)=\E_{\rm unif}(1+z)^K,
+\]
+using the conditional squared-volume law and the uniform completion
+law respectively. The logarithm $L(z)=\log f(z)-\log g(z)$ has
+\begin{equation}\label{eq:deriv}
+     L'(0)=\sum_{p_i>p}(p_i-p)=\tfrac12\sum_i|p_i-p|.
+\end{equation}
+For each feasible $k$, let $D_k$ be the uniform mean of the
+\emph{original} squared determinants over the completions with
+$K=k$, and $\bar D$ the mean without this constraint. For $z>-1$,
+\[
+    \frac{f(z)}{g(z)}
+      =\frac{\sum_k\binom{s}k\binom{N-s}{h-k}(1+z)^k D_k}
+             {\bar D\,\sum_k\binom{s}k\binom{N-s}{h-k}(1+z)^k}.
+\]
+Thus $|L(z)|\le\Lambda=\log(\max D_k/\min D_k)$.
+
+Both polynomials factor into at most $n$ factors $1+\lambda z$
+with $0\le\lambda\le1$. For $f$, take the eigenvalues of
+$Q^\T E Q$, where $E$ is the diagonal indicator of the marked set.
+For $g$, take the coefficient of $u^{N-h}$ in
+$(1+u+z)^s(1+u)^{N-s}$ and divide by $\binom Nh$.
+Equivalently differentiate $N-h$ times at $u=0$ and normalize.
+With $1+u=zv$ the result for $z\ne0$ is proportional to
+\[
+ z^h\left.\frac{d^{N-h}}{dv^{N-h}}\big((1+v)^s v^{N-s}\big)
+                       \right|_{v=1/z}.
+\]
+The derivative has its $h$ roots in $[-1,0]$ by Rolle's theorem.
+Use $g(0)=1$, with zero roots giving constant factors.
+
+The Taylor coefficients of $L$ of degree $j\ge1$ are bounded in
+magnitude by $2n/j$. Take the first odd integer $d\ge3\log_2 n$
+and its degree-$d$ Taylor polynomial $U$. On $[-1/2,1/2]$ the
+tail is at most $2n\,2^{-d}/(d+1)\le1$. We get
+\[
+             |L'(0)|=|U'(0)|\le2d(\Lambda+1).
+\]
+For completeness, rescale to $[-1,1]$ and interpolate at
+$t_j=\cos(j\pi/d)$, $0\le j\le d$. The nodal polynomial
+$W(t)=\prod_j(t-t_j)$ is even. The derivatives of the cardinal
+polynomials at zero are $-W(0)/(t_j^2 W'(t_j))$ and alternate
+in sign. Their absolute values sum to $d$ by applying this
+formula to $\cos(d\arccos t)$, with values $(-1)^j$ and derivative
+of magnitude $d$ at zero.
+
+Combining with \eqref{eq:deriv} yields
+$\Lambda\ge c'_a\sqrt n/\log n$. Choose a completion from the class
+of largest mean whose squared volume is at least that mean.
+Choose one at most the mean in the class of smallest mean. Taking square roots
+proves Theorem~\ref{th:ratio}, conditional on Theorem~\ref{th:leverage}.
+
+\subsection{From a class mean to an individual basis}\label{sec:layers}
+All class sums can be calculated together. In Cauchy--Binet give
+a variable squared weight $t$ to each marked label. The determinant
+of the weighted Gram matrix generates the sums as coefficients,
+up to a common factor. Evaluate at $1,\ldots,h+1$ and interpolate.
+To preserve a class mean as a lower bound, choose an undecided
+label and split the class into two children by its membership.
+At least one nonempty child has mean at least the parent mean.
+Use the reverse inequality for the smaller class. Continue until
+a single basis remains. The same interpolation works at each step,
+with the remaining required count adjusted for the labels chosen.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small]
+ \node[anchor=west,ink,font=\sffamily\bfseries] at (0,3.96) {210 ways to take six of ten rows};
+ \node[anchor=west,slate,font=\sffamily\footnotesize] at (0,3.49) {Five rows are marked. Group by the number taken.};
+ \node[anchor=west,ink,font=\sffamily\bfseries] at (7.71,3.96) {Relative volume};
+ \node[anchor=west,slate,font=\sffamily\footnotesize] at (7.71,3.49) {Root mean square in each group};
+ \draw[guide] (7.25,.05)--(7.25,4.08);
+ \foreach \j/\num/\vol/\txt/\col in {1/5/1/1.00/rust,2/50/3.4864/3.49/slate,3/100/8.9591/8.96/slate,4/50/19.4208/19.42/slate,5/5/36.3193/36.32/sea}{
+   \pgfmathsetmacro{\yr}{3.56-.62*\j}
+   \node[anchor=west,\col] at (0,\yr) {\j\ marked};
+   \draw[guide!55] (2.06,\yr)--(5.88,\yr);
+   \draw[\col,line width=3.2pt] (2.06,\yr)--({2.06+.038*\num},\yr);
+   \node[anchor=east,\col] at (6.79,\yr) {\num};
+   \draw[guide!55] (7.99,\yr)--(12.03,\yr);
+   \draw[\col,line width=3.2pt] (7.99,\yr)--({7.99+.111*\vol},\yr);
+   \node[anchor=east,\col] at (13.35,\yr) {\txt};
+ }
+\end{tikzpicture}
+\caption{A node for \texttt{random-7}. Exclude rows $11,7$,
+include row $2$, and mark $1,3,5,9,12$. The smallest and largest
+group root mean squares differ by a factor of $36.32$ to two
+decimal places. Rounding the two groups to individual bases
+raises the factor to $194.28$.}
+\label{fig:layer}
+\end{figure}
+
+\section{Why the inclusion probabilities must separate}
+A projection can have constant diagonal. Even its off-diagonal
+entries can have constant magnitude. The difficulty is to show
+that repeated decisions must disturb one of these equalities
+by a useful amount. The key is the rank-one update
+\eqref{eq:update}. If the diagonal barely changes, it forces
+almost equal off-diagonal magnitudes. In that case the same
+update moves the off-diagonal entries by enough to destroy
+this equality.
+
+Here and below a random step at a fixed node means choosing a
+uniform undecided label $i$ and then $X$ with $\PP(X=1\mid i)=p_i$.
+We use the random step to prove a lower bound on the best
+deterministic choice. Write $\Delta$ for a child value minus
+its parent value. During the first $T$ steps, $h,N-h,N$ are
+comparable to $n$ with constants depending only on $a$.
+
+\subsection{An example with six rows}\label{sec:example}
+Consider labels $\infty,0,1,2,3,4$. Let $C$ be the symmetric
+matrix with zero diagonal, ones between $\infty$ and each
+finite label, and entries $+1$ between cyclic neighbors on the
+five finite labels and $-1$ between other distinct finite labels.
+Direct multiplication gives $C^2=5I$. Thus
+$P=(I+C/\sqrt5)/2$ is a rank-three projection. Any three
+principal rows and columns give a strictly diagonally dominant
+matrix, so any orthonormal column basis of its range is full spark.
+
+All six labels have inclusion probability $1/2$. Require label
+$\infty$. Now all five probabilities are $2/5$, again equal.
+But the off-diagonal entries have split into two magnitudes,
+$(\sqrt5-1)/10$ and $(\sqrt5+1)/10$. Require row $0$ as well.
+Equation~\eqref{eq:update} now gives two different probabilities
+for the last place, with the higher value at labels $1,4$.
+Their ratio is the square of the ratio of two volumes. In this
+example just two decisions reveal a factor $(1+\sqrt5)/2$ in
+volume on one exchange.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\footnotesize]
+  \node[anchor=west,ink,font=\sffamily\bfseries] at (0,4.06) {Initially};
+  \node[anchor=west,ink,font=\sffamily\bfseries] at (4.4,4.06) {After keeping $\infty$};
+  \node[anchor=west,ink,font=\sffamily\bfseries] at (8.8,4.06) {After also keeping 0};
+  \node[anchor=west,slate] at (0,3.63) {All pairs look alike};
+  \node[anchor=west,slate] at (4.4,3.63) {Pairs split into two groups};
+  \node[anchor=west,slate] at (8.8,3.63) {The last choice is unequal};
+  \foreach \r in {0,...,5}{
+    \foreach \c in {0,...,5}{
+     \ifnum\r=\c \def\cell{ink}\else \def\cell{sea!54}\fi
+     \fill[\cell] ({.37+.438*\c},{3.28-.438*\r}) rectangle ++(.414,-.414);
+    }
+  }
+  \foreach \r in {0,...,4}{
+    \foreach \c in {0,...,4}{
+      \pgfmathtruncatemacro{\gap}{abs(\r-\c)}
+      \ifnum\gap=0 \def\cell{ink}\else
+        \ifnum\gap=1 \def\cell{sea!24}\else
+        \ifnum\gap=4 \def\cell{sea!24}\else \def\cell{sea!84}\fi\fi\fi
+      \fill[\cell] ({5.21+.438*\c},{3.06-.438*\r}) rectangle ++(.414,-.414);
+    }
+  }
+  \node[ink] at (1.67,.29) {Each diagonal $=1/2$};
+  \node[ink] at (6.30,.29) {Each diagonal $=2/5$};
+  \foreach \j/\value/\pct/\col in {1/36.2/2.35/sea,2/13.8/.90/rust,3/13.8/.90/rust,4/36.2/2.35/sea}{
+     \pgfmathsetmacro{\Y}{3.52-.62*\j}
+     \node[ink] at (9.13,\Y) {\j};
+     \draw[guide!70,line width=.6pt] (9.51,\Y)--(11.86,\Y);
+     \draw[\col,line width=4pt] (9.51,\Y)--({9.51+\pct},\Y);
+     \node[anchor=east,\col] at (13.22,\Y) {\value\%};
+  }
+  \node[ink] at (11.1,.29) {$(5+\sqrt5)/20$ or $(5-\sqrt5)/20$};
+\end{tikzpicture}
+\caption{Why two types of variation matter. The square grids
+show entry magnitudes, with dark diagonals. The first decision
+changes which pairs are similar. The second changes the relative
+probabilities of individual rows.}
+\label{fig:six}
+\end{figure}
+
+\subsection{A measure of the two deviations}
+Set $s=\lceil\sqrt n\rceil$, $x_i=p_i-p$, and
+\[
+ H(t)=\begin{cases}
+ t^2/2,&|t|\le1,\\
+ |t|-1/2,&|t|>1,
+ \end{cases}\quad
+ U=\av_i H(sx_i),\qquad W=s\av_i|x_i|.
+\]
+In this section $H$ denotes a convex function. We have $0\le U\le W$
+and $|H'|\le1$. The second measure is
+\[
+ v_{jk}=A_* P_{jk},\quad A_*=\sqrt{\frac{N-1}{p(1-p)}},\qquad
+ F(t)=\left(\frac{t^2-1}{t^2+1}\right)^2,\qquad
+ S=\av_{j\ne k}F(v_{jk}).
+\]
+Use ordered distinct pairs. Because $P^2=P$,
+$\sum_{j\ne i}P_{ji}^2=p_i(1-p_i)$. Consequently
+\begin{equation}\label{eq:pairmoment}
+       \av_{j\ne k} v_{jk}^2
+            =\frac{\av_i p_i(1-p_i)}{p(1-p)}\le1 .
+\end{equation}
+The function $F$ vanishes exactly at $\pm1$. It is bounded by
+one, has bounded first two derivatives, and satisfies
+$F'(\pm1)=0$, $F''(\pm1)=2$.
+
+For a uniform surviving label $j$ let $Q_*$ be the expected
+excess of $H(s x'_j)$ above the tangent at $s x_j$. It is
+nonnegative. From \eqref{eq:update} and $p'=(h-X)/(N-1)$,
+\begin{equation}\label{eq:centering}
+ \Delta x_j=\frac{p_i-p}{N-1}+
+ (p_i-X)\left(\frac{P_{ji}^2}{p_i(1-p_i)}-\frac1{N-1}\right).
+\end{equation}
+The second term has mean zero conditional on $i,j$. Dropping
+a uniform label preserves the old average in expectation.
+The derivative bound gives
+\begin{equation}\label{eq:tangent}
+                    \E\Delta U\ge Q_*-\frac{W}{N-1}.
+\end{equation}
+
+\begin{lemma}[Off-diagonal change]\label{le:drift}
+At every node before step $T$ we have $\E\Delta S\ge-C_a/n$.
+Along any sequence of such nodes with $W\to0$ and $n Q_*\to0$,
+\[
+                  S\to0,\qquad
+                  (N-2)\E\Delta S\to1.
+\]
+\end{lemma}
+\begin{proof}
+First suppose $W\to0$ and $n Q_*\to0$. With probability tending
+to one, $|s x_j|\le1/2$. From such a point any displacement
+$|\Delta x_j|\ge\gamma/n$ has tangent excess at least
+$c_\gamma/n$, for any fixed $\gamma>0$ and sufficiently large
+$n$. Indeed use the initial segment of length $s\gamma/n$
+in the quadratic interval, then convexity. Thus $n\Delta x_j$
+tends to zero in probability. Since $p_i-p$ tends to zero in
+probability and $p$ stays away from zero and one, the factor
+$|p_i-X|$ is bounded away from zero with probability tending
+to one. Equation~\eqref{eq:centering} gives
+\begin{equation}\label{eq:near}
+         v_{ji}^2\longrightarrow 1\quad\text{in probability}.
+\end{equation}
+In particular $S\to0$ by boundedness.
+
+For the general estimate take a uniform ordered triple of distinct
+labels $i,j,k$. The update on the surviving pair is
+\[
+  \Delta v_{jk}=(B-1)v_{jk}+B Y,\qquad
+  B=A_*'/A_*,\qquad
+  Y=A_*\frac{p_i-X}{p_i(1-p_i)}P_{ji}P_{ik}.
+\]
+Here $|B-1|\le C_a/n$. Conditional on $i,j,k$, $Y$ is centered
+and its second moment is
+\begin{equation}\label{eq:triple}
+             \E_X Y^2=A_*^2\frac{P_{ji}^2P_{ik}^2}{p_i(1-p_i)} .
+\end{equation}
+To average, allow $j=k$ in the numerator sum for an upper bound.
+Use the row sum of squares twice to get
+\[
+           (N-2)\E Y^2\le
+            \frac{\av_i p_i(1-p_i)}{p(1-p)}\le1.
+\]
+Together with \eqref{eq:pairmoment} this gives
+$\E(\Delta v_{jk})^2=O_a(1/n)$ and
+\begin{equation}\label{eq:replace}
+ \E\big|(\Delta v_{jk})^2-Y^2\big|=O_a(n^{-3/2}).
+\end{equation}
+For the latter, the mean square of $\Delta v_{jk}-Y$ is $O_a(n^{-2})$,
+so apply Cauchy--Schwarz to the difference of squares.
+
+Expand $F$ at $v_{jk}$. The old pair average again cancels in
+expectation. The linear contribution from $Y$ vanishes. The terms
+from $(B-1)v_{jk}$ and $(B-1)Y$ cost at most
+\[
+ \frac{C_a}{n}\big(\E F'(v_{jk})^2\big)^{1/2}
+                 +O_a(n^{-3/2}).
+\]
+The second derivative bound proves the general estimate.
+
+Under \eqref{eq:near} the linear contribution is $o(1/n)$.
+Furthermore the nonnegative random variable
+$Z=(N-2)\E_X Y^2$ converges to one in probability by
+\eqref{eq:triple}, using \eqref{eq:near} on each of the two
+pairs. Since $\E Z\le1$, we have
+$\E|Z-1|\le2\E(1-Z)_+\to0$. This controls large exceptional
+entries without any pointwise bound on $1/p_i$.
+
+On triples with $p_i$ away from the endpoints and all three
+squared entries close to one, $Y=O_a(n^{-1/2})$ for either
+outcome. The Taylor remainder divided by $(\Delta v_{jk})^2$
+therefore tends to one in probability by $F''(\pm1)=2$,
+using the continuous extension at zero displacement. The ratio
+is bounded everywhere. By \eqref{eq:replace} we can replace the
+squared displacement in this remainder by $Y^2$ at cost $o(1/n)$.
+For any event on the triples of probability tending to zero,
+its share of $(N-2)\E Y^2$ tends to zero by the $L^1$ estimate
+on $Z$. Taking the typical event before sampling $X$, with both
+outcomes allowed, proves that the mean remainder is
+$(1+o(1))/(N-2)$.
+\end{proof}
+
+\subsection{A deterministic path}
+At depth $t$ put $d_t=1-t/T$ and consider
+\[
+                         V_t=U+b d_t S
+\]
+with a fixed small $b>0$. The decreasing factor removes the
+second term at the end of the path.
+Let $\eta=a/64$. Lemma~\ref{le:drift} gives a $\delta>0$ such
+that for all sufficiently large $n$,
+\[
+ W\le\delta,\quad n Q_*\le\delta\quad\Longrightarrow\quad
+        S\le\eta,\qquad \E\Delta S\ge1/(2n).
+\]
+Otherwise take counterexamples with $n\to\infty$ and
+$\delta\downarrow0$. At such small values of $W,n Q_*$,
+\eqref{eq:tangent} gives
+\begin{equation}\label{eq:advance}
+       \E\Delta V\ge-\frac{W}{N-1}
+                  +\frac{b d_{t+1}}{2n}-\frac{b\eta}{T}.
+\end{equation}
+If $W\le\delta$ but $n Q_*>\delta$, the lower bound is
+$\delta/n-W/(N-1)-C_a b/n-b/T$. Choose a fixed positive
+dyadic $b$ small enough that this also implies \eqref{eq:advance}.
+
+Choose a child maximizing $V_{t+1}$. Even a choice within
+$O(n^{-4})$ of the maximum suffices. If all visited states have
+$W\le w\le\delta$, then $V_T=U_T\le w$, $V_0\ge0$ and summing
+\eqref{eq:advance} gives
+\[
+    w\ge-\frac{2wT}{n}+\frac{b(T-1)}{4n}-b\eta-O(n^{-3}).
+\]
+The last positive term less $b\eta$ is at least $ba/16$ for
+large $n$, since $T\ge an/2-1$. This is impossible for a fixed
+sufficiently small $w>0$. Thus a node on the path satisfies
+\eqref{eq:dev}. The algorithm needs no knowledge of $a,\delta$
+or $b$. Run the paths for $b=2^{-j}$, $0\le j\le\lceil\log_2 n\rceil$,
+and retain the largest $W$ seen. For large enough $n$ the list
+contains the required fixed coefficient.
+
+All operations can be made rational. At a node recompute a
+rational basis of the common kernel and the projection by the
+Gram inverse in that basis. The function $F$ uses only the square
+of its argument. Projection entries have polynomial bit length by
+the determinant formulas for linear systems. The same holds for
+each average over labels and pairs, even if computed exactly.
+Rounding $U$ and each term of $S$ within $n^{-4}$ perturbs a
+maximizing comparison by at most $4n^{-4}$. The passage to a pair
+of determinants in Section~\ref{sec:layers} involves polynomially
+many rational Gram determinants, binomial coefficients and
+interpolation at consecutive integers. All bit lengths are
+polynomial by the same determinant bound, including possible
+denominators from the original rational rows. This proves the
+algorithmic claims.
+
+\subsection{Sharpness of the leverage order}
+We finish Theorem~\ref{th:leverage} by showing that some arrays
+satisfy $\sum_i |p_i-p|\le8\sqrt n$ at \emph{every} node.
+Choose independent standard Gaussian rows. Fix any declarations
+of included and excluded labels with $0<h<N$. Conditional on the
+included rows, projecting the undecided rows onto their common
+kernel gives independent standard Gaussian rows in orthonormal
+coordinates. Hence the projection $P$ at this prescribed node
+is onto a uniform $h$-space in $\R^N$. Complementing $P$ reverses
+all the deviations, so we may take $h\le N/2$ in the following
+two-sided estimate.
+
+Fix a diagonal indicator $E$ of a set of $s$ undecided labels.
+Reveal a uniform orthonormal basis of the random space successively.
+The conditional-expectation martingale of $\tr(E P)$ starts at $sp$.
+At the $j$th step let $B$ be the compression of $E$ to the remaining
+space of dimension $d=N-j+1$ and $u$ the new random unit vector
+there. The martingale difference is
+\[
+         \frac{N-h}{N-j}\left(u^\T B u-\frac{\tr B}{d}\right).
+\]
+Indeed the unrevealed projection has conditional mean equal to
+its rank fraction times the remaining identity.
+
+For $|t|\le d/4$ the exponential moment of $t$ times the centered
+quadratic form is at most $\exp(2t^2/d)$. To check this take
+a standard Gaussian $g$ in the remaining space and condition on
+$g/\|g\|=u$. Jensen bounds the moment by that of
+$t(g^\T B g-\tr B)/d$. With eigenvalues $\lambda_i\in[0,1]$
+the latter equals
+\[
+    \prod_i e^{-t\lambda_i/d}(1-2t\lambda_i/d)^{-1/2}
+             \le \exp(2t^2/d)
+\]
+by the logarithmic series. The prefactor in the martingale
+difference is at most one. Iterating the bound gives the moment
+bound $\exp(2t^2)$ for the sum, for $|t|\le N/8$. Thus
+\[
+        \PP\{|\tr(E P)-sp|\ge x\}\le2 e^{-x^2/8},
+                        \qquad 0<x\le N/2,
+\]
+using $|t|=x/4$. Larger deviations are impossible since the
+sum of the positive deviations is at most $h(1-p)\le N/4$.
+Each original label has at most four roles, included, excluded,
+undecided marked or undecided unmarked. A union bound at
+$x=4\sqrt n$ gives failure probability at most
+$2\exp((\log4-2)n)$. Marking exactly the positive deviations
+now proves the claim, since the Gaussian array has full spark
+almost surely. This matching example concerns leverage only.
+The optimal order of the determinant range is a separate question.
+
+\section{Forcing a volume below the root mean square}\label{sec:small}
+A large ratio might come entirely from a large numerator.
+Here we control the denominator against a prescribed reference.
+We give up some of the power in the exponential at criticality.
+
+\begin{theorem}\label{th:small}
+Let $D_0$ be the mean of the squared maximal minors of a real
+full-spark $M\times H$ matrix. If $H$ is sufficiently large and
+$M\ge100H^{3/2}$, some maximal minor has magnitude at most
+\[
+                        \sqrt{D_0}\,\exp(-c\sqrt H).
+\]
+For a full-spark real $(2m-1)\times m$ array with $m$ sufficiently
+large, put $H=\lfloor(m/100)^{2/3}\rfloor$. For every choice of
+$m-H$ prescribed rows, some completion has volume at most
+$\exp(-c' m^{1/3})$ times the root mean square over completions
+of those rows. With no rows prescribed, some maximal minor has
+magnitude at most $\exp(-c' m^{1/3})$ times the root mean square
+over the entire array.
+\end{theorem}
+
+The second claim follows from the first by projection, since
+$m-1+H\ge100H^{3/2}$. Averaging the conditional means of
+squared volumes over all such fixed sets gives the global mean.
+For the final claim take a fixed set whose conditional mean
+does not exceed the global one.
+
+\subsection{A biased choice of the next row}
+Use the same nodes and updates as before, starting at $N=M,h=H$.
+Stop at the first $h\le H/2$ or $N\le M/2$.
+Write $D$ for the uniform mean of the original squared volumes
+among the current completions. For a decision $(i,X)$ put
+\[
+  R_*=\log(D/D'),\qquad
+  D'/D=\begin{cases}p_i/p,&X=1,\\ (1-p_i)/(1-p),&X=0.\end{cases}
+\]
+Indeed $p_i$ and $p$ are the proportions of total mass and
+of total count retained on inclusion.
+At nonterminal nodes define
+\begin{align*}
+ \tau&=H^{-1/2},\qquad y_i=p_i/p,\qquad x_i=y_i-1,\qquad p\le\tau/50,\\
+ \phi(x)&=\max_{|f|\le1}(xf-\tau f^2/2),\quad
+ f_i=\phi'(x_i),\quad g_i=y_i f_i-\phi(x_i)=f_i+\tau f_i^2/2,\\
+ W&=\av_i x_i f_i,\qquad U=p\sum_i\phi(x_i),\qquad
+ z_{jk}=\sqrt h\,P_{jk}/p,\\
+ S&=N^{-2}\sum_{j\ne k}F(z_{jk}),\qquad T_*=\tau h S .
+\end{align*}
+Thus $f_i$ is $x_i/\tau$ clipped to $[-1,1]$,
+$\tau\av f_i^2\le W\le2$ and $0\le U\le hW$.
+The same function $F$ as in Section~5 measures deviations from
+unit magnitude. Put
+\[
+ d=\max(0,\min(2h/H-1,2N/M-1)),\qquad
+                \Phi=A d U+b d^2 T_* ,
+\]
+with small positive constants $A,b$ chosen below.
+
+We will show that some decision at every nonterminal node satisfies
+\begin{equation}\label{eq:drop}
+ R_*+\Delta\Phi\ \ge\
+         (c_1 b d^2\tau-\ep_0 b\tau-C/H)(X+p),
+           \qquad 0<\ep_0<c_1/200 .
+\end{equation}
+This suffices. Until the first crossing of $3H/4$ or $3M/4$
+the pre-decision value of $d$ is at least $1/2$, and $p\ge H/(2M)$.
+The sum of $X+p$ through that crossing is at least $H/8$, whether
+the rank or the number of labels falls first. The sum over the
+whole path is at most $3H$, since $p\le 2H/M$. The terminal
+potential is zero and the initial one nonnegative. Thus
+$\log(D_0/D_{\rm end})\ge b(c_1/32-3\ep_0)\sqrt H-3C$.
+Choose a completion with squared volume at most the final mean
+and take square roots.
+
+\subsection{Bounds for a single decision}
+The function $(p,p_j)\mapsto p\phi(p_j/p-1)$ is convex, with
+partial derivatives $-g_j,f_j$, bounded in magnitude by two.
+On the survivors, $\sum|\Delta p_j|$ is $1-p_i$ on inclusion
+and $p_i$ on exclusion by \eqref{eq:update}.
+Also $(N-1)|\Delta p|=|X-p|$. Dropping label $i$ costs
+at most $p_i+p$. Hence
+\[
+                 |\Delta U|\le C(X+p_i+p).
+\]
+On surviving entries
+\[
+ z'_{jk}=A_X\left(z_{jk}+\gamma_X\sqrt h\,P_{ji}P_{ik}/p\right),
+\quad A_X=(1-1/N)(1-X/h)^{-1/2},\quad
+ \gamma_1=-1/p_i,\quad \gamma_0=1/(1-p_i).
+\]
+Use the Frobenius norm divided by $N$, denoted by $\|\cdot\|_*$,
+with missing entries set to zero. The full array satisfies
+$\|z\|_*=1$. The rank-one term in parentheses on survivors has
+norm $|\gamma_X|p_i(1-p_i)/\sqrt h\le(X+p_i)/\sqrt h$.
+Thus the surviving displacement has norm at most
+$C(X+p_i+p)/\sqrt h$. Dropping a row and column from the
+bounded average for $S$ and changing its denominator costs
+$O(1/N)$. Since $F$ is Lipschitz,
+\[
+  |\Delta S|\le C(X+p_i+p)/\sqrt h,\qquad
+  |\Delta T_*|\le C(X+p_i+p),\qquad
+  0\le d-d'\le C(X+p)/H .
+\]
+If $y_i<1/2$, include $i$, gaining $R_*\ge\log2$.
+If $y_i>2$, exclude it, gaining
+$R_*=\log((1-p)/(1-p_i))\ge p_i/2$.
+These gains prove \eqref{eq:drop} in the two cases for
+sufficiently small $A,b$, using also $U\le2h$ and $T_*\le\tau h$.
+
+Henceforth $1/2\le y_i\le2$ for every label. Choose $i$ uniformly
+and now include it with probability
+\[
+                    w_i=p_i-p_i(1-p_i)f_i.
+\]
+This choice favors inclusion of labels with small $p_i$.
+We claim
+\begin{equation}\label{eq:biased}
+        \E R_*\ge c p W,\qquad
+        \E\Delta U\ge -C p W+Q_* ,
+\end{equation}
+where $Q_*$ is the expected sum of tangent excesses of the convex
+functions on the surviving labels.
+
+For the first inequality the mean given $i$ is
+\[
+ -\mathrm{KL}(p_i\|p)+p_i(1-p_i) f_i
+             \log\frac{y_i(1-p)}{1-p_i},
+\]
+where $\mathrm{KL}(s\|p)=s\log(s/p)+(1-s)\log((1-s)/(1-p))$.
+For $|x_i|\le\tau$ the first cost is at most
+$p x_i^2/(1-p)$ by $\log u\le u-1$. The logarithm in the
+second term has the sign of $x_i$ and magnitude at least $|x_i|/2$.
+This gives a lower bound $c p x_i f_i$. If $x_i\ge\tau$ then
+$w_i=p_i^2$ and the mean is at least $p x_i-8p^2 x_i$.
+Indeed the exclusion gain is at least $p x_i$ and the difference
+of the two gains is at most $2x_i$. Finally for $x_i\le-\tau$,
+$w_i=p_i(2-p_i)$. The bound
+$-\log y_i\ge2(1-y_i)/(1+y_i)$ gives a mean at least
+\[
+ p(1-y_i)\left((2-p)\frac23-\frac1{1-p}\right).
+\]
+This proves the first claim for large $H$.
+
+For the second, $\E[\Delta p_j\mid i]=f_i P_{ij}^2$ for
+$j\ne i$. The tangent formula is
+\[
+ \E\Delta U=-p\av_i\phi(x_i)+\frac1N\sum_{i\ne j}f_i f_j P_{ij}^2
+        -\av_i\left[(p-w_i)\av_{j\ne i} g_j\right]+Q_*.
+\]
+Write $\mu=\sum_i p_i f_i/h$ and $\bar g=\av g_i$. In the double
+sum, restoring the diagonal gives at least $p\mu^2$ after division
+by $N$, by Cauchy--Schwarz on the eigenvalues of
+$Q^\T\diag(f)Q$. The cost is at most $4p^2\av f_i^2$.
+Replacing the inner average by $\bar g$ costs at most
+$C p\av f_i^2/(N-1)$, using $|p-w_i|\le3p|f_i|$,
+$|g_i|\le2|f_i|$. Also
+$\av(p-w_i)=p\mu-\av p_i^2 f_i$.
+The latter error times $\bar g$ costs at most $C p^2\av f_i^2$.
+These costs are $O(p W)$ since $p\le\tau$.
+Finally $\mu-\bar g=U/h$, so $p\mu(\mu-\bar g)\ge-pW$.
+This proves \eqref{eq:biased}.
+
+\subsection{What happens when the diagonal barely changes}
+We need $\E\Delta S\ge-C/N$ in general, and
+\begin{equation}\label{eq:smallcase}
+       S=o(1),\quad \E\Delta S\ge c_0/N
+ \quad\text{if}\quad W=o(\tau),\quad Q_*=o(p\tau).
+\end{equation}
+On inclusion of $i$ we have
+\[
+  y'_j=y_j(1-t_{ij})/(1-\eta),\qquad
+  t_{ij}=P_{ij}^2/(p_i p_j),\qquad \eta=(1-p)/(p(N-1)).
+\]
+The tangent excess of the convex function at $j$ equals $p'$
+times the tangent excess of $\phi$ in $x_j$. If $|x_j|\le\tau/2$,
+it is at least
+$c p\min((t_{ij}-\eta)^2/\tau,|t_{ij}-\eta|)$ by integrating
+the curvature up to the edge of the quadratic interval.
+If $|x_i|\le\tau/2$, $w_i\ge p/4$.
+In the regime of \eqref{eq:smallcase} all but $o(N)$ indices
+satisfy $|x_i|\le\tau/2$. A fixed positive fraction of ordered
+pairs with $|t_{ij}-\eta|\ge\gamma/h$, $\gamma>0$ fixed,
+would therefore give
+$Q_*\ge c_\gamma Np^2/(h^2\tau)\ge c'_\gamma p\tau$.
+Since $h\eta\to1$ and $z_{ij}^2=h y_i y_j t_{ij}$,
+$z_{ij}^2\to1$ in probability. In particular $S=o(1)$.
+
+Expand $F$ on surviving off-diagonal entries. At the old
+denominator the mean loss from omitted entries is $2S/N$.
+Changing the denominator can only help the lower bound.
+The mean surviving displacement, set to zero at omitted entries,
+has $\|\cdot\|_*$ at most $C/N$. Indeed
+$\E[|A_X-1|\mid i]\le C/N$. For the rank-one term set
+$e_i=\E[A_X \gamma_X\mid i]$, bounded since $w_i\le2p_i$.
+Averaging over all $i$, including $i=j,k$, gives
+\[
+                    h^{-1/2}P\diag(e_i)P.
+\]
+The normalized Frobenius norm is at most $C/N$. Removing the
+terms with $i=j,k$ costs at most $C(p/N)|z_{jk}|$ entrywise
+off the diagonal. Thus the linear term is $O(1/N)$, and
+$o(1/N)$ in the stated regime because $F'(\pm1)=0$.
+The expected squared norm of the displacement is $O(p/h)=O(1/N)$
+by the single-decision bounds, proving the general estimate.
+
+On typical distinct triples in the stated regime all three
+$|z|$ entries are close to one and $|x_i|\le\tau/2$.
+On inclusion the rank-one displacement at $j,k$ equals
+$-A_1 z_{ji}z_{ik}/(\sqrt h\,y_i)$, of order $h^{-1/2}$,
+while the scaling error is $O(1/h)$. Positive curvature near
+$\pm1$ and $w_i\ge p/4$ give a positive mean remainder of at
+least $c/N$ from these triples.
+Exclusions cost at most $O(p^2/h)=o(1/N)$ in mean square.
+For inclusions the product $z_{ji}^2z_{ik}^2$ converges to one
+in $L^1$ on uniform independent triples. Indeed it does so in
+probability and its mean is $\av_i y_i^2\to1$ by
+$\sum_j z_{ij}^2=N y_i$ and boundedness of $y_i$. The exceptional
+inclusion triples thus cost $o(1/N)$, since $w_i\le4p$.
+The inclusion scaling error costs $O(p/h^2)$ in mean square.
+This proves \eqref{eq:smallcase}.
+
+\subsection{Choosing the constants}
+The one-step bounds give
+\[
+ \E[(d-d')U']\le C p(W+1/H),\qquad
+ \E[(d^2-d'^2)T_*']\le C d p\tau(S+\tau).
+\]
+Use $T_*=\tau h S$ and $h'=h-X$. By \eqref{eq:biased},
+after fixing $A$ sufficiently small,
+\[
+ \E(R_*+\Delta\Phi)\ge c p W+A d Q_* -C p/H
+               + b d^2\tau h\,\E\Delta S-C b d p\tau S .
+\]
+Here $\E[X S']\le C p(S+\tau)$ follows from the bound on
+$|\Delta S|$. For any small fixed $\eta_0>0$, choose $\delta>0$
+so that $W\le\delta\tau$, $Q_*\le\delta p\tau$ imply
+$S\le\eta_0$ and $\E\Delta S\ge c_0/N$. This follows by the
+sequence argument in \eqref{eq:smallcase} with a fixed $c_0>0$.
+In this case the last two terms give at least
+$c_0 b d^2 p\tau-C b\eta_0 p\tau$. Outside this case either
+$c p W$ or $A d Q_*$ absorbs all costs of order $b d p\tau$
+and leaves at least $c_0 b d^2p\tau$ if $b$ is sufficiently
+small relative to $A\delta$. Since $p\le\E(X+p)\le3p$,
+take $c_1=c_0/3$, choose $\ep_0<c_1/200$, then take $\eta_0$
+small enough, then $\delta$ and finally $b$.
+The resulting expectation inequality implies \eqref{eq:drop}
+for some decision. This completes the proof of Theorem~\ref{th:small}.
+
+\section{What if the blocks are fixed in advance?}\label{sec:list}
+The search in Theorem~\ref{th:probe} chooses its pairs
+\emph{after} seeing the projections. In contrast, any list
+chosen before seeing the rows must be long to work on every
+array. We give a sharp geometric comparison and an algorithm
+which constructs an array for a given list.
+
+\begin{theorem}[Avoiding a list]\label{th:avoid}
+Let $E_1,\ldots,E_s$ be $m$-dimensional subspaces of $\R^n$,
+$n>m\ge1$, $s\ge1$. Write $\Pi_E$ for orthogonal projection
+onto $E$. There exists an isometry $Q:\R^m\to\R^n$ such that
+\begin{equation}\label{eq:list}
+            \min_{1\le j\le s}\smin(\Pi_{E_j} Q)
+                     \ge \alpha_s=\sin\frac{\pi}{2s}.
+\end{equation}
+This constant is sharp over unrestricted lists of subspaces.
+\end{theorem}
+
+Take $E_j$ spanned by the coordinate axes of a listed block $B_j$.
+Then $\smin(\Pi_{E_j} Q)=\smin(Q_{B_j})$ and $R(Q)\le1$.
+Full spark is dense, so the conclusion for $\smin(A_{B_j})/R(A)$
+holds with arbitrarily small strict loss on full-spark arrays.
+In particular, at $n=2m-1$ any fixed list that guarantees some
+listed $\smin(A_B)\le C R(A)/m^2$ for every full-spark $A$ has
+at least $m^2/C$ blocks. For $C R(A)\beta^m$ one needs at least
+$\beta^{-m}/C$ since $\alpha_s\ge1/s$. This conclusion puts no
+restriction on an adaptive choice.
+
+\begin{proof}
+We use the spherical polynomial principle of Glazyrin, Karasev
+and Polyanskii \cite[Theorem 1.1]{GKP}. Here is the circle
+argument with the derivative estimate needed below.
+For a real trigonometric polynomial $f$ of degree at most $s$,
+write $M=\max|f|$. Then
+\begin{equation}\label{eq:trig}
+                 |f'|\le s\sqrt{M^2-f^2}.
+\end{equation}
+Otherwise choose $M'>M$ close enough and a phase of
+$M'\cos(st+\theta)$ agreeing in value at a violating point
+and with derivative of the same sign and strictly smaller in
+magnitude. The difference of $f$ and the cosine has opposite
+strict signs at the ends of each of the $2s$ arcs between
+successive extrema of the cosine. In the matching arc it
+crosses zero at the chosen point in the opposite direction
+to the overall sign change. That arc contains at least three
+distinct zeros, giving more than $2s$ zeros in a period.
+This contradicts the degree bound after multiplication by
+$e^{ist}$. Hence \eqref{eq:trig} holds. For $M>0$ integrate
+the derivative of $\arcsin(f/M')$ and let $M'\downarrow M$.
+A point of maximum absolute value is at angular distance at
+least $\pi/(2s)$ from every zero.
+
+Let $U_j$ be an isometry onto $E_j$. Maximize
+$\prod_j|\det(U_j^\T Q)|$ over isometries $Q$. The maximum
+is positive since the product before orthonormalization is a
+nonzero polynomial in the rectangular matrix. Fix a listed
+space $E$. In $V=\operatorname{range} Q$ choose a unit $w$
+minimizing $\|\Pi_Ew\|=\rho$. Use $w$ as the first column
+in an orthonormal basis of $V$. Hold the other columns fixed,
+with span $V_0$. If $\rho<1$, the vector
+\[
+                 y=(I-\Pi_{V_0})(I-\Pi_E)w
+\]
+satisfies $\langle w,y\rangle=1-\rho^2>0$ and
+$\|w-y\|\le\rho$. Its projection onto $E$ lies in
+$\Pi_E V_0$, so substituting $y$ for the first column kills
+the determinant for $E$. Its angle with $w$ is at most
+$\arcsin\rho$. Rotate the first column on the unit circle
+through $w$ and $y/\|y\|$ in $V_0^\perp$. The signed product
+has degree at most $s$, since each factor is linear in that
+column. The distance to the indicated zero proves
+\eqref{eq:list}.
+
+For sharpness take an $(m-1)$-plane $F$ and adjoin each of $s$
+equally spaced lines in a fixed two-plane perpendicular to $F$.
+Every $m$-space contains a unit vector perpendicular to $F$.
+Project this vector to the two-plane. If its projection is
+nonzero, one of the lines is within $\pi/(2s)$ of the
+perpendicular to the projection. Its absolute component on
+that line is at most $\alpha_s$. A zero projection already
+suffices.
+\end{proof}
+
+\subsection{A constructive version for coordinate lists}
+\begin{theorem}\label{th:construct}
+Let $n>m\ge2$. Given $s\ge1$ distinct $m$-subsets of $n$
+labels and an integer $r\ge2$,
+one can deterministically produce an integer full-spark array $X$
+with
+\[
+     |X_{ij}|\le32 n^2 s r,\qquad
+     \min_{B\ \mathrm{listed}}\frac{\smin(X_B)}{R(X)}
+                       >(1-1/r)\alpha_s .
+\]
+The number of bit operations is polynomial in $n,m,s$ and the
+value of $r$.
+\end{theorem}
+
+\begin{proof}
+Choose a prime $n\le q<2n$ by trial division, using Bertrand's
+postulate. Number rows and columns from zero. We will round
+each entry to a prescribed residue
+\begin{equation}\label{eq:mod}
+                     X_{ij}\equiv i^j\pmod q,\qquad i^0=1.
+\end{equation}
+Every maximal minor reduces to a nonzero Vandermonde product.
+Start at the least nonnegative residues. For any full column rank
+matrix put
+\[
+ \mathcal F(X)=\frac{\prod_{B\ \mathrm{listed}}\det(X_B)^2}
+                         {\det(X^\T X)^s}.
+\]
+This is the square of the product in the proof of
+Theorem~\ref{th:avoid} after column orthonormalization. It depends
+only on the column space. Its initial value $F_0$ is at least
+$(nq^2)^{-ms}$ by Hadamard's inequality and integrality.
+
+Compute rational brackets $\ell\le\alpha_s\le u$ of width
+at most $1/(8rs)$. For $s=1$ use $1$. Otherwise bisect on
+$[0,2/s]$. Inside this interval the sign of
+$\sin(2s\arcsin t)$ is that of $U_{s-1}(1-2t^2)$, where
+$U_k$ is the Chebyshev polynomial of the second kind.
+Indeed $\sin(2\arcsin t)>0$ and
+$\alpha_s<2/s\le\sin(\pi/s)$. Its unique interior zero is
+$\alpha_s$. The recurrence for $U_k$ uses only rational
+arithmetic. Set
+\[
+   \tau=(1-1/(4r))\ell,\qquad
+   (1-3/(8r))\alpha_s\le\tau\le(1-1/(4r))\alpha_s .
+\]
+
+First recondition and round the initial basis as specified below
+to retain at least $F_0/2$. At every iteration test
+$X_B^\T X_B-\tau^2 X^\T X$ for positive definiteness on all
+listed blocks. If a test fails, symmetric elimination finds a
+rational $x\ne0$ with $\|X_B x\|\le\tau\|Xx\|$ by lifting the
+first nonpositive pivot direction through the earlier positive
+pivots. Write $w=Xx$, $V=\operatorname{range} X$,
+$g=\Pi_B w$ for projection onto the listed coordinate space and
+$z=(I-\Pi_V)g$. Here $z\ne0$, since otherwise $w-g$ would be a
+nonzero vector in $V$ vanishing on $B$.
+
+Rotate the direction of $w$ toward $z$ with $V\cap w^\perp$
+fixed. The construction of the zero in the previous proof
+works for any $w$, after normalization. There is a zero within
+$\arcsin\tau\le(1-1/(4r))\pi/(2s)$ by convexity of arcsine.
+Thus \eqref{eq:trig} bounds the current squared product by
+$M^2\cos^2(\pi/(8r))$, where $M$ is the largest magnitude on
+this circle. In particular
+\[
+                 M^2\ge(1+1/(8r^2))\mathcal F(X).
+\]
+Use a dyadic $c>0$ with $1/2\le c\|z\|/\|w\|\le1$.
+For $t$ on the uniform mesh of step $1/(64sr^2)$ in $[-1,1]$
+try directions $w+tc z$ and $tw+c z$. These two charts cover
+the projective circle and their angular derivatives are bounded
+by two. A mesh point lies within $1/(64sr^2)$ of the maximum
+modulo sign. As $|f'|\le sM$, the best point has squared product
+at least
+\[
+       (1-1/(64r^2))^2(1+1/(8r^2))\mathcal F(X)
+               \ge (1+1/(16r^2))\mathcal F(X).
+\]
+Accept any candidate meeting this last bound. The score comparison
+is rational, using a rational basis of the fixed subspace and
+the candidate direction. Recondition and round the candidate to
+retain at least $(1+1/(32r^2))\mathcal F(X)$, measured against
+the old score.
+
+For reconditioning take orthogonal rational columns by successive
+projection. Normalize them and round each entry of the normalized
+basis times an integer $T$ down to the prescribed residue in
+\eqref{eq:mod}. This takes rational square-root comparisons.
+After division by $T$, the operator norm of the perturbation is
+at most $e=nq/T$. Before rounding, each listed block has least
+singular value at least $a=\sqrt{F_0/2}$, since all factors in
+the product of singular values are at most one. For
+$e\le a/(512msr^2)$ the factor retained in the score is at least
+\[
+       \left(\frac{1-e/a}{1+e}\right)^{2ms}
+                              \ge1-\frac1{128r^2}.
+\]
+This suffices for both rounding targets. Double $T$ from a
+power of two at least $4nq$ until the respective target is met.
+The initial score bound gives polynomial bit lengths. Orthogonal
+columns can be obtained by Gram inversion on initial segments,
+so their primitive integer representatives also have polynomial
+bit length. All intermediate pivots, scores and directions
+have polynomial bit size by the determinant bounds from the
+last rounded matrix. The iteration count is
+$O(r^2\log(2/F_0))$ since the score cannot exceed one.
+
+At termination orthonormalize once more and round at $T=8nqsr$.
+Now $e\le1/(8sr)$, and the row length bound after division
+by $T$ is $1+e$. Thus the returned normalized score exceeds
+\[
+             \frac{\tau-e}{1+e}
+             \ge(1-5/(8r))\alpha_s>(1-1/r)u.
+\]
+In particular its guarantee can be certified with rational
+arithmetic. The height bound follows from $T+q\le32n^2sr$.
+\end{proof}
+
+A faster variant uses $\tau=1/(8s)$. On failure there is a zero
+within $2\tau$, so $M\ge4\sqrt{\mathcal F(X)}$ by the derivative
+bound. With mesh $1/(8s)$ the best absolute value is at least
+$7M/8$. Accept a factor of eight in the squared score and retain
+a factor of four after rounding. Each reconditioning uses
+$T\ge4nq$, so all singular values of the rescaled whole matrix
+lie in $[3/4,5/4]$. At termination the score divided by the
+row cap therefore exceeds $3/(40s)$. If needed to keep entries
+below $128n^2s$, round the final isometry at $T=32nqs$.
+The normalized score still exceeds $1/(16s)$ since
+$3/(32s+1)>1/(16s)$.
+
+\section{Computations that can be checked from the rows}\label{sec:data}
+The accompanying programs use integer directions $r_i$ and, unless
+specified otherwise, rows $a_i=r_i/\|r_i\|_2$. The other supported
+choice divides all rows by one common maximum length. Both conventions
+have $R=1$ and can give different answers. Labels start at zero.
+
+\subsection{The two plane tests}
+Choose two exterior labels to complete $H$ to an initial basis.
+The corresponding two columns of its inverse span $E_H$.
+Exact orthogonalization gives the two probes, up to separate
+length factors. Sorting the coefficients of the exterior projections
+by slope in any planar basis gives the same cyclic neighbors, since
+a change of planar coordinates preserves or reverses the circular
+order. An infinite slope is allowed.
+
+For unit-normalized directions write $A_B=D_B^{-1}X_B$ where $X_B$
+has the original integer rows and $D_B$ is diagonal with their
+lengths. For an unnormalized rational probe $u$ the squared
+reciprocal response and the test direction can be computed as
+\[
+ \frac{\|u\|_2^2}{\|D_B X_B^{-\T}u\|_2^2},\qquad
+              x=X_B^{-1}D_B^2 X_B^{-\T}u.
+\]
+Both use the squared row lengths. In the initial coordinates the
+change to each candidate pair reduces to a two by two solve and
+substitution on $H$. Thus the procedure is polynomial in bit
+complexity. The independent checker solves directly on the
+reported block and verifies cyclic adjacency by the signs of
+the other rows in the two distinguished coordinates.
+
+In Figure~\ref{fig:circle} the reciprocal response of the selected
+test is below $0.187398$. The actual quotient on $x$ is below
+$0.184591$. The global score for those rows lies between
+$0.1845248155$ and $0.1845248156$. The search alone proves only
+the upper bound. We obtained the lower endpoint by checking all
+35 blocks.
+
+\subsection{An integer implementation of volume sampling}
+Use positive integer squared weights $w_i$, proportional to
+$1/\|r_i\|_2^2$ in the unit-row case. Write $X$ for the full
+integer matrix and $W=\diag(w_i)$. With $G=X^\T W X$ the
+matrix $X G^{-1}X^\T W$ is diagonally similar to the orthogonal
+projection of Section~4. The diagonal and every product of
+transposed entries are the same, which suffices for all the tests.
+
+Store this matrix as $K/D$ with $D=\det G$, initially the total
+weighted squared volume. The two updates on surviving entries
+can be written
+\[
+ \begin{array}{c|cc}
+     &D'& K'_{jk}\\ \hline
+  \text{include }i&K_{ii}&(D'K_{jk}-K_{ji}K_{ik})/D\\[2pt]
+  \text{exclude }i&D-K_{ii}&(D'K_{jk}+K_{ji}K_{ik})/D .
+ \end{array}
+\]
+The divisions are exact. In fact $D$ is the mass of all compatible
+bases, and $K_{jk}$ is given by summing
+\[
+    w_k\left(\prod_{l\in I}w_l\right)
+       \det X_{I+j}\det X_{I+k}
+\]
+over $(m-1)$-sets $I$ containing the forced labels and avoiding
+the excluded labels and $j,k$. In both determinants append the
+last row in the indicated position. This identity follows by
+expanding along that row in the residual space and applying
+Cauchy--Binet to the cofactors of its Gram matrix. All terms also
+contain the common squared volume factor from the forced rows
+when computed in residual coordinates. Equivalently, polarize
+the identity for the diagonal by replacing the last row by a
+linear combination of the two test rows, keeping the common
+$(m-1)$-sets. Thus the common divisor of all products of $m$
+distinct weights may be removed once from both arrays. The same
+divisor is used for every interpolation value.
+
+The implementation tries the dyadic coefficients from Section~5,
+sharing identical path prefixes. For $F$ at squared argument $u/v$
+it rounds $1-2u/(u+v)$ on a grid of step $1/(4n^4)$ before
+squaring. This meets the rounding allowance in the proof.
+After the guaranteed rounding of the two count classes, the
+code also tries two improving single exchanges from each end,
+inspecting all neighbors of the visited bases. This last search
+is a heuristic. It retains its best exchange separately.
+
+\begin{table}[!ht]
+\centering
+\caption{Ratios proved by individual pairs. The first three
+numerical columns are rounded down. The last column is an upper
+bound on $\omega$, rounded up, from a direct test or one exchange.
+The best exchange may use other bases.}
+\label{tab:separate}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Array & After rounding & After swaps & One exchange & $\omega$ upper\\
+\midrule
+\texttt{free-4}    & 3.091 & 3.284 & 3.202 & 0.18452482\\
+\texttt{free-7}    & 2.651 & 7.605 & 7.605 & 0.05430299\\
+\texttt{paley-7}   & 2.651 & 7.605 & 7.605 & 0.05328984\\
+\texttt{fourier-7}& 834.10 & 834.10 & 71.66 & 0.00675891\\
+\texttt{random-7} & 194.27 & 92\,808.54 & 35\,606.22 & 0.00001709\\
+\texttt{free-8}    & 23.10 & 33.27 & 32.17 & 0.01436523\\
+\texttt{free-9}    & 5.381 & 29.930 & 29.930 & 0.01350433\\
+\texttt{free-10}   & 3\,304.81 & 13\,582.19 & 266.09 & 0.00189213\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Comparisons with exhaustive search}
+The files \texttt{orbits/unit} contain thirteen fixed sets of
+integer directions from \cite{Orbit}. We use only their original
+rows, before any stored transformation. They include individually
+optimized designs (\texttt{free}), rounded Fourier and Paley
+examples, and rounded random draws. The labels describe the
+source of the directions. The calculations certify the exact
+rounded arrays. Three further examples use dimensions eight
+through ten from \texttt{certificates/frames}. The data and
+reproduction commands accompany the source.
+
+Across the thirteen smaller arrays we checked 8,281 square
+blocks and 6,128 cores. For each array we bracketed $\omega$ in
+an interval of width $10^{-10}$. The test for $\smin(A_B)>t$
+is positive definiteness of $X_B X_B^\T-t^2 D_B^2$, checked
+by integer elimination after clearing the denominator. Testing
+at both ends of twice the bracket decided every comparison
+with $2\omega$. A second calculation independently formed
+the inverse columns on the full list of blocks. It recovered
+the neighboring pairs using signs of determinants and verified
+the counts and squared probe bounds.
+
+On these thirteen arrays the additional swaps in
+Table~\ref{tab:separate} led to the exact largest volume ratio
+in four cases. The best exchange inspected attained the global
+exchange maximum in five. These small samples supply no reliable
+estimate of the success probability on new designs. Ratios that
+appear equal to the printed precision may differ for the
+integer directions.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small]
+ \node[anchor=west,font=\sffamily\bfseries,ink] at (0,4.45) {Chance of finding a block within twice the worst score};
+ \foreach \val in {0,25,50,75,100}{
+    \draw[guide!65] ({2.56+.088*\val},.57)--({2.56+.088*\val},3.46);
+    \node[below,slate,font=\sffamily\footnotesize] at ({2.56+.088*\val},.56) {\val\%};
+ }
+ \foreach \y/\name/\pa/\pb/\lab in {3.13/Optimized/100/75.0742/1287,2.40/Paley/100/75.0742/1287,1.67/Fourier/26.884/16.8311/346,.94/Random/1.6317/.4662/21}{
+    \node[anchor=west,ink] at (0,\y) {\name};
+    \draw[guide] (2.56,\y)--(11.36,\y);
+    \draw[ink!60,line width=1pt] ({2.56+.088*\pb},\y)--({2.56+.088*\pa},\y);
+    \fill[sea] ({2.56+.088*\pa},\y) circle(2.45pt);
+    \draw[rust,thick,fill=white] ({2.56+.088*\pb-.06},\y-.06) rectangle ({2.56+.088*\pb+.06},\y+.06);
+    \node[anchor=east,sea] at (13.48,\y) {\lab};
+ }
+ \node[anchor=east,slate,font=\sffamily\footnotesize] at (13.48,3.74) {Hits / 1287};
+ \fill[sea] (2.62,3.79) circle(2.45pt);
+ \node[anchor=west,sea,font=\sffamily\footnotesize] at (2.76,3.79) {Two probes per pair};
+ \draw[rust,thick,fill=white] (6.60,3.73) rectangle (6.72,3.85);
+ \node[anchor=west,rust,font=\sffamily\footnotesize] at (6.80,3.79) {Eight uniform blocks};
+\end{tikzpicture}
+\caption{Dimension seven. The core search uses eight neighboring
+pairs and succeeds here when its certified bound $Z_{H,2}$ is
+at most $2\omega$. The comparison samples eight distinct blocks
+uniformly and uses their true least singular values. The counts
+at right refer to the core search. The probabilities are exact
+finite counts, displayed to plotting precision.}
+\label{fig:hits}
+\end{figure}
+
+Figure~\ref{fig:hits} compares the angular search to an equally
+large list of uniformly sampled blocks. If $K$ blocks are
+available and $b$ are at most twice the minimum, the latter
+success probability with $N$ tests is
+$1-\binom{K-b}N/\binom KN$. For \texttt{fourier-7}, 403 cores
+have a qualifying completion. The two probes themselves certify
+346 of those. For \texttt{random-7} there is just one qualifying
+block. The core search succeeds for 21 of 1,287 cores, compared
+with $8/1716$ for eight uniform blocks. This comparison fixes
+the number of blocks, without equating the costs of the two
+tests or claiming that these rates are typical.
+
+\newpage
+\subsection{What a weak block means for errors}
+For any reported $x$ choose a nonzero $y$ annihilated by
+$A_{B^c}$. Full spark implies that no row in $B$ annihilates $y$.
+Scale $y$ so that $\|y\|\ge\|x\|$ and $|a_i y|\ge|a_i x|$ on
+$B$. Then the signals $x+y,x-y$ have quotient distance
+$2\|x\|$ and their amplitude vectors are exactly $2\|A_Bx\|_q$
+apart in $\ell_q$. The checker uses integer signals and verifies
+this identity in squared Euclidean quantities. At the midpoint
+of the amplitude vectors, at least one reconstruction error
+must be at least $\|x\|$ by the triangle inequality.
+
+The exhaustive brackets also permit a design comparison independent
+of a particular estimator. Over $\|x\|_2\ge1$ and additive
+Euclidean amplitude errors of norm at most $\ep<\omega/\sqrt3$,
+the minimax error in $d_\pm$ is $\ep/\omega$ \cite{Rec}.
+At $\ep=10^{-6}$ this applies to both \texttt{free-7} and
+\texttt{random-7}. Their respective brackets for $\omega$, in
+units of $10^{-10}$, are $(540810013,540810014]$ and
+$(170803,170804]$. The worst-case error for the latter is between
+3166 and 3167 times the former. These are two specific designs
+and a worst-case bounded-noise model. The factor gives no
+prediction of average performance or performance in hardware.
+
+\subsection{A larger test with an exact full-spark proof}
+For $m=16,32,64$ take the $i$th row, $1\le i\le2m-1$, to
+consist of the centered residues of $i^j$ modulo the prime
+$65537$ for $0\le j<m$. Normalize each row to length one.
+Before normalization each square determinant reduces modulo the
+prime to a nonzero Vandermonde product, so the arrays are full
+spark. We used three reproducible starting sets per dimension.
+Each trial tests $m+1$ blocks. The smallest certified upper
+bound on $\omega$ over the three trials appears in Table~\ref{tab:stress}.
+The three numbers give no asymptotic rate for this family.
+
+\begin{table}[!h]
+\centering
+\caption{Integer designs from powers modulo $65537$. Three trials per dimension. Pair visits include repetitions.}
+\label{tab:stress}
+\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Dimension & Total blocks & Pair visits & Upper bound\\
+\midrule
+16 & $300\,540\,195$ & 51  & $2.29268\cdot10^{-9}$\\
+32 & $916\,312\,070\,471\,295\,267$ & 99  & $1.387955\cdot10^{-8}$\\
+64 & $>10^{37}$ & 195 & $6.7315\cdot10^{-10}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In dimension 64 the best trial uses the first sampled core.
+An independent calculation need only read the $127$ original rows,
+the selected labels and the three integer directions for the
+probe and signal pair. The last two directions can be rescaled
+separately as in Section~8.4. No enumeration of the other
+blocks enters the certificate.
+
+\clearpage
+\subsection{Protecting only the blocks in a list}
+Take $n=2m-1$ and prescribe the $n$ cyclic runs of $m$ labels
+in increasing circular order. The program \texttt{lists.py}
+implements Theorem~\ref{th:construct} and the faster variant.
+For positive $r$ it first tests a coarse subset of each mesh
+and takes its best improving direction if the required gain
+holds. It uses one common row cap. Individual normalization
+would change this design.
+
+\begin{table}[!htb]
+\centering
+\caption{A guarantee on the listed blocks and a weak block outside
+the list. Lower bounds in the third column and upper bounds in
+the fourth give the strict ratios in the last column.}
+\label{tab:list}
+\small
+\begin{tabular}{@{}rlrrr@{}}
+\toprule
+$m$ & Variant & Listed minimum & Omitted block & Ratio exceeds\\
+\midrule
+5 & Fast & $>0.1152957954$ & $\le0.0000280625$ & $4\,108$\\
+5 & $r=4$ & $>0.1816742446$ & $\le0.0013480105$ & $134$\\
+9 & Fast & $>0.0382805187$ & $\le0.0000029695$ & $12\,891$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the first two rows of Table~\ref{tab:list} the omitted blocks attain the global
+minimum to within $10^{-10}$, checked against all 126 blocks.
+For the last row it suffices to check the 17 listed blocks and
+the single set $\{0,2,3,4,8,11,14,15,16\}$.
+The verifier checks the residues of every entry to establish
+full spark independently of how the rows were chosen.
+
+\begin{figure}[!h]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small]
+  \node[ink,anchor=west,font=\sffamily\bfseries] at (0,4.26) {Five sensors out of nine};
+  \node[slate,anchor=west,font=\sffamily\footnotesize] at (0,3.81) {The list contains all nine rotations of the choice at left.};
+  \foreach \x in {2.06,6.22}{
+    \draw[guide,line width=.7pt] (\x,1.88) circle(1.18);
+  }
+  \foreach \j in {0,...,8}{
+    \pgfmathsetmacro{\ang}{90-40*\j}
+    \foreach \x in {2.06,6.22}{
+      \draw[slate,fill=white] (\x,1.88)++(\ang:1.18) circle(2.6pt);
+      \path (\x,1.88)++(\ang:1.56) node[ink,font=\sffamily\footnotesize] {\j};
+    }
+  }
+  \foreach \j in {0,1,2,3,4}{
+    \pgfmathsetmacro{\ang}{90-40*\j}
+    \fill[sea] (2.06,1.88)++(\ang:1.18) circle(3.45pt);
+  }
+  \foreach \j in {0,3,4,7,8}{
+    \pgfmathsetmacro{\ang}{90-40*\j}
+    \fill[rust] (6.22,1.88)++(\ang:1.18) circle(3.45pt);
+  }
+  \node[sea,font=\sffamily\bfseries\footnotesize] at (2.06,1.88) {Listed};
+  \node[rust,font=\sffamily\bfseries\footnotesize] at (6.22,1.88) {Omitted};
+  \draw[guide] (8.43,.31)--(8.43,3.44);
+  \node[ink,anchor=west,font=\sffamily\bfseries] at (8.74,3.16) {Least singular value};
+  \node[sea,anchor=west] at (8.74,2.48) {All listed blocks};
+  \node[ink,anchor=west] at (8.74,2.03) {$>0.1152957954$};
+  \node[rust,anchor=west] at (8.74,1.29) {This omitted block};
+  \node[ink,anchor=west] at (8.74,.84) {$\le 0.0000280625$};
+\end{tikzpicture}
+\caption{The first example of Table~\ref{tab:list}. The numbers mark row
+labels. The circle shows how to select each cyclic run.
+The untested block is more than $4\,108$ times worse than the
+weakest listed block.}
+\label{fig:list}
+\end{figure}
+
+\subsection{Checking a list without repeating the construction}
+The output stores the integer rows, the prime $q$, the chosen
+resolution and a bracket $(l/d,h/d]$ with $h=l+1$. To check the
+sine guarantee independently, bisect as in Section~7 but determine
+the sign of $\sin(2s\arcsin t)$ from the imaginary part of
+\[
+       \big(1-2t^2+2it\sqrt{1-t^2}\big)^s.
+\]
+Represent each power by its real part and the coefficient of
+$i\sqrt{1-t^2}$. These are rational. Let $u$ be the resulting
+upper endpoint for $\alpha_s$ and let $t_*$ be the larger of
+$l/d$ and $(1-1/r)u$. In the fast variant use $1/(16s)$
+in place of $(1-1/r)u$.
+
+The checker tests whether
+$X_B X_B^\T-t_*^2 R(X)^2 I$ is positive definite on each
+listed block. It repeats the comparison at $h/d$ until positive
+definiteness fails on one of them. These tests justify both ends
+of the bracket. An omitted block is checked against its own
+two endpoints. For the design in Figure~\ref{fig:list}, the
+indicated set of rows is $\{0,3,4,7,8\}$. The calculation uses
+the common scale on the entire array, including the omitted rows.
+
+\clearpage
+\section{What remains open}
+The two searches use different kinds of evidence.
+A weak block comes with a direction on which the readings are
+small. A volume gap comes with two sets, and a direct calculation
+of two determinants suffices. Even the one-sided estimate in
+Theorem~\ref{th:small} controls a product of singular values.
+To deduce exponential instability via \eqref{eq:kappa} one
+would have to force a logarithmic gap of order $m$ across
+\emph{one} exchange. For a disproof, the maximum gap across
+\emph{all} single exchanges would have to be $o(m)$ along
+an unbounded sequence. Neither follows from the conditional
+leverage estimate or the finite examples.
+
+A further question is how often usable certificates occur. In
+dimension $m$, the general lower bound in Corollary~\ref{co:many}
+gives a fraction of order $m^{-2}$ of blocks at an inverse-square
+threshold. The fixed-list obstruction in Theorem~\ref{th:avoid}
+leaves room between order $m^2$ and order $m^4\log(2m)$ for the size
+of a universal list at that threshold. The two statements concern
+lists independent of the design. In contrast, the circular search
+chooses its pairs after seeing the projected rows.
+
+\subsection*{Contributions and checks}
+Nazeeh Abdul-Hadi proposed the investigation of the deterministic
+conjecture and requested reproducible design and reconstruction
+tests. OpenAI Codex developed the proofs, text, diagrams and
+software. Separate Codex sessions checked the mathematical
+arguments and the certificate readers. One identified the need to distinguish the conditional
+and global reference volumes in Theorem~\ref{th:small}.
+These were internal reviews. The code in the source
+archive includes independent verification of the finite tables.
+The dimension-64 input and one signal certificate are included
+so that the upper bound can be checked without rerunning a search.
+The file \texttt{Search.lean} checks finite steps including the
+weighted Euclidean incidence inequality, the probe and signal
+identities, elementary moments, the path summation and rounding
+inequalities. The analytic, geometric and asymptotic arguments
+are written proofs.
+
+\begin{thebibliography}{99}
+\bibitem{IS}
+N. Abdul-Hadi, \emph{An inverse-square bound for real phase retrieval
+at the injectivity threshold}, preprint, 2026,
+\href{https://github.com/nazeeh111/open-mathematics/blob/1309456e795e023719774ba0a204de8d2e2414bd/problems/balan-wang/paper.pdf}{manuscript}.
+\bibitem{Ex}
+N. Abdul-Hadi, \emph{Row exchanges, worst Fourier blocks and
+optimal positive measurement arrays}, preprint, 2026,
+\href{https://github.com/nazeeh111/open-mathematics/blob/1309456e795e023719774ba0a204de8d2e2414bd/problems/balan-wang/exchange.pdf}{manuscript}.
+\bibitem{Rec}
+N. Abdul-Hadi, \emph{Sharp error bounds for recovery up to sign
+with unknown noise}, preprint, 2026,
+\href{https://github.com/nazeeh111/open-mathematics/blob/1309456e795e023719774ba0a204de8d2e2414bd/problems/balan-wang/recovery.pdf}{manuscript}.
+\bibitem{Orbit}
+N. Abdul-Hadi, \emph{Optimizing real phase retrieval within a
+projective class}, preprint, 2026,
+\href{https://github.com/nazeeh111/open-mathematics/blob/1309456e795e023719774ba0a204de8d2e2414bd/problems/balan-wang/orbits.pdf}{manuscript}.
+\bibitem{Gain}
+N. Abdul-Hadi, \emph{A power improvement in deterministic instability
+at the real phase retrieval threshold}, preprint, 2026,
+\href{https://github.com/nazeeh111/open-mathematics/blob/1309456e795e023719774ba0a204de8d2e2414bd/problems/balan-wang/gain.pdf}{manuscript}.
+\bibitem{BW}
+R. Balan and Y. Wang, \emph{Invertibility and robustness of phaseless
+reconstruction}, Appl. Comput. Harmon. Anal. \textbf{38} (2015),
+469--488, \href{https://doi.org/10.1016/j.acha.2014.07.003}{doi:10.1016/j.acha.2014.07.003}.
+\bibitem{Random}
+A. S. Bandeira, D. Dmitriev, K. Lucca, P. Nizi\'c-Nikolac and
+A. R\"odder, \emph{Randomstrasse101: Open problems of 2025}, 2026,
+\href{https://arxiv.org/abs/2603.29571}{arXiv:2603.29571}.
+\bibitem{Bl}
+L. Blanchi, \emph{The log-determinant deficit of random subframes},
+preprint, 27 December 2026,
+\href{https://hexagonmath.org/2612.09656v1}{Hexagon 2612.09656v1}.
+\bibitem{DFRS}
+K. Devriendt, H. Friedman, B. Reinke and B. Sturmfels,
+\emph{The two lives of the Grassmannian},
+\href{https://arxiv.org/abs/2401.03684}{arXiv:2401.03684}.
+\bibitem{GKP}
+A. Glazyrin, R. Karasev and A. Polyanskii,
+\emph{Covering by planks and avoiding zeros of polynomials},
+\href{https://arxiv.org/abs/2112.05382}{arXiv:2112.05382}.
+\bibitem{Ha}
+C. E. H\"aggblom, \emph{Gaussian critical-threshold instability in
+real phase retrieval}, 2026,
+\href{https://arxiv.org/abs/2609.28198}{arXiv:2609.28198}.
+\bibitem{KT}
+A. Kulesza and B. Taskar, \emph{Determinantal point processes for
+machine learning}, 2012,
+\href{https://arxiv.org/abs/1207.6083}{arXiv:1207.6083}.
+\bibitem{Ly}
+R. Lyons, \emph{Determinantal probability measures},
+\href{https://arxiv.org/abs/math/0204325}{arXiv:math/0204325}.
+\bibitem{Og}
+V. Ogranovich, \emph{The regular polygon minimizes the ratio of
+Pl\"ucker coordinates on the positive Grassmannian}, 2020,
+\href{https://arxiv.org/abs/2005.00185}{arXiv:2005.00185}.
+\bibitem{Sh}
+Y. Shmalo, \emph{Extreme least singular values of Gaussian row
+submatrices and a phase retrieval stability problem}, Bull. Aust.
+Math. Soc. (2026),
+\href{https://doi.org/10.1017/S0004972726101713}{doi:10.1017/S0004972726101713}.
+\bibitem{WHY}
+S. Wen, C. E. H\"aggblom and X. Yang, \emph{Universality of smallest
+singular values of random row submatrices and phase retrieval
+problems}, 2026, \href{https://arxiv.org/abs/2611.06736}{arXiv:2611.06736}.
+\bibitem{YWS}
+X. Yang, S. Wen and Y. Shmalo, \emph{Extreme least singular values
+of random row submatrices with bounded-density subgaussian entries},
+2026, \href{https://arxiv.org/abs/2608.07410}{arXiv:2608.07410}.
+\end{thebibliography}
+\end{document}
