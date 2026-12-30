@@ -6,6 +6,12 @@
 
 Two triangles can meet the same rim edge, one at each pole of the star. The formal proof checks the local diagonal choice, a distinctness test on four cells, the counting bound on the tree of pieces and an abstract bound for the number of flips. The geometry, the dissection hypothesis, the passage through the pieces and the construction of the infinite family are proved in the article. The five reported declarations used only propositional extensionality and quotient soundness, or no axioms.
 
+## Counting cells in the cactus construction
+
+[CactusMesh.lean](../cactus-meshes/CactusMesh.lean) encodes the local cell counts for two kinds of passages, their substitution into sectors, the cycle around an interior edge and attachment across a triangular section. The five theorems bound the cost of every finite derivation, including the saving for a replaced sector. On $n$ vertices the two main bounds are $2n-8$ for the prescribed passage and $2n-7$ for the final assembly.
+
+The [replay](../cactus-meshes/README.md) uses Lean 4.19.0 with trust zero. The reports list only `propext` and `Quot.sound`. The [paper](../cactus-meshes.pdf) supplies the geometric proof that the required operations exist and correspond to these records. The [polygon patch results](../fan-patches.pdf) are written proofs with separate finite checks.
+
 ## Closing paths on a rim
 
 The [five- and seven-site proofs](../paired-cycles/lean/) use Lean 4.19.0 and the standard library. The ternary sign data include zero determinants. Given the five-set rule and a nonzero word, [WeakCycles.lean](../paired-cycles/lean/WeakCycles.lean) proves existence of a signed list of cells and a cyclic order with all prescribed contacts. The check includes every face, forbids the pole edge and requires each cell to have a strict sign. The binary proof on five sites even allows arbitrary binary assignments.

@@ -40,6 +40,26 @@ One construction begins with triangles on the surface. Pick a vertex $p$ and loo
 
 ## Which paper should I read?
 
+### When can a branch replace one visit?
+
+**[Hamiltonian tetrahedralizations from cactus duals](cactus-meshes.pdf)** · 16 pages · 8 figures
+
+Picture four loops, each attached at a different corner of a square. A walk that enters one of these loops cannot leave it without revisiting the corner. With just two ends to spend, the walk cannot visit all four loops. [Figure 1](cactus-meshes.pdf#page=2) shows the obstruction.
+
+The way out is to change the tetrahedra. Suppose any two simple cycles of the dual meet in at most one cell. Such a graph is called a **cactus**. On $n$ vertices the paper constructs a new mesh with a walk through at most $2n-7$ cells. If the original dual had any cycle, the new walk closes. [Figure 5](cactus-meshes.pdf#page=8) shows the two kinds of passage used in the proof.
+
+A plane may cut off a piece of this kind along a triangle with three original vertices. Then the walk through the other side can stay in place except at the one cell against the triangle. The replacement keeps the faces where the walk enters and leaves that cell. This also works for polygonal facets.
+
+[LaTeX](cactus-meshes.tex) · [arXiv source](cactus-meshes-arxiv.tar.gz) · [Checks](cactus-meshes/)
+
+**[Hamiltonian passages through tetrahedra over a simple polygon](fan-patches.pdf)** · 23 pages · 6 figures
+
+Project a patch of triangles from the vertex used to cone them. Suppose the polygon in that view can be triangulated as a single strip between the required sides. With at most six sites a passage exists in space if the far diagonals may be chosen. A seven-site example strands four cells after two forced steps.
+
+How quickly can we repair a fan of tetrahedra with both contacts at one end? In the example with sixteen sectors on the moment curve, fifteen flips are enough and every such repair takes at least five rounds. Finishing in four rounds takes exactly eighteen flips.
+
+[LaTeX](fan-patches.tex) · [arXiv source](fan-patches-arxiv.tar.gz) · [Checks](fan-patches/)
+
 ### When can the paths close?
 
 Think of a bipyramid with two tips, one above the rim and one below. Its rim is a cycle of edges in space. Each rim edge belongs to two triangles, one at either tip. Mark that edge when a path outside the bipyramid already connects these triangles. We need to keep every such path as a single interval of our walk.
@@ -380,7 +400,7 @@ One round of disjoint flips can leave an unbounded number of paths necessary at 
 
 ## What has been checked
 
-All forty-seven papers above are author preprints. Each source contains its bibliography and vector figures. Each arXiv archive contains the standalone source, so no checkout is needed to typeset the paper. The separate checks link to the code and data needed to reproduce the computations. The [four figures in this guide](figures/) have their own source and a small exact test.
+All forty-nine papers above are author preprints. Each source contains its bibliography and vector figures. Each arXiv archive contains the standalone source, so no checkout is needed to typeset the paper. The separate checks link to the code and data needed to reproduce the computations. The [four figures in this guide](figures/) have their own source and a small exact test.
 
 Each of these manuscripts was reviewed in a separate Codex context. The programs were run again on copies of the release inputs. Both a clean direct build and a clean build from the unpacked archive produced the same PDF for each paper. The review is internal. The [Lean 4 record](lean/README.md) identifies exactly which statements have formal proofs. The general existence question has no formal proof here.
 

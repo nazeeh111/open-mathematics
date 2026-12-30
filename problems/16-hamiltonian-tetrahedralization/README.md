@@ -11,6 +11,12 @@
 
 The general problem remains open. For an overview, see [simple polytopes](simple/), [two planes](two-plane-join.md), [maximum degree four](noncofacial.pdf) and the [computer-assisted theorem through 21 vertices](four-cycle-cuts.pdf). Degrees in the maximum-degree theorem count the original edges of the polytope.
 
+### When can a whole piece be inserted?
+
+The [cactus theorem](cactus-meshes.pdf) starts with any mesh where no triangle contains two interior edges. It gives a traversal with at most $2n-7$ cells on $n$ vertices. If the starting dual has a cycle the new walk can close. Such a piece can also replace **one visit** across a full triangular section of an arbitrary traversed mesh, keeping its two contacts. The [illustrated example](cactus-meshes.pdf#page=2) shows why a change of mesh matters.
+
+For a patch projecting to a simple polygon, [the passage theorem](fan-patches.pdf) gives a sharp six-site guarantee from a strip in projection. It also bounds the number of simultaneous rounds of flips in a convex fan. The [guide](guide.md#when-can-a-branch-replace-one-visit) links the examples and explains the assumptions.
+
 ### When can a walk return to its start?
 
 [Two drawings of a seven-sided rim](paired-cycles.pdf#page=13) show why this depends on the exact coordinates. The [cycle criterion](paired-cycles.pdf) treats any number of exterior paths, each joining the two triangles on one rim edge of a convex bipyramid. On a nonplanar rim of seven or more vertices they always close. On a planar rim at most two close. Open paths are always possible under this pairing. The [algorithms](paired-cycles/) construct optimal fillings.

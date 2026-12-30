@@ -24,7 +24,7 @@ cmp nonagon.tex "$out/nonagon.tex"
 )
 ~~~
 
-For this release, each source and each extracted archive was built separately using pdfLaTeX in TeX Live 2026. Both builds gave identical PDF bytes on that installation. The final logs had no warnings, missing characters or overfull or underfull boxes. Font embedding was checked and each page was inspected after rendering. Other installations can change PDF bytes. The [SHA-256 list](illustrated.sha256) covers the 47 PDFs, sources, archives, their companion directories, the guide figures and the new Lean sources and replay programs. From this directory run `shasum -a 256 -c illustrated.sha256`.
+For this release, each source and each extracted archive was built separately using pdfLaTeX in TeX Live 2026. Both builds gave identical PDF bytes on that installation. The final logs had no warnings, missing characters or overfull or underfull boxes. Font embedding was checked and each page was inspected after rendering. Other installations can change PDF bytes. The [SHA-256 list](illustrated.sha256) covers the 49 PDFs, sources, archives, their companion directories, the guide figures and the new Lean sources and replay programs. From this directory run `shasum -a 256 -c illustrated.sha256`.
 
 | Paper | Pages | Figures | Reproduction instructions |
 | --- | ---: | ---: | --- |
@@ -75,7 +75,9 @@ For this release, each source and each extracted archive was built separately us
 | [paired-cycles](paired-cycles.pdf) | 26 | 7 | [paired-cycles](paired-cycles/) |
 | [vertical-span](vertical-span.pdf) | 16 | 7 | [vertical-span](vertical-span/) |
 | [prescribed-exits](prescribed-exits.pdf) | 15 | 6 | [prescribed-exits](prescribed-exits/) |
-| **Total** | **870** | **233** | |
+| [cactus-meshes](cactus-meshes.pdf) | 16 | 8 | [cactus-meshes](cactus-meshes/) |
+| [fan-patches](fan-patches.pdf) | 23 | 6 | [fan-patches](fan-patches/) |
+| **Total** | **909** | **247** | |
 
 ## Which computations enter a proof?
 
@@ -129,6 +131,12 @@ All 57 pages and 20 figures of these three articles were inspected after renderi
 * [Prescribed vertex insertions](prescribed-exits/) tests the local orders and the supporting planes, connectivity and adjacencies in the rational examples. The calculation in the proof uses separate integral factors for the horizontal and vertical coordinates. A local insertion requires its two contacts to be available in the exterior order.
 
 The [Lean record](lean/README.md#closing-paths-on-a-rim) identifies the signed certificates and the separate combinatorial results on linear fans. The analytic reductions and the general TOPP question remain outside these formal statements.
+
+## Inserting a cactus and passing through a polygon
+
+The [cactus checks](cactus-meshes/) construct seven exact cycle meshes and test 144 directed passages. The examples include a 24-vertex polytope with a quadrilateral facet. Its initial mesh has 31 cells, and the construction gives a cycle on 34 cells. The verifier checks face incidence, volume, the order and pairwise intersections, with 109,122 pair checks over the example runs. The [additional tests](cactus-meshes/stress.py) run with `python3 -B stress.py` in that directory. They include facets of all sizes from four to seventeen and 96 insertions into a host whose input dual is not a cactus. The [Lean file](cactus-meshes/CactusMesh.lean) proves the recurrences for the size bounds.
+
+The [polygon patch programs](fan-patches/) enumerate strip histories through six sites, check the seven-site obstruction and verify constructions at fixed coordinates. The four exceptional abstract histories at six sites require the geometric exclusion in the proof. The depth and work programs test schedules and bounds. The proofs in the paper handle arbitrary lengths. An independent internal check compared signed faces and upward sequences of flips on 1,284 small instances and checked the moment-curve construction at powers of two through 4,096 sectors.
 
 ## Review and limits
 
