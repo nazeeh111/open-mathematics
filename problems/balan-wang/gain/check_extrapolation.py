@@ -3,7 +3,8 @@
 Method 1 builds the signed minors by Laplace expansion and examines
 only blocks with factored signs. Method 2 solves on every block by
 cofactors and maximizes the sum norm over all cube corners up to reversal.
-The extension check uses sums of absolute determinants.
+In the sum and Euclidean cases a separate dual enumeration uses signs of
+the omitted rows. The extension check uses sums of absolute determinants.
 """
 
 import argparse
@@ -78,7 +79,15 @@ def direct(rows, B, C):
             abs(sum(-a if (mask >> k) & 1 else a for k, a in enumerate(r))) for r in num
         )
         best = max(value, best)
-    return determinant(A), best
+    # By duality the Euclidean optimum squared is max ||Z^T eta||^2.
+    # This second enumeration uses signs on the omitted rows.
+    dual = 0
+    for mask in range(1 << (len(C) - 1)):
+        val = sum(sum(-a if (mask >> j) & 1 else a for j, a in enumerate(col))**2
+                  for col in zip(*num, strict=True))
+        dual = max(dual, val)
+    labels = [sum(map(abs, col)) for col in zip(*num, strict=True)]
+    return determinant(A), best, dual, labels
 
 
 def extensions(p, n, d):
@@ -117,12 +126,18 @@ def check(rows):
     W = extensions(dual, n, n - d)
     best = Fraction(0)
     independent = Fraction(0)
+    direct_two = factored_two = Fraction(0)
+    direct_one = [Fraction(0)] * n
+    factored_one = direct_one.copy()
     winner = None
     tests = 0
     count = 0
     for B, det in p.items():
         C = tuple(sorted(universe - set(B)))
-        actual, num = direct(rows, B, C)
+        actual, num, dual_value, columns = direct(rows, B, C)
+        direct_two = max(direct_two, Fraction(dual_value, det**2))
+        for i, a in zip(B, columns, strict=True):
+            direct_one[i] = max(direct_one[i], Fraction(a, abs(det)))
         require(actual == det, "determinant comparison")
         independent = max(independent, Fraction(num, abs(actual)))
         z = []
@@ -147,10 +162,17 @@ def check(rows):
         ):
             count += 1
             value = Fraction(sum(abs(a) for r in z for a in r), abs(det))
+            colsum = [sum(map(abs, col)) for col in zip(*z, strict=True)]
+            factored_two = max(factored_two, Fraction(sum(x*x for x in colsum), det**2))
+            for i, a in zip(B, colsum, strict=True):
+                factored_one[i] = max(factored_one[i], Fraction(a, abs(det)))
             if value > best:
                 best = value
                 winner = B
     require(winner is not None and best == independent, "sign test versus cube")
+    require(direct_two == factored_two, "dual signs in Euclidean case")
+    require(direct_one == factored_one, "single input with a fixed label")
+    one = max(direct_one)
     require(tests == comb(n, d) * (n - d) * comb(d, 2), "triple coverage")
     return {
         "rows": n,
@@ -160,6 +182,8 @@ def check(rows):
         "corners": len(p) * (1 << (d - 1)),
         "triples": tests,
         "witness": list(winner),
+        "euclidean_to_sum_squared": [direct_two.numerator, direct_two.denominator],
+        "sum_to_sum": [one.numerator, one.denominator],
         "extrapolation": [best.numerator, best.denominator],
     }
 

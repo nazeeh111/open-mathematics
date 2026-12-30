@@ -123,6 +123,31 @@ def orbits():
     py('orbits/paley_opt.py','5','13','17')
 
 
+WEIGHT_INPUTS=('random-3','random-4','free-4','fourier-4','random-5','free-5','fourier-5',
+               'free-6','random-6','random-7','free-7','fourier-7','paley-7')
+
+
+def weights():
+    records=[Path('gain/weights')/(name+'.json') for name in WEIGHT_INPUTS]
+    extra='gain/weights/m8-refined.json'
+    check(set(files('gain/weights/*.json',ROOT))=={extra,*map(str,records)},'weight inputs')
+    py('gain/check_equalize.py','--sources','orbits/unit','--digits','12',*map(str,records))
+    py('gain/check_equalize.py','--sources','certificates/frames','--digits','12',extra)
+    py('gain/audit_scores.py')
+    for key in ('random-3','random-4','free-4'):
+        py('gain/sum_decode.py','--integer-design','gain/weights/'+key+'.json')
+
+
+def weight_comparisons():
+    data=subprocess.check_output(
+        [sys.executable,'-B','-O','gain/compare_weights.py','--compare-to','orbits/scale',
+         *(name+'.json' for name in WEIGHT_INPUTS)],cwd=ROOT)
+    check(data.splitlines()==(ROOT/'gain/weights.csv').read_bytes().splitlines(),
+          'sum and Euclidean scores')
+    print('39 normalized score records reproduced')
+    py('gain/audit_noise.py')
+
+
 def gain():
     frames=[f'certificates/frames/{stem}.json' for stem in ('m4','m5-refined','m6')]
     py('gain/check_powers.py')
@@ -182,6 +207,7 @@ def quick():
     py('gain/check_powers.py')
     py('gain/check_tables.py')
     py('gain/check_tail.py','certificates/frames/m4.json')
+    py('gain/check_equalize.py','--sources','orbits/unit','--digits','12','gain/weights/free-4.json')
     py('crowding/verify_profile.py','crowding/examples/m4.json')
     py('crowding/verify_distances.py','crowding/deletions/m4.json')
     py('volumes/verify.py','volumes/examples/m5-refined.json')
@@ -262,6 +288,12 @@ def lean():
     for key in ('square_mean','cube_mean','weighted_transfer','symmetric_term',
                 'next_moment','move_upper','move_lower','crossing'):
         reports['CriticalFrames.Angular.'+key]=extra
+    extra='../gain/Weights.lean'
+    check(hashlib.sha256((base/extra).read_bytes()).hexdigest()==
+          '6f7e76c31b5b4d9c1b7d9c8e2784b04618b73645a55b6be2f8db363930737246','weight certificates Lean source')
+    for key in ('total_pos','compare_total','upper','no_better','optimal',
+                'oscillation','swap_sign','chord','height_cost','margin'):
+        reports['CriticalFrames.Weights.'+key]=extra
     extra='../gain/MixedWidths.lean'
     check(hashlib.sha256((base/extra).read_bytes()).hexdigest()==
           '8166a47ae9b21002695643aeeb2ac787f67639b90e955ac98dae08647f1821df','mixed widths Lean source')
@@ -295,7 +327,7 @@ def lean():
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('suite',nargs='?',default='quick',
-                   choices=['quick','tests','rates','full','paley','independent','amplification','lean','criteria','channel','projections','restrictions','gain','lines','orbits','symmetry','unsigned','completion','completion-large'])
+                   choices=['quick','tests','rates','full','paley','independent','amplification','lean','criteria','channel','projections','restrictions','gain','weights','weight-comparisons','lines','orbits','symmetry','unsigned','completion','completion-large'])
     p.add_argument('--fast',action='store_true',help='full only, C++17 integer Schur acceleration')
     a=p.parse_args()
     if a.fast and a.suite!='full':
@@ -307,5 +339,5 @@ if __name__=='__main__':
     elif a.suite=='independent':
         py('design/independent.py',*files('frames/*.json'),*files('elliptic/grid-*.json'))
     else:
-        {'quick':quick,'rates':rates,'tests':tests,'amplification':amplification,'lean':lean,'criteria':criteria,'channel':channel,'projections':projections,'restrictions':restrictions,'gain':gain,'lines':lines,'orbits':orbits,'symmetry':symmetry,'unsigned':unsigned,'completion':completion,'completion-large':completion_large}[a.suite]()
+        {'quick':quick,'rates':rates,'tests':tests,'amplification':amplification,'lean':lean,'criteria':criteria,'channel':channel,'projections':projections,'restrictions':restrictions,'gain':gain,'weights':weights,'weight-comparisons':weight_comparisons,'lines':lines,'orbits':orbits,'symmetry':symmetry,'unsigned':unsigned,'completion':completion,'completion-large':completion_large}[a.suite]()
     print('Passed',a.suite,flush=True)

@@ -12,38 +12,36 @@ from check_powers import verify
 class Gain(unittest.TestCase):
     def test_margins(self):
         from fractions import Fraction as F
-        from check_powers import Powers as P
-        for nu, narrow, densities in (
-            (1, -F(8, 5), [P(0, -F(487, 18)), P(-F(116, 63), -F(3391, 126)),
-                           P(-F(19, 18), -F(415, 18)), P(-F(5, 9), -F(271, 18))]),
-            (2, -F(83, 28), [P(-F(10, 17), -F(1227, 68)), P(-F(43, 34), -F(192, 17)),
-                             P(0, -F(56, 17))]),
-        ):
-            r = verify(nu)
-            self.assertEqual(r['threshold'], P(0, narrow))
-            self.assertEqual([v for k, v in r.items() if k.startswith('density')], densities)
-            self.assertEqual([v for k, v in r.items() if k.startswith('repeated')],
-                             [P(0, -1)]*len(densities))
-            self.assertEqual(r['large coefficients'], P(0, -2*nu))
+        from check_powers import COVER, Powers as P, check_cover
+        self.assertEqual(check_cover(), [F(1, 18), F(10, 31), F(3, 25), F(1, 6),
+                                         F(97, 130), F(14, 23), F(127, 775)])
+        for l, h, orders in COVER:
+            for x in (l, (l+h)/2, h):
+                r = verify(x, orders)
+                self.assertEqual(r["threshold"].main, 0)
+                self.assertLess(r["threshold"].slack, 0)
+                self.assertEqual([v for k, v in r.items() if k.startswith('repeated')],
+                                 [P(0, -1)]*len(orders))
+                self.assertTrue(all(v.main < 0 for k, v in r.items() if k.startswith('density')))
+                self.assertEqual(r["large coefficients"], P(0, -2/x if x else -1))
 
     def test_logarithmic_loss(self):
-        # A tied leading power is insufficient with a positive slack exponent.
-        with self.assertRaisesRegex(ValueError, r'density 2: exponent \(0, 97/17\)'):
-            verify(2, slack=10)
-        with self.assertRaisesRegex(ValueError, 'threshold'):
-            verify(1, slack=1)
+        from fractions import Fraction as F
+        with self.assertRaisesRegex(ValueError, "threshold"):
+            verify(1, (22, 14, 4, 2), slack=1)
+        with self.assertRaisesRegex(ValueError, "density"):
+            verify(F(1, 2), (14, 8, 2), gap=F(7, 34))
 
     def test_rejected_powers(self):
-        from check_powers import Powers as P
-        for nu, opts in (
-            (1, {'exponent': 71}), (2, {'exponent': 28}),
-            (1, {'orders': (20, 18, 2)}), (2, {'orders': (14, 2)}),
-            (1, {'orders': (18, 14, 2)}), (1, {'orders': (20, 18, 15, 2)}),
-            (2, {'orders': (14, 8, 8, 2)}), (2, {'orders': (14, 2, 8)}),
-            (2, {'orders': []}), (True, {}), (3, {}),
-        ):
-            with self.subTest(nu=nu, opts=opts), self.assertRaises(ValueError):
-                verify(nu, **opts)
+        from check_powers import Powers as P, COVER, check_cover
+        for x, orders in ((1, (4, 2)), (1, (20, 18, 2)), (1, (20, 18, 15, 2)),
+                          (0, (14, 8, 8, 2)), (0, (14, 2, 8)), (0, []),
+                          (True, (10,)), (3, (4, 2)), (-1, (4, 2))):
+            with self.subTest(x=x, orders=orders), self.assertRaises(ValueError):
+                verify(x, orders)
+        for rows in (COVER[:-1], COVER[1:], COVER[:4]+COVER[3:]):
+            with self.assertRaises(ValueError):
+                check_cover(rows)
         for bad in (True, 0.1, "4"):
             with self.assertRaises(ValueError):
                 P(bad)
@@ -52,19 +50,21 @@ class Gain(unittest.TestCase):
 
     def test_power_constraints(self):
         from fractions import Fraction as F
-        from check_powers import lower_limit, necessary
-        self.assertIsNone(necessary(1, 4))
-        for nu, answer in ((1, (F(640, 9), 20)), (2, (F(481, 17), 14))):
-            self.assertEqual(lower_limit(nu), answer)
-            self.assertEqual(necessary(nu, answer[1]), answer[0])
-            self.assertTrue(all(necessary(nu, k) >= answer[0] for k in range(6, 46, 2)))
+        from check_powers import SPECIAL, optimum, exponent
+        for x, orders, n, d in SPECIAL:
+            self.assertEqual(optimum(x)[0], n)
+            self.assertEqual(exponent(x), d)
+            verify(x, orders)
+        for x in map(F, ("0", "1/8", "1/3", "2/5", "1/2", "2/3", "7/8", "1")):
+            self.assertLess(optimum(x)[0], exponent(x))
 
     def test_sources(self):
         from check_tables import article, check as check_tables
         text = article().read_text(encoding='utf-8')
-        self.assertEqual(check_tables(text), (6, 7))
-        for before, after in [('(0,-56/17)', '(0,56/17)'), ('40.29', '40.31'),
-                              ('/14/27.71', '/14/28.29'), ('$545/34$', '$546/34$')]:
+        self.assertEqual(check_tables(text), (7, 3))
+        for before, after in [('127/775', '127/774'), ('39.29', '40.31'),
+                              ('/14/27.21', '/14/28.29'), ('1.12138/', '1.22138/'),
+                              ('0.376692', '0.376699'), ('0.268351', '0.268352'), ('8.8\\%', '9.1\\%')]:
             with self.subTest(target=before), self.assertRaises(ValueError):
                 check_tables(text.replace(before, after))
 
