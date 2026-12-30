@@ -1,0 +1,2589 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.18in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usepackage{url}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Optimizing modular upper bounds for pallet loading},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\N}{\mathbb Z_{\ge0}}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\ind}[1]{[\,#1\,]}
+\definecolor{tileink}{HTML}{1C3340}
+\definecolor{tileh}{HTML}{F3E3B7}
+\definecolor{tilev}{HTML}{88BCCC}
+\definecolor{tealline}{HTML}{075F6B}
+\definecolor{ochreline}{HTML}{935118}
+% The arguments give the lower left corner, tile sides, columns and rows.
+\newcommand{\tilegrid}[6]{%
+  \begin{scope}[shift={(#1,#2)}]
+  \ifnum#3>#4\def\boxcolor{tileh}\else\def\boxcolor{tilev}\fi
+  \fill[\boxcolor] (0,0) rectangle ({#3*#5},{#4*#6});
+  \foreach \c in {0,...,#5}{
+    \draw[tileink,line width=.34pt] ({\c*#3},0)--({\c*#3},{#4*#6});}
+  \foreach \r in {0,...,#6}{
+    \draw[tileink,line width=.34pt] (0,{\r*#4})--({#3*#5},{\r*#4});}
+  \end{scope}}
+
+\setlength{\emergencystretch}{1.6em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\newcommand{\fracpart}[1]{\{#1\}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\VV}{\mathcal V}
+\title[Modular bounds for pallet loading]{Optimizing modular upper bounds\\for pallet loading}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 90C27. Secondary 68Q25, 52C15}
+\keywords{Pallet loading, orthogonal packing, conservative scales, binary input}
+\date{}
+\begin{document}
+\begin{abstract}
+A change of the tile lengths that preserves all fitting sums on
+both walls transports a packing to a new board. Which change
+gives the best modular area bound? We optimize the Barnes bound
+over all such rational changes in polynomial bit time. If the
+two axes can use different changes, a single pair of orientation
+counts must pass every test. A list of \(O(L)\) tests for \(L\) input
+bits preserves all passing splits. The order is sharp even
+for integer counts. We give a polynomial algorithm for the
+shortest linear description on integer counts. Two tests
+certify any rejection. With both
+orientations available, one integer below \(4(WH)^6\) encodes
+such a pair, where \(W,H\) are the original wall lengths.
+At heights divisible by the tile area we also describe the
+attainable boundary splits for coprime sides.
+If every change must be reversible, the two wall functions
+each have at most one bend on the admissible interval and
+thirteen tests suffice.
+On a \(14\times13\) board with \(3\times4\) tiles the independent
+changes exclude fifteen tiles whereas every common change allows
+fifteen in its bound. A different example shows that even the
+independent tests are incomplete. We also give a short arithmetic
+proof of Friedrich's upper bound of \(1{,}038\) A10 sheets on A0
+and characterize all integral instances with the same fitting sums.
+\end{abstract}
+\maketitle
+
+\section{A change of scale worth making}\label{entry}
+How many A10 sheets fit on an A0 sheet? Each may turn through a
+right angle. The sides stay parallel to the edges of the large
+sheet, and the interiors may not overlap. The dimensions in
+millimetres are \(37\times26\) and \(1189\times841\).
+Area permits \(1{,}039\). Friedrich \cite{Friedrich} found a
+placement of \(1{,}038\) sheets and proved optimality using a
+computer-assisted weight calculation.
+
+Here is a short proof of his upper bound. Multiply all lengths
+by \(19/26\) and round down. Do the same to each coordinate of
+each lower left corner. For any \(s>0\),
+\[
+       x+w\le x'\quad\Longrightarrow\quad
+       \fl{sx}+\fl{sw}\le\fl{s(x+w)}\le\fl{sx'} .
+\]
+Thus every separation and wall constraint survives. Even real
+starting positions cause no problem. Now compare areas.
+\begin{equation}\label{iso-area}
+\begin{aligned}
+  (1189,841\,;\,37,26)&\ \longmapsto\ (868,614\,;\,27,19),\\
+       868\cdot614&=532\,952,\\
+        1{,}039\cdot27\cdot19&=533\,007 .
+\end{aligned}
+\end{equation}
+The smaller board is short by \(55\) unit cells.
+
+Figure~\ref{fig:iso} shows the matching lower bound. Two questions
+arise. How could one find the new lengths systematically? And
+what can an upper bound gain if it is allowed to use one change of
+lengths horizontally and a different one vertically?
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.00955cm,y=.00955cm,font=\small]
+\fill[tileink] (0,0) rectangle (1189,841);
+\tilegrid{0}{0}{37}{26}{30}{4}
+\tilegrid{1110}{0}{26}{37}{3}{3}
+\tilegrid{0}{104}{37}{26}{27}{7}
+\tilegrid{999}{104}{26}{37}{3}{5}
+\tilegrid{1077}{111}{37}{26}{3}{28}
+\tilegrid{0}{286}{26}{37}{38}{5}
+\tilegrid{988}{289}{37}{26}{1}{7}
+\tilegrid{1025}{289}{26}{37}{2}{5}
+\tilegrid{0}{471}{26}{37}{39}{5}
+\tilegrid{1014}{474}{37}{26}{1}{7}
+\tilegrid{1051}{474}{26}{37}{1}{5}
+\tilegrid{0}{656}{26}{37}{40}{5}
+\tilegrid{1040}{659}{37}{26}{1}{7}
+\draw[tileink,thick] (0,0) rectangle (1189,841);
+\draw (0,-18)--(0,-35) (1189,-18)--(1189,-35);
+\draw (0,-26)--(1189,-26) node[midway,fill=white] {\(1189\) mm};
+\draw (-18,0)--(-35,0) (-18,841)--(-35,841);
+\draw (-26,0)--(-26,841) node[midway,rotate=90,fill=white] {\(841\) mm};
+\end{tikzpicture}
+\caption{The \(1{,}038\) sheets in Friedrich's placement \cite{data},
+with the long edge of A0 horizontal. Each thin outline is one sheet.
+There are thirteen grids. The dark slivers between grids and along
+the outer edge are unused.}
+\label{fig:iso}
+\end{figure}
+
+\subsection*{What the input says}
+We take the five inputs of Problem~55 of the Open Problems
+Project \cite{TOPP} to be positive integers, namely the two board
+lengths \(W,H\), the tile lengths \(a,b\) and the requested count
+\(n\). All five are in
+binary, with total length \(L\). The placement rules are those
+in the opening paragraph. We write \(k\) for the number of
+\(b\times a\) tiles and \(l\) for the number of \(a\times b\) tiles,
+so \(k+l=n\). Except when relabeling the two lengths we take
+\(a\le b\). We call the first orientation horizontal and the
+second vertical, assigning labels arbitrarily to squares.
+
+The requested count may be exponential in \(L\). Whether all yes
+instances have short certificates checkable in polynomial time
+is open \cite{TOPP,Marenco}. Our tests give certificates of
+impossibility. Section~\ref{limits} exhibits their limitations.
+
+\subsection*{Which changes are allowed?}
+For a wall \(D\), let
+\[
+ \mathcal P_D=\{(i,j)\in\N^2:ia+jb\le D\}.
+\]
+The pair records a possible sum of side lengths along one line.
+A change of lengths on an axis is allowed if every such sum still
+fits its new wall. An equivalence preserves both sets of pairs in
+both directions. We need only forward preservation, often called
+a relaxation.
+
+In a \emph{common} change we use one new positive rational length
+for \(a\) and one for \(b\) on both axes. In an \emph{independent}
+change we allow each axis its own two replacements. Thus a rotated
+pair need no longer have the same area. No change can alter the
+numbers \(k,l\) of the two labels. For either kind of change we
+test area and the modular loss bound with any one modulus dividing
+at least one side of each transformed shape, after clearing
+denominators. We call these the \emph{modular tests}.
+
+\newpage
+\begin{theorem}\label{main}
+Suppose \(W,H\ge b\).
+\begin{enumerate}
+\item The smallest upper bound on the number of tiles supplied
+by all common changes and all modular tests can be found in
+polynomial bit time, before or after rounding down.
+\item With independent changes, the possible integers \(k\) passing
+all tests form an interval, possibly empty. Both endpoints can be
+computed in polynomial bit time using \(O(L)\) tests chosen
+independently of \(n\).
+\item Whenever the interval is empty, at most two modular tests,
+each described in \(O(L)\) bits, suffice to certify this. Their
+verification takes polynomial bit time. The largest total passing
+all tests can also be computed in polynomial bit time.
+\end{enumerate}
+\end{theorem}
+
+The remaining cases are immediate. If one orientation is
+impossible, the maximum is the product of the numbers of columns
+and rows of a grid in the other orientation. Indeed for tiles of
+width \(u\) and height \(v\), two lower left corners cannot have
+the same pair \((\fl{x/u},\fl{y/v})\). This proves also the caps
+\begin{equation}\label{caps}
+ k\le\fl{W/b}\fl{H/a},\qquad l\le\fl{W/a}\fl{H/b}.
+\end{equation}
+Throughout the remaining general results we therefore assume
+\(W,H\ge\max(a,b)\). In particular both orientations fit.
+
+\subsection*{Background}
+Fitting sums, equivalence and one-way relaxations have a long
+history. Letchford and Amaral \cite[Sections~2.3--2.4]{LA} discuss
+earlier procedures of Dowsland and Exeler \cite{Exeler}, and
+show how a relaxation can improve a Barnes bound. Martins and
+Dell \cite{MD1,MD2} study minimum representatives and bounds
+obtained from relaxed classes. Lu and Cha \cite{LC} use an
+interval of ratios to find a minimum representative.
+
+There is a close precedent for common changes. Santos
+\cite[Section~4.4, pp.~48--52]{Santos}, following
+Neli{\ss}en and earlier work of Exeler, optimizes the area
+quotient within an equivalence class by fixing one side
+and varying the other. Her procedure uses upper envelopes of
+lines and a square-root stationary point. See also the use of
+Barnes after the choice of a representative on pp.~55 and~59.
+Section~\ref{weights} gives the area calculation for one-way
+changes and relates it to product weights on cells.
+
+Preserving fitting sums on each axis is the principle of a
+\emph{conservative scale} \cite[Theorem~6 and Corollary~8]{FS}.
+In the version of Belov et al.\ \cite[Definition~2]{BKRS} one
+preserves every feasible integer multiplicity vector. For two
+distinct lengths and a new wall of length \(X\) this is exactly
+the condition above, after dividing both new lengths by \(X\).
+Area tests obtained by combining two such scales are therefore
+a natural starting point. Optimization on two axes also arises
+in bilinear programming for packing \cite{CM}.
+
+Here we optimize the modular expression of Barnes
+\cite[Lemma~1]{Barnes} over all the allowed changes. We must
+handle exponentially many fitting sums and integer crossings
+of two piecewise linear functions. In the independent case the
+same integer split between orientations must pass every test.
+
+\section{What survives a change of lengths?}\label{support}
+
+For each \(D\ge0\) define its support function in one variable
+\begin{equation}\label{xy}
+       S_D(z)=\max_{(i,j)\in\mathcal P_D}(i+jz),\qquad z\ge0.
+\end{equation}
+This is the shortest wall preserving all fitting sums when the
+length \(a\) becomes one and \(b\) becomes \(z\). Its graph is a
+sequence of straight lines with integer slopes and intercepts.
+We write \(X(z)=S_W(z)\) and \(Y(w)=S_H(w)\). The two functions
+use the same tile lengths and different wall lengths.
+For a real \(D\), \(S_D=S_{\fl{D}}\) since all old lengths
+are integers. This permits a real argument in the transport
+proof and an integer input to the algorithm.
+
+\begin{lemma}\label{transport}
+For any positive \(z,w\), a packing with counts \(k,l\) gives a
+packing of \(k\) rectangles of size \(z\times1\) and \(l\) of size
+\(1\times w\) on an \(X(z)\times Y(w)\) board.
+\end{lemma}
+\begin{proof}
+Move a lower left corner \((x,y)\) to \((S_x(z),S_y(w))\).
+These functions are nondecreasing in the subscript. Appending one
+more side to a maximizing sum gives
+\[
+          S_{x+a}(z)\ge S_x(z)+1,\qquad
+          S_{x+b}(z)\ge S_x(z)+z .
+\]
+Thus two intervals originally separated along the first axis are
+still separated there. The right wall bound follows in the same
+way. Use the other function on the second axis. Every pair of
+tiles keeps at least one separation, and both counts are unchanged.
+\end{proof}
+
+The proof needs no list of tile positions. If a grid has \(c\)
+columns of \(b\times a\) tiles and \(d\) rows, its whole footprint
+can be moved at once. Append \(c\) sides of length \(b\) in the
+first calculation and \(d\) sides of length \(a\) in the second.
+Thus a given list of disjoint grids can be transported without
+expanding any of its entries.
+
+\subsection*{An example of a support function}
+For \(W=14,\ H=13,\ a=3,\ b=4\) the functions are
+\begin{equation}\label{smallXY}
+ X(z)=\max(4,2+2z,3z),\qquad Y(w)=\max(4,3+w,3w).
+\end{equation}
+For instance the mixed sum \(2\cdot3+2\cdot4=14\)
+gives the middle line of \(X\). A single slope can be active
+over a long interval. We shall keep the slope and both ends of
+that interval.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=2.35cm,y=.95cm,font=\small]
+\foreach \sep/\head in {0/{\(X(z)\), wall \(14\)},7.3/{\(Y(w)\), wall \(13\)}}{
+ \begin{scope}[xshift=\sep cm]
+   \foreach \t in {4,5,6,7}{
+    \draw[black!18] (0,\t)--(2.48,\t);
+    \node[left] at (0,\t) {\(\t\)};}
+   \draw[tileink] (0,7.6)--(0,3.63)--(2.53,3.63);
+   \foreach \z/\label in {0/0,1/1,1.5/{3/2},2/2}
+     \node[below] at (\z,3.63) {\(\label\)};
+   \node[above] at (1.20,7.68) {\head};
+   \draw[black!35,densely dashed] (1,3.63)--(1,4);
+   \ifdim\sep pt=0pt
+      \draw[black!35,densely dashed] (2,3.63)--(2,6);
+      \draw[tealline,line width=1.25pt] (0,4)--(1,4)--(2,6)--(2.48,7.44);
+      \fill[tealline] (1,4) circle (2pt) (2,6) circle (2pt);
+      \node[above left,tealline] at (1.69,5.38) {\(2+2z\)};
+      \node[above left] at (2.39,7.17) {\(3z\)};
+      \foreach \x/\y in {1.25/4.5,1.75/5.5}{
+         \draw[ochreline,densely dotted,thick] (\x,3.63)--(\x,\y);
+         \draw[ochreline,fill=white,line width=.9pt] (\x,\y) circle (2.4pt);}
+   \else
+      \draw[ochreline,densely dotted,thick] (1.5,3.63)--(1.5,4.5);
+      \draw[tealline,line width=1.25pt] (0,4)--(1,4)--(1.5,4.5)--(2.48,7.44);
+      \fill[tealline] (1,4) circle (2pt);
+      \draw[ochreline,fill=white,line width=.9pt] (1.5,4.5) circle (2.4pt);
+      \node[above left,tealline] at (1.35,4.35) {\(3+w\)};
+      \node[above left] at (2.39,7.17) {\(3w\)};
+   \fi
+ \end{scope}}
+\end{tikzpicture}
+\caption{Shortest new walls for tiles \(3\times4\). Each segment
+comes from a sum fitting the old wall. The open circles pick out
+the two tests of Section~\ref{limits}. Both use \(w=3/2\).
+On the left the two values \(z=5/4,7/4\) lie strictly between
+successive bends.}
+\label{fig:support}
+\end{figure}
+The size estimate below also follows from Harvey's planar
+integer hull bound \cite{Harvey}. A coefficient exceeding
+\(D\) may first be replaced by \(D+1\). We include a direct
+proof and a Euclidean construction for this particular hull.
+
+\begin{lemma}\label{hull}
+For a nonnegative integer \(D\) the graph of \(S_D\) on
+\(z\ge0\) has \(O(1+\log(1+D))\) pieces and can be computed
+in polynomial bit time.
+\end{lemma}
+\begin{proof}
+For a fixed number \(j\) of \(b\)'s keep the largest \(i\).
+The desired lines come from vertices of the upper convex hull of
+\[
+  (j,\fl{(Pj+T)/m}),\qquad 0\le j\le U,
+\]
+with \(P=-b,T=D,m=a,U=\fl{D/b}\). Here and in the recursive
+calculation \(j\) is integral. For the size bound, replace the
+second coordinate by the least nonnegative residue of
+\(Pj+T\) modulo \(m\). This affine change reverses the hull.
+Allowing arbitrary nonnegative representatives of the same
+residue just adds an upward ray at every abscissa.
+
+For adjacent lower vertices \(A,B\) on a descending edge from
+left to right one must have \(j_B>2j_A\). Otherwise \(2A-B\)
+has permitted abscissa, nonnegative height and the correct
+residue, contradicting extremality of \(A\). Read ascending
+edges from the right to obtain the same doubling of the distance
+to the other end. There is at most one horizontal edge.
+
+To compute the hull, remove the integer linear function obtained
+by dividing \(P,T\) by \(m\), leaving remainders \(0\le P,T<m\).
+Let \(E=\fl{(PU+T)/m}\). If \(E=0\), only the endpoints matter.
+Otherwise \(P>0\). Besides the endpoints one need only consider
+the first point of each level \(1,\ldots,E\). All later points
+of that level lie on or below the segment to \((U,E)\).
+Writing the level as \(E-i\), its first point is
+\[
+ \left(-\fl{\frac{mi+T-mE}{P}},E-i\right),\qquad 0\le i<E .
+\]
+Compute the upper hull of the graph inside this formula recursively
+with modulus \(P\), then apply \((i,j)\mapsto(-j,E-i)\).
+Only its upper vertices are needed. Any point below a chord maps
+to the right of that chord at the same height. Since \((U,E)\)
+is available it cannot add an upper vertex. Take the upper hull
+after adjoining the two endpoints and restore the removed linear
+function. The moduli follow Euclid's algorithm. All intermediate
+graph parameters have polynomial bit length, since \(U\) never
+increases and the new constant before reduction has magnitude at
+most \(m(U+1)\). Adjacent lines meet at quotients of differences
+of integer coordinates, giving the claimed data.
+\end{proof}
+
+\section{The two-variable loss bound}\label{modular}
+Write \(\fracpart{t}=t-\fl{t}\). For \(X,Y\ge0\) put
+\begin{align}
+ F(X,Y)&=XY-\min\bigl(\fracpart{X}\fracpart{Y},
+                  (1-\fracpart{X})(1-\fracpart{Y})\bigr).
+                 \label{barnes}
+\end{align}
+In a closed unit square with lower left corner \((i,j)\) write
+\(X=i+r,\ Y=j+s,\ 0\le r,s\le1\). Then
+\begin{equation}\label{faces}
+ F(X,Y)=ij+jr+is+\max(0,r+s-1).
+\end{equation}
+This formula agrees on shared edges. Thus \(F\) is continuous
+and nondecreasing in each variable.
+
+\begin{lemma}\label{color}
+Suppose the shapes and the board have rational side lengths and
+each shape has an integer side. Then the sum of areas of the
+shapes in any packing on the \(X\times Y\) board is at most
+\(F(X,Y)\).
+\end{lemma}
+\begin{proof}
+Multiply by a common denominator \(m\). Tile and board lengths
+are now integral. Floor all lower left coordinates. This preserves
+every separation, since only integer lengths are added to those
+coordinates. Color a unit cell \((x,y)\) by \(x+y\) modulo \(m\).
+Each shape contains the same number of cells of every color
+because one of its sides is a multiple of \(m\).
+
+Write the board lengths as \(im+u,jm+v\) with \(0\le u,v<m\).
+Complete periods contribute \(ijm+ju+iv\) cells per color.
+In the remaining corner the number of cells of color \(m-1\) is
+\(\max(0,u+v-m)\). Indeed the two residues range from zero to
+\(u-1,v-1\), and their sum must be \(m-1\). Multiply the count
+of this color by \(m\) and divide by \(m^2\) to undo the area
+scaling. Formula~\eqref{faces} gives the result.
+\end{proof}
+
+\begin{proposition}\label{unit}
+A pair \(k,l\) passes all the independent modular tests if and
+only if it satisfies
+\begin{equation}\label{star}
+            zk+wl\le F(X(z),Y(w))\qquad(z,w\ge0)
+\end{equation}
+and the same inequalities with \(a,b\) and \(k,l\) interchanged.
+For common changes restrict both systems to \(z=w>0\).
+\end{proposition}
+\begin{proof}
+Lemma~\ref{transport} followed by Lemma~\ref{color} gives the
+tests with positive rational ratios. Continuity extends them
+to the indicated ranges. In particular \(w=0\) followed by
+\(z\to\infty\) gives the first cap in \eqref{caps}, since
+\(Y(0)=\fl{H/a}\) is integral and
+\(X(z)/z\to\fl{W/b}\). The second follows by transposition.
+
+Conversely choose any test and divide all its lengths by its
+modulus, so the selected sides are integers. We may take the
+two walls to be the shortest permitted ones by monotonicity of
+\(F\). If the two widths are integers, so is the first wall,
+and the test reduces to area. Dividing each axis by its new
+\(a\)-length reduces this area test to the weaker right hand
+side \(X(z)Y(w)\) in \eqref{star}. The same holds for two
+integer heights.
+
+Otherwise, after interchanging the labels if necessary, the
+two images of \(a\) are positive integers \(c,d\). Write the
+images of \(b\) as \(cz,dw\). The shortest walls are
+\(cX(z),dY(w)\), and the areas are \(cdz,cdw\). For any
+positive integer \(c\),
+\[
+       \fracpart{cX}\le c\fracpart{X},\qquad
+       1-\fracpart{cX}\le c(1-\fracpart{X}).
+\]
+The second follows from \(c\fracpart{X}<c\). Applying both
+inequalities on both axes in \eqref{barnes} gives
+\[
+                   F(cX,dY)\ge cd F(X,Y).
+\]
+Hence the original test follows from \eqref{star}.
+For common changes both ratios used in this proof are equal.
+\end{proof}
+
+\section{Searching the two axes independently}\label{independent}
+An affine piece of \(X(z)\) can pass through exponentially many
+integers. We show how to test a whole pair of pieces with a
+constant number of inequalities.
+
+\begin{lemma}\label{edge}
+Fix nonnegative counts \(k,l\) satisfying \eqref{caps}. Take
+intervals on which \(X(z)=p+qz\) and \(Y(w)=r+sw\).
+On their closed bounded product it suffices to test
+\eqref{star} at the four corners and at the first and last
+points of each edge where \(X+Y\) is an integer. An edge on
+which \(X+Y\) is constant needs only its endpoints.
+\end{lemma}
+\begin{proof}
+With a zero slope the left hand side is linear in the corresponding
+variable and the right hand side is constant in it. We may take
+an endpoint. Otherwise work in the rectangle of \(X,Y\) values.
+We minimize \(F\) minus a linear function and a constant.
+
+On a line of constant sum \(S=X+Y\), the function \(F\) is
+concave. Inside a unit square \eqref{faces} gives slope \(j-i\)
+in the direction of increasing \(X\). At a grid line \(i\)
+increases or \(j\) decreases or both. Hence the slopes never
+increase. The minimum on the line segment in the rectangle is
+therefore attained at an end. This proves that it suffices to
+search the boundary.
+
+On an edge of fixed \(Y\) the slope in \(X\) is either
+\(\fl{Y}\) or \(\ce{Y}\). The only upward turns are at integral
+values of \(X+Y\). At integral \(X\) the slope can only fall,
+unless \(Y\) is integral, in which case the function is linear.
+Subtracting a linear function does not change these comparisons.
+At all points with \(X+Y\) integral, the subtracted loss in
+\eqref{barnes} is the same number \(\fracpart{Y}(1-\fracpart{Y})\).
+Thus the objective restricted to these points is linear. It
+suffices to keep the first and the last if they exist. Edges of
+fixed \(X\) work in the same way.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.18cm,y=1.18cm,font=\small]
+ \clip (-.8,-.8) rectangle (6.4,4.44);
+ \foreach \x in {0,...,6}{\draw[black!23] (\x,0)--(\x,4);}
+ \foreach \y in {0,...,4}{\draw[black!23] (0,\y)--(6,\y);}
+ \begin{scope}
+  \clip (.35,.38) rectangle (5.28,3.30);
+  \fill[tilev!15] (.35,.38) rectangle (5.28,3.30);
+  \foreach \k in {1,...,8}{\draw[black!48,thin] (0,\k)--(\k,0);}
+  \draw[tealline,very thick] (0,5)--(5,0);
+ \end{scope}
+ \draw[tileink,thick] (.35,.38) rectangle (5.28,3.30);
+ \foreach \x/\y in {.35/.38,5.28/.38,5.28/3.30,.35/3.30}
+   \fill[tileink] (\x,\y) circle (2pt);
+ \foreach \x/\y in {.62/.38,4.62/.38,.70/3.30,4.70/3.30,
+  .35/.65,.35/2.65,5.28/.72,5.28/2.72}
+   \draw[tealline,fill=white,thick] (\x,\y) circle (2.5pt);
+ \foreach \x/\y in {1.62/.38,2.62/.38,3.62/.38,1.70/3.30,2.70/3.30,3.70/3.30,
+  .35/1.65,5.28/1.72}
+   \fill[black!55] (\x,\y) circle (1.45pt);
+ \draw[->,tileink] (0,0)--(6.1,0) node[below] {\(X\)};
+ \draw[->,tileink] (0,0)--(0,4.19) node[left] {\(Y\)};
+ \node[fill=white,inner sep=2pt,rotate=-45,text=tealline] at (2.9,2.1) {\(X+Y\) fixed};
+\end{tikzpicture}\hspace{.5cm}%
+\begin{tikzpicture}[x=.97cm,y=1.24cm,font=\small]
+ \draw[->,tileink] (0,0)--(5.45,0) node[below] {\(X\)};
+ \draw[->,tileink] (0,0)--(0,3.6);
+ \node[anchor=west] at (.09,3.37) {\(F(X,Y)-XY\)};
+ \node[anchor=west] at (.09,2.95) {at fixed \(Y\)};
+ \draw[black!28] (0,2.15)--(5,2.15);
+ \draw[black!42,dashed] (0,.88)--(5,.88);
+ \foreach \x in {0,1,2,3,4}{
+   \draw[tealline,thick] (\x,2.15)--({\x+.62},.88)--({\x+1},2.15);
+   \node[below,font=\footnotesize] at (\x,0) {\(\x\)};}
+ \draw[tealline,thick] (5,2.15)--(5.28,1.5765);
+ \foreach \x in {.62,4.62}{\draw[tealline,fill=white,thick] (\x,.88) circle (2.5pt);}
+ \foreach \x in {1.62,2.62,3.62}{\fill[black!55] (\x,.88) circle (1.45pt);}
+ \node[anchor=east,font=\footnotesize] at (0,2.15) {\(0\)};
+\end{tikzpicture}
+\caption{The search on a pair of affine pieces. On the left, slide
+along a diagonal to an edge. On the right, subtract the linear
+area term on the bottom edge, for which \(\fracpart{Y}=0.38\).
+All troughs have equal depth. Only the two outer ones (open circles)
+and the corners of that edge need to be tested.}
+\label{fig:edge}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{main}, parts (2) and (3)]
+First impose the two caps. Beyond the last bend of \(X\) its
+slope is \(\fl{W/b}\). Every slope of \(F\) in \(X\) at fixed
+\(Y(w)\) is at least \(\fl{Y(w)}\ge\fl{H/a}\). Thus increasing
+\(z\) past that bend cannot decrease the slack in \eqref{star}.
+The same holds for \(w\). If a support function has no bend in
+the positive half-line we can use zero as its last bend.
+
+We first construct a larger list. Use Lemma~\ref{edge} on
+each pair of pieces up to those bends.
+By Lemma~\ref{hull} there are \(O(L^2)\) pairs. The extreme
+integer sums on any edge are found by rounding the two endpoint
+sums inwards. Solving a linear equation gives the associated
+ratios. All candidate rationals have \(O(L)\)-bit numerators and
+denominators, since only a constant number of operations on hull
+coordinates and their ratios is used per test. Repeat with labels
+interchanged.
+
+Substitute \(l=n-k\) in every inequality. After clearing denominators
+each gives an integer interval in \([0,n]\), using one division
+unless the coefficient of \(k\) vanishes. A constant inequality
+gives the entire interval or the empty set. The intersection is
+empty exactly when one interval is empty or the largest lower end
+exceeds the smallest upper end. In either case at most two tests
+explain the rejection. A checker recomputes each of their wall
+maxima, the modular loss and the interval. It need not verify
+that a scale is extremal.
+
+An inequality with \(w=0\) already follows from the first cap,
+since
+\[
+ F(X(z),Y(0))=X(z)\fl{H/a}\ge z\fl{W/b}\fl{H/a}.
+\]
+Use the second cap when \(z=0\), and exchange labels for the
+other system. Conversely, each cap on integer counts can be
+enforced by a positive test. With the short side as unit let
+\(M=WH,\ R=\fl{W/b}\). Since \(i+bj\le W\) for every fitting
+pair, \(X(M)\le W+(M-b)R\). Thus the choice \((z,w)=(M,1)\)
+gives
+\[
+ F(X(M),Y(1))\le \bigl(W-bR+MR\bigr)\fl{H/a}
+                    < M+MR\fl{H/a} .
+\]
+Here \(Y(1)=\fl{H/a}\) and \(bR>0\). One more horizontal
+tile would cost \(M\). Use \((1,M)\) for the second cap.
+These two tests can be included at the start of the interval
+calculation.
+
+Finally all coefficients of \(k,l\) before substitution are
+nonnegative. Deleting one unit from either positive component
+preserves feasibility of the others. Binary search up to
+\(\fl{WH/(ab)}\) therefore gives the largest passing count.
+Theorem~\ref{linear} below gives the linear bound on list size.
+\end{proof}
+
+\subsection*{One list for all totals}
+For an individual rejection two tests suffice. We now ask for one
+list that works before the requested total is known and preserves
+\emph{which splits} pass, not just whether some split passes.
+Write \(L_0\) for the combined bit length of \(W,H,a,b\).
+We have just produced \(O(L_0^2)\) candidates.
+
+\begin{theorem}\label{linear}
+One can retain \(O(L_0)\) of the candidates and the caps and
+obtain the same polygon of passing real pairs \(k,l\ge0\).
+The list is computable in polynomial bit time. Even to preserve
+only the passing integer pairs, \(\Omega(L_0)\) linear inequalities
+in \(k,l\) can be necessary.
+\end{theorem}
+
+\begin{proof}[Proof of the upper bound]
+Keep the exact caps while working with real counts. Drop every
+row with a zero price, since the caps imply it. For each remaining
+row \(hk+vl\le c\), and also for the caps, form the line
+\[
+                  t\longmapsto \frac{ht+v(1-t)}c
+                         \qquad(0\le t\le1).
+\]
+All right sides \(c\) are positive. On a ray with
+\(t=k/(k+l)\), the reciprocal of the highest line gives the
+largest passing total. Discard duplicate lines and keep only
+those on top for an interval of positive length. Continuity
+handles the ends. Sorting slopes and intersecting lines suffices.
+All coefficients and intersections have \(O(L_0)\) bits.
+
+Consider the rows retained for one choice of unit, writing the
+counts in the corresponding order. For each row there is a
+point on its edge satisfying every test, obtained from a ray
+strictly inside its interval. We claim that two retained pairs
+of ratios cannot have
+\[
+                           z<z',\qquad w<w'.
+\]
+Indeed, put \(G(z,w)=F(X(z),Y(w))\). Then
+\begin{equation}\label{swap}
+             G(z,w')+G(z',w)\le G(z,w)+G(z',w').
+\end{equation}
+To see this, away from the breaks the slope of \(F\) in \(X\)
+is \(\fl{Y+\fracpart{X}}\). This slope is nondecreasing in
+\(Y\). Compare the increments over the same interval of \(X\),
+using monotonicity of both wall functions.
+
+Let \((k,l),(k',l')\) be the two chosen points. They are distinct
+and neither dominates the other, since each lies on a tight
+inequality with two positive coefficients. If \(l>l'\), use
+the ratios \((z,w')\) at the first point and \((z',w)\) at
+the second. These tests hold because our finite polygon represents
+all tests. Their left sides sum to the old sum plus
+\((l-l')(w'-w)>0\), while their right sides have not increased
+in sum by \eqref{swap}. This contradicts tightness. If \(k>k'\),
+exchange the first ratios instead.
+
+Sort the retained pairs by increasing \(z\), breaking ties by
+decreasing \(w\). Then \(w\) never increases. Assign a point at
+a bend to the piece immediately to its right when available.
+The two piece indices move in opposite directions, so the list
+visits at most the sum of the two numbers of pieces. Each pair
+of closed pieces contributes only a constant number of candidates
+by Lemma~\ref{edge}. This holds also on a shared edge, where
+both pieces give identical crossings. Use Lemma~\ref{hull} and
+add both choices of unit. For integer counts only, the two
+positive tests above may now replace the caps.
+\end{proof}
+
+\subsection*{A height that exposes the entire width hull}
+The linear order of growth in Theorem~\ref{linear} is necessary even
+on boards for which a two-grid optimum is immediate. The key
+is to keep track of all possible orientation counts.
+
+\begin{proposition}\label{heightface}
+Let \(H=hab\) for a positive integer \(h\). In coordinates
+\[
+                    (i,j)=(l/(ha),k/(hb)),
+\]
+the real polygon of passing splits is exactly
+\(P=\operatorname{conv}\mathcal P_W\). It is also the convex
+hull of the splits attained by packings.
+
+If \(h\ge2\), the minimum number of linear inequalities in
+\(k,l\) preserving the passing \emph{integer} splits in the
+nonnegative quadrant equals the number of edges of \(P\)
+that are not contained in the coordinate axes. If the caps are given for free,
+only the edges with two positive prices count. The minima can
+be achieved with positive modular tests.
+\end{proposition}
+
+\begin{proof}
+Each fitting pair gives a packing. Use \(i\) columns of width
+\(a\) with \(ha\) vertical tiles per column and \(j\) columns of
+width \(b\) with \(hb\) horizontal tiles per column.
+Conversely put \(w=b/a\). Then \(Y(w)=hb\) is integral and
+\eqref{star} says \(i+zj\le X(z)\).
+These inequalities for \(z\ge0\), with their limit after
+division by \(z\) as \(z\to\infty\), describe \(P\) in the
+nonnegative quadrant. Indeed \(P\) is closed under decreasing
+coordinates there, so negative coefficients of a separating
+linear function can be replaced by zero. A sloping edge uses
+a positive finite \(z\). Edges parallel to the axes use the
+caps, already realized on integer counts by positive tests.
+
+Write each upper edge as \(qi+pj=M\), with \(p,q\ge0\)
+coprime integers. Then
+\begin{equation}\label{normbounds}
+                          q\le a,\qquad p\le b .
+\end{equation}
+For a sloping edge, if its two endpoint \(j\)'s differ by at
+least \(a\), move each endpoint toward the other by changing
+the coordinates by \(\pm(b,-a)\). These moves stay nonnegative,
+since at both endpoints \(i=\fl{(W-bj)/a}\). They preserve
+the fitting sum, so the supporting prices must satisfy \(bq=ap\).
+For a smaller difference the endpoint \(i\)'s differ by at
+most \(b\). Either way the primitive normal satisfies
+\eqref{normbounds}. The caps do so as well.
+
+We now prove necessity with the hiding set argument of
+Kaibel and Weltge \cite{KW}. A sloping edge joins two profiles
+whose unused widths are both in \([0,a-1]\). As the edge
+direction is a multiple of \((-p,q)\), this gives
+\[
+              |ap-bq|<a .
+\]
+Unless \(ap=bq\), we also have \(q<a\) by the proof of
+\eqref{normbounds}. These estimates hold with \(\le a\) in
+the first one on the possible cap \(j=\fl{W/b}\), whose
+normal has \(q=0,p=1\). There is no edge at constant maximal
+\(i\), since \(b\ge a\).
+
+On every upper edge take the point with endpoint weights
+\(1/h,1-1/h\). This is an integer pair in count coordinates.
+If \(ap\ne bq\), add
+\(\operatorname{sign}(ap-bq)(1,-1)\) to \((k,l)\).
+On the at most one edge with \(ap=bq\), add \((0,1)\).
+The new point violates its own inequality, whose left side
+in count coordinates is
+\[
+                       \frac{pa k+qb l}{hab}.
+\]
+Both counts stay nonnegative. On sloping edges each coordinate
+varies by at least one in profile units, so both counts before
+the change are at least one away from zero and from their caps.
+On the final cap we increase \(k\) and \(l\) was positive.
+
+The midpoint of any two displaced pairs lies in the polygon.
+Before displacement it is a convex combination of the four
+endpoints with weights at least \(1/(2h)\). At least one of
+these integral profiles has slack at least one against any
+given primitive upper row, since the edges are distinct.
+Thus we can spend \(1/(2h)\) of slack on that row.
+A signed transfer spends at most \(1/(bh)\), which suffices
+for two such transfers averaged together. Here \(b\ge2\)
+unless there is only one upper edge. If one displacement is
+\((0,1)\), on a row with \(ap=bq\) it spends at most \(1/h\)
+and the other spends zero. On any other row the sum spent is
+at most
+\[
+                   \frac{a-1}{ah}+\frac{1}{bh}\le\frac1h .
+\]
+This proves the midpoint assertion. Any linear inequality valid on all passing integer pairs
+holds throughout the polygon, since its vertices give actual
+packings. It can therefore exclude at most one displaced point.
+For the claim with free caps, use only the sloping edges.
+
+When \(h=4\) an alternative is to take the midpoints of the
+edges and increase \(l\) by one on every sloping edge, or
+\(k\) by one on the cap. The same averaging argument now
+allows \(1/4\) of slack, enough by \eqref{normbounds}.
+\end{proof}
+
+For \(h=1\) the count can drop. With \(W=9,H=6,a=2,b=3\)
+the two sloping edges give \(2k+3l\le24\) and \(k+l\le9\).
+The single test at \(z=21/16,\ w=3/2\) gives \(7k+8l\le69\).
+At \(k=0,\dots,9\), both descriptions give respective integral
+upper bounds \(8,7,6,6,5,4,3,2,1,0\) for \(l\).
+
+\begin{proof}[Proof of the lower bound in Theorem~\ref{linear}]
+Take a Fibonacci knapsack in the spirit of Rubin \cite{Rubin}.
+Let \(f_0=0,\ f_1=1,\ f_{j+2}=f_{j+1}+f_j\).
+For even \(m\ge4\) set
+\[
+    a=f_m,\qquad b=f_{m+1},\qquad W=ab-1,\qquad H=4ab .
+\]
+For \(0\le s<m/2\) put
+\[
+      V_s=(b-f_{2s+1},f_{2s}),\qquad
+      U_s=(f_{2s+2},a-f_{2s+1}).
+\]
+Their deficits from \(ab\) are respectively \(f_{m-2s}\)
+and \(f_{m-2s-1}\), so each point fits.
+For \(1\le s<m/2\) take
+\[
+       (q,p)=(f_{2s-1},f_{2s})\quad\hbox{or}\quad
+       (q,p)=(f_{2s},f_{2s+1}).
+\]
+In the first case \(bq-ap=f_{m-2s+1}>0\), so all fitting
+pairs satisfy \(q(b-i)-pj\ge1\). It is tight at \(V_{s-1},V_s\).
+In the second case \(ap-bq=f_{m-2s}>0\), so \(p(a-j)-qi\ge1\).
+It is tight at \(U_{s-1},U_s\). These identities follow from
+\(f_n f_{r+1}-f_{n+1}f_r=(-1)^r f_{n-r}\) for \(0\le r\le n\),
+by the Fibonacci recurrence.
+
+The \(V_s\) in increasing order followed by the \(U_s\)
+in decreasing order have a common joining point and run
+from \((b-1,0)\) to \((1,a-1)\). Their consecutive supporting
+edges have distinct normals, since successive Fibonacci
+numbers are coprime and these pairs are different. The
+remaining upper edge is \(j=a-1,\ 0\le i\le1\).
+By Proposition~\ref{heightface} the minimum is \(m-1\)
+inequalities, or \(m-2\) besides free caps.
+Figure~\ref{fig:fib} shows two of the displaced pairs.
+Since \(L_0=\Theta(m)\), this proves the lower bound.
+\end{proof}
+
+The lower bound concerns simultaneous preservation of the splits.
+If only the yes or no answer of the test at each total is needed,
+the two tests for the first excluded total already exclude all
+larger totals by downward closure.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=2cm,y=.73cm,font=\small]
+\fill[tilev!23] (0,7)--(1,2)--(3,0)--(3,7.5)--(0,7.5)--cycle;
+\foreach \x in {0,1,2,3}{
+  \draw[black!17] (\x,0)--(\x,7.5);
+  \node[below] at (\x,-.08) {\(\x\)};}
+\foreach \y in {0,2,4,6}{
+  \draw[black!17] (0,\y)--(3,\y);
+  \node[left] at (0,\y) {\(\y\)};}
+\draw[->] (0,0)--(3.42,0) node[right] {\(j\)};
+\draw[->] (0,0)--(0,8) node[above] {\(d\)};
+\draw[tealline,line width=1.1pt] (0,7)--(1,2)--(3,0);
+\foreach \x/\y in {0/7,1/2,3/0}
+  \fill[tealline] (\x,\y) circle (2.3pt);
+\node[above right,tealline] at (0,7) {\(V_0\)};
+\node[left,tealline] at (.94,2) {\(V_1\)};
+\node[above right,tealline] at (3,0) {\(V_2\)};
+\draw[ochreline,thick,densely dashed] (.5,4.25)--(2,.75);
+\foreach \x/\y in {.5/4.25,2/.75} {
+  \draw[ochreline,fill=white,thick] (\x,\y) circle (2pt);}
+\fill[tileink] (1.215,2.40) rectangle (1.285,2.60);
+\node[below left,ochreline] at (.49,4.17) {\(A\)};
+\node[below left,ochreline] at (1.96,.73) {\(B\)};
+\node[above right] at (1.24,2.53) {\(M\)};
+\node[align=center] at (1.98,5.6) {Passing\\splits};
+\node[anchor=west,align=left] at (3.96,4.12) {
+  \(\begin{array}{crrr}
+                 & k & l & d\\[2pt]\hline
+      V_0 & 0   & 384 & 7\\
+      V_1 & 52  & 352 & 2\\
+      V_2 & 156 & 256 & 0\\[3pt]
+        A & 26  & 369 & 17/4\\
+        B & 104 & 305 & 3/4\\
+        M & 65  & 337 & 5/2
+    \end{array}\)};
+\end{tikzpicture}
+\caption{Two edges of the passing polygon for \(8\times13\)
+tiles in \(103\times416\). The horizontal coordinate is \(j=k/52\), the vertical one
+\(d=103-8(l/32)-13j\). Increasing \(l\) by one moves an edge
+midpoint down by \(1/4\). The two displaced points \(A,B\)
+fail, but their midpoint \(M\) passes. No single valid linear
+inequality can reject both.}
+\label{fig:fib}
+\end{figure}
+
+\subsection*{Finding a shortest list for integer counts}
+On a board of arbitrary height the number of inequalities
+can depend on whether the rows themselves must come from
+changes of scale. First allow any linear inequality in the
+two counts. The task is to preserve the integer points of
+the passing polygon. It is a version of relaxation complexity
+with the nonnegative quadrant given in advance. For the
+general two-dimensional problem see Averkov, Hojny and
+Schymura \cite[Section~4]{AHS}. Here we work directly with
+binary dimensions. The set of passing points and its exterior
+can both be exponentially large.
+
+\begin{theorem}\label{shortest}
+In polynomial bit time one can compute a shortest list of
+linear inequalities in \(k,l\) that preserves the passing
+nonnegative integer pairs, with or without free caps.
+One can also supply as many failing pairs as there are rows,
+such that no valid inequality excludes two of these pairs.
+Every output row can have strictly positive prices.
+If \(ab\mid H\), each can be taken to be a modular test.
+\end{theorem}
+\begin{proof}
+Let \(C\) be the convex hull of the passing integer pairs.
+It is closed under decreasing either coordinate down to zero,
+since this holds on integer points and one can interpolate.
+It has the same integer points as the original polygon.
+We need a set \(V\) of passing integer pairs containing its
+upper vertices. For each sloping bound, and for the upper cap
+on \(l\), intersect the intervals of \(k\) where it gives
+the least bound on \(l\). Restrict to integer \(k\) between
+zero and the cap on \(k\). On the resulting interval the
+largest passing integer \(l\) is the floor of one affine
+function. The floor calculation in the proof of
+Lemma~\ref{hull} supplies its upper vertices after
+a translation. The union gives a suitable \(V\) of polynomial
+size, including all maxima needed for nonnegative prices.
+
+Write \(U_0,R_0\) for the respective caps on \(k,l\).
+If they are given, set \(U=U_0,\ R=R_0\). Otherwise
+increase each by one to obtain \(U,R\).
+Let \(Y_*\) consist of the integer pairs outside \(C\) in
+\([0,U]\times[0,R]\). On the nonnegative quadrant we
+may replace any negative price in a valid row by zero.
+The row becomes stronger and remains valid by downward
+closure of \(C\). Tighten its right hand side to the maximum
+on \(C\). When the caps are not given, excluding \(Y_*\)
+then suffices even outside the box, since it includes
+\((U_0+1,0)\) and \((0,R_0+1)\). A row with one zero
+price can be perturbed to have two positive prices without
+losing any strict exclusion in the finite box.
+
+For \(y=(k,l)\), let \(f_y(t)=tk+(1-t)l\) and put
+\(S(t)=\max_{v\in V}f_v(t)\). A support inequality
+\(f_y(t)\le S(t)\) excludes a given \(y\in Y_*\) precisely
+at prices in the open interval
+\[
+             I_y=\{0<t<1:f_y(t)>S(t)\}.
+\]
+It is an interval by the affine comparisons with \(V\),
+and nonempty because \(y\) violates an original inequality.
+Our problem is to hit these intervals with as few prices
+as possible. We show how to do this without listing them.
+
+Each endpoint is \(0,1\) or the intersection parameter of
+two affine functions with integer intercepts and slopes from
+\(-R\) to \(U\). Its denominator is at most \(D=U+R+2\).
+Distinct endpoints are at least \(1/D^2\) apart.
+Put \(N=D^2+1\). Among points still satisfying the chosen
+rows, take the least right endpoint \(r\) of their intervals.
+Choose \(j/N\) with
+\[
+                       j/N<r\le(j+1)/N .
+\]
+It is positive. Every remaining interval starting before \(r\)
+contains \(j/N\), by the spacing bound. Keep one point whose
+interval ends at \(r\), add the support inequality at \(j/N\)
+and repeat. The kept intervals are pairwise disjoint, since
+every subsequent interval starts at or after \(r\).
+No valid inequality can exclude two of the kept points.
+This proves minimality, and bounds the number of steps by
+the original number of rows.
+
+To test whether any point remains, impose the box, the
+chosen rows and the violation of one original row. Try each
+original row separately. Clear denominators and replace a
+strict integer inequality by a unit shift. These are integer
+feasibility queries in two variables \cite{Lenstra}.
+
+For a binary search for \(j\) we must decide whether \(r\le t\)
+at an interior grid price \(t\). Choose any \(v=(p,q)\in V\)
+maximizing \(f_v(t)\). To the preceding query add
+\[
+               f_y(t)\le f_v(t),\qquad k-l\le p-q-1 .
+\]
+A point satisfying these conditions cannot beat \(f_v\) at
+\(t\) or later. Conversely, if the interval of \(y\) ends at
+or before \(t\), then \(f_y(t)\le S(t)\) while \(f_y\)
+beat \(f_v\) strictly earlier. The slopes are integral, so
+the second inequality follows. This proves the search test,
+including ties. All coefficients have \(O(L_0)\) bits and
+each step uses \(O(\log N)\) such searches over the rows.
+The same feasibility test checks that a proposed list omits
+no exclusion. Validity follows by testing \(V\), and the
+intervals of the kept points certify the lower bound.
+
+Finally, when \(H=hab\), Proposition~\ref{heightface} shows
+that the entire real polygon is \(C\). Its support row at
+\(t\) is precisely the test with \(w=b/a\) and
+\(z=bt/(a(1-t))\), since \(Y(w)=hb\) and \(z/w=t/(1-t)\).
+\end{proof}
+
+\begin{example}\label{min-list-gap}
+For arbitrary heights a shortest list of linear inequalities
+preserving the passing integer pairs can be shorter than
+every equivalent list of positive modular tests. On a
+\(13\times10\) board with \(2\times3\) tiles the two minima
+are two and three, respectively, whether or not the caps
+are given for free.
+
+Indeed the long side as unit, with \((z,w)\) equal to
+\((1,1/2),(2/3,2/3),(1/2,2/3)\), gives the three tests
+\[
+ k+2l\le36,\qquad 2(k+l)\le43,\qquad 4k+3l\le80 .
+\]
+These already imply the caps \(k\le20,\ l\le18\).
+Rounding the middle test to \(k+l\le21\) gives a polygon
+whose upper vertices are
+\[
+                (0,18),\ (6,15),\ (17,4),\ (20,0).
+\]
+All four vertices and the further point \((27/2,8)\)
+pass every modular test. Figure~\ref{fig:list-gap} illustrates
+why the extra half tile matters.
+
+Here are the data to check this last assertion with
+Lemma~\ref{edge}. For the short unit use
+\[
+ X(z)=\max(6,5+z,2+3z,4z),\qquad
+ Y(w)=\max(5,2+2w,3w).
+\]
+For the long unit use \(zX(1/z),wY(1/w)\) and exchange
+the counts. The positive corners are the products of the
+bend sets \(\{1,3/2,2\},\{3/2,2\}\) or their reciprocal
+sets. The remaining positive edge crossings are
+\[
+\begin{array}{ll}
+ \text{Short unit} &(5/3,3/2),\ (5/3,2),\ (3/2,7/4),\\
+ \text{Long unit}  &(4/5,1/2),\ (11/15,2/3),\ (14/15,2/3).
+\end{array}
+\]
+Substitution in~\eqref{faces} gives nonnegative slack at
+all five points. To check the upper outline in the figure,
+the same substitutions give the two additional rows
+\(3k+4l\le78,\ 6k+7l\le142\). With the three displayed
+tests these give successive upper vertices at
+\(k=0,6,22/3,17/2,31/2,20\). Each satisfies all eighteen
+positive tests. Thus the rounded polygon is exactly the
+integer hull of the passing splits.
+
+Write \(T=k+l\). We can replace the last two tests by
+\(11k+10l\le227\), since \(11k+10l=(4k+3l)+7T\).
+Conversely the two remaining rows give
+\(2T-36\le k\le227-10T\), hence \(T\le21\) for integers.
+Then \(3T+k\le80\) is automatic for \(T\le20\), and for
+\(T=21\) it follows from \(k\le17\).
+
+Finally consider the three failing pairs \(A,B,C\) in order
+\[
+                       (1,18),\quad (9,13),\quad (18,3).
+\]
+Each respects both caps. The midpoints involving the first
+pair lie in the integer hull, so one linear inequality cannot
+suffice. The remaining midpoint is \((27/2,8)\).
+Every modular test is valid at all three midpoints, and so
+can exclude at most one of these pairs. This proves both
+minima.
+\end{example}
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=.53cm,y=1.04cm,font=\small]
+\fill[tilev!26] (0,-.4)--(0,0)--(6,3)--(17,3)--(20,2)--(17.6,-.4)--cycle;
+\fill[tileh!52] (6,3)--({22/3},{10/3})--(8.5,3.5)--(15.5,3.5)--(17,3)--cycle;
+\foreach \y in {0,1,2,3,4}{
+  \draw[black!18] (0,\y)--(20.5,\y);
+  \node[left] at (-.12,\y) {\pgfmathparse{int(18+\y)}\pgfmathresult};}
+\foreach \x in {0,4,8,12,16,20}{
+  \draw[black!18] (\x,-.4)--(\x,4.4);
+  \node[below] at (\x,-.48) {\(\x\)};}
+\draw[->] (0,-.4)--(21.15,-.4) node[right] {\(k\)};
+\draw[->] (0,-.4)--(0,4.8) node[above] {\(k+l\)};
+\draw[ochreline,line width=1.15pt] (6,3)--({22/3},{10/3})--(8.5,3.5)--(15.5,3.5)--(17,3);
+\draw[tealline,line width=1pt] (0,0)--(6,3)--(17,3)--(20,2);
+\draw[tileink,thin] (17.6,-.4)--(20,2);
+\foreach \x in {0,...,20}{
+  \foreach \y in {0,...,4}{
+    \pgfmathtruncatemacro{\test}{(\x<=18+\y)&&(\x>=2*\y)&&(\y<=3)&&(\x+3*\y<=26)}
+    \ifnum\test=1 \fill[tealline] (\x,\y) circle (1.25pt);\fi}}
+\draw[tileink,densely dashed] (1,1)--(9,4)--(18,3)--cycle;
+\foreach \x/\y in {1/1,9/4,18/3}
+  \draw[thick,tileink,fill=white] (\x,\y) circle (2.6pt);
+\foreach \x/\y in {5/2.5,9.5/2,13.5/3.5}
+  \fill[tileink] ({\x-.12},{\y-.061}) rectangle ({\x+.12},{\y+.061});
+\node[above left] at (1.05,1) {\(A\)};
+\node[above] at (9,4.04) {\(B\)};
+\node[above right] at (18,3) {\(C\)};
+\node[above right] at (13.63,3.6) {\(M\)};
+\end{tikzpicture}
+\caption{Three failed splits on \(13\times10\), plotted against
+the total. Dots mark passing integer pairs near the top.
+The open circles are \(A,B,C\) in Example~\ref{min-list-gap}.
+All three midpoints (squares) pass the real tests. Two are
+in the hull of the dots. The third, \(M\), lies half a tile
+above that hull. Rounding the upper bound on the total removes
+\(M\) and lets two inequalities replace three.}
+\label{fig:list-gap}
+\end{figure}
+
+\subsection*{Which boundary points give packings?}
+The vertices in Proposition~\ref{heightface} all give packings.
+An edge can nevertheless contain exponentially many impossible
+integer splits. For an integer \(c\), write \([c]_a\) for its
+least nonnegative residue modulo \(a\).
+
+\begin{proposition}\label{lifting}
+Let \(P\) be as in Proposition~\ref{heightface}. Suppose
+\(H=hab\) and \(\gcd(a,b)=1\). For every upper edge
+\(qi+pj=M\) of \(P\) with coprime nonnegative prices, a packing with counts \(k,l\) requires
+\begin{equation}\label{extra}
+     D=HM-pa k-qb l\ \ge\
+             \max\bigl(p[-ak]_b,\ q[-bl]_a\bigr).
+\end{equation}
+On a sloping upper edge a nonnegative integer pair in the
+polygon is attainable exactly when \(b\mid k,\ a\mid l\).
+Four rectangular grids suffice. On a horizontal or vertical
+boundary segment every integer pair in the polygon is attainable.
+In the interior eight grids suffice whenever
+\begin{equation}\label{inner}
+           \bigl(\ce{l/a},\ce{k/b}\bigr)\in hP.
+\end{equation}
+All these tests and constructions take polynomial bit time.
+\end{proposition}
+\begin{proof}
+Floor the lower left corners. Each unit row has \(i\) vertical
+and \(j\) horizontal tiles with \(qi+pj\le M\). In one residue
+class of rows modulo \(a\), the horizontal count sums to exactly
+\(k\). The vertical count summed over all rows is \(bl\), so
+in some class it is at least \(\ce{bl/a}\). Thus
+\(pk+q\ce{bl/a}\le HM/a\), giving the second bound in
+\eqref{extra}. Interchange the two orientations for the first.
+On a sloping edge \(D=0\) and \(p,q>0\), so coprimality gives
+the claimed divisibilities. On the cap \(j=\fl{W/b}\), fill
+this many full columns of width \(b\). Every vertical count
+up to the capacity of the remaining strip fits in a grid with
+a possibly shortened last column. The same reasoning applies
+to the other cap. Counts on the axes use just one orientation.
+
+On a sloping edge write the endpoints as \(V\) and
+\(V+d(-p,q)\). Under the divisibilities
+\[
+        (l/a,k/b)=hV+t(-p,q),\qquad 0\le t\le hd .
+\]
+Here \(t\) is integral since \(\gcd(p,q)=1\). Write \(t=hu+r\)
+with \(0\le r<h\). Divide the height into \(h\) strips of height
+\(ab\). In \(h-r\) of them use the column counts \(V+u(-p,q)\),
+and in the other \(r\) use \(V+(u+1)(-p,q)\).
+Each used pair is an integral point of the edge and hence fits.
+Stack equal choices together. This gives the stated four grids,
+including both orientations, without listing the strips.
+
+For \eqref{inner} we use the three-profile decomposition
+for scheduling jobs of two lengths \cite{MSS}. Here is the
+argument in our notation. Write \(J=\ce{k/b}\).
+Locate \(J/h\) between the \(j\) coordinates \(j_0<j_1\)
+of consecutive vertices of the upper chain. Choose \(h\)
+ordinates with sum \(J\), all equal to \(j_0,j_1\) except
+possibly one intermediate integer, by division with remainder
+of \(J-hj_0\) by \(j_1-j_0\).
+At each such ordinate the largest fitting \(i\) is the floor
+of the linear interpolation on the edge. Indeed the interpolated
+point lies below the original capacity line, and any larger
+integer above the interpolated value would lie outside the hull.
+Only one term may need rounding. The sum of the largest
+\(i\)'s is therefore at least \(\ce{l/a}\).
+The same strip construction now uses at most three kinds of
+strips, hence six grids. To reduce the two counts to \(k,l\),
+stop after the required number of tiles in each orientation,
+reading whole grids a column at a time. At most one partial
+column per orientation adds at most two grids. All edge data
+follow from Lemma~\ref{hull}.
+\end{proof}
+
+On \(ab\times hab\) with coprime sides, for instance, every split at the area
+bound \(hab\) passes the modular test. Only multiples of \(ab\)
+occur as horizontal counts, by Proposition~\ref{lifting}.
+The number of missing integer points can be exponential in
+the input length.
+
+\begin{example}\label{mixedrow}
+The necessary inequalities \eqref{extra} can miss an interior
+obstruction. Here is a direct proof of a case also covered by
+the triangular profile analysis in \cite{Profile}. On \(9\times12h\) with \(3\times4\) tiles consider
+\(k=4\) and \(l=9h-5\). The only sloping edge is \(2i+3j=6\).
+It gives equality in \eqref{extra} with \(D=4\), and the cap
+holds. We show this split is impossible.
+
+For each row put \(d=6-2i-3j\). These nonnegative integers sum
+to four. Within each of the four classes modulo four the sum is
+congruent to \(18h-2l\equiv1\pmod3\), since the vertical count
+in the class is \(l\). Thus each sum is one. Exactly four rows
+are mixed, with \(i=j=1\). The others have three vertical or
+two horizontal tiles. In each class modulo three the sum of
+deficits is even, since \(k=4\). At least one of the three
+classes therefore contains no mixed row.
+
+Before the first mixed row the tiles start and end in complete
+layers. Indeed the first pure row starts all its tiles together,
+and, until they end, no other tile fits beside them. Repeat at
+the next vacant level. Both tiles of the first mixed row must
+therefore start together and stay together for at least three
+rows. This meets every class modulo three, a contradiction.
+\end{example}
+
+\subsection*{One integer for the two tests}
+In integer units a normalized test uses three positive integers
+\(m,x,y\), with one side sent to \(m\) on both axes and the
+other to \(x,y\). Its modulus is \(m\), so \(z=x/m,\ w=y/m\).
+
+\begin{corollary}\label{code}
+If both orientations fit, all three integers in either test can
+be taken at most \(M=WH\). For arbitrary positive inputs use
+\(M=WH+1\) when an orientation is missing. A single nonnegative
+integer less than \(4M^6\) then suffices to certify rejection by
+the full independent family.
+\end{corollary}
+\begin{proof}
+First consider both orientations and use either order of labels,
+with \(a\) normalized to one. Every bend on a wall \(D\) has
+numerator at most \(\fl{D/a}\) and denominator at most
+\(\fl{D/b}\), by differences of fitting pairs. No bend exceeds
+\(b\), because increasing the number of \(b\)'s by one decreases
+the largest possible number of \(a\)'s by at most \(b\).
+At a pair of bends, the product of denominators clears both
+ratios and gives the desired bounds.
+
+At a crossing on an edge let \(z=u/d\) be fixed at a bend,
+\(Y(w)=r+sw,\ s>0\). Since \(dX(z)\) is integral,
+\(X(z)+Y(w)\in\mathbb Z\) implies \(dsw\in\mathbb Z\).
+Take \(m=ds,\ x=us,\ y=dsw\). Then \(s\le H/b\) and
+\(w\le b\), so \(m,x,y\le WH\). The transposed case follows
+by exchanging axes. A zero ratio needs no test beyond the caps,
+which already meet this bound.
+
+If an orientation is missing, the two caps suffice by the grid
+argument. With \(a\le b\) and \(M=WH+1\) we still have
+\[
+ F(X(M),Y(1))\le (W+M\fl{W/b})\fl{H/a}
+              < M+M\fl{W/b}\fl{H/a}.
+\]
+Thus the two positive cap tests work without a size condition.
+
+To encode a test put \(e=0\) if the first input side is the
+unit and \(e=1\) otherwise. Store the number
+\[
+              (m-1)+M\bigl(x-1+M(y-1+Me)\bigr)<2M^3 .
+\]
+Combine the two numbers as digits in base \(2M^3\), repeating
+a single test if necessary. The input gives the base. Division
+recovers the two tests, and the interval checker completes
+verification.
+\end{proof}
+
+\section{A single ratio for both axes}\label{common}
+For common changes the desired bound in one choice of labels is
+\[
+                        \min_{t>0} \frac{F(X(t),Y(t))}{t}.
+\]
+Compute it twice, exchanging the roles of \(a,b\), and keep
+the smaller result. The two calculations allow each of the two
+new side lengths to serve as a modulus. A diagonal restriction
+of the two-dimensional search needs its own argument. On a long
+diagonal there may be exponentially many upward turns, and
+their modular losses need not agree.
+
+\begin{proof}[Proof of Theorem~\ref{main}, part (1)]
+At \(t=1\) the objective is at most \(WH\). Since both orientations
+fit, \(X,Y\ge\max(1,t)\). By monotonicity \(F\ge1\), and also
+\(F\ge t^2-1/4\). We may thus restrict to
+\([1/(2WH),2WH]\).
+Merge the breakpoints of the two supports. On a resulting interval
+write
+\[
+               X=p+qt,\quad Y=r+st,\quad T=q+s .
+\]
+If \(q=0\) or \(s=0\), one wall is an integer constant and
+the ratio is affine in \(1/t\). Otherwise include both endpoints
+as candidates. In the interior it suffices to consider
+\(t=k/T\) for positive integers \(k\), where here \(k\) is a
+level index. Indeed between integer crossings of \(X,Y,X+Y\)
+the numerator is affine in \(t\) by \eqref{faces}. The ratio
+is again affine in \(1/t\). At a crossing of \(X\) or \(Y\)
+alone the derivative can only jump down, since the corresponding
+slope of \(F\) jumps down and the denominator is positive and
+smooth. Such a point is unnecessary for finding the minimum.
+
+At \(k/T\) write \(m_k=qk\bmod T\) in \(0,\ldots,T-1\). The
+fractional parts of the two walls are complementary or both
+zero. The objective is
+\begin{equation}\label{level}
+ \frac{N(k)}{kT},\qquad
+ N(k)=(pT+qk)(rT+sk)-m_k(T-m_k).
+\end{equation}
+Despite the changing remainder this numerator is discretely convex.
+In fact, with \(m=m_k\),
+\begin{equation}\label{second}
+ N(k+1)-2N(k)+N(k-1)=2T\min(q,s,m,T-m).
+\end{equation}
+To check this let \(g(x)=x(T-x)\). The second difference of
+\(g\) at \(m\) with steps \(\pm q\) is \(-2q^2\) before
+reduction. Reducing modulo \(T\) adds \(2T(q-m)_+\) and
+\(2T(m+q-T)_+\), where \(x_+=\max(x,0)\). Subtract this
+difference from \(2qs\). The result is
+\(2T(q-(q-m)_+-(m-s)_+)\), giving \eqref{second} by considering
+the two comparisons of \(m\) with \(q,s\).
+
+The sign of the next difference of \(N(k)/k\) is the sign of
+\[
+                  D(k)=kN(k+1)-(k+1)N(k).
+\]
+Now \(D(k)-D(k-1)\) is \(k\) times the left side of
+\eqref{second}. On the interval of available positive levels,
+binary search for the first nonnegative comparison. If none
+occurs take the last level. Empty and singleton intervals need
+no comparisons. This takes \(O(L)\) steps per piece, with
+\(O(L)\)-bit integers. The minimum among these candidates and
+the endpoints is rational, attained, and found in polynomial bit
+time.
+\end{proof}
+
+\section{When the change must be reversible}\label{reversible}
+Suppose we must also preserve every failure of a fitting sum.
+This is the equivalence requirement of Section~\ref{entry}.
+We give a finite calculation for this older choice of domain
+\cite{LA,Santos,MD1,LC}. The distinction between a minimum and
+an infimum now matters.
+
+\begin{lemma}\label{onebend}
+For an integral wall \(D\ge\max(a,b)\), the positive real ratios
+\(t\) admitting a new wall with exactly the original fitting
+pairs form an open interval \(I_D\). Its rational points are
+the admissible rational ratios. On its closure the shortest wall \(S_D(t)\)
+has at most two affine pieces. The endpoints of the interval and
+the coefficients of the pieces are computable in polynomial
+bit time.
+\end{lemma}
+\begin{proof}
+An admissible new wall exists exactly when each fitting value
+\(i+jt\) is strictly below each excluded value \(h+rt\).
+Then \(S_D(t)\) itself works. In particular
+\[
+ \fl{D/a}\le S_D(t)<\fl{D/a}+1,\qquad
+ t\le S_D(t)<(\fl{D/b}+1)t .
+\]
+For the exclusion comparisons keep only the first excluded
+value at each \(r=0,\ldots,\fl{D/b}\), and
+\((h,r)=(0,\fl{D/b}+1)\). The first excluded intercepts have
+negatives \(\fl{(br-D-1)/a}\). Use the hull construction in
+Lemma~\ref{hull} on these negatives and on the fitting values.
+After adjoining the extra pair, every comparison needed is
+between entries of two lists of \(O(L)\) lines, with \(D=W\)
+or \(H\). Intersect the corresponding strict linear inequalities
+in \(t\). They give a bounded open interval containing \(b/a\),
+with positive rational endpoints.
+
+Suppose the shortest wall had two consecutive bends
+\(p/q<r/s\) inside the interval, with both fractions in lowest
+terms. Let \(i+jt\) be the line between them. Its left neighbor
+has smaller slope, so \(j\ge q\). Its right neighbor has smaller
+intercept, so \(i\ge r\). If \(i\ge p\), the pair \((i-p,j+q)\)
+ties the maximum at \(p/q\). It must then be an original fitting
+pair by reversibility, but it beats the maximum just to the right.
+Likewise, if \(j\ge s\), the pair \((i+r,j-s)\) ties at
+\(r/s\) and beats the maximum just to the left. This leaves
+\(r\le i<p\) and \(q\le j<s\), contradicting \(p/q<r/s\).
+Continuity extends the pieces to the closed interval.
+\end{proof}
+
+\begin{theorem}\label{reversiblesearch}
+For common equivalences one can find the infimum of the unrounded
+modular bound, decide attainment and exhibit a change attaining
+the best rounded bound, all in polynomial bit time. For independent
+equivalences a list of at most thirteen actual tests, chosen
+independently of \(n\), determines the interval of passing integer
+splits. Two of these \(O(L)\)-bit tests suffice for any rejection.
+\end{theorem}
+\begin{proof}
+Proposition~\ref{unit} still applies, with the ratios restricted
+to their admissible intervals. Indeed, shortening a wall down
+to its support value preserves every exclusion. For the common
+test take \(t\) in \(I_W\cap I_H\). For the independent test
+take \((z,w)\) in \(I_W\times I_H\). By continuity the infimum
+and the passing splits can be computed on the closures.
+Interchanging the labels in each case gives the other choice of
+unit.
+
+Put \(P=\fl{W/a}\), \(Q=\fl{H/a}\). The two walls now stay
+in the \emph{same} closed unit square throughout the calculation.
+Its only dividing line in \eqref{faces} is
+\begin{equation}\label{singlecut}
+                       X+Y=P+Q+1 .
+\end{equation}
+For common changes use the interval endpoints, the possible
+bend of each wall, and the crossing of \eqref{singlecut}.
+If equality holds on a segment its endpoints are already
+included. On each intervening interval the quotient is affine
+in \(1/t\). Evaluate the endpoints and one interior point of
+each interval. This also decides attainment, since an interior
+minimum strictly between consecutive listed points requires
+constancy on that piece.
+
+For independent changes start with the grid whose coordinates
+are the two endpoints on each axis and any interior bend.
+Each rectangle of this grid has affine walls. The cut
+\eqref{singlecut} separates two affine formulas for the slack.
+It suffices to test the corners and the ends of the cut in each
+rectangle. A cut along an edge adds no point. We next count
+how many tests are needed after both choices of unit.
+
+Reversing the unit replaces \(z,w\) by \(1/z,1/w\) and the
+walls by \(X/z,Y/w\). Thus the grid is the same with the
+orders reversed. At coincident points the two left sides are
+proportional, since \(l/z+k/w=(zk+wl)/(zw)\), and we keep
+only the stronger row. If one wall has no bend, there are at
+most six corners. The cut has at most two new endpoints on
+the outer boundary by monotonicity, and at most one new point
+on the single possible interior grid line. A constant segment
+requires only its ends, which are grid points. This gives at
+most \(6+2\cdot3=12\).
+
+Suppose both walls bend. On a grid rectangle write
+\[
+                  X=i+jz,\qquad Y=h+sw.
+\]
+Define
+\[
+                E_c=\frac{i}{P+c}+\frac{h}{Q+c}-1
+                      \qquad(c=0,1).
+\]
+Here is the reason for these signs. On a ray \((z,w)=r(z_0,w_0)\),
+divide the inequality by \(r\). Its left side is fixed, and
+by \eqref{faces} the right side is the larger of two expressions
+\[
+      (Q+c)jz_0+(P+c)sw_0+(P+c)(Q+c)E_c/r,\quad c=0,1 .
+\]
+
+At the bend \(p/q\) of \(X\), the first line has \(i\ge p\)
+and \(j<q\). Indeed its neighbor has an intercept smaller by
+a positive multiple of \(p\). If \(j\ge q\) the pair
+\((i+p,j-q)\) would tie and beat the first line on its left.
+For the last line \(j\ge q\) and \(i<p\) by the reverse
+argument. Since \(P\le X(p/q)<P+1\), the first intercept
+is at least \((P+1)/2\), the last at most \(P/2\).
+The same holds for \(Y\).
+Thus on the rectangle with both first lines the two \(E_c\)
+are nonnegative. Move outward on the ray to the first bend
+encountered. On the rectangle with both last lines they are
+nonpositive. Move inward to a bend. Neither move weakens the
+test. It suffices to keep the other two rectangles, in which
+one wall uses its first line and one its last. Their boundaries
+include the edges reached by these moves.
+
+These two rectangles share the center of the grid. Count it
+and the two diagonally opposite outer corners once each.
+We claim that each rectangle needs at most five further tests
+across the two units. Write \(A,B\) for its local lower left
+and upper right corners. Each unit contributes at most two
+new ends of its cut. If fewer than four new ends arise in
+total, keeping both \(A,B\) suffices.
+
+Otherwise each unit has its local \(A\) strictly below the cut
+and \(B\) strictly above. In that unit drop \(A\) if \(E_0\ge0\)
+by moving outward until the cut or the far boundary. Drop \(B\)
+if \(E_1\le0\) by moving inward. The endpoint in either case
+lies on a segment whose ends are kept, as the cut separates
+\(A\) and \(B\). Since \(E_0\ge E_1\), at most one is needed.
+
+To compare units let \(R=\fl{W/b},\ S=\fl{H/b}\). In the
+other unit \(E'_c=j/(R+c)+s/(S+c)-1\). At an interior point
+we have
+\[
+   P-i\le jz<P+1-i,\qquad R-j\le i/z<R+1-j .
+\]
+All lower bounds are nonnegative. Multiplying gives
+\(i/P+j/R\ge1\) and \(i/(P+1)+j/(R+1)<1\).
+The second wall gives the same comparisons with \(h,s,Q,S\).
+Consequently \(E_0+E'_0\ge0\) and \(E_1+E'_1<0\).
+Both units cannot need their respective local lower left corners,
+nor both their upper right ones. Since reversing the unit
+interchanges \(A,B\), at most one physical corner remains.
+This proves the claim and gives \(3+2\cdot5=13\) tests.
+The envelope algorithm of Theorem~\ref{linear} also needs at
+most this many rows, since each retained line must be present in
+any equivalent sublist. Figure~\ref{fig:thirteen} shows one
+example. Apply the interval argument of Section~\ref{independent}.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=.93cm,y=.93cm,font=\small]
+\newcommand{\bowgrid}[4]{%
+  \fill[tilev!32] (0,#2) rectangle (#1,4.68)
+                  (#1,0) rectangle (5.44,#2);
+  \draw[tileink] (0,0) rectangle (5.44,4.68)
+          (#1,0)--(#1,4.68) (0,#2)--(5.44,#2);
+  \node at (2.72,5.27) {Unit length \(#3\)};
+  \draw[ochreline,line width=1.1pt] #4;
+  \foreach \x in {0,#1,5.44}{
+    \foreach \y in {0,#2,4.68}
+    \fill[tileink] (\x,\y) circle (2.15pt);}}
+\begin{scope}
+\bowgrid{2.38}{2.08}{17}{(0,2.947)--(2.38,2.73)--(3.173,2.08)--(3.808,0)}
+\foreach \x/\t in {0/{11/9},2.38/{5/4},5.44/{9/7}}
+  \node[below=3pt] at (\x,0) {\(\t\)};
+\foreach \y/\t in {0/{6/5},2.08/{11/9},4.68/{5/4}}
+  \node[left=3pt] at (0,\y) {\(\t\)};
+\foreach \x/\y in {0/2.947,2.38/2.73,3.173/2.08,3.808/0}
+  \draw[ochreline,fill=white,thick] (\x,\y) circle (2.25pt);
+\foreach \x/\y in {3.173/2.08,5.44/0,5.44/2.08}
+  \draw[tealline,line width=1pt] (\x,\y) circle (5pt);
+\end{scope}
+\begin{scope}[shift={(7.8,0)}]
+\bowgrid{2.992}{2.553}{21}{(1.87,4.68)--(2.992,4.32)--(4.566,2.553)--(4.915,0)}
+\foreach \x/\t in {0/{7/9},2.992/{4/5},5.44/{9/11}}
+  \node[below=3pt] at (\x,0) {\(\t\)};
+\foreach \y/\t in {0/{4/5},2.553/{9/11},4.68/{5/6}}
+  \node[left=3pt] at (0,\y) {\(\t\)};
+\foreach \x/\y in {1.87/4.68,2.992/4.32,4.566/2.553,4.915/0}
+  \draw[ochreline,fill=white,thick] (\x,\y) circle (2.25pt);
+\foreach \x/\y in {2.992/2.553,5.44/0,4.915/0,4.566/2.553}
+  \draw[tealline,line width=1pt] (\x,\y) circle (5pt);
+\end{scope}
+\end{tikzpicture}
+\caption{Ratios \(z\) across and \(w\) up for \(260\times286\)
+and \(17\times21\). Each chart has nine corners and four more
+points on the cut. Shading marks the rectangles still needed
+after the ray argument. The outer rings mark the seven tests
+left by the envelope calculation for both charts together.}
+\label{fig:thirteen}
+\end{figure}
+
+It remains to move a limiting test into the allowed domain.
+Let \(d\) be a common denominator of the two ratios, say the
+least common multiple. For integer counts, a violated inequality
+in \eqref{star} fails by at least \(1/d\), by \eqref{faces}.
+Move both ratios a fraction
+\[
+                 \frac{1}{d(1+2T^3)},\qquad T=W+H+n+2,
+\]
+of the way toward \(b/a\). Every strict violation at total \(n\)
+persists. Indeed, per unit of this fraction the change of either
+ratio is at most \(T\), the support slopes are at most \(W,H\)
+respectively, and the two partial slopes of \(F\) are at most
+\(H+1,W+1\). Hence the slack varies at rate at most
+\(T(W(H+1)+H(W+1)+n)<2T^3\). This uses only \(O(L)\) bits.
+Use \(n=\fl{WH/(ab)}+1\) for the entire list. The estimate
+then covers every split with this total or less. Area at the
+original lengths excludes every split at this last total, so
+the moved list excludes the same splits and, by downward
+closure, all larger totals. This uniform perturbation concerns
+integer counts only.
+
+For a common minimizing point apply the same argument with \(n\)
+one above the floor of the infimum. The moved ratio attains
+the desired rounded value.
+\end{proof}
+
+\section{What the tests can distinguish}\label{limits}
+Letchford and Amaral \cite{LA} give the first example at the
+end of Section~3 and report the second in their closing
+discussion, crediting Neli{\ss}en. See also Martins and Dell
+\cite[Section~6]{MD2} for the first example. Here we compare
+the full families of inequalities on these boards. Each
+comparison extends to arbitrarily large boards with coprime
+tile lengths.
+
+\subsection*{Why changing the axes separately helps}
+\begin{proposition}\label{fourteen}
+For \(3\times4\) tiles on \(14\times13\), every common modular
+bound permits \(15\). So do all the independent area tests with
+one and the same integer split. Two independent modular tests
+give the correct upper bound \(14\).
+\end{proposition}
+\begin{proof}
+For the independent area tests take \(k=9,l=6\).
+Normalize the long side to one and write \(z,w\) for the
+images of the short side. Then \(X\ge\max(3,2+2z)\) and
+\(Y\ge\max(3,1+3w)\). Consequently
+\[
+            XY\ge 3X+3Y-9\ge 6z+9w .
+\]
+This proves every area test, since dividing the two axes
+by separate positive factors preserves an area comparison.
+
+For the common tests let the new lengths be \(u,v\) for \(3,4\)
+respectively. Clear denominators and take any modulus \(m>0\)
+dividing \(u\) or \(v\). The walls must be at least
+\[
+                 A=2u+2v,\qquad B=\max(3u+v,3v).
+\]
+If \(2v\le3u\), put \(p=3u-2v,\ q=2u-v\). The spare area
+\(AB-15uv\) is exactly \(pq\). If \(m\mid u\), the distances up
+to multiples of \(m\) from \(A,B\) are at most \(p,q\) since
+\(A+p=B+q=5u\). If a remainder vanishes the loss is zero.
+Otherwise the product of the two distances bounds the loss
+from above. For \(m\mid v\), use \(A=3v+q,\ B=3v+p\)
+and the product of the remainders. If \(2v\ge3u\), now
+\(B=3v,\ A=5u+(2v-3u)\). The spare area is \(3v(2v-3u)\).
+The loss vanishes for \(m\mid v\) and is at most this spare
+area for \(m\mid u\). Thus no common test excludes \(15\).
+Taking \(u=2,\ v=3\) yields a bound of \(15\).
+
+For independent changes, take \(w=3/2\) in \eqref{smallXY}.
+Taking \(z=5/4\) and \(7/4\) gives wall pairs
+\((9/2,9/2)\) and \((11/2,9/2)\). The loss is \(1/4\)
+in each case. The two inequalities are
+\[
+                    5k+6l\le80,\qquad 7k+6l\le98 .
+\]
+At total \(15\) the first requires \(k\ge10\) and the second
+\(k\le8\). Two columns of each orientation attain \(14\)
+as in Figure~\ref{fig:fourteen}.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.31cm,y=.31cm,font=\small]
+ \tilegrid{0}{0}{4}{3}{2}{4}
+ \tilegrid{8}{0}{3}{4}{2}{3}
+ \draw[tileink,thick] (0,0) rectangle (14,13);
+ \node[below] at (4,-.2) {\(8\) wide};
+ \node[below] at (11,-.2) {\(6\) tall};
+ \node[above] at (7,13.5) {\(14\) tiles fit};
+ \begin{scope}[shift={(18,0)},x=.49cm,y=.31cm]
+  \node[above] at (7.5,13.5) {A trial with \(15\) tiles};
+  \foreach \j/\y/\top in {0/2/0,1/6/8,2/10/10}{
+    \draw[black!50] (0,\y)--(15,\y);
+    \foreach \x in {0,...,15}{\fill[black!38] (\x,\y) circle (1.25pt);}}
+  \draw[tileink,very thick] (0,2)--(15,2);
+  \foreach \x in {0,...,15}{
+      \fill[tileink] (\x,2) circle (1.7pt);
+      \node[below,font=\scriptsize] at (\x,1.72) {\(\x\)};}
+  \draw[tealline,line width=1.6pt] (10,10)--(15,10);
+  \draw[ochreline,line width=1.6pt] (0,6)--(8,6);
+  \foreach \x in {10,...,15}{\fill[tealline] (\x,10) circle (2.5pt);}
+  \foreach \x in {0,...,8}{\fill[ochreline] (\x,6) circle (2.5pt);}
+  \draw[tealline,dashed] (10,10)--(10,2.2);
+  \draw[ochreline,dashed] (8,6)--(8,2.2);
+  \node[above,anchor=south west,inner sep=1.5pt] at (0,10.4)
+       {\(5k+6l\le80\)};
+  \node[tealline,above] at (12.5,10.4) {\(k\ge10\)};
+  \node[ochreline,above] at (4,6.4) {\(k\le8\)};
+  \node[anchor=south east,inner sep=1.5pt] at (15,6.4)
+       {\(7k+6l\le98\)};
+  \node[below] at (7.5,-.2) {Number \(k\) of wide tiles};
+ \end{scope}
+\end{tikzpicture}
+\caption{Two grids fit on \(14\times13\). The unused strip at
+the top is one unit high. With one more tile the two tests would
+have to admit a common dot in the right panel.}
+\label{fig:fourteen}
+\end{figure}
+
+\subsection*{Why two scales still do not suffice for pallet loading}
+\begin{proposition}\label{gap}
+For \(3\times5\) tiles on \(24\times22\) the best independent
+bound is \(35\). Exactly \(34\) tiles fit.
+\end{proposition}
+
+We use a consequence of \eqref{faces}. If \(X\ge i,Y\ge j\)
+or \(X\le i,Y\le j\), for nonnegative integers \(i,j\), then
+\begin{equation}\label{plane}
+                  F(X,Y)\ge jX+iY-ij .
+\end{equation}
+Indeed the loss is at most \((X-i)(Y-j)\) by the product of
+the remainders in the first case, or of the complements in the
+second, with integral coordinates treated separately.
+
+\begin{proof}
+We first show that \(k=20,l=15\) pass every test. With the
+short side normalized to one,
+\[
+ X=\max(8,3+3z,1+4z),\qquad
+ Y=\max(7,4+2w,4w).
+\]
+Use \eqref{plane} at \((8,7)\). The minimum of \(7X-20z\)
+is \(68/3\) at \(5/3\). That of \(8Y-15w\) is \(67/2\)
+at \(3/2\). Their sum exceeds \(56\).
+
+When the long side is one, the target is \(15z+20w\) and
+\[
+ X=\max(8z,3+3z,4+z),\qquad
+ Y=\max(7w,2+4w,4).
+\]
+If \(X,Y\le5\), apply \eqref{plane} at \((5,5)\) and take the
+middle terms of the maxima. For \(X\ge5\) use \((5,4)\),
+since \(Y\ge4\). The two lower bounds are then
+\(4X-15z\ge51/5\) and \(5Y-20w\ge10\).
+For \(Y\ge5\) use \((4,5)\) and
+\(5X-15z\ge15,\ 4Y-20w\ge16/3\).
+These minima follow by evaluating the adjacent line intersections.
+Thus the split passes. Original area rules out \(36\).
+In fact, with the long side one, the two choices
+\((z,w)=(12/20,11/20)\) and \((3/6,4/6)\)
+force \(k\ge20\) and \(k\le20\), respectively, at total \(35\).
+
+Now suppose \(35\) tiles fit and floor the coordinates. They leave
+only \(24\cdot22-35\cdot15=3\) vacant cells. Group the cells by
+the two coordinate residues modulo five. In the resulting five by
+five array every horizontal tile contributes equally across the
+five column classes at a fixed row residue. The contribution of
+each vertical tile to any column class is constant in the row
+residue. The board has five columns of each residue \(0,1,2,3\).
+Consequently the vacancy vectors of any two of these classes differ
+by a constant in all five entries. Since there are only three vacant
+cells, they must be equal. Four identical nonzero vectors would
+cost at least four vacancies. Thus the only columns that can have
+vacancies are \(4,9,14,19\), numbered from zero.
+
+The only solution to \(3i+5j=22\) in nonnegative integers is
+\((4,2)\). Every full column therefore contains two vertical
+tiles. In the eight columns congruent to zero modulo three
+every vertical tile occurs once, and column nine is the sole
+possible exception to fullness. The seven full columns use
+fourteen of the fifteen vertical tiles. Column nine contains
+one vertical tile, so loses at least two cells since
+\(22-5\equiv2\bmod 3\). Applying the same argument at residue
+two forces another two vacant cells in column fourteen.
+This contradicts the total of three. Figure~\ref{fig:miss} gives
+a placement of \(34\).
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.245cm,y=.245cm,font=\small]
+ \tilegrid{0}{0}{3}{5}{8}{2}
+ \tilegrid{0}{12}{3}{5}{1}{2}
+ \tilegrid{4}{10}{5}{3}{4}{4}
+ \draw[tileink,thick] (0,0) rectangle (24,22);
+ \node[above] at (12,23) {\(16+2+16=34\) tiles};
+ \begin{scope}[shift={(30,0)}]
+   \node[above] at (12,23) {Vacancy test at \(35\) tiles};
+   \foreach \x in {4,9,14,19}
+     \fill[tileh] (\x,0) rectangle ++(1,22);
+   \foreach \x in {9,14}
+     \fill[tealline] (\x,0) rectangle ++(1,22);
+   \foreach \x in {0,...,24} \draw[tileink!50,thin] (\x,0)--(\x,22);
+   \draw[tileink,thick] (0,0) rectangle (24,22);
+   \foreach \x in {4,9,14,19} \node[below] at ({\x+.5},0) {\(\x\)};
+   \foreach \x in {0,3,...,21} \draw[white,line width=.5pt,fill=tileink] ({\x+.5},20.5) circle (1.95pt);
+   \foreach \x in {2,5,...,23} \draw[tileink,fill=white] ({\x+.5},1.5) circle (1.7pt);
+ \end{scope}
+\end{tikzpicture}
+\caption{A \(24\times22\) board. At right, only the four shaded
+columns could contain vacancies. The filled dots select eight
+columns with just one possible exception, column \(9\). The
+open dots give the second test, with exception \(14\). The two
+dark columns would each need at least two vacant cells.}
+\label{fig:miss}
+\end{figure}
+
+\begin{corollary}\label{large}
+Both phenomena occur on families with coprime tile sides and
+both board lengths exponentially large in the input length.
+\end{corollary}
+\begin{proof}
+In either example choose any \(t>4\) divisible by \(3\). Replace
+\(a,b\) by \(at,bt+1\) and each wall \(D\) by
+\(Dt+\fl{D/b}\). The new sides are coprime since \(a=3\)
+divides \(t\). The profiles are unchanged. A fitting pair has
+\(j\le\fl{D/b}\) and still fits, whereas an excluded pair now
+needs at least \((D+1)t\). Both the actual optimum and the test
+results are invariant, the former by Lemma~\ref{transport} in
+both directions and the latter by the definition of a test.
+The input length is \(4\log_2 t+O(1)\). The counts in these
+two families stay bounded.
+\end{proof}
+
+\subsection*{Why one-way changes matter}
+\begin{proposition}\label{equiv-gap}
+On \(39\times15\) with tiles \(4\times5\), the best common
+modular bound is \(27\). Restricted to equivalent instances,
+the infimum is \(86/3\), never attained. The best rounded
+bound in this class is \(28\).
+\end{proposition}
+\begin{proof}
+A \(9\times3\) grid with tile width four gives \(27\). Sending
+both lengths to one gives new walls \(9,3\), proving optimality.
+
+For an equivalent change to integer lengths \(u,v\) write
+\(t=v/u\) and divide the new walls by \(u\), obtaining \(X,Y\).
+The pairs \((6,3),(0,3)\) fit on the respective axes, but eight
+fives do not fit on the first wall. Thus
+\[
+           6+3t\le X<\min(8t,10),\qquad 3t\le Y<4,
+           \qquad 5v\ge6u+1 .
+\]
+Apply \eqref{plane} at the upper corner \((10,4)\) to get
+\[
+       F(X,Y)/t\ge(4X+10Y-40)/t
+          \ge42-16/t\ge\frac{86}{3}+\frac{8}{3v}.
+\]
+With modulus \(t\) we get
+\(tF(X/t,Y/t)\ge3X\ge18+9t>42-16/t\),
+since \(9t+16/t\ge24\) and \(t<4/3\).
+Smaller divisors cannot improve these bounds by
+Proposition~\ref{unit}.
+
+For \(h=0,1,2,\ldots\) take
+\[
+ (u,v)=(4+5h,5+6h),\qquad
+ (uX,uY)=(39+48h,15+18h).
+\]
+These sides are coprime since \(5v-6u=1\).
+At each successive second entry starting at zero the greatest
+first entries are \(9,8,7,6,4,3,2,1\) and \(3,2,1,0\),
+as before. To check this, use \(6/5<t\le5/4\),
+\(X=6+3t,\ Y=3t\), and take floors of \(X-jt,Y-jt\)
+until the first negative result. The two fractional parts
+are \(3t-3>1/2\), giving equality throughout the first
+estimate. Now let \(h\) grow. For \(h=1\) the rounded value
+is already \(28\). Figure~\ref{fig:equiv} shows the whole
+interval, obtained by the same floor comparisons.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small]
+\begin{scope}[x=1.35cm,y=.92cm]
+ \node at (2.15,5.20) {Admissible first wall};
+ \draw[->] (-.28,0)--(4.82,0) node[below] {\(t\)};
+ \draw[->] (-.28,0)--(-.28,4.85) node[above left] {\(X\)};
+ \foreach \y/\lab in {.5/{9.6},2/{9.75},4.5/{10}}{
+    \draw[black!18] (-.28,\y)--(4.35,\y);
+    \node[left] at (-.28,\y) {\(\lab\)};}
+ \fill[tilev!35] (0,.5)--(2.45,4.5)--(4.2,4.5)--(2.45,2)--cycle;
+ \draw[ochreline,densely dashed,line width=1pt] (0,.5)--(2.45,4.5)--(4.2,4.5);
+ \draw[tealline,line width=1.15pt] (0,.5)--(2.45,2)--(4.2,4.5);
+ \node[above left,ochreline] at (1.48,2.92) {\(8t\)};
+ \node[below right,tealline] at (.66,.95) {\(6+3t\)};
+ \node[right,tealline] at (3.12,2.62) {\(1+7t\)};
+ \foreach \x/\lab in {0/{6/5},2.45/{5/4},4.2/{9/7}}{
+    \draw (\x,0)--(\x,-.09) node[below] {\(\lab\)};}
+ \foreach \x/\y in {0/.5,4.2/4.5}
+    \draw[tealline,fill=white,thick] (\x,\y) circle (2.6pt);
+ \fill[tealline] (2.45,2) circle (2.2pt);
+\end{scope}
+\begin{scope}[shift={(8.25cm,0)},x=.98cm,y=.92cm]
+ \node at (2.4,5.2) {Modular upper bound};
+ \draw[->] (-.23,0)--(5.36,0) node[above right] {\(1/t\)};
+ \draw[->] (-.23,0)--(-.23,4.85);
+ \foreach \y/\lab in {.5/{86/3},1.5/{29},4.5/{30}}{
+   \draw[black!18] (-.23,\y)--(5,\y);
+   \node[left] at (-.23,\y) {\(\lab\)};}
+ \draw[tealline,line width=1.15pt] (0,4.5)--(2,2.1)--(5,.5);
+ \node[right] at (1.22,3.88) {\(58-36/t\)};
+ \node[above] at (3.79,1.72) {\(42-16/t\)};
+ \foreach \x/\lab in {0/{7/9},2/{4/5},5/{5/6}}
+   \draw (\x,0)--(\x,-.09) node[below] {\(\lab\)};
+ \foreach \x/\y in {0/4.5,5/.5}
+    \draw[tealline,fill=white,thick] (\x,\y) circle (2.6pt);
+ \fill[tealline] (2,2.1) circle (2.2pt);
+\end{scope}
+\end{tikzpicture}
+\caption{Equivalent changes for \(39\times15\) and \(4\times5\).
+At left, after sending four to one, the first wall must reach the
+solid curve and stay below the dashed one. At right, take the
+shortest walls. The second wall is \(3t\), so modulus \(t\)
+only gives area. The bound with modulus one is linear on each
+piece in \(1/t\). Its lowest point is excluded.}
+\label{fig:equiv}
+\end{figure}
+
+\subsection*{A two-test certificate on Cover IIIB}\label{cover}
+Consider the row \((164,135,23,7)\) of the public table
+\cite{coverdata}. It records a lower count of \(136\) and an
+upper count of \(137\). We give both sides of the exact answer
+here. This comparison is relative to the table. We make no claim
+of priority for the numerical optimum.
+
+\begin{proposition}\label{cover-prop}
+The maximum number of \(7\times23\) tiles in \(164\times135\)
+is \(136\). The best common modular bound is \(137\).
+\end{proposition}
+\begin{proof}
+With \(23\) normalized to one, \(X\ge7,\ Y\ge5\) and
+\[
+                 X\ge5+7t,\qquad Y\ge\max(4+6t,1+16t).
+\]
+Use \eqref{plane} at \((7,5)\). This gives
+\(F\ge\max(18+77t,-3+147t)\ge137t\).
+At \(t=3/10\) the two supports are \(71/10,58/10\), attaining
+equality. With \(7\) normalized to one, \(X\ge23,\ Y\ge19\)
+and
+\[
+                X\ge7+5t,\qquad Y\ge\max(16+t,6+4t).
+\]
+The plane at \((23,19)\) gives
+\(F\ge\max(64+118t,-166+187t)\ge137t\).
+
+For independent tests use the following ratios. The last column
+counts \(k\) tiles of width \(23\), \(l\) of width \(7\).
+\[
+\begin{array}{c|cc|cc|l}
+ \text{unit}&z&w&X&Y&\text{inequality}\\\hline
+ 23&4/13&3/10&93/13&58/10&39k+40l\le5378\\
+  7&7/2&10/3&49/2&58/3&21k+20l\le2841
+\end{array}
+\]
+The support entries follow by taking the number of long sides
+from \(0\) through \(7\) on the first wall and through \(5\)
+on the second and maximizing the number of remaining short sides.
+Adding gives \(60(k+l)\le8219\), just one unit short of
+\(60\cdot137\). Figure~\ref{fig:cover} supplies the \(136\) tiles.
+\end{proof}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[x=.063cm,y=.063cm,font=\small]
+ \fill[tileink] (0,0) rectangle (164,135);
+ \tilegrid{0}{0}{7}{23}{1}{5}
+ \tilegrid{7}{0}{23}{7}{1}{19}
+ \foreach \x in {30,97}{
+  \begin{scope}[shift={(\x,0)}]
+   \tilegrid{0}{42}{7}{23}{3}{1}
+   \tilegrid{21}{44}{23}{7}{2}{3}
+   \tilegrid{0}{0}{23}{7}{1}{6}
+   \tilegrid{23}{21}{7}{23}{3}{1}
+   \tilegrid{44}{23}{23}{7}{1}{3}
+   \tilegrid{23}{0}{23}{7}{1}{3}
+   \tilegrid{46}{0}{7}{23}{3}{1}
+   \tilegrid{0}{65}{7}{23}{3}{3}
+   \tilegrid{21}{65}{23}{7}{2}{10}
+  \end{scope}}
+ \draw[tileink,thick] (0,0) rectangle (164,135);
+ \foreach \x/\y/\z in {0/30/24,30/97/56,97/164/56}{
+   \draw[tileink,thin] (\x,138)--(\x,141)--(\y,141)--(\y,138);
+   \node[above] at ({(\x+\y)/2},142) {\(\z\) tiles};}
+ \foreach \x in {0,30,97,164} \node[below] at (\x,-1) {\(\x\)};
+\end{tikzpicture}
+\caption{The lower certificate on \(164\times135\).
+After the first two grids the same \(67\)-wide pattern appears
+twice. It has nine grids and \(56\) tiles. Dark areas are vacant.
+The pattern was obtained by a recursive five-block search
+of the kind described in \cite{BLM}.}
+\label{fig:cover}
+\end{figure}
+
+\begin{proposition}\label{cover-cont}
+Even for nonnegative real orientation counts the exact independent
+modular bound on this board is \(8219/60\).
+\end{proposition}
+\begin{proof}
+It remains to check that simultaneous equality in the two
+displayed tests gives a split passing every test. This split is
+\[
+                     k=304/3,\qquad l=713/20 .
+\]
+With unit \(7\) the same wall enumeration gives
+\[
+ X=\max(23,20+z,7+5z,7z),\quad
+ Y=\max(19,16+w,6+4w,2+5w).
+\]
+Above \(z=7/2\), \(F\) increases with slope at least
+\(7\cdot19>k\). Above \(w=10/3\) the corresponding slope is
+at least \(4\cdot23>l\). Thus clip the ratios at these two
+values when minimizing \(F-kz-lw\). In the remaining rectangle
+the two slopes of \(F\) are at most \(5\cdot20<k\) and
+\(1\cdot25<l\), by \eqref{faces}. The minimum is at the
+displayed corner, with value zero.
+
+With unit \(23\) we minimize \(F-lz-kw\), where
+\begin{align*}
+ X&=\max(7,5+7z,1+20z,23z),\\
+ Y&=\max(5+2w,4+6w,1+16w,19w).
+\end{align*}
+Clip at \(z=4/13,\ w=3/10\). Indeed the respective slopes
+above these values are at least \(20\cdot5>l,\ 16\cdot7>k\).
+In the remaining rectangle \(7\le X<8,\ 5\le Y<6\) and
+\(X+Y\le93/13+58/10<13\). Thus \(F=5X+7Y-35\).
+Its slopes are at most \(35<l\) and \(42<k\).
+Again the minimum slack is zero.
+\end{proof}
+
+\section{The full class of equivalent paper sizes}\label{profiles}
+We now return to A0. In this section write lengths in decreasing
+order and use the first index of each fitting pair for the
+\emph{longer} sheet side. In \eqref{iso-area}, multiplying the
+four new lengths by \(37/27\) and rounding down recovers
+\(1189,841,37,26\), respectively. The floor inequality applies
+also to a row of any \(i+j\) lengths. Thus the two instances
+have identical profiles.
+
+\begin{theorem}\label{five}
+An integral board of sides \(A,B\) with tile sides \(u,v\)
+has the same two fitting profiles as the A10-on-A0 instance
+if and only if
+\begin{equation}\label{five-tests}
+ \begin{aligned}
+ 4u+40v\le A,\qquad &23u+13v\le A<16u+23v,\\
+                    &15u+11v\le B<8u+21v .
+ \end{aligned}
+\end{equation}
+Equivalently, the full list consists of
+\begin{equation}\label{parameter}
+ \begin{aligned}
+    u&=10x+17y,      & v&=7x+12y,\\
+    A&=321x+548y-p,  & B&=227x+388y-q ,
+ \end{aligned}
+\end{equation}
+where \(x,y\) are arbitrary positive integers,
+\(1\le p\le\min(x,y)\), and \(1\le q\le y\).
+The unique componentwise minimum is \((868,614,27,19)\).
+\end{theorem}
+\begin{proof}
+For the original lengths the five sums in \eqref{five-tests}
+are \(1188,1189,1190,841,842\), in order. Thus the tests
+are necessary. They give the two positive integers
+\[
+                x=12u-17v,\qquad y=10v-7u .
+\]
+Solving for \(u,v\) and substituting gives \eqref{parameter}
+and exactly the stated ranges of \(p,q\).
+
+For sufficiency associate to every candidate pair of counts
+\((i,j)\) the two integers
+\[
+               r=10i+7j,\qquad s=17i+12j .
+\]
+Its old length is \(2r+s\), its new length \(rx+sy\).
+The two coordinates satisfy \(17r/10\le s\le12r/7\).
+It is enough to bound them as in the following table, with
+inequalities on pairs taken coordinate by coordinate.
+\[
+\begin{array}{c|c|c}
+ \text{old wall}&\text{if it fits, at most}
+                         &\text{if excluded, at least}\\ \hline
+ 1189&(320,548)\text{ or }(321,547)&(321,548)\\
+ 841 &(227,387)&(227,388)
+\end{array}
+\]
+Indeed \(2r+s\le1189\) gives \(r\le321,\ s\le548\),
+and both equalities together give \(1190\).
+If \(2r+s\ge1190\), then \(r\ge321\) and \(s\le547\)
+would force \(r\le321\) and hence \(2r+s\le1189\).
+For the shorter wall \(2r+s\le841\) implies \(r\le227\).
+If \(s\ge388\), then \(r\ge227\) and the sum is too large.
+Finally \(2r+s\ge842\) gives \(r\ge227\), while \(s\le387\)
+would give \(r\le227\), again impossible.
+
+The five displayed pairs are precisely the images of the five
+tests. Since \(x,y\) are positive, the bounds prove every
+required comparison. To minimize the four dimensions take
+\(x=y=p=q=1\). Increasing either \(x\) or \(y\) makes even the
+smallest possible values of both walls strictly larger.
+\end{proof}
+
+This corrects the assertion of minimality at the start of
+\cite[Section~3]{Friedrich}, in the sense of partition
+equivalence of \cite{MD1}. The two perfect sums there prevent
+shortening either wall while \emph{keeping the sheet dimensions
+fixed}. Theorem~\ref{five} allows these dimensions to change too.
+Friedrich's packing and its optimality are unaffected.
+
+\subsection*{Checking the lower bound}
+For reproducibility the grids of Figure~\ref{fig:iso} are listed
+below. Coordinates refer to the lower left corner after
+transposition of the data in \cite{data}. The first pair gives
+the origin and the second the numbers of columns and rows.
+\[
+\begin{array}{cc|cc}
+ \multicolumn{2}{c|}{37\times26}&\multicolumn{2}{c}{26\times37}\\
+ (x,y)&(c,d)&(x,y)&(c,d)\\ \hline
+ (0,0)&(30,4)&(1110,0)&(3,3)\\
+ (0,104)&(27,7)&(999,104)&(3,5)\\
+ (1077,111)&(3,28)&(0,286)&(38,5)\\
+ (988,289)&(1,7)&(1025,289)&(2,5)\\
+ (1014,474)&(1,7)&(0,471)&(39,5)\\
+ (1040,659)&(1,7)&(1051,474)&(1,5)\\
+ &&(0,656)&(40,5)\\ \hline
+ \multicolumn{2}{c|}{414\ \text{sheets}}&
+ \multicolumn{2}{c}{624\ \text{sheets}}
+\end{array}
+\]
+Direct comparison of the thirteen bounding rectangles gives
+containment and disjoint interiors. Lemma~\ref{transport}
+transports the grids to every instance in Theorem~\ref{five}.
+The reverse transport and \eqref{iso-area} prove the matching
+upper bound throughout the class.
+
+\section{Weights on the original board}\label{weights}
+Scaling also gives short formulas for cell weights of the kind
+used in \cite{Friedrich}. By flooring lower corners we may work
+with integral placements. Give each unit cell a nonnegative weight
+so that every possible placement of a tile covers total weight
+at least one. The total weight of the board then bounds the
+number of tiles. In a \emph{product} weighting the weight of
+cell \((i,j)\) has the form \(u_i v_j\) with nonnegative factors.
+
+\begin{proposition}\label{product}
+When both orientations fit, the minimum total of a product
+weighting equals
+\[
+                 \min_{t>0} X(t)Y(t)/t .
+\]
+The minimum is over real ratios. For rational ratios the same
+value is the infimum. It can be computed in polynomial bit time
+as a rational number or a quadratic irrational.
+\end{proposition}
+\begin{proof}
+Let \(p,q\) be the smallest sums of the vector \(u\) on an
+interval of \(a,b\) consecutive columns respectively. Define
+\(r,s\) from \(v\) in the same order. The two coordinates of a
+placement can be chosen independently, so \(qr,ps\ge1\). In
+particular all four numbers are positive. Laying each fitting
+sum end to end gives
+\[
+      \sum u_i\ge p X(q/p),\qquad \sum v_j\ge r Y(s/r).
+\]
+With \(t=\min(q/p,s/r)\) we have \(prt\ge1\), giving total
+weight at least \(X(t)Y(t)/t\).
+
+Conversely for each \(t>0\) use
+\[
+       u_i=S_{i+1}(t)-S_i(t),\qquad
+       v_j=(S_{j+1}(t)-S_j(t))/t .
+\]
+Telescoping and the inequalities in Lemma~\ref{transport}
+prove feasibility, with total exactly \(X(t)Y(t)/t\).
+
+On a common piece the expression is
+\(pr/t+ps+qr+qst\), using the notation of Section~\ref{common}.
+Check the endpoints of the clipped search there and the stationary
+point \(\sqrt{pr/(qs)}\) when defined, positive and on the piece.
+At such a point the value is \(ps+qr+2\sqrt{pqrs}\).
+Comparisons reduce to rational arithmetic by isolating radicals
+and squaring only after checking signs. Continuity gives the
+infimum over rational ratios.
+\end{proof}
+
+\subsection*{Where the inequalities sit among linear bounds}
+The base partition relaxation of Isermann as presented in
+\cite[eqs.~(5)--(11)]{LA} counts the total lengths occupied by
+each orientation over all horizontal and vertical slices. It
+asks for nonnegative weights on fitting pairs on each axis, with
+total weight bounded by the perpendicular wall length and with
+the two orientation totals realized on both axes. An unused
+part of the weight can be assigned to the empty pair.
+
+\begin{proposition}\label{lp}
+For prescribed nonnegative real orientation totals, the following
+implications hold.
+\begin{enumerate}
+\item A feasible fractional placement on the integer board
+implies all independent modular inequalities.
+\item All independent area inequalities imply the base partition
+relaxation after every allowed common change.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Letchford and Amaral \cite[Theorem~2]{LA} use a diagonal
+coloring to compare a linear program with the original Barnes
+bound. For the first implication we pull such a coloring back
+through the two changes of length.
+A fractional placement assigns a nonnegative mass to each integral
+tile position, with total mass at each cell at most one. The sum
+of the masses in each orientation must be its prescribed total.
+Use \eqref{xy} on the endpoints of every cell on each axis, with
+ratios \(z,w\). This divides the transformed board into rectangles,
+some possibly degenerate. After multiplying by a common denominator
+\(m\), assign to an original cell the number of cells of color
+\(m-1\) in its image, divided by \(m\), using the coloring of
+Lemma~\ref{color}. Every original tile covers images containing a
+transformed tile, since the maps are monotone and the increments
+are large enough. A horizontal tile therefore receives at least
+\(z\), a vertical tile at least \(w\). Summing with the placement
+masses gives \eqref{star}. Interchange the labels to finish.
+
+For the second implication suppose the new lengths are \(1,t\),
+with walls \(W'\ge X(t),H'\ge Y(t)\). The row condition asks for
+\((tl,k)\) in \(H'\) times the convex hull of the new fitting
+pairs for the first wall. It suffices to use the old pairs, since
+they are all still allowed. For every \(z>0\) the independent area
+test at \((z,t)\) gives
+\[
+                      tl+zk\le X(z)Y(t)\le H'X(z).
+\]
+These and the limiting axial tests are exactly the nonnegative
+support inequalities for the old hull. They suffice by separation,
+since this hull is closed under coordinatewise decrease within
+the nonnegative quadrant. Indeed a separating normal with negative
+components can have them replaced by zero without increasing the
+support value. The column condition \((tk,l)\) follows by fixing
+\(z=t\) and varying \(w\).
+\end{proof}
+
+The proposition concerns the base relaxation. Structural
+constraints such as those of Neli{\ss}en \cite{Nel} require
+separate analysis. In the first implication the orientation
+totals are real, whereas our decision test requires one integer
+split to work simultaneously.
+
+\begin{corollary}\label{integer}
+Suppose both orientations fit. For integral dimensions and
+prescribed integer orientation counts,
+the base partition relaxation is feasible if and only if it has
+integer profile multiplicities. At most three distinct profiles
+are needed on each axis. The largest total with an integer split
+is computable in polynomial bit time.
+\end{corollary}
+\begin{proof}
+With the original lengths, write \(P,Q\) for the convex hulls
+of \(\mathcal P_W,\mathcal P_H\). The two conditions are
+\[
+                      (bl,ak)\in H P,\qquad
+                      (bk,al)\in W Q .
+\]
+Apply the lattice-polygon theorem and triangle argument of
+Levy and Nathanson \cite{LN}. Every lattice point of an integer
+dilate \(dP\) is a sum of \(d\) lattice points of \(P\), drawn
+from at most three positions. Indeed, triangulate \(P\) using
+all its lattice points. Each triangle has
+area \(1/2\) by Pick's theorem. Its two edge vectors at a vertex
+thus form an integer basis. If a lattice point of \(dP\) divided
+by \(d\) lies in this triangle, its barycentric coefficients
+multiplied by \(d\) are nonnegative integers summing to \(d\).
+Use these as the multiplicities. All lattice points in \(P\)
+are fitting pairs by the wall inequality. Use the same argument
+in \(Q\). The two sets of profiles are chosen independently and
+need not come from a common placement.
+
+By Lemma~\ref{hull}, only \(O(L)\) support lines are needed
+for each hull. Add nonnegativity and the axial bounds. Substitute
+\(l=n-k\), intersect the integer intervals and search on \(n\)
+as before. This proves the algorithmic assertion.
+\end{proof}
+
+\section{Two explicit weights for paper sheets}\label{iso-weight}
+For the original \(1189\times841\) cells set
+\[
+     f(i)=\fl{19i/26},\qquad d_i=f(i+1)-f(i).
+\]
+Use zero-based cell indices. Every \(d_i\) is zero or one.
+The product weighting \(d_i d_j/513\) covers every possible
+sheet by at least one, since intervals of \(26,37\) steps
+contain at least \(19,27\) increases respectively. Its total
+is the area quotient of \eqref{iso-area}.
+
+A smaller total is obtained by keeping just those cells with
+\begin{equation}\label{marked}
+        d_i=d_j=1,\qquad f(i)+f(j)\equiv26\pmod{27}.
+\end{equation}
+Give each such cell weight \(1/19\). In any interval the
+increases are labeled by consecutive values of \(f\), so every
+sheet covers at least \(19\) marks. On the full board the labels
+run over \(868\) columns and \(614\) rows. The remainders modulo
+\(27\) are \(4,20\). No mark occurs in the \(4\times20\) excess
+corner since \(3+19<26\). Thus the number of marks is
+\[
+           \frac{868\cdot614-4\cdot20}{27}=19\,736
+                       < 19\cdot1{,}039 .
+\]
+The same total weight arises from the common modular test for
+the transformed lengths \(27,19\), with modulus \(27\).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.180cm,y=.180cm,font=\small]
+ \fill[tileh!40] (0,0) rectangle (37,26);
+ \foreach \x in {1,2,4,5,6,8,9,10,12,13,15,16,17,19,20,21,23,24,25,27,28,30,31,32,34,35,36}{
+   \foreach \y in {1,2,4,5,6,8,9,10,12,13,15,16,17,19,20,21,23,24,25}{
+     \fill[tilev!47] (\x,\y) rectangle ++(1,1);}}
+ \draw[white,step=1,line width=.22pt] (0,0) grid (37,26);
+ \foreach \x/\y in {12/25,13/24,15/23,16/21,17/20,19/19,20/17,21/16,23/15,24/13,25/12,27/10,28/9,30/8,31/6,32/5,34/4,35/2,36/1}{
+   \fill[tileink] (\x,\y) rectangle ++(1,1);}
+ \draw[tileink] (0,0) rectangle (37,26);
+ \node[above] at (18.5,27) {\(37\times26\) original cells};
+ \node[below] at (18.5,-1) {Keep the increases of \(f\).};
+ \draw[tileink,thick,->] (39,13)--(45,13);
+ \begin{scope}[shift={(47,3.5)}]
+    \fill[tilev!47] (0,0) rectangle (27,19);
+    \draw[white,step=1,line width=.22pt] (0,0) grid (27,19);
+    \foreach \j in {0,...,18}
+       \fill[tileink] ({26-\j},\j) rectangle ++(1,1);
+    \draw[tileink] (0,0) rectangle (27,19);
+    \node[above] at (13.5,23.5) {\(27\times19\) labels};
+    \node[below] at (13.5,-4.5) {Select one diagonal.};
+ \end{scope}
+\end{tikzpicture}
+\caption{The sheet starting at \((0,0)\) covers exactly \(19\)
+marks. The dark cells have weight \(1/19\) each. In another
+position the same residue class can wrap from one edge of the
+label rectangle to the other.}
+\label{fig:marks}
+\end{figure}
+
+\begin{proposition}\label{iso-best}
+On A10 in A0 the two totals above are sharp in their respective
+families. The best product weighting has total \(532952/513\).
+Allowing real nonnegative orientation totals, the largest sum
+satisfying all independent modular inequalities is \(19736/19\).
+This is also the best common modular bound.
+\end{proposition}
+\begin{proof}
+Return to the labels \(a=26,b=37\) and put \(t=27/19\).
+For every \(z,w\ge0\) we have the following lower bounds from
+particular fitting sums.
+\[
+\begin{aligned}
+ X(z)&\ge P(z)=\max(45,40+4z,13+23z),\\
+ Y(w)&\ge Q(w)=\max(32,11+15w,1+22w).
+\end{aligned}
+\]
+For a product weighting use Proposition~\ref{product}. Up to
+\(t\) use the lower estimate
+\((40+4z)(11+15z)/z\). It decreases there since its variable
+part is \(440/z+60z\). From \(t\) onwards use
+\((13+23z)(11+15z)/z\), increasing since its variable part
+is \(143/z+345z\). Their common value at \(t\) is \(532952/513\).
+
+For the modular bound the marks give the upper estimate by
+a common change. It suffices to check the single real split
+\[
+              k=352,\qquad l=13048/19
+\]
+against both systems in Proposition~\ref{unit}. In the first
+use \(P,Q\) in place of \(X,Y\). Once \(z\ge t\), increasing
+\(z\) increases \(F(P,Q)\) at rate at least \(23\cdot32>k\).
+For \(w\ge10/7\) the corresponding rate is at least
+\(22\cdot45>l\). In the remaining rectangle \(45\le P<46\)
+and \(32\le Q<33\). Use \eqref{plane} at the two opposite
+corners of this unit square. Thus
+\[
+ F(P,Q)\ge\max(32P+45Q-1440,\,33P+46Q-1518).
+\]
+In these two expressions substitute \(40+4z\) and \(11+15w\)
+and subtract \(kz+lw\). Both new expressions decrease with
+\(z\) and equal \(2/361\) at \((t,t)\). The first decreases
+with \(w\), the second increases. Use the first for \(w\le t\)
+and the second for \(w\ge t\).
+
+For the other labels the support lower bounds are
+\[
+  P'=\max(32,4+40z,23+13z),\qquad Q'=\max(22,15+11w).
+\]
+The plane at \((32,22)\) gives \(F(P',Q')\ge22P'+32Q'-704\).
+After subtracting \(lz+kw\), the term in \(w\) cancels if we
+use \(Q'\ge15+11w\). What remains is at least
+\[
+           22\max(4+40z,23+13z)-224-(13048/19)z.
+\]
+The two lines have opposite slopes and meet at zero height
+when \(z=19/27\). This finishes the two checks.
+\end{proof}
+
+The marks are a particular feasible cell weighting. Optimality
+in Proposition~\ref{iso-best} concerns changes of scale. It
+makes no optimality assertion over all cell weightings.
+
+\subsection*{Other pairs of paper sizes}
+The later repository data \cite{data} include all \(66\)
+choices of A0 through A10 with the smaller sheet no larger
+than the host, including equal sizes. In \(59\) cases the area
+floor already matches the supplied arrangement. In the other
+seven, the single floor map used in Section~\ref{entry}, with
+the scale in the table, gives the remaining upper bounds.
+\[
+\begin{array}{c|r|c|c|c|r}
+ \text{pair}&\text{area floor}&\text{scale}&\text{new board}
+       &\text{new tile}&\text{optimum}\\ \hline
+ \mathrm{A8/A0}&259&5/37&160\times113&10\times7&258\\
+ \mathrm{A9/A0}&519&5/37&160\times113&7\times5&516\\
+ \mathrm{A10/A0}&1039&19/26&868\times614&27\times19&1038\\
+ \mathrm{A9/A1}&259&5/37&113\times80&7\times5&258\\
+ \mathrm{A10/A1}&519&10/37&227\times160&10\times7&518\\
+ \mathrm{A9/A2}&129&5/37&80\times56&7\times5&128\\
+ \mathrm{A10/A2}&259&10/37&160\times113&10\times7&258
+\end{array}
+\]
+For A10 on A1 the new wall admits \(10+31\cdot7=227\), while
+\(37+31\cdot26=843>841\). Even a strictly one-way change suffices.
+For A9 on A0 a public CoPEER calculation \cite{CoPEER} already
+uses \(7,5\) and \(160,113\) in projected inequalities and
+finishes with a residue count. Here the change of both axes at
+once lets us finish by area.
+
+\section{Verification and scope}\label{scope}
+The arithmetic implementation constructs the hulls, tests the
+extreme crossings, computes both bounds of Theorem~\ref{main}
+and checks a proposed exclusion directly. An independent
+calculation listed all fitting sums and all integer crossings
+on \(307\) boards. It agreed on the common optimum and on the
+entire interval of orientation counts at \(1{,}553\) requested
+totals. This comparison included \(30{,}975\) scale evaluations.
+Separate checks of \eqref{marked} and the product weighting
+tested \(1{,}877{,}868\) individual placements in the two
+orientations on A0.
+
+The software offers two rejection checks. The shorter format
+always imposes the two orientation caps and handles a square by
+its grid bound on the total. The other uses one or two strictly
+positive tests which can stand alone. A single test is repeated
+when encoding the pair. Even zero can certify a rejection.
+On input \((39,15,4,5,28)\), both digits then give
+\(m=x=y=1\) with the first side as unit. The walls shorten
+to \(9,3\), whose product is only \(27\).
+
+We also compared the equivalence search of
+Theorem~\ref{reversiblesearch} with explicit enumeration of the
+fitting and first excluded sums on \(575\) boards. All infima
+and attainment decisions agreed, including \(60\) unattained
+infima. Direct enumeration of \(31{,}884\) splits across
+\(2{,}709\) totals agreed with the independent-axis calculation.
+
+\subsection*{What is formalized}
+The Lean~4 proofs use the original packing predicate with real
+translations and a separate orientation choice at each tile.
+The theorem \texttt{sound} in the namespace
+\texttt{PalletLoading.}\allowbreak\texttt{Support.Code} proves
+that accepting the integer certificate
+excludes a packing. The theorem \texttt{check\_iff} identifies
+existence of such a certificate with rejection by the independent
+modular inequalities for natural orientation counts.
+Theorems \texttt{limit} and \texttt{bits} prove the bound
+of Corollary~\ref{code} and the corresponding bit estimate.
+The starting integral tests allow zero transformed lengths and
+a positive modulus. The area bound on the fields is proved
+for strictly positive normalized tests using both choices of unit.
+The formal proof reduces a failing inequality to a bounded
+rational point in a single linear region.
+
+The proofs also cover the modular separation on \(14\times13\),
+the gap on \(24\times22\), their coprime extensions, the
+infimum on \(39\times15\), the optimum and common bound on
+\(164\times135\), both A10 packing thresholds and the five
+comparisons of Theorem~\ref{five}. The real-split calculation in
+Proposition~\ref{cover-cont}, the list and boundary results
+from Theorem~\ref{linear} through Example~\ref{mixedrow},
+the general equivalence search,
+continuity arguments, weight comparisons, software and asymptotic
+costs are outside this formal claim. The theorem
+\texttt{Support.wall\_bits} separately bounds the recursion for
+evaluating a single wall. In particular the positive tests give
+a complete check for rejection by this family of inequalities.
+Proposition~\ref{gap} shows why this does not settle Problem~55.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the binary problem, directed the
+investigation and specified the verification and publication
+criteria. OpenAI Codex developed the arguments, software,
+formal proofs, diagrams and manuscript and carried out the
+literature search and automated reviews. The paper-size
+optima and underlying arrangements are credited to
+Friedrich and the sources cited above.
+
+\clearpage
+\begin{thebibliography}{99}
+\bibitem{Profile}
+N. Abdul-Hadi, \emph{Orientation counts on pallets with a triangular
+width profile}, companion manuscript (2026).
+
+\bibitem{AHS}
+G. Averkov, C. Hojny and M. Schymura,
+\emph{Computational aspects of relaxation complexity:
+possibilities and limitations}, Math. Program.
+\textbf{197} (2023), 1173--1200.
+\href{https://doi.org/10.1007/s10107-021-01754-8}{doi:10.1007/s10107-021-01754-8}.
+
+\bibitem{Barnes}
+F.~W. Barnes, \emph{Packing the maximum number of \(m\times n\)
+tiles in a large \(p\times q\) rectangle}, Discrete Math.
+\textbf{26} (1979), 93--100.
+\href{https://doi.org/10.1016/0012-365X(79)90115-8}{doi:10.1016/0012-365X(79)90115-8}.
+
+\bibitem{BKRS}
+G. Belov, V.~M. Kartak, H. Rohling and G. Scheithauer,
+\emph{Conservative scales in packing problems}, OR Spectrum
+\textbf{35} (2013), 505--542.
+\href{https://doi.org/10.1007/s00291-011-0277-9}{doi:10.1007/s00291-011-0277-9}.
+
+\bibitem{BLM}
+E.~G. Birgin, R.~D. Lobato and R. Morabito,
+\emph{An effective recursive partitioning approach for the packing
+of identical rectangles in a rectangle}, J. Oper. Res. Soc.
+\textbf{61} (2010), 306--320.
+\href{https://doi.org/10.1057/jors.2008.141}{doi:10.1057/jors.2008.141}.
+
+\bibitem{CM}
+A. Caprara and M. Monaci, \emph{Bidimensional packing by bilinear
+programming}, Math. Program. \textbf{118} (2009), 75--108.
+\href{https://doi.org/10.1007/s10107-007-0184-7}{doi:10.1007/s10107-007-0184-7}.
+
+\bibitem{CoPEER}
+CoPEER, \emph{A9 in A0}, public experiment record, plain
+attempt~2 (2026).
+\href{https://github.com/qqliu/CoPEER/blob/105523fdaf018b62eaf2883347724dfe79935611/studies/open_problem_retrieval/cohorts/open_frontier_paired_v2_fixed_point_extension_v3_20260903/attempts/fun2026_pack_a9_in_a0/plain/attempt_2.json}{Repository revision \texttt{105523f}}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J. O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 28 December 2026.
+
+\bibitem{Exeler}
+H. Exeler, \emph{Upper bounds for the homogeneous case of a
+two-dimensional packing problem}, Z. Oper. Res. \textbf{35}
+(1991), 45--59.
+\href{https://doi.org/10.1007/BF01415959}{doi:10.1007/BF01415959}.
+
+\bibitem{FS}
+S.~P. Fekete and J. Schepers, \emph{A general framework for bounds
+for higher-dimensional orthogonal packing problems}.
+\href{https://arxiv.org/abs/cs/0402044}{arXiv:cs/0402044}.
+
+\bibitem{Friedrich}
+N. Friedrich, \emph{1038 A10s fit into one A0}, 13th International
+Conference on Fun with Algorithms, LIPIcs \textbf{366} (2026),
+18:1--18:13.
+\href{https://doi.org/10.4230/LIPIcs.FUN.2026.18}{doi:10.4230/LIPIcs.FUN.2026.18}.
+
+\bibitem{data}
+N. Friedrich, \emph{Paper packing}, A-series layouts and
+certificates (2026).
+\href{https://github.com/noel-friedrich/paper-packing/tree/409da61bcb9ca1e5a601e90e242a7bf637c44995/Am_in_An}{Data at revision \texttt{409da61}}.
+\href{https://github.com/noel-friedrich/paper-packing/blob/409da61bcb9ca1e5a601e90e242a7bf637c44995/lower-bound/forp_1038s-1189x841-37x26.txt}{A10 placement}.
+
+\bibitem{Harvey}
+W. Harvey, \emph{Computing two-dimensional integer hulls},
+SIAM Journal on Computing \textbf{28} (1999), 2285--2299.
+\href{https://doi.org/10.1137/S009753979528977X}{doi:10.1137/S009753979528977X}.
+
+\bibitem{coverdata}
+B. Jain, \emph{Pallet loading}, public data, Cover IIIB status
+table (2026).
+\href{https://github.com/BhavJain07/open-problems-results/blob/f43c20a22a654d3e85a3ccdf5ce332f817278532/results/pallet-loading/status.tsv}{Repository revision \texttt{f43c20a}}.
+
+\bibitem{KW}
+V. Kaibel and S. Weltge,
+\emph{Lower bounds on the sizes of integer programs without
+additional variables}, Math. Program. \textbf{154} (2015), 407--425.
+\href{https://doi.org/10.1007/s10107-014-0855-0}{doi:10.1007/s10107-014-0855-0}.
+
+\bibitem{LA}
+A.~N. Letchford and A. Amaral, \emph{Analysis of upper bounds for
+the pallet loading problem}, European J. Oper. Res.
+\textbf{132} (2001), 582--593.
+\href{https://doi.org/10.1016/S0377-2217(00)00163-6}{doi:10.1016/S0377-2217(00)00163-6}.
+
+\bibitem{Lenstra}
+H.~W. Lenstra, Jr., \emph{Integer programming with a fixed
+number of variables}, Math. Oper. Res. \textbf{8} (1983), 538--548.
+\href{https://doi.org/10.1287/moor.8.4.538}{doi:10.1287/moor.8.4.538}.
+
+\bibitem{LN}
+K. Levy and M.~B. Nathanson, \emph{Pick's theorem and sums of
+lattice points}, \href{https://arxiv.org/abs/1511.02747}{arXiv:1511.02747} (2015).
+
+\bibitem{LC}
+Y. Lu and J. Cha, \emph{A fast algorithm for identifying minimum
+size instances of the equivalence classes of the pallet loading
+problem}, European J. Oper. Res. \textbf{237} (2014), 794--801.
+\href{https://doi.org/10.1016/j.ejor.2014.02.008}{doi:10.1016/j.ejor.2014.02.008}.
+
+\bibitem{Marenco}
+J. Marenco, \emph{Column (and row) generation algorithms for the
+pallet loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+
+\bibitem{MD1}
+G.~H.~A. Martins and R.~F. Dell, \emph{The minimum size instance
+of a pallet loading problem equivalence class}, European J.
+Oper. Res. \textbf{179} (2007), 17--26.
+\href{https://doi.org/10.1016/j.ejor.2006.03.009}{doi:10.1016/j.ejor.2006.03.009}.
+
+\bibitem{MD2}
+G.~H.~A. Martins and R.~F. Dell, \emph{Solving the pallet loading
+problem}, European J. Oper. Res. \textbf{184} (2008), 429--440.
+\href{https://doi.org/10.1016/j.ejor.2006.11.012}{doi:10.1016/j.ejor.2006.11.012}.
+
+\bibitem{MSS}
+S.~T. McCormick, S.~R. Smallwood and F.~C.~R. Spieksma,
+\emph{A polynomial algorithm for multiprocessor scheduling
+with two job lengths}, Math. Oper. Res.
+\textbf{26} (2001), 31--49.
+\href{https://doi.org/10.1287/moor.26.1.31.10590}{doi:10.1287/moor.26.1.31.10590}.
+
+\bibitem{Nel}
+J. Neli{\ss}en, \emph{How to use structural constraints to compute
+an upper bound for the pallet loading problem}, European J.
+Oper. Res. \textbf{84} (1995), 662--680.
+\href{https://doi.org/10.1016/0377-2217(95)00030-T}{doi:10.1016/0377-2217(95)00030-T}.
+
+\bibitem{Rubin}
+D.~S. Rubin, \emph{On the unlimited number of faces in integer
+hulls of linear programs with a single constraint},
+Oper. Res. \textbf{18} (1970), 940--946.
+\href{https://doi.org/10.1287/opre.18.5.940}{doi:10.1287/opre.18.5.940}.
+
+\bibitem{Santos}
+A.~M.~R. Pr\'{\i}ncipe dos Santos,
+\emph{Paletiza\c{c}\~ao rectangular: caracteriza\c{c}\~ao e
+m\'etodos de resolu\c{c}\~ao}, Master's thesis, Faculdade de
+Engenharia da Universidade do Porto (1995).
+\href{https://doi.org/10.34626/1jg8-y251}{doi:10.34626/1jg8-y251}.
+\end{thebibliography}
+\end{document}

@@ -11,6 +11,35 @@
 
 The general problem remains open. For an overview, see [simple polytopes](simple/), [two planes](two-plane-join.md), [maximum degree four](noncofacial.pdf) and the [computer-assisted theorem through 21 vertices](four-cycle-cuts.pdf). Degrees in the maximum-degree theorem count the original edges of the polytope.
 
+### Several paths at one boundary
+
+[The contact diagram](guide.md#how-many-exterior-paths-can-we-keep) shows how a path already drawn outside a convex piece constrains the order of tetrahedra inside. The [classification](exterior-paths.pdf) allows **any disjoint pairs of triangular facets** through seven vertices. At eight vertices only two marked boundaries require a geometric test. Both have a repair that changes just one exterior cell when the pairs come from the two-cell insertions in the paper. The [insertion corollary](exterior-paths.pdf#page=17) permits polygonal facets and any number of subsequent stackings.
+
+**Several paths already meet the boundary.** [How many prescribed paths can we keep?](exterior-paths.pdf) · [Filling a bipyramid](paired-fans.pdf) · [When two contacts lead to the same tetrahedron](paired-ears.pdf) · [Joining two cycles along a boundary edge](local-mergers.pdf)
+
+**Finding the missing connections.** [Crossing a band of triangles](annular-stars.pdf) · [Choosing the ends at a quadrilateral opening](face-choices.pdf) · [Joining cycles at a leaf](contour-leaves.pdf) · [Choosing a cut by logical clauses](bipolar-cuts.pdf) · [Walking in angular order around an edge](angular-turns.pdf) · [What a path on the surface gives inside](three-links.pdf)
+
+**How far a repair may have to reach.** [Counting the cells that must change](retained-cones.pdf) · [Repairing one omission](one-omission.pdf) · [Loss outside the visible edge](exterior-loss.pdf) · [Trading exterior pairs for interior sections](paired-sections.pdf) · [The cost of every prefix](prefix-loss.pdf) · [A trail that may visit a cell twice](placing-trails.pdf)
+
+[All sources and examples](guide.md#how-many-exterior-paths-can-we-keep) · [Review and reproduction](verification.md) · [Lean scope](lean/README.md)
+
+### Choosing the mesh before choosing the ends
+
+At a triangular cut, the host cell has three other faces. Which two a walk needs may depend on the part of the walk far from the cut. [One mesh for three pairs](three-turns.pdf#page=31) gives a gluing theorem that preserves every Hamiltonian path and cycle of the host, under hypotheses on the piece being attached. The [illustrated guide](guide.md#can-one-mesh-work-for-every-choice-of-ends) shows why the exact position of a single vertex can change the answer to the associated minimization problem.
+
+| Question | Result and proof | Reproducible checks |
+| --- | --- | --- |
+| Can the same mesh serve all three pairs? | [Two changes for 10,252 openings and their odd strip expansions](three-turns.pdf) | [Constructions, exclusions and exact minima](three-turns/) |
+| What if some strips are even? | [Arbitrary lengths for a prescribed pair and conditions for a common mesh](even-strips.pdf) | [Mixed lengths and local sharpness](even-strips/) |
+| Can prescribed visits be joined across a band? | [A length bound independent of the circumference](closing-strips.pdf) | [Switches and end polygons](closing/) |
+| Can two rounds work from every vertex? | [A family built by replacing every face with a disk](two-round-caps.pdf) | [Caps and sharp lower bounds](two-round-caps/) |
+| What if a disk needs two visits? | [Chambers and repairs at degree four](chambers.pdf) | [Colorings and marked walks](paired-chambers/) |
+| How large can those disks be? | [Prescribed perimeter and depth](perimeter.pdf) | [Rational realizations](deep-chambers/) |
+| How many cells must miss two specified vertices? | [Exact path cover costs](edge-budgets.pdf) | [Lower bounds and constructions](edge-budgets/) |
+| Can the walk follow the order of construction? | [An exact test for polygon flips](equator-layers.pdf) | [Equators and spatial distances](equator/) |
+
+These papers give sufficient conditions and limitations of specific methods. None rules out all meshes of a polytope. The [Lean 4 entry point](lean/README.md#from-a-marked-cycle-to-an-actual-mesh) constructs a mesh from a suitable cycle and geometric inputs. The [verification record](verification.md) distinguishes this implication from the existence of that cycle.
+
 ### Which faces have to change?
 
 In the mesh formed by joining a vertex to all far triangles, some pairs of tetrahedra cannot be exchanged immediately. Call their common faces **blocked walls**. A path can sometimes keep every such wall. In other examples every mesh with a path has to remove many of them.

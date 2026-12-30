@@ -40,6 +40,186 @@ One construction begins with triangles on the surface. Pick a vertex $p$ and loo
 
 ## Which paper should I read?
 
+### How many exterior paths can we keep?
+
+Suppose the walk is already drawn outside a convex piece. Each stretch of the walk outside that piece starts and ends at triangular faces. Replace each stretch by a square, with one line to the tetrahedron at each of its two faces. The circles in the drawing are the tetrahedra of one filling. A line between circles means a shared triangular face.
+
+![Six square nodes meet six circular nodes. The left graph cannot be traversed. The right graph highlights a traversal after removing square 3.](figures/contacts.png)
+
+**Why the walk fails on the left.** An interior square on a walk uses two lines. At most two squares can be ends, so visiting all six needs at least ten lines between circles and squares. Each small-letter circle has just one square neighbor. Each capital-letter circle can use at most two such lines. Together they can supply at most $3+6=9$.
+
+**What changes on the right.** Leave out square 3. Read the heavy line as $1,u,w,v,2,V,4,U,6,W,5$. The same graph works after any single omission. The [short check](figures/contacts.py) reconstructs both drawings from the tetrahedron labels. The numbers in this figure label the pairs at edges AC, AD, CD, AB, BD and BC in that order.
+
+A different filling could change the count. For [one explicit set of eight vertices](exterior-paths/lean/README.md), the paper excludes **every** filling with these six pairs. In a convex example with fourteen vertices the pairs are six actual paths of two cells each. Every choice of eleven of the twelve cells can stay, while keeping all twelve is impossible. A path exists after the change. The example rules out a requirement to preserve all exterior cells.
+
+### Several paths already meet the boundary
+
+**[How many prescribed paths can we keep?](exterior-paths.pdf)** · 21 pages · 7 figures
+
+Every pairing of true triangular facets works through seven vertices. At eight vertices there are exactly two exceptions to check, up to relabeling. In a tetrahedron with one tip stacked over each face, the test uses the signs of oriented volumes. When the exceptional pairing works, it forces one particular mesh of 15 cells. In an octahedron with tips on opposite faces, the exceptional pairing fails exactly when the three long diagonals meet in one point.
+
+[LaTeX](exterior-paths.tex) · [arXiv source](exterior-paths-arxiv.tar.gz) · [Checks](exterior-paths/)
+
+**[Filling a bipyramid](paired-fans.pdf)** · 12 pages · 3 figures
+
+For a convex simplicial bipyramid every pairing works, whatever the rim length. In one alternating arrangement no triangulation shared by the two cones works. Filling around the line between the poles then gives a cycle.
+
+[LaTeX](paired-fans.tex) · [arXiv source](paired-fans-arxiv.tar.gz) · [Checks](paired-fans/)
+
+**[When two contacts lead to the same tetrahedron](paired-ears.pdf)** · 16 pages · 5 figures
+
+Using both contacts closes a cycle before we can visit the other cells. The replacement in this paper brings the two exterior cells into the visit through the remaining faces of the tetrahedron. Several replacements can be made together under explicit incidence and visibility conditions.
+
+[LaTeX](paired-ears.tex) · [arXiv source](paired-ears-arxiv.tar.gz) · [Checks](paired-ears/)
+
+**[Joining two cycles along a boundary edge](local-mergers.pdf)** · 12 pages · 3 figures
+
+The tetrahedra containing an edge form its star. If several passages through a suitable convex star belong to different cycles, at most five local flips suffice to join two cycles while preserving every exterior contact. The theorem requires at least three passages and excludes four consecutive coplanar rim vertices. A separate test treats two passages.
+
+[LaTeX](local-mergers.tex) · [arXiv source](local-mergers-arxiv.tar.gz) · [Checks](local-mergers/)
+
+### Finding the missing connections
+
+**[Crossing a band of triangles](annular-stars.pdf)** · 27 pages · 10 figures
+
+Two polygonal disks in the projection are joined by a band of triangles. The positions where the band widens determine which turns can be made at the opening under the paper’s hypotheses. Replacing an entire edge star can accommodate many consecutive missing cells, even when no first exchange is available there.
+
+[LaTeX](annular-stars.tex) · [arXiv source](annular-stars-arxiv.tar.gz) · [Checks](annular-stars/)
+
+**[Choosing the ends at a quadrilateral opening](face-choices.pdf)** · 16 pages · 4 figures
+
+A coloring of the boundaries of the pieces prescribes which contacts must be joined inside each one. For the even case in the paper, any two distinct ends can be chosen. The construction permits polygonal facets and arbitrarily many qualifying hexagons, each containing two adjacent vertices of degree five.
+
+[LaTeX](face-choices.tex) · [arXiv source](face-choices-arxiv.tar.gz) · [Checks](face-choices/)
+
+**[Joining cycles at a leaf](contour-leaves.pdf)** · 21 pages · 5 figures
+
+Color the vertices in two colors, so each triangle has both. Drawing a line across each triangle between its two sides with unlike ends gives disjoint closed curves. The paper uses a vertex with just one neighbor of its own color to join two curves. The criterion covers a prescribed passage under a degree bound on the single-color cycles and the projection hypotheses.
+
+[LaTeX](contour-leaves.tex) · [arXiv source](contour-leaves-arxiv.tar.gz) · [Checks](leaf-switches/)
+
+**[Choosing a cut by logical clauses](bipolar-cuts.pdf)** · 28 pages · 5 figures
+
+Direct the retained sides from a single source to a single sink without directed cycles. For any such fixed bipolar orientation, the algorithm chooses a cut and convex pieces to absorb the missed triangles in linear time. Finding a suitable orientation and retained sides in general is a separate question.
+
+[LaTeX](bipolar-cuts.tex) · [arXiv source](bipolar-cuts-arxiv.tar.gz) · [Checks](bipolar/)
+
+**[Walking in angular order around an edge](angular-turns.pdf)** · 17 pages · 5 figures
+
+Suppose the other vertices form a boundary path in their order about the edge. One sufficient test is that every successive pair contains a neighbor of the same chosen end of the edge. The construction gives the two incident triangles as end contacts and permits polygons under the stated support condition.
+
+[LaTeX](angular-turns.tex) · [arXiv source](angular-turns-arxiv.tar.gz) · [Checks](angular-turns/)
+
+**[What a path on the surface gives inside](three-links.pdf)** · 23 pages · 8 figures
+
+A cubic polyhedral graph made bipartite by deleting at most three edges has a Hamiltonian path. A stronger cycle statement applies to certain placements of three exceptions. It yields a mesh when the polytope is simplicial and its odd-degree vertices are one vertex and three of its neighbors. An arbitrary boundary path need not supply the interval needed to cone to a vertex.
+
+[LaTeX](three-links.tex) · [arXiv source](three-links-arxiv.tar.gz) · [Checks](three-links/)
+
+### How far a repair may have to reach
+
+**[Counting the cells that must change](retained-cones.pdf)** · 15 pages · 4 figures
+
+Stack over one triangle and join the new vertex to all the other triangles. In an infinite family, exactly $2k$ such tetrahedra have to change for a prescribed pair of ends. With both ends free the minimum drops to $2k-4$. The lower bounds allow every filling.
+
+[LaTeX](retained-cones.tex) · [arXiv source](retained-cones-arxiv.tar.gz) · [Checks](retained-cones/)
+
+**[Repairing one omission](one-omission.pdf)** · 26 pages · 6 figures
+
+Even a walk missing just one cell can require a repair reaching a distance proportional to the number of vertices. The paper first asks which cells must disappear to change the tetrahedron at a given face. It then uses that answer to prove sharp distance bounds under specified repair conditions.
+
+[LaTeX](one-omission.tex) · [arXiv source](one-omission-arxiv.tar.gz) · [Checks](one-omission/)
+
+**[Loss outside the visible edge](exterior-loss.pdf)** · 11 pages · 3 figures
+
+Inserting a vertex beyond two triangles may force changes far from their common edge. In rational examples on $9k+27$ vertices, at least $k$ old cells outside the edge star must change, even if the entire star can be replaced for free. A construction attains the bound.
+
+[LaTeX](exterior-loss.tex) · [arXiv source](exterior-loss-arxiv.tar.gz) · [Checks](exterior/)
+
+**[Trading exterior pairs for interior sections](paired-sections.pdf)** · 17 pages · 5 figures
+
+One family allows a path keeping every exterior pair, or a path keeping every specified triangular section. If all pairs must stay, only two of the sections can remain. The lower bound permits nonregular meshes.
+
+[LaTeX](paired-sections.tex) · [arXiv source](paired-sections-arxiv.tar.gz) · [Checks](paired-sections/)
+
+**[The cost of every prefix](prefix-loss.pdf)** · 7 pages · 2 figures
+
+Track how many old tetrahedra disappear and how many separate stretches of the final walk pass through new cells. For stacked polytopes a suitable order keeps the sum logarithmic at every prefix. Some stacked polytopes force that order of growth for every vertex order.
+
+[LaTeX](prefix-loss.tex) · [arXiv source](prefix-loss-arxiv.tar.gz) · [Checks](prefix-loss/)
+
+**[A trail that may visit a cell twice](placing-trails.pdf)** · 8 pages · 2 figures
+
+Starting with seven vertices in general position, a placing construction gives a spanning closed trail at every subsequent stage. Each cell is visited once or twice and each boundary cell once. The permission to return to an interior cell is essential to the scope of this result.
+
+[LaTeX](placing-trails.tex) · [arXiv source](placing-trails-arxiv.tar.gz) · [Checks](placing-trails/)
+
+### Can one mesh work for every choice of ends?
+
+Imagine building the replacement **before** learning which two faces the walk will need. There are three possible pairs. The tetrahedra must stay the same, but the walk may change. [Figure 1](three-turns.pdf#page=2) shows the choices.
+
+Call the triangular facet at the cut the **opening**. The other facets of the incoming piece can be polygons. The opposite vertex of the old cell lies beyond the opening and strictly inside every other supporting halfspace of the piece. Joining that vertex to the far triangles gives the **cone mesh**. The next two papers show how to replace a few of those cells.
+
+**[One mesh for three pairs of end faces](three-turns.pdf)** · 34 pages · 11 figures
+
+Theorem 9.1 preserves every Hamiltonian walk of the host mesh. Its hypothesis concerns the incoming piece. The paper treats a list of 207 triangulated spheres with no Hamiltonian cycle in their triangle duals. Every one of the 10,252 labeled choices of opening works when realized as a triangular facet. One local change suffices for one specified pair. Two suffice for all three pairs together, even after replacing disjoint pairs of adjacent triangles by strips with any odd numbers of columns. [Figure 6](three-turns.pdf#page=13) shows how a missing triangle can move within a strip.
+
+![Five sites in central projection. The dashed segment misses the blue edge on the left, reaches its endpoint in the middle and crosses it strictly on the right.](figures/transition.png)
+
+In this [27-vertex example](three-turns.pdf#page=28) only the apex moves. Its position is $(1000,1874+t,1)$ for $0\le t\le1$. The alignment occurs at $\tau=1634296/2677179$. The pictures enlarge the motion and preserve the orientations of every triple shown. To make the second flip, the dashed segment must cross the blue segment **strictly inside both**. In the middle it hits the projection of vertex 12. The proposed replacement would contain a flat tetrahedron.
+
+How many of the original 47 cells must disappear? Count over **all** meshes serving all three pairs. Before and at the alignment, the answer is four and 342 meshes achieve it. After the alignment, the answer is three and just one mesh achieves it. [Replay the six walks](three-turns/example.txt) using the [exact checks](three-turns/).
+
+[LaTeX](three-turns.tex) · [arXiv source](three-turns-arxiv.tar.gz) · [Lean 4](lean/README.md#choosing-a-common-set-of-changes)
+
+**[Strips of even or odd length](even-strips.pdf)** · 30 pages · 6 figures
+
+Why does parity enter? The walk in [Figure 1](even-strips.pdf#page=5) changes rows once per column. An extra column changes where the walk exits. For the same 207 starting spheres, allow any mix of strip lengths. If $q$ strips are even, at most $q+1$ disjoint changes suffice for **one specified pair**, with the opening anywhere.
+
+For one mesh serving **all three pairs**, put aside the strip containing the opening. If the opening is outside the strips, put aside any one even strip when present. With no even strip left, three changes suffice. If $r$ even strips remain, each with at least ten columns, $3+4r$ strict flips suffice in general position. The [eight-column example](even-strips.pdf#page=17) shows why a shorter strip can defeat the local replacement. It leaves the global choice of walk open.
+
+[LaTeX](even-strips.tex) · [arXiv source](even-strips-arxiv.tar.gz) · [Checks](even-strips/)
+
+### How can the two sides of a cut be joined?
+
+**[Closing a strip between two polygons](closing-strips.pdf)** · 19 pages · 8 figures
+
+Think of two triangulated polygons joined by rings of triangles. The [first picture](closing-strips.pdf#page=2) unfolds one ring. For circumference $m\ge6$, a band of $\min(3m,92)$ layers suffices to prescribe a turn in either end polygon. Twice as many allow the turn anywhere. The bound of 92 works for every circumference because we choose the path covers of the end polygons together. With fixed covers, the number and pairing of the crossings affect the answer.
+
+[LaTeX](closing-strips.tex) · [arXiv source](closing-strips-arxiv.tar.gz) · [Checks and Lean 4](closing/)
+
+**[Two rounds of flips](two-round-caps.pdf)** · 23 pages · 5 figures
+
+Start with any triangulated sphere. Replace each face by a copy of the specified disk of 41 triangles. In every convex realization of this new boundary, coning from **any** vertex and applying at most two rounds of flips gives a cycle. [Figure 2](two-round-caps.pdf#page=6) shows how an omitted cell lets two walks become one. On an explicit family, every apex still needs two rounds even for a path.
+
+[LaTeX](two-round-caps.tex) · [arXiv source](two-round-caps-arxiv.tar.gz) · [Checks](two-round-caps/)
+
+**[Chambers in a triangulated sphere](chambers.pdf)** · 34 pages · 10 figures
+
+A chamber is a disk of triangles whose interior must be visited through prescribed sides. [Figure 5](chambers.pdf#page=12) compares one visit and two disjoint visits. Theorems 4.1 and 4.3 insert four- and five-sided chambers under explicit conditions on their position and on which projected sides can be flipped. A second method at vertices of degree four repairs overlapping requests by first lengthening the walk ([Figure 10](chambers.pdf#page=31)).
+
+[LaTeX](chambers.tex) · [arXiv source](chambers-arxiv.tar.gz) · [Checks](paired-chambers/)
+
+**[Chambers of prescribed perimeter and depth](perimeter.pdf)** · 10 pages · 2 figures
+
+In one layout the chambers can have independently chosen perimeters of six or more and arbitrarily many inner layers. The [construction](perimeter.pdf#page=6) puts a ring of new sites around a smaller polygon. It keeps track of the triangles needed at the entrances to each chamber. The paper supplies rational examples and specifies the conditions for a traversal.
+
+[LaTeX](perimeter.tex) · [arXiv source](perimeter-arxiv.tar.gz) · [Checks](deep-chambers/)
+
+### What does a fixed construction cost?
+
+**[Two vertices and path covers](edge-budgets.pdf)** · 17 pages · 4 figures
+
+Fix an edge and count the tetrahedra containing neither endpoint. How many must we allow to get a single walk? For each $k\ge4$, the answer is exactly $k-2$ on examples with $36k+3$ vertices, one in general position and one with a polygonal facet. [Figure 4](edge-budgets.pdf#page=15) shows how local changes reduce the number of paths. The endpoints of the chosen edge stay fixed.
+
+[LaTeX](edge-budgets.tex) · [arXiv source](edge-budgets-arxiv.tar.gz) · [Checks](edge-budgets/)
+
+**[Hamiltonian equators and polygon flips](equator-layers.pdf)** · 37 pages · 6 figures
+
+A cycle through all boundary vertices cuts the surface into two triangulated polygons. A sequence of diagonal changes between the polygons can build a mesh one cell at a time. The order in which we **build** the cells can differ from the order in which we **visit** them. The paper gives an exact test using the sites around each interior edge ([Figure 1](equator-layers.pdf#page=5)). In a family on $14k$ vertices, a Hamiltonian mesh lies exactly $6k$ spatial flips from the nearest mesh obtainable by such a sequence, even when we may choose the boundary cycle.
+
+[LaTeX](equator-layers.tex) · [arXiv source](equator-layers-arxiv.tar.gz) · [Checks](equator/)
+
 ### Which faces have to change?
 
 In the [five-vertex example](#why-the-first-and-last-faces-matter), the new diagonal passes through the old face. Look from the apex $p$. The old and new diagonals must cross in the drawing. If they do not cross strictly, call the old face a **blocked wall**. A later change elsewhere can make the wall removable.
@@ -142,7 +322,7 @@ One round of disjoint flips can leave an unbounded number of paths necessary at 
 
 ## What has been checked
 
-All fifteen papers above are author preprints. Each source contains its bibliography and vector figures. Each arXiv archive contains the standalone source, so no checkout is needed to typeset the paper. The separate checks link to the code and data needed to reproduce the computations. The [two figures in this guide](figures/) have their own source and a small exact test.
+All thirty-nine papers above are author preprints. Each source contains its bibliography and vector figures. Each arXiv archive contains the standalone source, so no checkout is needed to typeset the paper. The separate checks link to the code and data needed to reproduce the computations. The [four figures in this guide](figures/) have their own source and a small exact test.
 
 Each of these manuscripts was reviewed in a separate Codex context. The programs were run again on copies of the release inputs. Both a clean direct build and a clean build from the unpacked archive produced the same PDF for each paper. The review is internal. The [Lean 4 record](lean/README.md) identifies exactly which statements have formal proofs. The general existence question has no formal proof here.
 

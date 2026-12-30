@@ -1,0 +1,2710 @@
+\documentclass{amsart}
+\usepackage{amsmath,amssymb,booktabs,microtype,tikz}
+\usetikzlibrary{calc,arrows.meta}
+\usepackage[pdfusetitle,hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\relint}{\operatorname{relint}}
+\newcommand{\C}{\mathcal C}
+\definecolor{deepblue}{RGB}{11,77,104}
+\definecolor{rust}{RGB}{136,55,20}
+\tikzset{trace/.style={draw=deepblue,line width=1.3pt,line join=round,
+ line cap=round},unavailable/.style={dashed,draw=rust,thick},
+ dot/.style={fill=black,circle,inner sep=1.45pt},
+ cellnode/.style={circle,fill=white,draw=black,minimum size=14pt,
+ inner sep=1pt,font=\footnotesize},plane/.style={line cap=round,
+ line join=round,font=\small}}
+\raggedbottom
+\title[One mesh for three pairs of end faces]{One tetrahedralization\texorpdfstring{\\}{ }for three pairs of end faces}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 52B45, 05C45. Secondary 52B10, 05C10, 68R10}
+\keywords{Hamiltonian path, tetrahedralization, prescribed endpoints,
+convex polytope, geometric flip, cubic plane graph}
+\date{December 29, 2026}
+\begin{document}
+\begin{abstract}
+Stack a vertex beyond a triangular facet of a convex three-polytope.
+We seek a single tetrahedralization on the given vertices in which
+any two of the three new facets can serve as the ends of a Hamiltonian
+traversal. We give a sufficient condition using lists of cycles
+on a triangulated boundary and local angle inequalities.
+For $207$ specified non-Hamiltonian cubic boundary duals it holds
+at all $10\,252$ openings. Two disjoint changes to the cone
+mesh suffice, losing at most four old cells. One change suffices
+if just one pair is prescribed. The bounds allow coplanarity
+and polygonal facets. Both change bounds persist under simultaneous
+odd strip expansions of unbounded length, even at openings
+inside the strips. We determine the exact scope of the
+uniform one-change guarantee. It fails at $42$ original
+openings and on $42$ of the $15\,378$ possible marked links.
+In a $27$-vertex example
+we minimize the number of cone tetrahedra lost over all admissible
+meshes serving the three pairs. As only the apex moves, the minimum
+drops from four to three and the number of minimizing meshes
+from $342$ to one.
+\end{abstract}
+\maketitle
+
+\section{Three choices of ends}
+
+Suppose a walk visits every tetrahedron of a mesh exactly once,
+crossing a whole triangular face at each step. To insert a piece
+in place of one tetrahedron, we need to know how the walk reached
+that cell and where it went next. Different walks can give different
+answers. We ask when we can choose the new tetrahedra \emph{before}
+we are told which walk to preserve.
+
+A \emph{mesh} of a convex three-polytope is a tetrahedralization on its
+vertices. The tetrahedra, or \emph{cells}, have positive volume, cover
+the polytope and meet in exactly the convex hull of their common
+vertices, possibly empty. A \emph{traversal} is a Hamiltonian path
+in the graph of cells adjacent across triangular faces.
+Problem~29 of the Open Problems Project~\cite{topp} asks whether every
+convex three-polytope has a mesh with a traversal.
+
+\subsection{The insertion problem}
+Let $F=ABC$ be a triangular facet of a convex three-polytope $Q$.
+We write a string of sites for their convex hull. Choose $p$ strictly
+beyond $F$ and strictly beneath all other facets. The convex polytope
+\[
+               W=\conv(Q\cup\{p\})=Q\cup pF
+\]
+has three new facets $pAB,pBC,pCA$, called \emph{contacts}. All
+vertices remain extreme. A traversal \emph{serves} two contacts
+when its end cells carry them in some order.
+A \emph{common mesh} serves every pair, possibly by a different
+traversal for each pair.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[plane]
+\begin{scope}[scale=.95]
+\coordinate (A) at (-1.8,0);
+\coordinate (B) at (1.7,0);
+\coordinate (C) at (.35,-.95);
+\coordinate (p) at (-.25,1.85);
+\coordinate (q) at (.4,-2.25);
+\fill[deepblue!12] (p)--(A)--(C)--cycle;
+\fill[deepblue!5] (p)--(C)--(B)--cycle;
+\fill[black!9] (A)--(C)--(B)--(q)--cycle;
+\draw[dashed] (A)--(B);
+\draw[thick] (A)--(p)--(B)--(q)--cycle;
+\draw (p)--(C)--(q) (A)--(C)--(B);
+\foreach \x/\l in {A/left,B/right,p/above}
+  \node[\l] at (\x) {$\x$};
+\node[below left,inner sep=1pt] at (C) {$C$};
+\node at (-.04,-1.34) {$Q$};
+\node at (-.41,.46) {$pF$};
+\end{scope}
+\foreach \turn in {0,1,2}{
+\begin{scope}[shift={(3.42+2.62*\turn,-.05)},scale=.74]
+\coordinate (o) at (0,0);
+\foreach \i/\a in {0/90,1/210,2/330}{
+   \coordinate (e\i) at (\a:1.24);
+}
+\foreach \i in {0,1,2} \draw[black!45] (o)--(e\i);
+\pgfmathtruncatemacro{\u}{mod(\turn+1,3)}
+\pgfmathtruncatemacro{\v}{mod(\turn+2,3)}
+\draw[trace] (e\u)--(o)--(e\v);
+\draw[unavailable] (o)--(e\turn);
+\node[above,font=\footnotesize] at (e0) {$pAB$};
+\node[below,font=\footnotesize] at (e1) {$pBC$};
+\node[below,font=\footnotesize] at (e2) {$pCA$};
+\node[dot] at (o) {};
+\end{scope}}
+\end{tikzpicture}
+\caption{A triangular opening and the three possible requests.
+The diagrams on the right record the two faces used at the old
+cell, drawn with heavy lines. The dashed face is unused.
+In the new mesh each heavy passage must visit the entire piece.}
+\label{fig:contacts}
+\end{figure}
+
+Choose a triangulation $T$ of the boundary of $Q$ using only its
+vertices, called \emph{sites}. Facets other than $F$ may be polygons.
+Let $G=T^*$ be the plane cubic graph with a \emph{node} for each
+triangle and a \emph{link} for each shared side. We also write $F$
+for the corresponding node, called the \emph{opening}.
+The \emph{cone mesh} $\C$ has the cells $pt$ for the triangles
+$t\ne F$ of $T$. Its graph is $G-F$. Adding the node $F$ closes a
+traversal serving two contacts to a Hamiltonian cycle of $G$.
+A \emph{turn} at $F$ specifies the two links used there, or
+equivalently the one left unused. It records exactly one pair
+of contacts.
+
+\subsection{Results}
+A change will be one of three operations in the cone.
+We may replace two cells by three in a triangular bipyramid
+(a strict flip), switch a diagonal on a flat quadrilateral in a
+facet, or switch a diagonal in two pyramids sharing a quadrilateral
+base. The last operation replaces four cells by four.
+Section~\ref{sec:moves} gives the exact geometric tests.
+Disjointness means disjoint sets of input cells. The number of
+old cells lost counts cells absent from the final mesh.
+
+Our finite starting list is the same as in~\cite{ladder}.
+The input is a list of particular plane graphs, all
+non-Hamiltonian. Table~\ref{tab:counts} gives the counts by order.
+The \emph{catalogue} consists of their dual sphere triangulations.
+An \emph{opening of the catalogue} specifies a record and any
+one triangle of this triangulation. We keep the labels, including
+when different openings are equivalent by symmetry.
+No completeness assertion about any graph census is required.
+
+\begin{theorem}\label{main}
+Suppose $T$ belongs to the catalogue. At every opening realized
+as a triangular facet of $Q$ the following hold.
+\begin{enumerate}
+\item For any one prescribed pair of contacts, one change to the
+cone mesh suffices.
+\item A common mesh can be obtained by at most two disjoint
+changes, losing at most four old cells.
+\end{enumerate}
+At $10\,210$ of the $10\,252$ openings, one change suffices
+for a common mesh in every realization.
+\end{theorem}
+
+There is also an unbounded version. Choose any matching of links
+in the starting dual graph. For each corresponding side $uv$ of
+the triangulation, replace $uv$ by a path of odd length $k\ge3$,
+joining the new sites to both opposite sites of the old pair of
+triangles. The two rows of $k$ new triangles form a \emph{strip}.
+Lengths may differ between strips. This is a description of the
+incidences in the actual triangulated boundary. The sites of
+a path are extreme points of the given solid. No point is inserted
+on a straight segment and there is no need to realize the starting
+triangulation separately.
+
+\begin{theorem}\label{extended}
+Let $T$ be obtained from a catalogue member by any such odd
+expansions. At every opening realized by a triangular facet
+of $Q$, including those inside a strip, one change suffices for
+a specified pair and at most two disjoint changes give a common
+mesh. The following uniform counts are exact.
+\begin{enumerate}
+\item The same $10\,210$ original openings as in Theorem~\ref{main}
+admit a common mesh with at most one change whenever the
+expansions avoid the opening.
+\item For $15\,336$ of the $15\,378$ links of the
+catalogue, expanding that link allows a common mesh with at most
+one change at every opening in its strip, regardless of which
+other disjoint links are expanded.
+\end{enumerate}
+For each of the other $42$ original openings the empty expansion
+already admits a realization needing two changes for a common
+mesh. For each of the other $42$ marked links the same is true
+at some opening when only that link expands, to three columns.
+\end{theorem}
+
+The small bound concerns replacements in the initial mesh, even
+when the traversal runs through arbitrarily many cells in a strip.
+A substitution at a triangular section then preserves an entire
+family of host traversals in one mesh
+(Section~\ref{sec:insert}).
+
+\begin{theorem}\label{sharp}
+The following statements concern the original catalogue.
+\begin{enumerate}
+\item In general position there are $35$ openings where a single
+change never gives a common mesh. At each of the remaining seven
+openings beyond the $10\,210$ of Theorem~\ref{main}, both minima
+one and two occur even for a fixed $Q$ with only $p$ moving.
+\item For one $Q$ on $26$ vertices and one opening, the minimum
+number of old cells lost among \emph{all} common meshes of $W$
+is four on one side of a coplanarity and three on the other.
+There are $342$ minimizing meshes on the first side and one
+on the second. At the coplanarity four cells must still be lost
+and there are still $342$ minimizers.
+\end{enumerate}
+\end{theorem}
+
+Here general position means that no four vertices of $W$ lie
+in one plane. We impose it only when explicitly stated.
+
+\subsection{Earlier work}
+Arkin, Held, Mitchell and Skiena~\cite{arkin} studied Hamiltonian
+triangulations in connection with rendering.
+Chin, Ding and Wang~\cite{chin} and Escalona, Fabila-Monroy
+and Urrutia~\cite{efmu} gave polytopes for which pulling from
+every vertex fails. Allowing extra points changes the question.
+Here each tetrahedron uses vertices of the input.
+
+In the same series of investigations, the maximum-degree-four
+theorem~\cite{degree} applies without general position.
+The triangular section argument in~\cite{cuts} preserves two
+chosen contacts and includes an insertion result through $21$
+vertices on the incoming side. The study of strips~\cite{ladder}
+proves the existence of a traversal for individually prescribed
+turns on the catalogue and its expansions, including even lengths,
+under hypotheses on the facets. The present result gives one mesh
+for three requests, bounds the number of disjoint changes, and
+allows arbitrary polygonal facets away from the opening. We
+restrict the expansion theorem to odd lengths.
+
+We use the angle count of~\cite{blocked}, which refines
+the charging rule of Hurtado, Noy and Urrutia~\cite{hnu}.
+A single example in~\cite{blocked} already exhibits one
+exchange compatible with every pair of contacts.
+The cycle interpretation of disjoint strict flips for
+an individual request appears in~\cite{corners}.
+Here we test a collection of changes jointly for three
+cycles. The marked paths may enter different parts of a changed
+region in the three tests, but the geometry of the replacement
+must be the same.
+
+\subsection{Plan of the proof}
+We first develop two ways of finding a common change. One uses
+cycles that miss only a single triangle. The other uses pairs
+of changes and deductions from the failure of all their
+combinations. After proving the lifting rule for strips, we
+describe the finite checks. For an opening inside a strip we
+first try to leave the entire strip unchanged. When this test fails,
+we reduce all lengths and positions to eight short configurations.
+We then classify the obstruction to
+one strict flip and prove the minimum-loss assertion by enumerating
+fillings of small regions. All finite data and checkers are
+included in~\cite{data}.
+
+\section{Local changes and their four outside faces}\label{sec:moves}
+
+Project from $p$ onto the plane of $F$. The far triangles $t\ne F$
+form a straight triangulated disk with rim $ABC$. Indeed the
+directions into $W$ are precisely those through $F$. A ray in
+such a direction enters $Q$ at $F$ and has a unique last point
+in $Q$. All points of every far facet are last points, since
+$p$ is strictly beneath its support. This gives a bijection
+between the far surface and the closed triangle $F$. It respects
+segments, and each far triangle has a positive-area image.
+Coning these triangles gives exactly $\C$, with positive volumes
+and intersections given by the common faces. We use the same
+letter for a spatial site and for its image when there is no
+risk of confusion.
+
+In a group of cells to be changed, a \emph{port} is a lateral
+triangle $puv$ over a boundary side $uv$ of the group in the
+disk. It may be a contact on the rim. A \emph{passage} through
+the group is a path visiting every cell of the group from one
+specified port to another. We describe a passage by its two
+outside ports. It may be used in either direction.
+
+\subsection{Two triangles}
+Call a nonrim side $ab$ \emph{free} if the two triangles
+$abc,abd$ incident with it form a strictly convex quadrilateral
+in projection. In all other cases it is \emph{blocked}. The rim
+sides are also counted as blocked.
+
+\begin{lemma}\label{pair}
+At a free side $ab$ one change in the two cones over $abc,abd$
+supplies a passage between any member of the first pair of ports
+and any member of the second,
+\[
+                   \{pac,pad\},\qquad \{pbc,pbd\}.
+\]
+It loses two cone cells. The four ports are preserved.
+\end{lemma}
+
+\begin{proof}
+The projected segments $ab,cd$ cross strictly.
+Along the crossing ray the spatial point of $cd$ is no farther
+from $p$ than that of $ab$, by the last-point property.
+If it is nearer, $cd$ pierces the relative interior of $pab$.
+The two old cells can be replaced by
+\begin{equation}\label{triple}
+                     pacd,\quad abcd,\quad pbcd .
+\end{equation}
+To verify this directly, subdivide $pab$ into three triangles
+at the piercing point. Coning these triangles from both $c$ and
+$d$ gives the same six tetrahedra as splitting each cell
+of~\eqref{triple} at that point of $cd$. This also verifies
+all intersections and positive volumes. Only the indicated five
+sites occur in the replacement.
+
+If the distances agree, $ab$ and $cd$ cross in space.
+A supporting plane at the crossing contains all four sites.
+The change is a diagonal switch on the boundary. Use only the
+first and last cells of~\eqref{triple}. They meet at $pcd$.
+This argument also applies inside a facet with more than four
+vertices. In both cases the first cell owns both ports of the
+first pair and the last cell owns both of the second.
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[plane]
+\begin{scope}[shift={(-3.6,0)}]
+\coordinate (a) at (-1.27,0);
+\coordinate (b) at (1.27,0);
+\coordinate (c) at (-.34,1.08);
+\coordinate (d) at (.34,-1.08);
+\fill[black!7] (a)--(c)--(b)--(d)--cycle;
+\draw[thick] (a)--(c)--(b)--(d)--cycle;
+\draw[unavailable] (a)--(b);
+\draw[trace] (c)--(d);
+\foreach \z/\where in {a/left,b/right,c/above,d/below}
+   \node[dot,label=\where:$\z$] at (\z) {};
+\end{scope}
+\draw (0,0)--(-.7,-.97) node[below] {$pad$}
+      (4,0)--(4.7,-.97) node[below] {$pbd$};
+\draw[trace,-{Stealth[length=4pt]}] (-.7,.97) node[above] {$pac$}
+--(0,0)--(2,0)--(4,0)--(4.7,.97) node[above] {$pbc$};
+\draw[densely dashed] (0,0) to[bend right=24] (4,0);
+\foreach \i/\x in {0/pacd,2/abcd,4/pbcd}
+  \node[cellnode] at (\i,0) {$\x$};
+\end{tikzpicture}
+\caption{At a free side the projected diagonal changes from
+$ab$ to $cd$. On the right is the dual after a strict flip.
+The heavy path connects $pac$ to $pbc$, formerly on a single
+cell. In the planar case omit the middle node and use the
+dashed link.}\label{fig:flip}
+\end{figure}
+
+\subsection{Four sectors}
+Let $x$ be an interior site with neighbors $a,b,c,d$ in cyclic
+order. Its \emph{ring} consists of the four sectors
+$xab,xbc,xcd,xda$ or their cones. The outside ports $pab,pbc,pcd,pda$
+inherit this order. We call the ring \emph{aligned} if an opposite
+pair of neighbors and $x$ are collinear in projection. In this
+case $x$ lies strictly between the pair, since the fan about $x$
+is a triangulation.
+
+\begin{lemma}\label{ring}
+If $x$ projects onto $ac$, one change of the ring supplies
+a passage from either of $pab,pbc$ to either of $pcd,pda$.
+In particular both pairs of opposite ports work.
+If the ring is unaligned, at least one spoke at $x$ is free.
+\end{lemma}
+\begin{proof}
+In the first case the spatial segment $ac$ meets the open
+segment $px$. Indeed, it meets the ray no later than $x$,
+and equality contradicts extremality of $x$. The four points
+$p,a,x,c$ form a planar convex quadrilateral. The sites $b,d$
+lie strictly on opposite sides of its plane, as seen in the
+projection. Change the diagonal from $px$ to $ac$ in the two
+pyramids with this common base. The actual four-cell order is
+\begin{equation}\label{ringorder}
+                  pabc,\quad xabc,\quad xacd,\quad pacd .
+\end{equation}
+It has successive faces $abc,xac,acd$, and the outside faces
+of both pyramids stay fixed. If both alignments hold, we may
+choose either.
+
+For the second assertion, triangulate the simple projected link
+quadrilateral by positive triangles, say with diagonal $ac$.
+This is possible also at a straight corner by joining it to the
+opposite corner. Since $x$ is off $ac$, it lies in one of the
+open triangles, say $abc$. Its spoke to $d$ stays inside the
+quadrilateral and crosses $ac$ in their relative interiors.
+Thus $xd$ is free.
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[plane]
+\begin{scope}[shift={(-3.7,0)},x=1.12cm]
+ \coordinate (a) at (-1.25,0);
+ \coordinate (b) at (-.39,1);
+ \coordinate (c) at (1.25,0);
+ \coordinate (d) at (.66,-1);
+ \coordinate (x) at (0,0);
+ \fill[deepblue!10] (a)--(b)--(c)--cycle;
+ \draw[thick] (a)--(b)--(c)--(d)--cycle;
+ \draw (b)--(x)--(d);
+ \draw[trace] (a)--(c);
+ \foreach \z/\pos in {a/left,b/above,c/right,d/below,x/below left}
+   \node[dot,label=\pos:$\z$] at (\z) {};
+\end{scope}
+\foreach \u/\v/\w in {0/0/pabc,1.5/0/xabc,3/0/xacd,4.5/0/pacd}
+  \node[cellnode] (q\w) at (\u,\v) {$\w$};
+\draw[trace] (qpabc)--(qxabc) (qxabc)--(qxacd) (qxacd)--(qpacd);
+\foreach \t/\i/\j in {qpabc/pab/pbc,qpacd/pcd/pda}{
+  \draw (\t)--++(0,.9) node[above] {$\i$};
+  \draw (\t)--++(0,-.9) node[below] {$\j$};
+}
+\draw[densely dashed] (qpabc) to[bend left=20] (qpacd);
+\end{tikzpicture}
+\caption{An alignment. The segment $ac$ meets $px$ in space.
+After changing both pyramids, the heavy path can be used with
+either port at each end. The dashed link is the unused adjacency
+across $pac$.}\label{fig:star}
+\end{figure}
+
+\subsection{Joining the visits}
+For each change call the set of triangles whose cones it replaces
+its \emph{support}. It has four ports in two groups, as in
+Lemmas~\ref{pair} and~\ref{ring}. For a ring the grouping
+depends on the chosen alignment. A link leaving a support in $G$
+corresponds to a port, including a link to $F$.
+
+\begin{lemma}\label{joint}
+Fix disjoint supports with their changes available geometrically.
+For each required turn let a simple cycle in $G$ take that turn,
+miss only nodes inside the supports, and use exactly one port
+from each of the two groups of every support. Making the changes
+gives one mesh serving all the required turns.
+\end{lemma}
+
+\begin{proof}
+The changes cover the same regions. They preserve the triangulations
+of the interfaces with other regions. For the flat change the
+retriangulated quadrilateral is on the exterior, and only its
+perimeter can meet another region. Indeed the old far triangles
+are part of a straight triangulation and the old diagonal is
+interior to their union. Every other interface is a union of
+unchanged boundary simplices. Consequently the new tetrahedra
+form a simplicial complex. To spell out the intersection argument,
+a common point of cells from different regions lies in this
+common boundary complex. The intersection is a union of common
+faces of the two cells. By convexity it is the convex hull of
+their common vertices. All new tetrahedra have positive volume.
+
+A cycle with two links leaving a support and with $F$ outside
+it has just one nonempty visit to that support. Replace the visit
+by the passage supplied by its change. A link between two supports
+has the same triangular interface on both sides. The resulting
+order covers all cells once. Deleting the formal node $F$ gives
+the requested traversal. Only the passage choices and their
+directions depend on the turn.
+\end{proof}
+
+\section{Certifying an available choice}\label{sec:cert}
+
+A set of possibilities in the graph need not include any
+geometrically available change. We use limits on how many
+projected sides can be blocked. We assume from now on in
+the positive tests that all sites off the rim have degree at
+least four. This holds for every record of the catalogue and
+is preserved by strip expansions.
+
+\begin{lemma}[Angle count, cf.~{\cite[Lemmas 2.1--2.2]{blocked}}]
+\label{angles}
+Charge a blocked nonrim side at its end where the two incident
+angles total at least $\pi$. No charge goes to the rim.
+Except at an aligned four-sector ring, a site receives at most
+two charges. Two charged spokes there must be consecutive.
+
+Let $B$ consist of the rim sides and any blocked nonrim sides
+with neither endpoint the center of an aligned four-sector ring.
+For any $r\ge2$ sites, at most $2r-3$ sides of $B$ have both
+ends among them.
+\end{lemma}
+
+\begin{proof}
+The angle condition occurs at exactly one end, by the angle sum
+in the two triangles, and every rim corner has angle less than
+$\pi$. At an interior site a charge uses two consecutive sectors
+of the fan. Disjoint pairs would exhaust all $2\pi$, forcing
+degree four and alignment. At degree at least four, at most two
+distinct consecutive pairs intersect pairwise. If $xa,xb$ receive
+charges at $x$, set their directions to $0,\theta$ so the common
+sector has width $\theta<\pi$. Every other ray then has direction
+in $[\pi,\pi+\theta]$. Thus any other neighbor $y$ satisfies
+\[
+                            x\in\conv\{a,b,y\}.
+\]
+
+For the bound on $r$ sites, use induction from $r=2$.
+Delete any site of induced degree at most two if possible.
+Otherwise the sites are noncollinear, since no straight edge
+passes through another site. At an extreme site a third induced
+neighbor rules out two charges by the displayed inclusion.
+If $j$ chosen sites are on the rim, at least $3-j$ extreme
+sites are off it. The number of induced sides is at most
+\[
+                    2(r-j)-(3-j)+\binom j2\le 2r-3 .
+\]
+\end{proof}
+
+\subsection{Cycles with one omission}
+For a turn $\tau$ at $F$, let $D_\tau$ be the set of nodes
+$h\ne F$ such that $G-h$ has a Hamiltonian cycle using $\tau$.
+For a list of turns, call a nonrim side a \emph{candidate}
+if its two incident triangles meet $D_\tau$ for each turn on
+the list. For positive tests one may use any certified subsets
+of the $D_\tau$.
+
+\begin{lemma}\label{direct}
+A free candidate suffices for one change serving the whole list.
+The same holds if an interior four-sector ring contains a node
+of $D_\tau$ for every listed turn.
+\end{lemma}
+\begin{proof}
+For a candidate $ab$ choose a witnessing cycle for each turn.
+If $abc$ is omitted, $abd$ uses both remaining links, crossing
+the ports $pad,pbd$. They belong to different groups. Use
+Lemmas~\ref{pair} and~\ref{joint}.
+
+If one sector of the specified ring is omitted, its two neighbors
+in the ring must each use their exterior link and their link
+to the opposite sector. Thus the cycle visits the other three
+sectors in order, between opposite ports. A ring change works
+if aligned. Also, the visit can be rerouted through the omitted
+sector instead of its opposite, leaving everything outside fixed.
+Since $F$ is outside the ring, this shows every spoke is a
+candidate. When unaligned, use a free spoke by Lemma~\ref{ring}.
+\end{proof}
+
+For the test on the original triangulation, first try the ring
+condition. Otherwise discard all candidates incident to an
+interior site of degree four. Add the three rim sides to the
+remaining candidates. If any $r\ge2$ sites carry more than
+$2r-3$ of these sides, at least one candidate is free, by
+Lemma~\ref{angles}. We call this the \emph{density test}.
+
+\subsection{Pairs of changes}
+For each of several choices of one or two supports, provide
+witnessing cycles for all required turns as in Lemma~\ref{joint}.
+For now take only two-triangle supports at sides avoiding
+interior sites of degree four. A choice of one side gives a
+\emph{singleton}. Call two sides \emph{partners} if their
+combination has been supplied. No assumption of geometric
+availability is made at this stage.
+
+A \emph{charge assignment} on a set of nonrim sides assigns
+each side to one endpoint off the rim, at most two sides to a
+site, and only consecutive spokes when two are assigned.
+Lemma~\ref{angles} gives such an assignment on any set of blocked
+sides under consideration. Only this implication will be used.
+
+\begin{lemma}\label{closure}
+Suppose every set of unavailable sides admits a charge assignment.
+Start a set $U$ with all singletons. Add a side $i$ whenever
+$U$ together with all partners of $i$ has no charge assignment.
+If $U$ itself has no charge assignment at any stage, an entire
+supplied choice is available.
+\end{lemma}
+\begin{proof}
+If no choice is available, every singleton is unavailable.
+Inductively suppose the same holds for $U$. Availability of
+$i$ would force all its partners to be unavailable, contradicting
+the hypothesis on the enlarged set. This justifies each
+addition. The final set contradicts the premise.
+\end{proof}
+
+The deduction can be short even when there are many possible
+realizations. Section~\ref{sec:sample} gives an entire list of
+partners for one opening. The charge test deliberately uses only
+the cyclic order of spokes and the prohibition on rim charges.
+We next show why it remains useful when a single side becomes
+a path of many sides.
+
+\section{Odd strips of unbounded length}\label{sec:odd}
+
+We distinguish the starting sphere $S$, with dual $G_0$, from the
+actual triangulated sphere $T$ with dual $G$. A chosen side $uv$
+of $S$ with incident triangles $uva,uvb$ is replaced by
+\[
+                      u=x_0,x_1,\ldots,x_k=v .
+\]
+The upper and lower triangles in column $i$ have bases
+$x_{i-1}x_i$ and third sites $a,b$, respectively.
+A \emph{rung} is the dual link within a column.
+A horizontal link joins two consecutive triangles in the same row.
+The left ports are over $ua,ub$ and the right ports over $va,vb$.
+A site $x_i$ for $0<i<k$ sees four sectors. In particular no
+general-position assumption is available at these sites.
+
+In this section we keep $F$ outside the strips.
+The triangles of $S$ that are replaced come in disjoint pairs.
+Give each new triangle the label of its old row.
+An unexpanded old side will always be tested for freedom with
+its two \emph{actual} incident triangles in $T$.
+
+\subsection{Two kinds of passage across a strip}
+To traverse consecutive columns, start in either row at one end,
+cross the rung, then follow the current row to the next column and
+cross its rung. Repeat to the end of the interval. This alternating
+path changes rows exactly when the number of columns is odd.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[plane,x=10mm,y=8mm]
+\foreach \i/\j in {0/0,6/1}{
+  \begin{scope}[shift={(\i,0)}]
+    \ifnum\j=0\fill[black!5] (0,0)--(2,1.7)--(4,0)--(2,-1.7)--cycle;\fi
+    \ifnum\j=0
+      \draw[thick] (0,0) node[left] {$u$}--(2,1.7) node[above] {$a$}
+        --(4,0) node[right] {$v$}--(2,-1.7) node[below] {$b$}--cycle;
+      \draw (0,0)--(4,0);
+      \foreach \k in {1,...,4}{
+          \draw (2,1.7)--(.8*\k,0)--(2,-1.7);
+          \node[dot] at (.8*\k,0) {};
+      }
+    \else
+      \foreach \k in {0,...,4} \draw[black!45] (\k,-.5)--(\k,.5);
+      \draw[black!45] (-.46,.5)--(4.46,.5) (-.46,-.5)--(4.46,-.5);
+      \draw[trace] (-.46,.5)--(0,.5)--(0,-.5)--(1,-.5)--(1,.5)--(2,.5)
+        --(2,-.5)--(3,-.5)--(3,.5)--(4,.5)--(4,-.5)--(4.46,-.5);
+      \foreach \k in {0,...,4} \foreach \h in {-.5,.5}
+         \node[dot] at (\k,\h) {};
+      \node[left] at (-.46,.5) {$ua$};
+      \node[left] at (-.46,-.5) {$ub$};
+      \node[right] at (4.46,.5) {$va$};
+      \node[right] at (4.46,-.5) {$vb$};
+    \fi
+  \end{scope}}
+\end{tikzpicture}
+\caption{Five columns and the alternating path in their dual.
+The drawing on the left records only incidences. The spatial
+sites are vertices of a convex polytope. Port labels on the
+right give the base sides of their triangles.}\label{fig:rows}
+\end{figure}
+
+\begin{lemma}\label{odd-charge}
+Call an expanded side available if some column base is free or
+some $x_i$, $0<i<k$, projects onto the segment $ab$.
+For an unexpanded nonrim side, availability means that it is free.
+\begin{enumerate}
+\item At an available expanded side, one change within the strip
+supplies a passage between \emph{any} left port and \emph{any}
+right port.
+\item For odd $k$, even without availability, one change supplies
+both passages joining opposite ends in the \emph{same} row.
+\item Among the unavailable old nonrim sides, discard those
+incident to interior sites of degree four in $S$. The remaining
+sides admit a charge assignment in $S$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+At a free column base use Lemma~\ref{pair}.
+It gives both ports on the left against both on the right in
+that column. At an alignment on $ab$ use the change to $ab$
+in Lemma~\ref{ring}. It gives the same grouping across two
+columns. From each prescribed outer end use the alternating path
+up to the changed part. It accepts either row from either side,
+so this works also for empty outer intervals. This proves (1).
+
+For (2) we may now assume the side is unavailable. Consider
+the ring at $x_1$. Neither of its two column bases is free.
+By Lemma~\ref{ring} either $x_1$ projects onto $x_0x_2$ or a
+horizontal link crosses a free spoke, say $ax_1$.
+In the former case change the four sectors to use $x_0x_2$.
+This groups both upper ports against both lower ports of the
+first two columns, so either passage changing rows is possible.
+In the latter case change the two upper triangles across $ax_1$.
+Their upper outside ports are in one group, and their ports
+to the two lower cells are in the other. From the upper left port
+traverse the changed cells to the lower left cell, then use the
+lower right cell and leave at the lower right port. Starting
+at the upper right instead gives the other crossing. The same
+changed mesh works in both cases. The remaining $k-2$ columns
+give a second row change. This proves (2).
+
+For (3), charge a blocked unexpanded side as in Lemma~\ref{angles}.
+For an unavailable strip, all $k$ column bases are blocked.
+At each interior $x_i$, the two bases incident with it account
+for disjoint pairs of angular sectors. Both could be charged
+there only if each pair summed to $\pi$, putting $x_i$ on the
+segment $ab$ in projection. Thus at most $k-1$ of the $k$
+charges can go to the new sites. Keep one charge at an old
+endpoint. None can go to the rim.
+
+At the old interior sites still under consideration, degrees in
+$T$ are at least five, since expansions never decrease degrees.
+At most two retained charges go to any such site, and if there
+are two their spokes are consecutive in $T$. Restoring the old
+names of subdivided spokes preserves the order, and removing
+inserted directions preserves consecutiveness. This gives the
+required assignment in $S$.
+\end{proof}
+
+\subsection{Lifting the cycles}
+
+Suppose we have chosen sides of $S$ for changes, each with a
+two-node support in $G_0$. We call these the \emph{selected}
+sides to distinguish them from the sides expanded into strips.
+Both sets may be nonempty and they may overlap. The matching
+condition for expanded sides and the disjointness condition for
+selected sides apply separately.
+
+\begin{lemma}\label{odd-lift}
+Fix a set $E$ of links of $G_0$ not incident to $F$. Call them
+\emph{eligible}. Expand any matching contained in $E$.
+For each required turn at the old opening $F$ give a simple cycle
+of $G_0$ with that turn. The same selected sides are used for
+all cycles. Their supports are disjoint and avoid $F$. Require
+the following in each cycle.
+\begin{enumerate}
+\item Every omission belongs to a selected support. No eligible
+link joins two omissions. Each selected support has one passage
+between its two ends, using one exterior port at each end.
+\item If both nodes of a selected support are visited, no eligible
+link joins either of them to an omission.
+\item In either direction through such a fully visited support,
+write $s,t$ for its two nodes in order, followed by $v,w$.
+If $tv$ is eligible, the four triangles $s,t,v,w$
+have no common site.
+\end{enumerate}
+If every selected side is
+available, a common mesh for the given turns exists with one
+change per selected side. For a selected expanded side where
+all passages join ports of the same row we may drop availability.
+\end{lemma}
+
+\begin{proof}
+Fix a cycle. Reserve each selected expanded side's whole strip.
+It receives one passage, supplied by Lemma~\ref{odd-charge}(1)
+or (2). For other expanded sides do the following.
+\begin{enumerate}
+\item If both old nodes are visited but their link is unused,
+use the two full rows separately.
+\item If their link is used, the visit connects different rows.
+For ports at the same end go out along one row and back on the
+other, changing rows at the far end. For ports at opposite ends
+use the alternating path, which changes rows since $k$ is odd.
+\item If a node $h$ is omitted, the other node uses both its
+outer ports. Its row must be traversed from left to right or in
+reverse. The omission belongs to a selected support. Its selected
+side is unexpanded, since we are outside the reserved strips.
+Leave out the corner of the row of $h$ incident with that side.
+Start at the same end in the other row. Visit its corner and
+then traverse the remaining $k-1$ columns by the alternating
+path, which ends in the starting row.
+\end{enumerate}
+There is no strip with two omitted rows. The substitutions
+preserve the old connections at every exterior link. In the
+third case the only omitted triangle in that strip is the
+specified corner. In every unexpanded old triangle a visit or
+omission remains as it was.
+
+Consider a selected unexpanded side $e$. Its two actual incident
+triangles are the old ones or the corresponding corners in
+expanded rows. If one is omitted, the other uses both its remaining
+sides, one at each end of $e$. Otherwise the visit crosses $e$.
+We verify that the end used by each of its two incident triangles
+is unchanged. At a triangle outside the strips this is immediate.
+When the triangle is in a strip, condition (2) ensures that both
+old rows are visited. If the expanded link is unused, following
+the row uses the horizontal link from the corner. It touches
+the same end of $e$ as did the old port. If the expanded link
+$tv$ is used, a return would mean that the sides crossed on
+entering $t$ from $s$ and leaving $v$ for $w$ share an end
+of the common side of $t,v$. That site belongs to all four
+triangles, contrary to (3). Thus the alternating path is used.
+Its rung at the corner touches the same end of $e$ as the
+old side shared by $t,v$.
+
+Consequently the visit still runs between opposite end groups.
+Lemma~\ref{pair} now supplies the changed passage. Different
+selected supports use disjoint cells throughout, since each
+affected triangle carries a label from its own support. This
+also covers changes next to a reserved strip. The outside
+interfaces agree by Lemma~\ref{joint}. The choice of change
+in each region depended only on the geometry and the specified
+set of passages, so the mesh is common to all turns.
+\end{proof}
+
+Conditions (2) and (3) do different work. In record 427 of order 44
+open at triangle 20, leaving its link to 13 unused. In
+Figure~\ref{fig:reversed-ports} expand only the link $(2,6)$.
+The selected pair $(6,12)$ meets the side with sites 4 and 7.
+In~(a) also select $(0,1)$. The cycle with word $3\,941\,944$
+omits 0 and visits $7,2,6,12,17$ in order. Neither 6 nor 12
+has an omitted neighbor, but the return at site 4 reverses
+one exit. In~(b) instead select $(0,2)$. The cycle with word
+$4\,874\,838$ omits 2 and visits $5,6,12,18$ in order.
+Here neither end of $(6,12)$ has a return. The missing corner
+must face 0, so the visit at the other end of the strip
+must use the rung between $6_3$ and $2_3$. Again one exit
+is reversed. These examples obstruct the indicated transfers
+only.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=23pt,y=30pt,
+  trip/.style={draw=black,line width=1.35pt,line cap=round,line join=round},
+  vertex/.style={circle,draw=black,fill=white,font=\footnotesize,
+    inner sep=1pt,minimum size=14pt},
+  ext/.style={font=\footnotesize,fill=white,inner sep=1.5pt}]
+\foreach \k/\dx in {0/0,1/7.2} {
+  \begin{scope}[shift={(\dx,0)}]
+    % Reading from site 1 to site 4, the three columns of the new ladder.
+    \fill[black!18,rounded corners=5pt] (1.52,-.38) rectangle (3.48,.38);
+    \draw[black!45,line width=.55pt] (-.9,1)--(2.9,1) (-.9,0)--(3,0)
+        (3.9,.65)--(3,0)--(3.9,-.65);
+    \foreach \i in {0,1,2} \draw[black!45,line width=.55pt] (\i,0)--(\i,1);
+    \ifnum\k=0
+      \draw[trip] (2.9,1)--(0,1)--(0,0)--(3,0)--(3.9,-.65);
+    \else
+      \draw[trip] (-.9,0)--(1,0)--(1,1)--(2,1)--(2,0)--(3,0)--(3.9,.65);
+    \fi
+    \foreach \i/\j in {0/1,1/2,2/3} {
+      \node[vertex] at (\i,1) {$2_{\j}$};
+      \node[vertex] at (\i,0) {$6_{\j}$};
+    }
+    \node[vertex] at (3,0) {$12$};
+    \ifnum\k=0
+      \node[vertex,dashed] at (-.9,1) {$0$};
+    \else
+      \node[ext] at (-.9,1) {$0$};
+    \fi
+    \node[ext] at (-.9,0) {$5$};
+    \node[ext] at (2.9,1) {$7$};
+    \node[ext] at (3.9,.65) {$18$};
+    \node[ext] at (3.9,-.65) {$17$};
+    \ifnum\k=0
+      \node[ext] at (1.5,-1.2) {(a) Return at site $4$};
+    \else
+      \node[vertex,draw=white] at (0,1) {$2_1$};
+      \node[vertex,dashed] at (0,1) {$2_1$};
+      \node[ext] at (1.5,-1.2) {(b) Omission at $2_1$};
+    \fi
+  \end{scope}
+}
+\end{tikzpicture}
+\caption{Two ways to reverse an exit. Expand the dual link $(2,6)$
+into three columns, indexed from site $1$ to site $4$. Circles
+represent triangles, heavy lines trace portions of the lifted cycle,
+and a dashed circle marks the omission. Before expansion the passage at
+$(6,12)$ used one exit at each end of its side. The shaded pair
+$(6_3,12)$ now has both exits at the same end, site $7$ in~(a)
+and site $4$ in~(b).}
+\label{fig:reversed-ports}
+\end{figure}
+
+\subsection{A single choice before expansion}
+Take the sets $D_\tau$ in $G_0$. Call an interior site of degree
+four in $S$ \emph{good} if its ring meets each set $D_\tau$ under
+consideration. Thus every spoke of a good site is a candidate,
+by the rerouting in Lemma~\ref{direct}.
+
+\begin{lemma}\label{odd-one}
+A single change suffices for the given turns after any odd
+expansions away from $F$ in either of the following cases.
+\begin{enumerate}
+\item The candidates together with the rim pass the density test.
+\item The candidates themselves admit no charge assignment.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+If a candidate has been expanded, select just that side.
+For each turn choose a cycle omitting one of its two incident
+nodes. The visit through its other node joins the two ports of
+one row, so the last assertion of Lemma~\ref{odd-lift} applies.
+
+Suppose then that every candidate is unexpanded. Every interior
+site of degree four incident with a candidate is good, since
+its ring contains both triangles of that candidate.
+If a good site
+still has degree four in $T$, its four sectors have not changed.
+Indeed its spokes are candidates and expanding a side opposite
+the site would increase its degree. For each turn use the cycle
+omitting one of these sectors. Lift the other visits through
+strips by the first two rules in Lemma~\ref{odd-lift}, leaving
+these sectors untouched. The ring test of Lemma~\ref{direct}
+now gives the required change in $T$.
+
+Otherwise every candidate avoids all interior sites
+of degree four in $T$. The actual sides have the same endpoints
+as before. In the first case some candidate is free by
+Lemma~\ref{angles}. In the second, if all candidates were
+blocked, keep their charges at the same sites. All the receiving
+sites now have degree at least five. Consecutive old spokes
+in the expanded rotation remain consecutive when we restore the
+original rotation by deleting the new directions. This gives
+the forbidden charge assignment.
+Apply Lemma~\ref{odd-lift} to that side, again with one
+omission inside its support for each turn.
+\end{proof}
+
+For pairs of changes we apply Lemma~\ref{closure}, using only
+old sides avoiding all interior degree-four sites of $S$.
+Lemma~\ref{odd-charge}(3) verifies its hypothesis for any
+expansion. The supplied choices must now pass the stronger
+cycle tests of Lemma~\ref{odd-lift}.
+
+\subsection{Finding a common change in a growing ring}
+A four-sector ring can gain many sectors when we expand sides
+opposite its center. Even if one old cycle for each turn
+misses a sector, the missed sectors need not be the same.
+We give a second way to use a new spoke. It combines two
+cycles instead of repairing one.
+
+\begin{lemma}\label{spokes}
+At an interior site of degree at least five in the actual
+projection, some spoke is free.
+\end{lemma}
+\begin{proof}
+The site $x$ is in the interior of the convex hull of its
+neighbors. At least three of them are extreme in this hull.
+If $xv$ is blocked at $v$, the union of the two incident
+triangles has angle at least $\pi$ at $v$. Thus $v$ is in
+the triangle formed by $x$ and the two tips opposite $xv$.
+In particular $v$ cannot be extreme. If every spoke were
+blocked, all spokes to extreme neighbors would be charged at
+$x$, contradicting Lemma~\ref{angles}.
+\end{proof}
+
+A \emph{separating factor} for a link is a spanning subgraph
+consisting of two disjoint cycles with the ends of the link on
+different cycles, as in~\cite{ladder}. We also prescribe the
+turn of the cycle containing $F$.
+
+\begin{theorem}\label{growing}
+Let $x$ be a good site for the required turns in $G_0$.
+Fix the eligible links as in Lemma~\ref{odd-lift}.
+For every eligible link across a side opposite $x$ in one
+of its four triangles, and for every required turn $\tau$,
+assume at least one of the following.
+\begin{enumerate}
+\item One end of the link belongs to $D_\tau$.
+\item There is a separating factor for the link with turn $\tau$.
+\end{enumerate}
+Then after any odd expansions on an eligible matching, one
+change suffices to serve all the required turns on a common mesh.
+\end{theorem}
+
+\begin{proof}
+Every old spoke is a candidate. If any candidate is expanded,
+or if the ring is unchanged, the first two constructions in
+Lemma~\ref{odd-one} suffice. Otherwise $x$ has gained neighbors.
+Use Lemma~\ref{spokes} to find a free spoke. If it is old,
+use the one-omission cycles and Lemma~\ref{odd-lift}.
+
+The new case is a free spoke $xx_i$ in a strip with upper
+tip $x$ and columns $1,\ldots,k$. In the dual it separates
+the upper triangles of columns $i$ and $i+1$. We will change
+just these two cells. We must enter or leave through one of
+their rungs and use one horizontal link on the outside of
+the pair. These are the two groups of Lemma~\ref{pair}.
+Fix one of the required turns.
+
+In case (1) the cycle in the old graph omits one of the two
+row nodes. The other row uses both of its outer ports. If
+the upper row is omitted, choose the odd member $j$ of
+$\{i,i+1\}$. If the lower row is omitted, choose the even
+member. In the new strip omit only the upper triangle of
+column $j$. Traverse the part before $j$ by the alternating
+path starting in the row of the prescribed left port.
+In either parity this reaches column $j$ in the lower row.
+Pass straight through its lower triangle. Traverse the remaining
+part by the alternating path. Since $k-j$ and $j-1$ have the
+same parity, the final row is the initial one. Either outside
+part may be empty. The surviving upper triangle of the pair
+now uses its rung and its outside horizontal link.
+
+In case (2), delete the two old row nodes from the factor.
+The two exterior paths join the two upper ports and the two
+lower ports, respectively. Split the strip after column $i-1$
+if $i>1$, and after column $2$ if $i=1$. Both parts are
+nonempty. From the left take both rows of the first part,
+turning back at its last rung. From the right do the same
+in the second part. These two returns join the exterior paths
+into one cycle. They traverse the upper pair in a single visit,
+using exactly one rung of the pair
+(Figure~\ref{fig:spoke-return}).
+
+All other strips lift their two visited nodes by the first
+two rules in Lemma~\ref{odd-lift}. They preserve the indicated
+connections even when the nodes lie on different cycles.
+Thus in either case Lemma~\ref{joint} applies at the chosen
+free spoke. This proves the theorem.
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=14pt,y=19pt,font=\footnotesize]
+\foreach \dx/\type/\lab in
+ {0/0/{Upper node missing},8/1/{Lower node missing},16/2/{Two exterior paths}}{
+ \begin{scope}[shift={(\dx,0)}]
+ \fill[black!15,rounded corners=3pt] (.7,.78) rectangle (2.3,1.22);
+ \foreach \a in {0,1} \draw[black!45] (-.7,\a)--(4.7,\a);
+ \foreach \a in {0,...,4} \draw[black!45] (\a,0)--(\a,1);
+ \ifnum\type=0
+  \draw[trace] (-.7,0)--(0,0)--(0,1)--(1,1)--(1,0)
+   --(3,0)--(3,1)--(4,1)--(4,0)--(4.7,0);
+ \fi
+ \ifnum\type=1
+  \draw[trace] (-.7,1)--(0,1)--(0,0)--(2,0)--(2,1)
+   --(3,1)--(3,0)--(4,0)--(4,1)--(4.7,1);
+ \fi
+ \ifnum\type=2
+  \draw[trace] (-.7,0)--(0,0)--(0,1)--(-.7,1)
+    (4.7,0)--(1,0)--(1,1)--(4.7,1);
+ \fi
+ \foreach \a in {0,...,4} {
+   \foreach \b in {0,1}\fill (\a,\b) circle[radius=1.55pt];
+   \pgfmathtruncatemacro{\j}{\a+1}
+   \node[below] at (\a,-.08) {$\j$};
+ }
+ \ifnum\type<2
+   \draw[draw=rust,fill=white,thick] (2-\type,1) circle[radius=2.1pt];
+ \fi
+ \node at (2,1.86) {\lab};
+ \end{scope}}
+\end{tikzpicture}
+\caption{One fixed spoke in a strip of length five. In the
+original graph one node of the pair can be missing, or both
+can belong to different cycles. In the strip change the shaded
+pair in columns two and three. Every heavy route uses one
+horizontal link and one rung to enter and leave the shading.
+Open circles are omissions before the change.}
+\label{fig:spoke-return}
+\end{figure}
+
+
+\section{Finite verification}\label{sec:finite}
+
+The catalogue in~\cite{data} is the file \texttt{catalogue.txt}
+of~\cite{ladder}, unchanged. Its plane graphs come from McKay's
+collection~\cite{mckay}. At orders $42$ through $48$ the record
+numbers are one-based indices in the files for non-Hamiltonian
+cubic polyhedral graphs without triangular faces. At order $50$
+they index the cyclically four-edge-connected list. At orders
+$52,54$ they are local numbers for the two lists of girth at
+least five used in~\cite{ladder}. Every graph used here is
+specified by its rotation system.
+
+\subsection{Reading the input}
+Each line gives a record number, the number $n$ of nodes and
+the three neighbors of each successive node in cyclic order.
+Nodes, sites, sides and positions within a row are numbered from
+zero. Scan nodes in increasing order and neighbors in their
+stored order. To number the sites, take the first unnumbered
+directed link $(i,j)$ and walk from it to $(j,k)$, where $k$
+is the successor of $i$ at $j$. Continue to the starting link
+and assign all these directed links one new site number.
+A node's triangle consists of the three numbers at its outgoing
+links. For the sides, scan again, assigning one number to each
+link $ij$ with $i<j$. Its two sites are common to triangles $i,j$.
+
+The reader checks the cubic rotations and the closed walks,
+at least four distinct nodes on each such walk with no repetitions,
+the $n/2+2$ sites, the distinct triangles and the
+$3n/2$ distinct sides. The rotations define a closed orientable
+surface. Connectivity also follows from the cycles with just
+one omission checked below, since the missing node has neighbors
+in the cycle. The Euler characteristic is two.
+
+\subsection{Reading the cycles}
+A positive integer $w$ assigns site $i$ the bit
+$\lfloor w/2^i\rfloor\bmod 2$, with site zero set to zero.
+Use just the links crossing sides with unequal bits. At each
+node there are zero or two such links. Start at any node of
+degree two and follow the links until the start is reached.
+Require that all degree-two nodes have been reached. The other
+nodes are the exact omissions. Thus the proof can check a proposed
+cycle without relying on the method used to find it.
+
+In \texttt{single.txt}, each row begins with a record number and
+order, followed by a list of words. Require exactly one omission
+$h$ per word. At every visited node $F$, add $h$ to the set for
+the turn specified by the unique unused link there. This gives
+the certified sets $D_\tau$ for the positive argument. There
+are $91\,829$ words. The exhaustive check below also establishes
+that the sets are complete.
+
+\begin{table}[tb]
+\caption{The catalogue and the independent matching enumeration.
+$n$ is the dual order. $M$ counts perfect matchings, $M'$ counts
+matchings after deleting a closed neighborhood, and $C'$ counts
+Hamiltonian cycles after deleting one node. The latter two sums
+range over every possible deleted node. The last column counts
+openings with no single-change candidate.}\label{tab:counts}
+\centering
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$n$&Graphs&Openings&$M$&$M'$&$C'$&None\\
+\midrule
+42&3&126&2\,379&18\,138&3\,544&0\\
+44&3&132&2\,617&22\,713&4\,148&1\\
+46&19&874&29\,977&238\,226&28\,528&0\\
+48&30&1\,440&58\,094&488\,654&49\,340&26\\
+50&126&6\,300&392\,485&3\,248\,351&247\,378&3\\
+52&12&624&34\,050&339\,492&52\,392&2\\
+54&14&756&62\,081&600\,640&75\,040&3\\
+\midrule
+Total&207&10\,252&581\,683&4\,956\,214&460\,370&35\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Positive tests}
+The following tests are implemented in \texttt{positive.py}
+and \texttt{expansion.py}. A density test can find a witness
+by giving each site two slots, reserving both slots at one end
+of a side and one slot at the other. Try to place every side
+in an unreserved slot of an endpoint by augmenting paths. On
+failure, take the reached sites together with the two initial
+ends. Try different initial sides if needed. In every positive
+application the program counts the induced sides on the returned
+set and verifies the inequality directly. Completeness of
+this search is unnecessary.
+
+\begin{proof}[Proof of Theorem~\ref{main} and the outside upper bounds in Theorem~\ref{extended}]
+On the original triangulations first try Lemma~\ref{direct}
+at a ring, then look for a density witness. This gives
+\[
+\begin{array}{lrrr}
+\toprule
+\text{Request}&\text{Ring}&\text{Density}&\text{Remaining}\\
+\midrule
+\text{One turn}&23\,661&7\,095&0\\
+\text{All three turns}&7\,101&3\,109&42\\
+\bottomrule
+\end{array}
+\]
+This proves the first assertion of Theorem~\ref{main} and
+the single-change assertion for $10\,210$ original openings.
+
+For the expansions, first use the density test of Lemma~\ref{odd-one}.
+It succeeds
+on all $30\,756$ individual turns and at $10\,168$ openings
+for the three turns together. The $84$ remaining openings
+include all $42$ above.
+
+For each of the $84$ openings use one row of \texttt{strips.txt}.
+The record number, order and opening are followed by groups
+\[
+                         i,\ j,\ w_0,\ w_1,\ w_2 .
+\]
+Select sides $i,j$ or just $i$ if $i=j$. Check that neither
+side touches an interior site of degree four and the supports
+are disjoint and avoid $F$. For the word $w_\ell$, the unused
+link at $F$ must have position $\ell$ in the input row. Trace
+the cycle. Check every omission, the groups of its used
+ports and the two restrictions on a fully visited pair
+from Lemma~\ref{odd-lift}. This gives $2\,375$ selections,
+including $198$ singletons, with three cycles each.
+
+For each opening apply Lemma~\ref{closure}. To test whether
+a set admits charges, take the first side with fewer than two
+possible ends, or the first side if all have two.
+An end is possible if it is off the rim and either
+unoccupied or occupied just once by a spoke consecutive to
+the new one. Try each possible end and continue on the
+remaining sides. The empty set succeeds and a side with no
+possible end fails. This checks exactly the charge assignments,
+by induction on the number of remaining sides. Inspect unforced
+sides in increasing order and repeat passes until contradiction
+or no change. Across the $84$ openings the checker makes $566$
+additions after the singletons. Every final set has no charge
+assignment.
+
+Lemmas~\ref{odd-charge} and~\ref{odd-lift} now prove the
+two-change assertion. In particular we may take the expansion
+to be empty at all $42$ outstanding original openings. Each
+selected support then loses two cells. The ring case in the
+first test loses at most four. This proves the asserted bound
+on the number of old cells lost.
+
+We can now recover the one-change bound at all $10\,210$
+openings. The procedure in \texttt{uniform.py} applies the
+second test in Lemma~\ref{odd-one} to the $84$ openings.
+It succeeds in $13$ cases. For another $29$, the first four
+entries of a row of \texttt{spokes.txt} are the record, order,
+$-1$ and $1$. The next two are the opening and a good site
+$x$. The remaining words describe separating factors.
+Use unequal bits as before, this time requiring degree two
+everywhere and exactly two cycles. For each link opposite
+$x$ and not incident to $F$, test each turn. Either the
+omission table supplies an end of the link or the two cycles
+of a word separate its ends and take this turn.
+Theorem~\ref{growing} applies. The remaining $42$ cases are
+exactly those left by the original test.
+\end{proof}
+
+\subsection{An opening by hand}\label{sec:sample}
+Take record $427$ at order $44$ and $F=20$.
+Its rim sites are $8,9,11$. The turn order is given by unused
+neighbors $13,28,14$. The first group is
+\[
+                  2,\ 20,\ 4809272,\ 12395866,\ 8836034 .
+\]
+The sides numbered $2,20$ occupy node pairs $\{0,3\}$ and
+$\{11,16\}$ respectively. The three cycles omit $\{0\}$,
+$\{3,16\}$ and $\{3,16\}$. Thus the second support is visited
+in full for the first turn and only at node $11$ for the
+other two. Its tetrahedra are fixed for all three requests.
+
+An elementary obstruction to charging is a path from rim to
+rim such that at each intermediate site its two spokes are
+nonconsecutive. The first side must be charged forward.
+The next must be charged forward too, and so on until the
+last charge would land on the rim.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[plane,x=1.15cm]
+\foreach \a/\b in {0/9,1/7,2/10,3/14,4/18,5/15,6/11}{
+  \coordinate (x\a) at (\a,0);
+  \ifnum\a=0
+    \node[rectangle,draw,fill=black!7,minimum size=16pt] (y\a) at (x\a) {$\b$};
+  \else\ifnum\a=6
+    \node[rectangle,draw,fill=black!7,minimum size=16pt] (y\a) at (x\a) {$\b$};
+  \else
+    \node[cellnode,minimum size=18pt] (y\a) at (x\a) {$\b$};
+  \fi\fi}
+\foreach \i/\j/\k in {0/1/20,1/2/21,2/3/31,3/4/42,4/5/44}
+   \draw[trace,-{Stealth[length=4pt]}] (y\i)--node[above,font=\scriptsize] {$\k$} (y\j);
+\draw[unavailable] (y5)--node[above,font=\scriptsize] {$34$} (y6);
+\node[text=rust] at (5.5,-.34) {$\times$};
+\end{tikzpicture}
+\caption{All six partners of side 2 cannot be unavailable.
+Circles are interior sites and squares are rim sites. The
+small numbers label sides. The arrows show consecutive forced
+charges. Side 34 has no possible endpoint. The diagram records
+incidences only.}\label{fig:charges}
+\end{figure}
+
+Here is the complete partner list, displayed as the sites of
+four such paths. Each consecutive pair is a partner side
+of the side in the first column. The middle column identifies
+that first side by endpoints.
+\[
+\begin{array}{rcl}
+\toprule
+\text{Number}&\text{Side}&\text{Path of partners}\\
+\midrule
+2 &(0,2)& 9,7,10,14,18,15,11\\
+3 &(0,3)& 11,15,18,14,9\\
+15&(2,8)& 11,15,18,21,9\\
+19&(3,9)& 11,15,22,21,9\\
+\bottomrule
+\end{array}
+\]
+For example the link of site 7 in the first path has cyclic
+order $3,1,4,10,13,12,9$, so the spokes to $9$ and $10$ are
+nonconsecutive. All intermediate pairs can be read in the
+same way, by checking that the three successive sites do not
+form a triangle of the triangulation. Each row forces its
+first side to be unavailable if no selection works. But these
+four forced sides form the same obstruction on
+$8,2,0,3,9$. Thus one of the $18$ choices is available.
+
+\section{Openings inside a strip}\label{sec:inside}
+
+Suppose that the opening $F$ belongs to one of the strips.
+Call this strip marked. It has odd length $k\ge3$ and replaces
+the link $ij$ of the starting dual, with $i<j$. We can often
+leave its cone cells unchanged. The reason is that a path outside
+the strip may be closed through it in several ways.
+
+\begin{proposition}\label{inside-result}
+For any opening inside a strip realized by a triangular facet
+of $Q$, one change suffices for a specified
+turn and at most two disjoint changes give a common mesh.
+For at least $15\,336$ of the $15\,378$ choices of $ij$ in the
+catalogue, one change gives a common mesh at every position of
+$F$. The bounds allow arbitrary odd expansions of a matching
+in the exterior.
+\end{proposition}
+
+\subsection{Six possible covers of the exterior}
+Use the port order of~\cite{ladder}. The ports at the left end
+are $0,2$, those at the right end $1,3$, and the upper row has
+ports $0,1$. Count $F$ as a formal node with three incidences.
+After closing a cycle through this node, remove it to obtain
+the required path. The exterior is obtained by deleting the
+marked strip, retaining the four incidences. Before expansion
+this amounts to deleting $i,j$.
+
+A letter in the following display specifies one path or two
+disjoint paths covering the exterior. The numbers indicate their
+ends. For example $D$ is a single path from port $0$ to port $3$.
+\[
+\begin{array}{c|cccccc}
+ & L&R&D&U&H&V\\ \hline
+ \text{ends}&02&13&03&12&01,23&02,13
+\end{array}
+\]
+We need three turns at $F$ in one mesh. Thus alternatives in
+different tests may use different paths, but the exterior
+mesh must be chosen before the turn.
+
+\begin{lemma}\label{inside-menu}
+Suppose a single exterior mesh supplies at least one letter
+from each of the nine sets
+\begin{equation}\label{inside-tests}
+\begin{gathered}
+ \{L,R,V\},\quad \{D,H\},\quad\{U,H\},\\
+ \{L,V,H\},\quad\{R,V,H\},\\
+ \{U,R\},\quad\{D,L\},\quad\{D,R\},\quad\{U,L\}.
+\end{gathered}
+\end{equation}
+Then every turn at the given opening is possible using the
+unchanged cone cells in the marked strip.
+\end{lemma}
+
+\begin{proof}
+The return from the left traverses both rows, changing rows only
+at the right end. It closes $L$. The reverse construction closes
+$R$. The alternating paths from left to right close $D,U$,
+since $k$ is odd. To close $V$, take both rows. To close $H$,
+split the strip between two consecutive columns and use one return
+from each end. In either two-path case the pairings inside and
+outside are different and hence form a single cycle together.
+
+In an interior column, either return or the two rows give the
+horizontal turn at $F$. The two alternating paths give opposite
+turns using the rung. Each of those turns can also be made by
+splitting immediately to the left or right of $F$. This accounts
+for the first line of~\eqref{inside-tests}.
+
+At the upper left corner, count port $0$ as a horizontal link.
+For the horizontal turn one may close $L$, $V$ or $H$, in the
+last case splitting after the second column. For the rung with
+port $0$, close $D$ or split after the first column to close $H$.
+For the rung with the link to the right, close $U$ or $R$.
+See Figure~\ref{fig:strip-corner}. Reflection in a horizontal
+line interchanges $D,U$. Reflection in a vertical line also
+interchanges $D,U$ and in addition interchanges $L,R$.
+These give the tests needed for the other three corners.
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=12pt,y=15pt,font=\footnotesize,
+  picked/.style={draw=deepblue,line width=1.5pt,line join=round,line cap=round},
+  base/.style={draw=black!40,line width=.42pt}]
+\foreach \dx/\type/\lab in {0/1/{Horizontal},9.7/2/{Rung and port $0$},19.4/3/{Rung and right link}}{
+  \begin{scope}[shift={(\dx,0)}]
+  \foreach \r in {0,1} \draw[base] (-.9,\r)--(4.9,\r);
+  \foreach \k in {0,...,4} \draw[base] (\k,0)--(\k,1);
+  \ifnum\type=1
+    \draw[picked] (-.9,1)--(1,1)--(1,0)--(-.9,0)
+      (4.9,1)--(2,1)--(2,0)--(4.9,0);
+    \node[below] at (2,-.48) {Close $H$};
+  \fi
+  \ifnum\type=2
+    \draw[picked] (-.9,1)--(0,1)--(0,0)--(-.9,0)
+      (4.9,1)--(1,1)--(1,0)--(4.9,0);
+    \node[below] at (2,-.48) {Close $H$};
+  \fi
+  \ifnum\type=3
+    \draw[picked] (-.9,0)--(0,0)--(0,1)--(1,1)--(1,0)--(2,0)
+       --(2,1)--(3,1)--(3,0)--(4,0)--(4,1)--(4.9,1);
+    \node[below] at (2,-.48) {Close $U$};
+  \fi
+  \foreach \k in {0,...,4} \foreach \r in {0,1}
+     \filldraw[fill=white,draw=black] (\k,\r) circle[radius=1.7pt];
+  \fill (0,1) circle[radius=2pt];
+  \node[above] at (0,1) {$F$};
+  \node[left] at (-.9,1) {$0$};
+  \node[left] at (-.9,0) {$2$};
+  \node[right] at (4.9,1) {$1$};
+  \node[right] at (4.9,0) {$3$};
+  \node[above] at (2,2) {\lab};
+  \end{scope}}
+\end{tikzpicture}
+\caption{Three turns at one corner of a five-column strip.
+Bold links are used. Splitting after column two or column one
+closes the same exterior pairing $H$ in two ways. On the right
+the alternating path runs from port $2$ to port $1$.}
+\label{fig:strip-corner}
+\end{figure}
+
+\subsection{Testing the starting graph}
+Use the binary colorings as before, now permitting one or two
+cycles with a single omitted node $h$ outside $\{i,j\}$.
+For one cycle using $ij$, remove those two visits and record
+$L,R,D$ or $U$ according to its two exterior links. For one
+cycle avoiding $ij$, record $V$. Indeed the four exterior ports
+are paired without crossing, and the two visits at $i,j$ paired
+them as $H$. For two cycles, require $i,j$ on distinct cycles
+and record $H$. In every case the exterior paths omit just $h$.
+
+Call a side of the starting sphere a candidate if both its
+incident nodes are outside $\{i,j\}$ and, for each of the nine
+sets in~\eqref{inside-tests}, a letter in that set has a recorded
+omission at one of these two nodes. The choice of omitted node
+may depend on the set. Write $uva,uvb$ for the old triangles
+at $i,j$. A degree-four site outside $\{u,v,a,b\}$ is good
+when every one of its spokes is a candidate.
+Retain a candidate if each of its degree-four ends is good
+or belongs to $\{a,b\}$.
+
+\begin{lemma}\label{inside-one}
+If the retained sides have more than $2r-3$ members on some
+$r\ge2$ sites, a common mesh exists with at most one change.
+\end{lemma}
+
+\begin{proof}
+If any candidate has been expanded, select that strip.
+Each of the nine requests uses both exterior ports of one row
+there. Lemma~\ref{odd-charge}(2) realizes all these visits
+with the same change. All other exterior strips have both old
+nodes visited and are traversed as in Lemma~\ref{odd-lift}.
+These substitutions apply to a pair of paths as well, since
+they preserve the connections of each path.
+
+Suppose every candidate is unexpanded. A good site still of
+degree four has all four old sectors intact. Its spokes were
+candidates and expanding any opposite side would have increased
+its degree. For each request some omission is in this ring,
+and the other three sectors form a single forced chain. If the
+ring is aligned, its change supplies either pair of opposite
+ports. Otherwise Lemma~\ref{ring} gives a free spoke. Since
+every spoke is a candidate, that fixed free spoke works for
+all nine requests by the single-omission argument. This changes
+only exterior cells.
+
+Otherwise all ends of the retained candidates have degree
+at least five, since $a,b$ gain neighbors in the marked strip.
+The retained sides have their original endpoints. None is a
+rim side, since the two old triangles of every such candidate
+are exterior to the marked strip. By Lemma~\ref{angles} at least one is free. Select
+it and lift the visits as in Lemma~\ref{odd-lift}, using the
+one omission in the selected support. In every case
+Lemma~\ref{inside-menu} completes the construction.
+\end{proof}
+
+\subsection{Reducing long strips to short ones}
+If the exterior test fails, we can include a few columns in a
+new starting sphere. The opening then lies outside every
+\emph{further} expansion (Figure~\ref{fig:strip-templates}). A template is such a sphere with a
+specified triangle for the opening. It is only a rotation
+system. The projections and changes will all be made in the
+given polytope.
+
+\begin{lemma}\label{inside-template}
+Every position in an odd strip of length at least three is
+obtained from one of eight templates by odd expansions avoiding
+the opening. There are six choices of a triangle in a strip of
+length three and two choices in the central column of a strip
+of length five.
+\end{lemma}
+
+\begin{proof}
+Let $l,r$ be the numbers of columns to the left and right of
+the opening. They have the same parity. At either end start
+with three columns, keeping the opening at that end. Expand
+the far rung to $k-2$ columns. An instruction to expand to
+one column always means to leave it alone.
+
+If $l,r$ are odd, start with the middle column of three and
+expand the first and last rungs to $l,r$ columns. If they are
+positive and even, start with the middle column of five and
+expand the first and last rungs to $l-1,r-1$ columns. In each
+construction retain the row of the opening. The rungs to be
+expanded share no nodes, and all other expansions are in the
+old exterior. This proves the assertion.
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=12pt,y=13pt,font=\footnotesize]
+\foreach \dx/\last/\mark/\leftnum/\rightnum in
+ {0/2/0/{1}/{k-2},9/2/1/{l}/{r},17/4/2/{l-1}/{r-1}}{
+  \begin{scope}[shift={(\dx,0)}]
+  \draw[black!50] (-.65,1)--(\last+.65,1) (-.65,0)--(\last+.65,0);
+  \foreach \t in {0,...,\last} {
+    \draw[black!50] (\t,0)--(\t,1);
+    \foreach \r in {0,1} \fill (\t,\r) circle[radius=1.35pt];
+  }
+  \ifnum\mark>0
+    \draw[line width=1.4pt] (0,0)--(0,1);
+    \node[below] at (0,-.25) {$\leftnum$};
+  \fi
+  \draw[line width=1.4pt] (\last,0)--(\last,1);
+  \node[below] at (\last,-.25) {$\rightnum$};
+  \draw (\mark,1) circle[radius=3.5pt];
+  \node[above] at (\mark,1.2) {$F$};
+  \end{scope}}
+\node at (1,-1.75) {At the left end};
+\node at (10,-1.75) {Both arms odd};
+\node at (19,-1.75) {Both arms even};
+\end{tikzpicture}
+\caption{The short templates for an upper opening, up to
+reflection. Replace each bold rung by the indicated odd number
+of columns. The circled triangle remains unchanged.}
+\label{fig:strip-templates}
+\end{figure}
+
+\subsection{An extra test for unavailable sides}
+We refine Lemma~\ref{odd-charge} in two templates. Suppose every
+recorded passage at a selected side uses just one old node of
+the pair. Count that side as available whenever expanded.
+This is sound by Lemma~\ref{odd-charge}(2), since each such
+passage uses both ports of one row. For an unexpanded side,
+availability still means freedom in the actual projection.
+
+\begin{lemma}\label{inside-density}
+In a template let $B$ be a nonempty set of sides with endpoint
+set $X$. All sites in $X$ are off the rim, have degree at least
+five in the template, and are incident with at least three sides
+of $B$. Suppose that for every expanded member of $B$, both
+opposite sites of its two template triangles belong to $X$.
+If every side of $B$ is unavailable, then $|B|\le 2|X|-3$.
+\end{lemma}
+
+\begin{proof}
+In the actual projection, adjoin to $X$ the intermediate sites
+of all expanded members of $B$. Each added site is interior to
+the convex hull of its four neighbors, all of which are in the
+enlarged set. Thus only sites of $X$ can be extreme. There
+are at least three extreme sites. Indeed the set is noncollinear,
+as each old site has at least three incident spokes to distinct
+members of the set in the straight triangulation.
+
+Retain one actual charge per member of $B$ at an old end as
+in Lemma~\ref{odd-charge}(3). Each extreme site has at least
+three actual neighbors in the enlarged set. If it received two
+charges, the spokes carrying them and a third such neighbor
+would place the site in the convex hull of the three neighbors
+by Lemma~\ref{angles}. Hence an extreme site receives at most
+one charge. Every other site of $X$ receives at most two.
+Summing proves the inequality.
+\end{proof}
+
+\subsection{Certificate for the marked strip}
+\begin{proof}[Proof of Proposition~\ref{inside-result}]
+Number the links, nodes and sites as in Section~\ref{sec:finite}.
+For the link $ij$ with $i<j$, take $i$ as the upper node.
+Its left port goes to the predecessor of $j$ in its rotation.
+At $j$ the left port goes to the successor of $i$.
+For a short template retain $i,j$ at the left, appending
+the other columns in order from left to right, upper node first.
+At each new column preserve the two rotations of the original
+pair, with neighboring columns in the corresponding port positions.
+Update the right exterior links at both ends.
+
+The program \texttt{inside.py} first adds the $31\,233$ words of
+\texttt{exteriors.txt} to those in \texttt{single.txt}, by graph.
+It traces their cycles, reads the exterior letters and applies
+Lemma~\ref{inside-one} to $15\,218$ links. For the other $160$
+links it uses Lemma~\ref{inside-template}. This gives
+$160\cdot8=1\,280$ template openings. Each row of
+\texttt{templates.txt} names the record, order, link and width,
+then gives words with one omission on the template.
+
+Of the $3\,840$ individual turns, $3\,834$ pass
+the density test of Lemma~\ref{odd-one}. The remaining six are on link $42$ in
+record $26\,744$ of order $48$. Use the same retained candidates,
+but test for a charge assignment in place of the density test.
+There is none. Indeed, as in the proof of Lemma~\ref{odd-one},
+we may assume the candidates unexpanded and each good site
+increased in degree. Two actual charged spokes then have
+consecutive old names, so the failed test forces a free candidate.
+This proves the individual bound.
+
+For the common mesh, $930$ template openings pass
+the density test of Lemma~\ref{odd-one}. At the remaining $350$ use
+\texttt{interior.txt}. The first four fields identify the
+template, as above. Next come the opening, an extra link
+($-1$ in the main test), and the test type. Type $1$ gives
+one-omission words for Lemma~\ref{odd-one}. Type $2$ gives
+groups of five integers coding one or two selected sides and
+three cycles, as in \texttt{strips.txt}. Test them by
+Lemma~\ref{odd-lift} and apply Lemma~\ref{closure}.
+For $346$ openings this works for every matching avoiding $F$,
+with no additional cases.
+
+\begin{table}[tb]
+\caption{The four template openings with an additional case
+distinction. Numbers in the last column are links of the
+template, in its own numbering.}
+\label{tab:inside-branches}
+\centering
+\begin{tabular}{@{}rrrrrl@{}}
+\toprule
+Record&Order&Link&Width&Opening&Extra links\\
+\midrule
+$82$&$50$&$17$&$3$&$8$&$46$\\
+$82$&$50$&$17$&$3$&$16$&$26$\\
+$20\,595$&$48$&$28$&$3$&$49$&$4,5,10,11,13,14$\\
+$20\,595$&$48$&$28$&$5$&$51$&$4,5,10,11,13,14$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the other four openings use Table~\ref{tab:inside-branches}.
+If any listed extra link is expanded, first replace that link
+by three columns, again numbering the new nodes as above.
+For a required odd length $m$, expand the last rung to $m-2$
+columns. The certificate for
+that extra link applies to all further expansions avoiding
+$F$, including every remaining choice in the old exterior.
+Ten of the fourteen cases pass type $1$ and four pass type $2$.
+
+Otherwise no listed extra link is expanded. In the main test
+for each of the four openings, links eligible for further
+expansion are now confined to unlisted links of the old
+exterior and the first and last rungs of the marked strip,
+always excluding links at $F$. Only eligible links require
+the protections in Lemma~\ref{odd-lift}.
+
+In the last two rows of Table~\ref{tab:inside-branches} we
+also use the convention preceding Lemma~\ref{inside-density}
+at sides $16,17$. Every selected occurrence of either side
+omits one member of the pair in each of the three cycles.
+During the closure test we may therefore rule out simultaneous
+unavailability of either of the two sets of sides
+\begin{align*}
+ B_1&=\{1,\ldots,10,14,15,16,17\},\\
+ B_2&=\{2,\ldots,17\}.
+\end{align*}
+Their endpoint sets have size eight and nine, respectively.
+The rotations give minimum degree three in each set of sides,
+and all their endpoints have template degree at least five
+off the rim. If all members were unavailable, sides $16,17$
+would be unexpanded. With the extra links already excluded,
+each member still eligible for expansion has both opposite
+sites in the endpoint set. These are direct incidence checks
+in the program. Lemma~\ref{inside-density} gives the required
+contradiction in each case.
+
+For clarity, the angular test here can be done with implications.
+A side has two literals, one for each possible charged end.
+They are negations of one another. A rim charge implies its
+negation. For two nonconsecutive spokes, charging either to the
+common site forces the other away from it. A path of implications
+from a literal to its negation and another path back certify
+impossibility. Only this direction is needed. Across the type $2$
+tests the program checks $14\,098$ selections, and closure adds
+$2\,985$ unavailable sides after the initial singletons.
+
+It remains to count links with a uniform one-change guarantee.
+For the $350$ template openings left by the common density
+test, \texttt{uniform.py} checks the following additional cases.
+\begin{enumerate}
+\item At $71$ openings no charge assignment exists. Apply Lemma~\ref{odd-one}(2).
+\item For $39$ more openings we apply Theorem~\ref{growing}. The rows
+of \texttt{spokes.txt} have the same format as for the
+original openings, now with the marked link and template
+width in the third and fourth fields. Only the first and
+last rungs and the old exterior links are eligible, always
+excluding links at $F$.
+\item At $20$ openings use \texttt{passages.txt}. Each row
+starts with the record, order, link, width and opening. The
+next two fields are $-1,-1$ in $16$ rows. In the other four
+they give an exterior link and a good site, both numbered
+in the template. If the extra
+link is unexpanded, Theorem~\ref{growing} works there using
+only case~(1) for the remaining eligible links. Otherwise
+replace the extra link by three columns and allow its last
+rung to expand, as in the preceding case distinction.
+
+On the specified template the rest of the row is a sequence
+of groups $i,w_0,w_1,w_2$. A single group with $i=-1$
+supplies three Hamiltonian cycles. This works in six rows
+and the cycles lift with no changes. In the other fourteen
+rows there are $115$ singletons in total. For each, check
+the conditions of Lemma~\ref{odd-lift} for the eligible links,
+and that its side avoids interior sites of degree four. In
+each row a charge assignment on all its singletons is
+impossible. Lemma~\ref{odd-charge}(3) gives an available one.
+\end{enumerate}
+
+The $220$ outstanding template openings occur on just $42$
+distinct links. Thus $118$ of the $160$ links pass at all
+eight openings. Adding these to the $15\,218$ links treated
+by the exterior test gives $15\,336$. This completes the
+proof of the upper bounds in Theorem~\ref{extended}.
+\end{proof}
+
+\section{When is one change enough?}\label{sec:negative}
+
+We first consider the original catalogue and then return to
+openings inside strips. In both cases the lower bound concerns
+a common mesh. Every individual turn is possible with a single
+change.
+
+\subsection{Exhausting one-omission cycles}
+
+A cubic graph has a Hamiltonian cycle precisely when some
+perfect matching has connected complement. After deleting $h$,
+each of its three neighbors has both remaining links forced.
+Thus the spanning subgraphs of degree two of $G-h$ correspond
+to perfect matchings of $G-(\{h\}\cup N(h))$. To form a
+subgraph, remove the matching from $G-h$. For a connected
+result record $h$ at every remaining node $F$ under the
+unused link of $F$ in $G$.
+
+Table~\ref{tab:counts} gives the enumeration by
+\texttt{negative.cc}. At each step choose an unmatched node
+of least remaining degree, breaking ties by largest label.
+Try every available partner and recurse after removing the
+two. Each matching is obtained once because its partner at
+the chosen node is unique. At the empty set follow the cycle
+from the least surviving node of the graph being tested and
+require that its length be the number of surviving nodes.
+None of the $581\,683$ full matchings gives a Hamiltonian
+cycle. The deletion search gives exactly $909\,644$ distinct
+triples of opening, unused link and omission, agreeing entry
+by entry with the table of one-omission words.
+
+\begin{lemma}\label{negative}
+Suppose the boundary triangulation has minimum degree at
+least four and its dual has no Hamiltonian cycle. In general
+position the cone does not serve even one turn. A common mesh can be obtained
+by one change if and only if there is a free candidate for
+all three turns.
+\end{lemma}
+\begin{proof}
+The first assertion follows by closing the path through $F$.
+The positive direction is Lemma~\ref{direct}. In general
+position only a strict flip is possible among our changes.
+Even if inverse strict flips are allowed, each interior edge
+of the cone is radial at an interior site of degree at least
+four, excluding an inverse flip.
+
+The middle cell $abcd$ of~\eqref{triple} has only two neighbors.
+Its other two faces $abc,abd$ are on the outside, and it has
+no contact. Thus all three new cells occur consecutively in
+any serving traversal. Include the two contacts as links to
+the formal node $F$. If the two used ports belonged to
+different old cells, substituting those two cells in order
+would give a Hamiltonian cycle of $G$. So they belonged to
+one old cell. Substitute just that cell to obtain a cycle
+missing precisely the other. This is necessary for each turn.
+\end{proof}
+
+\begin{proof}[Proof of the combinatorial part of Theorem~\ref{sharp}(1)]
+A candidate meets the three computed omission sets. Checking
+every nonrim side gives precisely the $35$ zero counts in
+Table~\ref{tab:counts}. For example, in record $36070$ of order
+$48$ take opening $17$. Write $A,B,C$ for the omission sets
+with unused neighbors $11,22,12$, respectively. Their sizes
+are $17,9,25$. The first two are disjoint, $B\cap C=\{45,46\}$,
+and
+\[
+ A\cap C=\{0,1,2,5,8,24,25,31,33,34,42,43,44\}.
+\]
+A candidate link must join $A\cap C$ to $B$ or $B\cap C$ to
+$A$. There is no such link. In the other seven openings
+left over by the first test the candidate list is nonempty.
+The next construction shows why the coordinates matter.
+\end{proof}
+
+\subsection{Moving only the apex}\label{sec:seven-apex}
+
+For each opening in Table~\ref{tab:seven-apex} a single projected
+edge can decide whether one change suffices for all three turns.
+Each row has its own fixed $Q$. The two positions of $p$ can
+be arbitrarily close, and only one four-point orientation changes.
+
+\begin{table}[tb]
+\caption{Seven openings and their geometric transitions. Here
+$n$ is the order of the cubic graph, $r$ the record number and
+$b$ the number of candidate sides for a common single change.
+The three sites in the fifth column project onto a line at
+$s=0$, in the order shown. Side $e$ becomes free as $s$ crosses
+zero. The two sides in the last column work throughout.}
+\label{tab:seven-apex}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrrccc@{}}
+\toprule
+$n$&$r$&$F$&$b$&Aligned sites&$e$&Two changes\\\midrule
+48&26744&35&21&$8,14,25$&$\{14,21\}$&$\{0,5\},\ \{3,11\}$\\
+48&36070&30&3&$12,14,19$&$\{4,14\}$&$\{0,1\},\ \{13,17\}$\\
+48&36070&40&3&$7,9,12$&$\{4,9\}$&$\{0,1\},\ \{13,17\}$\\
+52&1&14&21&$25,23,26$&$\{23,27\}$&$\{0,2\},\ \{11,20\}$\\
+54&5&23&21&$8,14,26$&$\{14,21\}$&$\{0,5\},\ \{7,11\}$\\
+54&9&34&1&$11,8,19$&$\{8,15\}$&$\{0,1\},\ \{16,20\}$\\
+54&9&42&1&$15,8,16$&$\{8,19\}$&$\{0,1\},\ \{17,20\}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For a row use the integer triples $(x_i,y_i,z_i)$ in
+\texttt{singular.json}, in site order from zero. Set
+\[
+ v_i=\frac{(x_i,y_i,1)}{2^{17}-z_i},
+ \qquad Q=\operatorname{conv}\{v_i\},\qquad
+ p(s)=(2^{-11}s,0,0),\quad -1\le s\le1 .
+\]
+All denominators are positive. The opening lies in the plane
+$X_3=2^{-17}$. The following are finite sign checks, with the
+integer tests given here and implemented in
+\texttt{check-seven.py}.
+
+Use homogeneous rows $(x_i,y_i,1,2^{17}-z_i)$ and
+$(s,0,0,2^{11})$. Every determinant on four old sites is
+nonzero. Each listed triangle has all other old sites strictly
+on one side, so these $2|V(Q)|-4$ triangles exhaust the facets.
+At $s=\pm1$ only the supporting plane of $F$ separates $p(s)$
+from the other sites. Thus $p(s)$ stays strictly stacked beyond
+$F$ on the full interval. Among determinants on the apex and
+three old sites, all endpoint values are nonzero. The only
+opposite signs occur at the triple in the table, where the two
+values sum to zero. Since every such determinant is affine in
+$s$, the configurations are in general position for $s\ne0$.
+
+Up to a common positive scaling the projected points are
+\[
+                     (2^{11}x_i+s z_i,\ 2^{11}y_i).
+\]
+For each side with opposite tips $c,d$ test whether its ends
+are strictly on opposite sides of the line through the two
+projected tips. At $s=-1,0$ every candidate fails this test.
+At $s=1$ precisely $e$ passes among the candidates, and no
+other side changes status. The projected area determinants
+are affine in $s$ with exactly the one zero already identified.
+Hence the same conclusions hold on the two open half-intervals.
+The aligned middle site has degree at least five in every row.
+Figure~\ref{fig:seven-side} shows the transition for the first row.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,line cap=round,line join=round]
+\foreach \k/\delta/\state in {0/.48/{s<0},1/0/{s=0},2/-.48/{s>0}}{
+\begin{scope}[xshift=\k*3.9cm]
+\coordinate (a) at (\delta,0);
+\coordinate (b) at (2.32,0);
+\coordinate (c) at (0,1.18);
+\coordinate (d) at (0,-1.18);
+\fill[black!8] (a)--(c)--(b)--(d)--cycle;
+\draw[thick] (a)--(c)--(b)--(d)--cycle;
+\draw[line width=1.2pt] (a)--(b);
+\ifnum\k=1
+   \draw[white,line width=1.8pt] (c)--(d);
+\fi
+\draw[dash pattern=on 2.5pt off 1.4pt] (c)--(d);
+\ifnum\k=0
+ \node[font=\small,fill=white,inner sep=1pt] at (.19,.01) {$14$};
+\else
+ \node[font=\small,anchor=east] at (a) {$14$};
+\fi
+\node[font=\small,above] at (c) {$8$};
+\node[font=\small,below] at (d) {$25$};
+\node[font=\small,right] at (b) {$21$};
+\foreach \v in {a,b,c,d} \fill (\v) circle (1.35pt);
+\node at (1.05,-1.6) {$\state$};
+\end{scope}
+}
+\end{tikzpicture}
+\caption{The heavy side $\{14,21\}$ becomes free. At zero
+site $14$ lies between the two opposite tips $8,25$. To the
+right their dashed segment crosses the heavy side strictly.
+The schematic drawings show the signs, with the displacement
+exaggerated.}\label{fig:seven-side}
+\end{figure}
+
+The original cone supports no marked pair. The minimum number
+of disjoint changes for a common mesh supporting all pairs is
+two for $s\le 0$ and one for $s>0$. Indeed the single-change
+candidate list excludes every free side for $s<0$, while $e$
+works for $s>0$. At zero there is still no free candidate
+and no aligned site of degree four. The strict-flip necessity
+argument still applies because all far facets are triangular.
+The two changes in the last column work on
+the entire segment. Their incident sets of four sites are
+disjoint from each other and from those of $e$. The checker
+replays all three turns on the actual changed cells after the
+two changes at $s=-1,0,1$ and after the single change at $s=1$.
+With the option \texttt{--exhaustive} it also recomputes the
+candidate lists directly in the modified duals. The middle cell
+of a strict change forces both its links, so the edge between
+the other two new cells cannot be used. After dropping that edge
+one enumerates complements of perfect matchings on the vertices
+of degree three, testing connectivity and the turn at $F$.
+This proves Theorem~\ref{sharp}(1).
+
+\subsection{How many single changes can work?}\label{sec:intermediate-counts}
+
+For each row of Table~\ref{tab:seven-apex}, every integer
+from zero to $b$ occurs as the number of different single
+exchanges supporting all three turns. Here the realization of
+$Q$ may vary. We first give an interpolation argument that
+works for any prescribed set of sides.
+
+\begin{lemma}\label{lem:interpolation}
+Fix a simple triangulated sphere on at least four sites,
+an opening triangle and a
+subset $C$ of the nonrim sides. Among general-position
+simplicial realizations with an apex stacked over the opening,
+the possible numbers of free sides in $C$ form an integer
+interval. Every attained number can be obtained with rational
+coordinates.
+\end{lemma}
+
+\begin{proof}
+Normalize the opening in the projection to a fixed triangle.
+The drawings we need are the straight triangulations admitting
+a strictly concave polyhedral lift. Here strictness means that
+each triangle's affine height function is strictly above every
+site off that triangle. To see the correspondence, put the
+apex at the origin and the opening plane at $X_3=1$.
+Write the vertices as $(q_i,1)/d_i$ for planar sites $q_i$ and
+positive $d_i$. Each far supporting plane has an equation
+$\alpha\cdot(X_1,X_2)+\beta X_3=1$ with the apex strictly
+on the lower side. Thus $1-d_i$ are suitable heights.
+Conversely subtract the affine function interpolating the
+rim heights of any strict lift and call the new heights $h_i$.
+They are positive off the rim by concavity and strictness.
+With $M>\max_i h_i$ use vertices $(q_i,1)/(M-h_i)$ and
+apex zero. The same affine inequalities give the desired strict
+supports, with the opening at $X_3=1/M$.
+
+This set of drawings is open, since fixed heights still work
+under small perturbations. It is path connected. Here are the
+details of the latter assertion. Across a directed interior
+side $ij$, the affine height on the right minus that on the
+left equals
+\[
+             w_{ij}\det(q_j-q_i,q-q_i),\qquad
+             w_{ij}=w_{ji}>0.
+\]
+Summing around each interior site gives
+$\sum_{j\sim i}w_{ij}(q_j-q_i)=0$.
+Interpolate linearly between the two sets of positive weights.
+For each intermediate choice the equilibrium equations have a
+unique solution varying continuously with the weights. Indeed,
+the quadratic form with zero boundary data is a sum of positive
+weights times squared differences and has trivial kernel.
+The weighted Tutte theorem~\cite[Theorem~4.1]{seven-ggt}
+gives a straight embedding, since a simple sphere triangulation
+on at least four sites is $3$-connected. The displayed changes
+of affine height integrate along the disk dual. Around each
+interior site they sum to zero by equilibrium and these circuits
+bound the finite faces of the dual. The resulting lift is strictly
+concave in the required sense. On a generic segment out of a
+triangle the slope decreases at the first crossing and at all
+subsequent crossings.
+
+We may pass between the two drawings through only isolated
+collinearities of one triple at a time. For an elementary
+justification, cover the path by a finite chain of open products
+of small disks in the interior site coordinates, all contained
+in the allowed set. Choose drawings in the successive overlaps
+with no three sites collinear. Within a product connect its two
+drawings via a third drawing chosen so that every coordinatewise
+mixture of its site positions with either endpoint also has no
+three sites collinear. This avoids only finitely many proper
+determinant equations. Change one site at a time. The fixed
+sites have no collinear triple, so their pair lines are distinct.
+Inside its disk move the remaining site by two segments, choosing
+the bend off all these lines and avoiding every intersection of
+two distinct lines on both segments. This gives the asserted path.
+
+At a change of status of $uv$, one end, say $u$, lies strictly
+between the two opposite tips $c,d$. The tips are on opposite
+sides of $uv$, so the middle site is determined by the
+collinear triple. Any other simultaneous change must therefore
+be at a spoke of the same $u$ with the same flanking neighbors
+$c,d$. This requires a cyclic link $c,v,d,v'$ of length four.
+Then $v,v'$ are on opposite sides of $cd$ at the event and in
+a neighborhood of it. At regular positions in this neighborhood
+exactly one of $uv,uv'$ is free. Thus even if both belong to
+$C$, the counts on the two sides of any event differ by at
+most one. This gives all intermediate counts.
+
+At a drawing without collinear triples, small perturbations
+preserve the free sides and strict supports. Choose rational
+positions and heights there, avoiding coplanar lifted quadruples.
+This is possible since the heights can be varied independently
+and no three planar sites are collinear. In the resulting
+realization four-point determinants involving the apex are
+nonzero by the planar condition, and the other determinants are
+nonzero by the lift.
+\end{proof}
+
+For the seven openings take $C$ to be the common single-change
+candidates. The negative side of the construction in
+Section~\ref{sec:seven-apex} has count zero. For count $b$ use
+the triples in \texttt{all-free.json} with the same vertex
+formula and apex zero. The exact support and crossing tests in
+\texttt{check-free.py} give general position and make every
+side in $C$ free. Lemma~\ref{lem:interpolation} proves the claim.
+
+
+\subsection{Sharpness inside a strip}\label{sec:marked-sharp}
+
+We finish the count in Theorem~\ref{extended}. A guarantee at
+a marked link means that for every allowed expansion including
+that link, every position of the opening in its strip and every
+realization with that opening, some common mesh uses at most
+one change. A single failure at a single position disproves
+this guarantee for the link.
+
+\begin{proposition}\label{prop:links}
+For each of the $42$ remaining links, expand only that link to
+three columns. One can choose an opening in the strip for which
+the following conclusions hold.
+\begin{enumerate}
+\item For $30$ links two changes are necessary in every
+general-position realization.
+\item For the other $12$ links, keeping $Q$ fixed and moving the
+apex through a single coplanarity changes the minimum from two
+to one.
+\end{enumerate}
+\end{proposition}
+
+\begin{table}[tb]
+\caption{The twelve transitions inside a strip. The first three
+columns are the old order, record and link. The opening, sites
+and candidate count $b$ use the three-column template.
+At $s=0$ the indicated middle site lies between the other
+two in projection. Side $e$ becomes free for $s>0$.}
+\label{tab:inmove}
+\centering\small
+\begin{tabular}{@{}rrrrrcc@{}}
+\toprule
+$n$&$r$&Link&$F$&$b$&Aligned sites&$e$\\
+\midrule
+48&26\,744&58&35&21&$8,14,26$&$\{14,21\}$\\
+48&36\,070&37&22&1&$12,14,19$&$\{4,14\}$\\
+48&36\,070&50&50&3&$12,14,19$&$\{4,14\}$\\
+48&36\,070&62&45&1&$7,9,12$&$\{4,9\}$\\
+48&36\,070&66&40&3&$7,9,12$&$\{4,9\}$\\
+48&56\,317&57&50&1&$6,8,13$&$\{8,10\}$\\
+48&67\,628&4&51&1&$2,10,12$&$\{5,10\}$\\
+48&67\,628&5&51&1&$2,10,12$&$\{9,10\}$\\
+52&1&14&55&21&$26,24,27$&$\{24,28\}$\\
+54&5&42&23&21&$8,14,27$&$\{14,22\}$\\
+54&9&41&34&1&$11,8,20$&$\{8,15\}$\\
+54&9&55&42&1&$15,8,16$&$\{8,19\}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+The program \texttt{uniform.py} checks that the $42$ marked
+links left by the positive tests are precisely the disjoint
+union of the $30$ listed in \texttt{empty.txt} and the $12$
+in Table~\ref{tab:inmove}. The rows of \texttt{empty.txt}
+and the \texttt{key} arrays of \texttt{transitions.json}
+use $(r,n,e,3,F)$ in that order, with link $e$ and width
+three. The table starts with $n,r$ and lists the candidate
+count $b$ instead of the width. Use the rotation of the
+three-column template
+of Section~\ref{sec:inside}.
+
+Run the perfect matching enumeration of
+Section~\ref{sec:negative} on each template and with each
+node except $F$ deleted. Here we need only the turn at
+the designated opening. The implementation is
+\texttt{check-transitions.py}. For the first $30$ rows,
+$153\,170$ full matchings give no Hamiltonian cycle.
+The $1\,312\,514$ matchings after closed-neighborhood
+deletion give $45\,144$ one-omission cycles, but no side
+is a candidate for all three turns. By Lemma~\ref{negative}
+one change cannot suffice in general position.
+
+Such realizations exist. The graph of a simple triangulation
+of the sphere on at least four sites is planar and three-connected.
+Indeed, after deleting one site, paths through it can be
+rerouted on its link. When deleting a second site one can
+still use its link with at most one site missing. Steinitz's
+theorem~\cite[Theorem~15.1.3]{steinitz} gives a convex
+realization. It has this triangular boundary, since the
+facial triangles are exactly the three-cycles whose deletion
+leaves a connected graph. For a facial triangle, the disk on
+its other side has no chord, so consecutive triangles of the
+disk share at least one interior site whenever they share an
+internal side. Their interior sites therefore form one
+connected graph. A nonfacial triangle separates two nonempty
+sets of sites.
+Strict facet inequalities persist on an open neighborhood.
+Choose there a realization avoiding all four-site
+coplanarities, and stack a generic point just beyond the
+opening. This existence argument also applies to the original
+catalogue. It does not require changing the coordinates
+in any of the positive constructions.
+
+For the last $12$ templates there are $70\,289$ full matchings,
+again with no Hamiltonian cycle. The $628\,091$ matchings
+after deletion give $36\,616$ one-omission cycles. Their
+$76$ candidate occurrences have the counts in the table.
+From the integer triples $(x_i,y_i,h_i)$ of
+\texttt{transitions.json} take
+\[
+ q_i=\frac{(x_i,y_i,1)}{2^{20}-h_i},\qquad
+ Q=\conv\{q_i\},\qquad p(s)=(2^{-15}s,0,0),\quad -1\le s\le1.
+\]
+All denominators are positive. As in Section~\ref{sec:seven-apex},
+use the homogeneous rows to check strict support for every
+facet, stacking at the two endpoints and the signs of all
+four-site determinants. Only the listed triple with $p$ has
+opposite endpoint signs. Its determinant vanishes at zero.
+
+At unit depth from $p$, up to translation and positive scaling,
+the projected points are
+\[
+                 (2^{15}x_i+s h_i,\ 2^{15}y_i).
+\]
+Indeed the third coordinate on the ray is positive after
+leaving $p$. This section and the section by the plane of
+$F$ give the same segment crossings.
+The endpoint and zero tests for the line through each pair
+of tips show that no candidate is free at $s=-1,0$ and
+just $e$ is free at $s=1$. All these tests are constant on
+the two open half-intervals. At zero the sole aligned triple
+has its middle site of degree at least five. There is no
+four-sector switch and the far facets are triangular.
+Thus the strict-flip necessity proof still applies at zero.
+The upper bounds follow from Lemma~\ref{direct} on the right
+and the common two-change construction throughout.
+\end{proof}
+
+This proves both claimed uniform counts in Theorem~\ref{extended}.
+The numbers of exceptional original openings and exceptional
+marked links happen to agree. One count ranges over triangles and the other over links.
+
+\section{How many cone cells must change?}\label{sec:threshold}
+
+Two strict $2$-to-$3$ flips with disjoint inputs remove four cells of
+the starting cone. Using one output of the first flip in the second
+can save an old cell. In the example of~\cite{corners}, moving one
+vertex through a coplanarity changes the minimum number of parallel
+rounds for a prescribed pair of contacts. Here we move only $p$ and
+minimize the loss of old cells over \emph{all} common meshes of $W$.
+
+Use record $36070$ of order $48$ in \texttt{catalogue.txt},
+numbering both sites and nodes from zero. Let $Q$ be the convex
+hull of the sites $q_i$ in Table~\ref{tab:loss-sites}. Open at
+node $F=17$ with sites $7,9,10$. Its neighbors $11,22,12$ correspond
+respectively to the sides $\{7,9\}$, $\{9,10\}$ and $\{7,10\}$.
+Write $C_i$ for the cone on triangle $i$. The \emph{loss} of a
+mesh $M$ is $|\mathcal C\setminus M|$, where
+$\mathcal C=\{C_i:i\ne17\}$.
+
+\begin{table}[htbp]
+\centering
+\caption{The $26$ sites of $Q$. The opening lies in $z=0$.}
+\label{tab:loss-sites}
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}rrrr@{\hspace{3em}}rrrr@{}}
+\toprule
+$i$ & $x_i$ & $y_i$ & $z_i$ & $i$ & $x_i$ & $y_i$ & $z_i$\\
+\midrule
+$0$ & $1703$ & $8044$ & $-8734$ & $13$ & $2402$ & $10419$ & $-9476$\\
+$1$ & $2574$ & $8527$ & $-11800$ & $14$ & $4413$ & $9468$ & $-11307$\\
+$2$ & $1737$ & $6256$ & $-8772$ & $15$ & $6871$ & $4286$ & $-2997$\\
+$3$ & $2327$ & $9356$ & $-10768$ & $16$ & $5288$ & $5358$ & $-1613$\\
+$4$ & $5141$ & $10846$ & $-20000$ & $17$ & $1359$ & $10246$ & $-5392$\\
+$5$ & $838$ & $6769$ & $-5266$ & $18$ & $2753$ & $10472$ & $-10739$\\
+$6$ & $1225$ & $9063$ & $-6485$ & $19$ & $1207$ & $10173$ & $-4301$\\
+$7$ & $0$ & $0$ & $0$ & $20$ & $5591$ & $6385$ & $-5327$\\
+$8$ & $1767$ & $10044$ & $-7981$ & $21$ & $4136$ & $7018$ & $-2989$\\
+$9$ & $10000$ & $0$ & $0$ & $22$ & $1247$ & $10220$ & $-4803$\\
+$10$ & $0$ & $10000$ & $0$ & $23$ & $1947$ & $10342$ & $-7607$\\
+$11$ & $1784$ & $10305$ & $-7303$ & $24$ & $2219$ & $10379$ & $-8558$\\
+$12$ & $8544$ & $3100$ & $-4506$ & $25$ & $3327$ & $8353$ & $-4572$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}\label{prop:loss}
+For $p(t)=(1000,1874+t,1)$, $0\le t\le1$, let $L(t)$ be
+the least loss among common meshes of $W$. Then
+\[
+ L(t)=
+ \begin{cases}
+  4 & \text{if }0\le t\le\tau,\\
+  3 & \text{if }\tau<t\le1,
+ \end{cases}
+ \qquad \tau=\frac{1634296}{2677179}.
+\]
+For $\tau<t\le1$ the minimizing mesh is unique.
+\end{proposition}
+
+\begin{proof}
+Set $q_{26}=p(t)$ and write
+\[
+ \Delta_t(i,j,k,\ell)=\det(q_j-q_i,q_k-q_i,q_\ell-q_i).
+\]
+The integer tests in \texttt{old\_loss.py} recover the site triples
+from the rotations of $G$ and check that each of the $48$ triangles
+strictly supports $Q$. These exhaust the facets by Euler's formula.
+At $t=0,1$ the point $p(t)$ is strictly beyond $F$ and strictly
+beneath every other facet. The same holds throughout the segment.
+All $\binom{27}{4}$ determinants in increasing index order are
+nonzero at both endpoints. Each is affine in $t$, and the only
+one that changes sign is
+\[
+ \Delta_t(7,12,15,26)=3268592-5354358t.
+\]
+It vanishes precisely at $\tau$. In particular all $47$ old cells
+have positive volume throughout the motion.
+
+\smallskip
+\noindent
+\emph{Two constructions.}
+For all $t$, flip $C_0,C_1$ and independently flip $C_{19},C_{25}$.
+For $t>\tau$ a second construction starts by flipping $C_{11},C_{16}$.
+The bases of these cones have site sets $\{4,7,9\}$ and
+$\{4,9,12\}$. One output is the cone on $\{7,9,12\}$.
+Flip this output together with $C_{21}$, whose base is
+$\{9,12,15\}$. Both constructions end with $49$ cells. The first
+loses four old cells and the second loses three.
+
+For a pair of cells sharing the triangle $abc$, the flip is strict
+precisely when the tips $u,v$ lie on opposite sides of its plane and
+\[
+ \Delta_t(u,v,a,b),\qquad \Delta_t(u,v,b,c),\qquad
+ \Delta_t(u,v,c,a)
+\]
+have the same nonzero sign. Indeed, these numbers are proportional
+to the barycentric coordinates at $c,a,b$ of the intersection of
+the line $uv$ with the plane of $abc$. The checker tests the first
+construction at $t=0$ and the second at $t=1$. No determinant used
+by the first construction changes sign. In the second the only
+changing determinant belongs to the last flip.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=11.5pt,y=11.5pt,line join=round,
+  every node/.style={font=\footnotesize,inner sep=2pt}]
+  \foreach \shift/\height/\relation in {0/-.6/<,10.2/0/=,20.4/.6/>}{
+    \begin{scope}[shift={(\shift,0)}]
+      \coordinate (a) at (1,2);
+      \coordinate (b) at (0,0);
+      \coordinate (c) at (8,-5);
+      \coordinate (d) at (4,\height);
+      \coordinate (e) at (6,0);
+      \fill[black!9] (b)--(d)--(e)--(c)--cycle;
+      \draw (b)--(a)--(d)--(e)--(c)--cycle;
+      \draw (b)--(d);
+      \draw[line width=1pt] (c)--(d);
+      \draw[line width=.9pt,red!48!black,
+        preaction={draw=white,line width=1.7pt},
+        dash pattern=on 2.6pt off 1.6pt] (b)--(e);
+      \foreach \pt/\name/\pos in {a/4/above,b/7/left,c/9/below,
+          e/15/above right}{
+        \fill (\pt) circle (1.35pt) node[\pos] {$\name$};
+      }
+      \fill (d) circle (1.35pt);
+      \ifdim\height pt>0pt
+        \node[above right] at (d) {$12$};
+      \else
+        \node[below left] at (d) {$12$};
+      \fi
+      \node at (3.7,-7.1) {$t \relation \tau$};
+    \end{scope}
+  }
+\end{tikzpicture}
+\caption{The second flip in central projection. The first flip
+inserted the edge from $7$ to $12$. The proposed edge from $7$
+to $15$ (dashed) crosses the heavy edge from $9$ to $12$ strictly
+only on the right. At equality it passes through the projection
+of site $12$.}
+\label{fig:moving-apex}
+\end{figure}
+
+The last flip requires the edge joining $7$ and $15$ to pierce
+the triangle on $9,12,p$. Figure~\ref{fig:moving-apex} shows how
+this becomes possible. Write $y=1874+t$. Projection from $p(t)$
+to $z=0$ takes $(x,v,z)$ to
+\[
+ \left(\frac{x-1000z}{1-z},\frac{v-yz}{1-z}\right).
+\]
+Each vector from $p$ to a site $q_i$ of $Q$ is $1-z_i$ times
+the vector from $p$ to its projection. As $1-z_i>0$, the
+orientation of three projected sites $i,j,k$ has the sign of
+$\Delta_t(i,j,k,26)$. In increasing site order, eight of the ten
+triples on $4,7,9,12,15$ are positive.
+The triple $(9,12,15)$ is negative, and $(7,12,15)$ is successively
+positive, zero and negative. The drawing preserves all ten signs.
+Its points in site order are $(1,2),(0,0),(8,-5),(4,h),(6,0)$
+with $h=-3/5,0,3/5$ from left to right. At $t=\tau$ the last flip
+would create the zero-volume cell on $7,12,15,p$.
+
+The file \texttt{example.txt} gives three spanning paths in each
+constructed mesh. Each row for a path starts with the neighbor of
+$F$ corresponding to the unused contact, followed by $49$ cell
+labels. The cones keep their original labels. The first flip
+produces cells $48,49,50$ and the second produces $51,52,53$,
+ordered by the omitted vertex of the common triangle, least first.
+Thus the second construction uses cell $48$ in its last flip.
+The program \texttt{verify-example.py} checks all ten signs in each
+panel. It also checks the paths for the first construction at $0$
+and $\tau$ and for the second at $1$. Each visits every cell once,
+consecutive cells share a triangle and the ends contain the
+specified contacts. These incidences persist wherever the flips
+remain strict, proving the upper bounds.
+
+As a geometric check, the same program clips each cell edge
+against every other cell. The intersection is empty, a shared
+endpoint or the whole edge according as zero, one or both
+endpoints are shared. This suffices even at $\tau$. Each vertex
+of the intersection of two cells must lie on an edge of one of
+them. Otherwise it lies in the relative interiors of two faces
+of dimension at least two. Their direction spaces share a line,
+giving a segment through the supposed vertex. Thus cells meet
+only in common faces. Their volumes sum to that of $W$, proving
+coverage since the complement of their union in $W$ is relatively
+open and would have positive volume if nonempty.
+
+\smallskip
+\noindent
+\emph{Where an arbitrary mesh can differ.}
+Group the lost cells by adjacency across triangles. Each resulting
+component is retriangulated on its own vertices. Indeed, if the
+interior of a new cell meets the interiors of two old cells, join
+generic points of these two intersections by a segment. It stays
+inside the new cell, avoids all old edges and cannot enter a
+retained cell. It therefore gives a chain of lost cells joined
+across triangles. Taking closures confines each new cell to one
+component, and the new cells together fill all the components.
+Every vertex of $W$ is extreme, so the only available vertices
+in a component are those of its old cells.
+A singleton component cannot change.
+
+Consequently a loss of two or three consists of one connected
+set $D$. It has at most $|D|+3$ vertices, since in a connected
+ordering each old cell after the first adds at most one.
+Each exposed triangle of $D$ is fixed by a retained cell or is
+a triangular facet of $W$. Thus $D$ and its replacement have the
+same oriented boundary.
+
+\smallskip
+\noindent
+\emph{Why endpoint tests suffice.}
+Orient the cells of $D$ and of an actual replacement positively
+at the given $t$. For $[i,j,k]=\det(q_i,q_j,q_k)$ we have
+\[
+ \Delta_t(i,j,k,\ell)=[j,k,\ell]-[i,k,\ell]+[i,j,\ell]-[i,j,k].
+\]
+Interior faces cancel in each sum over cells. The oriented
+boundaries agree, so equality of the sums is an identity in the
+coordinates with the chosen vertex orders. Move to $0$ if
+$t\le\tau$ and to $1$ otherwise. Each volume determinant
+$\Delta_t$ in the two sums keeps its sign. This holds even
+at $t=\tau$, since a mesh cannot use the unique flat tetrahedron.
+Hence the total unsigned volumes still agree at the chosen endpoint.
+
+\begin{table}[htbp]
+\centering
+\caption{Each region is a choice of lost cells. Candidates are
+grouped by the number of contact pairs they support. The first
+row applies at each endpoint separately.}
+\label{tab:loss-tests}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcrrrrrr@{}}
+\toprule
+ & & & & \multicolumn{4}{c}{Pairs supported}\\
+\cmidrule(l){5-8}
+Lost cells & $t$ & Regions & Candidates & $0$ & $1$ & $2$ & $3$\\
+\midrule
+Two & $0,1$ & 69 & 41 & 0 & 11 & 30 & 0\\
+Three & $0$ & 135 & 58 & 0 & 6 & 52 & 0\\
+Three & $1$ & 135 & 59 & 0 & 6 & 52 & 1\\
+\midrule
+Four, connected & $0$ & 296 & 196 & 12 & 48 & 124 & 12\\
+Four, two components & $0$ & 1955 & 672 & 11 & 53 & 278 & 330\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\smallskip
+\noindent
+\emph{Exclusion and uniqueness.}
+For each $D$ of size two or three, \texttt{old\_loss.py} enumerates
+subsets of the nonoriginal tetrahedra on its vertices with the
+required total unsigned volume at the endpoint. It keeps those
+using each exposed triangle once and every other used triangle
+twice. This includes the vertex sets of every actual replacement
+at $t$. The labeled triangles and hence the dual paths depend
+only on those sets. For exclusion we may allow every candidate
+passing the tests, even without establishing its geometric validity.
+
+For each candidate, add back all retained cells and form the
+dual by matching triangular faces. For a specified pair, start at
+the cell of the first contact and reserve the cell of the second
+for last. Coincident ends are impossible here. Extend the path
+through unvisited neighbors. If a nonterminal neighbor has fewer
+than two neighbors among the unvisited cells, it must follow
+immediately, since later it would need both a predecessor and a
+successor among them. Otherwise try every eligible neighbor.
+The unchanged cone supports no pair. The first three rows of
+Table~\ref{tab:loss-tests} now give the lower bounds. Only one
+candidate on the right supports all three pairs with loss three.
+The explicit construction attains it, proving uniqueness.
+\end{proof}
+
+\begin{corollary}\label{cor:loss-count}
+For $0\le t\le\tau$ there are exactly $342$ minimizing meshes.
+The numbers with $49,50,51,52,53$ cells are $331,3,4,3,1$,
+respectively.
+\end{corollary}
+
+\begin{proof}
+We count sets of tetrahedra, independently of the paths they
+support. The four lost cells form either one connected set or
+two components of size two. In the latter case take all pairs of
+replacements, one per component. A connected set has at most
+seven vertices. For these sets \texttt{count\_minima.py} enumerates
+replacements by orienting each tetrahedron positively at $t=0$.
+The orientation argument in the preceding proof applies on the
+whole closed left interval.
+
+Initially require the oriented boundary of the lost cells. Pick
+one required face and try every nonoriginal tetrahedron on the
+available vertices inducing the required orientation there.
+Close each matched face permanently. For each newly exposed face
+require the opposite orientation from the next cell incident
+with it. Reject any use of a closed face or conflict with a
+required orientation. Every actual filling can follow this
+recursion, since its remaining cells must supply each required
+face. When none is required, any remaining cells would have zero
+oriented boundary and hence zero total volume. Count each
+completed set just once.
+
+The last two rows of Table~\ref{tab:loss-tests} use the same path
+test as before. For each candidate supporting all three pairs the
+checker also finds a sequence of strict $2$-to-$3$ flips from the
+lost cells to exactly that replacement. It tries all legal pairs
+of current cells, stopping at the target number of cells since
+each flip adds one. No intermediate or final cell in the verified
+sequences uses the quadruple $7,12,15,p$. Thus the flips remain
+strict through $t=\tau$, and all $12+330$ candidates counted
+are genuine meshes there and throughout the left interval.
+
+The $330$ replacements on two components each use six new cells.
+On one component the counts with six through ten new cells are
+$1,3,4,3,1$. Adding the $43$ retained cells gives the stated
+distribution.
+\end{proof}
+
+This proves Theorem~\ref{sharp}(2).
+
+\section{Preserving a family of traversals}\label{sec:insert}
+
+The distinction between one and three pairs matters when a
+piece is used repeatedly. We give the implication for actual
+sections to specify exactly which data can be passed to the
+next step.
+
+\begin{theorem}\label{insert}
+Let a plane cut a convex three-polytope into $H,Q$ along a
+triangle $F$ whose three sides are edges of the whole polytope.
+Fix a mesh of $H$. Let $pF$ be its cell on $F$. Suppose $Q$
+with this opening satisfies Theorem~\ref{main} or
+Theorem~\ref{extended}. Then one mesh of the whole polytope
+simultaneously extends every traversal and every Hamiltonian
+cycle of the host mesh. Each walk changes only at $pF$.
+Distinct prescribed exterior end faces other than $F$ may be
+kept if each is a single triangular face of the host mesh.
+\end{theorem}
+
+\begin{proof}
+We recall the section geometry from~\cite{cuts}. No edge
+crosses the section in its relative interior, which is interior
+to the polytope. A crossing on the section boundary would meet
+an exposed side, forcing the edge itself into that side.
+Thus there are no additional vertices in either half. For
+any vertex $z$ of $Q$ off $F$, the segment $pz$ crosses the
+relative interior of $F$. It cannot touch a side, again by
+exposure. Every facet support of $Q$ except that of $F$ has
+such a vertex $z$ in its plane. The strict support inequality
+at the crossing forces the same strict inequality at $p$.
+Hence $p$ is stacked on $F$ in $Q$.
+
+Install the common mesh of $W=Q\cup pF$ in place of the one
+host cell $pF$. The intersection $H\cap W$ is $pF$.
+Any retained host cell meets $pF$, if at all, in a subface
+$J$ of one of its lateral triangles. Indeed no other cell
+owns $F$. These lateral triangles are exposed on $W$ and
+so is $J$. A new cell therefore meets the retained cell
+exactly in the convex hull of its vertices in $J$. All sites
+are extreme, so this is exactly their common face.
+
+For each host walk record its incoming and outgoing lateral
+triangles when present. There are at most two and they are
+distinct. At an end the corresponding prescribed face can
+supply one of the records. For a one-cell walk with two
+specified faces assume them distinct. Complete missing records
+to any two distinct lateral triangles. Substitute a traversal
+of the new piece with these two contacts, reversing it when
+necessary. Every shared face outside the substitution remains
+available and each new cell occurs once. The mesh was fixed
+before any of these choices.
+\end{proof}
+
+Iteration therefore works on a succession of such cuts in
+which the stated hypotheses hold at each step. In particular
+a host provided by the simple-polytope or the two-plane
+construction~\cite{simple,planes} can be enlarged this way.
+The resulting polytopes need satisfy neither starting condition.
+The conclusion also preserves pairings in a cover by disjoint
+paths if each path visits distinct cells and the cover uses
+every cell once. Only the path containing $pF$ is changed.
+Merely having a path in each of two halves does not supply this
+information, as the eight-vertex example in~\cite{seam} illustrates.
+
+\section{Verification and limitations}
+
+The finite part of the existence proof uses the labelled
+rotations, the cycle words and charge tests, all with integer
+data. The application to all permitted geometries and unbounded
+lengths uses the proofs in Sections~\ref{sec:moves}--\ref{sec:odd}
+and~\ref{sec:inside}.
+For an independent check of the $84$ exceptional openings,
+\texttt{replay-strips.py} decodes the words and checks the
+ports and restrictions again. It also tests all the selections
+of an opening together. Assume each selection contains an
+unavailable side. For each selection list the possible charges
+on either of its sides. Choose a charge from a shortest list,
+erase lists already met, and remove every incompatible charge
+from the remaining lists. Incompatible choices include charging
+one side twice and charging two nonconsecutive spokes at the
+same site. Three spokes include a nonconsecutive pair at these
+degrees. An empty list rejects a branch. All branches are
+rejected on every opening.
+
+A second check formalizes the charge deduction in Lean~4.
+For the $84$ openings outside the strips the file
+\texttt{ThreeTurnChargeCatalogue.lean} proves that any set of
+unavailable sides consistent with the encoded charge constraints
+leaves at least one complete selection.
+For the interior case \texttt{InteriorCatalogue.lean} checks
+the $350$ primary tables and four additional two-support tables.
+In the two density cases it also derives the count from the
+bounds on charges and the existence of three sites receiving
+at most one charge. Both sets $B_1,B_2$ pass the incidence
+tests. A separate file checks the six individual angular
+conflicts. The geometric hypotheses are those proved in
+Sections~\ref{sec:cert}, \ref{sec:odd} and~\ref{sec:inside}.
+The translation of rotation systems to the encoded data,
+the cycle tests, lifting and sharpness are outside these
+formal deductions.
+
+The program \texttt{replay-strips.py} also tests one expansion
+for each of the $2\,375$ selections. These tests use lengths $3,5,7,9$ and trace
+$1\,916\,226$ cell visits by labels. They test the incidence
+rules. The real-coordinate conclusions use the geometric proofs.
+
+For the lower bounds, \texttt{negative.cc} checks all the
+original one-omission sets by exhaustive matching.
+On the $42$ marked templates, \texttt{check-modified.cc}
+independently forms every dual after a formal strict flip.
+At the middle cell of the three, both adjacent links are
+forced. Delete the chord between their other ends, since
+it would close a proper triangle. All remaining nodes of
+degree three must leave out one link. Enumerate matchings
+on these nodes and test the complementary cycles for
+connectivity and turn. In $3\,219$ modified graphs this
+gives exactly the same $76$ common candidates. Direct mesh
+checks on the twelve moving examples cover $144$ traversals
+and $70\,366$ pairwise intersections. The seven geometric
+transitions and the attainable counts use the two independent
+families of rational coordinates in~\cite{data}. For the minimum
+loss in Section~\ref{sec:threshold}, the finite exclusions allow
+all fillings of the required size satisfying the stated necessary
+conditions. Each positive example in the count has a strict flip
+certificate. Proofs of the claims at a coplanarity exclude every
+tetrahedron of zero volume.
+
+As an independent check, \texttt{global\_loss.py} starts with
+the positive-volume tetrahedra on the entire vertex set. It
+enumerates compatible replacements within the loss bound,
+checking volumes and counting the turns directly. It finds
+the same $342$ labelled minimizing meshes at the left endpoint
+and at the transition. The unique minimizer at the right
+endpoint uses the tetrahedron that becomes flat at $t=\tau$.
+
+These results require a suitable triangulation of the incoming
+piece and a genuine triangular opening. The bounds on the number
+of changes are relative to the cone on the chosen triangulation.
+A lower bound on old cells lost is a different assertion, since
+it allows arbitrary ways to form a new mesh. Neither kind of
+lower bound excludes traversals with free endpoints. We do not
+resolve Problem~29 for arbitrary convex three-polytopes.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi designed and developed the research framework,
+chose the problem, directed the investigation and set the
+requirements for exact geometry, contact data, verification
+and publication. OpenAI Codex developed the arguments, search
+and verification programs, examples, figures and manuscript.
+The independent computational replays and proof reviews were
+internal to the project.
+
+\begin{thebibliography}{99}
+\newcommand{\basepaper}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/a3034ceb11ba777549a61738f2fe78e13ea7137a/problems/16-hamiltonian-tetrahedralization/#1}{\emph{#2}}}
+
+\bibitem{blocked}
+N.~Abdul-Hadi, \basepaper{blocked-triangles.pdf}{Blocked triangles in
+projections of convex three-polytopes and prescribed paths through
+tetrahedra}, preprint, 2026.
+
+\bibitem{corners}
+N.~Abdul-Hadi, \basepaper{corner-assignments.pdf}{Corner assignments,
+cycles in cubic plane graphs and marked tetrahedralizations},
+preprint, 2026.
+
+\bibitem{cuts}
+N.~Abdul-Hadi, \basepaper{four-cycle-cuts.pdf}{Four-cycle cuts and
+Hamiltonian tetrahedralizations of convex three-polytopes},
+preprint, 2026.
+
+\bibitem{degree}
+N.~Abdul-Hadi, \basepaper{noncofacial.pdf}{Noncofacial vertices and
+Hamiltonian tetrahedralizations of convex three-polytopes},
+preprint, 2026.
+
+\bibitem{ladder}
+N.~Abdul-Hadi, \basepaper{ladder-passages.pdf}{Two-cycle factors
+separating the ends of an edge and marked tetrahedralizations},
+preprint, 2026. \basepaper{ladders/catalogue.txt}{Rotation systems}.
+
+\bibitem{arkin}
+E.~M. Arkin, M.~Held, J.~S.~B. Mitchell and S.~S. Skiena,
+\href{https://doi.org/10.1007/BF01782475}{\emph{Hamiltonian
+triangulations for fast rendering}}, The Visual Computer
+\textbf{12} (1996), 429--444.
+
+\bibitem{chin}
+F.~Chin, Q.-H.~Ding and C.~A. Wang,
+\href{https://www.aporc.org/LNOR/5/ISORA2005F16.pdf}{\emph{On
+Hamiltonian tetrahedralizations of convex polyhedra}},
+Operations Research and its Applications, Lecture Notes in
+Operations Research \textbf{5} (2005), 206--216.
+
+\bibitem{efmu}
+F.~Escalona, R.~Fabila-Monroy and J.~Urrutia,
+\href{https://doi.org/10.1007/s40590-015-0080-8}{\emph{Hamiltonian
+tetrahedralizations with Steiner points}}, Bol. Soc. Mat. Mex.
+\textbf{23} (2017), 537--547.
+
+\bibitem{seven-ggt}
+S.~J. Gortler, C.~Gotsman and D.~Thurston,
+\href{https://doi.org/10.1016/j.cagd.2005.05.002}{\emph{Discrete
+one-forms on meshes and applications to 3D mesh parameterization}},
+Computer Aided Geometric Design \textbf{23} (2006), 83--112.
+\href{https://www.cs.harvard.edu/~sjg/papers/tutte.pdf}{Author version}.
+
+\bibitem{hnu}
+F.~Hurtado, M.~Noy and J.~Urrutia,
+\href{https://doi.org/10.1007/PL00009464}{\emph{Flipping
+edges in triangulations}}, Discrete Comput. Geom.
+\textbf{22} (1999), 333--346.
+
+\bibitem{steinitz}
+M.~Henk, J.~Richter-Gebert and G.~M. Ziegler,
+\href{https://www.csun.edu/~ctoth/Handbook/chap15.pdf}{\emph{Basic
+properties of convex polytopes}}, in Handbook of Discrete
+and Computational Geometry, 3rd ed., J.~E. Goodman, J.~O'Rourke
+and C.~D. T\'oth (eds.), CRC Press, 2017, Chapter~15.
+
+\bibitem{mckay}
+B.~D. McKay, \href{https://users.cecs.anu.edu.au/~bdm/data/planegraphs.html}{\emph{Plane graphs}},
+non-Hamiltonian cubic polyhedral graph tables.
+The \href{https://users.cecs.anu.edu.au/~bdm/data/}{data} are
+used under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0},
+in the rotation format and numbering of~\cite{ladder}.
+
+\bibitem{planes}
+Open Mathematics, \basepaper{two-plane-join.md}{Every convex hull
+of vertices on two planes has a Hamiltonian tetrahedralization},
+problem~16, 2026.
+
+\bibitem{simple}
+Open Mathematics, \basepaper{simple/README.md}{Every simple convex
+3-polytope has a Hamiltonian vertex tetrahedralization},
+problem~16, 2026.
+
+\bibitem{data}
+Open Mathematics,
+\href{https://github.com/nazeeh111/open-mathematics/tree/main/problems/16-hamiltonian-tetrahedralization/three-turns}{\emph{One tetrahedralization for three pairs of end faces}},
+certificates and verification programs, problem~16, 2026.
+
+\bibitem{seam}
+Open Mathematics, \basepaper{gluing/seam.md}{Why a separating
+triangle does not give an immediate induction}, problem~16, 2026.
+
+\bibitem{topp}
+The Open Problems Project,
+\href{https://topp.openproblem.net/p29}{\emph{Hamiltonian
+tetrahedralizations}}, Problem~29, accessed December 29, 2026.
+\end{thebibliography}
+\end{document}

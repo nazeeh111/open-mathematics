@@ -1,0 +1,200 @@
+\section{A presentation forced by central descent}
+\label{presentation}
+
+The numerical certificate has two small text inputs in the
+directory \file{lean/} of \cite{repo}. Their roles differ.
+The first, \file{pc-table.txt}, proposes interchange rules for
+$268$ letters. The second, \file{pc-rows.txt}, selects consequences
+of the group laws and \eqref{pair} which force these rules.
+We give the complete verification procedure. Indices in the two
+files start at one.
+
+\subsection{The proposed rules}
+
+Let $g_1,\ldots,g_4$ denote $a,b,c,d$. Each subsequent letter
+$g_k$ is a bracket $[g_j,g_i]$ for $i<j<k$ and $i\le4$.
+Assign weight one to each mark and add weights at brackets.
+The \texttt{B} records give the index, weight and two parents,
+using zeros for the parents of a mark. Weights are nondecreasing,
+with block sizes
+\[
+\begin{array}{c|rrrrrrrrrr}
+ w&1&2&3&4&5&6&7&8&9&10\\ \hline
+ \#&4&6&8&18&24&44&60&60&32&12
+\end{array}
+\]
+For $i<j$ the proposed rule is
+\begin{equation}\label{row}
+ [g_j,g_i]=C_{ji},
+ \qquad\text{or equivalently}\qquad
+ g_jg_i=g_i g_j C_{ji}.
+\end{equation}
+A \texttt{C} record lists $j,i$ followed by the indices of the
+ordered word $C_{ji}$. An absent record means the empty word.
+Each of the $1\,748$ nonempty corrections has increasing indices
+greater than $j$ and weights at least $w_j+w_i$. Each defining
+pair has correction exactly $g_k$ for its child. These are finite
+tests on the table. For example $g_5=[g_2,g_1]$, $g_8=[g_3,g_2]$
+and $g_{11}=[g_8,g_1]$. Every $g_i$ has square one in $G$.
+Only the defining cases of \eqref{row} have so far been established.
+
+\begin{proposition}\label{upper}
+All rules \eqref{row} hold in $G$. Hence $|G|\le2^{268}$.
+\end{proposition}
+
+\begin{proof}
+Put $z_{ji}=C_{ji}^{-1}[g_j,g_i]$. It suffices to show that in
+any quotient of $G$ where all the $z_{ji}$ are central their images
+are trivial. Indeed all $z_{ji}$ lie in a common $Z_n$ by
+Proposition~\ref{nilpotent}. Apply the assertion in $G/Z_{n-1}$,
+then descend to $Z_0$.
+
+\paragraph{Weight reduction.}
+Work in such a quotient, suppressing the bars. Pairs with
+$w_j+w_i>11$ commute. To see this for two arbitrary letters $x,y$,
+induct on the weight of $y$. The assertion is vacuous for weight
+one. Write $y=[u,v]$ with both weights smaller. In $[x,u]$ the
+central discrepancy is immaterial, and every correction letter
+commutes with $v$ by induction. In reverse orientation use
+$[x,u]=[u,x]$, valid on these lifts. Similarly $[v,x]$ commutes
+with $u$. Hall--Witt gives $[[u,v],x]=1$.
+This eliminates all heavier discrepancies. There are $8\,018$
+descending pairs of weight sum at most eleven, and $264$ are
+defining. We are left with $7\,754$ unknown central elements.
+
+\paragraph{Binary reduction.}
+The quotient has exponent dividing some power of two.
+If every discrepancy has order dividing $2^{m+1}$, the elements
+$\zeta_{ji}=z_{ji}^{2^m}$ lie in a central elementary abelian group.
+Use one formal binary variable per unknown and zero for the remaining
+pairs. A collected word is recorded by an ordered product and a
+binary error vector. The invariant says that the actual word equals
+that product times some central $z$ whose $2^m$-th power is the
+evaluation of the vector at the $\zeta_{ji}$. For multiplication,
+the error vectors add. Thus an interchange incurs the bit for its
+pair, and a repeated input contributes no error upon squaring
+apart from the errors in collecting its new square. Equality of
+two words with identical ordered parts gives a binary equation.
+No independence of the ordered words is assumed here.
+
+\paragraph{Collecting.}
+Store an ordered product by the set of its occupied indices. To
+insert $g_i$ from the right, split the current word into its part
+on indices $\le i$ and its suffix on larger indices. Toggle the bit
+at $i$ in the first part. Conjugate the suffix by $g_i$, replacing
+each $g_j$ there by $g_j C_{ji}$ with the corresponding central
+error. Collect these replacement factors in order. The suffix of
+weights at least six commutes internally by the weight reduction,
+so products within that suffix are bitwise addition. This also
+gives a fast way to conjugate that suffix. Skip indices for which
+$w_j+w_i>11$. The checker rejects exhaustion of its iteration
+bound. Success therefore certifies a finite derivation of each
+individual collection.
+
+\paragraph{Overlap equations.}
+For $i<j$ put $T_i(g_j)=g_j C_{ji}$. On an ordered word $T_i$
+means substitution followed by multiplication. Conjugation by
+$g_i$ agrees with $T_i$ up to central errors.
+The \texttt{O} records specify $i\le j\le k$ with $i<k$.
+The tests are displayed below, where $\epsilon_{ji}$ is the bit
+for $z_{ji}$, $E_i(W)$ is the sum of the $\epsilon_{\ell i}$
+for the letters $g_\ell$ of $W$, and the displayed vectors are
+\emph{additional} to the discrepancies of the two collections.
+\[
+\begin{array}{c|c|c|c}
+ &\text{first word}&\text{second word}&\text{additional vector}\\ \hline
+ i=j & T_i(g_k)T_i(C_{ki}) & g_k & E_i(C_{ki})\\
+ j=k & T_i(g_j)^2 & 1 & 0\\
+ i<j<k & T_i(g_k)T_i(g_j) &
+ T_i(g_j)T_i(g_k)T_i(C_{kj}) & E_i(C_{kj})+\epsilon_{kj}
+\end{array}
+\]
+For the first row, conjugate $g_k$ twice by $g_i$. The two
+$\epsilon_{ki}$ contributions cancel. The second is a square.
+For the third, conjugate the interchange
+$g_k g_j=g_j g_k C_{kj} z_{kj}$ by $g_i$. Both sides incur the
+same two errors on $g_j,g_k$, and $z_{kj}$ is central.
+
+\paragraph{Fourth powers.}
+Write $h(x,u)=g_x^{g_u}$, allowing $x=u$.
+The other records specify products of square-one elements in $G$.
+The three types and their multiplicities are as follows.
+\[
+\begin{array}{c|l|r}
+\text{tag}&\text{product}&\text{rows}\\ \hline
+\texttt{P}& h(x,u)\,h(y,v)&142\\
+\texttt{B}& [h(x,u),h(y,v)]\,h(z,t)&37\\
+\texttt{R}& g_z\,h(z,k)\,h(z,j)\,h(y,v)&94
+\end{array}
+\]
+For \texttt{R} the first three indices in the file are $z,j,k$,
+and $k$ is a parent of $j$. Thus $g_j$ commutes with $g_k$
+and the first three factors belong to an elementary abelian orbit
+of $g_z$. Their product has square one. Each listed product therefore
+has fourth power one by \eqref{pair}. This uses only actual lifts in
+$G$. For computation $h(x,u)$ is represented up to a central factor
+by $g_x$ followed by the correction for the unordered pair, empty
+if $x=u$. For \texttt{B} expand the first bracket as a square.
+Collect the square of the resulting product, then square the
+ordered answer and retain the error from this last collection alone.
+
+\paragraph{The rank check.}
+The $7\,481$ overlap records and $273$ fourth powers give equal
+ordered answers in each comparison and a binary matrix of full
+rank $7\,754$. For reproducibility, \file{make\_pc\_checks.py}
+generates an elimination witness with $131\,156$ pivot additions.
+Number rows and columns separately, using slots $0,\ldots,7753$.
+For each slot $t$ the witness supplies a pivot $P_t$ with highest
+set bit $t$ and a list $L_t$ of higher slots. The checked equalities
+are
+\[
+ \text{error vector of row }t
+   = P_t+\sum_{j\in L_t}P_j .
+\]
+Descending induction kills every pivot on the $\zeta_{ji}$.
+Ascending induction then kills every individual $\zeta_{ji}$.
+Thus each discrepancy has order dividing $2^m$. Descent proves
+that all are trivial, finishing the proof of the interchange rules.
+
+They give the order bound by successively moving the least letter
+to the left and cancelling pairs. More explicitly, the subgroup
+generated by the letters after $g_i$ is normalized by $g_i$ by
+\eqref{row}. Adjoining $g_i$ increases its order by at most two.
+\end{proof}
+
+\subsection{Attaining the normal forms}
+\label{model}
+
+\begin{proposition}\label{construct}
+There is a group $P$ satisfying \eqref{row} and $g_j^2=1$ with
+all $2^{268}$ ordered products distinct. It is generated by the
+four marks.
+\end{proposition}
+
+\begin{proof}
+Construct the group from the last letter backwards, keeping at each
+stage the universal property for the square and interchange
+relations on the current suffix. The empty suffix gives the trivial
+group. To adjoin $g_i$, the proposed conjugation $T_i$ must preserve
+the square and interchange relations on the existing suffix and
+satisfy $T_i^2=1$. These are exactly the three overlap tests above,
+now without central errors. If they hold, $T_i$ extends to an
+involutory automorphism by the universal property. The semidirect
+product with $C_2$ has precisely the two forms $x$ and $g_i x$
+for each old element $x$. It has the required universal property,
+since a map on the suffix satisfying the relations intertwines
+$T_i$ with conjugation by the proposed image of $g_i$.
+
+For total weight at most ten there are $17\,346$ triples
+$i\le j\le k$, $i<k$. All pass by collection, reusing the
+corresponding overlap checks from Proposition~\ref{upper} when
+present. Heavier triples hold algebraically. For instance if
+$i<j<k$ the correction $C_{ki}$ commutes with $g_j$ and
+$C_{ji}$ with $g_k$. All three corrections commute with one another,
+and $T_i$ fixes every letter of $C_{kj}$. The transformed relation
+therefore reduces to the old one. For $i=j<k$ the word $C_{ki}$
+is fixed and has square one, since all its letters have weight at
+least six. For $i<j=k$ the same square argument applies to $C_{ji}$,
+which also commutes with $g_j$. The defining brackets finally show
+that every letter belongs to the subgroup generated by the marks.
+\end{proof}

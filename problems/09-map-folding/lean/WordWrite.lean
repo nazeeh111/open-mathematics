@@ -34,10 +34,11 @@ theorem bound_choice {n k : Nat} (a : k < 2*n) : k < 7*base n*base n := by
   have t : k < 7*base n := by unfold base width; omega
   exact Nat.lt_of_lt_of_le t (Nat.le_mul_of_pos_right _ (by unfold base; omega))
 
-theorem recognize {w : Word} (len : w.size = 3*columns w-2)
-    (ok : ∀ i, i+1 < columns w → vertex w i = 1) (p : Parsed (strip w)) :
-    Boundary.marked w := by
-  obtain ⟨k,h,d⟩ := p
+/-- A finite derivation of the full interval and the input checks
+suffice for acceptance by the polynomially clocked machine. -/
+theorem of_full_interval {w : Word} {k : Nat} (len : w.size = 3*columns w-2)
+    (ok : ∀ i, i+1 < columns w → vertex w i = 1) (h : Anchor (strip w) k)
+    (e : Free (layout (strip w) k) 0 (width (columns w)) 0) : Boundary.marked w := by
   have hk := h.index
   rw [strip_len] at hk
   have n := h.pos
@@ -53,9 +54,15 @@ theorem recognize {w : Word} (len : w.size = 3*columns w-2)
     change Rows _ ((data w).req (i+1) 0)
     rw [check_query (data w) _ _ (Nat.zero_lt_succ _) hi,row_blank]
     exact ok i hi
+  exact wr.zero e
+
+theorem recognize {w : Word} (len : w.size = 3*columns w-2)
+    (ok : ∀ i, i+1 < columns w → vertex w i = 1) (p : Parsed (strip w)) :
+    Boundary.marked w := by
+  obtain ⟨k,h,d⟩ := p
   have free := d.read (turns h) rfl
   rw [size_eq] at free
-  exact wr.zero free
+  exact of_full_interval len ok h free
 
 private theorem odd (a b x z : Nat) (p : Bool)
     (ha : a ≤ 1) (hb : b ≤ 1) (hx : x ≤ 1) (hz : z ≤ 1)
