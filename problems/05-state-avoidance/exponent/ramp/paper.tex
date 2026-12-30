@@ -1,0 +1,306 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,booktabs,tikz}
+\usepackage[hmargin=26mm,vmargin=23mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={An interval construction for avoiding a state in binary automata}}
+\definecolor{ocean}{HTML}{075C69}
+\definecolor{hot}{HTML}{9B401B}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\av}{\operatorname{av}}
+\newcommand{\cl}[1]{[#1]_m}
+\newcommand{\gap}{\mathcal I}
+\newcommand{\G}{\mathcal G}
+\setlength{\emergencystretch}{2em}
+\title[An interval construction for state avoidance]{An interval construction for avoiding a state\\in binary automata}
+\date{30 December 2026}
+\begin{document}
+\begin{abstract}
+For every $n\ge257$ we give an explicit complete, strongly connected,
+synchronizing binary automaton and a state whose shortest avoiding word
+has length $n^{3/2}/64+O(n)$. This removes the logarithmic loss in the
+lower bound for the maximum. The construction preserves a point in
+every sufficiently long interval of anchors. A long clock run can
+increase the required interval length by at most one. The finite
+bounds, connectivity and synchronization are verified in Lean~4.
+\end{abstract}
+\maketitle
+\section{The bounds}
+Let a word act on the right, from left to right, by total maps on an
+$n$-element set $Q$. Write $\av(q)=\min\{|w|:q\notin Qw\}$, and
+let $A_2(n)$ maximize this quantity over targets in strongly connected
+synchronizing automata with two letters. Thus all states communicate
+and some word has singleton image.
+
+\begin{theorem}\label{result}
+For every $n\ge257$ there is such a table with a state $q$ satisfying
+\[
+ \left|\av(q)-\frac{n^{3/2}}{64}\right|\le n,\qquad
+ \av(q)\ge \frac{n^{3/2}}{1024}.
+\]
+In particular $\liminf A_2(n)/n^{3/2}\ge1/64$.
+For any integer $k\ge1$ and $n\ge257k$, a choice of parameters
+makes more than $(1-1/k)n$ states each require at least
+$n^{3/2}/(1024k^{3/2})$ letters.
+\end{theorem}
+
+Abdul-Hadi's two rings \cite{ah,all} refuted the conjectured linear
+bound \cite{kks,survey}. Su \cite{su} used permutations of rows to
+obtain $\Omega(n^{3/2}/\sqrt{\log n})$ for a large fraction of the
+states. We retain the rings and chain, replacing the permutation
+by an increasing sequence with spaced omissions. A related rounded
+linear map occurs in the construction of Douglas and Mghirbi for
+prescribed merging \cite{dm,check}. The general bound
+$n(n+1)/2-2$ for $n\ge3$ is due to Su \cite{tri}. The coefficient
+$1/64$ describes our family. The unrestricted upper exponent remains open.
+
+\section{The table}
+Fix integers $p\ge2$ and $L\ge1$. Set
+\[
+ m=4p^2,\qquad B=4m-4p,\qquad D=2B+p,\qquad M=B-m .
+\]
+Take a chain $q_0,\ldots,q_{L-1}$ and rings $G_i,O_i$ indexed modulo
+$D$. The clock $b$ fixes the chain and adds one to each ring index.
+The gate $a$ advances the chain, sending $q_{L-1}$ to $G_0$.
+It sends $G_u$ to $O_0$ when $u\le B$ and $B+p\le u+m$,
+and to $q_0$ otherwise. Call the former residues \emph{active}.
+Indices are always taken in $[0,D)$ before this test.
+
+The outer ring contains a gap $\gap=[B,B+p)$ of positions sent to
+$q_0$. Delete that gap when numbering the remaining positions, and put
+\[
+ \phi(x)=x+\min\left(8p,\left\lfloor\frac{\max(0,x-M)}p\right\rfloor\right).
+\]
+For $i\notin\gap$ the gate sends $O_i$ to $O_{\cl{\phi(x)}}$, where
+$x=i$ for $i<B$ and $x=i-p$ for $i\ge B+p$. Here $\cl{z}$ is the least
+nonnegative residue modulo $m$. The first $m$ outer states, called
+\emph{anchors}, are fixed by $a$. After a gate only anchors and the
+\emph{core} $\{q_0,\ldots,q_{L-1},G_0\}$ can remain.
+
+\newpage
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\fill[black!7] (0,0) rectangle (13.6,.5);
+\fill[ocean!24] (4.1,0) rectangle (6.45,.5);
+\fill[ocean!24] (7.15,0) rectangle (9.5,.5);
+\fill[hot!80] (6.45,0) rectangle (7.15,.5);
+\draw[black!65] (0,0) rectangle (13.6,.5);
+\foreach \x/\v in {0/0,4.1/M,6.45/B,7.15/B+p,9.5/B+p+m,13.6/D}
+  {\draw[black!65] (\x,0)--(\x,-.12);}
+\node[below] at (0,-.11) {$0$};
+\node[below] at (4.1,-.11) {$M$};
+\node[below left,inner sep=1.5pt] at (6.45,-.15) {$B$};
+\node[below right,inner sep=1.5pt] at (7.15,-.15) {$B+p$};
+\node[below] at (9.5,-.11) {$B+p+m$};
+\node[below] at (13.6,-.11) {$D$};
+\node[hot] at (6.8,.88) {to $q_0$};
+\node at (2,.25) {unit steps};
+\node[ocean] at (5.25,.25) {skips};
+\node[ocean] at (8.34,.25) {skips};
+\node at (11.55,.25) {unit steps};
+\draw[ocean,thick] (5.3,.62)--(5.3,1.24)--(8.3,1.24)--(8.3,.62);
+\node[ocean,above] at (6.8,1.24) {an active window};
+\end{tikzpicture}
+
+\parbox{.91\linewidth}{\small\textbf{Figure 1.} A block reads $m$ consecutive
+outer positions. The increasing labels occasionally rise by two on each side
+of the gap. When the whole gap is read, the guard supplies anchor
+zero. The gap is enlarged for visibility.}
+\end{center}
+
+\section{An interval survives}
+A block $b^e a$ reads the window $u,\ldots,u+m-1$ modulo $D$ from the
+anchors, with $u=[e]_D$. If $u<B-2m$ this just rotates the anchors.
+For the other windows we need the following fact. Intervals of
+anchor indices are cyclic.
+
+\begin{lemma}\label{read}
+Let $1\le d\le p$. For every interval of $d+1$ output anchors,
+either $G_0$ enters the interval under the block, or $d$ consecutive
+input anchors all enter it.
+\end{lemma}
+\begin{proof}
+For $0\le h\le p$, the definition gives
+\begin{equation}\label{one}
+ h\le\phi(x+h)-\phi(x)\le h+1.
+\end{equation}
+The lower inequality holds for every $h\ge0$. After the gap, numbering
+may continue through the end of the ring. Indeed
+$\phi(2B+i)=8m+i$ for $0\le i<m$, which gives the original labels
+on wrapping.
+
+Suppose the first compressed index is $l$. Lift the target interval to
+$[c,c+d]$ with $\phi(l)\le c<\phi(l)+m$. Let $j$ be the least
+nonnegative index with $\phi(l+j)\ge c$. For $0\le h<d$ we have
+\[
+ c\le\phi(l+j+h)\le c+d,\qquad \phi(l)+j\le c.
+\]
+For $j>0$ apply \eqref{one} from $l+j-1$, whose label is at most
+$c-1$. For $j=0$ use $\phi(l)=c$.
+
+\smallskip
+\noindent\emph{Window disjoint from the gap.}
+If the window misses the gap, $j<m$. For $j+h\ge m$ put
+$r=j+h-m$. The wrapped label satisfies
+\[
+ c\le\phi(l+r)+m\le\phi(l)+r+1+m\le c+h+1.
+\]
+Thus the $d$ consecutive inputs starting at $j$ work even when they
+cross the end of the anchor list.
+
+\smallskip
+\noindent\emph{Window meeting the gap.}
+Here $l=\min(u,B)$ and $M\le l\le B$.
+At least $m-p$ compressed entries remain. Already
+$\phi(l+m-2p-1)\ge\phi(l)+m-1$, since this portion lies in the
+region of skips and $m-2p-1\ge 2p^2$. More explicitly, the floor term
+rises by at least $2p$ over these $m-2p-1$ steps, without reaching
+the cap before the endpoint. Hence $j\le m-2p-1$, so all
+$d$ selected entries fit among the first $m-p$ compressed entries.
+If they are separated in physical positions, the window contains
+the whole gap and the selected entries include compressed index $B$.
+But $\phi(B)=4m$, so the interval contains anchor zero and the
+active guard supplies it. A partial gap at either end causes no such
+separation.
+\end{proof}
+
+\newpage
+\begin{theorem}\label{table}
+The table is strongly connected and synchronizing, and satisfies
+\[
+ p(2m-4p)\le\av(q_i)\quad(0\le i<L),\qquad
+ \av(q_0)\le 2pm+3m+2 .
+\]
+\end{theorem}
+\begin{proof}
+Charge a block once if $u\ge B-2m=2m-4p$. Each charged block costs at
+least $2m-4p$ letters. Start with the full set. After any sequence with
+$j<p$ charges, the image contains the whole core and meets every
+interval of $j+1$ anchors. For an uncharged block use the rotation.
+For a charged block apply Lemma~\ref{read} with $d=j+1$, using $j$
+for the old number of charges. The chain supplies all new core
+points except $q_0$. If the guard fails to supply $q_0$, the block
+is active and $p$ consecutive anchors go to $q_0$. The preceding
+image meets that interval. This proves the invariant. Extra full
+clock turns do not affect it, and trailing clocks fix the chain.
+Thus all shorter words are excluded.
+
+For the upper estimate write $H(u)=b^u a$ and $y=m-3p$. Use
+\[
+                a\,H(2m)^p\,H(3m-p).
+\]
+On the gate image the last block has exactly the anchors
+$[y,y+p)$ as predecessors of $q_0$. Under $H(2m)$ the label from
+$i$ is $i$ for $i<y$ and $i+1$ for $y\le i<y+p$. Later labels
+stay above this interval or wrap to at most three. Thus prepending
+$j$ copies gives precisely $[y,y+p-j)$ for $0\le j\le p$.
+The block preserves the core. The initial gate therefore gives
+avoidance from all states. Its length is $1+p(2m+1)+(3m-p+1)$.
+
+\begin{center}
+\begin{tikzpicture}[x=0.89cm,y=0.52cm,font=\small]
+\foreach \j in {0,...,3}{
+ \node[anchor=east] at (-.87,-\j) {$j=\j$};
+ \foreach \i in {0,...,10}{
+  \pgfmathtruncatemacro{\k}{\i+23}
+  \ifnum\k<27
+    \fill[black!5] (\i-.47,-\j-.44) rectangle (\i+.47,-\j+.44);
+  \else
+    \ifnum\k<\numexpr30-\j\relax
+      \fill[ocean!95] (\i-.47,-\j-.44) rectangle (\i+.47,-\j+.44);
+    \else
+      \fill[black!5] (\i-.47,-\j-.44) rectangle (\i+.47,-\j+.44);
+    \fi
+  \fi
+  \ifnum\k>26
+    \ifnum\k<\numexpr30-\j\relax
+       \node[white] at (\i,-\j) {\k};
+    \else
+       \node[black!60] at (\i,-\j) {\k};
+    \fi
+  \else
+    \node[black!60] at (\i,-\j) {\k};
+  \fi
+ }
+}
+\end{tikzpicture}
+
+\parbox{.91\linewidth}{\small\textbf{Figure 2.}
+For $p=3$, the shaded anchors are all the predecessors of $q_0$
+on the gate image under $H(72)^j H(105)$. Each extra block
+deletes the right endpoint. The other anchor positions are omitted.}
+\end{center}
+
+To check the structural hypotheses, first note that the chain entry
+reaches $G_0$ and hence the whole guard ring. An active block from
+$G_0$ reaches $O_0$ and hence the entire outer ring. The guard ring
+can return to $q_0$ and the gap sends outer states there. This gives
+strong connectivity.
+
+The inactive block $H(B+1)$ sends $O_0$ to $q_0$. After one gate,
+rotate any remaining anchor to $O_0$ by a block $H(u)$ with $u<m$,
+then use $H(B+1)$. Both blocks preserve the core, and the number of
+occupied anchors decreases. Once the image is in the core, apply
+\[
+                   H(B)\,H(B+1)\,a^L .
+\]
+On the core this advances each chain state by one place and fixes
+$G_0$. Indeed the first block sends $G_0$ to $O_0$, and the next
+block sends that anchor to $q_0$. The final $L$ gates take $q_0$ to
+$G_0$. On the remaining inputs the last $L+1$ gates act as one full
+turn on the core. Repeating the displayed word $L$ times resets.
+\end{proof}
+
+\newpage
+\begin{proof}[Proof of Theorem~\ref{result}]
+Take $p$ maximal with $64p^2<n$ and put $L=n-2D$. Then $p\ge2$,
+$2D=64p^2-14p<n$ and $n\le64(p+1)^2$. By Theorem~\ref{table},
+\[
+ 8p^3-4p^2\le\av(q_0)\le8p^3+12p^2+2 .
+\]
+Now $n^{3/2}/64$ lies between $8p^3$ and $8(p+1)^3$.
+Since $28p^2+24p+8\le64p^2$ for $p\ge2$, the additive error is
+at most $n$. For the density assertion take $p$ maximal with
+$64kp^2<n$. Then $L>(1-1/k)n$ and $n\le256kp^2$.
+Each chain target requires at least $pm=4p^3$ letters, as claimed.
+The case $k=1$ supplies the uniform positive lower constant.
+\end{proof}
+
+\paragraph{Verification.}
+The Lean~4.19.0 theorem \texttt{IntervalAvoidance.tight\_family}
+uses the original binary transition types. It states both bounds
+using squared integers. The theorem \texttt{density} checks the
+simultaneous choice of targets. An independent program constructs the
+tape by incrementing labels and tests $1{,}497{,}928$ intervals at
+$p=2,\ldots,6$. The table below uses $L=1$. The $p=2$ instance has shortest length 108 by exact search. These computations supplement the proofs.
+
+\begin{center}
+\small
+\begin{tabular}{rrrrr}
+\toprule
+$p$ & states & intervals checked & lower bound & constructed length\\
+\midrule
+2 & 229 & 3,648 & 48 & 114\\
+3 & 535 & 28,836 & 180 & 326\\
+4 & 969 & 123,904 & 448 & 706\\
+5 & 1,531 & 382,500 & 900 & 1,302\\
+6 & 2,221 & 959,040 & 1,584 & 2,162\\
+\bottomrule
+\end{tabular}
+\end{center}
+OpenAI Codex assisted with the construction, proofs and verification.
+
+\begin{thebibliography}{9}
+\small\raggedright
+\bibitem{ah} N.~Abdul-Hadi, \emph{Superlinear state avoidance in binary synchronizing automata}, 2026, \href{https://hexagonmath.org/2612.08258v1}{Hexagon 2612.08258v1}.
+\bibitem{all} N.~Abdul-Hadi, \emph{Avoiding one state at every large order and 210 shortest words on 20,481 states}, 2026, \href{https://github.com/nazeeh111/open-mathematics/tree/794d3c5b6214d8c358b26d7ef138b3e9e3e98c97/problems/05-state-avoidance/minimum}{source}.
+\bibitem{dm} S.~Douglas and N.~Mghirbi, \emph{Quadratic extension of reachable images and superlinear merging of a prescribed state}, 2026, \href{https://doi.org/10.5281/zenodo.25461657}{Zenodo 25461657}.
+\bibitem{kks} A.~Kisielewicz, J.~Kowalski and M.~Szyku{\l}a, \emph{Experiments with synchronizing automata}, CIAA 2016, \href{https://arxiv.org/abs/1607.04025}{arXiv:1607.04025}.
+\bibitem{su} X.~Su, \emph{Polynomially superlinear state avoidance in binary synchronizing automata}, 2026, \href{https://doi.org/10.5281/zenodo.25666048}{Zenodo 25666048}.
+\bibitem{check} X.~Su, \emph{Base examples for prescribed-state merging}, 2026, \href{https://github.com/piggy20060821/automata-rank-and-compression/blob/main/prescribed-state-merging/verification/examples.py}{implementation}.
+\bibitem{tri} X.~Su, \emph{Avoiding a state by counting suffix images}, v2, 2026, \href{https://doi.org/10.5281/zenodo.25337336}{Zenodo 25337336}.
+\bibitem{survey} M.~Szyku{\l}a, \emph{Synchronizing automata: Open problems}, EPTCS \textbf{451} (2026), 33--47, \href{https://arxiv.org/abs/2608.24245v2}{arXiv:2608.24245v2}.
+\end{thebibliography}
+\end{document}
