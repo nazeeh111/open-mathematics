@@ -40,6 +40,7 @@ import LayerParity
 import Nearby
 import Harmonic
 import SkewSpectrum
+import EightMarginCheck
 
 /-! A downstream client. Re-instantiate the theorem without the
 abbreviation for the length-111 relaxation. -/
@@ -322,3 +323,8 @@ example (a b c d : ZMod 333 → ℤ) (h : IsPair a b) (g : IsPair c d)
 #print axioms Legendre.SkewSpectrum.recover
 #print axioms Legendre.SkewSpectrum.column_change
 #print axioms Legendre.SkewSpectrum.determined
+#print axioms Legendre.EightMargins.identity
+#print axioms Legendre.EightMargins.residues
+#print axioms Legendre.EightMargins.separate_of_test
+#print axioms Legendre.EightMargins.certified
+#print axioms Legendre.EightMargins.separate

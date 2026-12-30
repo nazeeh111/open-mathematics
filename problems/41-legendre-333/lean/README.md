@@ -25,7 +25,7 @@ lake env lean -DwarningAsError=true Check.lean
 
 The direct compiler check used matching prebuilt dependencies. Each
 source was compiled with warnings as errors, and a separate client loaded
-the resulting modules. See the [axiom report](../evidence/lean-axioms.txt).
+the resulting modules. The Lake targets include all 91 modules imported directly or indirectly by the client. See the [axiom report](../evidence/lean-axioms.txt).
 
 | Module | Statements checked by the kernel |
 |---|---|
@@ -90,6 +90,7 @@ the resulting modules. See the [axiom report](../evidence/lean-axioms.txt).
 | [Nearby](Nearby.lean) | If two words of a solution differ in eight positions, choose either sign independently at every position to make two new words. At every nonzero relative shift their distance is between 159 and 175, or between 160 and 174 if their sums agree. |
 | [Harmonic](Harmonic.lean) | Integer consequences of relations on triples of coefficients at order nine or three. These yield congruences on the sums over each column and the reflection test. The cyclotomic implication establishing the relations and the negative searches are outside Lean. |
 | [SkewSpectrum](SkewSpectrum.lean) | Given the coefficient forms of two equal mixed powers after taking square roots for skew words, the row bounds force equal differences on triples and then on whole columns. With the last column test, uniqueness follows. The Galois argument and the sign searches are outside Lean. |
+| [EightMargins](EightMargins.lean) and [EightMarginCheck](EightMarginCheck.lean) | For both entries in each of the fourteen [pairs of column sums](../eight/anc/pairs.json), the autocorrelations modulo three admit only the lag changes 1 and −1. No unit sends the first autocorrelation table to the second. The list itself comes from the separate enumeration in the [article](../eight/paper.pdf). |
 | [Check](Check.lean) | A downstream application of compression, the classification and the axiom queries. |
 
 The only dependencies reported for the queried proofs are the standard

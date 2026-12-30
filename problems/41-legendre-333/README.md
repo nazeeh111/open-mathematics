@@ -58,7 +58,11 @@ correlation difference modulo three resolves that ambiguity.
 Neither word can have a nonidentity multiplier in this case.
 The [Lean distance proof](lean/Nearby.lean) covers the other shifts.
 The [row congruences](lean/Harmonic.lean) start from repeated
-coefficients. The classification and sign searches are separate.
+coefficients. A [kernel check](lean/EightMarginCheck.lean) covers the
+two autocorrelation tables modulo three in each of the fourteen
+rows. Only keeping or reversing the lag preserves either table,
+and no multiplication by a unit takes one to the other. The
+classification and the sign searches are separate.
 
 ## What if one word is skew?
 
