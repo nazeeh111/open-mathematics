@@ -6,6 +6,7 @@ We know how many bits there are ($n$) and an upper bound $s$ on the number of le
 
 | Algorithm | What comes out | Where the time goes |
 | --- | --- | --- |
+| [One certificate for many signs](../test-lists/code/API.md) | Uniform error at most $\varepsilon$ with at most $(n+1)s$ calls. | Polynomial for a [logarithmic cost of exceptions and constant incidence parameter](../test-lists/lists.pdf#page=13). [How to check it](../test-lists/verification.md) · [Short trees outside this bound](../test-lists/lists.pdf#page=23) |
 | [Counting changing edges](code/pair_votes.py) | Uniform error at most $\varepsilon$ with at most $(n+1)s$ membership queries. | Polynomial for fixed depth and degree of hidden polynomial tests with logarithmic extra inputs, or for [bounded occurrences](transcripts.pdf#page=22) with the minimality check. |
 | [Moving between minimal inputs](../prime-moves/code/moves.py) | Exact ordinary tree of depth at most $k+w$ | Single exponential in $k+W$ if every live setting uses at most $W$ data bits in union across its linked settings. [Local alternatives](../prime-moves/moves.pdf#page=5) · [Run it](../prime-moves/verification.md) |
 | [Comparing small rules](code/markers.py) | Exact tree using at most $(n+1)s$ membership queries. All hidden parameters are optional. | $2^{O(w+k\log(2+a))}\operatorname{poly}(n,s)$ when $k$ controls select a rule on one of several groups of size at most $w$ and distinct groups share at most $a$ bits. [Local version](markers.pdf#page=4) |

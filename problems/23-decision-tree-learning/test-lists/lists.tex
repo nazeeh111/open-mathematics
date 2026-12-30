@@ -1,0 +1,1896 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+% All figures are drawn within the document.
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage{tikz,booktabs}
+\definecolor{TreeInk}{RGB}{25,54,70}
+\definecolor{TreeTeal}{RGB}{0,91,94}
+\definecolor{TreeRust}{RGB}{133,55,21}
+\tikzset{
+  test/.style={circle,draw=TreeInk,line width=.7pt,minimum size=18pt,
+    inner sep=1pt,fill=white,text=TreeInk},
+  answer/.style={rectangle,draw=TreeInk,minimum width=15pt,minimum height=14pt,
+    inner sep=1pt,fill=TreeInk!6,text=TreeInk},
+  bit/.style={fill=white,inner sep=1.3pt,font=\small},
+  guess/.style={draw=TreeTeal,line width=1.1pt},
+  miss/.style={draw=TreeInk,line width=.7pt,dash pattern=on 3pt off 2pt},
+  branch/.style={draw=TreeInk,line width=.75pt},
+  side/.style={font=\small,text=TreeInk},
+  outcome/.style={font=\small,align=center,text=TreeInk,inner sep=2pt}
+}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage[expansion=false]{microtype}
+\hypersetup{
+ pdftitle={One certificate for many polynomial signs and a learner for monotone decision trees},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Proper learning under the uniform distribution},
+ pdfkeywords={Fractional certificates, polynomial threshold functions, membership queries, monotone decision trees}}
+\setlength{\textwidth}{34pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\OR}{\mathsf{OR}}
+\newcommand{\AND}{\mathsf{AND}}
+\newcommand{\FC}{\operatorname{FC}}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\size}[1]{\lvert #1\rvert}
+\newcommand{\minus}{\setminus}
+\tikzset{
+  card/.style={draw=TreeInk!70,fill=TreeInk!3,rounded corners=2pt,
+    minimum height=21pt,inner xsep=6pt,text=TreeInk,font=\small},
+  marked/.style={draw=TreeTeal,fill=TreeTeal!8,line width=.9pt},
+  warm/.style={draw=TreeRust,fill=TreeRust!6,line width=.9pt,dashed},
+  helptext/.style={font=\sffamily\footnotesize,align=center,text=TreeInk,inner sep=2pt},
+  emphasis/.style={font=\sffamily\bfseries\footnotesize,align=center,text=TreeInk},
+  lbl/.style={font=\small,inner sep=2pt,fill=white,text=TreeInk},
+  thinlink/.style={draw=TreeInk!48,line width=.65pt},
+  darkline/.style={draw=TreeInk,line width=.75pt},
+  markline/.style={draw=TreeTeal,line width=1.35pt},
+  dashline/.style={draw=TreeRust,line width=1pt,dash pattern=on 4pt off 2.3pt}}
+\title[One certificate for many polynomial signs]{One certificate for many polynomial signs\\and a learner for monotone decision trees}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 68Q17, 06E30}
+\keywords{Polynomial threshold functions, fractional certificates, monotone Boolean functions, proper learning, membership queries}
+
+\begin{document}
+\begin{abstract}
+Given $t$ real polynomials of degree at most $d$ on the Boolean cube,
+how much does it cost to protect all their signs at one input?
+On every face there is an input with nonnegative weights
+on its free bits, of total cost $O_d(t^{d+2})$, such that changing any
+answer requires changing bits of weight at least one. For strict
+tests every maximizer of the absolute product works. For symmetric
+polynomials we determine the sharp limiting cost at these maxima
+as the distance to the first change tends to infinity.
+
+We use this estimate to learn monotone decision trees from
+membership queries. The learner can set aside different families
+of certificates at different nodes. It pays for them by counting
+unions of sets of bits or of sets of certificates. The algorithm
+is deterministic and writes an ordinary tree. We give a polynomial
+time bound under an explicit condition, and a family with short
+trees that violates the condition.
+\end{abstract}
+\maketitle
+
+\section{Two signs can change together}\label{sec:intro}
+
+At the input $000$, each of the two polynomials
+\[
+ \begin{split}
+ p(a,b,c)&=4-3(a+b+c)-3ab+5ac+bc,\\
+ q(a,b,c)&=p(a,c,b)
+ \end{split}
+\]
+is positive. Flip any one bit and both remain positive.
+Flip any two and at least one sign changes. What is the
+cheapest way to protect both signs?
+
+Give each bit weight $1/2$. Every change costs at least one.
+Conversely, the weights of the three pairs must sum to at least
+three. This counts each bit twice, so $3/2$ is optimal.
+The product alone conceals a change. At $011$ both signs
+are negative and their product is positive. Protecting the sign
+of the product at $000$ costs only one, paid entirely on $a$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \x/\y/\n in {2/2.65/a,.42/.46/b,3.58/.46/c}{
+ \node[test,minimum size=26pt,fill=TreeTeal!7] (\n) at (\x,\y) {$\n$};
+}
+\draw[markline] (a)--node[bit,left=4pt] {$-,+$} (b);
+\draw[markline] (a)--node[bit,right=4pt] {$+,-$} (c);
+\draw[dashline] (b)--node[bit,below] {$-,-$} (c);
+\node[helptext] at (2,1.06) {Each bit\\weighs $1/2$};
+\foreach \x/\h in {5.15/{On bits},6.73/{$p$},7.91/{$q$},9.1/{$pq$}}{
+  \node[emphasis] at (\x,3.47) {\h};}
+\draw[TreeInk!55] (4.48,3.22)--(9.64,3.22);
+\fill[TreeRust!9] (4.48,.48) rectangle (9.64,.97);
+\foreach \y/\w/\p/\q/\r in {2.96/{none}/4/4/16,2.51/{any one}/1/1/1,2.06/{$ab$}/-5/3/-15,1.61/{$ac$}/3/-5/-15,1.16/{$abc$}/-2/-2/4,.71/{$bc$}/-1/-1/1}{
+ \node[lbl] at (5.15,\y) {\w};
+ \node[lbl] at (6.73,\y) {$\p$};\node[lbl] at (7.91,\y) {$\q$};
+ \node[lbl] at (9.1,\y) {$\r$};}
+\end{tikzpicture}
+\caption{The three smallest changes. Each edge joins two bits
+to flip and gives the two resulting signs. The dashed edge
+preserves the product sign. The table shows why neither
+individual maximum is the point of interest.}\label{fig:triangle}
+\end{figure}
+
+\subsection{The certificate question}
+Let $F$ be a face of $\bits^n$, obtained by fixing any subset of
+the bits. For words $x,z\in F$, write $\Delta(x,z)$ for the set
+of coordinates where they differ. For nonnegative weights $w_i$
+write $w(A)=\sum_{i\in A}w_i$. A fractional certificate for a
+map $u$ at $x$ on $F$ is a choice of such weights on the free
+coordinates satisfying
+\begin{equation}\label{eq:protect}
+       u(z)\ne u(x),\quad z\in F
+       \qquad\Longrightarrow\qquad
+       w(\Delta(x,z))\ge1 .
+\end{equation}
+Write $\FC_F(u,x)$ for the minimum total weight.
+It is zero for a constant map. A test returns the bit
+$\ind\{p(x)>0\}$. We call it strict if $p$ is nonzero at
+every word under consideration. All logarithms are base two
+unless indicated otherwise.
+
+\begin{theorem}[One list]\label{th:list}
+Let $t,d\ge1$ be integers. Let $u$ be the vector of answers of
+$t$ real polynomial tests of degree at most $d$. On every face $F$,
+\begin{equation}\label{eq:bound}
+        \min_{x\in F}\FC_F(u,x)
+         \le c_d\, t^{d+2},\qquad
+ c_d=d^{d+1}\bigl(768d(d+1)+\max\{192,384d^2\,4608^d\}\bigr).
+\end{equation}
+For strict tests this bound holds at every $x\in F$ maximizing
+$\bigl|\prod_j p_j(x)\bigr|$. Any function of the answer
+vector inherits the certificate.
+\end{theorem}
+
+One can shift each threshold by a sufficiently small constant
+before maximizing. For the convention $p>0$, subtract less
+than the least positive value on the cube, or subtract one
+if there are no positive values. This preserves all answers.
+The order matters. With the unshifted factors $0$ and
+$\sum_i x_i-1/2$, every point maximizes the absolute product,
+yet at zero every bit needs unit weight.
+
+Theorem~\ref{th:list} answers the fixed-list question at the end
+of~\cite{transcripts}. That paper gives a bound exponential
+in the number of successive tests on a path, and a bound
+$4t^2$ for a fixed list of affine tests at \emph{some} input.
+For affine lists the latter gives the better dependence on $t$
+when one can choose the input. The distinction between a fixed
+list and the length of a transcript matters. Binary search for the
+Hamming weight on $2^h-1$ bits takes $h$ successive affine
+tests and every bit then needs weight one~\cite{transcripts}.
+The list of available thresholds in that example is large.
+
+\begin{theorem}[Symmetric values]\label{th:symm}
+Suppose that the strict polynomials depend only on Hamming weight.
+At every absolute product maximum, protection costs at most
+$3(td)^2$. Fix $t,d$ and let $r$ be the Hamming distance from a
+chosen maximum to the closest word with a different answer vector.
+Over all such lists, dimensions and maxima with that finite $r$,
+\[
+ \lim_{r\to\infty}\ \sup\FC_{\bits^n}(u,x)
+          =\csc^2\!\bigl(\pi/(4td)\bigr).
+\]
+For $t\ge3,d\ge2$, costs of order $(td)^2$ occur even when the
+product is positive everywhere.
+\end{theorem}
+
+\subsection{Why these weights help a learner}
+The learning question in Section~4 of Blanc, Lange, Qiao and
+Tan~\cite{blqt} concerns an increasing Boolean function $f$.
+An ordinary binary decision tree computes it exactly with at most
+$s$ leaves. The learner knows $n,s,\eps$ and can ask for the
+value of $f$ at any input. It must write an ordinary tree $T$
+with
+\[
+                  \Prb_{x\ \mathrm{uniform}}[T(x)\ne f(x)]
+                  \le\eps .
+\]
+The tree may have more than $s$ leaves. Copies in different
+branches count separately. The desired total time is polynomial
+in $n,s,1/\eps$, with success probability at least $2/3$.
+We assume $n\ge0$, $s\ge1$, $0<\eps<1$ rational and allow the
+additional polynomial cost of processing the binary inputs.
+
+A changing edge of $f$ is a pair of words differing in a single
+bit and having different labels. If a collection of bits forces
+such an edge whatever the remaining bits do, and $f$ is determined
+by the tests, the collection has weight at least one. Indeed,
+overwrite a protected input on that collection to obtain each
+endpoint. At least one of the two test vectors must change.
+Averaging this observation over edges points to a useful question
+for the learner, even when the polynomials are hidden.
+
+Some directions may have no such explanation. We give a way to
+set them aside. For a list of sets, recorded as rows of a zero-one
+matrix, the neighborhood of a column consists of the rows with a
+one there. For a set $A$ of columns let
+\[
+       F(A)=\log\big|\{\text{unions of neighborhoods of
+                         columns in }A\}\big| .
+\]
+The empty union is included. For example, if a million columns
+have the same nonempty neighborhood, taking them all costs one.
+We use this quantity for the two lists of minimal certificates
+of $f$. A positive row lists a minimal set of ones forcing one.
+A negative row lists a minimal set of zeros forcing zero.
+Subscripts $+$ and $-$ specify the list.
+
+\begin{theorem}[Hidden exceptions]\label{th:introlearner}
+Suppose the increasing target is determined by the $t$ polynomial
+tests in Theorem~\ref{th:list} and the bits in an unknown set
+$X=X_+\cup X_-$ satisfying
+\[
+                    F_+(X_+),\ F_-(X_-)\le K .
+\]
+For $K\ge1$, a deterministic learner makes at most $(n+1)s$
+membership queries and takes total time
+\[
+                 2^{O(K)}(2s)^{O_d(t^{d+2})}
+                        \poly(n+1,1/\eps).
+\]
+It receives neither the polynomials nor the sets nor their
+parameters. In particular the time is polynomial at fixed $d,t$
+and logarithmic $K$ in $2(n+1)s/\eps$.
+\end{theorem}
+
+Theorem~\ref{th:records} below permits a new explanation on
+each face, and even a new choice of exceptions for each
+probability distribution on its changing edges.
+In Section~\ref{sec:examples} we compare the hypotheses on
+explicit families and give a limit of the method.
+A polynomial bound on the certificate as a function of $t$
+still leaves that quantity in an exponent in the learner.
+
+\subsection{Background and plan}
+We use the selector idea of Kothari, Kovacs-Deak, Wang and
+Yang~\cite[Theorem~7]{kkwy}. We give a proof with an explicit
+constant that also works for a specified drop in value. To treat
+a whole list, we bound one factor wherever the others have large
+product and use differences of order $d+1$ to return to the
+original input. The two possibilities for the size of the
+complementary product give the exponent in~\eqref{eq:bound}.
+Sections~\ref{sec:drop}--\ref{sec:symmetric} give these arguments.
+
+For monotone targets, Blanc et al.~\cite{almost} give an
+almost-polynomial-time approach using examples. Here we use the
+prime lists and repair method of~\cite{lists,transcripts}.
+Our new selection rule prices collections on either side of
+incidence matrices. Its proof uses the entropy argument of
+Gilmer~\cite{gilmer}. One issue is that a cheap collection at one
+node may be expensive at its parent. We charge only collections
+chosen sufficiently often on the path, measuring their final
+cost after all the intervening answers.
+
+\section{A fractional cover for a drop in value}\label{sec:drop}
+
+We work on a cube of free bits, replacing each positive power
+of a bit by the bit itself. Equivalently a function of degree at
+most $D$ is a sum of functions each depending on at most $D$
+coordinates. Indeed each such summand has a multilinear expansion
+on its own coordinates. We will switch whole sets of coordinates
+by a single bit. This operation does not increase degree.
+
+\subsection{A family of oscillating polynomials}
+We give the derivative estimate used in the proof so the
+constant is explicit. Define $W_0(x)=x$ and
+$W_{k+1}(x)=4W_k(x)(1-W_k(x))$. For $m=2^k$,
+\[
+ W_k(\sin^2\theta)=\sin^2(m\theta),\qquad
+ \deg W_k=m,\qquad W'_k(0)=m^2.
+\]
+In particular $W_k$ stays in $[0,1]$ on $[0,1]$. Its values at
+the $m+1$ successive points $\sin^2(j\pi/(2m))$, $0\le j\le m$,
+alternate between zero and one.
+
+\begin{lemma}\label{le:slope}
+If $P$ has degree at most $D\ge1$ and $|P|\le L$ on $[0,1]$,
+then $-P'(0)\le8D^2L$.
+\end{lemma}
+\begin{proof}
+Take the least $m=2^k\ge D$ and any $B>L$. At the successive
+points above, $B(1-2W_k)-P$ has strictly alternating signs,
+starting positive. It has $m$ different roots in $(0,1)$ and
+degree at most $m$. It therefore has negative derivative at
+zero, since dividing its derivative there by its value there
+gives minus the sum of the reciprocals of these roots. Thus
+$-P'(0)<2Bm^2$. Now $m<2D$ and $B$ may decrease to $L$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=9.7cm,y=2.4cm]
+\draw[thinlink] (0,0)--(1.025,0) (0,0)--(0,1.12);
+\draw[thinlink,densely dotted] (0,1)--(1,1);
+\draw[TreeInk!60,line width=.8pt,dashed,domain=0:1,samples=80]
+  plot(\x,{4*\x*(1-\x)});
+\draw[markline,domain=0:1,samples=150]
+  plot(\x,{16*\x*(1-\x)*(1-4*\x*(1-\x))});
+\foreach \x in {0,.5,1}{\fill[TreeTeal] (\x,0) circle [radius=1.9pt];}
+\foreach \x in {.146447,.853553}{
+ \draw[TreeRust,dotted] (\x,0)--(\x,1);
+ \fill[TreeRust] (\x,1) circle [radius=2pt];}
+\node[helptext,below] at (0,-.02) {$0$};
+\node[helptext,below] at (.146447,-.02) {$\lambda$};
+\node[helptext,below] at (.5,-.02) {$1/2$};
+\node[helptext,below] at (1,-.02) {$1$};
+\node[helptext,left] at (0,1) {$1$};
+\node[emphasis] at (.146447,1.2) {First peak};
+\node[lbl] at (.5,1.15) {$W_1$};
+\node[lbl,text=TreeTeal] at (.5,.36) {$W_2$};
+\end{tikzpicture}
+\caption{One polynomial serves two purposes. The alternating
+values give a slope bound. Scaling the first peak to input one
+allows several overlapping changes to act on the same bit.}
+\label{fig:wave}
+\end{figure}
+
+\begin{lemma}[Selecting changes]\label{le:wave}
+For an integer $J\ge1$ there is a polynomial $Q$ of degree at
+most $m$ with $m^2\le12J$, $Q(0)=0$, $Q(1)=1$ and
+$0\le Q(u)\le1$ for $0\le u\le J$.
+\end{lemma}
+\begin{proof}
+Choose the least power of two $m=2^k$ with $m^2\ge3J$.
+This gives $m^2<12J$. The first peak is at
+\[
+        \lambda=\sin^2(\pi/(2m))\le \pi^2/(4m^2)<3/m^2 .
+\]
+Now $0\le\lambda u\le1$ throughout $[0,J]$.
+Take $Q(u)=W_k(\lambda u)$.
+\end{proof}
+
+\subsection{From a scalar gap to weights}
+The following version of the selector argument
+of~\cite{kkwy,transcripts} does not require the starting
+value to be a maximum.
+
+\begin{lemma}[Drop estimate]\label{le:drop}
+Let $h$ be of degree at most $D\ge1$ and $|h|\le L$ on the
+Boolean cube, $L>0$. For any word $x$ and $b>0$, there are
+nonnegative weights of total at most $96D^2 L/b$ such that
+\[
+                 h(x)-h(z)\ge b
+       \quad\Longrightarrow\quad w(\Delta(x,z))\ge1 .
+\]
+\end{lemma}
+\begin{proof}
+Let $\cF$ be the family of difference sets in the conclusion.
+If it is empty take zero weights. Otherwise take any multiset of
+$N\ge1$ members and let $J$ be the maximum number containing
+any one bit. No member is empty, so $J\ge1$.
+
+Introduce a Boolean selector for each of the $N$ members.
+For bit $i$ write $u_i$ for the sum of selectors on members
+containing it. In the multilinear extension of $h$ substitute
+$Q(u_i)$ if $x_i=0$ and $1-Q(u_i)$ if $x_i=1$, using
+Lemma~\ref{le:wave}. The result on a Boolean selector word
+lies in $[-L,L]$. In fact the multilinear extension on
+$[0,1]^n$ is the expectation of the original values at
+independent bits of the given means. It has become a polynomial
+of degree at most $mD$ in the selectors.
+
+Multilinearize this last polynomial on its own Boolean cube,
+then set all selectors equal to $v$. The resulting $P(v)$ is
+the expectation at independent selectors of mean $v$. Thus it
+is bounded by $L$ in absolute value on $[0,1]$. The all-zero
+selector gives $h(x)$, and each singleton selector flips
+precisely its own member of $\cF$. The linear coefficient is
+the sum of the singleton differences from the value at zero.
+It follows that
+\[
+                    bN\le-P'(0)\le8(mD)^2L\le96JD^2L .
+\]
+Here the middle inequality is Lemma~\ref{le:slope}.
+
+Consequently, in every rational probability distribution on
+$\cF$ some bit has incidence at least $b/(96D^2L)$. The same
+holds for real distributions by continuity of the maximum of
+finitely many incidences. By finite minimax, a distribution on
+bits gives each member of $\cF$ at least this mass. Scale by
+$96D^2L/b$ to obtain the claimed weights.
+\end{proof}
+
+\section{Maximizing the product of the other tests}\label{sec:product}
+
+Fix a face and a maximum $x$ of the absolute product of the strict
+tests on that face. Remove its fixed coordinates from the notation.
+Divide each polynomial by its value at $x$. This convention
+preserves the event that its sign changes. For a particular test
+write $p$ for the normalized factor and $q$ for the product of all
+the other normalized factors. We have
+\begin{equation}\label{eq:normal}
+      p(x)=q(x)=1,\qquad |p(z)q(z)|\le1,\qquad
+      \deg p\le d,\qquad \deg q,\deg(pq)\le D=td .
+\end{equation}
+When there is just one test, take $q=1$.
+Set
+\[
+             M=192D^2,\qquad C=4d(d+1)M .
+\]
+Choose a real number $T>0$. We shall obtain a certificate for
+the sign of $p$ of cost at most
+\begin{equation}\label{eq:trade}
+ C+\max\left\{96D^2(T+1),\
+                 384d^2\frac{(24M)^d}{T}\right\}.
+\end{equation}
+
+\subsection{A small complementary product}
+Suppose that on some face through $x$, obtained with at most
+$C$ additional pins, the bound $|q|\le T$ holds everywhere.
+On that face apply Lemma~\ref{le:drop} to $q$ and $pq$ with
+gap one. Their values at $x$ are one. If $p$ changes sign,
+then $q$ or $pq$ changes sign. Take the sum of the two weight
+vectors and give unit weight to every new pin. This proves
+the first bound in~\eqref{eq:trade}.
+
+\subsection{A large complementary product}
+Suppose instead that on every face through $x$ using at most
+$C$ additional pins, $|q|$ somewhere exceeds $T$. Work on
+one such face $G$ and let $y$ maximize $|q|$ there.
+Lemma~\ref{le:drop} for $q/q(y)$ at $y$ with gap $1/2$
+gives nonnegative weights of total at most $M$ such that
+\begin{equation}\label{eq:ball}
+ z\in G,\quad w(\Delta(y,z))<1
+    \quad\Longrightarrow\quad
+    q(z)/q(y)>1/2
+    \quad\Longrightarrow\quad |T p(z)|\le2 .
+\end{equation}
+The last step uses~\eqref{eq:normal}.
+We first extend this bound to a whole face, then bring it
+back to the initial word.
+
+\begin{lemma}[From a ball to a face]\label{le:ball}
+Suppose a polynomial $g$ of degree at most $d$ satisfies
+$|g(z)|\le2$ whenever $z\in G$ and $w(\Delta(y,z))<1$.
+Suppose also that $w$ has total weight at most $M\ge10$.
+Let $B$ be the free bits of weight greater than $1/(3d)$.
+Then $|B|\le3dM$ and
+\[
+               |g(z)|\le 2(12M)^d
+        \qquad (z\in G,\ z|_B=y|_B).
+\]
+\end{lemma}
+\begin{proof}
+The size bound follows by summing the weights in $B$.
+For the remaining claim fix $z$ as in the statement. Pack the
+bits of $\Delta(y,z)$ in order into groups of capacity $5/(6d)$.
+Start a new group when the next bit would overflow the present
+one. Each group closed by overflow has weight strictly greater
+than $5/(6d)-1/(3d)=1/(2d)$. Thus the number $k$ of groups satisfies
+\[
+                      k\le 1+2dM\le(21/10)dM .
+\]
+This includes zero weights and an empty difference set.
+Any $d$ or fewer groups have weight at most $5/6$.
+
+Use one selector to flip each group, starting from $y$.
+The resulting function has degree at most $d$ and absolute
+value at most two on selector words of weight at most $d$.
+The coefficient on $j$ selectors is an alternating sum of
+$2^j$ such values. Evaluate the multilinear expansion with
+all selectors on. With $c=21M/5$ we get
+\[
+ |g(z)|\le 2\sum_{j=0}^{\min(d,k)}\binom{k}{j}2^j
+          \le 2c^d(1+2/c)^k
+          \le 2(21\mathrm e M/5)^d < 2(12M)^d .
+\]
+In the penultimate step we used $2k/c\le d$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.2cm,y=1cm]
+\foreach \i in {0,...,5}{
+  \pgfmathtruncatemacro{\j}{\i+1}
+  \node[card,minimum width=29pt] at (\i,1.76) {$\j$};
+  \node[helptext] at (\i,1.23) {$1/6$};
+}
+\foreach \i in {0,2,4}{
+  \draw[markline] (\i-.38,1.01)--(\i-.38,.87)--(\i+1.38,.87)--(\i+1.38,1.01);
+  \node[helptext] at (\i+.5,.61) {Weight $1/3$};
+}
+\node[helptext,anchor=west] at (5.72,1.76) {Position};
+\node[helptext,anchor=west] at (5.72,1.23) {Weight};
+\draw[TreeInk!40] (-.43,.17)--(6.96,.17);
+\node[helptext] at (3.24,-.16) {Any two groups cost $2/3$. All three cost one.};
+\end{tikzpicture}
+\caption{At degree two, six changes of weight $1/6$ fit into
+three groups of capacity $5/12$. The value at the word with
+all six bits changed follows from the values for at most
+two groups.}\label{fig:piles}
+\end{figure}
+
+Here is a numerical instance of Figure~\ref{fig:piles}.
+Write $k$ for Hamming weight on six bits. Put
+$g(k)=(200-51k-9k^2)/200$ and $q(k)=120-5k-k^2$.
+From $k=0$, only $k=6$ makes $q$ drop by at least half.
+With weights $1/6$, $|g|\le2$ throughout the open ball,
+but $|g(6)|=43/20$. The extension identity is
+$g(6)=3g(4)-3g(2)+g(0)$.
+
+\subsection{Returning to the initial word}
+Apply Lemma~\ref{le:ball} to $g=Tp$ on $G$.
+The resulting face need not contain $x$. We save its
+prescription, then continue from $x$. Pin the new positions to their values at $x$,
+whether or not those values agree with the ones just saved.
+
+\begin{lemma}[Return by differences]\label{le:return}
+There is a set $S$ of size at most $C$ such that
+\[
+                z|_S=x|_S\quad\Longrightarrow\quad
+                |Tp(z)|\le4(24M)^d .
+\]
+\end{lemma}
+\begin{proof}
+Start with $G$ the original face. Repeat the preceding step
+$d+1$ times. At step $i$ use the face through $x$ fixing all
+earlier blocks $B_j$, $j<i$. Save the new block $B_i$ with
+the bits of the maximizing word $y_i$ there. Each $B_i$
+has at most $4dM$ positions by Lemma~\ref{le:ball}, so the
+union $S$ has size at most $C$. The large-product assumption
+is available at every step. Empty blocks are allowed.
+
+Fix a word $z$ agreeing with $x$ on $S$. Make a Boolean cube
+of $d+1$ selectors. Selector $i$ replaces the values of $z$
+on $B_i$ by the stored prescription from $y_i$.
+On any nonzero selector word, let $i$ be the first active
+selector. The earlier blocks agree with $x$, and $B_i$ agrees
+with $y_i$. Later blocks were free at step $i$. Thus the
+absolute value of $Tp$ there is at most $2(12M)^d$.
+
+This function of the selectors still has degree at most $d$,
+since the blocks are disjoint. Its alternating sum on the
+selector cube vanishes. The zero-selector value therefore has
+absolute value at most
+$(2^{d+1}-1)2(12M)^d\le4(24M)^d$.
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=1cm,y=.87cm]
+\foreach \y/\t in {3/{Step 1},2/{Step 2},1/{Step 3},0/{Return}}{
+  \node[emphasis,anchor=east] at (0,\y) {\t};
+}
+\foreach \x/\t in {.7/1,2.1/2,3.5/3}{
+ \node[helptext] at (\x,3.74) {Block \t};}
+\foreach \x/\y in {.7/3,2.1/2,3.5/1}
+  \node[card,marked] at (\x,\y) {$y$};
+\foreach \x/\y in {2.1/3,3.5/3,3.5/2}
+  \node[card] at (\x,\y) {$*$};
+\foreach \x/\y in {.7/2,.7/1,2.1/1,.7/0,2.1/0,3.5/0}
+  \node[card,warm] at (\x,\y) {$x$};
+\foreach \y/\t in {3/{4 words},2/{2 words},1/{1 word},0/{1 word}}{
+  \node[helptext,anchor=west] at (4.25,\y) {\t};}
+\draw[TreeInk!45] (5.79,-.27)--(5.79,3.31);
+\node[helptext,anchor=west] at (6.03,2.91) {$y$ uses a saved value};
+\node[helptext,anchor=west] at (6.03,2.16) {$x$ keeps the initial value};
+\node[helptext,anchor=west] at (6.03,1.41) {$*$ allows either};
+\node[helptext,anchor=west] at (6.03,.27) {The last value follows\\by subtraction};
+\end{tikzpicture}
+\caption{At degree two, seven of the eight selector words are
+bounded by the first block they switch. The remaining value
+is determined by their alternating sum. Words count settings
+of the selectors, even when two settings give the same input.}
+\label{fig:return}
+\end{figure}
+
+On three bits a sequence of different centers actually occurs.
+Take $p=9-8a-8b-6c+6ab+4ac+4bc$ and
+$q=(1-2a)(1+4a+2b+c)$, normalizing at $000$.
+The absolute product is largest there.
+The successive maxima of $|q|$ are $111,011,001$.
+For the half-drop sets at these words one may take unit weight
+on $a,b,c$, respectively. In each case the other unfixed
+weights are zero. Every saved one must be reset to zero for
+the next step.
+
+\begin{proof}[Proof of Theorem~\ref{th:list}]
+In the large-product case, pay one for each pin of
+Lemma~\ref{le:return}. On the resulting face the absolute value
+of $p$ is at most $4(24M)^d/T$. Its value at $x$ is one,
+so apply Lemma~\ref{le:drop} at $x$ with gap one. This proves
+the remaining bound in~\eqref{eq:trade}.
+
+Set $T=D^{d-1}$. We have $D^2(T+1)\le 2D^{d+1}$,
+$C\le768d(d+1)D^{d+1}$ and
+$(24M)^d/T=4608^dD^{d+1}$. Take the sum of the weights
+for the $t$ factors at the same $x$. Any change of the vector
+changes at least one factor's sign. The total cost is at most
+the right side of~\eqref{eq:bound}, since $tD^{d+1}=d^{d+1}t^{d+2}$.
+If the tests have ties, first shift them as explained after the
+statement. An output computed from the vector can change only
+if the vector changes.
+\end{proof}
+
+\section{The sharp limit for symmetric tests}\label{sec:symmetric}
+
+In this section the \emph{values} of the strict polynomials are
+symmetric in the free coordinates. Their signs alone would not
+determine which words maximize the absolute product.
+Write $n$ for the number of free bits, $k$ for their number
+of ones and $m=td$. Each factor is a polynomial in $k$ of
+degree at most $d$. To see this, average its multilinear
+expansion over permutations. A monomial on $j$ different bits
+averages to $\binom{k}{j}/\binom{n}{j}$.
+
+\subsection{How far away is a root?}
+If the sign vector is constant, use zero weights. Otherwise,
+at a chosen absolute product maximum let $k_0$ be the layer
+and $r$ the distance to a different sign vector. This is the
+minimum difference in layer indices, since nested subsets of
+the two sizes attain that Hamming distance. Assign weight $1/r$
+to each bit. This costs $n/r$.
+
+Normalize the ordinary univariate product $P$ to have value one
+at $k_0$. It satisfies $|P(j)|\le1$ at each integer $0\le j\le n$.
+Some factor has a real root at distance strictly less than $r$
+from $k_0$. This remains true if an even number of signs change.
+Writing $U=\max_{[0,n]}|P'|$, the mean value theorem gives $U>1/r$.
+Rounding to a nearest integer gives $\|P\|_\infty\le1+U/2$ on
+$[0,n]$. Markov's polynomial inequality on this interval yields
+\[
+        nU\le 2m^2(1+U/2),\qquad
+        n/r < (2+1/r)m^2 \le 3m^2 .
+\]
+For $n\le m^2$ the second estimate is immediate. For $n>m^2$
+use $(n-m^2)U\le2m^2$.
+
+\subsection{An upper limit from alternation}
+Keep $m$ fixed and let $r$ tend to infinity. Since $n\ge r$,
+the preceding calculation gives
+$\|P\|_\infty\le n/(n-m^2)$ for large $r$.
+Choose $L>n/(n-m^2)$ tending to one uniformly in $n\ge r$,
+for example $L=r/(r-m^2)+1/r$. Reflect the interval if
+necessary so that the chosen root is to the right of $k_0$.
+Put
+\[
+ H(\theta)=P\bigl(n(1-\cos\theta)/2\bigr)/L,
+       \qquad \beta=\arccos(1/L).
+\]
+Let $0\le\theta_0<\theta_1\le\pi$ correspond to $k_0$ and to
+the root. We claim
+\begin{equation}\label{eq:angle}
+                   \theta_1-\theta_0\ge(\pi/2-\beta)/m.
+\end{equation}
+Otherwise subtract $\cos(m(\theta-\theta_0)+\beta)$ from
+$H(\theta)$. The difference vanishes at $\theta_0$ and is
+negative at $\theta_1$. At the next $2m$ cosine extrema
+it alternates strictly, starting positive, since $|H|<1$.
+All these extrema lie before $\theta_0+2\pi$. Thus the
+difference has at least $2m+1$ distinct zeros in one period.
+Multiplication by $\exp(\mathrm i m\theta)$ turns it into a
+nonzero polynomial in $\exp(\mathrm i\theta)$ of degree at
+most $2m$. This proves~\eqref{eq:angle}. Consequently
+\[
+ \frac{r}{n}>
+ \sin\!\left(\frac{\theta_1+\theta_0}{2}\right)
+ \sin\!\left(\frac{\theta_1-\theta_0}{2}\right)
+ \ge \sin^2\!\left(\frac{\pi/2-\beta}{2m}\right).
+\]
+For the second inequality, the first angle lies between the
+second and its supplement. Let $\beta$ tend to zero and use the
+certificate of cost $n/r$.
+
+\subsection{A matching construction}
+Let $T_m(\cos\theta)=\cos(m\theta)$ be the Chebyshev polynomial.
+Set
+\[
+ \lambda_j=1-\cos\frac{(2j-1)\pi}{2m},\quad
+ a=\lambda_1,\quad n=\ceil{2r/a}-1 .
+\]
+Choose $\alpha$ just above $a/r$ such that
+\[
+        \alpha(r-1)<a<\alpha r,\qquad 2-a<\alpha n<2 .
+\]
+This is possible since $2-a\le an/r<2$.
+Avoid the finitely many choices giving a root or an absolute
+value one for $T_m(1-\alpha k)$ at an integer $1\le k\le n$.
+For $m\ge2$ the gaps between adjacent $\lambda_j$ are at least
+\[
+      2\sin(\pi/m)\sin(\pi/(2m))\ge 4/m^2>a .
+\]
+The first inequality on the gap follows by subtracting cosines,
+and the next by concavity of sine on $[0,\pi/2]$. For the last
+one use $a\le\pi^2/(8m^2)$. Take $\alpha$ below every gap.
+
+Split the $m$ linear factors $1-\alpha k/\lambda_j$ into $t$
+groups of size $d$. Each group gives one polynomial test by
+multiplication. The full product is $T_m(1-\alpha k)$, since
+the roots agree and the two polynomials are one at zero.
+The origin uniquely maximizes its absolute value. Successive
+layers cross at most one root, and the first crossing is at
+layer $r$. All $r$-subsets are changes, and no smaller set is.
+Their certificate inequalities, summed and divided by
+$\binom{n-1}{r-1}$, give the matching lower bound $n/r$.
+As $r\to\infty$, this tends to $2/a=\csc^2(\pi/(4m))$.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=.96cm,y=.85cm]
+\foreach \x/\y/\n/\s in {1.85/3.3/u/AB,.41/.47/v/BC,3.29/.47/w/CA}{
+ \node[card,marked] (\n) at (\x,\y) {$\s$};
+}
+\draw[darkline] (u)--node[lbl,left] {$B$} (v);
+\draw[darkline] (v)--node[lbl,below] {$C$} (w);
+\draw[markline] (w)--node[lbl,right,text=TreeTeal] {$A$} (u);
+\node[helptext] at (1.85,1.34) {Each root\\is used twice};
+\foreach \x/\s in {5.14/$k$,6.25/$AB$,7.26/$BC$,8.27/$CA$,9.58/{Product}}{
+ \node[emphasis] at (\x,3.45) {\s};}
+\draw[thinlink] (4.54,3.11)--(10.25,3.11);
+\foreach \y/\r/\p/\q/\s in {2.73/0/+/+/+,2.04/{1--4}/-/+/-,1.35/{5--8}/+/-/-,.66/9/+/+/+}{
+ \node[lbl] at (5.14,\y) {\r};
+ \node[lbl] at (6.25,\y) {$\p$};\node[lbl] at (7.26,\y) {$\q$};
+ \node[lbl] at (8.27,\y) {$\s$};\node[lbl,text=TreeTeal] at (9.58,\y) {$+$};}
+\end{tikzpicture}
+\caption{On nine bits set $A=2-3k$, $B=9-2k$, $C=17-2k$.
+The three tests use the endpoints of each edge. Crossing a root
+reverses two signs. At zero the list costs nine to protect,
+while the product sign costs zero everywhere.}
+\label{fig:cycle}
+\end{figure}
+
+\subsection{A constant product sign}
+For $t\ge3$, $d\ge2$ repeat the construction with
+$m'=\floor{td/2}$ in place of $m$. On the $t$ tests draw
+$\floor{d/2}$ copies of a cycle. If $d$ is odd, also draw
+a matching of size $\floor{t/2}$. There are $m'$ edges counting
+multiplicity. Assign one factor to each edge, and at each
+vertex multiply its incident factors. No vertex has more
+than $d$ factors. Each root reverses two tests together.
+The product is now $T_{m'}(1-\alpha k)^2$, positive on all
+Boolean words. The origin is still the unique absolute maximum
+and the cost is still $n/r\ge16(m')^2/\pi^2-1/r$. This completes
+the proof of Theorem~\ref{th:symm}.
+
+Figure~\ref{fig:cycle} gives a small integer example of the
+same phenomenon. For $k=0,\ldots,9$ the values of $ABC$ are
+\[
+       306,\ -105,\ -260,\ -231,\ -90,\ 91,\ 240,\ 285,\ 154,\ -225 .
+\]
+Thus the maximum of the squared product really is at zero.
+
+\subsection{A different lower bound at every word}
+The first construction above selects one particular maximum.
+For comparison, even the \emph{least} cost can grow faster than
+linearly with degree.
+
+\begin{proposition}\label{pr:all}
+For all positive integers $d,t$ there are $t$ strict tests of
+degree $d$ for which every input has certificate cost at least
+$(t/2)d^{\log 3}$.
+\end{proposition}
+\begin{proof}
+Encode bits as signs. Start with the four-input function
+\[
+                 G(a,b,c,e)=((a+c)b+(c-a)e)/2 .
+\]
+For $a=c$ it returns $ab$, and for $a\ne c$ it returns $ce$.
+The output can be fixed by fixing both selectors $a,c$ and
+the selected data bit. There are also three disjoint changes
+at every word. One flips the selected bit. Flipping $a$ or
+$c$ changes branches and gives two opposite new outputs,
+so exactly one of those flips is a change. Flip the other
+selector together with the unused data bit for the third change.
+
+Compose $h$ levels on disjoint groups with inputs at level zero.
+The degree is exactly $2^h$, since the terms using different
+pairs of child blocks cannot cancel at top degree.
+Inductively every input has $3^h$ disjoint changes and a fixing
+of $3^h$ bits that determines the answer. For the two singleton
+changes of the outer gate, keep the changes in the indicated
+child. For the two-child change, pair the changes of the two
+children bijectively and take their unions. This gives the
+lower bound, and fixing the three required child outputs gives
+the upper bound.
+
+Write $d=\sum_{i\in I}2^i$ in binary. Multiply one such
+function of each height in $I$, using fresh bits, and take
+$t$ disjoint copies as tests. The total cost is exactly
+$t\sum_{i\in I}3^i$ by the same disjoint-change and fixing
+bounds. With $\gamma=\log 3$, this sum without $t$ is at
+least $d^\gamma/2$. Indeed, on removing the largest power
+$2^i$, the remainder is $2^i u$ for $0\le u<1$, and
+$(1+u)^\gamma-u^\gamma\le2$ by monotonicity on $[0,1]$.
+Induction proves the claim.
+\end{proof}
+
+\section{What can the learner put aside?}\label{sec:records}
+
+Return to an increasing Boolean target $f$. A set of positions
+whose ones force the label one is a positive row. A negative
+row uses zeros to force zero. A prime is an inclusion-minimal
+row of its sign. Opposite rows always meet. Throughout the
+learning argument we distinguish the complete lists of global
+primes, which define the promise, from the two incomplete lists
+available to the learner.
+
+\subsection{A record for a changing edge}
+A pair $(P,N)$ of a positive and a negative prime with
+$P\cap N=\{i\}$ is a \emph{record} of direction $i$.
+Set $P\setminus\{i\}$ high and $N\setminus\{i\}$ low.
+Every completion of the remaining bits gives a changing edge
+in direction $i$. Conversely, take any changing edge.
+Shrink the ones at the high endpoint and the zeros at the
+low endpoint to primes. The two primes must meet, and only
+the changing bit can be common.
+
+At a face discard a positive row hit by any fixed zero, and
+a negative row hit by any fixed one. From each survivor erase
+the fixed positions. Retain the identity of each original row
+even if the projections coincide or cease to be minimal.
+Intersections between opposite survivors are unchanged, since
+a common bit could not have been fixed. Thus a surviving record
+still describes edges, and no new records can appear.
+
+\subsection{Which bits of a row are compulsory?}
+For each global record $r=(P,N)$ of direction $i$ define its
+positive and negative \emph{cores} by
+\begin{equation}\label{eq:cores}
+   P^*(r)=\bigcap_{Q\,:\,Q\cap N=\{i\}} Q,\qquad
+   N^*(r)=\bigcap_{R\,:\,P\cap R=\{i\}} R .
+\end{equation}
+Here $Q$ ranges over positive primes and $R$ over negative
+primes, always on the original cube. These are subsets of the
+respective rows and contain $i$. A core need not force a label.
+At a later face retain the cores of surviving records and erase
+their fixed positions.
+
+\begin{lemma}\label{le:core}
+The cores of any given record can be recovered with at most
+$2n$ value lookups, without either complete list.
+\end{lemma}
+\begin{proof}
+Write $z$ for the word with zeros exactly on $N\setminus\{i\}$.
+It is positive, since $P$ is high. The positive primes holding
+there are precisely the $Q$ in~\eqref{eq:cores}, by intersection
+with $N$. For each $j\in P$ lower just $j$ at $z$. This makes
+the answer zero exactly when every such $Q$ contains $j$.
+For the negative core use the word with ones exactly on
+$P\setminus\{i\}$ and try raising each $j\in N$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.02cm,y=.74cm]
+\foreach \x/\n in {0/a,1/b,2/c,3/d,4/e,5/f,6/g,7/h}{
+ \node[emphasis] at (\x,3.92) {$\n$};}
+\foreach \y in {3,2,1}{
+ \foreach \x in {0,...,7}{
+  \pgfmathtruncatemacro{\j}{\x+1}
+  \draw[TreeInk!28,rounded corners=1pt] (\x-.38,\y-.39) rectangle (\x+.38,\y+.39);}}
+\foreach \x in {0,1,2}{\fill[TreeTeal] (\x,3) circle [radius=3.7pt];}
+\foreach \x in {0,3,5,7}{\fill[TreeRust] (\x-.106,1.86) rectangle (\x+.106,2.14);}
+\foreach \x in {0,1}{\fill[TreeTeal] (\x,1) circle [radius=3.7pt];}
+\draw[markline,rounded corners=2pt] (-.45,.47) rectangle (.45,3.51);
+\node[helptext,anchor=west] at (7.62,3) {$P=\{a,b,c\}$};
+\node[helptext,anchor=west] at (7.62,2) {$N=\{a,d,f,h\}$};
+\node[helptext,anchor=west] at (7.62,1) {$P^*=\{a,b\}$};
+\foreach \x in {0,2,4,6}
+ \draw[darkline] (\x-.32,.27)--(\x-.32,.13)--(\x+1.32,.13)--(\x+1.32,.27);
+\end{tikzpicture}
+\caption{Require one complete pair among $ab,cd,ef,gh$ and
+a third one anywhere. The direction is $a$. The chosen positive
+prime uses $c$, but $e$ or $g$ can take its place while the
+negative row stays fixed. Only $a,b$ remain compulsory.}
+\label{fig:core}
+\end{figure}
+
+\subsection{Six ways to group records}
+Make an incidence matrix of the surviving positive rows
+against the free positions, and another for the negative rows.
+Also make two analogous matrices with one row per surviving
+record for its two cores. For any collection $A$ of rows of
+one matrix the neighborhood of a row consists of its one
+columns. Conversely, for a collection of columns take their
+neighborhoods among all rows of the matrix.
+Let
+\begin{equation}\label{eq:F}
+ F(A)=\log|\cU(A)|,\qquad
+ \cU(A)=\left\{\bigcup_{j\in U}S_j:U\subseteq A\right\},
+\end{equation}
+where $S_j$ is the neighborhood of $j$. The cost of the empty
+collection is zero. We call the chosen rows or columns
+\emph{generators}. Removing rows or columns and restricting
+the collection cannot increase its cost. Each new union is a
+projection of an old one.
+
+The table gives one generator of each of six kinds for a
+record. A collection of a single kind \emph{covers} the record
+if it includes the indicated generator.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Kind & Generator of $(P,N)$ & Neighborhood\\
+\midrule
+Positive column & direction $i$ & positive rows containing $i$\\
+Negative column & direction $i$ & negative rows containing $i$\\
+Positive row & identity of $P$ & free positions of $P$\\
+Negative row & identity of $N$ & free positions of $N$\\
+Positive core & record identity & free positions of $P^*$\\
+Negative core & record identity & free positions of $N^*$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{definition}\label{def:condition}
+Let $K,B\ge1$ be integers. On each face, consider any probability
+law on the surviving records of the complete lists. We require
+at least one of the following.
+\begin{enumerate}
+\item Some free position belongs to the union of the two
+projected rows with probability at least $1/B$.
+\item A collection of one kind of cost at most $K$ covers
+probability at least $1/8$.
+\end{enumerate}
+We call this the \emph{record condition}. We also consider
+the version with only the first four kinds.
+\end{definition}
+
+\begin{theorem}[Learning with changing exceptions]\label{th:records}
+Under Definition~\ref{def:condition}, a deterministic learner
+uses at most $(n+1)s$ membership queries. It returns a tree
+of uniform error at most $\eps$, of depth
+\[
+               O(K+B\log(2s)+\log(1/\eps))
+\]
+in total time
+\[
+               2^{O(K)}(2s)^{O(B)}\poly(n+1,1/\eps).
+\]
+The inputs are $n,s,\eps$ and membership access. Neither
+structural parameter needs to be supplied.
+\end{theorem}
+
+The four-kind version requires the stronger hypothesis.
+We show in Section~\ref{sec:examples} that using the cores
+can strictly expand the range where this theorem gives
+polynomial time.
+
+\subsection{From signs to the record condition}
+The following proof allows the exceptions and the hidden map to be
+chosen anew on each face. For the costs of column sets on a face
+use its inherited matrices throughout.
+
+\begin{lemma}\label{le:bridge}
+On each face suppose there are sets $X_+,X_-$ of cost at most
+$K$ on their respective column sides. Suppose the answer on
+that face is determined by the values on $X_+\cup X_-$ and
+a map $u$ having a fractional certificate of cost at most
+$R\ge1$ at some point of the face.
+Then the four-kind condition holds with $B=\ceil{2R}$.
+\end{lemma}
+\begin{proof}
+If at least half the direction mass lies in $X_+\cup X_-$,
+one of the two column choices covers at least a quarter.
+Otherwise use a point $x$ and weights for $u$ as in the
+hypothesis. For a record of direction outside the two sets,
+start from $x$. Overwrite the two projected rows, setting
+the positive row high and the negative one low except at
+their common bit, where we form both endpoints.
+The endpoints agree on the two exceptional sets. Their labels
+differ, so their $u$ values differ. At least one differs
+from $u(x)$. All changed positions are in the row union,
+which therefore has weight at least one.
+The expected weight of the row union is at least $1/2$.
+It equals the sum of the bit weights times their incidences.
+Some incidence is at least $1/(2R)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:introlearner} from
+Theorem~\ref{th:records}]
+Use the same list on each face, substituting fixed bits into
+each polynomial. Intersect each exceptional set with the free
+bits. Its column cost cannot increase. Theorem~\ref{th:list}
+gives the hypothesis of Lemma~\ref{le:bridge} with
+$R=c_dt^{d+2}$. Apply Theorem~\ref{th:records}.
+\end{proof}
+
+For example, the exceptional set may consist of arbitrarily
+many positions that occur in a fixed number of groups in the
+positive list, with identical columns within each group.
+The hypothesis does not require the learner to find those groups.
+
+\section{Counting the unions that survive}\label{sec:entropy}
+
+The learner uses three properties of~\eqref{eq:F}.
+The first lets the two sides of a matrix exchange roles.
+The second lets us combine many different choices along a path.
+The third chooses which bit to read.
+
+\begin{lemma}[Transposition]\label{le:transpose}
+The number of unions of all row neighborhoods equals the
+number of unions of all column neighborhoods.
+\end{lemma}
+\begin{proof}
+Complement a union of row neighborhoods to get a set $V$
+of columns. Let $U$ consist of all rows having no one in $V$.
+The original rows belong to $U$, and their union of neighborhoods
+has not changed. Thus $U,V$ form a maximal rectangle of zeros.
+This construction counts every such rectangle exactly once.
+Either side determines the other, allowing empty sides when
+maximal. Now transpose.
+\end{proof}
+
+\begin{lemma}[Weights for one family]\label{le:weights}
+For a collection $A$ of generators there are nonnegative
+numbers $u_i$, zero outside $A$, such that
+\[
+             \sum_{i\in A}u_i=F(A),\qquad
+             \sum_{i\in D}u_i\le F(D)
+\]
+for every collection $D$ of the same kind. For $m=|A|>0$
+one can compute $\floor{m u_i}/m$ in time polynomial in
+the matrix size and $|\cU(A)|$.
+\end{lemma}
+\begin{proof}
+Number the generators in $A$ starting at zero. Represent
+each union by a subset attaining it with least sum of the
+distinct prices $2^i$. The representative is unique, and
+any subset of a representative is cheapest for its own
+union. Otherwise replace it at lower cost and adjoin the
+remaining generators, contradicting optimality.
+
+Choose a uniform union and let $Y$ be the indicator vector of
+its representative. Set $u_i$ equal to the entropy in bits of
+$Y_i$ conditional on the previous indicators. Their sum is
+$\log|\cU(A)|$ by the chain rule. For $D$ keep only the preceding
+indicators in $A\cap D$ as conditions. Entropy can only
+increase. The new sum is the entropy of the projected vector.
+Its possibilities are representatives, since each is a subset
+of a representative. They are distinguished by their unions,
+which belong to $\cU(D)$. This proves the inequality.
+
+Process the generators in order, keeping the cheapest
+representation of each union reached. If $R=|\cU(A)|$, split
+the $R$ representatives by their first $j$ indicators and let
+$C_j$ be the product of $c^c$ over the nonempty class sizes $c$.
+The entropy of the first $j$ indicators is
+$\log R-(\log C_j)/R$. Thus $u_i=R^{-1}\log(C_i/C_{i+1})$.
+To find its rounded value, compare $C_i^m$ with
+$2^{rR}C_{i+1}^m$ for integers $0\le r\le m$.
+The bit lengths are polynomial in $m,R$.
+\end{proof}
+
+\begin{corollary}[Repeated choices]\label{co:repeat}
+Suppose that in the present matrix a collection $A$ is covered
+by $h$ collections of cost at most $H$, with every member of $A$
+in at least a fraction $\alpha>0$ of them. Then $F(A)\le H/\alpha$.
+\end{corollary}
+\begin{proof}
+Use the weights of Lemma~\ref{le:weights} for $A$. The average
+weight of the $h$ collections is at least $\alpha F(A)$ and
+at most $H$.
+\end{proof}
+
+\subsection{A column with a useful answer}
+We use the following weak constant form of Gilmer's
+union-closed family estimate~\cite{gilmer}. The proof explains
+which family must be counted.
+
+\begin{lemma}\label{le:gilmer}
+In a finite union-closed family with at least two distinct
+members some element occurs in at least a $1/256$ fraction
+of the members.
+\end{lemma}
+\begin{proof}
+Choose independent uniform members $X,Y$. Read their indicators
+in a common order. At one position let $p,q$ be the conditional
+probabilities of a one given the respective earlier indicators.
+These random probabilities are independent and have the same
+distribution. Write $h$ for binary entropy. The entropy at this
+position of $X\cup Y$, conditional on its past, is at least
+$\E h(p+q-pq)$, since giving both separate pasts only decreases it.
+
+For $p,q\le1/64$ the entropy lost by taking the OR of the two
+bits is at most $(p+q)\log 3$. Only a one leaves any choice.
+Since $h(p)\ge6p$ and $h(q)\ge6q$ in this range, the remaining
+entropy is at least $\tfrac23(h(p)+h(q))$.
+For $q\le1/64<p$ condition on the second bit to obtain the
+lower bound $(1-q)h(p)\ge\tfrac23 h(p)$. Use the reverse
+bound in the other mixed case. Together these imply
+\[
+          \E h(p+q-pq)\ge
+          \tfrac43\Prb[q\le1/64]\,\E h(p).
+\]
+If all frequencies were below $1/256$, Markov's inequality
+would make every multiplier on the right larger than one.
+The entropy of $X$ is positive. Summing would give
+$H(X\cup Y)>H(X)$, impossible since $X$ is uniform and
+$X\cup Y$ lies in the same family.
+\end{proof}
+
+\begin{lemma}[Resolving a collection]\label{le:resolve}
+On either sign, any collection of cost $H$ can be cleared of
+all incidences with at most $256H$ answers adverse to its sign.
+If the collection is a subset of columns, this means none of
+those columns occurs in a surviving row. For rows, including
+cores, none of the selected surviving rows has a free entry.
+The work at each visited node is polynomial in the matrix size
+and $2^H$.
+\end{lemma}
+\begin{proof}
+For columns keep just those columns and all rows.
+For rows keep just those rows and all columns. In either case
+the cost is the logarithm of the number of unions of the
+remaining columns, by Lemma~\ref{le:transpose} in the second
+case. Let $S_i$ be these columns as sets of row indices, and
+write $\cU$ for their family of unions, of size $R$.
+
+For $A\in\cU$ put $D(A)=\{i:S_i\not\subseteq A\}$.
+The sets $D(A)$ distinguish the unions, since all columns
+outside $D(A)$ together generate $A$. They form a union-closed
+family. Indeed, let $V$ be the union of all columns contained
+in $A\cap A'$. A column is contained in $V$ exactly when it is
+contained in both $A$ and $A'$. Hence
+$D(V)=D(A)\cup D(A')$.
+
+If $R>1$, use Lemma~\ref{le:gilmer} to choose a column $i$
+lying in at least $R/256$ of the $D(A)$. Read its bit.
+An adverse answer kills all rows in $S_i$, perhaps also
+other rows. For a core this follows because the original
+row contains it. Each new union lifts to an old one containing
+$S_i$. Take columns generating the new union, lift them to the
+old matrix and adjoin $S_i$. Projecting onto the surviving
+rows recovers the original new union, so these lifts are
+distinct. Thus at most $255R/256$ unions remain. The other
+answer cannot increase the count. Repeat, recomputing the
+columns at the current face. Only nonempty columns are read.
+Since $(255/256)^{256}<1/2$, the asserted bound follows.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=.79cm]
+\foreach \x/\name in {1/a,2/b,3/c}
+  \node[emphasis] at (\x,3.55) {$\name$};
+\foreach \y/\name in {2.8/1,1.9/2,1.0/3}
+  \node[helptext] at (.15,\y) {Row \name};
+\foreach \x in {1,...,3}\foreach \y in {2.8,1.9,1.0}
+  \draw[TreeInk!28] (\x-.35,\y-.37) rectangle (\x+.35,\y+.37);
+\foreach \x/\y in {1/2.8,2/2.8,3/2.8,2/1.9,3/1.0}
+  \fill[TreeTeal] (\x,\y) circle [radius=3.7pt];
+\draw[markline,rounded corners=2pt] (1.57,.53) rectangle (2.43,3.29);
+\node[emphasis,anchor=west] at (4.1,3.55) {Union $A$};
+\node[emphasis,anchor=west] at (6.3,3.55) {Columns in $D(A)$};
+\foreach \y/\u/\v in {2.97/{\varnothing}/{a,b,c},2.37/{1}/{b,c},1.77/{1,2}/{c},1.17/{1,3}/{b},.57/{1,2,3}/{\varnothing}}{
+  \node[helptext] at (4.93,\y) {$\u$};
+  \node[helptext] at (7.77,\y) {$\v$};}
+\draw[thinlink] (3.98,3.26)--(9.17,3.26);
+\end{tikzpicture}
+\caption{Column $a$ occurs in one of the five sets $D(A)$.
+Column $b$ occurs in three. An adverse answer at $b$ removes
+rows 1 and 2, leaving at most two unions. The count measures
+which rows can disappear together.}\label{fig:union}
+\end{figure}
+
+\section{Finding the exceptions from incomplete lists}\label{sec:search}
+
+Write $a=6$ for the number of kinds, or $a=4$ when omitting
+the cores. We give the algorithm for trial bounds $K,B\ge1$.
+All tests of the returned tree are ordinary queries of one
+input position. The other computations take place during
+learning.
+
+\subsection{What an oracle call returns}
+There are at most $s$ global primes of both signs together.
+At the word whose ones are exactly a positive prime, all its
+ones must be read by any exact tree. Omitting one would allow
+its deletion without changing the path. Hence the set of high
+positions tested on the path recovers the prime. Two distinct
+such words cannot reach the same leaf, and the argument for
+zeros is dual.
+
+As in~\cite{transcripts}, give every logical lookup both
+a label and a global prime covering the requested word. Use a
+shared cache. If no known row covers the word, ask its value
+and try removing each bit favorable to this value once. For a
+one, try lowering each high bit. For a zero, try raising each
+low bit. Retain a change precisely when the label stays the
+same. A failed removal cannot succeed later, by monotonicity.
+At most $n+1$ actual queries produce a new global prime. Insert
+it immediately. This costs at most $(n+1)s$ real queries
+throughout, including unsuccessful trials.
+
+Freeze a copy of the two current lists at the start of each
+attempt. Form their records, giving each weight one.
+If using the cores, compute them at this point with
+Lemma~\ref{le:core}. Newly found primes enter the cache and
+do not change the frozen lists until the next attempt.
+At any face the record condition remains valid on these lists.
+Indeed, extend a law by zero on missing records and intersect
+the promised collection with the available generators.
+The neighborhoods have only lost entries. In particular
+the cores are computed from the actual target even though
+some primes may still be missing.
+
+\subsection{A local search}
+The task at one node with positive record weights is to find
+one collection of each kind, each of cost at most
+\[
+                     H=128K+1,
+\]
+such that either they cover every record or some free bit
+has incidence at least $1/B$ under the normalized weight of
+the uncovered records. All incidences use the actual projected
+row unions. The two cores enter only in the coverage calculation.
+
+Use one coordinate per generator, keeping different kinds
+disjoint. There are at most
+$M_0=2n+s+2s^2$ such coordinates.
+Start $z$ at zero in this unit cube. Set
+\[
+                       \tau=1/64,\qquad \eta=1/512 .
+\]
+At each iteration select the generators with $z_i\ge\tau$.
+The following rules specify a correction vector $v$ or end the
+search. After a correction clip each entry into $[0,1]$.
+
+\begin{enumerate}
+\item If a selected collection has cost above $H$, take the
+shortest prefix in that collection crossing $H$ in any fixed
+order. Compute the rounded weights of Lemma~\ref{le:weights}
+on this prefix and normalize to sum one, using zeros elsewhere.
+Call the result $v$. Replace $z$ by $z-\eta v$.
+\item If all counts fit, test the local task. If successful,
+return the collections and, when necessary, the bit.
+Otherwise let $\mu$ be the normalized law on the uncovered
+records. A record has a vector with ones at its $a$ generator
+indices and zeros elsewhere. Let $v$ be the mean of this
+vector under $\mu$. Replace $z$ by $z+\eta v$.
+\end{enumerate}
+
+\begin{lemma}\label{le:search}
+Under the record condition the search succeeds after at most
+$131072M_0$ corrections. Each iteration takes time polynomial
+in $2^H$, $n+1$, $s$ and the bit lengths of the data.
+\end{lemma}
+\begin{proof}
+Take any prefix of failed iterations. Average the laws from the
+upward corrections with equal weight per correction.
+Each such law gives every free bit incidence strictly below
+$1/B$, so the average does too. The record condition gives
+a collection $A$ of cost at most $K$ covering at least $1/8$
+of that average. Use $A=\varnothing$ if no upward corrections
+were made. Set $z^*=\ind_A$.
+
+For every downward correction, $v\cdot z\ge\tau$.
+The rounded weights have total larger than $H-1$, since the
+unrounded sum exceeds $H$ and rounding loses less than one.
+The sum on $A$ before normalization is at most $K$, even if
+$A$ has a different kind, in which case that sum is zero.
+Thus $v\cdot z^*\le K/(H-1)=1/128$.
+
+For an upward correction $v\cdot z\le a\tau$, since the
+records used are uncovered. Averaged over the upward corrections,
+$v\cdot z^*\ge1/8$. The mean gain $v\cdot(z^*-z)$ in this
+direction is therefore at least $1/8-6/64=1/32$.
+We use the \emph{same} $z^*$ for all steps of the prefix.
+Its choice may depend on the entire prefix.
+
+For either direction $\|v\|_2^2\le6$. Clipping cannot
+increase the squared distance to $z^*$. Expanding the squares
+and summing the gains, after $k$ failed steps this distance
+is at most
+\[
+                 M_0-k(2\eta/128-6\eta^2)
+                    = M_0-k/131072 .
+\]
+This proves the iteration bound. For the complexity, the first
+generator crossing the limit can at most double the previous
+union count. Hence no tested prefix requires more than
+$2^{H+1}$ unions. Use the integer routines of
+Lemma~\ref{le:weights} and rational arithmetic.
+\end{proof}
+
+\subsection{What a marked answer pays for}
+At a successful local search, if all records are covered,
+go directly to the final phase below. Otherwise ask the bit
+found by the search. Mark the answer deleting more uncovered
+weight, with any fixed rule for ties. At least a fraction
+$1/(2B)$ of that weight disappears on the marked answer.
+Indeed occurrence in the positive row suffices for deletion
+on zero, and occurrence in the negative row suffices on one.
+
+In the marked child, multiply the weight of each surviving
+\emph{uncovered} record by $1+1/(2B)$. All other surviving
+weights stay unchanged. Make no increases in the unmarked
+child. The sum of weights never increases, since
+$(1-u)(1+u)\le1$ with $u=1/(2B)$.
+It starts at most $s^2$. Record the selected collections
+along the path at each marked answer.
+
+Put
+\[
+          \ell=\ceil{\log(2s)},\qquad J=2aB\ell .
+\]
+When $J$ marked answers have occurred, switch to the final
+phase. For each kind take the collection of still present
+generators selected on at least $J/(2a)$ of those occasions.
+
+\begin{lemma}\label{le:history}
+At this switch the $a$ resulting collections cover every
+remaining record, and each collection has current cost at most
+$2aH$.
+\end{lemma}
+\begin{proof}
+Any surviving record can have been uncovered on fewer than
+$4B\ell$ marked steps. Otherwise its weight would be at least
+$(1+1/(2B))^{4B\ell}\ge2^{2\ell}>s^2$.
+As $a\ge4$, it was covered on more than half the marked steps.
+Hence some one of its $a$ generator indices was selected on
+at least $J/(2a)$ steps.
+
+For a fixed kind, project each earlier selection to the
+current matrix. Rows or columns can only have been deleted,
+so each of these projected collections costs at most $H$.
+Apply Corollary~\ref{co:repeat} at the \emph{current} node
+with $\alpha=1/(2a)$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.04cm,y=.85cm]
+\foreach \y/\s in {4/{At a node},2.98/{Choose},1.96/{Mark},.94/{Remember}}{
+ \node[emphasis,anchor=east] at (1.54,\y) {\s};}
+\node[card,minimum width=205pt] at (5.34,4) {Find collections of cost at most $H$};
+\node[card,minimum width=205pt] at (5.34,2.98) {Read a bit frequent outside them};
+\node[card,marked,minimum width=205pt] at (5.34,1.96) {One answer kills at least $1/(2B)$ of that mass};
+\node[card,minimum width=205pt] at (5.34,.94) {Save the collections on that answer};
+\foreach \y in {3.57,2.55,1.53}
+  \draw[darkline,->] (5.34,\y+.02)--(5.34,\y-.18);
+\draw[markline,->] (5.34,.5)--(5.34,-.16);
+\node[helptext,anchor=east] at (5.12,.13) {After $J$ marks};
+\node[card,marked,minimum width=205pt] at (5.34,-.63)
+   {Clear the generators chosen often};
+\draw[dashline,->] (8.84,4)--(9.52,4)--(9.52,-.63)--(8.84,-.63);
+\node[helptext,rotate=90,fill=white] at (9.52,1.68) {All records covered now};
+\end{tikzpicture}
+\caption{The accounting on a path. The unmarked answer goes
+to another search without adding to the history. At an early
+finish, clear the collections found at that node.}
+\label{fig:history}
+\end{figure}
+
+\subsection{Final phase and verification}
+At the switch use Lemma~\ref{le:resolve} on the $a$ collections
+one at a time. At an early finish use the covering collections
+just returned by the search. A record covered by a column
+cannot survive the complete removal of that column's
+incidences, because its direction must still be free and
+belong to both rows. A selected row or core cannot lose every
+free position and still represent a surviving record, for
+the same reason. Thus all records disappear. During this
+phase mark the answer adverse to the sign of the current
+collection. Including both phases, a path has at most
+\begin{equation}\label{eq:m}
+              m_0=J+512a^2 H
+\end{equation}
+marked answers.
+
+Whenever no records survive, compare the two extreme
+completions of the face by logical lookups.
+If the labels agree, monotonicity certifies the leaf.
+If they differ, raise one free bit at a time to find an edge
+where they change. The cached covering primes at the two
+endpoints meet exactly in the free bit of the edge.
+Both primes are compatible with the face. They would have
+provided a surviving record if both had been in the frozen
+lists. Restart from the root with the enlarged cache.
+Each such restart adds at least one previously missing prime,
+so there are at most $s$ of them over all trials.
+
+\begin{proof}[Proof of Theorem~\ref{th:records}]
+Cut off a path after
+\[
+           h=\min\{n,4(m_0+\ceil{\log(1/\eps)})\}
+\]
+tests. When $h<n$, a path reaching this depth may immediately
+return zero. At depth $n$ always verify the word.
+For a fixed completed attempt the input at a uniform fresh
+test is a fair bit conditional on the past. The choice of
+the marked answer precedes the test. Extend the sequence of
+marked-answer indicators after termination by independent fair
+bits. If $Z$ is their sum through $h$ steps and $h<n$, the
+mass reaching the cutoff is at most
+\[
+         \Prb[Z\le m_0]\le
+         2^{m_0}\E 2^{-Z}=2^{m_0}(3/4)^h\le\eps .
+\]
+The last inequality uses $(3/4)^4<1/2$.
+The estimate charges every word that reaches the cutoff, even
+when its assigned label happens to be correct.
+
+Reject a trial if any bound on iterations, union counts or
+marked answers is exceeded, or if the collections at the
+switch do not cover the surviving records. All hypotheses
+used in the accuracy proof are then checked on every accepted
+trial. The preceding lemmas show that rejection is unnecessary
+under the promise.
+
+The local calculations use integers and rational numbers of
+polynomial bit length in the allowed time. For example, first-phase
+record weights are powers of $(2B+1)/(2B)$ with exponent at
+most $J$. A common denominator $(2B)^J$ suffices. Normalizing
+a sublist adds only the bit length of a sum of at most $s^2$
+such numerators. The number of corrections per search is
+polynomial in $n+1,s$. In adding fractions the bit length of
+a product of denominators is at most the sum of their bit
+lengths. The entropy calculations involve at most $2^{H+1}$
+unions per prefix and the final phase at most $2^{2aH}$ at a
+time.
+
+To remove the parameters take $T=1,2,4,\ldots$ and try
+$K'=T$, $B'=\ceil{T/\ell}$. Retry the same parameters after a
+cache repair. By the first $T\ge\max(K,B\ell)$ an attempt
+must succeed once there are no further repairs. The depth
+of every attempt is $O(K+B\log(2s)+\log(1/\eps))$.
+Each attempted tree, including a discarded one, has at most
+$2^{h+1}-1$ node occurrences. The geometric schedule and at
+most $s$ repairs give the claimed total time and count every
+copy. The cache argument gives the actual membership count.
+\end{proof}
+
+\section{Which families does the method cover?}\label{sec:examples}
+
+We compare the sufficient conditions, allowing a different
+learner on any of the examples. None of the lower bounds in
+this section is a computational lower bound.
+
+\subsection{The name of the exception can change}
+The pair condition of~\cite[Definition~2.1]{transcripts} uses
+the actual primes of each restricted function. For every law
+on pivotal pairs that gives each direction probability at most
+$1/L$, it requires some name to have incidence at least
+$1/\kappa$. Its learning bound has
+$L+\kappa\log(2s)$ in the exponent, apart from the accuracy
+term. In Definition~\ref{def:condition} many directions can
+instead be covered together. We first examine this difference
+using only the four original kinds.
+
+Let $w\ge6$ be even, $m=2^w$ and $n_0=mw$. Partition each
+of $b\ge2$ disjoint groups $X_i$ of $n_0$ data bits into
+$m$ blocks of width $w$. Write $Y_i$ for all data outside
+$X_i$. The group test $H_i$ returns one if some block in
+$X_i$ is entirely high. Define
+\[
+                     g_i=H_i\land\bigvee_{y\in Y_i}y .
+\]
+Use $b$ further bits as selectors. With no selector high return
+zero. With only selector $i$ high return $g_i$. With at least
+two high return one. This is increasing.
+
+\begin{proposition}\label{pr:changing}
+For $b$ polynomially bounded in $m$ the minimum exact leaf
+count $s_*$ satisfies $\log s_*=\Theta(m\log w)$.
+The four-kind condition holds with $K=m$ and $B=2$.
+The older pair condition requires $\kappa\ge w+1$ whenever
+$L\le n_0$.
+
+Moreover, fix $B$ and let $K=o(n_0)$. A list of collections
+from which the second alternative must be chosen in the
+four-kind condition needs at least $b$ distinct positive
+column collections, even if the cost of each choice is tested
+only where it is used.
+\end{proposition}
+\begin{proof}
+A positive prime of $g_i$ is one block and one outside name.
+A negative prime is a transversal, meaning one name of every
+block of $X_i$, or the whole of $Y_i$. In the full function
+a positive prime is two selectors or selector $i$ and a
+positive prime of $g_i$. A negative prime is all selectors,
+or all but selector $i$ together with a negative prime of
+$g_i$. Indeed a negative row must exclude all but at most
+one selector, and a positive row must activate at least one.
+
+The transversals give the lower bound $bw^m$ on leaves.
+Read selectors until two are high or the list ends. Scan each
+required block to its first zero or to success, scanning the
+outside disjunction only after success. With $D=(b-1)n_0$ the
+number of leaves is
+\[
+              1+\binom b2+
+             b\left(w^m+(D+1)\frac{w^m-1}{w-1}\right).
+\]
+There are $w$ ways to fail each fresh block, and one way to
+succeed. This proves the size estimate.
+
+Consider any face. If $r\ge1$ selectors are free and one
+is already high, all negative survivors contain all free
+selectors. With none high, negative survivors contain at least
+$r-1$, and positive survivors contain at least one.
+Thus with a free selector the first alternative holds by
+averaging whenever records remain. With the selectors fixed
+only a singleton choice $i$ can leave records. The projected
+positive columns of $X_i$ have at most $m$ distinct nonempty
+neighborhoods, one per block. Their cost is at most $m$.
+If their directions have probability below $1/8$, the other
+records use the projected negative row $Y_i$. Any remaining
+outside name then gives incidence greater than $7/8$.
+These arguments allow any additional data pins.
+
+To see the need for different choices, fix just the selectors
+to the singleton $i$. Index blocks $B_j$ of $X_i$ cyclically
+and positions within a block by $r=0,\ldots,w-1$. Put
+$r'=r+w/2\bmod w$. Choose a uniform direction $(j,r)$ and
+use the pair
+\[
+ P_{jr}=B_j\cup\{y_{jr}\},\qquad
+ N_{jr}=\{(k,r):k\ne j+1\}\cup\{(j+1,r')\},
+\]
+where the $y_{jr}\in Y_i$ are all distinct. These are actual
+primes of the face. Maximum incidence is
+$1/m+1/w-1/n_0$. It tends to zero. For any law mass $q$
+covered by a collection, the positive row cost is at least
+$qn_0$, since every chosen row has its own outside marker.
+The negative row cost is at least $qn_0/2$. Keep the more
+frequent half of the indices $r$, first half or second half.
+The shifted entry in each retained row occurs in no other
+retained row. For negative columns the same lower bound holds.
+Keep the more frequent half among the covered directions.
+Each of those columns is distinguished by a transversal taking
+all other entries from the opposite half. In all three arguments
+the private entries distinguish the unions of all subsets.
+
+Thus for large $w$ only positive columns can supply the required
+mass at low cost. Such a choice contains at least $n_0/8$
+names of $X_i$. On any other singleton branch these names are
+outside its group. Their positive columns have disjoint
+nonempty neighborhoods there, so the same choice costs at
+least $n_0/8$ and cannot be used. This proves the list claim.
+
+For the sharper numerical comparison with the older condition,
+on the same unrestricted singleton branch choose a uniform
+block and an independent uniform outside singleton for the
+positive row. Independently, with probability $q=w/(w+1)$
+take a uniform transversal as negative row, and otherwise take
+$Y_i$. These rows always meet just once. Direction probabilities
+are $q/n_0$ inside and $(1-q)/D$ outside, both at most $1/n_0$.
+The incidences inside and outside are respectively
+\[
+           \frac{1+w/m}{w+1},\qquad \frac{1+w/D}{w+1}.
+\]
+Both are strictly below $1/w$ because $m>w^2$ and $D\ge n_0$.
+This forces the integer $\kappa$ to be at least $w+1$.
+\end{proof}
+
+\subsection{When taking the core changes the bound}
+For even $m\ge4$ and even $w\ge2$ use just one group of
+$n_0=mw$ bits with blocks $B_j$ and test $H$ as above. Put
+\[
+                 f_0(x)=H(x)\land\ind\{|x|\ge w+1\}.
+\]
+Here $|x|$ is the number of ones. Figure~\ref{fig:core}
+shows the case $m=4,w=2$.
+
+\begin{proposition}\label{pr:core}
+The six-kind condition holds for $f_0$ with $K=m$ and $B=3$.
+For the four-kind condition one needs
+\[
+             K\ge n_0/16 \quad\text{or}\quad B\ge mw/(m+w).
+\]
+The separation holds with $\log s_*=\Theta(m\log w)=o(n_0)$
+for $m=2^w$. It also occurs at polynomial tree size in the
+dimension.
+\end{proposition}
+\begin{proof}
+Positive primes consist of a block and one extra name outside
+it. The negative primes are transversals and complements of
+blocks. Zeros either hit every block or leave just one block
+and no outside bit available. These sets are minimal since
+$w\ge2$. There are $w^m$ transversals. The block scan followed
+if necessary by an outside scan costs at most
+$w^m+(n_0+1)(w^m-1)/(w-1)$ leaves.
+
+For any record with a transversal as its negative row and
+direction in $B_j$, its positive core is exactly $B_j$.
+Every other full block would give an additional intersection.
+There are at least two possible extra names outside $B_j$
+avoiding the transversal. The corresponding core rows therefore
+have at most $m$ distinct neighborhoods even after projection.
+They cost at most $m$. If they cover less than $1/8$ of a law,
+over $7/8$ of its mass uses complements of blocks. When free
+names occur in two different blocks, select one in each.
+Every complement contains at least one of the two. If all
+free names are in one block, a surviving complement record
+contains all of them in its negative row. In either case
+the first alternative holds.
+
+Now take uniform $(j,r)$ as before, using cyclic indices and
+the half shift $r'$. Set
+\begin{equation}\label{eq:extra}
+ P_{jr}=B_j\cup\{(j+1,r')\},\qquad
+ N_{jr}=\{(k,r): k\ne j+2\}\cup\{(j+2,r')\}.
+\end{equation}
+They meet just at $(j,r)$. Each bit occurs $w+1$ times in
+the positive list and $m$ times in the negative one, with one
+common occurrence. Its incidence is $1/m+1/w$.
+
+Any one of the four original kinds covering probability $q$
+costs at least $qn_0/2$. For positive rows, keep the more
+frequent parity of $j$ among the selected rows. The extra
+entries are private because they lie in the other parity.
+For positive columns, keep one parity of blocks among the
+covered names. Each selected name is the only one of these
+present in a positive row with full block in the opposite
+parity. For both negative kinds use the halves of $r$ as in
+Proposition~\ref{pr:changing}. This proves the lower bound.
+
+Finally conjoin $f_0$ with an OR of $w^m$ new bits, taking
+$m=2^w$. Extend each positive row in~\eqref{eq:extra} with a
+different new bit. The negative rows are unchanged.
+These pairs remain prime. All distinguishing entries remain,
+and each new bit has incidence at most $1/n_0$. In the
+upper bound the positive cores for transversal records remain
+unchanged, since the extra new bit is not compulsory.
+The new negative prime contains every new bit.
+If the core collection covers less than $1/8$, the remaining
+records are hit by at most three free names, two old and one
+new, omitting absent types. Thus $B=4$ suffices.
+The tree size increases by a factor of at most $w^m+1$, and
+the resulting size is polynomial in the new dimension.
+\end{proof}
+
+The four-kind obstruction uses a very small perturbation.
+The original $f_0$ and $H$ differ on just $m$ inputs out of
+$2^{n_0}$. This illustrates the cost of a condition imposed on
+all exact record laws.
+
+\subsection{A short address that still fails the test}
+We next give a limitation even with both cores available.
+The controls are $m(m-1)$ bits $x_{ij}$, $i\ne j$, on ordered
+pairs of $m\ge6$ labels. Write $U_i$ for the AND of all outgoing
+bits $x_{ij}$ and $V_i$ for the OR of all incoming bits $x_{ji}$.
+Use disjoint private groups of $w$ data bits per label, with
+$w$ odd and $m^2\le w\le m^2+2$. Let $H_i$ be majority on
+the corresponding group $X_i$. Put
+\begin{equation}\label{eq:address}
+               f=\bigvee_{i=1}^m U_i\land(V_i\lor H_i).
+\end{equation}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.88cm,y=.76cm]
+\foreach \x/\y/\i in {.25/1.7/1,2.4/3/2,2.4/.4/3,4.55/1.7/4}{
+ \node[test] (c\i) at (\x,\y) {$\i$};}
+\foreach \i in {1,3,4}{
+  \draw[markline,->] (c2) to[bend left=14] (c\i);
+  \draw[dashline,->] (c\i) to[bend left=14] (c2);}
+\node[helptext] at (2.4,-.54) {The six arrows at label 2};
+\node[emphasis,anchor=west] at (5.84,3.26) {To keep group 2 active};
+\draw[markline,->] (5.91,2.45)--(6.82,2.45);
+\node[helptext,anchor=west] at (7.08,2.45) {All outgoing bits are one};
+\draw[dashline,->] (5.91,1.65)--(6.82,1.65);
+\node[helptext,anchor=west] at (7.08,1.65) {All incoming bits are zero};
+\node[card,marked] at (8.31,.45) {Read the majority of group 2};
+\end{tikzpicture}
+\caption{Four labels illustrate the rule. The two requirements
+at label 2 prevent any other outgoing row from being full.
+Arrows not incident with label 2 are omitted.}\label{fig:arrows}
+\end{figure}
+
+\begin{proposition}\label{pr:limit}
+The function in~\eqref{eq:address} has an exact tree of
+depth at most $m(m-1)+w$. The six-kind condition requires
+$B\ge m/2$ or $K\ge mw/32$.
+\end{proposition}
+\begin{proof}
+Read the controls first. Two full outgoing rows give answer
+one. When only one is full, at most its own majority is needed.
+
+Write $O_i,I_i$ for the outgoing and incoming sets. Choose
+$i$ uniformly, then a uniform $A\subset X_i$ of size
+$h=(w+1)/2$ and a uniform $r\in A$. Use
+\[
+            P=O_i\cup A,\qquad
+            N=I_i\cup(X_i\setminus A)\cup\{r\}.
+\]
+The positive row is minimal by deletion. The incoming zeros
+disable all other rows and the remaining zeros defeat the
+majority. Restoring any one negative bit at the maximal
+negative word accepts, so $N$ is prime too.
+
+Both cores are the full rows. With zeros exactly on
+$N\setminus\{r\}$, only label $i$ can win and its available
+majority inputs are exactly $A$. Thus every member of $P$
+is necessary. With ones exactly on $P\setminus\{r\}$, raising
+any one member of $N$ makes label $i$ win. The direction is
+uniform over all $mw$ data names. Every data name has incidence
+$1/m$ and every control has incidence $2/m$.
+
+If a column collection covers mass $1/8$ or more, at least
+$mw/8$ data names are selected. Keep at most $\floor{w/2}$
+of them in each group, retaining at least a third overall.
+Each retained name can be the unique retained member of an
+$h$-set of its group. Such sets occur on both sides, so
+the cost is at least $mw/24$.
+
+For any row or core collection covering that mass, at least
+$m/16$ groups have conditional coverage at least $1/16$,
+by averaging. Within each group the data part of either row
+is uniform over the $h$-sets. For the negative part this follows
+also by permutation symmetry. Thus at least $\binom wh/16$
+distinct projections are present per such group. Unions of
+one choice from each group distinguish all combinations, since
+the data are disjoint. The cost is at least
+\[
+       \frac m{16}\left(w-\log(16(w+1))\right)\ge mw/32 ,
+\]
+where $\binom wh\ge2^w/(w+1)$ and $w\ge37$.
+This proves the assertion.
+\end{proof}
+
+The logarithm of the displayed tree size is $O(w)$, even with
+the dimension included in the logarithm. The obstruction
+therefore rules out the required parameters for this criterion.
+The example itself has a polynomial-time exact learner for that
+size bound. Comparable control words that both leave a
+nonconstant section select the same majority, because a full
+outgoing row stays full. The agreement algorithm of~\cite{repairs}
+applies. Also a majority on $w$ bits is a restriction and has at
+least $2^w/(w+1)$ positive primes, so the comparison still holds
+if one uses the minimum exact leaf count.
+
+\section{Checks and remaining questions}\label{sec:checks}
+
+\subsection{Scope of verification}
+The Lean 4 proof of Theorem~\ref{th:list} treats a real
+polynomial on a finite Boolean cube as a finite sum of functions
+each depending on at most $d$ coordinates. An independent
+statement starts with ordinary multilinear coefficients.
+The development proves the polynomial slope and selector
+estimates, the passage to nonnegative weights, the two bounds
+for a complementary product, the choice of threshold, and the
+removal of ties. The finite covering proof minimizes a sum of
+squared deficits. The bound on the sum of binomial coefficients
+in Lemma~\ref{le:ball} uses a factorial estimate in the formal
+proof. Both versions give the constants displayed here.
+
+The formalization also gives the fractional cover of row pairs
+whose directions are outside an exceptional set and the
+incidence estimate by double counting. The symmetric limit,
+the lower examples, the learner, its running time and the
+separations are proved in the text. The executable checks below
+do not serve as proofs of the asymptotic statements.
+
+\begin{table}[ht]
+\caption{Costs at the displayed full-cube maxima. The middle
+columns count all faces and all choices of a maximizing word
+within a face.}\label{tab:costs}
+\centering
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Test family & Faces & Maxima & List cost & Product sign cost\\
+\midrule
+Triangle, Figure~\ref{fig:triangle} &27&30&$3/2$&1\\
+Six-bit layers &729&939&6&3\\
+Cycle, Figure~\ref{fig:cycle} &19,683&35,778&9&0\\
+Three successive centers &27&28&2&2\\
+Light bits, Figure~\ref{fig:piles} &729&729&2&2\\
+Four-input gate, Proposition~\ref{pr:all} &81&256&3&3\\
+\midrule
+Total &21,276&37,760&&\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the second row of Table~\ref{tab:costs} the factors at
+Hamming weight $k$ are
+\[
+          (1-2k)(11-2k),\quad (3-4k)(13-2k),\quad
+          (5-3k)(11-3k).
+\]
+Their individual absolute maxima are at $3,4,6$ and the
+product maximum is at zero. A single flip reverses the first
+two signs and each pair of flips changes the product sign.
+The exact checker verifies every change on every listed face
+against a feasible certificate and a matching packing. A packing
+assigns nonnegative mass to changes, with mass at most one on
+any bit. Summing~\eqref{eq:protect} with those multipliers
+shows that the total mass is a lower bound on the cost.
+
+The learner recovered all 199 increasing functions on zero
+through four bits, using 3,791 real queries altogether with
+the minimum leaf counts as the size bounds. Every output was
+checked at every input. Direct enumeration on 14,213 faces
+checked the surviving directions. For the example in
+Figure~\ref{fig:core} the full lists have 24 positive and
+20 negative primes and give 216 records. The learner made
+234 queries and agreed on all 256 words. On the OR of
+65 bits a prescribed sequence of legal local choices in the
+four-kind version exercised the switch after 64 marks.
+This last experiment tests the history calculation separately
+from the search for those choices.
+
+\subsection{Two gaps}
+For lists of strict tests the upper bound at an absolute product
+maximum has exponent $d+2$ in the list length. The symmetric
+examples require quadratic growth there. For fixed $d$, does a
+quadratic bound hold at every such maximum of a strict list? For the learning
+application it suffices to find just one well-protected input
+on each face.
+
+For the monotone question of~\cite{blqt}, it remains to
+construct a polynomial-time learner from the leaf bound alone.
+Proposition~\ref{pr:limit} shows why one cannot deduce the
+needed record condition from a short exact tree. One possible
+extension would let a record use information about the other
+records that can be realized at the same control setting. To
+use the argument of Lemma~\ref{le:history}, any such information
+would have to remain affordable after taking later restrictions.
+The method here gives no such bound in general.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{lists}
+N.~Abdul-Hadi.
+\href{https://github.com/nazeeh111/open-mathematics/blob/7ad45fbb7768642850b8fb72f3b6d4dd3a9688bb/problems/23-decision-tree-learning/gate-rank/certificates.pdf}{Learning monotone decision trees from partial certificate lists}.
+Preprint, 2026.
+
+\bibitem{repairs}
+N.~Abdul-Hadi.
+\href{https://github.com/nazeeh111/open-mathematics/blob/51c02ad1526bf910893dc28c361e8ddc16a3027f/problems/23-decision-tree-learning/hidden-address/address.pdf}{Finding a hidden address in a monotone decision tree}.
+Preprint, 2026.
+
+\bibitem{transcripts}
+N.~Abdul-Hadi.
+\href{https://github.com/nazeeh111/open-mathematics/blob/65295e468b4ef9b20ed167553c1c6568aebbc977/problems/23-decision-tree-learning/gate-rank/transcripts.pdf}{Fractional certificates for polynomial tests and learning monotone decision trees}.
+Preprint, 2026.
+
+\bibitem{almost}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Properly learning decision trees in almost polynomial time.
+\arx{2109.00637}, 2021.
+
+\bibitem{blqt}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Open problem: Properly learning decision trees in polynomial time?
+\href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{Proceedings of the 35th Conference on Learning Theory},
+PMLR \textbf{178} (2022), 5619--5623.
+
+\bibitem{gilmer}
+J.~Gilmer. A constant lower bound for the union-closed sets
+conjecture. \arx{2211.09055v2}, 2022.
+
+\bibitem{kkwy}
+R.~Kothari, M.~Kovacs-Deak, D.~Wang and R.~Z.~Yang.
+Rational degree is polynomially related to degree.
+\arx{2601.08727v3}, 2026.
+\end{thebibliography}
+\end{document}

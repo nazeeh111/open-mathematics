@@ -123,3 +123,4 @@ import Direct.GroupsBound
 import Direct.GroupsSearch
 import Direct.GroupsRepair
 import Direct.SweepMix
+import Direct.PolyEdge
