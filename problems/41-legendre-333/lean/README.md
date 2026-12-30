@@ -25,7 +25,7 @@ lake env lean -DwarningAsError=true Check.lean
 
 The direct compiler check used matching prebuilt dependencies. Each
 source was compiled with warnings as errors, and a separate client loaded
-the resulting modules. The Lake targets include all 91 modules imported directly or indirectly by the client. See the [axiom report](../evidence/lean-axioms.txt).
+the resulting modules. The Lake targets include all 94 modules imported directly or indirectly by the client. See the [axiom report](../evidence/lean-axioms.txt).
 
 | Module | Statements checked by the kernel |
 |---|---|
@@ -91,6 +91,9 @@ the resulting modules. The Lake targets include all 91 modules imported directly
 | [Harmonic](Harmonic.lean) | Integer consequences of relations on triples of coefficients at order nine or three. These yield congruences on the sums over each column and the reflection test. The cyclotomic implication establishing the relations and the negative searches are outside Lean. |
 | [SkewSpectrum](SkewSpectrum.lean) | Given the coefficient forms of two equal mixed powers after taking square roots for skew words, the row bounds force equal differences on triples and then on whole columns. With the last column test, uniqueness follows. The Galois argument and the sign searches are outside Lean. |
 | [EightMargins](EightMargins.lean) and [EightMarginCheck](EightMarginCheck.lean) | For both entries in each of the fourteen [pairs of column sums](../eight/anc/pairs.json), the autocorrelations modulo three admit only the lag changes 1 and −1. No unit sends the first autocorrelation table to the second. The list itself comes from the separate enumeration in the [article](../eight/paper.pdf). |
+| [LiftCounts](LiftCounts.lean) | For arbitrary sign words and any choice of representatives modulo 111, the full pair equations are equivalent to the projected conditions together with exact weighted counts of aligned minority signs. The two shifts 111 and 222 follow already from the projection. |
+| [ThirdPairs](ThirdPairs.lean) | Both pairs printed in the [degree-twelve calculation](../third/anc/pairs.txt) have sum one, satisfy all projected lags and are fixed by ten. The first words are skew. For any sign lift of either input, the weighted counts alone are necessary and sufficient. The classification of projections is separate. |
+| [OrbitCost](OrbitCost.lean) | The cost of a three-cycle of mixed triples depends on its depth sum and first increment. On a pair of opposite cycles, an added nonzero translation costs at least six sign changes. The global distance bound also needs the finite searches. |
 | [Check](Check.lean) | A downstream application of compression, the classification and the axiom queries. |
 
 The only dependencies reported for the queried proofs are the standard

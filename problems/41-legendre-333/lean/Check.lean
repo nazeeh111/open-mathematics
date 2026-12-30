@@ -41,6 +41,8 @@ import Nearby
 import Harmonic
 import SkewSpectrum
 import EightMarginCheck
+import ThirdPairs
+import OrbitCost
 
 /-! A downstream client. Re-instantiate the theorem without the
 abbreviation for the length-111 relaxation. -/
@@ -328,3 +330,22 @@ example (a b c d : ZMod 333 → ℤ) (h : IsPair a b) (g : IsPair c d)
 #print axioms Legendre.EightMargins.separate_of_test
 #print axioms Legendre.EightMargins.certified
 #print axioms Legendre.EightMargins.separate
+#print axioms Legendre.LiftCounts.triple_identity
+#print axioms Legendre.LiftCounts.site
+#print axioms Legendre.LiftCounts.formula
+#print axioms Legendre.LiftCounts.at_lag
+#print axioms Legendre.LiftCounts.central
+#print axioms Legendre.LiftCounts.criterion
+#print axioms Legendre.OrbitCost.one
+#print axioms Legendre.OrbitCost.cycle
+#print axioms Legendre.OrbitCost.opposite
+#print axioms Legendre.OrbitCost.shifted
+#print axioms Legendre.OrbitCost.increment
+#print axioms Legendre.OrbitCost.unique_rotation
+#print axioms Legendre.OrbitCost.central
+#print axioms Legendre.ThirdPairs.first
+#print axioms Legendre.ThirdPairs.second
+#print axioms Legendre.ThirdPairs.project_ok
+#print axioms Legendre.ThirdPairs.projected
+#print axioms Legendre.ThirdPairs.structure_table
+#print axioms Legendre.ThirdPairs.remaining
