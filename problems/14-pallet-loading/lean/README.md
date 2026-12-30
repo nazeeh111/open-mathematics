@@ -481,10 +481,10 @@ The [register replay](RAMReplay.lean) matched [1,180 records](audit_ram.py), wit
 
 For the following family, Lean connects arbitrary real placements all the way to one finite binary input to the verifier. Use the [physical five-integer predicate](CyclicGeometry.lean). Divide by the tile gcd and floor the walls. Allow both wall orders, either tile order, and any remainders lost in the flooring. The reduced board has
 
-$
+$$
  a=19,\quad b=19d+2,\quad W=Qb-30,\quad H=15b-7,
  \qquad d\ge3,\quad Q\ge128,\quad Q\equiv14\pmod{19}.
-$
+$$
 
 The result is the equivalence of the following three statements for any positive requested count $n$.
 
@@ -521,6 +521,29 @@ For $a=(d-1)g+1$, $b=dg+1$, $W=dga$, $H=db+a$, with $d\ge3$ and $g\ge1$, two dis
 The 71 staircase modules through [StairOptimal](StairOptimal.lean) prove a separation at each of the two sharp record counts, four and five. For each count, arbitrarily large instances have a prescribed split at which the minimum number of grids and the loss from allowing full cuts only both exceed any chosen polynomial in the input length. The theorem exhibits a shortest record list that simultaneously attains the grid minimum with short fields. Other encodings can be longer. [StairClassification](StairClassification.lean) contains the divisibility distinction. The formal unrestricted optimum for those examples is $k+l+1$. The split with the costly representation is one tile below this value, and another split gives the same total in just two grids.
 
 The [paper](../stair-records.pdf) and [replay](../replay-stairs.md) distinguish these quantifiers. The full column formulas at the end of Proposition 3.3 and the simultaneous bounds of eight and seven records for arbitrary splits in Proposition 5.4 are left as written proofs in this release. This result does not bound the complexity of every representation of a five-integer YES instance.
+
+## The four-grid word
+
+[CornerWord.lean](CornerWord.lean) checks up to four complete rectangular grids on the physical board. In the namespace `PalletLoading.CornerWord`, `sound` proves `RealPacks W H a b n` whenever the checker accepts and the tile sides are positive. For a positive request, `complete_iff` makes the existence of an accepted bit vector equivalent to an integer-origin grid certificate of capacity at least $n$ with at most four grids. Excess tiles may be discarded.
+
+The three-bit header gives the number of records. Write $h$ for the bit length of the larger wall. Each record contains four $h$-bit fields and a turn bit. The theorems `check_iff` and `length_bound` enforce length and give the upper bound $3+4(4h+1)$. The writing lemmas provide the converse from valid grid records. Conversion of a real grid packing to integer corners, the maximum over four grids, the gap formula, bit complexity and the Python reader are outside the formalized part.
+
+Run this after `lake build` from the Lean directory. The absolute path matters because the example file is included by a path relative to this module.
+
+~~~sh
+lake env lean -j1 -DwarningAsError=true "$PWD/CornerReplay.lean"
+~~~
+
+The seven guards in [CornerReplay.lean](CornerReplay.lean) read the actual [78 characters](../corner-83.bits). They check the length, acceptance at 83 tiles and rejection at 84, along with four malformed inputs. The negative test at 84 concerns this word. [Another layout](../corner-grids.md) attains 84.
+
+## Two bounds on a lifted walk
+
+[WideWalk.lean](WideWalk.lean) formalizes the individual inequalities in [Lemma 4.1](../wide-windings.pdf). A walk is built by tile steps, signed unit joins, changes of the turn index and charged or uncharged extra units. For an endpoint $jb-D$ with final index $j-1$, let $d$ count joins and $c$ count charged extra units. Assume $d<L-y$. In `PalletLoading.Wide.Walk` the two conclusions use different charging rules.
+
+- `marked` gives $(1-B)y\le c+d$ when $j-T=zB+u$ with $0\le u<z$.
+- `middle` gives $P+s\le c+d$ for $j<T$ and $s\le L-y$.
+
+The written proof extracts a walk from the packing and supplies $d\le\lambda$. Insert index advances before the extra units and at the end. Their indices occur in nondecreasing order. Replacing $d$ by $\lambda$ gives the paper's bounds. Extraction, the aggregate comparison of supply with demand and construction of packings remain written arguments. Both Lean modules are in the default build. The reported dependencies of the two walk theorems and the four-grid results are subsets of `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Reproducing the additional checks
 

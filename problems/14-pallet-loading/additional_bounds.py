@@ -55,6 +55,7 @@ from waste_kernel import LARGE_WALL, large_wall_bound
 
 import face_lanes
 from packet_limits import decide_unequal
+from packing_readers import read_cases
 
 
 def large_pallet(A, B, a, b, n):
@@ -313,7 +314,7 @@ def additional(A, B, a, b, n):
         if not scale_bounds.verify_pair(*args, proof):
             raise ArithmeticError("scale exclusion failed")
         return False, "incompatible orientation counts", proof
-    return _split_bounds(*args)
+    return _split_bounds(*args) or read_cases(*args)
 
 
 # Bound the orientation interval and each inclusive degree interval

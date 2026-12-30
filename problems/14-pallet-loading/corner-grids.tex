@@ -1,0 +1,987 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.15in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Four homogeneous grids in pallet loading},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\fl}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil#1\right\rceil}
+\newcommand{\res}[2]{\langle #1\rangle_{#2}}
+\newcommand{\opt}{\operatorname{OPT}}
+\definecolor{ink}{HTML}{183647}
+\definecolor{sea}{HTML}{006B70}
+\definecolor{jade}{HTML}{9ACFCB}
+\definecolor{wide}{HTML}{F5DE9F}
+\definecolor{clay}{HTML}{A84624}
+\definecolor{pale}{HTML}{EFF5F5}
+\definecolor{muted}{HTML}{60818A}
+\tikzset{plate/.style={font=\small,text=ink,line join=round,line cap=round,
+  >=Stealth},rim/.style={draw=ink,line width=.73pt},
+ light/.style={draw=ink,line width=.26pt},
+ guide/.style={draw=muted,densely dashed,line width=.56pt},
+ note/.style={font=\small,text=ink},
+ arrow/.style={draw=ink,-{Stealth[length=4pt]},line width=.6pt}}
+\newcommand{\tilegrid}[6]{%
+  \begin{scope}[shift={(#1,#2)}]
+  \ifnum#3>#4\def\shadegrid{wide}\else\def\shadegrid{jade}\fi
+  \fill[\shadegrid] (0,0) rectangle ({#3*#5},{#4*#6});
+  \foreach \j in {0,...,#5}
+    \draw[light] ({\j*#3},0)--({\j*#3},{#4*#6});
+  \foreach \j in {0,...,#6}
+    \draw[light] (0,{\j*#4})--({#3*#5},{\j*#4});
+  \draw[rim] (0,0) rectangle ({#3*#5},{#4*#6});
+  \end{scope}}
+\setlength{\emergencystretch}{1.4em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title[Four homogeneous grids]{Four homogeneous grids in pallet loading}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 90C27. Secondary 52C15, 68Q25}
+\keywords{Pallet loading, rectangle packing, homogeneous blocks, Euclidean algorithm}
+\date{}
+\begin{document}
+
+\begin{abstract}
+How much can one pack with four rectangular arrays of identical tiles?
+We show that a maximum is attained by placing one array at each
+corner, alternating orientations and allowing empty arrays.
+An elementary search uses \(O((1+\log b)^4)\) arithmetic operations
+for tile sides \(a\le b\), with no dependence on the pallet dimensions
+in the number of operations. For consecutive sides, testing at most
+392 choices suffices. We determine the exact loss from using four
+arrays on a family where eight attain the area bound. The loss can
+grow exponentially in the binary input length.
+\end{abstract}
+\maketitle
+
+\section{How much can four arrays hold?}
+
+On a \(41\times41\) board the area bound allows 84 tiles of
+size \(4\times5\). Figure~\ref{fig:first} shows why the choice
+of representation matters. Three arrays hold 83 tiles.
+Allowing a fourth gives no improvement. Eight suffice for 84.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plate,x=.143cm,y=.143cm]
+ \fill[ink] (0,0) rectangle (41,41);
+ \tilegrid{0}{0}{4}{5}{10}{1}
+ \tilegrid{0}{5}{5}{4}{5}{9}
+ \tilegrid{25}{6}{4}{5}{4}{7}
+ \draw[rim] (0,0) rectangle (41,41);
+ \node at (20.5,-3.1) {\(83\) tiles, \(21\) units of waste};
+ \begin{scope}[shift={(47,0)}]
+ \fill[ink] (0,0) rectangle (41,41);
+ \tilegrid{0}{0}{4}{5}{4}{4}
+ \tilegrid{16}{0}{5}{4}{1}{5}
+ \tilegrid{21}{0}{5}{4}{4}{4}
+ \tilegrid{21}{16}{4}{5}{5}{1}
+ \tilegrid{20}{21}{4}{5}{4}{4}
+ \tilegrid{36}{21}{5}{4}{1}{5}
+ \tilegrid{0}{20}{5}{4}{4}{4}
+ \tilegrid{0}{36}{4}{5}{5}{1}
+ \draw[rim] (0,0) rectangle (41,41);
+ \node at (20.5,-3.1) {\(84\) tiles, one unit of waste};
+ \end{scope}
+\end{tikzpicture}
+\caption{Two packings drawn to scale. The heavy lines separate
+arrays, the fine lines separate tiles, and dark regions are empty.
+The right-hand board leaves just the central unit square.}
+\label{fig:first}
+\end{figure}
+
+A \emph{grid} has \(c\) columns and \(r\) rows of tiles of
+one orientation, packed edge to edge. Its bounding rectangle
+is filled. Let \(P_j(W,H;a,b)\) be the largest total number of
+tiles in at most \(j\) grids inside a \(W\times H\) board, with
+disjoint interiors. Write \(\opt\) for the unrestricted maximum.
+
+\section{A normal form}\label{sec:normal}
+
+All dimensions are positive integers in binary. We allow real
+translations and independent quarter turns. Boundaries may touch.
+Write \(w_i,h_i\) for the width and height of grid \(i\).
+In a \emph{corner layout} put grids \(0,1,2,3\) at the bottom
+left, bottom right, top left and top right, respectively. Impose
+the following six inequalities.
+\begin{equation}\label{eq:edges}
+\begin{array}{lll}
+ w_0+w_1\le W,&w_1+w_2\le W,&w_2+w_3\le W,\\
+ h_2+h_0\le H,&h_0+h_3\le H,&h_3+h_1\le H.
+\end{array}
+\end{equation}
+Each pair is separated on one axis, so the layout fits.
+Absent arrays may have both dimensions zero. We call the layout
+\emph{alternating} if grids 0 and 3 use one orientation and
+grids 1 and 2 the other. We allow either assignment of the sides.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plate,x=.54cm,y=.46cm]
+ \draw[rim,fill=pale] (0,0) rectangle (13,10);
+ \draw[rim,fill=jade] (0,0) rectangle (8,3.2);
+ \draw[rim,fill=wide] (8.5,0) rectangle (13,6.1);
+ \draw[rim,fill=wide] (0,3.7) rectangle (5,10);
+ \draw[rim,fill=jade] (5.5,6.5) rectangle (13,10);
+ \foreach \x/\y/\t in {4/1.6/0,10.75/3.05/1,2.5/6.85/2,9.25/8.25/3}
+    \node[font=\normalsize] at (\x,\y) {\(\t\)};
+ \draw[guide] (5,3.2)--(8.5,3.2) (5,6.5)--(8.5,6.5);
+ \node[font=\footnotesize] at (6.75,4.9) {gap};
+ \begin{scope}[shift={(16,0)},every node/.style={font=\small}]
+  \foreach \x/\i/\j in {0/0/2,2/1/0,4/2/3,6/3/1}{
+   \node[draw=ink,circle,inner sep=2.5pt,fill=pale] (w\i) at (\x,7) {\(\i\)};
+   \node[draw=ink,circle,inner sep=2.5pt,fill=pale] (h\j) at (\x,2) {\(\j\)};}
+  \draw[sea,line width=1pt] (w0)--(w1) (w1)--(w2) (w2)--(w3);
+  \draw[clay,line width=1pt] (h2)--(h0) (h0)--(h3) (h3)--(h1);
+  \node at (3,8.8) {width comparisons};
+  \node at (3,3.8) {height comparisons};
+ \end{scope}
+\end{tikzpicture}
+\caption{The corner layout and its two paths of comparisons.
+In particular grids 1 and 2 are separated horizontally and
+grids 0 and 3 vertically. No equality of opposite sizes is required.}
+\label{fig:corner}
+\end{figure}
+
+\begin{theorem}\label{th:normal}
+Every packing by at most four homogeneous grids is matched or
+exceeded in count by an alternating corner layout.
+\end{theorem}
+
+This theorem allows an explicit search. Section~\ref{sec:search}
+gives the algorithm for binary inputs. Section~\ref{sec:fast}
+treats consecutive tile sides, and Section~\ref{sec:loss} proves
+the exact loss formula behind Figure~\ref{fig:first}.
+
+Four- and five-block patterns have a long history in pallet
+loading \cite{MD,YCZ}. Scheithauer and Terno's recursive
+\(G4\) heuristic \cite{ST} permits further subdivisions.
+Here the limit of four applies to the final homogeneous grids.
+For each fixed \(j\), polynomial bit time for \(P_j\) already
+follows from fixed-dimensional quadratic integer programming
+\cite{AH}. Indeed, floor all origins, which preserves separation
+because grid side lengths are integers. Choose an orientation
+for each grid and one of four separating inequalities for every
+pair. The constraints on origins and repetition counts are linear,
+and the objective is the sum of count products. Our interest is
+in the geometry of four grids, a direct arithmetic algorithm,
+and the exact cost of this restriction.
+
+\subsection{Stripes and stacks}
+We first handle layouts admitting a full straight cut along grid
+boundaries or through unused space. A vertical \emph{stripe}
+of a given orientation and column count can use as many rows
+as fit in \(H\). A \emph{stack} places arrays above one another.
+The same terms after a quarter turn exchange width and height.
+Quarter turns preserve the form of \eqref{eq:edges}.
+
+Up to three grids with recursive straight cuts reduce to stripes,
+or to one stripe and a stack of two. Parallel stripes of the same
+orientation can be combined by extending to the maximum row count.
+A stack in a fixed strip likewise combines arrays of the same
+orientation after extending each to the maximum column count.
+Two stripes of different orientations fit at 0 and 1. With a stripe
+and a mixed stack put the stripe at 1, the stack member of the
+same orientation at 2 and the other at 0. These are alternating
+layouts.
+
+\begin{lemma}\label{lem:stripe}
+Two stripes beside a stack of two arrays can be replaced by an
+alternating layout of at least the same count.
+\end{lemma}
+\begin{proof}
+By the preceding reductions suppose both orientations occur in
+the stripes and in the stack. Denote the two tile orientations by
+\(u\times v\) and \(v\times u\). The stripes have \(x,y\)
+columns respectively and fill \(P=\fl{H/v}\), \(Q=\fl{H/u}\)
+rows. The stack uses \(z,t\) columns and \(c,d\) rows respectively.
+Thus
+\[
+       ux+vy+\max(uz,vt)\le W,\qquad cv+du\le H.
+\]
+If \(cv+du<\min(Pv,Qu)\), then \(c/P+d/Q<1\).
+Consequently \(cz+dt\le\max(Pz,Qt)\), and the stack can
+be replaced by a single stripe. Otherwise
+\((P-c)v+(Q-d)u\le H\) as well. Split the stripes horizontally
+and combine like rows, forming four grids of the following sizes.
+\[
+\begin{array}{c@{\quad}cc@{\qquad}c@{\quad}cc}
+ &\text{tile}&\text{columns by rows}&&\text{tile}&\text{columns by rows}\\
+ \midrule
+ A&u\times v&(x+z)\times c & B&v\times u&y\times(Q-d)\\
+ C&u\times v&x\times(P-c) & D&v\times u&(y+t)\times d
+\end{array}
+\]
+Their total count is unchanged. If \(vy\le ux\), place them
+in the order \((0,1,2,3)=(A,B,D,C)\). The middle width
+comparison is \(v(2y+t)\le W\). Otherwise use \((B,A,C,D)\),
+where \(u(2x+z)\le W\). The other width comparisons are the
+two original width bounds. The relevant height sums are \(Pv\)
+or \(Qu\) and the two complementary sums bounded above by \(H\).
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plate,x=.37cm,y=.37cm]
+ \draw[rim,fill=pale] (0,0) rectangle (15,11);
+ \tilegrid{0}{0}{2}{3}{2}{3}
+ \tilegrid{4}{0}{3}{2}{1}{5}
+ \tilegrid{7}{0}{2}{3}{4}{2}
+ \tilegrid{7}{7}{3}{2}{2}{2}
+ \draw[arrow] (15.9,5.5)--(18.1,5.5);
+ \begin{scope}[shift={(19,0)}]
+ \draw[rim,fill=pale] (0,0) rectangle (15,11);
+ \tilegrid{0}{0}{2}{3}{6}{2}
+ \tilegrid{12}{0}{3}{2}{1}{3}
+ \tilegrid{0}{7}{3}{2}{3}{2}
+ \tilegrid{11}{8}{2}{3}{2}{1}
+ \foreach \x/\y/\t in {6/3/A,13.5/3/B,13/9.5/C,4.5/9/D}
+  \node[fill=white,inner sep=1.7pt] at (\x,\y) {\(\t\)};
+ \end{scope}
+\end{tikzpicture}
+\caption{The first order in Lemma~\ref{lem:stripe}, with
+\(u=2,\ v=3,\ x=2,\ y=1,\ z=4,\ t=c=d=2\).
+Both layouts contain 23 tiles on the same \(15\times11\) board.}
+\label{fig:stripe}
+\end{figure}
+
+\subsection{All layouts with a straight cut}
+For an arrangement of \(n>1\) grids, form two graphs by joining
+grids whose horizontal, respectively vertical, open projections
+overlap. The graphs have no common edge. If either is disconnected,
+a full straight cut separates two nonempty subfamilies, because
+each connected component of overlapping open intervals has an
+interval as its union. With \(n=2,3\) such a cut always exists,
+since two connected graphs would require \(2(n-1)>\binom n2\)
+edges. A first cut of four grids therefore gives a recursive
+decomposition. Rotate the board to take this cut vertically.
+
+For a split into two grids on each side, either side is a pair of
+stripes or a stack. Two pairs of stripes reduce to at most two
+stripes. One pair and one stack give Lemma~\ref{lem:stripe}.
+For two stacks we may assume each has both orientations, since
+otherwise one stack merges. The four heights sum to at most \(2H\),
+so one orientation has total height at most \(H\). Put it at
+0 and 3, one grid from each stack. The other orientation occupies
+1 and 2. All width comparisons hold because the two stacks reside
+in disjoint strips.
+
+For a split into one and three, the three either form a stack,
+include a stripe beside the other two, or consist of one array
+above a pair placed side by side, after a reflection if needed.
+The first two cases reduce by merging and Lemma~\ref{lem:stripe}.
+In the last case assume the lower pair has both orientations.
+Extend the isolated stripe and the upper grid to their available
+height and width respectively. If these two have the same
+orientation, divide the stripe at the height of a whole number
+of rows below the upper grid. More precisely, if the upper grid
+uses \(c\) rows, put \(c\) rows of the stripe beside it at the
+top. Extend the matching lower grid to all the remaining whole
+rows and join those to the rest of the stripe. This yields a
+single upper grid above two lower ones. If the upper grid has
+the other orientation, its width accommodates at least as many
+columns as the matching lower grid. Align those columns and
+combine them into a second full stripe. The two remaining
+pieces form a stack. This proves the claim in every case
+admitting a first cut.
+
+\begin{proof}[Completion of Theorem~\ref{th:normal} for layouts without a straight cut]
+Both overlap graphs must now be connected. Their edges therefore
+partition the six pairs into two spanning trees. Neither is a
+star, whose complement is disconnected. Hence both are paths.
+Each edge of one graph gives separation along the other axis.
+Numbering along the width comparisons gives precisely
+\eqref{eq:edges}, so we can place the grids in the corners.
+
+If all tiles have a single orientation, divide the coordinate
+axes by its two sides and floor every tile origin. The resulting
+unit squares have distinct integral cells, so a single full grid
+suffices. If three grids agree, rotate so that grid 3 is the odd
+one. Write \(u\) for the common tile width at \(0,1,2\) and
+\(M=\fl{W/u}\). Fix all row counts and the column counts
+\(c_2,c_3\). Take \(c_0=M-c_1\), with \(0\le c_1\le M-c_2\).
+This can only improve the original count. The objective is
+affine in \(c_1\), so an endpoint suffices. At zero there are
+only three grids. At the other endpoint \(c_0=c_2\). Grids 0
+and 2 combine into a single stripe, whose width is compatible
+with both 1 and 3 by \eqref{eq:edges}.
+
+Finally, if each orientation occurs twice and equal orientations
+are adjacent, rotate so that 0 and 1 agree. Keep \(h_0,h_3\)
+fixed. Extend grid 1 to at least \(h_0\) and grid 2 to at least
+\(h_3\), possible by \(h_0+h_3\le H\) and the matching row
+heights. The bottom and top portions form two horizontal stripes.
+The remaining parts of 1 and 2 fit side by side between them,
+since \(w_1+w_2\le W\). Apply Lemma~\ref{lem:stripe} after
+a rotation. The remaining case is already alternating.
+\end{proof}
+
+\section{The search for four grids}\label{sec:search}
+
+Fix an assignment of the tile sides. Use \(u\times v\) at 0
+and 3, \(v\times u\) at 1 and 2. Let \(x,y\) count columns
+at 1 and 2, and \(s,t\) count rows at 0 and 3. Define
+\[
+ F(z)=\fl{\frac{W-vz}{u}},\qquad
+ G(z)=\fl{\frac{H-vz}{u}}.
+\]
+The middle comparisons of \eqref{eq:edges} give
+\begin{equation}\label{eq:pair}
+       x+y\le\fl{W/v},\qquad s+t\le\fl{H/v}
+       \qquad(x,y,s,t\in\Z_{\ge0}).
+\end{equation}
+For each such choice fill the four remaining dimensions to their
+individual maxima. The result is
+\begin{equation}\label{eq:table}
+\begin{array}{c@{\qquad}cccc}
+ i&0&1&2&3\\ \midrule
+ \text{columns}&F(x)&x&y&F(y)\\
+ \text{rows}&s&G(t)&G(s)&t
+\end{array}
+\end{equation}
+and the total number of tiles equals
+\begin{equation}\label{eq:score}
+             F(x)s+xG(t)+yG(s)+F(y)t .
+\end{equation}
+Zero products denote empty grids. The entries in \eqref{eq:table}
+never exceed the relevant wall lengths. Their grid rectangles
+fit by \eqref{eq:edges}. Conversely every alternating layout has
+at most this count at its own \(x,y,s,t\).
+
+\begin{theorem}\label{th:algorithm}
+For \(a\le b\) put \(h=1+\lfloor\log_2 b\rfloor\).
+One can compute \(P_4(W,H;a,b)\) and attaining grids using
+\(O(h^4)\) integer arithmetic operations. All integers used have
+\(O(L)\) bits, where \(L\) is the total binary input length.
+\end{theorem}
+
+The central idea is to prepare one list of pairs for each wall.
+The list for \(W\) must contain a maximizing pair for every
+possible choice at the other wall, and conversely. This lets
+us compute the two lists independently. We first derive the
+one-variable fact needed along the boundary of a pair domain.
+
+\subsection{A short list of residues}
+Write \(\res{z}{m}\) for the least nonnegative residue modulo \(m\).
+All intervals of integer arguments include both endpoints.
+
+\begin{lemma}\label{lem:unary}
+Let \(m>0,\ 0\le c<m\) and let \(A,B,l,r\) be arbitrary
+integers. One can list \(O(1+\log m)\) points containing every
+vertex of the convex hull of
+\[
+    \{(z,\res{Az+B}{m}):l\le z\le r,\ z\in\Z,\
+                       \res{Az+B}{m}\le c\}
+\]
+in \(O((1+\log m)^2)\) arithmetic operations. All listed points
+belong to the displayed set.
+\end{lemma}
+\begin{proof}
+The order of growth of the vertex bound also follows by a
+change of coordinates from Harvey's theorem for planar integer
+hulls \cite{Harvey}. We give an elementary construction.
+
+A point at distance at least \(m\) from both ends is a midpoint
+of its two translates by \((\pm m,0)\). Assign the remaining
+points to the nearer end, allowing ties at both. Partition each
+side by the distance bins
+\[
+             \{0\},\quad [1,1],\quad [2,3],\quad [4,7],
+                \quad\ldots,\quad [2^j,2^{j+1}-1],\quad\ldots
+\]
+truncated at \(\min(m-1,\fl{(r-l)/2})\).
+Two arguments \(z,z'\) in a common bin satisfy \(l\le2z-z'\le r\).
+For example, measured from the left end, their distances differ by
+at most the smaller distance, and each is at most half the width.
+
+If a vertex \((z,w)\) has \(w\le c/2\), it uniquely minimizes
+the residue in its bin. Otherwise a distinct point \((z',w')\)
+there with \(w'\le w\) would have
+\(0\le2w-w'\le c\). The reflected point
+\((2z-z',2w-w')\) satisfies the same congruence, contradicting
+extremality. For \(w>c/2\), reflection with \(w'\ge w\) proves
+the analogous assertion for the largest residue at most \(c\).
+Thus we can keep one minimum and one capped maximum in each
+nonempty bin.
+
+Here is how to obtain them. Reduce \(B\) modulo \(m\), reduce
+\(A\) to a nearest representative and reflect the interval
+by \(z\mapsto-z\) if necessary. Thus \(0\le A\le m/2\).
+At \(A=0\) the residue is constant. Otherwise put
+\(f(z)=\fl{(Az+B)/m}\). On an interval \([l',r']\) a minimum
+occurs at \(l'\) or at the first point on some level
+\(f(l')<i\le f(r')\). This point and its residue are
+\[
+              z_i=\ce{(mi-B)/A},\qquad \res{B-mi}{A}.
+\]
+One recursive minimum with modulus \(A\) handles these levels.
+The new modulus is at most half the preceding one. If the minimum
+exceeds \(c\), the bin is empty. Otherwise minimizing
+\(\res{c-Az-B}{m}\) gives a capped maximum of the original
+residue. Each minimum uses \(O(1+\log m)\) operations.
+\end{proof}
+
+\subsection{Two copies of the same floor function}
+For \(f(z)=\fl{(Az+B)/m}\) consider
+\begin{equation}\label{eq:general}
+       p x+q f(x)+p' y+q'f(y),\qquad q,q'\ge0,
+\end{equation}
+on integers \(x,y\in[l,r]\) with \(x+y\le k\) or \(x+y\ge k\).
+The linear weights \(p,p'\) are arbitrary. We seek one list
+containing a maximizer for every choice of weights whenever
+the domain is nonempty.
+
+\begin{lemma}\label{lem:pair}
+Such a list of \(O((1+\log m)^2)\) feasible pairs can be obtained
+in \(O((1+\log m)^3)\) arithmetic operations.
+\end{lemma}
+\begin{proof}
+Reduce \(A\) to a nearest representative and \(B\) modulo \(m\),
+absorbing linear and constant terms into \eqref{eq:general}.
+If the new \(A\) is negative, replace both arguments by their
+negatives, negate \(k\) and reverse the comparison. We again have
+\(0\le A\le m/2\).
+
+\emph{Boundary pairs.}
+Fixing one variable at either end gives an interval for the
+other. On this interval the objective is affine in the argument
+and its residue. Use Lemma~\ref{lem:unary} with \(c=m-1\).
+On the sum boundary \(x+y=k\) put
+\(C=Ak+2B\), \(w=\res{Ax+B}{m}\). Then
+\[
+        f(x)+f(k-x)=\fl{C/m}-1+
+                       \mathbf 1_{\{w\le\res{C}{m}\}}.
+\]
+The objective is an affine function of \(x,w\) plus \(q'\)
+times the indicator. Test the lists of Lemma~\ref{lem:unary}
+both without restriction and with \(c=\res{C}{m}\).
+Indeed the unrestricted maximum of the affine part is enough
+to dominate all points outside the cap, since the bonus is
+nonnegative. On the cap the bonus is constant.
+
+\emph{Interior pairs.}
+If \(A=0\) a boundary optimum suffices. The same holds when
+\(p\) or \(p'\) is nonnegative, since then one summand is
+nondecreasing. Otherwise a maximizer off the boundary must
+use the first argument on each of its two floor levels.
+Decreasing either argument by one would improve the score
+if its floor were unchanged. Hence
+\[
+   x=X_i=\ce{\frac{mi-B}{A}},\qquad y=X_j,\qquad
+                i,j\in[f(l)+1,f(r)] .
+\]
+Every such first point belongs to \([l,r]\) and has the
+specified level since \(0<A<m\).
+
+For \(Z=m(i+j)-2B\), the sum \(X_i+X_j\) is either
+\(\ce{Z/A}\) or \(\ce{Z/A}+1\). Define
+\[
+                           k'=\fl{\frac{A(k-1)+2B}{m}}.
+\]
+For the constraint \(x+y\le k\) recurse only on \(i+j\le k'\).
+Every such pair lifts feasibly, and any feasible pair omitted
+by this rule has \(X_i+X_j=k\). For \(x+y\ge k\) recurse on
+\(i+j\ge k'+1\), with the same conclusion. Thus the diagonal
+test accounts for the rounding ambiguity.
+
+The new floor function is \(g(i)=\fl{(-mi+B)/A}=-X_i\).
+The new objective
+\[
+             q i-pg(i)+q'j-p'g(j)
+\]
+has nonnegative floor weights. Its modulus is \(A\le m/2\).
+The recursion uses only one smaller instance. Its domain
+and its function are independent of the weights. We can therefore
+include the recursive list whenever \(A>0\), even when particular
+weights would need only the boundary. Lift all returned indices
+and undo any reflection.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plate,x=.39cm,y=.35cm]
+ \fill[pale] (0,0)--(14,0)--(14,1)--(1,14)--(0,14)--cycle;
+ \foreach \x in {2,5,8,10,13}{
+   \draw[guide] (\x,0)--(\x,14) (0,\x)--(14,\x);
+   \node[font=\footnotesize] at (\x,-.79) {\(\x\)};
+   \node[font=\footnotesize] at (-.79,\x) {\(\x\)};}
+ \draw[rim] (0,14)--(0,0)--(14,0);
+ \draw[clay,line width=.9pt] (1,14)--(14,1);
+ \foreach \x/\y in {2/2,2/5,2/8,2/10,5/2,5/5,5/8,8/2,8/5,10/2}
+   \filldraw[draw=ink,fill=sea] (\x,\y) circle[radius=2.2pt];
+ \foreach \x/\y in {2/13,5/10,10/5,13/2}
+   \filldraw[draw=clay,fill=wide,line width=.65pt] (\x,\y) circle[radius=2.5pt];
+ \draw[clay,line width=.9pt] (7.8,7.8)--(8.2,8.2) (7.8,8.2)--(8.2,7.8);
+ \node at (7,-2) {\(x\)};
+ \node at (-2,7) {\(y\)};
+ \node at (7,15.4) {First arguments};
+ \draw[arrow] (14.65,6.8)--(16.8,6.8);
+ \begin{scope}[shift={(18.4,1)},x=1.04cm,y=.94cm]
+  \fill[pale] (1,1)--(4,1)--(1,4)--cycle;
+  \foreach \x in {1,...,5}{
+    \draw[guide] (\x,1)--(\x,5) (1,\x)--(5,\x);
+    \node[font=\footnotesize] at (\x,.69) {\(\x\)};
+    \node[font=\footnotesize] at (.69,\x) {\(\x\)};}
+  \draw[rim] (1,5)--(1,1)--(5,1);
+  \draw[sea,line width=.85pt] (1,4)--(4,1);
+  \foreach \x in {1,...,4}
+   \foreach \y in {1,...,4}{
+    \ifnum\numexpr\x+\y\relax<6
+     \filldraw[draw=ink,fill=sea] (\x,\y) circle[radius=2.2pt];
+    \fi}
+  \node at (3,.24) {\(i\)};
+  \node at (.24,3) {\(j\)};
+  \node at (3,5.4) {Level indices};
+ \end{scope}
+\end{tikzpicture}
+\caption{One descent for \(f(x)=\fl{(5x+3)/13}\) on \(0\le x,y\le14\)
+with \(x+y\le15\). The ten solid dots remain under \(i+j\le5\).
+For \(i+j=6\), four light dots are saved by the diagonal test
+and the cross is infeasible.}
+\label{fig:descend}
+\end{figure}
+
+\begin{proof}[Operation counts and proof of Theorem~\ref{th:algorithm}]
+In Lemma~\ref{lem:pair} each of \(O(1+\log m)\) levels contributes
+\(O(1+\log m)\) boundary pairs at a cost of
+\(O((1+\log m)^2)\) operations. Each lift takes a bounded number
+of operations per pair. This proves the list and time bounds.
+
+Apply the lemma separately to \((x,y)\) and \((s,t)\) in
+\eqref{eq:score}. At fixed heights the width objective has the
+form \eqref{eq:general}. Thus in some optimum the width pair is
+on its list. Holding this pair fixed, the same argument puts
+the height pair on its list as well. Test the two lists against
+one another for each of the two assignments \((u,v)\).
+By Theorem~\ref{th:normal} this gives \(P_4\). Testing all
+pairs of entries takes \(O(h^4)\) operations.
+
+At each normalized descent the absolute values of interval
+endpoints grow by at most a constant, since \(0\le A\le m/2\)
+and \(0\le B<m\). The bound on the sum changes by at most
+a constant in absolute magnitude as well, apart from a possible
+decrease. The same estimates hold in the one-variable recursion.
+Thus all products, quotients and residues have \(O(L)\) bits.
+\end{proof}
+
+\subsection{Verification on the original inputs}
+The certificate for a request \(n\le P_4\) consists of at most
+four records. Each gives a lower-left corner, the tile orientation,
+and two positive repetition counts. Check that all coordinates
+are nonnegative integers, that the sides are \(a,b\) in an allowed
+order, and that each bounding rectangle is contained in the board.
+For every pair require one separating inequality on either axis.
+Finally require that the count products sum to at least \(n\).
+In a binary word, use a three-bit record count \(j\in\{1,2,3,4\}\).
+Let \(h_0\) denote the bit length of the larger wall. In each record
+use two \(h_0\)-bit coordinates, a turn bit and two \(h_0\)-bit
+counts, most significant bit first. Turn zero uses the given
+side order. Reject invalid fields and any length other than
+\(3+j(4h_0+1)\). A valid record fits because both coordinates
+and both counts are bounded by the larger wall. All checks
+use \(O(L)\)-bit integers.
+
+Each rectangle fills independently and surplus tiles can be
+deleted. Conversely \eqref{eq:table} supplies records whenever
+\(P_4\ge n\). Completeness concerns \emph{capacity}. After deletion
+the remaining tiles need no longer form four whole grids.
+
+\section{Consecutive tile lengths}\label{sec:fast}
+
+\begin{theorem}\label{th:small}
+For consecutive tile lengths, at most fourteen pairs per wall
+and orientation assignment suffice. Thus at most \(392\)
+evaluations of \eqref{eq:score} determine \(P_4\).
+\end{theorem}
+\begin{proof}
+Put \(\delta=v-u=\pm1,\ M=\fl{W/v}\), and
+\(p=\res{\delta W}{u}\). Call \(z\equiv p\pmod u\) a
+\emph{jump position}. Since \(F(z)=-z+\fl{(W-\delta z)/u}\),
+each summand is linear plus a nonnegative multiple of the
+floor correction.
+
+Suppose \(x+y<M\). For \(\delta=1\) the correction drops
+immediately after each jump position. If the linear slope is
+nonpositive we can move the argument to zero. If the slope is
+positive an optimum off the diagonal must be at a jump position,
+or a move by one to the right would improve it. For \(\delta=-1\)
+the correction rises at each jump position. A nonnegative
+slope permits moving right to equality. A negative slope forces
+a left endpoint or a jump position. Hence some maximizing pair
+either lies on the diagonal or has both entries zero or at
+jump positions, independently for each entry.
+
+On \(x+y=M\), regard the objective as a function of \(x\).
+If the combined linear slope is nonnegative, move right
+until an endpoint or a possible downward step. Such a step
+on increasing \(x\) can occur only just after a jump position
+of \(x\) for \(\delta=1\), or of \(y\) for \(\delta=-1\).
+For nonpositive slope interchange \(x,y\). Thus on the diagonal
+one coordinate can be taken zero or at a jump position.
+
+Omitting empty ranges, take the following pairs.
+\begin{itemize}
+\item Include \((0,0),(0,M),(M,0)\).
+\item Let \(z\) be the first or last jump position in \([0,M]\).
+Include \((z,0),(0,z),(z,M-z),(M-z,z)\).
+These endpoints suffice because the reward is affine on each
+of these progressions.
+\item For two jump positions, write \(x=p+ui,\ y=p+uj\).
+The reward is affine over integers \(i,j\ge0\) with
+\(i+j\le\fl{(M-2p)/u}\). Take the three vertices.
+\end{itemize}
+This gives \(3+8+3=14\) choices per wall and assignment.
+\end{proof}
+
+\section{Exactly how many tiles are lost?}\label{sec:loss}
+
+Consider boards whose walls exceed multiples of \(ab\) by less than \(a\).
+
+\begin{theorem}\label{th:tails}
+Let \(b=a+1\) and
+\begin{equation}\label{eq:tails}
+    W=Pab+d,\qquad H=Qab+e,\qquad
+          P,Q\ge2,\qquad 1\le d\le e<a .
+\end{equation}
+Put \(J=\res{-2d}{a},\ K=\res{-2e}{a}\) and \(Z=(eJ+dK+bJK)/a\).
+Eight grids attain
+\(\opt=\fl{WH/(ab)}=PQab+Pe+Qd\).
+The exact loss for four grids is
+\begin{equation}\label{eq:loss}
+ \boxed{\displaystyle
+ \opt-P_4=
+ \begin{cases}
+   \min\{Z,d\}                  & 2e\le a,\\[2pt]
+   \min\{Z,d,e-d\}              & 2d\le a<2e,\\[2pt]
+   \min\{Z,2d-e,d+e-a-1\}       & a<2d .
+ \end{cases}}
+\end{equation}
+\end{theorem}
+
+\begin{corollary}\label{cor:gap}
+For \(a\ge3e\) the loss is \(d\). In particular, taking
+\(P=Q=2,\ d=e=2^h,\ a=4d\) gives loss \(2^h\) on inputs
+of \(O(h+1)\) bits.
+\end{corollary}
+\begin{proof}
+Here \(J=a-2d\) and \(K=a-2e\), so
+\(Z=(a-2d)(a-2e)+a-d-e\ge d\).
+\end{proof}
+
+\subsection{Eight grids}
+Put \(A=ab\), \(B=(P-1)ab\), \(C=(Q-1)ab\).
+Leave a \(d\times e\) hole with lower left corner \((A,A)\).
+Four rectangles surround it as in the right side of
+Figure~\ref{fig:first}. The following table gives their lower
+corners and sizes.
+\[
+\begin{array}{c@{\qquad}cc@{\qquad}c@{\qquad}cc}
+ &\text{corner}&\text{size}&&\text{corner}&\text{size}\\ \midrule
+ 0&(0,0)&(A+d)\times A&1&(A+d,0)&B\times(A+e)\\
+ 2&(0,A)&A\times(C+e)&3&(A,A+e)&(B+d)\times C
+\end{array}
+\]
+These rectangles have disjoint interiors. Each has one length a
+multiple of \(ab\). Split its other length, for \(f=d\) or \(e\),
+using
+\[
+                 kab+f=(kb-f)a+fb,\qquad k\ge1.
+\]
+The two pieces tile by single grids of opposite orientations.
+The uncovered area \(de<ab\) proves the asserted optimum.
+
+\subsection{An identity for the loss}
+We now allow \(d,e\) in either order. For a choice of \(u,v\),
+retain \(\delta=v-u\), and abbreviate
+\[
+\begin{aligned}
+  p&=\res{\delta d}{u},& q&=\res{\delta e}{u},&
+  p'&=u-p,& q'&=u-q,\\
+  R(i)&=\res{d-\delta i}{u},& S(i)&=\res{e-\delta i}{u},&
+  D&=\res{2d}{u},& E&=\res{2e}{u},\\
+  M&=Pu,& N&=Qu,& U&=\res{-2p}{u},& V&=\res{-2q}{u}.
+\end{aligned}
+\]
+The jump positions are the zeros of \(R,S\) respectively,
+and \(p,q\) are the least nonnegative jump positions.
+Both are positive. Let
+\(\alpha=M-x-y,\ \beta=N-s-t\).
+Write \(\lambda\) for the number of tiles lost from the area
+bound by the saturated choice \eqref{eq:table}. Direct expansion
+of \eqref{eq:score} gives
+\begin{equation}\label{eq:waste}
+   u\lambda=e\alpha+d\beta+v\alpha\beta
+          +sR(x)+xS(t)+tR(y)+yS(s).
+\end{equation}
+Indeed the waste in area is
+\((d+v\alpha)(e+v\beta)\) plus \(v\) times the four residue
+terms. Subtract \(de\) and divide by \(v\).
+A quarter turn interchanges the roles of the walls. It preserves
+\(u,v\) and cyclically permutes \(x,t,y,s\).
+
+\subsection{Reduction to a few values}
+By Theorem~\ref{th:small} choose a maximizing pair on each
+of its two lists. We shall obtain a short list of attainable
+losses and lower bounds on all remaining choices.
+
+\emph{Both inequalities strict.}
+Suppose \(\alpha,\beta>0\). If a variable vanishes, rotate
+to take \(x=0\). For \(y=0\) we have \(e\alpha=eM\).
+Otherwise \(y\) is a jump position, so \(\alpha\ge p'\).
+If \(s=0\), then \(e\alpha+yS(s)=eM\). Otherwise \(s\ge q\)
+and
+\[
+        e\alpha+sR(x)\ge ep'+dq=
+          \begin{cases} ue&\delta=1,\\ ud&\delta=-1.\end{cases}
+\]
+In every such case \(\lambda\ge\min(d,e)\).
+
+If all four entries are positive they must be jump positions.
+Then \(\alpha\ge U,\ \beta\ge V\). Equation~\eqref{eq:waste}
+gives the following lower bound, attained by the indicated
+choice, which may itself lie on a diagonal.
+\begin{equation}\label{eq:z}
+   Z_\delta=\frac{eU+dV+vUV}{u},\qquad
+   (x,y,s,t)=(p,M-U-p,N-V-q,q).
+\end{equation}
+Both computed partners are positive jump positions by \(P,Q\ge2\).
+
+\emph{At least one equality.}
+Rotate if needed so that \(\alpha=0\). If \(x=0\) or \(y=0\),
+then \(R(x)=R(y)=d\) and \(\lambda\ge Qd\). Otherwise
+one is a jump position. Turn through \(180^\circ\) if necessary
+so that \(R(x)=0\). Then \(x\ge p,\ y\ge p'\), and \(R(y)=D\).
+We have reduced \eqref{eq:waste} to
+\begin{equation}\label{eq:diag}
+           u\lambda=d\beta+Dt+xS(t)+yS(s).
+\end{equation}
+
+If \(s,t\) are both jump positions, then \(\beta\ge V,\ t\ge q\),
+yielding another attainable lower bound.
+\begin{equation}\label{eq:c}
+      C_\delta(d,e)=\frac{dV+Dq}{u},\qquad
+      (x,y,s,t)=(p,M-p,N-V-q,q).
+\end{equation}
+The order of \(d,e\) in this expression matters.
+
+Suppose \(\beta>0\) and \(t=0\). Then \(s=0\) or \(s\)
+is a jump position, so \(\beta\ge q'\) and
+\[
+   u\lambda\ge dq'+pe=
+        \begin{cases} ud&\delta=1,\\ ue&\delta=-1.\end{cases}
+\]
+The choice \((x,y,s,t)=(p,M-p,N-q',0)\) attains this bound.
+If instead \(s=0,\ t>0,\ \beta>0\), then
+\[
+                 u\lambda\ge dN+(D-d)t+p'e.
+\]
+This suffices when \(D\ge d\). Otherwise take \(t\le N-q'\).
+The lower bound becomes
+\[
+                  dq'+pe+D(N-q')+(p'-p)e.
+\]
+The last two terms have nonnegative sum. Indeed \(D=2d-u\).
+For \(\delta=1\) use \(p'-p=-D,\ q=e,\ N-q'\ge e\).
+For \(\delta=-1\) use \(p'-p=D\).
+
+Finally take \(\beta=0\). If one of \(s,t\) vanishes then
+\(S(s)=S(t)=e\), so \(\lambda\ge Pe\). Otherwise \(S(t)=0\)
+or \(S(s)=0\). Equation~\eqref{eq:diag} gives the respective bounds
+\begin{equation}\label{eq:two}
+                 \frac{Dq+p'E}{u},\qquad
+                 \frac{Dq'+pE}{u}.
+\end{equation}
+With \(I=\mathbf1_{\{2d\ge u\}}\) and \(I'=\mathbf1_{\{2e\ge u\}}\),
+these are
+\((2-I)e-(u-d)I'\) and its transpose, in some order.
+Both are at least \(\min(d,e)\) unless \(I=I'=1\), when
+both equal \(d+e-u\).
+
+\begin{proof}[Completion of Theorem~\ref{th:tails}]
+For \(\delta=-1\) we have \(u=a+1,\ U=D,\ V=E\). Thus
+\[
+  Z_{-1}=DE+eI+dI'-uII',\qquad C_{-1}(d,e)=D-dI'+eI.
+\]
+They are at least \(\min(d,e)\) unless both indicators are one.
+In that case \(Z_{-1}\ge C_{-1}(d,e)=d+e-a-1\).
+
+For \(\delta=1\), \(Z_1=Z\) and
+\[
+      C_1(d,e)=d\ce{2e/a}-e\fl{2d/a}.
+\]
+Sort the two remainders so that \(d\le e\).
+If \(2e\le a\), both orders of \(C_1\) are at least \(d\)
+except at \(2e=a\), where the additional value \(e-d\)
+equals \(Z\). If \(2d\le a<2e\), we have \(C_1(e,d)=e-d\)
+and \(C_1(d,e)=2d\) except at \(2d=a\), when the latter
+is \(a-e=Z\). If \(a<2d\), the smaller value is \(2d-e\).
+The exceptional bound \(d+e-u\) from \eqref{eq:two} gives no
+smaller candidate. For \(u=a\) at \(2d=a\) it equals \(e-d\),
+and for \(a<2d\) use \(C_{-1}(d,e)\). This gives precisely
+\eqref{eq:loss}. The choices above attain every term in the
+minima.
+\end{proof}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[plate,x=.445cm,y=.445cm,font=\footnotesize]
+ \newcommand{\lossrow}[2]{%
+  \foreach \f [count=\j] in {#2}{
+   \pgfmathtruncatemacro{\intensity}{3*\f}
+   \filldraw[fill=sea!\intensity!pale,draw=white,line width=.28pt]
+       (\j-.5,#1-.5) rectangle (\j+.5,#1+.5);
+   \node[text=ink] at (\j,#1) {\f};
+  }}
+ \lossrow{1}{1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1}
+ \lossrow{2}{1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2}
+ \lossrow{3}{1,2,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3}
+ \lossrow{4}{1,2,3,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4}
+ \lossrow{5}{1,2,3,4,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5}
+ \lossrow{6}{1,2,3,4,5,6,6,6,6,4,5,6,6,6,6,6,6,6,6}
+ \lossrow{7}{1,2,3,4,5,6,7,7,7,3,4,5,6,7,7,7,7,7,7}
+ \lossrow{8}{1,2,3,4,5,6,7,8,8,2,3,4,5,6,7,8,8,8,8}
+ \lossrow{9}{1,2,3,4,5,6,7,8,6,1,2,3,4,5,6,7,8,9,7}
+ \lossrow{10}{1,2,3,4,5,4,3,2,1,0,1,2,3,4,5,4,3,2,1}
+ \lossrow{11}{1,2,3,4,5,5,4,3,2,1,1,2,3,4,5,6,5,4,3}
+ \lossrow{12}{1,2,3,4,5,6,5,4,3,2,2,3,4,5,6,7,7,6,5}
+ \lossrow{13}{1,2,3,4,5,6,6,5,4,3,3,4,5,6,7,8,9,8,7}
+ \lossrow{14}{1,2,3,4,5,6,7,6,5,4,4,5,6,7,8,9,10,10,9}
+ \lossrow{15}{1,2,3,4,5,6,7,7,6,5,5,6,7,8,9,10,11,12,11}
+ \lossrow{16}{1,2,3,4,5,6,7,8,7,4,6,7,8,9,10,11,12,13,13}
+ \lossrow{17}{1,2,3,4,5,6,7,8,8,3,5,7,9,10,11,12,13,14,15}
+ \lossrow{18}{1,2,3,4,5,6,7,8,9,2,4,6,8,10,12,13,14,15,14}
+ \lossrow{19}{1,2,3,4,5,6,7,8,7,1,3,5,7,9,11,13,15,14,8}
+ \foreach \i in {1,...,19}{
+   \node at (\i,-.16) {\i};
+   \node at (-.32,\i) {\i};}
+ \draw[rim] (.5,.5) rectangle (19.5,19.5);
+ \node[font=\small] at (10,-1.43) {Height remainder \(e\)};
+ \node[font=\small,rotate=90] at (-1.61,10) {Width remainder \(d\)};
+\end{tikzpicture}
+\caption{Loss for \(20\times21\) tiles, computed from
+\eqref{eq:loss} using symmetry. Each entry holds for every
+\(P,Q\ge2\). Increasing both remainders from 7 to 10 takes
+the loss from seven tiles down to zero.}
+\label{fig:heat}
+\end{figure}
+
+\section{A finite check and the limits of the result}
+
+As a check outside the consecutive case, consider the
+\(1189\times841\) board and \(37\times26\) tiles in
+Friedrich's paper on ISO paper sizes \cite{Friedrich}.
+The unrestricted answer is 1038. The four-grid maximum is 1036.
+For example the following three grids have that count.
+\[
+\begin{array}{c@{\quad}c@{\qquad}r@{\qquad}r@{\qquad}r}
+ \text{lower corner}&
+     \text{tile}&\text{columns}&\text{rows}&\text{count}\\
+ \midrule
+ (0,0)&37\times26&32&1&32\\
+ (0,27)&26\times37&40&22&880\\
+ (1041,35)&37\times26&4&31&124
+\end{array}
+\]
+The upper bound for this finite check can be reproduced by
+evaluating \eqref{eq:score} over every pair in
+\eqref{eq:pair}, without the short lists.
+For \(v=26\) there are \(1081\cdot561\) choices and for \(v=37\)
+there are \(561\cdot276\). In each case the largest value
+is 1036. The following complete Python computation uses only
+integer division and the six corner inequalities.
+\par\smallskip
+\noindent\begin{minipage}{\linewidth}
+\small
+\begin{verbatim}
+def pairs(m):
+    for i in range(m + 1):
+        for j in range(m + 1 - i):
+            yield i, j
+
+for u, v in [(37, 26), (26, 37)]:
+    def F(i):
+        return (1189 - v*i) // u
+    def G(i):
+        return (841 - v*i) // u
+    best = max(F(x)*s + x*G(t) + y*G(s) + F(y)*t
+               for x, y in pairs(1189 // v)
+               for s, t in pairs(841 // v))
+    assert best == 1036
+\end{verbatim}
+\end{minipage}
+\par\smallskip
+
+The decision in Problem~55 of the Open Problems Project
+\cite{TOPP} permits any axis-aligned layout. Failure of the four-grid
+test only excludes four-grid certificates. Theorem~\ref{th:tails}
+measures exactly how far that test can fall short on a family
+with two arbitrarily large wall lengths. The existence of
+polynomial-bit certificates for all positive inputs remains open.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi chose the problem, directed the investigation
+and specified the verification and presentation requirements.
+OpenAI Codex developed the mathematical arguments, software,
+text and figures. The proofs here are written arguments.
+Independent computations checked the reductions and the
+certificates on finite instances.
+
+\begin{thebibliography}{9}
+\raggedright
+
+\bibitem{AH}
+C. Ari and R. Hildebrand,
+\emph{Hidden convexity via symmetric displacement covers:
+mixed-integer quadratic programming and integer cubic programming
+in fixed dimension}, preprint (2026),
+\href{https://arxiv.org/abs/2609.18266v2}{arXiv:2609.18266v2}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J. O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 30 December 2026.
+
+\bibitem{Friedrich}
+N. Friedrich, \emph{1038 A10s fit into one A0}, in
+\emph{13th International Conference on Fun with Algorithms},
+LIPIcs \textbf{366} (2026), 18:1--18:13.
+\href{https://doi.org/10.4230/LIPIcs.FUN.2026.18}{doi:10.4230/LIPIcs.FUN.2026.18}.
+
+\bibitem{Harvey}
+W. Harvey, \emph{Computing two-dimensional integer hulls},
+SIAM J. Comput. \textbf{28} (1999), 2285--2299.
+\href{https://doi.org/10.1137/S009753979528977X}{doi:10.1137/S009753979528977X}.
+
+\bibitem{MD}
+G.~H.~A. Martins and R.~F. Dell,
+\emph{Solving the pallet loading problem},
+European J. Oper. Res. \textbf{184} (2008), 429--440.
+\href{https://doi.org/10.1016/j.ejor.2006.11.012}{doi:10.1016/j.ejor.2006.11.012}.
+
+\bibitem{ST}
+G. Scheithauer and J. Terno, \emph{The G4-heuristic for the
+pallet loading problem}, J. Oper. Res. Soc. \textbf{47}
+(1996), 511--522.
+\href{https://doi.org/10.1057/jors.1996.57}{doi:10.1057/jors.1996.57}.
+
+\bibitem{YCZ}
+J. Yi, X.-G. Chen and J. Zhou, \emph{The pinwheel pattern
+and its application to the manufacturer's pallet-loading problem},
+Int. Trans. Oper. Res. \textbf{16} (2009), 809--828.
+\href{https://doi.org/10.1111/j.1475-3995.2009.00715.x}{doi:10.1111/j.1475-3995.2009.00715.x}.
+
+\end{thebibliography}
+\end{document}
+

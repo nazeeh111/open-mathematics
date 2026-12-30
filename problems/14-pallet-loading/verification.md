@@ -59,6 +59,8 @@ The direct geometric, numerical and binary tests are independent of the PDF buil
 
 [Uniform bounds](pallet.pdf) · [Source](pallet.tex) · [Source archive](pallet-arxiv.tar.gz) · [Scope and references](prior-work.md) · [Lean](lean/)
 
+**Reading a geometric certificate.** The [guide to corners, widths and layers](replay-corners.md) includes executable comparisons of restricted and unrestricted packings. [The four-grid proof](lean/README.md#the-four-grid-word) covers bit vectors and real packing soundness. [The walk proof](lean/README.md#two-bounds-on-a-lifted-walk) covers individual walks after the geometric reduction. For the remaining constructions see the [window](residue-windows.md), [signed-block](signed-blocks.md), [grid](replay-rank-grids.md), [staircase](replay-flexible-layers.md) and [price](replay-price-ranks.md) replays. Each paper has a written proof. Finite enumerations used as implementation checks are distinguished from proof steps.
+
 **Two complementary checks.** On the $137\times30$ demonstration, [the placement proof](packet-rounds.pdf) gives exact fractional weight $454/7$. The [29-bit certificate](replay-widths.md#checking-a-price) gives a different bound, $1819/28$, which is sharp if only the row constraints are kept. On the large family the [26-grid construction](central-hits.md) and [binary certificate](peak-bits.md) are checked against physical coordinates. See [the Lean scope](lean/README.md#central-residues-and-a-single-bit-string) for the stronger equivalence covering every count in that subfamily.
 
 To run the focused suite and the placement checks, execute these commands here.

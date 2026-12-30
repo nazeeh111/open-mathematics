@@ -29,8 +29,15 @@ Read the JSON fields `result`, `proof` and `witness`. In order, the answers are 
 | `199 69 10 13 105` | YES | Packet lane threshold |
 | `4063 497 37 41 1331` | NO | Nine and four packets |
 | `4064 497 37 41 1331` | YES | Nine and four packets |
+| `80874 5102 221 341 5474` | YES | Residue windows with four grids |
+| `80874 5102 221 341 5475` | NO | Residue windows |
+| `7474 721 55 61 1606` | NO | Alternating signs |
+| `25155 2847 121 129 4588` | NO | Consecutive counts |
+| `133217147 1661884 11303 11223 1745252` | YES | Lifted schedule |
 
 The [shared bounds](additional_bounds.py) use the original five integers. Both dispatchers include the [large-wall waste tests](waste-kernel.pdf). Array and lane coordinates returned through this dispatcher use the greatest common divisor of the tile sides as their unit. [These tests](test_additional_bounds.py) cover both large-wall thresholds, array verification, damaged certificates, axis changes and the finite-search limits. The [effective solver](effective.py) has separate completeness promises and can raise `SearchLimit`. See also [geometry replay](replay-geometry.md) and the [verification guide](verification.md).
+
+**Other exact cases.** The [combined readers](packing_readers.py) check residue windows, alternating signs, consecutive widths, complementary sweeps, repeated grids, lifted schedules and low-rank prices. Their [replay guide](replay-corners.md) specifies which tests apply to the full five-input question. Tile addresses from individual readers are in physical units. The common `cyclic.Grid` record in the dispatcher uses gcd units. A short word is specific to the named reader.
 
 ## Cover IIIB
 

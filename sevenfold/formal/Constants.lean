@@ -1,0 +1,48 @@
+import Uniform
+
+/-! Small numerical certificate. Lean's kernel checks every transition.
+    No numerical oracle, external evaluation, or proof axiom is used. -/
+namespace Nets
+
+def coefficient : Nat → Nat
+  | 0 => 6
+  | 1 => 124848
+  | 2 => 75957523200
+  | 3 => 233901603169459200
+  | 4 => 2239683699865509336268800
+  | 5 => 51984477133397550630445930905600
+  | 6 => 2494604365302816589552001922503540736000
+  | 7 => 221461116892692840400675916151582165101445120000
+  | 8 => 33512818268335240321076124634878877901366907371520000000
+  | 9 => 8119205803731645180631942509583849591314750308080002741043200000
+  | 10 => 2997064991462638793962506850307236890381719527871706034010243538616320000
+  | 11 => 1619356383614717228484244186568985104951956994025426192256839292774690848768000000
+  | 12 => 1238977848880897950258635816474474331001597288164705645510768012292436972696550506496000000
+  | 13 => 1305486536553142732489842765672118813265791203378261338103824173666435316059570366847542886400000000
+  | _ => 0
+
+set_option maxRecDepth 8000
+set_option maxHeartbeats 1000000
+
+theorem checked : Recurrence coefficient 13 := by
+  have a : ∀ m : Fin 13, coefficient (m.val+1) = nextCost coefficient m.val := by
+    decide +kernel
+  exact ⟨rfl,fun m h => a ⟨m,h⟩⟩
+
+def cap13 := before coefficient 14
+
+theorem sum13 : cap13 = 1305486537792120582990097102542536857806354352155814251956025921541580962646059660844423132223657654 := by
+  decide +kernel
+
+theorem googol : cap13 < 10^100 := by
+  rw [sum13]
+  decide +kernel
+
+theorem all_tours (P : Nat) (w : Word) :
+    Few cap13 (fun t : Placement =>
+      t.p.size ≤ 13 ∧ Fits w t.s t.p ∧ 0 ≤ t.s ∧ t.s ≤ (P:Int) ∧ t.p.width=P) :=
+  perimeter_bound checked P w
+
+#print axioms all_tours
+#print axioms googol
+end Nets

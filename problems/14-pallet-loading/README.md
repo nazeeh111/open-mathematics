@@ -2,6 +2,12 @@
 
 **[TOPP 55](https://topp.openproblem.net/p55) remains open.** The question asks whether $n$ identical rectangles fit inside one pallet. Each may turn through a right angle. The interiors must be disjoint. All five inputs are positive integers written in binary. Since $n$ can be exponential in the input length, a list of tile positions can be too long for an NP certificate.
 
+## When the positions of the gaps matter
+
+How many $13\times15$ tiles fit in a $560\times569$ pallet? **Exactly 1,634**. That leaves ten empty unit squares. In any integral solution all ten have the same column residue modulo 13 and the same row residue modulo 15. The [diagonal-array theorem](diagonal-arrays.pdf) decides every count on an infinite family with this kind of constraint. Its proof includes a finite check of polynomial identities that hold for arbitrarily large boards.
+
+[Read the criterion and reproduce it](replay-corners.md#from-necessary-conditions-to-an-exact-answer) · [Use the five-integer reader](diagonal_arrays.py) · [Run the proof check](verify_interpolation.py)
+
 ## One extra unit of width
 
 A pallet of height 30 holds **64** tiles of size $7\times9$ at width 137 and **65** at width 138. The [interactive proof](https://nazeeh111.github.io/research/pallet-loading/#one-unit) lets you move and rotate a tile. Every legal integer position on the narrower board covers at least seven of the 454 marked cells. After rounding origins down, different tiles cannot share a cell, so 65 tiles would need at least 455 marks.
@@ -24,6 +30,12 @@ With tiles $19\times27\,438$, the exact maximum on $2\,860\,598\,462\,502\times4
 
 [Lean decision theorem](lean/PeakDecision.lean) · [Replay the bits](lean/PeakReplay.lean) · [Construction](board-26.json) · [Larger parameter range](central-hits.pdf) · [Verification scope](lean/README.md#central-residues-and-a-single-bit-string)
 
+## How much do four grids cost?
+
+A $41\times41$ square holds **84** tiles of size $4\times5$. The best four rectangular grids hold **83**. The [78-bit word](corner-83.bits) certifies 83, and a [picture with eight grids](corner-grids.pdf) explains where the extra tile fits. [Lean](lean/README.md#the-four-grid-word) proves the four-grid verifier sound for real placements and complete for those grid certificates. The [sharp loss theorem](grid-growth.md) shows that limiting the layout to four grids can cost exponentially many tiles on larger boards.
+
+[Compare the layouts](corner-grids.md) · [Replay the unrestricted tests](replay-corners.md) · [Inspect the two-trillion-tile example](https://nazeeh111.github.io/research/pallet-loading/#peak)
+
 ## Proofs and source archives
 
 Each link in the first column opens the paper, followed by its LaTeX source and a source-only archive. The [guide to the width tests](replay-widths.md) distinguishes a packing, a bound and a request outside a reader's domain. For older results see [the case index](#earlier-results-by-case).
@@ -36,12 +48,17 @@ Each link in the first column opens the paper, followed by its LaTeX source and 
 | [How much can two products prove?](marked-prices.pdf) · [TeX](marked-prices.tex) · [Archive](marked-prices-arxiv.tar.gz) | The row relaxation equals the best price with common minimizing columns. A complete search in one explicit two-parameter family reduces to linearly many quadratics. [Read the 29-bit example](replay-widths.md#checking-a-price). |
 | [Comparing horizontal and vertical information](odd-layers.pdf) · [TeX](odd-layers.tex) · [Archive](odd-layers-arxiv.tar.gz) | On $141\times37$ with sides $6,7$ the row bound is $124-1/36$, the full placement bound is $124-1/6$, and 123 tiles fit. The ratio of the losses is unbounded. [Reproduce the comparison](odd-layers.md). |
 | [Even layers](even-layers.pdf) · [TeX](even-layers.tex) · [Archive](even-layers-arxiv.tar.gz) | On $97\times26$ with sides $5,6$, 83 whole tiles fit and fractional weight $84-3/14$ is optimal. [The reader](even-layers.md) covers an infinite family. |
+| [How many products a price needs](price-ranks.pdf) · [TeX](price-ranks.tex) · [Archive](price-ranks-arxiv.tar.gz) | On the 20 by 20 square with 3 by 5 tiles the minimum price is $186/7$ and needs three products. The [table-size bounds](replay-price-ranks.md) concern preserving arbitrary optimal prices. A single optimal witness can be short. |
 
 ### When is a short layout guaranteed?
 
 | Paper and source | Result |
 |---|---|
 | [Recursive chains and cuts](chain-cuts.pdf) · [TeX](chain-cuts.tex) · [Archive](chain-cuts-arxiv.tar.gz) | The verifier allows chains, full cuts in one direction and restricted cuts in the other. At fixed width representation count and polynomial $K/(a\sqrt b)$ it is complete for that enlarged class, independent of the height representation count. |
+| [How four grids can be placed](corner-grids.pdf) · [TeX](corner-grids.tex) · [Archive](corner-grids-arxiv.tar.gz) | Every packing by at most four grids can be matched or improved by alternating grids at the corners. On a 41 by 41 square the maximum in this class is 83, while eight grids fit 84. [Read the 78 bits](corner-grids.md). |
+| [The cost of using just four grids](grid-growth.pdf) · [TeX](grid-growth.tex) · [Archive](grid-growth-arxiv.tar.gz) | For coprime sides $2\le a<b$ and both walls at least $2ab$, four grids lose at most $2a-3$ tiles. [Eleven grids](grid-growth.md) attain the area floor on a family where this loss is sharp. |
+| [Comparing recursive chains and ordinary layouts](corner-pairs.pdf) · [TeX](corner-pairs.tex) · [Archive](corner-pairs-arxiv.tar.gz) | A sharp threshold for chains with full cuts at the specified pair of residue tables. For unrestricted layouts the two-rank bound is sharp when one wall has exactly two filling sums. [Replay both decisions](replay-corners.md). |
+| [An exact vacancy threshold](diagonal-arrays.pdf) · [TeX](diagonal-arrays.tex) · [Archive](diagonal-arrays-arxiv.tar.gz) | For the specified complementary residues and odd sides differing by two, a [computer-assisted proof](replay-corners.md#from-necessary-conditions-to-an-exact-answer) decides all target counts. It includes arbitrary numbers of alternative filling sums on both walls. |
 | [Full columns between two prescribed stacks](channel-distance.pdf) · [TeX](channel-distance.tex) · [Archive](channel-distance-arxiv.tar.gz) | Find the least distance for the order changes under the conservation hypotheses. With a bounded number of full stretches and the exterior and height conditions in Theorem 1.2, short grid witnesses suffice even if the stretches are exponentially long. |
 | [A record that describes many grids](stair-records.pdf) · [TeX](stair-records.tex) · [Archive](stair-records-arxiv.tar.gz) | With prescribed orientation counts, four or five arithmetic progressions of grids can be shortest even when the grid minimum and the loss under full cuts exceed every polynomial. [Test the distinction](replay-stairs.md). |
 | [Two units of waste](two-vacancies.pdf) · [TeX](two-vacancies.tex) · [Archive](two-vacancies-arxiv.tar.gz) | [Eleven grids](replay-two-vacancies.md) suffice for freely placed vacancies in an affirmative instance. Prescribing the positions or requiring extra space between gaps changes the problem. |
@@ -56,8 +73,14 @@ Each link in the first column opens the paper, followed by its LaTeX source and 
 | [Two journeys around a circle](winding-two.pdf) · [TeX](winding-two.tex) · [Archive](winding-two-arxiv.tar.gz) | Sharing positions across layers gives a necessary and sufficient test for the stated count under the paper's divisibility and size conditions. With $16\times53$ tiles, $3156\times469$ holds 1,745. |
 | [Longer walks](wide-windings.pdf) · [TeX](wide-windings.tex) · [Archive](wide-windings-arxiv.tar.gz) | Letting the number of turns grow allows both layers and turns to be exponential. At height 386 with sides 19 and 44, width 1,567 gives exactly 723 tiles. |
 | [Counting every walk](all-walks.pdf) · [TeX](all-walks.tex) · [Archive](all-walks-arxiv.tar.gz) | An optimized bound excludes the extra tile on $776564\times3835$ with sides $127,279$. Twelve grids give the maximum 84,048. |
+| [Which offsets can a path reach?](residue-windows.pdf) · [TeX](residue-windows.tex) · [Archive](residue-windows-arxiv.tar.gz) | [Four grids](residue-windows.md) attain 5,474 tiles on an 80,874 by 5,102 board and 9,914 on a 269,720 by 9,396 board. The proof excludes the next tile in each case. |
+| [Cancellation across a block of columns](signed-blocks.pdf) · [TeX](signed-blocks.tex) · [Archive](signed-blocks-arxiv.tar.gz) | A [183-bit word](signed-blocks.md) puts 1,605 tiles on a 7,474 by 721 board. The upper proof excludes tile 1,606 and extends to exponentially many possible turns. |
 | [Counting visits to a column](crossing-times.pdf) · [TeX](crossing-times.tex) · [Archive](crossing-times-arxiv.tar.gz) | [Crossing times](replay-crossing-times.md) exclude weight 465,797 on $173221086\times357079$ even fractionally. A second construction uses half-integers to produce integral cuts for 3,005,132 tiles. |
 | [Three layers of crossings](residue-schedule.pdf) · [TeX](residue-schedule.tex) · [Archive](residue-schedule-arxiv.tar.gz) | A repeated order certifies 1,200,902 tiles on $633546618\times886300$ with sides $21639,21608$. The minimum spacing proved for the order rule need not be a lower bound on all geometric packings. |
+| [When one orientation determines the other](rank-grids.pdf) · [TeX](rank-grids.tex) · [Archive](rank-grids-arxiv.tar.gz) | For the height and residue conditions in Section 2, small waste gives a bound of $3(qL)^2$ grids. At ratio 15 to 37 a [312-grid certificate](replay-rank-grids.md) holds 694,456 tiles. |
+| [Crossings at many levels](lifted-schedule.pdf) · [TeX](lifted-schedule.tex) · [Archive](lifted-schedule-arxiv.tar.gz) | For the progression of Section 2, a two-bit choice of axes determines a whole layout. The opening example holds 1,745,252 tiles. [Check the bits](replay-corners.md#many-layers). |
+| [Two panels and arbitrarily many layers](layer-extension.pdf) · [TeX](layer-extension.tex) · [Archive](layer-extension-arxiv.tar.gz) | The [reader](layer_extension.py) checks repeated grids and staircases. Under conditions (1)–(5), fixed $d,R$ and the projection test, two panels with $O_{d,R}(1+g^2)$ boxes before repetition suffice. The existence proof does not compute the constant. |
+| [A shifting staircase](flexible-layers.pdf) · [TeX](flexible-layers.tex) · [Archive](flexible-layers-arxiv.tar.gz) | The range with $R=15$ and $T=15q-8$ includes every $q$ allowed by the theorem when $d=1$. At $q=10$ just [250 boxes](replay-flexible-layers.md) hold 1,863,751 tiles. |
 
 ### How wide must a strip be?
 
@@ -68,6 +91,8 @@ Each link in the first column opens the paper, followed by its LaTeX source and 
 | [The 43-lane construction](two-tracks.pdf) · [TeX](two-tracks.tex) · [Archive](two-tracks-arxiv.tar.gz) | The last example in the staggered-row table needs width 262,273 for 24,123 tiles. [Read any tile](two_track_reader.py) by searching the packet boundaries. |
 | [When the track count suffices](track-bound.pdf) · [TeX](track-bound.tex) · [Archive](track-bound-arxiv.tar.gz) | For the reduced ratio $x/y=s/h$, equality of the weighted schedule bound is characterized by $x^2+y^2-Kxy\le1$. Here $K$ is the paper's number of rows in the array, unrelated to unused area. |
 | [Where a tile sits in a stretched array](track-stretch.pdf) · [TeX](track-stretch.tex) · [Archive](track-stretch-arxiv.tar.gz) | The [indexed layout](track_stretch.py) permits direct tile access through every stretching case of the preceding construction. Widths 25,159 and 25,160 give optima 4,588 and 4,589 at height 2,847 with sides 121 and 129. |
+| [Two changes near a multiple](zero-width.pdf) · [TeX](zero-width.tex) · [Archive](zero-width-arxiv.tar.gz) | The same tile and height can have exponentially many separate intervals where two width choices suffice. [A single bit](replay-corners.md#consecutive-counts) selects a construction. |
+| [Consecutive optima](consecutive-width.pdf) · [TeX](consecutive-width.tex) · [Archive](consecutive-width-arxiv.tar.gz) | Each of exponentially many consecutive counts is optimal on a proved interval. At height 2,847 the [combined tests](replay-corners.md#consecutive-counts) decide all requests from width 25,149 to 25,163 except 4,587 at 25,150. |
 | [Covers by short intervals](short-covers.pdf) · [TeX](short-covers.tex) · [Archive](short-covers-arxiv.tar.gz) | [All integer budgets](short-covers.md) in a specified family. With sides 161 and 169, 15,250 tiles at height 4,910 require width 84,509. |
 | [A majority of tall rows](tall-majority.pdf) · [TeX](tall-majority.tex) · [Archive](tall-majority-arxiv.tar.gz) | Two width tests apply when a stack has at least as many tall rows as short ones. The last example needs width 57,701 for 4,669 tiles. |
 | [Two sharper interval bounds](cover-prices.pdf) · [TeX](cover-prices.tex) · [Archive](cover-prices-arxiv.tar.gz) | Two inequalities can each rule out a proposed width when the other one allows it, at arbitrary recursion depth. [Check the numbers](cover_prices.py). |

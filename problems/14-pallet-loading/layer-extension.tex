@@ -1,0 +1,916 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.16in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz,placeins,url}
+\usetikzlibrary{arrows.meta}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Extending layers in pallet packings},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\A}{A_*}
+\newcommand{\B}{B_*}
+\newcommand{\dd}{\delta}
+\newcommand{\K}{\mathcal K}
+\newcommand{\MM}{\mathcal M}
+\definecolor{ink}{HTML}{19374C}
+\definecolor{teal}{HTML}{125E67}
+\definecolor{blue}{HTML}{80B9CA}
+\definecolor{gold}{HTML}{905121}
+\definecolor{sand}{HTML}{F5D89B}
+\definecolor{pale}{HTML}{E7F0F1}
+\definecolor{guide}{HTML}{8C9FA9}
+\tikzset{diagram/.style={draw=ink,text=ink,font=\small,line join=round,
+ line cap=round,>=Stealth}}
+\setlength{\emergencystretch}{1.65em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title[Extending layers in pallet packings]{Extending layers in pallet packings}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15, 90C27}
+\keywords{Pallet loading, rectangular packing, short certificates,
+arithmetic progressions, binary multiplicity}
+\date{}
+\begin{document}
+\begin{abstract}
+Some pallet packings admit a description by bands of rectangular
+grids. Increasing the number of possible layers for the cuts
+between grids can make such a description very long. We show
+how to extend selected bands by staircases while leaving the
+number of records unchanged. For fixed horizontal residue
+factor and fixed first band count, under a stack projection
+condition, every feasible instance in the stated family has
+a certificate with at most a constant times the square of
+the common stack multiplicity. The constant is independent of
+the number of layers. In one spacing range we construct a
+bounded number of records directly. In the other range we
+prove existence using finitely many sets of multiplicities.
+The latter argument gives no effective bound on the constants.
+\end{abstract}
+\maketitle
+
+\section{How to record a long staircase}
+
+Figure~\ref{fig:stair} packs \(32\) copies of a \(7\times3\)
+tile in a \(27\times25\) rectangle. Increasing the number
+of steps from four to \(k\) gives \(2k^2\) tiles in a rectangle
+of width \(7k-1\) and height \(6k+1\). Only \(k-1\) unit squares
+remain empty. Each step has \(2k\) tiles, so a division
+identifies the step containing any specified tile.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[diagram,x=.345cm,y=.232cm]
+ \foreach \i in {0,1,2,3}{
+  \ifnum\i>0
+   \filldraw[fill=sand] (0,{6*\i+1}) rectangle ({7*\i},{6*\i+7});
+   \draw[gold!70] (0,{6*\i+4})--({7*\i},{6*\i+4});
+   \ifnum\i>1
+    \foreach \j in {1,...,\numexpr\i-1\relax}{
+      \draw[gold!70] ({7*\j},{6*\i+1})--({7*\j},{6*\i+7});}
+   \fi
+  \fi
+  \ifnum\i<3
+   \filldraw[fill=sand] ({7*\i+6},{6*\i}) rectangle (27,{6*\i+6});
+   \draw[gold!70] ({7*\i+6},{6*\i+3})--(27,{6*\i+3});
+   \ifnum\i<2
+    \foreach \j in {\numexpr\i+1\relax,...,2}{
+      \draw[gold!70] ({7*\j+6},{6*\i})--({7*\j+6},{6*\i+6});}
+   \fi
+   \fill[ink] ({7*\i+6},{6*\i+6}) rectangle ++(1,1);
+  \fi
+  \filldraw[fill=blue] ({7*\i},{6*\i}) rectangle ++(6,7);
+  \draw[teal] ({7*\i+3},{6*\i})--++(0,7);
+ }
+ \foreach \x in {0,7,14,21,27}{
+    \draw (\x,0)--++(0,-.45);
+    \node[below,font=\footnotesize] at (\x,-.48) {\(\x\)};}
+ \foreach \y in {0,6,12,18,25}{
+    \draw (0,\y)--++(-.34,0);
+    \node[left,font=\footnotesize] at (-.36,\y) {\(\y\)};}
+ \draw[ink,thick] (0,0) rectangle (27,25);
+ \draw[->,ink,thick] (31,15.6)--(27.6,15.6)--(20.8,18.4);
+ \node[right] at (30.9,15.6) {Gap};
+\end{tikzpicture}
+\caption{One staircase record. Each darker pair of tiles is
+one grid of height seven. To its left and right the grids have
+height six. The three dark squares are gaps. The axes have
+different scales.}
+\label{fig:stair}
+\end{figure}
+\FloatBarrier
+
+\subsection{The question}
+Problem~55 of the Open Problems Project \cite{TOPP} asks
+whether \(n\) congruent tiles of size \(a_0\times b_0\) fit
+in a \(W_0\times H_0\) pallet. The five positive integers are
+in binary. Tiles may be translated and independently turned
+through a quarter turn. Their sides stay parallel to the axes
+and their interiors must be disjoint. A list of the tiles
+can be exponentially long in the size of the input.
+
+We use rectangular grids and staircases as the units of a
+certificate. A grid is an array of equally oriented tiles
+that fills its bounding rectangle. A staircase consists of
+three arithmetic progressions of grids, related to the
+records of \cite[Section~4]{Stairs}. A \emph{box} means
+the bounding rectangle of one grid or one staircase.
+A panel lists boxes in a horizontal strip and may be repeated
+vertically. Each box, panel and repetition count uses a
+bounded number of integers in addition to the lists it contains.
+
+In the family below two numbers \(R,T\) count groups of tiles
+in a completely filled column. Write \(q=\ce{T/R}\).
+Earlier grid bounds \cite{Ranks} can grow with \(q\) even
+when \(R\) and the stack multiplicities are fixed. Our aim is
+to remove this dependence. A cut carries an integer layer
+and an offset. We find layers across which many new ones
+can be inserted. Most runs remain grids. In a band that
+needs more space only one run becomes a staircase.
+The proof applies to ordinary packing. It does not settle
+the general certificate question.
+
+\section{Hypotheses and statements}\label{sec:results}
+Divide the lengths by \(s_0=\gcd(a_0,b_0)\) and round both
+pallet lengths down. Write \(W,H\) for the normalized walls
+and \(a,b\) for the normalized coprime tile lengths, each
+pair in a chosen order. This preserves feasibility. Rounding
+each scaled lower left corner down preserves a separation
+by any integral tile length. Scaling back gives the converse.
+
+\subsection{The family}
+Use the standing hypotheses of \cite[Section~2]{Times}.
+Put \(p=ab\) and \(K=WH-np\). Require positive integers
+\(R,T,d,m_0,n_0,e,Z\) satisfying
+\begin{align}
+ &a,b\ge2,\quad 2\le R<T,\quad \gcd(R,T)=1,\quad
+ q=\ce{T/R},\quad z=qR-T,                              \label{eq:RT}\\
+ &am_0-bn_0=e,\qquad H=Ram_0+Tbn_0,\quad
+ Ram_0,Tbn_0<p,                                         \label{eq:height}\\
+ &r=dR,\quad u=dT,\qquad r+eT\le a,\quad u+eR\le b,    \label{eq:products}\\
+ &0<Z<p,\quad a\mid Z,\quad b\mid Z+1,\quad r(Z+1)<p,  \label{eq:Z}\\
+ &W=(q+1)p-(r+u)Z-r,\quad W,H\ge\max(a,b),\quad
+ K=deRT .                                               \label{eq:wall}
+\end{align}
+Thus \(1\le z<R\). A full column has
+\(\alpha=Rm_0\) tiles of height \(a\) and \(\beta=Tn_0\)
+of height \(b\). Another solution for the counts would differ
+by a nonzero multiple of \((b,-a)\) and hence have a negative
+entry by \eqref{eq:height}. Put
+\[
+ g=\gcd(m_0,n_0),\quad \mu=m_0/g,\quad \nu=n_0/g,\quad
+ L=\min(\alpha,\beta).
+\]
+We call \(g\) the common stack multiplicity. Let \(\tau\)
+be the largest integer at most \(\alpha\) such that
+\(\nu\tau\equiv-1\pmod\mu\). The stack projection condition is
+\begin{equation}\label{eq:farey}
+                         e\tau<bg .
+\end{equation}
+For instance this holds when \(m_0=1\), by \eqref{eq:products}.
+With \(D=R-z\) define
+\begin{equation}\label{eq:spacing}
+ \Delta=p-rZ,\qquad \Lambda=\frac{\Delta}{dZ},\qquad
+ P=\fl{\frac{q-1}{D}} .
+\end{equation}
+In particular \(\Delta>r,\ a\mid\Delta,\ b\mid\Delta-r\).
+
+\begin{theorem}\label{th:main}
+Assume \eqref{eq:RT}--\eqref{eq:wall}.
+\begin{enumerate}
+\item If \(P\ge1\) and \(\Lambda\ge1/P\), an ordinary packing
+exists using \(O_R(1)\) boxes. For fixed \(R\) it can be
+constructed in polynomial bit time.
+\item Under \eqref{eq:farey}, every feasible instance admits
+at most two panels, with vertical repetition allowed, using
+\(O_{d,R}(1+g^2)\) boxes in total before repetition.
+For fixed \(d,R,g\) feasibility under \eqref{eq:farey}
+is decidable in polynomial bit time.
+\item If \(K<\min(a,b)\), every feasible instance admits
+\(O_{d,R}(1+L^2)\) boxes, with the same panel convention.
+This assertion does not require \eqref{eq:farey}.
+\end{enumerate}
+For all three statements a uniform verifier and a reader for
+the position of a specified tile run in polynomial bit time in
+the combined lengths of the input and certificate.
+\end{theorem}
+
+The subscripts on \(O\) indicate exactly which parameters may
+affect the constant. In particular \(q\) may be exponential in
+the input length. Part 1 gives an explicit construction for a
+known feasible spacing range \cite{Ordered}. In part 2 the proof
+uses a finite choice of source panels. It gives no procedure for
+computing their size bound as a function of \(d,R\). The decision
+statement is for each fixed triple separately.
+
+\begin{example}\label{ex:start}
+Take
+\[
+ (W,H,a,b,n)=(63\,318\,158\,050,\ 12\,705\,791,\
+              239\,797,\ 239\,728,\ 13\,994\,825).
+\]
+Here \(R=3,\ z=1,\ q=17,\ T=50,\ d=m_0=n_0=1,\ e=69\)
+and \(Z=76\,435a\). We have \(P=8\) and
+\(\Lambda=10\,423/76\,435>1/8\). We will use a table for
+\(q=11\) to describe the packing with \(109\) grids and
+six staircases of four steps each.
+\end{example}
+
+\subsection{Two arithmetic facts}
+For later use set \(C=dz\) and \(B=r-C=dD\). Then
+\begin{equation}\label{eq:xy}
+            u=qr-C,\qquad W=(q+1)\Delta+CZ-r.
+\end{equation}
+Moreover \(r+u<\min(a,b)\). Indeed, as in \cite[Section~4]{Ranks},
+write \(j_0=Z/a\), \(k_0=(Z+1)/b\). We have
+\[
+ ej_0=b(m_0k_0-n_0j_0)-m_0\ge b-m_0>b(1-1/R),
+\]
+since the integer in parentheses is positive. As \(rj_0<b\),
+we obtain \(e>d(R-1)\ge d\). Now use \eqref{eq:products}.
+
+\section{How boxes grow}\label{sec:boxes}
+
+\begin{lemma}[One staircase]\label{lem:stair}
+Let \(A=a\mu_1,\ N=b\nu_1\) for positive integers
+\(\mu_1,\nu_1\), with \(0<F=A-N<N\). For integers
+\(S>r_1>0\) satisfying \(a\mid S,\ b\mid S-r_1\), and
+\(k\ge1\), a box of width \(kS-r_1\) and height \(kN+F\)
+admits grids leaving exactly \(k-1\) rectangles of width
+\(r_1\) and height \(F\). A bounded number of arithmetic
+operations suffices to locate any tile.
+\end{lemma}
+\begin{proof}
+For \(0\le t<k\) place the following grids relative to
+the lower left corner. Omit grids of zero width.
+\[
+\begin{array}{c|c|c|c|c}
+ &\text{Lower left}&\text{Width}&\text{Height}&\text{Tile size}\\ \hline
+ \text{Left}&(0,tN+F)&tS&N&a\times b\\
+ \text{Center}&(tS,tN)&S-r_1&A&b\times a\\
+ \text{Right}&((t+1)S-r_1,tN)&(k-1-t)S&N&a\times b
+\end{array}
+\]
+In the columns of a center grid the earlier right grids
+fill the space below it and the later left grids fill the
+space above it. In \([tS-r_1,tS)\), for \(1\le t<k\),
+the right grids stop at height \(tN\) and the left grids
+start at \(tN+F\). This proves the gap count and disjointness.
+Each step has
+\[
+           (k-1)(S/a)\nu_1+((S-r_1)/b)\mu_1
+\]
+tiles. Divide by this count, then compare with the three
+grid counts and divide within the selected grid.
+\end{proof}
+
+We will use \(S=\Delta,\ r_1=r\). The two choices for
+\((A,N)\) are \((am_0,bn_0)\) and
+\((\A,\B)=(a\mu,b\nu)\). In the latter case put
+\(E=\A-\B=e/g\). Both choices satisfy the height inequality
+because \(Re<b\le bn_0\).
+
+\subsection{Bands}
+For a height pair \(A,N\) as above, number horizontal
+bands \(k\) from zero at the bottom. In each band subdivide
+the width into intervals called runs. Mark a run by
+\((t,w)\), with nonnegative integral rank \(t\) and
+\(w=1\) for tall and \(0\) for short. Its box has bottom
+\(kN+tF\) and height \(N+wF\). Where consecutive bands
+overlap horizontally, require
+\begin{equation}\label{eq:vertical}
+                           t+w\le t_{\rm next}.
+\end{equation}
+This gives vertical separation. If we add \(n'\) bands
+at a selected band, increase each of its box heights by
+\(n'N\) and move every higher band up by \(n'N\).
+Equation~\eqref{eq:vertical} still gives separation.
+Several bands may be selected at once. We will arrange that
+each has a single tall run of width \((n'+1)\Delta-r\).
+It becomes a staircase with \(n'+1\) steps. The short runs
+become taller grids.
+
+\section{Cuts and their order}\label{sec:panels}
+
+We first handle the range outside part 1 of
+Theorem~\ref{th:main}. Any feasible pallet satisfies
+\((q-1)\Lambda\ge D\) by \cite[Theorem~2.1]{Times}. Hence
+\[
+      P<1/\Lambda\le(q-1)/D.
+\]
+Since \(P=\fl{(q-1)/D}\), division by \(d\) and taking floors
+gives
+\begin{equation}\label{eq:period}
+ M=\fl{Z/\Delta}=\fl{(q-1)/B},\qquad
+ q=BM+c,\quad 1\le c\le B .
+\end{equation}
+In this section and the next two assume \eqref{eq:farey}.
+The aim is to increase \(M\) while leaving \(c,d,R,z\)
+unchanged.
+
+\subsection{Which labels can occur?}
+An interior label is an integer triple \((\ell,f,j)\) with
+\begin{equation}\label{eq:labels}
+ 1\le\ell\le q,\qquad 0\le f\le C,\qquad 0\le j\le r,\qquad
+             0\le i=\ell r-f-j\le u .
+\end{equation}
+Adjoin the walls
+\[
+               U=(0,0,0),\qquad V=(q+1,C,r).
+\]
+A label denotes a vertical cut at the horizontal coordinate
+\begin{equation}\label{eq:cut}
+                X=\ell\Delta+fZ-j .
+\end{equation}
+We have \(X\bmod b=i\) and \((-X)\bmod a=j\), including the
+walls. The interior labels give cuts strictly between the walls
+since \(\Delta>r\). Their centers \(X+j\) are multiples of \(a\).
+Two centers can agree only when \((\ell,f)\) agree. Indeed
+their residues modulo \(b\) are \(\ell r-f=i+j\) in
+\([0,r+u]\), which has length below \(b\). Equal residues
+give the same \(\ell,f\) because \(C<r\). Thus distinct
+centers differ by at least \(a>r\).
+
+Write \(\rho=Z/\Delta-M\). For \(f=0,\ldots,C\) set
+\[
+ \sigma_f=\fl{f\rho},\qquad
+ \xi_f=f\rho-\sigma_f,\qquad I=\ell+Mf+\sigma_f .
+\]
+The cut order is the lexicographic order of
+\begin{equation}\label{eq:key}
+                          (I,\xi_f,f,-j).
+\end{equation}
+In fact the center divided by \(\Delta\) is \(I+\xi_f\).
+The coordinate \(f\) breaks ties only in formal lists where
+distinct centers might agree.
+
+Fix \(d,R\). The choices of \(z,c\), the integers \(\sigma_f\)
+and the weak order of the \(\xi_f\) form a \emph{type}.
+There are finitely many, since \(C<dR\) and
+\(0\le\sigma_f\le C\). We take types coming from some
+\(0\le\rho<1\), so the \(\sigma_f\) are nondecreasing.
+For any \(M\) with \(q=BM+c\ge2\) these data specify an
+ordered list by \eqref{eq:labels} and \eqref{eq:key}, even
+without a pallet realizing it.
+
+\subsection{A description without lengths}
+For a fixed type and \(M\), a panel of multiplicity \(h\)
+uses \(h(R+T)\) bands. Partition each band from \(U\) to \(V\)
+into runs using a subset of the labels in their prescribed
+order. Require the following.
+\begin{enumerate}
+\item Across a tall run \(i\) is unchanged, and across a
+short run \(j\) is unchanged.
+\item On every open interval between consecutive labels
+require \eqref{eq:vertical}, with \(t+w\le hR\) at the top.
+\item For each rank \(t=0,\ldots,hR-1\) consider the union
+of the tall runs with this rank. Each maximal missing interval,
+including any at a wall, has bounding labels with equal
+\((\ell,f)\).
+\end{enumerate}
+An interval here means an interval of the ordered list.
+Property 2 implies that tall runs of a given rank have
+disjoint interiors. Property 3 disallows an omission next to
+a wall, since only the wall has its center label.
+
+\begin{lemma}[Realization]\label{lem:realize}
+A feasible pallet gives such a panel with \(h=g\).
+Conversely panels with multiplicities summing to \(g\)
+give a packing on any pallet with the same type and \(M\).
+\end{lemma}
+\begin{proof}
+We spell out the implications of the projection and strip
+results of \cite[Sections~3--5]{Ranks}. The projection
+replaces each retained tile by a stack of width \(b\) and
+height \(\A\), or of width \(a\) and height \(\B\).
+The bottom of a stack has the form \(k\B+tE\).
+In each column there is one stack at each band index
+\(0\le k<g(R+T)\). A tall stack increases the rank by one,
+a short one leaves it unchanged and gaps only increase it.
+The final rank is \(gR\). This gives property 2.
+
+Use maximal runs of equal orientation and bottom in one
+band. Every internal endpoint is next to a deficient column
+or separates full columns with different orientation lists
+before projection. Otherwise the projected lists agree too.
+By the narrow strips lemma in \cite[Section~5]{Ranks}
+these endpoints are in the closures of intervals
+\[
+       [\ell p-H'Z-r,\ell p-H'Z),\qquad
+       1\le\ell\le q,\quad \ell r-C\le H'\le\ell r .
+\]
+The phase argument in \cite[Section~3]{Ranks} places the
+two residues of a run endpoint in \([0,u]\) and \([0,r]\).
+Taking \(f=\ell r-H'\) and \(j=\ell p-H'Z-X\)
+gives \eqref{eq:labels}. Indeed \(0\le j\le r\) and
+\(H'-j\equiv X\pmod b\). Also
+\(-r\le H'-j\le qr=u+C\). Since \(C<r\) and \(r+u<b\),
+a number in this range congruent to a residue in
+\([0,u]\) must equal that residue.
+Run widths are multiples of \(b\) or \(a\), giving property 1.
+
+At each tall rank the total omitted width is \(u\), and
+the phase \(i\) is the accumulated omission at every endpoint
+of a missing interval \cite[Section~3]{Ranks}. Thus the
+length across a missing interval equals the increase in \(i\).
+Subtracting the endpoint formulas gives
+\[
+            p\,\dd\ell=(Z+1)\dd(i+j).
+\]
+Here \(\dd\) denotes right minus left. Divide by \(b\).
+Since \(\gcd(a,(Z+1)/b)=1\) and
+\(|\dd(i+j)|\le r+u<a\), both differences vanish.
+This is property 3.
+
+Conversely set \(A=\A,\ N=\B,\ F=E\) in the band description.
+Properties 1 and 2 give divisible widths and disjoint grids
+in height \(H_h=h(R+T)\B+hRE\). At each tall rank the
+length across an omission is the increase in \(i\) by
+property 3 and \eqref{eq:cut}. This telescopes to \(u\),
+since \(i\) is constant along the occupied intervals.
+The covered area in this panel is therefore
+\[
+             h(R+T)W\B+hR(W-u)E=WH_h-hRuE .
+\]
+Stack the panels vertically. Their heights sum to \(H\)
+and their total waste is \(gRuE=K\). Each grid can be
+divided into tiles, giving the required count by area.
+\end{proof}
+
+\section{Inserting layers}\label{sec:extension}
+
+We choose where to insert layers so that the two ends of
+a tall run move by the same number of layers except on a
+controlled set of bands. Each affected tall run then has
+a particularly simple form.
+
+\begin{lemma}[Selecting the bands]\label{lem:seam}
+Suppose a panel of multiplicity \(h\) exists and
+\begin{equation}\label{eq:large}
+             M>c+C+3+3hRC(C+1).
+\end{equation}
+One can choose an integer \(s\) between \(c+C+2\) and \(M-2\)
+so that the function
+\begin{equation}\label{eq:K}
+             \K(\ell,f)=\ce{\frac{\ell+\sigma_f-s}{M}}
+\end{equation}
+is unchanged across each tall run except for \(hRB\) runs
+on distinct bands. At each exception it increases by one.
+Each exceptional band has only one tall run, from
+\((\ell,f,0)\) to \((\ell+1,f,r)\).
+\end{lemma}
+\begin{proof}
+Across a tall run, constancy of \(i\) gives
+\[
+                    r\,\dd\ell=\dd f+\dd j .
+\]
+Since \(C<r\), \(\dd\ell\) can only be \(-1,0,1\).
+The value \(-1\) would require \(\dd f\le0\) and would
+reverse the order in \eqref{eq:key}. With \(\dd\ell=0\)
+the order forces \(\dd f\ge0\), and with \(\dd\ell=1\)
+this follows from \(\dd j\le r\). If \(\dd f=0\), the
+endpoints must be \((\ell,f,0),(\ell+1,f,r)\).
+Call such a tall run regular.
+
+Follow one tall rank from left to right. Across each omission
+\((\ell,f)\) is unchanged. The offset therefore increases
+from \(0\) to \(C\), and at most \(C\) tall runs on that rank
+are irregular. Across all ranks there are at most \(hRC\).
+In one band two regular tall runs need an irregular tall
+run between them. Otherwise the intervening short runs
+would have to keep \(j\) unchanged from \(r\) to \(0\).
+Consequently a band with \(v\ge1\) irregular tall runs has
+at most \(2v+1\le3v\) tall runs altogether.
+
+Avoid changes of \(\K\) on all tall runs of those bands.
+There are at most \(3hRC\) to avoid. Each forbids at most
+\(C+1\) residues of \(s\) modulo \(M\), since
+\(\ell+\sigma_f\) increases by at most \(1+C\) there.
+More precisely the forbidden residues come from the integers
+in the half-open interval from the old value up to the new
+one. The allowed range for \(s\) has \(M-c-C-3\) integers,
+so \eqref{eq:large} suffices.
+
+The remaining tall runs are regular and sole on their bands.
+Across one of them \(\K\) increases by one precisely when
+\(\ell+\sigma_f\equiv s\pmod M\). The bounds on \(s\) give
+\(0\le\K\le B\), with values \(0,B\) at the walls. Since
+omissions preserve \(\K\), telescoping at each tall rank
+selects \(B\) bands. There are \(hR\) ranks.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[diagram,x=.609cm,y=.76cm]
+ \foreach \x in {3,4,5,11,12,13}
+   \filldraw[fill=sand,draw=gold,line width=.4pt] (\x,0) circle (2.65pt);
+ \foreach \x in {0,...,12}{
+   \pgfmathtruncatemacro{\y}{\x+3*floor((\x+2)/5)}
+   \draw[guide] ({1.5*\x},2)--(\y,0);
+   \fill[teal] ({1.5*\x},2) circle (2.35pt);
+   \fill[teal] (\y,0) circle (2.35pt);
+   \node[above,font=\scriptsize] at ({1.5*\x},2.12) {\(\x\)};}
+ \foreach \x in {0,...,18}
+   \node[below,font=\scriptsize] at (\x,-.14) {\(\x\)};
+ \node[left] at (-.58,2) {Source};
+ \node[left] at (-.58,0) {Target};
+ \foreach \l/\r/\m in {0/3/0,4.5/10.5/1,12/18/2}{
+   \draw[ink] (\l,2.94)--(\l,3.08)--(\r,3.08)--(\r,2.94);
+   \node[above,font=\footnotesize] at ({(\l+\r)/2},3.12) {\(\K=\m\)};}
+\end{tikzpicture}
+\caption{A period of five increases to eight.
+For \(s=2\) and \(\sigma_f=0\), a layer \(\ell\)
+moves to \(\ell+3\ce{(\ell-2)/5}\).
+The six light circles mark the new layers. The two horizontal
+scales have been chosen to align the endpoints.}
+\label{fig:map}
+\end{figure}
+\FloatBarrier
+
+\begin{lemma}[Extension]\label{lem:extend}
+Under the hypotheses of Lemma~\ref{lem:seam}, for every
+\(n'\ge0\) there is a panel of multiplicity \(h\) at
+\(M'=M+n'\) of the same type. On a pallet of that type and
+the new period the extended panel can be recorded with at most
+one box per original run.
+\end{lemma}
+\begin{proof}
+The new values are \(q'=q+n'B,\ T'=T+n'BR,\ u'=u+n'Br\).
+Move every label by the rule
+\[
+             \ell'=\ell+n'\K(\ell,f),\qquad f'=f,\quad j'=j .
+\]
+The walls go to the new walls. The other labels are valid
+since \(i'=i+n'r\K\) lies in \([0,u']\). The order of
+the old labels is preserved. Indeed
+\begin{equation}\label{eq:order}
+ I'=I+n'(\K+f)=I+n'\ce{\frac{I-s}{M}},
+\end{equation}
+a strictly increasing function of \(I\). The remaining
+entries of the key are unchanged. Short runs keep \(j\)
+constant, and all unselected tall runs still have constant \(i'\).
+
+For each selected band substitute \(n'+1\) consecutive bands.
+On every short run repeat its mark in all of them. On the
+selected tall interval, formerly of rank \(t\), the transformed
+endpoints are \(L_0,D_{n'}\), where
+\[
+ L_v=(\ell'+v,f,0),\qquad D_v=(\ell'+v+1,f,r),
+       \qquad 0\le v\le n'.
+\]
+The selection rule puts the old endpoints strictly inside the
+walls. Indeed \(\ell+\sigma_f=s+j_1M\) with
+\(0\le j_1\le B-1\), so \(1\le\ell<\ell+1\le q\).
+The new labels are interior as well. Their phase \(i'\)
+increases by \(r\) from one pair to the next and stays within
+the bounds of the two transformed endpoints. They occur in
+the order \(L_0,D_0,L_1,D_1,\ldots,L_{n'},D_{n'}\).
+
+On copy \(v\), counted from zero at the bottom, use
+\[
+\begin{array}{c|ccc}
+ \text{Interval}&[L_0,L_v)&[L_v,D_v)&[D_v,D_{n'})\\ \hline
+ (t_{\rm new},w)&(t+1,0)&(t,1)&(t,0)
+\end{array}
+\]
+and omit empty pieces. Endpoint phases agree as required.
+At a fixed horizontal position the marks from bottom to top
+are a string of \((t,0)\), possibly one \((t,1)\), then
+a string of \((t+1,0)\). Thus \eqref{eq:vertical} holds
+both internally and at the two outside neighbors. The
+new omissions of rank \(t\) are exactly the intervals
+\([D_v,L_{v+1})\). Their bounding labels agree in
+\((\ell,f)\). Earlier omissions retain that property.
+The added \(n'hRB\) bands give the required \(h(R+T')\).
+
+For an actual target pallet use its own \(\Delta,Z,\A,\B\).
+The combined width from \(L_0\) to \(D_{n'}\) is
+\((n'+1)\Delta-r\). The three pieces on each band realize
+exactly Lemma~\ref{lem:stair} with \(S=\Delta\) and \(r_1=r\).
+Every repeated short run is a single taller grid. The
+bounding boxes themselves are disjoint by the band argument
+of Section~\ref{sec:boxes}, since their outer bottom and
+top use the original marks with the increased band heights.
+\end{proof}
+
+\section{Removing the dependence on the period}\label{sec:finite}
+
+\begin{proposition}\label{prop:finite}
+In the range \eqref{eq:period} under \eqref{eq:farey}, a
+feasible pallet admits the bound in Theorem~\ref{th:main},
+part 2. When \(M\) exceeds a suitable affine function of
+\(g\) depending only on \(d,R\), the box count is
+\(O_{d,R}(1)\).
+\end{proposition}
+\begin{proof}
+Fix a type. Form a set \(\MM\) containing zero and every
+positive \(h\) for which a panel of multiplicity \(h\)
+exists at every sufficiently large \(M\). The threshold may
+depend on \(h\). This set is closed under addition. Indeed
+at a common sufficiently large period stack the panels and
+increase the ranks in the upper one by \(hR\) when the lower
+multiplicity is \(h\). All three panel properties persist.
+
+If there are positive members let \(m\) be the least one,
+and take the least nonnegative representative in \(\MM\)
+of each residue class modulo \(m\) that occurs. Every member
+is the sum of one such representative and a nonnegative
+multiple of \(m\). Choose a source panel for \(m\) and for
+each positive representative, all at one sufficiently large
+period \(M_0\) satisfying \eqref{eq:large} for those choices.
+By Lemma~\ref{lem:extend} every period at least \(M_0\)
+supports these same multiplicities, each using at most the
+number of runs of its chosen source. Hence any member needs
+at most two kinds of panel, one repeated. For \(\MM=\{0\}\)
+take \(M_0=0\).
+
+Suppose a pallet is feasible and \(M\) satisfies
+\eqref{eq:large} for \(h=g\). Lemmas~\ref{lem:realize} and
+\ref{lem:extend} imply \(g\in\MM\). If also \(M\ge M_0\),
+the chosen sources give a packing by Lemma~\ref{lem:realize}.
+There are finitely many types, so one constant bounds the
+number of boxes and another bounds \(M_0\) over all types.
+
+In every remaining case \(M=O_{d,R}(1+g)\), hence
+\(u=dT=O_{d,R}(1+g)\). The projected grid bound
+\cite[Corollary~5.4]{Ranks} gives at most
+\(4+14gRu=O_{d,R}(1+g^2)\) ordinary grids. These fit into
+one panel.
+\end{proof}
+
+\subsection{Decision with fixed parameters}
+Fix \(d,R,g\). For each type the truth of \(g\in\MM\)
+is a single bit. Past the finitely many thresholds just
+proved, this bit decides feasibility, using
+Lemma~\ref{lem:realize} in both directions and
+Lemma~\ref{lem:extend} for the forward implication.
+At smaller periods \(T\) is bounded. One may enumerate all
+choices of labels and marks on \(g(R+T)\) bands, a finite
+search of bounded size, and apply Lemma~\ref{lem:realize}.
+Types are read by integer arithmetic. Together with the span
+test and the next section this gives a polynomial-time
+algorithm for each fixed triple. The proof of the large-period
+bound uses least representatives for an infinite family and
+does not supply their values.
+
+\section{A direct construction at larger spacing}\label{sec:direct}
+We now assume \(P\ge1,\ \Lambda\ge1/P\) and drop the
+projection condition. We will apply the same selection
+argument with the unscaled parameters \(R,z,D\) in place of
+\(r,C,B\), and \(P\) in place of \(M\). Write \(q=DP+c_0\)
+with \(1\le c_0\le D\). Fix
+\[
+            P_* = D+z+5+3Rz(z+1),\qquad P_0=\min(P,P_*),
+            \qquad q_0=DP_0+c_0,\quad T_0=q_0R-z .
+\]
+These source dimensions are bounded in terms of \(R\).
+
+\subsection{The source table}
+Use the translated construction of \cite[Sections~4--5]{Ordered}
+at \(q_0\) and spacing \(1/P_0\). Its condition holds since
+any translated partition of length \(D\) into integral
+pieces \(b_i\) costs
+\(\sum_i\ce{b_iP_0}=DP_0\le q_0-1\).
+We recall the properties of the resulting table so that the
+transformation can be checked independently of the packing
+used to motivate it.
+
+The table has \(R\) rows of sum \(T_0\), \(T_0\) columns of
+sum \(R\), and nonnegative integer entries. For entry \(v\)
+at row \(i_0\), column \(j_0\), indexed from one, let \(p_1,p_2\)
+be the sums strictly before it in its row and column.
+Use the labels
+\begin{equation}\label{eq:table}
+ \ell R-f=p_1+p_2+v,\quad 0\le f\le z,\qquad
+ x_{i_0j_0}=(\ell,f,p_2+v),\quad y_{i_0j_0}=(\ell,f,p_2).
+\end{equation}
+The initial and final wall labels are \((0,0,0)\) and
+\((q_0+1,z,R)\). Along each row \(\ell,f\) are individually
+nondecreasing. Down each column both \(\ell\) and
+\(\ell+P_0f\) are nondecreasing. These comparisons include
+the boundary labels.
+
+In row \(i_0\), make a tall run from \(y_{i_0j_0}\)
+to \(x_{i_0,j_0+1}\) for \(0\le j_0\le T_0\), with the
+appropriate wall at each end. Its band is \(R-i_0+j_0\)
+and rank \(R-i_0\). In column \(j_0\) make short runs
+from \(x_{i_0j_0}\) to \(y_{i_0+1,j_0}\) for
+\(0\le i_0\le R\), with band \(R-i_0+j_0-1\) and rank
+\(R-i_0\). At an \(x\) label a tall run ends where a short
+one starts in the same band. At a \(y\) label a short run
+ends where a tall one starts in the same band. These
+connections read each band from the left wall to the right
+wall, because every continuation increases the row or
+column index. Equal endpoint labels may be discarded.
+
+Along a tall run \(\ell R-f-j\) is unchanged, by the row
+prefix formula. Along a short run \(j\) is unchanged.
+At each tall rank the only intervening intervals are
+from \(x_{i_0j_0}\) to \(y_{i_0j_0}\), with equal \((\ell,f)\).
+The counting proof of Lemma~\ref{lem:seam} applies with
+\(\sigma_f=0,\ h=1\). The nondecrease of \(\ell,f\)
+on tall runs now comes directly from the table. In particular a regular tall run still has
+end phases \(0,R\), so two of them on a band require an
+irregular one between. If \(P>P_0\), our choice of \(P_*\)
+ensures the bound \eqref{eq:large}, and we can find a
+suitable \(s\) by bounded search. There are \(RD\)
+selected bands. When \(P=P_0\) no selection is needed.
+
+\subsection{The target boxes}
+Put \(n'=P-P_0\). Move each old layer to
+\[
+                \ell'=\ell+n'\ce{\frac{\ell-s}{P_0}},
+\]
+using the identity map if \(n'=0\). The final wall goes to
+\((q+1,z,R)\). Use the actual coordinates
+\[
+                      X=\ell'\Delta+f\,dZ-jd .
+\]
+For short runs the change in \(\ell'\) is nonnegative,
+as is the change in \(\ell'+Pf\), by the same identity
+as \eqref{eq:order}. Since \(\Lambda\ge1/P\), their widths
+\(\Delta\,\dd\ell'+dZ\,\dd f\) are nonnegative and divisible
+by \(a\). For tall runs before the layer shift the phase
+identity gives \(R\,\dd\ell=\dd f+\dd j\). Their widths
+after the shift are
+\[
+  (\Delta-r)\dd\ell+d(Z+1)\dd f+
+                   n'\Delta\,\dd\K .
+\]
+These are nonnegative and divisible by \(b\) except possibly
+on selected bands, where the tall width is
+\((n'+1)\Delta-r\).
+
+We verify separation before increasing the band heights.
+Use \(A=am_0,\ N=bn_0\) and the original band numbers
+and ranks. By \eqref{eq:table} the horizontal interval
+from \(x_{i_0j_0}\) to \(y_{i_0j_0}\) still has width \(dv\).
+For clarity, the cancellation argument of
+\cite[Section~4]{Ordered} uses only these widths and
+nonnegativity. At \(x_{i_0j_0}\) a tall run ends and a
+short one starts at the same bottom
+\[
+                     b_*=(R-i_0)A+(j_0-1)N .
+\]
+At \(y_{i_0j_0}\) a short run ends and a tall one starts
+at the same top \(b_*+A+N\). Adding the rectangle
+\([x_{i_0j_0},y_{i_0j_0})\times[b_*+N,b_*+A)\)
+therefore cancels both changes of coverage. The initial
+and final runs at the walls each partition the height
+\(RA+T_0N\). Summing the interval indicators gives exactly
+the strip indicator. This proves containment and disjointness
+including simultaneous changes. Total uncovered area before
+expansion is \(deRT_0\).
+
+Since \(Re<N\), any two boxes on consecutive bands that
+overlap horizontally have their bottoms ordered by band,
+so disjointness implies \eqref{eq:vertical}. Apply the band
+expansion of Section~\ref{sec:boxes}. Each of the \(RD\)
+selected bands now has \(n'\) additional short heights.
+The height increases by \(n'RDN=(T-T_0)N\), giving total
+height \(H\).
+Only the staircases introduce new gaps, of total area
+\(n'RD\,re\). The final waste is \(deRT\).
+This proves part 1 and completes part 2 of
+Theorem~\ref{th:main}. The number of boxes is at most
+\[
+                         R(T_0+1)+(R+1)T_0 ,
+\]
+a function of \(R\) alone. The bounded source table can be
+generated by \cite[Section~8]{Times}, and all subsequent
+operations have polynomial bit cost for fixed \(R\).
+
+\begin{example}[Six expanded bands]\label{ex:bands}
+For Example~\ref{ex:start} a smaller choice \(P_0=5\)
+works directly. Here \(q_0=11,\ T_0=32,\ s=2\) and
+\(n'=3\), as in Figure~\ref{fig:map}. Applying
+\eqref{eq:table} with the translated construction gives
+\(115\) nonempty runs. The six selected bands each have
+one tall run. Their expansion adds \(18\) short heights
+and \(18\) gaps of area \(3\cdot69\), bringing the waste
+from \(6\,624\) to \(10\,350\). The boxes contain
+\(13\,994\,825\) tiles.
+\end{example}
+
+\section{Bounds and verification on the original input}
+\begin{proof}[Proof of Theorem~\ref{th:main}, part 3]
+Under \eqref{eq:farey} use \(gR\le L\) and part 2.
+Otherwise \(b\le eR\mu\) by \(\tau\le Rm_0\).
+Thus \(deRT<b\le eR\mu\), giving \(u=dT<\mu\).
+Also \(a\mu=b\nu+e/g<b(\nu+1)\), so
+\(a<eR(\nu+1)\). As \(deRT<a\), we obtain \(u\le\nu\).
+Hence \(u\le L/R\). The general bound of
+\cite[Theorem~2.1]{Ranks} gives at most
+\(4+14Lu\le4+7L^2\) grids.
+\end{proof}
+
+\subsection{Recognizing the hypotheses}
+Try both orders of the walls and both orders of the tile
+lengths after normalization. The least nonnegative residues
+\[
+       (-W)\bmod a,\quad (-H)\bmod a,\quad
+       W\bmod b,\quad H\bmod b
+\]
+must be \(r,eT,u,eR\) respectively, by
+\eqref{eq:height}--\eqref{eq:wall}. Recover \(d=\gcd(r,u)\),
+\(R=r/d,\ T=u/d\) and \(e\) by division. The least
+nonnegative residues of \(Ha^{-1}\bmod b\) and
+\(Hb^{-1}\bmod a\) are \(\alpha,\beta\) by
+\eqref{eq:height}. Also \(Z=a(-a^{-1}\bmod b)\).
+Test coprimality and sizes before inverting, require exact
+divisions by positive divisors and check all hypotheses
+including the chosen parameter restrictions. Condition
+\eqref{eq:farey} uses one congruence, which is automatic
+when \(\mu=1\). The tests take polynomial bit time.
+
+\subsection{Checking the certificate}
+The certificate uses the original units, with a bit allowing
+a transposition of the pallet. For each panel read its height,
+positive repeat count and list of boxes. Check that the sum
+of panel heights times repetitions fits the available height.
+For each grid check the orientation and positive row and
+column counts. For each staircase check the tile sides,
+positive stack counts and steps, and the inequalities and
+divisibilities in Lemma~\ref{lem:stair}. Check every box
+against the panel boundaries and every pair in one panel
+for horizontal or vertical separation of interiors. Sum the
+tile counts with their repetitions and require equality to \(n\).
+These checks alone certify a packing. They use no source
+table, cut order or uncomputed constant.
+
+For an index from \(1\) to \(n\), subtract whole panel totals,
+divide by the count in one copy and subtract box counts.
+Within a staircase use Lemma~\ref{lem:stair}. Read the grids
+in left, center, right order, and read each grid by rows
+from the lower left. Restore the panel offset and transpose
+if necessary. The verifier and reader use polynomial bit
+time in the combined description. Every field in the
+constructed records has bit length bounded by a constant
+times the input length, since the recorded heights, widths,
+counts and coordinates fit the pallet or the tile count,
+and the step sizes come from \eqref{eq:spacing}.
+
+\subsection{Computational checks and scope}
+The companion program \texttt{layer\_extension.py} verifies
+and reads boxes. It also converts specified source panels
+to target boxes, accepting only after direct verification.
+It does not find the finite list used in
+Proposition~\ref{prop:finite}. We compared \(1\,710\)
+individual tiles in \(27\) small staircases with the predicted
+gaps and swept the bounding rectangles of \(18\) layouts.
+These included the translated example and a source of
+\(2\,697\) runs for \(R=11,\ z=6,\ d=1\) from
+\cite{Lift}. At period \(13\) the source check compared
+the order of \(5\,672\) labels with the actual coordinates.
+Extension to periods \(14,\ 32,\ 2^{90}\) used \(55\) staircase
+boxes and \(2\,642\) grids per panel. Both single and repeated
+panels were checked. The computations
+supplement the arguments and give no conclusion outside
+the stated hypotheses.
+
+Nazeeh Abdul-Hadi selected the problem, directed the investigation
+and specified the verification and publication requirements.
+OpenAI Codex developed the arguments, wrote the manuscript and
+software, prepared the figures and performed the computational
+checks.
+
+\begin{thebibliography}{9}
+\bibitem{Stairs}
+N.~Abdul-Hadi, \emph{Short descriptions and the cost of full cuts
+in pallet loading}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/ddb77b3cfbd7eaaa06ce8815aefdd1321a61a3d0/problems/14-pallet-loading/stair-records.tex}{revision \texttt{ddb77b3}}.
+
+\bibitem{Ordered}
+N.~Abdul-Hadi, \emph{Ordered crossings and a quadratic obstruction
+in pallet loading}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/ddb77b3cfbd7eaaa06ce8815aefdd1321a61a3d0/problems/14-pallet-loading/ordered-crossings.tex}{revision \texttt{ddb77b3}}.
+
+\bibitem{Times}
+N.~Abdul-Hadi, \emph{When crossing times rule out pallet packings},
+preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/ddb77b3cfbd7eaaa06ce8815aefdd1321a61a3d0/problems/14-pallet-loading/crossing-times.tex}{revision \texttt{ddb77b3}}.
+
+\bibitem{Ranks}
+N.~Abdul-Hadi, \emph{Grid certificates for pallet packings
+with fixed column counts}, companion manuscript (2026),
+Sections~2--5.
+
+\bibitem{Lift}
+N.~Abdul-Hadi, \emph{Lifting residue schedules in pallet loading},
+companion manuscript (2026), Sections~4--6.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem~55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 30 December 2026.
+\end{thebibliography}
+\end{document}

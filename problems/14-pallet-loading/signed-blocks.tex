@@ -1,0 +1,1542 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.18in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Alternating signs across a block of pallet columns},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\res}[2]{\langle #1\rangle_{#2}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\opt}{\operatorname{Opt}}
+\newcommand{\dist}{\operatorname{dist}}
+\definecolor{ink}{HTML}{192E3D}
+\definecolor{tileh}{HTML}{FBE7B9}
+\definecolor{tilev}{HTML}{76B3CC}
+\definecolor{deep}{HTML}{11566B}
+\definecolor{clay}{HTML}{8A3B14}
+\definecolor{mist}{HTML}{E8EDF0}
+\tikzset{frame/.style={draw=ink,line width=.62pt},
+ guide/.style={draw=ink!65,line width=.37pt},
+ lead/.style={draw=ink,line width=.5pt,-{Stealth[length=1.6mm]}},
+ note/.style={font=\footnotesize,align=center,text=ink,inner sep=2pt}}
+\setlength{\emergencystretch}{1.6em}
+\raggedbottom
+\allowdisplaybreaks[2]
+\title[Alternating signs in pallet loading]{Alternating signs across a block\\of pallet columns}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15, 05C38}
+\keywords{Pallet loading, binary input, rectangle packing, signed sums}
+\date{}
+\begin{document}
+\begin{abstract}
+The area of a \(7474\) by \(721\) pallet permits \(1606\) tiles of
+sides \(55,61\). We prove that the maximum is \(1605\).
+Our upper bound uses the two orientations together. On a run
+of columns we assign alternating signs to residue classes of
+the short tile side. A vertical tile contributes at most one to
+the signed sum. We then count starts of horizontal tiles to
+cancel all but three terms in a basic case, independently of
+the number of possible turns around the long side. We extend
+the argument to multiple periods and to an interval of
+excesses in the waste calculation. We give exact optima in
+a family where both reduced walls, both tile sides and the tile
+count can all be exponential in the binary input length.
+The construction has a linear-bit description and admits
+direct access to any grid.
+\end{abstract}
+\maketitle
+
+\section{One tile too many}
+
+A tile has sides \(a<b\) and may be placed with either side
+horizontal. Its edges must be parallel to the walls, and tile
+interiors must be disjoint. Coordinates may be real.
+Write \(\opt(W,H;a,b)\) for the maximum number of tiles on a
+pallet of width \(W\) and height \(H\). We study instances of
+Problem~55 in \cite{TOPP}, in which the four dimensions
+and a requested count are positive binary integers.
+
+\begin{theorem}\label{opening}
+We have \(\opt(7474,721;55,61)=1605\).
+\end{theorem}
+
+Here \(7474\cdot721=1606\cdot55\cdot61+624\).
+One can check the lower bound directly in Figure~\ref{fig:open}.
+Each row of the table specifies a rectangular grid of tiles of
+a single orientation. The two coordinates are its lower left
+corner.
+\[
+\begin{array}{lrrccc}
+ \text{corner}&x&\text{height above base}&
+        \text{tile size}&\text{columns by rows}&\text{count}\\
+ \midrule
+ \text{bottom left} &0&0&55\times61&131\times 1&131\\
+ \text{bottom right}&7230&0&61\times55&4\times 2&8\\
+ \text{top left}&0&61&61\times55&118\times12&1416\\
+ \text{top right}&7199&111&55\times61&5\times10&50
+\end{array}
+\]
+The four bounding boxes lie inside the pallet and separate in
+all six pairs. We will exclude the next tile for arbitrary
+placements. The count of vacant unit squares will matter, as
+will the columns in which they occur.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+ \begin{scope}[x=.00165cm,y=.00165cm]
+ \fill[ink] (0,0) rectangle (7474,721);
+ \fill[tilev] (0,0) rectangle (7205,61);
+ \fill[tileh] (7230,0) rectangle (7474,110);
+ \fill[tileh] (0,61) rectangle (7198,721);
+ \fill[tilev] (7199,111) rectangle (7474,721);
+ \draw[frame] (0,0) rectangle (7474,721);
+ \draw[frame] (0,61)--(7198,61);
+ \node[note] at (3500,391) {\(118\times12\)};
+ \draw[lead] (1800,-236)--(1800,21);
+ \node[note,anchor=north] at (1800,-260) {\(131\times1\)};
+ \draw[draw=ink,dashed] (6890,-36) rectangle (7507,757);
+ \node[note,anchor=south] at (3737,796) {whole width \(7474\)};
+ \end{scope}
+ \begin{scope}[shift={(2.75,-6.35)},x=.0074cm,y=.0074cm]
+ % The coordinates in this view have their origin at x=6890.
+ \fill[ink] (0,0) rectangle (584,721);
+ \fill[tilev] (0,0) rectangle (315,61);
+ \fill[tileh] (340,0) rectangle (584,110);
+ \fill[tileh] (0,61) rectangle (308,721);
+ \fill[tilev] (309,111) rectangle (584,721);
+ \foreach \x in {40,95,...,260} \draw[guide] (\x,0)--(\x,61);
+ \foreach \x in {3,64,...,247} \draw[guide] (\x,61)--(\x,721);
+ \foreach \x in {364,419,474,529} \draw[guide] (\x,111)--(\x,721);
+ \foreach \x in {401,462,523} \draw[guide] (\x,0)--(\x,110);
+ \foreach \y in {116,171,...,666} \draw[guide] (0,\y)--(308,\y);
+ \foreach \y in {172,233,...,660} \draw[guide] (309,\y)--(584,\y);
+ \draw[guide] (340,55)--(584,55);
+ \draw[frame] (0,0)--(584,0)--(584,721)--(0,721);
+ \draw[frame] (0,61)--(315,61)--(315,0);
+ \draw[frame] (308,61)--(308,721);
+ \draw[frame] (340,0)--(340,110)--(584,110);
+ \draw[frame] (309,721)--(309,111)--(584,111);
+ \node[note,anchor=east] at (-34,486) {detail from};
+ \node[note,anchor=east] at (-34,425) {\(x=6890\)};
+ \draw[lead] (651,446)--(551,446);
+ \node[note,anchor=west] at (661,446) {\(5\times10\)};
+ \draw[lead] (651,62)--(551,62);
+ \node[note,anchor=west] at (661,62) {\(4\times2\)};
+ \node[note,anchor=north] at (584,-18) {\(7474\)};
+ \end{scope}
+\end{tikzpicture}
+\caption{A packing of \(1605\) tiles. The overview shows the
+two long grids. The detail at right is enlarged uniformly.
+Labels give columns by rows. The dark gaps near the join
+include two strips only one unit wide or high.}
+\label{fig:open}
+\end{figure}
+
+\subsection*{An obstruction from both orientations}
+In the example, a putative packing of \(1606\) tiles would
+force some runs of columns with unusually many vertical
+tiles. We call them blocks. One such run would have length
+\(55n+1\) for some integer \(n\). Number its columns from
+zero. The residue class 0 modulo \(55\) occurs one more time
+than any other class. Each vertical tile that stays inside
+the block has width \(55\), so it sees every class equally.
+Only tiles cut by the ends of the block can upset this balance.
+
+The key is to compare several residue classes at once.
+Assign alternating positive and negative signs to selected
+classes. Each cut tile contributes at most one. This gives a
+lower bound on the signed count. A separate upper bound comes
+from counting starts of horizontal tiles at carefully spaced
+columns. Interior contributions cancel. In the example the
+two bounds will be \(8\) and \(6\).
+
+\subsection*{Relation to earlier work}
+We use the column samples and circle projection of
+\cite{Turns,Central,Wide}. For one of the parameter ranges
+below, the supply comparison of \cite[Theorem 2.1]{Wide}
+is \((T-1)q\ge c\), where \(T\) bounds the number of turns
+in a projected walk. The new necessary condition in that
+range is \(3q\ge c\), with no factor growing with \(T\).
+Section~\ref{fam} gives exact examples where the difference
+between these two bounds on \(c\) is unbounded.
+The principal new step is the comparison within a single
+physical block in Sections~\ref{sign} and~\ref{horiz}.
+
+\section{The arithmetic test}\label{test}
+
+Let the original pallet and tile dimensions be \(A,B,u,v\).
+Divide by \(g=\gcd(u,v)\) and round the two new wall lengths
+and all lower coordinates down. Separations survive because
+each scaled tile side is integral. The same argument gives
+containment. Conversely we can scale any resulting packing
+back by \(g\). Thus we work with a normalized integer pallet,
+allowing either wall order, and with coprime tile sides \(a<b\).
+A tile of size \(a\times b\) is vertical and one of size
+\(b\times a\) horizontal. We use half-open intervals.
+
+\subsection{Parameters}
+Assume all parameters introduced here are positive integers,
+except that \(\gamma\) may be zero. Begin with
+\begin{equation}\label{basis}
+\begin{gathered}
+ a=zL+k\tau,\qquad kb\equiv L,\quad zb\equiv-\tau\pmod a,\\
+ \beta<z,\qquad T\ge4,\qquad z\ge kT.
+\end{gathered}
+\end{equation}
+The walls are specified by their deficits from multiples of
+the longer tile side.
+\begin{equation}\label{walls}
+\begin{aligned}
+ \Lambda&=TL-y,& D&=\gamma a+\Lambda,& W&=Qb-D,\\
+ m&=z+qk,& F&=qL-\tau,& H&=(m+\beta)b-F .
+\end{aligned}
+\end{equation}
+We put \(E=kT\tau\) and require
+\begin{equation}\label{size}
+\begin{gathered}
+ L>\max\{E,k(\tau+y)\},\qquad a\ge k(\Lambda+E),\\
+ W\ge b,\qquad b>D+F+E .
+\end{gathered}
+\end{equation}
+In particular \(0<\Lambda<a,\ 0<D,F<b,\ 0<y\le L-2\),
+and \(b>TL\), since \(F>y\).
+Let
+\begin{equation}\label{numbers}
+\begin{aligned}
+ c&=z-\beta,& C&=\ce{c/k},& r&=k\gamma+3,\\
+ P&=\fl{a/k}-L,& U&=\fl{a/k}-\Lambda .
+\end{aligned}
+\end{equation}
+Here \(U\ge E\) and \(P\ge(T-1)L\).
+The waste of a packing of \(n\) tiles has the form
+\begin{equation}\label{cost}
+         WH-nab=DF+be
+\end{equation}
+for an integer \(e\), called the excess.
+
+\begin{theorem}\label{main}
+Assume \eqref{basis}--\eqref{size} and the comparison
+\begin{equation}\label{clean}
+        c(U-E+\tau)>kq\gamma(a-k\Lambda).
+\end{equation}
+If a packing has \(e\le E\), then
+\begin{equation}\label{bound}
+       C(P+y)\le q(rP+D).
+\end{equation}
+If also
+\begin{equation}\label{empty}
+                    a>(kT-2)L+kD ,
+\end{equation}
+then \(C\le3q\).
+Consequently failure of \eqref{bound}, or failure of this
+last comparison when \eqref{empty} holds, gives
+\begin{equation}\label{opt}
+       \opt(W,H;a,b)\le\fl{\frac{WH-DF-b(E+1)}{ab}} .
+\end{equation}
+One can test the hypotheses of this upper bound in polynomial
+bit time from the four original dimensions.
+\end{theorem}
+
+Condition \eqref{empty} forces \(\gamma=0\).
+In particular the comparison \eqref{clean} is automatic in
+that case. For other deficits the coefficient \(r\) in
+\eqref{bound} counts possible progressions of columns, with
+two additional terms for the ends of a block.
+
+\begin{proof}[Deduction of Theorem~\ref{opening}]
+Take \(k=\beta=\tau=y=1,\ z=9,\ L=6,\ q=2,\ T=5\),
+\(\gamma=0,\ Q=123\).
+Then \(D=29,\ F=11,\ E=5\), and \eqref{empty} reads \(55>47\).
+We have \(C=8>6=3q\). The waste of \(1606\) tiles is
+\(624=29\cdot11+61\cdot5\), which the theorem excludes.
+\end{proof}
+
+\subsection{Plan of the proof}
+If \(C\le qr\), \eqref{bound} holds since \(D\ge ry\),
+using \(a>ky,\ T\ge4\) and \(L>y\).
+For \eqref{empty} we then have \(C\le3q\).
+Thus assume throughout the proof
+\begin{equation}\label{hard}
+                e\le E,\qquad C>qr,\qquad c>kqr .
+\end{equation}
+In particular \(z>3kq\) and \(m<2z\). We will show that
+\eqref{bound} is necessary and \eqref{empty} impossible.
+Sections~\ref{cleansec} and~\ref{lift} find the blocks, then put
+them in an order in which their special columns form arithmetic
+progressions. We use this ordering to locate columns on
+the original pallet. The packing itself stays fixed.
+
+\section{Locating the blocks}\label{cleansec}
+
+\subsection{Column samples}
+Index the columns from 0 to \(W-1\).
+At column \(x\) let \(V_x,B_x\) count the vertical and
+horizontal tiles meeting it. Let \(t_x=H-bV_x-aB_x\) be
+the vacant height and \(g_x=V_x-\beta\). The integers
+\[
+          K=(kb-L)/a,\qquad R=(zb+\tau)/a
+\]
+are positive, \(kR=zK+1\), and \(H=(qK+R)a+\beta b\).
+In particular \(\gcd(k,K)=1\).
+Set
+\[
+          J_x=\frac{kt_x+Lg_x}{a},\qquad
+          A_x=\frac{zt_x-\tau g_x}{a}.
+\]
+They are integers by \(t_x+bg_x\equiv0\bmod a\), and
+\begin{equation}\label{cols}
+\begin{aligned}
+ g_x&=zJ_x-kA_x,& t_x&=\tau J_x+LA_x,\\
+ B_x&=qK+R-RJ_x+KA_x .
+\end{aligned}
+\end{equation}
+Both \(J_x,A_x\) are nonnegative. Indeed \(g_x\ge-\beta\)
+and \(L\beta<a\) give \(J_x\ge0\). A negative \(A_x\)
+would require \(J_x\ge2\) because \(L>\tau\), so
+\(g_x>2z>m\). This contradicts \(g_x<m\), which follows
+from \(H<(m+\beta)b\).
+
+A sample consists of the columns of one residue \(i\) modulo
+\(b\). It is \emph{special} for \(b-D\le i<b\), with
+indicator \(d_i=1\), and \emph{ordinary} otherwise, with
+\(d_i=0\). Let \(G_i,T_i\) denote the sums of \(g_x,t_x\)
+in the sample. If \(X\) is the total number of horizontal
+tiles, each such tile meets the sample once and
+\[
+           T_i=(Q-d_i)(mb-F)-aX-bG_i .
+\]
+Put \(G=\max_i(G_i+md_i),\ \lambda_i=G-md_i-G_i\),
+\(\lambda=\sum_i\lambda_i\), and \(\mu=Q(mb-F)-aX-bG\).
+Substitution and summation give
+\begin{equation}\label{sample}
+        T_i=\mu+Fd_i+b\lambda_i,\qquad e=\mu+\lambda .
+\end{equation}
+
+A sample and all its columns are \emph{clean} if \(\lambda_i=0\).
+There are at most \(\lambda\) exceptional samples.
+At least one sample is clean. Thus \(\mu\ge-F\) and
+\(\lambda\le E+F<b-D\), so an ordinary sample is clean.
+It follows that \(\mu\ge0\) and \(\lambda\le E<D\), so a
+special sample is clean too.
+
+In passing from an ordinary clean sample to a special clean
+sample, the change in \(G_i,T_i\) is \((-m,F)\).
+Solving the first two equalities of \eqref{cols} gives the
+changes \((-1,q)\) in the sums of \(J_x,A_x\).
+As \(\mu\le E<L\), the ordinary sum of \(A_x\) vanishes.
+Thus for some \(v\)
+\begin{equation}\label{totals}
+\begin{array}{c|cc}
+ \text{clean sample}&\sum J_x&\sum A_x\\
+ \midrule
+ \text{ordinary}&v&0\\
+ \text{special}&v-1&q
+\end{array}
+ \qquad e=\tau v+\lambda,\qquad 1\le v\le kT .
+\end{equation}
+On any clean column \(J_x\le1\), because \(J_x\ge2\)
+would imply \(g_x\ge2z-kq>m\).
+
+\subsection{A walk across the ordinary residues}
+Call clean columns with \(J_x=1\) peaks.
+Temporarily delete the exceptional columns. A block is a
+maximal consecutive run of peaks in the remaining list.
+We will prove all columns are clean, so each block will
+become a physical interval.
+
+\begin{lemma}\label{walk}
+There are \(c\) walks on the line, each from 0 to \(jb-D\)
+for some integer \(1\le j\le v\) depending on the walk.
+Each has three possible steps.
+\begin{enumerate}
+ \item A forward step of length \(a\).
+ \item A forward unit on a clean special residue, called an
+ extra step.
+ \item A unit in either direction across an exceptional residue,
+ called a join.
+\end{enumerate}
+Each walk uses at most \(\lambda\) joins. Over all walks,
+at most \(kq\) extra steps use any one special residue.
+\end{lemma}
+\begin{proof}
+Restrict the projections of vertical tiles to a block. Add
+\(kA_x\) copies of a unit interval on each peak \(x\) there.
+The multiplicity on the block is
+\(V_x+kA_x=\beta+z\). These intervals split into \(\beta+z\)
+exact covers. Pair intervals ending and starting at each
+interior cut, and follow the intervals from the first column.
+
+Discard every cover that uses a physical tile also meeting
+a clean column outside the block. Such a tile meets a neighboring
+clean nonpeak, where \(V_x\le\beta\). At most \(2\beta\)
+covers are lost. Number \(c\) of the remaining covers, doing
+so independently in each block. For each number take the union
+of its covers and restore all physical intervals to their full
+length \(a\). They meet no other clean columns. The resulting
+family covers each clean peak once and all other clean columns
+zero times. Added units occur only on special columns and
+have the stated supply, by \eqref{totals}.
+
+Project a family to the circle of residues modulo \(b\),
+directing each interval forward from its start to its end.
+Insert a join each way across each exceptional unit. Let
+\(I(s)\) indicate reachability from 0. Its increment on every
+arc is nonnegative and is zero on a join. Sum these increments
+after writing each as a sum of increments on unit cells.
+By \eqref{totals} the clean multiplicities are \(v\) and \(v-1\).
+The result is
+\[
+        v\big(I(b-D)-I(0)\big)
+           +(v-1)\big(I(0)-I(b-D)\big)\ge0 .
+\]
+Thus \(I(b-D)=1\). Choose a simple path to that vertex
+and lift it from zero. No exceptional unit serves twice as
+a join, since that would repeat a vertex.
+The endpoint \(jb-D\) is at least \(-\lambda>-D\),
+so \(j\ge1\). The signed number of crossings of any clean
+ordinary residue is \(j\), by counting crossings of its
+translates on the line. There are no backwards crossings
+there, and the family covers it \(v\) times. Thus \(j\le v\).
+\end{proof}
+
+\begin{lemma}\label{pure}
+We have \(v=kT,\ e=E,\ \lambda=0\).
+\end{lemma}
+\begin{proof}
+Suppose \(v<kT\). In one walk let \(t\) denote the signed
+running total of its unit steps only. Its terminal value
+satisfies
+\[
+     kt_{\rm end}\equiv jL-k\Lambda=-(kT-j)L+ky
+                              \pmod a.
+\]
+The representative on the right is less than \(-k\lambda\)
+because \(\lambda\le(kT-j)\tau\) and \(L>k(\tau+y)\).
+Hence
+\[
+             kt_{\rm end}\ge a+jL-k\Lambda>k\lambda ,
+\]
+using \(a-k\Lambda\ge kE\).
+
+At least one extra step is necessary. A clean cell cannot
+be crossed backwards, so every extra step lies in
+\([0,jb-D)\) and starts at
+\[
+          ib-D+p,\qquad 1\le i<j,\quad 0\le p<D,
+\]
+with \(i\) nondecreasing. Begin a counter at \(i=1\),
+advance it as needed just before each extra step, and
+finish at \(i=j-1\). The level
+\[
+                         Z=k\Lambda-iL+kt
+\]
+starts below \(k\Lambda\) and finishes at least at \(a+L\).
+It increases only by \(k\) at a forward unit step.
+First crossings from below of the levels
+\(k\Lambda+k,\ldots,k\Lambda+Uk\), spaced by \(k\),
+require \(U\) distinct unit steps starting at levels
+in \([k\Lambda,a)\). At most \(\lambda\le E-\tau\)
+of them are joins.
+
+At an extra start the position differs from \(t\) by a multiple
+of \(a\), so \(Z\equiv kp\bmod a\). There are exactly
+\(\gamma(a-k\Lambda)\) offsets \(p\in[0,D)\) with
+\(\res{kp}{a}\ge k\Lambda\), where \(\res{u}{a}\)
+denotes the least nonnegative residue.
+Indeed each complete period of \(a\) offsets contributes
+\(a-k\Lambda\), since \(\gcd(k,a)\) divides both cut points
+and is the multiplicity of each attained residue. The final
+\(\Lambda\) offsets contribute none.
+The \(c\) walks now require at least \(c(U-E+\tau)\) extra
+steps in these positions, contradicting \eqref{clean} by
+Lemma~\ref{walk}. Thus \(v=kT\) and \eqref{totals} gives
+the other assertions.
+\end{proof}
+
+\section{Putting the blocks in order}\label{lift}
+
+All columns are now clean. The total length of the peak
+blocks is
+\[
+          kTb-D=(TK-\gamma)a+y .
+\]
+For a block \([S,N)\) write \(N-S=na+d\) with \(0\le d<a\).
+Within that block define the sums
+\[
+ D_j=\sum_{\substack{S\le x<N\\x-S\equiv j\bmod a}} A_x,
+                          \qquad 0\le j<a .
+\]
+Thus \(D_j\) is local to the block, whereas \(D\) without a
+subscript is the deficit of the whole pallet.
+
+\begin{lemma}\label{short}
+For each block and each \(i<d\le j<a\) we have \(D_i-D_j\ge C\).
+The sum of the remainders \(d\) over all blocks equals \(y\).
+\end{lemma}
+\begin{proof}
+Sum \(V_x\) in relative residue \(i\) and subtract its sum
+in relative residue \(j\). Every vertical projection wholly
+inside the block contributes zero, since it has length \(a\).
+Each end of the block cuts at most \(\beta\) vertical tiles,
+by the bound on \(V_x\) at the neighboring nonpeak, or zero
+at a wall. Each cut tile contributes at most one.
+Using \(V_x=\beta+z-kA_x\) gives
+\[
+              \beta+z-k(D_i-D_j)\le2\beta .
+\]
+This proves the first assertion. Summing \(D_i\ge C\) over
+\(0\le i<d\) and then over the blocks yields
+\(C\sum d\le qD\), by the special samples in \eqref{totals}.
+By \eqref{hard}, \(C>q(k\gamma+3)\), while \(D<(\gamma+1)a\).
+Thus \(\sum d<a\). This sum is congruent to \(y\) modulo
+\(a\), proving equality.
+\end{proof}
+
+\begin{lemma}\label{order}
+One can order the blocks and translate each by a multiple
+of \(b\) to partition \([0,kTb-D)\). Each translated block
+begins at \(ua+t\) with \(0\le t\le y-d\).
+\end{lemma}
+\begin{proof}
+Project each whole block to the circle of length \(b\),
+keeping its full length even if it wraps around. Add
+the arc \([b-D,b)\). The combined coverage is the
+constant \(kT\), by \eqref{totals} and Lemma~\ref{pure}.
+The change of coverage at a vertex is its outdegree minus
+its indegree. Thus the arcs, regarded as directed edges
+between their endpoints, split into directed cycles.
+
+A cycle omitting the added arc would have length \(ib\)
+for some \(1\le i<kT\). The sum \(t'\) of its block
+remainders is at most \(y\) by Lemma~\ref{short}. But then
+\[
+          kt'\equiv iL\bmod a,\qquad
+                0\le kt'\le ky<L\le iL<a ,
+\]
+a contradiction. There is just one cycle. Follow it from
+the end of the added arc until its start, opening the
+circle on the line. This gives the required translations.
+The sum of the preceding remainders gives \(t\).
+\end{proof}
+
+Fix a block with \(d>0\), which exists since \(y>0\).
+Call its special columns with \(x-S\equiv0\bmod a\)
+the \emph{sites}. The following spacing statement is what
+will make the horizontal count short.
+
+\begin{lemma}\label{sites}
+The sites split into at most \(k\gamma+1\) arithmetic
+progressions. Each contains at most \(T\) columns and
+has step \(Ka=kb-L\).
+\end{lemma}
+\begin{proof}
+In the translated block a site has coordinate \(ib-s\)
+with \(1\le i<kT,\ 1\le s\le D\), and \(s\equiv ib-t\bmod a\).
+Since \(iL<a\), the representative
+\[
+                 s_0=\frac{\res{iK}{k}a+iL}{k}-t
+\]
+is less than \(a\).
+If \(k\mid i\), it lies in \([1,\Lambda]\), since
+\(L>t\) and \((T-1)L<\Lambda\). Otherwise it is greater
+than \(\Lambda\) by \(a/k\ge TL+\tau\) and \(t\le y\).
+Thus \(s=s_0+\ell a\) with \(0\le\ell\le\gamma\) for
+\(k\mid i\), and \(0\le\ell<\gamma\) otherwise.
+Fix \(i\bmod k\) and \(\ell\). Increasing \(i\) by \(k\)
+increases \(ib-s\) by \(kb-L\). Intersecting this
+progression with the translated block preserves its step,
+as does translating back. There are at most
+\((\gamma+1)+(k-1)\gamma\) choices.
+\end{proof}
+
+\section{A signed count of vertical tiles}\label{sign}
+
+For \(1\le j<k\) let
+\[
+              \rho_j=\res{d-jb}{a}.
+\]
+Place negative signs at \(d,\ a-1\) and all the \(\rho_j\).
+We will put one positive sign at 0 and one strictly inside
+each of the \(k\) gaps between successive negative signs
+in increasing order. These signs will alternate around the
+circle of \(a\) residues. Figure~\ref{fig:signs} gives
+an example with two gaps.
+
+\begin{lemma}\label{gaps}
+Each gap contains at least \(P\) interior integer positions.
+Under \eqref{empty} each contains a residue with \(D_i=0\).
+\end{lemma}
+\begin{proof}
+For \(1\le j<k\) we have exactly
+\[
+         k\rho_j=ia+kd-jL,\qquad i=\res{-jK}{k}.
+\]
+Indeed \(i\) ranges over \(1,\ldots,k-1\), and
+\(|kd-jL|<kL<a\), so the representative lies in
+\([0,ka)\). From \(d\) through the intermediate negative
+signs each successive distance is greater than \(a/k-L\),
+since the changes in \(j\) have magnitude less than \(k\).
+The last gap, ending at \(a-1\), has the same lower bound
+because \(d\le y\le L-2\). This also applies for \(k=1\),
+when there are no intermediate signs. Hence each open gap
+contains at least \(\fl{a/k}-L=P\) integers.
+
+For the second assertion use the translated block of
+Lemma~\ref{order}. A special column has coordinate
+\(ib-D+p\), with \(1\le i<kT,\ 0\le p<D\).
+Its relative residue \(j'\) must satisfy
+\[
+            kj'\equiv iL-k(D+t)+kp\pmod a .
+\]
+The right side lies in \([l,h]\), where
+\[
+        l=L-k(D+t),\qquad h=(kT-1)L-k(t+1).
+\]
+This interval contains \([-kL,kL]\), since \(D\ge TL-y\),
+\(t+1\le y,\ T\ge4\) and \(ky<L\).
+By \eqref{empty},
+\[
+              h-l=(kT-2)L+k(D-1)<a-k .
+\]
+For \(i=0,\ldots,k-1\), choose an integer \(g_i\) with
+\[
+                 ia+h<k g_i<(i+1)a+l .
+\]
+This is possible since the open interval has length
+greater than \(k\). These choices fall one in each gap,
+by the displayed formula for \(k\rho_j\), \(kd\le h\)
+and \(-k\ge l\). None of them is a special column residue
+in the block. As \(A_x=0\) on ordinary columns, this proves
+\(D_{g_i}=0\).
+\end{proof}
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[x=.042cm,y=.76cm]
+ \fill[mist] (0,0) rectangle (277,1);
+ \foreach \x/\w in {0/49,90/98,229/48}{
+    \fill[tilev] (\x,0) rectangle (\x+\w,1);}
+ \draw[frame] (0,0) rectangle (277,1);
+ \foreach \x in {49,90,188,229}{\draw[guide] (\x,0)--(\x,1);}
+ \foreach \x in {69,208}{
+    \draw[draw=deep,line width=.8pt] (\x+.5,0)--(\x+.5,1.3);
+    \node[note] at (\x+.5,1.65) {\(+\)};
+    \node[note] at (\x+.5,2.18) {\(\x\)};}
+ \draw[draw=deep,line width=.8pt] (.5,0)--(.5,1.3);
+ \node[note] at (.5,1.65) {\(+\)};
+ \node[note] at (.5,2.18) {\(0\)};
+ \foreach \x in {1,134,276}{
+    \draw[draw=clay,line width=.77pt] (\x+.5,-.3)--(\x+.5,1);
+    \node[note] at (\x+.5,-.65) {\(-\)};
+    \node[note] at (\x+.5,-1.19) {\(\x\)};}
+ \node[note] at (134.5,-1.79) {\(\rho_1\)};
+ \node[note] at (1.5,-1.79) {\(d\)};
+ \node[note] at (276.5,-1.79) {\(a-1\)};
+ \draw[guide] (1.5,-2.37)--(134.5,-2.37);
+ \draw[guide] (134.5,-2.37)--(276.5,-2.37);
+ \foreach \x in {1,134,276} \draw[guide] (\x+.5,-2.22)--(\x+.5,-2.52);
+ \node[note,fill=white] at (68,-2.37) {first gap};
+ \node[note,fill=white] at (205,-2.37) {second gap};
+\end{tikzpicture}
+\caption{Signs on the \(277\) residues for \(k=2,\ b=421,\ L=11\),
+\(T=5,\ D=54,\ t=0,\ d=1\). Here \(l=-97,\ h=97\).
+The darker bands contain every possible relative residue
+of a special column. The positive signs at 69 and 208
+are outside those bands. The signs at 0 and 1 are adjacent.}
+\label{fig:signs}
+\end{figure}
+
+Choose the positive sign in each gap to minimize \(D_i\)
+among the interior positions. Let \(M\) be the sum of these
+\(k\) minima, excluding the term at zero. Put
+\begin{equation}\label{delta}
+          \Delta=D_0-D_{a-1}-D_d-\sum_{j=1}^{k-1} D_{\rho_j} .
+\end{equation}
+
+\begin{lemma}\label{vertical}
+The vertical tiles imply \(\Delta+M\ge C\).
+\end{lemma}
+\begin{proof}
+Assign zero weight at the unsigned positions and use
+the indicated weights \(+1,-1\) at the others. Their sum in
+one period is zero, and the sum in the first \(d\) positions
+is one. By alternation, their sum in any consecutive part
+of a period, allowing wraparound, is at most one.
+
+Apply these weights to the column counts \(V_x\) in the
+block, starting with the positive sign at relative residue 0.
+A full vertical tile projection contributes zero. As in
+Lemma~\ref{short}, at most \(2\beta\) projections are cut
+by the block ends, and each contributes at most one.
+Equation~\eqref{cols} therefore gives
+\[
+                 \beta+z-k(\Delta+M)\le2\beta .
+\]
+Integer rounding proves the result.
+\end{proof}
+
+\section{Cancellation by horizontal starts}\label{horiz}
+
+We return to the physical block \([S,N)\). Figure~\ref{fig:tel} summarizes how the negative
+terms in \eqref{delta} account for all the intermediate
+columns in a count of horizontal starts.
+
+\begin{lemma}\label{horizontal}
+The horizontal tiles imply \(\Delta\le qr\).
+\end{lemma}
+\begin{proof}
+Remove the sites \(S\) and \(N-d\) if present. Each removed
+site contributes at most \(q\) to \(D_0\).
+Consider a remaining nonempty progression \(x_1<\cdots<x_u\)
+of Lemma~\ref{sites}. All the columns \(x_i-1\) and \(x_i+d\)
+are inside the block.
+
+Let \(\Pi(s)\) count horizontal tiles starting at or before
+column \(s\). On the block,
+\[
+            B_x=\Pi(x)-\Pi(x-b)=K(q+A_x).
+\]
+For a site \(x=x_i\), the increase \(B_x-B_{x-1}\)
+is at most the number of horizontal starts at \(x\).
+Counting even the starts through \(x+d\) and then subtracting
+the multiplicity at \(x+d\) gives
+\begin{equation}\label{first}
+ K(A_x-A_{x-1}-A_{x+d})
+           \le \Pi(x+d-b)-\Pi(x-1)+Kq .
+\end{equation}
+For \(i\ge2\), count starts back a further \(k-1\) tile
+lengths. All intermediate columns \(x+d-jb,\ 1\le j<k\),
+lie in the block since \(x=x_{i-1}+kb-L\). Using
+\(x+d-kb=x_{i-1}+d-L\le x_{i-1}-1\), we have
+\begin{align}
+ \Pi(x+d-b)
+    &=\Pi(x+d-kb)+K\sum_{j=1}^{k-1}(q+A_{x+d-jb})
+           \notag\\
+    &\le\Pi(x_{i-1}-1)+K\sum_{j=1}^{k-1}(q+A_{x+d-jb}) .
+           \label{expand}
+\end{align}
+Summing \eqref{first}, with \eqref{expand} for \(i\ge2\),
+leaves just two terms in \(\Pi\), with difference
+\[
+                 \Pi(x_1+d-b)-\Pi(x_u-1).
+\]
+Its negative counts at least \((u-1)kKq\) starts.
+Indeed count the starts in \((u-1)k\) disjoint intervals
+of \(b\) consecutive columns ending at \(x_u-1,\ x_u-1-b,\ldots\).
+Each right endpoint belongs to the block and these intervals
+fit in \((x_1+d-b,x_u-1]\), since
+\[
+       x_u-x_1=(u-1)(kb-L),\qquad (u-1)L+d<b .
+\]
+Each interval therefore contributes at least \(Kq\).
+After dividing by \(K\) we obtain
+\begin{equation}\label{tel}
+ \sum_{i=1}^{u}(A_{x_i}-A_{x_i-1}-A_{x_i+d})
+        \ \le\ q+\sum_{i=2}^{u}\sum_{j=1}^{k-1} A_{x_i+d-jb}.
+\end{equation}
+This includes a progression of length one.
+
+For a fixed \(j\), the intermediate columns on the right
+are distinct across all progressions. They have relative
+residue \(\rho_j\), so their terms sum to at most \(D_{\rho_j}\).
+The two subtracted sums on the left are similarly at most
+\(D_{a-1}\) and \(D_d\). The positive terms account for
+\(D_0\) except for the two possible endpoint sites. Thus
+\[
+            \Delta\le 2q+(k\gamma+1)q=qr .
+\]
+\end{proof}
+
+\begin{proof}[Conclusion of the upper bound in Theorem~\ref{main}]
+By Lemmas~\ref{vertical} and~\ref{horizontal}, every block
+with \(d>0\) has \(M\ge C-qr>0\). This rules out
+\eqref{empty} by Lemma~\ref{gaps}.
+For \eqref{bound}, such a block contributes at least
+\(Cd+PM\) to the sum of \(A_x\).
+The first term uses relative residues \(0,\ldots,d-1\)
+by Lemma~\ref{short}. The second uses the disjoint open
+gaps, each with at least \(P\) positions. There is at least
+one such block, and \(\sum d=y\). Thus \eqref{bound} follows from
+\[
+             qD=\sum_x A_x\ge Cy+P(C-qr).\qedhere
+\]
+\end{proof}
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[x=1cm,y=.77cm]
+ \node[note,anchor=east] at (-.3,2.4) {\(i=1\)};
+ \node[note,anchor=east] at (-.3,1.3) {\(i=2\)};
+ \node[note,anchor=east] at (-.3,.2) {\(i=3\)};
+ \foreach \x/\y/\w in {0/2.4/1.85,1.55/1.3/3.85,5.1/.2/3.85}{
+   \fill[tileh] (\x,\y-.24) rectangle (\x+\w,\y+.24);
+   \draw[frame] (\x,\y-.24) rectangle (\x+\w,\y+.24);}
+ \draw[guide,dashed] (1.55,1.3)--(1.55,2.4);
+ \draw[guide,dashed] (1.85,1.3)--(1.85,2.4);
+ \draw[guide,dashed] (5.10,.2)--(5.10,1.3);
+ \draw[guide,dashed] (5.40,.2)--(5.40,1.3);
+ \draw[guide] (3.55,1.05)--(3.55,1.55);
+ \draw[guide] (7.1,-.05)--(7.1,.45);
+ \node[note,anchor=south] at (.925,2.87) {first term};
+ \node[note,anchor=south] at (5.25,2.0) {overlap of length \(L-d\)};
+ \draw[lead] (5.25,1.96)--(5.25,1.57);
+ \draw[lead] (3.66,2.11)--(1.77,1.56);
+ \draw[guide] (0,-1.05)--(8.95,-1.05);
+ \foreach \x in {.95,2.95,4.95,6.95}{
+     \fill[tilev] (\x,-1.3) rectangle (\x+2,-.8);
+     \draw[frame] (\x,-1.3) rectangle (\x+2,-.8);
+     \node[note] at (\x+1,-1.05) {\(b\)};}
+ \node[note,anchor=north] at (4.95,-1.55)
+        {four disjoint intervals of starts};
+\end{tikzpicture}
+\caption{The count for three sites and \(k=2\), schematically.
+Each of the last two contributions reaches back far enough
+to overlap the preceding one. Together the three contain four
+disjoint intervals of \(b\) consecutive columns, each ending
+inside the block. This accounts for four of the five copies
+of \(Kq\) in \eqref{first}--\eqref{expand}.}
+\label{fig:tel}
+\end{figure}
+
+\section{A construction with indexed grids}\label{lower}
+
+We give the matching lower bound for the family in
+Section~\ref{fam}. The same construction provides a
+lower bound on other boards. It uses the repeated exchanges
+of \cite{Turns,Wide}. For completeness we specify every
+rectangle of the grid description and verify its count.
+
+\begin{proposition}\label{stack}
+Assume \eqref{basis}--\eqref{size} and
+\[
+     \beta\ge k,\qquad
+     w=\res{D b^{-1}}{a},\qquad Q>qw ,
+\]
+where \(b^{-1}\) is the inverse modulo \(a\).
+A packing exists with excess
+\begin{equation}\label{lowercost}
+      e_{\rm lay}=w\tau+k\res{W-qwb}{a}
+                        +(\beta-k)\res{W}{a}.
+\end{equation}
+It has at most \(3q+4\) grids. Any grid can be read by
+its index in polynomial bit time.
+\end{proposition}
+
+\begin{proof}
+Write \(G=kb,\ U_0=kb-L=Ka,\ X=wb\).
+We have \(1\le w<a\) since \(\Lambda>0\).
+Thus \(0<D<X\), \(a\mid X-D\) and \(W>qX\).
+
+First use the region of height \(qU_0+G\) at the bottom.
+For \(i=0,\ldots,q-1\), place the following three grids,
+with horizontal tiles in the first two and vertical tiles
+in the third.
+\begin{equation}\label{boxes}
+\begin{array}{ll}
+  [0,(i+1)X)        &\times [iU_0+G,(i+1)U_0+G),\\
+  {}[(i+1)X-D,W)      &\times [iU_0,(i+1)U_0),\\
+  {}[iX,(i+1)X-D)     &\times [iU_0,iU_0+G).
+\end{array}
+\end{equation}
+A final vertical grid in \([qX,W)\) at height \(qU_0\)
+above the base has height \(G\). Trim its width down to
+a multiple of \(a\), omitting it if empty.
+The divisibilities of all horizontal lengths follow from
+\(b\mid X,\ b\mid W+D\). The vertical grids have width
+divisible by \(a\).
+
+To check separation, view a height-\(G\) stack rising past
+successive horizontal groups of height \(U_0\).
+On \([iX,(i+1)X-D)\), the first \(i\) groups have moved
+below the stack, and the others are still above it.
+In the intervening interval \([(i+1)X-D,(i+1)X)\)
+both copies of group \(i\) are present in place of
+the stack and that group. They are separated by height
+\(G-U_0=L\). To the right of \(qX\), all
+groups are below the final stack. This proves disjointness
+and gives waste \(qDL+G\res{W-qX}{a}\).
+
+The height remaining above this region is
+\(Ra+(\beta-k)b\).
+In the next \(Ra=zb+\tau\) units of height, fill
+\([0,X-D)\) with \(z\) vertical bands, leaving height
+\(\tau\) vacant. Fill \([X-D,W)\) with \(R\) horizontal
+rows, which fit exactly. Finally, if \(\beta>k\), fit
+\(\beta-k\) more vertical bands at the top, trimming their
+width to a multiple of \(a\). The total waste is
+\[
+ qDL+kb\res{W-qX}{a}
+      +\tau(X-D)+(\beta-k)b\res{W}{a}=DF+b e_{\rm lay}.
+\]
+There are \(3q\) slots in \eqref{boxes}, one for the final
+stack and two or three for the upper part. The formulas
+use a fixed number of arithmetic operations once \(w\) is
+known. Figure~\ref{fig:stack} shows the bottom region for
+the opening example.
+\end{proof}
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[x=.006cm,y=.016cm]
+ \fill[ink] (0,0) rectangle (2050,171);
+ \fill[tileh] (0,61) rectangle (854,116);
+ \fill[tileh] (0,116) rectangle (1708,171);
+ \fill[tileh] (825,0) rectangle (2050,55);
+ \fill[tileh] (1679,55) rectangle (2050,110);
+ \fill[tilev] (0,0) rectangle (825,61);
+ \fill[tilev] (854,55) rectangle (1679,116);
+ \fill[tilev] (1708,110) rectangle (2050,171);
+ \foreach \i in {1,...,14}{
+   \draw[guide] (55*\i,0)--(55*\i,61);
+   \draw[guide] (854+55*\i,55)--(854+55*\i,116);}
+ \foreach \i in {1,...,6}
+   \draw[guide] (1708+55*\i,110)--(1708+55*\i,171);
+ \foreach \i in {1,...,13}
+   \draw[guide] (61*\i,61)--(61*\i,116);
+ \foreach \i in {1,...,27}
+   \draw[guide] (61*\i,116)--(61*\i,171);
+ \foreach \i in {1,...,20}
+   \draw[guide] (825+61*\i,0)--(825+61*\i,55);
+ \foreach \i in {1,...,6}
+   \draw[guide] (1679+61*\i,55)--(1679+61*\i,110);
+ \draw[frame] (0,0)--(0,171)--(2050,171);
+ \draw[frame] (0,0)--(2050,0);
+ \draw[frame] (0,61)--(825,61)--(825,0);
+ \draw[frame] (854,55) rectangle (1679,116);
+ \draw[frame] (1708,171)--(1708,110)--(2050,110);
+ \draw[frame] (0,116)--(1708,116)--(1708,110);
+ \draw[frame] (825,55)--(2050,55);
+ \draw[frame] (825,61)--(854,61)--(854,55);
+ \draw[frame] (1679,110)--(1708,110);
+ \node[note,fill=tilev] at (390,31) {stack};
+ \node[note,fill=tilev] at (1266,86) {stack};
+ \node[note,fill=tilev] at (1870,140) {\(\cdots\)};
+ \node[note,fill=tileh] at (1870,84) {\(\cdots\)};
+ \node[note,fill=tileh] at (1870,26) {\(\cdots\)};
+ \draw[lead] (930,-18)--(843,51);
+ \node[note,anchor=north] at (935,-22) {\(29\times6\) gap};
+ \draw[lead] (1600,195)--(1689,121);
+ \node[note,anchor=south] at (1596,197) {\(29\times6\) gap};
+ \node[note,anchor=south] at (400,197) {height \(171\)};
+ \node[note,anchor=north] at (0,-22) {\(0\)};
+\end{tikzpicture}
+\caption{Two exchanges with \(X=854,\ D=29,\ G=61,\ U_0=55\).
+Only the first \(2050\) units of width are shown.
+Heights are exaggerated. Each exchange leaves a dark gap.
+This gives a second construction for Theorem~\ref{opening}.}
+\label{fig:stack}
+\end{figure}
+
+\section{An exact family}\label{fam}
+
+The next specialization permits all the main parameters,
+including the numbers of progressions and of groups in the
+construction, to grow simultaneously.
+
+\begin{theorem}\label{big}
+Choose integers \(k\ge1,\ q\ge2,\ \gamma,h,p,j\ge0\)
+and
+\[
+         \ell\ge T\ge4k\gamma+5,\qquad p\ge\gamma .
+\]
+If \(k>1\), require \(p\ge1\).
+Define
+\begin{equation}\label{data}
+\begin{aligned}
+  \beta&=k,&  \tau=y&=1+kh,& L&=k\ell\tau+1,\\
+  z&=k((T-1)q+1)-1,& a&=zL+k\tau,&
+  b&=pa+(a+L)/k,\\
+  w&=kT+z,& Q&=(q+1)w+(z^2+a)/k+ja .
+\end{aligned}
+\end{equation}
+Take \(D,F,W,H\) from \eqref{walls}. Then
+\[
+        \opt(W,H;a,b)=\fl{\frac{WH}{ab}}-1 .
+\]
+At most \(3q+3\) grids suffice. Every smaller positive
+request is feasible with the same description, by dropping
+tiles.
+\end{theorem}
+\begin{proof}
+We have \(z\equiv-1,\ L\equiv1,\ a\equiv-1\bmod k\),
+so the two divisions in \eqref{data} are exact.
+The relations
+\[
+ kb=(kp+1)a+L,\qquad zb+\tau=(zp+(z+1)/k)a
+\]
+give \eqref{basis}. Any common divisor of \(a,b\) divides
+\(L,\tau\), so the tile sides are coprime.
+The condition on \(p\) gives \(b>a\), and
+\((a+L)/k=((T-1)q+1)L+\tau\). Consequently
+\[
+ D+F+E\le\gamma a+(T+q+1)L-2\tau-1<b ,
+\]
+as \((T-2)q>T\). Also \(W\ge b,\ L>E,\ L>2k\tau\).
+
+For the remaining comparisons observe that
+\[
+  z\ge k(2T-1)-1,\qquad
+  P\ge(2T-3)L,\qquad U\ge(T-2)L .
+\]
+In particular \(U\ge E\), as required in \eqref{size}.
+Also
+\[
+       \frac{c}{kq}=T-1-\frac1{kq}\ge 4k\gamma+\frac72 .
+\]
+Thus \(C>qr\), and \eqref{clean} follows from
+\(U-E+\tau>(U+1)/2\) and \(a-k\Lambda<k(U+1)\).
+
+When \(k=1,\ \gamma=0\) we have
+\(a\ge(2T-2)L+\tau>(T-2)L+D\), giving \eqref{empty}.
+Otherwise \(C\ge q(2k\gamma+4)\).
+Indeed for \(k>1\) we have \(C=(T-1)q\), and for
+\(k=1,\ \gamma\ge1\) the same expression minus one suffices.
+Moreover
+\[
+         D<(k\gamma+1)P .
+\]
+To see this, use \(a<k(P+L+1)\) and
+\(k\gamma(L+1)+TL\le(2T-3)L\le P\), by
+\(T\ge4k\gamma+5\). Hence \(C(P+y)>q(rP+D)\).
+In all cases Theorem~\ref{main} excludes \(e\le E\).
+
+For the construction, \(0<w<a\) and
+\(wb\equiv TL-\tau\equiv D\bmod a\).
+As \(Q>qw\), Proposition~\ref{stack} applies.
+Set \(r_0=(a-z\tau)/k\), an integer with \(0<r_0<a\)
+since \(L\equiv\tau\bmod k\).
+We have
+\[
+   k(W-qwb)\equiv k(Q-(q+1)w)b\equiv z^2 b
+                     \equiv-z\tau\equiv k r_0\pmod a .
+\]
+As \(\gcd(k,a)=1\), the trim is \(r_0\).
+The excess in \eqref{lowercost} is exactly
+\(w\tau+kr_0=E+a\).
+One tile more would have waste \(DF+bE\), between zero
+and \(ab\), since \(D<b\) and \(F+E<a\).
+This identifies the area bound and proves the claim.
+\end{proof}
+
+\subsection{Scale}
+For example, set \(X=2^N\) with \(N\ge1\), take
+\(k=q=\gamma=h=p=j=X\), and set \(T=\ell=4X^2+5\).
+The four dimensions and the optimum all grow at least as
+fast as \(2^N\) and have \(O(N)\) bits.
+Normalization does not shorten either wall.
+Even the number \(3q+3\) of slots in this construction
+is exponential in the input length.
+
+\subsection{Comparison at the proposed last tile}
+Take \(k=1,\ \gamma=0\) in \eqref{data}.
+In the notation of \cite[Section 2]{Wide} there is one
+layer, \(x=L-\tau>(T-1)\tau\), and the supply test for
+excess \(E\) is
+\[
+                (T-1)q\ge c=(T-1)q-1 .
+\]
+The necessary width comparison there is \(Q\ge Q_*\)
+with \(Q_*=(m+1)w-Tz\). Here
+\(Q=Q_*+(j+1)a\), so that comparison holds too.
+In contrast, \eqref{empty} applies and \(3q<c\).
+This separates the stated necessary comparisons in the same
+wall order. It makes no assertion about every other packing
+test on an individual board.
+
+
+\section{Allowing exceptional columns}\label{robust}
+
+So far the argument has forced every sample to be clean
+before comparing the two orientations. We now extend the
+exclusion to an interval of excesses. In this larger
+interval the sample totals allow extra turns and some
+columns can be exceptional. We bound how much the lengths
+of our blocks can change, and then choose signs avoiding
+all the changed positions.
+
+\begin{theorem}\label{more}
+Assume \eqref{basis}--\eqref{size} with
+\[
+              \gamma=0,\qquad z\ge2kT,\qquad c>3kq .
+\]
+For a nonnegative integer \(\delta\), put
+\begin{equation}\label{robustpars}
+      p=\fl{\delta/\tau},\qquad V=kT+p,\qquad M=2V\delta .
+\end{equation}
+Here \(M\) denotes a bound on exceptional columns.
+Assume
+\begin{equation}\label{robustcond}
+\begin{gathered}
+ V\le z,\qquad y>2M,\qquad b>D+F+E+\delta,\\
+ L>\max\{E+\delta,\ k(y+\tau+\delta),\ y+(k+3)M+1\}.
+\end{gathered}
+\end{equation}
+When \(p>0\) require also
+\begin{equation}\label{remcond}
+           C(L+ky-2kM)>kqD .
+\end{equation}
+Every packing has \(e>E+\delta\).
+The largest \(\delta\) passing these comparisons is
+computable in polynomial bit time.
+\end{theorem}
+
+\subsection{Bounding the number of turns}
+Suppose \(e\le E+\delta\).
+The proof of \eqref{totals} applies with \(E+\delta\)
+in place of \(E\). Indeed \(E+\delta<L<D\) and
+\(E+\delta+F<b-D\). We obtain
+\[
+               e=\tau v+\lambda,\qquad 1\le v\le V ,
+\]
+with the same sample totals and \(J_x\le1\) on clean columns.
+
+In fact \(v\ge kT\). If \(v<kT\), use the walks of
+Lemma~\ref{walk}. For \(j\le v\) we have
+\[
+   \lambda\le(kT-j)\tau+\delta,\qquad
+       -(kT-j)L+ky<-k\lambda
+\]
+by \eqref{robustcond}. Also \(a-kD\ge k(E+\delta+1)\)
+by \(z\ge2kT,\ L>E+\delta\).
+The proof of Lemma~\ref{pure} would force an extra step
+at an offset \(0\le s<D\) with \(\res{ks}{a}\ge kD\),
+which is impossible. Hence
+\begin{equation}\label{range}
+                kT\le v\le V,\qquad 0\le\lambda\le\delta .
+\end{equation}
+
+Use maximal runs of columns containing no clean nonpeak
+and at least one clean peak. Call them enlarged blocks.
+Every adjoining column is a clean nonpeak. The enlarged
+blocks together contain at most \(M\) exceptional columns.
+Indeed, fix an exceptional residue and the maximal circular
+run of exceptional residues containing it. At each occurrence
+of this residue in an enlarged block, a clean neighbor of that
+run on at least one side is present as a peak. This also
+holds at a wall since the block contains a clean peak.
+Each of the two neighboring samples offers at most \(v\)
+peaks, and each such peak determines at most one occurrence
+on its specified side. Thus there are at most \(2v\)
+occurrences per exceptional residue, and \eqref{range}
+proves the assertion.
+
+By \eqref{totals}, their total block length is
+\begin{equation}\label{totalextended}
+                      vb-D+\epsilon,\qquad |\epsilon|\le M .
+\end{equation}
+In fact counting only the clean peaks subtracts at most
+\(v\delta\) from \(vb-D\), and we add back at most \(M\)
+exceptional columns.
+
+\begin{lemma}\label{discard}
+Under \eqref{robustcond} and, when needed, \eqref{remcond},
+we have \(v=kT\). There is an enlarged block of length
+\(na+d\) containing \(u\) exceptional columns with
+\[
+                         u<d\le y+2M .
+\]
+\end{lemma}
+\begin{proof}
+Write each block length as \(na+d,\ 0\le d<a\) and let
+\(u\) be the local count of exceptional columns. A relative
+residue of this block is called safe if none of its columns
+is exceptional. At most \(u\) relative residues are unsafe.
+
+Take the signed remainder \(d'=d-a\) if \(a-d\le u\)
+and \(d'=d\) otherwise. The negative remainders have total
+magnitude at most \(M\). If \(d'>0\), there is a safe
+relative residue at least \(d\). Comparing it with each
+safe residue \(i<d\) gives \(D_i\ge C\) by the proof of
+Lemma~\ref{short}. The adjoining columns still bound the
+cut projections by \(2\beta\). We therefore have at least
+\(C(d-u)\) units of \(A_x\) at clean positions in the block.
+The clean samples have total at most \(qD\) by \eqref{totals}.
+Consequently the sum of positive remainders is at most
+\(qD/C+M\). Write \(S_*\) for the sum of all signed remainders.
+Then \eqref{totalextended} gives
+\begin{equation}\label{interval}
+\begin{aligned}
+    -2kM&\le k(S_*-\epsilon)\le kqD/C+2kM,\\
+         k(S_*-\epsilon)&\equiv (v-kT)L+ky\pmod a .
+\end{aligned}
+\end{equation}
+
+If \(v>kT\), then \(p>0\). The indicated representative is
+at least \(L+ky\), strictly above the interval by
+\eqref{remcond}. The next smaller representative is below
+\(-2kM\), since \(p\le z-kT\) and
+\[
+              a-pL-ky\ge kTL+k\tau-ky>2kM .
+\]
+This proves \(v=kT\).
+
+Now \eqref{totalextended} itself gives
+\(S_*\equiv y+\epsilon\bmod a\), since \(kTb-D=TKa+y\).
+We have \(-M\le S_*\le qD/C+M<D/3+M\).
+As \(2M<y<L,\ D<TL,\ a\ge 2kTL\), only
+\(S_*=y+\epsilon\) is possible.
+In particular \(S_*>M\), so some positive remainder
+exceeds its block's exceptional count \(u\).
+The sum of positive remainders is at most \(y+2M\)
+by the bound on negative remainders.
+\end{proof}
+
+\subsection{Moving the signs away from exceptions}
+
+Fix the block of Lemma~\ref{discard} and choose a safe
+\(s<d\). As \(D_s\ge C>3q\), at least four special
+columns of that relative residue occur in the block.
+Use them as the sites.
+
+Two special columns differ by \(ib+\sigma\), where \(i\)
+is the difference of their quotients on division by \(b\)
+and \(\sigma\) the difference of their special offsets.
+For an increasing pair \(0\le i\le kT\) and \(|\sigma|<D\),
+since the total block length is at most \(kTb-D+M\)
+and \(M<b\). For two sites the distance is a positive
+multiple of \(a\), so \(i>0\) since \(D<a\). Hence
+\[
+       iL+k\sigma\equiv0\bmod a,\qquad
+       |iL+k\sigma|\le kTL+k(D-1)<a .
+\]
+Thus \(\sigma=-iL/k\), and the distance is \(iKa/k\).
+It follows that \(k\mid i\) and \(i<kT\), the latter
+because \(D<TL\). All intermediate positions at step
+\(Ka\) are special, as their offsets decrease by \(L\),
+and safe, as they have the same relative residue.
+All sites therefore form one progression of length at most \(T\).
+
+Choose \(1\le b_0\le u+1\) such that relative residue
+\(a-b_0\) is safe. Choose \(0\le h\le ku\) so that
+all the \(k\) relative residues
+\[
+              r_j=\res{d+h-jb}{a},\qquad 0\le j<k,
+\]
+are safe. This is possible since each unsafe residue
+excludes at most \(k\) choices. Indeed
+\(d+h+b_0\le y+(k+3)M+1<L<a\).
+Put negative signs at \(a-b_0\) and these \(k\) residues,
+and a positive sign at \(s\).
+
+We can place a safe positive sign in each intervening
+gap where there are no special columns of that relative
+residue. To see this, choose an interior site as reference.
+A special column of relative residue \(r'\) differs from
+it by some \(ib+\sigma\), of either sign. Then
+\[
+                 kr'\equiv ks+iL+k\sigma\pmod a .
+\]
+Use the separate minima and maxima of \(i\) and \(\sigma\)
+to enclose the right side in an interval \([l,h']\).
+Its length is at most \(kTL+k(D-1)\), by the bounds on
+pairs of special columns. The two neighboring sites give
+\(i=\pm k,\ \sigma=\mp L\), hence
+\([-kL,kL]\subseteq[l,h']\) since \(0\le s<L\).
+Now
+\[
+                 a-(h'-l)\ge k(y+1)>k(u+1).
+\]
+Thus for each \(i=0,\ldots,k-1\) we have at least \(u+1\)
+choices of \(g_i\) with \(ia+h'<kg_i<(i+1)a+l\).
+Choose a safe one. As in Lemma~\ref{gaps}, these positions
+are in the required gaps since
+\(kr_j=\res{-jK}{k}a+k(d+h)-jL\) for \(1\le j<k\).
+The signs alternate and sum to one in the first \(d\)
+positions. Every signed column is a clean peak, so the
+vertical count in Lemma~\ref{vertical} gives
+\begin{equation}\label{shifted}
+       \Delta'=D_s-D_{a-b_0}-\sum_{j=0}^{k-1}D_{r_j}\ge C .
+\end{equation}
+
+\begin{proof}[Completion of Theorem~\ref{more}]
+For the horizontal count set \(p_1=s+b_0,\ p_2=d+h-s\).
+We have \(p_1+p_2<L\). Remove sites \(x\) for which
+\(x-p_1\) or \(x+p_2\) lies outside the block. At most one
+is removed at each end. Repeat \eqref{first} with
+\(x-p_1,\ x+p_2\) in place of \(x-1,\ x+d\), respectively.
+Indeed \(B_x-B_{x-p_1}\) is at most the number of horizontal
+starts in \((x-p_1,x]\). The peak formula for \(B\) here and in
+\eqref{expand} uses safe residues at \(x-p_1,x\) and
+\(x+p_2-jb\) for \(0\le j<k\).
+For two consecutive retained sites \(x',x\),
+\[
+                x+p_2-kb=x'+p_2-L\le x'-p_1 .
+\]
+The same cancellation applies. The \(b\)-spaced endpoints
+used for the final lower bound on starts fit since
+\((T-1)L+p_1+p_2<b\). They are all clean, as each agrees
+modulo \(b\) with the last retained site minus \(p_1\).
+Thus \eqref{tel} gives \(\Delta'\le3q\), including the two
+removed endpoint allowances. This contradicts \eqref{shifted}.
+
+The left side of \eqref{remcond} decreases with \(\delta\),
+and every test in \eqref{robustcond} is monotone in the
+same sense. Requiring \eqref{remcond} only from
+\(\delta=\tau\) onward preserves this property.
+The test passes at zero and fails at \(L-E\).
+Binary search gives the last admissible value.
+\end{proof}
+
+\subsection{An interval of exact answers}
+
+\begin{corollary}\label{intervalfamily}
+Let \(q\ge3,\ d\ge1\) be integers. Put
+\begin{equation}\label{extendeddata}
+\begin{aligned}
+ z&=4q+1,& y&=8(q+5)q+1,& L&=2y+1,\\
+ a&=zL+1,& b&=da+L,& w&=5+yz,\\
+ D&=5L-y,& F&=qL-1,& H&=(5q+2)b-F .
+\end{aligned}
+\end{equation}
+For integers \(Q\ge(5q+2)w-5z\) set \(W=Qb-D\).
+If
+\[
+               5\le e_0=\res{QH-(5q+2)D}{a}\le5+q ,
+\]
+then
+\[
+                 \opt(W,H;a,b)=\fl{\frac{WH}{ab}}-1 .
+\]
+The comparison on \(e_0\) selects \(q+1\) residue classes
+of \(Q\) modulo \(a\).
+\end{corollary}
+\begin{proof}
+Take \(k=\beta=\tau=1,\ T=5,\ \gamma=0,\ \delta=q\).
+The tile sides are coprime since \(a=zL+1\). We have
+\(c=C=4q,\ E=5,\ V=5+q\le z,\ M=2(5+q)q,\ y=4M+1\).
+In particular \(L>y+4M+1\) and
+\(D+F+E+\delta<(5+q)L<b\).
+The remaining size conditions follow at once.
+The margin in \eqref{remcond} is
+\[
+      4q(L+y-2M)-q(5L-y)=q(4M+2)>0 .
+\]
+Thus Theorem~\ref{more} excludes all excesses through \(5+q\).
+As \(0<DF+be_0<ab\) by \(F+5+q<a\),
+the area bound has precisely the excluded excess \(e_0\).
+
+Now \(wb\equiv D\bmod a,\ 0<w<a,\ Q>qw\).
+The construction gives excess
+\(w+\res{W-qwb}{a}\), strictly between \(e_0\) and
+\(e_0+2a\), since \(w>5+q\). It is congruent to \(e_0\),
+so it is exactly \(e_0+a\). Finally \(H\equiv b\bmod a\)
+is invertible, proving the residue count.
+\end{proof}
+
+For \(q=3,\ d=1\), the tile sides are \(5032,5419\)
+and the pallet height is \(90\,963\).
+Figure~\ref{fig:interval} illustrates how \eqref{interval}
+rules out the extra turns. With \(Q=47\,705-13i\),
+\(i=0,1,2,3\), we obtain
+\[
+\begin{array}{r|r|r|r}
+ i& W & e_0 &\text{maximum}\\\midrule
+ 0&258\,511\,653&5&862\,352\\
+ 1&258\,441\,206&6&862\,117\\
+ 2&258\,370\,759&7&861\,882\\
+ 3&258\,300\,312&8&861\,647
+\end{array}
+\]
+More generally the potential extra turns and the number
+of selected width classes both grow exponentially in the input
+length if \(q=2^N,\ d=1\) and we take the first eligible width
+in each class at or above the stated threshold. Indeed then
+all dimensions and counts are bounded by fixed powers of \(q\).
+
+\begin{figure}[!b]
+\centering
+\begin{tikzpicture}[x=.0081cm,y=.82cm]
+ \fill[tileh] (-96,0) rectangle (531.5,.72);
+ \draw[frame] (-96,0) rectangle (531.5,.72);
+
+ \draw[guide] (-110,0)--(1380,0);
+ \node[note,anchor=north] at (-96,-.15) {\(-96\)};
+ \node[note,anchor=north] at (531.5,-.15) {\(531.5\)};
+ \foreach \x/\n in {193/5,580/6,967/7,1354/8}{
+    \draw[guide] (\x,0)--(\x,1.24);
+    \filldraw[fill=tilev,draw=ink] (\x,1.24) circle[radius=2.2pt];
+    \node[note] at (\x,1.78) {\(v=\n\)};
+    \node[note] at (\x,2.28) {\(\x\)};}
+ \node[note,fill=tileh] at (219,.36) {permitted interval};
+\end{tikzpicture}
+\caption{The interval in \eqref{interval} at \(q=3\).
+The four points are the possible representatives
+\((v-5)L+y\). Only \(v=5\) is possible.
+Translating a point by any nonzero multiple of \(5032\)
+also puts it outside the interval.}
+\label{fig:interval}
+\end{figure}
+
+\section{Recognition and certificates}\label{verify}
+
+\subsection{One modular minimum}
+The following calculation recovers \(k,L\) even when
+\(\beta<k\). In Theorem~\ref{main} a rejection requires
+\(c>kqr\), since \(D\ge ry\). Thus \(z>3kq\)
+and \(m<2z\le a\). We only need to recognize the
+parameter ranges giving such a rejection.
+
+\begin{lemma}\label{minimum}
+Under these conditions the minimum of
+\(\res{-ib}{a}\) for \(1\le i<m\) is \(\tau\),
+uniquely attained at \(i=z\).
+\end{lemma}
+\begin{proof}
+The pairs \((i,s)\) with \(s\equiv ib\bmod a\) form a
+lattice of index \(a\). Its two vectors \((k,L),(z,-\tau)\)
+are a basis because their determinant is \(-a\).
+If \(1\le i<m,\ 0<t<\tau\) and \((i,-t)\) is a lattice
+point, write
+\[
+        (i,-t)=u(k,L)+v(z,-\tau).
+\]
+Then \(v=(iL+kt)/a>0\).
+The condition \(t=v\tau-uL<\tau\) implies \(u>0\),
+so \(v\ge2\) by \(L>\tau\). This forces \(i>2z\).
+Zero residues are impossible and distinct indices have
+distinct residues by coprimality. The vector \((z,-\tau)\)
+attains the stated minimum.
+\end{proof}
+
+\begin{proof}[Recognition in Theorem~\ref{main}]
+Normalize as in Section~\ref{test}. For each order of the
+walls recover
+\[
+       D=\res{-W}{b},\quad F=\res{-H}{b},\quad
+       \beta=\res{Hb^{-1}}{a},\quad m=(H+F)/b-\beta .
+\]
+Check \(1\le\beta<m\le a\).
+Lemma~\ref{minimum} gives \(\tau,z\), after which
+three exact divisions give
+\[
+            q=(zF+m\tau)/a,\qquad
+            k=(m-z)/q,\qquad L=(F+\tau)/q .
+\]
+These identities follow directly from \eqref{basis}--\eqref{walls}.
+Recover \(\gamma,\Lambda\) by division of \(D\) by \(a\),
+then \(T=\ce{\Lambda/L}\), \(y=TL-\Lambda\) and
+\(Q=(W+D)/b\). Check all conditions, signs and
+divisibilities, discarding any order that fails.
+
+For clarity, one can find the minimum by binary search in
+the residue value. For \(0\le t<a\), the number of
+\(1\le i<m\) with \(\res{-ib}{a}\le t\) is
+\[
+           \sum_{i=1}^{m-1}
+           \left(\fl{\frac{-ib}{a}}-
+                        \fl{\frac{-ib-t-1}{a}}\right).
+\]
+Both sums use the Euclidean recurrence of
+\cite[Section 6]{Central}. To recall the calculation,
+write \(S(n,M,p,s)=\sum_{i=0}^{n-1}\fl{(pi+s)/M}\).
+Remove the quotients in the divisions of \(p,s\) by \(M\),
+adding their contributions by the triangular sum and the
+constant sum. With \(0\le p,s<M,\ n>0\), let
+\(h=\fl{(p(n-1)+s)/M}\). The value is zero if \(h=0\),
+and otherwise
+\[
+       S(n,M,p,s)=nh-S(h,p,M,M-s+p-1).
+\]
+Indeed for levels \(1\le j\le h\) the first qualifying
+index is \(\ce{(Mj-s)/p}\). The positive moduli therefore
+follow Euclidean division. The attaining index is found
+by modular inversion. This proves polynomial bit time.
+\end{proof}
+
+\subsection{A literal binary word}
+For either successful order compute the upper bound in
+\eqref{opt}, replacing \(E\) by \(E+\delta\) when
+Theorem~\ref{more} applies. Use the count from \eqref{lowercost} as a lower
+bound if Proposition~\ref{stack} applies, and zero otherwise.
+The reader takes the order giving the smaller upper bound,
+breaking a tie by the larger lower bound and then by the
+original wall order.
+
+\begin{theorem}\label{word}
+Let \(b_0\) be the bit length of \(\max(A,B,u,v)\) in the
+original input. A word of length \(14b_0+1\) can certify
+feasibility in polynomial bit time. Acceptance is sound on
+all inputs. Whenever the two bounds agree, a word is
+accepted for a request if and only if the request is feasible.
+\end{theorem}
+\begin{proof}
+The word consists of the following fourteen unsigned
+\(b_0\)-bit fields, most significant bit first, and one bit
+indicating reversal of the wall order.
+\[
+      W,\ H,\ a,\ b,\ z,\ k,\ L,\ \tau,\ \beta,\ q,\ T,\
+                         \gamma,\ y,\ g .
+\]
+Every field is at most the largest original length by
+\eqref{basis}--\eqref{size} and \(m<2z\le a\).
+Reject lengths other than \(14b_0+1\). Recompute the
+parameters and selected order by the recognition procedure.
+Require the word to agree exactly, require the construction
+to apply and check that its count reaches the request. There are
+only a fixed number of fields. The operations in the
+construction and count use integers of bit length linear
+in the input length.
+
+An accepted word gives the packing of
+Proposition~\ref{stack}, scaled and transposed back to the
+original units when necessary. If the count exceeds the
+request, drop tiles in reverse grid order, using reverse
+row order and then reverse column order within a grid.
+This choice never affects feasibility.
+Conversely, when the bounds agree, any feasible positive
+request is at most the lower count and the recomputed word
+is accepted. Neither direction of the test needs to visit
+the individual grids or tiles.
+\end{proof}
+
+For Theorem~\ref{opening} the word has \(183\) bits.
+Theorem~\ref{big} gives a family of exact cases with
+unbounded word length. A verification failure excludes
+only the proposed certificate. Outside a matching case
+the two bounds can leave an undecided interval.
+
+\section*{Scope and contributions}
+The proof gives an obstruction for arbitrary placements on
+the stated boards and a matching construction in specific
+families. The existence of polynomial-bit certificates on
+all affirmative inputs to Problem~55 remains open.
+
+Nazeeh Abdul-Hadi chose the problem, directed this investigation
+and specified the verification and presentation requirements.
+OpenAI Codex developed the mathematics, text, drawings and
+replay software. The proofs here are written arguments.
+Computational checks test the alternating signs, progression
+counts, binary words and physical layouts.
+
+\begin{thebibliography}{9}
+\bibitem{Turns}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/3954f5369518dbce4ae7b88ad1defccffc9692cd/problems/14-pallet-loading/turns.tex}{\emph{Circle covers and width reductions for pallet loading}},
+preprint (2026), revision \texttt{3954f53}.
+\bibitem{Central}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/ddb77b3cfbd7eaaa06ce8815aefdd1321a61a3d0/problems/14-pallet-loading/central-hits.tex}{\emph{Forced residue positions in pallet loading}},
+preprint (2026), revision \texttt{ddb77b3}.
+\bibitem{Wide}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/ddb77b3cfbd7eaaa06ce8815aefdd1321a61a3d0/problems/14-pallet-loading/wide-windings.tex}{\emph{Several windings and exact widths in pallet loading}},
+preprint (2026), revision \texttt{ddb77b3}.
+\bibitem{TOPP}
+E.~D.~Demaine, J.~S.~B.~Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem~55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 30 December 2026.
+\end{thebibliography}
+\end{document}
