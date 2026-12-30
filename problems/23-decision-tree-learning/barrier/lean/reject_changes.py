@@ -782,5 +782,25 @@ if __name__ == "__main__":
            " * (3*k*b) :=", TYPE_ERROR)
     reject("SweepAcceptance.lean", "∧ endAt X :=",
            "∧ ¬endAt X :=", TYPE_ERROR)
+    reject("PolyAcceptance.lean", "8 * (d : ℝ)^2 * a",
+           "7 * (d : ℝ)^2 * a", TYPE_ERROR)
+    reject("PolyAcceptance.lean", "m^2 ≤ 12*l",
+           "m^2 ≤ 11*l", TYPE_ERROR)
+    reject("PolyAcceptance.lean", "q.eval 1 = 1",
+           "q.eval 1 = 0", TYPE_ERROR)
+    reject("PolyAcceptance.lean", "96 * (d : ℝ)^2 * a / b",
+           "95 * (d : ℝ)^2 * a / b", TYPE_ERROR)
+    reject("PolyAcceptance.lean", "b ≤ h x - h z",
+           "b ≤ h z - h x", TYPE_ERROR)
+    reject("PolyAcceptance.lean", "* expense d (Fintype.card J * d) b",
+           "* expense d (Fintype.card J * d) (2*b)", TYPE_ERROR)
+    reject("PolyAcceptance.lean", "768 * (d : ℝ) *",
+           "767 * (d : ℝ) *", TYPE_ERROR)
+    reject("PolyAcceptance.lean", "* 4608^d",
+           "* 4607^d", TYPE_ERROR)
+    reject("PolyAcceptance.lean", "(Fintype.card J : ℝ)^(d+2)",
+           "(Fintype.card J : ℝ)^(d+1)", TYPE_ERROR)
+    reject("PolyAcceptance.lean", "votes z ≠ votes x",
+           "votes z = votes x", TYPE_ERROR)
     reject("Replay.lean", ", `Quot.sound]", "]",
            "Unapproved transitive axiom Quot.sound", ("all",))
