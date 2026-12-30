@@ -1,0 +1,1254 @@
+\documentclass{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage{amsmath,amssymb,booktabs,microtype,tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[pdfusetitle,hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\DeclareMathOperator{\conv}{conv}
+\newcommand{\M}{\mathcal M}
+\newcommand{\R}{\mathcal R}
+\newcommand{\T}{\mathcal T}
+\newcommand{\intr}{\operatorname{int}}
+\definecolor{ink}{RGB}{14,73,102}
+\definecolor{clay}{RGB}{153,60,15}
+\tikzset{pic/.style={font=\footnotesize,line width=.52pt,line cap=round,line join=round},
+ point/.style={fill=black,circle,inner sep=1.3pt},
+ site/.style={draw,fill=white,circle,minimum size=12pt,inner sep=.6pt},
+ old/.style={draw=ink,line width=1.25pt},
+ added/.style={draw=clay,line width=1.25pt},
+ arrow/.style={-{Stealth[length=4.5pt,width=4.2pt]}}}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+
+\title[Vertex insertion in four-connected polytopes]{Vertex insertion and the cost of preserving\\ a Hamiltonian tetrahedralization}
+\author{Nazeeh Abdul-Hadi}
+\date{December 30, 2026}
+\subjclass[2020]{Primary 52B45, 05C45. Secondary 52B10, 05C76}
+\keywords{Hamiltonian path, tetrahedralization, vertex insertion, cutwidth,
+four-connected plane graph}
+\begin{document}
+\begin{abstract}
+Compare a tetrahedralization of the hull of a subset of the vertices
+of a convex three-polytope with a Hamiltonian tetrahedralization of
+the whole polytope. Let $b$ count earlier cells that disappear and
+$s$ count runs of added cells in the final traversal. The remaining
+vertices of the polytope induce at most $2b+s$ components in the polytope graph,
+with an extra unit if no earlier cell survives. Both bounds are
+sharp, and polygonal facets are allowed. We construct four-connected
+polytopes of maximum degree $32$ on which every vertex order has
+a prefix forcing $b+s$ of order at least $\log n$. A matching
+upper bound uses a replacement at two adjacent faces. For these
+examples, every prefix of at least six vertices admits a cyclic
+traversal, with at most two earlier cells lost at each step. The
+logarithmic order also holds for a cost defined on the final
+tetrahedralization alone.
+\end{abstract}
+\maketitle
+
+\section{Two ways of measuring an insertion}
+
+Suppose we insert the vertices of a polytope one at a time. A
+walk through the earlier tetrahedra might be extended at one end,
+split into several intervals or partly replaced. We ask how much
+of this change is forced, even when we can choose the order of
+the vertices and every tetrahedralization.
+
+A \emph{mesh} of a convex three-polytope is a covering by
+positive-volume tetrahedra on its own vertices. Two tetrahedra
+must meet in the convex hull of their common vertices, which may
+be empty. A tetrahedron is called a \emph{cell}. A \emph{traversal}
+visits every cell exactly once and crosses a whole triangle at
+each step. Thus it is a Hamiltonian path in the face-adjacency
+dual. A cyclic traversal also joins the last cell to the first.
+
+Fix a convex three-polytope $P$ and a subset of its vertices,
+the \emph{old} vertices, whose convex hull $Q$ is three-dimensional.
+Call the other vertices \emph{new}. Let $\R$ be any mesh of $Q$
+and $\T$ a mesh of $P$ with traversal $H$. Write
+\[
+ b=|\R\setminus\T|,\qquad
+ s=\text{number of maximal runs of cells outside $\R$ in $H$}.
+\]
+The order $H$ is read as a path, even if it can be closed.
+Neither a traversal of $\R$ nor a prescribed order on its surviving
+cells is assumed.
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[pic,x=.53cm,y=.76cm]
+\node[anchor=east] at (-.45,1.3) {earlier cells};
+\foreach \i/\j in {0/1,1/2,2/3,3/4,4/5,5/6}
+  \node[site] (u\j) at (\i+3,1.3) {$\j$};
+\foreach \j in {2,5}{
+ \draw[added] ($(u\j)+(-.34,-.22)$)--($(u\j)+(.34,.22)$);}
+\node[anchor=east] at (-.45,0) {final walk};
+\draw[black!65] (0,0)--(11,0);
+\foreach \i in {0,1,4,5,6,9,10,11}
+   \node[site,draw=clay,fill=clay!13] at (\i,0) {};
+\foreach \i/\j in {2/3,3/1,7/6,8/4}
+  \node[site,draw=ink] at (\i,0) {$\j$};
+\foreach \i/\j in {0/1,4/6,9/11}
+  \draw[added] (\i,-.37)--(\j,-.37);
+\end{tikzpicture}
+\caption{Here $b=2$ and $s=3$. Labels on the final walk identify
+survivors. A run may include a cell using only old vertices if the
+earlier mesh did not contain it.}
+\label{fig:loss}
+\end{figure}
+
+A second cost does not require $\R$. A cell of $\T$ is
+\emph{new} if it has a new vertex. Write $s_0$ for the number of
+runs of new cells, and $c$ for the number of new cells whose
+interiors meet $\intr Q$. We call these $c$ cells
+\emph{straddling}. Every new vertex lies outside $Q$ by extremality.
+
+\begin{theorem}\label{component}
+Let $m$ be the number of connected components in the subgraph induced
+by the new vertices in the edge graph of $P$. Then
+\[
+  m\le 2b+s+\mathbf 1_{\R\cap\T=\varnothing},
+  \qquad m\le c+s_0 .
+\]
+With a surviving cell the first bound is attained for every
+$b\ge0$, $s\ge1$. With none surviving it is attained for every
+$b\ge1$ and $s=1$. The second bound is also attained for every $s_0\ge1$
+when $c=0$. The bounds allow arbitrary polygonal facets,
+changes of their triangulations and internal coplanarities.
+\end{theorem}
+
+In particular, when all earlier cells survive, every run outside
+$\R$ uses new vertices from a single component. The cost of
+requiring few runs can add up at many different scales.
+
+\begin{theorem}\label{main}
+For every integer $d\ge1$ there is a rational convex three-polytope
+with
+\[
+                    n=6+52(8^d-1)/7
+\]
+vertices, no four coplanar. Its graph is four-connected and its
+maximum degree is at most $32$. It has the following properties.
+\begin{enumerate}
+\item For every vertex order there is a proper prefix with
+three-dimensional hull $Q$ such that, for all $\R,\T,H$ as
+above,
+\[
+ \left\lceil d/2\right\rceil\le 3b+3s+1,\qquad
+ \left\lceil d/2\right\rceil\le 2c+3s_0 .
+\]
+\item One order has a mesh and traversal at every prefix of
+size at least four, cyclic from size six on. Each insertion
+loses at most two cells from the preceding mesh. With the
+final traversal cut at a suitable place,
+\[
+                       b+s=O(d),\qquad c+s_0=O(d)
+\]
+at every prefix with these choices.
+\end{enumerate}
+\end{theorem}
+
+Thus on this family, for either cost, the minimum over all orders
+and choices of the maximum cost over prefixes is
+$\Theta(\log n)$. The lower bound permits a completely different
+old mesh at each prefix. The upper bound is constructive. The
+local insertion in Section~\ref{sec:patch} can also be made on
+a host with polygonal facets.
+
+\subsection*{Context}
+Problem~29 of the Open Problems Project~\cite{topp}, originating
+in work of Arkin, Held, Mitchell and Skiena~\cite{arkin}, asks if
+every convex three-polytope has a mesh with a traversal. Chin, Ding
+and Wang~\cite{chin} study vertex shellings. In reverse, one keeps all
+the old cells and cones the new vertex to the visible boundary.
+Escalona, Fabila-Monroy and Urrutia~\cite{esc} prove a restoration
+lemma at degree three and also consider additional vertices.
+
+Previous work in this project excludes extending at the two ends
+of the walk throughout an insertion order~\cite{interval}. A
+four-connected example excludes extending at just one end, though
+two suffice there~\cite{placing}. For a specified old mesh, even
+one insertion at degree four may require changes outside the fan
+at the visible diagonal~\cite{fan}. Loss measured from a pull at an
+arbitrary vertex is a different comparison~\cite{apices}. Our
+reference mesh is on a smaller hull, with no condition on how it
+was formed.
+
+The two costs and the tree argument behind Theorem~\ref{main}
+originate in the work on stacked polytopes~\cite{prefix}. That
+construction uses separating triangles at each branching. Here
+there are no separating triangles. We use pairs of adjacent faces
+and an inequality for components that needs no geometric section.
+The replacement must leave eight places for further insertions.
+Keeping these eight cells strictly beyond old supporting planes
+controls straddling as well as the number of replaced cells.
+
+\section{Components outside an old hull}\label{sec:components}
+
+An edge of the graph of $P$ means a true edge, never a diagonal added to
+triangulate a facet. For each component $C$ of new vertices set
+$P_C=\conv(Q\cup C)$.
+
+\begin{lemma}\label{regions}
+If there is at least one new vertex, then
+\[
+     P=\bigcup_C P_C,\qquad P_C\cap P_D=Q\quad(C\ne D).
+\]
+If a cell of $\T$ does not meet $\intr Q$ in its interior,
+all its new vertices belong to a single component. Two such cells
+sharing a triangle have a common new vertex.
+\end{lemma}
+
+\begin{proof}
+For a linear functional $f$, the vertices above a threshold
+induce a connected graph whenever nonempty. Indeed from any
+nonmaximizing vertex a true edge increases $f$, since the incident
+edge directions generate the tangent cone. The vertices of the
+maximizing face are connected.
+
+A segment joining vertices of different new components must meet
+$Q$. Otherwise strict separation of the segment and $Q$ places
+the vertices in one connected upper set consisting of new vertices.
+In any convex combination using two such vertices, replace part of
+their contributions by a point of $Q$ on the segment. The proportions
+of the two contributions are those of the point, and we take the
+largest amount possible, exhausting at least one coefficient.
+Repeating leaves vertices of at most one new component in addition
+to points of $Q$. This proves the union formula. Any point outside
+$Q$ can itself be strictly separated from $Q$. Every representation
+of that point must use a vertex in the corresponding upper set,
+so two different $P_C$ cannot contain it.
+
+For a cell with interior disjoint from $\intr Q$, weak separation
+puts its vertices on or above a plane bounding a halfspace
+containing $Q$ on or below it. At least one cell vertex is strictly
+above it. Every new vertex in the plane has a true neighbor strictly
+above it by the same tangent cone argument. Hence all the new
+vertices are connected through new vertices. A triangle shared by
+two such cells cannot lie in $Q$. Near a relative interior point of
+that triangle the cells cover a ball, which would meet $\intr Q$.
+\end{proof}
+
+The formula gives an assembly rule. If for each $C$ a mesh of $P_C$
+contains all of $\R$, take $\R$ once and all of the exterior cells
+of these meshes. They form a mesh of $P$. Indeed, an exterior
+cell meets $Q$ in a face of the old mesh or has empty intersection
+with it. This follows by convexity, since the intersection is a
+union of faces of that cell. Thus two cells from different pieces
+meet properly. In particular, whenever the exterior cells come in
+paths joining pairs of cells consecutive in a traversal of $\R$,
+one can substitute the paths at their respective adjacencies,
+provided these adjacencies are distinct. In this statement
+the first and last exterior cells must share triangles with the
+specified old cells.
+
+\subsection{When earlier cells disappear}
+Group the $b$ lost cells of $\R$ by connectivity across common
+triangles. Call these groups $L$ and write $k$ for their number.
+Make a bipartite graph on the $m$ components $C$ and the $k$
+groups $L$. Join $C$ to $L$ when some vertex of $C$ is strictly
+beyond the supporting plane of a boundary triangle of $Q$ belonging
+to a cell of $L$. Each such triangle accounts for at most one
+neighbor by the upper set argument.
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[pic]
+\foreach \x/\n in {0/1,1/2,2/3,3/4,4/5,5/6}
+  \node[site,draw=ink] (c\n) at (\x,1.08) {$C_{\n}$};
+\foreach \x/\n in {.5/1,2.5/2,4.5/3}
+  \node[site,rectangle,draw=clay] (l\n) at (\x,0) {$L_{\n}$};
+\foreach \x/\y in {1/1,2/1,2/2,3/2,4/2,5/3,6/3}
+ \draw (c\x)--(l\y);
+\draw[old] (-.35,-.46)--(3.35,-.46);
+\draw[old] (3.65,-.46)--(5.35,-.46);
+\end{tikzpicture}
+\caption{The two types of vertices in the auxiliary graph. A
+link witnesses visibility across an old boundary triangle. In
+the configuration shown at least two runs outside $\R$ are
+necessary.}
+\label{fig:graph}
+\end{figure}
+
+\begin{lemma}\label{runs}
+The auxiliary graph has at most $s$ components.
+\end{lemma}
+
+\begin{proof}
+Assign to each cell $X$ of $\T$ outside $\R$ the components $C$
+of its new vertices. Also assign any group $L$ for which $X$
+overlaps the interior of a cell in $L$ in positive volume.
+At least one assignment is made. If $\intr X$ meets $\intr Q$,
+it meets the interior of an old cell, necessarily lost. All old
+cells so met are in the same group, by taking generic segments
+in $\intr X\cap\intr Q$ to avoid the edges of $\R$.
+
+All assignments to $X$ are in one component of the graph. This
+follows from Lemma~\ref{regions} if there is no assigned $L$.
+Otherwise, from a point of $\intr X\cap\intr Q$ draw a segment to
+each new vertex of $X$. Choose the point generically, so that
+each segment leaves $Q$ through the relative interior of a boundary
+triangle. The old cell there is lost and belongs to the assigned
+$L$. The new vertex is strictly beyond the triangle's plane, giving
+the required link.
+
+Now consider successive cells of a run. If their shared triangle
+has a new vertex, they have a common assignment. Otherwise the
+triangle lies in $Q$. If its relative interior meets $\intr Q$,
+the cells have the same group $L$. Indeed a small ball there in
+the union of the cells and in $\intr Q$ meets only lost old cells
+in positive volume. A generic segment in this ball connects the
+two sides across old faces. In the remaining case the triangle
+lies in a supporting plane of $Q$. The cell on the outside has a
+new vertex strictly beyond this plane. On the inside choose an
+old boundary triangle overlapping the shared triangle in positive
+area. Its old cell is lost and belongs to the group assigned to
+the inside cell. This gives a link even if the two triangulations
+of the facet differ.
+
+Every $C$ is represented since every new vertex is extreme.
+The interior of each lost cell meets the interior of a cell of
+$\T$ outside $\R$, so each $L$ is also represented. The assignment
+of each run stays in a single component, proving the claim.
+\end{proof}
+
+\begin{proof}[Proof of the first bound in Theorem~\ref{component}]
+A group of $t$ old cells has at least $t-1$ shared triangles
+within it. At most $4t-2(t-1)=2t+2$ of its triangular faces
+remain. If any old cell survives, at least one of these faces
+adjoins a survivor by connectivity of the old dual.
+Connectivity follows by joining interior points with generic segments.
+Thus for the number $e$ of links,
+\[
+                  m+k-s\le e\le 2b+k+\mathbf 1_{\R\cap\T=\varnothing}.
+\]
+On the left we used Lemma~\ref{runs}. When nothing survives
+there is just one group. This proves the bound.
+\end{proof}
+
+\subsection{Counting without an earlier mesh}
+
+\begin{proof}[Proof of the second bound in Theorem~\ref{component}]
+In each run of new cells choose a starting cell whose new vertices
+lie in a single component. Any nonstraddling cell works. If none
+is available, take a cell next to a cell of $H$ with only old
+vertices. It has just one new vertex. The only exception requiring
+attention is when the entire traversal consists of straddling
+cells. Then it has at least $|V(P)|-3$ cells, since after the
+first four vertices each step introduces at most one more.
+As $Q$ has at least four vertices, this suffices.
+
+Read each run away from its chosen cell in both directions. Each
+step can introduce at most one new component. Pay for the first
+component of the run with the run itself. For each step introducing
+another component there are two cases.
+\begin{enumerate}
+\item The shared triangle has a new vertex. The arriving cell
+contains vertices in different new components and is straddling
+by Lemma~\ref{regions}. Charge it.
+\item The shared triangle uses only old vertices. Both cells
+have exactly one new vertex, and at least one is straddling by
+Lemma~\ref{regions}. Charge such a cell.
+\end{enumerate}
+In the first case a cell is charged only upon arrival. In the
+second it is charged at its unique all-old face. The two types
+of charge use disjoint sets of cells. This gives $m\le s_0+c$.
+\end{proof}
+
+\subsection{Sharp examples}
+
+Take a fan of $t$ tetrahedra $xyu_{j-1}u_j$, $1\le j\le t$, along
+a boundary edge $xy$. For example take $x=(0,0,1)$, $y=(0,0,-1)$ and
+$u_j=(1-z_j^2,z_j,0)$ for rational numbers $z_j$ increasing
+strictly in $(-1/2,1/2)$. Each line through two consecutive points of this arc
+puts the origin and all other points strictly on one side. Lifting the lines to planes through $x$ or $y$
+gives the $2t$ side facets. The two extreme rays from the origin
+in the plane of the arc give the remaining two facets through
+$xy$. Coning from $x$ gives the asserted cells, in path order.
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[pic,x=.8cm,y=.65cm]
+\foreach \i in {1,...,7}
+  \node[site] (t\i) at (\i,0) {$\i$};
+\foreach \i [evaluate=\i as \j using int(\i+1)] in {1,...,6}
+  \draw (t\i)--(t\j);
+\foreach \i in {1,2,3}{
+ \foreach \y in {-.9,.9}{
+  \draw[clay] (t\i)--(\i,\y);
+  \node[point,fill=clay] at (\i,\y) {};}}
+\draw[clay] (t1)--(0,0) node[point,fill=clay]{};
+\foreach \i/\j in {4/5,6/7}{
+  \draw[old] (t\i)--(\i,.9)--(\j,.9)--(t\j);
+  \node[point,fill=ink] at (\i,.9) {};
+  \node[point,fill=ink] at (\j,.9) {};}
+\draw[added] (.35,-1.27)--(3.27,-1.27);
+\end{tikzpicture}
+\caption{The initial fan with $b=3$, $s=3$. Each of seven
+individual tips at the first three cells is absorbed by a flip.
+Each of the two pairs at the right is a two-cell detour through
+one new vertex. There are nine components of new vertices.}
+\label{fig:sharp}
+\end{figure}
+
+For $b\ge0$, $s\ge1$ put $j=s-\mathbf 1_{\{b>0\}}$ and take
+$t=b+\max\{1,2j\}$.
+If $b>0$, stack one vertex on each exterior triangle of the
+first $b$ cells, including the first end triangle. There are
+$2b+1$ such triangles. To keep the initial interval of the
+traversal, absorb each stacking by replacing its cone and the
+current cell behind its base with the three cells about the
+segment between their tips~\cite{esc}. The segment pierces
+the open triangle by strict visibility of that face alone.
+The three other faces of the old cell belong to three different
+new cells, which are pairwise adjacent. Thus the replacement can
+be ordered between the two old contacts, or from one required
+contact if an end was free. Unprocessed boundary faces remain
+at their old visits or at replacements of those visits.
+All $b$ old cells are lost. The new cells occupy one run.
+
+Partition the last $2j$ cells into adjacent pairs. At a pair
+$xyu_{i-1}u_i$ and $xyu_i u_{i+1}$, insert a vertex just beyond
+the two faces at $xu_i$ and beneath every other facet. Its two cones give a
+detour between the two cells, retaining both. All insertions are
+possible simultaneously near the respective relative interior
+points of the chosen faces and edges. Indeed the sets of replaced
+facets are disjoint. A new supporting triangle tends to its
+original supporting plane and each of the other chosen points is
+strictly beneath that plane. No two new vertices are adjacent.
+We have obtained $m=2b+s$ with exactly the specified losses and
+runs. When $b=0$ all the old cells survive, so $c=0$ and
+$m=s_0=s$ also gives equality in the second bound.
+
+If no cell is to survive, use $t=b\ge1$ and stack on all $2b+2$
+exterior triangles. The same replacement gives $s=1$ and
+$m=2b+2$. This completes Theorem~\ref{component}.
+
+\section{A replacement at two faces}\label{sec:patch}
+
+Here and below a string of points denotes its convex hull.
+Upper and lower case letters denote different points. Suppose
+a host mesh has a cell $abcd$ owning two triangular facets
+$abc,acd$. Thus its possible contacts with a traversal of the
+rest of the mesh are $abd,bcd$. The edge $ac$ runs between the
+two facets, and $bd$ is the opposite edge.
+
+We give a sufficient condition for inserting thirteen vertices
+near $ac$. It is a list of visibility tests on the \emph{given}
+coordinates. We shall realize the tests, with additional separation
+conditions, in Section~\ref{sec:realize}. Write
+\[
+ \begin{array}{c|cccc}
+   t & 0&1&2&3\\ \hline
+   h_t &a&b&c&d\\
+   w_t &A&B&C&D\\
+   r_t &i&j&k&l\\
+   z_t &I&J&K&L
+ \end{array}
+\]
+with cyclic indices. There is one further vertex $p$.
+A \emph{strict insertion} sees precisely the listed triangular
+facets and is strictly beneath each other supporting facet plane.
+All existing vertices must remain extreme. In Table~\ref{tab:insert},
+a pair in parentheses consists of two faces belonging to a single
+cell of the current mesh.
+\begin{table}[ht]
+\centering
+\caption{Thirteen insertions. In the last row insert the four
+points successively in order $t=0,1,2,3$.}
+\label{tab:insert}
+\begin{tabular}{@{}cll@{}}
+\toprule
+Vertex&Visible faces&Earlier cells removed\\
+\midrule
+$p$&$(abc,acd)$&$abcd$\\
+$i$&$abp$&$abdp$\\
+$j$&$bcp$&$bcdp$\\
+$A$&$adp,\ aip,\ bip$&none\\
+$l$&$adA$&$adAp$\\
+$B$&$(bAp,biA),\ bjp,\ cjp$&$biAp$\\
+$C$&$(cBp,cjB),\ cdp$&$cjBp$\\
+$k$&$cdC$&$cdCp$\\
+$D$&$(dAp,dlA),\ (dCp,dkC)$&$dlAp,\ dkCp$\\
+$z_t$&$(w_tw_{t+1}p,w_tw_{t+1}r_t)$&$r_tw_tw_{t+1}p$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}\label{replace}
+Suppose the thirteen strict insertions of Table~\ref{tab:insert}
+are possible. The visit to $abcd$ in any host traversal can be
+replaced by a path of $24$ cells with the same two contacts,
+preserving every other visit. This preserves cyclic traversals.
+At every intermediate step there is a replacement between the
+same contacts with at most two cells lost from the preceding
+mesh. The final replacement has eight distinct cells, each
+owning a pair of adjacent triangular facets. For each $t$ the
+two cells indexed by $t$ are
+\begin{equation}\label{slots}
+            w_e p z_t r_t,\qquad e=t,\ t+1 ,
+\end{equation}
+and their exposed edges common to the two facets are $w_e z_t$.
+\end{proposition}
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[pic]
+\begin{scope}[shift={(-2.5,0)}]
+  \coordinate (a) at (-1.25,0);
+  \coordinate (b) at (0,1.35);
+  \coordinate (c) at (1.25,0);
+  \coordinate (d) at (0,-1.35);
+  \draw (a)--(b)--(c)--(d)--cycle;
+  \draw[added] (a)--(c);
+  \foreach \x/\ang in {a/180,b/90,c/0,d/270}
+    \node[point,label=\ang:{$\x$}] at (\x) {};
+\end{scope}
+\begin{scope}[shift={(1.8,0)},scale=1.19]
+  \coordinate (p) at (0,0);
+  \foreach \t/\h/\w/\r/\z in {0/a/A/i/I,1/b/B/j/J,2/c/C/k/K,3/d/D/l/L}{
+   \coordinate (h\t) at ({180-90*\t}:1.85);
+   \coordinate (w\t) at ({180-90*\t}:.96);
+   \coordinate (r\t) at ({135-90*\t}:1.1);
+   \coordinate (z\t) at ({135-90*\t}:.58);
+  }
+  \foreach \t/\u in {0/1,1/2,2/3,3/0}{
+   \draw (p)--(w\t)--(h\t)--(h\u);
+   \draw (h\t)--(r\t)--(h\u);
+   \draw (w\t)--(r\t)--(w\u);
+   \draw (r\t)--(z\t)--(p);
+   \draw[old] (w\t)--(z\t)--(w\u);
+  }
+  \node[fill=white,inner sep=.6pt] at (p) {$p$};
+  \foreach \t/\h/\w/\r/\z in {0/a/A/i/I,1/b/B/j/J,2/c/C/k/K,3/d/D/l/L}{
+   \node[point,label={180-90*\t}:{$\h$}] at (h\t) {};
+   \foreach \k/\name in {w/\w,r/\r,z/\z}
+     \node[fill=white,inner sep=.6pt] at (\k\t) {$\name$};}
+\end{scope}
+\end{tikzpicture}
+\caption{The two original facets (left) and their replacement
+on the surface (right). The eight heavy edges mark
+the next replacements. Each lies between a different pair of
+facets.}
+\label{fig:disk}
+\end{figure}
+
+\begin{proof}
+At every step take cones from the new vertex to all the visible
+triangles. These fill the new part by the first intersections of
+rays with the old hull. If just one face is seen, perform the
+stacking flip of Section~\ref{sec:components}.
+
+For each parenthesized pair, the old cell and the two cones
+form exactly the ring at their common edge. Indeed in the old
+mesh the cell occupies the entire angle at the edge. After the
+insertion the edge is interior, as every old supporting normal
+there is a nonnegative combination of the two facet normals
+and the new vertex is strictly beyond both planes. Remove the
+edge by the inverse flip and use the two cells on the triangle
+of the link instead, as in the cancellation of adjacent
+contacts in~\cite{ears}.
+
+Such an inverse flip is always strict here. Project
+parallel to the edge. The three rays of the link make successive
+angles less than $\pi$ and surround the projected edge point.
+Thus the open link triangle meets the edge line. If the meeting
+were at an endpoint or beyond one, that endpoint would be in
+the convex hull of the three link sites and the other endpoint,
+contrary to extremality. This proves the strict intersection.
+Two pairs at the same step have disjoint sets of cells, and each
+replacement keeps the triangulated boundary of its region.
+
+Table~\ref{tab:walks} gives the resulting orders through step
+$D$. They can be checked directly by labels. In each row the
+words are precisely the cells obtained by the indicated changes.
+The first word contains $abd$, the last contains $bcd$, and
+consecutive words have three letters in common. No word occurs
+twice in a row.
+
+For $z_t$, find the word $r_tw_tw_{t+1}p$ and replace it by the
+two words in~\eqref{slots}. Their common triangle is $p z_t r_t$.
+The old contacts are $p r_t w_t$ and $p r_t w_{t+1}$, one on
+each new cell, which determines the order. The two faces
+$w_e p z_t,w_e z_t r_t$ of each new cell are on the boundary.
+They are untouched by later steps in the table. This gives
+$20+4=24$ cells and proves the proposition.
+\end{proof}
+
+\begin{table}
+\centering
+\caption{Paths between $abd$ and $bcd$. Read each row across,
+continuing on the next line where necessary.}
+\label{tab:walks}
+\small
+\begin{tabular}{@{}cl@{}}
+\toprule
+Through&Cells in order\\
+\midrule
+$p$ & $abdp,\ bcdp$\\
+$i$ & $abdi,\ adip,\ bdip,\ bcdp$\\
+$j$ & $abdi,\ adip,\ bdip,\ bdjp,\ cdjp,\ bcdj$\\
+$A$ & $abdi,\ adip,\ adAp,\ aiAp,\ biAp,\ bdip,\ bdjp,\ cdjp,\ bcdj$\\
+$l$ & $abdi,\ adip,\ adlp,\ dlAp,\ alAp,\ aiAp,\ biAp,$\\
+    & $bdip,\ bdjp,\ cdjp,\ bcdj$\\
+$B$ & $abdi,\ bdip,\ adip,\ adlp,\ dlAp,\ alAp,\ aiAp,$\\
+    & $iABp,\ biBp,\ bjBp,\ cjBp,\ cdjp,\ bdjp,\ bcdj$\\
+$C$ & $abdi,\ bdip,\ adip,\ adlp,\ dlAp,\ alAp,\ aiAp,\ iABp,$\\
+    & $biBp,\ bjBp,\ jBCp,\ cjCp,\ cdCp,\ cdjp,\ bdjp,\ bcdj$\\
+$k$ & $abdi,\ bdip,\ adip,\ adlp,\ dlAp,\ alAp,\ aiAp,\ iABp,\ biBp,$\\
+    & $bjBp,\ jBCp,\ cjCp,\ ckCp,\ dkCp,\ cdkp,\ cdjp,\ bdjp,\ bcdj$\\
+$D$ & $abdi,\ bdip,\ biBp,\ iABp,\ aiAp,\ adip,\ adlp,\ alAp,$\\
+    & $lADp,\ dlDp,\ dkDp,\ kCDp,\ ckCp,\ cdkp,$\\
+    & $cdjp,\ cjCp,\ jBCp,\ bjBp,\ bdjp,\ bcdj$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The benefit of having both contacts is that the replacement
+works even when its entrance and exit are forced by the rest
+of the traversal. The proof does not assume anything about
+the length of that traversal, the presence of other polygonal
+facets or the number of further replacements.
+
+\section{Realizing the insertions}\label{sec:realize}
+
+A \emph{patch} is one replacement of Section~\ref{sec:patch}.
+A vertex introduced by a patch is called private to that patch.
+We shall also require, for each corner $h_t$, that
+\begin{equation}\label{guard}
+ \text{the plane of } w_t r_{t-1}r_t
+ \text{ strictly separates } h_t
+ \text{ from every site off these four.}
+\end{equation}
+The incident triangles $h_t w_t r_{t-1},h_t w_t r_t$ will remain
+on the boundary. We call $w_t r_{t-1}r_t$ a \emph{guard} at $h_t$.
+If $h_t$ is deleted and these three sites remain, the guard
+becomes a facet.
+
+\begin{lemma}\label{real}
+On a simplicial host, select a set of cells as in
+Proposition~\ref{replace}, with no triangular facet selected twice.
+One can realize the patches simultaneously. The insertions can
+be done one patch at a time in any order. They satisfy~\eqref{guard}.
+In each sector between $h_t$ and $h_{t+1}$, the five vertices
+$p,w_t,w_{t+1},r_t,z_t$ are strictly beyond the original facet
+containing $ac$ and $h_t h_{t+1}$.
+\end{lemma}
+
+\begin{proof}
+Fix an interior point $o$ of the host. For a point $x$ put
+$x^{+\rho}=x+\rho(x-o)$. Starting with $s=(a+c)/2$, set
+\[
+            p=s^{+\delta},\qquad q=p^{+\eta}.
+\]
+Here $q$ is only a reference point. We use positive parameters,
+choosing $\lambda<1/2$ small, then $\delta$, then $\eta$, then
+$\xi$, then $\zeta$, each sufficiently small with the previous
+parameters fixed. Put
+\[
+ w_t=(1-\tau_t)q+\tau_t h_t,\qquad
+ \tau_t=\begin{cases}1/2&t=0,2,\\ \lambda^2&t=1,3.\end{cases}
+\]
+In sector $t$ let $e,f$ be the even and odd index, respectively,
+among $t,t+1$. Set
+\[
+ R_t=\frac{w_e+(1-\lambda)h_e+\lambda h_f}{2},
+ \qquad
+ r_t=R_t^{+\xi},\qquad
+ z_t=\left(\frac{w_t+w_{t+1}}2\right)^{+\zeta}.
+\]
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[pic]
+\begin{scope}[shift={(-2.55,0)}]
+  \coordinate (u) at (-1.52,-1);
+  \coordinate (v) at (1.52,-1);
+  \coordinate (q) at (0,1.72);
+  \coordinate (w) at ($(q)!.5!(u)$);
+  \coordinate (x) at ($(q)!.16!(v)$);
+  \coordinate (h) at ($(u)!.4!(v)$);
+  \coordinate (r) at ($(w)!.5!(h)$);
+  \fill[ink!8] (u)--(v)--(x)--(w)--cycle;
+  \draw (u)--(v)--(q)--cycle (w)--(x);
+  \draw[black!55,dashed] (w)--(v) (x)--(u);
+  \draw[added] (w)--(h);
+  \foreach \a/\l/\b in {u/h_e/225,v/h_f/315,w/w_e/170,x/w_f/0,q/q/90}
+    \node[point,label=\b:{$\l$}] at (\a) {};
+  \node[point,label=250:{$R_t$}] at (r) {};
+\end{scope}
+\begin{scope}[shift={(2.4,0)}]
+  \coordinate (u) at (0,-1);
+  \coordinate (v) at (-1.55,.05);
+  \coordinate (w) at (1.55,.05);
+  \coordinate (t) at (0,1.3);
+    \fill[clay!10] (v)--(w)--(t)--cycle;
+  \draw (u)--(v)--(t)--(w)--cycle;
+  \draw[black!55,dashed] (v)--(w);
+  \draw[old] (u)--(t);
+  \node[point,label=270:{$h_j$}] at (u) {};
+  \node[point,label=90:{$w_j$}] at (t) {};
+  \node[point,label=160:{$r_{j-1}$}] at (v) {};
+  \node[point,label=20:{$r_j$}] at (w) {};
+\end{scope}
+\end{tikzpicture}
+\caption{Left, the auxiliary plane through $q,h_e,h_f$.
+The midpoint $R_t$ lies on the base side of both diagonals of
+the shaded quadrilateral. Right, the two exterior faces at the
+heavy edge and the guard triangle behind them.}
+\label{fig:position}
+\end{figure}
+
+\subsection*{Visibility}
+The midpoint $s$ lies on precisely the two chosen facets, so the
+first insertion is strict. Work now in a sector with triangle
+$p h_e h_f$. In the plane of $q h_e h_f$ the coefficients of
+$R_t$ at $q,h_e,h_f$ are
+\[
+                   \frac14,\quad\frac{3-2\lambda}4,\quad
+                   \frac{\lambda}2 .
+\]
+In particular $R_t$ is inside both triangles
+$h_e h_f w_e$ and $h_e h_f w_f$. Indeed the coefficient at
+$h_j$ is greater than $\tau_j/(1-\tau_j)$ times the coefficient
+at $q$, for $j=e,f$. It is also strictly inside the quadrilateral
+$h_e h_f w_f w_e$.
+
+Before the $z$ insertions the following describes the facets
+in this sector. Start without $r_t$.
+\begin{itemize}
+\item With neither $w$ present there is just $p h_e h_f$.
+\item With just $w_j$ present there are $h_e h_f w_j$ and
+$p w_j h_{j'}$, where $j'$ is the other index.
+\item With both present there are the quadrilateral
+$h_e h_f w_f w_e$ and $p w_e w_f$.
+\end{itemize}
+In the last two cases the first face is in the plane through
+$q,h_e,h_f$, strictly above $p$. The other face supports
+strictly. For instance the points $h_e,h_f$ are both opposite
+$q$ across $p w_e w_f$, by the two segments from $q$.
+The sign for the rest of the hull follows by letting $\eta$
+tend to zero. The limiting triangle has positive area in
+$p h_e h_f$ and all sites outside the sector are strictly beneath
+that plane, except common sites on its sides.
+
+If $r_t$ is present, subdivide the face at $h_e h_f$ by joining
+$r_t$ to its corners. With at least one $w$ present this follows
+from the strict interior positions just proved and sufficiently
+small $\xi$. Without either $w$, the limit as $\eta,\xi$ tend
+to zero places $r_t$ in the open triangle $p h_e h_f$, and
+it is displaced strictly beyond this plane. In the indicated
+order of insertion there are never two $w$'s in a sector
+without its $r_t$, so the quadrilateral is only auxiliary.
+Finally the midpoint defining $z_t$ is interior to an edge
+between two triangular facets. Inserting $z_t$ acts on these two
+alone. All facets listed in a sector, including these final ones,
+have nondegenerate limits in its original triangle. Comparing
+successive lists gives exactly the visible sets in
+Table~\ref{tab:insert}. The lists fit across sectors and give a
+triangulated sphere, so there are no additional facets.
+They retain all old vertices and each new one. The five stated
+strict inequalities beyond the old facet follow from the formulas
+since $p$ and $q$ are beyond it.
+
+For different patches the limiting sectors lie in different
+original facets. With $\lambda$ fixed, taking the other
+parameters to zero places each private vertex in the relative
+interior of the selected edge or of one of its two facets.
+These points are strictly beneath the selected planes of the
+other patches. Each temporary supporting triangle likewise tends
+to a nondegenerate triangle in its own selected facet. Finiteness allows all combinations of intermediate stages to
+be treated by the same parameter choices.
+
+\subsection*{Separation at the four corners}
+It suffices first to work at $\eta=\xi=\zeta=0$. For one
+corner take the affine functional with value $1$ there and $0$
+on its guard. The values below determine it on four affinely
+independent points, and the formulas for the private sites then
+verify the three prescribed zeros.
+
+At $a$ the functional has values
+\[
+         f(a)=1,\qquad f(p)=-1,\qquad
+         f(b)=f(d)=-\frac{1-\lambda}{\lambda}.
+\]
+Indeed $A=(p+a)/2$, and $i,l$ average $A$ with the indicated
+points of $ab,ad$. As $\delta$ tends to zero, $p$ tends to
+$s$ and $f(c)$ tends to $-3$. In the limiting functional
+the coefficient of $-1/\lambda$ is the affine function zero
+at $a,c$ and one at $b,d$. It is positive on every point of
+the old hull outside $ac$. For it is the sum of the two
+inward facet functions at $ac$, scaled to equal one at the
+opposite corners. Hence for sufficiently small $\lambda$ the
+functional is strictly negative at every old vertex other than
+$a$ and at all limiting private vertices of the other patches.
+Indeed as $\lambda$ tends to zero the limiting private sites of
+the other patches tend to interior points of their own selected
+edges, hence stay away from $ac$.
+Take $\delta$ sufficiently small to keep these strict signs.
+The argument at $c$ is the same.
+
+At $b$ put
+\[
+     \mu=\frac{\lambda^2}{1-\lambda^2},\qquad
+     \gamma=\frac{2\lambda-\mu}{3-2\lambda}.
+\]
+The values are
+\[
+       f(b)=1,\qquad f(p)=-\mu,\qquad f(a)=f(c)=-\gamma .
+\]
+Here $\gamma>\mu$ because $0<\lambda<1/2$. In particular
+$f(p)>f(s)$. As $\delta$ decreases to zero, $f$ tends to
+$-\infty$ at each fixed point strictly beneath $abc$. Indeed
+subtract a fixed affine extension of its three prescribed values
+on $abc$. The difference vanishes on $abc$ and is positive
+and bounded away from zero at $p$, whose distance from $abc$
+tends to zero. This gives the required strict sign at all
+remaining old vertices and at the private sites of every other
+patch, which tend to points strictly beneath $abc$. The argument
+at $d$ uses $acd$.
+
+In each case the formulas as convex combinations also give
+strictly negative values on the remaining private vertices of
+the same patch. For the $z$'s, at most one of the two $w$'s
+has value zero. Small positive $\eta,\xi,\zeta$ preserve all
+these signs. This proves~\eqref{guard}.
+\end{proof}
+
+\section{A tree of insertions}\label{sec:tree}
+
+Take an octahedron with four rim vertices in a square and poles
+on the line through its center perpendicular to its plane, one
+on each side. The four cells around the pole segment give a
+cyclic traversal. Each owns the two triangular facets at one
+rim edge. Place a patch at each of these four edges, making the
+rim edge $ac$ of its patch. Place the next patches at all eight
+pairs~\eqref{slots} in each preceding patch, and continue to
+depth $d$. The root at depth zero owns the six original sites.
+Every other node owns its thirteen private sites. The four
+input corners of a patch always belong to its parent.
+
+\begin{lemma}\label{depth}
+The construction can be made with rational coordinates in general
+position. The guard inequalities hold in the final body, and the
+patches can be inserted in any order with parents before children.
+Each input facet of a patch remains on the hull until its patch
+is inserted. The sites owned by nodes of any nonroot subtree have
+no true edges to vertices outside the subtree except to the four
+input corners.
+\end{lemma}
+
+\begin{proof}
+Use Lemma~\ref{real} one level at a time. All later insertions
+can be made close to convex combinations of their input vertices.
+For a fixed guard only its three defining sites are on its plane.
+Later input corners avoid the separated corner, since all four
+are private to a later parent or to the patch with the guard
+itself. The guard triangle itself cannot be a later input facet, as
+there is a vertex on each side of its plane.
+
+In fact the midpoint of every next selected edge lies strictly
+on the required side. Such an edge within the patch has an end
+$z_t$, off all four guards. Every limiting private site of the
+next patch, as the displacement parameters tend to zero with
+$\lambda$ fixed, has positive weight on that midpoint.
+Thus one can retain all earlier strict inequalities in~\eqref{guard}.
+In just the same way, all descendants added at one of the
+eight new places can be kept strictly beyond the same old plane
+as the four sites at that place.
+
+To see that the order is flexible, require that private sites of
+two incomparable patches are strictly beneath each other's input
+planes and each other's temporary and final facet planes within
+the patches. For patches at one level this was proved in
+Lemma~\ref{real}. When adding a further patch, an incomparable
+earlier patch already has all its sites strictly beneath the two
+new input planes, since the inputs are facets and share none of
+these sites. Conversely the input corners are strictly beneath
+all the indicated planes of that earlier patch. Both conditions
+persist for the new sites and triangles by the same limiting
+argument. These finitely many conditions ensure that an insertion
+in one branch does not change any visibility test in another.
+In particular any parent-before-child order works.
+The only new edges go to vertices of the patch or to its input
+corners, giving the last assertion.
+
+All conditions needed on the actual insertions, guards and
+descendant positions are strict. The initial four-cell mesh
+also persists under small perturbations, by its strict triangular
+supports and the cyclic order about the pole segment. After all
+choices, take rational points in a sufficiently small neighborhood,
+successively avoiding the finitely many planes through triples
+already chosen.
+\end{proof}
+
+\begin{lemma}\label{connected}
+The final graph is four-connected with maximum degree at most
+$32$. Each nonleaf node has, for each of its own sites, at least
+two child patches having that site among their four input corners.
+\end{lemma}
+
+\begin{proof}
+No nonfacial three-cycle is created. In a patch, $z_t$ has
+neighbors $p,w_t,r_t,w_{t+1}$ in cyclic order with neither
+diagonal. Ignoring the $z$'s, the neighbors of $r_t$ are
+$w_t,h_t,h_{t+1},w_{t+1}$, with just the three successive
+links among them. All resulting triangles are facial.
+With the $r$'s and $z$'s omitted, $w_t$ joins just $h_t$ and
+$p$, which are nonadjacent. The old triangles removed at the
+insertion no longer have the edge $ac$. This proves the claim
+inductively from the octahedron. A triangulated sphere with at
+least five vertices and no separating triangle has a four-connected
+graph. Indeed a minimal three-vertex separator must induce a
+triangle, since around each of its sites the cyclic list of
+neighbors must be cut in two places by the other two sites.
+It cannot be facial since deleting two consecutive neighbors
+leaves that list connected. The same argument rules out smaller
+separators.
+
+Each rim vertex of the root occurs twice as an end of a selected
+edge, each pole four times as an opposite corner. In every
+subsequent expansion $p$ occurs eight times as an opposite
+corner and each $r_t$ twice. Every $w_t,z_t$ occurs twice as
+an end of a selected edge. This proves the child assertion.
+A corner gains two neighbors when it loses a selected edge and
+three as an opposite corner. Only the next level adds neighbors
+to a private site. Its degree at creation of the whole patch
+is $8$ at $p$, $6$ at $w_t$, $5$ at $r_t$ and $4$ at $z_t$.
+The largest resulting degree is $8+8\cdot3=32$.
+\end{proof}
+
+There are $4(8^d-1)/7$ patches, giving the stated vertex count.
+In particular none of these hulls has a triangular plane section
+through vertices with sites on both sides. Indeed in general
+position the sides of such a section must be edges, so it would
+give a separating triangle.
+
+\section{Choosing the prefix}\label{sec:cut}
+
+Read an arbitrary vertex order backwards and call a node
+\emph{active} as soon as one of its own vertices has been read.
+At each nonleaf retain two children whose input corners include
+its first vertex read. Lemma~\ref{connected} allows this choice
+at all nodes. Starting at the root follow just these choices,
+obtaining a complete binary tree of height $d$ ordered by
+activation time. This tree can be chosen before stopping the
+backwards reading.
+
+We recall the elementary cut argument from~\cite{prefix}.
+Some initial segment of the node order cuts at least
+$\lceil d/2\rceil$ edges of the binary tree. For $d=1,2$ take
+a cut just after the first node. For $d\ge3$ choose three
+grandchild subtrees. In each take an inductively obtained cut
+in its own order and locate it immediately after the
+corresponding node in the full order. At the middle of the
+three cuts the middle subtree contributes
+$\lceil(d-2)/2\rceil$ or more edges. A path between a read node
+of the earlier subtree and an unread node of the later subtree
+avoids the middle one and contributes another cut edge.
+
+Stop reading backwards when this initial segment has just
+become active. The unread vertices form the required prefix.
+Its hull $Q$ is three-dimensional because a whole node
+is inactive and no four vertices are coplanar. Write $R$
+for the number of cut edges with active parent, $B$ for
+those with active child. These are edges of the binary tree,
+not edges of the polytope.
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[pic]
+\foreach \i/\x/\y in {0/0/2.25,1/-1.95/1.52,2/1.95/1.52,
+ 3/-2.93/.76,4/-.97/.76,5/.97/.76,6/2.93/.76,
+ 7/-3.42/0,8/-2.44/0,9/-1.46/0,10/-.48/0,
+ 11/.48/0,12/1.46/0,13/2.44/0,14/3.42/0}
+  \coordinate (v\i) at (\x,\y);
+\foreach \i/\j in {0/1,1/4,2/6,3/8,4/9,4/10,5/11,6/13,6/14}
+  \draw[black!65] (v\i)--(v\j);
+\foreach \i/\j in {0/2,1/3,5/12}
+  \draw[added] (v\i)--(v\j);
+\foreach \i/\j in {2/5,3/7}
+  \draw[old] (v\i)--(v\j);
+\foreach \x/\y in {1.15/2.15,-2.75/1.32,1.57/.45}
+  \node at (\x,\y) {$R$};
+\foreach \x/\y in {1.23/1.28,-3.44/.47}
+  \node at (\x,\y) {$B$};
+\foreach \i in {0,1,4,5,7,9,10,11}
+  \node[site,fill=black,minimum size=7pt] at (v\i) {};
+\foreach \i in {2,3,6,8,12,13,14}
+  \node[site,minimum size=7pt] at (v\i) {};
+\end{tikzpicture}
+\caption{A cut of the selected binary tree. Filled nodes are
+active. The three edges marked $R$ give distinct guards.
+At each $B$ edge the four input corners of the child are
+old, isolating its new vertices from those outside the subtree.}
+\label{fig:cut}
+\end{figure}
+
+\begin{lemma}\label{charge}
+At this prefix
+\[
+                B\le m,\qquad R\le b+2s,\qquad R\le c+2s_0 .
+\]
+\end{lemma}
+
+\begin{proof}
+For each edge counted by $B$, take the activating vertex of
+the child. All four input corners belong to the inactive parent
+and are old. Lemma~\ref{depth} shows that the chosen new vertex
+cannot be connected by a path of new vertices to any site outside
+that subtree. This separates the chosen vertices of different
+such edges, even for nested subtrees, by using the smaller subtree
+in the nested case. Thus $B\le m$.
+
+For an edge counted by $R$, write $a$ for the activating corner
+of the parent and $u,v,w$ for the three private sites of its
+guard in the inactive child, with $auv,auw$ on the final boundary.
+The three guard sites are old, so $uvw$ is a triangular facet
+of $Q$ by~\eqref{guard}. Its owner in $\R$ is different for
+different edges because the guard triples are disjoint. If the
+owner survives, the cell on the other side of $uvw$ must be
+$auvw$, as $a$ alone is on that side. This cell has only two
+faces available for the traversal. It must meet the surviving
+owner in the traversal or be an endpoint. In either case it is
+an end of a run outside $\R$. This proves $R\le b+2s$.
+
+For the last bound, use just the final mesh. If $auvw$ occurs,
+its neighbor across $uvw$ either has only old sites or is
+straddling, since its interior meets $\intr Q$ near that
+triangle. In the first case count an end of a run of new cells.
+In the second count the straddling neighbor.
+
+Suppose $auvw$ does not occur. The owner of $auv$ then has
+the form $auvy$ with $y\ne w$. The edge $ay$ crosses the
+plane of $uvw$ at an interior point $z$ of the edge.
+The two strict supporting triangles $auv,auw$ put $z$
+strictly inside the angle at $u$ between $uv$ and $uw$.
+Thus $uvz$ and $uvw$ have overlapping relative interiors.
+The relative interior of $uvz$ lies in the interior of $auvy$
+by positive barycentric coordinates, so $auvy$ straddles.
+
+These charges use distinct cells. A neighbor across a guard owns
+all three of its private sites. An owner $auvy$ uses two and
+also the activating corner, a new site outside all guard triples.
+It cannot use two sites from another triple. The same disjointness
+applies to the run ends. This proves $R\le c+2s_0$.
+\end{proof}
+
+Adding the cut counts and applying Theorem~\ref{component}
+gives
+\[
+    \lceil d/2\rceil\le R+B\le3b+3s+1,\qquad
+    \lceil d/2\rceil\le R+B\le2c+3s_0 .
+\]
+This proves part (1) of Theorem~\ref{main}.
+
+\section{A matching order and a traversal}
+
+\begin{proof}[Proof of Theorem~\ref{main}(2)]
+Take the original six sites first. At four sites take the single cell. Five extreme sites in general
+position form a triangular bipyramid. Use its two-cell mesh. At six take the four-cell cycle. Each
+of these transitions loses at most two cells. Start the displayed
+order of the cycle at one of its cells and keep this cut of the
+cycle throughout, replacing each visit by an interval in the
+same position.
+
+Process the four initial patches in depth-first order. Within
+each patch use Table~\ref{tab:insert} and then visit its eight
+children recursively. The slots in~\eqref{slots} are actual cells
+of the new traversal with the required exterior facets. Thus
+Proposition~\ref{replace} applies at every step and always
+preserves the two faces used by the rest of the cycle. The local
+path may have to be reversed. The point of the replacement is
+that no order through the other cells has to be changed.
+
+First consider a prefix just after the six initial sites or after
+a completed patch. The unprocessed patches whose parents have
+been processed are \emph{pending}. They root disjoint subtrees.
+There are at most $4+7d$ of them, since later siblings on the
+current branch contribute at most seven per level. Each pending
+patch will remove one cell and replace it, with its entire
+subtree, by a single interval. Every cell in the interval will
+use some vertex missing from this prefix. No other cell changes.
+Hence $b,s,s_0\le4+7d$.
+
+There is also a bound on $c$ per pending patch. Among the
+$24$ cells of a completed replacement only
+\[
+               abdi,\quad bdip,\quad adip,\quad
+               cdjp,\quad bdjp,\quad bcdj
+\]
+can meet the interior of the old hull. Indeed, every other
+cell lies on or beyond one of the planes of $abc,acd$, by
+the sector inequalities of Lemma~\ref{real}. Each of the eight
+cells to be expanded further lies \emph{strictly} beyond one
+of these planes, and all its descendants stay there by the proof
+of Lemma~\ref{depth}. This is why a single pending patch costs
+at most six straddling cells regardless of the remaining depth.
+Consequently $c\le6(4+7d)$.
+
+Within a patch compare the current prefix to the one just
+after completing the patch. Their two meshes differ in at most
+$47$ cells, since the two local lists have at most $23$ and
+$24$ entries. This changes $b$ and $s$ by at most $47$ each,
+as changing one position changes the run count by at most one.
+A final cell classified as new now but old upon completion must
+be among the $24$ cells of the completed list. Indeed all later
+replacements introduce a vertex from outside both prefixes.
+This changes $s_0$ by at most $24$. Among cells new at both
+prefixes, any interior intersection with the earlier hull
+persists, so $c$ is at most $24$ more than after completion.
+The initial prefixes of sizes four and five cost a constant,
+by the same comparison with size six. This proves the upper bounds.
+\end{proof}
+
+\section{Examples, verification and scope}
+
+The companion programs~\cite{files} use rational coordinates
+with $o$ at the origin. The initial octahedron has vertices
+$\pm e_i$ for the three coordinate unit vectors. For
+$(\lambda,\delta,\eta,\xi,\zeta)$ take powers of $1/2$
+with exponents
+\[
+       (3,9,15,24,36),\qquad (32,76,130,230,360)
+\]
+at depths one and two, respectively. After clearing denominators
+multiply all coordinates by $2^{128}$ and add $(j,j^2,j^3)$
+at label $j$, starting at zero. Reducing each four-point
+determinant modulo $2^{128}$ gives a Vandermonde determinant of
+nonzero absolute value at most $473^6$, proving general position.
+This is a choice of input. No coordinate is moved during a
+traversal or insertion. The programs check all the needed strict
+inequalities on the resulting integers.
+
+For an example on a host with a polygonal facet, take a square
+pyramid with apex $(0,0,2)$ and base vertices
+$(1,0,-1),(0,1,-1),(-1,0,-1),(0,-1,-1)$ in this order.
+Join the apex to the base cut along the first-to-third diagonal.
+Use the edge from the apex to the second base vertex for one
+patch, without the integer displacement. The base stays a
+quadrilateral. The two-cell path becomes a $25$-cell path.
+
+\begin{table}[ht]
+\centering
+\caption{The first two levels and a polygonal host. The two
+maxima compare completed and intermediate prefixes, starting
+at the initial host, with the final traversal.}
+\label{tab:checks}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Host and depth & Vertices & Guards & Cells & $\max b$ & $\max s$\\
+\midrule
+Square pyramid, one &18&4&25&4&4\\
+Octahedron, one &58&16&96&7&5\\
+Octahedron, two &474&144&832&14&9\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In addition, the sharpness examples in Section~\ref{sec:components}
+were tested with $0\le b\le 4$, $1\le s\le 4$ when a cell
+survives, and $1\le b\le4$ with none surviving. These $24$
+checks use $438$ cells in total.
+
+For Table~\ref{tab:checks} the calculation checks the visible faces, the supporting planes
+of each new facet, all guards, the signs of the affine dependences
+for every flip, cell loss and the successive orders. At depth one
+an additional computation compares the total volume with the
+boundary and checks all $4\,560$ and $300$ pairs of cells,
+respectively, for the octahedron and the pyramid. For each pair
+the test separates the two cells strictly off their common face
+by combining weak supporting planes.
+
+The Lean~4.19 file \texttt{BranchingEdges.lean} checks the thirteen
+local orders for their vertex sets, distinct cells, adjacencies,
+contacts and the loss of at most two cells at a step. It also
+checks the final arithmetic of the component and cut counts.
+The local cell data in Lean are compared directly with those
+in the geometry program. The existence of the meshes, the
+separation arguments, the cut in the binary tree and the general
+geometric implications are written proofs.
+
+The examples rule out bounded prefix costs even on hulls with
+neither vertices of degree three nor separating triangles.
+They do not rule out a placing mesh with a traversal that crosses
+a prefix many times. The positive construction uses two adjacent
+triangular facets with one common owner and a specified sequence
+of visibility tests. It does not show how to find suitable
+replacements on every hull. Problem~29 remains open in general.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi developed the research framework, chose the
+problem, directed the study and set the requirements for exact
+geometry, verification and publication. OpenAI Codex developed
+the proofs, constructions, programs, formal checks, figures and
+manuscript. The checks and reviews are internal to the project.
+
+\clearpage
+\begin{thebibliography}{99}
+\newcommand{\pre}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/9bd7186d8041f5268f8d2ca0e96ba3a22859a948/problems/16-hamiltonian-tetrahedralization/#1}{\emph{#2}}}
+
+\bibitem{apices}
+N.~Abdul-Hadi, \pre{all-apices.pdf}{Blocked walls at every apex
+and the cost of Hamiltonian tetrahedralizations}, preprint,
+Open Mathematics (2026).
+
+\bibitem{ears}
+N.~Abdul-Hadi, \pre{paired-ears.pdf}{Canceling adjacent contacts
+in tetrahedralizations of convex three-polytopes}, preprint,
+Open Mathematics (2026).
+
+\bibitem{placing}
+N.~Abdul-Hadi, \pre{placing-trails.pdf}{Spanning trails in
+linear-size placing tetrahedralizations}, preprint,
+Open Mathematics (2026).
+
+\bibitem{fan}
+N.~Abdul-Hadi, \pre{fan-insertion.pdf}{Vertex insertion in
+Hamiltonian tetrahedralizations of convex three-polytopes},
+preprint, Open Mathematics (2026).
+
+\bibitem{prefix}
+N.~Abdul-Hadi, \pre{prefix-loss.pdf}{Vertex prefixes and
+Hamiltonian tetrahedralizations of stacked three-polytopes},
+preprint, Open Mathematics (2026).
+
+\bibitem{arkin}
+E.~M. Arkin, M.~Held, J.~S.~B. Mitchell and S.~S. Skiena,
+\href{https://doi.org/10.1007/BF01782475}{\emph{Hamiltonian
+triangulations for fast rendering}}, The Visual Computer
+\textbf{12} (1996), 429--444.
+
+\bibitem{chin}
+F.~Chin, Q.-H. Ding and C.~A. Wang,
+\href{https://www.aporc.org/LNOR/5/ISORA2005F16.pdf}{\emph{On
+Hamiltonian tetrahedralizations of convex polyhedra}},
+Operations Research and Its Applications, Lecture Notes in
+Operations Research \textbf{5} (2005), 206--216.
+
+\bibitem{esc}
+F.~Escalona, R.~Fabila-Monroy and J.~Urrutia,
+\href{https://doi.org/10.1007/s40590-015-0080-8}{\emph{Hamiltonian
+tetrahedralizations with Steiner points}}, Bol. Soc. Mat. Mex.
+\textbf{23} (2017), 537--547.
+
+\bibitem{interval}
+Open Mathematics, \pre{hard-search/interval.md}{Placing can require
+changing the earlier Hamiltonian path}, project notes, problem~16 (2026).
+
+\bibitem{files}
+Open Mathematics,
+\href{https://github.com/nazeeh111/open-mathematics/tree/main/problems/16-hamiltonian-tetrahedralization/branching-edges}{\emph{Vertex insertion and the cost of preserving a Hamiltonian tetrahedralization}},
+companion verification programs, problem~16 (2026).
+
+\bibitem{topp}
+The Open Problems Project,
+\href{https://topp.openproblem.net/p29}{\emph{Hamiltonian
+tetrahedralizations}}, Problem~29, consulted December 30, 2026.
+\end{thebibliography}
+\end{document}

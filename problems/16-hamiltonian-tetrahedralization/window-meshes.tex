@@ -1,0 +1,1950 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass{amsart}
+\usepackage{amsmath,amssymb,booktabs,microtype,tikz}
+\usetikzlibrary{calc,arrows.meta}
+\usepackage[pdfusetitle,hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{definition}[theorem]{Definition}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\aff}{aff}
+\newcommand{\ord}[1]{\nu(#1)}
+\definecolor{deep}{RGB}{18,72,106}
+\definecolor{fire}{RGB}{152,55,16}
+\tikzset{drawing/.style={font=\footnotesize,line cap=round,line join=round},
+  dot/.style={circle,fill=black,inner sep=1.35pt},
+  leg/.style={draw=deep,line width=1.05pt},
+  turn/.style={draw=fire,line width=1.05pt},
+  edge/.style={draw=black!70,line width=.6pt},
+  disk/.style={draw=black,fill=white,circle,inner sep=.9pt,
+      minimum size=10pt,font=\scriptsize},
+  arr/.style={-{Stealth[length=4.9pt,width=4pt]}}}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+
+\title[Windows and pinches in tetrahedralizations]{Windows and pinches in\\
+ Hamiltonian tetrahedralizations}
+\author{Nazeeh Abdul-Hadi}
+\date{December 30, 2026}
+\subjclass[2020]{Primary 52B45, 05C45. Secondary 52B10}
+\keywords{Convex three-polytope, Hamiltonian path, tetrahedralization,
+interior edge, geometric flip, triangular section}
+
+\begin{document}
+\begin{abstract}
+Suppose a convex three-polytope with $n$ vertices admits a
+vertex tetrahedralization in which each tetrahedron has at most
+two interior edges. We construct a vertex tetrahedralization
+with at most $2n-7$ tetrahedra and a Hamiltonian path in its
+face-adjacency graph. If the given graph contains a cycle, we
+obtain a Hamiltonian cycle. The result allows polygonal facets
+and arbitrary coplanarities. Two interior edges in a tetrahedron
+can be opposite or adjacent. In the adjacent case their stars
+share a pair of tetrahedra. We classify the geometry of this pair
+and give a traversal for the side left over when one star is
+shortened. The construction also inserts such a piece across a
+triangular section into a single visit of a traversal on the other
+side, retaining the two faces used at that visit.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Problem~29 of the Open Problems Project~\cite{topp} asks whether
+every convex three-polytope admits a tetrahedralization on its
+vertices in which one can walk from tetrahedron to tetrahedron
+through common triangular faces and visit each exactly once.
+The question comes from work on rendering by Arkin, Held,
+Mitchell and Skiena~\cite{arkin}. We prove a sufficient
+condition expressed in terms of the interior edges of any
+one initial tetrahedralization.
+
+A \emph{mesh} of $P$ is a face-to-face filling of $P$ by
+positive-volume tetrahedra on its vertices, called \emph{cells}.
+Two cells must intersect precisely in the convex hull of their
+common vertices, possibly empty. The \emph{dual} joins two cells
+if they have a common triangle. A \emph{traversal} is a
+Hamiltonian path in this graph. An edge of a mesh is
+\emph{interior} if its open segment lies in the interior
+of $P$. In particular a diagonal of a polygonal facet is
+a boundary edge. Throughout, all coordinates stay fixed.
+
+\begin{theorem}\label{main}
+Let $P$ be a convex three-polytope with $n$ vertices.
+Suppose $P$ has a mesh with at most two interior edges in each
+cell. Then $P$ has a mesh of at most $2n-7$ cells with a
+traversal. If the supplied dual contains a cycle, the
+constructed traversal can be closed.
+\end{theorem}
+
+The condition is local. It permits many interior edges in the
+same polytope. Each interior edge is surrounded by a circular
+list of cells. Two such circles can have one cell in common,
+or two consecutive cells and their common face. Following
+\cite{pinch}, we call these intersections a \emph{pinch}
+and a \emph{window}, respectively. Figure~\ref{fig:local}
+shows both. We allow arbitrary arrangements of these two
+intersections, including several consecutive windows with
+no intervening cells.
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[drawing]
+\foreach \shift in {-2.6,2.6}{
+ \begin{scope}[xshift=\shift cm]
+ \coordinate (x) at (-1.7,-.74);
+ \coordinate (y) at (-1.7,.74);
+ \coordinate (z) at (1.7,-.74);
+ \coordinate (w) at (1.7,.74);
+ \draw[edge] (x)--(-2.05,0)--(y) (z)--(2.05,0)--(w);
+ \foreach \pt in {x,y,z,w} \node[dot] at (\pt) {};
+ \end{scope}}
+\begin{scope}[xshift=-2.6cm]
+ \draw[leg] (-1.7,.74)--(0,0)--(-1.7,-.74);
+ \draw[turn] (1.7,.74)--(0,0)--(1.7,-.74);
+ \node[disk] at (0,0) {$pqxy$};
+ \node at (0,1.18) {pinch};
+ \node at (0,-1.18) {opposite edges $pq,xy$};
+\end{scope}
+\begin{scope}[xshift=2.6cm]
+ \draw[leg] (-1.7,.74)--(0,.49)--(0,-.49)--(-1.7,-.74);
+ \draw[turn] (1.7,.74)--(0,.49) (0,-.49)--(1.7,-.74);
+ \draw[edge,dashed] (0,.49)--(0,-.49);
+ \node[disk] at (0,.49) {$pqsu$};
+ \node[disk] at (0,-.49) {$pqsv$};
+ \node[right] at (.09,0) {$pqs$};
+ \node at (0,1.18) {window};
+ \node at (0,-1.18) {adjacent edges $pq,ps$};
+\end{scope}
+\end{tikzpicture}
+\caption{Parts of two circles in the cell dual. At a pinch
+the shared cell has four internal faces. At a window each
+shared cell has three. Dropping the common adjacency of a
+window joins the circles into a single cycle.}
+\label{fig:local}
+\end{figure}
+
+\subsection{Attaching a piece}
+A \emph{full triangular section} is a plane section meeting
+the interior of $P$ that is a triangle with corners among
+the vertices of $P$. It is a facet of each side. The
+\emph{owner} of a triangular facet in a mesh is its unique
+incident cell. A prescribed end contact of a traversal is
+a specified triangular facet owned by its first or last cell.
+
+\begin{theorem}\label{insert}
+Let a full triangular section cut $P$ into $H$ and $Q$.
+Suppose $Q$ has a mesh with at most two interior edges in
+each cell, measured in $Q$. Given a traversal of any mesh
+of $H$, one can insert $Q$ by replacing the visit to the
+section owner by one interval. All other cells, their order
+and both used entry and exit triangles of that visit are
+retained. Prescribed end contacts remain available if they are
+triangular facets of $P$. A cycle on $H$ gives a cycle on $P$.
+The increase in the number of cells is at most twice the number
+of vertices of $Q$ off the section.
+\end{theorem}
+
+A traversal with prescribed contacts uses one contact in place
+of each prescribed free end. The two contacts of a single-cell
+path, when both are specified, must be distinct.
+
+\begin{corollary}\label{min}
+In a least-vertex counterexample to Problem~29, on both sides
+of every full triangular section, every mesh has a cell with
+at least three interior edges of that side.
+\end{corollary}
+\begin{proof}
+Both sides have fewer vertices than the whole polytope. A
+traversal on one would suffice by Theorem~\ref{insert} if the
+other had the stated two-edge property.
+\end{proof}
+
+\subsection{Previous work}
+Chin, Ding and Wang~\cite{chin} study Hamiltonian
+tetrahedralizations by pulling and shelling.
+Escalona, Fabila-Monroy and Urrutia~\cite{esc} give
+constructions using additional points and limitations on
+pulling. Among the vertex-only results of this project are
+the simple and two-plane theorems~\cite{simple,planes}, the
+maximum-degree-four theorem~\cite{degree}, and the existence
+of cycle covers under a noncofaciality assumption~\cite{cover}.
+The last result permits disjoint cycles. Earlier work on
+end conditions and insertion includes~\cite{marked,fan}.
+
+We use the cycle basis, the decomposition at separating cells,
+and the terms window and pinch from~\cite{basis,articulation,pinch}.
+The work in~\cite{windows,pinch} establishes boundary-graph
+results for simplicial hulls under restrictions on the
+incidences or lengths of the intervening chains. The case of
+two circles meeting at a window was treated in~\cite{theta,ports},
+and insertion for pieces of cycle rank at most two
+in~\cite{assembly}. The boundary paths of~\cite{tree} are
+used there for trees of cycle blocks.
+
+The closest predecessor is \emph{Hamiltonian
+tetrahedralizations from cactus duals}~\cite{cactus}.
+It proves the conclusions of Theorems~\ref{main}
+and~\ref{insert} when any two interior edges of a cell
+are opposite. Equivalently, the supplied dual is a cactus,
+in which distinct simple cycles meet in at most one cell.
+We use its two passage problems, its choice of an apex
+beside a marked sector and its section operations.
+For clarity we give the arguments needed here, including the
+cases where they coincide with~\cite{cactus}.
+
+The new issue is a window. Its two cells need not form a
+convex bipyramid, so one cannot in general replace their
+common face by a new edge. We use the angles at both interior
+edges. When the ordinary flip is unavailable, at least one
+side admits a shorter circular list with a single sector
+in place of the pair. We traverse the part outside this sector
+by a separate construction in Section~\ref{inward}. When a
+prescribed end face is too near the other side of a window,
+Section~\ref{wholeSec} transfers the prescription to a
+smaller polytope. Section~\ref{finalSec} treats the additional
+coplanarity that arises when a window meets a section.
+
+\section{Circles, sections and passages}\label{circles}
+
+Write a string of vertices for their convex hull, and
+$\ord{B}$ for the number of vertices of a polytope $B$.
+A boundary triangle of a mesh may be part of a larger
+facet. Call it \emph{strict} if its supporting plane
+contains no further vertex. A triangle of positive area
+on the boundary of a convex polytope lies in a supporting
+plane.
+
+\subsection{Circles and sections}
+Let $t,i,f$ be the numbers of cells, interior edges and
+interior triangles in a mesh on $n$ vertices. Euler's
+formula for the ball and triangle incidences give
+\[
+               t=n-3+i,\qquad f-t+1=i.
+\]
+The dual is connected by generic segments. A small transverse
+disk at an interior edge shows that its cells form a simple
+cycle in the dual. Call this edge the \emph{axis} of the
+circle of cells.
+
+\begin{lemma}\label{basis}
+The axis circles form a basis of the binary cycle space of
+the dual. An internal triangle corresponds to a bridge in
+the dual exactly when all its sides are boundary edges.
+Every such triangle is a full triangular section.
+\end{lemma}
+\begin{proof}
+We recall the argument of~\cite{basis}. A relation among
+the circles selects interior edges with an even number on
+each interior triangle. No edge is selected on a boundary
+triangle. This gives a binary simplicial $1$-cocycle on a
+ball. It is a coboundary, so there is a two-coloring of
+the vertices for which the selected edges have differently
+colored ends. The boundary graph is connected, includes all
+vertices, and uses only unselected edges. Thus the coloring
+is constant. Independence and the rank $f-t+1=i$ give the
+basis. An adjacency on no basis circle is on no cycle, so
+is a bridge.
+
+The plane of an interior triangle meets the interior of
+the polytope. If all three sides are on the boundary, a
+supporting plane through each side restricts in the section
+plane to its bounding line and inward halfplane. The three
+halfplanes cut out exactly the triangle. No further vertex
+can lie in it by extremality.
+\end{proof}
+
+Cutting at these triangles gives \emph{chambers}. Across
+the cuts the chambers form a tree. Each chamber, and each
+connected union of chambers, is convex, being cut out by
+the halfspaces at its exposed sections. Indeed the triangles
+are full sections with disjoint relative interiors, and the
+mesh is face to face. No new vertex is introduced. Each
+section is strict on either side. The interior edges within
+each chamber are unchanged, since no such edge belongs to
+any cut. We call a chamber \emph{nontrivial} when it has
+more than one cell. Its dual is then bridgeless and every
+cell lies on a circle.
+
+\subsection{The two local tasks}
+Assume the two-edge hypothesis of Theorem~\ref{main}.
+A cell of a nontrivial chamber containing just the axis
+$pq$ is called a \emph{terminal sector}. If its labels are
+$pqxy$, the two faces $pxy,qxy$ must be boundary triangles
+by Lemma~\ref{basis}. A \emph{passage} between two given
+triangles is a traversal of a filling starting and ending
+on their respective owners. The same language will be used
+for a specified part of a polytope. The two ends of a
+one-cell passage may be on that same cell.
+
+\begin{theorem}[Two passages]\label{two}
+Let a convex polytope on $n$ vertices have a nontrivial
+bridgeless mesh with at most two interior edges in any cell.
+Mark a terminal sector $pqxy$.
+\begin{enumerate}
+\item If $pxy,qxy$ are strict, there is a passage through
+the whole polytope from $pxy$ to $qxy$.
+\item There is a passage through the closure of the
+complement of $pqxy$ from $pqx$ to $pqy$.
+\end{enumerate}
+Each construction uses at most $2n-8$ cells.
+\end{theorem}
+
+The first passage must replace the marked cell. It owned
+both contacts in the original mesh. The second leaves its
+volume available for a different filling. Figure~\ref{fig:pair}
+shows how these roles are exchanged at a pinch.
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[drawing]
+\foreach \x in {-2.68,2.68}{
+ \begin{scope}[xshift=\x cm]
+ \draw[edge] (-1.78,0)--(0,.84)--(1.78,0)--(0,-.84)--cycle;
+ \draw[edge,dashed] (-1.78,0)--(1.78,0);
+ \draw[edge] (0,.84)--(0,-.84);
+ \foreach \k/\vertical/\lab in {-1.78/0/p,1.78/0/q,0/.84/x,0/-.84/y}
+     \node[dot] at (\k,\vertical) {};
+ \node[left] at (-1.78,0) {$p$};
+ \node[right] at (1.78,0) {$q$};
+ \node[above] at (0,.84) {$x$};
+ \node[below] at (0,-.84) {$y$};
+ \end{scope}}
+\begin{scope}[xshift=-2.68cm]
+ \draw[leg,arr] (-2.1,.92)--(-.76,.15);
+ \draw[turn,arr] (.76,-.15)--(2.1,-.92);
+ \node at (0,-1.72) {whole, $pxy$ to $qxy$};
+\end{scope}
+\begin{scope}[xshift=2.68cm]
+ \draw[leg,arr] (-1.63,1.22)--(-.55,.38);
+ \draw[turn,arr] (.55,-.38)--(1.63,-1.22);
+ \node at (0,-1.72) {complement, $pqx$ to $pqy$};
+\end{scope}
+\end{tikzpicture}
+\caption{Two uses of a marked sector. Arrows indicate
+the contact faces. If a second circle meets the first at
+this sector, its axis is $xy$. Its whole passage uses
+the same two faces as the first circle's complementary
+passage.}
+\label{fig:pair}
+\end{figure}
+
+\subsection{The tree of axes}\label{treeSec}
+The following facts are from~\cite{pinch,articulation}.
+Every adjacency in a nontrivial chamber lies on an axis
+circle. A terminal sector has two internal faces. A cell
+with two adjacent axes $pq,ps$ has three internal faces.
+Its neighbor across $pqs$ contains the same two axes.
+The pair $pqsu,pqsv$ is a window with exposed faces
+$qsu,qsv$. Two opposite axes give a single pinch with
+four internal faces. These are all possibilities.
+
+\begin{lemma}\label{labels}
+Join two axes when their circles meet. The resulting graph
+of axes in a nontrivial chamber is a tree. Root it at any
+axis. In a parent-before-child construction a child circle
+shares with the previous circles exactly the labels of
+its pinch or its window with its parent.
+\end{lemma}
+\begin{proof}
+Two axes meeting in a cell determine either the two cells
+on their common triangle or the single cell spanned by
+their four labels. Thus the graph is simple. It is connected
+since the circles cover the connected dual. For $w$ windows
+and $h$ pinches the sum over the dual of degree minus two is
+$2w+2h=2i-2$. This gives the tree.
+
+The cells around an axis $pq$ have form
+\[
+                  pq r_j r_{j+1}
+          \qquad(j\in\mathbb Z/m\mathbb Z),\qquad m\ge3 .
+\]
+The \emph{rim} labels $r_j$ are distinct, since the link is
+a simplicial circle. A child of length $m$ sharing $d$
+cells, with $d=1$ or $2$, adds $m-d$ cells and at most
+$m-d-1$ fresh labels, since the shared cells have $d+3$
+labels. Counting the root's two extra labels, the upper
+bound is $t+3-i=n$. Every bound is therefore exact.
+\end{proof}
+
+At a window the arc on $pq$ has rim list $u,s,v$ and that
+on $ps$ has list $u,q,v$. Two attachments on one rim can
+have a common end label, but they cannot share a sector.
+A window center cannot be an endpoint of another attachment
+on that rim.
+
+\begin{lemma}[Wedges]\label{wedge}
+Suppose a union $K$ of cells in a convex mesh meets the
+remaining cells across just two triangles sharing an edge
+$e$. Suppose near an interior point of $e$ in the open
+polytope the union is a wedge of angle at most $\pi$ between
+the triangles. Then $K$ is convex. For angle less than $\pi$
+the two triangles are strict facets of $K$. For angle $\pi$
+their union is a facet.
+\end{lemma}
+\begin{proof}
+A generic ray from that point cannot cross either interface
+plane again. Up to the outer boundary the ray keeps its
+initial membership in $K$. Taking closures identifies $K$
+with the intersection of the wedge and the polytope.
+No other boundary triangle of $K$ can lie in either
+interface plane, since the plane contains a point in the
+open polytope. This gives the facet assertions. To see that
+a list of face interfaces accounts also for all lower
+dimensional contacts, the cells through any point are
+connected by face crossings through the point. Use generic
+segments in a sufficiently small ball there, intersected
+with the solid.
+\end{proof}
+
+Cut a pinch edge of the tree and retain the cell $pqxy$
+with both sides. The side of $xy$ meets the rest across
+$pqx,pqy$. Near an interior point of $pq$ just the shared
+cell is on this side. Lemma~\ref{wedge} makes it convex
+with the indicated strict facets. The other side is
+symmetric. Intersecting the retained wedges gives the same
+conclusion for any connected subtree obtained by such cuts.
+The two strict facets ensure that either side can be
+remeshed while the cells strictly on the other side stay
+in place. Indeed across the interface an intersection of
+two cells is a convex union of common faces, hence a common
+face.
+
+\subsection{Groups of windows}
+Delete the pinch edges of the tree. Each remaining group
+of axes gives a convex piece, retaining its pinch cells.
+In a group the circles splice into one cycle through all
+its cells. At a child window replace the common adjacency
+by the rest of the child's circle. Other pending common
+adjacencies survive because no two windows share a cell.
+This is the symmetric difference construction
+of~\cite{basis,windows}.
+
+A group with $w$ windows and $b$ terminal sectors, counting
+the released pinches, has $b+2w$ cells and $b+w+2$ vertices.
+We have $b\ge3$. Indeed begin with a rim and replace each
+child arc $u,s,v$ by the complementary child arc from $u$
+to $v$, with fresh internal labels. By Lemma~\ref{labels}
+the list remains simple, and the endpoints of unresolved
+arcs persist. Its length stays at least two. At length two
+there can be no further three-label arc. The final sides
+are precisely the terminal sectors. If the final list had
+length two, two different sectors would each supply both
+exposed triangles at the same boundary edge. This contradicts
+the triangulated boundary sphere. In particular the group
+cycle on $n_0$ vertices costs at most $2n_0-7$ cells.
+
+\section{Boundary paths through windows}\label{railsSec}
+
+A boundary path visits triangles by common edges, using the
+given boundary triangulation even inside a polygonal facet.
+We need two disjoint paths that cover a patch of this
+surface. The two paths can pass through it side by side,
+or each can return to the end from which it started.
+
+Root the tree. A chain consists of a nonempty proper arc
+of sectors about $pq$ from rim site $u$ to a distinct rim
+site $v$, together with their descendants. We take complete
+attachments. In particular both sectors
+of any window on this arc are included together. In a
+complementary chain the cell or pair of cells shared with
+the parent is omitted. Four specified edges of the boundary
+patch are called its \emph{ports}, arranged as
+\[
+               \begin{matrix} pu&pv\\qu&qv\end{matrix}.
+\]
+A port is used at the triangle in the patch incident with
+it. A singleton can connect two ports. A \emph{row cover}
+pairs the ports in each row by two disjoint paths covering
+all triangles. An \emph{end cover} instead pairs the two
+ports at each end.
+
+There are three types of pieces of a chain.
+\begin{enumerate}
+\item A terminal sector $pquv$ contributes the two triangles
+$puv,quv$.
+\item A pinch at $pquv$ contributes the complementary chain
+of the child about $uv$, with rows $u,v$ and ends $p,q$.
+Its array is transposed in the parent. The child chain has
+at least two sectors.
+\item At a window $pqsu,pqsv$, the complementary chain
+about $ps$ has rows $p,s$ and ends $u,v$. Extend the
+$s$-row at the two ends by $qsu,qsv$. The new ends on that
+row are $qu,qv$. The two new triangles also meet across
+$qs$. If the other pole is shared, exchange the row names.
+\end{enumerate}
+These rules trace the actual exposed triangles. At a
+successive join the two right ports meet the corresponding
+left ports. Lemma~\ref{labels} ensures that no other
+labels are identified. In particular two consecutive
+windows require no extra sector between them.
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[drawing,x=17pt,y=17pt]
+\foreach \s in {0,8.9}{
+ \begin{scope}[shift={(\s,0)}]
+ \draw[edge] (-.75,1.3)--(4.75,1.3)
+    (-.75,-.8)--(0,-.8)--(1,0)--(3,0)--(4,-.8)--(4.75,-.8);
+ \foreach \i in {1,2,3} \draw[edge] (\i,0)--(\i,1.3);
+ \draw[edge,dashed] (0,-.8)--(4,-.8);
+ \end{scope}}
+\draw[leg] (-.75,1.3)--(4.75,1.3);
+\draw[turn] (-.75,-.8)--(0,-.8)--(1,0)--(3,0)--(4,-.8)--(4.75,-.8);
+\begin{scope}[shift={(8.9,0)}]
+ \draw[leg] (-.75,1.3)--(1,1.3)--(1,0)--(0,-.8)--(-.75,-.8);
+ \draw[turn] (4.75,1.3)--(2,1.3)--(2,0)--(3,0)--(4,-.8)--(4.75,-.8);
+\end{scope}
+\foreach \s in {0,8.9}{
+ \begin{scope}[shift={(\s,0)}]
+ \foreach \i in {1,2,3}\foreach \j in {0,1.3} \node[dot] at (\i,\j) {};
+ \node[dot] at (0,-.8) {}; \node[dot] at (4,-.8) {};
+ \node[below] at (0,-.8) {$qsu$};
+ \node[below] at (4,-.8) {$qsv$};
+ \node[left] at (-.75,1.3) {$pu$};
+ \node[right] at (4.75,1.3) {$pv$};
+ \node[left] at (-.75,-.8) {$qu$};
+ \node[right] at (4.75,-.8) {$qv$};
+ \end{scope}}
+\node at (2,-2.35) {row cover};
+\node at (10.9,-2.35) {end cover};
+\end{tikzpicture}
+\caption{A window extending a chain of three terminal
+sectors. Dots denote boundary triangles. Both kinds of cover
+extend at the two ends of the lower row. The dashed edge
+across $qs$ will be useful for a different path.}
+\label{fig:rows}
+\end{figure}
+
+Call a chain \emph{exceptional} if it consists of a single
+terminal sector, or of a single window whose complementary
+child chain is exceptional. Thus it consists of nested windows
+on the same two ends, terminating in a single sector.
+
+\begin{lemma}\label{covers}
+Every nonempty chain has a row cover. A nonexceptional
+chain has an end cover. An exceptional chain has a spanning
+path between any one port in the first row and any one
+port in the second. In the exceptional case the edge $uv$
+lies on the boundary and the final terminal sector supplies
+both boundary triangles there.
+\end{lemma}
+\begin{proof}
+Induct on the tree and chain length. The claims for one
+terminal sector are immediate. A window passes either
+cover through from its child, as in Figure~\ref{fig:rows}.
+For the exceptional path start at the desired end in the
+extended row. Cross to the other new triangle along $qs$,
+and then use the child's path to the prescribed end in the
+unchanged row. The ultimate sector is terminal at the
+same two rim labels, proving the assertion about $uv$.
+
+At a pinch the child's end labels are the old poles.
+Their joining edge is interior, so the child chain cannot
+be exceptional. Transposition thus supplies both covers.
+Row covers concatenate. For an end cover of a chain of
+at least two pieces, if a piece has an end cover, use it
+there and propagate the two paths to the ends by the row
+covers of the other pieces. If all pieces are exceptional,
+take a spanning path returning at the left in the first
+piece and one returning at the right in the second piece.
+Extend the latter through the rest by row covers.
+\end{proof}
+
+\begin{corollary}\label{omit}
+There is a spanning path on the boundary triangles of a
+nontrivial chamber with one triangle omitted, with the
+following contacts.
+\begin{enumerate}
+\item Omit $pxy$ at a terminal $pqxy$. Use the triangles
+across $px,py$.
+\item Omit $qsu$ at a window $pqsu,pqsv$. Use the triangles
+across $qu,su$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+In the first case the complementary chain cannot be
+exceptional, since the terminal sector already supplies
+both boundary triangles at $xy$. Connect its end cover
+through $qxy$.
+
+In the second case take the complementary chains about
+$pq$ and $ps$ on the two sides of the window. They cannot
+both be exceptional, since two different terminal cells
+would then each supply both triangles at $uv$. Use an end
+cover on the first and a row cover on the second, exchanging
+$q,s$ if needed. Trace from $qu$ through the first patch to
+$pu$, along the second patch to $pv$, back through the first
+to $qv$, through $qsv$ to $sv$, and finally through the
+second patch to $su$.
+\end{proof}
+
+\section{Elementary geometric operations}\label{basic}
+
+We collect the elementary steps of~\cite{cactus,treeflip}
+to specify their behavior at flat faces.
+
+\subsection{Coning}
+From a vertex $a$ of a convex polytope, cone to $a$ the
+triangles of all facets missing $a$. These cones form a
+mesh. A generic ray from $a$ into the solid has a unique
+last point on a far triangle. Every point of a facet
+missing $a$ is such a last point along its ray, by the
+supporting inequality. Thus the cones cover by closure,
+and intersections are exactly common faces. A boundary
+path on the far surface gives a path by triangular faces
+in this mesh.
+
+The same construction works from an exterior point $t$
+strictly beyond one triangular facet $F$ of a polytope $Q$
+and strictly beneath every other facet. First intersections
+of segments with $Q$ show that
+$\conv(Q\cup\{t\})=Q\cup tF$. Last points give a mesh of
+this enlarged region coned from $t$ over all triangles of
+the boundary of $Q$ except $F$.
+
+\subsection{At a full section}\label{junction}
+Let $tF,eF$ be the cells on the two sides of a full triangular
+section $F$ in a convex solid. The open segment $te$ crosses
+the plane in $F$. It cannot hit a corner by extremality.
+If it meets the relative interior, the ordinary flip
+replaces the two cells by the three $teh$, one per side
+$h$ of $F$. For instance subdividing $F$ into three triangles
+at the crossing gives a common refinement upon coning to
+the two tips. The new cells are pairwise adjacent. Label a
+face $th$ or $eh$ by the side $h$. The new cell $teh$
+owns both faces with its label.
+
+If the crossing lies on a side $h$, a support through $h$
+must contain $t,e$ by convexity. The two cells are a
+pyramid over a convex quadrilateral in that plane. Change
+its diagonal $h$ to $te$, obtaining two adjacent cells
+$teg$ for the other sides $g$. They again own both faces
+with their respective labels. Only exterior triangles
+labeled $h$ have changed. The quadrilateral may be part
+of a larger facet.
+
+\begin{lemma}\label{tip}
+When adjoining one cell $eF$ at a full section, the visit
+to $tF$ in any path or cycle can be replaced by an interval
+covering the new cells. Used external faces and strict end
+contacts in the enlarged polytope are retained, with an
+increase of at most two cells.
+\end{lemma}
+\begin{proof}
+The entry and exit labels are distinct. Neither can be
+the label of a flat hit, since those two faces are coplanar
+on the outside. Complete free ends to distinct available
+labels and visit all replacement cells from one chosen
+label to the other.
+\end{proof}
+
+\subsection{Clipping a corner}\label{corner}
+Consider two consecutive sectors $pqxa,pqab$. Suppose
+they are the only cells through $a$, and $pxa,pab$ are
+coplanar boundary triangles. They form a convex
+quadrilateral, with $pa$ a diagonal. The only possible
+edge neighbors of $a$ are $p,q,x,b$, so its true neighbors
+are exactly $q,x,b$. Use $a$ as origin and the vectors to
+these three vertices as a basis. The tangent cone is the
+nonnegative orthant. Every other vertex has coordinate sum
+strictly greater than one, by extremality. Thus $qxb$ is
+a full triangular section. Switching the flat diagonal
+to $xb$ replaces the two cells by the shorter sector $pqxb$
+and the tip $qaxb$. Clip the latter. The smaller hull has
+the same coordinates on all retained vertices. Restore
+the tip by Lemma~\ref{tip} after finding the desired
+passage. This also applies with the poles exchanged.
+
+\section{Which side of a window can be shortened?}\label{geometry}
+
+At a window $pqsu,pqsv$ the axes are $pq,ps$. Let
+\[
+ z=uv\cap\aff(pqs)=\alpha p+\beta q+\gamma s,\qquad
+                 \alpha+\beta+\gamma=1 .
+\]
+Here $uv$ is the segment. Its endpoints are on opposite
+sides, so $z$ lies in its relative interior.
+
+\begin{lemma}\label{direction}
+We have $\alpha\ge0$. The following alternatives exhaust
+the possibilities, allowing an exchange of $q$ and $s$.
+\begin{enumerate}
+\item If $\alpha=0$, switch a boundary diagonal to split
+the chamber at a full triangular section.
+\item If all three coefficients are positive, a strict flip
+replaces the window by two pinches.
+\item Otherwise
+\[
+                 \alpha>0,\qquad\beta>0,\qquad\gamma\le0.
+\]
+The rim arc $u,s,v$ at $pq$ has angular width at least
+$\pi$, with equality when $\gamma=0$. The rim arc $u,q,v$
+at $ps$ has width less than $\pi$.
+\end{enumerate}
+In the first two alternatives the replacement still has
+at most two interior edges per cell, and every marked
+terminal sector is retained.
+\end{lemma}
+\begin{proof}
+Evaluate a supporting functional of $qsu$, zero there and
+positive at $p$, on the two expressions for $z$. The
+first coefficient is nonnegative, with equality just when
+$v$ is also on that plane. In this case $z$ lies in the open
+segment $qs$ by extremality. The cells are a pyramid with
+apex $p$ over a convex quadrilateral. Switch its diagonal
+from $qs$ to $uv$, obtaining $pquv,psuv$. The triangle
+$puv$ is a full section by Lemma~\ref{basis}. The two
+shortened circles have length at least three, since a
+single complementary sector would require $uv$ in the old
+mesh, crossing $qs$. The new section is the only bridge,
+since every other internal adjacency is still on a circle.
+
+If all coefficients are positive, flip to
+$pquv,psuv,qsuv$. The new axis $uv$ is opposite the old
+axis in each of the first two cells, and is the sole
+interior edge of the third. This introduces no new window.
+All resulting internal adjacencies are on circles. In both
+moves no terminal sector was used.
+
+In the remaining case $\beta,\gamma$ cannot both be
+nonpositive, as $p$ would be a convex combination of
+$z,q,s$. Order the poles as in the statement. In the
+normal plane to $pq$, using its image as origin, the image
+of $z$ is $\gamma$ times that of $s$. A positive combination
+of the rays of $u,v$ therefore points opposite to $s$, or
+is zero. The arc through $s$ thus has angle greater than $\pi$
+for $\gamma<0$ and equal to $\pi$ for $\gamma=0$. At $ps$ the
+positive coefficient of $q$ gives the shorter arc through
+$q$.
+\end{proof}
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[drawing]
+\foreach \dx/\level/\tag in {-3.55/-.44/a,0/0/b,3.55/.57/c}{
+\begin{scope}[xshift=\dx cm]
+ \coordinate (u) at (-1.34,0);
+ \coordinate (v) at (1.34,0);
+ \coordinate (s) at (0,1.07);
+ \coordinate (q) at (0,\level);
+ \draw[edge] (u)--(s)--(v);
+ \draw[edge,dashed] (u)--(v);
+ \draw[leg] (u)--(q)--(v);
+ \draw[turn] (q)--(s);
+ \foreach \pt/\place in {u/left,v/right,q/below,s/above}{
+    \node[dot] at (\pt) {};
+    \node[\place] at (\pt) {$\pt$};}
+\end{scope}}
+\node at (-3.55,-1.22) {$\gamma>0$};
+\node at (0,-1.22) {$\gamma=0$};
+\node at (3.55,-1.22) {$\gamma<0$};
+\end{tikzpicture}
+\caption{Three views from $p$ with $\alpha,\beta>0$.
+In the center the four points $p,q,u,v$ are coplanar.
+On the right the image of $q$ lies inside the triangle
+on the images of $u,s,v$. The segment $uv$ cannot be
+inserted by flipping the original window in this case.}
+\label{fig:normal}
+\end{figure}
+
+In the last alternative direct the window from $pq$ to
+$ps$, writing $pq\to ps$. The angle test uses the actual
+geometry, as in Figure~\ref{fig:normal}. At an axis the
+arcs of two outgoing windows are disjoint in sectors.
+Two such arcs can occur only if both have width $\pi$ and
+together use the entire circle.
+
+\begin{lemma}\label{double}
+When there are two outgoing windows at one axis,
+one can replace both by pinches, keeping the same number
+of cells, the two-edge hypothesis, and every marked
+terminal sector.
+\end{lemma}
+\begin{proof}
+The four cells at $pq$ are
+$pqsu,pqsv,pqtu,pqtv$. The other axes are respectively
+one of $ps,qs$ and one of $pt,qt$. The points $p,q,u,v$
+are coplanar with $pq$ crossing $uv$. Change the diagonal
+in the common base of the pyramids with apices $s,t$.
+This gives $psuv,qsuv,ptuv,qtuv$. The new axis $uv$ is
+opposite the other two axes at their respective shared
+cells. No other edge changes status. Both old windows
+disappear, with no new ones or bridges. None of the
+replaced cells was terminal.
+\end{proof}
+
+\subsection{Two convex sides}
+Cut the edge $pq\to ps$ of the tree. The side of $pq$
+with the window included is denoted $Q^+$. Write $Q$ for
+the same side omitting the two window cells. Put
+\[
+                   U=psuv,\qquad V=qsuv,\qquad T=pquv .
+\]
+We allow $T$ to be a flat quadrilateral. Write $H$ for
+the union of the cells strictly outside $Q^+$ with $U$.
+
+\begin{lemma}\label{sides}
+The sets $Q^+$ and $Q$ are convex. The former has the
+strict facets $psu,psv$. In $Q$ the triangles $pqu,pqv$
+are strict facets for $\gamma<0$ and form a single
+quadrilateral facet for $\gamma=0$. The only additional
+vertex of $Q^+$ over $Q$ is $s$.
+
+The tetrahedra $U,V$ are positive and the union of $Q$
+and the original window equals the union of $U,V$ and
+the remainder of $Q$ outside $T$. For $\gamma<0$ this
+remainder is the closure of $Q\setminus T$. For $\gamma=0$
+it means $Q$ with its quadrilateral facet triangulated
+using $uv$.
+
+If the open segment $uv$ lies in the open chamber, $H$
+is convex with strict facets $puv,suv$. It has a
+bridgeless mesh with the two-edge property, in which $U$
+is a terminal sector at $ps$.
+\end{lemma}
+\begin{proof}
+The interfaces of $Q^+$ to the rest are $psu,psv$,
+by the tree of circles, and at $ps$ only the two window
+cells belong to $Q^+$. The angle there is less than
+$\pi$. For $Q$ the interfaces are $pqu,pqv$, with angle
+at most $\pi$ on the complementary arc of $pq$. Apply
+Lemma~\ref{wedge} twice. The label assertion follows
+from Lemma~\ref{labels} rooted on the $pq$ side. The rim
+center $s$ belongs only to the two window sectors on that
+circle and to no remaining attachment.
+
+For $\gamma<0$, write
+\[
+             \frac{z-\gamma s}{1-\gamma}
+                        =\frac{\alpha p+\beta q}{1-\gamma}.
+\]
+This gives a strict crossing of $pq$ through the triangle
+$suv$. The window together with $T$ exchanges for $U,V$ by
+the inverse of the ordinary flip. This is an identity
+of regions whether or not $T\subset Q$ was a mesh cell.
+Its interior is disjoint from the window. If $\gamma=0$,
+the quadrilateral $p,u,q,v$ has diagonals $pq,uv$.
+The two window cells form a pyramid with apex $s$, and
+$U,V$ are obtained by changing its base diagonal.
+
+Suppose $uv$ has interior open segment. This open segment
+is interior in $Q^+$ since neither of its two strict
+interfaces contains it. In $H$ only $U$ touches its
+relative interior. The faces $psu,psv$ of $U$ fit the old
+cells outside $Q^+$ along the former interfaces. The only
+faces toward the omitted part are $puv,suv$. Along the open
+edge $ps$ the cell $U$ fills the entire former angle of
+the window. Thus the wedge argument at $uv$ gives convexity,
+strictness and the exact two-triangle interface. Equivalently,
+on a generic ray from the open edge $uv$, the union $H$
+can change membership before the outer boundary only at
+one of these two faces. No such crossing is possible.
+On the circle of $ps$, $U$ replaces the two window cells.
+Its complementary arc has angle greater than $\pi$ and
+therefore has at least two sectors. The other retained
+circles are unchanged. This proves all the assertions about
+$H$.
+\end{proof}
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[drawing,x=18pt,y=17pt]
+\foreach \offset in {0,9.15}{
+ \begin{scope}[shift={(\offset,0)}]
+ \coordinate (u) at (-2.55,0);
+ \coordinate (v) at (2.55,0);
+ \coordinate (s) at (0,2.35);
+ \coordinate (q) at (0,.95);
+ \fill[deep!7] (u)--(q)--(v)--(.85,-1.3)--(-.85,-1.3)--cycle;
+ \draw[edge] (u)--(-.85,-1.3)--(.85,-1.3)--(v);
+ \draw[edge] (q)--(-.85,-1.3) (q)--(.85,-1.3);
+ \draw[turn] (u)--(s)--(v);
+ \draw[leg] (u)--(q)--(v);
+ \end{scope}}
+\draw[edge] (0,2.35)--(0,.95);
+\draw[deep,dashed] (-2.55,0)--(2.55,0);
+\begin{scope}[shift={(9.15,0)}]
+ \fill[fire!10] (-2.55,0)--(2.55,0)--(0,.95)--cycle;
+ \draw[leg] (-2.55,0)--(0,.95)--(2.55,0);
+ \draw[turn] (-2.55,0)--(2.55,0);
+ \node at (0,.35) {$T$};
+\end{scope}
+\foreach \offset in {0,9.15}{
+ \begin{scope}[shift={(\offset,0)}]
+ \foreach \x/\y/\k/\where in {-2.55/0/u/left,2.55/0/v/right,0/.95/q/above left,0/2.35/s/above}{
+   \node[dot] at (\x,\y) {};
+   \node[\where] at (\x,\y) {$\k$};}
+ \node at (0,-.75) {$Q$};
+ \end{scope}}
+\node at (0,-2.15) {the two window cells};
+\node at (9.15,-2.15) {the shorter sector $U$};
+\end{tikzpicture}
+\caption{Projection from $p$ for $\gamma<0$. On the
+right the image of $U$ is the whole triangle $usv$.
+The correction $T$ must be taken out of $Q$ before $U$
+and $V$ are used. The image of $V$ overlaps that of $U$,
+since $V$ does not contain the projection vertex.}
+\label{fig:short}
+\end{figure}
+
+\section{The induction and a boundary exception}\label{induct}
+
+We prove Theorems~\ref{main}, \ref{insert}
+and~\ref{two} together. For the induction parameter use
+the number of vertices of the piece to be solved or
+inserted, without counting the host in an insertion.
+At four vertices the path and one-cell insertion are
+immediate. At each larger size the order of proof is as
+follows.
+\begin{enumerate}
+\item Prove the whole passage of Theorem~\ref{two}(1)
+for a nontrivial chamber. At fixed size we also induct
+on the number of windows.
+\item Construct a chamber cycle and the complementary
+passage of Theorem~\ref{two}(2).
+\item Prove insertion, then the general traversal theorem.
+\end{enumerate}
+We first explain the second step so that its availability
+at smaller sizes is clear.
+
+\begin{proposition}\label{round}
+Assume whole passages on smaller chambers. For any choice
+of a root group there is a mesh with a Hamiltonian cycle
+on at most $2n-7$ cells. The terminal and window cells of
+that group in the original chamber survive. At a window
+the cycle omits the common adjacency. Deleting a specified
+terminal sector in that group gives its complementary
+passage with at most $2n-8$ cells.
+\end{proposition}
+\begin{proof}
+Take the supplied cycle in the root group. At each pinch,
+replace the shared cell by the whole passage through the
+child branch including that cell. Indeed the branch is a
+smaller convex bridgeless chamber by the pinch cuts in
+Section~\ref{circles}. Its shared cell is terminal with
+the two required strict contacts, which are exactly the
+faces used by the parent cycle. The discarded volume on
+the parent side is thus filled once. Different branches
+have disjoint interiors. For a branch with $d$ new labels
+the $4+d$ vertices cost at most $2d$ cells in place of one.
+Starting with at most $2n_0-7$ cells on the $n_0$ vertices
+of the root group gives the bound by Lemma~\ref{labels}.
+All original terminal sectors of the root group in the
+chamber are still visited across the two faces on their
+axes, so deleting one gives the last assertion.
+\end{proof}
+
+\subsection{Preliminary reductions}
+A strict flip as in Lemma~\ref{direction} or a double
+straight angle as in Lemma~\ref{double} leaves a marked
+terminal sector unaffected, and decreases the number of
+windows. A flat boundary switch in Lemma~\ref{direction}
+instead gives two smaller chambers. Solve the marked side
+and apply Theorem~\ref{insert} for the smaller attached
+side. The marked axis remains interior, since it cannot be
+an edge of the section. Both prescribed triangles remain
+strict, and an increase of at most two cells per new vertex
+preserves the bound $2n-8$. We may therefore assume that
+all windows are directed, and each axis has at most one
+outgoing window.
+
+On the complementary rim arc of a directed window
+$pq\to ps$ replace every incoming window arc by a single
+side in the list of labels. Keep all other sectors on this
+arc. We obtain a list
+\begin{equation}\label{list}
+                    u=r_0,r_1,\ldots,r_k=v .
+\end{equation}
+A side will be called \emph{bare} if it represents a
+terminal sector. The other sides, each representing
+a pinch or an incoming window, are \emph{occupied}.
+Every listed site is joined to both $p,q$ by boundary
+edges. Indeed an interior edge to either pole on this
+circle would make that site the center of a window.
+The replacement in the list simply names the sites. The
+corresponding change in volume, when needed, will be made
+using Lemma~\ref{sides}.
+
+\begin{lemma}[Cofacial ends]\label{cofacial}
+If $u,v$ share a facet for some directed window, the whole
+passage reduces to one on fewer vertices.
+\end{lemma}
+\begin{proof}
+Choose such a window with the least number of axes on its
+inward side, the side of $pq$ in $pq\to ps$. We have
+$\gamma<0$, for otherwise $uv$ meets the open axis $pq$.
+The tetrahedron $T=pquv$ is thus positive and lies in $Q$.
+Both $puv$ and $quv$ have their sides on the boundary of the
+chamber. Each is therefore on a support or is a full triangular
+section, by the halfplane argument of Lemma~\ref{basis}.
+
+Take any intermediate site $x$ of~\eqref{list}. It belongs
+to $Q$ and is strictly outside $T$ by extremality. It cannot
+be outside across $pqu$ or $pqv$ by Lemma~\ref{sides}. Say it
+is across $puv$ from $q$, interchanging $p,q$ in this argument
+if necessary. Thus $puv$ is a full section. The boundary edge
+$qx$ crosses it at a point on the boundary. The crossing cannot
+be a corner by extremality. If it were in the open side $pu$
+or $pv$, a support at that point would contain $p,q$, contrary
+to the interior axis. Hence it is in the open side $uv$.
+A support there must contain $q,x,u,v$. In particular $quv$
+is now known to be supporting. All other intermediate sites
+must likewise lie across $puv$ from $q$ and in this same
+support through $quv$.
+
+Consequently every side in~\eqref{list} is a boundary segment,
+also for $k=1$. There is no pinch. Any shortened window in
+the list would have cofacial ends and a smaller inward tree.
+Thus all $k$ sectors are bare. For $k\ge2$ a whole row
+is on one support. Its first intermediate vertex is private,
+meaning that just its two sectors contain it, by
+Lemma~\ref{labels}. Clip it as in Section~\ref{corner}.
+Neither of its sectors could have the two strict marks.
+The shortened ring retains at least three sectors.
+Apply induction and Lemma~\ref{tip}.
+
+For $k=1$ the sole sector is $pquv$. Its three-cell ring
+exchanges for $psuv,qsuv$ by Lemma~\ref{sides}.
+The triangle $suv$ is a full section since its sides
+are boundary edges and $p,q$ are strictly opposite.
+The cell $qsuv$ is a single tip there. Indeed $quv$
+was exposed, as were $qsu,qsv$. The cell $psuv$ is
+terminal on the shorter outer ring. If the mark was
+outside this change, apply induction and restore the tip
+as usual. If $pquv$ was itself marked, the old $puv$
+remains strict in the smaller piece and $suv$ is a strict
+facet of it. Solve from $puv$ to $suv$ there, then append
+$qsuv$ with the other marked face $quv$. This uses one
+more cell for one more vertex.
+\end{proof}
+
+From now on every directed window has an interior open
+segment between its rim ends.
+
+\section{A passage on the inward side}\label{inward}
+
+We need to use the shortened sector $U$ of
+Lemma~\ref{sides} while visiting the rest of that window
+branch separately. Figure~\ref{fig:short} shows why
+discarding the two window cells without a correction to
+$Q$ would count some volume twice.
+
+\begin{lemma}[Return through a window]\label{return}
+At $pq\to ps$ there is a passage through the part of $Q^+$
+outside $U$, from $puv$ to $suv$, using at most
+$2\ord{Q^+}-9$ cells.
+\end{lemma}
+
+The labels refer to Section~\ref{geometry}. The region
+outside a cell always includes the closure. We use the
+induction hypothesis of Section~\ref{induct} on smaller
+chambers. By Lemma~\ref{sides} it suffices to construct a
+passage
+\[
+       puv\ \longrightarrow\ quv
+       \quad\text{on the remainder of $Q$ outside $T$,}
+\]
+and append $V=qsuv$. For flat $T$ this means changing the
+diagonal of the facet of $Q$ and traversing all of $Q$.
+
+\subsection{Detaching an occupied side}\label{detach}
+Consider $ab$ in~\eqref{list}. If it is occupied, keep
+$pqab$ and detach the rest of the branch there.
+\begin{itemize}
+\item At a pinch this is the ordinary cut at opposite
+axes. The return from $pab$ to $qab$ outside $pqab$
+is the complementary passage of Theorem~\ref{two}(2) in
+the smaller branch with axis $ab$.
+\item At an incoming window use Lemma~\ref{sides} there,
+retaining $pqab$ as the shorter sector. The return from
+$pab$ to $qab$ is the present lemma for that incoming
+window. This recursion strictly descends the inward tree. The
+complementary arc on the outer axis spans more than
+$\pi$ and has an intermediate label absent from the
+inward piece, so the latter really is smaller.
+\end{itemize}
+Every removed part meets the retained side on exactly the
+two indicated strict triangles and their subfaces. The
+retained region inside $Q$ is convex. Indeed it is the
+intersection of $Q$ with the convex retained side in the
+whole chamber. In the window case the new sector belongs
+to the convex inward piece of that child window, all of
+which is in $Q$. The interface triangles stay strict in
+the intersection. The labels outside each retained sector
+on the detached side are fresh by Lemma~\ref{labels}.
+In particular detachment preserves $p,q,u,v$ and the
+tetrahedron $T$ or its flat quadrilateral. For either type
+of side the price of the return will be at most twice
+the number of omitted vertices.
+
+When $k=1$ the sole side is occupied, since $uv$ is interior.
+The retained sector is $T$ itself, necessarily positive.
+Its child's return solves the task on $Q$ immediately.
+Suppose $k\ge2$, and put $a=r_1,b=r_2$.
+
+\subsection{The change at the first two triangles}
+We record the geometric fact used when the apex is $a$.
+The sets in the following identity are unions of tetrahedra
+with disjoint interiors on each side:
+\begin{equation}\label{change}
+        apqu\ \cup\ apqv
+            = apuv\ \cup\ aquv\ \cup\ T .
+\end{equation}
+For flat $T$ the last term is contained in the changed base.
+In particular $apuv,aquv$ are positive.
+
+\begin{proof}[Proof of \eqref{change}]
+Project the rays from $p$ to a vertex figure, a plane
+section sufficiently close to the vertex. The image of $q$
+is an interior point, since $pq$ is an axis. The rays to
+$u,a,v$ give distinct points on the boundary of this
+convex polygon. Their angular order around the image of $q$
+is given by the corresponding part of the rim of $pq$.
+Indeed the tetrahedra through $pq$ give just these sectors
+near the image of $q$ in the plane. Passing from a normal
+disk to this description acts on transverse directions by
+an invertible linear map followed by positive rescalings.
+It preserves which arcs have width less than, equal to,
+or greater than $\pi$. Omitting a window
+center from the list does not change the order of the
+remaining rays.
+
+First let $\gamma<0$. The interval of rays from $u$ to $v$
+through $a$ has angle less than $\pi$. In the figure the
+chord from $u$ to $v$ is not on a supporting line, since
+a support would make $uv$ a boundary segment of the
+original chamber. The ray to $a$ from the image of $q$
+meets the relative interior of the chord before reaching
+the boundary. Thus $a,q$ are strictly opposite across
+$puv$. Interchange the poles to see that $a,p$ are
+strictly opposite across $quv$. Also $u,v$ lie on
+opposite sides of $pqa$, by the angular order.
+
+At the point where $uv$ meets the plane $pqa$, the
+coefficient of $a$ is positive by projecting transversely
+to $pq$: the projected intersection is on the positive
+ray of $a$. Both other coefficients are positive by the
+two opposite-side tests. For example the plane of $puv$
+contains the intersection point and $p$, and separates
+$a$ and $q$. The coefficient of $q$ must have the same
+sign as that of $a$. Thus $uv$ crosses the interior of
+$pqa$, giving \eqref{change} by a strict flip. When
+$\gamma=0$ the plane through $puv$ also contains $q$.
+The point $a$ is off this plane by its direction strictly
+between the two end rays. Switch the base diagonal in the
+pyramid with apex $a$.
+\end{proof}
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[drawing]
+\begin{scope}[xshift=-2.55cm]
+ \coordinate (q) at (0,.44);
+ \coordinate (a) at (-.68,-1.2);
+ \coordinate (u) at (-1.72,-.23);
+ \coordinate (v) at (1.72,-.23);
+ \fill[deep!7] (u)--(a)--(.63,-1.23)--(v)--(1.26,1.12)--(-1,1.18)--cycle;
+ \draw[edge] (u)--(a)--(.63,-1.23)--(v)--(1.26,1.12)--(-1,1.18)--cycle;
+ \draw[edge,dashed] (u)--(q)--(v);
+ \draw[leg] (u)--(v);
+ \draw[turn,arr,shorten >=3pt] (q)--(a);
+ \foreach \pt/\place in {u/left,v/right,q/above,a/below}{
+     \node[dot] at (\pt) {};
+     \node[\place] at (\pt) {$\pt$};}
+\end{scope}
+\begin{scope}[xshift=2.6cm]
+ \coordinate (q) at (0,0);
+ \coordinate (a) at (-.73,-1.12);
+ \coordinate (u) at (-1.72,0);
+ \coordinate (v) at (1.72,0);
+ \fill[deep!7] (u)--(a)--(.65,-1.2)--(v)--(1,1.1)--(-1.04,1.09)--cycle;
+ \draw[edge] (u)--(a)--(.65,-1.2)--(v)--(1,1.1)--(-1.04,1.09)--cycle;
+ \draw[leg] (u)--(v);
+ \draw[turn,arr,shorten >=3pt] (q)--(a);
+ \foreach \pt/\place in {u/left,v/right,q/above,a/below}{
+     \node[dot] at (\pt) {};
+     \node[\place] at (\pt) {$\pt$};}
+\end{scope}
+\end{tikzpicture}
+\caption{The vertex figure at $p$ in the chamber.
+Left, the ray from the image of $q$ toward $a$ crosses
+the interior chord $uv$. Right, the straight-angle case
+puts the image of $q$ on the chord.}
+\label{fig:chord}
+\end{figure}
+
+\subsection{Building the return}
+There are three cases. Whenever we cone a chain of patches,
+the two paths are obtained from its row cover by
+Lemma~\ref{covers}. The indicated contacts follow by
+coning the respective end ports. At an occupied side
+we use the return of Section~\ref{detach}.
+
+\begin{proof}[First side occupied]
+Detach the branch at $ua$ and retain $pqua$. At $u$
+the only boundary triangles of the remaining part of $Q$
+are $pqu,pua,qua$, by the fresh label count. The last two
+are strict. The first is strict or shares its plane only
+with $pqv$.
+
+Cone from $u$ over the patches on the rest of the chain
+from $a$ to $v$. In the positive case a full cone in the
+convex piece would add just the cone over $pqv$, which
+is $T$. In the flat case $pqu,pqv$ form an incident
+quadrilateral and the cone leaves its diagonal $uv$.
+The rows have contacts $puv,pua$ and $quv,qua$. Join
+at $pua,qua$ through the omitted branch.
+\end{proof}
+
+\begin{proof}[First side bare and second occupied]
+Detach at $ab$, keeping $pqab$. The four boundary
+triangles at $a$ are all strict. Indeed $pab,qab$ have
+just been exposed. The neighbors of $pua$ are $pqu,pab,qua$.
+None is coplanar with it, by strictness of $pab$ and
+positive volume of $pqua$. The same reasoning works
+for $qua$.
+
+Cone from $a$ with one change. Replace the two cones
+over $pqu,pqv$ by $apuv,aquv$, leaving out $T$ as in
+\eqref{change}. The two new cones, one in each row,
+start on $puv,quv$. Continue along the patches from
+$v$ back to $b$, joining at $pab,qab$ through the detached
+branch. If $b=v$, the two first cones already have the
+desired contacts with that branch.
+\end{proof}
+
+\begin{proof}[Both sides bare]
+If $pua,qua$ are strict in $Q$, cone from $u$ as in the
+first case. The rows now join directly at $ab$, since
+$pab,qab$ are terminal triangles sharing that edge.
+
+Otherwise a flat continuation of $pua$ can be only across
+$pa$ to $pab$, and likewise on the other row. The other
+two sides are excluded by positive volume of $pqua$.
+The site $a$ belongs only to the two bare sectors even in
+the whole chamber, by Lemma~\ref{labels}. It can be
+clipped as in Section~\ref{corner}. We cannot have $b=v$,
+since that would make $uv$ cofacial. The resulting shorter
+chain retains $T$ and all the other attachments. The open
+segment $uv$ is still interior, since the clipping section
+contains $u$ but not $v$.
+
+Repeat on the shorter chain and restore the tip at its
+section by Lemma~\ref{tip}. For positive $T$ perform
+this local restoration in the enclosing convex $Q$ with
+$T$ held fixed as a cell. The section contains the
+intermediate label $b$, so $T$ cannot own it. The two
+contacts $puv,quv$ are internal faces against $T$.
+For flat $T$ the contact triangles lie on the original
+facet $puqv$. The restored site $a$ lies off that
+plane and the section misses $v$. No flat switch at the
+restoration can change those contacts. This recursion
+is on the shorter list before descending to a child.
+\end{proof}
+
+\begin{proof}[Conclusion of Lemma~\ref{return}]
+For $j$ retained vertices of $Q$ after detachment there
+are $2j-4$ boundary triangles. Coning from $u$ omits its
+three incident triangles and also $pqv$. Coning from $a$
+omits four incident triangles, and \eqref{change} keeps
+the number counted. Both procedures use $2j-8$ cells for
+the passage before a detached return. At most two cells
+per omitted vertex suffice for that return. When $k=1$
+the child's return gives the same bound directly, as
+$pquv$ accounts for the four retained labels. A clipped
+corner costs at most two cells to restore. Thus the
+passage on the remainder of $Q$ uses at most $2\ord{Q}-8$.
+Append $V$ at $quv$ to end on $suv$. Since
+$\ord{Q^+}=\ord{Q}+1$, this costs at most
+$2\ord{Q^+}-9$ cells, as required for the descent.
+\end{proof}
+
+\section{The whole passage}\label{wholeSec}
+
+We prove Theorem~\ref{two}(1), under the induction
+of Section~\ref{induct}. Use the circle of the marked
+sector as root, with poles $p,q$. At each incoming window
+replace its two sectors by one occupied side in the list
+of rim labels. A pinch likewise gives an occupied side,
+and terminal sectors including the mark are bare.
+A chosen occupied side $ab$ can be treated by detaching
+its branch, keeping $pqab$ and using a return between
+$pab,qab$. For a window use Lemma~\ref{return}, and
+for a pinch use Theorem~\ref{two}(2) on a smaller
+chamber. Detachment is as in Section~\ref{detach},
+this time on the whole chamber.
+
+If there is no outgoing window, the shortened list is
+circular with at least three sides, since each remaining
+angle is less than $\pi$. With an outgoing window
+$pq\to ps$ use the open list~\eqref{list} outside
+that window. The mark is a side of the list. In the
+latter case the rest of the chamber on the $ps$ side,
+including the window, supplies a boundary patch with
+a row cover by Lemma~\ref{covers}, using the two exposed
+window triangles. We will not shorten this outgoing
+window on the $pq$ side.
+
+\subsection{When a return fits beside the mark}
+Orient the list so that the marked side is $XY$.
+Look backwards from $X$ to a side $XZ$ if one exists.
+If it is bare, we also ask for a preceding side $ZW$.
+The following choices are the apex construction
+of~\cite{cactus} with the new returns and boundary covers.
+In the open list a chosen apex will always be internal
+to the list, so it does not occur in the opposite branch
+of the outgoing window.
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[drawing,x=18pt,y=18pt]
+\foreach \j/\txt in {0/$XZ$ occupied,1/$ZW$ occupied,2/both bare}{
+ \begin{scope}[shift={(0,-1.7*\j)}]
+ \node[anchor=east] at (-.7,0) {\txt};
+ \draw[edge] (0,0)--(8,0);
+ \draw[turn] (5,0)--(7,0);
+ \ifnum\j=0
+     \draw[leg] (3,0)..controls (3.5,-.55) and (4.5,-.55)..(5,0);
+ \fi
+ \ifnum\j=1
+     \draw[leg] (1,0)..controls (1.5,-.55) and (2.5,-.55)..(3,0);
+ \fi
+ \foreach \i/\lab in {1/W,3/Z,5/X,7/Y}{
+    \node[dot] at (\i,0) {};
+    \node[above] at (\i,.13) {$\lab$};}
+ \ifnum\j=1 \node[circle,draw=deep,inner sep=3pt] at (3,0) {};
+ \else \node[circle,draw=deep,inner sep=3pt] at (5,0) {};\fi
+ \end{scope}}
+\end{tikzpicture}
+\caption{Choosing the apex, circled, on the rim of $pq$.
+The marked side is $XY$. The curved line stands for the
+return through a detached branch. In the last case a
+flat corner may have to be clipped first.}
+\label{fig:choose}
+\end{figure}
+
+\begin{proof}[The side $XZ$ is occupied]
+Detach there and retain $pqXZ$. At $X$ the four boundary
+triangles are exactly the marked pair $pXY,qXY$ and the
+newly exposed pair $pXZ,qXZ$. They are all strict.
+Indeed no other attachment contains $X$ by
+Lemma~\ref{labels}. Cone from $X$ over the remaining
+boundary patches from $Y$ to $Z$. Their row cover gives
+paths connecting
+\[
+                 pXY\ \text{ to }\ pXZ,\qquad
+                 qXY\ \text{ to }\ qXZ .
+\]
+Join the far ends through the omitted branch.
+\end{proof}
+
+\begin{proof}[The side $XZ$ is bare and $ZW$ is occupied]
+Detach at $ZW$ and retain $pqZW$. At $Z$ the two new
+facets are strict. The triangles $pXZ,qXZ$ are strict as
+well. For instance $pXZ$ has strict neighbors $pXY,pZW$
+across the two spokes, and the triangle across $XZ$ is
+noncoplanar by positive volume of $pqXZ$. Cone from $Z$.
+The far rows start with $pXY,qXY$ and run from $X$ via
+$Y$ to $W$. Connect them at $pZW,qZW$ by the return.
+This includes $W=Y$ on a circular list.
+\end{proof}
+
+\begin{proof}[Both sides are bare]
+If $pXZ,qXZ$ are strict, cone from $X$ as in the first
+case. The rows join directly at the terminal column
+$ZW$. Otherwise the only possible flat continuation is
+across $pZ$ or $qZ$, since the marked pair is strict.
+The site $Z$ belongs only to these two sectors. Clip it
+by Section~\ref{corner}, solve in the smaller chamber
+and restore the tip. A circular list with $W=Y$ cannot
+be flat here, since one of the two marked supports would
+contain $Z$.
+\end{proof}
+
+In each cone on $j$ retained vertices exactly four
+triangles are incident with the apex, so the cost is
+$2j-8$. A return costs at most twice its number of fresh
+vertices. The clipping case costs at most two per restored
+tip. These estimates give the required total.
+
+\subsection{A mark between the two ends of a short arc}
+The preceding construction works if the mark has two
+earlier sides in either direction, or if either adjacent
+side is occupied. On a circular list this is exhaustive.
+On the open list it remains possible that on each side of
+the mark there is at most one further side and any such
+side is bare. Thus $k\le3$, and all listed sectors are
+actual bare sectors. We cannot have $k=1$, since then the
+marked terminal sector would have the interior segment $uv$
+as its rim edge.
+
+Use the smaller convex $H$ of Lemma~\ref{sides} with
+terminal sector $U=psuv$. Its two strict exposed triangles
+are $puv,suv$. Induction gives a whole passage $J$ on
+$H$ between these triangles. The remaining task is to put
+the new end cells on opposite ends of $J$, as shown in
+Figure~\ref{fig:small}.
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[drawing,x=1.24cm,y=.99cm]
+\foreach \dy in {0,-1.25}{
+ \begin{scope}[shift={(0,\dy)}]
+ \draw[edge] (-3.2,0)--(3.2,0);
+ \node[draw=deep,fill=deep!6,rounded corners=1pt,minimum width=21pt]
+    at (-.55,0) {$J$};
+ \node[draw=fire,fill=fire!6,rounded corners=1pt,minimum width=21pt]
+    at (.55,0) {$V$};
+ \end{scope}}
+\foreach \i/\lab in {-2.04/puav,2.04/quav}
+ \node[draw,fill=white] at (\i,0) {$\lab$};
+\foreach \i/\lab in {-2.58/puXY,-1.58/puYv,1.58/quYv,2.58/quXY}
+ \node[draw,fill=white] at (\i,-1.25) {$\lab$};
+\foreach \i/\lab in {-1.12/puv,0/suv,1.12/quv}
+ \node[above] at (\i,.23) {$\lab$};
+\node[anchor=east] at (-3.22,0) {$k=2$};
+\node[anchor=east] at (-3.22,-1.25) {$k=3$};
+\end{tikzpicture}
+\caption{Transferring the contacts to the shorter sector.
+The middle passage $J$ uses $puv,suv$. Appending $V=qsuv$
+moves its right contact to $quv$. The labels at the top
+indicate the three interfaces in both paths.}
+\label{fig:small}
+\end{figure}
+
+For $k=2$ write the list $u,a,v$. The two cells
+$puav,quav$ cover the remainder of $Q$ outside $T$
+by~\eqref{change}. Take the order
+\[
+                     puav,\quad J,\quad qsuv,\quad quav .
+\]
+This works for either choice of marked side. It adds
+three cells for two vertices outside $H$.
+
+For $k=3$ only the middle mark remains. Write the list
+$u,X,Y,v$. The triangles $puX,quX$ are strict in $Q$,
+since they have strict marked neighbors and cannot extend
+across the other sides. The cone from $u$ of the third
+case of Section~\ref{inward} therefore applies. Its far
+triangles use the sides $XY,Yv$. Place its two rows on
+opposite ends, giving
+\[
+     puXY,\quad puYv,\quad J,\quad qsuv,\quad quYv,\quad quXY .
+\]
+This adds five cells for three vertices outside $H$.
+Both constructions preserve the estimate $2n-8$ and
+complete the proof of Theorem~\ref{two}(1).
+Proposition~\ref{round} now gives the chamber cycle and
+Theorem~\ref{two}(2) at this order.
+
+\section{Extending a visit across a section}\label{finalSec}
+
+Suppose first that the incoming side in
+Theorem~\ref{insert} is a nontrivial chamber. Its section
+$F$ has an owner which must be a terminal or a window
+cell. Use Proposition~\ref{round} rooted in the group
+of that owner. The cycle keeps the owner and any window
+partner. The following table names the two labels of the
+visit to the owner and the boundary triangle across the
+unused side.
+\[
+\begin{array}{cccc}
+\toprule
+ F & \text{Owner} & \text{Used labels}
+                   & \text{Triangle at unused side}\\
+\midrule
+ Axy & ABxy & Ax,Ay & Bxy\\
+ qsu & pqsu & qu,su & qsv\\
+\bottomrule
+\end{array}
+\]
+
+\subsection{Joining two different pairs}
+Write $tF$ for the host cell and $eF$ for the incoming
+owner. Use the operations of Section~\ref{junction}.
+For a strict crossing, first complete any free host ends
+to a pair of labels different from the incoming pair.
+This is always possible with a free end. If the two pairs
+are different, write them as $\{c,h\}$ on the host and
+$\{c,b\}$ on the incoming side. Delete the owner from
+the incoming cycle and let $J$ be the remaining path,
+oriented from its contact $c$ to its contact $b$. After
+the strict flip, use
+\[
+                   tec,\quad J,\quad teb,\quad teh,
+\]
+or its reverse. The first and last cells have the required
+host labels.
+
+In a flat crossing the label hit is used on neither side.
+Use the other labels $c,b$, completing free ends as necessary.
+After the diagonal switch take $tec,J,teb$. Both joins
+preserve the actual host contacts. These are the junctions
+of~\cite{assembly,cactus}.
+
+\subsection{The same pair and a strict crossing}
+Suppose both host contacts are required, their labels match
+the incoming labels, and $te$ crosses $F$ in its relative
+interior. Every other facet of the incoming side lies in
+a supporting plane of the union. Indeed an open patch
+in that facet off the section is locally on the same
+boundary in the union. If no such plane contains $t$,
+cone from $t$ over all boundary triangles except $F$,
+ordered by Corollary~\ref{omit}. The first and last cones
+have exactly the two prescribed host faces. This fills
+the incoming side together with $tF$.
+
+Suppose instead that some such supporting plane $\Pi$
+contains $t$. It meets $F$ in a side. To see this, join
+$t$ to a small disk in the relative interior of that facet.
+The resulting cone inside $\Pi$ cuts the section plane
+in a nontrivial segment, and the intersection of two
+facets of the incoming piece is a face of $F$. Neither
+used side can belong to $\Pi$. Indeed its host face
+would lie in the support and so could not be an internal
+host face. It could not be a prescribed strict external
+face either, as $\Pi$ would contain an additional vertex
+of the incoming piece.
+
+For a terminal owner only the side $xy$ is left.
+The incoming facet across it contains $Bxy$. Then
+$\Pi$ contains $B$ as well as $t$, contradicting the
+strict crossing. For a window owner the remaining
+side $qs$ gives the following new case.
+
+\begin{lemma}\label{switch}
+Let $F=qsu$ at a window $pqsu,pqsv$. Suppose the host
+uses both $qu,su$, the segment $tp$ crosses the open
+triangle $F$, and $t$ lies in the supporting plane of
+$qsv$. The chamber can be inserted at this visit, keeping
+$tqu,tsu$ as contacts.
+\end{lemma}
+\begin{proof}
+Flip $tqsu,pqsu$ to $tpqu,tpsu,tpqs$. Now $tpqs,pqsv$
+form a pyramid with apex $p$ over the convex quadrilateral
+on $t,q,v,s$ in the supporting plane. Its diagonal is $qs$,
+since $t,v$ are on opposite sides of the section plane
+and all four are extreme. Switch to the diagonal $tv$,
+giving $ptvq,ptvs$.
+
+In the incoming cycle delete the two window cells. The
+remaining two paths $L_{pq},L_{ps}$ use the complementary
+arcs of their respective axes, including all substitutions
+farther along those arcs. Orient each from its $u$-end to
+its $v$-end. Use the order
+\[
+       tpqu,\quad L_{pq},\quad ptvq,\quad ptvs,\quad
+           L_{ps}^{\mathrm{rev}},\quad tpsu .
+\]
+The four contacts with these arcs are $pqu,pqv,psv,psu$.
+The middle cells meet at $ptv$ and the two outside
+contacts are $tqu,tsu$, as shown in Figure~\ref{fig:equal}.
+The only exposed triangles changed lie within the given
+polygonal support.
+\end{proof}
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[drawing,x=1.15cm,y=.95cm]
+\draw[leg] (-.72,.72)--(3.7,.72)--(3.7,-.72)--(-.72,-.72);
+\foreach \y/\a/\b/\r in {.72/tpqu/ptvq/pq,-.72/tpsu/ptvs/ps}{
+  \node[draw,fill=white] at (0,\y) {$\a$};
+  \node[draw,fill=white] at (3.7,\y) {$\b$};
+  \node[draw=fire,fill=fire!5,rounded corners=1pt,minimum width=28pt]
+        at (1.85,\y) {$L_{\r}$};}
+\node[left] at (-.72,.72) {$tqu$};
+\node[left] at (-.72,-.72) {$tsu$};
+\node[right] at (3.7,0) {$ptv$};
+\draw[leg,arr] (.6,.72)--(1.18,.72);
+\draw[leg,arr] (1.18,-.72)--(.6,-.72);
+\draw[leg,arr] (3.7,.38)--(3.7,-.02);
+\end{tikzpicture}
+\caption{The equal-pair junction at a window when a
+support contains the host tip. Both outside contacts
+are on the left. The two paths visit the complementary
+arcs in opposite directions.}
+\label{fig:equal}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{insert}]
+For a single incoming cell use Lemma~\ref{tip}.
+A nontrivial chamber with $d$ new vertices has a cycle
+of length at most $2(d+3)-7=2d-1$. Either junction or the
+switch of Lemma~\ref{switch} increases the total by at
+most the length of the cycle plus one. The exterior
+cone uses $2(d+3)-5=2d+1$ cells in place of a single
+visit. Thus all increases are at most $2d$.
+
+For an arbitrary incoming mesh cut its bridges. Insert
+the chamber incident to $F$ first, then insert the others
+in parent-before-child order. Each intermediate union
+is convex. Indeed each further section in the incoming
+side is a full section in the entire polytope. Its three
+sides are on the boundary of the incoming side. Any such
+side on $F$ is on its perimeter, since $F$ is a strict
+triangular facet with no other vertices. Thus the three
+sides lie on the outer boundary, and the halfplane
+argument applies again. The halfspaces at the exposed
+sections cut out each intermediate union.
+
+Every pending section remains a full triangular facet,
+and every later owner belongs to the replacement interval
+since an unchanged original host cell cannot contain a
+later section. The external contacts persist. The cost
+bounds add since each new chamber adds precisely the
+vertices on its side off its entering section. This proves
+insertion at the current order.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+If there is a nontrivial chamber, start with its cycle
+from Proposition~\ref{round}. Otherwise start with one
+cell as a path. Both satisfy the bound at their own order.
+Insert the remaining chambers in tree order by
+Theorem~\ref{insert}. The bound is preserved and a cycle
+stays closed. This completes the induction.
+\end{proof}
+
+\section{Examples and verification}\label{examples}
+
+\begin{example}[A window that does not flip]\label{seven}
+Take the points
+\[
+\begin{aligned}
+p&=(0,0,0), & q&=(0,\tfrac18,1),&s&=(0,\tfrac12,1),\\
+u&=(-\tfrac12,0,\tfrac12),&
+v&=(\tfrac12,0,\tfrac12),\\
+a&=(0,-\tfrac12,\tfrac12),&
+b&=(0,\tfrac12,\tfrac12).
+\end{aligned}
+\]
+The six cells are
+\[
+       pqsu,\quad pqsv,\quad pqua,\quad pqav,\quad psub,\quad psbv .
+\]
+Here
+\[
+              \frac{u+v}{2}=\frac12p+\frac23q-\frac16s .
+\]
+The negative coefficient directs the window from $pq$ to
+$ps$. Mark the two strict contacts $pua,qua$. The smaller
+outer piece has the passage $pubv,subv$ from $puv$ to
+$suv$. The order in Section~\ref{wholeSec} becomes
+\[
+               puav,\quad pubv,\quad subv,\quad qsuv,\quad quav .
+\]
+In particular the two new end cells receive the contacts
+that belonged to one old cell.
+\end{example}
+
+\subsection{Longer chains and pinches}
+We describe the rational inputs to the accompanying
+program~\cite{data}. In the following coordinates a triple
+$(x,y,h)$ with $h>0$ denotes the point $(x,y,1)/h$.
+Use the origin $p$ as the projection vertex.
+The triples for $u,v$ are $(-1,0,2)$ and $(1,0,2)$,
+respectively. Take poles $s_0,\ldots,s_r$
+with triples
+\[
+                    (0,y_j,1+y_j^2/20).
+\]
+For the directed examples take $r=1,2,5$ and equally
+spaced heights from $1/8$ to $1/2$. Start at zero instead
+for the aligned examples. Two chains run between $u,v$,
+with $k$ sides below and $l$ above. For a chain with
+$d$ sides use $x_i=2i/d-1$ and triples
+\[
+             (x_i,\ \pm(1-x_i^2),\ 2),\quad 0<i<d ,
+\]
+taking the lower sign below. Use the lower chain as
+sectors at $ps_0$ and the upper at $ps_r$. For each
+$j<r$ include $ps_js_{j+1}u,ps_js_{j+1}v$.
+Each inner circle then has two consecutive windows with no
+intervening sectors. Figure~\ref{fig:family} depicts such
+a configuration.
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[drawing]
+\begin{scope}[xscale=2.04,yscale=1.56]
+ \coordinate (u) at (-1,0); \coordinate (v) at (1,0);
+ \coordinate (s0) at (0,.125);
+ \coordinate (s1) at (0,.3125);
+ \coordinate (s2) at (0,.5);
+ \foreach \side in {1,-1}{
+  \draw[edge] (u)--(-.5,.75*\side)--(0,\side)--(.5,.75*\side)--(v);}
+ \foreach \x in {-.5,0,.5}{
+    \draw[edge] (s0)--(\x,{\x*\x-1}) (s2)--(\x,{1-\x*\x});
+    \foreach \k in {1,-1} \node[dot] at (\x,{\k*(1-\x*\x)}) {};}
+ \draw[leg] (u)--(s0)--(v) (u)--(s2)--(v);
+ \draw[turn] (u)--(s1)--(v) (s0)--(s2);
+ \foreach \x in {0,1,2} \node[dot] at (s\x) {};
+ \node[dot] at (u) {}; \node[dot] at (v) {};
+ \node[left] at (u) {$u$};
+ \node[right] at (v) {$v$};
+\end{scope}
+\begin{scope}[xshift=3.95cm,yshift=.0cm]
+ \foreach \j in {0,1,2}{
+    \node[disk] (a\j) at (0,{1.32*(\j-1)}) {$ps_{\j}$};}
+ \draw[leg,arr] (a0)--(a1);
+ \draw[leg,arr] (a1)--(a2);
+ \node[right] at (.55,.63) {$u,v$};
+ \node[right] at (.55,-.63) {$u,v$};
+\end{scope}
+\end{tikzpicture}
+\caption{Two windows with the same ends. Left, projection
+from $p$ with $k=l=4$ and the three poles in increasing
+order up the middle. Right, the three axes and the
+directions of the windows.}
+\label{fig:family}
+\end{figure}
+
+In the branching examples use $k=l=r=4$. Attach a
+four-cell ring at each of the two middle sectors of both
+chains, making four pinches. The placements use the
+rational rule of~\cite{cactus}, with one supporting equality
+at the last placement in the flat example. Each attached
+ring meets the rest only at one cell. In any spanning
+path on the original cells its other three cells require
+at least one end of the path. The four rings would require
+four ends. The supplied dual therefore has no traversal.
+After the four substitutions the program verifies a cycle
+on 28 cells in both examples, one on a hull with a
+quadrilateral facet.
+
+\begin{table}
+\centering
+\caption{Checks of the preliminary reductions and the
+branch substitutions. The last column lists the sizes of
+all polygonal facets having more than three vertices.}
+\label{tests}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Input & Vertices & Old cells & Cycle cells & Facets\\
+\midrule
+Strict flip & 12&11&11& ---\\
+Flat switch &12&11&11&4\\
+Two straight angles &13&13&13& ---\\
+Cofacial ends &8&7&7&4\\
+Cofacial ends &11&10&10&7\\
+Cofacial ends &14&13&13&10\\
+Four pinches &22&28&28& ---\\
+Four pinches, flat &22&28&28&4\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Checks and their scope}
+The numerical tests include Example~\ref{seven}, the eight
+rows of Table~\ref{tests}, 18 further prescribed terminal
+pairs, 96 returns at directed windows and three insertions
+of the form in Lemma~\ref{switch}. Some returns use
+attached rings at the first or second side. Each is checked
+both with its retained sector and in the enclosing mesh.
+The code constructs the listed fixtures and passages.
+It does not search all meshes of a polytope.
+
+The independent mesh auditor from~\cite{cactus} works
+with integer homogeneous coordinates. It checks supporting
+planes, extremality, positive cell volumes, total volume,
+face incidences and the claimed orders. For each pair of
+cells it finds weak separating planes through triples of
+their vertices. Every vertex outside the common face is
+strictly separated on at least one of these planes. Adding
+the affine forms with consistent signs proves separation
+away from the common face. There are $310$ mesh checks and
+$26\,184$ pair checks, counting intermediate pieces separately.
+
+The file \texttt{WindowPaths.lean} checks the boundary
+cover lemma in Lean~4.19. It defines a recursive graph with
+one distinct vertex name per boundary triangle and explicit
+edges for the row connections, the window and the joins.
+It proves that the walks in a row cover, and in an end
+cover when required, concatenate as lists to a permutation
+of the sites with no repeated site. It also proves the
+exceptional path assertion. The four axiom reports use
+only \texttt{propext} and \texttt{Quot.sound}. The proof
+that an actual patch gives a valid recursive graph, the
+convexity and volume arguments, and the insertion and
+global traversal theorems are written proofs.
+
+\subsection{Limitations}
+The restriction remains substantial. The following argument
+extends the degree obstruction of~\cite{cactus}.
+
+\begin{proposition}\label{minDegree}
+A convex three-polytope admitting a mesh with at most two
+interior edges per cell has a vertex of degree at most four
+in its polytope graph.
+\end{proposition}
+\begin{proof}
+Choose a leaf chamber. A vertex outside its entering
+section has no incident cells elsewhere. For a single
+chamber there is no entering section. A one-cell chamber
+accordingly gives a vertex of degree at most three.
+
+In a nontrivial chamber with pinches, choose a leaf group
+not containing the owner of the entering section. It has
+a single attachment to the rest of the chamber at one
+pinch cell. For a single-axis leaf group there is a rim
+site off this cell. Its only mesh neighbors are the poles
+and its two rim neighbors. For a leaf group with windows
+choose a leaf axis of its window tree not containing the
+pinch cell. Such a choice is possible since the pinch
+belongs to just one circle of the group. If there are
+no pinches and at least two axes, take the only group
+and consider all its leaf axes.
+
+Write the window of a chosen leaf axis $pq$ as $pqsu,pqsv$,
+with the next axis $ps$. Its complementary arc from $u$ to
+$v$ is bare. If it has at least two sectors, an intermediate
+rim site belongs to just its two sectors and has at most
+four neighbors. For a single sector, take $q$. On the next
+axis $q$ is a window center, hence occurs only in the
+two shared sectors. By Lemma~\ref{labels} no further cell
+outside this leaf circle contains $q$. Its edge to $p$
+is interior, leaving just $s,u,v$ as possible polytope
+neighbors. In the case with a pinch the chosen vertex lies
+off the attaching cell and does not reach the entering
+section.
+
+For a single group with at least two axes, two distinct
+leaf axes give nonadjacent choices. Indeed the only cells
+of a leaf circle shared with other circles are its window
+cells, and an intermediate rim site occurs in neither.
+The only case to check is two neighboring leaves both
+having a single complementary sector. This would put four
+exposed triangles at $uv$, which is impossible. Thus at
+least one chosen vertex misses the entering triangle.
+For a chamber with one circle, a rim site outside the
+entering triangle already suffices.
+\end{proof}
+
+The condition is on one supplied mesh. Our examples
+distinguish the allowed configurations in that mesh.
+They do not exclude the existence of other meshes to
+which earlier criteria might apply. When a cell has
+three or more interior edges, the pairwise circle
+intersections can overlap inside that cell. The tree
+count and the boundary decomposition of this paper then
+need not hold. We do not resolve Problem~29 in general.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the problem, developed the
+project's research framework, directed the investigation
+and specified the requirements for exact geometry,
+verification and publication. OpenAI Codex developed the
+arguments, proofs, examples, programs, Lean formalization,
+diagrams and manuscript. The checks and review reported
+here are internal to the project.
+
+\clearpage
+\begin{thebibliography}{99}
+\newcommand{\pre}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/c12735852910695203d0367a7728404e4f1eeea2/problems/16-hamiltonian-tetrahedralization/#1}{\emph{#2}}}
+
+\bibitem{cover}
+N.~Abdul-Hadi, \pre{cycle-covers.pdf}{Cycle covers in vertex
+tetrahedralizations of convex three-polytopes}, preprint (2026).
+
+\bibitem{cactus}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/main/problems/16-hamiltonian-tetrahedralization/cactus-meshes.pdf}{\emph{Hamiltonian
+tetrahedralizations from cactus duals}}, preprint (2026),
+with \href{https://github.com/nazeeh111/open-mathematics/tree/main/problems/16-hamiltonian-tetrahedralization/cactus-meshes}{verification programs}.
+
+\bibitem{marked}
+N.~Abdul-Hadi, \pre{marked-contacts.pdf}{Marked contacts in
+Hamiltonian tetrahedralizations}, preprint (2026).
+
+\bibitem{degree}
+N.~Abdul-Hadi, \pre{noncofacial.pdf}{Noncofacial vertices and
+Hamiltonian tetrahedralizations of convex three-polytopes},
+preprint (2026).
+
+\bibitem{fan}
+N.~Abdul-Hadi, \pre{fan-insertion.pdf}{Vertex insertion in
+Hamiltonian tetrahedralizations of convex three-polytopes},
+preprint (2026).
+
+\bibitem{arkin}
+E.~M. Arkin, M.~Held, J.~S.~B. Mitchell and S.~S. Skiena,
+\href{https://doi.org/10.1007/BF01782475}{\emph{Hamiltonian
+triangulations for fast rendering}}, The Visual Computer
+\textbf{12} (1996), 429--444.
+
+\bibitem{chin}
+F.~Chin, Q.-H. Ding and C.~A. Wang,
+\href{https://www.aporc.org/LNOR/5/ISORA2005F16.pdf}{\emph{On
+Hamiltonian tetrahedralizations of convex polyhedra}},
+Operations Research and Its Applications, Lecture Notes in
+Operations Research \textbf{5} (2005), 206--216.
+
+\bibitem{esc}
+F.~Escalona, R.~Fabila-Monroy and J.~Urrutia,
+\href{https://doi.org/10.1007/s40590-015-0080-8}{\emph{Hamiltonian
+tetrahedralizations with Steiner points}}, Bol. Soc. Mat. Mex.
+\textbf{23} (2017), 537--547.
+
+\bibitem{assembly}
+Open Mathematics, \pre{factors/six-assembly.md}{Absorbing
+chambers of rank two}, project notes, problem~16 (2026).
+
+\bibitem{articulation}
+Open Mathematics, \pre{factors/articulation-chambers.md}{Convex
+pieces at articulation tetrahedra}, project notes,
+problem~16 (2026).
+
+\bibitem{planes}
+Open Mathematics, \pre{two-plane-join.md}{Every convex hull of
+vertices on two planes has a Hamiltonian tetrahedralization},
+project notes, problem~16 (2026).
+
+\bibitem{simple}
+Open Mathematics, \pre{simple/README.md}{Every simple convex
+3-polytope has a Hamiltonian vertex tetrahedralization},
+project notes, problem~16 (2026).
+
+\bibitem{treeflip}
+Open Mathematics, \pre{descent/tree.md}{Exact flip distances
+from a tree dual}, project notes, problem~16 (2026).
+
+\bibitem{tree}
+Open Mathematics, \pre{factors/tree-ports.md}{Hamiltonian boundary
+cycles with prescribed contacts on a tree of cycle blocks},
+project notes, problem~16 (2026).
+
+\bibitem{windows}
+Open Mathematics, \pre{factors/window-tree.md}{Paired branch cells around a tree of interior edges}, project notes, problem~16 (2026).
+
+\bibitem{theta}
+Open Mathematics, \pre{factors/theta-ports.md}{Prescribed boundary contacts for a two-edge theta chamber}, project notes, problem~16 (2026).
+
+\bibitem{basis}
+Open Mathematics, \pre{factors/three-edges.md}{Three interior edges}, project notes, problem~16 (2026).
+
+\bibitem{ports}
+Open Mathematics, \pre{factors/articulation-ports.md}{Traversing a two-circle block between both sides of an articulation}, project notes, problem~16 (2026).
+
+\bibitem{pinch}
+Open Mathematics, \pre{factors/pinch-tree.md}{Trees of adjacent and opposite interior-edge pairs}, project notes, problem~16 (2026).
+
+\bibitem{data}
+Open Mathematics,
+\href{https://github.com/nazeeh111/open-mathematics/tree/main/problems/16-hamiltonian-tetrahedralization/window-meshes}{\emph{Windows
+and pinches in Hamiltonian tetrahedralizations}}, verification
+programs, problem~16 (2026).
+
+\bibitem{topp}
+The Open Problems Project,
+\href{https://topp.openproblem.net/p29}{\emph{Hamiltonian
+tetrahedralizations}}, Problem~29, accessed December 30, 2026.
+
+\end{thebibliography}
+\end{document}

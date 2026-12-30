@@ -24,7 +24,7 @@ cmp nonagon.tex "$out/nonagon.tex"
 )
 ~~~
 
-For this release, each source and each extracted archive was built separately using pdfLaTeX in TeX Live 2026. Both builds gave identical PDF bytes on that installation. The final logs had no warnings, missing characters or overfull or underfull boxes. Font embedding was checked and each page was inspected after rendering. Other installations can change PDF bytes. The [SHA-256 list](illustrated.sha256) covers the 49 PDFs, sources, archives, their companion directories, the guide figures and the new Lean sources and replay programs. From this directory run `shasum -a 256 -c illustrated.sha256`.
+For this release, each source and each extracted archive was built separately using pdfLaTeX in TeX Live 2026. Both builds gave identical PDF bytes on that installation. The final logs had no warnings, missing characters or overfull or underfull boxes. Font embedding was checked and each page was inspected after rendering. Other installations can change PDF bytes. The [SHA-256 list](illustrated.sha256) covers the 52 PDFs, sources, archives, their companion directories, the guide figures and the new Lean sources and replay programs. From this directory run `shasum -a 256 -c illustrated.sha256`.
 
 | Paper | Pages | Figures | Reproduction instructions |
 | --- | ---: | ---: | --- |
@@ -77,7 +77,10 @@ For this release, each source and each extracted archive was built separately us
 | [prescribed-exits](prescribed-exits.pdf) | 15 | 6 | [prescribed-exits](prescribed-exits/) |
 | [cactus-meshes](cactus-meshes.pdf) | 16 | 8 | [cactus-meshes](cactus-meshes/) |
 | [fan-patches](fan-patches.pdf) | 23 | 6 | [fan-patches](fan-patches/) |
-| **Total** | **909** | **247** | |
+| [window-meshes](window-meshes.pdf) | 23 | 10 | [window-meshes](window-meshes/) |
+| [cap-turns](cap-turns.pdf) | 17 | 4 | [cap-turns](cap-turns/) |
+| [branching-edges](branching-edges.pdf) | 16 | 6 | [branching-edges](branching-edges/) |
+| **Total** | **965** | **267** | |
 
 ## Which computations enter a proof?
 
@@ -137,6 +140,14 @@ The [Lean record](lean/README.md#closing-paths-on-a-rim) identifies the signed c
 The [cactus checks](cactus-meshes/) construct seven exact cycle meshes and test 144 directed passages. The examples include a 24-vertex polytope with a quadrilateral facet. Its initial mesh has 31 cells, and the construction gives a cycle on 34 cells. The verifier checks face incidence, volume, the order and pairwise intersections, with 109,122 pair checks over the example runs. The [additional tests](cactus-meshes/stress.py) run with `python3 -B stress.py` in that directory. They include facets of all sizes from four to seventeen and 96 insertions into a host whose input dual is not a cactus. The [Lean file](cactus-meshes/CactusMesh.lean) proves the recurrences for the size bounds.
 
 The [polygon patch programs](fan-patches/) enumerate strip histories through six sites, check the seven-site obstruction and verify constructions at fixed coordinates. The four exceptional abstract histories at six sites require the geometric exclusion in the proof. The depth and work programs test schedules and bounds. The proofs in the paper handle arbitrary lengths. An independent internal check compared signed faces and upward sequences of flips on 1,284 small instances and checked the moment-curve construction at powers of two through 4,096 sectors.
+
+## Two interior edges per cell, prescribed turns and insertion
+
+The three papers have separate [Lean checks](lean/README.md#two-interior-edges-per-cell-and-two-insertion-problems). Each directory also contains an independent calculation. Run Python with assertions enabled.
+
+* **Windows and pinches.** The [article examples](window-meshes/) use the published cactus code to verify 310 meshes and 26,184 pairs of cells. The [independent circuit test](window-meshes/circuits.py) uses minimal affine dependencies to check intersections. From that directory run `python3 -B circuits.py`. It tests 587 meshes with 216,871 circuit checks and 131 ordered walks, including 18 flat insertions at a window.
+* **Matched subdivisions.** The two minima for losing one, two or three turns are 19, 27, 45 triangles and 3, 4, 7 even strips. The [path calculation](cap-turns/) and [color calculation](cap-turns/coloring.md) have different states and agree on both rows. The latter stabilizes in eleven rounds for each cost. Both use the short-strip reduction proved in the paper. Separate geometric checks include 104-vertex realizations with zero through four quadrilateral facets.
+* **Earlier cells.** The [full replay](branching-edges/) reaches 474 vertices, 832 cells and 144 separating triples used in the proof. The [sign check](branching-edges/signs.py) evaluates 544 distinct determinant polynomials for the local insertion. The [subset test](branching-edges/subsets.py) compares both inequalities with generated orders on a cube, a tetrahedron with four added tips and a triangular prism. It makes 48,240 comparisons with earlier meshes and 16,668 using the final mesh alone. Run `python3 -B signs.py` and `python3 -B subsets.py` there. These are independent checks of examples and local signs, separate from the general bounds.
 
 ## Review and limits
 

@@ -11,6 +11,12 @@
 
 The general problem remains open. For an overview, see [simple polytopes](simple/), [two planes](two-plane-join.md), [maximum degree four](noncofacial.pdf) and the [computer-assisted theorem through 21 vertices](four-cycle-cuts.pdf). Degrees in the maximum-degree theorem count the original edges of the polytope.
 
+### Two interior edges per cell
+
+Suppose there is **one** mesh in which no tetrahedron has more than two interior edges. The [two-edge theorem](window-meshes.pdf) constructs a traversal with at most $2n-7$ cells on $n$ vertices. It allows polygonal facets, two edges meeting inside one triangle and arbitrary branching. If the initial dual contains a cycle, the constructed walk closes. At a full triangular section, this whole class can be inserted into a single visit on the other side. A polytope of minimum degree five cannot meet the mesh hypothesis.
+
+The [guide](guide.md#how-much-of-a-walk-can-we-keep) also describes [subdivisions into strips](cap-turns.pdf) and [how much of an earlier mesh can survive](branching-edges.pdf). All three proofs have [supporting Lean checks](lean/README.md#two-interior-edges-per-cell-and-two-insertion-problems).
+
 ### When can a whole piece be inserted?
 
 The [cactus theorem](cactus-meshes.pdf) starts with any mesh where no triangle contains two interior edges. It gives a traversal with at most $2n-7$ cells on $n$ vertices. If the starting dual has a cycle the new walk can close. Such a piece can also replace **one visit** across a full triangular section of an arbitrary traversed mesh, keeping its two contacts. The [illustrated example](cactus-meshes.pdf#page=2) shows why a change of mesh matters.

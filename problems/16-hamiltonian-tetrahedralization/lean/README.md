@@ -6,6 +6,16 @@
 
 Two triangles can meet the same rim edge, one at each pole of the star. The formal proof checks the local diagonal choice, a distinctness test on four cells, the counting bound on the tree of pieces and an abstract bound for the number of flips. The geometry, the dissection hypothesis, the passage through the pieces and the construction of the infinite family are proved in the article. The five reported declarations used only propositional extensionality and quotient soundness, or no axioms.
 
+## Two interior edges per cell and two insertion problems
+
+The three files below use Lean 4.19.0 and its standard library. The linked directories give exact commands with zero trust and warnings treated as errors.
+
+* [WindowPaths.lean](../window-meshes/WindowPaths.lean) constructs the two lists of vertices for the boundary paths in recursive expressions, verifies the edges they use and shows that the lists cover the vertices with no repetition. It also handles the exceptional chains. The [validity condition](../window-meshes/) excludes an impossible attachment. The paper proves why the geometric cases satisfy it.
+* [CapTurns.lean](../cap-turns/CapTurns.lean) checks local composition tables and upper bounds on the available turns in three specified disks. All 26 declarations report no axioms. The [two searches for the first failures](../cap-turns/coloring.md) run outside Lean.
+* [BranchingEdges.lean](../branching-edges/BranchingEdges.lean) verifies the thirteen path replacements, including the interfaces and the number of lost cells at each step. It also proves the arithmetic implications of the counting inequalities. The [construction](../branching-edges/) and the existence of the geometric separations used in the counts have written proofs.
+
+The first and third files report no axioms or only `propext` and `Quot.sound`. The checks do not assert a theorem about all convex three-polytopes.
+
 ## Counting cells in the cactus construction
 
 [CactusMesh.lean](../cactus-meshes/CactusMesh.lean) encodes the local cell counts for two kinds of passages, their substitution into sectors, the cycle around an interior edge and attachment across a triangular section. The five theorems bound the cost of every finite derivation, including the saving for a replaced sector. On $n$ vertices the two main bounds are $2n-8$ for the prescribed passage and $2n-7$ for the final assembly.

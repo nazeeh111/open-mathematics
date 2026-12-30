@@ -40,6 +40,32 @@ One construction begins with triangles on the surface. Pick a vertex $p$ and loo
 
 ## Which paper should I read?
 
+### How much of a walk can we keep?
+
+**[Windows and pinches in Hamiltonian tetrahedralizations](window-meshes.pdf)** · 23 pages · 10 figures
+
+Count the interior edges in each tetrahedron of one mesh. If every count is at most two, the polytope has a traversal using at most $2n-7$ tetrahedra on its $n$ vertices. A diagonal drawn on a polygonal facet does not count. If the original dual contains a cycle the new traversal can close.
+
+[Figure 1](window-meshes.pdf#page=2) shows why two edges meeting at a vertex need extra work. The rings around them share two cells and the triangle between them. The two cells can have a nonconvex union. [Figure 4](window-meshes.pdf#page=9) distinguishes the geometric possibilities. A piece with this property can replace one visit across a full triangular section in any traversed host. This extends the cactus result below.
+
+[LaTeX](window-meshes.tex) · [arXiv source](window-meshes-arxiv.tar.gz) · [Checks](window-meshes/)
+
+**[Prescribed turns in matched subdivisions and Hamiltonian tetrahedralizations](cap-turns.pdf)** · 17 pages · 4 figures
+
+Join tetrahedra and bipyramids along triangles. Select edges so that no two selected edges belong to the same triangle on the resulting boundary. At each selected edge replace the two neighboring triangles by a strip with two rows. The paper also allows the two triangles to form a quadrilateral facet. Every convex realization has a traversal.
+
+At a triangular opening we can ask which two sides the walk uses. The [three disks in Table 2](cap-turns.pdf#page=13) are the smallest in the stacked family where one, two or all three choices fail on the original cones. All three choices can be restored in the largest example with one flip for the requested pair. A second calculation finds the same minima by [coloring the disk](cap-turns/coloring.md).
+
+[LaTeX](cap-turns.tex) · [arXiv source](cap-turns-arxiv.tar.gz) · [Checks](cap-turns/)
+
+**[Vertex insertion and the cost of preserving a Hamiltonian tetrahedralization](branching-edges.pdf)** · 16 pages · 6 figures
+
+When new vertices are added, count the connected groups they form using just the original edges of the final polytope. Suppose there are $m$ groups, $b$ earlier cells disappear and the walk spends $s$ separate intervals outside the earlier mesh. Then $m\le 2b+s$ if any earlier cell survives. Add one to the right side if none survives. Both bounds are sharp.
+
+[Figure 4](branching-edges.pdf#page=7) shows a construction at two adjacent faces that creates eight more places to repeat it. The resulting polytopes have no separating triangle. Even the best vertex order forces a cost $b+s$ growing at least logarithmically at some stage. A matching order keeps the cost logarithmic and has a cyclic walk at every stage from six vertices on.
+
+[LaTeX](branching-edges.tex) · [arXiv source](branching-edges-arxiv.tar.gz) · [Checks](branching-edges/)
+
 ### When can a branch replace one visit?
 
 **[Hamiltonian tetrahedralizations from cactus duals](cactus-meshes.pdf)** · 16 pages · 8 figures
@@ -400,7 +426,7 @@ One round of disjoint flips can leave an unbounded number of paths necessary at 
 
 ## What has been checked
 
-All forty-nine papers above are author preprints. Each source contains its bibliography and vector figures. Each arXiv archive contains the standalone source, so no checkout is needed to typeset the paper. The separate checks link to the code and data needed to reproduce the computations. The [four figures in this guide](figures/) have their own source and a small exact test.
+All fifty-two papers above are author preprints. Each source contains its bibliography and vector figures. Each arXiv archive contains the standalone source, so no checkout is needed to typeset the paper. The separate checks link to the code and data needed to reproduce the computations. The [four figures in this guide](figures/) have their own source and a small exact test.
 
 Each of these manuscripts was reviewed in a separate Codex context. The programs were run again on copies of the release inputs. Both a clean direct build and a clean build from the unpacked archive produced the same PDF for each paper. The review is internal. The [Lean 4 record](lean/README.md) identifies exactly which statements have formal proofs. The general existence question has no formal proof here.
 
