@@ -40,6 +40,40 @@ One construction begins with triangles on the surface. Pick a vertex $p$ and loo
 
 ## Which paper should I read?
 
+### Can the repair stay inside one region?
+
+It depends on the shape of the region and on which faces the walk must keep. A **star** is the collection of tetrahedra containing a fixed edge. Look along that edge. If it lies on the boundary, the cells appear in a fan with two ends. Around an interior edge they form a ring. The vertices other than the two ends of the edge form its **rim**.
+
+**[When one path joins both ends of a fan](axial-ends.pdf)** · 10 pages · 2 figures
+
+A convex fan of $m$ cells can accommodate a returning exterior path and arbitrary disjoint pairs of lateral triangles. At most $2m-1$ new cells suffice. In a second example all eight exterior cells have to stay. [Figure 2](axial-ends.pdf#page=8) shows why moving a single rim vertex determines whether we can dispense with the central edge.
+
+[LaTeX](axial-ends.tex) · [arXiv source](axial-ends-arxiv.tar.gz) · [Checks](axial-ends/)
+
+**[Opposite faces on one rim edge](opposite-stars.pdf)** · 9 pages · 2 figures
+
+Suppose the walk must enter and leave across the two triangles over the same rim edge. Keeping the central edge makes the passage impossible. When the two views from its ends admit the stated dissection into triangles and quadrilaterals, a counting test gives the minimum cost. In [Figure 1](opposite-stars.pdf#page=5), the two views need different diagonals. Using the same one closes a cycle too early.
+
+[LaTeX](opposite-stars.tex) · [arXiv source](opposite-stars-arxiv.tar.gz) · [Checks and Lean proof](opposite-stars/)
+
+**[What if every cycle visits the same star?](nonconvex-stars.pdf)** · 12 pages · 3 figures
+
+A convex polytope can have a nonconvex edge star. In the examples on $14k+6$ vertices, a single path costs at least $k-2$ cells outside the star even if the entire star can change for free. A spanning cycle costs $k$. Both bounds are attained. [Figure 3](nonconvex-stars.pdf#page=8) shows how losing one exterior cell lets the walk absorb a cycle.
+
+[LaTeX](nonconvex-stars.tex) · [arXiv source](nonconvex-stars-arxiv.tar.gz) · [Checks](nonconvex-stars/)
+
+**[The cost of keeping a central bipyramid](checkerboard-caps.pdf)** · 13 pages · 5 figures
+
+Three arms meet at a central cell in each attachment. A walk must end in that attachment or the mesh must change. [Figure 1](checkerboard-caps.pdf#page=2) gives two repairs. One stays outside the bipyramid, while the other crosses its boundary. For one path, keeping the bipyramid as a union of cells doubles the least exterior loss from $k-2$ to $2(k-2)$. The construction includes examples with quadrilateral facets.
+
+[LaTeX](checkerboard-caps.tex) · [arXiv source](checkerboard-caps-arxiv.tar.gz) · [Checks](checkerboard-caps/)
+
+**[Changing the apex cannot save every blocked wall](all-apices.pdf)** · 16 pages · 5 figures
+
+Join one vertex, the apex, to the triangles on the far boundary. A wall is blocked if the two projected triangles next to it fail to form a strictly convex quadrilateral. Some polytopes force every traversal to lose linearly many such walls, even after optimizing the initial apex and the choices of facet diagonals. Two rounds of changes suffice on the examples. [Figure 5](all-apices.pdf#page=14) shows the count for seven attached pieces. The result also covers a spanning cycle, with different minima.
+
+[LaTeX](all-apices.tex) · [arXiv source](all-apices-arxiv.tar.gz) · [Checks](all-apices/)
+
 ### How many exterior paths can we keep?
 
 Suppose the walk is already drawn outside a convex piece. Each stretch of the walk outside that piece starts and ends at triangular faces. Replace each stretch by a square, with one line to the tetrahedron at each of its two faces. The circles in the drawing are the tetrahedra of one filling. A line between circles means a shared triangular face.
@@ -322,7 +356,7 @@ One round of disjoint flips can leave an unbounded number of paths necessary at 
 
 ## What has been checked
 
-All thirty-nine papers above are author preprints. Each source contains its bibliography and vector figures. Each arXiv archive contains the standalone source, so no checkout is needed to typeset the paper. The separate checks link to the code and data needed to reproduce the computations. The [four figures in this guide](figures/) have their own source and a small exact test.
+All forty-four papers above are author preprints. Each source contains its bibliography and vector figures. Each arXiv archive contains the standalone source, so no checkout is needed to typeset the paper. The separate checks link to the code and data needed to reproduce the computations. The [four figures in this guide](figures/) have their own source and a small exact test.
 
 Each of these manuscripts was reviewed in a separate Codex context. The programs were run again on copies of the release inputs. Both a clean direct build and a clean build from the unpacked archive produced the same PDF for each paper. The review is internal. The [Lean 4 record](lean/README.md) identifies exactly which statements have formal proofs. The general existence question has no formal proof here.
 
