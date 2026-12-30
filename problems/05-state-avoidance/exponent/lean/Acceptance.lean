@@ -1,5 +1,8 @@
 import Cycles
 import Weighted
+import Interleaved
+import Sparse
+import Selector
 open Avoidance
 
 example {n : Nat} (δ : Fin n → Fin 2 → Fin n)
@@ -19,3 +22,9 @@ example {n : Nat} (δ : Fin n → Fin 2 → Fin n)
 #print axioms Avoidance.discrepancy
 
 #print axioms Avoidance.Law.upper
+#print axioms Avoidance.rounded_strict
+#print axioms Avoidance.Law.mixed_budget
+#print axioms Avoidance.Law.output_bound
+#print axioms Guarded.Selector.lower
+#print axioms Guarded.Selector.connected
+#print axioms Guarded.Selector.synchronizing

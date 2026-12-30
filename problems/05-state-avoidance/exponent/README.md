@@ -1,6 +1,8 @@
 # Single-state avoidance with a bounded number of cycles
 
-A complete binary automaton has two total maps on $n$ states. Write $xw$ for the result of reading a word from state $x$, from left to right. Assume that every state can reach every other state, and that some word sends them all to the same state. Let $\operatorname{av}(q)$ be the shortest length of a word that sends **no** state to the specified target $q$.
+A complete binary automaton has two total maps on $n\ge2$ states. Write $xw$ for the result of reading a word from state $x$, from left to right. Assume that every state can reach every other state, and that some word sends them all to the same state. Let $\operatorname{av}(q)$ be the shortest length of a word that sends **no** state to the specified target $q$.
+
+**Lower bound for every large order.** The [interval construction](ramp/) gives a binary table for each $n\ge257$ in which $|\operatorname{av}(q)-n^{3/2}/64|\le n$. In particular $\liminf A_2(n)/n^{3/2}\ge1/64$. The [paper](ramp/paper.pdf) and [all-word proof](ramp/Lower.lean) cover arbitrary clock runs.
 
 **Two cycles.** If one letter has exactly two directed cycles, then for every $q$ and every positive integer $s$ with $s^2\ge n$,
 
@@ -12,7 +14,14 @@ Fixed points count as cycles. Both cycles may have arbitrary trees leading into 
 
 **More cycles.** If one letter has a fixed number $c\ge3$ of cycles, the bound below is $O_c(n^{2-1/c}(\log n)^{1-1/c})$. Both the exponent and the constant depend on $c$. The unrestricted binary exponent remains open in this work.
 
-The proofs use the averaging idea in [Xinping Su's binary construction](https://doi.org/10.5281/zenodo.25666048). The new step in the two-set argument is to charge for predecessors that return from the target's part of the image. Su's [general bound](https://doi.org/10.5281/zenodo.25337336) has different hypotheses. See also the [earlier two-ring examples](../resolution/) and the [one-cycle proof](../resume/cycles/).
+Two additional estimates allow the number of cycles to grow. Number the cycles $0,\ldots,d$, with $q$ on cycle zero. A target on a tail is avoided within $n$ copies of the chosen letter.
+
+* [Two large cycles](interleaved.md) gives $O(n(\sqrt n+kd\log n))$ if $k$ cyclic states lie outside the target cycle and one largest remaining cycle.
+* [Few missing positions](sparse.md) gives $O(n(1+(1+dS)d\log n))$ for a permutation letter. Here $S$ counts positions outside cycle zero that receive no input from their own cycle under the other letter.
+
+A separate [alphabet reduction](selector.md) transfers lower bounds from tables with few nontrivial transitions to binary automata. It accounts for malformed commands and preserves the two structural hypotheses.
+
+The upper bounds use the averaging idea in [Xinping Su's binary construction](https://doi.org/10.5281/zenodo.25666048). The new step in the two-set argument is to charge for predecessors that return from the target's part of the image. Su's [general bound](https://doi.org/10.5281/zenodo.25337336) has different hypotheses. See also the [earlier two-ring examples](../resolution/) and the [one-cycle proof](../resume/cycles/).
 
 ## Proof for two cycles
 
@@ -78,11 +87,17 @@ Run the following from this directory in the repository with Python 3.10 or late
 python3 -IB search.py
 python3 -IB certificate.py | diff -u certificates.json -
 python3 -IB mixed.py | diff -u mixed.json -
+python3 -IB interleaved.py | diff -u interleaved.json -
+python3 -IB sparse.py | diff -u sparse.json -
+python3 -IB selector.py | diff -u selector.json -
 sh lean/replay.sh
+sh ramp/replay.sh
 ```
 
 * [Acceptance.lean](lean/Acceptance.lean) checks the binary theorem in terms of total rows, reachability, a reset word and avoidance. The two disjoint cycles and entry into their union after $n$ steps are explicit hypotheses. [Frame.lean](lean/Frame.lean), [Gates.lean](lean/Gates.lean), [Contraction.lean](lean/Contraction.lean), [Discrepancy.lean](lean/Discrepancy.lean) and [Progress.lean](lean/Progress.lean) prove the projection result, discrepancy and step count. The axiom check permits only the standard Lean dependencies listed in [axioms.txt](lean/axioms.txt).
 * [Weighted.lean](lean/Weighted.lean) checks the finite descent given the averaging and sampling identities, a first discrepancy, a list of possible small masses and a finite power inequality for the proposed step budget. The stationary construction, determinant bound, profile count and asymptotic estimates have the written proof above.
+* [Interleaved.lean](lean/Interleaved.lean) checks the rounded argument when the surviving sets can switch between the two charges. [Sparse.lean](lean/Sparse.lean) checks descent from bounds on the probability of a mass deficit at individual points. The two notes give the construction of the sampling laws and explain the finite assumptions.
+* [Selector.lean](lean/Selector.lean) proves the implications from a decoder to avoidance, connectivity and synchronization. The [construction](selector.md) and [checker](selector.py) give the concrete encodings.
 * [certificate.py](certificate.py) constructs and replays words on 4,717 qualifying tables. This includes exhaustive enumeration through four states up to letter interchange and a seeded sample through twelve. On the [20,481-state table](../resolution/dfa.json.gz), it independently verifies the sequence $256,128,64,32,0$ and a 46,099-letter word whose image is $\{1,501,10241\}$. This is a witness. The [shortest length](../minimum/) is 45,863.
 * [mixed.py](mixed.py) constructs stationary weights with rational arithmetic and checks the binomial count, gap growth and constructed words for 2,708 seeded target and letter cases plus three examples. The [seven-state example](mixed.json) has successive masses $7628,7557,2930,0$, even though the first step increases the number of predecessors from one to two.
 * [search.py](search.py) uses forward and reverse subset searches and tests exact block budgets. For the seven-state example there is no strictly decreasing path when initial words have length at most one and blocks have length at most seven. Relaxing those budgets works. This finite obstruction leaves open the asymptotic question.

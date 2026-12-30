@@ -11,7 +11,7 @@ build="$PWD/.build"
 mkdir -p "$build"
 export LEAN_PATH="$build"
 (cd ../../lean && "$lean_bin" -o "$build/StateAvoidance.olean" StateAvoidance.lean)
-for m in Progress Counts Discrepancy Frame Gates Contraction Cycles Weighted; do
+for m in Progress Counts Discrepancy Frame Gates Contraction Cycles Weighted Interleaved Sparse Selector; do
   "$lean_bin" -DwarningAsError=true -o "$build/$m.olean" "$m.lean"
 done
 "$lean_bin" -DwarningAsError=true Acceptance.lean > "$build/out"
