@@ -6,8 +6,9 @@ Each sensor reports a magnitude. In dimension $m$, the fewest real sensors that 
 
 **What is proved so far**
 
-- The [unrestricted bound](gain.pdf) gives $\omega(A)\le C m^{-2-1/29}$ for every real design with row lengths at most one. A sharper version uses a logarithmic factor. Both are polynomial bounds.
-- [Figure 1](gain.pdf#page=2) shows why the weakest square block controls phase retrieval. [Figure 4](gain.pdf#page=18) explains why the proof uses several widths. [Figure 5](gain.pdf#page=23) shows how the other singular values of a block can tell a different story. The [plot data](gain/spectra.csv) cover all 35 choices of four rows from the seven-sensor example.
+- The [unrestricted bound](gain.pdf) gives $\omega(A)\le C m^{-2-2/55}$ for every real design with row lengths at most one. For Euclidean errors any fixed power below $2+17/464$ works. The exponential question remains open.
+- The [design software](gain/) chooses weights for fixed sensor directions. A separate verifier checks the best attainable guarantee in Parseval form. [Figure 6](gain.pdf#page=26) shows why different error budgets can favor different weights.
+- [Figure 1](gain.pdf#page=2) shows why the weakest square block controls phase retrieval. [Figure 4](gain.pdf#page=18) explains why the proof uses several widths. [Figure 5](gain.pdf#page=24) shows how the other singular values of a block can tell a different story. The [plot data](gain/spectra.csv) cover all 35 choices of four rows from the seven-sensor example.
 - [Choosing one sensor](completion.pdf) gives two equivalent geometric forms of the unrestricted question. With six sensors fixed, we can prove that a particular seventh sensor gives the best possible separation. We also prove an improvement in mean squared error for a specified range of noise.
 - [Unsigned minors and stability](unsigned.pdf) gives an equivalent test for a counterexample using only positive numbers. For seven sensors in dimension four, it also proves that the best separation and the smallest average error can favor different designs.
 - The [symmetry bound](symmetry.pdf) covers arrays with many ways to permute their sensor lines by an invertible map. For seven values of $m$, [explicit arrays](symmetry/) outperform every competitor with more such permutations than sensors.
@@ -30,7 +31,7 @@ Full spark means every $m$-row block is invertible. The maximum exists by compac
 The [unrestricted power bound](gain.pdf) and [two-circle construction](elliptic.pdf) give
 
 $$
- \Omega_m=O(m^{-2-1/29}), \qquad
+ \Omega_m=O(m^{-2-2/55}), \qquad
  \liminf_{m\to\infty}\Omega_m^{1/m}\ \ge\ \beta_{\rm grid}>0.4784266948571 .
 $$
 
@@ -106,7 +107,7 @@ Here the extra energy constraint requires each unit signal to produce at least 9
 | Preprint | Result | Files |
 | --- | --- | --- |
 | [Choosing one sensor for stable real phase retrieval](completion.pdf) | Geometry of the unrestricted question, optimal replacement, pointing tolerance and a positive-noise comparison. | [LaTeX](completion.tex) · [Archive](completion-arxiv.tar.gz) · [Software](completion/) |
-| [A power improvement in deterministic instability at the real phase retrieval threshold](gain.pdf) | Up to powers of the logarithm, the exponents are $2+17/481$ for Euclidean errors and $5/2+9/640$ for separate error limits. The proof also controls every singular value and gives a summability test for exponential decay. | [LaTeX](gain.tex) · [Archive](gain-arxiv.tar.gz) · [Checks](gain/) |
+| [A power improvement in deterministic instability at the real phase retrieval threshold](gain.pdf) | A bound for every data norm from the sum to the maximum, a spectral test for the conjecture, optimal weights for a sum budget and recovery with outliers. | [LaTeX](gain.tex) · [Archive](gain-arxiv.tar.gz) · [Software](gain/) |
 | [Unsigned minors and stability in real phase retrieval](unsigned.pdf) | Recovery from rounded volume data. Equivalent criteria in growing dimension. Exact seven-row determinant ratios, sensitivity of the optimum and a finite-noise comparison. | [LaTeX](unsigned.tex) · [Archive](unsigned-arxiv.tar.gz) · [Programs and data](unsigned/) |
 | [Stability limits for symmetric real phase retrieval](symmetry.pdf) | Classification of arrays with more projective symmetries than sensors, bounds from equally spaced rows, limits under low-rank changes, and finite comparisons for worst cases and average error. | [LaTeX](symmetry.tex) · [Archive](symmetry-arxiv.tar.gz) · [Arrays and checks](symmetry/) |
 | [Optimizing real phase retrieval within a projective class](orbits.pdf) | A unique optimal metric, checkable upper and lower bounds, a sharp threshold for a lower energy constraint, a spectral comparison and exact optima within five Paley classes. | [LaTeX](orbits.tex) · [Archive](orbits-arxiv.tar.gz) · [Optimizer and data](orbits/) |
@@ -134,33 +135,41 @@ The [unsigned-minor Lean file](unsigned/Unsigned.lean) verifies scalar and sign 
 
 The [additional Lean file](symmetry/HarmonicCertificates.lean) proves the implications used to certify upper bounds with a mixture of test vectors and to cancel row scalings in translated interpolation formulas. The symmetry and Fourier arguments are in the paper.
 
-The [eight further Lean checks](gain/MixedWidths.lean) include both weighted mean comparisons, the angular count inequality and the scalar spectral test. The full power bound is a written proof.
+The [proof of the weight certificate](gain/Weights.lean) shows how one witness per sensor bounds every positive rescaling. [Angular.lean](gain/Angular.lean) and [MixedWidths.lean](gain/MixedWidths.lean) check selected moment, angular and spectral inequalities. The full asymptotic proof is in the paper.
 
 ## Deterministic bounds
 
-The [main theorem](gain.pdf) bounds every real array. With the longest row of length one, the sharpest estimates proved here are
+The [main theorem](gain.pdf) covers every real array, with the longest row of length one. Write $\tau_q$ for the lower separation constant when errors in the readings use the $\ell_q$ norm. In particular
 $$
- \omega(A)\le C(\log(2m))^{C_*}m^{-2-17/481},\qquad
- \tau_\infty(A)\le C(\log(2m))^{C_*}m^{-5/2-9/640}.
+ \tau_1\le C m^{-3/2-2/43},\qquad \omega=\tau_2\le C m^{-2-2/55},\qquad
+ \tau_\infty\le C m^{-5/2-2/79}.
 $$
-Here $C,C_*$ are absolute. These asymptotic inequalities give no numerical error bar for a particular array. The [certificate programs](gain/) compute finite bounds separately.
+Here $C$ is absolute. For $x=1-1/q$ the general exponent is $3/2+x+1/\max(43/2+12x,31/2+24x)$. At $q=1,2,\infty$ any fixed gains strictly below $4/85,17/464,3/118$, respectively, are possible with gain-dependent constants. The [certificate programs](gain/) give numerical error bounds for specified arrays.
 
 **How the proof works.** Project the rows into three dimensions. Two nearly parallel rows determine a plane. Look at rows close to the plane and count how many respond strongly along a direction inside it. In a narrow band no such row responds. In a wider band many do. Somewhere between the two widths there must be a large change in the count per unit width.
 
-The [sampling diagram](gain.pdf#page=15) shows how to compare these counts while varying how many coordinates are free. Each step uses a different moment. [Figure 4](gain.pdf#page=18) shows how this improves the power. To control nearly dependent rows, the argument uses a [symmetric sum over angles](gain.pdf#page=7) and a comparison with the complementary measurement space.
+The [sampling diagram](gain.pdf#page=15) shows how to compare these counts while varying how many coordinates are free. Each step uses a different moment. [Figure 4](gain.pdf#page=18) shows how this improves the power. To control nearly dependent rows, the argument uses a [symmetric sum over angles](gain.pdf#page=7) and a comparison with the complementary measurement space. The [change of power mean](gain.pdf#page=8) reduces the influence of unusually large determinants without changing the probability on square blocks.
 
 **Other row counts.** For $n>m$ put $d=\min(m,n-m)$. Write $\|A\|_F/\sqrt n$ for the root mean square row length. In particular
 $$
- \omega(A)\le C\frac{\|A\|_F}{\sqrt n}\,m^{-1/2}d^{-3/2-1/29}.
+ \omega(A)\le C\frac{\|A\|_F}{\sqrt n}\,m^{-1/2}d^{-3/2-2/55}.
 $$
 
 **Omitted readings.** The [extrapolation bound](gain.pdf#page=3) applies to every full-spark array with $m$ columns and $m+b$ rows, where $m,b\ge2$, without a row-length hypothesis. A signal exists whose readings on some basis $B$ are signs and whose remaining readings satisfy
 $$
- \sum_{j\notin B}|(Ax)_j|\ge c\,m b\max(m,b,\min(m,b)^{1+1/72}).
+ \sum_{j\notin B}|(Ax)_j|\ge c\,m b\max(m,b,\min(m,b)^{1+2/79}).
 $$
-At the critical count the Euclidean operator norm estimate also forces an absolute ratio of adjacent maximal minors of at least $c m^{1+1/29}$.
+Taking one nonzero input reading instead gives the [single-label bound](gain.pdf#page=3). Some absolute ratio of adjacent maximal minors is at least $c\max(m,b,\min(m,b)^{1+2/43})$.
 
-**The whole spectrum.** At the critical count every square block, with singular values in increasing order, satisfies $\sigma_j(A_B)\ge c\,j^{2+1/29}\omega(A)$. [Section 10](gain.pdf#page=20) transfers any universal estimate in smaller dimensions to an inequality for these singular values. [Section 11](gain.pdf#page=24) asks how fast they must grow in a matrix whose square submatrices of every size have least singular value at least one. In that class the sum of the reciprocal square roots is uniformly bounded. Exponential growth would require control of the sums with powers tending to zero.
+**The whole spectrum.** At the critical count every square block, with singular values in increasing order, satisfies $\sigma_j(A_B)\ge c\,j^{2+2/55}\omega(A)$. [Section 10](gain.pdf#page=20) transfers any universal estimate in smaller dimensions to an inequality for these singular values. [Section 12](gain.pdf#page=29) asks how fast they must grow in a matrix whose square submatrices of every size have least singular value at least one. In that class the sum of the reciprocal square roots is uniformly bounded. Exponential growth would require control of the sums with powers tending to zero.
+
+## How does a bad reading affect recovery?
+
+With a small budget $\epsilon$ on the sum of absolute amplitude errors, a signal of length at least one has sharp worst-case recovery error $\epsilon/\tau_1$. Even a single changed reading forces this risk. The [decoder and threshold](gain.pdf#page=25) use a nearest fit followed by inversion on the largest readings.
+
+A different guarantee applies to almost every signal. With $2m-1$ full-spark measurements, $k$ arbitrary outliers and no other noise, the sharp condition for exact recovery of almost every signal is $2k\le m-2$. The [observable margin](gain.pdf#page=27) gives a sufficient test when there is background noise. [Run the rational decoder](gain/sum_decode.py) or see the [instructions](gain/).
+
+In a [paired simulation](gain.pdf#page=28) on one optimized seven-row example, the median distance up to sign was 0.161983 for least squares and 0.000743 for a fit ignoring one residual. One sensor received an extra 0.25 on top of a total absolute error budget of 0.002. Without that impulse least squares had the smaller median. The [108 records](gain/noise.csv) are synthetic. They establish no performance claim for a physical sensor.
 
 ### Earlier estimates and tests
 
@@ -217,7 +226,7 @@ At $n=2m$ and $n=2m+1$, [near-square erasure bounds](near.pdf) give deterministi
 
 For $n=2m-1$ let $\tau_\infty=\min_{|B|=m,\ \|u\|_2=1}\|A_Bu\|_\infty$. This is the exact lower Lipschitz constant for amplitudes in the maximum norm. It also equals the smallest maximum Euclidean row change that destroys injectivity. For unit rows constrained to stay unit, the smallest maximum rotation angle is $\arcsin\tau_\infty$.
 
-The [power estimate](gain.pdf) gives $\tau_\infty\le C m^{-5/2-1/72}$ for every design under the row budget. The inequalities $\omega/\sqrt m\le\tau_\infty\le\omega$ make the universal exponential question equivalent for the two criteria. A worst block for either criterion has a simple test. The coordinates of every exterior row in the block basis must have the same sign pattern up to overall reversal. For the maximum norm only one corner per surviving block is needed.
+The [power estimate](gain.pdf) gives $\tau_\infty\le C m^{-5/2-2/79}$ for every design under the row budget. The inequalities $\omega/\sqrt m\le\tau_\infty\le\omega$ make the universal exponential question equivalent for the two criteria. A worst block for either criterion has a simple test. The coordinates of every exterior row in the block basis must have the same sign pattern up to overall reversal. For the maximum norm only one corner per surviving block is needed.
 
 One [noise-independent decoder](radius.pdf) guarantees error at most $\|e\|_\infty/\tau_\infty$ when $\|e\|_\infty<c\|x\|_2$. One may take $c=\tau_\infty/2$ in dimensions two through four and $c=\tau_\infty^2/(1+2\tau_\infty)$ for larger dimensions. Dimension-five examples rule out a uniformly larger order than $\tau_\infty^2$ for that error multiplier. A [rational implementation and separate checker](radius/) cover dimensions two through four with an explicit rounding allowance.
 

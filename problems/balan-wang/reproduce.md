@@ -47,7 +47,7 @@ python3 -B replay.py symmetry
 
 The reference values for the order-15 winner and prime Paley examples are prior results. The [symmetry guide](symmetry/) distinguishes their verification from the new upper certificates. The Lean replay also checks four theorems in [HarmonicCertificates.lean](symmetry/HarmonicCertificates.lean) after the ordinary library build.
 
-## Reproduce the power calculation and Figures 4 and 5
+## Reproduce the power calculation, figures and outlier tests
 
 These commands use the Python standard library. [The guide](gain/) explains the two choices of mean, the exact tests and which estimates are proved analytically.
 
@@ -58,9 +58,19 @@ python3 -B -O gain/check_moments.py certificates/frames/m4.json certificates/fra
 python3 -B -O gain/blocks.py certificates/frames/m4.json --check-plot gain.tex
 ```
 
-The first command checks the powers and all seven width comparisons. The second compares the two tables and the diagram with the LaTeX. The third checks the angular sums and row ratios for three literal integer arrays and complementary minors. The last compares all 35 markers in Figure 5 with a direct spectral calculation, using unit directions. In the extracted archive, run inside `anc/` and use `../gain.tex` for the last argument.
+The first command checks the scale inequalities and all seven intervals covering the error norms. The second compares the margins, Figures 4 and 6 and Table 4 with the LaTeX. The third checks angular sums and row ratios for three integer arrays and complementary minors. The last compares the 35 markers in Figure 5 with a direct spectral calculation. Inside an extracted archive run in `anc/` and use `../gain.tex` as the final argument.
 
-The Lean replay checks eight statements in [Angular.lean](gain/Angular.lean) and eight in [MixedWidths.lean](gain/MixedWidths.lean). These include the weighted sum, movement of thresholds and the spectral comparison. The complete asymptotic argument is in the paper.
+```sh
+python3 -B -O gain/equalize.py orbits/unit/free-4.json weights-4.json
+python3 -B -O gain/check_equalize.py --digits 12 weights-4.json
+python3 -B -O gain/sum_decode.py weights-4.json --integer-design
+python3 -B -O gain/audit_scores.py
+python3 -B -O gain/audit_noise.py
+```
+
+Only the last command in this group needs NumPy. The [guide](gain/) describes the observation format, the two normalizations, the resume option and the error certificate. The simulation uses synthetic signals.
+
+The Lean replay checks eight statements each in [Angular.lean](gain/Angular.lean) and [MixedWidths.lean](gain/MixedWidths.lean), plus ten in [Weights.lean](gain/Weights.lean). These cover selected scalar estimates and finite inequalities, including the upper bound from a witness at each sensor. The full analytic argument is in the paper.
 
 ## Design and rank checks
 
@@ -82,7 +92,9 @@ The second command rechecks every stored orbit mask and rebuilds the integer scr
 | `replay.py lines` | Reconstruct all eight fields and the reported half sets, check both loss bounds and verify the example ranks directly through field order 125. |
 | `replay.py orbits` | Verify all 35 certificates, repeat the proofs on the other Gram matrix, check the metric error bounds and test the Paley class arguments through 17. |
 | `replay.py restrictions` | Regenerate the three lists of ordered restrictions, check the scores in each reduced dimension, and verify both volume ratios for every pair. |
-| `replay.py gain` | Compare extrapolation calculations and complementary minors, verify both power tables, regenerate the spectral sums and prove the three maximizers unique by isolating all roots. |
+| `replay.py gain` | Compare extrapolation calculations and complementary minors, verify exponent margins, regenerate spectral sums and prove the three maximizers unique by isolating all roots. |
+| `replay.py weights` | Verify 14 sum-score certificates against their inputs, audit all 39 normalized comparisons using exchanges and test three exact reconstructions. |
+| `replay.py weight-comparisons` | Regenerate the 39 score records using Gram matrices and check the numerical noise table independently. Requires NumPy. |
 | `replay.py projections` | Regenerate the Parseval profiles from three integer direction files and check the score, projected angles, row deletions and volume ratios with separate implementations. |
 | `replay.py channel` | Optimal harmonic weights at 19 rows, all eleven seven-row maximum norm certificates and both design comparisons, the dimension-five obstruction, an exact ambiguity and both criteria for each of six refined arrays. The Euclidean lower checks in high dimensions take longest. |
 | `replay.py criteria` | All 23 certificates for seven-row distortion, total energy and least squares. Rechecks both bounds on the rounded row-constrained least-squares example. |

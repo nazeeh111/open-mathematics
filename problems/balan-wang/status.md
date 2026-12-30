@@ -1,6 +1,6 @@
 # Research record and unresolved question
 
-Checked 29 December 2026. The new manuscripts are unrefereed. The full deterministic question remains open in this investigation.
+Checked 30 December 2026. The new manuscripts are unrefereed. The full deterministic question remains open in this investigation.
 
 ## Matching the statement
 
@@ -34,6 +34,8 @@ On 29 December the search covered 31 branch tips including [main at 794d3c5](htt
 
 A second check on 29 December covered 31 tips, including [main at e16b8ad](https://github.com/nazeeh111/open-mathematics/tree/e16b8ad11ff8fa99c91ebcd4ab67af3a63382c00). The 9,358 distinct text and source files totaled 267,567,876 bytes. Other matches concerned questions on local operations, real GTZ and periodic sequences. A subsequent update to the decision-tree verification branch concerned the hidden address construction. Issue 10116 was still open with no comments and the same linked draft admitted the main theorem.
 
+A later check covered 31 tips at [main 1b711e7](https://github.com/nazeeh111/open-mathematics/tree/1b711e7c43e85bd53eb555401bd2df62fd380f6e) on 29 December, matching the remote listing. The scan read 10,073 distinct text and source blobs totaling 312,920,863 bytes. Matches outside the study and indices concerned other problems. The [Formal Conjectures issue](https://github.com/google-deepmind/formal-conjectures/issues/10116) still had zero comments and [PR 10117](https://github.com/google-deepmind/formal-conjectures/pull/10117) was a draft with an unfinished proof. Both problem trackers above still listed the unrestricted question as open.
+
 No proof meeting the unrestricted statement was located in these checks. A search cannot exclude unpublished work or other formulations missed by indexing.
 
 ## Which random results apply
@@ -49,7 +51,7 @@ Our [Gaussian perturbation theorem](smoothing.pdf) permits a prescribed real cen
 For the maximum $\Omega_m$ at unit maximum row norm the [new estimate](gain.pdf) gives
 
 $$
- \liminf_{m\to\infty}\frac{-\log\Omega_m}{\log m}\ \ge\ 2+\frac{17}{481}.
+ \liminf_{m\to\infty}\frac{-\log\Omega_m}{\log m}\ \ge\ 2+\frac{17}{464}.
 $$
 
 The desired denominator is $m$, with a strictly positive limit inferior. The all-dimension [two-circle examples](elliptic.pdf) require any universal exponential base to exceed $0.4784266948571$.
@@ -130,13 +132,13 @@ $$
  t_{2m-1,m-1,m}=-\frac{s_m^2}{1-s_m^2}.
 $$
 
-Indeed $I-(1-t)QQ^\top$ is positive semidefinite on every $(m-1)$-coordinate restriction exactly when $(1-t)(1-\omega(Q)^2)\le1$ for $t<0$. Thus the requested exponential bound is equivalent to exponential decay of the **absolute value** of this parameter. The [comparison paper](criteria.pdf) gives $O(m^{-4})$ for the absolute value and determines $t_{7,3,4}=t_{7,4,3}$ to be between $-0.019324812259$ and $-0.019324812258$. The new estimate improves the asymptotic bound on $|t_{2m-1,m-1,m}|$ to $O(m^{-4-1/55})$. The GTZ problem treated by Acevedo and coauthors seeks a good restriction for every subspace. It has a different order of quantifiers.
+Indeed $I-(1-t)QQ^\top$ is positive semidefinite on every $(m-1)$-coordinate restriction exactly when $(1-t)(1-\omega(Q)^2)\le1$ for $t<0$. Thus the requested exponential bound is equivalent to exponential decay of the **absolute value** of this parameter. The [comparison paper](criteria.pdf) gives $O(m^{-4})$ for the absolute value and determines $t_{7,3,4}=t_{7,4,3}$ to be between $-0.019324812259$ and $-0.019324812258$. The new estimate improves the asymptotic bound on $|t_{2m-1,m-1,m}|$ to $O(m^{-4-4/55})$. The GTZ problem treated by Acevedo and coauthors seeks a good restriction for every subspace. It has a different order of quantifiers.
 
 ### What single row changes determine
 
 For any norm on the data invariant under sign changes and permutations, a block locally maximizing the inverse norm must have the sign property in the [exchange theorem](exchange.pdf). Its exterior coefficient matrix has a sign pattern of rank one. For the maximum norm this gives one candidate corner up to sign, and the maximum of the vector relaxation over blocks is exact. For ordered positive maximal minors this leaves only intervals. For an unrestricted design there can still be many candidate blocks. The sign rule supplies no exponential lower bound on any coefficient magnitude.
 
-At the critical count the lower Lipschitz constant in the maximum norm satisfies $\omega/\sqrt m\le\tau_\infty\le\omega$. The [deterministic bound](gain.pdf) gives $\omega=O(m^{-2-1/29})$ and $\tau_\infty=O(m^{-5/2-1/72})$ under the unit row cap. With fixed powers of $\log(2m)$ allowed, the exponents are $2+17/481$ and $5/2+9/640$. The Euclidean exponent uses a stronger bound on the second moment of the interpolation coefficients.
+At the critical count with maximum row norm one the [deterministic theorem](gain.pdf) gives $\tau_1=O(m^{-3/2-2/43})$, $\omega=O(m^{-2-2/55})$ and $\tau_\infty=O(m^{-5/2-2/79})$. These measure the sum, Euclidean norm and maximum of absolute errors. The general bound uses a continuous exponent in $1-1/q$. For any one of these three norms we can take any fixed gain strictly below $4/85$, $17/464$ or $3/118$, respectively, with its own constant. The strict inequalities matter. The [row weighting result](gain.pdf#page=25) certifies the best sum score over positive weights followed by column orthonormalization. Reimposing a maximum row norm of one changes that optimization problem.
 
 ### A test using all square submatrices
 
@@ -144,12 +146,12 @@ Let $\mathcal E_d$ consist of $d$ by $d$ real matrices $U$ with every nonempty s
 $$
  H(p)=\sup_{d\ge1}\sup_{U\in\mathcal E_d}\sum_{j=1}^d\sigma_j(U)^{-p}.
 $$
-The [spectral transfer](gain.pdf#page=20) and [Corollary 11.1](gain.pdf#page=24) prove $H(p)<\infty$ for $p>481/979$. This includes $p=1/2$. The conjecture is equivalent to $H(p)=O(1/p)$ as $p$ decreases to zero.
+The [spectral transfer](gain.pdf#page=20) and [Corollary 12.1](gain.pdf#page=29) prove $H(p)<\infty$ for $p>464/945$. This includes $p=1/2$. The conjecture is equivalent to $H(p)=O(1/p)$ as $p$ decreases to zero.
 
 The associated determinant infimum obeys
 $$
  \inf_{U\in\mathcal E_d}\log|\det U|\ \ge\
-   (2+17/481)\log(d!)-O(d\log\log(3d)).
+   (2+\delta)\log(d!)-O_\delta(d),\qquad 0<\delta<17/464.
 $$
 This lower bound grows like $d\log d$. The [equivalent determinant problem](unsigned.pdf) asks for a lower bound of order $d^2$.
 
@@ -158,14 +160,14 @@ This lower bound grows like $d\log d$. The [equivalent determinant problem](unsi
 For $d$ columns and $d+e$ rows, put $m=\min(d,e)$ and assume $d,e\ge2$ and full spark. Let $Z_B=A_{B^c}A_B^{-1}$. The largest sum of absolute omitted readings given sign data on a basis is $\mathcal R_1=\max_B\|Z_B\|_{\infty\to1}$. The scaled Euclidean operator norm is $\mathcal R_2=\sqrt{de}\max_B\|Z_B\|$. In particular
 $$
  de\kappa(A)\ge \mathcal R_2\ge \mathcal R_1,\qquad
- \mathcal R_1\ge c\,de\max(d,e,m^{1+1/72}),\qquad
- \mathcal R_2\ge c\,de\max(d,e,m^{1+1/29}).
+ \mathcal R_1\ge c\,de\max(d,e,m^{1+2/79}),\qquad
+ \mathcal R_2\ge c\,de\max(d,e,m^{1+2/55}).
 $$
-Here $\kappa$ is the [circuit imbalance](https://arxiv.org/abs/1912.06252) of the transpose. The $e$-height of the column space in [Roth et al., Corollary 11](https://arxiv.org/abs/2602.20366) is at least $\mathcal R_1/e$.
+Here $\kappa$ is the [circuit imbalance](https://arxiv.org/abs/1912.06252) of the transpose. The $e$-height of the column space in [Roth et al., Corollary 11](https://arxiv.org/abs/2602.20366) is at least $\mathcal R_1/e$. The sum-input case of [Theorem 2.1](gain.pdf#page=3) gives $\kappa(A)\ge c\max(d,e,m^{1+2/43})$. Applied to the complementary array it gives $c d\max(d,e,m^{1+2/43})$ as a lower bound for the height.
 
-For a square block the sampling weight is the reciprocal of its absolute determinant. For a smaller set it is the reciprocal of the mean absolute determinant of its extensions. On a two-dimensional projection a weighted sum over pairs of lines has a useful symmetry. Interchanging the two indices makes it possible to average the large coefficients on the same set. [Lemma 5.1](gain.pdf#page=7) gives the extra moment needed when the sampling law changes. Comparing the array with its orthogonal complement then controls the influence of very small determinants.
+The sampling weight of a square block is the reciprocal of its absolute determinant. On smaller sets the denominator is a power mean of the completion volumes. With the arithmetic mean a [symmetric sum over a plane](gain.pdf#page=7) controls a second moment. Switching to a [small positive power](gain.pdf#page=8) then bounds ratios under the unchanged law on square blocks. The argument extends linear functionals only for the arithmetic norm. Differences across completions remove dependence on the chosen extension.
 
-The Euclidean proof uses moments of orders 14, 8 and 2. For individual errors the orders are 20, 18, 14 and 2. Each successive pair of widths has its own moment and dimension. The length cutoff remains the same. [Section 8.5](gain.pdf#page=17) keeps the successful comparison inside the event when changing the sampling law. [Figure 4](gain.pdf#page=18) shows the gain from several comparisons. The [arithmetic checks](gain/) optimize the powers under the stated inequalities. The optimal rate for arbitrary frames remains unknown.
+The limiting comparisons use orders $10,6,2$ for sum errors, $14,8,2$ for Euclidean errors and $22,14,4,2$ for maximum errors. Each comparison has its own moment and dimension while keeping the same length test. [Section 8.5](gain.pdf#page=17) retains the successful comparison inside the event when changing the sampling law. [Figure 4](gain.pdf#page=18) illustrates the gain from several comparisons. The [programs](gain/) evaluate the costs and the seven rational intervals covering all the norms.
 
 The angular estimate loses a factor determined by the largest extrapolated sum. Allowing exponential growth there overwhelms the power saving for configurations of a fixed number of labels. The proof supplies neither the required linear lower bound on $\log\kappa$ nor a subexponential example. The following earlier approaches explain some of the difficulties. Conditions that assumed the inverse-square order concern a hypothesis now excluded by the new theorem.
 

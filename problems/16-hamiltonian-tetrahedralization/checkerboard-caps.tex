@@ -1,0 +1,1113 @@
+\documentclass{amsart}
+\usepackage{amsmath,amssymb,booktabs,microtype,tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[pdfusetitle,hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\DeclareMathOperator{\conv}{conv}
+\newcommand{\T}{\mathcal T}
+\newcommand{\Hh}{\mathcal H}
+\newcommand{\E}{\mathcal E}
+\definecolor{deep}{RGB}{0,78,99}
+\definecolor{brick}{RGB}{146,53,16}
+\tikzset{picture/.style={font=\footnotesize,line cap=round,line join=round},
+  active/.style={draw=deep,line width=1.25pt},
+  bare/.style={draw=black!55,line width=.6pt},
+  pole/.style={circle,draw,fill=white,minimum size=14pt,inner sep=.45pt},
+  ext/.style={rectangle,draw=brick,fill=white,minimum size=14pt,inner sep=.45pt},
+  dot/.style={circle,fill=black,inner sep=1.4pt}}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\title[The cost of retaining a bipyramid]{The cost of retaining a bipyramid\\
+in Hamiltonian tetrahedralizations}
+\author{Nazeeh Abdul-Hadi}
+\date{December 29, 2026}
+\subjclass[2020]{Primary 52B45, 05C45. Secondary 52B10, 05C70}
+\keywords{Tetrahedralization, Hamiltonian path, path cover, bistellar flip,
+convex polytope, boundary transition}
+\begin{document}
+
+\begin{abstract}
+We give vertex tetrahedralizations of convex three-polytopes
+for which keeping a central bipyramid as a union of cells doubles
+the minimum number of exterior tetrahedra lost in obtaining a
+Hamiltonian path in the dual. On $5k+2$ vertices the minimum
+rises from $k-2$ to $2(k-2)$. Both bounds are attained in
+$k-2$ flips from the same mesh. For a cover by $q$ paths,
+$1\le q\le k-1$, the minimum exterior loss without the restriction
+is $\max(0,k-2q)$. The minimum total loss is $2(k-1-q)$,
+and we characterize how it splits between the two regions.
+We give rational realizations in general position and with
+$k-2$ quadrilateral facets. A local gluing rule explains how
+one flip can resolve a forbidden pattern of boundary contacts.
+\end{abstract}
+\maketitle
+
+\section{Which tetrahedra must change?}
+
+A \emph{mesh} of a convex three-polytope $P$ is a covering by
+tetrahedra of positive volume on the vertices of $P$ in which
+two tetrahedra meet in the convex hull of their common vertices,
+possibly empty. Call the tetrahedra \emph{cells}. The dual has
+one node per cell, with an edge for each shared triangle.
+Problem~29 of the Open Problems Project~\cite{topp} asks whether
+every such polytope has a mesh admitting a Hamiltonian path in its
+dual. We call this path a \emph{traversal}.
+
+Suppose a mesh contains a convex region $Q$ made up of whole
+cells. It is natural to try to keep $Q$ in the mesh, changing
+its interior as needed to join the paths outside it. We ask how
+many more exterior cells this restriction can force us to lose.
+The example in Figure~\ref{fig:claw} illustrates the difficulty.
+Three arms need to visit the same cell. One can replace cells
+entirely outside $Q$, or use a cell of $Q$ to repair just one arm.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[picture,x=31pt,y=27pt]
+\foreach \s/\kind in {0/0,4.3/1,8.6/2}{
+ \begin{scope}[xshift=\s cm]
+ \coordinate (l) at (-1.25,1.7);
+ \coordinate (r) at (1.25,1.7);
+ \coordinate (c) at (0,1.7);
+ \coordinate (u) at (0,2.8);
+ \coordinate (v) at (1.25,2.8);
+ \ifnum\kind=0
+   \draw[active] (-1.25,.65)--(l)--(c)--(r)--(1.25,.65)
+                  (c)--(u)--(v)--(2.1,2.8);
+   \draw[bare,dashed] (c)--(0,.65);
+   \node[ext] at (c) {$C$};
+   \node[ext] at (l) {$L$};
+   \node[ext] at (u) {$U$};
+   \node at (.23,0) {Three arms};
+ \else
+  \ifnum\kind=1
+   \coordinate (x) at (-.52,1.7);
+   \coordinate (y) at (.44,1.7);
+   \coordinate (z) at (0,2.8);
+   \draw[bare] (x)--(z)--(y);
+   \draw[active] (-1.25,.65)--(l)--(x)--(y)--(r)--(1.25,.65)
+                   (0,3.58)--(z)--(v)--(2.1,2.8);
+   \node[ext] at (l) {$L$};
+   \node[ext] at (x) {$X$};
+   \node[ext] at (y) {$Y$};
+   \node[ext] at (z) {$Z$};
+   \node at (.23,0) {Exterior flip};
+  \else
+   \draw[bare] (-1.25,1.7)--(c)--(0,.65);
+   \draw[active] (1.25,.65)--(r)--(c)--(u)--(v)--(2.1,2.8);
+   \draw[bare] (-1.25,1.7)--(-1.25,.65);
+   \draw[active] (-1.25,2.8)--(-1.25,1.7)--(-2,1.2)
+      --(-1.25,.65)--(-.55,.65);
+   \node[ext] at (c) {$C$};
+   \node[ext] at (u) {$U$};
+   \node[pole] at (-2,1.2) {$N_0$};
+   \node[pole] at (-1.25,1.7) {$N_1$};
+   \node[pole] at (-1.25,.65) {$W$};
+   \node at (.1,0) {Flip across the cut};
+  \fi
+ \fi
+ \node[ext] at (r) {$R$};
+ \node[ext] at (v) {$V$};
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{The five exterior cells at one attachment. Short lines
+ending in space lead into the central region. Left, if no path
+ends here, the three heavy links at $C$ would all be required.
+Middle, a flip replaces $C,U$. Right, another replaces $L$
+and one central cell. These drawings show selected links in the
+replacement orders, omitting some unused links.}
+\label{fig:claw}
+\end{figure}
+
+Our starting mesh $\T_0$ consists of a mesh $\Hh$ of a bipyramid
+$Q$ and a set $\E$ of exterior cells. For any mesh $\T$ of $P$
+let
+\[
+ e=|\E\setminus\T|,\qquad h=|\Hh\setminus\T|.
+\]
+We say that $\T$ \emph{retains the bipyramid} if $Q$ is a union
+of cells of $\T$. This allows the mesh of $Q$ to change.
+The condition $h=0$ keeps that mesh fixed.
+A \emph{flip} here is a strict $2$-to-$3$ move or its inverse.
+A segment between the two vertices opposite a shared triangle
+must cross its relative interior, so both fillings have positive
+volume.
+
+\newpage
+\begin{samepage}
+\begin{theorem}\label{thm:path}
+For each $k\ge3$ there are rational convex three-polytopes on
+$5k+2$ vertices with the following properties. The least exterior
+loss $e$ for a traversal is $k-2$. If the bipyramid must be retained,
+the least loss is $2(k-2)$. For every nonnegative integer $b$,
+\[
+             \min_{h\le b} e=2(k-2)-\min(b,k-2).
+\]
+The minimum number of flips from $\T_0$ is $k-2$, and this many
+suffice in each case. The statements hold on a family in general
+position and on a family with exactly $k-2$ quadrilateral facets
+and all other facets triangular.
+\end{theorem}
+\end{samepage}
+
+A \emph{path cover} means a collection of vertex-disjoint paths
+covering the dual, including possible singletons. The minimum
+size of a path cover of $\T$ is denoted by $p(\T)$.
+The ends of the paths are free. We give the entire dependence
+on the number of paths for the two separate minimizations.
+
+\begin{samepage}
+\begin{theorem}\label{thm:cover}
+On the same examples take $1\le q\le k-1$ and write $d=k-1-q$.
+Among all meshes with $p(\T)\le q$ one has
+\[
+       \min e=\max(0,k-2q),\qquad \min(e+h)=2d.
+\]
+The pairs attaining the second minimum are exactly
+\[
+                   (e,h)=(2d-j,j),\qquad 0\le j\le d,
+                   \quad j\text{ an integer}.
+\]
+In particular, $p(\T_0)=k-1$. The minimum number of flips from
+$\T_0$ to a mesh with $p(\T)\le q$ is $d$. Every pair above
+occurs after $d$ flips on disjoint sets of old cells.
+\end{theorem}
+\end{samepage}
+
+For example, with $k=8$ and $q=3$, two exterior losses are enough
+if the central mesh can be abandoned. A mesh minimizing the
+total number of losses must lose at least four exterior cells.
+The lower bounds allow arbitrary meshes, with no restriction to
+those reachable by flips. We construct the examples in
+Section~\ref{sec:family}, prove the lower bounds in
+Section~\ref{sec:bounds} and give explicit orders in
+Section~\ref{sec:orders}.
+
+\subsection{Previous work}
+The rendering problem of Arkin, Held, Mitchell and
+Skiena~\cite{arkin} motivates the traversal question. Chin, Ding
+and Wang~\cite{chin} studied pulling constructions.
+Escalona, Fabila-Monroy and Urrutia~\cite{esc} gave a construction
+with Steiner points and an example defeating every pull.
+The marked transitions in~\cite{caps} allow disjoint closed
+components. The local changes of~\cite{ears} can open a cycle
+forced at the ears of a cap. Section~\ref{sec:word} treats the
+two boundary patterns that already prevent an ordinary cap
+from satisfying the degree requirements.
+
+A convex bipyramid can join exterior paths with arbitrary pairs
+of distinct triangular contacts when every contact is used at most
+once~\cite{paired}. In our example even obtaining those paths
+costs cells. Earlier loss counts concern trees of
+fans~\cite{fans}, pieces meeting a polygonal facet~\cite{poly},
+and prescribed pairs of exterior cells in the presence of
+triangular sections~\cite{sections}. The present count separates the
+price of exterior changes from the price of retaining the central
+region, and distinguishes the exterior optimum from the exterior
+part of a total optimum.
+
+\section{One flip at a forbidden boundary word}\label{sec:word}
+
+Consider a cone over a triangulated $m$-gon without interior
+vertices, $m\ge4$. The polygon describes the incidences. Its
+triangles in space need not be coplanar. We assume that the
+cones on the triangles give cells of a mesh. Call the region a
+\emph{cap}. The triangles of the polygon are the \emph{bases}.
+The cones on the polygon sides are the \emph{lateral faces}.
+A triangle with two polygon sides is an \emph{ear}.
+
+Suppose the exterior is already covered by paths with a pair
+of terminal faces assigned to each, one at each end. These faces are the
+\emph{contacts}. A singleton uses two faces. Each contact lies
+on a lateral face of the cap or on a part of the interface that
+will stay unchanged. The bases and the unchanged part of the interface face the region
+still to be filled. A path uses each of its cells once, no two
+paths use a common cell, and all contacts are distinct.
+Let $M$ be the matching of the contacts supplied by the paths.
+Mark a polygon side by one if the corresponding lateral face is a
+contact, by zero otherwise. The number of ones is $s$.
+
+Select the triangles crossed by the paths, including the terminal
+faces. On adding the cap we require exactly two selected faces at
+each cell. In the cap the lateral bits are prescribed and the bases
+are free. The result consists of paths between contacts of the new
+interface, giving a matching $M'$, and possibly cycles.
+An ordinary cap cell has exactly one base. Thus its three sides
+in the polygon triangulation must have both bits among them.
+
+Color the triangles of the polygon alternately zero and one across
+every diagonal and copy each triangle color to its polygon sides.
+Call the resulting word on the sides a \emph{checkerboard word}.
+In the tree of triangles, root at any triangle. Each nonroot
+triangle of color $i$ forces the side toward its parent to have bit
+$1-i$. Indeed its other two sides have bit $i$, by induction from
+the leaves. The root therefore sees just one bit on its three
+sides. These words prevent any ordinary extension~\cite{caps}.
+
+We now allow a single flip. Choose a lateral face $F$ of bit
+$\beta$. Let $T$ be its incident cap cell and $D$ the incident
+exterior cell. Assume $D$ belongs to one of the given paths and
+meets the cap in precisely $F$. Require that the open segment
+between the opposite vertices of $T,D$ meet the relative interior
+of $F$ transversely. Replace $T,D$ by the three cells about this
+segment. This preserves all six boundary triangles of the two-cell
+region. Indeed, subdividing $F$ at the crossing and coning to both
+tips gives a common refinement.
+
+Keep the selections on the other three faces of $D$, the
+remaining lateral faces and the unchanged exterior. If $\beta=1$,
+denote by $G$ the other selected face of $D$. Each new cell owns
+one of the three remaining faces of $T$ and one of the three
+remaining faces of $D$, paired by their common edge on $F$.
+The three new cells are pairwise adjacent. Figure~\ref{fig:rewire}
+shows the possible visits.
+
+\begin{samepage}
+\begin{theorem}\label{thm:word}
+For a checkerboard word, this flip always permits two selected faces
+at every cell. The continuation through the changed region is unique
+as a set of selected faces. Its number of new pairs satisfies
+\begin{equation}\label{eq:change}
+              3(|M'|-|M|)=m-3-2s+3\beta .
+\end{equation}
+To count closed components, add to $M$ a link between the two
+marks of every ear of color one, with the following exception.
+If $T$ is such an ear and $F$ has bit one, omit its link unless
+$G$ and the other marked lateral face of $T$ belong to the same
+new cell. The cycles of the resulting multigraph are exactly the
+closed components after the extension, up to contraction. A doubled
+edge counts as a cycle.
+\end{theorem}
+\end{samepage}
+
+\begin{proof}
+Root the triangle tree at the triangle of $T$.
+All other triangles have the forced side bits computed above.
+A nonroot cell selects its base precisely when its color is zero.
+The two other sides at the root each have bit $\beta$.
+
+If $\beta=0$, the selected faces of $D$ give two contacts on
+different cells of the replacement. There are no selected root
+sides left. The root base must be unused by parity. Connect the
+two contacts via the third cell. If $\beta=1$, there are three
+contacts before taking the base, so the base is selected. The
+owner of $G$ uses its two outer contacts and the other two
+cells are joined. These are the only ways to meet the degrees.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[picture,x=25pt,y=23pt]
+\foreach \i in {0,1,2}{
+ \begin{scope}[xshift={4.2*\i*1cm}]
+ \coordinate (a) at (-1,0);
+ \coordinate (b) at (1,0);
+ \coordinate (c) at (0,1.67);
+ \draw[bare] (a)--(b)--(c)--cycle;
+ \ifnum\i=0
+   \draw[active] (-1.86,0)--(a)--(c)--(b)--(1.86,0);
+   \node at (0,-1.28) {$\beta=0$};
+ \else
+   \ifnum\i=1
+     \draw[active] (-1.86,0)--(a)--(b)--(1.86,0)
+        (-.78,2.28)--(c)--(.78,2.28);
+     \node[above] at (-.78,2.28) {$G$};
+     \node[above] at (.78,2.28) {base};
+   \else
+     \draw[active] (-1.86,0)--(a)--(-1,-.76)
+          (1.86,0)--(b)--(c)--(.78,2.28);
+     \node[below] at (-1,-.76) {$G$};
+     \node[above] at (.78,2.28) {base};
+   \fi
+   \node at (.15,-1.28) {$\beta=1$};
+ \fi
+ \foreach \x in {a,b,c}\node[pole,minimum size=9pt] at (\x) {};
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{The replacement dual. For an unmarked flip the two
+selected exterior faces are joined through the third cell.
+For a marked flip, $G$ is paired with the base or with one of the
+two remaining sides. The right panel can be reflected.}
+\label{fig:rewire}
+\end{figure}
+
+Let $n_0$ count the triangles of color zero. Counting their
+sides gives $3n_0=m-s+m-3$, since each diagonal occurs once.
+The number of selected bases is $n_0-1+2\beta$.
+The unchanged interface retains $2|M|-s$ contacts.
+Adding these two counts and dividing by two proves~\eqref{eq:change}.
+
+Each selected diagonal reaches a selected base at its child.
+Indeed the forced bit toward the parent is one precisely when
+the child has color zero. Such an
+edge cannot belong to a closed component. An ordinary cell joining
+two lateral marks must be a color-one ear. At the root, the case
+$\beta=0$ simply continues the old exterior path. For $\beta=1$
+a connection avoiding the root base and every selected diagonal
+can go from $G$ to another lateral mark only as stated in the
+exception. The rule follows by contracting each surviving
+exterior interval. Conversely every cycle in the rule expands
+to an actual closed component.
+\end{proof}
+
+In particular, if the marked ears together with $M$ contain no
+cycle, a flip anywhere satisfying the stated incidence and
+piercing conditions gives paths alone. When the resulting $M'$
+is nonempty, any traversal of the remaining region with these
+paths included as intervals gives a traversal of the whole mesh.
+Formally, add a node for each path and join it to the cells
+owning its two terminal faces in the remaining region. A
+Hamiltonian path in this graph expands by orienting each interval
+in the direction of its used contacts. An interval at an end may
+leave its other contact unused. In the case of a simplicial
+bipyramid with true triangular contacts, the theorem
+of~\cite{paired} supplies the required traversal.
+
+\section{Bipyramids with five-cell attachments}\label{sec:family}
+
+Write the labels of points side by side for their convex hull.
+Our central polytope $Q$ is a bipyramid with poles $A,B$ and
+rim $v_0,\ldots,v_{3k-1}$, $k\ge3$. Its facets are the triangles
+on each successive rim pair with either pole. Indices on the rim
+are cyclic. Put $O=v_0$. The starting central mesh consists of
+the two cones on a fan from $O$,
+\begin{equation}\label{eq:ladder}
+ H_i=AOv_i v_{i+1},\qquad J_i=BOv_i v_{i+1},
+       \qquad 1\le i\le 3k-2 .
+\end{equation}
+We will also use the axial mesh on the pole segment,
+\begin{equation}\label{eq:axial}
+                  K_i=ABv_i v_{i+1},\qquad 0\le i<3k.
+\end{equation}
+Proposition~\ref{prop:coordinates} verifies both meshes.
+
+For $0\le j<k$ write $a=3j$. Use temporary names $0,1,2,3$
+for $v_a,v_{a+1},v_{a+2},v_{a+3}$. The letter $O$ always refers
+to $v_0$, which is distinct from all four temporary labels in
+the middle blocks $1\le j\le k-2$. Add two vertices
+$x=x_j$, $y=y_j$ and five exterior cells
+\begin{equation}\label{eq:pack}
+  L=xA01,\qquad C=xA12,\qquad R=xA23,\qquad
+  U=xy12,\qquad V=yB12 .
+\end{equation}
+The first three are cones from $x$ over $A01,A12,A23$. The last
+two are cones from $y$ over $x12,B12$. Their four contacts
+with $Q$ are $A01,A12,A23,B12$. Attachments at different $j$
+share no triangle. Taking all these cells gives $\E$. Together
+with $\Hh$ of~\eqref{eq:ladder} they form the $11k-4$ cells of
+$\T_0$.
+
+The three cells at $x$ illustrate the checkerboard rule.
+The path $U,V$ marks only $x12$ on the lateral boundary of
+these three cells. The outer two triangles have color zero and
+the middle one color one. Flipping at $x12$ gives two paths with
+four contacts by Theorem~\ref{thm:word}. To exhibit both optima
+we require the following crossings in every middle block.
+\begin{equation}\label{eq:pierce}
+     Ay\ \text{through } x12,\qquad
+     Ox\ \text{through } A01,\qquad
+     Bx\ \text{through } A01.
+\end{equation}
+All crossings here and below are of open segments with relative
+interiors of triangles, transverse to their planes.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[picture,x=21pt,y=22pt]
+\coordinate (A) at (0,3.45);
+\coordinate (B) at (0,-1.55);
+\coordinate (p0) at (-2.85,.42);
+\coordinate (p1) at (-1,0);
+\coordinate (p2) at (1,0);
+\coordinate (p3) at (2.85,.42);
+\fill[deep!11] (A)--(p0)--(p1)--(p2)--(p3)--cycle;
+\fill[brick!15] (B)--(p1)--(p2)--cycle;
+\foreach \i in {0,...,3}{
+ \draw[bare] (A)--(p\i)--(B);
+ \node[dot] at (p\i) {};
+}
+\draw[active] (p0)--(p1)--(p2)--(p3);
+\node[left] at (p0) {$0$};
+\node[below left] at (p1) {$1$};
+\node[below right] at (p2) {$2$};
+\node[right] at (p3) {$3$};
+\foreach \p/\pos in {A/above,B/below}\node[dot,label=\pos:$\p$] at (\p) {};
+\begin{scope}[xshift=6.7cm]
+\foreach \i/\letter in {0/0,1/1,2/2}{
+  \coordinate (h\i) at (2.1*\i-2.1,.22);
+  \coordinate (j\i) at (2.1*\i-2.1,-1.32);
+  \draw[bare] (h\i)--(j\i);
+}
+\coordinate (l) at (-2.1,1.74);
+\coordinate (r) at (2.1,1.74);
+\coordinate (c) at (0,1.74);
+\coordinate (u) at (0,3.26);
+\coordinate (v) at (3.27,3.26);
+\draw[bare] (-3,.22)--(h0)--(h1)--(h2)--(3,.22)
+ (-3,-1.32)--(j0)--(j1)--(j2)--(3,-1.32)
+ (h0)--(l) (h1)--(c) (h2)--(r);
+\draw[bare] (v)--(3.27,-1.94)--(0,-1.94)--(j1);
+\draw[active] (l)--(c)--(r) (c)--(u)--(v);
+\foreach \i in {0,1,2}{
+ \node[pole] at (h\i) {$H_{\i}$};
+ \node[pole] at (j\i) {$J_{\i}$};
+}
+\foreach \p/\t in {l/L,c/C,r/R,u/U,v/V}\node[ext] at (\p) {$\t$};
+\end{scope}
+\end{tikzpicture}
+\caption{One middle block. Left, the four faces of the bipyramid
+used for the attachment. Right, its initial dual with local
+subscripts $0,1,2$ in place of $a,a+1,a+2$. The outer link from
+$V$ reaches $J_1$. The four short horizontal ends connect to
+neighboring blocks.}
+\label{fig:block}
+\end{figure}
+
+\subsection{Rational coordinates}
+
+\begin{proposition}\label{prop:coordinates}
+The meshes and crossings above occur for rational points in general
+position, meaning that no four lie in a plane. They also occur
+for rational points with $k-2$ quadrilateral facets and all
+remaining facets triangular.
+\end{proposition}
+
+\begin{proof}
+Put $m=3k-1$ and $v_i=(i,i^2,0)$ for $0\le i\le m$.
+Identify the rim plane with the coordinate plane, and write
+$p_i=(i,i^2)$. Put $A=(p,1)$ and $B=(p,-1)$, where $p$ is
+a point inside the rim polygon, sufficiently close to $p_0$
+as specified below. This gives a bipyramid with the two meshes
+in~\eqref{eq:ladder} and~\eqref{eq:axial}. For the first mesh
+triangulate the planar polygon by a fan, then cone from each pole.
+For the second triangulate the polygon from $p$, then combine
+the two cones on each resulting triangle into one cell.
+
+We choose $x_j$ by projection from $A$ to the rim plane.
+For $0\le j\le k-2$ set
+\begin{equation}\label{eq:projection}
+ t=1+\frac{1}{m+1},\qquad z=3j+t,\qquad
+     S_j=(z,z^2-D),\qquad D\in\{2,t(3-t)\}.
+\end{equation}
+Use the same choice of $D$ at every such $j$. At the last block
+put
+\[
+ u=\frac{4}{m-3},\qquad
+        S_{k-1}=(m+u,m(m+u)+1).
+\]
+Take $x_j=(1-\epsilon)A+\epsilon(S_j,0)$ for a common small
+$\epsilon>0$. In the plane of projection the inward forms for
+the sides of the rim polygon are
+\[
+ f_i(X,Y)=Y-(2i+1)X+i(i+1)\quad(0\le i<m),
+ \qquad f_m(X,Y)=mX-Y .
+\]
+Each $S_j$ violates precisely the three inequalities of its block,
+strictly satisfying all others. Indeed for $j<k-1$,
+\[
+             f_{a+b}(S_j)=(t-b)(t-b-1)-D
+                 \qquad(0\le a+b<m).
+\]
+The negative entries occur at $b=0,1,2$. For the two adjacent
+indices $b=-1,3$ the product exceeds $t(3-t)$, since
+$1<t\le 10/9$. Also $f_m(S_j)>0$. At $S_{k-1}$ the last
+three values $f_{m-2},f_{m-1},f_m$ are
+$-1,1-(m-1)u,-1$. The value $f_{m-3}=7-(m-5)u$ is positive,
+and the earlier values are larger.
+
+We check that different additions do not interfere
+(Figure~\ref{fig:slopes}). In projection
+the lower chain through
+\[
+       p_0,S_0,p_3,S_1,p_6,\ldots,p_{m-2},S_{k-1}
+\]
+is convex. Within each block $j<k-1$ the point $S_j$ is strictly below
+the chord of the two old ends, by~\eqref{eq:projection}. For a join
+at $p_a$, $1\le j\le k-2$, the incoming and outgoing slopes are
+\[
+       2a+t-3+\frac{D}{3-t},\qquad 2a+t-\frac{D}{t}.
+\]
+They are increasing for $D=2$ and equal for $D=t(3-t)$.
+At $a=m-2$ the incoming slope is less than $2a$, whereas the
+outgoing one exceeds $2a$ by $(5+(4-m)u)/(2+u)>0$.
+The closing line from $p_0$ to $S_{k-1}$ has slope greater than
+$m$ and all intermediate points lie strictly below it. The old
+points skipped by the chain are strictly above it by the three
+strict violations in each block. For example the line from $p_a$
+to $S_j$ puts $p_{a+1}$ strictly above it by $f_a(S_j)<0$, and
+the line to $p_{a+3}$ does the same for $p_{a+2}$ by
+$f_{a+2}(S_j)<0$. At the last block use $f_{m-2}(S_{k-1})<0$,
+with $p_m$ still higher than this line by convexity of the
+parabola.
+
+Consequently the triangles $Ax_jv_a,Ax_jv_{a+3}$ are supporting,
+with a pair merged precisely at each equal-slope join. The other
+pole projects to $p$ in the interior. At every join of equal
+slopes the two triangles form a convex quadrilateral. In fact the
+segment between the two $x$ vertices meets $Av_a$ in its relative
+interior by the common height and the location of $p_a$ between
+their projections. All other indicated triangles at $A$ are strict.
+
+For a rim side $i$ of block $j$, the triangle $x_jv_i v_{i+1}$
+is strictly supporting as well. To see this, write $f=f_i$.
+At height $Z$ use the affine form
+\[
+    f(X,Y)-Z\left(f(p)+\frac{\epsilon}{1-\epsilon} f(S_j)\right).
+\]
+It is positive on $A$, on the other rim vertices and on
+$x_\ell$ for $\ell\ne j$, where its value is
+$\epsilon(f(S_\ell)-f(S_j))$. It is positive on $B$ for small
+$\epsilon$. The lower triangles $Bv_i v_{i+1}$ are still strictly
+supporting by the same smallness condition. These faces give
+the full hull. Indeed the indicated triangles form a closed
+surface after the specified subdivisions of the quadrilaterals.
+Every side of a proposed facet already has its two incident
+facets, so connectivity of the facet adjacency graph excludes any
+others. Equivalently, the $x_j$ can be inserted in succession.
+Each is strictly beyond just its three original upper triangles,
+apart from possible equality on a new supporting plane at an
+equal-slope join. The cones on strictly visible faces fill exactly
+the added part by first intersection of rays from the new point.
+Thus the first three cells in~\eqref{eq:pack} are obtained
+with all original vertices retained.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[picture,x=31pt,y=26pt]
+\foreach \shift/\flat in {0/0,6/1}{
+ \begin{scope}[xshift=\shift cm]
+  \coordinate (o) at (-2.15,3.20);
+  \coordinate (z) at (0,.40);
+  \coordinate (p) at (2.15,3.20);
+  \coordinate (w) at (-1.433,1.64);
+  \coordinate (r) at (1.433,1.64);
+  \coordinate (l) at (-.717,.71);
+  \coordinate (h) at (.717,.71);
+  \ifnum\flat=0
+   \coordinate (x) at (-1.08,.72);
+   \coordinate (y) at (1.08,.72);
+  \else
+   \coordinate (x) at (-1.08,.40);
+   \coordinate (y) at (1.08,.40);
+  \fi
+  \draw[bare,dashed] (o)--(w)--(l)--(z)--(h)--(r)--(p);
+  \draw[active] (o)--(x)--(z)--(y)--(p);
+  \foreach \i in {o,z,p,w,r,l,h,x,y}\node[dot] at (\i) {};
+  \node[below left] at (x) {$S_{j-1}$};
+  \node[below right] at (y) {$S_j$};
+  \node[above,yshift=2pt] at (z) {$p_a$};
+  \node at (0,-.83) {\ifnum\flat=0 Strict join\else Equal slopes\fi};
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{The lower chain in projection, shown schematically near
+a common rim vertex. Dashed lines represent the old sides. On
+the right the two new edges lie on one line, giving a
+quadrilateral facet at $A$.}
+\label{fig:slopes}
+\end{figure}
+
+For a middle block the slope of $p_0 S_j$ is strictly between
+$a$ and $a+1$, since
+\[
+            t-1<\frac{D}{a+t}<t
+                   \qquad(3\le a\le m-5).
+\]
+It follows that $p_0 S_j$ meets the open side $p_a p_{a+1}$.
+Indeed it meets its line there, and $p_0,S_j$ lie on opposite
+sides. The same holds with $p_0$ replaced by $p$ for all middle
+blocks at once if $p$ is close enough to $p_0$. Projecting from
+$A$ now proves the crossings of $Ox$ and $Bx$ with $A01$.
+In both cases the hit has positive height. For $Ox$ this holds
+along the open segment. For $Bx$ the point of intersection with
+the plane approaches $A$ as $\epsilon$ tends to zero, since
+$B$ is strictly off that plane.
+
+Finally set $M_j=(v_{a+1}+v_{a+2})/2$ and
+\[
+                        y_j=M_j+\delta(x_j-A)
+\]
+for small $\delta>0$. At $x12$ the displacement points outward,
+since its inward form vanishes on $x$ and is positive at $A$.
+At $B12$ the inward form $f_{a+1}(X,Y)+Z f_{a+1}(p)$ has value
+at $x$ strictly less than its value at $A$, so the displacement
+is again outward. All other supporting inequalities at $M_j$
+are strict. The two triangles are thus replaced by the four
+lateral faces of the two new cells. This works simultaneously
+for all blocks. In detail, each new supporting plane contains
+a side of one of the two old facets and converges to its plane.
+All other midpoints lie strictly inside the limiting halfspace.
+The old vertices stay extreme, as a linear functional exposing
+any one of them still has a strict gap at the finitely many
+midpoints. The hit on $Ay$ is $(M_j+\delta x)/(1+\delta)$,
+strictly inside $x12$.
+
+All choices can be rational. With $D=2$ all facet tests and
+crossings are strict. Both meshes of $Q$ persist under small
+perturbations. Indeed the map affine on each old cell and
+taking each vertex to its new position differs from the
+identity by a map with Lipschitz constant less than one. This
+holds on each cell by continuity of its linear part, hence on
+the convex union by subdividing segments. The map is therefore
+injective. Its image has the boundary of the new bipyramid,
+since all facet tests persist, and so fills it. Thus rational perturbations avoiding
+all four-point coplanarities give the general position family.
+With $D=t(3-t)$ keep the given coordinates, including all the
+equalities at the $k-2$ joins.
+\end{proof}
+
+\section{Lower bounds from the endpoints}\label{sec:bounds}
+
+Divide the initial cells into $k$ blocks by giving block $j$
+the five cells of~\eqref{eq:pack} and all central cells of
+columns $a,a+1,a+2$ present in~\eqref{eq:ladder}. The first and
+last blocks have just two columns. A middle block has the
+three columns shown in Figure~\ref{fig:block}. For the remainder
+of this section, write $H_0,H_1,H_2,J_0,J_1,J_2$ within a middle
+block, suppressing the offset $a$.
+The only adjacencies between blocks are the two horizontal links
+between consecutive end columns of the ladder.
+
+Take an arbitrary new mesh with a cover by at most $q$ paths.
+A cell has as many \emph{ends} as two minus the number of its
+incident path edges. Thus a singleton has two ends.
+The total number of ends is at most $2q$. Count ends on retained
+old cells in their original blocks. Write $e_j,h_j$ for the
+exterior and central losses in block $j$.
+
+\begin{lemma}\label{lem:component}
+In the original dual, take the graph induced by the missing
+cells. Each component has at least two nodes. The new cells
+that replace it fill its union, and can attach only at its old
+boundary. Replacements of different components share no triangle.
+\end{lemma}
+\begin{proof}
+The interior of a new cell misses all retained cells. A generic
+segment inside it changes old cells only through open triangular
+faces, so all old cells met in their interiors lie in the same
+component. Taking closures gives the containment and, by coverage,
+the equality of unions. Two distinct component unions meet at
+most in a union of old edges and vertices. Finally, a single
+old tetrahedron contains no other vertex of $P$, by extremality.
+It has no alternative subdivision.
+\end{proof}
+
+\begin{lemma}\label{lem:ends}
+An intact exterior attachment requires at least one end among its
+five cells. With exactly one end there, the three links from
+$L,R,V$ through $A01,A23,B12$ are all used and the link from
+$C$ through $A12$ is unused. An entirely intact middle block
+requires at least two ends among its eleven cells.
+\end{lemma}
+\begin{proof}
+Without an end, $L,R,U$ each require both available links, giving
+three links at $C$. With just one end it must be at $L,R$ or $U$.
+The other two already use $C$, so this end cannot use $C$.
+In all cases $V$ uses both its links, proving the first assertions.
+
+Suppose a middle block is intact and has just one end. Its three
+links into $H_0,H_2,J_1$ are therefore required.
+The middle cell $H_1$ must use two links to these same three
+cells, each of which has just one link left after the exterior
+visit. The remaining one link among them cannot serve both
+$J_0$ and $J_2$. Each of the latter needs at least one such link,
+since it has at most one neighbor outside the block.
+\end{proof}
+
+In particular at least $k-2q$ blocks lose an exterior cell.
+For each block let $b_j$ be the number of ends on its retained
+cells. Then
+\begin{equation}\label{eq:block}
+         e_j+h_j+b_j\ \ge\
+        \begin{cases}
+              1 &\text{in an end block},\\
+              2 &\text{in a middle block}.
+        \end{cases}
+\end{equation}
+Indeed, when $e_j>0$ and $e_j+h_j=1$, a single exterior cell
+would be lost with all its neighbors retained, contradicting
+Lemma~\ref{lem:component}. Otherwise the bounds follow from
+Lemma~\ref{lem:ends}. Summation gives
+\[
+                   e+h \ge 2k-2-2q=2d .
+\]
+If the bipyramid is retained, an exterior cell cannot be the sole
+loss in its attachment. In fact each replacement cell exterior
+to $Q$ is confined to one attachment by the same segment argument,
+since the exterior attachments share no triangle. For $q=1$
+this proves $e\ge 2(k-2)$ in that case.
+
+\subsection{Equality in the total count}
+
+For the exact split in Theorem~\ref{thm:cover}, we must exclude
+a way of spending just one central cell in a middle block. A
+loss in the next block might make such a change geometrically
+possible, so the inequality for a single block does not suffice.
+
+\begin{lemma}\label{lem:equality}
+If $e+h=2d$, every block with $e_j=0$ is intact. Each of the
+$d$ changed blocks is a middle block with losses
+$(e_j,h_j)=(2,0)$ or $(1,1)$.
+\end{lemma}
+\begin{proof}
+Equality requires equality throughout~\eqref{eq:block},
+with exactly $2q$ ends and none on any new cell. Each end block
+is intact. In a middle block there are three possibilities.
+\begin{enumerate}
+\item The block is intact and has two ends.
+\item Its exterior is intact, it loses one central cell and it has
+one end.
+\item It loses one or two exterior cells, loses two cells in all
+and has no end.
+\end{enumerate}
+We exclude the second possibility.
+
+The missing central cell in such a block must be at its left
+or right end and must have a missing neighbor in the next block,
+by Lemma~\ref{lem:component}. Reverse the local drawing if needed
+so that the missing cell is $H_2$ or $J_2$ in the block on the
+left. Its neighbor on the right is missing in the same row,
+in local column zero. Since at most one central cell can be lost
+per block, that right block has either the second or the third
+type. In the third type its one missing exterior cell has to
+touch the missing central cell, by Lemma~\ref{lem:component}.
+This is possible only in the upper row, with $L$ missing.
+
+First suppose that $J_2$ is missing on the left.
+Then $J_0$ is missing on the right and both exteriors are intact.
+In the left block the count in Lemma~\ref{lem:ends} leaves just
+one link among $H_0,H_2,J_1$ after serving $H_1$ and the three
+exterior visits. That link must serve $J_0$. Neither $H_2$ nor
+$J_1$ can enter the replacement of the missing pair. The reflected
+argument on the right excludes every remaining entrance. The
+replacement cells would have degree two and no way out, which
+is impossible in a path cover.
+
+Suppose then that $H_2$ is missing on the left.
+The cells $H_0,J_1$ there each have one link left after the
+exterior visits. At least one is needed by $J_0$, and at least
+one by $H_1$, whose only other available face leads into the
+replacement. Thus each takes one. This forces one link out
+of the left side of the block, at $J_0$. It also forces $J_2$
+to use both its remaining links, one to the right block and one
+into the replacement. The same count from the right applies
+even if $L$ there is missing. Indeed with no end on that block,
+$R,U,V$ use both their links and saturate $C$ exactly as required.
+
+If $L$ on the right is missing, the union of the two blocks,
+including their replacement, has exactly two links to the rest
+and one end. This contradicts the degree sum on the union.
+Here the changed component consists of just the two neighboring
+central cells and $L$. No other missing cells can touch it by a
+triangle, so Lemma~\ref{lem:component} accounts for all its exits.
+
+It remains to treat two missing upper cells with both exterior
+attachments intact. Write the two cells as $AObc,AOcf$ on
+three successive rim vertices $b,c,f$. The faces $Obc,Ocf$
+at the lower row persist. Their new owners must both be $Obcf$.
+Indeed the five vertices of this two-cell region are the only
+available ones by extremality, and the other choices give the
+missing cells themselves. If $Obcf$ is flat there is no such
+replacement. Otherwise the two adjacent lower cells are forced
+to use their common link and their two links to $Obcf$, giving
+a cycle. This last contradiction excludes the second type.
+The count of changed blocks follows by summing their losses.
+\end{proof}
+
+\subsection{Counting flips}
+
+We recall the following bound from~\cite{flip} and include a proof.
+
+\begin{lemma}\label{lem:flip}
+A strict flip changes the minimum size of a path cover by at most one.
+\end{lemma}
+\begin{proof}
+Fix a cover before the flip. Delete the links to the outside
+and let $r$ be the number of paths left on the old local cells,
+$s$ the number of deleted links. Thus $s\le2r$. Keep the
+induced cover outside. If the replacement uses one local path and
+makes $b$ joins without a cycle, the change in the path count is
+\[
+                             s-r+1-b .
+\]
+This is at most one if $b\ge s-r$.
+
+Both local graphs are complete on two or three nodes. A single
+join at any old contact is possible when $s>0$.
+For two joins one needs two old contacts with different new
+owners and on different exterior paths. This suffices since
+the two owners can be prescribed as ends of the new local path.
+For $s\ge4$ such contacts exist. No new owner has more than
+three contacts, and no exterior path has more than two.
+If every two contacts with different owners were on the same
+path, all contacts would belong to a single exterior path.
+This covers every case with $s-r\le2$.
+
+Only $s=6,r=3$ remains. Each new cell has three contacts.
+We shall use two contacts per new cell and no link between the
+new cells. This gives four joins and changes the count by
+$6-3+2-4=1$. Complete the pairing of contacts induced by the
+exterior paths arbitrarily to a perfect matching. Avoiding cycles
+with this larger pairing suffices. If every pair runs between
+the two new cells, use the ends of pairs one and two on one
+cell and of pairs two and three on the other. Otherwise each
+cell has one internal pair, and there is one pair between the
+cells. Use the latter and one end of each internal pair.
+In both cases the selected links are acyclic. Applying the
+argument in both directions proves the bound.
+\end{proof}
+
+From~\eqref{eq:block} the starting mesh needs at least $k-1$
+paths. Lemma~\ref{lem:flip} therefore gives the lower bound
+$d$ on the number of flips. For a traversal alone one can also
+count the first loss of a cell in each changed attachment. A
+flip removes pairwise adjacent cells and cannot cause two such
+first losses at once.
+
+\section{Orders attaining the bounds}\label{sec:orders}
+
+\subsection{The minimum total loss}
+We construct the cover along the ladder in~\eqref{eq:ladder},
+using the lower horizontal link at each junction between blocks.
+In every block write $H_i,J_i$ with local subscripts.
+The first block uses columns $1,2$, the last columns $0,1$.
+Begin and end with the orders
+\begin{align*}
+             &L,H_1,J_1,V,U,C,R,H_2,J_2,\\
+             &J_0,H_0,L,C,U,V,J_1,H_1,R,
+\end{align*}
+respectively. In the first block the two triangles $A01,A12$
+both belong to $H_1$. At the last block $A12,A23$ both belong
+to $H_1$.
+
+There are three choices for each middle block. A vertical bar
+in an order means that one path ends and another begins.
+\begin{enumerate}
+\item Keep the block intact and use
+\[
+         J_0,H_0,L\ \big|\ H_1,H_2,R,C,U,V,J_1,J_2.
+\]
+\item Replace $C,U$ across $x12$ by
+\[
+          X=Axy1,\quad Y=Axy2,\quad Z=Ay12 .
+\]
+Use the order
+\[
+      J_0,H_0,L,X,Y,R,H_2,H_1,Z,V,J_1,J_2 .
+\]
+\item Replace $L,H_0$ across $A01$ by
+\[
+         N_0=AOx0,\quad N_1=AOx1,\quad W=Ox01 .
+\]
+Use the order
+\[
+      J_0,W,N_0,N_1,H_1,J_1,V,U,C,R,H_2,J_2 .
+\]
+\end{enumerate}
+The last two choices (Figure~\ref{fig:routes}) use the first two crossings
+of~\eqref{eq:pierce}. They are flips on disjoint sets of cells
+in different blocks and preserve the triangles at both junctions.
+Each displayed step within a path has three common vertex labels.
+In particular the second order uses the two exterior intervals
+$L,X,Y,R$ and $Z,V$. It is important that the middle contacts
+$A12,B12$ have different owners in the central mesh.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[picture,x=33pt,y=19pt]
+\foreach \shift/\mode in {0/0,6.05/1}{
+ \begin{scope}[xshift=\shift cm]
+ \foreach \letter/\height in {H/1.4,J/0}{
+   \foreach \i in {0,1,2}
+      \coordinate (\letter\i) at (1.65*\i,\height);
+ }
+ \coordinate (C) at (1.65,3);
+ \coordinate (R) at (3.3,3);
+ \coordinate (U) at (1.65,4.5);
+ \coordinate (V) at (4.05,4.5);
+ \draw[active] (-.6,0)--(J0) (J2)--(3.9,0);
+ \ifnum\mode=0
+   \coordinate (L) at (0,3.55);
+   \coordinate (H1) at (1.65,2.5);
+   \coordinate (H0) at (0,2.5);
+   \coordinate (H2) at (3.3,2.5);
+   \coordinate (R) at (3.3,3.55);
+   \coordinate (X) at (0,4.6);
+   \coordinate (Y) at (3.3,4.6);
+   \coordinate (Z) at (1.65,1.67);
+   \coordinate (V) at (1.65,.835);
+   \draw[active] (J0)--(H0)--(L)--(X)--(Y)--(R)--(H2)
+     --(H1)--(Z)--(V)--(J1)--(J2);
+   \foreach \t in {L,X,Y,Z}\node[ext] at (\t) {$\t$};
+   \node[pole] at (H0) {$H_0$};
+ \else
+   \coordinate (H1) at (.75,1.4);
+   \coordinate (N0) at (-.2,3);
+   \coordinate (N1) at (.75,3);
+   \coordinate (W) at (-.2,1.4);
+   \coordinate (V) at (1.65,3);
+   \coordinate (C) at (3.3,4.5);
+   \draw[active] (J0)--(W)--(N0)--(N1)--(H1)--(J1)
+       --(V)--(U)--(C)--(R)--(H2)--(J2);
+   \foreach \i in {0,1}\node[pole] at (N\i) {$N_{\i}$};
+   \node[pole] at (W) {$W$};
+   \foreach \t in {C,U}\node[ext] at (\t) {$\t$};
+ \fi
+ \foreach \t in {R,V}\node[ext] at (\t) {$\t$};
+ \foreach \i in {1,2}\node[pole] at (H\i) {$H_{\i}$};
+ \foreach \i in {0,1,2}\node[pole] at (J\i) {$J_{\i}$};
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{Two orders from $J_0$ to $J_2$ in a middle block.
+Squares are retained or new exterior cells. Left, the central
+mesh stays fixed. Right, one exterior and one central cell are
+lost. Only used links are shown.}
+\label{fig:routes}
+\end{figure}
+
+Leave $q-1$ middle blocks intact and change the other $d$
+blocks. Make the third choice at any $j$ of these $d$ blocks.
+There is one path more than the number of breaks and hence
+exactly $q$ paths. The loss is $(2d-j,j)$ in $d$ flips.
+By the lower bounds no smaller cover is possible for that mesh.
+Lemma~\ref{lem:equality} excludes any other split at minimum total loss.
+In particular, the unaltered ladder has minimum $k-1$.
+
+\subsection{The minimum exterior loss}
+For this construction change the central mesh to~\eqref{eq:axial}.
+Use subscripts $0,1,2$ on $K$ relative to the start of a block.
+Set $r=\min(q,\lceil k/2\rceil)$ and group the blocks in order
+into $r$ successive intervals. The first $r-1$ have length two,
+and the last contains all the remaining blocks.
+
+Use a single path in each interval. In the first block of an
+interval take
+\[
+                L,K_0,K_1,V,U,C,R,K_2 .
+\]
+For an interval of length one this is all. In the last block
+of an interval of length at least two take
+\[
+                K_0,L,C,U,V,K_1,K_2,R .
+\]
+Thus both end blocks keep all their exterior cells.
+In each strictly intermediate block flip $L,K_0$ across $A01$,
+using the last crossing in~\eqref{eq:pierce}. The three
+replacement cells and the order are
+\[
+\begin{gathered}
+    N'_0=ABx0,\qquad N'_1=ABx1,\qquad W'=Bx01,\\
+           N'_0,W',N'_1,K_1,V,U,C,R,K_2 .
+\end{gathered}
+\]
+At a junction inside an interval the last cell and the next
+first cell share the triangle on $AB$ and the common rim
+vertex. Inside each block the shared triangles are again read
+off from the three common labels. There are
+$\max(0,k-2q)$ changed attachments and each loses just one cell.
+This proves the remaining upper bound in
+Theorem~\ref{thm:cover}.
+
+For a traversal put $q=1$. Then $e\ge k-2$ and $e+h\ge 2(k-2)$.
+The ladder orders with $j=\min(b,k-2)$ give the claimed
+constrained optimum. Those with $j=0$ attain the lower bound
+when the bipyramid must be retained. This completes the proof of
+Theorem~\ref{thm:path}.
+
+\section{Verification and scope}
+
+The accompanying programs~\cite{data} check rational examples
+for $k=3,4,6,8$. They reconstruct the supporting planes, test
+the crossings with integer determinants, and check the volumes,
+face incidences and path orders for all $3^{k-2}$ ladder choices
+at each size and in each family. They also test the axial orders.
+The checks of the local rules are described separately in
+the same package. These finite tests illustrate the proofs.
+The theorems use no enumeration of realizations or meshes.
+
+The checkerboard rule requires an exterior cell in the prescribed
+position and an actual crossing. After the flip, the matching still
+has to be joined inside the remaining region. There is no reason
+in this argument for such a region always to be a bipyramid or
+for a succession of deletions always to have the required
+crossings. The examples have traversals, and the loss bounds
+concern specified starting meshes. Problem~29 remains open in
+general.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi developed the research framework, chose the problem,
+directed the investigation of marked interfaces and specified
+the requirements on exact geometry, verification and exposition.
+OpenAI Codex developed the proofs, examples, figures and verification
+programs and prepared the manuscript. The checks and reviews are
+internal to the project.
+
+\begin{thebibliography}{99}
+\newcommand{\paperref}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/1b711e7c43e85bd53eb555401bd2df62fd380f6e/problems/16-hamiltonian-tetrahedralization/#1.pdf}{\emph{#2}}}
+\bibitem{ears}
+N.~Abdul-Hadi, \paperref{paired-ears}{Canceling adjacent contacts
+in tetrahedralizations of convex three-polytopes}, preprint (2026).
+
+\bibitem{fans}
+N.~Abdul-Hadi, \paperref{fan-trees}{Joining cycles and retaining
+tetrahedra in Hamiltonian tetrahedralizations of convex
+three-polytopes}, preprint (2026).
+
+\bibitem{paired}
+N.~Abdul-Hadi, \paperref{paired-fans}{Joining exterior paths
+through a bipyramid in a tetrahedralization}, preprint (2026).
+
+\bibitem{poly}
+N.~Abdul-Hadi, \paperref{polygonal-stars}{Hamiltonian
+tetrahedralizations along a polygonal facet}, preprint (2026).
+
+\bibitem{sections}
+N.~Abdul-Hadi, \paperref{paired-sections}{Paired caps and triangular
+sections in Hamiltonian tetrahedralizations}, preprint (2026).
+
+\bibitem{caps}
+N.~Abdul-Hadi, \paperref{double-caps}{Prescribed boundary transitions
+and cycle covers in tetrahedralizations of convex three-polytopes},
+preprint (2026).
+
+\bibitem{data}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/tree/main/problems/16-hamiltonian-tetrahedralization/checkerboard-caps}{\emph{The cost of retaining a bipyramid in Hamiltonian
+tetrahedralizations}}, accompanying verification programs,
+Open Mathematics (2026).
+
+\bibitem{arkin}
+E.~M. Arkin, M.~Held, J.~S.~B. Mitchell and S.~S. Skiena,
+\href{https://doi.org/10.1007/BF01782475}{\emph{Hamiltonian
+triangulations for fast rendering}}, The Visual Computer
+\textbf{12} (1996), 429--444.
+
+\bibitem{chin}
+F.~Chin, Q.-H. Ding and C.~A. Wang,
+\href{https://www.aporc.org/LNOR/5/ISORA2005F16.pdf}{\emph{On
+Hamiltonian tetrahedralizations of convex polyhedra}},
+Operations Research and Its Applications, Lecture Notes in
+Operations Research \textbf{5} (2005), 206--216.
+
+\bibitem{esc}
+F.~Escalona, R.~Fabila-Monroy and J.~Urrutia,
+\href{https://arxiv.org/abs/1210.5484}{\emph{Hamiltonian
+tetrahedralizations with Steiner points}}, arXiv:1210.5484 (2012).
+
+\bibitem{flip}
+Open Mathematics,
+\href{https://github.com/nazeeh111/open-mathematics/blob/1b711e7c43e85bd53eb555401bd2df62fd380f6e/problems/16-hamiltonian-tetrahedralization/factors/flip-distance.md}{\emph{One flip changes the minimum path-cover number
+by at most one}}, research note, problem~16 (2026).
+
+\bibitem{topp}
+The Open Problems Project,
+\href{https://topp.openproblem.net/p29}{\emph{Hamiltonian
+tetrahedralizations}}, Problem~29, accessed December 29, 2026.
+\end{thebibliography}
+\end{document}

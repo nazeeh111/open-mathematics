@@ -51,6 +51,14 @@ The argument uses the original enclosing steps. After restriction some of them a
 
 A second approach tries to fix the cut once. [CutObstruction](lean/CutObstruction.lean) and [CutConflict](lean/CutConflict.lean) narrow down the relevant steps. In the [136-column example](boundary/closure.py), every fixed cut fails the proposed rule at step 93. Its three negative children cannot supply a valid partner. Pairing it with step 91 farther down the same branch works. The full order, all 136 tests, and a 57-pair weave are checked separately.
 
+## When can a whole block become one turn?
+
+In the ten-column example, columns 2 and 7 have rank intervals $[6,9]$ and $[7,8]$. Delete columns 3 through 6. The new top hinge joins ranks 9 and 8. The bottom hinge joins 6 and 7. Both join consecutive ranks, so no old hinge can cross them. The paper follows this example from the three pages of arches through the signed counts to the replacement.
+
+[InteriorCuts](lean/InteriorCuts.lean) gives at least two interior starting cuts unless some straight step has just one strict descendant. The [18-column example](boundary/starts.py) attains the bound. Each of its two returns starts at a positive step and ends at a negative one. Restricting attention to pairs of leaves misses both returns.
+
+[TurnCriterion](lean/TurnCriterion.lean) tests which surviving hinges would prevent a direct join when the positive step has a unique negative child. [MixedReturn](lean/MixedReturn.lean) shows how a valid join lets us put a matching back. In any shortest failure, [ExposedTurn](lean/ExposedTurn.lean) proves that an exposed pair of this kind must have another branch obstructing the join. We have yet to prove that some reduction always applies.
+
 ## Check one assignment
 
 ```sh
@@ -58,7 +66,7 @@ python3 -B boundary/interval.py 1110101111010
 python3 -B boundary/interval.py 0000010001001
 ```
 
-The first word is the ENWS example. The interval test succeeds at cut 7. [ENWSTrace](lean/ENWSTrace.lean) checks a derivation on the physical input and [ENWS](lean/ENWS.lean) verifies an explicit order. The second word fails the interval test, and [MorganFailure](lean/MorganFailure.lean) also proves directly that it has no folding order. The [certificate generator](boundary/certificate.py) converts successful interval derivations into Lean proofs. The [joint replay instructions](joint-replay.md) include a deliberately corrupted example.
+The first word is the ENWS example. The interval test succeeds at cut 7. [ENWSTrace](lean/ENWSTrace.lean) checks a derivation on the physical input and [ENWS](lean/ENWS.lean) verifies an explicit order. The second word fails the interval test, and [MorganFailure](lean/MorganFailure.lean) also proves directly that it has no folding order. The [certificate generator](boundary/certificate.py) converts successful interval derivations into Lean proofs. The [136-column proof](lean/LargeInput.lean) starts with the 406 bits of the larger example and uses 234 rule applications. The [joint replay instructions](joint-replay.md) reproduce it and include a deliberately corrupted five-column example.
 
 ## Reproduce
 
@@ -74,6 +82,7 @@ python3 -B boundary/wide_example.py
 python3 -B boundary/returns.py
 python3 -B boundary/closure.py
 python3 -B boundary/divisions.py
+python3 -B boundary/starts.py
 ```
 
 The shell script runs [the census](check_two_rows.py), regenerates the three-row certificates and checks their LRAT proofs. It then builds the Lean sources and replays the logical declarations together. No external Lean package is required. To reuse a prior build of `verify-grid.sh`, set `GRID_BUILD` to its absolute path. Omit that setting for a clean check.

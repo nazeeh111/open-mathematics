@@ -24,7 +24,7 @@ cmp nonagon.tex "$out/nonagon.tex"
 )
 ~~~
 
-For this release, each source and each extracted archive was built separately using pdfLaTeX in TeX Live 2026. Both builds gave identical PDF bytes on that installation. The final logs had no warnings, missing characters or overfull or underfull boxes. Font embedding was checked and each page was inspected after rendering. Other installations can change PDF bytes. The [SHA-256 list](illustrated.sha256) covers the 39 PDFs, sources, archives, their companion directories, the guide figures and the new Lean sources and replay programs. From this directory run `shasum -a 256 -c illustrated.sha256`.
+For this release, each source and each extracted archive was built separately using pdfLaTeX in TeX Live 2026. Both builds gave identical PDF bytes on that installation. The final logs had no warnings, missing characters or overfull or underfull boxes. Font embedding was checked and each page was inspected after rendering. Other installations can change PDF bytes. The [SHA-256 list](illustrated.sha256) covers the 44 PDFs, sources, archives, their companion directories, the guide figures and the new Lean sources and replay programs. From this directory run `shasum -a 256 -c illustrated.sha256`.
 
 | Paper | Pages | Figures | Reproduction instructions |
 | --- | ---: | ---: | --- |
@@ -67,7 +67,12 @@ For this release, each source and each extracted archive was built separately us
 | [paired-sections](paired-sections.pdf) | 17 | 5 | [paired-sections](paired-sections/) |
 | [prefix-loss](prefix-loss.pdf) | 7 | 2 | [prefix-loss](prefix-loss/) |
 | [placing-trails](placing-trails.pdf) | 8 | 2 | [placing-trails](placing-trails/) |
-| **Total** | **753** | **196** | |
+| [axial-ends](axial-ends.pdf) | 10 | 2 | [axial-ends](axial-ends/) |
+| [opposite-stars](opposite-stars.pdf) | 9 | 2 | [opposite-stars](opposite-stars/) |
+| [nonconvex-stars](nonconvex-stars.pdf) | 12 | 3 | [nonconvex-stars](nonconvex-stars/) |
+| [checkerboard-caps](checkerboard-caps.pdf) | 13 | 5 | [checkerboard-caps](checkerboard-caps/) |
+| [all-apices](all-apices.pdf) | 16 | 5 | [all-apices](all-apices/) |
+| **Total** | **813** | **213** | |
 
 ## Which computations enter a proof?
 
@@ -103,6 +108,14 @@ The [formal checks](lean/README.md) include a theorem on real coordinates constr
 * **Cost of preserving earlier cells.** The examples for [retained cones](retained-cones/), [one omission](one-omission/), [loss outside an edge](exterior/), [prescribed sections](paired-sections/) and [prefixes](prefix-loss/) use different sets of protected cells. Their lower bounds quantify over the alternatives specified in each paper. [Placing trails](placing-trails/) allows a second visit to a cell.
 
 The [angular development](lean/angular/) builds 75 project files with Lean 4.19.0 at trust level zero using the pinned Mathlib environment. The 25 angular modules and their consumer yield 537 reports covering 533 distinct declarations. The reports use only standard Lean axioms. The 444 specializations are conditional statements about finite tables. The spatial results also require the labeled surface and branch hypotheses. The formal proofs do not construct all the required cycles.
+
+## Fans, caps and a free choice of apex
+
+* **End triangles.** The [fan checks](axial-ends/) enumerate 150,500 partial matchings through six sectors. The spatial examples check strict supports and the full dual for every possible central filling avoiding the pole edge on ten vertices, at the three indicated parameter values. The continuous assertion uses the determinant inequalities in the proof.
+* **Opposite faces.** The [edge-star programs](opposite-stars/) check rational families through 17 sectors and enumerate all fillings for six through eleven. The lower bound on the number of flips and three local counting steps have a separate [Lean scope](lean/README.md#opposite-faces-of-an-edge-star).
+* **A nonconvex region in a convex polytope.** The [independent local test](nonconvex-stars/) starts with four-element vertex subsets. It leaves seven possible local configurations and tests path exits without fixing the old cycles. The global argument counts how many of these regions can survive unchanged. The construction checks include all 44 witnesses for the indicated sizes and budgets.
+* **Checkerboard markings.** The [cap programs](checkerboard-caps/) check the marked paths, crossing signs and example meshes, with and without coplanarities. The paper proves separate minima for total and exterior loss and the possible splits at the minimum total cost. For multiple paths it does not optimize every weighted sum.
+* **Every initial apex.** The [local and global replays](all-apices/) include a 626-vertex example with nine quadrilateral facets and an 877-vertex example in general position. They check the path and cycle constructions for the indicated initial diagonals. The lower bounds for all apices and all facet triangulations are arguments in the paper. The proof of the round bound checks every possible set of four vertices for a pyramid move.
 
 ## Review and limits
 

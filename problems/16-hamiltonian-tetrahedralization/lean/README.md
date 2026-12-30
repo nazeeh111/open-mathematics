@@ -1,5 +1,11 @@
 # Cone duals and the moment-curve subfamily
 
+## Opposite faces of an edge star
+
+[Lean source](../opposite-stars/OppositeStars.lean) · [Exact scope and replay](../opposite-stars/README.md) · [Preprint](../opposite-stars.pdf)
+
+Two triangles can meet the same rim edge, one at each pole of the star. The formal proof checks the local diagonal choice, a distinctness test on four cells, the counting bound on the tree of pieces and an abstract bound for the number of flips. The geometry, the dissection hypothesis, the passage through the pieces and the construction of the infinite family are proved in the article. The five reported declarations used only propositional extensionality and quotient soundness, or no axioms.
+
 ## Exterior paths and their contacts
 
 [Signed incidence and packing proofs](../exterior-paths/lean/README.md) · [The example](../exterior-paths.pdf) · [Diagram](../guide.md#how-many-exterior-paths-can-we-keep)

@@ -11,6 +11,10 @@
 
 The general problem remains open. For an overview, see [simple polytopes](simple/), [two planes](two-plane-join.md), [maximum degree four](noncofacial.pdf) and the [computer-assisted theorem through 21 vertices](four-cycle-cuts.pdf). Degrees in the maximum-degree theorem count the original edges of the polytope.
 
+### What can stay in place during a repair?
+
+The [guide to five local constructions](guide.md#can-the-repair-stay-inside-one-region) starts with a fan whose ends meet the same exterior path. The [fan construction](axial-ends.pdf) and [opposite-face test](opposite-stars.pdf) give explicit ways to rejoin prescribed faces. Exact examples show the cost of keeping the [exterior of a nonconvex star](nonconvex-stars.pdf) or the [central bipyramid](checkerboard-caps.pdf). The [blocked-wall theorem](all-apices.pdf) allows a free choice of apex and of every boundary diagonal. All these examples have traversals. The general problem remains open.
+
 ### Several paths at one boundary
 
 [The contact diagram](guide.md#how-many-exterior-paths-can-we-keep) shows how a path already drawn outside a convex piece constrains the order of tetrahedra inside. The [classification](exterior-paths.pdf) allows **any disjoint pairs of triangular facets** through seven vertices. At eight vertices only two marked boundaries require a geometric test. Both have a repair that changes just one exterior cell when the pairs come from the two-cell insertions in the paper. The [insertion corollary](exterior-paths.pdf#page=17) permits polygonal facets and any number of subsequent stackings.
