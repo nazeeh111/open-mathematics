@@ -109,6 +109,44 @@ def pruning():
     return dict(counts, depth=depth, leaves=leaves, covered=1 << n)
 
 
+def local_conditions():
+    """Neither global condition suffices at this nine-bit address."""
+    from check_all import address, related
+    from primes import subsets
+
+    def f(x):
+        choice = x & 3
+        if choice in (0, 3):
+            return int(choice == 3)
+        if choice == 2:
+            return (x >> 8) & 1
+        selected = (x >> 2) & 7
+        return int(selected == 7 or bool(selected & (x >> 5)))
+
+    labels = tuple(map(f, range(512)))
+    live = address(labels, 511, 31)
+    assert len(live) == 14 and max(map(len, live.values())) == 2
+    width, slack = {}, {}
+    for a in live:
+        width[a] = len(set().union(*(live[z] for z in related(live, a))))
+        slack[a] = max(t.bit_count() for t in subsets(31 ^ a)
+                       if all(a | x in live for x in subsets(t) if x.bit_count() <= 2))
+        assert width[a] <= 2 or slack[a] <= 1
+    assert (width[5], slack[5]) == (3, 1)
+    assert (width[2], slack[2]) == (1, 3)
+    sparse, stats = check(f, 9, 5, 2, 2, 1)
+    cube, other = check(f, 9, 5, 2, 2, 1, direct=True)
+    assert sparse == cube and stats["queries"] <= 150 and other["queries"] <= 150
+
+    # With an all-control address there need not be any live setting.
+    for height in (0, 1):
+        t = learn(lambda x: x, 1, 1, 0, max(1, height), max(0, height-1))
+        assert verify(t, 1, lambda x: x) == (1, 2)
+    return dict(live=len(live), counts=stats, direct_queries=other["queries"],
+                shapes=sorted(set((width[a], slack[a]) for a in live)),
+                identity=[1, 2])
+
+
 def interior_count():
     # A direct cross-check on a growing family, independently of the learner.
     # The two private blocks must have a mixed prime, or both endpoints suffice.
@@ -137,6 +175,6 @@ def interior_count():
 
 
 if __name__ == "__main__":
-    print(json.dumps(dict(walk=four_case(), prices=overlapping(),
+    print(json.dumps(dict(walk=four_case(), prices=overlapping(), mixed=local_conditions(),
                           pruning=pruning(), three_terms=interior_count()),
                      sort_keys=True, indent=2))

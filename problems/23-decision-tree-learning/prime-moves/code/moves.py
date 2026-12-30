@@ -1,8 +1,8 @@
 """Deterministic learner for increasing functions with a hidden address.
 
 learn(oracle, n, k, w, b, slack) needs no roles or partition. For a
-height-h promise take b=h, slack=h-1. For the interval promise take
-b=1, slack=0. Optional wider interval bound W is independent of w.
+height-h promise take b=max(1,h), slack=max(0,h-1). For the interval
+promise take b=1, slack=0. Optional bound W may exceed w.
 """
 from collections import Counter, defaultdict
 from itertools import combinations
