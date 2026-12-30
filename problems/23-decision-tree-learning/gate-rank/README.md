@@ -6,6 +6,7 @@ We know how many bits there are ($n$) and an upper bound $s$ on the number of le
 
 | Algorithm | What comes out | Where the time goes |
 | --- | --- | --- |
+| [Moving between minimal inputs](../prime-moves/code/moves.py) | Exact ordinary tree of depth at most $k+w$ | Single exponential in $k+W$ if every live setting uses at most $W$ data bits in union across its linked settings. [Local alternatives](../prime-moves/moves.pdf#page=5) · [Run it](../prime-moves/verification.md) |
 | [Comparing small rules](code/markers.py) | Exact tree using at most $(n+1)s$ membership queries. All hidden parameters are optional. | $2^{O(w+k\log(2+a))}\operatorname{poly}(n,s)$ when $k$ controls select a rule on one of several groups of size at most $w$ and distinct groups share at most $a$ bits. [Local version](markers.pdf#page=4) |
 | [Recognizing a selected rule](code/addresses.py) | An exact ordinary tree using at most $(n+1)s$ membership queries | Polynomial total time when the [cost of recognizing the rules](pivots.pdf#page=4) is logarithmic in $2(n+1)s$. |
 | [A different test after a switch](code/orientations.py) | An exact tree for global controls, or a tree with the requested accuracy for nested controls | Polynomial with logarithmically many global control bits, or a fixed number of control lists per canonical gate, under the [paired restriction condition](orientations.pdf#page=2) for fixed $t$. |

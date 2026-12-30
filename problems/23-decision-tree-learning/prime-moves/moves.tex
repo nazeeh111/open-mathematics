@@ -1,0 +1,1431 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+% All figures are drawn within the document.
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage{tikz,booktabs}
+\definecolor{TreeInk}{RGB}{25,54,70}
+\definecolor{TreeTeal}{RGB}{0,91,94}
+\definecolor{TreeRust}{RGB}{133,55,21}
+\tikzset{
+  test/.style={circle,draw=TreeInk,line width=.7pt,minimum size=18pt,
+    inner sep=1pt,fill=white,text=TreeInk},
+  answer/.style={rectangle,draw=TreeInk,minimum width=15pt,minimum height=14pt,
+    inner sep=1pt,fill=TreeInk!6,text=TreeInk},
+  bit/.style={fill=white,inner sep=1.3pt,font=\small},
+  guess/.style={draw=TreeTeal,line width=1.1pt},
+  miss/.style={draw=TreeInk,line width=.7pt,dash pattern=on 3pt off 2pt},
+  branch/.style={draw=TreeInk,line width=.75pt},
+  side/.style={font=\small,text=TreeInk},
+  outcome/.style={font=\small,align=center,text=TreeInk,inner sep=2pt}
+}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage[expansion=false]{microtype}
+\hypersetup{
+ pdftitle={Learning monotone decision trees by moving between minimal inputs},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Proper learning under the uniform distribution},
+ pdfkeywords={Decision trees, membership queries, monotone Boolean functions, exact learning, minimal inputs}}
+\setlength{\textwidth}{34pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\OR}{\mathsf{OR}}
+\newcommand{\AND}{\mathsf{AND}}
+\newcommand{\news}{\mathcal V}
+\newcommand{\reach}{\mathcal R}
+\newcommand{\charge}{\mathcal B}
+\newcommand{\gear}{\mathcal Z}
+\newcommand{\size}[1]{\lvert #1\rvert}
+\newcommand{\minus}{\setminus}
+\tikzset{
+  card/.style={draw=TreeInk!70,fill=TreeInk!3,rounded corners=2pt,
+    minimum height=21pt,inner xsep=6pt,text=TreeInk,font=\small},
+  marked/.style={draw=TreeTeal,fill=TreeTeal!8,line width=.9pt},
+  warm/.style={draw=TreeRust,fill=TreeRust!6,line width=.9pt,dashed},
+  helptext/.style={font=\sffamily\footnotesize,align=center,text=TreeInk,inner sep=2pt},
+  emphasis/.style={font=\sffamily\bfseries\footnotesize,align=center,text=TreeInk},
+  lbl/.style={font=\small,inner sep=2pt,fill=white,text=TreeInk},
+  darkline/.style={draw=TreeInk,line width=.75pt},
+  markline/.style={draw=TreeTeal,line width=1.35pt},
+  dashline/.style={draw=TreeRust,line width=1pt,dash pattern=on 4pt off 2.3pt}}
+\title[Moving between minimal inputs]{Learning monotone decision trees\\by moving between minimal inputs}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 68Q17, 06E30}
+\keywords{Decision trees, monotone Boolean functions, membership queries, exact learning}
+
+\begin{document}
+\begin{abstract}
+Suppose $k$ unknown bits choose a rule on at most $w$ other bits.
+The same bit can occur in many rules, and both the rule and its
+inputs may change as more of the $k$ bits are turned on. For an
+increasing target we give a deterministic membership learner under
+a local bound. From any nonconstant setting, count the data bits
+used at settings reachable by comparable steps through nonconstant
+settings inside the interval between the endpoints. If this count
+is at most $W$, we learn an exact ordinary tree of depth at most
+$k+w$ in time $2^{O(k+W)}\poly(n+1)$. A second condition can replace
+the interval bound separately at each setting.
+
+The algorithm changes the prices of two sets of bits to find
+possible controls. It also counts walks between minimal positive
+inputs. Neither operation needs the hidden roles. We give examples
+where allowing both conditions is essential, and examples where
+even their combination incurs a logarithmic loss in the exponent.
+\end{abstract}
+\maketitle
+
+\section{Which bits choose the rule?}
+
+A device has nine switches. Its two main switches are $u,v$.
+When both are off, the device is off. When both are on, it is on.
+At $10$ it follows a single sensor $y$. At $01$ three more
+switches $z_1,z_2,z_3$ select sensors $x_1,x_2,x_3$. One or two
+selections require a high reading on at least one selected sensor.
+Selecting none gives zero. Selecting all three gives one.
+
+The device is increasing. Turning a bit on cannot turn the device
+off. A decision tree of depth seven reads the five switches
+$u,v,z_1,z_2,z_3$, then at most two sensors. Now erase the labels.
+One experiment sets all nine bits and returns a single answer.
+Can we recover a short tree without knowing which bits choose the
+rule?
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[emphasis] at (2.65,3.54) {Setting $01$};
+\node[emphasis] at (8.9,3.54) {Setting $10$};
+\foreach \j/\a/\b/\c in {0/1/2/12,1/1/3/13,2/2/3/23}{
+  \node[card,marked,minimum width=39pt] (p\c) at (.9+1.83*\j,2.41)
+    {$x_{\a}\lor x_{\b}$};
+}
+\foreach \j in {1,2,3}{
+  \node[card,minimum width=30pt] (s\j) at (-.93+1.83*\j,.86) {$x_{\j}$};
+}
+\foreach \i/\j in {1/12,1/13,2/12,2/23,3/13,3/23}{
+  \draw[darkline] (s\i) -- (p\j);
+}
+\draw[markline] (s1)--(p12)--(s2);
+\draw[dashline] (s3)--(p13)--(s1);
+\draw[TreeInk!28] (5.81,.35)--(5.81,3.19);
+\foreach \v/\name in {0/a,1/b}{
+  \begin{scope}[shift={(7.5+.79*\v,1.02+.72*\v)}]
+    \foreach \x in {0,1}{
+      \foreach \y in {0,1}{
+        \coordinate (\name\x\y) at (1.88*\x,1.18*\y);
+      }}
+    \draw[darkline] (\name00)--(\name01)--(\name11)--(\name10)--cycle;
+  \end{scope}}
+\foreach \x in {0,1}{
+ \foreach \y in {0,1}{
+   \draw[darkline] (a\x\y)--(b\x\y);
+   \foreach \v in {a,b}{
+    \node[test,fill=TreeTeal!8,draw=TreeTeal,minimum size=15pt,inner sep=0pt]
+      at (\v\x\y) {\small$y$};
+   }}}
+\node[helptext] at (2.73,-.02) {Six live settings, three sensors};
+\node[helptext] at (8.9,-.02) {Eight live settings, one sensor};
+\end{tikzpicture}
+\caption{Each vertex gives the rule left after the three $z$ bits
+are set. A line changes one of those bits. On the left a path from
+$x_1$ to $x_2$ can stay inside their four possible settings, via
+$x_1\lor x_2$. On the right all three bits are free to change.}
+\label{fig:device}
+\end{figure}
+
+\subsection{Learning model}
+We identify a word with the set of its high positions in $[n]=\{1,\ldots,n\}$.
+Write $f(X)$ for the answer at that word. A function is increasing
+if $X\subseteq Y$ implies $f(X)\le f(Y)$. A membership query
+can ask for $f(X)$ at any word. Each internal node of an ordinary
+tree tests one bit and has two children. Size counts leaf
+occurrences, including every copy of a repeated subtree.
+Depth is the largest number of tests on a path.
+
+Blanc, Lange, Qiao and Tan~\cite[Section~4]{blqt} ask for a
+learner for increasing targets having a tree with at most $s$
+leaves. Given $n,s$ and $0<\eps<1$, the learner must write a tree
+with uniform error at most $\eps$ with probability at least $2/3$.
+The time bound is polynomial in $n,s,1/\eps$, with no requirement
+to keep the output within $s$ leaves. Their general upper bound
+is almost polynomial~\cite{almost}. Here we study a class for
+which the output can be exact. The general question stays open.
+
+\subsection{A first guarantee}
+A bit is \emph{relevant} if changing it alone can change the
+answer. The support is the set of relevant bits. An \emph{address}
+is a set $C$ of control bits. The other bits are data.
+For $a\subseteq C$, the section $g_a$ has value $f(a\cup X)$
+on a data word $X$. Write $S_a=\supp g_a$. A \emph{live} word
+$a$ has a nonconstant section. The width is $\max_a|S_a|$.
+An address of $k$ bits and width $w$ gives a tree of depth
+$k+w$, if the roles and the rules are known.
+
+Two live words $a,z$ are \emph{linked} if one can walk between
+them through comparable live words, staying inside
+\[
+ [a\cap z,a\cup z]=\{c:a\cap z\subseteq c\subseteq a\cup z\}.
+\]
+The walk can change direction and can have length zero.
+The interval is fixed by the endpoints, so linkage need not
+be transitive. Put $I(a)=\bigcup_{z\ {\rm linked\ to}\ a} S_z$.
+
+\begin{theorem}[Interval bound]\label{thm:first}
+Suppose an increasing target on $n$ bits has an address with
+at most $k$ controls, width at most $w$ and $|I(a)|\le W$ at
+every live word, where $w\le W$. A deterministic learner given
+$n,k,w,W$ and membership access writes an exact ordinary tree
+of depth at most $k+w$ in time $2^{O(k+W)}\poly(n+1)$.
+If the target has an $s$-leaf tree, at most $(n+1)s$ membership
+queries suffice.
+\end{theorem}
+
+In particular one can bound the union of supports separately
+on each connected component of comparable live words. Different
+components can share as many data positions as desired. Even
+within a component the rules need not agree.
+
+\subsection{A local alternative}
+Fix integers $b\ge1$ and $L\ge0$. At a live word $a$ one may
+use the following condition in place of $|I(a)|\le W$.
+For any $T\subseteq C\minus a$,
+\begin{equation}\label{eq:room}
+  \bigl[g_{a\cup X}\text{ is nonconstant for every }
+              X\subseteq T,\ |X|\le b\bigr]\quad\Longrightarrow\quad |T|\le L .
+\end{equation}
+In words, among any $L+1$ available controls, some choice of
+at most $b$ makes the rule constant. Since $a$ is live and the
+target is increasing, that constant must be one.
+
+\begin{theorem}[Local choice]\label{thm:local}
+Suppose an increasing target on $n$ bits has one address $C$
+with $|C|\le k$ and width at most $w\le W$.
+At each live word require either $|I(a)|\le W$ or
+\eqref{eq:room}. The choice can depend on $a$.
+Given the five bounds $k,w,W,b,L$ and membership access on
+$n$ bits, a deterministic learner writes an exact tree of
+depth at most $k+w$, using at most $(n+1)s$ queries and time
+\begin{equation}\label{eq:time}
+  2^{O(W+k\log(2+b)+\min(k,L)\log(2+w))}\poly(n+1).
+\end{equation}
+Here and below $s$ is any upper bound on the minimum exact
+leaf count. The learner does not need $s$.
+\end{theorem}
+
+Theorem~\ref{thm:first} follows by taking $b=1,L=0$.
+The device in Figure~\ref{fig:device} uses
+$k=5$, $w=W=2$, $b=2$, $L=1$. At $01$ a pair of extra
+selections from a singleton makes the answer one, but the
+intervals from that singleton use three sensors in union.
+At $10$ all three selectors can change freely, but the same
+sensor always suffices. Section~\ref{sec:separate} gives a
+growing separation even when the address may be changed.
+
+\begin{corollary}\label{cor:height}
+If each strictly increasing chain of live words has at most
+$h$ members, an exact learner of the stated depth takes
+$2^{O(w+k\log(2+h))}\poly(n+1)$ time.
+\end{corollary}
+\begin{proof}
+Use $W=w$, $b=\max(1,h)$ and $L=\max(0,h-1)$. For $h>0$,
+if $h$ extra controls could be turned on successively while
+remaining live, there would be $h+1$ comparable live words.
+At $h=0$ the condition is empty. For $0<t=\min(k,L)\le h$
+use $t\log(2+w)=O(t\log(2+t)+w)$.
+\end{proof}
+
+\begin{remark}[Parameters]
+All logarithms are binary. Bounds can be capped at $n$,
+keeping $b\ge1$. If no bounds are supplied, the learning
+conclusion still holds at the same order of time. Try the
+polynomially many integer tuples by increasing
+$2^W(2+b)^k(2+w)^{\min(k,L)}$. The procedure has a cap even
+on wrong tuples and verifies any returned tree. The depth bound
+then refers to the successful tuple. Thus an exponent
+$O(\log(2(n+1)s/\eps))$ suffices in the learning model.
+\end{remark}
+
+\subsection{Relation to earlier work}
+If comparable live settings always select the same rule,
+the interval hypothesis follows at once. A repair algorithm
+for that case appears in~\cite{repairs}. A different sufficient
+condition bounds the overlap of groups covering the individual
+supports~\cite{markers}. Our interval test does not require a
+bound on such overlaps. Proposition~\ref{pr:two} gives a
+quantitative comparison.
+
+For an arbitrary address the earlier search by activation
+of small rules~\cite{pivots} gives time
+$2^{O(w+k\log(2+w))}\poly(n+1,s)$. Its proof already implies
+efficient learning for bounded live height. Indeed a maximal
+named nonconstant rule has an activation indicator on controls
+alone. If this indicator ignores $j$ of the remaining controls,
+there is an entire $j$-dimensional cube
+of live words. Thus $j\le h-1$. Reading the activation positions
+once costs $O(k+w)$ in the exponent of that search, leaving
+at most $h-1$ controls for its general bound. The walk below
+gives a different proof in this case. The more general local
+choice does not impose a height bound.
+
+\section{Two ways to find controls}\label{sec:proofidea}
+
+\subsection{Minimal inputs}
+A \emph{prime} is an inclusion-minimal word of value one.
+A set is positive precisely when it contains a prime. Given a
+positive word, try deleting each high bit once, keeping deletions
+that preserve the answer. A failed deletion stays impossible as
+other bits are removed, so this finds a prime. Moreover each
+relevant bit $i$ lies in a prime. Start at the upper endpoint of
+an edge where $i$ changes the answer. No deletion can remove $i$.
+
+In the proofs we can separate a prime $P$ into its control and
+data parts
+\[
+                a=P\cap C,\qquad D=P\minus C.
+\]
+If $D$ is empty, call $P$ pure. Otherwise $a$ is live, $D$ is
+a prime of $g_a$, and $D\subseteq S_a$. Indeed $D$ works at $a$
+and deleting any member fails by minimality of $P$.
+We call $(a,D)$ its \emph{label}. These parts are hidden.
+
+\subsection{How the learner uses the alternatives}
+On a restriction with more than $2W$ relevant bits, consider a
+prime $P$ and the new positions available in a short move
+\begin{equation}\label{eq:V}
+ \news(P)=\bigcup_{\substack{Q\ {\rm prime}\\1\le|Q\minus P|\le b}}
+                        (Q\minus P).
+\end{equation}
+Only the additions are limited. The move can drop any number of
+old positions. The learner asks whether
+\emph{every} prime offers at least $2W+1$ different new positions.
+
+\begin{itemize}
+\item If so, follow walks of short moves. At each step more
+than half the choices change the hidden control part. Some
+changes can remove controls without adding any. Counting over
+a long enough walk makes the additions pay for the removals.
+Section~\ref{sec:walk} turns this into votes for single bits.
+\item Otherwise fix one $P$ with $|\news(P)|\le2W$.
+In one search, try to find all but $L$ controls in
+$P\cup\news(P)$. In another, compare $P$ with primes through
+$2W+1$ relevant bits. Prices on the two differences reveal
+blocks of candidates. Section~\ref{sec:prices} proves that
+unless enough blocks contain many controls, the first search
+suffices.
+\end{itemize}
+
+The learner only proposes controls. Before returning a tree it
+checks what is left at \emph{every} setting of the proposed bits.
+Section~\ref{sec:search} shows how to combine overlapping guesses
+without exploring all the orders in which they could arise.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[card] (p) at (5.75,4.03) {More than $2W$ relevant bits};
+\node[card,marked] (all) at (2.63,2.72) {Every prime offers $2W+1$};
+\node[card,warm] (few) at (8.95,2.72) {Some prime offers fewer};
+\draw[darkline,->] (p.south) -- (all.north);
+\draw[darkline,->] (p.south) -- (few.north);
+\node[card] (walk) at (2.63,1.45) {Count short moves};
+\node[card] (sweep) at (6.73,1.45) {Vary prices};
+\node[card] (pool) at (10.16,1.45) {Try a small pool};
+\draw[markline,->] (all)--(walk);
+\draw[dashline,->] (few.south)--(sweep.north);
+\draw[dashline,->] (few.south)--(pool.north);
+\node[card,minimum width=163pt] (sum) at (4.47,.05) {Combine guesses for the same set};
+\node[card] (tail) at (10.16,.05) {At most $L$ left};
+\draw[darkline,->] (walk.south) -- (3.25,.44);
+\draw[darkline,->] (sweep.south) -- (5.67,.44);
+\draw[darkline,->] (pool.south)--(tail.north);
+\end{tikzpicture}
+\caption{The decision at a large section uses only the prime
+list. The right fork tries both methods. A successful guess
+always has to pass the final table tests.}
+\label{fig:choice}
+\end{figure}
+
+\subsection{A sharper statement for individual primes}
+We give the stronger hypothesis used in the proof. The two
+choices may even differ for primes of the \emph{same} data rule.
+
+Consider all pairs $(a,D)$ where $a$ is live and $D$ is a prime of
+$g_a$. For two such pairs $(a,D),(z,E)$, fix common data $D\cap E$
+high and the data outside $D\cup E$ low. Call the pairs
+\emph{connected after these pins} if $a,z$ are linked in this
+restricted function, including the requirement that the endpoints
+are still live. Let $\reach(a,D)$ be the union of $D$ and all
+$E$ connected to it in this way. Each comparison uses its own
+pins. A live word after pinning data was already live, so
+\[
+                     D\subseteq\reach(a,D)\subseteq I(a).
+\]
+For the other choice replace the live condition in
+\eqref{eq:room} by persistence of this particular prime.
+
+\begin{theorem}[Prime version]\label{thm:prime}
+Suppose an increasing target on $n$ bits has one address $C$
+with $|C|\le k$ and width at most $w\le W$.
+Take integers $b\ge1$ and $L\ge0$.
+For each prime $P$ of $f$ containing data, let $(a,D)$ be
+its label. Require at least one of the following.
+\begin{enumerate}
+\item The union $\reach(a,D)$ has size at most $W$.
+\item Every $T\subseteq C\minus a$ such that $D$ remains a prime
+of $g_{a\cup X}$ for all $X\subseteq T$ with $|X|\le b$ has
+size at most $L$.
+\end{enumerate}
+Then the learner of Theorem~\ref{thm:local} has the same
+exactness, depth, query and time guarantees.
+\end{theorem}
+
+We require the alternatives only at \emph{starting} pairs
+from global primes. We still allow all local pairs as the
+other endpoint in $\reach$. Since $D\ne\varnothing$, its
+persistence implies liveness, so the hypotheses of
+Theorem~\ref{thm:local} suffice.
+
+\begin{lemma}[Lifting the starting pair]\label{le:lift}
+The hypothesis of Theorem~\ref{thm:prime} persists when any
+subset of the controls is fixed.
+\end{lemma}
+\begin{proof}
+Let $H$ be the set of controls fixed high. A prime $a\cup D$
+of the restricted function, with control part $a$ and nonempty
+data part $D$, lifts to an original prime inside $H\cup a\cup D$.
+Dropping the pins from that prime must give all of $a\cup D$,
+by minimality on the restricted face. Thus the original label
+is $(a_0,D)$ with $a\subseteq a_0\subseteq a\cup H$.
+
+Suppose the first condition holds at $(a_0,D)$. For a pair
+$(z,E)$ connected to $(a,D)$ after the data pins in the
+restriction, add $H$ to every word of the witnessing path.
+This keeps the data sections unchanged. Prepend $a_0$ to the
+lifted path. It too is live after the same data pins. The data
+$D$ still suffice for one, and the low data completion gives
+zero since it does so at $a\cup H$. The new first step is
+comparable. The entire path lies in the interval from $a_0$
+to $z\cup H$, since its lower bound $a_0\cap(z\cup H)$ is
+contained in $(a\cap z)\cup H$ and its upper bound is
+$a\cup z\cup H$. Thus $E$ already contributes to the original
+union at $(a_0,D)$.
+
+If instead the second condition holds, any persistence witness
+$T$ on the restriction uses unpinned controls only. For each
+tested $X\subseteq T$, the data $D$ suffice at $a_0\cup X$.
+Any proper subset fails there because it fails at the larger
+word $a\cup H\cup X$. The same $T$ therefore works at $a_0$,
+proving the bound.
+\end{proof}
+
+\begin{remark}[Why restrict the starting pairs?]
+Testing only those starting pairs is a genuine relaxation at a
+fixed address. Juxtaposition denotes AND.
+Take controls $p,q,h,r$, data $x,y,z$ and
+\[
+               f=px\lor qyz\lor hy\lor pq\lor qr .
+\]
+Use $w=W=2$, $b=1$, $L=0$. The primes containing data give
+$(p,x),(q,yz),(h,y)$, with strings denoting sets. The first
+and third can reach only $x,y$. Indeed $z$ occurs only at $q$.
+The interval from $p$ to $q$ has a constant bottom and top,
+and the comparison from $(h,y)$ to $(q,yz)$ pins $y$ high,
+making the first endpoint constant. At $(q,yz)$ each extra
+control destroys minimality. By contrast the local pair
+$(ph,x)$ reaches $(q,yz)$ along $ph,h,hq,q$ and reaches $y$
+at $h$. Adding $r$ to $ph$ preserves the prime $x$. Both tests fail
+at that local pair.
+\end{remark}
+
+\begin{lemma}[A prime that cannot change]\label{le:small}
+If $P$ has label $(a,D)$, then $D$ remains a prime on switching
+on any set of at most $b$ controls outside $P\cup\news(P)$.
+Thus the second alternative in Theorem~\ref{thm:prime} gives
+\[
+                      |C\minus(P\cup\news(P))|\le L.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $X$ be such a set. The word $a\cup X\cup D$ is positive.
+If a proper subset $D'$ of $D$ still works, choose a prime
+$Q\subseteq a\cup X\cup D'$. It must use a member of $X$, since
+otherwise it lies strictly inside $P$. But then
+$\varnothing\ne Q\minus P\subseteq X$. Every one of those new
+members belongs to $\news(P)$, a contradiction.
+\end{proof}
+
+\subsection{What the second condition alone implies}
+We record a further point of comparison with the earlier
+activation search~\cite[Sections~2--4]{pivots}. For a rule $g$
+on its exact support $D_g$, its activation asks whether fixing
+the exterior of $D_g$ leaves precisely $g$. If a genuine
+nonconstant section has inclusion-maximal support, that
+indicator depends only on controls. Indeed agreement after
+other data pins requires the whole support to contain $D_g$,
+hence to equal it. The indicator then says exactly that the
+controls select this named rule.
+
+Suppose the \emph{second} condition of Theorem~\ref{thm:prime}
+holds at every global starting pair. Choose such a maximal
+nonconstant section if one exists. At an activating control
+word set every control ignored by the indicator low.
+Throughout the cube of these ignored controls a prime of the
+section remains a prime. Minimize its control part at the
+bottom of this cube to obtain a global prime. The argument
+for persistence in Lemma~\ref{le:lift} shows that the same
+ignored controls still preserve this prime's data part.
+Thus at most $L$ controls are ignored. One activation step
+of the earlier algorithm costs $O(k+w)$ in its exponent,
+and applying its arbitrary-address bound to the remaining
+controls gives a total charge
+$O(w+k+\min(k,L)\log(2+w))$. If no live word exists,
+there are at most $k$ relevant names and direct tabulation
+suffices. The point of Theorem~\ref{thm:prime} is the option
+of a different condition at other starting pairs.
+
+\section{Walking between primes}\label{sec:walk}
+
+Let $r>0$ bound the number of remaining controls. Use
+$m=2W+1$. Assume $|\news(P)|\ge m$ for every prime.
+At each $P$ keep any $m$ distinct names from $\news(P)$.
+For each name $y$ choose one destination $Q$ that adds $y$
+in a short move. It is important to count choices of names.
+Several of them may lead to the same destination.
+
+\begin{lemma}\label{le:change}
+At every $P$, at most $w$ of the $m$ choices leave $P\cap C$
+unchanged.
+\end{lemma}
+\begin{proof}
+If $P\cap C=Q\cap C=a$, the new name $y$ is data and belongs
+to $S_a$ by deletion from $Q$. There are at most $w$ such
+distinct names. This includes the case of a pure $P$, where
+the section at $a$ is constant one.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[card,minimum width=36pt] (p) at (1.04,1.62) {$z_1x_1$};
+\foreach \j/\k/\v/\lab in {2/3/2.98/{z_2,x_2},3/3/1.62/{z_3,x_3},4/3/.26/{z_4}}{
+  \node[card,marked,minimum width=36pt] (q\j) at (5.05,\v) {$z_{\j}x_{\j}$};
+  \draw[darkline,->] (p.east) -- node[pos=.56,lbl] {$\lab$} (q\j.west);
+}
+\foreach \j/\v in {2/2.98,3/1.62,4/.26}{
+  \draw[markline,->] (q\j.east) -- (7.06,\v);
+  \node[helptext,anchor=west] at (7.14,\v)
+    {Votes for $z_{\j}$ and $x_{\j}$};
+}
+\end{tikzpicture}
+\caption{Five choices, three destinations. The labels on the
+arrows give the choices of a new name. The first two destinations
+each receive two paths. Every path votes for \emph{all} names
+added in its move, even on the bottom arrow. Juxtaposition in
+a box denotes a set of high bits.}
+\label{fig:walk}
+\end{figure}
+
+\begin{lemma}[Counting arrivals]\label{le:walk}
+Start at any prime. Over all $m^{4r}$ walks of length $4r$,
+give each bit one vote each time it is added. If $v_i$ is the
+total vote for bit $i$, then
+\[
+    \sum_{i\in C}v_i\ge \frac r2\,m^{4r},
+    \qquad \sum_i v_i\le4rb\,m^{4r}.
+\]
+The vote vector can be computed in polynomial time in $n+1$,
+the prime list size and $r$.
+\end{lemma}
+
+\begin{proof}
+Use the uniform law on the walks for the proof only. At step $j$
+write $A_j$ for the number of controls added and $D_j$ for the
+number removed. By Lemma~\ref{le:change}, conditional on any past,
+$\E[A_j+D_j]>1/2$. The sum of the differences $A_j-D_j$
+is the change in the size of the control part, at least $-r$.
+Consequently
+\[
+      2\E\sum_{j=1}^{4r} A_j
+       = \E\sum_{j=1}^{4r}(A_j+D_j)
+         +\E\sum_{j=1}^{4r}(A_j-D_j) \ \ge\ 2r-r.
+\]
+Each move adds at most $b$ names. Multiplication by the walk
+count proves the two estimates.
+
+To compute the counts, store at each vertex the number of
+prefixes ending there. For a prefix of length $j$, each next
+edge contributes $m^{4r-j-1}$ copies of each added name. Multiply
+by the prefix count, add to the votes, and pass the prefix count
+along the edge. The bit lengths are $O(r\log(2+m)+\log(2+rb))$.
+\end{proof}
+
+For example take four $z$ bits and four $x$ bits. Turn on the
+output if three or more $z$ bits are high or some $z_i,x_i$
+are both high. The primes are four pairs and four triples.
+For $w=W=2$, $b=2$, $r=4$, each vertex has at least five new
+names available. Figure~\ref{fig:walk} gives one choice at the
+first pair. The calculation takes sixteen rounds even though it
+accounts for $5^{16}=152\,587\,890\,625$ walks. In this example
+a control and its own sensor can receive identical votes. The
+total vote estimate still applies.
+
+\section{A sweep through integer prices}\label{sec:prices}
+
+Consider two different primes $P,Q$. The learner sees these sets,
+but it does not know their control parts. It will offer a short
+list of blocks. Call a block $B$ \emph{dense} when
+$B\ne\varnothing$ and $2|B\cap C|\ge |B|$.
+
+\begin{lemma}[Price comparison]\label{le:price}
+From $P,Q$ and the prime list one can compute at most two
+blocks of each positive size, all contained in $P\cup Q$.
+If none is dense, $P,Q$ both have data and their labels are
+connected after the common data pins of
+Theorem~\ref{thm:prime}. The computation is polynomial in
+$n+1$ and the list size.
+\end{lemma}
+
+\begin{proof}
+Pin $H=P\cap Q$ high and all positions outside $P\cup Q$ low.
+Write
+\[
+            U=P\minus Q,\qquad V=Q\minus P.
+\]
+On this face $U,V$ are disjoint nonempty primes. Give every
+bit of $U$ price $p$, and every bit of $V$ price $q$. Use
+\[
+       a_0=|U|+1,\qquad q=a_0^2,\qquad
+       p=a_0,a_0+1,\ldots,q(|V|+1).
+\]
+At each price take a cheapest positive set $R_p$ on the face,
+charging only the free bits. It suffices to scan primes inside
+$P\cup Q$ and remove $H$. Indeed, every positive word on the
+face contains such a prime once $H$ is restored. All prices
+are positive, so each winner is minimal on the face. Fix one
+representative for each pair of counts $(|R\cap U|,|R\cap V|)$
+once and for all. Break any remaining ties by a fixed order of
+count pairs.
+
+At the first price all of $U$ costs less than one bit of $V$,
+so $U$ wins. At the last price $V$ wins by the reverse inequality.
+Offer the nonempty parts $R_p\cap U$ and $R_p\cap V$ of all the
+winners, dropping duplicates. Winners with the same first count
+must have the same second count, since the smaller second count
+would win at both prices. The same holds with the roles reversed.
+Our fixed representatives therefore give at most one block of
+any size from each side.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\begin{scope}[shift={(.7,.47)},x=2cm,y=.89cm]
+\draw[draw=TreeInk!18] (0,4)--(5,4);
+\draw[draw=TreeInk!18] (3,0)--(3,4);
+\draw[darkline,->] (0,0)--(5.32,0);
+\draw[darkline,->] (0,0)--(0,5.21);
+\foreach \n in {1,2,3,4,5}{
+ \draw[darkline] (\n,0)--(\n,-.09);
+ \node[helptext,below] at (\n,-.07) {$\n$};}
+\foreach \n in {1,2,3,4}{
+ \draw[darkline] (0,\n)--(-.045,\n);
+ \node[helptext,left] at (-.038,\n) {$\n$};}
+\draw[TreeInk!54,thin] (0,0)--(1.25,5);
+\draw[TreeInk!54,thin] (0,1)--(4,5);
+\draw[TreeInk!54,thin] (0,4)--(5,4);
+\draw[TreeInk,very thick] (.2,.8)--(.3333333,1.3333333);
+\draw[markline] (.3333333,1.3333333)--(3,4);
+\draw[dashline] (3,4)--(5,4);
+\foreach \x in {.2,.24,.28,.32,.36,.4,.44,.48,.52,.56,.6,.64,.68,.72,.76,.8,.84,.88,.92,.96,1,1.2,1.4,1.6,1.8,2,2.2,2.4,2.6,2.8,3,3.2,3.4,3.6,3.8,4,4.2,4.4,4.6,4.8,5}{
+ \fill[TreeInk] (\x,{min(4*\x,min(\x+1,4))}) circle[radius=1pt];}
+\node[lbl] at (.77,3.38) {$4\lambda$};
+\node[lbl] at (1.99,3.32) {$\lambda+1$};
+\node[lbl] at (4.6,4.37) {$4$};
+\node[emphasis] at (1.67,1.72) {Two selectors};
+\draw[markline,->] (1.61,1.97)--(1.56,2.51);
+\node[helptext,anchor=west] at (1.54,4.93) {Cost in units of $q$};
+\node[helptext,anchor=east] at (5.2,.44) {Price ratio $\lambda=p/q$};
+\end{scope}
+\end{tikzpicture}
+\caption{Two long explanations can hide a short one. The lower
+line at each price gives the winning set. The middle segment
+selects the two controls alone. Dots show a selection of the
+integer prices used by the learner.}
+\label{fig:prices}
+\end{figure}
+
+Suppose no block offered is dense. For any winner $R$, each
+nonempty part contains strictly more data than controls.
+Write $c_p$ for cost at price $p$ on $U$ and $q$ on $V$.
+At least one
+part is nonempty. Integrality leaves a gap of at least one
+unit of that part's price, so
+\begin{equation}\label{eq:gap}
+          2c_p(R\cap C)+a_0\le c_p(R).
+\end{equation}
+This holds at \emph{every} price in the sweep for that winner.
+For adjacent winners $R=R_p$ and $S=R_{p+1}$,
+\[
+ c_p(S)\le c_{p+1}(S)\le c_{p+1}(R)
+          \le c_p(R)+|U|.
+\]
+Apply \eqref{eq:gap} twice at $p$. The union of the two control
+parts has cost at most
+\[
+ c_p\big((R\cup S)\cap C\big)
+       \le c_p(R)+|U|/2-a_0 < c_p(R).
+\]
+This union cannot be positive on the face.
+
+Restore the common high pins. At the control word
+$(H\cup R\cup S)\cap C$ the section with the prescribed data
+pins gives zero when the remaining data are low. Supplying the
+data of $R$ or of $S$ gives one. This word is live. So are the
+two words $(H\cup R)\cap C$ and $(H\cup S)\cap C$, since each
+has a positive completion and is below that live word. All
+three belong to the interval between $P\cap C$ and $Q\cap C$.
+The fixed data pins are exactly the common data high and the
+data outside the two data parts low. Inserting the live upper
+word at every step gives the required path. The endpoint
+blocks $U,V$ contain data, so neither original prime was pure.
+\end{proof}
+
+\subsection{A numerical example}
+Three selectors $a,b,c$ give zero when none is high and one
+when at least two are high. Each singleton chooses a different
+set of four sensors. The three sets share one sensor $z$ and
+otherwise use disjoint triples. A further switch changes the
+selected rule from AND to OR. These are fourteen bits in all.
+
+Write $X,Y$ for the private triples of $a,b$. Use the primes
+$P=\{a,z\}\cup X$ and $Q=\{b,z\}\cup Y$. The switch and the
+third selector are pinned low, and $z$ is high. The three
+minimal possibilities on the face are $U$, $\{a,b\}$ and $V$.
+In units of $q$ their costs are the lines in
+Figure~\ref{fig:prices}. Each endpoint has just one control
+in four positions. In the middle the two one-element blocks
+are both controls. The argument does not need to sample the
+first intersection of lines, which here lies between two
+consecutive prices.
+
+\subsection{One list per relevant bit}
+Fix the prime $P$ with $|\news(P)|\le 2W$ from the small case.
+Take $m=2W+1$ distinct relevant bits $y$ and choose any prime
+$Q_y$ through each. The list for $y$ consists of
+\begin{enumerate}
+\item the singleton $\{y\}$ and the whole set $P$, and
+\item the blocks from Lemma~\ref{le:price} for $P,Q_y$ if they differ.
+\end{enumerate}
+There are at most four blocks of any positive size in a list.
+
+\begin{lemma}[The two alternatives]\label{le:two}
+Under the hypotheses of Theorem~\ref{thm:prime}, either at most
+$L$ controls lie outside $P\cup\news(P)$, or at least $W+1$
+lists contain a dense block.
+\end{lemma}
+
+\begin{proof}
+A pure $P$ is itself dense, since we are at a nonconstant
+function. Otherwise write $(a,D)$ for its label.
+Lemma~\ref{le:small} suffices if the second condition there
+applies. In the remaining case $|\reach(a,D)|\le W$.
+If a list contains no dense block, $y$ is data. When $Q_y=P$,
+it belongs to $D$. Otherwise the price comparison puts it in a
+data prime connected to $(a,D)$ after the prescribed pins.
+Either way $y\in\reach(a,D)$. The names are distinct, leaving
+at most $W$ such lists.
+\end{proof}
+
+\section{Combining guesses and writing the tree}\label{sec:search}
+
+A state is just a proposed set $A$ of controls. Its rank is
+$|A|$, and $r=k-|A|$ is its remaining allowance. In the proof,
+a state is \emph{true} when $A\subseteq C$ for one fixed
+witnessing address. A false state can still return a correct
+tree.
+
+\subsection{What is checked}
+Process every one of the $2^{|A|}$ assignments to $A$ until the
+first section with more than $2W$ relevant names, if any.
+Section~\ref{sec:oracle} gives the required prime lists. Support
+is the union of the primes. If all sections are small, compute
+their exact minimum depths by the following recursion on
+restrictions. A constant has depth zero. Otherwise minimize one
+plus the larger child depth over free tests. Each position is free, low or high. There are at most
+$3^{2W}$ restrictions per section. Require depth at most $r+w$
+on each. If the test succeeds, read $A$ in fixed order and
+attach a fresh table tree at every answer. If a test fails,
+discard this state.
+
+No true state with all small tables is discarded. It could read
+the remaining controls and then at most $w$ data bits. Any
+irrelevant test can be removed by using a fixed answer and
+shortcutting that node. In particular the recursion on the
+support suffices.
+
+If a large section is encountered, use only the first one in a
+fixed order to propose further controls. If $r=0$ or a prime
+on that section has size greater than $r+w$, discard the state.
+Neither happens on a true state. All probes for identifying the
+large section and computing proposals are made during learning.
+They do not appear as extra nodes in the output tree.
+
+\subsection{Finishing from a small pool}
+For the small case try every subset $J\subseteq P\cup\news(P)$
+of size at most $r$. Require a common continuation after adding
+$J$ to the controls already guessed. Give this attempt a budget
+of $\min(L,r-|J|)$ more control guesses. Check \emph{all}
+assignments of $A\cup J$, including those outside the section
+used to find $P$.
+
+Here is a simple search with no additional promise on the
+control settings. At a proposed set of controls, finish if all
+assignments have support at most $w$. Else choose an overflowing
+section. Make further temporary pins that keep its support
+above $w$ until no single such pin is possible. The resulting
+face has support at most $2w+1$. Indeed for any relevant bit
+$i$, all other relevant names are in the union of the two
+supports obtained by testing $i$. Each has size at most $w$.
+It is also enough to stop as soon as the bound $2w+1$ holds.
+
+At a true state some relevant bit of this face is a remaining
+control. If all were data, fixing the remaining controls could
+not change the function, contradicting the width bound. Try
+each relevant bit of the face as a further common control,
+lowering the budget by one and again testing all assignments.
+Reject an unfinished attempt at zero budget. The temporary
+pins were only used to find candidates.
+
+This search succeeds when $J$ consists of the remaining controls
+in the pool and at most $L$ controls lie outside it. A successful
+result on any attempt has depth at most $k+w$. The pool size
+is at most $r+w+2W$. Including all failures, this part costs
+\[
+     2^{O(k+W)}(2w+2)^{O(\min(k,L))}\poly(n+1)
+\]
+per state. There are at most $2w+1$ choices per further guess.
+Checking all assignments of a proposed set at a node costs at
+most $2^k$ repetitions of a local computation. We do not multiply
+that factor down the search.
+
+\subsection{Sending weight forward}
+Process states by increasing rank, starting with weight one at
+$\varnothing$. Combine \emph{all} arrivals at the same set before
+processing it. Ignore a state if its weight is less than
+$2^{-k-1}$. Write $\mu$ for the weight of a retained state.
+
+Use the following transfers if no tree has yet been returned.
+\begin{enumerate}
+\item In the large case of Lemma~\ref{le:walk}, add
+$2v_i\mu/(r m^{4r})$ to $A\cup\{i\}$ for every positive vote.
+\item In the small case use all $m$ lists of
+Lemma~\ref{le:two}. For each block $B$ put $j=\ceil{|B|/2}$.
+If $j\le r$, add $2\mu/m$ to $A\cup D$ for \emph{each}
+$j$-subset $D$ of $B$. Count repeated contributions.
+\end{enumerate}
+All proposed bits are free in the large section that was used.
+Thus the transfers go strictly forward. If all states have
+been processed without success, report failure.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[card] (e) at (.85,1.2) {$\varnothing$};
+\node[card] (a) at (4.1,2.2) {$\{i\}$};
+\node[card] (b) at (4.1,.2) {$\{j\}$};
+\node[card,marked] (ab) at (7.38,1.2) {$\{i,j\}$};
+\draw[darkline,->] (e)--(a);
+\draw[darkline,->] (e)--(b);
+\draw[markline,->] (a)--node[lbl] {$\alpha$} (ab);
+\draw[markline,->] (b)--node[lbl] {$\beta$} (ab);
+\draw[dashline,->] (e)--node[lbl] {$\gamma$} (ab);
+\node[helptext,align=left,anchor=west] at (8.55,1.2) {Apply the cutoff\\to $\alpha+\beta+\gamma$};
+\end{tikzpicture}
+\caption{Two orders of discovering the same pair, and a direct
+guess of the pair. Cutting off each arrow separately could
+discard a set whose total weight is sufficient.}
+\label{fig:weight}
+\end{figure}
+
+\begin{lemma}[No loss of all true states]\label{le:weight}
+Under the promise the search returns a tree.
+\end{lemma}
+\begin{proof}
+Suppose it never returns one. A true retained state sends at
+least its weight to true successors. In the large case this is
+the first inequality of Lemma~\ref{le:walk}. In the small case
+the attempt with the pool did not succeed, so at least $W+1$
+lists have a dense block. Each such block has a $j$-subset of
+remaining controls and $j\le r$. A single such contribution per
+list gives more than $\mu$ in total.
+
+Sum over true states. Their incoming weight is at least one
+plus all transfers between true states. The retained true states
+send at least their entire incoming weight within this family.
+Hence at least one unit of incoming weight must be discarded.
+But there are at most $2^k$ true sets \emph{over all ranks},
+so less than or equal to $1/2$ can be discarded. This proves the
+claim. Figure~\ref{fig:weight} explains why the order of
+combining and discarding matters.
+\end{proof}
+
+\begin{lemma}[Cost of the search]\label{le:cost}
+The number of retained states is $2^{O(k\log(2+b))}$.
+All transfers can use exact integers of polynomial bit length
+in the capped parameters.
+\end{lemma}
+\begin{proof}
+Write $F_i$ for the total incoming weight at rank $i$, before
+discarding. In the large case at most $8b\mu$ goes to the next
+rank, by the second bound of Lemma~\ref{le:walk}. In the small
+case a jump of $j$ arises only from sizes $2j-1,2j$. There are
+at most eight such blocks per list and at most $4^j$ choices
+per block. With $D=68+8b$, we have $F_0=1$ and
+\[
+           F_i\le 8b F_{i-1}
+                   +16\sum_{j=1}^i 4^j F_{i-j}\le D^i
+             \qquad(i\ge1).
+\]
+The induction uses $8b/D+64/(D-4)\le1$.
+At most $2^{k+1}D^i$ states survive at rank $i$.
+Each retained state generates at most $2^{O(k+W)}\poly(n+1)$
+contributions, including arrivals at discarded states.
+Sorting them to combine equal sets stays within the total bound.
+
+Use denominator $M^i$ at rank $i$, where $M=k!\,m^{4k}$.
+For $1\le r\le k$, both $m$ and $r m^{4r}$ divide $M$.
+A jump of $j$ can thus be recorded by multiplying its weight
+factor by $M^j$. Numerators are at most $(DM)^i$, as required.
+\end{proof}
+
+\section{From membership queries to the prime list}\label{sec:oracle}
+
+This section records the oracle details to make clear that the
+algorithm has no access to the address. The following recovery
+argument is from~\cite[Section~4]{forget}. We use the query
+accounting of~\cite[Section~3]{pivots}.
+
+\begin{lemma}\label{le:recover}
+For an increasing function of exact depth at most $d$, its
+positive primes can be listed in $2^{O(d)}\poly(n+1)$ time.
+With any proposed $d$ the procedure can be capped at this cost.
+It then either returns the entire list or reports failure.
+\end{lemma}
+\begin{proof}
+Write the unique multilinear polynomial over the reals as
+$\sum_S c_S x^S$, with $x^S=\prod_{i\in S}x_i$.
+The family of all subsets of supports of nonzero terms is
+called its shadow. A depth-$d$ tree gives at most $2^d$ leaf
+paths, each involving at most $d$ names. Expand the indicators
+of the positive paths. The shadow has at most $4^d$ members, each
+of size at most $d$.
+
+Every positive prime occurs as a monomial. Set its exterior
+low to get an AND on the prime. Likewise, a nonempty minimal set
+of low bits forcing zero, called a negative prime, gives an OR
+when its exterior is high. Its full coefficient is nonzero in
+the restricted polynomial, so the set lies in the shadow.
+Handle constants by querying the two extreme words.
+
+Maintain a downward closed set $\mathcal H$, initially
+$\{\varnothing\}$. For each $S\in\mathcal H$ compute $c_S$
+by summing $(-1)^{|S\minus T|} f(T)$ over $T\subseteq S$.
+The polynomial $G$ using just these terms agrees with $f$
+on $\mathcal H$.
+
+To test $G$, first multiply out $G^2-G$, reducing $x_i^2$ to
+$x_i$. If a coefficient is nonzero, an inclusion-minimal such
+support gives an input where $G$ is not Boolean. Otherwise
+perform the same Boolean test on each $G_{i=1}-G_{i=0}$.
+A failure gives a decreasing edge of $G$, so one endpoint
+disagrees with $f$. When both tests pass, $G$ is increasing
+and Boolean. Check $G$ against $f$ on the complements of all
+members of $\mathcal H$. Agreement proves equality. Indeed
+the shadow of $G$ lies in $\mathcal H$, so the tests and
+interpolation cover its minimal ones and maximal zeros.
+Monotonicity fills the cube between them.
+
+At a disagreement $z$ put $R=f-G$ and start with $S=\varnothing$.
+Maintain a nonzero mixed difference
+\[
+ \partial_S R(z)=
+   \sum_{T\subseteq S}(-1)^{|S\minus T|}R(z\cup T),
+                   \qquad z\cap S=\varnothing.
+\]
+If $S\in\mathcal H$, the difference at the empty exterior is
+zero. Turn on the bits of $z$ successively to find a step from
+zero to nonzero, say from $y$ to $y\cup\{i\}$. The change equals
+$\partial_{S\cup\{i\}}R(y)$. Update $S,z$ accordingly.
+A nonzero mixed difference requires some omitted term containing
+$S$, so each new set belongs to the true shadow. When $S$ is
+outside $\mathcal H$, add it and all its subsets and repeat
+the test. Each restart enlarges the family.
+
+Stop with failure if the size or degree cap is ever exceeded.
+All polynomial products, evaluations, subset sums and restarts
+cost at most $2^{O(d)}\poly(n+1)$. Coefficients are integers
+of magnitude at most $2^d$ before products. After equality
+is established, test the members of $\mathcal H$ for positive
+minimality by single deletions.
+\end{proof}
+
+\begin{lemma}\label{le:cache}
+All logical queries of the learner together can be answered
+using at most $(n+1)s$ actual membership queries.
+\end{lemma}
+\begin{proof}
+Cache minimal ones and maximal zeros. They answer all questions
+above a cached one or below a cached zero. On an uncovered input
+ask for its label, then minimize its ones for label one or
+minimize its zeros for label zero. This uses at most $n$ further
+queries and gives a new boundary point. Two distinct minimal
+ones cannot share a leaf, since their intersection would reach
+it too. Similarly two distinct maximal zeros cannot share one,
+by taking their union. Opposite labels use different leaves.
+Thus at most $s$ boundary points can be found. Keep one cache
+throughout, including failed attempts. Its size is also bounded
+by the number of logical queries, so the time bound needs no
+extra factor in $s$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:prime}]
+The address supplies a depth-$k+w$ comparison, so
+Lemma~\ref{le:recover} succeeds at the root. To apply a restriction
+to the prime list, drop the terms meeting a low pin, remove
+high pins from the remaining terms, then keep only the distinct
+inclusion-minimal terms. This describes precisely the restricted
+function, even on incorrect guesses. Subsequent local operations
+on the list cost $2^{O(k+W)}\poly(n+1)$ per state, apart from
+the separately counted finishing search.
+
+Lemmas~\ref{le:small}--\ref{le:weight} ensure success since the
+hypotheses persist on true states. The terminal tests give
+exactness and depth at most $k+w$ for any success. A fresh copy
+at each answer uses at most $2^{k+w}$ leaves. The cost in
+Lemma~\ref{le:cost}, the finishing search and the cache argument
+give the asserted bounds. All caps are available without the
+promise. Theorems~\ref{thm:local} and~\ref{thm:first} follow.
+\end{proof}
+
+\section{When both alternatives are needed}\label{sec:separate}
+
+We now compare properties of the same function under
+\emph{all} choices of a short address. No control roles are
+prescribed in the lower bounds. We use the following notation.
+For two rules $g,h$ on any data, possibly sharing inputs, write
+$\gear(g,h)$ for the function selected by two new bits,
+\[
+       00\mapsto0,\qquad 10\mapsto g,\qquad
+       01\mapsto h,\qquad 11\mapsto1 .
+\]
+If $g,h$ are increasing, so is $\gear(g,h)$.
+For $m$ selector bits $z_i$ and disjoint blocks $B_i$ of $m$
+data bits each, write $R_m$ for the rule with zero at no
+selection, one at three or more, and at one or two selections
+the OR of the selected conjunctions $\AND(B_i)$.
+
+\begin{lemma}\label{le:forced}
+Suppose $R_m$ can be obtained by fixing other bits, and $C'$
+is any address of width $w'$ for the entire target.
+At most $(w'+|C'|)/m$ selectors are outside $C'$.
+\end{lemma}
+\begin{proof}
+Make the indicated restriction. Set the controlled selectors
+low and the controlled data in the blocks high. Every remaining
+position of a block with an uncontrolled selector can be made
+pivotal by taking only that selector high. These positions all
+belong to the support at one setting of the proposed controls.
+For $t$ uncontrolled selectors their number is at least
+$tm-|C'|$. Pinning additional data to obtain $R_m$ cannot have
+increased the support of any corresponding section.
+\end{proof}
+
+\begin{proposition}[Local choice versus a global choice]\label{pr:two}
+For arbitrarily large $m$ there are increasing functions with
+$k=m+2$, $w=W=2m$, $b=2$ and $L=1$ in
+Theorem~\ref{thm:local}. Suppose we may instead use any address
+of size and width $O(m)$. Neither of the following global
+conditions can then hold for all sufficiently large $m$.
+\begin{enumerate}
+\item At every global prime label the first condition of
+Theorem~\ref{thm:prime} holds with $W=O(m)$.
+\item At every global prime label the second condition holds with
+$L=o(m)$, even allowing arbitrary $b$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Use the same $m$ controls $z_i$ in both branches of $\gear$.
+The first branch is $R_m$. In the second, use the first
+$p=2\ceil{\log m}$ selectors as a word. Below its middle layer
+return zero, and above return one. Assign different middle-layer
+words to $m$ further disjoint blocks $D_j$ of $m$ data bits
+each, all disjoint from the $B_i$. Indeed, choosing one bit
+from each of $p/2$ pairs gives at least $m$ words. On the
+assigned word use $\AND(D_j)$ when $z_{p+1}$ is low and
+$\OR(D_j)$ when it is high. Unassigned middle words give zero.
+Take $m$ large enough that $p+1\le m$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[emphasis] at (2.69,3.47) {First branch};
+\node[emphasis] at (8.85,3.47) {Second branch};
+\foreach \j in {1,2,3}{
+ \node[card,minimum width=29pt] (x\j) at (-.93+1.8*\j,.87) {$B_{\j}$};
+ \node[card,minimum width=29pt,marked] (y\j) at (6.05+1.39*\j,.87) {$D_{\j}$};
+ \node[card,minimum width=29pt,marked] (z\j) at (6.05+1.39*\j,2.52) {$D_{\j}$};
+ \draw[markline,->] (y\j)--(z\j);
+}
+\foreach \j/\c in {1/12,2/13,3/23}{
+ \node[card,minimum width=37pt] (x\c) at (-.93+1.8*\j,2.52)
+  {$B_{\ifnum\j=3 2\else 1\fi},B_{\ifnum\j=1 2\else 3\fi}$};
+}
+\foreach \i/\j in {1/12,1/13,2/12,2/23,3/13,3/23}{
+  \draw[darkline] (x\i)--(x\j);
+}
+\draw[TreeInk!28] (5.84,.34)--(5.84,3.44);
+\node[helptext] at (2.65,.04) {Every pair meets above};
+\node[helptext] at (8.85,.04) {AND below, OR above};
+\end{tikzpicture}
+\caption{Three of the $m$ blocks in each branch. Boxes list
+active blocks. On the left any two singletons can reach their
+pair. On the right a change of rule preserves the block, and
+$m-p-1$ other switches have no effect.}
+\label{fig:family}
+\end{figure}
+
+Both branches are increasing. In the first, at any live word
+two more selections, if available, give one. The other main
+switch also gives one. Thus \eqref{eq:room} holds with $b=2$,
+$L=1$. In the second, comparable live words must have the same
+main switches and the same middle-layer word. Every linked word
+uses just the original block. This proves the upper bound.
+
+Take any proposed address $C'$ of size and width $O(m)$.
+In the first branch write $u$ for its high main switch. The words
+\[
+                         P_i=\{u,z_i\}\cup B_i
+\]
+are global primes. All but $O(1)$ of the $B_i$ have at least one
+remaining data bit. Consider two such indices $i,j$, and project
+their primes onto $C'$. The only possible common data pin is
+$u$, which is set high if it is data. At the union of the two
+control words, with all other free data low, the first branch is
+selected, at most two selectors are on, and neither block is
+complete. Hence the answer is zero. Adding the data of $P_i$
+or of $P_j$ suffices for one. The union and both endpoints remain
+live and give an interval path after the common data pins.
+Thus one label sees at least $m^2-O(m)$ data in its union
+$\reach$, contradicting the first proposed condition.
+
+For the second branch, some $D_j$ retains a data bit.
+There is a global prime consisting of the high main switch,
+the high positions of its assigned word and all of $D_j$.
+The other main switch and $z_{p+1}$ are low. Its data part is a
+nonempty local prime at the projected word. Lemma~\ref{le:forced}
+makes all but $O(1)$ of the $z_i$ controls in $C'$. At least
+$m-p-1-O(1)$ of these are ignored by the second branch.
+Turning on \emph{any} subset of the ignored controls preserves
+the data prime. Indeed the prime itself is still positive, and
+on any proper subset of its data, with other data low, the
+first main switch stays low. If the second main switch stays
+high, the ignored controls have no effect. Otherwise both
+switches are low. This contradicts the second proposed condition.
+\end{proof}
+
+\subsection{Comparison with bounded overlap}
+The preceding family also gives a quantitative distinction
+from the marker condition of~\cite[Section~2]{markers}.
+For a proposed address of size $k'$ write $S(P)$ for the
+union of the supports of all data rules using every position
+of $P$. For an integer $a\ge0$ the earlier test considers
+each set $P$ of $a+1$ data positions and requires
+\[
+ V(P)=\bigcup_{\substack{|Q|=a+1\\|S(P)\cap S(Q)|>a}}Q,
+                       \qquad |V(P)|\le w',
+\]
+with $Q$ also consisting of data, $a\le w'$ and width at
+most $w'$. Here $S(P)$ concerns a set of data positions,
+whereas $S_a$ in Section~1 concerns a control word.
+
+\begin{proposition}\label{pr:markers}
+On the family in Proposition~\ref{pr:two}, the minimum
+$w'+k'\log(2+a)$ over the marker condition and all choices
+of controls is $\Theta(m\log m)$.
+\end{proposition}
+\begin{proof}
+For the upper bound take the displayed address and groups
+$B_i\cup B_j$ for distinct $i,j$, and $D_j$.
+They have size at most $2m$ and distinct groups overlap
+in at most $m$ positions. With $a=m$, any marker that occurs
+in a support belongs to just one group, so one group contains
+each nonempty $V(P)$.
+
+For the lower bound suppose the charge is $O(m\log m)$.
+Lemma~\ref{le:forced} gives $k'\ge m-O(\log m)$.
+All but $O(\log m)$ blocks $B_i$ retain at least $m/2$
+data bits. If $a<m/2$, choose $P$ of size $a+1$ in one
+such block. For any other such block take any $Q$ of the same
+size there. A single section of the proposed address has both
+surviving blocks in its support. Set the first branch, select
+just these two blocks and fix their promoted data high. Any
+selectors now treated as data can be set to the indicated
+values in each witness for relevance. The two remaining
+conjunctions are nonempty, disjoint and together use every
+surviving bit. Hence $S(P)\cap S(Q)$ contains both blocks,
+and $Q\subseteq V(P)$. This forces $w'=\Omega(m^2)$, a
+contradiction. For $a\ge m/2$ the logarithmic term gives
+the claim.
+\end{proof}
+
+\subsection{A logarithmic loss for the combined condition}
+The upper bound in \eqref{eq:time} uses the structural quantity
+\[
+ \charge=W+k\log(2+b)+\min(k,L)\log(2+w).
+\]
+The next example shows that minimizing it over addresses and
+parameters may still cost a logarithmic factor compared with
+a short exact address. The example measures the
+cost of the sufficient condition. It gives no lower bound on
+learning time.
+
+\begin{theorem}\label{thm:gap}
+There are self-dual increasing functions with an address
+of size and width $O(m)$ for which the minimum charge in
+Theorem~\ref{thm:prime}, over all addresses, is
+\[
+                     m\log m+7m+O(\log m).
+\]
+In particular the logarithmic loss persists after reversing
+both the inputs and the answer.
+\end{theorem}
+
+\begin{proof}
+Take two copies of $R_m$ on disjoint variables and put
+$G=\gear(R_m^{(1)},R_m^{(2)})$. Write
+$G^*(X)=1-G(\overline X)$, where complementation is on the
+inputs of $G$. Use $F=\gear(G,G^*)$ with the same inputs
+to $G$ and $G^*$. The definition gives $F^*=F$.
+
+The two sets of selectors and the four main switches form
+an address of size $k=2m+4$ and width at most $w=W=2m$.
+At a live word in either orientation, turning on any off main
+switch gives one. In the active copy, turning on two more
+selectors, if available, also gives one. This follows in the
+dual from the fact that at most two original selectors were
+high before complementation. The $m$ selectors of the unused
+copy are free to change. Thus \eqref{eq:room} holds with
+$b=2,L=m+1$. Substitution gives
+\[
+        2m+2(2m+4)+(m+1)\log(2+2m)
+                   =m\log m+7m+O(\log m).
+\]
+
+Take a minimizing address $C'$ and bounds, so
+$|C'|\le k=O(m\log m)$ and $w\le W=O(m\log m)$.
+Both copies of $R_m$ are restrictions. By
+Lemma~\ref{le:forced} all but $O(\log m)$ selectors in
+\emph{each} copy are in $C'$. Choose two blocks in the first
+copy each with only $O(\log m)$ promoted positions. This is
+possible by averaging. Activating the two together as in
+Proposition~\ref{pr:markers} gives $w\ge2m-O(\log m)$.
+
+Take the global prime selecting the first of those blocks.
+It consists of two high main switches, a selector and the
+block. The proof of Proposition~\ref{pr:two} gives a union of
+size $m^2-O(m\log m)$ for its label. The extra high main
+switch is simply another common position. Thus the first
+condition in Theorem~\ref{thm:prime} fails. The data prime
+persists when any subset of the $m-O(\log m)$ controlled
+selectors of the second copy is turned on. Indeed neither
+of the two other main switches is high, even on subsets used
+to test minimality. Thus $L\ge m-O(\log m)$.
+
+If $b=1$, one more controlled selector from the first copy
+also preserves the prime. Its own block has all bits low,
+so it cannot give a new positive subset. Taking all other
+controlled selectors in both copies as $T$ gives
+$L\ge2m-O(\log m)$, contradicting the upper bound on the
+charge for large $m$. Hence $b\ge2$.
+
+The final term in $\charge$ is now at least
+$m\log m+m-O((\log m)^2)$. Subtracting from the upper bound
+gives $W+k\log(2+b)=O(m)$. Repeating the forced-selector
+and averaging estimates with $k,W=O(m)$ improves all three
+bounds to
+\[
+         k\ge2m-O(1),\qquad w\ge2m-O(1),\qquad L\ge m-O(1).
+\]
+Since $W\ge w$ and $\log(2+b)\ge2$, these give the stated
+lower bound.
+\end{proof}
+
+\begin{remark}[Which conclusions are algorithmic?]
+Both families separate structural conditions. Both also admit
+an $O(m)$ charge under the earlier activation search
+of~\cite{pivots}. In the first family a rule consisting of the
+OR of two specified block conjunctions has maximal support and
+occurs at a unique control word. Its activation reads every
+control. In the self-dual family a corresponding first-copy
+rule reads the four main switches and the first $m$ selectors.
+It differs from its dual, an AND of two ORs, for $m\ge2$.
+Any child still requiring work uses the second copy in one
+orientation. The same choice there reads the remaining
+selectors. Each step has charge $O(m)$.
+
+The displayed functions admit small trees already by stopping
+on a third selection. A guarantee of time $2^{O(m)}\poly(n+1)$
+alone need not be polynomial in their minimum leaf count.
+For versions in that regime replace just the first conjunction
+of each $R_m$ by a threshold of $\ceil{m/2}$ on that block.
+Its restriction alone has $\binom{m}{\ceil{m/2}}$ minimal
+positive inputs, forcing exponentially many leaves. The upper
+bounds are unchanged. Use only the other $m-1$ ordinary blocks
+in the lower bounds. This loses at most one forced selector and
+$m$ positions per copy, which the estimates allow.
+\end{remark}
+
+\section{Verification and open questions}
+
+\subsection{Examples and checks}
+The proof does not use a finite census. We describe the tests
+to distinguish the structural guarantees from the behavior of a
+particular implementation. The membership routine uses integers
+as bit masks. Within a rank it visits sets in increasing order
+of their masks. The output is expanded into an ordinary tree.
+
+\begin{table}[!ht]
+\centering
+\caption{Exact recovery from the membership oracle. The last
+column counts actual queries with the cache, including those for
+minimization. Every input was also checked independently.}
+\label{tab:test}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Rule & Inputs & Depth & Leaves & Queries\\
+\midrule
+Four selectors, Figure~\ref{fig:walk} & $256$ & 6 & 32 & 112\\
+Two alternatives, Figure~\ref{fig:device} & $512$ & 7 & 49 & 104\\
+Three triples, Figure~\ref{fig:prices} & $16\,384$ & 8 & 40 & 293\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:test} uses the polynomial recovery algorithm
+even on the smallest cube. On the nine-bit device the interval
+count at a singleton selection is three and the largest $T$ in
+\eqref{eq:room} with $b=2$ has size one. With $u,v$ set to
+$10$ and all $z_i$ low the two numbers are one and three.
+Thus neither test alone works with $W=2$, $L=1$ on the displayed
+address. A separate run obtaining the primes from the full cube
+with the cache made $97$ queries and produced the same tree.
+
+For all $199$ increasing functions on zero through four bits,
+there are $2\,880$ choices of function and control set.
+The tests compute the actual active sets and links directly
+from the truth tables. Varying the parameter promises yielded
+$7\,454$ output trees with $58\,131$ leaves in total.
+All $115\,492$ tree-input pairs agreed. We also compared
+the vote calculation with explicit enumeration on short
+walks. The fourteen-bit
+example exercises an interior price winner absent in the small
+census. A separate check on the same small cubes examined all
+$44\,398$ choices of controls and their partial assignments.
+Among $25\,708$ prime lifts, $5\,362$ used a proper subset
+of the available high pins. This check uses the additional data
+pins from Lemma~\ref{le:lift}.
+
+One larger test supplies the compiler with the five primes
+of a thirty-five-bit rule. Two selectors give the constant
+answers at $00,11$ and choose different sixteen-bit conjunctions
+at $10,01$. A third switch removes one input from the selected
+conjunction. The cutoff discards one state, and the resulting
+tree has depth nineteen and $101$ leaves. At every leaf, the
+two extreme completions of its path were compared with the
+original formula. By monotonicity these checks cover all $2^{35}$
+inputs. This test begins with the prime list and omits recovery.
+
+\subsection{Formal scope}
+Companion Lean~4 proofs cover the integer sweep, its count of
+blocks, the interval path without the extra data pins, and the
+local choice in Theorem~\ref{thm:local} under restrictions.
+They include the vote bounds on walks and a finite conservation
+lemma for the pruning step. They do not verify the Python
+program. The sharper label condition in Theorem~\ref{thm:prime},
+the assembly of the full search, its time and query analysis,
+and the asymptotic examples are proved here on paper.
+
+\subsection{What remains}
+The votes of Lemma~\ref{le:walk} require only the address width.
+The difficulty is a prime with few available short moves.
+When the learner cannot finish from its small pool, the price
+comparison localizes the possible failures to data reachable
+from that prime. In general this set can be large. A sufficient lower bound on
+the weight sent to true descendants in this last case would
+extend the search, provided the total sent at each increment
+still grows at most exponentially in that increment.
+
+Even a solution for arbitrary short addresses would leave a
+second issue in the question of Blanc, Lange, Qiao and Tan.
+A leaf bound does not imply a logarithmic exact depth, as an
+OR already shows. Truncating a comparison tree controls its
+uniform error, but membership queries return the original
+target, including on inputs that reach the removed paths.
+A general learner must account for those answers and still
+pay for every copy in the output.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{forget}
+N.~Abdul-Hadi.
+\href{https://github.com/nazeeh111/open-mathematics/blob/23adc533153865c2ae5d2faf4be4be32f7b9ae70/problems/23-decision-tree-learning/gate-rank/restrictions.pdf}{Forgetting tests in monotone decision tree learning}.
+Preprint, 2026.
+
+\bibitem{repairs}
+N.~Abdul-Hadi.
+\href{https://github.com/nazeeh111/open-mathematics/blob/51c02ad1526bf910893dc28c361e8ddc16a3027f/problems/23-decision-tree-learning/hidden-address/address.pdf}{Finding a hidden address in a monotone decision tree}.
+Preprint, 2026.
+
+\bibitem{pivots}
+N.~Abdul-Hadi.
+\href{https://github.com/nazeeh111/open-mathematics/blob/da57c359c5dfab4c4ecdb8cbce5b4f1b6bacece3/problems/23-decision-tree-learning/gate-rank/pivots.pdf}{Hidden addresses and fixed pivot orders in monotone decision tree learning}.
+Preprint, 2026.
+
+\bibitem{markers}
+N.~Abdul-Hadi.
+\href{https://github.com/nazeeh111/open-mathematics/blob/dd1d17f1500e00fad55bedb83e9c6d70371b8d7f/problems/23-decision-tree-learning/gate-rank/markers.pdf}{Learning monotone decision trees by comparing small rules}.
+Preprint, 2026.
+
+\bibitem{almost}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Properly learning decision trees in almost polynomial time.
+\arx{2109.00637}, 2021.
+
+\bibitem{blqt}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Open problem: Properly learning decision trees in polynomial time?
+\href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{Proceedings of the 35th Conference on Learning Theory},
+PMLR \textbf{178} (2022), 5619--5623.
+\end{thebibliography}
+\end{document}
