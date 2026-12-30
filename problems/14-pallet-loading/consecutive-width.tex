@@ -1,0 +1,948 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.15in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Consecutive optimal counts in pallet loading},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\ind}[1]{[\,#1\,]}
+\newcommand{\tA}{\mathsf A}
+\newcommand{\tB}{\mathsf B}
+\definecolor{ink}{HTML}{18333E}
+\definecolor{tint}{HTML}{B2DDE2}
+\definecolor{darktint}{HTML}{4A939E}
+\definecolor{gold}{HTML}{F9E6B9}
+\definecolor{deep}{HTML}{064E5E}
+\definecolor{umber}{HTML}{83461D}
+\definecolor{quiet}{HTML}{526A71}
+\tikzset{plate/.style={font=\small,text=ink,line join=round,
+ line cap=round,>=Stealth}, edge/.style={ink,line width=.55pt},
+ fine/.style={ink!60,line width=.32pt},
+ guide/.style={quiet,densely dashed,line width=.5pt}}
+\setlength{\emergencystretch}{1.65em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title[Consecutive optimal counts in pallet loading]{Consecutive optimal counts in pallet loading}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 90C27. Secondary 52C15, 68Q25}
+\keywords{Pallet loading, congruent rectangles, line bounds, binary certificates}
+\date{}
+\begin{document}
+\begin{abstract}
+Fix the height of a pallet and the two sides of a tile.
+How does the largest number of tiles change as the pallet
+gets narrower? We exhibit a family with an exponential
+number of consecutive optimal counts as a function of the
+binary input length. For each count we give an interval
+of widths where it is optimal. Between these intervals the
+lower and upper counts differ by at most one. Near one
+reference width we locate two changes exactly and a third
+to within one unit. The upper bounds count each horizontal
+tile on sampled columns and then on sampled rows.
+The layouts recover width at specified heights by placing
+narrower rows beside columns of upright tiles. Certificates
+permit polynomial bit-time verification and direct access
+to any tile without expanding the packing.
+\end{abstract}
+\maketitle
+
+\section{Locating the changes of optimum}
+
+Can \(4587\) tiles of size \(121\times129\) fit on a pallet
+of size \(25\,149\times2847\)? The area leaves \(720\) square
+units to spare. We prove that one tile must be left out.
+Adding two units to the width suffices for all \(4587\).
+Table~\ref{tab:opening} places this question among the nearby
+changes of optimum.
+
+\begin{table}[h]
+\centering
+\caption{The optimum at height \(2847\) for \(121\times129\)
+tiles. The two bounds agree at all widths except \(25\,150\).}
+\label{tab:opening}
+\smallskip
+\begin{tabular}{r|cc}
+Pallet width & Attained & Upper bound\\ \hline
+\(25\,149\) & 4586 & 4586\\
+\(25\,150\) & 4586 & 4587\\
+\(25\,151\)--\(25\,155\) & 4587 & 4587\\
+\(25\,156\)--\(25\,159\) & 4588 & 4588\\
+\(25\,160\)--\(25\,163\) & 4589 & 4589
+\end{tabular}
+\end{table}
+
+The two pallet dimensions, the two tile lengths and the
+requested count are positive integers written in binary. Tile edges are parallel to the
+pallet edges. Each tile may turn through a right angle.
+Translations are real, and only interior overlap is
+forbidden. Neither orientation counts nor any partition
+into rows is imposed on a competing packing. The general
+complexity question in \cite{TOPP} remains open
+\cite{Marenco}.
+
+Line restrictions have a long history in upper bounds
+for pallet loading \cite{LA,Nel}. Here we sample whole
+sets of parallel lines at a time. The column samples
+constrain the possible orientation totals. A second
+calculation on rows then loses a full tile incidence
+in each of many samples.
+
+\subsection{Three changes near one width}
+
+Let \(s\ge5\) be an integer and \(e\in\{1,2\}\). Set
+\[
+ q=2s-1,\qquad p=q+1,\qquad t=q-e,\qquad m=q+s .
+\]
+Set the tile lengths \(a,b\), height \(H\), reference
+width \(W_0\) and count \(N\) by
+\begin{equation}\label{data}
+\begin{aligned}
+ a&=qs+1, & b&=ps+1, & H&=qa+sb,\\
+ U&=qb=pa-1, & W_0&=tU, & N&=t(q^2+sp).
+\end{aligned}
+\end{equation}
+A horizontal tile has width \(b\) and height \(a\). A vertical
+tile has width \(a\) and height \(b\). A row of \(q\) horizontal
+tiles has width \(U\). A row of \(p\) vertical tiles has width
+\(U+1\). We call these short and long rows, according to height.
+A stack of \(q\) short and \(s\) long rows has height \(H\)
+and \(N/t\) tiles. The width needed for \(t\) such stacks
+depends on where the long rows occur.
+
+Write \(x=W_0-W\) for the width saved relative to \(W_0\).
+We use \(\ind{C}=1\) when condition \(C\) holds and zero otherwise.
+Put
+\begin{equation}\label{defs}
+\begin{gathered}
+ R=\min(t-2,s+1),\qquad g=4\ind{s\ge17},\qquad r=t-2-R-g,\\
+ X=\fl{\frac{a+1+es-t}{m+1}},\qquad
+ L=s-3-\ind{g>0}-\ce{\frac{(s+1)r}{m}} .
+\end{gathered}
+\end{equation}
+
+\begin{theorem}\label{main}
+The least width for \(N-2\) tiles at height \(H\) lies in
+\[
+ [W_0-X,W_0-L],\qquad X-1\le L\le X\le s-2.
+\]
+For integer widths with \(0\le x\le s-2\) the maximum count
+lies between
+\begin{equation}\label{left}
+  N-2-\ind{x>L}\quad\text{and}\quad N-2-\ind{x>X}.
+\end{equation}
+\end{theorem}
+
+The estimate of seven undecided widths for this count in
+\cite[Theorem~1.2]{Two} is thus reduced to one. That theorem
+also gives the two thresholds at larger widths. More precisely,
+set
+\[
+ d_*=\ce{2s/3}+\ind{e=1,\ 3\mid s,\ s\ge12}
+             -\ind{e=2,\ s\in\{5,8,11\}} .
+\]
+Then for \(-s\le x<0\) the maximum is
+\(N-1+\ind{-x\ge d_*}\). At \(x=0\) it is \(N-2\)
+by \cite[Theorem~1.1]{Two}. Combining these facts with
+Theorem~\ref{main} leaves at most one undecided request
+for fixed \(s,e\) throughout \(-s\le x\le s-2\).
+It is \(N-2\) at \(x=X\) if \(L<X\).
+The opening example has \(s=8,\ e=2,\ X=5,\ L=4\).
+
+\subsection{Many consecutive counts}
+
+For the longer range, let
+\begin{equation}\label{Xd}
+ d_{\max}=\fl{\frac{3s-2}{7}},\qquad
+ X_d=\fl{\frac{d a-(s+1)t}{m+1}} .
+\end{equation}
+In particular \(X_2=X\) since \(a-st=1+es\).
+For each successive count we give two endpoints.
+Savings above \(X_d\) are impossible for \(N-d\)
+tiles. Savings through \(L_d\) are attained by a layout
+described in Section~\ref{sequence}.
+
+\begin{theorem}\label{sequenceThm}
+Let \(s\ge64\) and \(3\le d\le d_{\max}\).
+At integer savings \(X_{d-1}<x\le X_d\), the maximum
+count is either \(N-d\) or \(N-d-1\). On
+\[
+          X_{d-1}<x\le L_d,\qquad L_d-X_{d-1}>s/4 ,
+\]
+the answer is exactly \(N-d\). Here \(L_d\le X_d\)
+is given explicitly in \eqref{Ld}. One can compute
+the applicable \(d\) and both bounds directly from the
+input, in polynomial bit time.
+\end{theorem}
+
+For example, at \(s=64,\ e=2\) we have
+\[
+  a=8129,\quad b=8193,\quad H=1\,556\,735,\quad
+  W_0=130\,063\,875,\quad N=3\,040\,125 .
+\]
+Theorem~\ref{sequenceThm} covers \(43\le x\le1100\).
+Among these \(1058\) widths there are \(809\) at which
+the bounds coincide. Every one of the \(25\) counts from
+\(N-3\) through \(N-27\) occurs as an optimum.
+Figure~\ref{fig:levels} shows the start of the sequence.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[plate,x=.029cm,y=.50cm]
+\foreach \u in {50,100,150,200,250,300,350,400,450}{
+ \draw[guide,quiet!50] (\u,0)--(\u,10.65);
+ \draw[edge] (\u,0)--(\u,-.2) node[below]{\(\u\)};}
+\draw[edge] (27,10.65)--(27,0)--(471,0);
+\foreach \d/\l/\r/\t in {3/43/62/84,4/85/126/127,5/128/167/169,6/170/189/211,7/212/253/254,8/255/293/296,9/297/316/338,10/339/379/381,11/382/420/423,12/424/443/465}{
+ \node[anchor=east] at (25,{13-\d}) {\(\d\)};
+ \draw[deep,line width=2.3pt,line cap=butt]
+      ({\l-.5},{13-\d})--({\r+.5},{13-\d});
+ \filldraw[edge,fill=gold] ({\r+.5},{13-\d-.19})
+       rectangle ({\t+.5},{13-\d+.19});
+}
+\node[anchor=west,font=\small\bfseries] at (22,11.45) {Tiles lost from \(N\)};
+\draw[deep,line width=2.3pt] (228,11.45)--(245,11.45);
+\node[anchor=west] at (250,11.45) {Exact};
+\filldraw[edge,fill=gold] (302,11.26) rectangle (319,11.64);
+\node[anchor=west] at (324,11.45) {One tile undecided};
+\node at (250,-1.7) {Width saved, \(x=W_0-W\)};
+\end{tikzpicture}
+\caption{The first ten intervals at \(s=64,\ e=2\).
+The dark segment on line \(d\) certifies \(N-d\) as
+the optimum. In the outlined part \(N-d-1\) tiles fit
+and the upper bound is \(N-d\).}
+\label{fig:levels}
+\end{figure}
+
+\section{One horizontal tile in two samples}\label{sampling}
+
+We count each horizontal tile once in each of two different
+sampling procedures. Intervals include their lower endpoint
+and exclude their upper endpoint. Thus a set of lines spaced
+by the width of a tile meets it exactly once when the lines
+are vertical. The analogous statement holds with heights
+and horizontal lines. Varying the first line over a full
+period and integrating the sum on the lines recovers the
+ordinary integral on the whole pallet.
+
+\begin{lemma}\label{exclude}
+For \(d=2\) or \(3\le d\le d_{\max}\), width
+\(W_0-X_d-1\) cannot hold \(N-d\) tiles.
+\end{lemma}
+\begin{proof}
+Take \(x=X_d+1,\ W=W_0-x\). First observe that
+\begin{equation}\label{expand}
+ X_d=\fl{\frac{2s(d-1)}{3}+\frac{e-d-1}{3}
+            +\frac{d+e+1}{3s}}\le\frac{2s(d-1)}{3}.
+\end{equation}
+Indeed \(s(d+1-e)\ge d+e+1\) for \(s\ge5,\ d\ge2\).
+For \(d\le d_{\max}\) we get
+\begin{equation}\label{needed}
+             t+2x\le\frac{s(4d+2)}3\le s(s-d).
+\end{equation}
+The only additional case is \(s=5,\ d=2\), where
+\((t,x)=(8,3)\) or \((7,4)\) and \(t+2x\le s(s-d)\)
+still holds. In all cases \(t+x<sq<a\).
+
+Suppose the tiles fit. Write the horizontal and vertical
+totals using an integer \(z\) as
+\[
+             k=q^2t-z,\qquad \ell=spt-d+z .
+\]
+
+\par\smallskip\noindent\textit{Columns at spacing \(b\).}
+At most \(m\) tiles meet a column since
+\(H=ma+s^2<(m+1)a\). At that count at most \(s\) are
+vertical. Thus every full column has at least \(q\)
+horizontal tiles. Call \(m\) minus the column count
+the deficiency. Its integral is
+\begin{equation}\label{D}
+ D=mW-bk-a\ell=D_0+sz,\qquad D_0=da-st-mx<t+x .
+\end{equation}
+The strict inequality uses \(x=X_d+1\).
+
+Consider all columns in the pallet with coordinates
+in \(v+b\mathbb Z\) for a fixed \(0\le v<b\).
+Together they see exactly \(k\) horizontal tiles. At
+most \(\fl{k/q}\) of them can be full. The remaining
+columns contribute at least one unit of deficiency each.
+Integrating in \(v\), we find
+\[
+ D\ge W-b\fl{k/q}=bw-x,\qquad
+ w=\ce{z/q},\qquad u=qw-z\in[0,q).
+\]
+If \(w<0\), then \(D<t+x-sq<0\), impossible. Thus
+\(w,u\) are nonnegative integers satisfying
+\begin{equation}\label{small}
+ (s+1)w+su\le D_0+x<t+2x\le s(s-d).
+\end{equation}
+
+\par\smallskip\noindent\textit{Rows at spacing \(a\).}
+Now take all rows with heights in \(v+a\mathbb Z\),
+where \(0\le v<a\). Each horizontal tile is seen once
+and uses width \(b\) on its row. In a sample of \(i\)
+rows the number of vertical incidences is therefore at
+most \(\fl{(iW-bk)/a}\). There are \(m+1\) rows for
+\(v<s^2\) and \(m\) otherwise. The two relevant identities are
+\[
+ mW-bk=a(\ell+w)+D_0-su-w,\qquad W=pta-t-x .
+\]
+Since \(D_0-su-w<t+x<a\), the incidence bounds are
+\(\ell+w\) on \(m\) rows and \(\ell+w+pt-1\) on
+\(m+1\) rows. Each vertical tile has height \(b\),
+so integrating gives
+\[
+ b\ell\le a(\ell+w)+s^2(pt-1).
+\]
+Substitute \(\ell=spt-d+qw-u\) and cancel terms to get
+\(s(s-d)\le su+w\), a contradiction.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[plate,x=.085cm,y=.73cm]
+\node[anchor=west,font=\small\bfseries] at (0,4.15)
+ {Height of the first sampled row};
+\fill[tint] (0,2.75) rectangle (64,3.64);
+\fill[gold] (64,2.75) rectangle (121,3.64);
+\draw[edge] (0,2.75) rectangle (121,3.64)
+ (64,2.75)--(64,3.64);
+\node at (32,3.195) {\(24\) rows};
+\node at (92.5,3.195) {\(23\) rows};
+\foreach \x in {0,64,121}
+ {\draw[edge] (\x,2.75)--(\x,2.6) node[below]{\(\x\)};}
+\node at (32,1.65) {At most \(1869\) hits};
+\node at (92.5,1.65) {At most \(1662\) hits};
+\draw[edge,->] (32,1.25)--(32,1)--(55,.6);
+\draw[edge,->] (92.5,1.25)--(92.5,1)--(67,.6);
+\node at (60.5,.22) {\(64\cdot1869+57\cdot1662=214\,350\)};
+\end{tikzpicture}
+\caption{Width \(25\,149\). Each horizontal tile meets one
+sampled row. The vertical tiles would need \(214\,398\) hits
+after integration, exceeding the available count by \(48\).}
+\label{fig:sample}
+\end{figure}
+
+In the opening example at width \(25\,149\), we have
+\(x=6,\ D_0=0\). Inequality~\eqref{small} forces
+\(w=u=0\). The orientation totals would have to be
+\(k=2925,\ \ell=1662\). Figure~\ref{fig:sample} shows the
+last calculation. The two sample sizes differ by one, yet
+the extra row has room for only \(207\) further hits.
+
+Rounding each lower coordinate down preserves all separating
+inequalities because the tile lengths are integers. It cannot
+increase the required width or height. Thus the least possible
+width is an integer. By monotonicity Lemma~\ref{exclude} proves
+the lower bound \(W_0-X_d\) for \(N-d\) tiles.
+
+\section{How a lost tile returns usable width}\label{geometry}
+
+We use a \emph{lane}, a stack of rows that permits a change
+of horizontal position between successive rows.
+In an ordinary lane each short row has \(q\) tiles
+and each long row has \(p\). A budget of \(D\) units for
+\(v\) ordinary lanes means an available width of \(vU+D\).
+The following form of the circular construction will suffice.
+
+\begin{lemma}[{\cite[Lemma~3.1]{Two}}]\label{circle}
+Let \(i,j\ge1\) count the short and long rows in each lane,
+with \(j(b-a)<a\). For positive integers \(D,v\), if
+\[
+                 v(j+1)\le D(i+j),
+\]
+the \(v\) lanes fit in width \(vU+D\) at height \(ia+jb\).
+The layout permits polynomial bit-time access to any tile.
+\end{lemma}
+
+The construction in \cite{Two} puts intervals of length
+\(jb\) on an axis of height \(D(ia+jb)\). Folding this axis
+into \(D\) periods gives a lane per interval. A lane has one
+consecutive run of long rows, possibly split at the boundary
+of the period. The cited lemma allows \(i<j\). This is useful
+in the upper part of the construction below. If \(i=0\),
+use one unit per lane. If \(j=0\), no extra width is needed.
+
+\subsection{A column and a narrower lane}
+
+Take \(d=2\) or \(3\). On the left put \(d\) vertical
+columns of \(m-1\) tiles each. They fit since
+\[
+                   H-(m-1)b=s+1 .
+\]
+Beside them place \(d\) lanes with one fewer tile in every
+row. A short row now contains \(q-1\) horizontal tiles
+and a long row contains \(p-1=q\) vertical tiles.
+Their widths are respectively \(C\) and \(C+P\), where
+\[
+                C=(q-1)b,\qquad P=s+1 .
+\]
+Each narrow lane still has \(q\) short and \(s\) long rows.
+Taking away one tile per row and putting back a vertical
+column loses exactly one tile, as
+\[
+           q(q-1)+s(p-1)+(m-1)=q^2+sp-1 .
+\]
+Together the \(d\) columns and the \(d\) narrow lanes
+have base width \(d(a+C)=d(U-s)\). We must pay the extra
+\(P\) only where a long row requires it.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[plate,x=.81cm,y=.29cm]
+% The height coordinates use a=121 and b=129, scaled by 121.
+\pgfmathsetmacro{\sl}{129/121}
+\pgfmathsetmacro{\hA}{8*\sl}
+\pgfmathsetmacro{\hB}{9+8*\sl}
+\pgfmathsetmacro{\hC}{15+3*\sl}
+\pgfmathsetmacro{\H}{15+8*\sl}
+\pgfmathsetmacro{\endbars}{22*\sl}
+\foreach \x in {0,.34,.68} {
+ \fill[gold] (\x,0) rectangle ({\x+.34},\endbars);
+ \foreach \r in {1,...,21}
+  {\draw[fine] (\x,{\r*\sl})--({\x+.34},{\r*\sl});}
+ \draw[edge] (\x,0) rectangle ({\x+.34},\endbars);
+}
+% Generic narrow runs use numeric lengths.
+\newcommand{\shortitem}[3]{%
+ \filldraw[edge,fill=quiet!10] (#1,#2) rectangle ({#1+2.25},{#2+#3});
+ \node at ({#1+1.125},{#2+#3/2}) {\(#3\tA\)};}
+\newcommand{\longitem}[3]{%
+ \filldraw[edge,fill=tint] (#1,#2) rectangle ({#1+3},{#2+#3*\sl});
+ \node at ({#1+1.5},{#2+#3*\sl/2}) {\(#3\tB\)};}
+\longitem{1.02}{0}{8}
+\shortitem{1.02}{\hA}{15}
+\shortitem{4.02}{0}{9}
+\longitem{3.27}{9}{8}
+\shortitem{3.27}{\hB}{6}
+\shortitem{6.27}{0}{15}
+\longitem{6.27}{15}{3}
+\longitem{5.52}{\hC}{5}
+\draw[edge] (0,0) rectangle (9.27,\H);
+\draw[guide] (5.52,15)--(9.7,15);
+\draw[guide] (5.52,\hC)--(9.7,\hC);
+\draw[<->,edge] (9.6,15)--(9.6,\hC);
+\node[anchor=west] at (9.9,{(15+\hC)/2}) {Two extras};
+\node[anchor=west] at (9.9,9) {One extra};
+\node[anchor=west] at (9.9,21) {One extra};
+\foreach \x/\n in {2.14/1,4.40/2,6.65/3}
+ {\node at (\x,{\H+1.4}) {Lane \(\n\)};}
+\draw[edge,<->] (0,-1.1)--(1.02,-1.1);
+\node[anchor=north] at (.51,-1.1) {\(3a\)};
+\draw[edge,<->] (1.02,-1.1)--(7.77,-1.1);
+\node[anchor=north] at (4.395,-1.1) {\(3C\)};
+\draw[edge,<->] (7.77,-1.1)--(9.27,-1.1);
+\node[anchor=north] at (8.52,-1.1) {\(2P\)};
+\end{tikzpicture}
+\caption{Three narrow lanes for \(s=8\). A short row is
+\(\tA\), a long row \(\tB\). The height coordinates are
+to scale. The extra width \(P\) is exaggerated. A second
+extra unit of size \(P\) is needed only during the first
+three long rows of lane 3.}
+\label{fig:lanes}
+\end{figure}
+
+Write \(n\tA_o\) or \(n\tB_o\) for \(n\) consecutive short
+or long rows, respectively, at offset \(o\) from the left
+edge of the lane's base width \(C\). The runs are listed
+from the bottom up.
+\begin{equation}\label{runs}
+\begin{array}{c|l}
+\text{Lane}&\text{Runs}\\ \hline
+1 &s\tB_0,\ q\tA_0\\
+2 &P\tA_P,\ s\tB_0,\ (q-P)\tA_0\\
+3 &q\tA_P,\ 3\tB_P,\ (s-3)\tB_0
+\end{array}
+\end{equation}
+Omit lane 3 when \(d=2\).
+There is no overlap because
+\[
+                     sb<Pa,\qquad Pa+sb<qa+3b .
+\]
+In fact lane 1 releases width \(P\) before lane 2 moves
+left. Lane 2 releases the same amount before lane 3 moves
+left. For \(d=2\), one extra \(P\) suffices below height
+\(Pa+sb\) and none above. For \(d=3\), one extra \(P\)
+suffices outside \([qa,qa+3b)\), with two extra there.
+Figure~\ref{fig:lanes} shows the latter case.
+
+\section{Using the returned width}
+
+In both layouts the remaining \(t-d\) ordinary lanes
+must each supply \(q\) short and \(s\) long rows.
+With \eqref{runs} this gives exactly \(N-d\) tiles.
+The ordinary lanes may share the space above the
+narrow lanes whenever those lanes move to the left.
+
+\begin{lemma}\label{two}
+The count \(N-2\) fits at width \(W_0-L\).
+\end{lemma}
+\begin{proof}
+Use two narrow lanes. The first group of ordinary lanes
+starts at horizontal coordinate
+\[
+                    Z=2(U-s)+P=2U-s+1 .
+\]
+Use \(R,g,r\) from \eqref{defs}. In the first \(R\)
+lanes put \(q\) short and three long rows per lane below
+height \(Y_1=qa+3b\). A budget of two suffices by
+Lemma~\ref{circle} since \(2(q+3)/4=s+1\).
+Above \(Y_1\), put the \(s-3\) remaining long rows
+of every lane in one grid starting at \(Z-P\).
+This fits since \(Y_1>Pa+sb\). Its right edge is
+\[
+                   Z-P+RU+R\le Z+RU .
+\]
+The bound for the lower part was \(Z+RU+2\).
+Thus two units at the right of the group are available
+above \(Y_1\).
+
+When \(g=4\), put \(j=\ce{(s+13)/4}\). Then
+\(s+13\le4j\le2s-2\) since \(4j\le s+16\le2s-1\) and \(4j\) is even. Start four
+more lanes at \(Z+RU+2\), with \(2s+2-j\) short rows
+and \(j\) long rows in each up to height
+\[
+                 Y_2=(2s+2-j)a+jb .
+\]
+Their budget is one by \(4(j+1)\le 2s+2\).
+Each lane now needs \(j-3\) short and \(s-j\) long rows,
+with budget three by
+\[
+                      4(s-j+1)\le3(s-3).
+\]
+Both bounds follow from Lemma~\ref{circle}.
+Start this upper group two units farther left,
+which is possible since \(Y_2-Y_1=(j-3)s\ge0\).
+The right edge stays within \(Z+(R+4)U+3\).
+Figure~\ref{fig:steps} illustrates the two shifts.
+
+Finally \(r=t-2-R-g\ge0\). For \(r>0\) use \(r\)
+ordinary lanes across the entire height at a cost
+of \(\ce{(s+1)r/m}\) units beyond their base widths.
+Adding the widths gives \(W_0-L\).
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[plate,x=.88cm,y=.70cm]
+\filldraw[edge,fill=quiet!12] (0,0)--(3.4,0)--(3.4,3)--(2.2,3)--(2.2,6.6)--(0,6.6)--cycle;
+\filldraw[edge,fill=tint] (3.4,0) rectangle (7.7,3.9);
+\filldraw[edge,fill=tint!60] (2.2,3.9) rectangle (7.1,6.6);
+\filldraw[edge,fill=gold] (7.7,0) rectangle (10.3,4.8);
+\filldraw[edge,fill=gold!65] (7.1,4.8) rectangle (10.3,6.6);
+\filldraw[edge,fill=quiet!8] (10.3,0) rectangle (12.45,6.6);
+\draw[edge] (0,0) rectangle (12.45,6.6);
+\node[align=center] at (1.55,1.45) {Columns\\and narrow\\lanes};
+\node at (5.55,1.95) {\(R\) lanes};
+\node[align=center] at (9,2.35) {Four\\lanes};
+\node at (11.375,3.3) {\(r\) lanes};
+\node at (4.65,5.25) {All long};
+\node at (9.05,5.89) {Budget three};
+\draw[guide] (3.4,3)--(3.4,4.9);
+\draw[guide] (7.7,4.8)--(7.7,5.44);
+\draw[deep,thick,->] (3.4,4.35)--(2.2,4.35)
+ node[midway,above]{\(P\)};
+\draw[umber,thick,->] (7.7,5.17)--(7.1,5.17)
+ node[midway,above]{\(2\)};
+\draw[guide] (0,3.9)--(2.2,3.9) (0,4.8)--(2.2,4.8);
+\node[anchor=east] at (-.12,3.9) {\(Y_1\)};
+\node[anchor=east] at (-.12,4.8) {\(Y_2\)};
+\node at (1.1,5.8) {\(2(U-s)\)};
+\end{tikzpicture}
+\caption{Two columns and two narrow lanes, shown schematically.
+At \(Y_1\) the first group moves left by \(P\).
+The resulting space lets the four lanes move left by two
+units at \(Y_2\). The final \(r\) lanes need no shift.}
+\label{fig:steps}
+\end{figure}
+
+For \(s\ge17\) we have \(r=s-8-e\), so
+\[
+     L+1=\fl{\frac{2s^2+(e-3)s+11+e}{3s-1}}\ge X
+\]
+by \eqref{expand}. Also \(X=X_2\le s-2\), since at \(e=2\) the argument of the floor is below \(s-1\) by \(s^2-2s-5>0\). For \(s=5,\ldots,16\) direct substitution
+gives \(X-L=1\) except at \((s,e)=(5,1),(6,2)\), where
+the difference is zero. Lemma~\ref{exclude} rules out
+\(L>X\).
+
+\begin{lemma}\label{three}
+The count \(N-3\) fits at width \(W_0-s+2\).
+\end{lemma}
+\begin{proof}
+Use three narrow lanes and \(v=t-3\) ordinary lanes.
+Put \(j=\ind{s\ge6}\). The ordinary lanes start at
+\(3(U-s)+P=3U-2s+1\). Split the height into three
+parts, using the following counts in each lane.
+\[
+\begin{array}{l|ccc}
+ &\text{Short rows}&\text{Long rows}&\text{Shift to the right}\\ \hline
+ \text{Lower}&s-2+j&s-j&0\\
+ \text{Middle}&4&0&P\\
+ \text{Upper}&s-3-j&j&0
+\end{array}
+\]
+The four middle rows start and end at heights
+\[
+       (q-1)a+(s-j)s\le qa,\qquad
+       (q+3)a+(s-j)s\ge qa+3b .
+\]
+Thus the shift covers the entire interval demanding two
+extra units of size \(P\) in Figure~\ref{fig:lanes}.
+The middle rows are all short.
+
+The other two parts each cost at most \(s-1\) units
+by Lemma~\ref{circle}. Indeed for \(s\ge6\), use
+\(v\le2s-5\) to obtain
+\[
+                 vs\le(s-1)(2s-2),\qquad
+                 2v\le(s-1)(s-3).
+\]
+For \(s=5\) the lower part costs at most
+\(\ce{5\cdot6/8}=4\) and the top is all short.
+Thus the rightmost edge is at most
+\(3U-2s+1+vU+P=W_0-s+2\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Lemmas~\ref{exclude} and \ref{two} give the two bounds on
+the least width. Lemma~\ref{three} supplies the next
+lower count. The upper bound of \(N-2\) at \(W_0\)
+in \cite[Theorem~1.1]{Two} holds at all smaller widths
+by containment. This proves \eqref{left}.
+\end{proof}
+
+
+\section{Consecutive losses}\label{sequence}
+
+Take \(s\ge64\) and let \(d\) run from 3 through
+\(d_{\max}+1\). The extra value will supply the lower
+count at the far end of the interval. Write
+\[
+ d=3k+h,\qquad h\in\{0,1,2\},\qquad
+ z=4k+hP,\qquad n=m-z,\qquad v=t-d .
+\]
+Here \(d\le s/2\), \(k\le s/6\), \(4(k+1)\le P\)
+and \(v\ge3s/2-3\). Use \(d\) columns of \(m-1\)
+vertical tiles and \(d\) narrow lanes, followed by \(v\)
+ordinary lanes. As before this gives \(N-d\) tiles.
+
+\subsection{Three more lanes at a time}
+
+Begin with lanes 1 and 2 in \eqref{runs}. Append
+groups of three narrow lanes, taking just \(h+1\) lanes
+of the last group. In group \(i=1,\ldots,k\), put
+\(u=4i\). In the next display only, subscripts are in
+units of \(P\), so a subscript \(i\) means an offset
+of \(iP\).
+\begin{equation}\label{narrow}
+\begin{array}{c|l}
+\text{Lane in group}&\text{Runs from bottom to top}\\ \hline
+0 &(u-1)\tB_i,\ q\tA_i,\ (P-u)\tB_{i-1}\\
+1 &u\tA_{i+1},\ s\tB_i,\ (q-u)\tA_i\\
+2 &(u+P)\tA_{i+1},\ s\tB_i,\ (q-u-P)\tA_i
+\end{array}
+\end{equation}
+All run lengths are positive since \(u\le P-4\).
+In each group the first long run of lane 0 ends
+before lane 1 steps left, by \((u-1)b<ua\).
+Lane 1 releases width \(P\) before lane 2 needs it,
+by \(sb<Pa\). Across a group boundary the previous
+lane releases width \(P\) at height \((u-4+P)a+sb\).
+The next lane moves left at \((u-1)b+qa\), later by
+\[
+                     a-(s+1-u)s>0.
+\]
+This includes the boundary with the two initial lanes.
+The offsets therefore separate the rows everywhere.
+
+The base width of this entire part is \(d(U-s)\).
+In the last group the right edge uses at most \(k+1\)
+extra units of size \(P\). Above the following height
+it uses at most \(k\) such units.
+\begin{equation}\label{end}
+ Y_*=
+ \begin{cases}
+  (4k-1)b,& h=0,\\
+  4ka+sb,& h=1,\\
+  (4k+P)a+sb,& h=2.
+ \end{cases}
+\end{equation}
+This follows by reading the last lane of \eqref{narrow}.
+Earlier groups use at most \(k\) extra units at every
+height.
+
+\subsection{Two parts of the ordinary lanes}
+
+In every ordinary lane allocate \(z\) rows to the lower
+part and \(n\) to the upper. Let \(j\) be the number
+of long rows in the lower part. The following budget \(E\)
+suffices with the indicated \(j\).
+\begin{equation}\label{parameters}
+\begin{array}{c|cc}
+ h&E&j\\ \hline
+ 0&0&0\\
+ 1&\max\{0,\ce{P(k-e)/n}\}&0\\
+ 2&\ce{(v(s+3)-Pn)/m}&P-\fl{n(E+P)/v}.
+\end{array}
+\end{equation}
+
+\begin{lemma}\label{many}
+The \(N-d\) tiles fit at width \(W_0-L_d\), where
+\begin{equation}\label{Ld}
+                       L_d=ds-(k+1)P-E .
+\end{equation}
+\end{lemma}
+\begin{proof}
+The lower part starts at horizontal coordinate
+\(d(U-s)+(k+1)P\) and has height \(Y=za+js\).
+Thus \(Y\ge Y_*\) by \eqref{end}, since
+\(4ka>(4k-1)b\) and \(Pa>sb\).
+The upper part can start \(P\) units farther left.
+It suffices to fit the lower part with budget \(E\)
+and the upper part with budget \(E+P\).
+
+For \(h=0,1\), we have \(n>s\) and
+\(v-n=k-e-(1-h)s\). The lower part has only short
+rows and \(n(E+P)\ge vP\) by \eqref{parameters}.
+This is enough for all \(s\) long rows in the upper
+part by Lemma~\ref{circle}. Also \(E\le k\) as \(n\ge P\).
+
+For \(h=2\), we have \(n=s-3-4k\ge s/3-3\), and
+\[
+ 0<E=\ce{\frac{s^2+(5-e+k)s-6-3e-5k}{3s-1}}
+           < (s+k)/3+3 .
+\]
+For the upper estimate replace the numerator by
+\(s^2+(4+k)s\) and use \(5s-k-6>0\).
+Hence \(E+P<25s/18+4<3s/2-3\le v\).
+Since \(v<2s\), we get
+\[
+             1\le \fl{n(E+P)/v}\le n.
+\]
+In particular \(1\le j\le s\). The upper part has
+\(s-j\) long rows and at least one short row. The lower
+part also has a short row since \(z>s\). The budget inequalities are
+\[
+ v(s-j+1)\le n(E+P),\qquad
+ v(j+1)\le v(s+3)-n(E+P)\le zE .
+\]
+The first follows from the floor in \eqref{parameters},
+the last from the ceiling. Lemma~\ref{circle} gives both
+layouts. Adding the widths proves \eqref{Ld}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{sequenceThm}]
+For \(3\le d\le d_{\max}+1\), formula \eqref{expand}
+and \(d\le s/2\) give
+\[
+       X_d<\frac{(2s-1)(d-1)}3+\frac14 .
+\]
+Subtract \eqref{Ld}. For \(h=0\) we get
+\(X_d-L_d<s/3+2\). For \(h=1\), integrality gives
+\(X_d\le(2s-1)k\), so \(X_d-L_d\le1+k\).
+For \(h=2\) the estimate on \(E\) gives
+\(X_d-L_d<k/3+4\). All three differences are less
+than \(s/3+2\). On the other hand,
+\[
+ X_d-X_{d-1}\ge\fl{a/(3s)}>2s/3-4/3 .
+\]
+It follows that \(L_d-X_{d-1}>s/3-10/3\ge s/4\).
+
+Now take \(d\le d_{\max}\) and \(X_{d-1}<x\le X_d\).
+Lemma~\ref{exclude} at \(d-1\) gives the upper count
+\(N-d\), and at \(d\) it shows \(L_d\le X_d\).
+Lemma~\ref{many} attains \(N-d\) through \(L_d\).
+Above it use the layout for \(d+1\), since
+\(L_{d+1}>X_d\). The direct choice of \(d\) is
+given in \eqref{invert} below.
+\end{proof}
+
+\begin{corollary}\label{share}
+Among integer savings \(X_2<x\le X_{d_{\max}}\),
+the fraction covered by the exact intervals of
+Theorem~\ref{sequenceThm} tends, for either \(e\), to
+\[
+             \frac{53}{56}-\frac7{16}\log\frac75
+             =0.79922\ldots
+\]
+as \(s\) tends to infinity.
+\end{corollary}
+\begin{proof}
+The uncovered length for each \(d\) is \(X_d-L_d\).
+For \(h=0,1,2\), respectively, the three lengths are
+\[
+             \frac s3+O(1),\qquad
+             \frac{sk}{2s-4k}+O(1),\qquad
+             \frac k3+O(1).
+\]
+These follow from \eqref{expand}, \eqref{parameters}
+and \eqref{Ld}, with uniform errors because \(k\le s/6\).
+The last complete group has \(k=s/7+O(1)\).
+Divide the total by \(s^2\). The corresponding Riemann
+sum tends to
+\[
+ \int_0^{1/7}\left(\frac13+\frac{u}{2-4u}+\frac u3\right)\,du
+       =\frac3{196}+\frac18\log\frac75 .
+\]
+An incomplete group changes the sum by \(O(1/s)\).
+The full length divided by \(s^2\) tends to \(2/7\)
+by \eqref{Xd}. Taking the complement gives the result.
+\end{proof}
+
+\section{Reading a certificate}
+
+\begin{proposition}\label{raw}
+On the intervals of Theorems~\ref{main} and
+\ref{sequenceThm}, and for \(-s\le x<0\),
+the stated bounds are computable in polynomial bit
+time in the original five inputs. Every affirmative
+instance in the decided range has a one-bit certificate.
+Verification and the computation of any one tile position
+take polynomial bit time.
+\end{proposition}
+\begin{proof}
+Divide the tile sides by their gcd and order the results
+as \(a\le b\). Divide the pallet dimensions by the same
+gcd, rounding down. This preserves the decision by the
+rounding argument in Section~\ref{sampling}. Multiplication
+by the gcd restores a packing in the original units.
+
+Set \(s=b-a\), check \(s\ge5\) and verify the lengths
+in \eqref{data}. Try both assignments of the walls,
+requiring the height \(H\). The bit is \(e-1\), identifying
+one of the two width intervals. Their reference widths
+are \(U\) apart. They are disjoint since \(U>2s\)
+and, in the longer range, \(X_{d_{\max}}+s<U\)
+by \eqref{expand}. The width exceeds \(H\) throughout
+since \(H<(q+s)b<2U\) and \(t\ge7\).
+Thus the input already determines the bit and the
+order of the walls. Check that the width is in the
+stated interval.
+
+For \(x<0\) use the exact count and construction of
+\cite[Theorem~1.2 and Proposition~7.1]{Two}.
+For \(0\le x\le s-2\) use \eqref{left}, with
+Lemma~\ref{two} through \(x=L\) and Lemma~\ref{three}
+above it. In the remaining range use
+\begin{equation}\label{invert}
+        d=1+\ce{\frac{(m+1)x-1-es+t}{a}} .
+\end{equation}
+By \eqref{Xd} this is the first \(d\) with \(X_d\ge x\).
+Select the construction for \(d\) or \(d+1\) by comparing
+\(x\) with \(L_d\). At the overlap the two rules agree
+on the bounds since \(L_3=s-2\).
+A request above the upper count is rejected. A request
+greater than the lower count and at most the upper count
+is left undecided. For a positive certificate require
+the request to be at most the attained count. Discard
+any surplus tiles from the end.
+
+For the new constructions take the grid of vertical
+columns first, then the narrow lanes from left to right,
+and in each lane take the runs from the bottom up.
+Read each grid by rows from the bottom left. Each narrow
+lane contains \(q(m-1)\) tiles, so division gives its
+index. For \eqref{narrow}, after the two initial lanes,
+a further division by three gives the group and the lane
+within the group. Each lane has at most three runs.
+
+The reader implements \eqref{narrow} with the circular
+rule as in \cite[Lemma~3.1]{Two}, substituting the new
+row widths. To see that the indices agree, the supply
+rate \(\rho\) for \(q\) short and \(s\) long rows
+lies in \([3-4/P,3)\). Thus the first \(i\) periods
+contain \(\fl{i\rho}=3i-1\) lanes for \(1\le i\le k+1\),
+using \(4(k+1)\le P\). In period \(i\) numbered from zero,
+\(1\le i\le k\), the residue is
+\(i(s-3)\bmod P=P-4i\). The crossing run and the two
+ordinary runs therefore have precisely the lengths and
+offsets of \eqref{narrow}. The initial period gives
+the first two lanes of \eqref{runs}.
+
+Finally read the ordinary groups from left to right,
+and within a group read the successive parts of the
+height from bottom to top. In each part take lanes
+from the left, then rows from the bottom and finally
+tiles from the left. With \(i\) short and \(j\) long rows
+per lane, division by \(iq+jp\) gives the lane and the
+remainder gives the address in it. Inside mixed lanes use
+Lemma~\ref{circle}. Translate by the specified origin and
+restore the original wall order and scale.
+
+All arithmetic fields have polynomial bit length. Neither
+the selection of the count nor the computation of the
+address requires scanning the intervening counts or
+lanes. The proofs certify the entire layout without
+calling the reader on every address. The matching
+upper bounds give completeness in the decided range.
+\end{proof}
+
+\subsection*{Size and checks}
+Along \(s=2^i\) the normalized walls have orders
+\(s^4,s^3\), and the counts have order \(s^3\).
+Indeed \(b-a=s\) and \(a=qs+1\) ensure coprimality.
+These three quantities and the number of consecutive
+count levels can all be exponential in the binary input length.
+
+For \(d=2,\ 5\le s\le20\) and both choices of \(e\),
+a replay of Section~\ref{sampling} checked
+\(930\,048\) orientation splits. After the column
+test \(82\) splits remained, all excluded by the row
+test. A separate sweep checked all \(274\,559\) tile
+addresses on fourteen boards for the two constructions
+of Section~4.
+
+For Section~\ref{sequence} a further test checked
+\(15\,080\) sets of arithmetic parameters and \(1881\)
+pairs of endpoint decisions. On five boards, a sweep
+checked all \(122\,282\) packets of the lanes, querying
+the first, middle and last tiles in every packet and
+every tile of the leading grid. Large integer queries
+included a \(4099\)-bit width and a \(3076\)-bit count.
+These finite tests supplement the proofs. No conclusion
+about the unresolved requests or the general complexity
+of pallet loading follows from them.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the problem and directed the
+research, verification and publication requirements.
+OpenAI Codex developed the arguments, figures, programs
+and manuscript and performed the automated checks.
+
+\begin{thebibliography}{9}
+\bibitem{Two}
+N. Abdul-Hadi, \emph{Two changes of optimum near a multiple
+of the long side}, companion manuscript (2026).
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J. O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 29 December 2026.
+
+\bibitem{LA}
+A.~N. Letchford and A. Amaral,
+\emph{Analysis of upper bounds for the Pallet Loading Problem},
+European J. Oper. Res. \textbf{132} (2001), 582--593.
+\href{https://doi.org/10.1016/S0377-2217(00)00163-6}{doi:10.1016/S0377-2217(00)00163-6}.
+
+\bibitem{Marenco}
+J. Marenco, \emph{Column (and row) generation algorithms for the
+pallet loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+
+\bibitem{Nel}
+J. Neli\ss en, \emph{How to use structural constraints to compute
+an upper bound for the pallet loading problem},
+European J. Oper. Res. \textbf{84} (1995), 662--680.
+\href{https://doi.org/10.1016/0377-2217(95)00030-T}{doi:10.1016/0377-2217(95)00030-T}.
+\end{thebibliography}
+\end{document}

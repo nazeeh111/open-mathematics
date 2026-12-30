@@ -1,7 +1,7 @@
 """Polynomial arithmetic tests for binary pallet loading.
 
 Print YES, NO, or UNKNOWN with the applicable proof. An UNKNOWN is never
-used as a rejection. Core dimensions and all witnesses use normalized units.
+used as a rejection. Core dimensions use normalized units. Read each witness in its reader's units.
 The general NP question is unresolved.
 """
 from argparse import ArgumentParser

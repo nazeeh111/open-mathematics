@@ -1,0 +1,2009 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.18in,includehead]{geometry}
+\usepackage{lmodern,mathtools,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Two vacancy tables and exact thresholds in pallet loading},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\N}{\mathbb Z_{\ge0}}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\res}[2]{[\,#1\,]_{#2}}
+\newcommand{\B}{\mathsf{00}}
+\newcommand{\F}{\mathsf{11}}
+\newcommand{\D}{\mathsf{01}}
+\newcommand{\A}{\mathsf{10}}
+\definecolor{ink}{HTML}{163542}
+\definecolor{teal}{HTML}{0A6969}
+\definecolor{sky}{HTML}{8BCBD0}
+\definecolor{gold}{HTML}{F4DEA4}
+\definecolor{ochre}{HTML}{984111}
+\definecolor{pale}{HTML}{E3EFF1}
+\tikzset{horiz/.style={fill=gold,draw=ink,line width=.25pt},
+  vert/.style={fill=sky,draw=ink,line width=.25pt},
+  pairframe/.style={draw=ink,thick},
+  box/.style={draw=ink,text=ink,minimum height=.62cm,minimum width=1.15cm,fill=pale},
+  link/.style={-Latex,thick,draw=ink}}
+\setlength{\emergencystretch}{1.6em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title[Two vacancy tables in pallet loading]{Two vacancy tables and exact thresholds\\ in pallet loading}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15, 90C10}
+\keywords{Pallet loading, rectangle packing, vacancy tables, recursive layouts}
+\begin{document}
+\begin{abstract}
+A packing of congruent rectangles can leave so little
+empty space that the vacant cells form a single row modulo
+one tile length and a single column modulo the other.
+For odd tile lengths differing by two and specified signs
+of these residues, we give two thresholds. For recursive
+chains of grids with arbitrary full cuts the threshold
+is exact. If the numbers \(p,q\) of alternative filling
+sums of the walls are both even, it is
+\(1+\max\{2\min(p,q),pq/2\}\) vacancies within the residue
+range. At equality with \(p,q\ge6\) even, exactly
+\(1+\min(p,q)/2+pq/4\) chain nodes of positive waste are
+needed before sharing, and three distinct nodes suffice.
+For arbitrary packings, two ranks of projected tiles
+give necessary inequalities in both directions.
+Band exchanges attain the bound whenever the smaller
+number of filling sums is two. Both tile lengths and
+both pallet dimensions can grow exponentially in the
+input length. The certificates use linearly many bits
+and permit polynomial-time access to a tile.
+\end{abstract}
+\maketitle
+
+\section{A question about nine vacant cells}
+
+On an \(846\times1439\) pallet, 6,243 tiles of size
+\(13\times15\) leave room for just nine vacant unit cells.
+Figure~\ref{fig:opening} shows the packing. The outer
+stage leaves one vacant cell and a smaller board.
+Inside that board two identical \(454\times451\)
+rectangles each receive a packing with four vacant cells.
+
+All nine vacancies have distinct columns, equal modulo 13,
+and distinct rows, equal modulo 15. The two tables restrict
+how a recursive packing can branch.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[text=ink,font=\small]
+\begin{scope}[x=.0053cm,y=.0053cm]
+ \draw[horiz] (0,0) rectangle (105,104);
+ \draw[vert] (0,104) rectangle (104,1439);
+ \draw[vert] (105,0) rectangle (209,105);
+ \draw[horiz] (104,105) rectangle (209,1379);
+ \draw[vert] (104,1379) rectangle (741,1439);
+ \draw[vert] (209,0) rectangle (846,165);
+ \draw[horiz] (741,165) rectangle (846,1439);
+ \begin{scope}[shift={(209,165)}]
+  \draw[horiz] (0,0) rectangle (480,104);
+  \draw[vert] (0,104) rectangle (26,1214);
+  \draw[vert] (480,0) rectangle (506,555);
+  \draw[horiz] (26,555) rectangle (506,659);
+  \draw[vert] (26,659) rectangle (52,1214);
+  \draw[vert] (506,0) rectangle (532,1110);
+  \draw[horiz] (52,1110) rectangle (532,1214);
+  \foreach \xx/\yy in {26/104,52/659}{
+   \begin{scope}[shift={(\xx,\yy)}]
+    \foreach \j in {0,...,4}{
+      \draw[horiz] ({91*\j},{90*\j}) rectangle ++(90,91);}
+    \foreach \j in {0,...,3}{
+      \draw[vert] ({91*\j},{91+90*\j}) rectangle ++(91,{360-90*\j});
+      \draw[vert] ({90+91*\j},0) rectangle ++(91,{90+90*\j});
+      \fill[ink] ({90.5+91*\j},{90.5+90*\j}) circle[radius=1.5pt];}
+    \draw[pairframe] (0,0) rectangle (454,451);
+   \end{scope}}
+  \draw[pairframe] (0,0) rectangle (532,1214);
+ \end{scope}
+ \fill[ink] (104.5,104.5) circle[radius=1.5pt];
+ \draw[pairframe] (0,0) rectangle (846,1439);
+ \node[below=3pt] at (423,0) {\(846\times1439\)};
+\end{scope}
+\begin{scope}[shift={(5.1cm,0)}]
+  \node[anchor=west,font=\bfseries\small] at (0,7.3) {Three different subproblems};
+  \node[box,minimum width=2.8cm] (root) at (3.55,6.5) {\(846\times1439\)};
+  \node[box,minimum width=2.8cm] (mid) at (3.55,5.12) {\(532\times1214\)};
+  \node[box,minimum width=2.8cm] (low) at (3.55,3.74) {\(454\times451\)};
+  \draw[link] (root)--(mid);
+  \draw[link] (mid)--(low) node[midway,right] {\(\times 2\)};
+  \node[anchor=east] at (2,6.5) {\(9\) vacant};
+  \node[anchor=east] at (2,5.12) {\(8\) vacant};
+  \node[anchor=east] at (2,3.74) {\(4\) vacant};
+  \node[anchor=west,font=\bfseries\small] at (0,2.45) {Where the vacancies go};
+  \foreach \j in {0,...,8}{
+     \draw[fill=gold,draw=ink] ({.2+.39*\j},1.36) rectangle ++(.39,.39);
+     \fill[ink] ({.395+.39*\j},1.555) circle[radius=1.1pt];
+     \draw[fill=sky,draw=ink] (5.7,{.14+.29*\j}) rectangle ++(.29,.29);
+     \fill[ink] (5.845,{.285+.29*\j}) circle[radius=1pt];}
+  \node at (1.95,1.02) {modulo 15};
+  \node at (5.845,-.23) {modulo 13};
+\end{scope}
+\end{tikzpicture}
+\caption{The nine vacancies are marked by enlarged dots.
+Each shaded rectangle represents a filled grid of equally oriented
+tiles. Heavy lines enclose the recursive subproblems. At right,
+the two lists of marked residues describe the same nine empty cells.}
+\label{fig:opening}
+\end{figure}
+
+\subsection{The problem and parameters}
+Problem 55 of the Open Problems Project~\cite{TOPP} asks
+whether \(n\) congruent rectangles of size \(a_0\times b_0\)
+fit inside an \(A\times B\) pallet. All five positive integers
+are in binary. Each tile admits an independent quarter turn
+and a real translation. Sides remain parallel to the walls,
+and interiors must be disjoint. Even membership of this
+general decision problem in \(\mathsf{NP}\) remains open
+\cite{Marenco}. We compare a recursive construction rule with
+unrestricted packings.
+
+Divide by \(\gcd(a_0,b_0)\), floor the walls and call the
+resulting dimensions \(W,H\) in a chosen order. Write \(a,b\)
+for the reduced tile lengths. A separation inequality
+\(x+c\le x'\) with integral \(c\) survives flooring both
+endpoints. Thus after scaling one can round every tile's
+lower coordinates down, including at the pallet walls.
+Multiply coordinates by the gcd for the converse. Our
+hypotheses in these units are
+\begin{equation}\label{domain}
+ \begin{gathered}
+ a\ge3\text{ odd},\quad b=a+2,\quad P=ab,\quad
+ 1\le t\le a-2,\\
+ (W,H)\equiv (1,t)\pmod a,\qquad
+ (W,H)\equiv (-t,-1)\pmod b .
+ \end{gathered}
+\end{equation}
+Both walls must admit a \emph{filling sum}, a representation
+as a nonnegative integer combination of \(a,b\). For the
+width let \(p\) be the number of such sums minus one, and
+define \(q\) similarly for the height. Adding \(P\) to an
+expressible length increases its count by one.
+
+Our target is \(n_*=\lfloor WH/P\rfloor\). By
+\eqref{domain}, \(WH-Pn_*=t\).
+The \emph{waste} of a packing means its vacant area.
+The first construction rule uses recursive chains of grids
+\cite{Chains,Corners}, recalled in Section~\ref{sec:class}.
+We allow any number of additional full cuts and trims,
+also inside the subproblems.
+
+\subsection{Results}
+For \(x,y\ge2\), set \(\epsilon_x=x\bmod2\) and
+\begin{equation}\label{function}
+ G(x,y)=2\left[
+ \left(\fl{x/2}-\epsilon_x\right)\fl{y/2}+
+ \epsilon_x\fl{2y/3}\right].
+\end{equation}
+Put \(G(x,y)=0\) if either argument is below two.
+Define the threshold
+\[
+           T(p,q)=1+\max\{2\min(p,q),G(p,q),G(q,p)\}.
+\]
+
+\begin{theorem}\label{main}
+Under \eqref{domain} with both walls expressible, the class
+attains \(n_*\) precisely for \(t\le T(p,q)\).
+On this range a chain of at most three levels suffices,
+without any additional full cuts. If \(t>T(p,q)\) and
+\(q\ge1\), the class optimum is
+\(n_*-1\).
+
+All affirmative statements give packings in the original
+problem, with \(O(L)\)-bit certificates for input length \(L\).
+Computation of the threshold, construction, verification and
+access to a specified tile take polynomial bit time.
+\end{theorem}
+
+\begin{theorem}\label{rigid}
+Let \(p,q\) be even and at least six. Then
+\(T(p,q)=1+pq/2\). Suppose \(t=T(p,q)\le a-2\).
+Among trees attaining the target the minimum number of
+chain nodes of positive waste, counted with repetitions, is
+\begin{equation}\label{size}
+              1+\min(p,q)/2+pq/4 .
+\end{equation}
+With sharing the minimum number of distinct such nodes is three.
+\end{theorem}
+
+In particular take \(p=q=2^s\) for \(s\ge3\),
+\(t=1+2^{2s-1}\), and \(a=t+2\).
+Both tile sides, both walls and the number in \eqref{size}
+grow exponentially in the binary input length.
+The two results concern precision at fixed dimensions.
+The area bounds in \cite[Theorem~3.2]{Corners} give a
+necessary condition and a different sufficient condition
+for general pairs of corner rectangles. Example~7.2 there
+already gives an exponential separation between expanded
+trees and shared representations. Here we obtain the exact
+threshold and exact number of nodes for the stated family.
+
+\subsection{Unrestricted packing}
+In Figure~\ref{fig:opening} the parameters are
+\(a=13,b=15,p=3,q=6\). The three arguments of the maximum
+are \(6,8,6\), so \(T=9\). Change \(t\) to ten at the same
+period counts. On the resulting \(755\times1349\) board
+the class reaches 5,222 tiles. The next theorem gives
+5,223 by a different construction, the most that area permits.
+
+For \(t=2r+\epsilon\ge2\), \(\epsilon\in\{0,1\}\), define
+\begin{equation}\label{rho}
+  \rho(t)=
+   \begin{cases}
+      r-[r\text{ even}],&\epsilon=0,\\
+      \fl{r/2}+[r\equiv1\pmod4],&\epsilon=1 .
+   \end{cases}
+\end{equation}
+A bracketed condition has value one if true and zero otherwise.
+
+\begin{theorem}\label{pass}
+Assume \eqref{domain} with both walls expressible and \(t\ge2\).
+For unrestricted packing the following hold.
+\begin{enumerate}
+\item Attainment of \(n_*\) requires \(p,q\ge1\) and
+\begin{equation}\label{tworanks}
+ \begin{aligned}
+  r&\le (2q-1+\epsilon)p+[p\text{ odd}],\\
+  r&\le (2p-1+\epsilon)q+[q\text{ odd}].
+ \end{aligned}
+\end{equation}
+\item The conditions \(p,q\ge1\), \(\max(p,q)\ge\rho(t)\)
+suffice to attain \(n_*\).
+\item If \(\min(p,q)=1\), the optimum is \(n_*\) for
+\(\max(p,q)\ge\rho(t)\) and \(n_*-1\) otherwise.
+\end{enumerate}
+The constructions have \(O(L)\)-bit certificates.
+Construction of the certificates, verification and access
+to a specified tile take polynomial bit time.
+\end{theorem}
+
+For the third assertion, if \(q=1\) the first inequality
+in \eqref{tworanks} reads \(r\le(1+\epsilon)p+[p\text{ odd}]\).
+The least possible \(p\) is \(\rho(t)\) by checking the two
+parities. For \(p=1\) use the second inequality. When the
+area floor is impossible, Theorem~\ref{main} supplies one
+fewer tile. For \(t=1\) that theorem already attains \(n_*\).
+
+At \(p=q=1\) the recursive rule reaches the area floor
+for \(t=1,2,3\). Unrestricted packing reaches it for
+\(t=1,2,3,4,5,7\), subject to \(t\le a-2\).
+In particular six fails although seven fits.
+For \(t=8\), three alternatives on one wall suffice if
+the other has one. For \(t=9\), two suffice.
+There is still a gap between our tests when both counts are
+larger. For example neither of the two thresholds for
+attainment decides \(p=q=2,\ t=10\) for general placements.
+
+\section{The construction rule}\label{sec:class}
+
+We work on the normalized board with integral lengths.
+A \emph{grid} is a rectangular array of abutting tiles
+in one orientation. A nonempty tree consists of grids,
+full cuts, or chains. A full cut divides the board by
+one horizontal or vertical line from edge to edge, and
+either side may be empty. This includes trimming.
+A chain fills its prescribed grids and leaves rectangular
+gaps, each either vacant or filled by the same rules.
+Every child carrying tiles must be a proper subrectangle.
+We allow reflection and either order of the tile sides.
+All trees are finite. If full cuts are initially real,
+floor all coordinates. Internal grid and chain lengths,
+being integral, are preserved under flooring both endpoints.
+Collapsed empty strips can be deleted. This is the argument
+of \cite[Corollary~9.3]{Chains}.
+
+\subsection{A chain in arithmetic form}
+For clarity recall the move description of
+\cite[Definition~2.1 and Theorem~3.1]{Chains}. At a chain
+write its walls \(w,h\) in a chosen order \(u,v\) of the
+tile sides as
+\begin{equation}\label{form}
+     w=fv+Ru,\qquad h=du+Sv,\qquad
+     0\le f<u,\quad 0\le d<v,\quad R,S\ge0 .
+\end{equation}
+These expressions are unique by coprimality. One obtains
+other filling sums of \(w\) by increasing \(f\) by \(u\)
+and decreasing \(R\) by \(v\) as often as possible.
+Thus the two period counts are
+\(\lfloor R/v\rfloor,\lfloor S/u\rfloor\).
+They are independent of the local order.
+
+Each move specifies integers \(\alpha,\beta\) and a
+gap of dimensions \(|X|,|Y|\), where
+\[
+        X=u\alpha-fv,\qquad Y=du-v\beta,\qquad XY\ge0 .
+\]
+A positive-area gap is positive or negative according to
+the common sign of \(X,Y\). Define
+\[
+ P'=\max(0,\ce{-\alpha/v}),\qquad
+ Q'=\max(0,\ce{-\beta/u}),\qquad
+ I=\alpha+vP',\qquad J=\beta+uQ'.
+\]
+A multiset of moves, counting every repetition, admits
+a chain exactly when
+\begin{equation}\label{move}
+ R-\sum I\in v(\max P'+\N),\qquad
+ S-\sum J\in u(\max Q'+\N).
+\end{equation}
+Empty maxima are zero. Empty multisets give a single
+full grid. The waste is the sum of the wastes in the gaps.
+
+Here are the actual coordinates, to specify the rule fully.
+Sort by decreasing \(P'\), breaking ties by increasing \(Q'\).
+Start with \(l=z=0,\ r=w-u\sum I\). At each step put
+\[
+    l'=r+X,\quad r'=r+uI,\quad z'=z+vJ,\quad y=z'+Y.
+\]
+Use the following grids, ignoring zero areas.
+\[
+\begin{array}{c|cc}
+  \text{tile}&\text{horizontal extent}&\text{vertical extent}\\ \hline
+  v\times u &[l,r)&[z,y)\\
+  u\times v &[l,l')&[y,h)\\
+  u\times v &[r,r')&[0,z')
+\end{array}
+\]
+The gap begins at \((\min(l',r),\min(z',y))\).
+Replace \(l,r,z\) by \(l',r',z'\). At the end tile
+\([l,w)\times[z,h)\) with \(v\times u\) tiles.
+The partition and the equivalence with the geometric chain
+follow from \cite[Lemma~2.2 and Theorem~3.1]{Chains}.
+In particular a gap carries its packing with it when moves
+are reordered.
+
+\subsection{The four states}
+
+For a positive integer \(m\), write \(\res xm\) for the least
+nonnegative residue of \(x\) modulo \(m\).
+For \(i,j\in\{0,1\}\), the state \(ij\) of a local board
+of waste \(s>0\) will mean
+\begin{equation}\label{states}
+ (w,h)\equiv(1-2j)(1,s)\pmod a,\qquad
+ (w,h)\equiv(2i-1)(s,1)\pmod b .
+\end{equation}
+We assume \(s\le t\). The initial board has state \(\B\).
+In the order \(u=a,v=b\) the coefficients are
+\begin{align}
+ f&=\res{(1-2j)(a+1)/2}{a},&
+ d&=\res{(2i-1)(b-1)/2}{b}, \notag\\
+ r_s&=\res{(2i-1)s(b-1)/2}{b},&
+ z_s&=\res{(1-2j)s(a+1)/2}{a} .\label{coeff}
+\end{align}
+Indeed \(b^{-1}\equiv(a+1)/2\bmod a\) and
+\(a^{-1}\equiv(b-1)/2\bmod b\).
+For given period counts \(p,q\) the walls are
+\begin{equation}\label{lengths}
+        w=fb+r_s a+pP,\qquad h=da+z_s b+qP .
+\end{equation}
+We use the same letters \(p,q\) locally. The notation
+\(r_s,z_s\) always uses the signs at the node in question.
+
+\begin{lemma}\label{inherit}
+In any tree attaining the area floor, every nonempty board
+of positive waste has a state as in \eqref{states}, with
+both walls expressible. A full cut at such a board preserves
+the state and the waste in exactly one child. It does not
+increase either period count there.
+\end{lemma}
+\begin{proof}
+For each of the two moduli \(m\) record the number of vacant
+unit cells at each pair of residues of their lower coordinates.
+For local widths and heights let \(U_x,V_y\) be the numbers
+of physical columns and rows in the respective classes.
+The table has the form
+\[
+             Z_{xy}=U_xV_y-F_x-G_y.
+\]
+Tiles of height \(m\) contribute a column term, since they
+hit every row class once. Tiles of width \(m\) give the row
+term. A positive waste \(s<m\) guarantees a zero row
+\(y_0\) and column \(x_0\). Subtracting gives
+\[
+                Z_{xy}=(U_x-U_{x_0})(V_y-V_{y_0}).
+\]
+Thus the vacancies give a rectangle of ones. Either the
+more frequent classes in both axes occur, or the less
+frequent ones in both. Call these the positive and negative
+corners respectively.
+
+At the root \eqref{domain} forces the positive corner of
+dimensions \(1,t\) modulo \(a\) and the negative corner of
+dimensions \(t,1\) modulo \(b\). The competing products
+would have area greater than \(t\) since \(1+t<a<b\).
+A descendant's table, translated into global coordinates,
+is contained in the root table. Hence its nonzero products
+have dimensions \(1,s\) and \(s,1\). This proves
+\eqref{states}. A board containing a tile has walls of length
+at least \(a>s\), so a full row and full column exist and
+give filling sums. An empty board of positive area
+can only be a unit cell, since both projections constrain
+its physical dimensions to one.
+
+For a vertical cut the row axis is unchanged. Every child
+of positive waste must use the same row classes modulo
+\(a\) as the parent. The other choice is the disjoint
+complement. Since the corresponding column projection has
+length one, this consumes all the waste. The child cannot
+be empty since its height is at least \(a\). Every
+zero-waste sibling has width divisible by \(P\). Indeed
+the unchanged height is nonzero modulo either tile length,
+so the zero table in either modulus forces zero width
+residue by the table formula. This preserves the state and
+can only reduce the width count. For a horizontal cut use
+the column classes modulo \(b\).
+\end{proof}
+
+\section{Paying for the parts}\label{sec:budget}
+
+When a chain divides \(s\) vacancies among its gaps, call
+the positive numbers of vacancies the \emph{parts}. Zero
+parts can be ignored in the following upper bounds. Let
+\(M\) be the number of direct vacant unit gaps. Include
+these among the odd parts. If there are \(O\) odd and \(E\)
+even parts, put
+\[
+           c=E+\ce{O/2},\qquad l=\fl{O/2}.
+\]
+For gaps carrying nonempty children of positive waste define
+\[
+ X_+=\sum_+(p_\nu+1),\qquad Y_-=\sum_-(q_\nu+1),
+ \qquad L_-=\max_-(p_\nu+1),\qquad R_+=\max_+(q_\nu+1),
+\]
+where the signs refer to the moves. The parameters \(p_\nu,q_\nu\)
+are the counts on the corresponding child boards.
+For the next lemma use order \(a,b\).
+
+\begin{lemma}\label{budget}
+At a chain in state \(ij\), the child state for a positive
+move is the pair \((i,1-j)\). For a negative move it is \((1-i,j)\).
+Direct vacant gaps require \(i=j\). The necessary budgets
+are
+\begin{equation}\label{budgets}
+ \begin{aligned}
+ p&\ge X_++L_-+
+           \begin{cases} l&i=0,\\ c-1&i=1,\end{cases}\\
+ q&\ge Y_-+R_++
+           \begin{cases} l&j=0,\\ c-1&j=1.\end{cases}
+ \end{aligned}
+\end{equation}
+These conditions are sufficient given the indicated child
+packings and a partition of \(s\). In the reversed local
+order only a single positive part is possible. The same
+necessary conditions apply to it after choosing the sign
+that effects its state change in order \(a,b\).
+\end{lemma}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[text=ink,font=\small]
+  \node[box,fill=gold] (b) at (0,0) {\(\B\)};
+  \node[box] (d) at (4,0) {\(\D\)};
+  \node[box] (a) at (0,2) {\(\A\)};
+  \node[box,fill=gold] (f) at (4,2) {\(\F\)};
+  \draw[ink,thick] (b)--(d) node[midway,above] {positive};
+  \draw[ink,thick] (a)--(f) node[midway,below] {positive};
+  \draw[teal,thick,dashed] (b)--(a) node[midway,left] {negative};
+  \draw[teal,thick,dashed] (d)--(f) node[midway,right] {negative};
+  \begin{scope}[shift={(6.7cm,0)}]
+    \node[anchor=west] at (0,2) {Example with \(p=3,\ q=6\)};
+    \node[anchor=west] at (0,1.32) {\(\B\) gives one vacancy and one \(\D\).};
+    \node[anchor=west] at (0,.66) {\(\D\) gives two copies of \(\F\).};
+    \node[anchor=west] at (0,0) {Each \(\F\) gives four vacancies.};
+  \end{scope}
+\end{tikzpicture}
+\caption{The two bits record which corner occurs in each
+table. The edges can be followed in either direction.
+Only states \(\B,\F\) admit direct vacant gaps.}
+\label{fig:states}
+\end{figure}
+
+\begin{proof}
+In a positive gap the signed width \(a\alpha-fb\)
+negates the width residue modulo \(a\), while the signed
+height \(da-b\beta\) preserves the height residue modulo
+\(b\). The negative case reverses both statements.
+Since those residues have magnitude one in \eqref{states},
+the child signs are determined. A unit gap has two positive
+corners, so is possible only in state \(\B\) with negative
+sign or \(\F\) with positive sign. In either case the move is
+\begin{equation}\label{unit}
+        \alpha=(b+1)/2-i,\qquad \beta=(a+1)/2-i .
+\end{equation}
+
+For a nonempty child of size \(s_\nu\) and move sign
+\(\eta=\pm1\), \eqref{lengths} at the child gives
+\[
+   \alpha=r_{s_\nu}+\eta b(p_\nu+1),\qquad
+   \beta=z_{s_\nu}-\eta a(q_\nu+1),
+\]
+where the residues use the parent signs.
+For example when \(\eta=1\) the child width is
+\((a-f)b+(r_{s_\nu}+bp_\nu)a\) and its height
+\(da+(a-z_{s_\nu}+aq_\nu)b\).
+This is the one-cut computation of \cite[Lemma~5.1]{Corners}.
+
+In the width budget, after dividing by \(b\), the positive
+children charge \(p_\nu+1\) in the sum and the negative
+ones charge \(p_\nu+1\) in the maximum. In addition each
+part, including a direct empty one, contributes
+\[
+ \frac{r_{s_\nu}}b=
+ \begin{cases}
+ \tfrac12[s_\nu\text{ odd}]+s_\nu/(2b)&i=0,\\
+ 1-\tfrac12[s_\nu\text{ odd}]-s_\nu/(2b)&i=1.
+ \end{cases}
+\]
+Here a bracketed condition is one if true and zero
+otherwise. Summing and taking the floor gives \(l\) or
+\(c-1\) since \(0<s/(2b)<1/2\).
+The height budget uses the transposed charges and \(j,a\)
+in place of \(i,b\). This proves \eqref{budgets}. Conversely
+use just these moves. The remainders in \eqref{move}
+match because the parts sum to \(s\). Each nonempty child
+has both counts strictly smaller, so its board is proper
+by the gap construction. This proves sufficiency.
+
+For the reversed order the signed width modulo \(b\) is
+the negative of the parent width modulo \(b\), before
+taking absolute values. Its magnitude there is \(s\).
+To see which of \(s\) and \(b-s\) is inherited, consider
+the gap endpoints in the column projection modulo \(b\).
+In order \(b,a\), a positive gap begins at \(w\bmod b\)
+and ends at zero. Its more frequent column classes
+project to \([w\bmod b,b)\), the less frequent ones to
+the complement. A negative gap exchanges these roles.
+The child must therefore inherit the whole supported
+column interval of length \(s\), as in
+\cite[Lemma~4.1]{Corners}. Its part is \(s\).
+If nonempty it changes one sign and costs at least one
+period on each axis by the one-cut formula with the
+roles of the moduli exchanged. If empty it requires
+\(s=1,\ i=j\). These are exactly the asserted
+single-part conditions.
+\end{proof}
+
+\section{Four inductive estimates}\label{sec:four}
+
+We first bound the four states simultaneously. The estimates
+for \(\D\) explain why groups of two and three suffice.
+At every nonempty board of positive waste write \(k=p+1\)
+and \(N=q+1\). These are the costs charged one level
+higher if the board is used as a child. Define
+\[
+             d(N)=2\fl{N/2},\qquad e(N)=2\fl{2N/3}.
+\]
+The function \(d(N)\) is distinct from the coefficient
+\(d\) in \eqref{form}.
+
+\begin{proposition}\label{four}
+The following inequalities hold in any tree attaining \(n_*\).
+\begin{enumerate}
+\item In state \(\B\),
+\[
+               s\le1+\max\{2\min(p,q),pq/2\}.
+\]
+\item In state \(\F\),
+\[
+               s\le\max\{2\min(k,N),1+pq/2\}.
+\]
+\item In state \(\D\), \(p,q\ge1\) and
+\[
+\begin{array}{c|l}
+ k&\text{estimates}\\ \hline
+ 2&s\le d(N)\\
+ 3&s\le e(N)\\
+ 4&2s\le4(N-1)\\
+ \ge5&2s\le k(N-1),\qquad 2s\le(k-1)(N-1)+2 .
+\end{array}
+\]
+\item In state \(\A\) interchange \(p,q\) and \(k,N\)
+in the third assertion.
+\end{enumerate}
+In particular \(2s\le kN\) in either of the last two
+states.
+\end{proposition}
+
+\begin{proof}
+Use induction on the tree, ignoring zero-waste nodes.
+If the node is a full cut, Lemma~\ref{inherit} allows us to
+follow its one child of positive waste, since the bounds
+are nondecreasing in each period count. At the transition
+from \(k=3\) to \(k=4\) use \(e(N)\le2(N-1)\)
+for \(N\ge2\), and at \(k=5\) use
+\(4(N-1)+2\ge4(N-1)\).
+A single full grid leaves no waste. Thus consider a chain.
+
+\smallskip\noindent
+\emph{States \(\B,\F\).}
+The nonempty children of positive waste are \(\D\) or \(\A\).
+By the inductive bounds their combined waste is at most
+\[
+     \frac{X_+ R_+ +Y_- L_-}2
+               \le\frac{(X_++L_-)(Y_-+R_+)}2 .
+\]
+The use of the simpler bound \(2s\le kN\) here follows
+from the last two assertions, including \(2e(N)\le3N\).
+In state \(\B\), \(M\le2l+1\), so
+\[
+          2s\le4l+2+(p-l)(q-l).
+\]
+This is convex in \(l\). Its maximum over
+\(0\le l\le\min(p,q)\) is attained at an endpoint, giving
+the first assertion.
+In state \(\F\) with only direct empty parts we have
+\(M\le2\min(k,N)\). Otherwise \(M\le2c-1\) since a
+nonempty part is present. Hence
+\[
+          2s\le4c-2+(k-c)(N-c).
+\]
+Take the larger endpoint over \(1\le c\le\min(k,N)\).
+In addition, if either \(p\) or \(q\) is at most one,
+the children of type \(\D,\A\) cannot occur. Each would
+consume at least two on both axes by induction. In that
+case \(s\le2\min(k,N)\), even after full cuts.
+
+\smallskip\noindent
+\emph{State \(\D\) at \(k=2,3\).}
+Positive children are \(\B\), negative children \(\F\),
+and \(M=0\). Every nonempty child consumes at least one
+period in each direction, so \(p,q\ge1\).
+
+If \(k=2\), the first budget permits at most one positive
+child, and its width count is zero. This child gives at
+most one vacancy, with no negative children alongside it.
+With only negative children \(L_-=1\) forces \(l=0\).
+At most one part is odd. Each part is at most two by the
+strengthened \(\F\) estimate. Consequently \(c\) is the
+number of parts, and \(N\ge Y_-+c\) is at least twice
+their number.
+
+If \(k=3\) and all children are positive, there is either
+one with width count at most one, giving \(s\le3\),
+or two with width count zero. A part of size three requires
+height count at least one and hence \(N\ge3\).
+If both signs occur then \(X_+=L_-=1,\ l=0\).
+The single positive part has size one, so all the
+negative parts are even and have size two. With \(z\)
+negative parts we have \(N\ge2+2z\). In these cases
+\(s\le e(N)\).
+
+If all children are negative, each part has size at most
+four by the strengthened \(\F\) estimate. In \(Y_-+c\)
+the individual costs before the final rounding satisfy
+\[
+\begin{array}{c|rrrr}
+ s_\nu&1&2&3&4\\ \hline
+ \text{least cost}&3/2&2&5/2&3\\
+ \text{excess over }3s_\nu/4&3/4&1/2&1/4&0
+\end{array}
+\]
+Indeed a part of size three or four requires height
+count at least one. Write \(s=4z+j\), \(0\le j<4\).
+The costs in the table are at least \(3s_\nu/4\),
+which after summing and rounding up gives \(N\ge3z\),
+\(3z+2\), or \(3z+3\) when \(j=0,2,3\), respectively.
+If \(j=1\), a part of size one adds three quarters in
+excess. Without any ones, sizes two and three giving
+remainder one require either three threes or a three
+and a two. This also gives at least three quarters of
+excess. Hence \(N\ge\lceil3s/4+3/4\rceil=3z+2\)
+in this last case. Each of the four bounds gives
+\(s\le2\lfloor2N/3\rfloor\).
+
+\smallskip\noindent
+\emph{State \(\D\) at \(k\ge4\).}
+Let \(s_+,s_-\) be the sums of the two kinds of parts.
+Each negative child has \(p_\nu\le k-2\), so
+\[
+      2s_\nu\le\max\{4(q_\nu+1),\,2+(k-2)q_\nu\}.
+\]
+This is at most \(k(q_\nu+1)\), and for \(k\ge5\)
+it is at most \((k-1)(q_\nu+1)\).
+Sum over the negative children to obtain \(kY_-\) or
+\((k-1)Y_-\), respectively.
+
+For any positive child the \(\B\) estimate gives both
+\[
+      2s_\nu\le(p_\nu+1)(q_\nu+2),\qquad
+      2s_\nu\le(p_\nu+2)(q_\nu+1).
+\]
+For example when the smaller count is \(m\) the first
+right hand side is at least \((m+1)(m+2)\ge4m+2\).
+When \(c\ge2\), sum the first inequality to give
+\[
+      2s_+\le(k-1)(R_++1)\le(k-1)(N-1-Y_-).
+\]
+It also suffices to use \(s_+=0\) if there are no
+positive children.
+
+Suppose \(c=1\) with a positive child present. At most two
+positive children occur, and with two we must have \(l=1\).
+Thus the sum of their \(p_\nu+2\)'s is at most \(k\).
+The second inequality gives \(2s_+\le kR_+\). For the
+sharper estimate use
+\[
+           2s_\nu\le(p_\nu+1)(q_\nu+1)
+\]
+except for a possible deficit of one at \((0,0),(2,2)\),
+or two at \((1,1)\).
+Indeed the branch \(2+p_\nu q_\nu\) of the doubled
+\(\B\) estimate obeys the inequality unless both counts
+vanish. The branch \(2+4m\) obeys it whenever the
+larger count exceeds \(m\), and also at equality for
+\(m\ge3\).
+With two positive children any total deficit exceeding two
+is at most four and requires \(R_+\ge2\). The bound
+\(X_+\le k-2\) then absorbs at least two of those units.
+Therefore \(2s_+\le(k-1)R_++2\).
+Use \(R_++Y_-\le N-1\) and add the negative estimates.
+This proves the third assertion.
+
+The fourth follows by symmetry of \eqref{budgets}. Interchange
+the two bits, the period counts and the two signs of moves.
+This is a symmetry of the inequalities, so it needs no
+change to the physical tile lengths.
+\end{proof}
+
+\section{Pairs, triples and the exact maximum}\label{sec:exact}
+
+At a \(\B\) node the positive children have state \(\D\).
+We will bound each child as though its width budget were
+split into pieces of sizes two and three. In this section
+the splitting is purely numerical. The next section realizes
+the resulting bound by actual chains.
+
+\begin{lemma}\label{pairs}
+For a \(\D\) child of width cost \(k\) and height cost \(N\),
+\[
+ s\le
+ \begin{cases}
+    (k/2)d(N) & k\text{ even},\\
+    ((k-3)/2)d(N)+e(N) & k\text{ odd}.
+ \end{cases}
+\]
+\end{lemma}
+\begin{proof}
+The cases \(k=2,3\) are in Proposition~\ref{four}.
+For larger even \(k\) use \(2s\le k(N-1)\)
+and \(d(N)\ge N-1\). For larger odd \(k\) use
+\(2s\le(k-1)(N-1)+2\) together with
+\(e(N)\ge N\) for \(N\ge2\).
+\end{proof}
+
+\begin{proposition}\label{pack}
+Put \(J(x,y)=\max\{G(x,y),G(y,x)\}\).
+At a node in state \(\B\), the total size of the nonempty
+children of positive waste is at most
+\[
+                       J(X_++L_-,\,Y_-+R_+).
+\]
+\end{proposition}
+\begin{proof}
+First consider the positive children alone. Charge all of
+them at height \(R_+\), using the monotonicity of \(d,e\)
+in Lemma~\ref{pairs}. For \(R_+\ne3\) two triples can be
+replaced in the bound by three pairs since
+\(2e(R_+)\le3d(R_+)\).
+For even arguments this follows at once, and for odd
+\(N\ge9\) use \(4N/3\le3(N-1)/2\). The values five and
+seven are direct. Thus at most one triple is needed, and
+the bound for the group is \(G(X_+,R_+)\).
+When \(R_+=3\), pairs contribute two and triples four.
+The total in this bound is even and at most \(4X_+/3\),
+hence at most \(2\lfloor2X_+/3\rfloor=G(3,X_+)\).
+The positive group alone therefore has size at most
+\(J(X_+,R_+)\). The negative group alone has size at
+most \(J(L_-,Y_-)\).
+
+Suppose both groups occur, so all four arguments are at least
+two. Write \(x,l',y,r\) for the rounded-down halves of
+\(X_+,L_-,Y_-,R_+\), respectively.
+The positive group contributes at most \(2xr+2r\),
+except that we use \(2xr+2x\) when \(R_+=3\).
+This follows from the preceding grouping and
+\(d(N)\le e(N)\le2d(N)\).
+Similarly the negative group contributes at most
+\(2l'y+2l'\), with \(2l'y+2y\) used when \(L_-=3\).
+The two extra terms together are at most \(2l'r+2xy\),
+since
+\[
+ \begin{array}{ll}
+ r+l'\le l'r+1,& x+y\le xy+1,\\
+ x+l'\le xy+l'r,&y+r\le xy+l'r .
+ \end{array}
+\]
+Consequently the total is at most
+\(2(x+l')(y+r)\le G(X_++L_-,Y_-+R_+)\).
+This proves the estimate for both groups together.
+\end{proof}
+
+\begin{proof}[Necessity in Theorem~\ref{main}]
+The function \(G\) is nondecreasing in each argument.
+In the first argument, changing a pair into a triple
+cannot decrease the value, and changing a triple into two
+pairs cannot decrease it either. In the second argument
+use the two floor functions.
+
+Moreover, for \(x,y\ge2\),
+\begin{equation}\label{eq:diag}
+                G(x+1,y+1)\ge G(x,y)+2.
+\end{equation}
+For \(x\) even, the new triple contributes \(e(y+1)\)
+in place of \(d(y)\). The inequality
+\(\lfloor2(y+1)/3\rfloor\ge\lfloor y/2\rfloor+1\)
+holds for \(y\ge2\). For \(x\) odd the two new pairs
+give \(2d(y+1)\) in place of \(e(y)\), gaining at least
+two since \(2\lfloor(y+1)/2\rfloor\ge y>\lfloor2y/3\rfloor\).
+All other pairs have nondecreasing contributions.
+
+Pass through any initial full cuts using Lemma~\ref{inherit}.
+At the first remaining chain the period counts are no larger
+than \(p,q\). By Proposition~\ref{pack} and the budgets,
+\[
+        t\le2l+1+J(p-l,q-l),\qquad 0\le l\le\min(p,q).
+\]
+If either remaining count is below two, this is at most
+\(1+2\min(p,q)\). Otherwise use \eqref{eq:diag} repeatedly,
+giving \(t\le1+J(p,q)\). This proves the necessary bound.
+\end{proof}
+
+\section{Building the packing}\label{sec:build}
+
+\begin{proof}[Sufficiency in Theorem~\ref{main}]
+In state \(\B\), direct empty gaps \eqref{unit} realize
+every \(t\le 1+2\min(p,q)\) because the two charges are
+both \(\lfloor t/2\rfloor\).
+To attain \(1+G(p,q)\), use positive children of state
+\(\D\). Their width costs will be
+\(\lfloor p/2\rfloor-\epsilon_p\) pairs and
+\(\epsilon_p\) triples. Assume \(p,q\ge2\).
+
+A child of width cost two can supply any even number
+\(2w\) between two and \(d(q)\).
+At this \(\D\) node take counts \((1,2w-1)\) and
+use \(w\) negative children of state \(\F\), each with
+counts \((0,0)\) and two direct empty steps.
+In \eqref{budgets} the width charge is the maximum one
+and the height charge is \(w+w-1=2w-1\).
+
+A child of width cost three can supply any even number
+\(2w\) between two and \(e(q)\).
+Write \(w=2x+y\) with \(y\in\{0,1\}\).
+Use \(x\) negative \(\F\) children of counts \((1,1)\)
+with four empty steps each, and \(y\) negative \(\F\)
+children of counts \((0,0)\) with two each.
+The \(\D\) node now has counts \((2,3x+2y-1)\).
+The width maximum is at most two and the height charge is
+\(2x+y+x+y-1=3x+2y-1\).
+The inequality \(3x+2y\le q\) follows by taking the ceiling
+of \(3w/2\).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[text=ink,font=\small]
+\begin{scope}[x=.83cm,y=.67cm]
+  \node[font=\small\bfseries] at (2,6.7) {Two pairs};
+  \foreach \i in {0,2}{
+    \foreach \j in {0,2,4}{
+      \draw[fill=pale,draw=teal] (\i,\j) rectangle ++(2,2);
+      \node at ({\i+1},{\j+1}) {\(2\)};
+    }}
+  \draw[pairframe] (0,0) rectangle (4,6) (2,0)--(2,6);
+  \node[left] at (0,3) {\(6\)};
+  \node[below] at (1,0) {\(2\)};
+  \node[below] at (3,0) {\(2\)};
+  \node at (2,-1.21) {Twelve vacancies};
+\end{scope}
+\begin{scope}[shift={(5cm,0)},x=.83cm,y=.67cm]
+  \node[font=\small\bfseries] at (2.5,6.7) {A pair and a triple};
+  \foreach \j in {0,2,4}{
+    \draw[fill=pale,draw=teal] (0,\j) rectangle ++(2,2);
+    \node at (1,{\j+1}) {\(2\)};}
+  \foreach \j in {0,3}{
+    \draw[fill=gold,draw=ochre] (2,\j) rectangle ++(3,3);
+    \node at (3.5,{\j+1.5}) {\(4\)};}
+  \draw[pairframe] (0,0) rectangle (5,6) (2,0)--(2,6);
+  \node[left] at (0,3) {\(6\)};
+  \node[below] at (1,0) {\(2\)};
+  \node[below] at (3.5,0) {\(3\)};
+  \node at (2.5,-1.21) {Fourteen vacancies};
+\end{scope}
+\begin{scope}[shift={(10.62cm,0)},x=.83cm,y=.67cm]
+  \node[font=\small\bfseries] at (1.5,6.7) {A triple};
+  \draw[fill=pale,draw=teal] (0,0) rectangle (3,2);
+  \draw[fill=gold,draw=ochre] (0,2) rectangle (3,5);
+  \node at (1.5,1) {\(2\)};
+  \node at (1.5,3.5) {\(4\)};
+  \draw[pairframe] (0,0) rectangle (3,5);
+  \draw[ink,dashed] (0,5) rectangle (3,6);
+  \node[left] at (0,2.5) {\(5\)};
+  \node[below] at (1.5,0) {\(3\)};
+  \node at (1.5,-1.21) {Six vacancies};
+\end{scope}
+\end{tikzpicture}
+\caption{These are period budgets. Each vertical strip buys
+a child of state \(\D\). The numbers inside count vacancies
+provided by grandchildren. One direct vacancy can be added
+at the root in every case.}
+\label{fig:pairs}
+\end{figure}
+
+Take as many complete children as needed, one possibly
+partial child, and omit the rest. Thus every even total
+through \(G(p,q)\) is available. The \(\B\) root can add
+a single direct unit for odd \(t\), leaving \(l=0\) in
+\eqref{budgets}. The transposed budget construction uses
+negative \(\A\) children and positive \(\F\) grandchildren.
+This realizes every total through \(1+G(q,p)\).
+Lemma~\ref{budget} supplies the chains in all three levels.
+\end{proof}
+
+\begin{proposition}\label{onebelow}
+Suppose \(t>T(p,q)\) and \(q\ge1\). At most one full
+cut, one trim and one chain with empty gaps attain \(n_*-1\).
+\end{proposition}
+\begin{proof}
+Put \(m=(a+1)/2\). In state \(\B\) the coefficients in
+\eqref{form} for order \(a,b\) are \(f=m,\ d=m+1\).
+Here \(t\ge2\).
+
+If \(t\) is odd, let \(\delta=t-2\). Use two moves
+\[
+       ((1+\delta)/2,m),\qquad
+       (m+1,a+(1+\delta)/2).
+\]
+They sum to \((r_t,z_t+a)\), and the maximum charges
+vanish. The first gap has \(Y=-1\) and the second
+has \(X=-1\). Both signs are negative. Their total
+waste is
+\[
+      2+a(b-\delta)/2+b(a+\delta)/2=P+t .
+\]
+
+For even \(t=2r\), put \(N=mb,\ C=(m+1)a=N-1\).
+Cut off a strip of height \((m-1+r)b\) and fill it
+with vertical tiles to width \(W-1\), trimming the last
+unit of width. The remaining board has dimensions
+\[
+             N+(r+pb)a,\qquad C+N+(q-1)P .
+\]
+In order \(b,a\) its coefficients are
+\(f=r,\ R=m+pa,\ d=m,\ S=m+1+(q-1)b\).
+Take the single move \((m,m+1)\). Its dimensions are
+\(N-ra>0\) and \(1\). The strip and the gap leave
+\[
+           (m-1+r)b+N-ra=P+t
+\]
+as required. The same word in transposed coordinates
+uses one strip filled by columns, a chain with move
+\((m+1,m)\) and a vertical cut.
+\end{proof}
+
+\subsection{Bit length and the opening board}
+The counts \(p,q\) follow by subtracting the two fixed
+remainders in \eqref{lengths} and dividing by \(P\).
+Their nonnegativity and \eqref{domain} can be checked
+in either axis order. Formula \eqref{function} uses a
+bounded number of arithmetic operations. Repeated full
+children at a node can share one record, with a binary
+multiplicity. In the construction there are only a bounded
+number of distinct moves and nodes. Every parameter has
+\(O(L)\) bits. The area comparison and the budgets
+\eqref{move} give a direct check without expansion.
+
+For index access one can use the chain rule of
+\cite[Section~7]{Chains}. In brief, within a run of
+identical moves compute the first three grid sizes
+explicitly. In all later repetitions the central width
+is \((f+uP')v\), its height is \(vJ+Y\), the two side
+widths are \(uI\) and their heights sum to \(h-Y\).
+Thus the number of tiles in each later repetition is
+constant after including its repeated gap filling.
+Skip repetitions by arithmetic and use quotient and
+remainder inside a selected grid. The same procedure
+applies recursively to the selected child. Any positive
+count up to the capacity can use the first that many
+tiles. Scaling and restoring the chosen axes give the
+physical coordinates. This proves the algorithmic claims
+of Theorem~\ref{main}.
+
+For the opening board, Table~\ref{tab:opening} lists
+every distinct chain record in order \(13,15\).
+The move with a unit gap in the root is placed before the
+positive move by the ordering rule. The two
+copies of the smaller packing contribute \(2\cdot1050\)
+tiles to the middle board.
+\begin{table}[ht]
+\centering
+\caption{Checking Figure~\ref{fig:opening} at its original dimensions.}
+\label{tab:opening}
+\begin{tabular}{c|r|c|c|c|c}
+  State&Board&Counts&\((\alpha,\beta)\)&Copies&Gap use\\\hline
+  \(\F\)&\(454\times451\)&\(1,1\)&\(7,6\)&4&vacant\\
+  \(\D\)&\(532\times1214\)&\(2,5\)&\(-28,37\)&2&\(\F\)\\
+  \(\B\)&\(846\times1439\)&\(3,6\)&\(8,7\)&1&vacant\\
+       &&&\(49,-74\)&1&\(\D\)
+\end{tabular}
+\end{table}
+
+\section{When every group is forced}\label{sec:rigid}
+
+\begin{proof}[Proof of Theorem~\ref{rigid}]
+For even \(p,q\ge6\), both terms \(G\) equal \(pq/2\)
+and \(2\min(p,q)<pq/2\). Thus \(T=1+pq/2\).
+Consider a tree attaining this endpoint.
+
+A full cut above the first chain would reduce one of the
+two counts strictly, because every nonempty zero-waste
+sibling has positive width or height divisible by \(P\).
+A trim of positive width or height alone already exceeds
+the allowed waste. After deleting trivial cuts the first
+assertion of Proposition~\ref{four} therefore forces
+a \(\B\) chain at the original counts.
+The convex expression \(4l+2+(p-l)(q-l)\) used there
+is strictly smaller than \(2+pq\) at the far endpoint.
+Hence equality requires \(l=0\), one direct vacancy and
+equality in every product bound.
+
+In particular all nonempty positive-waste children have
+the same move sign. If both signs occurred we would have
+\[
+       X_+ R_+ +Y_- L_- < (X_++L_-)(Y_-+R_+).
+\]
+Take the positive case. We require
+\(X_+=p,\ R_+=q\), each child has height cost \(q\),
+and each attains \(2s_\nu=kq\) for its width cost \(k\).
+At \(k=3\) this is impossible since \(2e(q)<3q\).
+At \(k\ge4\) it contradicts \(2s_\nu\le k(q-1)\).
+Thus \(k=2\) throughout. Exactly \(p/2\) children
+have state \(\D\), each with \(q\) vacancies.
+
+At such a child a cut reducing either period count is
+again impossible by the \(k=2\) estimate or the
+requirement \(k\ge2\). The \(\D\) chain must use only
+negative moves for its nonempty parts, since the other
+option gives at most one vacancy. Each of those parts
+is at most two. We need at least \(q/2\) further
+positive-waste chain nodes beneath each \(\D\) node.
+Therefore at least \(1+p/2+pq/4\) chain nodes are
+needed. The negative case gives \(1+q/2+pq/4\).
+
+Both constructions in Section~\ref{sec:build} reach their
+respective lower bounds. In the positive case a single
+\(\D\) record with \(q/2\) negative copies of a single
+\(\F\) record supplies all the middle nodes. Repeat it
+\(p/2\) times in the root. The other order exchanges the
+two counts. Thus three distinct nodes suffice, and the
+three different positive-waste states forced above require
+at least that many.
+\end{proof}
+
+The count in \eqref{size} concerns expanded trees in the
+specified class. A short certificate is possible even
+at this endpoint because sharing identical subproblems
+preserves geometry and counts. A lower bound on the
+number of nodes of such a tree would not by itself be a
+lower bound on all certificates for the original decision
+problem.
+
+
+\section{Two ranks of one orientation}\label{sec:ranks}
+
+The proof of Theorem~\ref{pass} begins here. The argument
+uses no construction rule. A vacancy column splits into
+two filled pieces. In each piece read the horizontal tiles
+from bottom to top. Two specified ranks recur in a fixed
+order. Counting the earlier and later matches separately
+will give a restriction on the order of the vacancies.
+
+\subsection{Distances from the walls}
+At \(n_*\), the vacancy-table argument at the root of
+Lemma~\ref{inherit} applies to arbitrary packings. The table modulo \(a\)
+places one vacant cell in each row class \(0,\ldots,t-1\),
+all in column class zero. The table modulo \(b\) places one
+in each column class \(-1,\ldots,-t\), all in row class
+\(-1\). In particular the vacancy rows are distinct and the
+vacancy columns are distinct.
+
+Put \(m=(a+1)/2,\ C_+=(m+1)a=mb-1\).
+Each vacant cell at \((x,y)\) satisfies
+\begin{equation}\label{walls}
+  C_+\le x\le W-1-C_+,\qquad C_+\le y\le H-1-C_+ .
+\end{equation}
+The lengths on either side of the cell in its column are
+filling sums congruent to \(-1\) modulo \(b\). The least
+such sum is \(C_+\).
+For the other coordinate take the leftmost vacancy.
+Its column cannot be the last, since \(W-1\equiv-t-1\bmod b\).
+The next column is full since the vacancy abscissae
+are distinct multiples of \(a\).
+At least one tile in the vacancy column must end at
+the cut \(x+1\). Otherwise new tiles in the next column
+would have total height one. A row through an ending
+tile is filled all the way from the left wall to that cut.
+Thus \(x+1\) is a filling sum congruent to one modulo \(a\),
+and is at least \(mb\). Reflection proves the other bound.
+
+\subsection{A common convention for both axes}
+We count tiles of width \(b\), height \(a\) throughout.
+Choose a coordinate \(z\) along which to read them.
+Each counted tile has length \(d\) along that coordinate
+and extent \(s\) in the perpendicular direction.
+Use the following notation, with \(L_z\) and \(L_\perp\)
+the corresponding pallet lengths.
+\[
+\begin{array}{c|c|cc|cc|cc|cc}
+ z&\tau&d&s&h&\nu&P_0&Q_0& L_z&L_\perp\\\hline
+ y&1&a&b&m&m+1&p&q&H&W\\
+ x&-1&b&a&m+1&m&q&p&W&H
+\end{array}
+\]
+In either row \(d=2h-1,\ s=d+2\tau,\ \nu=h+\tau\).
+Define the four lengths
+\begin{equation}\label{fourlengths}
+       C=\nu d,\qquad N=hs,\qquad E=C-d,\qquad D=(h-1)s.
+\end{equation}
+Thus \(N=C+\tau,\ E=D+\tau,\ C+E=N+D=P,\ 2C=P+d\).
+Writing \eqref{lengths} in this notation gives
+\begin{equation}\label{dimensions}
+ \begin{aligned}
+  L_z&= C+Ks,                       & K&=Q_0d+r+\epsilon h,\\
+  L_\perp&= N+(P_0s+r+\epsilon\nu)d &=&\ N+tC+(P_0-r)P .
+ \end{aligned}
+\end{equation}
+
+Use vacancy coordinates \(Z_i\), \(0\le i<t\), indexed
+by \(Z_i\equiv i\bmod a\) when \(z=y\), and by
+\(Z_i\equiv-i-1\bmod b\) when \(z=x\).
+The congruences of the tables and the wall bounds
+\eqref{walls} say
+\begin{equation}\label{vac}
+  Z_i=(h+u_i)s-[\tau=1],\qquad
+  0\le u_i\le K-h,\qquad 2u_i\equiv i\pmod d .
+\end{equation}
+In particular \(u_1\ge h\) forces \(Q_0\ge1\)
+as \(r\le h-2\).
+Add the endpoints \(u_{-1}=-h,\ u_t=K\).
+Each step \(u_{i-1}\to u_i\) is congruent to \(h\)
+modulo \(d\), including the two end steps.
+An increase has length at least \(h\), a decrease at
+least \(h-1\). Write \(D_*\) for the number of decreases.
+
+\subsection{Injections in filled pieces}
+Write the start of each counted tile uniquely as
+\(z=\ell d+g s,\ 0\le\ell<s\).
+Use \(A_g,B_g\) for the numbers in classes \(\ell=0,\nu\)
+respectively.
+
+On a full line parallel to the chosen axis, there are
+\(\nu\bmod s\) counted tiles by its length.
+Their classes advance by one modulo \(s\) from class zero.
+Keeping the two classes gives a list alternating from
+zero to zero. A class-\(\nu\) occurrence with parameter
+\(g\) has a preceding zero with parameter at most \(g\)
+and a following zero with parameter at least \(g+d\).
+Indeed, advancing one full turn of the classes adds
+\(sd\) plus the lengths of the intervening uncounted
+tiles. The nearest such matches on each side are injective.
+
+For \(z=y\) a line with a vacancy splits into two filled
+pieces. Each starts at a multiple of \(s\) and has length
+\(\nu d\bmod s\). The same matches work in each piece.
+For \(z=x\) each piece has length divisible by \(s\),
+so it contains equal numbers in the two classes. The
+first piece starts in class zero and the second in
+class \(\nu\), since \(1\equiv\nu d\bmod s\).
+The first piece may lose a following match for its
+last class-\(\nu\) tile, and the second a preceding
+match for its first such tile. In each direction the
+loss is at most one per vacancy line.
+
+Summing over lines counts each tile \(s\) times.
+Since \(t<s\), after division by \(s\) the integer
+inequalities hold without loss. Thus for all integers
+\(\alpha,\beta\),
+\begin{equation}\label{matches}
+ \begin{aligned}
+  \sum_g(A_g-B_g)&=(L_\perp+\tau t)/s
+                  =h(t+1)+d(P_0-r),\\
+  \sum_{g\le\alpha}(A_g-B_g)&\ge0,\\
+  \sum_{g\ge\beta+h}A_g-\sum_{g\ge\beta-h+1}B_g&\ge0 .
+ \end{aligned}
+\end{equation}
+The equality counts two more zeros than \(\nu\)'s on
+a split line in the \(y\)-case and none in the \(x\)-case,
+against one on each full line.
+
+\subsection{Starting positions}
+We now count across the same tiles, using a difference
+of consecutive occupied lengths as in
+\cite[Section~2]{Inverse}. Let \(F(z)\) count starts of
+the selected orientation at \(z\), and let \(c(z)\)
+indicate a vacancy in the transverse line there.
+Extend both by zero outside. Since \(L_\perp\equiv\tau\bmod d\),
+\[
+ s\big(F(z)-F(z-d)\big)\equiv
+       \tau[z=0]+c(z-1)-c(z)\pmod d\qquad(0\le z<L_z).
+\]
+Sum back in steps of \(d\) and use
+\(s^{-1}\equiv\tau h\bmod d\). In residue
+\(z\equiv\tau i\bmod d\), \(0\le i\le t\), this gives
+\begin{equation}\label{starts}
+  F(z)\equiv h\big([z\ge(h+u_{i-1})s]
+                       -[z\ge C+u_i s]\big)\pmod d .
+\end{equation}
+It is zero modulo \(d\) in the other residues.
+The first threshold is \(Z_{i-1}+1\) for \(y\) and
+\(Z_{i-1}\) for \(x\), with threshold zero for \(i=0\).
+The second is \(Z_i\) for \(y\) and \(Z_i+1\) for \(x\),
+with threshold \(L_z\) for \(i=t\).
+
+Write \(A_g=A^0_g+d z_g,\ B_g=B^0_g+d w_g\) using
+least nonnegative residues and nonnegative integers
+\(z_g,w_g\). For a step \(u=u_{i-1}\to v=u_i\) let
+\(v-u=h+kd\). The second threshold in \eqref{starts}
+exceeds the first by \((\nu+ks)d\), a negative number
+for a decrease. In the two selected classes the
+contributions are
+\[
+\begin{array}{c|c|c|c}
+ &\text{residue}&g\text{ for }A^0&g\text{ for }B^0\\\hline
+ k\ge0&h&u+h+jd,\ 0\le j\le k&u+h+jd,\ 0\le j<k\\
+ k=-c<0&h-1&v+jd,\ 1\le j<c&v+jd,\ 0\le j<c .
+\end{array}
+\]
+Indeed an increase starts in class zero and gives
+\(\nu+ks\) positions at spacing \(d\). A decrease starts
+in class \(\nu\) and gives \(cs-\nu\) such positions.
+
+In \(A_g^0-B_g^0\) each step leaves just one term at
+\(g=v\), equal to \(h\) for an increase and \(h-d\)
+for a decrease. In \(A^0_{g+d}-B^0_g\) the same signed
+term occurs at \(g=u-h+1\).
+The equality in \eqref{matches} therefore gives
+\begin{equation}\label{excess}
+                  \sum_g(z_g-w_g)=P_0-r+D_* .
+\end{equation}
+
+\subsection{Two thresholds}
+Take \(0\le\alpha,\beta<K\) with
+\(-h\le\alpha-\beta\le h-1\).
+Count the vacancies with \(u_i\le\alpha\) by \(L'\)
+and those with \(u_i\ge\beta\) by \(R'\).
+Let \(D_L\) count decreasing steps ending at or below
+\(\alpha\), and \(D_R\) those starting at or above
+\(\beta\). By the two signed differences the residue
+terms in the inequalities \eqref{matches} sum to
+\(hL'-dD_L\) and \(hR'-dD_R\). Consequently
+\[
+ \begin{aligned}
+  \sum_{g\le\alpha}(z_g-w_g)&\ge D_L-\fl{L'/2},\\
+  \sum_{g\ge\beta+h}z_g-\sum_{g\ge\beta-h+1}w_g&
+                              \ge D_R-\fl{R'/2}.
+ \end{aligned}
+\]
+Here \(\fl{hL'/d}=\fl{L'/2}\) since \(L'\le t<d\),
+and likewise for \(R'\).
+
+Adding uses each \(z_g\) at most once and subtracts each
+\(w_g\) at least once. Every decreasing step is counted
+in at least one of \(D_L,D_R\) by its minimum length.
+Every step from at least \(\beta\) to at most \(\alpha\)
+is decreasing. Let \(J\) count those steps. Combining
+with \eqref{excess} gives
+\begin{equation}\label{rankineq}
+             P_0\ge r+J-\fl{L'/2}-\fl{R'/2}.
+\end{equation}
+
+\section{How the order of the vacancies costs width}\label{sec:walk}
+
+The \(u_i\) in \eqref{vac} are confined to levels
+\(0,\ldots,M\), where \(M=2Q_0-1+\epsilon\).
+The intervals on each level are
+\[
+ \begin{array}{c|c|c}
+   \text{level}&\text{interval}&\text{vacancies}\\\hline
+    2k   &[kd,kd+r-1+\epsilon] & i\text{ even}\\
+    2k+1 &[kd+h,kd+h+r-1] & i\text{ odd}.
+ \end{array}
+\]
+Indeed \(u_{2j}\equiv j\bmod d\) and \(u_{2j+1}\equiv h+j\bmod d\).
+The intervals are disjoint because \(r\le h-2\).
+The level of \(u_i\) has the parity of \(i\).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.12cm,y=.91cm,font=\small,text=ink]
+  \foreach \k/\z in {0/{0,\ldots,4},1/{7,\ldots,10},2/{13,\ldots,17}}{
+    \fill[pale] (-.35,\k-.25) rectangle (8.35,\k+.25);
+    \node[left] at (-.36,\k) {\(\z\)};}
+  \foreach \k in {.5,1.5} \draw[ink,dashed] (-.35,\k)--(8.35,\k);
+  \draw[ink,thick] (0,0)--(1,1)--(2,0)--(3,1)--(4,2)--(5,1)--(6,0)--(7,1)--(8,2);
+  \foreach \x/\y/\u in {0/0/0,1/1/7,2/0/1,3/1/8,4/2/15,5/1/9,6/0/3,7/1/10,8/2/17}{
+    \filldraw[fill=gold,draw=ink] (\x,\y) circle[radius=6.7pt];
+    \node[font=\footnotesize] at (\x,\y) {\(\u\)};
+    \node at (\x,-.75) {\(\x\)};}
+  \node[anchor=east] at (-.4,-.75) {Rank \(i\)};
+\end{tikzpicture}
+\caption{The nine ordinates of the \(651\times464\) packing in
+Figure~\ref{fig:odd}, divided into three levels using \eqref{vac}.
+Each circle contains \(u_i\). The walk crosses the lower
+dashed line twice downwards and the upper one once.}
+\label{fig:walk}
+\end{figure}
+
+Write \(n_j\) for the number of visits to level \(j\),
+\(L_j=\sum_{k\le j}n_k\), and \(D_j\) for the number of
+downward crossings from above the cut between levels
+\(j,j+1\) to below it.
+Choose \(\alpha\) at the end of level \(j\) and
+\(\beta=\alpha+1\). Formula \eqref{rankineq} with
+\(L'=L_j,\ R'=t-L_j\) gives
+\begin{equation}\label{cutineq}
+            D_j+(1-\epsilon)[L_j\text{ odd}]\le P_0 .
+\end{equation}
+For odd \(t\), at an interior level \(j\) place
+\(\alpha\) one below the first value of the level and
+\(\beta\) one above its last. This is allowed since the
+level has at most \(r+1\le h-1\) integers. Discarding
+\(J\) from \eqref{rankineq} gives
+\begin{equation}\label{levelineq}
+     2P_0\ge n_j-1+[L_{j-1}\text{ odd}]+[t-L_j\text{ odd}] .
+\end{equation}
+
+Expand the walk of levels. Start at zero and walk up to
+the first visited level. Insert every intermediate level
+of each jump and end by walking from the last visited
+level up to \(M\). Pair the inserted visits at consecutive
+levels within each of these stretches. This is possible
+because the initial and final ascents have even lengths,
+and each original jump has odd length. Write \(e\) for
+the number of inserted pairs. The \(D_j\) are unchanged.
+The expanded walk traverses each cut upwards exactly
+\(D_j+1\) times. Counting steps, then visits, gives
+\begin{equation}\label{expanded}
+ \begin{aligned}
+  r+e&=Q_0+\sum_{0\le j<M}D_j,\\
+  \widetilde L_j&=j+1+D_j+2\sum_{k<j}D_k &&(0\le j<M),\\
+  \widetilde n_j&=1+D_{j-1}+D_j &&(0<j<M).
+ \end{aligned}
+\end{equation}
+In particular the prefix parity can change at a cut
+only if an inserted pair straddles that cut.
+
+\begin{proof}[Proof of Theorem~\ref{pass}, part one]
+Suppose \(t\) is even. There are \(Q_0-[P_0\text{ odd}]\)
+cuts where \(j+1\) has parity opposite to \(P_0\).
+Except at most \(e\) of them the prefix parity is
+unchanged. At any such unchanged cut \(D_j=P_0\) would
+make \(L_j\) odd by \eqref{expanded}, contradicting
+\eqref{cutineq}. Each costs at least one from the total
+allowance \(MP_0\).
+
+Suppose \(t\) is odd. There are \(Q_0-[P_0\text{ odd}]\)
+interior levels \(j\) of parity opposite to \(P_0\).
+Except at most \(e\), they receive no inserted visits,
+since each inserted pair visits just one level of that
+parity. At such an untouched level both adjacent prefix
+parities are unchanged. If \(D_{j-1}=D_j=P_0\), then
+\(n_j=2P_0+1\) and both parity terms of \eqref{levelineq}
+are one by \eqref{expanded}, a contradiction. Thus at
+least one of the adjacent cuts falls short by one.
+The pairs of cuts for the chosen levels are disjoint.
+
+In either case
+\[
+       \sum_jD_j\le MP_0-Q_0+[P_0\text{ odd}]+e .
+\]
+Substitution into \eqref{expanded} proves \eqref{tworanks}
+by choosing the two axes in turn.
+\end{proof}
+
+\section{Moving one band through the pallet}\label{sec:pass}
+
+We prove the sufficient condition of Theorem~\ref{pass}.
+Choose the row of the table in Section~\ref{sec:ranks} with
+\(P_0\ge\rho(t)\). In these coordinates call \(L_\perp\)
+the width and \(L_z\) the height. Thus the second row
+amounts to transposing the pallet. We first take \(Q_0=1\).
+Each additional period \(P\) of height can be tiled using
+the filling sum \(L_\perp=hs+(P_0s+r+\epsilon\nu)d\).
+All extra height together needs only two grids.
+
+The following operations extend the band exchanges of
+\cite[Sections~9--10]{Uniform}. We use the sign \(\tau\)
+to handle both orders of the axes. The two signs put
+a unit vacancy on opposite sides of a vertical cut.
+
+\subsection{How to read a word}
+Read a word from the bottom up. The single letter
+\(\mathcal H\) is a band of height \(C\) with tiles of
+width \(s\), height \(d\). Each other letter is a row
+of height \(s\) with tiles of width \(d\).
+A zero means fresh and a one means changed.
+Exponents are multiplicities. The total number of rows
+besides the band is \(d+r+\epsilon h\).
+
+A state consists of the word and two coordinates \(x,\delta\),
+where \(d\mid x\) and \(\delta\in\{0,E\}\).
+The right boundary of the part already treated is
+\[
+ \begin{array}{c|ccc}
+  \text{letter}&\mathcal H&0&1\\\hline
+  \text{boundary}&x&x+\delta&x+\delta+\tau .
+ \end{array}
+\]
+The area to the left of that boundary in each band or
+row is packed except for vacancies already recorded.
+Every operation below fills the difference between the
+old and new boundaries, leaving just the stated vacancies.
+We start at \(x=\delta=0\) without ones.
+We end with no zeros and \(\delta=0\). If the last value
+of \(x\) is \(tC+(\rho(t)-r)P\), the band can continue to
+the right wall with width \(N+(P_0-\rho(t))P\), and the
+ones with width \(C+(P_0-\rho(t))P\).
+
+\subsection{One crossing}
+The following operation moves the band down. Reflect
+the entire picture vertically for the upward operation.
+For \(\ell\ge0\), set \(V=x+C\) and make the change
+\begin{equation}\label{S}
+ S_\downarrow\colon\quad
+    0^h\,1^\ell\,\mathcal H\longrightarrow
+             \mathcal H\,1^{h+\ell},\qquad (x,\delta)\longrightarrow(V,0).
+\end{equation}
+Rows outside the indicated subword extend to \(V\) or
+\(V+\tau\) according to their letter. Extend the old
+zeros and ones inside it to the same respective cuts
+and the old horizontal band to \(V+\tau\).
+These widths are \(C-\delta\) for the vertical rows and
+\(N\) for the band.
+
+Measure height from the bottom of the indicated subword.
+When \(\tau=1\), column \(V\) has the new band up to
+height \(C\) and the old ones and band from \(N\) upwards.
+When \(\tau=-1\), column \(V-1\) has the old zeros up to
+\(N\) and the new ones from \(C\) upwards.
+In either case exactly one unit is lost, at height
+\(\min(C,N)\). All other boundaries agree.
+
+\subsection{A reversed pair}
+We can sometimes make two vacancies in a net width
+increment of only \(d=2C-P\). Figure~\ref{fig:bridge}
+shows such a pair between two single crossings.
+For \(\delta=0,\ \ell\ge h-1,\ k\in\{1,2\}\), put
+\(X=x+d,\ V=x+C\) and use
+\begin{equation}\label{Bstep}
+ B_{k,\downarrow}\colon\quad
+  0^{h+k}\,1^\ell\,\mathcal H\longrightarrow
+          \mathcal H\,0^{h+k-1}\,1^{\ell+1},
+      \qquad(x,0)\longrightarrow(X,E).
+\end{equation}
+In particular \(X+E=V\). Extend the unaffected rows to
+\(V\) or \(V+\tau\) as before. Write \(F=N+ks,\ G=F+\ell s\).
+In the indicated subword put in the following grids
+using half-open intervals. The first two columns give
+the width and height of a tile.
+\begin{equation}\label{pairtable}
+ \begin{array}{cc|cc}
+   & &\text{horizontal extent}&\text{vertical extent}\\\hline
+   s&d&[x,V+\tau)&[G,G+C)\\
+   d&s&[x,X)&[0,F)\\
+   d&s&[x+\tau,X+\tau)&[F,F+D)\\
+   d&s&[x+\tau,V+\tau)&[F+D,G)\\
+   d&s&[X,V)&[C,C+ks)\\
+   s&d&[X+\tau,V)&[C+ks,F+D)
+ \end{array}
+\end{equation}
+All dimensions are multiples of the indicated tile lengths.
+In particular \(F=C+ks+\tau\), and the last grid has
+width \(D=V-X-\tau\) and height \(E\).
+
+At the left of the last grid, the levels \(F,C+ks\) differ by one.
+At the right, the levels \(F+D,C+ks+D\) differ by one.
+The two resulting vacancies have abscissae
+\(\min(X,X+\tau)\) and \(\min(V,V+\tau)\) and ordinates
+\(\min(F,F-\tau)\) and \(\min(F,F-\tau)+D\), respectively.
+Indeed, away from these two columns all adjoining
+endpoints in \eqref{pairtable} and the two states coincide.
+In the exceptional columns the smaller of each pair of
+levels is the top of the lower filling and the larger
+is the bottom of the upper filling. For \(B_{k,\uparrow}\)
+reflect the table vertically.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.081cm,y=.081cm,text=ink,font=\small]
+ \fill[ink] (0,0) rectangle (113,116);
+ \draw[vert] (0,0) rectangle (42,45);
+ \draw[horiz] (0,45) rectangle (36,80);
+ \draw[vert] (0,80) rectangle (35,116);
+ \draw[horiz] (35,81) rectangle (71,116);
+ \draw[vert] (36,45) rectangle (43,72);
+ \draw[vert] (36,72) rectangle (71,81);
+ \draw[horiz] (42,0) rectangle (78,35);
+ \draw[vert] (42,35) rectangle (77,44);
+ \draw[horiz] (43,44) rectangle (70,72);
+ \draw[vert] (70,44) rectangle (77,71);
+ \draw[vert] (71,71) rectangle (113,116);
+ \draw[horiz] (77,36) rectangle (113,71);
+ \draw[vert] (78,0) rectangle (113,36);
+ \foreach \x/\y in {35.5/80.5,42.5/44.5,70.5/71.5,77.5/35.5}{
+   \draw[ink,thick] (\x,\y) circle[radius=3pt];}
+ \draw[pairframe] (0,0) rectangle (113,116);
+ \node at (56.5,58) {\(E\)};
+ \draw[ink,densely dashed] (35,-.5)--(35,-5)
+    (42,-.5)--(42,-5) (70,-.5)--(70,-5) (77,-.5)--(77,-5);
+ \node[below] at (35,-5) {\(C\)};
+ \node[below] at (42,-5) {\(X\)};
+ \node[below] at (70,-5) {\(V\)};
+ \node[below right] at (74,-5) {\(X+C\)};
+ \node[rotate=90] at (-4,58) {\(116\)};
+ \node[above] at (56.5,116) {\(113\)};
+\end{tikzpicture}
+\caption{All 208 tiles on \(113\times116\) with sides
+seven and nine. Each region is a full grid. The middle
+rectangle of height \(E=28\) displaces a band of
+height \(D=27\) by one unit at the ends. The horizontal
+coordinates beneath the board correspond to \(C,X,V\)
+and \(X+C\) with \(x=C\) before the reversed pair.
+Vacancies are circled.}
+\label{fig:bridge}
+\end{figure}
+
+\subsection{Two operations without loss}
+The first restores \(d\) adjacent ones to zeros. Denote it by
+\[
+          R\colon\quad 1^d\longrightarrow0^d,\qquad
+                         (x,0)\longrightarrow(x,E).
+\]
+Fill those rows by one horizontal grid between \(x+\tau\)
+and \(x+E\), of width \(D\) and height \(P\).
+Extend the other vertical rows by \(E\).
+The horizontal band waits at \(x\).
+
+For the second operation use the band itself, setting
+\begin{equation}\label{join}
+  J\colon\quad
+   1^h\,\mathcal H\,1^{h-1}\longrightarrow
+              0^{h-1}\,\mathcal H\,0^h,\qquad
+              (x,0)\longrightarrow(x+P,0).
+\end{equation}
+Finish the band and the stated ones together at \(x+N\).
+Their widths to that cut are \(N\) and \(C\), respectively.
+Fill the rest of this rectangle to \(x+P\) by one
+horizontal grid of width \(D\) and height \(C+P\).
+All other rows extend by \(P\).
+The four operations use positive widths whenever a grid
+is needed. The initial wall causes no negative position
+for \(\tau=-1\) since no changed row is present there.
+
+\section{The three sequences of operations}\label{sec:words}
+
+We write operations from left to right in their order
+of execution. Each \(S\) makes one vacancy, each \(B\) two.
+We count \(J\) separately since it uses one period of width.
+If the number of vacancies is \(t\), the last band
+coordinate is
+\begin{equation}\label{value}
+                  x=tC+(\#J-\#B)P .
+\end{equation}
+
+\subsection{An odd number of pairs}
+Let \(t=2r\) with \(r\) odd. Use \(r\) passages,
+two single crossings in each.
+Number passages \(j=0,\ldots,r-1\), and read the word
+upwards on even \(j\) and in reflected order on odd \(j\).
+At the start of passage \(j\), the word in this order is
+\[
+  0^{k_j}\,\mathcal H\,1^j\,0^{2h+k_{j+1}},
+       \qquad k_j=\fl{(r-j)/2}.
+\]
+It has the required height since
+\(k_j+k_{j+1}=r-1-j\).
+The band coordinate is \(2jC\) and the delay \(\delta\)
+is zero initially and \(E\) on later passages.
+Apply \(S_\uparrow\) twice in these local coordinates,
+giving
+\(0^{k_j}\,1^{2h+j}\,\mathcal H\,0^{k_{j+1}}\).
+Except on the last passage, apply \(R\) to the first
+\(d=2h-1\) of these ones and reverse the reading order.
+This gives the next word since \(d+k_j=2h+k_{j+2}\).
+On the last passage both end groups of zeros disappear.
+Equation \eqref{value} gives \(x=tC\), as required.
+
+\subsection{An even number of pairs}
+Let \(t=2r\) with \(r\) even.
+Use \(r/2\) groups of four vacancies. At group \(j\),
+\(0\le j<r/2\), put \(f=r-2j-2\).
+Start at \(x=4jC,\ \delta=0\) with
+\[
+   0^{h+1+f}\,\mathcal H\,0^h\,1^{2j}.
+\]
+The operations \(S_\uparrow B_{1,\downarrow}S_\uparrow\)
+give the successive words
+\[
+ \begin{aligned}
+ &0^{h+1+f}\,1^h\,\mathcal H\,1^{2j},\\
+ &0^f\,\mathcal H\,0^h\,1^{h+1+2j},\\
+ &0^f\,1^h\,\mathcal H\,1^{h+1+2j}.
+ \end{aligned}
+\]
+Except in the last group, use \(J\) in \eqref{join} to
+obtain the next starting word. In the last group
+\(f=0\) and we finish. Exactly one fewer \(J\) than \(B\) has
+been used, giving \(x=tC-P\). The join in
+Figure~\ref{fig:pairjoin} is where this saving survives
+a second group.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[text=ink,font=\small]
+\begin{scope}[shift={(0cm,0cm)}]
+\begin{scope}[x=0.023cm,y=0.023cm]
+ \foreach \x/\y/\w/\h in {0/0/77/117,
+   0/194/77/78,
+   77/0/77/26,
+   77/26/11/91,
+   78/117/11/65,
+   78/182/77/13,
+   88/103/66/13,
+   155/181/11/91,
+   154/0/11/26,
+   154/103/11/78,
+   165/0/143/26,
+   166/26/77/78,
+   166/181/77/65,
+   166/246/143/26,
+   309/246/77/26,
+   308/0/77/91,
+   308/168/77/78,
+   386/246/77/26,
+   385/0/11/91,
+   386/91/11/65,
+   386/156/77/13,
+   396/77/66/13,
+   463/155/11/117,
+   462/77/11/78,
+   474/0/77/78,
+   474/155/77/117}{
+   \draw[vert] (\x,\y) rectangle ++(\w,\h);}
+ \foreach \x/\y/\w/\h in {0/117/78/77,
+   77/195/78/77,
+   89/116/65/66,
+   88/26/78/77,
+   165/104/78/77,
+   243/26/65/220,
+   308/91/78/77,
+   385/169/78/77,
+   397/90/65/66,
+   396/0/78/77,
+   473/78/78/77}{
+   \draw[horiz] (\x,\y) rectangle ++(\w,\h);}
+ \foreach \x/\y in {77.5/194.5,
+   88.5/116.5,
+   154.5/181.5,
+   165.5/103.5,
+   385.5/168.5,
+   396.5/90.5,
+   462.5/155.5,
+   473.5/77.5}{
+   \fill[ink] (\x,\y) circle[radius=1.65pt];}
+ \draw[pairframe] (0,0) rectangle (551,272);
+ \node[rotate=90] at (275.5,136) {Join \(J\)};
+ \foreach \x in {0,308}{
+  \draw[ink,-Latex,thick] (\x,-15)--({\x+230},-15);}
+ \node[below] at (115,-15) {First group};
+ \node[below] at (423,-15) {Second group};
+\end{scope}
+\end{scope}
+\end{tikzpicture}
+\caption{Joining two groups at \(p=3,q=1\).
+These \(11\times13\) tiles leave eight vacancies on
+\(551\times272\). The tall yellow grid restores eleven
+rows and moves the band. The second group starts two
+rows lower and leaves the final two rows of the first
+group in place. The count is 1,048.}
+\label{fig:pairjoin}
+\end{figure}
+
+\subsection{An odd vacancy count}
+Let \(t=2r+1\). Start with \(0^h\,\mathcal H\,0^{2h+r-1}\).
+One \(S_\downarrow\) gives
+\(\mathcal H\,1^h\,0^{2h+r-1}\). At each successive group
+\(j=0,\ldots,\ce{r/4}-1\), put \(w=r-4j\),
+\(b_j=[j>0]\) and \(c_j=4j-b_j\).
+The word and coordinates are
+\begin{equation}\label{stateF}
+ 1^{c_j}\,\mathcal H\,1^{h+b_j}\,0^{2h+w-1},
+       \qquad x=C+j(8C-2P),\qquad\delta=0 .
+\end{equation}
+For \(w\ge4\) apply
+\(B_{1,\uparrow} S_\downarrow B_{2,\uparrow} S_\downarrow\).
+The four successive words, with \(u=4j+h+1\), are
+\[
+\begin{aligned}
+ &1^u\,0^h\,\mathcal H\,0^{h+w-2},\\
+ &1^u\,\mathcal H\,1^h\,0^{h+w-2},\\
+ &1^{4j+2h+2}\,0^{h+1}\,\mathcal H\,0^{w-4},\\
+ &1^{4j+2h+2}\,0\,\mathcal H\,1^h\,0^{w-4}.
+\end{aligned}
+\]
+Apply \(R\) to the last \(d\) ones of the first run,
+then \(S_\downarrow\). We obtain
+\[
+             1^{4j+3}\,0^h\,\mathcal H\,1^{2h}\,0^{w-4}.
+\]
+If \(w=4\) finish with \(S_\downarrow\).
+If \(w>4\), first restore the last \(d\) of the
+\(2h\) ones, then apply \(S_\downarrow\).
+This gives \eqref{stateF} for \(j+1\), having made
+eight vacancies with two reversed pairs.
+
+For \(w<4\) the group is terminal. The following table
+starts directly from \eqref{stateF}. Each row leaves
+no zero and ends with \(\delta=0\).
+\[
+ \begin{array}{c|l|c}
+ w&\text{operations}&\text{terminal word}\\\hline
+ 1&S_\uparrow S_\uparrow
+       &1^{4j+3h}\,\mathcal H\\
+ 2&B_{1,\uparrow} S_\uparrow S_\downarrow
+       &1^u\,\mathcal H\,1^{2h}\\
+ 3&B_{1,\uparrow}S_\downarrow B_{1,\uparrow}S_\downarrow
+       &1^{u+h+1}\,\mathcal H\,1^h
+ \end{array}
+\]
+For instance at \(w=2\) the reversed pair leaves
+\(1^u\,0^h\,\mathcal H\,0^h\). The upward crossing puts
+\(h\) ones between the zeros and the band, and the
+downward crossing passes those ones and takes the last
+\(h\) zeros.
+
+In all cases write \(r=4j+w,\ 1\le w\le4\), for the
+terminal group. The vacancy count is \(1+8j+2w=t\).
+The count of reversed pairs is \(2j\) plus \(0,1,2,2\)
+respectively, exactly \(r-\rho(t)\) by \eqref{rho}.
+No \(J\) is used. This proves the claimed final value of
+\(x\) by \eqref{value}. Figure~\ref{fig:odd} illustrates
+the two signs.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[text=ink,font=\small]
+\begin{scope}[shift={(0cm,0.87cm)}]
+\begin{scope}[x=0.01095cm,y=0.01095cm]
+ \foreach \x/\y/\w/\h in {0/209/104/255,
+   0/0/104/105,
+   104/329/104/135,
+   104/209/13/120,
+   105/119/13/90,
+   105/104/104/15,
+   117/210/91/15,
+   209/0/13/120,
+   208/329/13/135,
+   208/120/13/105,
+   222/0/104/120,
+   221/329/13/135,
+   222/239/13/90,
+   222/224/104/15,
+   234/330/91/30,
+   326/0/13/240,
+   325/240/13/15,
+   325/255/13/105,
+   339/0/91/45,
+   338/240/91/15,
+   339/359/91/105,
+   430/0/13/45,
+   429/45/13/105,
+   430/359/13/105,
+   429/150/13/105,
+   443/0/104/45,
+   443/254/104/210,
+   442/45/104/105,
+   547/0/104/45,
+   547/149/104/315}{
+   \draw[vert] (\x,\y) rectangle ++(\w,\h);}
+ \foreach \x/\y/\w/\h in {0/105/105/104,
+   104/0/105/104,
+   118/119/90/91,
+   117/225/105/104,
+   221/120/105/104,
+   235/239/90/91,
+   234/360/105/104,
+   339/45/90/195,
+   338/255/105/104,
+   442/150/105/104,
+   546/45/105/104}{
+   \draw[horiz] (\x,\y) rectangle ++(\w,\h);}
+ \foreach \x/\y in {104.5/104.5,
+   117.5/209.5,
+   208.5/119.5,
+   221.5/224.5,
+   234.5/329.5,
+   325.5/239.5,
+   338.5/359.5,
+   442.5/254.5,
+   546.5/149.5}{
+   \fill[ink] (\x,\y) circle[radius=1.65pt];}
+ \draw[pairframe] (0,0) rectangle (651,464);
+ \node[above] at (325.5,473) {\(651\times464\)};
+ \node[below] at (325.5,-12) {\(p=2,\ q=1\)};
+ \node[below] at (325.5,-62) {1,549 tiles};
+ \draw[teal,thick,-Latex] (60,-153)--(591,-153);
+\end{scope}
+\end{scope}
+\begin{scope}[shift={(7.93cm,0cm)}]
+\begin{scope}[x=0.01095cm,y=0.01095cm]
+ \foreach \x/\y/\w/\h in {209/0/247/105,
+   0/0/104/105,
+   326/105/130/105,
+   209/105/117/15,
+   118/104/91/15,
+   105/104/13/105,
+   208/120/13/90,
+   0/209/117/15,
+   326/210/130/15,
+   117/210/104/15,
+   0/224/117/105,
+   326/225/130/15,
+   235/224/91/15,
+   222/224/13/105,
+   325/240/26/90,
+   0/329/234/15,
+   234/330/13/15,
+   247/330/104/15,
+   0/344/39/90,
+   234/345/13/90,
+   352/344/104/90,
+   0/434/39/15,
+   39/435/104/15,
+   352/434/104/15,
+   143/435/104/15,
+   0/449/39/105,
+   248/449/208/105,
+   39/450/104/105,
+   0/554/39/105,
+   144/554/312/105}{
+   \draw[vert] (\x,\y) rectangle ++(\w,\h);}
+ \foreach \x/\y/\w/\h in {104/0/105/104,
+   0/105/105/104,
+   118/119/90/91,
+   221/120/105/104,
+   117/225/105/104,
+   235/239/90/91,
+   351/240/105/104,
+   39/344/195/91,
+   247/345/105/104,
+   143/450/105/104,
+   39/555/105/104}{
+   \draw[horiz] (\x,\y) rectangle ++(\w,\h);}
+ \foreach \x/\y in {104.5/104.5,
+   117.5/209.5,
+   143.5/554.5,
+   208.5/119.5,
+   221.5/224.5,
+   234.5/329.5,
+   247.5/449.5,
+   325.5/239.5,
+   351.5/344.5}{
+   \fill[ink] (\x,\y) circle[radius=1.65pt];}
+ \draw[pairframe] (0,0) rectangle (456,659);
+ \node[above] at (228,668) {\(456\times659\)};
+ \node[below] at (228,-12) {\(p=1,\ q=2\)};
+ \node[below] at (228,-62) {1,541 tiles};
+ \draw[teal,thick,-Latex] (-36,70)--(-36,589);
+\end{scope}
+\end{scope}
+\end{tikzpicture}
+\caption{The same sequence with opposite signs of the
+unit shift. Both packings use \(13\times15\) tiles and
+leave nine vacancies. The arrows show the direction of
+construction. The longer side of a tile is horizontal
+in the light regions. Both boards are drawn to the same scale.}
+\label{fig:odd}
+\end{figure}
+
+\subsection{Certificates and individual coordinates}
+The input and the choice of axis determine the construction.
+It suffices to record that choice and the binary parameters.
+The verifier recomputes them from the five integers, checks
+\eqref{domain}, the filling sums, the threshold and the
+requested count. The preceding descriptions prove that
+these tests alone suffice for the indicated construction.
+To use fewer tiles take a prefix in group order, then in
+grid order and row order within each grid.
+
+There is also a direct check of the total count and a
+polynomial-time way to locate any such tile. In each group
+or passage the number of runs of letters and the number of
+operations are bounded by absolute constants. A long run
+of unchanged phase is filled by a single grid. Away from
+the first and last groups, fix the parity of \(j\).
+Every run length in a displayed word is affine in \(j\).
+Within a group the relative abscissae of the cuts have
+fixed differences by \eqref{S}--\eqref{join}, so every grid
+has fixed width and height affine in \(j\).
+Zero heights contribute zero. For this count one can
+retain adjacent runs of like phase as separate grids
+when specified by an operation. Merging them when they
+have the same extent leaves the count unchanged.
+
+The number of tiles in a group is therefore affine in
+\(j\) at fixed parity. For a prefix of groups sum two
+arithmetic progressions and at most two exceptional
+terms, treating the single-group case once.
+Binary search on such prefixes locates the desired
+group. Division with remainder selects the tile of
+its grid. The two possible extra grids for \(Q_0>1\)
+are handled directly.
+All quantities have \(O(L)\) bits, with \(O(L)\) steps
+of binary search. Transpose back if necessary and multiply
+by the gcd for the original coordinates. This proves the
+second assertion and the algorithmic claims of
+Theorem~\ref{pass}.
+
+\subsection{What remains}
+The results decide every count \(n\) in \eqref{domain}
+with \(\min(p,q)=1\). When both counts are at least two,
+Theorem~\ref{main} leaves only \(n_*\) to test.
+The two-rank inequalities constrain attainment of that
+count. A single moving band and the recursive rule give
+different sufficient conditions. We have no proof that
+these cover every attainable case, or that an unrestricted
+packing always has a polynomial-bit description.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the problem and directed
+the investigation, verification and preparation of the
+manuscript. OpenAI Codex developed the arguments,
+examples, programs and figures.
+
+\begin{thebibliography}{9}
+\bibitem{Chains}
+N. Abdul-Hadi, \emph{Compressing recursive chains in
+pallet loading}, research preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/28c782a5da23e6e3581323ea917476e654f3321c/problems/14-pallet-loading/recursive-chains.tex}{Source at revision \texttt{28c782a5}}.
+
+\bibitem{Corners}
+N. Abdul-Hadi, \emph{Recursive pallet loading at two tight
+bar bounds}, research preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/28c782a5da23e6e3581323ea917476e654f3321c/problems/14-pallet-loading/tight-corners.tex}{Source at revision \texttt{28c782a5}}.
+
+\bibitem{Uniform}
+N. Abdul-Hadi, \emph{Uniform waste bounds and short
+certificates for pallet loading}, research preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/28c782a5da23e6e3581323ea917476e654f3321c/problems/14-pallet-loading/pallet.tex}{Source at revision \texttt{28c782a5}}.
+
+\bibitem{Inverse}
+N. Abdul-Hadi, \emph{Matching vacancy areas in pallet
+loading}, research preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/28c782a5da23e6e3581323ea917476e654f3321c/problems/14-pallet-loading/inverse-areas.tex}{Source at revision \texttt{28c782a5}}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 30 December 2026.
+
+\bibitem{Marenco}
+J. Marenco, \emph{Column (and row) generation algorithms for the pallet
+loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+\end{thebibliography}
+\end{document}

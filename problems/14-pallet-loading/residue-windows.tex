@@ -1,0 +1,1438 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.18in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Four grids and a sharper projection bound for pallet loading},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\res}[2]{\langle #1\rangle_{#2}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\opt}{\operatorname{Opt}}
+\newcommand{\dist}{\operatorname{dist}}
+\definecolor{ink}{HTML}{192E3D}
+\definecolor{tileh}{HTML}{FBE7B9}
+\definecolor{tilev}{HTML}{76B3CC}
+\definecolor{deep}{HTML}{11566B}
+\definecolor{clay}{HTML}{8A3B14}
+\definecolor{mist}{HTML}{E8EDF0}
+\tikzset{frame/.style={draw=ink,line width=.62pt},
+ guide/.style={draw=ink!65,line width=.37pt},
+ lead/.style={draw=ink,line width=.5pt,-{Stealth[length=1.6mm]}},
+ note/.style={font=\footnotesize,align=center,text=ink,inner sep=2pt}}
+\setlength{\emergencystretch}{1.6em}
+\raggedbottom
+\allowdisplaybreaks[2]
+\title[Four grids in pallet loading]{Four grids and a sharper projection bound\\for pallet loading}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15, 05C38}
+\keywords{Pallet loading, rectangle packing, interval covers, modular bounds}
+\date{}
+\begin{document}
+\begin{abstract}
+A pallet of size \(80\,874\) by \(5102\) admits \(5474\) rectangles of
+sides \(221,341\) with independent choices of orientation. Area alone permits
+one more. We exclude that last rectangle by bounding where projected
+tile intervals must leave gaps. The number of possible positions
+depends on how far a path of projected tile intervals can wind around a circle. Keeping
+this dependence leads to six arithmetic checks. We prove an exact
+formula and give packings by at most four grids in a family where
+both tile sides, both walls and the optimum can all be exponential
+in the binary input length. We also give a floor-sum algorithm
+for finding four grids with prescribed row counts and exact total
+capacity.
+\end{abstract}
+\maketitle
+
+\section{Four grids and a missing tile}
+
+We use the real-coordinate problem of \cite{TOPP}. Each rectangle
+may have either axis-parallel orientation and the interiors must be
+disjoint. Write \(\opt(W,H;a,b)\) for the largest number of
+rectangles of sides \(a<b\) that fit in a \(W\) by \(H\) board.
+A grid consists of a rectangular array of tiles in one orientation.
+A horizontal tile has width \(b\), a vertical one height \(b\).
+
+Here is the arithmetic behind Figure~\ref{fig:layout}.
+\[
+ 80\,874\cdot5102=5475\cdot221\cdot341+17\,673.
+\]
+The four grids hold \(27+704+4600+143=5474\) tiles.
+To rule out \(5475\), we need an upper bound that holds for all placements,
+whatever the orientation counts and tile coordinates.
+
+\begin{theorem}\label{four}
+For integers \(h,j\ge0,\ d\ge1\), set
+\begin{equation}\label{family}
+\begin{aligned}
+ a&=186h+35,             & b&=da+101h+19,\\
+ W&=(17+ja)b-239h-45,   & H&=15b-11h-2 .
+\end{aligned}
+\end{equation}
+Then
+\[
+        \opt(W,H;a,b)=255d+117+jH
+                   =\fl{\frac{WH}{ab}}-1.
+\]
+At most four grids suffice. The dimensions determine the parameters
+uniquely, and each requested count can be decided in polynomial bit time.
+\end{theorem}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=.00114cm,y=.00114cm]
+ \fill[ink] (0,0) rectangle (5513,5102);
+ \path[fill=tileh] (0,0) rectangle (3069,663);
+ \path[fill=tilev] (3082,0) rectangle (5513,682);
+ \path[fill=tileh] (2444,682) rectangle (5513,5102);
+ \path[fill=tilev] (0,669) rectangle (2431,5102);
+ \tikzset{fine/.style={draw=ink!67,line width=.23pt}}
+ \foreach \i in {1,...,8}{
+  \draw[fine] (341*\i,0)--(341*\i,663);
+  \draw[fine] (2444+341*\i,682)--(2444+341*\i,5102);}
+ \foreach \i in {1,...,10}{
+  \draw[fine] (3082+221*\i,0)--(3082+221*\i,682);
+  \draw[fine] (221*\i,669)--(221*\i,5102);}
+ \foreach \i in {1,2} \draw[fine] (0,221*\i)--(3069,221*\i);
+ \draw[fine] (3082,341)--(5513,341);
+ \foreach \i in {1,...,19} \draw[fine] (2444,682+221*\i)--(5513,682+221*\i);
+ \foreach \i in {1,...,12} \draw[fine] (0,669+341*\i)--(2431,669+341*\i);
+ \draw[frame] (0,0) rectangle (3069,663);
+
+ \draw[frame] (0,669) rectangle (2431,5102);
+ \node[note,fill=tileh] at (1534,331) {\(9\times3\)};
+
+ \node[note,fill=tilev] at (1215,2885) {\(11\times13\)};
+ \begin{scope}[shift={(5513,0)}]
+  \path[fill=tileh] (0,682) rectangle (4960,5102);
+  \path[fill=tilev] (0,0) rectangle (4960,682);
+  \foreach \i in {1,...,19} \draw[fine] (0,682+221*\i)--(4960,682+221*\i);
+  \foreach \i in {1,...,5}{
+    \draw[fine] (341*\i,682)--(341*\i,5102);
+    \draw[fine] (4960-341*\i,682)--(4960-341*\i,5102);}
+  \foreach \i in {1,...,8}{
+    \draw[fine] (221*\i,0)--(221*\i,682);
+    \draw[fine] (4960-221*\i,0)--(4960-221*\i,682);}
+  \draw[fine] (0,341)--(4960,341);
+
+  \node[note,fill=tileh] at (2480,2892) {\(230\times20\)};
+  \node[note,fill=tilev] at (2480,341) {\(352\times2\)};
+  \node[note,fill=tileh,inner sep=1pt] at (2480,1898) {\(\cdots\)};
+  \node[note,fill=tileh,inner sep=1pt] at (2480,4108) {\(\cdots\)};
+ \end{scope}
+ \draw[frame] (3082,0) rectangle (10473,682);
+ \draw[frame] (2444,682) rectangle (10473,5102);
+ \draw[frame] (0,0) rectangle (10473,5102);
+ \draw[draw=ink,densely dashed,line width=.65pt] (5513,-110)--(5513,5200);
+ \node[note] at (5236,5440) {width \(80\,874\)};
+ \node[note,rotate=90] at (-360,2551) {height \(5102\)};
+ \node[note] at (0,-355) {\(0\)};
+ \node[note] at (5513,-355) {\(5513\)};
+ \node[note] at (10473,-355) {\(80\,874\)};
+\end{tikzpicture}
+\caption{Four grids for \(h=d=j=1\), labeled by columns
+and rows. Blue grids have tall tiles and yellow grids have
+wide tiles. The two long grids continue across the dashed line
+at \(x=5513\). The drawing is to scale except for repeated
+columns omitted to the right of this line.}
+\label{fig:layout}
+\end{figure}
+
+The smallest case \(h=j=0,\ d=1\) packs \(372\) tiles of
+sides \(35,54\) in an \(873\) by \(808\) board. Its width can
+be shortened without affecting feasibility. The two
+walls in Figure~\ref{fig:layout} already have exact expressions
+as sums of tile sides. The same holds throughout \eqref{family}
+for \(j\ge1\). Section~\ref{fullfour} extends the four-grid
+construction to further remainders. Sections~\ref{actual} and
+\ref{search} treat a general width deficit and the search for
+four aligned grids.
+
+\subsection*{What changes in the exclusion}
+The sample and projection arguments of \cite{Turns,Intervals}
+reduce a proposed packing to directed paths on a circle.
+The central-residue argument of \cite{Central} identifies a set
+of positions that every path must use. Another approach uses
+the number of layers and the order of steps in a path \cite{Layers}.
+Here we divide the positions into disjoint intervals and keep
+only those attainable within the available number of turns.
+In one case for the opening example, a path limited to two
+turns must pay at least
+\(18\) units in a set of \(47\) positions. A path permitted more turns can
+use \(94\) positions, but then it owes at least \(24\) units
+there. Neither supply suffices. Section~\ref{apply} gives the
+full count.
+
+\subsection*{The lower bound}
+Put \(F=11h+2\), \(H=15b-F\), \(D=239h+45\),
+\(W_0=17b-D\) and \(r=8d+3\).
+For \(j=0\) place four grids flush with the indicated corners.
+\[
+\begin{array}{lcl}
+ \text{corner}&\text{columns by rows}&\text{orientation}\\
+ \midrule
+ \text{bottom left}&9\times(2d+1)&\text{horizontal}\\
+ \text{bottom right}&r\times2&\text{vertical}\\
+ \text{top right}&9\times(13d+7)&\text{horizontal}\\
+ \text{top left}&r\times13&\text{vertical}
+\end{array}
+\]
+We have \(9b+ra=W_0-F\),
+\((2d+1)a+13b=H-(5h+1)\) and \((13d+7)a+2b=H\).
+These three comparisons separate neighboring corners. For the
+two opposite pairs use \(2ra<W_0\) and \((2d+1)a<2b\).
+The count is \(255d+117\).
+
+The rest of the width is \(jab\). It accommodates two rows of
+\(jb\) vertical tiles and \(13d+7\) rows of \(ja\) horizontal
+tiles. The height is exactly \(H\), and the added count is \(jH\).
+These rows continue the bottom-right and top-right arrays
+without a shift. They therefore use no additional grid record.
+Direct multiplication gives
+\begin{equation}\label{count}
+       WH=(255d+118+jH)ab+DF+b(35h+6).
+\end{equation}
+The remainder is positive and less than \(ab\), since
+\(D<b\) and \(F+35h+6<a\).
+
+For the width comparison put \(L=16h+3\), \(\tau=5h+1\).
+At \(j=0\), any sum of tile sides fitting in the width uses at
+most 16 copies of \(b\). Its unused width is congruent to
+\(ib-D\pmod a\) for some \(1\le i\le17\).
+For \(i=2t\) the residue is that of
+\((t-3)L-\tau\), with minimum \(L-\tau=F\) at \(t=4\).
+For \(i=2t+1\) it is \((t+3)L\).
+Thus the largest fitting sum is \(W_0-F\).
+Replacing a horizontal coordinate by the largest such sum
+at most that coordinate preserves separations, by appending a
+tile side. At \(j=0\) this shortening already excludes another
+tile by area. Indeed \(D+F<b\) and \(35h+6<14F\), so
+\(DF+b(35h+6)<FH\).
+For \(j\ge1\), the identity \(5b+D=(5d+4)a\)
+makes \(W-22b\) a nonnegative multiple of \(a\).
+
+\section{At most six comparisons}\label{test}
+
+Divide all lengths by the greatest common divisor of the tile
+sides, then floor the walls and the lower coordinates of each
+tile. A separation along either axis survives because the scaled
+tile side on that axis is integral. Conversely we can multiply
+coordinates back by the divisor. We work with coprime tile sides
+\(a<b\) and integer coordinates.
+
+Use positive integers \(k,z,L,\tau,\beta,q,w,s,Q\) satisfying
+\begin{equation}\label{basis}
+ \begin{gathered}
+ a=zL+k\tau,\qquad kb\equiv L,\qquad zb\equiv-\tau\pmod a,\\
+ L>k\tau,\qquad k\le\beta<z,\qquad 1\le s\le\tau,\qquad kw\ge2.
+ \end{gathered}
+\end{equation}
+Let \(\ell\) be a nonnegative integer. The deficits \(D,F\)
+measure how far the two walls fall short of multiples of \(b\).
+\begin{equation}\label{walls}
+\begin{aligned}
+ \Lambda&=wL+s, & D&=\ell a+\Lambda,& W&=Qb-D,\\
+ m&=z+qk,       & F&=qL-\tau,  & H&=(m+\beta)b-F .
+\end{aligned}
+\end{equation}
+The waste is \(DF+be\) for an integer \(e\), called the excess.
+Our objective is to exclude \(e\le E\), where
+\begin{equation}\label{pars}
+\begin{gathered}
+ E=kw\tau+s-1,\qquad U=\fl{\frac{E-2\tau}{L}},\qquad
+ c=z-\beta,\qquad \gamma=c/k,\\
+ M=a-k\Lambda,\qquad P=\fl{M/k},\qquad
+ r(v)=\min(k,v-1).
+\end{gathered}
+\end{equation}
+The width deficit contains \(\ell\) complete periods of length
+\(a\). In each complete period we will isolate intervals of
+length \(P\), called windows. At most \(r(v)\) of these per
+period are available to a path making at most \(v\) turns.
+The preliminary conditions are
+\begin{equation}\label{guards}
+  \begin{gathered}
+ W\ge b,\qquad b>D+F+E,\qquad z\ge k(2q+U),\\
+ P>E-2\tau,\qquad \gamma>q+U.
+  \end{gathered}
+\end{equation}
+Require the following inequality for every integer
+\(0\le u\le q\) and real \(v\ge2\) with \(Lu+\tau v\le E\).
+\begin{equation}\label{key}
+ \boxed{\quad
+  (\gamma-uv)(P-E+Lu+\tau v)>\ell(q-u)P\,r(v).
+ \quad}
+\end{equation}
+Although the proof uses integral \(u,v\), the continuous range
+for \(v\) makes the test short.
+
+\begin{theorem}\label{main}
+Under \eqref{basis}--\eqref{key}, every packing has \(e>E\).
+Thus
+\begin{equation}\label{upper}
+ \opt(W,H;a,b)\le\fl{\frac{WH-DF-b(E+1)}{ab}}.
+\end{equation}
+Equality holds under the additional size conditions
+\begin{equation}\label{long}
+            b\ge4a^3,\qquad W\ge800a^4b.
+\end{equation}
+Recognition and the bound take polynomial bit time from the
+four dimensions. Under \eqref{long}, all affirmative answers
+have certificates of length linear in the input length, verifiable
+in polynomial bit time.
+\end{theorem}
+
+\begin{lemma}\label{sixchecks}
+At most six rational comparisons in \eqref{key} suffice.
+\end{lemma}
+\begin{proof}
+Write \(G(u,v)\) for the left side minus the right side.
+At fixed \(u\) the coefficient of \(v^2\) on either side
+of \(v=k+1\) is \(-u\tau\). It suffices to check
+\(v=2,\ v=k+1\), and \(v=(E-Lu)/\tau\) wherever admissible.
+
+For either fixed horizontal line, \(G\) is concave in \(u\)
+with quadratic coefficient \(-vL\). Test the first and last
+admissible integer \(u\) on each line.
+On the sloped boundary with \(v\ge k+1\),
+\[
+ \frac{G}{P}=\gamma-\ell kq+(L/\tau)u^2-(E/\tau-\ell k)u .
+\]
+Test an admissible integer closest to
+\((E-\ell k\tau)/(2L)\), with either choice at a tie.
+On the sloped boundary with \(v<k+1\), the range
+\[
+        (E-(k+1)\tau)/L<u\le(E-2\tau)/L
+\]
+has length \((k-1)\tau/L<1\). It contains at most one integer,
+which gives the final check if admissible. Omit empty ranges.
+\end{proof}
+
+\begin{figure}[!b]
+\centering
+\begin{tikzpicture}[x=1.08cm,y=.18cm]
+ \fill[mist] (0,2)--(0,27.5)--(7,3)--(7,2)--cycle;
+ \foreach \i in {0,...,7}{
+  \draw[guide] (\i,2)--(\i,27.5-3.5*\i);
+  \node[note] at (\i,-1) {\(\i\)};}
+ \draw[frame] (0,2)--(0,27.5)--(7,3)--(7,2)--cycle;
+ \draw[draw=deep,dashed,line width=.65pt] (0,4)--(6.7143,4);
+ \foreach \x/\y in {0/2,7/2,0/4,6/4}
+   \filldraw[draw=ink,fill=tilev] (\x,\y) circle[radius=2.35pt];
+ \foreach \x/\y in {4/13.5,7/3}
+   \filldraw[draw=clay,fill=tileh] (\x-.067,\y)--(\x,\y+.40)--(\x+.067,\y)--(\x,\y-.40)--cycle;
+ \node[note,anchor=east] at (-.16,2) {\(2\)};
+ \node[note,anchor=east] at (-.16,4) {\(4\)};
+ \node[note,anchor=east] at (-.16,27.5) {\(27.5\)};
+ \node[note] at (-.85,15) {\(v\)};
+ \node[note] at (3.5,-4.5) {integer \(u\)};
+ \node[note,anchor=west] at (4.3,23.7) {sloped boundary};
+ \draw[lead] (4.36,22.1)--(4.04,14.4);
+ \node[note,anchor=west] at (7.29,10) {\(v=3\)};
+ \draw[lead] (7.41,8.8)--(7.06,3.8);
+\end{tikzpicture}
+\caption{Where to check \eqref{key}. Take \(k=3,\ q=7,\ L=7,\ \tau=2,\ \ell=1\)
+and \(E=55\). Each vertical segment is an admissible interval for
+\(v\). The circles mark the ends of two horizontal ranges.
+The diamonds mark one minimum on each part of the sloped boundary.}
+\label{fig:checks}
+\end{figure}
+
+\section{From columns to paths}\label{paths}
+
+Suppose \(e\le E\). We recall the projection argument of
+\cite[Sections 3--5]{Central}, giving details to check which
+hypotheses it uses. Only the last step of the argument will
+need the new comparison \eqref{key}.
+
+\subsection{Clean samples}
+For any column \(x\in\{0,\ldots,W-1\}\), let \(V_x,B_x\)
+be its counts of vertical and horizontal tiles. Write
+\[
+ g_x=V_x-\beta,\qquad t_x=H-bV_x-aB_x,\qquad
+ K=(kb-L)/a,\quad R=(zb+\tau)/a,\quad \alpha=qK+R .
+\]
+Then \(kR=zK+1,\ H=\alpha a+\beta b\), and \(K,R\) are
+positive integers. The column has nonnegative integer coordinates
+\(A_x,J_x\) satisfying
+\begin{equation}\label{cols}
+ g_x=zJ_x-kA_x,\qquad t_x=\tau J_x+LA_x,\qquad
+ B_x=\alpha-RJ_x+KA_x .
+\end{equation}
+Indeed take \(J_x=(kt_x+Lg_x)/a,\ A_x=(zt_x-\tau g_x)/a\).
+These are integers since \(t_x+bg_x\equiv0\bmod a\).
+We have \(g_x\ge-\beta\), so \(J_x\ge0\) by \(L\beta<a\).
+A negative \(A_x\) forces \(J_x\ge2\), since \(t_x\ge0\)
+and \(L>\tau\). This would give \(g_x>2z\ge m\), whereas
+\(F>0\) forces \(g_x<m\).
+
+The columns with residue \(i\) modulo \(b\) form a sample.
+Set \(d_i=1\) for the special residues \(b-D,\ldots,b-1\)
+and \(d_i=0\) for all ordinary residues. Write \(G_i,T_i\)
+for the sums of \(g_x,t_x\) in this sample. Every horizontal
+tile meets it once. If \(X\) is the number of horizontal tiles,
+\[
+ T_i=(Q-d_i)(mb-F)-aX-bG_i.
+\]
+With \(G=\max_i(G_i+md_i)\), put
+\(\lambda_i=G-md_i-G_i,\ \lambda=\sum_i\lambda_i\).
+Then
+\begin{equation}\label{vacancy}
+ T_i=\mu+Fd_i+b\lambda_i,\qquad e=\mu+\lambda,
+ \qquad \mu=Q(mb-F)-aX-bG.
+\end{equation}
+The last equality for \(e\) follows by summing over residues.
+
+Call a sample and its columns clean if \(\lambda_i=0\). The
+remaining samples are exceptional, at most \(\lambda\) in number.
+At least one sample is clean, so \(\mu\ge-F\) and
+\(\lambda\le E+F<b-D\). Hence some ordinary sample is clean.
+This implies \(\mu\ge0\), so \(\lambda\le E<D\), and some
+special sample is also clean. Here \(E<D\) follows
+from \(D-E=\ell a+w(L-k\tau)+1>0\).
+
+For a clean ordinary sample let \(u,v\) be the sums of \(A_x,J_x\).
+The two sums for all clean samples are
+\begin{equation}\label{uv}
+\begin{array}{c|cc}
+        & \sum A_x & \sum J_x\\
+ \midrule
+ \text{ordinary}&u&v\\
+ \text{special}&u+q&v-1
+\end{array}
+\qquad Lu+\tau v+\lambda=e\le E.
+\end{equation}
+Indeed passing from ordinary to special changes \(G_i,T_i\)
+by \(-m,F\). The two equations in \eqref{cols} are invertible,
+and the displayed changes give exactly these differences.
+In particular \(1\le v\le kw\).
+
+If \(v=1\) the values \(J_x\) on clean columns are zero or one.
+If \(v\ge2\), then \(u\le U,\ A_x\le q+U\), and \(J_x\ge2\)
+would give \(g_x\ge2z-k(q+U)\ge m\).
+Thus in all cases a clean column with \(J_x>0\) has \(J_x=1\).
+We call such columns peaks.
+
+\subsection{An interval of labels}
+Delete the exceptional columns. A block is a consecutive run of
+peaks in the remaining list, maximal under inclusion.
+At a peak \(x\), let \(j_x,a_x\) count \(J,A\) cumulatively
+in its own sample through \(x\), and put \(a_x^-=a_x-A_x\).
+We have \(a_x\le q+U\) even for \(v=1\), since in that case
+peaks occur only in ordinary samples and
+\(u\le\lfloor(E-\tau)/L\rfloor\le U+1\).
+
+\begin{lemma}\label{labels}
+The two quantities \(q(j_x-1)+a_x^-\) and \(q(j_x-1)+a_x\)
+are nondecreasing in each block.
+\end{lemma}
+\begin{proof}
+Every horizontal tile starting at or before \(x\) visits one of
+\(x,x-b,\ldots\) exactly once. By \eqref{cols} the number of
+such starts is
+\[
+ \Pi(x)=(\ell_x+1)\alpha-Rj_x+Ka_x,\qquad
+ \ell_x=\lfloor x/b\rfloor .
+\]
+For successive peaks \(x<y\) in a block there are at most
+\(\lambda\) intervening columns. Indeed any \(\lambda+1<b\)
+successive columns include a clean one.
+Thus \(\Delta\ell=\ell_y-\ell_x\in\{0,1\}\) and
+\[
+ \max(0,B_y-B_x)\le\Delta\Pi\le B_y,\qquad
+ \Delta\Pi=qK\Delta\ell+R(\Delta\ell-\Delta j)+K\Delta a .
+\]
+Every new start covers \(y\), and every earlier start covering
+\(y\) also covers \(x\). Here \(B_y=K(q+A_y)\) and
+\(R>K(2q+U)\) by \(kR=zK+1\).
+If \(\Delta j<\Delta\ell\) we obtain
+\(\Delta\Pi-B_y\ge R+K(a_y^--a_x-q)>0\).
+If \(\Delta j>\Delta\ell\), then
+\(\Delta\Pi\le K(2q+U)-R<0\).
+Hence \(\Delta j=\Delta\ell\), and the two lower bounds on
+\(\Delta\Pi\) give the assertions.
+\end{proof}
+
+\begin{lemma}\label{familyselect}
+If \(v=1\) or \(u\ge q\), one can select a family of vertical
+tile projections covering each clean peak once and each clean
+nonpeak zero times. Otherwise put \(f=c-kuv\).
+There are \(f>0\) such families if we also permit artificial
+unit intervals on clean special columns. Each physical interval
+is used at most once across the families, and at most
+\(k(q-u)\) artificial units in total are used per special sample.
+\end{lemma}
+\begin{proof}
+At a peak add \(k\) copies of each label
+\(p=q(j_x-1)+l\), \(a_x^-<l\le a_x\).
+Each label occupies one interval of the block by
+Lemma~\ref{labels}. Together with the projections of vertical
+tiles, restricted to this block, the intervals have constant
+multiplicity \(V_x+kA_x=\beta+z\). They split into \(\beta+z\)
+paths covering the block once each. Start at the first column
+and pair ending intervals with starting ones at each interior cut.
+Discard any path using a tile also touching a clean column outside
+the block. Such a tile meets a neighboring clean nonpeak, so at
+most \(2\beta\) paths are lost. At least \(c\) remain.
+
+Every label lies between \(1\) and \(q(v-1)+u\), by \eqref{uv}.
+When \(v=1\), this last quantity is \(u\le U+1<\gamma\).
+When \(v\ge2,\ u\ge q\), use \eqref{key} at
+\(u'=q,\ v'=(E-Lq)/\tau\ge2\). It gives
+\[
+ q(v-1)+u \le q(E-Lq)/\tau+(u-q)(1-qL/\tau)<\gamma .
+\]
+In either case fewer than \(c\) paths use any label, so one
+path can be retained without labels.
+
+For \(v\ge2,\ u<q\), \eqref{key} gives \(\gamma>uv\).
+Mark the labels in residues \(1,\ldots,u\) modulo \(q\).
+There are at most \(uv\) such labels, so after discarding their
+paths at least \(f\) remain. All labels in ordinary samples
+are marked. In any special sample the ordinals \(l\) used
+at the peaks are distinct, even across blocks, and the only
+unmarked ones lie in \(u+1,\ldots,q\).
+
+In each block retain the required number of paths. Number the
+paths independently within each block and join all paths of
+the same number into one family. Restore physical intervals to
+their original lengths. They visit no clean column outside
+their own block. Replace each retained label copy by one unit
+per clean column where it occurred. This gives the stated
+coverage and supply.
+\end{proof}
+
+\section{Which positions are reachable?}\label{windows}
+
+\subsection{A simple path on the circle}
+Take any family in Lemma~\ref{familyselect}. Reduce its intervals
+modulo \(b\) and direct them forward. Regard each interval as
+one arc from its start to its end. At each exceptional residue
+allow a unit step across it in either direction.
+
+There is a directed path from vertex 0 to \(b-D\).
+To see this, write \(I(x)\) for the indicator of reachability
+from 0. The difference \(I(y)-I(x)\) is nonnegative along
+each arc \(x\to y\), and is zero across each exceptional unit.
+Telescope each arc into unit differences and sum over all
+the arcs. By \eqref{uv} the multiplicities on ordinary and special
+clean residues are \(v\) and \(v-1\). Thus the sum equals
+\[
+ v\big(I(b-D)-I(0)\big)+(v-1)\big(I(0)-I(b-D)\big).
+\]
+Its nonnegativity gives \(I(b-D)=1\).
+
+Choose a simple path and open it on the line, starting at 0.
+A physical arc advances by \(a\), an artificial arc by 1,
+and each exceptional unit may be crossed with either sign.
+No exceptional unit serves twice as a join, since this would
+repeat a vertex. Thus there are at most \(\lambda\) exceptional steps. The final position is \(jb-D\)
+for an integer \(j\). The signed number of crossings of any
+clean ordinary residue is \(j\). This follows by counting
+crossings of its translates on the line. The residue cannot
+be crossed backwards, and its total coverage is \(v\).
+Thus \(j\le v\). Moreover \(jb-D\ge-\lambda>-D\), so \(j\ge1\).
+
+Let \(t\) be the running signed sum of the unit steps alone.
+The final value satisfies
+\[
+   kt_{\rm end}\equiv jL-k\Lambda\equiv M+jL\pmod a .
+\]
+The preceding representative is
+\(jL-k\Lambda=-(kw-j)L-ks<-k\lambda\),
+by \(j\le v\le kw,\ L>k\tau,\ \lambda\le(kw-v)\tau+s-1\).
+Since \(t_{\rm end}\ge-\lambda\), it follows that
+\begin{equation}\label{end}
+         kt_{\rm end}\ge M+jL>k\lambda .
+\end{equation}
+For the strict inequality use \(M\ge kP>k(E-2\tau)\),
+\(L>k\tau\), and \(\lambda\le E-\tau\).
+At least one artificial step is necessary. This rules out
+the first case in Lemma~\ref{familyselect}.
+
+\subsection{The windows}
+The walk never crosses a clean unit backwards. Thus its artificial
+steps have strictly increasing positions in \([0,jb-D)\). Each
+lies in a special interval and starts at
+\begin{equation}\label{loc}
+              x=ib-D+p,\qquad 1\le i<j,\quad 0\le p<D .
+\end{equation}
+In particular \(j\ge2\). Here \(p\) is the offset from the
+start of a special interval. We use \(\res{x}{a}\) for the
+least nonnegative residue of \(x\) modulo \(a\).
+
+\begin{lemma}\label{window}
+At least \(P-\lambda\) artificial steps on every such path have
+offsets in windows \(I_i+na\), \(0\le n<\ell\), where
+\begin{equation}\label{blocks}
+ I_i=\{p_i,\ldots,p_i+P-1\},\qquad
+ p_i=\res{\Lambda-\fl{iaK/k}}{a},\qquad 1\le i<v .
+\end{equation}
+These windows lie in \([0,D)\). Their union has size
+\(\ell P\,r(v)\).
+\end{lemma}
+\begin{proof}
+Run a counter \(i\) initially equal to 1. Increase it as necessary
+just before each artificial step to give the index in \eqref{loc},
+and bring it to \(j-1\) at the end. The level \(kt-iL\)
+starts negative and finishes at least at \(M+L\), by \eqref{end}.
+Its only upward moves are of size \(k\), on forward unit steps.
+It must cross each of \(k,2k,\ldots,Pk\) from below.
+These require distinct upward steps starting at levels in
+\([0,kP)\). At most \(\lambda\) of them are exceptional.
+
+For a remaining step, at its start we therefore have
+\begin{equation}\label{tbound}
+           \ce{iL/k}\le t\le\ce{iL/k}+P-1.
+\end{equation}
+The position differs from \(t\) by a multiple of \(a\).
+Equation~\eqref{loc} gives \(p\equiv D-ib+t\pmod a\), and
+\(ib-\ce{iL/k}=\fl{iaK/k}\). Hence \(p\bmod a\)
+belongs to the window in \eqref{blocks}, read for now
+modulo \(a\).
+
+Since \(kR=zK+1\), the integers \(K,k\) are coprime. As \(i\)
+varies, the possible starting positions are
+\(\res{\Lambda-\fl{la/k}}{a}\), \(l=0,\ldots,k-1\),
+with period \(k\) and no repetition within a period.
+Their circular gaps are at least \(\fl{a/k}=\Lambda+P\).
+The window with \(l=0\) starts at \(\Lambda\).
+All the others start at \(a+\Lambda-\fl{la/k}\), so lie
+strictly above \(\Lambda\) and end before \(a\).
+Consequently these are disjoint ordinary intervals within
+\([\Lambda,a)\). The first \(v-1\) indices use exactly
+\(\min(k,v-1)\) distinct intervals. Every residue in them
+has exactly \(\ell\) representatives in \([0,D)\), one per
+complete period. Even the residue \(\Lambda\) has none in the
+last partial period, since \(D=\ell a+\Lambda\) is excluded.
+When \(\ell=0\) there are no available positions at all.
+\end{proof}
+
+\begin{figure}[!b]
+\centering
+\begin{tikzpicture}[x=.043cm,y=.63cm]
+ \fill[mist] (0,0) rectangle (284,1);
+ \fill[tileh] (63,0) rectangle (110,1);
+ \fill[tilev] (174,0) rectangle (221,1);
+ \draw[frame] (0,0) rectangle (284,1);
+ \foreach \x in {63,110,174,221} \draw[frame] (\x,0)--(\x,1);
+ \foreach \x in {0,63,110,174,221,284}{
+   \draw[guide] (\x,0)--(\x,-.19);
+   \node[note] at (\x,-.49) {\(\x\)};}
+ \node[note] at (86.5,.5) {\(I_2\)};
+ \node[note] at (197.5,.5) {\(I_1\)};
+ \draw[lead] (197.5,1.94)--(197.5,1.08);
+ \node[note] at (197.5,2.3) {\(v=2\) already allows this window};
+ \draw[lead] (86.5,1.94)--(86.5,1.08);
+ \node[note] at (86.5,2.3) {first available at \(v=3\)};
+\end{tikzpicture}
+\caption{Offsets on the \(284\) special residues for the opening
+example. Labels give interval endpoints, with the upper endpoint
+excluded. The first window covers \(174,\ldots,220\). The second
+covers \(63,\ldots,109\). Later turns repeat the two windows.}
+\label{fig:windows}
+\end{figure}
+
+\begin{proof}[Exclusion in Theorem~\ref{main}]
+In the remaining case \(v\ge2,\ u<q\), the \(f\) families must
+use at least \(f(P-\lambda)\) artificial units in the same set
+of \(\ell P\,r(v)\) special samples. They have at most \(k(q-u)\)
+such units per sample. But \(\lambda\le E-Lu-\tau v\), so
+\eqref{key} yields
+\[
+        f(P-\lambda)\ge k(\gamma-uv)(P-E+Lu+\tau v)
+                      >k(q-u)\ell P\,r(v).
+\]
+This contradiction proves \eqref{upper}.
+\end{proof}
+
+\section{Proof for the four grids}\label{apply}
+
+\begin{proof}[Completion of Theorem~\ref{four}]
+In the notation of Section~\ref{test} take
+\[
+ \begin{gathered}
+  k=\beta=2,\quad z=11,\quad q=\ell=1,\quad w=3,\quad
+  L=16h+3,\quad s=\tau=5h+1,\quad Q=17+ja.
+ \end{gathered}
+\]
+Here \(a=11L+2\tau\), \(2b=(2d+1)a+L\), and
+\(11b=(11d+6)a-\tau\).
+A common divisor of \(a,b\) divides both \(L,\tau\),
+and \(16\tau-5L=1\).
+We obtain
+\[
+\begin{aligned}
+ D&=239h+45,& F&=11h+2,& E&=35h+6,\\
+ M&=5L,& P&=40h+7,& U&=1 .
+\end{aligned}
+\]
+The length checks follow using \(b\ge287h+54\),
+so \(b-D-F-E\ge2h+1\).
+The remaining checks in \eqref{guards} use \(c=9,\ \gamma=9/2\).
+
+For \(u=1\), \(v\le(E-L)/\tau<4\).
+The right side of \eqref{key} is zero and both factors
+on the left are positive. For \(u=0\), it suffices to check
+\(v=2,3\), since the right side becomes constant after \(v=3\).
+Multiplying the comparisons by two gives
+\[
+\begin{array}{c|c|c}
+ v & 9(P-E+\tau v)&2P\,r(v)\\
+ \midrule
+ 2 &135h+27&80h+14\\
+ 3 &180h+36&160h+28
+\end{array}
+\]
+Both are strict. Theorem~\ref{main} and \eqref{count} exclude
+the next tile, matching the construction in Section 1.
+One recovers \(h\) from \(a\), then \(d\) from \(b\) and
+\(j\) from \(W\), verifying \eqref{family} and all signs.
+This takes a fixed number of arithmetic operations.
+\end{proof}
+
+For Figure~\ref{fig:layout}, if \(u=0,\ v=2\) then
+\(\lambda\le29\). Each of nine paths needs \(47-29=18\)
+units in just one window, where the available supply is only
+\(2\cdot47=94\). For \(v\ge3\), \(\lambda\le23\).
+There are two windows, with total supply \(188\), while nine
+paths need at least \(9\cdot24=216\).
+Figure~\ref{fig:windows} shows which offsets are available.
+
+For every \(h\), replacing \(r(v)\) by its largest value \(k=2\)
+would fail at \(u=0,\ v=2\), since
+\(135h+27<160h+28\).
+The window count matters even when \(h,d,j\) all tend to infinity.
+For example, setting \(h=d=j=2^t\) makes both tile dimensions,
+both walls and the optimal count exponential in the total binary
+length of the instance with that count. Indeed each field is a
+polynomial in \(2^t\) with fixed degree, and the shortest field
+already has at least \(t\) bits.
+
+\subsection*{Comparison with other arithmetic tests}
+
+We compare the displayed arithmetic conditions in this wall order.
+The comparison concerns their ability to exclude the area bound.
+Other methods can decide individual cases, including the
+shortening at \(j=0\).
+
+The earlier central test \cite[Section 2]{Central} requires
+\[
+       (\gamma-qM/P)P>(E-2\tau)\gamma .
+\]
+Since \(M/P\ge2\), this already fails by the \(v=2\)
+comparison above. For the layered criterion of
+\cite[Section 2]{Layers}, the number of layers is one and
+the forward minimum there is
+\[
+ S=\min_{1\le i\le 6}\big(i\tau+\res{ib-D}{a}\big)=53h+10.
+\]
+Here the first six terms are, in order,
+\[
+ \begin{gathered}
+ 53h+10,\quad159h+30,\quad79h+15,\\
+ 185h+35,\quad105h+20,\quad211h+40 .
+ \end{gathered}
+\]
+The minimum absolute-distance cost is \(E+1\), as checked
+generally in Section~\ref{longproof}. Also \(\lfloor E/\tau\rfloor=6\), so the forward test
+uses all six terms. In its notation \(\mu=2\), and \(Z\ge5\)
+because \(D>a\) supplies at least one representative for each
+of its five indices. At \(v=3\), the number of positions in
+that criterion is \(4(S-3\tau)=4(38h+7)<D\).
+At \(u=0\) it requires
+\[
+          9(18h+4)>2\cdot4(38h+7),
+\]
+which fails. In particular the demand calculation here is
+different from both earlier comparisons.
+
+\section{A simpler sufficient condition}\label{simple}
+
+Assume \(\ell\ge1\), and put \(\nu=\ell k\). The following
+test uses the full set of \(\nu\) windows. Set
+\[
+        T_\nu=\max_{t=0,1,\ldots,q}\frac{t(E-\nu\tau-Lt)}{\tau}.
+\]
+A closest integer to \((E-\nu\tau)/(2L)\) in \([0,q]\)
+attains the maximum.
+
+\begin{corollary}\label{cor}
+For \(\ell\ge1\), the last line of \eqref{guards}
+and the test \eqref{key} may be replaced by
+\begin{equation}\label{sufficient}
+       (\gamma-\nu q)P>(E-2\tau)\gamma,\qquad \gamma>\nu q+T_\nu,
+       \qquad P\ge1 .
+\end{equation}
+\end{corollary}
+\begin{proof}
+The first inequality gives \(P>E-2\tau\).
+If \(U=0\) then \(\gamma>q\).
+Otherwise \(E\ge L+2\tau\). Using \(t=1\) gives
+\[
+ \nu q+T_\nu-q\ge(E-L-\tau)/\tau\ge(E-2\tau)/L\ge U,
+\]
+where the middle inequality follows from
+\((L-\tau)(E-L-2\tau)\ge0\).
+This proves \eqref{guards}.
+
+Write \(\rho=\gamma/P,\ \eta=E-Lu-\tau v\).
+It is sufficient that
+\[
+       u(v-\nu)+\rho\eta<\gamma-\nu q .
+\]
+Indeed, after multiplication by \(P\), this gives
+\((\gamma-uv)P-\gamma\eta>(q-u)\nu P\), which
+implies \eqref{key}. For \(\rho\le u/\tau\) the left
+side of the sufficient inequality is at most
+\(u(E-\nu\tau-Lu)/\tau\le T_\nu\).
+For \(\rho>u/\tau\) it decreases with \(v\), so it is at most
+\[
+          (E-2\tau)\rho +u(2-\nu-L\rho)\le(E-2\tau)\rho .
+\]
+For \(u>0\) we used \(L\rho>Lu/\tau>1\). The first inequality
+in \eqref{sufficient} now suffices.
+\end{proof}
+
+For \(\ell=1\) this criterion includes the earlier central
+test. In that test \(qM/P\) substitutes for \(kq\)
+in \eqref{sufficient}, and \(T_1\) substitutes for \(T_k\).
+The implications follow from \(M/P\ge k\) and \(T_1\ge T_k\).
+
+\section{Long boards and verification}\label{longproof}
+
+We check the hypotheses of the long-board theorem of
+\cite[Theorem 2.2]{Intervals}. This is the only external packing
+construction used in Theorem~\ref{main}.
+
+\begin{lemma}\label{minima}
+For parameters satisfying \eqref{basis}--\eqref{guards},
+\[
+   \min_{1\le i\le\beta}\res{ib}{a}=L,\qquad
+   \min_{1\le i<m}\res{-ib}{a}=\tau.
+\]
+The minima occur at \(k,z\), respectively.
+\end{lemma}
+\begin{proof}
+The lattice of pairs \((i,l)\) with \(l\equiv ib\bmod a\)
+has index \(a\). The two vectors \((k,L),(z,-\tau)\)
+form a basis, by their determinant \(-a\).
+Write \((i,l)=x(k,L)+y(z,-\tau)\).
+If \(i>0,\ 0<l<L\), then \(x=(\tau i+zl)/a>0\)
+and \(y>0\) since \(xL\ge L\).
+Thus \(i>z>\beta\).
+For \(i>0,\ -\tau<l<0\), first \(y=(Li-kl)/a>0\)
+and then \(x>0\). Now \(L>\tau\) gives \(y\ge2\),
+so \(i>2z\ge m\). Zero residues are impossible since
+\(m\le2z\le a\) and \(\gcd(a,b)=1\). The asserted
+attaining indices follow from \eqref{basis}.
+\end{proof}
+
+\begin{lemma}\label{cost}
+The constructive minimum of \cite[Section 2]{Intervals}
+is \(E+1\) and is attained by a direct term.
+\end{lemma}
+\begin{proof}
+In the notation of that result we have one layer,
+\(\theta=\tau\) and rounded difference \(C=\ce{\gamma}\).
+Indeed \(1\le\beta<m\le a,\ D+F<b\), and
+\(0<\alpha=(mb-F)/a<b\). Lemma~\ref{minima} checks
+both required modular minima.
+
+The first three candidates are \(D,\ b-D-F,\ \tau+CL\).
+They exceed \(E\) by \eqref{guards} and
+\(C>q+U\ge\lfloor(E-\tau)/L\rfloor\).
+A candidate from two parts, when present, has positive
+integer weights \(i_1,i_2\) and value
+\((i_1+i_2)\tau+i_2(C-q)L\ge2\tau+(C-q)L>E\).
+
+The remaining terms are
+\(i\tau+\delta_i\) for \(1\le i\le a\), with
+\(\delta_i=\dist(ib-D,a\Z)\). We have
+\(kw\le E<E+1<k\Lambda<a\).
+At \(i=kw\) the difference \(ib-D\) is congruent to \(-s\),
+so \(\delta_i=s\) since \(s<a/2\). Its positive distance
+makes this minimizing term direct. For \(i>kw\),
+\(i\tau\ge E+1\). For \(1\le i<kw\),
+\[
+ k\delta_i\ge \dist(k(ib-D),a\Z)
+     =\min\{k\Lambda-iL,M+iL\}>k(E-i\tau).
+\]
+The first entry is \((kw-i)L+ks\). The second comparison
+uses \(M\ge kP>k(E-2\tau)\) and \(iL>ik\tau\).
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{main}]
+Under \eqref{long} the width itself is a sum of tile sides.
+Subtract fewer than \(a\) copies of \(b\) to reach a nonnegative
+multiple of \(a\). The height is \(\alpha a+\beta b\).
+Every feasible excess belongs to the residue class
+\((WH-DF)/b\bmod a\).
+Write \(e_0\) for the first member of that class at least
+\(\min(B_*,G)\), where \(B_*=E+1\) is the constructive
+minimum in Lemma~\ref{cost}, and \(G\) is the necessary
+threshold of \cite[Section 2]{Intervals}.
+That paper gives a packing at \(e_0+a\) in all cases
+and at \(e_0\) when \(e_0\ge B_*\), using directness at equality.
+Since \(0\le e_0\) and \(B_*<a\), these conclusions attain
+the first member at least \(E+1\). This proves equality
+in \eqref{upper}.
+
+To recognize the parameters, try both normalized wall orders.
+Recover \(D=\res{-W}{b},\ F=\res{-H}{b},\ Q=(W+D)/b\).
+Compute \(\beta=\res{Hb^{-1}}{a}\) using inversion modulo \(a\),
+then \(m=(H+F)/b-\beta\).
+Check \(1\le\beta<m\le a\).
+Lemma~\ref{minima} determines \(L,k,\tau,z\) uniquely.
+Now \(q=(m-z)/k\), and division of \(D\) by \(a\)
+gives quotient \(\ell\) and remainder \(\Lambda\), since \(P>0\)
+forces \(0<\Lambda<a\). Divide \(\Lambda\) by \(L\) to get
+quotient \(w\) and remainder \(s\).
+Verify all signs, divisibilities and identities.
+Use Lemma~\ref{sixchecks} for the inequalities.
+
+For each minimum use binary search on the desired residue.
+For example the number of \(1\le i\le n\) with
+\(\res{ib}{a}\le t\) is
+\[
+      \sum_{i=1}^n\left(\fl{\frac{ib}a}
+                         -\fl{\frac{ib-t-1}a}\right).
+\]
+For negative multiples use \(-b\). The floor sums take polynomial
+bit time by the Euclidean recurrence in \cite[Section 6]{Central}.
+The attaining indices follow by modular inversion.
+The recovered parameters have \(O(L_{\rm in})\) bits, with
+\(L_{\rm in}\) the total length of the five binary inputs.
+There are a bounded number of them. Under \eqref{long}
+they give an affirmative certificate by recomputing all checks
+and testing the count against \eqref{upper}.
+The proof of equality supplies completeness and soundness.
+The indexed construction of \cite[Sections 6--7]{Intervals}
+also gives access to its individual grids.
+\end{proof}
+
+\subsection*{Certificates for the four grids}
+For Theorem~\ref{four}, a direct certificate in the original
+units gives at most four records. Each specifies a lower corner,
+its orientation and two positive repetition counts. Multiply
+the tile lengths by the counts to recover the sides of the
+box enclosing the grid. Test containment and separation
+on at most six pairs, then compare the sum of the products
+of the counts with the request. This verifier is sound for
+any board. Drop excess tiles if necessary. Completeness in
+\eqref{family} follows by scaling the constructed coordinates
+and transposing them if needed. A grid on the original board has
+coordinates and repetition counts bounded by the larger wall length. Every field thus has
+\(O(L_{\rm in})\) bits. The verifier performs a bounded number of
+arithmetic operations on integers of that size.
+
+\section{Four grids with unbounded parameters}\label{fullfour}
+
+The four corners in Figure~\ref{fig:layout} also work with
+growing values of \(k,q,w\). A single divisibility test
+determines the number of horizontal tiles in a row.
+
+\begin{theorem}\label{more}
+Assume the hypotheses of Theorem~\ref{main}. Suppose further that
+\begin{equation}\label{fourmore}
+ \beta=qk,\qquad
+ t=\frac{(z+2qk+1)s-1}{qL}\in\Z,\qquad
+ t\ge2k,\qquad Q=2kw+t+ja,\quad j\in\Z_{\ge0}.
+\end{equation}
+Set
+\[
+   x=k(w-1)+t,\qquad y=(w+1)K-\ell,
+   \qquad K=(kb-L)/a,\quad R=(zb+\tau)/a .
+\]
+Then at most four grids attain
+\[
+ \opt(W,H;a,b)=x(2qK+R)+y(z+2qk)+jH
+             =\fl{\frac{WH}{ab}}-1.
+\]
+No further wall-length restriction is required.
+\end{theorem}
+\begin{proof}
+Put \(W_0=(2kw+t)b-D\), \(\delta=L-s>0\).
+The following identities specify the two available heights
+and the horizontal slack.
+\[
+\begin{gathered}
+     xb+ya=W_0-\delta,\qquad
+     qKa+(z+qk)b=H-\tau,\qquad
+     (qK+R)a+qkb=H .
+\end{gathered}
+\]
+In the board of width \(W_0\), set the four arrays against
+their corners as in Section 1.
+\[
+\begin{array}{lcl}
+ \text{corner}&\text{columns by rows}&\text{orientation}\\
+ \midrule
+ \text{bottom left}&x\times qK&\text{horizontal}\\
+ \text{bottom right}&y\times qk&\text{vertical}\\
+ \text{top right}&x\times(qK+R)&\text{horizontal}\\
+ \text{top left}&y\times(z+qk)&\text{vertical}
+\end{array}
+\]
+The two horizontal arrays are separated since \(qKa<qkb\).
+For the two vertical ones we have \(x\ge k(w+1)\) and
+\(ya=k(w+1)b-D-\delta\). Thus \(0<ya<xb\), using
+\(D,\delta<b\) and \(k(w+1)\ge3\).
+The three identities ensure separation of all other pairs.
+
+The waste, grouping the two horizontal and the two vertical
+arrays separately, is
+\begin{align*}
+ xb\cdot qL-ya\cdot F+\delta H
+ &=DF+b\big((z+qt)L+k(w+1)\tau-(z+2qk)s\big)\\
+ &=DF+b(a+E),
+\end{align*}
+where the last step uses the defining equality for \(t\).
+The remaining width \(jab\) takes \(qk\) rows of \(jb\)
+vertical tiles and \(qK+R\) rows of \(ja\) horizontal tiles.
+The strip has no waste. It extends the right-hand arrays to
+\(y+jb\) and \(x+ja\) columns respectively, so the total
+number of grids is still four.
+
+Since \(E+F<(U+q+1)L+\tau\le a\) by \eqref{guards}
+and \(D<b\), subtracting one tile area from the waste leaves
+a nonnegative remainder smaller than \(ab\).
+The next count is therefore the area bound, with excess \(E\).
+Theorem~\ref{main} excludes it. Checking \eqref{fourmore} and computing
+all four records require only a fixed number of arithmetic operations after the
+recognition in Section~\ref{longproof}. The same original-unit
+verifier applies.
+\end{proof}
+
+\subsection{An explicit family}
+
+\begin{corollary}\label{grow}
+Take integers \(k\ge2,\ w\ge3,\ q,d\ge1,\ h,j\ge0\)
+with \(\gcd(q,k)=1\). Allow any integer
+\(0\le\ell\le\min(d,(w-1)/2)\).
+Choose \(1\le p<k\) by \(qp\equiv-1\bmod k\) and put
+\begin{equation}\label{general}
+\begin{aligned}
+ t&=k(w-1)+1,       & z&=q\big(t(k+1)-2k\big),\\
+ \tau=s&=qth+1,     & L&=(k+1)\tau+h,\\
+ \beta&=qk,         & K&=kd+p,\\
+ a&=zL+k\tau,       & b&=(Ka+L)/k .
+\end{aligned}
+\end{equation}
+With \(Q=2kw+t+ja\) and the walls in \eqref{walls},
+Theorem~\ref{more} applies. Taking \(k=2,\ w=3,\ q=\ell=1\)
+gives Theorem~\ref{four}.
+\end{corollary}
+\begin{proof}
+We have \(z\equiv q\bmod k\), so \(R=(zK+1)/k\)
+is an integer. The number \(b\) is integral as well,
+since \(a\equiv zL\bmod k\). Now \(kb-Ka=L,\ Ra-zb=\tau\).
+Since \(\gcd(\tau,L)=\gcd(qth+1,h)=1\),
+the tile sides are coprime.
+As \(z+2qk+1=qt(k+1)+1\), we obtain
+\((z+2qk+1)s-1=qtL\), proving \eqref{fourmore}.
+
+Here \(E=(kw+1)\tau-1,\ U\le w-1\). In particular
+\(z=q(k^2(w-1)+k(w-2)+1)\ge k(2q+U)\).
+For the size check use \(K\ge k\ell+1\) to obtain
+\[
+ k(b-D-F-E)
+ \ \ge\ (z+1-k(w+q))L-k^2w\tau+k .
+\]
+The coefficient of \(L\) is least at \(q=1\), where it is
+\(k^2(w-1)-3k+2\).
+Multiplying that by \(k+1\) gives at least \(k^2w\), since
+\(k^3(w-1)-4k^2-k+2\ge0\) for \(k\ge2,\ w\ge3\).
+Thus the size check is strict. The remaining elementary
+conditions in \eqref{basis}--\eqref{walls} follow directly. In particular
+\(W\ge b\), as \(Q\ge2kw\) and \(D<b\).
+
+For comparing the two sides in \eqref{key}, write
+\(e'=\max(1,\ell)\) and \(\nu=ke'\). Increasing \(\ell\)
+to \(e'\) in the right side only strengthens that test.
+We will apply the proof of Corollary~\ref{cor} with this
+value of \(\nu\). First,
+\[
+ \gamma=q\big(k(w-1)+w-3+1/k\big),\qquad
+ T_\nu\le qk(w-e'-1).
+\]
+Indeed the term at index zero vanishes. At every positive
+index \(i\le q\), the factor
+\((E-\nu\tau-Li)/\tau\) is at most \(k(w-e'-1)\).
+Hence \(\gamma>\nu q+T_\nu\).
+Also
+\[
+ P=\fl{\frac{zL}k}-wL
+   \ \ge\ q\big((k(w-1)-2)(k+1)+1\big)\tau .
+\]
+Indeed \(z-kw\ge q(k^2(w-1)-2k+1)\) and \(L\ge(k+1)\tau\).
+
+It remains to prove \((1-\nu q/\gamma)P>E-2\tau\).
+Since \(2e'\le w-1\), the factor is greater than \(1/2\).
+For \(k\ge3\),
+\((k(w-1)-2)(k+1)+1>2(kw-1)\).
+The difference is increasing in \(w\) and equals
+\(2k^2-6k+1>0\) at \(w=3\).
+For \(k=2,\ w\ge5\), use \(6w-11>2(2w-1)\).
+For \(k=2,\ w=4\), we have \(e'=1\), the factor is
+\(11/15\) and \(P\ge13\tau\).
+For \(k=2,\ w=3,\ q\ge2\) use \(P\ge7q\tau\).
+Finally \(k=2,\ w=3,\ q=1\) with \(e'=1\)
+is exactly the two-window comparison in Section~\ref{apply}.
+That calculation uses \eqref{key} itself and does not require
+\eqref{sufficient}.
+\end{proof}
+
+For \(j\ge1\), both walls of \eqref{general} are sums of
+tile sides. In fact the height is \((qK+R)a+qkb\), and
+\[
+       W-(kw+t+z)b=(ja+kw-z)b-D
+\]
+is nonnegative and divisible by \(a\), using \(s=\tau\)
+and the congruences in \eqref{basis}.
+
+For example, set \(k=w=h=d=j=2^N,\ q=2^N+1\),
+\(\ell=2^{N-1}-1\), with \(N\ge2\). The parameters in
+\eqref{general}, including the number of windows, grow without
+bound. Here \(p=k-1\) and all five inputs at the area bound have
+\(O(N)\) bits. The two tile dimensions, both walls and the count
+each grow at least as fast as \(2^N\). The verifier still makes
+at most six grid comparisons.
+
+\subsection{Comparison on long boards}
+Take \(k\ge4,\ w=3,\ h=0,\ q=\ell=1\) in \eqref{general}.
+One may take \(d=4a^2,\ j=800a^3\) to ensure \eqref{long},
+as \(a\) is independent of \(d,j\).
+Then \(E=3k,\ \gamma=2k+1/k,\ L=k+1,\ \tau=1\).
+The earlier central test requires \(\gamma>M/P+T_1\),
+whereas \(M/P+T_1\ge3k-2>\gamma\).
+The earlier interval threshold of \cite[Section 2]{Intervals}
+is
+\[
+ G=\max\left\{G_0,\ 1+\min_{i\in\Z_{\ge0}}
+       \big(i+\max(0,C-i)L\big)\right\},\qquad G_0\le L+2,
+\]
+where \(C=\ce{\gamma}=2k+1\). Taking \(i=C\) gives
+\(G\le2k+2<E-1\).
+Thus the excess at the area bound exceeds \(G+1\) and
+falls short of the constructive minimum \(B_*=E+1\).
+The difference \(E-G\) can itself be arbitrarily large.
+
+\section{A test at the actual area bound}\label{actual}
+
+The first test in Section~\ref{test} starts with a prescribed
+remainder \(wL+s\) of the width deficit. A second test starts
+with any width deficit \(0<D<b\) and checks the actual excess
+in the area calculation. This permits additional windows in the
+last partial period.
+
+\subsection{Data}
+Retain the height assumptions
+\[
+\begin{gathered}
+ a=zL+k\tau,\qquad kb\equiv L,\qquad zb\equiv-\tau\pmod a,\\
+ k\le\beta<z,\quad L>k\tau,\quad m=z+qk,\quad
+ F=qL-\tau,\quad H=(m+\beta)b-F.
+\end{gathered}
+\]
+As before \(a<b\) are coprime and all parameters are positive
+integers. Take \(W=Qb-D\ge b\). Redefine
+\begin{equation}\label{actualparameters}
+\begin{gathered}
+ E=\res{QH-D(m+\beta)}{a},\qquad V=\fl{E/\tau},\\
+ kD=\nu a+\rho,\qquad 0\le\rho<a,\quad
+ \sigma=\ce{\nu/k},\quad P=\fl{(a-\rho)/k},\\
+ R_0(v)=\min\{\nu,\sigma(v-1)\}.
+\end{gathered}
+\end{equation}
+Use \(c=z-\beta,\ \gamma=c/k,\ U=\lfloor(E-2\tau)/L\rfloor\).
+Require \eqref{guards} with these values and
+\begin{equation}\label{offsetguard}
+ E\ge2\tau,\qquad \rho>VL+k(E-V\tau).
+\end{equation}
+At every integer \(0\le u\le q\) and real \(v\ge2\)
+with \(Lu+\tau v\le E\), require
+\begin{equation}\label{offsettest}
+       (\gamma-uv)(P-E+Lu+\tau v)>(q-u)P R_0(v).
+\end{equation}
+
+\begin{theorem}\label{free}
+Under these assumptions
+\[
+               \opt(W,H;a,b)\le \fl{WH/(ab)}-1 .
+\]
+The test takes polynomial bit time with at most six comparisons
+in \eqref{offsettest}. Equality holds on \eqref{long}, with
+polynomial-bit certificates verifiable in polynomial bit time.
+\end{theorem}
+\begin{proof}
+By \eqref{guards}, \(E+F<(U+q+1)L+\tau\le a\).
+Since \(D<b\), the quantity \(DF+bE\) is less than \(ab\).
+It is the waste at the area bound by \eqref{actualparameters}.
+We have \(E<D\), because
+\(\rho>VL+k(E-V\tau)>kE\) and \(\rho\le kD\).
+
+The sample argument in Section~\ref{paths} now gives
+\(1\le v\le V\), with \(kw\) no longer needed.
+In Lemma~\ref{familyselect}, the first case only uses positivity
+of the left side of \eqref{key} at \(u'=q\). The second uses
+\(\gamma>uv\). Both follow from \eqref{offsettest}.
+Thus the same families and supplies apply.
+
+For the simple path of Section~\ref{windows} we have
+\(1\le j\le v\), and the signed step total satisfies
+\(kt_{\rm end}\equiv jL-\rho\pmod a\). This representative is
+strictly below \(-k\lambda\), since
+\[
+        jL+k\lambda\le j(L-k\tau)+kE
+                       \le V(L-k\tau)+kE<\rho .
+\]
+Hence \(kt_{\rm end}\ge a-\rho+jL>k\lambda\), just as in
+\eqref{end}. At least one artificial unit is required. In the
+remaining case at least \(P-\lambda\) artificial steps satisfy
+\eqref{tbound}.
+
+For a step satisfying \eqref{tbound} in special interval \(i\),
+the possible offsets belong to integer intervals of length
+\(P\) starting at
+\begin{equation}\label{starts}
+               D-\fl{ra/k},\qquad r\equiv iK\pmod k,
+               \qquad K=(kb-L)/a .
+\end{equation}
+Indeed \(p\equiv D-ib+t\pmod a\), and changing \(r\)
+by \(k\) translates the interval by \(-a\).
+For \(r\le0\) the start is at least \(D\). For \(r\ge\nu+1\)
+it is at most \(-P\), by \(kD=\nu a+\rho\).
+Exactly the indices \(1\le r\le\nu\) give intervals in
+\([0,D)\), since \(\lfloor a/k\rfloor\ge P\).
+These intervals are disjoint. Each of the \(v-1\) possible
+indices \(i\) uses at most \(\sigma\) of them. Their union
+therefore has size at most \(P R_0(v)\).
+The final demand comparison now contradicts \eqref{offsettest}.
+
+When \(\sigma>0\), the change of slope in \(R_0\)
+is at \(v_*=1+\nu/\sigma\in[2,k+1]\).
+For \(\sigma=0\) set \(v_*=2\). The proof of
+Lemma~\ref{sixchecks} applies at \(2,v_*\), with sloped
+minimum at the closest admissible integer to
+\((E-\nu\tau)/(2L)\) on the upper part.
+The other sloped part still has length less than one in \(u\).
+Lemma~\ref{minima} and the recognition algorithm only require
+the retained height hypotheses to recover \(L,k,\tau,z\).
+The remaining parameters in \eqref{actualparameters} use
+a fixed number of arithmetic operations.
+
+For equality under \eqref{long}, let \(B_*,G,e_0\) denote
+the thresholds of \cite[Theorem 2.2]{Intervals} as in
+Section~\ref{longproof}. The height and both minima satisfy
+the hypotheses there. We always have \(B_*<a\), since
+the single-step candidate \(\tau+\dist(b-D,a\Z)\) is less
+than \(a\). Here \(\tau<L<a/2\). Consequently \(e_0\)
+is either \(E\) or \(E+a\). In the first case the long-board
+construction attains \(e_0+a\), and in the second it attains
+\(e_0\) as \(e_0>B_*\). Both give the claimed count, with
+the certificate bounds of that result.
+\end{proof}
+
+\section{Finding four aligned grids}\label{search}
+
+We give a complete test for the exact capacity of the following
+restricted pattern. It supplies equality in Theorem~\ref{free}
+on additional boards without a size condition. Write
+\[
+   \alpha=(H-\beta b)/a,\quad
+   J=\fl{(\beta b-F)/a},\quad
+   g=\beta b-Ja,\quad U_0=J+\alpha,\quad V_0=m+\beta.
+\]
+These are integers, \(J\ge0,\ F\le g<F+a\).
+Take integers \(X,Y\ge1,\ j\ge0\).
+In width \(W_0=W-jab\), place \(X\) columns of horizontal
+tiles at each of the bottom-left and top-right corners, with
+\(J,\alpha\) rows respectively. Place \(Y\) columns of vertical
+tiles at each of the bottom-right and top-left corners, with
+\(\beta,m\) rows. Extend both right-hand grids through the
+remaining width \(jab\), as in Figure~\ref{fig:align}.
+When \(J=0\) omit the bottom-left grid.
+We call this the aligned pattern.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=.86cm,y=.78cm]
+ \fill[ink] (0,0) rectangle (13,5.2);
+ \path[frame,fill=tileh] (0,0) rectangle (4.45,1);
+ \path[frame,fill=tilev] (0,1.16) rectangle (3.05,5.2);
+ \path[frame,fill=tilev] (4.95,0) rectangle (13,1.5);
+ \path[frame,fill=tileh] (3.55,1.5) rectangle (13,5.2);
+ \draw[ink,densely dashed,line width=.8pt] (8,-.06)--(8,5.3);
+ \node[note] at (2.225,.5) {\(X\times J\)};
+ \node[note] at (1.525,3.18) {\(Y\times m\)};
+ \node[note] at (5.775,3.35) {\(X\times\alpha\)};
+ \node[note] at (6.475,.75) {\(Y\times\beta\)};
+ \node[note] at (10.5,3.35) {\(ja\times\alpha\)};
+ \node[note] at (10.5,.75) {\(jb\times\beta\)};
+ \draw[guide] (0,5.45)--(0,5.63)--(8,5.63)--(8,5.45);
+ \draw[guide] (8,5.45)--(8,5.63)--(13,5.63)--(13,5.45);
+ \node[note] at (4,6.02) {\(W_0\)};
+ \node[note] at (10.5,6.02) {\(jab\)};
+\end{tikzpicture}
+\caption{The aligned pattern, drawn schematically. Each of the
+two right-hand grids continues across the dashed line without
+a change of orientation or a shift in its rows.}
+\label{fig:align}
+\end{figure}
+
+\begin{proposition}\label{aligned}
+One can decide in polynomial bit time whether the aligned
+pattern has a layout of exact capacity \(n\), and obtain
+\(X,Y,j\) when it does. The verifier uses at most four
+grid records.
+\end{proposition}
+\begin{proof}
+The height comparisons follow from
+\(Ja+mb\le H,\ \alpha a+\beta b=H,\ Ja<\beta b\).
+The two vertical grids overlap in their height ranges since
+\(V_0b=H+F\). The necessary and sufficient conditions for
+a layout of the prescribed capacity are therefore
+\begin{equation}\label{layouttest}
+     bX+aY\le W_0,\qquad 2aY\le W_0,\qquad
+     U_0 X+V_0 Y+jH=n.
+\end{equation}
+Even if \(J=0\), the two upper grids require the first inequality.
+In the case \(\beta=qk\) we have \(J=qK\), giving the heights
+of Theorem~\ref{more}.
+
+We give an elementary floor-sum algorithm for \eqref{layouttest}.
+Use \(aU_0=H-g,\ bV_0=H+F\). Eliminating \(X\) gives
+\(V_0Y\equiv n-jH\bmod U_0\) together with
+\begin{equation}\label{boundsY}
+ \max\left\{1,\frac{bn-U_0W-jbg}{F+g}\right\}
+ \le Y\le
+ \min\left\{\frac{W-jab}{2a},\frac{n-U_0-jH}{V_0}\right\}.
+\end{equation}
+First restrict \(j\ge0\) by \(jab\le W-a-b\) and
+\(jH\le n-U_0-V_0\).
+Writing \(d_0=\gcd(U_0,V_0)\), the congruence is solvable
+exactly when \(jH\equiv n\bmod d_0\).
+Euclidean division and modular inversion thus give either an
+empty set or an arithmetic progression \(j=j_0+j_1 i\)
+over an integer interval. As \(i\) varies, all solutions
+are
+\[
+     Y=Y_0(i)+P_0 r,\qquad P_0=U_0/d_0,\qquad r\in\Z,
+\]
+where \(Y_0(i)\) is an integer affine function. Multiply
+\((n-jH)/d_0\) by the inverse of \(V_0/d_0\) modulo \(P_0\).
+A congruence modulo one imposes no restriction.
+
+For each of the four choices of active lower and upper
+expressions in \eqref{boundsY}, impose the comparisons making
+them active and the lower at most the upper. These affine
+comparisons cut out an integer interval of indices \(i\).
+Ties may be considered more than once, since we only test
+existence. Call the active expressions \(L_0(i),R_1(i)\).
+The number of eligible \(r\) at this index is
+\[
+ 1+\fl{\frac{R_1(i)-Y_0(i)}{P_0}}
+   +\fl{\frac{Y_0(i)-L_0(i)}{P_0}}.
+\]
+This count is nonnegative on the interval. Clear the positive
+denominators and sum by the Euclidean floor-sum recurrence.
+If the sum is positive, binary search with prefix sums recovers
+a successful index. Take the least allowed \(r\) and recover
+\(X\) by \eqref{layouttest}. The progression, the endpoints
+and the affine coefficients use \(O(L_{\rm in})\) bits. The
+number of Euclidean steps per sum and the number of search steps
+are polynomial in \(L_{\rm in}\).
+\end{proof}
+
+Applied at a proved upper bound, a successful test gives the
+optimum, and the same four records certify all smaller counts.
+Failure excludes only this pattern at the specified capacity.
+
+\begin{corollary}\label{other}
+For integers \(t,j\ge0,\ d\ge1\), take
+\[
+\begin{aligned}
+ a&=930t+407,& b&=da+505t+221,\\
+ W&=(23+ja)b-731t-320,& H&=15b-55t-24 .
+\end{aligned}
+\]
+Then \(\opt(W,H;a,b)=345d+173+jH=\fl{WH/(ab)}-1\).
+\end{corollary}
+\begin{proof}
+These are the sides and height of \eqref{family} with \(h=5t+2\),
+but the width deficit is now \(D=731t+320\).
+For the aligned pattern use \(X=16,\ Y=7d+3\).
+Then \(J=2d+1,\ \alpha=13d+7,\ \beta=2,\ m=13\),
+and \(W_0-bX-aY=14t+6\), with \(aY<bX\).
+The count follows from \eqref{layouttest}.
+The waste is \(DF+b(a+175t+75)\), with \(F=55t+24\).
+
+In \eqref{actualparameters}, \(E=175t+75,\ V=6\),
+\(k=2,\ q=1,\ L=80t+35,\ \tau=25t+11\).
+We have \(\nu=\sigma=1,\ \rho=532t+233,\ P=199t+87\).
+Here \(D<a\) but \(2D>a\), so the width hypothesis
+of Theorem~\ref{main} would give \(M<0\).
+The new test has \(\rho-VL-k(E-V\tau)=2t+5>0\),
+and \eqref{guards} follows from \(b\ge1435t+628,\ U=1,\ \gamma=9/2\).
+At \(u=0\), the right side of \eqref{offsettest} is constant,
+and the minimum difference occurs at \(v=2\), giving
+\(134t+66>0\). At \(u=1\) we have \(v\le(E-L)/\tau<4\)
+and the right side vanishes. Theorem~\ref{free} proves the
+upper bound.
+\end{proof}
+
+\section*{Scope and contributions}
+
+The criteria cover particular families of binary instances.
+The existence of short, polynomial-time verifiable certificates
+on all affirmative instances of Problem~55 remains open.
+
+Nazeeh Abdul-Hadi chose the problem, directed this investigation
+and specified the verification and presentation requirements.
+OpenAI Codex developed the mathematics, text, drawings and
+replay software. The proofs here are written arguments.
+Computational tests check the six comparisons, the window
+positions and the geometry of the exhibited packings.
+
+\begin{thebibliography}{9}
+\raggedright
+
+\bibitem{Turns}
+N. Abdul-Hadi, \emph{Circle covers and width reductions for pallet
+loading}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/3954f5369518dbce4ae7b88ad1defccffc9692cd/problems/14-pallet-loading/turns.tex}{revision \texttt{3954f53}}.
+
+\bibitem{Intervals}
+N. Abdul-Hadi, \emph{Interval selection and repeated exchanges
+in pallet loading}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/0db3eb86c0d4f29d48c8612f31bc7eec34182ca3/problems/14-pallet-loading/intervals.tex}{\mbox{revision \texttt{0db3eb8}}}.
+
+\bibitem{Central}
+N. Abdul-Hadi, \emph{Forced residue positions in pallet loading},
+companion manuscript (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/main/problems/14-pallet-loading/central-hits.tex}{\texttt{central-hits.tex}}.
+
+\bibitem{Layers}
+N. Abdul-Hadi, \emph{Dividing projected intervals in pallet loading},
+companion manuscript (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/main/problems/14-pallet-loading/layered-flows.tex}{\texttt{layered-flows.tex}}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 30 December 2026.
+
+\end{thebibliography}
+\end{document}

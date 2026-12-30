@@ -1,0 +1,849 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.15in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{placeins,url}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={A shifting staircase for pallet loading},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\dd}{\mathcal D}
+\definecolor{ink}{RGB}{25,51,70}
+\definecolor{teal}{RGB}{21,99,105}
+\definecolor{mist}{RGB}{223,239,240}
+\definecolor{pool}{RGB}{122,185,182}
+\definecolor{sand}{RGB}{251,227,170}
+\definecolor{gold}{RGB}{150,75,13}
+\tikzset{diagram/.style={draw=ink,text=ink,font=\small,line join=round,
+ line cap=round,>=Stealth}}
+\setlength{\emergencystretch}{1.6em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title[A shifting staircase for pallet loading]{A shifting staircase for pallet loading}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15, 90C27}
+\keywords{Pallet loading, congruent rectangles, packing certificates, crossing times}
+\date{}
+\begin{document}
+\begin{abstract}
+We study a family of pallet packings in which a full column
+has fifteen groups of one orientation and \(105m+37\) groups
+of the other. The crossing-time lower bound on the spacing of
+admissible cuts is \(4/(4m+1)\). We attain it with a fixed list
+of fifty-two bands. Moving some cuts by an input-dependent
+number of steps lets the bands expand without overlap. At most
+\(250\) rectangular boxes suffice, each filled by a grid or
+a staircase of grids. The decision and access to any specified
+tile take polynomial bit time. We also determine the threshold
+in all seven residue classes for unit horizontal scale and
+characterize when the same argument extends to larger scales.
+\end{abstract}
+\maketitle
+
+\section{Four steps at the lower right}
+
+Can \(1\,863\,751\) copies of an \(11\,234\times11\,155\)
+tile fit in a \(133\,268\,927\times1\,752\,520\) pallet?
+On a full column, fifteen tiles must have height \(11\,234\)
+and the remaining \(142\) must have height \(11\,155\).
+The difference of \(79\) units lets us exchange two
+different heights across a narrow gap.
+Figure~\ref{fig:stair} shows how to transfer this extra
+height between four successive rows.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[diagram,x=.47cm,y=.335cm]
+ \foreach \i in {0,...,3}{
+  \ifnum\i>0
+   \filldraw[fill=mist,draw=ink] (0,{3*\i+1}) rectangle ({6*\i},{3*\i+4});
+  \fi
+  \ifnum\i<3
+   \filldraw[fill=mist,draw=ink] ({6*\i+5},{3*\i}) rectangle (23,{3*\i+3});
+   \fill[ink] ({6*\i+5},{3*\i+3}) rectangle ++(1,1);
+  \fi
+  \filldraw[fill=pool,draw=ink] ({6*\i},{3*\i}) rectangle ++(5,4);
+  \node at ({6*\i+2.5},{3*\i+2}) {\(M\)};
+ }
+ \node at (13.8,1.5) {Right grid};
+ \node at (8.5,11.5) {Left grid};
+ \draw[<->] (0,-1)--(6,-1) node[midway,fill=white] {\(P\)};
+ \draw (6,-.45)--(6,-1.55);
+ \draw (0,-.45)--(0,-1.55);
+ \draw[<->] (23.8,0)--(23.8,3) node[midway,fill=white] {\(N\)};
+ \draw[<->] (23.8,9)--(23.8,13) node[midway,fill=white] {\(M\)};
+ \draw[gold,thick,->] (16,4.2)--(12,6.2);
+ \node[anchor=west,text=gold] at (16,4.2) {Gap};
+\end{tikzpicture}
+\caption{A staircase at the right of the bottom band.
+The four darker grids have height \(M\), the pale ones
+height \(N\). The three black gaps each measure
+\(15\) by \(79\) in the example. The gaps and the height
+difference are enlarged for visibility.}
+\label{fig:stair}
+\end{figure}
+
+The answer is yes. The staircase in the figure starts at
+\(x=107\,880\,102\) and steps right by \(P=6\,347\,210\)
+at a time. Its occupied area is the area of its bounding
+rectangle less \(3\cdot15\cdot79\). We will specify the
+whole packing by \(250\) boxes, including \(28\) staircases.
+Even the number of steps in one box can grow exponentially
+in the length of the input.
+
+\subsection{The problem}
+In Problem~55 of the Open Problems Project \cite{TOPP} the
+five positive integers \((A,B,a_0,b_0,n)\) are given in binary.
+The question is whether the \(A\times B\) pallet contains
+\(n\) copies of the \(a_0\times b_0\) tile in either axis-parallel
+orientation, with disjoint interiors. A fractional packing
+allows finitely many nonnegative weights on placements with
+total weight \(n\) and load at most one almost everywhere.
+An ordinary packing also gives a fractional one.
+
+We work at a width singled out by two residue bounds on
+uncovered area \cite{Uniform,Times}. The necessary crossing-time
+test in \cite{Times} applies to every packing under the
+arithmetic hypotheses below. At fifteen groups of the first
+orientation a translated construction \cite{Ordered} attains
+the test in several cases. We give a different construction
+for the class containing the opening example. Its starting
+point is the finite band description at \(15,37\) in
+\cite{Ranks}. We change the band instructions, add a choice
+of horizontal shifts and allow a single run to expand into
+a staircase. This reduces the grid count at \(15,37\) from
+the earlier upper bound of \(312\) to \(250\) and keeps the
+same bound on the number of boxes for unbounded \(m\).
+
+\section{A threshold in seven residue classes}\label{sec:main}
+
+Divide the four lengths by \(g=\gcd(a_0,b_0)\), rounding both
+pallet lengths down. Use \(W,H\) for the normalized pallet lengths
+in either order, \(a,b\) for the coprime tile lengths in either
+order. Rounding lower left corners down preserves every
+separation by an integral tile length. For weighted placements
+one can sample at a common shift of the integer lattice.
+If the scaled walls are \(W+\xi,H+\eta\), choose the shift
+in \((\xi,1)\times(\eta,1)\) missing tile edges and all
+exceptional null sets. Each tile then covers an array of its
+own dimensions inside the \(W\times H\) array. In both versions
+scaling back gives the converse.
+
+\subsection{Hypotheses}
+Use the following special case of \cite[Section~2]{Times}.
+Set \(p=ab\), and take positive integers \(q,m_0,n_0,d,e,Z\)
+satisfying
+\begin{align}
+ &a,b\ge2,\qquad R=15,\quad q\ge2,\qquad T=15q-8,
+                                                       \label{eq:shape}\\
+ &M=am_0,\quad N=bn_0,\quad M-N=e,\quad
+ H=15M+TN,\quad 15M,TN<p,                              \label{eq:height}\\
+ &r=15d,\qquad r+eT\le a,\qquad dT+15e\le b,             \label{eq:products}\\
+ &0<Z<p,\quad a\mid Z,\quad b\mid Z+1,\quad r(Z+1)<p,   \label{eq:inverse}\\
+ &W=(q+1)p-(15+T)dZ-r,\quad W,H\ge\max(a,b),\quad
+ WH-np=15deT.                                           \label{eq:width}
+\end{align}
+A full column contains \(15m_0\) tiles of height \(a\) and
+\(Tn_0\) of height \(b\). Another solution in counts would
+differ by a nonzero multiple of \((b,-a)\) and have a negative
+entry by \eqref{eq:height}. The groups of \(m_0\) and \(n_0\) tiles have heights \(M\) and
+\(N\) respectively. We call the products strict when both
+inequalities in \eqref{eq:products} are strict.
+
+The quantities used to locate the cuts are
+\begin{equation}\label{eq:spacing}
+  P=p-15dZ,\qquad Y=dZ,\qquad \Lambda=P/Y,\qquad x=1/\Lambda.
+\end{equation}
+Thus \(W=(q+1)P+8Y-r\), \(P>r\), \(a\mid P,Y\) and
+\(b\mid P-r\). Both \(x\) and \(\Lambda\) are positive.
+Use Euclidean division to write \(q-1=7m+s\) with
+\(0\le s\le6\).
+
+\begin{theorem}\label{th:main}
+Assume \eqref{eq:shape}--\eqref{eq:width}. An ordinary packing
+exists if \(x\le m+\theta_s\), where
+\[
+\begin{array}{c|ccccccc}
+ s&0&1&2&3&4&5&6\\ \hline
+ \theta_s&0&0&1/4&1/3&1/2&3/5&3/4 .
+\end{array}
+\]
+The condition is also necessary if \(s\) is even, or if \(s\)
+is odd and
+\begin{equation}\label{eq:div}
+                    d\mid C,\qquad C=sm+(s^2-1)/8 .
+\end{equation}
+Thus \(d=1\) is covered for every \(q\). With strict products,
+necessity extends to fractional weight under the same restrictions.
+Recognition, decision in these cases and access to a specified
+tile of the construction take polynomial bit time.
+
+In particular, for \(q=7m+3\) and \(T=105m+37\) the sharp bound
+is
+\begin{equation}\label{eq:target}
+                       \Lambda\ge\frac4{4m+1}.
+\end{equation}
+In this class a packing can be described by at most \(250\)
+boxes, each a rectangular grid or a staircase of grids.
+\end{theorem}
+
+\begin{example}\label{ex:board}
+For the opening input the parameters are \(d=m_0=n_0=1\),
+\(q=10,\ m=1,\ s=2,\ e=79\) and \(Z=706a\).
+The waste is \(168\,270\) and \(x=706/565<5/4\).
+A translated cut into lengths one and six costs
+\(\ce{x}+\ce{6x}=2+8=10\), exceeding the available
+\(q-1=9\) advances. The staircase construction meets the bound.
+\end{example}
+
+\subsection{Necessity}
+Here \(\gcd(15,T)=1\), \(\ce{T/15}=q\) and \(15q-T=8\).
+By the diagonal inequality in \cite[Theorem~2.1]{Times},
+any ordinary packing must satisfy
+\begin{equation}\label{eq:diag}
+   7\ce{8x}\le 8(q-1),\qquad 8x\le L:=8m+s .
+\end{equation}
+The same holds for fractional weight if the products are strict.
+This proves the asserted necessity for even \(s\).
+
+\begin{lemma}\label{lem:odd}
+For odd \(s\) satisfying \eqref{eq:div}, the rounding
+test forces \(x\le C/s\).
+\end{lemma}
+\begin{proof}
+Since \(7\nmid(q-1)\), the same theorem requires an integer
+\(h\), \(1\le h\le q-2\), with \(j=\ce{8hd/L}\le hd/x\).
+Here \(C=(sL-1)/8\). Suppose \(x>C/s\). Then
+\[
+       C/s<x\le hd/j\le L/8 .
+\]
+The determinant identity \(sL-8C=1\) gives
+\[
+         hd=L(shd-Cj)+C(Lj-8hd)\ge Ld .
+\]
+Indeed \(shd-Cj\) is positive and divisible by \(d\), while
+\(C\) and \(Lj-8hd\) are nonnegative. But \(h\le7m+s-1<L\).
+\end{proof}
+
+\subsection{Which cases are already attained?}
+The translated construction of \cite[Theorem~1.2]{Ordered}
+suffices here if
+\begin{equation}\label{eq:cost}
+              \max_{0\le i\le7}\big(\ce{ix}+\ce{(7-i)x}\big)
+                 \le q-1
+\end{equation}
+for integer \(i\). Indeed the interval of length seven is cut
+by an integer translate of \(8\mathbb Z\), so there is at
+most one internal cut. At \(x=m+\theta_s\) subtract \(7m\)
+from each cost and use symmetry. The four costs are
+\[
+\begin{array}{c|rrrrrrr}
+ &s=0&1&2&3&4&5&6\\ \hline
+ i=0&0&0&2&3&4&5&6\\
+ i=1&0&0&3&3&4&5&6\\
+ i=2&0&0&3&3&4&5&6\\
+ i=3&0&0&2&3&4&5&6
+\end{array}
+\]
+All the columns except \(s=2\) meet the budget. The costs are
+nondecreasing in \(x\), so these conclusions extend to all
+smaller positive \(x\). The construction has a polynomial-time
+tile index by \cite[Section~8]{Times}. We now construct the
+packing for \(s=2\).
+
+\section{Box geometry}\label{sec:geometry}
+
+A grid has an integral number of columns and rows of tiles,
+all in the same orientation. Use half-open intervals in the
+normalized pallet. The next elementary construction will fill
+one box in place of a tall grid.
+
+\begin{lemma}[Staircase]\label{lem:stair}
+For any integer \(k\ge1\), the box of width \(kP-r\) and
+height \(kN+e\) admits grids missing exactly \(k-1\)
+rectangles of width \(r\) and height \(e\). The position of
+any tile is obtained by a bounded number of arithmetic operations.
+\end{lemma}
+\begin{proof}
+Take the origin at the lower left of the box. At step
+\(i=0,\ldots,k-1\), place up to three grids as follows,
+omitting any zero width.
+\[
+\begin{array}{c|c|c|c|c}
+ &\text{Lower left}&\text{Width}&\text{Height}&\text{Tile size}\\ \hline
+ \text{Left}   &(0,iN+e)&iP&N&a\times b\\
+ \text{Middle} &(iP,iN)&P-r&M&b\times a\\
+ \text{Right}  &((i+1)P-r,iN)&(k-1-i)P&N&a\times b
+\end{array}
+\]
+The divisibilities after \eqref{eq:spacing} give integral grid
+dimensions. In \([iP,(i+1)P-r)\) the earlier right grids, the
+middle grid and the later left grids partition the column.
+In \([iP-r,iP)\), \(1\le i<k\), the earlier right grids
+end at height \(iN\) and the left grids from step \(i\) start
+at height \(iN+e\). These strips exhaust the box and prove
+the gap count. Figure~\ref{fig:stair} has \(k=4\).
+Each step has
+\[
+               (k-1)(P/a)n_0+((P-r)/b)m_0
+\]
+tiles. Division locates the step. Comparing with the three grid
+counts and dividing within the selected grid locate the tile.
+\end{proof}
+
+\subsection{Bands and their expansions}
+Use \(52\) bands numbered from zero at the bottom.
+In each band \(b'\), partition the width into runs.
+A run carries a rank \(p'\ge0\) and a bit \(w\in\{0,1\}\).
+Call it tall if \(w=1\), short otherwise. Assign to the band
+a nonnegative integer \(E_{b'}\), the number of extra steps.
+The bottom and height of the box for the run are
+\begin{equation}\label{eq:band}
+       N\sum_{i<b'}(1+E_i)+p'e,\qquad
+                      (1+E_{b'})N+we .
+\end{equation}
+For a short run use a grid of tile width \(a\). For a tall
+run with \(E_{b'}=0\) use a grid of tile width \(b\).
+A band with \(E_{b'}>0\) will have a single tall run, of width
+\((1+E_{b'})P-r\). Use Lemma~\ref{lem:stair} there.
+
+Two runs in successive bands with marks \((p',w),(p'',w')\)
+are vertically separated whenever \(p'+w\le p''\).
+If this inequality fails we will prove horizontal separation.
+The rank bound \(p'+w\le15\) gives vertical separation
+for bands two or more apart, since \(N\ge b>15e\).
+It also gives containment once we prove the total number
+of extra steps is \(105m\). Indeed
+\[
+                     H=(52+105m)N+15e .
+\]
+
+\section{Where to shift a cut}\label{sec:cuts}
+
+We now assume \(q=7m+3\) and \eqref{eq:target}.
+Let
+\begin{equation}\label{eq:shift}
+ J=\min\{m,\fl{Y/P}\},\qquad
+ (\dd_0,\dd_3,\dd_4,\dd_7)=(0,3m,3m+J,7m).
+\end{equation}
+A cut with label \((\ell,f,j,c)\), \(c\in\{0,3,4,7\}\), is at
+\begin{equation}\label{eq:cut}
+                  X=(\ell+\dd_c)P+fY-jd .
+\end{equation}
+The walls are \((0,0,0,0)\) and \((4,8,15,7)\), at \(0,W\).
+The moving cut with digit four balances two requirements
+shown in Figure~\ref{fig:balance}. An interval going from
+digit four back to three can spend at most \(Y\) on that
+shift. Another interval has to make up for a loss of \(4Y\).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[diagram,x=.82cm,y=.62cm]
+ \foreach \j in {0,1,2,3,4}{
+  \draw[ink!22] (0,\j)--(10,\j);
+  \node[left] at (-.2,\j) {\(\j\)};}
+ \foreach \i in {0,1,2,3,4}{
+  \draw[ink!22] ({2*\i},0)--({2*\i},4.35);
+  \node[below] at ({2*\i},-.18) {\(\i\)};}
+ \draw[->] (0,0)--(9.65,0) node[right] {\(x=Y/P\)};
+ \draw[->] (0,0)--(0,5.0) node[above] {\(J\)};
+ \draw[gold,dashed,thick] (0,0)--(8.5,4.25);
+ \draw[ink,densely dotted,thick] (6.5,0)--(8.5,4);
+ \node[anchor=west] at (8.85,1.55) {\(J=4x-13\)};
+ \draw[ink,->] (8.80,1.48)--(7.40,1.72);
+ \foreach \i in {0,...,3}{
+  \draw[teal,very thick] ({2*\i},\i)--++(2,0);
+  \fill[teal] ({2*\i},\i) circle (2pt);
+  \draw[draw=teal,fill=white] ({2*\i+2},\i) circle (2pt);}
+ \draw[teal,very thick] (8,4)--(8.5,4);
+ \fill[teal] (8,4) circle (2pt) (8.5,4) circle (2pt);
+ \draw[ink,thin] (8.5,0)--(8.5,4.25);
+ \node[anchor=west] at (8.8,3.75) {\(x=17/4\)};
+ \node[anchor=west,text=gold] at (2.3,3.65) {\(J=x\)};
+ \draw[gold,->] (3.35,3.30)--(4.65,2.38);
+\end{tikzpicture}
+\caption{The movable shift for \(m=4\). The step function
+satisfies \(4x-13\le J\le x\) throughout \(0<x\le17/4\). Freezing \(J\) at four would reverse some
+cuts when \(x<4\).}
+\label{fig:balance}
+\end{figure}
+
+\begin{lemma}[Two bounds on the shift]\label{lem:shift}
+One has \(JP\le Y\) and \(4Y\le(1+3m+J)P\).
+\end{lemma}
+\begin{proof}
+The first follows from \eqref{eq:shift}. If \(J=m\), use
+\(4Y\le(4m+1)P\). If \(J<m\), then \(Y<(J+1)P\)
+and \(4J+4\le1+3m+J\).
+\end{proof}
+
+\subsection{The instructions}
+Make eighteen lines of \(52\) bits. The initial line and
+the changes to each bit are given by the letters in
+Tables~\ref{tab:letters} and~\ref{tab:bands}. Use the seventeen
+instructions in this order,
+\begin{equation}\label{eq:list}
+              15,12,11,30,9,28,27,7,26,45,25,24,43,22,41,40,37 .
+\end{equation}
+An instruction toggles precisely the bits listing its value.
+At a band position take \(w\) to be the bit and \(p'\) the
+number of ones strictly before it on that line. The lines give
+combinatorial data. Instructions in different bands need
+not be in this order in the physical packing.
+
+\begin{table}[ht]
+\centering
+\caption{The initial bit and the instructions that toggle it.}\label{tab:letters}
+\small
+\begin{tabular}{@{}cc l@{\qquad\qquad}cc l@{}}
+\toprule
+Letter&Bit&Toggles&Letter&Bit&Toggles\\
+\midrule
+A&0&37&K&1&9,27,26,45\\
+B&0&22,37&L&1&15\\
+C&0&7,22&M&0&12,27\\
+D&1&7,26,22,40&N&0&30,45\\
+E&0&11,26&O&1&12,30,22,41\\
+F&0&25,40&P&1&11,30,22,40\\
+G&1&11,30,25,24,22,41&Q&1&7,26,25,43\\
+H&0&15,30&R&0&28,43\\
+I&0&9,24&S&1&11,30,28,27,22,41\\
+J&0&26,41&T&1&12,30,26,45\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Band number, letter and cut digits, read down each group.
+Keep the leading zeros.}\label{tab:bands}
+\small
+\begin{tabular}{@{}rcl@{\qquad}rcl@{\qquad}rcl@{\qquad}rcl@{}}
+\toprule
+\(b'\)&Letter&Digits&\(b'\)&Letter&Digits&\(b'\)&Letter&Digits&\(b'\)&Letter&Digits\\
+\midrule
+0&A&\texttt{4}&13&J&\texttt{0037}&26&E&\texttt{0007}&39&R&\texttt{0477}\\
+1&A&\texttt{4}&14&A&\texttt{0037}&27&B&\texttt{0047}&40&B&\texttt{0437}\\
+2&B&\texttt{04}&15&K&\texttt{003377}&28&B&\texttt{0047}&41&S&\texttt{044337}\\
+3&C&\texttt{004}&16&L&\texttt{0377}&29&P&\texttt{00447}&42&H&\texttt{0437}\\
+4&B&\texttt{044}&17&M&\texttt{0377}&30&L&\texttt{0447}&43&M&\texttt{0037}\\
+5&A&\texttt{047}&18&N&\texttt{0377}&31&L&\texttt{0447}&44&J&\texttt{0037}\\
+6&D&\texttt{04477}&19&B&\texttt{0337}&32&H&\texttt{0447}&45&T&\texttt{00337}\\
+7&E&\texttt{0477}&20&A&\texttt{0337}&33&C&\texttt{0047}&46&L&\texttt{037}\\
+8&F&\texttt{0477}&21&A&\texttt{0337}&34&F&\texttt{0047}&47&H&\texttt{037}\\
+9&B&\texttt{0437}&22&O&\texttt{03377}&35&A&\texttt{0047}&48&N&\texttt{007}\\
+10&G&\texttt{044337}&23&H&\texttt{0377}&36&Q&\texttt{004477}&49&H&\texttt{00}\\
+11&H&\texttt{0437}&24&H&\texttt{0377}&37&L&\texttt{0477}&50&L&\texttt{0}\\
+12&I&\texttt{0037}&25&J&\texttt{0077}&38&E&\texttt{0477}&51&L&\texttt{0}\\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+\subsection{From instructions to runs}
+On each band start at the left wall with phase zero.
+Make a cut only when the pair \((p',w)\) changes. If the
+instruction is \(h\), put \(\ell=\ce{h/15}\), \(f=15\ell-h\).
+Take \(i+j=h\), choosing \(i\) equal to the current phase
+if the incoming run is tall and \(j\) equal to it if short.
+Take the next digit \(c\) from that band's string.
+Record the run from the preceding cut to \((\ell,f,j,c)\)
+with the incoming mark. For the new phase use \(i\) if the
+outgoing run is tall, \(j\) otherwise. Finish with one run
+to the right wall. Before the shifts,
+\(i=15\ell-f-j\) equals \(37\) at that wall and \(j=15\).
+
+For instance, band zero starts short. Its one change is at
+\(h=37\), giving \((3,8,0,4)\), followed by a tall run
+to the right wall. Its short width is \((3+3m+J)P+8Y\)
+and its tall width is \((1+4m-J)P-r\). With \(m=J=1\)
+the latter is the four-step box of Figure~\ref{fig:stair}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[diagram,x=.225cm,y=.281cm]
+ \fill[mist] (0,0) rectangle (52,18);
+ \fill[teal] (6,17) rectangle (7,18) (10,17) rectangle (11,18) (15,17) rectangle (17,18) (22,17) rectangle (23,18) (29,17) rectangle (32,18) (36,17) rectangle (38,18) (41,17) rectangle (42,18) (45,17) rectangle (47,18) (50,17) rectangle (52,18);
+ \node[left,font=\scriptsize] at (-.25,17.5) {Start};
+ \fill[teal] (6,16) rectangle (7,17) (10,16) rectangle (12,17) (15,16) rectangle (16,17) (22,16) rectangle (25,17) (29,16) rectangle (30,17) (32,16) rectangle (33,17) (36,16) rectangle (37,17) (41,16) rectangle (43,17) (45,16) rectangle (46,17) (47,16) rectangle (48,17) (49,16) rectangle (50,17);
+ \node[left,font=\scriptsize] at (-.25,16.5) {15};
+ \fill[teal] (6,15) rectangle (7,16) (10,15) rectangle (12,16) (15,15) rectangle (16,16) (17,15) rectangle (18,16) (23,15) rectangle (25,16) (29,15) rectangle (30,16) (32,15) rectangle (33,16) (36,15) rectangle (37,16) (41,15) rectangle (44,16) (47,15) rectangle (48,16) (49,15) rectangle (50,16);
+ \node[left,font=\scriptsize] at (-.25,15.5) {12};
+ \fill[teal] (6,14) rectangle (8,15) (11,14) rectangle (12,15) (15,14) rectangle (16,15) (17,14) rectangle (18,15) (23,14) rectangle (25,15) (26,14) rectangle (27,15) (32,14) rectangle (33,15) (36,14) rectangle (37,15) (38,14) rectangle (39,15) (42,14) rectangle (44,15) (47,14) rectangle (48,15) (49,14) rectangle (50,15);
+ \node[left,font=\scriptsize] at (-.25,14.5) {11};
+ \fill[teal] (6,13) rectangle (8,14) (10,13) rectangle (11,14) (15,13) rectangle (16,14) (17,13) rectangle (19,14) (22,13) rectangle (23,14) (26,13) rectangle (27,14) (29,13) rectangle (30,14) (36,13) rectangle (37,14) (38,13) rectangle (39,14) (41,13) rectangle (42,14) (43,13) rectangle (44,14) (45,13) rectangle (46,14) (48,13) rectangle (49,14);
+ \node[left,font=\scriptsize] at (-.25,13.5) {30};
+ \fill[teal] (6,12) rectangle (8,13) (10,12) rectangle (11,13) (12,12) rectangle (13,13) (17,12) rectangle (19,13) (22,12) rectangle (23,13) (26,12) rectangle (27,13) (29,12) rectangle (30,13) (36,12) rectangle (37,13) (38,12) rectangle (39,13) (41,12) rectangle (42,13) (43,12) rectangle (44,13) (45,12) rectangle (46,13) (48,12) rectangle (49,13);
+ \node[left,font=\scriptsize] at (-.25,12.5) {9};
+ \fill[teal] (6,11) rectangle (8,12) (10,11) rectangle (11,12) (12,11) rectangle (13,12) (17,11) rectangle (19,12) (22,11) rectangle (23,12) (26,11) rectangle (27,12) (29,11) rectangle (30,12) (36,11) rectangle (37,12) (38,11) rectangle (40,12) (43,11) rectangle (44,12) (45,11) rectangle (46,12) (48,11) rectangle (49,12);
+ \node[left,font=\scriptsize] at (-.25,11.5) {28};
+ \fill[teal] (6,10) rectangle (8,11) (10,10) rectangle (11,11) (12,10) rectangle (13,11) (15,10) rectangle (16,11) (18,10) rectangle (19,11) (22,10) rectangle (23,11) (26,10) rectangle (27,11) (29,10) rectangle (30,11) (36,10) rectangle (37,11) (38,10) rectangle (40,11) (41,10) rectangle (42,11) (45,10) rectangle (46,11) (48,10) rectangle (49,11);
+ \node[left,font=\scriptsize] at (-.25,10.5) {27};
+ \fill[teal] (3,9) rectangle (4,10) (7,9) rectangle (8,10) (10,9) rectangle (11,10) (12,9) rectangle (13,10) (15,9) rectangle (16,10) (18,9) rectangle (19,10) (22,9) rectangle (23,10) (26,9) rectangle (27,10) (29,9) rectangle (30,10) (33,9) rectangle (34,10) (38,9) rectangle (40,10) (41,9) rectangle (42,10) (45,9) rectangle (46,10) (48,9) rectangle (49,10);
+ \node[left,font=\scriptsize] at (-.25,9.5) {7};
+ \fill[teal] (3,8) rectangle (4,9) (6,8) rectangle (7,9) (10,8) rectangle (11,9) (12,8) rectangle (14,9) (18,8) rectangle (19,9) (22,8) rectangle (23,9) (25,8) rectangle (26,9) (29,8) rectangle (30,9) (33,8) rectangle (34,9) (36,8) rectangle (37,9) (39,8) rectangle (40,9) (41,8) rectangle (42,9) (44,8) rectangle (45,9) (48,8) rectangle (49,9);
+ \node[left,font=\scriptsize] at (-.25,8.5) {26};
+ \fill[teal] (3,7) rectangle (4,8) (6,7) rectangle (7,8) (10,7) rectangle (11,8) (12,7) rectangle (14,8) (15,7) rectangle (16,8) (22,7) rectangle (23,8) (25,7) rectangle (26,8) (29,7) rectangle (30,8) (33,7) rectangle (34,8) (36,7) rectangle (37,8) (39,7) rectangle (40,8) (41,7) rectangle (42,8) (44,7) rectangle (46,8);
+ \node[left,font=\scriptsize] at (-.25,7.5) {45};
+ \fill[teal] (3,6) rectangle (4,7) (6,6) rectangle (7,7) (8,6) rectangle (9,7) (12,6) rectangle (14,7) (15,6) rectangle (16,7) (22,6) rectangle (23,7) (25,6) rectangle (26,7) (29,6) rectangle (30,7) (33,6) rectangle (35,7) (39,6) rectangle (40,7) (41,6) rectangle (42,7) (44,6) rectangle (46,7);
+ \node[left,font=\scriptsize] at (-.25,6.5) {25};
+ \fill[teal] (3,5) rectangle (4,6) (6,5) rectangle (7,6) (8,5) rectangle (9,6) (10,5) rectangle (11,6) (13,5) rectangle (14,6) (15,5) rectangle (16,6) (22,5) rectangle (23,6) (25,5) rectangle (26,6) (29,5) rectangle (30,6) (33,5) rectangle (35,6) (39,5) rectangle (40,6) (41,5) rectangle (42,6) (44,5) rectangle (46,6);
+ \node[left,font=\scriptsize] at (-.25,5.5) {24};
+ \fill[teal] (3,4) rectangle (4,5) (6,4) rectangle (7,5) (8,4) rectangle (9,5) (10,4) rectangle (11,5) (13,4) rectangle (14,5) (15,4) rectangle (16,5) (22,4) rectangle (23,5) (25,4) rectangle (26,5) (29,4) rectangle (30,5) (33,4) rectangle (35,5) (36,4) rectangle (37,5) (41,4) rectangle (42,5) (44,4) rectangle (46,5);
+ \node[left,font=\scriptsize] at (-.25,4.5) {43};
+ \fill[teal] (2,3) rectangle (3,4) (4,3) rectangle (5,4) (8,3) rectangle (10,4) (13,3) rectangle (14,4) (15,3) rectangle (16,4) (19,3) rectangle (20,4) (25,3) rectangle (26,4) (27,3) rectangle (29,4) (34,3) rectangle (35,4) (36,3) rectangle (37,4) (40,3) rectangle (41,4) (44,3) rectangle (46,4);
+ \node[left,font=\scriptsize] at (-.25,3.5) {22};
+ \fill[teal] (2,2) rectangle (3,3) (4,2) rectangle (5,3) (8,2) rectangle (11,3) (15,2) rectangle (16,3) (19,2) rectangle (20,3) (22,2) rectangle (23,3) (27,2) rectangle (29,3) (34,2) rectangle (35,3) (36,2) rectangle (37,3) (40,2) rectangle (42,3) (45,2) rectangle (46,3);
+ \node[left,font=\scriptsize] at (-.25,2.5) {41};
+ \fill[teal] (2,1) rectangle (3,2) (4,1) rectangle (5,2) (6,1) rectangle (7,2) (9,1) rectangle (11,2) (15,1) rectangle (16,2) (19,1) rectangle (20,2) (22,1) rectangle (23,2) (27,1) rectangle (30,2) (36,1) rectangle (37,2) (40,1) rectangle (42,2) (45,1) rectangle (46,2);
+ \node[left,font=\scriptsize] at (-.25,1.5) {40};
+ \fill[teal] (0,0) rectangle (2,1) (5,0) rectangle (7,1) (10,0) rectangle (11,1) (14,0) rectangle (16,1) (20,0) rectangle (23,1) (29,0) rectangle (30,1) (35,0) rectangle (37,1) (41,0) rectangle (42,1) (45,0) rectangle (46,1);
+ \node[left,font=\scriptsize] at (-.25,0.5) {37};
+ \draw (0,0) rectangle (52,18);
+ \foreach \k in {0,13,26,39,52}{
+   \draw[ink,thin] (\k,18)--(\k,18.3);
+   \node[above,font=\footnotesize] at (\k,18.3) {\(\k\)};}
+ \foreach \k in {13,26,39}{\draw[white,thick] (\k,0)--(\k,18);}
+\end{tikzpicture}
+\caption{The eighteen lines, read downwards, with fifteen
+tall marks per line. A rank can change even at a cell that
+keeps its color. Vertical rules separate the four band groups.}
+\label{fig:marks}
+\end{figure}
+\FloatBarrier
+
+\section{Verification of the construction}\label{sec:check}
+
+For a comparison of cuts \(U=(\ell,f,j,c)\) and
+\(V=(\ell',f',j',c')\), put
+\[
+ u=\ell'-\ell,\quad v=f'-f,\quad t=j-j',\qquad
+ X(V)-X(U)=(u+\dd_{c'}-\dd_c)P+vY+td .
+\]
+In all comparisons below \(0\le j,j'\le15\) and \(u\ge0\).
+Write \(U\preceq V\) if one of the following four tests holds.
+\begin{enumerate}
+ \item \(c'\ge c,\ v\ge0\), and at least one of
+ \(u>0,\ v>0,\ t\ge0\) holds.
+ \item \((c,c')=(4,3),\ v\ge1,\ t\ge0\).
+ \item \(-3\le v\le-1,\ u\ge1,\ c'-c\ge3\).
+ \item \(v=-4,\ u\ge1,\ (c,c')\) is
+ \((0,4),(3,7)\) or \((0,7)\), and either \(t\ge0\) or \(u\ge2\).
+\end{enumerate}
+
+\begin{lemma}\label{lem:order}
+Every comparison \(U\preceq V\) gives \(X(U)\le X(V)\).
+\end{lemma}
+\begin{proof}
+In test 1 use monotonicity of the delays and \(P,Y>15d\).
+Test 2 uses \(JP\le Y\). In test 3 the delay increases by
+at least \(3m\), and the part without \(td\) is at least
+\((1+3m)P-3Y\ge P/4>0\). This part is a multiple of
+\(a>15d\), so it absorbs any negative \(td\).
+In test 4 the delay increases by at least \(3m+J\).
+Lemma~\ref{lem:shift} suffices for \(t\ge0\), and for
+\(u\ge2\) there is another \(P>15d\) to spare.
+\end{proof}
+
+\begin{lemma}[Finite check]\label{lem:finite}
+There are \(250\) runs including any zero widths.
+Every run from \(U\) to \(V\) satisfies \(U\preceq V\)
+and \(0\le p'\le15-w\). For every two runs on consecutive
+bands, the lower from \(U\) to \(V\) and the upper from
+\(U'\) to \(V'\), either \(p'+w\le p''\) or
+\(V'\preceq U\). Across a short run \(j\) is constant.
+Across a tall run \(15u-v+t=0\).
+
+Every tall run with different digits at its ends is the sole
+tall run of its band. Such a run has
+\((u,v,j,j')=(1,0,0,15)\). The sum of \((u,v,t)\)
+over all tall runs is \((60,120,-780)\).
+\end{lemma}
+\begin{proof}
+Here are the integer calculations to reproduce the check. Use
+the bit at each position in Figure~\ref{fig:marks}, or generate
+the lines from the two tables and \eqref{eq:list}. Each line
+has fifteen ones, giving the rank bounds. For a line \(a'\)
+and position \(k\) let \(D[a',k]\) be its pair \((p',w)\).
+The following loop constructs one list per band.
+\begin{quote}
+\small
+For \(k=0,\ldots,51\), set \(U=(0,0,0,0)\), phase \(l=0\),
+and start a new digit string from Table~\ref{tab:bands}.
+
+For \(a'=1,\ldots,17\), skip if \(D[a'-1,k]=D[a',k]\).
+Otherwise read instruction \(h\).
+\begin{enumerate}
+\item Take \((p',w)=D[a'-1,k]\).
+Set \(j=h-l\) if \(w=1\), and \(j=l\) otherwise.
+Set \(i=h-j\), \(\ell=\ce{h/15}\). Check
+\(0\le i\le37,\ 0\le j\le15\).
+\item Remove the first digit \(c\) from the string.
+Set \(V=(\ell,15\ell-h,j,c)\), append \((p',w,U,V)\)
+and replace \(U\) by \(V\).
+\item Set \(l=i\) if the new bit is one, \(l=j\) otherwise.
+\end{enumerate}
+Finally take \((p',w)=D[17,k]\). Check \(l=15+22w\) and
+that the string is empty. Append \((p',w,U,(4,8,15,7))\).
+\end{quote}
+All phase checks pass, giving the two claimed run equalities.
+For each list, compare the endpoints of every run in the
+forward direction. Then take its Cartesian product with
+the next list, skipping pairs with \(p'+w\le p''\) and
+comparing \(V'\) to \(U\) in every remaining pair. The
+counts by test are
+\[
+\begin{array}{l|r|rrrr|r}
+ &\text{Vertical}&1&2&3&4&\text{Failures}\\ \hline
+ \text{Widths}&-&208&6&26&10&0\\
+ \text{Adjacent pairs}&782&419&8&32&0&0 .
+\end{array}
+\]
+On the tall runs add \((u,v,t)\) componentwise, giving
+the displayed total. For each tall run with \(c\ne c'\)
+check \((u,v,j,j')=(1,0,0,15)\) and count one tall run
+in that list. The only pairs of unequal digits and their
+multiplicities are
+\begin{equation}\label{eq:extra}
+\begin{array}{c|rrrrr}
+ (c,c')&(0,3)&(0,4)&(3,7)&(4,7)&(0,7)\\ \hline
+ \text{Runs}&6&7&6&7&2 .
+\end{array}
+\end{equation}
+This completes the integer check.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{th:main}]
+For each band let \(E_{b'}\) be the sum of
+\(\dd_{c'}-\dd_c\) over its tall runs. These differences
+are nonnegative and \eqref{eq:extra} gives
+\[
+ \sum E_{b'}=6(3m)+7(3m+J)+6(4m)+7(4m-J)+2(7m)=105m .
+\]
+The telescoping endpoints partition each band from zero to
+\(W\). Discard zero widths. Every short width is divisible by
+\(a\) because \(t=0\). For an unshifted tall run,
+\(P\equiv15d\) and \(Y\equiv-d\pmod b\) give width
+\(d(15u-v+t)\equiv0\pmod b\). A tall run with added steps
+has exactly the width prescribed in Section~\ref{sec:geometry}.
+Lemmas~\ref{lem:order} and~\ref{lem:finite} give horizontal
+separation when vertical separation fails, so all the boxes
+in \eqref{eq:band} are disjoint and contained.
+
+Including the gaps within staircases, the sum of the tall
+box widths is
+\[
+           (60+105m)P+120Y-780d=15W-555d .
+\]
+Count \(N\) units of height for each of the \(52+105m\)
+steps across the full width, then \(e\) more on the tall
+boxes. Subtract the internal staircase gaps of
+Lemma~\ref{lem:stair}. The occupied area is
+\begin{align*}
+  (52+105m)NW+e(15W-555d)-105m\,re
+    &=WH-15de(37+105m)\\
+    &=np .
+\end{align*}
+Thus the grids contain exactly \(n\) tiles. The record count
+is independent of the input. Reading a box requires only its
+coordinates, grid dimensions or staircase parameters. The bit
+complexity is detailed below.
+\end{proof}
+
+\section{Reading and testing the result}\label{sec:read}
+
+\subsection{The five inputs}
+Try both orders of the normalized walls and of the normalized
+tile sizes. In each order the least nonnegative residues
+\[
+  (-W)\bmod a,\quad (-H)\bmod a,\quad
+    W\bmod b,\quad H\bmod b
+\]
+must equal \(15d,eT,dT,15e\), respectively. The greatest
+common divisor of the first and third is \(d\), since
+\(\gcd(15,T)=1\). They determine \(T,q,e\).
+The least nonnegative residues of \(Ha^{-1}\bmod b\) and
+\(Hb^{-1}\bmod a\) must give \(15m_0,Tn_0\), by
+\eqref{eq:height}. Also \(Z=a(-a^{-1}\bmod b)\).
+Check the size and coprimality requirements before taking
+inverses, require all quotients to be integral, and test
+\eqref{eq:shape}--\eqref{eq:width}. Failure to recognize
+the hypotheses leaves the input outside the result.
+
+For \(s=2\), the fixed tables produce at most \(250\) boxes
+by integer arithmetic. A verifier can ignore the instructions,
+checking the shape and containment of each box, separation
+of every pair and the sum of the tile counts. Lemma~\ref{lem:stair}
+allows direct verification and indexing of a staircase.
+Read the bands from bottom to top and the boxes within
+a band from left to right. Subtract counts until reaching the
+box of the desired tile. Use the step order of the lemma
+and read each grid by rows starting at the lower left.
+Restore the common scale and axes. All quantities have
+bit length polynomial in the original input length. In
+Example~\ref{ex:board}, the first and last tiles have lower
+left corners \((0,0)\) and \((133\,257\,693,1\,741\,365)\),
+both with the stated orientation \(11\,234\times11\,155\).
+
+\subsection{Realizing a prescribed ratio}
+The next observation separates a genuine gap between tests
+from a possible ratio that no input attains.
+
+\begin{lemma}\label{lem:realize}
+Fix \(q,d\) as above. With \(m_0=n_0=1\) and strict products,
+one can approach any positive rational value of \(x\) from below.
+\end{lemma}
+\begin{proof}
+Write the target value as \(d\gamma/\eta\) with positive
+coprime \(\gamma,\eta\). Put \(e=r\gamma+\eta\),
+\(K=15deT\), and take any integer \(t>K\) satisfying
+\(\gamma t\equiv1\pmod\eta\). Set
+\[
+    j_0=(\gamma t-1)/\eta,\quad b=rj_0+t,\quad a=b+e,
+                   \qquad Z=aj_0 .
+\]
+Use \eqref{eq:height} and \eqref{eq:width} to define
+\(H,W,n\). Then \(ej_0=\gamma b-1\), so
+\(Z+1=(j_0+\gamma)b\) and \(a,b\) are coprime. Since
+\(b>t>K\), the product inequalities are strict and the
+height inequalities hold. Also \(j_0<b,\ P=at>r\) and
+both walls exceed \(a\). The residues in the preceding
+subsection give \(WH\equiv K\) modulo both \(a\) and \(b\),
+so \(n\) is a positive integer. Finally,
+\[
+                   x=\frac{dj_0}t=\frac{d\gamma}{\eta}
+                                     -\frac d{\eta t}.
+\]
+There are arbitrarily large admissible \(t\).
+\end{proof}
+
+\begin{corollary}\label{cor:large}
+For every \(m\ge0\), strict instances with \(d=m_0=n_0=1\)
+and \(q=7m+3\) approach \(x=m+1/4\) from both sides.
+On the feasible side, \eqref{eq:cost} fails sufficiently close
+to the threshold. There are inputs of bit length \(O(k)\)
+whose first staircase alone has more than \(2^k\) steps.
+\end{corollary}
+\begin{proof}
+Take \((\gamma,\eta)=(4m+1,4)\) in Lemma~\ref{lem:realize}
+and let \(t\) increase to approach from below. For the other
+side, choose rational targets decreasing to \(m+1/4\) from
+above and take \(t\) large enough to stay above it.
+For \(m+1/6<x\le m+1/4\), a cut into one and six costs at
+least \(7m+3\), exceeding \(q-1\). Finally take \(m=2^k\)
+in the first sequence and the least allowed \(t>K\).
+All lengths and the tile count are bounded by polynomials
+in \(m\), whereas the first staircase has \(1+3m\) steps.
+\end{proof}
+
+\section{Where the two tests leave a gap}\label{sec:gap}
+
+The divisibility in \eqref{eq:div} is exact for the comparison
+between the translated construction and the crossing-time
+tests when \(s\) is odd.
+
+\begin{proposition}\label{prop:gap}
+For odd \(s\) and \(d\nmid C\) there are infinitely many
+strict inputs at these \(q,d\) passing all three time tests of
+\cite[Theorem~2.1]{Times} while failing \eqref{eq:cost}.
+\end{proposition}
+\begin{proof}
+Put \(g_1=\gcd(d,C)\), \(D=d/g_1\ge2\). Since \(C/g_1\)
+is invertible modulo \(D\), choose \(0\le v<D\) with
+\(L+(C/g_1)v\equiv0\pmod D\). Define
+\[
+             h=\frac{L+(C/g_1)v}{D},\qquad j=8g_1+sv .
+\]
+We have \(h\ge1\) and
+\[
+       h\le \frac{L+C(D-1)}D\le\frac{L+C}2\le7m+s-1=q-2 .
+\]
+The middle inequality uses \(L>C\). For the last, substitute
+\(C=m,3m+1,5m+3\) for \(s=1,3,5\) respectively.
+When \(s=1\), \(d\nmid C\) forces \(m\ge1\).
+Now \(shd-Cj=g_1\) and \(Lj-8hd=v\), so
+\[
+                  C/s<hd/j\le L/8 .
+\]
+By Lemma~\ref{lem:realize} choose \(C/s<x<hd/j\). This
+gives the diagonal test and hence the span test
+\(7x\le q-1\). Rounding holds because \(\ce{8hd/L}\le j<hd/x\).
+But \(x>C/s\) makes the cost in \eqref{eq:cost} too high.
+For \(s=1,3\) use the split \(1+6\), and for \(s=5\)
+use \(2+5\). In each case the sum is at least \(7m+s+1\).
+\end{proof}
+
+\begin{example}\label{ex:gap}
+Consider the normalized input
+\[
+  (W,H,a,b,n)=
+  (2\,340\,177\,221\,170\,016,\ 6\,627\,527\,372,\
+      46\,673\,041,\ 46\,672\,691,\ 7\,119\,858\,092).
+\]
+Here \(q=9,\ d=2,\ e=350,\ m_0=n_0=1\),
+\(Z=1\,466\,856a\) and \(1<x<9/8\).
+The rounding test asks for \(1\le h\le7\) with
+\(\ce{16h/9}\le2h/x\), and \(h=5\) works.
+Every nontrivial translated cut costs at least nine,
+exceeding the budget of eight. These two tests do not decide
+this input. The general certificate problem in \cite{TOPP}
+remains open.
+\end{example}
+
+\subsection{Scope of verification}
+The reader \texttt{flexible\_layers.py} uses the translated
+index in \texttt{crossing\_times.py} and the box verifier in
+\texttt{layer\_extension.py}. A second computation checked
+all \(31\,125\) unordered pairs of symbolic records.
+On eighteen physical layouts the audit compared
+\(560\,250\) pairs of boxes. It checked the union of grids
+and gaps by signed corner counts in \(448\) staircases.
+Tests of the original five inputs included both axis orders,
+common factors and tile counts of up to \(4\,127\) bits.
+These checks supplement the finite calculation in
+Lemma~\ref{lem:finite} and the mathematical proof.
+
+Nazeeh Abdul-Hadi selected the problem, directed the
+investigation and specified the verification and publication
+requirements. OpenAI Codex developed the arguments, wrote
+the manuscript and software, prepared the figures and
+performed the computational checks.
+
+\begin{thebibliography}{9}
+\bibitem{Uniform}
+N.~Abdul-Hadi, \emph{Uniform waste bounds and short
+certificates for pallet loading}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/ddb77b3cfbd7eaaa06ce8815aefdd1321a61a3d0/problems/14-pallet-loading/pallet.tex}{revision \texttt{ddb77b3}}.
+
+\bibitem{Ordered}
+N.~Abdul-Hadi, \emph{Ordered crossings and a quadratic
+obstruction in pallet loading}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/ddb77b3cfbd7eaaa06ce8815aefdd1321a61a3d0/problems/14-pallet-loading/ordered-crossings.tex}{revision \texttt{ddb77b3}}.
+
+\bibitem{Times}
+N.~Abdul-Hadi, \emph{When crossing times rule out pallet
+packings}, preprint (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/ddb77b3cfbd7eaaa06ce8815aefdd1321a61a3d0/problems/14-pallet-loading/crossing-times.tex}{revision \texttt{ddb77b3}}.
+
+\bibitem{Ranks}
+N.~Abdul-Hadi, \emph{Grid certificates for pallet packings
+with fixed column counts}, companion manuscript (2026),
+Section~7.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem~55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 30 December 2026.
+\end{thebibliography}
+\end{document}
