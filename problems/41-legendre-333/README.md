@@ -86,6 +86,27 @@ would determine the skew word up to shift and reversal. The Lean
 proof starts with the coefficient equalities obtained by taking
 square roots. The arithmetic tests and the searches are separate.
 
+### Which reflections survive the projection to length 111?
+
+Write the 111 projected entries in three rows and 37 columns, using
+the index modulo 3 and modulo 37. Reflect the columns while keeping
+the rows in place. **If one projected word is skew, this reflection
+must change the squared Fourier magnitude at every primitive
+frequency of order 111 for both words.** The degree of that number
+over the rationals is either 12 or 36. This rules out degrees 9 and
+18 from the earlier list.
+
+[Illustrated proof](reflection/paper.pdf) · [LaTeX](reflection/paper.tex) ·
+[Source and integer certificates](reflection/arxiv.tar.gz) ·
+[Two verification programs](reflection/anc/README.md)
+
+The reflection concerns a measurement of each word. Even different
+columns can give the same measurement, as Figure 1 shows. The proof
+allows all such choices. On the 12,227 inputs reaching the final
+search, two implementations agree case by case. All 667,991
+assignments reaching the last integer test fail. The calculation
+does not exclude a skew word without this reflection.
+
 ## Recovering the pair from all distances
 
 Take all 333 shifts of each word. Erase the shift indices and the names
@@ -805,6 +826,10 @@ The eight-disagreement review independently counted the 18,648
 unsigned column patterns, verified the linear ranks and recovered
 the ten candidates for the last reflection test. It clarified when
 each implementation enforces the row sums.
+The reflection reviewer counted rotations independently, checked
+examples of the linear and cubic witnesses and tested the binary
+equations with a known positive example. The source package includes
+both final solvers and the per-input comparison program.
 The [references and acknowledgments](paper/references.tex) distinguish
 prior mathematical results and searches, including the contributors to
 the original multiplier exclusions.
