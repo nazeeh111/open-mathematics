@@ -12,6 +12,7 @@ Use Python 3.11 or later with assertions enabled and a C++17 compiler such as Cl
 python3 -B replay.py --cache ../cache --workers 2 --output ../mixed.json
 python3 -B exceptional.py
 python3 -B projections.py ../mixed.json --cache ../cache --workers 2 --method both
+python3 -B degrees.py
 python3 -B lift.py --cache ../cache --workers 2
 python3 -B few.py --cache ../cache --workers 2
 python3 -B changes.py --cache ../cache --workers 2
@@ -26,6 +27,7 @@ The cache is optional. Start with a new directory for an independent calculation
 ## What each calculation tests
 
 * `replay.py` compares the enumeration in `census.cpp` with all 30,135 input records. It verifies the prime proofs and arithmetic obstructions. The inputs that require additional local arguments must also pass the separate verification by `exceptional.py`.
+* `degrees.py` rechecks every projected lag and the degrees of the four powers by direct reduction in a basis of the cyclotomic field.
 * `exceptional.py` verifies the four exceptional inputs in degree 24 and the three whose ideals could move in degree 72. The checks use integer matrices and exact bounds. There is no dependence on a lattice reduction package.
 * `projections.py` completes the 308 pairs of column differences. The first solver uses direct changes of the lag equations and enumerates without any symmetry reduction. The second uses analytic coefficients and a common cyclic rotation of selected triples. They return the same two arrays, with both sums and all 111 lags checked.
 * `lift.py` tests the case in which, on each three-cycle of mixed triples, the exceptional sign has either a common depth or three distinct depths. It also computes the possible support sizes by a weight enumerator over the field of three elements.
