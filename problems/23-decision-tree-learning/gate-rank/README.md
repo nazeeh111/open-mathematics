@@ -6,6 +6,8 @@ We know how many bits there are ($n$) and an upper bound $s$ on the number of le
 
 | Algorithm | What comes out | Where the time goes |
 | --- | --- | --- |
+| [Counting changing edges](code/pair_votes.py) | Uniform error at most $\varepsilon$ with at most $(n+1)s$ membership queries. | Polynomial for fixed depth and degree of hidden polynomial tests with logarithmic extra inputs, or for [bounded occurrences](transcripts.pdf#page=22) with the minimality check. |
+| [Moving between minimal inputs](../prime-moves/code/moves.py) | Exact ordinary tree of depth at most $k+w$ | Single exponential in $k+W$ if every live setting uses at most $W$ data bits in union across its linked settings. [Local alternatives](../prime-moves/moves.pdf#page=5) · [Run it](../prime-moves/verification.md) |
 | [Comparing small rules](code/markers.py) | Exact tree using at most $(n+1)s$ membership queries. All hidden parameters are optional. | $2^{O(w+k\log(2+a))}\operatorname{poly}(n,s)$ when $k$ controls select a rule on one of several groups of size at most $w$ and distinct groups share at most $a$ bits. [Local version](markers.pdf#page=4) |
 | [Recognizing a selected rule](code/addresses.py) | An exact ordinary tree using at most $(n+1)s$ membership queries | Polynomial total time when the [cost of recognizing the rules](pivots.pdf#page=4) is logarithmic in $2(n+1)s$. |
 | [A different test after a switch](code/orientations.py) | An exact tree for global controls, or a tree with the requested accuracy for nested controls | Polynomial with logarithmically many global control bits, or a fixed number of control lists per canonical gate, under the [paired restriction condition](orientations.pdf#page=2) for fixed $t$. |
@@ -17,6 +19,16 @@ We know how many bits there are ($n$) and an upper bound $s$ on the number of le
 | [Exact groups](code/prime_components.py) | An exact tree with every copy included | At most $(n+1)s$ adaptive queries. Time depends on how well either interaction graph splits into small groups. |
 | [Frequent pairs](code/frequent.py) | A tree with the requested uniform accuracy | All queries are fixed in advance. The time guarantee can ignore sufficiently rare interactions. |
 | [Exact selectors](code/selector_exact.py) | A tree correct on every input, with at most $ns^2/2$ leaves for a nonconstant target and one leaf for a constant | The number of queries is polynomial. The work between queries can be exponential. A small set of controls at each gate gives polynomial total time. |
+
+### When is the next question a waste?
+
+[Try the switches](https://nazeeh111.github.io/research/decision-tree-learning/transcripts/) · [Illustrated paper](transcripts.pdf) · [LaTeX](transcripts.tex) · [Source bundle](transcripts.tar.gz) · [Run the learner](code/README.md#learning-from-changing-edges) · [Lean scope](lean/README.md#learning-from-changing-edges)
+
+A light comes on when any row is full. Once a single zero appears in a row, the rest of that row cannot affect the light. A score that counts old evidence can still favor finishing it. On five rows of two switches, the full-list rule at order one writes **202 leaves**. Checking whether each proof still needs all its switches cuts this to **63**. Both trees are correct on all 1,024 inputs. The [lower bound](transcripts.pdf#page=20) applies only to the stated unfiltered rule with all original records.
+
+[Theorem 1.1](transcripts.pdf#page=2) handles a different situation. The target is determined by a sequence of hidden tests and some extra bits. Each test asks for the sign of a polynomial and can reuse all the inputs. Its own answer can decrease when a bit is turned on. Only the final target must be increasing. The algorithm sees just the usual membership answers. Its time is polynomial when the number and degree of the tests are fixed and the number of extra bits is logarithmic in the input and accuracy parameters.
+
+A [fractional certificate](transcripts.pdf#page=3) gives each bit a nonnegative weight. Changing the answer must cost at least one in total weight. On every subcube there is a word with one system of weights protecting all answers on its path. For a list of $t$ linear tests the [common cost](transcripts.pdf#page=15) is at most $4t^2$, independently of the number of bits. The learner needs neither the weights nor the tests.
 
 ### Which switch comes first?
 
@@ -117,6 +129,7 @@ For an increasing Boolean function let $L$ be its minimum number of leaves and l
 
 | Manuscript | Main claims | Files |
 | --- | --- | --- |
+| [Fractional certificates for polynomial tests and learning monotone decision trees](transcripts.pdf) | Simultaneous protection, a learner based on changing edges, an exponential obstruction for a greedy score and a repair. | [LaTeX](transcripts.tex) · [Source bundle](transcripts.tar.gz) · [Learner and checks](code/README.md#learning-from-changing-edges) |
 | [Learning monotone decision trees by comparing small rules](markers.pdf) | Overlapping groups, the cost of taking the top score and sharp bounds on nested agreement. | [LaTeX](markers.tex) · [Source bundle](markers.tar.gz) · [Learner and checks](code/README.md#comparing-small-rules) |
 | [Hidden addresses and fixed pivot orders in monotone decision tree learning](pivots.pdf) | Recognizing a rule through all its answers, overlapping windows and two lower bounds for a fixed pivot order. | [LaTeX](pivots.tex) · [Source bundle](pivots.tar.gz) · [Learner and checks](code/README.md#hidden-addresses-and-pivot-orders) |
 | [Switching between matroid tests in monotone decision tree learning](orientations.pdf) | A classification, a learner allowing the switch to change the type of test and a width lower bound at constant error. | [LaTeX](orientations.tex) · [Source bundle](orientations.tar.gz) · [Learners and checks](code/README.md#one-board-and-two-questions) |

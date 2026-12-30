@@ -12,6 +12,18 @@ from tempfile import NamedTemporaryFile
 BASE = Path(__file__).resolve().parent
 FLAGS = ['lean', '-j1', '-DwarningAsError=true']
 CHANGES = {
+    'keepsPrefix': ('4*w i + v', '3*w i + v'),
+    'outsideDirection': ('i ∈ P ∪ N, w i', 'i ∈ P ∩ N, w i'),
+    'cappedPairs': ('≤ X.card +', '< X.card +'),
+    'localizedMaximum': ('< u*a^(4*d)', '< u*a^(5*d)'),
+    'localizedCost': ('≤ (28*d)', '≤ (27*d)'),
+    'avoidDeletions': ('≤ (1-p)^', '< (1-p)^'),
+    'freshOne': ('^L < (1-1/w)', '^L > (1-1/w)'),
+    'freshZero': ('^L < (1-w/', '^L > (1-w/'),
+    'clippedMovement': ('a ≤ Scaling', 'a < Scaling'),
+    'scaleMass': ('≤ 4 * (Fintype', '≤ 3 * (Fintype'),
+    'scaleHits': (': 1 ≤ ∑ i ∈ S, a', ': 2 ≤ ∑ i ∈ S, a'),
+    'scaleChance': ('u j) < 1', 'u j) < 0'),
     'forcingControl': ('i ∈ T, i ∈ C', 'i ∈ T, i ∉ C'),
     'boundedPartners': ('    Q ⊆ V :=', '    ¬ Q ⊆ V :='),
     'pairVotes': ('≤ (2*L) *', '< (2*L) *'),

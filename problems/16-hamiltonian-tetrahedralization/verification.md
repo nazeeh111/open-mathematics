@@ -24,7 +24,7 @@ cmp nonagon.tex "$out/nonagon.tex"
 )
 ~~~
 
-For this release, each source and each extracted archive was built separately using pdfLaTeX in TeX Live 2026. Both builds gave identical PDF bytes on that installation. The final logs had no warnings, missing characters or overfull or underfull boxes. Font embedding was checked and each page was inspected after rendering. Other installations can change PDF bytes. The [SHA-256 list](illustrated.sha256) covers the 44 PDFs, sources, archives, their companion directories, the guide figures and the new Lean sources and replay programs. From this directory run `shasum -a 256 -c illustrated.sha256`.
+For this release, each source and each extracted archive was built separately using pdfLaTeX in TeX Live 2026. Both builds gave identical PDF bytes on that installation. The final logs had no warnings, missing characters or overfull or underfull boxes. Font embedding was checked and each page was inspected after rendering. Other installations can change PDF bytes. The [SHA-256 list](illustrated.sha256) covers the 47 PDFs, sources, archives, their companion directories, the guide figures and the new Lean sources and replay programs. From this directory run `shasum -a 256 -c illustrated.sha256`.
 
 | Paper | Pages | Figures | Reproduction instructions |
 | --- | ---: | ---: | --- |
@@ -72,7 +72,10 @@ For this release, each source and each extracted archive was built separately us
 | [nonconvex-stars](nonconvex-stars.pdf) | 12 | 3 | [nonconvex-stars](nonconvex-stars/) |
 | [checkerboard-caps](checkerboard-caps.pdf) | 13 | 5 | [checkerboard-caps](checkerboard-caps/) |
 | [all-apices](all-apices.pdf) | 16 | 5 | [all-apices](all-apices/) |
-| **Total** | **813** | **213** | |
+| [paired-cycles](paired-cycles.pdf) | 26 | 7 | [paired-cycles](paired-cycles/) |
+| [vertical-span](vertical-span.pdf) | 16 | 7 | [vertical-span](vertical-span/) |
+| [prescribed-exits](prescribed-exits.pdf) | 15 | 6 | [prescribed-exits](prescribed-exits/) |
+| **Total** | **870** | **233** | |
 
 ## Which computations enter a proof?
 
@@ -116,6 +119,16 @@ The [angular development](lean/angular/) builds 75 project files with Lean 4.19.
 * **A nonconvex region in a convex polytope.** The [independent local test](nonconvex-stars/) starts with four-element vertex subsets. It leaves seven possible local configurations and tests path exits without fixing the old cycles. The global argument counts how many of these regions can survive unchanged. The construction checks include all 44 witnesses for the indicated sizes and budgets.
 * **Checkerboard markings.** The [cap programs](checkerboard-caps/) check the marked paths, crossing signs and example meshes, with and without coplanarities. The paper proves separate minima for total and exterior loss and the possible splits at the minimum total cost. For multiple paths it does not optimize every weighted sum.
 * **Every initial apex.** The [local and global replays](all-apices/) include a 626-vertex example with nine quadrilateral facets and an 877-vertex example in general position. They check the path and cycle constructions for the indicated initial diagonals. The lower bounds for all apices and all facet triangulations are arguments in the paper. The proof of the round bound checks every possible set of four vertices for a pyramid move.
+
+## Closing prescribed paths, fan costs and vertex insertions
+
+All 57 pages and 20 figures of these three articles were inspected after rendering. The direct and archive builds matched byte for byte. The sources include the vector drawings and references. Checks were run again from independent copies of the release directories.
+
+* [Closing paths](paired-cycles/) includes the packet enumeration, signed filling search, small strict and degenerate examples, and both the reference and faster constructors. For the hexagon the signed search tests 40,466 completed lists over 547 words. For the heptagon the sign check covers 68,405 words including the all-zero word. Independent review used separate pole triangulations and cycle search, signs on exact lifts and pairwise cell tests for the illustrated polytope with a quadrilateral facet. The closure criterion prescribes a particular kind of pairing.
+* [Linear fans](vertical-span/) includes a second enumeration of 6,492 augmented graphs and exact checks on a family with quadrilateral facets. Its obstruction concerns a specified rule for continuing exterior paths. The [block replacement theorem](paired-cycles.pdf#page=22) saves more information and permits a reduction on the example.
+* [Prescribed vertex insertions](prescribed-exits/) tests the local orders and the supporting planes, connectivity and adjacencies in the rational examples. The calculation in the proof uses separate integral factors for the horizontal and vertical coordinates. A local insertion requires its two contacts to be available in the exterior order.
+
+The [Lean record](lean/README.md#closing-paths-on-a-rim) identifies the signed certificates and the separate combinatorial results on linear fans. The analytic reductions and the general TOPP question remain outside these formal statements.
 
 ## Review and limits
 

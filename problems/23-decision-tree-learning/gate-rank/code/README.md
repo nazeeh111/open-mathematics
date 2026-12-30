@@ -12,6 +12,7 @@ Use Python 3.10 or later. The learners use only the standard library. Run comman
 
 | Call | Use |
 | --- | --- |
+| `pair_votes.learn(n, size, epsilon, ask)` | Deterministic [learner from changing edges](#learning-from-changing-edges). Use `minimal=True` for the additional bounded-occurrence guarantee. |
 | `markers.learn(n, size, ask)` | Exact [search by comparing small rules](#comparing-small-rules). Efficient for bounded overlap with logarithmic control length plus group size. |
 | `addresses.learn(n, size, ask)` | Exact [activation search](#hidden-addresses-and-pivot-orders). Time depends on the cost of finding the rules. |
 | `prime_components.learn(n, size, epsilon, ask)` | Exact adaptive [group learner](#learning-from-groups-of-bits). |
@@ -124,6 +125,44 @@ python3 -B replay.py --only incidence incidence_large incidence_stress selector
 ```
 
 To split the five-bit census into independent ranges, run `python3 -B verify_fractional.py --dimension 5 --start 0 --stop 100` and continue with `--start 100` through the exclusive stop 7581. [verify_incidence.py](verify_incidence.py) and [verify_partial_gates.py](verify_partial_gates.py) use the same zero-based indices. Counts add over disjoint ranges and extrema take maxima. The default partial-composition census ends at four bits. The [frequency check](verify_frequency.py) works with exact ratios, rounding outwards to intervals in units of $10^{-8}$ only in the report. The [selector check](verify_selector.py) uses small set systems with the stated collision budgets. It compares two actual trees, the explicit padded rows and a direct simulation. These systems test the proof without imposing the asymptotic SAT parameters.
+
+## Learning from changing edges
+
+[Paper](../transcripts.pdf) · [Python implementation](pair_votes.py) · [Switch demonstration](https://nazeeh111.github.io/research/decision-tree-learning/transcripts/)
+
+The learner asks for the label of an integer mask. The lowest bit is $a$. In this example the answer is one whenever $bcd$, $ace$ or $de$ are all one. A correct tree can use eight leaves. The new rule first asks about $c$, which requires nine. Here $1/64$ is smaller than the probability of a single word.
+
+```python
+from fractions import Fraction
+from pair_votes import learn
+from trees import predict
+
+def ask(x):
+    return int(any(x & row == row for row in (14, 21, 24)))
+
+info = {}
+tree = learn(5, 8, Fraction(1, 64), ask, stats=info)
+assert tree.bit == 4 and info["leaves"] == 9
+assert info["queries"] == 38 and info["restarts"] == 6
+assert all(predict(tree, x) == ask(x) for x in range(32))
+```
+
+The two lists are frozen for a single attempt. A shared cache grows throughout the run. A pair of opposite rows meeting in a single position is a record. The order counts how many different meeting positions a group must have. The score is the coefficient of that order in the product of the linear factors in [Section 3](../transcripts.pdf#page=5). The code tests every free bit and chooses the smallest child score, breaking ties by position and then answer. It computes the exact unresolved mass before accepting a tree. The optional `limit` is a cap on the total attempted depth. Returning `None` signals exhaustion of that cap. Asking for zero tolerance is an exact test mode outside the approximate time guarantee.
+
+With `minimal=True` the learner also discards records whose projected rows are no longer minimal. If a terminal check fails, `lift` shrinks each endpoint in reverse path order after the free positions. The resulting prime survives every earlier minimality check. Both modes use at most $(n+1)s$ genuine membership queries. No hidden polynomials, extra positions or order parameters are supplied. The polynomial-time hypotheses and the distinction between the learner and a rule starting with all records are in [the paper](../transcripts.pdf#page=2).
+
+Run here with Python 3.10 or later. Separate a long census by dimension and half-open index range. The whole reports are compared byte for byte.
+
+```sh
+python3 -B replay.py --only pair_votes pair_counts transcript_examples localization clipping
+python3 -B replay.py --only shared_tests tribe_votes minimal_structure minimal_votes occurrence
+python3 -B verify_pair_votes.py --dimension 5 --start 0 --stop 250
+python3 -B verify_minimal_votes.py --dimension 5 --start 250 --stop 500
+python3 -B verify_occurrence.py --dimension 5 --start 0 --stop 250
+python3 -B pair_demo.py
+```
+
+The [demo exporter](pair_demo.py) recomputes the 96 display settings with Python integers. [The unfiltered tests](verify_tribe_votes.py) keep duplicate projections explicit. [The repair tests](verify_minimal_votes.py) check every function through five bits and use selected pin orders for the separate lifting exercise. [The occurrence check](verify_occurrence.py) also reproduces a case with zero, three and seven leaves on three attempts. The cost of an individual tree cannot replace the sum across attempts.
 
 ## Comparing small rules
 

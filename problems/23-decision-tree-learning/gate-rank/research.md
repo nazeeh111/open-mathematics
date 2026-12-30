@@ -2,6 +2,24 @@
 
 The [combined learner](code/adaptive.py) always returns an ordinary tree with at most polynomially many leaf occurrences and the required uniform error. The unproved step for the general question is **polynomial total search time without a structural promise**. A model with polynomial query count but exponential computation still misses that requirement. The [lower bound](greedy.pdf) applies to particular output tests. It leaves other strategies available.
 
+## Which questions still matter?
+
+The [new learner](transcripts.pdf#page=4) looks at a positive and a negative forcing set meeting in a single bit. The pair certifies that changing that bit can change the answer. It counts groups of $L$ such pairs with different meeting bits. This prevents a small set of exceptional positions from accounting for all the evidence. A uniform member of a uniform group gives each direction probability at most $1/L$.
+
+The sufficient condition asks that on **every restriction**, every law with this cap give some bit probability at least $1/\kappa$ of appearing anywhere in the pair. The group count then drops by a factor of at most $(1-1/(2\kappa))^L$ under one answer. This gives total time $2^{O(L)}(2s)^{O(\kappa)}\operatorname{poly}(n+1,1/\varepsilon)$. No distribution or parameters are supplied. The power $L$ keeps the cost of the exceptional positions outside the exponent of $s$.
+
+If $k$ bits and an adaptive transcript determine the target, use $L=2k+1$. On every subcube the [localization argument](transcripts.pdf#page=12) finds a word where weights of cost $(28d)^{2h}$ protect $h$ answers of degree at most $d$. The new word can move while retaining earlier answers. For a fixed list of $t$ linear tests the [scale allocation](transcripts.pdf#page=15) gives cost $4t^2$. This also covers a mixed tree with the linear tests interleaved at arbitrary places and at most $h$ other degree-$d$ tests on each path, at cost $4t^2(28d)^{2h}$.
+
+**The remaining gap.** A small tree does not force these pair parameters. On disjoint conjunctions the original rule can spend exponentially many leaves finishing blocks that are already dead. [Section 11](transcripts.pdf#page=22) removes records that lose minimality, lifting missing edges by shrinking the free positions before the pins. This gives another polynomial-time result when each bit occurs in a bounded number of minimal positive certificates or when the same holds on the negative side. No general bound on the revised search under arbitrary intersections has been established. Another concrete question is whether $t$ fixed quadratic tests always have a simultaneous certificate of cost polynomial in $t$ somewhere on each subcube.
+
+## Which short moves find controls?
+
+In [Moving between minimal inputs](../prime-moves/) each setting of at most $k$ controls leaves at most $w$ data bits relevant. A live setting is one with both answers possible. For every live setting $a$, count the data bits used at settings $z$ reachable by comparable live steps that keep the equal bits of $a,z$ fixed. A bound $W$ on this union suffices for a deterministic $2^{O(k+W)}\operatorname{poly}(n+1)$ learner. It writes an exact tree of depth at most $k+w$.
+
+There is a second alternative. For a positive prime $P$, the set of new positions that can be added in a move to another prime using at most $b$ additions can be small. Its union with $P$ is then a candidate pool. At a true control state every remaining control outside the pool can be changed from low to high, in groups of up to $b$, without destroying the minimality of the data part of $P$ if that part is nonempty. A bound $L$ on the number of such directions gives a finishing search. [Theorem 2.1](../prime-moves/moves.pdf#page=5) only asks for one of the two conditions per starting prime, and restricts the first condition to the data used by the two compared explanations.
+
+If every prime has at least $2W+1$ possible additions, [walk votes](../prime-moves/moves.pdf#page=7) work without either condition. The remaining difficulty is the small-pool case when many outside controls can change and nearby settings collectively use many data. [Theorem 7.4](../prime-moves/moves.pdf#page=16) shows a logarithmic loss for this structural cost even after optimizing the address. The earlier [activation method](pivots.pdf) handles the example, so this is a limitation of that cost only.
+
 ## Which disagreements identify controls?
 
 [Comparing small rules](markers.pdf) uses two different kinds of evidence. A full truth table on a small set $P$ can be forced by fixing some other bits. Delete redundant pins one at a time. If $P$ is made entirely of data, each surviving data pin must belong to some selected support containing all of $P$. Otherwise membership in the table event would ignore it. And every control word consistent with the remaining control pins has to select a support containing $P$.
