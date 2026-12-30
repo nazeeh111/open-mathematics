@@ -12,7 +12,7 @@ The first step is optional with a matching populated dependency cache. The recor
 
 [Replay.lean](Replay.lean) reads the built project modules from the import root. It loads the external imports with zero trust level and replays the safe project declarations in dependency order. It rejects duplicates, preloaded project modules, missing expected names, new project axioms and unapproved transitive axioms. Runtime helpers marked unsafe or partial are excluded. A control removes `Quot.sound` from the allowlist and requires an axiom rejection.
 
-**Recorded check.** 573 named public statements among 2,106 safe declarations from 99 modules, including the root. There were 1,302 excluded unsafe or partial compiler declarations. All 165 consumer changes and the altered axiom list were rejected. The transitive axiom set was `Classical.choice`, `propext` and `Quot.sound`. No proof placeholders, native evaluation axioms or new axioms are used.
+**Recorded check.** 592 named public statements among 2,133 safe declarations from 104 modules, including the root. There were 1,316 excluded unsafe or partial compiler declarations. All 177 consumer changes and the altered axiom list were rejected. The transitive axiom set was `Classical.choice`, `propext` and `Quot.sound`. No proof placeholders, native evaluation axioms or new axioms are used.
 
 ## Scope of the formal results
 
@@ -149,6 +149,20 @@ The [paper](../pivots.pdf) adds 35 public statements across six modules. The con
 | [MajorityMoment](Monotone/MajorityMoment.lean) | The expansion of the second moment under the required moment assumptions, the two contraction estimates and the last error conversion. |
 
 The formal results do not implement the activation learner. The key search and universal families, probability estimates, growing hierarchy, window comparison and the complete end-to-end learning and lower bound theorems are written proofs. The [experiments](../code/README.md#hidden-addresses-and-pivot-orders) test the executable code separately.
+
+## Learning from changing edges
+
+The [paper](../transcripts.pdf) is a mathematical proof. Five modules add 19 checked statements, with 12 new uses in [Acceptance.lean](Acceptance.lean) and a rejected altered conclusion for each use.
+
+| Module | What it checks |
+| --- | --- |
+| [Transcript](Monotone/Transcript.lean) | Moving the center by less than three quarters, protecting the previous answers by quadrupling weights, the two forced endpoints outside the exceptional set and the incidence sum with a cap on each direction. |
+| [Deletion](Monotone/Deletion.lean) | The arithmetic–geometric mean bound and its application to the probability of avoiding deletion, given the factor probabilities and the expected number of deletions. |
+| [Localization](Monotone/Localization.lean) | The strict comparison of far and near bounds given the kernel and growth estimates, and the next cost calculation. |
+| [Scaling](Monotone/Scaling.lean) | The gain after clipping, total cost given shares and loads, protection by capped movements, and the strict union bound given the integrated inequalities. |
+| [Tribes](Monotone/Tribes.lean) | The Bernoulli estimates and both strict inequalities for testing a fresh block. |
+
+The numerical statements use rationals. The real-rootedness, selector and Chebyshev arguments, allocation existence, differentiation, real probability estimates, full program, lifting, bounded-occurrence and asymptotic lower-bound proofs are outside this formalization. The proof checker does not run or verify the Python learner.
 
 ## Comparing small rules
 

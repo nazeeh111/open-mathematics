@@ -8,6 +8,16 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 RUNS = {
+    'occurrence': 'verify_occurrence.py',
+    'minimal_votes': 'verify_minimal_votes.py',
+    'minimal_structure': 'verify_minimal_votes.py --structure',
+    'clipping': 'verify_clipping.py',
+    'shared_tests': 'verify_shared_tests.py',
+    'tribe_votes': 'verify_tribe_votes.py',
+    'pair_votes': 'verify_pair_votes.py',
+    'pair_counts': 'verify_pair_votes.py --counts',
+    'transcript_examples': 'verify_transcripts.py',
+    'localization': 'verify_localization.py',
     'marker_census': 'verify_markers.py census',
     'marker_budgets': 'verify_markers.py budgets',
     'marker_pins': 'verify_markers.py pins',

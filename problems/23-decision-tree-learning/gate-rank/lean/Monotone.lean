@@ -82,3 +82,9 @@ import Monotone.MarkerSpread
 import Monotone.MarkerVote
 import Monotone.GridTerms
 import Monotone.Overlap
+
+import Monotone.Transcript
+import Monotone.Localization
+import Monotone.Deletion
+import Monotone.Tribes
+import Monotone.Scaling

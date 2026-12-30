@@ -1130,6 +1130,87 @@ theorem weightedFloor (words : Finset I) (m w : I → ℚ) (prob err : ℚ)
     prob * (∑ i ∈ words, m i)^2 ≤ err * ∑ i ∈ words, m i * w i :=
   Overlap.error words m w prob err mass pos live nonneg chance
 
+section
+open CubeTree.Transcript
+
+theorem keepsPrefix [Fintype I] {A B : Type}
+    (x y : I → Bool) (f : (I → Bool) → A) (g : (I → Bool) → B)
+    (w v : I → ℚ) (hw : ∀ i, 0 ≤ w i) (hv : ∀ i, 0 ≤ v i)
+    (first : Safe f x w) (second : Safe g y v) (near : gap w x y < 3/4) :
+    Safe (fun t => (f t, g t)) y (fun i => 4*w i + v i) :=
+  Transcript.extend x y f g w v hw hv first second near
+
+theorem outsideDirection [Fintype I] [DecidableEq I] {A : Type}
+    (f : (I → Bool) → Bool) (t : (I → Bool) → A)
+    (x : I → Bool) (w : I → ℚ) (X P N : Finset I) (hw : ∀ i, 0 ≤ w i)
+    (safe : Safe t x w)
+    (decode : ∀ y z, (∀ i ∈ X, y i = z i) → t y = t z → f y = f z)
+    (pos : Packing.Forces f true P) (neg : Packing.Forces f false N)
+    (off : ∀ i ∈ X, i ∈ P → i ∉ N) :
+    1 ≤ ∑ i ∈ P ∪ N, w i :=
+  Transcript.edge_weight f t x w X P N hw safe decode pos neg off
+
+theorem cappedPairs [Fintype I] [DecidableEq I]
+    (T : Finset J) (F : J → Finset I) (p : J → I)
+    (μ : J → ℚ) (w : I → ℚ) (X : Finset I)
+    (nn : ∀ j ∈ T, 0 ≤ μ j) (hw : ∀ i, 0 ≤ w i)
+    (hit : ∀ j ∈ T, p j ∉ X → 1 ≤ ∑ i ∈ F j, w i)
+    (cap : ∀ i, (∑ j ∈ T, if p j = i then μ j else 0) ≤ 1) :
+    (∑ j ∈ T, μ j) ≤ X.card + ∑ i, w i * Packing.load T F μ i :=
+  Transcript.heavy_vote T F p μ w X nn hw hit cap
+
+theorem localizedMaximum (d : ℕ) (hd : 0 < d) (A r k v u a : ℚ)
+    (ha : 0 < A) (hr : 3/4 ≤ r) (hk : 0 ≤ k) (bound : 9*r*k ≤ 1)
+    (growth : v ≤ A*(320*r)^d) (near : A ≤ u) (low : 2/3 ≤ a) :
+    v*k^(4*d) < u*a^(4*d) :=
+  CubeTree.Locale.exclude d hd A r k v u a ha hr hk bound growth near low
+
+theorem localizedCost (M d F B : ℚ) (hm : 0 ≤ M) (hd : 1 ≤ d)
+    (frozen : F ≤ 32*d*M) (single : B ≤ 5*12^2*d^2*M) :
+    4*M + F + B ≤ (28*d)^2*M :=
+  CubeTree.Locale.new_mass M d F B hm hd frozen single
+
+theorem avoidDeletions [DecidableEq I] (s : Finset I) (q : I → ℚ) (p : ℚ)
+    (hp : p ≤ 1) (hq : ∀ i ∈ s, q i ≤ 1)
+    (kills : (s.card : ℚ)*p ≤ ∑ i ∈ s, q i) :
+    (∏ i ∈ s, (1-q i)) ≤ (1-p)^s.card :=
+  Deletion.avoid s q p hp hq kills
+
+theorem freshOne (w N : ℚ) (L : ℕ) (hw : 2 ≤ w) (ll : 0 < L)
+    (room : w^2 + L < N) :
+    (1-1/(w-1))^L < (1-1/w)^L * (1-(L:ℚ)/N) :=
+  Tribes.fresh w N L hw ll room
+
+theorem freshZero (w N : ℚ) (L : ℕ) (hw : 2 ≤ w) (ll : 0 < L)
+    (room : w^2 + L < N) :
+    (1-1/w)^L < (1-w/(N-L+1))^L :=
+  Tribes.fresh_zero w N L hw ll room
+
+theorem clippedMovement (r x y a : ℚ) (cap : a ≤ 1)
+    (increase : a ≤ y-x) (middle : (-r ≤ x ∧ x ≤ r) ∨ (-r ≤ y ∧ y ≤ r)) :
+    a ≤ Scaling.clipped r y - Scaling.clipped r x :=
+  Scaling.gain r x y a cap increase middle
+
+theorem scaleMass [Fintype I] [Fintype J] (a : I → ℚ) (b : I → J → ℚ)
+    (share : ∀ i, ∑ j, b i j = 1)
+    (cap : ∀ j, (∑ i, b i j * a i) ≤ 4 * Fintype.card J) :
+    (∑ i, a i) ≤ 4 * (Fintype.card J : ℚ)^2 :=
+  Scaling.allocation a b share cap
+
+theorem scaleHits (a c : I → ℚ) (S : Finset I) (nn : ∀ i, 0 ≤ a i)
+    (pay : ∀ i, min 1 (c i) ≤ a i)
+    (movement : 1 ≤ ∑ i ∈ S, c i) : 1 ≤ ∑ i ∈ S, a i :=
+  Scaling.endpoint a c S nn pay movement
+
+theorem scaleChance [Fintype J] [Nonempty J] (u v r : J → ℚ)
+    (margin : ∀ j, r j < 1)
+    (integral : ∀ j, 4 * (Fintype.card J : ℚ) * u j ≤ v j)
+    (range : ∀ j, v j ≤ 2*(1+r j)) :
+    (∑ j, u j) < 1 :=
+  Scaling.union_bound u v r margin integral range
+
+end
+
 end Acceptance
 
 #print axioms CubeTree.Grid.missing
@@ -1362,3 +1443,23 @@ end Acceptance
 #print axioms CubeTree.Overlap.once
 #print axioms CubeTree.Overlap.inverse
 #print axioms CubeTree.Overlap.error
+
+#print axioms CubeTree.Transcript.triangle
+#print axioms CubeTree.Transcript.extend
+#print axioms CubeTree.Transcript.edge_weight
+#print axioms CubeTree.Transcript.exceptional
+#print axioms CubeTree.Transcript.heavy_vote
+#print axioms CubeTree.Locale.far_base
+#print axioms CubeTree.Locale.exclude
+#print axioms CubeTree.Locale.new_mass
+#print axioms CubeTree.Deletion.product_bound
+#print axioms CubeTree.Deletion.avoid
+#print axioms CubeTree.Tribes.retain
+#print axioms CubeTree.Tribes.reciprocal
+#print axioms CubeTree.Tribes.slack
+#print axioms CubeTree.Tribes.fresh
+#print axioms CubeTree.Tribes.fresh_zero
+#print axioms CubeTree.Scaling.gain
+#print axioms CubeTree.Scaling.allocation
+#print axioms CubeTree.Scaling.endpoint
+#print axioms CubeTree.Scaling.union_bound
