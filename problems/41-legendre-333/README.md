@@ -111,6 +111,36 @@ search, two implementations agree case by case. All 667,991
 assignments reaching the last integer test fail. The calculation
 does not exclude a skew word without this reflection.
 
+### How far apart are different readings of a skew solution?
+
+In the degree-12 case above, the [two possible projections](third/anc/pairs.txt)
+are now known up to symmetry. Each digit `d` stands for a sum of `2d−3`
+over three positions. A sum of 1 tells us that one sign is negative.
+It does not tell us which of the three signs is negative.
+
+If the **original first word is skew**, then in this case all
+**95,808,096** pairs obtained by shifts, reversals, a common change
+of generator and exchange would differ from one another in at least
+**84 of the 666 signs**. This compares two readings of the whole pair.
+The earlier bound of eight compares the first word with the second.
+
+[Illustrated proof](third/paper.pdf) · [LaTeX](third/paper.tex) ·
+[Source bundle](third/arxiv.tar.gz) ·
+[Reproduction guide](third/anc/README.md)
+
+The last [two examples](third/anc/boundary.json) differ from their
+tested images in 82 signs. In the first, comparing neighbors gives
+184 changes on the first circle and 158 on the second. That makes
+342 mismatches. A solution needs exactly 334. Figure 4 prints all
+666 signs so this failure can be checked by hand.
+
+The [integer criterion](lean/LiftCounts.lean) in Lean holds for
+arbitrary sign words. It counts comparisons of mixed triples whose
+minority signs align. Lean also checks the [two arrays](lean/ThirdPairs.lean)
+and [cost of a three-cycle](lean/OrbitCost.lean). The classification
+and the global distance search use separate integer programs.
+Whether either array has a sign lift satisfying every shift remains open.
+
 ## Recovering the pair from all distances
 
 Take all 333 shifts of each word. Erase the shift indices and the names
@@ -834,6 +864,10 @@ The reflection reviewer counted rotations independently, checked
 examples of the linear and cubic witnesses and tested the binary
 equations with a known positive example. The source package includes
 both final solvers and the per-input comparison program.
+In the degree-twelve review a separate calculation reproduced the
+five small supports, tested the sign formulas and verified all lags
+of both boundary trials. The degree argument now explicitly uses
+substitutions fixing the cube root of unity.
 The [references and acknowledgments](paper/references.tex) distinguish
 prior mathematical results and searches, including the contributors to
 the original multiplier exclusions.
