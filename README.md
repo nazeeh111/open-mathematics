@@ -6,6 +6,10 @@ Public repository for open research in mathematics.
 
 ## Research queue
 
+[**Two extra points in symmetric slicing**](problems/symmetric-slicing/) · [Paper](problems/symmetric-slicing/two-extra-points.pdf) · [Interactive experiment](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/symmetric-slicing/demo/two-points.html) · [Lean proofs and scope](problems/symmetric-slicing/formal/)
+
+Draw four points in a square. Keep the first two if both others lie inside the quadrilateral they form with their reflections. This turns area into a squared determinant. In arbitrary dimension the trapping comparison is exactly the sharp symmetric slicing problem, which remains open. The manuscript proves linear stability after whitening for surjective linear images of independent symmetric log-concave variables. For uniform laws on projections of cubes of fixed codimension $k\ge1$, it reduces the problem to dimensions below $24k$.
+
 - [18 · Qubit minimum-output-entropy additivity](RESEARCH_PLAN.md#m18)
 - [21 · Hebbian learning stability](RESEARCH_PLAN.md#m21)
 - [22 · Multi-unit prophet inequality](RESEARCH_PLAN.md#m22) · [Partial result in open PR #1](https://github.com/nazeeh111/open-mathematics/pull/1)
