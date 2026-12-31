@@ -25,7 +25,7 @@ lake env lean -DwarningAsError=true Check.lean
 
 The direct compiler check used matching prebuilt dependencies. Each
 source was compiled with warnings as errors, and a separate client loaded
-the resulting modules. The Lake targets include all 95 modules imported directly or indirectly by the client. See the [axiom report](../evidence/lean-axioms.txt).
+the resulting modules. The Lake targets include all 96 modules imported directly or indirectly by the client. See the [axiom report](../evidence/lean-axioms.txt).
 
 | Module | Statements checked by the kernel |
 |---|---|
@@ -95,6 +95,7 @@ the resulting modules. The Lake targets include all 95 modules imported directly
 | [ThirdPairs](ThirdPairs.lean) | Both pairs printed in the [degree-twelve calculation](../third/anc/pairs.txt) have sum one, satisfy all projected lags and are fixed by ten. The first words are skew. For any sign lift of either input, the weighted counts alone are necessary and sufficient. The classification of projections is separate. |
 | [OrbitCost](OrbitCost.lean) | The cost of a three-cycle of mixed triples depends on its depth sum and first increment. On a pair of opposite cycles, an added nonzero translation costs at least six sign changes. The global distance bound also needs the finite searches. |
 | [Opposite](Opposite.lean) | For any two centers the even part of one word and the odd part of the other give a mixed row. This module proves the sign counts, row sum, parity after projection and correlation equations. It proves the energy bound for a test vector of sum zero. The arithmetic certificates and finite counts are separate. |
+| [LocalPower](LocalPower.lean) | Starting from an unrestricted Legendre pair, evaluate the two complementary words over a commutative ring. If inversion agrees with a field endomorphism after reduction and products of two kernel elements vanish, a zero residue of the required power forces the power itself to vanish. The checks of the particular primes, roots and placements are separate. |
 | [Check](Check.lean) | A downstream application of compression, the classification and the axiom queries. |
 
 The only dependencies reported for the queried proofs are the standard

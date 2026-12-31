@@ -43,6 +43,7 @@ import SkewSpectrum
 import EightMarginCheck
 import ThirdPairs
 import Opposite
+import LocalPower
 import OrbitCost
 
 /-! A downstream client. Re-instantiate the theorem without the
@@ -361,3 +362,10 @@ example (a b c d : ZMod 333 → ℤ) (h : IsPair a b) (g : IsPair c d)
 #print axioms Legendre.Opposite.parity
 #print axioms Legendre.Opposite.projected
 #print axioms Legendre.Opposite.bound
+#print axioms Legendre.LocalPower.reconstruct
+#print axioms Legendre.LocalPower.half_corr
+#print axioms Legendre.LocalPower.transform
+#print axioms Legendre.LocalPower.balance
+#print axioms Legendre.LocalPower.flip
+#print axioms Legendre.LocalPower.vanishing
+#print axioms Legendre.LocalPower.obstruction
