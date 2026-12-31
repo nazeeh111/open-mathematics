@@ -10,6 +10,8 @@ export ELAN_TOOLCHAIN="$(cat lean/lean-toolchain)"
 export PYTHONDONTWRITEBYTECODE=1
 lean --version
 python3 check_two_rows.py
+python3 two-row/checks/check.py --width 5 --reference boundary
+python3 two-row/figures/sweep.py --check
 base="$out/base"
 if test -z "${GRID_BUILD:-}"; then
     LRAT=1 PARALLEL=1 PYTHON_ONLY=0 REPLAY=0 sh verify-grid.sh "$base"
@@ -82,7 +84,7 @@ InwardGate TurnExchange ExitOrder AdjacentGates TurnLine OuterCut OutsideIn Clos
 ReverseWall ClearOrder PackedOrder ClassificationTwo BooleanCaps BooleanTwo
 PaperCriterion OrientedSlice CapCell CapFill EndCell BalanceTape ChartRows CyclicChart
 MeasuredScans MeasuredRows MeasuredDecision ExactVisits
-TwoRows'
+ConsecutiveRanks TwoRows ArticleExamples'
 mkdir "$out/additions"
 for name in $modules KernelReplay; do
     cp "lean/$name.lean" "$out/additions/"
@@ -102,4 +104,6 @@ printf '%s\n' 1110101111010 1000010000001 0100001 0000010001001 \
 printf '%s\n' fold 'no fold' fold 'no fold' fold 'no fold' fold fold \
     'no fold' fold fold 'no fold' 'no fold' | cmp - decisions.txt
 echo 'Checked the Lean executable on 13 inputs.'
+# Test the interpreter on every short binary input, including the empty word.
+python3 "$root/two-row/checks/compare_lean.py" --width 6
 lean -j 1 -s 131072 --run KernelReplay.lean "$@" $modules
