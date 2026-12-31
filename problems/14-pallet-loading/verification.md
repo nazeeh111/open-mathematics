@@ -2,6 +2,10 @@
 
 [Orientation counts and benchmark replay](replay-counts.md) · [Geometric constructions](replay-geometry.md) · [Lean theorem index](lean/README.md) · [Status and attribution](prior-work.md)
 
+## Diagonal packets and sweeps
+
+[Replay the examples and both Lean readers](replay-sweeps.md). The [scope table](lean/README.md#packets-and-their-unions) separates results for all accepted physical records from the written proof that short records exist on a promised family. The first figure of the [sweep paper](prefix-sweeps.pdf) has a direct check in [test_prefix_sweeps.py](test_prefix_sweeps.py) which paints each of its 579 tiles and checks every vacant square. The same file tests both sides of five sharp thresholds through the shared classifiers.
+
 For the [recent papers and their source archives](README.md#proofs-and-source-archives), extract the source in a fresh directory before compiling. The check below builds the archived source with each diagram included. It also compares the source with the neighboring TeX file. Set `paper` to another filename stem to select a different paper in that table.
 
 ```sh

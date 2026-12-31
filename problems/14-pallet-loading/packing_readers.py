@@ -8,6 +8,10 @@ checked before any conversion to the shared normalized Grid format.
 
 from math import gcd
 
+import below_area
+import half_reader
+import other_side
+import prefix_sweeps
 import consecutive_width
 import corner_grids
 import corner_pairs
@@ -153,6 +157,60 @@ def prices(A, B, a, b, n):
     return None
 
 
+def inverse_tests(A, B, a, b, n):
+    """Complementary residues near the inverse midpoint, in both orders."""
+    try:
+        exact = half_reader.Pallet(A,B,a,b)
+    except ValueError:
+        pass
+    else:
+        return (exact.fits(n), "positive inverse displacements",
+                (*exact.normalized,exact.swapped,exact.capacity))
+
+    W,H,u,v,_ = normalized(A,B,a,b,n)
+    top,t = divmod(W*H,u*v)
+    if not 1 <= t < min(u,v)-1:
+        return None
+    for x,y in ((u,v),(v,u)):
+        try:
+            _,_,w0,h0 = other_side.negative(x,y,t,0,0)
+        except ValueError:
+            continue
+        for transposed,w,h in ((False,W,H),(True,H,W)):
+            p,r = divmod(w-w0,x*y)
+            q,s = divmod(h-h0,x*y)
+            if r or s or min(p,q)<0:
+                continue
+            layout = other_side.PartialPacking(x,y,t,p,q)
+            if (layout.W,layout.H,layout.floor) != (w,h,top):
+                raise ArithmeticError("wrong inverse-displacement board")
+            lower = layout.n or 0
+            upper = top-int(layout.decision is False)
+            if n<=lower or n>upper:
+                return (n<=lower, "negative inverse displacements",
+                        (x,y,t,p,q,transposed,lower,upper))
+    return None
+
+
+def sweeps(A, B, a, b, n):
+    """Decide only from a successful construction or a proved upper bound."""
+    args = A,B,a,b,n
+    try:
+        result = prefix_sweeps.assess(*args)
+    except ValueError:
+        pass
+    else:
+        if result.answer is not None:
+            c = result.parameters
+            return (result.answer, result.proof,
+                    (c.a,c.b,c.t,c.eta,c.theta,c.p,c.q,result.lower,result.upper))
+    # The physical reader includes sides of length two and more sign orders.
+    records = below_area.certificate(A,B,a,b)
+    if records and below_area.verify(*args,records):
+        return True, "one below area in at most nine grids", _as_grids(args,records)
+    return None
+
+
 def read_cases(A, B, a, b, n):
     args = A, B, a, b, n
     W, H, u, v, _ = normalized(*args)
@@ -174,6 +232,10 @@ def read_cases(A, B, a, b, n):
             if not verify_grids(*args, boxes):
                 raise ArithmeticError("eleven-grid layout failed")
             return True, "eleven grids at the area bound", boxes
+    for test in (inverse_tests, sweeps):
+        decision = test(*args)
+        if decision is not None:
+            return decision
     boxes = corner_grids.certificate(*args)
     if boxes is not None:
         if not corner_grids.verify(*args, boxes):

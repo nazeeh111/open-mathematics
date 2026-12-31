@@ -2,6 +2,14 @@
 
 **[TOPP 55](https://topp.openproblem.net/p55) remains open.** The question asks whether $n$ identical rectangles fit inside one pallet. Each may turn through a right angle. The interiors must be disjoint. All five inputs are positive integers written in binary. Since $n$ can be exponential in the input length, a list of tile positions can be too long for an NP certificate.
 
+## Five squares left over
+
+A pallet of size $314\times142$ holds exactly **579** tiles of size $7\times11$. That leaves five square units of waste. The [first two drawings](prefix-sweeps.pdf) show where the squares go and how a moving boundary determines the next strip. The same rule works when listing the strips would take exponential space.
+
+[Check the five gaps](replay-sweeps.md) · [Read any tile](prefix_sweeps.py) · [See the proofs and sources](#packing-the-last-tile)
+
+The [diagonal packet proof](diagonal-packets.pdf) gives a complete certificate at the area bound when the walls have specified unit residues and the remainder is positive and below both reduced tile sides. A [sweep or recursive cut](prefix-sweeps.pdf) handles instances with many ways of filling a wall. Together they give a polynomial-bit witness on the stated family when the number of full modular turns is polynomial in the input length. Both pallet dimensions and even the number of empty unit squares can still be exponential.
+
 ## When the positions of the gaps matter
 
 How many $13\times15$ tiles fit in a $560\times569$ pallet? **Exactly 1,634**. That leaves ten empty unit squares. In any integral solution all ten have the same column residue modulo 13 and the same row residue modulo 15. The [diagonal-array theorem](diagonal-arrays.pdf) decides every count on an infinite family with this kind of constraint. Its proof includes a finite check of polynomial identities that hold for arbitrarily large boards.
@@ -39,6 +47,18 @@ A $41\times41$ square holds **84** tiles of size $4\times5$. The best four recta
 ## Proofs and source archives
 
 Each link in the first column opens the paper, followed by its LaTeX source and a source-only archive. The [guide to the width tests](replay-widths.md) distinguishes a packing, a bound and a request outside a reader's domain. For older results see [the case index](#earlier-results-by-case).
+
+### Packing the last tile
+
+[Check the examples](replay-sweeps.md) · [What Lean proves](lean/README.md#packets-and-their-unions)
+
+| Paper and source | Result |
+|---|---|
+| [Sweeping the last tile into place](prefix-sweeps.pdf) · [TeX](prefix-sweeps.tex) · [Archive](prefix-sweeps-arxiv.tar.gz) | For short positive remainders and signed unit residues, the number of complete modular turns controls certificate length. An explicit product condition gives a construction. Three geometric obstructions give sharp examples. |
+| [Diagonal packets](diagonal-packets.pdf) · [TeX](diagonal-packets.tex) · [Archive](diagonal-packets-arxiv.tar.gz) | A transfer around a cycle preserves the local packing rules and shortens a description. A single packet can be read without listing its tiles. |
+| [One tile below the area bound](below-area.pdf) · [TeX](below-area.tex) · [Archive](below-area-arxiv.tar.gz) | At most nine grids suffice for the penultimate tile under the residue conditions with at least two fillings of each wall. [Check a layout](below-area.md). |
+| [Short strips](short-strips.pdf) · [TeX](short-strips.tex) · [Archive](short-strips-arxiv.tar.gz) | A missing row level can exclude the area count for every width in a progression. [Try both outcomes](short-strips.md). |
+| [A modular inverse close to one half](inverse-half.pdf) · [TeX](inverse-half.tex) · [Archive](inverse-half-arxiv.tar.gz) | The exact complementary-residue decision extends to unbounded tile aspect ratios on the positive side of the midpoint. [Test the displacements](replay-sweeps.md#when-the-inverse-is-near-one-half). |
 
 ### Which information does an upper bound remember?
 

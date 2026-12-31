@@ -1,0 +1,796 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.16in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{placeins,url}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Short strips for pallet loading},pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\res}[2]{[\,#1\,]_{#2}}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\V}{\mathsf V}
+\newcommand{\A}{\mathsf A}
+\newcommand{\B}{\mathsf B}
+\newcommand{\D}{\mathsf D}
+\newcommand{\pp}{\mathord{+}}
+\newcommand{\mm}{\mathord{-}}
+\definecolor{ink}{HTML}{183746}
+\definecolor{teal}{HTML}{086760}
+\definecolor{gold}{HTML}{CEA04D}
+\definecolor{ochre}{HTML}{8C500A}
+\definecolor{ice}{HTML}{EEF5F3}
+\tikzset{edge/.style={draw=ink,line width=.52pt},
+  frame/.style={draw=ink,line width=.8pt},
+  textblock/.style={font=\small\sffamily\bfseries,text=ink},
+  bright/.style={edge,fill=gold!46},
+  dark/.style={edge,fill=teal!20}}
+\setlength{\emergencystretch}{1.4em}
+\renewcommand{\topfraction}{.87}
+\renewcommand{\bottomfraction}{.83}
+\renewcommand{\textfraction}{.11}
+\allowdisplaybreaks[2]
+\title{Short strips for pallet loading}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{Primary 05B45, 52C15. Secondary 68Q25, 90C05}
+\keywords{Pallet loading, rectangle packing, binary input, congruences, random access}
+
+\begin{document}
+\begin{abstract}
+We ask when congruent rectangles can cover a pallet up to the
+remainder of its area. Suppose two tight residue bounds confine
+the vacancies to one column class modulo one tile side and one
+row class modulo the other. We treat the sign for which the longer
+of two complementary blocks must come first in a column.
+When the height has just two representations as a sum of tile
+sides, a test on the vacancy rows decides attainment at every
+sufficiently large width. With three representations the test
+disappears. The sufficient number of width increments is linear
+in the number of turns made by the shorter modular step. A turn
+can contain exponentially many vacancies. The test and access
+to any specified tile take polynomial time in the binary input length.
+\end{abstract}
+\maketitle
+
+\section{A height obstruction}
+
+A \(1087\times417\) pallet has room by area for \(2051\)
+tiles of size \(17\times13\), with eight unit squares left over.
+The eight vacancies cannot all occupy the required rows.
+Adding any number of strips of width \(221\) leaves the same
+obstruction. Adding one period of \emph{height} instead permits
+all \(3138\) tiles allowed by area, as Figure~\ref{fig:open} shows.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\footnotesize,text=ink]
+\begin{scope}[x=.0086cm,y=.0086cm]
+\newcommand{\filledgrids}[4]{%
+  \foreach \xx/\yy/\ww/\hh in {#4}{%
+    \begin{scope}[shift={(\xx,\yy)}]
+      \fill[#1] (0,0) rectangle (\ww,\hh);
+      \draw[ink!60,line width=.14pt,xstep=#2,ystep=#3]
+        (0,0) grid (\ww,\hh);
+      \draw[ink!85,line width=.36pt] (0,0) rectangle (\ww,\hh);
+    \end{scope}}}
+\filledgrids{teal!12}{17}{13}{
+  0/0/170/169,0/339/170/130,0/469/170/169,339/0/68/169,
+  170/469/17/169,169/170/17/169,170/339/17/130,339/169/68/13,
+  340/182/68/286,186/170/153/13,187/338/153/130,238/183/51/52,
+  289/183/51/52,186/234/51/52,289/235/51/52,186/286/51/52,
+  237/286/51/52,407/0/170/169,407/169/170/13,408/352/170/117,
+  408/469/170/169,798/0/119/169,578/469/170/169,577/170/170/182,
+  578/352/170/117,798/169/119/130,799/299/119/169,747/170/51/130,
+  748/351/51/117,917/0/170/169,917/169/170/130,917/469/170/169}
+\filledgrids{gold!45}{13}{17}{
+  0/169/169/170,170/0/169/170,187/468/169/170,356/468/52/170,
+  186/183/52/51,237/235/52/51,288/287/52/51,408/182/169/170,
+  577/0/52/170,629/0/169/170,748/468/169/170,747/300/52/51,
+  918/299/169/170}
+\draw[frame] (0,0) rectangle (1087,638);
+\foreach \xx/\yy in {169/169,186/338,237/234,288/286,339/182,747/351,798/299,917/468}
+ \filldraw[fill=ink,draw=white,line width=.5pt] (\xx+.5,\yy+.5) circle[radius=2.1pt];
+\node[above,textblock] at (543.5,645) {\(1087\times638\)};
+\end{scope}
+\begin{scope}[xshift=10.2cm,x=.22cm,y=.22cm]
+\node[above,textblock] at (8.5,25.2) {Required row labels};
+\foreach \base/\height/\H in {2/23/638,10/6/417}{
+  \node[anchor=west] at (0,\base+2.3) {Height \(\H\)};
+  \draw[ink!50,thin] (0,\base)--(16,\base);
+  \draw[teal,line width=2pt] (0,\base)--({min(16,\height)},\base);
+  \foreach \r in {0,1,5,6,9,10,13,14}{
+    \ifnum\r>\height
+      \draw[ochre,line width=.8pt] (\r,\base) circle[radius=2pt];
+    \else
+      \fill[ink] (\r,\base) circle[radius=2pt];
+    \fi}
+  \foreach \r in {0,6,14}
+    \node[below,font=\scriptsize] at (\r,\base-.3) {\(\r\)};
+}
+\node[align=left,anchor=west] at (0,19.8) {A filled dot is available.\\
+   An open dot lies beyond\\the available interval.};
+\end{scope}
+\end{tikzpicture}
+\caption{At height \(417\) only four of the eight labels fit.
+At height \(638\) all fit. The dots on the packing enlarge the
+vacancies. The labels measure height after a shift and division
+by \(13\), as in Section~\ref{sec:rows}.}
+\label{fig:open}
+\end{figure}
+
+The decision problem of the Open Problems Project
+\cite{TOPP} allows independent quarter turns and real translations.
+All five positive integers, including the requested count, are binary.
+
+\section{Parameters and result}\label{sec:main}
+
+Divide all lengths by the greatest common divisor of the two tile
+sides and round the pallet dimensions down. This is exact. Flooring
+the two lower coordinates of each scaled tile preserves every
+separating inequality with integral offset and every upper wall
+inequality. One may scale back at the end. We use half-open rectangles.
+Write \(a,b\) for the reduced tile sides, in either order, and \(W,H\)
+for the reduced pallet dimensions. Let
+\[
+ P=ab,\qquad N=\fl{WH/P},\qquad t=WH-PN .
+\]
+Write \(\res{x}{d}\) for the least nonnegative residue of \(x\)
+modulo \(d\). We assume \(a,b\ge3\), \(N>0\) and
+\begin{equation}\label{eq:cross}
+ 1\le t\le\min(a,b)-2,\qquad
+ W\equiv\eta\pmod a,\quad H\equiv-\theta\pmod b,\qquad
+ \eta,\theta\in\{1,-1\}.
+\end{equation}
+Consequently \(H\equiv\eta t\pmod a\) and
+\(W\equiv-\theta t\pmod b\).
+
+There is a unique choice of \(h,\ell,s\) satisfying
+\begin{equation}\label{eq:short}
+ bh-a\ell=s,\qquad s\in\{1,-1\},\qquad
+ 0<h<a/2,\qquad 0<\ell<b/2 .
+\end{equation}
+Indeed take \(U=\res{b^{-1}}a\), \(Z=(bU-1)/a\), and use
+\((U,Z)\) or \((a-U,b-Z)\). Neither fraction \(U/a,Z/b\) is
+one half by coprimality. Their difference \(1/P\) is too small
+for them to straddle one half. Put
+\[
+ L=a-h,\quad d=b-\ell,\quad e=s\eta,\quad f=s\theta,\quad
+ m=\fl{th/a}=\fl{t\ell/b}.
+\]
+The floors agree because the two fractions differ by \(t/P\),
+less than either \(1/a\) or \(1/b\). This argument also applies
+with any integer \(1\le j<\min(a,b)\) in place of \(t\).
+
+Assume both walls are expressible as sums of tile sides with
+nonnegative coefficients. Let \(p,q\) count their representations
+minus one, respectively. We treat
+\begin{equation}\label{eq:sign}
+                         f=-1,\qquad q\ge1 .
+\end{equation}
+Write \(W=aX+se,\ H=bY+s,\ z=\res{eth}a\).
+The period counts satisfy
+\begin{equation}\label{eq:board}
+ X=\res{e\ell}b+pb+\res{-t\ell}b,\qquad
+ Y=L+qa+z.
+\end{equation}
+Indeed the smallest possible contributions of width-\(b\) and
+height-\(a\) tiles to the respective sums are
+\(b\res{eh}a\) and \(ad=bL+s\).
+Subtract these and reduce the remaining coefficients modulo
+\(b\) and \(a\). Increasing either of the two initial contributions
+by \(P\) gives the next representation until the other coefficient
+would become negative.
+
+\begin{theorem}\label{th:main}
+Under \eqref{eq:cross} and \eqref{eq:sign} set \(w_1=h+z\).
+\begin{enumerate}
+\item At \(q=1\) a packing of \(N\) tiles requires
+\begin{equation}\label{eq:test}
+\begin{cases}
+ \res{jh}a\le w_1 & (1\le j\le t),\quad e=1,\\
+ \res{-jh}a\le w_1 & (0\le j<t),\quad e=-1 .
+\end{cases}
+\end{equation}
+\item For \(p\ge 2m+2\), the test is sufficient at \(q=1\).
+At every \(q\ge2\) the same width bound suffices without a test.
+\item The test and the construction, including access to any
+specified tile, take polynomial bit time.
+\end{enumerate}
+\end{theorem}
+
+For \(f=-1\) the first vertical sign requires a block of height
+\(L\), larger than \(h\), in the construction below. The width
+bound still uses \(m\), the number of complete turns of the shorter
+step in the sequence \(0,h,\ldots,th\) modulo \(a\).
+In particular one may truncate \(p\) to \(2m+2\) whenever it is larger.
+The reverse implication follows by tiling the added width
+in periods of \(P\), using a filling sum for the height.
+The width bound need not be the first successful width.
+Table~\ref{tab:width} gives the actual widths of the constructions.
+
+For example, take \(b=a+1\), \(t=a-2\) and \(e=1\).
+Then \(h=\ell=1\), \(m=0\), and the test holds with \(q=1\).
+The construction uses \(p=1\) however large \(a\) is.
+It replaces the \(t+1\) steps of a diagonal by a single strip
+with a specified multiplicity.
+
+The residue argument below belongs to the line of work on modular
+bounds initiated by Barnes~\cite{Barnes}. Earlier treatments of
+crossed residues use signed projections to obtain sharp thresholds
+in a particular progression~\cite{Slots}, or count ranks and
+exchange bands when the tile lengths differ by two~\cite{Pairs}.
+We use the coordinates of \cite{Packets}. We include the lifting
+argument to make the construction independent of a compression theorem.
+The point here is to bound the width by the number of turns of
+the \emph{shorter} step even when the longer block is required first.
+
+\section{Vacancy rows}\label{sec:rows}
+
+Suppose \(N\) tiles fit. Work in integral coordinates. A vacancy
+is an uncovered unit cell. In a table modulo \(a\), record the
+number of vacancies in every pair of column and row residue classes
+of lower corners. Along each axis call classes occurring once more
+than the others high, and the remaining classes low.
+
+Fix one high and one low class on each axis. The high-high entry
+plus the low-low entry minus the two mixed entries equals one.
+The board contributes the product of the two frequency differences.
+Each tile contributes zero since its side of length \(a\) samples
+all classes equally. Average over the choices. The two products
+of like classes have sizes \(t\) and \((a-1)(a-t)>t\).
+All \(t\) vacancies therefore lie on the smaller product.
+The individual equations give one vacancy per entry there.
+
+It follows that the vacancy rows modulo \(a\) occur once each
+in \(0,\ldots,t-1\) for \(\eta=1\) or \(-t,\ldots,-1\)
+for \(\eta=-1\). The same reasoning modulo \(b\) gives distinct
+vacancy columns and a common row class. In particular every vacancy
+at height \(y\) satisfies
+\begin{equation}\label{eq:anchor-y}
+ y=bv-\delta,\qquad \delta=(1-s)/2,\qquad
+                         L\le v\le Y-L .
+\end{equation}
+We justify the inequalities. For \(s=-1\), the column below a
+vacancy is filled and has length \(-1\bmod b\). Its length is
+at least \(ad=bL-1\). For \(s=1\), take the lowest vacancy.
+Unless it is on the last row, the next row is full, since all
+vacancy heights are multiples of \(b\). A tile starting in that
+row covers the column of the vacancy. In another column of this
+tile the length \(y+1\) below it is filled, by minimality and
+distinctness of vacancy rows. Hence \(y+1\ge ad=bL+1\).
+On the last row \(v=Y\) already gives the lower bound.
+In both signs the lowest bound holds for all vacancies.
+Reflection about the horizontal midline takes \(v\) to \(Y-v\).
+
+Reducing \(v-L\) modulo \(a\) in \eqref{eq:anchor-y} and using
+\(b^{-1}\equiv sh\pmod a\) gives exactly the labels in
+\eqref{eq:test}. For \(q=1\) the available interval for \(v-L\)
+is \([0,w_1]\), proving necessity. In Figure~\ref{fig:open},
+\(s=1\), \(e=-1\), \(h=4\), \(\ell=3\), \(m=1\), and \(z=2\).
+The labels \(9,10,13,14\) exceed \(w_1=6\).
+
+The test needs no loop over the vacancies. For
+\((u,c)=(h,h)\) or \((a-h,0)\) according as \(e=1\) or \(-1\),
+write
+\[
+ F(n,D,u,c)=\sum_{j=0}^{n-1}\fl{(uj+c)/D}.
+\]
+If \(w_1\ge a-1\) the test passes. Otherwise the number of
+failures is
+\[
+ F(t,a,u,c+a-1-w_1)-F(t,a,u,c).
+\]
+To evaluate \(F\), reduce \(u,c\) modulo \(D\), adding the
+quotients times \(\binom n2,n\), respectively. For the reduced
+arguments write \(un+c=Dv+r\) with \(0\le r<D\).
+The remaining sum is zero if \(v=0\), and \(F(v,u,D,r)\)
+otherwise. Indeed, for each \(1\le i\le v\) count the indices
+with \(uj+c\ge iD\) and reverse the order of \(i\).
+The moduli follow the Euclidean algorithm.
+
+\section{From signs to tiles}\label{sec:lift}
+
+We work on an auxiliary \(X\times Y\) rectangle, called the
+anchor board. A target has horizontal and vertical signs in
+\(\{+1,-1\}\). We use just three types.
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+Type & Signs & Anchor size & Physical size & Tiles \\
+\midrule
+\(\A\)&\(\pp\pp\)&\(\ell\times h\)&\(bh\times a\ell\)&\(\ell h\)\\
+\(\B\)&\(\pp\mm\)&\(\ell\times L\)&\(bh\times ad\)&\(hd\)\\
+\(\D\)&\(\mm\mm\)&\(d\times L\)&\(bL\times ad\)&\(Ld\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Targets have integral corners and disjoint interiors. Fill the
+remaining anchor cells by unit squares \(\V\). On every row
+require the horizontal signs of targets to alternate from \(e\)
+to \(e\), and on every column the vertical signs from \(-1\)
+to \(-1\).
+
+Read each row from left to right with a bit \(i\), starting at
+\(i_0=(1-e)/2\). A positive sign changes zero to one, a negative
+sign changes one to zero, and a unit leaves the bit fixed.
+Read columns upwards with a bit \(k\) starting at one and the
+same rule. At a vertical side with coordinate \(u\) use its
+row bit \(i\), and at a horizontal side with coordinate \(v\)
+its column bit \(k\). The corresponding physical cuts are
+\begin{equation}\label{eq:lift}
+                  x=au+s(i-i_0),\qquad y=bv+s(1-k).
+\end{equation}
+A target has constant bits along each of its four sides.
+It becomes a grid of width-\(b\) tiles of the indicated size.
+A unit becomes one width-\(a\) tile.
+
+\begin{lemma}\label{lem:lift}
+At each interior vertex where four distinct rectangles meet, let
+\(i_-,i_+\) be the bits on the vertical cut below and above,
+and \(k_-,k_+\) those on the horizontal cut to the left and right.
+The lifted rectangles fit if
+\begin{equation}\label{eq:crossing}
+                      (i_+-i_-)(k_+-k_-)\ge0
+\end{equation}
+at all such vertices. Their total tile count is
+\begin{equation}\label{eq:count}
+                              XY+s\,\#\B .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Complement both bits if \(s=-1\). Up to fixed translations
+the cuts are now \(au+i\) and \(bv-k\) and the product is
+unchanged. Around each possible cut reserve the unit interval
+between its two positions. These intervals are disjoint along
+each axis. Outside their pairwise crossings, coverage follows
+from the common cut positions along a row or column. At a
+crossing on the outer wall the wall bit is constant. If a
+rectangle straddles a cut, its other side has constant bit
+across that cut, giving the same conclusion.
+
+At a four-way crossing the four contributions on the unit
+square, starting in the southwest and reading counterclockwise,
+are
+\[
+ i_-(1-k_-),\qquad (1-i_-)(1-k_+),\qquad
+ (1-i_+)k_+,\qquad i_+k_- .
+\]
+Their sum is one minus the product in \eqref{eq:crossing}.
+Thus there is no overlap. Only a target of type \(\B\) changes
+the tile count from its anchor area, by \(hd-\ell L=s\).
+\end{proof}
+
+A \emph{packet} of size \(u\ge1\) occupies a box of width \(u\ell\)
+and height \(uh\). Partition the box into \(u\) rows and \(u\)
+columns of cells of size \(\ell\times h\). Put an \(\A\) in
+each diagonal cell, from southwest to northeast. Use \(\V\)
+units elsewhere. Each row and each column has one positive
+transition, so the boundary bits are those of a single positive
+target. At each internal diagonal junction both differences in
+\eqref{eq:crossing} are \(-1\); all other internal products
+vanish or are spanned. Thus the box may be treated as a single
+target in exterior tests. In particular a new vertex on a side
+has zero transverse difference by constancy of that side's bit.
+The packet contains \(u^2\ell h\) tiles and leaves \(u-1\)
+unit vacancies. A packet of size zero will mean an empty box.
+
+\section{A row of strips}\label{sec:strips}
+
+Build first at a height count \(q_0=1\) or \(2\) and a width
+count \(p_0\) to be determined. In this construction write
+\(X,Y\) for the corresponding anchor dimensions.
+Leave bands of height \(L\) at the bottom and top. Measure the
+levels in the middle from the top of the bottom band, so they
+run from zero to
+\[
+                 w=Y-2L=h+(q_0-1)a+z .
+\]
+We give a rule for alternating two kinds of vertical strips.
+The order and the levels for the opening example appear in
+Figure~\ref{fig:levels}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\footnotesize,text=ink]
+\begin{scope}[x=.129cm,y=.117cm]
+\fill[ice] (0,0) rectangle (64,49);
+\fill[white] (0,13) rectangle (64,36);
+\foreach \x/\y in {0/13,24/14,54/23}
+  \draw[dark] (\x,\y) rectangle ++(10,13);
+\foreach \x/\y in {10/0,11/36,37/0,44/36}
+  \draw[dark] (\x,\y) rectangle ++(10,13);
+\foreach \x/\y in {21/36,34/0}
+  \draw[bright] (\x,\y) rectangle ++(3,13);
+\foreach \x/\y in {11/14,14/18,17/22,44/23}
+  \draw[bright] (\x,\y) rectangle ++(3,4);
+\draw[ochre,line width=.75pt] (11,14) rectangle (20,26);
+\foreach \x in {10,24,34,54}
+  \draw[ink!80,densely dotted] (\x,0)--(\x,49);
+\foreach \y in {13,36}
+  \draw[ink!80,densely dashed] (0,\y)--(64,\y);
+\draw[frame] (0,0) rectangle (64,49);
+\foreach \x/\lab in {5/D_0,17/A_1,29/D_1,44/A_2,59/D_2}
+  \node[above,font=\small] at (\x,49) {\(\mathsf{\lab}\)};
+\foreach \y/\lab in {13/0,36/23}
+  \node[left] at (0,\y) {\(\lab\)};
+\node[below] at (32,-1) {The \(64\times49\) anchor board};
+\end{scope}
+\begin{scope}[xshift=9.8cm,yshift=1.52cm,x=.72cm,y=.117cm]
+\draw[ink!50] (0,0)--(5,0) (0,23)--(5,23);
+\draw[teal,line width=1.2pt] (0,0)--(1,13) (2,1)--(3,14) (4,10)--(5,23);
+\draw[ochre,line width=1.2pt] (1,13)--(2,1) (3,14)--(4,10);
+\foreach \x/\y/\place in {0/0/below,1/13/above,2/1/below,3/14/above,4/10/below,5/23/above}{
+  \fill[ink] (\x,\y) circle[radius=1.75pt];
+  \node[\place] at (\x,\y) {\(\y\)};}
+\node[textblock,above] at (2.5,28) {Middle levels};
+\node[align=center,below] at (2.5,-6) {Three upward steps\\and two packets};
+\end{scope}
+\end{tikzpicture}
+\caption{In the middle each green rectangle has height \(13\).
+The two gold packets have heights \(12\) and \(4\).
+The lower and upper groups overlap horizontally by \(9\)
+columns at the first packet and by \(3\) at the second.}
+\label{fig:levels}
+\end{figure}
+
+\subsection*{Middle levels}
+Read the strips from left to right. A strip of type \(\D\)
+has width \(d\) and carries a single \(\D\) target in the
+middle. A strip of type \(\A\) carries a packet in the middle.
+The strip sequence alternates, starting and ending with
+\(\A\) if \(e=1\) and \(\D\) if \(e=-1\). Here and below
+strip names refer to their middle targets only.
+
+Specify a path of integral levels from zero to \(w\), with
+one step per strip. Each step stays in \([0,w]\). A strip
+places its middle target between the two levels of its step.
+The changes of level are
+\[
+                 \D:\ -eL,\qquad
+                 \A:\ euh
+\]
+for a packet of size \(u\ge0\), with \(u=0\) allowed only for \(e=-1\).
+Only the initial and final levels may be \(0,w\), respectively.
+Thus at the lowest middle row only the first strip acts, and
+at the highest only the last acts.
+
+\subsection*{Filling the bands}
+Number the \(\A\) strips from \(1\) to \(n\), with \(n\ge1\).
+Each has one group of targets in each band. A \(+\) in the
+following table denotes a \(\B\) of width \(\ell\), a \(-\)
+a \(\D\) of width \(d\). Each group consists of abutting
+targets in the given order.
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+& \multicolumn{2}{c}{Bottom group} & \multicolumn{2}{c}{Top group}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+\(e\)& first & others & before last & last \\
+\midrule
+ \(1\) & \(+-+\)&\(-+\)&\(+-\)&\(+-+\)\\
+ \(-1\)& \(-\)&\(+-\)&\(-+\)&\(-\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+For \(e=1\) we sometimes append a pair \(-+\) to either or
+both groups of the last strip. For \(n=1\) use the first bottom
+and last top groups.
+
+Let \(B,T\) be the widths of the bottom and top groups in
+one strip. Require \(u\ell<\min(B,T)\). Use strip width
+\(B+T-u\ell\), with the bottom group against its left edge
+and the top group against its right edge. Their horizontal
+overlap of width \(u\ell\) is exactly the projection of the packet.
+When \(u=0\) the two projections just meet. There are no other
+targets in either band.
+
+\begin{lemma}\label{lem:valid}
+The rule gives a valid lift for every path and group list
+satisfying these conditions.
+\end{lemma}
+\begin{proof}
+A horizontal line through the interior of any middle row
+meets the steps that cross its level. Upward and downward
+crossings alternate, starting and ending upwards. The corresponding
+signs therefore alternate from \(e\) to \(e\). This also holds
+in the bands by inspection of their words. Each column meets
+one negative target or, on the overlap, the signs \(-,+,-\).
+
+We verify \eqref{eq:crossing} with packets treated as single
+targets. Within either band all active targets have the same
+height as the band, so the horizontal bit is constant along
+each vertical cut. For the middle, consider a gap between
+consecutive targets in their horizontal order, allowing zero
+width for an empty packet. If the path is at level \(\lambda\)
+in this gap, the horizontal bit at row level \(y\) there is
+\begin{equation}\label{eq:prefix}
+                    i_0+e\one_{\{y<\lambda\}} .
+\end{equation}
+This follows by counting crossings up to the gap. Thus the
+only possible change is \(-e\) at \(\lambda\). A change there
+is safe if the vertical bit read across that gap is nonincreasing
+for \(e=1\), nondecreasing for \(e=-1\).
+
+For the pair \(\A,\D\) the gap has only a top group over it.
+For \(\D,\A\) it has only a bottom group beneath it.
+Read the vertical bits on the horizontal cut at \(\lambda\),
+first at the left target, then in the gap, then at the right target.
+The middle bit is one below a top group and zero above a
+bottom group. The other two bits are the endpoint bits of
+the two targets.
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+\(e\)&Pair&Common level&Vertical bits\\
+\midrule
+ \(1\)&\(\A,\D\)&upper ends&\(1,1,0\)\\
+ \(1\)&\(\D,\A\)&lower ends&\(1,0,0\)\\
+ \(-1\)&\(\A,\D\)&lower ends&\(0,1,1\)\\
+ \(-1\)&\(\D,\A\)&upper ends&\(0,0,1\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+These lists have the required monotonicities.
+An empty packet between two \(\D\) targets gives the list
+\(0,0,1,1\) from the upper end of the first target to the
+lower end of the next. A cut strictly inside the projection
+of a middle target has constant vertical bit across it.
+
+It remains to check the joins with the bands. On the lower
+join the vertical bit is zero on the bottom groups and one
+elsewhere. It drops at a left end and rises at a right end.
+For \(e=1\) the first bottom group starts at the wall and
+ends exactly at the first packet's right edge. There the
+horizontal bit is one both below and above the join, so the
+product is zero. Both ends of each later bottom group lie
+farther right and again have bit one below and above.
+For \(e=-1\) the bit above is zero over all bottom groups,
+which all end with bit zero. This again gives the required signs.
+The upper join follows by a half turn and complementing the
+bits, which reverses both group lists and interchanges their
+roles. For \(e=1\) the last top group begins at the last
+packet's left edge, with horizontal bit zero on both sides of the
+join. The possible added pairs do not change the end bits.
+\end{proof}
+
+\section{Choosing the path}\label{sec:path}
+
+Use \(q_0=1\) if \eqref{eq:test} holds, and \(q_0=2\)
+otherwise. In the latter case the theorem assumes \(q\ge2\).
+Here are the base widths. The special cases in the first
+two rows will be built directly.
+\begin{table}[ht]
+\centering
+\caption{Width counts \(p_0\) used before adding complete periods.
+The first two rows override the other rows.}\label{tab:width}
+\begin{tabular}{cccc}
+\toprule
+\(e\)&condition & \(n\) & \(p_0\)\\
+\midrule
+\(-1\)& \(t=1\)& --- & \(0\)\\
+\(-1\)& \(t=2\)& --- & \(1\)\\
+\(1\)& \(q_0=1\)&\(m+1\)&\(2m+1+\epsilon\)\\
+\(1\)& \(q_0=2\)&\(m\)&\(2m\)\\
+\(-1\)& \(q_0=1,\ t\ge3\)&\(m\)&\(2m-1\)\\
+\(-1\)& \(q_0=2\)&\(m+1\)&\(2m+2\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+If \(e=-1\) and \(t=1,2\), take \(p_0=q_0=t-1\).
+Here \(m=0\), \(X=(t+1)d\), \(Y=(t+1)L\).
+Use \(t+1\) targets \(\D\) along an increasing diagonal
+of cells of size \(d\times L\). Fill all other cells with
+\(\V\) units. Both bit differences at a diagonal junction
+are \(+1\), giving exactly \(t\) vacancies.
+
+In the remaining cases, denote a packet's lower and upper levels
+by \(\lambda_i,\mu_i\) and its size by
+\(u_i=(\mu_i-\lambda_i)/h\). Use subscripts on \(\D\) strips
+to denote the number of packets to their left.
+
+\subsection{First sign positive}
+Let \(e=1\) and set \(n=m+2-q_0\). If \(m=0\), then
+\(\res{jh}a=jh\le th<w_1\) for \(1\le j\le t\).
+Thus \(n\ge1\) in all cases. Take
+\[
+ \alpha_i=\res{-ia}h\quad(0\le i<n),\qquad
+ \lambda_i=\alpha_{i-1},\qquad
+ \mu_i=\begin{cases}L+\alpha_i&i<n,\\ w&i=n.\end{cases}
+\]
+The intervening strip \(\D_i\) descends from \(L+\alpha_i\)
+to \(\alpha_i\). The last level satisfies
+\(w\equiv-(n-1)a\pmod h\), so the packet sizes are integers.
+They are positive since \(L>h\) and \(w\ge h\).
+
+The internal levels lie strictly between \(0\) and \(w\).
+Indeed \(m<h\) and \(\gcd(a,h)=1\), so no internal
+\(\alpha_i\) vanishes. At \(q_0=2\) one has \(L+\alpha_i<a<w\).
+At \(q_0=1\), take \(j=\fl{ia/h}\) for \(1\le i\le m\).
+Then \(1\le j<t\), and \(\res{jh}a=a-\res{ia}h=L+\alpha_i\).
+The row test bounds this by \(w\). Equality would give
+\(jh\equiv(t+1)h\pmod a\), impossible since \(j<t<t+1<a\).
+
+The total size is given by
+\[
+                 h\sum_i u_i=w+(n-1)L,\qquad
+                 \sum_i u_i=t+q_0-m .
+\]
+In particular every \(u_i<\min(a,b)\), since \(q_0=2\)
+requires \(m\ge1\). For \(i<n\), \(u_i h<a\), hence
+\(u_i\ell<b\) by equality of the two floors in
+Section~\ref{sec:main}. At \(q_0=1\), \(u_nh\le w<a+h\)
+gives \(u_n\ell<b+\ell\). Define
+\[
+                   \epsilon=\one_{\{m\ge1,\ u_n\ell>b\}}.
+\]
+If \(\epsilon=1\), append a pair to the last bottom group.
+This ensures the strict group-width condition. Equality
+\(u_n\ell=b\) is excluded by \(\gcd(b,\ell)=1\).
+At \(q_0=2\), failure of the row test implies \(w_1<a-1\).
+Thus \(u_n h\le w=w_1+a<2a\), giving \(u_n\ell<2b\).
+Append one pair to each band group in the last strip.
+
+\subsection{First sign negative}
+Let \(e=-1\) and \(t\ge3\). Put \(n=m+q_0-1\), and
+\(A=w-L\). At \(q_0=1\), \(m=0\) is impossible. In that
+case \(w_1=a-(t-1)h<L\), whereas the label for \(j=1\)
+is \(L\). Thus \(n\ge1\) and \(A\ge0\). Set
+\begin{equation}\label{eq:negative}
+ \alpha_i=\max\{\res{ia}h,\ A-(n-i)L\}
+       \quad(0\le i\le n),\qquad
+ \lambda_i=\alpha_i,\qquad \mu_i=L+\alpha_{i-1}.
+\end{equation}
+Here \(\D_i\) rises from \(\alpha_i\) to \(\alpha_i+L\).
+Packet \(i\) descends from \(\mu_i\) to \(\lambda_i\).
+
+To check the endpoints, note that
+\[
+              A-nL=(m+q_0+1-t)h\le0 .
+\]
+For \(q_0=1\) this follows from \(t\ge2m+1\) and \(m\ge1\).
+For \(q_0=2\) it is immediate when \(m=0\). Otherwise failure
+of the row test implies \(w_1<a-1\), so \(th-ma>h\)
+and \(t>2m+1\). Both terms of the maximum in
+\eqref{eq:negative} are congruent to \(ia\pmod h\).
+Consequently \(\alpha_0=0,\alpha_n=A\), and
+\(\alpha_{i+1}\le\alpha_i+L\) since a least residue is
+less than \(L\). This proves integrality and nonnegativity
+of every packet size.
+
+For \(q_0=2\), \(A\ge h+1\). For \(q_0=1\), use the label
+with \(j=\ce{ia/h}\) at \(1\le i<m\).
+Here \(j<t\) and \(\res{-jh}a=L+\res{ia}h\), so the row
+test gives \(\res{ia}h\le A\). Equality is impossible since
+\(A\equiv ma\pmod h\) and \(m<h\).
+Also \(A>0\) in this case by the same congruence.
+In both cases \(0<\alpha_i<A\) for \(0<i<n\), since
+\(i\le m<h\). Only the outside steps touch \(0,w\).
+
+The total packet size is \(\sum_i u_i=t-m-q_0-1\).
+If \(\alpha_{i-1}<h\), then \(u_i h<a\).
+Otherwise the affine term in \eqref{eq:negative} controls
+\(\alpha_{i-1}\) and then \(\alpha_i=\alpha_{i-1}+L\),
+so \(u_i=0\). Thus \(u_i\ell<b\) for all \(i\).
+At the first and last packets \(u_i h\le L\). It follows
+that \((u_i+1)h<a\), since \(u_i+1<\min(a,b)\) and
+\(a,h\) are coprime. Hence \(u_i\ell<d\) at these two
+packets, as required by the shorter end groups.
+
+\subsection{Width and count}
+Let \(c\) be the number of appended pairs. The two group
+lists together have width \(2nb+2e\ell+cb\).
+Subtract \(\ell\sum_i u_i\) for their overlaps and add
+\((n-e)d\) for the \(\D\) strips. Substituting either total
+packet size and using \(\res{-t\ell}b=(m+1)b-t\ell\)
+gives precisely \eqref{eq:board} with the \(p_0\) of
+Table~\ref{tab:width}. In particular \(p_0\le2m+2\).
+
+There are \(2n+2e+c\) targets of type \(\B\), equal to
+\(p_0+q_0+2\) for \(e=1\), or \(p_0-q_0\) for \(e=-1\).
+In the two direct cases \(p_0=q_0\) and there are none.
+Expanding \((aX+se)(bY+s)\) using \eqref{eq:board} gives
+\[
+          (aX+se)(bY+s)-t=P(XY+s\,\#\B).
+\]
+Lemma~\ref{lem:lift} proves attainment. Add any extra width
+in one strip of width \((p-p_0)P\), using a filling sum of
+the constructed height. Then add height \((q-q_0)P\) using
+a filling sum of the final width. Each addition uses at most
+two grids. This proves the geometric assertions of
+Theorem~\ref{th:main}.
+
+\section{Reading a tile by its index}\label{sec:read}
+
+The parameters in the construction use only a constant number
+of integers, each of bit length linear in the input length.
+To see that no long list has to be expanded, read the strips
+in their horizontal order. For any prefix, let \(k\) be its
+number of packet strips, \(j\) its number of \(\D\) strips,
+and \(\lambda\) its final level. Alternation gives \(k,j\)
+from the prefix length. The formulas for the last step give
+\(\lambda\) directly. The sum \(U\) of its packet sizes satisfies
+\[
+                            hU=e\lambda+jL.
+\]
+Let \(v=\one_{\{k>0\}}+\one_{\{k=n\}}\) and
+\(c'=c\one_{\{k=n\}}\). The prefix width \(x\) and number
+of tiles \(K\) are
+\begin{equation}\label{eq:prefix-count}
+ x=(2k+c')b+ev\ell-\ell U+jd,\qquad
+ K=xY+s(2k+ev+c').
+\end{equation}
+Indeed the second correction counts precisely the \(\B\)
+targets in the prefix. These counts assign a tile to the strip
+of its anchor even when the physical tile projects beyond an
+anchor cut. Binary search using \(K\) finds the requested strip.
+
+Within a strip read its group targets, the remaining rectangular
+arrays of \(\V\) units, and its packet, ignoring empty pieces.
+A constant number of arrays suffices outside the packet. Cut
+at the band edges, the sides of the middle target, the ends of
+the band groups and the entering and leaving levels of the step.
+On each free piece the horizontal bit is given by the group
+order or \eqref{eq:prefix}, the vertical bit by the one or
+three transitions in its column. Thus \eqref{eq:lift} positions
+each array. The two small direct cases use at most nine cells.
+
+Read the packet by rows of its \(u\times u\) cells. Every
+cell contributes \(\ell h\) tiles. On the diagonal it is a
+width-\(b\) grid, strictly to the left it is a width-\(a\)
+grid with bits \((0,1)\), and strictly to the right its bits
+are \((1,0)\). In any grid use quotient and remainder to read
+the tile by rows. Read the complete extra periods last.
+All of these operations take polynomial bit time, completing
+the proof of Theorem~\ref{th:main}.
+
+\section*{Verification and scope}
+
+An implementation tested all ordered
+coprime tile pairs from \(3\) through \(30\), both signs of
+\(e\), all \(t\) in \eqref{eq:cross}, \(p=2m+2\) and
+\(q=1,2\). Direct enumeration of the available vacancy residues
+agreed with the test on all \(18\,200\) inputs.
+There were \(3688\) height obstructions. On the \(14\,512\)
+constructed boards a disjointness sweep covered \(976\,328\) grids.
+The indexed reader was also checked at every one of \(25\,174\)
+tile positions on twelve boards, and at selected indices with
+tile counts of up to \(770\) bits. These are finite checks of
+the implementation. The width bound is sufficient, and the
+general binary packing problem remains open.
+
+Nazeeh Abdul-Hadi selected the binary problem, directed the
+investigation and specified the verification and release
+criteria. OpenAI Codex developed the arguments, wrote the
+manuscript and software, prepared the diagrams and conducted
+the automated checks.
+
+\begin{thebibliography}{99}
+\bibitem{Packets}
+N. Abdul-Hadi, \emph{Diagonal packets for pallet loading},
+companion preprint (2026).
+\bibitem{Slots}
+N. Abdul-Hadi, \emph{Four signed projections and a sharp width
+for pallet loading}, companion preprint (2026).
+\bibitem{Pairs}
+N. Abdul-Hadi, \emph{Two vacancy tables and exact thresholds
+in pallet loading}, companion preprint (2026).
+\bibitem{Barnes}
+F.~W. Barnes, \emph{Packing the maximum number of \(m\times n\)
+tiles in a large \(p\times q\) rectangle}, Discrete Math.
+\textbf{26} (1979), 93--100.
+\href{https://doi.org/10.1016/0012-365X(79)90115-8}{doi:10.1016/0012-365X(79)90115-8}.
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J. O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem~55, Pallet loading,
+\url{https://topp.openproblem.net/p55}.
+\end{thebibliography}
+\end{document}

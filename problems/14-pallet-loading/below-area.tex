@@ -1,0 +1,673 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.16in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={One tile below the area bound in pallet loading},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\fl}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil#1\right\rceil}
+\newcommand{\opt}{\operatorname{OPT}}
+\newcommand{\Z}{\mathbb Z}
+\definecolor{ink}{HTML}{172F42}
+\definecolor{rust}{HTML}{A3481C}
+\definecolor{sea}{HTML}{006269}
+\definecolor{water}{HTML}{93CAC9}
+\definecolor{sand}{HTML}{FFEAB9}
+\definecolor{pale}{HTML}{F2F5F5}
+\tikzset{plate/.style={font=\small,text=ink,line join=round,line cap=round,>=Stealth},
+ edge/.style={draw=ink,line width=.67pt},
+ light/.style={draw=ink!78,line width=.22pt},
+ guide/.style={draw=ink!80,densely dashed,line width=.5pt},
+ call/.style={draw=ink,-{Stealth[length=4pt]},line width=.56pt}}
+\newcommand{\tiles}[6]{%
+ \begin{scope}[shift={(#1,#2)}]
+ \ifnum#3>#4\def\filltype{water}\else\def\filltype{sand}\fi
+ \fill[\filltype] (0,0) rectangle ({#3*#5},{#4*#6});
+ \foreach \j in {0,...,#5}
+   \draw[light] ({#3*\j},0)--({#3*\j},{#4*#6});
+ \foreach \j in {0,...,#6}
+   \draw[light] (0,{#4*\j})--({#3*#5},{#4*\j});
+ \draw[edge] (0,0) rectangle ({#3*#5},{#4*#6});
+ \end{scope}}
+\setlength{\emergencystretch}{1.6em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title[One tile below the area bound]{One tile below the area bound in pallet loading}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 90C27. Secondary 52C15, 68Q25}
+\keywords{Pallet loading, congruent rectangles, area bound, short certificates}
+\date{}
+\begin{document}
+
+\begin{abstract}
+A pallet has integer sides \(W,H\), and each tile has coprime
+integer sides \(a,b\) in either axis-parallel orientation.
+Suppose that \(W\equiv\pm1\pmod a\), \(H\equiv\pm1\pmod b\),
+and the remainder of \(WH\) modulo \(ab\) is positive and less
+than both tile sides. If each wall length has at least two
+representations as a nonnegative integer combination of \(a,b\),
+at most nine rectangular grids hold one fewer tile than the area
+bound. The four choices of signs are independent. Only the last
+tile can remain undecided. With just one representation on one
+wall the loss can be arbitrarily large. For a family of consecutive
+tile lengths we compute this loss and locate the first height
+in a progression at which one fewer tile fits.
+\end{abstract}
+\maketitle
+
+\section{A one-tile interval}
+
+A \(181\times186\) pallet has enough area for \(340\) tiles of
+size \(9\times11\). Figure~\ref{fig:begin} shows how to place
+\(339\) of them. The shorter wall leaves remainder \(1\) modulo
+\(9\), the longer leaves remainder \(-1\) modulo \(11\), and
+each wall can be filled in two ways.
+\[
+ 181=5\cdot11+14\cdot9=14\cdot11+3\cdot9,\qquad
+ 186=6\cdot9+12\cdot11=17\cdot9+3\cdot11 .
+\]
+The last tile is impossible in this example. Indeed, the exact
+criterion of \cite[Theorem 1.1]{Diagonal} for odd \(a\) and
+\(b=a+2\) requires half the even remainder \(6\) to be at
+most \(2\) for these two representation counts. We ask how
+widely the guarantee of \(339\) out of \(340\) extends.
+
+Allow real translations and independent quarter turns, with
+boundary contact and disjoint interiors. A \emph{grid} is a
+rectangle completely filled by edge-to-edge rows and columns of
+tiles in one orientation. A \emph{filling sum} of \(Z\) is a pair
+of nonnegative integers \((i,j)\) with \(Z=ia+jb\).
+Write \(\opt\) for the maximum number of tiles, with no restriction
+on the number of grids.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plate,x=.0365cm,y=.0365cm]
+ \fill[ink] (0,0) rectangle (181,186);
+% BOARD 181 186 9 11 339
+ \tiles{0}{0}{11}{9}{14}{6}
+ \tiles{154}{0}{9}{11}{3}{12}
+ \tiles{0}{54}{9}{11}{3}{12}
+ \tiles{27}{132}{11}{9}{14}{6}
+ \tiles{27}{54}{11}{9}{5}{5}
+ \tiles{27}{99}{9}{11}{6}{3}
+ \tiles{82}{54}{9}{11}{8}{4}
+ \tiles{82}{99}{9}{11}{8}{3}
+% END BOARD
+ \draw[edge] (0,0) rectangle (181,186);
+ \draw[sea,line width=1.25pt] (27,54) rectangle (154,132);
+ \draw[call,preaction={draw=white,line width=1.7pt}] (204,152)--(168,152)--(154,132);
+ \node[anchor=west] at (204,152) {inner rectangle};
+ \node[anchor=west] at (204,140) {\(127\times78\)};
+ \draw[call,preaction={draw=white,line width=1.7pt}] (204,76)--(189,76)--(121,98.5);
+ \node[anchor=west] at (204,76) {\(72\times1\) strip};
+ \draw[call,preaction={draw=white,line width=1.7pt}] (204,117)--(189,117)--(81.5,114);
+ \node[anchor=west] at (204,117) {\(1\times33\) strip};
+\end{tikzpicture}
+\caption{Eight grids hold \(339\) tiles of size \(9\times11\).
+Four outer grids leave the outlined rectangle for four more.
+The two dark strips have total area \(105=99+6\).}
+\label{fig:begin}
+\end{figure}
+
+Let \(a,b\ge2\) be coprime integers in either order.
+The walls \(W,H\) are positive integers. Write
+\begin{equation}\label{eq:area}
+        P=ab,\qquad N=\fl{WH/P},\qquad t=WH-PN.
+\end{equation}
+Assume that both walls admit filling sums, numbering \(p+1\)
+for \(W\) and \(q+1\) for \(H\). Our hypotheses on remainders are
+\begin{equation}\label{eq:hyp}
+ 1\le t<\min(a,b),\qquad
+ W\equiv\varepsilon\pmod a,\qquad H\equiv\delta\pmod b,
+ \qquad \varepsilon,\delta\in\{-1,1\}.
+\end{equation}
+Equivalently, the two pairs of residues are
+\[
+ (W,H)\equiv(\varepsilon,\varepsilon t)\pmod a,\qquad
+ (W,H)\equiv(\delta t,\delta)\pmod b.
+\]
+Indeed multiply the unit residue by \(WH\) in each modulus.
+When a sign is ambiguous either choice is allowed.
+
+\begin{theorem}\label{th:main}
+Under \eqref{eq:hyp}, if \(p,q\ge1\), at most nine grids hold
+\(N-1\) tiles. In particular \(\opt\) is either \(N-1\) or \(N\).
+The layout can be constructed and checked in polynomial time in
+the binary input length. Its description has linear bit length.
+\end{theorem}
+
+The conclusion concerns the reduced dimensions. For original tile
+lengths with greatest common divisor \(g\), first divide all lengths
+by \(g\) and floor the two wall lengths. This preserves the packing
+decision. Indeed after scaling, flooring all lower-left coordinates
+preserves a separation \(x_i+w_i\le x_j\) since \(w_i\) is integral.
+The vertical and wall inequalities work in the same way.
+For the reverse implication multiply coordinates by \(g\).
+
+\subsection*{Relation to earlier results}
+For positive signs we use the four grids of \cite[Section 1]{Crossed}.
+A chain of rectangles from \cite[Section 2]{Corners} reduces the
+mixed signs to that layout. The main geometric issue is the choice
+of gaps for two negative signs when the walls have few filling
+sums. One of the constructions uses a five-grid rectangle where
+each wall has just one filling sum. The others leave only two
+or three narrow strips unused.
+
+A one-tile interval for general residues at a larger scale appears
+in \cite[Section 17]{Uniform}. On boards with both walls at least
+\(2ab\) the best four grids lose at most \(2\min(a,b)-3\) tiles
+relative to the unrestricted optimum \cite[Theorem 1.1]{Four}.
+Here the bound is measured directly from \(N\), for the special
+residues \eqref{eq:hyp}. Section~\ref{sec:failure} uses the
+short-side grid criterion of \cite[Section 12]{Uniform} to show
+why the filling sums matter. A different family of consecutive
+tile sides in \cite[Section 6]{Sample} concerns the orientation
+counts at the area floor, with both walls divisible by \(a\).
+The unrestricted binary decision problem is Problem~55 of
+the Open Problems Project \cite{TOPP}. Theorem~\ref{th:main}
+leaves open the decision for \(N\) in general.
+
+\section{Two layouts with narrow strips}\label{sec:inner}
+
+For use throughout the proof choose the unique multiples
+strictly between \(0\) and \(P\) given by
+\begin{equation}\label{eq:res}
+\begin{array}{c@{\quad}cc}
+    &\text{multiple of }b&\text{multiple of }a\\ \midrule
+ -1 & F\equiv-1\pmod a & G\equiv-1\pmod b\\
+ -t & E\equiv-t\pmod a & D\equiv-t\pmod b .
+\end{array}
+\end{equation}
+The four numbers exist by coprimality and the strict upper bound
+on \(t\). Then
+\[
+       F+G=P-1,\qquad D+E=P-t.
+\]
+Each sum has the indicated residue modulo \(P\), is positive,
+and is at most \(2P-a-b\). Use the complementary lengths
+\begin{equation}\label{eq:positive}
+ S=P-G=F+1,\qquad T=P-F=G+1,\qquad R=P-D,\qquad V=P-E.
+\end{equation}
+In particular \(a\) divides \(S,R\), and \(b\) divides \(T,V\).
+
+\begin{lemma}\label{lem:wall}
+The wall lengths have the following forms.
+\[
+\begin{array}{c@{\qquad}cc}
+ (\varepsilon,\delta)& W-pP&H-qP\\ \midrule
+ (+,+)&T+R&S+V\\
+ (-,+)&F+R&S+E\\
+ (+,-)&T+D&G+V\\
+ (-,-)&F+D&G+E
+\end{array}
+\]
+\end{lemma}
+\begin{proof}
+In a filling sum the least possible coefficient of \(b\) is fixed
+by reduction modulo \(a\), and similarly for \(a\). Subtract the
+two least contributions. What remains is a nonnegative multiple
+of \(P\). If it is \(pP\), distributing those \(p\) whole periods
+between the two contributions gives exactly \(p+1\) filling
+sums. The residues give the displayed entries.
+\end{proof}
+
+\begin{lemma}[Positive signs]\label{lem:plus}
+For \((+,+)\) and \(p,q\ge0\), four grids suffice for \(N-1\).
+\end{lemma}
+\begin{proof}
+Write \(W=C+R,\ H=B+V\), with \(C=T+pP,\ B=S+qP\).
+Cut at \(x=C,\ y=B\). Fill the lower left rectangle with
+\(b\times a\) tiles. Fill the following three rectangles with
+\(a\times b\) tiles, using the lower-left corner of each
+corresponding piece.
+\[
+             R\times(B-1),\qquad (C-1)\times V,\qquad R\times V .
+\]
+Indeed \(B-1=F+qP\) and \(C-1=G+pP\). The omitted area is
+\(R+V=P+t\), exactly the required waste.
+\end{proof}
+
+\begin{lemma}[Five grids]\label{lem:five}
+If \(D<\min(F,T)\), then a rectangle of dimensions
+\((F+R)\times(S+E)\) holds its area floor minus one in at most
+five grids.
+\end{lemma}
+\begin{proof}
+Since \(D<T\) we have \(R>F\), hence \(R\ge S\).
+Since \(D<F\) and \(a\) divides \(S-D\), we have
+\(D+t\le S-a+t\le F\). Thus \(E\ge T\).
+Use the following opposite corners, omitting any zero-area row
+of the table.
+\begin{equation}\label{eq:five}
+\begin{array}{c@{\qquad}cc@{\qquad}c}
+ &\text{lower left}&\text{upper right}&\text{tile}\\ \midrule
+ 1&(0,0)&(F,P)&b\times a\\
+ 2&(0,P+1)&(R,S+E)&a\times b\\
+ 3&(F,0)&(F+R,E)&a\times b\\
+ 4&(R,E)&(F+R,S+E)&b\times a\\
+ 5&(F,E)&(R-1,P)&a\times b
+\end{array}
+\end{equation}
+The height of grid 2 is \(E-T\) and the width of grid 5 is
+\(R-S\), giving the required divisibilities. Below height \(E\)
+grids 1 and 3 meet. From \(E\) to \(P\), grids 1, 5 and 4
+leave one unit of width. From \(P\) to \(P+1\) grid 4 alone
+leaves width \(R\), and above that grids 2 and 4 meet.
+The waste is \(P-E+R=P+t\).
+\end{proof}
+
+The last lemma also covers \((-,+)\) with arbitrary \(p,q\ge0\)
+when \(D<\min(F,T)\). Append first a strip of width \(pP\),
+then one of height \(qP\). In each, split the other dimension
+according to a filling sum and use at most two grids.
+
+\section{From a signed gap to four surrounding grids}
+
+We record a geometric rule from \cite[Section 2]{Corners}.
+A \emph{center} is a grid of \(b\times a\) tiles. Adjacent centers
+may overlap in one projection. The sign of a pair of numbers
+specifies the projection.
+
+\begin{lemma}[Chain of centers]\label{lem:chain}
+Choose widths \(f_0,\ldots,f_m\) divisible by \(b\), heights
+\(g_0,\ldots,g_m\) divisible by \(a\), all positive, and pairs
+\((s_i,z_i)\) of nonzero integers of the same sign,
+\(1\le i\le m\). Suppose
+\begin{equation}\label{eq:tests}
+\begin{aligned}
+ f_{i-1}+s_i,\ f_i+s_i&\in a\Z_{\ge0},&
+ g_{i-1}-z_i,\ g_i-z_i&\in b\Z_{\ge0},\\
+ W&=\sum_{i=0}^m f_i+\sum_{i=1}^m s_i,&
+ H&=\sum_{i=0}^m g_i-\sum_{i=1}^m z_i .
+\end{aligned}
+\end{equation}
+Then at most \(3m+1\) grids fill the board except for \(m\)
+rectangles of sizes \(|s_i|\times|z_i|\).
+The open interiors of those rectangles are disjoint.
+\end{lemma}
+\begin{proof}
+Start the first center at the origin. From a center of size
+\(f\times g\) at \((x,y)\), start the next, of size
+\(f'\times g'\), at
+\[
+           (x',y')=(x+f+s_i,y+g-z_i).
+\]
+Both lower and upper coordinates are nondecreasing by
+\eqref{eq:tests}. The last center ends at \((W,H)\).
+Add grids of \(a\times b\) tiles in the two side rectangles
+\[
+ [x,x']\times[y+g,H],\qquad [x+f,x'+f']\times[0,y'] .
+\]
+The two widths are divisible by \(a\). The heights are divisible
+by \(b\) since all lower edges advance from \(0\) in multiples
+of \(b\), and all upper edges recede from \(H\) in multiples
+of \(b\).
+
+To check the partition, follow the increasing regions
+\[
+       [0,x]\times[0,H]\ \cup\ [x,x+f]\times[0,y+g].
+\]
+The first region is the first center and the last is the board.
+In their successive difference the new center and side grids
+leave exactly the rectangle with opposite corners
+\((x+f,y+g)\) and \((x',y')\). For \(s_i>0\) the side grids
+leave a gap between heights \(y'\) and \(y+g\) in the strip
+\([x+f,x']\). For \(s_i<0\) the new center leaves a gap between
+\(y+g\) and \(y'\) in the strip \([x',x+f]\).
+\end{proof}
+
+\begin{proposition}[Opposite signs]\label{prop:mixed}
+For opposite signs and \(p,q\ge1\), eight grids suffice for \(N-1\).
+\end{proposition}
+\begin{proof}
+Transposing the pallet and exchanging \(a,b\) exchanges the signs.
+Thus take \((-,+)\). In Lemma~\ref{lem:chain} use
+\[
+ \begin{aligned}
+   (f_0,f_1)&=(F,F+(p-1)P),\\
+   (g_0,g_1)&=(S+qP,S+P),\\
+   (s_1,z_1)&=(T+R,S+V).
+ \end{aligned}
+\]
+The width advances are \(P+R\) and \(pP+R\).
+The height advances are \((q-1)P+E\) and \(E\).
+The total dimensions are \(F+R+pP,\ S+E+qP\), as required.
+The gap is the positive-sign board with no extra periods.
+Apply Lemma~\ref{lem:plus} inside it.
+\end{proof}
+
+\section{Two negative signs}\label{sec:both}
+
+Now \(W=F+D+pP,\ H=G+E+qP\).
+We can arrange that \(D<F\). Indeed \(D+E\le F+G\) and
+\(D\ne F\), since \(F\) is not divisible by \(a\).
+If \(D>F\), then \(E<G\), so transpose and exchange \(a,b\).
+As before, \(D<F\) implies \(D+t\le F\) and \(E\ge T\).
+
+\begin{proposition}\label{prop:both}
+For two negative signs and \(p,q\ge1\), at most nine grids
+suffice for \(N-1\).
+\end{proposition}
+\begin{proof}
+The following cases all use Lemma~\ref{lem:chain}.
+Write \(f,g\) for the lists of central widths and heights.
+
+\smallskip
+\noindent\emph{Case 1. \(D<T\).}
+Use one negative gap with
+\[
+ \begin{aligned}
+ f&=(F+P,F+pP),&g&=(G,G+(q-1)P),\\
+ (s_1,z_1)&=(-(F+R),-(S+E)).
+ \end{aligned}
+\]
+The width advances are \(D\) and \(D+(p-1)P\).
+The height advances are \(P+E\) and \(qP+E\).
+In particular the sums in \eqref{eq:tests} give exactly \(W,H\).
+The gap is the rectangle of Lemma~\ref{lem:five}.
+Its five grids together with the four outer grids give the claim.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plate,x=.077cm,y=.077cm]
+ \fill[ink] (0,0) rectangle (54,83);
+% BOARD 54 83 5 7 127
+ \tiles{0}{0}{7}{5}{7}{4}
+ \tiles{0}{20}{5}{7}{1}{9}
+ \tiles{49}{0}{5}{7}{1}{9}
+ \tiles{5}{63}{7}{5}{7}{4}
+ \tiles{5}{20}{7}{5}{2}{7}
+ \tiles{5}{56}{5}{7}{6}{1}
+ \tiles{19}{20}{5}{7}{6}{4}
+ \tiles{35}{48}{7}{5}{2}{3}
+ \tiles{19}{48}{5}{7}{3}{1}
+% END BOARD
+ \draw[edge] (0,0) rectangle (54,83);
+ \draw[rust,line width=1.2pt] (5,20) rectangle (49,63);
+ \draw[guide] (49,20)--(72,14) (49,63)--(72,69);
+ \begin{scope}[shift={(72,14)},scale=1.28]
+  \fill[ink] (0,0) rectangle (44,43);
+  \foreach \x/\y/\xx/\yy/\c/\k in
+     {0/0/14/35/water/1,0/36/30/43/sand/2,
+      14/0/44/28/sand/3,30/28/44/43/water/4,
+      14/28/29/35/sand/5}{
+     \draw[edge,fill=\c] (\x,\y) rectangle (\xx,\yy);
+     \node at ({(\x+\xx)/2},{(\y+\yy)/2}) {\(\k\)};}
+  \draw[rust,line width=1.2pt] (0,0) rectangle (44,43);
+ \end{scope}
+ \node at (27,-4.6) {\(54\times83\) pallet};
+ \node at (100,8.8) {\(44\times43\) inner rectangle};
+\end{tikzpicture}
+\caption{Case 1 for \(5\times7\) tiles, \(p=q=1,\ t=2\).
+The nine grids hold \(127\) tiles. The numbers on the right
+refer to \eqref{eq:five}. The empty strips measure \(30\times1\)
+and \(1\times7\).}
+\label{fig:five}
+\end{figure}
+
+\smallskip
+\noindent\emph{Case 2. \(D\ge T\) and \(2S>P+D\).}
+Put
+\[
+ J=2S-1-P-D=F-G-D,\qquad I=P+t-J .
+\]
+Here \(J\ge0\) by the strict inequality on \(2S\).
+Since \(J\equiv-1\pmod a\), we have \(J\ge a-1\ge t\).
+Equality \(J=t\) is impossible, because \(J\equiv t+1\pmod b\).
+Thus \(t<J<F\), \(0<I<P\) and \(I\equiv-1\pmod b\).
+Use
+\[
+ \begin{aligned}
+ f&=(F,F,F+(p-1)P), &g&=(G,G+P,G+qP),\\
+ (s_1,z_1)&=(-J,-1), &(s_2,z_2)&=(1,I).
+ \end{aligned}
+\]
+The first pair gives width advances \(F-J\) and height advances
+\(T,T+P\). The second gives width advances \(S,S+(p-1)P\)
+and height advances \(G+P-I,G+qP-I\), all of the required form.
+Substitute \(J=F-G-D\) and \(I=P+t-J\) to get \(W,H\)
+in \eqref{eq:tests}. The two empty gaps cost \(I+J=P+t\)
+in area, using seven grids.
+
+\smallskip
+\noindent\emph{Case 3. \(D\ge T\) and \(2S\le P+D\).}
+Here \(T\le D<F\) gives \(2S>P\). Define
+\[
+               Z=3S-P-D,\qquad B=E-T=F-D-t.
+\]
+Then \(0<Z\le S\) and \(a\mid Z\), since \(D<S\) and
+\(2S>P\). Also \(0\le B\le T-2-t<G\), by \(2S\le P+D\),
+and \(b\mid B\). Use
+\[
+ \begin{aligned}
+ f&=(F,F,F,F+(p-1)P),& g&=(G,G,G,G+qP),\\
+ (s_1,z_1)&=(1,G),\quad (s_2,z_2)=(1,G-B),
+       & (s_3,z_3)&=(1-Z,-1).
+ \end{aligned}
+\]
+The first two moves have width advances \(S\), with height
+advances \(0\) and \(B\), respectively. The last move has width
+advances \(S-Z,S-Z+(p-1)P\) and height advances \(T,T+qP\).
+The last center therefore starts at
+\((3S-Z,B+T)=(P+D,E)\), as needed. The three empty strips
+have total area
+\[
+        G+(G-B)+(Z-1)=P+t .
+\]
+The first lower side grid vanishes because the initial height
+advance is zero. Thus at most nine of the ten possible grids
+are needed. This case also works for \(q=0\).
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[plate,x=.107cm,y=.107cm]
+ \fill[ink] (0,0) rectangle (43,34);
+% BOARD 43 34 4 5 72
+ \tiles{0}{0}{5}{4}{3}{1}
+ \tiles{0}{4}{4}{5}{3}{6}
+ \tiles{15}{0}{4}{5}{3}{1}
+ \tiles{12}{5}{5}{4}{3}{6}
+ \tiles{12}{29}{4}{5}{4}{1}
+ \tiles{27}{0}{4}{5}{4}{2}
+ \tiles{28}{10}{5}{4}{3}{6}
+% END BOARD
+ \draw[edge] (0,0) rectangle (43,34);
+ \node at (21.5,-3.9) {Case 2, \(72\) tiles};
+ \begin{scope}[shift={(55,0)},scale=.7234]
+  \fill[ink] (0,0) rectangle (62,47);
+% BOARD 62 47 7 4 103
+  \tiles{0}{0}{4}{7}{5}{1}
+  \tiles{0}{7}{7}{4}{3}{10}
+  \tiles{21}{0}{4}{7}{5}{1}
+  \tiles{21}{7}{7}{4}{3}{10}
+  \tiles{41}{0}{7}{4}{3}{1}
+  \tiles{42}{4}{4}{7}{5}{1}
+  \tiles{42}{12}{4}{7}{5}{5}
+% END BOARD
+  \draw[edge] (0,0) rectangle (62,47);
+  \node at (31,-5.39) {Case 3, \(103\) tiles};
+ \end{scope}
+\end{tikzpicture}
+\caption{Two negative signs and \(p=q=1,\ t=2\).
+The board on the left measures \(43\times34\) and uses
+\(4\times5\) tiles. The empty strips have lengths \(3,19\).
+On the \(62\times47\) board with \(7\times4\) tiles the
+lengths are \(7,3,20\). Both drawings suppress zero-area grids.}
+\label{fig:steps}
+\end{figure}
+
+\begin{proof}[Completion of Theorem~\ref{th:main}]
+Lemmas~\ref{lem:wall} and \ref{lem:plus} and
+Propositions~\ref{prop:mixed} and \ref{prop:both} give the stated
+packings. All parameters follow by modular inversion, multiplication,
+division and comparisons on integers of bit length \(O(L)\),
+where \(L\) is the total input length.
+
+For each grid record its two lower-left coordinates, orientation
+and two repetition counts. Check containment, divisibility and
+positive counts, then require one separating inequality for
+each of the at most \(36\) pairs of grids. Sum the count products.
+These tests use only the stated grid coordinates and original
+lengths. The certificate uses \(O(L)\) bits. Subtracting the counts
+of preceding grids and dividing by the column count gives direct
+access to any specified tile. To meet a smaller request, retain
+the indicated prefix of this order.
+\end{proof}
+
+\section{When one wall has a unique filling sum}\label{sec:failure}
+
+If the shorter side of a tile is \(a\), the short-side grid bound is
+\(\fl{W/a}\fl{H/a}\). In the next family it gives the exact
+shortfall from the area floor. We specialize the full-grid
+criterion of \cite[Section 12]{Uniform} and give its construction
+for these parameters.
+
+\begin{proposition}\label{prop:failure}
+Let \(a\ge3,\ b=a+1\), \(1\le t\le a-2\), \(q\ge0\) and
+\begin{equation}\label{eq:consecutive}
+             W=a(a+t)-1,\qquad H=(q+1)P+a-bt .
+\end{equation}
+The signs are both negative, \(p=0\), and \(H\) has \(q+1\)
+filling sums. If \(t(q+1)\le a-2\), then
+\begin{equation}\label{eq:exact}
+          N-\opt=a-1-t(q+1).
+\end{equation}
+\end{proposition}
+\begin{proof}
+Here \(F=(a-1)b,\ G=a,\ D=ta,\ E=P-tb\). Lemma~\ref{lem:wall}
+gives the filling sums and \eqref{eq:hyp} follows directly.
+Set
+\[
+     w=a+t-1,\qquad h=(q+1)b-t,\qquad x=a-1,\qquad y=a-t.
+\]
+Thus \(W=wa+x,\ H=ha+y\). Each tile origin belongs to one
+of the \(wh\) half-open cells of pitch \(a\) with lower corners
+\((ia,ja)\), \(0\le i<w,\ 0\le j<h\), because the tile extends
+at least \(a\) in both directions. No cell can contain two
+origins without an overlap. This proves \(\opt\le wh\).
+
+Direct expansion gives
+\begin{align*}
+       N-wh &= a-1-t(q+1),\\
+       xh+yw-wh&=(a+1)(a-1-t(q+1))-(a-1-t)\ge0 .
+\end{align*}
+To place \(wh\) tiles, put \(f(k)=\fl{kx/w}\) and \(g(k)=k-f(k)\).
+Use one tile for each pair \(0\le i<w,\ 0\le j<h\),
+with lower-left coordinates
+\[
+       \big(ia+f(i+j)-f(j),\quad ja+g(i+j)-g(i)\big).
+\]
+If the increment \(e_{i+j}=f(i+j+1)-f(i+j)\) is one, use a
+tile \(b\times a\), otherwise \(a\times b\).
+In each row the tiles abut horizontally and span
+\(wa+x=W\). In each column they abut vertically and span at most
+\[
+        ha+\ce{h(1-x/w)}\le ha+y=H .
+\]
+
+For completeness consider tiles in different rows and columns.
+At a fixed \(i\) the horizontal offset \(f(i+j)-f(j)\) takes
+at most two consecutive values, and the analogous fact holds
+for the vertical offset at fixed \(j\). Thus indices differing
+by at least two along an axis ensure separation there, by
+comparing with the abutting intervals on one line.
+It remains to compare diagonal neighbors.
+For \((i,j)\) and \((i+1,j+1)\) put \(k=i+j\).
+The horizontal and vertical clearances are
+\(e_{k+1}-e_j\) and \(e_i-e_{k+1}\).
+For \((i,j)\) and \((i+1,j-1)\) they are
+\(e_{j-1}-e_k\) and \(e_k-e_i\), using the upward clearance
+from the lower tile. In each case two negative clearances would
+require one bit to be both zero and one. This proves
+\(\opt=wh\), hence \eqref{eq:exact}.
+\end{proof}
+
+\begin{corollary}\label{cor:threshold}
+If \(t\mid a-2\) in \eqref{eq:consecutive}, then \(N-1\) tiles fit
+if and only if
+\[
+                 q\ge (a-2)/t-1 .
+\]
+\end{corollary}
+\begin{proof}
+At equality the shortfall in Proposition~\ref{prop:failure} is
+exactly one. Below it the shortfall is larger. Above it append
+whole strips of height \(P\), each tiled by splitting
+\(W=(a-1)b+ta\). Each strip adds \(W\) tiles, exactly the
+increase in \(N\).
+\end{proof}
+
+For instance \(a=5,\ b=6,\ t=1\) gives \(W=29\) and
+\(H=29+30q\). At \(q=0\) the area floor is \(28\) and the optimum
+is \(25\). At \(q=1\) the corresponding counts are \(57\)
+and \(55\). The first height permitting the penultimate count
+is \(89\). More generally with \(t=1\), the shortfall is
+\(a-2-q\) throughout \(0\le q\le a-3\). A single representation
+of the width can therefore cause unbounded loss even when the
+number of height representations tends to infinity.
+
+\section*{Verification and contributions}
+The arguments are written proofs. The accompanying code reads
+the actual grid coordinates, tests disjointness, and locates
+individual tiles. Separate finite checks expand small layouts
+into unit cells, replay the examples in the figures and check
+the signs and filling sums directly. No general packing
+impossibility is inferred from failure of a construction.
+
+Nazeeh Abdul-Hadi chose the problem and directed the investigation,
+verification and presentation. OpenAI Codex developed the arguments,
+programs, text and figures.
+
+\begin{thebibliography}{9}
+\raggedright
+
+\bibitem{Diagonal}
+N. Abdul-Hadi,
+\emph{An exact vacancy threshold for pallet loading with complementary residues},
+manuscript (2026), \href{https://github.com/nazeeh111/open-mathematics/blob/7e4d9dbef56490e56260b198f5fe79e4e36976a1/problems/14-pallet-loading/diagonal-arrays.tex}{Theorem 1.1 and Section 6}.
+
+\bibitem{Crossed}
+N. Abdul-Hadi,
+\emph{Four signed projections and a sharp width for pallet loading},
+manuscript (2026), \href{https://github.com/nazeeh111/open-mathematics/blob/7e4d9dbef56490e56260b198f5fe79e4e36976a1/problems/14-pallet-loading/crossed-slots.tex}{Section 1}.
+
+\bibitem{Corners}
+N. Abdul-Hadi,
+\emph{Recursive pallet loading at two tight bar bounds},
+manuscript (2026), \href{https://github.com/nazeeh111/open-mathematics/blob/7e4d9dbef56490e56260b198f5fe79e4e36976a1/problems/14-pallet-loading/tight-corners.tex}{Section 2}.
+
+\bibitem{Sample}
+N. Abdul-Hadi,
+\emph{Sampling a pallet packing at every scale},
+manuscript (2026), \href{https://github.com/nazeeh111/open-mathematics/blob/7e4d9dbef56490e56260b198f5fe79e4e36976a1/problems/14-pallet-loading/sampled-scales.tex}{Section 6}.
+
+\bibitem{Four}
+N. Abdul-Hadi,
+\emph{The sharp additive loss of four grids in pallet loading},
+manuscript (2026), \href{https://github.com/nazeeh111/open-mathematics/blob/7e4d9dbef56490e56260b198f5fe79e4e36976a1/problems/14-pallet-loading/grid-growth.tex}{Theorem 1.1}.
+
+\bibitem{Uniform}
+N. Abdul-Hadi,
+\emph{Uniform waste bounds and short certificates for pallet loading},
+manuscript (2026), \href{https://github.com/nazeeh111/open-mathematics/blob/7e4d9dbef56490e56260b198f5fe79e4e36976a1/problems/14-pallet-loading/pallet.tex}{Sections 12 and 17}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J. O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 30 December 2026.
+\end{thebibliography}
+\end{document}
+

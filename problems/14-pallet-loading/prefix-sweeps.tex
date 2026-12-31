@@ -1,0 +1,1604 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.13in,includehead]{geometry}
+\usepackage{lmodern,mathtools,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Sweeping the last tile into place in binary pallet loading},pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\res}[2]{[\,#1\,]_{#2}}
+\newcommand{\fl}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\Nat}{\mathbb Z_{\ge 0}}
+\newcommand{\bit}{\operatorname{bit}}
+\newcommand{\Ho}{\mathsf H}
+\newcommand{\Ve}{\mathsf V}
+\definecolor{ink}{HTML}{153342}
+\definecolor{sea}{HTML}{12605F}
+\definecolor{mist}{HTML}{EBF4F5}
+\definecolor{sky}{HTML}{8EC8D0}
+\definecolor{sand}{HTML}{F9E6B9}
+\definecolor{rust}{HTML}{903C13}
+\tikzset{diagram/.style={font=\small,text=ink,line join=round,line cap=round},
+         frame/.style={draw=ink,line width=.75pt},
+         fine/.style={draw=ink!80,line width=.27pt},
+         cut/.style={draw=ink!85,dash pattern=on 2pt off 1.8pt,line width=.51pt}}
+\raggedbottom
+\setlength{\emergencystretch}{1.35em}
+\allowdisplaybreaks[2]
+\title[Sweeping the last tile into place]{Sweeping the last tile into place\\ in binary pallet loading}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15, 90C10}
+\keywords{Pallet loading, packing congruent rectangles, succinct certificates,
+modular inverses, recursive constructions}
+
+\begin{document}
+\begin{abstract}
+Consider packing identical rectangles with either orientation.
+Suppose the pallet width is one unit from a multiple of one
+tile side and the height one unit from a multiple of the other.
+When the remainder at the area bound is positive and at least two
+below both reduced tile lengths, a parameter \(m\) counts how often
+a short modular step wraps around a circle. We give an exact
+test at the area bound if one wall has at least \(2m+3\)
+representations as a sum of tile lengths. With \(p+1,q+1\)
+representations and \(p,q\ge3\), the condition \(pq\ge11(m+1)\)
+suffices. Conversely we obtain a necessary product bound by
+separating large rectangles in an auxiliary packing. Two recursive
+cuts and sweeps of a moving boundary give direct access to tiles.
+Together with a packet compression theorem this gives
+\(O((m+1)^2L)\)-bit certificates for the area bound, where \(L\)
+is the binary input length. With two representations on each
+wall or more, the same conclusion holds for all requested counts.
+\end{abstract}
+\maketitle
+
+\section{Five unused squares}
+
+A \(314\times142\) pallet can hold at most \(579\) rectangles of
+size \(7\times11\) by area. Reaching this count leaves only
+five unit squares. Figure~\ref{fig:open} shows a layout.
+A single number, the height at which the moving boundary
+changes position, will tell us where to place the
+next group. Three downward moves suffice here. On larger
+boards even writing the list of moves can take exponential
+space.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[diagram,x=.0368cm,y=.0368cm]
+ \foreach \x/\y/\w/\h/\u/\v in {
+     0/0/56/44/7/11,
+     0/44/55/21/11/7,
+     0/65/55/56/11/7,
+     0/121/55/21/11/7,
+     56/0/21/44/7/11,
+     55/44/22/21/11/7,
+     55/65/21/77/7/11,
+     77/0/21/66/7/11,
+     76/66/22/21/11/7,
+     76/87/21/55/7/11,
+     98/0/21/88/7/11,
+     97/88/22/21/11/7,
+     97/109/21/33/7/11,
+     119/0/56/11/7/11,
+     119/11/55/21/11/7,
+     119/32/55/56/11/7,
+     119/88/55/21/11/7,
+     118/109/56/33/7/11,
+     175/0/21/11/7/11,
+     174/11/22/21/11/7,
+     174/32/21/110/7/11,
+     196/0/21/33/7/11,
+     195/33/22/21/11/7,
+     195/54/21/88/7/11,
+     217/0/21/55/7/11,
+     216/55/22/21/11/7,
+     216/76/21/66/7/11,
+     238/0/21/77/7/11,
+     237/77/22/21/11/7,
+     237/98/21/44/7/11,
+     259/0/55/21/11/7,
+     259/21/55/56/11/7,
+     259/77/55/21/11/7,
+     258/98/56/44/7/11}{
+    \begin{scope}[shift={(\x,\y)}]
+      \ifnum\u=7 \fill[sand] (0,0) rectangle (\w,\h);
+      \else \fill[sky] (0,0) rectangle (\w,\h);\fi
+      \draw[draw=ink!80,line width=.17pt,xstep=\u,ystep=\v] (0,0) grid (\w,\h);
+      \draw[draw=ink,line width=.32pt] (0,0) rectangle (\w,\h);
+    \end{scope}
+ }
+ \foreach \x/\y in {76/65,97/87,195/32,216/54,237/76}{
+    \draw[draw=white,line width=.8pt,fill=rust] (\x+.5,\y+.5) circle[radius=2.4pt];
+ }
+ \draw[frame] (0,0) rectangle (314,142);
+\end{tikzpicture}
+\caption{An optimum with \(579\) tiles. The five enlarged dots
+mark the lower left corners \((76,65),(97,87),(195,32),(216,54)\)
+and \((237,76)\) of vacant squares. Each pair of neighboring
+upward moves leaves one square.}
+\label{fig:open}
+\end{figure}
+
+In Problem~55 of the Open Problems Project \cite{TOPP}, the
+pallet dimensions, the tile dimensions and the requested number
+of tiles are positive binary integers. Write \(L_{\rm in}\)
+for their combined bit length. Translations may be real and
+each tile may turn through a right angle, keeping its sides
+parallel to the walls. Interiors must be disjoint. A list of
+all lower left corners can be exponentially long. Whether
+every affirmative instance has some polynomial-bit certificate
+checkable in polynomial time remains open \cite{TOPP,Marenco}.
+
+Divide all lengths by the gcd of the tile lengths and round
+the two pallet lengths down. This preserves the answer.
+After scaling, floor each lower coordinate. All separating
+inequalities survive because their offsets are integral.
+Upper wall inequalities survive as well. In the other direction
+scale back. Write \(W,H\) for the resulting wall lengths and
+\(a,b\) for the coprime tile lengths, in either order.
+Throughout our main results \(a,b\ge3\), and
+\begin{equation}\label{base}
+ \begin{gathered}
+ P=ab,\qquad N=\fl{WH/P}>0,\qquad t=WH-NP,\qquad
+ 1\le t\le\min(a,b)-2,\\
+ W\equiv\eta\pmod a,\qquad H\equiv-\theta\pmod b,\qquad
+                    \eta,\theta\in\{-1,1\}.
+ \end{gathered}
+\end{equation}
+Necessarily \(H\equiv\eta t\pmod a\) and
+\(W\equiv-\theta t\pmod b\). An affirmative answer at \(N\)
+requires a full row and a full column since \(t\) is below
+both tile lengths. Accordingly we assume each wall length is
+a \emph{filling sum}, a nonnegative integer combination of \(a,b\).
+Write \(p+1,q+1\) for the numbers of distinct coefficient pairs
+for \(W,H\), respectively. Additional periods of length \(P\)
+raise the corresponding count by one.
+
+
+\subsection{The parameter}
+Let \(\res{x}{z}\) be the least nonnegative residue modulo \(z\).
+Choose the sign \(s\) for which
+\begin{equation}\label{units}
+ h=\res{s b^{-1}}a<a/2,\qquad
+ \ell=\res{-s a^{-1}}b<b/2,\qquad bh-a\ell=s .
+\end{equation}
+The two fractions \(h/a,\ell/b\) differ by \(1/P\) in absolute
+value. For either sign the last equality follows by reducing
+modulo both sides and using the ranges of the two multiples.
+Neither fraction is \(1/2\) as the numerators are units.
+They cannot straddle \(1/2\), since the difference would be at
+least \(1/(2a)+1/(2b)\). This proves existence and uniqueness.
+Set
+\begin{equation}\label{turns}
+             m=\fl{th/a}=\fl{t\ell/b}.
+\end{equation}
+The floors agree since the difference is \(t/P\), less than
+both \(1/a\) and \(1/b\), and neither argument is integral.
+Thus \(m\) counts the complete turns made by taking \(t\) steps
+of size \(h\) on a circle of length \(a\).
+
+\begin{theorem}\label{main}
+Assume \eqref{base} and filling sums on both walls.
+\begin{enumerate}
+\item If one of \(p,q\) is zero, or if \(\max(p,q)\ge2m+2\),
+attainment of \(N\) is decidable in polynomial bit time.
+In these cases it is enough to test the individual vacancy
+levels on both axes as in Section~\ref{levels}.
+\item Put \(p_1=\max(p,q),\ q_1=\min(p,q)\). Every packing
+of \(N\) tiles satisfies
+\begin{equation}\label{necessary}
+                    m+1\le 2pq+p_1+2q_1+1 .
+\end{equation}
+If \(p,q\ge3\), the condition
+\begin{equation}\label{sufficient}
+                             pq\ge11(m+1)
+\end{equation}
+suffices. The constructions in these two parts take
+\(O(L_{\rm in})\) bits. They can be verified, and any one tile
+located, in polynomial bit time.
+\item Every attainable \(N\) has a certificate of
+\(O((m+1)^2 L_{\rm in})\) bits verifiable in polynomial
+time in its length and the input length together. Decision for
+\(N\) is fixed-parameter tractable in \(m\). If \(p,q\ge1\),
+these certificate and decision conclusions hold for every
+requested count.
+\end{enumerate}
+\end{theorem}
+
+Thus, for example, bounding \(m\) by a polynomial in the input
+length gives polynomial-bit certificates, even if the waste,
+the dimensions and both numbers of filling sums are exponential.
+When \(p,q\ge3\), \eqref{necessary} implies
+\(pq\ge9(m+1)/28\). The constants in this and
+\eqref{sufficient} leave a range where the product alone
+does not give an answer.
+
+\subsection{Relation to earlier results}
+The two residue bounds of Barnes \cite{Barnes} are tight at
+\(N\) under \eqref{base}. For the case \(\eta=1,\theta=-1\),
+the last corollary in \cite[Section~18]{Uniform} gives a
+two-sided area estimate on this scale with a large constant
+on the sufficient wall lengths. The signed projections in
+\cite{Four} give a sharper first width in certain ranges with
+\(q=1\). The exact test in \cite{Arrays} treats specific signs
+and odd tile lengths differing by two. The recursive chains of
+\cite{Corners} give a sufficient product bound under logarithmic
+lower bounds on both counts. In the present case the auxiliary
+rectangle there has sides \(1,t\), and its weight bound uses
+\(t\max(h/a,\ell/b)\), strictly between \(m\) and \(m+1\).
+Its necessity result concerns the specified chain grammar.
+
+We use the change of coordinates in \cite{Packets} to get an
+obstruction for arbitrary packings. For the converse we use a
+sweep inside each gap of a recursive step. Compression by a
+bounded number of different children is inherited from
+\cite{Chains,Corners}. The sweep lets a child use very few
+height periods. We also use the short-strip construction
+\cite{Strips} for the longer first vertical step, and the
+nine-grid bound \cite{Below} for one fewer tile.
+
+
+\section{The levels available to the vacancies}\label{levels}
+
+Normalize the signs for this section by making the first
+vertical step positive. Define
+\begin{align*}
+ U&=\res{\theta b^{-1}}a, & L&=\res{-\theta a^{-1}}b,
+ &d&=\eta\theta,\qquad bU-aL=\theta,\\
+ M&=\fl{tU/a}=\fl{tL/b}, & r&=\res{tL}b, & z&=\res{dtU}a .
+\end{align*}
+We have \(M=m\) when \(\theta=s\), and \(M=t-1-m\)
+otherwise. Writing \(W=aX+\eta,\ H=bY-\theta\), we obtain
+\begin{equation}\label{walls}
+        X=L_d+bp+r,\qquad Y=U+aq+z,\qquad
+                    L_+=L,\quad L_-=b-L .
+\end{equation}
+For example the least contribution to \(W\) from lengths \(b\)
+in a filling sum is \(F=b\res{\eta b^{-1}}a=aL_d+\eta\).
+The remaining coefficient of \(a\) has residue \(r\) modulo
+\(b\), and subtracting \(b\) from it is possible \(p\) times.
+Similarly \(G=aL=bU-\theta\) is the least contribution from
+lengths \(a\) to \(H\). These formulas recover \(p,q\)
+by modular inversion and division on the reduced input.
+
+\subsection{The anchor board}
+We recall the reduction in \cite[Lemmas~2.1--2.3]{Packets}.
+It is an equivalence for ordinary packings, with the vacancy
+locations free. Work on the \(X\times Y\) board with integer
+coordinates. A signed box has a horizontal and a vertical sign.
+Its horizontal length is \(L\) for \(+\) and \(b-L\) for \(-\).
+Its vertical length is \(U\) for \(+\) and \(a-U\) for \(-\).
+The signed boxes have disjoint interiors. The rest of the board
+consists of unit cells. A row bit \(i\) starts at \((1-d)/2\),
+changes at the boxes by their horizontal signs, and ends at
+\((1+d)/2\). A column bit \(k\) starts at zero at the bottom,
+changes by vertical signs and ends at one. All values must
+stay in \(\{0,1\}\).
+
+An edge of anchor abscissa \(x\) with bit \(i\), or ordinate
+\(y\) with bit \(k\), goes to the physical position
+\begin{equation}\label{lift}
+          ax+\theta i+(\eta-\theta)/2,\qquad by-\theta k ,
+\end{equation}
+respectively. Each signed box is a grid of \(b\times a\)
+tiles, and each remaining cell a single \(a\times b\) tile.
+At each vertex with four distinct incident rectangles require
+\begin{equation}\label{test}
+                     \Delta_y i\,\Delta_x k\ge0 .
+\end{equation}
+Here the first difference is the bit on the vertical cut above
+the vertex minus the one below, and the second is the bit on
+the horizontal cut to its right minus the one to its left.
+The two possible edge positions on either axis differ by one.
+On the resulting unit square the four incident rectangles have
+total multiplicity \(1-\Delta_y i\,\Delta_x k\). A spanning
+rectangle or a boundary point needs no test. Elsewhere the
+covering multiplicity is one. In particular every product
+of one gives a vacancy. If \(S\) is the sum of the products
+of the two signs over the boxes, then the total waste is
+\(S-d\).
+
+For necessity, the vacancy residues modulo \(a\) fill a single
+column of length \(t\), and modulo \(b\) a single row of length
+\(t\). This follows from equality in the two vacancy tables.
+The competing products have sizes \((a-1)(a-t)\) and
+\((b-1)(b-t)\), strictly larger. Retaining only the two
+endpoint residues in each narrow direction turns an arbitrary
+integral packing into the boxes and cells above. When
+\(\theta=-1\), both bits in the convention of \cite{Packets}
+are complemented. The product test is unchanged.
+
+\begin{lemma}[Level test]\label{level}
+Attainment of \(N\) requires the following test on both orders
+related by interchanging the walls and the moduli together.
+\begin{enumerate}
+\item If \(q=0\), require \(d=1\) and \(M=0\).
+\item If \(q=1\), require
+\begin{equation}\label{row}
+                  \res{-dja}U\le z\qquad(0\le j\le M).
+\end{equation}
+\item If \(q\ge2\), no further condition is imposed by this test.
+\end{enumerate}
+It is decidable in polynomial bit time.
+\end{lemma}
+\begin{proof}
+If \(q=0\), a column contains exactly one box. Three alternating
+boxes require at least \(a+U\) units of height, while \(Y=U+z\)
+is smaller. Every box therefore has vertical sign \(+\) and
+height \(U\). Adding horizontal signs over the rows gives
+\(U(t+d)=dY\), impossible for \(d=-1\). For \(d=1\) it forces
+\(M=0\).
+
+At a vacancy of anchor height \(v\), the vertical bits at its
+two sides differ. One of them has reached one, the other must
+still reach one. Thus at least one positive box of height \(U\)
+lies below the cut and another above it. We obtain
+\[
+                             U\le v\le Y-U .
+\]
+The physical bottom ordinate of this vacancy is
+\(bv-1+(1-\theta)/2\). Modulo \(a\) the \(t\) ordinates are
+\(0,\ldots,t-1\) for \(\eta=1\), and
+\(-1,\ldots,-t\) for \(\eta=-1\). Hence \(v-U\) runs through
+the following residues modulo \(a\), once each,
+\[
+ \begin{cases}
+             0,U,\ldots,(t-1)U,&d=1,\\
+             -U,-2U,\ldots,-tU,&d=-1 .
+ \end{cases}
+\]
+For \(q\ge2\) the permitted interval includes every residue.
+For \(q=1\) each least representative must be at most \(a+z-U\).
+
+In the positive case the last representative before crossing
+\(ja\), \(1\le j\le M\), is \(a-U+\res{-ja}U\). The final
+incomplete group, if present, ends at \(z-U\). In the negative
+case the largest representative in each decreasing group is
+\(a-U+\res{ja}U\) for \(0\le j\le M\). These formulas give
+\eqref{row}. When \(z<U-1\), the number of failures is
+\[
+ \sum_{j=0}^{M}
+ \left(\fl{\frac{-dja+U-1-z}{U}}-\fl{\frac{-dja}{U}}\right).
+\]
+For larger \(z\) all levels pass.
+To sum \(\fl{(cj+v)/u}\) over \(0\le j<n\), extract the
+linear quotients so \(0\le c,v<u\). Put
+\((n',v')=\operatorname{divmod}(nc+v,u)\).
+If \(n'=0\) the remaining sum is zero. Otherwise it equals
+\(\sum_{j=0}^{n'-1}\fl{(uj+v')/c}\), by counting pairs with
+\(1\le i\le\fl{(cj+v)/u}\) first by \(i\) in reverse order.
+The moduli follow the Euclidean algorithm. Finally transposition
+sends \((a,b,\eta,\theta,p,q)\) to
+\((b,a,-\theta,-\eta,q,p)\).
+\end{proof}
+
+
+\section{Sweeping one step of the boundary}\label{sweeps}
+
+In the anchor board traverse vertical strips, called slabs,
+from left to right. At each interface the horizontal bit is
+one in a prefix of rows, read from the bottom, and zero above.
+Write \(v\) for the height of the prefix. If \(d=1\) we start
+at zero and want to finish at \(Y\). For \(d=-1\) we start
+at \(Y\) and want to finish at zero.
+
+\begingroup
+\renewcommand{\descriptionlabel}[1]{\hspace\labelsep\normalfont\bfseries#1}
+\begin{description}
+\item[Upward move.] Use width \(L\) and put one positive-positive
+box between heights \(v\) and \(v+U\), spanning the slab.
+Increase \(v\) by \(U\).
+\item[Downward move of order \(j\ge1\).] Use width \(b-L\).
+In the interval \([v-ja-U,v)\) stack boxes spanning the slab,
+all with horizontal sign minus. Alternate vertical signs, starting
+and ending with a plus. There are \(j+1\) boxes of height \(U\)
+and \(j\) of height \(a-U\). Decrease \(v\) by \(ja+U\).
+\end{description}
+\endgroup
+Use unit cells elsewhere in each slab. Both moves are allowed
+only if the new height stays in the board.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[diagram]
+\begin{scope}[x=.248cm,y=.312cm]
+ \fill[mist] (0,0) rectangle (45,13);
+ \foreach \x/\v in {0/4,17/1,37/0}{
+   \draw[fill=sky,draw=ink] (\x,\v) rectangle ++(8,2);
+   \draw[fill=sand,draw=ink] (\x,\v+2) rectangle ++(8,5);
+   \draw[fill=sky,draw=ink] (\x,\v+7) rectangle ++(8,2);
+   \node at (\x+1.7,\v+4.5) {\(\scriptstyle --\)};
+   \node at (\x+4,\v+1) {\(\scriptstyle -+\)};
+   \node at (\x+4,\v+8) {\(\scriptstyle -+\)};
+ }
+ \foreach \x/\v in {8/4,11/6,14/8,25/1,28/3,31/5,34/7}{
+   \draw[draw=ink,fill=sky] (\x,\v) rectangle ++(3,2);
+ }
+ \foreach \x/\v in {0/13,8/4,11/6,14/8,17/10,25/1,28/3,31/5,34/7,37/9,45/0}{
+   \draw[cut] (\x,0)--(\x,13);
+   \node[above] at (\x,13.22) {\scriptsize\(\v\)};
+ }
+ \draw[draw=rust,line width=1.1pt] (0,13)--(8,4)--(17,10)--(25,1)--(37,9)--(45,0);
+ \foreach \x/\v in {11/6,14/8,28/3,31/5,34/7}
+   \filldraw[draw=white,fill=rust,line width=.65pt] (\x,\v) circle[radius=2.3pt];
+ \draw[frame] (0,0) rectangle (45,13);
+ \node[above] at (22.5,14.35) {Height of the prefix};
+ \foreach \x/\lab in {4/{down},12.5/{three up},21/{down},31/{four up},41/{down}}
+    \node[below=2pt] at (\x,0) {\footnotesize\lab};
+\end{scope}
+\end{tikzpicture}
+\caption{The anchor board for Figure~\ref{fig:open}.
+The line joins the successive prefix heights and the dots mark
+the five upward contacts. Each downward slab has width eight
+and contains three signed boxes. The upward slabs have width
+three and contain one \(++\) box each.}
+\label{fig:walk}
+\end{figure}
+
+\begin{lemma}\label{path}
+A sequence ending at the required height, using width \(X\)
+and having no two consecutive downward moves, gives a packing.
+Its vacancies correspond exactly to consecutive upward moves.
+\end{lemma}
+\begin{proof}
+Alternation in a column holds within a single slab. In each row
+a move changes the bit with the correct sign. Inside a slab
+there is no jump of the vertical bit across any vertical cut.
+At the interface between slabs the horizontal bit can change
+only at the prefix end, where its difference above minus below
+is \(-1\). The vertical bit to the left is one after an upward
+move and zero after a downward move, by the top and bottom
+bits of the stacks. The bit on the right is zero before an
+upward move and one before a downward move. Thus the vertical
+differences for consecutive moves up-up, up-down, down-up
+are \(-1,0,0\) respectively. At a wall there is no test,
+and a pair of upward moves has its common height strictly
+between the walls. This proves the assertion by \eqref{test}.
+\end{proof}
+
+For Figure~\ref{fig:walk}, take \(a=7,b=11,\eta=-1,\theta=1\).
+Then \(U=2,\ L=3,\ X=45,\ Y=13,\ p=3,\ q=1\).
+The first downward move leaves height \(4\), even though
+\(4\bmod U=0\). The two further downward moves leave heights
+\(1\) and \(0\).
+
+
+\begin{theorem}[Width used by a sweep]\label{sweep}
+Suppose the level test holds in the given order. A sufficient
+number \(p_*\) of width periods is given by the table.
+\[
+\begin{array}{c|c|c}
+ & d=1 & d=-1\\ \hline
+ q=0 & 0\ \text{if } M=0 & \text{excluded}\\
+ q=1 & M+\max(0,M-1) & 2M+1\\
+ q\ge2 & M+\max\bigl(0,\fl{(M-2)/(q-1)}\bigr)
+       & M+1+\fl{M/(q-1)}
+\end{array}
+\]
+For \(p\ge p_*\) a sweep and at most four additional grids
+attain \(N\). No minimality of the displayed widths is assumed.
+\end{theorem}
+\begin{proof}
+For \(d=1\) use \(g=\min(M,q)\) height periods.
+For \(d=-1\) use \(g=q\ge1\). In this proof \(Y'=U+ga+z\)
+is the working height. For the negative sign first make a
+downward move of order \(g\), leaving height \(z\). For the
+positive sign start at height zero.
+
+We have a total of \(R\) further units of downward order to
+allocate, where
+\[
+ R=\begin{cases}M-g&d=1,\\M+1&d=-1.\end{cases}
+ \qquad K=\max(1,g-1).
+\]
+Split \(R\) into successive parts of size \(K\), except that
+the last part may be smaller. For a part \(j\), move upward
+until the first height at least \(ja+U\), then take a downward
+move of order \(j\). Each such group starts below \(a\) and
+finishes in \([0,U)\), so it includes at least one upward
+move. Its maximum height is at most \(ja+2U-1\). If \(g\ge2\)
+this is at most \(Y'\), since \(j\le g-1\) and \(U<a\).
+
+For \(g=0\) no parts occur. For \(g=1\) each part has size
+one. After \(j\ge1\) such parts the height is
+\(\res{-ja}U\) for the positive sign, and
+\(\res{(M+1-j)a}U\) for the negative sign since
+\(z=(M+1)a-tU\) in that case. These residues are at most
+\(z\) by \eqref{row} whenever there are parts. The height just
+before the downward move is therefore at most \(a+U+z\).
+This is why the test on individual vacancy levels suffices.
+
+For \(d=-1\) the final height is zero. For \(d=1\) complete
+the path by upward moves to \(Y'\). This is possible because
+\(Y'=(t+1)U-Ra\), and the current height is congruent to
+\(-Ra\) modulo \(U\) and is below \(U\).
+Let \(J=\lceil R/K\rceil\). The numbers of upward and downward
+moves are \(t+1+J,J\) for the positive sign and \(t+J,1+J\)
+for the negative sign, by summing the changes of height.
+Thus exactly \(t\) upward contacts occur. The total anchor
+width is \(L_d+r+b(M+J)\). Substituting \(J\) gives the table.
+By Lemma~\ref{path} this is an actual packing.
+
+An unused height period is a strip of height \(P\). Tile all
+such height together by a filling sum of the working width.
+Now tile all unused width periods by a filling sum of the full
+height. Each addition needs at most two grids.
+\end{proof}
+
+\begin{corollary}\label{allwidth}
+If \(q=0\), or if \(p\ge2m+2\), the level test in the given
+order is necessary and sufficient.
+\end{corollary}
+\begin{proof}
+The zero case and the case \(\theta=s\) follow immediately.
+Otherwise put \(e=s\eta\). Now \(U=a-h,\ z=\res{eth}a\).
+For \(q=1\) the condition on \(v-U\) in Lemma~\ref{level}
+asks that the residues
+\(\res{jh}a\) for \(1\le j\le t\) if \(e=1\), or
+\(\res{-jh}a\) for \(0\le j<t\) if \(e=-1\), be at most
+\(h+z\). These are exactly the hypotheses on rows in
+\cite[Theorem~2.1]{Strips}. That theorem supplies an indexed
+packing for \(p\ge2m+2\), also for \(q\ge2\) without the
+row restriction. Transposition proves part~1 of
+Theorem~\ref{main}.
+\end{proof}
+
+
+\subsection{Locating a single tile}\label{rank}
+The path can have exponentially many moves. Here is a way
+to read it without storing the successive heights. Put
+\(c=[d=-1]\), \(w=cz\), with brackets denoting indicators.
+For the first \(j\) complete groups, \(0\le j\le J\), set
+\[
+ B_j=\min(jK,R),\qquad v_0=w,\qquad
+ v_j=\res{w-aB_j}U\quad(j>0).
+\]
+The initial downward move, if present, is included before
+group one. The number of upward moves so far, the width
+used and the number of tiles are respectively
+\begin{align}
+  n_j&=j+(v_j-w+aB_j)/U, \notag\\
+  x_j&=Ln_j+(b-L)(j+c),\notag\\
+  T_j&=x_jY'-\theta\bigl(B_j+j+c(g+1)\bigr).
+  \label{prefix}
+\end{align}
+The first formula sums the height changes. For the last,
+an upward slab contributes \(LY'\) tiles. A downward slab
+of order \(k\) contributes \((b-L)Y'-\theta(k+1)\).
+Indeed a horizontal-negative, vertical-positive box contains
+\((a-U)L\) tiles and has anchor area \((b-L)U\). The difference
+is \(-\theta\). Every other kind used here has grid capacity
+equal to its anchor area.
+
+Use zero-based indices. The initial segment of length \(T_0\)
+is explicit. Binary search in the increasing values \(T_j\)
+then locates a group or the final upward run. Use \(n_{j+1}-n_j\)
+and division by \(LY'\) to locate an upward slab or the downward
+slab that follows. Within a slab first take the unit cells below
+the stack, then the signed boxes from bottom to top, then the
+remaining unit cells. A downward stack consists of \(k\)
+pairs of boxes followed by one box of positive vertical sign.
+Each pair contains \(b(a-U)\) tiles, so one division locates
+the pair. Formula~\eqref{lift} gives the position of the chosen
+grid. One more division gives the row and column of the tile.
+All numbers used have \(O(L_{\rm in})\) bits.
+
+\section{Separating large boxes}\label{separation}
+
+We now seek obstructions to \emph{any} packing. Use the smaller
+steps \(\ell,h\) from \eqref{units}. If \(\theta\ne s\)
+complement both bits of Section~\ref{levels}, so that a positive
+sign always means the smaller length. This leaves
+\eqref{test} unchanged. Write
+\begin{gather*}
+ e=s\eta,\quad f=s\theta,\quad
+ \delta=[e=-1]+[f=-1],\quad
+ \rho=t\ell/b-m,\quad \zeta=th/a-m,\\
+ x=X-e\ell=b(p+\delta+f\rho),\qquad
+ y=Y-fh=a(q+\delta+e\zeta).
+\end{gather*}
+The two identities follow from \eqref{walls}, using
+\(0<\rho,\zeta<1\). Let \(A,B,C,D\) be the counts of
+boxes with signs \(++,+-,-+,--\), respectively. In this
+section a \emph{large box} has signs \(--\) and anchor size
+\((b-\ell)\times(a-h)\).
+
+\begin{lemma}\label{count}
+The large-box count satisfies
+\begin{equation}\label{testboxes}
+ \max\{0,m-e(q+\delta),m-f(p+\delta)\}
+ \le D\le (xy+t\ell h)/P .
+\end{equation}
+\end{lemma}
+\begin{proof}
+The sign sum \(S=A-B-C+D\) is \(t+ef\).
+Summing signs on rows and columns gives
+\[
+      eY=hS+a(B-D),\qquad fX=\ell S+b(C-D)
+\]
+as in \cite[Lemma~3.3]{Packets}. Hence
+\(D-B=m-e(q+\delta)\) and \(D-C=m-f(p+\delta)\).
+By summing the four types of area, the total occupied by
+signed boxes is
+\[
+           PD-\ell h S+e\ell Y+fhX\le XY .
+\]
+Rearrangement gives the upper bound.
+\end{proof}
+
+\begin{lemma}\label{distance}
+Around each large-box center draw an enlarged rectangle of size
+\(b\times a\). They all lie in a common \(x\times y\)
+rectangle. If two centers have absolute coordinate differences
+\(\xi<b,\ \upsilon<a\), then
+\[
+                      \xi\ge b-\ell,\qquad \upsilon\ge a-h .
+\]
+\end{lemma}
+\begin{proof}
+On any row meeting two large boxes there must be a positive
+horizontal step between them. Thus their centers have horizontal
+distance at least \(b\). If \(e=1\) there must also be a
+positive step before the first and after the last large box.
+It follows that enlarging by \(\ell/2\) on each side leaves
+the enlarged rectangles in the interval
+\([e\ell/2,X-e\ell/2]\), including when \(e=-1\).
+The same argument in columns gives
+\([fh/2,Y-fh/2]\). Finally, \(\upsilon<a-h\) would give a
+common row and \(\xi<b-\ell\) a common column. This proves
+both statements.
+\end{proof}
+
+
+\begin{proposition}\label{bin}
+Put \(\pi=p+[e=-1]\), \(\chi=q+[f=-1]\).
+If \(x<b\) or \(y<a\) then \(D=0\). Otherwise
+\begin{align*}
+ R_x&=1+\fl{(x-b)/(b-\ell)},&
+ R_y&=1+\fl{(y-a)/(a-h)},\\
+ D&\le\min\{R_x\chi,R_y\pi\}\le 2\pi\chi .
+\end{align*}
+In particular \eqref{necessary} holds.
+\end{proposition}
+\begin{proof}
+The centers are confined to intervals of lengths \(x-b,y-a\).
+We have \(\fl{x/b}=\pi,\ \fl{y/a}=\chi\).
+Partition the horizontal center range into half-open intervals
+of length \(b-\ell\), starting at the left endpoint and
+including the final point in a new interval if necessary.
+Within one interval the vertical separation is at least \(a\),
+so it contains at most \(\chi\) centers. Also
+\(x-b<\pi b<2\pi(b-\ell)\). This gives the first estimate
+and the other follows by transposition.
+
+Suppose \(p\ge q\). Substituting \(D\le2\pi\chi\) into
+\eqref{testboxes}, the four upper bounds on \(m+1\) in sign
+order \(++,+-,-+,--\) are respectively
+\[
+             2pq+q+1,\quad 2pq+p,\quad 2pq+q,\quad
+                          2pq+p+2q+1.
+\]
+This proves \eqref{necessary}.
+\end{proof}
+
+\subsection{An area charge at the corners}
+In each enlarged rectangle cut a triangle with legs \(\ell,h\)
+off each of its four corners. The resulting octagons have
+disjoint interiors. Indeed overlap would require
+\(\xi<b,\ \upsilon<a\) and
+\[
+             \xi/\ell+\upsilon/h < b/\ell+a/h-2
+\]
+by the two opposite diagonal supporting lines. This contradicts
+Lemma~\ref{distance}. Thus
+\begin{equation}\label{octagon}
+                        D(P-2\ell h)\le xy .
+\end{equation}
+
+\begin{example}\label{octex}
+For \(49\times52\) tiles on \(8\,574\times8\,529\), one has
+\[
+ t=46,\quad s=\eta=\theta=-1,\quad
+ \ell=17,\quad h=16,\quad m=15,\quad p=q=3.
+\]
+Here \(x=158,\ y=148\). The signed lower bound requires twelve
+large boxes. The upper bound in \eqref{testboxes} allows fourteen
+and both strip counts in Proposition~\ref{bin} allow twelve.
+But twelve octagons need \(12\cdot2\,004=24\,048\) units of area
+where only \(23\,384\) are available. This excludes the area
+limit of \(28\,700\). The construction of \cite[Theorem~1.1]{Below}
+gives \(28\,699\) tiles.
+\end{example}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[diagram]
+ \begin{scope}[x=.087cm,y=.087cm]
+   \fill[mist] (0,0) rectangle (52,49);
+   \filldraw[fill=sky,draw=sea,line width=.8pt]
+   (0,16)--(17,0)--(35,0)--(52,16)--(52,33)--(35,49)--(17,49)--(0,33)--cycle;
+   \draw[cut] (0,0) rectangle (52,49);
+   \draw[frame,fill=white] (8.5,8) rectangle (43.5,41);
+   \node at (26,24.5) {\(35\times33\)};
+   \draw[ink,thin] (0,51)--(0,54) (17,51)--(17,54) (-2,33)--(-5,33) (-2,49)--(-5,49);
+   \node at (8.5,53) {\footnotesize \(17\)};
+   \node[left] at (-1,41) {\footnotesize \(16\)};
+   \node[below=4pt] at (26,0) {The octagon};
+ \end{scope}
+ \begin{scope}[shift={(6.15cm,.07cm)},x=.044cm,y=.044cm]
+  \foreach \x/\y in {0/31,44/0,44/62}{
+    \filldraw[fill=sky,fill opacity=.52,draw=ink] (\x,\y) rectangle ++(53,37);
+    \fill[ink] (\x+26.5,\y+18.5) circle[radius=1.7pt];
+  }
+  \draw[draw=rust,fill=sand,line width=.6pt] (53,38) rectangle (86,61);
+  \node at (69.5,49.5) {\footnotesize \(K\)};
+  \node[below=3pt] at (48.5,0) {Two neighbors};
+ \end{scope}
+\end{tikzpicture}
+\caption{Left, Example~\ref{octex}. The \(35\times33\) box
+is enlarged to \(52\times49\) and the corners are cut away.
+Right, the empty rectangle of area \(K\) forced by two
+overlaps on the right. Here \(a=37,b=53,\ell=10,h=7\).}
+\label{fig:oct}
+\end{figure}
+
+
+\subsection{Paying for two overlaps on the same side}
+There is a stronger charge that also accounts for open regions
+between neighboring rectangles. Put
+\[
+       J=\ell h,\qquad K=(b-2\ell)(a-2h),\qquad
+       R=\min(R_x,R_y).
+\]
+
+\begin{theorem}\label{fork}
+If \(D>0\), put \(c=\lceil D/R\rceil\) and
+\(v=\max\{\lceil 2\sqrt{D}\rceil,2c\}\). Then
+\begin{equation}\label{charge}
+ xy\ge
+ \begin{cases}
+ D(P-J)+J+(c-1)\min(J,K-J),& K\ge J,\\
+ 2D(b-\ell)(a-h)+K+v(J-K),& K<J .
+ \end{cases}
+\end{equation}
+These tests can use the positive lower bound of \eqref{testboxes}
+in place of \(D\), since the expressions are nondecreasing.
+\end{theorem}
+\begin{proof}
+Join two centers when the enlarged rectangles overlap in their
+interiors. By Lemma~\ref{distance}, each overlap has area at
+most \(J\). From any center there is at most one neighbor in
+each open quadrant. Indeed, two in the same quadrant would
+differ by less than \(\ell,h\) in the two coordinates, which
+is impossible. There are no ties along the axes.
+
+Orient every edge to the right. Let \(E\) count edges, \(V\)
+vertices with two outgoing edges and \(S\) vertices with none.
+Then \(E=D-S+V\), and \(S\ge1\). At every two-way departure
+there is an empty open rectangle of area \(K\). With that center
+at the origin it is
+\begin{equation}\label{empty}
+   (b/2,3b/2-2\ell)\times(-a/2+h,a/2-h).
+\end{equation}
+It lies in the container since there is a neighbor to the right.
+A rectangle covering a point of it in its interior would have
+center \((u,w)\) with \(0<u<2b-2\ell,\ |w|<a-h\).
+Thus \(u\ge b\). If \(w\ge0\), its differences from the
+northeast neighbor would be strictly below \(b-\ell\) and \(a\),
+respectively. This contradicts Lemma~\ref{distance}.
+Use the southeast neighbor if \(w<0\). The rectangles in
+\eqref{empty} for distinct origins have disjoint interiors
+by the same separation. This proves
+\begin{equation}\label{net}
+       xy\ge DP-EJ+VK
+           =D(P-J)+SJ+V(K-J).
+\end{equation}
+
+Reflecting the picture, we can assume that \(V\) is at least
+the number of vertices with two incoming edges. For \(K\ge J\),
+keep at most one outgoing edge at each vertex, then at most
+one incoming edge. This removes at most \(2V\) edges, leaving
+a disjoint union of at most \(D-E+2V=S+V\) directed paths,
+counting isolated vertices. Each path uses at most \(R_x\)
+vertices by horizontal separation along its edges.
+If \(R=R_y<R_x\), first interchange the axes for this whole
+argument. Thus \(S+V\ge c\), proving the first inequality.
+
+For \(K<J\), separate the edges into those going northeast
+and those going southeast. In each class the graph is a union
+of paths, each with at most \(R\) vertices since both coordinates
+are monotone and both step sizes bounded below. Let \(u_1,u_2\)
+be their respective path counts, including isolated vertices in
+each class. A path from each class can have at most one common
+vertex since their orders in height are opposite. Thus
+\(u_1u_2\ge D\) and \(u_1+u_2\ge v\). Consequently
+\(E=2D-u_1-u_2\le 2D-v\). Substituting
+\(V=E-D+S\) into \eqref{net} gives
+\[
+      xy\ge D(P-K)-E(J-K)+SK
+          \ge D(P-2J+K)+v(J-K)+K .
+\]
+Now \(P-2J+K=2(b-\ell)(a-h)\).
+\end{proof}
+
+
+\begin{remark}
+For the pairwise restriction in Lemma~\ref{distance} alone the
+best possible leading coefficient of \(D\) in \eqref{charge} is
+\(\min(P-J,2(b-\ell)(a-h))\). To see this, consider the lattices
+with respective generating pairs
+\[
+      (b,h),\ (\ell,a)\qquad\text{and}\qquad
+      (b-\ell,a-h),\ (b-\ell,h-a).
+\]
+For the first lattice a difference with coefficients of like
+signs clears at least one full length. With opposite signs,
+unequal absolute coefficients clear one full length as well.
+Equal absolute coefficients give multiples of
+\((b-\ell,h-a)\). For the second lattice both coordinates
+are multiples of the contracted lengths with the multipliers
+of the same parity. This proves the pairwise restriction.
+Retain all centers whose enlarged boxes fit in a large square.
+Only a boundary strip of bounded width affects the count by
+fundamental parallelograms. The two determinants give the
+claimed sharpness for this relaxation. Filling the spaces
+between these boxes imposes additional restrictions.
+\end{remark}
+
+\begin{example}\label{stronger}
+The improvement over \eqref{octagon} holds on an infinite family.
+For a positive multiple \(u\) of six put
+\[
+ D_0=7u^2/6,\quad k=D_0+u+1,\quad
+ a=3k+1,\quad b=3k+4,\quad t=3k-2 .
+\]
+Take \(p=q=u,\ \eta=\theta=-1\). Then \(s=-1\), \(e=f=1\),
+\(h=k,\ \ell=k+1\). Since \(t\ell=(k-1)b+2\) and
+\(th=(k-1)a+1\), we have \(m=k-1,\ x=ub+2,\ y=ua+1\).
+The lower bound requires \(D\ge D_0\).
+
+We have \(K>J\) and \(1/10<J/P<1/9\) since \(k\ge49\).
+From \(a,b>3u^2\) we get
+\[
+ \frac{xy}{P}<u^2+\frac1u+\frac1{u^4}
+       <\frac{28}{27}u^2 < D_0(1-J/P).
+\]
+Thus \eqref{charge} excludes the last tile. In contrast
+\(D_0(1-2J/P)<u^2\) and \(xy/P+tJ/P>u^2+(3k-2)/10>D_0\).
+Both strip counts also allow \(D_0\). Indeed the two quantities
+inside the floors of Proposition~\ref{bin} are \(3(u-1)/2\)
+plus corrections
+\[
+        \frac{2-(u-1)/2}{2k+3},\qquad
+        \frac{1-(u-1)/2}{2k+1}
+\]
+respectively. Each correction exceeds \(-1/2\), so
+\(R_x,R_y\ge4u/3\). At \(u=6\) the pallet is
+\(141\,783\times141\,639\), the tiles are \(148\times151\)
+and \(D_0=42\). The container has area \(807\,212\) but
+even \(D_0(P-J)+J=838\,166\) is larger. By \cite{Below} the
+exact optimum is \(898\,603\).
+\end{example}
+
+\section{Charging overlaps to the other signs}\label{diamonds}
+
+Consider now what has to fit between two large boxes.
+Rescale the anchor units by dividing abscissae by \(\ell\)
+and ordinates by \(h\). Put
+\[
+          u=(b-\ell)/\ell,\qquad v=(a-h)/h,\qquad
+          T=(u+v)^2/2 .
+\]
+The four sizes are \(1\times1,1\times v,u\times1,u\times v\)
+in count order \(A,B,C,D\). Both \(u,v\) exceed one and
+\(|u-v|=1/(\ell h)\le1\). A large box now has size \(u\times v\).
+
+\begin{theorem}[Diamond bound]\label{diamond}
+Every packing attaining \(N\) satisfies
+\begin{equation}\label{mixed}
+ \left(\frac{x}{\ell}+v-1\right)\left(\frac{y}{h}+u-1\right)
+       \ge TD-v(v-1)B-u(u-1)C .
+\end{equation}
+Use \(B=D-m+e(q+\delta)\) and \(C=D-m+f(p+\delta)\)
+on the right. The remaining coefficient of \(D\) is positive.
+Thus the lower bound on \(D\) in \eqref{testboxes} suffices for
+an input-only test.
+\end{theorem}
+
+
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[diagram,x=.93cm,y=.8cm]
+ \fill[mist] (-1.5,.8) rectangle (8.6,3);
+ \draw[cut] (-1.5,.8)--(8.6,.8) (-1.5,3)--(8.6,3);
+ \draw[frame,fill=sky] (0,0) rectangle (3,3);
+ \draw[frame,fill=sky] (4.1,.8) rectangle (7.1,3.8);
+ \draw[frame,fill=sand] (3.05,.4) rectangle (4.05,3.4);
+ \foreach \x/\y in {1.5/1.5,5.6/2.3}{
+    \draw[sea,line width=.9pt] (\x-3,\y)--(\x,\y-3)--(\x+3,\y)--(\x,\y+3)--cycle;
+    \node at (\x,\y) {\(D\)};
+ }
+ \draw[fill=rust!22,draw=rust,thick] (2.6,2.3)--(3.15,2.85)--(4.5,1.5)--(3.95,.95)--cycle;
+ \node at (3.55,1.9) {\(\scriptstyle B\)};
+ \draw[ink,<->,>=Latex] (-1.15,.8)--(-1.15,3);
+ \node[left] at (-1.18,1.9) {\(H_0\)};
+ \draw[ink,<->,>=Latex] (3,-.55)--(4.1,-.55);
+ \node[below] at (3.55,-.55) {\(g\)};
+ \draw[ink,thin] (3,-.75)--(3,-.2) (4.1,-.75)--(4.1,-.2);
+\end{tikzpicture}
+\caption{A common interval of rows and a narrower gap.
+Two large boxes have overlapping diamonds. The shaded intersection
+is charged to the intervening boxes of type \(B\). In this
+schematic view one such box suffices for the common rows.}
+\label{fig:charge}
+\end{figure}
+\begin{proof}
+Center a diamond of radius \((u+v)/2\) in the sum of absolute
+coordinate differences at each large-box center. Its area is
+\(T\). The center ranges have lengths \(x/\ell-(u+1)\) and
+\(y/h-(v+1)\). Thus all diamonds fit inside a rectangle of the
+area on the left of \eqref{mixed}. If \(D=0\), the inequality
+is immediate.
+
+For an overlapping pair write \(r,s'\) for the absolute
+coordinate differences of their centers in these new units.
+As \(r+s'<u+v\), the large boxes share a positive interval
+of rows or of columns, but cannot share both. Suppose they
+share rows, and put
+\[
+                       g=r-u,\qquad H_0=v-s' .
+\]
+Here \(g\) is the width between them and \(H_0\) their common
+height. We have \(1\le g<H_0\le v\), the first inequality by
+horizontal alternation. In each common row, away from edge
+heights, there is exactly one box with positive horizontal
+sign between them. Two such boxes would need an intervening
+negative sign, requiring \(g\ge2+u>v\).
+
+All type \(A\) boxes serving these rows have disjoint open
+horizontal projections. Otherwise two of them would require
+a vertical negative sign of height \(v\) between them on a
+common column. They could not both meet the same open interval
+of height at most \(v\). At most \(g\) such unit boxes fit
+across the gap, covering at most \(g\) of the common height.
+Thus at least \(H_0-g\) height must be served by type \(B\).
+
+In coordinates \(x'+y',x'-y'\) on the rescaled plane, diamonds
+are squares and area doubles. The intersection has area
+\[
+ \frac{(u+v-r-s')(u+v-|r-s'|)}{2}
+ \le \frac{(H_0-g)(2v-H_0-g)}{2}
+ \le (v-1)(H_0-g).
+\]
+The first inequality uses \(|r-s'|\ge r-s'\). Each horizontal
+line through a type \(B\) box can be charged for at most one
+pair, its immediate negative neighbors. Integrating in height
+therefore bounds the sum of all such intersections by
+\(v(v-1)B\). The other direction costs at most \(u(u-1)C\).
+Subtracting the two sums of pair intersections gives a lower
+bound for the union area. The coefficient of \(D\) after the
+substitutions is
+\[
+             T-v(v-1)-u(u-1)=u+v-(u-v)^2/2>0 .
+\]
+\end{proof}
+
+
+\subsection{Charging a diamond that meets a wall}\label{wallscharge}
+
+The rectangle used in \eqref{mixed} includes the entire outer
+extent of every diamond. One can use a smaller rectangle
+if the parts that cross its sides are accounted for. Put
+\[
+ \bar x=x/\ell,\quad \bar y=y/h,\qquad
+ w_x=\begin{cases}v-1&e=1,\\2&e=-1,\end{cases}
+ \qquad
+ w_y=\begin{cases}u-1&f=1,\\2&f=-1.\end{cases}
+\]
+Recall \(\pi=p+[e=-1]\), \(\chi=q+[f=-1]\).
+
+\begin{proposition}\label{cap}
+For \(D>0\), the following refinement holds.
+\begin{align}
+ TD\le{}&(\bar x-w_x)(\bar y-w_y)
+                  +v(v-1)B+u(u-1)C\notag\\
+       &+[e=-1]\chi(v+1)^2/2+[f=-1]\pi(u+1)^2/2 .
+       \label{wallref}
+\end{align}
+\end{proposition}
+\begin{proof}
+Take the allowable center rectangle in the proof of
+Theorem~\ref{diamond}. Extend it on the left and right
+by \((u+1-w_x)/2\), and at bottom and top by
+\((v+1-w_y)/2\). These margins are positive.
+The resulting dimensions are \(\bar x-w_x,\bar y-w_y\).
+A diamond extending beyond one side by a depth \(c>0\)
+loses a triangle of area \(c^2\) at that side. Counting even
+the portions beyond two sides twice only weakens the estimate.
+
+At the left wall let \(z\) be the center's distance from the
+left end of the allowable center range. If \(e=1\), a
+positive protrusion has depth \(c=v-1-z\). The gap between
+the anchor wall and the left face of the large box has width
+\(g=1+z<v\). Every row along this face needs one positive
+transition in the gap. Two would require width \(u+2>v\).
+The disjoint-projection argument in Theorem~\ref{diamond}
+gives at most \(g\) height covered by \(A\), leaving at least
+\(v-g=c\) served by \(B\). This pays for the triangle since
+\(c^2\le(v-1)c\). Each such row of \(B\) has a wall on
+one side and this large box on the other. It has not been
+used for an overlap or for a triangle at the opposite wall.
+
+If \(e=-1\), the depth is at most \((v+1)/2\). Centers giving
+a positive depth have horizontal differences strictly below
+\((v+1)/2\le u\), where we used
+\(u-1\ge1/\ell\ge|u-v|\). They share columns and are therefore
+separated vertically by at least \(v+1\). There are at most
+\(\fl{\bar y/(v+1)}=\chi\) such centers. Summing the squared
+depth bounds at the two vertical sides costs at most
+\(\chi(v+1)^2/2\). The horizontal sides give the transposed
+terms. Subtract the overlap areas from the sum of the areas
+inside the rectangle as in Theorem~\ref{diamond}.
+\end{proof}
+
+\begin{corollary}\label{rate}
+Let \(T_0=(u+1)(v+1)\), \(\gamma=u+v-(u-v)^2/2\),
+\(P_0=p+\delta,\ Q_0=q+\delta\), and
+\(\sigma=\min(eQ_0,fP_0)\). Then
+\begin{equation}\label{ratebound}
+  m+\frac{\gamma}{T}(D-m+\sigma)
+     \ \le\ \frac{T_0}{T}(p+3/2)(q+3/2).
+\end{equation}
+In particular the same bound holds for \(m\) alone.
+\end{corollary}
+\begin{proof}
+We have \(0<\gamma<T\) and \(D-m+\sigma\ge0\) by
+\eqref{testboxes}. If \(D=0\), the same inequalities force
+both signs positive and \(m\le\min(p,q)\). The left side
+of \eqref{ratebound} is then at most \(\min(p,q)\),
+and \(T_0/T>1/2\), since \(|u-v|\le1\).
+
+For \(D>0\), substitute \(B=D-m+eQ_0,\ C=D-m+fP_0\)
+into \eqref{wallref}. After rearranging, the left side of
+\eqref{ratebound} times \(T\) is bounded above by
+\begin{align*}
+ Z={}&(\bar x-w_x)(\bar y-w_y)+eQ_0v(v-1)+fP_0u(u-1)+\gamma\sigma\\
+     &+[e=-1]\chi(v+1)^2/2+[f=-1]\pi(u+1)^2/2 .
+\end{align*}
+Write \(d_u=T_0-u^2-3,\ d_v=T_0-v^2-3\).
+Each is at most \(2\gamma\) by \(|u-v|\le1\), and their
+sum is \(2\gamma-4\). Thus their positive parts sum to at
+most \(2\gamma\). We use
+\(\bar x=(u+1)(P_0+f\rho)\) and
+\(\bar y=(v+1)(Q_0+e\zeta)\), with \(0<\rho,\zeta<1\).
+
+For \(e=f=1\), expand at \(\rho=\zeta=1\).
+The linear deductions are \((v-1)q+(u-1)p\) and
+\(\gamma\le u+v\), so
+\[
+ Z\le T_0(p+1)(q+1)+(u-1)(v-1)+2\min(p,q).
+\]
+This is at most \(T_0(p+3/2)(q+3/2)\) as \(T_0>4\).
+For \(e=-1,f=1\), use \(\rho=1,\zeta=0\) as upper
+endpoints in the product and drop nonpositive terms. This gives
+\[
+ Z\le T_0(P_0+1)Q_0-\bigl((v^2+3)/2+\gamma\bigr)Q_0
+       \le T_0(P_0+1/2)Q_0
+\]
+by \(d_v\le2\gamma\). Here \(P_0=p+1,Q_0=q+1\).
+Transposition handles the other mixed case.
+For \(e=f=-1\), take both remainders zero in the upper
+estimate. The constant term \(4-((u+1)^2+(v+1)^2)/2\)
+is negative. Thus
+\[
+ Z\le T_0P_0Q_0-\tfrac12(u^2+3)P_0-\tfrac12(v^2+3)Q_0
+                          -\gamma\max(P_0,Q_0).
+\]
+The estimate on the positive parts of \(d_u,d_v\) bounds this by
+\(T_0(P_0Q_0-(P_0+Q_0)/2)\). Substituting
+\(P_0=p+2,Q_0=q+2\) finishes the proof.
+\end{proof}
+
+The correction on the left of \eqref{ratebound} matters.
+The same leading coefficient need not bound \(D\) itself.
+For example let \(a=4,\ b=5,\ t=1,\ \eta=\theta=1\).
+Then \(\ell=h=1,\ X=5p+2,\ Y=4q+2\). On the anchor
+board fill the lower left \((X-1)\times(Y-1)\) rectangle by
+a Cartesian grid of alternating positive and negative columns
+of widths \(1,4,\ldots,4,1\), and alternating rows of heights
+\(1,3,\ldots,3,1\). Put a single \(++\) box in the upper
+right unit cell and fill the remaining cells with ordinary tiles.
+The grid has independent row and column signs. At its right and
+top sides the adjoining bits agree along each cut, and at its
+upper right corner both jumps are \(-1\). This gives a packing
+with \(D=pq\), while \(T_0/T=40/49<1\) and \(m=0\).
+
+For instance if \(\ell/b\) and \(h/a\) both tend to
+\(\lambda\) and both period counts grow, the resulting
+upper bound on \(\limsup m/(pq)\) is
+\(1/(2(1-\lambda)^2)\). As \(\lambda\) tends to zero this
+coefficient tends to one half.
+
+\begin{example}[An obstruction beyond center separation]\label{ex:diamond}
+Let \(j,d_0\ge6\) be integers. Put
+\[
+ k=d_0^2+d_0+1,\quad a=jk+1,\quad b=j(k+1)+1,\quad
+ t=j(k-1)+1,\quad p=q=d_0,\quad \eta=\theta=-1 .
+\]
+Then \(s=-1,\ h=k,\ell=k+1,\ m=k-1,\ x=d_0 b+2,\ y=d_0 a+1\)
+by \eqref{units} and \eqref{walls}. We must have \(D\ge d_0^2\)
+and \(B=C=D-d_0^2\). Exactly \(d_0^2\) enlarged rectangles
+can be placed in a \(d_0\times d_0\) array without even
+overlapping. Thus the pairwise conditions allow the required
+number.
+
+Nevertheless the right side of \eqref{mixed} is at least
+\(T d_0^2>2(j-1)^2d_0^2\), since
+\(u=j-1+1/(k+1),\ v=j-1+1/k\).
+Each factor on the left is at most \(j(d_0+1)\).
+Indeed the additive terms after subtracting \(j(d_0+1)-2\)
+are \((d_0+2)/(k+1)+1/k\) and
+\((d_0+1)/k+1/(k+1)\), both below two.
+But \(2(j-1)^2d_0^2>j^2(d_0+1)^2\) already at \(j=d_0=6\)
+and the ratio increases in both parameters. This excludes
+\(N\). At \(j=d_0=6\) we get the exact optimum
+\(2\,614\,327\) on \(423\,723\times423\,471\) for \(259\times265\)
+tiles, again using \cite{Below} for the lower count.
+\end{example}
+
+
+\section{Several sweeps inside a single cut}\label{cut}
+
+We turn to a sufficient product bound. A long sweep may
+ask for more width than we have. The following specialization
+of the signed cut from \cite{Chains,Corners} lets several
+sweeps share width. We include the coordinates, since both the
+order of the steps and access to a repeated child matter.
+
+Consider a list of positive parts \(t_1,\ldots,t_J\) with
+sum \(t\). Each part has a packing with signs
+\((\eta,-\theta)\), period counts \(p_i,q_i\) and waste \(t_i\).
+Use \(F,G,L,U,d\) in the parent convention of \eqref{walls}.
+Put
+\[
+ r_i=\res{t_iL}b,\qquad z_i=\res{dt_iU}a,\qquad
+ b_i=p_i+1,\quad a_i=q_i+1 .
+\]
+The child dimensions, obtained by flipping \(\theta\) in
+\eqref{walls}, are
+\begin{equation}\label{child}
+             W_i=F+Pb_i-ar_i,\qquad
+             H_i=Pa_i+bz_i-G .
+\end{equation}
+Indeed \(L\) changes to \(b-L\), \(U\) to \(a-U\),
+\(r_i\) to \(b-r_i\), and the height remainder is unchanged.
+
+\begin{lemma}[One negative cut]\label{negative}
+These children give a packing at \(N\) provided
+\begin{equation}\label{budget}
+ p\ge \fl{\frac{\sum_i r_i}{b}}+\max_i b_i,\qquad
+ q\ge \fl{\frac{\sum_i z_i}{a}}+\sum_i a_i .
+\end{equation}
+In particular a single child can flip the vertical sign at
+a cost of one period on each wall.
+\end{lemma}
+\begin{proof}
+Sort the children in nonincreasing order of \(b_i\).
+Let \(v=p-\fl{\sum_i r_i/b}\) and
+\(u=q-\fl{\sum_i z_i/a}-\sum_i a_i\).
+Start with the rectangle of opposite corners
+\((x_0,y_0)=(0,0)\), \((X_0,Y_0)=(F+Pv,G)\).
+In this section the four coordinates are physical. For
+\(1\le i\le J\) set
+\begin{align*}
+ X_i&=X_{i-1}+ar_i, & x_i&=X_i-F-Pb_i,\\
+ y_i&=y_{i-1}+Pa_i+bz_i, & Y_i&=y_i+G+[i=J]Pu .
+\end{align*}
+The last upper right corner is \((W,H)\) by addition of
+remainders. The four lists increase, by \(v\ge b_1\) and
+the sorting rule. Also
+\(X_{i-1}-x_i=W_i\) and \(y_i-Y_{i-1}=H_i\).
+
+After step \(i\) the region treated is
+\[
+ [0,x_i)\times[0,H)\ \cup\ [x_i,X_i)\times[0,Y_i).
+\]
+Its difference from the preceding region consists of
+\[
+\begin{array}{c|c}
+     \text{rectangle}&\text{tile or layout}\\ \hline
+ {}[x_{i-1},x_i)\times[Y_{i-1},H)&a\times b\\
+ {}[X_{i-1},X_i)\times[0,y_i)&a\times b\\
+ {}[x_i,X_i)\times[y_i,Y_i)&b\times a\\
+ {}[x_i,X_{i-1})\times[Y_{i-1},y_i)&\text{child }i .
+\end{array}
+\]
+All divisions are exact since the changes of \(x_i,X_i\)
+are multiples of \(a\), all \(y_i\) multiples of \(b\),
+and \(Y_i\equiv H\pmod b\). The initial rectangle is a
+\(b\times a\) grid as are the later centers.
+The four pieces have disjoint interiors, and the wastes sum to \(t\).
+\end{proof}
+
+\subsection{Reading repeated steps}
+We will use at most two distinct child records, each with
+its own binary multiplicity. Equal copies are kept consecutive.
+For any index \(i\), the coordinates above use only prefix sums
+of \(r_j,z_j,a_j\) and the current value \(b_i\), all obtained
+by multiplication in the two runs. The number of tiles so far
+is
+\begin{equation}\label{access}
+        \frac{x_iH+(X_i-x_i)Y_i-\sum_{j\le i}t_j}{P}.
+\end{equation}
+This is the area of the treated region less its waste, divided by
+the tile area. Binary search selects a step. The displayed table
+then selects a grid or an offset inside the one child needed.
+We never enumerate the list of parts.
+
+\begin{example}\label{ex:critical}
+For \(a=143,b=175,\ W=331\,475,H=294\,176\) take \(t=25\).
+Then \((\eta,\theta)=(1,-1),\ p=12,\ q=11,\ m=11\).
+The sweep table asks for \(13\) width periods in the given
+order and \(15\) in the transposed order. After transposition
+use the two parts \(13,12\), with width counts \(8,6\) and
+height counts \(3,3\) respectively, all counts here excluding
+the first representation. The parent has \(F=11\,726\),
+\(G=13\,300\), \(v=10\), \(u=4\). The three prefix counts
+from \eqref{access} are
+\(139\,232,\ 1\,728\,216,\ 3\,896\,583\).
+This reaches the area bound exactly at \(pq=11(m+1)\).
+\end{example}
+
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[diagram]
+ \begin{scope}[x=.0162cm,y=.0162cm]
+  \fill[mist] (0,0) rectangle (294.176,331.475);
+  \foreach \x/\y/\w/\h in {0/0/261.976/13.300,47.775/102.388/284.726/115.688,
+      107.275/218.075/294.176/331.475}
+    \draw[draw=ink,fill=sand] (\x,\y) rectangle (\w,\h);
+  \draw[ink] (47.775,115.688)--(47.775,331.475)
+       (284.726,0)--(284.726,102.388);
+  \draw[draw=ink,fill=sky] (47.775,13.3) rectangle (261.976,102.388)
+      (107.275,115.688) rectangle (284.726,218.075);
+  \draw[frame] (0,0) rectangle (294.176,331.475);
+  \node at (154.9,57.8) {13 vacancies};
+  \node at (196,166.8) {12 vacancies};
+  \node at (200.7,274.8) {Last grid};
+ \end{scope}
+ \begin{scope}[shift={(5.5cm,.18cm)},x=1cm,y=1cm]
+  \node[draw=ink,fill=mist,minimum width=4.9cm,minimum height=1cm] (a)
+      at (3,4.5) {\(294\,176\times331\,475\)};
+  \node[draw=ink,fill=sky,minimum width=4.9cm,minimum height=.94cm] (b)
+      at (3,2.56) {\(214\,201\times89\,088\)};
+  \node[draw=ink,fill=sky,minimum width=4.9cm,minimum height=.94cm] (c)
+      at (3,.65) {\(177\,451\times102\,387\)};
+  \draw[ink,-Latex] (a.west)--++(-.42,0)|-(b.west);
+  \draw[ink,-Latex] (a.west)--++(-.42,0)|-(c.west);
+  \node at (3,3.48) {\footnotesize First sweep, \(762\,547\) tiles};
+  \node at (3,1.6) {\footnotesize Second sweep, \(726\,021\) tiles};
+ \end{scope}
+\end{tikzpicture}
+\caption{A two-part cut in Example~\ref{ex:critical}, after
+transposition. The two shaded regions with vacancy counts
+receive sweeps. They are separated by the narrow middle grid.}
+\label{fig:parts}
+\end{figure}
+
+
+\section{The product criterion}\label{product}
+
+\begin{proof}[Proof of part 2 of Theorem~\ref{main}]
+Proposition~\ref{bin} proves necessity. For sufficiency take
+\(p\ge q\ge3\), after transposition if needed. Recall \(e=s\eta\)
+and \(f=s\theta\). Simultaneous transposition changes \(s\)
+to \(-s\), interchanges \(e,f\), and preserves \(m\).
+
+First try a single sweep with the smaller first step. If
+\(f=-1\), precede it by a one-child cut from Lemma~\ref{negative},
+leaving \(p-1,q-1\) periods. In both cases the sweep uses
+\(M=m\) and has at least \(q-1\ge2\) height periods.
+By Theorem~\ref{sweep}, failure of this sufficient test implies
+\begin{equation}\label{direct}
+                 p\le m+\fl{m/(q-2)}+1 .
+\end{equation}
+For \(3\le q\le9\) this implies
+\[
+                \frac{pq}{m+1}\le\frac{q(q-1)}{q-2}
+                        \le\frac{72}{7}<11 .
+\]
+
+Now let \(q\ge10\). Set
+\[
+       J=\fl{q/5},\qquad g=\fl{q/J}-2,\qquad
+       \lambda=\frac{g}{g-1}.
+\]
+Thus \(J\ge2\) and \(g\ge3\). If \(J>t\), the single-sweep
+construction works since it requires at most \(2m+2\le t+1\)
+width periods, including any sign change. Otherwise write
+\(t\) as a sum of \(J\) positive parts \(t_i\) as equal as
+possible. Use a preliminary one-child cut if \(f=1\),
+so that the board to be split has vertical sign parameter
+\(\theta=-s\). Put \(\kappa=[f=1]\) for this preliminary
+cost. Take all \(J\) children by Lemma~\ref{negative}.
+They have \(\theta=s\) and the original horizontal parameter
+\(\eta\). Give each child \(g\) height periods and use the
+integer width in Theorem~\ref{sweep}. With
+\[
+       m_i=\fl{t_i h/a},\quad T=\max_i m_i,\quad
+       C=m-\sum_i m_i,\qquad \nu=[e=-1],
+\]
+each child's width count is at most \(\lambda m_i+\nu\).
+
+At the split the width residues are
+\(r_i=\res{-t_i\ell}b\). Since \(t_i\ell/b\) and
+\(t\ell/b\) are nonintegral, the width carry
+\(\fl{\sum_i r_i/b}\) is exactly \(J-1-C\). The height
+carry is at most \(J-1\). The total required period counts,
+including the preliminary cut, are consequently bounded by
+\begin{equation}\label{costs}
+      J-C+\kappa+\lambda T+\nu,\qquad
+      (g+2)J-1+\kappa\le q .
+\end{equation}
+
+Each \(m_i\) equals \(T\) or \(T-1\). If \(r_0\) of them
+are \(T-1\), each of those parts has fractional part
+\(\{t_i h/a\}>1/2\), since adding one to \(t_i\) crosses
+an integer with a step smaller than \(1/2\). Here
+\(\{x\}=x-\fl x\). As \(C\) is the floor of the sum of
+these fractional parts over \emph{all} parts, \(r_0\le2C+1\).
+Hence
+\[
+             JT=m+r_0-C\le m+C+1 .
+\]
+If the split misses the width budget, the actual integral cost
+exceeds \(p\) by at least one. Using \(\lambda\le J\) in
+\eqref{costs} gives
+\begin{equation}\label{failed}
+       p\le J-1+\kappa+\nu+\lambda(m+1)/J .
+\end{equation}
+
+When \(\kappa+\nu\le1\), we deduce
+\(pq/(m+1)\le\lambda q^2/(J(q-J))\), using \(p\ge q\).
+Otherwise \(e=-1,f=1\). Repeat the split with both the
+walls and tile names interchanged, using the \emph{same}
+\(J,g\). The height budget still fits since \(p\ge q\),
+and the new \(\kappa+\nu\) is zero. Failure in both orders
+would give
+\[
+       m+1\ge J\max\{p-J-1,q-J+1\}/\lambda .
+\]
+At fixed \(q\) the resulting upper bound on \(pq/(m+1)\)
+increases to \(p=q+2\) and then decreases. This maximum
+dominates the preceding case as \(q\ge2J\).
+Consequently all failures imply
+\begin{equation}\label{ratio}
+           \frac{pq}{m+1}\le
+           \frac{\lambda q(q+2)}{J(q-J+1)} .
+\end{equation}
+
+For \(10\le q\le24\) the maximum on the right is
+\(65/6\) at \(q=13\). One can check just the right ends of
+the intervals on which \(J,g\) are constant, since the
+expression increases there. For \(J\ge5\), use
+\(\lambda\le3/2,\ q\le5J+4\) to bound it by
+\[
+               \frac{3(5J+4)(5J+6)}{2J(4J+5)}<11 .
+\]
+After clearing denominators the last difference is
+\(13(J-5)^2+90(J-5)+53>0\). This proves sufficiency.
+
+Only two sizes of part occur. Their multiplicities are given
+by division of \(t\) by \(J\). The counts and checks use just
+these multiplicities and their two child records.
+The formulas \eqref{prefix} and \eqref{access} give polynomial
+bit-time verification and access, with a bounded number of
+levels and \(O(L_{\rm in})\) bits in the description.
+This proves the stated complexity also in part 1, using the
+indexed reader of \cite{Strips} there.
+\end{proof}
+
+
+\section{Certificates when the product test is inconclusive}
+
+\begin{proof}[Proof of part 3 of Theorem~\ref{main}]
+The direct cases of parts 1 and 2 have already been handled.
+In the remainder we have \(p,q\ge1\).
+If \(\min(p,q)\le2\), the larger count is at most \(2m+1\)
+and \((p+2)(q+2)\le8m+12\). Otherwise \(pq<11(m+1)\), and
+\[
+            (p+2)(q+2)\le (25/9)pq <31(m+1).
+\]
+Apply \cite[Theorem~1.1]{Packets}. It supplies
+\(O((p+2)^2(q+2)^2)\) signed boxes, each of \(O(L_{\rm in})\)
+bits. The weight of one box can encode a diagonal of repeated
+grids. To verify, check alternation and physical rectangle
+separation on the strips formed by box endpoints. Multiplication
+gives each packet's capacity, and division locates a specified
+tile without expanding the packet. Fixed-parameter decision
+there enumerates weak endpoint orders and uses integer
+programming in bounded dimension. This gives the claimed
+parameter dependence in \(m\).
+
+Every smaller positive request when \(p,q\ge1\) is covered by
+at most nine ordinary grids by \cite[Theorem~1.1]{Below}.
+One simply uses the first \(n\) tiles of that packing. A request
+above \(N\) fails by area. A constant number of bits selects the
+verification rule, completing the proof.
+\end{proof}
+
+\subsection{When the waste is prime}
+The unit conditions can follow from the geometry. In a modulus
+\(z\in\{a,b\}\) put
+\[
+  u_z=\res Wz,\quad v_z=\res Hz,\quad
+  D_z=\min\{u_z v_z,(z-u_z)(z-v_z)\}.
+\]
+Assume just \(a,b\ge3\) coprime, \(N>0\) and
+\(1\le t\le\min(a,b)-2\). In a packing of \(N\) tiles one
+must have \(D_z\le t\), by the residue-table bound. Since
+\(D_z\equiv t\pmod z\), this forces equality. For prime \(t\)
+the two product dimensions can only be \(1,t\) or \(t,1\).
+The minimizing choice is unique, since \(t+1<z\).
+
+\begin{corollary}
+For prime remainder \(t\) in this range, the area-bound question
+on arbitrary wall lengths is fixed-parameter tractable in \(m\)
+from \eqref{turns}, with certificates of
+\(O((m+1)^2 L_{\rm in})\) bits. The same holds at \(t=1\).
+\end{corollary}
+\begin{proof}
+After ruling out missing filling sums and failed residue bounds,
+either the narrow directions agree or they cross. If they agree,
+the aligned test of \cite[Theorem~7.1]{Packets} decides attainment
+and supplies at most eight grids. This also covers \(t=1\).
+Otherwise choose the order with the narrow column class at \(a\)
+and the narrow row class at \(b\). Then \eqref{base} holds for
+one of the four sign pairs. Apply Theorem~\ref{main}.
+\end{proof}
+
+Even without primality one can check the two product dimensions
+directly and use the same alternatives whenever they apply.
+
+
+\subsection{The first tie of the residue products}
+The level argument also handles the endpoint, without testing
+two contradictory choices of vacancy support at once.
+
+\begin{corollary}\label{tie}
+Replace the remainder hypothesis in \eqref{base} by
+\(t=\min(a,b)-1\). Keep the filling sums. Choose the order
+with \(a<b\), interchanging the walls and moduli together if
+necessary. Then \(N\) tiles fit if and only if
+\[
+    \eta\ne\theta,\qquad\text{or}\qquad
+    \min(p,q)\ge1,\qquad\text{or}\qquad b\equiv\theta\pmod a .
+\]
+The test and access in the resulting layouts take polynomial
+bit time.
+\end{corollary}
+\begin{proof}
+Only the modulus \(a\) admits a tie. The table there must
+use one of its two products by \cite[Lemma~2.1]{Packets}.
+If it uses dimensions \(t,1\), just as at \(b\), the aligned
+test of \cite[Theorem~7.1]{Packets} applies with side lengths
+\(t,1\) and signs \(\eta,\theta\) in that theorem's notation.
+For opposite signs its two inequalities follow from fillability
+alone. Indeed if \(F_0=b\res{-\eta t b^{-1}}a\), then
+\(W-F_0\ge0\) and \(W-F_0\equiv F_0+\eta t\pmod P\),
+with the right side strictly between zero and \(P\). The height
+argument is identical. For equal signs, \(P-\eta t,P-\eta\)
+are the least fillable lengths with the prescribed residues.
+They are fillable by subtracting the least contribution of
+one tile length and dividing by the other. On subtracting
+\(P\) from either, the remainder is negative or smaller than
+both tile sides. Thus the test for equal signs requires exactly
+\(p,q\ge1\). The aligned test constructs a ring of at most
+eight grids.
+
+It remains to consider equal signs and a wall with just one
+filling sum. If there is a packing, the table at \(a\) must
+now use dimensions \(1,t\). With this choice fixed the anchor
+reduction and the zero-period argument of Lemma~\ref{level}
+apply without using strictness again. Consequently
+\(0=M=\fl{(a-1)U/a}=U-1\), also when the zero period is
+on the other axis, since transposition interchanges the two
+equal floors. Thus \(b\equiv\theta\pmod a\).
+Conversely, when \(U=1\) the board with both period counts
+zero has anchor dimensions \(aL,a\), by \(aL=b-\theta\).
+Take \(a\) consecutive upward moves there. The \(a-1\) contacts
+give exactly the required vacancies. Restore any extra periods
+as in Theorem~\ref{sweep}.
+\end{proof}
+
+\subsection{Scope and reproducibility}
+The numerical examples can be checked using only integer
+arithmetic. As a further check we expanded \(1\,574\) bounded
+layouts into \(92\,690\) physical grids. We compared
+\(646\,595\) indexed positions with these expansions, including
+the child offsets. These computations are tests of the reader.
+The general constructions use the counts and inequalities
+proved above.
+
+The period test can miss a smaller packing width. In particular,
+a failed construction does not by itself exclude a packing.
+The parameter \(m\) can still be exponential in the input length.
+Even on the unit-residue family, when \(pq\) has order \(m\)
+and both are large, the packet bound need not be polynomial in
+the input length. Also the nine-grid conclusion for smaller
+requests requires at least two filling sums on each wall.
+These results leave unrestricted Problem~55 open.
+
+Nazeeh Abdul-Hadi selected the problem and directed the investigation
+toward short certificates for large binary inputs. He specified the
+verification and publication requirements. OpenAI Codex developed the
+proofs, implementation, figures and manuscript and performed the
+automated checks.
+
+\begin{thebibliography}{99}
+
+\bibitem{Arrays}
+N.~Abdul-Hadi, \emph{An exact vacancy threshold for pallet loading with complementary residues}, preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/7e4d9dbef56490e56260b198f5fe79e4e36976a1/problems/14-pallet-loading/diagonal-arrays.tex}{Source at revision \texttt{7e4d9dbe}}.
+
+\bibitem{Four}
+N.~Abdul-Hadi, \emph{Four signed projections and a sharp width for pallet loading}, preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/7e4d9dbef56490e56260b198f5fe79e4e36976a1/problems/14-pallet-loading/crossed-slots.tex}{Source at revision \texttt{7e4d9dbe}}.
+
+\bibitem{Corners}
+N.~Abdul-Hadi, \emph{Recursive pallet loading at two tight bar bounds}, preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/7e4d9dbef56490e56260b198f5fe79e4e36976a1/problems/14-pallet-loading/tight-corners.tex}{Source at revision \texttt{7e4d9dbe}}.
+
+\bibitem{Chains}
+N.~Abdul-Hadi, \emph{Compressing recursive chains in pallet loading}, preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/7e4d9dbef56490e56260b198f5fe79e4e36976a1/problems/14-pallet-loading/recursive-chains.tex}{Source at revision \texttt{7e4d9dbe}}.
+
+\bibitem{Uniform}
+N.~Abdul-Hadi, \emph{Uniform waste bounds and short certificates for pallet loading}, preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/7e4d9dbef56490e56260b198f5fe79e4e36976a1/problems/14-pallet-loading/pallet.tex}{Source at revision \texttt{7e4d9dbe}}.
+
+\bibitem{Packets}
+N.~Abdul-Hadi, \emph{Diagonal packets for pallet loading},
+companion preprint (2026).
+
+\bibitem{Strips}
+N.~Abdul-Hadi, \emph{Short strips for pallet loading},
+companion preprint (2026).
+
+\bibitem{Below}
+N.~Abdul-Hadi, \emph{One tile below the area bound in pallet loading},
+companion preprint (2026).
+
+\bibitem{Barnes}
+F.~W. Barnes, \emph{Packing the maximum number of \(m\times n\) tiles in
+a large \(p\times q\) rectangle}, Discrete Math. \textbf{26} (1979),
+93--100.
+\href{https://doi.org/10.1016/0012-365X(79)90115-8}{doi:10.1016/0012-365X(79)90115-8}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 31 December 2026.
+
+\bibitem{Marenco}
+J.~Marenco, \emph{Column (and row) generation algorithms for the pallet
+loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+
+\end{thebibliography}
+\end{document}

@@ -52,6 +52,19 @@ The generic equivalence and thin-pallet lemma can also be checked
 independently using `lean PalletLoading.lean` with the bundled `Std`
 library.
 
+## Packets and their unions
+
+[Compare the Lean and Python readers](../replay-sweeps.md#replay-the-lean-readers) · [Geometric proof](../diagonal-packets.pdf)
+
+The distinction between a certificate and a bound on its size matters here. [PacketUnion.lean](PacketUnion.lean) accepts a list of rectangular envelopes. Each holds one ordinary grid or a diagonal array of grids. Checking a list of $P$ panels takes one local test per panel, $P(P-1)/2$ separation tests and a sum of counts. The number of tiles inside a panel need never be enumerated. These operation counts describe the code. The module does not formalize a bit-cost model.
+
+* [DiagonalPacket.lean](DiagonalPacket.lean) proves separation, coverage outside the stated vacancies, and the sharp count in a single envelope for both signs of the unit change. [DiagonalReplay.lean](DiagonalReplay.lean) supplies executable comparisons.
+* In `PalletLoading.PacketUnion`, `verify_iff` characterizes the Boolean test by the explicit panel laws. `checked_index` and `verify_sound` give a packing of the requested size in the original units. This includes common factors, wall remainders, transposition and both tile orientations. The exact threshold results `five_exact` and `mixed_exact` cover 300 tiles on $136\times139$ and 2,120 on $681\times688$.
+* `original_iff` says that some accepted panel list exists exactly when the original real-coordinate packing exists. Its converse can use one panel per tile. This proves no uniform polynomial bound on list length.
+* [CorridorForest.lean](CorridorForest.lean) proves `PalletLoading.CorridorForest.exists_short` for a nonempty family of assignments supplied with ordered lists and the stated transfer property. With $F$ barriers and $k=3F+1$ it bounds the number of positive weights by $6k+(9k)^2$. [CorridorProducts.lean](CorridorProducts.lean) checks the local arithmetic for merging cuts and deleting a target. The extraction of the lists from geometry, the full transfer, and the deduction of compactness for the promised family are in the paper.
+
+The word parser, conversion to physical envelopes, product inequalities, and the sweep and inverse theorems are outside these formal proofs. The four proof modules have 69 selected axiom reports in total. They use only subsets of `propext`, `Classical.choice` and `Quot.sound`.
+
 ## Compressed layouts and vacancy counts
 
 `DefectConstruction.separatedVacancyFamily` in the `PalletLoading` namespace

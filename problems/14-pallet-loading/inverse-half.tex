@@ -1,0 +1,1143 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.12in,includehead]{geometry}
+\usepackage{lmodern,mathtools,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Pallet loading when a modular inverse is close to one half},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\res}[2]{[\,#1\,]_{#2}}
+\newcommand{\N}{\mathbb Z_{\ge0}}
+\definecolor{ink}{HTML}{103245}
+\definecolor{sea}{HTML}{126B6C}
+\definecolor{sky}{HTML}{8AC0C7}
+\definecolor{ivory}{HTML}{EAF3F2}
+\definecolor{honey}{HTML}{F7E5AD}
+\definecolor{brick}{HTML}{8F310F}
+\tikzset{frame/.style={draw=ink,line width=.8pt},
+         cut/.style={draw=ink,line width=.34pt},
+         tile/.style={draw=ink,line width=.15pt},
+         block/.style={draw=ink,fill=sky,line width=.36pt}}
+\raggedbottom
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{1.5em}
+\title[Pallet loading near one half]{Pallet loading when a modular inverse\\ is close to one half}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15, 90C10}
+\keywords{Pallet loading, rectangle packing, modular inverse, binary encoding}
+\begin{document}
+\begin{abstract}
+Consider axis-parallel packing by congruent rectangles when the two
+tile lengths force complementary residue conditions on vacant cells.
+We extend an exact vacancy threshold for odd lengths differing by two
+to coprime lengths whose normalized inverse lies in a one-sided
+interval above one half. The ratio of the tile sides can be arbitrarily
+large. The projection used for the upper bound can reverse the order
+of retained points. We track labels by a subdivision identity that
+tolerates these reversals. In the converse direction the endpoints
+actually used in a known construction stay in order, even when the
+ranges of possible coordinates overlap. Five grids and a frame
+settle the one-tile shortfall. The result gives a binary
+polynomial-time algorithm and indexed access to the tiles.
+Below one half we give upper and lower bounds and exact results when
+a wall has a unique filling sum.
+\end{abstract}
+\maketitle
+
+\section{The question}
+
+A pallet of size \(833\times836\) holds at most 1,728 rectangles
+of size \(13\times31\). At that count the vacant area is four.
+Figure~\ref{opening} realizes this bound. A smaller pallet of
+size \(430\times433\) has precisely the same residues at both tile
+lengths, but falls one tile short of its area bound. We give a
+criterion for this difference.
+
+In Problem~55 of the Open Problems Project~\cite{TOPP} the five
+positive integer inputs are the two pallet dimensions, the two
+tile lengths and the requested number of tiles. All are given
+in binary. Each tile may be translated by an arbitrary real
+vector and independently turned through a quarter turn.
+Edges remain parallel to the walls and interiors must be disjoint.
+For the unrestricted problem even membership in
+\(\mathsf{NP}\) remains open \cite{TOPP,Marenco}.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[text=ink,font=\small]
+\begin{scope}[shift={(0cm,.75cm)}]
+ \begin{scope}[x=1.52cm,y=1.52cm]
+ \fill[ivory] (0,0) rectangle (3,3);
+ \draw[ink!50,line width=.35pt,step=1] (0,0) grid (3,3);
+ \draw[block] (1,0) rectangle ++(1,1) node[midway] {\(3,0\)};
+ \draw[block] (0,1) rectangle ++(1,1) node[midway] {\(0,3\)};
+ \draw[block] (1,1) rectangle ++(1,1) node[midway] {\(2,2\)};
+ \draw[block] (2,1) rectangle ++(1,1) node[midway] {\(4,1\)};
+ \draw[block] (1,2) rectangle ++(1,1) node[midway] {\(1,4\)};
+ \draw[frame] (0,0) rectangle (3,3);
+ \node at (1.5,-.28) {Labels \(K,L\)};
+ \end{scope}
+\end{scope}
+\draw[sea,line width=.9pt,-Latex] (5.04,3.03)--(6.38,3.03);
+\begin{scope}[shift={(6.83cm,0cm)}]
+\begin{scope}[x=.00725cm,y=.00725cm]
+ \foreach \x/\y/\u/\z/\w/\h in {0/0/338/341/13/31,
+    586/0/833/248/13/31,
+    338/247/585/340/13/31,
+    248/341/339/496/13/31,
+    494/340/585/495/13/31,
+    248/496/495/589/13/31,
+    495/495/833/836/13/31,
+    0/588/247/836/13/31}{
+   \begin{scope}[shift={(\x,\y)}]
+     \pgfmathtruncatemacro{\ww}{\u-\x}
+     \pgfmathtruncatemacro{\hh}{\z-\y}
+     \fill[honey] (0,0) rectangle (\ww,\hh);
+     \draw[ink!70,line width=.12pt,xstep=\w,ystep=\h]
+        (0,0) grid (\ww,\hh);
+     \draw[ink,line width=.26pt] (0,0) rectangle (\ww,\hh);
+   \end{scope}}
+ \foreach \x/\y/\u/\z/\w/\h in {338/0/586/247/31/13,
+    0/341/248/588/31/13,
+    339/340/494/496/31/13,
+    585/248/833/495/31/13,
+    247/589/495/836/31/13}{
+   \begin{scope}[shift={(\x,\y)}]
+     \pgfmathtruncatemacro{\ww}{\u-\x}
+     \pgfmathtruncatemacro{\hh}{\z-\y}
+     \fill[sky] (0,0) rectangle (\ww,\hh);
+     \draw[ink!70,line width=.12pt,xstep=\w,ystep=\h]
+        (0,0) grid (\ww,\hh);
+     \draw[ink,line width=.26pt] (0,0) rectangle (\ww,\hh);
+   \end{scope}}
+ \foreach \x/\y in {247.5/588.5, 338.5/340.5, 494.5/495.5, 585.5/247.5}{
+    \fill[white] (\x,\y) circle[radius=2.6pt];
+    \fill[ink] (\x,\y) circle[radius=1.7pt];}
+ \draw[frame] (0,0) rectangle (833,836);
+ \node at (416.5,-60) {\(833\times836\)};
+\end{scope}
+\end{scope}
+\end{tikzpicture}
+\caption{A packing with four vacancies, marked by enlarged dots.
+The five labelled cells become the darker grids of 668 horizontal
+tiles. The lighter regions hold 1,060 vertical tiles. Each tile is
+drawn to scale.}
+\label{opening}
+\end{figure}
+
+\subsection{The family}
+Divide all lengths by the greatest common divisor of the tile
+sides and floor the two resulting pallet dimensions. This preserves
+feasibility. Indeed we can floor all scaled lower coordinates,
+as every separating inequality is of the form \(x+c\le x'\)
+with \(c\) integral. The converse follows by scaling back.
+Use \(W,H\) for the reduced walls and \(a,b\) for the coprime
+tile lengths. Their order is significant and either may be larger.
+Put \(P=ab\). We assume
+\begin{equation}\label{family}
+ \begin{gathered}
+  1\le t<\min(a,b)-1,\qquad
+  (W,H)\equiv(1,t)\pmod a,\qquad
+  (W,H)\equiv(-t,-1)\pmod b ,
+ \end{gathered}
+\end{equation}
+and require that both walls admit a \emph{filling sum}, a
+representation as a nonnegative integer combination of \(a,b\).
+Write \(p+1,q+1\) for the numbers of such representations of
+the width and height respectively. Let
+\[
+  n_*=\lfloor WH/P\rfloor,\qquad t=2r+e,\qquad e\in\{0,1\}.
+\]
+By \eqref{family}, \(WH-Pn_*=t\).
+
+Write \([z]_m\) for the least nonnegative residue modulo \(m\).
+Define
+\begin{equation}\label{inv}
+ U=[b^{-1}]_a,\quad Z=\frac{bU-1}{a},\qquad
+ E=2U-a,\quad D=2Z-b.
+\end{equation}
+Then \(bE-aD=2\). Neither displacement is zero, since \(U,a\)
+are coprime, as are \(Z,b\), and both moduli exceed two.
+The displacements have the same sign. Our main result concerns
+\begin{equation}\label{positive}
+                 0<tE<a,\qquad 0<tD<b .
+\end{equation}
+Equivalently, both \(U/a\) and \(Z/b\) lie in
+\((1/2,1/2+1/(2t))\).
+Since their difference is \(1/P\), under our hypotheses it is
+enough to check that \(U/a\) is in this interval.
+
+Put \(N=bU,\ C=aZ=N-1\). Then
+\begin{equation}\label{walls}
+            W=N+a[tZ]_b+pP,\qquad
+            H=C+b[tU]_a+qP .
+\end{equation}
+Indeed the least coefficient of \(b\) in a width sum is \(U\)
+and the accompanying coefficient of \(a\) has residue \(tZ\)
+modulo \(b\). Each possible subtraction of \(b\) from the latter
+produces one further representation. The height is analogous.
+The quantities \(p,q\) count removable periods of length \(P\).
+
+Brackets around a condition have value one if true and zero
+otherwise. Write
+\begin{equation}\label{bound}
+\begin{aligned}
+ B_0(p,q)&=2pq-p-q+2-[p+q\text{ odd}],\\
+ B_1(p,q)&=2pq+[p,q\text{ both odd}].
+\end{aligned}
+\end{equation}
+
+\begin{theorem}\label{main}
+Assume \eqref{family}, both filling sums and \eqref{positive}.
+The maximum number of tiles equals \(n_*\) precisely when
+\begin{equation}\label{criterion}
+             t=1\quad\text{or}\quad
+             \bigl(p,q\ge1\ \text{and}\ r\le B_e(p,q)\bigr).
+\end{equation}
+Otherwise it equals \(n_*-1\). This decision takes polynomial
+bit time. For input length \(L\), affirmative requests have
+\(O(L)\)-bit certificates with polynomial-time verification
+and access to the coordinates of any specified tile.
+\end{theorem}
+
+For the opening example \(U=8,\ Z=19,\ E=3,\ D=7\).
+Taking \(t=4\) in \eqref{walls} gives the two pallets with
+\(p=q=1\) and \(p=q=0\). In particular \(r=B_0(1,1)=2\).
+The inequalities \eqref{positive} hold even though
+\((t+1)E>a\) and \((t+1)D>b\).
+
+The aspect ratio is unrestricted in size. For example let
+\(a\) be odd, \(b=ma+2\) with \(m\ge1\). Then \(E=1,\ D=m\),
+and \eqref{positive} holds throughout \eqref{family}.
+When \(m=1\), Theorem~\ref{main} is the threshold of
+\cite[Theorem~1.1]{Diagonal}. The proof below uses the signed
+arrays constructed there. The new issue is transfer. The change
+of lengths in \cite[Section~3]{Kernel} preserves the order of
+all retained endpoints within a Farey gap of order twice the
+waste. Here we allow the full range \eqref{positive}.
+Some endpoint comparisons can reverse. We prove necessity without
+assuming global order, and sufficiency by controlling a smaller
+set of comparisons. We also give a shortfall construction that
+does not require \(b=a+2\).
+
+\section{Projection without global order}\label{projection}
+
+The argument in this section also applies when
+\begin{equation}\label{negative}
+                 0<-tE<a,\qquad 0<-tD<b .
+\end{equation}
+Define \((p',q')=(p,q)\) under \eqref{positive}, and
+\((p',q')=(p+1-e,q+1-e)\) under \eqref{negative}. Set
+\[
+             X=2p'+1+e,\qquad Y=2q'+1+e .
+\]
+In both cases
+\begin{equation}\label{doubled}
+      2W=PX+bE+atD,\qquad 2H=PY+aD+btE .
+\end{equation}
+For example, in the first case \(2[tZ]_b=tD+eb\).
+In the second it is \(tD+(2-e)b\). The analogous formulas
+hold for \([tU]_a\). Substitute in \eqref{walls}.
+
+\subsection{The retained coordinates}
+Suppose \(n_*\) tiles fit. Use integral coordinates and view
+the partition as grids of equally oriented tiles and \(t\)
+vacant unit cells. Put
+\[
+                     I(z)=[z]_a,\qquad J(z)=[-z]_b .
+\]
+By the vacancy tables and coordinate collapse of
+\cite[Section~2]{Diagonal} we can require
+\begin{equation}\label{retain}
+\begin{array}{c|cc}
+     & I&J\\\hline
+ x&0,1&0,\ldots,t\\
+ y&0,\ldots,t&0,1 .
+\end{array}
+\end{equation}
+We recall why this step is independent of the tile difference.
+For a modulus \(m=a,b\), let \(A_i,B_j\) count columns and rows
+in residue classes \(i,j\). Each tile meets all classes equally
+on one axis. The vacancy table therefore has the form
+\(A_iB_j-F_i-G_j\). Since \(t<m\), there is a zero row and
+column. Subtraction gives \((A_i-A_{i_0})(B_j-B_{j_0})\),
+where \(i_0,j_0\) index these two zero lines.
+The support is the product of the more frequent classes on
+both axes or the less frequent classes on both axes.
+Only the first choice modulo \(a\) and the second modulo \(b\)
+have size \(t\) by \eqref{family}. Thus the two endpoints of
+every vacant interval are retained in \eqref{retain} and change
+\((I,J)\) by \((1,-1)\).
+
+For any endpoint write \(z=\alpha a+\beta b+kP\) uniquely
+with \(0\le\alpha<b,\ 0\le\beta<a\) and integral \(k\).
+Round \(\alpha\) down to the nearest index with retained \(J\)
+and \(\beta\) down to one with retained \(I\), leaving \(k\)
+fixed. Both lists contain zero. Each nonnegative multiple of
+\(a\) between two endpoints maps to a nonnegative multiple of
+\(a\), including at a wrap of \(\alpha\). The same holds for \(b\).
+Apply this to horizontal coordinates on successive generic rows,
+discard collapsed widths and then apply the vertical rule.
+The order on each such line is preserved, as grid dimensions are
+multiples of tile lengths and all vacancy endpoints and walls
+are fixed. This gives \eqref{retain}.
+
+\subsection{A signed subdivision identity}
+For any retained endpoint define
+\begin{equation}\label{projectionmap}
+       f(z)=\frac{2z-bE I(z)-aD J(z)}{P}.
+\end{equation}
+Indeed \(z=bU I(z)+aZ J(z)+kP\) for some integer \(k\),
+so \(f(z)=I(z)+J(z)+2k\).
+The two walls map to \(X,Y\) by \eqref{doubled}.
+In the opening example the retained points 0 and 27 on the
+horizontal axis give \(f(0)=0,\ f(27)=-1\).
+
+For a grid extent of length \(na\) or \(nb\), respectively,
+\begin{equation}\label{increments}
+      2n=b\,\Delta f+D\,\Delta J,\qquad
+      2n=a\,\Delta f+E\,\Delta I .
+\end{equation}
+Both image lengths are nonnegative by the strict bounds on
+\(t|E|,t|D|\). Both dimensions of every vacancy collapse by
+\(bE-aD=2\). A horizontal grid, meaning tiles with width \(b\)
+and height \(a\), has strictly positive image dimensions.
+For example if \(\Delta f=0\) on its width, then
+\(\Delta I\) is even because \(\Delta J=0\), and so
+\(\Delta I=0\) by \eqref{retain}, contrary to \eqref{increments}.
+Its image width is odd exactly when \(I\) changes, and the
+height is odd exactly when \(J\) changes.
+A vertical grid has \(\Delta I_x=\Delta J_y=0\).
+
+\begin{lemma}\label{projectionlemma}
+The positive-area images under \(f\) partition the
+\(X\times Y\) array. Occupy the cells of the horizontal grids.
+Each line has odd occupancy. Give occupied cells alternating
+signs from left to right in each row and from bottom to top
+in each column, beginning with plus in both cases.
+The sum of the products of the two signs equals \(t+1\).
+Under \eqref{negative} each line has a blank cell.
+\end{lemma}
+\begin{proof}
+For arbitrary functions \(\phi,\psi\) on the endpoint
+coordinates of the original partition we have
+\begin{equation}\label{subdivision}
+       \sum_{\text{pieces}}\Delta\phi(x)\,\Delta\psi(y)
+         =(\phi(W)-\phi(0))(\psi(H)-\psi(0)).
+\end{equation}
+Subdivide at all cuts and telescope. For nonintegral \(s,h\)
+take \(\phi(x)=[f(x)>s]\), \(\psi(y)=[f(y)>h]\).
+Every summand is zero or one by \eqref{increments} and the
+vacancy rule. The right side indicates the image board.
+This proves the partition, even for comparisons outside the
+original order.
+
+Keep \(h\) in an array row. For any integer \(i\), use
+\(\phi(x)=I(x)[f(x)=i]\) with the same \(\psi\) as above.
+A collapsed width contributes zero since only vertical grids
+can have such a width and they preserve \(I\). At an internal
+cut \(i\), the right side is zero. Consequently the \(I\)
+labels on the two abutting image intervals agree. At the walls
+the labels are zero and one. By the parity rule the row has
+odd occupancy, and the row signs on each horizontal grid
+sum to its \(\Delta I_x\). The transposed calculation uses
+\(J(y)[f(y)=j]\) and gives \(\Delta J_y\). Within a grid
+the signs depend separately on the coordinates. Thus the
+signed sum is \(\sum\Delta I_x\Delta J_y\) over horizontal
+grids. Equation~\eqref{subdivision} with \(\phi=I,\psi=J\)
+gives one on the board, zero on vertical grids and minus one
+per vacancy. This proves the sum formula.
+
+Finally suppose \eqref{negative} holds. In a row use
+\(\phi=J\) and \(\psi(y)=[f(y)>h]\).
+The required sum is \(t>0\). Horizontal grids contribute zero.
+A vertical grid of collapsed width has \(D\,\Delta J=2n>0\),
+hence \(\Delta J<0\). A vertical grid of positive image width
+must therefore meet the row. This gives a blank cell.
+Use the other formula in \eqref{increments} for columns.
+\end{proof}
+
+\begin{corollary}\label{upper}
+For \(t\ge2\), attainment requires
+\(p',q'\ge1\) and \(r\le B_e(p',q')\).
+Under \eqref{negative} with \(\min(p,q)=0\), attainment
+requires \(t\le2\).
+\end{corollary}
+\begin{proof}
+If \(p'=0\), each row has length at most two and so exactly
+one occupied cell. The row signs are all positive. Summing
+by columns gives \(X=1+e<t+1\). The argument for \(q'=0\)
+is symmetric. For \(p',q'\ge1\), the diagonal edge count of
+\cite[Corollary~3.2]{Diagonal} bounds the signed sum by
+\(2B_e(p',q')+1+e\). This proves the first assertion.
+For the second it remains to consider even \(t\). When \(p=0\)
+the array has width three and the compulsory blank again
+forces exactly one occupied cell per row. The signed sum
+is three and \(t=2\). Transpose for \(q=0\).
+\end{proof}
+
+
+\section{Which comparisons the construction uses}\label{lift}
+
+We now assume \eqref{positive} and \eqref{criterion}. We
+will transfer a specific packing from \cite{Diagonal}.
+A one in the occupancy matrix denotes an occupied cell and a zero
+a blank cell. The cell indices \(i,j\)
+begin at zero, with rows increasing upwards.
+
+\subsection{The template used in the transfer}
+
+The following facts specify precisely the part of
+\cite[Sections~4--6]{Diagonal} we use. The construction may first
+reduce \(p,q\) to a smaller pair that still satisfies
+\eqref{criterion}. We use \(p,q,X,Y\) for this reduced pair and
+the corresponding dimensions until the removed periods are restored.
+The formal tile lengths used for the template are
+\[
+           a_0=t+3-e,\qquad b_0=a_0+2.
+\]
+The array has size \(X\times Y\). Its occupied cells have bits
+\(h,v\) given by the parities of the preceding occupied counts in
+their row and column. Their labels \(K,L\) satisfy
+\begin{equation}\label{parity}
+     0\le K,L\le t,\qquad i+K+h\equiv j+L+v\equiv0\pmod 2 .
+\end{equation}
+Every row and column has odd occupancy. The arrays and their
+labels are given by a bounded set of samples and interpolation.
+On products of the arithmetic progressions of the template the
+bits and occupancy are constant, and the labels are affine in
+each progression index separately.
+
+Place one block for each occupied cell on a rectangular
+\emph{anchor board}. In the formal construction its four edges
+lie at the following coordinates.
+\begin{equation}\label{old}
+\begin{aligned}
+ 2x_0&=b_0i+K+h,&2u_0&=b_0(i+1)+K+1-h,\\
+ 2y_0&=a_0j+L+v,&2z_0&=a_0(j+1)+L+1-v.
+\end{aligned}
+\end{equation}
+The board extends from zero to
+\((b_0X+t+1)/2,\ (a_0Y+t+1)/2\) on its two axes.
+Its blocks have disjoint interiors. Each free unit square
+stands for a vertical tile, with two bits determined by
+the parities of the numbers of blocks passed in its row and
+column. Specifically a square at \((x_0,y_0)\) with bits
+\(f,g\) gives a tile at
+\((a_0 x_0+f,b_0 y_0-g)\). The physical rectangle of an
+occupied block is
+\[
+ [a_0 x_0+h,a_0 u_0+1-h)\times
+ [b_0 y_0-v,b_0 z_0-1+v).
+\]
+It holds a horizontal grid. Together these grids and vertical
+tiles form a packing with exactly \(t\) vacant cells. The local
+corner check ensuring disjointness is \cite[Lemma~4.1]{Diagonal}.
+
+\subsection{Exterior labels}
+
+For the next argument we need a strict version of two label bounds
+in the even case. The proof uses an additional finite check on the
+same samples. We give its full extent here.
+\begin{lemma}\label{endpoints}
+Suppose \(t\) is even. In the template of
+\cite[Section~5]{Diagonal}, a label \(K=0\) can occur only in
+column zero, and \(K=t\) only in column \(X-1\).
+The corresponding assertions for \(L\) hold in the first
+and last rows.
+\end{lemma}
+\begin{proof}
+The check in Appendix~\ref{app} is run on the bounded sample
+arrays \emph{before} interpolating. It specializes the sample
+recipe of \cite[Section~5 and Appendix~A]{Diagonal} to \(e=0\).
+Take the base cases there and use one and two copies of
+each variable group in all combinations. Run the signed walk,
+correct the pairs on the two boundary rows and columns, and
+copy the two indicated labels at the edge of the zero rectangle.
+For every occupied position check that a noninitial column
+has \(K\ge1\), a nonfinal column has \(K\le t-1\), and impose
+the two analogous conditions on \(L\).
+
+The result is 678 arrays and 106,992 occupied positions, including
+repetitions. For an arbitrary position, the label is given by the
+interpolation formula of \cite[Section~5]{Diagonal}. In each group,
+the extra copies before and after the indicated copy range
+independently over the nonnegative integers. For a position outside
+the group the variable counts all extra copies. The constant
+coefficient of the label in these variables is the corresponding
+sample value. The same is true of its difference from \(t\).
+The coefficient tests of \cite[Appendix~A]{Diagonal} show that
+every coefficient of \(K,L,t-K,t-L\) is nonnegative. A positive
+constant term stays positive under every specialization. No
+variable group meets the two end positions of its axis.
+Consequently a position other than the first or last already
+has that property in its constant sample. This proves all four
+strict bounds. They are preserved by interchanging the axes.
+\end{proof}
+
+\subsection{Changing the anchor board}
+
+On the actual board put
+\[
+        2R=bX+D(t+1),\qquad 2S=aY+E(t+1).
+\]
+Then \(W=aR+1,\ H=bS-1\) by \eqref{doubled} and \eqref{inv}.
+Use the anchor board \([0,R)\times[0,S)\) and replace
+\eqref{old} by
+\begin{equation}\label{new}
+ \begin{aligned}
+ 2x&=bi+D(K+h),& 2u&=b(i+1)+D(K+1-h),\\
+ 2y&=aj+E(L+v),& 2z&=a(j+1)+E(L+1-v).
+ \end{aligned}
+\end{equation}
+These coordinates are integers even if one side of the tile is even.
+Indeed \(b\equiv D\) and \(a\equiv E\) modulo two, and
+\eqref{parity} holds.
+
+\begin{lemma}\label{order}
+The order, including equality, of the block edges and walls on each
+axis is the same in \eqref{old} and \eqref{new}.
+\end{lemma}
+\begin{proof}
+On the first axis an edge has the form
+\((bi+Ds)/2\) with \(0\le s\le t+1\) and \(s\equiv i\pmod2\).
+The walls have the same form with \((i,s)=(0,0),(X,t+1)\).
+The formal order is lexicographic in \(i,s\) since \(b_0>t+1\).
+At fixed \(i\), the new order of \(s\) is unchanged because
+\(D>0\). Indices at least two apart are in order because
+\((t+1)D<2b\).
+
+For adjacent indices the difference of their offsets is odd.
+If \(t\) is odd, this difference is at most \(t\) in absolute
+value. For even \(t\), an offset of zero occurs only at the
+left wall. Indeed \(K=0\) occurs only in the first column by
+Lemma~\ref{endpoints}, where \(h=0\). Similarly \(t+1\)
+occurs only at the right wall, since every occupied cell in
+the last column has \(h=0\) by odd row occupancy. Thus the
+offset at the earlier index exceeds the next by at most \(t\)
+in either parity. The new difference of coordinates is at
+least \((b-tD)/2>0\). The proof on the other axis uses
+\(a-tE>0\).
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.169cm,y=1cm,text=ink,font=\small]
+ \node[anchor=east] at (-2,2.74) {Formal};
+ \node[anchor=east] at (-2,.34) {Actual};
+ \draw[ink!45] (0,2.74)--(64,2.74) (0,.34)--(64,.34);
+ \foreach \i in {0,1,2,3}{
+   \draw[cut,fill=ivory] ({18*\i},2.56) rectangle ++(10,.36);
+   \pgfmathsetmacro{\yy}{mod(\i,2)*.44}
+   \draw[cut,fill=ivory] ({15.5*\i},{-.06+\yy}) rectangle ++(17.5,.34);}
+ \fill[brick!65] (31,-.06) rectangle (33,.28)
+                  (31,.38) rectangle (33,.72);
+ \foreach \i/\j in {0/0,5/19,6/26,10/38,11/45,16/64}{
+    \draw[ink,thin,-Latex] ({4*\i},2.46)--(\j,.84);
+    \fill[ink] ({4*\i},2.74) circle[radius=1.8pt];
+    \node[above] at ({4*\i},2.98) {\(\i\)};
+    \node[below] at (\j,-.11) {\(\j\)};}
+ \foreach \j in {0,38,45} \fill[ink] (\j,.11) circle[radius=1.8pt];
+ \foreach \j in {19,26,64} \fill[ink] (\j,.55) circle[radius=1.8pt];
+ \draw[brick,thick] (31,-.65)--(33,-.65);
+ \node[below] at (32,-.65) {Overlap \([31,33]\)};
+\end{tikzpicture}
+\caption{Horizontal anchor coordinates in Figure~\ref{opening}.
+The upper scale uses \(b_0=9\), the lower \(b=31,D=7\).
+Each strip shows the nominal range of offsets from 0 through 5.
+The middle ranges overlap on the lower scale, but the six
+coordinates actually used retain their order.}
+\label{figure:cuts}
+\end{figure}
+
+\begin{proposition}\label{transfer}
+The blocks in \eqref{new} realize a packing of \(n_*\) tiles.
+\end{proposition}
+\begin{proof}
+Cut both anchor boards at all their block edges. On a free
+rectangle of this subdivision the two bits \(f,g\) are
+constant. They count blocks passed, so they are unchanged by
+Lemma~\ref{order}. A free rectangle
+\([x,u)\times[y,z)\) becomes the vertical grid
+\[
+                [ax+f,au+f)\times[by-g,bz-g).
+\]
+A block of \eqref{new} becomes a horizontal grid on
+\begin{equation}\label{phys}
+            [ax+h,au+1-h)\times[by-v,bz-1+v).
+\end{equation}
+The latter has width \(b(a+E(1-2h))/2\) and height
+\(a(b+D(1-2v))/2\) since \(bE-aD=2\).
+Both are positive multiples of the appropriate tile lengths.
+
+Physical vertical edges are ordered first by the corresponding
+anchor coordinate and then by the shift, zero or one.
+For horizontal edges the shifts are zero and minus one.
+The two physical edge orders are therefore preserved, as
+are the walls. In particular the new grids are contained and
+have disjoint interiors.
+
+In the formal packing every vacancy is isolated on all four
+sides by the residue description in Section~\ref{projection}.
+Each side is therefore at a grid or wall coordinate.
+An interval of length one between two physical edges must use
+the same anchor coordinate, since \(a_0,b_0\ge3\). It is still
+of length one after transfer. Subdivision at the physical edges
+now shows that the free regions remain precisely the \(t\)
+vacant unit cells. This proves the result for the reduced
+period counts. To restore periods of width, use two grids
+from the height filling sum in \eqref{walls}. Next restore
+periods of height with two grids from the full width sum.
+\end{proof}
+
+
+\section{One tile below the bound}\label{shortfall}
+
+The construction in this section assumes \eqref{positive}.
+We use \(\mathsf H\) for a grid of \(b\times a\) tiles,
+\(\mathsf V\) for a grid of \(a\times b\) tiles.
+
+\begin{lemma}\label{frame}
+Suppose a packing on a \(w\times h\) board has
+\(w\equiv1\pmod a,\ h\equiv-1\pmod b\). Increasing its
+width by \(C\) and its height by \(N\) can add exactly one
+vacant unit cell, using three grids.
+\end{lemma}
+\begin{proof}
+Leave the original packing at the lower left. Add the grids
+\[
+ \begin{array}{c|cc}
+  &\text{horizontal extent}&\text{vertical extent}\\\hline
+ \mathsf V &[w,w+C)&[0,h+1)\\
+ \mathsf V &[0,w-1)&[h,h+N)\\
+ \mathsf H &[w-1,w+C)&[h+1,h+N)
+ \end{array}
+\]
+The last has dimensions \(N,C\), since \(N=C+1\).
+Only the unit cell at \((w-1,h)\) is left in the frame.
+\end{proof}
+
+\begin{proposition}\label{short}
+For \(t\ge2\), there is a packing of \(n_*-1\) tiles
+using at most twelve grids under \eqref{positive}.
+\end{proposition}
+\begin{proof}
+First take \(p=q=0\) and \(t=2r\). Put
+\[
+ F=bE,\qquad d=raD,\qquad f=rbE,\qquad
+ w=N+d,\qquad h=C+f.
+\]
+These are the walls by \eqref{walls}. We have
+\(d<P/2<N,\ f-d=t,\ F-2=aD\), and \(2N=P+F\).
+Use the following five grids, omitting any empty one.
+\begin{equation}\label{five}
+ \begin{array}{c|cc}
+ &\text{horizontal extent}&\text{vertical extent}\\\hline
+ \mathsf V &[0,C)&[0,f-F)\\
+ \mathsf H &[0,N)&[f-F,f-2)\\
+ \mathsf V &[N,w)&[0,f)\\
+ \mathsf V &[0,d)&[f-1,h)\\
+ \mathsf H &[d,w)&[f,h)
+ \end{array}
+\end{equation}
+Below height \(f-2\) the only loss is a strip of width one
+and height \(f-F\). The two rows from \(f-2\) to \(f\) lose
+\(N\) and \(N-d\) units. Above those rows everything is filled.
+The total is
+\[
+             f-F+2N-d=P+t .
+\]
+For \(t=2r+1\ge3\), use the same five grids for \(2r\).
+The two walls increase by \(C,N\) respectively because
+\(2[tZ]_b=tD+b,\ 2[tU]_a=tE+a\). Apply Lemma~\ref{frame}.
+Restoring any removed periods needs at most four more grids.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[text=ink,font=\small]
+ \begin{scope}[shift={(0cm,0cm)}]
+ \begin{scope}[x=0.01330254cm,y=0.01330254cm]
+ \fill[ink] (0,0) rectangle (430,433);
+ \foreach \x/\y/\u/\z/\w/\h in {0/0/247/93/13/31,
+    248/0/430/186/13/31,
+    0/185/182/433/13/31}{
+   \begin{scope}[shift={(\x,\y)}]
+     \pgfmathtruncatemacro{\ww}{\u-\x}
+     \pgfmathtruncatemacro{\hh}{\z-\y}
+     \fill[honey] (0,0) rectangle (\ww,\hh);
+     \draw[ink!70,line width=.12pt,xstep=\w,ystep=\h]
+        (0,0) grid (\ww,\hh);
+     \draw[ink,line width=.26pt] (0,0) rectangle (\ww,\hh);
+   \end{scope}}
+ \foreach \x/\y/\u/\z/\w/\h in {0/93/248/184/31/13,
+    182/186/430/433/31/13}{
+   \begin{scope}[shift={(\x,\y)}]
+     \pgfmathtruncatemacro{\ww}{\u-\x}
+     \pgfmathtruncatemacro{\hh}{\z-\y}
+     \fill[sky] (0,0) rectangle (\ww,\hh);
+     \draw[ink!70,line width=.12pt,xstep=\w,ystep=\h]
+        (0,0) grid (\ww,\hh);
+     \draw[ink,line width=.26pt] (0,0) rectangle (\ww,\hh);
+   \end{scope}}
+ \draw[frame] (0,0) rectangle (430,433);
+ \draw[ink,line width=.86pt] (0,184)--(248,184)
+                 (247,0)--(247,93) (182,186)--(248,186);
+ \node[below=3pt] at (215,0) {\(430\times433\), 461 tiles};
+ \end{scope}\end{scope}
+ \begin{scope}[shift={(7.35cm,0cm)}]
+ \begin{scope}[x=0.03622642cm,y=0.03622642cm]
+ \fill[ink] (0,0) rectangle (155,159);
+ \foreach \x/\y/\u/\z/\w/\h in {0/0/63/16/7/16,
+    64/0/92/32/7/16,
+    0/31/28/95/7/16,
+    92/0/155/96/7/16,
+    0/95/91/159/7/16}{
+   \begin{scope}[shift={(\x,\y)}]
+     \pgfmathtruncatemacro{\ww}{\u-\x}
+     \pgfmathtruncatemacro{\hh}{\z-\y}
+     \fill[honey] (0,0) rectangle (\ww,\hh);
+     \draw[ink!70,line width=.12pt,xstep=\w,ystep=\h]
+        (0,0) grid (\ww,\hh);
+     \draw[ink,line width=.26pt] (0,0) rectangle (\ww,\hh);
+   \end{scope}}
+ \foreach \x/\y/\u/\z/\w/\h in {0/16/64/30/16/7,
+    28/32/92/95/16/7,
+    91/96/155/159/16/7}{
+   \begin{scope}[shift={(\x,\y)}]
+     \pgfmathtruncatemacro{\ww}{\u-\x}
+     \pgfmathtruncatemacro{\hh}{\z-\y}
+     \fill[sky] (0,0) rectangle (\ww,\hh);
+     \draw[ink!70,line width=.12pt,xstep=\w,ystep=\h]
+        (0,0) grid (\ww,\hh);
+     \draw[ink,line width=.26pt] (0,0) rectangle (\ww,\hh);
+   \end{scope}}
+ \draw[frame] (0,0) rectangle (155,159);
+ \draw[ink,line width=.93pt] (92,0)--(92,95)--(0,95);
+ \draw[ink,line width=.65pt] (91.5,95.5) circle[radius=3.6pt];
+ \node[below=3pt] at (77.5,0) {\(155\times159\), 219 tiles};
+ \end{scope}\end{scope}
+\end{tikzpicture}
+\caption{Each wall has a unique filling sum. At left the
+\(13\times31\) tiles use all five grids of \eqref{five}.
+The upper two grids start one unit apart in height.
+At right the frame adds one vacancy, circled, to the packing
+by \(7\times16\) tiles. The two drawings use different scales.}
+\label{shortpic}
+\end{figure}
+
+\section{Access by a binary index}\label{access}
+
+We complete the proof of Theorem~\ref{main}.
+A certificate can record the orientation, the branch of
+\eqref{criterion}, and the reduced pair and interpolation case
+of \cite[Section~5]{Diagonal} if needed. The verifier recomputes
+these parameters by integer arithmetic and binary search and
+checks the requested count. The fixed template verification is
+independent of the input. We explain why reading the coordinates
+also takes polynomial bit time.
+
+In the construction of Proposition~\ref{transfer}, enumerate
+the horizontal grids first in row order, then column order.
+The number of tiles per occupied cell is
+\[
+             (a+E(1-2h))(b+D(1-2v))/4 .
+\]
+On each product of the template progressions it is constant.
+The same holds for the area \((u-x)(z-y)\) of the anchor block.
+There are a bounded number of such products, so prefix counts
+and binary search locate the required grid and division with
+remainder gives its tile.
+
+For vertical tiles enumerate free anchor squares, in the same
+order. To count free squares below integer height \(s\), subtract
+from \(Rs\) the area of blocks below that cut. Entire rows of
+blocks are counted using the preceding constant areas. A block
+in array row \(j\) can meet height \(s\) only if
+\[
+           aj\le2s<a(j+1)+E(t+1)<a(j+3).
+\]
+Consequently the only rows needing individual treatment are
+\(\lfloor 2s/a\rfloor\) and its two predecessors, restricted
+to the array. For each such row, sum
+\[
+                  (u-x)\min\{z-y,\max(0,s-y)\}.
+\]
+On a progression the two lengths are constant and \(y\) is
+affine. Two cut points suffice to sum the resulting arithmetic
+progressions. For the number of occupied anchors before
+abscissa \(c\) in row \(s\), use
+\[
+              \sum_{y\le s<z}\min\{u-x,\max(0,c-x)\}.
+\]
+All restrictions are affine on the same progressions.
+After two binary searches for a free square, count completed
+blocks using \([u\le c]\) in place of the clipped length,
+and transpose for the other bit. This locates its vertical tile.
+
+Order the strip grids last. For Proposition~\ref{short} the
+grid list itself is bounded. Take an initial segment for any
+smaller count and undo the original scaling and choice of axes.
+All numbers have \(O(L)\) bits, and the number of search steps
+is \(O(L)\), proving the claim.
+
+\section{The other side of one half}\label{otherside}
+
+Now assume \eqref{negative}. Even the smallest nontrivial waste
+distinguishes the two sides of one half. At \(p=q=0\), two
+vacancies are possible under \eqref{negative} and impossible
+under \eqref{positive}. We give two constructions and bounds for
+this second range.
+
+\begin{theorem}\label{partial}
+Assume \eqref{family}, both filling sums and \eqref{negative}.
+Put \(s=\lfloor(t-1)/2\rfloor\).
+\begin{enumerate}
+\item For \(t\ge2\), attainment of \(n_*\) requires \(p',q'\ge1\)
+and \(r\le B_e(p',q')\), where
+\(p'=p+1-e,\ q'=q+1-e\).
+\item Either of the following suffices for \(n_*\) tiles.
+\begin{equation}\label{sufficient}
+ \min(p,q)\ge s
+ \qquad\text{or}\qquad
+ \bigl(\min(p,q)\ge3,\ s\le B_1(p-2,q-2)\bigr).
+\end{equation}
+\item If \(\min(p,q)=0\), the area bound is attained exactly
+for \(t\le2\). For \(p=0,\ q\ge1\) the optimum is \(n_*-1\)
+at every \(t>2\). For \(q=0,\ p\ge1\) the same conclusion
+holds at even \(t>2\).
+\item For \(t\le4\) these statements decide the optimum for
+every \(p,q\). When the area bound fails in this range the
+optimum is \(n_*-1\).
+\end{enumerate}
+All affirmative constructions again have linear-bit certificates
+and polynomial bit-time access to a specified tile.
+\end{theorem}
+
+\subsection{A square array}
+The first assertion and the exclusion for a zero period count
+are Corollary~\ref{upper}. For the first condition in
+\eqref{sufficient}, reduce the counts to \(p=q=s\). Since
+\[
+     \lfloor tZ/b\rfloor=\lfloor tU/a\rfloor=s ,
+\]
+the walls are \(w=(t+1)C+1,\ h=(t+1)N-1\).
+For \(0\le i,j\le t\) put an \(N\times C\) horizontal grid
+at \((iC,jN)\) when \(i=j\), and otherwise a \(C\times N\)
+vertical grid at
+\[
+                  (iC+[i>j],\,jN-[j>i]).
+\]
+In row \(j\) of this array the grids before the diagonal fill
+\([0,jC)\) at heights \([jN-1,(j+1)N-1)\). Those after
+it fill \([jC+N,w)\) at heights \([jN,(j+1)N)\).
+The diagonal rectangle fills the middle from \(jN\) up to
+\((j+1)N-1\). At each join \(jN-1\) with \(1\le j\le t\)
+the earlier row starts at \(jC+1\) and the later row ends at
+\(jC\). Thus only the cell at \((jC,jN-1)\) is lost.
+All grids have the same tile count \(UZ\), so division
+with remainder gives immediate index access.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[text=ink,font=\small]
+\begin{scope}[x=.042cm,y=.042cm]
+ \fill[ink] (0,0) rectangle (136,139);
+ \foreach \x/\y/\u/\z/\w/\h in {28/0/55/28/9/7,
+    55/0/82/28/9/7,
+    82/0/109/28/9/7,
+    109/0/136/28/9/7,
+    0/27/27/55/9/7,
+    55/28/82/56/9/7,
+    82/28/109/56/9/7,
+    109/28/136/56/9/7,
+    0/55/27/83/9/7,
+    27/55/54/83/9/7,
+    82/56/109/84/9/7,
+    109/56/136/84/9/7,
+    0/83/27/111/9/7,
+    27/83/54/111/9/7,
+    54/83/81/111/9/7,
+    109/84/136/112/9/7,
+    0/111/27/139/9/7,
+    27/111/54/139/9/7,
+    54/111/81/139/9/7,
+    81/111/108/139/9/7}{
+   \begin{scope}[shift={(\x,\y)}]
+     \pgfmathtruncatemacro{\ww}{\u-\x}
+     \pgfmathtruncatemacro{\hh}{\z-\y}
+     \fill[honey] (0,0) rectangle (\ww,\hh);
+     \draw[ink!70,line width=.12pt,xstep=\w,ystep=\h]
+        (0,0) grid (\ww,\hh);
+     \draw[ink,line width=.26pt] (0,0) rectangle (\ww,\hh);
+   \end{scope}}
+ \foreach \x/\y/\u/\z/\w/\h in {0/0/28/27/7/9,
+    27/28/55/55/7/9,
+    54/56/82/83/7/9,
+    81/84/109/111/7/9,
+    108/112/136/139/7/9}{
+   \begin{scope}[shift={(\x,\y)}]
+     \pgfmathtruncatemacro{\ww}{\u-\x}
+     \pgfmathtruncatemacro{\hh}{\z-\y}
+     \fill[sky] (0,0) rectangle (\ww,\hh);
+     \draw[ink!70,line width=.12pt,xstep=\w,ystep=\h]
+        (0,0) grid (\ww,\hh);
+     \draw[ink,line width=.26pt] (0,0) rectangle (\ww,\hh);
+   \end{scope}}
+ \foreach \j in {1,...,4}{
+   \fill[white] ({27*\j+.5},{28*\j-.5}) circle[radius=2.5pt];
+   \fill[ink] ({27*\j+.5},{28*\j-.5}) circle[radius=1.6pt];}
+ \draw[frame] (0,0) rectangle (136,139);
+ \node[below=3pt] at (68,0) {\(136\times139,\quad p=q=1\)};
+\end{scope}
+\begin{scope}[shift={(7.44cm,0cm)}]
+ \begin{scope}[x=.00493cm,y=.00493cm]
+ \draw[block] (0,0) rectangle (1020,164);
+ \draw[block] (154,1020) rectangle (1174,1184);
+ \draw[cut,fill=honey] (0,164) rectangle (154,1184);
+ \draw[cut,fill=honey] (1020,0) rectangle (1174,1020);
+ \draw[frame] (0,0) rectangle (1174,1184);
+ \node at (510,82) {\(pP\times h\)};
+ \node at (664,1102) {\(pP\times h\)};
+ \node[rotate=90] at (77,674) {\(w\times qP\)};
+ \node[rotate=90] at (1097,510) {\(w\times qP\)};
+ \node at (587,647) {Inner board};
+ \node at (587,537) {\(866\times856\)};
+ \node[below=3pt] at (587,0) {\(1174\times1184,\quad p=q=4\)};
+ \end{scope}
+\end{scope}
+\end{tikzpicture}
+\caption{Below one half. The \(9\times7\) tiles on the left
+leave four vacancies on a diagonal. On the right the surrounding
+strips are filled by \(17\times15\) tiles. Transposing the inner
+board gives the positive case with ordered tile sides \(15,17\),
+period counts \(2,2\) and waste eleven.}
+\label{otherfig}
+\end{figure}
+
+\subsection{A complementary inner board}
+For the second condition in \eqref{sufficient} it suffices to
+handle odd \(k=2s+1\). If \(t=k+1\), then both floors in the
+preceding display agree at \(k\) and \(k+1\). In passing to
+\(t\) the walls increase by \(C,N\) respectively, so apply
+Lemma~\ref{frame} without changing the period counts.
+
+Write \(w,h\) for the walls of \eqref{walls} at \(k\) with
+zero period counts. In the \((w+pP)\times(h+qP)\) pallet
+leave the inner rectangle
+\[
+                    [w,pP)\times[h,qP).
+\]
+It is nonempty since \(w,h<2P\).
+The four surrounding rectangles are the bottom and top
+\(pP\times h\) rectangles at opposite corners, and the left
+and right \(w\times qP\) rectangles at the other two corners.
+For precision, put their lower left corners at
+\((0,0),(w,qP),(0,h),(pP,0)\), respectively.
+Each has a side divisible by \(P\) and a filling sum on
+the other, so two grids suffice in each.
+
+Transpose the inner rectangle and use the ordered tile pair
+\(b,a\). The new inverse parameters are \(b-Z,a-U\), so the
+two displacements are \(-D,-E\) and satisfy \eqref{positive}
+at \(k\). The zero-period walls for these data are
+\(2P-h,2P-w\) by \eqref{walls}, using
+\([-kU]_a=a-[kU]_a\) and its counterpart.
+Hence the new period counts are \(q-2,p-2\).
+The second condition in \eqref{sufficient} permits
+Theorem~\ref{main} on this board with precisely \(k\)
+vacancies. Transposing back and adding the surrounding grids
+proves the assertion.
+
+\subsection{Shortfalls at the boundary}
+For \(t\ge3\) first suppose \(q\ge1\). Reduce to \(p=0,q=1\)
+and odd \(k=2s+1\), again adding a frame for \(t=k+1\).
+Put \(d=a[kZ]_b,\ f=b[kU]_a\), so \(f-d=k\).
+Here \(d=C+saD<C\), and \(f=N+sbE<C\).
+The walls are \(w=N+d,\ h=C+f+P\).
+Take \(x=N,\ y=f+P\). The five grids
+\begin{equation}\label{fiveother}
+ \begin{array}{c|cc}
+ \mathsf H &[0,x)&[0,C)\\
+ \mathsf H &[d,w)&[y,h)\\
+ \mathsf V &[0,d)&[C,h)\\
+ \mathsf V &[x,w)&[0,y)\\
+ \mathsf V &[d,x-1)&[C,y-1)
+ \end{array}
+\end{equation}
+fit because \(x=N=C+1\), \(y\) is a multiple of \(b\)
+and \(w=x+d,\ h=C+y\).
+The last fills the central gap except for a unit trim
+on two adjacent sides. The waste is \(x-d+y-C-1=P+k\).
+This is the one-step geometry of \cite[Section~2]{Corners}
+with the trimming principle of \cite[Section~1]{Crossed}.
+The grid list proves the claim directly.
+
+When \(p\ge1,\ q=0\) and \(t\) is even, use the same table
+with \(p=1\), \(d=a[tZ]_b,\ f=b[tU]_a\), and
+\(x=N+P,\ y=f,\ w=x+d,\ h=C+y\).
+Now \(f=P+rbE>P/2>C\) and \(d<P<x\).
+Again \(x-1\) is a multiple of \(a\) and \(y-1-C\)
+is a multiple of \(b\). The loss is \(P+t\).
+
+It remains to handle \(p=q=0,\ t=3,4\) for the last assertion.
+For \(t=3\) write \(d=C+aD,\ f=N+bE\).
+Use the last three grids of \eqref{five} on
+\(w=N+d,\ h=C+f\), replacing the first two by the single
+horizontal grid \([0,N)\times[0,d)\).
+The loss is \(3N-d=P+3\) since \(2N=P+bE\) and
+\(bE-aD=2\). For \(t=4\) add one frame.
+Restoring periods and reading the bounded lists as before
+completes Theorem~\ref{partial}.
+
+For large \(p,q\) the necessary and sufficient bounds in
+Theorem~\ref{partial} have the same leading term \(2pq\)
+for \(r\), with a gap of order at most \(p+q\).
+The inequalities need not decide an individual instance
+in that gap. The case of general normalized inverses also
+remains open.
+
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi chose the problem and directed the
+investigation, verification and preparation of the manuscript.
+OpenAI Codex developed the proofs, constructions, programs
+and figures.
+
+\begin{thebibliography}{9}
+\bibitem{Diagonal} N. Abdul-Hadi,
+\emph{An exact vacancy threshold for pallet loading with complementary
+residues}, research preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/c91e66974cb63fe779ef031890b7defff6395b16/problems/14-pallet-loading/diagonal-arrays.tex}{Source at revision \texttt{c91e6697}}.
+
+\bibitem{Templates} N. Abdul-Hadi,
+\emph{Signed arrays for complementary residues}, companion programs
+to \cite{Diagonal}, revision \texttt{c91e6697} (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/c91e66974cb63fe779ef031890b7defff6395b16/problems/14-pallet-loading/diagonal_template.py}{Template}
+and
+\href{https://github.com/nazeeh111/open-mathematics/blob/c91e66974cb63fe779ef031890b7defff6395b16/problems/14-pallet-loading/diagonal_reader.py}{indexed reader}.
+
+\bibitem{Kernel} N. Abdul-Hadi,
+\emph{A logarithmic kernel for pallet loading by allowed waste},
+research preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/c91e66974cb63fe779ef031890b7defff6395b16/problems/14-pallet-loading/waste-kernel.tex}{Source at revision \texttt{c91e6697}}.
+
+\bibitem{Corners} N. Abdul-Hadi,
+\emph{Recursive pallet loading at two tight bar bounds},
+research preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/c91e66974cb63fe779ef031890b7defff6395b16/problems/14-pallet-loading/tight-corners.tex}{Source at revision \texttt{c91e6697}}.
+
+\bibitem{Crossed} N. Abdul-Hadi,
+\emph{Four signed projections and a sharp width for pallet loading},
+research preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/c91e66974cb63fe779ef031890b7defff6395b16/problems/14-pallet-loading/crossed-slots.tex}{Source at revision \texttt{c91e6697}}.
+
+\bibitem{TOPP} E.~D. Demaine, J.~S.~B. Mitchell and
+J.~O'Rourke (eds.), \emph{The Open Problems Project},
+Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 30 December 2026.
+
+\bibitem{Marenco} J. Marenco,
+\emph{Column (and row) generation algorithms for the pallet loading
+problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+\end{thebibliography}
+
+\appendix
+\section{The additional finite check}\label{app}
+
+The program below is the complete additional calculation for
+Lemma~\ref{endpoints}. Run the verbatim block from the source
+in Python 3 with assertions enabled. It requires only the
+standard library. The array \(K\) is stored by columns and
+\(L\) by rows. The four inequalities on occupied positions
+are the additional tests. The loops match the cases and
+samples of \cite[Appendix~A]{Diagonal} at even waste,
+also checked against \cite{Templates}.
+
+\begingroup
+\fontsize{9}{11}\selectfont
+\begin{verbatim}
+from itertools import product
+if not __debug__: raise RuntimeError("Enable assertions")
+def B(p,q):
+    return 2*p*q+2-p-q-(p+q)%2
+
+def data(p,u,m,alpha,s):
+    X=2*p+1
+    q=u+2*m
+    Y,z=2*q+1,4*m
+    t=2*(B(p,q)-(0 if alpha else z+s+(p%2)*(q%2)))
+    def bit(i,j):
+        if not (i and j):return 0
+        if i==X:return j%2
+        if j==Y:return i%2
+        if i<=2 and j<=z:return 0
+        v=(1+(i+j+alpha)//2)%2
+        if (s%2 or (s==2 and not z)) and (i,j)==(1,z+3):v^=1
+        if s>=2 and (i,j)==(3,z+1+int(not z and s==3)):v^=1
+        return v
+    def cell(i,j):
+        w=bit(i,j)
+        h=w^bit(i,j+1)
+        v=w^bit(i+1,j)
+        return (h^bit(i+1,j)^bit(i+1,j+1))*(-1)**(h+v)
+    M=[[cell(i,j) for i in range(X)] for j in range(Y)]
+    assert sum(map(sum,M))==t+1
+    def labels(M):
+        X,Y=len(M[0]),len(M)
+        L=[[None]*X for _ in range(Y)]
+        c=0
+        for j,row in enumerate(M):
+            for i in (range(X) if not j%2 else range(X-1,-1,-1)):
+                if row[i]:
+                    L[j][i]=min(c,c+row[i])
+                    c+=row[i]
+        for j,k,d in [(0,1,-1),(Y-1,Y-2,1)]:
+            a=[i for i,v in enumerate(M[j]) if v]
+            for b in range(1,len(a),2):
+                i=a[b]
+                L[j][i]=L[j][a[b+d]]=L[k][i]
+        return L
+    L=labels(M)
+    K=labels(list(zip(*M)))
+    for j in range(0,z,4):
+        K[2][j]=K[2][j+2]=K[3][j+2]
+    n=0
+    for j,row in enumerate(M):
+        for i,v in enumerate(row):
+            if v:
+                assert (i>0)<=K[i][j]<=t-(i<X-1)
+                assert (j>0)<=L[j][i]<=t-(j<Y-1)
+                n+=1
+    return n
+
+count=occupied=0
+for p,u,m in product(range(1,7),range(1,7),range(3)):
+    q=u+2*m
+    if p<3 and q>p:continue
+    c=(p%2)*(q%2)
+    for alpha,s in product(range(2),range(4)):
+        if alpha and not (c and m==s==0):continue
+        if not alpha and 4*m+s+c>=B(p,q)-B(p-1,q):continue
+        for i,j,k in product(range(1+(p>=5)),range(1+(u>=5)),
+                             range(1+(m==2))):
+            occupied+=data(p+2*i,u+2*j,m+k,alpha,s)
+            count+=1
+print(count,occupied)
+\end{verbatim}
+\endgroup
+\end{document}
+

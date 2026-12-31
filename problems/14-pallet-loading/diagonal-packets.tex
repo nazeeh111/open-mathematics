@@ -1,0 +1,1103 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.13in,includehead]{geometry}
+\usepackage{lmodern,mathtools,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Diagonal packets for pallet loading},pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\res}[2]{[\,#1\,]_{#2}}
+\newcommand{\fl}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\Nat}{\mathbb Z_{\ge 0}}
+\newcommand{\bit}{\operatorname{bit}}
+\newcommand{\Ho}{\mathsf H}
+\newcommand{\Ve}{\mathsf V}
+\definecolor{ink}{HTML}{153342}
+\definecolor{sea}{HTML}{12605F}
+\definecolor{mist}{HTML}{EBF4F5}
+\definecolor{sky}{HTML}{8EC8D0}
+\definecolor{sand}{HTML}{F9E6B9}
+\definecolor{rust}{HTML}{903C13}
+\tikzset{diagram/.style={font=\small,text=ink,line join=round,line cap=round},
+         frame/.style={draw=ink,line width=.75pt},
+         fine/.style={draw=ink!80,line width=.27pt},
+         cut/.style={draw=ink!85,dash pattern=on 2pt off 1.8pt,line width=.51pt}}
+\raggedbottom
+\setlength{\emergencystretch}{1.35em}
+\allowdisplaybreaks[2]
+\title{Diagonal packets for pallet loading}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15, 90C10}
+\keywords{Pallet loading, packing congruent rectangles, succinct certificates,
+bipartite graph, integer programming}
+
+\begin{document}
+\begin{abstract}
+We study packings of identical rectangles when the pallet width
+is one unit from a multiple of one tile length, the height one unit
+from a multiple of the other, and the unused area is smaller
+than either length. Let the two walls have \(p+1,q+1\) representations
+as sums of tile lengths. Every attainable area bound has a certificate
+of \(O((p+1)^2(q+1)^2)\) records, each of linear bit length. A
+record can describe a diagonal of grids with a single empty square
+between successive grids. No vacancy positions are prescribed.
+After a change of coordinates, shortening amounts to transferring
+lengths around a bipartite cycle. We show how to preserve the corner
+conditions during simultaneous deletions. Verification and individual
+tile access take polynomial time in the combined bit length.
+For bounded representation counts this gives polynomial-time
+decision, even with exponentially many vacancies. We also give
+an exact test for two aligned rectangular sets of vacancy residues.
+\end{abstract}
+\maketitle
+
+\section{A packing described by one integer}
+
+Consider \(300\) tiles with side lengths \(9\) and \(7\) on a
+\(136\times139\) pallet. The area left over would be
+\(136\cdot139-300\cdot63=4\). In Figure~\ref{fig:five} one number gives the size of the pattern
+once the axes are chosen. That number is five. The diagonal grids measure \(28\times27\). Every other
+grid measures \(27\times28\). The one-unit shifts where they
+meet account for exactly four empty squares.
+
+It is easy to check this particular pattern. The difficulty is to
+bound how many patterns are needed when we start only with the
+knowledge that \emph{some} packing exists. The proof below changes
+the packing, including the locations of the empty squares. The
+part that grows with the number of empty squares can be absorbed
+into the multiplicities of diagonals.
+
+\subsection{The input}
+In Problem~55 of the Open Problems Project \cite{TOPP}, all five
+integers are positive and given in binary. The pallet has dimensions
+\(A,B\), the tile lengths are \(a_0,b_0\), and the target is \(n\).
+Each tile may translate by any real vector and independently turn
+through a right angle. Sides are parallel to the walls and tile
+interiors must be disjoint. Write \(L\) for the total input length.
+The unrestricted question of membership in \(\mathsf{NP}\)
+remains open \cite{TOPP,Marenco}.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[diagram]
+ \begin{scope}[x=.966cm,y=.966cm]
+  \fill[mist] (0,0) rectangle (5,5);
+  \draw[fine,step=1] (0,0) grid (5,5);
+  \foreach \i in {0,1,2,3,4}{
+    \draw[draw=ink,fill=sky] (\i,\i) rectangle ++(1,1);
+    \node at (\i+.5,\i+.5) {\(\Ho\)};
+  }
+  \node at (1.5,3.5) {\(\Ve\)};
+  \node at (3.5,1.5) {\(\Ve\)};
+  \draw[frame] (0,0) rectangle (5,5);
+  \node[below=4pt] at (2.5,0) {Five by five slots};
+ \end{scope}
+ \draw[sea,line width=.95pt,-Latex] (5.12,2.41) -- (6.11,2.41);
+ \begin{scope}[shift={(6.48cm,0cm)}]
+ \begin{scope}[x=.0354cm,y=.0354cm]
+  \foreach \i in {0,1,2,3,4}{
+   \foreach \j in {0,1,2,3,4}{
+    \pgfmathtruncatemacro{\xx}{27*\j+(\j>\i)}
+    \pgfmathtruncatemacro{\yy}{28*\i-(\i>\j)}
+    \begin{scope}[shift={(\xx,\yy)}]
+     \ifnum\i=\j
+       \fill[sky] (0,0) rectangle (28,27);
+       \draw[draw=ink!85,line width=.17pt,xstep=7,ystep=9] (0,0) grid (28,27);
+     \else
+       \fill[sand] (0,0) rectangle (27,28);
+       \draw[draw=ink!85,line width=.17pt,xstep=9,ystep=7] (0,0) grid (27,28);
+     \fi
+    \end{scope}
+   }
+  }
+  \draw[frame] (0,0) rectangle (136,139);
+  \foreach \i in {1,2,3,4}{
+    \draw[draw=white,line width=.8pt,fill=rust] (27*\i+.5,28*\i-.5) circle[radius=2.35pt];
+  }
+  \node[below=4pt] at (68,0) {The \(136\times139\) pallet};
+ \end{scope}
+ \end{scope}
+\end{tikzpicture}
+\caption{Each slot contains twelve tiles. The four dots enlarge
+the unit vacancies. Their lower left corners are
+\((27j,28j-1)\) for \(1\le j\le4\).}
+\label{fig:five}
+\end{figure}
+
+Divide all lengths by \(g=\gcd(a_0,b_0)\) and round both pallet
+sides down. Write \(a,b\) for the coprime tile sides in either
+order and \(W,H\) for the reduced walls in either order.
+This is exact. After scaling, floor both lower coordinates of every
+tile. Whenever one tile is to the left of another, the separating
+inequality \(x+c\le x'\) survives because \(c\) is integral. The
+same argument applies vertically and at the walls. In the reverse
+direction we scale back and undo any transposition. We henceforth
+use half-open rectangles with integer endpoints.
+
+Put
+\[
+ P=ab,\qquad N=\fl{WH/P},\qquad t=WH-NP.
+\]
+We study the target \(N>0\), the largest count allowed by area
+in the reduced units. Assume \(a,b\ge3\) and
+\begin{equation}\label{promise}
+  W\equiv\eta\pmod a,\qquad H\equiv-\theta\pmod b,\qquad
+  \eta,\theta\in\{-1,1\},\qquad 1\le t<\min(a,b).
+\end{equation}
+Thus \(H\equiv\eta t\pmod a\) and \(W\equiv-\theta t\pmod b\).
+A \emph{filling sum} for a length \(D\) is a pair
+\((u,v)\in\Nat^2\) with \(au+bv=D\). Count pairs, ignoring
+order within a row. We need a filling sum for each wall. Indeed,
+a packing of \(N\) tiles has at least one full row and one full
+column since \(W,H\ge\min(a,b)>t\). Write \(p+1,q+1\) for the
+two numbers of filling sums and put \(M=(p+2)(q+2)\).
+
+
+\begin{theorem}\label{main}
+Under \eqref{promise}, \(N\) tiles fit if and only if there is a
+certificate of the form in Sections~\ref{packets} and~\ref{read},
+with an alternative of at most eight grids allowed when
+\(t=\min(a,b)-1\). It uses \(O(M^2)\) records of \(O(L)\) bits
+each. Verification and access to any given tile take polynomial
+bit time in the input and certificate lengths together, without
+expanding repeated grids or tiles.
+
+The decision for \(N\) takes \(f(M)L^{O(1)}\) bit operations
+for a computable function \(f\). In particular, for fixed \(M\)
+it takes polynomial bit time. If \(M\) is bounded by a polynomial
+in \(L\), these certificates have polynomial bit length.
+\end{theorem}
+
+All the numerical dimensions and the number of vacancies can be
+exponential in \(L\). For example, take \(a=4k+1,\ b=3k+1\),
+\(j=2k+1\), \(W=3aj+1,\ H=4bj-1\), with \(k\ge2\).
+Here \(t=2k,\ p=q=1\), and the pattern of Figure~\ref{fig:five}
+with \(j\) positions gives \(12j^2\) tiles. The example in the
+figure is \(k=2\).
+
+\subsection{Where the bound comes from}
+The modular bounds of Barnes \cite{Barnes} are attained at both
+moduli in the present setting. Changing lengths while retaining
+selected endpoints is useful for prescribed holes \cite{Holes},
+small waste \cite{Kernel} and pairs of vacancy tables
+\cite{Corners}. We use the two-residue change in \cite{Four}
+with both signs allowed. A related change gives an exact
+threshold for a family of odd tile lengths differing by two
+\cite{Arrays}. Recursive chains can also give short certificates
+\cite{Chains,Corners}. We assume no recursion rule for the
+initial packing.
+
+Our first step associates a sign in each direction to some
+rectangular grids. All but \(O(M)\) of them have the same pair
+of signs. The exceptional grids divide the board into open
+rectangles seen by horizontal and vertical lines. A bipartite
+graph describes how the other grids use those rectangles. A
+cycle can transfer length between grids. Two transfers can
+create a new junction at a point far from either deleted grid,
+so it is important to check them together. After shortening,
+two monotone lists with opposite orders can share at most one
+entry. This gives the quadratic bound.
+
+\section{A board of smaller coordinates}\label{anchor}
+
+Write \(\res{x}{d}\) for the least nonnegative residue modulo \(d\).
+Put
+\[
+ i_0=(1-\eta)/2,\qquad k_0=(1-\theta)/2,\qquad
+ U=\res{b^{-1}}{a},\qquad Z=(bU-1)/a.
+\]
+In particular \(1\le U<a,\ 1\le Z<b\), and \(aZ=bU-1\).
+Define \(X,Y\) by \(W=aX+\eta,\ H=bY-\theta\).
+We call \([0,X)\times[0,Y)\) the \emph{anchor board}.
+Its coordinates are indices, measured in different units on
+the two axes.
+
+\subsection{The vacancies}
+For a modulus \(d=a\) or \(b\), call the residue classes occurring
+once more along a given axis \emph{high}, the others \emph{low}.
+The high column residues are \(0,\ldots,\res Wd-1\).
+Use the same convention for rows. A low class can have zero
+representatives on the board.
+
+\begin{lemma}\label{tab}
+The vacancy table modulo \(d\) counts vacant unit cells by the
+residues of their lower left corners. If \(r,s\) are the numbers
+of high residues on the two axes and \(0<r,s<d\), then the
+total number of vacancies is at least \(\min(rs,(d-r)(d-s))\).
+At equality one minimizing product, high by high or low by low,
+has a one in each entry. All other entries vanish.
+\end{lemma}
+\begin{proof}
+Select one high and one low residue on each axis. Add the
+high-high and low-low entries and subtract the two mixed entries.
+For the whole board the answer is \(1\), the product of two
+frequency differences. Each tile contributes zero since a side
+of length \(d\) meets each residue once. Average over all choices.
+Each vacancy gives at most the reciprocal of the smaller product.
+At equality all mass is on the minimizing products. In a tie,
+each entry from one product plus each entry from the other
+is \(1\). Integrality forces one of the two products to vanish.
+The individual equations now give the result.
+\end{proof}
+
+At modulus \(a\) the two sizes are \(t\) and \((a-1)(a-t)\).
+At \(b\) they are \(t\) and \((b-1)(b-t)\). Until
+Section~\ref{tie} assume that the products with a single column
+at \(a\) and a single row at \(b\) are used. This is forced
+if \(t+1<\min(a,b)\). In particular each vacancy starts at
+\begin{equation}\label{residues}
+          x\equiv-i_0\pmod a,\qquad y\equiv k_0-1\pmod b .
+\end{equation}
+
+\subsection{Keeping two residues}
+Every wall and every vacancy endpoint can be written in the form
+\begin{equation}\label{lift}
+       x=au+i-i_0,\qquad y=bv-k+k_0,\qquad i,k\in\{0,1\}.
+\end{equation}
+Call \(i,k\) the bits on these coordinate lines. A tile of
+width \(a\) is of type \(\Ve\), and one of width \(b\) is of type
+\(\Ho\). The following reduction can move individual tiles.
+
+\begin{lemma}\label{shrink}
+There is a partition into single \(\Ve\) tiles, grids of \(\Ho\)
+tiles and the same vacant cells, all with endpoints of
+form~\eqref{lift}. On replacing \(x,y\) by \(u,v\), the
+vacancies disappear, every \(\Ve\) tile becomes one unit cell,
+and every surviving \(\Ho\) grid becomes a rectangle.
+Let \(\sigma\) be the change in \(i\) from left to right
+across the grid and \(\tau\) the change in \(k\) from bottom
+to top. Both are signs. Its two anchor lengths are
+\begin{equation}\label{types}
+ (w_\sigma,d_\tau),\qquad
+ w_+=Z,\quad w_-=b-Z,\qquad d_+=U,\quad d_-=a-U.
+\end{equation}
+The resulting rectangles and cells partition the anchor board.
+\end{lemma}
+\begin{proof}
+Write any integer \(x=ja+\lambda b\) with \(0\le\lambda<a\).
+Replace \(\lambda\) by the greatest integer at most \(\lambda\)
+whose multiple of \(b\) has residue \(-i_0\) or \(1-i_0\)
+modulo \(a\). Zero is available. All required endpoints are
+fixed. Steps of length \(a\) are unchanged. A positive step
+of length \(b\) becomes zero or a positive multiple of \(b\),
+also at the wrap from \(a-1\) to zero, which adds \(ab\)
+to the other summand. The retained labels have cyclic spacings
+\(U\) and \(a-U\).
+
+On any horizontal line through cell interiors, consecutive
+intervals still cover the width exactly. Drop the intervals of
+zero length. This works simultaneously on all lines, giving
+a new partition. Now use the transposed rule on \(y\), retaining
+the residues \(k_0-1,k_0\) modulo \(b\). A surviving \(\Ho\)
+tile has become a grid and flips both bits. Its physical width
+for a positive change is \(bU=aZ+1\), and for a negative
+change \(b(a-U)=a(b-Z)-1\). Similarly the two physical heights
+are \(aZ=bU-1\) and \(a(b-Z)=b(a-U)+1\).
+This proves \eqref{types}. On the retained coordinates the
+two index maps in \eqref{lift} are nondecreasing. They send the
+walls to \(0,X\) and \(0,Y\), and collapse both sides of every
+vacancy. Subdivision at all endpoints proves the partition
+assertion, ignoring zero areas.
+\end{proof}
+
+
+\subsection{What has to be checked at a corner}
+Place interior-disjoint boxes with signs \((\sigma,\tau)\) on
+the anchor board. Initially these are the rectangles
+of \eqref{types}. Fill the rest with unit \(\Ve\) cells.
+Read any anchor row from left to right. Its bit starts at
+\(i_0\), changes by \(\sigma\) at each box and ends at
+\(1-i_0\). It must stay in \(\{0,1\}\) throughout. In a column
+the corresponding rule uses \(k_0,\tau,1-k_0\), reading
+upwards. We call these the \emph{alternation rules}. They hold
+in Lemma~\ref{shrink}. Indeed, the physical lines through the
+interiors of the intervals
+\[
+  [au+1-i_0,a(u+1)-i_0),\qquad [bv+k_0,b(v+1)-1+k_0)
+\]
+give the column and row rules respectively, with no vacancies.
+
+The rules assign a constant bit to each side of each rectangle,
+including every unit cell. For example, the left bit of a box
+is \((1-\sigma)/2\). A \(\Ve\) cell has equal left and right
+bits. Use \eqref{lift} to put all sides back at physical coordinates.
+The same discussion permits a box of other integral dimensions
+if its opposite edges still have the specified bit changes.
+We first check the whole physical box, before considering its contents.
+
+\begin{lemma}[Corner test]\label{local}
+At a vertex with four distinct incident rectangles write
+\(i_-,i_+\) for the bits of the vertical cut below and above
+the vertex. Let \(k_-,k_+\) be the bits of the horizontal cut
+on its left and right. Given alternation, the physical rectangles
+have disjoint interiors if and only if every such vertex satisfies
+\begin{equation}\label{product}
+                 (i_+-i_-)(k_+-k_-)\ge0 .
+\end{equation}
+An empty square occurs precisely at a product of one.
+The number of empty squares outside the boxes is
+\begin{equation}\label{exterior}
+                      \sum_{\rm boxes}\sigma\tau-\eta\theta .
+\end{equation}
+\end{lemma}
+\begin{proof}
+The intervals displayed above are the cores of the columns
+and rows. At each anchor cut \(u\) the two possible abscissae
+in \eqref{lift} bound a strip of width one, called its seam.
+The two ordinates at \(v\) give the horizontal seam. On products
+with at least one core the covering multiplicity is one by
+alternation. Boundary seams are either outside the pallet or
+covered by the wall bits. A rectangle straddling an internal
+cut fixes the bit on the transverse cut across it, or covers
+the entire intersection. These cases also give multiplicity one.
+
+At a four-way vertex the contributions on the product of
+the two seams, starting at the southwest and going counterclockwise,
+are
+\[
+ i_-(1-k_-),\quad (1-i_-)(1-k_+),\quad
+ (1-i_+)k_+,\quad i_+k_- .
+\]
+Their sum is one minus the product in \eqref{product}.
+This proves the local assertions. For the count, weight a physical
+rectangle by the product of its two bit changes. This weight
+adds under subdivision, by telescoping separately on each axis.
+To compare subdivisions one may extend each bit function arbitrarily
+to unused coordinates and draw a common grid. The whole pallet
+has weight \(\eta\theta\). A \(\Ve\) cell gives zero, a box
+\(\sigma\tau\), and every vacant seam square gives \(1\cdot(-1)\).
+This proves \eqref{exterior}.
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[diagram,x=.57cm,y=.57cm]
+ \foreach \d/\u/\v/\lab in {0/0/1/{Vacancy},7.4/1/1/{Contact},14.8/1/0/{Overlap}} {
+  \begin{scope}[shift={(\d,0)}]
+   \fill[mist] (0,0) rectangle (5,5);
+   \fill[sand] (2,0) rectangle (3,5) (0,2) rectangle (5,3);
+   \ifnum\u=1
+      \fill[sky] (2,2) rectangle (3,3);
+      \ifnum\v=0
+        \fill[rust] (2,2) rectangle (3,3);
+        \draw[white,line width=.6pt] (2.15,2.15)--(2.85,2.85) (2.15,2.85)--(2.85,2.15);
+      \fi
+   \else
+      \fill[white] (2,2) rectangle (3,3);
+   \fi
+   \draw[frame] (0,0) rectangle (5,5);
+   \draw[cut] (2,0)--(2,5) (3,0)--(3,5) (0,2)--(5,2) (0,3)--(5,3);
+   \draw[ink,line width=1.1pt] ({2+\u},0)--({2+\u},2)
+       ({2+\v},5)--({2+\v},3) (0,3)--(2,3) (5,2)--(3,2);
+   \node[above=1pt] at (2.5,5) {\(\scriptstyle i_+=\v\)};
+   \node[below=1pt] at (2.5,0) {\(\scriptstyle i_-=\u\)};
+   \node at (1,3.95) {\(\scriptstyle k_-=0\)};
+   \node at (4,3.95) {\(\scriptstyle k_+=1\)};
+   \node[below] at (2.5,-.82) {\lab};
+  \end{scope}
+ }
+\end{tikzpicture}
+\caption{The dashed lines bound the two seams. The four heavy
+segments specify which side of each seam receives the cut.
+The central square is covered zero, one or two times.}
+\label{fig:corners}
+\end{figure}
+
+
+\section{Packets and exceptional rectangles}\label{packets}
+
+The smaller width and height in \eqref{types} belong to a common
+sign \(s\). Indeed \(U/a-Z/b=1/P\). Neither fraction can equal
+\(1/2\) since its numerator is a unit and its denominator is at
+least three. If they straddled \(1/2\), their difference would be
+at least \(1/(2a)+1/(2b)>1/P\). Write
+\[
+        \ell=w_s,\qquad h=d_s,\qquad C=a\ell,\quad D=bh=C+s .
+\]
+For the proof we complement \emph{both} bits if \(s=-1\).
+This leaves \eqref{product} unchanged. In this convention the
+signs are multiplied by \(s\), and the small rectangle has signs
+\(++\). The wall changes are \(e=s\eta,\ f=s\theta\).
+When reading physical coordinates we always undo the
+complementation.
+
+\begin{definition}
+Call a small rectangle a \emph{target} and the other three kinds
+of rectangles \emph{barriers}. A \emph{packet} of weight \(m\ge1\)
+is a single target enlarged to anchor size \(m\ell\times mh\),
+with the same two bit changes. A weight of one gives the original
+target. A packet is expanded internally along its increasing
+diagonal.
+\end{definition}
+
+\begin{lemma}\label{diagonal}
+A packet has physical size \((mC+s)\times(mD-s)\).
+It contains \(m^2\ell h\) tiles, leaving \(m-1\) vacant unit
+cells. Its tile of any specified index can be found by a
+bounded number of integer operations.
+\end{lemma}
+\begin{proof}
+Divide its anchor box into \(m\) rows and \(m\) columns of slots
+of size \(\ell\times h\). Use a target on each diagonal slot and
+\(\Ve\) cells elsewhere. Every line sees one target, so the outer
+bits agree. In the complemented convention both jumps are \(-1\)
+at a junction of consecutive diagonal targets. All other
+internal vertices have a zero jump or a span. Lemma~\ref{local}
+applies. The outer bits are constant along each side, hence
+this expansion also works inside a larger packing.
+
+Number rows \(i\) and columns \(j\) from zero. Relative to the
+physical lower left corner, slot \((i,j)\) starts at
+\begin{equation}\label{slot}
+       \bigl(jC+s[j>i],\ iD-s[i>j]\bigr),
+\end{equation}
+where brackets denote indicators. The diagonal grids have size
+\(D\times C\) with tiles \(b\times a\). All other grids have
+size \(C\times D\) with tiles \(a\times b\). Each holds
+\(\ell h\) tiles. Divide the index by this number, then the
+quotient by \(m\), and use row order within the selected grid.
+The claimed waste also follows from
+\((mC+s)(mD-s)=m^2 CD+m-1\).
+\end{proof}
+
+\begin{lemma}[Few barriers]\label{few}
+The image of any packing in Lemma~\ref{shrink} has at most
+\(13M\) barriers.
+\end{lemma}
+\begin{proof}
+Write \(A_1,B_1,C_1,D_1\) for the four counts in the order
+\(++\), \(+-\), \(-+\), \(--\). By \eqref{exterior},
+\[
+          S=A_1-B_1-C_1+D_1=t+\eta\theta\ge0 .
+\]
+Sum horizontal signs over all rows and vertical signs over all
+columns, weighting each box by the number of lines it meets.
+This gives
+\[
+        eY=hS+a(B_1-D_1),\qquad fX=\ell S+b(C_1-D_1).
+\]
+A \(--\) box has area \((b-\ell)(a-h)>P/4\).
+Consequently the number of barriers is at most
+\(12XY/P+Y/a+X/b\).
+
+To bound \(X,Y\), write \(W=bu+av+Pp\), with \(0\le u<a\)
+and \(0\le v<b\). These residues are forced by a filling sum,
+and adding a period adds one choice. Since \(bu=aw_\eta+\eta\),
+we have \(X=w_\eta+v+bp<(p+2)b\). Likewise \(Y<(q+2)a\).
+Now \(p+q+4\le(p+2)(q+2)\), proving the estimate.
+\end{proof}
+
+After replacing targets by packets we use their \emph{weights}
+in the count \(A_1\). The quantity \(S-\eta\theta\) is still
+the physical waste. Indeed \eqref{exterior} first counts every
+packet once and Lemma~\ref{diagonal} adds \(m-1\) for its interior.
+It is therefore enough to keep all barriers in place and preserve
+the total weight of the targets.
+
+
+\section{The geometry of a length transfer}\label{transfers}
+
+Keep the \(F\) barriers fixed on the anchor board. Here a target
+may carry positive integer weight. We do not open any packet.
+The signs in the argument use the complemented convention when
+necessary.
+
+\subsection{The lists}
+Sweep upwards through the barriers. On a horizontal line take
+the open gaps between consecutive barriers, counting the walls
+as possible ends. Continue each gap vertically while the same
+two obstacles bound it, with no intervening obstacle. The
+resulting open rectangles are the \emph{row corridors}. A
+barrier retains its own identity, even if the next barrier has
+a collinear side. There are at most \(3F+1\) row corridors.
+Starting with one gap, each insertion creates at most two gaps
+and each removal at most one. At ties remove before inserting,
+omitting zero-height pieces. Touching obstacles can be handled
+by retaining zero-width gaps in the count and then dropping them.
+Continue gaps with unchanged ends. Define \emph{column corridors}
+by interchanging the axes. Let \(c\le6F+2\) count all corridors.
+
+In a row corridor \(R\) the incoming and outgoing horizontal
+bits are constant. The targets can only change zero to one.
+Thus either every row of \(R\) contains exactly one target or
+none does. In the former case list the targets from bottom to
+top, each occupying a \emph{slot} given by the intersection of
+its height interval with the height interval of \(R\). These
+slots partition the interval, up to endpoints. Similarly, column
+lists run from left to right. An inactive corridor carries a
+constant bit.
+
+Write \(J_R\) for the height interval of \(R\), and \(I_Q\)
+for the width interval of a column corridor \(Q\). If \(R,Q\)
+meet in their interiors, then
+\begin{equation}\label{cell}
+                         R\cap Q=I_Q\times J_R .
+\end{equation}
+Indeed an end of the horizontal gap strictly inside \(I_Q\)
+would put a barrier or a wall inside \(Q\). The same argument
+applies vertically. Every target meeting this open cell belongs
+to both lists. Two targets in one row list have disjoint open
+horizontal projections. A common interior abscissa would put
+both in the same vertical gap, contradicting alternation.
+Column lists have the transposed property.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[diagram]
+ \foreach \d/\stage in {0/0,6.55/1}{
+ \begin{scope}[shift={(\d cm,0cm)}]
+ \begin{scope}[x=.128cm,y=.102cm]
+  \fill[mist] (0,0) rectangle (40,53);
+  \draw[draw=ink!30,line width=.19pt,xstep=3,ystep=4] (0,0) grid (27,36);
+  \draw[cut] (12,0)--(12,53) (15,0)--(15,53) (0,16)--(40,16) (0,20)--(40,20);
+  \filldraw[ink] (27,16) rectangle (37,20) (12,36) rectangle (15,49);
+  \filldraw[sky,draw=ink] (37,16) rectangle (40,20) (12,49) rectangle (15,53);
+  \foreach \x/\y in {8/0,5/3,4/4,3/5,0/8}
+    \draw[draw=ink,fill=sky] (3*\x,4*\y) rectangle ++(3,4);
+  \ifnum\stage=0
+   \foreach \x/\y in {7/1,2/6}{
+    \draw[draw=ink,fill=sea] (3*\x,4*\y) rectangle ++(3,4);
+    \node[white] at (3*\x+1.5,4*\y+2) {\scriptsize \(+\)};
+   }
+   \foreach \x/\y in {1/2,6/7}{
+    \draw[draw=ink,fill=sand] (3*\x,4*\y) rectangle ++(3,4);
+    \node at (3*\x+1.5,4*\y+2) {\scriptsize \(-\)};
+   }
+  \else
+   \foreach \x/\y in {6/1,1/6}{
+    \draw[draw=ink,fill=sea] (3*\x,4*\y) rectangle ++(6,8);
+    \node[white] at (3*\x+3,4*\y+4) {\(2\)};
+   }
+  \fi
+  \draw[frame] (0,0) rectangle (40,53);
+  \node at (33,8) {\(R_1\)};
+  \node at (33,28) {\(R_2\)};
+  \node at (6,44) {\(Q_1\)};
+  \node at (21,44) {\(Q_2\)};
+ \end{scope}
+ \end{scope}
+ }
+ \draw[sea,line width=.95pt,-Latex] (5.43,2.7)--(6.21,2.7);
+ \node at (2.56,-.44) {Thirteen records};
+ \node at (9.11,-.44) {Eleven records};
+\end{tikzpicture}
+\caption{The two dark bars are fixed. The four marked targets
+join \(R_1,R_2\) to \(Q_1,Q_2\) in a cycle. The marks indicate
+changes of weight, independently of the signs on the boxes.
+The two enlarged packets absorb the deleted targets.
+Both pictures give \(2\,120\) tiles on the same pallet.}
+\label{fig:transfer}
+\end{figure}
+
+
+\subsection{Which lengths may move?}
+Protect the first and last target in every nonempty list, with
+protection applying to the whole target. A target using several
+row lists has a clipped end slot at every change of list.
+Indeed, traverse the target on a vertical line in its interior.
+Each time the gap changes, the old list ends and the new one
+starts. While a gap continues, the whole width of the target
+lies in that gap. The transposed statement holds in column lists.
+Every unprotected target therefore has just two slots, one in
+each direction, both interior. It lies wholly in one open cell,
+including its boundary.
+
+For an unprotected target read its predecessor, itself and its
+successor in the row list. The three horizontal positions are
+totally ordered by disjoint projections. Define the row direction
+to be \(+1\) if these positions increase, \(-1\) if they decrease,
+zero otherwise. Use vertical positions in the column list to
+define the column direction. Call a target \emph{blocked} if
+its two directions are nonzero and opposite.
+
+\begin{samepage}
+\begin{lemma}[Simultaneous transfer]\label{move}
+In a layout satisfying alternation and \eqref{product}, change
+unprotected weights to nonnegative integers, preserving the sum
+of the changes in each list at zero. Discard zero weights.
+Suppose at most one entry disappears from any list, and no
+discarded target is blocked. Then the surviving entries can be
+placed with the new weights, the same barriers, the same
+alternations and no violation of \eqref{product}.
+\end{lemma}
+\end{samepage}
+
+\begin{proof}
+\emph{The new coordinates.}
+In each row list lay out the new slots in their old order,
+starting from the same lower end. A change of weight by one
+changes the slot length by \(h\). The total length is unchanged.
+The first and last slots are fixed pointwise. In each column list
+do the same from the left, with unit of length \(\ell\).
+A split projection stays fixed on each piece because every such
+piece is extreme. An interval which moves belongs to just one
+list in that direction. This gives a single new interval even
+for a target clipped several times in the other direction.
+
+More explicitly, take the open interior of the board minus the
+closed barriers. In each column corridor map old abscissae to
+new abscissae by the continuous piecewise linear map that is affine
+on each slot. A deleted slot maps to a point. In an inactive
+corridor use the identity. Use the row corridors for ordinates.
+In any sufficiently small open rectangle free of barriers, the
+horizontal gap at a point depends only on its ordinate, and the
+vertical gap only on its abscissa. At a change of corridor the
+two coordinate rules along the changing axis agree at the common
+endpoint. Thus even at a junction the map is locally of the form
+\[
+                           (x,y)\longmapsto (g(x),h_1(y)).
+\]
+Here \(x,y\) denote anchor coordinates. Moving horizontally
+leaves the vertical reparametrization unchanged, since each
+interval \(I_Q\) in a horizontal gap maps onto itself
+by \eqref{cell}. The analogous assertion holds vertically.
+These two operations commute. Each surviving target is sent
+to the rectangle with the required dimensions. It meets the
+same open cells as before. Distinct slots have disjoint interiors,
+and every active line still sees exactly one transition in its
+gap. This proves disjointness on the anchor board and alternation.
+
+\emph{Transporting the corner tests.}
+In each row, extend the bit \(i\) across a box by changing
+it at an interior marker in its horizontal projection. Choose
+the same marker in all rows through the box. Extend \(k\)
+similarly in columns, taking one consistent side at ties.
+Transport surviving markers by the slot maps. We may now test
+\eqref{product} at any point using the two one-sided row values
+and the two one-sided column values. Away from integral pairs
+at least one difference vanishes. Where a box spans the vertical
+cut on either side, the two \(k\) values agree. This holds at
+its top or bottom by alternation, and internally by the common
+marker. A horizontal span has the transposed property. Thus
+spans always have product zero.
+
+In the open part of a barrier side a span settles the test.
+At an interior barrier corner every incident row corridor has
+that height as an endpoint. Otherwise the gap would have to end
+laterally at the corner, with its bounding obstacle continuing
+on both sides of that height and overlapping the barrier.
+The column assertion is the transpose. The extreme slots are
+fixed, so in each incident free quadrant both maps are the
+identity near the corner. Marker comparisons there are preserved.
+This covers all barrier contacts.
+
+\emph{The inverse rectangle.}
+For a new point in the open free region the old inverse image
+is \(I\times J=[l,r]\times[d,u]\). Indeed, in one direction
+the inverse is a point or a complete deleted slot strictly
+inside a corridor. Along that inverse the other rule stays
+the same, as just proved. The entire rectangle is in the free
+region. On its outside the bits are transported in order. For
+two singleton intervals the test is unchanged.
+
+
+Suppose \(J\) has positive length and \(l=r\). Let \(T\)
+be the target erased in the row list. Its closed horizontal
+projection cannot contain \(l\), since that projection would
+then also collapse here. On either side of \(l\) there is no
+vertical transition from \(d\) to \(u\), inclusive.
+Indeed \(T\) is the only target in this horizontal gap at
+intermediate heights, and the point lies outside its projection.
+Thus the vertical difference is the same at both old ends.
+Within the deleted row slot the horizontal bit at \(l\) is
+constant. Its new jump is the sum of the jumps at \(d\)
+and \(u\). The new product is the sum of the two old products.
+This also proves the case of a single horizontal collapse by
+exchanging the axes.
+
+Now both intervals have positive length. Suppose the row
+deletion erased \(T\) and the column deletion erased a
+different target \(T'\). The target \(T\) lies outside the
+column corridor in question, as otherwise its list would have
+lost both targets. Similarly \(T'\) lies outside the row
+corridor. These separations from \(I\) and \(J\), respectively,
+are strict since the deleted slots are interior. Across \(I\)
+in the rows immediately above and below \(J\), there is no
+horizontal marker. Only \(T'\) can occupy those columns in
+their vertical gap. Likewise \(T\) excludes vertical markers
+along \(J\) immediately to the left and right of \(I\).
+Consequently the old horizontal jumps depend only on the choice
+\(d,u\), and the vertical jumps only on \(l,r\).
+Writing the jumps as \(\Delta i,\Delta k\), the new product is
+\[
+ (\Delta i_d+\Delta i_u)(\Delta k_l+\Delta k_r)
+   =\sum_{y\in\{d,u\}}\sum_{x\in\{l,r\}}\Delta i_y\,\Delta k_x .
+\]
+Each summand is an old corner test and is nonnegative.
+
+Finally, if \(T=T'\), the row predecessor and successor each
+lie entirely to one side of the old target's horizontal interval.
+The new horizontal jump is \(-1\) for an increasing triple,
+\(1\) for a decreasing triple and zero otherwise. The column
+rule is identical. A negative product would mean that \(T\)
+was blocked. This is precisely the excluded case.
+\end{proof}
+
+\begin{example}\label{example}
+In Figure~\ref{fig:transfer} use \(a=17,b=13,\ W=681,H=688\).
+Thus \(X=40,Y=53,\ell=3,h=4\) and \(s=\eta=\theta=1\).
+In the lower left \(27\times36\) part, the nine targets have
+lower corners \((3\pi_j,4j)\), where
+\[
+                     (\pi_0,\ldots,\pi_8)=(8,7,1,5,4,3,2,6,0).
+\]
+The barriers start at \((27,16)\) and \((12,36)\), with signs
+\(-+\) and \(+-\), respectively. The other two targets start
+at \((37,16)\) and \((12,49)\). The horizontal and vertical
+lists through the square of four marked entries give one cycle.
+Erase entries \(j=2,7\), increasing the weights at \(j=1,6\).
+For example, at \(j=2\) the row triple has positions \(7,1,5\)
+and hence zero direction. Both erased entries are unblocked.
+The area is unchanged, while the vacancy at \((102,155)\)
+in physical coordinates is replaced by one at \((102,363)\).
+\end{example}
+
+\section{Why a short list exists}\label{bound}
+
+\begin{theorem}\label{fewtargets}
+An admissible layout with \(F\) barriers can be replaced by
+one with the same barriers, the same total target weight and
+at most \(25(6F+2)^2\) boxes including the barriers.
+\end{theorem}
+\begin{proof}
+Minimize the number of targets and then, subject to that, the
+number of targets of weight greater than one. Form a bipartite
+multigraph on the row and column lists. Join the two lists of
+each unprotected target, with just one exception. Omit a
+weight-one target if it is blocked.
+
+This graph is a forest. Otherwise take a simple even cycle,
+allowing a parallel pair, and alternately color its edges red
+and blue. If a weight-one entry occurs, choose the coloring
+with such an entry red. Subtract one from every red weight and
+add one to every blue weight. Each affected list loses at most
+one target, and every deleted target is unblocked.
+Lemma~\ref{move} gives a layout with fewer targets. If all
+weights on the cycle exceed one, choose a minimum red and
+transfer its weight minus one instead. No target disappears
+and fewer weights exceed one. Both cases contradict minimality.
+
+There are at most \(c\) graph edges and at most \(2c\) protected
+targets. Beyond the first occurrence in each direction, every
+additional occurrence of a target can be charged to a distinct
+extreme slot. Thus the protected targets occupy at most \(6c\)
+list entries in all. Split the lists at these entries and at
+the two entries of each graph edge. At most \(9c\) nonempty
+runs remain, counting both directions.
+
+Every remaining target has weight one and is blocked. Within a
+row run the horizontal positions are strictly monotone, since
+the successive comparisons agree at each blocked entry. Column
+runs are likewise monotone in height. A row run and a column
+run cannot have two common targets. Two shared entries would
+give the same direction in both runs, yet at either entry the
+directions must be opposite. The number of remaining targets
+is therefore at most \((9c)^2/4\). Adding the barriers,
+protected targets and graph edges gives at most
+\(F+3c+81c^2/4\le25(6F+2)^2\) boxes.
+\end{proof}
+
+
+\begin{corollary}\label{grids}
+Outside \(u\) barrier and packet boxes in any admissible
+layout, \(O(u+1)\) ordinary grids suffice.
+\end{corollary}
+\begin{proof}
+In the region of \(\Ve\) cells draw each horizontal unit edge
+across which \(i\) changes, and each vertical unit edge across
+which \(k\) changes. The other bit agrees by alternation.
+A maximal straight horizontal segment ends at a box corner.
+Otherwise the two cells just beyond it would either continue
+the two bits, extending the segment, or face a spanning box or
+wall, forcing the bits to agree. The vertical case is identical.
+So there are \(O(u)\) segments. At every proper crossing there
+are four \(\Ve\) cells and a nonzero product. Each accounts for
+a different exterior vacancy, of which there are at most
+\(u+1\) by \eqref{exterior}. All other contacts are charged
+to segment ends or box corners.
+
+Thus the subdivision has \(O(u+1)\) vertices and edges.
+Each free face has constant bits. Extending vertical rays from
+its vertices inside the face to the next boundary partitions it
+into rectangles, also for faces with holes. Indeed the two
+horizontal boundaries of any remaining vertical gap now persist
+over its entire width. Each ray adds at most a constant number
+of vertices and edges, merging coincident portions. Each rectangle
+gives one ordinary grid.
+\end{proof}
+
+\section{Reading the certificate}\label{read}
+A record gives the lower left anchor coordinates \(x,y\), the
+two \emph{original} signs \(\sigma,\tau\), and the weight \(m\).
+Only \(\sigma=\tau=s\) permits \(m>1\). The anchor lengths are
+\(m w_\sigma,m d_\tau\). Theorem~\ref{fewtargets} and
+Lemma~\ref{few} give an explicit bound
+\begin{equation}\label{cap}
+          25(78M+2)^2\le B_*=160\,000 M^2 .
+\end{equation}
+The constant is chosen to simplify the format.
+
+\subsection{A binary convention}
+Let \(\bit(u)=1+\fl{\log_2 u}\) for \(u\ge1\).
+Begin with two bits specifying whether to transpose the pallet
+and whether to interchange tile lengths, respectively.
+Derive \(W,H,a,b,\eta,\theta\) and the parameters from the input.
+Signs are unambiguous since both lengths are at least three.
+Check the promise, positivity and existence of filling sums.
+For example, with \(v=\res{Wb^{-1}}a\), a filling sum exists
+exactly when \(W-bv\ge0\), and then \(p=\fl{(W-bv)/P}\).
+Read a positive record count at most \(B_*\) in \(\bit(B_*)\)
+bits. Each subsequent record has field lengths
+\[
+             \bit(X),\quad\bit(Y),\quad 1,\quad 1,\quad
+             \bit(\min(X,Y)).
+\]
+All fields are unsigned, most significant bit first, allowing
+leading zeros, with zero for a positive sign. Require exactly
+the specified number of bits. These lengths suffice since
+\(m\le\min(X,Y)\). For Figure~\ref{fig:five} the certificate
+has \(2+24+15=41\) bits, including the header.
+The sole record reads \((0,0,+,+,5)\).
+
+\subsection{Soundness without expansion}
+Check containment in the anchor board, positive weights, allowed
+signs, pairwise disjoint interiors and
+\[
+                     \sum m\sigma\tau=t+\eta\theta .
+\]
+Draw all box sides extended to the walls. With \(u\) records
+there are \(O((u+1)^2)\) elementary rectangles. Check the two
+alternations on one line in each open strip. In every free
+elementary rectangle the bits are constant. Locate the resulting
+\(\Ve\) grid by \eqref{lift}. The same formula gives the outer
+physical bounds of each signed box. Check containment and
+pairwise disjointness of all physical envelopes, including
+the free grids. This direct test is an alternative to evaluating
+the corner products.
+
+For an ordinary grid check divisibility of its two sides by the
+ordered tile lengths. For a packet use Lemma~\ref{diagonal},
+checking \(D=C+s\) and the two side formulas. Sum the capacities
+and require \(N\). Thus an accepted record list supplies actual
+tile positions in the original problem after restoring scale
+and axes. A request \(1\le n<N\) may use its first \(n\) tiles.
+One can order the boxes as given, followed by the free grids
+in row order. Prefix sums locate a requested tile, and division
+within one grid or \eqref{slot} gives its coordinates. No step
+iterates to the weight, a wall length or the tile count.
+
+\subsection{Completeness and search}
+For a packing using \eqref{residues}, Lemmas~\ref{shrink}
+and~\ref{local} supply the starting layout. Theorem~\ref{fewtargets}
+shortens it at unchanged waste. Its envelopes pass the preceding
+tests. The bit operations in reading and lookup are polynomial
+in \(L\) and the length of the list, including on malformed
+inputs by first checking the advertised length.
+
+For the decision bound, enumerate up to \(B_*\) boxes and all
+choices of signs and weak orders of anchor endpoints including
+the walls. For a fixed order, alternation, separation and the
+corner tests depend only on the order. Indeed a cut strictly
+between two successive endpoint positions has no change
+in the transverse bit, or is spanned. One may test the finite
+pattern on the ordered strips using interior markers as in
+Lemma~\ref{move}. All remaining requirements are linear in
+integral positions and weights. A strict inequality uses a
+unit margin, and the waste equation is linear because it uses
+the signed weights. No product of two unknown lengths is required.
+By Lenstra's theorem \cite{Lenstra} this is an integer programming
+decision with a number of variables bounded in terms of \(M\)
+alone. The number of orders and sign choices has the same
+dependence. This proves Theorem~\ref{main} for the chosen
+vacancy products.
+
+
+\section{Aligned vacancy classes and the tie}\label{tie}
+
+Suppose a rectangular hole is prescribed and only its position
+is free. There are exact results even for a specified count of
+one orientation \cite{OneHole,FixedHole}. Here we start with
+a condition on the residues of individual missing cells. Their
+union could be disconnected. We prove that one rectangular
+hole suffices.
+
+Let \(r,s'\) be positive and below both moduli, with
+\(WH-nP=rs'\), \(n>0\). For this section let the two signs
+be \(\alpha,\beta\), and assume
+\begin{equation}\label{aligned}
+ (W,H)\equiv-\alpha(r,s')\pmod a,\qquad
+ (W,H)\equiv-\beta(r,s')\pmod b .
+\end{equation}
+For \((d,\gamma)=(a,\alpha),(b,\beta)\) let
+\(E_d(j)\) be the last \(j\) residues if \(\gamma=1\)
+and the first \(j\) residues if \(\gamma=-1\), in order from
+zero to \(d-1\). Call an integral packing \emph{aligned} if
+its vacancies have lower corners in
+\(E_d(r)\times E_d(s')\) modulo each \(d\).
+
+\begin{theorem}\label{ring}
+An aligned packing exists precisely under the following tests.
+\begin{enumerate}
+\item If \(\alpha=\beta\), require
+\(W\ge2P-\alpha r,\ H\ge2P-\alpha s'\).
+\item If \(\alpha=-\beta\), put
+\(F_0=b\res{-\alpha r b^{-1}}a\) and
+\(G_0=a\res{-\beta s'a^{-1}}b\).
+Require \(W\ge2F_0+\alpha r,\ H\ge2G_0-\alpha s'\).
+\end{enumerate}
+Eight grids suffice in the first case and four in the second.
+If \(r+s'<\min(a,b)\) the test decides ordinary packability
+at \(n\), even if \(rs'\ge\min(a,b)\).
+\end{theorem}
+\begin{proof}
+A positive packing has both walls at least \(\min(a,b)\).
+Rows and columns outside the prescribed classes give filling
+sums. For opposite signs, \(F_0\) is the least contribution of
+width-\(b\) tiles to a full row, so \(W-F_0\ge0\). Reducing
+modulo \(a,b\) gives \(W-F_0\equiv F_0+\alpha r\pmod P\).
+Since \(b\le F_0\le P-b\), the latter lies strictly between
+zero and \(P\). The width inequality follows. Similarly
+\(H-G_0\equiv G_0-\alpha s'\pmod P\), giving the height inequality.
+
+For equal signs write \(W=jP-\alpha r,\ H=kP-\alpha s'\)
+with \(j,k\ge1\). Suppose \(j=1\). The width has a unique
+filling sum \((A_*,B_*)\), since two would allow subtraction
+of \(P\) from the one with more width-\(a\) tiles.
+But \(W-P\) is negative or \(r<\min(a,b)\).
+Let \(A_y,B_y\) count the tiles of each width on row \(y\).
+The sums of \(A_y\) in all residue classes modulo \(b\)
+are equal, since each width-\(a\) tile meets one row per class.
+The \(s'\) classes of \(E_b(s')\) have \(ka-\alpha\) rows
+each. Every other class has \(ka\) rows, all full. Thus
+\[
+  \sum_y(A_y-A_*)=\alpha s'A_*,\qquad
+  \sum_y(B_y-B_*)=\alpha s'B_* ,
+\]
+where the second equality uses modulus \(a\). Weighting by
+the widths gives \(-rs'=\alpha s'W\), impossible since \(W>r\).
+This proves \(j\ge2\), and transposition proves \(k\ge2\).
+
+For sufficiency put the hole at \((l,d)\), write
+\(R=W-l-r,\ T=H-d-s'\), and use the four rectangles
+\[
+\begin{array}{c|cc}
+\text{lower left} & \text{width}&\text{height}\\ \hline
+ (0,0)&l&d+s'\\
+ (0,d+s')&l+r&T\\
+ (l+r,d)&R&T+s'\\
+ (l,0)&R+r&d
+\end{array}
+\]
+around it. For opposite signs choose \((l,d)=(F_0,G_0-s')\)
+if \(\alpha=1\) and \((F_0-r,G_0)\) otherwise.
+Both \(R-l,T-d\) are nonnegative multiples of \(P\).
+In the first case \(l,R,d,T\) are multiples of \(b\), and
+\(l+r,R+r,d+s',T+s'\) multiples of \(a\). In the second
+case these divisors exchange places. All four rectangles are grids.
+
+For equal signs take \((P-r,P-s')\) if \(\alpha=1\),
+and \((P,P)\) otherwise. Each rectangle has one side divisible by
+\(P\) and the other at least \(P-\max(r,s')\). Every length
+\(E\) in the latter range has a filling sum, since
+\(E-b\res{Eb^{-1}}a\ge b-\max(r,s')>0\) is a multiple of \(a\).
+Splitting along that side uses at most two grids.
+The indicated hole in either construction has exactly the
+prescribed residues. Finally, if \(r+s'<\min(a,b)\), the
+other like product has size \((d-r)(d-s')>rs'\) at both
+moduli. Lemma~\ref{tab} forces alignment after rounding.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{main}]
+At \(t=\min(a,b)-1\), interchange the two walls and the two
+tile lengths together if necessary so that \(a<b\). The new
+pair of signs under interchange is \((-\theta,-\eta)\).
+Only the table modulo \(a\) has a tie. The alternative to
+\eqref{residues} has dimensions \(t,1\), just as at \(b\).
+Since \(t\equiv-1\pmod a\), this is \eqref{aligned} with
+\(r=t,s'=1,\alpha=\eta,\beta=\theta\). Use Theorem~\ref{ring}
+in this case. A single initial bit can select the ring test
+or the packet format, followed by the two order bits. For
+the ring, all parameters follow from the input. The disjunction
+of the two tests covers both choices of support.
+\end{proof}
+
+\section{Scope}
+
+The reader checks a proposed layout without knowing how a long
+one was shortened. The proof of shortening itself starts from
+an existing packing. Integer programming supplies a way to find
+a short layout when the number of filling sums is bounded.
+If both counts can grow exponentially, the quadratic record
+bound can be exponential too. Also, failure at \(N\) alone
+does not decide an arbitrary smaller request. These are separate
+issues in passing from this theorem to the full binary problem.
+
+\begin{thebibliography}{99}
+
+\bibitem{Arrays}
+N.~Abdul-Hadi, \emph{An exact vacancy threshold for pallet loading with complementary residues}, preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/7e4d9dbef56490e56260b198f5fe79e4e36976a1/problems/14-pallet-loading/diagonal-arrays.tex}{Source at revision \texttt{7e4d9dbe}}.
+
+\bibitem{Holes}
+N.~Abdul-Hadi, \emph{Short grid descriptions for tilings with prescribed holes}, preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/7e4d9dbef56490e56260b198f5fe79e4e36976a1/problems/14-pallet-loading/prescribed-holes.tex}{Source at revision \texttt{7e4d9dbe}}.
+
+\bibitem{Kernel}
+N.~Abdul-Hadi, \emph{A logarithmic kernel for pallet loading by allowed waste}, preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/7e4d9dbef56490e56260b198f5fe79e4e36976a1/problems/14-pallet-loading/waste-kernel.tex}{Source at revision \texttt{7e4d9dbe}}.
+
+\bibitem{Four}
+N.~Abdul-Hadi, \emph{Four signed projections and a sharp width for pallet loading}, preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/7e4d9dbef56490e56260b198f5fe79e4e36976a1/problems/14-pallet-loading/crossed-slots.tex}{Source at revision \texttt{7e4d9dbe}}.
+
+\bibitem{Corners}
+N.~Abdul-Hadi, \emph{Recursive pallet loading at two tight bar bounds}, preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/7e4d9dbef56490e56260b198f5fe79e4e36976a1/problems/14-pallet-loading/tight-corners.tex}{Source at revision \texttt{7e4d9dbe}}.
+
+\bibitem{Chains}
+N.~Abdul-Hadi, \emph{Compressing recursive chains in pallet loading}, preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/7e4d9dbef56490e56260b198f5fe79e4e36976a1/problems/14-pallet-loading/recursive-chains.tex}{Source at revision \texttt{7e4d9dbe}}.
+
+\bibitem{OneHole}
+N.~Abdul-Hadi, \emph{Orientation counts for rectangular tilings with one hole}, preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/7e4d9dbef56490e56260b198f5fe79e4e36976a1/problems/14-pallet-loading/one-hole-splits.tex}{Source at revision \texttt{7e4d9dbe}}.
+
+\bibitem{FixedHole}
+N.~Abdul-Hadi, \emph{Orientation counts in a fixed rectangular frame}, preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/7e4d9dbef56490e56260b198f5fe79e4e36976a1/problems/14-pallet-loading/fixed-hole-counts.tex}{Source at revision \texttt{7e4d9dbe}}.
+
+\bibitem{Barnes}
+F.~W. Barnes, \emph{Packing the maximum number of \(m\times n\) tiles in
+a large \(p\times q\) rectangle}, Discrete Math. \textbf{26} (1979),
+93--100.
+\href{https://doi.org/10.1016/0012-365X(79)90115-8}{doi:10.1016/0012-365X(79)90115-8}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 30 December 2026.
+
+\bibitem{Lenstra}
+H.~W. Lenstra, Jr., \emph{Integer programming with a fixed number of
+variables}, Math. Oper. Res. \textbf{8} (1983), 538--548.
+\href{https://doi.org/10.1287/moor.8.4.538}{doi:10.1287/moor.8.4.538}.
+
+\bibitem{Marenco}
+J.~Marenco, \emph{Column (and row) generation algorithms for the pallet
+loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+
+\end{thebibliography}
+\end{document}

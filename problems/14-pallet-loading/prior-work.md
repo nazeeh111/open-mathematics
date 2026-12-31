@@ -1,6 +1,6 @@
 # What is known about TOPP 55
 
-Checked on 14–30 December 2026. The question uses **five positive binary integers**, independent quarter turns, arbitrary real translations and pairwise disjoint interiors. An optimum for a particular set of dimensions, a polynomial algorithm in the *numerical* dimensions or a short description for a specified class of layouts leaves the unrestricted certificate question open.
+Checked on 14–31 December 2026. The question uses **five positive binary integers**, independent quarter turns, arbitrary real translations and pairwise disjoint interiors. An optimum for a particular set of dimensions, a polynomial algorithm in the *numerical* dimensions or a short description for a specified class of layouts leaves the unrestricted certificate question open.
 
 ## Status
 
@@ -13,6 +13,12 @@ Checked on 14–30 December 2026. The question uses **five positive binary integ
 - [Atlas Lean proposal 41926](https://github.com/facebookresearch/atlas-lean/pull/41926), checked at [1a029c4](https://github.com/facebookresearch/atlas-lean/commit/1a029c488adfc65fa1cfda473745c960009d7929), separates the encoding and certificate questions. Stating those targets does not prove the existence of the requested verifier.
 
 Searches covered the problem name, the TOPP number and identifier, manufacturer’s pallet loading, congruent rectangle packing, short certificates, high multiplicity, recent complexity claims, bar bounds, strip restrictions, width periodicity, shorter tile side two, special strip heights, repeated diagonal blocks, floor and row bounds, and claims about membership in NP. The checks included paper records and accessible full texts, arXiv, public proof discussions, GitHub repositories, issues and pull requests. No verified prior resolution of this precise question was located. The search cannot establish priority or exclude unpublished work.
+
+## December 31 comparison
+
+The [TOPP entry](https://topp.openproblem.net/p55), [Marenco's introduction](https://www.sciencedirect.com/science/article/abs/pii/S1572528625000507), the public discussions above and the [aiXiv problem record](https://aixiv.online/problems/complexity-of-pallet-loading-problem-open-problems-project-problem-55) provide no verified general resolution in the five-integer model. Searches for binary pallet loading, exact high-multiplicity rectangle packing, short descriptions and modular bounds found no prior proof of the claimed general classification. This is a report on the search. Priority cannot be inferred from a negative search.
+
+The [packet proof](diagonal-packets.pdf) uses the residue inequalities of Barnes and earlier work here on [fixed vacancy counts](fixed-hole-counts.pdf), [crossed slots](crossed-slots.pdf) and [prescribed holes](prescribed-holes.pdf). The main additional step is a transfer that drops targets around cycles while controlling contact signs. The [sweep proof](prefix-sweeps.pdf) uses the [short-strip result](short-strips.pdf) and [nine-grid construction](below-area.pdf) to bound the remaining certificate problem by the number of turns of the short step. The [inverse theorem](inverse-half.pdf) transfers the [diagonal array criterion](diagonal-arrays.pdf) to a one-sided interval of modular inverses. Individual layouts, modular lower bounds and recursive cuts have a longer history. The contribution claimed here concerns the joint hypotheses, proofs of attainment and bit bounds.
 
 ## December 30 comparison
 
