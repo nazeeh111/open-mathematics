@@ -1,0 +1,41 @@
+\subsection{A finite, noisy, continuum certificate}\label{sec:wavecert}
+
+Here is a decision made by the instrument on actual numerical inputs. It certifies an error for an infinite set of possible outlines, without asserting the truth is round. The assumptions are strong and explicit. Work in the plane at $k=1$ and $p=(1,0)$. The unknown is a radial wall about the origin with $31/32\le\rho(\theta)\le33/32$. Require the scattered solution to continue down to $b=1/4$ with normalized angular $L^2$ norm at most 20. The data are complex samples at equidistant receiver angles beginning at zero with absolute error at most $10^{-10}$. No second frequency or slope is used.
+
+\begin{proposition}\label{prop:noisy}
+For the 32 readings in \code{benchmarks/noisy_wave.json}, a compatible explanation is the unit disk centered at $c=(1/64,-1/128)$. Every compatible wall under the above prior is at Hausdorff distance at most $0.00223532$ from this circle. The same bound holds for the closed solids.
+\end{proposition}
+\begin{proof}
+The proposal is made using the first eight equally spaced angles and then checked independently. The generator fits 67 point sources to 205 boundary points and rounds the real and imaginary parts. The verifier uses none of these source coordinates, weights or residuals. It encloses the reference far field at every receiver by the translated regular and outgoing series of \eqref{eq:pw}, checking a maximum complex discrepancy less than $6.67\cdot10^{-11}$. The trial has radius one and $|c|<1/32$, hence belongs to the wall band. On $|x|=b$ the distance to the trial center is at least $7/32$. The ratio bound in \eqref{eq:scaled} gives the uniform scattered bound
+\[
+  \sqrt{32/7}+2(\exp(16/7)-1)<20 ,
+\]
+using exponent $1/2$ on the zeroth mode. For the arithmetic use $\sqrt{32/7}\le15/7$ and twice the term of index twenty for the remaining exponential tail.
+
+Next, for the translated trial total field $u_*$, on the entire wall band,
+\[
+  |u_*(x)|\ge (21/100)\,\big||x-c|-1\big| .
+\]
+To see this, write $z=|x-c|-1$, so $|z|\le1/16$. In radial coordinates about the trial center the normal derivative on the circle has modulus greater than $0.249$ and the third radial derivative throughout this collar has modulus below 34. These interval checks are detailed below. The second derivative at the wall equals the negative first derivative by the polar equation. Taylor's formula gives the lower bound since
+$0.249(1-1/32)-34/(6\cdot16^2)>0.21$.
+
+Write $D_l$ for the signed-index Fourier coefficients of the far-field difference between any compatible world and the trial. Let $P_l$ be the radial factors of Section~\ref{sec:wavetrade}, so $|P_{\pm l}(r)|=\sqrt{\pi/2}\,H_l(r)$ for $l\ge0$. Parseval at $b$ gives
+$\sum_{l\in\mathbb Z}|D_l P_l(b)|^2\le40^2$.
+At each of $K$ equidistant angles the far-field discrepancy is at most $d$, the sum of the reading allowance and the verified trial mismatch there. Put $u=31/32$ for the inner search radius. For $1\le n<K/2$ set $m=K-n$ and $j=n+1$. Define
+\begin{align*}
+ E_m&=40\sqrt{4\pi}\frac{(b/2)^m}{(m-1)!}
+                              (1-(b/(2m))^2)^{-1/2},\\
+ L_n&=(d+E_m)\sqrt{\tfrac{\pi}{2}\big(H_0(u)^2+
+                                   2\sum_{l=1}^n H_l(u)^2\big)},\\
+ T_j&=40\frac{\pi H_j(u)(b/2)^j}{(j-1)!}
+          \sqrt{\frac{2}{1-(b/u+b/(2j))^2}} .
+\end{align*}
+Indeed the length-$K$ discrete Fourier transform, normalized by $K$, has coefficient norm at most $d$ by discrete Parseval. The aliases in modes $|l|\le n$ have norm at most $\sum_{|l|\ge m}|D_l|\le E_m$ by Cauchy--Schwarz and \eqref{eq:scaled}. So the continued low modes contribute at most $L_n$. For the omitted modes apply Cauchy--Schwarz with the same weighted norm. Successive upper bounds $\pi H_l(u)(b/2)^l/(l-1)!$ for $H_l(u)/H_l(b)$ have ratio at most $b/u+b/(2l)$, by $H_{l+1}(u)\le(2l/u+1)H_l(u)$. This gives $T_j$. Hence at a point on the actual wall the trial modulus is at most $L_n+T_j$.
+
+The code minimizes the last sum over the admitted cutoffs. Divide by $0.21$ and also use the initial $1/16$ bound. All boundary points therefore lie in a thin spherical shell about $c$. Since $c$ lies inside the object, the smaller concentric disk is inside and the larger contains it. Every ray from $c$ must meet the boundary within the same shell. This proves both Hausdorff bounds, even without star-shapedness about the shifted center.
+
+For $K=8,16,32$ with the same proposed circle the outward rounded radii are $0.0625$, $0.00575975$, $0.00223532$. The last cutoff is eight. With a target of $0.003$ the first two bounds are inconclusive and the third certifies stopping. This statement does not assert a lower bound of 32 receivers.
+
+\paragraph{Arithmetic details.}
+The checker \code{proofs/noisy_wave.py} uses the same integer interval primitives as the two preceding checkers. The trigonometric series for absolute arguments at most seven use 100 terms with tail below $10^{-150}$. In the translated far-field expansion the sum starting at $l=25$ is bounded by $8/(2^l l!)$ since $H_l(1)\ge H_0(1)>1/2$. Test the derivative on the unit wall up to an overall sign by Bernstein subdivision on the cosine of the polar angle. The real and imaginary intervals jointly exclude a modulus below $1/4$ on six subintervals. The omitted normal modes cost at most $8/(2^l(l-1)!)$ for $l=25$, by \eqref{eq:scaled}. For the third derivative sum through 24 use $D_{l,3}$ from the rectangle proof at $15/16$. For positive orders the same recursion gives $D_{l,3}\le40(l+1)^3 H_l(15/16)$. Thus the remaining tail is bounded by $160(l+1)^3(8/15)^l/l!$ at $l=25$. All decisions compare exact rationals or outward integer enclosures. The sublevel tolerances, membership of the proposed disk and the radius tests are reproducible without a floating-point solver.
+\end{proof}

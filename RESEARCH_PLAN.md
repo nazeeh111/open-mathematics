@@ -53,6 +53,8 @@ Other unnumbered targets · [Balan–Wang stability for real phase retrieval](#b
 
 [Additional investigation · Sharp symmetric slicing](#symmetric-slicing) · [Paper, experiment and reproducible checks](problems/symmetric-slicing/)
 
+[Additional investigation · Inverse physics and Schiffer’s problem](#inverse-physics) · [Interactive lab, papers and verification](problems/inverse-physics/)
+
 ## Prior work
 
 These eight investigations are outside the active queue. The ID links to the original question and the last column to the research record. All eight have partial results.
@@ -1291,3 +1293,14 @@ Does every finite loopless multigraph of maximum degree at most three admit a pr
 [Two extra points](problems/symmetric-slicing/) realizes the squared determinant law by conditioning ordinary uniform points. The study gives a sharp comparison for radial densities, linear stability after whitening for surjective linear images of independent symmetric log-concave variables, and a reduction for uniform laws on projections of $(d+k)$-cubes into $d$ dimensions. For each fixed $k\ge1$ it suffices to check dimensions below $24k$. The general sign and classification of equality remain unresolved.
 
 [Manuscript](problems/symmetric-slicing/two-extra-points.pdf) · [Lean scope](problems/symmetric-slicing/formal/) · [Computational evidence](problems/symmetric-slicing/audit/experiments.md)
+
+<a id="inverse-physics"></a>
+## Inverse physics and Schiffer’s single-wave problem
+
+[Project and interactive lab](problems/inverse-physics/) · [Scattering paper](problems/inverse-physics/paper/schiffer.pdf) · [Full manuscript](problems/inverse-physics/paper/inverse-physics.pdf) · [Code, data and verification](problems/inverse-physics/docs/reproduce.md)
+
+**Question.** Fix a positive frequency and one incident plane wave. In dimensions two and three, does the complete complex far-field pattern determine every bounded connected sound-soft obstacle with C² boundary and connected exterior? A resolution needs either a proof for every such pair or two distinct admissible obstacles with identical patterns at the same incidence. [Wu and Yang, §7](https://arxiv.org/pdf/2612.38266v2#page=54) pose the connected question. The related [Diao, Liu and Tao construction](https://arxiv.org/pdf/2612.39303v2#page=4) and other variants are discussed in the [source audit](problems/inverse-physics/docs/literature.md).
+
+**Partial results.** The [single-wave manuscript](problems/inverse-physics/paper/schiffer.pdf) gives a proof when one object is an ellipse or ellipsoid. Its rival may have arbitrary C² shape. A separate reconstruction rule works for each fixed object and direction outside finitely many frequencies per compact positive band. A smaller rival could still explain those data. The unrestricted question at a prescribed frequency remains unresolved here.
+
+**Wider aim.** Determine which hidden structures remain compatible with noisy data and how much another experiment can resolve. The project includes [electrical shape recovery](problems/inverse-physics/paper/one-current.pdf), [switchable contacts](problems/inverse-physics/paper/contact-scan.pdf), [physical tank data](problems/inverse-physics/benchmarks/tank_comparison.json) and a [programmable experiment engine](problems/inverse-physics/docs/engine.md). These are research drafts with explicit limits and reproducible checks.

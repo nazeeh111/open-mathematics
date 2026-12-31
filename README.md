@@ -2,7 +2,7 @@
 
 Public repository for open research in mathematics.
 
-[Research plan and target index](RESEARCH_PLAN.md) · [Research engine · methods project](RESEARCH_PLAN.md#m20) · [Prior work](#prior-work)
+[Research plan and target index](RESEARCH_PLAN.md) · [Research engine · methods project](RESEARCH_PLAN.md#m20) · [Inverse Physics · interactive lab](problems/inverse-physics/) · [Prior work](#prior-work)
 
 **[Featured study · Learning a decision tree from its answers](problems/23-decision-tree-learning/gate-rank/guards/)**
 
@@ -28,6 +28,7 @@ Draw four points in a square. Keep the first two if both others lie inside the q
 - [41 · Length-333 Legendre pairs](RESEARCH_PLAN.md#m41)
 - [42 · Ten Layers — optimal sorting depth on 18 inputs](RESEARCH_PLAN.md#m42)
 - [Balan–Wang stability at the minimum measurement count](RESEARCH_PLAN.md#balan-wang) · [Open · 47-block certificate](problems/balan-wang/#a-certificate-for-47-sensors) · [Noise comparison](problems/balan-wang/tilt/)
+- [Inverse physics · Schiffer’s single-wave problem](RESEARCH_PLAN.md#inverse-physics) · [Partial results and open cases](problems/inverse-physics/docs/results.md)
 
 ## Results
 
@@ -444,6 +445,8 @@ The [earlier 700-coordinate code](problems/40-shannon-capacity-c7/paper/main.pdf
 [Unsigned minors and stability](problems/balan-wang/unsigned.pdf) gives an equivalent test using approximate volumes, solves an exact seven-sensor design problem and proves that a design with weaker worst-case separation can give smaller average error. [Algorithms and certificates](problems/balan-wang/unsigned/)
 
 [Design optimizer](problems/balan-wang/orbits/) · [Paley measurements](problems/balan-wang/lines.pdf) · [Gaussian perturbations](problems/balan-wang/smoothing.pdf) · [Seven-measurement optimum](problems/balan-wang/seven.pdf) · [Recovery](problems/balan-wang/recovery.pdf) · [Lean proofs](problems/balan-wang/lean/) · [All papers and software](problems/balan-wang/README.md#papers-and-software) · [Scope and sources](problems/balan-wang/status.md)
+
+[Inverse Physics · Can one sound wave reveal a hidden shape?](problems/inverse-physics/) The [research draft](problems/inverse-physics/paper/schiffer.pdf) proves that an ellipse or ellipsoid is determined by one plane wave at one frequency, using the complete complex far field. The competing sound-soft obstacle can have any C² boundary and connected exterior. The general connected case remains open here. In the [offline lab](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/inverse-physics/demo/index.html), fit an ellipse from twelve simulated readings and test it against 180 withheld directions. [Proofs and limitations](problems/inverse-physics/docs/results.md) · [Electrical experiments](problems/inverse-physics/paper/one-current.pdf) · [Reproduce the results](problems/inverse-physics/docs/reproduce.md)
 
 ## Prior work
 

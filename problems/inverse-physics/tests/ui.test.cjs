@@ -1,0 +1,199 @@
+/* Offline test of the actual shipped JS. A minimal document fixture exercises
+   page callbacks. The optional native 2D canvas runs and exports the diagrams.
+   This test does not emulate CSS layout or invoke a browser. */
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const root = path.join(__dirname,"..");
+const read = n=>fs.readFileSync(path.join(root,n),"utf8");
+const html=read("demo/index.html");
+const parts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+assert.equal(parts.length,3);
+assert.equal(parts[1],read("demo/decision.js"));assert.equal(parts[2],read("demo/wall.js")+"\n"+read("demo/lab.js"));
+const {rank,admit,minimax}=require("../demo/decision.js");
+const info=JSON.parse(parts[0].replace(/^const DATA=/,"").replace(/;$/,""));
+const sim=info.sim;
+const python=JSON.parse(read("benchmarks/cross_solver.json"));
+const exact=JSON.parse(read("benchmarks/plans.json"));
+for(const port of ["full","restricted"]){
+ const tests=Object.keys(sim.tests[port]);
+ const initial=minimax(sim.worlds,rank(sim.worlds,port,tests,sim));
+ assert.equal(initial.cost,Number(exact[port].adaptive.cost));
+ assert.equal(initial.label,exact[port].adaptive.tests[0]);
+ for(const trial of exact[port].exact_policy_replays){
+   let current=sim.worlds, trace=[];
+   while(current.length){
+     const rows=rank(current,port,tests,sim,trace);
+     const opt=minimax(current,rows);
+     if(!opt.label)break;
+     const t=rows.find(r=>r.label===opt.label);
+     trace.push(t.label);
+     current=admit(current,t.intervals,sim.measured[trial.case][port][t.index]);
+   }
+   assert.deepEqual(trace,trial.trace);
+   assert.deepEqual(current.map(x=>x.id).sort(),trial.survivors.sort());
+ }
+}
+console.log("26 goal-specific episodes including rejection agree with Python");
+let runs=0;
+for(const port of ["full","restricted"]){
+  const tests=Object.keys(sim.tests[port]);
+  for(const trial of python.menus[port].cases){
+    let selected=sim.worlds, used=[];
+    while(new Set(selected.map(x=>x.disks.length)).size>1){
+      const next=rank(selected,port,tests,sim,used)[0];
+      const y=sim.measured[trial.id][port][next.index];
+      selected=admit(selected,next.intervals,y);
+      assert.ok(selected.length<=next.worst);
+      used.push(next.label);
+    }
+    assert.deepEqual(used,trial.count_policy.history);
+    assert.deepEqual(selected.map(x=>x.id).sort(),trial.count_policy.survivors.sort());
+    runs++;
+  }
+}
+console.log(runs,"independent JS replays agree with Python traces");
+const native = process.env.RENDER_CHARTS ? require("@napi-rs/canvas") : null;
+const noop=()=>{};
+const fakeContext=()=>new Proxy({}, {get:(t,k)=>k in t?t[k]:noop});
+let nodes={},buttons=[];
+const sizes={tankMap:[500,500],bands:[420,136],pulse:[400,128],shapes:[560,213],polar:[620,452],
+             signal:[560,190],splits:[530,190],bench:[620,380],recon:[320,320],known:[320,320],realPlot:[400,190]};
+function makeNode(id,tag="div"){
+  const [w,h]=sizes[id]||[520,300];
+  let v=tag==="canvas"&&native?native.createCanvas(w,h):{};
+  if(!native||tag!=="canvas")v.getContext=fakeContext;
+  Object.assign(v,{clientWidth:w,clientHeight:h,style:{},dataset:{},classList:{toggle:noop},
+                   setAttribute:noop,removeAttribute:noop,showModal:noop});
+  return v;
+}
+function collect(s){
+  nodes={};buttons=[];
+  for(const match of s.matchAll(/<(\w+)\b[^>]*>/g)){
+    const tag=match[1],id=match[0].match(/ id="([^"]+)"/)?.[1];
+    const elem=makeNode(id,tag);
+    if(id)nodes[id]=elem;
+    const attr=match[0].match(/ data-([a-z]+)="([^"]+)"/);
+    if(attr){elem.dataset[attr[1]]=attr[2];buttons.push(elem)}
+  }
+}
+const fixed={screen:makeNode("screen"),guide:makeNode("guide"),copy:makeNode("copy"),about:makeNode("about")};
+Object.defineProperty(fixed.screen,"innerHTML",{set(s){this._text=s;collect(s)},get(){return this._text}});
+const ctx={location:{hash:"#tank"}, window:{scrollTo:noop,addEventListener:noop,devicePixelRatio:1.5},
+           document:{getElementById:id=>nodes[id]||fixed[id],
+             createElement:tag=>makeNode("",tag),querySelectorAll(sel){
+              const d = sel.match(/^\[data-(\w+)\]$/);
+              return d?buttons.filter(v=>v.dataset[d[1]]!==undefined):[]}},
+           Path2D:native?native.Path2D:class {moveTo(){}lineTo(){}},console};
+vm.createContext(ctx);
+for(let i=0;i<3;i++)vm.runInContext(parts[i],ctx,{filename:["data.js","decision.js","lab.js"][i]});
+const run=code=>vm.runInContext(code,ctx);
+function chart(id,name=id,bg="#132326"){
+  if(!native)return;
+  const el=nodes[id], c=native.createCanvas(el.width,el.height);
+  const g=c.getContext("2d");g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);g.drawImage(el,0,0);
+  fs.mkdirSync(path.join(root,"work"),{recursive:true});
+  fs.writeFileSync(path.join(root,"work",name+".png"),c.toBuffer("image/png"));
+}
+chart("tankMap","tank0");chart("bands","intervals","#f5f7f6");
+nodes.advance.onclick();
+assert.match(fixed.screen.innerHTML,/Two inclusions/);
+if(nodes.fine){
+ nodes.fine.onclick();
+ assert.match(fixed.screen.innerHTML,/Take measurement/);
+ nodes.advance.onclick();
+}
+nodes.strategy.onchange({target:{value:"greedy"}});
+assert.equal(buttons.length,25);buttons[0].onclick();buttons[1].onclick();
+assert.ok(nodes.duel.textContent.includes("intervals")||nodes.duel.textContent.includes("allowance"));
+for(let i=1;i<=3;i++){
+  assert.match(fixed.screen.innerHTML,/Take measurement/);
+  nodes.advance.onclick();chart("tankMap","tank"+i);
+}
+assert.match(fixed.screen.innerHTML,/Two inclusions/);
+nodes.advance.onclick();assert.match(fixed.screen.innerHTML,/Sample revealed/);
+nodes.undo.onclick();nodes.restart.onclick();
+nodes.sample.onchange({target:{value:12}});
+nodes.advance.onclick();assert.match(fixed.screen.innerHTML,/No candidate fits/);
+nodes.restart.onclick();nodes.sample.onchange({target:{value:4}});
+nodes.noise.onchange({target:{value:250}});
+assert.match(fixed.screen.innerHTML,/overlap/);
+function page(s){ctx.location.hash="#"+s;run("route()")}
+page("scattering");chart("echoField","echoStart");
+assert.match(fixed.screen.innerHTML,/What can twelve readings/);
+nodes.echoPhase.oninput({target:{value:120}});
+nodes.echoStep.onclick();assert.match(fixed.screen.innerHTML,/The fit predicts/);
+nodes.echoStep.onclick();assert.match(fixed.screen.innerHTML,/Held-out RMS/);
+chart("echoField","echoEnd");chart("echoResponse","echoResponse","#f5f7f6");
+for(let i=0;i<=2;i++){
+ nodes.echoNoise.onchange({target:{value:i}});
+ assert.match(fixed.screen.innerHTML,/The shape, revealed/);
+}
+nodes.echoReset.onclick();page("");assert.match(fixed.screen.innerHTML,/One wave, one shape/);
+page("resolution");chart("splits","rates","#f5f7f6");
+assert.match(nodes.outcome.innerHTML,/Separated/);
+buttons[0].onclick();assert.match(nodes.outcome.innerHTML,/Overlap/);
+nodes.err.oninput({target:{value:1}});assert.match(nodes.outcome.innerHTML,/Separated/);
+page("reconstruct"); chart("flowMap","recovered");
+nodes.flowReveal.onclick(); assert.match(nodes.flowReport.innerHTML,/Radial error/);
+for(let j of [0,1,2,3]){
+ nodes.precisionW.onchange({target:{value:j}});
+ for(let i=0;i<=4;i++) nodes.flowDegree.oninput({target:{value:i}});
+}
+assert.match(nodes.flowReport.innerHTML,/unreliable/);
+nodes.methodW.onchange({target:{value:"flux"}});nodes.flowStep.oninput({target:{value:60}});
+chart("flowMap","flow");chart("flowPlot","flowSeries","#f5f7f6");
+assert.match(nodes.flowReport.innerHTML,/Area error/);
+nodes.body.onchange({target:{value:"calibration"}});nodes.flowReveal.onclick();
+assert.match(nodes.flowReport.innerHTML,/crossed/);
+page("bead"); chart("beadMap","bead0");
+nodes.beadRead.onclick();
+assert.match(fixed.screen.innerHTML,/Both disks still fit/);
+nodes.beadBest.onclick();chart("beadMap","bead1");chart("beadCurve","beadCurve","#f5f7f6");
+assert.match(fixed.screen.innerHTML,/243°/);
+nodes.beadRead.onclick();assert.match(fixed.screen.innerHTML,/Disk B identified/);
+nodes.beadNext.onclick();nodes.beadRead.onclick();assert.match(fixed.screen.innerHTML,/Disk A identified/);
+nodes.beadE.onchange({target:{value:.04}});assert.match(fixed.screen.innerHTML,/Overlapping/);
+nodes.beadAngle.onchange({target:{value:91}});nodes.beadToggle.onclick();assert.match(fixed.screen.innerHTML,/Unperturbed/);
+page("strip");assert.match(fixed.screen.innerHTML,/Measure baseline/);
+for(let j=0;j<12;j++)nodes.portAdvance.onclick();
+chart("portMap","strip0");
+for(let j=12;j<28;j++) nodes.portAdvance.onclick();
+assert.match(fixed.screen.innerHTML,/Complete terminal response/);
+nodes.portSite.onchange({target:{value:4}});chart("portMap","strip1");
+nodes.portReset.onclick();nodes.portAll.onclick();assert.match(fixed.screen.innerHTML,/Complete terminal response/);
+page("walls");chart("wallMap","wall12");chart("wallSignal","wallSignal","#f5f7f6");
+const checked=JSON.parse(read("benchmarks/shape.json"));
+for(const [name,rec] of Object.entries(checked)){
+ nodes.wallTrial.onchange({target:{value:name}});
+ for(const [i,row] of rec.series.concat(rec.fem.at(-1)).entries()){
+  nodes.wallCount.onchange({target:{value:i}});
+  const got=run("recoverWall(DATA.shape['"+name+"'].readings["+i+"].voltages,"+(i===5?21:row.count/2-1)+")");
+  assert.ok(Math.abs(got.area-row.area)<2e-7,"area "+name+" "+i+" "+got.area+" vs "+row.area);
+  assert.equal(got.outline.length,256);
+ }
+}
+nodes.wallReveal.onclick();assert.match(fixed.screen.innerHTML,/Difference from truth/);
+chart("wallMap","wallMesh");
+nodes.wallNext.onclick();nodes.wallMask.onclick();chart("maskMap","maskMap");
+assert.match(fixed.screen.innerHTML,/Every first-step mask can fail/);
+nodes.maskDouble.onclick();assert.match(fixed.screen.innerHTML,/Separated by one reading/);
+nodes.rippleCount.onchange({target:{value:8}});chart("maskMap","mask8");
+nodes.backWall.onclick();assert.match(fixed.screen.innerHTML,/Recover a wall/);
+page("waves");chart("polar","wave");assert.match(nodes.finding.innerHTML,/Same reading/);
+nodes.turnSide.onclick();assert.match(nodes.finding.innerHTML,/Signals separated/);
+nodes.kind.onchange({target:{value:"radial"}});assert.match(nodes.finding.innerHTML,/Same reading/);
+buttons.at(-1).onclick();assert.match(nodes.finding.innerHTML,/Signals separated/);
+page("data");chart("recon");chart("known");chart("realPlot","realPlot","#f5f7f6");
+for(let i=0;i<4;i++){
+ nodes.phantom.onchange({target:{value:i}});
+ for(const key of ["active","passive"])nodes.method.onchange({target:{value:key}});
+}
+page("design");chart("bench");
+for(let t=0;t<3;t++)nodes.meter.onclick();
+assert.match(fixed.screen.innerHTML,/Weak link found/);
+nodes.precision.onchange({target:{value:.25}});nodes.meter.onclick();assert.match(fixed.screen.innerHTML,/A shared reply/);
+fixed.about.onclick();
+assert.match(fixed.copy.innerHTML,/instrument/);
+console.log("All 10 views and primary interactions completed. Native drawing:",!!native);

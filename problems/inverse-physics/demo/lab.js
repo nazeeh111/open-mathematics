@@ -1,0 +1,985 @@
+"use strict";
+const $ = id=>document.getElementById(id);
+const sim=DATA.sim;
+const cool="#60d7bd", hot="#f5b66d", light="#d6e5e4", accent="#087567", ink="#233636", mute="#5a6d6d";
+const mono='ui-monospace,"SF Mono",Menlo,monospace';
+const fmt=(x,n=2)=>Number(x).toFixed(n).replace("-","−");
+const pct=x=>fmt(x*100,1)+"%";
+const two=x=>String(x).padStart(2,"0");
+const rad=Math.PI/180;
+const arrow='<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 10h15m-6-6 6 6-6 6"/></svg>';
+const opt=(value,label,active=false)=>'<option value="'+value+'" '+(active?'selected':'')+'>'+label+'</option>';
+const select=(id,label,items)=>'<label>'+label+'<select id="'+id+'">'+items.join("")+'</select></label>';
+const btn=(id,label,primary=false)=>'<button id="'+id+'"'+(primary?' class="primary"':'')+'>'+label+(primary?arrow:"")+'</button>';
+const key=(color,label,line=false)=>'<span><i class="'+(line?'swatch':'dot')+'" style="color:'+color+'"></i>'+label+'</span>';
+const grid=(items)=>'<div class="metrics">'+items.map(([a,b])=>'<div>'+a+'<b>'+b+'</b></div>').join("")+'</div>';
+const canvas=(id,label)=>'<canvas role="img" aria-label="'+label+'" id="'+id+'"></canvas>';
+function title(h,desc,actions){
+  return '<div class="intro"><div><h1>'+h+'</h1><p>'+desc+'</p></div><div class="controls">'+actions+'</div></div>';
+}
+function line(c,x,y,u,v,color,width=1){
+  c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.strokeStyle=color;c.lineWidth=width;c.stroke();
+}
+function disk(c,x,y,r,fill,stroke,width=1){
+  c.beginPath();c.arc(x,y,r,0,Math.PI*2);
+  if(fill){c.fillStyle=fill;c.fill()}
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}
+}
+function label(c,txt,x,y,col=mute,align="left",size=12){
+  c.font=size+"px "+mono;c.fillStyle=col;c.textAlign=align;c.textBaseline="middle";c.fillText(txt,x,y);
+}
+function area(id,ratio){
+  const el=$(id), w=Math.max(10,el.clientWidth), h=ratio?w*ratio:el.clientHeight;
+  const dpr=Math.max(1,Math.min(2.5,window.devicePixelRatio||1));
+  el.width=Math.round(w*dpr); el.height=Math.round(h*dpr);
+  if(ratio)el.style.height=h+'px';
+  const c=el.getContext("2d");
+  c.setTransform(dpr,0,0,dpr,0,0);
+  return [c,w,h];
+}
+let draw=()=>{};
+function render(html,footer){
+  $("screen").innerHTML=html+'<footer><span>'+footer+'</span><span>Runs offline · Inverse Physics</span></footer>';
+}
+const keys=Object.keys(sim.measured);
+const st={id:"northwest-45",policy:"count",port:"full",noise:1,history:[],manual:null,reveal:false,duel:[],fine:false};
+const probeNames={C1:"Horizontal",S1:"Vertical",C2:"Four poles",S2:"Diagonal poles",C3:"Six poles",S3:"Rotated six poles"};
+function probeLabel(name){
+  if(!name)return "No drive";
+  if(probeNames[name])return probeNames[name]+" · "+name;
+  const b=["C1","S1","C2","S2","C3","S3"];
+  return "Mixed · "+b[+name[3]-1]+" + "+b[+name[4]-1];
+}
+function reset(){
+  Object.assign(st,{history:[],reveal:false,duel:[],manual:null});
+  tank();
+}
+function describe(w){
+  const a=w.id.split("-");
+  return a[0].slice(0,1).toUpperCase()+a[0].slice(1)+" · "+(a[1]==="single"?"one":a[1]+"°");
+}
+function tiny(ds){
+  return '<svg viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true"><circle cx="0" cy="0" r="1" fill="#f2f6f5" stroke="#a5b5b2" stroke-width=".032"/>'+
+    ds.map(([x,y,r])=>'<circle cx="'+x+'" cy="'+(-y)+'" r="'+r+'" fill="#087567"/>').join("")+'</svg>';
+}
+const paths=new Map();
+function streamLines(terms,key){
+  if(paths.has(key))return paths.get(key);
+  // Contours of the harmonic conjugate of the calibrated empty-tank potential.
+  const n=104, s=2/n, grid=new Float64Array((n+1)**2);
+  let max=-Infinity,min=Infinity;
+  for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){
+    const x=-1+i*s,y=1-j*s;
+    if(x*x+y*y>1.04){grid[j*(n+1)+i]=NaN;continue}
+    let re=0,im=0;
+    for(let k=terms.length-1;k>=0;k--){
+      const a=re+terms[k][0],b=im+terms[k][1];re=a*x-b*y;im=a*y+b*x;
+    }
+    grid[j*(n+1)+i]=im;max=Math.max(max,im);min=Math.min(min,im);
+  }
+  const path=new Path2D();
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+    const k=j*(n+1)+i;
+    const v=[grid[k],grid[k+1],grid[k+n+2],grid[k+n+1]];
+    if(v.some(Number.isNaN))continue;
+    const dx=[i,i+1,i+1,i], dy=[j,j,j+1,j+1];
+    let l=Math.max(0,Math.floor(32*(Math.min(...v)-min)/(max-min)));
+    for(;l<32;l++){
+      const cut=min+(max-min)*(l+.5)/32;
+      if(cut>Math.max(...v))break;
+      let seen=0;
+      for(let m=0;m<4;m++){
+        const b=(m+1)%4;
+        if((v[m]>cut)===(v[b]>cut))continue;
+        const t=(cut-v[m])/(v[b]-v[m]);
+        const x=-1+s*(dx[m]+(dx[b]-dx[m])*t),y=-1+s*(dy[m]+(dy[b]-dy[m])*t);
+        if(seen++%2)path.lineTo(x,y);else path.moveTo(x,y);
+      }
+    }
+  }
+  paths.set(key,path);return path;
+}
+function tankChart(worlds,probe,show){
+  const [c,w,h]=area("tankMap",1),o=w/2,r=w*.394;
+  c.save();c.translate(o,o);
+  disk(c,0,0,r,"#172e32","#688184",1.2);
+  c.save();c.beginPath();c.arc(0,0,r-.5,0,2*Math.PI);c.clip();
+  for(let i=-4;i<=4;i++){
+    line(c,-r,i*r/4,r,i*r/4,"#264146");line(c,i*r/4,-r,i*r/4,r,"#264146");
+  }
+  if(probe){
+    c.save();c.scale(r,r);c.lineWidth=.95/r;
+    c.strokeStyle="#82b4b677";c.stroke(streamLines(sim.harmonics[st.port][probe.index],st.port+probe.index));c.restore();
+  }
+  if(show){
+    const known=sim.worlds.find(v=>v.id===st.id);
+    const ds=known?known.physical:[[-.18,.14,.21,-.6]];
+    for(const [x,y,a,q] of ds)disk(c,x*r,-y*r,r*a,q>0?cool:hot,light,1.2);
+  } else {
+    for(const m of worlds){
+      for(const [x,y,a] of m.disks){
+        disk(c,x*r,-y*r,r*a,worlds.length===1?cool:worlds.length<5?"#67e1c74d":"#67e1c724",
+             worlds.length===1?"#dcfff9":worlds.length<5?"#76e0ca":"#91e3ceaa",worlds.length===1?2:1.3);
+      }
+    }
+  }
+  c.restore();
+  if(!worlds.length&&!show)label(c,"Outside the library",0,0,light,"center",15);
+  const amp=probe?sim.tests[st.port][probe.label]:Array(16).fill(0);
+  for(let i=0;i<128;i++){
+    const t=-i*Math.PI/64;
+    line(c,(r+4)*Math.cos(t),(r+4)*Math.sin(t),(r+(i%4?7:11))*Math.cos(t),(r+(i%4?7:11))*Math.sin(t),"#496368");
+  }
+  for(let i=0;i<16;i++){
+    const t=-i*Math.PI/8,v=amp[i],disabled=st.port==="restricted"&&i>=11;
+    const col=disabled?"#456166":Math.abs(v)<1e-8?"#8caaac":v>0?cool:hot;
+    c.save();c.rotate(t);
+    c.beginPath();c.arc(0,0,r+1,-Math.PI/32,Math.PI/32);c.lineWidth=6;c.strokeStyle=col;c.stroke();
+    if(probe&&Math.abs(v)>1e-6)line(c,r-4,0,r-4-Math.abs(v)*r*.25,0,col,3);
+    c.restore();
+    label(c,String(i+1),(r+24)*Math.cos(t),(r+24)*Math.sin(t),disabled?"#799092":"#d4e5e3","center",w<340?11:12);
+  }
+  c.restore();
+}
+function bands(intervals,y=null){
+  const [c,w,h]=area("bands");
+  const rr=intervals.slice().sort((a,b)=>a.v-b.v);
+  if(!rr.length)return;
+  const a=Math.min(...rr.map(d=>d.lo),y??Infinity), b=Math.max(...rr.map(d=>d.hi),y??-Infinity);
+  const xx=v=>12+(w-24)*(v-a)/(b-a||1);
+  for(let i=0;i<=4;i++){
+    let x=a+(b-a)*i/4;
+    line(c,xx(x),6,xx(x),h-25,"#dce4e2");
+    if(i%2===0)label(c,fmt(1000*x,2),xx(x),h-11,mute,i===0?"left":i===4?"right":"center",11);
+  }
+  rr.forEach((v,k)=>{
+    const z=8+(k+.5)*(h-36)/rr.length;
+    const color=v.n===1?"#aa561c":accent;
+    c.lineCap="round";line(c,xx(v.lo),z,xx(v.hi),z,color,Math.min(7,Math.max(2,70/rr.length)));
+    disk(c,xx(v.v),z,1.4,"#203735");
+  });
+  if(y!=null)line(c,xx(y),3,xx(y),h-22,ink,2);
+}
+function tank(){
+  const tests=Object.keys(sim.tests[st.port]), calib={...sim,noise:sim.noise*st.noise};
+  let worlds=sim.worlds, log=[], previous=null;
+  for(const action of st.history){
+    const p=Decisions.predictions(worlds,st.port,tests.indexOf(action.label),calib);
+    const start=worlds.length;
+    worlds=Decisions.admit(worlds,p,action.y);
+    log.push({start,end:worlds.length,...action});previous={p,...action};
+  }
+  const used=st.history.map(h=>h.label), ranking=Decisions.rank(worlds,st.port,tests,calib,used);
+  const optimum=Decisions.minimax(worlds,ranking,st.fine);
+  const expert=st.policy==="count";
+  const suggested=expert&&optimum.label?ranking.find(t=>t.label===optimum.label):ranking[0];
+  const actual=ranking.find(t=>t.label===st.manual)||suggested;
+  const counts=new Set(worlds.map(w=>w.disks.length));
+  const empty=!worlds.length, done=!empty&&(st.fine?worlds.length===1:counts.size===1);
+  const stalled=!done&&!empty&&(!ranking.length||ranking[0].worst===worlds.length);
+  const stage=st.reveal?"Sample revealed":empty?"No candidate fits":done?
+    (worlds[0].disks.length===1?"One inclusion":"Two inclusions"):stalled?"The readings overlap":"Choose the next drive";
+  const copy=st.reveal?"The filled shape is the independent simulation input. Reset to hide it again.":
+    empty?"These readings contradict the conductive disk library. Add a new physical explanation before taking a decision.":
+    done? (worlds.length===1?"One candidate remains under the chosen error allowance. Compare it with the simulated object.":"Every remaining model agrees on the count. Their locations or orientations may still differ."):
+    stalled?"Every remaining drive admits a shared reply. A smaller error allowance or different access may help.":
+    expert&&optimum.label?
+    (actual!==suggested?"Manual drive selected. The optimal first choice is "+probeLabel(suggested.label)+".":
+    "Within these intervals the decision needs at most "+optimum.cost+" more "+(optimum.cost===1?"probe":"probes")+". This is the smallest worst-case cost in the menu."):
+    expert?"Some rivals cannot be separated at this allowance. The suggested probe can still narrow the list.":
+    "The greedy choice minimizes the largest number of candidates that one reading could leave. It can miss a faster decision.";
+  const summary=st.reveal?"Simulation input":empty?"No match":worlds.length===1?"Reconstruction":"Possible shapes";
+  const before=!!previous&&(empty||done||st.reveal);
+  const header=title("One inclusion or two?","Probe a conducting tank from its rim. Keep every shape the evidence allows.",
+    select("strategy","Planner",[opt("count","Minimax",expert),opt("greedy","Greedy",!expert)])+
+    select("sample","Hidden sample",keys.map((k,i)=>opt(i,k==="outside"?"Unknown material":"Tank "+String.fromCharCode(65+i),k===st.id)))+
+    select("access","Available electrodes",[opt("full","All 16",st.port==="full"),opt("restricted","11 of 16",st.port==="restricted")])+
+    select("noise","Error allowance",[[1,"Standard"],[8,"8× noise"],[50,"50× noise"],[250,"250× noise"]].map(([v,k])=>opt(v,k,v===st.noise))));
+  const chart=before?previous.p:actual?.intervals||[];
+  const primary=st.reveal?"Next sample":done||empty||stalled?"Reveal sample":"Take measurement";
+  const fore=before?'<span class="mono">Measured '+fmt(1000*previous.y,3)+'</span>':
+    '<select id="probe" aria-label="Current pattern">'+ranking.map(r=>opt(r.label,probeLabel(r.label)+(r===suggested?" · suggested":""),r===actual)).join("")+'</select>';
+  const expected=before?probeLabel(previous.label)+" · "+log.at(-1).start+" → "+worlds.length+" candidates":
+    (actual?"At most "+actual.worst+" of "+worlds.length+" would survive this probe":"No unread probes");
+  render(header+
+    '<div class="layout"><section class="board"><div class="board-head"><h3>'+summary+'</h3><span class="mono">'+(before?"Last":"Proposed")+' drive · '+probeLabel(before?previous.label:actual?.label)+'</span></div>'+
+    '<div class="figure">'+canvas("tankMap",summary+" and electrode current pattern")+'</div>'+
+    '<div class="board-footer"><div class="legend">'+key(cool,"Current in")+key(hot,"Current out")+key("#80aaa9","Water-only streamlines",true)+'</div>'+
+    '<p class="minor" style="margin-top:8px">'+(st.reveal?'Filled disks show the held-out geometry.':"Outlines overlap where models agree. The tank radius is one.")+'</p></div></section>'+
+    '<section class="sheet">'+grid([["Probes",log.length],["Candidates",worlds.length],["Counts left",empty?"—":[...counts].sort().join(" or ")]])+
+    '<div class="prompt" aria-live="polite"><h2>'+stage+'</h2><p>'+copy+'</p></div>'+
+    '<div class="stacked"><div class="row"><h3>'+(before?"Last prediction":"Predicted readings")+'</h3>'+fore+'</div>'+
+    '<div class="chart">'+canvas("bands","Power-loss intervals, one line per candidate")+'</div>'+
+    '<div class="legend">'+key("#aa561c","One disk",true)+key(accent,"Two disks",true)+'<span class="right minor">Power loss × 1,000</span></div>'+
+    '<p class="minor">'+expected+'</p></div>'+
+    '<div class="actions">'+btn("advance",primary,true)+btn("undo","Undo")+btn("restart","Reset")+'</div>'+
+    (done&&worlds.length>1&&!st.reveal?'<button class="plain" id="fine">Continue to locate the disks</button>':"")+
+    '</section></div><div class="details"><div class="row"><h2>Evidence log</h2><span class="minor">Finite-element readings · 25 candidate models</span></div>'+
+    (log.length?log.map((e,i)=>'<div class="entry"><span>'+(i+1)+' · '+probeLabel(e.label)+'</span><span class="mono">'+fmt(1000*e.y,4)+' × 10⁻³</span><span>'+e.start+' → '+e.end+' candidates</span></div>').join(""):'<p class="minor gap">The next reading is hidden. Choose a pattern above or try the suggested drive.</p>')+
+    '</div><details class="details" id="inspect"><summary>Compare competing explanations ('+worlds.length+')</summary><p>Choose two candidates. The tool looks for a single remaining probe that separates their error intervals. Every drive costs one reading.</p>'+
+    '<div class="candidates">'+worlds.map(w=>'<button class="candidate" data-candidate="'+w.id+'">'+tiny(w.disks)+describe(w)+'<span>'+fmt(1000*w[st.port][actual?.index??0],3)+'</span></button>').join("")+'</div>'+
+    '<div id="duel">Select two alternatives</div></details>',
+    "Simulated readings · Empirical error envelope · Absolute noise bound "+(sim.noise*st.noise).toPrecision(2));
+  draw=()=>{
+    tankChart(worlds,before?{index:tests.indexOf(previous.label),label:previous.label}:actual,st.reveal);
+    bands(chart,before?previous.y:null);
+  };
+  draw();
+  $("strategy").onchange=e=>{st.policy=e.target.value;st.fine=false;reset()};
+  $("sample").onchange=e=>{st.id=keys[Number(e.target.value)];st.fine=false;reset()};
+  $("noise").onchange=e=>{st.noise=Number(e.target.value);st.fine=false;reset()};
+  $("access").onchange=e=>{st.port=e.target.value;st.fine=false;reset()};
+  if($("probe"))$("probe").onchange=e=>{st.manual=e.target.value;tank()};
+  $("undo").disabled=!log.length&&!st.reveal;
+  $("undo").onclick=()=>{if(st.reveal)st.reveal=false;else st.history.pop();st.duel=[];st.manual=null;tank()};
+  $("restart").onclick=()=>{st.fine=false;reset()};
+  if($("fine"))$("fine").onclick=()=>{st.fine=true;tank()};
+  $("advance").onclick=()=>{
+    if(st.reveal){st.id=keys[(keys.indexOf(st.id)+1)%keys.length];st.fine=false;reset();return}
+    if(done||empty||stalled)st.reveal=true;
+    else{
+      const y=sim.measured[st.id][st.port][actual.index];
+      st.history.push({label:actual.label,y});st.manual=null;st.duel=[];
+    }
+    tank();
+  };
+  for(const b of document.querySelectorAll("[data-candidate]"))b.onclick=()=>{
+    const id=b.dataset.candidate;
+    if(st.duel.includes(id))st.duel=st.duel.filter(a=>a!==id);
+    else st.duel=[...st.duel,id].slice(-2);
+    for(const v of document.querySelectorAll("[data-candidate]"))v.classList.toggle("chosen",st.duel.includes(v.dataset.candidate));
+    const rec=st.duel.length===2?Decisions.separate(ranking,...st.duel):null;
+    $("duel").textContent=st.duel.length!==2?"Select two alternatives":rec?
+      probeLabel(rec.label)+" separates the two intervals by "+fmt(1000*rec.gap,4)+" × 10⁻³. Cost is one reading.":
+      "No remaining drive forces these candidates apart at the current error allowance.";
+  };
+}
+function series(id,lines,opts={}){
+  const [c,w,h]=area(id,opts.ratio);
+  let x=opts.x||lines[0].values.map((_,i)=>i);
+  const all=lines.flatMap(d=>d.values);
+  const hi=opts.hi??Math.max(...all),lo=opts.lo??Math.min(...all);
+  const range=hi-lo||1, pad=opts.pad||44, dark=!!opts.dark;
+  const xx=t=>pad+(t-x[0])/(x.at(-1)-x[0]||1)*(w-pad-16);
+  const yy=t=>h-28-(t-lo)/range*(h-48);
+  for(let i=0;i<5;i++){
+    let v=lo+range*i/4;
+    line(c,pad,yy(v),w-16,yy(v),dark?"#365052":"#dbe3df");
+    label(c,(opts.ytick||((v)=>fmt(v,1)))(v),pad-8,yy(v),dark?"#afc6c6":mute,"right",11);
+  }
+  for(let i of [0,1,2,3,4]){
+    let u=x[0]+(x.at(-1)-x[0])*i/4;
+    label(c,(opts.xtick||((v)=>Math.round(v)))(u),xx(u),h-12,dark?"#afc6c6":mute,i===4?"right":i===0?"left":"center",11);
+  }
+  for(const item of lines){
+    c.strokeStyle=item.color;c.lineWidth=item.width||1.6;c.beginPath();
+    item.values.forEach((v,i)=>i?c.lineTo(xx(x[i]),yy(v)):c.moveTo(xx(x[i]),yy(v)));
+    c.setLineDash(item.dash||[]);c.stroke();c.setLineDash([]);
+  }
+  if(opts.cursor!=null){
+    let i=opts.cursor; const px=xx(x[i]);
+    line(c,px,9,px,h-24,dark?"#eaf5f4":"#4e6364",1.2);
+    for(const it of lines)disk(c,px,yy(it.values[i]),4,it.color,dark?"#132326":"#fff",1.4);
+  }
+}
+const res={noise:60,probe:"mixed",index:32};
+function resolution(){
+  const cert=DATA.finite.continuum_certificate, v=cert[res.probe], curve=DATA.rates.curve;
+  let count=res.noise*2, result=v.gap_lo*1e9>count?"Separated":v.gap_hi*1e9<=count?"Overlap":"Bound inconclusive";
+  render(title("The hardest pair to resolve","A single disk can imitate two disks with the same total area. The choice of current matters.","")+
+  '<div class="layout"><section class="board"><div class="board-head"><h3>One disk against two</h3><span class="minor">Area matched · Conductivity 3</span></div>'+
+  canvas("shapes","Two equal-area alternatives, magnified near the center")+
+  '<div class="row"><h3>Applied boundary current</h3><span class="minor">One turn around the rim</span></div>'+
+  canvas("signal","Normalized sinusoidal drive current")+
+  '<div class="legend">'+key(cool,"Unit current profile",true)+'<span>Radius 0.005 · Half-spacing 0.04</span></div></section>'+
+  '<section class="sheet"><div class="prompt"><h2>Which probe settles it?</h2><p>Each prediction includes a rigorous bound on omitted harmonics. Change the current or error limit to see whether one reading can distinguish these two objects.</p></div>'+
+  '<div class="controls">'+Object.keys(cert).map(k=>'<button data-drive="'+k+'" class="'+(k===res.probe?'on':'')+'">'+({dipole:"Dipole",quadrupole:"Quadrupole",mixed:"Mixed"})[k]+'</button>').join("")+'</div>'+
+  '<div class="row"><h3>Power-loss difference</h3><span class="badge">Units of 10⁻⁹</span></div>'+
+  '<div class="chart">'+canvas("pulse","Gap and twice the allowed error")+'</div>'+
+  '<label><div class="row"><span>Maximum error per reading</span><output id="noiseVal"></output></div><input id="err" type="range" min="0" max="110" value="'+res.noise+'"></label>'+
+  '<div aria-live="polite" id="outcome" class="prompt rule"><h2>'+result+'</h2></div></section></div>'+
+  '<section class="details split"><div class="stacked"><h2>Why closer can be easier</h2><p>At a larger distance the second spatial moment gives the pair away. At a very short distance each disk strongly alters the current near the other. Between these effects is the hardest split.</p>'+
+  '<p>This separate sweep uses radius 0.0016 and conductivity 3. It compares a truncated nonlinear solution with the small-radius formula for the matched disk.</p>'+
+  '<label>Half-spacing <output id="half"></output><input id="dist" type="range" min="0" max="'+(curve.length-1)+'" value="'+res.index+'"></label>'+
+  '<div id="rateRead" class="mono"></div></div><div>'+canvas("splits","Logarithmic gap curve over half-spacing")+
+  '<div class="legend">'+key(accent,"Computed",true)+key("#ab622e","Leading term",true)+'<span>Log scales</span></div></div></section>',
+  "Continuum disk model · Order-five rational enclosure · Normalized currents");
+  function changed(){
+    count=res.noise*2;
+    result=v.gap_lo*1e9>count?"Separated":v.gap_hi*1e9<=count?"Overlap":"Bound inconclusive";
+    $("outcome").innerHTML='<h2>'+result+'</h2><p>The exact gap lies between '+fmt(v.gap_lo*1e9,3)+' and '+fmt(v.gap_hi*1e9,3)+'. Two errors can account for '+count+'.</p>';
+    $("noiseVal").textContent=res.noise+' × 10⁻⁹';
+    const [ctx,w]=area("pulse"); const px=x=>4+(w-8)*x/225;
+    for(const [i,value,text,color] of [[0,1e9*v.gap_lo,"Guaranteed gap",accent],[1,count,"Two errors","#a95518"]]){
+      const h=i*52+20;
+      label(ctx,text,4,h,ink);label(ctx,fmt(value,2),w-4,h,ink,"right");
+      ctx.fillStyle="#dbe4e2";ctx.fillRect(4,h+14,w-8,8);ctx.fillStyle=color;ctx.fillRect(4,h+14,px(value)-4,8);
+    }
+  }
+  function curvePlot(){
+    $("half").textContent=fmt(curve[res.index][0],5);
+    $("rateRead").textContent="Computed gap "+curve[res.index][1].toExponential(4);
+    series("splits",[{values:curve.map(r=>Math.log10(r[1])),color:accent,width:3},
+       {values:curve.map(r=>Math.log10(r[2])),color:"#ab622e",dash:[6,4]}],
+       {x:curve.map(r=>Math.log10(r[0])),xtick:x=>fmt(10**x,3),ytick:y=>(10**y).toExponential(0),cursor:res.index,pad:48});
+  }
+  draw=()=>{
+    const [c,w,h]=area("shapes",.38);
+    for(let i of [0,1]){
+      let cx=w*(.25+.5*i), cy=h*.48, s=w*.205/.05;
+      for(let a=0;a<2;a++)line(c,cx-(a?0:w*.21),cy-(a?h*.3:0),cx+(a?0:w*.21),cy+(a?h*.3:0),"#426063");
+      if(!i)disk(c,cx,cy,.005*Math.SQRT2*s,hot);
+      else for(const j of [-1,1])disk(c,cx+j*.04*s,cy,.005*s,cool);
+      label(c,i?"Two disks":"One disk",cx,h-16,light,"center",13);
+    }
+    const list=Object.entries(v.weights), scale=Math.sqrt(Math.PI*list.reduce((a,[,t])=>a+t*t,0));
+    const vals=Array.from({length:181},(_,i)=>list.reduce((s,[l,t])=>s+t*Math.cos(l*i*2*rad),0)/scale);
+    series("signal",[{values:vals,color:cool,width:2.4}],{lo:-.8,hi:.8,xtick:t=>Math.round(2*t)+"°",dark:true});
+    changed();curvePlot();
+  };
+  for(const b of document.querySelectorAll("[data-drive]"))b.onclick=()=>{res.probe=b.dataset.drive;resolution()};
+  $("err").oninput=e=>{res.noise=+e.target.value;changed()};
+  $("dist").oninput=e=>{res.index=+e.target.value;curvePlot()};
+  draw();
+}
+const sound={k:4,theta:180,mode:"plane"};
+function waves(){
+  const plane=sound.mode==="plane", k=sound.k;
+  const heading=plane?"A blind direction":"A different incident field";
+  const desc=plane?"Two equal disks are shifted along the incident direction by π/4. At wavenumber 4 the backward measurements agree exactly. Check another receiver or change the frequency.":"A regular radial wave illuminates two concentric sound-soft spheres. At wavenumber 4 the radii differ by π/4. The full complex patterns agree.";
+  render(title("What does one wave reveal?","Compare phase-sensitive signals before and after changing the experiment.",
+    select("kind","Incident field",[opt("plane","Plane wave · 2D",plane),opt("radial","Radial wave · 3D",!plane)]))+
+    '<div class="layout"><section class="board"><div class="board-head"><h3>Complex far field</h3><span class="minor">'+(plane?"Full receiver circle":"Same at all receivers")+'</span></div>'+
+    '<div class="figure">'+canvas("polar","Complex far-field trajectories and selected receiver")+'</div><div class="legend">'+key(cool,"Object A",true)+key(hot,"Object B",true)+'<span>Dots mark the receiver</span></div></section>'+
+    '<section class="sheet"><div class="prompt"><h2>'+heading+'</h2><p>'+desc+'</p></div>'+
+    '<div class="controls">'+[4,4.12].map(f=>'<button data-k="'+f+'" class="'+(k===f?"on":"")+'">k = '+f+'</button>').join("")+'</div>'+
+    '<label><div class="row">Receiver direction<output id="angle"></output></div><input id="turn" type="range" min="0" max="359" value="'+sound.theta+'" '+(!plane?"disabled":"")+'></label>'+
+    '<div id="phases"></div><div id="finding" class="prompt rule" aria-live="polite"></div>'+
+    '<button id="turnSide">'+(plane?"Compare the side receiver":"Return to plane-wave incidence")+'</button></section></div>'+
+    '<div class="details split"><div class="stacked"><h2>Where the proof stops</h2><p>A single plane wave measured at every angle gives much more information than one backward signal. The shifted disks differ as complete patterns. The radial example uses a superposition of directions.</p></div>'+
+    '<div class="stacked"><h3>What a small frequency change adds</h3><p>If two sound-soft obstacles have identical full patterns at a frequency, their first frequency derivatives differ. The hidden region could sustain a resonant vibration. It could not also support a driven solution forced by that same vibration with zero boundary values.</p></div></div>',
+    "Analytic partial waves · The connected C² single-plane-wave question remains open");
+  draw=()=>{
+    const vals=DATA.waves[String(k)], theta=sound.theta;
+    const z=plane?vals:[.57,.57+Math.PI/4].map(r=>[-Math.sin(2*k*r)/(2*k),(1-Math.cos(2*k*r))/(2*k)]);
+    const curves=plane?[z,z.map(([a,b],j)=>{
+      const s=k*Math.PI/4*(1-Math.cos(j*rad));return [a*Math.cos(s)-b*Math.sin(s),a*Math.sin(s)+b*Math.cos(s)];
+    })]:z.map(x=>[x]);
+    const u=curves[0][plane?theta:0], v=curves[1][plane?theta:0];
+    const d=Math.hypot(u[0]-v[0],u[1]-v[1]);
+    $("angle").textContent=plane?theta+"°":"All angles";
+    const complex=z=>fmt(z[0],4)+(z[1]<0?" − ":" + ")+fmt(Math.abs(z[1]),4)+"i";
+    $("phases").innerHTML=[["Object A",complex(u)],["Object B",complex(v)],["Distance",fmt(d,6)]].map(([a,b])=>'<div class="entry"><span>'+a+'</span><span class="mono">'+b+'</span></div>').join("");
+    $("finding").innerHTML='<h2>'+(d<1e-7?"Same reading":"Signals separated")+'</h2><p>'+(plane?
+      "The magnitudes agree everywhere. Translation changes the phase, and that change depends on receiver angle.":"At k = 4 the exact slope gap is π/16. Changing k breaks the equality without moving the receiver.")+'</p>';
+    const [c,w,h]=area("polar",.73),m=Math.max(...curves.flat().flat().map(Math.abs)), scale=.39*Math.min(w,h)/m;
+    const cx=w/2,cy=h/2;
+    for(let j=-4;j<=4;j++){
+      let y=j*.1*h;
+      line(c,16,cy+y,w-16,cy+y,j===0?"#698486":"#294045");
+      line(c,cx+y,14,cx+y,h-16,j===0?"#698486":"#294045");
+    }
+    label(c,"Real",w-12,cy+16,light,"right");label(c,"Imaginary",cx+8,12,light);
+    label(c,"0",cx-8,cy+14,light,"right");
+    [hot,cool].forEach((color,idx)=>{
+      const j=1-idx, arr=curves[j];c.beginPath();
+      arr.forEach(([x,y],n)=>n?c.lineTo(cx+x*scale,cy-y*scale):c.moveTo(cx+x*scale,cy-y*scale));
+      c.closePath();c.strokeStyle=color;c.lineWidth=2;c.stroke();
+      const [x,y]=arr[plane?theta:0];
+      line(c,cx,cy,cx+x*scale,cy-y*scale,color,1.3);
+      disk(c,cx+x*scale,cy-y*scale,j?8:5,color,"#132326",1.1);
+    });
+  };
+  $("turn").oninput=e=>{sound.theta=+e.target.value;draw()};
+  $("kind").onchange=e=>{sound.mode=e.target.value;sound.k=4;sound.theta=180;waves()};
+  $("turnSide").onclick=()=>{sound.mode="plane";sound.theta=plane?90:180;sound.k=4;waves()};
+  for(const b of document.querySelectorAll("[data-k]"))b.onclick=()=>{sound.k=+b.dataset.k;waves()};
+  draw();
+}
+const real={i:0,strategy:"active"};
+function heatmap(id,field,truth){
+  const [c,w,h]=area(id,1),o=w/2,r=.445*w;
+  const m=80, sheet=document.createElement("canvas");
+  sheet.width=sheet.height=m;
+  const ctx=sheet.getContext("2d");
+  const v=field.map(Math.abs).sort((a,b)=>a-b)[Math.round(.98*field.length)]||1;
+  function rgb(x){
+    let s=truth?x===1?-1:x===2?1:0:Math.min(1,Math.max(-1,x/v));
+    const rgb=s>0?[94,220,191]:[252,180,101];
+    return "rgb("+[21,49,53].map((t,i)=>Math.round(t+(rgb[i]-t)*Math.abs(s))).join(",")+")";
+  }
+  field.forEach((val,k)=>{ctx.fillStyle=rgb(val);ctx.fillRect(k%m,Math.floor(k/m),1,1)});
+  c.save();c.beginPath();c.arc(o,o,r,0,2*Math.PI);c.clip();
+  c.imageSmoothingEnabled=!truth;c.drawImage(sheet,o-r,o-r,2*r,2*r);c.restore();
+  disk(c,o,o,r,null,"#526f73",1.3);
+  for(let i=0;i<32;i++){
+    let t=i*Math.PI/16;c.beginPath();c.arc(o,o,r+3,t-.049,t+.049);
+    c.strokeStyle="#a4b5b5";c.lineWidth=2.4;c.stroke();
+  }
+}
+function water(){
+  const idx=real.i,m=DATA.tank.phantoms[idx], active=real.strategy==="active";
+  const u=m[active?"active12":"passive12"], p=DATA.lab[idx];
+  const rec=DATA.tank_comparison;
+  render(title("Inside a real water tank","Reconstruct four Kuopio phantoms from 12 recorded current injections.",
+    select("phantom","Water tank",[1,2,3,4].map((n,i)=>opt(i,"Phantom "+n,idx===i)))+
+    select("method","Drive selection",[opt("active","Designed",active),opt("passive","Fixed random",!active)]))+
+    '<div class="layout"><section class="board"><div class="board-head"><h3>Conductivity change</h3><span class="minor">32 electrodes</span></div>'+
+    '<div class="stackarea"><div class="maptile">'+canvas("recon","Recovered continuous conductivity contrast")+'<h3>Reconstruction</h3></div>'+
+    '<div class="maptile">'+canvas("known","Supplied phantom label mask")+'<h3>Reference mask</h3></div></div>'+
+    '<div class="stacked"><div class="legend">'+key(hot,"Resistive")+key(cool,"Conductive")+'</div>'+
+    '<p class="minor">The left map shows a signed estimate on its own scale. The right map uses the challenge labels, shown only after fitting.</p></div></section>'+
+    '<section class="sheet"><div class="prompt"><h2>Predict hidden voltages</h2><p>Sixteen injection columns were withheld. Reverse and duplicate drives stayed in the same split. The graph shows changes from water alone.</p></div>'+
+    grid([["Injections",12],["Test values",496],["Relative error",pct(u.relative_difference_error)]])+
+    '<div class="chart">'+canvas("realPlot","Held-out predicted and measured differential voltages")+'</div>'+
+    '<div class="legend">'+key(accent,"Predicted",true)+key("#a85925","Measured",true)+'</div>'+
+    '<div class="row rule"><span>Prediction correlation</span><span class="readout">'+fmt(u.voltage_difference_correlation,3)+'</span></div></section></div>'+
+    '<div class="details split"><div class="stacked"><h2>How much did design help?</h2><p>The designed drives gave a mean error of '+pct(rec.designed_mean)+' across the four tanks. The average over 128 random sets of 12 drives was '+pct(rec.random_grand_mean)+'. The designed set beat '+rec.designed_lower_mean_count+' of those 128 sets on the four-tank mean.</p>'+
+    '<p>The benefit varied. On this phantom, the designed set beat '+rec.designed_better_counts[idx]+' of 128 random sets. The fixed random view above is a separate preset.</p></div>'+
+    '<div class="stacked"><h3>Scope of the experiment</h3><p>This is a replay of real measurements. Drive selection used a water reference and a linearized electrode model. It was fixed before the target readings. The reference fit has a '+pct(DATA.tank.reference_residual)+' relative residual.</p>'+
+    '<p>The <a href="https://zenodo.org/records/10986692" target="_blank" rel="noopener">KTC 2023 dataset</a> comes from Räsänen and colleagues. These training files came from a pinned <a href="https://github.com/CUQI-DTU/KTC2023-CUQI7/tree/c0e1bc7b286eeaa291b27bf2ef484099012e7abc" target="_blank" rel="noopener">team archive</a>. This display uses rounded voltages and reduced masks under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Mask alignment can differ from the corrected release.</p></div></div>',
+    "Measured data · Kuopio Tomography Challenge 2023 · Local reconstruction");
+  draw=()=>{
+    heatmap("recon",p[real.strategy],false);heatmap("known",p.truth,true);
+    const a=p.held,b=p[active?"pred":"randomPred"];
+    const lim=Math.max(...a.map(Math.abs),...b.map(Math.abs));
+    series("realPlot",[{values:a,color:"#ad6228",width:1.5},{values:b,color:accent,width:1.15}],
+      {lo:-lim,hi:lim,pad:46,ytick:x=>fmt(x,2),xtick:x=>Math.round(x+1)});
+  };
+  $("phantom").onchange=e=>{real.i=+e.target.value;water()};
+  $("method").onchange=e=>{real.strategy=e.target.value;water()};
+  draw();
+}
+const study={weak:6,n:8,err:.1,log:[],manual:null};
+function design(){
+  const n=study.n,eps=study.err;
+  const v=(i,k)=>(i+8*(k<=i))/(n+8);
+  let remaining=Array.from({length:n},(_,i)=>i+1);
+  for(const [i,y] of study.log)remaining=remaining.filter(k=>Math.abs(v(i,k)-y)<=eps+1e-14);
+  const used=study.log.map(x=>x[0]);
+  const suggestion=Math.floor((remaining[0]+remaining.at(-1))/2);
+  const tap=study.manual||suggestion;
+  const ambiguous=eps>=.25;
+  const finished=remaining.length===1;
+  const left=v(tap,1),right=v(tap,n);
+  const status=finished?"Weak link found":ambiguous?"A shared reply exists":"Choose a voltage tap";
+  const sub=finished?"Only resistor "+remaining[0]+" is consistent with every reading.":ambiguous?
+    "The two voltage intervals touch or overlap. The midpoint works for every possible position. No sequence can guarantee success.":
+    "The suggested tap splits the remaining interval of possible positions in half. The reply determines which side contains the weak link.";
+  render(title("When adaptation saves a measurement","Eight series resistors hide one weak link. Read interior voltages with high-impedance taps.",
+    select("precision","Absolute error",[opt(.1,"±0.10 V",!ambiguous),opt(.25,"±0.25 V",ambiguous)]))+
+    '<div class="layout"><section class="board"><div class="board-head"><h3>Possible weak links</h3><span class="minor">0 V to 1 V</span></div>'+
+    '<div class="figure">'+canvas("bench","Eight serial resistors with remaining candidates highlighted")+'</div>'+
+    '<div class="legend">'+key(hot,"Possible weak link")+key("#95a7a9","Excluded")+key(cool,"Proposed tap")+'</div></section>'+
+    '<section class="sheet">'+grid([["Probes",study.log.length],["Candidates",remaining.length],["Error","±"+fmt(eps)]])+
+    '<div class="prompt" aria-live="polite"><h2>'+status+'</h2><p>'+sub+'</p></div>'+
+    (finished?"":'<label class="stack">Next probe<select id="tap">'+Array.from({length:7},(_,i)=>i+1).filter(i=>!used.includes(i)||ambiguous)
+        .map(i=>opt(i,"Tap "+i+(i===suggestion?" · suggested":""),i===tap)).join("")+'</select></label>'+
+      '<div class="entry">Weak link to the left<span class="mono">'+fmt(left,4)+' ± '+fmt(eps)+' V</span></div><div class="entry">Weak link to the right<span class="mono">'+fmt(right,4)+' ± '+fmt(eps)+' V</span></div>')+
+    '<div class="actions">'+btn("meter",finished?"Another circuit":ambiguous?"Take shared reading":"Read voltage",true)+btn("resetMeter","Reset")+'</div></section></div>'+
+    '<div class="details split"><div class="stacked"><h2>Three adaptive taps or seven fixed taps</h2><p>At ±0.10 V, each tap gives one reliable comparison. Three balanced comparisons determine one position among eight. Any predetermined list missing tap i leaves positions i and i + 1 indistinguishable.</p>'+
+    '<p>All normal resistors are 1 Ω. The weak link is 9 Ω. Every test costs one and the terminal voltages stay fixed.</p></div>'+
+    '<div><h3>Readings</h3>'+(study.log.length?study.log.map(([i,y])=>'<div class="entry">Tap '+i+'<span class="mono">'+fmt(y,4)+' V</span></div>').join(""):'<p class="minor gap">Choose the next tap to begin</p>')+'</div></div>',
+    "Exact finite model · Full decision tree verified in Python");
+  draw=()=>{
+    const [c,w,h]=area("bench",.62),s=(w-52)/n,y=h/2;
+    line(c,26,y,w-26,y,"#708788",1.5);
+    for(let i=0;i<n;i++){
+      const x=26+i*s, col=remaining.includes(i+1)?hot:"#95a7a9";
+      c.fillStyle="#132326";c.fillRect(x+.14*s,y-16,.72*s,32);
+      c.beginPath();c.moveTo(x+.14*s,y);
+      for(let j=1;j<=6;j++)c.lineTo(x+(.14+.72*j/7)*s,y+9*(-1)**j);
+      c.lineTo(x+.86*s,y);c.strokeStyle=col;c.lineWidth=2;c.stroke();
+      label(c,String(i+1),x+.5*s,y+40,col,"center",14);
+    }
+    for(let i=0;i<=n;i++){
+      const x=26+i*s;
+      disk(c,x,y,3,i===tap&&!finished?cool:light);
+      if(i===tap&&!finished){
+        line(c,x,y-52,x,y-5,cool,1.6);disk(c,x,y-52,4,cool);label(c,"Tap "+tap,x,y-72,cool,"center",13);
+      }
+    }
+    label(c,"0 V",24,y-28,light,"center");label(c,"1 V",w-24,y-28,light,"center");
+  };
+  if($("tap"))$("tap").onchange=e=>{study.manual=+e.target.value;design()};
+  $("precision").onchange=e=>{study.err=+e.target.value;study.log=[];study.manual=null;design()};
+  $("resetMeter").onclick=()=>{study.log=[];study.manual=null;design()};
+  $("meter").onclick=()=>{
+    if(finished){study.weak=study.weak%8+1;study.log=[]}
+    else{
+      const value=ambiguous?(left+right)/2:v(tap,study.weak)+.07*Math.cos(tap*5+study.log.length);
+      study.log.push([tap,value]);
+    }
+    study.manual=null;design();
+  };
+  draw();
+}
+const scan={body:"withheld",mode:"one",error:0,degree:2,step:30,truth:false};
+function reconstruct(){
+  const body=DATA.flow[scan.body], current=scan.mode==="flux", settings=DATA.flow.grid;
+  const noiseLabels=["No added error","1 part in 10 billion","1 part in 10 million","1 part in 10,000"];
+  const index=()=>scan.error*5+scan.degree, base=()=>body.experiments[index()];
+  const synopsis=current?"Probe how much of the free region can be traced from a surrounding ring.":"Use the complex sound pattern at 192 receiver angles to locate a hidden wall.";
+  render(title("Finding the wall",synopsis,
+        select("body","Simulated object",[opt("withheld","Held-out shape",scan.body==="withheld"),opt("calibration","Development shape",scan.body==="calibration")])+
+        select("methodW","Measurement",[opt("one","One plane wave",!current),opt("flux","Wave + frequency slope",current)]))+
+    '<div class="layout"><section class="board"><div class="board-head"><span>'+(current?"Backward paths":"Estimated boundary")+'</span><span class="mono">k = 4.5</span></div>'+
+    '<div class="figure">'+canvas("flowMap","Planar reconstruction in a circle of radius 1.8")+'</div>'+
+    '<div class="board-footer"><div class="legend">'+key(cool,current?"Computed paths":"Recovered shape",true)+
+    key(hot,current?"Path endpoints":"Receiver ring")+'<span id="checkLegend"></span></div></div></section>'+
+    '<section class="sheet"><div class="stacked"><h2>'+(current?"Which paths reach the wall?":"How much detail can we trust?")+'</h2><p>'+
+      (current?"The slope gives a current that vanishes at the wall. Follow its paths inward and compare the inferred area with the hidden shape.":"Retain more angular modes to see finer features. At high orders even tiny errors can dominate the reconstruction.")+'</p></div>'+
+      (current?'<label><div class="row">Trace duration<output id="flowTime"></output></div><input id="flowStep" type="range" min="1" max="'+body.flux.length+'" value="'+scan.step+'"></label>':
+       '<div class="controls">'+select("precisionW","Error relative to peak signal",noiseLabels.map((a,i)=>opt(i,a,i===scan.error)))+'</div><label><div class="row">Highest angular order<output id="degree"></output></div><input id="flowDegree" type="range" min="0" max="4" value="'+scan.degree+'"></label>')+
+    '<div id="flowFigures" aria-live="polite"></div><div id="flowReport" class="prompt"></div>'+
+    '<button id="flowReveal" class="primary">'+(scan.truth?"Hide the reference":"Reveal the reference")+'</button></section></div>'+
+    '<div class="details split"><section class="stacked"><h3>'+(current?"Estimated area still enclosed":"Complex far-field samples")+'</h3>'+
+    '<div class="chart">'+canvas("flowPlot",current?"Area enclosed as a function of time":"Real and imaginary far-field samples")+'</div>'+
+    '<div class="legend minor">'+(current?key(accent,"Tube integral",true)+(scan.truth?key("#ad6228","Actual area",true):""):key(accent,"Real",true)+key("#ad6228","Imaginary",true))+'</div></section>'+
+    '<section class="stacked"><h2>'+(current?"Energy and area differ":"Two independent calculations")+'</h2><p>'+
+    (current?"A small amount of missing wave energy can occupy a large area. In the exact continuum, the paths fill the exterior up to a set of zero volume. Truncated harmonics and a finite set of paths can misplace the wall.":"Interior point sources on a separate mesh simulated the measurements. The inverse used cylindrical waves and searched each ray for a low value of the total field. It assumes a single radial wall between radii 0.72 and 1.8.")+
+    '</p><p>'+(current?"The trace uses order 16, no added noise and a derivative estimated from four nearby frequencies. The diagram shows every second path out of 256. Duration uses a rescaled time.":"The plot shows the input before adding errors. The inverse receives the perturbed complex samples when error is enabled. The reference boundary only enters the score. The sweep replays saved calculations.")+'</p></section></div>',
+    "Independent simulations · No uncertainty certificate for these numerical estimates");
+  draw=()=>{
+    const [c,w,h]=area("flowMap",.82),cx=w/2,cy=h/2,L=Math.min(w,h)*.447,scale=L/settings.outer;
+    const xy=(r,t)=>[cx+scale*r*Math.cos(t),cy-scale*r*Math.sin(t)];
+    function wall(arr,color,fill,width,broken=false){
+      c.beginPath();arr.forEach((r,i)=>{
+        const p=xy(r,Math.PI*2*i/arr.length);i?c.lineTo(...p):c.moveTo(...p);
+      });
+      c.closePath();if(fill){c.fillStyle=fill;c.fill()}
+      if(broken)c.setLineDash([5,4]);c.strokeStyle=color;c.lineWidth=width;c.stroke();c.setLineDash([]);
+    }
+    for(let i=0;i<12;i++)line(c,cx,cy,...xy(settings.outer,i*Math.PI/6),"#284042",.9);
+    for(let i=1;i<=6;i++)disk(c,cx,cy,L*i/6,null,"#355052",.8);
+    if(!current){
+      wall(base().estimate,cool,"#214a46",2.5);
+      for(let j=0;j<192;j++)disk(c,...xy(settings.outer,j*Math.PI/96),w<420?1:1.45,hot);
+      $("degree").textContent=String(base().order);
+      $("flowFigures").innerHTML=grid([["Receivers","192"],["Modes",2*base().order+1],["Limit hits",base().clipped]]);
+      const tip=base().clipped>0?"The estimated wall hits a search limit. These rays are unreliable.":base().amplified_bound>.1?"Measurement error can grow substantially on the inner search circle. Try a smaller cutoff.":"Each dot marks a receiver. Reveal the reference to score all 180 reconstructed radii.";
+      $("flowReport").innerHTML=scan.truth?'<h3>Radial error in length units</h3><p>Mean '+base().mean.toPrecision(3)+' · Largest '+base().worst.toPrecision(3)+'</p><p>'+tip+'</p>':'<p>'+tip+'</p>';
+      series("flowPlot",[0,1].map(j=>({values:body.measurements.map(a=>a[j]),color:j?"#ad6228":accent})),{xtick:a=>Math.round(a*360/192)+"°"});
+    }else{
+      const step=scan.step,v=body.flux[step-1];
+      for(let j=0;j<body.paths[0][0].length;j++){
+        c.beginPath();let p;
+        for(let t=0;t<=step;t++){
+          const [r,a]=body.paths[t];p=xy(r[j],a[j]);t?c.lineTo(...p):c.moveTo(...p);
+        }
+        c.strokeStyle="#5dd6be9c";c.lineWidth=1.15;c.stroke();
+        disk(c,...p,1.75,hot);
+      }
+      $("flowTime").textContent=fmt(v.s);
+      $("flowFigures").innerHTML=grid([["Traces",256],["Energy",fmt(100*v.production/v.flux,1)+"%"],["Area left",fmt(v.remaining_disk)]]);
+      $("flowReport").innerHTML=scan.truth?'<h3>True area '+fmt(body.area,3)+'</h3><p>Area error '+fmt(v.area_error,3)+'. '+(v.inside>0?"A traced point crossed the reference by up to "+fmt(v.inside,4)+" radial units.":"No sampled point crossed the reference.")+'</p>':'<p>Energy is the fraction of total exterior production accounted for by the path integral. Area left is the ring area minus the estimated sweep.</p>';
+      let seriesList=[{values:body.flux.map(a=>a.remaining_disk),color:accent,width:2}];
+      if(scan.truth)seriesList.push({values:body.flux.map(()=>body.area),color:"#ad6228",dash:[4,4]});
+      series("flowPlot",seriesList,{cursor:step-1,x:body.flux.map(a=>a.s),lo:2.5,hi:10.5,xtick:a=>fmt(a,1)});
+    }
+    if(scan.truth)wall(body.truth,"#ffffff",null,1.65,true);
+    $("checkLegend").innerHTML=scan.truth?key("#fff","Reference",true):"";
+    label(c,"1.8",cx+L+5,cy,light,"left",10);
+    disk(c,cx,cy,2,light);
+  };
+  $("methodW").onchange=e=>{scan.mode=e.target.value;reconstruct()};
+  $("body").onchange=e=>{scan.body=e.target.value;scan.truth=false;reconstruct()};
+  $("flowReveal").onclick=()=>{scan.truth=!scan.truth;reconstruct()};
+  if(current)$("flowStep").oninput=e=>{scan.step=+e.target.value;draw()};
+  else{
+    $("flowDegree").oninput=e=>{scan.degree=+e.target.value;draw()};
+    $("precisionW").onchange=e=>{scan.error=+e.target.value;draw()};
+  }
+  draw();
+}
+
+const beadState={on:false,position:0,reading:null,hidden:1,eps:.01};
+function bead(){
+  const st=beadState, sim=DATA.probe.plane, truth=DATA.probe_independent;
+  const theta=st.position*sim.angle_step_degrees, trial=sim.placements[st.position];
+  const predictions=st.on?trial.readings:sim.local.map(t=>t.baseline);
+  const diff=Math.abs(predictions[0]-predictions[1]),gap=diff-2*st.eps;
+  const got=st.reading!==null;
+  const keep=predictions.map(v=>!got||Math.abs(v-st.reading)<=st.eps+1.e-14);
+  const result=!got?(gap>0?"A decisive placement":"Overlapping predictions"):
+        keep.every(Boolean)?"Both disks still fit":!keep.some(Boolean)?"No matching disk":"Disk "+(keep[0]?"A":"B")+" identified";
+  const explanation=got?"The second solver reports "+fmt(st.reading,6)+". "+(keep.every(Boolean)?"Move the probe to a stronger angle.":"The reading rules out each candidate outside its allowance."):
+      !st.on?"Translation changes the phase but leaves these two intensities equal. Adding a small, known scatterer makes their interference measurable.":
+      gap>0?"Any reading inside the assumed error allowance now identifies the disk.":"An adversarial error could keep both disks in play. Try the largest gap.";
+  render(title("Locate a disk from one receiver","Choose where to place an external acoustic probe. The source and detector stay fixed.",
+     select("beadE","Absolute error",[[.01,"± 0.010"],[.025,"± 0.025"],[.04,"± 0.040"]].map(([v,l])=>opt(v,l,st.eps===v))))+
+    '<div class="layout"><section class="board"><div class="board-head"><span>Backscatter · 2D</span><span class="mono">'+(st.on?"Probe at "+theta+"°":"Unperturbed")+'</span></div>'+
+    '<div class="figure">'+canvas("beadMap","Two candidate disks, the incident wave, and a movable penetrable probe")+'</div>'+
+    '<div class="board-footer legend">'+key(hot,"Disk A")+key(cool,"Disk B")+key("#fff","Probe")+'</div></section>'+
+    '<section class="sheet">'+grid([["Angles","120"],["Gap",fmt(diff,3)],["Survivors",keep.filter(Boolean).length]])+
+    '<div class="controls">'+btn("beadToggle",st.on?"Remove probe":"Place probe")+btn("beadBest","Find largest gap")+'</div>'+
+    '<label><div class="row">Probe angle<output>'+theta+'°</output></div><input type="range" id="beadAngle" min="0" max="119" value="'+st.position+'"></label>'+
+    '<div>'+predictions.map((v,i)=>'<div class="entry"><span>'+key(i?accent:"#a94b13","Disk "+(i?"B":"A"))+'</span><span class="mono">'+fmt(v-st.eps,5)+' to '+fmt(v+st.eps,5)+'</span></div>').join("")+'</div>'+
+    '<div class="prompt" aria-live="polite"><h2>'+result+'</h2><p>'+explanation+'</p></div>'+
+    '<div class="controls">'+btn("beadRead",got?"Clear reading":"Read intensity",true)+btn("beadNext","Change sample")+'</div></section></div>'+
+    '<div class="details split"><div class="stacked"><h3>Predicted intensities with the probe</h3><div class="chart">'+canvas("beadCurve","Predicted intensity versus probe angle at each disk position")+'</div>'+
+    '<div class="legend">'+key("#a94b13","Disk A",true)+key(accent,"Disk B",true)+'</div></div>'+
+    '<div class="stacked"><h2>The second interaction</h2><p>At one frequency the field scattered by the probe returns to the obstacle. The change in intensity contains information about the wall. This controlled intervention is an extra experiment.</p>'+
+    '<p>Here the candidate disks already have different complex patterns. Predictions use cylindrical harmonics. Readings use a separate fit with point sources and a bounded simulated offset. This screen compares a single placement at a time.</p>'+
+    '<p class="minor">Probe radius 0.145 · Scan radius 1.65 · Wavenumber 3.5 · Added potential 7</p></div></div>',
+     "Two known positions · The unrestricted unprobed question remains open");
+  draw=()=>drawBead();
+  function drawBead(){
+    const [c,w,h]=area("beadMap",.76),cx=.52*w,cy=.50*h,s=Math.min(w/5.2,h/4.45),rr=sim.point_radius*s;
+    // Phase planes at equal phase increments of the incoming field.
+    const step=Math.PI*2/sim.k;
+    for(let i=-24;i<=24;i++){
+      const x=cx+step*i*s/12;
+      if(x<0||x>w)continue;
+      const v=(1+Math.cos(i*Math.PI/6))/2;
+      line(c,x,24,x,h-20,"rgba(104,158,165,"+(.07+.175*v)+")",Math.max(1,step*s/13));
+    }
+    const l=.20*w;
+    for(const y of [.25,.75]){
+      const Y=h*y;
+      line(c,6,Y,l,Y,light,1.6);line(c,l-6,Y-4,l,Y,light,1.6);line(c,l-6,Y+4,l,Y,light,1.6);
+    }
+    label(c,"Incident →",7,12,light,"left",11);
+    label(c,"← Return",7,h-8,light,"left",11);
+    disk(c,cx,cy,rr+1,null,"#56777a",.8);
+    for(let i=0;i<120;i++){
+      const a=i*Math.PI/60,r=rr+(i%10?5:9);
+      line(c,cx+rr*Math.cos(a),cy-rr*Math.sin(a),cx+r*Math.cos(a),cy-r*Math.sin(a),i%10?"#577474":"#a0b9b7",.9);
+    }
+    const px=cx+rr*Math.cos(theta*rad),py=cy-rr*Math.sin(theta*rad);
+    for(let j=0;j<2;j++){
+      const col=j?cool:hot, [x,y]=sim.centers[j],u=cx+x*s,v=cy-y*s;
+      c.globalAlpha=keep[j]?1:.22;
+      if(st.on&&keep[j]){
+        c.setLineDash([3,4]);line(c,u,v,px,py,col,1.3);c.setLineDash([]);
+      }
+      disk(c,u,v,s*sim.disk_radius,j?"#214e48":"#5f422b",col,1.7);
+      label(c,j?"B":"A",u,v,"#fff","center",15);
+      c.globalAlpha=1;
+    }
+    if(st.on){
+      disk(c,px,py,s*sim.probe_radius+6,"#ffffff20");
+      disk(c,px,py,s*sim.probe_radius,"#fff","#132326",1.5);
+      disk(c,px-.025*s,py-.026*s,s*.052,"#b2c4c5");
+    }
+    series("beadCurve",[{values:sim.placements.map(p=>p.readings[0]),color:"#a94b13",width:2},
+        {values:sim.placements.map(p=>p.readings[1]),color:accent,width:2}],{
+         ytick:v=>fmt(v,2),xtick:v=>Math.round(v*3)+"°",cursor:st.on?st.position:null});
+  }
+  const refresh=()=>{st.reading=null;bead()};
+  $("beadE").onchange=e=>{st.eps=+e.target.value;refresh()};
+  $("beadToggle").onclick=()=>{st.on=!st.on;refresh()};
+  $("beadBest").onclick=()=>{st.on=true;st.position=sim.best.index;refresh()};
+  $("beadNext").onclick=()=>{st.hidden=1-st.hidden;refresh()};
+  $("beadRead").onclick=()=>{
+    const measured=st.on?truth.placements[st.position].values[st.hidden]:sim.local[st.hidden].baseline;
+    st.reading=got?null:measured+.003*Math.sin(1.2+st.position*1.7);
+    bead();
+  };
+  $("beadAngle").onchange=e=>{st.position=+e.target.value;st.on=true;refresh()};
+  draw();
+}
+
+const portStudy={done:0,view:0};
+function strip(){
+  const st=portStudy,rec=DATA.strip.checks.find(r=>r.n===8&&r.split===4),n=8,total=rec.powers.length;
+  const next=Math.min(total-1,st.done),mask=rec.masks[next],finished=st.done===total;
+  const active=i=>mask&&i>=mask[0]&&i<mask[1];
+  const disclosure=finished?"Complete terminal response":"Measuring hidden couplings";
+  render(title("Recover a network through two wires","One meter and a movable strip reveal how eight boundary sites interact.",
+        btn("portReset","Reset"))+
+    '<div class="layout"><section class="board"><div class="board-head"><span>'+(finished?"Reconstructed conductances":mask?"Add 0.7 Ω at sites "+(mask[0]+1)+"–"+mask[1]:"Initial unit-current test")+'</span><span class="mono">'+st.done+' / '+total+'</span></div>'+
+    '<div class="figure">'+canvas("portMap","An eight-site network grouped under two metal contacts. The strip changes one contiguous set of resistances.")+'</div>'+
+    '<div class="board-footer legend">'+key(cool,finished?"Effective connection":"Positive terminal")+key(hot,finished?"Selected site":"Negative terminal")+key("#fff",finished?"Selected links":"Resistance strip")+'</div></section>'+
+    '<section class="sheet">'+grid([["Sites",8],["Unknowns",28],["Readings",st.done]])+
+    '<div class="prompt"><h2>'+disclosure+'</h2><p>'+(finished?"Every effective pair conductance is recovered. Select a boundary site to inspect the inferred couplings.":"Read one voltage at unit current. Then switch the same resistance onto a new interval of sites. The meter never needs separate leads to those sites.")+'</p></div>'+
+    (finished?select("portSite","Inspect couplings from",Array.from({length:8},(_,i)=>opt(i,"Site "+(i+1),st.view===i)))+
+      '<div>'+rec.recovered[st.view].map((v,i)=>i===st.view?"":'<div class="entry"><span>Site '+(i+1)+'</span><span class="mono">'+fmt(-v,6)+' S</span></div>').join("")+'</div>':
+      '<div class="controls">'+btn("portAdvance",st.done?"Measure next strip":"Measure baseline",true)+btn("portAll","Complete scan")+'</div>'+
+      '<div><h3>Latest scalar readings</h3>'+(st.done?rec.powers.slice(0,st.done).map((v,i)=>'<div class="entry"><span>'+(rec.masks[i]?"Sites "+(rec.masks[i][0]+1)+"–"+rec.masks[i][1]:"Baseline")+'</span><span class="mono">'+fmt(v,8)+' V</span></div>').slice(-5).reverse().join(""):'<p class="gap">No measurements yet.</p>')+'</div>')+
+    '</section></div><div class="details split"><div class="stacked"><h2>Why 28?</h2><p>A reciprocal response matrix with zero row sums has one independent entry per pair of sites. For eight sites that makes 28. The scan meets that lower bound for any passive network in the stated class, even against adaptive smooth scalar tests.</p></div>'+
+    '<div class="stacked"><h2>What stays hidden?</h2><p>Different internal circuits can implement exactly the same terminal response. The links shown are the equivalent connections after eliminating interior nodes. They include the contact effects.</p><p>Replay of an independent graph solve and its numerical inversion. The exact theorem assumes noiseless readings.</p></div></div>',
+    "Two-terminal scalar scan · No interior node is measured directly");
+  draw=()=>{
+    const [c,w,h]=area("portMap",.75),cx=w/2,cy=h/2,scale=Math.min(w,h);
+    if(finished){
+      const r=scale*.376;
+      const at=i=>[cx+r*Math.cos((i*45-112.5)*rad),cy+r*Math.sin((i*45-112.5)*rad)];
+      for(const chosen of [false,true])for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){
+        if((i===st.view||j===st.view)!==chosen)continue;
+        const [x,y]=at(i),[u,v]=at(j);
+        line(c,x,y,u,v,chosen?"#ebfaf2":"#418678",Math.max(.6,-rec.recovered[i][j]*scale*.099));
+      }
+      for(let i=0;i<8;i++){
+        const [x,y]=at(i);
+        disk(c,x,y,scale*.046,i===st.view?hot:cool,"#132326",1.8);
+        label(c,i+1,x,y,ink,"center",13);
+      }
+    }else{
+      const cell=(w-24)/8, xx=i=>12+(i+.5)*cell;
+      const top=.27*h,bot=.66*h;
+      c.fillStyle="#20393b";c.fillRect(12,bot,w-24,.26*h);
+      label(c,"Unknown interior",cx,bot+.135*h,"#e4edeb","center",14);
+      for(let i=0;i<n;i++){
+        const x=xx(i),x1=xx(i<4?1.5:5.5),col=i<4?cool:hot;
+        line(c,x,top,x1,top,col,3);line(c,x,top,x,bot,col,1.2);
+        if(active(i)){
+          c.fillStyle="#f4faf9"; c.fillRect(x-cell*.415,top+.09*h,cell*.83,.105*h);
+          label(c,"+",x,top+.142*h,ink,"center",16);
+        }
+        disk(c,x,top,4,col);
+        disk(c,x,bot,scale*.042,col);
+        label(c,i+1,x,bot,ink,"center",12);
+      }
+      for(let i of [1.5,5.5]){
+        const x=xx(i),col=i<4?cool:hot;
+        label(c,i<4?"+ 1 A":"− 1 A",x,top-.16*h,col,"center",13);
+        line(c,x,top-.1*h,x,top,col,2);
+      }
+    }
+  };
+  $("portReset").onclick=()=>{st.done=0;strip()};
+  if(finished)$("portSite").onchange=e=>{st.view=+e.target.value;draw();strip()};
+  else{
+    $("portAdvance").onclick=()=>{st.done++;strip()};
+    $("portAll").onclick=()=>{st.done=total;strip()};
+  }
+  draw();
+}
+
+
+const wallStudy={body:"cove",series:0,show:false,mask:false,tall:false,n:16384};
+function outlinePath(c,pts,ink,weight,fill,dash=[]){
+  c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+  c.closePath();if(fill){c.fillStyle=fill;c.fill()}
+  c.strokeStyle=ink;c.lineWidth=weight;c.setLineDash(dash);c.stroke();c.setLineDash([]);
+}
+function walls(){
+  const v=wallStudy;
+  if(v.mask){maskTest();return}
+  const record=DATA.shape[v.body], item=record.readings[v.series], values=item.voltages;
+  const m=values.length, cut=v.series===5?21:Math.floor((m-1)/2);
+  let est;
+  try{est=recoverWall(values,cut)}catch(e){
+    render(title("Trace could not be fitted",e.message,btn("wallRestore","Reset")),"Numerical inversion stopped.");
+    $("wallRestore").onclick=()=>{v.body="cove";v.series=0;walls()};draw=()=>{};return;
+  }
+  const truth=record.truth;
+  // Only the reference display is rotated after the inversion.
+  let a=0,b=0;
+  if(v.show)truth.forEach(([x,y],i)=>{
+    const [u,w]=est.outline[i];a+=x*u+y*w;b+=x*w-y*u;
+  });
+  const mod=Math.hypot(a,b)||1;
+  const aligned=v.show?truth.map(([x,y])=>[(a*x-b*y)/mod,(a*y+b*x)/mod]):[];
+  const error=Math.abs(est.area-record.area);
+  const side=select("wallTrial","Hidden tank",["pear","cove","six"].map((name,i)=>opt(name,"Trial "+("ABC"[i]),v.body===name)))+
+    select("wallCount","Voltage readings",["12 points","24 points","48 points","96 points","192 points","96 · triangle mesh"].map((t,i)=>opt(i,t,v.series===i)));
+  render(title("Recover a wall without seeing it","A flexible tape gives arclength around the tank. One sine current produces the measured voltages.",side)+
+    '<div class="layout"><section class="board"><div class="board-head"><span>Reconstructed wall</span><span class="mono">Perimeter 2π</span></div>'+
+    '<div class="figure">'+canvas("wallMap","Recovered conductor outline from a single sinusoidal drive. Dots mark voltage samples.")+'</div>'+
+    '<div class="board-footer legend">'+key(cool,"Computed outline",true)+key("#fff","Voltage samples")+
+      (v.show?key(hot,"True wall",true):key("#90a8a8","Equal perimeter disk",true))+'</div></section>'+
+    '<section class="sheet">'+grid([["Samples",m],["Current",1],["Area",fmt(est.area,4)]])+
+      '<div class="prompt"><h2>'+(v.show?"Difference from truth":"One current, many receivers")+'</h2><p>'+
+      (v.show?("The true area is "+fmt(record.area,6)+". The absolute error is "+error.toExponential(2)+". A rotation and translation align the two walls for comparison."):
+       "The voltage and the known cosine form a closed curve. The solver finds its conformal angle, then integrates a new curve with the measured lengths.")+
+      '</p></div><div class="chart">'+canvas("wallSignal","Voltage difference from a unit disk along the tape")+'</div>'+
+      '<div class="controls">'+btn("wallReveal",v.show?"Hide reference":"Reveal reference",true)+btn("wallNext",v.series<4?"More samples":"Start with 12")+'</div>'+
+      '<div class="rule stacked"><h3>Can the meter be fooled?</h3><p>Try two shapes with different areas that agree within the noise allowance on an entire family of contact tests.</p>'+
+      btn("wallMask","Test a hidden area difference")+'</div></section></div>',
+      (v.series===5?"Finite-element":"External source")+" voltages · "+est.iterations+" angle iterations · Numerical fit on a tank with unit conductivity.");
+  draw=()=>{
+    const [c,w,h]=area("wallMap",.77),cx=w/2,cy=h/2,r=h*.386;
+    const fit=arr=>arr.map(([x,y])=>[cx+x*r,cy-y*r]);
+    for(let j=0;j<12;j++)line(c,cx,cy,cx+1.2*r*Math.cos(j*Math.PI/6),cy+1.2*r*Math.sin(j*Math.PI/6),"#253c3f");
+    for(const s of [.4,.7,1])disk(c,cx,cy,r*s,null,s===1?"#627778":"#2d4548");
+    const recovered=fit(est.outline);
+    outlinePath(c,recovered,cool,2.2,"rgba(54,180,151,.13)");
+    if(v.show)outlinePath(c,fit(aligned),hot,1.7,null,[5,4]);
+    for(let j=0;j<m;j++){
+      const pt=recovered[Math.round(j*256/m)%256];
+      disk(c,pt[0],pt[1],m>60?1.3:2.7,"#f9fdfd");
+    }
+    const [g,a,b]=area("wallSignal",.42), mid=b*.54;
+    label(g,"Voltage minus disk response",9,15,ink,"left",11);
+    line(g,12,mid,a-12,mid,"#b8c9c6");
+    const wave=values.map((u,i)=>u+Math.sin(i*2*Math.PI/m));
+    const scale=b*.275/(Math.max(...wave.map(Math.abs))||1);
+    const point=i=>[12+(a-24)*i/m,mid-wave[i%m]*scale];
+    for(let j=0;j<m;j++){
+      line(g,...point(j),...point(j+1),accent,1.65);
+      if(m<49)disk(g,...point(j),2.25,accent);
+    }
+    label(g,"0",12,b-10,mute,"left",10);label(g,"Arclength",a*.5,b-10,mute,"center",10);label(g,"2π",a-12,b-10,mute,"right",10);
+  };
+  $("wallCount").onchange=e=>{v.series=+e.target.value;walls()};
+  $("wallTrial").onchange=e=>{v.body=e.target.value;v.show=false;walls()};
+  $("wallReveal").onclick=()=>{v.show=!v.show;walls()};
+  $("wallNext").onclick=()=>{v.series=v.series<4?v.series+1:0;walls()};
+  $("wallMask").onclick=()=>{v.mask=true;walls()};
+  draw();
+}
+function maskTest(){
+  const v=wallStudy,rec=DATA.masks,row=rec.sequence.find(t=>t.n===v.n),k=v.tall?2:1;
+  const first=rec.reference_powers[k], second=row.powers[k],gap=Math.abs(first-second);
+  const guaranteed=v.n>=16384;
+  const decision=guaranteed?(v.tall?"Separated by one reading":"Every first-step mask can fail"):
+                      (gap>.002?"Separated in simulation":"Predicted intervals overlap");
+  const explanation=guaranteed?(v.tall?"With twice the added resistance on the entire boundary, the proved gap exceeds 0.010. The two readings can each drift by 0.001 and still stay apart.":"Every possible mask gives a gap below 0.002. Even an adaptive series can receive replies consistent with both tanks."):"Here the intervals use computed values for a full mask. Select at least 16,384 ripples to apply the uniform theorem.";
+  render(title("Hide a difference in area","The contacts vary with shape. Each label addresses the same angle in both tanks. The physical length under it is unknown.",
+    select("rippleCount","Wall ripples",[4,8,32,256,16384,32768].map(n=>opt(n,n.toLocaleString("en-US"),v.n===n)))+btn("backWall","Single current"))+
+    '<div class="layout"><section class="board"><div class="board-head"><span>Two competing tanks</span><span class="mono">Unit conductivity</span></div>'+
+    '<div class="figure">'+canvas("maskMap","Reference circle compared with an analytic wall on the same scale. A magnified strip shows the variable contact impedance.")+'</div>'+
+    '<div class="board-footer legend">'+key(hot,"Reference circle")+key(cool,"Rippled boundary")+'</div></section>'+
+    '<section class="sheet">'+grid([["Area A",fmt(rec.reference_area,3)],["Area B",fmt(row.area,3)],["Error ±","0.001"]])+
+    '<div class="prompt"><h2>'+decision+'</h2><p>'+explanation+'</p></div>'+
+    '<div><h3>Predicted power at unit current</h3>'+
+    '<div class="entry"><span>Reference A</span><span class="mono">'+fmt(first,8)+'</span></div>'+
+    '<div class="entry"><span>Rippled B</span><span class="mono">'+fmt(second,8)+'</span></div>'+
+    '<div class="entry"><span>Absolute gap</span><span class="mono">'+fmt(gap,8)+'</span></div></div>'+
+    '<div class="controls">'+btn("maskDouble",v.tall?"Return to first step":"Double the resistance step",true)+'</div>'+
+    '<p class="minor">The selected mask covers both terminals. The plotted values come from a Fourier solver. The uniform bounds follow from separate inequalities.</p></section></div>',
+    'Normalized units · Current at two metal terminals · Step '+fmt(rec.step*k,2)+' · Unknown length per angle label.');
+  draw=()=>{
+    const [c,w,h]=area("maskMap",.74),r=w*.183;
+    for(let k=0;k<2;k++){
+      const x=w*(k?.755:.245),y=h*.33,col=k?cool:hot;
+      disk(c,x,y,r,"rgba(255,255,255,.04)","#42585b");
+      const n=v.n,pts=[];
+      for(let j=0;j<1024;j++){
+        const angle=j*Math.PI/512;
+        let u=0,z=0;
+        [1,.6,.13,.012,.0004].forEach((coeff,i)=>{
+          const order=i*n+1,f=k?coeff/order:(i?0:rec.reference_radius);
+          u+=f*Math.cos(order*angle);z+=f*Math.sin(order*angle);
+        });
+        pts.push([x+r*u,y-r*z]);
+      }
+      outlinePath(c,pts,col,2,null);
+      label(c,k?"Tank B":"Tank A",x,h*.65,col,"center",12);
+    }
+    line(c,w*.04,h*.71,w*.96,h*.71,"#385154");
+    label(c,"Contact impedance · one period",w*.5,h*.78,light,"center",w<350?10:12);
+    line(c,.09*w,h*.9,.91*w,h*.9,hot,1.5);
+    for(let i=1;i<=160;i++){
+      const z=j=>h*(.9-.065*Math.cos(j*Math.PI/80));
+      line(c,w*(.09+.82*(i-1)/160),z(i-1),w*(.09+.82*i/160),z(i),cool,2);
+    }
+  };
+  $("maskDouble").onclick=()=>{v.tall=!v.tall;maskTest()};
+  $("rippleCount").onchange=e=>{v.n=+e.target.value;maskTest()};
+  $("backWall").onclick=()=>{v.mask=false;walls()};
+  draw();
+}
+
+const echoStudy={state:0,error:0,phase:0};
+function scattering(){
+  const rec=DATA.ellipses, field=DATA.preview, s=echoStudy, example=rec.ellipses[0], decision=example.decisions[s.error];
+  const fit=decision.fit, show=s.state>0, reveal=s.state===2;
+  const settings=select("echoNoise","Training error",[0,.0001,.01].map((x,i)=>opt(i,x?("±"+x):"No added error",i===s.error)))+btn("echoReset","Reset");
+  const head=["What can twelve readings tell us?","The fit predicts the other directions","The shape, revealed"][s.state];
+  const desc=[
+    "The wave travels in one direction at a single frequency. Only the 12 marked complex amplitudes enter the fit. The field image is here for context.",
+    "Five parameters describe this model. The cloud of further measurements remains hidden. Test the predicted pattern on those 180 directions.",
+    "The orange outline is the simulated obstacle. The estimate used 12 directions and an ellipse model. Change the training error to see how the fit moves."
+  ][s.state];
+  render(title("One wave, one shape?","Recover a hidden sound-soft ellipse and test the prediction on measurements the fit never saw.",settings)+
+    '<div class="layout"><section class="board"><div class="board-head"><span>Simulated pressure</span><span class="mono">k = 4.3</span></div>'+
+    '<div class="figure">'+canvas("echoField","Time harmonic sound pressure outside the wall. Dots show the twelve measurement directions.")+'</div>'+
+    '<div class="board-footer legend">'+key(whiteEcho,"Training directions")+(show?key(cool,"Fitted wall",true):"")+(reveal?key(hot,"Reference",true):"")+'</div>'+
+    '<label class="minor">Wave phase <output id="echoDegrees">'+s.phase+'°</output><input id="echoPhase" type="range" min="0" max="360" step="3" value="'+s.phase+'"></label></section>'+
+    '<section class="sheet">'+grid([["Training",12],["Held out",180],["Frequencies",1]])+
+    '<div class="prompt"><h2>'+head+'</h2><p>'+desc+'</p></div>'+
+    '<div class="stacked"><h3>Complex far field</h3><div class="legend">'+key(accent,"Real")+key("#b05218","Imaginary")+'</div>'+
+    '<div class="chart">'+canvas("echoResponse","Real and imaginary far-field amplitudes as a function of the receiver angle")+'</div></div>'+
+    (show?'<div><div class="entry"><span>Estimated semiaxes</span><span class="mono">'+fmt(fit[2],5)+" × "+fmt(fit[3],5)+'</span></div>'+
+    (reveal?'<div class="entry"><span>Held-out RMS error</span><span class="mono">'+decision.holdout_rms.toExponential(3)+'</span></div>':'')+'</div>':'')+
+    '<div class="controls">'+btn("echoStep",["Fit the 12 readings","Test 180 predictions","Run again"][s.state],true)+'</div>'+
+    '<p class="minor">Replay of a local least-squares fit. Point sources generated the data. The inverse used Mathieu functions. The initial guess was close to the true ellipse.</p></section></div>'+
+    '<section class="details"><div class="split"><div class="stacked"><h3>What the theorem guarantees</h3><p>With the complete exact complex pattern, no other smooth sound-soft obstacle with connected exterior has the same response as this ellipse. The proof also covers every ellipsoid in three dimensions.</p></div>'+
+    '<div class="stacked"><h3>What the experiment leaves open</h3><p>Twelve samples cannot certify that a general object is elliptical. Whether one exact pattern identifies every pair of connected smooth obstacles is still unresolved here.</p></div></div></section>',
+    "Simulated data · Archived fits at three error levels · The phase slider changes the displayed instant only.");
+  const training=new Set(rec.train_indices);
+  const measurements=rec.first_samples;
+  const train=field.train_readings[s.error];
+  const get=(i,q)=>training.has(i)?train[rec.train_indices.indexOf(i)][q]:measurements[i][q];
+  function plotField(){
+    const [c,w,h]=area("echoField",1);
+    const span=field.extent, n=field.n, sc=w/(2*span);
+    const center=example.truth;
+    const pix=(x,y)=>[w/2+sc*x,h/2-sc*y];
+    const theta=s.phase*rad, alpha=Math.cos(theta)/field.gain,beta=Math.sin(theta)/field.gain;
+    const colors=[[225,134,73],[124,63,40],[20,42,46],[17,120,111],[111,202,175]];
+    const palette=Array.from({length:201},(_,i)=>{
+      const j=Math.min(3,Math.floor(i/50)),t=i/50-j;
+      return 'rgb('+colors[j].map((v,k)=>Math.round(v+(colors[j+1][k]-v)*t)).join(",")+')';
+    });
+    for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+      const k=j*n+i;
+      const val=field.real[k]*alpha+field.imaginary[k]*beta;
+      c.fillStyle=palette[Math.round(Math.min(200,Math.max(0,100+val*58)))];
+      c.fillRect(i*w/n,j*w/n,w/n+.65,w/n+.65);
+    }
+    function wall(v,color,fill,dash=[]){
+      const ps=Array.from({length:241},(_,i)=>{
+        const t=i*Math.PI/120,x=v[2]*Math.cos(t),y=v[3]*Math.sin(t);
+        return pix(v[0]+x*Math.cos(v[4])-y*Math.sin(v[4]),v[1]+x*Math.sin(v[4])+y*Math.cos(v[4]));
+      });
+      outlinePath(c,ps,color,2.3,fill,dash);
+    }
+    // Withhold the central part of the reference field until the reveal.
+    if(!reveal){
+      disk(c,w/2,h/2,1.83*sc,"#132326","#819391",1);
+      if(!show)label(c,"Unknown wall",w/2,h/2,light,"center",12);
+    }
+    if(show)wall(fit,cool,"#132326");
+    if(reveal)wall(center,hot,null,[6,5]);
+    for(const i of training){
+      const t=i*Math.PI/96;disk(c,...pix(3.35*Math.cos(t),3.35*Math.sin(t)),4.1,whiteEcho,"#132326",1);
+    }
+  }
+  draw=()=>{
+    plotField();
+    const [c,w,h]=area("echoResponse",.47),mid=h*.47,step=(w-24)/192;
+    const val=(k,u)=>[12+k*step,mid-u*h*.147];
+    line(c,12,mid,w-12,mid,"#c9d6d4");
+    for(let q=0;q<2;q++){
+      const col=[accent,"#b05218"][q];
+      if(show)for(let k=0;k<192;k++){
+        const values=field.prediction[s.error];
+        line(c,...val(k,values[k][q]),...val(k+1,values[(k+1)%192][q]),col,1.4);
+      }
+      for(let k=0;k<192;k++){
+        if(training.has(k))disk(c,...val(k,get(k,q)),3.3,"#f5f7f6",col,1.6);
+        else if(reveal)disk(c,...val(k,get(k,q)),1.45,col);
+      }
+    }
+    label(c,"0°",12,h-10,mute,"left",10);label(c,"Receiver angle",w/2,h-10,mute,"center",10);label(c,"360°",w-12,h-10,mute,"right",10);
+  };
+  $("echoNoise").onchange=e=>{s.error=+e.target.value;scattering()};
+  $("echoStep").onclick=()=>{s.state=(s.state+1)%3;scattering()};
+  $("echoReset").onclick=()=>{s.state=0;s.phase=0;s.error=0;scattering()};
+  $("echoPhase").oninput=e=>{s.phase=+e.target.value;$("echoDegrees").textContent=s.phase+"°";plotField()};
+  draw();
+}
+const whiteEcho="#fcfaf3";
+
+const pages={scattering,tank,resolution,reconstruct,waves,data:water,design,bead,strip,walls};
+function route(){
+  const name=Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):"scattering";
+  for(const a of document.querySelectorAll("nav a")){
+    const current=a.hash==="#"+name;
+    a.classList.toggle("active",current);
+    if(current)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
+  }
+  pages[name]();window.scrollTo(0,0);
+}
+$("about").onclick=()=>{
+  $("copy").innerHTML="<h2>How the instrument decides</h2><p>One wave replays an ellipse fit. The field image is computed from the known simulator. The estimator received only the 12 indicated complex amplitudes, the incidence, the frequency and an initial parameter guess.</p><p>In the tank library, each candidate predicts an interval of readings for each experiment. A measurement rules out exactly the candidates whose intervals miss it. The count is known within the library when all survivors have the same number of inclusions.</p><p>In Blind tank, the 25 candidates use a Fourier and electrode-panel solver. The hidden readings use an independent triangular mesh, with shifts in geometry, conductivity and contacts. The uncertainty allowance was calibrated on four other simulations. A larger noise setting widens the allowance on the same observations.</p><p>The ring shows a background field computed before any reading. It does not display the hidden material. Check the candidate comparison below the evidence log for a direct disagreement test.</p><p>Wave imaging searches a radial wall or traces an energy current. External probe compares a separate point-source solver against an angular expansion. Two wires replays 28 scalar readings and a passive matrix inversion. Tank shape inverts the selected raw voltages directly in this browser. Its ambiguity test uses a separate model with unknown contact and physical arc lengths.</p><p>Resolution uses rational error bounds for two specified physical models. Real data uses archived water-tank voltages. Neither the translated disks nor the radial sound example answers the connected plane-wave conjecture.</p>";
+  $("guide").showModal();
+};
+window.addEventListener("hashchange",route);
+let frame=0;
+window.addEventListener("resize",()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>draw())});
+route();

@@ -1,0 +1,159 @@
+# Programming inverse experiments
+
+The engine separates the useful physical claim from the numerical model. A **world** contains everything fixed throughout the interrogation, including persistent calibration, boundary geometry and instrument parameters. A **report** is what the user will accept. Two different worlds can accept the same report. A **test** maps each world to the set of measurements it permits.
+
+## Resettable experiments
+
+~~~python
+from inverse_physics import Experiment, Instrument, scalar_reports
+
+resistance = {"left": "1", "right": "8/5", "spare": "17/10"}
+reports = scalar_reports(resistance, "1/10")
+probe = Experiment.simulate("ohms", 2, resistance, lambda r: r, "1/20")
+lab = Instrument(reports, [probe])
+state = lab.full
+action = lab.adaptive(state).tests[0]
+print(lab.predict(action, state))
+state = lab.observe(action, "33/20", state)
+print(lab.names(state), lab.accepted(state))
+~~~
+
+The reading touches the two closed intervals. Both the right and spare worlds survive. Their resistance difference is small enough for a common report. The scalar report generator keeps a finite complete list of lower endpoints. If any common number exists the largest lower endpoint works, even if it is outside the library of physical hypotheses.
+
+Each Experiment has a positive cost and exactly one closed rational Box per world. The following JSON is a complete library. Either outcome is two-dimensional. Two real coordinates can encode real and imaginary parts of a port voltage. A rectangular error model differs from a Euclidean ball.
+
+~~~json
+{
+  "reports": {"A": ["left"], "B": ["right"]},
+  "experiments": [
+    {"name": "port", "cost": "3/2", "boxes": {
+      "A": [["0", "0"], ["1/10", "1/10"]],
+      "B": [["1/5", "0"], ["3/10", "1/10"]]
+    }}
+  ]
+}
+~~~
+
+Use string fractions or decimal strings for exact input. A Python float is converted through its decimal string. That does not rigorously enclose a numerical forward solution. If using generated values, bound discretization, model, calibration and measurement error before assigning physical meaning to the boxes.
+
+| Operation | Meaning |
+|---|---|
+| Instrument.from_dict(spec), lab.encode() | Read and write the portable table. Order of worlds determines internal bit positions. |
+| lab.names(state), lab.accepted(state) | Compatible worlds and common reports. A nonempty list of reports is a valid stopping condition. |
+| lab.predict(name, state) | Predicted intervals or boxes for all surviving worlds before the measurement. |
+| lab.observe(name, value, state) | Return a new state. An inconsistent value raises ValueError without mutating the prior state. |
+| lab.adaptive(state) | Exact worst-case cost and the first action. Call again after each reply. |
+| lab.fixed(state) | Cheapest list that works before receiving any new answers. |
+| lab.cheapest_pair(left, right) | Minimum-cost disjoint boxes, with signed gap and both predictions, or None. |
+| lab.obstruction_witness(state) | An incompatible group and a simultaneous reply for every experiment, when identification is impossible. |
+| lab.greedy(state) | One-step guaranteed eliminations per cost. This heuristic can waste tests on differences irrelevant to the report. |
+
+In JSON a plan with possible false has null cost. A possible plan with cost zero is a decision already supported by the evidence. A failed update is model rejection. It must not be treated as successful identification. The offline instrument uses floating point on a calibrated stored library. The Python core uses rational arithmetic. These agreement checks do not turn the calibrated allowances into theorems.
+
+In the resettable model successive errors can be adversarial and independent in the sense of a Cartesian product of possible outcomes. A fixed bias belongs in the world. Duplicating a test cannot shrink its worst-case interval. Competing nuisance hypotheses that need to stay consistent across tests must be separate worlds.
+
+## Hidden state and irreversible experiments
+
+~~~python
+from inverse_physics.dynamics import tracer
+
+process = tracer(3)
+belief = process.initial
+print(process.plan(belief), process.plan(belief, fixed=True))
+for symbol in "101":
+    action = process.plan(belief).tests[0]
+    print(action, process.predict(belief, action))
+    belief = process.observe(belief, action, symbol)
+print(process.accepted(belief))
+~~~
+
+The tracer passes a different junction on each tick. A hit tells which branch it took. A miss means the detector was elsewhere. At depth three an adaptive observer wins in three ticks. A prewritten schedule cannot observe both members of every sibling pair. The general Dynamics input comprises one initial state per world, report sets, costs and a list of tuples (world, state, action, observed symbol, next state). Multiple tuples can describe a disturbance. Any action has to be legal in every surviving state. The fixed solver requires one common action sequence valid over every path through the final action.
+
+## Random errors
+
+The proved binary Gaussian optimum assumes a hard budget on every path, identical positive definite covariance in the two worlds and independent shots. The implementation accepts integer costs and standard deviations for independent coordinates. Whiten a known correlated covariance first. See [gaussian.py](../inverse_physics/gaussian.py). This model permits repetition. The algorithm is an integer budget recurrence on squared statistical distance. The finite exact cost code uses a different error model.
+
+## PDE modules
+
+- [certified.py](../inverse_physics/certified.py) encloses collinear pair power by exact arithmetic, including the discarded angular tail. [continuous.py](../inverse_physics/continuous.py) subdivides collinear parameter boxes. A box left on a budget cutoff remains possible. Returned hulls can include points for which feasibility is unknown.
+- [spread.py](../inverse_physics/spread.py) estimates variance and bounds spacing from six power readings, eliminating the leading translation term. [fourier.py](../inverse_physics/fourier.py) tests negative Fourier content of combined complex voltages.
+- [eit.py](../inverse_physics/eit.py) and [fem.py](../inverse_physics/fem.py) are distinct forward discretizations. Disk contrast is conductivity minus one. Coordinates and contact scalings are normalized to the unit tank. Voltages are in a mean-free gauge.
+- [waves.py](../inverse_physics/waves.py) computes complex far fields for balls and by point-source collocation. [flow.py](../inverse_physics/flow.py) reconstructs a field and its slope from equally spaced planar receivers starting at angle zero. The number of samples must exceed twice the harmonic cutoff. A known source phase and spatial origin are essential. The slope term includes the frequency dependence of the outgoing basis.
+- [networks.py](../inverse_physics/networks.py) evaluates small resistor networks and Laplace-domain thermal systems using exact elimination.
+
+## Fit one wave with an ellipse prior
+
+The [acoustic record](../benchmarks/ellipses.json) supplies 192 point-source measurements. Use only the frozen 12-point selection in the fit. The initial guess is part of this local test. A different initial guess can encounter a different minimum.
+
+~~~python
+import json
+from pathlib import Path
+import numpy as np
+from inverse_physics.ellipses import fit_ellipse
+from inverse_physics.waves import circle
+
+record = json.loads(Path("benchmarks/ellipses.json").read_text())
+idx = record["train_indices"]
+angle = record["incidence"]
+z = np.array(record["first_samples"])[idx]
+fit, rms = fit_ellipse(record["k"], [np.cos(angle), np.sin(angle)],
+    circle(192)[idx], z[:, 0] + 1j*z[:, 1], record["ellipses"][0]["initial"])
+print(fit, rms)
+~~~
+
+The fitted vector contains the center, two decreasing positive semiaxes and orientation in radians. The complex amplitude and derivative use the outgoing convention in [waves.py](../inverse_physics/waves.py). Ellipse fitting requires NumPy and SciPy. The [solver](../inverse_physics/ellipses.py) checks a radial Wronskian and integrates the differential equation to repair certain cancelling values. This does not remove errors at arbitrary frequency or eccentricity. The 180 remaining receiver directions and the unsampled wall defects are evaluated by [the benchmark](../benchmarks/ellipses.py).
+
+## Recover a wall from measured voltages
+
+The homogeneous planar model assumes known perimeter 2π, known unit conductivity, calibrated arclength labels, no contact layer and the prescribed current density −sin(t). Feed the samples in order from t = 0, omitting the repeated endpoint. A common voltage offset is immaterial. The following inverts a trace obtained with the independent triangular mesh.
+
+~~~python
+import json
+from pathlib import Path
+from inverse_physics.wall import recover
+
+case = json.loads(Path("benchmarks/shape.json").read_text())["cove"]
+estimate = recover(case["fem"][-1]["voltages"], cutoff=21)
+print(estimate.area, estimate.residual, estimate.boundary[:3])
+~~~
+
+The array contains complex points in the recovered arclength frame, up to a rigid motion. The residual is a negative-frequency mismatch in the reconstructed voltage curve. A small residual alone gives no validated error bar. The FFT iteration is local and rejects failed angle ordering, failure to converge and violation of a sufficient injectivity safeguard. The [paper](../paper/one-current.pdf) gives an optimal recovery bound under a stated regularity class.
+
+## Switch the interface
+
+~~~python
+import json
+from pathlib import Path
+from inverse_physics.strip import menu, recover
+
+cases = json.loads(Path("benchmarks/strip.json").read_text())["checks"]
+record = next(x for x in cases if x["n"] == 8 and x["split"] == 4)
+settings = menu(8, 4)
+matrix, currents = recover(8, 4, record["addition"], record["powers"])
+print(len(settings), -matrix[0, 1], currents)
+~~~
+
+A mask is a half-open interval of zero-based site indices or None for baseline. The first four sites are wired together and so are the last four. The input powers follow the exact menu order. The recovered matrix includes contact impedances. It need not specify the interior graph. [probe.py](../inverse_physics/probe.py) and the separate [point-source validation](../benchmarks/probe_independent.py) show how a known external object changes a backscatter intensity reading. For the continuum unknown-geometry comparison, run the independent [arithmetic check](../proofs/mask.py) and compare with [the simulations](../benchmarks/masks.json).
+
+## LIGHTCONE adapter
+
+The adapter imports the forward package only when MaxwellPorts.from_box is called. The following example uses the geometry and bilinear convention of the integration benchmark.
+
+~~~python
+import numpy as np
+from inverse_physics.lightcone import MaxwellPorts
+
+ports = MaxwellPorts.from_box(cells=(3,3,3), padding=(3,3,3),
+    step=(1.,1.,1.), pml=1, dx=.003, eps=2.8,
+    ground=False, parity=(0,0,0))
+data = ports.compile(2.5)
+drive = np.zeros(ports.compiler.top)
+drive[ports.compiler.faces[0].span.stop // 2] = 1
+print(ports.observe(data, drive, drive))
+~~~
+
+Frequency is in GHz. The geometry spacing here is in metres. The pair of floats returned is the real and imaginary part of the complex bilinear transfer. For a radiated row use compile with broadside=True and omit the receiver. Check current ordering and units for other geometries. See [the full integration test](../benchmarks/maxwell.py) and the recorded [source hashes and comparisons](../benchmarks/maxwell.json). No files in LIGHTCONE are modified.
+
+## Planning at scale
+
+The library supports arbitrary finite forward tables. State masks, overlapping acceptable reports, and exact subset cover can still require exponentially many states. Dynamics may need sets of whole beliefs. For a large continuum problem one needs a verified outer cover, a model-specific enclosure, or an explicit approximation with a validation study. The manuscript gives both a compactness result and a counterexample to unrestricted automatic termination.

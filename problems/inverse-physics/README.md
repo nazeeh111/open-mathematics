@@ -1,0 +1,100 @@
+# Inverse Physics
+
+**Can one sound wave reveal the shape of a hidden object?**
+
+For every ellipse in the plane and every ellipsoid in space, the [scattering paper](paper/schiffer.pdf) gives a proof that it can. The wave has one fixed frequency and one direction. The observation is its complete complex far-field pattern, including phase. The competing shape may be any bounded C² sound-soft obstacle with connected exterior.
+
+[![One-wave simulation. A hidden ellipse is estimated using 12 complex receiver samples. The model predicts 180 held-out directions.](docs/one-wave.gif)](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/inverse-physics/demo/index.html)
+
+*Simulation from the [archived measurements](benchmarks/ellipses.json). The finite fit assumes an ellipse. The proof uses the complete pattern and allows arbitrary smooth rivals.*
+
+[**Download the interactive lab**](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/inverse-physics/demo/index.html) · [**Read the scattering paper**](paper/schiffer.pdf) · [**Get the standalone project**](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/inverse-physics/inverse-physics.zip) · [Reproduce the results](docs/reproduce.md)
+
+Save the HTML file and open it locally. It runs offline. Start with **One wave**, fit the twelve complex readings and test the predictions. The rotating signal is a computed field. The estimator receives only marked far-field samples, the illumination and an initial guess.
+
+## Where the proof ends
+
+**Unrestricted Schiffer uniqueness remains open here.** The argument does not cover every pair of connected smooth obstacles at a prescribed frequency. [Wu and Yang, §7](https://arxiv.org/pdf/2612.38266v2#page=54) state the conjecture. The [literature audit](docs/literature.md) explains why counterexamples with a separate reflector, reentrant corners or a different boundary condition leave it unsettled.
+
+The scattering paper also gives **one reconstruction rule for every fixed object**. Continue the measured field from infinity along paths where it stays nonzero. Report the interior of everything those paths cannot reach. For each fixed object and direction this returns the true object except at finitely many frequencies per compact positive band. A smaller rival can still fit that same measurement. This difference between a successful rule and a proof of uniqueness is central to the project.
+
+These are research manuscripts with reproducible computations and bounded independent AI reviews. They have not undergone external peer review. The exact algebra and interval programs verify specified steps. They do not formalize the continuum proofs. See the [proof guide](docs/results.md) for assumptions and the [review record](review/dispositions.md) for corrections.
+
+## Four ways into the research
+
+| Start with | What you can learn |
+|---|---|
+| [One wave and a hidden shape](paper/schiffer.pdf) · [TeX](paper/schiffer-source.zip) | Recognize ellipses and ellipsoids, recover their centers and differences of squared semiaxes, and see the limits of a general reconstruction rule. |
+| [One electrical current](paper/one-current.pdf) · [TeX](paper/one-current-source.zip) | Recover an unknown planar tank of unit conductivity from arclength-labelled voltages. See how the number of readings and the noise determine the best possible area error. |
+| [Two metal terminals](paper/contact-scan.pdf) · [TeX](paper/contact-scan-source.zip) | Recover 28 effective conductances from 28 switched powers. See why doubling a contact step distinguishes two shapes that defeat every mask at the first step. |
+| [Full inverse physics manuscript](paper/inverse-physics.pdf) | Work through the experiment-selection principle, inverse scattering, electrical resolution, adversarial examples, estimates with errors, adaptive decisions and physical measurements. |
+
+The [engine guide](docs/engine.md) shows how to program an experiment and connect a forward simulator. The original code and documentation are MIT licensed. [Data and dependency terms](THIRD_PARTY.md) apply separately.
+
+## More experiments to try
+
+Inside the extracted project open [demo/index.html](demo/index.html) in a modern browser. All ten views share the same offline file.
+
+1. In **Blind tank**, inspect the predictions before taking a measurement. Ask about count, then refine the location. Reduce the available electrodes or try the sample outside the model library. With no compatible world the engine rejects the model.
+2. In **Resolution**, switch from a dipole to the mixed current. The two prediction intervals separate at the original error level. Increase the error until they touch.
+3. In **Wave imaging**, start with the held-out shape, reveal its reference, enable error of one part in ten million, and move the harmonic cutoff between 12 and 20. Extra modes can ruin a good reconstruction. Switch to the frequency slope to see the free-region paths. They can account for most of the energy while missing area.
+4. In **External probe**, first take an unmodified backscatter reading. Move the probe to the predicted best angle and repeat. Two translated disks that agree in intensity now separate. This demonstration uses one real intensity detector.
+5. In **Two wires**, complete a 28-reading scan of an eight-site network. Select a site to inspect the recovered response after interior nodes have been eliminated.
+6. In **Tank shape**, change the voltage count or switch to the independent triangle solver. The app recomputes the wall from the raw trace in JavaScript. Reveal the true outline. Try **Test a hidden area difference** and double the resistance step. The latter example is a separate experiment with unknown arclength.
+7. **Phase** distinguishes a single receiver from a full angular pattern. **Real data** replays four measured water tanks. **Adaptive tests** searches a passive resistance chain with noisy voltage taps.
+
+The simulated data and reference images are bundled for inspection and scoring. The experiment policies operate on the prediction library and past readings. The user interface is a reproducible simulation, not a secure blinding mechanism or hardware driver.
+
+## Use the engine
+
+Python 3.10 or later suffices for these commands. In a full Open Mathematics checkout first change to the problems/inverse-physics directory. In a standalone download run from the extracted project root.
+
+~~~sh
+python3 -B -m inverse_physics examples/bridge.json --fixed
+python3 -B -m inverse_physics examples/bridge.json --observe tap4 1/4 --fixed
+python3 -B -m inverse_physics examples/thermal.json --pair star triangle
+python3 -B -m inverse_physics examples/disks.json --fixed --pair one two
+python3 -B proofs/ball.py
+python3 -B proofs/noisy_wave.py
+~~~
+
+The eight-edge chain takes three adaptive taps or seven fixed ones. After tap 4 reads 1/4, edges five through eight remain. The minimax next tap is 6. The thermal example compares two networks that agree at every static terminal. The disk example encloses an infinite series with exact rational bounds. The ball verifier uses integer intervals and no scientific libraries. The [noisy waveform certificate](proofs/noisy_wave.json) bounds every compatible radial wall within 0.00223532 of a fitted circle after 32 receiver measurements under its stated continuation prior. The complete size sweep is a separate, slower check in [equator.py](proofs/equator.py).
+
+For the numerical solvers install the optional dependencies in a virtual environment. The core remains usable without them.
+
+~~~sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -e '.[solvers]'
+python -B -m unittest discover -s tests -v
+node tests/ui.test.cjs
+~~~
+
+The CLI returns the full compatible subset, reports valid for all survivors, the next experiment and predictions before the reading. With a supplied pair it returns the cheapest permitted test guaranteed to separate them, if one exists. Cost and accuracy are meaningful only for the supplied model, permitted actions and error sets. General minimax planning is exponential. See [engine and protocols](docs/engine.md) and the [reproduction guide](docs/reproduce.md).
+
+## The mathematical instrument
+
+For each experiment collect every group of physical worlds that can still give one common reading. This is the nerve of the possible observation sets. Collect the corresponding groups that can accept a common report. A report can be a number within tolerance, a component count or a full reconstruction. Stop when the survivors can accept one common report. Otherwise search for a test that breaks a remaining incompatibility. The method retains groups because pairwise agreement can fail to imply joint agreement.
+
+| Question | Result in this project | Boundary of the claim |
+|---|---|---|
+| Can a single plane wave identify the object? | A residual set of shapes works simultaneously for every direction and frequency. All ellipses and ellipsoids have an analytic recognition theorem. There are also analytic neighborhoods around planar ellipses and spatial balls. Separate interval checks run through kR = 16 for disks and balls. | A residual set can omit exceptions. A separate probability-one theorem allows a small known deformation of the target. There is no theorem here for every prescribed shape. |
+| Can one exposure compress two? | For each fixed object, a single known mixture with a second direction is identifying outside finitely many exceptional directions and then countably many exceptional coefficients. | The coefficient may be arbitrarily small. Zero is allowed to be exceptional. A randomized experiment for each fixed object does not give a universal deterministic direction pair. |
+| Can one current recover an unknown wall? | With a calibrated arclength tape on a homogeneous planar tank, the full voltage trace of one sine drive suffices. Under an H¹ speed bound the worst area error has order m⁻² + ε. | m bounded linear readings with error ε. For unrestricted speed variation in the stated range even a noisy full operator leaves the sharp prior area interval unresolved. |
+| How many contact controls are needed? | A single strip height recovers local response and contact for the exact planar model. Two calibrated heights also stabilize the physical boundary measure when lengths are unknown. | The continuum results require indefinitely fine masks and concern boundary quantities. The 28-power count applies to an eight-site network. |
+| What new information forces a decision? | Full frequency slope separates all collisions to first order and supplies a current for tracing the exterior. On a fixed exact fiber, almost every additional real quadrature with suitable detuning suffices. | Exact data and analytic continuation are required for the transport theorem. The good scalar choice can depend on the first pattern. |
+| How much does noise destroy? | Without geometric control, the minimax error for volume is half the bounding-ball volume even with a compact frequency band at positive absolute error. With a quantitative inner continuation prior there is a matching resolution exponent and a finite-aperture design. | The prior cannot be inferred just from C² smoothness. |
+| When can one disk imitate two? | In a centered unit tank at fixed positive polarization p and small equal radius a, the hardest operator gap against any single disk is asymptotic to √(6√3) p^(3/2) a³. The hardest half-spacing is proportional to √a. | The exact constant concerns a continuum power budget. It is not asserted for an arbitrary electrode array. |
+| What if the outline is free? | A disk and two convex pieces at the same known contrast can match an entire finite electrode matrix, area and centroid exactly. | Fixed planar complete electrodes with a gap. The theorem permits a thin split and adjusted outlines. Two circles obey separate bounds. |
+| When does feedback help? | Exact minimum costs on finite libraries. An exponential separation on a passive chain. A finite-state transport example with no winning fixed schedule. | Resettable adversarial errors, history-dependent dynamics, and independent Gaussian shots have distinct decision rules. |
+
+## Evidence and limits
+
+- [Arithmetic certificates](proofs/ball.py) and [rational electrical solver](inverse_physics/certified.py) check specified inequalities. The PDE proofs are human-readable mathematics. No machine formalization of the full paper is claimed.
+- [Independent electrical discretizations](benchmarks/cross_solver.json) compare a circular expansion with electrode panels against linear triangles with perturbed geometry, contacts and material values. The synthetic allowance is empirical. An unmodeled object can survive if it happens to resemble a catalog entry.
+- [Water-tank replay](benchmarks/tank_comparison.json) uses 12 drives designed from the water reference, with 496 held-out voltage changes per phantom. Mean relative error was 19.43% versus 22.47% for 128 random equal-budget designs. One of the four phantoms favored random choice. These are existing measurements, with no live acquisition.
+- [Wave imaging](benchmarks/flow.json) uses independently fitted sources and a different inverse expansion. A poorly chosen cutoff fails. [Cutting the disk](benchmarks/cut.json) includes fixed-geometry transfer to finer meshes, on which the low residual of the fitting mesh does not persist.
+- [LIGHTCONE](inverse_physics/lightcone.py) is optional. Nine small port transfers were compared with a separate sparse Maxwell assembly. This is an interoperability check on a discrete model.
+- [Review record](review/dispositions.md) lists bounded fresh-context AI reviews and follow-up changes. There has been no external peer review or submission.
+
+The [license](LICENSE) covers the project's software and documentation subject to [third-party notices](THIRD_PARTY.md). The raw measurement files, LIGHTCONE and third-party runtimes are separate.

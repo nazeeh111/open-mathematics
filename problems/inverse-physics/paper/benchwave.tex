@@ -1,0 +1,43 @@
+\subsection{From measured angles to an unknown wall}
+
+For a separate reconstruction we fixed the protocol in \code{benchmarks/wave_protocol.json}. The generator fits outgoing point sources to 275 boundary sites, with 86 interior sources and 593 additional sites for checking. The inverse sees the complex pattern at 192 equally spaced receivers for $k=4.5$. It transforms the angular samples by a discrete Fourier transform, truncates at a chosen order and uses Hankel functions. It searches along 180 rays over $[0.72,1.8]$ with grid interval $0.002$ and a local quadratic refinement of the squared modulus. The only geometric assumption used in this search is a single radial wall in that interval. Convergence of the one-center series throughout that interval has not been established for these shapes.
+
+The withheld object has radial function
+\[
+ \rho(t)=1+0.044\cos(t-0.64)+0.068\cos(2t+1.37)
+          -0.018\cos(3t+0.3)+0.008\cos(4t-0.8)
+\]
+and incident angle $1.23$ radians. The maximum held-out wall residual was below $4.0\cdot10^{-12}$. Increasing to 114 sources and 344 fitting points changed the far-field vector by less than $5\cdot10^{-15}$ relatively. These diagnostics are internal to the generator. The inverse uses a different representation, with neither the fitted source locations nor the four coefficients supplied.
+
+\begin{figure}[tbp]
+\centering\includegraphics[width=.98\linewidth]{explore}
+\caption{The same hidden shape under two inversions. Left, finite backward paths of the frequency-slope current cluster in narrow regions. The dashed curve is ground truth. Right, single-wave radial reconstruction with angular cutoff 16. The gray ring marks the search limit. The orange trace uses relative perturbation $10^{-7}$ and the green trace uses no added error.}
+\label{fig:explore}
+\end{figure}
+
+\begin{table}[tbp]
+\centering
+\begin{tabular}{lrrrrr}
+\toprule
+Relative perturbation & 8 &12&16&20&24\\
+\midrule
+None &0.0138&0.000826&0.0000823&0.00000534&0.00600\\
+$10^{-10}$ &0.0138&0.000826&0.000175&0.149&0.563\\
+$10^{-7}$ &0.0138&0.000800&0.117&0.580&0.799\\
+$10^{-4}$ &0.0139&0.0220&0.579&0.800&0.800\\
+\bottomrule
+\end{tabular}
+\caption{Mean absolute radial error on the withheld shape versus highest retained angular order. The prescribed default was 16. Each nonzero perturbation has the given magnitude relative to peak far-field amplitude and independently seeded phase per receiver. This is one realization at each level.}
+\label{tab:flow}
+\end{table}
+
+Increasing the angular cutoff can be disastrous. Even the top row in Table~\ref{tab:flow} contains roundoff, modeling and discretization errors. There is a useful deterministic bound for the contribution from perturbing the samples alone. With more than $2N$ uniform receivers, absolute error at most $\epsilon$ and cutoff $N$, discrete Parseval and Cauchy--Schwarz give at radius $r$ in the plane
+\[
+ |\delta u|\le\epsilon\sqrt{\pi k/2}\left(
+  \sum_{l=-N}^N |H_l^{(1)}(kr)|^2\right)^{1/2}.
+\]
+The aliasing and continuation tail of the exact field must be budgeted separately.
+
+We also simulated the integral in \eqref{eq:tube} using 256 launch sites, cutoff 16, a fourth-order centered frequency difference of step $0.002$ for the far-field slope and the differentiated radial factor. No additional noise was used. We rescaled time by $ds/dt=0.005+f+|W|$ and included $dt/ds$ in the area integral and attenuation exponent. At $s=9$, the accounted fraction of production on the withheld object exceeded $99.93\%$, yet the estimated enclosed area was $3.517$ versus $3.153$ true. On the development shape some numerical trajectories even crossed the true wall by as much as $0.018$ radially. Both are reasons to distinguish the continuum transport result from its discretization. Small missing production alone does not ensure small missing volume.
+
+As a further check we compared radial walls $1\pm0.02 e^{-0.15m}\cos(mt)$ at $k=2.25$. At orders $m=5,9,13$ the maximum angular gaps at 240 samples were $2.98\cdot10^{-2},9.93\cdot10^{-4},2.62\cdot10^{-6}$ respectively. At order 19 the gap was below the solver's held-out boundary defect. We do not infer the exponent of Theorem~\ref{th:waveexp} from these samples.
