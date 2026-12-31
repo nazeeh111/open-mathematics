@@ -2,6 +2,16 @@
 
 The [combined learner](code/adaptive.py) always returns an ordinary tree with at most polynomially many leaf occurrences and the required uniform error. The unproved step for the general question is **polynomial total search time without a structural promise**. A model with polynomial query count but exponential computation still misses that requirement. The [lower bound](greedy.pdf) applies to particular output tests. It leaves other strategies available.
 
+## Which changes can the product hide?
+
+Both signs can reverse while their product stays positive. The [three-bit example](https://nazeeh111.github.io/research/decision-tree-learning/test-lists/) costs $3/2$ to protect in full and one to protect just the product sign. Here protection means assigning weights to the bits so that every set of flips changing an answer has weight at least one.
+
+For a fixed list of $t$ polynomial tests of degree at most $d$, [Theorem 1.1](../test-lists/lists.pdf#page=2) bounds the cost by $c_d t^{d+2}$ at some input on every face. After shifting away ties, every maximizer of the absolute product works. This answers the fixed-list question at the end of [the transcript paper](transcripts.pdf).
+
+For a monotone target, pair a minimal positive and a minimal negative certificate that meet in exactly one bit. This gives a changing edge. To find its next test the [learner](../test-lists/lists.pdf#page=16) can put some of these pairs aside. It can replace a positive certificate by the positions common to all of its replacements that keep the negative certificate and the changing bit fixed. There is also a negative version. Repeatedly selected families are charged by counting their distinct unions after restricting to the current face.
+
+In the [remaining obstruction](../test-lists/lists.pdf#page=23), the pairs from many different majorities cost too much together. The problem occurs even though the controls can leave at most one majority active. Learning which pairs can coexist without already knowing the controls is one route beyond this theorem.
+
 ## Which questions still matter?
 
 The [new learner](transcripts.pdf#page=4) looks at a positive and a negative forcing set meeting in a single bit. The pair certifies that changing that bit can change the answer. It counts groups of $L$ such pairs with different meeting bits. This prevents a small set of exceptional positions from accounting for all the evidence. A uniform member of a uniform group gives each direction probability at most $1/L$.

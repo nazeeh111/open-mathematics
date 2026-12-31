@@ -1,0 +1,1896 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass{amsart}
+\usepackage{amsmath,amssymb,booktabs,tikz}
+\usepackage[expansion=false]{microtype}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\usepackage[pdfusetitle,hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\dist}{dist}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\proj}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/146ad4c06c7c7a43bd9270bee7111f997d782c92/problems/16-hamiltonian-tetrahedralization/#1}{\emph{#2}}}
+\definecolor{ocean}{RGB}{0,84,108}
+\definecolor{brick}{RGB}{146,49,17}
+\definecolor{ash}{RGB}{85,85,85}
+\tikzset{
+ picture/.style={line cap=round,line join=round,font=\footnotesize},
+ route/.style={ocean,line width=1.1pt},
+ port/.style={brick,line width=1.55pt},
+ alt/.style={ash,densely dashed,line width=.65pt},
+ site/.style={black,fill=black,circle,inner sep=1.25pt},
+ boxn/.style={draw=black,thin,fill=white,inner sep=2pt,minimum height=13pt,font=\scriptsize},
+ ring/.style={draw=black,thin,fill=white,inner sep=1pt,circle,minimum size=11pt,font=\scriptsize},
+ dir/.style={-{Stealth[length=4pt,width=3.6pt]}}
+}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\title[Hamiltonian passages and polygon flips]{Hamiltonian passages through tetrahedra\\
+over a simple polygon}
+\author{Nazeeh Abdul-Hadi}
+\date{December 30, 2026}
+\subjclass[2020]{Primary 52B45, 05C45. Secondary 52B10, 68R10}
+\keywords{Tetrahedralization, Hamiltonian path, geometric flip,
+triangulated polygon, dual graph, parallel flips}
+\begin{document}
+\begin{abstract}
+Consider the tetrahedra obtained by coning a patch of the boundary
+of a convex three-polytope from a vertex. The patch projects to
+a simple polygon with all sites on its boundary. We want to refill
+the region and visit every cell exactly once between two specified
+lateral faces. A visibility condition on the branches of the
+triangle tree gives a passage with the fewest possible flips,
+allowing diagonal changes in polygonal facets. Every filling with
+the boundary fixed can be built by directed polygon flips.
+A planar triangle strip suffices for a passage on at most six
+sites if far diagonals may be chosen. It can fail at seven even
+in general position.
+
+We also determine the least parallel depth of a shortest repair
+for a convex fan of $m$ tetrahedra with two contacts at one end.
+It is the least $d$ with $1+\binom{d+1}{2}\ge m$. For a planar
+rim this holds even with unlimited flips. If no five rim sites are
+coplanar, allowing more flips reduces the depth to within one round
+of $\lceil\log_2 m\rceil$. Both bounds occur. At powers of two we give a lower bound on the work
+at minimum possible depth and attain it on the moment curve.
+\end{abstract}
+\maketitle
+
+\section{Two faces of a region}
+
+A tetrahedralization of a convex three-polytope uses only its
+vertices here. The tetrahedra, or \emph{cells}, have positive
+volume, fill the polytope and meet face to face. Two cells are
+neighbors in the \emph{dual} when they share a triangular face.
+Problem~29 of the Open Problems Project~\cite{topp} asks whether
+one can always choose the cells so that the dual has a Hamiltonian
+path. The choice of the two ends can matter even for a small
+part of a tetrahedralization.
+
+Suppose the rest of the path is already in place. We have to
+enter a region across one specified triangle, cover all its
+cells and leave across another. We call these two boundary
+triangles \emph{contacts}. The unique cell at a boundary triangle
+is its \emph{owner}. A \emph{passage} is a Hamiltonian path in
+the dual of the region with ends at the two owners. A one-cell
+passage is allowed. Coincident owners in a larger filling do
+not give a passage.
+
+\subsection{From the boundary to a polygon}
+Fix a vertex $p$ of the polytope $P$. Triangulate each facet
+missing $p$ on its own vertices. Call the resulting triangles
+\emph{far triangles}. Their cones from $p$ fill $P$. Indeed,
+each ray from $p$ into $P$ stops at the far surface. The
+supporting plane at each far triangle strictly separates $p$
+from any continuation beyond it.
+
+Project centrally from $p$ to a plane strictly separating $p$
+from all other vertices. The far triangles project to a
+triangulated disk. Select whole triangles in this disk forming
+a simple polygon $Q$ with every site on its boundary. The sites
+are the vertices of the selected triangles. We allow reflex
+corners and straight angles. Write $T$ for this triangulation of
+$Q$ and $K$ for the union of the corresponding cones in space.
+We use the same labels in space and in the projection. A string
+of labels denotes their convex hull. The boundary of $K$ consists
+of the far patch and the \emph{lateral} triangles $pe$ on the
+sides $e$ of $Q$. Prescribe contacts $ps,pt$ for distinct sides
+$s,t$. A \emph{filling} of $K$ uses the vertices of $K$ and
+preserves all lateral triangles. We specify when the far
+triangulation must also be preserved.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[picture]
+\begin{scope}[shift={(-5.28,0)},x=.88cm]
+\coordinate (b) at (0,0);
+\coordinate (0) at (3.3,0);
+\coordinate (1) at (2.62,.76);
+\coordinate (2) at (3.2,1.85);
+\coordinate (3) at (1.8,1.5);
+\coordinate (4) at (1.1,2.4);
+\coordinate (5) at (0,1.9);
+\fill[ocean!10] (b)--(0)--(5)--cycle;
+\draw (b)--(0)--(1)--(2)--(3)--(4)--(5)--cycle
+ (0)--(5) (1)--(5) (1)--(3) (3)--(5);
+\draw[port] (0)--(b)--(5);
+\foreach \i/\pos in {0/below,1/right,2/above,3/above,4/above,5/left,b/below}
+ \node[site,label=\pos:{$\i$}] at (\i) {};
+\end{scope}
+\begin{scope}[shift={(-1.58,0)},x=.88cm]
+\coordinate (b) at (0,0);
+\coordinate (0) at (3.3,0);
+\coordinate (1) at (2.62,.76);
+\coordinate (2) at (3.2,1.85);
+\coordinate (3) at (1.8,1.5);
+\coordinate (4) at (1.1,2.4);
+\coordinate (5) at (0,1.9);
+\draw (b)--(0)--(1)--(2)--(3)--(4)--(5)--cycle;
+\draw[route] (1)--(b)--(2) (3)--(b)--(4);
+\draw[port] (0)--(b)--(5);
+\foreach \i/\pos in {0/below,1/right,2/above,3/above,4/above,5/left,b/below}
+ \node[site,label=\pos:{$\i$}] at (\i) {};
+\end{scope}
+\begin{scope}[shift={(2.5,0)},x=.68cm]
+\foreach \x in {0,...,4}\coordinate (x\x) at (\x,0);
+\coordinate (a) at (.8,2.15);
+\coordinate (d) at (2.4,1.42);
+\coordinate (e) at (1.5,.73);
+\coordinate (f) at (3.5,.73);
+\draw[alt] (d)--(f) (e)--(x2) (x0)--(x1) (x3)--(x4);
+\draw[route] (x0)--(a)--(d)--(e)--(x1)--(x2)--(x3)--(f)--(x4);
+\foreach \x in {0,...,4}\node[ring] at (x\x) {$\x$};
+\foreach \c/\lab in {a/015,d/135,e/123,f/345}\node[boxn] at (\c) {$\lab$};
+\end{scope}
+\end{tikzpicture}
+\caption{Two contacts at $b$. In the projection the initial
+triangle $b05$ is shaded. Four changes produce the fan at $b$.
+On the right a circle $i$ denotes the cell $pb\,i(i+1)$ and
+a box $ijk$ denotes $bijk$. The solid path runs between the contact cells $0$ and $4$.}
+\label{fig:fan}
+\end{figure}
+
+\subsection{Results}
+The triangles of $T$ form a tree under side adjacency. Let $L$
+be the number of triangles on the route from $s$ to $t$ in this
+tree, including both ends. Let $f$ be the number of triangles.
+At each triangle of the route, its entrance and exit sides
+share a corner $b$. The third side can lead to an entire branch.
+If the triangle and the branch together admit a planar fan from
+$b$, we can visit them between the two prescribed sides. If this
+holds along the route, $f-L$ moves suffice and are necessary
+(Theorem~\ref{th:lift}). Figure~\ref{fig:fan} shows one branch.
+
+A fan is a special type of \emph{strip}, a triangulation of $Q$
+whose triangle tree is a path between the owners of $s$ and $t$.
+Using the actual heights of the sites, we show that a strip
+suffices for polygons with at most six sites when diagonals in
+far facets may be chosen.
+We give a seven-site example with a strip and no passage in any
+filling. Conversely a passage can exist even without a strip
+(Section~\ref{sec:strip}). To exclude all fillings, we prove
+that every filling over the polygon is obtainable by successively
+changing diagonals in one direction (Theorem~\ref{th:layers}).
+
+How long does the repair take if independent moves can be
+simultaneous? It can require one round per move. For a convex
+region we give a different comparison. Suppose that $m$ cells
+share a boundary edge $AB$ and occur in order about it. The
+contacts are the first end face on $AB$ and the lateral face
+at $A$ in the first cell. The fewest moves are $m-1$.
+We determine the least number of rounds among repairs of this
+length. It grows as $\sqrt{2m}$. In general position we construct
+repairs of logarithmic depth with extra moves and determine the
+optimal depth to within one (Theorems~\ref{th:short}
+and~\ref{th:fast}). At powers of two we give a sharp work
+bound for fastest schedules on the moment curve. The last
+merge costs an extra unit at odd heights greater than one
+(Theorem~\ref{th:exact}).
+
+\subsection{Prior work}
+Arkin, Held, Mitchell and Skiena~\cite{arkin} study Hamiltonian
+triangulations in connection with rendering. Escalona,
+Fabila-Monroy and Urrutia~\cite{esc} allow Steiner points in
+space. We keep all coordinates fixed and introduce no new sites.
+For general background on flips and liftings see De Loera,
+Rambau and Santos~\cite{drs}. Si~\cite{si} studies directed flips
+and tetrahedralizations between triangulations. The inverse test
+for a Hamiltonian equator in~\cite{equator} concerns a cycle
+through the vertices of an entire convex polytope. Here the
+projection is fixed, the region can be nonconvex and the
+ray edges on its sides are prescribed.
+
+The tree distance formula of~\cite{tree} treats a convex region
+whose dual is a tree. Its lower bound uses full plane sections.
+Our cuts are sections of the selected polygonal disk, even when
+their planes meet the region elsewhere. The problem for a whole
+star of an interior edge in~\cite{stars} has a central projected
+site. In the present problem there are no interior sites, and
+the type of the old far triangulation is unrestricted. The
+schedules of~\cite{arm} give a logarithmic upper bound for the
+specified convex fan in general position. We study the penalty
+for minimizing the number of flips, the effect of exact
+coplanarities and the gap from the halving bound for parallel
+rounds. Our results impose contacts and geometric hypotheses.
+They leave Problem~29 open.
+
+\section{A passage from visible corners}\label{sec:visible}
+
+An internal side $ij$ of $T$ gives a \emph{wall} $pij$.
+A strict $2\to3$ flip replaces the cones from two tips to
+one triangle by the three tetrahedra about the segment joining
+the tips. This segment must pierce the relative interior of
+the triangle, strictly between the tips. The inverse is a
+strict $3\to2$ flip. When explicitly allowed, one further move
+changes the diagonal of a flat boundary quadrilateral in the
+two tetrahedra coned to it from a common apex. We call this a
+boundary switch. In parallel rounds the input cell sets of
+the moves must be pairwise disjoint.
+
+\begin{lemma}[Necessary cuts]\label{lem:cut}
+Every wall off the route from $s$ to $t$ disappears in every
+filling with a passage. At least $f-L$ moves are needed, even
+allowing boundary switches in the far surface.
+\end{lemma}
+\begin{proof}
+An internal diagonal $ij$ separates $Q$ into two subpolygons.
+The corresponding cone regions meet exactly in $pij$. This
+follows by restricting to the rays over the diagonal, each of
+which ends on the old far edge $ij$. If $pij$ is a face of
+the new mesh, no cell straddles it and just one dual edge
+joins the two sides. When the wall is off the route, both
+contacts lie on the same side. A passage would have to use
+that edge twice.
+
+There are $(f-1)-(L-1)$ off-route walls. A forward flip or a
+boundary switch deletes just one internal triangle. Every
+triangle deleted in a reverse flip contains a removed interior
+edge. All three edges of an old wall are on the boundary of
+$K$, including the two ray edges since both sites are on the
+rim. Thus a reverse flip cannot delete an old wall.
+\end{proof}
+
+At a triangle of the route include $s$ as the entrance if it
+is first and $t$ as the exit if it is last. These conventions
+apply together when $L=1$. The triangle together with everything
+beyond its third side forms a subpolygon $D$. The two used
+sides meet at a vertex $b$. In cyclic order write
+\[
+                      D=(b,u_0,\ldots,u_r).
+\]
+We say that the fan from $b$ is \emph{positive} if the
+triangles $b u_i u_{i+1}$, $0\le i<r$, triangulate $D$ with
+positive areas. Equivalently, in a counterclockwise listing
+each such triple has positive signed area. Indeed the sum of
+the oriented boundaries of the triangles is the boundary of
+$D$. Counting winding numbers away from the edges proves
+coverage with multiplicity one. The rays of the fan then occur
+in order in the interior angle at $b$, giving a conforming
+triangulation.
+
+\begin{theorem}[Visible branches]\label{th:lift}
+If each subpolygon $D$ along the route has a positive fan from
+its specified corner $b$, then $K$ has a filling admitting a
+passage between $ps$ and $pt$. Exactly $f-L$ moves suffice.
+The only boundary switches needed are within far facets.
+If no far triangle of a branch lies in a facet through its
+specified corner, the construction uses only strict $2\to3$
+flips and preserves the entire boundary.
+
+The moves can be made in as many rounds as the largest distance
+in the triangle tree from a triangle to the route.
+\end{theorem}
+
+\begin{proof}
+Keep the walls along the route. Work separately on each $D$.
+Initially use only the one cell $pb u_0 u_r$ of the route.
+Both prescribed faces of this one-cell passage contain $pb$.
+Add the triangles behind $u_0u_r$ in order of distance from
+the route, with their cones already present outside the part
+covered so far.
+
+At each frontier edge $u_i u_j$ the inside owner is
+$pb u_i u_j$. If the next triangle is $u_i u_k u_j$, with
+$i<k<j$, we wish to make the exchange
+\begin{equation}\label{eq:fan}
+\begin{aligned}
+ pb u_i u_j,\quad p u_i u_k u_j
+ \quad\longrightarrow\quad
+ pb u_i u_k,\quad pb u_k u_j,\quad b u_i u_k u_j .
+\end{aligned}
+\end{equation}
+In the projection the segment $b u_k$ crosses $u_i u_j$
+in their relative interiors. Indeed the fan segment lies
+inside $D$ and the diagonal separates its ends. On the crossing
+ray in space the point of $b u_k$ belongs to $P$ by convexity.
+The ray ends at the point of $u_i u_j$. These points are
+distinct unless $b$ lies on the supporting plane of the far
+triangle $u_i u_k u_j$. For equality, strict convex combination
+on $b u_k$ forces both ends onto the plane. Conversely in that
+plane the ray has only one intersection. We obtain a strict
+flip in the first case and a boundary switch in the second,
+omitting the last cell in~\eqref{eq:fan}. The two new
+$p$-cells are the required owners on the next frontier.
+
+Keep the order of the passage elsewhere. Count the prescribed
+contacts at its ends when recording the two faces used at the
+old inside owner. Neither face is the frontier wall $pu_i u_j$.
+The other three faces are
+\[
+                    pb u_i,\qquad pb u_j,\qquad b u_i u_j .
+\]
+In a strict flip these pass, in order, to the three different
+output cells in~\eqref{eq:fan}. Since the three cells are
+pairwise adjacent, start and finish with the owners of the
+recorded faces and visit the third in between. In particular
+a passage can use $b u_i u_j$ to reach a cell created at an
+earlier step. In a boundary switch $b u_i u_j$ lies in the
+far surface, so it was unavailable for a step or a contact.
+The two recorded faces must be the other two, which pass to
+distinct adjacent cells.
+Figure~\ref{fig:section} shows how the exchange changes
+at equality. This proves the assertion about the frontier and
+the passage by induction. Distinct frontier edges have distinct
+inside owners and lead to disjoint branches. Thus additions
+at the same distance fit into one round.
+
+Concatenate the resulting orders across the retained walls.
+Each off-route triangle cost one move. Lemma~\ref{lem:cut}
+proves optimality.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[picture]
+\begin{scope}[shift={(-3.83,.08)}]
+\coordinate (i) at (-.55,.02);
+\coordinate (j) at (.5,1.95);
+\coordinate (b) at (-1.25,1.25);
+\coordinate (k) at (1.26,.72);
+\fill[ocean!7] (i)--(b)--(j)--(k)--cycle;
+\draw (i)--(b)--(j)--(k)--cycle;
+\draw[alt] (i)--(j);
+\draw[route] (b)--(k);
+\foreach \u/\txt/\pos in {b/b/left,i/u_i/below,j/u_j/above,k/u_k/right}
+ \node[site,label=\pos:{$\txt$}] at (\u) {};
+\end{scope}
+\foreach \x/\y in {0/-.04,3.78/.59}{
+\begin{scope}[shift={(\x,0)}]
+\coordinate (p) at (0,2.05);
+\coordinate (z) at (0,\y);
+\coordinate (b) at (-1.23,.59);
+\coordinate (k) at (1.23,.59);
+\fill[ocean!8] (p)--(b)--(k)--cycle;
+\fill[brick!9] (b)--(z)--(k)--cycle;
+\draw (p)--(b)--(z)--(k)--cycle;
+\draw[alt] (p)--(z);
+\draw[route] (b)--(k);
+\foreach \u/\txt/\pos in {b/b/left,z/z/below,p/p/above,k/u_k/right}
+ \node[site,label=\pos:{$\txt$}] at (\u) {};
+\end{scope}}
+\end{tikzpicture}
+\caption{The crossing in the projection and two possible
+sections through $p,b,u_k$ in space. Let $z$ be the point
+of $u_i u_j$ in this plane. In the middle, $b u_k$ pierces
+the wall strictly. On the right, it passes through $z$.
+The lower triangle in the middle section has vanished.}
+\label{fig:section}
+\end{figure}
+
+The following observation explains the extra edges in
+Figure~\ref{fig:fan}. If all moves on a branch are strict,
+the cells away from $p$ form the internal nodes of a rooted
+binary tree. Their leaves are the final $p$-cells in fan order,
+also joined consecutively. A tree with one leaf represents a
+single $p$-cell. Each exchange expands one leaf into two leaves
+and their parent. In this graph any two among the first leaf,
+the root and the last leaf can be joined by a Hamiltonian
+path. For first to last go from the first leaf to the root
+of the left subtree, through the parent and from the right
+root to the last leaf. For first to root traverse the left
+subtree from first to last, pass to the first right leaf,
+reach the right root and finish at the parent. Reflection
+gives the third case. This is an induction with the
+one-leaf convention.
+
+\begin{corollary}[Gluing]\label{cor:glue}
+Partition the far triangles into patches projecting to simple
+polygons as above. Suppose there is an order of the patches
+with a common side chosen at each transition. Assign a second
+side to the first and the last patch at their free ends, or
+use a cyclic order instead. Suppose that the two sides in
+each patch are distinct and satisfy Theorem~\ref{th:lift}.
+Then $P$ has a vertex tetrahedralization with a Hamiltonian
+path, or with a Hamiltonian cycle in the cyclic case provided
+there are at least three cells.
+\end{corollary}
+\begin{proof}
+Each operation preserves the lateral faces and all their
+edges. A changed far diagonal lies inside the patch. Consequently
+every local operation is also a valid replacement in the full
+mesh. The owners on either side of each chosen interface have
+the common lateral face. Join the local orders there.
+\end{proof}
+
+The same construction inserts omitted triangles along a
+pre-existing path of far triangles. For each visit the two
+used sides determine the corner and the third side can carry
+an entire branch. The branches may touch along unused sides
+provided their triangles are disjoint and the indicated patches
+are simple. No visibility in the complement is required.
+
+\section{All fillings by polygon flips}\label{sec:layers}
+
+Choose coordinates with $p=(0,0,0)$ and each other vertex in
+$z>0$. A point of the patch has a projected position and a
+height given by
+\[
+                    (x,y,z)\longmapsto
+                 \left(\frac{x}{z},\frac{y}{z},\frac1z\right).
+\]
+This projective change takes segments to segments and sends
+the direction towards $p$ on each ray to increasing height.
+Write $q_i$ for the planar position of site $i$ and $h_i$
+for its height. The far surface over $Q$ is the graph of the
+piecewise affine interpolant $h_T$ of the site heights on $T$.
+On each far triangle the affine plane of $h_T$ lies weakly
+below every lifted site. In fact the equation of the supporting
+plane in space can be written $\alpha x+\beta y+\gamma z=1$
+with $p$ on the smaller side. This gives
+\[
+                \alpha(q_i)_1+\beta(q_i)_2+\gamma\le h_i .
+\]
+The image of $K\setminus\{p\}$ is the portion above and
+including the graph, restricted to $Q$.
+
+For any straight triangulation $U$ of $Q$ on its sites, write
+$h_U$ for the corresponding interpolant. An \emph{upward flip}
+changes a diagonal in a strictly convex quadrilateral and
+strictly raises the graph on the interior of the quadrilateral.
+The change is determined by the two values at the crossing of
+the diagonals. Subdivision there shows that a strict increase
+at that point is equivalent to the interior increase.
+A downward flip is the reverse.
+
+\begin{theorem}[Layers over a polygon]\label{th:layers}
+Fix the far triangulation $T$ and the lateral triangles.
+Every filling of $K$ is obtained from the original $p$-cones
+by upward flips of the polygon triangulation. Each step
+replaces two current $p$-cones by two other $p$-cones and
+one cell avoiding $p$. These are strict spatial $2\to3$
+flips. Conversely every such sequence gives a filling.
+The triangle set at $p$ of the final filling is the last
+polygon triangulation, and each step contributes one surviving
+cell avoiding $p$.
+\end{theorem}
+
+\begin{proof}
+Over a convex quadrilateral the region between the two graphs
+of a strict change is the tetrahedron of the four lifted
+sites. The higher diagonal crosses the lower wall strictly
+between $p$ and the lower diagonal in the original coordinates.
+This proves the forward construction from any upward sequence.
+
+Now fix a filling. The link at $p$, read on a small transverse
+section and rescaled to the projection plane, is a straight
+triangulation of $Q$ with all sites present. Indeed every edge
+$pi$ is prescribed. Any edge between sites projects into $Q$.
+Its relative interior cannot run through a third site $q_j$.
+The spatial edge would then meet $pj$ away from $p$, in
+violation of the face condition. Such an edge projects to a
+side or a proper internal diagonal. A contact with the inside
+of a side of $Q$ would entail crossing the boundary or
+overlapping the side, and the latter would require a skipped
+site unless the edges coincide.
+
+Every cell avoiding $p$ therefore projects to a strictly
+convex quadrilateral. Three collinear projections would skip
+a site. A site inside the triangle of three others would be
+interior to $Q$, since the whole projected cell lies in $Q$.
+The cyclic order is the boundary order by planarity. The
+tetrahedron has two lower faces meeting along one diagonal
+and two upper faces meeting along the other.
+
+Start with the lower surface $T$. At any stage the current
+graph is triangulated by faces of the given filling. The
+region below it down to the far patch has already been
+accounted for. Call a current triangle active if the cell
+just above it avoids $p$. Such a triangle is a lower face of
+that cell. Point across the diagonal it shares with the
+other lower face. This is an internal diagonal of the
+current triangulation, since a projected quadrilateral
+straddles it.
+
+Both triangles of the current surface on that diagonal
+are active. To see this, take a point in the relative
+interior of the spatial diagonal. A short vertical segment
+immediately above that point lies inside the indicated
+tetrahedron. If the triangle across the diagonal belonged
+above to a $p$-cone, the same segment would be on the
+lateral face of that cone. This contradicts the face
+condition. The same segment shows uniqueness of the cell
+when both triangles point across the diagonal.
+
+The triangle graph is a tree. If there is any active
+triangle, following the pointers must give two that point
+at one another. Their common cell can be added by an
+upward flip. The two upper faces form the new part of the
+surface, preserving the induction hypothesis. If no
+triangle is active, all current triangles carry their
+$p$-cones and these already cover everything above the
+graph. Each step uses one more cell of the filling, so
+the process terminates and proves the converse.
+\end{proof}
+
+This argument uses the tree of the current surface at each
+step. A hole in the polygon or an interior site would allow
+a longer cycle of pointers. The representation need not be
+unique, since independent changes can be interchanged.
+
+\begin{lemma}[Descending to the far patch]\label{lem:down}
+Every triangulation $S$ of $Q$ on its sites admits a sequence
+of strict downward flips to a far triangulation $T'$ with
+$h_{T'}=h_T$. A deleted diagonal never returns. If no two
+adjacent triangles of $T$ lie in the same facet, then $T'=T$.
+\end{lemma}
+\begin{proof}
+The supporting inequalities give $h_S\ge h_T$ by interpolation
+on each triangle of $S$. If the graphs agree, every triangle
+of $S$ is in a far facet. Indeed a triangle overlapping the
+interior of a far triangle in positive area shares its
+supporting plane. Every internal side of $T$ across which the
+supporting plane changes must then be a side of $S$. It cannot
+be subdivided since the original side contains no other site.
+This proves the last assertion in case of equality.
+
+Otherwise on some triangle of $T$ the function $h_S$ exceeds
+the affine function
+through its three corners. A convex function with those corner
+values cannot do this. Thus there is a concave bend across
+a side of $S$. Indeed if all crossed bends were convex, the
+restriction to a generic segment in that triangle would be
+convex, and continuity gives the same for every segment.
+
+For such a side $ij$ let $u,v$ be the other two corners.
+The two triangles must have strictly convex union. Otherwise one end,
+say $i$, belongs to the closed triangle $juv$, possibly on
+$uv$ in the straight case. Its barycentric weight at $v$
+is positive, since $i,j,u$ are noncollinear. Let
+$\lambda$ be the affine function through the lifted sites
+$i,j,u$. A concave bend gives $h_v<\lambda(q_v)$.
+Interpolating the heights of $j,u,v$ at $q_i$ would then
+give a value below $h_i$, contradicting a supporting plane
+at $i$ from $T$. Thus the diagonal change is legal and
+decreases height. The process terminates because there are
+only finitely many triangulations. On the open deleted
+diagonal the height is now strictly below the linear
+interpolation of its endpoint heights. No later downward
+step can restore it.
+\end{proof}
+
+\section{When does a planar strip suffice?}\label{sec:strip}
+
+By Theorem~\ref{th:layers} and Lemma~\ref{lem:down} a prescribed
+strip can be the link at $p$, allowing the choice of diagonals
+in far facets. The strip visits all the $p$-cells. There can
+also be many cells away from $p$. We make no general position
+assumption.
+
+\begin{theorem}\label{th:seven}
+If $Q$ has at most six sites and admits a strip from $s$ to
+$t$, then $K$ admits a passage from $ps$ to $pt$. The entire
+boundary is preserved if adjacent far triangles lie in distinct
+facets. Otherwise only diagonals in far facets may change.
+The implication can fail with seven sites and its converse
+can fail with five, even in general position.
+\end{theorem}
+
+The freedom in a flat facet is necessary. In a square pyramid
+with $p$ as apex, a diagonal of the base can leave both lateral
+contacts at one cell. The other diagonal gives a strip. By
+Theorem~\ref{th:layers} there is no other filling with the first
+diagonal, since no strict upward flip exists.
+
+\subsection{The positive result}
+If $s,t$ are adjacent, every internal side of a strip separates
+$s$ from $t$ and hence contains their common vertex. The strip
+is the fan at that vertex and Theorem~\ref{th:lift} applies.
+For the remaining cases we give a small finite proof. Only
+abstract polygon triangulations are enumerated.
+
+Number the sites $0,\ldots,n-1$ in order starting with $s$
+between $n-1$ and $0$. By reflection we may take
+$t=\ell(\ell+1)$ with $1\le \ell\le (n-2)/2$. Call a
+diagonal \emph{transverse} if its ends $i<j$ satisfy
+$i\le\ell<j$. A triangulation is a strip precisely when all
+its internal diagonals are transverse. Indeed these are the
+diagonals separating $s$ from $t$, which correspond exactly
+to the edges on the route between the two owners.
+
+Choose a shortest downward sequence from any geometric strip
+$S$ to any triangulation of the same far surface. At no step can two original triangles of $S$ be
+exchanged for a transverse diagonal. Those two triangles would
+have survived untouched, since the first deletion of either
+one loses an edge permanently. The exchange could be made
+first, giving another strip and a shorter sequence.
+
+\begin{table}[htbp]
+\caption{Abstract histories from strips, including the empty
+history. The middle count excludes exchanges on two original
+triangles that leave a transverse diagonal. Failures are counted
+only among the remaining histories.}
+\label{tab:hist}
+\centering
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$n$ & $\ell$ & All & Remaining & Failures\\
+\midrule
+4 & 1 & 4 & 2 & 0\\
+5 & 1 & 21 & 9 & 0\\
+6 & 1 & 272 & 104 & 4\\
+6 & 2 & 408 & 136 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Here are full recurrences for Table~\ref{tab:hist}. Generate
+the strips by starting with $i=0$ and $j=n-1$. At a stage
+with current side $ij$ either append $i(i+1)j$ and increase
+$i$ by one, or append $i(j-1)j$ and decrease $j$ by one.
+Keep $i\le\ell<j$ and stop at $(i,j)=(\ell,\ell+1)$.
+These are exactly the possible orders, by starting at the
+triangle owning $s$. For each such $S$ use the following
+recursion on a current triangulation $U$, a set $D$ of
+diagonals seen and a list $C$ of four-sets.
+\begin{enumerate}
+\item Start at $(S,\operatorname{diag}(S),\varnothing)$.
+At every call count the current history. Its cell list consists
+of the $p$-cones on $S$ and the members of $C$.
+\item For each internal diagonal of $U$ take the union $c$
+of the two incident triangles, viewed as a four-set. Let $d$
+be the opposite diagonal. If $d\notin D$, recurse after the
+abstract flip with $d$ adjoined to $D$ and $c$ appended
+to $C$. Record whether the exclusion above has occurred.
+\item To test a remaining list, join two distinct cells
+when they have three labels in common. Use the first and
+last $p$-cone in strip order as the prescribed ends $a,b$.
+With $M$ the set of as yet unused cells, let $F(v,M)$
+mean that a completion from $v$ exists. Use
+\[
+  F(b,M)=[M=\varnothing],\qquad
+  F(v,M)=\bigvee_{w\in M,\ w\sim v}F(w,M\setminus\{w\})
+   \quad(v\ne b).
+\]
+Test $F(a,M)$ on the list with $a$ removed from $M$.
+\end{enumerate}
+This is a superset of the geometric histories by
+Lemma~\ref{lem:down}. For a geometric history, reading
+backwards produces exactly this cell list by
+Theorem~\ref{th:layers}.
+
+The four failures have the following form. Each row gives the
+strip and the four-sets in order, with the last two moves
+interchangeable.
+\[
+\begin{array}{c@{\qquad}c}
+015,\ 145,\ 134,\ 123 & 1234,\ 1245,\ 2345,\ 0125\\
+045,\ 034,\ 023,\ 012 & 0345,\ 0235,\ 2345,\ 0125
+\end{array}
+\]
+The interchanges use disjoint pairs of current triangles.
+In each displayed order the first three moves go around
+three sides of the flip graph of a pentagon, on sites
+$12345$ and $02345$, respectively. The subpolygon in
+question is strictly convex. In fact all five diagonals
+occur in these steps. A reflex angle would preclude the
+diagonal across its corner and a straight angle would put
+a site on that diagonal.
+
+The other two sides of the flip graph give a shorter descent.
+To check direction, order heights of triangulations by
+integrating their interpolants on this pentagon. The lower
+and upper hulls of the five lifted sites give the minimum
+and maximum, allowing triangulations of flat faces. Any
+attaining triangulation must agree in height with the
+respective hull everywhere, by pointwise comparison and
+continuity. They cannot share an internal diagonal, since
+over an interior point of the pentagon the vertical fiber of
+the convex hull has positive length. The hull is three-dimensional
+because there is a strict step. In particular the
+extremes cannot be adjacent in the pentagonal flip graph.
+If the two-step route failed to decrease strictly at both
+steps, its intermediate triangulation would be at least as
+high as the starting one or at most as high as the ending one. In the first case the intermediate and
+ending triangulations would be adjacent extremes. In the
+second case the starting and intermediate ones would be.
+Thus both steps decrease. This contradicts the choice of
+the shortest descent and eliminates every failure.
+
+\subsection{Seven sites and no passage}
+Let $p$ be the origin and take spatial sites
+\[
+                  x_i=\frac{(q_i,1)}{1+w_i}.
+\]
+Thus the heights are $1+w_i$. Use the data
+\begin{equation}\label{eq:data}
+\begin{array}{c|rrrrrrr}
+ i&0&1&2&3&4&5&6\\ \hline
+ (q_i)_1&0&10&20&10&15&0&-40\\
+ (q_i)_2&0&0&-5&10&20&10&12\\
+ w_i&16&0&0&1&4&0&60
+\end{array}
+\end{equation}
+and $P=\conv\{p,x_0,\ldots,x_6\}$. For a triple write
+$[ijk]$ for twice its signed planar area. Define
+\[
+ D(ijk,r)=[ijk]w_r-[ijr]w_k+[ikr]w_j-[jkr]w_i .
+\]
+With increasing labels the negative triples are precisely
+\[
+                    012,\ 126,\ 134,\ 234,\ 356,\ 456 .
+\]
+There are no zeros among the triples or the four-site
+determinants. The following are the selected far triangles
+and the minima of $D(ijk,r)$ over the four remaining labels.
+\[
+\begin{array}{c|rrrrr}
+ijk&016&156&125&235&345\\ \hline
+\min D&80&80&50&50&150
+\end{array}
+\]
+All five are supporting triangles by the height criterion.
+They certify extremality of all seven sites. Their projections
+form $Q=0123456$ with this initial triangulation $T$. Mark
+$s=06$ and $t=12$.
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[picture]
+\foreach \j/\shift in {0/-2.7,1/2.7}{
+\begin{scope}[shift={(\shift,0)},x=.074cm,y=.105cm]
+\foreach \i/\x/\y in {0/0/0,1/10/0,2/20/-5,3/10/10,4/15/20,5/0/10,6/-40/12}
+ \coordinate (\i) at ({\x+10},\y);
+\fill[ocean!5] (0)--(1)--(2)--(3)--(4)--(5)--(6)--cycle;
+\draw (0)--(1)--(2)--(3)--(4)--(5)--(6)--cycle;
+\draw[port] (6)--(0) (1)--(2);
+\ifnum\j=0
+ \draw (1)--(6) (1)--(5)--(2) (5)--(3);
+\else
+ \draw[route] (5)--(0)--(4) (0)--(3)--(1);
+\fi
+\foreach \i/\pos in {0/below,1/below left,2/right,3/right,4/above,5/above left,6/left}
+ \node[site,label=\pos:{$\i$}] at (\i) {};
+\end{scope}}
+\begin{scope}[yshift=-1.55cm]
+\foreach \i/\lab in {0/056,1/045,2/034,3/013,4/123}
+ \node[boxn] (L\i) at ({2*\i-4},0) {$p\lab$};
+\foreach \i/\x/\lab in {a/-4/0156,b/-1/0345,c/2/0135,d/4/1235}
+ \node[boxn] (\i) at (\x,-1.16) {$\lab$};
+\draw (L0)--(L1)--(L2)--(L3)--(L4)
+ (L1)--(b)--(L2) (b)--(c)--(L3);
+\draw[port] (L0)--(a) (a.south) to[bend right=15] (c.south) (c)--(d)--(L4);
+\end{scope}
+\end{tikzpicture}
+\caption{The far triangulation, the unique strip, and the
+dual for the only candidate filling that loses both necessary
+walls. The two degree-two boxes $0156$ and $1235$ force the
+heavy subpath. It joins the prescribed ends too soon.}
+\label{fig:seven}
+\end{figure}
+
+There are exactly six triangulations of $Q$. One can obtain
+the table below by splitting each interval $[i,j]$ with
+$j-i\ge2$ at each $k$ with $i<k<j$ and $[ikj]>0$, beginning
+at $[0,6]$. Retain the two resulting intervals recursively.
+This tests precisely positive triangulations because the
+polygon is simple and the boundary orientations cancel on
+all internal sides. The last column gives every upward move.
+To test a neighbor, at a current triangle $ijk$ of its
+quadrilateral in positive orientation, use $D(ijk,r)>0$
+for the fourth label $r$. This means the old surface is
+the lower one.
+\[
+\begin{array}{c|l|l}
+ &\text{Internal diagonals}&\text{Upward successors}\\ \hline
+ T_0=T&16,\ 15,\ 25,\ 35&T_1,T_2\\
+ T_1&16,\ 15,\ 13,\ 35&T_3\\
+ T_2&05,\ 15,\ 25,\ 35&T_3\\
+ T_3&05,\ 15,\ 13,\ 35&T_4\\
+ T_4&05,\ 03,\ 13,\ 35&T_5\\
+ T_5&05,\ 03,\ 13,\ 04&\varnothing
+\end{array}
+\]
+Only $T_5$ is a strip. The old route is $016,156,125$.
+Lemma~\ref{lem:cut} requires loss of both $p25$ and $p35$,
+so only $T_5$ is possible as the final link. By
+Theorem~\ref{th:layers} the two possible orders, differing
+by an interchange of the first two moves, give the same
+filling. It has the five $p$-cells on the strip together
+with $0156,1235,0135,0345$. The two cells $0156$ and $1235$
+each have degree two. Neither is a prescribed end. They
+force the segment
+\[
+              p056,\ 0156,\ 0135,\ 1235,\ p123 .
+\]
+Both prescribed ends have now been used, leaving four cells
+outside the passage. See Figure~\ref{fig:seven}.
+
+The obstruction is local. In fact the remaining far triangles
+of $P$ are $012,234,456$, by the same determinant test with
+the opposite orientation. The following order of the bases
+of the original $p$-cones traverses the whole polytope:
+\[
+                012,\ 016,\ 156,\ 125,\ 235,\ 234,\ 345,\ 456 .
+\]
+
+\subsection{Five sites and no strip}
+In the same coordinates use
+\[
+\begin{array}{c|rrrrr}
+i&0&1&2&3&4\\ \hline
+(q_i)_1&6&0&-3&-2&1\\
+(q_i)_2&-1&3&1&-2&-1\\
+w_i&1&0&2&0&0
+\end{array}
+\]
+with sides $04,01$ of $Q=01234$. Again all triples and
+four-site determinants are nonzero. The minima of $D$ at
+$014,134,123$ are respectively $13,13,26$, so these form
+a far patch. A strip would be a fan at $0$, impossible since
+$[034]=-5$. The upward changes $13\to24$ and $14\to02$
+have witnesses $D(123,4)=26$ and $D(014,2)=54$ in convex
+projected quadrilaterals. The resulting passage is
+\[
+                    p024,\ p234,\ 1234,\ 0124,\ p012 .
+\]
+This completes the proof of Theorem~\ref{th:seven}.
+
+\section{One move per round}\label{sec:linear}
+
+The round bound in Theorem~\ref{th:lift} can be necessary
+even if we allow extra flips. For the next example, as
+throughout, rounds are measured in the fixed region $K$.
+
+\begin{proposition}\label{prop:lin}
+For every $m\ge2$ there is a patch in general position of $m$
+cones for which the fewest strict flips and the fewest
+rounds to a passage are both $m-1$.
+\end{proposition}
+\begin{proof}
+Set $H=m^2+1$. Use the projected polygon in order
+$c,u_1,\ldots,u_m,b$, with
+\[
+ q_c=(0,0),\qquad q_b=(m+1,0),\qquad q_{u_i}=(i,H+i^2).
+\]
+The upper chain bends strictly upwards. A chord skipping any
+of its intermediate sites goes outside $Q$. Both $c$ and $b$
+see the chain. For $c$ this follows since
+$s_i=i+H/i$ decreases strictly with $i$, and for $b$ it
+follows by the strictly increasing ordinates. The only
+triangulations have a central triangle $cbu_k$, a fan
+from $c$ to the left and a fan from $b$ to the right.
+Indeed the third corner of the triangle at $bc$ determines
+both remaining fans. A flip changes $k$ by one.
+
+Take the coordinates of Section~\ref{sec:strip} with
+$w_c=w_b=0$ and $w_{u_i}=i s_i^2$. The triangulation $k=m$
+is a strict far patch. To see the supports at $c$, divide
+the ordinate and weight by the abscissa at each of the
+other sites. This gives $(0,0)$ at $b$ and $(s_i,s_i^2)$
+on the chain. The secant of two successive points on this
+parabola lies strictly below every other point. Multiplying
+back gives precisely the supporting inequalities.
+
+We can make $w_b$ a sufficiently small positive rational
+number avoiding all coplanar quadruples containing $b$,
+since the projected triples are noncollinear. For triples
+of chain sites this last fact follows by strict convexity
+of the parabola, and for triples involving a pole it follows
+by the distinct slopes. Coplanarity with $c$ and three
+chain sites is excluded by the secant argument. On the
+chain, coplanarity of four lifts would give a quadratic
+interpolating the weights
+\[
+               w(x)=x^3+2Hx+H^2/x
+\]
+at four distinct abscissae. This is impossible since
+$w'''(x)=6-6H^2/x^4<0$ on $[1,m]$. Strict supports persist.
+
+Mark $bc$ and $b u_m$. All $m-1$ old walls must disappear.
+The fan $k=1$ gives a passage by Theorem~\ref{th:lift}.
+By Theorem~\ref{th:layers}, every filling is given by a
+prefix of the sequence $m,m-1,\ldots,1$. No step can go
+back since the height is strictly increasing. In particular
+at each possible cell count there is just one filling.
+Two disjoint forward moves at a state would give two
+different fillings with one more cell, which is impossible.
+Each round can therefore increase the count by at most one,
+and the only successful count is $2m-1$.
+\end{proof}
+
+\section{Fewest flips in a convex fan}\label{sec:convex}
+
+We now impose convexity on the region and look more closely at
+parallel time. Let $A,B,v_0,\ldots,v_m$ be the vertices of a
+convex three-polytope with precisely the following triangular
+facets, abbreviating $v_i$ to $i$:
+\[
+        AB0,\quad ABm,\quad Ai(i+1),\quad Bi(i+1)
+        \quad (0\le i<m).
+\]
+Call this a \emph{convex fan}. Its initial tetrahedra are the
+$m$ sectors $ABi(i+1)$, as seen by coning from $A$.
+Prescribe the contacts
+\begin{equation}\label{eq:contacts}
+                          AB0,\qquad A01 .
+\end{equation}
+These are lateral faces for the projection from $A$. We use
+only strict flips. The \emph{work} of a repair is its number
+of flips. Its \emph{depth} is its number of parallel rounds.
+For $m=1$ no move is required. In the rest of the argument
+assume $m\ge2$.
+
+\begin{theorem}[Depth at minimum work]\label{th:short}
+The minimum work for the contacts~\eqref{eq:contacts} is $m-1$.
+The minimum depth among repairs of that work is
+\[
+                   R(m)=\min\{d\ge0:1+\tbinom{d+1}{2}\ge m\}.
+\]
+If the rim $v_0,\ldots,v_m$ is planar, $R(m)$ is the minimum
+depth without any restriction on the amount of work.
+\end{theorem}
+
+\subsection{Merging sectors}
+Call a cell containing $AB$ axial. In every mesh these cells
+occur in order around the edge. Their intervals $[i,k]$ for
+$ABik$ partition $[0,m]$, by taking a small normal section
+at $AB$. The rays to the sites occur in the order seen in
+the initial fan, with no repetitions. A successful mesh must
+have just one axial cell $X=AB0m$, by Lemma~\ref{lem:cut}.
+The prescribed faces have the same initial owner.
+
+For $i<j<k$ a \emph{merge} is the strict flip
+\begin{equation}\label{eq:merge}
+                 ABij,\ ABjk\ \longrightarrow\
+                 ABik,\ Aijk,\ Bijk .
+\end{equation}
+This is always legal when its input cells are present.
+The plane through $ABj$ cuts the polytope exactly in $ABj$,
+since each side is an exposed edge. In that plane the three
+supporting halfplanes through the side lines already bound
+the triangle. By the order at $AB$, the chord $ik$ crosses
+the plane. It misses the three exposed edges and so pierces
+the triangle strictly.
+
+Only a merge and its reverse can change the axial cells.
+Indeed in the five-site circuit of a flip the edge between
+the two tips is the edge inserted or removed. Every edge
+from a pole to a rim site and the edge $AB$ are exposed,
+so the tips cannot include either pole. If both poles occur
+they must therefore be in the common triangle. It follows
+that any repair requires at least $m-1$ merges and that a
+repair of work $m-1$ consists solely of merges.
+
+\subsection{Reading the tree}
+Any sequence of merges ending in $X$ is described by an
+ordered binary tree with $m$ leaves, one per original sector.
+Each internal node joins adjacent intervals and creates
+the two cells $Aijk,Bijk$ in~\eqref{eq:merge}. We call these
+a \emph{pair}. The triangles $ijk$ form a triangulation of
+the abstract polygon $0,\ldots,m$, by recursive splitting
+at $j$. Its triangle tree consists of the internal nodes
+alone. At each node its two cells are adjacent across their
+base. Along each tree edge the cells at $A$ are adjacent to
+one another and likewise at $B$. In addition $X$ joins both
+cells at the root. These are all dual edges by direct
+comparison of the labels.
+
+Call the internal nodes on the route from the root to the
+first leaf the \emph{spine}. The last node of the spine
+carries the cell owning $A01$. The owner of $AB0$ is $X$.
+A subtree is a \emph{comb} if every internal node has at
+most one internal child. A single leaf counts as a comb.
+
+\begin{lemma}\label{lem:comb}
+The mesh from a merge tree admits a passage for the contacts
+in~\eqref{eq:contacts} if and only if every subtree hanging
+off its spine is a comb.
+\end{lemma}
+\begin{proof}
+Consider a nonempty part of the triangle tree below an edge
+off the spine. There are just two dual links across this cut.
+Both ends of the passage are outside, so it must use both
+links. The same holds at every child edge in that part.
+At the top pair, one link per cell has already been used
+to the parent. Two nonempty children would require four
+more links, exceeding the two remaining slots.
+
+Conversely traverse a hanging comb down the $A$ cells and
+back along the $B$ cells, crossing at the last pair. Insert
+this path in place of the step across the base of its parent
+pair. Along the spine start at $X$ and visit both cells of
+each pair, changing poles at each pair, with such insertions
+where needed. Choose the starting pole so as to finish at $A$.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[picture]
+\begin{scope}[shift={(-4.8,0)}, x=.65cm, y=.72cm]
+\coordinate (r) at (1.9,3);
+\coordinate (s) at (.85,2);
+\coordinate (t) at (0,1);
+\coordinate (a) at (4,2);
+\coordinate (b) at (3.3,1);
+\coordinate (c) at (1.9,1);
+\draw[route] (r)--(s)--(t)--(-.5,0);
+\draw (r)--(a)--(b) (s)--(c) (t)--(.5,0)
+  (c)--(1.45,0) (c)--(2.35,0) (b)--(3,0)
+  (b)--(3.95,0) (a)--(4.9,0);
+\foreach \n in {r,s,t,a,b,c}\node[site] at (\n) {};
+\foreach \x in {-.5,.5,1.45,2.35,3,3.95,4.9}
+ \node[draw,rectangle,fill=white,inner sep=1.5pt] at (\x,0) {};
+\node[below] at (-.5,-.08) {$01$};
+\node[above] at (r) {root};
+\end{scope}
+\begin{scope}[shift={(-.10,0)},x=.85cm,y=.69cm]
+\foreach \i/\n in {0/tA,1/tB,2/sB,3/sA,4/rA,5/rB,6/X}
+ \coordinate (\n) at (\i,0);
+\foreach \i/\n in {2/cB,3/cA,4/aA,5/aB}
+ \coordinate (\n) at (\i,1.55);
+\foreach \i/\n in {4/bA,5/bB}
+ \coordinate (\n) at (\i,3.1);
+\draw[alt] (sA)--(sB) (aA)--(aB) (rA)--(rB)
+ (tA) to[bend right=32] (sA)
+ (sB) to[bend right=32] (rB)
+ (rA) to[bend right=32] (X);
+\draw[route] (X)--(rB)--(aB)--(bB)--(bA)--(aA)--(rA)--(sA)
+ --(cA)--(cB)--(sB)--(tB)--(tA);
+\foreach \n in {r,s,t,a,b,c}
+ \foreach \q in {A,B}\node[ring] at (\n\q) {$\q$};
+\node[ring] at (X) {$X$};
+\end{scope}
+\end{tikzpicture}
+\caption{A tree of height three for seven sectors and its
+paired cells. The heavy branch on the left goes to the first
+leaf. The other subtrees have three, two and one leaves from
+top to bottom. On the right a solid path runs from $X$ to
+the owner of $A01$.}
+\label{fig:comb}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{th:short}]
+The least parallel depth for a given merge tree is its height
+in edges from the root to a deepest leaf. Children must precede
+their parent and all ready merges can be made simultaneously.
+In height $d$ a comb has at most $d+1$ leaves. At spine depth
+$i$ the hanging comb has height at most $d-i-1$, so there are
+at most
+\[
+                 1+\sum_{i=0}^{d-1}(d-i)=1+\binom{d+1}{2}
+\]
+leaves, including the first leaf. Every smaller positive
+number can be attained by assigning up to $d$ leaves to the
+first hanging comb, then up to $d-1$ to the second, and so on
+until $m-1$ leaves have been assigned. End the spine with
+the remaining first leaf. Each assigned number is positive
+until termination and can be realized by a comb. The lemma
+gives a passage. This proves both assertions about shortest
+repairs. See Figure~\ref{fig:comb}.
+
+If the rim is planar, a strict flip must involve both poles,
+since a single pole would leave four coplanar sites among
+the five. Hence only merges and reverse merges can occur.
+In fact any state consists of a forest of merge trees,
+one per current axial interval. A reverse merge cuts off the
+root of one tree, restoring its two children as separate
+trees. To check this, the required pair has base containing
+both ends of the interval. The only such triangle in the
+interval triangulation is the root, and other intervals
+share at most one site with it. By induction each surviving
+parent was created strictly later than its surviving
+children. The final tree still satisfies Lemma~\ref{lem:comb},
+so its height is a lower bound even with reverse moves.
+\end{proof}
+
+Planar rims of every size occur. For instance take
+$A=(0,0,1)$, $B=(0,0,-1)$ and
+$v_i=(i+1,H-(i+1)^2,0)$, $0\le i\le m$, with $H>(m+1)^2$.
+In the rim plane the origin and this chain in order form a
+strictly convex polygon. The secants of the chain have
+positive intercept, and the two extreme rays support the
+polygon. The two pyramids over this polygon with tips $A,B$
+give precisely the fan, since the origin is on $AB$.
+
+\section{Trading flips for rounds}\label{sec:fast}
+
+Write $[ijkl]$ for the oriented determinant of the three
+differences from the first spatial site,
+$\det(v_j-v_i,v_k-v_i,v_l-v_i)$. We use the same notation
+for a list including a pole. Orient space so that
+\begin{equation}\label{eq:poles}
+                    [Aijk]>0>[Bijk]\qquad (i<j<k).
+\end{equation}
+This is possible by taking the vertex figures at $A$ and $B$.
+The rim occurs in convex order in each, by the facet list.
+Ray rescaling therefore gives a constant nonzero sign at
+each pole, and the signs are opposite by any one merge.
+
+\begin{theorem}[Fast repairs]\label{th:fast}
+Put $h=\lceil\log_2 m\rceil$. Every repair of the convex fan
+with contacts~\eqref{eq:contacts} takes at least $h$ rounds.
+If no five rim sites are coplanar, a repair exists in at
+most $h+1$ rounds. Under that hypothesis $h$ rounds suffice
+when $h\ge2$ and $m\le 3\cdot 2^{h-2}$, or whenever all
+increasing rim quadruples have the same strict sign.
+These upper bounds use at most $(m-1)+2(m-1)/3$ flips.
+At $m=8$, for arbitrary coplanarities, the minimum depth
+is three if $[4568]$ and $[4678]$ have the same strict
+sign and four otherwise. The minimum work at that depth
+is nine and seven, respectively. Both cases occur in
+general position.
+\end{theorem}
+
+\subsection{Five sites at a time}
+The following calculation concerns pairs created by merges.
+We use small cycles as in the paired construction
+of~\cite{paired}, here with a fixed initial triangulation
+and prescribed times of availability. We give the moves
+and the proof because the requirement that they start at
+these particular cells affects the round count.
+
+In one pole layer on four ordered sites $i<j<k<l$,
+suppose $[ijkl]>0$. At $B$ we can change diagonal $ik$
+to $jl$ by a strict forward flip, adding the rim cell $ijkl$.
+At $A$ the forward direction is from $jl$ to $ik$.
+If the bracket is negative, exchange poles. This follows
+from the affine dependence on $A,i,j,k,l$ with coefficients
+given by the alternating complementary determinants. For
+a positive bracket their signs in this order are
+$+,-,+,-,+$, by~\eqref{eq:poles}. The two negative sites
+pierce the triangle of the three positive ones. The four
+signs on the rim reverse at $B$. In particular if both
+layers start with the same diagonal, one forward flip
+followed by one reverse flip at the other pole changes
+both diagonals and removes the rim cell just created.
+
+Consider now five ordered sites temporarily labeled
+$0,1,2,3,4$. Suppose we have just created the three pairs
+on the triangles
+\[
+                          012,\quad 024,\quad 234 .
+\]
+They are produced by first merging two adjacent intervals
+in each half, then merging the two halves. At each of the
+four sides $01,12,23,34$ there may be an already constructed
+passage between the two pole triangles on that side.
+For the calculation below either all four passages are
+present, or all four are absent. They are disjoint and
+exterior to the three pairs. We want a passage between
+the owners at $A04,B04$ using the new cells and each
+given passage.
+
+\begin{lemma}\label{lem:five}
+If the five sites are noncoplanar, two additional strict
+flips suffice. They can be made in one round if
+$[0124]$ and $[0234]$ have the same strict sign.
+All inputs are among the three pairs or cells just created
+from them. All exposed contact triangles are preserved.
+\end{lemma}
+\begin{proof}
+We may reverse the order, exchange the poles and choose
+the orientation in~\eqref{eq:poles} again. At least one
+of $[0124],[0234]$ is nonzero since they share the
+noncollinear triple $024$. By these symmetries arrange
+$[0124]>0$.
+
+Suppose first that $[0234]>0$. Change $02$ to $14$ at $B$
+and $24$ to $03$ at $A$. These are forward flips on
+disjoint pairs of cells. Write $U=0124$ and $V=0234$
+for the two added cells. If there are no exterior passages,
+use the order
+\[
+       A034,\ A023,\ A012,\ U,\ V,\ B234,\ B124,\ B014 .
+\]
+If all four passages are present, write $\xrightarrow{ij}$
+for the passage at $ij$ in the indicated direction. Use
+\[
+ A034\xrightarrow{34}B234\xrightarrow{23}A023,\ V,\ U,\
+ B124\xrightarrow{12}A012\xrightarrow{01}B014 .
+\]
+The steps at commas share three labels. Figure~\ref{fig:five}
+shows the two pole layers.
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[picture]
+\foreach \i/\pole/\shift in {0/{\text{Initial pairs}}/-3.75,1/{A}/0,2/{B}/3.75}{
+\begin{scope}[shift={(\shift,0)}]
+\foreach \j in {0,...,4}
+ \coordinate (v\j) at ({-126+72*\j}:1.31);
+\draw (v0)--(v1)--(v2)--(v3)--(v4)--cycle;
+\draw[port] (v0)--(v4);
+\ifcase\i
+ \draw (v0)--(v2)--(v4);
+\or
+ \draw (v0)--(v2);
+ \draw[alt] (v2)--(v4);
+ \draw[route] (v0)--(v3);
+\or
+ \draw (v2)--(v4);
+ \draw[alt] (v0)--(v2);
+ \draw[route] (v1)--(v4);
+\fi
+\foreach \j in {0,...,4}{
+ \pgfmathtruncatemacro{\lab}{-126+72*\j}
+ \node[site,label=\lab:{$\j$}] at (v\j) {};}
+\node at (0,-1.92) {$\pole$};
+\end{scope}}
+\end{tikzpicture}
+\caption{A simultaneous change in the two pole layers when
+$[0124],[0234]>0$. Dashes show deleted diagonals. The
+passage runs between the two owners at $04$. These diagrams
+use the cyclic order of the sites. The rim itself can be
+nonplanar.}
+\label{fig:five}
+\end{figure}
+
+Suppose next that $[0234]\le0$. With no exterior passages
+change $02$ to $14$ in both layers by the forward and reverse
+moves described above. The order
+\[
+                 A014,\ A124,\ A234,\ B234,\ B124,\ B014
+\]
+works.
+
+For four exterior passages we need $[1234]<0$. To verify this
+directly, put $z_i=v_i-v_2$ and define
+$\omega(i,j)=\det(z_i,z_j,z_4)$, also using $z_A=A-v_2$.
+Pass to the two-dimensional quotient by $z_4$. Then
+$\omega(A,0),\omega(A,1)>0$ and $\omega(A,3)<0$ by
+\eqref{eq:poles}. We have
+\[
+                    \omega(0,1)>0,\qquad \omega(0,3)\ge0 .
+\]
+In the quotient write $z_1=\lambda z_0+\mu z_A$. The
+signs give $\lambda>0$ and $\mu<0$, whence
+$\omega(1,3)>0$ and $[1234]=-\omega(1,3)<0$.
+Now make two forward flips at $B$, changing $02$ to $14$
+on $0124$ and then $24$ to $13$ on $1234$. The required
+order is
+\[
+ A024,\ 0124,\ 1234,\ B134\xrightarrow{34}A234
+       \xrightarrow{23}B123\xrightarrow{12}A012
+       \xrightarrow{01}B014 .
+\]
+All displayed orders use each current cell once. The moves
+change no boundary triangle of the three pairs taken together.
+\end{proof}
+
+\subsection{Scheduling all levels}
+
+\begin{proof}[Proof of the bounds in Theorem~\ref{th:fast}]
+In a round the number of axial cells can at best be halved
+with rounding up. This gives the lower bound.
+
+Write $m-1$ as a sum of distinct powers of two, largest first.
+Build a spine as in the proof of Theorem~\ref{th:short}.
+Use the powers in order as the numbers of leaves in the
+hanging subtrees, each of which is now a perfect binary tree.
+At spine depth $i$ the assigned power is at most $2^{h-1-i}$,
+so the tree has height at most $h$. Perform all merges as soon
+as both input intervals are available. This takes $h$ rounds.
+
+A hanging subtree of size $2^j$ needs a passage between the
+two pole triangles on its closing side, unless $j=0$ when
+there is nothing to insert. For $j=1$ its one pair suffices.
+For $j\ge2$ group its top two levels. Four blocks of equal
+size $2^{j-2}$ meet along the five ordered sites of
+Lemma~\ref{lem:five}. The internal nodes of these two
+levels give the three pairs in that lemma. For $j=2$
+use its version with no exterior passages. For $j>2$
+the four smaller blocks supply their passages recursively.
+The resulting passage can replace the step across the
+parent pair on the spine, just as in Lemma~\ref{lem:comb}.
+
+The construction of the order is recursive but the flip
+schedule does not wait for the smaller passages to be
+finished. The three pairs in a group are available by
+round $j$, counting from the original leaves. Perform its
+extra moves in rounds $j+1,j+2$, or in round $j+1$ alone
+when the signs permit. No move in a group uses any cell
+from a smaller group. No extra move uses an axial cell.
+The common contact faces stay fixed. Hence all stated
+overlaps in time are legal. The largest $j$ is at most
+$h-1$, so the schedule has the claimed depth. The same
+proof works when only the groups actually used have
+noncoplanar five-sets. Each two additional moves can be
+charged to three distinct merges, proving the work bound.
+
+In the range $h\ge2$ and $m\le 3\cdot2^{h-2}$, put $2^{h-2}$
+leaves in the first hanging subtree. Use the distinct binary
+summands of $m-1-2^{h-2}$ down the rest of the spine. This
+remainder is less than $2^{h-1}$, so the height is still at
+most $h$. Every hanging subtree now has height at most $h-2$.
+All extra moves therefore finish by round $h$, even when a
+group needs two successive moves.
+\end{proof}
+
+All increasing quadruples have the same strict sign on
+the integer moment curve $(t,t^2,t^3)$ with the parameters
+in the order $A,0,\ldots,m,B$. This follows from the
+Vandermonde determinant. The supporting triples in this
+order are exactly the end site with two successive sites,
+as one sees by the signs of the cubic with these three
+zeros. Thus these examples have the required facets and
+attain depth $h$.
+
+\subsection{Why the extra round can be necessary}
+Take $m=8$ and
+\[
+ \begin{split}
+ A&=(0,0,K_0),\qquad B=(0,0,-K_0),\\
+ v_i&=\bigl(i+1,100-(i+1)^2,2(i-6)^4+(i-6)^3\bigr)
+               \qquad(0\le i\le8).
+ \end{split}
+\]
+For all sufficiently large $K_0$ this is a convex fan.
+One explicit choice, verified by the facet tests of~\cite{code},
+is $K_0=10^{15}$.
+Divide the last coordinate by $K_0$ and use the planar
+example of Section~\ref{sec:convex} in the limit. Its
+triangular facets are strictly supporting, so they
+persist. Quadruples involving one or both poles are
+nonflat for large $K_0$ by the projected triples and the
+distinct rays in that example. On an increasing rim
+quadruple with indices $i,j,k,l$, the determinant is the
+negative Vandermonde product times
+\[
+                       2(i+j+k+l-24)+1 .
+\]
+Indeed after translating the abscissae by $6$ in the
+index variable, the leading quadratic coefficient in
+the second coordinate is $-1$ and the third divided
+difference of $2x^4+x^3$ is twice the sum of the arguments
+plus one. In particular the rim has no flat quadruple
+and $[4568],[4678]$ have opposite signs.
+
+We prove the exact statement at $m=8$ in any realization.
+If $[4568]$ and $[4678]$ have the same strict sign, the
+construction uses three rounds and nine flips. Indeed the
+hanging subtrees have four, two and one leaves, so the
+only application of Lemma~\ref{lem:five} is on $4,\ldots,8$.
+In every realization four rounds and seven flips suffice
+by $R(8)=4$.
+
+Three rounds would have to halve the axial count at
+every step. All merges are therefore forced, halving
+consecutive blocks in the unique perfect matching of
+the current interval list. In the second round, the
+pairs from the first round occupy triangles sharing at
+most one site, and there are no rim cells. No extra
+flip is available. Outside the axial cells, which
+must all be used for merges, the two halves have only
+rim site $4$ in common among the rim vertices. Their
+cells share no triangular face, so extra moves in
+round three can act only within individual halves. In the half on
+$4,\ldots,8$, use local labels $0,\ldots,4$. Its pairs
+are exactly the initial three of Lemma~\ref{lem:five}.
+There is no reverse move in these pairs, since a reverse
+move using one pole would require a rim cell. The
+only possible forward moves use the two internal
+diagonals, each at a pole determined by its bracket.
+A zero bracket forbids the corresponding move. For
+opposite signs both moves need the same cell on $024$.
+Thus two simultaneous moves are possible precisely
+for the same strict sign.
+
+This half contains neither end of the required passage
+and communicates only across $A04,B04$. It must therefore
+admit a passage between those contacts. With no extra
+flip it fails by the two-child argument of
+Lemma~\ref{lem:comb}. For one flip we may by symmetry
+assume that $B$ changes $02$ to $14$. The contacts now
+belong to $A024$ and $B014$. The two cells $A234,B234$
+of degree two force
+\[
+                      A024,\ A234,\ B234,\ B124 .
+\]
+The remaining cell $A012$ has neighbors only $A024$
+and $0124$ within this half. It too has degree two,
+so it would need the already occupied end $A024$.
+This requires at least two additional flips in a
+three-round repair. The simultaneous moves in
+Lemma~\ref{lem:five} and the preceding obstruction
+prove all assertions of Theorem~\ref{th:fast}.
+
+\section{Exact work at the halving bound}\label{sec:exact}
+
+Suppose $m=2^h$ with $h\ge1$. Put
+\[
+ e_j=\left\lfloor\frac{2^j}{3}\right\rfloor,\qquad
+ W_h=2^h-1+\sum_{j=1}^{h-1}e_j .
+\]
+The question here is how much work it costs to finish in
+$h$ rounds. The answer has a parity effect even on the
+moment curve.
+
+\begin{theorem}\label{th:exact}
+Every repair in $h$ rounds for the convex fan with
+contacts~\eqref{eq:contacts} uses at least
+\[
+              W_h+
+       \begin{cases}
+            1 & \text{if $h\ge3$ is odd},\\
+            0 & \text{otherwise}
+       \end{cases}
+\]
+flips. If all increasing rim quadruples have the same strict
+sign, the bound is attained in $h$ rounds. If no four rim
+sites are coplanar, this amount of work suffices in at most
+$h+1$ rounds.
+\end{theorem}
+
+For $h=2,3,4,5,6$ the resulting bounds are
+$3,9,18,40,81$, respectively. The proof first charges losses
+separately to subtrees. For odd $h$ the last merge imposes
+a further constraint on one of them.
+
+\subsection{Charging lost diagonals}
+
+\begin{proof}[Proof of the general lower bound]
+All axial cells must participate in merges in every round,
+forcing the perfect binary tree. Consider the reference mesh
+made by those merges alone. Let $S$ be its abstract polygon
+triangulation as in Section~\ref{sec:convex}. Call an internal
+diagonal $ik$ of $S$ retained if both $Aik$ and $Bik$ occur
+in the actual final mesh. Every such pair of faces was present
+immediately after the merge producing interval $[i,k]$.
+Even if other flips occur in that round, they cannot use
+its output cells. A lost diagonal thus requires a deletion
+of at least one of the two faces by an extra move.
+
+A forward move deletes at most one such face. All faces
+deleted in a reverse move contain the removed edge. That
+edge joins two rim sites since every edge from either pole
+is exposed. Only the diagonal with those two sites can
+therefore be charged to this move. It suffices to bound
+the number of lost diagonals.
+
+Cut the triangle tree of $S$ at retained diagonals. A component
+of $q$ nodes accounts for $q-1$ lost diagonals. In space take
+the union of the reference pairs in that component. Its boundary
+consists of triangles of the original hull, faces at retained
+cuts and possibly faces of $X$. All these triangles are present
+in the final mesh. Hence this union is filled by whole final
+cells. Indeed the interior of a final cell cannot cross any of
+the boundary triangles. By extremality the union contains no
+sites beyond the vertices of its reference pairs.
+
+Count the off-spine nodes having two internal children, and
+let $r$ be their number in the component. We claim
+\begin{equation}\label{eq:q}
+                              q-1\ge 2r/3 .
+\end{equation}
+This is immediate if the component meets the spine, since
+then $r\le q-1$. It also holds for $q\ge3$. Only $(q,r)=(1,1)$
+and $(2,2)$ require exclusion.
+
+In either case, the component has a cut above and every other
+side of its polygon is a cut to a child subtree. The two
+triangles of each cut are both used for passage steps.
+Indeed the subtree below that cut is a union of reference
+pairs bounded by those two triangles and hull facets.
+Its cells contain neither end and have just the two links
+to the rest.
+The part of the passage through each child
+subtree is one interval between its two links.
+
+For $q=1$ both pole cells are necessary, since $X$ is
+the only cell on $AB$ and is outside the component. Three
+steps at each pole cell would be required. For $q=2$ the
+component has four rim vertices. At each pole its section
+in the vertex figure is a convex quadrilateral. Its two
+triangles in the final link each own two sides, hence each
+pole cell already uses two steps across cuts. There is no
+step available to visit a cell avoiding both poles. Without
+such a cell the triangulations in the two pole layers must
+agree, since their internal bases must be paired. Take the
+triangle away from the upper cut. Its two sides on the
+quadrilateral lead to child subtrees. The two pole cells
+at this triangle together with the two child intervals
+form a forced cycle, impossible in a path. This proves
+\eqref{eq:q}.
+
+
+The hanging subtrees have $2^j$ leaves for $0\le j<h$.
+For $j\ge1$ such a subtree has
+$r_j=2^{j-1}-1$ nodes with two internal children.
+A component missing the spine lies within one hanging
+subtree, and we can charge its $q-1$ lost diagonals to
+that subtree. In a component meeting the spine, charge
+to each counted node the lost edge to its parent. This
+edge lies within the component because the component
+is connected. The charges are distinct. Thus each
+hanging subtree with $j\ge1$ accounts for at least
+\[
+                 \left\lceil 2r_j/3\right\rceil=e_j
+\]
+lost diagonals. Add the $2^h-1$ compulsory merges.
+\end{proof}
+
+\subsection{Why equality fails for odd height}
+
+\begin{proof}[Proof of the extra unit]
+Suppose $h\ge3$ is odd and the repair uses only $W_h$ flips.
+Every extra flip must delete a face on a distinct lost
+diagonal. In particular no face on a retained diagonal
+can disappear even temporarily after it is made. This
+also holds in reverse moves, by the charging argument.
+
+For analyzing the final mesh, do all merges first, keeping
+the relative order of the extra flips. This is possible
+because extra flips have no axial inputs or outputs. A
+later merge is on disjoint cells and commutes past such
+a flip. After the reordering the retained cuts form fixed
+barriers for the extra moves. Indeed every merge preserves
+the faces of those cuts once made, and an extra flip
+could delete one only by losing its charge. A move
+straddling a barrier would have to delete a triangle
+of it, since the interior of its support is connected.
+Thus a component of size $q$ receives exactly $q-1$ moves.
+
+The top hanging subtree has $j=h-1$ even. Its closing
+diagonal is retained. Its interval is formed in round
+$h-1$ and its axial cell takes part in the final merge,
+so no other move can remove either face on the interval
+ends. All components in this subtree avoid the spine.
+Here $r_j\equiv1\pmod 3$, so summing
+$3(q-1)-2r$ over these components gives $3e_j-2r_j=1$.
+Each summand is nonnegative by~\eqref{eq:q}. The zero
+summands come from $(q,r)=(1,0)$ or $(3,3)$, and the
+single unit comes from $(2,1)$ or $(4,4)$.
+
+In case $(2,1)$ there is one branching node with a terminal
+child. The pair at the parent has two contacts above
+and two at the other child, whose entire passage takes
+the place of the unaltered child pair in the eight-sector
+argument of Section~\ref{sec:fast}. In detail, a single
+flip on the common side changes just one pole layer.
+At the unchanged pole the terminal cell has degree two,
+with links to the parent and the new rim cell. Its step
+to the parent is forced. But that parent cell must already
+use the links at the upper cut and at the other child.
+This is impossible.
+
+For $(4,4)$ keep only the nodes having two internal children.
+They form a perfect binary tree with $j-1$ levels, an odd
+number. They must be partitioned into connected triples
+and one connected four-set. The four-set consists of
+some node, one child and both children of that child.
+Here is the divisibility argument. If the top belongs to
+the four-set, each child subtree has size divisible by
+three, so all three further members come from one child
+subtree. Each of that child's two subtrees has size
+congruent to one, so each contributes its root. If the
+top belongs to a triple, the child subtree without the
+four-set contributes zero members, again by divisibility.
+The triple uses one child and one of its children. The
+sibling of that grandchild heads a subtree of size
+congruent to one which has lost no nodes to the triple.
+It must contain the four-set. Repeat there. A one-level
+tree cannot contain a four-set.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[picture]
+\begin{scope}[shift={(-4.15,0)},x=.68cm,y=.68cm]
+\coordinate (a) at (0,3.1);
+\coordinate (b) at (-.85,1.85);
+\coordinate (c) at (-1.58,.6);
+\coordinate (d) at (-.12,.6);
+\draw[route] (a)--(b)--(c) (b)--(d);
+\draw[alt] (a)--(.92,1.85) (c)--(-2.1,-.1) (c)--(-1.08,-.1)
+ (d)--(-.65,-.1) (d)--(.4,-.1);
+\foreach \t/\lab in {a/045,b/024,c/012,d/234}
+ \node[boxn] at (\t) {$\lab$};
+\end{scope}
+\foreach \x in {0,3.92}{
+\begin{scope}[shift={(\x,1)}]
+\foreach \i in {0,...,5}
+ \coordinate (v\i) at ({-120+60*\i}:1.24);
+\draw (v0)--(v1)--(v2)--(v3)--(v4)--(v5)--cycle;
+\draw[port] (v5)--(v0);
+\ifdim\x pt=0pt
+ \draw[route] (v0)--(v2)--(v4)--cycle;
+\else
+ \draw[route] (v1)--(v3)--(v5)--cycle;
+\fi
+\foreach \i in {0,...,5}{
+ \pgfmathtruncatemacro{\ang}{-120+60*\i}
+ \node[site,label=\ang:{$\i$}] at (v\i) {};}
+\end{scope}}
+\end{tikzpicture}
+\caption{The exceptional four-set and its only two possible
+polygon triangulations. The upper cut is on $05$. Each of
+the five other sides leads to a child interval.}
+\label{fig:four}
+\end{figure}
+
+The two possible initial triangulations of the component,
+with local rim labels $0,\ldots,5$, are therefore
+\[
+        012,\ 024,\ 234,\ 045
+        \qquad\text{or}\qquad
+        015,\ 135,\ 123,\ 345 .
+\]
+Each has three available moves in the budget. The desired
+passage, closed by a link at the upper cut, gives a
+Hamiltonian cycle after inserting one vertex for each of
+the six sides, joined to the two owners at that side.
+The five child intervals are represented by five of these
+vertices. Figure~\ref{fig:four} shows the two configurations.
+
+In this component each of the three moves must be the first
+loss of a different original diagonal. None can be a reverse
+flip. To lose a pole triangle on $ik$ in such a flip would
+require deleting edge $ik$, since all pole edges are exposed.
+Just before the first loss, $Aik$ and $Bik$ are both present
+and internal. Their four owners are distinct, since the
+component contains no axial cell. Hence $ik$ cannot be
+removed by a three-cell move.
+
+In both triangulations a central triangle is surrounded
+by three ears. Each ear is a triangle with two sides on
+the hexagon. If all three moves are in one pole layer,
+the three ear cells at the other pole already use two
+exterior links each. This leaves its central cell at most
+one available neighbor, across the base.
+
+Otherwise name the pole with just one move $A$. Its move
+flips a diagonal between the central triangle and one ear,
+giving two new pole cells and a rim cell. The other two
+ear cells at $A$ use two exterior links each. At $B$ the
+ear opposite the changed one survives. Its only internal
+diagonal has already been charged to the move at $A$, so
+neither of the two moves at $B$ can use the ear. The two
+exterior links on that ear force a path between the two
+new $A$-cells through the ear cell at $B$. Each new cell
+has just two remaining possibilities for a step, namely
+the other new pole cell and the rim cell of the move at
+$A$. Indeed its remaining lateral neighbor is one of
+the two saturated ears. Both ways of completing the
+degrees close a proper cycle. This excludes the last
+possible unit summand, independently of the rim signs.
+\end{proof}
+
+\subsection{Attaining the bound}
+
+In the next proof a block of $2^j$ consecutive leaves has
+height $j$. Number its boundary sites locally as needed.
+As in Lemma~\ref{lem:five}, the notation $\xrightarrow{ab}$
+uses the previously supplied passage at the indicated side.
+For the displayed local paths take the pole signs in
+\eqref{eq:poles} and positive increasing rim determinants.
+If all rim signs are negative, exchange the poles and
+reverse the orientation of space. The specified final
+pole may be either one.
+
+\begin{proof}[Completion of Theorem~\ref{th:exact}]
+Use the compulsory perfect tree. The hanging subtree of
+height zero needs no change. For odd $j$ use the schedule
+of Theorem~\ref{th:fast} in the hanging subtree. It gives
+a passage between the two pole triangles at its closing
+side. The number of extra moves is $e_j$, since $e_1=0$
+and for odd $j\ge3$ we have $e_j=2+4e_{j-2}$.
+These moves are complete by round $j+1$.
+
+For even $j\ge2$ with $j<h-1$ we can also use the parent
+pair on the spine. Label the four relevant rim sites
+in order $0,1,2,3$, so the spine pair is on $013$,
+the root pair of the hanging subtree is on $123$, and
+the two child blocks of odd height $j-1$ lie on $12,23$.
+In round $j+2$, after the spine pair is made, replace
+\[
+         A013,\ A123\quad\longrightarrow\quad
+                        A012,\ A023,\ 0123 .
+\]
+The two orders
+\[
+\begin{aligned}
+ &B013,\ 0123,\ A023\xrightarrow{23}B123\xrightarrow{12}A012,\\
+ &A023\xrightarrow{23}B123\xrightarrow{12}A012,\ 0123,\ B013
+\end{aligned}
+\]
+both go from the pole triangles on $03$ to the opposite
+pole on $01$. Thus either direction of pole change remains
+available at this spine node. The number of extra moves
+is $1+2e_{j-1}=e_j$.
+
+Only the case $j=h-1$ even and positive remains. This block
+must finish by round $j+1$, too soon to use its parent.
+We construct a passage within the block between the two
+pole triangles at its closing side, costing $e_j+1$ extra
+moves. For $j=2$ use the two simultaneous moves of
+Lemma~\ref{lem:five}. For $j\ge4$ cut the block into four
+subblocks from left to right with heights
+\[
+                         j-2,\quad j-3,\quad j-3,\quad j-1 .
+\]
+Their sizes sum to $2^j$ and they occur in the perfect
+tree. Apply the present construction recursively to the
+first and the odd construction to the other three. The
+three remaining pairs have triangles $123,013,034$,
+where $0,\ldots,4$ denote the five division sites.
+In round $j+1$ perform
+\[
+\begin{aligned}
+     A013,\ A123 &\longrightarrow A012,\ A023,\ 0123,\\
+     B013,\ B034 &\longrightarrow B014,\ B134,\ 0134 .
+\end{aligned}
+\]
+The two inputs are disjoint. The passage is
+\[
+ A034\xrightarrow{34}B134,\ 0134,\ 0123,\ A023
+ \xrightarrow{23}B123\xrightarrow{12}A012\xrightarrow{01}B014 .
+\]
+Including the recursive calls, the number of extra moves is
+\[
+                 (e_{j-2}+1)+2e_{j-3}+e_{j-1}+2=e_j+1 .
+\]
+
+The schedules use disjoint sets of pairs. A hanging
+subtree uses its parent only in the second case, and
+each spine node has just one hanging subtree. The moves
+preserve the two triangles at every side used to join
+the indicated paths. At each spine node we change poles
+once, either by the two displayed choices on four sites
+or by crossing the pair with a possible insertion. Starting
+from $X$, choose the first pole to finish at the required
+one on $01$. All moves fit within $h$ rounds. The extra
+unit occurs exactly when $h\ge3$ is odd.
+
+Finally suppose merely that no four rim sites are coplanar.
+In a block of odd height and in the base case $j=2$ of
+the last construction, Lemma~\ref{lem:five} works in at
+most two extra rounds per group. The single flip using
+the spine parent is available at one pole. Name this
+pole $A$ locally, since the two orders allow either
+entrance pole.
+
+For the remaining configuration $123,013,034$ at even
+height $j\ge4$, the four child passages are all present.
+Add a temporary fifth link between the owners on $04$.
+Use the cyclic order $1,2,3,4,0$ as the local numbering
+$0,1,2,3,4$. The three pairs now have exactly the form
+of Lemma~\ref{lem:five}. The pole signs on triples are
+preserved under a cyclic change of order. Apply the
+four-passage case, closing the resulting order by the
+link at the new closing side. Remove the temporary link
+at the original side $04$ to recover the desired passage.
+This costs the same two flips in at most two rounds.
+As before the groups have disjoint inputs. Each finishes
+by round $j+2$ for its height $j\le h-1$. Thus the same
+work suffices by round $h+1$.
+\end{proof}
+
+\section{Verification and limitations}
+
+The accompanying programs~\cite{code} use integer arithmetic
+for orientations and exact arithmetic for the projective
+examples. They realize Figure~\ref{fig:fan} with and without
+a boundary switch and reproduce Table~\ref{tab:hist} and the four
+exceptional histories. A separate calculation tests the two
+small patches by enumerating tetrahedra with the prescribed
+oriented boundary. It checks the entire dual graph of each
+filling in the seven-site example. For the parallel bounds
+the programs construct the two schedules, test both sides
+of each circuit, check simultaneous inputs and follow the
+passage through the resulting cells. For eight sectors the programs enumerate the three-round
+schedules that attain the necessary halving at each round.
+As an independent check of the last obstruction in
+Theorem~\ref{th:exact}, the programs generate every nonaxial
+strict move on the six rim sites and two poles of each
+configuration in Figure~\ref{fig:four} in moment-curve order. They allow both
+directions, including moves undoing a previous step.
+At depths $0,1,2,3$ the numbers of distinct meshes for
+either initial state are $1,3,9,15$. None admits a cycle
+with all six exterior links. The programs also replay
+the matching constructions on the moment curve through
+$1{,}024$ sectors. The proofs for arbitrary
+sizes use no extrapolation from these checks. The development has not been formalized in Lean.
+
+The upper bounds address two contact faces in a fixed
+region. In Corollary~\ref{cor:glue} the patches and their
+order are additional input. The seven-site example rules
+out using just the existence of strips as a general
+criterion for the local replacement. It does not rule
+out a different patch boundary or an order reentering
+the patch. It remains open here how to obtain compatible
+passages in every convex three-polytope. We also have
+no exact depth formula for a general nonplanar rim.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi developed the research framework, selected
+the problem, directed the investigation and set the requirements
+for exact geometry, verification and publication. OpenAI Codex
+developed the arguments, examples, figures, verification
+programs and manuscript. An independent review within the project checked
+the geometry and supplied the eight-sector classification,
+the single flip at a spine pair and the direct exclusion
+in Figure~\ref{fig:four}.
+
+\begin{thebibliography}{99}
+\bibitem{arm}
+N.~Abdul-Hadi,
+\proj{descent/parallel-arm-upper.md}{Logarithmic parallel depth
+from the three-arm pulling cone},
+Open Mathematics, problem~16, research note (2026).
+
+\bibitem{equator}
+N.~Abdul-Hadi,
+\proj{equator-layers.pdf}{Hamiltonian equators and positive polygon
+flips in convex three-polytopes},
+Open Mathematics, companion preprint (2026).
+
+\bibitem{paired}
+N.~Abdul-Hadi,
+\href{https://github.com/nazeeh111/open-mathematics/blob/main/problems/16-hamiltonian-tetrahedralization/paired-cycles.pdf}{\emph{Closing
+prescribed exterior paths around a bipyramid}},
+Open Mathematics, companion preprint (2026).
+
+\bibitem{stars}
+N.~Abdul-Hadi,
+\proj{star-routing.pdf}{Prescribed paths through an edge star in
+a tetrahedralization of a convex three-polytope},
+Open Mathematics, companion preprint (2026).
+
+\bibitem{tree}
+N.~Abdul-Hadi,
+\proj{descent/tree.md}{Exact flip distances from a tree dual},
+Open Mathematics, problem~16, research note (2026).
+
+\bibitem{arkin}
+E.~M. Arkin, M.~Held, J.~S.~B. Mitchell and S.~S. Skiena,
+\href{https://doi.org/10.1007/BF01782475}{\emph{Hamiltonian
+triangulations for fast rendering}}, The Visual Computer
+\textbf{12} (1996), 429--444.
+
+\bibitem{drs}
+J.~A. De Loera, J.~Rambau and F.~Santos,
+\href{https://doi.org/10.1007/978-3-642-12971-1}{\emph{Triangulations.
+Structures for Algorithms and Applications}},
+Algorithms and Computation in Mathematics, vol.~25,
+Springer, 2010.
+
+\bibitem{esc}
+F.~Escalona, R.~Fabila-Monroy and J.~Urrutia,
+\href{https://doi.org/10.1007/s40590-015-0080-8}{\emph{Hamiltonian
+tetrahedralizations with Steiner points}},
+Bol. Soc. Mat. Mex. \textbf{23} (2017), 537--547.
+
+\bibitem{code}
+Open Mathematics,
+\href{https://github.com/nazeeh111/open-mathematics/tree/main/problems/16-hamiltonian-tetrahedralization/fan-patches}{\emph{Hamiltonian
+passages through tetrahedra over a simple polygon}},
+programs and verification instructions, problem~16 (2026).
+
+\bibitem{si}
+H.~Si,
+\href{https://doi.org/10.20347/WIAS.PREPRINT.2554}{\emph{On monotone
+sequences of directed flips, triangulations of polyhedra, and
+structural properties of a directed flip graph}},
+WIAS Preprint 2554, Berlin, 2018.
+
+\bibitem{topp}
+The Open Problems Project,
+\href{https://topp.openproblem.net/p29}{\emph{Hamiltonian
+tetrahedralizations}}, Problem~29.
+\end{thebibliography}
+\end{document}

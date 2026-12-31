@@ -40,6 +40,74 @@ One construction begins with triangles on the surface. Pick a vertex $p$ and loo
 
 ## Which paper should I read?
 
+### What must the two ends do?
+
+**[Mixed wedges and Hamiltonian tetrahedralizations of convex three-polytopes](mixed-wedges.pdf)** · 23 pages · 8 figures
+
+Choose a vertex and remove it together with every vertex sharing a facet with it. How many edges of the remaining graph have to go to make it a forest? If the answer is at most two, the polytope has a traversal. Three are allowed if the graph is connected.
+
+[Figure 1](mixed-wedges.pdf#page=2) shows a family for which the walk can even close. Each cycle needs two consecutive vertices whose attached branches are trees, or three consecutive vertices for a quadrilateral. The remaining graph must be nonempty and connected, each edge in at most one cycle. [Figure 8](mixed-wedges.pdf#page=20) shows why the branches matter. Every available corner has a tree attached.
+
+[LaTeX](mixed-wedges.tex) · [arXiv source](mixed-wedges-arxiv.tar.gz) · [Checks](mixed-wedges/)
+
+**[Joining two four-cell stars in Hamiltonian tetrahedralizations](paired-seams.pdf)** · 20 pages · 3 figures
+
+Imagine two paths that must survive a local change. Four specified triangles are their ends. To get a single cycle each new passage must join different paths. [Figure 1](paired-seams.pdf#page=2) marks the four contacts. A strict crossing under the hypotheses of Theorem 2.1 needs exactly three flips. [Figure 3](paired-seams.pdf#page=15) shows a flat case where neither diagonal works. If we free the ends, this same example has a walk.
+
+[LaTeX](paired-seams.tex) · [arXiv source](paired-seams-arxiv.tar.gz) · [Checks](paired-seams/)
+
+**[Degree-four insertion and Hamiltonian tetrahedralizations of four-connected polytopes](four-connected-loss.pdf)** · 21 pages · 8 figures
+
+One new vertex hides two neighboring triangles. Allow every tetrahedron on their common edge to change at no cost. Even then, in examples with $58k+54$ vertices, at least $3k$ old tetrahedra elsewhere must disappear for a path, and $6k$ for a cycle. Both numbers are attained while keeping the entire set on that edge. [Table 1](four-connected-loss.pdf#page=2) compares these costs with the cost of prescribing an endpoint before the insertion.
+
+[LaTeX](four-connected-loss.tex) · [arXiv source](four-connected-loss-arxiv.tar.gz) · [Checks](four-connected-loss/)
+
+### How much of a walk can we keep?
+
+**[Windows and pinches in Hamiltonian tetrahedralizations](window-meshes.pdf)** · 23 pages · 10 figures
+
+Count the interior edges in each tetrahedron of one mesh. If every count is at most two, the polytope has a traversal using at most $2n-7$ tetrahedra on its $n$ vertices. A diagonal drawn on a polygonal facet does not count. If the original dual contains a cycle the new traversal can close.
+
+[Figure 1](window-meshes.pdf#page=2) shows why two edges meeting at a vertex need extra work. The rings around them share two cells and the triangle between them. The two cells can have a nonconvex union. [Figure 4](window-meshes.pdf#page=9) distinguishes the geometric possibilities. A piece with this property can replace one visit across a full triangular section in any traversed host. This extends the cactus result below.
+
+[LaTeX](window-meshes.tex) · [arXiv source](window-meshes-arxiv.tar.gz) · [Checks](window-meshes/)
+
+**[Prescribed turns in matched subdivisions and Hamiltonian tetrahedralizations](cap-turns.pdf)** · 17 pages · 4 figures
+
+Join tetrahedra and bipyramids along triangles. Select edges so that no two selected edges belong to the same triangle on the resulting boundary. At each selected edge replace the two neighboring triangles by a strip with two rows. The paper also allows the two triangles to form a quadrilateral facet. Every convex realization has a traversal.
+
+At a triangular opening we can ask which two sides the walk uses. The [three disks in Table 2](cap-turns.pdf#page=13) are the smallest in the stacked family where one, two or all three choices fail on the original cones. All three choices can be restored in the largest example with one flip for the requested pair. A second calculation finds the same minima by [coloring the disk](cap-turns/coloring.md).
+
+[LaTeX](cap-turns.tex) · [arXiv source](cap-turns-arxiv.tar.gz) · [Checks](cap-turns/)
+
+**[Vertex insertion and the cost of preserving a Hamiltonian tetrahedralization](branching-edges.pdf)** · 16 pages · 6 figures
+
+When new vertices are added, count the connected groups they form using just the original edges of the final polytope. Suppose there are $m$ groups, $b$ earlier cells disappear and the walk spends $s$ separate intervals outside the earlier mesh. Then $m\le 2b+s$ if any earlier cell survives. Add one to the right side if none survives. Both bounds are sharp.
+
+[Figure 4](branching-edges.pdf#page=7) shows a construction at two adjacent faces that creates eight more places to repeat it. The resulting polytopes have no separating triangle. Even the best vertex order forces a cost $b+s$ growing at least logarithmically at some stage. A matching order keeps the cost logarithmic and has a cyclic walk at every stage from six vertices on.
+
+[LaTeX](branching-edges.tex) · [arXiv source](branching-edges-arxiv.tar.gz) · [Checks](branching-edges/)
+
+### When can a branch replace one visit?
+
+**[Hamiltonian tetrahedralizations from cactus duals](cactus-meshes.pdf)** · 16 pages · 8 figures
+
+Picture four loops, each attached at a different corner of a square. A walk that enters one of these loops cannot leave it without revisiting the corner. With just two ends to spend, the walk cannot visit all four loops. [Figure 1](cactus-meshes.pdf#page=2) shows the obstruction.
+
+The way out is to change the tetrahedra. Suppose any two simple cycles of the dual meet in at most one cell. Such a graph is called a **cactus**. On $n$ vertices the paper constructs a new mesh with a walk through at most $2n-7$ cells. If the original dual had any cycle, the new walk closes. [Figure 5](cactus-meshes.pdf#page=8) shows the two kinds of passage used in the proof.
+
+A plane may cut off a piece of this kind along a triangle with three original vertices. Then the walk through the other side can stay in place except at the one cell against the triangle. The replacement keeps the faces where the walk enters and leaves that cell. This also works for polygonal facets.
+
+[LaTeX](cactus-meshes.tex) · [arXiv source](cactus-meshes-arxiv.tar.gz) · [Checks](cactus-meshes/)
+
+**[Hamiltonian passages through tetrahedra over a simple polygon](fan-patches.pdf)** · 23 pages · 6 figures
+
+Project a patch of triangles from the vertex used to cone them. Suppose the polygon in that view can be triangulated as a single strip between the required sides. With at most six sites a passage exists in space if the far diagonals may be chosen. A seven-site example strands four cells after two forced steps.
+
+How quickly can we repair a fan of tetrahedra with both contacts at one end? In the example with sixteen sectors on the moment curve, fifteen flips are enough and every such repair takes at least five rounds. Finishing in four rounds takes exactly eighteen flips.
+
+[LaTeX](fan-patches.tex) · [arXiv source](fan-patches-arxiv.tar.gz) · [Checks](fan-patches/)
+
 ### When can the paths close?
 
 Think of a bipyramid with two tips, one above the rim and one below. Its rim is a cycle of edges in space. Each rim edge belongs to two triangles, one at either tip. Mark that edge when a path outside the bipyramid already connects these triangles. We need to keep every such path as a single interval of our walk.
@@ -380,7 +448,7 @@ One round of disjoint flips can leave an unbounded number of paths necessary at 
 
 ## What has been checked
 
-All forty-seven papers above are author preprints. Each source contains its bibliography and vector figures. Each arXiv archive contains the standalone source, so no checkout is needed to typeset the paper. The separate checks link to the code and data needed to reproduce the computations. The [four figures in this guide](figures/) have their own source and a small exact test.
+All fifty-five papers above are author preprints. Each source contains its bibliography and vector figures. Each arXiv archive contains the standalone source, so no checkout is needed to typeset the paper. The separate checks link to the code and data needed to reproduce the computations. The [four figures in this guide](figures/) have their own source and a small exact test.
 
 Each of these manuscripts was reviewed in a separate Codex context. The programs were run again on copies of the release inputs. Both a clean direct build and a clean build from the unpacked archive produced the same PDF for each paper. The review is internal. The [Lean 4 record](lean/README.md) identifies exactly which statements have formal proofs. The general existence question has no formal proof here.
 

@@ -11,6 +11,24 @@
 
 The general problem remains open. For an overview, see [simple polytopes](simple/), [two planes](two-plane-join.md), [maximum degree four](noncofacial.pdf) and the [computer-assisted theorem through 21 vertices](four-cycle-cuts.pdf). Degrees in the maximum-degree theorem count the original edges of the polytope.
 
+### How many cycles remain away from one vertex?
+
+Choose a vertex $p$. Keep the vertices sharing **no facet** with $p$ and the original edges between them. Count the edges you would have to delete to leave a forest. This number is the cycle rank. The [mixed wedge theorem](mixed-wedges.pdf) gives a traversal when the count is at most two, or at most three if the retained graph is connected. A separate result gives a closed walk visiting each cell once for a family with arbitrarily many cycles and branches.
+
+The [illustrated guide](guide.md#what-must-the-two-ends-do) also gives an [exact joining test](paired-seams.pdf) for two four-cell stars and [sharp insertion costs](four-connected-loss.pdf) on four-connected hulls. A fixed set of required contacts can fail when an unrestricted walk still exists.
+
+### Two interior edges per cell
+
+Suppose there is **one** mesh in which no tetrahedron has more than two interior edges. The [two-edge theorem](window-meshes.pdf) constructs a traversal with at most $2n-7$ cells on $n$ vertices. It allows polygonal facets, two edges meeting inside one triangle and arbitrary branching. If the initial dual contains a cycle, the constructed walk closes. At a full triangular section, this whole class can be inserted into a single visit on the other side. A polytope of minimum degree five cannot meet the mesh hypothesis.
+
+The [guide](guide.md#how-much-of-a-walk-can-we-keep) also describes [subdivisions into strips](cap-turns.pdf) and [how much of an earlier mesh can survive](branching-edges.pdf). All three proofs have [supporting Lean checks](lean/README.md#two-interior-edges-per-cell-and-two-insertion-problems).
+
+### When can a whole piece be inserted?
+
+The [cactus theorem](cactus-meshes.pdf) starts with any mesh where no triangle contains two interior edges. It gives a traversal with at most $2n-7$ cells on $n$ vertices. If the starting dual has a cycle the new walk can close. Such a piece can also replace **one visit** across a full triangular section of an arbitrary traversed mesh, keeping its two contacts. The [illustrated example](cactus-meshes.pdf#page=2) shows why a change of mesh matters.
+
+For a patch projecting to a simple polygon, [the passage theorem](fan-patches.pdf) gives a sharp six-site guarantee from a strip in projection. It also bounds the number of simultaneous rounds of flips in a convex fan. The [guide](guide.md#when-can-a-branch-replace-one-visit) links the examples and explains the assumptions.
+
 ### When can a walk return to its start?
 
 [Two drawings of a seven-sided rim](paired-cycles.pdf#page=13) show why this depends on the exact coordinates. The [cycle criterion](paired-cycles.pdf) treats any number of exterior paths, each joining the two triangles on one rim edge of a convex bipyramid. On a nonplanar rim of seven or more vertices they always close. On a planar rim at most two close. Open paths are always possible under this pairing. The [algorithms](paired-cycles/) construct optimal fillings.

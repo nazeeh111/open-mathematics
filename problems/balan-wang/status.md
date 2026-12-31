@@ -36,6 +36,8 @@ A second check on 29 December covered 31 tips, including [main at e16b8ad](https
 
 A later check covered 31 tips at [main 1b711e7](https://github.com/nazeeh111/open-mathematics/tree/1b711e7c43e85bd53eb555401bd2df62fd380f6e) on 29 December, matching the remote listing. The scan read 10,073 distinct text and source blobs totaling 312,920,863 bytes. Matches outside the study and indices concerned other problems. The [Formal Conjectures issue](https://github.com/google-deepmind/formal-conjectures/issues/10116) still had zero comments and [PR 10117](https://github.com/google-deepmind/formal-conjectures/pull/10117) was a draft with an unfinished proof. Both problem trackers above still listed the unrestricted question as open.
 
+On 30 December the repository scan covered 32 branch tips with [main at e1d2765](https://github.com/nazeeh111/open-mathematics/tree/e1d2765b8e0179e32bf91a955d946ac270055c89). It read 10,277 distinct text and source blobs totaling 317,112,367 bytes. A further check of issue 10116 and draft PR 10117 found no completed proof. TheoremDB and Clopen continued to list the deterministic question as open.
+
 No proof meeting the unrestricted statement was located in these checks. A search cannot exclude unpublished work or other formulations missed by indexing.
 
 ## Which random results apply
@@ -55,6 +57,10 @@ $$
 $$
 
 The desired denominator is $m$, with a strictly positive limit inferior. The all-dimension [two-circle examples](elliptic.pdf) require any universal exponential base to exceed $0.4784266948571$.
+
+A separate [result on two determinants](spread.pdf) applies to every full-spark real array with the ratio of columns to rows bounded away from both zero and one. At the critical count the largest absolute determinant divided by the smallest is at least $\exp(c\sqrt m/\log m)$. This holds after every positive row scaling. A different argument shows that some absolute determinant is below the root mean square by a factor of at least $\exp(c' m^{1/3})$ for large $m$. A product of singular values can be small without an exponentially small factor. The two witnesses may also be many row exchanges apart. [Blanchi](https://hexagonmath.org/2612.09656v1) studies a related mean logarithmic deficit.
+
+For the [search problem](spread/) a random starting set gives a certified upper bound of root mean square $O(m^{-2})$ at unit row cap. A list of square tests chosen before the array is known needs at least order $m^2$ entries at this scale and exponentially many at an exponential scale. The proof adapts the polynomial principle of [Glazyrin, Karasev and Polyanskii](https://arxiv.org/abs/2112.05382) to subspaces. A full-spark integer construction protects all chosen tests. The bound does not limit searches that use the rows to choose the tests.
 
 For an $m$-set $B$ put $p_B=|\det A_B|$ and define the largest single exchange ratio
 

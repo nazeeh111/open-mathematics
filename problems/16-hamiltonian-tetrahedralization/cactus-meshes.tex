@@ -1,0 +1,1303 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass{amsart}
+\usepackage{amsmath,amssymb,booktabs,microtype,tikz}
+\usetikzlibrary{calc,arrows.meta}
+\usepackage[pdfusetitle,hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\DeclareMathOperator{\conv}{conv}
+\definecolor{navy}{RGB}{14,73,102}
+\definecolor{redline}{RGB}{149,57,16}
+\tikzset{sketch/.style={font=\footnotesize,line cap=round,line join=round},
+  dot/.style={circle,fill=black,inner sep=1.3pt},
+  walk/.style={draw=navy,line width=1.1pt},
+  other/.style={draw=redline,line width=1.1pt},
+  ring/.style={draw=black!70,line width=.6pt},
+  nodecell/.style={draw=black,circle,fill=white,minimum size=13pt,
+          inner sep=1pt,font=\scriptsize},
+  arrow/.style={-{Stealth[length=5pt,width=4pt]}}}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+
+\title[Hamiltonian tetrahedralizations from cactus duals]{Hamiltonian tetrahedralizations\\ from cactus duals}
+\author{Nazeeh Abdul-Hadi}
+\date{December 30, 2026}
+\subjclass[2020]{Primary 52B45, 05C45. Secondary 52B10}
+\keywords{Hamiltonian path, tetrahedralization, convex polytope,
+cactus graph, triangular section, edge star}
+
+\begin{document}
+\begin{abstract}
+Suppose a convex three-polytope with $n$ vertices admits a
+tetrahedralization on its vertices in which no triangle contains
+two interior edges. We construct a vertex tetrahedralization with
+at most $2n-7$ cells and a Hamiltonian path in the face-adjacency
+dual. If the given dual contains a cycle, we obtain a Hamiltonian
+cycle. The hypothesis says exactly that the given dual is a cactus.
+The construction allows polygonal facets, coplanarities and
+arbitrarily branching trees of intersecting edge stars.
+The key local step supplies a spanning path between two prescribed
+triangles of a chamber, using at most $2n-8$ cells for a chamber
+of order $n$. Across a full triangular section every such cactus
+piece can replace a single visit in a traversal of the other side.
+\end{abstract}
+\maketitle
+
+\section{A condition on one mesh}
+
+Can every convex three-polytope be tetrahedralized on its vertices
+so that one can walk from cell to cell across triangular faces
+and visit every cell exactly once? This is Problem~29 of the
+Open Problems Project~\cite{topp}. We give a sufficient condition
+that can be checked on one tetrahedralization, even if the walk
+is impossible on that tetrahedralization.
+
+A \emph{mesh} is a covering of a convex three-polytope $P$ by
+positive-volume tetrahedra on its vertices, called \emph{cells}.
+The intersection of two cells must be the convex hull of their
+common vertices, possibly empty. A mesh edge is \emph{interior}
+if its relative interior lies in the interior of $P$. A diagonal
+of a polygonal facet is a boundary edge for this convention.
+The \emph{dual} has one node for each cell and one edge for each
+shared triangle. A traversal is a Hamiltonian path in this dual.
+A connected graph is a \emph{cactus} if any two distinct simple
+cycles meet in at most one vertex.
+
+\begin{theorem}\label{main}
+Let $P$ have $n$ vertices and a mesh whose dual is a cactus.
+Equivalently, suppose it has a mesh in which every triangle
+contains at most one interior edge. There is a mesh of $P$
+with at most $2n-7$ cells admitting a traversal. If the given
+dual contains a cycle, the constructed order can be closed.
+\end{theorem}
+
+The restriction permits two opposite interior edges in a cell.
+Each interior edge is surrounded by a ring of cells. Two rings
+can share one cell, and a ring may meet other rings at every
+one of its cells. Figure~\ref{fig:obstruction} shows why visiting
+one ring at a time in the given dual need not work.
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[sketch]
+\begin{scope}[xshift=-2.65cm]
+\coordinate (a) at (-.86,.75);
+\coordinate (b) at (.86,.75);
+\coordinate (c) at (.86,-.75);
+\coordinate (d) at (-.86,-.75);
+\draw[walk] (a)--(b)--(c)--(d)--cycle;
+\foreach \v/\angle in {a/135,b/45,c/-45,d/-135}{
+ \coordinate (l) at ($(\v)+(\angle+42:.92)$);
+ \coordinate (r) at ($(\v)+(\angle-42:.92)$);
+ \draw[ring] (\v)--(l)--(r)--cycle;
+ \node[dot] at (l) {};
+ \node[dot] at (r) {};
+ \node[nodecell] at (\v) {$\v$};}
+\end{scope}
+\begin{scope}[xshift=2.6cm]
+\node[nodecell] (o) at (0,0) {$R$};
+\foreach \v/\angle in {a/135,b/45,c/-45,d/-135}{
+ \node[nodecell] (leaf) at (\angle:1.9) {$R_{\v}$};
+ \draw[ring] (o)--node[above] {$\v$} (leaf);}
+\end{scope}
+\end{tikzpicture}
+\caption{Left, a cactus dual with a central ring and four
+pendant rings. A path covering a pendant ring must spend an
+endpoint there, so two endpoints cannot suffice. Right, the
+tree of rings. Each edge is labeled by the shared cell.}
+\label{fig:obstruction}
+\end{figure}
+
+\subsection{An insertion theorem}
+Write a string of vertices for its convex hull. A \emph{full
+triangular section} is an intersection of $P$ with a plane that
+meets its interior, when the intersection is a triangle whose
+corners are vertices of $P$. It cuts $P$ into two convex
+three-polytopes with no new vertices. The triangle is a facet
+of both. The \emph{owner} of a triangular facet in a mesh is its
+unique incident cell.
+
+\begin{theorem}\label{absorb}
+Let a full triangular section divide $P$ into $H$ and $Q$.
+Suppose $Q$ has a mesh with cactus dual. In any traversal of
+a mesh of $H$, the visit to the owner of the section can be
+replaced by one interval that incorporates $Q$. The other
+cells and their order are retained, and each triangle used to
+enter or leave that visit is preserved. The result also holds
+for a Hamiltonian cycle, with a cycle as output.
+For $s$ vertices of $Q$ outside $H$ the number of cells increases
+by at most $2s$.
+\end{theorem}
+
+In particular any number of these pieces may be attached one
+at a time along full sections. The host in Theorem~\ref{absorb}
+has no restriction on its dual. The construction replaces the
+geometry only at the selected visit and in the attached piece.
+
+\begin{corollary}\label{minimal}
+In a counterexample to Problem~29 with as few vertices as
+possible, on each side of every full triangular section, every
+mesh has a triangle containing two interior edges of that side.
+\end{corollary}
+\begin{proof}
+Each side has fewer vertices than $P$, since some vertex lies
+strictly on the other side. Use minimality on the side opposite
+any proposed cactus piece and apply Theorem~\ref{absorb}.
+\end{proof}
+
+\subsection{Prior work and method}
+Arkin, Held, Mitchell and Skiena~\cite{arkin} introduced the
+question in the context of rendering. Chin, Ding and Wang
+\cite{chin} study pulling and shelling constructions.
+Escalona, Fabila-Monroy and Urrutia~\cite{esc} obtain
+Hamiltonian tetrahedralizations with Steiner points and give
+a limitation of pulling. Here all vertices retain their original
+coordinates and no additional points are used.
+
+Several previous results in this project concern the same
+problem. These include the simple-polytope and two-plane
+constructions~\cite{simple,planes}, the maximum-degree-four
+theorem~\cite{degree}, and the existence of spanning cycle
+covers when two vertices do not share a facet~\cite{cover}.
+The last conclusion allows several disjoint cycles.
+Earlier accounts of the data needed on a triangular section
+include~\cite{marked,turns}.
+
+We use the cactus decomposition and the four boundary contacts
+of~\cite{cactus,ports}. Those notes give a traversal for every
+simplicial hull with a cactus mesh. On polygonal hulls the
+separated-edge theorem~\cite{separated} permits one interior
+edge per cell, and the alternating construction~\cite{alternating}
+handles bridgeless cacti admitting a root for which each
+odd-depth ring has at most one child. Earlier results on
+absorption~\cite{path,assembly} include a chamber with one or
+two interior edges. The present construction allows arbitrary
+branching, arbitrary bridge trees and arbitrary polygonal
+facets simultaneously.
+
+The proof tracks two passages near a shared cell. One uses a
+whole branch, including the shared cell's volume. The other uses
+the branch outside the cell. To build the first passage, we
+sometimes cone the boundary of many descendant rings at once
+and use the second passage for just one child. Moving the apex
+one place lets us choose that child. This avoids assigning
+several simultaneous return paths to a single rim.
+
+\section{Cutting the mesh}\label{structure}
+
+We recall the geometric decomposition, with proofs to specify
+what remains valid at flat boundary triangles. A triangle in
+the triangulated boundary may be only part of a facet. We call
+it \emph{strict} if its plane supports the polytope and contains
+no other vertex. In particular a true triangular facet is strict.
+
+\begin{lemma}\label{cactus}
+The dual of a mesh is a cactus if and only if no triangle
+contains two interior edges. In this case its simple cycles
+are precisely the circular stars of the interior edges.
+\end{lemma}
+\begin{proof}
+Let $i,t,f$ be the numbers of interior edges, cells and interior
+triangles, respectively. The triangulated boundary sphere
+has $3n-6$ edges and $2n-4$ triangles. Counting triangle
+incidences and applying Euler's formula for the ball gives
+\[
+            t=n-3+i,\qquad f-t+1=i .
+\]
+The dual is connected by generic segments, so its binary cycle
+rank is $i$. Each interior edge gives a simple cycle, as seen
+on a small normal disk through an interior point of that edge.
+These cycles are distinct. At a cell the two successive faces of
+such a cycle determine the edge by intersection.
+
+Two interior edges in one triangle would give distinct cycles
+sharing both incident cells. Conversely, in the absence of such
+a triangle the $i$ cycles are edge-disjoint in the dual. They
+form a basis of its binary cycle space. A simple cycle must be
+one of them, since a union of more than one is disconnected or
+has degree at least four at some node. If two met in two nodes,
+an arc in one with its interior off the other could be completed
+in the other to a new simple cycle. This is impossible.
+\end{proof}
+
+A dual \emph{bridge} is an edge whose deletion disconnects the
+dual. Cutting at the corresponding triangles gives
+\emph{chambers}. We shall use this cut also for general meshes.
+
+\begin{lemma}\label{section}
+A bridge triangle is a full triangular section. The chambers
+are convex and form a tree across the cuts. Each cut triangle
+is a strict facet of both incident chambers.
+\end{lemma}
+\begin{proof}
+Every side lies on the boundary of $P$, since an interior side
+would put the dual edge on a cycle. In the plane of the triangle,
+which meets the interior of $P$, the supporting planes through
+the three sides give precisely the three halfplanes bounding
+the triangle. No further vertex can lie on the section by
+extremality. The cells separate to its two sides because the
+mesh is face to face. All cuts have disjoint relative interiors,
+and each chamber is cut out by the halfspaces of its incident
+sections. The tree assertion follows by contracting the
+components remaining after bridge deletion. The same halfspace
+description applies to the union of any connected subtree of
+chambers, using the sections at its exposed edges.
+\end{proof}
+
+\subsection{Rings and shared cells}
+Consider a nonsingleton chamber of a cactus mesh. Its dual is
+bridgeless. By Lemma~\ref{cactus} every cell belongs to one or
+two rings. A ring about $pq$ has the cells
+\[
+              pqv_i v_{i+1}\qquad(i\in\mathbb Z/m\mathbb Z),
+              \qquad m\ge3 .
+\]
+We call $pq$ its axis, $p,q$ its poles and the $v_i$ the rim.
+The rim labels are distinct since the link is a simplicial
+circle. We call a cell of the ring a sector.
+A shared cell $pqxy$ belongs to the rings about $pq$ and
+$xy$, since the two interior edges must be opposite. A sector
+belonging to a single ring is \emph{terminal}. Its two faces
+$pxy,qxy$ off the axis are boundary triangles of the chamber.
+Indeed every internal adjacency lies on a ring.
+
+Linking two rings at each shared cell gives a tree. For
+example, if it contained a circuit, follow the two incidences
+of the circuit through each ring using an arc in that ring.
+A shortest circuit would give a simple cycle distinct from all
+rings. Here the two shared cells in a ring are distinct since a
+cell can be in at most two rings, and there are no additional
+intersections along a shortest circuit.
+
+Root the tree at a ring. At its sector $pqxy$, a child ring
+about $xy$ contains the shared cell and the complementary chain
+\[
+              xy t_jt_{j+1}\quad(0\le j<\ell),\qquad
+              p=t_0,t_1,\ldots,t_\ell=q,\qquad \ell\ge2 .
+\]
+A child sector can have descendants of its own. In particular
+$\ell$ counts sectors outside the shared cell. The chain
+introduces exactly $\ell-1$ fresh vertices, disjoint from
+all earlier labels. To see this, first use formal labels.
+If there are $b$ rings, starting with $m+2$ labels for $m$
+cells and adding $\ell-1$ labels for each $\ell$ new cells
+gives $t+3-b$ labels in the chamber. All its vertices occur.
+Since $b=i$ within the chamber, this count equals its actual
+number of vertices. Hence no extra identifications occur. This
+is the label count of~\cite{cactus}.
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[sketch]
+\begin{scope}[xshift=-2.8cm]
+\coordinate (p) at (0,1.6);
+\coordinate (q) at (0,-1.6);
+\coordinate (x) at (-1.6,.02);
+\coordinate (y) at (.74,-.57);
+\coordinate (c) at (.8,.76);
+\fill[navy!9] (x)--(p)--(y)--(q)--cycle;
+\draw[dashed,black!55] (x)--(c)--(y) (c)--(p) (c)--(q);
+\draw[walk] (p)--(q);
+\draw[ring] (x)--(p)--(y)--(q)--cycle;
+\draw[other] (x)--(y);
+\foreach \v/\dir in {p/above,q/below,x/left,y/right}{
+ \node[dot] at (\v) {};
+ \node[\dir] at (\v) {$\v$};}
+\node[dot] at (c) {};
+\end{scope}
+\begin{scope}[xshift=2.32cm]
+\node[nodecell] (t) at (0,0) {$pqxy$};
+\foreach \j/\x/\y in {0/-1/1,1/-2/0,2/-1/-1,3/1/1,4/2/0,5/1/-1}
+ \node[nodecell] (n\j) at (\x,\y) {};
+\draw[walk] (t)--(n0)--(n1)--(n2)--(t);
+\draw[other] (t)--(n3)--(n4)--(n5)--(t);
+\node at (-.34,1.02) {$pqx$};
+\node at (.34,1.02) {$pxy$};
+\node at (-.34,-1.02) {$pqy$};
+\node at (.34,-1.02) {$qxy$};
+\node at (-1.24,1.5) {axis $pq$};
+\node at (1.24,1.5) {axis $xy$};
+\end{scope}
+\end{tikzpicture}
+\caption{A shared cell. Left, the axes $pq$ and $xy$ are
+opposite edges of that cell. Right, the two dual rings
+may have other lengths. Either side can be filled together
+with the shared cell if its two exposed triangles are kept.}
+\label{fig:shared}
+\end{figure}
+
+\begin{lemma}[Geometry at a shared cell]\label{shared}
+Cut an edge of the ring tree and include the shared cell
+$pqxy$ with each of the two sides. Both resulting regions
+are convex. On the side of the $xy$ ring, $pqx,pqy$ are
+strict facets. On the side of the $pq$ ring, $pxy,qxy$ are
+strict facets. The intersection of either side with the
+cells strictly on the other side is exactly its indicated
+pair of triangles and their subfaces.
+\end{lemma}
+
+\begin{proof}
+We give the ray argument of~\cite{articulation}.
+Write $B$ for the $xy$ side including $pqxy$. Only this one
+cell of $B$ contains an interior point $w$ of $pq$. Near $w$
+the region $B$ agrees with the wedge of the two halfspaces at
+$pqx,pqy$ containing $pqxy$. These triangles are the only
+interfaces with the rest. On a generic ray from $w$ neither
+of their planes can be crossed at positive distance. Hence
+membership in $B$ stays fixed up to the boundary of the
+convex chamber. Taking closures identifies $B$ with the
+intersection of the wedge and the chamber.
+
+The plane of $pqx$ supports $B$ and meets the open chamber at
+$w$. If $B$ extended farther along this plane, a boundary
+triangle of positive area on the same plane would be needed
+besides $pqx$. The other interface $pqy$ is not coplanar, and
+the remaining boundary triangles lie on supporting planes of
+the chamber. This proves strictness. The other assertions
+follow by exchanging the labels and observing that the cells
+containing any fixed point of the chamber are connected
+across triangular faces containing that point. For the last
+fact one may use a sufficiently small ball about the point
+and generic segments in its intersection with the chamber.
+\end{proof}
+
+This proof also applies to a connected subtree with the
+shared cell included at each cut. Intersect the corresponding
+wedges. The halfspaces omit the interiors of exactly the cells
+beyond the cuts, and all exposed interface triangles remain
+strict. In particular each ring alone is convex. When a
+branch is detached, the side retaining the shared cell
+exposes two new boundary triangles. Any replacement on that
+side uses the same two triangles. The two meshes then fit
+face to face. Indeed each intersection across the interface
+is a convex union of common faces, hence a common face.
+
+\section{Two paths on the boundary}\label{rows}
+
+The next lemma is an incidence statement. Even if two neighboring
+boundary triangles are coplanar, we still use their common
+edge. A boundary path visits triangles by common edges.
+A port is a specified edge of the patch boundary at which such
+a path starts or ends. A single triangle can join two distinct
+ports.
+
+Root the ring tree, and view a sector $pqxy$ together with all
+its descendants as a patch on the boundary. If it is terminal,
+its patch consists of $pxy,qxy$. Its four ports, in two rows
+and two columns, are
+\[
+                  \begin{matrix}
+                       px & py\\
+                       qx & qy .
+                  \end{matrix}
+\]
+If it has a child about $xy$, the patch is the chain of
+patches of that child away from $pqxy$. Indeed, the sector
+loses its two old exterior triangles, and successive child
+patches meet along $xt_j$ and $yt_j$. The new rows are $x,y$
+and the left and right ends are $p,q$. Thus the port array
+is transposed. The fresh labels of Section~\ref{structure}
+ensure these are exactly the identifications.
+
+A chain of patches has two covers of interest. One joins the
+two ports in each row. The other joins the two ports at each
+end. In either case the two paths must be disjoint and cover
+all triangles of the chain.
+
+\begin{lemma}\label{rails}
+Every patch and every nonempty chain permits the row cover.
+A patch with a child also permits the end cover, as does every
+chain of length at least two.
+\end{lemma}
+\begin{proof}
+These are the two four-port codes $01\mid23$ and $02\mid13$
+of~\cite{ports}. Here is a direct proof. A terminal patch
+has its row cover by two singletons. Row covers concatenate
+along both rows. For the end cover of a chain, if any patch
+has an end cover, put that cover there and continue the two
+paths to the ends of the chain using row covers elsewhere.
+If all patches are terminal, join the two triangles of the
+first patch at their common edge. On the remaining nonempty
+chain follow one row backwards to its first triangle, cross
+to the other row and return. See Figure~\ref{fig:rows}.
+
+Now induct from the leaves. A patch with a child consists of
+a chain of at least two smaller patches, transposed. The chain
+argument gives both covers and transposition interchanges them.
+\end{proof}
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[sketch,x=17pt,y=19pt]
+\foreach \s in {0,8.6}{
+\begin{scope}[shift={(\s,0)}]
+\foreach \i in {0,...,4} \draw[black!32] (\i,0)--(\i,1);
+\foreach \j in {0,1} \draw[black!32] (-.7,\j)--(4.7,\j);
+\end{scope}}
+\draw[walk] (-.7,1)--(4.7,1);
+\draw[other] (-.7,0)--(4.7,0);
+\begin{scope}[shift={(8.6,0)}]
+\draw[walk] (-.7,1)--(0,1)--(0,0)--(-.7,0);
+\draw[other] (4.7,1)--(1,1)--(1,0)--(4.7,0);
+\end{scope}
+\foreach \s in {0,8.6}{
+\begin{scope}[shift={(\s,0)}]
+\foreach \i in {0,...,4}\foreach \j in {0,1} \node[dot] at (\i,\j) {};
+\foreach \j/\r in {0/q,1/p}{
+ \node[left] at (-.7,\j) {$\r x$};
+ \node[right] at (4.7,\j) {$\r y$};}
+\end{scope}}
+\node at (2,-.95) {row cover};
+\node at (10.6,-.95) {end cover};
+\end{tikzpicture}
+\caption{Five terminal patches in a chain. Each dot represents
+a boundary triangle. In the second cover the first pair of
+triangles returns to the left and all others return to the right.}
+\label{fig:rows}
+\end{figure}
+
+\begin{corollary}\label{surface}
+At a terminal sector $pqxy$ of a ring in a chamber there is
+a path through all boundary triangles except $pxy$ starting
+at the triangle across $px$ and ending at the triangle across
+$py$.
+\end{corollary}
+\begin{proof}
+Root at this ring. The complementary chain of patches has
+length at least two. Use its end cover from $px$ to $qx$
+and from $qy$ to $py$. Connect the paths through $qxy$.
+\end{proof}
+
+\subsection{Coning}
+From a vertex $v$ of a convex three-polytope, cone the triangles
+of all facets missing $v$ to $v$. This is a mesh. A ray from
+$v$ into the polytope runs to a unique last point. For a generic
+ray the last point is in just one far triangle. More explicitly,
+a supporting inequality of a facet through $v$ cannot bound the
+positive length along such a ray, whereas a facet missing $v$
+contains only last points. The cones thus cover and intersect
+precisely in common faces. Consecutive triangles of a boundary
+path on this far surface give cells sharing a triangle.
+
+We shall also use an exterior apex $v$ strictly beyond one
+triangular facet $F$ of $Q$ and strictly beneath every other
+facet of $Q$. Here $\conv(Q\cup\{v\})=Q\cup vF$ by first
+intersection with $Q$. Coning from $v$ to the triangulated
+boundary of $Q$ except $F$ fills the enlarged polytope by the
+same last-point argument. Strictness at the other facets is
+important. A triangle in their plane through $v$ would give
+zero volume.
+
+\section{Two local operations at a section}\label{moves}
+
+Let a triangle $F$ separate two convex pieces as a full
+section in their union. For the present operations let $tF,eF$
+be the cells on its two sides. The open segment $te$ cuts the
+plane in $F$. The crossing cannot be a corner, by extremality.
+A side of $F$ labels the two faces obtained by joining it
+separately to $t$ and $e$.
+
+If the crossing is in the relative interior of $F$, replace
+$tF,eF$ by the three cells $teh$, one for each side $h$
+of $F$. This is the ordinary $2$-to-$3$ flip. Coning from the
+crossing point to the sides of $F$ and then to the tips gives
+a common refinement. In the new dual the three cells are
+pairwise adjacent. Each owns the two faces with its label.
+
+If the crossing is on a side $h$, any supporting plane of
+the union containing $h$ contains both $t$ and $e$ by
+convexity. The two cells form a pyramid over a convex
+quadrilateral in that plane, with apex the third vertex of $F$.
+Change the diagonal $h$ to $te$. This gives two cells $teg$,
+one for each remaining side $g$ of $F$. They are adjacent,
+and again own the faces labeled by their respective sides.
+Only the two coplanar outer triangles labeled $h$ have changed.
+All statements hold for sides that are diagonals in a polygonal
+facet.
+
+\begin{lemma}[Adding a tetrahedron]\label{one}
+Suppose $eF$ is to be added to a host already traversed,
+on which $tF$ owns $F$. A visit to $tF$ can be extended
+through the new region by either operation above, according
+to the crossing. The number of cells increases by at most two.
+The entry and exit triangles of the visit are kept, including
+any specified end contacts that are strict facets of the enlarged
+polytope.
+\end{lemma}
+\begin{proof}
+Two required faces of $tF$ have distinct labels. Neither
+can have the label of a flat crossing, because the two faces
+with that label are coplanar on the outside. Where a path
+end is free, complete to two distinct available labels.
+Traverse the new cells between those two labels, putting the
+third cell between them if present. This is the section
+restoration of~\cite{tree}.
+\end{proof}
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[sketch]
+\foreach \dx in {-2.62,2.62}{
+ \begin{scope}[xshift=\dx cm]
+ \draw[walk] (-1.82,.63)--(-.98,.63);
+ \draw[other] (-.98,.63)--(-.98,-.25)
+  .. controls (-.98,-1.14) and (0,-1.14) .. (0,-.25);
+ \node[nodecell] at (-.98,.63) {$c$};
+ \node[below] at (-.48,-.94) {$J$};
+ \node[above] at (-1.52,.63) {in};
+ \end{scope}}
+\begin{scope}[xshift=-2.62cm]
+\draw[walk] (0,-.25)--(.98,.63)--(1.82,.63);
+\draw[black!40,dashed] (-.74,.63)--(.74,.63) (-.79,.46)--(-.21,-.08);
+\node[nodecell] at (0,-.25) {$b$};
+\node[nodecell] at (.98,.63) {$h$};
+\node[above] at (1.52,.63) {out};
+\node at (0,-1.83) {interior crossing};
+\end{scope}
+\begin{scope}[xshift=2.62cm]
+\draw[walk] (0,-.25)--(0,.63)--(.95,.63);
+\draw[black!40,dashed] (-.74,.63)--(-.20,-.08);
+\node[nodecell] at (0,-.25) {$b$};
+\node[above] at (.48,.63) {out};
+\node at (-.36,-1.83) {flat crossing};
+\end{scope}
+\end{tikzpicture}
+\caption{The new visit through a section. Nodes stand for
+cells $teh$ with the displayed side label in place of $h$.
+The lower arc represents the path $J$ remaining after
+deleting the owner on the incoming cycle.}
+\label{fig:junction}
+\end{figure}
+
+\begin{lemma}[Joining a cyclic piece]\label{two}
+Suppose the piece beyond $F$ has a cycle through its mesh,
+using two faces of $eF$ with label pair $B$. Let $H$ be
+the two labels of the visit to $tF$, completing free ends
+as necessary. With a strict crossing, $H\ne B$ suffices to
+join the cycle to the visit. With a flat crossing, use the two
+remaining labels for $H$ and $B$. If the incoming mesh has
+$k$ cells the increase is at most $k+1$.
+\end{lemma}
+
+\begin{proof}
+In the strict case the pairs have a single common label $c$.
+Let $h$ and $b$ be the other labels of $H$ and $B$.
+Removing $eF$ leaves a path $J$ in the incoming piece.
+Use the order
+\[
+                   tec,\quad J,\quad teb,\quad teh ,
+\]
+orienting $J$ from its contact labeled $c$ to its contact
+labeled $b$. The first and last cells have the required host
+contacts. Reverse the whole order if necessary.
+
+In the flat case the label hit cannot be active on either
+side. Write $B=\{c,b\}$ for the available pair. Use $tec$,
+then $J$, then $teb$. These are the two junctions
+of~\cite{path}, drawn in Figure~\ref{fig:junction}. In the
+strict case the host cell is replaced by $k-1+3$ cells,
+and in the flat case by $k-1+2$.
+\end{proof}
+
+\section{A prescribed passage through a chamber}\label{through}
+
+Let $Q$ be a convex three-polytope with a nontrivial
+bridgeless cactus mesh. Choose a root ring with poles $A,B$
+and let $ABXY$ be a terminal sector. A \emph{passage} from
+one triangular facet to another is a spanning path in the
+dual of a filling, whose first and last cells own those
+facets in the given order. An end face is called a contact.
+
+\begin{theorem}[Two contacts at a terminal sector]\label{whole}
+If $AXY$ and $BXY$ are strict facets, $Q$ has a mesh with
+a passage from $AXY$ to $BXY$ using at most $2n-8$ cells,
+where $n$ is the number of vertices of $Q$.
+\end{theorem}
+
+The old sector owns both contacts, so in a mesh with more
+than one cell the required visit cannot be made while keeping
+that sector. A different question is to cover the region
+\emph{outside} this sector. A chain passage covers the closure
+of $Q\setminus ABXY$ from $ABX$ to $ABY$, with these two
+triangles preserved. We allow changes on the exterior of $Q$
+inside polygonal facets.
+
+\begin{lemma}\label{chain}
+For a terminal sector $ABXY$, there is a chain passage
+using at most $2n-8$ cells. The faces $AXY,BXY$ need not
+be strict for this statement.
+\end{lemma}
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[sketch]
+\foreach \dx in {-2.67,2.67}{
+\begin{scope}[xshift=\dx cm]
+\foreach \i in {0,...,5}
+ \coordinate (p\i) at ({90-60*\i}:1.25);
+\draw[ring] (p0)--(p1)--(p2)--(p3)--(p4)--(p5)--cycle;
+\foreach \i in {1,...,5} \node[nodecell] at (p\i) {};
+\node[nodecell,fill=navy!8] at (p0) {$T$};
+\end{scope}}
+\begin{scope}[xshift=-2.67cm]
+\draw[other] (-1,1.88)--(-.28,1.44) (.28,1.44)--(1,1.88);
+\node[above] at (-1,1.88) {$AXY$};
+\node[above] at (1,1.88) {$BXY$};
+\node at (0,-1.93) {whole passage};
+\end{scope}
+\begin{scope}[xshift=2.67cm]
+\draw[walk] (p1)--(p2)--(p3)--(p4)--(p5);
+\foreach \i in {1,...,5} \node[nodecell] at (p\i) {};
+\node[right] at (1.1,1.10) {$ABY$};
+\node[left] at (-1.1,1.10) {$ABX$};
+\node at (0,-1.93) {chain passage};
+\end{scope}
+\end{tikzpicture}
+\caption{The two tasks at $T=ABXY$. On the left both contacts
+have owner $T$ before the change. The new filling includes its
+volume. On the right $T$ is excluded, and the chain passes
+between the two faces at which $T$ meets the other sectors.
+Descendants are omitted.}
+\label{fig:tasks}
+\end{figure}
+
+\subsection{The induction}
+We prove Theorem~\ref{whole} and Lemma~\ref{chain} together,
+by the number of vertices. The two tasks are drawn in
+Figure~\ref{fig:tasks}. At an attachment, write $T=ABuv$
+for the shared sector. Its child is rooted at axis $uv$ and
+includes $T$ on its own side. In the whole passage through
+the child, the contacts are
+$ABu,ABv$, the two strict facets of the child facing the
+parent by Lemma~\ref{shared}. Thus we can substitute this
+passage for the parent's visit to $T$.
+A chain passage in the child instead excludes $T$ and uses
+$Auv,Buv$ as contacts. Those are the two strict facets
+exposed in the parent when this branch is removed.
+
+\begin{proof}[Chain step]
+Write the complementary rim arc of the root as
+$X=u_0,\ldots,u_{m-1}=Y$. Visit the $m-1$ sectors on this arc
+in order. At each child substitute its whole passage. The
+child has fewer vertices since at least one rim label of the
+parent lies outside it. Each substitution keeps the two
+section faces of the old visit, so the successive paths join.
+The shared sector is used only by the child in that substitution.
+
+For each such child let $d_j$ count its vertices outside
+the shared cell. By the label count,
+$n=m+2+\sum_j d_j$. A substitution replaces one cell by
+at most $2(4+d_j)-8=2d_j$ cells. Thus the chain uses at most
+\[
+            m-1+\sum_j(2d_j-1)\le 2n-8 ,
+\]
+since $m\ge3$. This proves Lemma~\ref{chain} at the current
+size, assuming the theorem at all smaller sizes.
+\end{proof}
+
+\subsection{Choosing the apex}
+For the whole passage, list the rim in cyclic order as
+\[
+                   X,\ Y,\ \ldots,\ W,\ Z .
+\]
+Here $W=Y$ when $m=3$. We need the first two sides met
+when moving backwards from $X$, namely $XZ$ and $ZW$.
+For brevity call a side \emph{occupied} if the sector over it
+has a child. A bare side has a terminal sector. The three
+choices are illustrated in Figure~\ref{fig:apex}.
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[sketch]
+\foreach \dx/\flag in {-3.62/0,0/1,3.62/2}{
+\begin{scope}[xshift=\dx cm]
+\foreach \i in {0,...,5}
+ \coordinate (v\i) at ({120-60*\i}:1.19);
+\draw[ring] (v0)--(v1)--(v2)--(v3)--(v4)--(v5)--cycle;
+\draw[other] (v0)--(v1);
+\foreach \i/\sym in {0/X,1/Y,4/W,5/Z}
+ \node at ({120-60*\i}:1.49) {$\sym$};
+\foreach \i in {0,...,5} \node[dot] at (v\i) {};
+\ifnum\flag=0
+\draw[walk] (v1)--(v2)--(v3)--(v4)--(v5);
+\draw[other,dashed] (v0)--(v5);
+\node[fill=white,draw=navy,circle,inner sep=2.4pt] at (v0) {};
+\node at (0,-1.90) {return at $XZ$};
+\fi
+\ifnum\flag=1
+\draw[walk] (v0)--(v1)--(v2)--(v3)--(v4);
+\draw[other,dashed] (v5)--(v4);
+\node[fill=white,draw=navy,circle,inner sep=2.4pt] at (v5) {};
+\node at (0,-1.90) {return at $ZW$};
+\fi
+\ifnum\flag=2
+\draw[walk] (v1)--(v2)--(v3)--(v4)--(v5);
+\node[fill=white,draw=navy,circle,inner sep=2.4pt] at (v0) {};
+\node at (0,-1.90) {return at $WZ$};
+\fi
+\end{scope}}
+\end{tikzpicture}
+\caption{The circle indicates the apex. The solid heavy arc
+from $Y$ or $X$ in the forward direction supplies the two rows.
+Left and middle, the dashed side has a child whose complementary
+chain joins the rows. Right, the last pair of boundary triangles
+joins them directly.}
+\label{fig:apex}
+\end{figure}
+
+\begin{proof}[Whole step, first case]
+Suppose $XZ$ is occupied. Remove the child there, keeping
+$ABXZ$ on the parent side. Call the remaining convex polytope
+$K$. Its new facets $AXZ,BXZ$ are strict by
+Lemma~\ref{shared}. Together with $AXY,BXY$ they are all
+the boundary triangles at $X$, by the label count. Thus
+$X$ is incident only with these four facets. Coning from $X$
+to all other boundary triangles fills $K$ with positive cells.
+
+The far triangles form the chain of patches from $Y$ to $Z$,
+including all their descendants. Use the row cover of
+Lemma~\ref{rails}. Coning gives two paths with the indicated
+contacts,
+\[
+             AXY\ \longleftrightarrow\ AXZ,\qquad
+             BXY\ \longleftrightarrow\ BXZ.
+\]
+Use the removed child's chain passage from $AXZ$ to $BXZ$
+to connect their far ends. This gives the required whole
+passage, with no overlap in volume.
+\end{proof}
+
+\begin{proof}[Whole step, second case]
+Suppose $XZ$ is bare but $ZW$ is occupied. Remove the child
+at $ZW$, keeping $ABZW$. This time use $Z$ as apex.
+The new triangles $AZW,BZW$ are strict. The two others at
+$Z$ are $AXZ,BXZ$, and these are strict as well. Indeed the
+neighbors of $AXZ$ across $AX,AZ$ are strict, namely $AXY$
+and $AZW$. The triangle across $XZ$ is $BXZ$, which cannot
+be coplanar since $ABXZ$ has positive volume. Thus there is no
+way for the supporting face containing $AXZ$ to extend across
+any of its sides. The argument for $BXZ$ is identical with
+$A,B$ exchanged.
+
+The far triangles now form the chain from $X$ through $Y$ to
+$W$. It starts with the two triangles $AXY,BXY$ of our
+marked terminal sector. The row cover coned from $Z$ starts
+at the owners of those triangles and ends at $AZW,BZW$.
+Join at these last two faces by the removed child's chain
+passage. The argument includes the case $W=Y$, when the
+two far rows are singletons.
+\end{proof}
+
+\begin{proof}[Whole step, third case]
+Suppose both $XZ$ and $ZW$ are bare. If $AXZ,BXZ$ are
+strict, cone from $X$. Take the two rows from $Y$ to $Z$
+as in the first case. Their last triangles $AWZ,BWZ$ belong
+to the terminal patch at $WZ$. They share the edge $WZ$,
+so the last two cones meet at $XWZ$ and join the paths.
+
+It remains to treat a flat corner. After exchanging the
+poles if necessary, $AXZ$ is coplanar with $AZW$. These
+are the only possible continuations on the $A$ side, since
+$AXY$ is strict and $ABXZ$ is nondegenerate. The two flat
+triangles form a convex quadrilateral on the boundary, with
+diagonal $AZ$. The only cells containing $Z$ are $ABXZ$
+and $ABZW$, by the two terminal sectors and the label count.
+In particular $Z$ has exactly the mesh neighbors $A,B,X,W$.
+Since $AZ$ is a facet diagonal, the other three must be
+the true edge neighbors of $Z$.
+
+As in~\cite{separated}, cut off $BXWZ$ along the section
+$BXW$. In detail, take $Z$ as the origin and the vectors to
+$B,X,W$ as the coordinate basis. The tangent cone is the
+nonnegative orthant. All other vertices have coordinate sum
+strictly greater than one by extremality. The section at
+sum one is exactly $BXW$. Switching the diagonal of the flat
+quadrilateral to $XW$ replaces the two old cells by $ABXW$
+and $BXWZ$. See Figure~\ref{fig:clip}. The case $m=3$ cannot
+be flat, since then $W=Y$ and the strict facet $AXY$ would
+contain $Z$ in its plane.
+
+The smaller polytope retains the same ring shortened by one
+sector and retains the entire rest of the tree. The two
+prescribed end triangles remain strict. Apply the whole step
+by induction on the smaller polytope, then restore $BXWZ$
+by Lemma~\ref{one}. Both end contacts are preserved.
+\end{proof}
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[sketch]
+\foreach \dx/\flag in {-2.7/0,2.7/1}{
+\begin{scope}[xshift=\dx cm]
+\coordinate (a) at (0,1.17);
+\coordinate (x) at (-1.54,.04);
+\coordinate (w) at (1.16,-.06);
+\coordinate (z) at (-.18,-.86);
+\coordinate (b) at (.56,1.89);
+\fill[navy!7] (a)--(x)--(z)--(w)--cycle;
+\draw[ring] (a)--(x)--(z)--(w)--cycle
+ (x)--(b)--(w) (a)--(b);
+\draw[ring,dashed] (b)--(z);
+\node[dot] at (a) {};
+\node[below left,yshift=-3pt] at (a) {$A$};
+\foreach \i/\where/\lab in {x/left/X,
+    w/right/W,z/below/Z,b/right/B}{
+ \node[dot] at (\i) {};
+ \node[\where] at (\i) {$\lab$};}
+\ifnum\flag=0
+\draw[other] (a)--(z);
+\node at (0,-1.72) {diagonal $AZ$};
+\else
+\draw[walk] (x)--(w);
+\node at (0,-1.72) {diagonal $XW$};
+\fi
+\end{scope}}
+\end{tikzpicture}
+\caption{Switching a boundary diagonal in the pyramid with
+apex $B$. The right-hand diagonal gives the triangular section
+$BXW$ separating off the tetrahedron containing $Z$.}
+\label{fig:clip}
+\end{figure}
+
+\begin{proof}[Cell count and conclusion of the induction]
+A cone from either chosen apex on a polytope of order $v$
+has $2v-8$ cells here. Its boundary triangulation has $2v-4$
+triangles, exactly four of which contain the apex. If the
+removed child has $4+d$ vertices, the smaller polytope $K$
+has $n-d$ vertices and the chain passage costs at most $2d$.
+Both uses of induction are on smaller polytopes, since
+a root ring has another rim site outside the child.
+The total is at most $2(n-d)-8+2d=2n-8$.
+In the flat case restoring one tetrahedron costs at most
+two extra cells. With a three-site rim and no children
+the direct two-cone construction has two cells and starts
+the induction. This proves Theorem~\ref{whole}.
+\end{proof}
+
+\section{Cycles and triangular sections}\label{join}
+
+\begin{proposition}\label{cycle}
+A convex chamber having a nonsingleton bridgeless cactus mesh
+has a mesh admitting a Hamiltonian cycle. If the root ring has
+length $m$ and $h$ children, at most $2n-m-h-4$ cells suffice.
+One can retain any specified terminal sector of the root
+and use both its faces containing the axis.
+\end{proposition}
+\begin{proof}
+Traverse the root ring in circular order. At each sector with
+a child, substitute the whole passage through that child by
+Theorem~\ref{whole}, exactly as in the chain step.
+All terminal sectors remain in place. In particular the two
+faces used at the specified sector are the two faces on the
+axis. With $d_j$ additional vertices at child $j$ the cost is
+at most
+\[
+             m+\sum_{j=1}^h(2d_j-1)
+             =2n-m-h-4\le2n-7 .\qedhere
+\]
+\end{proof}
+
+\begin{lemma}[Insertion of a chamber]\label{attach}
+In Theorem~\ref{absorb} suppose that $Q$ has a bridgeless
+cactus mesh. The insertion is possible with the stated
+cost and contacts.
+\end{lemma}
+\begin{proof}
+A one-cell piece is Lemma~\ref{one}. Otherwise let the
+section be $F=Axy$ and let the given owner in the chamber
+be $ABxy$. It must be a terminal sector, since a cell shared
+by two rings has no boundary face. Root at its ring.
+Proposition~\ref{cycle} gives a Hamiltonian cycle retaining
+this owner. Its two used faces $ABx,ABy$ give the pair of
+side labels $Ax,Ay$.
+
+Let $tF$ be the host cell. If $tB$ hits a side of $F$ use
+the flat junction of Lemma~\ref{two}. If the crossing is
+strict and the host uses a pair different from $Ax,Ay$ use
+the strict junction. If fewer than two host contacts are
+specified, we can always complete them to a different pair
+in the strict case. For $s$ vertices of $Q$ outside $H$,
+the chamber has $s+3$ vertices, so the incoming cycle has
+at most $2s-1$ cells. Both junctions increase the number
+of cells by at most $2s$.
+
+There remains the strict crossing with the same two labels
+$Ax,Ay$ on the host. We show that $t$ is strictly beneath
+every facet of $Q$ other than $F$. Each such facet is on a
+supporting plane of the convex union. Indeed points in its
+relative interior off the section have the same local boundary
+in the union. Suppose such a plane $\Pi$ contains $t$.
+Then it meets $F$ in a side. To see this, join $t$ to a
+small disk in the relative interior of the facet. This cone
+within $\Pi$ cuts the section plane in a nontrivial segment,
+and the intersection of the two facets of $Q$ is a face of
+$F$. Neither $Ax$ nor $Ay$ is possible, since the host triangle
+on either label is used across an internal adjacency. Thus
+$\Pi$ contains $xy$. The facet of $Q$ across $xy$ from $F$
+contains $Bxy$. Hence $\Pi$ contains $B$, contradicting the
+strict crossing of $tB$.
+
+We may therefore cone from $t$ to the boundary of $Q$
+except $F$. Use Corollary~\ref{surface} for its order.
+The first and last cones receive $tAx,tAy$, exactly the two
+faces used by the host. This replacement of $tF$ fills
+$tF\cup Q$ and has $2(s+3)-5=2s+1$ cells. The increase
+is again at most $2s$.
+\end{proof}
+
+The equal-pair case explains why a cycle in the child alone
+does not give the insertion. If one made just the strict
+flip, two new cells would already have two compulsory external
+contacts each, leaving the third cell unvisited. Coning the
+complementary boundary gives a different route.
+
+\begin{proof}[Proof of Theorem~\ref{absorb}]
+Cut the given mesh of $Q$ at its bridges. Insert first the
+chamber incident to the original section and then the other
+chambers in parent-before-child order. By Lemma~\ref{section}
+each new region and each union reached this way is convex.
+In detail, every new cut plane is a full section of $P$ as
+well. Its three sides lie on $\partial Q$. A side on the
+original section lies on a side of that section, because
+the latter is a triangular facet with no further vertices.
+Every other side also lies in $\partial P$. The supporting
+halfplanes in the cut plane again give precisely its triangle.
+Thus each intermediate union is cut out of $P$ by the halfspaces
+at its exposed sections.
+
+Apply Lemma~\ref{attach} at each step. Each subsequent owner
+belongs to the interval already replacing the original visit.
+Indeed an unchanged host cell lies in $H$, which meets $Q$
+only in the original section and cannot contain a later cut
+triangle. The entry and exit therefore persist throughout.
+The increases add to at most twice the number of new vertices,
+since each step adds exactly the vertices on the far side
+off its section.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+If a cyclic chamber exists, root the chamber tree there and
+start with Proposition~\ref{cycle}. Otherwise start with a
+single cell as a path. In either case insert the other chambers
+in tree order. By Lemma~\ref{attach} the order stays closed
+in the first case. At four vertices the initial single cell
+also meets the estimate $2n-7$, and the cost of each insertion
+preserves this estimate. Lemma~\ref{cactus} gives the
+equivalence of the hypotheses.
+\end{proof}
+
+\subsection{Branches on an arbitrary host}
+The two kinds of gluing have different hypotheses.
+At a full triangular section the host mesh can be chosen
+freely. At a shared cell we have proved a substitution for
+a visit through its two specified faces. The following
+consequence makes this distinction explicit.
+
+\begin{corollary}\label{extra}
+Consider a bridgeless chamber with a connected set of host
+cells having a spanning path or cycle in their given dual.
+At distinct host cells suppose that the remaining mesh is
+attached in branches, each a bridgeless cactus including
+its one shared cell. Suppose each branch, including that cell,
+is convex and meets the cells outside it precisely along
+the two strict facets of its terminal sector off its axis,
+and that branches have disjoint cell sets. If every adjacency used at a shared
+cell by the host order crosses one of these two facets, the
+entire chamber admits an order of the same kind on a vertex
+mesh. Cactus chambers may then be attached along any further
+full triangular sections.
+\end{corollary}
+\begin{proof}
+Substitute the whole passage of Theorem~\ref{whole} at each
+shared cell, reversing as necessary and leaving one end free
+when the visit was an endpoint. Strictness preserves the
+interfaces. Apply Theorem~\ref{absorb} to the remaining
+attachments.
+\end{proof}
+
+\section{Examples, checks and scope}\label{checks}
+
+\begin{example}[A flat corner]\label{small}
+Take
+\[
+\begin{aligned}
+ A&=(0,0,-2),& B&=(0,0,2),\\
+ X&=(2,0,0),& Y&=(0,2,0),\\
+ W&=(-2,-2,0),& Z&=(0,-2,2).
+\end{aligned}
+\]
+Use the four sectors about $AB$ in rim order $X,Y,W,Z$.
+The plane of $AXW$ contains $Z$, with $A+Z=W+X$.
+Both triangles $AXY,BXY$ are strict. Clipping $Z$ leaves
+the two-cell passage $AXYW,BXYW$ after removing the axis.
+To restore $BXWZ$ the tips $Y,Z$ across $BXW$ have a strict
+crossing. In fact
+\[
+                2Y+3Z = 3B+X+W .
+\]
+Thus the resulting order is
+\[
+           AXYW,\quad YZXW,\quad YZBW,\quad YZBX .
+\]
+It starts on $AXY$ and ends on $BXY$. All four cells have
+positive volume.
+\end{example}
+
+\subsection{A branching family}
+Start with the two poles $(0,0,\pm3)$ and four rim sites
+$(2,0,0),(0,2,0),(-2,0,0),(0,-2,0)$ in this order.
+Attach children to the first three sectors. For each child
+use a ring of length four. Its three sectors outside the
+parent are in linear order. If another level is wanted,
+attach the next children to the first and last of these
+three. Figure~\ref{fig:tree} gives the first two levels.
+Once there are two levels, the tree has adjacent vertices of
+degree three. For every choice of root, one of them is at
+odd depth and has at least two children. Thus the rooting
+condition in~\cite{alternating} does not apply. Inspection of
+a single path in the old dual would also be insufficient.
+The old dual has no Hamiltonian path as soon as the ring
+tree has at least three leaves. In each leaf ring the
+vertices off the unique shared cell can reach the rest only
+through that cell, so every leaf requires a path end.
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[sketch,x=32pt,y=29pt]
+\node[nodecell] (p) at (0,0) {$4$};
+\foreach \i in {-1,0,1}{
+ \node[nodecell] (c) at (2.4*\i,-1) {$4$};
+ \draw[walk] (p)--(c);
+ \foreach \d in {-.55,.55}{
+  \node[nodecell] (x) at ({2.4*\i+\d},-2) {$4$};
+  \draw[ring] (c)--(x);}}
+\end{tikzpicture}
+\caption{The 24-vertex example has ten rings. Each node
+gives its ring length. Each edge identifies a single cell.
+The resulting 31 cells are replaced by an order of 34 cells
+forming a cycle.}
+\label{fig:tree}
+\end{figure}
+
+For a geometric realization, at a terminal pair $pxy,qxy$
+add a site $u$ strictly beyond just these two triangles.
+One may use a point close to the midpoint of $xy$, displaced
+outwards along a ray from the interior. This adds the cells
+$pxyu,qxyu$. The ring at $xy$ now has three sectors. Next
+add $v$ beyond just $xuq,yuq$, and cone to them. The three
+cells around $uq$ exchange for $xyuv,xyvq$.
+Indeed projection along $uq$ puts its image strictly inside
+the triangle on the images of $x,y,v$, by the three sectors
+of its full link. The open triangle $xyv$ therefore meets
+the line $uq$. A meeting at or beyond either endpoint would
+contradict extremality of that endpoint. This proves the
+strict inverse flip. The old shared cell and the three cells
+on the rim arc $p,u,v,q$ give the required four-sector
+child. All strict insertions can be taken rational. Old
+vertices stay extreme under sufficiently small insertions,
+by strict exposing functionals.
+
+The program \texttt{examples.py} in~\cite{data} chooses
+homogeneous coordinates with positive last entry. For a
+pair of triangles on $ij$, with tips $a,b$, it uses
+$L(i+j)-a-b$ in homogeneous coordinates. In every other
+supporting inequality the coefficient of $L$ is strictly
+positive, orienting the interior positively. Require also
+positive last entry. The program takes an integer $L$ above
+all resulting lower bounds. The two designated inequalities
+are then strictly violated. For the flat variants in
+Table~\ref{counts}, the last insertion uses equality at
+the largest lower bound instead. Direct support tests
+verify the resulting polytope and its vertices.
+
+\begin{table}
+\centering
+\caption{Exact examples. The last column counts quadrilateral
+facets. All other facets are triangles. The input meshes in
+the last five rows have branching ring trees, and all five
+polytopes have minimum degree four.}
+\label{counts}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Construction & Sites & Old cells & Cycle cells & Quadrilaterals\\
+\midrule
+Three-sector ring & 5 & 3 & 3 & 0\\
+Example~\ref{small} & 6 & 4 & 4 & 1\\
+Two levels & 24 & 31 & 34 & 0\\
+Two levels, flat join & 24 & 31 & 34 & 1\\
+Three levels, triangular rings & 27 & 46 & 37 & 0\\
+Three levels & 48 & 67 & 76 & 0\\
+Three levels, flat join & 48 & 67 & 76 & 1\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Verification}
+The row with triangular rings uses rings of length three for
+all children, retaining the square root ring. All examples
+have their original coordinates throughout the traversal
+construction. Along with the seven cycle tests in
+Table~\ref{counts}, the code tests the passage theorem in
+both rim directions at every eligible terminal pair in the
+first five rows. There are 144 such tests. Other examples
+exercise both strict junctions, the flat junction and a
+flat insertion of a single tetrahedron.
+
+The independent mesh verifier tests the support inequalities,
+vertex extremality, volumes, face incidences and the order in
+the dual. For every pair of cells it constructs a separation
+certificate by checking oriented planes through triples of
+their vertices. The accepted planes leave the cells in opposite
+closed halfspaces and give at least one strict inequality at
+each unshared vertex. Adding the corresponding affine forms
+separates the two cells strictly away from the convex hull of
+their common vertices. The runs make $109\,122$ pair checks,
+summed over meshes. These checks test the construction on
+actual inputs. None of the general theorems relies on a
+census of realizations.
+
+The Lean~4.19 file \texttt{CactusMesh.lean} proves the cell
+bounds for the recursive operations. It distinguishes sectors,
+chains, whole passages, rings and assemblies, counting vertices
+in excess of four on a branch. The theorem \texttt{bound}
+handles all finite derivations of the recurrences, and
+\texttt{ringBound} gives the saving for a chosen root and
+number of children. The file has no problem-specific axioms.
+Earlier Lean checks for the port rules and the local orders
+at a junction accompany~\cite{ports,path}. The geometric
+decomposition, the validity of the two passages and their
+interpretation in a mesh are written proofs.
+
+\subsection{Limitations}
+The cactus condition is substantial. For example, a polytope
+of minimum degree five cannot have such a mesh. In a leaf
+chamber with just one cell the vertex off its entering
+triangle has at most three neighbors. In a chamber with at
+least two rings, choose a private rim vertex from each of
+two leaf rings. Each has just its two poles and two rim
+neighbors in the mesh of the chamber. These two vertices are
+not adjacent, so at least one lies off the entering triangle.
+For a single ring there is a rim vertex off that triangle.
+Any such vertex has at most four neighbors in $P$ since
+the leaf attaches only through the entering triangle.
+The argument without an entering triangle applies to a
+single chamber. This uses the degree argument of~\cite{cactus}.
+
+The passage proof needs a precise overlap at one cell.
+When two interior edges lie in the same triangle, their
+ring cycles share an adjacency and the four-port
+decomposition used here is no longer available. We do
+not obtain a general solution to Problem~29.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi developed the research framework, chose
+the problem, directed the investigation and set the
+requirements for exact geometry, verification and publication.
+OpenAI Codex developed the arguments, examples, programs,
+formal counting proofs, figures and manuscript. The checks
+and reviews are internal to the project.
+
+\clearpage
+\begin{thebibliography}{99}
+\newcommand{\pre}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/146ad4c06c7c7a43bd9270bee7111f997d782c92/problems/16-hamiltonian-tetrahedralization/#1}{\emph{#2}}}
+
+\bibitem{cover}
+N.~Abdul-Hadi, \pre{cycle-covers.pdf}{Cycle covers in vertex
+tetrahedralizations of convex three-polytopes}, preprint (2026).
+
+\bibitem{marked}
+N.~Abdul-Hadi, \pre{marked-contacts.pdf}{Marked contacts in
+Hamiltonian tetrahedralizations}, preprint (2026).
+
+\bibitem{degree}
+N.~Abdul-Hadi, \pre{noncofacial.pdf}{Noncofacial vertices and
+Hamiltonian tetrahedralizations of convex three-polytopes},
+preprint (2026).
+
+\bibitem{turns}
+N.~Abdul-Hadi, \pre{three-turns.pdf}{One tetrahedralization
+for three pairs of end faces}, preprint (2026).
+
+\bibitem{arkin}
+E.~M. Arkin, M.~Held, J.~S.~B. Mitchell and S.~S. Skiena,
+\href{https://doi.org/10.1007/BF01782475}{\emph{Hamiltonian
+triangulations for fast rendering}}, The Visual Computer
+\textbf{12} (1996), 429--444.
+
+\bibitem{chin}
+F.~Chin, Q.-H. Ding and C.~A. Wang,
+\href{https://www.aporc.org/LNOR/5/ISORA2005F16.pdf}{\emph{On
+Hamiltonian tetrahedralizations of convex polyhedra}},
+Operations Research and Its Applications, Lecture Notes in
+Operations Research \textbf{5} (2005), 206--216.
+
+\bibitem{esc}
+F.~Escalona, R.~Fabila-Monroy and J.~Urrutia,
+\href{https://doi.org/10.1007/s40590-015-0080-8}{\emph{Hamiltonian
+tetrahedralizations with Steiner points}}, Bol. Soc. Mat. Mex.
+\textbf{23} (2017), 537--547.
+
+\bibitem{path}
+Open Mathematics, \pre{descent/path-absorption.md}{Absorbing
+bipyramid branches into a Hamiltonian path}, project notes,
+problem~16 (2026).
+
+\bibitem{assembly}
+Open Mathematics, \pre{factors/six-assembly.md}{Absorbing
+chambers of rank two}, project notes, problem~16 (2026).
+
+\bibitem{articulation}
+Open Mathematics, \pre{factors/articulation-chambers.md}{Convex
+pieces at articulation tetrahedra}, project notes,
+problem~16 (2026).
+
+\bibitem{planes}
+Open Mathematics, \pre{two-plane-join.md}{Every convex hull of
+vertices on two planes has a Hamiltonian tetrahedralization},
+project notes, problem~16 (2026).
+
+\bibitem{simple}
+Open Mathematics, \pre{simple/README.md}{Every simple convex
+3-polytope has a Hamiltonian vertex tetrahedralization},
+project notes, problem~16 (2026).
+
+\bibitem{tree}
+Open Mathematics, \pre{descent/tree.md}{Exact flip distances
+from a tree dual}, project notes, problem~16 (2026).
+
+\bibitem{ports}
+Open Mathematics, \pre{factors/tree-ports.md}{Hamiltonian boundary
+cycles with prescribed contacts on a tree of cycle blocks},
+project notes, problem~16 (2026).
+
+\bibitem{data}
+Open Mathematics,
+\href{https://github.com/nazeeh111/open-mathematics/tree/main/problems/16-hamiltonian-tetrahedralization/cactus-meshes}{\emph{Hamiltonian tetrahedralizations from cactus duals}},
+construction and verification programs, problem~16 (2026).
+
+\bibitem{separated}
+Open Mathematics, \pre{descent/polygonal-bipyramids.md}{Separated
+interior edges on arbitrary convex hulls}, project notes,
+problem~16 (2026).
+
+\bibitem{alternating}
+Open Mathematics, \pre{descent/alternating-cactus.md}{Traversing
+an alternating tree of edge stars on a polygonal hull},
+project notes, problem~16 (2026).
+
+\bibitem{cactus}
+Open Mathematics, \pre{factors/cactus.md}{A vertex-only mesh
+with cactus dual}, project notes, problem~16 (2026).
+
+\bibitem{topp}
+The Open Problems Project,
+\href{https://topp.openproblem.net/p29}{\emph{Hamiltonian
+tetrahedralizations}}, Problem~29, accessed December 30, 2026.
+\end{thebibliography}
+\end{document}

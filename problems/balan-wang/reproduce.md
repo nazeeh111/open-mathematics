@@ -12,6 +12,19 @@ python3 -B -O four/verify.py
 
 The first command tests examples from each family, including the two implementations on all 35 bases in dimension four. The second checks the two limiting rates with outward rounding and rational inequalities over the full parameter ranges. The third verifies the global seven-measurement optimum by regenerating the normalized signs and checking each polynomial root and comparison. Expect the unique winning orbit to be class 6.
 
+## Find a weak block or protect a list
+
+```sh
+python3 -B -O spread/core.py orbits/unit/free-4.json .runs/fixed --core 0 1
+python3 -B -O spread/proof.py orbits/unit/free-4.json .runs/fixed/trial-000000.json --signals
+python3 -B -O spread/proof.py spread/stress/power-64.json spread/stress/power-64-92511-0.json --digits 14
+python3 -B -O spread/lists.py spread/examples/cycle-5.json .runs/design.json --resolution 4
+python3 -B -O spread/check_list.py spread/examples/cycle-5.json .runs/design.json --resolution 4
+python3 -B -O replay.py spread
+```
+
+The first pair searches the [seven-sensor example](spread/) and checks a pair of signals using exact arithmetic. The third command verifies one block among more than $10^{37}$ in a design with 127 rows. The next two construct and verify a design for prescribed blocks using a common cap on the row lengths. Use fresh output paths for new designs. The [search guide](spread/) explains continuation, the two scaling conventions and the separate determinant algorithm. All six commands use the Python standard library.
+
 ## Choose or check one replacement
 
 ```sh
@@ -103,6 +116,7 @@ The second command rechecks every stored orbit mask and rebuilds the integer scr
 | `replay.py independent` | All direction records, including those underlying the equal elliptic grids, using a separate column-side integer calculation. This can take hours. |
 | `replay.py amplification` | Checks all seven worst-case least-squares intervals and their input directions with C++17 acceleration. The single-record `--direct` alternative in [the decoder guide](decoder/) needs only the standard library. |
 | `replay.py paley` | Compiles the two integer checkers, verifies the orbit data and replays the screen and final characteristic polynomial tests at 29 and 37 with 128 candidates for refinement. |
+| `replay.py spread` | Recompute the 16 witness comparisons and 13 exhaustive populations, audit the counts, check the printed values and verify the three list examples. |
 | `replay.py completion` | Eleven designs, the seven-sensor example, robustness and the simulation tables. |
 | `replay.py completion-large` | The four six-dimensional designs and their compressed proofs. |
 | `replay.py tests` | Regression suites for designs, decoders, weights, projections, symmetry, rounded inputs, exact bounds and resumable searches. Numerical and compiler tests are skipped if the corresponding dependencies are absent. |
