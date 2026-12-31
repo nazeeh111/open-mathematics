@@ -1,0 +1,1888 @@
+\documentclass{amsart}
+\usepackage{amsmath,amssymb,booktabs,microtype,tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[pdfusetitle,hidelinks]{hyperref}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\DeclareMathOperator{\conv}{conv}
+\newcommand{\HH}{01\mid23}
+\newcommand{\VV}{02\mid13}
+\newcommand{\ZZ}{\mathcal Z}
+\newcommand{\AAone}{\mathcal A}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\LL}{\mathcal L}
+\definecolor{sea}{RGB}{16,73,110}
+\definecolor{clay}{RGB}{150,53,15}
+\tikzset{pic/.style={line cap=round,line join=round,font=\footnotesize,
+  line width=.5pt},
+ site/.style={fill=black,circle,inner sep=1.25pt},
+ rim/.style={circle,fill=white,draw=black,inner sep=1.6pt},
+ redsite/.style={circle,fill=clay,inner sep=1.9pt},
+ visit/.style={line width=1.3pt,draw=sea},
+ second/.style={line width=1.1pt,draw=clay,densely dashed},
+ cut/.style={line width=.85pt,draw=clay},
+ ghost/.style={black!65,dashed},
+ arrow/.style={-{Stealth[length=4pt,width=4pt]}},
+ tag/.style={font=\scriptsize,fill=white,inner sep=1pt}}
+\title[Hamiltonian tetrahedralizations at radius two]{Hamiltonian tetrahedralizations of convex
+three-polytopes of graph radius at most two}
+\author{Nazeeh Abdul-Hadi}
+\date{December 31, 2026}
+\subjclass[2020]{Primary 52B45, 05C45. Secondary 52B10, 05C10}
+\keywords{Tetrahedralization, Hamiltonian path, graph radius, convex polytope,
+triangular section}
+\begin{document}
+\begin{abstract}
+Suppose that in the edge graph of a convex three-polytope
+some vertex is at distance at most two from every vertex.
+We construct a tetrahedralization on the given vertices
+whose face-adjacency graph has a Hamiltonian path.
+For a strict stacking on a triangular facet through the chosen
+vertex we obtain a Hamiltonian cycle, and can instead prescribe
+any two of the three new facets as end contacts of a Hamiltonian path.
+A further condition at an unused side permits insertion when a
+facet continues across a cut. The proof works with
+polygonal facets and arbitrary interior coplanarities. Its discrete
+induction on path covers with four and five boundary contacts is
+also verified in Lean~4.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Can a convex three-polytope be cut into tetrahedra and the tetrahedra
+ordered so that successive ones share a triangle? Only the original
+vertices may be used. This is Problem~29 of the Open Problems
+Project~\cite{topp}, attributed to Arkin, Held, Mitchell and
+Skiena~\cite{arkin}. We organize the surface around one
+vertex and usually cone from another.
+
+A \emph{mesh} of $P$ is a finite family of positive-volume
+tetrahedra covering $P$, with vertices in $V(P)$, such that two
+tetrahedra meet precisely in the convex hull of their common
+vertices, possibly empty. The tetrahedra are \emph{cells}.
+The dual has one node per cell and one edge per common triangular
+face. A \emph{traversal} is a Hamiltonian path in this graph.
+A boundary triangle is a \emph{contact} at an end if its unique
+incident cell, called its owner, is the end cell.
+We call the edges and facets of the polytope \emph{true} to
+distinguish them from edges and triangles of subdivisions.
+Write $G(P)$ for its graph of true edges.
+
+\begin{theorem}\label{main}
+Let $P$ be a convex three-polytope. Suppose there is a vertex $p$
+such that every vertex of $G(P)$ can be reached from $p$ in at most
+two edges. Then $P$ has a mesh with a traversal.
+\end{theorem}
+
+In particular, diameter two suffices. Figure~\ref{overview} shows the two layers
+that guide the proof.
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[pic]
+\begin{scope}[scale=1.04]
+\foreach \i in {0,...,7} {\coordinate (g\i) at ({112.5-45*\i}:1.63);}
+\foreach \i in {0,...,3} {\coordinate (r\i) at ({90-90*\i}:.76);}
+\fill[clay!8] (r0)--(r1)--(r2)--(r3)--cycle;
+\draw (g0)--(g1)--(g2)--(g3)--(g4)--(g5)--(g6)--(g7)--cycle;
+\draw (r0)--(r1)--(r2)--(r3)--cycle (r1)--(r3);
+\foreach \i/\j/\k/\l in {0/0/1/2,1/2/3/4,2/4/5/6,3/6/7/0}{
+\draw (g\j)--(r\i)--(g\k) (r\i)--(g\l);}
+\foreach \i in {0,...,7} {\node[rim] at (g\i) {};}
+\foreach \i in {0,...,3} {\node[redsite] at (r\i) {};}
+\node[above] at (g0) {$a$};\node[above] at (g1) {$b$};
+\node[below=2pt] at (r0) {$x$};
+\end{scope}
+\begin{scope}[xshift=5.1cm]
+\coordinate (p) at (0,1.6);
+\coordinate (a) at (-1.55,.55);\coordinate (b) at (1.55,.55);
+\coordinate (x) at (0,-1.53);
+\fill[sea!5] (p)--(a)--(x)--(b)--cycle;
+\draw (p)--(a)--(x)--(b)--cycle;
+\draw[ghost] (a) .. controls (-.8,.1) and (.8,.1) .. (b);
+\node[above] at (p) {$p$};
+\node[left] at (a) {$a$};\node[right] at (b) {$b$};
+\node[below] at (x) {$x$};
+\node[site] at (p) {};\node[rim] at (a) {};\node[rim] at (b) {};
+\node[redsite] at (x) {};
+\draw[visit] ($(p)!.48!(a)$) .. controls (-.13,.38) and (-.13,-.12) .. ($(a)!.5!(x)$);
+\draw[second] ($(p)!.48!(b)$) .. controls (.13,.38) and (.13,-.12) .. ($(b)!.5!(x)$);
+\node[above left] at ($(p)!.48!(a)$) {$0$};
+\node[above right] at ($(p)!.48!(b)$) {$1$};
+\node[below left] at ($(a)!.5!(x)$) {$2$};
+\node[below right] at ($(b)!.5!(x)$) {$3$};
+\end{scope}
+\end{tikzpicture}
+\caption{Left, a disk after removing the triangles at $p$.
+Open sites are neighbors of $p$ and each solid interior site sees
+one of them along an edge. Right, put back the triangles at $p$
+except $pab$, then remove $xab$. The two indicated paths cover
+the resulting patch. Inserting $xab$ joins them across sides
+$2$ and $3$, giving a single passage from $0$ to $1$.}
+\label{overview}
+\end{figure}
+
+We use strings of vertex names for convex hulls. A \emph{strict
+stack} over a triangular facet $F$ of $Q$ is obtained by adding a
+point $g$ strictly beyond $F$ and strictly beneath the planes of
+all other facets. The enlarged polytope is $W=Q\cup gF$.
+Its three new facets are the triangles from $g$ over the sides of $F$.
+
+\begin{theorem}\label{stack}
+Suppose $Q$ satisfies the hypothesis of Theorem~\ref{main} at $p$
+and $F=pac$ is a triangular facet. A strict stack $W$ over $F$
+has a mesh with a Hamiltonian dual cycle. It also has a mesh
+with a traversal between any two specified new facets.
+
+Moreover, for the cycle, or for the traversal with contacts
+$gpc,gac$, let $T=gpat$ be the owner of $gpa$. We can require
+that either $tpa$ is exposed on the other facet of $Q$ through
+$pa$, or the walk actually crosses $tpa$ at $T$.
+\end{theorem}
+
+The mesh may depend on the request. The last assertion
+distinguishes a face used by the walk from a face merely present
+in the mesh. This difference will decide how to attach one more
+cell in Section~\ref{join}. In particular the extra information
+survives a sequence of cuts along the same edge.
+
+\begin{corollary}\label{attach}
+Suppose a plane divides a convex three-polytope into two
+three-polytopes meeting in the triangle $F$ of three true
+edges. Suppose one side has a mesh with a traversal, and
+in the other side a corner of $F$ is within two edges of every
+vertex. The union has a mesh with a traversal. If the first
+walk is a Hamiltonian cycle the conclusion holds for a cycle.
+\end{corollary}
+
+\begin{proof}
+Let $gF$ own $F$ in the first mesh. The second piece together
+with $gF$ is a strict stack by Lemma~\ref{sections} below.
+Replace the visit at $gF$ by the traversal of Theorem~\ref{stack}
+using the two required faces. At a free end complete the request
+arbitrarily. This leaves every other cell and transition of the
+first walk in place.
+\end{proof}
+
+\subsection{Related work}
+Chin, Ding and Wang~\cite{chin} gave examples where pulling from
+a single vertex fails. Escalona, Fabila-Monroy and
+Urrutia~\cite{esc} obtained a smaller example, proved an
+existence theorem with additional points and treated small
+point sets in general position. Our constructions may replace
+parts of a pull, including by a change of diagonal on a polygonal
+facet. We use no additional points.
+
+Earlier work in this project treats simple polytopes and
+vertices on two planes~\cite{notes}, maximum degree four~\cite{degree}
+and, by a finite argument, at most twenty-one
+vertices~\cite{cuts}. The disk theorem of~\cite{rim} implies
+Theorem~\ref{main} for simplicial polytopes when the specified
+center has degree at most five. That theorem also allows certain
+vertices at greater distance. Here the first layer can have
+arbitrary size. Results about an inner polygon~\cite{inner}
+and cycles with branches~\cite{wedge} impose different
+conditions on the subgraph away from $p$. In our simplicial
+case the induced graph on the second layer can have many blocks,
+each containing many triangles.
+The marked examples in~\cite{marked} explain why simply
+requesting a route between arbitrary faces of a fixed mesh
+does not suffice. The present result specifies the two
+contacts before making the local geometric changes.
+
+\subsection{Plan of proof}
+We first describe the local changes inside a cone. We then
+cut a triangulated surface into patches with four or five
+sides. Paths in a patch must cover all its triangles, although
+two disjoint paths are sometimes needed. Sections~\ref{patch}
+and~\ref{profiles} give a finite set of rules that works
+for every size of patch. Section~\ref{stackproof} proves
+Theorem~\ref{stack}. For Theorem~\ref{main} we choose a piece
+with at most one pending triangular section. In that piece we
+choose the apex of a cone so that what remains is a chain of
+patches. The last step inserts the rest of the polytope, even
+if a facet continues across the section. Corollary~\ref{tree}
+then gives a criterion for a tree of pieces, with no bound
+on the diameter of their union.
+
+\section{Sections and changes in a cone}\label{geometry}
+
+We collect the geometric facts needed to turn orders of
+triangles into orders of positive tetrahedra. We will sometimes
+change the triangulation of a true facet. The perimeter of
+every portion we change is fixed.
+
+\begin{lemma}\label{sections}
+If three noncollinear vertices of a convex three-polytope
+are joined pairwise by boundary segments, their triangle
+either lies on a supporting plane or is a full plane section.
+In the latter case both pieces have it as a triangular facet.
+If the three segments are true edges, each vertex strictly
+on one side is a strict stacking point for the other piece
+at this triangle.
+\end{lemma}
+\begin{proof}
+In a nonsupporting plane each of the three lines supports
+the planar section, which contains their triangle. Thus
+the section equals the triangle. Cutting creates no other
+vertices. Write $J$ for the triangle and $g$ for a vertex
+off the plane in the first piece. Every facet plane of the
+second piece other than the section supports the whole
+polytope. If such a plane contains $g$, its original facet
+extends to both sides. It meets the section plane in a segment
+of positive length on a side of $J$. That side would run
+through the interior of a facet, which a true edge cannot do.
+\end{proof}
+
+The same argument identifies every possible equality when
+only some of the sides are true. A \emph{true cut} below is a
+full triangular section all three of whose edges are true.
+A three-cycle in $G(P)$ that does not bound a face gives
+such a cut. Indeed three edges of one convex facet can form
+a cycle only if they bound that facet.
+
+\begin{lemma}\label{cell}
+Let $S$ be a convex three-polytope and $D$ a triangular
+facet. Add the positive cell $bD$ across $D$, with
+$S\cup bD$ convex and all sites extreme in it. Any traversal
+or Hamiltonian dual cycle of a mesh of $S$ extends to a mesh of
+the union by replacing the visit to the owner $tD$. The two
+used transitions are retained. One may count a required end
+face different from $D$ as a transition, provided it is still
+on the boundary and its plane does not contain $b$.
+\end{lemma}
+\begin{proof}
+The segment $bt$ meets $D$ by convexity of the union. No vertex of $D$
+can be hit, by extremality. A hit in its relative interior
+gives the usual $2$-to-$3$ move. In fact the two pyramids
+over $D$ form a convex bipyramid. Joining their tips divides
+it into the three tetrahedra $bt e$ indexed by sides $e$ of $D$,
+as one sees by subdividing $D$ at the hit. All three cells are
+positive and pairwise adjacent. A face $te$ stays with the
+cell of label $e$. Start and finish at the used labels and
+put the third cell between them.
+
+For a hit in a side $uv$ of $D=uvw$, the plane of $buvt$
+supports the union. Take the plane of the other facet of $S$
+through $uv$.
+Its closed inner halfspace contains $b$, since a relative
+interior point of that other facet away from $D$ stays on
+the boundary of the convex union. It also contains $t$.
+The plane contains a point of the open segment $bt$, so it
+contains both ends. Thus both $tuv$ and $buv$ are exterior.
+The quadrilateral has diagonals $uv,bt$. Changing its diagonal
+in the pyramid from $w$ gives $btuw,btvw$. Use these in order
+between the two other labels. In either construction, unused
+ends can be chosen freely.
+\end{proof}
+
+For clarity we recall the geometric meaning of a pull. At a
+vertex $g$, triangulate all facets missing $g$. They form a disk
+whose triangles give the bases of a mesh by coning to $g$.
+In each ray direction into the polytope use its last point.
+Projection onto a plane separating $g$ from the other vertices
+maps the disk homeomorphically to a convex polygon with possible
+extra sites along its sides. Indeed an interior point of a ray
+segment leading to a facet missing $g$ cannot lie on another
+such facet. The directions on the boundary are exactly those
+belonging to supporting planes through $g$. A triangulated
+surface gives this disk by removing the star of $g$ when all
+facets through $g$ have been fanned from $g$.
+
+In a strict stack $W=Q\cup gF$, the disk for the pull from
+$g$ is the triangulated boundary of $Q$ minus $F$.
+Two consecutive bases sharing an edge $uv$ give cells sharing
+the triangle $guv$. We call this triangle a \emph{port} of
+a group of cells if $uv$ is a boundary side of its base patch.
+We label the port by $uv$.
+
+\begin{lemma}[Four spokes, cf.~\cite{four}]\label{wheel}
+Suppose an interior vertex $d$ of the disk has exactly four
+neighbors, cyclically $i,j,k,l$. The four triangles at $d$
+form a \emph{wheel}. Its four cones admit a replacement with
+a traversal between any two different ports. The original
+cones also admit a cover by two disjoint paths for either
+noncrossing pairing of the four ports. All ports survive.
+\end{lemma}
+\begin{proof}
+The four initial cells form a cycle. For consecutive ports
+open the cycle between their owners. For the two-path
+assertion group the cells into consecutive pairs.
+
+For opposite ports, look down the rays from $g$.
+The simple link quadrilateral contains $d$ strictly inside.
+Choose an internal diagonal $ik$ splitting it into two
+nondegenerate triangles. Such a diagonal exists even at a
+straight or reflex corner, by taking it from that corner.
+Here and in Figure~\ref{moves} we use the same names for
+projected points. If $d$ is off the diagonal, the spoke
+to the opposite corner, say $dj$, crosses $ik$ strictly.
+In space $ik$ meets $gdj$ on the crossing ray at or before
+its last point, which is on $dj$. It cannot meet a side
+through $g$ by strictness of the projected crossing.
+
+For an interior hit use the three cells
+\begin{equation}\label{chain}
+              gijk,\quad dijk,\quad gdik
+\end{equation}
+in that order. They replace $gdij,gdjk$. The first owns
+both ports of this pair, hence one of the requested ports.
+The last touches both unchanged cells. Continue through
+these two in the order ending at the other requested port.
+For a hit on $dj$ a supporting plane through the hit
+contains $i,j,k,d$. Switch the diagonal of this boundary
+quadrilateral, omitting the middle cell of~\eqref{chain}.
+
+If $d$ lies on the projected diagonal, $ik$ meets $gd$ in
+both relative interiors by extremality and the last-point
+description. Switch from $gd$ to $ik$ in the two pyramids
+over $gdik$ with apices $j,l$. The result gives the order
+\begin{equation}\label{align}
+               gijk,\quad dijk,\quad dikl,\quad gikl .
+\end{equation}
+The first and last cells carry the opposite ports.
+The two pyramids are on opposite sides of their common plane,
+and both subdivisions consist of positive cells.
+\end{proof}
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[pic]
+\foreach \shift/\yy/\lbl in {0/-.47/{(a)},4.5/0/{(b)}}{
+\begin{scope}[xshift=\shift cm]
+\coordinate (i) at (-1.55,0);\coordinate (k) at (1.55,0);
+\coordinate (j) at (.28,1.17);\coordinate (l) at (-.28,-1.17);
+\coordinate (d) at (-.44,\yy);
+\draw (i)--(j)--(k)--(l)--cycle;
+\draw (i)--(d)--(k) (j)--(d)--(l);
+\draw[cut,dashed] (i)--(k);
+\draw[visit] (i)--(j) (k)--(l);
+\foreach \pt/\pos in {i/left,k/right,j/above,l/below}
+   {\node[site] at (\pt) {};\node[\pos] at (\pt) {$\pt$};}
+\node[site] at (d) {};\node[above left=1pt,fill=white,inner sep=.65pt] at (d) {$d$};
+\node at (-1.35,-1.05) {\lbl};
+\end{scope}}
+\end{tikzpicture}
+\caption{The two requested ports are bold. In (a) the dashed
+diagonal crosses the spoke $dj$. A boundary hit shortens
+the three-cell order to two cells. In (b) the four points
+$g,d,i,k$ are coplanar in space and both pyramids must use the
+same diagonal.}
+\label{moves}
+\end{figure}
+
+Two wheels with disjoint sets of triangles can be used
+independently. Each change fills exactly the old region.
+A boundary switch changes only the two base triangles
+inside that wheel and keeps their perimeter. Thus even
+wheels with a common side retain the same interface.
+This observation will also apply to the single exceptional
+wheel enlarged in Section~\ref{join}.
+
+\section{The two layers and their patches}\label{patch}
+
+We describe first the ideal situation. In a triangulated
+sphere take a vertex $p$ and call its neighbors \emph{green}.
+Their cyclic list is the \emph{rim}. The remaining vertices
+other than $p$ are \emph{red}. These are the interior sites
+of the disk left by deleting the triangles at $p$.
+Assume there is no separating triangle, the sphere has more
+than four vertices, and every red site has a green neighbor.
+The rim has length at least four, has no chord in this disk
+and every rim edge has a red third site. Indeed a vertex of
+degree three would give a separating triangle in its link.
+A green chord would give one through $p$.
+
+The same rules will be used for portions of the surface after
+removing an apex. To make their local nature explicit,
+we always take a proper rim arc from $a$ to $b$. We include
+the row of triangles from $p$ over this arc and the part
+of the disk between the arc and a specified lower boundary.
+The \emph{width} is the number of rim edges of the arc.
+Every interior red site must see a green site along an edge
+within the patch. A three-cycle cutting off additional
+triangles on the disk side of the patch is forbidden.
+All interior vertices have their full stars.
+These hypotheses are inherited in the decompositions below:
+an edge from an interior red site to the rim cannot leave
+a subpatch without passing through one of its vertices.
+
+\begin{definition}\label{types}
+The four-sided patch $X(r;a,b)$ has lower boundary $a,r,b$
+with $r$ red. Number its ports $0,1,2,3$ in the order
+\[
+                       pa,\ pb,\ ra,\ rb .
+\]
+The five-sided patch $Y(y,z;a,b)$ has lower boundary
+$a,y,z,b$ with $y,z$ red. Within this patch the only green
+neighbor of $y$ is $a$, and the only one of $z$ is $b$.
+Number its ports $0,1,2,3,4$ in the order
+\[
+                       pa,\ pb,\ ya,\ zb,\ yz .
+\]
+The restrictions on the end sites apply only to edges
+within the patch.
+\end{definition}
+
+At zero width, $a=b$, interpret $X$ as two optional
+identifications of ports, $0$ with $1$ and $2$ with $3$.
+There are no triangles. A zero-width $Y$ consists of the
+triangle $ayz$ and the optional identification of $0,1$.
+We call it a \emph{leaf}. These conventions avoid making
+extra cells when two interfaces coincide.
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[pic]
+\foreach \dx/\kind in {0/0,4.7/1}{
+\begin{scope}[xshift=\dx cm]
+\coordinate (p) at (0,1.5);
+\coordinate (a) at (-1.55,.2);\coordinate (b) at (1.55,.2);
+\coordinate (c) at (-.6,.02);\coordinate (d) at (.6,.02);
+\draw (a)--(p)--(b) (p)--(c) (p)--(d);
+\draw[cut] (a)--(c)--(d)--(b);
+\ifnum\kind=0
+\coordinate (r) at (0,-1.5);
+\draw (a)--(r)--(b) (c)--(r)--(d);
+\node[redsite] at (r) {};\node[below] at (r) {$r$};
+\node[below left] at ($(a)!.5!(r)$) {$2$};
+\node[below right] at ($(b)!.5!(r)$) {$3$};
+\else
+\coordinate (r) at (-.85,-1.43);\coordinate (s) at (.85,-1.43);
+\coordinate (t) at (0,-.66);
+\draw (a)--(r)--(s)--(b) (a)--(t)--(b) (r)--(t)--(s)
+   (c)--(t)--(d);
+\foreach \pt/\lab/\pos in {r/y/below,s/z/below,t/v/below}
+{\node[redsite] at (\pt) {};\node[\pos] at (\pt) {$\lab$};}
+\node[below left] at ($(a)!.5!(r)$) {$2$};
+\node[below right] at ($(b)!.5!(s)$) {$3$};
+\node[below] at ($(r)!.5!(s)$) {$4$};
+\fi
+\foreach \pt in {a,b,c,d}{\node[rim] at (\pt) {};}
+\node[site] at (p) {};\node[above] at (p) {$p$};
+\node[left] at (a) {$a$};\node[right] at (b) {$b$};
+\node[above left] at ($(a)!.5!(p)$) {$0$};
+\node[above right] at ($(b)!.5!(p)$) {$1$};
+\end{scope}}
+\end{tikzpicture}
+\caption{The four-port patch $X$ and the five-port patch $Y$.
+Both have width three. The thin interior edges give one possible
+triangulation. The rim is drawn in a heavier line.}
+\label{typesfig}
+\end{figure}
+
+\subsection{Decomposing a four-sided patch}
+A patch of width one consists of $pab$ and $rab$, as the
+triangle $rab$ cannot surround other sites. We call it a
+\emph{column}. If $r$ has an intermediate green neighbor $c$
+on the rim arc, divide at $pc,rc$ into two positive-width
+patches $X(r;a,c)$ and $X(r;c,b)$.
+If both are columns, their four triangles are the full
+wheel at $c$.
+
+Otherwise, when there is no intermediate green neighbor
+and the width is at least two, write $ary$ for the disk
+triangle at $ar$ inside the patch. Its third site is red.
+Take the last green neighbor $c$ of $y$ from $a$ towards $b$
+in this patch. The pieces are
+\begin{equation}\label{xrec}
+       X(y;a,c),\qquad Y(y,r;c,b),\qquad ary .
+\end{equation}
+The restrictions at the ends of $Y$ follow from the choice
+of $c$ and the assumption on $r$. If $c=b$, the triangle
+$byr$ is forced and this $Y$ is a leaf.
+
+\subsection{Decomposing a five-sided patch}
+In positive width let $v$ be the third site of the triangle
+at $yz$. It is red, since a green third site would force
+$a=b$. It has a green neighbor in the patch. Let $c,d$
+be its first and last such neighbors. Cutting at these
+two edges and along the other two sides of $yvz$ gives
+\begin{equation}\label{yrec}
+  Y(y,v;a,c),\qquad X(v;c,d),\qquad
+  Y(v,z;d,b),\qquad yvz .
+\end{equation}
+We write $C(I,S,J)$ for this construction in the order of
+the first three pieces. Two leaves and a zero-width middle
+would give $v$ degree three and zero total width. Each
+recursive step reduces the number of triangles on which
+a further decomposition is needed.
+
+Two extra choices inside~\eqref{yrec} matter. They involve
+only one wheel at a time.
+\begin{enumerate}
+\item If $I,J$ are leaves and $S$ is one column,
+the four triangles at $v$ form a wheel. Only $pab$
+remains outside this wheel.
+\item Suppose $I$ is a leaf, $S$ is empty and
+$J=C(I',N,R)$ with $I'$ a leaf. Let $w$ be the third
+site at $vz$ in $J$. Then the triangles
+\[
+                     ayv,\quad yvz,\quad vwz,\quad avw
+\]
+form the wheel at $v$. It has sides $ya,aw,wz,zy$.
+Use it together with $N$ and $R$, discarding the former
+choices inside $J$. The reflected construction applies at
+the right end.
+\end{enumerate}
+The second choice uses a triangle belonging to the next
+smaller decomposition. We will record explicitly when
+this is possible. In particular the two constructions
+do not require overlapping wheel changes.
+
+\section{Path covers through a patch}\label{profiles}
+
+A \emph{request} consists of disjoint pairs of distinct
+ports. For instance $03$ asks for a spanning path from $0$ to
+$3$, and $\VV$ asks for two disjoint paths, one from $0$ to $2$
+and one from $1$ to $3$, together covering the patch.
+We work first on the surface. Each triangle must be used once,
+either on its own or as part of a selected wheel. A triangle
+allows any pair of its sides. By Lemma~\ref{wheel}, a wheel
+allows any pair and both noncrossing pairings of its four
+sides. The selected wheels have disjoint triangle sets and
+their centers are interior sites of the patch.
+Consequently, whenever this surface is a cone base, every
+request so realized lifts to a path cover by actual cells
+with the stated contacts. A \emph{profile} is a set of
+guaranteed requests. Different requests may make different
+choices of wheels.
+
+\begin{proposition}\label{cover}
+For $X$ the following profiles are guaranteed in widths zero,
+one and at least two, respectively:
+\begin{align*}
+ \ZZ&=\{\varnothing,01,23,\HH\},\\
+ \AAone&=\{02,03,12,13,\HH\},\\
+ \FF&=\{01,02,03,12,13,23,\HH,\VV\}.
+\end{align*}
+Every $Y$ supports $\HH$. At positive width it also
+supports at least one of $03,13$, and at least one of $02,12$.
+\end{proposition}
+
+The order around $X$ is $0,2,3,1$, so that $\FF$ gives
+every nonempty noncrossing request. The following proof
+keeps more information about $Y$ than the conclusion needs.
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[pic]
+\foreach \j/\lab in {0/{03},1/{01\mid23},2/{02\mid13}}{
+\begin{scope}[xshift=3.36*\j cm]
+\draw[black!55] (-1.06,-.83) rectangle (1.06,.83);
+\draw[black!42] (-1.06,0)--(1.06,0);
+\ifnum\j=0
+\draw[visit] (-1.06,.42)--(-.28,.42)--(.28,-.42)--(1.06,-.42);
+\else\ifnum\j=1
+\draw[visit] (-1.06,.42)--(1.06,.42);
+\draw[second] (-1.06,-.42)--(1.06,-.42);
+\else
+\draw[visit] (-1.06,.42) .. controls (-.06,.42) and (-.06,-.42) .. (-1.06,-.42);
+\draw[second] (1.06,.42) .. controls (.06,.42) and (.06,-.42) .. (1.06,-.42);
+\fi\fi
+\node[left] at (-1.06,.42){$0$};\node[right] at (1.06,.42){$1$};
+\node[left] at (-1.06,-.42){$2$};\node[right] at (1.06,-.42){$3$};
+\node at (0,-1.18) {$\lab$};
+\end{scope}}
+\end{tikzpicture}
+\caption{Three requests in a rectangular drawing of $X$.
+The upper and lower horizontal lines of the middle request
+can be extended through a sequence of patches. The request on
+the right makes two separate returns.}
+\label{requests}
+\end{figure}
+
+\subsection{How to combine profiles}
+Give each shared side the same label in its two pieces.
+Select one request in each piece and draw one abstract edge
+for each pair after relabeling. Keep the selection if each
+internal label has degree zero or two and each exterior
+label degree zero or one, and if every nonempty component
+has two exterior ends. A component is then a path and records
+the pairing of its ends. In particular even a closed component
+of two parallel edges is rejected. This rule is just
+concatenation at the common sides. An optional identification
+at width zero contributes a single edge if selected. It then
+identifies the two incidences without adding any cell.
+Any unselected side is unused on both sides of the join.
+
+For example, in two adjoining positive $X$ patches label the
+ports
+\[
+               (0,4,2,5),\qquad (4,1,5,3).
+\]
+Requests $\HH$ on both give $\HH$ in the union. The choices
+$03$ and $12$ give $01$, since the common lower port has
+label $5$. The choices $01$ and $03$ give $03$. The latter
+requires $01$ on the left. If only the right patch is wide,
+use $03$ on the left and $23$ on the right for the same
+output. These examples illustrate why
+the tables retain the locations of the contacts.
+
+\subsection{The five-port information}
+Write $\UU$ for all twenty nonempty noncrossing requests
+on the cyclic order $0,2,4,3,1$. There are ten single pairs
+and two pairings for each four-element subset.
+The zero-width profile is
+\[
+        \LL=\{23,24,34,01\mid23,01\mid24,01\mid34\}.
+\]
+Table~\ref{cert} describes six further profiles by listing
+only the requests omitted. Lowercase letters denote reflection,
+interchanging $0,1$ and $2,3$ and fixing $4$.
+For instance $\mathrm r$ omits $12,04$.
+
+A left guarantee on a $Y$ patch applies when it is the
+right child of a new construction $C(\LL,\ZZ,Y)$.
+It means that the parent can realize \emph{all} of $\UU$
+using the second wheel choice of Section~\ref{patch}.
+In particular the present patch must have a left leaf.
+A right guarantee has the reflected meaning. An entry with
+no guarantee makes no claim about how the parent could
+use this wheel.
+
+\begin{table}
+\caption{Sufficient five-port profiles. In reflection the
+two guarantees are interchanged.}
+\label{cert}
+\centering
+\begin{tabular}{cll}
+\toprule
+Name & Omit from $\UU$ & Guarantees\\
+\midrule
+$\mathrm W$ & $01,\ 02\mid13,\ 02\mid14,\ 04\mid13,\ 23,\ 24,\ 34$ & none\\
+$\mathrm P$ & $02,\ 14$ & left\\
+$\mathrm Q$ & $02\mid13,\ 04,\ 14,\ 23$ & both\\
+$\mathrm R$ & $03,\ 14$ & none\\
+$\mathrm S$ & $23$ & none\\
+$\mathrm T$ & $24$ & none\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}\label{smally}
+The leaf has profile $\LL$. A width-one $Y$ has
+profile $\mathrm W$. A $Y$ of width at least two has one
+of the profiles
+\[
+     \mathrm Q,\mathrm P,\mathrm p,\mathrm R,\mathrm r,
+          \mathrm S,\mathrm T,\mathrm t
+\]
+with the indicated guarantees, provided the assertion on
+smaller $X$ patches in Proposition~\ref{cover} holds.
+\end{lemma}
+\begin{proof}
+Induct on the number of triangles, using~\eqref{yrec}.
+Both outside children of positive width give the full
+profile $\UU$ for every middle choice. When at least one is a
+leaf, reflect so that the left child is a leaf. The sufficient
+outputs are given in Table~\ref{grow}. A full profile with
+no required guarantee can always be used as $\mathrm S$.
+
+\begin{table}
+\caption{The construction $C(\LL,S,J)$. The three columns
+vary the middle patch $S$. An asterisk gives the whole of
+$\UU$ and a dash indicates impossible input.}
+\label{grow}
+\centering
+\begin{tabular}{cccc@{\qquad\qquad}cccc}
+\toprule
+$J$ & $\ZZ$ & $\AAone$ & $\FF$ &
+$J$ & $\ZZ$ & $\AAone$ & $\FF$\\
+\midrule
+$\LL$       & --- & W & Q & R & r & t & $*$\\
+W & W & P & $*$ & r & P & T & $*$\\
+Q & $*$ & T & $*$ & S & t & $*$ & $*$\\
+P & $*$ & r & r & T & T & P & $*$\\
+p & P & T & $*$ & t & S & $*$ & $*$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Here are full instructions for verifying the finite inclusions.
+For the four pieces in~\eqref{yrec}, use the labels
+\begin{equation}\label{clabel}
+ (0,5,2,6,7),\quad (5,8,6,9),\quad
+ (8,1,9,3,10),\quad (7,10,4).
+\end{equation}
+The last triple is a triangle. Apply the concatenation
+rule above. With two leaves and a column include also the
+outputs of the wheel in cyclic order $(2,5,3,4)$ together
+with a triangle $(0,1,5)$. For the first column of
+Table~\ref{grow} include $\UU$ if $J$ has a left guarantee.
+This completes the computation of ordinary requests.
+
+To check a left guarantee in the output of that table,
+combine
+\begin{equation}\label{wlabel}
+  \text{wheel }(2,5,6,4),\quad
+  S\text{ on }(0,7,5,8),\quad J\text{ on }(7,1,8,3,6).
+\end{equation}
+Again the wheel is labeled cyclically. These are precisely
+the remaining pieces in the second wheel choice when this
+output occurs on the right in the next step. A right
+guarantee is checked by reflection.
+For example in the row $\LL$ and column $\FF$ the wheel
+in~\eqref{wlabel} can be followed by a wide middle patch and
+the final leaf. The result contains all twenty requests.
+The two children are leaves, so both guarantees follow.
+
+For reproducibility, the following pseudocode specifies
+the finite operation in both displays. A pair in a piece
+uses its local indices in the list of labels. The profile
+of a cyclically numbered wheel consists of the six pairs
+and $01\mid23,03\mid12$.
+\begin{quote}\small
+For each tuple in the product of the input profiles, make
+one edge per relabeled pair. Reject the tuple if any used
+label beyond $4$ occurs other than twice. Starting at each
+unused exterior end of degree one, follow the edges to the
+other end and mark the edges of this path. Reject the tuple
+if an edge remains unmarked. Output the pairs of ends.
+\end{quote}
+The labels in~\eqref{clabel} and~\eqref{wlabel} use each
+exterior index just once. Thus the exterior degree test is
+automatic. For the two positive outside children the test
+runs over the nine nonleaf rows in each position and the
+three middle profiles. For Table~\ref{grow} it uses the
+twenty-nine allowed entries. The program
+\texttt{inclusions.py} in~\cite{data} checks all the stated
+inclusions, including the guarantees. Section~\ref{formal}
+describes an independent kernel calculation.
+All wheel choices occupy disjoint sets of triangles by the
+decompositions in Section~\ref{patch}.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{cover}]
+The induction on the number of triangles is simultaneous
+with Lemma~\ref{smally}. A column gives $\AAone$ by either
+crossing its internal side or visiting the two triangles
+separately. At an intermediate green neighbor the two
+positive pieces give $\FF$ by the two-piece rule above
+for $(\AAone,\FF),(\FF,\AAone),(\FF,\FF)$.
+For two columns use the entire wheel instead.
+
+For~\eqref{xrec} use, in order, the labels
+\[
+            (0,7,5,8),\qquad (7,1,8,3,6),\qquad (5,6,2).
+\]
+In particular side $ar$ is on the last triangle. The choices
+in Table~\ref{close} suffice. In an entry with two alternatives
+use either available one. Each row follows by matching the
+common labels. For example with $\ZZ$ on the left, the request
+$02\mid14$ on $Y$ connects $0$ to $1$ through labels
+$7,8,5,6$ in turn, using both identifications and one pair
+on the triangle.
+\begin{table}
+\caption{Sufficient requests on $Y$ for closing~\eqref{xrec}.
+The third column applies also with $\FF$ in place of $\AAone$.}
+\label{close}
+\centering
+\begin{tabular}{ccc}
+\toprule
+Output & $\ZZ$, width of $Y$ at least two &
+$\AAone$, positive width of $Y$\\
+\midrule
+$01$ & $02\mid14$ & $02\mid14$ or $14$\\
+$\HH$ & $01\mid23$ & $01\mid23$\\
+$02$ & $02$ or $04$ & $02$ or $24$\\
+$\VV$ & $02\mid13$ or $04\mid13$ & $13\mid24$\\
+$03$ & $02\mid34$ & $02\mid34$\\
+$12$ & $12$ or $14$ & $01\mid24$\\
+$13$ & $12\mid34$ & $01\mid34$\\
+$23$ & $23$ or $34$ & $03\mid24$\\
+\bottomrule
+\end{tabular}
+\end{table}
+For $\FF$ and a leaf, the same rule gives $\FF$
+directly. These are all cases of width at least two.
+Lastly, the claims about $Y$ follow by reading the omissions
+in Table~\ref{cert} and its reflections.
+\end{proof}
+
+\begin{corollary}\label{chains}
+Consider a sequence of $X$ and $Y$ patches placed from left
+to right, joining port $1$ to $0$ and port $3$ to $2$ at
+every step. Call these the upper and lower rows.
+\begin{enumerate}
+\item Suppose the first nonempty patch has positive width.
+Suppose also that there is a row of triangles joining the
+outer upper ends, possibly just a common side. Then the
+union admits a traversal with free ends.
+\item In a sequence $X,Y,X$ of positive total width, without
+the extra row, there is a traversal from an upper port to
+a lower port, counting also the fifth port of $Y$ as lower.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+In the first case take $13$ or $03$ on the first nonempty
+patch. Take $\HH$ on every subsequent patch. The lower
+path extends to the right. For $13$ the upper path continues
+rightwards and around the extra row. For $03$ it follows
+the extra row first and returns along the other upper path.
+Stop at the last actual cell if the remaining identifications
+are empty. The two ends are free, so the unused side of
+the first patch need not be an end.
+
+For the second case, if the last $X$ has positive width,
+use $02$ there and $\HH$ on the two preceding patches.
+This returns through the lower row to the left. Reflect if
+only the first $X$ has positive width. If neither has positive
+width the middle patch supplies a single upper-to-lower path.
+\end{proof}
+
+\section{The proof for strict stacking}\label{stackproof}
+
+We explain first how to complete the boundary by diagonals.
+The following argument will also be useful when two fans have
+already been specified.
+
+\begin{lemma}\label{ear}
+A convex three-polytope without a true cut is either a pyramid
+or has a triangulation of its boundary with no separating
+triangle.
+\end{lemma}
+\begin{proof}
+Initially each three-cycle bounds a face. In a remaining
+polygon draw an ear diagonal if its ends have no common
+neighbor outside the polygon. This preserves the property:
+the new three-cycles inside the polygon are facial. No edge
+can join nonconsecutive polygon corners outside the polygon,
+by convexity of the original facet and noncrossing of its
+diagonals.
+
+If every ear diagonal fails the test, choose an outside path
+of length two between its ends. For successive ears the four
+ends alternate, so the two paths meet in the complementary
+disk. They can meet only at their middle vertices. Thus there
+is a single outside vertex joined to every polygon corner.
+Every triangle it forms with a polygon side is facial.
+The current graph is therefore a wheel graph on the entire
+sphere, with the polygon as one face. Every rim vertex has
+degree three. The original polytope graph is a spanning
+subgraph of minimum degree at least three, so no edge could
+have been added. The original polytope is a pyramid.
+\end{proof}
+
+We will also use the following special case of the disk
+theorem in~\cite[Theorem~1.1]{rim}. In a triangulated disk
+with a triangular boundary, if every interior vertex has a
+neighbor on the boundary, there is a spanning path of
+side-adjacent triangles between the owners of any two prescribed
+boundary edges. In particular this applies to the boundary
+of a polytope with one triangular facet removed if every
+remaining site is joined by an edge to one of its three corners.
+The general disk theorem allows further sites with a parity
+condition. Only the stated one-layer case is used here.
+
+\begin{proof}[Proof of Theorem~\ref{stack}]
+We induct on $|V(Q)|$, retaining the additional conclusion
+at $pa$ for the cycle and for the path using $gpc,gac$.
+Call $gpa$ the \emph{watched face} for these two requests.
+
+\smallskip\noindent
+\emph{No true cut.}
+For a pyramid the opening uses the apex and a base side $uv$,
+choosing a suitable base in the tetrahedral case.
+Every other vertex sees the apex, so the disk theorem just
+quoted gives any prescribed passage after coning from $g$.
+For a cycle use the other lateral triangles in order from $u$
+to $v$ along the complementary chain of the base polygon.
+They join at their ends to the first and last triangles of
+a fan from $u$ in the base. Traverse this fan back to the
+start. For a triangular base the return consists of one
+triangle. All bases of these cones are exposed.
+
+In all other cases use Lemma~\ref{ear}. The new edges preserve
+the two-edge bound from $p$. In the notation of
+Section~\ref{patch} take $a,c$ consecutive on the rim and
+let $xac$ be the triangle on $ac$ opposite $F$. Delete
+$F,xac$. What remains is $X(x;a,c)$ on the long arc, of
+width at least two. Use $\FF$ in Proposition~\ref{cover}.
+For the two upper contacts use $\VV$ and insert $xac$
+between the two paths, as in Figure~\ref{overview}.
+For the contact on $ac$ and either upper contact, use a
+path from that upper port to a lower one and append $xac$.
+For the cycle use $23$ and close through $xac$. Cone from
+$g$ and perform the chosen wheel replacements. The two
+lower sides of $X$ are different and cannot have the same
+owner on the ends of this spanning path of more than one
+cell. Thus the closing gives a cycle of at least three cells.
+
+We verify the extra conclusion. Initially $gpa$ is on the
+cone over the triangle $pad$ in the other facet of $Q$ at
+$pa$. A wheel changing that owner must be centered at $d$:
+the sites $p,a$ are boundary sites of $X$.
+If the sector stays unchanged, its base is still exposed.
+A boundary switch leaves the new base in the same supporting
+plane. In a strict two-cell change affecting $pad$, the
+new owner of $gpa$ is adjacent in the order~\eqref{chain}
+to the middle cell, across the face opposite $g$.
+For an aligned change the same statement follows at either
+end of~\eqref{align}. In each case the adjacency in question
+is actually used. Ordinary consecutive turns and paired
+visits use the initial cones. This proves the assertion at
+the watched face.
+
+\smallskip\noindent
+\emph{Induction at a true cut.}
+Let $J$ be a true cut of $Q$ and let $Q_1$ be the piece
+containing $F$, with $Q_2$ on the other side. Strict stacking
+at $F$ keeps its sides true, so all three edges of $J$ are
+true also in $W$. Its plane cuts $W$ in exactly $J$ by
+Lemma~\ref{sections}. The point $g$ is strictly on the $Q_1$
+side: the interior of $gF$ cannot meet $J$ and is adjacent to
+the relative interior of $F$ there. Thus $W_1=Q_1\cup gF$
+is the strict stack on $Q_1$.
+
+The vertex $p$ remains a center of radius at most two in
+$Q_1$, also in $Q_2$ if $p\in J$. In fact a two-edge route
+lost on restricting to one side can have its middle vertex
+outside only when both ends are on the cut. Those ends are
+then adjacent. If $p\notin J$, every vertex of $Q_2$ off $J$
+has a neighbor on $J$ by the original distance bound.
+
+Apply induction to $W_1$. Replace the visit at the owner
+$hJ$ of $J$ by a traversal of $Q_2\cup hJ$ with the
+two needed contacts. It is a strict stack by
+Lemma~\ref{sections}. Use induction for $p\in J$ and the
+triangle-boundary disk theorem otherwise. A specified end
+of the original path at $hJ$ counts as one of the two
+contacts. In particular if the cell adjacent to a retained
+one is replaced, their used common face remains a transition.
+
+Let $T=gpat$ own the watched face before the replacement.
+If $tpa$ is used, $T$ cannot own $J$, since its only face
+missing $g$ is already internal. The used adjacency persists.
+If $tpa$ is exposed and is different from $J$, it stays on
+the same support and $T$ stays in the mesh.
+Otherwise $J=tpa$, since the section facet is a triangle.
+Now $T$ has two exposed faces $gpa,J$. It uses both
+$gpt,gat$ in the walk. Indeed in the path case it cannot
+own a specified end, since that would require $t=c$,
+giving $gF$ both ends in a nontrivial mesh. The section
+contains $p$, so apply the marked induction at $J$ with
+tip $g$, again watching $gpa$. Its new owner either uses the
+asserted face or exposes it on the other support through
+$pa$ in $Q_2$. This support is inherited from $Q$.
+The induction is complete.
+\end{proof}
+
+Figure~\ref{watch} summarizes what this induction retains.
+In Section~\ref{join} the face $gpa$ will become internal.
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[pic]
+\foreach \x/\y/\lab in {0/0/{T},-1.8/0/{},1.8/0/{},5/0/{T},3.2/0/{},6.8/0/{}}{
+\node[circle,draw,fill=white,minimum size=16pt,inner sep=1pt] at (\x,\y){$\lab$};
+}
+\foreach \x in {0,5}{
+\draw[ghost] (\x,.3)--(\x,.91) node[above]{$gpa$};
+}
+\draw[visit] (-1.51,0)--(-.3,0) (.3,0)--(1.51,0);
+\node[above] at (-.9,0) {$tgp$};\node[above] at (.9,0) {$tga$};
+\draw[cut] (-.44,-.48)--(.44,-.48);
+\node[below] at (0,-.48) {$tpa$ exposed};
+\draw[visit] (3.49,0)--(4.7,0) (5.3,0)--(6.51,0);
+\node[above] at (4.1,0) {$tgp$};\node[above] at (5.9,0) {$tpa$};
+\node[below] at (5,-.48) {$tpa$ crossed};
+\end{tikzpicture}
+\caption{The extra condition at $T=gpat$. The circles
+are cells and the heavy edges belong to the walk. On the
+right one can interchange $gp$ and $ga$. The dashed mark
+indicates the watched face $gpa$, unused in both pictures.}
+\label{watch}
+\end{figure}
+
+\section{Choosing the part to traverse first}\label{root}
+
+We turn to Theorem~\ref{main}. We work by induction on the
+number of vertices. A tetrahedron is immediate. The following
+reductions apply throughout the rest of the proof.
+
+\begin{lemma}\label{reduce}
+For the induction step we can assume minimum true degree at
+least four and absence of true cuts.
+\end{lemma}
+\begin{proof}
+A vertex $v$ of degree three can be removed. The plane
+through its three neighbors cuts off exactly the corner
+tetrahedron. Indeed its three edges at $v$ generate the
+tangent cone. At heights up to the plane of the neighbors
+this cone is the corner tetrahedron, so every other vertex
+is strictly beyond the plane by extremality.
+The three neighbors give a triangular facet of the smaller
+hull, and all edges avoiding $v$ persist. If $v\ne p$, a
+lost path $p,v,w$ shortens to $pw$. If $v=p$, take any of
+the three neighbors as center. They are now pairwise
+adjacent and every other site has an edge to one of them.
+Use induction and restore the tetrahedron by
+Lemma~\ref{cell}.
+
+At a true cut use induction on the side containing $p$,
+choosing either side when $p$ belongs to the cut. Insert
+the other piece as in the proof of Theorem~\ref{stack},
+using Corollary~\ref{attach} if the cut contains $p$ and
+the triangle-boundary disk theorem otherwise.
+\end{proof}
+
+Fan each facet through $p$ from $p$. The far disk now has
+as green sites \emph{all} other vertices cofacial with $p$.
+Call the remaining sites red. Every red site has a true
+edge to a green site which in turn has a true edge to $p$.
+We have yet to triangulate the far facets.
+Each true edge joining nonconsecutive greens gives a full
+section together with $p$. In fact the three sides are
+boundary segments and their triangle cannot lie in a
+facet through $p$, since an edge of that facet missing $p$
+joins consecutive rim sites. Cut along these sections.
+In the disk they are just noncrossing chords. The resulting
+pieces form a tree under adjacency across the cuts.
+
+Choose a leaf piece, or the whole polytope if there is
+no chord. Write $D$ for its far disk. It has at most one
+side which came from a chord. If present, call that side
+$ac$ and its triangular section $F=pac$. All material
+across it is denoted by $Q$. The two sides $pa,pc$ can be
+diagonals in the original polytope. Both are true edges of
+$Q$, and the same distance argument as at a true cut shows
+that $Q$ has center $p$ of radius at most two.
+Every red site in $D$ retains its full original star.
+
+There is a red site in $D$. Otherwise the disk has just one
+all-green face, since it has no true internal green chord.
+A green site off the possible attachment edge then has at
+most its two rim edges and an edge to $p$, contradicting
+Lemma~\ref{reduce}. In particular every face of $D$ has a
+red corner. An all-green face would exhaust its rim and thus
+the disk.
+
+\subsection{The graph on the red sites}
+Let $B_D$ have the red sites of $D$ as vertices, with
+their true edges. A face is called a \emph{junction} if its
+cyclic boundary has at least two runs of green sites,
+separated by nonempty runs of red sites. Each green run is
+part of the rim, since it uses only true green edges.
+
+\begin{lemma}\label{incidence}
+Form the incidence graph between the components of $B_D$
+and the junctions, with one incidence for each red run at
+a junction. This graph is a tree.
+\end{lemma}
+\begin{proof}
+At a junction with $s$ green runs choose one representative
+from each in cyclic order. Connect successive representatives
+by $s-1$ diagonals, omitting the last-to-first connection.
+These are proper chords of the disk. The $s$ pieces of the
+face have one red run each. Do this at every junction.
+The chords dissect the disk with a tree as dual.
+
+Within a region the red sites of any face are connected by
+true edges and every shared side of neighboring faces in the
+region has a red end. Hence the red graph in a region is
+connected. A true red component cannot straddle a chord,
+so the regions correspond to the components. The $s-1$
+edges from a given junction form a subtree on $s$ distinct
+regions. Replace them by a star through a new node for that
+junction. Each replacement preserves the tree and gives the
+stated incidences.
+\end{proof}
+
+If $B_D$ is connected use it as $B$. Otherwise take a
+leaf component $B$ of the tree in Lemma~\ref{incidence}.
+It has just one incident junction $H$. The part of the
+rim cut off by the red run of $B$ on $H$ is its \emph{private
+arc}. Join the two green sites bracketing the run by a
+diagonal of $H$ and take the arc on the side of that run.
+The open arcs of different leaves are disjoint and their
+sets of rim edges are disjoint. Indeed the disk on the run
+side contains only that component. This follows also by
+choosing the two bracketing sites as representatives in the
+preceding proof and including their chord.
+We can require that neither endpoint of $ac$, when present,
+is interior to the private arc. The endpoints are consecutive
+on the rim of $D$, so an arc containing one in its interior
+contains the edge $ac$. At most one leaf is excluded.
+Junctions have degree at least two in the tree.
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[pic]
+\begin{scope}[scale=1.05]
+\foreach \i in {0,...,11}{\coordinate (a\i) at ({90-30*\i}:1.63);}
+\foreach \i in {0,1,2}{\coordinate (v\i) at ({30-120*\i}:1.09);}
+\draw (a0)--(a1)--(a2)--(a3)--(a4)--(a5)--(a6)--(a7)--(a8)--(a9)--(a10)--(a11)--cycle;
+\filldraw[fill=sea!8] (a0)--(v0)--(a4)--(v1)--(a8)--(v2)--cycle;
+\draw[ghost] (a0)--(a4)--(a8)--cycle;
+\foreach \i/\j/\k/\l in {0/1/2/3,1/5/6/7,2/9/10/11}
+{\draw (a\j)--(v\i)--(a\k) (v\i)--(a\l);}
+\foreach \i in {0,...,11}{\node[rim] at (a\i) {};}
+\foreach \i in {0,1,2}{\node[redsite] at (v\i) {};}
+\node at (0,0){$H$};
+\draw[visit] (a0)--(a1)--(a2)--(a3)--(a4);
+\foreach \i in {0,1,2,3,4}{\node[rim] at (a\i) {};}
+\end{scope}
+\begin{scope}[xshift=5.0cm]
+\node[draw,rectangle,inner sep=3pt] (h) at (0,0) {$H$};
+\foreach \i in {0,1,2}{
+\node[draw,circle,inner sep=2pt] (v\i) at ({30-120*\i}:1.35) {$B_{\i}$};
+\draw (h)--(v\i);}
+\end{scope}
+\end{tikzpicture}
+\caption{A junction and its incidence tree. The dashed chords
+locate the three private arcs. One arc is bold. The dissection
+in the proof of Lemma~\ref{incidence} uses two of the three
+chords.}
+\label{junction}
+\end{figure}
+
+We would like to use as cone apex a red vertex $g$ of $B$
+whose removal leaves $B$ connected and which lies on no
+junction. In the connected case take any noncut vertex,
+allowing also a singleton. In the leaf case take a noncut
+vertex off $H$ if possible. If this fails, the entire
+component is the path of red sites on $H$, possibly a
+singleton. Indeed extend this path to a spanning tree of
+$B$. Any vertex outside the path would give a leaf outside
+it and hence an eligible noncut vertex. There are no
+additional edges between vertices of the path, since they
+lie on a convex facet. We treat this exceptional case in
+Section~\ref{strip}.
+
+\section{A red apex}\label{red}
+
+Let $g$ be the red vertex just chosen. Fan all facets at $g$
+from $g$. No facet is common to $p$ and $g$.
+
+\begin{lemma}\label{redarc}
+In the resulting triangulation of the star of $g$, its
+green neighbors form a single interval of the link and a
+consecutive arc of the rim.
+\end{lemma}
+\begin{proof}
+If $g$ has at least two true red neighbors, take a path
+between any two in $B-g$. Together with their edges to $g$
+it gives a simple closed red curve. All green sites lie on
+its outside. Consequently all green edges at $g$ occur in
+one gap between successive red edges: two gaps could be
+separated by such a curve. The same holds for all incidences
+with faces containing green sites, by using their interiors
+to reach the rim. With one red neighbor there is just one gap.
+
+Consider that gap before the fan is drawn. Between consecutive
+true green neighbors of $g$ the intervening face has a single
+green run, since $g$ is on no junction. In that face $g$
+has green sites on both sides, so it is the only red site
+of the face. A face at either end of the gap, between a green
+and a red neighbor, has just the one green run at the green end.
+Fanning therefore adds only consecutive rim sites to the
+interval. If $g$ has no red neighbor it is alone in $B_D$,
+and the fan uses the entire green rim.
+\end{proof}
+
+\begin{lemma}\label{finish}
+After the two fans have been chosen, the remaining faces can
+be triangulated so that every separating triangle contains $g$.
+This conclusion holds also for the green choice in
+Section~\ref{strip} when its fan introduces no green chord.
+\end{lemma}
+\begin{proof}
+Before adding any more diagonals, a three-cycle through $p$
+avoiding $g$ uses a rim edge and is facial. Here we require that no green chord has been
+introduced away from $g$. Any other three-cycle avoiding
+$g$ uses true edges of the original polytope and is facial
+by Lemma~\ref{reduce}. A face of the original polytope
+retained on this side remains a face. The chord cut has
+added edges only at $p$.
+
+Use the ear rule of Lemma~\ref{ear}, disregarding a common
+outside neighbor equal to $g$. At each step all new
+separating triangles must contain $g$. If no ear can be
+used on a remaining polygon, a single outside vertex
+different from $g$ is joined to every corner. All its
+triangles on the polygon sides avoid $g$, since the polygon
+was not incident to $g$. Thus they are facial. This would
+exhaust the sphere and leave no place for $g$.
+\end{proof}
+
+After this completion delete the star of $g$. In the singleton
+case just the row at $p$ remains and a cyclic order suffices.
+Otherwise, by Lemma~\ref{redarc}, outside the short green
+arc of the link there is a patch whose upper row runs from
+$p$ to the successive edges of the complementary arc. Write
+$a_0,b_0$ for its end greens. Its lower boundary is
+\begin{equation}\label{chainlower}
+                    a_0,y_1,\ldots,y_m,b_0
+\end{equation}
+with $m\ge1$ and all $y_i$ red. The triangles at $p$ on the
+short arc join the two upper ends of this patch.
+If there is just one green neighbor of $g$, slit the surface
+at its edge to $p$ and use the two copies of that edge as
+the upper ends. In this case the joining row is empty.
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[pic]
+\coordinate (p) at (4,1.55);
+\foreach \i in {0,...,8}{\coordinate (g\i) at (\i,0);}
+\foreach \i/\x in {1/1,2/4,3/7}{\coordinate (r\i) at (\x,-1.32);}
+\fill[sea!8] (p)--(g2)--(r1)--(r2)--(g3)--cycle;
+\fill[sea!8] (p)--(g5)--(r2)--(r3)--(g6)--cycle;
+\draw (g0)--(g8) (g0)--(r1)--(r2)--(r3)--(g8);
+\foreach \i in {0,2,3,5,6,8}{\draw (p)--(g\i);}
+\draw (r1)--(g2) (g3)--(r2)--(g5) (r3)--(g6);
+\foreach \i in {0,...,8}{\node[rim] at (g\i) {};}
+\foreach \i in {1,2,3}{\node[redsite] at (r\i) {};\node[below] at (r\i) {$y_{\i}$};}
+\node[site] at (p) {};\node[above] at (p) {$p$};
+\node[left] at (g0){$a_0$};\node[right] at (g8){$b_0$};
+\foreach \x/\lab in {1/X,2.5/Y,4/X,5.5/Y,7/X}{\node at (\x,-.53) {$\lab$};}
+\draw[ghost] (.37,.14) .. controls (-1.4,2.88) and (9.4,2.88) .. (7.63,.14);
+\node[tag] at (4,2.19) {remaining row at $p$};
+\end{tikzpicture}
+\caption{Removing the red apex exposes a lower chain. Each
+lower site supplies an $X$, and the gaps between them give
+the shaded $Y$ patches. The dashed arc joins the upper ends.}
+\label{band}
+\end{figure}
+
+\begin{lemma}\label{longband}
+The patch in~\eqref{chainlower} is a sequence
+$X,Y,X,\ldots,Y,X$ as in Corollary~\ref{chains}.
+Its first nonempty member has positive width.
+\end{lemma}
+\begin{proof}
+Every $y_i$ still has a green neighbor. A true edge to a
+green was present before deleting $g$, and no such edge
+can run into the open short arc, all of whose disk triangles
+there belong to the fan at $g$. For each $y_i$ take the
+interval between its first and last green neighbor along
+the complementary arc. These intervals occur in order
+with disjoint interiors: edges to neighbors in reverse
+order would cross. A chord between two red sites of the lower chain cannot
+bypass another red site, since it would separate that site
+from all green sites. Edges from a green end of the chain
+to red sites are included in the interval construction. Thus the interval of $y_i$ gives an $X$,
+and the intervening interval at each $y_i y_{i+1}$ gives a
+$Y$ by the extreme choices. Interior red sites have their
+green neighbors in the corresponding patches. By
+Lemma~\ref{finish} no triangle in the remaining disk can
+cut off extra sites. A wheel center strictly inside a patch
+has its full star. In particular it cannot be a neighbor
+of the deleted apex in this triangulation.
+
+If the first $X$ is empty and the next $Y$ a leaf,
+then $y_1$ has just three neighbors $g,a_0,y_2$.
+All red sites retained their true degrees of at least four.
+The same argument applies at the other end.
+When $a_0=b_0$ the two copies of the boundary site belong
+to the first and last edges of the chain respectively.
+There are at least three red neighbors in this case.
+An $X$ spanning the whole arc would use one red-green edge
+at both ends. But that edge in the unslit disk belongs to only
+one of the two copies of the green site. A $Y$ spanning it would leave a
+zero-width leaf at one end, already excluded. Thus each
+positive subpatch uses a proper arc, as required.
+\end{proof}
+
+Apply the first part of Corollary~\ref{chains} and cone
+from $g$. This gives a traversal of the leaf piece.
+Section~\ref{join} will incorporate any pending section.
+
+\section{When the leaf lies on a single facet}\label{strip}
+
+It remains to treat the case of a junction $H$ with the
+entire leaf component on it. Write its red path and its
+private rim arc as
+\[
+              A,r_1,\ldots,r_m,B,\qquad
+              A=u_0,u_1,\ldots,u_k=B.
+\]
+Here $B$ denotes the last green corner. In the polygonal
+region between these chains every edge other than a chain
+edge goes from red to green. All true neighbors of each
+$r_j$ are represented. The interior greens have no other
+true neighbors except possibly $p$, because we chose the
+arc away from the attachment endpoints.
+
+\begin{lemma}\label{stripchoice}
+One has $k\ge m+2$. If $k\ge4$, there is a green site
+$g=u_i$, $2\le i\le k-2$, with the following properties.
+The fans at $p,g$ are compatible. Its two neighboring greens
+are true neighbors of $p$. On the lower side the completed
+fan at $g$ has one or two red neighbors and introduces no
+green chord. Every red site has a remaining green neighbor
+after deleting $g$.
+\end{lemma}
+\begin{proof}
+An inner red site needs at least two green neighbors, an
+end red at least three, and a solitary red at least four.
+Thus there are at least $2m+2$ red-green edges. Triangulating
+the $(m+k+1)$-gon gives at most $m+k$ such edges, including
+the two end edges of the first chain. This proves the bound.
+Every interior green has at least one red neighbor, and at
+least two if it is not adjacent to $p$ by a true edge.
+
+The red-green incidences are monotone along the chains by
+noncrossing. No interior green sees more than two reds, and
+two it sees must be consecutive, since otherwise an
+intervening red would have just that green neighbor. If
+$u_i$ sees $r_j,r_{j+1}$, then $u_{i-1}$ sees $r_j$
+and $u_{i+1}$ sees $r_{j+1}$. Indeed each red needs another
+green on its own side and each intervening green needs a red.
+The three faces at $u_i$ on this side are then triangles.
+The first and last interior greens see only one red each,
+by the end bounds.
+
+Suppose some interior $u_i$ has $pu_i$ a facet diagonal.
+Such a site sees two reds, and $2\le i\le k-2$.
+Two consecutive such sites are impossible. By monotonicity
+they would share a red whose only green neighbors were
+these two sites. That red would have no two-edge route
+to $p$. Thus the greens flanking $u_i$ are true neighbors
+of $p$ and the common facet is the quadrilateral
+$p,u_{i-1},u_i,u_{i+1}$. The diagonal $pu_i$ fans it from
+either end. Choose this $u_i$.
+
+If every interior green has a true edge to $p$, take $i=2$.
+Both incident faces at $p$ are triangular. The case of
+two reds was handled above. With only one red, it must
+be $r_1$, as this end needs three greens.
+The preceding face is triangular. The following face is
+triangular or the quadrilateral gap to $r_2$: skipping
+another red would leave it without the required two
+neighbors. Fanning from $u_2$ therefore leaves at most
+two red neighbors. No red loses its last green neighbor
+in either construction.
+\end{proof}
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[pic]
+\coordinate (p) at (3.6,1.64);
+\foreach \i in {0,...,6}{\coordinate (u\i) at (1.2*\i,0);}
+\coordinate (r1) at (1.55,-1.2);
+\coordinate (r2) at (3.85,-1.2);
+\coordinate (r3) at (5.9,-1.2);
+\fill[sea!8] (p)--(u1)--(u2)--(u3)--cycle;
+\draw (u0)--(u6) (u0)--(r1)--(r2)--(r3)--(u6);
+\foreach \i in {0,1,3,4,5,6}{\draw (p)--(u\i);}
+\draw[cut,dashed] (p)--(u2);
+\foreach \i/\j in {1/1,1/2,2/2,2/3,2/4,3/4,3/5} {\draw (r\i)--(u\j);}
+\foreach \i in {0,...,6}{\node[rim] at (u\i) {};}
+\node[above left] at (u0){$A$};\node[above right] at (u6){$B$};
+\node[above left=1pt] at (u2){$g$};
+\foreach \i in {1,2,3}{\node[redsite] at (r\i) {};\node[below] at (r\i){$r_{\i}$};}
+\node[site] at (p) {};\node[above] at (p) {$p$};
+\end{tikzpicture}
+\caption{An end component on a facet, with $m=3$ and $k=6$.
+The dashed edge fans the shaded quadrilateral from either
+$p$ or $g$. In space the three rim sites in this facet need
+not be collinear. The drawing records incidences.}
+\label{stripfig}
+\end{figure}
+
+Use Lemmas~\ref{stripchoice} and~\ref{finish}. Deleting the
+star of this green $g$ leaves $X$ or $X,Y,X$ over the
+complementary arc, since the two triangles at $p$ have
+gone. The same interval proof as in Lemma~\ref{longband}
+gives the decomposition. We need no condition on the first
+nonempty patch here. The total width is positive. Use
+Proposition~\ref{cover} or Corollary~\ref{chains}(2), and
+cone from $g$.
+
+\subsection{The short arc}
+If $k=3$, then $m=1$ and the red site $r$ sees all four
+greens. Both interior greens are true neighbors of $p$.
+Make a section at $J=pAB$ across $H$. Its side $AB$
+is a diagonal on $H$, and its two other sides are boundary
+segments. Its plane is nonsupporting: the open segment of
+$AB$ is in the relative interior of $H$, which misses $p$.
+Lemma~\ref{sections} applies. The part to insert has, besides
+$J$, the following boundary triangles:
+\[
+ U_i=pu_{i-1}u_i,\qquad L_i=ru_{i-1}u_i\quad(1\le i\le3),
+                       \qquad E=rAB .
+\]
+All are read on the side being inserted. In particular the
+two end $p$-faces have been cut down to triangles, since
+$pu_1,pu_2$ are true edges. Use induction on the remaining
+hull. Any retained site whose two-edge route used a removed
+interior green is $A$ or $B$ and has a true edge to $p$ on
+the section. Thus the induction hypothesis applies.
+
+Let $qJ$ be the owner to be replaced. The six-vertex piece
+has center $p$ of radius two. For a strict $q$ use
+Theorem~\ref{stack}. Otherwise a support containing $q$
+can occur on $AB,pA,pB$. Its corresponding lateral face
+of $qJ$ is exterior and cannot be a required transition.
+The two supports through $p$ cannot both contain $q$.
+Indeed the two distinct facets would meet along the true
+edge $pq$. The neighbors of $pq$ in the cyclic order at
+$p$ would be $pu_1,pu_2$, which are themselves consecutive.
+That gives $p$ true degree three.
+
+Cone from $q$ over the listed triangles, omitting those in
+the supports containing $q$. This is the far disk of the
+union. If only $H$ contains $q$, omit $E$. The first two
+columns form a wheel at $u_1$. Pass from its upper left
+port to the lower right, then append $L_3,U_3$. The contacts
+are at $pA,pB$. If the support through $pA$ contains $q$,
+omit $U_1$. Pass through the wheel of columns two and three
+from its upper right to its lower left, then append $L_1,E$,
+giving contacts at $pB,AB$. If $q$ is also on $H$, omit $E$
+and finish at $L_1$. Only the contact at $pB$ can then be
+needed. The other case follows by reflection. Here we denote
+the cones by their bases. The wheel centers are interior
+sites of the far disk in each use. A boundary switch acts
+only on the listed exterior bases. Thus these paths replace
+the visit at $qJ$ in all cases, completing the induction
+for this short arc.
+
+\section{The last section and a flat side}\label{join}
+
+We complete the proof by inserting the other side of the
+one pending chord, when there is one. This is the point at
+which a surface path alone would be insufficient. A green
+wheel move can change the owner of the section. Its new
+tip can lie on a facet of the incoming piece, making one
+of the proposed cones flat.
+
+\subsection{Locating the changed owner}
+Continue with the leaf piece from Section~\ref{root}.
+Write $F=pac$ for the section, $ac$ the true chord and
+$Q$ the polytope across $F$. The original apex $g$ of the
+leaf construction is a strict stacking point for $Q$ at $F$.
+Indeed the only possible common supports would be through
+$pa$ or $pc$ by Lemma~\ref{sections} and the fact that $ac$
+is true. A red $g$ shares no facet with $p$. For a green
+$g$ chosen in Lemma~\ref{stripchoice} its incident facets at
+$p$ contain only interior greens of the private arc besides
+$p$. Neither attachment endpoint is among them.
+
+If $gpac$ still owns $F$, use Theorem~\ref{stack} with
+this tip, as in Corollary~\ref{attach}. The same works
+if a different owner has a strict tip. Only a green wheel
+can change the owner, since the triangle $pac$ is in the
+row at $p$ and $p$ is never a wheel center. Interchanging
+$a,c$ if needed, the center is $a$, the link in cyclic
+order is $p,c,r,b$, and $r$ is red. Write the four cells as
+\[
+ U=gpca,\qquad V=gpab,\qquad
+ L=grca,\qquad R=grab .
+\]
+A change of the boundary diagonal involving $pac$ is
+impossible, because it is a true triangular facet of the
+leaf piece. A new owner with tip $r$ is strict for the same
+reason as a red $g$.
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[pic]
+\begin{scope}
+\coordinate (p) at (0,1.45);
+\coordinate (c) at (-1.78,0);\coordinate (b) at (1.78,0);
+\coordinate (r) at (0,-1.45);\coordinate (a) at (.08,-.22);
+\fill[sea!10] (p)--(a)--(c)--cycle;
+\fill[clay!8] (p)--(b)--(a)--cycle;
+\draw (p)--(c)--(r)--(b)--cycle (c)--(a)--(b) (p)--(a)--(r);
+\draw[cut,dashed] (c)--(b);
+\draw[visit] (c)--(p) (b)--(r);
+\foreach \s/\d in {p/above,c/left,b/right,r/below,a/below right}
+{\node[site] at (\s) {};\node[\d] at (\s) {$\s$};}
+\node at (-.55,.43){$U$};\node at (.62,.43){$V$};
+\node at (-.54,-.6){$L$};\node at (.6,-.6){$R$};
+\end{scope}
+\begin{scope}[xshift=4.65cm]
+\foreach \y/\lab/\u/\v/\l/\t in {.82/{(i)}/gpc/gac/L/R,-.82/{(ii)}/gpb/gab/R/L}{
+\node[draw,rounded corners=2pt,minimum height=22pt,minimum width=43pt,
+ fill=sea!6] (z) at (0,\y){$W\cup V$};
+\node[circle,draw,inner sep=3pt] (x) at (2,\y){$\l$};
+\node[circle,draw,inner sep=3pt] (y) at (3.1,\y){$\t$};
+\draw[visit,arrow] (-1.65,\y)--(z.west);
+\draw[visit,arrow] (z.east)--(x.west);
+\draw[visit,arrow] (x.east)--(y.west);
+\node[above] at (-1.23,\y){$\u$};\node[above] at (1.26,\y){$\v$};
+\node[below] at (0,\y-.4){\lab};
+}
+\end{scope}
+\end{tikzpicture}
+\caption{The only wheel that can affect the section $pac$.
+Left, the geometry is drawn from $g$. The changed chord $cb$
+can meet $gpa$ in its interior or hit $ga$. Right, include
+the incoming polytope in $W=Q\cup U$, keeping both lower cells.
+Order (i) realizes the bold pair. Order (ii) realizes the
+other opposite pair.}
+\label{risk}
+\end{figure}
+
+It remains to consider an owner with tip $b$ which is not
+strict. In the list of moves in Lemma~\ref{wheel} this can
+occur only when $cb$ meets the relative interior of $gpa$
+or when $cb$ meets the open segment $ga$ in the aligned
+change. The open edge $ga$ is interior to the leaf piece,
+since $a$ is an interior site of the cone base. In both
+cases $cb$ therefore contains an interior point of the leaf
+piece. In particular $b$ cannot lie on a continuing support
+through $pc$, which would contain $cb$. Its only possible
+equality is on the other support of $Q$ through $pa$.
+Denote that plane by $\Pi$. Thus $pab$ is a boundary triangle
+in~$\Pi$.
+
+\subsection{A joint replacement}
+Do not perform the indicated wheel change. Instead put
+\[
+                         W=Q\cup U,\qquad G=gpa .
+\]
+This is the strict stack at $F$ with tip $g$.
+We can add $V=bG$ to $W$ and the union is convex.
+Indeed $b$ lies strictly beyond $G$, strictly beneath $gpc$
+and beneath or on $gac$. In the strict case these inequalities
+follow by writing the intersection of $cb$ with $gpa$ as a
+positive convex combination of the corners of $gpa$ and
+solving for $b$. In the aligned case the coefficient of $p$
+vanishes, giving equality just at $gac$. All remaining
+facets of $W$ lie on supports of the original polytope.
+Consequently $G$ is the only facet seen strictly by $b$,
+as asserted.
+
+Let $T=gpat$ be the owner of $G$ in either the traversal
+of $W$ from $gpc$ to $gac$ or the cycle of Theorem~\ref{stack}.
+In either case $t\ne c$. The contrary would give both
+required ends to a single cell of a nontrivial path, or a
+cell with three exposed faces on a cycle. The segment $bt$
+meets $G$ in the relative interior or in the open side $pa$.
+Indeed a hit on $gp$ would put $b$ on the plane of $gpc$.
+A hit on $ga$ would put both $t,b$ on the plane of $gac$
+by the support argument in Lemma~\ref{cell}. Even in the
+aligned case this is impossible, since $gac$ is a triangular
+facet of $W$ and it would force $t=c$. A hit on $pa$
+allows a switch in the original supporting plane $\Pi$.
+In particular no change of diagonal in the common boundary
+with $L,R$ is needed.
+
+The wheel was to supply opposite ports. To realize
+$gpc,grb$ use order (i) in Figure~\ref{risk}.
+In the traversal of $W$ from $gpc$ to $gac$ absorb $V$
+at $T$ as in Lemma~\ref{cell}. Neither end belongs to $T$,
+so both are unchanged. Even when $b$ is on the plane
+of $gac$, the preceding exclusion of a hit on $ga$ keeps
+that triangle. Append $L,R$.
+
+For $gpb,grc$ use order (ii). Here the two desired contacts
+$gpb,gab$ on $W\cup V$ both belong to $V$ before the change.
+Take the cycle in $W$ watching $G$, and delete $T$ from
+the cycle to get a path $D$. Label the three possible
+adjacencies at $T$ by the edges $gp,ga,pa$ of $G$,
+using label $e$ for the face $te$.
+
+If the hit is on $pa$, then $tpa$ is exposed. The labels
+used by the cycle were $gp,ga$. Switch $pa$ to $bt$ in
+the boundary quadrilateral. Insert $D$ between the two
+cells $btgp,btga$, matching its two end faces. This gives
+the desired contacts.
+
+For a strict hit, $tpa$ cannot be on $\Pi$, since then
+$bt$ would lie in $\Pi$ and miss the relative interior
+of $G$. The extra conclusion of Theorem~\ref{stack}
+therefore forces the cycle to use $pa$. Write $i$ for the
+other used label and $j$ for the unused one of $gp,ga$.
+After the strict move take the order
+\begin{equation}\label{mergeorder}
+                        bt i,\quad D,\quad btpa,\quad bt j ,
+\end{equation}
+orienting $D$ from its contact at $ti$ to that at $tpa$.
+The last two cells share the triangle from $bt$ to the
+common vertex of $pa$ and $j$. The outer end faces are
+$bi,bj$, as required. This is exactly where a cycle with
+an arbitrary pair of used labels would be insufficient.
+Reverse the path if needed and append $R,L$.
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[pic]
+\foreach \x/\name in {0/{bt i},3.9/{btpa},6.3/{bt j}}{
+\node[draw,minimum width=32pt,minimum height=21pt,fill=sea!6] at (\x,0){$\name$};}
+\draw[visit] (-1.45,0)--(-.58,0) (.58,0)--(1.02,0)
+ (2.88,0)--(3.32,0) (4.48,0)--(5.72,0) (6.88,0)--(7.75,0);
+\draw[visit] (1.02,0) .. controls (1.06,1.4) and (2.84,1.4) .. (2.88,0);
+\draw[ghost] (.58,-.22)--(3.32,-.22);
+\node[above] at (1.95,1.03){$D$};
+\node[above] at (-1.08,0){$bi$};\node[above] at (7.28,0){$bj$};
+\node[below] at (1.02,-.22){$ti$};\node[below] at (2.88,-.22){$tpa$};
+\end{tikzpicture}
+\caption{The strict merge in~\eqref{mergeorder}. In place
+of the dashed adjacency use the opened cycle. The third
+new cell supplies the second end contact.}
+\label{route}
+\end{figure}
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{main}]
+After Lemma~\ref{reduce} the choice in Section~\ref{root}
+gives either a red apex or the strip of Section~\ref{strip}.
+The short strip was settled by induction. In every other
+case the walk in the chosen piece is complete, except
+possibly for the one piece across $F$. A strict tip allows
+direct insertion. In the remaining case the preceding
+replacement fills precisely $Q\cup U\cup V$, retains both
+lower cells and preserves all interfaces to the rest of
+the mesh. The only possible boundary switch takes place
+on the original supporting plane $\Pi$ and fixes its
+perimeter. Since only one chord is pending, no other wheel
+calls for a competing replacement. Every volume is positive,
+and the new orders use each cell once through whole triangular
+faces. This completes the induction.
+\end{proof}
+
+\section{Unbounded diameter and a flat example}\label{example}
+
+\begin{corollary}\label{tree}
+Suppose full sections along triangles of true edges divide $P$
+into pieces with a tree of adjacencies across these triangles.
+Root the tree at a piece known to have a traversal. For each
+other piece, require a corner of its triangle to its parent to
+be within two edges of all vertices of the piece, measured in
+the piece. Then $P$ has a mesh with a traversal. A cycle in
+the root piece suffices for a cycle in the union.
+\end{corollary}
+\begin{proof}
+Include the pieces in any order starting at the root and
+adding one neighbor at a time. Each connected union is
+convex, being the intersection of $P$ with the halfspaces
+towards that union at its outgoing cuts. Indeed each excluded
+branch is on the opposite side of its first outgoing cut.
+Apply Corollary~\ref{attach} at each step.
+\end{proof}
+
+\begin{example}\label{long}
+Take a chain of $s$ octahedra with opposite triangles used
+at each intermediate piece. Any corner works as its center.
+The graph distance between the two end triangles is at
+least $s$, since the successive separating triangles are
+disjoint, so this application has no uniform radius bound.
+One may add a square pyramid by a triangular side at an end.
+The square stays a true facet.
+
+To see that the examples exist, put the next joining triangle
+in the plane $h=0$ with the origin in its relative interior.
+Write $(x,h)$ for a point, $x\in\mathbb R^2$, taking the
+old hull on the negative side. Match the new piece affinely
+on the triangle on the positive side. For the construction
+of the example only, transform this piece by
+\[
+                  (x,h)\longmapsto
+         \left(\frac{x}{1+th},\frac{h}{1+th}\right).
+\]
+For large $t>0$ all its other vertices satisfy every
+nonjoining inequality of the old hull strictly. Conversely
+a nonjoining facet inequality $\ell(x)+\beta h\le\lambda$
+of the new piece, with $\ell$ linear and $\lambda>0$, becomes
+$\ell(x)+(\beta+\lambda t)h\le\lambda$ in the image.
+It holds strictly at every old vertex off the joining plane.
+Thus the two pieces form a convex union with the asserted
+true cuts. The traversal theorem applies to every realization
+with these incidences.
+\end{example}
+
+\subsection{Checking a changed owner}
+
+The exceptional geometry of Section~\ref{join} occurs
+already with ten vertices. Use homogeneous coordinates
+$(X,Y,Z,D)$ for $(X/D,Y/D,Z/D)$, with $D>0$.
+In ordinary coordinates take $p,a,c$ to be the three
+coordinate unit vectors in that order, $t=-c$, $q=-p$.
+The remaining sites in homogeneous coordinates are
+\begin{align*}
+  g&=(1,1,1,2),&r&=(9,30,10,39),&y&=(30,9,10,39),\\
+  v&=(11,-2,0,20),& b&=(2,7,1,8).
+\end{align*}
+The hull has minimum degree four. The rim at $p$ in the
+facet fan has order $c,y,b,a,t,v$ and its only true chord
+is $ac$. The sole quadrilateral facet is $pbat$. In
+particular $pa$ is a true edge of the octahedron $Q$ on
+$p,a,c,t,q,v$ across the section $pac$, but a diagonal
+on the full hull. Here $cb$ meets $ga$, and placing $b$
+directly at $pac$ would put the tip in the plane of $pat$.
+
+Use a cycle on $W$ with the owner of $gpa$ shifted to
+$gpav$. An order on the entire hull, including the two
+exterior cells at $y$, is
+\[
+\begin{gathered}
+ cgpy,\ bgpy,\ bgpv,\ cgpv,\ cgqv,\ acgq,\ agqv,\\
+ aqtv,\ aptv,\ abpv,\ abgv,\ abgr,\ acgr .
+\end{gathered}
+\]
+In particular $bgpv$ and $abpv$ receive the opened cycle,
+and $abgv$ leads into the lower pair. The two final cells
+are unchanged.
+
+The program \texttt{wheel.py} in~\cite{data} gives these
+and seven related coordinate lists. It checks both orientations,
+both positions of the chord relative to the wheel, and both
+possibilities at the watched face. Supporting planes and
+positive volumes are tested by integer determinants.
+Pairwise intersections are checked using minimal affine
+dependences. For this test an improper intersection yields
+two convex combinations with equal value. Cancel the common
+weights. The remaining nonempty disjoint supports yield a
+dependence, and a minimal dependence with the same sign
+constraints follows by varying coefficients until a support
+entry vanishes. Conversely such a dependence between disjoint
+subsets of the two cells is incompatible with a common face.
+The program checks face incidences, equality of the sum of
+volumes with a separate boundary calculation, and each visited
+cell and shared face. The eight inputs give thirty-two complete
+orders and 416 cell visits.
+
+\section{Verification and limitations}\label{formal}
+
+The proof of the patch calculation can be checked directly
+with Tables~\ref{cert}--\ref{close}. We also provide
+two computations and a formal proof~\cite{data}.
+The computations represent a request by a word of digits,
+writing the pairs consecutively. The empty word is used
+only for zero-width identifications.
+
+\begin{enumerate}
+\item \texttt{profiles.py} follows each path from its
+exterior end. It starts at the leaf, recording a width
+class, the requests obtained, and two sets of requests
+for the possible parent wheels. Saturation produces
+$22$ records. There are $3\cdot22^2-1=1451$ allowed
+compositions of type~\eqref{yrec}. The excluded one
+has zero total width.
+\item \texttt{components.py} merges connected components
+in a separate implementation. It checks in particular all
+$3\cdot22-1=65$ nonempty combinations in~\eqref{xrec}
+and $3^2\cdot22-1=197$ three-patch end cases.
+The script \texttt{inclusions.py} verifies the shorter
+tables of Section~\ref{profiles} using only the stated
+lower bounds. The distinction between a sufficient set
+and the set of all possible geometric passages is important
+here.
+\item \texttt{RadiusTwo.lean} uses Lean~4.19 and its
+standard library. Each selected row of the nine transition
+tables is checked by contracting internal labels. The theorem
+\texttt{transferSound} relates a resulting request to
+enabled input requests and a successful contraction. The
+theorem \texttt{complete} is an induction on arbitrary finite
+expressions for the two kinds of patch. In particular
+\texttt{fullFour} gives $\FF$ at all widths at least two.
+Other declarations check the marked path construction and
+the end cases. The proof uses kernel reduction, with no
+unproved problem-specific hypotheses. The reported axiom
+dependencies are at most propositional extensionality and
+quotient soundness. A separate program compares all 410
+local rows with the path calculation.
+\end{enumerate}
+
+The geometric realization of these operations, the reduction
+of the polytope to the patch expressions, the argument at the
+watched face and the induction over cuts are written proofs.
+They lie outside the formal verification. The coordinate and
+incidence tests are checks on particular examples.
+
+A limitation arises at the step selecting the first and last
+green neighbors of $v$ in~\eqref{yrec}. A region enclosed by
+red sites may now contain a site with no green neighbor if
+the distance hypothesis is dropped. The construction does
+not assign a profile to an arbitrary such region. Also,
+Corollary~\ref{attach} requires a center at a corner of the
+cut on the side inserted. We leave the unrestricted question
+open.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi selected the problem, developed the
+project's research framework, directed the investigation
+and specified the requirements for fixed geometry, independent
+checking, formal verification and publication. OpenAI Codex
+developed the arguments, examples, programs, Lean proofs,
+figures and manuscript. Separate Codex contexts carried out
+internal checks. The manuscript has not been externally
+refereed.
+
+\begin{thebibliography}{99}
+\newcommand{\pre}[2]{\href{https://github.com/nazeeh111/open-mathematics/blob/25329baa57f804f2c201d298cc265041ee3d738a/problems/16-hamiltonian-tetrahedralization/#1}{\emph{#2}}}
+
+\bibitem{cuts}
+N.~Abdul-Hadi, \pre{four-cycle-cuts.pdf}{Four-cycle cuts and
+Hamiltonian tetrahedralizations of convex three-polytopes},
+preprint (2026).
+
+\bibitem{inner}
+N.~Abdul-Hadi, \pre{inner-polygon.pdf}{Hamiltonian
+tetrahedralizations with a triangulated inner polygon},
+preprint (2026).
+
+\bibitem{marked}
+N.~Abdul-Hadi, \pre{marked-contacts.pdf}{Marked contacts in
+Hamiltonian tetrahedralizations of convex three-polytopes}, preprint (2026).
+
+\bibitem{wedge}
+N.~Abdul-Hadi, \pre{mixed-wedges.pdf}{Mixed wedges and
+Hamiltonian tetrahedralizations of convex three-polytopes},
+preprint (2026).
+
+\bibitem{degree}
+N.~Abdul-Hadi, \pre{noncofacial.pdf}{Noncofacial vertices and
+Hamiltonian tetrahedralizations of convex three-polytopes},
+preprint (2026).
+
+\bibitem{rim}
+N.~Abdul-Hadi, \pre{rim-paths.pdf}{Paths through triangulated
+disks with small boundary and Hamiltonian tetrahedralizations},
+preprint (2026).
+
+\bibitem{arkin}
+E.~M. Arkin, M.~Held, J.~S.~B. Mitchell and S.~S. Skiena,
+\href{https://doi.org/10.1007/BF01782475}{\emph{Hamiltonian
+triangulations for fast rendering}}, The Visual Computer
+\textbf{12} (1996), 429--444.
+
+\bibitem{chin}
+F.~Chin, Q.-H. Ding and C.~A. Wang,
+\href{https://www.aporc.org/LNOR/5/ISORA2005F16.pdf}{\emph{On
+Hamiltonian tetrahedralizations of convex polyhedra}},
+Operations Research and Its Applications, Lecture Notes in
+Operations Research \textbf{5} (2005), 206--216.
+
+\bibitem{esc}
+F.~Escalona, R.~Fabila-Monroy and J.~Urrutia,
+\href{https://doi.org/10.1007/s40590-015-0080-8}{\emph{Hamiltonian
+tetrahedralizations with Steiner points}}, Bol. Soc. Mat. Mex.
+\textbf{23} (2017), 537--547.
+
+\bibitem{notes}
+Open Mathematics, \emph{Hamiltonian tetrahedralizations},
+problem~16, notes on \pre{simple/README.md}{simple polytopes}
+and \pre{two-plane-join.md}{vertices on two planes} (2026).
+
+\bibitem{data}
+Open Mathematics,
+\href{https://github.com/nazeeh111/open-mathematics/tree/main/problems/16-hamiltonian-tetrahedralization/radius-two}{\emph{Hamiltonian tetrahedralizations of convex
+three-polytopes of graph radius at most two}}, verification
+programs and Lean proofs, problem~16 (2026).
+
+\bibitem{four}
+Open Mathematics, \pre{descent/four-spoke.md}{Prescribed
+contacts through four tetrahedra in a cone}, problem~16 (2026).
+
+\bibitem{topp}
+The Open Problems Project,
+\href{https://topp.openproblem.net/p29}{\emph{Hamiltonian
+tetrahedralizations}}, Problem~29, accessed December 31, 2026.
+
+\end{thebibliography}
+\end{document}
