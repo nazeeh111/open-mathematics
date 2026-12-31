@@ -1,8 +1,10 @@
 # Adjacent horizons in the IID multi-unit prophet inequality
 
-**ORdős Problem 58, 28 December 2026.** The [computer-assisted proof](monotonicity/monotonicity.pdf) and [uniform lower bound](uniform-lower-bound/reach.pdf) give strict decrease for every integer $1\le k\le T$. Each horizon has its own infimum over known nonnegative i.i.d. laws of finite positive mean.
+**ORdős Problem 58, 31 December 2026.** The [consolidated computer-assisted proof](horizon-comparison/comparison.pdf) gives strict decrease for every integer $1\le k\le T$. Each horizon has its own infimum over known nonnegative i.i.d. laws of finite positive mean.
 
 The unrestricted result is an author claim in an unrefereed preprint. Frontier's review concerns the [two-choice theorem](two-choice-kernel/) only. The [Lean proof of that theorem](monotonicity/lean/Prophet58/PairComplete.lean) covers the infimum over laws. Other formal results have their own verification records below. The general proof uses additional integer calculations outside Lean.
+
+[Start with the argument](horizon-comparison/) · [Source archive](horizon-comparison/arxiv.tar.gz) · [What was checked](horizon-comparison/review.md) · [Correction to the second calculation](horizon-comparison/correction.md)
 
 $$
 \mathrm{val}(k,T)-\mathrm{val}(k,T+1)>
@@ -38,9 +40,9 @@ The best split on this tree guarantees **89.9726%**. To get the full four-offer 
 
 ### What Lean checks
 
-The [two-choice replay](two-choice-kernel/kernel/) checks 117 modules in the Lean kernel, ending with the statement in terms of observable decisions and the two infima. The proofs now cover every horizon for $k\le4$ and for $k\ge1500$. They also cover every capacity when the longer horizon is at least 24,245. The [new proof](adaptive-mesh/mesh.pdf) removes 1,422,253 pairs from the previous formal reduction. For [11,321,285 pairs](adaptive-mesh/review.md) the general argument still uses the [two exact computations](uniform-lower-bound/) outside Lean. The stronger constant $1/400$ above has its own [formal range](uniform-lower-bound/review.md).
+The [two-choice replay](two-choice-kernel/kernel/) checks 117 modules in the Lean kernel, ending with the statement in terms of observable decisions and the two infima. The proofs now cover every horizon for $k\le4$ and for $k\ge1500$. They also cover every capacity when the longer horizon is at least 24,245. The [new reduction](horizon-comparison/anc/Row18.lean) also covers every capacity at 18 passes and every $k\ge 8M+108$ when $M=T+1-k\ge18$. The selected reduction for weak and strict decrease leaves [11,296,390 pairs](horizon-comparison/review.md) requiring separate work in Lean. The coefficient $1/400$ has its own [formal range](uniform-lower-bound/review.md).
 
-To [look up a proof](adaptive-mesh/#find-the-proof-for-a-particular-pair), run `python3 -I -B adaptive-mesh/audit/cases.py 5 22` in this directory. Replace 5 with the number of slots and 22 with the shorter horizon. The program identifies a Lean theorem or checks both recorded cost bounds for that case. [Coverage of all 11,321,285 pairs](adaptive-mesh/review.md#how-the-external-checks-cover-the-remaining-pairs)
+To look up a case, run `python3 -I -B horizon-comparison/audit/cases.py 5 22` in this directory. Replace 5 with the number of slots and 22 with the shorter horizon. The program identifies a Lean theorem or checks the recorded cost bounds from the first and corrected second implementations. Run without numbers to check coverage of the entire reduction.
 
 ### How the comparison works
 
@@ -85,8 +87,8 @@ $$
 | --- | --- |
 | $k=2$, every $T\ge2$ | Section 3. [Two-choice proof](two-choice-kernel/) and [stronger estimate in Lean](uniform-lower-bound/anc/Check.lean) |
 | $k\le4$, $M\le12$, $k\ge44M$ or $D\ge73$ | Section 4, including $M=1$. [Lean theorem](monotonicity/lean/Prophet58/ReachComplete.lean) and [dependency reports](uniform-lower-bound/verified/lean.txt) |
-| $M\le3000$, or both $k\le15$ and $M\le6000$ | Section 6. [Rectangle data](uniform-lower-bound/anc/rectangles.txt) and [both calculations](uniform-lower-bound/anc/replay.sh) |
-| All other pairs | Section 7. They have $D<73$ and either $M\ge6001$ or both $k\ge16$ and $M\ge3001$. [Region data](uniform-lower-bound/anc/bands.txt) and [both calculations](uniform-lower-bound/anc/replay.sh) |
+| $M\le3000$, or both $k\le15$ and $M\le6000$ | Section 6. [Rectangle data](uniform-lower-bound/anc/rectangles.txt) and [both calculations](horizon-comparison/review.md) |
+| All other pairs | Section 7. They have $D<73$ and either $M\ge6001$ or both $k\ge16$ and $M\ge3001$. [Region data](uniform-lower-bound/anc/bands.txt) and [both calculations](horizon-comparison/review.md) |
 
 The last two rows bound the cost over whole ranges of parameters. Separate checks work directly with laws and policies in [162 adjacent comparisons](uniform-lower-bound/audit/finite.py) and [41 two-sided tests under reward caps](bounded-witnesses/).
 

@@ -1,5 +1,7 @@
 # How one more draw changes a prophet guarantee
 
+**Update, 31 December 2026.** For the current formal reduction use [the new case lookup](../horizon-comparison/audit/cases.py). For the external comparison use the [corrected second calculation](../horizon-comparison/correction.md). The formal results here are independent of that program.
+
 [Paper](mesh.pdf) · [LaTeX](mesh.tex) · [arXiv source archive](arxiv.tar.gz) · [Lean statement](anc/Check.lean) · [Verification and contributions](review.md)
 
 You see $n$ offers one by one and can keep at most $k$. Each offer is drawn independently from the same known distribution. Values are nonnegative and the mean is finite and positive. A prophet sees all the offers before picking the best $k$. Divide your best expected total by the prophet's expected total. The infimum of this ratio over all such distributions is $v_{k,n}$.

@@ -1,5 +1,7 @@
 # Strict horizon monotonicity for the multi-unit i.i.d. prophet inequality
 
+**Correction, 31 December 2026.** The historical second rectangle program read part of its left extension before filling it. Use the [corrected archive](../horizon-comparison/arxiv.tar.gz) for a new replay. The [exact counterexample to the old local calculation](../horizon-comparison/correction.md) explains the error. Recomputing the stronger proof changed 323 upper bounds and preserved its conclusion. The first program is unaffected. The earlier files and records below are retained for comparison.
+
 [Paper](monotonicity.pdf) · [LaTeX](monotonicity.tex) · [arXiv source package](arxiv.tar.gz) · [Verification record](review.md) · [Lean 4](lean/)
 
 **Theorem 1.1.** Let $v_{k,T}$ be the infimum of the ratio of optimal expected online reward to expected top-$k$ sum, over all known nonnegative i.i.d. laws of finite positive mean. For all integers $1\le k\le T$,

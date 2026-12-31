@@ -1,5 +1,7 @@
 # A signed Gaussian correction for adjacent i.i.d. prophet ratios
 
+**Update, 31 December 2026.** For the current formal reduction use [the new case lookup](../horizon-comparison/audit/cases.py). For the external comparison use the [corrected second calculation](../horizon-comparison/correction.md). The formal results here are independent of that program.
+
 [Paper](skew.pdf) · [LaTeX](skew.tex) · [Self-contained source archive](arxiv.tar.gz) · [Lean application](anc/Check.lean) · [Verification and contributions](review.md)
 
 For $1\le k\le n$, let $v_{k,n}$ be the infimum over known nonnegative i.i.d. laws of finite positive mean of the optimal online reward divided by the expected sum of the $k$ largest draws. Write $N=n+1$, $M=N-k$ and $D=\sqrt{kM/N}$.

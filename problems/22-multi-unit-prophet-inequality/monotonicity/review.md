@@ -1,5 +1,7 @@
 # Verification of the all-horizon comparison
 
+**Correction, 31 December 2026.** The historical second rectangle program read part of its left extension before filling it. Use the [corrected archive](../horizon-comparison/arxiv.tar.gz) for a new replay. The [exact counterexample to the old local calculation](../horizon-comparison/correction.md) explains the error. Recomputing the stronger proof changed 323 upper bounds and preserved its conclusion. The first program is unaffected. The earlier files and records below are retained for comparison.
+
 ## Statement and quantifiers
 
 The target is [ORdős Problem 58](https://github.com/ordos-problems/ordos-problems.github.io/blob/main/api/problems/kunit-prophet-iid-monotonicity-in-T.json). In the [preprint](monotonicity.pdf) the longer horizon is $N=T+1$, the number of rejections is $M=N-k$ and $D=\sqrt{kM/N}$. The claimed gap is $D/(1000M(N-1))$. Both sides are infima of ratios of **expected** rewards. Every law has finite, strictly positive mean. The online policy knows the law and has at most $k$ irrevocable selections.

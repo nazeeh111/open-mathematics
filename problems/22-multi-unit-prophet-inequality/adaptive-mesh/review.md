@@ -1,5 +1,7 @@
 # Verification of the Poisson binomial comparison
 
+**Update, 31 December 2026.** For the current formal reduction use [the new case lookup](../horizon-comparison/audit/cases.py). For the external comparison use the [corrected second calculation](../horizon-comparison/correction.md). The formal results here are independent of that program.
+
 [Read the example](README.md#a-four-draw-policy) · [Paper](mesh.pdf) · [LaTeX](mesh.tex) · [Source archive](arxiv.tar.gz)
 
 The [original question](https://ordos-problems.github.io/problems/kunit-prophet-iid-monotonicity-in-T.html) concerns the ratio of two expectations. Both players see draws from a known i.i.d. law on $[0,\infty)$ with finite positive mean. The online player sees the observed prefix, while the prophet can choose the best $k$ after seeing all the draws. The two horizons have their own policy optima and their own infima over laws.

@@ -1,5 +1,7 @@
 # Public scope and status check, 2 December 2026
 
+**Current status, 31 December 2026.** The [consolidated argument](horizon-comparison/comparison.pdf) claims strict decrease for every pair with coefficient $1/400$. The [verification record](horizon-comparison/review.md) separates the computer-assisted proof, the scope of Lean, and internal and public review. It includes a [correction to one of the two numerical implementations](horizon-comparison/correction.md). The original statement and priority notes below are historical.
+
 The [ORdős catalogue](https://github.com/ordos-problems/ordos-problems.github.io/blob/main/api/problems.json) and [Problem 58](https://ordos-problems.github.io/problems/kunit-prophet-iid-monotonicity-in-T.html) list the conjecture as open. The target compares adjacent finite horizons for the infimum over known iid laws, with unrestricted adaptive online optimum and the top-k prophet. Problem 61 concerns a specified static threshold. Problem 63 concerns order information. Their November 2026 issue submissions do not claim this result.
 
 [Jiang, Ma and Zhang v5](https://arxiv.org/html/2205.00588v5), March 2025, give the exact finite program and finite numerical bounds (including n=1000). Their one-unit recurrence and doubling comparison are distinct from a general adjacent comparison. [Brustle, Perez-Salazar and Verdugo v2](https://arxiv.org/html/2406.17767v2), April 2025, give nonlinear-system lower bounds for the multiple-selection ratio. Their sequential-assignment characterization has a different objective.

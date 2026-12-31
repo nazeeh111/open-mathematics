@@ -1,5 +1,7 @@
 # A uniform lower bound for adjacent prophet ratios
 
+**Correction, 31 December 2026.** The historical second rectangle program read part of its left extension before filling it. Use the [corrected archive](../horizon-comparison/arxiv.tar.gz) for a new replay. The [exact counterexample to the old local calculation](../horizon-comparison/correction.md) explains the error. Recomputing the stronger proof changed 323 upper bounds and preserved its conclusion. The first program is unaffected. The earlier files and records below are retained for comparison.
+
 [Preprint](reach.pdf) · [LaTeX](reach.tex) · [arXiv source archive](arxiv.tar.gz) · [Verification, scope and contributions](review.md)
 
 Let $v_{k,n}$ denote the infimum over known i.i.d. nonnegative laws of finite positive mean of the optimal expected reward for $k$ selections divided by the expected sum of the largest $k$ observations. Theorem 1.1 gives

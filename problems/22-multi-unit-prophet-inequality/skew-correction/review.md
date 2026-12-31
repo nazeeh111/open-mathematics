@@ -1,5 +1,7 @@
 # Verification of the signed Gaussian comparison
 
+**Update, 31 December 2026.** For the current formal reduction use [the new case lookup](../horizon-comparison/audit/cases.py). For the external comparison use the [corrected second calculation](../horizon-comparison/correction.md). The formal results here are independent of that program.
+
 ## Scope
 
 The [statement of ORdős 58](https://ordos-problems.github.io/problems/kunit-prophet-iid-monotonicity-in-T.html) asks for a comparison of the infima over known i.i.d. laws at adjacent horizons. The proof uses a calibrated tree for the longer infimum and obtains an inequality uniform in the shorter law. The online and prophet objectives are defined on the same law in each ratio. [Jiang, Ma and Zhang](https://doi.org/10.1287/moor.2023.0221) characterize the tight finite ratios by coverage. [Fang](https://hexagonmath.org/pdf/2612.00548v1) compares the two-choice values with the limiting one.

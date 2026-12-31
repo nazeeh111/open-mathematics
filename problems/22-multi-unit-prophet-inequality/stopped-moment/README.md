@@ -1,5 +1,7 @@
 # A sharper uniform adjacent-horizon bound
 
+**Correction, 31 December 2026.** The historical second rectangle program read part of its left extension before filling it. Use the [corrected archive](../horizon-comparison/arxiv.tar.gz) for a new replay. The [exact counterexample to the old local calculation](../horizon-comparison/correction.md) explains the error. Recomputing the stronger proof changed 323 upper bounds and preserved its conclusion. The first program is unaffected. The earlier files and records below are retained for comparison.
+
 [Preprint](moment.pdf) · [LaTeX](moment.tex) · [arXiv package](arxiv.tar.gz) · [Verification and contributions](review.md)
 
 For $1\le k\le T$, write $v_{k,T}$ for the infimum, over known nonnegative i.i.d. laws of positive finite mean, of the optimal online $k$-selection reward divided by the expected top-$k$ sum. Each infimum is taken separately. Put $N=T+1$, $M=N-k$, $D=\sqrt{kM/N}$, $d=D/M$, $e=D/k$ and $\delta=23/20000$.

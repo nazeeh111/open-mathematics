@@ -1,5 +1,7 @@
 # Verification of the uniform lower bound
 
+**Correction, 31 December 2026.** The historical second rectangle program read part of its left extension before filling it. Use the [corrected archive](../horizon-comparison/arxiv.tar.gz) for a new replay. The [exact counterexample to the old local calculation](../horizon-comparison/correction.md) explains the error. Recomputing the stronger proof changed 323 upper bounds and preserved its conclusion. The first program is unaffected. The earlier files and records below are retained for comparison.
+
 ## Statement and status
 
 The [preprint](reach.pdf) treats [ORdős Problem 58](https://github.com/ordos-problems/ordos-problems.github.io/blob/main/api/problems/kunit-prophet-iid-monotonicity-in-T.json). The law is known, nonnegative and i.i.d. with mean in $(0,\infty)$. Decisions use the observed prefix, possibly with private randomization. The prophet denominator is an expectation of the sum of the top $k$ draws. An optimal online expected reward is taken before forming the ratio and taking the infimum over laws. This is done separately at each horizon.

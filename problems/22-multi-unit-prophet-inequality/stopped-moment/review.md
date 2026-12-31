@@ -1,5 +1,7 @@
 # Verification of the sharper adjacent estimate
 
+**Correction, 31 December 2026.** The historical second rectangle program read part of its left extension before filling it. Use the [corrected archive](../horizon-comparison/arxiv.tar.gz) for a new replay. The [exact counterexample to the old local calculation](../horizon-comparison/correction.md) explains the error. Recomputing the stronger proof changed 323 upper bounds and preserved its conclusion. The first program is unaffected. The earlier files and records below are retained for comparison.
+
 ## Target and result
 
 [ORdős 58](https://github.com/ordos-problems/ordos-problems.github.io/blob/main/api/problems/kunit-prophet-iid-monotonicity-in-T.json) asks about the infimum over laws at each horizon. In the [paper](moment.pdf), Theorem 1.2 answers the question with a strict gap greater than
