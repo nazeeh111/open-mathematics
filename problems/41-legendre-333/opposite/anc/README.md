@@ -1,6 +1,6 @@
 # Signs at opposite positions
 
-Choose a center independently in each circle of 333 signs. There are 166 unordered pairs at equal nonzero distances from each center. Count one when the two signs in a pair agree, and add the two counts. The calculations through cost three give **at least four agreements and at least four disagreements in these 332 comparisons** in any solution. It allows every choice of centers. No multiplier is assumed.
+Choose a center independently in each circle of 333 signs. There are 166 unordered pairs at equal nonzero distances from each center. Count one when the two signs in a pair agree, and add the two counts. In each word choose a rule, either “equal” or “opposite”. **At least four of the 332 comparisons must break their rule** in any solution. This holds for all choices of centers and both rules independently. No multiplier is assumed.
 
 The existence problem stays open. A skew circle has zero such agreements about its skew center. If it is part of a solution, the other circle must supply the whole minimum about *every* center.
 
@@ -11,6 +11,7 @@ Use a standard Python 3.11 or later with assertions enabled. Run from this direc
 ```sh
 python3 -B verify.py --limit 3
 python3 -B unequal.py
+python3 -B mixed.py
 ```
 
 A local cache for the first command is optional. Append `--cache ../cache` to keep completed blocks after an interruption. Use an empty directory for an independent run. Only reuse files produced by your own checker. The checker rechecks the full orbit count and prime certificates before using any cached results.
@@ -42,11 +43,25 @@ The other half of a sign word is obtained by subtracting the reflected word and 
 
 At cost zero a symmetry of the 37 column sums and the energy in the three row sums restrict the possible profiles. The checker handles them with a nine-row calculation and three mixed norms. At positive cost, 71 short multiples are needed. The least positive gap is 103,839.
 
+## Combining the two tests
+
+Count agreements in the first word and disagreements in the second. Exchanging the words covers the other order. Add the projected even part of the first word to the projected odd part of the second to make a row X. The two unused parts give a row Y. The two new rows have the same parity at each site. Their combined autocorrelation still equals 650 at zero and −18 elsewhere.
+
+| Joint cost | Labeled possibilities | Orbits | Divisor | Fixed prime | Short multiples |
+|---|---:|---:|---:|---:|---:|
+| 0 | 1 | 1 | 1 | 0 | 0 |
+| 1 | 54 | 2 | 2 | 0 | 0 |
+| 2 | 1,620 | 54 | 43 | 1 | 10 |
+| 3 | 34,041 | 1,028 | 749 | 12 | 267 |
+
+Each class in the last column can have several ways to distribute prime factors between Y and its reversal. The checker covers all 1,862 distributions using 1,860 vectors. A vector can work for more than one distribution. The least positive gap is 9,736.
+
 ## Files
 
 * `columns-3.json.xz` is a compressed JSON object. Each column record lists two signed supports and a certificate. A zero denotes the central case. A positive integer specifies a coprime divisor congruent to 3 modulo 4. Other records specify a factorization and all required residue classes with a short multiple for each, or a rank obstruction.
 * `unequal.py` checks `unequal.json.xz` using 647 Lucas and 165 elliptic primality certificates.
-* `ec_proofs.py` checks these and the 717 Lucas and 166 elliptic primality certificates in the first file. The elliptic proofs are PARI Atkin–Morain chains. Every chain ends at a separately proved prime. Nothing requires a number field package or an elliptic curve package to verify.
-* `verify.py` combines the checks. Finding the short vectors used lattice reduction. Checking their stated divisibility and inequalities uses only integers.
+* `mixed.py` checks `mixed.json.xz` using 1,207 Lucas and 294 elliptic primality certificates. It tests every allocation directly, without an ideal character test.
+* `ec_proofs.py` checks the prime certificates for all three files. The first file has 717 Lucas and 166 elliptic primality certificates. The elliptic proofs are PARI Atkin–Morain chains. Every chain ends at a separately proved prime. Nothing requires a number field package or an elliptic curve package to verify.
+* `verify.py` checks the agreement bound. Finding the short vectors used lattice reduction. Checking their stated divisibility and inequalities uses only integers.
 
 The bounds concern pairs of opposite positions in each word. The [eight-disagreement result](../../eight/) compares the two words with each other.
