@@ -25,7 +25,7 @@ lake env lean -DwarningAsError=true Check.lean
 
 The direct compiler check used matching prebuilt dependencies. Each
 source was compiled with warnings as errors, and a separate client loaded
-the resulting modules. The Lake targets include all 94 modules imported directly or indirectly by the client. See the [axiom report](../evidence/lean-axioms.txt).
+the resulting modules. The Lake targets include all 95 modules imported directly or indirectly by the client. See the [axiom report](../evidence/lean-axioms.txt).
 
 | Module | Statements checked by the kernel |
 |---|---|

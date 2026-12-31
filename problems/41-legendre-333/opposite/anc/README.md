@@ -1,6 +1,8 @@
 # Signs at opposite positions
 
-Choose a center independently in each circle of 333 signs. There are 166 unordered pairs at equal nonzero distances from each center. Count one when the two signs in a pair agree, and add the two counts. In each word choose a rule, either “equal” or “opposite”. **At least four of the 332 comparisons must break their rule** in any solution. This holds for all choices of centers and both rules independently. No multiplier is assumed.
+Choose a center independently in each circle of 333 signs. There are 166 unordered pairs at equal nonzero distances from each center. In each word choose a rule, either “equal” or “opposite”. **At least four of the 332 comparisons must break their rule** in any solution. This holds for all choices of centers and both rules independently. No multiplier is assumed.
+
+If both rules ask for opposite signs, **at least five pairs agree**. Each agreement would take a separate change to remove. Preserving the sum of each word takes an even number of changes, so every solution is at least six sign changes from any two normalized skew words.
 
 The existence problem stays open. A skew circle has zero such agreements about its skew center. If it is part of a solution, the other circle must supply the whole minimum about *every* center.
 
@@ -9,12 +11,12 @@ The existence problem stays open. A skew circle has zero such agreements about i
 Use a standard Python 3.11 or later with assertions enabled. Run from this directory.
 
 ```sh
-python3 -B verify.py --limit 3
+python3 -B verify.py --limit 4
 python3 -B unequal.py
 python3 -B mixed.py
 ```
 
-A local cache for the first command is optional. Append `--cache ../cache` to keep completed blocks after an interruption. Use an empty directory for an independent run. Only reuse files produced by your own checker. The checker rechecks the full orbit count and prime certificates before using any cached results.
+The smaller `--limit 3` file permits a quick check through three agreements. A local cache for the first command is optional. Append `--cache ../cache` to keep completed blocks after an interruption. Use an empty directory for an independent run. Only reuse files produced by your own checker. The checker rechecks the full orbit count and prime certificates before using any cached results.
 
 ## Counting agreements
 
@@ -22,14 +24,15 @@ For a centered word, put half the sum of each opposite pair in both its position
 
 The cost of one list is half the sum of the absolute values of these 37 entries, after subtracting one from that sum. It can only decrease under projection. `check_axes.py` expands each representative by exchanging the two words and multiplying their column labels by every unit up to sign. It counts the full set before the reductions by distributing positive and negative multiplicities over disjoint supports. Each orbit has to be new. Their cardinalities must sum to that full count.
 
-| Joint cost | Labeled possibilities | Orbits | Divisor | Gaussian residues | Short multiples |
-|---|---:|---:|---:|---:|---:|
-| 0 | 1 | 1 | — | — | — |
-| 1 | 36 | 1 | 1 | 0 | 0 |
-| 2 | 972 | 28 | 18 | 5 | 5 |
-| 3 | 17,514 | 487 | 335 | 94 | 58 |
+| Joint cost | Labeled possibilities | Orbits | Divisor | Inert prime | Gaussian residues | Short multiples |
+|---|---:|---:|---:|---:|---:|---:|
+| 0 | 1 | 1 | — | — | — | — |
+| 1 | 36 | 1 | 1 | 0 | 0 | 0 |
+| 2 | 972 | 28 | 18 | 0 | 5 | 5 |
+| 3 | 17,514 | 487 | 335 | 0 | 94 | 58 |
+| 4 | 263,250 | 7,335 | 5,016 | 5 | 1,603 | 711 |
 
-The zero case requires separate work because opposite agreements can cancel in a column. The checks in `central.py` cover this case even through four agreements. They test the row energies and the placement of all three remaining mixed patterns. The nonzero cases use real cyclotomic norms, Gaussian integers, divisibility and the trace bounds. The last column uses 76 short vectors, with least positive gap 48,546 under the separate parity calculation.
+The zero case requires separate work because opposite agreements can cancel in a column. The checks in `central.py` cover this case through four agreements. They test the row energies and the placement of all three remaining mixed patterns. The nonzero cases use real cyclotomic norms, Gaussian integers, divisibility and the trace bounds. The last column uses 1,061 short vectors for 1,053 Gaussian norm choices. In six choices, a prime can divide the unknown at more than one place. The checker splits these into all allowed cases, including choices in a quadratic residue field. The least positive gap is 19,656.
 
 ## Counting disagreements
 
@@ -58,10 +61,10 @@ Each class in the last column can have several ways to distribute prime factors 
 
 ## Files
 
-* `columns-3.json.xz` is a compressed JSON object. Each column record lists two signed supports and a certificate. A zero denotes the central case. A positive integer specifies a coprime divisor congruent to 3 modulo 4. Other records specify a factorization and all required residue classes with a short multiple for each, or a rank obstruction.
+* `columns-4.json.xz` is a compressed JSON object. Each column record lists two signed supports and a certificate. A zero denotes the central case. A positive integer specifies a coprime divisor congruent to 3 modulo 4. Other records specify a factorization and all required residue classes with a short multiple for each, or a rank obstruction. For a subdivided case the file also supplies the prime, its residue field data, and a vector for each choice.
 * `unequal.py` checks `unequal.json.xz` using 647 Lucas and 165 elliptic primality certificates.
 * `mixed.py` checks `mixed.json.xz` using 1,207 Lucas and 294 elliptic primality certificates. It tests every allocation directly, without an ideal character test.
-* `ec_proofs.py` checks the prime certificates for all three files. The first file has 717 Lucas and 166 elliptic primality certificates. The elliptic proofs are PARI Atkin–Morain chains. Every chain ends at a separately proved prime. Nothing requires a number field package or an elliptic curve package to verify.
+* `ec_proofs.py` checks the prime certificates for all three files. The larger agreement file has 13,248 prime certificates. The elliptic proofs are PARI Atkin–Morain chains. Every chain ends at a separately proved prime. Nothing requires a number field package or an elliptic curve package to verify.
 * `verify.py` checks the agreement bound. Finding the short vectors used lattice reduction. Checking their stated divisibility and inequalities uses only integers.
 
 The bounds concern pairs of opposite positions in each word. The [eight-disagreement result](../../eight/) compares the two words with each other.

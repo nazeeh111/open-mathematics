@@ -79,6 +79,6 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--data',type=Path,default=HERE)
     p.add_argument('--cache',type=Path)
-    p.add_argument('--limit',default=3,type=int,choices=[3,4])
+    p.add_argument('--limit',default=4,type=int,choices=[3,4])
     a=p.parse_args()
     verify(a.data,a.limit,a.cache)

@@ -286,6 +286,42 @@ def split_rows(A,h,p):
     x,y=one(u),one(v)
     return [(sign, [x+[sign*r*t%p for t in x],y+[-sign*r*t%p for t in y]])for sign in (1,-1)]
 
+def quadratic_rows(A,h,p):
+    # Real residue field with t^2+B*t+C=0 and i=c*(2*t+B).
+    B,C,c=h
+    assert p%4==3 and p!=37 and rank(A,p)==16
+    d=(B*B-4*C)%p
+    assert pow(d,(p-1)//2,p)==p-1 and c*c*d%p==p-1
+    r=[1,0];s=[0,1]
+    for k in range(2,19):
+        r.append((-C*s[k-1]-r[k-2])%p)
+        s.append((r[k-1]-B*s[k-1]-s[k-2])%p)
+    assert (r[17]+r[18])%p==0 and (s[17]+s[18])%p==0
+    r.pop();s.pop()
+    assert all(z%p==0 for z in times(A,r)+times(A,s))
+    u=[c*(B*x-2*C*y)%p for x,y in zip(r,s)]
+    v=[c*(2*x-B*y)%p for x,y in zip(r,s)]
+    return [(e,[r+[e*x for x in u],s+[e*y for y in v]]) for e in (1,-1)]
+
+
+def branches(A,f,r,s,witness):
+    if not isinstance(witness,dict):
+        yield f,[],witness
+        return
+    if 'prime' in witness:
+        primes=[(witness['prime'],witness['roots'])]
+    else:primes=witness['places']
+    h={p for p,v in primes}
+    assert len(h)==len(primes)>0
+    tests=[]
+    for p,params in primes:
+        assert dict(f)[p]==2 and r%p==s%p==0
+        alts=(split_rows if p%4==1 else quadratic_rows)(A,params,p)
+        tests.append([(p,rows)for sign,rows in alts])
+    keep=[(p,k)for p,k in f if p not in h]
+    for checks,vec in zip(product(*tests),witness['sides'],strict=True):
+        yield keep,checks,vec
+
 def proof(x,y,M,n,f,wits):
     assert f and all(p>1 and e>0 for p,e in f)
     assert len(f)==len(dict(f)) and n==prod(p**e for p,e in f)
@@ -302,17 +338,12 @@ def proof(x,y,M,n,f,wits):
     bound=668-sum(sum(map(abs,z))**2 for z in (x,y))
     gaps=[]
     for (r,s),witness in wits:
-        streams=[(1,[],witness)]
-        if isinstance(witness,dict):
-            p,h=witness['prime'],witness['roots']
-            assert dict(f)[p]==2 and r%p==s%p==0
-            programs=split_rows(A,h,p)
-            streams=[(p,cols,w) for (_,cols),w in zip(programs,witness['sides'],strict=True)]
-        for skip,extra,vec in streams:
+        for keep,tests,vec in branches(A,f,r,s,witness):
             assert len(vec)==36 and all(type(t)is int for t in vec)
             u,v=vec[:18],vec[18:]
-            check_membership(A,f,r,s,u,v,skip)
-            if extra:assert all(k%skip==0 for k in times(extra,vec))
+            check_membership(A,keep,r,s,u,v)
+            for p,rows in tests:
+                assert all(k%p==0 for k in times(rows,vec))
             k=support(x,y,j,u,v)
             lb=k*(37-2*k)
             if not j:
