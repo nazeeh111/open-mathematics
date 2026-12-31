@@ -22,7 +22,66 @@ done
 for file in "$base"/*.lean; do
     cmp "$file" "lean/$(basename "$file")"
 done
-modules='PhysicalClassification HeightLanguage MorganChart MorganPorts MorganRays MorganRegions MorganUsage MorganCases MorganTunnels MorganFailure AdaptiveTable UniformChart ExplicitChart ChartWord ChartEquivalence TunnelDiagram ENWS ChartSyntax BoundaryParser BoundaryTarget SubSheet Charges EdgeLengths OppositeArches EventOrder PackedAddress RankDirection BoundaryAlignment PackedRules DiskCuts InputArithmetic DiskClock SweepTiles DiskRegion Interpret CyclicCuts ClockRestriction Evaluator TimedRegion EndRules SplitRules DiskWords EventLedger ReadTable OpenCap TrimTurns ReadArc TileBalance ReadSplit WordEdits CapTrim PulseChain EditCap UpperTrim GroupMoves ArcChanges VerticalSchedule PulseTrace SweepPath Weave SweepMovie PulseBanks StackSpace OpenArms Reserve StackFront StackExtend MovingChain StackSpacing CloseCorners BendSite InsertionZone EmptyBay ReversedStrip OpenCorners BendCopy BendFront RealizeMovie CompassEvents StripBoundary PhysicalPair BoundarySums ArmWalk RankCharge Recut StripSlots PairCalibration ArmTurns FormulaChart StripVisits ArmDirection PhysicalCharge PlacedFold Circulate BitCompass WriteTable RootedOrder CompassSound BitDirections PushRules RankTrack WordSound CapReader CrossSums ExteriorReader Road WordWrite RoadBalance TwinRanks RoadSource ENWSTrace LargeInput RoadAngles TwinColumns RoadPoles TwinHinges TwinLetters TwinSplit OpeningBridge VisibleReduction RoadSplice RoadIntervals PeakReduction TransitRanks TransitSigns TransitHeight TransitReverse TransitBalance CircuitRoad WallCircuit CircuitRoll PulseWork CircuitWork WeaveCompose OpenCircuit WeaveBalance WeaveRotate PulseSlope MarkList PositiveSupport MarkShift CircuitSolution ClipRoad NoTransit ClipWords OnlyTransit LoopClosure NestedClip Band CommonFace ClaspContact ClaspRule RankDefect HiddenAngle ActiveSplit BalancedStarts ClippedAngles ActiveClip ActiveCore FlatClip WindIndex SealedSection WindTurns PullCuts TransitArms StillWind ShortenCore LimbBand LimbTrace WindLimb TransitForest BranchSums BranchCharge TerminalBranch PortContact SinglePort PortRise TerminalRoof GateCharge GateRows GateSpan WindRange OpenSpin FanCharge GateDensity RunLinks FanDoor PrefixBranch RankThreshold GateFree GateZero GateFlow LateFan GateMiddle SealedShortcut LastVisit SiblingCharge LeafSector PulseStairs SiblingEnds TipCore CoreSlope NearestTips CancelSection ExactSupport TwigGap CancellationTest TipPair ReduceTwig VisitPaths OneArm TwigSide RankEar VisitChoice LatestPeel BranchWalk OuterArm BranchWalls Excursion BranchEar BranchChoice ExcursionChoice RepeatedSide BranchRepetition ParentRepetition SeparateRuns SidePath ResidualCore SideLocus BlockSupport BlockActivity SideReduction SegmentProof VisitInterior VisitTotals TerminalMask NearArm RimTrack SpanValue MaskBranch MaskEnds RimVisit OuterDescent MaskTotals NearEar TwinVisit SpanVisit ArmPressure InsideCancel NarrowBranch EndPath EndReturn ChainRange EitherArm HitPair PathChange PositiveEntry NegativeEntry PairedGaps GapChain RimExposure DeepPressure LocalShift OpenSide InsideTest RimContain LocalTrace SpanPressure ThirdMark VisitPressure PositiveCuts WideExit CentralExit WiderBranch LiveChild OuterSide OuterReach NegativeReturn InteriorProjection CentralPath CentralForest CentralDifference CentralMotion CutTree RimShortcut CentralEnds FirstCut WindowCuts LastOrigin WindowSupport RunCoordinates WindowCharge WindowPeel TwoRuns WindowRanks WindowContour WindowPrimitive WindowEnds InnerArms PrimitiveMarks WindowAlternative EndpointSpin EndpointRows InteriorProbes TwoCuts ProbeTest GroupCoordinate GroupVisits ReturnWords BandCore ReturnWalk BandClip ReturnCuts BandRim ReturnTour BandEdge TourRotate BandEscape TourSigns TourSelection TourObstruction CutSupport CutList CutSelection CutClosure CutArms CutRoute CutRoot CutMatching CutObstruction CutSides CutConflict ReturnFactor SplitWalk SplitObstruction IncidentCut BlockedRotation IncidentPair EnclosingStep FlatArms SurvivingPair FullAscent FirstDivision FacingClose FacingDrop CommonRun RootRun NoCommon InteriorCuts MixedWindow TurnBarrier MixedReturn TurnCriterion ExposedTurn ReverseSigns LowerBlock CutBlocks InheritedCuts RetainedLeaf DivisionBlocks ReadSelection Chronological InternalOmission BlockBounds BlockPartition BlockCharge TraceCancel TraceElements TraceMask TraceWords TraceCuts TraceRotate TraceGaps TraceStrict'
+modules='PhysicalClassification HeightLanguage MorganChart MorganPorts MorganRays MorganRegions
+MorganUsage MorganCases MorganTunnels MorganFailure AdaptiveTable UniformChart
+ExplicitChart ChartWord ChartEquivalence TunnelDiagram ENWS ChartSyntax BoundaryParser
+BoundaryTarget SubSheet Charges EdgeLengths OppositeArches EventOrder PackedAddress
+RankDirection BoundaryAlignment PackedRules DiskCuts InputArithmetic DiskClock
+SweepTiles DiskRegion Interpret CyclicCuts ClockRestriction Evaluator TimedRegion
+EndRules SplitRules DiskWords EventLedger ReadTable OpenCap TrimTurns ReadArc
+TileBalance ReadSplit WordEdits CapTrim PulseChain EditCap UpperTrim GroupMoves
+ArcChanges VerticalSchedule PulseTrace SweepPath Weave SweepMovie PulseBanks StackSpace
+OpenArms Reserve StackFront StackExtend MovingChain StackSpacing CloseCorners BendSite
+InsertionZone EmptyBay ReversedStrip OpenCorners BendCopy BendFront RealizeMovie
+CompassEvents StripBoundary PhysicalPair BoundarySums ArmWalk RankCharge Recut
+StripSlots PairCalibration ArmTurns FormulaChart StripVisits ArmDirection PhysicalCharge
+PlacedFold Circulate BitCompass WriteTable RootedOrder CompassSound BitDirections
+PushRules RankTrack WordSound CapReader CrossSums ExteriorReader Road WordWrite
+RoadBalance TwinRanks RoadSource ENWSTrace LargeInput RoadAngles TwinColumns RoadPoles
+TwinHinges TwinLetters TwinSplit OpeningBridge VisibleReduction RoadSplice RoadIntervals
+PeakReduction TransitRanks TransitSigns TransitHeight TransitReverse TransitBalance
+CircuitRoad WallCircuit CircuitRoll PulseWork CircuitWork WeaveCompose OpenCircuit
+WeaveBalance WeaveRotate PulseSlope MarkList PositiveSupport MarkShift CircuitSolution
+ClipRoad NoTransit ClipWords OnlyTransit LoopClosure NestedClip Band CommonFace
+ClaspContact ClaspRule RankDefect HiddenAngle ActiveSplit BalancedStarts ClippedAngles
+ActiveClip ActiveCore FlatClip WindIndex SealedSection WindTurns PullCuts TransitArms
+StillWind ShortenCore LimbBand LimbTrace WindLimb TransitForest BranchSums BranchCharge
+TerminalBranch PortContact SinglePort PortRise TerminalRoof GateCharge GateRows GateSpan
+WindRange OpenSpin FanCharge GateDensity RunLinks FanDoor PrefixBranch RankThreshold
+GateFree GateZero GateFlow LateFan GateMiddle SealedShortcut LastVisit SiblingCharge
+LeafSector PulseStairs SiblingEnds TipCore CoreSlope NearestTips CancelSection
+ExactSupport TwigGap CancellationTest TipPair ReduceTwig VisitPaths OneArm TwigSide
+RankEar VisitChoice LatestPeel BranchWalk OuterArm BranchWalls Excursion BranchEar
+BranchChoice ExcursionChoice RepeatedSide BranchRepetition ParentRepetition SeparateRuns
+SidePath ResidualCore SideLocus BlockSupport BlockActivity SideReduction SegmentProof
+VisitInterior VisitTotals TerminalMask NearArm RimTrack SpanValue MaskBranch MaskEnds
+RimVisit OuterDescent MaskTotals NearEar TwinVisit SpanVisit ArmPressure InsideCancel
+NarrowBranch EndPath EndReturn ChainRange EitherArm HitPair PathChange PositiveEntry
+NegativeEntry PairedGaps GapChain RimExposure DeepPressure LocalShift OpenSide
+InsideTest RimContain LocalTrace SpanPressure ThirdMark VisitPressure PositiveCuts
+WideExit CentralExit WiderBranch LiveChild OuterSide OuterReach NegativeReturn
+InteriorProjection CentralPath CentralForest CentralDifference CentralMotion CutTree
+RimShortcut CentralEnds FirstCut WindowCuts LastOrigin WindowSupport RunCoordinates
+WindowCharge WindowPeel TwoRuns WindowRanks WindowContour WindowPrimitive WindowEnds
+InnerArms PrimitiveMarks WindowAlternative EndpointSpin EndpointRows InteriorProbes
+TwoCuts ProbeTest GroupCoordinate GroupVisits ReturnWords BandCore ReturnWalk BandClip
+ReturnCuts BandRim ReturnTour BandEdge TourRotate BandEscape TourSigns TourSelection
+TourObstruction CutSupport CutList CutSelection CutClosure CutArms CutRoute CutRoot
+CutMatching CutObstruction CutSides CutConflict ReturnFactor SplitWalk SplitObstruction
+IncidentCut BlockedRotation IncidentPair EnclosingStep FlatArms SurvivingPair FullAscent
+FirstDivision FacingClose FacingDrop CommonRun RootRun NoCommon InteriorCuts MixedWindow
+TurnBarrier MixedReturn TurnCriterion ExposedTurn ReverseSigns LowerBlock CutBlocks
+InheritedCuts RetainedLeaf DivisionBlocks ReadSelection Chronological InternalOmission
+BlockBounds BlockPartition BlockCharge TraceCancel TraceElements TraceMask TraceWords
+TraceCuts TraceRotate TraceGaps TraceStrict RayChain ChainPairs ChainIntervals ChainOpen
+Foldback ChainArms CleanCuts WallOrder GateObserve ParitySum Visits CapBalance InsideSum
+WallParity GateTree GateParity GateLabels GateEvents BranchEvent FiniteCost
+SeparatingCuts TwoBands CrossTravel CrossClear ChooseFlank VisitBracket EscapeEvent
+MovedVisits SlotOrder ShiftLinks MinimumStack SliceWalls RaySlot NewSplit RayExchange
+InwardGate TurnExchange ExitOrder AdjacentGates TurnLine OuterCut OutsideIn CloseEnd
+ReverseWall ClearOrder PackedOrder ClassificationTwo BooleanCaps BooleanTwo
+PaperCriterion OrientedSlice CapCell CapFill EndCell BalanceTape ChartRows CyclicChart
+MeasuredScans MeasuredRows MeasuredDecision TwoRows'
 mkdir "$out/additions"
 for name in $modules KernelReplay; do
     cp "lean/$name.lean" "$out/additions/"
@@ -33,4 +92,13 @@ export LEAN_PATH="$PWD:$base"
 for name in $modules; do
     lean -j 1 -s 131072 -DwarningAsError=true -o "$name.olean" "$name.lean"
 done
+# Exercise the actual Lean chart on both stack examples, cuts with a
+# required orientation and malformed words before replaying the theorems.
+printf '%s\n' 1110101111010 1000010000001 0100001 0000010001001 \
+    0000011101 0000010100011101001 0000010111101010111101110010 \
+    1000010100000101 '' 0 1 11 1111 |
+    lean -j 1 -s 131072 -DwarningAsError=true --run "$root/lean/TwoRowCLI.lean" > decisions.txt
+printf '%s\n' fold 'no fold' fold 'no fold' fold 'no fold' fold fold \
+    'no fold' fold fold 'no fold' 'no fold' | cmp - decisions.txt
+echo 'Checked the Lean executable on 13 inputs.'
 lean -j 1 -s 131072 --run KernelReplay.lean "$@" $modules
