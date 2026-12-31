@@ -8,6 +8,12 @@ Public repository for open research in mathematics.
 
 When is a 100-unit question cheaper than a one-unit question? [Try the six switches](https://nazeeh111.github.io/research/decision-tree-learning/guards/) or [read the proof](problems/23-decision-tree-learning/gate-rank/guards.pdf). A new learner handles hidden groups of tests that share inputs. The full monotone problem remains open.
 
+## [Six-colourings of unit-distance graphs in the plane](problems/hadwiger-nelson/)
+
+Every unit-distance graph in the Euclidean plane with at most 11,160 vertices or at most 315,528 edges is six-colourable. The preprint also gives a necessary condition on circular colour boundaries. The choice between six and seven for the whole plane remains open.
+
+[Preprint](problems/hadwiger-nelson/unit-circles.pdf) · [LaTeX source](problems/hadwiger-nelson/unit-circles.tex) · [Certificates](problems/hadwiger-nelson/checks/) · [Lean 4](problems/hadwiger-nelson/lean/)
+
 ## Research queue
 
 [**Two extra points in symmetric slicing**](problems/symmetric-slicing/) · [Paper](problems/symmetric-slicing/two-extra-points.pdf) · [Interactive experiment](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/symmetric-slicing/demo/two-points.html) · [Lean proofs and scope](problems/symmetric-slicing/formal/)
