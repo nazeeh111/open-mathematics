@@ -6,6 +6,14 @@
 
 Two triangles can meet the same rim edge, one at each pole of the star. The formal proof checks the local diagonal choice, a distinctness test on four cells, the counting bound on the tree of pieces and an abstract bound for the number of flips. The geometry, the dissection hypothesis, the passage through the pieces and the construction of the infinite family are proved in the article. The five reported declarations used only propositional extensionality and quotient soundness, or no axioms.
 
+## Wedges, joins and the cost of insertion
+
+Each of the following [checks](../verification.md) uses Lean 4.19.0, zero trust and warnings as errors. The declared dependencies include at most `propext`, `Quot.sound` and `Classical.choice`. The geometric hypotheses and their application to the polytope are written proofs.
+
+* In [mixed wedges](../mixed-wedges/) the three files prove counting inequalities, substitutions of disjoint cell lists, the triangular corner orders and a finite exclusion. The exclusion checks possible orders on four lists of cells. The proof that the lists exhaust the fillings with the specified boundary uses a separate exact computation.
+* [PairedSeams.lean](../paired-seams/PairedSeams.lean) verifies seventeen constructions including the common triangles, the outer contacts and the coverage. The eleven printed axiom checks report no dependencies. [SeamLower.lean](../paired-seams/SeamLower.lean) checks the search for short flip sequences subject to the specified prohibitions. The manuscript proves when the geometric data give those prohibitions.
+* [FourConnectedLoss.lean](../four-connected-loss/FourConnectedLoss.lean) proves local statements about the eight-cell patch and the columns of the construction. It also proves the arithmetic bounds used to count losses. The spatial separation, the lower bound over all target meshes and the construction of the rational coordinates use the arguments in the paper.
+
 ## Two interior edges per cell and two insertion problems
 
 The three files below use Lean 4.19.0 and its standard library. The linked directories give exact commands with zero trust and warnings treated as errors.

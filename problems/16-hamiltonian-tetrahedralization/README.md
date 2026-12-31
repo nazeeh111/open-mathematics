@@ -11,6 +11,12 @@
 
 The general problem remains open. For an overview, see [simple polytopes](simple/), [two planes](two-plane-join.md), [maximum degree four](noncofacial.pdf) and the [computer-assisted theorem through 21 vertices](four-cycle-cuts.pdf). Degrees in the maximum-degree theorem count the original edges of the polytope.
 
+### How many cycles remain away from one vertex?
+
+Choose a vertex $p$. Keep the vertices sharing **no facet** with $p$ and the original edges between them. Count the edges you would have to delete to leave a forest. This number is the cycle rank. The [mixed wedge theorem](mixed-wedges.pdf) gives a traversal when the count is at most two, or at most three if the retained graph is connected. A separate result gives a closed walk visiting each cell once for a family with arbitrarily many cycles and branches.
+
+The [illustrated guide](guide.md#what-must-the-two-ends-do) also gives an [exact joining test](paired-seams.pdf) for two four-cell stars and [sharp insertion costs](four-connected-loss.pdf) on four-connected hulls. A fixed set of required contacts can fail when an unrestricted walk still exists.
+
 ### Two interior edges per cell
 
 Suppose there is **one** mesh in which no tetrahedron has more than two interior edges. The [two-edge theorem](window-meshes.pdf) constructs a traversal with at most $2n-7$ cells on $n$ vertices. It allows polygonal facets, two edges meeting inside one triangle and arbitrary branching. If the initial dual contains a cycle, the constructed walk closes. At a full triangular section, this whole class can be inserted into a single visit on the other side. A polytope of minimum degree five cannot meet the mesh hypothesis.

@@ -40,6 +40,28 @@ One construction begins with triangles on the surface. Pick a vertex $p$ and loo
 
 ## Which paper should I read?
 
+### What must the two ends do?
+
+**[Mixed wedges and Hamiltonian tetrahedralizations of convex three-polytopes](mixed-wedges.pdf)** · 23 pages · 8 figures
+
+Choose a vertex and remove it together with every vertex sharing a facet with it. How many edges of the remaining graph have to go to make it a forest? If the answer is at most two, the polytope has a traversal. Three are allowed if the graph is connected.
+
+[Figure 1](mixed-wedges.pdf#page=2) shows a family for which the walk can even close. Each cycle needs two consecutive vertices whose attached branches are trees, or three consecutive vertices for a quadrilateral. The remaining graph must be nonempty and connected, each edge in at most one cycle. [Figure 8](mixed-wedges.pdf#page=20) shows why the branches matter. Every available corner has a tree attached.
+
+[LaTeX](mixed-wedges.tex) · [arXiv source](mixed-wedges-arxiv.tar.gz) · [Checks](mixed-wedges/)
+
+**[Joining two four-cell stars in Hamiltonian tetrahedralizations](paired-seams.pdf)** · 20 pages · 3 figures
+
+Imagine two paths that must survive a local change. Four specified triangles are their ends. To get a single cycle each new passage must join different paths. [Figure 1](paired-seams.pdf#page=2) marks the four contacts. A strict crossing under the hypotheses of Theorem 2.1 needs exactly three flips. [Figure 3](paired-seams.pdf#page=15) shows a flat case where neither diagonal works. If we free the ends, this same example has a walk.
+
+[LaTeX](paired-seams.tex) · [arXiv source](paired-seams-arxiv.tar.gz) · [Checks](paired-seams/)
+
+**[Degree-four insertion and Hamiltonian tetrahedralizations of four-connected polytopes](four-connected-loss.pdf)** · 21 pages · 8 figures
+
+One new vertex hides two neighboring triangles. Allow every tetrahedron on their common edge to change at no cost. Even then, in examples with $58k+54$ vertices, at least $3k$ old tetrahedra elsewhere must disappear for a path, and $6k$ for a cycle. Both numbers are attained while keeping the entire set on that edge. [Table 1](four-connected-loss.pdf#page=2) compares these costs with the cost of prescribing an endpoint before the insertion.
+
+[LaTeX](four-connected-loss.tex) · [arXiv source](four-connected-loss-arxiv.tar.gz) · [Checks](four-connected-loss/)
+
 ### How much of a walk can we keep?
 
 **[Windows and pinches in Hamiltonian tetrahedralizations](window-meshes.pdf)** · 23 pages · 10 figures
@@ -426,7 +448,7 @@ One round of disjoint flips can leave an unbounded number of paths necessary at 
 
 ## What has been checked
 
-All fifty-two papers above are author preprints. Each source contains its bibliography and vector figures. Each arXiv archive contains the standalone source, so no checkout is needed to typeset the paper. The separate checks link to the code and data needed to reproduce the computations. The [four figures in this guide](figures/) have their own source and a small exact test.
+All fifty-five papers above are author preprints. Each source contains its bibliography and vector figures. Each arXiv archive contains the standalone source, so no checkout is needed to typeset the paper. The separate checks link to the code and data needed to reproduce the computations. The [four figures in this guide](figures/) have their own source and a small exact test.
 
 Each of these manuscripts was reviewed in a separate Codex context. The programs were run again on copies of the release inputs. Both a clean direct build and a clean build from the unpacked archive produced the same PDF for each paper. The review is internal. The [Lean 4 record](lean/README.md) identifies exactly which statements have formal proofs. The general existence question has no formal proof here.
 

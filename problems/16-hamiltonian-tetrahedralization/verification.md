@@ -24,7 +24,7 @@ cmp nonagon.tex "$out/nonagon.tex"
 )
 ~~~
 
-For this release, each source and each extracted archive was built separately using pdfLaTeX in TeX Live 2026. Both builds gave identical PDF bytes on that installation. The final logs had no warnings, missing characters or overfull or underfull boxes. Font embedding was checked and each page was inspected after rendering. Other installations can change PDF bytes. The [SHA-256 list](illustrated.sha256) covers the 52 PDFs, sources, archives, their companion directories, the guide figures and the new Lean sources and replay programs. From this directory run `shasum -a 256 -c illustrated.sha256`.
+For this release, each source and each extracted archive was built separately using pdfLaTeX in TeX Live 2026. Both builds gave identical PDF bytes on that installation. The final logs had no warnings, missing characters or overfull or underfull boxes. Font embedding was checked and each page was inspected after rendering. Other installations can change PDF bytes. The [SHA-256 list](illustrated.sha256) covers the 55 PDFs, sources, archives, their companion directories, the guide figures and the new Lean sources and replay programs. From this directory run `shasum -a 256 -c illustrated.sha256`.
 
 | Paper | Pages | Figures | Reproduction instructions |
 | --- | ---: | ---: | --- |
@@ -80,7 +80,10 @@ For this release, each source and each extracted archive was built separately us
 | [window-meshes](window-meshes.pdf) | 23 | 10 | [window-meshes](window-meshes/) |
 | [cap-turns](cap-turns.pdf) | 17 | 4 | [cap-turns](cap-turns/) |
 | [branching-edges](branching-edges.pdf) | 16 | 6 | [branching-edges](branching-edges/) |
-| **Total** | **965** | **267** | |
+| [mixed-wedges](mixed-wedges.pdf) | 23 | 8 | [mixed-wedges](mixed-wedges/) |
+| [paired-seams](paired-seams.pdf) | 20 | 3 | [paired-seams](paired-seams/) |
+| [four-connected-loss](four-connected-loss.pdf) | 21 | 8 | [four-connected-loss](four-connected-loss/) |
+| **Total** | **1029** | **286** | |
 
 ## Which computations enter a proof?
 
@@ -148,6 +151,14 @@ The three papers have separate [Lean checks](lean/README.md#two-interior-edges-p
 * **Windows and pinches.** The [article examples](window-meshes/) use the published cactus code to verify 310 meshes and 26,184 pairs of cells. The [independent circuit test](window-meshes/circuits.py) uses minimal affine dependencies to check intersections. From that directory run `python3 -B circuits.py`. It tests 587 meshes with 216,871 circuit checks and 131 ordered walks, including 18 flat insertions at a window.
 * **Matched subdivisions.** The two minima for losing one, two or three turns are 19, 27, 45 triangles and 3, 4, 7 even strips. The [path calculation](cap-turns/) and [color calculation](cap-turns/coloring.md) have different states and agree on both rows. The latter stabilizes in eleven rounds for each cost. Both use the short-strip reduction proved in the paper. Separate geometric checks include 104-vertex realizations with zero through four quadrilateral facets.
 * **Earlier cells.** The [full replay](branching-edges/) reaches 474 vertices, 832 cells and 144 separating triples used in the proof. The [sign check](branching-edges/signs.py) evaluates 544 distinct determinant polynomials for the local insertion. The [subset test](branching-edges/subsets.py) compares both inequalities with generated orders on a cube, a tetrahedron with four added tips and a triangular prism. It makes 48,240 comparisons with earlier meshes and 16,668 using the final mesh alone. Run `python3 -B signs.py` and `python3 -B subsets.py` there. These are independent checks of examples and local signs, separate from the general bounds.
+
+## Wedges, marked joins and four-connected insertions
+
+The linked directories give replay commands with Python assertions enabled. The [Lean scope](lean/README.md#wedges-joins-and-the-cost-of-insertion) separates the verified deductions from the geometric arguments.
+
+* [Mixed wedges](mixed-wedges/) checks 183 rational wedges, including 90 straight ones, in 976 meshes with 54,883 pair checks. Six examples with attached trees and one pentagonal example use 8,918 and 361 further pair checks. At one marked corner the fixed boundary permits four fillings but zero successful orders. Changing one boundary diagonal gives an eleven-cell cycle.
+* [Paired seams](paired-seams/) checks the strict and flat crossings, the construction with one opposing cell and the finite obstructions. Two calculations agree on the 72 lists in Table 1. Appendix A excludes all 225 residual lists in the indicated cases. The eleven-vertex example has 0, 7, 3 and 9 successful fillings for the four choices of boundary diagonals in the order printed on page 19.
+* [Degree-four insertion](four-connected-loss/) tests hulls of 54, 112 and 170 vertices. In the same directory run `python3 -B arms.py` to check the arm construction with a separate coordinate generator and `python3 -B compatibility.py` for a local compatibility test on the published labels. The former tests 15 configurations including flat hosts. The latter uses the determinant oracle from the article and checks possible cells without requiring any particular sequence of flips. The infinite lower bound uses the separation proof in the article.
 
 ## Review and limits
 
