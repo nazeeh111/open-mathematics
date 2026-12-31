@@ -10,6 +10,10 @@ Consequently $\liminf_{n\to\infty} A_2(n)/n^{3/2}\ge1/64$. The limiting coeffici
 
 [Four-page paper](paper.pdf) · [LaTeX](paper.tex) · [Lean statement](EveryOrder.lean) · [All raw words](Lower.lean) · [Finite check](check.py)
 
+## Try 1,000,001 states
+
+Run `python3 -IB million.py` here with Python 3.10 or later. The [example](million.py) evaluates the constructed 15,812,502-letter word from the full state set. Its image has 63,755 states and excludes state 0. The theorem below rules out every word shorter than 15,562,500 letters for that target.
+
 ## Construction and proof
 
 Take $p$ maximal with $64p^2<n$, set $m=4p^2$, $B=4m-4p$, $D=2B+p$ and use a chain of length $L=n-2D$ with two rings of length $D$. One letter moves a clock. The other returns the outer positions to a circle of $m$ anchors or to the chain. Deleting a gap and occasionally skipping a label controls the width of intervals without a surviving anchor. When the gap could split a required interval, a guard supplies anchor zero. The full transition rules are on pages 1 and 2.
