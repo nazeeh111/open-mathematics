@@ -14,6 +14,7 @@ Use a standard Python 3.11 or later with assertions enabled. Run from this direc
 python3 -B verify.py --limit 4
 python3 -B unequal.py
 python3 -B mixed.py
+python3 -B run_rows.py
 ```
 
 The smaller `--limit 3` file permits a quick check through three agreements. A local cache for the first command is optional. Append `--cache ../cache` to keep completed blocks after an interruption. Use an empty directory for an independent run. Only reuse files produced by your own checker. The checker rechecks the full orbit count and prime certificates before using any cached results.
@@ -45,6 +46,25 @@ The other half of a sign word is obtained by subtracting the reflected word and 
 | 3 | 62,232 | 541 | 388 | 1 | 99 | 53 |
 
 At cost zero a symmetry of the 37 column sums and the energy in the three row sums restrict the possible profiles. The checker handles them with a nine-row calculation and three mixed norms. At positive cost, 71 short multiples are needed. The least positive gap is 103,839.
+
+### When both columns are symmetric
+
+Suppose both lists of 37 column sums agree with their reversals about the chosen centers. Each difference within a word contributes to its odd part. In this case all contributions cancel after summing into columns. **Even then at least five pairs must be unequal.** This treats zero projected cost only. Neither sign word is assumed to have a multiplier.
+
+To see what remains after cancellation, keep three rows in each column. Each cell is the sum of three signs at indices spaced 111 apart, so it is one of −3, −1, 1, 3. Its odd part is half the difference from the reflected cell. In a noncentral pair of columns we can record the odd part by just one triple with sum zero. Such a nonzero triple costs at least two unequal pairs. Hence at most two triples need to be placed across the two arrays when testing a bound of four. In column zero record the signed difference in its two noncentral cells.
+
+The row energies, a nine-row test and the norm at order 111 leave twelve cases. For the noncentral part of the calculation, `central4.py` recovers all 42 profiles. It verifies 25 coprime divisors and three rank exclusions and checks the two previous Gaussian exclusions using the smaller file. The disjoint cases supported in column zero use the power and row tests in `unequal.py`.
+
+For each surviving profile, `ternary.cpp` and `contrast.cpp` use two representations of the three rows and two different implementations of elimination over the integers modulo three. Both programs examine all $3^{18}=387{,}420{,}489$ assignments of the initial digits per profile. They reconstruct possible three-row arrays and test the required correlations. Across all twelve profiles the counts agree in every block. None passes.
+
+Use a C++17 compiler for this test. Each program takes 729 blocks, numbered 0 to 728. The command below checks the first block and saves a restart file. Removing the range options then checks the other blocks. Use separate cache directories for concurrent processes.
+
+```sh
+python3 -B run_rows.py --cache ../rows-cache --start 0 --stop 1
+python3 -B run_rows.py --cache ../rows-cache
+```
+
+A run restricted to one block or one program checks only that part. The six totals after each identifier are the initial assignments, linear systems, solutions, reconstructed arrays, arrays with the required row sums, and arrays also passing the lag tests. The data in `counts.json.xz` give comparison counts, so a standalone proof requires running the enumeration.
 
 ## Combining the two tests
 
