@@ -1,4 +1,4 @@
-import MeasuredDecision
+import ExactVisits
 
 /-!
 # Two and three rows in the same model
@@ -41,6 +41,15 @@ theorem work (w : Word) :
   obtain ⟨a,_,c⟩ := Chart.Work.scheduled_decision w
   exact ⟨a,c,Chart.Work.chart_shape _ _ _ _⟩
 
+/-- Charge every candidate index, even when a success would permit
+an early exit. A failure of the initial test needs only the input scan. -/
+theorem schedule (w : Word) :
+    let n := Packed.columns w
+    let m := 2*n
+    (Chart.Work.decision w).visits = if Chart.localTest w then
+      4*m^3+3*m^2+n+1 else (n-1)+1 :=
+  Chart.Work.exact_visits w
+
 /-- The model and all encodings are shared. No hardness or separation
 hypothesis is needed for the first two conclusions. -/
 theorem classification :
@@ -50,6 +59,7 @@ theorem classification :
 
 #print axioms recognition
 #print axioms work
+#print axioms schedule
 #print axioms classification
 
 end TwoRows
