@@ -1,0 +1,1408 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,booktabs,microtype}
+\providecommand{\DoNotLoadEpstopdf}{}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Rank intervals and paired changes in sorting networks},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\definecolor{sea}{HTML}{174C65}
+\definecolor{brick}{HTML}{953A18}
+\definecolor{steel}{HTML}{4A616B}
+\definecolor{ice}{HTML}{DBEBF1}
+\definecolor{sand}{HTML}{FAE6D5}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\word}[1]{\ensuremath{\mathtt{#1}}}
+\newcommand{\cg}[4]{\draw[#1,line width=.88pt] (#2,#3) -- (#2,#4);
+\fill[#1] (#2,#3) circle (.72mm) (#2,#4) circle (.72mm);}
+\tikzset{wire/.style={steel!85,line width=.48pt},
+ tab/.style={rounded corners=.75mm,inner sep=1.25mm,fill=ice,text=sea},
+ edge/.style={line width=.8pt,sea}}
+\newcommand{\printedgate}[5]{\draw[#2] (#3,#4)--(#3,#5);
+ \fill[#2] (#3,#4) circle (.59mm) (#3,#5) circle (.59mm);}
+\raggedbottom
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\wtype}[1]{\ensuremath{\mathsf{#1}}}
+\title[Rank intervals and paired changes]{Rank intervals and paired changes\\in sorting networks}
+\author{Nazeeh Abdul-Hadi}
+\date{December 31, 2026}
+\subjclass[2020]{Primary 68P10, 68Q17; Secondary 05C38}
+\keywords{sorting network, comparator, zero-one principle, depth, rank interval}
+\begin{document}
+\begin{abstract}
+We give an exact test for completing a comparator network by
+three parallel layers. Besides the possible ranks of individual
+signals it uses pairs of positions at which two nested binary
+words differ. A cycle in a graph on final pairs explains why
+individual ranks can miss a failure. On eighteen wires the test
+uses $115$ Boolean variables, independent of the size of the
+given prefix image. For a fixed ending of $h$ layers with an
+adjacent last matching we determine the least number of positions
+one must observe at a time to recognize sorting on that image,
+in the worst case over prefixes on eighteen wires. When two
+nested levels are observed together the answers for $h=3,4,5,6$
+are $2,4,8,9$, respectively. We also give a short counting proof
+of the known depth lower bound of seven for nine inputs.
+The minimum depth on eighteen inputs is still ten or eleven.
+\end{abstract}
+\maketitle
+
+\section{Two ranks sharing a comparison}
+
+Consider the four keys $1,3,2,4$. Suppose the last layer sorts
+the top two wires and the bottom two wires separately.
+The previous layer has two comparisons, each sending one key
+to the top pair and one to the bottom pair. Can the two layers
+sort these keys?
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=-1mm,font=\small]
+\foreach \offset in {0,62}{
+ \begin{scope}[shift={(\offset,0)}]
+ \foreach \i/\r in {1/1,2/3,3/2,4/4}{
+   \pgfmathsetmacro{\yy}{7*\i}
+   \draw[wire] (3,\yy)--(47,\yy);
+   \ifnum\r<3 \fill[sea] (0,\yy) circle (2.55mm);
+    \node[white] at (0,\yy) {$\r$};
+   \else\node at (0,\yy) {$\r$};\fi
+   \ifnum\offset=0 \edef\outkey{\r}\else\edef\outkey{\i}\fi
+   \ifnum\outkey<3 \fill[sea] (50,\yy) circle (2.55mm);
+    \node[white] at (50,\yy) {$\outkey$};
+   \else\node at (50,\yy) {$\outkey$};\fi
+ }
+ \cg{steel}{37}{7}{14}
+ \cg{steel}{37}{21}{28}
+ \ifnum\offset=0
+   \cg{brick}{13}{7}{21}
+   \cg{steel}{23}{14}{28}
+   \node[brick] at (25,35){Both on one link};
+ \else
+   \cg{sea}{13}{7}{28}
+   \cg{sea}{23}{14}{21}
+   \node[sea] at (25,35){One on each link};
+ \fi
+ \node at (18,0){$B$};
+ \node at (37,0){$F$};
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{The shaded keys must both reach the first pair. Each
+can reach it in either diagram. On the left they cannot reach
+it together. Time runs from left to right.}
+\label{fig:two}
+\end{figure}
+
+In Figure~\ref{fig:two} the individual destinations give no
+obstruction. The two smallest keys must, however, use different
+comparisons. We will show that the same issue accounts for
+\emph{every} failure missed by a test on individual ranks in
+a suitable form of the last three layers.
+
+A comparator on wires $i<j$ sends the smaller key to $i$
+and the larger to $j$. A layer is any matching, possibly empty.
+A network is a fixed list of layers, independent of its inputs.
+Its \emph{depth} is the length of the list. Its \emph{size}
+is the total number of comparisons. A sorting network returns
+the keys in nondecreasing order on the original wires.
+Throughout, wires are numbered from $1$ at the top to $n$ at
+the bottom. Let $D(n)$ be the least sorting depth.
+
+A prefix $P$ may have arbitrary depth. Its binary image is
+$X=P(\bits^n)$. We call the interface between $P$ and an
+ending $Q$ the \emph{cut}. There are two natural questions.
+\begin{enumerate}
+\item Given $P$, does \emph{some} ending of length three sort $X$?
+\item Given $P$ and $Q$, how many cut positions at a time must
+one observe to establish that $Q$ sorts $X$?
+\end{enumerate}
+A position gives a bit of a cut word. We may also read the
+same position on two related cut words. We make this distinction
+precise in Section~\ref{sec:nested}.
+
+\begin{theorem}\label{thm:main}
+For $n\ge2$, existence of a three-layer sorting completion of
+$P$ has a Boolean formula with
+\begin{equation}\label{eq:variables}
+                 n-1+\sum_{j=1}^{\min(7,n-1)}(n-j)
+\end{equation}
+variables and $O(n)$ clauses. The variables specify the first
+and last of the three matchings. The middle matching is obtained
+by independent choices at boundaries between final blocks.
+
+To generate the formula one needs only the following information
+about $X$.
+\begin{enumerate}
+\item For each ordered wire pair $i,j$ with $|i-j|\le7$,
+the extreme ranks at $i$ after comparing the pair. The case
+$i=j$ means an idle site.
+\item For each $0\le p\le n-4$, which pairs of positions in
+$[p+1-7,p+4+7]\cap[1,n]$ are the two new zeros when
+passing between nested zero sets in $X$ of sizes $p,p+2$.
+\end{enumerate}
+\end{theorem}
+
+For $n=18$ formula~\eqref{eq:variables} gives $98+17=115$.
+The clause bound is asymptotic with an absolute constant.
+It does not include computing the information about $X$.
+In Section~\ref{sec:algorithm} we give both the formula and a
+version that generates clauses as needed. A more general result,
+Theorem~\ref{thm:projection}, concerns fixed endings and gives
+the sharp numbers in Table~\ref{tab:arity}.
+
+\subsection{Depth records and related work}
+The first width with a gap in the cited depth tables is
+eighteen \cite{table,leaps}. At this width
+\begin{equation}\label{eq:record}
+                              10\le D(18)\le11 .
+\end{equation}
+Ehlers and M\"uller proved $D(17)=10$ \cite{em}. Put a maximum
+on wire $18$. It stays there and leaves each partner unchanged.
+Deleting the wire and its incident comparisons gives the lower
+bound in~\eqref{eq:record}. Al-Haj Baddar and Batcher gave an
+eleven-layer construction \cite{bb}. Dobbelaere's table
+\cite{table} includes an example with $78$ comparisons at depth
+eleven and one with $77$ comparisons at depth twelve.
+A ten-layer sorter could have up to $90$ comparisons under
+the matching rule. We impose no further size limit.
+
+Parberry's lower bound at nine inputs \cite{parnine} was obtained
+by computer-assisted search. Section~\ref{sec:nine} gives a
+proof by counting signals of a few types. We use the known
+reductions for the first and last layers of sorting networks
+\cite{bcz,ccems}. Earlier work on two remaining layers
+\cite{prior,boundaries,five} uses complementary columns at the
+levels missed by the final matching. Here differences between
+two nested words replace tests on entire columns in the one
+case where ranks alone do not give the answer. The fixed-prefix
+results of Jung \cite{jung} illustrate the distinction between
+excluding one opening and settling~\eqref{eq:record}.
+
+\section{Rank intervals}\label{sec:rank}
+
+\subsection{Thresholds and levels}
+The map $x\mapsto [x>c]$ commutes with minimum and maximum.
+If two outputs are inverted, taking $c$ equal to the smaller
+of them gives a binary inversion. Since every comparison also
+preserves the multiset of keys, sorting the binary cube suffices
+for arbitrary totally ordered keys. This is the zero-one
+principle \cite{knuth}. Conversely, any binary input can be
+obtained by thresholding a permutation of the ranks $1,\ldots,n$,
+assigning the smallest ranks to the zeros.
+
+Level $k$ consists of words with $k$ zeros. Write
+$s_k=0^k1^{n-k}$. Every ascending network fixes the words
+$s_k$. Identify a word with its set of zero positions when
+speaking of inclusion. Along a chain of nested input sets with
+one set of each size, every cut of a network again gives such
+a chain. Indeed, the gates are monotone and preserve the number
+of zeros. Each step introduces exactly one new zero. Every
+cut word lies on such a chain, by extending an input preimage.
+The order in which the sites acquire a zero is the permutation
+of ranks at the cut.
+
+\begin{lemma}\label{lem:rank}
+For a signal on a fixed wire at a fixed cut, let $\alpha$ be
+the least number of input zeros that can make the signal zero,
+and $\beta$ the least number of input ones that can make it one.
+The attainable ranks are exactly
+\[
+                         [\alpha,n+1-\beta].
+\]
+This interval contains the wire index $i$. The bit takes both
+values on exactly the levels $\alpha,\ldots,n-\beta$.
+If $r$ sorting layers remain, the interval contains at most
+$2^r$ integers.
+\end{lemma}
+\begin{proof}
+A rank $j$ yields a zero on level $j$ and a one on level
+$j-1$ by thresholding the same permutation. Conversely, assign
+the smallest $\alpha$ ranks to the zeros of a minimum witness.
+The rank there is at most $\alpha$ and cannot be smaller by
+minimality. Complementing the argument gives the other extreme.
+Permutations are connected by swaps of consecutive rank values.
+Such a swap changes every signal by at most one, since minimum
+and maximum preserve this bound on changes. Hence there is no
+gap. The sorted permutation gives rank $i$. The threshold
+description proves the variation claim. Each attainable rank
+must reach its own output. Each layer at most doubles the number of possible
+destinations.
+\end{proof}
+
+A comparison is \emph{active} if it exchanges on some binary
+input. Deleting all other comparisons preserves every binary
+trajectory by induction. All restrictions below on the length
+of a comparison are made only after this deletion.
+
+\begin{lemma}\label{lem:span}
+An active comparison with $r$ layers strictly after it in a
+sorting network has span at most $2^{r+1}-1$, where the span
+of $(i,j)$ is $j-i$. In particular its last matching can be
+taken adjacent. Group each last pair and each remaining singleton
+as a \emph{final block}. An active comparison in the penultimate
+layer joins sites in the same or in consecutive final blocks.
+\end{lemma}
+\begin{proof}
+An active comparison exchanges on some permutation, by lifting
+a binary witness. Start at the increasing permutation and reach
+that permutation by swaps of consecutive rank values. The two
+computations just before the comparison at the first change
+to an inversion differ only by the interchange of those ranks.
+Indeed a third rank compares the same way with either of the
+two, and a comparison of the two removes the difference.
+Thus the comparison sees consecutive ranks on some input.
+
+The output intervals contain their own wire indices.
+One contains $u$ and the other $u+1$ for some $u$. Their union is an
+interval of at most $2^{r+1}$ integers by Lemma~\ref{lem:rank}.
+This proves the span bound. With one layer left the observed
+consecutive ranks must finish within the blocks of the two
+exits. A whole block between them would separate the two ranks.
+\end{proof}
+
+We use only the consequence that the first of three layers
+can have span bounded by seven. A penultimate comparison
+internal to a final pair can be omitted, because that pair
+will be compared in the next layer.
+
+
+\section{When the rank test misses an error}\label{sec:cycles}
+
+Let the last three layers be $A,B,F$ in time order.
+In this section $F$ is adjacent. No span assumptions on $A$
+or $B$ are needed. The input to $A$ can be a single permutation
+of the ranks, with no other inputs specified.
+
+Call each pair of $B$, and separately each site idle in $B$,
+a \emph{feeder}. Its target list consists of the final blocks
+of its sites, with repetitions. Each entering rank belongs
+to a final block, namely the block of its destination.
+Order the blocks from the top. A feeder is correct in count
+if its entering ranks give exactly its target list as a multiset.
+Since $B$ orders each pair, $BF$ sorts exactly when every feeder
+is correct in count.
+
+\par\nobreak\smallskip
+\noindent The first test is individual.\nopagebreak
+\begin{itemize}
+\item[(I)] Each rank leaving $A$ belongs to a block on the
+target list of the feeder it enters.
+\end{itemize}
+For this particular input, draw a multigraph whose vertices
+are the final blocks. Each two-site feeder joining distinct
+blocks contributes one edge. The graph has maximum degree
+two. Two parallel edges count as a cycle.
+
+\begin{lemma}\label{lem:cycle}
+Under (I), the incorrect feeders, if any, occupy entire cycle
+components of this graph. On a failing cycle each block
+receives both its ranks through one of its two incident
+feeders and none through the other.
+\end{lemma}
+\begin{proof}
+An idle site and a feeder within one block are correct by (I).
+On a remaining incorrect edge the two entering ranks belong
+to the same block. Direct this edge toward that block. It has
+a surplus of one there and a deficit of one at the other end.
+Each block has as many ranks as sites. Consequently the
+indegree and outdegree in the directed subgraph agree at
+every vertex. A vertex meeting an arrow uses both its sites
+on arrows, so the arrows form whole cycle components.
+\end{proof}
+
+For each cycle let $U$ be its earliest block. It is a pair,
+and the two feeders $e,f$ incident to it both have $U$ and a
+later block as targets. Mark the two sites \emph{entering}
+$A$ that hold ranks of $U$.
+We give a rule for assigning marks to feeders. Its answer
+depends on the locations of the marks and the matchings,
+without reading any of the other ranks.
+\begin{enumerate}
+\item If both marks enter the same comparison, take both
+its exits.
+\item Otherwise treat each marked site separately. A site
+idle in $A$ has one exit. A comparison has two. Among its
+exits leading to $e$ or $f$, take the lower-numbered one.
+Use this same rule for the single exit of an idle site. If
+there is no such exit, the test fails.
+\end{enumerate}
+The second test is simultaneous.
+\begin{itemize}
+\item[(II)] At the earliest block of each cycle, the two
+chosen exits lead to distinct members of $\{e,f\}$.
+\end{itemize}
+
+\begin{theorem}\label{thm:feeders}
+The three layers sort a given permutation if and only if
+(I) and (II) hold.
+\end{theorem}
+\begin{proof}
+Assume (I). Each marked rank must leave $A$ at a site of $e$
+or $f$. With both marks at one gate the two exits are fixed
+as a set. For a single mark, the only choice to justify
+is a gate with both exits entering these two feeders.
+Its unmarked partner must belong to a later block, by (I)
+and the choice of $U$. The mark takes the lower-numbered
+exit. Thus the rule always recovers the actual two feeders,
+including multiplicity.
+
+Sorting implies (I) and correct counts, hence (II). Conversely
+a failure under (I) would, by Lemma~\ref{lem:cycle}, give two
+marks entering the same feeder at the earliest block of a
+cycle. This violates (II).
+\end{proof}
+
+For a penultimate layer joining only consecutive blocks
+the only cycles are double edges. Each uses four consecutive
+wires. In particular at most $\lfloor n/4\rfloor$ blocks $U$
+need be inspected. Figure~\ref{fig:marks} shows why the
+choice of the exit at $A$ matters.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=-1mm,font=\small]
+\fill[ice] (48,3) rectangle (101,19);
+\fill[sand] (48,21) rectangle (101,37);
+\foreach \i/\key/\outkey in {1/4/1,2/3/2,3/1/4,4/2/3}{
+ \pgfmathsetmacro{\yy}{8*\i}
+ \draw[wire] (5,\yy)--(96,\yy);
+ \node at (1,\yy) {$\key$};
+ \fill[white] (36,\yy) circle (2.8mm);
+ \node at (36,\yy){$\outkey$};
+}
+\cg{steel}{17}{8}{24}
+\cg{steel}{25}{16}{32}
+\cg{sea}{56}{8}{24}
+\cg{brick}{67}{16}{32}
+\cg{steel}{85}{8}{16}
+\cg{steel}{85}{24}{32}
+\foreach \yy in {24,32}{\draw[sea,line width=.7pt] (1,\yy) circle (2.8mm);}
+\foreach \yy in {8,16}{\draw[sea,line width=.7pt] (36,\yy) circle (2.8mm);}
+\node at (21,-1){$A$};
+\node at (61,-1){$B$};
+\node at (85,-1){$F$};
+\node[sea] at (56,41){$e$};
+\node[brick] at (67,41){$f$};
+\node[anchor=west] at (103,11){$U$};
+\node[anchor=west] at (103,29){$V$};
+\end{tikzpicture}
+\caption{The two marked ranks enter on wires three and four.
+Both comparisons of $A$ have both exits in the four-site
+component. The marks leave on wires one and two and enter
+different feeders. The numbers in the middle show all ranks
+just after $A$.}
+\label{fig:marks}
+\end{figure}
+
+\section{Observations on one or two levels}\label{sec:nested}
+
+Let $Q$ have $h$ layers with an adjacent last matching. Put
+\[
+        Y=\{x\in\bits^n:Q(x)=s_{z(x)}\},\qquad
+        z(x)=\text{number of zeros in }x .
+\]
+We wish to decide whether $X\subseteq Y$. In this section $X$
+can also be a fixed permutation of the image of a prefix,
+so long as the required output of $Q$ is sorted in the
+original order. We use just the property that $X$ is a
+union of complete chains of zero sets.
+
+Choose $t$ sites at the cut. A word of $X$ \emph{passes}
+the separate test on those sites if some word of $Y$ at
+the same level agrees there. For the linked test use two
+nested words of $X$ whose zero counts differ by one or two.
+They pass if some nested pair in $Y$ at the same two levels
+agrees on the chosen sites, word for word. Different tests
+may have different extensions. A test of width $t$ requires
+success for every choice of the $t$ sites and every word or
+eligible pair. This also gives success on fewer sites.
+
+\begin{theorem}\label{thm:projection}
+Let $n\ge2$. The separate test suffices to establish
+$X\subseteq Y$ for
+\[
+                t=\min\{\lfloor n/2\rfloor,2^{h-1}\}
+                       \qquad (h\ge1).
+\]
+The linked test suffices for
+\[
+                t=\min\{\lfloor n/2\rfloor,2^{h-2}\}
+                       \qquad (h\ge3).
+\]
+Necessity of passing both tests holds at any width.
+\end{theorem}
+\begin{proof}
+If $X\subseteq Y$, use the words themselves. For either test,
+specifying all occurrences of the less frequent bit and the
+level determines a word. Every word of $X$ has a neighbour
+on its chain. This proves the bound $\lfloor n/2\rfloor$.
+
+For the separate test, a boundary $k$ is \emph{covered}
+if $F$ contains $(k,k+1)$. On an uncovered level $k$ each
+word of $Y$ is sorted already just before $F$. Indeed $F$
+cannot move a zero across that boundary. A wrong bit at
+that cut is determined by at most $2^{h-1}$ sites at the
+entrance to $Q$, by tracing back both inputs of every
+comparison met. Those sites have no extension in $Y$ at
+level $k$. Hence, under the test, every uncovered level is
+already sorted. Levels $0,n$ are included here.
+On a covered level $k$, take the two neighbouring words on a
+chain. Their levels are uncovered since $F$ is a matching.
+By monotonicity the current word lies between $s_{k+1}$
+and $s_{k-1}$. Only sites $k,k+1$ may be wrong and $F$
+orders them.
+
+For the linked test write $Q=D,A,B,F$ in chronological
+order, with $D$ of depth $h-3$. Fix one complete chain
+in $X$ and follow the ranks it defines. To prove (I) for
+a site just after $A$, take the block $U$ of the rank it
+carries. If $U$ consists of sites $p+1,\ldots,p+b$, use
+the two words at levels $p,p+b$ on the chain. The bit at
+the given site changes. Observe its ancestors through $A,D$,
+at most $2^{h-2}$ sites. In any successful nested extension
+that bit still changes. Each change entering a feeder
+contributes one additional zero at its exits. All changes
+at the final output occur in $U$. Thus the feeder must
+target $U$, proving (I).
+
+For (II) choose $U$ at the start of a cycle and use levels
+$p,p+2$. The two marked sites just before $A$ have at most
+$2\cdot2^{h-3}$ ancestors in total. Observing these ancestors
+fixes the changes at both sites. Exactly two zeros have been
+added, so no other site changes there. A successful extension
+must send one change through each of $e,f$. If a marked input
+alone changes at a gate with both exits in $e,f$, the unchanged
+partner cannot have been zero. Otherwise the lower exit would
+already have a zero at level $p$. Neither feeder can contain
+such a zero, since both target only $U$ and later blocks.
+The change therefore goes to the lower exit. With only one
+eligible exit, or two marked inputs to a gate, the rule is
+forced directly. This proves (II) on the original marks.
+Theorem~\ref{thm:feeders} now sorts the chosen permutation,
+and thresholding sorts every word of the chain.
+\end{proof}
+
+The proof of the power-of-two bound for linked tests uses
+only the levels just before and after each final block.
+There is no requirement that the two successful words for one
+test belong to the same complete chain of successful words.
+
+\subsection{Sharpness}
+
+We will use a prefix with just one nonsorted cut word.
+Fix $1\le k<n$, and let $x$ be $s_k$ with bits $k,k+1$
+interchanged. Use all pairs except $(k,k+1)$ in a fixed order,
+one pair per layer, and repeat the list $\binom n2+1$ times.
+Every exchange strictly decreases the number of inversions,
+so at least one pass has no exchange. The only possible
+remaining inversion is at $(k,k+1)$. Conversely $x$ and
+the sorted words are fixed throughout. This gives the exact
+image $\{s_0,\ldots,s_n,x\}$.
+
+\begin{proposition}\label{prop:single}
+The separate bound of Theorem~\ref{thm:projection} is sharp
+for all $n\ge2$ and $h\ge1$.
+\end{proposition}
+\begin{proof}
+Set $k=\lfloor n/2\rfloor$ and take the image just constructed.
+Choose $t$ one-sites of $x$ including $k$, and $t$ zero-sites
+including $k+1$, with $t$ as in the separate bound.
+On the former sites find the minimum at $k$. On the latter
+find the maximum at $k+1$. These disjoint tournaments take
+at most $h-1$ layers, pairing survivors in each round. Pad
+with idle layers, including the last one. The resulting $Q$
+fixes $x$. But if one chosen one and one chosen zero are
+interchanged at the entrance, the two exceptional bits travel
+to the tournament roots, yielding $s_k$. Any $t-1$ observed
+sites miss at least one member of each set. The corresponding
+interchange leaves the observations unchanged. Every sorted
+word already passes.
+\end{proof}
+
+
+\begin{theorem}\label{thm:sharp}
+For eighteen wires the bounds in Theorem~\ref{thm:projection}
+are best possible. In particular the linked bound is exact for
+every $h\ge3$, even for an unpermuted image of a prefix.
+\end{theorem}
+\begin{table}[ht]
+\centering
+\caption{Fewest sites that suffice in the worst case on
+eighteen wires. Every subset of the stated size is tested.}
+\label{tab:arity}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Layers remaining & $3$ & $4$ & $5$ & $\ge6$ \\
+\midrule
+One level at a time & 4 & 8 & 9 & 9\\
+Two nested levels & 2 & 4 & 8 & 9\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{proof}
+It remains to give linked examples. Use $k=9$ and put
+\[
+  w_j=s_j\quad(j\ne9),\qquad
+  w_9=x=0^8\,10\,1^8 .
+\]
+The prefix above gives $s_0,\ldots,s_{18}$ and $x$.
+The only nested tests involving $x$ are against $w_7,w_8,w_{10}$
+and $w_{11}$. We exhibit an ending fixing $x$ and $t$ disjoint
+transpositions. Each transposition, applied to the \emph{inputs}
+of the ending, makes all five words $w_7,\ldots,w_{11}$ sort.
+Given $t-1$ observed sites, choose a transposition missing them.
+Applying it to both words preserves nesting and all observations.
+Tests not involving $x$ need no change.
+
+Here are the networks and the transpositions. Place each
+network on the middle $m$ wires, adding $(18-m)/2$ to each
+index in both lists. Other wires are idle. Write
+\[
+  L=((1,3),(2,4)),\qquad H=((1,2),(3,4))
+\]
+on the \emph{middle four} wires of the displayed network.
+Use these two layers in the order $L,H$. They fix
+$\word{0101}$, the middle four bits of $x$.
+\begin{itemize}
+\item For $h=3$, take $m=4$, use $L,H$ and pad at the end
+with an empty layer. Use transpositions $(1,4)$ and $(2,3)$.
+\item For $h=4$, take $m=8$. Before $L,H$ use
+\[
+\begin{array}{llll}
+(1,6)&(2,5)&(3,8)&(4,7)\\
+(1,3)&(2,4)&(5,7)&(6,8).
+\end{array}
+\]
+Use $(1,8),(2,7),(3,4),(5,6)$.
+\item For $h=5$, take $m=16$. Before $L,H$ use the
+following three rows, also drawn in Figure~\ref{fig:sixteen}.
+{\small\[
+\begin{array}{l}
+(1,3),(2,5),(4,9),(6,7),(8,12),(10,13),(11,14),(15,16)\\
+(3,12),(4,15),(5,13),(6,11),(7,8),(9,10)\\
+(3,7),(5,9),(8,11),(10,15).
+\end{array}
+\]}
+Use $(1,8),(2,10),(3,12),(4,15),(5,13),(6,11),(7,14),(9,16)$.
+\end{itemize}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=-1mm,font=\scriptsize]
+\fill[ice] (69,25.9) rectangle (113,42.1);
+\foreach \i in {1,...,16}{
+ \pgfmathsetmacro{\yy}{4*\i}
+ \draw[wire] (1,\yy)--(112,\yy);
+ \node[anchor=east] at (0,\yy){\i};
+}
+\foreach \u/\v/\xx in {1/3/7,2/5/11,4/9/15,6/7/19,8/12/23,10/13/7,11/14/11,15/16/15,
+3/12/32,4/15/36,5/13/40,6/11/44,7/8/48,9/10/48,
+3/7/56,5/9/60,8/11/64,10/15/56}{
+  \printedgate{0}{steel}{\xx}{4*\u}{4*\v}
+}
+\foreach \u/\v/\xx in {7/9/77,8/10/83,7/8/102,9/10/102}{
+  \printedgate{0}{sea}{\xx}{4*\u}{4*\v}
+}
+\foreach \x in {27,52,69,92}{\draw[steel!60,dashed] (\x,2)--(\x,66);}
+\foreach \x/\name in {14/1,39/2,60/3,80/L,102/H}{\node at (\x,-2){$\name$};}
+\end{tikzpicture}
+\caption{Five-layer example on the middle sixteen sites.
+The last two layers see only the four shaded sites.
+Each pair of dots joined vertically is one comparison.
+Comparisons in a layer are disjoint.}
+\label{fig:sixteen}
+\end{figure}
+
+For a direct check, the initial layers fix $x$ since none
+compares its inverted pair. For each of the five transposed words
+the bits outside the middle four are already correct just
+before $L$. The middle four give Table~\ref{tab:words}.
+The strings on the right use the transpositions in the
+order listed above. The two final layers sort every
+entry. For instance the middle entry of row $C$ goes from
+$\word{1001}$ to $\word{0011}$ in $L$.
+
+\begin{table}[ht]
+\centering
+\caption{Middle bits just before $L$ after a transposition.
+The key at right assigns one row to each swap. The case
+$m=18$ includes the extra layer and swap below.}
+\label{tab:words}
+\begin{tabular}{@{}crrrrr@{}}
+\toprule
+Row & $w_7$ & $w_8$ & $w_9$ & $w_{10}$ & $w_{11}$\\
+\midrule
+$A$ & \word{1111}&\word{1110}&\word{1100}&\word{1000}&\word{0000}\\
+$B$ & \word{1111}&\word{0111}&\word{0011}&\word{0001}&\word{0000}\\
+$C$ & \word{1111}&\word{1011}&\word{1001}&\word{0001}&\word{0000}\\
+$D$ & \word{1111}&\word{0111}&\word{0110}&\word{0010}&\word{0000}\\
+\bottomrule
+\end{tabular}\qquad
+\begin{tabular}{@{}cl@{}}
+\toprule
+$m$&Rows used\\
+\midrule
+4&$AB$\\
+8&$ABCD$\\
+16&$CDCDDCCD$\\
+18&$CDCDDCCDC$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For $h=6$, use the five-layer network in its eighteen-wire
+position. In the original eighteen-wire numbering prepend
+$(1,4),(13,18)$ and add $(1,18)$ to the list of transpositions.
+The new layer does nothing after any old transposition,
+since sites $1,18$ are still zero and one. In all five
+unmodified words, sites $1,4,13,18$ contain $0,0,1,1$.
+Thus the new layer converts the new transposition into
+$(4,13)$, the old $(3,12)$ after shifting. It fixes $x$
+when no transposition is applied. This gives nine disjoint
+choices. For larger $h$ prepend empty layers.
+\end{proof}
+
+\section{Completing a given prefix}\label{sec:algorithm}
+
+We now take $X$ in the original wire order and use the
+abbreviations $A,B,F$ for the unknown last three matchings.
+In particular, $X$ contains all $s_k$. Consider first a choice
+of $A$ of span at most seven and a choice of adjacent $F$.
+Call a site \emph{varying at $k$} if its bit just after $A$
+is nonconstant on $X$ at level $k$.
+
+\begin{lemma}\label{lem:uncovered}
+If there is a completing $B$, each site varies on at most
+one uncovered level. At an uncovered $k$, only
+\begin{equation}\label{eq:ports}
+                     k-1,\quad k,\quad k+1,\quad k+2
+\end{equation}
+can vary, omitting sites out of range. The number varying
+on each side of $k$ is the same. Each varying site is
+paired in $B$ with a varying site across $k$.
+\end{lemma}
+\begin{proof}
+On an uncovered level $k$, $B$ must already give $s_k$.
+A varying site therefore has to be compared with a site across
+the boundary. The two bits sum to one on that level.
+If they were complementary and varying on levels $k<l$,
+join two words of the original input cube at level $k$
+by successive swaps of a zero and a one. Choose the endpoints
+so that the bit at the first site after $P,A$ changes.
+At some step this bit changes and its partner changes the
+other way. Applying $P,A$ to the coordinatewise minimum of
+these neighbouring inputs gives two zeros there by monotonicity.
+This minimum has $k+1$ zeros. Adding zeros until there are
+$l$ contradicts complementarity on that level. Thus a site varies on at most one
+uncovered level. Its variation interval is consecutive and
+its rank interval contains its own index. A site $i\le k-2$
+varying at $k$ would also vary at $k-1,k-2$, at least one
+of which is uncovered. The other side follows by symmetry.
+\end{proof}
+
+The part about four sites uses just the bound of one uncovered
+level per site. If both left sites and both right sites vary,
+then $F$ must cover both $k-1$ and $k+1$. For instance site
+$k-1$ varies also at $k-1$. Call this the \emph{four-site
+case}. There are two possible pairings across $k$.
+
+\begin{lemma}\label{lem:procedure}
+Suppose every site varies at at most one uncovered level
+and the two counts at each uncovered level agree.
+The following procedure decides whether $B$ exists.
+\begin{enumerate}
+\item With no varying sites at a boundary do nothing there.
+With one on each side join them.
+\item In the four-site case use the blocks
+$U=\{k-1,k\}$ and $V=\{k+1,k+2\}$. For a proposed pairing,
+distinguish its two links by two colours. Give each of the
+four sites the colour of its link. Use the records in part~2
+of Theorem~\ref{thm:main} at $p=k-2$.
+
+If both recorded sites enter one comparison of $A$, read
+the colours of its two exits. Otherwise, for each recorded
+site read the colour of the lower-numbered exit of its
+comparison in $U\cup V$, using its own position if idle.
+Require both colours to be defined and different on every
+record. Retain one passing pairing. If neither passes, reject.
+\end{enumerate}
+All retained links together form the matching $B$. Other
+sites may be idle.
+\end{lemma}
+\begin{proof}
+At any uncovered $k$, sites constant at that level hold
+the bits of $s_k$. With just two varying sites, conservation
+of the number of zeros gives one zero on the two sites.
+The link sorts them. With four varying sites there are
+exactly two zeros among them at that level.
+
+In the latter case both adjacent boundaries are covered,
+so $k-2$ and $k+2$ are uncovered, allowing the constant
+levels $0,n$. All four sites have ones at $k-2$ and zeros
+at $k+2$, since they already vary at $k$. In particular
+their rank intervals lie in $[k-1,k+2]$. On a nested step
+from $k-2$ to $k$ the two changes after $A$ are precisely
+the two zeros among the four sites. No change can occur
+elsewhere. Both incoming changes at $A$ must therefore
+enter comparisons or idle sites reaching the four sites,
+so their origins are in the interval specified in
+Theorem~\ref{thm:main}. If just one input of a comparison
+changes and both exits lie in the four sites, the first
+exit receives the new zero because both were ones before.
+With only one eligible exit it must receive the change.
+If both inputs change, both exits change. Thus the procedure
+reads exactly the colours of the two zeros. In particular
+this argument works even for nested cut words which do not
+arise on a common chain of input preimages.
+
+Since every word at $k$ has a predecessor at $k-2$ on a
+chain, the links give $s_k$ exactly when the colours differ
+on every record. Necessity follows from Lemma~\ref{lem:uncovered}.
+For sufficiency, no site is used twice, by the assumption
+on varying levels. On a level belonging to one choice all
+other links see their sorted bits. The union therefore sorts
+all uncovered levels. The argument with neighbouring levels
+in Theorem~\ref{thm:projection} now proves that $F$ finishes.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Lemma~\ref{lem:span} permits the stated bounds on $A,F$.
+Give each possible comparison in these two layers one
+variable and forbid simultaneous choices that use one site
+twice in the same layer. An idle site needs no variable.
+If $A$ uses a specified partner at a site, its rank interval
+$[l,u]$ is known from part~1. Its varying levels are
+$l,\ldots,u-1$. Impose the following requirements, writing
+$F_j$ for the event that $F$ covers $j$.
+\[
+\begin{array}{c|l}
+ u-l & \text{requirement}\\ \hline
+ 0,1 & \text{none}\\
+ 2 & F_l\ \text{or}\ F_{l+1}\\
+ 3 & F_l\ \text{and}\ F_{l+2}\\
+ \ge4 & \text{forbid this partner}.
+\end{array}
+\]
+These are exactly the one-uncovered-level conditions since
+$F$ has no consecutive covered boundaries.
+
+For each $k$ and each assignment of partners of $A$ at the
+sites~\eqref{eq:ports}, forbid leaving $k$ uncovered if the
+two counts differ or the local procedure fails. This is one
+clause. It says $F_k$ holds or one of the specified partners
+is absent. The negation of an idle choice is a disjunction
+of the incident edge variables. A non-idle choice has a
+single variable as its negation, with negative sign.
+The local check needs no other partners, since the possible
+origins of the four signals are given by the chosen pairs.
+
+Lemmas~\ref{lem:uncovered} and~\ref{lem:procedure} prove
+necessity and sufficiency. There are at most fifteen choices
+at one site of $A$, including idleness, and each record
+interval has at most eighteen sites. Thus the numbers of
+clauses per boundary and literals per clause are bounded
+independently of $n$. Counting pairs gives~\eqref{eq:variables}.
+\end{proof}
+
+
+\begin{corollary}\label{cor:linear}
+Given the two tables of Theorem~\ref{thm:main} with
+constant-time access, existence of a three-layer completion
+can be decided in $O(n)$ time on a word RAM.
+\end{corollary}
+\begin{proof}
+At each position $i$ write a letter consisting of its signed
+partner offset in $A$ (zero for idle) and a bit saying whether
+$F$ covers $i$. Give $n$ the last bit zero. There are at most
+$30$ letters. A partner offset must stay in range and have
+the opposite offset at the indicated partner. This condition
+spans at most eight consecutive letters. Adjacent last bits
+cannot both be one.
+
+For a possible partner at $i$, its rank interval contains $i$.
+If the endpoint difference exceeds three reject it. Otherwise
+its varying levels lie in $[i-3,i+2]$. All conditions on these
+levels use at most six consecutive letters. The remaining check
+at $k$ reads just the four letters in~\eqref{eq:ports}, or fewer
+at an end, and a bounded number of table entries.
+
+Append letters in order and check every condition as soon
+as its last letter is known. Two surviving strings with the
+same last seven letters at the same step have identical possible
+continuations. Keep one per such suffix. There are at most
+$30^7$ states per step, a bound independent of $n$.
+The formula implementation avoids allocating this table.
+\end{proof}
+
+\subsection{Reusing a rejection when the prefix changes}\label{sec:guard}
+
+For a fixed $P$ it suffices to record $k$ and the local partners
+of $A$ whenever the check fails. This clause need not hold if
+$P$ changes. For example, on four wires take $A$ empty and
+$F=((1,2),(3,4))$. Let $P$ consist of $((1,4),(2,3))$
+and then $(3,4)$. At level two the varying sites are $1,2,3$.
+Deleting $(3,4)$ from $P$ makes all four sites vary. The
+new opening is completed by $B=((1,3),(2,4))$ and $F$.
+Merely retaining all previously varying sites is insufficient.
+
+An \emph{observation} below records a level and the bits at
+one or two given sites just before $A$, or the corresponding
+bits on a nested pair of levels. It asserts existence of
+the indicated word or nested pair. One can instead retain
+the original input or inputs as witnesses and require the same
+bits there under a new prefix. For nested observations in the
+following proof the witnesses can be chosen nested already at
+the original input.
+
+\begin{proposition}\label{prop:reuse}
+For each exclusion due to a rank interval, there is a set
+of at most two observations such that every prefix realizing
+all of them obeys the same exclusion for the same partner
+choice. Suppose the
+one-uncovered-level requirements hold throughout the given
+assignment. At a boundary $k$ rejected by the local procedure,
+there are at most four observations with the following property.
+For every prefix realizing them, the chosen partners at the
+sites~\eqref{eq:ports} still preclude leaving $k$ uncovered
+in any completion in the stated normal form.
+\end{proposition}
+\begin{proof}
+For an interval, keep a zero witness at level $l$ and a one
+witness at level $u-1$, observing the inputs to the chosen
+comparison or idle site. The interval can only expand. Thus
+a requirement that there be at most one uncovered level in
+the old interval still holds.
+
+At a rejected boundary some side must have two varying sites.
+Indeed if one side has no variation, conservation also fixes
+the other, since constant sites hold their sorted bits.
+One on each side always works. Keep one witness of a
+departure from the sorted bit at each of the two sites
+on the crowded side. Each needs at most two input bits of
+$A$. Under any completion retaining these observations and
+leaving $k$ uncovered, both opposite sites must now vary
+as well. Thus there must be a double link, and $k-1,k+1$
+must both be covered. If there are fewer than two available
+sites on the other side we are already done.
+
+For each of the two candidate pairings, choose a word of
+the \emph{old} prefix at level $k$ on which one of the links
+receives two zeros after $A$. Such a word exists. The four
+sites contain exactly two zeros. With unequal counts a pairing
+cannot give one zero to each link on every word, since
+complementary sites would have equal variation status.
+A link receiving no zeros leaves both zeros to the other link.
+With equal counts, Lemma~\ref{lem:procedure} shows that both
+pairings fail on actual words.
+
+Extend the chosen word to a nested predecessor with $k-2$
+zeros, using input preimages. If a zero already occurs on
+the chosen link at that level just after $A$, keep the bits
+entering its comparison in $A$ on this earlier word. The
+resulting zero is impossible in a double link, whose first
+target rank is $k-1$. Otherwise the two new zeros both
+arrive on the chosen link. Keep the two changing input
+positions of $A$ on this step. Both must still change
+together in a new realization. In any successful double
+link all four exits are ones on the earlier word. The
+exit rule of Lemma~\ref{lem:procedure} therefore forces
+the same two changes onto the chosen link. To see that
+the rule agrees with the old word as well, note that any
+other exit in the four sites is one at level $k$ and so
+also at $k-2$. Thus this single linked observation rules
+out the pairing.
+
+There are two initial observations and at most one more for
+each pairing. The partners of the four sites specify every
+gate of $A$ used in the argument.
+\end{proof}
+
+The supplied solver uses its learned clauses only with the
+given prefix. The proposition allows a further use in
+a search with variables in earlier layers. For example,
+a rejection can be expressed as a disjunction saying that
+one of the observations or chosen partners must change or
+the last matching must cover $k$.
+
+\section{A counting proof for nine inputs}\label{sec:nine}
+
+We give a short application of the rank bound that uses
+no enumeration of comparator diagrams. Parberry established
+the numerical bound \cite{parnine}. The following argument
+keeps two integers on each wire and counts how often certain
+pairs can occur.
+
+Start with type $(1,1)$ at every input. A comparison with
+input types $(a,b)$ and $(c,d)$ sends the following types
+to its lower- and higher-numbered outputs, respectively,
+\begin{equation}\label{eq:type}
+                  (\min(a,c),b+d),\qquad(a+c,\min(b,d)).
+\end{equation}
+An idle preserves its type. Here the two coordinates bound
+$\alpha,\beta$ of Lemma~\ref{lem:rank} from above.
+For the minimum output, either input can supply a zero.
+To obtain a one take the union of two sets of ones that
+suffice at the inputs, using monotonicity. Interchange the
+roles for the maximum. This proves the bounds by induction.
+The rule is valid even when the two signals depend on
+overlapping sets of inputs.
+
+\begin{lemma}\label{lem:partner}
+If $r$ sorting layers remain, every current type has coordinate
+sum at least $n+2-2^r$. If both output types of a comparison
+must have sum at least $K$, the partner $(c,d)$ of $(a,b)$
+satisfies
+\[
+                       \min(c,d)\ge K-a-b .
+\]
+\end{lemma}
+\begin{proof}
+The actual rank interval contains at least $n+2-a-b$ ranks.
+For the second assertion the sums in~\eqref{eq:type} are
+at most $a+b+d$ and $a+b+c$.
+\end{proof}
+
+\begin{theorem}[Nine-input lower bound]\label{thm:nine}
+Six layers cannot sort nine inputs.
+\end{theorem}
+\begin{proof}
+Suppose they can. Complete the first matching to four comparisons.
+Any extra gates on idle sites could equally well be applied
+before the existing sorter. Write $\wtype{ab}$ for type $(a,b)$
+when the entries are single digits. After the first layer
+we have four $\wtype{12}$, four $\wtype{21}$ and one $\wtype{11}$.
+The rule~\eqref{eq:type} leaves only the following possibilities
+after the second layer.
+\[
+ \wtype{11},\quad \wtype{12},\quad \wtype{21},\quad
+ \wtype{13},\quad \wtype{31},\quad \wtype{14},\quad
+ \wtype{41},\quad \wtype{22}.
+\]
+
+After layer three the smaller coordinate is at most two.
+If both coordinates are at least two, the larger is at
+most four. To check both assertions consider the minimum
+output of~\eqref{eq:type} with $a,c\ge2$. Then $b,d\le2$.
+If $a,c\ge3$ then $b=d=1$. Otherwise $\min(a,c)=2$.
+The same argument with coordinates interchanged applies
+to the maximum output. Idles satisfy the assertions already.
+It follows also that $\wtype{24}$ and $\wtype{42}$ in
+layer three arise only from the following three comparisons.
+\[
+\begin{array}{c|cc}
+ \text{inputs} &\text{minimum output}&\text{maximum output}\\ \hline
+ \wtype{14},\wtype{14}&\wtype{18}&\wtype{24}\\
+ \wtype{41},\wtype{41}&\wtype{42}&\wtype{81}\\
+ \wtype{22},\wtype{22}&\wtype{24}&\wtype{42}.
+\end{array}
+\]
+
+After layer four, two layers remain, so every sum is at
+least $9+2-4=7$. By Lemma~\ref{lem:partner} every sum
+after layer three is at least five, since no partner has
+both coordinates above two. Idling cannot rescue a smaller sum.
+
+Consequently type $\wtype{11}$ is impossible after layer two,
+again by the partner bound, now with $K=5$. The unmatched input of layer one therefore meets a partner in
+layer two. This produces a $\wtype{12}$ or $\wtype{21}$.
+Since nine is odd, some other wire is idle in layer two,
+giving another $\wtype{12}$ or $\wtype{21}$. Each of these
+two wires must meet a distinct $\wtype{22}$ in layer three.
+Indeed the partner needs both coordinates at least two.
+Each such comparison produces a $\wtype{14}$ or
+$\wtype{41}$, as illustrated in Figure~\ref{fig:count}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=-1mm,font=\small]
+\foreach \x/\a/\b/\ink in {5/12/21/sea,29/22/22/sea,64/14/41/brick}{
+ \foreach \y/\key in {8/\a,23/\b}{
+   \node[draw=\ink,rounded corners=1.1mm,minimum width=12mm,
+     minimum height=7mm,text=\ink] at (\x,\y){$\wtype{\key}$};
+ }
+}
+\foreach \y in {8,23}{
+ \node at (17,\y){$+$};
+ \draw[->,line width=.65pt,steel](36,\y)--(55,\y);
+ \draw[->,line width=.65pt,brick](71,\y)--(80,\y);
+}
+\node[align=center,draw=brick,rounded corners=1mm,minimum height=22mm,
+  minimum width=29mm,font=\footnotesize] at (98,15.5)
+  {Need two of\\$\wtype{24}$ or $\wtype{42}$\\Have at most one};
+\node at (17,-1){Layer two};
+\node at (64,-1){Layer three};
+\node at (98,-1){Partners};
+\end{tikzpicture}
+\caption{Two required comparisons, showing one of each type.
+The same count applies when both left entries are $\wtype{12}$
+or both are $\wtype{21}$. Each row shows just the output of type $\wtype{14}$ or
+$\wtype{41}$.}
+\label{fig:count}
+\end{figure}
+
+To reach sum seven in layer four, a $\wtype{14}$ needs
+a partner $(c,d)$ with $c,d\ge2$. Thus $c,d\le4$ and the
+maximum output has sum $1+c+d$, which must be at least
+seven. The only choices are $\wtype{24}$ and $\wtype{42}$.
+By symmetry the same holds for $\wtype{41}$.
+
+In layer two only the comparisons other than the one
+using the single input can supply $\wtype{22}$ or one
+of $\wtype{14},\wtype{41}$. There are at most three such
+comparisons, each supplying at most one $\wtype{22}$ and
+at most one of $\wtype{14},\wtype{41}$. Two of the
+$\wtype{22}$ signals have already been used in layer three
+with the required sum-three signals. At most one is left,
+too few to use the last row of the table. The first two
+rows together can be used at most once, since each consumes
+two of at most three signals. Layer four therefore has at
+most one of the two partners required. This contradiction
+proves the claim.
+\end{proof}
+
+The calculation does not require that the assigned types
+be tight. For an arithmetic check, the program
+\texttt{prices.py} considers the unordered multiset of
+types after each matching. Keeping all idle choices, it
+finds $45$ multisets after layer two, $20$ after layer three
+with sum at least five on every wire, and none after layer
+four with sum at least seven. The seven-layer example in
+the archive supplies the other inequality, giving $D(9)=7$.
+
+
+\section{Reproducible checks}\label{sec:checks}
+
+The companion
+\href{https://github.com/nazeeh111/open-mathematics/blob/7f961b5bb143416e40c58c3e75a73eb8cdc50e97/problems/42-ten-layers/incidence-replay.zip}{source and certificate archive at revision \texttt{7f961b5b}}
+contains the programs, the small refutations and the networks.
+From its root run
+\[
+                     \texttt{python3 -B incidence/replay.py}
+\]
+using Python 3.10 or later with assertions enabled.
+The calculation uses only the standard library. The optional
+argument \texttt{--state progress.txt} records completed jobs.
+A restart checks the files and the sequence of names and repeats
+the last job. A checkpoint is trusted local state. The command
+without this option reruns all the checks.
+
+\subsection{Small negative cases}
+We give a second derivation of the lower bound at nine
+by the completion procedure. We also recover the classical
+bound at seven \cite{knuth,parnine}. This calculation tests the
+procedure on impossibility results with full coverage.
+
+\begin{proposition}\label{prop:small}
+The three-layer test gives $D(7)\ge6$ and $D(9)\ge7$.
+\end{proposition}
+\begin{proof}
+With seven inputs we must cover two opening matchings and
+at nine we must cover three. We detail the reductions
+used by \texttt{small.py}, following the first-layer
+symmetries and extension methods of \cite{bcz,ccems}.
+
+One may route the wires through a fixed permutation between
+layers, or initially direct the minimum of a comparator to
+either exit, provided the resulting diagram sorts. To remove
+these conventions, put the input labels in order and carry
+them along each route. At every comparison use the two
+labelled wires as an ascending comparator and continue the
+smaller label on the designated minimum exit. This simulates
+the diagram up to the final labels. Applying the diagram to
+the increasing permutation shows that these final labels are
+in order. This is the usual untangling argument. In particular,
+given a prefix, permutations at its exit can be eliminated
+without altering the prefix.
+
+Complete the first matching and renumber its inputs so that
+the comparators are $(1,2),(3,4),\ldots,(n-2,n-1)$, with
+site $n$ idle. Align their minimum exits with the odd members.
+Untangle the rest. For the second matching remove repetitions
+of a first pair. Call a site free if unused in this second layer.
+Extend the second matching, while possible, as follows.
+\begin{enumerate}
+\item Join a free minimum exit and a free maximum exit of
+different first pairs. Send the minimum to the former.
+\item Join the free singleton $n$ to a free exit of a first
+pair. Send the smaller value to a minimum exit or the larger
+value to a maximum exit, respectively.
+\end{enumerate}
+An added gate commutes with the old second layer. Applied
+before it, the gate preserves all first-pair inequalities
+because it can only decrease the minimum exit or increase
+the maximum exit. Every word obeying these inequalities
+is already in the first image. The new two-layer image is
+therefore contained in the old one. The directed choices,
+including sending a maximum to a site numbered below $n$,
+are removed by untangling. Since the original labels are in
+place before layer two, this keeps its undirected matching.
+
+Enumerate matchings by taking the first remaining site
+and leaving it idle or giving it each possible remaining
+partner. Recurse on the remaining sites. Keep second layers
+without repeats for which neither extension applies.
+Identify them under permutations of the first pairs,
+preserving the order within each pair. This is valid by
+the same label argument. Table~\ref{tab:small} gives counts
+before and after that identification. At nine use all
+$2\,620$ possible third matchings for every representative.
+There is no reduction on this third matching.
+
+\begin{table}[ht]
+\centering
+\caption{Coverage for Proposition~\ref{prop:small}. A front is
+all but the last three layers. The second rows are those
+retained after extension. Orbits identify permutations of the
+first pairs. Survivors pass the first filter. The last column
+counts choices $A,F$ reaching the boundary tests.}
+\label{tab:small}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$n$ & Second rows & Orbits & Fronts & Survivors & $A,F$\\
+\midrule
+7&74&16&16&4&6\\
+9&700&41&107\,420&0&0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For each possible comparison or idle in $A$, record the set
+of adjacent final matchings in which the corresponding output
+or both outputs satisfy the interval requirements.
+The program computes the output columns by union and intersection
+of the sets of words with a zero. Take the union of the
+recorded sets over the choices incident to each site and
+intersect these unions over sites. If the result is empty,
+no matching $A$ works. This step leaves the surviving fronts
+in Table~\ref{tab:small}.
+
+On a surviving front use the first-remaining-site recursion
+again to enumerate $A$, intersecting the allowed sets of
+$F$ whenever a choice is made. With the span bound of
+Lemma~\ref{lem:span}, this reaches six pairs of matchings in
+total. Each fails Lemma~\ref{lem:procedure}. At each leaf
+a second test uses every word at each uncovered level.
+It tries all bijections between the varying sites on the
+two sides and checks the resulting comparisons directly.
+The same six pairs fail. This accounts for every branch
+of both calculations.
+\end{proof}
+
+\subsection{Certificates for the Boolean test}
+A separate calculation at seven inputs uses no recursion
+over the choices of $A,F$ in the preceding proof. It starts
+with the matching and interval clauses of
+Theorem~\ref{thm:main} and finds an assignment satisfying
+the current clauses, if any. An assignment failing a boundary
+test gives a new clause excluding that local choice when the
+boundary is uncovered. The assignment itself is excluded,
+so this process terminates.
+
+The file \texttt{seven.json} gives one certificate for each
+of the sixteen representatives. There are twelve local clauses
+in total beyond the initial formulas. Each is specified by
+$k$ and the partners on~\eqref{eq:ports}, omitting out-of-range
+sites. The file uses zero-based site numbers and a site paired
+to itself denotes an idle. The verifier reconstructs these
+clauses from the opening, checking each local failure.
+The remaining part of each certificate is a full binary
+tree written in preorder. A positive entry splits on a
+variable, first true then false. A zero marks a contradiction
+by unit propagation. Across all sixteen trees there are
+$26$ entries, counting both internal nodes and leaves.
+The checker \texttt{proof.py} restarts at each leaf with
+just the path decisions. It scans the clauses for forced
+values until one clause is false or no further value is
+forced. In the latter case without contradiction it rejects
+the certificate. A forced value holds in every satisfying
+extension of the decisions. Induction up the tree therefore
+proves unsatisfiability.
+
+\subsection{Independent comparisons}
+The program \texttt{independent.py} tests the two rank
+conditions using actual permutations, independently of
+the binary solver. For each $n=1,\ldots,5$ it takes all
+permutations and all matchings $A,B$ with every adjacent $F$.
+For each pair block it permits an individual mark to take
+the low exit only if its partner can go to a later block,
+and the high exit only if its partner can go to an earlier
+block. For two marks at one comparison it uses both exits.
+It tests both assignments to the required feeders. These
+are necessary conditions. On the earliest block of a cycle
+they force the rule of (II), so together with (I) they
+also suffice. The $661\,265$ cases agree with literal
+sorting.
+
+A different comparison starts with the binary cube and
+applies every matching to each new image until no further
+image is found. Induction on prefix length gives all
+attainable images, of which there are $2,7,44$ on two,
+three and four sites, respectively. Testing every ordered
+triple of remaining matchings gives $16$, $448$ and $44\,000$
+trials, respectively. The Boolean test and direct simulation
+agree. Here every image admits a completion, as expected
+since the entire cube can be sorted in three layers at
+these widths. For each fixed $A$ and adjacent $F$ the
+comparison also checks existence of the middle row, which
+need not hold for a particular choice.
+
+\subsection{Constructions and scope}
+For each width from three through eighteen we remove the
+last three rows of one reference network from \cite{table}
+and use the Boolean procedure to find three rows from scratch.
+Some details are in Table~\ref{tab:larger}. The number of
+variables is independent of the selected opening. The
+interval clauses and the records of paired changes depend
+on it.
+
+\begin{table}[ht]
+\centering
+\caption{Recovery of the last three layers. The initial clause
+count includes the matching constraints. A record is a pair of
+sites at a specified $p$ in Theorem~\ref{thm:main}.}
+\label{tab:larger}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$n$ & Depth & $|X|$ & Variables & Initial clauses & Records & New size\\
+\midrule
+7&6&19&27&164&24&17\\
+9&7&31&43&336&57&27\\
+12&8&40&67&644&90&41\\
+16&9&61&99&996&131&65\\
+17&10&68&107&1116&160&76\\
+18&11&56&115&1223&133&82\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For $n=18$ the given eight layers contain $61$ comparisons.
+The following rows, listed in time order, complete that opening.
+{\small
+\[
+\begin{array}{l}
+(1,3),(4,5),(6,8),(7,9),(10,12),(11,13),(14,16),(15,18)\\
+(3,5),(6,7),(8,9),(10,11),(12,13),(14,15)\\
+(3,4),(5,6),(7,8),(9,10),(11,12),(13,14),(15,16).
+\end{array}
+\]}
+The complete network is in \texttt{incidence/assembled18.txt}.
+A separate scalar checker verifies disjointness and sorts all
+$262\,144$ binary inputs, for both this construction and
+Dobbelaere's original.
+
+One can also apply the local test using two seventeen-wire
+images. If the opening has $(1,18)$ in the first row,
+delete wire $1$ after fixing a minimum there to obtain the
+image $X^-$ on wires $2,\ldots,18$. Separately fix a maximum
+on wire $18$ and delete it to obtain $X^+$. Then
+\[
+                         X=0X^-\ \cup\ X^+1 .
+\]
+Indeed after the first comparison either the first bit is zero
+or the last bit is one. Replacing the input to the first layer
+by its output preserves all future values, and an extreme bit
+at its own endpoint stays there. These facts give both inclusions.
+For a full first matching one can designate any pair in this
+way by untangling. The completion procedure must use \emph{one}
+choice of layers on the union, including nested tests whose
+words come from different parts of the union. No list of known
+seventeen-wire sorters is taken to be exhaustive \cite{prior}.
+
+For depth ten the cut before the last three layers is after
+seven layers. The test decides each such given prefix. We have
+neither a successful one at that depth nor a covering argument
+excluding all of them.
+
+\section*{Acknowledgments}
+The reference networks and the comparison tables are due
+to Bert Dobbelaere and the contributors credited there.
+The results at widths seven and nine and the bounds in
+\eqref{eq:record} are prior results. The author used
+AI assistance in developing the proofs, searching for the
+disjoint transpositions, implementing and checking the
+algorithms, and preparing this manuscript. The numerical
+results reported here can be checked with the supplied
+source. No proof assistant or external peer review is
+assumed.
+\begin{thebibliography}{12}
+\raggedright
+\bibitem{prior}
+N.~Abdul-Hadi, \emph{Two-layer filters and endpoint projections
+in the search for shallow sorting networks}, manuscript, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/f38b6f9518d238fa280ec1c8575ef08add473d28/problems/42-ten-layers/paper.pdf}{Text}.
+
+\bibitem{boundaries}
+N.~Abdul-Hadi, \emph{Short obstructions to completing a sorting
+network in two layers}, manuscript, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/bb2c79c705bc13b6bcf4d7950c4d5581d024ee3b/problems/42-ten-layers/boundaries/paper.pdf}{Text}.
+
+\bibitem{five}
+N.~Abdul-Hadi, \emph{Testing and completing the last layers of
+a sorting network}, manuscript, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/7ec058225090e14434e8f5dac0d7f11816c39e73/problems/42-ten-layers/five/paper.pdf}{Text}.
+
+\bibitem{bb}
+S.~W. Al-Haj Baddar and K.~E. Batcher,
+\emph{An 11-step sorting network for 18 elements},
+Parallel Process. Lett. \textbf{19} (2009), 97--103.
+\href{https://doi.org/10.1142/S0129626409000092}{doi:10.1142/S0129626409000092}.
+
+\bibitem{bcz}
+D.~Bundala, M.~Codish, L.~Cruz-Filipe, P.~Schneider-Kamp and
+J.~Z\'avodn\'y, \emph{Optimal-depth sorting networks},
+\href{https://doi.org/10.1016/j.jcss.2016.09.004}{J. Comput.
+System Sci. \textbf{84} (2017), 185--204}.
+\href{https://arxiv.org/abs/1412.5302}{arXiv:1412.5302}.
+
+\bibitem{ccems}
+M.~Codish, L.~Cruz-Filipe, T.~Ehlers, M.~M\"uller and
+P.~Schneider-Kamp, \emph{Sorting networks: To the end and back
+again}, \href{https://doi.org/10.1016/j.jcss.2016.04.004}{J.
+Comput. System Sci. \textbf{104} (2019), 184--201}.
+\href{https://arxiv.org/abs/1507.01428}{arXiv:1507.01428}.
+
+\bibitem{table}
+B.~Dobbelaere, \emph{Smallest and fastest sorting networks for
+a given number of inputs}.
+\href{https://bertdobbelaere.github.io/sorting_networks.html\#N18L77D12}{\texttt{N18L77D12}}
+and \href{https://bertdobbelaere.github.io/sorting_networks.html\#N18L78D11}{\texttt{N18L78D11}},
+accessed 31 December 2026.
+
+\bibitem{em}
+T.~Ehlers and M.~M\"uller, \emph{New bounds on optimal sorting
+networks}, Evolving Computability, Lecture Notes in Comput.
+Sci. \textbf{9136}, Springer, 2015,
+\href{https://doi.org/10.1007/978-3-319-20028-6_17}{167--176}.
+\href{https://arxiv.org/abs/1501.06946}{arXiv:1501.06946}.
+
+\bibitem{jung}
+H.~C. Jung, \emph{Depth and size bounds for fixed prefixes
+of 18-input sorting networks}, version 1.0.2, 2026.
+\href{https://www.transoperability.com/research/086/}{Public abstract},
+\href{https://doi.org/10.5281/zenodo.24982901}{doi:10.5281/zenodo.24982901}.
+
+\bibitem{knuth}
+D.~E. Knuth, \emph{The Art of Computer Programming, Vol.~3,
+Sorting and Searching}, second edition, Addison-Wesley, 1998,
+Section~5.3.4.
+
+\bibitem{leaps}
+D.~Munro, \emph{Fastest sorting network $D(18)$}, Leaps in Bounds.
+\href{https://leapsinbounds.org/constants/sorting-network-depth-18/}{Record},
+accessed 31 December 2026.
+
+\bibitem{parnine}
+I.~Parberry, \emph{A computer-assisted optimal depth lower
+bound for nine-input sorting networks},
+Math. Systems Theory \textbf{24} (1991), 101--116.
+\href{https://doi.org/10.1007/BF02090393}{doi:10.1007/BF02090393}.
+\href{https://ianparberry.com/pubs/9-input.pdf}{Author's copy}.
+
+\end{thebibliography}
+\end{document}

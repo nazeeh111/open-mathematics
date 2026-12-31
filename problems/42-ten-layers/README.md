@@ -30,6 +30,8 @@ The classification of the first two layers leaves [411 representatives](prefixes
 
 [Recovering comparison layers from binary observations](levels/paper.pdf) · [LaTeX source](levels/paper.tex) · [Source bundle](levels/levels-arxiv.zip) · [Illustrated guide](levels/) · [Offline checks](levels-replay.zip)
 
+[Rank intervals and paired changes in sorting networks](incidence/paper.pdf) · [LaTeX source](incidence/paper.tex) · [Source bundle](incidence/incidence-arxiv.zip) · [Illustrated guide](incidence/) · [Offline checks](incidence-replay.zip)
+
 ## Reproduce the bounds
 
 From this directory run the following commands with Python 3.10 or later.
@@ -124,6 +126,22 @@ An optional [second checker](selection/#independent-graph-check) builds a graph 
 
 ~~~sh
 python3 -B selection/graph.py --resume .graph-work
+~~~
+
+## Can three more layers finish the job?
+
+![Two four-wire diagrams. Ranks 1 and 2 share a comparison on the left. They enter different comparisons on the right.](incidence/incidence.svg)
+
+Both diagrams give each rank a path to the right position. On the left, ranks 1 and 2 must travel through the same comparison, which can send only one of them to the top pair. The [paper](incidence/paper.pdf) proves when to check for this conflict and gives an exact three-layer test with 115 Boolean variables on eighteen wires.
+
+Choose two binary inputs whose sets of zeros are nested and differ by one or two positions. For a given ending with an adjacent last layer, ask whether the bits they produce on a few wires could occur on a nested pair the ending sorts. Check every such pair and every choice of the observed wires. On eighteen wires the sharp numbers of sites to observe at once are 2, 4, 8 and 9 with three, four, five and six layers left. [See the table and examples](incidence/#how-much-does-linking-the-words-save).
+
+The [archive](incidence-replay.zip) contains a direct check of the counting argument for the nine-wire lower bound, short refutations at seven wires, and a different ending after the first eight layers of Dobbelaere’s 78-comparison example. Both eleven-layer networks sort all 262,144 inputs. From the extracted directory or here run
+
+~~~sh
+python3 -B incidence/replay.py
+python3 -B incidence/finish.py 18 networks/18.txt --layers 8
+python3 -B check.py 18 11 incidence/assembled18.txt
 ~~~
 
 ## What can we learn from balanced inputs?
