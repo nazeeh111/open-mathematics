@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Seven volumes under a change of gains</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+:root {
+  --paper: #f8f9fc; --ink: #172137; --muted: #40516b;
+  --accent: #164d96; --panel: #e8eef8; --edge: #6b7e99;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #141a27; --ink: #edf1f9; --muted: #c2cde0;
+    --accent: #a9caff; --panel: #222e45; --edge: #91a7c8;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  max-width: 49rem; margin: 0 auto; padding: clamp(.85rem, 4vw, 2rem);
+  font: 100%/1.5 system-ui, sans-serif; background: var(--paper); color: var(--ink);
+}
+a { color: var(--accent); text-underline-offset: .15em; }
+h1 { font-size: clamp(1.65rem,4.7vw,2.5rem); line-height: 1.15; }
+#gain-list { --gain: #00665c; --strong: #fff; }
+#gain-panel { margin: 1.2rem 0; background: var(--panel); padding: clamp(.65rem, 2vw, 1.15rem); }
+#gain-list .gain-result {
+  display: flex; flex-wrap: wrap; gap: .2rem .9rem; align-items: center;
+  justify-content: space-between; background: var(--paper); padding: .75rem 1rem;
+  border-left: 4px solid var(--gain); color: var(--ink);
+}
+#gain-list .gain-result b { display: block; }
+#gain-list .gain-result strong { font-size: clamp(1.05rem, 3.4vw, 1.45rem); font-variant-numeric: tabular-nums; color: var(--gain); }
+#gain-list .gain-note { color: var(--muted); font-size: .94rem; margin: .7rem 0 .1rem; }
+#gain-list .gain-actions { display: flex; flex-wrap: wrap; gap: .48rem; margin: .9rem 0 1rem; }
+#gain-list button {
+  cursor: pointer; font: inherit; color: var(--accent); background: var(--paper);
+  border: 1px solid var(--edge); padding: .5rem .7rem; min-height: 2.65rem;
+}
+#gain-list button:hover { text-decoration: underline; }
+#gain-list :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+#gain-list .gain-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.36fr); gap: 1.3rem; }
+#gain-list fieldset { border: 0; min-width: 0; margin: 0; padding: 0; }
+#gain-list legend { padding: 0; font-weight: 650; margin: 0 0 .22rem; }
+#gain-list label { display: grid; grid-template-columns: 1.1rem 1fr 3.5rem; gap: .35rem; align-items: center; min-height: 2.45rem; }
+#gain-list label span { font-variant-numeric: tabular-nums; }
+#gain-list label span:last-child { text-align: right; }
+#gain-list input[type="range"] { margin: 0; min-width: 0; width: 100%; height: 2.25rem; accent-color: var(--gain); cursor: pointer; }
+#gain-list table { border-collapse: collapse; width: 100%; margin: 0; padding: 0; font-variant-numeric: tabular-nums; }
+#gain-list th,#gain-list td { border: 0; padding: .18rem .28rem; white-space: nowrap; text-align: right; }
+#gain-list thead th { font-size: .88rem; color: var(--muted); padding-top: 0; }
+#gain-list th:first-child { text-align: left; }
+#gain-list tbody tr { height: 2.45rem; }
+#gain-list tbody th { font-weight: 525; letter-spacing: .08em; }
+#gain-list tbody th::before { content: ""; display: inline-block; width: 1.2em; }
+#gain-list tr[data-min="yes"] { background: var(--gain); color: var(--strong); }
+#gain-list tr[data-min="yes"] th::before { content: "→"; }
+#gain-list summary { cursor: pointer; padding: .45rem 0; color: var(--accent); }
+@media (prefers-color-scheme: dark) {
+  #gain-list { --gain: #7cddce; --strong: #0c2925; }
+}
+@media (max-width: 42rem) {
+  #gain-list .gain-grid { grid-template-columns: minmax(0,1fr); gap: 1.2rem; }
+  #gain-list table { font-size: .96rem; }
+  #gain-list thead th { font-size: .83rem; }
+  #gain-list button { font-size: .91rem; }
+}
+@media (max-width: 23rem) {
+  #gain-list thead th { white-space: normal; }
+  #gain-list th,#gain-list td { font-size: .83rem; padding-inline: .1rem; }
+}
+@media print {
+  #gain-list { --gain: #102d40; --strong: #fff; }
+  #gain-list .gain-actions,#gain-list input,#gain-help { display: none; }
+  #gain-list label { grid-template-columns: 2rem auto; min-height: 1.7rem; }
+  #gain-list label span:last-child { text-align: left; }
+  #gain-list tr[data-min="yes"] { background: transparent; color: var(--ink); font-weight: 700; }
+  #gain-list .gain-grid { grid-template-columns: 1fr 2fr; break-inside: avoid; }
+}
+  </style>
+</head>
+<body>
+  <main>
+      <section id="gain-list" aria-labelledby="gain-list-title">
+        <h1 id="gain-list-title">Can you lift all seven volumes?</h1>
+        <p>Seven sensors measure a signal in four dimensions. There are 35 ways to choose four of them. We have marked seven choices in advance. Whatever positive gains you set, one of these seven has volume below <strong>8.3%</strong> of the root mean square across all 35.</p>
+        <div id="gain-panel" hidden>
+          <div class="gain-result" role="status" aria-live="polite" aria-atomic="true">
+            <div>Smallest listed volume <b id="gain-winner"></b></div>
+            <strong id="gain-ratio"></strong>
+          </div>
+          <p class="gain-note" id="gain-help">Move a slider to halve or double a sensor’s gain at each step. The starting example doubles sensor 1.</p>
+          <div class="gain-actions">
+            <button id="gain-default" type="button">Reset to 1×</button>
+            <button id="gain-one" type="button">Double sensor 1</button>
+            <button id="gain-four" type="button">Boost 1, 4, 5, 6</button>
+          </div>
+          <div class="gain-grid">
+            <fieldset aria-describedby="gain-help">
+              <legend>Sensor gains</legend>
+              <label for="gain-control-0"><span>1</span><input id="gain-control-0" aria-label="Sensor 1 gain" type="range" min="-4" max="4" step="1" value="1"><span id="gain-factor-0"></span></label>
+              <label for="gain-control-1"><span>2</span><input id="gain-control-1" aria-label="Sensor 2 gain" type="range" min="-4" max="4" step="1" value="0"><span id="gain-factor-1"></span></label>
+              <label for="gain-control-2"><span>3</span><input id="gain-control-2" aria-label="Sensor 3 gain" type="range" min="-4" max="4" step="1" value="0"><span id="gain-factor-2"></span></label>
+              <label for="gain-control-3"><span>4</span><input id="gain-control-3" aria-label="Sensor 4 gain" type="range" min="-4" max="4" step="1" value="0"><span id="gain-factor-3"></span></label>
+              <label for="gain-control-4"><span>5</span><input id="gain-control-4" aria-label="Sensor 5 gain" type="range" min="-4" max="4" step="1" value="0"><span id="gain-factor-4"></span></label>
+              <label for="gain-control-5"><span>6</span><input id="gain-control-5" aria-label="Sensor 6 gain" type="range" min="-4" max="4" step="1" value="0"><span id="gain-factor-5"></span></label>
+              <label for="gain-control-6"><span>7</span><input id="gain-control-6" aria-label="Sensor 7 gain" type="range" min="-4" max="4" step="1" value="0"><span id="gain-factor-6"></span></label>
+            </fieldset>
+            <table aria-label="The seven fixed blocks, with their upper bounds relative to the root mean square">
+              <thead><tr><th scope="col">Sensors in block</th><th scope="col">Volume / RMS</th></tr></thead>
+              <tbody>
+                <tr id="gain-block-0"><th scope="row">1 2 5 7</th><td id="gain-upper-0"></td></tr>
+                <tr id="gain-block-1"><th scope="row">1 3 4 7</th><td id="gain-upper-1"></td></tr>
+                <tr id="gain-block-2"><th scope="row">1 3 6 7</th><td id="gain-upper-2"></td></tr>
+                <tr id="gain-block-3"><th scope="row">1 4 5 6</th><td id="gain-upper-3"></td></tr>
+                <tr id="gain-block-4"><th scope="row">1 5 6 7</th><td id="gain-upper-4"></td></tr>
+                <tr id="gain-block-5"><th scope="row">2 3 4 7</th><td id="gain-upper-5"></td></tr>
+                <tr id="gain-block-6"><th scope="row">3 4 5 6</th><td id="gain-upper-6"></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="gain-note">The arrow marks the smallest listed volume before rounding. Each ratio is rounded up to six decimal places. A block outside the list can be smaller.</p>
+        </div>
+        <p id="gain-fallback">For instance, doubling the first sensor from the reference setting puts the volume of sensors 3, 4, 5 and 6 below 4.43% of the root mean square.</p>
+        <details>
+          <summary>How can seven choices suffice?</summary>
+          <p>A block’s volume is the absolute value of its determinant. The reference is the square root of the average squared volume of all 35 blocks at the current settings. Gains multiply each block’s volume by the product of its four gains.</p>
+          <p>The reference gains are the square roots of the integer weights in the record. The certificate gives each listed block a frequency. At the reference setting the average of the seven log ratios with those frequencies is maximal. Raising some ratios forces a trade-off with others. Even at that maximum their weighted geometric mean is below 0.083.</p>
+          <p>The sliders illustrate a finite set of gains. The proof covers <em>every</em> positive choice. A small volume tells us the product of the singular values is small. The exponential conjecture asks about the least one.</p>
+        </details>
+        <p><a href="../dispersion.pdf">Proof and algorithms</a> · <a href="../dispersion/README.md">Checking the result</a> · <a href="../tilt.pdf">How gains affect noise</a></p>
+      </section>
+  </main>
+  <script>
+// Relative volumes of the seven certified blocks under new gains.
+// All comparisons and outward rounding use integers, including the RMS.
+(() => {
+  "use strict";
+  if (typeof BigInt !== "function") return;
+  const rows = [[210086, 72084, -13380, 6320], [-100548, 44267, -90465, 86884], [54760, -90389, 152879, -21554], [-133510, 179824, 158032, 94614], [73400, -229771, -7117, -70658], [-32752, 221726, -132784, 14305], [-27702, -122854, -109340, 44360]];
+  const reference = ["103945690988716088129825036627075814548786454", "2207626510906062971630256265710653382915304472", "235717103852822729234826292412637700459252288", "100000000000000000000000000000000000000000000", "2941305293778496962629428798106946429833990537", "195944839542401481626832042550556010529066644", "2889264383578394490661153391966629904899606966"].map(BigInt);
+  const listed = ["1257", "1347", "1367", "1456", "1567", "2347", "3456"];
+  function det(a) {
+    if (a.length === 1) return a[0][0];
+    return a[0].reduce((s,x,j) =>
+      s + (j%2 ? -x : x)*det(a.slice(1).map(r => r.filter((v,k) => k !== j))),0n);
+  }
+  const blocks = [];
+  for (let mask=1; mask<128; mask++) {
+    const labels = rows.map((_,j) => j).filter(j => mask & (1<<j));
+    if (labels.length !== 4) continue;
+    const d = det(labels.map(i => rows[i].map(BigInt)));
+    const base = labels.reduce((x,j) => x*reference[j], d*d);
+    blocks.push({labels,base,name:labels.map(j => j+1).join("")});
+  }
+  const fixed = listed.map(name => blocks.findIndex(b => b.name === name));
+  if (new Set(fixed).size !== 7 || fixed.some(j => j<0) ||
+      blocks.length !== 35 || blocks.some(b => b.base<=0n)) return;
+  function ceiling(n,d) {
+    // Volumes are strictly below sqrt(35) times RMS.
+    let lo = 0n, hi = 6000000n;
+    const scaled = n*1000000000000n;
+    while (hi-lo > 1n) {
+      const mid = (lo+hi)/2n;
+      if (mid*mid*d < scaled) lo = mid;
+      else hi = mid;
+    }
+    return String(hi/1000000n)+"."+String(hi%1000000n).padStart(6,"0");
+  }
+  function evaluate(powers) {
+    if (powers.length !== 7 || powers.some(x => !Number.isInteger(x) || Math.abs(x)>4))
+      throw new Error("Gain outside the displayed range.");
+    // Add four to every power. The common factor cancels in the ratios.
+    const values = blocks.map(({labels,base}) => {
+      const e = labels.reduce((sum,i) => sum + powers[i] + 4,0);
+      return base << BigInt(2*e);
+    });
+    const total = values.reduce((x,y) => x+y,0n);
+    const scores = fixed.map(i => 35n*values[i]);
+    const winner = scores.reduce((j,x,k) => x<scores[j] ? k : j,0);
+    if (scores[winner]*1000000n >= 6889n*total)
+      throw new Error("Volume check failed.");
+    return {winner, ratios:scores.map(x => ceiling(x,total))};
+  }
+  if (typeof document === "undefined") {
+    if (typeof module !== "undefined") module.exports = evaluate;
+    return;
+  }
+  const get = id => document.getElementById("gain-"+id);
+  const controls = rows.map((_,i) => get("control-"+i));
+  function draw() {
+    try {
+      const powers = controls.map(input => Number(input.value));
+      const {winner,ratios} = evaluate(powers);
+      for (let i=0; i<7; i++) {
+        const v = powers[i];
+        const display = (v<0 ? "1/"+2**(-v) : String(2**v))+"×";
+        get("factor-"+i).textContent = display;
+        controls[i].setAttribute("aria-valuetext",display);
+        get("block-"+i).dataset.min = i===winner ? "yes" : "no";
+        get("upper-"+i).textContent = "≤ "+ratios[i];
+      }
+      get("ratio").textContent = "≤ "+ratios[winner]+" × RMS";
+      get("winner").textContent = "Sensors "+listed[winner].split("").join(", ");
+      get("panel").hidden = false;
+      get("fallback").hidden = true;
+    } catch {
+      get("panel").hidden = true;
+      get("fallback").hidden = false;
+    }
+  }
+  function set(powers) {
+    controls.forEach((c,j) => { c.value = String(powers[j]); });
+    draw();
+  }
+  controls.forEach(c => c.addEventListener("input",draw));
+  get("default").addEventListener("click",() => set([0,0,0,0,0,0,0]));
+  get("one").addEventListener("click",() => set([1,0,0,0,0,0,0]));
+  get("four").addEventListener("click",() => set([2,0,0,2,2,2,0]));
+  set([1,0,0,0,0,0,0]);
+})();
+  </script>
+</body>
+</html>

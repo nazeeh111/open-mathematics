@@ -1,0 +1,31 @@
+\subsection{The full pattern and a finite ellipse fit}\label{sec:ellipsecheck}
+We simulated one incident plane wave at $k=4.3$, with incidence angle $0.88$ radians. Three translated, rotated ellipses were tested. The data generator used 180 interior point sources at $82\%$ of the respective radii, fitted on 384 wall points by least squares. The residual at 431 other wall points was below $6.1\cdot10^{-12}$ for all three shapes. The retained matrix condition numbers reached $6.54\cdot10^{11}$. A separate forward calculation by Mathieu functions through order 20 agreed on 192 equally spaced far-field directions to relative Euclidean error below $10^{-13}$. This comparison concerns these particular shapes and parameters.
+
+The inverse solver used only every sixteenth direction, a total of 12 complex readings. It performed local least squares over the two center coordinates, two semiaxes and a rotation angle. Its starting error in these coordinates was $(0.043,-0.064,0.12,-0.043,0.20)$ in the stated units. It used Mathieu order 16 in the fit, then order 20 for prediction. We added perturbations of fixed modulus with independent uniform phases to the training data. The held-out scores compare with the original unperturbed point-source data.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Semiaxes & No added error & $10^{-4}$ error & $10^{-2}$ error\\
+\midrule
+$1.23,\ 0.76$ & $1.76\cdot10^{-14}$ & $6.14\cdot10^{-5}$ & $0.00528$\\
+$1.06,\ 0.82$ & $4.08\cdot10^{-15}$ & $3.93\cdot10^{-5}$ & $0.00367$\\
+$1.16,\ 0.69$ & $3.28\cdot10^{-14}$ & $5.41\cdot10^{-5}$ & $0.00358$\\
+\bottomrule
+\end{tabular}
+\caption{Root mean squared complex error on the 180 unused directions. The finite fit assumes an ellipse and a nearby initial guess. Theorems~\ref{th:ellipse} and \ref{th:ellipsoid} assume the complete exact function and allow arbitrary smooth rivals.}
+\label{tab:acoustic}
+\end{table}
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=.985\linewidth]{acoustic}
+\caption{The first simulation. The left panel shows a computed field snapshot. The foci are shown inside the ellipse and the exterior dots encode angular directions. The inverse received only the complex far-field samples indicated at right. Lines are the fitted prediction in the case with no added noise.}
+\label{fig:acoustic}
+\end{figure}
+
+\paragraph{Failure in high orders.}
+Before correction, the library evaluations of the modified radial Mathieu functions at high orders could violate the Wronskian $2/\pi$ by more than $10^7$ in absolute value in the first example. The regular mode there is very small. When the mismatch exceeds $10^{-10}$ the code recomputes that mode by outward integration of its differential equation from the focal line, using zero derivative for even parity and zero value for odd parity. The second solution fixes normalization by the Wronskian. Consequently a small post-repair Wronskian defect alone does not validate the computation. The independent point-source comparison is useful for this reason.
+
+\paragraph{Why extrapolation is a separate problem.}
+For a diagnostic we also continued the angular modes of the first ellipse by their differential equation along the two rays $a=\pm i T$ in principal coordinates. This control uses the known forward model. The logarithmic derivative of the outgoing pattern with respect to the global Laurent coordinate, multiplied by $2i/k$ and conjugated, estimates the two foci on these rays. The leading exponential from Section~\ref{sec:focal} motivates this diagnostic. At $T=80$ the distances to the foci were below $0.003$. The relative change in the continued values between orders 20 and 24 was below $2\cdot10^{-6}$ there. In contrast, a Laurent series through degree 16 fitted to the 192 complex samples had relative errors greater than one on both rays already at $T=8$ with no added noise. In a truncated expansion through degree $m$, an angular coefficient error can be amplified by $T^m$. The numerical example illustrates why an exact growth formula does not justify direct extrapolation from finite noisy data.

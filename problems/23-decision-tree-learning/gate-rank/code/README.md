@@ -12,6 +12,7 @@ Use Python 3.10 or later. The learners use only the standard library. Run comman
 
 | Call | Use |
 | --- | --- |
+| `alternatives.learn(n, size, epsilon, ask)` | Deterministic [learner for nested groups](#nested-bounded-occurrence-gates). `guards.learn` is a simpler option marking positions that occur only once. |
 | `pair_votes.learn(n, size, epsilon, ask)` | Deterministic [learner from changing edges](#learning-from-changing-edges). Use `minimal=True` for the additional bounded-occurrence guarantee. |
 | `markers.learn(n, size, ask)` | Exact [search by comparing small rules](#comparing-small-rules). Efficient for bounded overlap with logarithmic control length plus group size. |
 | `addresses.learn(n, size, ask)` | Exact [activation search](#hidden-addresses-and-pivot-orders). Time depends on the cost of finding the rules. |
@@ -125,6 +126,49 @@ python3 -B replay.py --only incidence incidence_large incidence_stress selector
 ```
 
 To split the five-bit census into independent ranges, run `python3 -B verify_fractional.py --dimension 5 --start 0 --stop 100` and continue with `--start 100` through the exclusive stop 7581. [verify_incidence.py](verify_incidence.py) and [verify_partial_gates.py](verify_partial_gates.py) use the same zero-based indices. Counts add over disjoint ranges and extrema take maxima. The default partial-composition census ends at four bits. The [frequency check](verify_frequency.py) works with exact ratios, rounding outwards to intervals in units of $10^{-8}$ only in the report. The [selector check](verify_selector.py) uses small set systems with the stated collision budgets. It compares two actual trees, the explicit padded rows and a direct simulation. These systems test the proof without imposing the asymptotic SAT parameters.
+
+## Nested bounded-occurrence gates
+
+[Paper](../guards.pdf) · [Learner](alternatives.py) · [Shared routines](guards.py) · [Try the six switches](https://nazeeh111.github.io/research/decision-tree-learning/guards/)
+
+Run from this directory with Python 3.10 or later. A query takes a mask of the one positions and returns a bit. In this example $X$ and $Y$ each look at five switches in a line. A pair of adjacent ones turns that test on. The target accepts $bX$, $zXY$ or $cY$, with $b,z,c$ in the three lowest positions. Both larger tests appear twice. Neither the rows nor the groups are passed to the learner.
+
+```python
+from fractions import Fraction
+from alternatives import learn
+from trees import predict
+
+def pair(word):
+    word &= 31
+    return bool(word & (word >> 1))
+
+def ask(word):
+    X, Y = pair(word >> 3), pair(word >> 8)
+    return int(bool(X and word & 1 or X and Y and word & 2 or Y and word & 4))
+
+info, choices = {}, []
+tree = learn(13, 156, Fraction(15, 32), ask, stats=info, trace=choices)
+assert info["preliminary_success"] and info["preliminary_leaves"] == 156
+assert (info["queries"], info["leaves"], info["depth"]) == (565, 14, 4)
+assert choices[-1][4] == 271
+assert sum(predict(tree, x) != ask(x) for x in range(8192)) == 2455
+```
+
+The initial exact greedy tree is a witness for the size bound. The final learner chose all five marks with a charge of 14 against 22 for the opposite orientation. Here 271 is the mask $1+2+4+8+256$, using the lowest bit of each child as its name. Each optional `trace` entry records the horizon, region mask, winning method, orientation, marks, nonchain child indices and candidate charges before taking the minimum. The `repeated` and `helpers` counters include proposed alternatives. Only the trace identifies the winner at a given node.
+
+[Theorem 1.2](../guards.pdf#page=3) requires a disjoint formula of increasing gates. At each occurrence gate use minimal one-sets or minimal zero-sets. A slot belongs to at most $\Delta$ sets on the chosen side. Group rows by their marked positions. Every group with any marks needs a mark appearing in that group alone. A path has at most $h$ steps into unmarked children of occurrence gates. At symmetry gates up to $c$ classes of interchangeable slots are allowed and no step is charged. For fixed $\Delta,h$ and logarithmic $c$ the entire algorithm is polynomial, including writing the output. The learner needs none of these parameters. It can take exponential time without these conditions.
+
+`recover` finds two lists of minimal certificates, using the class search or a subset table for private rows. `mark` tries the required slots at a trial cost and `complete` looks for entire columns partitioning each block. `finish` chooses the alternatives of a round before testing them. `profile` counts every completed and interrupted path. `write` allocates new nodes at both branches of a raw query, including visits to a shared continuation. No probability cutoff for a single subproblem is used.
+
+```sh
+python3 -B replay.py --only alternative_local alternative_choices alternative_covers alternative_markings
+python3 -B replay.py --only guard_choices guard_paths guard_votes guard_demo guard_replay guard_prices guard_orders guard_scores
+python3 -B replay.py --only alternative_tables guard_tables reuse
+python3 -B verify_alternatives.py tables --dimension 5 --start 0 --stop 250
+python3 -B verify_guards.py census --dimension 5 --start 250 --stop 500
+```
+
+For either census, resume by dimension and half-open index range. The [mark tests](verify_alternatives.py) include a forced local strategy on two majorities, a separate end-to-end choice with positive child indices, and a check that the second cover keeps earlier one answers. The [guard test](verify_guard_scan.py) uses the actual threshold with 1,025 pairs. The [price test](verify_gate_cost.py) independently solves the minimax problem. The [record checks](verify_group_orders.py) test small instances of all three list procedures. The [score check](verify_scoring.py) recomputes both replies for a 92-bit example and compares all 91 orders. The asymptotic proof in [Section 10](../guards.pdf#page=28) concerns complete initial lists, not the behavior of a growing partial cache.
 
 ## Learning from changing edges
 

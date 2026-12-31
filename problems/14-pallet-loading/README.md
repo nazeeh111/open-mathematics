@@ -2,6 +2,35 @@
 
 **[TOPP 55](https://topp.openproblem.net/p55) remains open.** The question asks whether $n$ identical rectangles fit inside one pallet. Each may turn through a right angle. The interiors must be disjoint. All five inputs are positive integers written in binary. Since $n$ can be exponential in the input length, a list of tile positions can be too long for an NP certificate.
 
+## How short can a packing proof be?
+
+**The same 61 bits certify an optimum of 300 tiles and one whose tile count has 8,198 binary digits.** The five inputs give the dimensions and the target. The certificate tells a verifier how to recover the layout. On this family, it can find the last tile directly.
+
+[Read the illustrated paper](forced-crossings.pdf) · [Check the 61 bits](replay-crossings.md) · [Explore a packing in ten steps](https://nazeeh111.github.io/research/pallet-loading/#sweep) · [Browse the papers by topic](PAPERS.md)
+
+[![300 tiles on a 136 by 139 pallet. A 29 by 29 detail shows one of four vacant unit squares.](packet-example.svg)](replay-crossings.md)
+
+The pallet above holds 300 copies of a $9\times7$ rectangle. Four unit squares remain, so a 301st tile is impossible. Each dot marks a single gap. The [reader](run_packets.py) uses the [same word](diagonal-61.bits) at every scale in Example 5.3.
+
+Run from the repository root with Python 3.10 or newer and the standard library.
+
+~~~sh
+python3 -B problems/14-pallet-loading/verify_61.py
+~~~
+
+The program paints all 300 tiles, prints the four vacant positions and checks the first, middle and last tiles of the much larger packing. [See the expected output and proof](replay-crossings.md#run-the-example).
+
+## What the new results cover
+
+| Question | Best place to start |
+|---|---|
+| How can a verifier recover boxes it never received? | [Forced crossings](forced-crossings.pdf#page=5) reconstructs their positions from two ordered lists. Under the signed unit-residue conditions, $O(M\log(M+2))$ extra bits suffice at the area bound, where $M$ measures the number of ways to fill the walls. [Precise scope](replay-crossings.md#scope-of-the-result) |
+| What if neither wall has a special residue? | [Uniform thresholds](threshold.md) decide every request below the area floor once both reduced walls reach $2\,000\,000$ times the reduced tile area. The paper also decides the last tile for a range of large remainders. |
+| Can a sharp exclusion be checked directly? | [A lattice inequality](mesh-bound.md) and eight grids prove an exact maximum of **164,777,283,824,107,527** tiles on one pallet. |
+| Which statements are formal? | [Lean 4](lean/README.md#recovering-omitted-boxes) checks the local crossing criterion, ranks, clipped orders and digit search. [Physical panels](lean/README.md#packets-and-their-unions) give a packing in the original model. The end-to-end bit bound is in the paper. |
+
+[All proofs and source archives](PAPERS.md) · [Verification commands](verification.md) · [Prior work](prior-work.md) · [Remaining obstruction](#the-remaining-question)
+
 ## Five squares left over
 
 A pallet of size $314\times142$ holds exactly **579** tiles of size $7\times11$. That leaves five square units of waste. The [first two drawings](prefix-sweeps.pdf) show where the squares go and how a moving boundary determines the next strip. The same rule works when listing the strips would take exponential space.
@@ -54,6 +83,14 @@ Each link in the first column opens the paper, followed by its LaTeX source and 
 
 | Paper and source | Result |
 |---|---|
+| [Forced crossings and short certificates](forced-crossings.pdf) · [TeX](forced-crossings.tex) · [Archive](forced-crossings-arxiv.tar.gz) | The reader recovers omitted boxes and their coordinates. The theorem gives a short word and an explicit search bound. [Replay the family](replay-crossings.md). |
+| [Smaller uniform length thresholds](threshold.pdf) · [TeX](threshold.tex) · [Archive](threshold-arxiv.tar.gz) | Below the area floor, arbitrary residues admit a decision for both walls at least $2\,000\,000ab$. At the floor a separate test handles large remainders. [Try the reader](threshold.md). |
+| [Several vacancy residues](several-residues.pdf) · [TeX](several-residues.tex) · [Archive](several-residues-arxiv.tar.gz) | Compression for several allowed residue classes retains orientation counts and a prescribed mixed table under the stated parameters. [Checks](several-residues.md). |
+| [Two-by-two vacancy tables](two-class-tables.pdf) · [TeX](two-class-tables.tex) · [Archive](two-class-tables-arxiv.tar.gz) | If one wall has a unique filling, decide prescribed pairings and orientation counts in the two-class family. [Examples](two-class-tables.md). |
+| [Equal residue signs](signed-strips.pdf) · [TeX](signed-strips.tex) · [Archive](signed-strips-arxiv.tar.gz) | A sharp threshold when one wall has three fillings, with the order of the walls specified by the sign. [Run the finite checks](signed-strips.md). |
+| [Sharp leading constants near reciprocal steps](dense-checkerboards.pdf) · [TeX](dense-checkerboards.tex) · [Archive](dense-checkerboards-arxiv.tar.gz) | Just above $1/k$, the constructive and necessary estimates have the same leading coefficient for each fixed $k\ge3$. [Two-bit reader](dense-checkerboards.md). |
+| [Uncovered corners and boundary profiles](uncovered-corners.pdf) · [TeX](uncovered-corners.tex) · [Archive](uncovered-corners-arxiv.tar.gz) | Gaps beside auxiliary squares and near the wall give two further last-tile exclusions. [Examples](uncovered-corners.md). |
+| [Counting lattice sites](mesh-bound.pdf) · [TeX](mesh-bound.tex) · [Archive](mesh-bound-arxiv.tar.gz) | A finite arithmetic test for rational steps gives exact optima on infinite families. [Check the example](mesh-bound.md). |
 | [Sweeping the last tile into place](prefix-sweeps.pdf) · [TeX](prefix-sweeps.tex) · [Archive](prefix-sweeps-arxiv.tar.gz) | For short positive remainders and signed unit residues, the number of complete modular turns controls certificate length. An explicit product condition gives a construction. Three geometric obstructions give sharp examples. |
 | [Diagonal packets](diagonal-packets.pdf) · [TeX](diagonal-packets.tex) · [Archive](diagonal-packets-arxiv.tar.gz) | A transfer around a cycle preserves the local packing rules and shortens a description. A single packet can be read without listing its tiles. |
 | [One tile below the area bound](below-area.pdf) · [TeX](below-area.tex) · [Archive](below-area-arxiv.tar.gz) | At most nine grids suffice for the penultimate tile under the residue conditions with at least two fillings of each wall. [Check a layout](below-area.md). |
@@ -183,7 +220,7 @@ On a $43\times26$ board, recursive five-block packings of $3\times7$ tiles stop 
 
 ## The remaining question
 
-For some very large boards the [one-tile theorem](uniform-walls.pdf) leaves just the area floor to check. A packing at the smaller count and a proof that the larger one is impossible are different tasks. Width reduction, changing the tile lengths and sharing repeated subtrees all shorten some descriptions. None currently gives a complete polynomial-bit description for all attainable last tiles. There are also difficult boards outside the large-wall hypotheses.
+For both reduced walls at least $2\,000\,000ab$, the [uniform threshold theorem](threshold.pdf) leaves at most the area floor to check. It also decides that count when the area remainder $t$ satisfies $4t\ge2ab+a^2$ for $a<b$. A packing at the smaller count and a proof that the larger one is impossible are different tasks. Width reduction, changing the tile lengths and sharing repeated subtrees all shorten some descriptions. None currently gives a complete polynomial-bit description for all attainable last tiles. There are also difficult boards outside the large-wall hypotheses.
 
 Nazeeh Abdul-Hadi selected the problem and directed the investigation, verification and release. OpenAI Codex developed the arguments, examples, programs, formal proofs, illustrations and manuscripts and conducted the automated reviews. Individual papers credit the prior sources they use. These are research preprints. Independent computational checks and formalized statements are identified separately.
 

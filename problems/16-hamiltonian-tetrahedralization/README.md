@@ -11,6 +11,12 @@
 
 The general problem remains open. For an overview, see [simple polytopes](simple/), [two planes](two-plane-join.md), [maximum degree four](noncofacial.pdf) and the [computer-assisted theorem through 21 vertices](four-cycle-cuts.pdf). Degrees in the maximum-degree theorem count the original edges of the polytope.
 
+### Two steps along the original edges
+
+**If one vertex can reach all the others in at most two edges, the answer is yes.** This [radius-two theorem](radius-two.pdf) allows any number of vertices, arbitrary degrees, polygonal facets and coplanarities. Distances are measured before choosing any facet diagonals.
+
+The proof also [inserts a piece](radius-two.pdf#page=2) at a triangular cut made of true edges if a corner of the cut serves as its center. Different pieces can have different centers. [Page 21](radius-two.pdf#page=21) applies this to arbitrarily long chains and gives an exact ten-vertex example with a flat face. The [illustrated guide](guide.md#how-far-can-one-vertex-reach), [replay](radius-two/) and [Lean scope](radius-two/formal.md) distinguish the path calculation from the geometric proof.
+
 ### How many cycles remain away from one vertex?
 
 Choose a vertex $p$. Keep the vertices sharing **no facet** with $p$ and the original edges between them. Count the edges you would have to delete to leave a forest. This number is the cycle rank. The [mixed wedge theorem](mixed-wedges.pdf) gives a traversal when the count is at most two, or at most three if the retained graph is connected. A separate result gives a closed walk visiting each cell once for a family with arbitrarily many cycles and branches.

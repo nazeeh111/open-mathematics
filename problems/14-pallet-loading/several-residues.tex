@@ -1,0 +1,1299 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.14in,includehead]{geometry}
+\usepackage{lmodern,mathtools,amssymb,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Several vacancy residues in pallet loading},pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\res}[2]{[\,#1\,]_{#2}}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ce}[1]{\left\lceil #1\right\rceil}
+\newcommand{\dist}[1]{\left\|#1\right\|}
+\newcommand{\one}{\mathbf1}
+\newcommand{\V}{\mathsf V}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\ordx}{\mathcal X}
+\newcommand{\ordy}{\mathcal Y}
+\newcommand{\Ex}{\mathcal E}
+\newcommand{\Ey}{\mathcal F}
+\newcommand{\capD}{\mathcal D}
+\definecolor{ink}{HTML}{173649}
+\definecolor{pine}{HTML}{0D625F}
+\definecolor{sand}{HTML}{F5EAD3}
+\definecolor{rust}{HTML}{944212}
+\definecolor{sea}{HTML}{8CBFBC}
+\definecolor{mist}{HTML}{EFF5F6}
+\tikzset{diagram/.style={line join=round,line cap=round,text=ink,font=\small},
+ frame/.style={draw=ink,line width=.78pt},
+ edge/.style={draw=ink,line width=.47pt},
+ fine/.style={draw=ink!79,line width=.21pt},
+ soft/.style={draw=ink!75,line width=.45pt,densely dashed},
+ panel/.style={font=\small\sffamily\bfseries,text=ink}}
+\setlength{\emergencystretch}{1.5em}
+\renewcommand{\topfraction}{.9}
+\renewcommand{\bottomfraction}{.86}
+\renewcommand{\textfraction}{.08}
+\allowdisplaybreaks[2]
+\raggedbottom
+\title{Several vacancy residues in pallet loading}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{Primary 05B45, 52C15. Secondary 68Q25, 90C10}
+\keywords{Pallet loading, modular bounds, orientation counts, rectangle packing}
+\begin{document}
+\begin{abstract}
+We study simultaneous equality in two modular bounds on
+vacant area. Suppose the vacancies use \(G\) column classes
+modulo one tile side and \(J\) row classes modulo the other.
+We give a polynomial bit-time decision for bounded \(G,J\),
+bounded wall representation counts and bounded reciprocal
+distances from certain modular returns. Only common divisors
+of \(G,J\) below their maximum enter the distance test.
+The number of vacancies can be exponential. We preserve both
+orientation counts and the joint vacancy table, which determines
+a matrix of grid counts up to one integer.
+\end{abstract}
+\maketitle
+
+\section{Eight missing cells}\label{sec:opening}
+
+A \(166\times164\) pallet takes \(432\) tiles of size \(7\times9\).
+This leaves eight unit cells uncovered. The two usual residue
+tables are rectangles of ones, of sizes \(2\times4\) modulo
+seven and \(4\times2\) modulo nine. It is tempting to join the
+vacancies into two squares of side two.
+
+In Figure~\ref{fig:opening}, use column residues \(5,6\)
+modulo seven as the first index, and row residues \(1,0\)
+modulo nine as the second. The joint table is
+\(\left(\begin{smallmatrix}0&4\\4&0\end{smallmatrix}\right)\).
+A vacant \(2\times2\) square would put one in every entry.
+Thus none is possible while keeping this table.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[diagram]
+\begin{scope}[x=.70cm,y=.70cm]
+ \node[panel] at (3,6.48) {Two changes per line};
+ \fill[sand] (0,0) rectangle (6,6);
+ \foreach \y/\i/\j in {0/0/1,1/0/2,2/1/3,3/2/4,4/3/5,5/4/5}{
+   \foreach \x in {\i,\j}{
+     \fill[sea] (\x,\y) rectangle ++(1,1);
+     \node at (\x+.5,\y+.5) {\(\HH\)};}}
+ \draw[edge,step=1] (0,0) grid (6,6);
+ \draw[frame] (0,0) rectangle (6,6);
+ \foreach \i in {0,1,2,3,4,5}{
+   \node[below,font=\scriptsize] at (\i+.5,0) {\(\i\)};
+   \node[left,font=\scriptsize] at (0,\i+.5) {\(\i\)};}
+ \node[font=\footnotesize] at (3,-.78) {A blank cell carries a \(\V\) grid.};
+\end{scope}
+\begin{scope}[xshift=6.6cm,x=.027cm,y=.027cm]
+ \node[panel] at (83,176) {\(166\times164\)};
+ \foreach \y/\i/\j in {0/0/1,1/0/2,2/1/3,3/2/4,4/3/5,5/4/5}{
+   \foreach \x in {0,1,2,3,4,5}{
+     \pgfmathtruncatemacro{\ax}{28*\x-(\x>\i)-(\x>\j)}
+     \pgfmathtruncatemacro{\ay}{27*\y+(\y>max(0,\x-1))+(\y>min(5,\x+1))}
+     \pgfmathtruncatemacro{\active}{(\x==\i)||(\x==\j)}
+     \begin{scope}[shift={(\ax,\ay)}]
+       \ifnum\active=1
+         \fill[sea] (0,0) rectangle (27,28);
+         \draw[fine,xstep=9,ystep=7] (0,0) grid (27,28);
+         \draw[edge] (0,0) rectangle (27,28);
+       \else
+         \fill[sand] (0,0) rectangle (28,27);
+         \draw[fine,xstep=7,ystep=9] (0,0) grid (28,27);
+         \draw[edge] (0,0) rectangle (28,27);
+       \fi
+     \end{scope}}}
+ \draw[frame] (0,0) rectangle (166,164);
+ \foreach \x/\y in {27/55,54/27,55/82,82/54,83/109,110/81,111/136,138/108}
+    \filldraw[draw=white,fill=ink,line width=.6pt] (\x+.5,\y+.5) circle[radius=2.25pt];
+ \node[font=\footnotesize] at (83,-14) {\(144\) tiles of width nine};
+\end{scope}
+\end{tikzpicture}
+\caption{In the schematic, each \(\HH\) grid is \(27\times28\)
+and each \(\V\) grid \(28\times27\). Every grid contains twelve
+tiles. The dark dots on the physical pallet enlarge the eight
+vacancies.}
+\label{fig:opening}
+\end{figure}
+
+Our question is whether a packing can be certified without
+writing down every tile or every vacancy. Problem~55 of the
+Open Problems Project \cite{TOPP} asks for the complexity of
+the decision with five positive integers in binary. Even membership
+of the general problem in \(\mathsf{NP}\) remains open
+\cite{TOPP,Marenco}. We give a parameterized decision at
+the area bound. Both reduced tile sides and the number of
+vacancies can be exponential in the bit length.
+
+\section{The parameters and the result}\label{sec:result}
+
+Each copy may translate by a real vector and independently turn
+through a right angle. Divide all lengths by the greatest common
+divisor of the tile sides and round down the pallet dimensions.
+This preserves feasibility. Flooring the lower coordinates of
+scaled tiles preserves each separating inequality and each upper
+wall inequality because the offsets are integral. Conversely one
+can scale back. Use reduced walls \(W,H\), coprime tile sides
+\(a,b\ge2\) in either order, and half-open rectangles. Put
+\[
+       P=ab,\qquad N=\fl{WH/P}>0,\qquad A=WH-NP .
+\]
+A vacancy is an uncovered unit cell in an integral packing.
+The ordinary table modulo \(m\) counts their lower corners by
+both residues modulo \(m\).
+
+Let \(u=\res Wm,\ v=\res Hm\), where brackets denote least
+nonnegative residues. The bar bound of Barnes \cite{Barnes}
+gives a lower bound \(D_m=\min(uv,(m-u)(m-v))\) on the
+vacant area, for \(m=a,b\). We begin with the promise
+\begin{equation}\label{eq:both}
+             A=D_a=D_b>0
+\end{equation}
+and assume both minima are strict. A minimizing product has
+dimensions \((u,v)\) in the first case and \((m-u,m-v)\) in
+the second. Write the two chosen products as
+\[
+       (G,S)\ \text{modulo }a,\qquad (S_b,J)\ \text{modulo }b.
+\]
+In particular \(A=GS=S_bJ\). Put \(K=\max(G,J)\) and assume
+\(K<\min(a,b)\). The nonzero entries of the two tables are
+forced, as we recall below. Our \emph{mixed table} counts
+vacancies by the pair \((x\bmod a,y\bmod b)\). Its support lies
+in the resulting \(G\times J\) rectangle of classes.
+
+A filling sum for a wall is a representation as \(ua+vb\)
+with nonnegative integral coefficients. Assume both walls have
+one. Write \(p+1,q+1\) for the numbers of representations
+of \(W,H\) respectively. Let
+\[
+                 M=(p+2)(q+2),\qquad
+ U=\res{b^{-1}}a,\qquad Z=(bU-1)/a.
+\]
+To measure proximity to a complete turn, write
+\(\dist{x}=\min_{j\in\mathbb Z}|x-j|\).
+Define
+\begin{equation}\label{eq:R}
+ R=\max\left(\{1\}\cup
+ \left\{\ce{1/\dist{dZ/b}}:
+       1\le d<K,\ d\mid G,\ d\mid J\right\}\right),\qquad
+ \capD=(K+1)(K+R)M .
+\end{equation}
+The denominators are nonzero since \(\gcd(Z,b)=1\).
+Only common divisors below \(K\) enter the maximum.
+
+\begin{samepage}
+\begin{theorem}\label{th:main}
+Under the stated hypotheses, if \(N\) tiles fit, there is a
+packing described by at most \(250\,000\capD^2\) records of
+\(O(L)\) bits each, where \(L\) is the binary input length.
+Given an integral realization, one may retain both orientation
+counts and the entire mixed table. Verification and access to any
+specified tile take polynomial time in \(L\) and the description
+length together.
+
+Deciding attainment of \(N\) takes \(f(K,R,M)L^{O(1)}\)
+bit operations for a computable function \(f\). The same holds
+with a required orientation total or an explicitly given mixed
+table, including these data in \(L\).
+\end{theorem}
+\end{samepage}
+
+\begin{corollary}\label{cor:holes}
+If \(G\ne J\), attainment requires \(A\le17K^2\capD\).
+If \(G=J=K\), the certified packing can place all but
+\(64K^2\capD\) vacant cells in disjoint \(K\times K\) squares.
+\end{corollary}
+
+For fixed parameters the theorem gives linear-bit certificates.
+If \(\capD\) is bounded by a polynomial in \(L\), the record
+bound gives polynomial-bit certificates.
+
+These bounds address different situations. For \(G=J=2\)
+the only distance in \eqref{eq:R} is \(\dist{Z/b}\).
+The whole interval \(1/3\le Z/b\le2/3\), for example, has
+\(R\le3\). For \(G=2,\ J=1\) in this interval the number of
+vacancies is bounded at bounded \(p,q\). For \(G=J=2\)
+it can grow without bound.
+
+\begin{example}\label{ex:large}
+Take integers \(d\ge2,\ t\ge2\) and put
+\[
+  a=d(t+3)+1,\qquad b=a+d,\qquad
+  W=a(t+1)+d,\qquad H=b(t+1)-d.
+\]
+Here \(W,H\) have residues \((d,dt)\) modulo \(a\) and
+\((-dt,-d)\) modulo \(b\). Both products have area \(d^2t\).
+The inequalities \(d(t+1)<\min(a,b)\) give strict minima.
+We have \(G=J=d,\ p=q=0\) and
+\(Z/b=(d-1)/d+1/(bd)\), so \(R\le2d\).
+Indeed the least \(b\) contribution to the width and the least
+\(a\) contribution to the height are \(b\) and \(a\).
+The remaining coefficients are both \(t\).
+For \(1\le j<d\) the distance of \(jZ/b\) to an integer is
+at least \(1/d-1/b>1/(2d)\).
+
+The single record in Figure~\ref{fig:diag} gives \((t+1)^2\)
+tiles. Place width-\(b\) tiles on the increasing diagonal
+of a square array of \(t+1\) rows and columns. Elsewhere use
+width-\(a\) tiles. Each row and each column is flush in its
+own direction. The shifts leave \(t\) squares of side \(d\).
+For fixed \(d\), their number is exponential in \(L\) along,
+for instance, \(t=2^j\).
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[diagram]
+ \begin{scope}[x=.85cm,y=.85cm,yshift=.95cm]
+ \foreach \i in {0,...,4}\foreach \j in {0,...,4}{
+    \ifnum\i=\j
+      \draw[edge,fill=sea] (\i,\j) rectangle ++(1,1);
+      \node at (\i+.5,\j+.5) {\(\HH\)};
+    \else
+      \draw[edge,fill=sand] (\i,\j) rectangle ++(1,1);
+    \fi}
+ \draw[frame] (0,0) rectangle (5,5);
+ \node[panel,above] at (2.5,5.15) {A packet of weight five};
+ \node[below] at (2.5,-.12) {Anchor coordinates};
+ \end{scope}
+ \draw[ink,-Latex,line width=.85pt] (4.69,3.08)--(5.61,3.08);
+ \begin{scope}[xshift=6.15cm,x=.052cm,y=.052cm]
+ \foreach \i in {0,...,4}\foreach \j in {0,...,4}{
+   \pgfmathtruncatemacro{\xx}{22*\i+3*(\i>\j)}
+   \pgfmathtruncatemacro{\yy}{25*\j-3*(\j>\i)}
+   \ifnum\i=\j
+     \draw[edge,fill=sea] (\xx,\yy) rectangle ++(25,22);
+   \else
+     \draw[edge,fill=sand] (\xx,\yy) rectangle ++(22,25);
+   \fi}
+ \foreach \j in {1,...,4}
+   \fill[ink] (22*\j,25*\j-3) rectangle ++(3,3);
+ \draw[frame] (0,0) rectangle (113,122);
+ \node[panel,above] at (56.5,124) {\(113\times122\)};
+ \node[below] at (56.5,-2) {Four \(3\times3\) gaps};
+ \end{scope}
+\end{tikzpicture}
+\caption{Example~\ref{ex:large} at \(d=3,\ t=4\).
+The dark squares on the right are drawn to scale. The shaded
+diagonal tiles measure \(25\times22\).}
+\label{fig:diag}
+\end{figure}
+
+\subsection*{Relation to other bounds}
+
+The result for one vacancy residue on each axis
+\cite{Packets} uses two labels and two signs. We adapt its
+diagonal construction and its transfer argument. Here jumps
+can be unequal and can skip labels. The additional issues are
+to identify which jumps can be frequent, to handle jumps
+larger than one at a crossing and to retain the mixed counts.
+The common-divisor restriction in \eqref{eq:R} comes from
+an imbalance of label frequencies.
+
+The finite basis in \cite{Fixed} fixes a tile side.
+The bounds in \cite{Corners} use both tight products to analyze
+recursive chains via a partition into squares. We allow arbitrary
+packings and do not require a prescribed first cut. The
+one-row estimates of \cite{Areas} already restrict the area
+when \(J=1\). We make no general comparison of their constants
+with Corollary~\ref{cor:holes}. Prescribed geometric holes
+\cite{Holes} and orientation counts with one movable rectangle
+\cite{OneHole} concern different data. Here even a fixed mixed
+table can allow many choices of vacancy locations.
+
+\section{Retaining labels}\label{sec:labels}
+
+\subsection*{The two supports}
+For a modulus \(m\), call residues occurring once more on their
+axis high and the rest low. Pick a high and a low residue on
+each axis. In the ordinary table, add the two like entries and
+subtract the two mixed entries. For the board the difference
+is one. Every tile contributes zero since one side samples all
+residues equally. Average over the choices. Each vacancy
+contributes at most \(1/D_m\). Equality forces all vacancies
+onto the minimizing product, where the individual equations
+give one per entry. In a tie each entry of one like product
+plus any entry of the other is one. Integrality still selects
+one whole product. This is the usual table argument
+\cite{Corners,Packets}.
+
+We work more generally with prescribed endpoint labels
+\begin{equation}\label{eq:coords}
+  x=au+i-i_0,\quad 0\le i\le G,\qquad
+  y=bv-k+k_0,\quad 0\le k\le J .
+\end{equation}
+The outer walls have labels \(i_0,i_1\) and \(k_0,k_1\), so
+\[
+           W=aX+i_1-i_0,\qquad H=bY-k_1+k_0 .
+\]
+A vacancy may start only at
+\begin{equation}\label{eq:support}
+ x\equiv i-i_0\pmod a,\qquad
+ y\equiv k_0-1-j\pmod b,\qquad
+               0\le i<G,\quad 0\le j<J .
+\end{equation}
+Denote the number of such cells by \(T_{ij}\). In the tight case,
+\(i_0,i_1=0,G\) in that order if the \(a\)-product is high,
+and in reverse order if low. Similarly \(k_0,k_1=J,0\) if
+the \(b\)-product is high and \(0,J\) if low.
+Then \eqref{eq:support} follows by the table argument.
+Each row sum of \(T\) is \(S=A/G\) and each column sum is
+\(S_b=A/J\).
+We shall also admit other wall labels and a prescribed table
+without \eqref{eq:both} in Section~\ref{sec:matrix}.
+
+For a positive packing there must be a full column and a full
+row. Indeed each axis has length at least \(\min(a,b)>K\)
+and some coordinate on it lies outside its permitted vacancy
+classes. This proves the need for filling sums. With
+\(\delta=i_1-i_0,\ \epsilon=k_1-k_0\), they give
+\[
+ X=pb+\res{\delta Z}b+\res{Wa^{-1}}b <(p+2)b,\qquad
+ Y=qa+\res{\epsilon U}a+\res{Hb^{-1}}a <(q+2)a.
+\]
+For example the least contribution of width-\(b\) tiles
+is \(b\res{\delta U}a=a\res{\delta Z}b+\delta\).
+The other coefficient runs down by \(b\) for every complete
+period removed. The height identity follows from
+\(a\res{\epsilon Z}b=b\res{\epsilon U}a-\epsilon\).
+The two identities use \(|\delta|,|\epsilon|<\min(a,b)\).
+
+\subsection*{Two successor cycles}
+Order \(0,\ldots,G\) cyclically by their multiples of \(U\)
+modulo \(a\), and \(0,\ldots,J\) by their multiples of \(Z\)
+modulo \(b\). Write \(\ordx,\ordy\) for the two sets of
+directed successor edges. For \(r=(i,i')\in\ordx\) and
+\(s=(k,k')\in\ordy\) put
+\begin{equation}\label{eq:steps}
+ \delta_r=i'-i,\quad w_r=\res{\delta_r Z}b,\qquad
+ \epsilon_s=k'-k,\quad h_s=\res{\epsilon_s U}a .
+\end{equation}
+These lengths are positive. For any nonzero integer \(c\)
+with \(|c|<\min(a,b)\) we have
+\begin{equation}\label{eq:floors}
+ \fl{cU/a}=\fl{cZ/b},\qquad
+               b\res{cU}a-a\res{cZ}b=c .
+\end{equation}
+Indeed the two fractions differ in absolute value by
+\(|c|/P\), less than either reciprocal modulus, and neither
+is integral. In particular the two cyclic orders agree on
+their common labels. The lengths in each direction sum to a
+period, \(\sum_r w_r=b,\ \sum_s h_s=a\).
+
+Call a width-\(a\) tile \(\V\) and a width-\(b\) tile \(\HH\).
+\begin{lemma}\label{lem:extract}
+An integral packing with vacancy support \eqref{eq:support}
+can be replaced by a partition into \(\V\) tiles, grids of
+\(\HH\) tiles and the same vacancies, with all endpoints of
+form \eqref{eq:coords}. It keeps the number of tiles of each
+orientation. In the \(u,v\) coordinates every vacancy disappears,
+each \(\V\) tile becomes one unit square and a surviving
+\(\HH\) grid has dimensions \(w_r,h_s\) for a successor pair
+\(r,s\).
+\end{lemma}
+\begin{proof}
+Write \(x=za+\lambda b\), \(0\le\lambda<a\), with \(z\)
+integral. Replace \(\lambda\) by the largest value at most
+\(\lambda\) whose multiple of \(b\) belongs to a retained
+residue \(i-i_0\bmod a\). Zero is available. Steps of length
+\(a\) stay unchanged. A step of length \(b\) becomes zero or
+a positive multiple of \(b\) between successive retained labels,
+including the wrap at \(a\). Walls and vacancy endpoints stay
+fixed. On every row, consecutive intervals still partition
+the width after zero lengths are dropped. Apply the transposed
+operation to \(y\), using steps of \(a\) modulo \(b\).
+The vertical order is the stated one because \(-a^{-1}\equiv
+Z\pmod b\). This procedure, as in \cite{Holes,Packets}, does
+not require an increasing map on unrelated endpoints.
+
+Every \(\V\) survives intact, and area forces the same total
+number of \(\HH\) tiles as before. For a grid of type \(r,s\)
+its physical dimensions and capacity are
+\begin{equation}\label{eq:physical}
+ aw_r+\delta_r=b\res{\delta_r U}a,\qquad
+ bh_s-\epsilon_s=a\res{\epsilon_s Z}b,\qquad
+ c_{rs}=\res{\delta_r U}a\res{\epsilon_s Z}b.
+\end{equation}
+These are \eqref{eq:floors}. Passing to \(u,v\) now collapses
+both sides of each vacancy. On the retained coordinates the
+two maps are nondecreasing since \(G<a,\ J<b\). Subdivide
+at all endpoints and discard zero areas. This gives a partition
+of \([0,X)\times[0,Y)\), the \emph{anchor board}.
+\end{proof}
+
+\section{A crossing with several possible cuts}\label{sec:cross}
+
+Place boxes of successor types on the anchor board, disjoint
+in their interiors and with integral corners. Fill the rest with
+unit \(\V\) cells. Read any row from the left wall label \(i_0\)
+to the right wall label \(i_1\). A box of type \(r,s\) takes
+the row label along edge \(r\), and a unit leaves it unchanged.
+Read columns analogously from \(k_0\) to \(k_1\), using edge
+\(s\). Require both rules on every line through cell interiors.
+They hold after Lemma~\ref{lem:extract}, by sampling the
+physical lines between consecutive ranges of possible cuts.
+On either side of a box all lines give the indicated endpoint
+label. Use \eqref{eq:coords} to put each side back in physical
+coordinates. At first we check only the outer rectangles, so
+the rule also applies to boxes of other positive anchor dimensions.
+
+\begin{samepage}
+\begin{lemma}\label{lem:cross}
+At each interior vertex with four distinct incident rectangles
+let \(i_-,i_+\) be the vertical cut labels below and above,
+and \(k_-,k_+\) the horizontal cut labels to the left and right.
+There is no overlap if and only if every such vertex satisfies
+\begin{equation}\label{eq:product}
+                    (i_+-i_-)(k_+-k_-)\ge0 .
+\end{equation}
+A positive product contributes one empty rectangle with side
+lengths \(|i_+-i_-|,\ |k_+-k_-|\). These rectangles account
+for the entire exterior vacancy set and have disjoint interiors.
+\end{lemma}
+\end{samepage}
+\begin{proof}
+The possible vertical cuts at \(u\) lie in
+\([au-i_0,au+G-i_0]\), and the possible horizontal cuts at \(v\)
+in \([bv-J+k_0,bv+k_0]\). Call these ranges seams. On either
+axis distinct seams are disjoint. Between consecutive seams every
+line sees an ordinary partition in the other direction by the
+label rule. At an outer wall the wall label is constant. A box
+straddling an interior cut either covers the crossing or fixes
+the transverse cut across it. Thus a defect can occur only at
+a four-way crossing.
+
+Translate the crossing so that the vertical cuts are at
+\(i_-,i_+\) and the horizontal ones at \(-k_-,-k_+\).
+For a generic point \((x,y)\) of the crossing put
+\[
+           B_\pm=\one_{\{x<i_\pm\}},\qquad
+           C_\pm=\one_{\{y>-k_\pm\}} .
+\]
+Reading the four contributions from the southwest around the
+vertex, the coverage is
+\[
+ B_-(1-C_-)+(1-B_-)(1-C_+)+(1-B_+)C_++B_+C_-
+       =1-(B_+-B_-)(C_+-C_-).
+\]
+The last product vanishes off the rectangle between the cuts.
+Inside, it has the sign of \eqref{eq:product} and magnitude
+one, irrespective of the sizes of the two label changes.
+This proves the test and the assertion about the empty set.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[diagram]
+\foreach \off/\mode in {0/0,7.25/1}{
+ \begin{scope}[xshift=\off cm,x=.485cm,y=.47cm]
+ \ifnum\mode=0
+   \fill[sea!75] (0,0) rectangle (4,5);
+   \fill[sand] (4,0) rectangle (10,3);
+   \fill[sea!75] (7,3) rectangle (10,8);
+   \fill[sand] (0,5) rectangle (7,8);
+   \fill[ink] (4,3) rectangle (7,5);
+   \draw[edge] (4,0)--(4,5) (7,3)--(7,8) (0,5)--(7,5) (4,3)--(10,3);
+   \node[white] at (5.5,4) {\(3\times2\)};
+   \node[panel,above] at (5,8.65) {Vacancy};
+   \node[left] at (0,5) {\(-k_-\)};
+   \node[right] at (10,3) {\(-k_+\)};
+   \node[below] at (5,-1.12) {\(\Delta i=3,\ \Delta k=2\)};
+ \else
+   \fill[sea!75] (0,0) rectangle (4,3);
+   \fill[sand] (4,0) rectangle (10,5);
+   \fill[sea!75] (7,5) rectangle (10,8);
+   \fill[sand] (0,3) rectangle (7,8);
+   \fill[rust!26] (4,3) rectangle (7,5);
+   \begin{scope}
+     \clip (4,3) rectangle (7,5);
+     \foreach \a in {2,2.4,...,7}
+        \draw[rust,line width=.55pt] (\a,3)--++(2,2);
+   \end{scope}
+   \draw[edge] (4,0)--(4,5) (7,3)--(7,8) (0,3)--(7,3) (4,5)--(10,5);
+   \node[panel,above] at (5,8.65) {Overlap};
+   \node[left] at (0,3) {\(-k_-\)};
+   \node[right] at (10,5) {\(-k_+\)};
+   \node[below] at (5,-1.12) {\(\Delta i=3,\ \Delta k=-2\)};
+ \fi
+ \node[below] at (4,0) {\(i_-\)};
+ \node[above] at (7,8) {\(i_+\)};
+ \draw[frame] (0,0) rectangle (10,8);
+ \end{scope}}
+\end{tikzpicture}
+\caption{A crossing in local coordinates. Reversing the two
+horizontal cuts changes a missing rectangle into a doubly
+covered rectangle of the same size.}
+\label{fig:cross}
+\end{figure}
+
+\subsection*{The joint counts}
+For a directed step \(c\to c'\), write
+\[
+ v(c,c')_j=\one_{\{c\le j<c'\}}-\one_{\{c'\le j<c\}}.
+\]
+Use \(G\) coordinates for a horizontal step and \(J\) for a
+vertical step. Write \(v_r,v_s\) for the vectors of the two
+successor edges and \(v_X,v_Y\) for the steps between the
+corresponding wall labels. If \(N_{rs}\) counts grids of
+type \(r,s\) in the partition of Lemma~\ref{lem:extract}, then
+\begin{equation}\label{eq:mixed}
+                    T=\sum_{r,s}N_{rs}v_r v_s^{\mathsf T}
+                              -v_X v_Y^{\mathsf T} .
+\end{equation}
+Indeed for each threshold \(j\) the entry of \(v(c,c')\) is
+the change of \(\one_{\{c>j\}}\) from \(c\) to \(c'\).
+Products of changes of any two endpoint functions are additive
+under rectangular subdivision, by telescoping in each coordinate.
+Extend the label functions arbitrarily to other coordinates
+before subdividing. A \(\V\) tile contributes zero. A vacancy
+of class \(i,j\) advances one horizontal label and retreats
+one vertical label, contributing \(-1\) just at \(i,j\).
+This proves \eqref{eq:mixed}. In particular
+\begin{equation}\label{eq:waste}
+               A=\sum_{r,s}N_{rs}\delta_r\epsilon_s
+                         -(i_1-i_0)(k_1-k_0).
+\end{equation}
+
+\subsection*{Packets}
+For a pair with \(\delta_r\epsilon_s>0\), use a box of
+weight \(m\ge1\) of anchor size \(mw_r\times mh_s\).
+Partition it into \(m\) rows and \(m\) columns of cells
+of size \(w_r\times h_s\). Put one \(r,s\) grid in each
+increasing diagonal cell and use \(\V\) units elsewhere.
+Each line crosses a single transition. The outside labels
+are those of one \(r,s\) grid. The inside tests at diagonal
+junctions have differences \(-\delta_r,-\epsilon_s\).
+The other tests have a zero factor or a span. A new vertex
+on the edge has a zero transverse difference by the constant
+edge label. By Lemma~\ref{lem:cross} the packet therefore gives
+\begin{equation}\label{eq:packet}
+ \begin{array}{ll}
+ \text{physical dimensions}&
+     (maw_r+\delta_r)\ \text{by}\ (mbh_s-\epsilon_s),\\
+ \text{tiles of width }b & m c_{rs},\\
+ \text{tiles of width }a & m(m-1)w_rh_s,\\
+ \text{internal gaps} & m-1\text{ of size }|\delta_r|\times|\epsilon_s|.
+ \end{array}
+\end{equation}
+The capacity \(c_{rs}\) can differ from \(w_rh_s\). For
+\(a=13,b=15\), the jumps \(2,1\) give \(w_r=1,h_s=7\)
+and \(c_{rs}=8\). At weight five the two counts are \(40,140\).
+A weight-one box of either sign product is just an ordinary grid.
+With weights counted in \(N_{rs}\), \eqref{eq:mixed} and
+\eqref{eq:waste} still hold by opening the packets.
+
+\section{Which steps can occur often?}\label{sec:short}
+
+We return to the two tight products. In each anchor row
+the horizontal edges form a walk on \(\ordx\), since
+\(\V\) units leave the label fixed. Every \(G+1\)
+steps consume width \(b\) in total. Thus the number on
+a row is less than \((G+1)(X/b+1)\). In a column the
+bound is \((J+1)(Y/a+1)\).
+
+\begin{lemma}\label{lem:barriers}
+Put \(Q=4(K+R)\). In the partition of Lemma~\ref{lem:extract}
+call a grid small if \(w_r<b/Q,\ h_s<a/Q\).
+There are at most \(16\capD\) other grids.
+If \(\min(a,b)\le2K\), the same bound holds for all grids
+of type \(\HH\).
+\end{lemma}
+\begin{proof}
+A grid failing the height condition uses at least \(a/Q\)
+rows. Counting all row incidences bounds their number by
+\[
+ Q(G+1)(X/b+1)Y/a\le 2Q(K+1)M .
+\]
+The transposed count bounds failures of the width condition.
+If \(a\le2K\), use even a single row per grid to get the
+bound \(2a(K+1)M\) for all \(\HH\) grids. If \(b\le2K\),
+count columns.
+\end{proof}
+
+\begin{lemma}\label{lem:short}
+Suppose \(\min(a,b)>2K\) and at least one small grid occurs.
+There are \(1\le d\le K\) and \(\nu\in\{1,-1\}\) such that
+every small grid has both jumps equal to \(\nu d\).
+\end{lemma}
+\begin{proof}
+Put \(\gamma=Z/b,\ \beta=U/a=\gamma+1/P\).
+For any jump \(c\) of a small grid,
+\begin{equation}\label{eq:near}
+              0<c\gamma-\fl{c\gamma}<1/(2K).
+\end{equation}
+Indeed the horizontal condition gives an upper bound \(1/Q\)
+and the vertical condition gives \(1/Q+K/P\), by
+\eqref{eq:floors}. Here \(K/P<1/(4K)\).
+
+The determinant of \((c,\fl{c\gamma})\) and
+\((c',\fl{c'\gamma})\) for two such jumps has absolute value
+less than one. Subtract \(\gamma\) times the first column
+from the second and use \eqref{eq:near}. The determinant is
+an integer, so all these vectors lie on a common line.
+The positive residuals in \eqref{eq:near} put them on the same
+ray. Write its primitive integer vector as \((\nu d,z)\).
+
+If \(c=m\nu d\) with \(m>1\), the fractional part of
+\(\nu d\gamma\) is \(1/m\) of that of \(c\gamma\).
+The same holds for \(\beta\) by \eqref{eq:floors} for both
+integers. Between the starting label and its endpoint \(c\)
+units away, the label one step \(\nu d\) away is retained.
+Its position in the relevant cycle is strictly between the
+two, contradicting succession. Thus \(m=1\).
+\end{proof}
+
+\begin{lemma}[Imbalance]\label{lem:imbalance}
+Let \(F\) count the grids other than the small ones. Under
+Lemma~\ref{lem:short}, if \(d\nmid G\) or \(d\nmid J\), then
+\[
+          A\le GJ(F+1),\qquad
+          \#\{\text{small grids}\}\le 2GJ(F+1)/d^2 .
+\]
+\end{lemma}
+\begin{proof}
+Suppose \(d\nmid G\). On the horizontal labels use the function
+\(l(i)=\one_{\{i\equiv G\bmod d\}}\). Its change from
+\(0\) to \(G\) is one. Multiply row \(i\) of the mixed table
+in \eqref{eq:mixed} by \(l(i+1)-l(i)\), then sum every
+entry. The left side is \(S=A/G\), by the equal row sums.
+Every small grid contributes zero because
+\(l(i+\nu d)=l(i)\). Every other grid and the wall term
+contribute at most \(J\) in absolute value. This proves the
+first inequality. If \(d\nmid J\) use the other axis.
+Each small grid contributes \(d^2\) in \eqref{eq:waste},
+giving the second inequality.
+\end{proof}
+
+If \(d\mid G,J\) but \(d<K\), the small horizontal step
+gives \(\dist{dZ/b}<1/Q\), contradicting \eqref{eq:R}.
+Thus the only remaining possibility is
+\begin{equation}\label{eq:isolated}
+                 d=G=J=K .
+\end{equation}
+In this case there is just one small type. Its horizontal
+step goes between the two extreme labels, and its vertical
+step has the same direction. It cannot occur twice in a row
+or column without a different step between.
+
+\begin{proof}[Proof of Corollary~\ref{cor:holes} up to compression]
+If all grids are counted by Lemma~\ref{lem:barriers}, use
+\eqref{eq:waste} to bound \(A\) by \(K^2(16\capD+1)\).
+Otherwise use Lemma~\ref{lem:imbalance}, unless
+\eqref{eq:isolated} holds. This proves the unequal case
+and treats the equal case with small total area.
+
+In \eqref{eq:isolated} call the other grids barriers.
+At any interior point away from the closed barriers the two
+horizontal labels at a crossing either agree or differ by
+\(K\) in absolute value. Indeed the same horizontal gap
+continues above and below, and only the extreme transition
+can occur in it. The vertical assertion is identical.
+All vacancies there are in \(K\times K\) squares.
+The relative interior of a barrier side gives a span.
+Only the at most \(4F\) barrier corners can give smaller
+vacancy rectangles, each of area at most \(K^2\).
+Internal packet gaps are full squares too. This argument
+will apply unchanged when the barriers are kept fixed.
+\end{proof}
+
+\section{Transferring length without changing the counts}\label{sec:transfer}
+
+The following version of the argument in \cite[Sections~4--5]{Packets}
+allows several different types to carry multiplicities. Choose
+a set of marked pairs of successor edges. Require
+\begin{enumerate}
+\item \(\delta_r\epsilon_s>0\) for every marked pair \(r,s\),
+\item no two consecutive edges of \(\ordx\) occur in the
+horizontal projection of the set, and similarly for \(\ordy\).
+\end{enumerate}
+Consecutiveness includes the last and first edges of a cycle.
+Call the boxes of marked types targets and the others barriers.
+Only targets may carry weight greater than one.
+
+\begin{theorem}\label{th:shorten}
+A valid layout with \(F\) barriers can be replaced by one with
+the same barriers and the same weighted counts \(N_{rs}\),
+using at most
+\[
+                       25(K+1)^2(6F+2)^2
+\]
+boxes in total. For a single marked type the factor \((K+1)^2\)
+can be omitted.
+\end{theorem}
+
+\subsection*{The two lists of a target}
+
+Sweep the anchor board upwards. Take each horizontal gap
+between consecutive barriers or walls. Continue it while
+the same two obstacles bound it and no obstacle intervenes.
+These open rectangles are the row corridors. Distinguish
+obstacles even when sides are collinear. Starting with one gap,
+each barrier insertion creates at most two, and each removal
+at most one. At ties remove before inserting and discard
+empty corridors. Gaps with unchanged ends persist.
+There are at most \(3F+1\) row corridors. Use column corridors
+in the other direction. The total number \(c\) is at most
+\(6F+2\).
+
+Every horizontal line through a row corridor sees at most
+one target by condition 2. Its incoming and outgoing labels
+are constant throughout the corridor. Thus the corridor
+is inactive, with one fixed label, or carries a single specified
+horizontal edge on every row. In the latter case list its
+targets from bottom to top. Their vertical intervals clipped
+to the corridor, called slots, partition its height.
+Column lists run from left to right and have one specified
+vertical edge. The slot lengths in a list need not be equal.
+
+If a row corridor \(R\) of height interval \(D\) meets a
+column corridor \(C\) of width interval \(I\) in their interiors,
+then
+\[
+                             R\cap C=I\times D .
+\]
+For an end of the horizontal gap strictly inside \(I\)
+would put an obstacle inside \(C\), and conversely.
+The targets in a row list have disjoint open horizontal
+projections. Otherwise a common interior abscissa would
+put two targets in the same vertical gap. The transposed
+statement also holds.
+
+Protect the first and last entry in each nonempty list,
+protecting the entire target. A target occurring in several
+row lists occupies an extreme slot at each change of list,
+as can be seen on a vertical line through it. The same
+holds for columns. Thus every unprotected target has just
+two slots, both interior, and lies within one intersection
+of corridors. For such a target look at the horizontal
+positions of the preceding entry, the entry itself and the
+following entry in its row list. Give the triple direction
+\(1\) if increasing, \(-1\) if decreasing, and zero otherwise.
+Use vertical positions in the column list. Call the entry
+blocked if the two directions are nonzero and opposite.
+
+\begin{lemma}\label{lem:move}
+Change only unprotected weights, all of one marked type.
+Require zero sum of the changes in each list and nonnegative
+integral new weights. Discard any entries with weight zero.
+If at most one per list is discarded and none of these is
+blocked, there is a valid layout of the resulting boxes
+with the same barriers.
+\end{lemma}
+\begin{proof}
+In each active corridor place its new slots in the old order
+from the same starting end. For the changed type \(r,s\),
+one unit of weight costs \(h_s\) in any row list and \(w_r\)
+in any column list. Thus total lengths agree. The extreme
+slots stay fixed along the slot axis. A moved interval uses
+only one list in that direction, so all clipped portions
+on the transverse lists move together.
+
+Here are the details of the crossing check. They also explain
+why simultaneous changes on a cycle are allowed. In the
+open free region outside the closed barriers, map each old
+slot affinely to its new interval, collapsing a deleted slot
+to a point. Use the identity in inactive corridors.
+The column corridors prescribe the horizontal map and the row
+corridors the vertical map. At corridor boundaries along
+the mapped axis they agree at their common end. At a free
+point the map is locally a product of two nondecreasing
+maps. Indeed in a small open rectangle the horizontal gap
+depends only on the ordinate, and the vertical gap only on
+the abscissa. Each horizontal movement stays in its row gap
+by the displayed intersection formula. The two operations
+therefore commute. Surviving boxes are rectangles with the
+desired dimensions, in the same open cells as before, with
+disjoint interiors. Every active line retains its transition.
+
+For bookkeeping, extend the horizontal label across a box
+by making its jump at an interior abscissa common to its rows.
+Extend vertical labels using a common interior ordinate.
+Choose markers away from the finitely many slot boundaries
+and transport surviving markers in order. Where a box spans
+a cut on either side, the transverse difference vanishes,
+including at the end of a span by the fixed side label.
+Thus the product test can be applied throughout the free
+region. In the open part of a barrier side a span suffices.
+At a barrier corner each incident free corridor ends there
+in its slot direction. Otherwise its bounding obstacle would
+continue across the corner and overlap the barrier, or the
+barrier would interrupt its gap. The extreme slots are
+unchanged, so the quadrant labels at the corner are unchanged.
+
+At a new free point the inverse image is a product
+\(I'\times D'\). In each direction it is either a singleton
+or a whole deleted slot strictly inside its corridor.
+This follows from the product maps since the transverse rule
+is constant along the inverse interval. The exterior labels
+of this rectangle pass to the new point. For two singletons
+the old test applies directly.
+
+Suppose \(D'\) alone has positive length, with a target
+\(B\) erased from the row list. The abscissa of \(I'\) is
+outside the closed horizontal projection of \(B\), or its
+column slot would have collapsed here too. Along either side
+of that abscissa there is no vertical marker between the ends
+of \(D'\). Indeed \(B\) was the only target across that gap
+at intermediate heights. The vertical difference at the two
+old ends is therefore the same. The horizontal label in
+between was constant there. Its new jump is the sum of the
+two old jumps, so the new product is the sum of the old
+products. Interchange axes for the other single collapse.
+
+Suppose both intervals have positive length and arise from
+different erased targets. The row deletion then lies outside
+the column corridor in question, since otherwise its column
+list would lose two entries. The column deletion likewise
+lies outside the row corridor. These separations from the
+deleted slots are strict because the slots are interior.
+Immediately above and below \(D'\) no horizontal marker
+lies over \(I'\), since only the erased column target could
+occupy those columns in their vertical gap. The transposed
+assertion holds on the other sides. Consequently the
+horizontal jump at each end of \(D'\) is the same at both
+ends of \(I'\), and conversely for vertical jumps. Multiplying
+the sums of the two horizontal and two vertical jumps gives
+the sum of the four old corner products. All are nonnegative.
+
+In the remaining case the two slots belonged to a single
+erased target of type \(r,s\). The consecutive entries in its
+row list have disjoint horizontal projections. At the new
+point the horizontal jump is \(-\delta_r\) times the row
+direction, since the whole list uses the same horizontal edge.
+The vertical jump is \(-\epsilon_s\) times the column direction.
+The product is nonnegative by condition 1 and the exclusion
+of blocked entries. This is the step in which unequal label
+increments matter.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:shorten}]
+Minimize the number of targets, then the number of targets
+of weight greater than one, keeping barriers and all weighted
+type counts fixed. Form a bipartite multigraph whose vertices
+are the row and column lists. For each unprotected target join
+its two lists by an edge colored by its type. Omit just the
+blocked targets of weight one from these edges.
+
+Each color gives a forest. Otherwise choose a simple even
+cycle of one color, allowing a parallel pair. Alternate
+subtraction and addition around it. If a weight-one edge
+occurs, arrange to subtract one there. Every erased edge is
+unblocked, and each list loses at most one entry.
+Lemma~\ref{lem:move} contradicts minimality. If all weights
+on the cycle exceed one, transfer the smallest weight among
+the subtracting edges minus one. No box disappears and fewer
+have weight greater than one, again a contradiction.
+
+Each row list has a specified horizontal edge and hence
+at most \(J+1\) colors. The column bound is \(G+1\).
+Adding the forest bounds over colors gives at most \(lc\)
+edges with \(l=K+1\), or \(l=1\) for a single type.
+There are at most \(2c\) protected targets. Their list
+occurrences total at most \(6c\), since each occurrence
+beyond the first in either direction uses a distinct extreme
+slot. Split all lists at these entries and the two entries
+of every graph edge. There remain at most \((7+2l)c\)
+nonempty runs, counting both directions.
+
+All entries of these runs are blocked. Their horizontal
+positions are monotone within each row run, since consecutive
+comparisons have the same direction. The column runs have
+the analogous property. A row run and a column run cannot
+share two targets. The order of such a pair would force
+the same direction in the two runs, whereas a shared entry
+requires opposite directions. At most \((7+2l)^2c^2/4\)
+targets therefore remain in the runs. Adding \(F+2c+lc\)
+gives the stated bound, using \(c\le6F+2\).
+\end{proof}
+
+\section{Certificates and search}\label{sec:read}
+
+\begin{proof}[Proof of the record bound in Theorem~\ref{th:main}]
+If there are no small grids, or the smaller tile length is
+at most \(2K\), the count from Lemma~\ref{lem:barriers}
+already suffices. In the imbalance case the total is at most
+\(16\capD+2K^2(16\capD+1)\), also within the bound.
+Otherwise \eqref{eq:isolated} holds. Mark the one small type.
+Theorem~\ref{th:shorten} gives at most
+\[
+                 25(96\capD+2)^2\le250\,000\capD^2
+\]
+boxes. Their weighted counts \(N_{rs}\) have not changed,
+so \eqref{eq:mixed} gives the same mixed table and
+\(\sum N_{rs}c_{rs}\) the same number of width-\(b\) tiles.
+Area gives the remaining count. This also completes
+Corollary~\ref{cor:holes}.
+\end{proof}
+
+A record specifies a lower left anchor point, the two
+horizontal and two vertical labels, and a positive integral
+weight. All coordinates and dimensions are measured on the
+reduced board. Including the record count, ordinary binary
+fields with lengths specified by the board bounds suffice.
+A positive weight is at most \(\min(X,Y)\). If either axis
+order is free, two initial bits specify the orders of walls
+and tile sides. These data use \(O(L)\) bits per record.
+
+Check the successor edges, the sign condition at weights
+greater than one, and anchor containment and disjointness.
+For a successor test from \(i\) to \(i'\) count
+\[
+        \#\{0\le j\le G:
+            \res{(j-i)U}a<\res{(i'-i)U}a\}.
+\]
+For distinct allowed labels the required value is one.
+For integers \(x,d\) with \(0<d<a\), the indicator of
+\(\res xa<d\) is
+\(\fl{x/a}-\fl{(x-d)/a}\). Thus two floor sums suffice,
+and likewise for the vertical criterion. For completeness,
+in \(F(n,m,u,v)=\sum_{j=0}^{n-1}\fl{(uj+v)/m}\)
+reduce \(u,v\) modulo \(m\), adding their quotients times
+\(\binom n2,n\) respectively. Write \(un+v=mc+r\)
+for the reduced arguments. If \(c=0\) the remainder is zero.
+Otherwise count the indices with \(uj+v\ge im\)
+for \(1\le i\le c\) in reverse order. This gives
+\(F(c,u,m,r)\), a Euclidean descent.
+
+Draw all box side lines across the anchor board. With \(B\)
+boxes there are \(O((B+1)^2)\) elementary rectangles.
+Check both label rules on the open strips. In each remaining
+free rectangle the labels are constant, giving an ordinary
+\(\V\) grid at the position prescribed by \eqref{eq:coords}.
+Compute the physical envelopes of the boxes by
+\eqref{eq:packet}. Check that all grids and envelopes lie
+in the board and have pairwise disjoint interiors. This
+direct check replaces the exterior corner tests. Check the
+total capacity and any requested orientation or mixed counts.
+By Lemma~\ref{lem:cross}, every hole between two vertical and
+two horizontal cuts uses only the residues in \eqref{eq:support}.
+The reader never expands a list of vacancies.
+
+To read an indexed tile, use prefix sums over boxes and
+free grids. In a packet read its diagonal grids first, then
+the other cells in row order skipping the diagonal. The
+displacement of column \(j\) and row \(i\) in anchor units
+is \((jw_r,ih_s)\). Use the box's left label if \(j\le i\),
+otherwise the right label. Use its bottom label if \(i\le j\),
+otherwise its top label. Equation~\eqref{eq:coords} gives
+that cell's physical origin. Division within the appropriate
+grid gives the tile. The operations are polynomial in the
+combined input and certificate length.
+
+For decision, enumerate box types up to the proved cap and
+all weak orders of anchor endpoints including the walls.
+One may enumerate the \(K+1\) possible labels at this stage.
+The path tests depend only on the order. Impose physical
+separation by enumerating a separating axis and direction
+for each pair of envelopes and free grids. Anchor
+and physical coordinates are linear functions of positions
+and weights. The exact vacancy equation \eqref{eq:waste},
+any mixed equations and the orientation total for width-\(b\)
+tiles are linear as well. There is no need to multiply unknown
+lengths. The number of integer variables and order patterns
+is bounded in the parameters, so Lenstra's theorem
+\cite{Lenstra} proves the decision bound. One can compute
+\(R\) by testing the integers below \(K\) within the same
+parameter dependence. This completes Theorem~\ref{th:main}.
+
+If a minimum in \eqref{eq:both} is tied, apply the same
+proof separately to each choice of minimizing products.
+For ordinary packing take the disjunction. This extension
+requires the span hypothesis for each branch used in the
+decision, with the maximum of its parameters over the
+branches. A branch may interchange the two tile lengths
+and the two axes as needed.
+
+\section{What a mixed table determines}\label{sec:matrix}
+
+This section takes as input the wall labels, \(G,J\) and the
+\(G\times J\) mixed table, with support \eqref{eq:support}.
+There is no requirement of equality in either bar bound.
+The table refers to an integral packing and must sum to
+\(A=WH-nP\) for the specified count \(n>0\). We continue
+to assume \(K<\min(a,b)\) and positive filling-sum counts.
+The following calculation uses the full table, so its size
+is part of the input length.
+
+\begin{theorem}\label{th:matrix}
+From these data one can compute in polynomial bit time an
+integral matrix \(N^0\) with nonnegative entries and minimum
+zero, or certify impossibility. For every realization, the
+counts in Lemma~\ref{lem:extract} have the form
+\[
+                       N_{rs}=N^0_{rs}+\lambda
+                             \qquad (r\in\ordx,\ s\in\ordy)
+\]
+for a single nonnegative integer \(\lambda<M\).
+The number of width-\(b\) tiles equals
+\(\sum N^0_{rs}c_{rs}+\lambda P\). Thus a specified orientation
+count determines every grid count. These necessary conditions
+alone do not assert a geometric realization.
+\end{theorem}
+\begin{proof}
+Form matrices \(D,E\) with columns \(v_r,v_s\), respectively.
+The kernel of either matrix is the line of constant vectors.
+For example let \(z\) have \(G\) entries and solve \(Dx=z\).
+Extend \(z\) by zero at indices \(-1,G\). At a label \(i\)
+the outgoing coefficient minus the incoming one must be
+\(z_i-z_{i-1}\), by taking the first difference.
+Start with one specified edge coefficient zero and sum these
+differences in cyclic order. Their total is zero, and this
+gives a solution, integral for integral \(z\).
+Uniqueness up to a common constant follows around the cycle.
+
+Apply these right inverses first in one coordinate, then
+in the other, to obtain an integral solution \(B\) of
+\[
+                       DBE^{\mathsf T}=T+v_Xv_Y^{\mathsf T}.
+\]
+Any other solution \(C\) differs by a matrix \(u_r+v_s'\).
+Indeed \(D(C-B)E^{\mathsf T}=0\) makes all rows of
+\((C-B)E^{\mathsf T}\) equal. Subtract one row of \(C-B\)
+from every row. The kernel description for \(E\) shows that
+each resulting row is constant.
+
+Let \(x_r,y_s\) be the indicators of the forward paths between
+the wall labels on their cycles, using empty paths for equal
+endpoints. The row walks use the first path plus an integer
+number of full turns. The column walks have the analogous
+description. The line totals satisfy
+\begin{equation}\label{eq:margins}
+  \sum_s N_{rs}h_s-Yx_r\quad\text{is independent of }r,\qquad
+  \sum_r N_{rs}w_r-Xy_s\quad\text{is independent of }s .
+\end{equation}
+Substituting \(B_{rs}+u_r+v_s'\), differences of the first
+expressions determine \(u_r-u_{r_0}\) by division by \(a\).
+The second set gives \(v_s'-v_{s_0}'\) by division by \(b\).
+Reject a nonintegral result. Otherwise set both reference
+values to zero, form the resulting matrix and subtract its
+minimum from every entry. This gives \(N^0\) and proves the
+claimed form of \(N\).
+
+Finally, one full matrix of ones takes anchor area
+\((\sum w_r)(\sum h_s)=P\). Thus \(\lambda P\le XY<MP\).
+By \eqref{eq:physical} the sum of its capacities is also \(P\),
+since the horizontal and vertical physical step counts sum
+to \(a,b\), respectively. The arithmetic consists of sums,
+products and exact divisions of polynomial bit length.
+\end{proof}
+
+For Figure~\ref{fig:opening} the two label orders are
+\(0,2,1\) cyclically. In this order of outgoing edges,
+\[
+            N^0=\begin{pmatrix}0&0&0\\0&1&5\\0&5&1\end{pmatrix}.
+\]
+The displayed packing uses \(\lambda=0\). It has \(144\) tiles
+of width nine. For this mixed table the number in any other
+packing differs by a multiple of \(63\).
+
+A change of the integer really can occur. Take Example~\ref{ex:large}
+with \(d=t=2\), so \(a=11,b=13\), and add one full
+period to each wall. On the original \(35\times37\) board
+the nine tiles include three of width \(13\).
+In the added right strip below the new corner square use
+one band of height \(11\) with eleven such tiles. Fill the
+rest with width-\(11\) tiles. In the top strip to the left
+of the square use one band of width \(13\) with thirteen
+tiles of that width, again filling the rest with width-\(11\)
+tiles. The remaining \(143\times143\) square takes either
+orientation. Thus the same eight cells stay empty on the
+\(178\times180\) board with \(27\) or \(170\) width-\(13\)
+tiles. The corresponding matrices differ by one everywhere.
+
+\begin{corollary}\label{cor:table}
+Among sets of marked pairs satisfying the two conditions
+in Section~\ref{sec:transfer}, let \(D_*\) be the least sum
+of \(N^0_{rs}\) over all unmarked pairs. Then existence with
+the prescribed table can be decided in
+\(g(K,D_*,M)L^{O(1)}\) bit operations, with an optional
+orientation total. The number of records sufficient is at most
+\[
+             25(K+1)^2\bigl(6D_*+6(G+1)(J+1)M+2\bigr)^2 .
+\]
+\end{corollary}
+\begin{proof}
+Enumerate sets of marked pairs, in time depending only on \(K\)
+apart from the bit cost of the arithmetic. Use a minimizing
+choice. By Theorem~\ref{th:matrix} the unmarked grids number
+at most \(D_*+(G+1)(J+1)M\). Apply Theorem~\ref{th:shorten}
+and Section~\ref{sec:read}.
+\end{proof}
+
+\begin{example}\label{ex:cycle}
+Here is a simultaneous transfer with intermediate labels.
+Take \(a=30,b=23,W=1502,H=1516\). The two minimizing products
+are \(2\times16\) and \(16\times2\). On the \(50\times66\)
+anchor board both label cycles run \(0,2,1,0\), and both wall
+paths run from zero to two. Mark the pair of jumps \(2,2\).
+It gives targets of size \(3\times4\). Put nine of them at
+\((3\pi_j,4j)\), \(0\le j<9\), for
+\[
+                    \pi=(8,7,1,5,4,3,2,6,0).
+\]
+The remaining boxes are as follows.
+\begin{center}
+\begin{tabular}{ccll}
+\toprule
+Lower left&Anchor size&Horizontal edge&Vertical edge\\
+\midrule
+\((27,16)\)&\(10\times4\)&\(2\to1\)&\(0\to2\)\\
+\((37,16)\)&\(10\times4\)&\(1\to0\)&\(0\to2\)\\
+\((47,16)\)&\(3\times4\)&\(0\to2\)&\(0\to2\)\\
+\((12,36)\)&\(3\times13\)&\(0\to2\)&\(2\to1\)\\
+\((12,49)\)&\(3\times13\)&\(0\to2\)&\(1\to0\)\\
+\((12,62)\)&\(3\times4\)&\(0\to2\)&\(0\to2\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first nine positions follow the permutation example of
+\cite[Section~4]{Packets}. Here each long return uses two
+successor edges. The four entries at \(j=1,2,6,7\) form a
+cycle. Subtract the entries at \(2,7\), adding one unit of
+weight at \(1,6\). After closing the slots, the two heavier
+boxes start at \((18,4)\) and \((3,24)\). The other five
+surviving entries stay in place. Both layouts have \(3300\)
+tiles, of which \(290\) have width \(23\). Every mixed entry
+is eight. Two \(2\times2\) vacancies with lower corners
+\((180,274),(540,642)\) move to the other two corners
+\((180,642),(540,274)\).
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[diagram]
+\foreach \off/\state in {0/0,7/1}{
+ \begin{scope}[xshift=\off cm,x=.109cm,y=.083cm]
+ \draw[frame,fill=mist] (0,0) rectangle (50,66);
+ \foreach \x in {3,6,...,24} \draw[fine,ink!30] (\x,0)--(\x,36);
+ \foreach \y in {4,8,...,32} \draw[fine,ink!30] (0,\y)--(27,\y);
+ \draw[soft] (0,16)--(27,16) (0,20)--(27,20) (12,0)--(12,36) (15,0)--(15,36);
+ \draw[edge,fill=ink!70] (27,16) rectangle (37,20);
+ \draw[edge,fill=ink!70] (37,16) rectangle (47,20);
+ \draw[edge,fill=ink!70] (12,36) rectangle (15,49);
+ \draw[edge,fill=ink!70] (12,49) rectangle (15,62);
+ \draw[edge,fill=sand] (47,16) rectangle (50,20);
+ \draw[edge,fill=sand] (12,62) rectangle (15,66);
+ \foreach \x/\y in {8/0,5/3,4/4,3/5,0/8}
+   \draw[edge,fill=sand] (3*\x,4*\y) rectangle ++(3,4);
+ \ifnum\state=0
+   \foreach \x/\y/\lab in {7/1/+,1/2/-,2/6/+,6/7/-}{
+     \draw[edge,fill=sea] (3*\x,4*\y) rectangle ++(3,4);
+     \node[font=\scriptsize] at (3*\x+1.5,4*\y+2) {\(\lab\)};}
+   \node[panel,above] at (25,67) {Fifteen records};
+ \else
+   \foreach \x/\y in {6/1,1/6}{
+     \draw[edge,fill=sea] (3*\x,4*\y) rectangle ++(6,8);
+     \node[font=\small] at (3*\x+3,4*\y+4) {\(2\)};}
+   \node[panel,above] at (25,67) {Thirteen records};
+ \fi
+ \end{scope}}
+ \draw[ink,-Latex,line width=.85pt] (5.86,2.65)--(6.55,2.65);
+\end{tikzpicture}
+\caption{Example~\ref{ex:cycle} on a common anchor board.
+The dark barriers use four return edges. The signs at left
+refer to changes in weight. Each expanded target at right
+has two diagonal grids and a \(2\times2\) internal gap.}
+\label{fig:cycle}
+\end{figure}
+
+\section{Checks and limitations}\label{sec:checks}
+
+The reader was tested on \(200\) single-packet boards, including
+\(40\) with unequal jumps. A second check took square arrays
+of orders three through five with two marked cells in every
+row and column, as in Figure~\ref{fig:opening}. For every
+one of the \(2136\) arrays we computed the crossing signs
+directly from prefix counts. Physical disjointness gave the
+same decision, accepting \(1290\) arrays. We expanded all
+\(377\,208\) tiles in the accepted arrays and checked the
+vacancy tables, the type counts and their common increment.
+
+For jumps of magnitude two, the test of possible interior
+deletions on valid permutations of orders three through six
+gave \(1392\) legal and \(26\) blocked transfers. In \(36\) variants of the four-list cycle of
+Example~\ref{ex:cycle} we checked both packings by expanding
+\(520\,992\) tiles in total. In \(40\) pairs of packings
+the same fixed vacancies allowed a unit change in the common
+matrix increment. On sixteen boards with large binary parameters we checked
+\(704\) indexed tiles. The largest tile count had \(693\) bits. These are checks of the implementations. The general
+bounds follow from the proofs.
+
+The dependence on \(R\) in Theorem~\ref{th:main} matters
+when a proper common divisor has a very small modular return.
+Several copies of its transition can then occur in the same
+gap. They need not give a single ordered list of disjoint
+slots. The proof neither bounds such lists in general nor
+settles the complexity of unrestricted pallet loading.
+
+Nazeeh Abdul-Hadi selected the binary packing problem and
+directed the investigation. \mbox{OpenAI} Codex developed the
+arguments, prepared the manuscript and figures, and wrote
+and ran the computational checks.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{Fixed}
+N.~Abdul-Hadi, \emph{A finite basis for pallet loading with
+one tile side fixed}, preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/28c782a5da23e6e3581323ea917476e654f3321c/problems/14-pallet-loading/fixed-side.tex}{Source at revision \texttt{28c782a5}}.
+
+\bibitem{Packets}
+N.~Abdul-Hadi, \emph{Diagonal packets for pallet loading},
+companion preprint (2026). Source \texttt{diagonal-packets.tex},
+SHA-256 prefix \texttt{77933462af1f9fe0}.
+
+\bibitem{Areas}
+N.~Abdul-Hadi, \emph{Matching vacancy areas in pallet loading},
+preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/28c782a5da23e6e3581323ea917476e654f3321c/problems/14-pallet-loading/inverse-areas.tex}{Source at revision \texttt{28c782a5}}.
+
+\bibitem{OneHole}
+N.~Abdul-Hadi, \emph{Orientation counts for rectangular tilings
+with one hole}, preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/7e4d9dbef56490e56260b198f5fe79e4e36976a1/problems/14-pallet-loading/one-hole-splits.tex}{Source at revision \texttt{7e4d9dbe}}.
+
+\bibitem{Corners}
+N.~Abdul-Hadi, \emph{Recursive pallet loading at two tight bar
+bounds}, preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/7e4d9dbef56490e56260b198f5fe79e4e36976a1/problems/14-pallet-loading/tight-corners.tex}{Source at revision \texttt{7e4d9dbe}}.
+
+\bibitem{Holes}
+N.~Abdul-Hadi, \emph{Short grid descriptions for tilings with
+prescribed holes}, preprint (2026).
+\href{https://github.com/nazeeh111/open-mathematics/blob/7e4d9dbef56490e56260b198f5fe79e4e36976a1/problems/14-pallet-loading/prescribed-holes.tex}{Source at revision \texttt{7e4d9dbe}}.
+
+\bibitem{Barnes}
+F.~W. Barnes, \emph{Packing the maximum number of \(m\times n\)
+tiles in a large \(p\times q\) rectangle}, Discrete Math.
+\textbf{26} (1979), 93--100.
+\href{https://doi.org/10.1016/0012-365X(79)90115-8}{doi:10.1016/0012-365X(79)90115-8}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 31 December 2026.
+
+\bibitem{Lenstra}
+H.~W. Lenstra, Jr., \emph{Integer programming with a fixed
+number of variables}, Math. Oper. Res. \textbf{8} (1983),
+538--548.
+\href{https://doi.org/10.1287/moor.8.4.538}{doi:10.1287/moor.8.4.538}.
+
+\bibitem{Marenco}
+J.~Marenco, \emph{Column (and row) generation algorithms for
+the pallet loading problem}, Discrete Optim. \textbf{59}
+(2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+\end{thebibliography}
+\end{document}

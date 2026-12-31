@@ -1,6 +1,6 @@
 # Research record and unresolved question
 
-Checked 30 December 2026. The new manuscripts are unrefereed. The full deterministic question remains open in this investigation.
+Checked 31 December 2026. The new manuscripts are unrefereed. The full deterministic question remains open in this investigation.
 
 ## Matching the statement
 
@@ -38,6 +38,8 @@ A later check covered 31 tips at [main 1b711e7](https://github.com/nazeeh111/ope
 
 On 30 December the repository scan covered 32 branch tips with [main at e1d2765](https://github.com/nazeeh111/open-mathematics/tree/e1d2765b8e0179e32bf91a955d946ac270055c89). It read 10,277 distinct text and source blobs totaling 317,112,367 bytes. A further check of issue 10116 and draft PR 10117 found no completed proof. TheoremDB and Clopen continued to list the deterministic question as open.
 
+On 31 December the statement search covered 32 branch tips, including [main at 8d9099c](https://github.com/nazeeh111/open-mathematics/tree/8d9099cdbe68e7a810d79dbcfc084352c42496db). It scanned 10,472 distinct text and source files for equivalent formulations. The [Formal Conjectures draft source](https://github.com/lyw-ops/formal-conjectures/blob/4951d0d54ae6b7079bf02159e9e14642c70e56ef/FormalConjectures/Randomstrasse/PhaseRetrieval.lean) still admitted the decisive statement. The issue, theorem trackers and random-matrix results above were checked again.
+
 No proof meeting the unrestricted statement was located in these checks. A search cannot exclude unpublished work or other formulations missed by indexing.
 
 ## Which random results apply
@@ -57,6 +59,10 @@ $$
 $$
 
 The desired denominator is $m$, with a strictly positive limit inferior. The all-dimension [two-circle examples](elliptic.pdf) require any universal exponential base to exceed $0.4784266948571$.
+
+The [tight-frame comparison](tilt.pdf) gives $\omega(T)\ge\omega(A)^2/\sqrt m$ with unit row norms and $T^\top T=((2m-1)/m)I$. Thus a universal exponential estimate on that family suffices. A counterexample in the unrestricted setting would give one among tight designs too, since a polynomial factor and squaring preserve the condition $\log(1/\omega)=o(m)$. The comparison need not preserve a proposed optimal exponential base.
+
+The [short-list result](dispersion.pdf) improves the previous volume bounds. At any aspect ratio bounded away from zero and one, at most $n$ blocks of a full-spark real $n$ by $m$ array suffice to certify that after every positive row scaling a listed volume is at most $\exp(-c\sqrt n)$ times the new root mean square. For the squared volume divided by its mean, the fraction below or equal to $e^{-u}$ is at least $e^{-Cu^2}$ for $1\le u\le c'\sqrt n$. Constants depend only on the aspect bounds. This counts small products. Even at $n=2m-1$, a path from one volume to another can require $m-1$ row changes.
 
 A separate [result on two determinants](spread.pdf) applies to every full-spark real array with the ratio of columns to rows bounded away from both zero and one. At the critical count the largest absolute determinant divided by the smallest is at least $\exp(c\sqrt m/\log m)$. This holds after every positive row scaling. A different argument shows that some absolute determinant is below the root mean square by a factor of at least $\exp(c' m^{1/3})$ for large $m$. A product of singular values can be small without an exponentially small factor. The two witnesses may also be many row exchanges apart. [Blanchi](https://hexagonmath.org/2612.09656v1) studies a related mean logarithmic deficit.
 

@@ -12,6 +12,21 @@ python3 -B -O four/verify.py
 
 The first command tests examples from each family, including the two implementations on all 35 bases in dimension four. The second checks the two limiting rates with outward rounding and rational inequalities over the full parameter ranges. The third verifies the global seven-measurement optimum by regenerating the normalized signs and checking each polynomial root and comparison. Expect the unique winning orbit to be class 6.
 
+## Check the short list or compare gains
+
+```sh
+python3 -B -O dispersion/verify.py dispersion/large/mod-24.json dispersion/large/list-24.json --require-bits 24
+python3 -B -O figures/blocks.py --check
+python3 -B -O tilt/performance.py
+python3 -B -O replay.py dispersion
+python3 -B -O replay.py tilt
+python3 -B -O replay.py tilt-noise
+```
+
+The first command checks a bound for all positive gain settings without enumerating over 16 trillion blocks. The second verifies the [selection diagram](figures/blocks.svg) against the exact block labels. The third checks the numerical inequalities for the two noise models in the seven-sensor example. The [list guide](dispersion/) shows how to regenerate the large examples, resume between dimensions and check the results independently. The [gain guide](tilt/) explains how to refine a trial and simulate noisy reconstructions. Only the last command above needs numerical packages.
+
+The [seven-gain demonstration](figures/gains.html) opens offline in a browser. To check the JavaScript arithmetic independently, run `python3 -B -O figures/check_gains.py` from a trusted checkout with Node.js 18 or newer on the path. It compares output with a signed permutation expansion and integer square roots at 2,230 settings. The continuous guarantee comes from the proof and the exact list certificate.
+
 ## Find a weak block or protect a list
 
 ```sh
@@ -116,6 +131,9 @@ The second command rechecks every stored orbit mask and rebuilds the integer scr
 | `replay.py independent` | All direction records, including those underlying the equal elliptic grids, using a separate column-side integer calculation. This can take hours. |
 | `replay.py amplification` | Checks all seven worst-case least-squares intervals and their input directions with C++17 acceleration. The single-record `--direct` alternative in [the decoder guide](decoder/) needs only the standard library. |
 | `replay.py paley` | Compiles the two integer checkers, verifies the orbit data and replays the screen and final characteristic polynomial tests at 29 and 37 with 128 candidates for refinement. |
+| `replay.py dispersion` | Recheck the 26 short lists, independent exterior sums, three large examples and figure values. |
+| `replay.py tilt` | Reproduce the gain intervals, independent audit, exact noise comparison, a sharp family and the displayed numbers. |
+| `replay.py tilt-noise` | Independently replay the 20 simulation summaries with NumPy and SciPy. |
 | `replay.py spread` | Recompute the 16 witness comparisons and 13 exhaustive populations, audit the counts, check the printed values and verify the three list examples. |
 | `replay.py completion` | Eleven designs, the seven-sensor example, robustness and the simulation tables. |
 | `replay.py completion-large` | The four six-dimensional designs and their compressed proofs. |

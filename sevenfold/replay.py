@@ -14,12 +14,15 @@ C++17 compiler. No third-party Python modules or network access are used.
   python3 -B sheet.py family.json --size
   python3 -B two.py --k 8 > eight.json
   python3 -B verify.py eight.json --pieces 2 --minimum 8
+  python3 -B snakes.py --k 8 > paths.json
+  python3 -B physical.py paths.json --pieces 2 --minimum 8 --mirror
+  python3 -B path_check.py
   sh formal/check.sh
 
 The first command reproduces the explicit disks, verifies their physical
 maps and enumerates all integer grid targets for the 6,802-square disk.
 The staircase code checks 81 parameter pairs without expanding their cells.
-The --k option of two.py describes two disjoint congruent pieces. The upper
+The --k options of two.py and snakes.py give disjoint congruent pieces. The upper
 bound rules out an unbounded family on a single disk. Seven is not claimed.
 
 Each piece lists the lower-left vertices of its unit squares. A chart
@@ -36,6 +39,8 @@ the six physical surface maps on one list of distinct squares. Layers.lean
 and Six.lean verify the run tree and both tests excluding point contacts.
 The geometric disk argument is separate. TwoPanels.lean proves the
 corresponding surface coverage for arbitrarily many boxes on two pieces.
+PathPanels.lean verifies the reflected pair. PathJoin.lean checks the
+rank formula and recovers the factorization under the local chart conditions.
 Heights.lean proves that a staircase sign profile admits at most two
 proper heights of a given type. The reduction from arbitrary foldings
 at sufficiently large scale to those profiles is a geometric proof.
@@ -52,6 +57,9 @@ from tempfile import TemporaryDirectory
 
 import edges
 import join
+import illustrate
+import path_check
+import snakes
 import lean_input
 import physical
 import probe
@@ -151,6 +159,8 @@ def one(temp,cpp,extended):
     doc = normalized(dict(pieces=[list(sheet.cells(path))],charts=charts))
     sizes,seeds = check_maps(doc,1,6,temp/'six.json')
     expect(sizes==SIX and seeds==read(CERT/'six-6802-seeds.json'),'seed mismatch')
+    expect(illustrate.figure()==(ROOT/'six-boxes.svg').read_text(encoding='utf-8'),
+           'illustration differs from the spatial assignments')
     result = tours.process(seeds)
     expect(normalized(result)==read(CERT/'six-6802-tours.json'),'tour mismatch')
     expect({tuple(r['box']) for r in result['tours']}==set(SIX),'wrong intrinsic lengths')
@@ -182,7 +192,7 @@ def one(temp,cpp,extended):
 
     if cpp:
         programs = {}
-        for name in ('allboxes','contour','joins','slant'):
+        for name in ('allboxes','contour','joins','slant','path_census'):
             dest = temp/name
             process([os.environ.get('CXX','c++'),'-std=c++17','-O3',name+'.cpp','-o',str(dest)])
             programs[name] = str(dest)
@@ -199,6 +209,7 @@ def one(temp,cpp,extended):
                 p,c = sheet.make(read(CERT/(name+'.json')))
                 announce(name+'  '+process(run,outline_input(p,c)).splitlines()[-1])
     joined(programs if cpp else {})
+    paths(temp,programs if cpp else {},extended)
     announce('Rejected changed offsets, a repeated box, a damaged seed, a wrong seam, and a claim of seven.')
 
 
@@ -252,6 +263,85 @@ def joined(programs):
         expect(raw.endswith(f'{p} 1 0\n{p} -1 24\n'),'oblique cube control failed')
     announce('The two intact 629-square strips attain two boxes in exactly three placements.')
     announce('Excluded six oblique cases and recovered both positive controls.')
+
+
+def path_placements(census,left):
+    """Check the planar union and a physical map for every reported pose."""
+    found = set()
+    for line in census.splitlines():
+        if not line.startswith('Pose '):
+            continue
+        motion,dimensions = line.split('|')
+        r,s,u,v = key = tuple(map(int,motion.split()[1:]))
+        expect(key not in found and r in range(4) and abs(s)==1,'invalid path pose')
+        found.add(key)
+        right = []
+        for x,y in left:
+            y *= s
+            for _ in range(r):
+                x,y = -y,x
+            right.append((x+u,y+v))
+        thickness,a,b = map(int,dimensions.split())
+        expect(thickness==1 and left[0]==[1,0],'starting cell or thickness')
+        # The theorem permits either order of the chart axes. Use the chart
+        # only on the starting cell and propagate across the entire union.
+        for w,h in ((a,b),(b,a)):
+            seed = [physical.position(x,y,w+1,h+1,0,0) for x,y in ((1,0),(2,0),(1,1))]
+            try:
+                walk.check({'pieces':[left+right],'targets':[[[1,w,h],[seed]]]})
+            except ValueError:
+                continue
+            break
+        else:
+            raise ValueError('no disk and map for '+line)
+    expect(len(found)==256,'incomplete path placements')
+    announce('Reconstructed all 256 joined disks in the M=105 path census.')
+
+
+def paths(temp, programs, extended):
+    """Check the two unbranched paths and the attainment example."""
+    for m in (3,5,9,15,21,35,45,105):
+        for make in (snakes.generate,snakes.joined):
+            doc = normalized(make(m))
+            pair = make is snakes.generate
+            count = 2 if pair else 1
+            k = len(doc['charts'])
+            # Compute the coordinates independently from the rank r.
+            left = [[1+(r+1)//4+r//4,(r+2)//4+(r+3)//4] for r in range(8*m-1)]
+            right = [[y+(2*m if pair else -2),x] for x,y in left]
+            expected = [left,right] if pair else [left+right]
+            expect(doc['pieces']==expected, 'path coordinates')
+            d = [i for i in range(1,m+1) if m%i==0 and gcd(i,m//i)==1] if pair else [1]
+            expect(doc['charts']==[[2*i,4*(m//i),0,0] for i in d], 'path dimensions')
+            area,links,triples = verify.verify(doc,count,k)
+            expect(area==16*m-2 and links==16*m-4+(0 if pair else 8*m-3), 'path contacts')
+            dest = temp/f'path-{m}-{count}.json'
+            expect(physical.replay(doc,count,k,dest,mirror=pair)==(area,k),'path charts')
+            seeds = read(dest)
+            expect(walk.check(seeds,count,k)==(area,links,triples),'path seeds')
+            if pair and m==105:
+                expect(seeds==read(CERT/'paths-8-seeds.json'),'path certificate differs')
+                if programs:
+                    result=process([programs['joins']],join_input({'pieces':[left]}))
+                    expect(result==(CERT/'paths-105-census.txt').read_text(),'path join census')
+                    expect('Shapes 33\nSupport 1x256\nUpper 1\n' in result,'path support')
+                    if extended:
+                        path_placements(result,left)
+    reject(lambda: physical.replay(snakes.generate(3),2,2),'reflected pieces as translates')
+    reject(lambda: physical.replay(two.generate(3),2,2,mirror=True),'translates as reflected paths')
+    reject(lambda: snakes.joined(2),'invalid parameter')
+    reject(lambda: verify.verify(snakes.joined(3),1,2),'second box after joining')
+    wrong = snakes.generate(9)
+    wrong['charts'] = [[6,12,0,0]]
+    reject(lambda: physical.replay(wrong,2,1,mirror=True),'noncoprime path chart')
+    announce('Checked eight reflected path pairs and eight connected one-box joins.')
+    proof = (CERT/'path-census.txt').read_text()
+    if programs:
+        expect(process([programs['path_census']])==proof,'finite path census differs')
+        announce('Path census matched all 198 cases. No complementary pair of opposite colors.')
+    if extended:
+        expect(path_check.census()==proof,'independent path census failed')
+        announce('Independent three-dimensional transport reproduced all 1,179,808 starts.')
 
 
 def multiple(temp):
@@ -342,7 +432,7 @@ def family():
 if __name__=='__main__':
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--python-only',action='store_true',help='skip the C++ programs and exhaustive censuses')
-    p.add_argument('--extended',action='store_true',help='also expand three larger six-box outlines in C++')
+    p.add_argument('--extended',action='store_true',help='also expand three larger six-box outlines and check every path census row independently')
     args = p.parse_args()
     if args.extended and args.python_only:
         p.error('--extended needs the C++ verifier')

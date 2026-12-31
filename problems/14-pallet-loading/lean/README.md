@@ -52,6 +52,26 @@ The generic equivalence and thin-pallet lemma can also be checked
 independently using `lean PalletLoading.lean` with the bundled `Std`
 library.
 
+## Recovering omitted boxes
+
+[Paper](../forced-crossings.pdf) · [Word and replay](../replay-crossings.md#check-the-implementations)
+
+The physical proof below starts with panel data. The following Lean modules prove statements about the earlier reconstruction steps.
+
+- [ForcedCrossing](ForcedCrossing.lean) proves that a missed intersection would create a corner product of $-1$, including at a run endpoint. The theorem `screen_decoder` in `PalletLoading.ForcedCrossing` characterizes a unique common hidden target. It assumes valid ordered scans, matching ownership in the common region, a common choice of retained boxes, blocked shared triples and the local four-way sign rule.
+- [VisibleCuts](VisibleCuts.lean) and [RunRanks](RunRanks.lean) connect clipped end slots, monotonicity and facing sides to this test. [GraphRank](GraphRank.lean) uses coverage of the actual internal slots by the opposite family and disjoint neighbor intervals. [IndexedDecoder](IndexedDecoder.lean) proves the count, zero-based rank and offset formulas from the resulting graph. [Examples](CrossingExamples.lean) include switches at endpoints.
+- [ClippedOrder](ClippedOrder.lean) proves that recording gaps only up to $d+1$ preserves all comparisons and ties after shifts of at most $d$ steps. Its fixed-length formula determines the carry by comparing residues.
+- [DigitCarry](DigitCarry.lean) handles the signed integer equations. For $m$ rows of absolute sums at most $R$, at most $(2R+3)^m$ states occur at a layer. With $n$ variables there are $2^n$ simultaneous choices. The test for ending at zero requires right-hand sides that fit the digit budget. The more general `solve_iff` compares the terminal state to the remaining signed quotient. [Small tests](CarryExamples.lean) exercise both versions.
+
+After `lake build`, the commands below run the comparisons from the parent directory. [CrossingReplay](CrossingReplay.lean) reads the two bounding boxes of each run. It does not receive the omitted targets. The Python program supplies the run grouping and checks Lean's answers against the original layouts.
+
+~~~sh
+(cd .. && python3 -B audit_carry_lean.py)
+(cd .. && python3 -B audit_crossing_lean.py)
+~~~
+
+The 64 arithmetic comparisons included 521-bit budgets. The geometric replay checked 2,362 candidate pairs, 43 clipped endpoints and 1,030 recovered records across 32 layouts. The quantified proofs do not extract the scan hypotheses from arbitrary physical packings, prove the full geometric transfer, parse the binary file or establish the integer-hull bound, execution time or overall certificate size. These steps have separate mathematical arguments. The seven new proof modules and one additional example report used only standard axioms.
+
 ## Packets and their unions
 
 [Compare the Lean and Python readers](../replay-sweeps.md#replay-the-lean-readers) · [Geometric proof](../diagonal-packets.pdf)

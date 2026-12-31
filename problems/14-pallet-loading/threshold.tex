@@ -1,0 +1,1354 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=1.12in,includehead]{geometry}
+\usepackage{lmodern,amssymb,mathtools,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{url}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Smaller uniform length thresholds for pallet loading},pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\res}[2]{\langle #1\rangle_{#2}}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\comm}[2]{[x^{#1},y^{#2}]}
+\newcommand{\mm}{m_-}
+\newcommand{\mpo}{m_+}
+\newcommand{\OPT}{\mathop{\rm OPT}}
+\definecolor{ink}{HTML}{173149}
+\definecolor{deep}{HTML}{056455}
+\definecolor{sea}{HTML}{D9EAE6}
+\definecolor{sand}{HTML}{E7BA67}
+\definecolor{stone}{HTML}{F1F2F4}
+\tikzset{edge/.style={draw=ink,line width=.6pt},
+  arrow/.style={edge,-{Stealth[length=2.25mm]}},
+  dark/.style={edge,fill=deep}, light/.style={edge,fill=sea},
+  warm/.style={edge,fill=sand}, plain/.style={edge,fill=stone}}
+\setlength{\emergencystretch}{1.7em}
+\raggedbottom
+\allowdisplaybreaks[2]
+\title[Smaller uniform length thresholds]{Smaller uniform length thresholds for pallet loading}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{Primary 05B45, 68Q25. Secondary 52C15}
+\keywords{Pallet loading, rectangle packing, modular waste, integral dissection}
+\begin{document}
+\begin{abstract}
+For coprime tile lengths \(2\le a<b\), we show that the rounded
+Barnes bound decides every request strictly below the area floor
+when both pallet lengths are at least \(2\cdot10^6 ab\). In the
+same wall range the bound gives the exact optimum whenever the area
+remainder \(t\) modulo \(ab\) satisfies \(4t\ge 2ab+a^2\).
+For \(0<t<a\), if Barnes permits the area floor, then \(70\,000 ab\)
+suffices to pack one fewer tile.
+No unit residue is required. We give a placement rule for two lists
+of rectangular commutators. It charges for each term once, even
+when the two lists prescribe different orders. A common part of
+the allowed vacant area then supplies all corrections needed to
+match four types of rectangles. The construction permits direct
+access to individual tiles in polynomial bit time.
+\end{abstract}
+\maketitle
+
+\section{The count and the length threshold}
+
+An \(a\times b\) tile may be placed in either axis-parallel
+orientation on a \(W\times H\) pallet. Tiles may touch, and their
+interiors must be disjoint. How many fit? The decision version of
+this question with lengths and requested count in binary is
+Problem~55 of the Open Problems Project \cite{TOPP}.
+
+We take positive integer lengths with
+\[
+ 2\le a<b,\qquad \gcd(a,b)=1,\qquad P=ab,\qquad
+ WH=NP+t,\qquad 0\le t<P .
+\]
+These are normalized lengths. One can divide all lengths by the
+greatest common divisor of the tile lengths and round both pallet
+lengths down. Indeed, after division, rounding down the coordinates
+of every lower left tile corner preserves separation and containment
+because the offsets in those inequalities are integers. Thus integral
+placements suffice. Section~\ref{sec:reader} also treats the
+elementary case of a unit tile side.
+
+Write \(\res zm\) for the least nonnegative residue modulo \(m\).
+For \(m=a,b\) set
+\begin{equation}\label{eq:lower}
+ r_m=\res Wm,\qquad s_m=\res Hm,\qquad
+ D_m=\min\{r_ms_m,(m-r_m)(m-s_m)\}.
+\end{equation}
+Write \(D_*=\max(D_a,D_b)\). Barnes's bar bound \cite{Barnes}
+requires vacant area at least \(D_*\). Vacant area is congruent
+to \(WH\) modulo \(P\), so define
+\[
+ k_*=D_*+\res{WH-D_*}P,\qquad U=(WH-k_*)/P.
+\]
+Thus the optimum \(\OPT\) is at most \(U\le N\).
+A \emph{minimizing rectangle} for \(m\) has the two dimensions
+in a product realizing \(D_m\). Either choice in a tie is valid.
+
+\begin{theorem}\label{thm:main}
+Suppose \(W,H\ge2\cdot10^6P\). Then
+\[
+                    \min(U,N-1)\le\OPT\le U.
+\]
+In particular, when \(U<N\) the exact optimum is \(U\).
+When \(U=N\), the length requirement can be reduced to
+\(W,H\ge70\,000P\) if \(D_a=D_b=t>0\) and a minimizing rectangle
+for \(b\) has both sides at most \(a\). This includes every
+case with \(0<t<a\) and \(U=N\).
+\end{theorem}
+
+\begin{proof}[Proof of the inclusion]
+If \(U=N\) then \(D_m\le t\) and \(D_m\equiv t\pmod m\).
+When \(0<t<a\), this forces \(D_a=D_b=t\). Each factor in
+a positive product \(t\) is at most \(t\).
+\end{proof}
+
+The proof occupies Sections~\ref{sec:sweep}--\ref{sec:counts}.
+We also obtain an exact result for the last tile.
+\begin{theorem}\label{thm:exact}
+If \(W,H\ge2\cdot10^6P\) and \(4t\ge 2P+a^2\), then \(\OPT=U\).
+\end{theorem}
+The proof in Section~\ref{sec:exact} uses the same placement
+rule as Theorem~\ref{thm:main}. The difference is how we find
+room for a common rectangle inside a smaller allowance for vacant
+area. All length estimates here are sufficient thresholds.
+
+\begin{example}\label{ex:nonunit}
+For \(a=11,b=13\), take \(W=68+143p,\ H=80+143q\), with \(p,q\)
+nonnegative integers. The two minimizing rectangles are \(2\times3\)
+and \(3\times2\). Neither projection has a unit side even up to
+sign. The target loss for \(N-1\) is \(6+143=149\).
+We will see how these two small rectangles can represent a single
+physical loss, and why a further common rectangle can help when
+the two shapes differ much more.
+\end{example}
+
+\subsection{Relation to earlier bounds}
+Barnes \cite{Barnes} proved eventual exactness for fixed tile
+lengths. The uniform question allows the tile lengths to grow.
+The earlier constructions in \cite{Pallet,Walls} use projected
+boundary words and arrays of ordinary grids. In particular
+\cite{Walls} gives the first assertion with \(10^{23}\) in place
+of \(2\cdot10^6\). The prescribed-waste theorem of \cite{Walls}
+also reaches the area floor when \(U=N\), \(t>0\), both walls
+are at least \(10^{23}P\), and the area is at least
+\(10^{46}P^2\ceil{P/t}\). In Theorem~\ref{thm:exact}
+we reduce the wall requirement for large remainders and need
+no additional area hypothesis.
+
+Four grids can fall arbitrarily far below the rounded bound \cite{Growth}.
+For equal positive bar bounds the recursive constructions of
+\cite{Corners} address attainment of the upper count. In the
+special case of a unit residue on one axis for each modulus,
+\cite{Below} gives much shorter walls for the penultimate count.
+The unit hypotheses exclude Example~\ref{ex:nonunit}.
+Our aim is a length estimate independent of all four residues.
+
+We use the cyclic arrays, dyadic cuts and lattice method
+of \cite{Pallet,Walls}. The changes are in how we place
+out-of-order pairs, how we split the allowance for vacant area,
+and how we transfer area between units of length. Sorting strips
+by their reading widths will make the cuts at their boundaries
+especially simple. We include
+the details needed to check the constants.
+
+\section{Placing the pairs}\label{sec:sweep}
+
+A path is a word in east and north steps. For each \(m=a,b\)
+use a separate projection in which the east and north letters
+\(x,y\) satisfy \(x^m=y^m=1\), with no further relations.
+In a projected word, combine consecutive powers of the same
+letter and delete zero powers, all exponents read modulo \(m\).
+The usual reduced words in the free product of two cyclic groups
+give the normal form. Write
+\[
+       \comm uv=x^u y^v x^{-u}y^{-v}.
+\]
+A term is \(g\comm uv g^{-1}\). Its prefix \(g\) is a list of
+powers of single letters, with exponents of either sign. We
+count the powers, independently of their exponents.
+
+A step \emph{pure in \(m\)} has length divisible by the other
+tile length. For an exponent in projection \(m\), choose its unique
+such lift in \((0,P]\). For a power paired with its inverse, give
+the inverse the complementary length in \([0,P)\). These two lifts
+sum to exactly \(P\), even for zero exponents. A step of length
+zero may be omitted. Pure steps of different projections can cross
+in a rectangle tiled by one ordinary grid. A period can cross any
+pure step.
+
+\begin{lemma}[Placement in arbitrary order]\label{lem:sweep}
+Suppose that in each projection a list of \(n\) terms has
+product \(\comm WH\), and that the two lists are paired by any
+bijection. Suppose every prefix has at most \(h\) powers and
+put \(c=\ceil{h/2}\). For pair \(i\)
+suppose a packing is given on \(X_i\times Y_i\) with loss \(K_i\),
+where the two dimensions reduce to the two central exponents
+in each projection. The following wall lengths suffice to pack
+with total loss \(\sum_i K_i\).
+\begin{align}
+ W&\ge 2P+\sum_i\bigl(X_i+(5c+6)P\bigr),\label{eq:sweep}\\
+ H&\ge 2P+\sum_i\bigl(Y_i+(5c+6)P\bigr).\notag
+\end{align}
+\end{lemma}
+
+\begin{proof}
+We change the path \(x^W y^H\) into \(y^H x^W\), sweeping
+rectangles as we go. A northwest move replaces an east step
+followed by a north step by the two steps in reverse order.
+Each move covers the rectangle between the old and new paths.
+These rectangles have disjoint interiors by monotonicity.
+Collinear steps can be split and regrouped freely.
+
+\smallskip\noindent
+\emph{Preparing the path.}
+Combine consecutive powers of the same letter in each prefix.
+Its letters alternate, so it uses at most \(c\) powers of
+either letter. Write the lifted terms of projection \(a\),
+then those of projection \(b\), and finally lifts of \(y^H x^W\)
+using a pure step from each projection for each final power.
+A term contains at most \(c+1\) inverse pairs on each axis,
+each of total length \(P\). The final four steps cost at most
+\(2P\) on either axis. The remaining lengths needed to reach
+\(W,H\) are nonnegative multiples of \(P\). Place the remaining
+east steps at the left end of the word and the remaining north
+steps at the right. These are the supplies for later moves.
+
+To see that we can reach this path, reduce it in the opposite
+direction, by southeast moves. In either projection merge
+consecutive powers of the same letter, ignoring intervening
+steps of the other projection. Move the later east step left
+or the earlier north step right as appropriate. Every perpendicular
+crossing is between complementary pure steps. Any full period
+can be sent to its outer end, left for east and right for north.
+The reduced word in each projection is the reduction of
+\(\comm WH y^H x^W=x^W y^H\). Any north step still preceding
+an east step must therefore be in the opposite projection.
+Sorting leaves exactly \(x^W y^H\). Reversing this sequence
+gives the required preparation.
+
+\smallskip\noindent
+\emph{Passing a word.}
+From now on every move goes northwest. Periods already used
+go to the right end for east and to the left end for north,
+crossing any supply still there. An east step may travel right
+through an arbitrary word of the opposite projection directly.
+To move a north step of length \(v\le P\) to the right of such
+a word \(C\), bring a vertical period from the right supply to
+just after \(C\). Split it as \(P-v,v\). Move the first part
+left through \(C\), join it to the original \(v\), and send
+this period to the spent end on the left. The step of length
+\(P-v\) is pure in the same projection as \(v\). The total
+charge is one vertical period, independent of the length of \(C\).
+Figure~\ref{fig:transport} shows the operation. With the axes
+and the order reversed, moving a step to the left costs at most
+one horizontal period, and costs nothing for a north step.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.83cm,y=.67cm,font=\small]
+\draw[plain] (2,4) rectangle (7,5);
+\draw[plain] (3.9,2) rectangle (8.9,3);
+\draw[plain] (1,0) rectangle (6,1);
+\foreach \x/\y in {2/4,3.9/2,1/0}{
+\draw[edge] (\x+1.15,\y)--++(0,1) (\x+2,\y)--++(0,1)
+ (\x+3.7,\y)--++(0,1);
+\node at (\x+2.85,\y+.5) {\(C\)};}
+\draw[dark] (1,4) rectangle (2,5);
+\draw[warm] (7,4) rectangle (8.9,5);
+\draw[dark] (8.9,4) rectangle (9.9,5);
+\draw[dark] (1,2) rectangle (2,3);
+\draw[warm] (2,2) rectangle (3.9,3);
+\draw[dark] (8.9,2) rectangle (9.9,3);
+\draw[dark] (6,0) rectangle (7,1);
+\foreach \x/\y in {1/4,8.9/4,1/2,8.9/2,6/0}
+ \node[text=white] at (\x+.5,\y+.5){\(v\)};
+\node at (7.95,4.5){\(P-v\)};
+\node at (2.95,2.5){\(P-v\)};
+\draw[arrow] (7.95,3.92)--(2.95,3.08);
+\draw[arrow] (2.45,1.9) to[out=230,in=0] (-.2,.5);
+\node[right] at (10.15,4.5){Split the supply};
+\node[right] at (10.15,2.5){Move the complement};
+\node[right] at (10.15,.5){Release the period};
+\end{tikzpicture}
+\caption{Passing a north step to the right. The rows show word
+order. The two shaded pieces at the right in the first row form
+a single new vertical period.}
+\label{fig:transport}
+\end{figure}
+
+\smallskip\noindent
+\emph{Bringing mates together.}
+Take the last remaining term of the first list and move it right
+to just before its mate in the second. Move its rightmost power
+first, then the others in reverse order. Each passes only powers
+of the second projection. This costs at most \(2c+2\) vertical
+periods. In the adjacent terms move the second prefix left to
+just after the first prefix. Next move the trailing inverse of
+the first prefix right across the second commutator. These moves
+cost at most \(c\) horizontal and \(c\) vertical periods.
+
+Write \(x_1,y_1,\bar x_1,\bar y_1\) for the four lifts of the
+first commutator, with bars denoting lifts of inverse powers.
+Use index two for the second. Move \(x_2\) left to just after
+\(x_1\), then \(y_2\) left to just after \(y_1\). This costs at
+most two horizontal periods. The four leading steps now read
+\(x_1 x_2 y_1 y_2\). Their two sums are at most \(2P\), and are
+congruent to \(X_i,Y_i\) modulo \(P\).
+
+\smallskip\noindent
+\emph{The local move.}
+Bring in periods to increase the sums to \(X_i+2P,Y_i+2P\).
+This uses at most those lengths of additional supply. Cross
+the enlarged steps by putting the given packing at distance
+\(P\) from the four sides. Fill the frame by four strips of
+thickness \(P\), two of length \(X_i+P\) and two of length
+\(Y_i+P\), with the corner squares assigned cyclically.
+Every length \(l\ge P\) is a sum of nonnegative multiples of
+\(a,b\). Indeed choose \(0\le j<b\) with \(ja\equiv l\pmod b\).
+Then \(ja<P\le l\), so two ordinary grids suffice in each strip.
+
+Send the added periods to the spent ends. In each projection the
+interchanged central powers now cancel against their inverses.
+Reduce the complete pair by the northwest version of the merging
+rule, moving earlier east powers right or later north powers left.
+Send each full period to its spent end. The rest of the two
+lists is undisturbed. After the last pair the final four steps
+and any unused supplies sort directly into \(y^H x^W\).
+
+On either axis the initial lifts of the pair cost at most
+\((2c+2)P\), transport at most \((3c+2)P\), and the frame
+adds \(2P\) beyond the local dimension. This proves
+\eqref{eq:sweep}. Only the local packings contribute loss.
+\end{proof}
+
+\section{Rectangles representing the loss}\label{sec:local}
+
+A rectangle of positive dimensions \(u,v\) and prefix \(g\)
+represents \(g\comm uv g^{-1}\). Zero-area parts may be omitted.
+The positive product in \eqref{eq:lower} uses the empty prefix.
+For the complementary product take \(g=(x^u y^v)^{-1}\), since
+\(g\comm uv g^{-1}=\comm{-u}{-v}\). Additional rectangles with a
+side divisible by the modulus and empty prefix represent the
+identity. A cut into rectangles is made by either of the identities
+\begin{align}
+ \comm{u+w}v &=x^u\comm wv x^{-u}\comm uv,\label{eq:cuts}\\
+ \comm u{v+w}&=\comm uv y^v\comm uw y^{-v}.\notag
+\end{align}
+The right piece goes first in a vertical cut, and the lower piece
+first in a horizontal cut. The left or lower remainder inherits
+its prefix unchanged. In particular repeated cuts from the right
+or the top leave the remaining rectangle at its original depth.
+
+Identical rectangles in the two lists can be paired immediately.
+Take the local pallet to be that rectangle, entirely vacant.
+For unequal shapes we use the following variant of the cyclic
+array in \cite{Pallet,Walls}.
+
+\begin{lemma}[A local array]\label{lem:array}
+Let \(\mm,\mpo\) be the tile lengths in either order.
+Suppose \(N_i>E_i>0\) are multiples of \(\mm,\mpo\),
+respectively, with difference \(i\). Use a second such pair
+\(N_j,E_j\) with difference \(j\). For positive integers
+\(r,s,u,v\) with \(rs=uv\), two rectangles
+\[
+             ri\times sj,\qquad ui\times vj
+\]
+can be paired with local loss \(rsij\) and dimensions
+\begin{equation}\label{eq:local}
+              X=rE_i+uN_i,\qquad Y=sE_j+vN_j .
+\end{equation}
+The first rectangle belongs to \(\mm\) and needs at most two
+extra powers in its prefix. The second belongs to \(\mpo\).
+\end{lemma}
+
+\begin{proof}
+Modulo \(\mm\) the dimensions give \(-ri,-sj\), so append
+\(x^{ri}y^{sj}\) to the first prefix. This conjugates the negative
+commutator back to the positive one. Modulo \(\mpo\) the dimensions
+give \(ui,vj\).
+
+Let \(g=\gcd(r,u)\), \(h=\gcd(s,v)\). The product equality gives
+\(r=gR,\ u=gT,\ s=hT,\ v=hR\). Put
+\[
+   A=gN_i,\quad B=gE_i,\quad C=hN_j,\quad F=hE_j .
+\]
+Then \(X=RB+TA,\ Y=RC+TF\). Repeat the word consisting of
+\(T\) ones and \(R\) zeros. Let \(f_z,l_z\) count its ones and
+zeros before position \(z\), starting at position zero.
+For \(0\le p,q<R+T\) place a grid at
+\begin{equation}\label{eq:cyclic}
+ \bigl(pB+(A-B)(f_{p+q}-f_q),\
+       qF+(C-F)(l_{p+q}-l_p)\bigr).
+\end{equation}
+Use \(A\times F\) for a one at position \(p+q\) and
+\(B\times C\) for a zero. Successive positions in each row
+abut horizontally, and successive positions in each column
+abut vertically. Each line has the required total length.
+
+For completeness, compare \((p,q)\) and \((k,j')\) with \(p<k\).
+If \(q<j'\), failure of separation in both increasing directions
+would imply
+\[
+ f_{k+j'}-f_{p+q+1}<f_{j'}-f_q\le j'-q,\qquad
+ l_{k+j'}-l_{p+q+1}<l_k-l_p\le k-p.
+\]
+Adding the two strict integer inequalities contradicts
+\(f_z+l_z=z\). If \(q>j'\), failure of both separations gives
+\[
+ f_{p+q+1}-f_{k+j'}>f_q-f_{j'},\qquad
+ l_{k+j'+1}-l_{p+q}>l_k-l_p .
+\]
+Monotonicity forces \(p+q=k+j'\), and then both counts would
+increase at a single letter. Thus there is no overlap.
+Subtracting the grid area \((R+T)(TAF+RBC)\) from \(XY\) gives
+\(RT(A-B)(C-F)=rsij\).
+\end{proof}
+
+In Example~\ref{ex:nonunit}, use \(\mm=11,\mpo=13\),
+\(i=j=1,\ N_i=N_j=66,\ E_i=E_j=65\). The local dimensions
+are \(328,327\). The negative sign needed at modulus eleven
+is handled by the two extra powers. An additional \(11\times13\)
+rectangle is neutral in both lists and may be left entirely
+vacant. These two pairs have prefix lengths at most two.
+The requirements in \eqref{eq:sweep} are \(3771\) and \(3772\).
+For \(p=q=100\) the pallet has dimensions \(14\,368,14\,380\),
+so Lemma~\ref{lem:sweep} packs \(1\,444\,837\) tiles.
+The area floor is \(1\,444\,838\).
+
+\section{Matching equal total areas}\label{sec:match}
+
+We need a bound for many rectangles of one type, where type
+specifies the unit used on each axis. Work in those units, so
+all dimensions in this section are integers. The following
+version of the dyadic argument of \cite{Walls} allows a variable
+number of starting rectangles.
+
+\begin{lemma}\label{lem:match}
+Two lists of rectangles of equal positive total area, containing
+\(n\) rectangles altogether, can be cut into at most
+\[
+                   (3(s+4)+4)n
+\]
+pairs of equal area if \(2^s\ge16n\). Each resulting prefix
+adds at most five powers to its starting prefix.
+\end{lemma}
+
+\begin{proof}
+Call a power of two dyadic. In either list select a rectangle
+of largest area and use its longer side as width for choosing
+cuts. On every rectangle peel the largest dyadic width that
+fits, repeating at most \(s\) times. We may use rows instead
+of columns, with the actual coordinate axes unchanged. Keep the
+first strip of the selected rectangle as a reserve of width \(F\)
+and height \(h\). If the common total is \(Z\), then
+\[
+                Fh\ge Z/(2n),\qquad F\ge h/2 .
+\]
+Every cut leaves less than half the previous width. Thus the
+combined area of the remaining tails in the opposite list is
+less than \(Z/2^s\le Fh/8\).
+
+\smallskip\noindent
+\emph{Receiving tails.}
+Use the reserve to receive the opposite tails. We charge each
+tail according to its own area \(A\). Handle \(A\le F\) by
+placing a piece of area \(A\) in a row of height one. Use the
+current row until the next piece would not fit and then begin a
+new row. Every two consecutive rows together receive more than
+\(F\) units of area. If the sum for these tails is \(S\), the
+number of rows is less than \(2S/F+1\).
+
+For a tail \(x\times y\) of area \(A>F\), choose the least
+dyadic \(G\) with \(A\le FG\). Then
+\[
+            G<2A/F\le h/4\le F/2.
+\]
+Since \(F,G\) are dyadic, \(F\ge4G\). We use at most four strips
+of width \(F\), each of dyadic height at most \(G\), as follows.
+
+Let \(t_0\) be the least positive dyadic integer with
+\(t_0^2 F\ge xG\). Then \(t_0\le G\). Put \(u_0=G/t_0\)
+and write \(x=x_0+r,\ y=y_0+v\) with \(x_0,y_0\) multiples of
+\(t_0,u_0\) and remainders \(0\le r<t_0,\ 0\le v<u_0\).
+Cut along these two lines. The areas
+\[
+     x_0y_0,\quad x_0v,\quad r y_0,\quad rv
+\]
+are divisible by the respective heights \(G,t_0,u_0,1\).
+The required widths are at most \(F\). For the second term use
+\(xu_0\le Ft_0\). For the third, if \(r>0\) then \(t_0>1\),
+so minimality gives \(t_0^2y<4G^2\le FG\), hence
+\(t_0 y\le Fu_0\). The first and last bounds follow from
+\(xy\le FG\) and \(rv<G\). The height used is at most
+\(4G<8A/F\). Adding the charges for both sizes of tails gives
+a total height strictly less than \(h+1\), hence at most \(h\).
+
+\smallskip\noindent
+\emph{Reading in decreasing order of width.}
+Any unused strip end has dyadic height, and the remaining
+reserve, if any, has dyadic width. Every remaining rectangle
+therefore has a dyadic side. Call this the reading width.
+There are at most \((s+4)n\) such rectangles in total, counting
+the reserve remainder in place of the original reserve.
+
+In each list sort the rectangles by nonincreasing reading width.
+This order is used solely to pair pieces. The projected products
+keep the order of the cuts in \eqref{eq:cuts}.
+Read each rectangle row by row from its upper right corner,
+in the direction of its reading width. Mark all rectangle
+boundaries in both readings on a common interval of area.
+These marks give at most \((s+4)n\) intervals.
+
+Consider an interval with reading widths \(w\le W'\). The start
+of each of its two rectangles is a multiple of its own reading
+width, since every preceding width was a dyadic multiple of it.
+The same holds for the end of each rectangle. As \(w\mid W'\),
+both endpoints of the overlap are multiples of \(w\). They are
+therefore whole-row boundaries in the narrower reading. In the
+wider reading the interval cuts out at most an initial row end,
+a block of full rows and a final row beginning. All three areas
+are multiples of \(w\), so each part can be paired with whole
+rows on the narrower side. This gives at most three pairs per
+interval, besides the at most \(4n\) tail pairs.
+
+Each initial strip takes one cut from an unchanged remainder.
+The reserve contributes at most two more cuts. Taking a block
+of rows or a piece of a row costs at most two further powers,
+since subsequent cuts from the same end leave the remainder
+prefix unchanged. Tail cuts use at most two powers. This proves
+the depth estimate.
+\end{proof}
+
+\section{Two units of length}\label{sec:units}
+
+If we use only unit lengths in Lemma~\ref{lem:array}, the
+dimension \(X\) in \eqref{eq:local} may contain a multiple of
+\(P\) for every unit of width in the matched pieces. We choose
+two different measuring units. One will be efficient on long
+intervals. The other will occur only on short intervals.
+
+\begin{lemma}\label{lem:basis}
+For an integer \(1\le D<a\), there are a sign
+\(\epsilon=\pm1\) and positive integers \(d,e,z_d,z_e\) with
+\begin{gather}
+ i+\epsilon b z_i\equiv0\pmod a\quad(i=d,e),\qquad
+ d z_e-e z_d=a,\qquad \gcd(d,e)=1,\label{eq:basis}\\
+ L=de\le D,\qquad z_d/d\le 13a/(8D),\qquad z_e/e\le2a/L .
+ \label{eq:basisbounds}
+\end{gather}
+The two columns are distinguished by position even if \(d=e=1\).
+\end{lemma}
+\begin{proof}
+Use the short-vector argument in \cite{Walls}. Put
+\(k=\fl{\sqrt D}\). Among the \(k+1\) residues of \(b^{-1}t\)
+modulo \(a\), for \(0\le t\le k\), two have circular distance
+at most \(a/(k+1)\). Their difference supplies a sign \(\epsilon\)
+and integers \(l,z,r\) such that
+\[
+    1\le l\le k,\qquad 1\le z\le a/(k+1),\qquad
+    l+\epsilon b z=ar .
+\]
+Divide all three by \(\gcd(r,z)\). In coordinates \((r,z)\)
+the column is now primitive and can be completed by B\'ezout's
+identity to an integral basis with determinant one, with this
+column in either position. In coordinates \((ar-\epsilon bz,z)\)
+the determinant becomes \(a\).
+
+Set \(\theta=8/13\), so \(\theta+\theta^2<1\).
+If \(al\ge\theta Dz\), place this column first, so \(d=l,\ z_d=z\).
+Add a multiple of the first column to the second to arrange
+\(1\le e\le d\). Then \(de\le D\), \(z_d/d\le a/(\theta D)\),
+\(e z_d\le a\), and \(z_e=(a+e z_d)/d>0\).
+Otherwise place it second, with \(e=l,\ z_e=z\). Choose the
+first column so \(1\le z_d\le z_e\). Now
+\(e<\theta D z_e/a<\theta\sqrt D\), whence
+\[
+   d=(a+e z_d)/z_e,\quad
+   de\le ae/z_e+e^2<(\theta+\theta^2)D,\quad
+   z_d/d\le z_e^2/a\le a/D .
+\]
+Again \(e z_d\le a\), proving the last bound in
+\eqref{eq:basisbounds}. The lattice projects onto every integer
+in the first coordinate since \(a,b\) are coprime. Thus \(d,e\)
+are coprime.
+\end{proof}
+
+For each column use the following multiples in
+Lemma~\ref{lem:array}.
+\begin{equation}\label{eq:choices}
+\begin{array}{ccccc}
+ \epsilon & \mm&\mpo&N_i&E_i\\ \hline
+ +1&a&b&b z_i+i&b z_i\\
+ -1&b&a&b z_i&b z_i-i
+\end{array}
+\end{equation}
+Both entries are positive since \(i\le L<a<b\).
+If two matched widths \(w,w'\) are measured in unit \(i\),
+the local width is bounded by
+\begin{equation}\label{eq:width}
+       X\le (w+w')b z_i/i+\max(w,w').
+\end{equation}
+The height has the same estimate with its own unit.
+
+\subsection{Making signed cuts with positive pieces}
+
+We now work with two lists of rectangles of equal total area.
+In addition each list has an identical reserve rectangle.
+These reserves are already included in the loss allowance.
+Whenever the argument requests a common box, cut identical
+boxes from the two reserves. Unused parts can be paired identically.
+
+For every length \(x\) define
+\begin{equation}\label{eq:small}
+ x_e=e\res{x e^{-1}}d,\qquad x_d=x-x_e .
+\end{equation}
+Use \(x_e=0\) when \(d=1\). Then \(0\le x_e<L\), \(d\mid x_d\).
+A possibly negative \(x_d\) is the price of keeping \(x_e\)
+short. We show how to use the expression without cutting a
+negative rectangle.
+
+Consider a rectangle \(x\times y\) in one list. When \(x_e\le x\),
+simply cut off a right strip of width \(x_e\). If \(x_e>x\),
+request a common box \(x_e\times y\). Pair the given rectangle
+identically with the rightmost \(x\times y\) part of the
+\emph{opposite} box. This leaves width \(x_e\) on the original
+side and width \(x_e-x\), a multiple of \(d\), on the opposite
+side. Figure~\ref{fig:negative} shows this cut. When \(y\) exceeds
+the available strip height, split it first, taking multiples of
+\(d\) from the top until the final part fits. Only that part
+can have nonzero \(e\)-component, equal to \(y_e\).
+
+Apply the same rule to heights of all pieces just obtained,
+keeping their width units. A common box for a negative height
+component has height \(y_e\). If its width needs splitting,
+use multiples of the assigned width unit. The resulting pieces
+have one of four types \(ee,ed,de,dd\), the first letter for
+the width unit. Take differences of areas, first list minus
+second. For an input rectangle in the first list the contributions
+are precisely \(x_i y_j\) in type \(ij\). A rectangle in the
+second contributes their negatives. The identical pairs already
+removed have zero difference.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.62cm,y=.53cm,font=\small]
+\draw[warm] (0,0) rectangle (3,4);
+\draw[dark] (5,0) rectangle (12,4);
+\draw[light] (15,0) rectangle (19,4);
+\draw[warm] (19,0) rectangle (22,4);
+\node at (1.5,2) {\(x\)};
+\node[text=white] at (8.5,2) {\(x_e\)};
+\node at (17,2) {\(x_e-x\)};
+\node at (20.5,2) {\(x\)};
+\node[left] at (0,2){\(y\)};
+\node[above] at (1.5,4.1){Given};
+\node[above] at (8.5,4.1){Same list};
+\node[above] at (18.5,4.1){Other list};
+\draw[edge] (1.5,-.12)--(1.5,-.95)--(20.5,-.95)--(20.5,-.12);
+\node[fill=white] at (11,-.95) {Identical pair};
+\end{tikzpicture}
+\caption{A negative width component. The two reserve boxes have
+equal size. After pairing the two end pieces, the width difference
+of the surviving boxes is still \(x\).}
+\label{fig:negative}
+\end{figure}
+
+\subsection{Balancing all four types}
+
+Let \(C_{ij}\) be the area difference in type \(ij\). Their sum
+vanishes. Type \(ee\) uses areas divisible by \(e^2\), and
+all the other types are divisible by \(d\). Thus \(C_{ee}\)
+is divisible by \(eL\), and likewise \(C_{dd}\) by \(dL\).
+The mixed entries are divisible by \(L\). Define
+\begin{equation}\label{eq:balances}
+ T=C_{ee}/L,\qquad
+ \lambda=(C_{ee}+C_{ed})/L,\qquad
+ \mu=(C_{ee}+C_{de})/L.
+\end{equation}
+In particular
+\[
+   \lambda=L^{-1}\sum\pm x_e y,\qquad
+   \mu=L^{-1}\sum\pm x y_e,\qquad
+   T-\lambda-\mu=C_{dd}/L .
+\]
+Choose an \(e\)-multiple \(A\equiv\lambda\pmod d\), and put
+\(B=T-A\). Then \(B\) is an \(e\)-multiple and
+\(B\equiv\mu\pmod d\). Four transfers suffice.
+\begin{equation}\label{eq:transfers}
+\begin{array}{cccc}
+\toprule
+\text{From}&\text{To}&\text{Signed amount in units of }L&
+\text{Common box}\\ \midrule
+ ee&de&A&L\times |A|\\
+ ee&ed&B&|B|\times L\\
+ ed&dd&\lambda-A&L\times|\lambda-A|\\
+ de&dd&\mu-B&|\mu-B|\times L\\
+\bottomrule
+\end{array}
+\end{equation}
+For a positive transfer place the copy on the first side in
+the destination type and the opposite copy in the source type.
+For a negative transfer reverse the assignments. Zero transfers
+need no box. Both assignments are possible since \(L\) is a
+multiple of both units. A box may be split along its other side
+in multiples of the fixed unit there. The transfers subtract
+\(A+B=T\) from the \(ee\) difference in units of \(L\), and
+subtract \(\lambda,\mu\) from the corresponding row and column
+sums. Thus all four differences vanish.
+
+We can now match separately within each type by
+Lemma~\ref{lem:match}, after dividing lengths by the assigned
+units. Each matched pair is handled by Lemma~\ref{lem:array}
+or by leaving identical rectangles empty. The next sections
+verify that all these operations fit the reserves.
+
+\section{The common reserve}\label{sec:reserve}
+
+For Theorem~\ref{thm:main} our target loss is
+\begin{equation}\label{eq:loss}
+                    K=\max(k_*,P+t).
+\end{equation}
+This is exactly the loss for the lower count in
+Theorem~\ref{thm:main}. We first reduce all shapes to a size
+controlled by the shorter tile length \(a\).
+
+\begin{lemma}\label{lem:core}
+After at most four identical pairs have been set aside, the
+remaining lists can each consist of at most two rectangles of
+common total area \(S\), where
+\[
+                     3a^2/4\le S\le13a^2/4 .
+\]
+In each list one designated rectangle has both dimensions at
+least \(\ceil{a/2}\). On either axis the largest dimension
+in one list plus the largest in the other is at most \(19a/4\).
+\end{lemma}
+
+\begin{proof}
+In projection \(b\) start with the minimizing rectangle and
+a rectangle \(b\times((K-D_b)/b)\), ignoring empty parts.
+We have \(D_a\le a^2/4<P\), since the minimizing product
+uses sides of sum at most \(a\). If \(D_b<P\), then \(K<2P\).
+Otherwise \(k_*=D_b+\res{WH-D_b}P\) is at least \(P+t\),
+so \(K<D_b+P\). In both cases the extra height is less
+than \(2a\).
+
+Designate a largest rectangle by area. Its area is at least
+\(P/2\), so both of its dimensions are at least \(a/2\).
+For the minimizing rectangle this follows because each dimension
+is at most \(b\), and for the extra rectangle its width is \(b\).
+Reduce each designated dimension to \([a/2,3a/2)\) by removing
+multiples of \(a\). Reduce each dimension of the other rectangle,
+if present, to \([0,a)\).
+
+If the area sum is already at least \(3a^2/4\), keep these
+choices. Its upper bound is \((3a/2)^2+a^2\).
+If the sum is smaller, restore \(a\) to one reduced dimension
+of the designated rectangle whenever possible. This adds at
+least \(a^2/2\) to a sum already at least \(a^2/4\), and gives
+a new sum less than \(3a^2/4+3a^2/2=9a^2/4\).
+If neither designated dimension was reduced, use the original
+two rectangles without any cuts. Their sum is at least \(P\)
+and less than \(3a^2/2\), since the larger original area is
+then less than \(3a^2/4\). In this last case \(b<3a/2\) and
+the extra height, if present, is less than \(3a/4\).
+
+Make only the final cuts, first the right strip and then
+the top strip. Each removed rectangle has a side divisible
+by \(a\). Supply an identical rectangle with empty prefix
+in projection \(a\). The remaining part of that list consists
+of its minimizing rectangle and \(a\times((S-D_a)/a)\).
+This extra rectangle is designated. Its height is integral
+since \(S\equiv WH\pmod a\), and is at least \(a/2\).
+
+Without restoration the largest dimensions in the two lists
+are bounded by \(13a/4\) and \(3a/2\). With restoration they
+are bounded by \(9a/4\) and \(5a/2\). This proves the final
+claim.
+\end{proof}
+
+\subsection{All residues}
+
+Assume \(a\ge2888\). Apply Lemma~\ref{lem:basis} with
+\(D=\fl{a/76}\), so \(L\le a/76\).
+From the upper right of each designated rectangle take a square
+of side
+\[
+                 \rho=\ceil{a/2}-L .
+\]
+Cut off a top strip of height \(\rho\) first, then take the
+square from its right end. Every side left in these two
+designated rectangles has length at least \(L\). Thus negative
+components in \eqref{eq:small} can only occur in the other
+rectangle of each list, apart from the last part of a split
+made for such a correction.
+
+Divide each square at width \(17L\) from the left. Each vertical
+request takes a strip of width at most \(L\) from the left
+part, then cuts off the required height. Each horizontal request
+takes a strip of height at most \(L\) from the right part, then
+cuts off the required width. Pair the unused ends identically.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.67cm,y=.59cm,font=\small]
+\draw[plain] (0,0) rectangle (10,10);
+\foreach \x/\w/\y in {0.8/.7/4,1.5/.9/1,2.4/.6/6,3/.9/2.5,3.9/1.1/5}{
+ \draw[edge] (\x,0) rectangle ++(\w,10);
+ \draw[light] (\x,\y) rectangle (\x+\w,10);}
+\foreach \y/\h/\x in {1.5/.8/7,2.3/1/6,3.3/.6/8,3.9/1/5.5,4.9/.8/7.5,5.7/1/6,6.7/.6/7,7.3/1/5.8,8.3/.9/6.8,9.2/.8/7.5}{
+ \draw[edge] (5,\y) rectangle ++(5,\h);
+ \draw[warm] (\x,\y) rectangle (10,\y+\h);}
+\draw[edge,line width=1pt] (5,0)--(5,10);
+\node[above] at (2.5,10.1) {Vertical};
+\node[above] at (7.5,10.1) {Horizontal};
+\node[below] at (2.5,-.1){\(17L\)};
+\node[below] at (7.5,-.1){\(\rho-17L\)};
+\node[left] at (0,5){\(\rho\)};
+\begin{scope}[shift={(12.5,1.8)}]
+\foreach \x/\y/\s in {0/5/ee,5/5/de,0/0/ed,5/0/dd}{
+ \draw[plain] (\x,\y) rectangle ++(1.8,1.5);
+ \node at (\x+.9,\y+.75){\(\s\)};}
+\draw[arrow] (1.9,5.75)--node[above]{\(A\)}(4.9,5.75);
+\draw[arrow] (1.9,.75)--node[above]{\(\lambda-A\)}(4.9,.75);
+\draw[arrow] (.9,4.9)--node[left]{\(B\)}(.9,1.6);
+\draw[arrow] (5.9,4.9)--node[left]{\(\mu-B\)}(5.9,1.6);
+\end{scope}
+\end{tikzpicture}
+\caption{Schematic cuts in both reserves. Pale ends
+can be paired immediately. The four arrows on the right show
+the signed transfers in \eqref{eq:transfers}.}
+\label{fig:reserve}
+\end{figure}
+
+\begin{lemma}\label{lem:account}
+The procedure uses at most \(17\) vertical and \(36\) horizontal
+requests. The four types can be formed with at most \(226\)
+rectangles altogether, with every \(d\)-side at most \(\rho\)
+and every \(e\)-side at most \(7L\).
+\end{lemma}
+\begin{proof}
+Vertically we can take chunks of length greater than
+\(\rho-L\ge a/2-2L>0.473a\), except for the final part.
+Horizontally the corresponding bound is
+\(\rho-18L\ge a/2-19L\ge a/4\).
+Indeed, rounding down to a multiple of the assigned unit loses
+less than \(L\). Use a final part whenever the remaining length
+already fits.
+
+Outside the squares there are at most six input rectangles.
+The sums of their widths and heights in each list satisfy the
+following bounds in units of \(a\).
+\begin{equation}\label{eq:sums}
+\begin{array}{c|cc}
+ \text{List}&\text{Widths}&\text{Heights}\\\hline
+ a&2.514&4.25\\
+ b&5.514&3.5
+\end{array}
+\end{equation}
+For the first list use \(3a-\rho\) for the width sum and
+\(a+13a/4\) for the height sum. For the second, in the
+restoration case the bounds are \(2(5a/2)+a-\rho\) and
+\(5a/2+a\). Otherwise both original dimensions after trimming
+are at most \(3a/2\) in each rectangle, giving even smaller
+bounds. Taking out a square does not increase the height sum.
+
+Only two input rectangles can require negative width corrections.
+Their heights are at most \(a\) and \(3a/2\), so at most
+\(3+4=7\) vertical requests suffice. For an ordinary width cut
+followed by a negative height component, the \(e\)-width takes
+at most one horizontal request and the \(d\)-width at most
+four or six, respectively. After a negative width correction,
+only the last vertical part can require a negative height
+correction, and both new widths are at most \(L\).
+Thus at most \(5+7=12\) horizontal requests are needed so far.
+
+Choose \(A\) with \(|A|<L\) and the sign of \(\lambda\),
+allowing zero. The signed differences in \eqref{eq:balances}
+are differences of nonnegative sums, and \(x_e,y_e<L\).
+Consequently
+\[
+     |T|\le6L,\quad |B|\le7L,\quad
+     |\lambda|\le4.25a,\quad |\mu|\le5.514a .
+\]
+Also \(|\lambda-A|\le\max(|\lambda|,L)\). The transfers take
+at most \(1+\ceil{4.25/0.473}=10\) vertical requests, and
+\(1+\ceil{4(5.514+7/76)}=24\) horizontal ones. These counts
+give the required \(17,36\). They fit by the choice of the
+division and \(36L\le\rho\). Figure~\ref{fig:reserve} shows
+the two directions.
+
+Before imposing the length limit on \(d\)-sides, each negative
+width request gives two pieces. Only the last height part of
+an input can split again under an ordinary height cut. This
+adds at most two pieces per such input. An input with ordinary
+cuts on both axes gives at most four pieces. Thus
+\(2\cdot7+4\cdot6\) covers these outputs. Horizontal corrections
+add at most \(2\cdot12\), and transfers at most \(2(10+24)\).
+This totals \(130\). All \(e\)-lengths are at most \(7L\).
+
+Only ordinary cuts on both axes can leave a \(d\)-side longer
+than \(\rho\). Split such sides in multiples of \(d\) with
+capacity greater than \(c=0.473a\). For an original \(x\times y\)
+the piece of type \(dd\) adds at most \(xy/c^2+(x+y)/c\) pieces
+beyond its initial one. This follows by multiplying \(1+x/c\)
+by \(1+y/c\). The two mixed types add at most another
+\((x+y)/c\). The two area sums and \eqref{eq:sums} bound the
+total increase by
+\[
+             6.5/0.473^2+2\cdot15.78/0.473<96 .
+\]
+This proves the assertion.
+\end{proof}
+
+\subsection{Equal positive minima}
+
+Now suppose \(D_a=D_b=t>0\) and the chosen minimizing
+rectangle for \(b\) has both sides at most \(a\). We use
+the two minimizing rectangles as the entire input and add
+a common \(a\times b\) reserve. This is valid because it
+is neutral in each projection and \(K=P+t\).
+When \(a\ge144\), put \(D=\fl{a/9}\), so \(L\le a/9\).
+Let \(m\in\{0,1,2\}\) count the inputs with negative width
+component \(x_d\). Reserve width \((m+2)L\) for vertical
+requests and the remaining width for horizontal ones.
+
+\begin{lemma}\label{lem:small}
+At most four vertical and nine horizontal requests suffice.
+There are at most \(22\) rectangles in the four types,
+with every \(d\)-side at most \(a\) and every \(e\)-side
+at most \(2L\).
+\end{lemma}
+\begin{proof}
+Limit vertical requests to height \(a\). All input heights fit.
+Choose \(A\) as in Lemma~\ref{lem:account}. The differences
+in \eqref{eq:balances} come from one positive and one negative
+summand, so
+\[
+ |T|\le L,\qquad |B|\le2L,\qquad |\lambda|,|\mu|\le a .
+\]
+Thus \(|\lambda-A|\le a\). The vertical requests are the \(m\)
+width corrections and at most two transfers.
+
+Horizontally a split into multiples of either unit can take
+chunks of length greater than \(a-(m+3)L\ge(6-m)a/9\),
+except for the final part. For each negative width correction,
+both surviving widths are at most \(L\), so a height correction
+needs at most two requests. For an ordinary width cut one
+has \(m\le1\). The \(e\)-part fits, and the \(d\)-part takes
+at most two requests. A horizontal transfer for \(B\) fits
+in one piece. Since \(|\mu-B|\le11a/9\), the other transfer
+takes at most two pieces when \(m=0\), and at most three
+otherwise. The bounds are collected below.
+\[
+\begin{array}{c|ccc}
+  m & \text{Height corrections}&\text{Horizontal transfers}
+      &\text{Total horizontal requests}\\\hline
+ 0&6&3&9\\
+ 1&5&4&9\\
+ 2&4&4&8
+\end{array}
+\]
+These fit since \(9L\le a<b\). Each input contributes at most
+four pieces after a negative width correction, and at most
+six otherwise, including any height corrections. Add two
+pieces per transfer request, including the two vertical ones.
+The three bounds are \(12+2\cdot5,\ 10+2\cdot6,\ 8+2\cdot6\).
+The construction has the stated side limits.
+\end{proof}
+
+\section{The final estimates}\label{sec:counts}
+
+\subsection{Prefix lengths}
+Initial prefixes have at most two powers. The preliminary peeling
+leaves the retained rectangle unchanged in prefix. Both ordinary
+signed cuts together with the length limits add at most one power
+per axis. Indeed the \(e\)-part takes one cut, while the \(d\)-part
+is the remainder and can incur one power when split into chunks.
+The part left outside a chosen square has incurred at most one
+additional power for the top strip. Thus ordinary outputs need
+at most five powers before matching.
+
+The square itself adds two powers. Selecting a common box adds
+at most three more, including the division between directions.
+For a vertical request in the left part the division adds
+nothing, so the box costs only two further powers. A subsequent
+ordinary height cut may add one. In a negative correction the
+input piece is paired immediately. The surviving rectangles
+come from the new common box, either the entire box or its
+unchanged remainder. Thus before applying Lemma~\ref{lem:match}
+the pieces have at most \(2+2+3=7\) powers. Directly paired
+pieces from these cuts can require one further power.
+With the full \(a\times b\) reserve of Lemma~\ref{lem:small}
+there is no square extraction and the reserve starts with empty
+prefix. The corresponding bound before matching is four.
+
+Lemma~\ref{lem:match} adds at most five powers and the sign in
+Lemma~\ref{lem:array} adds two. Consequently the general case
+allows \(h=14\) in Lemma~\ref{lem:sweep}, and equal positive
+minima in the specified range allow \(h=11\). The overhead per
+pair is respectively \(41P\) and \(36P\).
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Consider first \(a\ge2888\) in the unrestricted case.
+For each of the four types apply Lemma~\ref{lem:match}
+in its own units. Take \(s=12\) since \(2^{12}\ge16\cdot226\).
+The number of pairs from this step is at most \(52\cdot226\).
+Each reserve request adds at most one identical pair for the
+unused end and at most one for a negative component. There are
+also at most two final reserve remainders and four initial
+pairs from Lemma~\ref{lem:core}. Thus the total is at most
+\[
+               52\cdot226+2(17+36)+6=11\,864 .
+\]
+
+Here \(D=\fl{a/76}\ge38\), so \(a/D<76(1+1/38)=78\).
+For \(d\)-lengths, \eqref{eq:width} gives
+\(X\le2\rho b(13a/(8D))+\rho\le127P\), since \(2\rho\le a\).
+For \(e\)-lengths it gives \(X\le14Lb(2a/L)+7L\le29P\).
+These bounds hold for \(Y\) as well. Identical pairs, including
+the initial peeled strips, fit the larger bound, since the
+original \(b\)-rectangles have sides at most \(\max(b,2a)\).
+The length on either axis required by \eqref{eq:sweep}
+is therefore at most
+\[
+               \big(2+11\,864(127+41)\big)P<2\cdot10^6P.
+\]
+
+For equal positive minima in the stated range with \(a\ge144\),
+use Lemma~\ref{lem:small}. Take \(s=9\) since \(2^9\ge16\cdot22\).
+The number of pairs is at most
+\(43\cdot22+2(4+9)+2=974\). Now \(D=\fl{a/9}\ge16\), so
+\(a/D<9(1+1/16)\). The \(d\)-estimate in \eqref{eq:width}
+is \(2ab(13a/(8D))+a\le32P\), and the \(e\)-estimate is
+at most \(8P+2L\le9P\). The length required on either axis
+is at most
+\[
+                    \big(2+974(32+36)\big)P<70\,000P.
+\]
+
+It remains to check small \(a\). In the unrestricted case
+\(a<2888\), stop at the two lists of area \(S\) in
+Lemma~\ref{lem:core}, before cutting out squares. Use just
+unit lengths with \(E_1=b\res{-b^{-1}}a,\ N_1=E_1+1\) and
+\(\mm=a,\mpo=b\). Both multiples are at most \(P\).
+By the final claim of Lemma~\ref{lem:core} each local dimension
+is at most \(19aP/4\). With \(s=6\) and at most four input
+rectangles there are at most \(4\cdot34+4=140\) pairs in all.
+The required length is at most
+\((2+140(19\cdot2888/4+41))P<2\cdot10^6P\).
+For equal minima and \(a<144\) use the two minimizing rectangles
+as a single pair with the same unit multiples, and add one
+identical pair of size \(a\times b\). Each local dimension
+is at most \(2aP\), giving a requirement below \(70\,000P\).
+
+In each case the total loss is exactly \eqref{eq:loss}.
+All cuts preserve the projected products by \eqref{eq:cuts}.
+Lemma~\ref{lem:sweep} therefore yields the claimed count.
+\end{proof}
+
+\section{The last tile for large remainders}\label{sec:exact}
+
+At the area floor the only allowance for vacant area is \(t\).
+We no longer have a spare \(a\times b\) rectangle. The following
+argument makes a sufficiently large designated rectangle by
+combining part of a strip with a minimizing rectangle.
+
+\begin{proof}[Proof of Theorem~\ref{thm:exact}]
+Theorem~\ref{thm:main} handles \(U<N\). Assume \(U=N\). Put \(K=t\), so \(D_b\le t<P\).
+Write \(u\ge v\) for the longer and shorter sides of a minimizing
+rectangle for \(b\), retaining its actual orientation. Put
+\[
+                         j=(t-uv)/b .
+\]
+This is an integer with \(0\le j<a\).
+
+\smallskip\noindent
+\emph{A separate strip.}
+If \(j\ge a/2\), designate the supplementary \(b\times j\)
+rectangle. Proceed as in Lemma~\ref{lem:core}, reducing its
+dimensions to \([a/2,3a/2)\) and those of the minimizing
+rectangle to \([0,a)\). If the area sum is below \(3a^2/4\),
+restore \(a\) to a reduced designated side if possible. If no
+such side exists, then \(b<3a/2\). Retain both original rectangles
+instead. Their total \(t\) lies between \(3a^2/4\) and \(3a^2/2\),
+and all dimensions are at most \(3a/2\).
+
+\smallskip\noindent
+\emph{Attaching a strip.}
+Now let \(j<a/2\). Then \(uv=t-bj>a^2/4\), so \(u>a/2\).
+We attach the supplementary area along the longer side. When
+the minimizing rectangle has width \(u\), use the identity
+in projection \(b\)
+\[
+  \comm uv =
+  \comm u{v+j}\,(y^v x^u)\comm{b-u}j (y^v x^u)^{-1}.
+\]
+When its height is \(u\), use
+\[
+  \comm vu =
+  (x^v y^u)\comm j{b-u}(x^v y^u)^{-1}\,\comm{v+j}u .
+\]
+For the first identity, apply the height cut of \eqref{eq:cuts}
+to the enlarged rectangle. The two pieces of the strip combine
+by the width cut to give a conjugate of \(\comm bj=1\).
+For the second, expand the width cut and use \(\comm jb=1\).
+Figure~\ref{fig:attached} illustrates the second identity. Conjugate the complete identity by the old
+prefix, including when the complementary product realizes
+the minimum. A zero-area piece is omitted.
+
+Designate the rectangle with sides \(u,v+j\). Its prefix is
+unchanged. Both dimensions are at least \(a/2\), since
+\(v+j\ge uv/b+j=t/b\). Also \(v+j\le b\) follows from
+\(u+v\le b\) and \(j<u\). The other rectangle, called the companion, has sides
+\(b-u,j\) and prefix length at most four. Their total area is \(t\).
+
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.48cm,y=.39cm,font=\small]
+\begin{scope}
+\draw[light] (0,0) rectangle (3,5);
+\draw[warm] (4,0) rectangle (5,11);
+\node at (1.5,2.5){\(3\times5\)};
+\node[rotate=90] at (4.5,5.5){\(1\times11\)};
+\node[below] at (2.5,-.3){Initial pieces};
+\end{scope}
+\draw[arrow] (5.8,3)--(8.4,3);
+\begin{scope}[shift={(9.5,0)}]
+\draw[light] (0,0) rectangle (3,5);
+\draw[warm] (3,0) rectangle (4,11);
+\draw[edge,line width=1pt] (0,0) rectangle (4,5);
+\node at (1.5,2.5){\(3\times5\)};
+\node[rotate=90] at (3.5,8){\(1\times6\)};
+\node[rotate=90] at (3.5,2.5){\(1\times5\)};
+\node[below] at (2,-.3){Attached strip};
+\end{scope}
+\draw[arrow] (14.3,3)--(17.1,3);
+\begin{scope}[shift={(18,0)}]
+\draw[light] (0,0) rectangle (4,5);
+\draw[warm] (5,0) rectangle (6,2);
+\draw[dark] (5,2) rectangle (6,6);
+\node at (2,2.5){\(4\times5\)};
+\node[right] at (6.15,1){\(1\times2\)};
+\node[right] at (6.15,4){\(1\times4\)};
+\node[below] at (3.5,-.3){After trimming};
+\end{scope}
+\end{tikzpicture}
+\caption{Attaching a strip for \(4\times11\) tiles. The middle
+drawing shows the \(4\times5\) designated rectangle and its
+\(1\times6\) companion. The dark piece can be paired identically
+in the other projection. The rectangles record the two-dimensional
+areas in the projection modulo eleven.}
+\label{fig:attached}
+\end{figure}
+
+\smallskip\noindent
+\emph{Restoring the companion.}
+Make the same reductions and restoration as before. It remains
+to handle the case in which the trimmed total is below \(3a^2/4\)
+but no designated side has been reduced. Since the original
+total was at least \(3a^2/4\), the side \(b-u\) must have been
+reduced. In particular \(b\ge u+a>3a/2\). Restore \(a\)
+to this side. The resulting area is at least
+\[
+ u(v+j)+aj
+ =\frac{u+a}{b}t+\left(1-\frac{u+a}{b}\right)uv
+ \ge \frac{a^2}4+\frac{(u+a)a}{2}>a^2 .
+\]
+The restored total is less than \(3a^2/4+aj<5a^2/4\).
+Moreover \(uv\le u(v+j)<3a^2/4\) gives
+\[
+ j>\frac a2-\frac{a^2}{2b}>\frac a6 .
+\]
+Thus both sides of the restored companion exceed \(a/6\).
+
+\smallskip\noindent
+\emph{Checking the inherited bounds.}
+The removed strips still supply at most four identical pairs,
+and their dimensions are at most \(b\). The total \(S\) retained
+satisfies \(3a^2/4\le S\le13a^2/4\) in all cases.
+The other projection uses its minimizing rectangle together with
+\(a\times((S-D_a)/a)\) as before. The height here is integral
+since every removal has a side divisible by \(a\).
+When the companion is restored, its larger side is less than
+\(2a\). In this case the largest dimensions in the two lists
+are bounded by \(5a/4\) and \(2a\), so the \(19a/4\) estimate
+in Lemma~\ref{lem:core} remains valid. In every other case the
+original estimates apply.
+
+For \(a\ge2888\) use the same squares. In the case of the
+restored companion, the second list's width and height sums
+outside the square are bounded by \(5a-\rho\) and \(7a/2\),
+respectively. The companion needs no negative correction since
+\(a/6>L\). Thus \eqref{eq:sums} and all the request bounds of
+Lemma~\ref{lem:account} hold. In every case the only possible
+prefix of more than two powers at the outset belongs to the
+undesignated companion. Its ordinary cuts and length limits add
+at most two powers to its four, still within the seven allowed
+before matching. The designated rectangles have their original
+prefixes. The estimates of Section~\ref{sec:counts} now apply
+unchanged and give loss \(t\), as required.
+\end{proof}
+
+
+\begin{example}\label{ex:exact}
+Let \(a=4,\ b=11\) and take
+\(W=88\,000\,025,\ H=88\,000\,038\). Here
+\(P=44,\ t=26\) and \(4t=2P+a^2\).
+The minimizing rectangles have sizes \(1\times2\) and
+\(3\times5\). Thus \(U=N\). In the second projection
+\(j=(26-15)/11=1\). Figure~\ref{fig:attached} shows the
+attachment and subsequent trimming. The retained area is \(22\),
+so the first projection uses its \(1\times2\) minimum and a
+\(4\times5\) rectangle, besides the identical \(1\times4\) piece.
+The optimum is \(176\,000\,126\,000\,021\).
+\end{example}
+
+\section{Selecting a tile}\label{sec:reader}
+
+\begin{corollary}\label{cor:reader}
+Under the hypotheses of Theorem~\ref{thm:main}, a request
+\(n<N\) is feasible exactly when \(n\le U\). Under the hypotheses
+of Theorem~\ref{thm:exact} the same holds for every request.
+The decision and
+the coordinates of any specified tile in the constructed
+packing can be computed in polynomial bit time.
+\end{corollary}
+\begin{proof}
+The decision is arithmetic. For the construction we explain
+first how to obtain the short vector in Lemma~\ref{lem:basis}
+without a search of length \(\fl{\sqrt D}\).
+Put \(c=\res{b^{-1}}a,\ k=\fl{\sqrt D}\), \(j=\fl{a/(k+1)}\).
+Use binary search for the first positive \(l\le k\) with
+\(\res{cl}a\le j\) or \(\res{cl}a\ge a-j\).
+A prefix count follows by summing
+\[
+  \mathbf 1_{\res{cl}a<v}=\fl{cl/a}-\fl{(cl-v)/a}.
+\]
+A sum of \(\fl{(ci+f)/a}\) for \(0\le i<n\) is evaluated by
+extracting integral quotients of \(c,f\). With reduced parameters
+write \(nc+f=qa+r\), \(0\le r<a\). Counting the terms reaching
+each level \(1,\ldots,q\) gives the sum of \(\fl{(ai+r)/c}\)
+for \(0\le i<q\) when \(c>0\). The moduli follow the Euclidean
+algorithm. At zero slope or zero count the reduced sum is zero.
+
+All subsequent cuts use a bounded number of operations on
+integers of bit length polynomial in the input length, including
+the choice of dyadic lengths. The bounds in the proof limit
+the number of terms and powers by absolute constants. The
+transport in Lemma~\ref{lem:sweep} can cross several powers one
+at a time, and each crossing contributes at most one grid.
+A multiple of \(P\) travels as a single step. Thus the output
+is a bounded list of ordinary grids and cyclic arrays with
+pairwise interior-disjoint bounding rectangles.
+
+Use the counts of preceding boxes to locate a tile. For an
+array with the notation of Lemma~\ref{lem:array}, list the
+grids for ones first. Each row \(q\) has \(T\) such grids
+of \(AF/P\) tiles and \(R\) other grids of \(BC/P\) tiles.
+Within each type order grids by row, then by
+\(\res{p+q}{R+T}\). Division with remainder gives the row,
+residue and tile rank in its grid. Recover \(p\) by subtracting
+the row modulo \(R+T\). In \eqref{eq:cyclic} use
+\[
+  f_z=T\fl{z/(R+T)}+\min(T,\res z{R+T}),\qquad l_z=z-f_z.
+\]
+Finally read the selected grid row by row. For a smaller request
+retain just the required initial segment.
+\end{proof}
+
+\subsection{Five original inputs}
+Let \(A,B\) be the original walls, \(c,d\) the tile lengths and
+\(n\) the requested count. Set \(g=\gcd(c,d)\) and use
+\[
+ W=\fl{A/g},\quad H=\fl{B/g},\quad
+ a=\min(c,d)/g,\quad b=\max(c,d)/g .
+\]
+A positive request fails for a zero wall. With \(a\ge2\), first
+reject \(n>U\). Accept \(n<N\) on the wall ranges in
+Theorem~\ref{thm:main}. Accept \(n=N\) under
+Theorem~\ref{thm:exact} when \(U=N\). Outside these tests the
+reader can return an undecided result. Multiply both coordinates
+and both dimensions of each reported tile by \(g\) to obtain
+a placement in the original units.
+
+For \(a=1\) the reader also handles the elementary bar case.
+If either wall is shorter than \(b\), at most one orientation
+is possible. The count is
+\(\max(H\fl{W/b},W\fl{H/b})\).
+Otherwise let \(r=\res Wb,\ s=\res Hb\).
+For \(r+s\le b\), tile all except the upper right \(r\times s\)
+corner by horizontal bars in a strip of width \(W-r\), then
+vertical bars in the remaining width up to height \(H-s\).
+For \(r+s>b\), remove fully tiled strips leaving a
+\((b+r)\times(b+s)\) rectangle. In its lower left, lower right,
+upper right and upper left corners place grids of sizes
+\(b\times s,\ r\times b,\ b\times s,\ r\times b\), respectively.
+The uncovered centre has size \((b-r)\times(b-s)\).
+In either case this attains the bar bound \eqref{eq:lower}.
+
+\subsection*{Scope and verification}
+The paper gives a sufficient wall range. It leaves open whether
+the penultimate count always fits for arbitrary nonunit residues
+when each wall has at least two representations as a nonnegative sum of
+tile lengths and the area floor is permitted by both bar bounds.
+It also leaves open the last tile for general smaller
+remainders and the general binary decision problem.
+
+The accompanying programs construct the ordered lists, check the
+projected products and place grid and array boxes. Separate tests
+check physical separation, count and individual tile addresses on
+finite examples. These checks supplement the written proofs.
+Nazeeh Abdul-Hadi chose the problem and directed the research,
+verification and presentation. OpenAI Codex developed the arguments,
+manuscript, figures and programs.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{Walls}
+N. Abdul-Hadi, \emph{A uniform one-tile bound for pallet loading},
+manuscript (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/7e4d9dbef56490e56260b198f5fe79e4e36976a1/problems/14-pallet-loading/uniform-walls.tex}{source}.
+
+\bibitem{Pallet}
+N. Abdul-Hadi, \emph{Uniform waste bounds and short certificates
+for pallet loading}, manuscript (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/7e4d9dbef56490e56260b198f5fe79e4e36976a1/problems/14-pallet-loading/pallet.tex}{Sections 3, 9 and 17}.
+
+\bibitem{Growth}
+N. Abdul-Hadi, \emph{The sharp additive loss of four grids in
+pallet loading}, manuscript (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/7e4d9dbef56490e56260b198f5fe79e4e36976a1/problems/14-pallet-loading/grid-growth.tex}{Theorems 1.1 and 1.2}.
+
+\bibitem{Corners}
+N. Abdul-Hadi, \emph{Recursive pallet loading at two tight bar
+bounds}, manuscript (2026),
+\href{https://github.com/nazeeh111/open-mathematics/blob/7e4d9dbef56490e56260b198f5fe79e4e36976a1/problems/14-pallet-loading/tight-corners.tex}{Sections 2 and 3}.
+
+\bibitem{Below}
+N. Abdul-Hadi, \emph{One tile below the area bound in pallet
+loading}, companion manuscript (2026).
+
+\bibitem{Barnes}
+F.~W. Barnes, \emph{Packing the maximum number of \(m\times n\)
+tiles in a large \(p\times q\) rectangle}, Discrete Math.
+\textbf{26} (1979), 93--100.
+\href{https://doi.org/10.1016/0012-365X(79)90115-8}{doi:10.1016/0012-365X(79)90115-8}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J. O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem 55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 31 December 2026.
+\end{thebibliography}
+\end{document}

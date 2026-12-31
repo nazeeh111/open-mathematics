@@ -1,0 +1,47 @@
+# Proof review record
+
+The manuscript is a research draft. The following were bounded independent readings by AI assistants. They used snapshots of the project without the lead conversation. They do not constitute external peer review. Scope varied by reading. An input digest identifies a local review packet and does not imply that every line of the final manuscript has been independently checked.
+
+## Findings that changed the work
+
+| Passage | Discriminating check | Disposition |
+| --- | --- | --- |
+| Trapping and the meaning of the formal laws | For a disconnected symmetric trap on the line the determinant ratio can be seven while the witness correlation is one. | Restrict the correlation statement to convex traps. The exact tilted ratio for measurable traps stays valid. |
+| Level-set conditioning | A nearly uniform density can have very small sets at the lowest heights. Directly averaging an inverse covariance there loses control. | Group those levels into a single log-concave conditional law. Use the retained upper levels for the quantitative conclusion. |
+| Spectrum | Nonattainment by an individual law does not by itself separate the numerical infimum in a fixed dimension. | Bound the third derivative and the power remainder. This gives a strict lower bound above the limiting per-coordinate constant at orders above one. |
+| Radial endpoints | The cap derivative must include the change of normalizer. In the infinite-cap family the plateau probability must be multiplied by its radius in the mean. | Recompute both derivatives. The plateau function has an interior maximum. Retain the failed derivative as a negative control in the numerical checks. |
+| Prescribed moments | At dimension, moment exponent and plateau radius all equal to one, the derivative formula yielded $54/100$ in an earlier draft. Direct differentiation gives $39/100$. | Insert the missing $-(2-\beta)J\eta$ term and strengthen the barrier. Check the corrected barrier and cleared algebra in [Lean](../formal/Profile.lean). The variance case does not see this term. |
+| Extension below order one | For the eighth moment and order one half, a truncated Laplace law beats both the uniform law and the untruncated Laplace. | Limit the sharp high-moment claim and give the counterexample and a finite-parameter reduction. |
+| Partition functions | The relation between the two dilations of Ball's body has exponent $d/(d+2)$. The active comparison uses only the tangent of the log partition function at one temperature. | State the unconditional inequality before giving a sufficient criterion. For the double cone the two ways of choosing a uniform comparison have opposite signs. |
+| Determinant moments | A projection under the tilted measure can inadvertently be treated as an independent original sample. The exact fourth moment in the independent-entry case fixes the sign of the cumulant term. | Identify the law at each replacement and include the sign comparison in the [source audit](sources.md). |
+| Random sections | Haar probability and probability weighted by the section integral differ. A scalar error estimate alone does not control a growing log determinant. | Bound the change of measure and the squared Frobenius error separately. Check the directional formula on actual cube sections. |
+| Linear images | For $Y=((X_1+tX_3)/\sqrt{1+t^2},X_2)$ with uniform inputs, the column sum in the first estimate is of order $t^2$, but the entropy increase is of order $t$. | Retain the sum of the row lengths after selecting the large columns. Check the stronger statement using two translated cubes. |
+| Projected samples at other orders | For that example the order-two overlap after multiplying by the selected determinant is $1-t/3$. The four integrals in the sinc test give $55481/103680$. | Check scaling explicitly. Include the tie at order three and reversal above it. |
+| Low-dimensional spherical estimate | A four-by-four rectangle grid in dimension five did not certify the inequality. | Use an eight-by-eight grid and keep the coarser one as a negative control. |
+| Gaussian trap | The coefficient must hold both at the contact point and on the two unbounded pieces. | Check the discriminant, rational lower polynomial and four Bernstein lists separately. |
+| Zonotopes | Deletion probabilities come from a tiling. Individual signs are dependent. The projection comparison can reverse for an individual segment. | Bound each projected tile center by an operator norm and use all the segment directions. The curvature calculation and final count are checked in [Lean](../formal/Surplus.lean). |
+| Fixed extra factor | With an additional polytope, two tiles having the same free indices may have different endpoint signs. | Index the signed sum by the entire tile. Take limits of the joint index and sign probabilities. |
+| Statement audit | Conditional results can have only the standard Lean axioms. | Explain inputs independently of axiom lists. The normalization, conditional event, equivalences and multiplication of ratios have separate public statements. |
+
+## What to inspect first
+
+- To challenge the main geometric reduction, start with the first three formulas in the section on the two extra points, then [FinalCheck.lean](../formal/FinalCheck.lean).
+- For the new scalar inequality, check the change of sign of the infinite-cap derivative, the convex penalty argument ruling out other optimizers and the equality case of the rearrangement.
+- For projections of cubes, distinguish sampling the projected distribution from sampling uniformly in its support. Check the two matrix inequalities on the respective sides of that distinction.
+- The transport estimates depend on analytic identities and exact scalar certificates. Read both. The stability result controls the deficit of a variance inequality. A proof that an entropy optimizer makes this deficit vanish would require a further argument.
+
+## Snapshot index
+
+The short identifiers below are prefixes of content digests. The underlying packets are local working records. The public source, proofs and replay scripts stand on their own.
+
+| Subject | Snapshot identifiers |
+| --- | --- |
+| Conditioning, transport and covariance price | 028a72006e22, 14527333b701, 71a859ca5618 |
+| Spectrum, finite and infinite endpoints | 267b57bb6c45, 0d7358a2faf6, a8e21e6ab8b5, 5cec4f08bcbc, 9b3ce1504c6f |
+| Growth hypothesis and revised partition proof | 9de5fca5a94d, 4e404d3d5e4f |
+| Random determinants and sections | 3e6a699a0691, 7226a3d0a6d7, 08dd33047ed7 |
+| Projected densities and orders | ea3b2e44fba8, 4436e33d07a1 |
+| Symmetry and transport stability | b39c3776f91c, 61479a4640c0, f7e20e65e016, 3684b4a2f5f6 |
+| Gaussian sampling | eb53745a7615, 2f4a8369219b |
+| Fixed surplus, scalar proof and mixed tiles | d59618c86913, 9bdb264a9920, 9d2dd9a03f82 |
+| Formal statements and their meaning | 85c0c5177c52, 85ccf14ebfd4 |

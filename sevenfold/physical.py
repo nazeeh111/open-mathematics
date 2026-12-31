@@ -77,8 +77,9 @@ def tile(p):
     return i,tuple(map(min,zip(*p)))
 
 
-def replay(data, count, k, dump=None):
+def replay(data, count, k, dump=None, *, mirror=False):
     parts = data["pieces"]
+    check(not mirror or count==2, "mirror comparison requires two pieces")
     check(len(parts)==count>0 and len(data["charts"])>=k>0, "unexpected counts")
     union=set()
     allcells=[]
@@ -99,7 +100,11 @@ def replay(data, count, k, dump=None):
         def normal(part):
             x,y=min(part)
             return {(i-x,j-y) for i,j in part}
-        check(normal(parts[0])==normal(parts[1]),"pieces are not translates")
+        if mirror:
+            reflected = [(y,x) for x,y in parts[0]]
+            check(normal(reflected)==normal(parts[1]), "wrong reflection across the diagonal")
+        else:
+            check(normal(parts[0])==normal(parts[1]),"pieces are not translates")
     distinct=set()
     seeds=[]
     for row in data["charts"]:
@@ -133,7 +138,9 @@ if __name__ == "__main__":
     parser.add_argument('--pieces',type=int,default=1)
     parser.add_argument('--minimum',type=int,default=1)
     parser.add_argument('--seeds')
+    parser.add_argument('--mirror',action='store_true',
+                        help='compare two pieces after reflecting the first across y=x')
     args=parser.parse_args()
     with open(args.file,encoding='ascii') as f:
-        a,b=replay(json.load(f),args.pieces,args.minimum,args.seeds)
+        a,b=replay(json.load(f),args.pieces,args.minimum,args.seeds,mirror=args.mirror)
     print(f"Physical replay accepted {a*b:,} squares on {b} boxes.")

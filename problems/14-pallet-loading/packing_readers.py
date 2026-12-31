@@ -9,6 +9,7 @@ checked before any conversion to the shared normalized Grid format.
 from math import gcd
 
 import below_area
+from extended_tests import extended
 import half_reader
 import other_side
 import prefix_sweeps
@@ -232,7 +233,7 @@ def read_cases(A, B, a, b, n):
             if not verify_grids(*args, boxes):
                 raise ArithmeticError("eleven-grid layout failed")
             return True, "eleven grids at the area bound", boxes
-    for test in (inverse_tests, sweeps):
+    for test in (inverse_tests, sweeps, extended):
         decision = test(*args)
         if decision is not None:
             return decision

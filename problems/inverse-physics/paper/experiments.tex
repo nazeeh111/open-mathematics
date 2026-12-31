@@ -1,0 +1,109 @@
+\section{Numerical and physical checks}\label{sec:experiments}
+
+These experiments test the use of the results. Only the interval arguments in Sections~\ref{sec:ball}, \ref{sec:equator}, \ref{sec:wavetrade}, \ref{sec:certificate} and \ref{sec:spread} are used as computer-assisted mathematical bounds. Numerical residuals in this section do not imply continuum equality or certify model accuracy.
+
+\subsection{Scattering and a failed attempt at a collision}
+The first solver uses outgoing partial waves \eqref{eq:pw} with the radius, location and frequency varied. Translation through $c$ multiplies the pattern by $\exp(ik(p-\theta)\cdot c)$. The second solver fits a linear combination of outgoing fundamental solutions with sources strictly inside the obstacle. It enforces the Dirichlet condition by oversampled least squares, with separate boundary points reserved for a residual check. This method can be very ill-conditioned. The benchmark records the retained condition number and the maximum held-out wall defect, in addition to the angular error.
+
+At $k=4.3$ and radius $0.72$, with the ball displaced from the origin, the relative far-field differences at 120 receivers were below $10^{-9}$ for 62 planar sources and $1.1\cdot10^{-8}$ for 300 spatial sources. The 300-source spatial boundary defect was $2.50\cdot10^{-6}$. Centered differences of step $10^{-5}$ checked the analytic slopes to relative error below $10^{-7}$. A noncircular radial graph was also refined using independent boundary points. This last comparison uses the same method at different resolutions. It is a convergence diagnostic only.
+
+Two controls isolate the importance of which information is measured. Two disks translated by $\pi p/4$ give exactly equal backscatter at $k=4$, because the translation phase there is $2\pi$. Their full angular patterns differ. On the other hand, for the \emph{radial} incident field $\sin(kr)/(kr)$, the sound-soft sphere of radius $a$ has constant pattern $(e^{-2ika}-1)/(2ik)$. Radii $a$ and $a+\pi/k$ give equal patterns, and the magnitude of their slope difference at fixed radii is $\pi/k^2$. This is a full-angle collision for a different incidence, illustrating the derivative argument.
+
+We also attempted to deform a resonant annulus toward plane-wave incidence. We fixed $k=1$ and interpolated the illumination by
+\[
+ (1-t)J_1(r)e^{i\theta}+t e^{ix_1}.
+\]
+The base radii were chosen so $H_1^{(1)}(b)/H_1^{(1)}(a)$ was real, as in the local construction of \cite{WY}. We varied the logarithmic radii by sampled Fourier graphs and fitted an outgoing series. One mean flux equation was projected out. We tested the full complex residual on the original nodes and on 337 additional angular points. For $a=1.6$ and degree four, the projected residual fell below $4\cdot10^{-13}$ at $t\simeq0.03168$, while a withheld wall error exceeded $0.17$. The largest $t$ reached in these six trials was less than $0.032$. No trial reached the required $t=1$. A second continuation damped the angular coefficients of a plane wave by $t^{|l-1|}$ (with a common phase), so that $t=0$ selects the same single cylindrical mode. It reached $t\simeq0.539$ in one run. There the projected residual was below $3\cdot10^{-13}$ and the withheld wall error exceeded $0.60$. Again the plane endpoint was never reached. The failure of the discrete continuation is evidence about these solvers, with no implication for existence of the required exact pair.
+
+A third experiment used concentric annuli with simultaneous radial and higher-order angular resonances. It starts with $J_0(r)+2i^m J_m(r)\cos(m\theta)$, and the incident field interpolates linearly toward the exact plane wave. Unlike the previous branches it preserves mirror symmetry, uses oversampled angular moments, discards the weakest singular direction in the numerical corrector and checks the full residual on a separate wall grid. For seven choices of harmonic and truncation it reached at most $t<0.0035$ under a $0.03$ wall residual guard. The starting radii themselves were found numerically. This unsuccessful test provides no exact equality for plane-wave incidence.
+
+\input{benchellipses}
+
+\input{probecheck}
+
+\input{benchwave}
+
+\subsection{Electrical solvers and the error in the actual signal}
+The first solver uses regular Fourier fields and negative Laurent expansions about each disk. For a circular interface the coefficient of the exterior reflected mode is the negative polarization times the conjugate incident coefficient in real-potential notation. Translation and the outer-circle images lead to a coupled real linear system. For electrode drives, flux is constant on each subpanel. With the averaged Neumann map $N$, diagonal contact term $\operatorname{diag}(\zeta/\text{panel length})$, and electrode membership matrix $C$, the panel currents $j$ and metal voltages $U$ solve
+\[
+ (N+\operatorname{diag}(\zeta/\text{panel length}))j=C U,\qquad C^\top j=I .
+\]
+The result is projected to a mean-free gauge. For small inclusions the solver evaluates the scattered correction directly to avoid subtracting two large background signals.
+
+The independent solver uses a polygonal approximation of the tank and linear elements on unstructured triangles. The contact term is integrated as an edge mass matrix coupling endpoint potentials and metal voltage. The inverse library does not use these meshes. For a displaced pair with reference $a=0.1,h=0.155$, angle $0.29$ radians and $z=0.25+0.1i$, conductivity three and 16 half-coverage electrodes with contact $0.04$, Table~\ref{tab:mesh} compares the two discretizations. Errors use Frobenius norms relative to a 16-panel-per-electrode solve. The relative change of the anomaly signal between eight and sixteen panels was $5.08\cdot10^{-4}$, so this reference is itself approximate.
+
+\begin{table}[tbp]
+\centering
+\begin{tabular}{rrrr}
+\toprule
+Mesh parameter & Raw matrix error & Difference-signal error & Linear residual\\
+\midrule
+16 & 3.442\% & 0.736\% & $7.23\cdot10^{-15}$\\
+32 & 1.278\% & 0.248\% & $2.41\cdot10^{-14}$\\
+48 & 0.732\% & 0.137\% & $2.81\cdot10^{-14}$\\
+68 & 0.431\% & 0.084\% & $4.40\cdot10^{-14}$\\
+\bottomrule
+\end{tabular}
+\caption{Refinement of the triangular solver. The difference signal subtracts a matching water reference in each solver. Small algebraic residuals coexist with visible discretization error.}\label{tab:mesh}
+\end{table}
+
+\paragraph{Crossover.}
+We tested $p=0.12,0.5,0.92$ and $a=0.003,0.0008,0.0002,0.00005$. A bounded scalar search over $0.68$ to $1.42$ times the predicted half-spacing checked the local minimum against the matched disk. At the smallest $a$ the largest relative difference between the rotated numerical gap and the leading constant times $a^3$ was below $3\cdot10^{-5}$ over the three contrasts. At 384 randomly displaced, resized and reweighted single-disk alternatives the smallest sampled ratio of the gap to the centered gap was about $1.020$. A finite search alone could not establish the infimum. The proof uses the compression argument.
+
+\paragraph{Counting by negative modes.}
+The two-current test used a separate triangular Neumann solve with 384 boundary points and a correction for the homogeneous polygon reference. The inversion used eight positive coefficients and the reflected circle series. The two one-disk targets had respective centers $(0.24,-0.18)$ and $(-0.21,0.27)$, radii $0.21$ and $0.19$, and conductivities $2.5$ and $0.35$. At mesh parameter 66 the center errors were below $0.00036$, the radius errors below $0.0012$, and the estimated conductivities $2.4724$ and $0.3478$. The negative-spectrum norm divided by the differential signal norm was below $1.6\cdot10^{-5}$ in both cases. In the two- and three-disk trials it was respectively $0.0237$ and $0.0442$. A constrained single-disk fit failed to converge in the two-disk trial and returned a large residual at its conductivity bound in the three-disk trial. These are useful rejection signals. There is no claim of a universal noise threshold from four examples.
+
+\subsection{Choosing the next experiment}
+The exact library engine uses closed rational boxes and Theorem~\ref{th:cost}. An independent enumerator tested 200 generated libraries, including 28 with no successful policy. It enumerated every survivor group and fixed menu subset, without maximal-face pruning. All optimal values agreed. For chains of length two through ten, the engine also checked every possible weak-link location and the two design costs. At $n=8$ the exact worst-case costs were three and seven. The thermal example selected $s=1$ at cost three among the specified static and dynamic options.
+
+The tank demonstration instead uses a greedy policy minimizing the largest survivor count among 18 scalar patterns. It uses 25 models, with five locations and at each location either one disk or a pair in one of four orientations. A separate set of four meshes calibrated the absolute half-width for a predicted differential power $v$ as
+\[
+ 0.00012+\rho(0.002+|v|),\qquad \rho\simeq0.01625 .
+\]
+Here $\rho$ was 1.3 times the largest calibration residual divided by $0.002+|v|$. This is an empirical allowance for the forward error, not a worst-case theorem. The 12 held-out trials have shifts of up to $0.002$ per coordinate, radius changes up to $0.4\%$, contrast changes up to $0.8\%$ and independent contact changes up to $7\%$. The nominal radius and half-spacing were $0.102$ and $0.17$. Both full and restricted access used the same per-drive Euclidean norm. With 16 available electrodes and again with only the first 11, all 12 counts were correct, the corresponding nominal candidate was retained, and a separate resistive phantom was rejected. The respective average numbers of probes were 1.75 and 1.25. Restricting and renormalizing the patterns changed the menu, and greedy choice was not globally optimized. These averages do not show that less access is better.
+
+\paragraph{The importance of choosing a goal.}
+On this same tank library we also solved the exact decision problem for the \emph{count} at the calibrated error level. The 100 incompatible pairs are the five singles against twenty two-disk candidates. With all 16 terminals, the degree-two cosine drive separates every such pair. Both the optimal fixed and adaptive costs are one. With 11 terminals each minimum is two. A fixed design uses the restricted, rebalanced degree-two cosine and a mixture of the first cosine and third sine. These statements apply to the specified finite menu and boxes. The independent solver supplied the hidden readings, and the exact count policy also rejected the out-of-class phantom. The interactive lab defaults to this policy and offers the greedy comparison. It can continue after the count is settled if several locations remain plausible.
+
+A separate fixed pair was tested under genuinely nested sets of permissible currents. For a symmetric voltage difference matrix $R$ and an orthonormal basis $V$ for the accessible balanced currents, the greatest absolute unit-current power gap is the spectral radius of $V^\top R V$. A corresponding eigenvector gives the drive. The numerical gaps for the first 16, 11, 6 and 3 terminals were $0.002883,0.002815,0.000735,0.000349$. The monotonicity is required by set inclusion.
+
+\paragraph{Adversarial topology.}
+We added a bridge on a fixed mesh with 13,452 triangles and four electrodes. We corrected 849 element contrasts inside the first lobe against six independent matrix entries and three moments. At bridge contrast $0.02$ the first unconstrained step broke the sign condition. We rejected it. At $0.002$ the corrected patch stayed above background, with minimum contrast $0.615$ to three decimal places. The matrix difference fell from $5.85\cdot10^{-6}$ to $2.89\cdot10^{-14}$ or less in Frobenius norm. On the same elements with eight electrodes the operator gap was $4.91\cdot10^{-6}$. The edge-connected component count actually changed from two to one. This example verifies the discrete compensation mechanism. Theorem~\ref{th:neck} gives the separate continuum result.
+
+\input{benchcut}
+
+\input{stripcheck}
+
+\input{maskcheck}
+
+\input{shapecheck}
+
+\subsection{Recorded water-tank measurements}
+We used the four training phantoms and homogeneous reference from the Kuopio Tomography Challenge \cite{KTC}, pinned from the CUQI-DTU team archive. These are physical measurements. The protocol is a retrospective replay. We used no challenge test score. Each file contains 76 injections and 31 voltage differences per injection on 32 electrodes. We grouped currents by unordered terminal pair, so reversing a current could not leak a held-out pair. We withheld 16 columns and retained one representative of each of 49 available training groups. The homogeneous water reference was available for all injections.
+
+We fitted one scale and a uniform contact term to water alone. The relative residual was $9.24\%$, and the contact fit was near the lower end of its search interval. We therefore analyze changes from the water baseline. We formed the linearized response using harmonic gradients and a smooth radial basis. At each design step, select an injection block $H$ maximizing
+$\tfrac12\log\det(I+H C H^\top/\sigma^2)$,
+updating the assumed covariance $C$ by the Gaussian linear formula \cite{Huan}. This is a prospective fixed design, since under this model the covariance update does not require the target voltages. The ridge scale was $1\%$ of the reference root-mean-square reading. It is a tuning scale, not a certified noise estimate. After fitting with 12 injections, we evaluated all 496 reserved voltage changes per phantom.
+
+\begin{table}[tbp]
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+Design & Phantom 1 & Phantom 2 & Phantom 3 & Phantom 4\\
+\midrule
+Designed 12 & 26.49\% & 20.63\% & 19.22\% & 11.38\%\\
+Mean of 128 random sets of 12 & 31.38\% & 18.10\% & 19.98\% & 20.43\%\\
+All 49 training groups & 17.93\% & 18.81\% & 11.80\% & 9.22\%\\
+\bottomrule
+\end{tabular}
+\caption{Relative Euclidean error on measured voltage changes. The designed mean was $19.43\%$ against a random mean of $22.47\%$. The second phantom favored random choice on average.}\label{tab:ktc}
+\end{table}
+\begin{figure}[tbp]
+\centering\includegraphics[width=.97\linewidth]{water}
+\caption{Twelve-drive signed reconstructions and archive masks at reduced resolution. Display scales are normalized per phantom. Color denotes the sign of the contrast. The error below each column measures prediction on held-out voltage changes, not pixel error.}
+\end{figure}
+
+The designed average beat 86 of 128 random averages, with much of the improvement coming from the fourth object. The designed set beat the corresponding random test on that phantom 126 times, but only 37 times on the second. The four objects are insufficient for a population claim. Masks were used only for an additional post-fit check. The archived masks may predate the geometric correction in release v3, so the primary comparison uses voltages rather than segmentation accuracy.
+
+\subsection{A separate electromagnetic forward interface}
+The optional LIGHTCONE adapter accepts a compiled reduced Green matrix $G$ and, when provided, a radiated-field row. A transmit vector $j$ and receiver $b$ give the real and imaginary parts of the bilinear transfer $b^\top G j$. Keeping the transpose convention matters in the absorbing-layer model. We tested three dielectric values $(1.9,2.8,3.8)$ and three frequencies $(2.5,4,6)$ GHz on a small unfolded Yee grid. We lifted the fields and compared each predicted port with LIGHTCONE's separate sparse curl assembly. The largest relative discrepancy was below $7.2\cdot10^{-15}$. With the supplied costs and coordinate allowance $10^{-4}$ the library selected $2.5$ GHz and recovered the hidden value $2.8$ from the sparse response. This tests a discrete port and a software boundary. It does not establish fabrication accuracy, performance on a large device, or a continuous electromagnetic uniqueness theorem.
