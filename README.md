@@ -19,7 +19,7 @@ Public repository for open research in mathematics.
 - [39 · Birch–Swinnerton-Dyer rank conjecture](RESEARCH_PLAN.md#m39)
 - [41 · Length-333 Legendre pairs](RESEARCH_PLAN.md#m41)
 - [42 · Ten Layers — optimal sorting depth on 18 inputs](RESEARCH_PLAN.md#m42)
-- [Balan–Wang stability at the minimum measurement count](RESEARCH_PLAN.md#balan-wang) · [Partial results](problems/balan-wang/)
+- [Balan–Wang stability at the minimum measurement count](RESEARCH_PLAN.md#balan-wang) · [Open · 47-block certificate](problems/balan-wang/#a-certificate-for-47-sensors) · [Noise comparison](problems/balan-wang/tilt/)
 
 ## Results
 
@@ -424,6 +424,8 @@ The [cycle removal theorem](problems/37-even-cycle-decompositions/removal/) give
 The [earlier 700-coordinate code](problems/40-shannon-capacity-c7/paper/main.pdf) has rate greater than $3.258840828519472217045278549235$. Over every field, the [fourth-power minrank](problems/40-shannon-capacity-c7/rigidity/main.pdf) lies between 175 and 189. Its exact value and Lean formalization remain open.
 
 [Real phase retrieval at the minimum measurement count](problems/balan-wang/) · **Open.** With $2m-1$ sensors in dimension $m$, the [universal stability bound](problems/balan-wang/gain.pdf) is $O(m^{-2-2/55})$. The [design software](problems/balan-wang/gain/) certifies row weights and checks when a noisy fit survives arbitrary outliers. [Two-circle designs](problems/balan-wang/elliptic.pdf) force any exponential base to exceed 0.4784266948571. A [stronger limit for symmetric arrays](problems/balan-wang/symmetry.pdf) explains how [seven explicit designs](problems/balan-wang/symmetry/) beat every competitor with more projective symmetries than sensors.
+
+**47 blocks out of 16 trillion.** In a [24-dimensional example](problems/balan-wang/#a-certificate-for-47-sensors), one of 47 listed blocks has volume below $1/4096$ of the root mean square under *any* positive sensor gains. The [general theorem](problems/balan-wang/dispersion.pdf) works for arbitrary designs. The conjecture needs a bound on a single singular value. [Check the certificate](problems/balan-wang/dispersion/) · [Compare worst-case and average errors](problems/balan-wang/tilt.pdf)
 
 [Finding weak sets of sensors](problems/balan-wang/spread.pdf) gives a randomized search with a guarantee for every fixed design. A separate construction shows how well a design can perform on a preselected list while failing on an omitted block. [Try seven sensors](https://nazeeh111.github.io/research/balan-wang/#neighbors) · [Algorithms and exact checks](problems/balan-wang/spread/)
 
