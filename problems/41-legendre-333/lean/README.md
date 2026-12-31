@@ -94,6 +94,7 @@ the resulting modules. The Lake targets include all 94 modules imported directly
 | [LiftCounts](LiftCounts.lean) | For arbitrary sign words and any choice of representatives modulo 111, the full pair equations are equivalent to the projected conditions together with exact weighted counts of aligned minority signs. The two shifts 111 and 222 follow already from the projection. |
 | [ThirdPairs](ThirdPairs.lean) | Both pairs printed in the [degree-twelve calculation](../third/anc/pairs.txt) have sum one, satisfy all projected lags and are fixed by ten. The first words are skew. For any sign lift of either input, the weighted counts alone are necessary and sufficient. The classification of projections is separate. |
 | [OrbitCost](OrbitCost.lean) | The cost of a three-cycle of mixed triples depends on its depth sum and first increment. On a pair of opposite cycles, an added nonzero translation costs at least six sign changes. The global distance bound also needs the finite searches. |
+| [Opposite](Opposite.lean) | For any two centers the even part of one word and the odd part of the other give a mixed row. This module proves the sign counts, row sum, parity after projection and correlation equations. It proves the energy bound for a test vector of sum zero. The arithmetic certificates and finite counts are separate. |
 | [Check](Check.lean) | A downstream application of compression, the classification and the axiom queries. |
 
 The only dependencies reported for the queried proofs are the standard

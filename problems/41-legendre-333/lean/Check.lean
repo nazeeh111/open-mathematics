@@ -42,6 +42,7 @@ import Harmonic
 import SkewSpectrum
 import EightMarginCheck
 import ThirdPairs
+import Opposite
 import OrbitCost
 
 /-! A downstream client. Re-instantiate the theorem without the
@@ -349,3 +350,14 @@ example (a b c d : ZMod 333 → ℤ) (h : IsPair a b) (g : IsPair c d)
 #print axioms Legendre.ThirdPairs.projected
 #print axioms Legendre.ThirdPairs.structure_table
 #print axioms Legendre.ThirdPairs.remaining
+#print axioms Legendre.Opposite.total
+#print axioms Legendre.Opposite.mass_parts
+#print axioms Legendre.Opposite.symmetry
+#print axioms Legendre.Opposite.split
+#print axioms Legendre.Opposite.shift
+#print axioms Legendre.Opposite.mixed_corr
+#print axioms Legendre.Opposite.mixed_sum
+#print axioms Legendre.Opposite.mixed_mass
+#print axioms Legendre.Opposite.parity
+#print axioms Legendre.Opposite.projected
+#print axioms Legendre.Opposite.bound
