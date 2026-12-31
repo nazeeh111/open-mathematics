@@ -12,7 +12,7 @@ The first step is optional with a matching populated dependency cache. The recor
 
 [Replay.lean](Replay.lean) reads the built project modules from the import root. It loads the external imports with zero trust level and replays the safe project declarations in dependency order. It rejects duplicates, preloaded project modules, missing expected names, new project axioms and unapproved transitive axioms. Runtime helpers marked unsafe or partial are excluded. A control removes `Quot.sound` from the allowlist and requires an axiom rejection.
 
-**Recorded check.** 592 named public statements among 2,133 safe declarations from 104 modules, including the root. There were 1,316 excluded unsafe or partial compiler declarations. All 177 consumer changes and the altered axiom list were rejected. The transitive axiom set was `Classical.choice`, `propext` and `Quot.sound`. No proof placeholders, native evaluation axioms or new axioms are used.
+**Recorded check.** 632 named public statements among 2,205 safe declarations from 111 modules, including the root. There were 1,376 excluded unsafe or partial compiler declarations. All 203 consumer changes and the altered axiom list were rejected. The transitive axiom set was `Classical.choice`, `propext` and `Quot.sound`. No proof placeholders, native evaluation axioms or new axioms are used.
 
 ## Scope of the formal results
 
@@ -149,6 +149,28 @@ The [paper](../pivots.pdf) adds 35 public statements across six modules. The con
 | [MajorityMoment](Monotone/MajorityMoment.lean) | The expansion of the second moment under the required moment assumptions, the two contraction estimates and the last error conversion. |
 
 The formal results do not implement the activation learner. The key search and universal families, probability estimates, growing hierarchy, window comparison and the complete end-to-end learning and lower bound theorems are written proofs. The [experiments](../code/README.md#hidden-addresses-and-pivot-orders) test the executable code separately.
+
+## Nested bounded-occurrence gates
+
+The [paper](../guards.pdf) uses a product coefficient to force an exact tree to read every position at once. [`GatePath.all_queries`](Monotone/GatePath.lean) gives an actual input with this property under the following hypotheses.
+
+* Each group is an OR of its rows. Each row is a set of positions required to be one. The tree computes the OR of all the groups.
+* The full position set contains a row from each group. Deleting any one position destroys that property.
+* Each group has a designated position absent from the rows of every other group.
+
+The learner comparison meets the second condition by keeping a minimal set of low positions that enables all surviving groups. Each high position is required by at least one of those groups. These conditions refer to a restricted comparison problem. They need not hold for the original tree.
+
+| Module | What is checked |
+| --- | --- |
+| [PrivateMarks](Monotone/PrivateMarks.lean) | A signed sum cancels across an unused bit. Complementary factors can be replaced one at a time. A nonzero sum produces an input on which every needed position is asked, even with repeated queries. |
+| [GatePath](Monotone/GatePath.lean) | Minimality gives a mandatory position witness, simultaneous success only at the all-ones point, and the full path result. Also the arithmetic for shrinking groups and counting prime passages. |
+| [MarkSearch](Monotone/MarkSearch.lean) | A valid extension exists exactly when whole columns partition the required blocks. The transfer proof assumes the stated trace and column properties of the expansion. |
+| [GuardWeight](Monotone/GuardWeight.lean) | Incidence and price charges, with the final bound for weighted depth given the loss and survival inequalities. |
+| [GuardFee](Monotone/GuardFee.lean) | Vote retirement, prescribed fee inequalities, priority replay and leaf count from disjoint volumes. |
+| [GroupOrder](Monotone/GroupOrder.lean) | Exchanges of directions, counts with prescribed weights, exceptional mass, and the conversion from a depth tail to a leaf bound. |
+| [CurrentScore](Monotone/CurrentScore.lean) | Injectivity of erasure on an antichain, the two inequalities for directional weights and the quantitative margins on both sides given the stated counts. |
+
+These seven modules add 40 named results and 26 altered-statement tests. The exact tree in the full path theorem is an input to the theorem. The files do not certify membership discovery, identification of the hidden formula, the whole rank induction, the probabilistic estimates of the lower bound, the running Python code or the unrestricted question.
 
 ## Learning from changing edges
 

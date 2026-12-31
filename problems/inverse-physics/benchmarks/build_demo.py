@@ -1,0 +1,78 @@
+"""Package a single offline lab page from the verified solver outputs."""
+
+import json
+from pathlib import Path
+
+import numpy as np
+
+from inverse_physics.eit import PanelTank
+from inverse_physics.waves import ball, circle
+
+BASE = Path(__file__).resolve().parents[1]
+DEMO = BASE / "demo"
+
+
+def read(path):
+    return json.loads((BASE / path).read_text())
+
+
+def bundle():
+    sim = read("work/tank_demo.json")
+    tank = PanelTank(16, panels=7, modes=1800, contact=0.04)
+    _, currents = tank.response(return_flux=True)
+    sim["harmonics"] = {}
+    for mode, tests in sim["tests"].items():
+        z = tank.f @ currents @ np.array(list(tests.values())).T
+        z /= np.arange(1, len(z) + 1)[:, None]
+        sim["harmonics"][mode] = (
+            np.stack((z.real, z.imag), axis=-1).transpose(1, 0, 2).round(8).tolist()
+        )
+    waves = {}
+    for k in [4, 4.12]:
+        vals = ball(k, 0.54, [1.0, 0.0], circle(360))[0]
+        waves[str(k)] = np.column_stack([vals.real, vals.imag]).round(9).tolist()
+    bench = {
+        n: read(f"benchmarks/{n}.json")
+        for n in (
+            "tank",
+            "tank_comparison",
+            "topology",
+            "rates",
+            "finite",
+            "flow",
+            "probe",
+            "probe_independent",
+            "strip",
+        )
+    }
+    bench["masks"] = read("benchmarks/masks.json")
+    bench["preview"] = read("work/preview.json")
+    bench["ellipses"] = read("benchmarks/ellipses.json")
+    bench["shape"] = {}
+    for name, case in read("benchmarks/shape.json").items():
+        bench["shape"][name] = dict(
+            truth=case["series"][0]["truth"],
+            area=case["area"],
+            readings=[{"voltages": row["voltages"]} for row in case["series"] + [case["fem"][-1]]],
+        )
+    page = dict(sim=sim, lab=read("work/tank_visual.json"), waves=waves, **bench)
+    return page
+
+
+def build():
+    data = json.dumps(bundle(), allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
+    html = (DEMO / "shell.html").read_text()
+    for key, payload in {
+        "CSS": (DEMO / "ui.css").read_text(),
+        "DATA": "const DATA=" + data + ";",
+        "DECISION": (DEMO / "decision.js").read_text(),
+        "APP": (DEMO / "wall.js").read_text() + "\n" + (DEMO / "lab.js").read_text(),
+    }.items():
+        assert html.count("/*" + key + "*/") == 1
+        html = html.replace("/*" + key + "*/", payload)
+    (DEMO / "index.html").write_text(html)
+    print("Offline lab,", len(html), "characters")
+
+
+if __name__ == "__main__":
+    build()

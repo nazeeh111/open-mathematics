@@ -40,6 +40,16 @@ One construction begins with triangles on the surface. Pick a vertex $p$ and loo
 
 ## Which paper should I read?
 
+### How far can one vertex reach?
+
+**[Hamiltonian tetrahedralizations of convex three-polytopes of graph radius at most two](radius-two.pdf)** · 23 pages · 10 figures
+
+Start at a vertex on the solid. Mark its neighbors, then their neighbors. Use only edges of the original solid. If this marks every vertex besides the start, a tetrahedralization with a walk through all its cells exists. You need just **one** such start. The degrees and the number of vertices are unrestricted.
+
+[Figure 1](radius-two.pdf#page=2) shows how two paths join when we put one triangle back. A subtler choice comes up when a flat face straddles the cut. [Figure 5](radius-two.pdf#page=13) tracks whether the earlier walk crosses a particular triangle. [Figures 9 and 10](radius-two.pdf#page=19) show how to insert the opened cycle without losing the required contacts. [Page 21](radius-two.pdf#page=21) treats a tree of pieces with different centers and gives the [ten-vertex example](radius-two/wheel.md).
+
+[LaTeX](radius-two.tex) · [arXiv source](radius-two-arxiv.tar.gz) · [Checks](radius-two/) · [What Lean proves](radius-two/formal.md)
+
 ### What must the two ends do?
 
 **[Mixed wedges and Hamiltonian tetrahedralizations of convex three-polytopes](mixed-wedges.pdf)** · 23 pages · 8 figures
@@ -448,7 +458,7 @@ One round of disjoint flips can leave an unbounded number of paths necessary at 
 
 ## What has been checked
 
-All fifty-five papers above are author preprints. Each source contains its bibliography and vector figures. Each arXiv archive contains the standalone source, so no checkout is needed to typeset the paper. The separate checks link to the code and data needed to reproduce the computations. The [four figures in this guide](figures/) have their own source and a small exact test.
+All fifty-six papers above are author preprints. Each source contains its bibliography and vector figures. Each arXiv archive contains the standalone source, so no checkout is needed to typeset the paper. The separate checks link to the code and data needed to reproduce the computations. The [four figures in this guide](figures/) have their own source and a small exact test.
 
 Each of these manuscripts was reviewed in a separate Codex context. The programs were run again on copies of the release inputs. Both a clean direct build and a clean build from the unpacked archive produced the same PDF for each paper. The review is internal. The [Lean 4 record](lean/README.md) identifies exactly which statements have formal proofs. The general existence question has no formal proof here.
 

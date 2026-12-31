@@ -88,3 +88,12 @@ import Monotone.Localization
 import Monotone.Deletion
 import Monotone.Tribes
 import Monotone.Scaling
+
+import Monotone.GuardWeight
+import Monotone.GuardFee
+import Monotone.GroupOrder
+import Monotone.PrivateMarks
+import Monotone.MarkSearch
+import Monotone.GatePath
+
+import Monotone.CurrentScore

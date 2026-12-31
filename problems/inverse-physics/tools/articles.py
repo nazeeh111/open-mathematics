@@ -1,0 +1,48 @@
+"""Assemble the three self-contained pdfLaTeX source bundles."""
+
+import re
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+PAPER = Path(__file__).resolve().parents[1] / "paper"
+ARTICLES = ("schiffer", "one-current", "contact-scan")
+
+
+def dependencies(name):
+    files = {}
+    queue = [name + ".tex"]
+    while queue:
+        key = queue.pop()
+        if key in files:
+            continue
+        if not re.fullmatch(r"(?:art/)?[a-z0-9-]+\.(?:tex|pdf)", key):
+            raise ValueError(key)
+        files[key] = (PAPER / key).read_bytes()
+        if key.endswith(".tex"):
+            tex = files[key].decode()
+            for arg in re.findall(r"\\input\{([^}]+)\}", tex):
+                if arg != "glyphtounicode":
+                    queue.append(arg + ".tex")
+            for arg in re.findall(r"\\includegraphics(?:\[.*?\])?\{([^}]+)\}", tex):
+                queue.append(f"art/{arg}.pdf")
+    return files
+
+
+def main():
+    for name in ARTICLES:
+        files = dependencies(name)
+        target = PAPER / (name + "-source.zip")
+        with ZipFile(target, "w") as archive:
+            for key in sorted(files):
+                z = ZipInfo(key, (2026, 12, 31, 0, 0, 0))
+                z.create_system = 3
+                z.external_attr = 0o100644 << 16
+                archive.writestr(z, files[key], compress_type=ZIP_DEFLATED, compresslevel=9)
+        with ZipFile(target) as archive:
+            if archive.testzip() or {k: archive.read(k) for k in archive.namelist()} != files:
+                raise RuntimeError("bundle mismatch")
+        print(target.name, len(files), "files")
+
+
+if __name__ == "__main__":
+    main()

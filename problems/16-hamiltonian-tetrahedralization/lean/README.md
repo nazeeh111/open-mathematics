@@ -6,6 +6,14 @@
 
 Two triangles can meet the same rim edge, one at each pole of the star. The formal proof checks the local diagonal choice, a distinctness test on four cells, the counting bound on the tree of pieces and an abstract bound for the number of flips. The geometry, the dissection hypothesis, the passage through the pieces and the construction of the infinite family are proved in the article. The five reported declarations used only propositional extensionality and quotient soundness, or no axioms.
 
+## Two layers from a center
+
+[RadiusTwo.lean](../radius-two/RadiusTwo.lean) checks an induction over all finite expressions for patches with four or five contacts. At width at least two a four-sided patch admits all six choices of two ends, and both noncrossing ways to pair all four ends. The proof gives a derivation for each request. A different request may use different local moves.
+
+The [formal guide](../radius-two/formal.md) explains the 22 records for five-sided patches and the 410 checked local transition rows. The file uses the Lean 4.19.0 standard library and zero trust. The ten printed dependency reports use only `propext` and `Quot.sound` or no axioms. There are no problem-specific axioms or proof omissions.
+
+The [paper](../radius-two.pdf) proves how an actual boundary leads to these expressions, why the moves give positive tetrahedra, which face a cycle uses at a flat junction and how a tree of pieces can be joined. These geometric and structural results remain written proofs.
+
 ## Wedges, joins and the cost of insertion
 
 Each of the following [checks](../verification.md) uses Lean 4.19.0, zero trust and warnings as errors. The declared dependencies include at most `propext`, `Quot.sound` and `Classical.choice`. The geometric hypotheses and their application to the polytope are written proofs.

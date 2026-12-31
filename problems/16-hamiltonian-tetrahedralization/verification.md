@@ -24,7 +24,7 @@ cmp nonagon.tex "$out/nonagon.tex"
 )
 ~~~
 
-For this release, each source and each extracted archive was built separately using pdfLaTeX in TeX Live 2026. Both builds gave identical PDF bytes on that installation. The final logs had no warnings, missing characters or overfull or underfull boxes. Font embedding was checked and each page was inspected after rendering. Other installations can change PDF bytes. The [SHA-256 list](illustrated.sha256) covers the 55 PDFs, sources, archives, their companion directories, the guide figures and the new Lean sources and replay programs. From this directory run `shasum -a 256 -c illustrated.sha256`.
+For this release, each source and each extracted archive was built separately using pdfLaTeX in TeX Live 2026. Both builds gave identical PDF bytes on that installation. The final logs had no warnings, missing characters or overfull or underfull boxes. Font embedding was checked and each page was inspected after rendering. Other installations can change PDF bytes. The [SHA-256 list](illustrated.sha256) covers the 56 PDFs, sources, archives, their companion directories, the guide figures and the new Lean sources and replay programs. From this directory run `shasum -a 256 -c illustrated.sha256`.
 
 | Paper | Pages | Figures | Reproduction instructions |
 | --- | ---: | ---: | --- |
@@ -83,7 +83,8 @@ For this release, each source and each extracted archive was built separately us
 | [mixed-wedges](mixed-wedges.pdf) | 23 | 8 | [mixed-wedges](mixed-wedges/) |
 | [paired-seams](paired-seams.pdf) | 20 | 3 | [paired-seams](paired-seams/) |
 | [four-connected-loss](four-connected-loss.pdf) | 21 | 8 | [four-connected-loss](four-connected-loss/) |
-| **Total** | **1029** | **286** | |
+| [radius-two](radius-two.pdf) | 23 | 10 | [radius-two](radius-two/) |
+| **Total** | **1052** | **296** | |
 
 ## Which computations enter a proof?
 
@@ -159,6 +160,21 @@ The linked directories give replay commands with Python assertions enabled. The 
 * [Mixed wedges](mixed-wedges/) checks 183 rational wedges, including 90 straight ones, in 976 meshes with 54,883 pair checks. Six examples with attached trees and one pentagonal example use 8,918 and 361 further pair checks. At one marked corner the fixed boundary permits four fillings but zero successful orders. Changing one boundary diagonal gives an eleven-cell cycle.
 * [Paired seams](paired-seams/) checks the strict and flat crossings, the construction with one opposing cell and the finite obstructions. Two calculations agree on the 72 lists in Table 1. Appendix A excludes all 225 residual lists in the indicated cases. The eleven-vertex example has 0, 7, 3 and 9 successful fillings for the four choices of boundary diagonals in the order printed on page 19.
 * [Degree-four insertion](four-connected-loss/) tests hulls of 54, 112 and 170 vertices. In the same directory run `python3 -B arms.py` to check the arm construction with a separate coordinate generator and `python3 -B compatibility.py` for a local compatibility test on the published labels. The former tests 15 configurations including flat hosts. The latter uses the determinant oracle from the article and checks possible cells without requiring any particular sequence of flips. The infinite lower bound uses the separation proof in the article.
+
+## Two layers and a flat junction
+
+[Radius two](radius-two/) gives exact replay commands, including the [kernel check](radius-two/formal.md). Both builds used the same 23-page source with ten vector figures. The path-tracing and connected-component calculations agree on 22 records and 1,451 compositions. The program [printed.py](radius-two/printed.py) independently parses the three printed tables, compares all alternatives against named physical sides, and checks the 410 Lean transition rows. The decomposition test uses 443 triangulated spheres of orders six through thirteen. Neither this sample nor the coordinate examples are the induction on polytope size.
+
+For additional independent checks, run these commands in [the companion directory](radius-two/) with assertions enabled. The last three programs use the [exact mesh auditor](cactus-meshes/audit.py).
+
+~~~sh
+python3 -B printed.py
+python3 -B geometry.py
+python3 -B junction.py
+python3 -B octahedron.py
+~~~
+
+[geometry.py](radius-two/geometry.py) checks near alignments down to a displacement of $2^{-500}$. It also reconstructs the coordinates of the [eight ten-vertex examples](radius-two/wheel.md) and independently checks all 32 printed paths, with 2,504 pair tests. [junction.py](radius-two/junction.py) tests both positions of the chord at the upper pair and both positions of the later crossing. [octahedron.py](radius-two/octahedron.py) checks two strict pivots and the two choices of aligned diagonal at a watched face. The latter two tests include 148 mesh checks and 2,338 tetrahedron-pair checks.
 
 ## Review and limits
 

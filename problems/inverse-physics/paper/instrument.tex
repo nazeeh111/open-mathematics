@@ -1,0 +1,88 @@
+\section{A common decision problem}\label{sec:instrument}
+
+A picture is a possible report. The question of whether a picture is warranted requires a model of both the experiment and the errors a report is allowed to make. We use arbitrary physical worlds $x\in X$. Each includes persistent nuisance parameters such as a contact impedance. A report $r$ is acceptable in a set $A_x$. Examples include a correct component count, any conductivity image within a tolerance, or a controller that stabilizes every system still under consideration. Only the last example needs a dynamical forward model. Experimental inputs can themselves be entire waveforms or control sequences.
+
+For a resettable experiment $e$ of cost $c_e>0$ let $B_e(x)$ be the nonempty set of allowed observations in world $x$. It can be an interval, a complex ball or a vector box. Given a transcript $(e_i,y_i)$ the surviving worlds are
+\[
+ S=\bigcap_i\{x:y_i\in B_{e_i}(x)\}.
+\]
+Each individual error may be chosen adversarially. A parameter shared by different shots belongs in $x$, so changing it separately at each step would generally give the wrong answer. Empty $S$ means model rejection. Successful stopping means $S\ne\varnothing$ and $\bigcap_{x\in S}A_x\ne\varnothing$. The admissible set can include reports external to the model library. For example, if two point estimates differ by $1.8$ times the tolerance, the midpoint may work when neither candidate itself does.
+
+Our common object is the family of simultaneous observation intersections, with costs and error level retained. For each experiment record the simplicial complex (nerve)
+\[
+ \mathcal N_e=\{H\subset X:\ H\text{ finite},\ \bigcap_{x\in H}B_e(x)\ne\varnothing\}.
+\]
+Membership means that one response can keep \emph{all} these worlds alive. The report sets have their own nerve $\mathcal A$. Enlarging the noise sets grows the observation nerves, and tightening the goal shrinks $\mathcal A$. A finite face outside $\mathcal A$ is an obstruction. With box observations, a face is equivalent to pairwise intersections by taking the largest lower endpoint in each coordinate. For general convex observations and for multivariate accuracy goals, pair tests alone can lose information. Three vertices of an equilateral triangle with side $1.8\epsilon$ pass every two-point radius-$\epsilon$ test. Their common enclosing radius is $1.8\epsilon/\sqrt3>\epsilon$.
+
+These definitions draw on optimal recovery, information-based complexity, set-membership estimation, experiment design and decision-region determination \cite{TWW,Milanese,DRD,Golovin,Huan}. The decision-tree recurrence, Helly's theorem, the nerve and weighted covering are standard tools. We use their combination to compare instruments whose equations and symmetries are different.
+
+\begin{theorem}[Cost at a fixed noise budget]\label{th:cost}
+For finite $X$ and a finite menu of resettable experiments with the stated independent error sets:
+\begin{enumerate}
+\item A fixed design $E$ succeeds if and only if $\bigcap_{e\in E}\mathcal N_e\subset\mathcal A$. Its minimum cost is the weighted set cover of the minimal obstructions $H$, with $e$ covering $H$ when $H\notin\mathcal N_e$.
+\item Put $V(S)=0$ on successful nonempty states. Otherwise
+\[
+ V(S)=\min_{e:S\notin\mathcal N_e}\left[c_e+
+     \max_{H\ \mathrm{maximal\ in}\ \mathcal N_e|_S}V(H)\right],
+\]
+with an empty minimum equal to infinity. This is the exact minimum worst-case adaptive cost. The difference between the cover value and $V(X)$, when finite, is the cost saved by adaptation.
+\item For an obstructing pair the cheapest guaranteed separator is the cheapest experiment with disjoint observation sets. If no such experiment exists, no adaptive sequence of those experiments forces separation.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For any $H$ in all chosen nerves there is a compatible common transcript by choosing a witness for each experiment. Conversely every nonempty survivor set of that design is such an $H$. Every failed finite state contains a minimal obstruction. This proves the first part. For the adaptive result no test with a possible unchanged state can improve the minimax value. An adversary can choose that reply and the positive cost is lost. Conversely, every maximal face is an actual survivor set, since a common witness for that face cannot include further candidates by maximality. Every actual survivor set is contained in a maximal one. The value is monotone under inclusion because a policy on a larger state works on each subset. Induct on the size of $S$. The adversary can always be interpreted as choosing one fixed world in a final nonempty state, since survivors are nested. A pair survives forever when a common reply exists at every stage, proving the last assertion.
+\end{proof}
+
+A physical lower bound can therefore be supplied by a \emph{single} pair of worlds with a uniform output gap upper bound under all feasible actions. An upper bound requires one protocol covering every bad group. The disk proofs illustrate why optimizing against one representative competitor alone is inadequate.
+
+\subsection{A compact-world threshold with small witnesses}
+
+Suppose now that $X$ is a compact metric space with a continuous target $T:X\to\R^d$. Reports may be any points of $\R^d$ and the loss is Euclidean error. Let the budget allow arbitrarily many finite shots, each with its given error set. Assume $x\mapsto B_e(x)$ has closed graph with all outcomes in a compact space for each $e$. For $H$ finite write $\operatorname{rad} T(H)$ for the smallest enclosing radius. Then
+\begin{equation}\label{eq:rad}
+ \mathcal R_*=\max\{\operatorname{rad} T(H): 1\le |H|\le d+1,\
+                         H\in\bigcap_e\mathcal N_e\}
+\end{equation}
+is the infimum worst-case error over finite fixed designs and also over finite deterministic adaptive protocols.
+\begin{proof}
+For each tuple, membership in a nerve is closed in $X^{d+1}$ by projection along the compact outcome coordinate. Repeated entries handle shorter tuples. Radius is continuous, so the maximum exists. Common replies on that tuple prove the lower bound against every adaptive protocol. For any $r>\mathcal R_*$ the compact set of tuples of radius at least $r$ is covered by the open sets of tuples excluded by some experiment. Choose a finite subcover. Every survivor set now has a common radius-$r$ report by Helly's theorem for the corresponding closed balls, with compactness of one ball to pass from finite to infinite intersections. This proves the upper bound. Attainment by a finite design at $r=\mathcal R_*$ does not follow.
+\end{proof}
+This threshold separates information missing from the entire instrument from information merely expensive to acquire. The physical dependence enters through the same forward maps used to predict readings. For instance in the volume construction the obstruction at each positive noise floor occupies almost the entire volume range. The smooth class there is noncompact, so that conclusion uses its direct construction.
+
+\subsection{An exponential adaptive gain in a passive physical system}
+Take a chain of $n$ resistors between zero and one volt. Exactly one resistance is $R$ and the other $n-1$ are $r$, with $R>r>0$. The unknown is the index $j$ of the large one. A unit-cost action reads one interior tap $i$ with an ideal high-impedance voltmeter. Its exact value is
+\[
+ \frac{ir+(R-r)1_{\{j\le i\}}}{R+(n-1)r}.
+\]
+For absolute errors bounded by $\epsilon$ the task is possible exactly when
+$(R-r)/(R+(n-1)r)>2\epsilon$. Otherwise even the two possible outputs at each tap share a point. In the possible regime every shot implements a reliable ordered comparison. Binary search takes $\lceil\log_2 n\rceil$ shots, which is optimal since an adversary can always return one of the two exact values. Every fixed design needs all $n-1$ taps, because consecutive indices $i,i+1$ differ only at tap $i$. For the asymptotic separation one may keep $R/r$ proportional to $n$ at fixed small error, or keep the circuit parameters fixed and decrease the error. Both designs use the same hardware and error allowance at each $n$.
+
+There is also a regime where adaptation has no value. For a centrally symmetric convex bounded class of parameters in a real vector space, scalar linear target, linear tests with symmetric bounded norm-ball errors, and additive costs, follow the all-zero path of any successful adaptive policy. Its symmetric survivor set bounds the absolute target there by the policy tolerance. For any transcript of those same tests as a fixed list, half the difference of any two survivors belongs to that zero set by convexity and symmetry. The target interval therefore has at most twice the tolerance in width, and its midpoint works. The fixed list costs no more. This is the classical zero-data argument in optimal recovery \cite{TWW}.
+
+\subsection{One internal node under two mechanisms}
+Three unit resistances from three terminals to a hidden hub have the same static response as three resistances of value three connecting each pair of terminals. Eliminating the hub gives its potential as the mean, hence the terminal operator is $I-\mathbf1\mathbf1^\top/3$ for both networks. Interpret the conductances as thermal links, with unit heat capacity at the hub and no interior capacity in the triangle. Starting with zero temperature, apply a Laplace-domain terminal temperature vector $(1,0,0)$. At a real transform parameter $s>0$ the flux from terminal one is $1-1/(3+s)$ in the star and $2/3$ in the triangle. The positive perturbation $s/[3(3+s)]$ reveals the missing state. At error $1/50$ in each reading, $s=1/10$ is insufficient, $s=1$ succeeds. These are ideal transfer functions. Estimation of a Laplace transform from a finite time series needs a separate tail and noise budget.
+
+\subsection{A spectral explanation of the slope test}
+The argument of Theorem~\ref{th:jet} works whenever equality exposes a hidden self-adjoint Dirichlet problem $(A-\lambda M)u=0$ and equality of derivatives forces $(A-\lambda M)v=Mu$ with the same homogeneous boundary conditions. If $\langle u,Mu\rangle>0$, pairing the equations gives a contradiction. One route to exact recovery is therefore to choose an experimental parameter whose derivative forces positive energy on every admissible hidden mode. Ideal time-harmonic waves provide such a parameter in $\lambda=k^2$. An arbitrary change of source need not do so. For a finite resistance network with a storage matrix $M$, differentiate the Schur complement
+\[
+ L_{\partial\partial}-L_{\partial i}(L_{ii}+sM)^{-1}L_{i\partial}.
+\]
+Its derivative on a boundary vector $f$ is the stored quadratic form $u_i^\top M u_i$, where $u_i=-(L_{ii}+sM)^{-1}L_{i\partial}f$. This proves separation from a static replacement when a storage mode is excited. Two arbitrary dynamic replacements can have equal stored energy. The sign argument alone does not distinguish them.
+
+\subsection{Actions that change the hidden state}\label{sec:dynamic}
+If an experiment changes the system, a nerve on the original parameters alone may discard essential information. For finite dynamics take pairs $(x,s)$ of a persistent world and its current state. For each action $e$ give the allowed transitions $(x,s)\xrightarrow{e,y}(x,s')$ with observed symbol $y$. On a belief $B$ of possible pairs, the update $B_{e,y}$ is the set of successors by such a transition from some member of $B$. This allows hidden disturbances and does not assume independence between observations. A legal action must be available for every member. The criterion for stopping is still $\bigcap_{(x,s)\in B}A_x\ne\varnothing$.
+
+The exact finite algorithm starts with cost zero at stopping states, infinity elsewhere. Each simultaneous pass keeps the better of the current value and
+$\min_e(c_e+\max_{y:B_{e,y}\ne\varnothing}V(B_{e,y}))$.
+Induction gives the value with a bound on the number of shots. If any finite winning policy exists, a policy of no greater cost exists with no repeated belief along a branch. On a repetition one can substitute the later subtree at the earlier node. Hence the number of reachable beliefs bounds the required number of passes. For a predetermined action word, lift the state to a family of all possible beliefs after that word. Apply one common action and take the union of the successor families. Require every belief to be terminal at the end. Redundant subsets can be deleted because legality and success pass to subsets and each update preserves inclusion. This is the distinction between an adaptive experiment and a fixed word executed on every path. The worst-case cost of planning itself can be very high.
+
+\paragraph{A transport example.}
+One tracer moves one edge per tick along an unknown path of length $n\ge2$ in a binary tree. At each depth a single detector may be placed at one vertex before the tracer arrives. A hit reports which outgoing edge it took. A miss gives a separate symbol. At the last depth every pair of sibling leaves differs only in the final edge. A fixed schedule can instrument only one of their $2^{n-1}$ possible parent vertices. Thus no fixed schedule works for all worlds, even though each pair has a separating test. Adaptive placement starts at the root, then follows the observed route. It succeeds in $n$ ticks, which is necessary for siblings. Analog signals $-1,0,1$ with errors strictly below $1/2$ implement the same three symbols. The rule forbids resets or revisiting a passed depth. The result is about this transport constraint.
+
+\subsection{A limit on an unrestricted computational engine}
+Even two known circuit descriptions can lie beyond an always-terminating exact decision rule if coefficients are arbitrary computable real numbers. Here a description supplies a rational approximation within $2^{-j}$ on request for any integer $j>0$. Drive one unit of current through either a unit resistor or a resistor of resistance
+\[
+  1+2\epsilon+\delta,\qquad
+  \delta=\begin{cases}2^{-T}&\text{if a specified program first halts at step }T,\\
+                       0&\text{if it never halts},\end{cases}
+\]
+where $\epsilon>0$ is rational. These descriptions are uniformly computable by simulating $j$ steps. With closed voltage error intervals of radius $\epsilon$, this one permitted experiment separates exactly when the program halts. A universal decider would solve the halting problem. Repetition under fresh adversarial errors does not help at equality. This simple reduction explains the value of rational finite models, strict margins and explicit unresolved outcomes in interval computation. It says nothing against successful termination for a particular instance.

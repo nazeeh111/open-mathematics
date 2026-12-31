@@ -22,6 +22,12 @@ EPOCH=1797724800
 LEAN=['lean/*.lean','lean/README.md','lean/lean-toolchain','lean/lakefile.toml',
       'lean/lake-manifest.json','lean/replay.json']
 AUXILIARY={
+    'dispersion': ['dispersion/*.py','dispersion/*.csv','dispersion/*.lean','dispersion/README.md',
+              'dispersion/records/*.json','dispersion/large/*.json',
+              'tilt/records/*.json','orbits/unit/*.json',*LEAN],
+    'tilt': ['tilt/*.py','tilt/*.csv','tilt/*.lean','tilt/README.md',
+             'tilt/records/*.json','orbits/unit/*.json','orbits/scale/*.json',
+             'requirements.txt',*LEAN],
     'spread': ['spread/examples/*.json','spread/*.py','spread/*.lean','spread/*.csv','spread/README.md',
                'spread/records/*.json','spread/stress/*.json','orbits/unit/*.json',
                'certificates/frames/m8-refined.json','certificates/frames/m9.json',

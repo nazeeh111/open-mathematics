@@ -1211,6 +1211,171 @@ theorem scaleChance [Fintype J] [Nonempty J] (u v r : J → ℚ)
 
 end
 
+section
+
+theorem rowLoss (D p S V L A : ℚ) (pp : 0 < p)
+    (density : 4*D^2*p = 1)
+    (loss : L ≤ 2*p*D^2*V + 2*p^2*D^2*S)
+    (survive : p*S ≤ L + 2*D*A) :
+    S ≤ 16*D^3*A + 4*D^2*V :=
+  GuardWeight.weighted pp density loss survive
+
+theorem rowCharges [Fintype I] [Fintype J]
+    (H : J → Finset I) (u : I → ℚ) (bill : J → ℚ) (D : ℚ)
+    (nn : ∀ i, 0 ≤ u i)
+    (cap : ∀ i, (∑ j, if i ∈ H j then (1:ℚ) else 0) ≤ D)
+    (paid : ∀ j, bill j ≤ 2 * ∑ i ∈ H j, u i) :
+    (∑ j, bill j) ≤ 2*D * ∑ i, u i :=
+  GuardWeight.charges H u bill D nn cap paid
+
+theorem retireVotes (D m r t a : ℚ) (one : 1 ≤ D)
+    (probes : 0 ≤ t) (start : m ≤ r+2*D^2*t)
+    (retire : 128*D^3*a ≤ 2*D*(m+D*t)) :
+    16*D^2*(4*a-t) ≤ r-13*D^2*t :=
+  GuardFee.votes one probes start retire
+
+theorem mixedFees (s t w q k a b : ℚ) (large : 8*t ≤ s)
+    (t1 : 1 ≤ t) (room : 1 ≤ q) (someCall : 1 ≤ k)
+    (extra : 2 ≤ q ∨ 2 ≤ k)
+    (children : a ≤ 16*s*w-4*s*k) (paid : b ≤ t*(q+k)) :
+    a+b+4 ≤ GuardFee.target s (w+q) 0 :=
+  GuardFee.many large t1 room someCall extra children paid
+
+theorem oneFee (s r a b x y : ℚ) (pos : 0 ≤ s)
+    (gain : x+1 ≤ y) (child : a ≤ GuardFee.target s r x)
+    (paid : b ≤ s) :
+    a+b ≤ GuardFee.target s r y :=
+  GuardFee.tag pos gain child paid
+
+theorem replayPins (initial old drop mistakes new errors K : ℕ)
+    (few : drop ≤ initial) (size : new+drop = old+initial)
+    (once : errors ≤ mistakes+1)
+    (bound : 4*mistakes ≤ K+old) :
+    4*errors ≤ K+4+new :=
+  GuardFee.replay few size once bound
+
+theorem expandCopies (n d count : ℕ) (small : d ≤ n)
+    (volume : count * 2^(n-d) ≤ 2^n) :
+    count ≤ 2^d :=
+  GuardFee.copies small volume
+
+theorem exchangeWeight (S : Finset I) (x y : I) (w : I → ℚ)
+    (hx : x ∈ S) (hy : y ∉ S) :
+    (∏ i ∈ S, w i) * w y = (∏ i ∈ insert y (S.erase x), w i) * w x :=
+  GroupOrder.weight S x y w hx hy
+
+theorem dataExceptions (T X : Finset I) (p v : I → ℚ) (w : ℚ)
+    (sub : X ⊆ T) (nn : ∀ i ∈ T, 0 ≤ p i) (vv : ∀ i ∈ T, 0 ≤ v i)
+    (either : ∀ i ∈ X, w ≤ 1024*p i ∨ w ≤ 16*v i) :
+    X.card*w ≤ 1024*(∑ i ∈ T, p i)+16*(∑ i ∈ T, v i) :=
+  GroupOrder.exceptional T X p v w sub nn vv either
+
+theorem dataTail (err stop rare : ℚ)
+    (loss : 1/32 ≤ err + stop + rare) (good : err ≤ 1/128) (small : rare ≤ 1/128) :
+    1/64 ≤ stop :=
+  GroupOrder.tail loss good small
+
+theorem dataDepth (U T L : ℕ) (ht : T ≤ U) (mass : 2^U ≤ 64 * L * 2^(U-T)) :
+    2^T ≤ 64*L :=
+  GroupOrder.leaves ht mass
+
+end
+
+section
+
+theorem privateColumns (R : J → I → Prop) (F : Set I) :
+    (∃ M, F ⊆ M ∧ MarkSearch.valid R M) ↔ ∃ P, MarkSearch.cells R F P :=
+  MarkSearch.existence R F
+
+theorem keepMarks {U V : Type} (R : J → I → Prop) (M : Set I)
+    (Q : U → V → Prop) (N : Set V) (e : U → J)
+    (nonempty : ∀ u, MarkSearch.active Q N u → MarkSearch.active R M (e u))
+    (traces : ∀ u v, MarkSearch.same R M (e u) (e v) ↔ MarkSearch.same Q N u v)
+    (shape : ∀ i ∈ M, (∀ u v, R (e u) i ↔ R (e v) i) ∨
+                         ∃ p ∈ N, ∀ u, R (e u) i ↔ Q u p)
+    (ok : MarkSearch.valid R M) : MarkSearch.valid Q N :=
+  MarkSearch.transfer R M Q N e nonempty traces shape ok
+
+theorem necessaryLow (R : J → Finset I → Prop) (V : Finset I)
+    (minimal : ∀ i ∈ V, ¬ GatePath.enables R (V.erase i))
+    (i : I) (hi : i ∈ V) :
+    ∃ j, ∀ u, R j u → u ⊆ V → i ∈ u :=
+  GatePath.mandatory R V minimal i hi
+
+theorem allOn [Fintype I] (R : J → Finset I → Prop)
+    (ok : GatePath.enables R univ) (minimal : ∀ i, ¬ GatePath.enables R (univ.erase i))
+    (x : I → Bool) :
+    GatePath.enables R (GatePath.ones x) ↔ x = fun _ => true :=
+  GatePath.all_ones R ok minimal x
+
+theorem paidPath [Fintype I] [Fintype J] (t : CubeTree.Tree I) (R : J → Finset I → Prop)
+    (mark : J → I) (ok : GatePath.enables R univ)
+    (minimal : ∀ i, ¬ GatePath.enables R (univ.erase i))
+    (own : ∀ j k, k ≠ j → ∀ u, R k u → mark j ∉ u)
+    (correct : ∀ x, t.eval x = true ↔ ∃ j u, R j u ∧ u ⊆ GatePath.ones x) :
+    ∃ x, PrivateMarks.asked x t = univ :=
+  GatePath.all_queries t R mark ok minimal own correct
+
+theorem afterRound (r old new : ℕ) (less : new ≤ old) :
+    r - old ≤ r - new :=
+  GatePath.rounds r old new less
+
+theorem canonicalCount (D k m : ℕ) (first : m+1 ≤ D) (drops : 2*k+1 ≤ m) :
+    k+1 ≤ D/2 :=
+  GatePath.passages D k m first drops
+
+theorem reactToFlip [Fintype I] (f : (I → Bool) → ℤ) (i : I)
+    (same : ∀ x, f (toggle i x) = f x) : PrivateMarks.top f = 0 :=
+  PrivateMarks.missing f i same
+
+theorem productCost [Fintype I] (A : Finset J) (f : J → (I → Bool) → ℤ) (mark : J → I)
+    (own : ∀ j ∈ A, ∀ k ∈ A, k ≠ j → ∀ x, f k (toggle (mark j) x) = f k x)
+    (p : (I → Bool) → ℤ)
+    (free : ∀ j ∈ A, ∀ x, p (toggle (mark j) x) = p x) :
+    PrivateMarks.top (fun x => p x * ∏ j ∈ A, (1 - f j x)) =
+      (-1 : ℤ)^A.card * PrivateMarks.top (fun x => p x * ∏ j ∈ A, f j x) :=
+  PrivateMarks.expand A f mark own p free
+
+theorem fullPath [Fintype I] (t : CubeTree.Tree I) (R : Finset I) (p : (I → Bool) → ℤ)
+    (free : ∀ i ∈ R, ∀ x, p (toggle i x) = p x)
+    (live : PrivateMarks.top (fun x => p x * PrivateMarks.misses t x) ≠ 0) :
+    ∃ x, p x ≠ 0 ∧ R ⊆ PrivateMarks.asked x t :=
+  PrivateMarks.path t R p free live
+
+end
+
+section
+
+theorem unmerged (F : Finset I → Prop) (i : I) (P Q : Finset I)
+    (anti : ∀ a b, F a → F b → a ⊆ b → a = b)
+    (p : F P) (q : F Q) (same : P.erase i = Q.erase i) : P = Q :=
+  CurrentScore.one_bit F i P Q anti p q same
+
+theorem directionRates (a b A B : ℚ) (ab : b ≤ a) (na : 0 ≤ A) (nb : 0 ≤ B) :
+    A+b*B ≤ A+a*B ∧ b*(A+a*B) ≤ a*(A+b*B) :=
+  CurrentScore.compare a b A B ab na nb
+
+theorem pairMass (a b n : ℚ) (ab : a ≤ b) (rem : a+b ≤ n) :
+    a*(n-a) ≤ b*(n-b) :=
+  CurrentScore.product a b n ab rem
+
+theorem remainderMass (S : Finset I) (c p : I → ℚ) (k : I)
+    (np : ∀ j, 0 ≤ p j) (pos : 0 < c k)
+    (order : ∀ j ∈ S, c k ≤ c j → p k ≤ p j)
+    (ratio : ∀ j ∈ S, c j ≤ c k → c j * p k ≤ c k * p j)
+    (others : c k ≤ 2 * ∑ j ∈ S, c j) :
+    p k ≤ 2 * ∑ j ∈ S, p j :=
+  CurrentScore.other_mass S c p k np pos order ratio others
+
+theorem bothScores (m k rest z o : ℚ) (hm : 0 < m)
+    (outside : 7/8 ≤ k+rest) (share : k ≤ 2*rest)
+    (selected : 7/16 ≤ m*k)
+    (zero : k ≤ 4*z) (one : 7*rest ≤ 24*m*o) :
+    1/16 < m*z ∧ 1/16 < m*o :=
+  CurrentScore.both m k rest z o hm outside share selected zero one
+
+end
+
 end Acceptance
 
 #print axioms CubeTree.Grid.missing
@@ -1463,3 +1628,45 @@ end Acceptance
 #print axioms CubeTree.Scaling.allocation
 #print axioms CubeTree.Scaling.endpoint
 #print axioms CubeTree.Scaling.union_bound
+
+#print axioms CubeTree.GuardWeight.another
+#print axioms CubeTree.GuardWeight.incidence
+#print axioms CubeTree.GuardWeight.sharing
+#print axioms CubeTree.GuardWeight.charges
+#print axioms CubeTree.GuardWeight.weighted
+#print axioms CubeTree.GuardFee.covers
+#print axioms CubeTree.GuardFee.votes
+#print axioms CubeTree.GuardFee.scale
+#print axioms CubeTree.GuardFee.low
+#print axioms CubeTree.GuardFee.many
+#print axioms CubeTree.GuardFee.tag
+#print axioms CubeTree.GuardFee.replay
+#print axioms CubeTree.GuardFee.copies
+#print axioms CubeTree.GroupOrder.replace
+#print axioms CubeTree.GroupOrder.weight
+#print axioms CubeTree.GroupOrder.omission
+#print axioms CubeTree.GroupOrder.second
+#print axioms CubeTree.GroupOrder.exceptional
+#print axioms CubeTree.GroupOrder.tail
+#print axioms CubeTree.GroupOrder.leaves
+#print axioms CubeTree.PrivateMarks.flip_sign
+#print axioms CubeTree.PrivateMarks.missing
+#print axioms CubeTree.PrivateMarks.path
+#print axioms CubeTree.PrivateMarks.expand
+#print axioms CubeTree.PrivateMarks.simultaneous
+#print axioms CubeTree.MarkSearch.necessary
+#print axioms CubeTree.MarkSearch.sufficient
+#print axioms CubeTree.MarkSearch.existence
+#print axioms CubeTree.MarkSearch.transfer
+#print axioms CubeTree.GatePath.mandatory
+#print axioms CubeTree.GatePath.all_ones
+#print axioms CubeTree.GatePath.outside
+#print axioms CubeTree.GatePath.all_queries
+#print axioms CubeTree.GatePath.rounds
+#print axioms CubeTree.GatePath.passages
+
+#print axioms CubeTree.CurrentScore.one_bit
+#print axioms CubeTree.CurrentScore.compare
+#print axioms CubeTree.CurrentScore.product
+#print axioms CubeTree.CurrentScore.other_mass
+#print axioms CubeTree.CurrentScore.both

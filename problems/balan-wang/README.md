@@ -4,9 +4,42 @@
 
 Each sensor reports a magnitude. In dimension $m$, the fewest real sensors that can determine every signal up to sign is $2m-1$. Even when recovery is unique, two very different signals can produce almost the same readings. The conjecture asks whether the worst sensitivity to noise must grow exponentially, however we choose the sensors.
 
-**What is proved so far**
+[The question](#the-exact-question) · [Papers and software](#papers-and-software) · [Try seven gains](https://nazeeh111.github.io/research/balan-wang/#gain-list) · [Find weak blocks](https://nazeeh111.github.io/research/balan-wang/#neighbors) · [Check the evidence](verification.md)
+
+## A certificate for 47 sensors
+
+Take the [47 sensor directions](dispersion/large/mod-24.json) of a 24-dimensional example. Each group of 24 sensors forms a square block. Its volume is the absolute value of its determinant. There are **16,123,801,841,550** blocks. We can name just **47** in advance of any choice of gains. For every choice of positive gains, at least one listed block has volume below **1/4096** of the root mean square across all the blocks at those gains.
+
+[![The 47 rows of the selection grid each mark 24 sensors. For any positive gains on this array, a listed volume is less than 1/4096 of the root mean square.](figures/blocks.svg)](dispersion/large/list-24.json)
+
+**Check it yourself** with Python 3.11 or newer. Run from this directory. Only the standard library is needed.
+
+```sh
+python3 -B -O dispersion/verify.py dispersion/large/mod-24.json dispersion/large/list-24.json --require-bits 24
+```
+
+Expect 47 distinct blocks and a saving of at least **24.386604593 bits** in squared volume. Each two bits halve the volume bound. The checker evaluates the listed blocks and Gram determinants. [How the certificate works](dispersion/) · [Independent calculation](dispersion/audit_large.py) · [Figure source](figures/blocks.py)
+
+**What generalizes?** For every full-spark array at the critical count, we can choose at most $2m-1$ blocks so that under every positive row scaling one listed volume is at most $\exp(-c\sqrt m)$ times the root mean square, for all sufficiently large $m$. The [proof and counting result](dispersion.pdf) allow arbitrary deterministic designs. A determinant is a product of singular values. Balan and Wang need a single exponentially small singular value.
+
+**Try the smaller example.** [Change the gains on seven sensors](https://nazeeh111.github.io/research/balan-wang/#gain-list) or open [the standalone HTML](figures/gains.html) in a local checkout. Double sensor 1. The volume of sensors 3, 4, 5 and 6 drops below 4.43% of the new root mean square. [Check the demonstration](figures/check_gains.py)
+
+## Which gains should a designer choose?
+
+For a [seven-sensor array](orbits/unit/random-4.json), compare a choice maximizing the worst block volume after column orthonormalization with a choice favoring stability. Give both arrays maximum row length one. The answer depends on the noise.
+
+| Model | Result for this array |
+| --- | --- |
+| Bounded amplitude errors of Euclidean norm at most $\eta$, $0<\eta\le10^{-3}$, signal norm at least one | Stability-oriented gains reduce worst-case minimax error by more than **13.30%** relative to the volume choice. |
+| Uniform unit signal, independent Gaussian amplitude errors, readings clipped at zero, global amplitude least squares | Volume-oriented gains have smaller expected squared error by more than $0.45\sigma^2$ for $0<\sigma\le10^{-12}$. |
+
+These are mathematical comparisons under the stated assumptions. The [paired simulations](tilt/noise.csv) use larger noise levels and synthetic readings. [Read the proof](tilt.pdf) · [Optimize gains](tilt/) · [Verify the example](tilt/performance.py)
+
+## What is proved so far
 
 - The [unrestricted bound](gain.pdf) gives $\omega(A)\le C m^{-2-2/55}$ for every real design with row lengths at most one. For Euclidean errors any fixed power below $2+17/464$ works. The exponential question remains open.
+- The [tight-frame reduction](tilt.pdf) associates to every admissible $A$ a design $T$ with unit rows and $T^\top T=((2m-1)/m)I$. It satisfies $\omega(T)\ge\omega(A)^2/\sqrt m$. Exponential decay on this smaller family would settle the general problem.
+
 - The [design software](gain/) chooses weights for fixed sensor directions. A separate verifier checks the best attainable guarantee in Parseval form. [Figure 6](gain.pdf#page=26) shows why different error budgets can favor different weights.
 - [Figure 1](gain.pdf#page=2) shows why the weakest square block controls phase retrieval. [Figure 4](gain.pdf#page=18) explains why the proof uses several widths. [Figure 5](gain.pdf#page=24) shows how the other singular values of a block can tell a different story. The [plot data](gain/spectra.csv) cover all 35 choices of four rows from the seven-sensor example.
 - [Finding weak row sets](spread.pdf) shows how to search just $m+1$ blocks after a random start. This works for any fixed full-spark design. The [software](spread/) gives a pair of signals that certifies the weakness it finds. A separate deterministic search proves that two square blocks have very different volumes.
@@ -117,6 +150,8 @@ Here the extra energy constraint requires each unit signal to produce at least 9
 
 | Preprint | Result | Files |
 | --- | --- | --- |
+| [Small maximal minors under arbitrary row scalings](dispersion.pdf) | A short list for all gains and a count of small blocks. | [LaTeX](dispersion.tex) · [Archive](dispersion-arxiv.tar.gz) · [Software](dispersion/) |
+| [Two determinant criteria for real phase retrieval](tilt.pdf) | A reduction to tight arrays, sharp gain comparisons and a noise trade-off. | [LaTeX](tilt.tex) · [Archive](tilt-arxiv.tar.gz) · [Software](tilt/) |
 | [Finding weak row sets and unequal determinants in real frames](spread.pdf) | Circular search, a deterministic volume gap and designs for prescribed blocks. | [LaTeX](spread.tex) · [Archive](spread-arxiv.tar.gz) · [Software](spread/) |
 | [Choosing one sensor for stable real phase retrieval](completion.pdf) | Geometry of the unrestricted question, optimal replacement, pointing tolerance and a positive-noise comparison. | [LaTeX](completion.tex) · [Archive](completion-arxiv.tar.gz) · [Software](completion/) |
 | [A power improvement in deterministic instability at the real phase retrieval threshold](gain.pdf) | A bound for every data norm from the sum to the maximum, a spectral test for the conjecture, optimal weights for a sum budget and recovery with outliers. | [LaTeX](gain.tex) · [Archive](gain-arxiv.tar.gz) · [Software](gain/) |

@@ -4,8 +4,13 @@
 
 We know how many bits there are ($n$) and an upper bound $s$ on the number of leaves of some correct tree. We can ask for the answer at any input. The goal is to write a single tree that gets at most an $\epsilon$ fraction of all inputs wrong. The algorithm must succeed with probability at least $2/3$ and run in time polynomial in $n,s,1/\epsilon$, including the time to write the tree. The learners in this table are deterministic.
 
+**[Start with a six-switch lamp](guards/)** · [Try it](https://nazeeh111.github.io/research/decision-tree-learning/guards/) · [38-page paper](guards.pdf) · [Reproduce three checks](guards/#a-run-you-can-reproduce)
+
+The learner can use a shared answer on a path and still write a tree with no shared nodes. The [formal path theorem](lean/Monotone/GatePath.lean) identifies when an exact comparison must ask every position together.
+
 | Algorithm | What comes out | Where the time goes |
 | --- | --- | --- |
+| [Nested bounded-occurrence gates](code/alternatives.py) | Both lists of minimal explanations, then an ordinary tree of uniform error at most $\varepsilon$. | Polynomial for fixed local occurrence and fixed unmarked depth, with logarithmically many interchangeable classes at symmetry gates. [What the grouping needs](guards.pdf#page=2) |
 | [One certificate for many signs](../test-lists/code/API.md) | Uniform error at most $\varepsilon$ with at most $(n+1)s$ calls. | Polynomial for a [logarithmic cost of exceptions and constant incidence parameter](../test-lists/lists.pdf#page=13). [How to check it](../test-lists/verification.md) · [Short trees outside this bound](../test-lists/lists.pdf#page=23) |
 | [Counting changing edges](code/pair_votes.py) | Uniform error at most $\varepsilon$ with at most $(n+1)s$ membership queries. | Polynomial for fixed depth and degree of hidden polynomial tests with logarithmic extra inputs, or for [bounded occurrences](transcripts.pdf#page=22) with the minimality check. |
 | [Moving between minimal inputs](../prime-moves/code/moves.py) | Exact ordinary tree of depth at most $k+w$ | Single exponential in $k+W$ if every live setting uses at most $W$ data bits in union across its linked settings. [Local alternatives](../prime-moves/moves.pdf#page=5) · [Run it](../prime-moves/verification.md) |
@@ -20,6 +25,24 @@ We know how many bits there are ($n$) and an upper bound $s$ on the number of le
 | [Exact groups](code/prime_components.py) | An exact tree with every copy included | At most $(n+1)s$ adaptive queries. Time depends on how well either interaction graph splits into small groups. |
 | [Frequent pairs](code/frequent.py) | A tree with the requested uniform accuracy | All queries are fixed in advance. The time guarantee can ignore sufficiently rare interactions. |
 | [Exact selectors](code/selector_exact.py) | A tree correct on every input, with at most $ns^2/2$ leaves for a nonconstant target and one leaf for a constant | The number of queries is polynomial. The work between queries can be exponential. A small set of controls at each gate gives polynomial total time. |
+
+### Which switch should you check first?
+
+[Try the six starts](https://nazeeh111.github.io/research/decision-tree-learning/guards/) · [Illustrated paper](guards.pdf) · [LaTeX](guards.tex) · [Source bundle](guards.tar.gz) · [Run the learner](code/README.md#nested-bounded-occurrence-gates) · [Lean scope](lean/README.md#nested-bounded-occurrence-gates)
+
+Two neighboring switches have to be on to light a lamp. In [Figure 3](guards.pdf#page=8), two switches cost one unit each to check. Starting at either costs **209** in the worst case. Starting with a switch that costs 100 brings the total down to **208**. Its answer tells us which of the remaining questions matter.
+
+Now suppose a switch can stand for another decision tree. For example, the lamp can light in three ways.
+
+| What is needed | Which condition belongs only to this row? |
+| --- | --- |
+| $b$ and $X$ | $b$ |
+| $z$, $X$ and $Y$ | $z$ |
+| $c$ and $Y$ | $c$ |
+
+The subtrees $X$ and $Y$ appear twice. On one input, each answer can be reused. When writing the tree the learner still counts **every copy** on distinct branches. On a [13-bit example](code/evidence/alternative_choices.jsonl), it found these groups without hints, made 565 queries and wrote 14 leaves. It was wrong on 2,455 of 8,192 inputs, within the chosen tolerance of 15/32.
+
+[Theorem 1.2](guards.pdf#page=3) permits much larger groups. Mark some input positions and group rows that use exactly the same marks. Each group using marks must have one marked position of its own. Within each gate the number of rows using any one position is bounded, after choosing which answer to describe. A path has a bounded number of steps into unmarked positions. Gates with few classes of interchangeable positions have a separate rule. Under these hypotheses the whole calculation is polynomial. [Where the proof stops](guards.pdf#page=38) explains why a small decision tree alone has yet to give the same guarantee.
 
 ### When is the next question a waste?
 
@@ -130,6 +153,7 @@ For an increasing Boolean function let $L$ be its minimum number of leaves and l
 
 | Manuscript | Main claims | Files |
 | --- | --- | --- |
+| [Learning monotone decision trees with nested bounded-occurrence gates](guards.pdf) | A deterministic learner with overlapping groups, a weighted search guarantee and a limit on counting pairs of explanations. | [LaTeX](guards.tex) · [Source bundle](guards.tar.gz) · [Learner and checks](code/README.md#nested-bounded-occurrence-gates) |
 | [Fractional certificates for polynomial tests and learning monotone decision trees](transcripts.pdf) | Simultaneous protection, a learner based on changing edges, an exponential obstruction for a greedy score and a repair. | [LaTeX](transcripts.tex) · [Source bundle](transcripts.tar.gz) · [Learner and checks](code/README.md#learning-from-changing-edges) |
 | [Learning monotone decision trees by comparing small rules](markers.pdf) | Overlapping groups, the cost of taking the top score and sharp bounds on nested agreement. | [LaTeX](markers.tex) · [Source bundle](markers.tar.gz) · [Learner and checks](code/README.md#comparing-small-rules) |
 | [Hidden addresses and fixed pivot orders in monotone decision tree learning](pivots.pdf) | Recognizing a rule through all its answers, overlapping windows and two lower bounds for a fixed pivot order. | [LaTeX](pivots.tex) · [Source bundle](pivots.tar.gz) · [Learner and checks](code/README.md#hidden-addresses-and-pivot-orders) |

@@ -1,0 +1,17 @@
+**Review of packet `070a9fc6500e472b47d8f569f5bbe7c25d1379274d936a0f405d99adda26db83`**
+
+I read `BRIEF.md`, `paper/{ball,fibers,contact,waves}.tex` and `proofs/ball.{py,json}`. No files changed.
+
+**No blocking finding.** The proof establishes uniqueness for the exact complex pattern of a disk or sphere at \(kR=5\), among bounded connected \(C^2\) sound-soft rivals with connected exterior. General connected-domain uniqueness remains open.
+
+**Numerical evidence.** Running the inspected pinned source under `python3 -B` reproduced the JSON byte for byte. The proof comparisons use integers and rational arithmetic. The rounded manuscript bounds are conservative. The first angular radial functions at 5 have strictly negative upper endpoints in both dimensions, confirming that the second eigenvalue is below the test frequency squared.
+
+I checked the outgoing Wronskian factors, upstream phase \((-i)^l\), spherical ratio \(h_1/h_0=u/5-i\), disk normalization \(2/(5\pi)\), cross-term signs, differentiated moment coefficients and Taylor remainders against [Nicholson’s integral](https://dlmf.nist.gov/10.9#E30) and the [Mellin integral](https://dlmf.nist.gov/10.43#E19). The initial intervals use the correct [\(Y_0\) series](https://dlmf.nist.gov/10.8#E2) and [digamma remainder](https://dlmf.nist.gov/5.11#ii). The normalized \(J_2\) lower bound and [zero interlacing and monotonicity](https://dlmf.nist.gov/10.21) suffice for the spectral cutoff.
+
+Independent tail estimates give a normal-series error below \(1.456\times10^{-7}\) and radial squared-modulus derivative error below \(1.009\times10^{-5}\). The scaled truncated derivative exceeds \(0.5030\) and \(0.5213\) in dimensions two and three respectively. Both the near and distant ray arguments hold.
+
+**Geometry and multiplicity.** The spectral drop of three uses two independent real quadratures and simplicity of the first eigenfunction on a connected region. The component split and collar argument preserve disjointness. For connected rivals inside the ball this permits at most one companion. The stabilizer fixing the incident direction then fixes the shell pointwise at the level of functions. Only the constant and axial degree-one modes survive, contradicting the three-dimensional trial space. Reflections are important in dimension two.
+
+**Low risk, optional simplification.** The general contact proof uses a boundary expansion attributed to Kenig–Zhao. I checked the cone and propagation argument conditional on that expansion. Its external source was outside the permitted references. The ball theorem can avoid this dependency. At any exposed contact the gradients agree by continuity from the common exterior and are nonzero. A real quadrature has a vertical derivative of strict sign nearby in each exterior chart. For equal normals, any intervening segment gives two zero values of the lower field, so the graphs coincide locally. For opposite normals, exposed gap segments give the same contradiction. Connectedness propagates coincidence.
+
+The companion count also has a direct check. For two distinct smaller rivals let \(H\) be their common unbounded exterior. The collar component of \(B_5\cap H\) supports at least three modes through eigenvalue one. A disjoint hidden component from `waves.tex` lines 32–38 supports another three. Both lie in \(B_5\), contradicting the upper bound of four. These two observations independently resolve the ball theorem’s reliance on the more general geometric results.

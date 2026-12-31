@@ -1,0 +1,1061 @@
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext}
+\usepackage{amsmath}
+\usepackage{newtxmath}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{microtype,booktabs,tikz}
+\usepackage[letterpaper,left=1.12in,right=1.12in,top=1in,bottom=1.02in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Two determinant criteria for real phase retrieval},pdfauthor={Nazeeh Abdul-Hadi}}
+\definecolor{ink}{HTML}{132F46}
+\definecolor{sea}{HTML}{006B65}
+\definecolor{mist}{HTML}{E3F3F1}
+\definecolor{rust}{HTML}{A43C16}
+\definecolor{guide}{HTML}{BAC9D3}
+\definecolor{slate}{HTML}{475D70}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{{\mathsf T}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\av}{\operatorname{avg}}
+\newcommand{\smin}{\sigma_{\min}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\opt}{\mathop{\rm opt}}
+\newcommand{\rank}{\operatorname{rank}}
+\allowdisplaybreaks[2]
+\raggedbottom
+\setlength{\emergencystretch}{1em}
+\newcommand{\vol}{\mathcal V}
+\newcommand{\bal}{\mathcal G}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\om}{\omega}
+\newcommand{\data}{\texttt}
+\title[Determinant criteria for real phase retrieval]{Two determinant criteria for real phase retrieval}
+\author{Nazeeh Abdul-Hadi}
+\date{December 2026}
+\subjclass[2020]{Primary 42C15, 15A18. Secondary 15A15, 62K05}
+\keywords{Phase retrieval, row scaling, radial isotropic position, worst erasure, determinant}
+\begin{document}
+\begin{abstract}
+How much stability can one lose by choosing measurement gains
+from determinants? Multiply the rows of a full-spark matrix by positive
+numbers, then orthonormalize its columns. We study the gains that
+maximize either the minimum or the geometric mean of the absolute
+maximal minors. Both choices retain at least the square of the best
+worst-block score. No smaller power works uniformly.
+At the minimum number of real magnitude measurements, the geometric
+mean can lose an unbounded factor already in dimension three, and
+the minimum volume in dimension four. We give explicit families and
+a certificate controlling every near-maximizer of the minimum volume.
+In a seven-sensor example other gains increase the stability
+score by over $15\%$, while the volume choice has smaller mean
+squared error for sufficiently small Gaussian noise.
+\end{abstract}
+\maketitle
+
+\section{What should a set of sensors protect?}
+
+A sensor that reports a magnitude cannot distinguish a signal from
+its negative. In dimension $m$ one needs at least $2m-1$ real linear
+measurements to recover every signal up to this ambiguity. At this
+count, stability in Euclidean distance is governed by one number,
+\[
+                 \om(A)=\min_{|B|=m}\smin(A_B).
+\]
+Here $A_B$ consists of the rows indexed by $B$. Even if every such
+block is invertible, one block that almost annihilates a direction
+makes two signals difficult to distinguish.
+
+There is a natural alternative to testing every direction. A square
+block maps the unit cube to a parallelepiped. Choose the sensor
+gains to make even the smallest of these volumes large. A second
+choice is to protect their geometric mean. Figure~\ref{fig:width}
+illustrates why neither prescription obviously optimizes stability.
+The difference persists when the blocks all come from the same
+sensing design and the gain choice is globally optimal.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small]
+ \node[font=\sffamily\bfseries,ink] at (3,3.28) {Larger area};
+ \node[font=\sffamily\bfseries,ink] at (9,3.28) {Larger least singular value};
+ \draw[thin,guide] (6,.14)--(6,3.5);
+ \draw[fill=mist,draw=sea,very thick] (.8,1.31) rectangle (4.8,2.11);
+ \draw[fill=mist,draw=sea,very thick] (8.05,.91) rectangle (9.65,2.51);
+ \draw[rust,line width=1pt,<->] (5.06,1.31)--(5.06,2.11)
+        node[midway,right,font=\sffamily\footnotesize] {$0.2$};
+ \draw[rust,line width=1pt,<->] (9.95,.91)--(9.95,2.51)
+        node[midway,right,font=\sffamily\footnotesize] {$0.4$};
+ \node[ink] at (2.8,1.71) {$1\times0.2$};
+ \node[ink] at (8.85,1.71) {$0.4\times0.4$};
+ \node[slate] at (3,.22) {Area $0.20$};
+ \node[slate] at (9,.22) {Area $0.16$};
+\end{tikzpicture}
+\caption{Images of a unit square under two diagonal maps, drawn
+to the same scale. The map on the left preserves more area but
+shrinks its weakest direction twice as much. Section~\ref{sec:sharp}
+gives the corresponding comparison within a single class of frames.}
+\label{fig:width}
+\end{figure}
+
+\subsection{Two choices of gains}
+Fix a real $n\times m$ matrix $X$, with $n>m\ge2$, of full spark,
+meaning that every $m$ rows are independent. Given positive weights
+$w_i$, set
+\[
+      W=\diag(w_i),\qquad
+      Q(w)=W^{1/2}X(X^\T W X)^{-1/2}.
+\]
+The gain on row $i$ before orthonormalization is $\sqrt{w_i}$.
+The columns of $Q(w)$ are orthonormal. We call this the Parseval
+normalization. It fixes the total energy of the linear measurements
+on every unit signal. Right orthogonal factors have no effect on
+any of our scores.
+
+Write $p_B(w)=|\det Q(w)_B|^2$, and put $N=\binom nm$. Our two
+weight vectors $\vol$ and $\bal$ maximize, respectively,
+\begin{equation}\label{eq:obj}
+ F(w)=\min_{|B|=m}p_B(w),\qquad
+ G(w)=\left(\prod_{|B|=m}p_B(w)\right)^{1/N}.
+\end{equation}
+Squaring does not change which weights are optimal.
+Both choices are unique up to a common multiplier. The second
+makes all row lengths equal. It is the scaling to radial isotropic
+position \cite{AKS}.
+
+For $1\le q\le\infty$ define, also for an unnormalized matrix $A$,
+\[
+ \tau_q(A)=\min_{|B|=m}\min_{\norm{u}_2=1}\norm{A_B u}_q,\qquad
+ R(A)=\max_i\norm{A_{i,:}}_2 .
+\]
+Thus $\tau_2=\om$. We compare the scores
+\[
+ s_q(w)=\tau_q(Q(w)),\qquad
+ t_q(w)=\frac{s_q(w)}{R(Q(w))}.
+\]
+The second score applies one common multiplier so that the largest
+row length is one. The choices in \eqref{eq:obj} are always made
+\emph{before} this final rescaling.
+
+\begin{theorem}\label{th:main}
+For $U=\vol$ or $\bal$, every positive $w$ and every $q$ as above,
+\[
+       s_q(U)\ge s_q(w)^2,\qquad
+       t_q(U)\ge\sqrt{m/n}\,t_q(w)^2 .
+\]
+For $U=\bal$ the factor $\sqrt{m/n}$ can be replaced by one.
+At $n=2m-1$ neither exponent can be decreased uniformly in $m$,
+even allowing a positive constant depending on $m$ and $q$.
+\end{theorem}
+
+\subsection{Three consequences}
+First, in the exponential instability conjecture of Balan and
+Wang \cite[Conjecture 5.1]{BW}, one may restrict the universal
+quantifier to unit-row tight frames. This does not identify the
+optimal exponential base. Second, even for fixed $m$ there can be
+an arbitrarily large factor between the best stability and what a
+determinant criterion achieves. At $2m-1$ rows the first such
+dimension is three for $\bal$ and four for $\vol$.
+Third, solving \eqref{eq:obj} to finite precision has a useful
+geometric interpretation. A near-maximizer of $F$ comes with a
+bound on the angle to the optimal subspace. We use this to certify
+a difference in reconstruction performance even though the exact
+optimal weights are unknown.
+
+The unrestricted exponential question remains open here.
+A power bound for arbitrary designs is given in \cite{Gain}.
+Exponential results for Gaussian and other independent random
+entries \cite{Ha,WHY} concern different quantifiers.
+
+\section{Measurements up to sign and changes of one row}
+\label{sec:amp}
+
+\subsection{The measurement count}
+For $A$ with $2m-1$ rows consider the amplitude map $x\mapsto|Ax|$,
+with coordinatewise absolute values. Its sharp lower Lipschitz
+constant is
+\begin{equation}\label{eq:amp}
+ \inf_{x\ne\pm y}
+ \frac{\norm{|Ax|-|Ay|}_q}{\min(\norm{x-y}_2,\norm{x+y}_2)}
+ =\tau_q(A).
+\end{equation}
+Indeed, in each coordinate the numerator before taking the norm
+has absolute value equal to the smaller of the absolute readings
+on $x-y$ and $x+y$. One choice occurs at least $m$ times, proving
+the lower bound. For equality, choose a minimizing block and unit
+vector $u$, and a unit vector $v$ annihilated by the remaining
+$m-1$ rows. Take $x=u+v$, $y=u-v$. The numerator is at most
+$2\tau_q(A)$ and the denominator is two. With at most $2m-2$
+rows one may partition the rows into two sets of size less than
+$m$ and take a unit null vector for each. The same construction
+gives ambiguity. The block score for a different measurement count
+will only be used as a matrix quantity.
+
+\subsection{Which determinant ratios matter?}
+For a full-spark array $A$ set
+\[
+       D(A)=\frac{\max_B|\det A_B|}{\min_B|\det A_B|},\qquad
+       K(A)=\max_{B,C:\,|B\setminus C|=1}
+                           \frac{|\det A_B|}{|\det A_C|}.
+\]
+All blocks in these formulas have $m$ rows. The second ratio is
+the circuit imbalance for $A^\T$ in the terminology of \cite{DHNV}.
+It involves changing just one sensor. Both ratios are unchanged by
+any common invertible change of signal coordinates. We write
+$K(w)=K(Q(w))$ and likewise for $D$.
+
+Set $Z_B=A_{B^c}A_B^{-1}$. Cramer's rule identifies $K(A)$ with
+the largest absolute entry of these matrices. For any column
+$b=A_B^{-1}e_i$, the unit input $b/\norm b_2$ gives data norm
+$1/\norm b_2$ on $B$, for every $q$. It follows that
+\begin{equation}\label{eq:chart}
+                       K(A)\le R(A)/\tau_q(A).
+\end{equation}
+If $Q$ has orthonormal columns, $QQ_B^{-1}$ has one identity block
+and the other block is $Z_B$ for $A=Q$. Multiplication on the
+left by $Q$ preserves lengths. Therefore
+\begin{equation}\label{eq:op}
+ \om(Q)^{-2}=1+\max_B\norm{Z_B}_{\rm op}^2,\qquad
+ \frac{1}{\sqrt{1+m(n-m)K(w)^2}}
+       \le s_2(w)\le t_2(w)\le \frac{1}{K(w)} .
+\end{equation}
+Here we used the Frobenius bound on the operator norm and
+$\sqrt{m/n}\le R(Q(w))\le1$. The exact relation of these charts
+to optimal Parseval conditioning is developed in \cite{Orbit}.
+Equation~\eqref{eq:op} explains why a bound on $D$ alone may miss
+a loss of stability.
+
+\section{Optimal weights and the square bound}\label{sec:gains}
+
+For an $m$-set $B$ let $b_B\in\{0,1\}^n$ be its indicator vector.
+Put $d_B=|\det X_B|^2$ and $w_B=\prod_{i\in B}w_i$.
+Cauchy--Binet gives
+\begin{equation}\label{eq:mass}
+    p_B(w)=\frac{d_B w_B}{Z(w)},\qquad
+    Z(w)=\sum_B d_B w_B=\det(X^\T W X).
+\end{equation}
+In particular the squared volumes sum to one. Write
+$p(w)=\sum_B p_B(w)b_B$ for the vector of inclusion probabilities.
+Its $i$th entry is $\norm{Q(w)_{i,:}}_2^2$. To see this,
+differentiate $\log Z$ in $\log w_i$ using the sum and then the
+determinant in \eqref{eq:mass}.
+
+\begin{lemma}\label{le:opt}
+Both maxima in \eqref{eq:obj} exist and are unique up to a common
+multiplier. At $\bal$ all inclusion probabilities are $m/n$.
+At $\vol$ the vector $p(\vol)$ is a convex combination of the
+indicators of the sets attaining the minimum. Each condition
+also suffices for optimality.
+\end{lemma}
+\begin{proof}
+Let $y_i=\log w_i$ and work on $\sum_i y_i=0$.
+The Hessian of $\log Z(e^y)$ in any direction $v$ measures
+the variance of $v^\T b_B$ under \eqref{eq:mass}. All sets have
+positive probability. Comparing sets differing by one label shows
+that zero variance requires a constant $v$. Thus both log objectives
+are strictly concave, since each is the difference of a concave
+piecewise affine function and this strictly convex normalizer.
+
+On the unit sphere in the constraint space, the sum of the $m$
+largest coordinates is strictly positive, so it has a positive
+minimum. It follows that $\log Z(e^y)$ tends to infinity with
+$\norm y_2$. The average of $\log(d_B w_B)$ is constant on the
+constraint space. Hence $\log G$ tends to minus infinity, and
+$\log F\le\log G$.
+
+For $G$ the derivative condition is $p_i=m/n$. For $F$, if
+$p(w)$ lies outside the stated convex hull, strict separation
+gives a direction $v$ with $v^\T(b_B-p(w))>0$ on all minimizing
+sets. Subtracting the mean from $v$ does not affect these
+inequalities. A small step improves the minimum. Conversely, a
+convex combination of the active gradients equal to zero supplies
+a constant upper supporting plane. This proves the lemma.
+\end{proof}
+
+\begin{lemma}\label{le:ratio}
+Let $U=\vol$ or $\bal$ and $r_i=\sqrt{U_i/w_i}$. Then
+\[
+      \frac{\max r_i}{\min r_i}\le K(w),\qquad K(U)\le K(w)^2.
+\]
+\end{lemma}
+\begin{proof}
+Suppose $r_i/r_j>K(w)$. For every set $J$ of $m-1$ other labels,
+\[
+ \frac{p_{J+i}(U)}{p_{J+j}(U)}
+ =\frac{r_i^2}{r_j^2}\frac{p_{J+i}(w)}{p_{J+j}(w)}>1 .
+\]
+Here $J+i$ denotes adjoining $i$. Summing the strict differences
+gives $p_i(U)>p_j(U)$ because sets containing both cancel.
+This rules out $\bal$. For $\vol$, any minimizing set containing
+$i$ must also contain $j$. Lemma~\ref{le:opt} would give
+$p_i(U)\le p_j(U)$. This proves the first bound. Each exchange
+ratio changes by one factor $r_i/r_j$, proving the second.
+\end{proof}
+
+\begin{proof}[Proof of the inequalities in Theorem~\ref{th:main}]
+The unit vectors in the new column space are precisely
+$\diag(r)z/\norm{\diag(r)z}_2$ with $z$ a unit vector in the
+old space. On any block the data norm is at least
+$(\min r_i/\max r_i)\norm{z_B}_q$. By Lemma~\ref{le:ratio}
+and \eqref{eq:chart},
+\[
+ s_q(U)\ge\frac{s_q(w)}{K(w)}
+          \ge\frac{s_q(w)^2}{R(Q(w))}.
+\]
+The last expression is $R(Q(w))t_q(w)^2$. Divide by $R(Q(U))$
+for the second assertion and use $R(Q(\bal))=\sqrt{m/n}$
+for the improvement.
+\end{proof}
+
+\begin{corollary}\label{co:tight}
+For any $X$ of full spark and $R(X)=1$, its unit-row tight
+representative $T=\sqrt{n/m}\,Q(\bal)$ satisfies
+\[
+                       \tau_q(T)\ge\tau_q(X)^2/\sqrt m .
+\]
+At $n=2m-1$ the existence of a universal exponential upper bound
+on $\om$ for unit-row tight frames is equivalent to its existence
+for all full-spark real arrays of row cap one.
+\end{corollary}
+\begin{proof}
+At $w=\ind$, column normalization gives
+$s_q(\ind)\ge\tau_q(X)/\norm X_{\rm op}\ge\tau_q(X)/\sqrt n$.
+Moreover $K(\ind)=K(X)\le1/\tau_q(X)$.
+Apply the first inequality of the preceding proof.
+If $\om(T)\le C\beta^m$ uniformly, then
+$\om(X)\le\sqrt C\,m^{1/4}\beta^{m/2}$, which admits any
+fixed base strictly between $\sqrt\beta$ and one. The reverse
+implication is restriction to a subclass. A non-full-spark tight
+frame at this count has zero block score and causes no issue.
+\end{proof}
+
+The result preserves the existence of a subexponential sequence
+as well. It does not produce such a sequence. In particular, the
+explicit exponential lower examples in \cite{Ell} constrain the
+base of a possible universal bound while leaving the conjecture open.
+
+\section{Sharp examples at the critical count}\label{sec:sharp}
+
+Fix $k\ge2$, $m=k+1$ and $n=2k+1$. We construct full-spark arrays
+$X=X(t)$ with $0<t\le1$. The parameter that goes to zero in this
+section is $t$. The dimension is fixed, and constants in
+$\asymp_k$ may depend on $k$. In particular these examples do
+not decide the asymptotic conjecture.
+
+\begin{theorem}\label{th:sharp}
+For the arrays below and every fixed $q$, either choice of
+score $s=s_q$ or $s=t_q$ satisfies
+\[
+ \sup_w s(w)\asymp_k t,\qquad
+ s(\vol)\asymp_k t^{2-2/k},\qquad
+ s(\bal)\asymp_k t^2.
+\]
+The middle estimate holds for any weights with $F(w)$ at least
+a fixed positive fraction of its optimum, allowing the constants
+also to depend on that fraction.
+\end{theorem}
+
+\subsection{The complementary array}
+Use the $k+1$ positive nodes $1,\ldots,k+1$, indexed by $A$,
+and the $k$ negative nodes $-1,\ldots,-k$, indexed by $B$.
+Form $Y$ with $k$ columns and rows
+\begin{equation}\label{eq:family}
+ y_i=\begin{cases}
+ (1,t x_i,t x_i^2,\ldots,t x_i^{k-1}) & i\in A,\\
+ (t,x_i,x_i^2,\ldots,x_i^{k-1}) & i\in B .
+ \end{cases}
+\end{equation}
+Take any column basis $X$ of the orthogonal complement of $Y$.
+A row multiplier $r_i$ on $Y$ corresponds to $r_i^{-1}$ on $X$,
+since these changes preserve orthogonality of their columns.
+After orthonormalization the two matrices are the two blocks of
+an orthogonal matrix. Their complementary minors agree in absolute
+value by Jacobi's identity. Thus $D,K,F,G$ agree for the two
+representatives, with bases related by complementation.
+
+\begin{lemma}\label{le:layers}
+For a $k$-set $S$ and $a=|S\cap A|$,
+\[
+           t^{|a-1|}\le |\det Y_S|\le C_k t^{|a-1|},
+ \qquad C_k=\max_{|S|=k}\prod_{i<j\text{ in }S}|x_i-x_j| .
+\]
+\end{lemma}
+\begin{proof}
+Let $\Delta_S$ be the signed Vandermonde determinant on $S$
+and let $\lambda_S$ be the value at zero of the polynomial of
+degree less than $k$ interpolating $1$ at the positive nodes of
+$S$ and $0$ at the negative nodes. Factor $t$ from each positive
+row. The first column then interpolates $1/t$ and $t$ on the two
+groups. The other columns are the nonconstant monomials, so
+\[
+ \det Y_S=\Delta_S\, t^{a-1}
+             \bigl(\lambda_S+(1-\lambda_S)t^2\bigr).
+\]
+For a mixed set, the derivative of the interpolating polynomial
+for $\lambda_S$ has a zero between each two consecutive nodes
+of the same group. This accounts for $k-2$ distinct zeros, the
+maximum possible. Thus the polynomial is strictly increasing
+across the gap containing zero, and $0<\lambda_S<1$.
+Moreover $\Delta_S\lambda_S$ is a nonzero integer, by replacing
+the first Vandermonde column by the indicator of the positive
+nodes. The pure cases give $\lambda_S=0$ or $1$ directly.
+This proves the bounds and full spark.
+\end{proof}
+
+\subsection{The cost of a single exchange}
+For arbitrary gains $r$ on $Y$ let $g_a$ be the average log
+absolute determinant over sets with exactly $a$ positive nodes.
+Put
+\[
+ L=\log(1/t),\qquad
+ d=\frac{1}{k+1}\sum_{i\in A}\log r_i
+            -\frac1k\sum_{j\in B}\log r_j .
+\]
+The average log gain is affine in $a$ with slope $d$.
+Consequently, with $c=\log C_k$,
+\begin{align*}
+ g_1-g_0&\ge L+d-c, & g_1-g_2&\ge L-d-c,\\
+ g_1-g_k&\ge(k-1)(L-d)-c .
+\end{align*}
+A uniformly chosen set in one layer, followed by a uniformly
+chosen exchange increasing $a$ by one, is uniform in the next
+layer by symmetry. Thus adjacent means differ by at most
+$\log K$ and all means differ by at most $\log D$. We obtain
+\begin{equation}\label{eq:frontier}
+ \log K\ge L-c,\qquad
+       \log K+\frac{\log D}{k-1}
+          \ge2L-\frac{k}{k-1}c .
+\end{equation}
+Both bounds give points of the optimal trade-off.
+Multiply the positive rows of $Y$ by $t^{-z}$ and leave the
+negative rows unchanged, where $0\le z\le1-2/k$. The exponents
+in Lemma~\ref{le:layers} become $|a-1|-az$.
+Their largest step has magnitude $1+z$, and their range is
+$(k-1)(1-z)$. Hence
+\begin{equation}\label{eq:line}
+ \log K=(1+z)L+O_k(1),\qquad
+ \log D=(k-1)(1-z)L+O_k(1).
+\end{equation}
+The full volume range can decrease even as its largest single
+step grows (Figure~\ref{fig:split}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small]
+ \node[font=\sffamily\bfseries,ink] at (3,4.13) {Protect the single exchanges};
+ \node[font=\sffamily\bfseries,ink] at (9.35,4.13) {Protect the smallest volume};
+ \foreach \x in {0,6.32}{
+    \draw[guide] (\x+.96,-.12)--(\x+5.33,-.12);
+    \foreach \j in {0,1,2,3}{
+       \node[slate] at (\x+1.04+1.39*\j,-.43){\j};
+       \draw[guide,thin] (\x+1.04+1.39*\j,-.12)--(\x+1.04+1.39*\j,3.28);
+    }
+ }
+ \draw[sea,very thick] (1.04,1.93)--(2.43,.74)--(3.82,1.93)--(5.21,3.12);
+ \foreach \x/\y in {1.04/1.93,2.43/.74,3.82/1.93,5.21/3.12}
+      \fill[sea] (\x,\y) circle (2.7pt);
+ \draw[sea,very thick] (7.36,1.93)--(8.75,.3433)--(10.14,1.1367)--(11.53,1.93);
+ \foreach \x/\y in {7.36/1.93,8.75/.3433,10.14/1.1367,11.53/1.93}
+      \fill[sea] (\x,\y) circle (2.7pt);
+ \foreach \x/\y/\v in {1.04/1.93/1,3.82/1.93/1,5.21/3.12/2,
+       7.36/1.93/1,10.14/1.1367/{1/3},11.53/1.93/1}
+       \node[ink,above,fill=white,inner sep=1pt] at (\x,\y+.12) {$\v$};
+ \node[ink,fill=white,inner sep=1pt] at (2.43,1.25) {$0$};
+ \node[ink,fill=white,inner sep=1pt] at (8.75,1.028) {$-1/3$};
+ \node[slate] at (3.1,-.92) {Positive nodes in the set};
+ \node[slate] at (9.45,-.92) {Positive nodes in the set};
+ \node[rust,font=\sffamily\bfseries] at (3.1,-1.51) {Range $2$\quad Largest step $1$};
+ \node[rust,font=\sffamily\bfseries] at (9.45,-1.51) {Range $4/3$\quad Largest step $4/3$};
+\end{tikzpicture}
+\caption{Seven sensors in dimension four. The marked values are
+the powers of $t$ in the complementary determinants, up to a
+common multiplier. At left $z=0$, at right $z=1/3$. A vertical
+difference of $b$ gives a ratio of order $t^{-b}$.}
+\label{fig:split}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{th:sharp}]
+By \eqref{eq:op} and equivalence of norms in fixed dimension,
+both scores on $X$ are comparable to $1/K$, with constants
+uniform in $t$ and in the weights. Equations~\eqref{eq:frontier}
+and \eqref{eq:line} with $z=0$ give the optimal order $t$.
+
+Since $D\ge K$, \eqref{eq:frontier} implies
+$D\ge t^{-(2-2/k)}/C_k$. At the other endpoint of
+\eqref{eq:line} we have $D\le C_k t^{-(2-2/k)}$.
+By \eqref{eq:mass},
+\begin{equation}\label{eq:minrange}
+                    1/(ND^2)\le F\le1/D^2 .
+\end{equation}
+Thus at $\vol$ we have $D\le\sqrt N C_k t^{-(2-2/k)}$.
+For any weights with $F$ at least a fixed fraction of the optimal
+value, this upper bound changes by at most the reciprocal square
+root of that fraction. Substituting into \eqref{eq:frontier}
+forces $K$ to have the same order as $D$.
+
+At $\bal$ the expected number of positive nodes selected on
+the $Y$ side is $k(k+1)/(2k+1)$. Since $a\le k$, the probability
+of $a\ge2$ is at least
+\[
+   \frac{k(k+1)/(2k+1)-1}{k-1}\ge \frac15.
+\]
+Some set $S$ with at least two positive nodes therefore has
+probability at least $1/(5N)$. Replace a positive node $i$ in
+$S$ with a missing negative node $j$. Before weighting, the
+volume increases by a factor at least $1/(C_k t)$. After
+weighting, the ratio is at most $\sqrt{5N}$. Hence
+$r_i/r_j\ge1/(C_k t\sqrt{5N})$. Starting from the all-negative
+set, exchange the same $j$ for $i$. The unweighted ratio in
+this direction is also at least $1/(C_k t)$. Thus
+$K(\bal)\ge1/(C_k^2 t^2\sqrt{5N})$. Lemma~\ref{le:ratio} with
+the unweighted comparison gives the matching upper bound.
+\end{proof}
+
+As $k$ can be arbitrarily large, this proves the sharp-power
+assertion of Theorem~\ref{th:main}. To quantify the size of the
+loss, take $k=3$, $N=35$, $C_3=84$ and $t=10^{-36}$. The unweighted
+complement, with orthonormal columns, has Euclidean score at
+least $t/(84\sqrt{13})$. The preceding estimates give
+\[
+      K(\vol)\ge\frac{t^{-4/3}}{84^2\,35^{1/4}},\qquad
+      K(\bal)\ge\frac{t^{-2}}{84^2\sqrt{175}}.
+\]
+The unweighted score is therefore more than $190\,000$ times
+the first optimizer's score and more than $3\cdot10^{28}$ times
+the second's. These comparisons hold under either normalization.
+This example concerns extremely ill-conditioned mathematical
+arrays. Section~\ref{sec:calculations} considers more moderate
+inputs.
+
+\subsection{Why the dimension thresholds are exact}
+At $n=2m-1$, $m=2$, the complementary array has rank one.
+Both volume prescriptions equalize the three absolute entries
+of its unit column. This gives $K=1$ and precludes an unbounded
+loss. For $m=3$ take the rank-two complement with any gains
+and write $h_i=\max_{j\ne i}|\det Y_{\{i,j\}}|$. Divide row $i$
+by $\sqrt{h_i}$. Each determinant now lies in absolute value
+between $1/K$ and $1$, since the original pair volume lies
+between $h_i/K$ and $h_i$ and likewise for $j$.
+Thus $D\le K$ can be attained with $K$ on the right referring
+to the original gains. By \eqref{eq:minrange}, $K(\vol)$
+is at most $\sqrt N$ times the infimum of $K$. This rules out
+an unbounded factor for $\vol$ in dimension three.
+Theorem~\ref{th:sharp} supplies the first losses at $m=3$ for
+$\bal$ and $m=4$ for $\vol$.
+
+\section{How to certify an unknown optimum}\label{sec:certificate}
+
+The value $F(w)$ of a trial design is a lower bound on the
+optimum. An upper bound close to it will also certify the
+stability of \emph{all} designs attaining that value or better.
+The calculation uses the distribution of determinants twice.
+One distribution tells us what share of the mass each row carries.
+The other is a trial distribution on the weakest blocks.
+
+\begin{theorem}\label{th:certificate}
+Fix positive weights $w$ and a probability law $\mu$ on the
+$m$-sets. Let $c_i=\sum_{B\ni i}\mu_B$, $p_i=p_i(w)$, and
+choose $0\le\rho\le1$ satisfying
+\begin{equation}\label{eq:balance}
+       0\le p_i-(1-\rho)c_i\le\rho \quad(1\le i\le n).
+\end{equation}
+Set $u=\sum_B\mu_B p_B(w)$ and take $U\ge u^{1-\rho}$.
+For every positive $v$ one has
+\begin{equation}\label{eq:affinity}
+ F(v)\le U\,\big|\det(Q(w)^\T Q(v))\big|^2\le U .
+\end{equation}
+If $F(v)\ge b>0$, let $\delta=\sqrt{1-b/U}$ and
+$R_w=R(Q(w))$. Then
+\begin{align}
+ |s_2(v)-s_2(w)|&\le\delta,\qquad
+ |R(Q(v))-R_w|\le\delta,\label{eq:angle}\\
+ t_2(v)&\le
+ \frac{s_2(w)+\delta}{\max(\sqrt{m/n},R_w-\delta)} .
+ \label{eq:certcap}
+\end{align}
+In particular one may use $b=F(w)$ to bound the optimizer.
+\end{theorem}
+
+\begin{proof}
+Complete $(1-\rho)\mu$ to a law $\nu$ with marginals $p_i$.
+For $\rho=0$ nothing is needed. Otherwise divide the residual
+vector in \eqref{eq:balance} by $\rho$. Its entries lie in $[0,1]$
+and sum to $m$. Such a vector is a convex combination of indicators
+of $m$-sets. Indeed, if two coordinates are fractional one may
+vary them in opposite directions to express it as a mixture of two
+vectors with fewer fractional coordinates. One fractional entry
+alone is impossible.
+
+Abbreviate $p_B=p_B(w)$ and $p'_B=p_B(v)$. By \eqref{eq:mass}
+the logarithm of $p'_B/p_B$ is affine in $b_B$. It has the
+same mean under $\nu$ and under $p$. Using weighted geometric
+means gives
+\begin{align*}
+  F(v)&\le \prod_B(p'_B)^{\nu_B}
+      =\prod_B p_B^{\nu_B}\,
+        \left(\prod_B\left(\sqrt{p'_B/p_B}\right)^{p_B}\right)^2\\
+      &\le u^{1-\rho}
+             \left(\sum_B\sqrt{p'_B p_B}\right)^2 .
+\end{align*}
+For the first factor use the arithmetic mean under $\mu$ and
+bound the residual probabilities by one. Positive row scalings
+preserve the signs of the minors. Cauchy--Binet thus identifies
+the last sum with the absolute determinant in \eqref{eq:affinity}.
+
+The singular values of $Q(w)^\T Q(v)$ lie in $[0,1]$. Each is
+at least $\sqrt{b/U}$. Let $E,E'$ be the two column spaces and
+$P,P'$ their orthogonal projections. Every unit vector in $E'$
+has perpendicular component to $E$ of length at most $\delta$.
+The same holds with the spaces interchanged. It follows that
+$\norm{P-P'}_{\rm op}\le\delta$. Indeed, split the difference
+as $P(I-P')-(I-P)P'$. These terms have orthogonal ranges and
+norms on input $h$ bounded by $\delta\norm{(I-P')h}_2$ and
+$\delta\norm{P'h}_2$. Applying this to each coordinate vector
+bounds the change in the row cap.
+
+Choose a block $B$ and a unit $z\in E$ with
+$\norm{z_B}_2=s_2(w)$. The projection from $E'$ to $E$ is
+invertible. Normalize the preimage of $z$ to give a unit vector
+$z'=\alpha z+h$ with $0<\alpha\le1$, $h\perp E$ and
+$\norm h_2\le\delta$. Then $s_2(v)\le\norm{z'_B}_2\le
+s_2(w)+\delta$. Interchange the spaces to obtain the reverse
+comparison. Equation~\eqref{eq:certcap} follows.
+\end{proof}
+
+\subsection{Rational endpoints}
+The least feasible $\rho$ is found by testing the $2n$ linear
+inequalities in \eqref{eq:balance}. The upper bound can avoid
+all real powers. For $u\ge 2^{-\ell}$, use
+\begin{equation}\label{eq:entropy}
+ U=\begin{cases}
+ \min(1,u/(1-\rho\ell)) & \rho\ell<1,\\
+ 1 & \rho\ell\ge1.
+ \end{cases}
+\end{equation}
+Indeed $\log(1/u)\le\ell$ and $e^x\le1/(1-x)$ for $0\le x<1$.
+The cap $1/N$ gives a further upper bound on $F(\vol)$ but
+cannot be substituted for $U$ in the angle estimate without
+justification. This distinction matters for inaccurate trial laws.
+
+For integer directions and positive integer weights, \eqref{eq:mass}
+is rational. So are \eqref{eq:balance} and \eqref{eq:entropy}.
+To compare the Parseval score to $a>0$, the checker tests
+\[
+          X_B^\T W_B X_B-a^2 X^\T W X\succ0
+\]
+for every $B$, where $W_B$ is the restriction of the diagonal
+matrix. A failing block gives the upper endpoint. The tests are
+strict. For an independent check, if $H_B=Q(w)_B^\T Q(w)_B$ then
+\begin{equation}\label{eq:poly}
+ \det(zI+H_B)=\sum_S p_S(w)(z+1)^{|S\cap B|}z^{m-|S\cap B|}.
+\end{equation}
+Apply Cauchy--Binet to $Q(w)^\T\diag(z+\ind_B)Q(w)$.
+After replacing $z$ by $z-a^2$ all the roots are real, and
+positive definiteness is equivalent to strict positivity of all
+coefficients. The independent program forms the coefficients by
+summing the inclusion probabilities of subsets of $B$.
+
+\section{Computations on fixed directions}\label{sec:calculations}
+
+The software takes integer directions as input. It enumerates
+all $m$-sets, so it is intended for moderate dimensions. The
+thirteen arrays are the directions from \cite{Orbit} before
+the stored changes of coordinates. The comparison weights $w'$
+come from that work's optimization of Parseval stability. Here
+we check them as feasible alternatives. The Fourier, Paley and
+random examples refer to their supplied rounded arrays. A random
+example is one fixed draw.
+
+\subsection{Finding the weights}
+Introduce a variable $h$ with
+$h\le\log d_B+b_B^\T y$ for every $B$. Maximize
+$h-\log Z(e^y)$ with $y_n=0$. The numerical optimizer begins with
+a short list of the most restrictive inequalities, adds violated
+ones and fits the marginals on the proposed minimizing sets.
+For a fixed list of active sets, the refining equations are
+\[
+ \begin{split}
+   \log d_B+b_B^\T y&=\log d_{B_0}+b_{B_0}^\T y,\\
+                p(w)&=\sum_B \mu_B b_B,\qquad \sum_B\mu_B=1 .
+ \end{split}
+\]
+Here $B_0$ is one active set and the sums in the second line
+use this list. A Newton step uses the covariance of the indicators.
+If a missing set needs to enter a linearly dependent list, adjust
+the masses along a linear relation until a set can leave.
+The search may stall. The independent bounds of the preceding
+section still apply to any correctly formed trial. The program
+retains the best ratio of a lower to an upper bound found so far.
+
+\begin{table}[t]
+\centering
+\caption{Protecting volume or stability. Each upper bound in
+columns two and four applies to \emph{every} optimizer of $F$.
+The other two score columns are lower bounds on the fixed
+alternative. Printed scores round outward.}
+\label{tab:compare}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ &\multicolumn{2}{c}{Parseval} &\multicolumn{2}{c}{Unit row cap}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Directions & $s_2(\vol)\le$ & $s_2(w')\ge$ &
+              $t_2(\vol)\le$ & $t_2(w')\ge$\\
+\midrule
+\data{random-3} & $0.16859708$ & $0.17681888$ & $0.19144120$ & $0.20225254$ \\
+\data{free-4} & $0.12874912$ & $0.13558049$ & $0.15941096$ & $0.16442051$ \\
+\data{random-4} & $0.01469145$ & $0.01833515$ & $0.01618353$ & $0.01866695$ \\
+\data{fourier-4} & $0.11191722$ & $0.11191721$ & $0.14805256$ & $0.14805255$ \\
+\data{free-5} & $0.06270180$ & $0.06740644$ & $0.07618460$ & $0.08132444$ \\
+\data{random-5} & $0.02410401$ & $0.02553479$ & $0.02833001$ & $0.03019050$ \\
+\data{fourier-5} & $0.04120058$ & $0.04120057$ & $0.05527638$ & $0.05527637$ \\
+\data{free-6} & $0.04191716$ & $0.04469427$ & $0.05346374$ & $0.05605769$ \\
+\data{random-6} & $0.00101012$ & $0.00115844$ & $0.00106691$ & $0.00116815$ \\
+\data{free-7} & $0.03910405$ & $0.03910404$ & $0.05328984$ & $0.05328983$ \\
+\data{paley-7} & $0.03910405$ & $0.03910404$ & $0.05328984$ & $0.05328983$ \\
+\data{fourier-7} & $0.00495969$ & $0.00495968$ & $0.00675891$ & $0.00675890$ \\
+\data{random-7} & $0.00004127$ & $0.00006356$ & $0.00004439$ & $0.00006363$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{What the certificates imply}
+The comparison covers $8\,281$ blocks and two gains per array.
+On each of the thirteen inputs the trial $w$ satisfies
+\[
+                       F(w)\ge (1-2^{-100})F(\vol).
+\]
+The integer certificates prove this accuracy, including the
+effect of residual masses. No precision is inferred from the
+numerical solver's convergence flag.
+
+Table~\ref{tab:compare} lists all thirteen comparisons. On eight
+of the thirteen inputs $w'$ provably improves both stability scores
+over $\vol$. This count is descriptive. We draw no conclusion
+about other designs from a failure to separate two intervals.
+
+In the seven-dimensional random example, $F(w')$ is less than
+$0.000791$ times $F(\vol)$. Nevertheless, the exact lower and
+upper bounds on the scores show
+\[
+        \frac{s_2(w')}{s_2(\vol)}>1.5405,\qquad
+        \frac{t_2(w')}{t_2(\vol)}>1.4337.
+\]
+A block with small determinant can have several moderately small
+singular values. The smallest one alone governs \eqref{eq:amp}.
+
+\section{Two noise models can prefer different gains}
+\label{sec:noise}
+Consider the seven-sensor array labelled \data{random-4}.
+Apply the common multiplier that makes the largest row length
+one, after choosing the gains. In this section let $A_v=Q(v)/R_v$
+with $R_v=R(Q(v))$. Compare $v=\vol$ to $w'$ of
+Table~\ref{tab:compare}. Two different performance questions
+have opposite answers. Table~\ref{tab:input} gives the
+actual sensor directions and the two choices of weights.
+
+\begin{table}[t]
+\centering
+\caption{The seven rows of the example. The first four coordinates
+are exact integers. In each of the last two columns we divide by
+the largest weight and round to nine places. The proofs use the
+integer weights in the archive. Labels begin at zero.}
+\label{tab:input}
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$i$ & $X_{i1}$ & $X_{i2}$ & $X_{i3}$ & $X_{i4}$ & Trial $w_i$ & Alternative $w'_i$\\
+\midrule
+0 & $210086$ & $72084$ & $-13380$ & $6320$ & 0.035339987 & 0.192402493 \\
+1 & $-100548$ & $44267$ & $-90465$ & $86884$ & 0.750560139 & 0.922949801 \\
+2 & $54760$ & $-90389$ & $152879$ & $-21554$ & 0.080140305 & 0.052477022 \\
+3 & $-133510$ & $179824$ & $158032$ & $94614$ & 0.033998511 & 0.032782542 \\
+4 & $73400$ & $-229771$ & $-7117$ & $-70658$ & 1.000000000 & 0.673313255 \\
+5 & $-32752$ & $221726$ & $-132784$ & $14305$ & 0.066618328 & 0.045700844 \\
+6 & $-27702$ & $-122854$ & $-109340$ & $44360$ & 0.982306865 & 1.000000000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For example, the volume trial assigns the largest weight to
+row 4. To certify its objective value it suffices to put
+probability on just four sets. On the blocks $0146$, $0256$,
+$0345$ and $2345$ the four trial masses rounded to five places
+are $0.53657$, $0.19435$, $0.09318$ and $0.17589$.
+Here $0146$ denotes the set $\{0,1,4,6\}$. The exact masses give
+\eqref{eq:balance} with a small residual. At unit row cap, the
+lower bounds on the two stability scores are $0.01618352$ and
+$0.01866695$, respectively.
+
+\begin{theorem}\label{th:noise}
+For this array the following comparisons hold.
+\begin{enumerate}
+\item For signals of norm at least one and Euclidean amplitude
+errors of norm at most $0<\eta\le10^{-3}$, the minimax error at
+$\vol$ is more than $1.1534$ times the minimax error at $w'$.
+\item Let the signal be uniform on the unit sphere. Add independent
+Gaussian errors of standard deviation $\sigma$ to the amplitudes,
+clip negative readings to zero and use global amplitude least squares.
+For $0<\sigma\le10^{-12}$ the mean squared error at $\vol$ is
+smaller than at $w'$ by more than $0.45\sigma^2$.
+\end{enumerate}
+Both statements extend to every $v$ with
+$F(v)\ge(1-10^{-6})F(\vol)$, with constants $1.077$ and $0.4$.
+All signal errors are measured up to sign.
+\end{theorem}
+
+\subsection{Bounded errors}
+Write $d(x,y)=\min(\norm{x-y}_2,\norm{x+y}_2)$.
+The minimax error is the infimum over all estimators of their
+worst $d$-error for the stated signal and noise sets.
+For $\om=\om(A)>0$ it equals $\eta/\om$ if $6\eta<\om$.
+A stronger range appears in \cite{Rec}. We give the proof
+in the range needed here.
+
+For the lower bound, let $u,v$ be the unit vectors used in
+\eqref{eq:amp}. For $a=\eta/\om$ and $M\ge a+1$ the signals
+$Mv\pm au$ have norm at least one, distance $2a$ and amplitude
+vectors at distance at most $2\eta$. At their midpoint in
+measurement space, at least one error is at least $a$.
+This argument has no restriction on $\eta$.
+
+For the upper bound, fix data $y$ with at least one feasible
+signal $x_0$. Orient all feasible signals within $2\eta/\om$
+of $x_0$ by \eqref{eq:amp}. For two such representatives a
+sum of norm at most $2\eta/\om$ would give
+$2\norm{x_0}_2\le6\eta/\om$. Thus for every pair the ordinary
+Euclidean distance is at most the amplitude distance divided
+by $\om$. The chosen representatives form a compact set.
+Its smallest enclosing ball has center a convex combination
+of contact points $x_i$ with coefficients $\lambda_i$.
+Indeed, strict separation from their convex hull would allow
+a small motion decreasing the radius, by compactness.
+Writing $y_i=|Ax_i|$, the squared radius is
+\[
+ \frac12\sum_{i,j}\lambda_i\lambda_j\norm{x_i-x_j}_2^2
+ \le \frac{1}{2\om^2}\sum_{i,j}\lambda_i\lambda_j\norm{y_i-y_j}_2^2
+ \le \frac{\sum_i\lambda_i\norm{y_i-y}_2^2}{\om^2}.
+\]
+Taking this center as estimate proves the upper bound.
+
+\subsection{Gaussian errors}
+Write $n=7$ and $m=4$. Let $x$ be uniform on the unit sphere
+and $g$ independent standard normal in $\R^n$. With clipping
+applied coordinatewise, the data are
+$b=(|A_v x|+\sigma g)_+$. Let $\widehat x$ be a measurable
+minimizer of $\norm{|A_v z|-b}_2$ and put
+$E_v(\sigma)=\E d(x,\widehat x)^2$. We claim that
+\begin{equation}\label{eq:noise}
+ \left|\frac{E_v(\sigma)}{\sigma^2}-4R_v^2\right|
+       \le\frac{2940\,\sigma}{\om(A_v)^4}.
+\end{equation}
+
+Write $\om=\om(A_v)$. Clipping cannot increase the error relative
+to $|A_v x|$, so \eqref{eq:amp} and optimality give
+$d(x,\widehat x)\le2\sigma\norm g_2/\om$. If every noiseless
+amplitude $|(A_vx)_i|$ exceeds this bound, then after orienting $\widehat x$ towards
+$x$, all signs agree and no clipping occurs. The solution lies
+in an open sign region and the normal equations give the error
+vector there as
+\[
+       e=\sigma R_v Q(v)^\T\diag(\operatorname{sign}(A_vx))g.
+\]
+Defined on the whole sample space, this linear expression
+satisfies $\E\norm e_2^2=4R_v^2\sigma^2$.
+
+Every row length is at least $\om$, by taking a block containing
+it. A coordinate of a uniform point on the unit sphere in $\R^4$
+has density $2\sqrt{1-z^2}/\pi$ on $[-1,1]$. Conditioning on $g$,
+the exceptional event therefore has probability at most
+$4n\sigma\norm g_2/\om^2$. On that event the difference of the
+two squared errors is bounded in absolute value by
+$5\sigma^2\norm g_2^2/\om^2$, since $\om\le1$ and $R_v\le1$.
+Use $\E\norm g_2^3\le n\sqrt{n+2}$ by Cauchy--Schwarz on the
+second and fourth moments. This yields \eqref{eq:noise}.
+
+\begin{proof}[Completion of the proof of Theorem~\ref{th:noise}]
+Use $b=F(w)$ for the optimizer and $b=(1-10^{-6})F(w)$ for
+the larger class in Theorem~\ref{th:certificate}, where $w$
+is the certified trial. Bounds on $s_2$ and $R$ in
+\eqref{eq:angle} give the following outward comparisons.
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Weights & lower $\om$ & upper $\om$ & bound on $R$\\
+\midrule
+$\vol$ & $0.01618352$ & $0.01618353$ & $<0.907803$\\
+Within one part per million & $0.01506536$ & $0.01730415$ & $<0.908804$\\
+$w'$ & $0.01866695$ & $0.01866696$ & $>0.982225$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $\om$ is computed \emph{after} applying the row cap and
+$R$ is the cap \emph{before} this final step. The first comparison
+follows by division. The error at the alternative is about
+$13.30\%$ lower than the error at $\vol$. For the second, \eqref{eq:noise} bounds
+$(E_{w'}-E_v)/\sigma^2$ from below by
+\[
+ 4(R_{w'}^2-R_v^2)
+       -2940\,\sigma\left(\om(A_{w'})^{-4}+\om(A_v)^{-4}\right).
+\]
+Substitution gives the claimed margins. The program
+\data{performance.py} checks the comparisons with rational
+bounds before decimal rounding.
+\end{proof}
+
+\subsection{What happens at larger noise levels?}
+The bound in \eqref{eq:noise} is conservative. We also ran a
+separate simulation at four larger standard deviations, with
+$16\,384$ paired unit signals and noise draws per design. The
+same draws were reused across noise levels and the two choices
+of weights for that design.
+
+For nonnegative $b$, global amplitude least squares can be
+performed by minimizing the signed linear residual over all
+sign patterns up to simultaneous reversal. For signs $h$, the
+linear solution is $R_v Q(v)^\T\diag(h)b$. The best pattern
+maximizes its squared projected data length. We enumerated the
+patterns. A second implementation minimized the residual in
+the complementary subspace, with the last sign fixed instead
+of the first.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=.55cm,font=\sffamily\footnotesize]
+  \node[anchor=west,ink,font=\sffamily\small\bfseries] at (.08,9.45)
+     {Root mean squared error divided by noise level};
+  \fill[sea] (.2,8.26) rectangle (.51,8.63);
+  \node[ink,anchor=west] at (.59,8.445) {Volume trial};
+  \fill[rust] (4.1,8.26) rectangle (4.41,8.63);
+  \node[ink,anchor=west] at (4.49,8.445) {Stability alternative};
+  \foreach \j in {0,2,4,6} {
+   \draw[thin,guide] (.65,\j)--(11.76,\j);
+   \node[anchor=east,slate] at (.63,\j) {\j};
+  }
+  \node[slate] at (2.05,-.6) {$0.0001$};
+  \fill[sea] (1.24,0) rectangle (1.96,1.8269959);
+  \node[sea,above,inner sep=2pt] at (1.60,1.8269959) {1.83};
+  \fill[rust] (2.14,0) rectangle (2.86,1.9748789);
+  \node[rust,above,inner sep=2pt] at (2.50,1.9748789) {1.97};
+  \node[slate] at (4.75,-.6) {$0.001$};
+  \fill[sea] (3.94,0) rectangle (4.66,1.8415592);
+  \node[sea,above,inner sep=2pt] at (4.30,1.8415592) {1.84};
+  \fill[rust] (4.84,0) rectangle (5.56,2.1286672);
+  \node[rust,above,inner sep=2pt] at (5.20,2.1286672) {2.13};
+  \node[slate] at (7.45,-.6) {$0.01$};
+  \fill[sea] (6.64,0) rectangle (7.36,3.4705837);
+  \node[sea,above,inner sep=2pt] at (7.00,3.4705837) {3.47};
+  \fill[rust] (7.54,0) rectangle (8.26,4.0479558);
+  \node[rust,above,inner sep=2pt] at (7.90,4.0479558) {4.05};
+  \node[slate] at (10.15,-.6) {$0.05$};
+  \fill[sea] (9.34,0) rectangle (10.06,4.8760159);
+  \node[sea,above,inner sep=2pt] at (9.70,4.8760159) {4.88};
+  \fill[rust] (10.24,0) rectangle (10.96,6.8503291);
+  \node[rust,above,inner sep=2pt] at (10.60,6.8503291) {6.85};
+  \node[slate] at (6.2,-1.37) {Noise standard deviation $\sigma$};
+\end{tikzpicture}
+\caption{Root mean squared signal error in units of $\sigma$ on \data{random-4}.
+The common row cap is one. The plotted noise levels are all
+outside the range proved in Theorem~\ref{th:noise}. These are
+paired simulations.}
+\label{fig:noise}
+\end{figure}
+
+Figure~\ref{fig:noise} shows one of the five designs.
+At $\sigma=0.05$ its two root mean squared errors were $0.2438$
+and $0.3425$. The paired mean difference in \emph{squared} errors,
+alternative minus volume trial, was $0.05788$ with estimated
+standard error $0.00265$. At $\sigma=0.01$ the corresponding
+difference was $0.000434$ with standard error $0.000353$.
+The latter is a small difference relative to sampling uncertainty.
+On \data{random-3} at $\sigma=0.05$ the ordering of the two
+sample means reversed. These experiments concern fixed arrays,
+a specified noise distribution and one decoder. They supply
+no estimates for physical sensors.
+
+\section{Scope and reproducibility}
+The square bound transfers the exponential question to unit-row
+tight frames. It also quantifies what can be lost by using one
+objective to choose gains for another. The examples use a fixed
+dimension and a free parameter. Resolving the unrestricted
+conjecture would require a bound uniform over every design in
+large dimension, or a sequence with
+$\log(1/\om(A))=o(m)$ at row cap one.
+
+The accompanying \data{tilt} directory contains the optimizer,
+the integer certificates, the polynomial audit, the family
+constructor and the two numerical reconstructions. The two
+exact checks cover $16\,562$ block and gain combinations.
+The second reconstruction agrees with all twenty reported
+simulation rows to within $5\cdot10^{-14}$ in the displayed
+summary quantities. The input directions and comparison gains
+are included. The source guide gives commands and conventions.
+
+The module \data{Volume.lean} checks twelve finite steps, including
+the gain comparison for paired replacements, the averaging
+inequality in the certificate, the combination of the layer
+estimates, and the propagation of bounds on noise. The geometric
+identities, the asymptotic claims and the exact computations
+are separate from this formalization. To verify the
+seven-sensor calculation without running either optimizer, run
+\data{python3 -B -O tilt/performance.py} in the ancillary
+directory.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi proposed the deterministic question, the design
+study and the comparison of reconstruction errors.
+OpenAI Codex developed the proofs, algorithms, numerical experiments,
+figures and manuscript. Separate Codex sessions performed internal
+checks. One prompted explicit separation of the block score at
+general row counts from the amplitude constant at $2m-1$.
+These readings do not constitute external peer review.
+
+\begin{thebibliography}{99}
+\bibitem{Ell}
+N. Abdul-Hadi, \emph{Real phase retrieval on the two circles of
+an elliptic curve}, preprint, 2026,
+\href{https://github.com/nazeeh111/open-mathematics/blob/abae530d028b152ad1e00c72293f7fc39d7ae6bb/problems/balan-wang/elliptic.pdf}{manuscript}.
+\bibitem{Orbit}
+N. Abdul-Hadi, \emph{Optimizing real phase retrieval within a
+projective class}, preprint, 2026,
+\href{https://github.com/nazeeh111/open-mathematics/blob/abae530d028b152ad1e00c72293f7fc39d7ae6bb/problems/balan-wang/orbits.pdf}{manuscript}.
+\bibitem{Rec}
+N. Abdul-Hadi, \emph{Sharp error bounds for recovery up to sign
+with unknown noise}, preprint, 2026,
+\href{https://github.com/nazeeh111/open-mathematics/blob/abae530d028b152ad1e00c72293f7fc39d7ae6bb/problems/balan-wang/recovery.pdf}{manuscript}.
+\bibitem{Gain}
+N. Abdul-Hadi, \emph{A power improvement in deterministic instability
+at the real phase retrieval threshold}, preprint, 2026,
+\href{https://github.com/nazeeh111/open-mathematics/blob/abae530d028b152ad1e00c72293f7fc39d7ae6bb/problems/balan-wang/gain.pdf}{manuscript}.
+\bibitem{AKS}
+S. Artstein-Avidan, H. Kaplan and M. Sharir,
+\emph{On radial isotropic position: theory and algorithms},
+\href{https://arxiv.org/abs/2005.04918}{arXiv:2005.04918}.
+\bibitem{BW}
+R. Balan and Y. Wang, \emph{Invertibility and robustness of phaseless
+reconstruction}, Appl. Comput. Harmon. Anal. \textbf{38} (2015),
+469--488, \href{https://doi.org/10.1016/j.acha.2014.07.003}{doi:10.1016/j.acha.2014.07.003}.
+\bibitem{DHNV}
+D. Dadush, S. Huiberts, B. Natura and L. A. V\'egh,
+\emph{A scaling-invariant algorithm for linear programming whose
+running time depends only on the constraint matrix},
+\href{https://arxiv.org/abs/1912.06252v4}{arXiv:1912.06252v4}.
+\bibitem{Ha}
+C. E. H\"aggblom, \emph{Gaussian critical-threshold instability in
+real phase retrieval}, 2026,
+\href{https://arxiv.org/abs/2609.28198}{arXiv:2609.28198}.
+\bibitem{WHY}
+S. Wen, C. E. H\"aggblom and X. Yang, \emph{Universality of smallest
+singular values of random row submatrices and phase retrieval
+problems}, 2026, \href{https://arxiv.org/abs/2611.06736}{arXiv:2611.06736}.
+\end{thebibliography}
+\end{document}
