@@ -86,6 +86,7 @@ def central_mixed(primes):
                 j=(37*t+75)%111
                 v[j]=s;v[-j]=-s
             remain[exact_norm(v,w)]+=1
+    assert {prod(f)**2 for f in mixed_factors}<=set(remain)
     for n in list(remain):
         if n%887==0:
             assert gcd(n//887,887)==1 and 887%4==3
@@ -148,26 +149,26 @@ def orbit(a,b):
     return out
 
 
-def sizes(cases):
+def sizes(cases,limit=4):
     num=Counter();seen=set()
     assert len({pow(2,i,37)for i in range(36)})==36
     for key,row in cases:
         a,b=map(tuple,key)
         C.valid(a);C.valid(b)
-        d=len(a)+len(b);assert 1<=d<=3
+        d=len(a)+len(b);assert 1<=d<=limit
         orb=orbit(a,b)
         assert min(orb)not in seen
         seen.add(min(orb));num[d]+=len(orb)
-    for k in range(1,4):
+    for k in range(1,limit+1):
         assert num[k]==sum(comb(36,i)*comb(k-1,i-1)*2**i for i in range(1,k+1))
     print('All signed odd parts',sorted(num.items()))
 
 
 def options(x,y,n,f):
     # Here the denominator at column zero is one. All factorizations
-    # reaching this step have 2-adic valuation zero or eighteen.
+    # reaching this step have 2-adic valuation zero, eighteen, or thirty-six.
     k=dict(f).get(2,0)
-    assert k in (0,18)
+    assert k in (0,18,36)
     s=2**(k//18)
     bits=C.shift_norm(x,y)if k==0 else None
     out=set()
@@ -187,7 +188,7 @@ def options(x,y,n,f):
     for a,b in vals:
         assert (a*a+b*b)*s**18==n
         if bits and (a%2,b%2)!=bits:continue
-        if (a%37,b%37)!=((0,31)if not k else(1,0)):continue
+        if (a%37,b%37)!=((1,0) if k==18 else (0,31)):continue
         out.add(tuple(sorted((abs(a),abs(b)))))
     return s,sorted(out)
 
@@ -221,39 +222,57 @@ def check(key,row,primes):
     bound=668-4*(len(a)**2+len(b)**2)
     A=[[C.exact(x,s)for x in r]for r in M]
     gaps=[]
-    for (p,q),v in wits:
-        assert len(v)==36 and all(type(t)is int for t in v)
-        C.check_membership(A,[(r,e)for r,e in f if r!=2],p,q,v[:18],v[18:])
-        u,w=cosines(v[:18]),cosines(v[18:])
-        d=C.support(x,y,s==2,u,w)
-        low=d*(37-2*d)
-        if s==1:
-            z=C.split_bound(x,y,u,w)
-            assert z>=low
-            low=z
-        size=37*C.norm(u+w)-2*(sum(u)**2+sum(w)**2)
-        delta=bound*low-s*size
-        assert delta>0
-        gaps.append(delta)
+    for (p,q),witness in wits:
+        for keep,tests,v in C.branches(A,[(r,e)for r,e in f if r!=2],p,q,witness):
+            assert len(v)==36 and all(type(t)is int for t in v)
+            C.check_membership(A,keep,p,q,v[:18],v[18:])
+            for r,rows in tests:assert all(k%r==0 for k in C.times(rows,v))
+            u,w=cosines(v[:18]),cosines(v[18:])
+            # The value of beta at z=1 can be read in either basis.
+            i,j=2*sum(u)%37,2*sum(w)%37
+            assert (i,j)==tuple(sum(h*t for h,t in enumerate(r,1))%37 for r in (v[:18],v[18:]))
+            if s==1:i,j=19*(i+j)%37,19*(j-i)%37
+            elif s==4:i,j=(i-j)%37,(i+j)%37
+            low=(i*(37-i)+j*(37-j))//2
+            if s<4:
+                d=C.support(x,y,s==2,u,w)
+                low=max(low,d*(37-2*d))
+            if s==1:low=max(low,C.split_bound(x,y,u,w))
+            size=37*C.norm(u+w)-2*(sum(u)**2+sum(w)**2)
+            delta=bound*low-s*size
+            assert delta>0
+            gaps.append(delta)
     return 'multiple',gaps
 
 
-def verify(data,primes):
+def verify(data,primes,limit=4):
     central_mixed(primes)
-    sizes(data)
+    sizes(data,limit)
     counts=Counter();gaps=[]
-    for k,row in data:
+    norms=splits=0
+    for i,(k,row) in enumerate(data,1):
         tag,g=check(k,row,primes)
         counts[sum(map(len,k)),tag]+=1;gaps.extend(g)
+        if tag=='multiple':
+            norms+=len(row[1])
+            splits+=sum(type(v)is dict for q,v in row[1])
+        if i%800==0:print('Verified',i,flush=True)
+    print('Gaussian choices with vectors',norms,'of which subdivided',splits)
     print('Odd part tests',sorted(counts.items()),'witnesses',len(gaps),'least gap',min(gaps))
     return counts
 
+
 if __name__=='__main__':
-    import ec_proofs,json,lzma
+    import argparse,ec_proofs,json,lzma
     from pathlib import Path
-    path=Path(__file__).with_name('unequal.json.xz')
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--limit',default=4,type=int,choices=[3,4])
+    level=p.parse_args().limit
+    path=Path(__file__).with_name('unequal'+('-4'if level==4 else '')+'.json.xz')
     data=json.loads(lzma.decompress(path.read_bytes()))
-    assert data['kind']=='odd'
-    print('Prime proofs',len(data['primes']),Counter(p[1]for p in data['primes']))
-    verify(data['columns'],ec_proofs.proven(data['primes']))
-    print('At least four unequal opposite pairs are necessary.')
+    assert data['kind']=='odd' and data.get('limit',3)==level
+    print('Prime proofs',len(data['primes']),Counter(p[1]for p in data['primes']),flush=True)
+    verify(data['columns'],ec_proofs.proven(data['primes']),limit=level)
+    print('Checked',len(data['columns']),'nonzero odd profiles through cost',level)
+    if level==4:print('For zero cost through four also run run_rows.py.')
+    else:print('At least four unequal opposite pairs are necessary.')
