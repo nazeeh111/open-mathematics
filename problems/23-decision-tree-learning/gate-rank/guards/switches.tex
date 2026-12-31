@@ -1,0 +1,70 @@
+% Run pdfLaTeX, then pdftoppm -scale-to 1600 -png -singlefile switches.pdf switches
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,tikz}
+\definecolor{ink}{HTML}{122D45}
+\definecolor{quiet}{HTML}{415970}
+\definecolor{wire}{HTML}{6E8696}
+\definecolor{teal}{HTML}{006A62}
+\definecolor{ice}{HTML}{DEF4EE}
+\definecolor{warm}{HTML}{9C3A1E}
+\definecolor{peach}{HTML}{FEE8DA}
+\definecolor{paper}{HTML}{F7FAFC}
+\pagestyle{empty}
+\begin{document}
+\pdfpagewidth=680bp
+\pdfpageheight=318bp
+\pdfhorigin=0pt
+\pdfvorigin=0pt
+
+\setbox0=\hbox{%
+\begin{tikzpicture}[x=1bp,y=1bp,inner sep=0pt,outer sep=0pt,
+  every node/.style={font=\sffamily,text=ink},
+  title/.style={font=\sffamily\bfseries\fontsize{24}{27}\selectfont,anchor=west},
+  label/.style={font=\sffamily\fontsize{14.5}{18}\selectfont},
+  small/.style={font=\sffamily\bfseries\fontsize{12}{15}\selectfont,text=quiet},
+  large/.style={font=\sffamily\bfseries\fontsize{19}{22}\selectfont}]
+  \path[use as bounding box] (0,0) rectangle (680,318);
+  \fill[paper] (0,0) rectangle (680,318);
+  \fill[ink] (0,234) rectangle (680,318);
+  \node[title,text=white] at (24,285) {Which switch should you check first?};
+  \node[label,anchor=west,text=white] at (24,256)
+    {The lamp lights when both ends of any line are on. Each check has a price.};
+  \coordinate (a) at (46,158);
+  \coordinate (b) at (119,158);
+  \coordinate (c) at (192,158);
+  \coordinate (d) at (265,158);
+  \coordinate (y) at (119,76);
+  \coordinate (z) at (46,76);
+  \draw[wire,line width=1.65bp] (a)--(b)--(c)--(d) (a)--(y)--(c) (z)--(y);
+  \draw[warm,line width=2.6bp] (a)--(b);
+  \foreach \key/\price/\linecol/\bg in
+    {a/1/warm/peach,b/1/warm/peach,c/100/teal/ice,d/2/ink/white,y/105/teal/ice,z/2/ink/white}{
+      \draw[draw=\linecol,fill=\bg,line width=1.35bp] (\key) circle[radius=21bp];
+      \node[label,font=\sffamily\bfseries\fontsize{14.5}{17}\selectfont,text=\linecol] at (\key) {\price};
+    }
+  \foreach \key in {a,b,c,d} \node[large] at ([yshift=34bp]\key) {$\key$};
+  \foreach \key in {z,y} \node[large] at ([yshift=-34bp]\key) {$\key$};
+  \draw[wire!52,line width=.8bp] (307,24)--(307,211);
+  \node[small] at (370,195) {First test};
+  \node[small] at (490,195) {Still needed};
+  \node[small] at (607,195) {Worst total};
+  \fill[peach,rounded corners=6bp] (326,126) rectangle (659,175);
+  \fill[ice,rounded corners=6bp] (326,65) rectangle (659,114);
+  \foreach \yy/\first/\paid/\later/\total/\tone in
+           {150/a/1/208/209/warm,89/c/100/108/208/teal}{
+    \node[large,text=\tone] at (344,\yy) {$\first$};
+    \draw[\tone!35] (361,\yy-14)--(361,\yy+14);
+    \node[large] at (392,\yy) {\paid};
+    \node[large] at (437,\yy) {$+$};
+    \node[large] at (490,\yy) {\later};
+    \node[large] at (543,\yy) {$=$};
+    \node[font=\sffamily\bfseries\fontsize{24}{25}\selectfont,text=\tone] at (607,\yy) {\total};
+  }
+  \node[label] at (492,35) {Starting at $c$ or $y$ saves one unit.};
+\end{tikzpicture}%
+}
+\pdfpagewidth=\wd0
+\pdfpageheight=\dimexpr\ht0+\dp0\relax
+\shipout\box0
+\end{document}

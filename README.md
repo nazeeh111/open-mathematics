@@ -4,7 +4,15 @@ Public repository for open research in mathematics.
 
 [Research plan and target index](RESEARCH_PLAN.md) · [Research engine · methods project](RESEARCH_PLAN.md#m20) · [Prior work](#prior-work)
 
+**[Featured study · Learning a decision tree from its answers](problems/23-decision-tree-learning/gate-rank/guards/)**
+
+When is a 100-unit question cheaper than a one-unit question? [Try the six switches](https://nazeeh111.github.io/research/decision-tree-learning/guards/) or [read the proof](problems/23-decision-tree-learning/gate-rank/guards.pdf). A new learner handles hidden groups of tests that share inputs. The full monotone problem remains open.
+
 ## Research queue
+
+[**Two extra points in symmetric slicing**](problems/symmetric-slicing/) · [Paper](problems/symmetric-slicing/two-extra-points.pdf) · [Interactive experiment](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/symmetric-slicing/demo/two-points.html) · [Lean proofs and scope](problems/symmetric-slicing/formal/)
+
+Draw four points in a square. Keep the first two if both others lie inside the quadrilateral they form with their reflections. This turns area into a squared determinant. In arbitrary dimension the trapping comparison is exactly the sharp symmetric slicing problem, which remains open. The manuscript proves linear stability after whitening for surjective linear images of independent symmetric log-concave variables. For uniform laws on projections of cubes of fixed codimension $k\ge1$, it reduces the problem to dimensions below $24k$.
 
 - [18 · Qubit minimum-output-entropy additivity](RESEARCH_PLAN.md#m18)
 - [21 · Hebbian learning stability](RESEARCH_PLAN.md#m21)
@@ -29,7 +37,7 @@ Public repository for open research in mathematics.
 
 [03 · Five-cut tangram avoidance](problems/03-five-cut-tangrams/) establishes $t(5)=5$. Every four-letter word of length 32 contains a tangram of cut number at most five, and there is an infinite five-letter word avoiding all such tangrams. [Paper](problems/03-five-cut-tangrams/paper.pdf) · [Certificate replay](problems/03-five-cut-tangrams/verify.sh) · [Lean files](problems/03-five-cut-tangrams/lean/ExactAudit.lean). Partial. A Lean 4 formalization is included, but it has not been confirmed by a complete rebuild, so the result is not claimed as Lean-verified; it rests on separate Python and C++ re-enumerations (both by the author).
 
-[05 · Superlinear state avoidance](problems/05-state-avoidance/) disproves the 2n−2 bound. The refutation is Lean-verified (theorem conjectureFalse), and so is the lower bound of 43,531 letters (avoidanceLowerBound). The [follow-up](problems/05-state-avoidance/minimum/avoidance.pdf) gives a written proof, not machine-checked, that an explicit infinite family has single-state avoidance distance Ω(n log n) along its state counts. [Replay one in Python](problems/05-state-avoidance/minimum/)
+[05 · State avoidance in binary synchronizing automata](problems/05-state-avoidance/) has a **Lean-verified $\Omega(n^{3/2})$ lower bound** at every order $n\ge257$. In the [1,000,001-state example](problems/05-state-avoidance/exponent/ramp/million.py), no word shorter than 15,562,500 letters avoids the target. The earlier [counterexample](problems/05-state-avoidance/resolution/) disproved the $2n-2$ conjecture. The general upper exponent remains open. [Four-page paper](problems/05-state-avoidance/exponent/ramp/paper.pdf) · [Lean statement](problems/05-state-avoidance/exponent/ramp/Acceptance.lean) · [Replay](problems/05-state-avoidance/#try-the-million-state-example)
 
 [06 · Extremal total first-homology persistence](problems/06-extremal-persistence/) refutes Beers–Botnan Conjecture 34. On twelve vertices, the unbalanced order scores 520 against 519 for every prescribed order, over every field. [Paper](problems/06-extremal-persistence/paper.pdf) · [Lean theorem and kernel replay](problems/06-extremal-persistence/homology/)
 
@@ -209,6 +217,8 @@ The [converse for repeated blocks](problems/10-golay-pairs/dyadic/dyadic.pdf) re
 The earlier [parity-extension paper](problems/23-decision-tree-learning/paper.pdf) gives the exact correlation $t/2^k$ between small trees and extensions of a fixed parity character on a subspace. A binary-digit count determines $t$. Lean checks supporting lemmas for that paper. These manuscripts are unrefereed.
 
 **Monotone targets in Section 4 remain open.** The [learner near the extremal-point bound](problems/23-decision-tree-learning/gate-rank/) takes only a size bound, accuracy, dimension and membership oracle. Let $L$ be the minimum leaf count and $H$ the number of minimal ones and maximal zeros together. The [certificate algorithm](problems/23-decision-tree-learning/gate-rank/profiles.pdf) takes $2^{O(\log^2(2+L-H))}\operatorname{poly}(n,s,1/\epsilon)$ time and uses at most $s$ leaves when $L=H$. Separate results cover [hidden gate symmetries](problems/23-decision-tree-learning/gate-rank/monotone.pdf) and [superpolynomial cost for two combined split rules](problems/23-decision-tree-learning/gate-rank/greedy.pdf). [Forgetting tests](problems/23-decision-tree-learning/gate-rank/restrictions.pdf) gives a learner when the functions remaining on paths admit short descriptions by restrictions. The [sampling paper](problems/23-decision-tree-learning/gate-rank/faces.pdf) gives a family for which one set chosen using oracle answers suffices per node, while sampling laws fixed in advance need a growing number. [Code, formal scope and checks](problems/23-decision-tree-learning/gate-rank/verification.md)
+
+[Which switch should you check first?](problems/23-decision-tree-learning/gate-rank/guards.pdf#page=8) Testing a switch that costs 100 saves a unit in the worst case compared with either switch that costs one. [Try the six choices](https://nazeeh111.github.io/research/decision-tree-learning/guards/). A [new learner](problems/23-decision-tree-learning/gate-rank/code/README.md#nested-bounded-occurrence-gates) handles hidden, nested groups of tests with shared inputs. Its polynomial bound requires extra structure. The full monotone question stays open.
 
 [Can two changes hide each other?](problems/23-decision-tree-learning/test-lists/) Two signs reverse, and their product stays positive. [Try the three bits](https://nazeeh111.github.io/research/decision-tree-learning/test-lists/) to see why protecting all the answers costs more. A [new bound](problems/23-decision-tree-learning/test-lists/lists.pdf#page=2) answers the fixed-list question. The resulting tree learner runs in polynomial time under a condition on changing edges. A [short tree](problems/23-decision-tree-learning/test-lists/lists.pdf#page=23) shows why that condition still falls short of the general monotone case.
 

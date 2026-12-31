@@ -1,37 +1,81 @@
-# 05 · Superlinear state avoidance in binary synchronizing automata
+# 05 · State avoidance in binary synchronizing automata
 
-> **Status for citation (2026-12-16).** A 20,481-state binary synchronizing automaton refutes Conjecture 5 of Kisielewicz, Kowalski and Szykuła (arXiv:1607.04025), which is Conjecture 2 of Szykuła's 2026 survey. The conjecture says every state of a synchronizing automaton on n states has an avoiding word of length at most 2n−2. This refutation is Lean-verified (theorem conjectureFalse), and so is the lower bound of 43,531 letters for the shortest avoiding word of the target state (avoidanceLowerBound), against 2n−2 = 40,960. We have high confidence in this. The same unrefereed preprint gives a written proof, not machine-checked, that an explicit infinite family has single-state avoidance distance Ω(n log n) along its state counts. The earlier lower bound of 2n−3 is due to Ferens, Szykuła and Vorel (MFCS 2021).
->
-> Pinned commit: [`a74b354`](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/05-state-avoidance) · Paper: [paper.pdf](paper.pdf) (blob `7be749a`) · [Lean proof and replay](resolution/) · [How to cite](#cite)
+A machine has two commands, written as letters. How long must a word be to guarantee that the machine finishes outside a chosen state, no matter where it starts?
 
+**For every $n\ge257$, some $n$-state machine needs at least $n^{3/2}/1024$ letters.** The machine has a transition for both letters at every state. Every state can reach every other, and a single word can bring all states to the same place. Lean 4 verifies these properties and the lower bound for every possible word.
 
-**Disproved, November 29, 2026.** A complete, strongly connected, synchronizing binary automaton on **20,481 states** has a designated state that requires an avoiding word of length **at least 43,531**. Kisielewicz, Kowalski and Szykuła's Conjecture 5 gives a limit of **40,960** on this automaton. Lean 4.19.0 verifies the exact negation of the conjecture.
+**[Read the four-page paper](exponent/ramp/paper.pdf) · [Inspect the Lean statement](exponent/ramp/Acceptance.lean) · [Run the example](#try-the-million-state-example) · [Check the proof](#verify-the-results)**
 
-**[Paper PDF](paper.pdf) · [LaTeX source](paper.tex) · [Explicit transition table](resolution/dfa.json.gz) · [Lean proof and replay](resolution/) · [Portfolio entry](https://nazeeh111.github.io/research/state-avoidance/)**
+## Try the million-state example
+
+The construction on **1,000,001 states** has a target whose shortest avoiding word has length between **15,562,500 and 15,812,502**. The interval theorem gives the lower endpoint. An explicit word attains the upper endpoint. The exact minimum for this instance is unknown here.
+
+From this directory, run the [standalone example](exponent/ramp/million.py) with Python 3.10 or later.
+
+```sh
+python3 -IB exponent/ramp/million.py
+```
+
+The program constructs the gate, starts with every state and evaluates repeated blocks by squaring. It leaves 63,755 distinct outputs. None is the target, state 0.
+
+## What the exponent means
+
+Write $d(q)$ for the shortest length avoiding state $q$, and $A_2(n)$ for the maximum of $d(q)$ over the binary machines above and their targets. The [interval construction](exponent/ramp/) gives one target at each order $n\ge257$ with
+
+$$
+\left|d(q)-\frac{n^{3/2}}{64}\right|\le n.
+$$
+
+Consequently $\liminf_{n\to\infty} A_2(n)/n^{3/2}\ge1/64$. The coefficient $1/64$ describes this family. A [second parameter choice](exponent/ramp/Density.lean) gives the same order of growth as a lower bound for any prescribed fraction below one of the targets in a single table.
+
+**The unrestricted exponent remains open.** The earlier linear conjecture is false. The new lower bound removes the square-root logarithmic loss in [Xinping Su’s construction](https://doi.org/10.5281/zenodo.25666048). The [two-cycle upper bound](exponent/) gives $O(n^{3/2})$ when one letter has exactly two directed cycles, even with trees leading into them. [Su’s general upper bound](https://doi.org/10.5281/zenodo.25337336) is quadratic.
+
+## How the interval works
+
+One letter advances two rings. The other acts as a gate, sending states to a chain, a guard or a smaller circle of positions called anchors. To lose the first chain state, the machine needs a gap in the occupied anchors. A short run just rotates them. Each sufficiently long run followed by a gate can increase the longest gap by at most one while the invariant applies. This is why the [proof excluding shorter words](exponent/ramp/Lower.lean) needs both the number and the cost of the long runs.
+
+For 577 states take $p=3$ and a chain of length $L=43$. With gate $a$ and clock $b$, the witness is $a(b^{72}a)^3b^{105}a$. Start with the final 106 letters and ask which positions after the first gate can still reach the target. Prepending a 73-letter block removes exactly the rightmost remaining predecessor. The diagram shows seven nearby anchors.
+
+![At suffix lengths 106, 179, 252 and 325, the predecessor sets are {27,28,29}, {27,28}, {27} and the empty set.](exponent/ramp/predecessors.svg)
+
+With the [initial gate](exponent/ramp/Witness.lean), the full word has 326 letters. The empty final row proves that it avoids the target from all 577 starting states.
+
+## Verify the results
+
+From this directory, use Lean 4.19.0 and Python 3.10 or later. Both builds use the [original definitions](lean/StateAvoidance.lean). The example and the finite checks need only the Python standard library.
+
+```sh
+sh exponent/ramp/replay.sh
+sh exponent/lean/replay.sh
+```
+
+The first command rebuilds the [construction](exponent/ramp/EveryOrder.lean), compares [nine axiom reports](exponent/ramp/axioms.txt) and checks the [finite certificates](exponent/ramp/certificates.json), including 1,497,928 interval cases. The second checks the [upper-bound and alphabet-reduction results](exponent/#reproducible-checks). That guide distinguishes the conditional Lean statements from the arguments on paper.
+
+## The original counterexample
+
+The conjectured limit was $2n-2$. On 20,481 states this gives 40,960. The [original Lean certificate](resolution/) proves that 43,531 letters are necessary and verifies the negation of Conjecture 5 of [Kisielewicz, Kowalski and Szykuła](https://arxiv.org/abs/1607.04025), also posed in [Szykuła’s survey](https://arxiv.org/abs/2608.24245v2). [Ferens, Szykuła and Vorel](https://doi.org/10.4230/LIPIcs.MFCS.2021.46) previously gave examples requiring $2n-3$.
+
+[Original paper](paper.pdf) · [Source](paper.tex) · [Transition table](resolution/dfa.json.gz) · [Pinned version](https://github.com/nazeeh111/open-mathematics/tree/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/05-state-avoidance) · [Portfolio](https://nazeeh111.github.io/research/state-avoidance/)
 
 ## Follow-up · 14 December 2026
 
-The same preprint gives a written proof, not machine-checked, that an explicit infinite family has single-state avoidance distance Ω(n log n) along its state counts. Lean proves the lower bound of 43,531 letters for the shortest avoiding word of the target state. Try one from this directory with Python 3.10 or later.
+A [separate exhaustive calculation](minimum/) found **210 shortest words of length 45,863** for that table. Run `python3 -IB minimum/word.py` to replay one. It ends in seven possible states, all different from 0.
 
-```sh
-python3 -IB minimum/word.py
-```
-
-The example ends in seven states and none is 0. The [replay guide](minimum/) includes a one-letter change that fails from state 32 and two separate implementations of the finite search.
-
-The [new preprint](minimum/avoidance.pdf) constructs strongly connected synchronizing binary automata at every sufficiently large order. The distance divided by *n* log₂ *n* tends to 1/4. A written proof gives a 4,033-state counterexample. A finite check gives one on 2,305 states. The new results and the original Lean certificate have distinct scopes.
+The [follow-up preprint](minimum/avoidance.pdf) gives a written construction at every sufficiently large order with distance asymptotic to $\tfrac14 n\log_2 n$. It gives a 4,033-state counterexample by proof and a 2,305-state example by finite computation.
 
 ## Why short words fail
 
-One letter rotates two cycles. The other reads a small interval near the end of one cycle. Entering that interval from the states left by a previous gate costs at least 8,706 letters. As long as at most four such blocks have occurred, a bit-selection argument produces an initial trajectory ending at the target whenever the guard alone cannot supply it. Thus every avoiding word costs at least one initial gate and five of these blocks. The transition rule also gives directed paths between every pair of states and a reset word.
-
-The same construction with a variable bit index gives avoidance distance Ω(n log n) for infinitely many state counts. That statement has a written proof. The concrete 43,531 lower bound, strong connectivity, synchronization and exact conjecture negation are checked by the Lean kernel without admissions or problem-specific axioms. The November paper gave an explicit word of length 73,740. The follow-up determines the exact minimum on this table. Finding the smallest counterexample remains a separate question. [Proof and independent checks](resolution/) · [Literature and review record](resolution/review.md)
+In the original 20,481-state table, entering the costly interval after the first gate requires at least 8,706 letters. With four or fewer such blocks, bit selection supplies an initial trajectory to the target whenever the guard cannot. This forces at least $1+5\cdot8{,}706=43{,}531$ letters. The [review record](resolution/review.md) covers that argument and the earlier literature.
 
 ## Earlier research
 
 The earlier results remain valid on their stated domains. The [rank-three proof](rank-three.md), [arbitrary-alphabet finite search](finite/), [extremal examples](search/), [first bottlenecks](approaches.md), [original Lean modules](lean/), and [structural continuation](resume/) document those results. The [construction notebooks](third/) record the transfer, clock models and tests that led to the counterexample.
 
 ## Cite
+
+For the three-halves lower bound, cite [*An interval construction for avoiding a state in binary automata*](exponent/ramp/paper.pdf), 30 December 2026, [archived source and certificates at commit `04d94ed`](https://github.com/nazeeh111/open-mathematics/tree/04d94ed1543e1289b840258b2c58d2841603943e/problems/05-state-avoidance/exponent/ramp). This is an unrefereed research result. Nazeeh Abdul-Hadi directed the investigation. OpenAI Codex assisted with the construction, proofs and verification.
+
+The original counterexample has a separate citation.
 
 ```bibtex
 @misc{AbdulHadi2026StateAvoidance,
