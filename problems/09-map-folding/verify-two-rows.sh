@@ -81,7 +81,8 @@ MovedVisits SlotOrder ShiftLinks MinimumStack SliceWalls RaySlot NewSplit RayExc
 InwardGate TurnExchange ExitOrder AdjacentGates TurnLine OuterCut OutsideIn CloseEnd
 ReverseWall ClearOrder PackedOrder ClassificationTwo BooleanCaps BooleanTwo
 PaperCriterion OrientedSlice CapCell CapFill EndCell BalanceTape ChartRows CyclicChart
-MeasuredScans MeasuredRows MeasuredDecision TwoRows'
+MeasuredScans MeasuredRows MeasuredDecision ExactVisits
+TwoRows'
 mkdir "$out/additions"
 for name in $modules KernelReplay; do
     cp "lean/$name.lean" "$out/additions/"

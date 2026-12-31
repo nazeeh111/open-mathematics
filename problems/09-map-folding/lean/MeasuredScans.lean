@@ -3,9 +3,9 @@ import CyclicChart
 /-!
 # Counting visits to the interval algorithm's loops
 
-The measured version evaluates every alternative even if an earlier
-one succeeds. Each scan charges one visit per index, plus visits to
-any nested scan. The array builder charges one visit per cell in
+The measured version charges every candidate index even if an earlier
+alternative succeeds. Each scan charges one visit per index, plus
+visits to any nested scan. The array builder charges one visit per cell in
 addition to that cell's scans. The value is proved equal to the
 executable at each step. This counts loop iterations, not Lean VM steps.
 -/
