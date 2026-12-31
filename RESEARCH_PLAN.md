@@ -17,7 +17,7 @@ The index covers 41 numbered questions and eight unnumbered questions. [20 · Re
 | [01](#m01) | Minimum base for relation algebra 61_65 | [Resolved · 21-point representation](problems/01-relation-algebra-61-65/) |
 | [02](#m02) | Binary avoidability of ABCDADC.CDADCBA | [Resolved · index 2](problems/02-formula-avoidability/) |
 | [03](#m03) | Five-cut tangram avoidance | [Resolved · t(5) = 5](problems/03-five-cut-tangrams/) |
-| [05](#m05) | The 2n−2 state-avoidance bound | [Disproved · superlinear state avoidance](problems/05-state-avoidance/) |
+| [05](#m05) | The 2n−2 state-avoidance bound | [Disproved · three-halves lower bound](problems/05-state-avoidance/) |
 | [06](#m06) | Extremal total H1 persistence | [Counterexample · 520 versus 519 on 12 vertices](problems/06-extremal-persistence/) |
 | [08](#m08) | Order of the universal four-involution group | [Order $2^{268}$ and class ten · Lean proof](problems/08-universal-involution-group/) |
 | [09](#m09) | Complexity of 3×n map folding | [Resolved · NP-complete](problems/09-map-folding/) |
@@ -133,6 +133,8 @@ These eight investigations are outside the active queue. The ID links to the ori
 **Resolution (29 November 2026).** A complete, strongly connected, synchronizing binary automaton on 20,481 states needs at least 43,531 letters to avoid its designated state, exceeding 40,960. Lean 4.19.0 verifies the exact negation. The written proof gives an explicit Ω(n log n) family on infinitely many state counts. [Paper](problems/05-state-avoidance/paper.pdf) · [Verification and transition table](problems/05-state-avoidance/resolution/)
 
 **Further results (14 December 2026).** The [new preprint](problems/05-state-avoidance/minimum/avoidance.pdf) gives a construction at every sufficiently large order with distance asymptotic to (1/4) n log₂ n. A written proof gives a 4,033-state example. A finite check gives one on 2,305 states. For the November table, a computer-assisted exclusion and [210 replays](problems/05-state-avoidance/minimum/) give the exact minimum 45,863. These results are separate from the Lean certificate.
+
+**The exponent (30 December 2026).** For each $n\ge257$, the [interval construction](problems/05-state-avoidance/exponent/ramp/) gives a complete, strongly connected, synchronizing binary automaton with a target whose shortest avoiding length differs from $n^{3/2}/64$ by at most $n$. The [Lean proof](problems/05-state-avoidance/exponent/ramp/Acceptance.lean) covers every word and verifies both structural hypotheses. The [paper](problems/05-state-avoidance/exponent/ramp/paper.pdf) removes the logarithmic loss in [Su's lower bound](https://doi.org/10.5281/zenodo.25666048). The [upper bounds](problems/05-state-avoidance/exponent/) require additional hypotheses. The exponent of the unrestricted binary maximum is still open here.
 
 **Question.** In every complete, strongly connected, synchronizing deterministic finite automaton with state set $Q$, $|Q|=n\ge2$, does each state $q$ admit a word $w$ such that $|w|\le2n-2$ and $q\notin\delta(Q,w)$?
 
