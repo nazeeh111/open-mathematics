@@ -4,6 +4,12 @@ Public repository for open research in mathematics.
 
 [Research plan and target index](RESEARCH_PLAN.md) · [Research engine · methods project](RESEARCH_PLAN.md#m20) · [Prior work](#prior-work)
 
+## Hadwiger–Nelson · How large must a counterexample be?
+
+[**Six colours suffice for 11,160 points or 315,528 unit edges.**](problems/hadwiger-nelson/) The two guarantees work independently. A graph that forces seven colours must exceed both limits. The exact chromatic number of the plane remains open.
+
+[Paper](problems/hadwiger-nelson/unit-circles.pdf) · [Vertex proof](problems/hadwiger-nelson/points.md) · [Edge proof](problems/hadwiger-nelson/star.md) · [Independent checks](problems/hadwiger-nelson/#reproduce-the-calculations) · [Unit-circle explorer](problems/hadwiger-nelson/circles.html)
+
 ## Research queue
 
 - [18 · Qubit minimum-output-entropy additivity](RESEARCH_PLAN.md#m18)
