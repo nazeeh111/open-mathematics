@@ -8,6 +8,20 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 RUNS = {
+    'guard_scores': 'verify_scoring.py',
+    'alternative_choices': 'verify_alternatives.py choices',
+    'alternative_local': 'verify_alternatives.py local',
+    'alternative_covers': 'verify_alternatives.py covers',
+    'alternative_markings': 'verify_alternatives.py markings',
+    'alternative_tables': 'verify_alternatives.py tables',
+    'guard_tables': 'verify_guards.py census',
+    'guard_paths': 'verify_guards.py examples',
+    'guard_replay': 'verify_guards.py expanded',
+    'guard_prices': 'verify_gate_cost.py census',
+    'guard_choices': 'verify_gate_cost.py six',
+    'guard_votes': 'verify_guard_scan.py',
+    'guard_orders': 'verify_group_orders.py',
+    'guard_demo': 'guard_demo.py --summary',
     'occurrence': 'verify_occurrence.py',
     'minimal_votes': 'verify_minimal_votes.py',
     'minimal_structure': 'verify_minimal_votes.py --structure',

@@ -4,6 +4,10 @@ Public repository for open research in mathematics.
 
 [Research plan and target index](RESEARCH_PLAN.md) · [Research engine · methods project](RESEARCH_PLAN.md#m20) · [Prior work](#prior-work)
 
+**[Featured study · Learning a decision tree from its answers](problems/23-decision-tree-learning/gate-rank/guards/)**
+
+When is a 100-unit question cheaper than a one-unit question? [Try the six switches](https://nazeeh111.github.io/research/decision-tree-learning/guards/) or [read the proof](problems/23-decision-tree-learning/gate-rank/guards.pdf). A new learner handles hidden groups of tests that share inputs. The full monotone problem remains open.
+
 ## Research queue
 
 [**Two extra points in symmetric slicing**](problems/symmetric-slicing/) · [Paper](problems/symmetric-slicing/two-extra-points.pdf) · [Interactive experiment](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/symmetric-slicing/demo/two-points.html) · [Lean proofs and scope](problems/symmetric-slicing/formal/)
@@ -213,6 +217,8 @@ The [converse for repeated blocks](problems/10-golay-pairs/dyadic/dyadic.pdf) re
 The earlier [parity-extension paper](problems/23-decision-tree-learning/paper.pdf) gives the exact correlation $t/2^k$ between small trees and extensions of a fixed parity character on a subspace. A binary-digit count determines $t$. Lean checks supporting lemmas for that paper. These manuscripts are unrefereed.
 
 **Monotone targets in Section 4 remain open.** The [learner near the extremal-point bound](problems/23-decision-tree-learning/gate-rank/) takes only a size bound, accuracy, dimension and membership oracle. Let $L$ be the minimum leaf count and $H$ the number of minimal ones and maximal zeros together. The [certificate algorithm](problems/23-decision-tree-learning/gate-rank/profiles.pdf) takes $2^{O(\log^2(2+L-H))}\operatorname{poly}(n,s,1/\epsilon)$ time and uses at most $s$ leaves when $L=H$. Separate results cover [hidden gate symmetries](problems/23-decision-tree-learning/gate-rank/monotone.pdf) and [superpolynomial cost for two combined split rules](problems/23-decision-tree-learning/gate-rank/greedy.pdf). [Forgetting tests](problems/23-decision-tree-learning/gate-rank/restrictions.pdf) gives a learner when the functions remaining on paths admit short descriptions by restrictions. The [sampling paper](problems/23-decision-tree-learning/gate-rank/faces.pdf) gives a family for which one set chosen using oracle answers suffices per node, while sampling laws fixed in advance need a growing number. [Code, formal scope and checks](problems/23-decision-tree-learning/gate-rank/verification.md)
+
+[Which switch should you check first?](problems/23-decision-tree-learning/gate-rank/guards.pdf#page=8) Testing a switch that costs 100 saves a unit in the worst case compared with either switch that costs one. [Try the six choices](https://nazeeh111.github.io/research/decision-tree-learning/guards/). A [new learner](problems/23-decision-tree-learning/gate-rank/code/README.md#nested-bounded-occurrence-gates) handles hidden, nested groups of tests with shared inputs. Its polynomial bound requires extra structure. The full monotone question stays open.
 
 [Can two changes hide each other?](problems/23-decision-tree-learning/test-lists/) Two signs reverse, and their product stays positive. [Try the three bits](https://nazeeh111.github.io/research/decision-tree-learning/test-lists/) to see why protecting all the answers costs more. A [new bound](problems/23-decision-tree-learning/test-lists/lists.pdf#page=2) answers the fixed-list question. The resulting tree learner runs in polynomial time under a condition on changing edges. A [short tree](problems/23-decision-tree-learning/test-lists/lists.pdf#page=23) shows why that condition still falls short of the general monotone case.
 
