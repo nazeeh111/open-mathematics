@@ -2,6 +2,7 @@ import Proportions
 import PathCut
 import Slots
 import Patches
+import Residue
 open PlaneSix
 example (v w : Fin 6 → ℝ) (hv : ∀ i, 0 ≤ v i) (hw : ∀ i, 0 ≤ w i)
     (sv : ∑ i, v i = 1) (sw : ∑ i, w i = 1) :
@@ -50,3 +51,20 @@ example {E : Type*} [NormedAddCommGroup E] (V : Fin 6 → Set E)
 #print axioms PlaneSix.Patches.open_closed_exclusion
 #print axioms PlaneSix.Patches.straddle
 #print axioms PlaneSix.Patches.bounded_component
+
+
+open PlaneSix.Residue in
+example : ∃ f : Set.range (pos 11 12) → Fin 5,
+    ∀ u v : Set.range (pos 11 12),
+      (v.val.1-u.val.1)^2+(v.val.2-u.val.2)^2=1 → f u ≠ f v :=
+  realEleven
+
+open PlaneSix.Residue in
+example : ∃ f : Set.range (pos 5 42) → Fin 5,
+    ∀ u v : Set.range (pos 5 42),
+      (v.val.1-u.val.1)^2+(v.val.2-u.val.2)^2=1 → f u ≠ f v :=
+  realFive
+
+#print axioms PlaneSix.Residue.realEleven
+#print axioms PlaneSix.Residue.realFive
+#print axioms PlaneSix.Residue.from_congruences

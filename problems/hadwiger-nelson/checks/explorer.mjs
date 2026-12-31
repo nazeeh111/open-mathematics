@@ -38,3 +38,74 @@ for(const d of [d0,root,...Array.from({length:3201},(_,i)=>i/1000)]){
   }
 }
 console.log('OK', tests,'unit contacts, geometric regression only')
+
+// Exercise the actual event handlers as well as the mathematical core.
+// This small DOM fixture checks state and SVG, not a browser's page layout.
+const els = new Map()
+for(const [,id] of doc.matchAll(/ id="([^"]+)"/g)){
+  assert(!els.has(id))
+  els.set(id,{id, value:'', hidden:id==='switches', setAttribute(k,v){this[k]=String(v)}})
+}
+const elem = id=>{assert(els.has(id),id);return els.get(id)}
+elem('height').value='.42'
+const presets=Array.from(doc.matchAll(/data-d="([^"]+)"/g),([,d])=>({
+  dataset:{d},setAttribute(k,v){this[k]=String(v)}
+}))
+assert.equal(presets.length,6)
+const dom={
+  document:{getElementById:elem,querySelectorAll(selector){assert.equal(selector,'[data-d]');return presets}},
+  window:{addEventListener(type,cb){assert.equal(type,'resize');this.resize=cb}},
+  innerWidth:980
+}
+const callbacks=doc.split('<script>')[1].split('</script>')[0]
+runInNewContext(source+'\n'+callbacks,dom)
+const click=id=>elem(id).onclick()
+function slider(id,value){
+  const target=elem(id)
+  target.value=String(value)
+  target.oninput({target})
+}
+function svg(id){
+  const result=elem(id).innerHTML
+  assert.match(result,/<circle /)
+  assert.doesNotMatch(result,/undefined|NaN|Infinity/)
+  for(const [,key] of result.matchAll(/var\((--[\w-]+)\)/g))assert(doc.includes(key+':'),key)
+  return result
+}
+assert.match(elem('verdict').textContent,/four/)
+for(const width of [320,640,1080]){
+  dom.innerWidth=width
+  dom.window.resize()
+  for(const btn of presets){
+    btn.onclick()
+    assert.equal(btn['aria-pressed'],'true')
+    assert.equal(presets.filter(b=>b['aria-pressed']==='true').length,1)
+    const hasArcs=btn.dataset.d==='.5'||btn.dataset.d==='2.8'
+    assert.equal(elem('phase').innerHTML.includes('Colour 3'),hasArcs)
+    if(hasArcs)assert.match(svg('ringDrawing'),/stroke-dasharray="1 7"/)
+    if(!elem('swap').disabled)click('swap')
+    if(!elem('pole').disabled)click('pole')
+    svg('ringDrawing')
+  }
+  for(const dist of [0,.001,.4,.401,.63,.631,.999,1,1.001,1.95,2,2.23,2.645,2.646,3,3.2]){
+    slider('dist',dist)
+    if(dist>3)assert.match(elem('contactText').textContent,/No unit contact/)
+    if(!elem('angle').disabled)slider('angle',-limit(dist))
+    svg('ringDrawing')
+  }
+  click('tabS')
+  assert(elem('rings').hidden&&!elem('switches').hidden)
+  for(const h of [0,.001,.42,.6]){
+    slider('height',h)
+    click('flat')
+    assert.equal(elem('flat')['aria-pressed'],'true')
+    assert.equal(elem('gapResult').textContent,h?'Two choices remain':'At the centre')
+    click('curve')
+    assert.equal(elem('gapResult').textContent,h?'Neither disk reaches P':'At the centre')
+    assert(elem('gapRead').textContent.includes((h*h).toFixed(6)))
+    svg('gapDrawing')
+  }
+  click('tabR')
+  assert(elem('switches').hidden&&!elem('rings').hidden)
+}
+console.log('OK control events, state changes and SVG output')

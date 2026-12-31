@@ -34,7 +34,7 @@ def saved(name):
 
 def basic():
     for name in ("compass", "band", "sectors", "switches", "arms",
-                 "wave", "walk", "propagate"):
+                 "wave", "walk", "propagate", "residue"):
         require(json.loads(replay(name)) == saved(name), name)
         print("Matched", name, flush=True)
     print(replay("crosscheck"), flush=True)

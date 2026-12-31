@@ -1,37 +1,26 @@
-# Hadwiger–Nelson · How large must a counterexample be?
+# Six-colourings of unit-distance graphs in the plane
 
-**Six colours suffice for every set of at most 11,160 points in the plane.** They also suffice for any graph with at most **315,528 unit edges**, regardless of its vertex count. Each edge joins two points exactly one unit apart.
+[Preprint (PDF)](unit-circles.pdf) · [LaTeX source](unit-circles.tex) · [Source archive](unit-circles-source.zip) · [Computational verification](#reproduce-the-calculations) · [Lean 4](lean/) · [Literature and dependencies](audit.md)
 
-[Read the paper](unit-circles.pdf) · [Check the vertex bound](points.md) · [Check the edge bound](star.md) · [Run the certificates](#reproduce-the-calculations) · [Source audit](audit.md)
+**Abstract.** Every unit-distance graph in the plane with at most 11,160 vertices or at most 315,528 edges admits a proper six-colouring. The edge bound uses simultaneous recolourings of a randomly placed periodic pattern. The vertex bound uses the relation between a crossing-number estimate and the directions of the incident edges. We also give a necessary condition on colour boundaries in an equivalent open-set formulation of the Hadwiger–Nelson problem.
 
-![A vertex and one neighbour share colour 1. Changing the vertex to colour 4 removes the conflict and preserves all nine unit edges.](repair.png)
+The exact chromatic number of the Euclidean plane remains open between six and seven. A finite graph forcing seven colours would need at least 11,161 vertices **and** 315,529 edges.
 
-A single change is easy when a neighbour colour is missing. The challenge is to count how many vertices can change **at the same time** without creating new conflicts. The [edge proof](star.md) identifies a region where that is safe. The [vertex proof](points.md) also uses the directions to neighbouring vertices to decide where to place the colour boundary.
+## Results
 
-## What this means for the plane
+| Theorem | Statement | Proof |
+|---|---|---|
+| A | Six-colourability under either finite bound above. | [Periodic pattern](wave.md), [edge bound](star.md), [vertex bound](points.md) |
+| B | In every six-colour patch system, some point belongs to at least four colour closures. Two of those labels constitute the full list on an open arc of its unit circle. | [Open-set reduction](regular.md), [fourfold point](multiplicity.md), [circular boundary](necessity.md) |
+| C | Two unit circumferences at centre distance $d$ have a three-colourable open neighbourhood exactly when $d$ lies outside $[d_0,\sqrt{7}]$, where $d_0=0.6301192196\ldots$. | [Lower threshold](small.md), [upper threshold](bicycle.md), [stability](collars.md), [separation one](tangent.md) |
 
-A graph forcing seven colours must have **at least 11,161 vertices and 315,529 edges**. Both conditions are necessary. The exact chromatic number remains open between six and seven. A complete solution would need a colouring valid at every point or an obstruction to all six-colourings.
+For Theorem A the corresponding bounds in [O’Neill, Kirkby, Astra and Fable](https://charlesponeill.com/maths-releases/hadwiger-nelson/) are 10,689 vertices and 245,510 edges. The vertex proof uses [Hungerländer’s crossing inequality](https://arxiv.org/abs/2612.44886). The two new bounds have separate arithmetic replays of [482,114 cases](checks/star-audit.mjs) and [133,184 boxes](checks/point-audit.mjs). The proofs have not been externally refereed. The Lean files cover selected lemmas.
 
-| Six colours guaranteed through | Earlier bound | This work | Separate replay |
-|---|---:|---:|---|
-| Points | 10,689 | [11,160](points.md) | [133,184 boxes](checks/point-audit.mjs) |
-| Unit edges | 245,510 | [315,528](star.md) | [482,114 cases](checks/star-audit.mjs) |
+The [interactive figures](circles.html) illustrate the moving unit segment and the tangent-disk test. Open the file locally in a browser. The figures use numerical approximations. The endpoint proofs use exact inequalities.
 
-The comparison is with [O'Neill, Kirkby, Astra and Fable](https://charlesponeill.com/maths-releases/hadwiger-nelson/). The vertex argument uses [Hungerländer's crossing inequality](https://arxiv.org/abs/2612.44886). The two new bounds are computer-assisted mathematical proofs with independent arithmetic checks inside this project. They have not been fully formalized in Lean or externally refereed.
+Further results include a [sharp inequality for local colour proportions](proportions.md), [a spectral tail condition](spectrum.md), a [finite path obstruction](walk.md), a [restriction on sparse prescribed rows](cores.md) and an [arithmetic condition on unit vectors](residue.md). The proposed Bessel mixture fails the [24-gon test](checks/compass.json).
 
-**Explore the geometry.** [Download the self-contained explorer](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/hadwiger-nelson/circles.html) and open it locally. Move two unit circles together and follow a segment as its ends slide around them. The threshold concerns open neighbourhoods of the circles. [HTML source](circles.html) · [TeX source](unit-circles.tex)
-
-## Further results
-
-| Question | Result |
-|---|---|
-| Where must colour boundaries meet? | In the equivalent [open-patch model](regular.md), some point in at least four closures [shares two labels with a whole arc of its unit circle](necessity.md). |
-| When are two unit circumferences an obstruction? | A three-colourable neighbourhood exists exactly outside the separation interval $[d_0,\\sqrt7]$, with [left endpoint](small.md) about 0.63011922. |
-| Which agreement laws are impossible? | [The spectrum theorem](spectrum.md) excludes the specified class of Bessel mixtures with finite moments of order greater than one, allowing a jump at the origin. |
-| How strong is the local proportion test? | [The optimal coefficient](proportions.md) is $5/3$. [Integer enclosures](checks/compass.json) reject the proposed Bessel-plus-bump law. |
-| Can a nearly proper wave be repaired everywhere? | A [sharp cost bound](wave.md), [188-step walk](walk.md) and [sparse row obstruction](cores.md) exclude the indicated families. Other six-colourings remain possible. |
-
-### The geometric argument
+## Structure of the proofs
 
 For a closed colour support, a connected part of it excludes the same colour at a point if some distances to that part are less than one and others are greater than one. The proof follows changes of colour around circles and tracks how those exclusions propagate.
 
@@ -54,7 +43,7 @@ For a subset use one or more group names after the script name.
 
 | Group | Scope |
 |---|---|
-| `basic` | Integer and rational checks of proportions, frequency band, two-circle sectors, angular words, wave, path and propagation |
+| `basic` | Integer and rational checks of proportions, frequency band, two-circle sectors, angular words, wave, path, propagation and residue classes |
 | `graphs` | Rebuild exact unit incidences and verify the two compressed colour assignments |
 | `moving` | Compile the C++ interval checker, recompute the wave data, and check the edge and vertex bounds |
 | `javascript` | Test the interactive geometry formulas and independently replay both finite bounds |
@@ -71,9 +60,9 @@ lake build
 lake env lean Acceptance.lean
 ~~~
 
-[Proportions](lean/Proportions.lean) proves the proposed and optimal inequalities, [PathCut](lean/PathCut.lean) the scalar step of a translated test, [Slots](lean/Slots.lean) the forced unit collision in a restricted real rectangle, and [Patches](lean/Patches.lean) the pointwise completion, straddling and diameter assertions. [Acceptance](lean/Acceptance.lean) restates interfaces and prints theorem dependencies. These are partial formal results.
+[Proportions](lean/Proportions.lean) proves the proposed and optimal inequalities, [PathCut](lean/PathCut.lean) the scalar step of a translated test, [Slots](lean/Slots.lean) the forced unit collision in a restricted real rectangle, [Patches](lean/Patches.lean) the pointwise completion, straddling and diameter assertions, and [Residue](lean/Residue.lean) the five-colour rules for two infinite sets of points and a sufficient congruence condition. [Acceptance](lean/Acceptance.lean) restates interfaces and prints theorem dependencies. These are partial formal results.
 
-### Discovery programs
+## Search programs
 
 [The radial search](search/duel.py) uses NumPy and SciPy. It alternates a finite frequency optimisation with separation by probability kernels, integer colour profiles and [translated inequalities](search/pathcuts.py). [Its trace](search/duel.json) records surviving numerical points of the relaxation. They need not be agreement laws. [The wave generator](search/wave.py) proposes rational wall data for the exact checker.
 
@@ -84,4 +73,4 @@ lake env lean Acceptance.lean
 | [Root 11](checks/root11.json), $D=12$, order 7 | 168,307 | 2,070,630 | [Six-colouring](checks/root11.bin.gz) |
 | [Root 5](checks/root5.json), $D=42$, order 3 | 396,157 | 4,019,634 | [Six-colouring](checks/root5.bin.gz) |
 
-These particular graphs have many more edges than the uniform threshold. Their certificates do not extend to arbitrary graphs of the same size.
+Both graphs admit a common [five-colouring of their ambient lattices](residue.md). The original six-colour assignments are retained as test inputs. For mixed directions the same note gives a six-colouring under a hypothesis on the allowed unit vectors. It also explains how a finite quotient can need eight colours even when the original graph needs at most seven.

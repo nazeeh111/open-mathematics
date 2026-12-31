@@ -1034,13 +1034,11 @@ The paper leaves IDs 0, 1, 2, 3, 4, 5, 7, 9 and 10 undecided. A [separate report
 <a id="hadwiger-nelson"></a>
 ## Hadwiger–Nelson · The chromatic number of the Euclidean plane
 
-**Open.** Determine whether every point of the plane can be assigned one of six colours with no two points of the same colour exactly one unit apart. [OpenAI's family 158](https://github.com/openai/math/blob/main/lean/docs/158.md) rules out five. Seven suffice by the classical hexagonal construction. Compactness makes an obstruction on a finite graph enough to settle seven.
+The problem is open. [OpenAI, family 158](https://github.com/openai/math/blob/main/lean/docs/158.md) rules out five colours, and the classical hexagonal construction uses seven. A six-colouring of the entire plane or a finite unit-distance graph of chromatic number seven would decide the problem.
 
-**Finite bounds.** The [vertex theorem](problems/hadwiger-nelson/points.md) gives six colours through 11,160 points. The [edge theorem](problems/hadwiger-nelson/star.md) gives six colours through 315,528 unit edges. A repair changes many vertex colours at once. The vertex calculation exploits a second effect. When few pairs are far apart, the directions to neighbouring points have a detectable imbalance. Each computer-assisted estimate has a separate numerical replay. The vertex proof cites [Hungerländer's crossing inequality](https://arxiv.org/abs/2612.44886).
+[**Six-colourings of unit-distance graphs in the plane**](problems/hadwiger-nelson/unit-circles.pdf). Every unit-distance graph on at most [11,160 vertices](problems/hadwiger-nelson/points.md) or with at most [315,528 edges](problems/hadwiger-nelson/star.md) is six-colourable. In the equivalent [open-set formulation](problems/hadwiger-nelson/regular.md), a six-colouring requires a [two-label circular boundary](problems/hadwiger-nelson/necessity.md) at a point of multiplicity at least four.
 
-**What a colouring would require.** [Open colour patches](problems/hadwiger-nelson/regular.md) give an equivalent formulation with all exceptional points covered by a common translation limit. A [two-label circular boundary](problems/hadwiger-nelson/necessity.md) is necessary in that formulation. Whether such boundaries can coexist across the whole plane remains open.
-
-[Research guide](problems/hadwiger-nelson/) · [Paper](problems/hadwiger-nelson/unit-circles.pdf) · [Certificates](problems/hadwiger-nelson/checks/) · [Partial Lean proofs](problems/hadwiger-nelson/lean/) · [Source audit](problems/hadwiger-nelson/audit.md)
+[LaTeX source](problems/hadwiger-nelson/unit-circles.tex) · [Certificates](problems/hadwiger-nelson/checks/) · [Partial Lean formalization](problems/hadwiger-nelson/lean/) · [Sources](problems/hadwiger-nelson/audit.md)
 
 <a id="balan-wang"></a>
 

@@ -4,11 +4,11 @@ Public repository for open research in mathematics.
 
 [Research plan and target index](RESEARCH_PLAN.md) · [Research engine · methods project](RESEARCH_PLAN.md#m20) · [Prior work](#prior-work)
 
-## Hadwiger–Nelson · How large must a counterexample be?
+## [Six-colourings of unit-distance graphs in the plane](problems/hadwiger-nelson/)
 
-[**Six colours suffice for 11,160 points or 315,528 unit edges.**](problems/hadwiger-nelson/) The two guarantees work independently. A graph that forces seven colours must exceed both limits. The exact chromatic number of the plane remains open.
+Every unit-distance graph in the Euclidean plane with at most 11,160 vertices or at most 315,528 edges is six-colourable. The preprint also gives a necessary condition on circular colour boundaries. The choice between six and seven for the whole plane remains open.
 
-[Paper](problems/hadwiger-nelson/unit-circles.pdf) · [Vertex proof](problems/hadwiger-nelson/points.md) · [Edge proof](problems/hadwiger-nelson/star.md) · [Independent checks](problems/hadwiger-nelson/#reproduce-the-calculations) · [Unit-circle explorer](problems/hadwiger-nelson/circles.html)
+[Preprint](problems/hadwiger-nelson/unit-circles.pdf) · [LaTeX source](problems/hadwiger-nelson/unit-circles.tex) · [Certificates](problems/hadwiger-nelson/checks/) · [Lean 4](problems/hadwiger-nelson/lean/)
 
 ## Research queue
 
