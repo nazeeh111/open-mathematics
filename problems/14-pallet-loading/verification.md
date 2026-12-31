@@ -2,6 +2,18 @@
 
 [Orientation counts and benchmark replay](replay-counts.md) · [Geometric constructions](replay-geometry.md) · [Lean theorem index](lean/README.md) · [Status and attribution](prior-work.md)
 
+## Check the certificate and collection
+
+~~~sh
+python3 -B verify_61.py
+python3 -B check_collection.py
+python3 -B -m unittest -v test_run_packets test_extended_tests
+~~~
+
+The [word guide](replay-crossings.md) walks through a 61-bit certificate. [The collection check](check_collection.py) compares each archived TeX source byte for byte with the public file and regenerates the illustration in memory. The archive check does not compile the files. For a particular paper, use its stem in the build command below.
+
+[Uniform wall lengths](threshold.md) · [Dense grids](dense-checkerboards.md) · [Corner tests](uncovered-corners.md) · [Lattice bounds](mesh-bound.md) · [Equal signs](signed-strips.md) · [Several residues](several-residues.md) · [Two-class tables](two-class-tables.md)
+
 ## Diagonal packets and sweeps
 
 [Replay the examples and both Lean readers](replay-sweeps.md). The [scope table](lean/README.md#packets-and-their-unions) separates results for all accepted physical records from the written proof that short records exist on a promised family. The first figure of the [sweep paper](prefix-sweeps.pdf) has a direct check in [test_prefix_sweeps.py](test_prefix_sweeps.py) which paints each of its 579 tiles and checks every vacant square. The same file tests both sides of five sharp thresholds through the shared classifiers.
@@ -10,7 +22,7 @@ For the [recent papers and their source archives](README.md#proofs-and-source-ar
 
 ```sh
 set -e
-paper=sampled-scales
+paper=forced-crossings
 out=$(mktemp -d)
 tar -xzf "$paper-arxiv.tar.gz" -C "$out"
 cmp "$paper.tex" "$out/$paper.tex"
