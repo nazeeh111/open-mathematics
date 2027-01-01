@@ -1,44 +1,33 @@
 # 42 · Ten Layers
 
-**Open.** The checked bounds are $10\le D(18)\le11$. The size of a network is its total number of comparisons. The depth is its number of parallel layers. The [18-input table](https://bertdobbelaere.github.io/sorting_networks.html#N18L78D11) lists 77 comparisons at depth 12 and 78 at depth 11. A depth-ten solution could use up to 90 comparisons under the matching rule. The search imposes no additional size limit.
+**Can eighteen inputs be sorted in ten parallel steps?** The minimum depth is either 10 or 11. The [eleven-layer construction](networks/18.txt) sorts all 262,144 binary inputs. No ten-layer construction or exhaustive impossibility proof is known to us.
 
-The classification of the first two layers leaves [411 representatives](prefixes.txt) to examine. Each still has unclassified continuations. [Replay the clausal proofs](#replay-from-a-clean-checkout) or [resume a search](#resume-the-search).
+Each layer is a fixed set of disjoint pairs of wires. Any two wires may be paired. A comparison sends the smaller value to the lower index. Wires may be idle. The final sequence must be sorted on the original wires. **Depth** counts layers and **size** counts comparisons. The [table](https://bertdobbelaere.github.io/sorting_networks.html#N18L78D11) lists 78 comparisons in 11 layers and 77 in 12. Ten layers would allow up to 90 comparisons.
 
-**A short proof with pictures.** [Read the three-input example](tests/#a-proof-in-three-inputs), [open the illustrated paper](tests/paper.pdf) or [download the standalone guide](tests/reading.html). The example shows why no two layers can finish one particular eight-layer opening.
+![Dobbelaere’s network on eighteen wires. The eleven layers contain 9, 8, 6, 8, 8, 6, 8, 8, 6, 6 and 5 comparisons.](eleven.svg)
 
-[Research paper](paper.pdf) · [LaTeX source](paper.tex) · [Source bundle](ten-layers-arxiv.zip) · [472 clausal certificates](proofs/index.tsv)
+*Read from left to right. Each numbered column is one layer. A vertical line compares only its two dots. The smaller value goes up. The counts below the columns sum to 78.*
 
-[First encounters and central restrictions](encounters/paper.pdf) · [LaTeX source](encounters/paper.tex) · [Source bundle](encounters/encounters-arxiv.zip) · [Replay guide](encounters/) · [Download the small replay archive](encounters-replay.zip)
+[Reproduce the bounds](#reproduce-the-bounds) · [Papers and small downloads](#papers-and-replay-archives) · [Full verification](#replay-from-a-clean-checkout)
 
-[Independent inputs in the first four layers](routing/paper.pdf) · [LaTeX source](routing/paper.tex) · [Source bundle](routing/routing-arxiv.zip) · [Replay guide](routing/) · [Small replay archive](routing-replay.zip)
+## What remains open
 
-[Rank intervals after six layers](selection/paper.pdf) · [LaTeX source](selection/paper.tex) · [Source bundle](selection/selection-arxiv.zip) · [Replay guide](selection/) · [Small replay archive](selection-replay.zip)
+A ten-layer sorter would give two 17-wire sorters that make **identical comparisons within wires 2 through 17, layer by layer**. The [converse](#what-two-projections-tell-us) makes this useful. Finding a compatible pair would finish the problem. Ruling out extensions of the listed 17-wire networks covers only particular choices.
 
-[Short obstructions to completing a sorting network in two layers](boundaries/paper.pdf) · [LaTeX source](boundaries/paper.tex) · [Source bundle](boundaries/boundaries-arxiv.zip) · [Replay guide](boundaries/) · [Certificates](boundaries-replay.zip) · [Lean proofs](boundaries-lean.zip) · [Clausal checks](boundaries-cnf.zip)
+| What the work establishes | Where the argument stops |
+|---|---|
+| The [two-layer filters](paper.pdf) form an antichain. For distinct classes, no wire permutation takes one output set into the other. Identifying a network with its reflection and complement leaves [411 openings](prefixes.txt). | Each still has unclassified continuations. The [472 clausal proofs](proofs/index.tsv) solve restricted subproblems, with different scopes. |
+| A [second proof at width 17](#a-second-proof-of-the-17-wire-bound) uses changes to one outside bit. | At width 18 an explicit circuit passes all those tests and fails 44 tests with two changes. |
+| If eight inputs can [pass independently through four layers](#independent-inputs-through-three-or-four-layers), the minimum depth in that class is eleven. | A ten-layer sorter must avoid that pattern. |
+| If every wire can be reached from sixteen inputs after four layers, [two wiring patterns](#how-many-inputs-can-reach-one-wire) suffice up to labels and exit choices. | Both occur in eleven layers. We have no proof that an optimum must use either pattern. Imposing the analogous condition at width 10 rules out every optimum. |
 
-[The affine hull of comparator networks at logarithmic depth](ports/paper.pdf) · [LaTeX source](ports/paper.tex) · [Source bundle](ports/ports-arxiv.zip) · [Replay guide](ports/) · [Offline checks](ports-replay.zip)
+**Search evidence.** The last trial began with eight correct eleven-layer networks. It moved, added and removed comparisons, keeping a changed schedule only after checking every binary input. It found no ten-layer sorter. It recovered the known depths on two deliberately delayed controls at widths 8 and 12, but missed the known optimum from a harder ten-wire start. These trials give no new lower bound.
 
-[Testing and completing the last layers of a sorting network](five/paper.pdf) · [LaTeX source](five/paper.tex) · [Source bundle](five/five-arxiv.zip) · [Replay guide](five/) · [Offline checks](five-replay.zip)
-
-[Sharp test sets for the last two layers of a sorting network](tests/paper.pdf) · [LaTeX source](tests/paper.tex) · [Source bundle](tests/tests-arxiv.zip) · [Replay guide](tests/) · [Offline checks](tests-replay.zip)
-
-[Three groups in sorting networks on eighteen inputs](blocks/paper.pdf) · [LaTeX source](blocks/paper.tex) · [Source bundle](blocks/blocks-arxiv.zip) · [Replay guide](blocks/) · [Offline checks](blocks-replay.zip)
-
-[A minimum set of two-layer endings for sorting networks](endings/paper.pdf) · [LaTeX source](endings/paper.tex) · [Source bundle](endings/endings-arxiv.zip) · [Illustrated guide](endings/) · [Offline checks](endings-replay.zip)
-
-[Median selection and output deadlines in sorting networks](deadlines/paper.pdf) · [LaTeX source](deadlines/paper.tex) · [Source bundle](deadlines/deadlines-arxiv.zip) · [Illustrated guide](deadlines/) · [Offline checks](deadlines-replay.zip)
-
-[Recovering comparison layers from binary observations](levels/paper.pdf) · [LaTeX source](levels/paper.tex) · [Source bundle](levels/levels-arxiv.zip) · [Illustrated guide](levels/) · [Offline checks](levels-replay.zip)
-
-[Rank intervals and paired changes in sorting networks](incidence/paper.pdf) · [LaTeX source](incidence/paper.tex) · [Source bundle](incidence/incidence-arxiv.zip) · [Illustrated guide](incidence/) · [Offline checks](incidence-replay.zip)
-
-[Gaps in the binary images of sorting networks](gaps/paper.pdf) · [LaTeX source](gaps/paper.tex) · [Source bundle](gaps/gaps-arxiv.zip) · [Illustrated guide](gaps/) · [Offline checks](gaps-replay.zip)
-
-[Full input cones in comparator networks](cones/paper.pdf) · [LaTeX source](cones/paper.tex) · [Source bundle](cones/cones-arxiv.zip) · [Illustrated guide](cones/) · [Offline checks](cones-replay.zip)
+**A reason to resume** would be a new shared interior supporting both endpoint insertions, or a proof method that can exclude an entire opening with every legal continuation. The [research plan](../../RESEARCH_PLAN.md#m42) states both tests.
 
 ## Reproduce the bounds
 
-From this directory run the following commands with Python 3.10 or later.
+For the upper bound alone, download the [65 KB archive](cones-replay.zip), extract it and run the first command from its root. It includes the list of pairs and the standalone checker. Use Python 3.10 or later. Run the other three commands from this directory in the full checkout.
 
 ~~~sh
 python3 -B check.py 18 11 networks/18.txt
@@ -59,9 +48,33 @@ Al-Haj Baddar and Batcher [established the eleven-layer upper bound](https://doi
 python3 -B sources.py /path/to/SorterHunter /path/to/leaps-in-bounds
 ~~~
 
+## Papers and replay archives
+
+Each title opens a PDF. Each source bundle contains the LaTeX for that paper. Each guide states what its small replay archive verifies and which earlier results it uses. The main paper has a separate replay for its clausal proofs.
+
+| Paper | Source | Checks |
+|---|---|---|
+| [Two-layer filters and compatible projections](paper.pdf) | [TeX](paper.tex) · [Bundle](ten-layers-arxiv.zip) | [Index](proofs/index.tsv) · [Replay](#replay-from-a-clean-checkout) |
+| [First encounters and the 17-wire bound](encounters/paper.pdf) | [TeX](encounters/paper.tex) · [Bundle](encounters/encounters-arxiv.zip) | [Guide](encounters/) · [ZIP](encounters-replay.zip) |
+| [Independent inputs through four layers](routing/paper.pdf) | [TeX](routing/paper.tex) · [Bundle](routing/routing-arxiv.zip) | [Guide](routing/) · [ZIP](routing-replay.zip) |
+| [Full input cones](cones/paper.pdf) | [TeX](cones/paper.tex) · [Bundle](cones/cones-arxiv.zip) | [Guide](cones/) · [ZIP](cones-replay.zip) |
+| [Gaps in binary images](gaps/paper.pdf) | [TeX](gaps/paper.tex) · [Bundle](gaps/gaps-arxiv.zip) | [Guide](gaps/) · [ZIP](gaps-replay.zip) |
+| [Rank intervals after six layers](selection/paper.pdf) | [TeX](selection/paper.tex) · [Bundle](selection/selection-arxiv.zip) | [Guide](selection/) · [ZIP](selection-replay.zip) |
+| [Early merging and three colours](blocks/paper.pdf) | [TeX](blocks/paper.tex) · [Bundle](blocks/blocks-arxiv.zip) | [Guide](blocks/) · [ZIP](blocks-replay.zip) |
+| [Depth bounds for intermediate medians](deadlines/paper.pdf) | [TeX](deadlines/paper.tex) · [Bundle](deadlines/deadlines-arxiv.zip) | [Guide](deadlines/) · [ZIP](deadlines-replay.zip) |
+| [Short obstructions for two more layers](boundaries/paper.pdf) | [TeX](boundaries/paper.tex) · [Bundle](boundaries/boundaries-arxiv.zip) | [Guide](boundaries/) · [ZIP](boundaries-replay.zip) · [Lean](boundaries-lean.zip) · [CNF](boundaries-cnf.zip) |
+| [Sharp test sets for two layers](tests/paper.pdf) | [TeX](tests/paper.tex) · [Bundle](tests/tests-arxiv.zip) | [Guide](tests/) · [ZIP](tests-replay.zip) |
+| [Minimum families of endings](endings/paper.pdf) | [TeX](endings/paper.tex) · [Bundle](endings/endings-arxiv.zip) | [Guide](endings/) · [ZIP](endings-replay.zip) |
+| [Paired changes and rank intervals](incidence/paper.pdf) | [TeX](incidence/paper.tex) · [Bundle](incidence/incidence-arxiv.zip) | [Guide](incidence/) · [ZIP](incidence-replay.zip) |
+| [Completing the last five layers](five/paper.pdf) | [TeX](five/paper.tex) · [Bundle](five/five-arxiv.zip) | [Guide](five/) · [ZIP](five-replay.zip) |
+| [Limits of linear tests](ports/paper.pdf) | [TeX](ports/paper.tex) · [Bundle](ports/ports-arxiv.zip) | [Guide](ports/) · [ZIP](ports-replay.zip) |
+| [Recovering layers from observations](levels/paper.pdf) | [TeX](levels/paper.tex) · [Bundle](levels/levels-arxiv.zip) | [Guide](levels/) · [ZIP](levels-replay.zip) |
+
+[Three-input example](tests/#a-proof-in-three-inputs) · [Standalone illustrated guide](tests/reading.html) · [Resume a search](#resume-the-search)
+
 ## A second proof of the 17-wire bound
 
-The [second paper](encounters/paper.pdf) gives another proof of the known bounds at widths 11, 13 and 17. It also explains the extra difficulty at 18. Its [standalone calculation](encounters/) uses two enumerators, compact branch certificates and no SAT solver. Run it separately from the main replay. To skip the large clausal archives, download and extract [encounters-replay.zip](encounters-replay.zip). Run the following command in the extracted directory or here in a checkout.
+The [first-encounter paper](encounters/paper.pdf) gives another proof of the known bounds at widths 11, 13 and 17. It also explains the extra difficulty at 18. Its [standalone calculation](encounters/) uses two enumerators, compact branch certificates and no SAT solver. Run it separately from the main replay. To skip the large clausal archives, download and extract [encounters-replay.zip](encounters-replay.zip). Run the following command in the extracted directory or here in a checkout.
 
 ~~~sh
 python3 -B encounters/replay.py
@@ -210,7 +223,7 @@ python3 -B endings/replay.py --part library
 
 ## Checking the last two layers
 
-The [fifth paper](boundaries/paper.pdf) proves that a prefix on $n$ wires has either a two-layer completion or an obstruction of at most $n+21$ binary inputs. The lower examples show that the leading coefficient is sharp. A negative certificate consists of at most $n+3$ squares of cut words. Each square gives a choice between an earlier comparison and a specified final comparison. Any pair of layers sorting the four words must respect that choice, even if its last layer contains long comparisons.
+The [obstruction paper](boundaries/paper.pdf) proves that a prefix on $n$ wires has either a two-layer completion or an obstruction of at most $n+21$ binary inputs. The lower examples show that the leading coefficient is sharp. A negative certificate consists of at most $n+3$ squares of cut words. Each square gives a choice between an earlier comparison and a specified final comparison. Any pair of layers sorting the four words must respect that choice, even if its last layer contains long comparisons.
 
 The [query procedure](boundaries/learn.py) finds an ending or a certificate with at most $2n+1$ calls to a sorting verifier. [Conditions on other prefixes](boundaries/conditions.py) use at most $n+1$ tests, each reading one or two bits at the cut on a single input. With eighteen wires the [ending formula](boundaries/windows.py) needs 50 Boolean variables in addition to the prefix. Neither bound limits the number of comparisons.
 
@@ -260,7 +273,7 @@ The replay checks the signed sums on all inputs through six wires, compares the 
 
 ## Finding five more layers
 
-The [seventh paper](five/paper.pdf) asks which binary inputs suffice to test every possible ending. With two layers left on 18 wires, the procedure needs at most 27 inputs. If a completion exists, the procedure uses at most 26, and there are examples where it selects all 26. Other choices of tests can be smaller.
+The [paper on five remaining layers](five/paper.pdf) asks which binary inputs suffice to test every possible ending. With two layers left on 18 wires, the procedure needs at most 27 inputs. If a completion exists, the procedure uses at most 26, and there are examples where it selects all 26. Other choices of tests can be smaller.
 
 With five layers left, the [solver](five/) works out how each wire could receive its value in the first three. It lists the inputs that put a wrong bit on that wire for each number of zeroes. When the final layer skips a boundary, the preceding layer must pair identical error lists on opposite sides of it. A missing partner can rule out a choice without trying every ending.
 
@@ -276,9 +289,17 @@ The replay recovers known lower bounds on 7 through 12 wires. The second command
 
 ## What two projections tell us
 
-Pinning a minimum on wire 1 and pinning a maximum on wire 18 give two separate 17-wire sorters. Complete the first matching on unused inputs and relabel one pair to $(1,18)$, tracking exchanges of wire labels on exit from each reversed comparator. Sorted inputs force the final permutation to be the identity. Later repeats of that pair are redundant.
+**Exact criterion.** A ten-layer sorter on eighteen wires exists if and only if there are ten-layer sorters on wires $2,\ldots,18$ and $1,\ldots,17$ with the following properties.
 
-After deleting the two endpoints separately, both projected sorters have the same 16-wire interior at every time. The first interior layer is perfect and the surviving outside wire is idle in each first layer. Later simultaneous outside contacts must have distinct partners. Conversely, take two such sorters, unite their layers and add the marked first pair. After that comparison either the first bit is zero or the last bit is one. The appropriate projected sorter sorts the remaining inputs. Thus a compatible pair is necessary and sufficient.
+1. In each layer their comparisons wholly within $2,\ldots,17$ are identical. Their signals may differ.
+2. In layer one these sixteen wires form eight pairs. The remaining wire of each sorter is idle.
+3. If both outside wires are used in the same later layer, they have different partners.
+
+**From eighteen to seventeen.** Complete the first matching by pairing its idle wires. Those comparisons could run before the sorter, which sorts every input. Move one marked pair to $(1,18)$ by input relabeling. When this reverses a comparison, exchange the two labels downstream so the smaller value still goes to the lower index. This can leave only a fixed permutation of the outputs. Every ascending comparison fixes a strictly increasing input, so that permutation is the identity. Later repeats of $(1,18)$ do nothing since wire 1 can only decrease and wire 18 can only increase. Erase them. Pin a minimum on wire 1 and delete it. Separately pin a maximum on wire 18 and delete it. Both results sort and satisfy the three conditions.
+
+**From seventeen to eighteen.** Keep one copy of each interior comparison and add the two schedules of outside contacts. Insert $(1,18)$ in layer one. Each layer is a matching because a contact uses a free interior wire and simultaneous contacts use different partners. On binary inputs that comparison leaves either a zero on wire 1 or a one on wire 18. The corresponding endpoint stays fixed and all comparisons involving it leave the other value unchanged. The surviving endpoint was idle in its projected first layer, so its new value can serve as its input to that sorter. Hence the remaining wires sort. Thresholding proves the result for arbitrary keys.
+
+**Why the mark matters.** On four wires use $(1,2),(3,4)$ in the first and third layers and $(2,3)$ in the middle. Both endpoint deletions sort three inputs. But $1100$ becomes $1010$ and then $0101$, which is unsorted. The marked first comparison is essential to the converse.
 
 [The projection checks](projections.py) include controls at solved widths, exhaustive tests on four wires and both insertions into the fixed 17-wire reference. No assumption of an exhaustive catalogue of optimal 17-wire networks enters these tests.
 
@@ -286,7 +307,7 @@ After deleting the two endpoints separately, both projected sorters have the sam
 
 Take the first four timed layers of the [77-comparator sorter](networks/size18.txt) or the [78-comparator sorter](networks/18.txt). For the former, pin input 17 high. For the latter, pin input 9 high. Follow the maximum to the higher output of each comparison and bypass its path. With the remaining labels untangled, the first four layers on 17 wires have 1,512 and 904 binary outputs, respectively. The [two refutations](listed.py) exclude every six-layer continuation of these projected openings. This also excludes a ten-layer completion of the original openings. The minimum depths with four layers fixed are 11 or 12 for the 77-comparator opening and exactly 11 for the 78-comparator opening.
 
-[Transoperability Art Center, Informatica 086](https://www.transoperability.com/research/086/) previously reported exclusions at five and six fixed layers of the 78-comparator network, along with size results. We checked the scope of that public abstract. The four-layer proofs here were generated and verified separately.
+[Henry Chan Jung, Informatica 086](https://www.transoperability.com/research/086/) previously reported exclusions at five and six fixed layers of the 78-comparator network, along with size results. We checked the scope of that public abstract. The four-layer proofs here were generated and verified separately.
 
 ### When only one layer remains
 
