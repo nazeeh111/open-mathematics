@@ -1,8 +1,8 @@
 # Length-333 Legendre pairs
 
-**Open.** The results include two equivalent problems, necessary conditions
-and counterexamples to the sufficiency of compression tests. There is no claimed Legendre pair of
-length 333 and no unrestricted nonexistence proof.
+**Open.** No pair passing all 332 nonzero shifts and no unrestricted nonexistence proof are known here.
+
+[Fourth moments of binary Legendre pairs (PDF)](moments/paper.pdf) · [LaTeX](moments/paper.tex) · [Source bundle](moments/arxiv.tar.gz) · [Two numerical checks](moments/anc/) · [Lean inequalities](lean/MomentCoupling.lean)
 
 [Multiplier descent and the limits of compression (PDF)](paper.pdf) ·
 [TeX](paper/paper.tex) · [Source bundle](arxiv.tar.gz) · [Certificates](evidence/) ·
@@ -15,6 +15,27 @@ the two negative supports each have size 166 and together represent each
 nonzero directed difference 165 times. A solution would imply a Hadamard
 matrix of order 668. The [other constructions at that order](https://hexagonmath.org/pdf/2611.00637v1#page=20)
 leave this question open.
+
+## Why a test using every lag can still pass
+
+A sum-of-squares proof tries to combine polynomial equations with
+the fact that squares cannot be negative. In degree four, it can test
+the squares of arbitrary quadratic polynomials in the 666 signs.
+
+**Theorem 1.1** of [Fourth moments of binary Legendre pairs](moments/paper.pdf)
+shows that this test is feasible at every odd length. It follows that
+no degree-four refutation exists in the stated sign variables, even
+with all the original lag equations. The proof uses no search.
+
+**Theorem 1.2** gives a length-333 example. Its measurements on one
+word and on all shorter projections through degree four come from
+actual sign data. Certain averages involving both words have been
+changed. The resulting moments pass the test. The [original two
+words](moments/anc/signs.txt) fail 172 shifts. [Figure 1](moments/paper.pdf#page=7)
+shows the two large powers used to explain why **these particular**
+moments cannot be extended to degree six. Other moment data remain
+possible. The [two programs](moments/anc/) certify the bounds and
+matrix ranks.
 
 ## A short guide to the result
 

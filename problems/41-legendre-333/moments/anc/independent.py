@@ -49,7 +49,8 @@ def real_test():
     upper_bounds = {(i,k):upper(w,k) for i,w in enumerate((a,b)) for k in range(1,n)}
     high = max(sum(upper_bounds[i,k*t%n]**2 for t in steps for i in (0,1))
                for k in range(1,n))
-    assert 217720*18*scale**4<high<217721*18*scale**4
+    low = sum(lower(w,23*t%n)**2 for w,t in pairs)
+    assert 217720*18*scale**4<low<=high<217721*18*scale**4
     print("Direct sine and cosine bounds verified.",flush=True)
 
 
