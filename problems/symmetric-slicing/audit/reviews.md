@@ -28,10 +28,15 @@ The manuscript is a research draft. The following were bounded independent readi
 | Finite-power comparison | An arbitrarily small perturbation can have an entropy gap below the fixed scalar difference from the Gaussian output bound. | Use the periodic test with an error proportional to the entropy gap. Check both constraints and the normalization of the attaining input. |
 | Near uniform laws | A nonuniform density with rare fluctuations can lose information on truncation. The unsupported lower tail also causes trouble for direct conditioning. | Bound the lost second moment using a fourth moment after clipping, reapply the body comparison separately, and handle each of the remaining bounded dimensions by radial contraction. |
 | Comparing scales | The rate parameter must vary while the dimension and the underlying law remain fixed. The product inequality goes in the wrong direction for fixed-dimensional transfer. | Use a common exponential sample and pointwise monotonicity. State exactly where $N=d+2$ is used. |
+| Quantiles of the auxiliary height | A translation of every quantile by the same amount survives the oscillation estimate. | Integrate the distribution inequality from a low quantile to the median. Include the dependence on the upper bound for the scaled gap in intermediate estimates. |
+| Cost beyond the linear part | The rate and the dimension play different roles. A first-order comparison alone allows the wrong sign at the next order. | Reuse one exponential at every rate, subtract the linear part before truncating, and check the factor $(N/(N+1))^2$. |
+| Standalone transfer paper | The cutoff charge bound fails at large negative arguments. A multiplier bounded on a restricted body need not be admissible on the original support. | Require a nonnegative argument and domination under the law actually used. The multiplier $e^s$ works globally by convexity. Skip conditioning on a null upper tail. |
+| Finite comparison and rational tests | An axiom report does not describe the assumptions on the quantile derivatives. The chosen polynomial bounds need not be accurate for large gamma shapes. | State all deterministic inputs in the formal audit. Limit the integral certificate to its twelve checked pairs. |
 | Statement audit | Conditional results can have only the standard Lean axioms. | Explain inputs independently of axiom lists. The normalization, conditional event, equivalences and multiplication of ratios have separate public statements. |
 
 ## What to inspect first
 
+- For the [transfer paper](../same-dimension.pdf), first check the signed quantile velocity and the lower endpoint estimate in Section 5. Next follow the subtraction in $C_s$ and the factor $N+1$ from weighting the exponential by $e^{-s}$. The finite inequality has a [Lean counterpart](../formal/Quantile.lean).
 - To challenge the main geometric reduction, start with the first three formulas in the section on the two extra points, then [FinalCheck.lean](../formal/FinalCheck.lean).
 - For the new scalar inequality, check the change of sign of the infinite-cap derivative, the convex penalty argument ruling out other optimizers and the equality case of the rearrangement.
 - For projections of cubes, distinguish sampling the projected distribution from sampling uniformly in its support. Check the two matrix inequalities on the respective sides of that distinction.
@@ -58,3 +63,5 @@ The short identifiers below are prefixes of content digests. The underlying pack
 | Same-dimensional neighborhood and positive-rate integral | fb4583a57a8e, 21fe69480c09 |
 | Coupled heights and contraction scales | d42612af29c3, d64e9b0a0e18, 7e95bfd27648 |
 | Formal statements and their meaning | 85c0c5177c52, 85ccf14ebfd4 |
+| Height velocity and subtraction on rays | 4f24a2207a57, ce5f91213d70 |
+| Integrated comparison, rational enclosure and standalone argument | 6eff9070ca81, 5dbb1f8d007a, 7dcc71c2a804 |

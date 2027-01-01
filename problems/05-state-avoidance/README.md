@@ -40,16 +40,30 @@ For 577 states take $p=3$ and a chain of length $L=43$. With gate $a$ and clock 
 
 With the [initial gate](exponent/ramp/Witness.lean), the full word has 326 letters. The empty final row proves that it avoids the target from all 577 starting states.
 
+## Why the last letters matter
+
+On [one machine with two possible suffixes](exponent/relay/), start with the image after one gate. Count how many of these states reach the target through the suffix. Prepend blocks that map this image back into itself. With one suffix, any sequence of such blocks that strictly reduces the count to zero must include a block of at least **16,274,916 letters**. With a different suffix on the same machine, **15,554 letters suffice for the entire word**. Both statements concern the same target on 1,105,520 states.
+
+The gap occurs in an infinite family. The [proof](exponent/relay/#what-forces-the-long-block) explains why allowing an algorithm to choose its suffix changes the question.
+
+## Can every step reduce the count?
+
+**The proposed rate fails even with a free choice of both ends.** The [three-ring construction](exponent/cascade/) rules out blocks of linear length that always remove at least $\lceil c k^2/n\rceil$ of the $k$ remaining predecessors, for any fixed $c>0$. Prefixes and suffixes can be chosen after seeing the table. The initial words have a linear budget, and the images can change subject to the return condition.
+
+When a predecessor disappears on one ring, an interval of predecessors can take its place on another. The [proof counts their contributions across many cuts](exponent/cascade/#counting-intervals-across-cuts). On 786,433 states the explicit avoiding word lets the count rise from **8 to 60** before clearing it. The obstruction concerns the decreasing strategy. The same family admits avoiding words of length $O(n^{4/3}\log n)$.
+
 ## Verify the results
 
-From this directory, use Lean 4.19.0 and Python 3.10 or later. Both builds use the [original definitions](lean/StateAvoidance.lean). The example and the finite checks need only the Python standard library.
+From this directory, use Lean 4.19.0 and Python 3.10 or later. All four builds use the [original definitions](lean/StateAvoidance.lean). The example and the finite checks need only the Python standard library.
 
 ```sh
 sh exponent/ramp/replay.sh
 sh exponent/lean/replay.sh
+sh exponent/relay/replay.sh
+sh exponent/cascade/replay.sh
 ```
 
-The first command rebuilds the [construction](exponent/ramp/EveryOrder.lean), compares [nine axiom reports](exponent/ramp/axioms.txt) and checks the [finite certificates](exponent/ramp/certificates.json), including 1,497,928 interval cases. The second checks the [upper-bound and alphabet-reduction results](exponent/#reproducible-checks). That guide distinguishes the conditional Lean statements from the arguments on paper.
+The first command rebuilds the [construction](exponent/ramp/EveryOrder.lean), compares [nine axiom reports](exponent/ramp/axioms.txt) and checks the [finite certificates](exponent/ramp/certificates.json), including 1,497,928 interval cases. The second checks the [upper-bound and alphabet-reduction results](exponent/#reproducible-checks). That guide distinguishes the conditional Lean statements from the arguments on paper. The third checks the [two suffixes](exponent/relay/) and replays the [numerical examples](exponent/relay/certificates.json). The fourth verifies the [finite count across cuts](exponent/cascade/Cuts.lean) and [rebuilds both rows](exponent/cascade/check.py) at five orders. The [window estimates](exponent/cascade/#the-two-window-properties) used by that count have written proofs.
 
 ## The original counterexample
 

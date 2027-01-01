@@ -112,7 +112,18 @@ def check_math():
     require(lo <= F(1, 25) <= hi and hi - lo < F(1, 1000), "spread witness")
     end = record("enclosure")["steps"][-1]
     require(end["unprocessed"] == 0 and set(end["parameter_hulls"]) == {"two"}, "box hulls")
-    for label in ("barrier", "noisy_wave", "mask", "separation", "order", "shift"):
+    for label in (
+        "barrier",
+        "noisy_wave",
+        "mask",
+        "separation",
+        "order",
+        "shift",
+        "maps",
+        "jets",
+        "twins",
+        "sweep",
+    ):
         data = subprocess.run(
             [sys.executable, "-B", str(ROOT / "proofs" / (label + ".py"))],
             check=True,
@@ -442,6 +453,201 @@ def storage_checks():
     print("870 flux intervals, 7-slot control thresholds and finite experiment plans checked")
 
 
+def mapped_checks():
+    from math import dist, isclose
+    from statistics import median
+
+    grid = record("twins")
+    single = json.loads((ROOT / "proofs/twins.json").read_text())
+    continuous = json.loads((ROOT / "proofs/sweep.json").read_text())
+    require(grid["first_angles"] == single["initial_degrees"], "equal receiver angles")
+    require(grid["selected"] == single["best_receiver"] == 338, "whole-degree optimum")
+    require(
+        single["gap_upper_units_1e9"] < 53_890_000 < continuous["suggested_gap_lower_units_1e9"]
+        and continuous["suggested_degrees"] == "10809/32"
+        and continuous["maximizing_degrees"] == ["10807/32", "43243/128"]
+        and continuous["area_gain_lower_millionths"] >= 74481
+        and continuous["optimal_gap_upper_units_1e9"] - continuous["suggested_gap_lower_units_1e9"]
+        <= 202,
+        "continuous threshold, localization and area",
+    )
+    require(
+        grid["disk_series_error"] < 1e-11
+        and [z["sites"] for z in grid["layer_potential"]] == [144, 288]
+        and all(
+            max(z["trial_difference"], z["four_angle_gap"]) < 1e-11 for z in grid["layer_potential"]
+        ),
+        "independent numerical checks of trial data",
+    )
+    html = (ROOT / "demo/index.html").read_text()
+    require(
+        '"twins":' + json.dumps(grid, separators=(",", ":")) in html, "shipped receiver readings"
+    )
+    maps = record("maps")
+    s = record("map_protocol")
+    require(
+        maps["settings"] == s
+        and maps["protocol_sha256"]
+        == digest(ROOT / "benchmarks/map_protocol.json")
+        == "01b93569f99221d2c3d9b188202b87c4f4e94048276c093c2636999702947566",
+        "angular protocol",
+    )
+    size = s["full_grid"] // s["available_stride"]
+    remaining = set(range(size)) - set(s["initial"])
+    require(size == 32 and len(remaining) == 21 and s["full_grid"] - size == 128, "held-out angles")
+    require(len(maps["cases"]) == s["n"] + s["out_of_class"] == 20, "map count")
+
+    def fit_record(row, rec):
+        path = rec["history"]
+        require(
+            rec["iterations"] == len(path) - 1
+            and rec["estimate"] == path[-1]["parameters"]
+            and rec["residual"] == path[-1]["residual"]
+            and all(u["residual"] > v["residual"] for u, v in zip(path, path[1:])),
+            "fit path",
+        )
+        for z in path:
+            p = z["parameters"]
+            ratio = sum((j // 2) * abs(complex(*p[j : j + 2])) for j in range(3, len(p), 2)) / p[2]
+            require(
+                p[2] > 0
+                and ratio <= s["budget"] + 1e-12
+                and isclose(ratio, z["budget"], abs_tol=1e-12),
+                "univalent fit",
+            )
+        a, b = rec["estimate"], row["truth"]
+        m = max(len(a), len(b))
+        require(
+            isclose(
+                dist(a + [0] * (m - len(a)), b + [0] * (m - len(b))),
+                rec["coefficient_error"],
+                abs_tol=1e-12,
+            ),
+            "coefficient error",
+        )
+
+    for number, row in enumerate(maps["cases"], 1):
+        dec = row["decision"]
+        scores = {int(i): v for i, v in dec["scores"].items()}
+        require(
+            number == row["case"]
+            and row["control"] == (number > s["n"])
+            and row["diagnostics"]["refinement"] < 1.3e-15
+            and set(scores) == remaining
+            and dec["next"] == min(scores, key=scores.get)
+            and min(scores.values()) < dec["prior_trace"]
+            and len(dec["forecasts"]) == len(dec["observations"]) == size,
+            "chosen receiver and independent forward refinement",
+        )
+        for name in ("start", "adaptive", "fixed"):
+            fit_record(row, row[name])
+        if dec["next"] == s["fixed"]:
+            require(row["fixed"] == row["adaptive"], "matched design")
+    for name, rows in (("nominal", maps["cases"][: s["n"]]), ("controls", maps["cases"][s["n"] :])):
+        out = maps[name]
+        for method in ("start", "adaptive", "fixed"):
+            for field, value in out[method].items():
+                require(median(r[method][field] for r in rows) == value, "median " + field)
+        require(
+            sum(r["decision"]["next"] == s["fixed"] for r in rows) == out["ties"]
+            and sum(r["adaptive"]["wall_error"] < r["fixed"]["wall_error"] for r in rows)
+            == out["better_than_fixed"],
+            "map design comparison",
+        )
+    require(
+        maps["nominal"]["better_than_fixed"] == 3
+        and maps["nominal"]["ties"] == 2
+        and all(
+            maps["cases"][13][k]["residual"] > 0.3 and maps["cases"][13][k]["wall_error"] > 0.5
+            for k in ("fixed", "adaptive")
+        ),
+        "documented failed trial",
+    )
+    rerun = record("restart")
+    rule = record("restart_protocol")
+    require(
+        digest(ROOT / "benchmarks/restart_protocol.json")
+        == rerun["protocol"]
+        == "7a0a9c8d57dfb7000a32cc1ded592cabbc817ef7ed37b6629725fb86fc33b9cd"
+        and rule == rerun["settings"]
+        and rule["base_protocol_sha256"] == maps["protocol_sha256"]
+        and rule["seed"] != s["seed"],
+        "retry protocol and separate seed",
+    )
+    fresh = rerun["validation"]
+    require(
+        len(fresh) == 20 and [r["case"] for r in rerun["calibration"]] == [1, 14],
+        "separate cohorts",
+    )
+    for row in rerun["calibration"]:
+        first = maps["cases"][row["case"] - 1]
+        require(
+            row["truth"] == first["truth"]
+            and all(
+                dist(first["decision"]["observations"][i], pair) < 1.0e-12
+                for i, pair in zip(s["initial"], row["data"], strict=True)
+            ),
+            "calibration readings",
+        )
+    for name, rows in (
+        ("calibration", rerun["calibration"]),
+        ("nominal", fresh[:16]),
+        ("controls", fresh[16:]),
+    ):
+        for r in rows:
+            for key in ("base", "selected"):
+                fit_record(r, r[key])
+            a, b = r["base"], r["selected"]
+            retry = r["retry"]
+            require(
+                (a["residual"] > rule["trigger"]) == (retry is not None) and len(r["data"]) == 11,
+                "measured-only guard",
+            )
+            use = retry is not None and retry[-1]["residual"] < a["residual"]
+            require(
+                r["decision"] == ("restart" if use else "base")
+                and (b["history"] == retry if use else b == a),
+                "retry decision",
+            )
+            if retry:
+                require(
+                    all(
+                        dist(u["parameters"], v["parameters"]) <= rule["trust"] + 1.0e-12
+                        for u, v in zip(retry, retry[1:])
+                    ),
+                    "limited restart steps",
+                )
+        summary = rerun["summary"][name]
+        require(
+            summary["count"] == len(rows)
+            and summary["triggered"] == sum(r["retry"] is not None for r in rows)
+            and summary["chosen"] == sum(r["decision"] == "restart" for r in rows)
+            and summary["better_wall"]
+            == sum(r["selected"]["wall_error"] < r["base"]["wall_error"] for r in rows)
+            and summary["worse_wall"]
+            == sum(r["selected"]["wall_error"] > r["base"]["wall_error"] for r in rows),
+            "retry counts",
+        )
+        for key in ("base", "selected"):
+            for field, label in (("wall_error", "wall"), ("unseen_relative", "unseen")):
+                values = [r[key][field] for r in rows]
+                require(
+                    max(values) == summary[key]["worst_" + label]
+                    and median(values) == summary[key]["median_" + label],
+                    "retry outcomes",
+                )
+    require(
+        [i + 1 for i, r in enumerate(fresh) if r["retry"] is not None] == [6]
+        and 1.52 < fresh[5]["base"]["wall_error"] < 1.53
+        and fresh[5]["selected"]["wall_error"] < 0.0041
+        and max(r["selected"]["wall_error"] for r in fresh[:16]) < 0.0125,
+        "fresh retry scope",
+    )
+    print(
+        "Exact four-angle collision, fifth receiver, 20 original fits, 2 development and 20 fresh cases checked."
+    )
+
+
 def documents():
     for p in [ROOT / "README.md", ROOT / "THIRD_PARTY.md", *(ROOT / "docs").glob("*.md")]:
         for url in re.findall(r"\]\(([^)]+)\)", p.read_text()):
@@ -459,6 +665,8 @@ def documents():
         "one-current",
         "contact-scan",
         "schiffer",
+        "exterior-maps",
+        "four-receivers",
         "one-sided",
         "one-tone",
         "second-look",
@@ -479,6 +687,7 @@ if __name__ == "__main__":
     scattering_checks()
     finite_data_checks()
     storage_checks()
+    mapped_checks()
     documents()
     print(
         "Verification complete. Full numerical regeneration, browser layout and review of PDE proofs are separate checks."

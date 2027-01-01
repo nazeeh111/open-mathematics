@@ -1250,7 +1250,139 @@ function crossed(){
   draw();
 }
 
-const pages={scattering,passage,crossed,tank,resolution,reconstruct,waves,data:water,heat,design,bead,strip,walls};
+const fifth={angle:112,error:.02,record:null,hidden:"rival"};
+// Eight neighboring observations of the trial field. The paper bounds the
+// interpolation remainder, the grid error and the trial-to-physical error.
+function fifthPrediction(values,a){
+  if(Number.isInteger(a))return values[a];
+  const j=Math.floor(a),u=a-j,y=[0,0];
+  for(let n=-3;n<=4;n++){
+    let weight=1;
+    for(let m=-3;m<=4;m++)if(m!==n)weight*=(u-m)/(n-m);
+    const sample=values[(j+n+360)%360];
+    y[0]+=weight*sample[0];y[1]+=weight*sample[1];
+  }
+  return y;
+}
+function fifthState(a=fifth.angle,error=fifth.error){
+  const t=DATA.twins,known=t.first_angles.includes(a);
+  const gap=(u,v)=>Math.hypot(u[0]-v[0],u[1]-v[1]);
+  const distances=t.disk.map((u,i)=>t.first_angles.includes(i)?0:gap(u,t.rival[i]));
+  const best=distances.indexOf(Math.max(...distances));
+  const disk=fifthPrediction(t.disk,a), rival=fifthPrediction(t.rival,a);
+  const d=known?0:gap(disk,rival),radius=t.display_radius;
+  const robust=d-2*radius>2*error;
+  const overlap=known||d+2*radius<=2*error;
+  return {known,d,best,distances,robust,overlap,disk,rival};
+}
+function fifthDraw(){
+  const t=DATA.twins, a=fifth.angle, status=fifthState(), rec=fifth.record;
+  const [c,w,H]=area("fifthMap"), y=H*.38,x=w/2;
+  const R=Math.min(w*.36,H*.283),scale=R/1.31;
+  const pt=(i,r)=>[x+r*Math.cos(i*rad),y-r*Math.sin(i*rad)];
+  function path(points,color,width,fill){
+    c.beginPath();c.moveTo(...points[0]);
+    points.slice(1).forEach(z=>c.lineTo(...z));
+    c.closePath();
+    if(fill){c.fillStyle=fill;c.fill()}
+    c.strokeStyle=color;c.lineWidth=width;c.stroke();
+  }
+  const show=rec&&rec.separates;
+  const diskOn=!show||rec.id==="disk", otherOn=!show||rec.id==="rival";
+  for(let i=0;i<360;i+=5){
+    line(c,...pt(i,R*.96),...pt(i,R*(i%30===0?1.04:.995)),i%30===0?"#658082":"#42595a",1);
+  }
+  line(c,x-R*.92,y,x+R*.92,y,"#385052",.8);
+  line(c,x,y-R*.92,x,y+R*.92,"#385052",.8);
+  for(const offset of [-11,0,11]){
+    const l=x-R*1.14, u=y+offset;
+    line(c,l-18,u,l,u,"#899f9f",1);
+    line(c,l-4,u-2,l,u,"#899f9f",1);line(c,l-4,u+2,l,u,"#899f9f",1);
+  }
+  const shape=t.outline.map(([u,v])=>[x+scale*u,y-scale*v]);
+  path(shape,otherOn?hot:"#43595a",otherOn?2.3:1,otherOn?"rgba(244,175,92,.10)":null);
+  disk(c,x,y,scale*.8,diskOn?"rgba(89,212,191,.085)":null,diskOn?cool:"#43595a",diskOn?2:1);
+  for(const i of t.first_angles){
+    disk(c,...pt(i,R),3.3,"#c9d8d6");
+    label(c,i+"°",...pt(i,R+17),light,"center",w>350?11:9);
+  }
+  const col=status.robust?"#ffe19e":"#e2d9bc";
+  line(c,...pt(a,R*.78),...pt(a,R*1.10),col,1.6);
+  disk(c,...pt(a,R),6,"#132326",col,2.3);
+  disk(c,...pt(a,R),2,col);
+  label(c,a+"°",5,12,col,"left",16);
+  const left=14,right=w-14, low=H-24, high=H*.756;
+  const xx=i=>left+(right-left)*i/360;
+  const yy=d=>low-(low-high)*d/.065;
+  label(c,"PREDICTED GAP",left,high-12,"#acc0c0","left",10);
+  label(c,"2 × ERROR",right,high-12,hot,"right",10);
+  line(c,left,low,right,low,"#526c6e");
+  for(let j=0;j<360;j++){
+    line(c,xx(j),yy(status.distances[j]),xx(j+1),yy(status.distances[(j+1)%360]),cool,1.6);
+  }
+  c.setLineDash([5,4]);
+  line(c,left,yy(2*fifth.error),right,yy(2*fifth.error),hot,1.1);
+  c.setLineDash([]);
+  for(let i=0;i<=360;i+=90)label(c,i+"°",xx(i),low+14,light,i===0?"left":i===360?"right":"center",10);
+  line(c,xx(a),low,xx(a),yy(status.d),col,1);
+  disk(c,xx(a),yy(status.d),4.2,col,"#132326",1);
+  for(const i of t.first_angles)disk(c,xx(i),low,2.5,light);
+}
+function amplitudeText(pair){
+  return fmt(pair[0],5)+(pair[1]<0?" − ":" + ")+fmt(Math.abs(pair[1]),5)+"i";
+}
+function twins(){
+  const t=DATA.twins, r=fifth.record, a=fifth.angle, s=fifthState();
+  const shared=r&&!r.separates;
+  const headline=r?(shared?"Both walls still fit":r.id==="disk"?"The disk survives":"The second wall survives"):
+      s.known?"Exactly the same response":s.robust?"The error disks are disjoint":s.overlap?"One answer can fit both":"Too close for this check";
+  const detail=r?(shared?"The simulated reply lies inside both error disks. Change the angle or reduce the error to try again.":"The reply falls outside the other wall’s entire allowed error disk. The conclusion is limited to this pair."):
+      s.known?"This is one of the four angles where the proof guarantees equal complex values. Extra precision here cannot settle the choice.":
+      s.robust?"The gap exceeds twice the permitted error, including the allowance for the displayed approximations. A single reading here resolves this pair.":
+      s.overlap?"Both predictions can explain their midpoint. Look for a higher peak on the gap curve or lower the error.":"The rounding allowance overlaps the separation threshold. Choose another direction.";
+  const errorChoice=select("twinError","Absolute error",[.005,.02,.026,.026945,.03].map(v=>opt(v,"± "+fmt(v,v===.026945?6:3),fifth.error===v)));
+  render(title("Four identical readings. Where next?","A disk and a different, strictly convex wall agree at four angles. Choose one more receiver without changing the incoming wave.",errorChoice)+
+    '<div class="layout"><section class="board"><div class="board-head"><h3>Two possible walls</h3><span class="minor">One wave · k = 3.5</span></div>'+
+    '<div class="figure">'+canvas("fifthMap","Two walls and four matching receiver angles, a proposed fifth receiver and the gap between complex responses by angle")+'</div>'+
+    '<div class="legend">'+key(cool,"Disk",true)+key(hot,"Second wall",true)+key(light,"Equal readings")+key("#ffe19e","Proposed angle")+'</div></section>'+
+    '<section class="sheet">'+grid([["Readings",r?5:4],["Possible",r&&r.separates?1:2],["Gap",'<span id="twinGap">'+fmt(s.d,7)+'</span>']])+
+    '<div id="twinPrompt" class="prompt" aria-live="polite"><h2>'+headline+'</h2><p>'+detail+'</p></div>'+
+    '<label class="stack"><span id="twinValue">Receiver angle · '+a+'°</span><input aria-label="Receiver angle in degrees" id="twinRange" type="range" min="0" max="359" step="1" value="'+Math.round(a)+'"></label>'+
+    '<div><div class="entry">Disk<span id="twinDisk" class="mono">'+amplitudeText(s.disk)+'</span></div>'+
+    '<div class="entry">Second wall<span id="twinRival" class="mono">'+amplitudeText(s.rival)+'</span></div>'+
+    (r?'<div id="twinLast" class="entry"><b>Reading</b><span class="mono">'+amplitudeText(r.reply)+'</span></div>':'')+'</div>'+
+    '<div class="actions">'+btn("twinBest","Best whole degree")+btn("twinFine","Fine placement")+btn("twinRead",r?"New trial":"Read receiver",true)+'</div></section></div>'+
+    '<div class="details split"><div class="stacked"><h2>Why four angles can mislead</h2><p>The rival encloses over 7.448% more area. Its wall reaches more than 0.188 beyond a disk of radius 0.8. A fixed-point proof with integer bounds guarantees a shape near the orange outline that matches all four readings exactly.</p>'+
+    '<p>Try ±0.026945. Every whole degree can give an ambiguous reply. Fine placement at 337.78125° separates the pair and comes within 0.000000202 of the largest possible gap.</p><p>Predictions are simulated. The lab allows 0.0000001 error per prediction before display rounding. Fine placement uses eight neighboring values. The proof bounds the error between samples.</p></div>'+
+    '<div><h3>Shared first measurements</h3>'+t.first_angles.map(i=>'<div class="entry"><button class="plain" data-twin="'+i+'">'+i+'°</button><span class="mono">'+amplitudeText(t.disk[i])+'</span></div>').join("")+
+    '<p class="minor">Select an angle to revisit it. Each number has a real and an imaginary part. The gap is the distance between the two complex predictions.</p></div></div>',"Scattering · Certified four-angle example");
+  draw=fifthDraw;
+  const pick=i=>{fifth.angle=i;fifth.record=null;twins()};
+  $("twinBest").onclick=()=>pick(s.best);
+  $("twinFine").onclick=()=>pick(10809/32);
+  for(const b of document.querySelectorAll("[data-twin]"))b.onclick=()=>pick(Number(b.dataset.twin));
+  $("twinError").onchange=e=>{fifth.error=Number(e.target.value);pick(fifth.angle)};
+  $("twinRange").onchange=e=>{pick(Number(e.target.value));$("twinRange").focus?.()};
+  $("twinRange").oninput=e=>{
+    const i=Number(e.target.value);fifth.angle=i;fifth.record=null;
+    $("twinValue").textContent="Receiver angle · "+i+"°";
+    $("twinDisk").textContent=amplitudeText(t.disk[i]);$("twinRival").textContent=amplitudeText(t.rival[i]);
+    $("twinGap").textContent=fmt(fifthState().d,7);
+    $("twinPrompt").innerHTML="<h2>Moving the receiver</h2><p>Look for the highest gap above the dashed line.</p>";
+    if($("twinLast"))$("twinLast").hidden=true;
+    fifthDraw();
+  };
+  $("twinRead").onclick=()=>{
+    if(fifth.record){fifth.hidden=fifth.hidden==="rival"?"disk":"rival";pick(112);return}
+    const state=fifthState();
+    const reply=state.overlap?state.disk.map((v,j)=>(v+state.rival[j])/2):state[fifth.hidden].slice();
+    const fits=["disk","rival"].filter(k=>Math.hypot(...state[k].map((v,j)=>v-reply[j]))<=fifth.error+t.display_radius);
+    fifth.record={reply,id:fits[0],separates:fits.length===1};twins();
+  };
+  draw();
+}
+
+const pages={scattering,twins,passage,crossed,tank,resolution,reconstruct,waves,data:water,heat,design,bead,strip,walls};
 function route(){
   const name=Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):"scattering";
   for(const a of document.querySelectorAll("nav a")){
@@ -1261,7 +1393,7 @@ function route(){
   pages[name]();window.scrollTo(0,0);
 }
 $("about").onclick=()=>{
-  $("copy").innerHTML="<h2>How the instrument decides</h2><p>One wave replays an ellipse fit. Pressure paths compares two stopping rules on the same measured signal. Two drives tests before and after readings with one active electrode pair at a time. The field image is computed from the known simulator. The estimator received only the 12 indicated complex amplitudes, the incidence, the frequency and an initial parameter guess.</p><p>In the tank library, each candidate predicts an interval of readings for each experiment. A measurement rules out exactly the candidates whose intervals miss it. The count is known within the library when all survivors have the same number of inclusions.</p><p>In Blind tank, the 25 candidates use a Fourier and electrode-panel solver. The hidden readings use an independent triangular mesh, with shifts in geometry, conductivity and contacts. The uncertainty allowance was calibrated on four other simulations. A larger noise setting widens the allowance on the same observations.</p><p>The ring shows a background field computed before any reading. It does not display the hidden material. Check the candidate comparison below the evidence log for a direct disagreement test.</p><p>Wave imaging searches a radial wall or traces an energy current. External probe compares a separate point-source solver against an angular expansion. Two wires replays 28 scalar readings and a passive matrix inversion. Tank shape inverts the selected raw voltages directly in this browser. Its ambiguity test uses a separate model with unknown contact and physical arc lengths.</p><p>Resolution uses rational error bounds for two specified physical models. Real data uses archived water-tank voltages. Heat flow compares a flux prediction bound with a separate ODE simulation. At the highest noise the lab returns the midpoint of the simulated range. Neither the translated disks nor the radial sound example answers the connected plane-wave conjecture.</p>";
+  $("copy").innerHTML="<h2>How the instrument decides</h2><p>Fifth receiver uses a disk and the center of a certified parameter box. The four shared directions come from an exact existence proof. Other predictions use an explicit error allowance. One wave replays an ellipse fit. Pressure paths compares two stopping rules on the same measured signal. Two drives tests before and after readings with one active electrode pair at a time. The field image is computed from the known simulator. The estimator received only the 12 indicated complex amplitudes, the incidence, the frequency and an initial parameter guess.</p><p>In the tank library, each candidate predicts an interval of readings for each experiment. A measurement rules out exactly the candidates whose intervals miss it. The count is known within the library when all survivors have the same number of inclusions.</p><p>In Blind tank, the 25 candidates use a Fourier and electrode-panel solver. The hidden readings use an independent triangular mesh, with shifts in geometry, conductivity and contacts. The uncertainty allowance was calibrated on four other simulations. A larger noise setting widens the allowance on the same observations.</p><p>The ring shows a background field computed before any reading. It does not display the hidden material. Check the candidate comparison below the evidence log for a direct disagreement test.</p><p>Wave imaging searches a radial wall or traces an energy current. External probe compares a separate point-source solver against an angular expansion. Two wires replays 28 scalar readings and a passive matrix inversion. Tank shape inverts the selected raw voltages directly in this browser. Its ambiguity test uses a separate model with unknown contact and physical arc lengths.</p><p>Resolution uses rational error bounds for two specified physical models. Real data uses archived water-tank voltages. Heat flow compares a flux prediction bound with a separate ODE simulation. At the highest noise the lab returns the midpoint of the simulated range. Neither the translated disks nor the radial sound example answers the connected plane-wave conjecture.</p>";
   $("guide").showModal();
 };
 window.addEventListener("hashchange",route);

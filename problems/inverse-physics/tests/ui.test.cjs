@@ -58,7 +58,7 @@ const native = process.env.RENDER_CHARTS ? require("@napi-rs/canvas") : null;
 const noop=()=>{};
 const fakeContext=()=>new Proxy({}, {get:(t,k)=>k in t?t[k]:noop});
 let nodes={},buttons=[];
-const sizes={tankMap:[500,500],bands:[420,136],pulse:[400,128],shapes:[560,213],polar:[620,452],
+const sizes={fifthMap:[588,456],tankMap:[500,500],bands:[420,136],pulse:[400,128],shapes:[560,213],polar:[620,452],
              signal:[560,190],splits:[530,190],bench:[620,380],recon:[320,320],known:[320,320],realPlot:[400,190]};
 function makeNode(id,tag="div"){
   const [w,h]=sizes[id]||[520,300];
@@ -194,6 +194,59 @@ for(const profile of ["centered","skew"]){
   }
 }
 chart("heatMap","heatShared");
+page("twins");
+assert.equal(run("fifthState().best"),338);
+chart("fifthMap","fiveBefore");
+assert.equal(buttons.length,4);
+for(let i=0;i<4;i++){
+ buttons[i].onclick();
+ assert.equal(run("fifthState().d"),0);
+ nodes.twinRead.onclick();
+ assert.match(fixed.screen.innerHTML,/Both walls still fit/);
+}
+nodes.twinRange.oninput({target:{value:337}});
+assert.equal(nodes.twinValue.textContent,"Receiver angle · 337°");
+nodes.twinRange.onchange({target:{value:337}});
+assert.equal(run("fifth.angle"),337);
+nodes.twinBest.onclick();
+assert.equal(run("fifth.angle"),338);
+assert.ok(run("fifthState().robust"));
+chart("fifthMap","fiveBest");
+nodes.twinRead.onclick();
+assert.match(fixed.screen.innerHTML,/The second wall survives/);
+chart("fifthMap","fiveRevealed");
+nodes.twinRead.onclick();
+nodes.twinError.onchange({target:{value:.026}});
+nodes.twinBest.onclick();
+nodes.twinRead.onclick();
+assert.match(fixed.screen.innerHTML,/The disk survives/);
+nodes.twinError.onchange({target:{value:.03}});
+assert.equal(run("fifthState().overlap"),true);
+nodes.twinRead.onclick();
+assert.match(fixed.screen.innerHTML,/Both walls still fit/);
+nodes.twinError.onchange({target:{value:.026945}});
+nodes.twinBest.onclick();
+assert.equal(run("fifthState().overlap"),true);
+nodes.twinRead.onclick();
+assert.match(fixed.screen.innerHTML,/Both walls still fit/);
+nodes.twinFine.onclick();
+assert.equal(run("fifth.angle"),337.78125);
+assert.ok(run("fifthState().d")>.053890288 && run("fifthState().d")<.053890490);
+assert.ok(run("fifthState().robust"));
+chart("fifthMap","fiveFine");
+nodes.twinRead.onclick();
+assert.match(fixed.screen.innerHTML,/The disk survives/);
+nodes.twinRead.onclick();
+assert.equal(run("fifth.angle"),112);
+for(const error of [.005,.02,.026,.026945,.03]){
+ const safe=run("Array.from({length:360},(_,i)=>fifthState(i,"+error+")).map(s=>[s.d,s.robust,s.overlap])");
+ for(const [i,[gap,robust,overlap]] of safe.entries()){
+  const g=Math.hypot(info.twins.disk[i][0]-info.twins.rival[i][0],info.twins.disk[i][1]-info.twins.rival[i][1]);
+  assert.ok(Math.abs(gap-g)<1e-10);
+  assert.equal(robust,g>2*error+2e-7);
+  assert.equal(overlap,g<=2*error-2e-7);
+ }
+}
 page("walls");chart("wallMap","wall12");chart("wallSignal","wallSignal","#f5f7f6");
 const checked=JSON.parse(read("benchmarks/shape.json"));
 for(const [name,rec] of Object.entries(checked)){
@@ -252,4 +305,4 @@ nodes.crossType.onchange({target:{value:"different_fixed_contacts"}});
 nodes.crossNoise.onchange({target:{value:4}});
 assert.match(fixed.screen.innerHTML,/readings separate/);
 nodes.crossFlip.onclick();assert.match(fixed.screen.innerHTML,/intervals overlap/);
-console.log("All 13 views and primary interactions completed. Native drawing:",!!native);
+console.log("All 14 views and primary interactions completed. Native drawing:",!!native);

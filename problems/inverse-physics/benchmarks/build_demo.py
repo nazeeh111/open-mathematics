@@ -46,6 +46,7 @@ def bundle():
         )
     }
     bench["masks"] = read("benchmarks/masks.json")
+    bench["twins"] = read("benchmarks/twins.json")
     bench["rod"] = read("benchmarks/thermal.json")
     bench["crossed"] = read("benchmarks/crossed.json")
     bench["fronts"] = read("work/buffered-views.json")

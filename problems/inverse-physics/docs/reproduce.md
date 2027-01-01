@@ -30,7 +30,22 @@ python3 -B -m inverse_physics examples/rod.json --fixed
 node tests/ui.test.cjs
 ~~~
 
-The first command checks the supplied records and runs the core examples, plus archive hashes when a manifest is present. The following checks rerun integer and rational margins and the polynomial identities of the scattering proof. The JavaScript harness executes the scripts embedded in the actual single-file app against a minimal document fixture. It compares exact policy paths, greedy paths and all thirteen views, including 18 independent comparisons of JavaScript and Python area estimates. Optional native canvas rendering uses the RENDER_CHARTS environment flag and a separately installed @napi-rs/canvas. These tests do not run a browser layout engine.
+The first command checks the supplied records and runs the core examples, plus archive hashes when a manifest is present. The following checks rerun integer and rational margins and the polynomial identities of the scattering proof. The JavaScript harness executes the scripts embedded in the actual single-file app against a minimal document fixture. It compares exact policy paths, greedy paths and all fourteen views, including 18 independent comparisons of JavaScript and Python area estimates. Optional native canvas rendering uses the RENDER_CHARTS environment flag and a separately installed @napi-rs/canvas. These tests do not run a browser layout engine.
+
+## The disk, the fifth receiver and the general wall
+
+~~~sh
+python3 -B proofs/maps.py
+python3 -B proofs/jets.py
+python3 -B proofs/twins.py
+python3 -B proofs/sweep.py
+~~~
+
+Run the four scripts from the project root with assertions enabled. The dependency-free verifier reruns them and compares their JSON outputs with the saved [map identities](../proofs/maps.json), [jet identities](../proofs/jets.json), [existence certificate](../proofs/twins.json) and [continuous search](../proofs/sweep.json). The trace enclosures are the expensive part. The continuous search assumes that the two trials have passed the preceding existence check. It rechecks every whole-degree prediction supplied to the lab. The ordinary-differential and complex-analytic arguments remain proofs to read.
+
+For the fifth-receiver source ZIP, run the last three commands after extraction. These include both the 640-site interval trace and the cover of the full angle circle. The exact matching wall is an existence result inside a parameter box. With the scientific environment below, run `python -B -m benchmarks.impostor --refit` to propose a new table under work, then `python3 -B proofs/twins.py work/rebuilt-twins.json` to test it. Linear algebra and last digits vary by platform. The archived inputs remain unchanged. The continuous certificate uses the archived tables.
+
+For the withheld simulations, the layer solver generates shapes with its own FFT boundary representation. The inverse uses interior point sources. Eleven readings reach the initial fit. The design and its forecast are recorded before the next reading is revealed. The first design comparison and the later optimization retry use [separate](../benchmarks/map_protocol.json) [protocols](../benchmarks/restart_protocol.json). The latter names its two development cases and uses a fresh seed for twenty further objects.
 
 ## A new control and an independent heat solver
 
@@ -62,6 +77,9 @@ Run a row with python -B -m benchmarks.NAME using the first column. The order be
 
 | Module | What to inspect |
 |---|---|
+| twins | Compare the archived trial fields to a disk series and two independent layer-potential resolutions. Rebuild the full lab angle table. |
+| maps | Compare 11 or 12 complex receivers on 16 unknown outlines and four higher-degree controls using a fixed protocol. |
+| restart | Retry high measured residuals on two development cases and twenty new simulations. Uses the original maps record to check the development inputs. |
 | thermal | Compares two solvers on a heated rod and tests a flux policy at two noise levels. Also writes examples/rod.json. |
 | finite | 200 independently enumerated tiny decision problems, all chain cases through length ten, the thermal pair and rational disk comparison. Rewrites examples/disks.json. |
 | enclosure | Continuous collinear parameter boxes, outer hulls and retention of a jointly feasible example. This uses both earlier readings after each subdivision. |
@@ -118,7 +136,7 @@ node tests/ui.test.cjs
 sh paper/build.sh
 ~~~
 
-Heat flow uses benchmarks/thermal.json. The wave path comparison uses work/buffered-views.json from benchmarks.buffered and the records in benchmarks/crossed.json. Building the demo also needs work/tank_visual.json produced by the real-data step, as well as work/tank_demo.json and work/preview.json. The shipped HTML works without those tables. Open it as a local file in a browser. The optional rebuild of paper illustrations additionally needs Pillow and ReportLab, the preview table, the new wave comparison, the real-data visual table, NumPy and the benchmark records. Run python -B paper/figures.py before sh paper/build.sh. The supplied vector illustrations are already typeset. The build writes the main monograph plus schiffer.pdf, one-tone.pdf, two-drives.pdf, one-current.pdf and contact-scan.pdf. To build one of them, supply main, schiffer, one-tone, two-drives, one-current or contact-scan after the shell script name. The build uses pdfLaTeX with standard packages including Latin Modern, microtype, geometry, booktabs and hyperref. Shell escape is off. To redraw the repository animation after the preview calculation, run python -B tools/cover.py with Pillow and NumPy. It takes the chart from the archived complex amplitudes, labels and pressure field. Fonts depend on the host.
+Fifth receiver uses benchmarks/twins.json. Heat flow uses benchmarks/thermal.json. The wave path comparison uses work/buffered-views.json from benchmarks.buffered and the records in benchmarks/crossed.json. Building the demo also needs work/tank_visual.json produced by the real-data step, as well as work/tank_demo.json and work/preview.json. The shipped HTML works without those tables. Open it as a local file in a browser. The optional rebuild of paper illustrations additionally needs Pillow and ReportLab, the preview table, the new wave comparison, the real-data visual table, NumPy and the benchmark records. Run python -B paper/figures.py before sh paper/build.sh. The supplied vector illustrations are already typeset. The default build typesets the book and all nine stand-alone papers. To build a subset, append one or more names to the shell command. Valid choices are main, schiffer, exterior-maps, four-receivers, one-sided, one-tone, second-look, two-drives, one-current and contact-scan. The build uses pdfLaTeX with standard packages including Latin Modern, microtype, geometry, booktabs and hyperref. Shell escape is off. To redraw the repository animation after the preview calculation, run python -B tools/cover.py with Pillow and NumPy. It takes the chart from the archived complex amplitudes, labels and pressure field. To redraw the receiver illustration from its archived readings and continuous certificate, run python -B tools/receiver.py with the same dependencies. Fonts depend on the host.
 
 ## Electromagnetic integration
 
@@ -134,6 +152,6 @@ Compare source_sha256, reciprocity, the independent sparse residual and the meas
 
 ## Packaging
 
-Each stand-alone paper has a separate source ZIP. Extract it to an empty directory and run `pdflatex -no-shell-escape -halt-on-error schiffer.tex` there three times, replacing the filename with the relevant root filename for the other papers. Use a current TeX distribution with the AMS classes and the packages listed above. The figures are included. Run `python3 -B tools/articles.py` from the project root to regenerate all seven archives.
+Each stand-alone paper has a separate source ZIP. Extract it to an empty directory and run `pdflatex -no-shell-escape -halt-on-error schiffer.tex` there three times, replacing the filename with the relevant root filename for the other papers. Use a current TeX distribution with the AMS classes and the packages listed above. The figures are included. Run `python3 -B tools/articles.py` from the project root to regenerate all nine archives.
 
 Run python3 -B tools/package.py to create a local, deterministic source ZIP under release/. It includes the paper, standalone demo, reviewed sources, benchmarks, examples, tests and a SHA-256 file manifest. It excludes environments, working data, raw measurements, review packet snapshots and other private working state. Extract the archive into a clean directory and run tools/verify.py from its project root before regenerating any files. Generated output changes will intentionally change their hashes.
