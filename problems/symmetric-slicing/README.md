@@ -2,7 +2,7 @@
 
 **Can two points chosen for the area they span be easier to trap than four independent points?**
 
-[Read the 15-page proof](same-dimension.pdf) · [Explore the full study](two-extra-points.pdf) · [Download the experiment](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/symmetric-slicing/demo/two-points.html) · [Inspect the Lean statements](formal/README.md) · [Get the complete study](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/symmetric-slicing/two-extra-points.zip)
+[Read the 24-page proof](same-dimension.pdf) · [Explore the full study](two-extra-points.pdf) · [Download the experiment](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/symmetric-slicing/demo/two-points.html) · [Inspect the Lean statements](formal/README.md) · [Get the complete study](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/symmetric-slicing/two-extra-points.zip)
 
 <img src="demo/acceptance.svg" width="326" alt="A symmetric quadrilateral in a clipped square. Both orange points lie inside the hull of the two blue points and their reflections.">
 
@@ -10,7 +10,7 @@ Draw four independent points in a square. Reflect the first two through the cent
 
 Each orange point contributes one factor of the shaded area fraction. The two together give exactly the **squared determinant** weighting. In the picture the trap is the dashed octagon. Cut off corners this way and the probability of trapping the accepted pair is **53.93%**, compared with **58.62%** for four independent points. [Page 3](two-extra-points.pdf#page=3) gives the calculation. Open the downloaded HTML locally to move the points and change the trap.
 
-**What we can prove.** In every sufficiently large dimension, the even log-concave law of least Shannon entropy at identity covariance must be uniform on a symmetric convex body. Allowing nonuniform densities cannot lower the minimum. The [short paper, Theorem 5.1](same-dimension.pdf#page=7) gives the proof and a quantitative gap.
+**What we can prove.** In every sufficiently large dimension, the even log-concave law of least Shannon entropy at identity covariance must be uniform on a symmetric convex body. Allowing nonuniform densities cannot lower the minimum. The [short paper, Theorem 6.1](same-dimension.pdf#page=14) gives the proof and a quantitative gap.
 
 **The general sign remains open.** Does the cube give that minimum? All the geometry in this question is already present in the trapping experiment. Both papers are AI-assisted research drafts with bounded independent AI checks. They have not undergone external peer review.
 
@@ -33,7 +33,7 @@ The numerator uses the conditional law. The denominator uses a fresh independent
 | Question | Result in the manuscript | Read |
 | --- | --- | --- |
 | How far is the general entropy bound from the cube? | After whitening, at least $1.23068853$ nats per coordinate. The proposed sharp value is $\frac12\log 12\approx1.24245332$. | [Transport proof](two-extra-points.pdf#page=43) · [Rational certificate](experiments/transport_fourth.py) |
-| Does minimizing over densities change the answer? | In all sufficiently large dimensions both minima agree through Rényi order $1+1/(3(d+2)^2)$. Every minimizer is uniform. The dimension threshold is unknown. | [Short proof](same-dimension.pdf#page=7) · [Full argument](two-extra-points.pdf#page=107) |
+| Does minimizing over densities change the answer? | In all sufficiently large dimensions both minima agree through Rényi order $1+c/(d+2)$ for an absolute $c>0$. Every minimizer is uniform. The dimension threshold is unknown. | [Short proof](same-dimension.pdf#page=14) · [Full argument](two-extra-points.pdf#page=114) |
 | Why estimate one added coordinate separately? | The extra dimension pays for a larger gain proportional to the logarithm of one plus the information variance. The same-dimensional result has a smaller quantitative term. | [Interval mixture](two-extra-points.pdf#page=82) · [Checked identity](formal/Mixture.lean) |
 | What happens when only the radius matters? | At fixed covariance the exact Rényi minimizer switches once from a uniform ball to a radial exponential. The proof works in every dimension and extends to proportional level covariances. | [Radial theorem](two-extra-points.pdf#page=19) · [Derivative check](formal/Profile.lean) |
 | What if dependence comes from mixing independent signals? | For surjective linear images of independent symmetric log-concave variables the cube bound holds. After whitening, both total variation and $W_2$ distance to a rotated isotropic cube are bounded linearly by the small **total** entropy gap. | [Stability](two-extra-points.pdf#page=36) · [Rényi orders](two-extra-points.pdf#page=40) |
@@ -47,19 +47,32 @@ A uniform sample from the source cube gives more probability to image points wit
 
 Entropy after whitening measures uncertainty at a fixed covariance. Let $b_d$ be the smallest possible value among uniform measures on origin-symmetric convex bodies in dimension $d$. Write $W(x)=\log(\|f\|_\infty/f(x))$ for the drop in log density from the peak. Let $m$ and $v$ be the mean and variance of $W(X)$ when $X$ has density $f$.
 
-For all sufficiently large $d$, the [transfer theorem](same-dimension.pdf#page=7) gives an absolute $c>0$ with
+For all sufficiently large $d$, the [transfer theorem](same-dimension.pdf#page=14) gives an absolute $c>0$ with
 
 $$
 h_p(f)-\tfrac12\log\det\operatorname{Cov}(f)
-\ \ge\ b_d+c\,\frac{m+v}{(d+2)^2},
-\qquad 0\le p\le 1+\frac1{3(d+2)^2}.
+\ \ge\ b_d+c\,\frac{m+v}{d+2},
+\qquad 0\le p\le 1+\frac{c}{d+2}.
 $$
 
 At $p=1$ this is Shannon entropy. Every nonuniform law pays a positive cost. The [neighborhood theorem](two-extra-points.pdf#page=99) also covers every dimension near the family of all uniform symmetric laws.
 
-The key comparison uses a body $B$ built from the second moments on individual rays. Two terms of order $1/d$ can cancel. Tracking how the quantiles of a random height move then forces the potential to approach a gamma law when its mean converges and its first two moments stay bounded in this critical regime. Subtracting the linear part on each ray exposes the next term.
+The power of the dimension in the penalty for $m$ is best possible. The [stability theorem](same-dimension.pdf#page=21) selects a specific uniform law with the **same covariance**. When the total gap to $b_d$ is small, the mean squared distance under an optimal coupling is at most a constant times that gap. The shape of the minimizing body is still unknown.
 
-For example, take one two-sided exponential coordinate and an independent uniform cube in the others. The entropy difference from the corresponding body, multiplied by $(d+2)^2$, tends to $2/3$. At $d=4094$ it is between **0.6671551147 and 0.6671551148**. The [rational check](experiments/height.py) integrates bounds on the actual moment for twelve cases. The [Lean comparison](formal/Quantile.lean) checks the deterministic quantile estimate. The full transfer argument uses the [written proof](paper/height.tex), [logarithmic Brunn–Minkowski](https://github.com/openai/math/tree/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/The-logarithmic-Brunn-Minkowski-conjecture-September-23-2026) and [Letwin’s quadratic variance bound](https://arxiv.org/pdf/2607.24164v1#page=3).
+### Why an integer appears
+
+On each ray from the origin choose a cutoff so that a uniform density matches the original second moment there. This defines a dilation of Ball’s moment body $B$. Two contributions to the entropy difference can cancel at order $1/d$. In that regime, if $m$ has a positive finite limit, tracking the quantiles of a random height forces $W(X)$ toward a gamma distribution. A gamma shape can ordinarily be any positive real number. [Here it must be an integer](same-dimension.pdf#page=15). It counts the dimensions of a projection in which the limiting density is proportional to the exponential of a negative norm.
+
+The choice of comparison body matters. Among laws with $m$ bounded by a fixed $M\ge1$, the sharp leading coefficient for comparison to Ball’s own body is
+
+$$
+\lim_{d\to\infty}\inf_{0<m\le M}
+\frac{(d+2)^2(H(f)-H(U_B))}{\max(m,v)}=\frac23 .
+$$
+
+Take one two-sided exponential coordinate and an independent uniform cube in the others. At $d=4094$ this quotient is between **0.6671551147 and 0.6671551148**. A [rational certificate](experiments/height.py) encloses twelve cases. A [separate test](experiments/active.py) introduces dependence between the two blocks.
+
+The [first comparison](same-dimension.pdf#page=7) uses [logarithmic Brunn–Minkowski](https://github.com/openai/math/tree/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/The-logarithmic-Brunn-Minkowski-conjecture-September-23-2026) and [Letwin’s quadratic variance estimate](https://arxiv.org/pdf/2607.24164v1#page=3). It gives a penalty of order $1/d^2$ and a range extending to $1+1/(3(d+2)^2)$. The [stronger theorem](paper/integer.tex) also uses the [dimension-free Poincaré inequality](https://arxiv.org/pdf/2610.05474v2#page=2). The full proofs are analytic. [Lean checks](formal/README.md) include the deterministic quantile comparison, constancy of averaged convex profiles and a matched-moment estimate on each ray.
 
 ## The same power, different noise
 
@@ -113,9 +126,9 @@ lake exe cache get
 python3 -B replay.py --keep-build ../lean-checked
 ~~~
 
-All 16 modules compiled with warnings treated as errors in the [recorded run](evidence/lean.txt). The 99 axiom reports use only the standard axioms. The verifier must reject a deliberately incorrect normalization. [Read the statement audit](formal/README.md) before interpreting the result. The verified parts include the two-point conditioning law, comparison equivalences, product amplification, the one-coordinate averaging identity, the integral comparison for changing widths, a finite bound on quantile displacement and specified scalar steps. The general sign, the analytic inputs to the differential comparisons and the full research manuscript are outside this formal verification.
+All 18 modules compiled with warnings treated as errors in the [recorded run](evidence/lean.txt). The 108 axiom reports use only the standard axioms. The verifier must reject a deliberately incorrect normalization. [Read the statement audit](formal/README.md) before interpreting the result. The verified parts include the two-point conditioning law, comparison equivalences, product amplification, the one-coordinate averaging identity, the integral comparison for changing widths, a finite bound on quantile displacement and specified scalar steps. The general sign, the analytic inputs to the differential comparisons and the full research manuscript are outside this formal verification.
 
-The [short paper](paper/same-dimension.tex) and [full study](paper/main.tex) share the [same transfer proof](paper/height.tex). They use pdfLaTeX with TikZ, AMS packages, mathtools, microtype, fancyhdr, booktabs and hyperref. From the study directory run
+The [short paper](paper/same-dimension.tex) and [full study](paper/main.tex) share the [second-order](paper/height.tex) and [integer-shape](paper/integer.tex) proofs. They use pdfLaTeX with TikZ, AMS packages, mathtools, microtype, fancyhdr, booktabs and hyperref. From the study directory run
 
 ~~~sh
 cd paper
