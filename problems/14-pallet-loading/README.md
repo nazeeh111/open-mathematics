@@ -6,7 +6,7 @@
 
 **The same 61 bits certify an optimum of 300 tiles and one whose tile count has 8,198 binary digits.** The five inputs give the dimensions and the target. The certificate tells a verifier how to recover the layout. On this family, it can find the last tile directly.
 
-[Read the illustrated paper](forced-crossings.pdf) · [Check the 61 bits](replay-crossings.md) · [Explore a packing in ten steps](https://nazeeh111.github.io/research/pallet-loading/#sweep) · [Browse the papers by topic](PAPERS.md)
+[Read the illustrated paper](forced-crossings.pdf) · [Check the 61 bits](replay-crossings.md) · [Try the reader](https://nazeeh111.github.io/research/pallet-loading/#sixty-one) · [Build a packing in ten steps](https://nazeeh111.github.io/research/pallet-loading/#sweep) · [Browse the papers by topic](PAPERS.md)
 
 [![300 tiles on a 136 by 139 pallet. A 29 by 29 detail shows one of four vacant unit squares.](packet-example.svg)](replay-crossings.md)
 
@@ -30,6 +30,23 @@ The program paints all 300 tiles, prints the four vacant positions and checks th
 | Which statements are formal? | [Lean 4](lean/README.md#recovering-omitted-boxes) checks the local crossing criterion, ranks, clipped orders and digit search. [Physical panels](lean/README.md#packets-and-their-unions) give a packing in the original model. The end-to-end bit bound is in the paper. |
 
 [All proofs and source archives](PAPERS.md) · [Verification commands](verification.md) · [Prior work](prior-work.md) · [Remaining obstruction](#the-remaining-question)
+
+## Why one exclusion can miss an optimum
+
+A $22\times22$ pallet has room for at most 24 tiles of size $4\times5$. At that count four cells must stay empty. Mark the remainders of their column and row numbers after division by 4, starting at zero. Two choices give the same numerical waste bound.
+
+[![Twenty-four tiles surround a central two-by-two gap. Of the two tied choices of residues modulo four, the packing uses 2 and 3.](pinwheel.svg)](return-levels.md)
+
+The first choice fails the [return-level test](return-levels.pdf). The second works. The four empty cells have both coordinates in $\{10,11\}$, giving remainders 2 and 3. The drawing proves the lower bound. The area calculation proves optimality.
+
+<details>
+<summary>Why the first choice fails</summary>
+
+Every full column meets two tall and three wide tiles because $22=2\cdot5+3\cdot4$ is the only filling. Under the first choice the five columns numbered 2 modulo 4 are full. Each tall tile is four columns wide and meets exactly one of the five, forcing 10 tall tiles. Modulo 5 the unique minimizing product puts the holes in columns numbered 0 or 1. The four columns numbered 2 modulo 5 are full. Each wide tile meets exactly one of these, forcing 12 wide tiles. That would give 22 tiles, contradicting the required 24.
+
+</details>
+
+[Check all 24 tiles](verify_ties.py) · [See when the test decides the original question](return-levels.md#what-the-tests-decide) · [Try the 61-bit reader](https://nazeeh111.github.io/research/pallet-loading/#sixty-one)
 
 ## Five squares left over
 
@@ -84,6 +101,9 @@ Each link in the first column opens the paper, followed by its LaTeX source and 
 | Paper and source | Result |
 |---|---|
 | [Forced crossings and short certificates](forced-crossings.pdf) · [TeX](forced-crossings.tex) · [Archive](forced-crossings-arxiv.tar.gz) | The reader recovers omitted boxes and their coordinates. The theorem gives a short word and an explicit search bound. [Replay the family](replay-crossings.md). |
+| [Return levels and cyclic arrays](return-levels.pdf) · [TeX](return-levels.tex) · [Archive](return-levels-arxiv.tar.gz) | The [reader](return-levels.md) handles a class of joint vacancy counts. A tie requires checking which minimum is being used. Some prescribed tables require exponentially many individual diagonal packets. |
+| [Inverse intervals and perimeter bounds](inverse-intervals.pdf) · [TeX](inverse-intervals.tex) · [Archive](inverse-intervals-arxiv.tar.gz) | An [order reversal](inverse-intervals.md) preserves a partition under the stated near-half hypotheses for all four choices of signs. A second argument excludes the last tile on a pallet that fits 16,051,909 tiles. |
+| [A sharp two-fifths limit](two-fifths.pdf) · [TeX](two-fifths.tex) · [Archive](two-fifths-arxiv.tar.gz) | When both period counts grow and the two short steps approach 2/5 under the stated hypotheses, 25/24 is sharp. A [two-integer certificate](two-fifths.md) describes finite physical examples approaching the bound. |
 | [Smaller uniform length thresholds](threshold.pdf) · [TeX](threshold.tex) · [Archive](threshold-arxiv.tar.gz) | Below the area floor, arbitrary residues admit a decision for both walls at least $2\,000\,000ab$. At the floor a separate test handles large remainders. [Try the reader](threshold.md). |
 | [Several vacancy residues](several-residues.pdf) · [TeX](several-residues.tex) · [Archive](several-residues-arxiv.tar.gz) | Compression for several allowed residue classes retains orientation counts and a prescribed mixed table under the stated parameters. [Checks](several-residues.md). |
 | [Two-by-two vacancy tables](two-class-tables.pdf) · [TeX](two-class-tables.tex) · [Archive](two-class-tables-arxiv.tar.gz) | If one wall has a unique filling, decide prescribed pairings and orientation counts in the two-class family. [Examples](two-class-tables.md). |

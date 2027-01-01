@@ -48,7 +48,9 @@ Draw four points in a square. Keep the first two if both others lie inside the q
 
 [14 · Binary pallet loading](problems/14-pallet-loading/) · **TOPP 55 remains open.** How much evidence does it take to check a layout too large to list? On one infinite family, the [same 61 bits](problems/14-pallet-loading/replay-crossings.md) certify both a 300-tile optimum and one with an 8,198-bit tile count. The [forced crossing theorem](problems/14-pallet-loading/forced-crossings.pdf) recovers missing rectangles from the order of the ones that remain. A [separate theorem](problems/14-pallet-loading/threshold.md) treats arbitrary residues on large pallets.
 
-[See the packing](problems/14-pallet-loading/#how-short-can-a-packing-proof-be) · [Build one in ten steps](https://nazeeh111.github.io/research/pallet-loading/#sweep) · [Verify the word](problems/14-pallet-loading/verify_61.py) · [Lean scope](problems/14-pallet-loading/lean/README.md#recovering-omitted-boxes) · [Papers and source archives](problems/14-pallet-loading/PAPERS.md)
+[Explore the 61 bits](https://nazeeh111.github.io/research/pallet-loading/#sixty-one) · [Build one in ten steps](https://nazeeh111.github.io/research/pallet-loading/#sweep) · [Verify the word](problems/14-pallet-loading/verify_61.py) · [Lean scope](problems/14-pallet-loading/lean/README.md#recovering-omitted-boxes) · [Papers and source archives](problems/14-pallet-loading/PAPERS.md)
+
+**Can one failed test rule out a packing?** [On a 22 by 22 pallet](problems/14-pallet-loading/#why-one-exclusion-can-miss-an-optimum), two choices tie in the waste bound. One fails and the other fits all 24 tiles. [Another change of lengths](problems/14-pallet-loading/inverse-intervals.md) preserves attainment of the area bound in two specified ranges. [A sharp two-fifths limit](problems/14-pallet-loading/two-fifths.md) has a matching family of finite packings.
 
 <details>
 <summary>Earlier results, hypotheses and certificates for TOPP 55</summary>
