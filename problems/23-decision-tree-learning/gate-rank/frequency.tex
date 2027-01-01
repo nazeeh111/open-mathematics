@@ -1,0 +1,1886 @@
+\newcommand{\DoNotLoadEpstopdf}{} % All figures are drawn in TeX.
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz,booktabs}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage[expansion=false]{microtype}
+\hypersetup{
+ pdftitle={Learning monotone decision trees when two split rules fail},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Proper learning under the uniform distribution},
+ pdfkeywords={Decision trees, membership queries, influence, polynomial support}}
+\setlength{\textwidth}{34pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\ceil}[1]{\lceil#1\rceil}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\ax}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\definecolor{ink}{RGB}{28,52,75}
+\definecolor{sea}{RGB}{0,103,96}
+\definecolor{ice}{RGB}{227,243,239}
+\definecolor{rust}{RGB}{152,60,26}
+\definecolor{sand}{RGB}{254,237,221}
+\definecolor{stone}{RGB}{91,109,120}
+\tikzset{
+ lab/.style={font=\sffamily\footnotesize,text=ink,inner sep=2pt},
+ smalllab/.style={font=\sffamily\scriptsize,text=stone,inner sep=2pt},
+ head/.style={font=\sffamily\small\bfseries,text=ink,inner sep=2pt},
+ point/.style={circle,fill=ink,draw=white,line width=.45pt,minimum size=6pt,inner sep=0pt},
+ on/.style={draw=sea,line width=1.65pt,line cap=round,line join=round},
+ off/.style={draw=stone!55,line width=.7pt,dash pattern=on 2pt off 2pt},
+ hot/.style={draw=rust,line width=1.8pt,line cap=round,line join=round},
+ thinlink/.style={draw=stone,line width=.6pt,line cap=round},
+ branch/.style={draw=ink,line width=.7pt,line cap=round},
+ item/.style={rounded corners=2pt,draw=sea,line width=.6pt,fill=ice,
+              text=ink,font=\sffamily\footnotesize,minimum height=19pt,inner xsep=7pt},
+ result/.style={fill=ink,text=white,font=\sffamily\footnotesize\bfseries,
+                rounded corners=2pt,inner sep=3pt}}
+\newcommand{\floor}[1]{\lfloor#1\rfloor}
+\newcommand{\E}{\mathbb E}
+\newcommand{\pr}{\mathbb P}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Inf}{\operatorname{Inf}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\opt}{s_{\ast}}
+\newcommand{\minerr}{\operatorname{err}}
+\newcommand{\ph}{\phantom{0}}
+\newcommand{\powers}[1]{\{0,1\}^{#1}}
+\title[Learning monotone decision trees]{Learning monotone decision trees\\when two split rules fail}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 68Q17, 06E30}
+\keywords{Decision trees, membership queries, monotone functions, influence, polynomial support}
+\begin{document}
+\begin{abstract}
+A variable can occur in many polynomial terms and rarely affect
+the answer. Can a decision tree benefit from choosing between
+these two measures at every split? We give increasing Boolean
+functions for which even this choice costs
+$2^{\Omega(D^{3/2})}$ leaves at any fixed uniform error below
+one half. Here $D$ is the logarithm of the minimum exact leaf
+count. The bound allows high ranks in either list, changes of
+basis and field, many choices of weights, mixtures of scores and
+a linear number of unrestricted tests per path. All variables
+have inverse polynomial influence. The exponent matches the upper
+bound for splitting by influence alone.
+
+On the same targets, an algorithm given only membership queries,
+the dimension and a leaf bound learns an exact ordinary tree in
+polynomial time. The algorithm recovers the order of a hidden
+scan by arranging for the stopping test to report a comparison.
+We also give general sufficient conditions for learning by
+searching groups of questions. They account for all occurrences of
+repeated subtrees. The unrestricted monotone learning problem
+remains open.
+\end{abstract}
+\maketitle
+
+\section{Which question should come first?}\label{sec:intro}
+
+A switch in a circuit might control the choice between two large
+parts of the circuit. A second switch might contribute to just one
+answer in one part. Which should a decision tree read first?
+Two ways to rank them are to count how often changing a switch
+changes the answer, and to count how often it occurs in the
+polynomial describing the circuit. Figure~\ref{fig:scores} shows
+a small instance in which the two rankings disagree.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1pt,y=-1pt]
+ \node[head,anchor=west] at (0,0) {What is counted?};
+ \node[head,anchor=west] at (165,0) {Switch $x$};
+ \node[head,anchor=west] at (293,0) {Switch $d$};
+ \foreach \y in {22,45}{
+  \foreach \x in {165,293}{\fill[stone!10] (\x,\y-5) rectangle ++(78,10);}}
+ \node[lab,anchor=west] at (0,22) {Answer changes};
+ \node[lab,anchor=west] at (0,45) {Sets containing the bit};
+ \foreach \x/\y/\w/\s/\col in {165/22/27.0/17.30/sea,293/22/2.59/1.66/rust,
+                                  165/45/66.86/42.86/sea,293/45/69.45/44.52/rust}{
+  \fill[\col] (\x,\y-5) rectangle ++(\w,10);
+  \node[lab,anchor=west] at (\x+80,\y){\s\%};}
+\end{tikzpicture}
+\caption{Two of 35 switches. The first row gives the probability that a flip
+changes the answer. The second counts membership in a uniformly
+chosen subset of a polynomial term, counting distinct sets once.
+All bars have a common scale from $0$ to $50\%$.
+Section~\ref{sec:tiny} gives the exact fractions.}
+\label{fig:scores}
+\end{figure}
+
+We show that a tree free to use either ranking, or even to add
+the scores, can be forced to ask many questions while missing
+most of the switches that select the relevant vote.
+Our algorithm for the same targets starts with a different task.
+It finds groups of switches that must cooperate, then uses carefully
+chosen inputs to recover the order of the tests within each group.
+
+\subsection{Model}
+All logarithms are binary unless a base is shown.
+An ordinary decision tree tests an input bit at each internal
+node. Two copies of the same subtree contribute twice to the
+size, measured by the number of leaves. Repeated tests on one
+path may be suppressed. A membership query asks for the value
+of the target $f$ at any specified point of $\powers n$.
+The target is \emph{increasing} if $x\le y$ coordinatewise
+implies $f(x)\le f(y)$. All errors are probabilities of disagreement
+on the uniform cube. In a restriction, the free coordinates are
+again independent fair bits. Accuracy and precision parameters
+can be rounded down to powers of two within a factor of two.
+
+Blanc, Lange, Qiao and Tan~\cite[Section~4]{question} ask whether,
+given $n$, $s$, $0<\eps<1$ and membership access to an increasing
+target admitting an ordinary tree with at most $s$ leaves, we can
+write one ordinary tree of error at most $\eps$ in time
+$\poly(n,s,1/\eps)$ with probability at least $2/3$.
+The tree may have more than $s$ leaves and need not be increasing.
+Their earlier learner~\cite{almost} achieves almost polynomial
+time. Our results distinguish the work of finding a tree from
+a restriction one might impose on the tests in its output.
+
+\subsection{Two ways to rank a variable}
+At a node let $g$ be the true target restricted by the answers
+on the path. Write $x^{\oplus i}$ for $x$ with bit $i$ toggled.
+The first score is the conditional \emph{influence}
+\[
+               I_i(g)=\pr[g(x)\ne g(x^{\oplus i})].
+\]
+For the second, write $g$ as its unique multilinear polynomial,
+retaining the output convention $0,1$. Use either the input bits
+$x_i$ over any field, or the signs $2x_i-1$ over a field of
+characteristic different from two. In the latter basis we also
+call the polynomial the Fourier expansion. Take the family
+$\mathcal A$ of supports of its nonzero terms, or take its
+\emph{shadow}, all subsets of these supports without multiplicity.
+The \emph{frequency} of $i$ is
+\begin{equation}\label{eq:score}
+         \frac{\sum_{S\in\mathcal A:\ i\in S} w_S}
+              {\sum_{S\in\mathcal A} w_S}.
+\end{equation}
+Allow $w_S=w(|S|)$ for any nonnegative nondecreasing function
+$w$ giving positive denominator. This includes counting all
+supports and counting only terms of maximum degree. In particular,
+a bit can belong to a top term without having a high frequency
+among the top terms.
+
+For actual supports over the reals we also allow
+$w_S=w(|S|)|c_S|^p$, where $c_S$ is the coefficient. Fix any
+integer $K\ge1$. Use $0\le p\le K$ on bit inputs or
+$0\le p\le1-1/K$ on sign inputs. A constant weight on squared
+Fourier coefficients also ranks by influence, since
+$I_i(g)=4\sum_{S\ni i}c_S^2$ for this output convention.
+The theorem does not cover general degree weights on those squares.
+
+A \emph{frequency score} may be a finite nonnegative linear
+combination of the frequencies above. A \emph{mixed score} may
+include influence as well. Every score vector used to split a
+nonconstant restriction must be nonzero. The \emph{rank} of a bit
+is one plus the number of strictly larger scores. We say that a
+test meets $(R,\gamma)$ if its rank is at most $R$ \emph{or}
+its score is at least $\gamma$ times the maximum. A tree may
+stop and label a leaf however it likes. Prune constant restrictions.
+
+\subsection{Results}
+Write $\opt$ for the least number of leaves of an exact ordinary
+tree and let $D=\log\opt$. The following theorem uses one set of
+examples for the learner and for the lower bound.
+
+\begin{theorem}\label{th:main}
+Fix $0<\eps<1/2$, $0<\gamma\le1$ and $K$ as above.
+There are families of increasing functions with $D\to\infty$
+and $I_i(f)\ge n^{-3}$ for every bit. The following assertions
+hold for all sufficiently large members, including every
+permutation of the inputs.
+\begin{enumerate}
+\item A single randomized algorithm given $n$, $s\ge\opt$ and
+membership access returns an exact ordinary tree in $\poly(n,s)$
+time with probability at least $2/3$.
+\item Let $J=\floor{cD^{3/2}}$ for a sufficiently small constant
+$c>0$. Allow $\floor{\eta D}$ unrestricted tests on every path,
+for a sufficiently small constant $\eta>0$. At each other node
+allow any of the following three choices.
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Score & Rank limit & Fraction of maximum\\
+\midrule
+Influence & $J$ & $\gamma/3$\\
+Frequency & $R$ & $\gamma/3$\\
+Mixed & $J$ & $\gamma$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All scores, fields, weights, ties and exception locations
+may be chosen anew at every node. In each row either of the two
+numerical tests suffices. Every such tree of error at most
+$\eps$ has the following lower bound.
+\begin{enumerate}
+\item For each fixed $\delta>0$ one can have $\opt\le n^4$,
+$R=\floor{n/(\log n)^{1+\delta}}$ and at least
+$2^{\Omega(D^{\min(1+\delta,3/2)})}$ leaves.
+\item For each fixed $0<\alpha<1$ one can have $n$ polynomial
+in $D$, $R=\floor{n^\alpha}$ and at least
+$2^{\Omega(D^{3/2})}$ leaves.
+\end{enumerate}
+\end{enumerate}
+The constants may depend on the fixed parameters.
+\end{theorem}
+
+Thus the second family still defeats these rules when computation
+on the training data is unlimited. For example, a rule may search
+over all qualifying trees before deciding how to break a tie.
+The theorem concerns the true restrictions of the given target.
+Changing the target on rare inputs before computing the scores
+can change the conclusion. This point will be visible in the proof.
+
+\begin{corollary}\label{cor:small}
+There are also families with $\opt\le n^4$ for which one can
+take $\gamma=D^{-1/300}$, allow $\Omega(D^{8/9})$ unrestricted
+tests per path, and take
+$J=\Omega(D^{23/18})$, $R=\Omega(n/D^{23/18})$.
+The lower bound is $2^{\Omega(D^{23/18})}$ leaves.
+The same exact learner works.
+\end{corollary}
+
+\subsection{Relation to earlier work}
+Blanc, Lange and Tan~\cite{blt} studied the rule that splits
+on a most influential variable. Wang~\cite[Appendices K and L]{wang}
+and D'Ambrosio~\cite{da} give the relevant sharp scale for
+influence rules at fixed error. We recall the short upper bound
+in Section~\ref{sec:upper}. Our contribution to the lower bound
+is that this scale survives the option of switching to polynomial
+frequencies, including the fields, weights and mixtures specified
+above. Wang's adaptive trials and stable majorities, and the
+trial construction in~\cite[Section~2]{short}, supply the basis
+of our influence argument. The comparison with short certificates
+in~\cite{short} and the lookahead results of~\cite{look} concern
+other sets of permitted tests. The small gate used here comes
+from~\cite[Section~5.1]{forget}. We prove its weighted
+incidence property below.
+
+The monomial counting result of~\cite[Section~8]{shift}
+allows arbitrary Boolean shifts on general targets. The present
+result uses monotone targets, two fixed input conventions and
+a different set of choices at a split. Membership in a
+high-degree term~\cite{degree} also differs from a high
+frequency among such terms. For the constructive search,
+Section~6 of~\cite{precision} prices sets on a path by influence
+ranges or by biases observed when one bit changes the answer.
+That method describes faces of a comparison tree. Here a stage
+asks its entire chosen group, possibly skipping a long initial
+interval, or pays for the probability of finding a useful
+group. We analyze all continuations of every attempted group.
+
+Sections~\ref{sec:learn} and~\ref{sec:sample} give two search
+bounds of independent interest. Sections~\ref{sec:build}
+and~\ref{sec:recover} describe the targets and the exact learner.
+Sections~\ref{sec:frequency}--\ref{sec:choices} prove the separation.
+Section~\ref{sec:tiny} gives reproducible examples, verification
+scope and the remaining question.
+
+\section{The cost of searching groups of questions}\label{sec:learn}
+
+We start with a search method that needs no description of the
+target. It will be the last step of our exact algorithm.
+It is useful to separate two costs. Asking $j$ questions on a
+path costs $j$ bits of answers. Finding which $j$ questions to
+ask may cost more.
+
+\subsection{Two choices for a group}
+In a subcube, list the free bits by decreasing influence.
+For the \emph{search} use a total order, breaking ties by index.
+A position is an index in this list. In particular, 100 tied
+questions occupy 100 positions. This convention is for counting
+the work of the learner. Ranks in Theorem~\ref{th:main} give all
+tied tests the same advantage.
+
+A stage asks every question in a nonempty set $S$ of $j$ bits,
+then branches on the $2^j$ possible replies. Later stages may
+depend on all the replies. Fix a precision $0<\tau\le1$.
+Allow either description of $S$ below.
+\begin{enumerate}
+\item \emph{Interval.} Skip $a$ positions, then take the next $j$.
+The two ends of the interval must be separated from the adjacent
+outside positions by gaps of at least $\tau$, wherever those
+positions exist. Charge
+\begin{equation}\label{eq:interval}
+                      j+\ceil{\log(a+1)} .
+\end{equation}
+\item \emph{Subset.} Take $j$ questions among the first $r$.
+Every chosen question must have influence at least $\tau$
+above every position after $r$. There is no gap requirement
+when $r$ is the entire list. Charge
+\begin{equation}\label{eq:subset}
+                  j+1+\ceil{\log\binom rj}.
+\end{equation}
+\end{enumerate}
+A plan has budget $B$ if the sum of the charges on each path
+is at most $B$. It may end at a constant, a disjunction or a
+conjunction of free bits. To be an exact plan, the indicated
+terminal must agree everywhere on that subcube.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1pt,y=-1pt]
+ \node[smalllab,anchor=west] at (0,0){Position};
+ \foreach \i in {1,...,10}{
+  \node[lab] at (75+24*\i,0){\i};
+  \foreach \y in {23,49}{
+    \draw[thinlink,rounded corners=1.5pt] (65+24*\i,\y-9) rectangle ++(20,18);}}
+ \foreach \i in {4,5,6}{
+  \filldraw[fill=ice,draw=sea,rounded corners=1.5pt] (65+24*\i,14) rectangle ++(20,18);
+  \draw[on] (71+24*\i,23)--++(3,3)--++(6,-7);}
+ \foreach \i in {1,3,6}{
+  \filldraw[fill=sand,draw=rust,rounded corners=1.5pt] (65+24*\i,40) rectangle ++(20,18);
+  \fill[rust] (75+24*\i,49) circle (2.8pt);}
+ \node[lab,anchor=west] at (0,23){Interval};
+ \node[lab,anchor=west] at (0,49){Subset};
+ \node[head,anchor=west] at (336,23){Cost 5};
+ \node[head,anchor=west] at (336,49){Cost 9};
+\end{tikzpicture}
+\caption{Both choices have eight possible replies. The first describes
+three consecutive questions after skipping three. The second
+locates three among six, with $\binom63=20$ possibilities.}
+\label{fig:rank}
+\end{figure}
+
+\begin{theorem}\label{th:plan}
+Given $n,B,\tau$ and an increasing membership oracle, one can
+search in $2^{O(B)}\poly(n,1/\tau)$ time. If an exact plan
+of budget $B$ exists, the algorithm returns an exact tree with
+probability at least $2/3$. Every returned tree is exact and has
+at most $(n+1)2^B$ leaves, even if the plan assumption fails.
+There are at most $8^B$ recursive calls, including failed searches.
+\end{theorem}
+
+\begin{proof}
+First test the two corners of the current subcube. For a
+nonconstant increasing function, let $S$ be the set of bits whose
+singleton inputs are positive. Check the input with precisely
+the bits outside $S$ set to one. If its answer is zero, the
+function is exactly the OR of $S$. Indeed every input meeting
+$S$ dominates a positive singleton, and every other input is
+bounded above by the negative test. The dual test verifies an
+AND. These checks are exact and take $O(n+1)$ queries. Each
+verified function has a tree with at most $n+1$ leaves.
+
+Otherwise estimate the influence order. For every group offered
+by that order within the remaining budget, try the $2^j$ subcubes
+with the charge subtracted. A failed subcube kills this attempt.
+Return the first plan that succeeds on all replies, or signal
+failure at exhaustion. Only the terminal tests can close a
+branch. In particular the output is exact under monotonicity
+irrespective of the estimates. A failure is consistent with the existence
+of an affordable plan.
+
+Offer intervals at price~\eqref{eq:interval}. Offer a set that
+is not an interval at price~\eqref{eq:subset} using the position
+of its last element as $r$. Consider a fixed price $c$ and size
+$j$. For $j=c$ only the prefix is possible. For $j<c$ at most
+$2^{c-j-1}$ offsets have this price. Every other set offered
+at that price lies in the largest prefix satisfying
+$\binom rj\le 2^{c-j-1}$. Hence at most $2^{c-j}$ sets occur
+for each $j$. One can enumerate them by increasing last
+position, choosing the other $j-1$ positions and skipping
+intervals in this second enumeration. Even the skipped sets
+fit the last binomial bound.
+
+Each price $c$ creates at most $c2^c$ recursive calls over all
+sizes and replies. The work bound now follows by induction from
+\begin{equation}\label{eq:calls}
+  1+\sum_{c=1}^B c2^c 8^{B-c}
+      \ \le\ 1+\frac49\,8^B\ \le\ 8^B \qquad(B\ge1).
+\end{equation}
+There is one call at zero budget. For a \emph{successful} stage,
+the output uses $2^j$ fresh subtrees, each with at most
+$(n+1)2^{B-c}$ leaves. Since $j\le c$, this proves the stated
+leaf bound. No sharing is assumed for the work or the output.
+
+For completeness, use fresh independent uniform completions
+in the current subcube. For each completion query the point and
+all the single flips. The empirical fraction of changes estimates
+each influence. With
+\[
+  m=\ceil{\frac{9\ln(6\max(1,n)8^B)}{2\tau^2}}
+\]
+completions, Hoeffding's inequality~\cite{hoeffding} and a union
+bound give probability at least $2/3$ that every estimate is
+within $\tau/3$. Indeed the same bound applies to any call
+conditional on the preceding history, and~\eqref{eq:calls} caps
+their number. One may round the logarithm up further, or enumerate
+the subcube when smaller.
+
+On this event every intended interval remains an interval at
+the same offset. For a subset, each chosen element stays ahead of
+all the original outsiders, hence within the first $r$. If it
+becomes consecutive, its new price is no higher since
+$\binom rj\ge r-j+1$. Thus each promised stage is offered at
+an affordable price. Induction on the budget proves success.
+\end{proof}
+
+\subsection{Allowance for errors}
+Let $e_B$ be the least uniform error of such a plan when a
+constant guess is allowed at any node. Keep the condition that an
+AND or OR used as a terminal must be verified. Exact disjunctions,
+conjunctions and constants may always replace further work.
+All error guarantees below concern the true conditional errors,
+including those on rare paths.
+
+\begin{corollary}\label{cor:approx}
+For $0<\xi<1$ one can return an explicit tree of error at most
+$e_B+\xi$ with probability at least $2/3$, in
+$2^{O(B)}\poly(n,1/\tau,1/\xi)$ time and with the same
+leaf bound.
+\end{corollary}
+\begin{proof}
+Explore all offers. On each call estimate the mean of the target
+within $\xi/2$, using at least
+$2\ln(12\cdot8^B)/\xi^2$ independent completions or a full
+enumeration. This gives simultaneous accuracy except with
+probability $1/6$. Double the factor $6$ inside the influence
+logarithm to give the order estimates the same failure budget.
+A verified terminal costs zero error. At every other call choose
+the least of the two estimated errors of a constant and the
+estimated costs of the offers. The cost of an offer is the
+average of the best costs on its $2^j$ replies.
+
+Every tree in the search has estimated error within $\xi/2$ of
+its true error, since each terminal has that accuracy and the
+branch weights sum to one. This applies even to the tree chosen
+using those estimates. On the simultaneous event the tried
+plans include one at least as accurate as an optimum plan.
+Comparing the two estimates loses at most $\xi$ in total.
+\end{proof}
+
+\section{When many groups can work}\label{sec:sample}
+
+A search that prices a particular group may be too expensive
+when many groups are equally good. We give a variant that charges
+for the chance of finding \emph{any} good group. Its main
+difficulty is that an apparently good proposal can have many
+replies, and the search must find a continuation for all of them.
+
+At each restriction $U$ let a sampler propose a set of $j$ free
+bits on request $(j,c)$, $1\le j\le c$. It may abstain. Its law
+may depend on the restriction and target, using membership
+queries, but not on the previous search. Draws are independent.
+Assume each draw takes polynomial time in $n$ and the budget.
+One may use this result for arbitrary Boolean targets by omitting
+the monotonicity checks and allowing only constant terminals.
+
+Define $V_b(U)$ recursively. At a verified terminal it is zero.
+In all cases allow the smaller of the two errors of a constant.
+For every $1\le j\le c\le b$, consider the random variable
+\begin{equation}\label{eq:proposal}
+            Z=2^{-j}\sum_{\sigma\in\powers j}
+                     V_{b-c}(U|_{S=\sigma}),
+\end{equation}
+where $S$ is the proposed group and $Z=+\infty$ on abstention.
+Allow the least $z$ with $\pr[Z\le z]\ge2^{j-c}$, ignoring this
+choice if no finite $z$ qualifies. Take the minimum of all
+allowed numbers. This defines $V_b$ down to $b=0$ without any
+order assumption. For instance, when one quarter of the proposals
+suffice, a group of $j$ bits need only pay $j+2$.
+
+\begin{theorem}\label{th:sample}
+For the given sampler, a membership learner returns an ordinary
+tree of uniform error at most $V_B(\powers n)+\xi$ with probability
+at least $2/3$. It makes at most $32^B$ recursive calls, writes
+at most $(n+1)2^B$ leaves and takes
+$2^{O(B)}\poly(n,1/\xi)$ time, including polynomial sampling
+costs.
+\end{theorem}
+\begin{proof}
+Build a finite search without evaluating the unknown benchmark.
+For each $(j,c)$ make $3\cdot2^{c-j}$ proposals. For each
+non-abstaining proposal and each reply, generate $j+1$
+independent child searches with the remaining budget $b-c$.
+Keep a choice of any one of them on each reply. A constant is
+available at every call. End an exact terminal immediately.
+
+We first show that the search contains a tree of error at most
+$V_b(U)$ with probability at least $5/6$. This is automatic for
+a terminal or a constant minimizer. Otherwise use a minimizing
+pair $(j,c)$ in~\eqref{eq:proposal}. Given any particular
+proposal realizing $Z\le V_b(U)$, the probability that some
+reply lacks a good continuation is, by induction, at most
+\[
+                    2^j6^{-(j+1)}\le 1/18.
+\]
+The probability that no draw for the minimizing pair supplies a
+good proposal with all the needed continuations is bounded by
+\[
+           \left(1-\tfrac{17}{18}2^{j-c}\right)^{3\cdot2^{c-j}}
+           \le e^{-17/6}<1/6 .
+\]
+This proves the claim without requiring success simultaneously
+in every explored subproblem.
+
+For price $c$ the number of child searches is at most
+\[
+               3\cdot2^c\sum_{j=1}^c(j+1)
+               \le6c^2 2^c .
+\]
+Since $c^2\le4^{c-1}$ for $c\ge1$, the sum of these bounds
+divided by $32^c$ over $c\ge1$ is at most $1/2$.
+This proves the call bound by induction including the initial
+call. The output keeps just one child per reply and the ordinary
+leaf count follows as before.
+
+Use the mean estimates of Corollary~\ref{cor:approx} with
+$32^B$ in place of $8^B$. Except on probability $1/6$ every
+available tree has estimated error within $\xi/2$. Take the
+estimated minimum by the same recursion, also minimizing over
+the $j+1$ continuations for each reply. The two failure
+probabilities sum to at most $1/3$. Stored costs use the same
+sample denominator for all empirical means and powers of two
+for exact means and reply averages. Their bit lengths are
+polynomial in $n$, $B$ and $\log(2/\xi)$.
+\end{proof}
+
+For the full learning problem it would suffice to give a
+polynomial-time sampler satisfying
+\[
+                  V_B(\powers n)\le\eps/2
+                  \quad\text{with}\quad B=O(\log(2ns/\eps)).
+\]
+Establishing this inequality for every promised target is a
+separate question. The benchmark charges for the probability
+of useful proposals on all branches, including those of little
+uniform mass.
+
+\section{A decision tree with an interrupted scan}\label{sec:build}
+
+Here is the design. A collection of rare successes usually
+determines whether the answer is constant or is decided by a
+single majority vote. The individual trial bits have less
+influence than many bits in those votes. An extra rule, confined
+to a low tail of the number of trials started, uses a different
+set of variables. This rare rule dominates the polynomial
+frequencies. Its parameters are chosen so that even the variables
+used only in the rare part have inverse polynomial influence.
+
+\subsection{A small balanced gate}
+We recall the five-cycle of~\cite[Section~5.1]{forget}.
+Take five bits $x_i$ and five bits $y_i$, indexed modulo five.
+Write $X=\{i:x_i=1\}$ and put
+\[
+    A_i=\{i-1,i+1\},\qquad B_i=A_i\cup\{i\}.
+\]
+Define $F$ to return $y_i$ at $X=A_i$ or $B_i$, and to return
+$\ind\{|X|\ge3\}$ elsewhere. The only comparisons between
+a special pair and a special triple are $A_i\subset B_i$.
+This proves monotonicity. There are equally many replacements
+on either side of the threshold, so $\pr[F=1]=1/2$.
+For $y_i$ a pivotal setting fixes the other four controls to
+the pattern of $A_i$. For $x_i$ take the other four to have
+ones precisely at $i-2,i+2$. These events have probability
+$1/16$.
+
+Put $G_0(x)=x$ and form $G_h$ by applying $F$ to ten disjoint
+copies of $G_{h-1}$. Each output is a fair bit, uses $10^h$
+physical inputs and has each influence at least $16^{-h}$.
+Indeed an inner change matters exactly when the outer input
+is pivotal, independently of the inner event.
+
+\subsection{Trials, votes and marks}\label{sec:trials}
+Choose $\lambda\in(1,2)$ by
+\[
+                      (1+\lambda/2)e^{-\lambda}=1/2 .
+\]
+The left side is strictly decreasing for positive $\lambda$.
+Let $\ell$ tend to infinity, $u=2^{-\ell}$ and
+$k\sim\lambda/u$. For a choice using integer arithmetic take
+the last $k$ with
+$(1-u)^k+ku(1-u)^{k-1}/2\ge1/2$.
+This expression decreases in $k$, and substitution of
+$k=\floor{t/u}$ gives the required limit.
+
+Take $k$ independent rows of $\ell$ logical bits, each a fresh
+copy of $G_h$. A row is a \emph{trial}. It succeeds if every
+bit is one. The first bit is its \emph{mark}. Let $T$ be the
+sum of the marks. For now fix $h\ge20$ with
+$(7/8)^h<\gamma/3$, and put
+\[
+  d=\text{least odd integer at least }k10^h,\qquad
+  g=\floor{\frac{k}{A\sqrt d}} .
+\]
+Here $A$ is a sufficiently large constant depending on $\gamma$.
+Split the trials as evenly as possible among $g$ groups.
+Each group has a private vote, the majority of $d$ independent
+physical bits. All input blocks specified as fresh or private
+are pairwise disjoint.
+
+Write $C$ for the event that at least two groups have a successful
+trial. The increasing function $W$ returns zero if no group has
+a success, the vote of the successful group if there is just one,
+and one on $C$. These are the three cases used for
+influence comparisons in~\cite{wang,short}. The next modification
+makes the order of inspection matter to an exact learner.
+
+\subsection{A budget on the whole scan}
+Give every row an order starting with its mark. Let $S_t$ be
+the position of the first zero in row $t$, or $\ell$ if
+there is no zero. Define
+\begin{equation}\label{eq:cap}
+ m=2\ceil{\frac{6k}{\ell-2}},\qquad
+ B=2k+\frac{m(\ell-2)}{2},\qquad
+ O=\ind\left\{\sum_{t=1}^k S_t>B\right\}.
+\end{equation}
+For large $k$, $2\le m\le k-1$ and $8k\le B\le9k$.
+All lengths are increasing in the logical bits.
+Set $C'=C\lor O$ and $W'=W\lor O$, so $C'\le W'$.
+If another question is needed after $B$ logical tests, we
+know $O=1$. The precise value of the cap makes this comparison
+informative about the hidden orders.
+
+\begin{lemma}\label{le:overflow}
+The event $O=1$ has probability $\exp(-\Omega(k))$ or less.
+One can compute $T,C',W'$ with at most $B$ logical tests
+and at most one vote. The marks can all be read first.
+\end{lemma}
+\begin{proof}
+In an ordinary row-by-row scan through the first zero or the
+end, overflow implies fewer than $k$ zeros in the first $B$
+answers. These answers are fresh fair bits, padding a shorter
+scan with unused randomness. The binomial tail gives the bound.
+For any interleaving respecting the order within each row, the
+number of tests to finish would be $\sum S_t$. Asking all the
+marks first simply counts one of those tests per row. A further
+request after $B$ tests certifies overflow. Otherwise we know
+all successful groups and can read the one vote if necessary.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1pt,y=-1pt]
+ \node[head,anchor=west] at (0,0){Ask every mark};
+ \node[head,anchor=west] at (182,0){Continue through the first zero};
+ \foreach \y/\row in {24/1,47/2,70/3,93/4}{
+   \node[lab,anchor=east] at (41,\y){Row \row};
+   \foreach \i in {0,...,4}{
+    \draw[thinlink,rounded corners=2pt] (58+27*\i,\y-8) rectangle ++(21,16);}}
+ \foreach \y/\s in {24/1,47/0,70/1,93/1}{
+   \filldraw[fill=ice,draw=sea,rounded corners=2pt] (58,\y-8) rectangle ++(21,16);
+   \node[lab] at (68.5,\y){\s};}
+ \foreach \i/\y/\s in {1/24/0,1/70/1,2/70/1,3/70/0,1/93/1,2/93/1,3/93/1,4/93/1}{
+   \node[lab] at (68.5+27*\i,\y){\s};}
+ \node[lab,anchor=west] at (205,24){2 tests};
+ \node[lab,anchor=west] at (205,47){1 test};
+ \node[lab,anchor=west] at (205,70){4 tests};
+ \node[lab,anchor=west] at (205,93){5 tests, success};
+ \draw[branch] (303,15)--(310,15)--(310,101)--(303,101);
+ \node[head,align=center] at (356,58){12 tests\\in all};
+ \draw[on] (54,13)--(54,104);
+\end{tikzpicture}
+\caption{A short scan to illustrate the accounting. Blank
+positions are unread. A cap of eleven here would settle overflow
+before the last test, whatever its answer.}
+\label{fig:scan}
+\end{figure}
+
+\subsection{A rare layer with many addresses}
+Let $a$ be the largest integer with $\pr[T\le a]\le k^{-8}$.
+For large $k$,
+\begin{equation}\label{eq:layer}
+        k/3\le a<k/2,\qquad \pr[T=a]\ge k^{-10}.
+\end{equation}
+Indeed the tail up to $\ceil{k/3}$ is exponentially small and a
+median is $\floor{k/2}$. The sum up to $a+1$ exceeds $k^{-8}$
+and is at most $2(k+1)$ times the mass at $a$ by adjacent ratios.
+
+Take $M=2^r$ with $r\le2\log k$, where $r$ will grow with $k$.
+Assign one of $M$ labels to each setting of the marks of weight
+$a$. We need more than just many labels. They must survive when
+a tree has already restricted some trials.
+
+\begin{lemma}\label{le:labels}
+The labels can be chosen deterministically in polynomial time
+in $k$ with the following properties. Write
+\[
+             U_j=\ind\{T=a,\ \text{label }j\}\, C'.
+\]
+After any partial assignment touching at most $k/16$ trials,
+each $U_j$ is still nonzero as a function. Also
+$\pr[U_j=1]\ge k^{-21}$ before any restriction.
+\end{lemma}
+\begin{proof}
+Form $\floor{k/2}$ disjoint pairs of mark positions. Give each
+pair a column in $\mathbb F_2^r$. Choose the columns so that
+deleting any $\floor{k/16}$ of them leaves a spanning set.
+Independent uniform columns work with positive probability.
+For each nonzero linear functional the number of ones on these
+columns has the binomial law with parameter $1/2$. Its lower
+tail up to $k/16$ is exponentially small. There are fewer than
+$2^r\le k^2$ functionals to check. The construction can choose
+columns one at a time, minimizing the conditional expected
+number of failed checks. Each candidate value uses only
+binomial sums for the unfinished columns. The final count is
+an integer below one.
+
+Add the columns modulo two for which the first endpoint of the
+pair has mark one. Use the resulting vector as the label.
+Complete any partially seen trials consistently. Among pairs
+unaffected by those trials, choose $r$ independent columns.
+Reserve one mark in each chosen pair and fill all remaining
+positions to achieve weight $a$. This is possible before
+deciding which endpoint to use, by~\eqref{eq:layer} and
+$r=O(\log k)$. Decide the endpoints to produce the desired
+label. At least $a-k/16$ of the selected marks are on untouched
+trials. Since each group has $o(k)$ trials, we can complete two
+of them to successes in different groups. This gives $C'=1$.
+
+For the probability estimate fix $r$ independent pairs initially.
+Any choice of $a-r$ marks outside those pairs extends to each
+label. The ratio
+\[
+                 \binom{k-2r}{a-r}\Big/\binom{k}{a}
+\]
+is at least $16^{-r}$. Remove one prescribed marked and one
+prescribed unmarked position $r$ times, each time paying two
+factors at least $1/4$. Given any resulting marked set, two
+designated marked trials in different groups succeed with
+probability $(2u)^2$. Thus the desired mass is at least
+$k^{-10}16^{-r}(2u)^2\ge k^{-21}$ for large $k$.
+\end{proof}
+
+\subsection{What a label selects}\label{sec:packets}
+There are $N=k\ell10^h+gd$ bits so far. Choose a positive
+integer $b$ and put
+\[
+ H=N+3b+r+5,\qquad \Delta=32KH,\qquad L=2^b .
+\]
+Require $b\ge26\log k$ and $L\ge\Delta M$.
+For each $1\le j\le M$ make a separate block $P_j$ with
+$2b$ address bits and
+\begin{equation}\label{eq:width}
+                     t_j=L+\Delta(M-j)
+\end{equation}
+data bits. Its output is zero below $b$ address ones and one
+above $b$. At weight $b$ reserve one address for the OR of all
+its data bits. Assign each data bit a private address returning
+that bit. Return zero on unused middle addresses.
+There is room since $\binom{2b}b\ge4^b/(2b+1)$ and $t_j\le2L$.
+
+Define the target by
+\begin{equation}\label{eq:target}
+ f=\begin{cases}
+       0 & T<a,\\
+       C' P_j & T=a\text{ with label }j,\\
+       W' & T>a.
+    \end{cases}
+\end{equation}
+This function is increasing. The middle layers are antichains
+in their respective address bits, $C'\le W'$, and for fixed
+marks every remaining function is increasing. In a monotone
+change preserving the number of marks, the set of marks cannot
+change. We shall use the estimates
+\begin{equation}\label{eq:rare}
+          ML\le n\le4ML,\qquad
+          \pr[f\ne W]\le k^{-8}+\pr[O=1]\le2k^{-8}.
+\end{equation}
+
+\begin{lemma}\label{le:size}
+The minimum exact ordinary tree size satisfies
+\[
+     \max\{b,d-\log(d+1)\}\le D
+          \le B10^h+\max\{d,3b+2\}.
+\]
+\end{lemma}
+\begin{proof}
+Evaluate the scan of Lemma~\ref{le:overflow}, postponing
+the vote. At most $B10^h$ physical bits suffice. Each completed
+path needs at most one majority of $d$ bits or one block $P_j$.
+In the latter case all $2b$ address bits can be read, followed
+by a literal, a constant or an OR with at most $2L+1$ leaves.
+Multiply these bounds on copies to get the upper estimate.
+
+To expose a majority, take all marks positive, let one trial
+succeed and give every other trial a zero in the second position.
+Here $\ell+2(k-1)<B$. To expose an OR of at least $L$ bits use
+Lemma~\ref{le:labels} and the reserved address. Distinct minimal
+positive inputs reach distinct leaves in any exact tree of an
+increasing function. Otherwise their intersection would reach
+the same positive leaf. The two restrictions therefore require
+at least $\binom d{(d+1)/2}\ge2^d/(d+1)$ leaves and at least
+$L$ leaves, respectively.
+\end{proof}
+
+\subsection{Influences at the root}
+We record the separations used for learning. Write $q_i$ for
+the probability that group $i$ alone succeeds in the uncapped
+experiment. In this paper a successful group means that some
+trial in it succeeds. If it has $t$ trials then
+\[
+ q_i=(1-u)^{k-t}(1-(1-u)^t)=\Theta(1/g)
+\]
+uniformly in $i$. This follows also by counting a single success
+for the lower bound and using $tu$ for the upper bound.
+The constants can be taken independent of $A$ when $g\to\infty$.
+Each vote bit in $W$ therefore has influence at least
+$c_1/(g\sqrt d)\ge c_1 A/k$ for an absolute $c_1>0$,
+by the central binomial estimate. A physical trial bit in $W$
+has influence between
+\begin{equation}\label{eq:trial-range}
+  16^{-h}(2u)(1-u)^{k-1}/2
+        \quad\text{and}\quad 2u .
+\end{equation}
+For the lower bound use a pivotal inner edge, the other
+$\ell-1$ logical bits of the trial, failure of all other trials,
+and a positive group vote. For the upper bound those $\ell-1$
+bits must all be positive. Passing to $f$ changes either
+influence by at most $4k^{-8}$, by counting both endpoints
+in~\eqref{eq:rare}.
+
+Within $P_j$ each data bit has influence between $2^{-2b}$ and
+$2^{1-2b}$ by its two possible addresses. Each address bit has
+influence at least $1/(8b)$. The other $2b-1$ address bits have
+weight $b$ with probability at least $1/(2b)$. At least half of
+these settings avoid the reserved address, and then the lower
+answer is zero with probability at least $1/2$. The upper
+answer is one. In the full target the block influences are
+multiplied by $\pr[U_j=1]$. They lie between
+$k^{-21}2^{-2b}\ge n^{-3}$ and $k^{-8}$.
+
+Consequently for $A$ sufficiently large the three kinds of bits
+appear in order of decreasing influence as votes, trials, and
+finally the blocks $P_j$. The two gaps are larger than $n^{-2}$,
+and every influence is at least $n^{-3}$. The bounds hold also
+when $h$ grows as in Section~\ref{sec:choices}.
+
+\section{Recovering a hidden order}\label{sec:recover}
+
+We now give the exact learner of Theorem~\ref{th:main}.
+The input contains no formula, order, partition, group labels,
+address map or list of relevant variables. The difficulty with
+querying every trial bit is that there are $k\ell10^h$ of them.
+The logarithm of the allowed size can be only of order $k10^h$.
+The cap saves a factor of order $\ell$. The learner has to find
+a scan that makes this saving.
+
+\subsection{Numerical guesses}
+Let $t=\ceil{\log(2s)}$. Enumerate the positive integers
+$k,\ell$, a height $h$, a layer $a$, and the number of bits to
+skip before the trial bits in influence order. They are all at
+most $n$. Compute $m,B$ from~\eqref{eq:cap}. Discard choices
+violating
+\begin{equation}\label{eq:screen}
+ \ell\ge3,\quad 2\le m\le k-1,\quad
+ k\ell10^h\le n,\quad
+ \ell 10^h\le24t,\quad B10^h\le24t .
+\end{equation}
+The correct values pass by Lemma~\ref{le:size}. The symbols
+$d,g$ and $A$ need not be supplied. We explain the search on the
+correct guess. For any guess abort on failure of the required
+partition sizes, local tests or work bounds. Use new random bits
+on each guess. Only the chance of failure on the correct guess
+needs to be controlled.
+
+\subsection{Finding trials}
+Estimate the influence order to accuracy $n^{-2}/3$ in the
+individual scores. After the guessed number of bits, take the
+next $k\ell10^h$. By the gaps in Section~\ref{sec:build}
+these are exactly the trial bits on the accuracy event.
+
+For each pair inside this interval, fix all other bits uniformly
+and query the four corners. Let $p_{ij}$ be the probability of
+a two-variable AND or OR. For an increasing function this is
+exactly the probability that both coordinates are relevant on
+the resulting square.
+
+\begin{lemma}\label{le:cluster}
+Using estimates of $p_{ij}$ within $n^{-2}/3$, join pairs whose
+estimate exceeds $k^{-3/2}$. The connected components are the
+trials.
+\end{lemma}
+\begin{proof}
+For $W$, dependence on bits in two different trials requires all
+other logical positions in both trials to be one. Its probability
+is at most $4u^2$. For two different logical positions of one
+trial, an AND is exposed with probability at least
+\[
+          16^{-2h}\,4u(1-u)^{k-1}/2.
+\]
+Use pivotal edges in the two slots, ones elsewhere in the trial,
+failure of every other trial, and a positive vote in its group.
+Passing to $f$ changes the probability by at most $8k^{-8}$,
+by a union bound on the four corners. The two bounds lie on
+opposite sides of $k^{-3/2}$ with gaps greater than the
+estimation tolerance. For the growing heights used below,
+$16^{2h}=o(\sqrt k)$ still holds. Edges across distinct positions
+within a trial suffice to connect all its bits, regardless of
+the edges within a position.
+\end{proof}
+
+One can use $100n^5$ samples per estimate here and in the
+ordering step. Hoeffding's inequality and a union bound over at
+most $n^2+n$ estimates give failure probability $o(1)$.
+The squared mixed difference of the four answers is the
+indicator needed for the pair estimates.
+
+\subsection{Learning one trial as a function}
+For each recovered trial, sample $n^2$ independent uniform
+settings of all the bits outside it. For each setting obtain
+the full table on the trial, discarding constants. A corner
+test suffices to recognize a constant. Take the most frequent
+nonconstant table.
+
+For $W$, each nonconstant table is the AND of the logical slots
+in this trial. It occurs with probability at least
+$(1-u)^{k-1}/2$ by failure of the other trials and a positive
+vote. We need agreement of \emph{entire tables} for the actual
+target. Remove this trial from the mark count and the length
+sum. If the remaining marks exceed $a$ and the remaining
+length sum is at most $B-\ell$, then the two tables coincide
+for every filling of the missing trial. Failure of the first
+condition has probability at most $2k^{-8}$, since the missing
+mark is independently zero half the time. Failure of the second
+has probability $\exp(-\Omega(k))$ or less by the stopped scan
+with limit $B-\ell$. This proves recovery on every trial with
+probability $1-o(1)$ by concentration of the two counts, good
+nonconstant tables and corrupted settings. No union bound over
+entries in the table is needed.
+
+\begin{lemma}\label{le:components}
+The table of an AND of disjoint copies of $G_h$ determines
+their individual variable sets and tables in time polynomial
+in the length of the given table.
+\end{lemma}
+\begin{proof}
+A minimal zero certificate is a minimal set of coordinates
+whose zeros force output zero. List these from the maximal
+zero inputs of the table. Join two variables when a certificate
+contains them both. In a disjoint AND, the certificates are
+exactly the certificates of the individual factors.
+
+For $F$ the graph is connected. The three controls outside
+any adjacent pair form a minimal zero certificate. The adjacent
+pair cannot itself trigger an answer one, and adding any other
+control admits a one with all $y$'s positive. These triples
+connect the five controls. Every $y_i$ is relevant and belongs
+to some minimal zero certificate, obtained by minimizing the
+zeros at the low end of a pivotal edge. Each such certificate
+contains a control since all controls positive suffice for one.
+
+In a disjoint increasing substitution one can take a minimal
+zero certificate in the outer gate and replace each participating
+slot by any minimal zero certificate of its child. The result
+forces zero. Setting every unpinned bit to one shows minimality,
+since deleting one pin changes a necessary slot. Thus an outer
+edge links every pair of physical bits across the two slots,
+by choosing child certificates containing the desired bits.
+This proves connectivity for $G_h$, with the single bit as
+base case. The components of the table graph are therefore
+the factors. Set the other factors to one to read each table.
+\end{proof}
+
+\subsection{Finding the first slot}
+A logical bit can now be set to either value using a physical
+corner. To identify the mark in one trial, set $a$ other trials
+entirely to one, all remaining other trials to zero and all
+bits outside the trials to zero. The $a$ successes include two
+groups because $a\ge k/3$ and no group has that many trials.
+The oracle on this slice returns precisely the missing mark.
+If it is zero, $T=a$ and every block $P_j$ is zero. If it is
+one, $T>a$ and $W'=1$. Testing the slots one at a time
+identifies the mark.
+
+\subsection{The other slots}
+The next comparison uses inputs on which every trial fails.
+We deliberately keep the order-dependent part of the target
+even though it almost never occurs on uniform inputs.
+
+\begin{lemma}\label{le:order}
+After the marks are known, polynomially many membership queries
+suffice to find all remaining orders with probability $1-o(1)$.
+\end{lemma}
+\begin{proof}
+Set all marks to one and make every trial fail in its suffix.
+The output is now exactly the overflow indicator.
+Put $w=\ell-2$. In the trial to be ordered use exactly one
+suffix zero, at the candidate slot. Its unknown position is
+$2+v$ with $0\le v\le w$. Choose $m$ other trials. In each
+of these put a single zero independently and uniformly among
+its $\ell-1$ suffix slots. Set every unmentioned suffix to
+all zeros. The oracle reports
+\begin{equation}\label{eq:order}
+                \ind\{X+v>mw/2\},
+\end{equation}
+where $X$ is a sum of $m$ independent uniforms on
+$\{0,\ldots,w\}$. We need not know their values. Use the same
+background for every candidate in the trial being ordered.
+The answers are then nondecreasing in $v$, even before any
+averaging. See Figure~\ref{fig:order}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1pt,y=-1pt]
+ \node[head,anchor=west] at (0,0){Background};
+ \foreach \i/\p in {0/2,1/3,2/4,3/5}{
+   \node[lab] at (125+38*\i,0){Slot \p};}
+ \foreach \j/\z in {0/2,1/1,2/0}{
+  \node[lab,anchor=west] at (0,23+23*\j){$X=mw/2\ifnum\z>0-\z\fi$};
+  \foreach \i in {0,1,2,3}{
+    \ifnum\i>\z
+      \filldraw[draw=sea,fill=ice,rounded corners=2pt] (110+38*\i,14+23*\j) rectangle ++(30,18);
+      \node[lab] at (125+38*\i,23+23*\j){1};
+    \else
+      \draw[thinlink,rounded corners=2pt] (110+38*\i,14+23*\j) rectangle ++(30,18);
+      \node[lab] at (125+38*\i,23+23*\j){0};
+    \fi}}
+ \draw[branch] (106,86)--(257,86);
+ \node[head,anchor=west] at (0,98){Total};
+ \foreach \i in {0,1,2,3}{\node[head] at (125+38*\i,98){\i};}
+ \draw[thinlink] (276,12)--(276,102);
+ \node[lab,align=left,anchor=west,text width=99pt] at (288,55)
+ {The columns arrive\\in unknown order.\\Sort by the number\\of positive answers.};
+\end{tikzpicture}
+\caption{Ordering four suffix slots. In this example one
+background separates each adjacent pair. Neither the background
+sum nor the initial slot positions are given to the learner.}
+\label{fig:order}
+\end{figure}
+
+Positions $2+v$ and $3+v$ separate when $X=mw/2-v$.
+The first $m-2$ terms reach their midpoint with probability at
+least $1/((m-2)w/2+1)$. Indeed, split them in half, reflect the
+second sum about its midpoint, and use that the collision
+probability of a distribution on $q$ points is at least $1/q$
+by Cauchy--Schwarz. This also works for $m=2$. The last two
+terms can take values $0,w-v$ with probability $(w+1)^{-2}$.
+The product is an inverse polynomial lower bound. Hence $n^5$
+backgrounds per trial suffice by a union bound, since
+$mw=O(k)$ and $k,\ell\le n$. Distinct totals identify the order.
+One may stop as soon as all totals differ.
+
+To draw an exact uniform suffix slot from fair bits, use the
+smallest power-of-two range containing the choices, discarding
+out-of-range draws. Abort the guess after $n$ consecutive
+failures at any draw. Each attempt has success probability at
+least one half and there are only polynomially many such samples.
+This extra failure probability is $o(1)$.
+\end{proof}
+
+\subsection{Writing every branch}
+The learner now builds the scan in Lemma~\ref{le:overflow}.
+Ask all raw inputs of a logical slot when the slot is needed.
+After the marks, any order respecting every recovered suffix is
+valid. Stop this phase when the scan finishes or when $B$ slots
+have been read. If anything is still needed we know the cap
+would be exceeded. There is no need to identify successful
+groups, interpret the label map or reconstruct the blocks.
+
+On each resulting subcube the true residual is constant, a
+majority, or one $P_j$. For the majority its $d$ bits form
+an initial interval with gap at least $n^{-2}$ to the other
+bits, all irrelevant. For $P_j$ the first $2b$ address bits
+form such an interval by the bounds in Section~\ref{sec:packets}
+and the subsequent influence estimates. After their answers
+the terminal is a literal, an OR or a constant. The same gap
+works when all other bits are absent. Apply Theorem~\ref{th:plan}
+on that subcube with precision $n^{-2}$ and budget $8t$,
+enough for either interval by Lemma~\ref{le:size}.
+
+Repeat the search independently up to $50t$ times at each end,
+keeping the first success. There are at most $2^{24t}$ ends.
+The conditional failure bound over all ends of the correct scan
+is at most $2^{24t}3^{-50t}$. Together with the preliminary
+estimates this gives probability at least $2/3$ for large $k$.
+A wrong guess may terminate the algorithm early only with an
+exact answer. Indeed the scan, even in the wrong order, partitions
+the cube. Every accepted continuation has passed the monotone
+terminal checks. If all guesses fail, report failure.
+
+All estimates and numbers of sampled settings in the preliminary
+steps are bounded by fixed polynomials in $n$. The work per
+trial table is polynomial in $n$ and $2^{\ell 10^h}$, hence in
+$n,s$ by~\eqref{eq:screen}, including on incorrect guesses.
+Require every proposed partition and table to have the prescribed
+sizes, and discard any scan exceeding $24t$ physical questions
+on a path. The number of guesses is polynomial in $n$.
+Each output has at most
+\begin{equation}\label{eq:leaves}
+                 2^{24t}(n+1)2^{8t}=(n+1)2^{32t}
+\end{equation}
+leaves. The time to search all ends, including unsuccessful
+attempts and copies on the rarest branches, is thus polynomial
+in $n,s$. This proves the constructive assertion.
+
+\section{Why the polynomial points elsewhere}\label{sec:frequency}
+
+This section concerns the polynomial of the actual restriction,
+even if a simpler function agrees with it almost everywhere.
+We need two facts. Every unexamined copy of $G_h$ spreads its
+mass among many variables. At the same time, one of the blocks
+$P_j$ has a large set of variables that score highly for
+\emph{every} frequency in the theorem.
+
+\subsection{Incidence at a given degree}
+For a family of weighted sets call the share of weight containing
+a bit its incidence. A degree layer consists of the sets of one
+cardinality, using weights before multiplication by $w(|S|)$.
+We consider only nonempty layers.
+
+\begin{lemma}\label{le:gate}
+Suppose an unrestricted copy of $G_h$ enters a larger Boolean
+function only through its answer. In any permitted basis, field
+and degree layer, the incidence of any one of its physical bits
+is at most $(5/6)^h$. This holds for supports and shadows, and
+for actual real supports weighted by $|c_S|^p$ for any $p\ge0$.
+The same conclusion holds for~\eqref{eq:score}.
+\end{lemma}
+\begin{proof}
+For $F$, differentiation in $y_i$ gives the indicator of the
+specified pattern in the four controls other than $x_i$.
+There are no terms with two $y$'s or with both $x_i,y_i$.
+The coefficient on all five controls is obtained by setting
+the $y$'s to zero. Inclusion and exclusion at degrees three,
+four and five gives $5-5+1=1$. Thus the only degree-five
+supports are
+\begin{equation}\label{eq:high}
+      \{x_1,\ldots,x_5\},\qquad
+      \{y_i\}\cup\{x_j:j\ne i\}\quad(1\le i\le5).
+\end{equation}
+All six have magnitude one over the reals on bit inputs, and
+remain nonzero over every permitted field. Changing to signs
+scales the highest coefficients by a common power of two
+in the denominator.
+
+Each control has incidence $5/6$ in this layer. At lower
+degrees at most four controls occur in a set. Cyclic symmetry
+makes the five incidences equal, so each is at most $4/5$.
+The same argument gives at most $1/5$ for any $y_i$ at all
+degrees. This proves the claim for one gate, including the
+shadow, where the full sets of~\eqref{eq:high} persist and the
+same symmetry applies.
+
+For bit inputs each child has zero constant coefficient.
+For signs use the signed output $2G_{h-1}-1$ in the substitution.
+Its constant coefficient is zero by balance, also in nonzero
+characteristic whenever two is invertible. Thus every product
+of chosen nonzero child terms records exactly the outer
+support by the blocks met. There is no further cancellation.
+A change of the overall output convention to signs scales
+all the nonempty terms by the same factor.
+
+For the shadow, a set belongs precisely when the blocks met
+form an outer shadow member and each nonempty part belongs
+to the corresponding child shadow. In fact, extend the block
+set to an outer support, extend its required parts to child
+supports and use arbitrary nonempty terms in the added blocks.
+The resulting product witnesses membership. The converse
+follows by reading any witnessing product.
+
+Condition on a positive total degree and the number of blocks
+met. Every outer set of that size admits the same distribution
+of inner degrees because the children are identical copies.
+Consequently its relative weight is its own original weight
+in its layer. This statement includes coefficient powers since
+the coefficient factors multiply. A given slot is therefore
+met with probability at most $5/6$. Conditional on the outer
+set and the individual degrees, apply induction to the inner
+part. Multiplication gives $(5/6)^h$, starting with one for
+a literal.
+
+Finally write the larger function as $U+G_h V$ over the other
+variables. A term meeting the block pairs a nonempty inner
+term with a term of $V$, without cancellation. The corresponding
+nonempty shadow parts pair freely with the shadow of $V$.
+Condition on the outside part and the inner degree and use the
+preceding estimate. Degree zero contributes no incidence.
+Averaging layers proves the score bound.
+\end{proof}
+
+\subsection{A block that outweighs all other terms}
+Say a trial has been \emph{touched} when any of its physical
+bits has been queried. A block $P_j$ is \emph{live} if its
+reserved address is still possible and none of its data bits
+has been observed to be one. A smaller live block below means
+one with a larger index, hence fewer original data bits.
+
+\begin{lemma}\label{le:mass}
+Consider any restriction touching at most $k/16$ trials and
+testing fewer than $\min(M,H)$ physical bits. There are at
+least $L/2$ untested data bits in a single block such that
+for every permitted individual frequency each has score at
+least $128/257$.
+\end{lemma}
+\begin{proof}
+There is an untouched block. Choose the live block of least
+index, say $P_j$. Write $m_0$ for its number of free data
+bits, so $m_0\ge L-H\ge L/2$. Each smaller live block has at
+most $m_0-\Delta+H$ free data bits. In every block that is no
+longer live, the restriction uses data only through constants
+and literal answers at individual addresses. Its data degree
+is at most one.
+
+The identity
+\begin{equation}\label{eq:linear}
+         f=\ind\{T>a\} W' +\sum_{i=1}^M U_i P_i
+\end{equation}
+holds over all the fields in question. In particular no term,
+or subset of a term, meets two different blocks $P_i$.
+Here the first $N$ physical variables, comprising trials and
+votes, are outside all these blocks.
+
+Call members using at least two data bits of $P_j$ the main
+family. These members can come only from the reserved
+address. In actual supports their terms factor as a term of
+$U_j$, a term of the indicator of the restricted address, and
+a term of the residual OR. Each data subset of cardinality at
+least two occurs for each admissible outside part. Indeed the
+bit polynomial of the OR is $1-\prod(1-x_i)$, and in signs
+it is $1-2^{-m_0}\prod(1-z_i)$ with $z_i=2x_i-1$.
+Every nonempty coefficient is nonzero over the permitted
+fields, with the same magnitude within either real expansion.
+The same freedom of data subsets holds in the shadow by
+taking subsets of witnessing terms. For fixed outside part,
+adjoining a particular missing data bit gives an injection
+into the sets containing it and cannot decrease weight.
+Each of the $m_0$ bits thus has at least half the main weight.
+
+We next compare the other members to the main family.
+It would not suffice to bound the \emph{number} of these other
+members. A weight function could concentrate entirely at the
+largest degree. We give a comparison that never decreases
+cardinality and accounts for the coefficient powers.
+
+Separate the remaining sets according to the one block they
+meet, or none, and according to whether they use at least two
+data positions. There are at most $2(M+1)$ categories.
+In a category using at least two data positions let $v$ be
+the free data count of that smaller live block. Otherwise
+let $v=0$. In both cases put $z=m_0-v$. We have
+\begin{equation}\label{eq:space}
+                         z\ge(32K-1)H .
+\end{equation}
+For $v=0$ this follows from $m_0\ge L-H$. Within one category
+encode a set by the following binary strings.
+\begin{itemize}
+\item Use $N$ incidence bits for the trial and vote positions,
+then $2b$ incidence bits for the local address positions.
+Zero-fill absent positions.
+\item If $v>0$ use the full $v$-bit incidence string of the free
+data. If $v=0$ use one presence bit and $b+2$ index bits
+for the possible single data bit. A missing bit uses index zero.
+\end{itemize}
+This code is injective in the fixed category. The presence bit
+ensures that the number of ones is at least the set size.
+Pad with zeros to length $H+v$. Now append two compulsory ones
+and $z-H-2$ arbitrary bits. Read all $m_0$ bits as a subset
+of the main data positions. Complete the image by the full
+set of free address positions of $P_j$ and any one fixed support
+of the restricted $U_j$. Such a support exists by
+Lemma~\ref{le:labels}, including the possibility of an empty
+support. A point indicator on the remaining address bits has
+a nonzero full term. Every image is a genuine main member, and
+the same construction works in the shadow.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1pt,y=-1pt]
+ \node[head,anchor=west] at (0,0){One category outside the main family};
+ \draw[fill=ice,draw=sea] (2,16) rectangle (188,42);
+ \draw[fill=sand,draw=rust] (188,16) rectangle (226,42);
+ \draw[fill=stone!8,draw=stone] (226,16) rectangle (397,42);
+ \node[lab] at (95,29){The original set, encoded};
+ \node[head] at (207,29){1\ 1};
+ \node[lab] at (311.5,29){Arbitrary padding};
+ \node[lab] at (95,55){$H+v$ bits};
+ \node[smalllab] at (207,55){2 bits};
+ \node[lab] at (311.5,55){$z-H-2$ bits};
+ \draw[branch] (2,66)--(2,71)--(397,71)--(397,66);
+ \node[head] at (199.5,86){One subset of the $m_0$ main data positions};
+\end{tikzpicture}
+\caption{Reading the image from left to right recovers the set
+and the padding word once the category is fixed. Two compulsory
+bits keep the image out of the degree-one part. The widths are
+schematic.}
+\label{fig:inject}
+\end{figure}
+
+The construction is injective jointly in the original set and
+the arbitrary bits within each category. Each set has
+$2^{z-H-2}$ such images of at least its own size.
+In the real bit basis the image coefficient is a nonzero integer.
+The original coefficient has magnitude at most $2^H$. Indeed
+a term using at least two data bits factors as above, with OR
+coefficient of magnitude one and the other factors using at most
+$N+2b$ positions. For at most one data bit use the elementary
+inclusion-exclusion bound $2^{N+2b+1}$ on the coefficient.
+
+In the real sign basis the image coefficient has magnitude at
+least $2^{-N-2b-m_0}$ by the denominator of a nonzero Fourier
+coefficient on at most $N$ bits and the two product factors.
+The other coefficient has magnitude at most $2^{-v}$, using
+the OR expansion when $v>0$ and the trivial bound one otherwise.
+After applying the permitted powers and nondecreasing size weights,
+the mass of this category is at most the following multiple of
+the main mass
+\begin{equation}\label{eq:factor}
+  2^{H+2-z}\max\{2^{KH},2^{(1-1/K)(H+z)}\}
+                       \le 2^{-10H}.
+\end{equation}
+Indeed the exponents on the left are at most
+$(2-31K)H+2$ and $-30H+2$ by~\eqref{eq:space}.
+For simple counting and for shadows the maximum can be replaced
+by one. This comparison also holds for zero total main mass,
+so the assumed positive denominator implies positive main mass.
+Summing over categories gives at most $1/256$ times that mass.
+The desired share is at least $(1/2)/(1+1/256)$.
+\end{proof}
+
+\begin{corollary}\label{cor:hidden}
+At every restriction in Lemma~\ref{le:mass}, the same $L/2$
+or more positions strictly outrank every bit of every untouched
+trial for all frequency scores. Each such trial bit has score
+less than $\gamma/3$ times the minimum score among those positions.
+\end{corollary}
+\begin{proof}
+Each physical bit of an untouched trial is inside an untouched
+$G_h$ entering only through its answer. Apply Lemma~\ref{le:gate}
+and use, for $h\ge20$,
+\[
+      2(257/256)(5/6)^h < (7/8)^h < \gamma/3 .
+\]
+The first inequality follows at $20$ by taking powers and then
+by the ratio of the bases. The comparisons hold for each
+individual frequency against the same positions, so they add
+with nonnegative multipliers.
+\end{proof}
+
+\section{What an adaptive tree can see}\label{sec:path}
+
+We now turn to the influence option. At a typical early node
+there are many untested vote bits more influential than any
+bit of an untouched trial. We will compare a tree to a predictor
+that is told every vote bit and every bit of all the $P_j$.
+The predictor may even see an entire trial on its first contact.
+The cost is that it can see only a few trials.
+
+We give the probability argument, adapting the stopped-path
+methods of Wang~\cite[Appendix~L]{wang} and~\cite[Section~2]{short}.
+All conditional probabilities used for scores are on the true
+prefix subcube. In particular we do not give a query rule
+probabilities conditioned on future success of the comparison.
+
+Fix small constants $\eta_0,c_0>0$ and put
+\[
+       E=\floor{\eta_0 k},\quad
+       J_0=\floor{c_0gd},\quad Q=\min\{M,J_0\}.
+\]
+We use $\eta_0<1/64$, $c_0<1$, so $Q<H$.
+Stop a proposed tree upon its own termination, at $Q$ tests,
+or just before it touches trial $E+1$, whichever is first.
+We include the prefix just before any of these stops.
+
+\subsection{A comparison holding throughout the path}
+For an event of probability $p$, the probability that its
+conditional probability ever exceeds $\beta>0$ is at most
+$p/\beta$. Indeed the first such prefixes are disjoint, and
+summing their contributions to the event proves the bound.
+By~\eqref{eq:rare}, except on mass at most $2k^{-6}$,
+every prefix has conditional probability at most $k^{-2}$
+of $f\ne W$. Thus influences at a prefix differ from their
+values in the corresponding restriction of $W$ by at most
+$2k^{-2}$. Every bit of an untouched trial has influence at
+most $2u$ in the latter restriction, since the other logical
+positions of that trial are still independent fair bits.
+
+Let $\mathcal B$ be the fixed event that some trial contacted
+before stopping succeeds. At first contact the new trial is
+unread, so $\pr[\mathcal B]\le Eu$. Except on probability
+$4Eu$, the conditional probability of $\mathcal B$ never
+exceeds $1/4$. At each such prefix the chance that any of the
+already contacted trials succeeds is at most $1/4$. This last
+event uses only bits of these trials.
+
+\begin{lemma}\label{le:stable}
+There are absolute constants $\alpha_0,c_2>0$ with the
+following property. With probability $1-o(1)$, in at least
+$7g/8$ of the votes, every free bit continues to have influence
+at least $c_2/\sqrt d$ within its vote at all prefixes through
+$\floor{\alpha_0 d}$ queries to that vote.
+\end{lemma}
+\begin{proof}
+Supply each vote with its own independent stream of fair signs.
+Assign the next sign whenever a fresh input of that vote is
+queried. Complete each unread part in fixed order at the end.
+This generates uniform inputs under adaptive interleaving.
+If a stream's partial sum crosses $\sqrt d/4$ in magnitude by
+time $\floor{\alpha_0d}$, its squared value at the first crossing
+is at least $d/16$. Stop the squared sum at the crossing or that
+time limit. Its expectation is the expected number of steps,
+at most $\alpha_0 d$, by the conditional mean-zero increments
+of the sign sum. Thus the crossing probability is at most
+$16\alpha_0$. Choose $\alpha_0$ with $16\alpha_0\le1/32$.
+Independence of the initial streams gives the stated count with
+probability $1-o(1)$.
+
+If $t$ positions in one such vote have been read with sum $s_0$,
+a free bit is pivotal exactly when the remaining $d-t-1$
+other signs sum to $-s_0$. Parity agrees since $d$ is odd.
+The number of signs is of order $d$ and $|s_0|\le\sqrt d/4$.
+The central binomial estimate gives mass of order $1/\sqrt d$
+in the middle. Moving $O(\sqrt d)$ places from the middle
+multiplies by a product of $O(\sqrt d)$ ratios each at least
+$1-O(1/\sqrt d)$, proving the lower bound.
+\end{proof}
+
+For small enough $c_0$, fewer than $g/8$ votes have more than
+$\alpha_0d$ probes before $Q$. Fewer than $g/8$ groups can
+have lost more than half their trials to contacts, since the
+groups have $(1+o(1))k/g$ trials and $E\le k/64$.
+Consequently at least $g/2$ groups retain the conclusion of
+Lemma~\ref{le:stable} and have at least $k/(3g)$ untouched trials.
+For each of them the conditional probability of being the only
+successful group is at least
+\begin{equation}\label{eq:unique}
+                \frac34\,\frac{k}{3g}\,u(1-u)^k .
+\end{equation}
+Use no success among contacted trials, and exactly one success
+in that group among all untouched trials. These two requirements
+use disjoint sets of bits in the prefix subcube. Likewise the
+vote is independent of all remaining trial bits there.
+
+Thus except on probability $4Eu+o(1)$, at every prefix considered
+there are at least $J_0$ free vote bits each having influence in
+$f$ at least
+\[
+                    \frac{c_3}{g\sqrt d}-2k^{-2}
+                    \ge\frac{c_3A}{k}-2k^{-2}
+\]
+for an absolute $c_3>0$. Choose $A$ large enough that
+$2u+2k^{-2}$ is strictly less than $\gamma/3$ times this lower
+bound. This works since $ku\to\lambda$.
+All the probability statements concern one fixed proposed tree.
+Their bounds are uniform in that tree.
+
+\subsection{Combining scores}
+At any of these prefixes of length below $Q$,
+Lemma~\ref{le:mass} applies. For influence alone the vote bits
+give $J_0$ strict comparisons. For frequency alone the data bits
+of Corollary~\ref{cor:hidden} give at least $L/2$ strict
+comparisons. In both cases an untouched trial bit lies below
+$\gamma/3$ times the smallest of the respective comparison scores.
+
+For a mixed score let $p$ be the minimum of its influence
+contribution on the indicated vote bits and $q$ the minimum
+of its frequency contribution on the indicated data bits.
+Use zero for an absent contribution. We have $\max(p,q)>0$.
+Every untouched trial bit has mixed score at most
+\[
+              (\gamma/3)(p+q)<\gamma\max(p,q).
+\]
+At least $J_0$ positions have score at least $\max(p,q)$,
+since $L/2\ge J_0$ and the other contribution is nonnegative.
+This deals with arbitrary nonzero sums, including sums chosen
+after seeing all the scores. Under any of the three options each
+first contact therefore costs an exception.
+
+\subsection{What remains unpredictable}
+\begin{lemma}\label{le:predict}
+A predictor given all bits outside the trials and allowed to
+inspect at most $E$ entire trials adaptively has error at least
+$1/2-2Eu-o(1)$ on $f$.
+\end{lemma}
+\begin{proof}
+With no trials inspected, the conditional probability of $W=1$
+given all the external bits is
+\[
+                 \pr[C]+\sum_{i=1}^g q_i b_i ,
+\]
+where $b_i$ is the actual vote. The $b_i$ are independent fair
+bits, so the variance of this conditional probability is
+$\frac14\sum_i q_i^2=O(1/g)$. Its mean tends to $1/2$.
+Indeed the no-success probability tends to $e^{-\lambda}$
+and the probability of exactly one successful group tends to
+$\lambda e^{-\lambda}$. For the latter, the probability of
+two successful trials in one group is $O(g(k/g)^2u^2)=o(1)$,
+and $ku(1-u)^{k-1}\to\lambda e^{-\lambda}$.
+The equation for $\lambda$ gives the claim about the mean.
+The expected absolute deviation from $1/2$ is therefore $o(1)$.
+
+Now resample all the trials inspected by the predictor after
+it stops. Conditional on its transcript, including the external
+bits, the uninspected trials remain uniform. The array with the
+resampled trials has the full uniform law given this information.
+The preceding estimate therefore applies to the predictor
+against $W$ on that array, averaged over the external bits.
+Changing the array can affect $W$ only if a contacted trial
+succeeds before or after resampling. Each probability is at
+most $Eu$, using fresh trials at first contact and fresh
+replacements at the end. Finally~\eqref{eq:rare} permits
+the change from $W$ to $f$.
+\end{proof}
+
+Run the stopped tree as such a predictor, revealing a trial at
+first contact and simulating later answers consistently. Predict
+arbitrarily on reaching $Q$ or just before contact $E+1$.
+Outside the comparison failure event, the latter contact is
+impossible below $Q$ because the tree has at most $E$ exceptions.
+If $L_T$ denotes its physical path length, the predictor disagrees
+with the tree on mass at most
+$\pr[L_T\ge Q]+4Eu+o(1)$. By Lemma~\ref{le:predict} any tree
+with error at most $\eps$ must satisfy
+\begin{equation}\label{eq:deep}
+           \pr[L_T\ge Q]\ge 1/2-\eps-6Eu-o(1).
+\end{equation}
+Choose $\eta_0$ small enough in terms of $\eps$ to make the right
+side bounded below by a positive constant. Every depth-$Q$ node
+has probability $2^{-Q}$. Its subtree contributes at least one
+leaf occurrence. Thus at least $\Omega_\eps(2^Q)$ leaves are
+needed. In particular the argument does not charge an entire
+large subtree merely because a single rare input reaches it.
+
+\section{Choosing the parameters}\label{sec:choices}
+
+For fixed $h,A$ we have $d=\Theta(k)$, $g=\Theta(\sqrt k)$,
+$gd=\Theta(k^{3/2})$ and $N=O(k^{3/2})$. We first verify the
+regime where the reference tree is small even compared with
+the number of inputs. For the specified $\delta>0$ take
+\[
+        b=12d,\qquad
+        r=\floor{\min(1+\delta,3/2)\log k}.
+\]
+Then $b\ge26\log k$ and $L\ge\Delta M$ for large $k$.
+Lemma~\ref{le:size} gives $b\le D\le9d+3b+2\le4b$, so
+$\opt\le n^4$. Also
+\[
+        8M\le (\log n)^{1+\delta},\qquad
+        L/2\ge n/(\log n)^{1+\delta}
+\]
+by~\eqref{eq:rare} and $\log n\ge12k$.
+Here $Q=\Omega(D^{\min(1+\delta,3/2)})$.
+
+For the second regime put
+\[
+       r=\floor{(3/2)\log k}, \qquad b=\ceil{A_1\log k}
+\]
+where $A_1\ge26$ is fixed with $A_1/(A_1+3/2)>\alpha$.
+Then $L\ge\Delta M$ for large $k$ and
+$n=\Theta(k^{A_1+3/2})$, whence $L/2\ge n^\alpha$.
+We have $D=\Theta(k)$ and $Q=\Omega(D^{3/2})$.
+
+In both regimes $E=\Theta(D)$ and $J_0=\Theta(D^{3/2})$.
+Decreasing the positive constants in Theorem~\ref{th:main}
+if necessary,~\eqref{eq:deep} proves its lower bounds.
+
+\subsection{Smaller fractions of the maximum}
+For Corollary~\ref{cor:small} take
+\[
+ h=\ceil{(\log_{10} k)/8},\quad A=k^{1/8},\quad
+ \gamma_0=k^{-1/256},\quad r=\floor{(23/16)\log k},\quad b=12d .
+\]
+Use $\gamma_0$ in place of $\gamma$ in the proof.
+Now $d=\Theta(k^{9/8})$, $g=\Theta(k^{5/16})$ and
+$gd=\Theta(k^{23/16})$. The gate comparison remains strict
+since $\log_{10}(8/7)/8>1/256$. The vote advantage is of
+order at least $k^{1/8}$ and hence suffices. The root trial
+influence lower bound~\eqref{eq:trial-range} still dominates
+$k^{-8}$ and $16^{2h}=O(k^{(\log_{10}16)/4})=o(\sqrt k)$,
+as needed in Lemma~\ref{le:cluster}. The label and scan
+arguments require only $g\to\infty$ and the displayed size
+conditions, which still hold. Thus $D=\Theta(k^{9/8})$,
+$E=\Theta(D^{8/9})$, $Q=\Theta(D^{23/18})$ and
+$L/2=\Theta(n/D^{23/18})$. Since $\gamma_0\le D^{-1/300}$
+eventually, the corollary follows. In particular this is a
+separate choice of parameters from the fixed-factor result.
+
+\subsection{The matching upper bound at fixed error}\label{sec:upper}
+We include the standard influence argument for the comparison
+of exponents~\cite{blt,wang,da}. It is a statement about trees
+that may use the true influences.
+Every restriction has an exact tree with at most $\opt$ leaves.
+Let $Z$ be its length on a uniform input, after suppressing
+repetitions. Each leaf has mass two to the power of minus its
+depth. The entropy of the leaf distribution is therefore
+$\E Z\le D$.
+
+In a nonconstant restriction $g$, put $p=\pr[g=1]$.
+Follow the reference path on $x$, successively replacing each
+queried bit by an independent fresh bit in a second copy initially
+equal to $x$. Given the preceding original path the second copy
+is uniform, so the chance of changing its label in a step
+testing $i$ is $I_i(g)/2$. At the end the second copy is uniform
+even given the original leaf. A union bound gives
+\[
+        2p(1-p)\le (D/2)\max_i I_i(g),
+        \qquad
+        \max_i I_i(g)\ge 2\min(p,1-p)/D.
+\]
+On the other hand, for $Y=2g(x)-1$ and $X_i=2x_i-1$,
+monotonicity gives
+\[
+   \sum_i I_i(g)=\E\big[Y\sum_i X_i\big]
+     =\E\big[Y\sum_{i\ {\rm queried}}X_i\big]\le\sqrt D .
+\]
+Unread signs have conditional mean zero at a leaf. The queried
+sum has second moment $\E Z$ by freshness, giving the last step.
+
+Splitting on $i$ reduces expected total influence by exactly
+$I_i(g)$, by averaging each other influence over the two
+branches. Grow the maximum-influence tree breadth first,
+retaining constant leaves. While the global error of majority
+labels exceeds $\eps$, this potential drops by at least
+$2\eps/D$ per level. At most $\ceil{D^{3/2}/(2\eps)}$ levels
+suffice. As the rule is available in Theorem~\ref{th:main}, the
+exponent $3/2$ is sharp for the second regime and for the first
+when $\delta\ge1/2$.
+
+\section{Small examples and verification}\label{sec:tiny}
+
+\subsection{Two rankings on 35 bits}
+Here is the instance behind Figure~\ref{fig:scores}. Use two
+copies of $F$. If both answer zero, return zero. If both answer
+one, return one. If just the first answers one, use a block
+of the kind in Section~\ref{sec:packets} with four address bits
+and five data bits. If just the second answers one, use four
+address bits and two data bits. This small example illustrates
+the scores without the asymptotic spacing conditions.
+
+Index the six weight-two addresses in increasing order as four-bit
+binary integers. In each block use the first address for the OR
+and the next available addresses for the individual bits in order.
+Let $x$ be one of the five controls in the first copy of $F$ and
+$d_1$ a data bit in the first block, marked $d$ in the figure.
+
+The shadow of $F$ consists of the $32$ subsets of controls
+and the $5\cdot16$ choices of one $y_i$ together with a subset
+of the controls other than $x_i$. A control occurs in
+$16+4\cdot8=48$ of the 112 sets. In the outer function the
+shadow is the product of these two gate shadows with the union
+of the two full block cubes. Indeed there is no term using both
+blocks, while the top term of either block pairs with the
+two gate positions together. Both block top coefficients have
+magnitude one on bit inputs. This follows from the reserved OR
+address and the absence of any other term using all the data.
+These maximal terms persist after changing to signs.
+The block union has $2^9+2^6-1=575$ members, counting the
+empty set once. Thus the uniform shadow frequencies are
+\[
+                x:\ \frac{48}{112}=\frac37,
+                \qquad d_1:\ \frac{256}{575}.
+\]
+
+For influence the two block means are $271/512$ and $27/64$.
+Indeed there are five upper addresses, one OR address and either
+five or two private addresses. The first copy of $F$ is pivotal
+with probability $(271/512+1-27/64)/2$. Within $F$, $x$ has
+influence $5/16$, by the ten-bit truth table. A data bit of the
+first block is read by its own address and can matter at the
+OR address when the other four are zero. Hence
+\[
+      I_x=\frac{5}{16}\,\frac{271/512+1-27/64}{2}
+                  =\frac{2835}{16384},\qquad
+      I_{d_1}=\frac14\frac1{16}(1+2^{-4})=\frac{17}{1024}.
+\]
+All nine bits of the first block have the same shadow frequency,
+yet even among those nine their influences differ.
+
+\subsection{What was tested}
+The code uses integer bit masks and rational comparisons.
+The following results are finite checks of the constructions.
+They do not supply the asymptotic probability bounds.
+
+\begin{itemize}
+\item On all 1,024 inputs of the five-cycle gate the checks give
+512 positive answers. The degree-five supports and the shadow
+were checked in characteristic zero and in characteristics
+$2,3,5,7,11,13$, omitting the sign basis in characteristic two.
+For the 35-bit example a separate 17-bit truth table treats the
+two copies of $F$ as logical inputs. It verifies the outer
+maximal masks and pivotal counts. The complete shadow count is
+$112^2\cdot575=7{,}212{,}800$.
+\item The labeling check uses $24,32,33$ mark positions,
+respectively $3,4,5$ label bits and layers $10,14,16$.
+Independent fixed-size subset enumeration by dynamic programming
+retains every label on all 4,277 partial assignments tested,
+through one, two and two fixed marks respectively.
+\item The exact group search and its prefix-only variant were
+both run on all 7,780 increasing truth tables through five
+variables. This gives 15,560 trees, 146,808 leaf occurrences
+and 490,944 comparisons of predicted and true labels, with
+no errors. The chosen budgets allow the remaining two-bit
+functions to be verified directly. In a 17-bit version of
+Figure~\ref{fig:scores} with literal controls, four seeded runs
+of the estimated-order search gave 40 leaves at depth eleven
+and zero errors on all $2^{17}$ inputs.
+\item In a separate approximation check, take the OR of two
+disjoint conjunctions of lengths three and five. The observed
+error counts out of 256 at budgets $0,1,2,3$ were
+$39,35,31,0$, with $1,7,13,19$ leaves respectively.
+The count includes every unfinished part of the cube, with
+the label actually used. With the monotone shortcuts disabled,
+the interval and subset search attained the unrestricted
+depth optimum on 1,058 of 1,082 small table and budget pairs
+through three bits. The other 24 cases illustrate the cost
+of restricting the search.
+\end{itemize}
+
+\subsection{A scan learned from shuffled inputs}
+We tested the calibration step on six trials of lengths three
+through six. All 870 permutations of the first row across those
+lengths were used, with shuffled orders elsewhere. The comparison
+recovered all 5,220 row orders. The separate factor check
+split a 20-variable table into its two five-cycle gates and
+verified both truth tables.
+
+For a full small run, use eight trials of length three, one
+per group, each with a one-bit vote. Use literal slots,
+$a=2$, $m=6$ and a single extra bit in place of the labeled
+blocks. This gives $33$ inputs and a cap of $19$. We supplied
+the numerical shape and sample limits to the implementation.
+No bit names, partition or slot orders were supplied.
+At this scale the test used the finite fallback that adds
+pair edges by decreasing empirical probability until eight
+components remain. This option is not needed in
+Lemma~\ref{le:cluster}. The learner recovered a scan and
+expanded it to 53,688 ends. The final ordinary tree had
+68,900 leaves at depth at most 20. An independent program
+evaluated the original rule at both corners of every leaf.
+The $137{,}800$ tests cover all $2^{33}$ inputs by monotonicity
+and the verified partition. This is a check of the mechanism
+with smaller numerical parameters. It gives no estimate of
+the size at which the asymptotic inequalities start to hold.
+
+
+\subsection{Sampling a useful question}
+The method of Section~\ref{sec:sample} benefits when many
+questions work equally well. Consider first the
+threshold of four ones among eight bits. Use a sampler that
+chooses one free bit, with every choice allowed, and set the
+budget to two. The error after two questions with the best
+constant on each reply is the same for every choice of questions.
+If the two answers contain $0,1,2$ ones, the respective numbers
+of errors among the 64 completions are $22,22,7$. Indeed
+the remaining six bits need $4,3,2$ ones respectively.
+Thus all choices give $22+2\cdot22+7=73$ errors out of 256.
+After a first answer of one, both second answers favor the
+same prediction. Merging those leaves gives a three-leaf tree
+with the same error. The test computes the optimum independently
+by searching all trees of depth at most two.
+
+The opposite situation is illustrated by
+\[
+          x_1\ \land\ \ind\{x_2+\cdots+x_{13}\ge6\}.
+\]
+The first bit cuts off a constant branch. Its influence is
+$2510/4096$, whereas each other bit has influence
+$\binom{11}5/4096$. A one-question tree that returns $x_1$ makes
+$1{,}586$ errors on the $8{,}192$ inputs.
+A sampler that draws one of sixteen indices uniformly and
+abstains on the three unused indices proposes that question
+with probability only $1/16$. For a single question, price five gives this
+probability threshold in Section~\ref{sec:sample}.
+At budget two, again rounding the number of remaining bits
+up to a power of two for each draw, four seeded runs gave either $1{,}586$ or $2{,}510$ errors. The search based on
+the influence order gave $1{,}586$ on all four runs. The purpose
+of the comparison is to distinguish the two benchmarks. The
+sampling theorem makes no assumption that an arbitrary sampler
+often proposes a useful question.
+
+\subsection{Proof coverage}
+The accompanying Lean 4 files check selected finite statements.
+They include the monotone terminal tests, order gaps, counts of
+affordable subsets, the $8^B$ recursive bound, branch copies,
+the incidence comparison for weighted injections, and finite
+inequalities for score separation and depth mass. Additional
+checks cover comparisons from common backgrounds, probability
+losses given the stated bounds, and the $32^B$ recurrence for
+sampling proposals. The gate composition arguments, recovery
+from random restrictions, probability laws under adaptive
+inspection and asymptotic parameter choices use the written
+proofs. The formalization stops short of verifying any whole learner.
+
+\subsection{The remaining question}
+The rank search pays for locating a specified group. The sampled
+search can exploit many possible groups. The scan learner
+instead recovers an order from inputs at which an otherwise
+rare stopping test determines the answer. All three methods
+charge the actual output copies. What is missing is a general
+reason, given only an $s$-leaf bound and monotonicity, that the
+cost of finding suitable questions is logarithmic in
+$2ns/\eps$ in one of these searches, or a different algorithm
+with a polynomial total bound. The lower bounds here impose a
+condition on the returned tree and give no computational hardness
+for arbitrary membership learners.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{forget}
+N.~Abdul-Hadi.
+Forgetting tests in monotone decision tree learning.
+\href{https://hexagonmath.org/pdf/2612.08863v1}{Preprint 2612.08863v1}, 2026.
+
+\bibitem{short}
+N.~Abdul-Hadi.
+Influences and short certificates in monotone decision tree learning.
+\href{https://github.com/nazeeh111/open-mathematics/blob/f6cc0efcab2c4d58506427e12d5586ac92aa8fda/problems/23-decision-tree-learning/gate-rank/greedy.pdf}{Preprint, 2026}.
+
+\bibitem{look}
+N.~Abdul-Hadi.
+The cost of lookahead in monotone decision tree learning.
+\href{https://github.com/nazeeh111/open-mathematics/blob/041c5562bb6d4c67b5fdbced4bfec37f03318c33/problems/23-decision-tree-learning/gate-rank/lookahead.pdf}{Preprint, 2026}.
+
+\bibitem{shift}
+N.~Abdul-Hadi.
+Random shifts of decision trees and the cost of splitting by monomial counts.
+\href{https://github.com/nazeeh111/open-mathematics/blob/9e538a8e57da02b848a6f6886ff5e36350936f88/problems/23-decision-tree-learning/random-shifts/shifts.pdf}{Preprint, 2026}.
+
+\bibitem{degree}
+N.~Abdul-Hadi.
+Splitting on high-degree monomials in decision trees.
+\href{https://github.com/nazeeh111/open-mathematics/blob/73d1db0126db4418f7ba3927a48b4dd7c1edf33b/problems/23-decision-tree-learning/degree-splits/splits.pdf}{Preprint, 2026}.
+
+\bibitem{precision}
+N.~Abdul-Hadi.
+Fitting decision trees to high accuracy under the uniform distribution.
+\href{https://github.com/nazeeh111/open-mathematics/blob/69ed69a0b54c1f1e7aa5559ff1ec35112df2c656/problems/23-decision-tree-learning/precision/precision.pdf}{Preprint, 2027}.
+
+\bibitem{almost}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Properly learning decision trees in almost polynomial time.
+\emph{FOCS 2021}, 920--929. \ax{2109.00637}.
+
+\bibitem{question}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Open problem: Properly learning decision trees in polynomial time?
+\emph{COLT 2022}, \href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{PMLR \textbf{178}}, 5619--5623.
+
+\bibitem{blt}
+G.~Blanc, J.~Lange and L.-Y.~Tan.
+Top-down induction of decision trees: Rigorous guarantees and inherent
+limitations. \emph{ITCS 2020}. \ax{1911.07375}.
+
+\bibitem{da}
+I.~D'Ambrosio.
+The smallest greedy top-down decision tree that $\varepsilon$-approximates
+a monotone function has worst-case size
+$\exp(\Theta(\min\{n,(\log s)^{3/2}\}))$.
+\href{https://hexagonmath.org/pdf/2612.05072v1}{Preprint 2612.05072v1}, 2026.
+
+\bibitem{hoeffding}
+W.~Hoeffding.
+Probability inequalities for sums of bounded random variables.
+\emph{J. Amer. Statist. Assoc.} \textbf{58} (1963), 13--30.
+\doi{10.1080/01621459.1963.10500830}.
+
+\bibitem{wang}
+M.~Wang.
+The cost of returning a decision tree under the uniform distribution.
+\href{https://github.com/Lixiaoyiao/learning-theory-lean/blob/cb1a551860214020d9894b7d89ecf31aeef668ca/papers/09_cost_of_returning_decision_tree.pdf}{Preprint, revision of 15 December 2026}.
+
+\end{thebibliography}
+\end{document}

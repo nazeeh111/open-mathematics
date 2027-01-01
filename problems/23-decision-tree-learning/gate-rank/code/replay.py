@@ -8,6 +8,19 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 RUNS = {
+    'window_example': 'verify_ranked.py example',
+    'window_charges': 'verify_ranked.py charges',
+    'window_tables': 'verify_ranked.py tables',
+    'proposal_cost': 'verify_trial_search.py cost',
+    'proposal_small': 'verify_trial_search.py small',
+    'proposal_rare': 'verify_trial_search.py rare',
+    'proposal_sample': 'verify_trial_search.py sample',
+    'incidence_score_gate': 'verify_scores.py gate',
+    'incidence_score_board': 'verify_scores.py board',
+    'incidence_score_labels': 'verify_scores.py labels',
+    'scan_order_orders': 'verify_scan_order.py orders',
+    'scan_order_factor': 'verify_scan_order.py factor',
+    'scan_order_example': 'verify_scan_order.py example',
     'bounded_demo': 'probe_demo.py',
     'bounded_runs': 'verify_run_horizons.py',
     'bounded_tables': 'verify_bounded.py tables',

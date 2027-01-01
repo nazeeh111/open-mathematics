@@ -1,5 +1,13 @@
 # 23 · Proper learning of decision trees
 
+**[Monotone targets · Four switches in a sealed box](gate-rank/hidden-scan/)**
+
+[![Asking whether the machine runs over its limit gives one yes for A, three for B, none for C and two for D. The hidden order is C, A, D, B.](gate-rank/hidden-scan/order.svg)](https://nazeeh111.github.io/research/decision-tree-learning/hidden-scan/)
+
+[Try all 24 orders](https://nazeeh111.github.io/research/decision-tree-learning/hidden-scan/) · [27-page paper](gate-rank/frequency.pdf) · [LaTeX](gate-rank/frequency.tex) · [Source bundle](gate-rank/frequency.tar.gz) · [Run the learners](gate-rank/code/README.md#learning-an-interrupted-scan) · [Formal checks](gate-rank/lean/README.md#learning-an-interrupted-scan)
+
+**Why learn an order?** A decision tree may switch at every node between questions that often change the answer and questions that occur in many polynomial terms. On the [constructed increasing targets](gate-rank/frequency.pdf#page=3), even a weighted combination of those scores can require more than polynomially many leaves. A different algorithm uses the rare inputs that make a scan run over its limit. It learns an exact ordinary tree on the same family in polynomial time. The [main investigation](gate-rank/research.md) addresses all error levels. The unrestricted monotone question remains open.
+
 **[The last eight mistakes · Fitting decision trees to high accuracy](precision/)**
 
 [![Mistakes drop from 56 to eight to zero. All eight in the second pass occupy the outlined square.](precision/votes/mistakes.svg)](https://nazeeh111.github.io/research/decision-tree-learning/precision/)

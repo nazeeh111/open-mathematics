@@ -1745,6 +1745,231 @@ theorem addUnit (B D R m W t n : ℚ) (unit : t ≤ W+n)
     (occ : W ≤ D*R) (many : n ≤ m) (cap : D*R+m ≤ B) : t ≤ B :=
   TriggerFee.extraUnit unit occ many cap
 
+section
+open CubeTree.RankBudget
+
+theorem orCheck [DecidableEq I] (f : Finset I → Prop) (U S X : Finset I)
+    (inc : ∀ a b, a ⊆ b → f a → f b)
+    (live : ∀ i ∈ S, f {i}) (test : ¬ f (U \ S)) (hx : X ⊆ U) :
+    f X ↔ ∃ i ∈ S, i ∈ X :=
+  RankBudget.disjunction f U S X inc live test hx
+
+theorem andCheck [DecidableEq I] (f : Finset I → Prop) (U S X : Finset I)
+    (inc : ∀ a b, a ⊆ b → f a → f b)
+    (dead : ∀ i ∈ S, ¬ f (U.erase i)) (test : f S) (hx : X ⊆ U) :
+    f X ↔ S ⊆ X :=
+  RankBudget.conjunction f U S X inc dead test hx
+
+theorem orderMargin {a b x y d : ℚ} (pos : 0 < d)
+    (apart : b+d ≤ a) (left : a ≤ x+d/3) (right : y ≤ b+d/3) :
+    y < x :=
+  RankBudget.gap pos apart left right
+
+theorem batchOffers (F : Finset (Finset I)) (P : Finset I) (j c : ℕ)
+    (inside : ∀ S ∈ F, S ⊆ P) (width : ∀ S ∈ F, S.card = j)
+    (price : P.card.choose j * 2^j ≤ 2^c) :
+    F.card * 2^j ≤ 2^c :=
+  RankBudget.offers F P j c inside width price
+
+theorem branchCopies (A : Finset I) (cost : I → ℕ) (k j b : ℕ)
+    (arity : A.card = 2^j) (room : j ≤ b)
+    (ok : ∀ i ∈ A, cost i ≤ k*2^(b-j)) :
+    (∑ i ∈ A, cost i) ≤ k*2^b :=
+  RankBudget.copies A cost k j b arity room ok
+
+theorem advanceCost (b : ℕ) :
+    slots (b+1) = 8*slots b + (b+1)*2^(b+1) :=
+  RankBudget.advance b
+
+theorem allCosts (b : ℕ) :
+    9*slots b + (3*b+4)*2^b = 4*8^b :=
+  RankBudget.finiteSum b
+
+theorem allCalls (T : ℕ → ℕ) (start : T 0 ≤ 1)
+    (step : ∀ b, 0 < b → T b ≤ 1 +
+      ∑ i ∈ range b, (i+1)*2^(i+1)*T (b-(i+1))) (b : ℕ) :
+    T b ≤ 8^b :=
+  RankBudget.calls T start step b
+
+end
+
+section
+open CubeTree.WeightedIncidence
+
+theorem validExtra (D : Finset I) (len : I → ℕ) (t : ℕ) (w : Weight)
+    (ok : Valid w) : Valid (extend D len t 5 w) :=
+  WeightedIncidence.validExtend D len t w ok
+
+theorem includesFree (D : Finset I) (len : I → ℕ) (t : ℕ) (w : Weight) :
+    extend D len t 5 (both w) = both (extend D len t 5 w) :=
+  WeightedIncidence.bothExtend D len t w
+
+theorem nextSlot (D : Finset I) (len : I → ℕ) (t : ℕ) (w : Weight)
+    (ok : Valid w) (live : D.Nonempty) (n : ℕ) :
+    7 * up (extend D len t 5 w) n ≤ 6 * extend D len t 6 (up w) n :=
+  WeightedIncidence.oneSlot D len t w ok live n
+
+theorem nextLayer (Z A Z' A' : Weight → ℚ)
+    (D : Finset I) (len : I → ℕ) (B : Finset J) (size : J → ℕ)
+    (live : D.Nonempty) (j : ℕ)
+    (positive : ∀ u v, (∀ n, 7*u n ≤ 6*v n) → 7*Z u ≤ 6*Z v)
+    (full : ∀ u, Z' u = ∑ a ∈ B, Z (extend D len (size a) 6 u))
+    (part : ∀ u, Valid u → A' (both u) ≤
+      ∑ a ∈ B, A (extend D len (size a) 5 (both u)))
+    (prev : ∀ v, Valid v → 7^j*A (both v) ≤ 6^j*Z (up v))
+    (w : Weight) (ok : Valid w) :
+    7^(j+1)*A' (both w) ≤ 6^(j+1)*Z' (up w) :=
+  WeightedIncidence.layer Z A Z' A' D len B size live j positive full part prev w ok
+
+theorem weightedTable (B : Finset I) (size : I → ℕ) (u v : Weight)
+    (le : ∀ n, 7*u n ≤ 6*v n) :
+    7*(∑ i ∈ B, u (size i)) ≤ 6*(∑ i ∈ B, v (size i)) :=
+  WeightedIncidence.average B size u v le
+
+theorem paddingWords {K L : Type} (X : Finset I) (Y : Finset J) (P : Finset K) (T : Finset L)
+    (a : I → ℚ) (b : J → ℚ) (f : I × K → J × L)
+    (nonneg : ∀ j ∈ Y, 0 ≤ b j)
+    (inside : ∀ p ∈ X ×ˢ P, f p ∈ Y ×ˢ T)
+    (inj : Set.InjOn f (↑(X ×ˢ P) : Set (I × K)))
+    (dominates : ∀ p ∈ X ×ˢ P, a p.1 ≤ b (f p).1) :
+    (P.card : ℚ) * (∑ i ∈ X, a i) ≤ (T.card : ℚ) * (∑ j ∈ Y, b j) :=
+  WeightedIncidence.padding X Y P T a b f nonneg inside inj dominates
+
+end
+
+section
+open CubeTree.Frequency
+
+theorem degreeMix (D : Finset I) (hits total weight : I → ℚ) (p : ℚ)
+    (w : ∀ i ∈ D, 0 ≤ weight i)
+    (localBound : ∀ i ∈ D, hits i ≤ p*total i) :
+    (∑ i ∈ D, weight i * hits i) ≤ p*(∑ i ∈ D, weight i * total i) :=
+  Frequency.mixture D hits total weight p w localBound
+
+theorem nextDegree (j : ℕ) (hits : ℚ) (a b : ℚ)
+    (A : hits ≤ (5/6)^j * a) (B : a ≤ 5/6*b) :
+    hits ≤ (5/6)^(j+1)*b :=
+  Frequency.compose j hits a b A B
+
+theorem separationFactor (j : ℕ) (large : 20 ≤ j) :
+    2*(257/256:ℚ)*(5/6)^j < (7/8)^j ∧
+      (257/256:ℚ)*(6/7)^j < (7/8)^j :=
+  Frequency.spread j large
+
+theorem earlyRanks {a b x y t r : ℚ}
+    (inside : a ≤ t*b) (loss : x ≤ a/256) (enough : b ≤ y)
+    (pos : 0 < b) (gamma : 0 ≤ r) (strict : 257/256*t < r) :
+    a+x < r*y :=
+  Frequency.compareMass inside loss enough pos gamma strict
+
+theorem unseenTail (v p : ℚ)
+    (variance : 7/8 ≤ v) (moment : (v-1/4)^2 ≤ 3*v^2*p) :
+    25/147 ≤ p :=
+  Frequency.fairTail v p variance moment
+
+theorem forcedDepth (p e bad deep correctable : ℚ)
+    (tails : 25/147 ≤ p) (cost : p/4 ≤ e)
+    (disagree : e ≤ correctable+bad+deep)
+    (rare : bad ≤ 1/256) (accurate : correctable ≤ 1/64) :
+    1/64 ≤ deep :=
+  Frequency.depthMass p e bad deep correctable tails cost disagree rare accurate
+
+theorem leafFrontier (q leaves : ℕ) (d : 6 ≤ q)
+    (mass : 2^q ≤ 64*leaves) :
+    2^(q-6) ≤ leaves :=
+  Frequency.frontier q leaves d mass
+
+end
+
+section
+open CubeTree.ScanCalibration
+
+theorem orderNested (D : Finset I) (X : I → ℕ) (mid : ℕ)
+    {a b : ℕ} (h : a ≤ b) :
+    responses D X mid a ⊆ responses D X mid b :=
+  ScanCalibration.nested D X mid h
+
+theorem orderDistinguished (D : Finset I) (X : I → ℕ) (mid : ℕ)
+    {a b : ℕ} (h : a < b) (meet : ∃ i ∈ D, X i + a = mid) :
+    (responses D X mid a).card < (responses D X mid b).card :=
+  ScanCalibration.separates D X mid h meet
+
+theorem orderComplete (D : Finset I) (X : I → ℕ) (mid w a b : ℕ)
+    (cover : ∀ v < w, ∃ i ∈ D, X i + v = mid)
+    (maxb : b ≤ w) :
+    (responses D X mid a).card < (responses D X mid b).card ↔ a < b :=
+  ScanCalibration.recover D X mid w a b cover maxb
+
+theorem orderValid (D : Finset I) (X : I → ℕ) (mid a b : ℕ)
+    (distinct : (responses D X mid a).card ≠ (responses D X mid b).card) :
+    (responses D X mid a).card < (responses D X mid b).card ↔ a < b :=
+  ScanCalibration.strictOrder D X mid a b distinct
+
+theorem calibratePoint (a b w p v : ℕ) (matchSum : a+b = p*w) (short : v ≤ w) :
+    a+b+0+(w-v)+v = (p+1)*w :=
+  ScanCalibration.midpoint a b w p v matchSum short
+
+theorem marksPaid (A : Finset I) (length : I → ℕ) (cost : ℕ)
+    (positive : ∀ i ∈ A, 0 < length i)
+    (overflow : cost < A.card + ∑ i ∈ A, (length i-1)) :
+    cost < ∑ i ∈ A, length i :=
+  ScanCalibration.remaining A length cost positive overflow
+
+theorem mixedFrequencies {a b i j g : ℚ} (pos : 0 < g)
+    (useful : 0 < max a b) (ht : i ≤ (g/3)*a) (bt : j ≤ (g/3)*b) :
+    i+j < g * max a b :=
+  ScanCalibration.twoSets pos useful ht bt
+
+theorem predictorDepth {err stopped p q z e : ℚ}
+    (weak : 1/2-2*p-z ≤ stopped)
+    (agree : stopped ≤ err+q+4*p+z)
+    (accurate : err ≤ e) :
+    1/2-e-6*p-2*z ≤ q :=
+  ScanCalibration.chargeTail weak agree accurate
+
+theorem outputCount (q leaves nodes : ℕ) (mass : 2^q ≤ 64*nodes)
+    (inside : nodes ≤ leaves) (large : 6 ≤ q) :
+    2^(q-6) ≤ leaves :=
+  ScanCalibration.forceLeaves q leaves nodes mass inside large
+
+end
+
+section
+open CubeTree.Proposal
+
+theorem pathWeights (S : Finset I) (p measured truth : I → ℚ) (e : ℚ)
+    (positive : ∀ i ∈ S, 0 ≤ p i) (total : ∑ i ∈ S, p i = 1)
+    (accurate : ∀ i ∈ S, truth i ≤ measured i + e) :
+    (∑ i ∈ S, p i * truth i) ≤ (∑ i ∈ S, p i * measured i) + e :=
+  Proposal.uniform S p measured truth e positive total accurate
+
+theorem trialError (p good m best e : ℚ)
+    (compare : m ≤ best) (selected : p ≤ m+e/2)
+    (available : best ≤ good+e/2) : p ≤ good+e :=
+  Proposal.chooseTree p good m best e compare selected available
+
+theorem allReplies (j : ℕ) (pos : 1 ≤ j) :
+    18*2^j ≤ 6^(j+1) :=
+  Proposal.failures j pos
+
+theorem squarePrice (j : ℕ) : (j+1)^2 ≤ 4^j :=
+  Proposal.square j
+
+theorem priceTerm (i : ℕ) :
+    6*(i+1)^2*2^(i+1) ≤ 12*8^i :=
+  Proposal.factor i
+
+theorem finiteTrials (b : ℕ) : 2*slots b + 8^b = 32^b :=
+  Proposal.slotsFormula b
+
+theorem sampledCalls (T : ℕ → ℕ) (base : T 0 ≤ 1)
+    (grow : ∀ b, 0 < b → T b ≤ 1 +
+      ∑ i ∈ range b, 6*(i+1)^2*2^(i+1)*T (b-(i+1))) (b : ℕ) :
+    T b ≤ 32^b :=
+  Proposal.work T base grow b
+
+end
+
 end Acceptance
 
 #print axioms CubeTree.Grid.missing
@@ -2120,3 +2345,42 @@ end Acceptance
 #print axioms CubeTree.TriggerFee.loneCheap
 #print axioms CubeTree.TriggerFee.loneTagged
 #print axioms CubeTree.TriggerFee.extraUnit
+
+#print axioms CubeTree.RankBudget.disjunction
+#print axioms CubeTree.RankBudget.conjunction
+#print axioms CubeTree.RankBudget.gap
+#print axioms CubeTree.RankBudget.offers
+#print axioms CubeTree.RankBudget.copies
+#print axioms CubeTree.RankBudget.advance
+#print axioms CubeTree.RankBudget.finiteSum
+#print axioms CubeTree.RankBudget.calls
+#print axioms CubeTree.WeightedIncidence.validExtend
+#print axioms CubeTree.WeightedIncidence.bothExtend
+#print axioms CubeTree.WeightedIncidence.oneSlot
+#print axioms CubeTree.WeightedIncidence.layer
+#print axioms CubeTree.WeightedIncidence.average
+#print axioms CubeTree.WeightedIncidence.padding
+#print axioms CubeTree.Frequency.mixture
+#print axioms CubeTree.Frequency.compose
+#print axioms CubeTree.Frequency.spread
+#print axioms CubeTree.Frequency.compareMass
+#print axioms CubeTree.Frequency.fairTail
+#print axioms CubeTree.Frequency.depthMass
+#print axioms CubeTree.Frequency.frontier
+
+#print axioms CubeTree.ScanCalibration.nested
+#print axioms CubeTree.ScanCalibration.separates
+#print axioms CubeTree.ScanCalibration.recover
+#print axioms CubeTree.ScanCalibration.strictOrder
+#print axioms CubeTree.ScanCalibration.midpoint
+#print axioms CubeTree.ScanCalibration.remaining
+#print axioms CubeTree.ScanCalibration.twoSets
+#print axioms CubeTree.ScanCalibration.chargeTail
+#print axioms CubeTree.ScanCalibration.forceLeaves
+#print axioms CubeTree.Proposal.uniform
+#print axioms CubeTree.Proposal.chooseTree
+#print axioms CubeTree.Proposal.failures
+#print axioms CubeTree.Proposal.square
+#print axioms CubeTree.Proposal.factor
+#print axioms CubeTree.Proposal.slotsFormula
+#print axioms CubeTree.Proposal.work

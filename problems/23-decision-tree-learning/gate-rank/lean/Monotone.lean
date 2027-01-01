@@ -112,3 +112,8 @@ import Monotone.GroupGame
 import Monotone.StageBudget
 import Monotone.Forgotten
 import Monotone.TriggerFee
+import Monotone.RankBudget
+import Monotone.WeightedIncidence
+import Monotone.Frequency
+import Monotone.ScanCalibration
+import Monotone.Proposal

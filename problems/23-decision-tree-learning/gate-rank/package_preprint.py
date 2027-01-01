@@ -1,7 +1,7 @@
 """Build one manuscript twice from its one-file arXiv bundle, then publish locally.
 
 Use Python 3.10+ and pdfLaTeX with amsart, amssymb, hyperref and microtype.
-The lookahead, matroid, orientations, pivots, markers, transcripts, guards, paired and bounded manuscripts also use TikZ and booktabs.
+The lookahead, matroid, orientations, pivots, markers, transcripts, guards, paired, bounded and frequency manuscripts also use TikZ and booktabs.
 The checked edition used TeX Live 2026. This script never contacts arXiv.
 """
 from argparse import ArgumentParser
@@ -19,6 +19,7 @@ from tempfile import TemporaryDirectory
 
 BASE = Path(__file__).resolve().parent
 TITLES = {
+    "frequency": "learningmonotonedecisiontreeswhentwosplitrulesfail",
     "bounded": "learningmonotonedecisiontreeswithboundedoccurrenceateverygate",
     "paired": "learningmonotonedecisiontreesbyaccountingforfailedtests",
     "guards": "learningmonotonedecisiontreeswithnestedboundedoccurrencegates",

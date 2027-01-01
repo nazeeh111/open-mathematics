@@ -12,7 +12,21 @@ The first step is optional with a matching populated dependency cache. The recor
 
 [Replay.lean](Replay.lean) reads the built project modules from the import root. It loads the external imports with zero trust level and replays the safe project declarations in dependency order. It rejects duplicates, preloaded project modules, missing expected names, new project axioms and unapproved transitive axioms. Runtime helpers marked unsafe or partial are excluded. A control removes `Quot.sound` from the allowlist and requires an axiom rejection.
 
-**Recorded check.** 709 named public statements among 2,505 safe declarations from 125 modules, including the root. There were 1,465 excluded unsafe or partial compiler declarations. All 260 consumer changes and the altered axiom list were rejected. The transitive axiom set was `Classical.choice`, `propext` and `Quot.sound`. No proof placeholders, native evaluation axioms or new axioms are used.
+**Recorded check.** 746 named public statements among 2,585 safe declarations from 130 modules, including the root. There were 1,503 excluded unsafe or partial compiler declarations. All 297 consumer changes and the altered axiom list were rejected. The transitive axiom set was `Classical.choice`, `propext` and `Quot.sound`. No proof placeholders, native evaluation axioms or new axioms are used.
+
+## Learning an interrupted scan
+
+The [paper](../frequency.pdf) adds 37 named statements with matching consumers. The rational inequalities are finite versions of the mass comparisons in the paper.
+
+| File | Checked steps |
+| --- | --- |
+| [RankBudget](Monotone/RankBudget.lean) | Monotone corner tests, order separation, subset counts, full branch copies and the $8^B$ recurrence. |
+| [Proposal](Monotone/Proposal.lean) | Weighted error on a partition, choosing by estimates, the loss from duplicating child searches and the $32^B$ bound. |
+| [ScanCalibration](Monotone/ScanCalibration.lean) | Ordered responses with common backgrounds, strict order from separated totals, the midpoint witness, comparison of two score contributions and the final depth charge given the predictor inequalities. |
+| [WeightedIncidence](Monotone/WeightedIncidence.lean) | Weight monotonicity, a weighted comparison from a supplied injection and a stronger auxiliary single-slot comparison for shadow counts. |
+| [Frequency](Monotone/Frequency.lean) | Degree averaging, composition factors, score separation and finite tail and frontier inequalities. The moment bounds are auxiliary checks. |
+
+The probability estimates for learning the partition, coefficient formulas, stopping argument, resampling and connection of these inequalities to an entire algorithm use the written proofs. Lean does not verify the Python programs or the complete asymptotic theorem.
 
 ## Scope of the formal results
 

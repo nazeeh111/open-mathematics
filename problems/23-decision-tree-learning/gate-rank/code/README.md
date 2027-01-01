@@ -8,6 +8,49 @@ Use Python 3.10 or later. The learners use only the standard library. Run comman
 * Internal [nodes](trees.py) have a singleton mask `bit`. Prediction follows `high` if `x & bit` is nonzero and `low` otherwise. Leaves are integer labels. `trees.predict(tree, x)` evaluates the ordinary tree. `trees.summary(tree)` checks the absence of shared internal nodes and repeated path tests, verifies total mass one and returns leaf count and depth.
 * Planning tables and prime lists may be shared. The output writer creates a new node at every test occurrence. The prediction tree needs no further membership calls. A trial returning `None` did not supply a tree at that budget. Success of a trial does not certify minimal structural parameters.
 
+## Learning an interrupted scan
+
+[Paper](../frequency.pdf) · [Four-switch example](../hidden-scan/) · [What is proved](../verification.md)
+
+The new searches use adaptive membership queries on integer masks. They rely on fresh independent random bits in the probability proofs. With an increasing target, the exact searches accept only if all terminal labels and rules have been certified. A failed search returns `None`. It does not rule out another successful plan.
+
+* [scan_order.learn](scan_order.py) takes `n, s, ask`. It tries numerical shapes, finds groups by two-variable restrictions, factors sampled truth tables, recovers the order of a row from comparisons and writes a tree by scanning up to the cap. The polynomial-time exact guarantee applies to the [constructed families](../frequency.pdf#page=3) for sufficiently large members. A table may cost $2^{\ell 10^h}$ operations. The screen on guesses bounds this quantity by a polynomial in $s$. The implementation is intended for proof and small tests. Even polynomial budgets can be enormous.
+* [frequency.learn](frequency.py) takes `n, budget, delta, ask`. It searches intervals and subsets in the estimated influence order. Break ties by the bit index when pricing an offer. `prefixes=True` tries only initial segments. The paper gives the path budget and gap conditions under which the search succeeds.
+* [trial_search.fit](trial_search.py) takes `n, budget, tolerance, ask` and returns a tree and an **estimated** error. The optional `margin` sets the influence precision. A `propose` function replaces the order search with independent proposals as in [Theorem 3.1](../frequency.pdf#page=7). Keep the target fixed throughout a run. With `monotone=False`, only the sampled or enumerated constant labels close a branch.
+
+Try the OR of two disjoint conjunctions. The numbers in this example are small enough to enumerate all labels when estimating each mean.
+
+```python
+from fractions import Fraction
+from trial_search import fit
+from trees import predict, summary
+
+def ask(x):
+    return int((x & 7) == 7 or (x >> 3) == 31)
+
+for budget in range(4):
+    tree, estimate = fit(8, budget, Fraction(1, 16), ask)
+    misses = sum(predict(tree, x) != ask(x) for x in range(256))
+    assert misses == 256 * estimate
+    print(budget, summary(tree), misses)
+```
+
+The numbers of mistakes are 39, 35, 31 and 0. The final tree has 19 leaves. Verified AND and OR terminals can add tests beyond the paid groups.
+
+### Reproduce the scan checks
+
+```sh
+python3 -B verify_scan_order.py example
+python3 -B verify_scan_order.py factor
+python3 -B verify_scan_order.py orders
+python3 -B replay.py --only window_example window_tables window_charges proposal_cost proposal_small proposal_rare proposal_sample incidence_score_gate incidence_score_board incidence_score_labels scan_order_orders scan_order_factor scan_order_example
+node ../hidden-scan/check.cjs
+```
+
+The 33-bit run receives `Shape(8,3,0,2,0,6)` and sample limits `(12000,384,96)`. The labels depend on a hidden permutation. If the prescribed pair threshold misses the finite partition, a fallback adds edges by decreasing empirical count until eight components remain. The [test](verify_scan_order.py) then requires a valid partition, separate leaf occurrences and agreement of a direct evaluator at both extremes of every leaf. It found 68,900 leaves at depth 20. This is a finite illustration. The proof uses the default guesses and sample bounds.
+
+To resume the [table census](verify_ranked.py), run `python3 -B verify_ranked.py tables --dimension 5 --start 0 --stop 100` and continue at `--start 100`. The upper index is exclusive. Counts over disjoint ranges add. The Python files use only the standard library. Node.js is needed only for the interactive check.
+
 ## Entry points
 
 | Call | Use |

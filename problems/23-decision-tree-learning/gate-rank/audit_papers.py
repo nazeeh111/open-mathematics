@@ -80,5 +80,6 @@ def audit(name):
 if __name__ == '__main__':
     for stem in ('profiles', 'monotone', 'greedy', 'restrictions', 'faces', 'certificates', 'incidence',
                  'symmetries', 'subsets', 'sections', 'histories', 'selectors', 'integrity', 'interleaving',
-                 'lookahead', 'matroid', 'orientations', 'pivots', 'markers', 'transcripts', 'guards', 'paired', 'bounded'):
+                 'lookahead', 'matroid', 'orientations', 'pivots', 'markers', 'transcripts', 'guards', 'paired', 'bounded',
+                 'frequency'):
         audit(stem)

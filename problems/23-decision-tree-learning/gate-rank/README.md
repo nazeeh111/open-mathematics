@@ -2,9 +2,13 @@
 
 **Can we learn a small decision tree quickly if changing an input from 0 to 1 can never lower the answer?** This is the monotone case of [Blanc, Lange, Qiao and Tan, §4](https://proceedings.mlr.press/v178/open-problem-blanc22a/open-problem-blanc22a.pdf#page=4). **It remains open.**
 
-We know how many bits there are ($n$) and an upper bound $s$ on the number of leaves of some correct tree. We can ask for the answer at any input. The goal is to write a single tree that gets at most an $\epsilon$ fraction of all inputs wrong. The algorithm must succeed with probability at least $2/3$ and run in time polynomial in $n,s,1/\epsilon$, including the time to write the tree. The learners in this table are deterministic.
+We know how many bits there are ($n$) and an upper bound $s$ on the number of leaves of some correct tree. We can ask for the answer at any input. The goal is to write a single tree that gets at most an $\epsilon$ fraction of all inputs wrong. The algorithm must succeed with probability at least $2/3$ and run in time polynomial in $n,s,1/\epsilon$, including the time to write the tree. The first table below lists deterministic learners. The hidden scan uses a randomized search.
 
-**[Start with the ninth question](bounded/)** · [Try both paths](https://nazeeh111.github.io/research/decision-tree-learning/saved-question/) · [32-page paper](bounded.pdf) · [Run the learner](code/README.md#bounded-occurrence-at-every-gate)
+**[Four switches in a sealed box](hidden-scan/)** · [Find the order](https://nazeeh111.github.io/research/decision-tree-learning/hidden-scan/) · [Paper](frequency.pdf) · [Run the learners](code/README.md#learning-an-interrupted-scan) · [Proof scope](verification.md)
+
+A tree that follows either of two rankings, or combines them, can be forced to ask many more questions than necessary. On the same family a randomized learner uses the stopping test of a hidden scan to recover its order. The proof gives a polynomial exact algorithm, even when every switch has been renamed. A separate [search by sampling](frequency.pdf#page=7) pays for the chance of finding any useful group of questions.
+
+**[The ninth question](bounded/)** · [Try both paths](https://nazeeh111.github.io/research/decision-tree-learning/saved-question/) · [32-page paper](bounded.pdf) · [Run the learner](code/README.md#bounded-occurrence-at-every-gate)
 
 The [new theorem](bounded.pdf#page=2) allows arbitrarily long rules at every level of a hidden formula. Each gate needs a fixed bound on occurrences per input in one orientation, or enough interchangeable inputs. For a smaller example, [see which group the tree can skip](paired/) or [compare six choices of starting switch](guards/).
 
@@ -175,6 +179,7 @@ For an increasing Boolean function let $L$ be its minimum number of leaves and l
 
 | Manuscript | Main claims | Files |
 | --- | --- | --- |
+| [Learning monotone decision trees when two split rules fail](frequency.pdf) | The stopping test reveals the hidden order. [Illustrated guide](hidden-scan/) | [LaTeX](frequency.tex) · [Source bundle](frequency.tar.gz) · [Learners and checks](code/README.md#learning-an-interrupted-scan) |
 | [Learning monotone decision trees with bounded occurrence at every gate](bounded.pdf) | Two paths can share the search even if they cannot share the next test. [Illustrated guide](bounded/) | [LaTeX](bounded.tex) · [Source bundle](bounded.tar.gz) · [Learner and checks](code/README.md#bounded-occurrence-at-every-gate) |
 | [Learning monotone decision trees by accounting for failed tests](paired.pdf) | Arbitrarily deep hidden formulas under local occurrence and row conditions. [Interactive example](paired/) | [LaTeX](paired.tex) · [Source bundle](paired.tar.gz) · [Learner and checks](code/README.md#accounting-for-failed-tests) |
 | [Learning monotone decision trees with nested bounded-occurrence gates](guards.pdf) | A deterministic learner with overlapping groups, a weighted search guarantee and a limit on counting pairs of explanations. | [LaTeX](guards.tex) · [Source bundle](guards.tar.gz) · [Learner and checks](code/README.md#nested-bounded-occurrence-gates) |

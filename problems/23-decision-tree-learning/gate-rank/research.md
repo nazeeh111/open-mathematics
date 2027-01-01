@@ -2,6 +2,14 @@
 
 The [combined learner](code/adaptive.py) always returns an ordinary tree with at most polynomially many leaf occurrences and the required uniform error. The unproved step for the general question is **polynomial total search time without a structural promise**. A model with polynomial query count but exponential computation still misses that requirement. The [lower bound](greedy.pdf) applies to particular output tests. It leaves other strategies available.
 
+## Which groups are worth trying?
+
+In the [hidden scan](frequency.pdf#page=13) one rare event reveals the order of all questions within a row. We can learn those targets exactly, even though mixtures of two natural scores need $2^{\Omega(D^{3/2})}$ leaves at fixed error in the sharp regime, where $D$ is the logarithm of minimum exact size. The [four-switch illustration](hidden-scan/) isolates the comparison that finds the order.
+
+A group of $j$ questions has $2^j$ replies. If a fraction $p$ of proposals admit sufficiently good continuations, the [sampled search](frequency.pdf#page=7) can charge $j+\lceil\log_2(1/p)\rceil$ units for the stage. At path budget $B$ it searches at most $32^B$ calls, including failures, and writes at most $(n+1)2^B$ leaf occurrences. The risk is the average over all replies. It can stop with a constant on a rare subcube and pays the resulting error there.
+
+The missing step is to supply an efficient sampler whose recursively defined error $V_B$ is at most $\varepsilon/2$ for $B=O(\log(2ns/\varepsilon))$ on every promised monotone target, or to find another general search. The [precision study](../precision/) prices sets in a comparison path by ranges of influence or biases on pivotal inputs. That complementary direction keeps the original leaf allowance. The sampler can pay for multiple interchangeable choices and permits a polynomial increase in output size.
+
 ## When can the planner forget a test?
 
 The [bounded-occurrence theorem](bounded.pdf#page=2) removes the previous per-row and residual-table hypotheses. At every gate, a bounded number of rows through any given input suffices on one side. One can also use a logarithmic number of interchangeable classes instead at any gate. These conditions are local. A formula description is never supplied.
