@@ -23,7 +23,7 @@ The index covers 41 numbered questions and eight unnumbered questions. [20 · Re
 | [09](#m09) | Map folding on two and three rows | [Cubic for two · NP-complete for three](problems/09-map-folding/) |
 | [10](#m10) | A new binary aperiodic Golay length | [Paused · classified through 169 · finite descent](problems/10-golay-pairs/) |
 | [12](#m12) | LOCC discrimination of three maximally entangled states | [Resolved · at most three classical messages](problems/12-locc-triples/) |
-| [14](#m14) | NP membership of pallet loading | [Partial · recovering omitted boxes and a uniform one-tile bound](problems/14-pallet-loading/) |
+| [14](#m14) | NP membership of pallet loading | [Partial · quadratic certificates in the allowed waste](problems/14-pallet-loading/) |
 | [15](#m15) | Two generators preserving group exponent | [Negative · exponent 240, pair maximum 120](problems/15-two-generator-exponent/) |
 | [16](#m16) | Hamiltonian tetrahedralizations | `problems/16-hamiltonian-tetrahedralization` |
 | [18](#m18) | Qubit minimum-output-entropy additivity | `problems/18-qubit-entropy-additivity` |
@@ -340,6 +340,8 @@ The [single reflected change theorem](problems/10-golay-pairs/swaps/swaps.pdf) p
 **Question.** Is the following pallet-loading decision problem in NP? Given positive binary-encoded integers $A,B,a,b,n$, can $n$ identical axis-aligned $a\times b$ rectangles fit in an $A\times B$ rectangle without interior overlap, allowing each rectangle a 90-degree rotation?
 
 **Resolution.** Exhibit certificates and a verifier whose lengths and running time are polynomial in the total input bit length, or establish a contrary classification under explicit complexity assumptions. Because $n$ is encoded in binary, listing all placements can be exponentially long. NP-hardness alone does not answer membership in NP.
+
+**1 January 2027.** [Marked lines](problems/14-pallet-loading/marked-lines.md) give $O((K+1)^2)$ auxiliary bits for every feasible instance with normalized waste $K$. A [uniform tiler](problems/14-pallet-loading/uniform-stairs.md) completes the unobserved cells. [Vertical cuts](problems/14-pallet-loading/phase-strands.md) give $O(D\log(D+1))$ bits for known-size rectangular holes and at most $e$ unmarked transfers, where $D=1+t+e$ and $t$ counts the holes. A separate search takes $L^{O(1)}+2^{O((K+1)^{3/2})}$ bit operations. [Lean](problems/14-pallet-loading/lean/README.md#orders-and-vertical-cuts) checks the run bounds and order propagation. The open step is a complete representation polynomial in binary length $L$ when the numerical waste and number of isolated gaps can both be exponential.
 
 **Scope of exclusions.** [Return levels](problems/14-pallet-loading/return-levels.md) distinguish an exclusion for selected residue products from an exclusion for all packings. [Inverse intervals](problems/14-pallet-loading/inverse-intervals.md) handle all four sign choices under the near-half conditions and give a perimeter bound in a separate subcase. [A matching construction at two fifths](problems/14-pallet-loading/two-fifths.md) makes the limiting coefficient $25/24$ sharp. Each statement is restricted to the hypotheses in its paper.
 

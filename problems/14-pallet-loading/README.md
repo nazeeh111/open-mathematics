@@ -2,6 +2,18 @@
 
 **[TOPP 55](https://topp.openproblem.net/p55) remains open.** The question asks whether $n$ identical rectangles fit inside one pallet. Each may turn through a right angle. The interiors must be disjoint. All five inputs are positive integers written in binary. Since $n$ can be exponential in the input length, a list of tile positions can be too long for an NP certificate.
 
+## Can twelve tiles certify thirty-one?
+
+**Yes.** On the left, two columns locate ten rectangles. A short row through the vacant square locates two more. Every removed cell can now reach the outside. The verifier can [tile the rest](uniform-stairs.md), even if it finds a different completion.
+
+[![A 17 by 11 pallet. Two vertical lines select ten tiles. A horizontal line through the vacancy selects two more. The completed packing has 31 tiles.](marked-example.svg)](marked-lines.md)
+
+[Replay the 132 data bits](marked-lines.md) · [Read the proof](marked-lines.pdf) · [Try a forced row exchange](https://nazeeh111.github.io/research/pallet-loading/#exchange-rows) · [See all papers and source archives](PAPERS.md)
+
+**How general is this?** Divide by the greatest common divisor of the tile sides and round the scaled pallet sides down. Let $K$ be the area left after subtracting the requested tiles in these units. Every yes instance has a [certificate of $O((K+1)^2)$ bits](marked-lines.pdf). The verifier runs in polynomial time in the input and certificate lengths. This handles two exponentially large walls when $K$ is polynomial in the input length. The obstruction is that $K$ itself can be exponential.
+
+A [second method](phase-strands.md) skips whole intervals between vertical cuts. When a scaled wall is shorter than the scaled tile area it needs only $O((K+1)\log(K+2))$ extra bits. With no restriction on the walls, a separate column search gives a decision in $L^{O(1)}+2^{O((K+1)^{3/2})}$ bit operations, where $L$ is input length.
+
 ## How short can a packing proof be?
 
 **The same 61 bits certify an optimum of 300 tiles and one whose tile count has 8,198 binary digits.** The five inputs give the dimensions and the target. The certificate tells a verifier how to recover the layout. On this family, it can find the last tile directly.
@@ -100,6 +112,9 @@ Each link in the first column opens the paper, followed by its LaTeX source and 
 
 | Paper and source | Result |
 |---|---|
+| [Marked lines](marked-lines.pdf) · [TeX](marked-lines.tex) · [Archive](marked-lines-arxiv.tar.gz) | Quadratic in the allowed waste, including a [reader for all five original inputs](marked-lines.md). |
+| [What a vertical cut tells us](phase-strands.pdf) · [TeX](phase-strands.tex) · [Archive](phase-strands-arxiv.tar.gz) | The number of rectangular holes and transfers controls the word length. [Replay both types of record](phase-strands.md). |
+| [Uniform tiling in two orientations](uniform-stairs.pdf) · [TeX](uniform-stairs.tex) · [Archive](uniform-stairs-arxiv.tar.gz) | A [boundary algorithm](uniform-stairs.md) fills finite cell regions with connected complement. Its polynomial bound in the explicit area allows both tile lengths to vary. |
 | [Forced crossings and short certificates](forced-crossings.pdf) · [TeX](forced-crossings.tex) · [Archive](forced-crossings-arxiv.tar.gz) | The reader recovers omitted boxes and their coordinates. The theorem gives a short word and an explicit search bound. [Replay the family](replay-crossings.md). |
 | [Return levels and cyclic arrays](return-levels.pdf) · [TeX](return-levels.tex) · [Archive](return-levels-arxiv.tar.gz) | The [reader](return-levels.md) handles a class of joint vacancy counts. A tie requires checking which minimum is being used. Some prescribed tables require exponentially many individual diagonal packets. |
 | [Inverse intervals and perimeter bounds](inverse-intervals.pdf) · [TeX](inverse-intervals.tex) · [Archive](inverse-intervals-arxiv.tar.gz) | An [order reversal](inverse-intervals.md) preserves a partition under the stated near-half hypotheses for all four choices of signs. A second argument excludes the last tile on a pallet that fits 16,051,909 tiles. |
@@ -182,7 +197,7 @@ A pallet measuring 20,101 by 20,302 fits **40,405** tiles of size 100 by 101. On
 
 ![40,405 tiles reduce to 125. The reduced packing and a fourfold enlargement of its center show the two unit gaps.](allowed-waste.svg)
 
-Divide all lengths by the greatest common divisor of the tile lengths and round the walls down. Call the resulting walls $W,H$, the tile lengths $a,b$, and the area left by exactly $n$ tiles $K=WH-nab$. Negative $K$ rules out a packing. For $K\ge0$ the [reduction](waste_kernel.py) produces an equivalent five-integer input of $O(\log(K+2))$ bits in polynomial bit time. A word recording tiles and vacancies on the smaller board takes $O((K+1)^4)$ bits. This proves NP membership when the allowed waste is bounded by a fixed polynomial in the original bit length, even if **both** reduced walls are exponentially long. In general $K$ can also be exponential.
+Divide all lengths by the greatest common divisor of the tile lengths and round the walls down. Call the resulting walls $W,H$, the tile lengths $a,b$, and the area left by exactly $n$ tiles $K=WH-nab$. Negative $K$ rules out a packing. For $K\ge0$ the [reduction](waste_kernel.py) produces an equivalent five-integer input of $O(\log(K+2))$ bits in polynomial bit time. The original explicit word for the smaller board takes $O((K+1)^4)$ bits. The [marked-line word](marked-lines.md) reduces this to $O((K+1)^2)$ bits. This proves NP membership when the allowed waste is bounded by a fixed polynomial in the original bit length, even if **both** reduced walls are exponentially long. In general $K$ can also be exponential.
 
 [Run this example](replay-geometry.md#two-vacant-squares) · [Geometric certificates](replay-geometry.md) · [Orientation counts](replay-counts.md) · [Prior work](prior-work.md) · [Formal scope](lean/README.md)
 

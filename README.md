@@ -50,6 +50,8 @@ Draw four points in a square. Keep the first two if both others lie inside the q
 
 [Explore the 61 bits](https://nazeeh111.github.io/research/pallet-loading/#sixty-one) · [Build one in ten steps](https://nazeeh111.github.io/research/pallet-loading/#sweep) · [Verify the word](problems/14-pallet-loading/verify_61.py) · [Lean scope](problems/14-pallet-loading/lean/README.md#recovering-omitted-boxes) · [Papers and source archives](problems/14-pallet-loading/PAPERS.md)
 
+**Can twelve tiles certify thirty-one?** The [picture and replay](problems/14-pallet-loading/marked-lines.md) show how a verifier completes a packing. Every yes instance has a [certificate quadratic in the allowed waste](problems/14-pallet-loading/marked-lines.pdf) after normalization. The waste can be exponential in the input length. [Vertical cuts](problems/14-pallet-loading/phase-strands.md) give shorter records in low strips. [Try switching two rows](https://nazeeh111.github.io/research/pallet-loading/#exchange-rows).
+
 **Can one failed test rule out a packing?** [On a 22 by 22 pallet](problems/14-pallet-loading/#why-one-exclusion-can-miss-an-optimum), two choices tie in the waste bound. One fails and the other fits all 24 tiles. [Another change of lengths](problems/14-pallet-loading/inverse-intervals.md) preserves attainment of the area bound in two specified ranges. [A sharp two-fifths limit](problems/14-pallet-loading/two-fifths.md) has a matching family of finite packings.
 
 <details>
