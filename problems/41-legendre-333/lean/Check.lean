@@ -47,6 +47,7 @@ import LocalPower
 import Chord
 import Completion
 import Step37
+import MomentCoupling
 import OrbitCost
 
 /-! A downstream client. Re-instantiate the theorem without the
@@ -396,3 +397,10 @@ example (a b c d : ZMod 333 → ℤ) (h : IsPair a b) (g : IsPair c d)
 #print axioms Legendre.Step.zero
 #print axioms Legendre.Step.signs
 #print axioms Legendre.Step.criterion
+#print axioms Legendre.Moment.dispersion
+#print axioms Legendre.Moment.pure
+#print axioms Legendre.Moment.mixed
+#print axioms Legendre.Moment.block_criterion
+#print axioms Legendre.Moment.gram
+#print axioms Legendre.Moment.null_cross
+#print axioms Legendre.Moment.separated
