@@ -4,7 +4,9 @@
 
 For a small example, try [one vacancy on two pallets](vacancy-columns.md). The same ten bits verify packings at widely different scales. [Four sides](four-sides.md) explains which orders of the tiles around a window allow it to be filled. [Path labels](reading-transport.md) encode the effect of walking around tiles and [boundary labels](boundary-labels.md) give a tiler for certain regions with a hole.
 
-For the general bound in the waste, start with [twelve tiles that certify thirty-one](marked-lines.md). The [uniform tiler](uniform-stairs.md) reconstructs the rest. [Vertical cuts](phase-strands.md) give shorter certificates when a wall is below one tile area, and a different decision algorithm.
+For the general result, [start with the quasilinear bound](quasilinear.pdf). With normalized waste $K$, every feasible request has a certificate of $O((K+1)\log(K+2))$ bits, even with two exponentially long walls. Verification takes polynomial time in the input and certificate lengths. The numerical waste can still be exponential.
+
+[The sharp partition bound](sharp-profiles.pdf) describes a different case where equality can be decided directly. [Minimum grid counts](baxter-grids.pdf) explains why explicitly listing even large blocks of identical tiles can take too much space. For a concrete example of reconstructing omitted tiles, try [twelve tiles that certify thirty-one](marked-lines.md).
 
 Start with [the 61-bit example](replay-crossings.md) or [a packing built in ten steps](https://nazeeh111.github.io/research/pallet-loading/#sweep). For the underlying proofs, read [the signed reduction](diagonal-packets.pdf), [the sweep construction](prefix-sweeps.pdf) and [the reconstruction theorem](forced-crossings.pdf) in that order. The [uniform wall theorem](threshold.pdf) treats arbitrary residues with a separate restriction on wall length.
 
@@ -23,6 +25,9 @@ Each title opens a PDF. The **TeX** column opens its editable source. Each **arc
 
 | Paper | TeX | Archive |
 |---|---|---|
+| [A quasilinear certificate bound for binary pallet loading](quasilinear.pdf) | [TeX](quasilinear.tex) | [Archive](quasilinear-arxiv.tar.gz) |
+| [Short tiling certificates for rectangles with holes](hole-ports.pdf) | [TeX](hole-ports.tex) | [Archive](hole-ports-arxiv.tar.gz) |
+| [Polynomial grid certificates for rectangular tilings with holes](joint-heights.pdf) | [TeX](joint-heights.tex) | [Archive](joint-heights-arxiv.tar.gz) |
 | [Interleaving four sides in a rectangle tiling](four-sides.pdf) | [TeX](four-sides.tex) | [Archive](four-sides-arxiv.tar.gz) |
 | [Short descriptions of path labels in rectangle tilings with vacancies](transport.pdf) | [TeX](transport.tex) | [Archive](transport-arxiv.tar.gz) |
 | [Boundary labels for rectangular tilings with holes and prescribed tile phases](boundary-labels.pdf) | [TeX](boundary-labels.tex) | [Archive](boundary-labels-arxiv.tar.gz) |
@@ -52,6 +57,7 @@ Each title opens a PDF. The **TeX** column opens its editable source. Each **arc
 
 | Paper | TeX | Archive |
 |---|---|---|
+| [Minimum grid counts and Baxter permutations in pallet loading](baxter-grids.pdf) | [TeX](baxter-grids.tex) | [Archive](baxter-grids-arxiv.tar.gz) |
 | [Return levels and cyclic arrays in pallet loading](return-levels.pdf) | [TeX](return-levels.tex) | [Archive](return-levels-arxiv.tar.gz) |
 | [Inverse intervals and perimeter bounds in pallet loading](inverse-intervals.pdf) | [TeX](inverse-intervals.tex) | [Archive](inverse-intervals-arxiv.tar.gz) |
 | [A sharp two-fifths limit for binary pallet loading](two-fifths.pdf) | [TeX](two-fifths.tex) | [Archive](two-fifths-arxiv.tar.gz) |
@@ -139,6 +145,7 @@ Each title opens a PDF. The **TeX** column opens its editable source. Each **arc
 
 | Paper | TeX | Archive |
 |---|---|---|
+| [Counting crossings at a tight bar bound for pallet loading](crossing-ranks.pdf) | [TeX](crossing-ranks.tex) | [Archive](crossing-ranks-arxiv.tar.gz) |
 | [Staggered grids and height obstructions in pallet loading](staggered-grids.pdf) | [TeX](staggered-grids.tex) | [Archive](staggered-grids-arxiv.tar.gz) |
 | [Staggering equal rectangles across successive rows of a pallet](staggered-rows.pdf) | [TeX](staggered-rows.tex) | [Archive](staggered-rows-arxiv.tar.gz) |
 | [When crossing times rule out pallet packings](crossing-times.pdf) | [TeX](crossing-times.tex) | [Archive](crossing-times-arxiv.tar.gz) |
@@ -153,6 +160,8 @@ Each title opens a PDF. The **TeX** column opens its editable source. Each **arc
 
 | Paper | TeX | Archive |
 |---|---|---|
+| [Equality in the partition relaxation for pallet loading](sharp-profiles.pdf) | [TeX](sharp-profiles.tex) | [Archive](sharp-profiles-arxiv.tar.gz) |
+| [Fractional vertices at an integral optimum in pallet loading](fractional-vertices.pdf) | [TeX](fractional-vertices.tex) | [Archive](fractional-vertices-arxiv.tar.gz) |
 | [What degree tests miss in pallet loading](packet-rounds.pdf) | [TeX](packet-rounds.tex) | [Archive](packet-rounds-arxiv.tar.gz) |
 | [Two products of cell prices for pallet loading](marked-prices.pdf) | [TeX](marked-prices.tex) | [Archive](marked-prices-arxiv.tar.gz) |
 | [The rank of optimal cell prices in pallet loading](price-ranks.pdf) | [TeX](price-ranks.tex) | [Archive](price-ranks-arxiv.tar.gz) |
