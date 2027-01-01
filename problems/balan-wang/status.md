@@ -1,6 +1,6 @@
 # Research record and unresolved question
 
-Checked 1 January 2027. The new manuscripts are unrefereed. The full deterministic question remains open in this investigation.
+Checked 1 January 2027. The new manuscripts are unrefereed. The full deterministic question remains open in this investigation. [The handoff](handoff.md) gives the missing estimate and the limits of the sign argument.
 
 ## Matching the statement
 
@@ -10,37 +10,8 @@ For $m\ge2$ the conjecture concerns every real $(2m-1)\times m$ matrix $A$ of fu
 * [Randomstrasse101](https://arxiv.org/abs/2603.29571) and the [ETH statement](https://randomstrasse101.math.ethz.ch/posts/StablePhaseRetrieval/) separate the universal question (20) from the Gaussian question (21). The deterministic quantifier is crucial.
 * [Google DeepMind Formal Conjectures issue 10116](https://github.com/google-deepmind/formal-conjectures/issues/10116) was open with zero comments. [Draft PR 10117](https://github.com/google-deepmind/formal-conjectures/pull/10117) at revision [4951d0d](https://github.com/lyw-ops/formal-conjectures/tree/4951d0d54ae6b7079bf02159e9e14642c70e56ef) proposed a variational Lean statement with an admitted main assertion. The [present Lean proofs](lean/) are independent and have a narrower target than Conjecture 5.1.
 * [TheoremDB P12881](https://www.theoremdb.org/statements/randomstrasse-20-exponential-instability-real-phase-retrieval/) and [Clopen OP-00037](https://clopen.solutions/OP-00037/) listed the problem as open. The [OpenTorus example](https://github.com/maximilianbehr/OpenTorus/tree/main/examples/balan-wang-stability) was also considered.
-* The repository search before these additions inspected 28 remote branch tips, including [main at cff15f3](https://github.com/nazeeh111/open-mathematics/tree/cff15f3f505dbed6491a223702c8d55bf7165325). The name and keyword pass over 7,485 distinct source and text blobs included alternate phrasing for robustness, erasures, square blocks and full spark. The hits concerned other problems. This check covered the named tips and text formats, without a claim of coverage of binary attachments, private or deleted history.
 
-On 26 December the refreshed scan covered 29 branch tips, including [main at 159bb8d](https://github.com/nazeeh111/open-mathematics/tree/159bb8dae18f17c9c05de202ad121b59a0425605). The 7,909 distinct text blobs included our earlier results. Outside these results and their index entries, matches concerned other questions, including a use of phase retrieval in the Legendre pair problem. The Formal Conjectures issue was still open with zero comments. TheoremDB and Clopen continued to display the deterministic question as open.
-
-A later pass on the same day covered 29 tips with [main at a837b93](https://github.com/nazeeh111/open-mathematics/tree/a837b932d2fc8228f2af9e808b611d67299a48ad) and 8,135 distinct text blobs. The subsequent change to [dd3b3b2](https://github.com/nazeeh111/open-mathematics/commit/dd3b3b21bae087eb5fbec45c854301b423ce98ed) concerned decision trees. The [issue](https://github.com/google-deepmind/formal-conjectures/issues/10116) still had no comments and its linked draft had the same revision.
-
-On 27 December the 30 tips matched a fresh remote listing, with [main at 6ca817b](https://github.com/nazeeh111/open-mathematics/tree/6ca817b620a9f550b65b37f31772d2b95b418824). Searching 8,447 distinct source and text blobs located our results and their index entries, with other matches concerning different questions. Issue 10116 remained open with zero comments and PR 10117 remained a draft.
-
-A second listing on 27 December matched all 30 local remote-tracking tips, with [main at ed4487a](https://github.com/nazeeh111/open-mathematics/tree/ed4487aa2e5a26f91e7796e84565c10f8fad1338). The scan covered 8,763 distinct text and source blobs. Matches outside the study and its indices concerned other problems.
-
-A further pass on 27 December matched all 30 remote branch tips, including [main at d6a1877](https://github.com/nazeeh111/open-mathematics/tree/d6a1877efd38895905da4ee9be89834d7e7cba38). It covered 8,828 distinct source and text files, 243,124,816 bytes. Other matches included references to this project, a different order of quantifiers in the GTZ problem, a reconstruction argument and periodic sequences.
-
-The next scan matched 31 remote branch tips with [main at c04d02c](https://github.com/nazeeh111/open-mathematics/tree/c04d02c95c2add2f19f938173260217531849aac). It read 8,955 distinct text and source files totaling 244,629,971 bytes. Other matches concerned different mathematical questions. The issue remained open without replies. The linked draft still admitted its main statement. Both trackers still listed the unrestricted problem as open.
-
-On 28 December the scan covered 31 remote tips, including [main at 1a69675](https://github.com/nazeeh111/open-mathematics/tree/1a696755b7cd57452e37bed23aa643cbad656983), and 9,049 distinct source and text files totaling 261,856,047 bytes. There was no separate resolution among the matches. Issue 10116 was still open with no comments. PR 10117 remained a draft with the same admission. Both trackers listed the unrestricted question as open.
-
-Another scan on 28 December matched 31 remote tips at [main acd1e45](https://github.com/nazeeh111/open-mathematics/tree/acd1e45a0c840ae7822531179b0d574ed65bc664). It covered 9,144 distinct text and source files totaling 263,013,727 bytes. The hits outside these studies and indices concerned other problems. The public issue still had zero comments, PR 10117 still listed the statement as open, and both problem trackers retained open status.
-
-A follow-up scan covered 31 branches at [main b712406](https://github.com/nazeeh111/open-mathematics/tree/b7124060b3b7b33c879497bd221ad4e5ad1692ff), with 9,155 distinct text and source files totaling 263,229,488 bytes. The next remote listing changed only main. Its [new revision](https://github.com/nazeeh111/open-mathematics/tree/586983dcfa40a33a4c1d86a42e5ffe51f54a2dc7) updated the separate real GTZ problem. The new text was checked as well.
-
-On 29 December the search covered 31 branch tips including [main at 794d3c5](https://github.com/nazeeh111/open-mathematics/tree/794d3c5b6214d8c358b26d7ef138b3e9e3e98c97). The scan checked 9,292 distinct text and source files totaling 265,459,556 bytes. A further change to [14de9be](https://github.com/nazeeh111/open-mathematics/commit/14de9be14c8ab9cdcc56a77c3f535e3d63acca32) concerned pallet loading and index entries. The issue remained open with no comments. Its draft still admitted the main assertion. The [OpenTorus example](https://github.com/maximilianbehr/OpenTorus/blob/main/examples/balan-wang-stability/README.md) describes a finite search.
-
-A second check on 29 December covered 31 tips, including [main at e16b8ad](https://github.com/nazeeh111/open-mathematics/tree/e16b8ad11ff8fa99c91ebcd4ab67af3a63382c00). The 9,358 distinct text and source files totaled 267,567,876 bytes. Other matches concerned questions on local operations, real GTZ and periodic sequences. A subsequent update to the decision-tree verification branch concerned the hidden address construction. Issue 10116 was still open with no comments and the same linked draft admitted the main theorem.
-
-A later check covered 31 tips at [main 1b711e7](https://github.com/nazeeh111/open-mathematics/tree/1b711e7c43e85bd53eb555401bd2df62fd380f6e) on 29 December, matching the remote listing. The scan read 10,073 distinct text and source blobs totaling 312,920,863 bytes. Matches outside the study and indices concerned other problems. The [Formal Conjectures issue](https://github.com/google-deepmind/formal-conjectures/issues/10116) still had zero comments and [PR 10117](https://github.com/google-deepmind/formal-conjectures/pull/10117) was a draft with an unfinished proof. Both problem trackers above still listed the unrestricted question as open.
-
-On 30 December the repository scan covered 32 branch tips with [main at e1d2765](https://github.com/nazeeh111/open-mathematics/tree/e1d2765b8e0179e32bf91a955d946ac270055c89). It read 10,277 distinct text and source blobs totaling 317,112,367 bytes. A further check of issue 10116 and draft PR 10117 found no completed proof. TheoremDB and Clopen continued to list the deterministic question as open.
-
-On 31 December the statement search covered 32 branch tips, including [main at 8d9099c](https://github.com/nazeeh111/open-mathematics/tree/8d9099cdbe68e7a810d79dbcfc084352c42496db). It scanned 10,472 distinct text and source files for equivalent formulations. The [Formal Conjectures draft source](https://github.com/lyw-ops/formal-conjectures/blob/4951d0d54ae6b7079bf02159e9e14642c70e56ef/FormalConjectures/Randomstrasse/PhaseRetrieval.lean) still admitted the decisive statement. The issue, theorem trackers and random-matrix results above were checked again.
-
-The next scan covered 32 public branch tips, including [main at cb3570e](https://github.com/nazeeh111/open-mathematics/tree/cb3570eea00a3dc2a2be9ba965e380a9e887c7fc). It searched 10,902 distinct text and source files for matching statements. The latest issue and tracker checks on 31 December still left the deterministic question open.
+On 1 January 2027 the scan covered 35 public branches including [main at f9308bd](https://github.com/nazeeh111/open-mathematics/tree/f9308bd1fcb9a6d24eea2d50898202fb397b4f1d). It searched 11,651 distinct text and source files for the statement and alternate formulations involving rank, erasure, circuit imbalance and robustness. Matches outside the study and its indices concerned other problems. The search did not cover binary attachments or private and deleted history. The [earlier record](https://github.com/nazeeh111/open-mathematics/blob/f9308bd1fcb9a6d24eea2d50898202fb397b4f1d/problems/balan-wang/status.md) retains the previous branch checks.
 
 No proof meeting the unrestricted statement was located in these checks. A search cannot exclude unpublished work or other formulations missed by indexing.
 
@@ -89,6 +60,22 @@ $$
 $$
 
 Rescale $Q$ to maximum row length one. Thus the full claim is **equivalent** to the existence of a constant $c>0$ with $\log\kappa(A)\ge cm$ for every such array and all sufficiently large $m$. Conversely a family with $\log\kappa=o(m)$ along any unbounded subsequence would disprove it. The [balancing estimate](designs.pdf) shows the same yes-or-no question can be restricted to unit norm tight frames. Its potential loss in the exponential base prevents inferring an optimal rate from the reduction.
+
+### An equivalent test with a prescribed sensor
+
+Before seeing the array choose label $a$. Let $W$ be the largest ratio of a pair of volumes multiplied after a swap to their product before it. One of the two exchanged labels must be $a$, and the blocks before the exchange must share $\lceil(m-1)/2\rceil$ labels. Projecting off those labels and discarding all unused labels reduces the exchange to a pair of complementary blocks in dimension $1+\lfloor(m-1)/2\rfloor$.
+
+All row gains cancel. Minimize $\kappa$ over positive row gains to get $\kappa_*$. The [two inequalities](opposite.pdf) $\sqrt W\le\kappa_*\le W^2$ prove that the conjecture holds if and only if $\log W\ge cm$ uniformly for large $m$. Indeed the lower bound for $\kappa$ above must apply to every scaling, hence to its infimum. Conversely $\kappa\ge\kappa_*\ge\sqrt W$. The [fixed-list theorem](opposite.pdf#page=4) also allows the possible trades to be chosen in advance. Order $\binom{2m-1}{m}$ trades are necessary and sufficient to control $\kappa_*$ by a fixed power for arbitrary full-spark arrays.
+
+### What the integer obstruction rules out
+
+For an integer matrix of full spark write $D$ for the largest absolute maximal minor divided by their greatest common divisor. Every exchange ratio is bounded above by $D$. A sequence with $\log D=o(m)$ at the critical count would disprove the conjecture after whitening. The [integer theorem](integral.pdf) excludes this route by an elementary packing bound, with the stronger estimate $\log D\ge m\log(\pi/2)-o(m)$ using the cited sphere-packing density theorem. The inequality $\kappa\le D$ goes in the wrong direction to prove the conjecture. Even in rank two one can make $D$ arbitrarily large with all exchange ratios tending to one.
+
+The same work gives the order $\Delta^{1/(r-1)}$ in [Question 3.4 of Kriepke, Kyureghyan and Schymura](https://arxiv.org/pdf/2309.03772#page=12) for fixed $r\ge3$. The upper order also follows from [Bárány, Harcos, Pach and Tardos](https://arxiv.org/abs/math/0102030) and Minkowski's second theorem. The [exact-height construction](integral/) works for every sufficiently large integer $\Delta$.
+
+### Finite precision
+
+For Euclidean distance up to sign, let $D_L$ be the supremum distance between two unit-ball signals with the same rounded amplitudes on a grid of $L$ intervals. The [quantization paper](quantized.pdf) bounds the minimax error between $D_L/2$ and $\sqrt3 D_L/2$, with the latter radius factor sharp for general sets of signals modulo sign. For each fixed full-spark array with row cap one, $L D_L$ tends to the largest norm of an inverse square block applied to a sign vector. The finite [reconstruction guarantees](quantized/) compare particular arrays, with explicit assumptions on clipping, rounding and amplitude errors. Neither this fixed-array limit nor the sampled errors control the optimal rate with growing dimension.
 
 ### One sensor and a geometric equivalent
 

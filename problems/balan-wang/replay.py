@@ -33,7 +33,7 @@ def py(*args):
 
 
 def tests():
-    for group in ('design','decoder','exchange','radius','crowding','volumes','gain','lines','orbits','symmetry','unsigned','completion','spread','tilt','dispersion','pairs'):
+    for group in ('design','decoder','exchange','radius','crowding','volumes','gain','lines','orbits','symmetry','unsigned','completion','spread','tilt','dispersion','pairs','opposite','quantized','integral'):
         py('-m','unittest','discover','-s',group)
 
 
@@ -257,6 +257,28 @@ def amplification():
     py('decoder/check_amplify.py',*files('amplification/*.json'))
 
 
+def opposite():
+    py('opposite/bench.py','--check')
+    py('opposite/audit.py')
+    py('opposite/family.py')
+    py('opposite/check_paper.py')
+
+
+def quantized():
+    py('quantized/bench.py','--check')
+    py('quantized/audit.py')
+    py('figures/rounding.py')
+    py('quantized/compare.py')
+    py('quantized/check_paper.py')
+
+
+def integral():
+    py('integral/bounds.py','--check')
+    py('integral/examples.py','--check')
+    py('integral/directions.py')
+    py('integral/check_paper.py')
+
+
 def pairs():
     out=subprocess.check_output([sys.executable,'-B','-O','pairs/measure.py'],cwd=ROOT)
     check(out.splitlines()==(ROOT/'pairs/results.csv').read_bytes().splitlines(),
@@ -386,6 +408,51 @@ def lean():
                 'capacity_step','opposite','exchange_score','at_least_one',
                 'count_window','slot_sum'):
         reports['CriticalFrames.Pairs.'+key]=extra
+    run('lake','build','Mathlib.LinearAlgebra.Matrix.Determinant.Basic',
+        'Mathlib.Algebra.Order.Floor.Ring','Mathlib.Data.Real.Archimedean',cwd=base)
+    extra='../opposite/Opposite.lean'
+    check(hashlib.sha256((base/extra).read_bytes()).hexdigest()==
+          '44e13905cd5ee7238ce6a1cbaa02038c1e7aecbc96fb9158c276b2bc851444a1','opposite Lean source')
+    for key in ('invariant','two_steps','rectangle','minor_lower',
+                'cut_det','isolate','harmonic_step','prefix_log',
+                'mean_step','prefix_mean','harmonic_drop','ratio_drop',
+                'two_ends','cycle'):
+        reports['CriticalFrames.Opposite.'+key]=extra
+    extra='../quantized/Rounding.lean'
+    check(hashlib.sha256((base/extra).read_bytes()).hexdigest()==
+          '11e06569aa6ef3c3d8d9a7123f84bd6701c7b6642f9a6c17f72394ab91ef2bfd','quantized Lean source')
+    for key in ('witness','box_iff','cell_iff','cell_gap',
+                'integer_center','boundary','diameter','single_lower',
+                'code_zero','code_one','same_center','half_obstruction',
+                'loss_of_precision','sensor_seventeen'):
+        reports['CriticalFrames.Rounding.'+key]=extra
+    extra='../quantized/Jung.lean'
+    check(hashlib.sha256((base/extra).read_bytes()).hexdigest()==
+          '1403f5d2a2f3df8ba59b0e51eb7c06fa27e6e03bc825c527ce74e96848dc581a','Geometry.Jung Lean source')
+    for key in ('energy','pair_identity','variance_upper','barycenter',
+                'heavy','mean_bound','mass','contact',
+                'oriented','finite','radius','spread',
+                'sharp','scaled_radius','planar_example'):
+        reports['CriticalFrames.Geometry.Jung.'+key]=extra
+    extra='../integral/MinorHeight.lean'
+    check(hashlib.sha256((base/extra).read_bytes()).hexdigest()==
+          '4d49f224d3dbce85a199301db8ac3ff95153e856f7fceabda1265a9f5779395b','Geometry.MinorHeight Lean source')
+    for key in ('gap_cost','radial_sum','first_two','zero_labels',
+                'double_distance','separated','gauge','volume_step',
+                'support_cost'):
+        reports['CriticalFrames.Geometry.MinorHeight.'+key]=extra
+    extra='../opposite/Middle.lean'
+    check(hashlib.sha256((base/extra).read_bytes()).hexdigest()==
+          '2828f904560716ef9823fe61854a363f1e0a6eb3125392f54325f5b52e0d2a72','Middle Lean source')
+    for key in ('four','common','via_anchor','fixed','converse'):
+        reports['CriticalFrames.Middle.'+key]=extra
+    extra='../integral/Agree.lean'
+    check(hashlib.sha256((base/extra).read_bytes()).hexdigest()==
+          'f67f4b6a57e52fe3888aa72e96f43c07fff83c140f64c4aee7fc8860f1222fab','Agreement Lean source')
+    for key in ('square','increasing','outside','clamp_step',
+                'bin','mass','row','weighted',
+                'pairs','simplify_score','agreement','inside_ball'):
+        reports['CriticalFrames.Agreement.'+key]=extra
     for source in sorted(set(reports.values())):
         p=subprocess.run(['lake','env','lean',source],cwd=base,stdout=subprocess.PIPE,
                          stderr=subprocess.STDOUT,text=True)
@@ -403,7 +470,7 @@ def lean():
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('suite',nargs='?',default='quick',
-                   choices=['quick','tests','rates','full','paley','independent','amplification','lean','criteria','channel','projections','restrictions','gain','weights','weight-comparisons','lines','orbits','symmetry','unsigned','completion','completion-large','spread','tilt','tilt-noise','dispersion','pairs'])
+                   choices=['quick','tests','rates','full','paley','independent','amplification','lean','criteria','channel','projections','restrictions','gain','weights','weight-comparisons','lines','orbits','symmetry','unsigned','completion','completion-large','spread','tilt','tilt-noise','dispersion','pairs','opposite','quantized','quantized-noise','integral'])
     p.add_argument('--fast',action='store_true',help='full only, C++17 integer Schur acceleration')
     a=p.parse_args()
     if a.fast and a.suite!='full':
@@ -415,5 +482,5 @@ if __name__=='__main__':
     elif a.suite=='independent':
         py('design/independent.py',*files('frames/*.json'),*files('elliptic/grid-*.json'))
     else:
-        {'quick':quick,'rates':rates,'tests':tests,'amplification':amplification,'lean':lean,'criteria':criteria,'channel':channel,'projections':projections,'restrictions':restrictions,'gain':gain,'weights':weights,'weight-comparisons':weight_comparisons,'lines':lines,'orbits':orbits,'symmetry':symmetry,'unsigned':unsigned,'completion':completion,'completion-large':completion_large,'spread':spread,'tilt':tilt,'dispersion':dispersion,'pairs':pairs,'tilt-noise':lambda:py('tilt/noise_check.py')}[a.suite]()
+        {'quick':quick,'rates':rates,'tests':tests,'amplification':amplification,'lean':lean,'criteria':criteria,'channel':channel,'projections':projections,'restrictions':restrictions,'gain':gain,'weights':weights,'weight-comparisons':weight_comparisons,'lines':lines,'orbits':orbits,'symmetry':symmetry,'unsigned':unsigned,'completion':completion,'completion-large':completion_large,'spread':spread,'tilt':tilt,'dispersion':dispersion,'pairs':pairs,'opposite':opposite,'quantized':quantized,'quantized-noise':lambda:py('quantized/trial_check.py'),'integral':integral,'tilt-noise':lambda:py('tilt/noise_check.py')}[a.suite]()
     print('Passed',a.suite,flush=True)
