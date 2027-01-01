@@ -1,0 +1,160 @@
+\section{The predictions and their checks}\label{sec:edgetest}
+All experiments in this section are calculations in specified mathematical models. The five records in this section precede the measurements they designate as new. Each record also says what was already known. The main performance target was the entire distribution in a strip of 128 rows. The different trials reuse earlier deductions. None of their targets is an asymptotic error guarantee.
+
+\subsection{A magnet, a walk and 8,001 possible pairs}
+The \href{https://github.com/nazeeh111/open-mathematics/blob/304b98e705c8c7f6c9a63beee734c52cd9af0030/problems/critical-transport/notes/levels-protocol.md}{public level forecast} specifies all probabilities and a primary target of total variation below $0.005$ at 128 rows. In the outer-quarters event, the lower of the two chosen levels lies at or below $N/4$ and the upper at or above $3N/4$. The prediction was $14.50554\%$, and the polymer probability was $14.47221\%$, among retained trials. The probability of retaining the trial at all was $24.32181\%$.
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Maximum error in percentage points & 32 rows & 64 rows & 128 rows\\
+\midrule
+Distinct pairs & 465 & 1,953 & 8,001\\
+\midrule
+Magnet and walk & 0.51384 & 0.43742 & 0.33962\\
+Walk only & 0.17474 & 0.18658 & 0.16682\\
+Magnet only & 0.79980 & 0.64631 & 0.48115\\
+Product of totals & 0.32406 & 0.28686 & 0.23086\\
+Pure power & 2.21694 & 1.94494 & 1.56039\\
+\bottomrule
+\end{tabular}
+\end{center}
+The primary prediction passed. The walk alone was closer at every tested height. The maximum error over individual pairs at 128 was at most $0.002141$ percentage points for the primary rule. The larger event error in the table is attained by collecting all pairs with positive forecast error. No unseen spatial correlations of the polymer enter the calculation once the substrip masses are known.
+
+\workpic{levelscore}{.99}
+
+The right panel uses a different sampling rule. For two independent continuous uniform heights on an unconditioned bridge, the same-piece probability in Corollary~\ref{cor:edgegap} was $16.68028\%$ at 16 rows, $14.09725\%$ at 64 and $13.92531\%$ at 128. The latter two are below $100/7$ percent. Monotone convergence from above would give an incorrect description. In \file{Levels.html} one can change thresholds, reveal the answers and see what an individual cut does. The 24 stored finite-rectangle walks illustrate the definition. All strip probabilities come from partition sums.
+
+\notehead{Prediction precision}
+The primary rule and three of its controls use the finite-height transforms in Section~\ref{sec:edgeprediction}. The frozen \file{src/levels_predict.py} inverts the two profiles on a displaced half-period grid through offset $64j$ at height $j$. The two grid sizes differ by a factor two. The maximum relative change of each computed weight was below $10^{-13}$. A separate check uses the continuant recurrence with a longer spatial cutoff. These are numerical diagnostics. The score uses the actual submitted decimals, so no Fourier truncation error is removed during scoring. In particular the distance theorem concerns exact rules, whereas the table measures the frozen numerical forecast.
+
+\notehead{Polymer precision}
+Use \cite[Eq.~(5.2)]{portsource} and the spaces of Section~\ref{sec:edgefunctional}. At regular parameters both spaces contain the common list
+\[
+      1,x,\ldots,x^{N-1},\qquad
+      \frac{1}{j!}\partial_t^j C_t\big|_{t=\lambda},
+                       \quad 0\le j<N,
+\]
+up to scaling. The extra projection column is $C_\tau$, the extra test is $J_\lambda$. Adjoin the column $k_3$ and the test of evaluation at zero. Eliminate these columns and the common list against the corresponding tests on the input $h_0$. Reading the residual at $-4$ and multiplying by $2a_*$ gives exactly \eqref{eq:edgeproj}. Indeed the extra column subtracts $r_X k_3$ times $r_X h_0(0)/r_X k_3(0)$ from the original oblique residual. An explicit projection inverse is unnecessary for this computation: the enlarged square system has a unique solution whenever elimination succeeds, and the undivided functional in \cite[Theorem~2.1]{portfinite} then evaluates the same residual.
+
+For passage from height $j$ to $j+1$ add just one pair of common columns and rows. By keeping the two special tests and columns first and pivoting only within successive pairs of rows, \file{src/levels_measure.py} gives every answer as a successive Schur complement in one elimination. Matrix entries require no quadrature. Use
+\[
+     \int_0^\infty \frac{z\cosh(tz)}{\sinh(\pi z/2)}\dd z=\sec^2 t,
+                               \qquad |t|<\pi/2 ,
+\]
+obtained by differentiating the integral of $\sinh(tz)$ against the same reciprocal hyperbolic sine, equal to $\tan t$ by geometric expansion and tangent partial fractions. Products reduce to sums, including $Dk_3=C_{5\tau}-C_{3\tau}$. Derivatives are Taylor coefficients of the tangent generated by $T'=1+T^2$ at multiples of $\pi/16$, with initial values from half-angle formulas. At zero and $-4$ use direct evaluation and cosine derivatives. The nested computation to height 128 used 3,968 binary fractional places. The displayed endpoints use 22 decimal places. Each of the first sixteen intervals lies inside the corresponding independent path-transfer interval. The alternate flat-row derivatives also agree wherever available.
+
+For the score, write $l_i,u_i$ for the lower and upper products of the three positive gap weights for pair $i$, and $L=\sum l_i,U=\sum u_i$. The probability interval is $[l_i/U,u_i/L]$. Lower and upper distances from a submitted probability to points in this interval, summed and halved, enclose the total variation. All products, renormalizations of the submitted decimals, comparisons and outward rounding in \file{src/levels_score.py} use integers. The primary score in probability units lies in
+\[
+                  [0.0033961562203646280,\ 0.0033961562203646281].
+\]
+The data files \file{level_masses.csv}, \file{level_law.csv} and \file{level_scores.csv} in \file{results/} contain respectively the masses, the law of each individual pair and all event comparisons.
+
+\notehead{A stable inverse for all irreducibles}
+For the same-piece statistic use the coefficients of $I=1-1/B$ on heights through 128, with $B_0=1$. In \file{src/gap_law.py} a tentative inverse uses fixed decimal precision. Enclose each coefficient of the residual $R=(1-\widehat I)B-1$ with the original intervals. Since $I-\widehat I=R(1-I)$ and the sum of irreducible masses is one, a coefficientwise error bound is twice the largest absolute residual through the given height. This avoids propagating unrelated worst cases through 128 successive subtractions. Every final irreducible interval is positive. The expected number of pieces of length $j$ is
+\[
+                \frac{I_j}{B_N}\sum_{i=0}^{N-j} B_i B_{N-j-i}.
+\]
+Sum against $(j/N)^l$ for the chance that $l$ uniform heights share a piece. A separate sum over the single-mark intensities gives the mean number of pieces. The former calculation for $l=1$ encloses one, and the latter agrees with summing the displayed expression. All of the smaller original intervals in \file{cut_heights.csv} through height sixteen contain the new bounds in \file{level_gaps.csv}.
+
+\subsection{Return moments before and after changing the lattice}
+The \href{https://github.com/nazeeh111/open-mathematics/blob/8b667a75200b5d9d542a0149ce8e64bff3a18bf7/problems/critical-transport/notes/arch-protocol.md}{arch forecast} gives the constant $A$ before numerical evaluation of the arch polynomials. The primary return moment at height 256 is between $28.5562258144909333074028$ and $28.5562258144909333074029$. The raw ratio $m_{256}/256^{3/4}$ was $0.4461910283514$ to thirteen decimal places. The difference estimate
+\[
+               (m_{256}-m_{128})/(256^{3/4}-128^{3/4})
+\]
+was $0.4506430861419$ to that precision. The two relative misses were $1.09446\%$ and $0.10759\%$, within the targets of $2\%$ and $0.5\%$. The prediction of a limiting step-to-crossing ratio used no numerical value for that limit. Equation~\eqref{eq:edgeBconst} later gave the corresponding theoretical constant.
+
+\workpic{amplitudes}{.995}
+
+The \href{https://github.com/nazeeh111/open-mathematics/blob/7e09958c1e702a84c6d5b77d5d767b8b6b610782/problems/critical-transport/notes/angle-mass-protocol.md}{inclination forecast} applied the computed constants to square rows and to the period $60,75,90,105$ in degrees. At 64 rows the signed error in percent, measured divided by predicted minus one, was
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & Return moment & Difference from 32 & Crossing mass\\
+\midrule
+Square & $-2.5660$ & $-0.3705$ & $-0.2653$\\
+Mixed & $-2.6570$ & $-0.3901$ & $-0.2793$\\
+Absolute tolerance & 4 & 1 & 1.5\\
+\bottomrule
+\end{tabular}
+\end{center}
+All six checks passed. A direct transfer with trigonometric tile weights at small heights tests both observables in eighteen cases, including permutations and supplements. Its largest relative disagreement with the polynomial calculation was below $5.8\cdot10^{-15}$. These supplementary values are ordinary floating point.
+
+\notehead{Computing an arch}
+For $q=-(z+z^{-1})/2$ define the reciprocal polynomial
+$G(z)=(-2z)^N g(q)$ of degree $2N$ with constant term one. The moment is $\sum_i a_i+\eta [z]G/2$. In \eqref{eq:edgepoly}, multiplication by the sine factor and clearing negative powers gives the polynomial
+\begin{align*}
+    (1-z^2)(1+2Cz+z^2)\,G(z)
+       \prod_i (1+2a_i z+z^2)
+         (1+4d a_i z+4a_i^2 z^2+4d a_i z^3+z^4).
+\end{align*}
+The harmonic of index $4l$ corresponds to coefficients at $4N+2\pm4l$. Thus coefficients in degrees $2,6,\ldots,4N-2$ vanish. These give $N$ equations for the $N$ unknown independent coefficients of $G$. In the regular case the factor multiplying $G$ reduces to $(1-z^2)(1+2Cz+z^2)^{2N+1}(1+2c_0z+z^2)^N$. Eliminate in descending order of unknown indices to get the linear coefficient in the last equation. In the general case also append the factor at $a=c_0$ and differentiate the system with respect to that $a$. If the last coefficient of the solution is $G_1$, \eqref{eq:edgeflat} gives the crossing mass as $2C^2(1+\eta G_1'/2)$. Here $a'(0)=2C$ in the spectral parameter. The derivative solves the same system with right side $b'-M'x$ when $Mx=b$. This describes \file{src/arch_poly.py} and \file{src/angle_mass.py}.
+
+For the linear solves, a pair of integers $(a,r)$ represents $2^{-q}[a-r,a+r]$ at a fixed precision $q$. Products of centers round down and add to the radius at least the product-error allowance $(|a|s+|b|r+rs)/2^q$ plus one rounding unit for factors $(a,r),(b,s)$. For a quotient take $c=\lfloor2^q a/b\rfloor$ and round the radius up from
+\[
+       \frac{|2^q a-cb|+2^q r+|c|s}{|b|-s},
+\]
+requiring $|b|>s$. Roots use lower and upper integer square roots with an extra unit at the top. These rules, ordinary interval addition and outward division by positive integers suffice. If a pivot test fails the precision must be increased. Every denominator and pivot actually used was resolved. In particular no numerical condition number substitutes for a proof of nonsingularity at a tested parameter.
+
+For $\Gamma(3/4)=4\int_0^\infty u^2 e^{-u^4}\dd u$, use Taylor orders 399 and 400 through $u=3$. The omitted tail is at most $e^{-81}/3\le(3/8)^{81}/3$ since $u^2\le u^3/3$ there. The code bounds $\pi$ using the alternating series in Machin's formula. The independent positive arch transfer through height twelve uses the same two geometric tail estimates as the bridge transfer in the companion paper \emph{Why seven appears in polymer bridges}. Its terminal contraction now reflects instead of rotating, and the positive displacement in pitches is the moment weight. The bound for displacement squared dominates the relative tail multiplier for this first power. Those intervals assume the specified binary64 arithmetic. All twelve enclose the polynomial intervals, and their real flux agrees with independent crossing intervals.
+
+\subsection{An identity that held and two targets that failed}
+The \href{https://github.com/nazeeh111/open-mathematics/blob/0e98e55166c2af30074c9c62a0697f3ba613950d/problems/critical-transport/notes/neighbors-protocol.md}{neighboring-source forecast} proposed \eqref{eq:edgepair} after a one-row check. The second derivative in one row and the mixed derivative in two rows can be solved separately by differentiating the arch system twice. The mixed derivative uses two equal first derivatives at the symmetric point. For example the second derivative solves with right side $b''-M''x-2M'x'$. The conversion factors are derived in Section~\ref{sec:edgeneighbors}. The difference in \eqref{eq:edgepair} was enclosed in $[-10^{-22},10^{-22}]$ at all eleven heights tested. Equality follows from the finite proof. An independent positive check joins the two adjacent sources by an exterior arc. The two remaining ends on the required sides must form one path, since otherwise the exterior arc creates a loop. Cutting it recovers the original pair. At heights one through eight these sixteen sums from \file{src/neighbors_direct.py} agreed with the derivative method within $2.56\cdot10^{-15}$ in relative terms. Enlarging the finite sides is a stability diagnostic here.
+
+The original predicted values for $N L_N/B_N$ and $N(x_0^2-P_N)$ were too small. They omitted the second factor $2c_0$ in the flux conversion. The first attempted derivative conversion also failed the one-row check. Both factors are present in \eqref{eq:edgejet} and the subsequent path calculation. We retain the declared targets and separately show the correction.
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+At $N=64$ & Original forecast & Computed & Revised limit\\
+\midrule
+$N L_N/B_N$ & 0.711203 & 0.917893 & 0.929231\\
+$N(x_0^2-P_N)$ & 0.208306 & 0.268845 & 0.272166\\
+\bottomrule
+\end{tabular}
+\end{center}
+The miss was $29.0621\%$ against a $5\%$ tolerance in both cases. They are forced to have the same relative error by the identity. The revised equivalents of Corollary~\ref{cor:edgeamplitude} miss by $1.2202\%$ at this size, a retrospective comparison.
+
+\subsection{One part in a hundred billion}
+For the \href{https://github.com/nazeeh111/open-mathematics/blob/9b962feda7d49dbd6d758c8fe280931cd0763ec0/problems/critical-transport/notes/harmonics-protocol.md}{equal-height forecast} we specified four new strips with identical physical height. At each even size $N$ alternate row heights $(68-j)/64,(68+j)/64$ for $j=0,2,3,4$. Write $D_j$ locally for the difference of the crossing mass of strip $j$ from that of strip zero. The fifth and seventh sine harmonics, apart from a common factor $\sqrt3/2$, are the polynomials
+\[
+       5T-15T^3+9T^5,\qquad
+       7T-42T^3+63T^5-27T^7
+\]
+in a row height $T$. Match the change of the first polynomial to predict $D_2$ from $D_4$. Match both simultaneously to predict $D_3$ from $D_2,D_4$. Solving the linear equations on row means gives exactly
+\[
+   \widehat D_2=\frac{1289}{5168}D_4,\qquad
+   \widehat D_3=\frac{89767925}{383202304}D_4+\frac{1849757}{1408832}D_2.
+\]
+This is a conditional prediction given the indicated measurements of the other strips. It uses no fitted coefficient. The cancellation estimates in \eqref{eq:edgecomb} concern absolute errors. They do not supply a lower bound on $|D_j|$ or the numerical targets.
+
+\workpic{harmonics}{.99}
+
+At 64 rows $D_4/B_0=9.65765860049\cdot10^{-12}$ to the indicated accuracy. This is below the prescribed $4/N^4$. The apparent exponent from 32 to 64 is 3.918 to three decimals, within the predicted interval $(3.5,4.5)$. For the rigorous comparison square the ratio and compare with $2^7$ and $2^9$. The relative errors in the two predicted differences were respectively $4.217315\cdot10^{-6}$ and $8.055983\cdot10^{-12}$ to the indicated precision. The targets were $0.01$ and $0.001$. The second error is relative to the difference itself, well below the scale at which subtraction in binary64 would be credible.
+
+The input $a$ for the arch polynomial can be built with square roots alone. With $t$ a row height, set $y=\sqrt3 t/2$. Then $2a^2-1=\sqrt{(1+4y^3-3y)/2}$ by the triple-angle identity. We use this exact expression with outward rounding. A separate positive path transfer at heights 2, 4 and 6 agrees with the moment and mass to within $1.5\cdot10^{-15}$ relatively, which is a check of the input convention at small sizes.
+
+\notehead{Independent evaluation with a different linear system}
+The check in \file{src/harmonic_dual.py} never computes the arch moment or a derivative. It solves the scalar equations of Section~\ref{sec:edgescalar} directly. For clarity, put $D=D_X$, $E=E_X$ as in that section and write $R_X(z)=P(z)/D(z)$ with $P(z)=(z^2-c_0^2)A(z)$, $\deg A=2N$, leading coefficient four. In the polynomial ring modulo $E(z)$ use two formal shifts $u,v$ with $u+v=2dz$, $uv=z^2-1/2$. Require
+\[
+              [P(u)D(v)+P(v)D(u)]D(z)-P(z)D(u)D(v)=0
+                                   \qquad\bmod E(z).
+\]
+For generic nodes these are precisely the $2N$ interpolation equations. After clearing denominators they extend by continuity wherever this system is nonsingular. The code computes $D(u)=H+uK$ using the quadratic relation. The sums $u^jD(v)+v^jD(u)$ then follow by a second-order recurrence, beginning with $2H+(u+v)K$ and $(u+v)H+2uvK$. Reduce after each operation modulo $E$. The result is a square linear system for $A$. The measurement is $P(1)/(2D(1))$. The two programs use separate interval implementations, one with centers and radii and one with rounded lower and upper endpoints. Neither method needs a horizontal cutoff.
+
+The 40-place intervals from this second system contain the 60-place intervals from the first one for all twenty tests at 2, 4, 16, 32 and 64 rows. This includes all four inputs to the smallest reported residual. The two formulations share the integrable tile conventions. The positive transfer is the small-system check of those conventions.
+
+\subsection{Five return moments for one crossing}
+The last comparison is retrospective. With no change in the formula or weights, use \eqref{eq:edgefour} through successive orders $k=1,2,3,4$ and compare with the independent measurement by \eqref{eq:edgeproj}. The arch data run through 132 rows so the comparison is available at each height from one through 128. The entries are absolute relative errors rounded to three significant figures.
+\begin{center}\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Height & First & Through second & Through third & Through fourth\\
+\midrule
+16 & $7.26\cdot10^{-3}$ & $3.35\cdot10^{-4}$ & $2.97\cdot10^{-5}$ & $3.86\cdot10^{-6}$\\
+32 & $3.76\cdot10^{-3}$ & $9.21\cdot10^{-5}$ & $4.44\cdot10^{-6}$ & $3.20\cdot10^{-7}$\\
+64 & $1.92\cdot10^{-3}$ & $2.42\cdot10^{-5}$ & $6.09\cdot10^{-7}$ & $2.32\cdot10^{-8}$\\
+128 & $9.67\cdot10^{-4}$ & $6.20\cdot10^{-6}$ & $7.98\cdot10^{-8}$ & $1.57\cdot10^{-9}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+At 128 the estimate $0.28572292696468$ is close to the directly computed $0.28572292741271$. The score table \file{results/arch_differences.csv} includes outward enclosures before rounding. These estimates use polymer return data. The public pair forecast used the two other systems alone.

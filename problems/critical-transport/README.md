@@ -1,5 +1,27 @@
 # Can a magnet predict a polymer?
 
+**A magnet and an ordinary walk predicted 8,001 probabilities before the polymer calculation.** Across any collection of pairs, the largest error was **0.340 percentage points**. The walk alone did even better. Neither rule fitted a polymer measurement.
+
+[**Try it offline**](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/Levels.html) · [**See the public prediction**](https://github.com/nazeeh111/open-mathematics/blob/304b98e705c8c7f6c9a63beee734c52cd9af0030/problems/critical-transport/notes/levels-protocol.md) · [**Check all five scores**](LEVELS.md) · [**The strip theorems**](STRIP-LIMITS.md) · [**Get the research package**](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/critical-transport.zip)
+
+[![Critical honeycomb walk with a highlighted piece, a comparison of the measured and predicted outer-quarter probabilities and the maximum errors of five predictors.](media/strip-prediction.png)](LEVELS.md)
+
+A critical self-avoiding walk starts at the bottom of a strip and can finish anywhere on top. Choose two different levels uniformly. Keep the trial if **each level is crossed just once**. Among those trials, how often is one level in the bottom quarter and the other in the top quarter?
+
+The [public prediction](notes/levels-protocol.md) was **14.50554%**. Summing over the polymer paths gave **14.47221%**. A single growing system of linear equations replaced a sum over paths of arbitrary length in a horizontally infinite strip. [Read the experiment](LEVELS.md) · [Inspect the polymer bounds](results/level_law.csv)
+
+## What can a fair coin tell us about a polymer?
+
+A walk on the integers returns to zero after $2n$ steps with probability $q_n=\binom{2n}{n}/4^n$. Taking the square root gives a rule for generating heights from independent gaps. The [strip paper](output/pdf/strip-universality.pdf) gives a proof that the resulting set and the polymer’s single-crossing heights have the same limit. Intersect two independent copies and the limit is the set of zeros of a Brownian bridge.
+
+- **One in seven** is the limiting chance that two independent uniform heights occupy the same uncut piece. There is no success condition in this experiment.
+- **Four polymers** mark a transition. The average number of levels in the middle half crossed once by every path approaches a positive constant, yet the chance of seeing any tends to zero. The levels arrive in clusters.
+- **Microscopic information returns** when the number of probes grows. On a strip of $N$ regular rows the threshold is $N^{3/7}$. At that scale, counts of short gaps determine the full limiting discrepancy between the five forecasts and the polymer law.
+
+The argument identifies one projection of a planar path. It leaves the full self-avoiding curve and dilute loop scaling-limit problems open. [Read the results and their assumptions](STRIP-LIMITS.md) · [Why two predictions missed](results/neighbors_scores.csv) · [The largest-gap scores](results/root_scores.csv)
+
+## What about fixed endpoints?
+
 **A magnet and a random walk predicted all 256 ways a critical polymer could visit eight regions.** On the centered 992-site honeycomb lattice, the largest probability error for *any event built from those eight yes-or-no answers* was **0.480 percentage points**. The prediction used no fitted polymer data.
 
 [**Download the offline lab**](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/Lab.html) · [**Read the full study**](output/pdf/critical-transport.pdf) · [**Reorder 48 seams**](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/Seams.html) · [**Get the research package**](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/critical-transport.zip) · [Verify the results](verification.md)
@@ -99,12 +121,13 @@ At a microscopic wall, some deletions cost exactly zero for the magnet and the p
 
 ## Choose a paper
 
-These are working manuscripts for verification. The short papers reuse the relevant proofs in the [full report](output/pdf/critical-transport.pdf). The claims below refer to the stated models and hypotheses. There is no claim of priority or external peer review.
+These are working manuscripts for verification. The strip paper contains the new height results. The other focused papers draw on the [research report](output/pdf/critical-transport.pdf). The claims below refer to the stated models and hypotheses. There is no claim of priority or external peer review.
 
 | Question | Manuscript and scope |
 | --- | --- |
+| Which levels does a polymer cross just once? | [Strip limits, angular corrections and the walk construction](output/pdf/strip-universality.pdf) Explicit amplitudes for rhombic strips, a closed-set limit, a prediction threshold and interacting copies. |
 | How much can the order of a few layers change? | [What can 48 seams change in a magnet?](output/pdf/layered-magnets.pdf) An exact walk, an inverse problem, a logarithmic threshold and different limiting profiles for ordered and disordered layers. |
-| Why does seven appear in polymer bridges? | [A lattice variance identity](output/pdf/lattice-bridges.pdf) A height-weighted comparison, a test for pointwise convergence and infinite-strip counts through sixteen rows. |
+| Why does seven appear in polymer bridges? | [A lattice variance identity](output/pdf/lattice-bridges.pdf) A height-weighted comparison and infinite-strip slope estimates through 16 rows. The new strip paper verifies the criterion for the discounted limit. |
 | Can one infer a critical law from microscopic tables? | [When can a computer find the critical law?](output/pdf/critical-laws.pdf) A terminating calculation for monotone polynomial recursions with a primitive critical linearization. A seeded stochastic example has undecidable joint exponents despite identical marginal laws. |
 | How far sideways can a bridge move? | [Displacements and two clocks](output/pdf/bridge-slopes.pdf) A proposed transform for a single irreducible continuum bridge, an exact factor of seven in variance and a stable length clock of index 9/16. |
 | Can the length of a random curve be read from two colors? | [Changes of side](output/pdf/side-length.pdf) An argument for recovering the natural occupation measure of a simple Schramm–Loewner evolution (SLE) from grid observations. |

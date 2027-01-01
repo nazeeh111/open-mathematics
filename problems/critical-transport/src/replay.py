@@ -1,5 +1,5 @@
 """Build a new local replay directory, or resume completed atomic stages.
-Run as python src/replay.py DIRECTORY [--through strips|core|signs|words|sides|exact|large|precision].
+Run as python src/replay.py DIRECTORY [--through levels|levels-small|strips|core|signs|words|sides|exact|large|precision].
 The directory name must be one plain filename. Replays stay under ./replays.
 """
 from pathlib import Path
@@ -34,7 +34,7 @@ def launch(args):
             p=root/f;assert p.resolve()==p and digest(p)==h,f
         for sub in ('results','log','build'):assert not (root/sub).is_symlink()
     print('Replay directory',root,flush=True)
-    subprocess.run(['make','all'],cwd=root,env=ENV,check=True)
+    subprocess.run(['make',*(['build/arch_paths','build/bridge_strip'] if args.through.startswith('levels') else ['all'])],cwd=root,env=ENV,check=True)
     def stage(name,cmd,into=None,stdin=None,extra=()):
         cmd=[PYTHON,'-B','src/'+cmd[0]+'.py',*cmd[1:]] if not cmd[0].startswith('build/') else cmd
         files=([into] if into else [])+list(extra)
@@ -63,6 +63,46 @@ def launch(args):
         stamp.write_text(json.dumps(dict(cmd=cmd,stdin=stdin,seconds=time.monotonic()-start,output={f:digest(target(f)) for f in files}),indent=2))
     def csv(name,script=None,*params):stage(name,[script or name,*params],name+'.csv')
     def obj(name,script=None):stage(name,[script or name],name+'.json')
+    if args.through in ('levels','levels-small'):
+        # Preserve the submitted decimals. The two forecast reconstructions are
+        # separate outputs. No bridge measurements are copied into this replay.
+        for key in ('arch.sha256','angle_mass.sha256','neighbors.sha256','levels.sha256',
+                    'replicas.sha256','harmonics.sha256','root_walk.sha256','root_forecasts.sha256',
+                    'level_kernels.csv','level_forecasts.csv'):
+            src=PROJECT/'results'/key
+            dest=root/'results'/key
+            if not dest.exists() and not dest.is_symlink():shutil.copyfile(src,dest)
+            assert not dest.is_symlink() and digest(src)==digest(dest)
+        stage('identity',['scalar_check'])
+        csv('new_kernels','levels_predict')
+        csv('new_forecasts','levels_predict','results/new_kernels.csv')
+        stage('walk_recurrence',['check_level_input'])
+        csv('short_gap')
+        csv('root_forecasts','root_predict')
+        if args.through=='levels-small':
+            csv('regular_sample','levels_measure','16','700')
+            csv('dual_sample','harmonic_dual','2','4')
+            csv('angles_sample','angle_mass','1','2','4')
+            csv('pair_sample','neighbors','1','2','3','4')
+            csv('arches_sample','arch_poly','1','2','4','8','16')
+            return
+        stage('strip_transfer',['build/bridge_strip','1','16'],'strip_raw.csv')
+        csv('strip_bounds')
+        csv('cut_heights')
+        stage('direct_arch',['build/arch_paths','12'],'arch_paths.csv')
+        csv('arch_moments','arch_poly')
+        csv('arch_scores','arch_check')
+        csv('angle_mass');csv('angle_direct');csv('angle_scores','angle_score')
+        csv('neighbors');csv('neighbors_direct');csv('neighbors_scores','neighbors_score')
+        csv('level_masses','levels_measure','128')
+        csv('level_law','levels_score','--law');csv('level_scores','levels_score')
+        csv('root_measured','root_measure')
+        csv('root_scores','root_measure','--score')
+        csv('level_gaps','gap_law');csv('replicas');csv('replica_scores','replicas','--score')
+        csv('arch_series');csv('arch_differences')
+        csv('harmonics');csv('harmonics_direct','harmonics','--direct')
+        csv('harmonic_dual');csv('harmonic_scores','harmonic_score')
+        return
     # The new strip work has its own independent sequence.
     if args.through=='strips':
         csv('layer_readings','layer_walk')
@@ -172,6 +212,6 @@ if __name__=='__main__':
     if not __debug__: raise RuntimeError("run without -O")
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('name')
-    parser.add_argument('--through',choices=['strips','core','signs','words','sides','exact','large','precision'],default='core')
+    parser.add_argument('--through',choices=['levels','levels-small','strips','core','signs','words','sides','exact','large','precision'],default='core')
     parser.add_argument('--resume',action='store_true')
     launch(parser.parse_args())

@@ -132,7 +132,37 @@ def seam_cover():
     text(804,21,'Seams sorted in the central block',15,gray,align='center')
     render('sorted-seams')
 
+def level_cover():
+    from level_images import strip_example
+    begin('strip-prediction',1080,443)
+    text(32,404,'ONE POLYMER     /     TWO MEASUREMENTS',14,sea,True)
+    strip_example(34,79,472)
+    text(32,20,'A 32-row example. Green ticks mark single crossings.',16,gray)
+    line(549,29,549,412,'#CDDCDB',1.5)
+    src=[r for r in f.rows('level_scores') if r['height']=='128']
+    r=src[0]
+    text(584,395,'8,001 pairs. One blind test.',27,ink,True)
+    text(584,361,'Among successful pairs, how often is there',16,gray)
+    text(584,338,'one level in each outer quarter?',16,gray)
+    for j,(k,title,col) in enumerate([('outer_forecast_lo','Magnet + walk',sea),('outer_polymer_lo','Polymer',rust)]):
+        x=584+233*j
+        text(x,293,title,16,col,True)
+        text(x,249,format(100*float(r[k]),'.5f')+'%',32.5,col,True)
+    line(584,226,1043,226,'#CDDCDB',1.15)
+    text(584,195,'Largest error over any event',17.5,ink,True)
+    for i,(r,t) in enumerate(zip(src,['Magnet + walk','Walk alone','Magnet alone','Two totals','Power law'],strict=True)):
+        y=165-i*27
+        col=sea if i==1 else rust if i==0 else '#708797'
+        v=100*float(r['TV_hi'])
+        text(584,y-5,t,14.5,ink,i<2)
+        rect(729,y-4,222,10,'#E4ECEB')
+        rect(729,y-4,222*v/1.6,10,col)
+        text(1043,y-5,format(v,'.5f'),15,col,True,'right')
+    text(584,19,'Percentage points    /    128 rows    /    smaller is better',14,gray)
+    render('strip-prediction')
+
 if __name__=='__main__':
     words()
     reversal()
     seam_cover()
+    level_cover()

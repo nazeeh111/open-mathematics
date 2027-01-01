@@ -1,6 +1,6 @@
 # Checking the critical transport study
 
-The shortest check uses only Python 3.11 or later. Download [the complete folder as a ZIP](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/critical-transport.zip), unpack it and run the commands below in `critical-transport`. For a checkout of Open Mathematics, use `problems/critical-transport`. Keep assertions enabled.
+The shortest check uses only Python 3.11 or later. For the newest paper see [Strip limits](#strip-limits). Download [the complete folder as a ZIP](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/critical-transport.zip), unpack it and run the commands below in `critical-transport`. For a checkout of Open Mathematics, use `problems/critical-transport`. Keep assertions enabled.
 
 ```sh
 python3 -B src/forty_eight.py
@@ -12,12 +12,13 @@ python3 -B src/check_doubling.py
 make stored
 ```
 
-The first script verifies two exact rational variances in a 16,777,217-row system. The second compares all 72 published predictions with spin bounds. The third checks how the predicted visit probabilities sum over events. It adds the probabilities of the disjoint patterns directly and checks every one of the 3,072 records. It also reads the integer bounds. The second recomputes the scores from the visit and side tables, including every conditional correlation, re-evaluates the 152 bounds from the dyadic seam weights and checks all the examples used in the lab. The last two check the critical laws and the loop comparison. `make stored` runs these checks, checksums, scheduled case counts and additional consistency tests. These commands use archived inputs. To recompute the inputs themselves, see below.
+The first script verifies two exact rational variances in a 16,777,217-row system. The second compares all 72 published predictions with spin bounds. The third checks how the predicted visit probabilities sum over events. It adds the probabilities of the disjoint patterns directly and checks every one of the 3,072 records. It also reads the integer bounds. The fourth recomputes the scores from the visit and side tables, including every conditional correlation, re-evaluates the 152 bounds from the dyadic seam weights and checks all the examples used in the lab. The last two check the critical laws and the loop comparison. `make stored` runs these checks, checksums, scheduled case counts and additional consistency tests. These commands use archived inputs. To recompute the inputs themselves, see below.
 
-## Three numbers to check first
+## Numbers to check first
 
 | Question | Where to look | Expected result |
 | --- | --- | --- |
+| How accurate was the public strip prediction? | [Pair scores](results/level_scores.csv), row `128,blend` | Total variation 0.00339615622036, or 0.33962 percentage points. The walk alone was closer. |
 | How accurate is the entire visit distribution? | [Scores](results/word_scores.csv), row `8,0,joint` | 0.0047981997 half the sum of absolute errors. The 57 patterns with positive forecast excess attain this discrepancy. |
 | How well was the reversal predicted? | [Uncut side laws](results/side_laws.csv), row `8,0,primary,1` | 1.202365% forecast, 1.292194% counted. The two predicted marginal probabilities give 6.285146% if treated as independent. |
 | What question breaks the forecast? | [Two-obstacle certificate](results/side_obstruction.json), `center_mixed` divided by `den` | The predicted mass of visiting both regions 4 and 6 with both probes on the right is −0.0020570. The counted value is +0.0065186. Shifting the upper port one place left defeats every blend in the stated interval. |
@@ -115,6 +116,34 @@ node lab/test_seams.mjs
 The second offline viewer uses exact fractions for the two variances. The displayed width is a rounded square root. The graph and 72 reveals use the same formulas and data as the paper. Its tests exercise all 425 combinations of strip and block sizes plus every reveal and a comparison to row-by-row integer iteration at smaller sizes. Run `node lab/test_seams.mjs --images` with the optional graphics package `sharp` to rasterize the actual diagrams.
 
 Two clean source replays on the research Mac returned 48 files through `sides` and 11 files through `strips`, each byte-identical to the corresponding archived file. The original archive was also extracted and its audit run. These are same-machine checks. The more expensive tensor stages were computed separately, without a second complete cold run of every tensor job.
+
+## Strip limits
+
+The [reader’s guide](STRIP-LIMITS.md) connects the tests to the [strip paper](output/pdf/strip-universality.pdf). The headline test compares the maximum error over any event built from two successful probes. The earlier test of lateral variances and the eight-region experiment answer different questions.
+
+```sh
+python3 -B src/check_levels.py
+make levels PYTHON=.venv/bin/python
+.venv/bin/python -B src/replay.py strip-check --through levels-small
+```
+
+The first command uses the standard library to verify the frozen inputs, reproduce the submitted scores with outward bounds and check small regular and tilted strips by new polynomial calculations. It also rebuilds the one-dimensional walk predictions and enumerates 65,536 ordered lists of gaps in the two 16-row tests. The second additionally checks the magnet and walk with a second transform recurrence and exercises the controls in `Levels.html`. The Node tests evaluate the actual script with simulated document elements. They do not constitute browser compatibility testing.
+
+The third command builds a new directory under `replays`. It regenerates both magnetic and walk input tables, the binomial forecasts and 40 selected checks, with no polymer measurements copied from the recorded tables. It also keeps the submitted forecast decimals for scoring. Compare `new_forecasts.csv` with `results/level_forecasts.csv` and `regular_sample.csv` with the first 16 rows of `results/level_masses.csv`. Different floating-point libraries can change the last digits of regenerated input weights.
+
+For the complete computation, use a separate name with `--through levels`. This runs all new strip computations in dependency order, including the 16-row transfer, 256-row moment, the two systems of equations for the equal-height experiment, all four differences through 128 and the independently measured distributions of the largest gap. The largest integer and direct-state computations take substantially longer than the small tests. A completed stage is checked against a digest on `--resume`. A stage interrupted inside its linear solve must be recomputed. The short test and full run use different schedules, so use different directory names.
+
+| Record before the test | Calculation | Results |
+|---|---|---|
+| [Arches](https://github.com/nazeeh111/open-mathematics/blob/8b667a75200b5d9d542a0149ce8e64bff3a18bf7/problems/critical-transport/notes/arch-protocol.md) | [Return polynomial](src/arch_poly.py), [direct paths](src/arch_paths.cpp) | [Intervals](results/arch_moments.csv), [forecasts and errors](results/arch_scores.csv), [four differences](results/arch_differences.csv) |
+| [Successful pairs](https://github.com/nazeeh111/open-mathematics/blob/304b98e705c8c7f6c9a63beee734c52cd9af0030/problems/critical-transport/notes/levels-protocol.md) | [Frozen predictor](src/levels_predict.py), [nested projection](src/levels_measure.py), [scorer](src/levels_score.py) | [8,001 primary and 2,418 smaller pairs](results/level_law.csv), [all five rules](results/level_scores.csv), [gap statistics](results/level_gaps.csv) |
+| [Rhombic strips](https://github.com/nazeeh111/open-mathematics/blob/7e09958c1e702a84c6d5b77d5d767b8b6b610782/problems/critical-transport/notes/angle-mass-protocol.md) | [Flat derivative](src/angle_mass.py), [independent transfer](src/angle_direct.py) | [Masses](results/angle_mass.csv), [scores](results/angle_scores.csv) |
+| [Adjacent ports](https://github.com/nazeeh111/open-mathematics/blob/0e98e55166c2af30074c9c62a0697f3ba613950d/problems/critical-transport/notes/neighbors-protocol.md) | [Two derivatives](src/neighbors.py), [positive two-path transfer](src/neighbors_direct.py) | [Intervals](results/neighbors.csv), [two misses and the correction](results/neighbors_scores.csv) |
+| [Angular harmonics](https://github.com/nazeeh111/open-mathematics/blob/9b962feda7d49dbd6d758c8fe280931cd0763ec0/problems/critical-transport/notes/harmonics-protocol.md) | [Arch method](src/harmonics.py), [separated interpolation](src/harmonic_dual.py), [symbolic check](src/scalar_check.py) | [60 places](results/harmonics.csv), [40 places](results/harmonic_dual.csv), [differences](results/harmonic_scores.csv) |
+| [Four polymers](https://github.com/nazeeh111/open-mathematics/blob/9cec857d13c302a926e351e21059d5836f84db5a/problems/critical-transport/notes/replicas-protocol.md) | [Two ways to locate a common mark](src/replicas.py) | [36 settings](results/replicas.csv), [four tests](results/replica_scores.csv) |
+| [Widest piece](https://github.com/nazeeh111/open-mathematics/blob/f9308bd1fcb9a6d24eea2d50898202fb397b4f1d/problems/critical-transport/notes/root-walk-protocol.md) | [Only binomial coefficients](src/root_predict.py), [polymer measurement](src/root_measure.py) | [488 forecasts](results/root_forecasts.csv), [measured probabilities](results/root_measured.csv), [three passes and two misses](results/root_scores.csv) |
+
+The last two protocols specify new observables calculated from already known single-bridge masses. Only the archived predictions and their stated thresholds are prospective. The small direct transfers for angle and two-source cases are numerical cross-checks. The positive regular arch transfer has two tail bounds under the same floating-point assumptions as the bridge transfer. The integer linear systems and rational scores make different arithmetic assumptions, detailed in [the paper](paper/edge_test.tex). The two independent scalar computations share finite theoretical inputs.
 
 ## Evidence map
 

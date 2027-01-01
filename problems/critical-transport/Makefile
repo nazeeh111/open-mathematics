@@ -8,7 +8,7 @@ export OMP_NUM_THREADS=1
 export PYTHONDONTWRITEBYTECODE=1
 export PYTHONUNBUFFERED=1
 PROGRAMS = arch_paths bridge_strip flow seam rim avoid_all ward_search words frontier triangle parity strip patch field loops spherical
-.PHONY: all check test stored audit lab paper signs patterns sides integer dynamics layers bridges
+.PHONY: all check test stored audit lab paper signs patterns sides integer dynamics layers bridges levels
 all: $(addprefix build/,$(PROGRAMS))
 build/%: src/%.cpp
 	mkdir -p build
@@ -19,8 +19,10 @@ build/words: src/sides.hpp
 build/seam build/rim build/avoid_all build/words build/frontier build/triangle build/strip build/field build/loops: src/basis.hpp
 audit: all
 	$(PYTHON) -B src/audit.py --quick --high
+	$(PYTHON) -B src/check_levels.py
 	node lab/test.mjs
 	node lab/test_seams.mjs
+	node lab/test_levels.mjs
 stored:
 	$(PYTHON) -B src/audit.py
 check: all
@@ -28,6 +30,7 @@ check: all
 test: check
 	node lab/test.mjs
 	node lab/test_seams.mjs
+	node lab/test_levels.mjs
 signs:
 	$(PYTHON) -B src/ward_exact.py | diff - results/ward_bounds.csv
 	$(PYTHON) -B src/ward_four.py | diff - results/ward_four.json
@@ -48,8 +51,10 @@ patterns:
 lab:
 	$(PYTHON) -B src/lab.py
 	$(PYTHON) -B src/seams.py
+	$(PYTHON) -B src/levels_lab.py
 	node lab/test.mjs
 	node lab/test_seams.mjs
+	node lab/test_levels.mjs
 layers:
 	$(PYTHON) -B src/layer_walk.py | diff - results/layer_readings.csv
 	$(PYTHON) -B src/layer_predict.py | diff - results/layer_predictions.csv
@@ -63,11 +68,17 @@ bridges: build/bridge_strip
 	$(PYTHON) -B src/strip_bounds.py | diff - results/strip_bounds.csv
 	$(PYTHON) -B src/strip_score.py | diff - results/strip_scores.csv
 	$(PYTHON) -B src/renewal.py | diff - results/renewal.csv
+levels:
+	$(PYTHON) -B src/check_levels.py
+	$(PYTHON) -B src/check_level_input.py
+	node lab/test_levels.mjs
 paper: lab
 	$(PDF_PYTHON) -B src/figures.py
+	$(PDF_PYTHON) -B src/level_images.py
 	$(PDF_PYTHON) -B src/cover.py
-	sh src/typeset.sh layers ratio continuum onearc ordered slopes laws length order stability signs main
-	$(PDF_PYTHON) -B src/pdfcheck.py figures layers ratio continuum onearc ordered slopes laws length order stability signs main
+	sh src/typeset.sh edge layers ratio continuum onearc ordered slopes laws length order stability signs main
+	$(PDF_PYTHON) -B src/pdfcheck.py figures edge layers ratio continuum onearc ordered slopes laws length order stability signs main
+	cp tmp/pdfs/edge.pdf output/pdf/strip-universality.pdf
 	cp tmp/pdfs/layers.pdf output/pdf/layered-magnets.pdf
 	cp tmp/pdfs/ratio.pdf output/pdf/lattice-bridges.pdf
 	cp tmp/pdfs/continuum.pdf output/pdf/nesting-fields.pdf
