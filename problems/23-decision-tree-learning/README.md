@@ -1,5 +1,13 @@
 # 23 · Proper learning of decision trees
 
+**[Five voters · When does the fourth vote matter?](repetition/)**
+
+[![D can change two of four remaining ballots. These two are only a sixth of all D’s deciding ballots.](repetition/votes/ballots.svg)](https://nazeeh111.github.io/research/decision-tree-learning/repetition/)
+
+The learner sees every labeled ballot. With one cutoff it listens to A alone and makes ten mistakes. With a lower cutoff it writes a 20-leaf tree and gets every ballot right. [Try the four trees](https://nazeeh111.github.io/research/decision-tree-learning/repetition/) · [Paper](repetition/repeat.pdf) · [LaTeX](repetition/repeat.tex) · [Source bundle](repetition/repeat.tar.gz) · [Run the learners](repetition/code/) · [Lean 4 and checks](repetition/verification.md)
+
+**Constructive partial result.** [Theorem 6.1](repetition/repeat.pdf#page=17) uses $O(s\log(2n+2)/\varepsilon)$ independent uniform examples of an increasing rule and returns at most $s$ leaves. The time is polynomial in the [range of repetition and accuracy in Corollary 1.2](repetition/repeat.pdf#page=3). Here we count copies of a variable in the whole tree. The next study counts occurrences inside individual gates. Both leave the general monotone problem open.
+
 **[Monotone targets · Which group can the tree skip?](gate-rank/paired/)**
 
 [![Four groups vote in a line. Ask B first. If B says no, skip A. If B says yes, skip D.](gate-rank/paired/groups.png)](gate-rank/paired/)
@@ -42,6 +50,7 @@ When at most $q$ of $N>q$ bits matter, **$2q+1$ queries are necessary and suffic
 
 **Open for unrestricted increasing targets.** The [Section 4 investigation](gate-rank/) gives a deterministic [membership learner](gate-rank/code/adaptive.py) with explicit ordinary tree output. Every promised target has a polynomial output bound. The general search time here is quasipolynomial.
 
+* [Learning with repeated variables](repetition/) keeps the original leaf budget. For fixed error, a growing bound $r=s^{O(1/\log\log s)}$ on copies of each question suffices for polynomial time. [Two tests on a vote](repetition/repeat.pdf#page=5) · [Using fewer examples](repetition/repeat.pdf#page=17) · [Exact recovery from comparisons](repetition/repeat.pdf#page=32) · [Why the searches can still be slow](repetition/repeat.pdf#page=23).
 * [How much do failed tests cost?](gate-rank/paired/) Two different paths can each bound the same final strategy. [Theorem 9.1](gate-rank/paired.pdf#page=25) also permits expensive early questions. The guarantee depends on the size of the remaining search. [Try all voting patterns](https://nazeeh111.github.io/research/decision-tree-learning/skipped-votes/).
 * [Which switch should you check first?](gate-rank/guards.pdf#page=8) [Compare all six starts](https://nazeeh111.github.io/research/decision-tree-learning/guards/). The [learner](gate-rank/code/README.md#nested-bounded-occurrence-gates) handles hidden groups that share large subtrees. The guarantee requires a private marked input for each group using marks, bounded local occurrence and a bounded number of unmarked steps per path. Gates with logarithmically many classes of interchangeable inputs are also allowed. [Paper](gate-rank/guards.pdf) · [LaTeX](gate-rank/guards.tex) · [Source bundle](gate-rank/guards.tar.gz) · [Lean 4](gate-rank/lean/README.md#nested-bounded-occurrence-gates) · [Evidence](gate-rank/verification.md)
 * [Can two changes hide each other?](test-lists/) Protecting the signs of a fixed list of polynomials has cost polynomial in the list length for fixed degree. The [learner](test-lists/code/API.md) can group changing edges by the compulsory bits of each explanation. On eight switches it wrote a 66-leaf tree with all 256 answers correct. [Try both examples](https://nazeeh111.github.io/research/decision-tree-learning/test-lists/) · [Paper](test-lists/lists.pdf) · [LaTeX](test-lists/lists.tex) · [Source bundle](test-lists/lists.tar.gz) · [Proof scope and replay](test-lists/verification.md) · [Remaining obstruction](test-lists/lists.pdf#page=23)
