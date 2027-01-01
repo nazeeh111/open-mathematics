@@ -1376,6 +1376,164 @@ theorem bothScores (m k rest z o : ℚ) (hm : 0 < m)
 
 end
 
+section
+open CubeTree.PairLift
+variable [DecidableEq I] [DecidableEq J]
+
+theorem erasedCorrect (t : Test I J) (g : (I → Bool) → Bool)
+    (eq : ∀ x y, closedPairs y → run x y t = g x) (x : I → Bool) :
+    (play x (initial t)).v = g x :=
+  PairLift.exact_high t g eq x
+
+theorem liftHistory (t : Test I J) (y : Pairs J) (S : Finset J)
+    (x : I → Bool) (ok : closedPairs y) :
+    PairLift.Sound t y S x (play x (PairLift.erase y S t)) :=
+  PairLift.sound t y S x ok
+
+theorem paidPairs (t : Test I J) (y : Pairs J) (S : Finset J)
+    (x : I → Bool) (w : I → ℕ) :
+    let L := play x (PairLift.erase y S t)
+    (∑ k ∈ L.asked, w k) + L.seen.card ≤ S.card + worst w t :=
+  PairLift.bill t y S x w
+
+theorem hitPair (t : Test I J) (R : J → Finset I) (ok : PairLift.forces t R)
+    (x : I → Bool) (off : (play x (initial t)).v = false)
+    (j : J) (miss : j ∉ (play x (initial t)).seen) :
+    ∃ i ∈ (play x (initial t)).asked, i ∈ R j :=
+  PairLift.touched t R ok x off j miss
+
+theorem pairedReserve (t : Test I J) (R : J → Finset I) (ok : PairLift.forces t R)
+    (A : Finset J) (D : ℕ) (d : 1 ≤ D)
+    (occ : ∀ i, (A.filter fun j => i ∈ R j).card ≤ D)
+    (x : I → Bool) (off : (play x (initial t)).v = false)
+    (w : I → ℕ) (pos : ∀ i, 1 ≤ w i)
+    (P : Finset I) (sub : P ⊆ (play x (initial t)).asked) :
+    A.card ≤ D * ((worst w t - ∑ i ∈ P, w i) + P.card) :=
+  PairLift.reserve t R ok A D d occ x off w pos P sub
+end
+
+section
+open CubeTree.RowBudget
+
+theorem twoScans (D m₀ m t a c : ℚ) (pos : 1 ≤ D)
+    (mm : 0 ≤ m) (aa : 0 ≤ a) (tt : 0 ≤ t)
+    (rows : m₀ ≤ m+a+D*t) (vote : 128*D^3*c ≤ 2*D*(m₀+D*t)) :
+    4*a+4*c-t ≤ 5*a+m :=
+  RowBudget.preliminary pos mm aa tt rows vote
+
+theorem pendingRows (D p a u m l x : ℕ) (active : a ≤ D*x)
+    (single : u ≤ (128*D^3 + D*p)*a) (pairs : l ≤ D*x)
+    (minimal : m ≤ a+D*(u+D*(4*D^2+1)*l)) :
+    m ≤ (D+D*((128*D^3+D*p)*D+D*(4*D^2+1)*D))*x :=
+  RowBudget.pending active single pairs minimal
+
+theorem twoWitnesses (s r C K z : ℚ) (y₁ y₂ : RowBudget.Path)
+    (scale : 16*C ≤ s) (c : 1 ≤ C)
+    (first : works s r K y₁) (second : works s r K y₂)
+    (sum : z ≤ C*room r y₁+C*room r y₂) :
+    K+z+4 ≤ GuardFee.target s r 0 :=
+  RowBudget.combine scale c first second sum
+
+theorem smallChildren (A : Finset I) (B : Finset J) (raw : Finset I)
+    (covers : J → Finset I) (p : ℕ)
+    (todo : ∀ x ∈ A, x ∈ raw ∨ ∃ j ∈ B, x ∈ covers j)
+    (cap : ∀ j ∈ B, (covers j).card ≤ p) :
+    A.card ≤ raw.card + B.card*p :=
+  RowBudget.count_small A B raw covers p todo cap
+end
+
+section
+theorem shortPrice (t : CubeTree.Tree I) (ok : t.fresh)
+    (f : (I → Bool) → Bool) (right : ∀ z, t.eval z = f z)
+    (mono : ShortPrice.increasing f) :
+    ∃ v P, ShortPrice.forces f v P ∧ P.card ≤ t.rank :=
+  ShortPrice.certificate t ok f right mono
+
+theorem completeThreshold (A : Finset I) (p n : I → ℕ) (t : ℕ) (ht : 0 < t) :
+    (∃ S ⊆ A, S.Nonempty ∧ (∀ i ∈ S, t ≤ n i) ∧ t ≤ ∑ i ∈ S, p i) ↔
+    t ≤ ∑ i ∈ A.filter (fun j => t ≤ n j), p i :=
+  ShortPrice.threshold A p n ht
+
+theorem zeroResponse (P : Bool → Prop) (v : Bool → ℕ)
+    (live : ∃ b, P b) (one : ∀ b, ¬P b → v b = 0) :
+    ∃ b, P b ∧ max (v false) (v true) ≤ v b :=
+  DisjointPlay.reply v live one
+
+theorem disjointFees [Fintype J] [DecidableEq J]
+    (cost : I → ℕ) (t : CubeTree.Tree I) (v : J → ℕ)
+    (ok : DisjointPlay.contract cost t v) :
+    ∃ n, DisjointPlay.ZeroPath cost t n ∧ ∑ j, v j ≤ n :=
+  DisjointPlay.total cost t v ok
+
+theorem heavyCalls (A : Finset J) (d : J → ℕ) (L u : ℕ)
+    (fit : ∑ i ∈ A, d i ≤ L) :
+    (A.filter fun i => u ≤ d i).card * u ≤ L :=
+  DisjointPlay.large A d L u fit
+end
+
+section
+open CubeTree.PairLift
+variable [DecidableEq I] [DecidableEq J] {H : Type}
+
+theorem enabledHit (t : Test I J) (R : H → Finset I) (h : Early.covered t R)
+    (x : I → Bool) (zero : (play x (initial t)).v = false) (j : H) :
+    ∃ i ∈ (play x (initial t)).asked, i ∈ R j :=
+  Early.hit t R h x zero j
+
+theorem enabledRows [DecidableEq H] (t : Test I J) (R : H → Finset I)
+    (h : Early.covered t R) (A : Finset H) (D : ℕ)
+    (freq : ∀ i, (A.filter fun j => i ∈ R j).card ≤ D)
+    (x : I → Bool) (off : (play x (initial t)).v = false)
+    (w : I → ℕ) (pos : ∀ i, 1 ≤ w i)
+    (P : Finset I) (sub : P ⊆ (play x (initial t)).asked) :
+    A.card ≤ D * ((worst w t - ∑ i ∈ P, w i) + P.card) :=
+  Early.rows t R h A D freq x off w pos P sub
+end
+
+theorem earlyPaid (A U b D k q : ℕ) (cost : U ≤ b^2*A)
+    (reserve : A ≤ D*(q+k)) : U ≤ b^2*D*(q+k) :=
+  Early.paid b D k q cost reserve
+
+theorem midLeaves (J d s : ℕ) (prev : s ≤ 6^((J+1)*2^d-J)) :
+    6^J*s^2 ≤ 6^((J+1)*2^(d+1)-J) :=
+  Early.leaves J d s prev
+
+section
+open CubeTree.PriceScan
+
+theorem atWitness (d K : I → ℕ) (B : ℕ) (row : List I)
+    (ok : prefixOK d K B row) (used middle : List I)
+    (i : I) (tail : List I) (h : row = used ++ middle ++ i :: tail) :
+    (used.map K).sum ≤ B*d i ∧ K i ≤ B*d i :=
+  PriceScan.later d K B row ok used middle i tail h
+
+theorem atFailure (d K : I → ℕ) (B : ℕ) (row : List I)
+    (ok : prefixOK d K B row) (used : List I)
+    (i : I) (tail : List I) (h : row = used ++ i :: tail) :
+    ((used ++ [i]).map K).sum ≤ B*d i ∧ K i ≤ B*d i :=
+  PriceScan.at_end d K B row ok used i tail h
+
+theorem payEarly [DecidableEq I] (A : Finset J) (U P : Finset I) (K w : I → ℕ)
+    (g : J → I) (fee : J → ℕ) (D B r : ℕ)
+    (hit : ∀ j ∈ A, g j ∈ U)
+    (ok : ∀ j ∈ A, fee j ≤ B*w (g j) ∧ K (g j) ≤ B*w (g j))
+    (occ : ∀ i ∈ U, (A.filter fun j => g j = i).card ≤ D)
+    (sub : P ⊆ U) (all : ∑ i ∈ U, w i ≤ r) :
+    ∑ j ∈ A, fee j ≤ B*D*((r - ∑ i ∈ P, w i) +
+        ∑ i ∈ P.filter (fun i => K i ≤ B*w i), w i) :=
+  PriceScan.charge A U P K w g fee D B r hit ok occ sub all
+
+theorem priceSlack (s w K : ℚ) (large : 32 ≤ s) (pos : 1 ≤ w)
+    (small : K ≤ 32*w) : K ≤ 16*s*w-4*s-10*s*w :=
+  PriceScan.saving large pos small
+
+theorem priceTotal (s W T q k Z F M : ℚ) (large : 8*T ≤ s) (pos : 1 ≤ T)
+    (room : 1 ≤ q) (probes : 1 ≤ k) (shared : 1 ≤ Z)
+    (game : F ≤ 16*s*W-4*s*k-10*s*Z) (before : M ≤ T*(q+k+Z)) :
+    F+M+4 ≤ GuardFee.target s (W+q) 0 :=
+  PriceScan.enough large pos room probes shared game before
+end
+
 end Acceptance
 
 #print axioms CubeTree.Grid.missing
@@ -1670,3 +1828,36 @@ end Acceptance
 #print axioms CubeTree.CurrentScore.product
 #print axioms CubeTree.CurrentScore.other_mass
 #print axioms CubeTree.CurrentScore.both
+
+#print axioms CubeTree.PairLift.stays
+#print axioms CubeTree.PairLift.sound
+#print axioms CubeTree.PairLift.high_bill
+#print axioms CubeTree.PairLift.bill
+#print axioms CubeTree.PairLift.exact_high
+#print axioms CubeTree.PairLift.touched
+#print axioms CubeTree.PairLift.selected
+#print axioms CubeTree.PairLift.account
+#print axioms CubeTree.PairLift.reserve
+#print axioms CubeTree.RowBudget.preliminary
+#print axioms CubeTree.RowBudget.pending
+#print axioms CubeTree.RowBudget.combine
+#print axioms CubeTree.RowBudget.count_small
+#print axioms CubeTree.ShortPrice.pins
+#print axioms CubeTree.ShortPrice.certificate
+#print axioms CubeTree.ShortPrice.threshold
+#print axioms CubeTree.DisjointPlay.reply
+#print axioms CubeTree.DisjointPlay.change
+#print axioms CubeTree.DisjointPlay.total
+#print axioms CubeTree.DisjointPlay.large
+#print axioms CubeTree.Early.hit
+#print axioms CubeTree.Early.rows
+#print axioms CubeTree.Early.paid
+#print axioms CubeTree.Early.leaves
+
+#print axioms CubeTree.PriceScan.later
+#print axioms CubeTree.PriceScan.at_end
+#print axioms CubeTree.PriceScan.loadBound
+#print axioms CubeTree.PriceScan.splitBill
+#print axioms CubeTree.PriceScan.charge
+#print axioms CubeTree.PriceScan.saving
+#print axioms CubeTree.PriceScan.enough

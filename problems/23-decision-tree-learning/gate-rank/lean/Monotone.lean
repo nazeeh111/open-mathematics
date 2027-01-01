@@ -97,3 +97,11 @@ import Monotone.MarkSearch
 import Monotone.GatePath
 
 import Monotone.CurrentScore
+
+import Monotone.PairLift
+import Monotone.FailureCover
+import Monotone.RowBudget
+import Monotone.ShortPrice
+import Monotone.DisjointPlay
+import Monotone.EarlyScan
+import Monotone.PriceScan

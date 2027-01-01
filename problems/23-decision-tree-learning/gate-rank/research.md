@@ -2,6 +2,14 @@
 
 The [combined learner](code/adaptive.py) always returns an ordinary tree with at most polynomially many leaf occurrences and the required uniform error. The unproved step for the general question is **polynomial total search time without a structural promise**. A model with polynomial query count but exponential computation still misses that requirement. The [lower bound](greedy.pdf) applies to particular output tests. It leaves other strategies available.
 
+## What happens after a test fails?
+
+The [new proof](paired.pdf#page=10) uses two paths. One covers rows that failed before the more expensive tests began. The other covers a remaining disjunction. They can be paths of different trees, since each bounds the same final weighted optimum. Taking the larger reserve works even when it comes from the path with the smaller cost saving. Charges for comparisons use every restored test. The ordinary output counts every copied continuation.
+
+For $AB\lor BC\lor CD$ a query of $B$ always eliminates either $A$ or $D$. Thus a rule that charges all four tests can already lose here. The [recursive family](paired.pdf#page=22) excludes the old private-mark description even allowing another formula. The [variant with growing prices](paired.pdf#page=25) defeats every fixed cap on the fee of a preliminary test in the stated table criterion. Checking every prefix of the sorted prices handles it, including witnesses that a failed scan never actually read.
+
+A concrete unresolved step is to bound the remaining search for arbitrary bounded-occurrence gates at arbitrary depth. Many light children can still occur together. In a long row with many equal prices the sum of the prefix costs can exceed the allowance for its last member. A successful proof must control what remains on every history or bound the total mass of the exceptions. General increasing targets also need a way around large occurrences on both sides.
+
 ## When can groups share a large child?
 
 Consider $xA \lor xB \lor yB$. If $x=1$, both groups are enabled. If $x=0$, the first group is gone but $yB$ may still matter. [Figure 6](guards.pdf#page=15) shows why choices must be made before a round begins. A failed choice, including one refuted by somebody else's test, counts as progress. We must still keep $yB$ for the next round. Earlier one answers stay in the description of each alternative.

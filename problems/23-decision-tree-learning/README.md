@@ -1,12 +1,14 @@
 # 23 · Proper learning of decision trees
 
-**[Monotone targets · A constructive partial result](gate-rank/guards/)**
+**[Monotone targets · Which group can the tree skip?](gate-rank/paired/)**
 
-[![A lamp with six switches. Starting with a one-unit switch costs 209 in the worst case. Starting with c costs 100 plus at most 108 more.](gate-rank/guards/switches.png)](gate-rank/guards/)
+[![Four groups vote in a line. Ask B first. If B says no, skip A. If B says yes, skip D.](gate-rank/paired/groups.png)](gate-rank/paired/)
 
-[Start with the example](gate-rank/guards/) · [Interactive version](https://nazeeh111.github.io/research/decision-tree-learning/guards/) · [Paper](gate-rank/guards.pdf) · [Run the learner](gate-rank/code/README.md#nested-bounded-occurrence-gates) · [Lean proofs](gate-rank/lean/README.md#nested-bounded-occurrence-gates)
+[Illustrated guide](gate-rank/paired/) · [Explore all 4,096 inputs](https://nazeeh111.github.io/research/decision-tree-learning/skipped-votes/) · [Paper](gate-rank/paired.pdf) · [Run the learner](gate-rank/code/README.md#accounting-for-failed-tests) · [Lean 4](gate-rank/lean/README.md#accounting-for-failed-tests)
 
-The learner finds groups of hidden tests that reuse expensive answers. It writes an ordinary tree and charges for every copy. Its running time is polynomial under the grouping and occurrence conditions of [Theorem 1.2](gate-rank/guards.pdf#page=3). The general increasing case remains open. The conditional barrier below concerns unrestricted targets.
+**Constructive partial result.** With just 462 membership answers, the learner wrote the exact tree with 126 leaves. Allowing 128 mistakes among 4,096 inputs reduced it to 110 leaves. The general proof charges for failed tests and every copy of a subtree, even on rare branches.
+
+[Theorem 1.1](gate-rank/paired.pdf#page=3) allows arbitrarily many levels when each gate meets the stated occurrence and row conditions or has enough symmetry. The [earlier six-switch example](gate-rank/guards/) explains why price alone can mislead. The full monotone question remains open. The conditional barrier below concerns unrestricted targets.
 
 ## Resolution of the conditional-barrier question
 
@@ -40,6 +42,7 @@ When at most $q$ of $N>q$ bits matter, **$2q+1$ queries are necessary and suffic
 
 **Open for unrestricted increasing targets.** The [Section 4 investigation](gate-rank/) gives a deterministic [membership learner](gate-rank/code/adaptive.py) with explicit ordinary tree output. Every promised target has a polynomial output bound. The general search time here is quasipolynomial.
 
+* [How much do failed tests cost?](gate-rank/paired/) Two different paths can each bound the same final strategy. [Theorem 9.1](gate-rank/paired.pdf#page=25) also permits expensive early questions. The guarantee depends on the size of the remaining search. [Try all voting patterns](https://nazeeh111.github.io/research/decision-tree-learning/skipped-votes/).
 * [Which switch should you check first?](gate-rank/guards.pdf#page=8) [Compare all six starts](https://nazeeh111.github.io/research/decision-tree-learning/guards/). The [learner](gate-rank/code/README.md#nested-bounded-occurrence-gates) handles hidden groups that share large subtrees. The guarantee requires a private marked input for each group using marks, bounded local occurrence and a bounded number of unmarked steps per path. Gates with logarithmically many classes of interchangeable inputs are also allowed. [Paper](gate-rank/guards.pdf) · [LaTeX](gate-rank/guards.tex) · [Source bundle](gate-rank/guards.tar.gz) · [Lean 4](gate-rank/lean/README.md#nested-bounded-occurrence-gates) · [Evidence](gate-rank/verification.md)
 * [Can two changes hide each other?](test-lists/) Protecting the signs of a fixed list of polynomials has cost polynomial in the list length for fixed degree. The [learner](test-lists/code/API.md) can group changing edges by the compulsory bits of each explanation. On eight switches it wrote a 66-leaf tree with all 256 answers correct. [Try both examples](https://nazeeh111.github.io/research/decision-tree-learning/test-lists/) · [Paper](test-lists/lists.pdf) · [LaTeX](test-lists/lists.tex) · [Source bundle](test-lists/lists.tar.gz) · [Proof scope and replay](test-lists/verification.md) · [Remaining obstruction](test-lists/lists.pdf#page=23)
 * [When is the next question a waste?](gate-rank/transcripts.pdf) One zero rules out an entire row. The greedy rule keeps asking about it. [Try the repair](https://nazeeh111.github.io/research/decision-tree-learning/transcripts/). The [learner](gate-rank/code/README.md#learning-from-changing-edges) runs in polynomial time for a fixed number of bounded-degree hidden tests and logarithmically many extra bits. It also handles [bounded occurrences](gate-rank/transcripts.pdf#page=22) in minimal certificates. [LaTeX](gate-rank/transcripts.tex) · [Source bundle](gate-rank/transcripts.tar.gz) · [Lean scope](gate-rank/lean/README.md#learning-from-changing-edges) · [Checks](gate-rank/verification.md)

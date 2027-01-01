@@ -8,6 +8,18 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 RUNS = {
+    'paired_prefix': 'verify_price_scan.py prefixes',
+    'paired_overlap': 'verify_price_scan.py overlap',
+    'paired_fees': 'verify_price_scan.py graph',
+    'paired_tables': 'verify_paired.py tables',
+    'paired_skip': 'verify_skipping.py',
+    'paired_games': 'verify_weighted_play.py exhaustive',
+    'paired_cap': 'verify_weighted_play.py selected',
+    'paired_votes': 'verify_pair_paths.py expanded',
+    'paired_stars': 'verify_pair_paths.py graphs',
+    'paired_lifts': 'verify_pair_paths.py lifts',
+    'paired_stop': 'verify_pair_paths.py stop',
+    'paired_demo': 'skipped_demo.py --summary',
     'guard_scores': 'verify_scoring.py',
     'alternative_choices': 'verify_alternatives.py choices',
     'alternative_local': 'verify_alternatives.py local',

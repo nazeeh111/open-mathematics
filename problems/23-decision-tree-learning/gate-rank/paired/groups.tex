@@ -1,0 +1,66 @@
+% Run pdfLaTeX, then pdftoppm -scale-to 1600 -png -singlefile groups.pdf groups
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,tikz}
+\definecolor{ink}{HTML}{122D45}
+\definecolor{quiet}{HTML}{415970}
+\definecolor{wire}{HTML}{6E8696}
+\definecolor{teal}{HTML}{006A62}
+\definecolor{ice}{HTML}{DEF4EE}
+\definecolor{warm}{HTML}{9C3A1E}
+\definecolor{peach}{HTML}{FEE8DA}
+\definecolor{paper}{HTML}{F7FAFC}
+\pagestyle{empty}
+\begin{document}
+\pdfpagewidth=680bp
+\pdfpageheight=318bp
+\pdfhorigin=0pt
+\pdfvorigin=0pt
+
+\setbox0=\hbox{%
+\begin{tikzpicture}[x=1bp,y=1bp,inner sep=0pt,outer sep=0pt,
+  every node/.style={font=\sffamily,text=ink},
+  title/.style={font=\sffamily\bfseries\fontsize{24}{27}\selectfont,anchor=west},
+  label/.style={font=\sffamily\fontsize{14.5}{18}\selectfont},
+  small/.style={font=\sffamily\bfseries\fontsize{12}{15}\selectfont,text=quiet},
+  large/.style={font=\sffamily\bfseries\fontsize{19}{22}\selectfont}]
+  \path[use as bounding box] (0,0) rectangle (680,318);
+  \fill[paper] (0,0) rectangle (680,318);
+  \fill[ink] (0,234) rectangle (680,318);
+  \node[title,text=white] at (24,285) {Which group can the tree skip?};
+  \node[label,anchor=west,text=white] at (24,256)
+    {A group needs two yes votes. Two neighboring yes groups turn on the light.};
+  \node[small,anchor=west] at (23,207) {FOUR GROUPS};
+  \foreach \x/\z in {50/A,121/B,192/C,263/D}{
+    \foreach \i in {0,1,2}{
+      \fill[quiet!60] (\x-12+12*\i,113) circle (3.6bp);
+    }
+    \draw[wire,line width=.8bp] (\x,135)--(\x,123);
+    \draw[wire,line width=.8bp] (\x-12,119)--(\x-12,123)--(\x+12,123)--(\x+12,119);
+  }
+  \draw[wire,line width=2.1bp] (50,161)--(263,161);
+  \foreach \x/\z in {50/A,192/C,263/D}{
+    \draw[ink,fill=white,line width=1.5bp] (\x,161) circle (22bp);
+    \node[large] at (\x,161) {\z};
+  }
+  \draw[teal,fill=ice,line width=2.3bp] (121,161) circle (22bp);
+  \node[large,text=teal] at (121,161) {B};
+  \node[label] at (156,78) {Ask group B first.};
+  \node[small] at (156,43) {12 votes in all};
+  \draw[wire!45,line width=.9bp] (312,27)--(312,210);
+  \node[small,anchor=west] at (338,207) {TWO POSSIBLE ANSWERS};
+  \fill[peach,rounded corners=5bp] (335,132) rectangle (658,184);
+  \fill[ice,rounded corners=5bp] (335,67) rectangle (658,119);
+  \foreach \y/\condition/\test/\missname/\tone in {158/{No}/{C and D}/A/warm,93/{Yes}/{A or C}/D/teal}{
+    \node[large,text=\tone] at (376,\y) {\condition};
+    \draw[\tone!35] (416,\y-15)--(416,\y+15);
+    \node[label] at (486,\y) {\test};
+    \node[font=\sffamily\bfseries\fontsize{16}{17}\selectfont,text=\tone] at (601,\y) {Skip \missname};
+  }
+  \node[label] at (496,35) {Every path skips a whole group.};
+\end{tikzpicture}%
+}
+\pdfpagewidth=\wd0
+\pdfpageheight=\dimexpr\ht0+\dp0\relax
+\shipout\box0
+\end{document}

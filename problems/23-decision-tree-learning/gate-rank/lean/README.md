@@ -12,7 +12,7 @@ The first step is optional with a matching populated dependency cache. The recor
 
 [Replay.lean](Replay.lean) reads the built project modules from the import root. It loads the external imports with zero trust level and replays the safe project declarations in dependency order. It rejects duplicates, preloaded project modules, missing expected names, new project axioms and unapproved transitive axioms. Runtime helpers marked unsafe or partial are excluded. A control removes `Quot.sound` from the allowlist and requires an axiom rejection.
 
-**Recorded check.** 632 named public statements among 2,205 safe declarations from 111 modules, including the root. There were 1,376 excluded unsafe or partial compiler declarations. All 203 consumer changes and the altered axiom list were rejected. The transitive axiom set was `Classical.choice`, `propext` and `Quot.sound`. No proof placeholders, native evaluation axioms or new axioms are used.
+**Recorded check.** 663 named public statements among 2,403 safe declarations from 118 modules, including the root. There were 1,420 excluded unsafe or partial compiler declarations. All 226 consumer changes and the altered axiom list were rejected. The transitive axiom set was `Classical.choice`, `propext` and `Quot.sound`. No proof placeholders, native evaluation axioms or new axioms are used.
 
 ## Scope of the formal results
 
@@ -149,6 +149,24 @@ The [paper](../pivots.pdf) adds 35 public statements across six modules. The con
 | [MajorityMoment](Monotone/MajorityMoment.lean) | The expansion of the second moment under the required moment assumptions, the two contraction estimates and the last error conversion. |
 
 The formal results do not implement the activation learner. The key search and universal families, probability estimates, growing hierarchy, window comparison and the complete end-to-end learning and lower bound theorems are written proofs. The [experiments](../code/README.md#hidden-addresses-and-pivot-orders) test the executable code separately.
+
+## Accounting for failed tests
+
+[Paper](../paired.pdf) · [Worked example](../paired/) · [Python learner](../code/paired.py) · [Verification and contributions](../verification.md)
+
+A comparison tree may miss one of the questions the learner actually asked. Which costs are still available after removing tests from that comparison? The following seven modules add 31 named results and 23 altered-statement checks.
+
+| File | What the proof establishes |
+| --- | --- |
+| [PairLift](Monotone/PairLift.lean) | Simulate a wrong first prediction on every fresh pair, leaving the pair false. The high-only strategy has a coherent completion. Its charge includes every pair it examined. |
+| [FailureCover](Monotone/FailureCover.lean) | A zero transcript must touch each representative row. Under the forcing and occurrence hypotheses, the bound survives deleting any subset of the high questions. |
+| [RowBudget](Monotone/RowBudget.lean) | Bound the votes and the number of pending rows. Combine the allowances from two different maximum-cost paths under the stated path hypotheses. |
+| [ShortPrice](Monotone/ShortPrice.lean) | A fresh tree for an increasing function yields a one-sided certificate of length at most its rank. The threshold test at a complete gate covers all subsets. |
+| [DisjointPlay](Monotone/DisjointPlay.lean) | A successor contract produces a zero path paying the sum of component values. Bound the number of large charges on an affordable path. |
+| [EarlyScan](Monotone/EarlyScan.lean) | An enabled row must be touched even if it became redundant. Bound the early scan cost given the reserve and prove the recursive leaf calculation. |
+| [PriceScan](Monotone/PriceScan.lean) | A price check at each position covers a prefix that stopped earlier. Given a witness map of bounded multiplicity, split its charges between removed and retained probes and verify the resulting fee inequality. |
+
+The [proof on pages 11–13](../paired.pdf#page=11) supplies the extraction of pairs and the two comparison trees. The [later price argument](../paired.pdf#page=25) chooses the witnesses in the comparison. Their existence in that application, the global learning and runtime arguments, the transfer of hypotheses and the family separation remain written proofs. The Lean development checks specified components and has no claim to verify the Python or JavaScript implementations.
 
 ## Nested bounded-occurrence gates
 

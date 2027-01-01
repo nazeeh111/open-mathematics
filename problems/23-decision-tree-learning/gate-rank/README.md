@@ -4,12 +4,15 @@
 
 We know how many bits there are ($n$) and an upper bound $s$ on the number of leaves of some correct tree. We can ask for the answer at any input. The goal is to write a single tree that gets at most an $\epsilon$ fraction of all inputs wrong. The algorithm must succeed with probability at least $2/3$ and run in time polynomial in $n,s,1/\epsilon$, including the time to write the tree. The learners in this table are deterministic.
 
-**[Start with a six-switch lamp](guards/)** · [Try it](https://nazeeh111.github.io/research/decision-tree-learning/guards/) · [38-page paper](guards.pdf) · [Reproduce three checks](guards/#a-run-you-can-reproduce)
+**[Start with twelve votes](paired/)** · [Try the tree](https://nazeeh111.github.io/research/decision-tree-learning/skipped-votes/) · [30-page paper](paired.pdf) · [Run the learner](code/README.md#accounting-for-failed-tests)
+
+The exact learned tree skips at least one of four groups on every input. You can also [compare six choices of starting switch](guards/).
 
 The learner can use a shared answer on a path and still write a tree with no shared nodes. The [formal path theorem](lean/Monotone/GatePath.lean) identifies when an exact comparison must ask every position together.
 
 | Algorithm | What comes out | Where the time goes |
 | --- | --- | --- |
+| [Accounting for failed tests](code/paired.py) | Both lists of minimal explanations and one ordinary tree with uniform error at most $\varepsilon$. | Polynomial under the [per-row condition](paired.pdf#page=3) with logarithmically many classes at symmetry gates. The [weighted search](paired.pdf#page=15) allows wider rows. |
 | [Nested bounded-occurrence gates](code/alternatives.py) | Both lists of minimal explanations, then an ordinary tree of uniform error at most $\varepsilon$. | Polynomial for fixed local occurrence and fixed unmarked depth, with logarithmically many interchangeable classes at symmetry gates. [What the grouping needs](guards.pdf#page=2) |
 | [One certificate for many signs](../test-lists/code/API.md) | Uniform error at most $\varepsilon$ with at most $(n+1)s$ calls. | Polynomial for a [logarithmic cost of exceptions and constant incidence parameter](../test-lists/lists.pdf#page=13). [How to check it](../test-lists/verification.md) · [Short trees outside this bound](../test-lists/lists.pdf#page=23) |
 | [Counting changing edges](code/pair_votes.py) | Uniform error at most $\varepsilon$ with at most $(n+1)s$ membership queries. | Polynomial for fixed depth and degree of hidden polynomial tests with logarithmic extra inputs, or for [bounded occurrences](transcripts.pdf#page=22) with the minimality check. |
@@ -25,6 +28,14 @@ The learner can use a shared answer on a path and still write a tree with no sha
 | [Exact groups](code/prime_components.py) | An exact tree with every copy included | At most $(n+1)s$ adaptive queries. Time depends on how well either interaction graph splits into small groups. |
 | [Frequent pairs](code/frequent.py) | A tree with the requested uniform accuracy | All queries are fixed in advance. The time guarantee can ignore sufficiently rare interactions. |
 | [Exact selectors](code/selector_exact.py) | A tree correct on every input, with at most $ns^2/2$ leaves for a nonconstant target and one leaf for a constant | The number of queries is polynomial. The work between queries can be exponential. A small set of controls at each gate gives polynomial total time. |
+
+### Which group can the tree skip?
+
+[Try all 4,096 settings](https://nazeeh111.github.io/research/decision-tree-learning/skipped-votes/) · [Guide](paired/) · [Paper](paired.pdf) · [LaTeX](paired.tex) · [Bundle](paired.tar.gz) · [Verified output](code/evidence/paired_demo.jsonl)
+
+Groups A, B, C and D each vote by majority. Two neighbors must vote yes. Start with B. A no means A cannot help. A yes means A or C suffices, so D cannot help. The tree learns which questions to skip using only membership answers.
+
+The hard part is to account for the questions already asked on a branch. A restored zero can pay for several failed conditions. [Section 4](paired.pdf#page=10) makes that comparison precise. [Section 7](paired.pdf#page=19) counts every copy needed to turn a plan into a tree. The [recursive example](paired.pdf#page=22) also shows why the accuracy scale matters. Leaving out one bit everywhere would exceed the allowed error by at least a factor of four.
 
 ### Which switch should you check first?
 
@@ -153,6 +164,7 @@ For an increasing Boolean function let $L$ be its minimum number of leaves and l
 
 | Manuscript | Main claims | Files |
 | --- | --- | --- |
+| [Learning monotone decision trees by accounting for failed tests](paired.pdf) | Arbitrarily deep hidden formulas under local occurrence and row conditions. [Interactive example](paired/) | [LaTeX](paired.tex) · [Source bundle](paired.tar.gz) · [Learner and checks](code/README.md#accounting-for-failed-tests) |
 | [Learning monotone decision trees with nested bounded-occurrence gates](guards.pdf) | A deterministic learner with overlapping groups, a weighted search guarantee and a limit on counting pairs of explanations. | [LaTeX](guards.tex) · [Source bundle](guards.tar.gz) · [Learner and checks](code/README.md#nested-bounded-occurrence-gates) |
 | [Fractional certificates for polynomial tests and learning monotone decision trees](transcripts.pdf) | Simultaneous protection, a learner based on changing edges, an exponential obstruction for a greedy score and a repair. | [LaTeX](transcripts.tex) · [Source bundle](transcripts.tar.gz) · [Learner and checks](code/README.md#learning-from-changing-edges) |
 | [Learning monotone decision trees by comparing small rules](markers.pdf) | Overlapping groups, the cost of taking the top score and sharp bounds on nested agreement. | [LaTeX](markers.tex) · [Source bundle](markers.tar.gz) · [Learner and checks](code/README.md#comparing-small-rules) |

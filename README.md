@@ -4,9 +4,9 @@ Public repository for open research in mathematics.
 
 [Research plan and target index](RESEARCH_PLAN.md) · [Research engine · methods project](RESEARCH_PLAN.md#m20) · [Inverse Physics · interactive lab](problems/inverse-physics/) · [Can a magnet predict a polymer?](problems/critical-transport/) · [Prior work](#prior-work)
 
-**[Featured study · Learning a decision tree from its answers](problems/23-decision-tree-learning/gate-rank/guards/)**
+**[Featured study · Which group can the tree skip?](problems/23-decision-tree-learning/gate-rank/paired/)**
 
-When is a 100-unit question cheaper than a one-unit question? [Try the six switches](https://nazeeh111.github.io/research/decision-tree-learning/guards/) or [read the proof](problems/23-decision-tree-learning/gate-rank/guards.pdf). A new learner handles hidden groups of tests that share inputs. The full monotone problem remains open.
+Every one of twelve votes can matter. Yet the learned tree skips a group of three on every input. [Try the tree](https://nazeeh111.github.io/research/decision-tree-learning/skipped-votes/) and [see the proof](problems/23-decision-tree-learning/gate-rank/paired.pdf). The polynomial-time guarantee covers nested rules with bounded overlap and a limit on the complicated conditions per row. The general monotone problem remains open.
 
 ## Research queue
 
@@ -237,6 +237,8 @@ The [converse for repeated blocks](problems/10-golay-pairs/dyadic/dyadic.pdf) re
 The earlier [parity-extension paper](problems/23-decision-tree-learning/paper.pdf) gives the exact correlation $t/2^k$ between small trees and extensions of a fixed parity character on a subspace. A binary-digit count determines $t$. Lean checks supporting lemmas for that paper. These manuscripts are unrefereed.
 
 **Monotone targets in Section 4 remain open.** The [learner near the extremal-point bound](problems/23-decision-tree-learning/gate-rank/) takes only a size bound, accuracy, dimension and membership oracle. Let $L$ be the minimum leaf count and $H$ the number of minimal ones and maximal zeros together. The [certificate algorithm](problems/23-decision-tree-learning/gate-rank/profiles.pdf) takes $2^{O(\log^2(2+L-H))}\operatorname{poly}(n,s,1/\epsilon)$ time and uses at most $s$ leaves when $L=H$. Separate results cover [hidden gate symmetries](problems/23-decision-tree-learning/gate-rank/monotone.pdf) and [superpolynomial cost for two combined split rules](problems/23-decision-tree-learning/gate-rank/greedy.pdf). [Forgetting tests](problems/23-decision-tree-learning/gate-rank/restrictions.pdf) gives a learner when the functions remaining on paths admit short descriptions by restrictions. The [sampling paper](problems/23-decision-tree-learning/gate-rank/faces.pdf) gives a family for which one set chosen using oracle answers suffices per node, while sampling laws fixed in advance need a growing number. [Code, formal scope and checks](problems/23-decision-tree-learning/gate-rank/verification.md)
+
+[Learning by accounting for failed tests](problems/23-decision-tree-learning/gate-rank/paired.pdf) gives a deterministic learner for overlapping rules nested to any depth under two local bounds. [Follow a tree through twelve votes](https://nazeeh111.github.io/research/decision-tree-learning/skipped-votes/) or [check all 15,560 small trees](problems/23-decision-tree-learning/gate-rank/code/evidence/paired_tables.jsonl).
 
 [Which switch should you check first?](problems/23-decision-tree-learning/gate-rank/guards.pdf#page=8) Testing a switch that costs 100 saves a unit in the worst case compared with either switch that costs one. [Try the six choices](https://nazeeh111.github.io/research/decision-tree-learning/guards/). A [new learner](problems/23-decision-tree-learning/gate-rank/code/README.md#nested-bounded-occurrence-gates) handles hidden, nested groups of tests with shared inputs. Its polynomial bound requires extra structure. The full monotone question stays open.
 
