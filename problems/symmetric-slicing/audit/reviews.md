@@ -32,6 +32,10 @@ The manuscript is a research draft. The following were bounded independent readi
 | Cost beyond the linear part | The rate and the dimension play different roles. A first-order comparison alone allows the wrong sign at the next order. | Reuse one exponential at every rate, subtract the linear part before truncating, and check the factor $(N/(N+1))^2$. |
 | Standalone transfer paper | The cutoff charge bound fails at large negative arguments. A multiplier bounded on a restricted body need not be admissible on the original support. | Require a nonnegative argument and domination under the law actually used. The multiplier $e^s$ works globally by convexity. Skip conditioning on a null upper tail. |
 | Finite comparison and rational tests | An axiom report does not describe the assumptions on the quantile derivatives. The chosen polynomial bounds need not be accurate for large gamma shapes. | State all deterministic inputs in the formal audit. Limit the integral certificate to its twelve checked pairs. |
+| The dimension of the projection | A continuous gamma family alone would allow shapes strictly between zero and one. | Extract independent directions from the dual norm, then bound the variance of the remainder by its vanishing Lipschitz constant. Show explicitly that every positive integer shape gives a strictly positive gap to the random levels. |
+| Covariance in the remaining directions | Convergence on each unit vector need not bound a determinant in growing dimension. | Pass first to a fixed-dimensional joint law with one scalar quadratic test. Its translated-ball quantiles are even convex functions. Bounded variance on all limiting dilates forces their mean to be constant. |
+| Sharp comparison with the moment body | A bound by an unspecified multiple of $(p-1)v$ cannot identify $4/3$. | Expand the centered log moment to retain the coefficient $v/2$ and bound the remainder by a constant times $(p-1)^2v$. Substitute on both sides of $4/3$. |
+| Stability | A small entropy change does not by itself bound a covariance-matched radial map on rare events. | Distinguish rare fluctuations, use the binary observation estimate there and bound individual radii by the dimension plus the potential. |
 | Statement audit | Conditional results can have only the standard Lean axioms. | Explain inputs independently of axiom lists. The normalization, conditional event, equivalences and multiplication of ratios have separate public statements. |
 
 ## What to inspect first
@@ -65,3 +69,5 @@ The short identifiers below are prefixes of content digests. The underlying pack
 | Formal statements and their meaning | 85c0c5177c52, 85ccf14ebfd4 |
 | Height velocity and subtraction on rays | 4f24a2207a57, ce5f91213d70 |
 | Integrated comparison, rational enclosure and standalone argument | 6eff9070ca81, 5dbb1f8d007a, 7dcc71c2a804 |
+| Integer shape and covariance on large dilates | 694998ac050f |
+| Direct stability, formal and numerical scope | a7677b3cfce8, fc11baac32c2, a64162da513a |

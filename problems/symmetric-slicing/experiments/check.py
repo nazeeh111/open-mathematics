@@ -10,7 +10,7 @@ import re
 PROJECT=Path(__file__).resolve().parents[1]
 EXACT=("powers","strips","mixtures","level_average","sections",
        "curvature","spherical","symmetry","transport_fourth","entropy_scalar","temperature","axis","capacity","height")
-NUMERIC=("limits","profiles","witnesses","slopes","uniform_channel","rays","quantiles")
+NUMERIC=("limits","profiles","witnesses","slopes","uniform_channel","rays","quantiles","active")
 
 
 def execute(name,full=False):
@@ -28,7 +28,7 @@ def execute(name,full=False):
             raise RuntimeError("missing reduced zonotope comparison")
         print("PASS",name,output.stdout.strip().splitlines()[-1],flush=True)
         return
-    if name in ("limits","witnesses","slopes","uniform_channel","rays","quantiles"):
+    if name in ("limits","witnesses","slopes","uniform_channel","rays","quantiles","active"):
         # Assertions in the scripts test tolerances or deterministic counts.
         # No platform-specific floating rounding is required.
         if len(output.stdout.strip().splitlines())!=len(expected.strip().splitlines()):
@@ -45,10 +45,10 @@ def check_lean_record():
     report=(PROJECT/"evidence"/"lean.txt").read_text()
     noted=dict(re.findall(r"^checking (\S+\.lean) ([a-f0-9]{64})$",report,re.M))
     actual={p.name:sha256(p.read_bytes()).hexdigest() for p in (PROJECT/"formal").glob("*.lean")}
-    if noted!=actual or len(noted)!=16:
+    if noted!=actual or len(noted)!=18:
         raise RuntimeError("Lean sources differ from the recorded run")
     if ("negative control: rejected 1/73 in place of 1/72" not in report
-        or not report.rstrip().endswith("16 modules, 99 axiom reports passed")):
+        or not report.rstrip().endswith("18 modules, 108 axiom reports passed")):
         raise RuntimeError("incomplete Lean transcript")
     print("PASS source hashes against Lean transcript (use formal/replay.py to run Lean)",flush=True)
 

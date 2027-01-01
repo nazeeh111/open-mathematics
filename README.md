@@ -14,7 +14,7 @@ Every one of twelve votes can matter. Yet the learned tree skips a group of thre
 
 [**Two extra points in symmetric slicing**](problems/symmetric-slicing/) · [Short paper](problems/symmetric-slicing/same-dimension.pdf) · [Full study](problems/symmetric-slicing/two-extra-points.pdf) · [Interactive experiment](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/symmetric-slicing/demo/two-points.html) · [Lean proofs and scope](problems/symmetric-slicing/formal/)
 
-Draw four points in a square. Keep the first two if both others land inside the quadrilateral they form with their reflections. This experiment turns area into a squared determinant. In every sufficiently large dimension, the [entropy paper](problems/symmetric-slicing/same-dimension.pdf#page=7) proves that the least Shannon entropy at identity covariance among even log-concave densities is attained only by uniform laws on symmetric convex bodies. Whether the cube gives that minimum remains open.
+Draw four points in a square. Keep the first two if both others land inside the quadrilateral they form with their reflections. This experiment turns area into a squared determinant. The [entropy paper](problems/symmetric-slicing/same-dimension.pdf#page=14) proves that in every sufficiently large dimension, only uniform laws on symmetric convex bodies can minimize Shannon entropy among even log-concave densities at identity covariance. It also bounds how far a near-minimizer can be from a uniform law. Whether the cube gives the minimum remains open.
 
 - [18 · Qubit minimum-output-entropy additivity](RESEARCH_PLAN.md#m18)
 - [21 · Hebbian learning stability](RESEARCH_PLAN.md#m21)
