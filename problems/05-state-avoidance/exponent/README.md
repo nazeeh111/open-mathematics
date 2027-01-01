@@ -6,6 +6,8 @@ A complete binary automaton has two total maps on $n\ge2$ states. Write $xw$ for
 
 **Choice of suffix.** On [two linked interval machines](relay/), one prescribed suffix forces a block of length $\Omega(n^{3/2})$ in every sequence of returning blocks that strictly reduces the predecessor count to zero. Another suffix gives a decrease of one per linear block on the same image. See the [Lean statement](relay/Sizes.lean) and the [written extension to changing images](relay/#short-prefixes-and-changing-images).
 
+**Adaptive choices.** The [three-ring construction](cascade/) rules out a linear budget for each of the initial words and each returning block with decrement $\lceil c k^2/n\rceil$, for every fixed $c>0$. Even changing the images under the return condition cannot guarantee that rate. The [proof](cascade/#counting-intervals-across-cuts) tracks the surviving intervals at successive cuts. On this family allowing the counts to increase gives an [unrestricted upper bound](cascade/#an-unrestricted-avoiding-word) of $O(n^{4/3}\log n)$.
+
 **Two cycles.** If one letter has exactly two directed cycles, then for every $q$ and every positive integer $s$ with $s^2\ge n$,
 
 $$
@@ -95,6 +97,7 @@ python3 -IB selector.py | diff -u selector.json -
 sh lean/replay.sh
 sh ramp/replay.sh
 sh relay/replay.sh
+sh cascade/replay.sh
 ```
 
 * [Acceptance.lean](lean/Acceptance.lean) checks the binary theorem in terms of total rows, reachability, a reset word and avoidance. The two disjoint cycles and entry into their union after $n$ steps are explicit hypotheses. [Frame.lean](lean/Frame.lean), [Gates.lean](lean/Gates.lean), [Contraction.lean](lean/Contraction.lean), [Discrepancy.lean](lean/Discrepancy.lean) and [Progress.lean](lean/Progress.lean) prove the projection result, discrepancy and step count. The axiom check permits only the standard Lean dependencies listed in [axioms.txt](lean/axioms.txt).
