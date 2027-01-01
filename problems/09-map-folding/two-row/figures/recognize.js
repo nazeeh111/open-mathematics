@@ -307,6 +307,20 @@ const TwoRows = (() => {
     const [a,b] = cuts[0], w = ring+ring;
     return {...result,ranks,cut:[a,b%ring.length],u:w.slice(a+1,b),f:w.slice(b+1,a+ring.length)};
   }
-  return {solve,verify,encode};
+  // The two possible containments in Example 1.3 and Section 4.1.
+  // Reversing the two rows' comparison signs reverses each displayed list.
+  function crossings({word,bits}) {
+    if (!/^[NS]EW[NS]$/.test(word)) return [];
+    const firstLeft = (word[0] === 'N') === (bits[1] === '1');
+    const lastRight = (word[3] === 'S') === (bits[1] === '1');
+    return [
+      {inside:1,outside:3,page:0,row:word[0] === 'N' ? 1 : 0,
+        columns:firstLeft ? [0,2,1,3] : [3,1,2,0]},
+      {inside:3,outside:1,page:1,row:word[3] === 'S' ? 0 : 1,
+        columns:lastRight ? [1,3,2,4] : [4,2,3,1]}
+    ];
+  }
+
+  return {solve,verify,encode,crossings};
 })();
 if (typeof module !== 'undefined') module.exports = TwoRows;

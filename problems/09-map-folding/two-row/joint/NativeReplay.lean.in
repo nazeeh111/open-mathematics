@@ -1,0 +1,50 @@
+import Lean.CoreM
+import Lean.Replay
+
+/-!
+Replay only the comparison modules, using the already checked joint
+library and Std as imports. Supply the exact list of local module names.
+Read all local declarations before constructing the fresh environment.
+-/
+open Lean
+
+def main (args : List String) : IO Unit := do
+  initSearchPath (← findSysroot)
+  if args.isEmpty then throw <| IO.userError "expected comparison modules"
+  let modules := args.map String.toName
+  let mut external : Array Import := #[]
+  let mut table : Std.HashMap Name ConstantInfo := {}
+  let mut proofs := 0
+  let mut skipped := 0
+  for m in modules do
+    let path ← findOLean m
+    let mut files := #[path]
+    for kind in [OLeanLevel.server, OLeanLevel.private] do
+      let part := kind.adjustFileName path
+      if ← part.pathExists then files := files.push part
+    let some (info, _) := (← readModuleDataParts files).back?
+      | throw <| IO.userError s!"missing declarations for {m}"
+    for dep in info.imports do
+      if !modules.contains dep.module && !external.contains dep then
+        external := external.push dep
+    for c in info.constants do
+      if let .axiomInfo _ := c then throw <| IO.userError s!"unexpected axiom {c.name}"
+      if c.getUsedConstantsAsSet.contains ``sorryAx then
+        throw <| IO.userError s!"admission in {c.name}"
+      if c.isUnsafe || c.isPartial then
+        if c.isTheorem then throw <| IO.userError s!"excluded proof {c.name}"
+        skipped := skipped+1
+      else
+        if table.contains c.name then throw <| IO.userError s!"duplicate {c.name}"
+        if c.isTheorem then proofs := proofs+1
+        table := table.insert c.name c
+  if proofs=0 then throw <| IO.userError "no comparison theorems"
+  let (_, state) ← (importModulesCore external).run
+  let base ← finalizeImport state external {} 0 false false (isModule := true)
+  for m in modules do
+    if base.header.moduleNames.contains m then throw <| IO.userError s!"already imported {m}"
+  let checked ← base.toKernelEnv.replay table
+  for (name, _) in table do
+    if (checked.find? name).isNone then throw <| IO.userError s!"missing {name}"
+  IO.println s!"Comparison replay passed for {table.size} declarations in {modules.length} modules, including {proofs} theorems."
+  IO.println s!"Excluded {skipped} unsafe or partial compiler entries."

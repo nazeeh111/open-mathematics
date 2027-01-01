@@ -37,8 +37,11 @@ def build(path, source):
         if res.returncode:
             raise RuntimeError(res.stdout[-2000:].decode(errors='replace'))
     log = (path/(stem+'.log')).read_text(errors='replace')
+    # Hyperref loads infwarerr. Its package description contains the
+    # literal text "info/warning/error messages", which is metadata.
     bad = [line for line in log.splitlines() if re.search(
-        r'overfull|underfull|warning|invalid|undefined|missing character|\.pk[>{]',line,re.I)]
+        r'overfull|underfull|warning\b|invalid|undefined|missing character|\.pk[>{]',
+        line.replace('Providing info/warning/error messages (HO)',''),re.I)]
     if bad:
         raise RuntimeError('\n'.join(bad)[:1800])
     print(next(line for line in log.splitlines() if 'Output written on' in line))

@@ -34,6 +34,17 @@ jobs:
         run: |
           set -euo pipefail
           sh boundary/check.sh "$RUNNER_TEMP/orders" 11
+          # Use the same geometric census for the interval and browser tests.
+          root="$RUNNER_TEMP/orders"
+          "$root/physical" 1 > "$root/orders1"
+          c++ -O3 -std=c++17 -Wall -Wextra -Werror two-row/checks/census.cpp -o "$root/census"
+          for i in {1..11}; do
+            if [ "$i" -gt 1 ]; then ln "$root/good$i" "$root/orders$i"; fi
+            "$root/census" "$i" "$root/orders$i"
+          done
+          python3 -B two-row/checks/supplement.py
+          python3 -B two-row/figures/sweep.py --check
+          node two-row/figures/check.cjs "$root" 9
           python3 -B boundary/chain_example.py
           python3 -B boundary/wide_example.py
           python3 -B boundary/counterexamples.py
