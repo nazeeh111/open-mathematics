@@ -46,6 +46,7 @@ import Opposite
 import LocalPower
 import Chord
 import Completion
+import Step37
 import OrbitCost
 
 /-! A downstream client. Re-instantiate the theorem without the
@@ -389,3 +390,9 @@ example (a b c d : ZMod 333 → ℤ) (h : IsPair a b) (g : IsPair c d)
 #print axioms Legendre.Completion.mass
 #print axioms Legendre.Completion.lift
 #print axioms Legendre.Completion.uniform
+#print axioms Legendre.Step.difference
+#print axioms Legendre.Step.along
+#print axioms Legendre.Step.same_column
+#print axioms Legendre.Step.zero
+#print axioms Legendre.Step.signs
+#print axioms Legendre.Step.criterion
