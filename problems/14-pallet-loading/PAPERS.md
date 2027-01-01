@@ -2,13 +2,11 @@
 
 [TOPP 55](https://topp.openproblem.net/p55) asks whether every feasible packing problem with five binary inputs has a short, efficiently checkable proof. **The general problem is open.** These research preprints address specific families, bounds and certificate formats.
 
-For a small example, try [one vacancy on two pallets](vacancy-columns.md). The same ten bits verify packings at widely different scales. [Four sides](four-sides.md) explains which orders of the tiles around a window allow it to be filled. [Path labels](reading-transport.md) encode the effect of walking around tiles and [boundary labels](boundary-labels.md) give a tiler for certain regions with a hole.
+**Start with two papers.** [A quasilinear certificate bound](quasilinear.pdf) treats all five inputs. Its proof uses $O((K+1)\log(K+2))$ auxiliary bits, where $K$ is normalized unused area. [Least waste](least-waste.pdf) computes the best such area over all equivalent dimensions and shows it can still be exponential.
 
-For the general result, [start with the quasilinear bound](quasilinear.pdf). With normalized waste $K$, every feasible request has a certificate of $O((K+1)\log(K+2))$ bits, even with two exponentially long walls. Verification takes polynomial time in the input and certificate lengths. The numerical waste can still be exponential.
+[Replay the 92 bits](least-waste.md) · [Follow the general verifier](quasilinear.md) · [What remains to prove](HANDOFF.md)
 
-[The sharp partition bound](sharp-profiles.pdf) describes a different case where equality can be decided directly. [Minimum grid counts](baxter-grids.pdf) explains why explicitly listing even large blocks of identical tiles can take too much space. For a concrete example of reconstructing omitted tiles, try [twelve tiles that certify thirty-one](marked-lines.md).
-
-Start with [the 61-bit example](replay-crossings.md) or [a packing built in ten steps](https://nazeeh111.github.io/research/pallet-loading/#sweep). For the underlying proofs, read [the signed reduction](diagonal-packets.pdf), [the sweep construction](prefix-sweeps.pdf) and [the reconstruction theorem](forced-crossings.pdf) in that order. The [uniform wall theorem](threshold.pdf) treats arbitrary residues with a separate restriction on wall length.
+For geometric examples try [one vacancy](vacancy-columns.md), [four sides of a window](four-sides.md) or [twelve tiles that certify thirty-one](marked-lines.md). [The partition bound](sharp-profiles.md) gives a separate exact test for equality. [Minimum grid counts](baxter-grids.md) explains why explicitly listing large rectangular blocks can still take too much space.
 
 Each title opens a PDF. The **TeX** column opens its editable source. Each **archive** contains the single source file for an independent build. These are source bundles for preparation and review. An archive link makes no claim of an arXiv submission.
 
@@ -25,6 +23,7 @@ Each title opens a PDF. The **TeX** column opens its editable source. Each **arc
 
 | Paper | TeX | Archive |
 |---|---|---|
+| [Least waste in a pallet loading equivalence class](least-waste.pdf) | [TeX](least-waste.tex) | [Archive](least-waste-arxiv.tar.gz) |
 | [A quasilinear certificate bound for binary pallet loading](quasilinear.pdf) | [TeX](quasilinear.tex) | [Archive](quasilinear-arxiv.tar.gz) |
 | [Short tiling certificates for rectangles with holes](hole-ports.pdf) | [TeX](hole-ports.tex) | [Archive](hole-ports-arxiv.tar.gz) |
 | [Polynomial grid certificates for rectangular tilings with holes](joint-heights.pdf) | [TeX](joint-heights.tex) | [Archive](joint-heights-arxiv.tar.gz) |

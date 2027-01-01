@@ -1,6 +1,42 @@
 # 14 · Binary pallet loading
 
-**[TOPP 55](https://topp.openproblem.net/p55) remains open.** The question asks whether $n$ identical rectangles fit inside one pallet. Each may turn through a right angle. The interiors must be disjoint. All five inputs are positive integers written in binary. Since $n$ can be exponential in the input length, a list of tile positions can be too long for an NP certificate.
+**[TOPP 55](https://topp.openproblem.net/p55) remains open.** Can every feasible pallet loading be certified in space and verified in time polynomial in the binary input length? The five positive integers give the pallet, one tile size and the requested count. Tiles may turn through a right angle and move freely with disjoint interiors. The count alone can be too large to list every position.
+
+[Research handoff](HANDOFF.md) · [Illustrated proof](least-waste.pdf) · [General certificate bound](quasilinear.pdf) · [Verification](verification.md) · [Paper index](PAPERS.md)
+
+## What changes when a gap shrinks?
+
+Both squares below hold **24 tiles**. On either wall, any four lengths fit. Five fit if at most two are long. Six never fit. That agreement lets us move *every* packing between the two sets of dimensions. The unused area drops from sixteen units to one.
+
+[![Four grids of six tiles on each of two square pallets. The central gap shrinks from four by four to one by one.](least-wheel.svg)](least-waste.md)
+
+[Replay the same 92 bits](least-waste.md) on the pictured boards and on a request whose count has 8,194 binary digits. The verifier checks the grids against the five original numbers.
+
+## The bound and the gap
+
+Write $L$ for the total input length. When both orientations fit, let $\kappa$ be the least unused area, in integer units, among all changes of dimensions preserving both sets of fitting pairs. If at most one orientation fits, an ordinary grid count decides the request.
+
+| Proven result | Limitation |
+|---|---|
+| [Least waste](least-waste.pdf) computes a single representative in polynomial bit time. It minimizes waste simultaneously for every feasible count. | [Theorem 1.2](least-waste.pdf#page=2) gives optimal packings with $\kappa=k-1$ on inputs of length $O(\log k)$. |
+| [The general verifier](quasilinear.md) needs only $O((\kappa+1)\log(\kappa+2))$ auxiliary bits after that reduction. It runs in polynomial time in $L$ plus the word length. | This proves membership in NP on families with $\kappa$ polynomial in $L$. The unrestricted length bound is missing. |
+| [Sampling the vacancies](least-waste.pdf#page=8) gives exponential lower bounds for exact covers by Cartesian products and for sums of terms $f_i(x)g_i(y)$. | Short rules coupling the two coordinates remain possible. These lower bounds do not separate the problem from NP. |
+
+[Lean 4](least-lean.md) checks the minimum for feasible requests, grid transfer and a different complete verifier with a larger bound and potentially exponential completion time. The efficient bound is a written proof. [Prior work](prior-work.md) records the external literature and public proof checks.
+
+## Reproduce two certificates
+
+From this directory with Python 3.10 or later, run
+
+~~~sh
+python3 -B least_waste.py 80 80 14 19 24 --word least-wheel.hex
+python3 -B quasilinear.py 20101 20302 100 101 40405 --word elongated-327.hex
+~~~
+
+The second command checks 40,405 tiles in eleven grids from 327 data bits. [See the three verification cases](quasilinear.md) or [explore the geometric examples](https://nazeeh111.github.io/research/pallet-loading/).
+
+<details>
+<summary>Worked examples, from twelve observed tiles to an 8,198-bit count</summary>
 
 ## Can twelve tiles certify thirty-one?
 
@@ -10,7 +46,7 @@
 
 [Replay the 132 data bits](marked-lines.md) · [Inspect the Lean proof](lean/marked-sweep.md) · [Read the proof](marked-lines.pdf) · [Try a forced row exchange](https://nazeeh111.github.io/research/pallet-loading/#exchange-rows) · [See all papers and source archives](PAPERS.md)
 
-**How general is this?** Divide by the greatest common divisor of the tile sides and round the scaled pallet sides down. Let $K$ be the area left after subtracting the requested tiles in these units. Every yes instance has a [certificate of $O((K+1)^2)$ bits](marked-lines.pdf). The verifier runs in polynomial time in the input and certificate lengths. This handles two exponentially large walls when $K$ is polynomial in the input length. The obstruction is that $K$ itself can be exponential.
+**How general is this method?** Divide by the tile gcd and round the scaled walls down. Let $K$ be the area left after subtracting the requested tiles. [Marked lines](marked-lines.pdf) give $O((K+1)^2)$ bits in general. The [quasilinear bound](quasilinear.pdf) improves this to $O((K+1)\log(K+2))$.
 
 A [second method](phase-strands.md) skips whole intervals between vertical cuts. When a scaled wall is shorter than the scaled tile area it needs only $O((K+1)\log(K+2))$ extra bits. With no restriction on the walls, a separate column search gives a decision in $L^{O(1)}+2^{O((K+1)^{3/2})}$ bit operations, where $L$ is input length.
 
@@ -48,6 +84,11 @@ python3 -B problems/14-pallet-loading/verify_61.py
 ~~~
 
 The program paints all 300 tiles, prints the four vacant positions and checks the first, middle and last tiles of the much larger packing. [See the expected output and proof](replay-crossings.md#run-the-example).
+
+</details>
+
+<details>
+<summary>Case guide and earlier proofs, including the width and height tests</summary>
 
 ## What the new results cover
 
@@ -129,6 +170,14 @@ Each link in the first column opens the paper, followed by its LaTeX source and 
 
 | Paper and source | Result |
 |---|---|
+| [Least waste in a pallet loading equivalence class](least-waste.pdf) · [TeX](least-waste.tex) · [Archive](least-waste-arxiv.tar.gz) | Transfer a [92-bit word](least-waste.md) and see why exponential waste can survive every equivalent choice of lengths. |
+| [A quasilinear certificate bound for binary pallet loading](quasilinear.pdf) · [TeX](quasilinear.tex) · [Archive](quasilinear-arxiv.tar.gz) | [One general verifier](quasilinear.md) combines [long columns](elongated.md) and [shared window orders](transport-assembly.md). |
+| [Short tiling certificates for rectangles with holes](hole-ports.pdf) · [TeX](hole-ports.tex) · [Archive](hole-ports-arxiv.tar.gz) | [Record the openings](hole-ports.md) under the two-filling hypothesis with given horizontal positions. |
+| [Polynomial grid certificates for rectangular tilings with holes](joint-heights.pdf) · [TeX](joint-heights.tex) · [Archive](joint-heights-arxiv.tar.gz) | [Polynomial grid lists](joint-heights.md) under conditions on the boundary labels. |
+| [Equality in the partition relaxation for pallet loading](sharp-profiles.pdf) · [TeX](sharp-profiles.tex) · [Archive](sharp-profiles-arxiv.tar.gz) | [Test equality](sharp-profiles.md) with the unrounded partition bound. |
+| [Fractional vertices at an integral optimum in pallet loading](fractional-vertices.pdf) · [TeX](fractional-vertices.tex) · [Archive](fractional-vertices-arxiv.tar.gz) | [Large denominators](fractional-vertices.md) can occur even when an integral optimum is available. |
+| [Minimum grid counts and Baxter permutations in pallet loading](baxter-grids.pdf) · [TeX](baxter-grids.tex) · [Archive](baxter-grids-arxiv.tar.gz) | [Sharp grid counts](baxter-grids.md) on a family with isolated gaps. |
+| [Counting crossings at a tight bar bound for pallet loading](crossing-ranks.pdf) · [TeX](crossing-ranks.tex) · [Archive](crossing-ranks-arxiv.tar.gz) | [Follow a crossing](crossing-ranks.md) at the bar bound. |
 | [Reading paths in punctured rectangle tilings in polynomial bit time](bit-probes.pdf) · [TeX](bit-probes.tex) · [Archive](bit-probes-arxiv.tar.gz) | [Read the example and replay the verification](bit-probes.md) |
 | [Joining two openings in a strip tiled by rectangles](single-spare.pdf) · [TeX](single-spare.tex) · [Archive](single-spare-arxiv.tar.gz) | [Read the example and replay the verification](single-spare.md) |
 | [Four sides](four-sides.pdf) · [TeX](four-sides.tex) · [Archive](four-sides-arxiv.tar.gz) | [Order rules](four-sides.md) for filling a window with both lengths below the tile area. |
@@ -276,11 +325,16 @@ On a $43\times26$ board, recursive five-block packings of $3\times7$ tiles stop 
 | [Interlaced columns](interlaced-columns.pdf) · [TeX](interlaced-columns.tex) · [Archive](interlaced-columns-arxiv.tar.gz) | An extra strip of width 9 raises the optimum from 263 to 270 in the $9\times31$ example. |
 | [Two sweeps](linear-sweeps.pdf) · [TeX](linear-sweeps.tex) · [Archive](linear-sweeps-arxiv.tar.gz) | Determine the threshold in families where both the number of bands and the excess over a residue bound grow. |
 
+</details>
+
 ## The remaining question
 
 For both reduced walls at least $2\,000\,000ab$, the [uniform threshold theorem](threshold.pdf) leaves at most the area floor to check. It also decides that count when the area remainder $t$ satisfies $4t\ge2ab+a^2$ for $a<b$. A packing at the smaller count and a proof that the larger one is impossible are different tasks. Width reduction, changing the tile lengths and sharing repeated subtrees all shorten some descriptions. None currently gives a complete polynomial-bit description for all attainable last tiles. There are also difficult boards outside the large-wall hypotheses.
 
 Nazeeh Abdul-Hadi selected the problem and directed the investigation, verification and release. OpenAI Codex developed the arguments, examples, programs, formal proofs, illustrations and manuscripts and conducted the automated reviews. Individual papers credit the prior sources they use. These are research preprints. Independent computational checks and formalized statements are identified separately.
+
+<details>
+<summary>Earlier results by case, source files and detailed reproduction notes</summary>
 
 ## Earlier results by case
 
@@ -320,7 +374,7 @@ Nazeeh Abdul-Hadi selected the problem and directed the investigation, verificat
 
 **For normalized tiles $3\times b$ we now give an explicit algorithm.** It constructs an optimum on every pallet in polynomial bit time. Both walls at least $5b$ guarantee the classical bar bound. A sequence of squares of side $5b-3$ shows the threshold factor is sharp. [Lean proves both statements about the threshold](lean/README.md#short-side-three).
 
-**Unrestricted TOPP 55 remains open.** The [status check](prior-work.md) covers papers, public proof threads and repositories through 29 December 2026. The uniform bounds paper gives a polynomial-time packing interval on every input. When the shorter normalized wall is below four long tile sides, at most two consecutive counts remain. For three of the four possible forms of a filling sum the interval is a single count. The two-band test also resolves the fourth form on sufficiently long strips.
+**Unrestricted TOPP 55 remains open.** The [status check](prior-work.md) covers papers, public proof threads and repositories through 1 January 2027. The uniform bounds paper gives a polynomial-time packing interval on every input. When the shorter normalized wall is below four long tile sides, at most two consecutive counts remain. For three of the four possible forms of a filling sum the interval is a single count. The two-band test also resolves the fourth form on sufficiently long strips.
 
 | Paper | Files |
 | --- | --- |
@@ -637,3 +691,5 @@ The tests compare the thin solver with a cell-mask placement search for pallet d
 Lean 4.19.0 with Mathlib checks that real and integer placements are equivalent for every finite family of integral side lengths with a prescribed orientation per item. The formal packing predicate uses containment and the four weak separation inequalities. Lean also checks the pairwise horizontal separation used in the thin proof and the base obstruction above: eight explicit tiles fit and nine would require 18 distinct cells of a color with only 17 cells. The impossibility theorem applies to arbitrary real coordinates. The development uses no `sorry` or problem-specific axioms. The track-counting argument, transfer algorithm, Python implementations, asymptotic time bounds and unrestricted NP question are outside the formal verification. [Lean source, dependencies and build instructions](lean/)
 
 The continuation also formalizes the recursive layout family, its five-part partition, the residue table obtained from disjoint integral rectangles, and the table rigidity lemma. The real-coordinate lower bound on explicit lists and the complexity conclusions are prose proofs. [Exact formal scope](lean/)
+
+</details>

@@ -1,0 +1,1237 @@
+\documentclass[11pt,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,mathtools,amssymb,booktabs,tikz}
+\usepackage[letterpaper,margin=1.12in,includehead]{geometry}
+\usepackage[expansion=false]{microtype}
+\setlength{\emergencystretch}{1.25em}
+\definecolor{ink}{HTML}{173348}
+\definecolor{teal}{HTML}{126560}
+\definecolor{mint}{HTML}{A4D1CF}
+\definecolor{amber}{HTML}{F5D89A}
+\definecolor{rust}{HTML}{A73418}
+\usepackage[colorlinks=true,allcolors=teal]{hyperref}
+\hypersetup{pdftitle={Least waste in a pallet loading equivalence class},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\baseurl}{https://github.com/nazeeh111/open-mathematics/blob/72654c27572617ae9f19668164cf6d83b069ad0b/problems/14-pallet-loading}
+\newcommand{\src}[1]{\href{\baseurl/#1.tex}{\texttt{#1.tex}}}
+\newcommand{\FP}{\mathcal F}
+\newcommand{\nn}{\mathbb Z_{\ge0}}
+\setlength{\textfloatsep}{15pt plus 2pt minus 2pt}
+\setlength{\intextsep}{14pt plus 2pt minus 2pt}
+\setlength{\parindent}{1.4em}
+\raggedbottom
+\allowdisplaybreaks[1]
+\title[Least waste in pallet loading]{Least waste in a pallet loading equivalence class}
+\author{Nazeeh Abdul-Hadi}
+\subjclass[2020]{Primary 05B45, 90C27. Secondary 68Q25, 52C15}
+\keywords{Pallet loading, equivalence classes, minimum size instance,
+packing certificates, Farey neighbors}
+\date{}
+\begin{document}
+\begin{abstract}
+Two pallets have the same fitting profiles if exactly the same
+pairs of counts of the two tile lengths fit along each wall.
+We show that the classical minimum size representative also
+minimizes unused area in integer units simultaneously at every
+feasible count. Five rational quotients give the best rounded
+area bound in the class and an attaining primitive representative.
+Each calculation takes polynomial time in the binary input length.
+A change of dimensions can reduce exponentially large waste to
+one, but we also give a family whose least waste is exponential.
+In this family every equivalent packing contains a permutation
+matrix of vacancies when sampled on suitable lines, even after
+one-way changes that preserve feasibility in the required direction.
+Consequently lists of rectangular gaps and sums of separable
+functions can both require exponential length. The result
+restricts these descriptions and leaves general membership in
+\(\mathsf{NP}\) open.
+\end{abstract}
+\maketitle
+
+\section{The same rows, different waste}
+
+Consider the two requests in Figure~\ref{fig:wheel}. Both ask
+for \(24\) tiles on a square. The square of side \(17\) takes
+\(3\times4\) tiles with waste one. The square of side \(80\)
+takes \(14\times19\) tiles with waste sixteen. Both have the
+same rule for deciding which combinations fit on a line. Up to
+four lengths always fit. Among five lengths at most two can be
+long. Six never fit. What does such an equivalence say about the
+\emph{amount} of waste?
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[text=ink,font=\footnotesize,line join=round]
+\foreach \a/\b/\w/\labelw/\off in {3/4/17/1/0,14/19/80/16/6.48}{
+ \pgfmathsetmacro{\tileunit}{4.73/\w}
+ \pgfmathtruncatemacro{\s}{3*\a}
+ \pgfmathtruncatemacro{\t}{2*\b}
+ \begin{scope}[shift={(\off cm,0)},x=\tileunit cm,y=\tileunit cm]
+  \fill[rust] (\t,\t) rectangle (\s,\s);
+  \foreach \x/\y in {0/0,\t/\s}{
+   \foreach \i in {0,1,2}\foreach \j in {0,1}
+     \draw[draw=ink,line width=.46pt,fill=mint]
+      (\x+\i*\a,\y+\j*\b) rectangle ++(\a,\b);
+  }
+  \foreach \x/\y in {\s/0,0/\t}{
+   \foreach \i in {0,1}\foreach \j in {0,1,2}
+     \draw[draw=ink,line width=.46pt,fill=amber]
+      (\x+\i*\b,\y+\j*\a) rectangle ++(\b,\a);
+  }
+  \draw[ink,thick] (0,0) rectangle (\w,\w);
+  \node[above=4pt,font=\small\bfseries] at (.5*\w,\w)
+       {\(\w\times\w\) pallet};
+  \node[below=4pt] at (.5*\w,0)
+       {\(\a\times\b\) tiles, waste \(\labelw\)};
+ \end{scope}}
+\end{tikzpicture}
+\caption{Each of the four grids contains six tiles. The two drawings
+use different units. The vacant square has side one on the left
+and four on the right.}
+\label{fig:wheel}
+\end{figure}
+
+The ordinary decision problem gives the pallet dimensions, two
+tile lengths and the requested count \(n\) as five positive
+binary integers. Each tile may translate by a real vector and
+take either axis-parallel orientation. Interiors are disjoint.
+Extra tiles may be discarded. A complete complexity classification
+is still open \cite{TOPP,Marenco}.
+
+Write \(W,H\) for walls and \(a,b\) for the two labeled lengths.
+Define
+\[
+  \FP_D(a,b)=\{(i,j)\in\nn^2:ia+jb\le D\},\qquad
+  K=WH-nab .
+\]
+Here \(D=W,H\). Call the two sets the \emph{profiles}. An
+equivalent instance has the same profiles with the labels held
+fixed. We use the word \emph{waste} for the signed integer \(K\)
+even in an arithmetic test on an infeasible request. In a packing
+it is the uncovered area. A representative is \emph{primitive}
+if its tile lengths are coprime. Dividing by the tile gcd and
+flooring the walls gives such a representative without changing
+either profile.
+
+We assume both walls are at least \(\max(a,b)\).
+Otherwise at most one orientation can occur, and the larger of
+the two ordinary grid counts is exact. For a fixed tile size
+\(u\times v\), two origins cannot share the pair of indices
+\((\fl{x/u},\fl{y/v})\), proving this assertion. Our size and
+unique-filling claims below apply after this elementary case.
+
+\begin{theorem}\label{th:main}
+There is a primitive representative, independent of \(n\),
+that minimizes the waste simultaneously at every feasible count.
+For any prescribed count exactly one of the following holds.
+\begin{enumerate}
+\item This representative minimizes the signed waste over the
+class and the minimum is nonnegative.
+\item The signed waste is unbounded below even over primitive
+representatives. In this case one can exhibit a primitive
+representative excluding the count by area.
+\end{enumerate}
+The representative, the alternative that holds, and the least
+integer upper bound obtained by flooring the area ratio over
+the class are computable in time polynomial in the bit length
+of the original input. Five rational quotients suffice for the
+last calculation. A primitive representative realizes this minimum floor.
+\end{theorem}
+
+\begin{theorem}\label{th:mask}
+For every \(k\ge2\) there are profiles described by four
+integers of \(O(\log k)\) bits with optimum \(12k^2\) and
+minimum waste \(k-1\) at that count. In any packing of this
+size on any representative, one can choose \(k-1\) horizontal
+and \(k-1\) vertical lines whose intersections have a vacancy
+matrix that is a permutation matrix. The same conclusion holds
+on boards whose profiles are subsets of the given ones, whenever
+they admit the count.
+\end{theorem}
+
+In particular this obstruction survives a preliminary search for
+better dimensions. Section~\ref{sec:grid} gives the implications
+for the number of terms in a certificate. The separated gaps
+at a single scale are known \cite{Strands,Grids}. Our argument
+transfers a whole pattern of occupied and vacant intersections,
+rather than just transferring disjoint tiles.
+
+\subsection{Relation to earlier results}
+Martins and Dell \cite{MD1} established existence and uniqueness
+of the minimum size instance. Lu and Cha \cite{LC} characterize
+the class by an open interval of ratios. We use this interval
+and its two adjacent directions. Section~\ref{sec:cone} recovers
+the minimum dimensions directly. The area \emph{ratio} and the
+area \emph{difference} are separate objectives. Santos
+\cite[Section~4.4]{Santos} treats class optimization of the
+ratio. Martins and Dell \cite[Section~4]{MD2} discuss the
+corresponding upper bound. The new calculation here is the
+signed-waste dichotomy and the resulting five-floor formula
+including a realizing instance. We make no priority claim for
+profile equivalence, minimum dimensions or the area-ratio bound.
+
+Conservative changes of scale are used widely in orthogonal
+packing \cite{FS}. Independent changes of the two axes, one-way
+relaxations and stronger modular tests for pallets appear in
+\cite{Scale}. The elementary map below also works directly
+on a specified tile of a very large packing.
+
+\section{Changing dimensions}\label{sec:cone}
+
+For a vector \(Z=(z_1,z_2)\) with nonnegative entries write
+\(D_Z=\max_{(i,j)\in\FP_D(a,b)}(i z_1+j z_2)\).
+Call this the support of the wall. These values remain defined
+for directions outside the class. On each axis use the map
+\begin{equation}\label{eq:map}
+ f_Z(x)=\max\{iz_1+jz_2:i,j\in\nn,\ ia+jb\le x\}.
+\end{equation}
+
+\begin{lemma}\label{le:transfer}
+If every pair fitting on the source fits on the target with
+the new lengths, a packing transfers by applying \eqref{eq:map}
+to the lower coordinates. One may use separate changes for the
+two axes. For an array of abutting tiles in one orientation, it
+suffices to map just the lower corner of the array.
+\end{lemma}
+\begin{proof}
+The map is nondecreasing and
+\[
+  f_Z(x+a)\ge f_Z(x)+z_1,\qquad
+  f_Z(x+b)\ge f_Z(x)+z_2.
+\]
+These inequalities follow by increasing one count in a maximizing
+pair. Thus every separation along an axis is preserved, and the
+image of the source wall is no larger than the target wall.
+Iteration gives the same inequalities for the whole dimensions
+of an array. If a new length is zero, ignore collapsed rectangles
+in area sums.
+\end{proof}
+
+Applying the lemma in both directions preserves the decision,
+as well as the minimum number of uniform grids needed for a
+given count. The latter observation also follows by putting
+longest-path coordinates on grid footprints \cite{Separated}.
+If a compressed reader gives an individual tile address in
+polynomial bit time, composing with \eqref{eq:map} gives such a
+reader on the new board. In the array variant the map is applied
+to the array origin and the offsets are formed with the new
+tile lengths. These two choices may give different packings.
+
+\subsection{The center and its parents}
+Let \(I\) be the set of positive slopes \(z_2/z_1\) for which
+both profiles can be retained, allowing real lengths.
+For each wall every fitting value must be strictly smaller
+than every excluded value. This is also sufficient, using
+\(D_Z\) as the new wall. In slope coordinates these are strict
+linear inequalities. Only finitely many inequalities are needed
+since the minimal excluded pairs are finite. The two pure
+maximal counts give positive lower and finite upper bounds.
+Thus \(I\) is a nonempty bounded open interval with positive
+rational endpoints.
+
+Both its endpoints and the supports are computable in polynomial
+bit time \cite[Sections~2 and~6]{Scale}. To recall the calculation,
+put \(J=\fl{D/b}\). At each \(j=0,\ldots,J\) the last fitting
+intercept is \(\fl{(D-bj)/a}\). Its successor is the first
+excluded one. Include also \((0,J+1)\) among the exclusions.
+Only upper hull vertices of fitting pairs and lower hull
+vertices of excluded pairs need be compared. These hulls of a
+rounded line are obtained by Euclidean division, as in
+\cite[Section~2]{Scale}. The same calculation with \(D=\fl x\)
+evaluates \eqref{eq:map} on an integral board.
+
+We use vectors in the order (denominator, numerator). Begin with
+\(L=(1,0)\), \(R=(0,1)\), of slopes zero and infinity.
+If \(L+R\) has slope at or below the lower endpoint of \(I\),
+replace \(L\) by \(L+R\). At or above the upper endpoint replace
+\(R\) instead. Stop at the first sum \(C=(c,d)=L+R\) of slope in
+\(I\). Throughout, \(\det(L,R)=1\) and every admissible slope
+lies strictly between the parents.
+
+Indeed the slope of the original tile is always retained.
+Its primitive vector is a positive integer combination of the
+two current parents, by determinant one. A rejected mediant
+subtracts the smaller coefficient from the larger. Taking a
+whole run at once costs a division. For instance, with lower
+endpoint \(\lambda\) the left jump adds
+\[
+         \fl{\frac{\lambda L_1-L_2}{R_2-\lambda R_1}}
+\]
+copies of \(R\) when the left step is indicated. The right
+jump is symmetric. Every run except possibly the last exhausts
+one Euclidean quotient for the original slope, since a change
+of direction must also cross that slope. The process terminates
+in polynomial bit time. No parent coordinate exceeds the
+corresponding primitive input coordinate.
+
+At termination each integral direction in the class is
+\(xL+yR\) for positive integers \(x,y\). Subtract the smaller
+coefficient from the larger to write it as
+\begin{equation}\label{eq:base}
+       sC+tP,\qquad s\ge1,\quad t\ge0,\quad P\in\{L,R\}.
+\end{equation}
+In particular \(C\) is coordinatewise least. So are the two
+shortest walls \(W_C,H_C\), by monotonicity of support. We
+call this primitive representative the \emph{center}.
+
+\begin{lemma}\label{le:linear}
+For a fixed parent \(P\), each wall has a fitting pair that
+maximizes both \(C\) and \(P\). Thus
+\(D_{sC+tP}=sD_C+tD_P\) for all real \(s,t\ge0\).
+If \(s,t>0\) the maximizing pair is unique.
+\end{lemma}
+\begin{proof}
+Write \(L=(q,p)\), so \(dq-cp=1\). Choose a \(C\)-maximizer
+\((i,j)\) of least \(j\). Then \(0\le j<c\). Otherwise
+\((i+d,j-c)\) would be a second maximizer with smaller \(j\),
+since the center has exactly the original profile.
+For another fitting pair \((i',j')\), let
+\(\delta=c(i-i')+d(j-j')\ge0\). The difference in the two
+\(L\)-values is
+\[
+          q(i-i')+p(j-j')=\frac{q\delta-j+j'}c>-1 .
+\]
+It is integral, hence nonnegative. Interchanging the two
+coordinates gives the claim for \(R\) with least \(i\).
+A positive combination can be maximized only by a pair
+maximizing both forms. Their independence gives uniqueness.
+\end{proof}
+
+\subsection{The exact interval in the parent coordinates}
+Use the left maximizing pair \((i_D,j_D)\) from the lemma
+for each wall. Put
+\[
+    B_L=\max\{0,\fl{(i_W-p)/d},\fl{(i_H-p)/d}\}.
+\]
+Define \(B_R\) by interchanging coordinates, using the respective
+maximizers of least \(i\).
+\begin{lemma}\label{le:endpoint}
+For \(s>0,t\ge0\), the direction \(sC+tP\) preserves both
+profiles exactly when \(s>B_Pt\). Thus the two limiting vectors
+\(E_P=B_PC+P\) have the endpoint slopes of \(I\). They have
+positive integer entries and determinant of absolute value one
+with \(C\).
+\end{lemma}
+\begin{proof}
+Take \(P=L\). An excluded pair \((i',j')\) has excess
+\(\delta=c(i'-i_D)+d(j'-j_D)\ge1\). Its excess over the
+chosen pair in the \(L\)-direction is
+\[
+     q(i'-i_D)+p(j'-j_D)=\frac{p\delta+i'-i_D}{d}
+                                \ \ge\ -B_L ,
+\]
+using integrality. Its combined excess is at least \(s-B_Lt\).
+If \(B_L>0\), take the wall attaining the maximum. The pair
+\[
+               (i_D-p-B_Ld,\ j_D+q+B_Lc)
+\]
+has nonnegative coordinates, \(C\)-excess one and \(L\)-excess
+\(-B_L\). It rules out equality as well as smaller \(s\).
+When \(B_L=0\), every positive \(s\) works and the parent itself
+is outside the open interval by construction. This proves the
+claim on the left. Exchange coordinates for the right.
+Positivity of the endpoints follows from the bounds on \(I\).
+\end{proof}
+
+In particular, all the admissible integer vectors on either side
+of the center, including the center ray, are precisely
+\begin{equation}\label{eq:all}
+       Z=mC+tE_P,\qquad m\ge1,\quad t\ge0
+                       \quad\text{integers}.
+\end{equation}
+Indeed \(m=s-B_Pt\). Support is linear on each such cone.
+
+\section{Five coefficients decide the area question}\label{sec:five}
+
+For any direction \(V=(v_1,v_2)\) put
+\[
+ K_V=W_VH_V-nv_1v_2,\qquad
+ M_V=W_CH_V+H_CW_V-n(cv_2+dv_1).
+\]
+We will use two related tests. The parent test allows changes
+that can add fitting pairs. The endpoint test is exactly about
+changes that preserve both profiles.
+
+\begin{proposition}\label{pr:parent}
+If the request is feasible, all five integers
+\(K_C,K_L,M_L,K_R,M_R\) are nonnegative. If these tests pass,
+the center has minimum waste over all equivalent integer
+representatives, including after gcd normalization.
+\end{proposition}
+\begin{proof}
+Each pure inequality follows by area and Lemma~\ref{le:transfer}.
+For \(P=L,R\), map horizontal lengths by \(C\) and vertical ones
+by \(P\). Apply the opposite assignment to the very same packing.
+A tile contributes \(cP_2+dP_1\) to the sum of the two areas,
+regardless of its orientation. Adding the bounds gives \(M_P\ge0\).
+Now Lemma~\ref{le:linear} gives
+\begin{equation}\label{eq:poly}
+ K_{sC+tP}=s^2 K_C+st M_P+t^2K_P .
+\end{equation}
+For \eqref{eq:base} this is at least \(K_C\) whenever the five
+tests pass. A longer wall only increases the area. Normalization
+keeps the profiles, so the same comparison applies after it.
+\end{proof}
+
+\subsection{A determinant identity}
+The expansion \eqref{eq:poly} works equally with \(m,E_P\)
+in place of \(s,P\), by \eqref{eq:all}. Fix the left endpoint
+\(E=(u,v)\). Then \(du-cv=1\). The common maximizing pairs give
+\[
+           uW_C-cW_E=j_W,\qquad uH_C-cH_E=j_H.
+\]
+Multiplication yields
+\begin{equation}\label{eq:identity}
+     u^2K_C-cu M_E+c^2 K_E=j_Wj_H<c^2.
+\end{equation}
+The terms involving \(n\) cancel identically. This is the reason
+an apparently indefinite quadratic can be tested by its three
+coefficients. In particular, if \(K_C,K_E\ge0\) but \(M_E<0\),
+then \(K_E=0\), by integrality. On the right exchange coordinates.
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Use the five numbers \(K_C\) and \(M_E,K_E\) for both endpoints.
+If all are nonnegative, the expansion in \eqref{eq:all} gives a
+minimum of \(K_C\). Otherwise we exhibit a primitive negative
+witness. If \(K_C<0\), take \(C\) itself. The primitive sequence
+\(mC+E\) also has waste tending to minus infinity.
+If \(K_C\ge0\) and \(K_E<0\), choose
+\[
+               t=K_C+\max(0,M_E)+1.
+\]
+The vector \(C+tE\) has waste at most
+\(K_C+t\max(0,M_E)-t^2<0\).
+Finally, if the two pure terms pass but \(M_E<0\),
+then \eqref{eq:identity} gives \(K_E=0\), and \(t=K_C+1\)
+works. In both cases \(C+tE\) is primitive, by its determinant
+with \(E\). Increasing \(t\) drives the waste to minus infinity.
+All witnesses have polynomial bit length.
+
+Let \(A_{\min}\) denote the minimum, over the class, of the
+\emph{floor} of pallet area divided by tile area. Then
+\begin{equation}\label{eq:floor}
+ A_{\min}=\min\left(
+ \left\{\fl{\frac{W_CH_C}{cd}}\right\}\cup
+ \bigcup_{E=(u,v)}
+ \left\{\fl{\frac{W_EH_E}{uv}},
+             \fl{\frac{W_CH_E+H_CW_E}{cv+du}}\right\}\right),
+\end{equation}
+where \(E\) ranges over the two endpoints. Indeed all five
+quotients have floor at least \(n\) exactly when all five
+coefficient tests pass. This is equivalent to nonnegative
+waste throughout the class. Use the negative-witness procedure
+at \(n=A_{\min}+1\) to attain the minimum floor.
+This identifies an arithmetic upper bound. A packing at that
+count need not follow. Computing support and the interval takes
+polynomial bit time as above. The endpoint vectors are obtained
+also by reducing the endpoints to lowest terms, by the determinant
+condition. All other operations are on integers of polynomial
+bit length.
+\end{proof}
+
+\begin{example}\label{ex:mixed}
+At \(W=14,H=30\) with sides \(4,5\), the slope interval is
+\((1,4/3)\). Indeed the width admits \((1,2)\) but excludes
+\((0,3)\), while the height admits \((0,6)\) but excludes
+\((8,0)\). The vector \(C=(4,5)\) lies between the resulting
+adjacent parents \((1,1),(3,4)\) and is their sum. The two
+clipping constants \(B_P\) in Lemma~\ref{le:endpoint} are zero.
+The three pure terms permit \(21\). For the left endpoint the
+mixed quotient is
+\[
+                      \frac{14\cdot 7+30\cdot3}{4+5}
+                              =\frac{188}{9}<21 .
+\]
+Thus \(C+(1,1)=(5,6)\) gives an equivalent \(17\times37\)
+pallet missing the area for \(21\) by one unit.
+The \(20\) tiles shown in Figure~\ref{fig:mixed} are optimal.
+\end{example}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[text=ink,font=\footnotesize]
+\foreach \a/\b/\w/\h/\off in {4/5/14/30/0,5/6/17/37/3.42}{
+  \begin{scope}[shift={(\off cm,0)},x=.144cm,y=.144cm]
+  \fill[ink!8] (0,0) rectangle (\w,\h);
+  \foreach \i in {0,...,5}
+     \draw[draw=ink,fill=mint,line width=.46pt] (0,\i*\b) rectangle ++(\a,\b);
+  \foreach \i in {0,1}\foreach \j in {0,...,6}
+     \draw[draw=ink,fill=amber,line width=.46pt]
+       (\a+\i*\b,\j*\a) rectangle ++(\b,\a);
+  \draw[ink,thick] (0,0) rectangle (\w,\h);
+  \node[below=4pt] at (.5*\w,0) {\(\w\times\h\)};
+  \end{scope}}
+\begin{scope}[shift={(6.7cm,0)}]
+\node[anchor=west,font=\small\bfseries] at (0,4.85) {Floors of the five quotients};
+\foreach \name/\val/\y in {Center/21/4,Left endpoint/21/3.32,
+   Left mixed/20/2.64,Right endpoint/22/1.96,Right mixed/21/1.28}{
+    \node[anchor=west] at (0,\y) {\name};
+    \node[anchor=east] at (4.65,\y) {\(\val\)};
+}
+\draw[teal,line width=.9pt] (.1,2.35)--(4.55,2.35);
+\node[anchor=west] at (0,.35) {Two grids attain \(6+14=20\).};
+\end{scope}
+\end{tikzpicture}
+\caption{Changing the dimensions preserves the two grids.
+The gray strips are unused. On the left the raw area bound
+allows one more tile. On the right it is sharp.}
+\label{fig:mixed}
+\end{figure}
+
+Conversely the parent tests can be stronger. On an \(11\times23\)
+board with \(3\times4\) tiles and \(n=21\), the center is
+\((3,4)\) and both \(B_P\) equal one. The ordered tuple
+\((K_C,M_L,K_L,M_R,K_R)\) is \((1,-1,0,14,10)\).
+All equivalent boards have positive waste, since on the
+left it is \(s(s-t)>0\) for \(s>t\), and on the right all
+coefficients are positive. But \(C+2L=(5,6)\) gives a valid
+one-way change to \(17\times37\), again with waste \(-1\).
+The distinction concerns reversible area tests alone.
+Other one-way tests are studied in \cite{Scale}.
+
+\section{Consequences for binary certificates}\label{sec:apply}
+
+Let \(\ell\) be the original input length. Test the five parent
+inequalities first. After they pass put \(\kappa=K_C\).
+If the input is feasible, this parameter is the least waste
+over the entire class, including all normalized representatives.
+
+\begin{corollary}\label{cor:certificate}
+Every feasible request in the two-orientation case has an
+affirmative certificate of \(O((\kappa+1)\log(\kappa+2))\)
+auxiliary bits. The verifier runs in polynomial time in the
+combined length on every word. Decision takes
+\[
+              \ell^{O(1)}+2^{O((\kappa+1)\log(\kappa+2))}
+\]
+time on requests passing the initial tests.
+\end{corollary}
+\begin{proof}
+Compute the center without reading the certificate. Apply
+\cite[Theorem~1.1]{Quasi} to the center, which is primitive
+and has input length polynomial in \(\ell\). Lemma~\ref{le:transfer}
+gives equivalence in both directions and lifts any output grids.
+No word need describe the reduction. The cited verifier may
+enumerate a board of size polynomial in \(\kappa+1\) after
+its length test. It does not enumerate the multiplicities in
+the lifted grids.
+\end{proof}
+
+\subsection{When a large waste disappears}
+For integers \(h,m\ge2\) take
+\begin{equation}\label{eq:wheel}
+ a=mh-1,\quad b=m(h+1)-1,\quad
+ W=H=ha+(h-1)b,\quad n=4h(h-1).
+\end{equation}
+The sides are coprime and \(ha-(h-1)b=m-1\). Four alternating
+grids of dimensions \(ha,(h-1)b\) leave a single square of side
+\(m-1\), as in Figure~\ref{fig:wheel}. The waste \((m-1)^2\)
+is less than \(ab\), so the count is optimal. All sums with
+at most \(2h-2\) terms fit since \(W-(2h-2)b=m-1\), and none
+with \(2h\) terms fit since \(2ha-W=m-1\). With \(2h-1\) terms
+the cutoff is exactly \(h-1\) long terms.
+
+The same comparison holds for \(C=(h,h+1)\) with wall \(2h^2-1\).
+Comparing the last fitting pair \((h,h-1)\) with the excluded
+pairs \((h-1,h)\) and \((2h,0)\) places the slope strictly
+between \(1\) and \(h/(h-1)\). Those bounding vectors are
+unimodular and add to \(C\), so every admissible integer vector
+dominates \(C\). This is the center. Its waste is one.
+
+For \(h\ge3\) the reduction of \cite[Section~3]{Kernel} takes
+this center to \(17\times17\), sides \(3,4\), request \(24\).
+Indeed the two signed wall residues are \(-1,1\) and the Farey
+neighbors of \(1/h\) at order two are \(0/1,1/2\).
+The word in \texttt{least-wheel.hex} has \(92\) data bits
+and four zero padding bits. It is read on this same board
+for every \(h\ge3\). For \(h=m=2^{4096}\) each original
+wall takes \(12289\) bits and the normalized waste takes
+\(8192\) bits. Four ordinary grids already solve this particular
+family directly. The example measures the saving in a
+general-purpose certificate, without claiming a shortest word.
+
+\subsection{Both walls can have unique fillings}
+A filling of a wall is a fitting pair whose sum equals its length.
+The open interval alone suggests taking a nearby primitive
+direction with large denominator. The following gives an explicit
+multiplier.
+
+\begin{proposition}\label{pr:small}
+Given a positive binary \(F\), one can find in polynomial bit time
+a primitive equivalent instance with sides \(u,v\) whose two
+walls are expressible and strictly below \(uv/F\).
+Every length up to the larger wall has at most one filling.
+\end{proposition}
+\begin{proof}
+Set \(D=\max(W_C,H_C)\), \(s=1+\fl{FD/(cd)}\) and
+\(Z=sC+R=(u,v)\). It is primitive by determinant one.
+The bound \(B_R\le\fl{D/(cd)}\) follows from
+\(j_Dd\le D\) for each supporting pair (using the respective
+wall). Lemma~\ref{le:endpoint} applies. Use the shortest walls.
+For either common maximizing pair \((i,j)\),
+\[
+       \frac{iu+jv}{uv}=\frac i v+\frac j u
+              \le\frac{ic+jd}{scd}<\frac1F .
+\]
+Two different fillings would differ by a nonzero multiple of
+\((v,-u)\), requiring length at least \(uv\).
+\end{proof}
+
+Thus a bit-polynomial certificate theorem on these short,
+uniquely filled walls would imply one on all boards. The
+qualification on the class of layouts is essential here.
+The polynomial algorithm in \cite{Chains} optimizes recursive
+chains when one wall has a unique filling. It does not justify
+assuming the resulting board has an optimum of that form.
+We return to this issue in Section~\ref{sec:limits}.
+
+\section{What survives a change of scale}\label{sec:grid}
+
+A tile may move when we change the lengths. The following
+observation keeps track of entire lines of tiles. We use a
+separate label for each physical tile. A \emph{probe} is a line
+parallel to a wall and avoiding all parallel tile edges.
+The list it reads consists of the tiles whose interiors it crosses.
+
+\begin{lemma}[Sampling back]\label{le:sample}
+Suppose a target with integral walls \(W,H\) and integral tile
+sides \(a,b\) satisfies
+\[
+           0\le WH-nab<\min(a,b,W,H).
+\]
+Take any source packing of \(n\) tiles whose two fitting profiles
+are contained in the target profiles. Transfer it to the target
+using \eqref{eq:map}. For each target unit column and row one
+can choose a corresponding vertical or horizontal probe in the
+source. The probes are in strictly increasing order on each axis and
+read exactly the same ordered lists of tile labels as the target
+column and row. Consequently the matrix of vacant target cells
+is obtained by sampling the source vacancy indicator on these
+two sets of probes.
+\end{lemma}
+\begin{proof}
+Use the two maps from the source dimensions to the target ones.
+Each map has integer values, so the target packing is integral
+even for real source positions. Write \(f\) for the horizontal
+map and \(X\) for the source width. Every target column meets
+a tile, since total waste is less than \(H\).
+For column \(i\), take the first \(r_i\in[0,X]\) for which
+\(f(r_i)>i+\frac12\). This threshold exists since \(f\) is
+a nondecreasing step function reaching at least the right edge
+of any transferred tile. Its jumps occur at fitting sums and
+include the new value. In particular \(r_i>0\).
+
+If the image of a tile meets that column and its source
+horizontal interval is \([l,h]\), then
+\[
+                f(l)\le i,\qquad f(h)\ge i+1,\qquad l<r_i\le h.
+\]
+Probe just to the left of \(r_i\). Since there are finitely many
+edges, the probes can be taken in order, choosing distinct probes in each
+common interval for equal thresholds, and avoiding any further finite list of
+parallel lines. This probe meets every listed tile. If it met
+an extra tile, the vertical counts of all the tiles met would
+fit the source height and therefore the target height. But the
+listed tiles already use at least \(H-(WH-nab)\) in the target
+column, leaving less than either tile height. Thus there is no
+extra tile. Their vertical order is preserved by separation.
+
+Interchange the axes for rows. An intersection of probes is
+occupied exactly when their two lists have a common label.
+The same is true of the corresponding target row and column.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:mask}]
+Set
+\[
+ a=3k+1,\quad b=4k+1,\quad W=3kb+1,\quad H=4ka-1,\quad
+ n=12k^2 .
+\]
+Then \(4a-3b=1\) and \(WH-nab=k-1\). We recall the packing
+of \cite[Proposition~8.1]{Strands}. Put \(U=3b,\ V=4a=U+1\).
+For \(0\le i,j<k\), place one grid at
+\[
+         \big(jU+[j>i],\,iV-[i>j]\big),
+\]
+where brackets denote truth values. Off the diagonal it has
+size \(U\times V\) with three columns of four tiles. On the
+diagonal it has size \(V\times U\) with four columns of three
+tiles. Over the first \(V-1\) unit rows of each band the widths
+partition the full board. On row \(iV-1\), \(1\le i<k\),
+only the cell at \(iU\) is vacant. This verifies the packing
+and area proves optimality.
+
+We next check the minimum waste, which is a different assertion.
+The center is
+\[
+ C=(3k-2,4k-3),\quad
+ L=(3k-5,4k-7),\quad R=(3,4).
+\]
+Indeed \(C=L+R\), \(\det(L,R)=1\), and the input direction
+is \(C+R\). Write \(C=(c,d)\). Consider the proposed center
+walls
+\[
+       3kd+1=4c+(3k-3)d,\qquad
+       4kc-1=(4k-4)c+3d .
+\]
+Both displayed fillings have first count below \(d\), second
+below \(c\), so both are unique. The support argument of
+Lemma~\ref{le:linear} applies to these walls and the two given
+neighbors without assuming minimality. In the excess calculation
+of Lemma~\ref{le:endpoint} both clipping constants vanish.
+Thus every direction strictly between the neighbors has these
+profiles, in particular \(C+R\), with the stated original walls.
+Conversely compare the fitting pair \((4k-4,3)\) of the height
+with the excluded pairs \((4k,0)\) and \((3,3k-2)\).
+These inequalities force the slope below \(4/3\) and above
+\((4k-7)/(3k-5)\), respectively. This proves the center claim.
+The relation \(4c-3d=1\) gives center waste \(k-1\). In fact
+\(C+tR\) has the same waste for every integer \(t\ge0\).
+
+It remains to sample \emph{every} packing. In any integral
+target packing, tabulate vacant cells by their two coordinate
+residues modulo \(m=a\) or \(b\). At modulus \(b\), the table
+has the form
+\[
+   V_{ij}=[i=0][0\le j<k-1]+u_i+v_j .
+\]
+The pallet contributes the product of the two residue counts,
+whose only mixed part is displayed. Each tile contributes a
+function of only one residue since it has one side of length
+\(b\). At modulus \(a\) the wall residues are \(a-k+1,a-1\).
+By using the complementary sets, which changes only the additive
+terms, the mixed part is
+\[
+                  [a-k+1\le i<a][j=a-1].
+\]
+In either table, if an entry of the specified product is zero,
+then every entry outside both of its factors is at least one.
+Indeed the alternating sum in the corresponding two rows and
+two columns is one. The opposite product contains more than
+\(k-1\) entries, an impossibility. Thus in either table the
+indicated \(k-1\) entries are exactly the vacancies, one each.
+
+There is consequently at most one vacancy in each target row
+and each target column. Select just the rows and columns with a
+vacancy. They give a permutation matrix. Lemma~\ref{le:sample}
+reads it on the source.
+\end{proof}
+
+\begin{corollary}\label{cor:products}
+In Theorem~\ref{th:mask} expressing the vacant set as a union of
+Cartesian products, even allowing overlaps, needs at least
+\(k-1\) products. Any representation of its indicator as
+\[
+                         \sum_{i=1}^r f_i(x)g_i(y)
+\]
+over any field needs \(r\ge k-1\).
+\end{corollary}
+\begin{proof}
+A Cartesian product contained in the vacant set covers at most
+one of the ones of the sampled permutation matrix, since it
+would otherwise cover an off-permutation zero. Each summand
+in the second assertion contributes a matrix of rank at most
+one. The permutation matrix has rank \(k-1\).
+\end{proof}
+
+For \(k=2^j\) the number of terms is exponential in the
+input length. This applies to rectangles with real endpoints
+even if the convention on their edges is arbitrary, by choosing
+probes off those edges. For general Cartesian products the
+indicator is required to agree pointwise away from tile edges.
+The rank calculation allows cancellation among summands.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[text=ink,font=\footnotesize,line join=round]
+\begin{scope}[x=.024cm,y=.024cm]
+\foreach \i in {0,...,3}\foreach \j in {0,...,3}{
+ \pgfmathtruncatemacro{\x}{51*\j+(\j>\i)}
+ \pgfmathtruncatemacro{\y}{52*\i-(\i>\j)}
+ \ifnum\i=\j
+  \draw[draw=ink,fill=amber] (\x,\y) rectangle ++(52,51);
+ \else
+  \draw[draw=ink,fill=mint] (\x,\y) rectangle ++(51,52);
+ \fi}
+\foreach \i in {1,2,3}{
+  \draw[draw=teal,line width=.65pt,preaction={draw=white,line width=1.6pt}]
+      (51*\i+.5,-5)--(51*\i+.5,212);
+  \draw[draw=teal,line width=.65pt,preaction={draw=white,line width=1.6pt}]
+      (-5,52*\i-.5)--(210,52*\i-.5);}
+\foreach \i in {1,2,3}\foreach \j in {1,2,3}{
+ \ifnum\i=\j
+  \filldraw[draw=white,fill=rust] (51*\i+.5,52*\j-.5) circle[radius=2.8pt];
+ \else
+  \filldraw[draw=white,fill=ink] (51*\i+.5,52*\j-.5) circle[radius=2pt];
+ \fi}
+\node[below=6pt] at (102.5,0) {Three rows and three columns};
+\end{scope}
+\draw[teal,thick,->] (5.45,2.46)--(6.67,2.46);
+\begin{scope}[shift={(7.18cm,1.0cm)},x=.98cm,y=.98cm]
+ \foreach \i in {0,1,2}\foreach \j in {0,1,2}{
+  \ifnum\i=\j
+   \draw[draw=ink,fill=rust!13] (\i,\j) rectangle ++(1,1);
+   \node[text=rust,font=\bfseries] at (\i+.5,\j+.5) {1};
+  \else
+   \draw[draw=ink] (\i,\j) rectangle ++(1,1);
+   \node at (\i+.5,\j+.5) {0};
+  \fi}
+ \node[below=6pt] at (1.5,-1.02) {Vacancy indicator};
+\end{scope}
+\end{tikzpicture}
+\caption{The packing for \(k=4\), with one rectangle drawn for
+each grid. Red dots enlarge the vacant cells. The six other
+intersections are occupied. The matrix uses the same bottom-to-top
+order as the picture. Other packings can give other permutations.}
+\label{fig:probe}
+\end{figure}
+
+For comparison, \cite[Theorem~1.1]{Grids} gives the exact minimum
+of \(3k-2\) uniform grids on this family, by taking \(k-1\)
+gaps of unit dimensions there. That grid count is invariant
+under equivalence by Lemma~\ref{le:transfer}. A rule using
+two indices, such as the formula for the origins in the proof,
+can describe many grids at once.
+
+\section{Two limits of the reduction}\label{sec:limits}
+
+\subsection{Choosing new dimensions after each cut}
+We spell out a consequence of the first-cut proof in
+\cite[Section~9]{Chains}. The numerical example \(43\times26\)
+and the failure of first-order patterns there go back to
+Morabito and Morales \cite{MM}. The question here is whether
+a different scale at each node can fix this type of failure.
+
+A straight cut divides a rectangle from edge to edge.
+A five-block cut uses a center and four corner rectangles in a
+pinwheel, as in \cite[Section~9]{Chains}, with reflections and
+degeneracies allowed. In the following rule the leaves may be
+empty or gridded. One may trim empty margins and transpose.
+A terminal chain is the chain of \cite[Definition~2.1]{Chains}
+with even arbitrary packings allowed in its proper gaps.
+At any node allow a change of tile lengths and wall lengths
+provided every fitting pair in the new piece fits in the old
+one. Track the labels consistently. All trees are finite.
+
+\begin{proposition}\label{pr:chain}
+For \(b=3d+1,\ d\ge2\), let \(W=6b+1,\ H=3b+5\)
+and take tile sides \(3,b\). The optimum is \(2H+1\), but
+the preceding rule has maximum \(2H\).
+\end{proposition}
+
+\begin{proof}
+We first verify the stronger property of this specialization
+of \cite[Section~9]{Chains}. No optimal packing admits even
+one straight or five-block cut with two occupied children,
+regardless of their contents. Real coordinates may all be floored,
+including the cuts, preserving the tiles and the distinction
+between occupied children.
+
+Use the proof there with \(J=2,r=5\). In the subsection on
+excluding a first-order cut, the only use of induction is item~4.
+It excludes a proper child of width \(pb+1\), height \(3b+s\)
+congruent to \(2\bmod 3\). The child lemma there gives waste
+\(s\) and \(p(3+s)+3\equiv0\bmod3\).
+Thus \(p\in\{0,3,6\}\), \(s\in\{2,5\}\). Width one is
+impossible at that waste and \((6,5)\) is the whole pallet.
+Each other case has \(p=3\) or \(s=2\). These are precisely
+the exclusions for \emph{unrestricted} packings proved in the
+next subsection of that same proof. This supplies item~4
+without any assumption on the child's internal construction.
+The remaining first-cut contradictions use only the four items,
+area, and the vacancy tables, and so apply to arbitrary contents.
+
+Follow the sole occupied child through any number of changes
+and trims. The profiles stay inside the original ones.
+At the first split with two occupied children, first transport
+the packings of those children back to their pieces. Then
+apply \eqref{eq:map} to the dividing coordinates and the tile
+origins on the board with the split. The order of all coordinates
+is preserved weakly. Send the outer edges to the target walls,
+extending the incident pieces if necessary. No occupied piece
+collapses. A degenerate five-block cut reduces to straight cuts,
+so the resulting split is forbidden. A grid with at least two
+tiles supplies such a split as well.
+
+A terminal chain peels into straight and five-block cuts,
+treating each occupied gap as one leaf, by the peeling construction
+at the end of \cite[Section~9]{Chains}. This leaves only the
+possibility of delegating everything to one proper gap. On either
+axis the length of the board outside that gap is a sum of tile
+lengths. Indeed both gap endpoints and their distances to the
+far wall are such sums by the four coordinate lists in the
+chain definition. Use the smaller endpoint plus the distance
+from the larger one to the far wall. At least one complementary
+sum is positive. Append its counts to every fitting pair of the
+gap on that axis. The resulting pairs fit the initial board.
+Thus all tiles in the gap would transfer to the initial board
+shortened by at least one tile length on one axis. Its available
+waste at \(2H+1\) is only five, a contradiction.
+The eleven grids of \cite[Section~9]{Chains} attain \(2H+1\),
+which is the area floor. On the trimmed width \(6b\), two grids
+of heights \(2b\) and \(b+5\), using tile widths \(3\) and \(b\)
+respectively, give \(2H\).
+\end{proof}
+
+\subsection{Can one round a fractional tiling by selecting placements?}
+In a board with both walls below \(ab\) for coprime \(a,b\),
+each length has at most one filling. One might therefore try to
+replace the geometry by counts and round a weighted solution
+using only the placements already present. We test a favorable
+case in which the vacant set is prescribed and each occupied
+cell has integral coverage. Give placements at integer origins nonnegative weights. A fractional
+tiling has weight sum one at each occupied cell and zero elsewhere.
+
+For a half-integral tiling set aside placements of weight one.
+The remaining distinct placements form a double cover of their
+union. There is a short algebraic way to generate candidates
+for this problem. Use an indeterminate for each axis and write
+\(A(z)=1+z+\cdots+z^{a-1}\), with \(B(z)\) defined using \(b\).
+Encode origins of placements of size \(a\times b\) and
+\(b\times a\) by polynomials \(X,Y\) over \(\mathbb F_2\),
+with a term \(x^iy^j\) for each origin \((i,j)\).
+This use of cell polynomials is related to the signed tiling
+method \cite{Barnes,Separated}.
+
+\begin{lemma}\label{le:xor}
+If \(W,H<ab\), a double cover by distinct placements gives
+a unique polynomial \(T\) with
+\[
+ X=(1+x^b)(1+y^a)T,\qquad Y=(1+x^a)(1+y^b)T.
+\]
+Conversely, legal placements satisfying these identities with multiplicity
+at most two cover their union twice. For a prescribed region also
+check equality with that union.
+\end{lemma}
+\begin{proof}
+Even coverage says \(A(x)B(y)X=B(x)A(y)Y\).
+The two factors multiplying \(X,Y\) are relatively prime.
+In one variable this follows by the Euclidean algorithm on
+the lengths, subtracting a shifted shorter sum. Thus
+\(X=B(x)A(y)Z\), \(Y=A(x)B(y)Z\) for one polynomial \(Z\).
+
+On each occupied run of a row the double cover splits into
+two paths of intervals. Direct the intervals to the right.
+There are two units leaving the left endpoint and conservation
+at every internal point by equality of the loads on its two
+sides. Both paths have identical counts of the two lengths
+since the run is shorter than \(ab\). Hence the number of
+contacts of each type on that row is even. In polynomial form,
+\(B(y)X(1,y)=A(y)Y(1,y)=0\).
+Since at least one of \(a,b\) is odd, at least one of
+\(A(1),B(1)\) equals one. Thus \(Z(1,y)=0\).
+Similarly \(Z(x,1)=0\), so \(Z=(1+x)(1+y)T\).
+Substitution proves the identities and uniqueness follows by
+cancellation. Conversely the identities give even coverage,
+which together with the bound of two suffices.
+\end{proof}
+
+\begin{proposition}\label{pr:odd}
+There are boards arbitrarily small relative to the product of
+their coprime tile sides on both axes, and prescribed regions
+within them, with the following properties.
+\begin{enumerate}
+\item The region tiles and has a half-integral fractional tiling
+with the same two orientation totals as an ordinary tiling.
+\item No ordinary tiling uses just its positive placements.
+The number of placements needed outside that support can be
+exponential in the binary length of the board and tile sizes
+and the tile count.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Use \(a=5,b=6\) on a \(28\times27\) board. Take \(T\)
+in Lemma~\ref{le:xor} with these nine exponent pairs.
+\[
+ \begin{gathered}
+ (0,10),\ (5,16),\ (6,0),\ (6,5),\ (11,0),\\
+ (11,5),\ (11,16),\ (17,10),\ (17,16).
+ \end{gathered}
+\]
+In the two products take coefficients modulo two, then read
+each surviving term as one placement. Sort the resulting
+rectangles lexicographically by \((x,y,\text{width})\), starting
+at index zero. There are sixteen of width five and twenty-two
+of width six. The following table gives a small direct check.
+Each entry on the right is covered twice and everything else
+is vacant. Intervals are half open.
+\begin{center}
+\begin{tabular}{@{}cl@{}}
+\toprule
+Height interval & Occupied horizontal intervals\\
+\midrule
+\([0,6)\) & \([6,22)\)\\
+\([6,10)\)&\([6,12),\ [16,22)\)\\
+\([10,15)\)&\([0,28)\)\\
+\([15,16)\)&\([0,5),\ [6,22),\ [23,28)\)\\
+\([16,21)\)&\([0,22),\ [23,28)\)\\
+\([21,22)\)&\([5,10),\ [23,28)\)\\
+\([22,27)\)&\([5,28)\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+To check the table, toggle the four corners of offsets
+\(\{0,6\}\times\{0,5\}\) at each listed pair for \(X\), and
+use \(\{0,5\}\times\{0,6\}\) for \(Y\). Add the horizontal
+intervals between successive vertical endpoints, splitting at
+heights \(5\) and \(11\) too. Assign each surviving placement
+weight \(1/2\).
+
+Consecutive placements in the cyclic list
+\[
+                    12,17,21,25,30,26,18,14,13
+\]
+overlap in positive area, including the last with the first.
+Since the multiplicity there is two, an ordinary tiling selected
+from the support would have to choose exactly one endpoint of
+each such edge. This is impossible on an odd cycle.
+
+On the other hand, take the placements with indices
+\[
+     1,2,5,7,8,11,12,14,16,19,21,22,23,26,31,32,35,37
+\]
+and add the single placement \((17,10,5,6)\), with both
+dimensions given. The table is reproduced at multiplicity
+one by the same interval check, with eight tiles of width
+five and eleven of width six. See Figure~\ref{fig:odd}.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[font=\footnotesize,text=ink,line join=round]
+\begin{scope}[x=.143cm,y=.143cm]
+ \foreach \x/\y/\w/\h in {6/0/16/6,6/6/6/4,16/6/6/4,0/10/28/5,
+   0/15/5/1,6/15/16/1,23/15/5/1,0/16/22/5,23/16/5/5,
+   5/21/5/1,23/21/5/1,5/22/23/5}
+   \fill[mint!55] (\x,\y) rectangle ++(\w,\h);
+ \foreach \x/\y/\w/\h in {6/11/6/5,
+   11/10/5/6,
+   12/10/5/6,
+   16/11/6/5,
+   17/15/5/6,
+   16/16/6/5,
+   11/16/6/5,
+   10/16/6/5,
+   6/15/5/6}
+  \draw[draw=teal,line width=.7pt] (\x,\y) rectangle ++(\w,\h);
+ \draw[draw=ink!45] (0,0) rectangle (28,27);
+ \node[below=4pt] at (14,0) {Nine of the 38 placements};
+\end{scope}
+\begin{scope}[shift={(6.25cm,1.93cm)}]
+ \draw[teal,thick] (90:1.33) \foreach \j in {1,...,9}{--(90-40*\j:1.33)};
+ \foreach \j/\val in {0/12,1/17,2/21,3/25,4/30,5/26,6/18,7/14,8/13}
+   \node[draw=ink,fill=white,circle,inner sep=.7pt,minimum size=15pt]
+     at (90-40*\j:1.33) {\val};
+ \node at (0,0) {\(z_i+z_j=1\)};
+ \node[below=4pt] at (0,-1.93) {An odd cycle};
+\end{scope}
+\begin{scope}[shift={(8.5cm,0)},x=.143cm,y=.143cm]
+ \foreach \x/\y/\w/\h in {
+    0/10/6/5,
+    0/15/5/6,
+    5/16/5/6,
+    5/22/6/5,
+    6/0/5/6,
+    6/6/6/5,
+    6/11/6/5,
+    10/16/6/5,
+    11/0/5/6,
+    11/22/6/5,
+    12/10/5/6,
+    16/0/6/5,
+    16/5/6/5,
+    16/16/6/5,
+    17/22/6/5,
+    22/10/6/5,
+    23/15/5/6,
+    23/21/5/6}{
+   \ifnum\w=5\def\col{mint}\else\def\col{amber}\fi
+   \draw[draw=ink,fill=\col,line width=.42pt]
+     (\x,\y) rectangle ++(\w,\h);}
+ \draw[ink,fill=rust,line width=.6pt] (17,10) rectangle ++(5,6);
+ \draw[draw=ink!45] (0,0) rectangle (28,27);
+ \node[below=4pt] at (14,0) {An ordinary tiling};
+\end{scope}
+\end{tikzpicture}
+\caption{Every shaded point away from edges has two incident
+placements in the full double cover. On each edge of the cycle
+the selection bits must differ. Introducing the red tile, which
+is absent from the support, permits an exact tiling.}
+\label{fig:odd}
+\end{figure}
+
+To scale the example, let \(h\ge5\) and replace every endpoint
+\(z=5i+j\), \(0\le j<5\), by \(hi+j\). In both the double
+cover and the ordinary tiling all horizontal endpoint residues
+are in \(\{0,1,2,3\}\) and the vertical ones in \(\{0,1,2\}\).
+Thus increments five and six become \(h\) and \(h+1\).
+The endpoint order is unchanged, so every multiplicity and
+overlap is preserved on the induced subdivision. Both walls
+\(5h+3,5h+2\) are below \(h(h+1)\).
+
+Finally put \(m\) copies side by side, separating successive
+copies by one vacant column. Use \(h=10m^2\). Both walls divided
+by \(h(h+1)\) tend to zero. No tile of an exact tiling can cross
+a vacant column. Thus at least one placement per copy must lie
+outside the given support, and one per copy suffices. The board
+dimensions, tile lengths and count \(19m\) have \(O(\log(m+1))\)
+bits. The region and fractional solution use a single repetition
+rule. This proves the claimed growth.
+\end{proof}
+
+This is a failure of selection from a specified support.
+Allowing a verifier to construct new tiles changes the question.
+In particular the prescribed region above has a succinct tiling,
+and an ordinary pallet request does not prescribe any vacant set.
+
+\section{Verification and scope}\label{sec:verification}
+
+The program \texttt{least\_waste.py} computes the center,
+parent and endpoint tests, a representative realizing the
+minimum rounded area bound, and the changes of dimension.
+The numerical checks in Table~\ref{tab:checks} are independent
+of the proofs.
+
+\begin{table}[htb]
+\caption{Replays on the original geometric problem and auxiliary
+calculations. Each input is counted within its stated test.}
+\label{tab:checks}
+\centering
+\begin{tabular}{@{}lr@{}}
+\toprule
+Independent check & Size\\
+\midrule
+Small decisions by branching on a free cell & \(2418\) requests\\
+Transfer of physical packings in both directions & \(1860\) requests\\
+Support identities using direct fitting sets & \(19414\) representatives\\
+Five floors against exact single-variable minimization & \(7085\) classes\\
+Horizontal and vertical probes & \(3206120\) intersections\\
+Lean and accelerated arithmetic & \(625\) reductions\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The area-ratio comparison minimizes the product of the two
+supporting forms divided by the slope, using exact arithmetic
+on each piece. In \(15\) classes a mixed quotient was necessary
+to attain the lowest floor. The probe replay includes rational
+displacements of tiles.
+
+The Lean~4 proofs cover the support and parent construction,
+Proposition~\ref{pr:parent}, a primitive change with the strict
+wall bound using a larger multiplier, whole-grid transfer and
+the symbolic family \eqref{eq:wheel}. They include soundness
+of transferring recursive-chain certificates. A separate
+formal reader for the original real packing predicate has a
+bound of \(28230\max(1,\kappa)^3\) bits. Its finite completion
+search may be exponential. The five-floor formula, sampling,
+selection obstruction, accelerated running times and the
+quasilinear bound are written proofs. The \(92\)-bit replay
+uses the quasilinear reader.
+
+The remaining issue is existence of a short description for
+\emph{some} feasible packing on every affirmative input.
+An upper bound on \(\kappa\) polynomial in the input length
+would have sufficed, but Theorem~\ref{th:mask} rules that out.
+The index rule in that theorem itself has a short description.
+The example does not rule out a more flexible representation.
+
+\subsection*{Contributions}
+Nazeeh Abdul-Hadi chose the problem, directed the investigation
+and requested separate checks, formal verification and release
+of the evidence. OpenAI Codex developed the arguments, software,
+formal proofs, illustrations and manuscript and conducted the
+computational and proof reviews.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{Scale}
+N.~Abdul-Hadi, \emph{Optimizing modular upper bounds for pallet loading},
+preprint. \src{scale-bounds} at revision \texttt{72654c27}.
+
+\bibitem{Kernel}
+N.~Abdul-Hadi, \emph{A logarithmic kernel for pallet loading by allowed waste},
+preprint. \src{waste-kernel} at revision \texttt{72654c27}.
+
+\bibitem{Quasi}
+N.~Abdul-Hadi, \emph{A quasilinear certificate bound for binary pallet loading},
+preprint. \src{quasilinear} at revision \texttt{72654c27}.
+
+\bibitem{Strands}
+N.~Abdul-Hadi, \emph{What a vertical cut tells us about pallet loading},
+preprint. \src{phase-strands} at revision \texttt{72654c27}.
+
+\bibitem{Grids}
+N.~Abdul-Hadi, \emph{Minimum grid counts and Baxter permutations in pallet loading},
+preprint. \src{baxter-grids} at revision \texttt{72654c27}.
+
+\bibitem{Chains}
+N.~Abdul-Hadi, \emph{Compressing recursive chains in pallet loading},
+preprint. \src{recursive-chains} at revision \texttt{72654c27}.
+
+\bibitem{Separated}
+N.~Abdul-Hadi, \emph{How many rectangles must a pallet certificate
+describe?}, research note.
+\href{\baseurl/separated-vacancies.md}{\texttt{separated-vacancies.md}}
+at revision \texttt{72654c27}.
+
+\bibitem{Barnes}
+F.~W. Barnes, \emph{Algebraic theory of brick packing I},
+Discrete Math. \textbf{42} (1982), 7--26.
+\href{https://doi.org/10.1016/0012-365X(82)90049-8}{doi:10.1016/0012-365X(82)90049-8}.
+
+\bibitem{TOPP}
+E.~D. Demaine, J.~S.~B. Mitchell and J.~O'Rourke (eds.),
+\emph{The Open Problems Project}, Problem~55, Pallet loading,
+\url{https://topp.openproblem.net/p55}, accessed 1 January 2027.
+
+\bibitem{FS}
+S.~P. Fekete and J. Schepers, \emph{A general framework for bounds
+for higher-dimensional orthogonal packing problems}.
+\href{https://arxiv.org/abs/cs/0402044}{arXiv:cs/0402044}.
+
+\bibitem{LC}
+Y. Lu and J. Cha, \emph{A fast algorithm for identifying minimum
+size instances of the equivalence classes of the pallet loading
+problem}, European J. Oper. Res. \textbf{237} (2014), 794--801.
+\href{https://doi.org/10.1016/j.ejor.2014.02.008}{doi:10.1016/j.ejor.2014.02.008}.
+
+\bibitem{Marenco}
+J.~Marenco, \emph{Column (and row) generation algorithms for the
+pallet loading problem}, Discrete Optim. \textbf{59} (2026), 100927.
+\href{https://doi.org/10.1016/j.disopt.2025.100927}{doi:10.1016/j.disopt.2025.100927}.
+
+\bibitem{MD1}
+G.~H.~A. Martins and R.~F. Dell, \emph{The minimum size instance
+of a pallet loading problem equivalence class}, European J.
+Oper. Res. \textbf{179} (2007), 17--26.
+\href{https://doi.org/10.1016/j.ejor.2006.03.009}{doi:10.1016/j.ejor.2006.03.009}.
+
+\bibitem{MD2}
+G.~H.~A. Martins and R.~F. Dell, \emph{Solving the pallet loading
+problem}, European J. Oper. Res. \textbf{184} (2008), 429--440.
+\href{https://doi.org/10.1016/j.ejor.2006.11.012}{doi:10.1016/j.ejor.2006.11.012}.
+
+\bibitem{MM}
+R. Morabito and S. Morales,
+\emph{A simple and effective recursive procedure for the manufacturer's
+pallet loading problem}, J. Oper. Res. Soc. \textbf{49} (1998), 819--828.
+\href{https://doi.org/10.1057/palgrave.jors.2600588}{doi:10.1057/palgrave.jors.2600588}.
+
+\bibitem{Santos}
+A.~M.~R. Pr\'{\i}ncipe dos Santos,
+\emph{Paletiza\c{c}\~ao rectangular: caracteriza\c{c}\~ao e
+m\'etodos de resolu\c{c}\~ao}, Master's thesis, Faculdade de
+Engenharia da Universidade do Porto (1995).
+\href{https://doi.org/10.34626/1jg8-y251}{doi:10.34626/1jg8-y251}.
+
+\end{thebibliography}
+\end{document}

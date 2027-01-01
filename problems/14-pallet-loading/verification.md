@@ -2,6 +2,50 @@
 
 [Orientation counts and benchmark replay](replay-counts.md) · [Geometric constructions](replay-geometry.md) · [Lean theorem index](lean/README.md) · [Status and attribution](prior-work.md)
 
+## Start with the two main proofs
+
+Run from this directory with Python 3.10 or newer, using the standard library with assertions enabled. See [the 92-bit example](least-waste.md) and [the 327-bit example](quasilinear.md) for short runs. Full audits can take considerably longer.
+
+~~~sh
+python3 -B check_collection.py
+python3 -B audit_least_waste.py
+python3 -B audit_minimum_floor.py
+python3 -B audit_scale_probes.py
+python3 -B audit_scale_cuts.py
+python3 -B audit_double_cover.py
+python3 -B audit_quasilinear.py
+python3 -B audit_strip_construction.py
+~~~
+
+| Independent comparison | Replayed 1 January 2027 |
+|---|---|
+| [Least waste](audit_least_waste.py) against a first-free-cell search and explicit fitting sets | 2,418 decisions, 1,860 transfers, 19,414 representatives. Large words are checked by whole footprints in the original units. |
+| [Five floors](audit_minimum_floor.py) against exact minimization over intervals of slopes | 7,085 classes, including 15 needing a mixed quotient. |
+| [Vacancy sampling](audit_scale_probes.py) from physical source coordinates | 3,206,120 intersections on 80 layouts, 40 with rational displacements. |
+| [First cuts](audit_scale_cuts.py) and [support selection](audit_double_cover.py) | Five first-cut examples using the proved smaller-board exclusions. A 570-cell region covered twice, an odd cycle and an ordinary tiling. |
+| [Quasilinear reader](audit_quasilinear.py) and [long strips](audit_strip_construction.py) | 2,328 decisions, 7,949 reductions and 560 direct strip constructions. |
+
+For the separate Lean comparison install Lean 4.19.0 and follow [the build notes](lean/README.md). Then run
+
+~~~sh
+(cd lean && lake build)
+python3 -B audit_least_lean.py
+python3 -B audit_marked_complete.py
+python3 -B audit_marked_auto.py
+~~~
+
+The first comparison checked 625 reductions, 340 support values and 48 lifted grids. The [end-to-end marked reader](lean/marked-complete.md) has its own encoding and may search exponentially many completions. It does not prove the efficient verifier's time bound. The tests provide finite cross-checks, separate from the proofs.
+
+For the PDFs, extract one [source archive](PAPERS.md) into an empty directory. For example, after extracting the least-waste archive, run
+
+~~~sh
+for pass in 1 2 3; do
+  pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode least-waste.tex
+done
+~~~
+
+The two main PDFs were built from their archives. All fifteen pages in each were visually checked, including the diagrams in grayscale. The collection check compares every archived TeX file byte for byte with its editable source and regenerates the example drawings.
+
 ## Checking the gap and boundary results
 
 The examples below use Python 3.10 or newer with assertions enabled. Run from this directory. Each guide includes the assumptions of the corresponding theorem.

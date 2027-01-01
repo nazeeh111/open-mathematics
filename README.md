@@ -56,18 +56,22 @@ Draw four points in a square. Keep the first two if both others land inside the 
 
 [12 · Discriminating three maximally entangled ququart states](problems/12-locc-triples/) gives a perfect one-copy protocol for every mutually orthogonal triple of such pure states. Either party may start. At most three classical messages suffice, with no extra shared entanglement. [Paper](problems/12-locc-triples/paper/main.pdf) · [Lean theorem](problems/12-locc-triples/lean/mathlib/AcceptanceDirect.lean) · [Verification](problems/12-locc-triples/verification.md)
 
-[14 · Binary pallet loading](problems/14-pallet-loading/) · **TOPP 55 remains open.** How much evidence does it take to check a layout too large to list? On one infinite family, the [same 61 bits](problems/14-pallet-loading/replay-crossings.md) certify both a 300-tile optimum and one with an 8,198-bit tile count. The [forced crossing theorem](problems/14-pallet-loading/forced-crossings.pdf) recovers missing rectangles from the order of the ones that remain. A [separate theorem](problems/14-pallet-loading/threshold.md) treats arbitrary residues on large pallets.
+[14 · Binary pallet loading](problems/14-pallet-loading/) · **TOPP 55 remains open.** [The same 92 bits](problems/14-pallet-loading/least-waste.md) certify a packing of 24 tiles and one whose tile count has 8,194 binary digits. A [change of dimensions](problems/14-pallet-loading/least-waste.pdf) finds the smallest unused area $\kappa$ among boards with the same fitting pairs. The [general certificate bound](problems/14-pallet-loading/quasilinear.pdf) is $O((\kappa+1)\log(\kappa+2))$ bits. Even this minimum waste can be exponential in the input length.
+
+[See the two squares](https://nazeeh111.github.io/research/pallet-loading/#least-waste) · [Proofs and source bundles](problems/14-pallet-loading/PAPERS.md) · [Lean scope](problems/14-pallet-loading/least-lean.md) · [Research handoff](problems/14-pallet-loading/HANDOFF.md)
+
+<details>
+<summary>Earlier results, hypotheses and certificates for TOPP 55</summary>
+
+How much evidence does it take to check a layout too large to list? On one infinite family, the [same 61 bits](problems/14-pallet-loading/replay-crossings.md) certify both a 300-tile optimum and one with an 8,198-bit tile count. The [forced crossing theorem](problems/14-pallet-loading/forced-crossings.pdf) recovers missing rectangles from the order of the ones that remain. A [separate theorem](problems/14-pallet-loading/threshold.md) treats arbitrary residues on large pallets.
 
 [Explore the 61 bits](https://nazeeh111.github.io/research/pallet-loading/#sixty-one) · [Build one in ten steps](https://nazeeh111.github.io/research/pallet-loading/#sweep) · [Verify the word](problems/14-pallet-loading/verify_61.py) · [Lean scope](problems/14-pallet-loading/lean/README.md#recovering-omitted-boxes) · [Papers and source archives](problems/14-pallet-loading/PAPERS.md)
 
 **One square left.** On a 649-wide pallet, area allows 1,352 copies of a $3\times4$ tile at height 25 and 703 at height 13. Only the first count fits. [Ten bits](problems/14-pallet-loading/vacancy-columns.md) certify the larger layout. [Four-sided windows](problems/14-pallet-loading/four-sides.md) give a different test for how prescribed edges can meet.
 
-**Can twelve tiles certify thirty-one?** The [picture and replay](problems/14-pallet-loading/marked-lines.md) show how a verifier completes a packing. Every yes instance has a [certificate quadratic in the allowed waste](problems/14-pallet-loading/marked-lines.pdf) after normalization. The waste can be exponential in the input length. [Vertical cuts](problems/14-pallet-loading/phase-strands.md) give shorter records in low strips. [Try switching two rows](https://nazeeh111.github.io/research/pallet-loading/#exchange-rows).
+**Can twelve tiles certify thirty-one?** The [picture and replay](problems/14-pallet-loading/marked-lines.md) show how a verifier completes a packing. The earlier method gives a [certificate quadratic in the allowed waste](problems/14-pallet-loading/marked-lines.pdf) after normalization. The waste can be exponential in the input length. [Vertical cuts](problems/14-pallet-loading/phase-strands.md) give shorter records in low strips. [Try switching two rows](https://nazeeh111.github.io/research/pallet-loading/#exchange-rows).
 
 **Can one failed test rule out a packing?** [On a 22 by 22 pallet](problems/14-pallet-loading/#why-one-exclusion-can-miss-an-optimum), two choices tie in the waste bound. One fails and the other fits all 24 tiles. [Another change of lengths](problems/14-pallet-loading/inverse-intervals.md) preserves attainment of the area bound in two specified ranges. [A sharp two-fifths limit](problems/14-pallet-loading/two-fifths.md) has a matching family of finite packings.
-
-<details>
-<summary>Earlier results, hypotheses and certificates for TOPP 55</summary>
 
 A [sharp height threshold](problems/14-pallet-loading/long-strips.pdf) gives an exact polynomial-time decision when the reduced tile sides satisfy $4\le a<b$, $H\ge(3a-4)b+4$ and $W\ge30a^2b$. [A linear-bit certificate](problems/14-pallet-loading/coordinated.py) also handles both walls at least this height with area at least $400a(ab)^2$. For $a\ge5,\ b\equiv1\pmod a$, [Lean](problems/14-pallet-loading/lean/SharpFamilies.lean) verifies the optima one unit below the cutoff at arbitrarily large widths.
 

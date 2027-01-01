@@ -1,5 +1,15 @@
 # Lean verification
 
+## What the five-input theorems say
+
+* [MarkedComplete](MarkedComplete.lean) proves `PalletLoading.Marked.Serial.bit_iff` for the original real placement problem. [The executable reader](marked-complete.md) uses [automatic reconstruction](marked-auto.md) and a finite search for the remaining tiling.
+* [LeastLift](LeastLift.lean) proves `PalletLoading.Least.real_minimum`. [LeastTransfer](LeastTransfer.lean) proves `PalletLoading.Least.marked_iff` after changing the dimensions. [LeastWheel](LeastWheel.lean) gives a uniform bound for the square family. [Read the hypotheses and precise scope](../least-lean.md).
+* The reference reader may take exponential time. The [quasilinear word length and efficient verifier](../quasilinear.pdf), the five-floor formula and the sampled rank lower bound are proved on paper. These are separate from the Lean length bound and completion search.
+
+[Mixed cells](mixed-lean.md) and [fixed cells](cell-lean.md) document supplementary readers. The formal results do not establish general membership in NP.
+
+## Build
+
 Run these commands in this directory with Lean 4.19.0 and Lake. The compiled
 cache is optional and avoids building the Mathlib imports locally.
 
