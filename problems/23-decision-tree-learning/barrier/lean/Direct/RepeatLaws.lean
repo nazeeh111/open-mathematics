@@ -29,6 +29,13 @@ def thin (y x : Finset I) : ℝ :=
 def fill (s x y : Finset I) : ℝ :=
   if x ⊆ y ∧ y ⊆ s then (2 : ℝ)^x.card / 2^s.card else 0
 
+-- Reduce the degenerate experiment here. The defining equations then
+-- belong to this module and are shared by the different importing proofs.
+private theorem empty_experiment :
+    fair (∅ : Finset I) ∅ = 1 ∧ keep (∅ : Finset I) ∅ = 1 ∧
+    fill (∅ : Finset I) ∅ ∅ = 1 := by
+  simp [fair, keep, fill]
+
 variable [Fintype I]
 
 def avg (s : Finset I) (p : Finset I → ℝ) : ℝ := ∑ x, fair s x * p x
@@ -46,6 +53,14 @@ def load (w : Finset I → ℝ) (y : Finset I) : Finset I → ℝ :=
 /-- One unit of mass per index, keeping repeated sets separate. -/
 def hist {A : Type} (U : Finset A) (S : A → Finset I) (s : Finset I) : ℝ :=
   ∑ a ∈ U, if S a = s then (1 : ℝ) else 0
+
+private theorem above_zero (s x : Finset I) : above s x (fun _ => 0) = 0 := by
+  simp [above]
+
+omit [Fintype I] in
+private theorem hist_empty {A : Type} (S : A → Finset I) (s : Finset I) :
+    hist ∅ S s = 0 := by
+  simp [hist]
 
 /-- The three probability laws and the joint law of the two nested subsets. -/
 structure Laws (I : Type) [DecidableEq I] [Fintype I] : Prop where

@@ -41,6 +41,7 @@ def pivots (f : Input I → Bool) (i : I) : Finset (Input I) :=
 
 theorem Witness.guarded (h : Witness f i S m x) : Guarded S m (pivots f i) x := by
   obtain ⟨N,P,miss,lo,hi⟩ := h
+  rw [pivots]
   refine ⟨N ∪ P,miss,fun y same => mem_filter.mpr ⟨mem_univ _,?_⟩⟩
   have pin (b : Bool) : Agrees (N ∪ P) (endpoint i b y) (endpoint i b x) := by
     intro j hj

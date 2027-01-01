@@ -24,4 +24,8 @@ def price (q : Finset I → Finset I → ℝ) (s : Finset I) : ℝ :=
 of the entropy of the next symbol without further normalization. -/
 def cost (w : Finset I → ℝ) : ℝ := ∑ s, w s * price (load w) s
 
+-- Share the generated equation for cost in the two independent uses.
+private theorem zero_cost : cost (fun _ : Finset I => 0) = 0 := by
+  simp [cost]
+
 end Direct.Repetition.Lists
