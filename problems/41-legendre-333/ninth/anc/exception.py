@@ -19,6 +19,7 @@ import margins,ninth
 if not __debug__:raise RuntimeError("Enable assertions.")
 
 def verify(data):
+    R.smaller.ramification()
     primes=ec_proofs.proven(data['primes'])
     words=list(ninth.classes())
     M=[tuple(m) for i,p,m,k,h in margins.prescribed_codes()]
@@ -40,7 +41,11 @@ def verify(data):
             d,=info
             assert d>1 and q%d==0 and gcd(d,q//d)==1 and d%111!=1
         else:
-            assert tag in ('fixed','norm','symbol','vectors')
+            assert tag in ('norm','symbol')
+            if tag=='symbol':
+                factors,fixed,parts,valid=info
+                assert not fixed and not valid and 1<=len(factors)<=5
+                assert all(p%111==1 and e==1 for p,e in factors)
             R.certify(x,t,q,primes,R.margin_norm(M[i]),[tag,*info])
         counts[tag]+=1;full[tag]+=count
     print('Certified projections',sum(counts.values()),sorted(counts.items()))
