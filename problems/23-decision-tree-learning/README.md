@@ -1,5 +1,15 @@
 # 23 · Proper learning of decision trees
 
+**[The last eight mistakes · Fitting decision trees to high accuracy](precision/)**
+
+[![Mistakes drop from 56 to eight to zero. All eight in the second pass occupy the outlined square.](precision/votes/mistakes.svg)](https://nazeeh111.github.io/research/decision-tree-learning/precision/)
+
+The learner gets 248 of 256 ballots right. Every remaining mistake needs the same question. [Change a vote, compare four trees and follow the answers](https://nazeeh111.github.io/research/decision-tree-learning/precision/).
+
+The [new time bound](precision/precision.pdf#page=3) applies to all Boolean targets with a small tree. At high accuracy it improves the exponent in Wang’s general bound. Given the additional promise that the target is increasing, the deterministic version makes at most $(n+1)s$ membership queries. A separate polynomial learner handles the increasing examples that force the first search to do too much work. The monotone question remains open without extra conditions.
+
+[Illustrated paper](precision/precision.pdf) · [Source](precision/precision.tar.gz) · [Run the learners](precision/code/) · [Lean and checks](precision/verification.md)
+
 **[Monotone targets · The ninth question](gate-rank/bounded/)**
 
 [![The first path still needs d. The second path remembers b, so its ninth test suffices to turn on the light.](gate-rank/bounded/paths.png)](https://nazeeh111.github.io/research/decision-tree-learning/saved-question/)

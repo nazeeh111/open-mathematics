@@ -1,0 +1,2311 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb}
+% All figures are drawn within the document.
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage{tikz,booktabs}
+\definecolor{TreeInk}{RGB}{25,54,70}
+\definecolor{TreeTeal}{RGB}{0,91,94}
+\definecolor{TreeRust}{RGB}{133,55,21}
+\tikzset{
+  test/.style={circle,draw=TreeInk,line width=.7pt,minimum size=18pt,
+    inner sep=1pt,fill=white,text=TreeInk},
+  answer/.style={rectangle,draw=TreeInk,minimum width=15pt,minimum height=14pt,
+    inner sep=1pt,fill=TreeInk!6,text=TreeInk},
+  bit/.style={fill=white,inner sep=1.3pt,font=\small},
+  guess/.style={draw=TreeTeal,line width=1.1pt},
+  miss/.style={draw=TreeInk,line width=.7pt,dash pattern=on 3pt off 2pt},
+  branch/.style={draw=TreeInk,line width=.75pt},
+  side/.style={font=\small,text=TreeInk},
+  outcome/.style={font=\small,align=center,text=TreeInk,inner sep=2pt}
+}
+\usepackage[final,hidelinks]{hyperref}
+\usepackage[expansion=false]{microtype}
+\hypersetup{
+ pdftitle={Fitting decision trees to high accuracy under the uniform distribution},
+ pdfauthor={Nazeeh Abdul-Hadi},
+ pdfsubject={Proper learning under the uniform distribution},
+ pdfkeywords={Decision trees, proper learning, adaptive membership queries, uniform distribution}}
+\setlength{\textwidth}{34pc}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\E}{\mathbb E}
+\tikzset{
+  card/.style={draw=TreeInk!70,fill=TreeInk!3,rounded corners=2pt,
+    minimum height=21pt,inner xsep=6pt,text=TreeInk,font=\small},
+  marked/.style={draw=TreeTeal,fill=TreeTeal!8,line width=.9pt},
+  warm/.style={draw=TreeRust,fill=TreeRust!6,line width=.9pt,dashed},
+  helptext/.style={font=\sffamily\footnotesize,align=center,text=TreeInk,inner sep=2pt},
+  emphasis/.style={font=\sffamily\bfseries\footnotesize,align=center,text=TreeInk},
+  lbl/.style={font=\small,inner sep=2pt,fill=white,text=TreeInk},
+  thinlink/.style={draw=TreeInk!48,line width=.65pt},
+  darkline/.style={draw=TreeInk,line width=.75pt},
+  markline/.style={draw=TreeTeal,line width=1.35pt},
+  dashline/.style={draw=TreeRust,line width=1pt,dash pattern=on 4pt off 2.3pt}}
+\newcommand{\maj}{\operatorname{Maj}}
+
+\title[Decision trees at high accuracy]{Fitting decision trees to high accuracy
+under the uniform distribution}
+\author{Nazeeh Abdul-Hadi}
+\date{}
+\subjclass[2020]{68Q32, 68Q17, 94A17}
+\keywords{Proper learning, membership queries, decision trees, entropy, uniform distribution}
+
+\begin{document}
+\begin{abstract}
+A Boolean function on $n$ independent fair bits has a decision tree
+with at most $s$ leaves. How much time does it take to learn a tree
+when the allowed error $\eps$ is very small?
+Write $L=\ceil{\log_2(2s)}$ and $u=\ceil{\log_2(2/\eps)}$.
+We give a proper learner with running time
+\[
+                 \poly(n+1)\,2^{O(L\log(2L)+L\sqrt u+u)} .
+\]
+With an increasing-target promise there is a deterministic
+version with at most $(n+1)s$ membership queries. Uniform labeled examples suffice for unate
+functions, and independent random edges suffice for arbitrary
+Boolean functions. The latter two learners succeed with probability
+at least $2/3$. The output may have more than $s$ leaves.
+
+We use Wang's method of fitting a tree on each leaf of an earlier
+tree. We stop a search when little of the initial minority mass
+can remain. Grouping questions by how much of that mass is left
+bounds the number of distinct restrictions. For $u$ growing faster
+than $L$ this reduces the exponent in Wang's general bound
+that is independent of the input dimension.
+We give matching examples for this search and a different
+polynomial-time learner for those examples. The unrestricted
+polynomial-time question for increasing targets remains open.
+\end{abstract}
+\maketitle
+
+\section{The last eight mistakes}\label{sec:intro}
+A training procedure asks for the labels of eight-bit inputs.
+After the first pass it returns a vote of three bits. This makes
+56 mistakes on the 256 inputs. After the second pass it makes
+eight. The last eight have something in common. The same pair
+of decisions always precedes them.
+
+Here is the rule. Group the bits into two pairs, a triple and
+a last bit $Z$. Let $A$ be the OR of the first pair, $G$ the
+AND of the second, and $V$ the majority of the triple.
+When $A$ and $G$ agree, use their answer. When $A=1$ and $G=0$,
+use $V$. In the remaining case use $Z$.
+The rule is increasing in every bit. The last case occurs on
+just one of the sixteen settings of the two pairs.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.74cm,y=.74cm]
+\foreach \offset/\which/\errn/\titletext in
+  {0/1/56/{Use $V$},5.7/2/8/{Check a pair},11.4/3/0/{Allow $Z$}}{
+  \begin{scope}[shift={(\offset,0)}]
+    \node[emphasis] at (2.25,5.26) {\titletext};
+    \foreach \k/\pair in {0/00,1/01,2/10,3/11}{
+      \node[helptext] at (\k+.75,4.54) {\pair};
+      \node[helptext] at (-.22,3.78-\k) {\pair};}
+    \foreach \aa in {0,1,2,3}\foreach \gg in {0,1,2,3}{
+      \pgfmathtruncatemacro{\bad}{(\aa==0 && \gg==3 && \which<3)
+                      || (\aa==0 && \gg<3 && \which==1)
+                      || (\aa>0 && \gg==3 && \which==1)}
+      \pgfmathtruncatemacro{\special}{\aa==0 && \gg==3}
+      \ifnum\bad=1
+        \fill[TreeRust!15] (\aa+.29,3.32-\gg) rectangle ++(.92,.92);
+        \node[emphasis,text=TreeRust] at (\aa+.75,3.78-\gg) {8};
+      \else
+        \fill[TreeTeal!9] (\aa+.29,3.32-\gg) rectangle ++(.92,.92);
+        \node[helptext,text=TreeTeal] at (\aa+.75,3.78-\gg) {0};
+      \fi
+      \ifnum\special=1
+        \draw[TreeInk,line width=1.1pt] (\aa+.29,3.32-\gg) rectangle ++(.92,.92);
+      \fi}
+    \node[emphasis] at (2.25,-.18) {\errn\ mistakes};
+  \end{scope}}
+\end{tikzpicture}
+\caption{Each cell counts mistakes on the sixteen completions of
+a pair of two-bit words. Columns specify the inputs of $A$ and
+rows those of $G$. Only the outlined cell needs the eighth bit.
+These illustrative runs use deliberately raised cutoffs.}
+\label{fig:spare}
+\end{figure}
+
+The first pass predicts $V$. The second asks for $A$ when $V=1$
+and $G$ otherwise. Thus it gets all the agreements right. In
+the outlined cell of Figure~\ref{fig:spare} it predicts $1-V$ while the rule uses $Z$.
+As $V$ and $Z$ are independent fair bits, it misses exactly
+half the cell. The third pass gets every answer right.
+
+Why take three passes? With the settings in Figure~\ref{fig:spare}
+the learner processes $261+678+120=1059$ partial assignments.
+A single more thorough fit processes 4752. Yet the three passes
+leave a larger tree, with 36 leaves where 28 suffice. Both use
+the same number of actual queries, namely 74.
+Section~\ref{sec:checks} gives the settings and the checks.
+
+At large sizes these two costs can have different exponents.
+This paper asks how much search to do before handing an
+unfinished decision to the next pass.
+
+\subsection{Model}
+A decision tree asks one input bit at each internal vertex.
+A leaf supplies a Boolean prediction. Size counts all leaves,
+including separate copies of the same continuation. A
+\emph{fresh} tree never tests a bit twice on a path. Following
+the forced answer on a repeated test makes any tree fresh
+without increasing its size. A depth bound counts tests.
+
+Let $f\colon\bits^n\to\bits$ have an exact tree with at most
+$s$ leaves. The learner knows $n,s,\eps$ and receives access to
+labels. A membership query returns $f(x)$ on a chosen word.
+A uniform example gives $(X,f(X))$ on independent fair bits.
+A random edge gives $X$, an independent uniform coordinate $i$,
+and the labels of $X$ and $X^{\oplus i}$, the word obtained by
+flipping bit $i$. Use a single label in dimension zero.
+All errors are probabilities of disagreement on a fresh uniform
+word. A function is \emph{unate} if reversing some input bits
+makes it increasing. The reversals are unknown.
+
+Blanc, Lange, Qiao and Tan~\cite{blqt} ask for an algorithm
+with membership queries whose total time is polynomial in
+$n,s,1/\eps$ and whose output is an explicit decision tree.
+The tree may be larger than $s$. Section~4 of their paper
+asks in particular about increasing targets. The time includes
+writing every occurrence of a subtree.
+
+\subsection{Results}
+Take $s\ge2$ and $0<\eps\le1/2$. A constant tree is easy
+when $s=1$, and larger error allowances can use the result at
+$1/2$. All logarithms are binary unless denoted by $\ln$.
+Use the integer lengths
+\[
+         L=\ceil{\log(2s)},\qquad u=\ceil{\log(2/\eps)},
+         \qquad H=L+u.
+\]
+For Theorem~\ref{th:main} use $u$ as the accuracy input,
+targeting $2^{1-u}\le\eps$.
+For a supplied rational we charge separately for reading it
+and computing the required integer lengths.
+
+\begin{theorem}[Successive fits]\label{th:main}
+Fix an integer $1\le t\le u$ and put $r=\ceil{u/t}$.
+The learner returns a fresh tree with at most $s^r$ leaves,
+depth at most $r(H+12)$ and error at most $\eps$. Its running
+time is $\poly(n+1)2^{O(E)}$, where
+\begin{equation}\label{eq:cost}
+ E=H\log\left(2+\frac{(L+t)^2}{H}\right)
+             +(L+t)\big(t+\log(2H)\big)+Lr .
+\end{equation}
+The following forms of access suffice.
+\begin{enumerate}
+\item There is a deterministic membership learner for any target.
+A version given the promise that the target is increasing
+uses at most $(n+1)s$ actual queries in total.
+\item For unate targets use independent uniform examples. For
+arbitrary Boolean targets use independent random edges.
+Both versions use $\poly(n+1,s,1/\eps)$ observations drawn
+in advance and succeed with probability at least $2/3$.
+\end{enumerate}
+\end{theorem}
+
+In particular $t=u$ keeps the original leaf budget.
+Choosing $t=\ceil{\sqrt u}$ gives
+\begin{equation}\label{eq:short}
+           E=O\big(L\log(2L)+L\sqrt u+u\big).
+\end{equation}
+For $u\le L$ the first term of~\eqref{eq:cost} costs
+$O(L\log(2L))$. For $u>L$ use
+$\log(2+x^2)=O(1+x)$ with $x=(L+t)/\sqrt H$.
+The other terms obey~\eqref{eq:short} since $t^2=O(u)$,
+$r\le 1+\sqrt u$ and $L\log(2H)=O(L\log(2L)+u)$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.97cm,y=1.38cm]
+\draw[thinlink] (0,0) -- (10,0);
+\foreach \x/\v in {0/{1},2.5/{5/4},5/{3/2},7.5/{7/4},10/{2}}{
+  \draw[thinlink] (\x,0)--(\x,-.07);
+  \node[lbl,below] at (\x,-.08) {$\v$};}
+\foreach \yy/\v in {0.2/{3/2},1.2/{7/4},2.2/{2},3.2/{9/4},4.2/{5/2}}{
+  \draw[TreeInk!17] (0,\yy)--(10,\yy);
+  \node[lbl,anchor=east] at (-.22,\yy) {$\v$};}
+\draw[thinlink] (0,0)--(0,4.4);
+\draw[dashline] (0,.2)--(10,4.2);
+\draw[markline] (0,.2)--(10,2.2);
+\draw[thinlink,densely dotted] (5,0)--(5,2.2);
+\fill[TreeRust] (5,2.2) circle (2.4pt);
+\fill[TreeTeal] (5,1.2) circle (2.4pt);
+\node[emphasis,anchor=west,fill=white] at (5.25,1.1) {$7/4$};
+\node[emphasis,anchor=east,fill=white] at (4.85,2.37) {$2$};
+\node[helptext,fill=white,anchor=east] at (7.65,3.68) {Wang, F.1 and G.1};
+\node[emphasis,fill=white,anchor=east] at (9.98,1.14) {Successive fits};
+\node[helptext,anchor=west] at (.14,4.53) {Power of $L$ in the time exponent};
+\node[helptext] at (5,-.78) {Power $a$ in the accuracy length $u=L^a$};
+\end{tikzpicture}
+\caption{Time bounds of the form $\poly(n+1)\,2^{O(L^e)}$.
+The height $e$ is $a+1/2$ on the dashed line and $1+a/2$
+on the solid line. A small dimension can give better bounds.}
+\label{fig:exponents}
+\end{figure}
+
+\subsection{How the time is spent}
+A \emph{face} fixes some input positions and leaves the rest
+free. Store it once, regardless of the order of the questions.
+Compare stopping with each admitted test and each division
+of the leaf budget between the two answers.
+
+On a face where the best constant has error $p$, a fit
+aims for error $2^{-t}p$ plus a small allowance, using
+at most $s$ leaves. We check how often a flip of the proposed
+bit changes the answer. We also check how much of the initial
+minority mass remains. This lets us name many questions
+from a single list.
+
+Finer fits require more search. Coarser fits may multiply
+the number of leaves across rounds. This tradeoff survives
+even the best single choice of $t$ for a given target.
+
+\begin{theorem}[One precision for the whole search]\label{th:sharp}
+Let $d$ be a sufficiently large integer, $s=2^d$,
+$2\le u\le d^2$ an integer, and $\eps=2^{1-u}$.
+There is an increasing target with at most $s$ leaves and
+$\log(n+1)=O(\log d+\sqrt u)$ for which the membership
+algorithm of Section~\ref{sec:fit} incurs
+\[
+                   2^{\Omega(d\log d+d\sqrt u)}
+\]
+distinct faces in its first fit or leaves in its output,
+for \emph{every} choice of $t$. A different algorithm learns
+these same examples in polynomial time in $n,s,1/\eps$
+using only uniform labeled examples and at most $s$ output
+leaves, with probability at least $2/3$.
+\end{theorem}
+
+The lower bound concerns the stated enumeration and the tests
+it allows in the output. Section~\ref{sec:lists} gives the
+alternative. It can name a whole group by looking at the
+inputs on which one member changes the answer.
+The exponent in~\eqref{eq:short} is still superlinear in $L$
+at fixed accuracy. Neither theorem resolves the monotone
+milestone.
+
+\subsection{Relation to earlier work}
+Ehrenfeucht and Haussler~\cite{eh} gave a proper learner using
+tree rank. A tree with $s$ leaves has rank at most $\log s$.
+The time bound $n^{O(\log s)}\poly(1/\eps)$ gives a useful
+comparison at high precision. With queries one may reduce the
+dimension here to at most $s-1$. Indeed at most this many positions
+can occur in a fresh tree of size $s$. Find all directions
+of flip probability at least $\eps/(2s)$ by comparing random
+edges to threshold $\eps/(4s)$ with additive error $\eps/(8s)$.
+Ignore the other directions. A union bound,
+resampling one direction at a time, shows that resampling
+them all changes the
+label with probability at most $\eps/4$. For membership access
+one can instead discover a relevant set with a \emph{fixed}
+completion. Average over completions and test a constant
+number of independent choices by fresh examples. A completion
+of error at most $\eps/2$ occurs with probability at least
+$1/2$, and its restricted target has size at most $s$.
+Using accuracy $\eps/8$ on each such task and validating
+to accuracy $\eps/8$ suffices, with the confidence adjusted
+by a union bound. This yields an exponent $O(L^2+u)$
+apart from a polynomial in $n+1$. Thus polynomial time
+when $u$ is at least of order $L^2$ is already available.
+
+Blanc, Lange, Qiao and Tan~\cite{almost} learn a tree of at most
+$s$ leaves using influential variables on restrictions. Their
+agnostic result also allows a comparison tree with nonzero
+error. O'Donnell and Servedio~\cite{os} learn increasing
+targets from examples in polynomial time at fixed accuracy
+with a different output representation.
+
+Our closest comparison is Wang~\cite{wang}. His Theorems
+F.1 and G.1 give the time exponent
+\[
+          O\big(H\log(2H)+\sqrt{HLu}\big)
+\]
+for the same three forms of access up to the distinction
+between deterministic and randomized queries. We use his
+relative pruning and refinement, and his squared-loss
+corrections for the examples version. At $u=\Theta(L^{3/2})$,
+for example, his displayed exponent has order $L^2$ and
+ours has order $L^{7/4}$ (Figure~\ref{fig:exponents}). These
+comparisons concern the dimension-independent part of the
+bound. For small $n$, Wang's Lemma F.2 gives the separate
+exponent $O(H\log(2+n/H))$. His conditional hardness result
+for general Boolean targets does not give the corresponding
+conclusion for increasing targets.
+
+A separate structural result~\cite{bounded} uses a tree of disjoint
+gates with a bound on occurrence inside each gate. The time bound
+of Theorem~\ref{th:main} needs no gate decomposition.
+
+Our count starts from the common set lemma of~\cite{repeat}.
+Its second step here uses the drop in minority mass between
+questions. We also bound the number of omitted questions
+needed in a correction and prove that one cannot in general
+drop the phase cost. The last example in
+Section~\ref{sec:sharp} combines the selector of~\cite{repeat}
+with a version of Wang's two switches~\cite[Appendix M]{wang}.
+
+\section{Counting partial assignments}\label{sec:count}
+
+A face $F$ is a partial assignment to positions in $[n]$.
+We write $|F|$ for the number of assigned positions and
+use $F$ also for the event that a word agrees with them.
+Writing these bits over a uniform word leaves a uniform
+completion. We write $g_F$ for the resulting restriction of
+a function $g$, viewed as ignoring the overwritten bits.
+
+Start with the empty face. At any face we expand, each admitted
+question adds a fresh position and generates both answers.
+Merge identical faces. Call the expanded faces active.
+Two scores control this process. The weight $M(F)$ measures
+how much of a probability remains on $F$. The score $U_i(F)$
+measures how much of it might be affected by position $i$.
+The lemma allows both scores to be computed with other
+normalizations.
+
+\begin{lemma}[Phases]\label{le:phases}
+Let $1\le k\le d$ be integers and $0<\theta\le1$, $A\ge1$.
+Suppose the weights are positive and nonincreasing along
+a path. Suppose the scores of free positions are nonnegative
+and nonincreasing until their positions are fixed. Assume
+at every active face that
+\begin{align}
+  M(F)&\ge 2^{-k}M(\varnothing), &
+       \sum_{i\ \mathrm{free}}U_i(F)&\le A M(F).
+       \label{eq:active}
+\end{align}
+Every admitted question satisfies $U_i(F)\ge\theta M(F)$.
+Assume one probability law $\mu$ of density at most $2^{3d}$
+relative to uniform satisfies
+$\mu(F)\ge M(F)/M(\varnothing)$ on the active faces.
+For a positive integer $b$ put
+\[
+              q=1+\floor{k/b},\qquad B_0=\ceil{A2^b/\theta}.
+\]
+The number of active faces is at most
+\begin{equation}\label{eq:cap}
+     2^{2d}(1+2q)^{5d}(1+2qB_0)^{4k}.
+\end{equation}
+In particular, with $b=\ceil{d/k}$, it is
+\begin{equation}\label{eq:phaseasym}
+           2^{O(d\log(2+k^2/d)+k\log(2dA/\theta))}.
+\end{equation}
+To include terminal faces, multiply the active bound by $2n$
+and add one.
+\end{lemma}
+
+\begin{proof}
+The first step is the common set argument
+of~\cite[Section~4]{repeat}. If the active family is nonempty,
+draw $a=\ceil{d/k}$ active faces independently and uniformly.
+The expected $\mu$-mass of their intersection is at least
+$2^{-ka}$. Indeed, integrate the $a$th power of the
+fraction of active faces containing a word and use convexity.
+Thus the intersection has mass greater than $2^{-ka-1}$ with
+probability at least $2^{-ka-1}$. In that case the answers
+agree, and the union of their positions has cardinality at
+most $3d+ka\le5d$ by the density bound and integrality.
+Since $3d+ka\le4ka$, some draw adds at most $4k$ new names.
+
+Conditional on any preceding draws whose union has size
+at most $5d$, the chance of such a small addition is bounded
+by the largest fraction of the family having at most $4k$
+positions outside one set of size at most $5d$. A union bound
+over the $a$ possible draws shows this fraction is at least
+$2^{-ka-1}/a\ge2^{-2d}$. For the last inequality use
+$(a-1)k\le d-1$, $k+a-1\le d$ and $a\le2^{a-1}$.
+Fix a witnessing set $B$. It suffices to count this fraction
+of the family. The algorithm need never identify $B$.
+
+For each face to be counted, pick one path leading to it.
+Before a question at $G$ give that question the phase number
+\[
+             j(G)=\floor{\frac{\log(M(\varnothing)/M(G))}{b}} .
+\]
+These numbers are nondecreasing and lie in
+$\{0,\ldots,q-1\}$. Let $F_0$ be the first face of the
+current phase. For any question $i$ in it we have
+\[
+      U_i(F_0)\ge U_i(G)\ge\theta M(G)
+                       \ge 2^{-b}\theta M(F_0).
+\]
+By~\eqref{eq:active} all these names occur in a list of
+at most $B_0$ names determined at $F_0$. Fix an order in each
+such list.
+
+Use one entry for each member of $B$. It is blank or gives
+an answer and a phase number. For positions outside $B$
+use $4k$ slots, padding with blanks. Each occupied slot gives
+an answer, a phase number and an index in the list for that
+phase. Decode in increasing phase order. The earlier answers
+give the starting face, so every index in a phase can be
+read before any of its answers have to be entered.
+This recovers the final face and proves~\eqref{eq:cap}.
+For~\eqref{eq:phaseasym} use $q\le1+k^2/d$ and $kb\le d+k$.
+Each terminal face is the root or a child of some active face.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.97cm,y=.9cm]
+\node[emphasis] at (1.7,3.7) {Phase};
+\node[emphasis] at (5.1,3.7) {List at the start};
+\node[emphasis] at (9.7,3.7) {Stored entries};
+\foreach \y/\num/\lst/\entries in
+ {2.9/0/{$a,b,c,d$}/{$b=1,\ \#4=0$},
+  1.45/1/{$a,c,e,g$}/{$c=0,\ \#3=1$},
+  0/2/{$a,g,h$}/{$\#2=1$}}{
+   \node[card,minimum width=1.1cm] at (1.7,\y) {\num};
+   \node[card,minimum width=3.6cm] at (5.1,\y) {\lst};
+   \node[card,minimum width=3.7cm,marked] at (9.7,\y) {\entries};
+   \draw[thinlink,->] (2.45,\y)--(3.04,\y);
+   \draw[thinlink,->] (7.07,\y)--(7.65,\y);}
+\draw[markline,->] (9.7,2.42)--(9.7,2.17)--(5.1,2.17)--(5.1,1.93);
+\draw[markline,->] (9.7,.97)--(9.7,.72)--(5.1,.72)--(5.1,.48);
+\end{tikzpicture}
+\caption{Decoding a face. With $B=\{a,b,c\}$ the names in $B$
+can be recorded directly. For the others the indices
+$\#4,\#3,\#2$ refer to $d,e,g$ in three successive lists.
+The decoder has no need to know whether $d$ or $b$ was asked first.}
+\label{fig:code}
+\end{figure}
+
+The density assumption only concerns a law on full inputs.
+It does not require independence under that law. In
+Section~\ref{sec:large} we show why the count needs the phase term. Appendix~\ref{sec:capacity}
+studies the underlying question of how many names a shrinking
+set can reveal for general probability laws.
+
+\section{What to fit on a single face}\label{sec:fit}
+
+In this section $g$ is the target at the beginning of a call.
+A restriction of a tree with at most $s$ leaves still has such
+a tree. Thus the results apply on every leaf where the learner
+starts again. Work on the current free cube, writing $\varnothing$
+for its starting face.
+
+For a further face $F$ let
+\[
+  p_F=\min_{y\in\bits}\Pr[g_F(X)\ne y],\qquad
+  I_i(F)=\Pr[g_F(X)\ne g_F(X^{\oplus i})].
+\]
+Here $X$ is uniform. We use $I_i(F)$ only for free $i$.
+With the parameters of Theorem~\ref{th:main} put
+\begin{align}
+ h&=H+12,& \alpha&=2^{-u-5},& \beta&=2^{-t},\label{eq:params}\\
+ w_F&=p_F+\alpha,& M(F)&=2^{-|F|}w_F,&
+ U_i(F)&=2^{-|F|}I_i(F).\nonumber
+\end{align}
+The floor $\alpha$ keeps all denominators away from zero.
+The mass $M(F)$ is the smaller of the two joint label masses
+on $F$, plus $\alpha\Pr[F]$. It cannot increase under
+restriction. A free direction's score $U_i(F)$ is the
+probability that $X$ lies in $F$ and flipping $i$ changes
+$g$. This too can only decrease until $i$ is fixed.
+
+\begin{lemma}[Two bounds on mass]\label{le:weight}
+There is one probability law $\mu$ with density at most
+$(1+\alpha)/\alpha$ relative to uniform such that
+$\mu(F)\ge M(F)/M(\varnothing)$ for every $F$.
+Also,
+\begin{equation}\label{eq:sum}
+  \sum_{i\ \mathrm{free}} I_i(F)
+             \le 2h p_F+s2^{-h}\le2h w_F .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Choose a minority label $b$ on the starting cube. Use the
+density $(\ind_{\{g=b\}}+\alpha)/w_\varnothing$. The fixed
+label has at least the minority mass on every face.
+
+For the second assertion, take an exact fresh tree for $g_F$
+with at most $s$ leaves and let $a(X)$ be the length of its
+path. Count every changing edge at its minority endpoint.
+Each such direction is queried on the path, and the flip
+probability counts both endpoints. Thus the sum is at most
+$2\E[a(X)\ind_{\{g_F(X)\ \mathrm{is\ the\ chosen\ minority}\}}]$,
+choosing either label in a tie. A leaf at depth $j$ has
+mass $2^{-j}$, so $\E\,2^{a(X)}\le s$.
+For integers $j\ge0$ we have $2j\le2h+2^{j-h}$, since
+$2r\le2^r$ for positive integers $r$. This gives the first
+inequality. For the second use $s2^{-h}\le\alpha/4$.
+\end{proof}
+
+\subsection{Two reasons to stop}
+The comparison is with an unknown exact tree. One can
+omit a question if the influence of its bit is small on
+the actual remaining face. One can also stop the entire
+subtree if its mass is sufficiently small. Fix
+\begin{equation}\label{eq:threshold}
+             c=\frac{\beta}{256s},\qquad
+             \tau=\frac{\beta}{32h}.
+\end{equation}
+Call a free test $i$ \emph{required for consideration} on
+a face $F$ if
+\begin{equation}\label{eq:keep}
+ |F|<h,\qquad M(F)\ge c M(\varnothing),\qquad
+                   I_i(F)\ge\tau w_F .
+\end{equation}
+
+\begin{lemma}[Comparison tree]\label{le:compare}
+There is a fresh tree of at most $s$ leaves using only tests
+satisfying~\eqref{eq:keep}, with error at most
+\begin{equation}\label{eq:comparison}
+           s2^{-h}+(h\tau/2+sc)\,w_\varnothing .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Truncate an exact fresh tree at depth $h$. This costs at
+most $s2^{-h}$ since there are at most $s$ stopped paths.
+First enforce only the influence threshold. On the face
+actually reached so far, keep a test passing this threshold.
+Otherwise promote one of its two subtrees without asking the
+question. Apply the same procedure recursively. The resulting
+tree uses at most the original number of leaves.
+
+Here is the error calculation, including the effect of
+earlier promotions. For any comparison subtree $T$ still
+to be processed, write $e_F(T)$ for its error against $g_F$.
+If $T$ asks $i$ and has children $T_0,T_1$, then
+\begin{equation}\label{eq:promote}
+         \frac{e_F(T_0)+e_F(T_1)}2
+                  \le e_F(T)+\frac12 I_i(F).
+\end{equation}
+Indeed, give the comparison tree a fresh fair bit in position
+$i$ instead of the actual bit. Its output has the distribution
+of a fair choice of child on a uniform input, since the children
+do not ask $i$ again. The two target labels differ with
+probability $I_i(F)/2$. The error of $T$ on the resampled
+input is $e_F(T)$, so the union bound gives~\eqref{eq:promote}.
+
+With $j$ levels still to process, the extra error can be
+kept below or equal to $j\tau w_F/2$. At a retained test
+the child weights average to at most $w_F$, since each child
+may use the parent's best constant. At an omitted test the
+children are processed on the same face $F$. Use
+\eqref{eq:promote}, the failed threshold and the better of the
+processed children. Induction proves the claim, starting at
+zero extra cost at a leaf.
+
+Finally stop the resulting tree at the first violation of the
+mass threshold along each path, using the best constant there.
+At each stop the absolute error added is at most
+$2^{-|F|}p_F\le M(F)<cM(\varnothing)$. The stopped subtrees
+are disjoint, so there are at most $s$ stops. Adding the three
+charges gives~\eqref{eq:comparison}.
+\end{proof}
+
+\subsection{The actual search}
+Estimate the two constant losses and each flip probability
+on the faces used by the algorithm within
+\begin{equation}\label{eq:nu}
+                    \nu=\frac{\alpha}{64}\min(c,\tau).
+\end{equation}
+Take the smaller estimated loss for $\widehat p_F$ and put
+$\widehat w_F=\widehat p_F+\alpha$,
+$\widehat M(F)=2^{-|F|}\widehat w_F$.
+Each of these estimates has error at most $\nu$.
+Starting at the empty face, explore \emph{all} free tests with
+\begin{equation}\label{eq:use}
+ |F|<h,\qquad
+ \widehat M(F)\ge(c/2)\widehat M(\varnothing),\qquad
+ \widehat I_i(F)\ge(\tau/2)\widehat w_F .
+\end{equation}
+Insert both children, retaining just one copy of each face.
+Process the next level after finishing the current one.
+
+Every test in~\eqref{eq:keep} passes~\eqref{eq:use}.
+Conversely, every admitted test satisfies the true
+inequalities with $c/4,\tau/4$. To see the slack in both
+directions, consider $y\ge zx$ with $x\ge\alpha$ and
+$z=c$ or $\tau$. Perturbing both sides of $y-(z/2)x$
+changes this difference by at most $(1+z/2)\nu\le zx/4$.
+The two comparisons have $x=w_\varnothing$ and $x=w_F$,
+respectively.
+
+Use Lemma~\ref{le:phases} with
+\begin{equation}\label{eq:settings}
+       d=2h,\qquad k=\ceil{\log(4/c)}=L+t+9,\qquad
+       A=2h,\qquad\theta=\tau/4 .
+\end{equation}
+Indeed $k\le d$ and Lemma~\ref{le:weight} supplies the
+density and sum bounds. Use $b=\ceil{d/k}$ throughout.
+Guard the search by one plus $2n$ times~\eqref{eq:cap}.
+If inserting a new face would exceed the guard, abort this
+fit with a constant tree. A call with accurate measurements
+never aborts. The cap applies even when some estimates fail.
+
+For each reached face $F$ and each allowed number of leaves
+$j=1,\ldots,s$, store the minimum estimated error $R(F,j)$.
+Work backwards. Compare each constant with every admitted
+question $i$ and split of the budget $1\le a<j$, using
+\[
+      \frac{R(F\cup\{i=0\},a)+R(F\cup\{i=1\},j-a)}2 .
+\]
+Store an attaining choice. Induction on remaining depth
+gives optimality over the admitted trees. A competitor
+using fewer than $j$ leaves can give its extra allowance
+to either child. Follow the stored choices from the root
+at budget $s$ to write one ordinary tree.
+
+\begin{proposition}[One fit]\label{pr:one}
+When the measurements satisfy~\eqref{eq:nu}, the returned
+tree has at most $s$ leaves, depth at most $h$ and error
+at most $\beta p_\varnothing+\alpha$. The number of faces
+processed, including terminal children, is at most
+\[
+  (n+1)\,2^{O(H\log(2+(L+t)^2/H)+(L+t)(t+\log(2H)))}.
+\]
+\end{proposition}
+\begin{proof}
+The count follows from~\eqref{eq:phaseasym}
+and~\eqref{eq:settings}. The estimated loss of \emph{every}
+admitted tree differs from its true loss by at most $\nu$,
+since its uniform leaf masses sum to one. Compare the
+minimizer to Lemma~\ref{le:compare}, which is available
+by the threshold slack. Its loss bound~\eqref{eq:comparison}
+plus $2\nu$ is at most
+\[
+       \alpha/4+(\beta/2)(p_\varnothing+\alpha)+2\nu
+              \le\beta p_\varnothing+\alpha.
+\]
+This also proves the depth and leaf assertions by construction.
+\end{proof}
+
+\subsection{Obtaining the measurements}
+For deterministic queries choose a multiset of words such that
+the mean of every nonconstant parity of the input signs
+has magnitude at most $\xi=\nu/(2s^2)$. In particular any face
+has probability within $\xi$ of uniform. Indeed its indicator
+is a product of literals $(1\pm Z_i)/2$ in signs $Z_i$.
+The absolute values of all coefficients in the parity
+expansion sum to one.
+
+Here and below we may take the field construction
+of Alon, Goldreich, H{\aa}stad and Peralta~\cite{bias}.
+Choose a binary field of size $Q$, the least power of two
+at least $\max(2,n/\xi)$. Choose a nonzero binary linear
+functional $\ell$. For all $Q^2$ ordered pairs $a,z$ of field
+elements take the words
+\[
+                     X_j=\ell(za^j),\qquad 0\le j<n.
+\]
+For any nonempty set of exponents the sum of the corresponding
+monomials is a nonzero polynomial in $a$ of degree less than
+$n$. Off its roots the parity averages to zero over $z$.
+This proves the claim. Finding an irreducible polynomial by
+trial division and using polynomial arithmetic costs time
+polynomial in $Q$ and $n+1$. A full enumeration is also
+permitted when shorter.
+
+On a face overwrite the fixed coordinates of each word.
+A label event is a disjoint union of at most $s$ faces since
+the target has a tree of that size. An edge event is a disjoint
+union of at most $s^2$ faces by considering the two endpoint
+paths. These statements use the hidden tree only to bound
+discrepancy. Evaluation just requires the labels of the
+overwritten words and their neighbors. The errors are at most
+$s\xi$ and $s^2\xi$, respectively. The same initial multiset
+works for every face in every fit, including restrictions
+chosen from the data.
+
+Given the increasing-target promise, a cache of minimal certificates
+limits the number of actual queries~\cite{repeat}. A
+certificate of sign $y$ consists of positions all equal to
+$y$ that force this label. On a word unaccounted for, ask its
+label, then try each favorable position once, flipping it
+away from the label if doing so preserves the label.
+Monotonicity makes every failed deletion permanent and the
+remaining favorable positions force the answer. Add this new
+minimal certificate to the cache. In an exact tree the word
+with precisely those positions favorable must have each
+of them queried by minimality. Its path recovers the set
+from the answers of sign $y$. Distinct minimal certificates,
+including both signs, therefore require distinct leaves.
+At most $s$ discoveries each cost at most $n+1$ queries.
+All lookup costs are polynomial in $n+1,s$.
+
+The promise matters for this query saving. For example,
+take $n=6$, $s=7$ and $\eps=1/128$. On the zero function,
+49 queries leave at least one word unqueried. Its singleton
+indicator has a seven-leaf tree and gives the same answers.
+One mistake already has mass $1/64$, so a deterministic
+learner for arbitrary targets cannot stop there.
+
+\subsection{Refining the answers}
+Begin with one leaf. In each of $r$ rounds, on every leaf of
+the current tree fit the restricted target using the same
+settings~\eqref{eq:params}--\eqref{eq:nu}. Attach the new tree
+in place of the old prediction. Previously fixed inputs can
+be removed from the local domain. Equivalently overwrite them
+in the oracle. A bit fixed this way has zero influence and
+cannot pass the two tests on accurate data.
+
+For the analysis take $e_0$ to be the initial minority
+probability. The starting bit is immaterial. If $e_j$ is the
+error after $j\ge1$ rounds, then
+\begin{equation}\label{eq:iterate}
+             e_j\le\beta e_{j-1}+\alpha,\qquad
+             e_r\le 2^{-u}/2+2\alpha<\eps .
+\end{equation}
+The current leaves partition the cube. Their mean minority
+probability, weighted by their masses, is at most the error
+of the current labels. Use Proposition~\ref{pr:one}
+and $\beta\le1/2$.
+
+The number of leaves multiplies by at most $s$ in each
+round, the depth increases by at most $h$ and there are at
+most $rs^r$ calls in total. Work per face is polynomial in
+$n,s,1/\eps$, including generation of the multiset, budget
+allocation, child lookups by named faces and arithmetic.
+Keys can be stored in a trie of partial assignments. Rational
+losses have a common denominator after multiplication by
+the sample size and $2^h$ within each call. This proves the
+deterministic part of Theorem~\ref{th:main}.
+
+\section{Using examples instead of chosen queries}\label{sec:examples}
+
+The membership version can estimate labels on any face.
+In later rounds that face might already have many pins.
+Simply waiting for a uniform sample to hit it would destroy
+the observation bound. We use Wang's solution to this
+problem~\cite[Appendices F and G]{wang}. Learn a predictor
+once, before starting the successive fits. Use the predictor
+for local measurements, and account for its errors by the
+total mass of the faces on which it is unreliable.
+
+\begin{proposition}[Initial prediction]\label{pr:predict}
+Take $0<\zeta\le1/2$, $V=\ceil{\log(2/\zeta)}$, and
+$D=L+V$. A Boolean predictor of uniform error at most $\zeta$
+can be learned in time
+\begin{equation}\label{eq:predict}
+      \poly(n+1)\,2^{O(D\log(2+L^2/D)+L\log(2D))}.
+\end{equation}
+The predictor uses storage and evaluation time polynomial
+in $n,s,1/\zeta$. Success probability is at least $8/9$.
+Polynomially many independent uniform examples suffice for
+a unate target and polynomially many random edges for any
+Boolean target. In both cases the samples may be drawn
+before training.
+\end{proposition}
+
+We first prove how the proposition gives the second part of
+Theorem~\ref{th:main}. Restore the parameters of
+Section~\ref{sec:fit} and set
+\[
+              z=2^{-h}\nu/16,\qquad \zeta=z\alpha .
+\]
+Then $D=\Theta(H)$, so~\eqref{eq:predict} fits within
+\eqref{eq:cost}. Let $G$ be the learned predictor.
+On the event that $\Pr[f\ne G]\le\zeta$, consider any round.
+Call a starting leaf of the round bad if $G$ has conditional
+error greater than $z$ there. Their total mass is at most
+$\alpha$, since the leaves are disjoint. The partition may
+depend on $G$.
+
+On every other starting leaf the labels given by $G$ have
+error at most $2^h z=\nu/16$ on each face generated within
+the fit. Replacing the two endpoints can change the estimated
+flip probability by at most $\nu/8$. Simulate the estimates
+by evaluating $G$ on fresh uniform completions and their
+neighbors. For each quantity the mean of
+$O(\nu^{-2}\log((n+1)Crs^r))$ samples suffices, where $C$
+is one plus $2n$ times~\eqref{eq:cap} at~\eqref{eq:settings}.
+Indeed, conditionally on the past, Hoeffding's inequality
+\cite{hoeff} makes each sampling error at most $\nu/2$
+with failure probability at most
+$1/(18(n+2)Crs^r)$ by choosing the absolute constant large
+enough. Take the union bound over the at most $rs^r$ calls
+and all the quantities in their capped searches.
+These evaluations do not request any additional target labels.
+
+The exceptional leaves change~\eqref{eq:iterate} to
+\[
+          e_j\le\beta e_{j-1}+2\alpha,\qquad
+          e_r\le2^{-u}/2+4\alpha<\eps .
+\]
+Use only currently free positions as tests throughout.
+This yields the claimed success probability and time.
+It remains to prove the proposition.
+
+\subsection{Improving an integer predictor}
+The intermediate hypothesis may use a computation at each leaf.
+This freedom will only be used in the preparation of $G$.
+Put
+\begin{align}
+   \lambda&=2^{-V-5}, & h'&=D+24, &
+         M_0&=V+4, & J&=M_0 h', \nonumber\\
+   \sigma&=1/(2^{14}(h')^2), & c'&=1/(2^{14}s), &
+         K&=\ceil{\log(2^{14}s)} .\label{eq:params2}
+\end{align}
+Begin with $a=0$. At each of $M_0$ updates, the residual to
+predict is $g=f-a$. Find a correction $C$ and replace $a$
+by $a+C$. A correction is specified by a fresh tree of depth
+at most $h'$. At a leaf reached through face $F$, return
+zero or
+\begin{equation}\label{eq:overwrite}
+                       y-a_{F,R}(X),
+\end{equation}
+where $y$ is a bit and $R$ gives additional fixed answers on
+some positions free in $F$. Evaluate the expression on the
+original input, overwriting both lists of pins.
+After $j$ updates, $a$ is integer valued and
+$|a|\le2^j-1$. Its real multilinear degree is at most $jh'$.
+Indeed overwriting pins cannot increase degree, and each
+path indicator has degree at most $h'$.
+
+We use the normalized parity basis on independent signs
+$Z_i=2X_i-1$. For real $v$ write
+$\widehat v(S)=\E[v(X)\prod_{i\in S}Z_i]$.
+These characters are orthonormal and span the functions on
+the cube. In particular
+$\|v\|_2^2=\sum_S\widehat v(S)^2$.
+In the remainder of this section the weights use squared error.
+
+\begin{align*}
+ p_F&=\E[g_F(X)^2], & w_F&=p_F+\lambda,\quad
+               M(F)=2^{-|F|}w_F,\\
+ V_i(F)&=\E[(g_F(X)-g_F(X^{\oplus i}))^2],&
+               U_i(F)&=2^{-|F|}V_i(F).
+\end{align*}
+Write $p,w$ for the starting values. Both masses decrease
+under extension until the indicated position is fixed, since
+they integrate nonnegative functions over the face.
+Normalizing $g^2+\lambda$ gives a density at most
+$(4^{M_0}+1)/\lambda$. The phase lemma will use
+\begin{equation}\label{eq:squares}
+                        \sum_i V_i(F)\le 8Jw_F .
+\end{equation}
+To prove this, flipping coordinate $i$ doubles the terms
+containing it in the difference. The sum is therefore
+$4\sum_S |S|\widehat g_F(S)^2$. The first $J$ units of
+each degree contribute at most $4Jp_F$. Above degree $J$
+the coefficients are those of $f_F$. For $l\ge J$ the
+squared mass above $l$ is at most $s2^{-l}$ by truncating
+the comparison tree at depth $l$ and using orthogonality.
+Sum this tail over $l\ge J$. Its contribution with the
+factor four is at most $8s2^{-J}\le4J\lambda$.
+
+\subsection{Omitted questions}
+Take an exact fresh comparison tree for $f$ truncated at
+$h'$, with bit predictions $y$. At a vertex asking $i$ keep
+the test if
+\[
+                            V_i(F)\ge\sigma w_F ,
+\]
+where $F$ is the face of tests kept so far. Otherwise take
+a fair independent answer without asking the bit, recording
+this answer in a separate list $\rho$ of omitted pins. At
+a leaf use $y-a_{F,\rho}$. For the moment impose no limit
+on the length of $\rho$. Call the resulting random
+correction $C_0$.
+
+\begin{lemma}\label{le:delete}
+The correction satisfies
+\[
+  \big(\E_{\rm coins}\|g-C_0\|_2^2\big)^{1/2}
+       \le \sqrt{s2^{-h'}}+h'\sqrt{\sigma w}\le\sqrt w/64.
+\]
+For any fixed input, the probability of omitting more than $K$
+questions is at most $s2^{-K}$.
+\end{lemma}
+\begin{proof}
+At a vertex with $j$ levels left, let $B$ be the function
+computed by its remaining comparison subtree minus
+$a_{F,\rho}$. We claim that the corresponding root mean
+square on this face is at most
+\[
+                     \|g_F-B\|_2+j\sqrt{\sigma w_F}.
+\]
+At a leaf there is equality. At a retained test, the squared
+comparison errors and the two weights average to their
+parent values. Apply the triangle inequality to the
+two-branch root mean square. At an omitted test $F$ stays
+unchanged. For the virtual answer $b$ the new comparison
+is $B_{i=b}$, since the tested bit appears no more on that
+path. By comparing through $(g_F)_{i=b}$ we obtain
+\[
+   \left(\E_b\|g_F-B_{i=b}\|_2^2\right)^{1/2}
+       \le\|g_F-B\|_2+\sqrt{V_i(F)/2}.
+\]
+The extra term fits the allowance by the failed test.
+This proves the claim by induction. The initial comparison
+differs from $g$ only at truncation errors, of probability
+at most $s2^{-h'}$. Substitute~\eqref{eq:params2} and
+$w\ge\lambda$.
+
+Now fix an input. On a specified original path, the decisions
+to keep or omit tests can be reconstructed in order from that
+path. In particular the retained face at each step is known.
+Following a path with more than $K$ omissions requires at
+least $K$ prescribed independent coin answers. There are at
+most $s$ terminal paths. This proves the second assertion.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=.75cm]
+\foreach \x/\bit/\keepv/\skipv/\col in
+  {0/{a=1}/{a=1}/{}/TreeTeal,2.08/{b=0}/{}/{b=0}/TreeRust,
+   4.16/{e=1}/{}/{e=1}/TreeRust,6.24/{d=0}/{d=0}/{}/TreeTeal,
+   8.32/{c=1}/{c=1}/{}/TreeTeal}{
+  \node[card,minimum width=1.64cm] at (\x,2.75) {$\bit$};
+  \ifx\empty\skipv
+    \draw[markline,->] (\x,2.12)--(\x,1.45);
+    \node[card,marked,minimum width=1.6cm] at (\x,.84) {$\keepv$};
+  \else
+    \draw[dashline,->] (\x,2.12)--(\x,-.42);
+    \node[card,warm,minimum width=1.6cm] at (\x,-1.04) {$\skipv$};
+  \fi}
+\node[helptext,anchor=east] at (-1.05,2.75) {Path};
+\node[helptext,anchor=east] at (-1.05,.84) {Actual $F$};
+\node[helptext,anchor=east] at (-1.05,-1.04) {Omitted $\rho$};
+\end{tikzpicture}
+\caption{Fix the input and a path. The answers in the
+bottom row must come from the coins. Even if every answer
+in the middle row agrees with the input, the chance of
+following this path is at most $1/4$.}
+\label{fig:coins}
+\end{figure}
+
+Stop the comparison with zero correction at the first face
+where $M(F)<c'w$, or just after the number of omissions
+exceeds $K$. For fixed coins at most $s$ incomparable stops
+can be charged to the mass test, at total squared error
+at most $sc'w$. For the other stops use
+Lemma~\ref{le:delete} \emph{before} averaging over the input.
+Multiply its probability bound by $g(X)^2$. The expected
+additional error is at most $s2^{-K}p$. On the remaining
+inputs the old correction is unchanged, so some fixed
+correction $C$ satisfies
+\begin{equation}\label{eq:correct}
+        \|g-C\|_2^2\le w/4096+sc'w+s2^{-K}p <w/1024 .
+\end{equation}
+Every nonzero terminal expression now uses at most $K$
+omitted pins. This cutoff depends on the number of leaves
+even when $h'$ is much larger than $\log s$.
+
+\subsection{Finding a close correction}
+Estimate $p_F,V_i(F)$ within
+$\nu'=\lambda\min(c',\sigma)/64$. As in~\eqref{eq:use},
+use the tests on estimated masses and flip scores with
+thresholds halved, now with $c',\sigma,h'$ in place of
+$c,\tau,h$. Every split of $C$ in~\eqref{eq:correct} passes.
+For admitted tests the true thresholds with $c'/4,\sigma/4$
+hold. Apply Lemma~\ref{le:phases} with
+\[
+  k=\ceil{\log(4/c')},\qquad d=3h',\qquad
+  A=8J,\qquad\theta=\sigma/4 .
+\]
+The density bound and $k\le d$ follow from
+\eqref{eq:params2}. The number of generated faces fits
+\eqref{eq:predict}. Enforce the corresponding guard even
+with bad estimates.
+
+At every reached face try zero and both choices of $y$
+in~\eqref{eq:overwrite}. To generate the additional
+overwrites, put
+\[
+ \eta=2^{-\ceil{\log(2^{18}J)}},\qquad
+ \delta'=1/(9M_0),\qquad
+ N=\ceil{2(2/\eta)^K\ln(3s/\delta')}.
+\]
+For each of $N$ independent draws, pin each free position
+independently with probability $\eta$ to a fair bit.
+For a fixed comparison leaf the chance of including its
+prescribed pins $\rho$ with the correct values is at least
+$(\eta/2)^K$.
+
+Conditional on that event let $B=a_{F,\rho}$. On all
+other positions the extra assignments resample the inputs
+independently at rate $\eta$. The mean squared perturbation
+of $y-B$, averaged over the draw and evaluation word, is
+\[
+  2\sum_{S\ne\varnothing}
+       \big(1-(1-\eta)^{|S|}\big)\widehat B(S)^2
+                            \le 2\eta J\|y-B\|_2^2.
+\]
+Indeed each parity keeps its correlation exactly when
+none of its bits is resampled. Markov's inequality shows
+that at least half the matching draws have perturbation
+in norm at most $\|y-B\|_2/64$. The zero norm case follows
+directly. Fix the comparison given the past, before these
+draws. A union bound over its at most $s$ leaves gives
+failure probability at most $\delta'/3$.
+The available tree $C'$ assembled on those leaves has
+\[
+  \|C-C'\|_2\le \|C\|_2/64,\qquad
+  \|g-C'\|_2\le (1/32+33/2048)\sqrt w .
+\]
+In particular its squared loss is at most $w/128$. Finally,
+$\log N=O(L\log(2D))$, within~\eqref{eq:predict}.
+
+\subsection{The two sample batches}
+We complete the proof of Proposition~\ref{pr:predict}.
+Each update uses one fresh batch to choose the splits
+and an independent batch to fit the correction. Both can
+be drawn in advance. Condition on all preceding updates.
+
+For a unate $f$ the orientation in direction $i$ makes all
+nonzero edge differences have the same sign, on every face.
+The following identities thus require only the label at
+one endpoint. With the face suppressed in the notation,
+\begin{align*}
+ I_i(f)&=2|\E[(2X_i-1)f(X)]|,\\
+ \E[(g(X)-g(X^{\oplus i}))^2]
+    &=I_i(f)-4\E[f(X)(a(X)-a(X^{\oplus i}))]\\
+    &\qquad +\E[(a(X)-a(X^{\oplus i}))^2].
+\end{align*}
+The second identity follows by expanding the square and
+changing variables by a flip. The old predictor $a$ can
+be evaluated at either endpoint. With random edges, use the
+actual squared difference of $g$ times $n$ times the
+indicator that the supplied direction is $i$.
+For a free $i$, both endpoints then lie in the same face
+whenever the sample center does.
+
+To estimate a conditional mean from the uniform sample,
+multiply by $2^{|F|}\ind_F$. The summands are bounded in
+absolute value by $O((n+1)2^{h'}4^{M_0})$. Estimate each
+term before taking any absolute value, allocating a sufficiently
+small constant fraction of $\nu'$ to each. Hoeffding's
+inequality and a union bound over $O((n+1)3^n)$ terms give
+the required accuracy with failure probability at most
+$\delta'/3$. For example the first batch can have size
+\[
+ O\left((n+1)^2\,4^{h'}16^{M_0}(\nu')^{-2}
+                   (n+1+\log(1/\delta'))\right).
+\]
+Only entries actually reached need to be computed.
+
+Use the second batch to minimize the empirical squared
+loss of $g$ minus the correction. At each face take the
+sum over examples reaching that face. Compare terminal
+expressions with the \emph{sum} of the two child loss sums.
+No estimation of branch probabilities is needed.
+Conditional on the tables already constructed, each
+candidate correction tree has a description of length
+$O(2^{h'}(\log(n+2)+\log(2N)))$ bits by listing its shape,
+split names and terminal choices. Losses are bounded by
+$O(4^{M_0})$. A second application of Hoeffding's inequality
+gives simultaneous loss accuracy $\lambda/32$ except with
+probability $\delta'/3$ using
+\[
+ O\left(16^{M_0}\lambda^{-2}
+     \left[2^{h'}(\log(n+2)+\log(2N))+\log(1/\delta')\right]\right)
+\]
+examples or edges. Both batch sizes are polynomial in
+$n,s,1/\zeta$. Only the logarithm of the number of
+overwrite trials enters the observation bound.
+
+On the intersection of the three good events at an
+update, comparing with $C'$ gives
+\[
+      p_{\rm new}\le w/128+\lambda/16\le p/4+\lambda/4.
+\]
+Initially $p\le1$. After $M_0$ updates $p\le4^{-M_0}+
+\lambda/3<\zeta$. Threshold $a$ at $1/2$. Any mistake
+of the resulting Boolean predictor costs at least one
+in squared error because $a$ is integer valued.
+The failure probabilities sum to at most $M_0\delta'=1/9$.
+
+Store only the selected corrections and their overwrites.
+Each update needs at most two evaluations of the preceding
+predictor, so a prediction uses fewer than $2^{M_0+1}$
+recursive calls. This is polynomial in $1/\zeta$. Each
+training step fits the claimed time by the enumeration
+bound, the count of overwrites and the observation bounds.
+In the sample counts and overwrite trials we can take
+integer upper bounds for logarithms and round upward. A
+power of two within a factor two of a required sample size
+suffices. The probabilities used for overwriting are dyadic.
+This proves Proposition~\ref{pr:predict} and completes the proof
+of Theorem~\ref{th:main}. \qed
+
+\section{The cost of using one precision}\label{sec:sharp}
+
+We prove the lower bound in Theorem~\ref{th:sharp}.
+Only two properties of the search matter. It expands every
+test passing~\eqref{eq:keep} in the first fit. On every
+output path, each test obeys the true influence inequality
+with $\tau/4$ in place of $\tau$, relative to the actual face
+at that test. These properties hold for the membership
+algorithm. We allow the choice of $t$ to use complete
+knowledge of $f$, as long as it stays fixed for all calls.
+
+Suppose $s=2^d$ and $\eps=2^{1-u}$ as in the theorem.
+Thus $h=d+u+13$. Use two outer bits with the rule of
+Figure~\ref{fig:spare}, now letting their values play the
+roles of $A,G$. The equal pairs give their common bit.
+The pair $10$ requests a selector and $01$ requests a second
+rule, defined below. The two rules use disjoint inputs.
+
+\subsection{Many choices in the first fit}
+In the selector use $a$ control bits with $a$ even. Return
+zero below weight $a/2$ and one above. At equality consult
+the separate group assigned to that pattern. The selector
+is increasing whenever the group rules are increasing, as
+the middle patterns are incomparable. Write $v$ for the
+largest odd integer at most $d/3$.
+
+Suppose first that $\sqrt u\le8192\log d$. Use
+$a=2\floor{(\log d)/8}$ and $M=\binom a{a/2}$ groups, each
+a majority on $v$ fresh bits. The second rule is zero. A
+full selector tree and the outer decisions use at most
+$2^{a+v}+3$ leaves. We use the counting argument
+of~\cite[Section~7]{repeat}. Choose $l=\floor{d/(8M)}$ positions
+in each group. Pin the chosen bits of each group in index
+order, alternating zero and one, and process the groups
+consecutively.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.82cm,y=.72cm]
+\node[emphasis] at (6.36,4.42) {Pick two names in each group};
+\foreach \y/\tag/\first/\second in {3/{1}/2/5,2/{2}/1/6,1/{3}/3/7}{
+  \node[helptext,anchor=east] at (1.53,\y) {Group $\tag$};
+  \foreach \x in {1,...,9}{
+    \draw[TreeInk!35] (\x+.67,\y-.39) rectangle ++(.86,.78);}
+  \node[card,marked,minimum width=17pt,minimum height=14pt]
+    at (\first+1.1,\y) {$0$};
+  \node[card,warm,minimum width=17pt,minimum height=14pt]
+    at (\second+1.1,\y) {$1$};
+  \node[helptext,anchor=west] at (10.8,\y) {36 choices};}
+\node[helptext] at (6.36,.09) {$36^3=46{,}656$ different faces};
+\end{tikzpicture}
+\caption{Counting choices of names. Each row in this example
+has nine positions. Alternating answers
+keep the votes in a group nearly tied.}
+\label{fig:choices}
+\end{figure}
+
+At every such face $p_F$ lies between $1/4$ and $1/2$, by the
+two constant outer decisions. The mass test in~\eqref{eq:keep}
+therefore holds through depth $d/4$. For any unused bit of
+the current group, the chance of a flip changing the label
+is at least
+\[
+                         c_1 2^{-a}/\sqrt v
+\]
+for an absolute constant $c_1>0$. The request has probability
+$2^{-a}/4$. Within the group the other unused votes have
+to hit a central binomial value, since the fixed votes differ
+in count by at most one. Chebyshev's inequality puts at least
+$3/4$ of the binomial mass in a window of $O(\sqrt v)$
+values around the mean, and a central value maximizes
+the mass. Thus the influence is $\Omega(d^{-3/4})$, enough
+even for $t=1$. All
+\[
+              \binom vl^M\ge(v/l)^{Ml}=2^{\Omega(d\log d)}
+\]
+faces occur. This gives the desired order in this range.
+
+Now let $\sqrt u>8192\log d$ and put
+\[
+             m=2\floor{\sqrt u/128},\qquad
+             a=2\floor{m/32},\qquad J=\floor{u/(32m)}.
+\]
+For sufficiently large $d$, $120\log d\le m\le d/64$.
+Give each of the $M$ middle patterns just one fresh data bit.
+Here $M\ge2^a/(a+1)$ and $a\ge7\log d$. For $t\ge m/4$ the
+first search can insert any $\floor{d/4}$ of the data names,
+with arbitrary answers. The mass argument is unchanged.
+Each remaining data bit has influence $2^{-a-2}$, since a
+request for it makes it decisive regardless of the other
+data answers. Hence the number of faces is at least
+\[
+               \binom M{\floor{d/4}}=2^{\Omega(dm)} .
+\]
+The selector uses at most $2^{a+1}$ leaves.
+
+\subsection{Many leaves in the output}
+We still have to treat $t<m/4$ for the very same target.
+Use Wang's two switches~\cite[Appendix M]{wang} for the
+second outer request. Comparing to a relative threshold
+allows us to take a single majority for the data in each
+layer. In Wang's ranking comparison that role is played
+by a selector with many data positions.
+
+Use $J$ layers of disjoint variables. In layer $j$ let $A_j$
+be the OR of $8m$ bits, $G_j$ the AND of another $8m$ bits
+and $V_j$ a majority of $v$ other bits. Let $f_{J+1}=1$.
+Working backwards use
+\begin{equation}\label{eq:ladder}
+          f_j=A_jG_j\lor A_jV_j\lor G_j f_{j+1},
+\end{equation}
+where juxtaposition means AND. The second outer request
+gives $f_1$. All gates are increasing. Test an OR up to the
+first one and an AND up to the first zero. There is only
+one continuation path into the next layer. All other
+outcomes need at most the current majority. Hence there
+is a tree of size at most
+\[
+        2+2^{a+1}+1+J(8m+1)^2 2^v\le2^d .
+\]
+Both constructions have the dimension bound in the theorem.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=.83cm]
+\foreach \x/\j/\dest in {0/1/2,3.6/2/3,7.2/3/4}{
+  \node[card,minimum width=2.05cm] (a\j) at (\x,2.8) {$(A_{\j},G_{\j})$};
+  \node[card,warm,minimum width=1.46cm] (b\j) at (\x,.54) {$V_{\j}$};
+  \draw[dashline,->] (a\j)--node[right,lbl] {$10$} (b\j);
+  \node[helptext] at (\x,-.27) {Local vote};}
+\draw[markline,->] (a1)--node[above,lbl] {$01$} (a2);
+\draw[markline,->] (a2)--node[above,lbl] {$01$} (a3);
+\draw[markline,->] (a3)--node[above,lbl] {$01$} (9.8,2.8);
+\node[helptext] at (10.1,2.8) {$\cdots$};
+\node[helptext] at (3.6,4.12) {Equal answers finish the calculation};
+\end{tikzpicture}
+\caption{Only one setting of all the individual switch bits in
+a layer gives $01$. Along that path the label is independent of
+the local vote. A high influence cutoff can force many questions
+about the vote before any switch bit can be read.}
+\label{fig:layers}
+\end{figure}
+
+Let $E$ prescribe the outer request $01$ and every layer's
+continuation. Its probability is $2^{-2-16mJ}$ and the target
+equals one throughout $E$. If an output path on a word of $E$
+leaves any AND switch bit unread, flip the first such bit in a
+fixed order. The output is unchanged and the target becomes
+zero. The map is injective because the altered position is the
+unique low AND bit. Each pair costs at least one mistake,
+so among words of $E$ the fraction missing any AND bit is at most
+\begin{equation}\label{eq:missed}
+                      2^{3+16mJ-u}\le 2^{3-u/2}.
+\end{equation}
+
+Under the conditional law on $E$, supply the first questions
+about the votes in any layer by a stream of independent
+fair answers. This is valid even for adaptive choices, as
+the questions are fresh. Fill out the stream to length $v$
+if the learner stops early. Call a layer good if throughout
+the first $l=\floor{v/128}$ answers the conditional probabilities
+of both majority outcomes stay at least $1/4$.
+
+Here is Wang's estimate on these streams with constants
+chosen for this proof. Write $Z$ for the final majority sign
+and $M_j$ for its conditional mean given the first $j$ bits.
+Form the analogous means on 128 disjoint groups of $l$ bits.
+They are independent and centered. The inner product of each
+with $Z$ is $\E M_l^2$. Expanding the squared distance of
+their sum from $Z$ gives
+\[
+                            1-128\E M_l^2\ge0 .
+\]
+At the first crossing of magnitude $1/2$ by time $l$, the
+conditional expectation of $M_l^2$ is at least $1/4$ by
+Jensen's inequality. Hence the chance of a bad layer is at
+most $4/128=1/32$. By Markov's inequality at least $J/2$
+layers are good with probability at least $15/16$.
+
+On a path in $E$, take the actual face just before the first
+switch question of a good layer. Suppose at most $l$ votes
+of the layer have been read. Return now to the uniform law
+on the face, without conditioning on $E$. Let $p_*>0$ be
+the probability of reaching this layer in the target.
+Reaching it depends only on other bits. The chance of using
+the local majority is $p_*(1-2^{-8m})^2$. Thus $p_F\ge p_*/16$.
+For the proposed switch bit $i$ to matter, all its $8m-1$
+siblings must be at their exceptional value. We obtain
+\[
+       \frac{2^{-t}}{128h}\le\frac{I_i(F)}{w_F}
+              \le\frac{p_*2^{1-8m}}{p_*/16}=2^{5-8m}.
+\]
+This is impossible for $t<m/4$, since $h\le d^2+d+13$ and
+$m\ge120\log d$. At least $l$ extra votes must therefore be
+read in every good layer in which a switch bit is asked.
+
+With probability at least $1/2$ on $E$ there are at least
+$J/2$ good layers and all AND bits are read, by
+\eqref{eq:missed}. Every such word reaches a leaf of
+conditional probability at most $2^{-lJ/2}$ since the
+additional tests are on bits free in $E$. The output has
+at least $2^{lJ/2-1}$ leaves. As $J=\Theta(\sqrt u)$ this
+proves the lower bound in Theorem~\ref{th:sharp}.
+
+\section{Finding the same switches from deciding inputs}\label{sec:lists}
+
+If a bit belongs to a long OR, changing it can matter only
+when every other bit of that OR is zero. The event may be
+very rare. Conditional on that event, one position can
+identify a small set containing \emph{all} its siblings.
+We can use two such sets in the same restriction, before
+testing either one.
+
+\subsection{Describing a path}
+Take
+\[
+ D_0=\ceil{\log(16s/\eps)},\qquad \eta_0=2^{-D_0-8},
+ \qquad \ell(j)=2\floor{\log(j+1)}+1 .
+\]
+The length $\ell(j)$ encodes a nonnegative integer by giving
+the number of bits after the leading one of $j+1$ in unary
+with a terminating zero, then giving those bits. Put
+$N(m,l)=\sum_{j=0}^{\min(l,m)}\binom mj$.
+
+Truncate a fresh witnessing tree at $D_0$. Break a path
+prefix into consecutive nonempty segments. Describe each
+segment from its \emph{starting} face $F$. Pay one bit for
+each answer in addition to one of the following prices for
+the set of questions. All names must be free at $F$. Write
+$I_i=I_i(F)$ and $Z_i=2X_i-1$.
+\begin{enumerate}
+\item Use at most $l$ of the $m$ free names, with
+$1\le l\le D_0$. Pay $2+\ell(l)+\ceil{\log N(m,l)}$.
+\item Specify $0\le a\le b\le D_0$ and use at most $l$
+names with $I_i\in[2^{-b},2^{-a}]$, with $1\le l\le D_0$.
+Let $m$ count the names in this interval enlarged by
+$2\eta_0$ at both ends. Pay
+\[
+     2+\ell(a)+\ell(b)+\ell(l)+\ceil{\log N(m,l)} .
+\]
+\item Give a position $i$ with $I_i\ge2^{-j}$,
+$0\le j\le D_0$. The set can use $i$ and any free $v\ne i$
+satisfying
+\begin{equation}\label{eq:bias}
+       |\E[Z_v\mid F,\ f(X)\ne f(X^{\oplus i})]|\ge3/4.
+\end{equation}
+The price is $2+\ell(j)+(2j+2)+1+32(j+1)$.
+\item Use any subset of the union from two descriptions
+of type 3, both relative to $F$. Pay two bits plus both
+prices for the names, and pay for the answers only once.
+\end{enumerate}
+The cost of a prefix is the minimum total over its
+segmentations and descriptions. A description of a path
+also gives descriptions of all its prefixes at no larger
+price by shrinking the final segment. The order inside a
+segment is irrelevant to the face reached at its end.
+
+\begin{theorem}[Local lists]\label{th:local}
+Assume the target is unate and $B$ is a nonnegative integer.
+Suppose that with probability at least
+$1-\eps/4$, a random path through the truncated witnessing
+tree costs at most $B$. A learner given this budget returns
+a fresh tree of at most $s$ leaves and error at most
+$\eps$ in time $2^{O(B+D_0)}\poly(n+1)$.
+It uses polynomially many independent uniform examples
+and succeeds with probability at least $5/6$. With an
+increasing-target promise there is a deterministic version
+using at most $(n+1)s$ membership queries. The learner
+receives no description of the paths.
+\end{theorem}
+
+\begin{proof}
+With $Y=2f(X)-1$, unateness gives
+\[
+ I_i=|\E[Y Z_i\mid F]|,\qquad
+ J_{iv}:=|\E[Y Z_i Z_v\mid F]|
+        =I_i\,|\E[Z_v\mid F,\ i\text{ pivotal}]|
+\]
+for $v\ne i$ and $I_i>0$. A bit is pivotal if flipping it
+changes the answer. Average first over $X_i$. The result
+of averaging $Y Z_i$ is the pivotal indicator times the
+orientation of $i$. Parseval gives $\sum_i I_i^2\le1$.
+
+Estimate the two displayed moments and the positive label
+frequency to error $\eta_0$ on each reached face. As in
+Section~\ref{sec:examples}, the uniform observations use
+the factor $2^{|F|}\ind_F$. By a union bound over at most
+$(n+2)^2 3^n$ terms,
+$O(4^{D_0}\eta_0^{-2}(n+1))$ samples suffice. For queries
+use parity bias at most $\eta_0/(4s)$ on the free bits.
+Multiplying a face indicator by a parity preserves its
+absolute coefficient sum of one. Summing the signed
+indicators of at most $s$ leaves therefore gives the
+claimed accuracy. Use the certificate cache for real queries.
+
+For type 2 use the estimated interval enlarged by $\eta_0$
+at each end. It contains all requested names, and its size
+is at most the $m$ used in the price. For type 3 list the
+positions of estimated influence at least $2^{-j}-\eta_0$.
+Each has true influence at least $2^{-j-1}$, so there are
+at most $2^{2j+2}$ of them. For each such anchor $i$
+take $i$ itself and all other $v$ with
+$\widehat J_{iv}\ge\widehat I_i/2$.
+The errors retain every member of~\eqref{eq:bias}, and every
+included $v\ne i$ has true conditional bias at least $1/4$.
+
+The entropy of the free word conditioned on a pivot equals
+the number of free bits plus $\log I_i$, by uniformity on
+a subset. Subadditivity bounds the sum of the individual
+entropy deficits by $\log(1/I_i)\le j+1$. A bit of bias $z$
+has entropy at most $1-z^2/(2\ln 2)$, by differentiating
+the binary entropy twice. There are therefore at most
+$32(j+1)$ included names besides $i$. Skip a list that
+violates either size cap on an inaccurate sample.
+
+Here is a decoder. Read a two-bit tag. For the first two
+types read the parameters and an index in the ordered list
+of subsets of size at most $l$, using the actual pool size
+in the length. For the third read $j$, a $(2j+2)$-bit
+position in the list of anchors and a subset mask padded
+to $1+32(j+1)$ bits. For the fourth read two such descriptions
+including their tags. Read the answers in increasing index
+order on the resulting set. Since the pools are determined
+by the observations and the current face, each segment
+decodes before the next begins.
+
+Keep all faces through depth $D_0$ with a description of
+length at most $B$. Starting at the empty face, process them
+by increasing depth, saving just the least price of arrival.
+There are fewer than $2^{B+1}$ binary strings to consider.
+At a face skip any pool whose name price exceeds the budget
+left. Otherwise enumerate subsets and answers as above,
+using at most $2^{O(B)}\poly(n+1,D_0)$ time per face.
+Nonempty segments make the depth strictly increase.
+
+Fit backwards with individual questions. Allow any test with
+both children in the table and try all divisions of each leaf
+budget, exactly as in Section~\ref{sec:fit}. For comparison,
+stop the truncated witness just before a question whose
+children cannot both be described along the path within
+the budget. The two answers have the same price because
+the last segment uses the same starting face. Thus all paths
+through any such stop are expensive. The witness now has
+error at most $s2^{-D_0}+\eps/4$. Estimating constants changes
+the loss of any tree by at most $\eta_0$, as its leaf
+probabilities sum to one. The fitted tree has error at most
+$s2^{-D_0}+\eps/4+2\eta_0<\eps$. Copying its continuations
+uses at most $s$ leaves.
+\end{proof}
+
+One can double $B$ from one until the estimated root loss
+is at most $\eps/2$. The same proof bounds the stopping
+time on the accurate event and always for the deterministic
+version. A supplied bound in Theorem~\ref{th:local} gives
+the stated time even on an inaccurate sample.
+
+\subsection{Pricing two switches}
+Consider the increasing rule
+\[
+                       AG\lor AV\lor GC
+\]
+with an OR $A$ of $w$ bits and an AND $G$ of $z$ other bits,
+where $w,z\ge1$ and $\max(w,z)+2\le D_0$.
+Neither $V$ nor $C$ uses a switch bit. They may share other
+bits with one another. Assume the probability that $V=1$ on
+entry is between $1/4$ and $3/4$.
+
+Evaluate $A$ until a one appears or its bits run out,
+then $G$ until a zero appears or its bits run out.
+At entry the influence of any OR bit is at least
+\[
+            2^{1-w}(1-2^{-z})\Pr[V=1]\ge2^{-w-2}.
+\]
+Its pivotal event forces every other OR bit to zero. For
+any AND bit the corresponding bound is
+$2^{1-z}(1-2^{-w})\Pr[V=0]\ge 2^{-z-2}$, and its siblings
+are forced to one. By type 4, every prefix of the two
+scans together costs $O(w+z)$. Both lists are made on
+entry. In particular there is no restriction on how rarely
+$C$ is one, even though after $A=0$ the rule is just $GC$.
+
+\begin{proof}[Completion of the proof of Theorem~\ref{th:sharp}]
+Use type 1 for the outer pair and for the selector controls.
+These cost $O((a+1)\log(n+2))=O(d+u)$ by the two choices
+of $a$ in Section~\ref{sec:sharp}. At each visited layer
+use the two-switch calculation. Their combined price on any
+path is $O(mJ)=O(u)$ in the case with layers. Once the
+remaining target is a single majority, use type 2 with $a=0$
+in that description. Use $l=v$ and choose $b=O(\log(v+1))$
+so $2^{-b}$ is just below the central tie probability of
+the other $v-1$ votes. Only those $v$ names have positive
+influence, and the widening does not reach zero. Hence
+$N(v,v)=2^v$ and the cost is $O(v)$. One selected bit costs
+a constant by the same argument. This accounts for every
+path in the displayed trees of size at most $s$, including
+shortcuts to constants. Thus $B=O(d+u)$ suffices in
+Theorem~\ref{th:local}. A sufficiently large absolute
+multiple of $D_0$ gives a polynomial worst-case clock.
+\end{proof}
+
+\subsection{An exact tie}
+One cannot in general identify the switch bits by taking a
+narrower interval of influences. Here is an example on
+one face. Use $w$ even, $C=1$, and let $V$ be the selector
+of Section~\ref{sec:sharp} on $w$ controls with separate
+data bits at the middle patterns. Replace the bit at one
+middle pattern by zero. Write $a_0=2^{-w}$, $b_0=2^{-z}$.
+Now $\Pr[V=1]=(1-a_0)/2$. Every OR bit and every remaining
+data bit have the same influence
+\[
+                     a_0(1-a_0)(1-b_0).
+\]
+For an OR bit require the other OR bits low, $G=0$ and
+$V=1$. For a data bit require $A=1$, $G=0$ and its address.
+To request all $w$ OR bits at once by type 2 costs
+$\Omega(w^2)$ because the pool has at least
+$\binom w{w/2}-1$ names. One anchor costs $O(w)$. This
+comparison is for one segment. A fresh interval after just
+one question can break the tie.
+
+\section{Why the number of phases matters}\label{sec:large}
+
+In the count in Lemma~\ref{le:phases}, all but $O(k)$
+questions are named inside a set of $O(d)$ positions. Why pay to say \emph{when} each
+of them is asked? The choices of times can become visible
+in the names asked outside the set. We show this happens on
+an increasing target, even if the allowable error of one fit
+is as large as half its starting minority probability plus
+the floor.
+
+\begin{theorem}\label{th:large}
+Let $m\ge2048$ and $4\le g\le m$ be integers with $m/g$
+sufficiently large. Put $b=2gm$ and take $u=b$,
+$\eps=2^{1-b}$. There are increasing targets on $2^{O(m)}$
+bits with minimum leaf count $2^{8m}\le s\le2^{26m}$
+for which the first fit has at least
+\begin{equation}\label{eq:many}
+                    \left(\frac{m}{2^{25}g}\right)^{gm}
+\end{equation}
+active faces for every $1\le t\le u$. The same holds for
+the first predictor update of Proposition~\ref{pr:predict}
+when $V\ge b$, on the event of accurate measurements.
+\end{theorem}
+
+For $t=1$ in~\eqref{eq:settings} we have $d=\Theta(b)$
+and $k=\Theta(m)$. Thus~\eqref{eq:many} costs
+$\Omega(d\log(2+k^2/d))$ in the exponent as $m/g$ grows.
+In particular take $m=g^3$ and let $g$ tend to infinity.
+Then $k\log d=o(b)$, but the required exponent is
+$\Omega(b\log b)$. For $V=\Theta(b)$ this also gives the
+order of the exponent in~\eqref{eq:predict} for the stated
+enumeration.
+
+\subsection{The lists}
+Write $B$ for $b$ control positions. Break a fixed half
+of $B$ into $m$ ordered groups $D_1,\ldots,D_m$ of $g$
+positions each. Call this a chain. Its free positions
+before step $h$ are
+\[
+       S_h=B\setminus\bigcup_{i<h}D_i,\qquad
+       n_h=|S_h|=b-g(h-1).
+\]
+At step $h$ we will name a set from a fixed list, then fix
+the positions of $D_h$ to one. The next list can have a
+different winning name depending on \emph{which} positions
+have been removed. Use
+\begin{align*}
+  p&=1/(32g),& \tau_h&=\ceil{3pn_h/2},\\
+  q_h&=\Pr[\operatorname{Bin}(n_h,p)=\tau_h],&
+  R_h&=\floor{1/(8q_h)} .
+\end{align*}
+The lists consist of sets $A_{hj}\subseteq B$ of size at
+most $m$, with indices $1\le j\le R_h$. Some indices may
+be absent. Count equal sets at different indices separately.
+Write $U_h(S)=\sum_j 2^{|A_{hj}\cap S|}$.
+
+A chain succeeds at $h$ with name $j_h$ if it meets three
+conditions.
+\begin{enumerate}
+\item Exactly one set $A=A_{h j_h}$ has $\tau_h$ hits on
+$S_h$, meaning $|A\cap S_h|=\tau_h$. All others have fewer.
+Also $A\cap D_h=\varnothing$.
+\item At least $2^{\tau_h-2}$ subsets of $A\cap S_h$ lie in
+no other set in this list.
+\item $U_h(S_i)\le64\cdot2^{\tau_h+2(h-i)}$ for $1\le i\le h$.
+\end{enumerate}
+
+\begin{lemma}\label{le:chain}
+One can fix lists for which at least~\eqref{eq:many}
+distinct words $(j_1,\ldots,j_m)$ arise from chains that
+succeed at every step.
+\end{lemma}
+\begin{proof}
+Include each control in each set independently with
+probability $p$. We will discard sets of size greater than
+$m$ without changing other indices.
+
+\smallskip
+\noindent\emph{A single chain.}
+Work at one step before discarding, dropping the index $h$
+from $n_h,\tau_h,q_h,R_h$. Let $q_d$ in this paragraph
+denote the binomial probability at $d$.
+Since $np\ge64$, Chebyshev gives $q\le4/(np)\le1/16$.
+Also $3np/2\le\tau\le8np/5$ and $\tau\le m/8$.
+Using $\binom n\tau\ge(n/\tau)^\tau$ gives
+\[
+ q\ge (np/\tau)^\tau(1-p)^n
+     \ge (5/8)^\tau \exp(-np/(1-p))\ge4^{-\tau},
+\]
+since $np/(1-p)\le(64/93)\tau<\tau\ln2$.
+It follows that $1/16\le Rq\le1/8$ and $R\le4^\tau$.
+By taking ratios in the binomial formula,
+\begin{align*}
+ q_{d+1}/q_d&\le2/3 &&(\tau\le d<n),\\
+ q_{d-1}/q_d&\le(8/5)/(1-8p/5)\le7/4 &&(1\le d\le\tau).
+\end{align*}
+
+Fix one proposed winner and condition on exactly $\tau$
+hits. The probability another set has at least $\tau$ hits
+is at most $3Rq\le3/8$. The winner meets $D_h$ with
+probability at most $g\tau/n\le1/20$. Its expected size
+is $\tau+(b-n)p\le3m/16$, so the discard probability is
+at most $3/16$.
+
+At least half the subsets of the intersection have size
+at least $\tau/2$. Each such subset is covered by another
+set with probability at most $Rp^{\tau/2}\le2^{-\tau/2}$.
+By Markov's inequality the chance that more than a quarter
+of all subsets are large and covered is at most
+$4\cdot2^{-\tau/2}\le1/16$.
+
+Let $V_i$ be the sum defining $U_h(S_i)$ with just the
+proposed winner and all other sets with fewer than $\tau$
+hits at $S_h$. Then
+\[
+       \E V_h\le 2^\tau\left(1+Rq\sum_{j\ge1}(7/8)^j\right)
+                       \le 2\cdot2^\tau .
+\]
+The additional $g(h-i)$ trials per set multiply the mean
+by $(1+p)^{g(h-i)}\le2^{h-i}$. The chance that any $V_i$
+exceeds the bound of condition 3 is at most
+$\sum_{d\ge0}(2/64)2^{-d}=1/16$.
+
+The failure bounds sum to less than $3/4$. The events of
+success with these conditions before discards are disjoint
+for different winners. Discarding oversized sets preserves
+success on each such event. We have probability at least
+$Rq/4\ge1/64$ at this step, hence at least $64^{-m}$ over
+the independent steps.
+
+\smallskip
+\noindent\emph{Two chains.}
+Let $r_h=|S_h\setminus S'_h|$. To succeed with the same
+name, some set must have exactly $\tau_h$ hits on both free
+sets. Write $r=r_h$ and again drop the step index.
+Conditional on $\tau$ hits in the first, passing to the
+second subtracts a hypergeometric count $T$ of marked
+places in $r$ draws from $n$ with $\tau$ marked, and adds
+an independent $K\sim\operatorname{Bin}(r,p)$. We have
+\[
+  \Pr[K=T]\le \E(5/4)^{K-T}
+       \le(1+p/4)^r(1-\tau/(5n))^r\le\exp(-pr/20).
+\]
+To see the middle inequality write
+$(4/5)^T=(4/5)^r(5/4)^{r-T}$ and expand the last power
+over the unmarked indicators. Any $j$ specified draws
+are all unmarked with probability at most $(1-\tau/n)^j$
+by sampling without replacement. The first conditioning
+and the choice of name cost a factor at most $Rq\le1$.
+
+For a position $i$ of the distinguished half, let $a_i$
+and $a'_i$ denote its two removal steps. The position belongs
+to just one free set in $|a_i-a'_i|$ steps. Thus
+$2\sum_h r_h=\sum_i|a_i-a'_i|$. Multiply the bounds over
+the independent lists, fix the first chain and sum over
+all second chains. Allowing arbitrary removal steps for
+each position bounds this sum by
+\[
+           \left(1+2/(\exp(p/40)-1)\right)^{gm}
+                            \le(2561g)^{gm}.
+\]
+
+There are $N=(gm)!/(g!)^m\ge(m/e)^{gm}$ chains by the
+elementary factorial bounds. Let $A$ count successes,
+$C$ ordered pairs of successes with the same word and $W$
+distinct successful words. Cauchy--Schwarz gives $A^2\le WC$.
+Taking expectations yields
+\[
+    \max W\ge \frac{(\E A)^2}{\E C}
+           \ge\frac{N64^{-2m}}{(2561g)^{gm}}
+           \ge\left(\frac m{2^{25}g}\right)^{gm},
+\]
+where the last inequality uses $g\ge4$.
+\end{proof}
+
+\subsection{Realizing the lists by one increasing target}
+Use the lists of Lemma~\ref{le:chain}. Let $X$ now denote
+the \emph{set of zero controls}. At each layer $h$ count
+the sets $A_{hj}$ containing $X$. Write $Q_h=0$ if there
+are none, $Q_h=1$ if there are at least two, and
+$Q_h=Y_{hj}$ if there is exactly one, with index $j$.
+The $Y_{hj}$ are distinct fresh bits. Turning a control high
+can only add containing sets. Thus $Q_h$ is increasing.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.78cm,y=.76cm]
+\node[emphasis,anchor=east] at (3.5,3.95) {Set};
+\foreach \x in {1,...,8}{
+  \node[helptext] at (3.25+\x,3.95) {\x};}
+\foreach \y/\lab/\pins in {3/1/{1,2,5,6},2/2/{1,3,4,8},1/3/{2,4,6,7}}{
+  \node[helptext,anchor=east] at (3.5,\y) {$A_{h\lab}$};
+  \foreach \x in {1,...,8}{
+    \draw[thinlink] (2.83+\x,\y-.39) rectangle ++(.84,.78);}
+  \foreach \x in \pins{
+    \fill[TreeTeal] (3.25+\x,\y) circle(3.4pt);}}
+\foreach \x in {1,4}{
+  \draw[dashline,rounded corners=2pt] (2.78+\x,.49) rectangle ++(.94,3.02);}
+\draw[markline,->] (11.94,2)--(12.94,2);
+\node[card,marked,anchor=west] at (13.1,2) {$Y_{h2}$};
+\node[helptext] at (7.7,-.16) {Zero controls at positions 1 and 4};
+\end{tikzpicture}
+\caption{An example of one list. Only the second row contains
+both marked positions. Adding a zero at position 5 makes
+the output zero. Removing the zero at position 4 makes two
+rows eligible and the output one.}
+\label{fig:match}
+\end{figure}
+
+Put $e_h=\tau_h+4h$ and take the target
+\begin{equation}\label{eq:example}
+ f=\maj_{16m+1}\wedge
+        \bigvee_{h=1}^m(G_h\wedge Z_1\wedge\cdots\wedge Z_{e_h}
+                                      \wedge Q_h).
+\end{equation}
+The majority, the $m$ individual bits $G_h$ and the string
+of $Z$ bits all use separate positions. Every layer uses
+an initial segment of the same string. Its length increases
+by at least three per step since $\tau_h$ drops by at most
+one. The input length is $2^{O(m)}$ by $R_h\le 4^{\tau_h}$.
+
+\begin{proof}[Proof of Theorem~\ref{th:large}]
+Setting everything else high leaves the majority.
+Its $\binom{16m+1}{8m+1}$ minimal positive inputs need
+different leaves. Each must have all its ones tested since
+losing just one changes the label. The central coefficient
+is at least $2^{16m+1}/(16m+2)\ge2^{8m}$.
+
+For the upper bound on $s$, at most $U=m2^{m/4+m}$
+possible zero sets lie inside any listed set, counting
+over the lists. Test controls in order, returning zero
+as soon as none of these assignments remains possible.
+At most $bU$ internal nodes precede the surviving complete
+assignments. At each such assignment at most one data bit
+per layer matters. A full tree of depth
+$e_m+2m+16m+1\le23m$ suffices there. Hence
+$s\le1+U(b+2^{23m})\le2^{26m}$.
+
+Take a successful chain. At each layer $a$ ask $Y_{a j_a}$
+and follow one, ask the $g$ controls of $D_a$ and follow
+ones, then ask $G_a$ and follow zero. Consider any face
+$F$ immediately before one of these tests $i$.
+Write $S=S_a\setminus D'$ for its free controls, where
+$D'\subseteq D_a$. Put $y=1$ if the current data bit
+has already been asked, zero otherwise, and $v=2^{-|S|-4a}$.
+We claim
+\begin{equation}\label{eq:ratio}
+            v/64\le p_F\le128v,\qquad I_i(F)\ge v/64 .
+\end{equation}
+All earlier layers are disabled. For $h\ge a$, layer $h$
+can contribute only with $e_h$ leading ones and $X$
+contained in one of its sets. By condition 3 its contribution
+has probability at most
+\[
+      2^{-e_h-|S|}U_h(S_a)\le64v\,2^{-2(h-a)} .
+\]
+Sum this geometric series. One is the minority label because
+it requires at least $e_a$ leading ones.
+
+For a lower bound take any unique subset from condition 2
+for the winner of layer $a$. They are all still possible
+by the avoidance of $D_a$. Require $e_a$ leading ones,
+the next $Z$ bit low if present, $G_a=1$, a positive
+majority and the chosen data bit high if free. The
+probability is at least
+\[
+      2^{\tau_a-2-|S|}2^{-e_a-1}2^{-3}=v/64 .
+\]
+Only the current layer contributes. Flipping the proposed
+data bit or $G_a$ kills it. Flipping the proposed control
+adds a zero outside the winning set and cannot create a
+new containing set. This proves~\eqref{eq:ratio}.
+
+Since $g\ge4$ we have $|S|+4a\le b+4$, so $\alpha\le v$
+and $w_F\le129v$. The influence ratio is at least
+$1/(64\cdot129)$, above $\tau$ of~\eqref{eq:threshold}.
+Also $|F|=b-|S|+2(a-1)+y$. Consequently
+\[
+ \frac{M(F)}{M(\varnothing)}
+     \ge\frac{2^{-6(a-1)-y}}{64\cdot129}
+     \ge2^{-6m-9}\ge c ,
+\]
+where the last inequality uses the lower bound on $s$.
+The length is $gm+2m\le b$. Every proposed test passes.
+Immediately before $G_m$ the face is active and contains
+all $m$ named data bits. The names identify their layers,
+so different words give distinct faces after merging.
+
+At the first predictor update the old prediction is zero.
+The squared residual mass is $p_F$ on these faces, and the
+squared flip score is $I_i(F)$. The floor is at most
+$\alpha$ and the estimates above hold throughout this range
+of floors. Both thresholds in~\eqref{eq:params2} are weaker
+than those checked for $t=1$, and the depth suffices. Thus
+on the simultaneous accuracy event for the measurements the
+same faces occur.
+\end{proof}
+
+\section{Checks and the remaining question}\label{sec:checks}
+\subsection{Reproducing the example}
+Figure~\ref{fig:spare} uses $s=28$, $\eps=1/128$ and $t=2$.
+The learner receives only these parameters, the dimension
+and a label oracle. In the first run we raise the admission
+ratios to $1/4$ for mass and $1/32$ for influence. These
+cutoffs illustrate the tradeoff and carry no general accuracy
+guarantee. In the second run we use the admission ratios of
+the proof. Table~\ref{ta:ex} records every pass that changed
+the tree. The implementation recognizes constant restrictions
+by agreement of their two extreme inputs. Both runs make 74
+membership queries.
+
+\begin{table}[ht]
+\caption{Two runs on the same eight input bits.
+Faces count newly processed restrictions across the calls
+in the pass. The last column counts errors on the full cube.}
+\label{ta:ex}
+\centering
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Cutoffs & Pass & Faces & Leaves & Depth & Mistakes \\
+\midrule
+Raised & 1 & 261 & 6  & 3 & 56 \\
+       & 2 & 678 & 18 & 5 &  8 \\
+       & 3 & 120 & 36 & 8 &  0 \\
+\midrule
+Proof & 1 & 4752 & 28 & 7 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A separate minimization on all restrictions gives the
+minimum 28. It returns one on a constant face and otherwise
+minimizes the sum of the two child sizes over all free
+tests. Checking the paths in the four trees on all inputs
+gives 1,024 predictions. In the raised run each later
+path extends its predecessor. The final tree is exact on
+the cube, though larger than the minimum.
+
+\subsection{Scope of verification}
+The supplementary programs check the membership fit on all
+199 increasing tables through four bits and compare the
+local-list fit with exact minima on the 168 increasing
+four-bit tables and 104 unate three-bit tables. A separate
+test checks 104,608 descriptions of faces. For an instance
+of the list construction with 2,048 layers, exact counting
+verifies 331,776 admissions on one representative path.
+Distinct choices of marker order in 682 disjoint triples of
+layers give different active faces there. These finite tests
+illustrate the mechanisms. The existence result in
+Lemma~\ref{le:chain} uses the probabilistic proof above.
+
+The Lean 4 development proves a finite membership theorem.
+For each finite ordered input type and valid numerical
+parameters, there is one finite sample chosen before the
+target. The fitted program using this sample meets the
+error, freshness, depth and leaf bounds for every promised
+target. The development includes a finite field construction
+of the sample, the phase count, the pruning comparison,
+optimization over the reached table, the recurrence for
+refinement and explicit bounds on entries and calls.
+The field existence proof uses classical choice. The
+asymptotic bit cost, the saving from reusing certificates,
+the learning results from random observations, the lower
+bounds, the local-list theorem and the appendix are proved
+on paper. The formal development does not assert that the
+separate Python implementations are equivalent to the Lean
+program.
+
+\subsection{What remains}
+For fixed $\eps$, the term $L\log(2L)$ in~\eqref{eq:short}
+still prevents a polynomial time bound. Given the promise of an
+increasing target, the learner already uses at most $(n+1)s$ queries.
+The difficulty is deciding which restrictions to examine.
+Theorem~\ref{th:sharp} shows why choosing one precision
+for this search cannot suffice. Theorem~\ref{th:local} would suffice if one
+could always afford suitable paths with $B=O(L+u)$.
+No such guarantee is proved here. The open question is
+whether one can spend polynomial time in the search and
+in the tree it prints, uniformly over all increasing
+targets and all allowed errors.
+
+\subsection*{Contribution}
+Nazeeh Abdul-Hadi directed the investigation, selected the
+monotone learning problem and the comparison with the exact
+query model, and required separate mathematical, computational
+and formal checks of the claims.
+
+\appendix
+\section{How many names can conditional probabilities encode?}\label{sec:capacity}
+
+Section~\ref{sec:large} uses a chain of shrinking sets.
+Here we isolate that counting problem. A distribution which
+gives some inputs extra weight, such as the minority inputs
+of Section~\ref{sec:fit}, can behave differently from a
+product of fair bits. We give a sharp bound for arbitrary
+distributions. This appendix is independent of the learner.
+
+Let $X$ be a random object on a finite space whose first $b$ bits describe a subset of
+$B=[b]$. Write $X_B$ for this subset. At stage $h$, a specified table
+depending only on the prefix gives nonnegative numbers $p_j(X)$ with
+$\sum_j p_j(X)\le1$. A prefix may also impose constraints on $X$,
+given by a decreasing sequence of events $C_{j_{<h}}$ determined by
+that prefix. Prescribing an extra bit after each name is an example.
+The empty prefix imposes no constraint.
+
+For a word to be feasible there must be hidden sets
+$B\supseteq S_1\supseteq\cdots\supseteq S_t$ such that, with
+\[
+ E_h=C_{j_{<h}}\cap\{X_B\subseteq S_h\},\qquad
+ \alpha=2^{-\ell},
+\]
+we have $\Pr(E_t)\ge2^{-k}$ and
+$\mathbb E[p_{j_h}(X)\mid E_h]\ge\alpha$ for each $h$. One may
+also require the final constraint $C_{j_{\le t}}$ in the mass test.
+In the model without extra constraints one may instead require
+$\Pr(X_B=\varnothing)\ge2^{-k}$.
+
+\begin{theorem}\label{th:capacity}
+For $b,t$ positive integers, $k,\ell\ge1$ and
+$K=\min(b,k)$, the largest possible logarithm of the number of
+feasible words is
+\begin{equation}\label{eq:capacity}
+\Theta\!\left(t\ell+
+       b\log\left(1+\frac{K\min(t,K/\alpha)}b\right)\right).
+\end{equation}
+The constants are absolute. This holds with any of the stated
+mass conventions. The lower bound uses no extra information in the
+prefix constraints and uses tables independent of the past.
+All laws and alphabets can be finite.
+\end{theorem}
+
+When $k$ is small compared with $b$ and $t$ is much larger
+than $k/\alpha$, extending the chain further pays only in
+the term $t\ell$. A single chain cannot use all its steps
+independently.
+
+\subsection{Short words}
+\begin{proof}[Proof of the upper bound]
+
+For a given chain, prefix and table there are at most $1/\alpha$
+choices at a stage. There are at most $(t+1)^b$ chains, by specifying
+the removal time of each position. Also, at any prefix, averaging
+over the original law gives every feasible next name mass at least
+$\alpha 2^{-k}$, even with its hidden set unspecified. These two
+bounds give the logarithmic upper bounds
+\begin{equation}\label{eq:naive}
+t\ell+b\log(1+t),\qquad t(\ell+k).
+\end{equation}
+If $k\ge b$, the first gives the desired order. Indeed for $t>b/\alpha$ the
+difference in the logarithms after multiplication by $b$ is at most
+$b\log(1+t/b)=O(t)$.
+
+Suppose henceforth that $k<b$. First consider $t\le k/\alpha$.
+When $kt<b$ the second bound in \eqref{eq:naive} suffices since
+$\log(1+x)\ge x$ for $0\le x\le1$. Otherwise put $w=b/t$.
+Choose one witnessing chain per feasible word. Group stages by
+\[
+                 r_h=\left\lfloor-\log\Pr(E_h)/w\right\rfloor .
+\]
+There are at most $q=1+\lfloor k/w\rfloor$ possible groups. The
+labels are nondecreasing. Record all labels, then the free set at
+the beginning of each nonempty group. There are at most
+$\binom{q+t-1}t\le2^{2t}$ label sequences, since $q\le t+1$.
+The free sets are nested and take at most $(q+1)^b$ records.
+
+At the beginning of a group the record and the decoded prefix give
+its initial event $E$. Each event in the group is contained in $E$
+and has mass at least $2^{-w}\Pr(E)$. Consequently, under the law
+conditioned just on $E$, the next name has average at least
+$\alpha 2^{-w}$. There are at most $2^{\ell+w}$ choices per step.
+The cost in bits is at most
+\[
+                     2t+b\log(q+1)+t\ell+b ,
+\]
+which gives the desired order.
+
+\smallskip
+\noindent\emph{Long words.}
+
+Now let $t>k/\alpha$. When $k^2/(\alpha b)\ge1$, use the same
+record with $w=\alpha b/k$, so $q\le1+k/\alpha\le1+t$. Otherwise
+use just one group, no set record, $w=k$ and the whole sample space
+as the reference event. In either case conditioning on the record
+and previous groups identifies a reference event $E$ containing all
+events of the current group, with
+\[
+                  \Pr(E_h)\ge 2^{-w}\Pr(E).
+\]
+The record costs $O(t+b\log(1+k^2/(\alpha b)))$ bits.
+
+Pick a feasible word uniformly. At one group, condition on the
+record and on all preceding names. For each resulting full word
+use its chosen witness to generate samples $Z_h$ during this group.
+Draw the first from the law of $X$ given its first $E_h$.
+At subsequent stages, retain the preceding sample if it lies in
+the new $E_h$. Otherwise replace it by a fresh draw given $E_h$.
+For a fixed full word each marginal is exactly the law given $E_h$,
+since the events are nested. The expected number of replacements
+within all groups together is at most
+\begin{equation}\label{eq:renew}
+\sum_{h=2}^t\left(1-\frac{\Pr(E_h)}{\Pr(E_{h-1})}\right)
+        \le \ln\frac{\Pr(E_1)}{\Pr(E_t)}\le k\ln 2 .
+\end{equation}
+
+Write $J$ for the sequence of names in the group, $Z$ for its
+sample sequence, $d$ for the group length and $N$ for its number
+of replacements. Entropies and relative entropies here are in bits
+under the specified conditioning. Use as a reference law for $Z$
+a first draw given $E$, followed at each step by retaining with
+probability $1-\alpha$ and drawing afresh given $E$ otherwise.
+It is fixed before learning $J$. We have
+\begin{equation}\label{eq:mutual}
+I(J;Z)\le c+2\alpha d+(w+\ell)\mathbb E N,
+\end{equation}
+where $c=0$ when the first event is in the record, and $c=k$ only
+in the single group without a record. To see this, upper bound
+mutual information by the expected relative entropy of the law
+of $Z$ given the \emph{full} word relative to the reference. This
+follows by including the full word in the mutual information and
+dropping the nonnegative divergence of the marginal from the
+reference. The initial draw costs at most $c$. A retention costs
+at most $-\log(1-\alpha)\le2\alpha$. For a replacement, the
+reference transition dominates $\alpha$ times the law given $E$,
+so the density ratio is at most $2^w/\alpha$. Apply the relative
+entropy chain rule.
+
+The table gives the reverse estimate
+\begin{equation}\label{eq:rev}
+\alpha H(J)\le I(J;Z)+d\,h_2(\alpha),
+\end{equation}
+where $h_2$ is binary entropy. For an individual name, condition
+also on the earlier names of the group. Write $z_j$ for the mean
+of $p_j(Z_h)$ under this conditioning. Given additionally that
+the name is $j$, its mean $r_j$ is at least $\alpha$. From $Z_h$
+output a random bit with success probability
+$\alpha p_j(Z_h)/r_j$. Passing to this bit lower bounds the
+divergence of the conditional sample law from its marginal by
+\[
+         D_2(\alpha\,\Vert\,\alpha z_j/r_j)
+                    \ge\alpha\log(1/z_j)-h_2(\alpha).
+\]
+This data processing step is just the log-sum inequality applied
+to the two outputs. Average over names. Since $\sum_jz_j\le1$,
+the expected negative log is at least the name entropy. The
+mutual information with all samples is at least that with the
+current sample. Summing by the chain rule gives \eqref{eq:rev}.
+
+Average~\eqref{eq:mutual} and~\eqref{eq:rev} over the record
+and previous names. Sum over groups and use~\eqref{eq:renew}
+together with $h_2(\alpha)/\alpha\le\ell+2$ and $k/\alpha<t$.
+This bounds the entropy of the word given the record by
+\[
+                     O(t\ell+kw/\alpha).
+\]
+Here $kw/\alpha=b$ when the record is used, and
+$kw/\alpha=k^2/\alpha$ when $k^2/(\alpha b)<1$. Adding the
+record cost gives the desired order. The argument never requires the witness
+sets to be determined by the past.
+
+\end{proof}
+
+\subsection{A cyclic construction}
+\begin{proof}[Proof of the lower bound]
+
+Constant tables admitting $2^{\lfloor\ell\rfloor}$ names per step
+give $\Omega(t\ell)$. It suffices to attain the additional term
+up to constants, since the maximum of two quantities is at least
+half their sum. If $K<128\ell$ that term is $O(t\ell)$ by
+$\log(1+x)\le x/\ln2$. Assume $K\ge128\ell$ and put
+\[
+ T=\min\left(t,\lfloor b/4\rfloor,\lfloor K/(32\alpha)\rfloor\right),
+ \qquad Q=KT/b,\qquad \lambda=K/(8T).
+\]
+It is enough to get $\Omega(b\log(1+Q))$. Indeed if $T$ is cut
+by $\lfloor K/(32\alpha)\rfloor$ the ratio of the two lengths
+is at most 64. If it is cut by $\lfloor b/4\rfloor$, replacing
+$T$ by $t$ adds at most $b\log(t/T)\le O(t)$ to the expression.
+Unused stages may have a single certain symbol.
+
+Use $m$ blocks, $R$ rounds, and a block size $r=g(R+1)$, with
+$mR\le T$, $mr\le b$, $r\le K/4$. At stage $h=(j-1)m+a$ give
+every subset of block $a$ of size $r-jg$ unnormalized weight
+$2^{-\lambda h}$. Give the empty set weight
+$2^{-\lambda(mR+1)}$. Normalize. The log inverse probability of
+the empty set is at most
+\[
+           r+\log(T+1)+\lambda(T+1)\le K ,
+\]
+since $T\le K2^\ell/32$, $K\ge128\ell\ge128$, and each layer
+has at most $2^r$ atoms.
+
+Choose an ordered
+partition into $g$-sets in each block. Remove the first part in
+each block before the first read, then its next part immediately
+after each of its reads. The current layer has exactly one
+surviving atom and the observed subset identifies it. Use a table which reports
+that subset with probability one, using separate names for
+different subsets. At lag
+$d\ge1$ the number of possible surviving atoms is at most
+\[
+            \binom r{g\lfloor d/m\rfloor}
+            \le (e(R+1))^{g\lfloor d/m\rfloor}.
+\]
+In particular this number is one or less for $d<m$. We will
+take either $R=1$ or $\lambda m\ge2g\log(e(R+1))$. In both
+cases the number at every actual future layer is at most
+$2^{\lambda d/2}$. The empty atom satisfies the same bound at
+the final lag. The conditional probability of the current name
+is therefore at least
+\[
+   \left(\sum_{d\ge0}2^{-\lambda d/2}\right)^{-1}
+      =1-2^{-\lambda/2}\ge1-2^{-2\alpha}\ge\alpha ,
+\]
+using $T\le K/(32\alpha)$ and concavity on $[0,1/2]$.
+All ordered partitions produce distinct words.
+
+For $Q\le 2^{18}$ take $m=T$, $R=1$ and
+$g=\lfloor\min(K/8,b/(2T))\rfloor$. These choices meet the
+size bounds. The number of bits read is
+$T\log\binom{2g}g\ge Tg=\Omega(\min(KT,b))$, enough in this
+bounded range of $Q$.
+
+For $Q>2^{18}$ take
+\[
+             R=\lfloor\sqrt Q\rfloor,\quad
+             m=\lfloor T/R\rfloor,\quad
+             g=\lfloor b/(2T)\rfloor .
+\]
+Here $Q\le T$ and $T\le b/4$. Consequently
+$b/8\le mr\le b$ and
+$r\le b(R+1)/(2T)\le K/4$. Also
+\[
+    \lambda m\ge K/(16R)\ge gQ/(8R)\ge2g\log(e(R+1)).
+\]
+For the last inequality use $R\ge512$ and
+$R\ge16\log(e(R+1))$. The number of words has logarithm
+\[
+       m\log\frac{r!}{(g!)^{R+1}}
+            \ge mr\log((R+1)/e)=\Omega(b\log(1+Q)).
+\]
+This proves the lower bound.
+\end{proof}
+
+
+\clearpage
+\subsection{Two blocks of four}
+Here is a small instance of the construction with weights
+divided by four between steps. Use $m=2$, $r=4$, $g=1$ and
+$R=3$. Remove one position at a time in the orders
+$1,3,2,4$ and $7,6,8,5$ in the two blocks.
+Before the first read remove $1$ and $7$. Alternate between
+blocks, removing the next position of a block immediately
+after reading it.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.94cm,y=.8cm]
+\foreach \x/\h in {0/1,1.75/2,3.5/3,5.25/4,7/5,8.75/6}{
+  \node[helptext] at (\x,3.38) {Step $\h$};}
+\node[helptext,anchor=east] at (-1.04,2.39) {Block 1};
+\node[helptext,anchor=east] at (-1.04,.96) {Block 2};
+\foreach \x/\nam/\top/\bottom in
+  {0/1/234/568,1.75/2/24/568,3.5/3/24/58,5.25/4/4/58,7/5/4/5,8.75/6/{-}/5}{
+  \ifodd\nam
+    \node[card,marked,minimum width=1.30cm] at (\x,2.39) {$\top$};
+    \node[helptext] at (\x,.96) {$\bottom$};
+  \else
+    \node[helptext] at (\x,2.39) {$\top$};
+    \node[card,marked,minimum width=1.30cm] at (\x,.96) {$\bottom$};
+  \fi}
+\end{tikzpicture}
+\caption{The free positions in each block before a read.
+A box marks the reported set. Each digit is a position.
+For example the first two reports are $\{2,3,4\}$ and
+$\{5,6,8\}$. A dash denotes the empty set.}
+\label{fig:cycle}
+\end{figure}
+
+At the first step the surviving atom counts in the six
+layers are $1,1,3,3,3,3$. Each atom in layer $h$ has
+weight $4^{7-h}$ in units of the empty atom. The first
+reported set in Figure~\ref{fig:cycle} has conditional
+probability
+\[
+       \frac{4096}{4096+1024+3(256+64+16+4)+1}
+                             =\frac{4096}{6141}.
+\]
+Every pair of orders gives a different word, since the
+successive set differences recover every removal. The
+finite check enumerates $(4!)^2=576$ words and all
+$3456$ reads. The displayed value is the smallest
+conditional probability it finds.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{repeat}
+N.~Abdul-Hadi.
+\href{https://github.com/nazeeh111/open-mathematics/blob/0f22ad99b9d6f8e4fd9c15945e6adbc7c4a669a4/problems/23-decision-tree-learning/repetition/repeat.pdf}{Learning decision trees with repeated variables}.
+Preprint, 2027.
+
+\bibitem{bounded}
+N.~Abdul-Hadi.
+\href{https://github.com/nazeeh111/open-mathematics/blob/3b1242b1ccd2593ed38eef04a2d97a456b41bfc0/problems/23-decision-tree-learning/gate-rank/bounded.pdf}{Learning monotone decision trees with bounded occurrence at every gate}.
+Preprint, 2027.
+
+\bibitem{bias}
+N.~Alon, O.~Goldreich, J.~H{\aa}stad and R.~Peralta.
+Simple constructions of almost $k$-wise independent random variables.
+Random Structures Algorithms \textbf{3} (1992), 289--304.
+\doi{10.1002/rsa.3240030308}.
+
+\bibitem{almost}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Properly learning decision trees in almost polynomial time.
+\arx{2109.00637}, 2021.
+
+\bibitem{blqt}
+G.~Blanc, J.~Lange, M.~Qiao and L.-Y.~Tan.
+Open problem: Properly learning decision trees in polynomial time?
+\href{https://proceedings.mlr.press/v178/open-problem-blanc22a.html}{Proceedings of the 35th Conference on Learning Theory},
+PMLR \textbf{178} (2022), 5619--5623.
+
+\bibitem{eh}
+A.~Ehrenfeucht and D.~Haussler.
+Learning decision trees from random examples.
+Inform.\ Comput.\ \textbf{82} (1989), 231--246.
+\doi{10.1016/0890-5401(89)90001-1}.
+
+\bibitem{hoeff}
+W.~Hoeffding.
+Probability inequalities for sums of bounded random variables.
+J.~Amer.\ Statist.\ Assoc.\ \textbf{58} (1963), 13--30.
+\doi{10.1080/01621459.1963.10500830}.
+
+\bibitem{os}
+R.~O'Donnell and R.~A.~Servedio.
+Learning monotone decision trees in polynomial time.
+SIAM J.\ Comput.\ \textbf{37} (2007), 827--844.
+\doi{10.1137/060669309}.
+
+\bibitem{wang}
+M.~Wang.
+\href{https://github.com/Lixiaoyiao/learning-theory-lean/blob/db37ce0059df11ec874ec4cff878ef4dc1ab075d/papers/09_cost_of_returning_decision_tree.pdf}{The cost of returning a decision tree under the uniform distribution}.
+Preprint, revision of 15 December 2026.
+
+\end{thebibliography}
+\end{document}

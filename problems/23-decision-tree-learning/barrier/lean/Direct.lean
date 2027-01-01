@@ -132,3 +132,4 @@ import Direct.RepeatCutAccuracy
 import Direct.RepeatLearn
 import Direct.RepeatMarkState
 import Direct.RepeatPivotAccuracy
+import Direct.FitFinite
