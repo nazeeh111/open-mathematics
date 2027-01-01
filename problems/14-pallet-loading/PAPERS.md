@@ -2,6 +2,8 @@
 
 [TOPP 55](https://topp.openproblem.net/p55) asks whether every feasible packing problem with five binary inputs has a short, efficiently checkable proof. **The general problem is open.** These research preprints address specific families, bounds and certificate formats.
 
+For the general bound in the waste, start with [twelve tiles that certify thirty-one](marked-lines.md). The [uniform tiler](uniform-stairs.md) reconstructs the rest. [Vertical cuts](phase-strands.md) give shorter certificates when a wall is below one tile area, and a different decision algorithm.
+
 Start with [the 61-bit example](replay-crossings.md) or [a packing built in ten steps](https://nazeeh111.github.io/research/pallet-loading/#sweep). For the underlying proofs, read [the signed reduction](diagonal-packets.pdf), [the sweep construction](prefix-sweeps.pdf) and [the reconstruction theorem](forced-crossings.pdf) in that order. The [uniform wall theorem](threshold.pdf) treats arbitrary residues with a separate restriction on wall length.
 
 Each title opens a PDF. The **TeX** column opens its editable source. Each **archive** contains the single source file for an independent build. These are source bundles for preparation and review. An archive link makes no claim of an arXiv submission.
@@ -19,6 +21,9 @@ Each title opens a PDF. The **TeX** column opens its editable source. Each **arc
 
 | Paper | TeX | Archive |
 |---|---|---|
+| [Marked lines and quadratic certificates for pallet loading](marked-lines.pdf) | [TeX](marked-lines.tex) | [Archive](marked-lines-arxiv.tar.gz) |
+| [What a vertical cut tells us about pallet loading](phase-strands.pdf) | [TeX](phase-strands.tex) | [Archive](phase-strands-arxiv.tar.gz) |
+| [A uniform algorithm for tiling grid regions with a rectangle in two orientations](uniform-stairs.pdf) | [TeX](uniform-stairs.tex) | [Archive](uniform-stairs-arxiv.tar.gz) |
 | [Forced crossings and short certificates for pallet loading](forced-crossings.pdf) | [TeX](forced-crossings.tex) | [Archive](forced-crossings-arxiv.tar.gz) |
 | [Diagonal packets for pallet loading](diagonal-packets.pdf) | [TeX](diagonal-packets.tex) | [Archive](diagonal-packets-arxiv.tar.gz) |
 | [Sweeping the last tile into place in binary pallet loading](prefix-sweeps.pdf) | [TeX](prefix-sweeps.tex) | [Archive](prefix-sweeps-arxiv.tar.gz) |

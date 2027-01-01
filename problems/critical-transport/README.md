@@ -2,7 +2,7 @@
 
 **A magnet and a random walk predicted all 256 ways a critical polymer could visit eight regions.** On the centered 992-site honeycomb lattice, the largest probability error for *any event built from those eight yes-or-no answers* was **0.480 percentage points**. The prediction used no fitted polymer data.
 
-[**Download the offline lab**](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/Lab.html) · [**Read the full study**](output/pdf/critical-transport.pdf) · [**Get the research package**](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/critical-transport.zip) · [Verify the results](verification.md)
+[**Download the offline lab**](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/Lab.html) · [**Read the full study**](output/pdf/critical-transport.pdf) · [**Reorder 48 seams**](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/Seams.html) · [**Get the research package**](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/critical-transport.zip) · [Verify the results](verification.md)
 
 ![A sampled self-avoiding path from a to b visits regions 2, 4 and 6. The scatter plot compares all 256 probabilities with the same predictions after discarding correlations.](media/eight-probes.png)
 
@@ -63,13 +63,27 @@ On a recursive graph, three connections can be enough. On an ordinary planar cut
 
 The second set of public forecasts followed exploratory work on other sizes. Protocols identify which predictions were prospective, which analyses used previous outcomes and which calculations were precision checks. [Experiment guide](verification.md)
 
+## The same couplings, 3,344 times the width
+
+[**Try the 48-seam experiment**](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/Seams.html) · [Read the 21-page paper](output/pdf/layered-magnets.pdf) · [Run the short rational calculation](src/forty_eight.py)
+
+Take a honeycomb Ising strip with alternating strong and weak couplings between its rows. Put a spin at the lower edge and measure its correlation with each spin along the upper edge. Divide by the sum to get a distribution of horizontal position. Its standard deviation is the width.
+
+![Alternating strong and weak seams compared with 24 strong followed by 24 weak. The relative response width rises steeply after the central 24 seams are rearranged. The total correlation remains the square root of five.](media/sorted-seams.png)
+
+In the model above, sorting **48 of the 16,777,216 seams** multiplies the width by **3,344.37**. The total correlation remains exactly $\sqrt5$. The calculation uses exact fractions. No column with millions of spins has to be enumerated. Download [Seams.html](Seams.html) to change the size and the ordering yourself.
+
+Why does changing so little matter? A walk through an alternating pattern can approach the exit without crossing a long unfavorable stretch. Put the stronger seams together and the walker can spend a very long time going back and forth. Each extra move contributes to its horizontal spread. In this family a contiguous change of order becomes relevant around the logarithm of the number of rows. The paper derives that threshold, identifies the possible limiting profiles and gives a construction for a prescribed list of surviving scales.
+
 ## A walk predicts a magnet
 
 On a straight infinite strip, let a walk try one of three directions with equal probability. At the lower boundary, record where it tries to leave. At a rejected upper exit, let it stay with probability 2/3 or move one boundary site left or right with probability 1/6 each. Multiply the probability of a specified lower exit by $\sqrt3$. Across 220 pairs this [prediction of the free Ising correlation](STRIP.md) agreed with independent spin sums to within $1.2\cdot10^{-15}$.
 
 **What failed for the polymer?** We [committed the next predictions](https://github.com/nazeeh111/open-mathematics/blob/05bfd72775131193b55faf504ecaba38e42ce263/problems/critical-transport/STRIP.md) before counting the new polymer bridges. At 12 rows the mean square of the slope was 0.78504 for whole bridges and 5.31691 for the pieces between single crossings. The combined rule missed the 5% target with a worst error of 5.3624%. The walk alone did better at 2.6867%. The measured ratio of the two moments rose from 4.1675 at two rows to 6.9090 at sixteen. The continuum value of seven motivates this comparison. [Enclosures](results/strip_bounds.csv) · [Scores](results/strip_scores.csv)
 
-**New prediction.** [Eleven walk readings predict 72 magnetic responses](LAYERS.md), including four-spin measurements after adding a layer. Check the exact readings and all the numerical forecasts before the spin test.
+**Eleven walk readings predicted 72 magnetic responses.** We [recorded the forecasts publicly](https://github.com/nazeeh111/open-mathematics/blob/a316cd7a59a327d314508e7ae4f5e4b245193c4d/problems/critical-transport/LAYERS.md) before the spin calculation. The hidden variables were six row couplings and five seam couplings. After exact reconstruction, the forecasts covered two-spin correlations and four-spin covariances, even after adding a row or weakening a seam. The separate spin calculation bounds every absolute error in the published decimals by $4.509\cdot10^{-15}$. The walk inputs were synthetic and exact. The reconstruction can be ill-conditioned with noise.
+
+[Read the test](LAYERS.md) · [All forecasts](results/layer_predictions.csv) · [Certified intervals](results/layer_bounds.csv) · [Independent integer calculation](src/layer_certificate.py) · [Show the answers one at a time](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/Seams.html)
 
 ## What the three powers would mean
 
@@ -89,6 +103,8 @@ These are working manuscripts for verification. The short papers reuse the relev
 
 | Question | Manuscript and scope |
 | --- | --- |
+| How much can the order of a few layers change? | [What can 48 seams change in a magnet?](output/pdf/layered-magnets.pdf) An exact walk, an inverse problem, a logarithmic threshold and different limiting profiles for ordered and disordered layers. |
+| Why does seven appear in polymer bridges? | [A lattice variance identity](output/pdf/lattice-bridges.pdf) A height-weighted comparison, a test for pointwise convergence and infinite-strip counts through sixteen rows. |
 | Can one infer a critical law from microscopic tables? | [When can a computer find the critical law?](output/pdf/critical-laws.pdf) A terminating calculation for monotone polynomial recursions with a primitive critical linearization. A seeded stochastic example has undecidable joint exponents despite identical marginal laws. |
 | How far sideways can a bridge move? | [Displacements and two clocks](output/pdf/bridge-slopes.pdf) A proposed transform for a single irreducible continuum bridge, an exact factor of seven in variance and a stable length clock of index 9/16. |
 | Can the length of a random curve be read from two colors? | [Changes of side](output/pdf/side-length.pdf) An argument for recovering the natural occupation measure of a simple Schramm–Loewner evolution (SLE) from grid observations. |

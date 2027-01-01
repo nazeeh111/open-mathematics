@@ -3,6 +3,8 @@
 The shortest check uses only Python 3.11 or later. Download [the complete folder as a ZIP](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/critical-transport/critical-transport.zip), unpack it and run the commands below in `critical-transport`. For a checkout of Open Mathematics, use `problems/critical-transport`. Keep assertions enabled.
 
 ```sh
+python3 -B src/forty_eight.py
+python3 -B src/layer_check.py
 python3 -B src/check_words.py
 python3 -B src/check_sides.py
 python3 -B src/check_flow.py
@@ -10,7 +12,7 @@ python3 -B src/check_doubling.py
 make stored
 ```
 
-The first script checks how the predicted visit probabilities sum over events. It adds the probabilities of the disjoint patterns directly and checks every one of the 3,072 records. It also reads the integer bounds. The second recomputes the scores from the visit and side tables, including every conditional correlation, re-evaluates the 152 bounds from the dyadic seam weights and checks all the examples used in the lab. The last two check the critical laws and the loop comparison. `make stored` runs these checks, checksums, scheduled case counts and additional consistency tests. These commands use archived inputs. To recompute the inputs themselves, see below.
+The first script verifies two exact rational variances in a 16,777,217-row system. The second compares all 72 published predictions with spin bounds. The third checks how the predicted visit probabilities sum over events. It adds the probabilities of the disjoint patterns directly and checks every one of the 3,072 records. It also reads the integer bounds. The second recomputes the scores from the visit and side tables, including every conditional correlation, re-evaluates the 152 bounds from the dyadic seam weights and checks all the examples used in the lab. The last two check the critical laws and the loop comparison. `make stored` runs these checks, checksums, scheduled case counts and additional consistency tests. These commands use archived inputs. To recompute the inputs themselves, see below.
 
 ## Three numbers to check first
 
@@ -46,6 +48,8 @@ The test and audit targets compile the transfer programs and use fresh calculati
 
 | Command | What it computes |
 | --- | --- |
+| `make layers PYTHON=.venv/bin/python` | Repeat the eleven readings, inverse reconstruction, the integer certificate on 36 pairs and 36 covariances, the reorderings and the scalar 48-seam proof. |
+| `make bridges PYTHON=.venv/bin/python` | Test the spin formula against the classical transfer and check the infinite-strip bridge bounds, the direct path tests and the height-only variance ratios. |
 | `make patterns` | Rebuild the event-error calculation from raw probability tables using standard Python. |
 | `make signs` | Re-evaluate the interval witnesses through 13 tests and the exact algebra for the sharp four-point bound. |
 | `make integer PYTHON=.venv/bin/python` | Regenerate the integer seam transfer and all chart inequalities, then prove the two-obstacle obstruction by parity, Green residuals and rational function bounds. |
@@ -61,6 +65,8 @@ For papers, add `pdflatex` with the packages listed in [style.tex](paper/style.t
 .venv/bin/python -B src/replay.py trial --through core
 .venv/bin/python -B src/replay.py trial --resume --through sides
 ```
+
+The independent strip studies have a separate replay via `.venv/bin/python -B src/replay.py striptrial --through strips`. This includes the optional width 16 calculation. Its runtime is much higher than `make bridges`.
 
 The replay makes a separate `replays/trial` directory. It copies source and job definitions, compiles locally, saves stage logs and checks the files of completed stages before resuming. It never needs to read the archived numerical results to generate predictions. Regenerated forecast hashes describe that new run. Use a different name after changing inputs. A process interrupted during an unsealed stage leaves its work available for inspection. The short checks above are preferable for a first visit.
 
@@ -80,7 +86,7 @@ The transfer uses positive sums where possible. Floating-point library choices, 
 
 ## Infinite strips
 
-The strip experiments extend the main report. The [walk and spin check](src/check_strip.py) compares two tridiagonal walk inverses to a recurrence and the predicted magnetic profile to a separate transfer of spin configurations. The [bridge forecasts](STRIP.md) use the height-one geometric sum for the single normalization of each rule. [All incoming weights](results/strip_raw.csv), [bounds](results/strip_bounds.csv) and [scores](results/strip_scores.csv) are included. The score columns are fractions. Multiply by 100 for percent. A positive signed error means an overprediction.
+The two standalone papers on [layered magnets](output/pdf/layered-magnets.pdf) and [lattice bridges](output/pdf/lattice-bridges.pdf) give proofs and error estimates. The [walk and spin check](src/check_strip.py) compares two tridiagonal walk inverses to a recurrence and the predicted magnetic profile to a separate transfer of spin configurations. The [bridge forecasts](STRIP.md) use the height-one geometric sum for the single normalization of each rule. [All incoming weights](results/strip_raw.csv), [bounds](results/strip_bounds.csv) and [scores](results/strip_scores.csv) are included. The score columns are fractions. Multiply by 100 for percent. A positive signed error means an overprediction.
 
 ```sh
 make build/bridge_strip
@@ -95,6 +101,20 @@ build/bridge_strip 1 12 > build/primary.csv
 For all optional rows use `build/bridge_strip 1 16`. The transfer enumerates partial planar pairings. At sixteen rows it uses 1,503,312 states in the single open strand sector. The bounds use positive floating operations with binary64 rounding to nearest and contraction disabled, followed by rational arithmetic. Two componentwise geometric bounds cover arbitrarily long paths outside the central columns and arbitrarily distant endpoints. A separate enumeration checks 54 finite rectangles with 86,029 paths and three impossible crossings.
 
 The [layered magnet experiment](LAYERS.md) has its own input and prediction record. Run `python3 -B src/layer_walk.py` to regenerate the eleven rational inputs and `.venv/bin/python -B src/layer_predict.py` to recover the parameters and compute the forecast from the stored readings.
+
+For the layered study, [the public forecast](https://github.com/nazeeh111/open-mathematics/blob/a316cd7a59a327d314508e7ae4f5e4b245193c4d/problems/critical-transport/LAYERS.md) predates these two calculations. [One method](src/layer_measure.py) inserts every spin into a conventional numerical transfer matrix, then subtracts the correct products for a covariance. [The certificate](src/layer_certificate.py) bounds the infinite environment using only integer operations and rational inequalities. It takes a trial positive vector and verifies a quantitative Perron bound. Neither uses the forecast to calculate the magnet. The small discrepancies in [the numerical scores](results/layer_scores.csv) differ from the guaranteed bounds against [the integer intervals](results/layer_bounds.csv) because the first comparison rounds the spin calculation as well.
+
+```sh
+python3 -B src/layer_certificate.py | diff - results/layer_bounds.csv
+python3 -B src/layer_check.py
+python3 -B src/forty_eight.py
+python3 -B src/seams.py
+node lab/test_seams.mjs
+```
+
+The second offline viewer uses exact fractions for the two variances. The displayed width is a rounded square root. The graph and 72 reveals use the same formulas and data as the paper. Its tests exercise all 425 combinations of strip and block sizes plus every reveal and a comparison to row-by-row integer iteration at smaller sizes. Run `node lab/test_seams.mjs --images` with the optional graphics package `sharp` to rasterize the actual diagrams.
+
+Two clean source replays on the research Mac returned 48 files through `sides` and 11 files through `strips`, each byte-identical to the corresponding archived file. The original archive was also extracted and its audit run. These are same-machine checks. The more expensive tensor stages were computed separately, without a second complete cold run of every tensor job.
 
 ## Evidence map
 
@@ -116,7 +136,7 @@ The [layered magnet experiment](LAYERS.md) has its own input and prediction reco
 
 - The transfer sums all admissible configurations at the stated finite sizes. It uses floating arithmetic unless explicitly identified as integer or rational. The eight-probe error enclosures assume the IEEE behavior specified in the paper. The dyadic seam proof and the negative two-obstacle result use integer comparisons. The latter uses sparse floating solves only to propose vectors and checks residuals with integers.
 - Larger signed tensor contractions have no proved bound on accumulated truncation error. Increasing the cap provides a sensitivity test. In one height calculation the sign of the excess kurtosis changed. The absolute boundary amplitude prediction at loop weight two missed by more than 10% even though the normalized profiles were close.
-- A separate reader examined selected earlier proof sections, including the continuum Gaussian and bounded-label arguments, the spherical comparison and an earlier form of the boundary inequalities. Later extensions, the ordered-crosscut argument, bridge transform, side-and-length calculation and symbolic activation results do not have that independent reading. Computational reproduction and proof checking are distinct. These manuscripts have no external peer review or formal verification.
+- An independent AI reader examined selected earlier proof sections, including the continuum Gaussian and bounded-label arguments, the spherical comparison and an earlier form of the boundary inequalities. Later extensions, the ordered-crosscut argument, bridge transform, side-and-length calculation and symbolic activation results do not have that independent reading. Computational reproduction and proof checking are distinct. These manuscripts have no external peer review or formal verification.
 - The continuum statements rely on the cited SLE and CLE constructions and estimates. The endpoint theorem treats specified preprint estimates as hypotheses. A phase diagram for arbitrary physical systems and the unrestricted planar scaling limits are outside the proved results.
 
 [Return to the study](README.md) · [Source references](paper/references.tex) · [File checksums](SHA256SUMS)

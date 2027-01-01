@@ -1,8 +1,9 @@
-"""Check the paper index, single-source archives and 61-bit drawing."""
+"""Check the paper index, single-source archives and three example drawings."""
 from pathlib import Path
 import re
 import tarfile
 
+from marked_figure import draw as draw_marked
 from packet_figure import draw
 from pinwheel_figure import drawing
 from verify_61 import check
@@ -38,10 +39,11 @@ def collection():
             raise ValueError((suffix,sorted(actual^seen)))
     check((here/"packet-example.svg").read_bytes()==draw().encode())
     check((here/"pinwheel.svg").read_bytes()==drawing().encode("utf-8"))
+    check((here/"marked-example.svg").read_bytes()==draw_marked().encode("utf-8"))
     return len(seen)
 
 
 if __name__=="__main__":
     count = collection()
     print(count,"papers | all PDF and TeX links present | all single-source archives match")
-    print("Both the 61-bit example and the 24-tile illustration match.")
+    print("The marked-line, 61-bit and 24-tile illustrations match.")

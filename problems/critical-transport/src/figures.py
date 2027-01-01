@@ -570,6 +570,71 @@ def bridgeplot():
     text(225,5,'P(slope > x)',8,gray,align='right')
     finish()
 
+def layers():
+    from forty_eight import variance
+    h=4**12+1
+    v=variance(h,0)
+    start('layers',155)
+    text(4,141,'Same seams, different order',11.5,ink,True)
+    text(4,126,'Only the central 48 positions are shown.',8.5,gray)
+    text(4,101,'Alternating',9,ink,True)
+    text(207,101,'1 ×',9.5,blue,True,'right')
+    text(4,57,'Strong, then weak',9,ink,True)
+    text(207,57,'3,344.37 ×',9.5,rust,True,'right')
+    for i in range(48):
+        x=6+i*4.24
+        for y,plus in [(78,i%2==0),(34,i<24)]:
+            line(x,y,x,y+15 if plus else y+9,sea if plus else gold,2.85)
+    key(5,7,'Strong seam',sea);key(99,7,'Weak seam',gold)
+    line(225,8,225,146,rule,.65)
+    text(245,141,'Width relative to alternating',11.5,ink,True)
+    text(245,126,'Standard deviation on a logarithmic scale',8.5,gray)
+    series,X,Y=panel(276,34,173,76,[0,12,24,36,48],[1,10,100,1000,10000],
+        yl=['1×','10×','100×','1,000×','10,000×'],yt=log10)
+    line(X(24),Y(1),X(24),Y(10000),gray,.65,True)
+    pts=[(2*n,sqrt(float(variance(h,n)/v))) for n in range(25)]
+    series(pts,rust,1.6,False)
+    for j in [0,6,12,18,24]:dot(X(2*j),Y(pts[j][1]),2.65,rust,'#FFFFFF',.6)
+    text(X(24)-5,102,'24 seams',8,gray,align='right')
+    text(362,5,'Length of the reordered block',8.4,ink,align='center')
+    finish()
+def phases():
+    start('layer-laws',141)
+    text(3,127,'Three limits for the standardized displacement',11,ink,True)
+    text(4,112,'Each curve has variance one.',8.5,gray)
+    series,X,Y=panel(25,22,260,80,[-3,-2,-1,0,1,2,3],[0,.2,.4,.6,.8])
+    data=[(blue,'Gaussian',lambda z:exp(-.5*z*z)/sqrt(2*pi)),
+          (sea,'Hyperbolic secant',lambda z:.5/cosh(.5*pi*z)),
+          (rust,'Laplace',lambda z:exp(-sqrt(2)*abs(z))/sqrt(2))]
+    for i,(col,label,fn) in enumerate(data):
+        series([(k/40,fn(k/40)) for k in range(-120,121)],col,1.4,False)
+        key(306,97-34*i,label,col)
+        text(306,86-34*i,('Drift towards the exit','Balanced homogeneous layers','Drift away from the exit')[i],8,gray)
+    finish()
+
+def renewal():
+    from fractions import Fraction
+    start('renewal',155)
+    t=rows('strip_bounds')
+    text(4,140,'At a fixed height',11.5,ink,True)
+    text(4,126,'Single-piece variance / bridge variance',8.6,gray)
+    plot,X,Y=panel(22,31,188,81,[1,4,8,12,16],[1,3,5,7])
+    pts=[(int(a['rows']),float(a['V2_lo'])/float(a['U2_hi'])) for a in t]
+    line(X(1),Y(7),X(16),Y(7),rust,1,True)
+    plot(pts,sea,1.55,True)
+    text(113,3,'Height in rows',8.3,gray,align='center')
+    line(230,4,230,145,rule,.65)
+    text(248,140,'With a height discount',11.5,ink,True)
+    text(248,126,'Same ratio bounded from height data alone',8.5,gray)
+    draw,X1,Y1=panel(267,31,184,81,[0,.2,.4,.6,.8],[1,2,3,4,5])
+    q=[(float(Fraction(r['discount'])),float(r['ratio_lo']),float(r['ratio_hi'])) for r in rows('renewal') if r['heights']=='16']
+    for x,y,z in q:
+        line(X1(x),Y1(y),X1(x),Y1(z),blue,2.25)
+        for y0 in (y,z):line(X1(x)-3.1,Y1(y0),X1(x)+3.1,Y1(y0),blue,1.05)
+        if z-y<.07:dot(X1(x),Y1((y+z)/2),2.6,blue)
+    text(357,3,'Discount per row',8.3,gray,align='center')
+    finish()
+
 if __name__=='__main__':
-    for f in (front,collar,wall,forecast,pressure,strip,angles,sph,recursive,common,height,outer,ward,words,ports,onearc,sideclock,sideplot,boundary_profiles,flowplot,gates,bridgeplot):
+    for f in (front,collar,wall,forecast,pressure,strip,angles,sph,recursive,common,height,outer,ward,words,ports,onearc,sideclock,sideplot,boundary_profiles,flowplot,gates,bridgeplot,layers,phases,renewal):
         f();print(f.__name__)
