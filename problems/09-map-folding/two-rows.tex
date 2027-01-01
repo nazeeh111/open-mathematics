@@ -1,8 +1,17 @@
+% All figures are native TikZ. No external conversion is needed.
+\newcommand{\DoNotLoadEpstopdf}{}
 \documentclass[10pt]{amsart}
 \ifdefined\pdftrailerid\pdftrailerid{}\fi
 \usepackage{amssymb,url}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta}
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\hypersetup{
+  pdftitle={A cubic algorithm for two-row map folding},
+  pdfauthor={Nazeeh Abdul-Hadi},
+  pdfsubject={Static flat foldability of fully labelled rectangular maps},
+  pdfkeywords={map folding, origami, interval parsing, dynamic programming, Lean}
+}
 \definecolor{toprow}{RGB}{23,72,119}
 \definecolor{bottomrow}{RGB}{153,60,26}
 \definecolor{seam}{RGB}{0,100,92}
@@ -33,14 +42,16 @@ Can the squares of a fully labelled $2\times n$ map be stacked
 without crossing any creases? We give an $O(n^3)$-time,
 $O(n^2)$-space algorithm for the static layer-order problem.
 The test builds on the ray method of Demaine, Liu and Morgan.
-It parses two traversals of the centre line. A signed prefix sum
-makes each balance test constant-time, so an interval needs only
-a Boolean entry in each of a fixed number of tables.
+It parses two traversals of the centre line. Signed prefix sums
+reduce each balance test to one comparison. Six bits then
+suffice for each interval.
 For soundness we synchronize the two traversals and construct
 one order of all the squares. For completeness we choose a stack
 by two successive minimizations. A parity argument rules out
 branching among steps nested at both ends. Signed counts along
-the resulting chains then force the ray pairs that recover a parse.
+the resulting chains force the ray pairs that recover a parse.
+Lean~4 verifies both directions and the cubic bound for a
+program with logarithmic word size.
 \end{abstract}
 \maketitle
 
@@ -101,12 +112,13 @@ argument in both directions. During a sweep we have to leave
 room for folds that have yet to arrive. In the reverse
 direction a given stack may be unsuitable for the drawing.
 
-Demaine's repair \cite{D} gives a sweep with reserved positions,
-a choice of stack by two minimizations, and Horn rules for
-joining strips. We use his minimizations and his parity argument
-for visits. Our route from the chosen stack is different.
-We match letters using signed counts, and recover a parse
-without first finding coordinates for a drawing. This completes
+Demaine's repair \cite{D} reserves positions during the sweep
+and chooses the stack by two minimizations. The joint proof
+\cite{J} uses these ideas and gives a corrected $O(n^9)$ strip
+algorithm by Horn inference. We use Demaine's minimizations
+and his parity argument for visits. From the chosen stack we
+match letters by signed counts and recover a parse directly,
+without finding coordinates for a drawing. This completes
 the interval approach of \cite{I}.
 
 The gain in running time comes from a simple observation.
@@ -117,13 +129,12 @@ with this limited information suffice. Section~\ref{sec:build}
 turns a parse into one stack. Sections~\ref{sec:normal}--\ref{sec:end}
 prove the converse.
 
-Other formulations address related questions. Jia and Mitani
-\cite{JM} test order extensions of a strip and filter for
-intersections. Fofonov \cite{F} classifies all labelled orders
-for period-two assignments. The box-pleated variant of Jia,
-Mitani and Uehara \cite{JMU} allows diagonal creases and leaves
-the mountain--valley labels unspecified. Our input fixes all
-labels and our question is existence.
+Arkin et al.\ \cite{AB} ask for a sequence of simple folds.
+Jia and Mitani \cite{JM} test order extensions of a strip and
+filter for intersections. Fofonov \cite{F} classifies labelled
+orders for period-two assignments. The box-pleated variant of
+Jia, Mitani and Uehara \cite{JMU} allows diagonals and leaves
+the mountain--valley labels unspecified.
 
 \subsection{Reading four squares}
 Put $I_i=[\min(X_i,Y_i),\max(X_i,Y_i)]$. We call its two
@@ -200,7 +211,8 @@ also show why the outside of a drawing must be treated separately.
     \fill[seam] (\x,\y) circle[radius=1.8pt];
   \foreach \a/\b/\y in {48/56/19,55/43/0,55/67/38}
     \draw[map arrow,seam] (\a,\y)--(\b,\y);
-  \draw[map arrow,densely dashed] (23,-2)--(23,-12) (92,36)--(92,-12);
+  \draw[map arrow,densely dashed] (23,-2)--(23,-12);
+  \draw[map arrow,densely dashed] (92,36)--(92,-12);
   \node at (78,10) {$E$};
   \node at (23,9) {$N$};
   \node at (9,19) {$W$};
@@ -229,13 +241,47 @@ also show why the outside of a drawing must be treated separately.
   }
 \end{scope}
 \end{tikzpicture}
-\caption{One order for $\mathrm{ENWS}$. On the left are the
-layer ranks and the ray diagram. Solid interior creases are
-mountains and dashed ones are valleys. On the right the pages
-share one rank scale. Open dots represent top cells and solid
-dots bottom cells. Each page passes the nonalternation test.}
+\caption{A stack for $\mathrm{ENWS}$. The grid gives the ranks.
+Solid interior creases are mountains and dashed ones are
+valleys. On the path below, $N$ and $S$ both cast rays downwards.
+The pages share a rank scale. Open dots are top cells, solid
+dots bottom cells. No two arches on a page cross.}
 \label{fig:enws}
 \end{figure}
+
+\begin{example}\label{ex:news}
+Interchange the first two letters of $\mathrm{ENWS}$.
+The resulting word $\mathrm{NEWS}$ cannot fold.
+By reversing all ranks if necessary take $q_0=1$.
+Then $I_0<I_1$, $I_3<I_4$, and $X_i<Y_i$ for $i=1,2,3$.
+Both $I_1$ and $I_3$ contain $I_2$, so one must contain the
+other. In each case four ranks already force a crossing.
+\[
+\begin{tikzpicture}[x=32pt,y=1pt,map line,every node/.style={map label}]
+\foreach \dx/\bigcol/\smallcol/\side/\ink in {0/3/1/0/bottomrow,5/1/3/1/toprow}{
+  \begin{scope}[shift={(\dx,0)}]
+  \node at (1.5,34) {$I_{\smallcol}\subset I_{\bigcol}$, page $\side$};
+  \draw[black!55] (-.22,0)--(3.22,0);
+  \draw[\ink,line width=.95pt] (0,0).. controls (0,29) and (2,29)..(2,0);
+  \draw[\ink,line width=.95pt] (1,0).. controls (1,29) and (3,29)..(3,0);
+  \foreach \i in {0,1,2,3}{
+    \ifnum\side=0
+      \fill[bottomrow] (\i,0) circle[radius=2pt];
+    \else
+      \draw[top wall] (\i,0) circle[radius=2pt];
+    \fi
+  }
+  \foreach \i in {.5,1.5,2.5}
+    \node at (\i,-11) {$<$};
+  \end{scope}
+}
+\foreach \i/\a/\b in {0/0/1,1/2/3,2/1/2,3/3/4}{
+  \node[text=bottomrow] at (\i,-11) {$Y_{\a}$};
+  \node[text=toprow] at (\i+5,-11) {$X_{\b}$};
+}
+\end{tikzpicture}
+\]
+\end{example}
 
 \section{The interval test}\label{sec:test}
 
@@ -326,14 +372,13 @@ this cap to balance zero would lose this cut.
 
 \begin{example}\label{ex:deletion}
 Why keep both occurrences of a matched ray? In Demaine's
-example $\mathrm{NENWS}$ \cite{D}, the same calculation
+example $\mathrm{NENWS}$ \cite{J}, the same calculation
 works with $NCN\in A_0$ in place of a single $C$.
 In fact $C(NCN)R\in A_0$ and appending $N$ gives
 $z=CNCNRN\in A_1$. Starting at position 8 gives
 $R\,N(R\bar z)S\,R\,S$. Deleting the middle $N$ in the
-compass word leaves $\mathrm{NEWS}$. We show in
-Section~\ref{sec:normal} why no stack can realize this shorter
-word.
+compass word leaves $\mathrm{NEWS}$, which fails by
+Example~\ref{ex:news}.
 \end{example}
 
 \begin{proposition}\label{prop:time}
@@ -387,15 +432,15 @@ One successful rule suffices for the conclusion. Within a rule
 must already be marked, and the balance is a test on the input.
 
 The same distinction matters in the strip algorithm
-\cite[Section~4.1.3]{M}. In Demaine's formulation \cite{D},
+\cite[Section~4.1.3]{M}. In Demaine's formulation \cite{J},
 attaching a neighbouring cut requires a valid join \emph{and}
 solutions at all its other active ports. The disjunction in
 the internal case of \cite[Eq.~(4.1)]{M} can bypass the join
-test. The strip algorithm also records whether the part of
-a gap seen so far is covered. Our two exterior languages
-handle the unbounded regions explicitly. The proofs below
-relate the interval table directly to the stack. They use no
-correspondence between individual entries of the two searches.
+test. The corrected scan consumes both members of each match
+and records whether the part of a gap seen so far is covered
+\cite{J}. Our two exterior languages handle the unbounded
+regions explicitly. Both algorithms decide the stack question.
+We need no correspondence between individual table entries.
 
 \section{From a parse to a stack}\label{sec:build}
 The parse has two jobs. It says which columns can be neighbours
@@ -524,8 +569,9 @@ the horizontal positions in Figure~\ref{fig:enws}.
 \end{tikzpicture}
 \caption{Synchronizing $\mathrm{ENWS}$. Each column appears twice,
 with opposite signs and the same width. Solid arches join the end
-slots of caps. Arrows indicate gaps to the bottom exterior or from
-the top exterior. The dashed pairs of letters have equal times.
+slots of caps. Arrows point away from slots with a gap to
+$\bot$ and towards slots with a gap from $\top$.
+Dashed arcs pair letters with equal times.
 The cut at $R_7$ is printed at both ends.}
 \label{fig:times}
 \end{figure}
@@ -939,14 +985,12 @@ the page matching. Laminarity makes the tests on walls tests on
 columns. In particular an interval containing $A$ has both
 walls outside $A$.
 
-We can now finish Example~\ref{ex:deletion}. For $\mathrm{NEWS}$,
-$I_2$ lies inside both $I_1$ and $I_3$. If $I_1\subset I_3$,
-the step from $I_2$ to $I_3$ leaves the arm $I_1$ of the
-first ray on page zero. Observation~1 forces $I_3\subset I_0$,
-impossible since $I_0$ and $I_1$ are disjoint. If
-$I_3\subset I_1$, apply the same argument to the last ray on
-page one, reading backwards. This proof applies to any two
-ray letters bracketing $EW$.
+Example~\ref{ex:news} works with \emph{any} two rays
+bracketing $EW$. Again $I_2$ lies inside both $I_1$ and $I_3$.
+If $I_1\subset I_3$, the step from $I_2$ to $I_3$ leaves
+the arm $I_1$ of the first ray. Observation~1 forces
+$I_3\subset I_0$, impossible since $I_0$ and $I_1$ are
+disjoint. For $I_3\subset I_1$ read backwards.
 
 \subsection{Bands and visits}
 A \emph{band} is a consecutive string of wall positions containing
@@ -1887,37 +1931,77 @@ Proposition~\ref{prop:time} supplies the bounds.
 \end{proof}
 
 \section*{Scope and verification}
-The result concerns final stacks of fully labelled unit grids.
-It gives no test for a prescribed motion or a partially labelled
-map. With two rows the seam pairs all squares. With three, the
-two seam matchings share the middle row and we lose the single
-laminar family of intervals.
+We test final stacks of fully labelled unit grids. A prescribed
+motion or a partial assignment is a different problem.
+With two rows the seam pairs all squares. With three, the two
+seam matchings share the middle row and no longer give a single
+laminar family.
 
-Lean~4 verifies that the executable chart accepts precisely $L_2$
-on all bit strings. It separately proves membership in $\mathrm P$
-on a deterministic one-tape machine with the input convention
-of \cite{A}. The polynomial machine clock need not be cubic.
+Lean~4 verifies both directions on all bit strings. It also
+proves membership in $\mathrm P$ on a deterministic one-tape
+machine with the input convention of \cite{A}. The polynomial
+machine clock need not be cubic.
 
-For $m=2n$ the chart has $m$ rows of $2m+1$ addresses.
-Charge a visit to every candidate even if a scan could stop
-early. After a successful local check the exact charge is
+The two time counts in the formalization have different units.
+First let $m=2n$. The chart has $m$ rows of $2m+1$ addresses.
+Charge every candidate even if a scan could stop early.
+After a successful local test the number of visits is exactly
 \[
-                 4m^3+3m^2+n+1 .
+                    4m^3+3m^2+n+1 .
 \]
-Indeed the local and prefix passes cost $n$ and $2m+1$.
-Allocating the rows and visiting their addresses costs $m(2m+2)$.
-At length $j$ precisely $2m+1-j$ intervals fit, each with six
-scans of $j$ positions. Sum over $0\le j<m$ and add $m^2$ for
-the cuts. Figure~\ref{fig:enws} costs $4306$ visits. Lean verifies
-this count. Proposition~\ref{prop:time} gives the word RAM bound,
-independently of the compiler and allocator.
+The local and prefix passes cost $n$ and $2m+1$. Setting up
+the rows and visiting their addresses costs $m(2m+2)$.
+At length $j$ precisely $2m+1-j$ intervals fit, each with
+six scans of $j$ positions. Sum over $0\le j<m$ and add $m^2$
+for the cuts. Figure~\ref{fig:enws} costs $4306$ visits.
 
-Lean also verifies a flat array implementation. For length $j$
-and start $i$, store six bits at address $j(2m+1)+i$.
-Follow the chart by the $2m+1$ prefix sums, adding $2m$ to
-each so that it lies between $0$ and $4m$. The two arrays
-occupy $(m+1)(2m+1)=8n^2+6n+1$ words. If $1\le n<2^k$,
-then $2k+4$ bits suffice for each address and stored value.
+Second, Lean counts word operations for an explicit program.
+It packs six bits at address $j(2m+1)+i$ for length $j$ and
+start $i$. Adding $2m$ to each prefix sum puts it in $[0,4m]$.
+Together the two arrays use $(m+1)(2m+1)$ words.
+For an input of $N$ bits the program uses
+$2\lfloor\log_2(N+1)\rfloor+10$ bits per word.
+It evaluates even unused alternatives, padding each inner
+scan to $2m+1$ iterations. Lean checks the intermediate
+values, array bounds and an $O((N+1)^3)$ operation bound.
+The count concerns this program and its word instructions,
+independently of the Lean compiler and runtime.
+
+\subsection*{Two ways to write the same map}
+The joint development \cite{J} proves the complexity classification
+on multitape machines. It supplies the width, groups the horizontal
+creases before the vertical ones, and uses 1 for a mountain.
+For the map in Figure~\ref{fig:enws} the change is
+\[
+ \mathtt{1110101111010}
+ \quad\longleftrightarrow\quad
+ \bigl(5,\underbrace{\mathtt{01100}}_{\text{seam}}\,
+         \underbrace{\mathtt{0000}}_{\text{top row}}\,
+         \underbrace{\mathtt{0101}}_{\text{bottom row}}\bigr).
+\]
+Read the same edge at its new position and complement its bit.
+This keeps the direction of every comparison. Each pair of
+creases still lies on the same side exactly when it did before.
+Thus the very same rankings work in both directions.
+
+The code for the pair begins with $n$ copies of $\mathtt{11}$
+and one $\mathtt{0}$. Each label $b$ contributes $\mathtt{1}b\mathtt{0}$.
+For two rows the length is $2n+1+3(3n-2)=11n-5$.
+The length determines the only possible width. Check the entire
+code by reading the data bits and encoding them again. For three
+rows the analogous length is $17n-8$. Both translations take
+linear time with arrays. Lean verifies polynomial-time one-tape
+translations, including rejection of malformed codes. It proves
+the two- and three-row classifications in both encodings.
+
+The direct comparison with the strip method uses only its
+final predicate. The first words that survive both shortcuts
+of \cite{J} have the form $aEbWc$ with $a,b,c\in\{N,S\}$.
+Indeed a reduced word requiring search starts and ends at rays
+and has an $E$ before a nonadjacent $W$, with no adjacent $EW$.
+At length five the intervening letter must be a ray. Both
+methods accept six of these eight words. The exceptions are
+$\mathrm{NESWN}$ and $\mathrm{SENWS}$.
 
 \subsection*{Acknowledgments}
 I thank Erik D. Demaine for sharing his repair of the two
@@ -1926,33 +2010,43 @@ check of the two-row algorithm alongside the three-row theorem.
 OpenAI Codex assisted with the mathematical arguments, Lean
 formalization, experiments and exposition.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 \bibitem{A} N. Abdul-Hadi, \emph{Flat foldability of three-row
-maps is NP-complete}, preprint, revision 1.0.1, 2026.
-\url{https://doi.org/10.5281/zenodo.25297019}.
+maps is NP-complete}, preprint, version 1.0.1, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/47576d11cd24ff189a96d3ca8fe4b839f7ae5b49/problems/09-map-folding/grid-hardness.pdf}{\nolinkurl{github.com/nazeeh111/open-mathematics}},
+problem 09, revision \texttt{47576d11}.
 \bibitem{I} N. Abdul-Hadi, \emph{An interval test for two-row
-map folding}, working paper and Lean sources, 2026,
-\url{https://github.com/nazeeh111/open-mathematics},
+map folding}, working paper and Lean sources, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/tree/89cedcaa7db3d226a13aa961950437c2499d49ae/problems/09-map-folding}{\nolinkurl{github.com/nazeeh111/open-mathematics}},
 problem 09, revision \texttt{89cedcaa}.
+\bibitem{J} N. Abdul-Hadi, E. D. Demaine, R. Uehara and Y. Uno,
+\emph{Map Folding Complexity in Lean}, formal proofs and
+illustrated guide, 2026, revision \texttt{a8e094c1}.
+\href{https://github.com/edemaine/lean-mapfolding/tree/a8e094c1c2a65634d0bfc2f6332c916cdc3f1342}{\nolinkurl{github.com/edemaine/lean-mapfolding}}.
+\bibitem{AB} E. M. Arkin, M. A. Bender, E. D. Demaine,
+M. L. Demaine, J. S. B. Mitchell, S. Sethia and S. S. Skiena,
+\emph{When can you fold a map?}, Comput. Geom. \textbf{29}
+(2004), 23--46. \href{https://doi.org/10.1016/j.comgeo.2004.03.012}{\nolinkurl{doi:10.1016/j.comgeo.2004.03.012}}.
 \bibitem{D} E. D. Demaine, personal communication on the
 two-row map folding algorithm, 2026.
 \bibitem{F} M. Fofonov, \emph{Exact labelled layer-order
 classification for period-$2$ mountain--valley assignments on
-$2\times 2k$ maps}, 2026, \url{https://arxiv.org/abs/2609.16776}.
+$2\times 2k$ maps}, 2026, \href{https://arxiv.org/abs/2609.16776}{\nolinkurl{arXiv:2609.16776}}.
 \bibitem{JM} Y. Jia and J. Mitani, \emph{Algebraic characterization
 of $2\times n$ map foldability via order extensions of $1\times 2n$
 strips}, JP J. Algebra Number Theory Appl. \textbf{65} (2026),
-419--439. \url{https://doi.org/10.17654/0972555526022}.
+419--439. \href{https://doi.org/10.17654/0972555526022}{\nolinkurl{doi:10.17654/0972555526022}}.
 \bibitem{JMU} Y. Jia, J. Mitani and R. Uehara, \emph{Efficient
 algorithm for $2\times n$ map folding with a box-pleated crease
 pattern}, J. Inf. Process. \textbf{28} (2020), 806--815.
-\url{https://doi.org/10.2197/ipsjjip.28.806}.
-\bibitem{MIT} MIT 6.849, \emph{Geometric Folding Algorithms},
-project list, Fall 2010, and Lecture~1, p.~9, Fall 2020.
-\url{https://courses.csail.mit.edu/6.849/fall10/project.html},
-\url{https://courses.csail.mit.edu/6.849/fall20/lectures/L01.pdf}.
+\href{https://doi.org/10.2197/ipsjjip.28.806}{\nolinkurl{doi:10.2197/ipsjjip.28.806}}.
+\bibitem{MIT} Massachusetts Institute of Technology, 6.849,
+\emph{Geometric Folding Algorithms},
+\href{https://courses.csail.mit.edu/6.849/fall10/project.html}{Fall 2010 project list}
+and Fall 2020 lecture notes, Lecture~1, p.~9.
+\href{https://courses.csail.mit.edu/6.849/fall20/lectures/L01.pdf\#page=9}{\nolinkurl{courses.csail.mit.edu/6.849/fall20/lectures/L01.pdf}}.
 \bibitem{M} T. Morgan, \emph{Map Folding}, M.Eng. thesis,
 Massachusetts Institute of Technology, 2012.
-\url{https://erikdemaine.org/theses/tmorgan.pdf}.
+\href{https://erikdemaine.org/theses/tmorgan.pdf}{\nolinkurl{erikdemaine.org/theses/tmorgan.pdf}}.
 \end{thebibliography}
 \end{document}

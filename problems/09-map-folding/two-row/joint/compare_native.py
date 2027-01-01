@@ -70,7 +70,8 @@ def run(repo, out):
     paths.extend(str((repo/p).resolve()) for p in lake('printenv','LEAN_PATH').split(os.pathsep) if p)
     env = dict(os.environ,LEAN_PATH=os.pathsep.join(paths),LEAN_NUM_THREADS='1')
     cmd = [str(lean),'-j1','-M12288','-DwarningAsError=true']
-    for name in ['MapFrame','JointPredicate','SharedCode','CheckEncoding','SixColumns']:
+    modules = ['MapFrame','JointPredicate','SharedCode','Filtered','CheckEncoding']
+    for name in modules+['SixColumns','NativeReplay']:
         target = out/(name+'.lean')
         if name=='JointPredicate':
             target.write_text('import MapFolding.Abstract\n')
@@ -78,9 +79,10 @@ def run(repo, out):
             target.write_bytes((ROOT/'lean'/'MapFrame.lean').read_bytes())
         else:
             target.write_bytes((HERE/(name+'.lean.in')).read_bytes())
-        if name!='SixColumns':
+        if name in modules:
             subprocess.run([*cmd,'-o',name+'.olean',target.name],
                            check=True,env=env,cwd=out)
+    subprocess.run([*cmd,'--run','NativeReplay.lean',*modules],check=True,cwd=out,env=env)
     samples = six_columns()
     data = ''.join(x+'\n' for x,_ in samples.values())
     result = subprocess.run([*cmd,'--run','SixColumns.lean'],input=data,

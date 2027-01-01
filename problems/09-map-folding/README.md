@@ -2,14 +2,14 @@
 
 **Two rows have a cubic test. Adding a third row makes the problem NP-complete.** In both cases the input lists the mountain and valley labels. The question is whether the cells fit in one stack respecting those labels, with no two hinges crossing on the same side of the folded square.
 
-[Try a map](https://nazeeh111.github.io/research/map-folding/) · [Two-row paper](two-rows.pdf) · [Three-row paper](grid-hardness.pdf) · [Lean theorems](lean/TwoRows.lean) · [Joint kernel replay](joint-replay.md)
+[Try a map](https://nazeeh111.github.io/research/map-folding/) · [Two-row paper](two-rows.pdf) · [Three-row paper](grid-hardness.pdf) · [Lean theorems](lean/MapClassification.lean) · [Joint kernel replay](joint-replay.md)
 
 | Fully labelled grid | Static recognition | Evidence |
 | --- | --- | --- |
-| 2 × n | $O(n^3)$ time and $O(n^2)$ words on a word RAM | [Proof guide](two-rows.md) · [Executable](lean/CyclicChart.lean) · [Flat array](lean/FlatChart.lean) · [Exact scheduled count](lean/ExactVisits.lean) |
+| 2 × n | $O(n^3)$ time and $O(n^2)$ words on a word RAM | [Proof guide](two-rows.md) · [Executable](lean/CyclicChart.lean) · [Six bits per interval](lean/FlatChart.lean) · [Word operations](lean/RAMExact.lean) |
 | 3 × n | NP-complete, even with both seam strings fixed | [Physical statement](lean/PhysicalClassification.lean) · [Reduction and checks](verification.md) |
 
-Both heights use the same [bit convention](lean/HeightLanguage.lean) and [one-tape complexity classes](lean/MachineCompleteness.lean). Lean proves the two classifications, correctness of both two-row implementations, the scheduled loop count and the array bounds. The RAM cost of one visit and the comparison with textbook NP are written arguments.
+The two results use the same [physical definition](lean/TwoRows.lean) and [one-tape machines](lean/MachineCompleteness.lean). Lean proves the [cubic bound for a finite-word program](lean/MapClassification.lean) and the [classification for both input encodings](lean/FrameDichotomy.lean). The three-row paper explains how the machine definitions correspond to textbook P and NP.
 
 ## Two rows
 
@@ -19,7 +19,9 @@ The order shown here folds. But one cannot simply remove a marker from a longer 
 
 The algorithm records which parts of a walk around the seam can bound a gap. The key saving is that the letters themselves determine the signed balance of the gap. The converse proof chooses a stack with no branching among steps nested at both ends. Its nested pairs recover a successful parse.
 
-[Read the 25-page paper](two-rows.pdf) · [LaTeX](two-rows.tex) · [arXiv source](two-rows-arxiv.tar.gz) · [Offline proof and examples](two-rows-replay.tar.gz) · [Attribution and prior work](two-rows.md#earlier-work-and-credit)
+The [joint work of Nazeeh Abdul-Hadi, Erik D. Demaine, Ryuhei Uehara and Yushi Uno](https://github.com/edemaine/lean-mapfolding/tree/a8e094c1c2a65634d0bfc2f6332c916cdc3f1342) gives the full classification for fixed and variable heights. Its two-row solver joins strips by Horn inference. The [comparison](two-rows.md#two-algorithms-for-the-same-stack) explains what the interval test shares with that solver and how to translate the input.
+
+[Read the 26-page paper](two-rows.pdf) · [LaTeX](two-rows.tex) · [arXiv source](two-rows-arxiv.tar.gz) · [Offline proof and examples](two-rows-replay.tar.gz) · [Attribution and prior work](two-rows.md#earlier-work-and-credit)
 
 Run the decision and construct a checked stack with Python 3.10 or later from this directory.
 
@@ -62,7 +64,7 @@ The [review record](review.md) documents Nazeeh Abdul-Hadi’s contributions, th
 
 Lemma 4.4 now specifies that both paths alternate between the **same two matching pages**. The application uses the two longitudinal pages. In Theorem 3.1 the proof now skips zero-weight source vectors before allocating any nodes. On a page switch it also skips a zero point evaluation. Both checks were already in the implementation. Neither change alters the results or the software.
 
-The companion abstract in the original `map-folding-v1.0.0` source tree incorrectly said that unrestricted recognition remained open. The separate counting release had already removed that sentence. The revised paper cites the three-row NP-completeness proof. See the [revised companion](https://github.com/nazeeh111/open-mathematics/releases/tag/three-row-map-folds-v1.0.1).
+The companion abstract in the original `map-folding-v1.0.0` source tree incorrectly said that unrestricted recognition remained open. The separate counting release had already removed that sentence. The revised paper cites the three-row NP-completeness proof. See the [tagged revision of the companion](https://github.com/nazeeh111/open-mathematics/releases/tag/three-row-map-folds-v1.0.1).
 
 Bern and Hayes’s [1996 proof](https://www.osti.gov/biblio/416799) for general crease patterns contained errors. Akitaya, Cheung, Demaine, Horiyama, Hull, Ku, Tachi and Uehara identified the faulty 45° crossover and the incorrect seven-layer bound in [*Box Pleating Is Hard*, §3](https://erikdemaine.org/papers/BoxPleatingHard_JCDCGG2015full/paper.pdf#page=5). [Their paper](https://erikdemaine.org/papers/BoxPleatingHard_JCDCGG2015full/) gives corrected hardness proofs for assigned and unassigned patterns using box pleating. The three-row reduction uses a fully creased square grid with every mountain or valley prescribed.
 
@@ -329,7 +331,7 @@ For a prescribed pair of nine-column strip orders, some interior cut is necessar
 
 ### Three rows
 
-For the revision with the clarified hypothesis use the [1.0.1 release](https://github.com/nazeeh111/open-mathematics/releases/tag/map-folding-v1.0.1). The [original PDF](https://github.com/nazeeh111/open-mathematics/blob/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/09-map-folding/grid-hardness.pdf) is preserved with its archival citation.
+For the revision with the clarified hypothesis use the [1.0.1 tag](https://github.com/nazeeh111/open-mathematics/releases/tag/map-folding-v1.0.1). The [original PDF](https://github.com/nazeeh111/open-mathematics/blob/a74b35411980e7a84a0ff5a30eed9ea5ec312ae7/problems/09-map-folding/grid-hardness.pdf) is preserved with its archival citation.
 
 ```bibtex
 @misc{AbdulHadi2026MapFoldingRevised,

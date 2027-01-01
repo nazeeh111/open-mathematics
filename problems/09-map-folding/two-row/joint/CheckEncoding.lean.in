@@ -1,4 +1,5 @@
 import SharedCode
+import Filtered
 import MapFolding.HornCorrectness
 
 /-!
@@ -63,13 +64,13 @@ theorem horn_input (n : Nat) (a : List Bool) :
         ∃ w, (mapOf n a).junctions=some w ∧ HornAccepts (Preprocess.core w) := by
   rw [stack_input,flatFoldable_iff_horn]
 
-/-- An alternative implementation for testing the joins. The uncached
-    search tries the same openings without allocating the dense cache. -/
-theorem uncached_input (n : Nat) (a : List Bool) :
+/-- The comparison checks every admissible opening. It reuses the
+    public uncached recurrence on a provably sufficient list of cuts. -/
+theorem filtered_input (n : Nat) (a : List Bool) :
     onBits 2 (encMap (n+1,a)).toArray ↔
       a.length=Common.labelCount 2 (n+1) ∧
-        ∃ w, (mapOf n a).junctions=some w ∧ solveWord (Preprocess.core w)=true := by
-  simp only [horn_input,← solveWordCached_iff_horn,solveWordCached_eq]
+        ∃ w, (mapOf n a).junctions=some w ∧ Filtered.test (Preprocess.core w)=true := by
+  simp only [horn_input,Filtered.exact_result,← solveWordCached_iff_horn,solveWordCached_eq]
 
 theorem fast_input (n : Nat) (a : List Bool) :
     (onBits 2 (encMap (n+1,a)).toArray ↔
@@ -81,6 +82,6 @@ theorem fast_input (n : Nat) (a : List Bool) :
 #print axioms exact_code
 #print axioms native_input
 #print axioms horn_input
-#print axioms uncached_input
+#print axioms filtered_input
 #print axioms fast_input
 end MapFormats.Public

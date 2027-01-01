@@ -1,12 +1,12 @@
 # A cubic algorithm for two-row map folding
 
-[Read the paper](two-rows.pdf) · [Try a map](https://nazeeh111.github.io/research/map-folding/) · [Lean statements](lean/TwoRows.lean) · [Reproduce the proof](joint-replay.md)
+[Read the paper](two-rows.pdf) · [Try a map](https://nazeeh111.github.io/research/map-folding/) · [Lean statements](lean/MapClassification.lean) · [Reproduce the proof](joint-replay.md)
 
 Can ten squares fit in one stack if all thirteen creases have prescribed directions? For the map below the answer is **yes**. Each cell shows its position, starting at zero at the bottom. Follow any crease to the arch joining its two numbers. On each line the arches nest or are disjoint.
 
 [![The ENWS map with final ranks 4, 3, 5, 0, 9 above 1, 2, 6, 7, 8, with the three noncrossing pages.](two-row/figures/pages.png)](https://nazeeh111.github.io/research/map-folding/)
 
-The decision takes **cubic time and quadratic space** on a word RAM. A separate Lean theorem puts the same language in deterministic polynomial time on a single tape. In this model, [adding a third row makes recognition NP-complete](grid-hardness.pdf). Both questions concern the existence of a final stack. A prescribed folding motion is outside their scope.
+Lean verifies **cubic time and quadratic space** for an explicit word RAM program. A separate Lean theorem puts the same language in deterministic polynomial time on a single tape. In this model, [adding a third row makes recognition NP-complete](grid-hardness.pdf). Both questions concern the existence of a final stack. A prescribed folding motion is outside their scope.
 
 ## Check one assignment
 
@@ -57,7 +57,26 @@ Each row reserves 21 positions for starts 0 through 20. Only an empty interval c
 ### Two small traps
 
 * The five-column map `ENWS` folds, despite the discussion on [pages 20–21 of Morgan’s thesis](https://erikdemaine.org/theses/tmorgan.pdf#page=20). [The physical ranks](lean/ENWS.lean) and [an interval derivation](lean/ENWSTrace.lean) are independent certificates.
-* Deleting the middle N of `NENWS` leaves `NEWS` and changes the answer. In `NEWS` the middle column must lie inside both neighbors. Whichever of those two neighbors contains the other, a row link must cross one of the outer ray links. [ArticleExamples](lean/ArticleExamples.lean) proves this obstruction on the pages and supplies an explicit parse of the longer word.
+* Deleting the middle N of `NENWS` leaves `NEWS` and changes the answer. In `NEWS` the middle column must lie inside both neighbors. Whichever of those two neighbors contains the other, a row link must cross one of the outer ray links. [The two forced crossings](two-rows.pdf#page=3) show why both choices fail. [ArticleExamples](lean/ArticleExamples.lean) proves the obstruction on the pages and supplies an explicit parse of the longer word.
+
+## Two algorithms for the same stack
+
+The [joint project](https://github.com/edemaine/lean-mapfolding/tree/a8e094c1c2a65634d0bfc2f6332c916cdc3f1342) of Nazeeh Abdul-Hadi, Erik D. Demaine, Ryuhei Uehara and Yushi Uno uses [Horn inference](https://github.com/edemaine/lean-mapfolding/blob/a8e094c1c2a65634d0bfc2f6332c916cdc3f1342/Algorithm.md). A rule can attach a strip once its joining edge is legal and all its required subtrees are available. A different rule can supply another way to fill the same gap. In the interval test the same “all within one rule, any successful rule” logic occurs at a split. The objects being joined differ. There is no assumed correspondence between individual entries.
+
+Both proofs meet at the **order of the squares**. The joint proof passes through a ray diagram. The interval proof recovers the pairings directly from a carefully chosen order. The joint cached search has an $O(n^9)$ work bound and shortcuts for small or easily reduced maps. The interval chart uses $O(n^3)$ word operations without needing those shortcuts.
+
+### Writing ENWS in either format
+
+The joint project gives the width explicitly, puts the horizontal creases first and writes a mountain as 1. Read the same physical edges in that order and flip their bits.
+
+| Format | Width | Labels |
+| --- | --- | --- |
+| Original | Inferred from the 13 bits | `1110101111010` |
+| Grouped | 5 | Seam `01100`, top row `0000`, bottom row `0101` |
+
+For example, the first seam crease is a valley. It is the second bit of the original word and the first of the grouped labels. That one comparison still puts rank 1 below rank 4. [Lean checks that every ranking is preserved](lean/LabelOrder.lean).
+
+The actual [multitape input](https://github.com/edemaine/lean-mapfolding/blob/a8e094c1c2a65634d0bfc2f6332c916cdc3f1342/MapFolding/Abstract.lean) also encodes the width and tags the labels. A width of five gives ten ones and a zero. Each data bit $b$ is then written as $1b0$. The resulting 50 bits encode exactly the same map. The [one-tape classification](lean/FrameDichotomy.lean) also handles arbitrary strings, rejecting broken tags, missing labels and zero width. [Run the conversion and both proofs](joint-replay.md#compare-the-two-algorithms).
 
 ## Theorems and implementation
 
@@ -71,7 +90,10 @@ Start with [TwoRows.lean](lean/TwoRows.lean). For every binary word, `TwoRows.fi
 | Where is the algorithm? | [Bounded rules](lean/CapCell.lean), [their converse](lean/CapFill.lean), [exterior pieces](lean/EndCell.lean), [array construction](lean/ChartRows.lean), [executable decision](lean/CyclicChart.lean) |
 | Where do the two directions meet? | [Soundness](lean/WordSound.lean), [fork elimination](lean/ClearOrder.lean), [partners](lean/ChainPairs.lean), [cut construction](lean/CleanCuts.lean), [completeness](lean/ClassificationTwo.lean) |
 | How much fits at one address? | [Six-bit chart and biased sums](lean/FlatChart.lean) |
-| What is the time bound? | [Exact loop charge](lean/ExactVisits.lean), [machine clock](lean/BoundaryTarget.lean), [both heights](lean/TwoRows.lean) |
+| What is the time bound? | [Word instructions](lean/RAMCode.lean), [safety](lean/RAMSafety.lean), [exact count](lean/RAMExact.lean), [one-tape clock](lean/BoundaryTarget.lean) |
+| Where are the final theorems? | [Raw input and cubic bound](lean/MapClassification.lean), [both encodings](lean/FrameDichotomy.lean) |
+
+The [word program](lean/MapClassification.lean) uses two arrays. ENWS needs 21 prefix sums and 210 six-bit entries, so the total capacity is 231 words. The [ordinary chart](lean/ExactVisits.lean) schedules 4,306 visits, including setup and tests. The [counted program](lean/RAMExact.lean) expands even unused alternatives and pads its loops. Its exact count of 145,476,350 word operations on ENWS is useful for auditing the cubic bound. For running examples, use the ordinary chart.
 
 The formal arguments and the paper use different presentations in places. For example, the paper counts labelled events on trees and a multigraph. Lean uses finite parity identities on sets of gates. Both routes establish that a suitable witness has no fork.
 
@@ -81,6 +103,6 @@ The polynomial result predates this work. [MIT’s project list](https://courses
 
 Demaine’s repair supplies the idea of reserving space, the two successive minimizations and the parity of visits. He also suggested checking two rows formally alongside the three-row theorem. The present work completes the [earlier interval method](https://github.com/nazeeh111/open-mathematics/blob/89cedcaa7db3d226a13aa961950437c2499d49ae/problems/09-map-folding/two-rows.pdf) with a direct proof from stacks to interval parses and a cubic implementation. The paper is self-contained. It uses no unpublished source files.
 
-In the strip search, a valid join and all its other required ports must succeed together. The disjunction in [equation (4.1)](https://erikdemaine.org/theses/tmorgan.pdf#page=34) can bypass the join. The [Appendix A scan](https://erikdemaine.org/theses/tmorgan.pdf#page=55) must advance after a match and check the final upper marker. The interval proof gives an independent route from the fully labelled input to the answer. It does not identify table entries with strip states or certify the literal thesis pseudocode.
+In the strip search, a valid join and all its other required ports must succeed together. The disjunction in [equation (4.1)](https://erikdemaine.org/theses/tmorgan.pdf#page=34) can bypass the join. The [Appendix A scan](https://erikdemaine.org/theses/tmorgan.pdf#page=55) must advance after a match and check the final upper marker. A partially exposed gap also needs a coverage flag. The [joint comparison with Morgan](https://github.com/edemaine/lean-mapfolding/blob/a8e094c1c2a65634d0bfc2f6332c916cdc3f1342/Morgan.md) gives examples of the corrections. Both proofs concern the mathematical problem. Neither asserts correctness of the pseudocode as printed.
 
 Nazeeh Abdul-Hadi directed the investigation, specified the shared input and machine model, requested independent challenges and brought the earlier interval work together with Demaine’s repair. OpenAI Codex developed the arguments, formalization, software and exposition under that direction. Separate Codex reviews tested the mathematics, code and statement. This is a research preprint. The [verification record](joint-replay.md) distinguishes proof, computation and review.

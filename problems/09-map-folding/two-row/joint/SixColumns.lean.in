@@ -2,7 +2,7 @@ import CheckEncoding
 
 /-! Evaluate the public joint solver on the width-six comparison set.
     When preprocessing needs a genuine search, evaluate all necessary
-    openings using the equivalent uncached solver. No expected answer
+    openings with the checked port filter and the public recurrence. No expected answer
     or diagram is supplied to Lean. -/
 open MapFormats.Public MapFolding MapFolding.GluingCandidate
 
@@ -25,6 +25,8 @@ def main : IO Unit := do
     let core := Preprocess.core w
     let scan := Preprocess.scan core
     let hard := scan.valley && !scan.adjacent
-    let result := if hard then solveWord core else solveAssignmentFast mv
+    if hard then
+      IO.eprintln s!"Testing Horn joins for {String.ofList (w.map letter)}"
+    let result := if hard then MapFormats.Filtered.test core else solveAssignmentFast mv
     let kind := if hard then "search" else "short"
     IO.println s!"{String.ofList (w.map letter)} {kind} {result}"
