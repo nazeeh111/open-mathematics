@@ -12,7 +12,7 @@ Every one of twelve votes can matter. Yet the learned tree skips a group of thre
 
 [OpenAI’s proof of the Hadwiger–Nelson theorem](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-chromatic-number-of-the-Euclidean-plane-is-seven-December-9-2026/paper.pdf) applies to arbitrary colourings. We recover six maps listed by [Dutour and Deza](https://mathieudutsik.github.io/Publications/FaceRegular.pdf) and classify all 32 actions in the curvature argument, including quotients with shorter periods. Lean checks the 22 possible sizes. The unique largest example has 420 directed edges. A separate preprint proves that every finite unit-distance graph requiring seven colours has at least 11,161 vertices and 315,529 edges.
 
-[Paper](problems/hadwiger-nelson/seven.pdf) · [Finite bounds](problems/hadwiger-nelson/unit-circles.pdf) · [Lean 4](problems/hadwiger-nelson/formal/) · [Interactive figure](problems/hadwiger-nelson/orbit.html)
+[Paper](problems/hadwiger-nelson/seven.pdf) · [From two points to seven colours](problems/hadwiger-nelson/compass/) · [Finite bounds](problems/hadwiger-nelson/unit-circles.pdf) · [Lean 4](problems/hadwiger-nelson/formal/) · [Interactive figure](problems/hadwiger-nelson/orbit.html)
 
 ## Research queue
 

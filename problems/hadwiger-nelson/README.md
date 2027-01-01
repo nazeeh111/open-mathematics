@@ -6,6 +6,14 @@
 
 The [original article](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-chromatic-number-of-the-Euclidean-plane-is-seven-December-9-2026/paper.pdf) and [complete Lean proof](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean/OAI/Geometry/PlaneColoring/Erdos508.lean) are by OpenAI. The [unrestricted lower bound](https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/lean/OAI/Geometry/PlaneColoring/Main.lean) combines a transfer theorem with the impossibility of a stationary probability law on certain colour covers. One case uses winding about two holes. In the other case, a hypothetical colouring would force an infinite orbit of directed edges on a triangulated surface.
 
+## From two points to the constructible plane
+
+[Paper](compass/compass.pdf) · [Proof and certificate](compass/) · [Lean theorem](compass/CircleSeven.lean)
+
+Start with opposite corners of a unit square. At each round add every intersection of unit circles centred at distinct known points. Include all unit edges. [Lean checks](compass/verification.txt) that these finite graphs eventually have chromatic number seven, using OpenAI's obstruction and a change of field due to [Sergi Galán](https://github.com/decalion89/chromatic-number-of-the-plane/blob/cb660f322dce47a773f347d39818ffc46e6ca72c/notes/six_over_fields.md). The first such round remains unknown.
+
+The sixth round is the first that needs at least four colours. Round five admits a [certified three-colouring](compass/fifth.py). Yet any random three-labelling of the same set that gives equal agreement probabilities at equal distances has $p(1)\ge1/16$. This illustrates how a joint probability test can detect a conflict before the graph itself does.
+
 ## Classification of the auxiliary orbits
 
 In the second case let $r$ turn a directed edge about its first vertex and let $s$ reverse it. The local rules are
@@ -26,7 +34,7 @@ The largest example is unique. Truncate a dodecahedron and join the centre of ea
 
 [Second paper](unit-circles.pdf) · [LaTeX](unit-circles.tex) · [Source archive](unit-circles-source.zip) · [Interactive figures](circles.html)
 
-* **Finite bounds.** A seven-chromatic plane unit-distance graph needs at least **11,161 vertices and 315,529 edges**. The [vertex proof](points.md) uses [Hungerländer’s crossing inequality](https://arxiv.org/abs/2612.44886). The [edge proof](star.md) uses simultaneous recolourings of a [periodic pattern](wave.md). Both are computer-assisted, with separate [vertex](checks/point-audit.mjs) and [edge](checks/star-audit.mjs) replays. The [literature comparison](audit.md#finite-unit-graphs) gives the earlier bounds. The two papers in this directory have not been externally refereed.
+* **Finite bounds.** A seven-chromatic plane unit-distance graph needs at least **11,161 vertices and 315,529 edges**. The [vertex proof](points.md) uses [Hungerländer’s crossing inequality](https://arxiv.org/abs/2612.44886). The [edge proof](star.md) uses simultaneous recolourings of a [periodic pattern](wave.md). Both are computer-assisted, with separate [vertex](checks/point-audit.mjs) and [edge](checks/star-audit.mjs) replays. The [literature comparison](audit.md#finite-unit-graphs) gives the earlier bounds. The papers here have not been externally refereed.
 * **Two circles.** Two unit circumferences have a three-colourable open neighbourhood exactly when their centres are separated by a distance outside $[d_0,\sqrt7]$, where $d_0=0.6301192196\ldots$. The proofs cover the [lower](small.md) and [upper](bicycle.md) endpoints and the [singular case](tangent.md). The [boundary theorem](necessity.md) is conditional on a six-colour patch system. The global theorem rules out such a system.
 * **Local proportions.** In the [24-gon test](proportions.md) the proposed coefficient 2 can be lowered to $5/3$, which is [optimal](lean/Proportions.lean). The Bessel candidate violates even the original inequality by [more than 0.01387637](checks/compass.json). This rejects that candidate. The [spectral estimates](spectrum.md) have additional hypotheses.
 
@@ -45,6 +53,8 @@ Run from this directory with Python 3.10+, Node.js 20+ and a C++17 compiler with
 ~~~sh
 python3 -B checks/run.py
 python3 -B checks/archives.py
+python3 -B compass/fifth.py --both
+python3 -B compass/transfer.py
 ~~~
 
 [Recorded output](checks/verification.txt) · [Lean builds and proof sources](formal/) · [Source audit](audit.md)
