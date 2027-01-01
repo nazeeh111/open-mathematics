@@ -1,0 +1,1235 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,booktabs,microtype}
+\providecommand{\DoNotLoadEpstopdf}{}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Full input cones in comparator networks},
+ pdfauthor={Nazeeh Abdul-Hadi}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}
+\newcommand{\bs}{\{0,1\}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\step}{\mathcal D}
+\newcommand{\pr}{\mathcal P}
+\definecolor{sea}{HTML}{00675C}
+\definecolor{clay}{HTML}{A23B1E}
+\definecolor{slate}{HTML}{223A50}
+\definecolor{grey}{HTML}{54697A}
+\definecolor{ice}{HTML}{E5EFF5}
+\definecolor{mist}{HTML}{D9F2E9}
+\definecolor{cream}{HTML}{FFE7D2}
+\tikzset{wire/.style={grey!55,line width=.46pt},labeltext/.style={text=slate},
+ box/.style={rounded corners=.9mm,inner sep=1.1mm,minimum width=6mm}}
+\raggedbottom
+\title[Full input cones in comparator networks]{Full input cones in comparator networks}
+\author{Nazeeh Abdul-Hadi}
+\date{January 1, 2027}
+\subjclass[2020]{Primary 68P10, 05C50; Secondary 05C85, 15B36}
+\keywords{sorting network, comparator network, matrix factorization,
+ cycle, read-once formula, depth}
+
+\begin{document}
+\begin{abstract}
+After four layers of comparisons each output can have at most
+sixteen input ancestors. On eighteen wires we show that if every
+signal attains this bound then there are exactly two ways of
+connecting the gates, up to relabeling within layers and forgetting
+which exit is smaller. Both occur in eleven-layer sorters.
+More generally, on $2^{s+1}+2$ wires the corresponding count for
+$s+1$ layers is $(s-1)!$. The proof classifies factorizations of
+$J-I$ of order $2^s+1$ into the maximum number of nonpermutation
+nonnegative integer matrices. Signs of second-order correlations
+recover the gates and their exit choices. On ten wires we prove by
+a finite calculation that requiring all cones to be full after
+three layers raises the minimum sorting depth from seven to eight.
+We provide the networks and independently checkable exclusion
+trees. The unrestricted depth on eighteen wires remains ten or
+eleven.
+\end{abstract}
+\maketitle
+
+\section{How many inputs can reach a wire?}
+
+Consider a network on eighteen ordered wires. In four layers,
+how far can one key travel? It has at most two choices at each
+comparison. Reversing the question, no position after these layers
+can have more than sixteen different inputs in its past. Making
+every position reach this bound forces a very specific pattern
+of connections.
+
+Here a \emph{layer} is a matching, possibly empty. A comparison
+of $i<j$ puts the smaller key on $i$ and the larger on $j$.
+An idle wire keeps its key. The matchings are chosen in advance.
+The \emph{cone} of a wire at the input is its singleton set.
+At a comparison, replace both cones by their union. An idle
+wire keeps its cone. After $t$ layers the cone is \emph{full}
+if it has $2^t$ members. This definition concerns paths. In a
+full cone each of these inputs can also affect the value, as
+we prove in Section~\ref{sec:recover}.
+
+Call the first $t$ layers a prefix. Its \emph{gate graph}
+has a vertex for each comparison. Between consecutive layers
+we draw an edge for each wire from one gate to the next.
+We use this description for prefixes in which every layer is
+a perfect matching. We retain the order of the layers but forget
+wire numbers and the order of the two exits. An isomorphism
+of gate graphs maps each layer to itself.
+
+\begin{theorem}\label{thm:prefix}
+Let $s\ge1$ and $m=2^s+1$. Suppose that on $2m$ wires all cones
+are full after $s+1$ layers. Every layer is a perfect matching.
+The gate graphs are precisely the following $(s-1)!$ types.
+Label the $m$ gates at each stage by $\Z/m\Z$. At transition
+$t=1,\ldots,s$, gate $i$ sends its two outputs to
+\begin{equation}\label{eq:strides}
+                           i,\quad i+d_t\pmod m,
+\end{equation}
+where $d_1=1$ and the other $d_t$ are the numbers
+$2,4,\ldots,2^{s-1}$ in any order.
+\end{theorem}
+
+For example, $s=3$ gives nine gates per layer. In
+Figure~\ref{fig:orders} the two orders $(1,2,4)$ and $(1,4,2)$
+give different sets of gates reached after the second transition.
+The last transition gives the same eight destinations in both
+cases. In either graph, any first gate misses just one last gate.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=-1mm,font=\scriptsize]
+\foreach \offset/\b/\c/\tone in {0/2/4/sea,64/4/2/clay}{
+\begin{scope}[shift={(\offset,0)}]
+\node[text=\tone,font=\small\bfseries] at (24,-6)
+ {$1\ \rightarrow\ \b\ \rightarrow\ \c$};
+\foreach \i in {0,...,8} \draw[wire] (0,5*\i)--(48,5*\i);
+\foreach \start/\jump/\verts in {0/1/{0},16/\b/{0,1}}{
+  \foreach \i in \verts{
+   \draw[\tone,thick] (\start,5*\i)--++(16,0);
+   \draw[\tone,thick] (\start,5*\i)--++(16,5*\jump);
+  }}
+\foreach \j in {0,1}{
+ \foreach \l in {0,1}{
+  \pgfmathtruncatemacro{\i}{\j+\b*\l}
+  \draw[\tone,thick] (32,5*\i)--++(16,0);
+  \draw[\tone,thick] (32,5*\i)--++(16,5*\c);
+ }}
+\foreach \t in {0,...,3}{
+ \foreach \i in {0,...,8}{
+ \pgfmathtruncatemacro{\live}{(\t==0&&\i==0)||(\t==1&&\i<2)||
+     (\t==2&&(\i<2||\i==\b||\i==\b+1))||(\t==3&&\i<8)}
+ \ifnum\live=1
+  \fill[\tone] (16*\t,5*\i) circle (2.0mm);
+  \node[white] at (16*\t,5*\i) {\i};
+ \else
+  \fill[ice] (16*\t,5*\i) circle (2.0mm);
+  \node[text=grey] at (16*\t,5*\i) {\i};
+ \fi
+ }}
+\draw[dashed,slate] (48,40) circle (2.15mm);
+\end{scope}}
+\end{tikzpicture}
+\caption{The two gate graphs on eighteen wires. Each column
+is a layer. The colored paths start at gate zero in the first
+column. Gate eight in the last column is the only one they miss.
+For clarity the other sloping edges are omitted.}\label{fig:orders}
+\end{figure}
+
+The gate graph alone does not say where the smaller output of
+a comparison goes. We count these choices and show how to
+recover them from the input-output function. We then ask how
+many layers are needed to finish sorting.
+
+\begin{theorem}\label{thm:ten}
+On ten wires the least sorting depth with all cones full after
+three layers is eight. Among sorters of depth seven the largest
+number of full cones after three layers is eight.
+\end{theorem}
+
+\begin{theorem}\label{thm:eighteen}
+On eighteen wires each of the two gate graphs in
+Figure~\ref{fig:orders} occurs as the initial four layers of a
+sorting network of depth eleven.
+\end{theorem}
+
+\subsection{Depth and size}
+A sorter must leave the keys in nondecreasing order on the
+original wires. Its size is the number of comparisons and its
+depth the number of parallel layers. No size bound is used
+beyond the matching condition. Write $D(n)$ for the minimum
+depth. The first unsettled entry in the tables
+\cite{table,record} is
+\[
+                          10\le D(18)\le 11.
+\]
+Ehlers and M\"uller \cite{em} proved $D(17)=10$. A maximum on
+input eighteen stays on its wire and leaves all its partners
+unchanged. Erasing this wire and its comparisons proves the
+lower bound. Al-Haj Baddar and Batcher \cite{bb} established
+the upper bound. Dobbelaere's table \cite{table} gives $78$
+comparisons at depth eleven and $77$ at depth twelve. Our
+two examples exhibit the two possible shapes under the full
+cone requirement. Theorem~\ref{thm:ten} illustrates why one
+cannot impose this requirement solely on grounds of efficiency.
+
+\subsection{Related work}
+The matrix equation in Section~\ref{sec:matrix} is related to
+a theorem of Bridges and Ryser \cite{br} on integral
+factorizations, and to negative Lehman pairs \cite{mpr}.
+In the latter notation one writes $AB^{\mathsf T}=J-I$.
+De Caen, Gregory, Hughes and Kreher \cite{near} study
+factorizations into group matrices. Lam and van Lint \cite{lv}
+constructed solutions of the power equation $A^k=J-I$.
+Wu, Li and Huang \cite{wlh} classified solutions of that equation
+at order $2^k+1$. See also Wu and Li \cite{wl}. Here we allow
+the factors to be different, impose no group action and identify
+intermediate labels independently. The cyclic structure will
+follow from a matching condition on short intervals.
+
+The distinction between graph and function is important when
+using a change of labels to search for sorting networks.
+We use the standard relabeling argument for comparator networks
+\cite{bcz}. For single Boolean functions, co-occurrence graphs
+are a classical way to recognize read-once formulas
+\cite{gmr}. Our reconstruction uses the two functions coming
+out of a gate together. This identifies the split even when two
+consecutive nodes in a formula use the same operation.
+
+\section{A factorization of the complement of the identity}\label{sec:matrix}
+
+Write $I$ and $J$ for the identity and the all-ones matrix
+of order $m$. Write $T$ for the matrix with a one in row $i$,
+column $i+1$ modulo $m$, and zeroes elsewhere. Between two
+layers with $m$ gates each, let $A_{ij}$ count edges from
+the earlier gate $i$ to the later gate $j$. Composition is
+ordinary matrix multiplication. Thus an entry of a product
+counts paths.
+
+Relabeling the $r+1$ stages replaces
+the sequence $A_1,\ldots,A_r$ by
+\begin{equation}\label{eq:labels}
+            P_{t-1}^{-1}A_tP_t,\qquad 1\le t\le r,
+\end{equation}
+for permutation matrices $P_0,\ldots,P_r$. In stating the
+normal form we allow a different labeling of the first and
+last stages. The product then has one zero in each row and
+column and ones elsewhere. To require the product to be
+exactly $J-I$, match the last labels to the first by the
+missing entries.
+
+\begin{theorem}\label{thm:factor}
+For $m=2^s+1$ and $s\ge1$, suppose $J-I=A_1\cdots A_r$
+with nonnegative integer matrices of order $m$, none a
+permutation matrix. Then $r\le s$. At equality the list
+up to \eqref{eq:labels} is
+\begin{equation}\label{eq:product}
+                      A_t=I+T^{d_t}
+\end{equation}
+with the stride orders of Theorem~\ref{thm:prefix}.
+No two orders on this list are equivalent.
+\end{theorem}
+
+\subsection{Why this is the right product}
+Equality in the doubling bound for a wire forces its two
+immediate predecessors to have full and disjoint cones.
+It also requires that wire to be compared. If all wires attain
+equality, the same argument applies at the preceding layer,
+since every previous wire feeds a gate. Working backwards
+proves that every layer is full and no cone combines two copies
+of any input.
+
+Collapse the first $2m$ inputs into their $m$ first pairs.
+The product of the $s$ transition matrices has entries at most
+one. Two paths from the same first gate to a final gate would
+repeat both input ancestors. Every row and column of the
+product sums to $2^s=m-1$. Thus the zeros form a permutation
+matrix, which we can take to be $I$.
+
+Conversely, in a product of $s$ matrices with all row and
+column sums two, a final column with $m-1$ distinct initial
+gates gives $2(m-1)$ input ancestors. A gate graph with these
+degrees can always be implemented on ordered wires. Begin
+with disjoint pairs and choose which of the two forward edges
+carries the smaller output. The smaller current wire number
+continues on this edge. Pair the delivered wires at the next
+gates and repeat. This constructs successive matchings on the
+original wires.
+
+\subsection{A cycle between each pair of layers}
+We include an elementary proof of the needed case of
+the regularity theorem of Bridges and Ryser
+\cite{br,near}. A matrix is regular here if all its row and
+column sums are the same.
+
+\begin{lemma}\label{lem:regular}
+If $A,B$ are nonnegative integer matrices of order $m>1$ and
+$AB=J-I$, then $BA=J-I$ and both matrices are regular.
+\end{lemma}
+\begin{proof}
+Both matrices are invertible. With $\mathbf 1$ the all-ones
+column, set $u=B\mathbf 1$ and
+$v^{\mathsf T}=\mathbf 1^{\mathsf T}B^{-1}$. Then
+\[
+                 BA=B(J-I)B^{-1}=uv^{\mathsf T}-I.
+\]
+The trace of $BA$ is zero and its entries are nonnegative,
+so all diagonal entries vanish. Each $u_i$ is positive
+and $v_i=1/u_i$. For $i\ne j$, the two entries $u_i/u_j$
+and $u_j/u_i$ are positive integers. Both must be one.
+This proves $BA=J-I$. Each factor now commutes with $J$.
+In $AJ=JA$ the entry in row $i$, column $j$ equates row
+sum $i$ to column sum $j$. The same holds for $B$.
+\end{proof}
+
+Apply the lemma with $A$ the first factor and $B$ the
+remaining product, using the identity for an empty product.
+We may cyclically rotate the factors and repeat. Hence each
+factor is regular. Its line sum is at least two, since a
+nonnegative integer matrix of line sum one is a permutation
+matrix. The product of the line sums is $2^s$. This proves
+$r\le s$, and at equality every line sum is two.
+
+\begin{lemma}\label{lem:onecycle}
+At equality every factor is the adjacency matrix between
+the two classes of a single cycle of length $2m$.
+\end{lemma}
+\begin{proof}
+A two-regular bipartite multigraph consists of even cycles,
+with a double edge counted as a cycle of length two. Taking
+alternate edges on each cycle writes its matrix as the sum of
+two permutation matrices. After permuting the columns the
+sum is $I+P$. Each length-$b$ cycle of $P$ contributes
+$1-(-1)^b$ to the determinant, by evaluating its characteristic
+polynomial. Every factor is nonsingular, so each cycle gives
+a factor two. As $|\det(J-I)|=m-1=2^s$, there is room for
+exactly one cycle per factor. Since $m>1$, there are no
+double edges.
+\end{proof}
+
+The first factor can therefore be labeled $I+T$ by following
+the cycle. The next factor has to respect this choice of labels.
+We now show how it does so.
+
+\section{Moving a window around a cycle}\label{sec:window}
+
+\begin{lemma}\label{lem:slide}
+Let $h$ be even and positive and $m=2h+1$. On the residues
+modulo $m$ let $\Gamma$ be an undirected Hamilton cycle.
+Suppose that the subgraph induced by each set of $h$
+consecutive residues has a perfect matching. Then the edges
+of $\Gamma$ join $i$ to $i+w$ for all $i$, for some positive
+divisor $w$ of $h/2$. Conversely every such $w$ works.
+\end{lemma}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize]
+\foreach \off/\stepn/\colorname in {0/1/sea,63/2/clay}{
+\begin{scope}[shift={(\off,0)}]
+\node[font=\small\bfseries,text=\colorname] at (24,27) {Step \stepn};
+\foreach \i in {0,...,8}{
+  \coordinate (v\i) at ({24+18*sin(40*\i)},{18*cos(40*\i)});
+}
+\foreach \i in {0,...,8}{
+  \pgfmathtruncatemacro{\j}{mod(\i+\stepn,9)}
+  \draw[grey!56,line width=.55pt] (v\i)--(v\j);
+}
+\ifnum\stepn=1
+ \draw[sea,line width=1.8pt] (v0)--(v1) (v2)--(v3);
+\else
+ \draw[clay,line width=1.8pt] (v0)--(v2) (v1)--(v3);
+\fi
+\foreach \i in {0,...,8}{
+ \ifnum\i<4
+   \fill[\colorname] (v\i) circle (2.25mm);
+   \node[white] at (v\i) {\i};
+ \else
+   \fill[ice] (v\i) circle (2.25mm);
+   \node[text=slate] at (v\i) {\i};
+ \fi
+}
+\end{scope}}
+\end{tikzpicture}
+\caption{The interval $\{0,1,2,3\}$ must have a perfect
+matching in the cycle. Thick edges show one in each of the
+two possibilities for $m=9$. The interval order here is the
+order of the windows in Lemma~\ref{lem:slide}.}\label{fig:window}
+\end{figure}
+
+\begin{proof}
+The window starting at $i$ requires a neighbor of $i$ between
+$i+1$ and $i+h-1$. The window ending at $i$ requires one
+between $i-h+1$ and $i-1$. These two arcs are disjoint.
+Orient the edges toward the forward neighbor. Each vertex
+has one edge in and one out. Follow the cycle on the integer
+line, obtaining a strictly increasing sequence
+$(z_i)_{i\in\Z}$ with
+\[
+       1\le z_{i+1}-z_i\le h-1,\qquad z_{i+m}=z_i+wm
+\]
+for a positive integer $w$. The sequence modulo $m$ visits
+each residue once per circuit.
+
+We claim that $[x,x+h)$ contains an even number of these
+points for every integer $x$. If nonempty, the points in
+this interval are a consecutive run along the lifted cycle.
+Its predecessor lies in $[x-h+1,x)$, and its successor lies
+in $[x+h,x+2h-2]$. Both are outside the residue window even
+after reduction modulo $m$. Hence the run is a whole connected
+component of the induced subgraph. Other components may be
+seen in other lifts. Each component has a perfect matching,
+so the run has even length.
+
+Now translate the interval one step. Its count changes by
+at most one, and both counts are even, so they coincide.
+Writing $Z=\{z_i:i\in\Z\}$ gives
+\[
+              {\bf1}_Z(x)={\bf1}_Z(x+h).
+\]
+There are $m$ points per period $wm$, so the constant count
+is $h/w$. In particular $w$ divides $h/2$. The two periods
+$h$ and $wm$ give the period
+$\gcd(h,wm)=w$, since $\gcd(h,m)=1$. The density $1/w$
+then forces precisely one point per period $w$. Thus every
+step is $w$.
+
+Conversely, $w\mid h/2$ implies $\gcd(w,m)=1$, so the proposed
+edges give one cycle. In any interval of $h$ integers there
+are $h/w$ points of each residue class modulo $w$. Pair
+successive points within each class. This gives the required
+perfect matching.
+\end{proof}
+
+\subsection{How a factor forces the next stride}
+Assume $s\ge2$ and put $h=2^{s-1}$. Take two successive
+factors and cyclically rotate them to the front using
+Lemma~\ref{lem:regular}. Suppose the first has already been
+given the form $A=I+T^d$ with $\gcd(d,m)=1$. Write
+\[
+                         ABC=J-I,
+\]
+where $C$ may be the identity. In column $k$ of $BC$, the
+entries $v_i$ satisfy
+\[
+          v_i+v_{i+d}=1\quad (i\ne k),\qquad
+          v_k+v_{k+d}=0.
+\]
+In particular $v_k=v_{k+d}=0$. Following the recurrence
+from $k+d$ gives ones precisely at
+\begin{equation}\label{eq:window}
+                    k+2d,\ k+4d,\ \ldots,\ k+2hd .
+\end{equation}
+In the circular order with step $2d$ these supports run through
+all windows of length $h$.
+
+Each column of $B$ joins two rows. On the common stage these
+edges form one Hamilton cycle by Lemma~\ref{lem:onecycle}.
+Column $k$ of $BC$ is a nonnegative integer combination of
+columns of $B$. Since its entries are at most one, the selected
+edges are disjoint and exactly cover \eqref{eq:window}.
+Thus Lemma~\ref{lem:slide} applies in the window order.
+In the original labels the edges have difference
+\[
+                      \pm 2dw,\qquad w\mid 2^{s-2}.
+\]
+For example, starting with stride one for $m=9$, the two
+steps of Figure~\ref{fig:window} give strides two and four.
+
+\begin{proof}[Proof of Theorem~\ref{thm:factor}]
+The factor count and first cycle were proved in
+Section~\ref{sec:matrix}. For $s=1$ the one cycle suffices.
+Otherwise choose coordinates making $A_1=I+T$ and keep the
+last labels matched to the first by the missing entries.
+Starting with $d=1$, the preceding argument shows that if
+$d$ is a power of two, the next difference is also a power
+of two up to sign. Since $2^s\equiv-1\pmod m$, we can choose
+a representative $b$ in
+\[
+                         \step=\{1,2,4,\ldots,2^{s-1}\}.
+\]
+Label the column with neighbors $j-b,j$ by $j$. This gives
+$B=I+T^b$. To apply the argument along the chain, change only
+the labels of the next stage, leaving all earlier factors
+unchanged. Each change at an interior stage preserves the
+total product. Only at the very last step may we need to
+relabel the terminal stage, after all rotations are finished.
+The resulting product has the form $J-P$ for a permutation
+matrix $P$.
+
+No stride can occur twice. Otherwise choosing just the first
+or just the second occurrence in the expansion of the product
+would give the same power of $T$ twice. This contradicts the
+entry bound one. We have used all of $\step$. Conversely
+ordinary binary expansion gives, in any order,
+\begin{equation}\label{eq:binary}
+     \prod_{d\in\step}(I+T^d)
+       =\sum_{j=0}^{m-2}T^j=J-T^{m-1}.
+\end{equation}
+A terminal translation changes this to $J-I$.
+
+Finally, an isomorphism between two normalized first cycles
+acts on the initial gate labels by $i\mapsto a+\epsilon i$,
+where $\epsilon=\pm1$. This follows by choosing the image
+of one vertex and one of its two neighbors in the cycle
+on row labels. If the action on a stage is of this form,
+the unordered pairs in the columns of the next factor have
+their differences preserved up to sign. Distinct elements
+of $\step$ are distinct up to sign modulo $m$, so the next
+stride must agree. A column is determined by its two
+neighbors. On the next stage the induced map is
+\begin{equation}\label{eq:action}
+ j\longmapsto
+ \begin{cases}
+   a+j & \epsilon=1,\\
+   a+d_t-j & \epsilon=-1 .
+ \end{cases}
+\end{equation}
+Induction proves uniqueness. All $2m$ choices on the first
+cycle extend by this formula, giving the entire automorphism
+group of a normalized graph.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:prefix}]
+The path product in Section~\ref{sec:matrix} has $s$ factors,
+each of line sum two. Apply Theorem~\ref{thm:factor}. The
+converse follows from \eqref{eq:binary} and the construction
+on ordered wires in that section.
+\end{proof}
+
+\section{Which exit carries the smaller key?}\label{sec:ports}
+
+We call the outgoing edge from $i$ to $i$ the straight edge.
+Write $e_{ti}=0$ when that edge carries the smaller key from
+gate $i$ at transition $t$, and $e_{ti}=1$ when it carries
+the larger. This gives $sm$ bits, the \emph{port code}.
+In the final layer of the prefix we distinguish the minimum
+and maximum outputs, with no choice of another transition.
+
+\subsection{Relabeling at the cut}
+An arbitrary input permutation does not change whether a
+network sorts. Also, a permutation of the positions at a
+cut does not change the minimal depth to complete an
+ascending prefix, provided both prefixes under comparison
+have images related by that permutation. Here the image
+means the set of binary words attained at the cut.
+
+\begin{lemma}\label{lem:transfer}
+Let $X$ and $Y$ be images of two ascending prefixes.
+If $Y$ is a coordinate permutation of $X$, or of the bitwise
+complement of $X$, then their minimum completion depths
+are equal.
+\end{lemma}
+\begin{proof}
+First consider a permutation. Take a suffix sorting $X$.
+Start the wires of this suffix with labels at the corresponding
+positions of $Y$. At each gate compare the two current labels,
+giving the smaller label to the original minimum exit and the
+larger label to the maximum exit. This is an ascending suffix
+on the new wires, with the same number of layers. It gives a
+fixed permutation of the correct answer on all words in $Y$.
+
+Every ascending prefix fixes each of the $n+1$ sorted binary
+words. Thus $Y$ contains all of them and the new ascending
+suffix also fixes them. They distinguish the positions,
+forcing the terminal permutation to be the identity.
+Use the inverse permutation for the reverse implication.
+For complementation, first reflect the wire indices and
+complement the bits together. This carries a sorting suffix
+to a sorting suffix and leaves only a coordinate permutation
+to handle.
+\end{proof}
+
+\subsection{Counting port codes}
+A translation of the first stage translates every stage.
+A reflection exchanges the straight and shifted edges in
+each row by \eqref{eq:action}, and hence flips all port bits
+as well as permuting them. Interchanging minimum and maximum
+exits everywhere gives the dual map obtained by complementing
+both inputs and outputs, up to final labels. Indeed
+$\min(1-x,1-y)=1-\max(x,y)$ and dually for the maximum.
+We may therefore combine reflection with duality to get
+a reflection that acts by a pure permutation on the bits.
+
+\begin{proposition}\label{prop:count}
+The number of port codes for one normalized graph up to
+its automorphisms and duality is
+\[
+ C_s=\frac{1}{4m}\left(\sum_{a=0}^{m-1}2^{s\gcd(a,m)}
+                         +m\,2^{s(m+1)/2}\right).
+\]
+For completion to a sorter it suffices to examine one prefix
+per such orbit. At $s=1,2,3$ the values of $C_s$ are
+$2$, $68$ and $3\,736\,492$, respectively.
+\end{proposition}
+\begin{proof}
+The $2m$ automorphisms and their duals act on the $sm$ bits.
+For translation by $a$ the bit permutation has $\gcd(a,m)$
+cycles per transition. Since $m$ is odd, none of these cycles
+has even length, so translation with complementation fixes
+no code. Every reflection on a stage has one fixed vertex
+and $(m-1)/2$ transposed pairs. The pure bit permutation
+therefore has $2^{s(m+1)/2}$ fixed codes. Adding a flip
+fixes none. Averaging the fixed counts gives the formula.
+Use Lemma~\ref{lem:transfer} to transfer a completion.
+\end{proof}
+
+For comparison, fix a first matching on numbered wires.
+There are
+\[
+             (s-1)!\,\frac{m!\,2^{sm}}{2m}
+\]
+different physical prefixes with full cones. For each graph
+choose a labeling of the first gates and a port code. These
+choices uniquely propagate the wire numbers. Two choices
+give the same physical matchings exactly when related by a
+graph automorphism, since each physical gate and each wire
+between stages can be identified. The action on choices
+is free because the first labeling is fixed by no nonidentity
+automorphism. The counts for ten and eighteen wires are
+$12\,288$ and $5\,411\,658\,792\,960$.
+
+\section{Recovering the wiring from pairs of inputs}\label{sec:recover}
+
+Could different gate graphs and port codes still compute
+the same map? In the present family even coarse observations
+separate the maps. Give the inputs independent uniform
+bits $X_1,\ldots,X_n$. For each signal $Y$ at the cut write
+\begin{equation}\label{eq:score}
+      c_Y(i,j)=\sgn\E[Y(2X_i-1)(2X_j-1)],\qquad i<j .
+\end{equation}
+This just compares two counts among inputs for which $Y=1$.
+The sign is positive if more of them have $X_i=X_j$ than
+$X_i\ne X_j$. We retain negative and zero signs as well.
+
+\begin{theorem}\label{thm:recover}
+For a prefix of Theorem~\ref{thm:prefix} the signs
+\eqref{eq:score} at the cut determine the entire gate
+diagram, including which edges carry minima and maxima.
+Thus the number of distinct binary maps up to independent
+input and output relabeling and simultaneous complementation
+of inputs and outputs is ${(s-1)!\,C_s}$.
+\end{theorem}
+
+We first describe what one output reveals. A \emph{read-once}
+formula is a tree using each of its variables once. The
+formulas considered here use just AND and OR. The support of
+a function is the set of variables that can affect its value.
+
+\begin{lemma}\label{lem:sign}
+In a read-once formula of this kind, every leaf is relevant.
+For two different leaves the sign in \eqref{eq:score} is
+positive if their lowest common ancestor is AND and negative
+if it is OR. A pair with an input outside the formula has
+sign zero.
+\end{lemma}
+\begin{proof}
+A leaf can affect the answer by setting every sibling subtree
+on its route to the root to the neutral value, one for AND
+and zero for OR. These assignments use disjoint leaves.
+Thus if a subtree $U$ contains $X_i$,
+\[
+     \E[U(2X_i-1)]
+       =\tfrac12\big(\E[U\mid X_i=1]-\E[U\mid X_i=0]\big)>0
+\]
+by monotonicity and relevance.
+
+At the first node joining the two leaves, write $U,V$ for
+the two subtrees containing $X_i,X_j$ respectively. For AND
+the expectation in \eqref{eq:score} is the product of their
+two positive first-order expectations by independence.
+For OR the output is $U+V-UV$. The two linear terms
+contribute zero, so the sign is reversed. Every higher node
+multiplies this expectation by the probability that the
+sibling has the neutral value. This probability is positive.
+Independence gives zero if one input is absent.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=-1mm,font=\small]
+\foreach \k/\op/\hue in {0/{\wedge}/sea,38/{\vee}/clay}{
+ \begin{scope}[shift={(\k,0)}]
+ \draw[wire] (3,27)--(8,15)--(13,27) (21,27)--(26,15)--(31,27)
+              (8,15)--(17,4)--(26,15);
+ \node[box,fill=ice] at (8,15) {$\wedge$};
+ \node[box,fill=ice] at (26,15) {$\vee$};
+ \node[box,fill=\hue,text=white] at (17,4) {$\op$};
+ \foreach \x/\y in {3/1,13/2,21/3,31/4}{
+   \node[fill=white,inner sep=.3mm] at (\x,27) {$x_{\y}$};
+ }
+ \end{scope}}
+\begin{scope}[shift={(80,0)}]
+ \foreach \t/\head in {0/1,1/2,2/3,3/4}{
+  \node[text=slate,font=\scriptsize] at (5.9*\t+6,3) {\head};
+  \node[text=slate,font=\scriptsize] at (0,5.9*\t+9) {\head};
+ }
+ \foreach \i in {0,...,3} \foreach \j in {0,...,3}{
+  \pgfmathtruncatemacro{\zone}{floor(\i/2)+floor(\j/2)}
+  \ifnum\i=\j
+     \node[text=grey] at (5.9*\j+6,5.9*\i+9) {$\cdot$};
+  \else
+   \ifcase\zone
+     \node[fill=mist,text=sea,minimum size=5.5mm,inner sep=0pt]
+       at (5.9*\j+6,5.9*\i+9) {$+$};
+   \or
+     \node[fill=ice,text=slate,minimum size=5.5mm,inner sep=0pt]
+       at (5.9*\j+6,5.9*\i+9) {$\pm$};
+   \else
+     \node[fill=cream,text=clay,minimum size=5.5mm,inner sep=0pt]
+       at (5.9*\j+6,5.9*\i+9) {$-$};
+   \fi
+  \fi}
+\end{scope}
+\end{tikzpicture}
+\caption{Reading a gate backwards. The two outputs have equal
+signs within $\{1,2\}$ and within $\{3,4\}$. A symbol $\pm$
+indicates a positive sign at the minimum and a negative sign at
+the maximum. These four unordered pairs determine the split.}
+\label{fig:split}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:recover}]
+At every gate the two cones entering it are disjoint, so
+expanding any signal gives a read-once formula. Its support
+is precisely its cone. Each support of size at least two can
+be read from the nonzero pairs in \eqref{eq:score}.
+
+Within any fixed layer the output supports coincide precisely
+on pairs of wires leaving the same gate. To see this, form
+the product of the transitions up to that layer, using the
+identity at the first layer. Each column is the indicator
+of the first gates reaching the given gate. The matrix is
+invertible because the total product is invertible. In
+particular two columns cannot coincide. Replacing each first
+gate by its two input indices preserves the distinction.
+
+Group the observed outputs by equal support. Within each
+pair the formulas have the same two children, one root being
+AND and the other OR. By Lemma~\ref{lem:sign} their signs
+differ precisely across the two child supports
+(Figure~\ref{fig:split}). These crossing pairs give a complete
+bipartite graph. Its two classes give the unordered split,
+and the output positive on the crossing pairs is the minimum.
+Retain the common signs within each class. They are exactly
+the signs of that child alone. If a class is a singleton,
+its label identifies the original input.
+
+We now have the preceding signals, each linked to the gate
+that receives it. Repeat the grouping and
+splitting until the input labels are reached. This recovers
+every connection and the choice of exit at every gate.
+It avoids having to infer the association of consecutive
+AND nodes or consecutive OR nodes from a single formula.
+
+A relabeling of inputs or outputs simply relabels the
+corresponding records. Complementing both inputs and outputs
+negates \eqref{eq:score}, since the product of the two input
+signs is unchanged and has mean zero. The recovered diagram
+then has all exit choices interchanged. Conversely each graph
+isomorphism preserving the exit choices gives a relabeling of
+inputs and outputs. So does an isomorphism reversing all choices
+if duality is included. The count follows from
+Proposition~\ref{prop:count} and Theorem~\ref{thm:prefix}.
+\end{proof}
+
+The resulting $7\,472\,984$ classes on eighteen wires count
+maps under the stated equivalence. Several maps might have
+equivalent sets of binary outputs, or admit exactly the same
+sorting suffixes. The count makes no assertion of minimality
+for a list of completion problems.
+
+\section{Ten wires and four remaining layers}\label{sec:ten}
+
+We turn to an exact depth calculation. It will be enough to
+sort binary inputs. For any threshold $c$, the operation
+$x\mapsto{\bf1}_{x>c}$ commutes with each comparison.
+An inversion in the output on arbitrary ordered keys gives
+a binary inversion by using the smaller of the two values as
+threshold. This is the zero-one principle.
+
+At width ten the only stride order is $(1,2)$. We show how
+to convert a port assignment into a concrete test and how to
+certify failure of every four-layer ending. In this section
+temporary labels start at zero. The network lists in
+Section~\ref{sec:examples} use the usual labels starting at one.
+
+\subsection{The 68 tests}
+Take first pairs $(2i,2i+1)$ for $0\le i<5$. Pack the two
+rows of bits into the integer
+\[
+                 e=\sum_{t=1}^2\sum_{i=0}^4
+                            2^{5(t-1)+i}e_{ti}.
+\]
+For gate $i$ at stage $t$, let $u_i<v_i$ be its two wire
+numbers. If $e_{ti}=0$, send $u_i$ straight and $v_i$ by
+step $d_t$. If $e_{ti}=1$, interchange these destinations.
+At each receiving gate pair the two arriving wire numbers
+in increasing order. This computes the three-layer prefix
+on the specified wires.
+
+To choose representatives take the smallest integer in each
+orbit of Proposition~\ref{prop:count}. In the two rows the
+rotation translates by the same amount. Reflection composed
+with duality permutes the first row by $i\mapsto-i$ and
+the second by $i\mapsto 1-i$. Also allow complementation
+of every bit. The orbit sizes are distributed as follows.
+\[
+\begin{array}{c|rrr|r}
+\text{size}&2&10&20&\text{total}\\ \hline
+\text{orbits}&2&30&36&68\\
+\text{codes}&4&300&720&1024
+\end{array}
+\]
+Relabeling the initial pairs arbitrarily makes no difference
+to the test. Match inputs to the prescribed first gates
+and trace the same port choices. The images at the cut
+then differ at most by a permutation. Lemma~\ref{lem:transfer}
+applies, also for duality. Hence using these 68 tests does
+not constrain the labels available to a completion.
+
+We check this count in another way. For a fixed first
+matching on the ten numbered wires there are
+$9\cdot7\cdot5\cdot3\cdot1=945$ perfect second matchings.
+Discard any immediate repetition of a pair. In a third row
+only disjoint four-element cones can meet. Enumerate each
+matching by taking the first free position and trying every
+allowed free partner. The direct count in \texttt{audit.py}
+is
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Second matching & Count\\
+\midrule
+Repeats a first comparison & 401\\
+No repeat, no full third row & 160\\
+No repeat, exactly 32 full third rows & 384\\
+\bottomrule
+\end{tabular}
+\end{center}
+Thus $384\cdot32=12\,288$ prefixes survive. Start at first gate $0$ and label either of its neighbors
+in layer two by $0$. Crossing to that neighbor leads on to
+first gate $-1$, so this walk numbers both layers in decreasing
+order modulo five. Try every starting gate and both directions. Each
+candidate numbering of the middle gates determines the third
+gates by their two incoming neighbors. Reading the exit choices
+and taking the lesser of each code and its complement gives,
+on minimizing over the numberings, exactly the preceding set
+of 68 representatives.
+
+\subsection{A tree that certifies every continuation fails}
+At each node keep four partial matchings and four sets of
+forbidden pairs. Start with all eight sets empty. The required
+pairs are always respected, while the forbidden pairs may
+never be added. A free position can be left idle.
+
+\begin{lemma}\label{lem:tree}
+Run a word $x$ on the required gates alone. Suppose the
+result is unsorted. List every additional allowed pair
+in every layer for which the two positions are free and the
+two arriving values, in wire order, are $1,0$. Every completion
+sorting $x$ contains a pair on this list.
+\end{lemma}
+\begin{proof}
+Consider the first extra comparison that exchanges unequal
+bits on this input. Such a comparison must exist, since
+otherwise the result would be unchanged. The word entering
+its layer agrees with the one in the test. All extra gates
+in the layer are disjoint from its required gates. Hence
+this comparison appears on the list.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=-1mm,font=\small]
+\foreach \i/\bit in {1/1,2/0,3/1,4/0}{
+  \draw[wire] (0,8*\i)--(55,8*\i);
+  \node[text=slate] at (-4,8*\i) {\bit};
+}
+\foreach \x/\i/\j in {12/1/3,39/2/4}{
+ \draw[slate,thick] (\x,8*\i)--(\x,8*\j);
+ \foreach \k in {\i,\j}\fill[slate] (\x,8*\k) circle (1.25mm);
+}
+\node[text=grey,font=\scriptsize] at (12,1) {First};
+\node[text=grey,font=\scriptsize] at (39,1) {Second};
+\foreach \i/\bit in {1/1,2/0,3/1,4/0}
+ \node[text=slate] at (59,8*\i) {\bit};
+\node[box,fill=ice] at (85,7) {Unsorted};
+\draw[grey] (85,11)--(85,18);
+\node[box,fill=cream,text=clay] at (85,23) {No candidate};
+\end{tikzpicture}
+\caption{A leaf of the test on a smaller instance. The required
+gates see $11$ and $00$. The free positions in the first layer
+contain $00$, those in the second $11$. No extra gate can
+alter the output on this word.}\label{fig:leaf}
+\end{figure}
+
+For each node store one cut word. If its list in
+Lemma~\ref{lem:tree} is empty, the node closes. Otherwise
+order the list by time and then lexicographically by wire pair.
+Child $i$ requires pair $i$ and forbids each earlier pair
+on the list, retaining all earlier decisions. Every possible
+sorting extension belongs to exactly one child by its first
+selected list entry. If every leaf closes, induction up the
+tree excludes all sorting extensions. This argument also
+covers extensions with fewer layers by padding with empty
+layers.
+
+\begin{proposition}\label{prop:trees}
+None of the 68 prefixes admits a four-layer sorting suffix.
+\end{proposition}
+\begin{proof}[Proof by finite verification]
+Form the image of each three-layer prefix by simulating
+all $1\,024$ binary inputs and removing duplicates. The sets
+contain between $63$ and $83$ words. In each set sort the
+words as integers, with the first wire the least significant
+bit. A node is specified by the zero-based index of its test
+word in this order.
+
+The file \texttt{ten.xz} contains the 68 trees. Each begins
+with its port code in two bytes and its node count in four
+bytes, unsigned and little-endian. It then gives one byte
+per node in preorder, visiting children in the specified
+order. The verifier in \texttt{trees.py} reads the expected
+codes in increasing order. At every node it checks the word
+fails, constructs the complete list and processes exactly
+one subtree per entry. It rejects missing or extra data.
+Here are the results.
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Quantity & Value\\
+\midrule
+Nodes in all trees & $129\,893$\\
+Leaves & $41\,609$\\
+Smallest and largest trees & $342,\ 5\,201$\\
+Range of distinct tests per tree & $26$ to $47$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The separate generator in \texttt{generate.py} searches for
+a short list by trying failing words of the cut. Its choice
+of tests has no role in verification. Section~\ref{sec:replay}
+gives the source and replay command.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ten}]
+The case count, Lemma~\ref{lem:transfer} and
+Proposition~\ref{prop:trees} give the lower bound eight under
+the full cone requirement. Table~\ref{tab:ten} gives a sorter
+of depth eight with ten full cones. After three layers a wire
+idle in layer three has at most four ancestors. The two
+outputs of each comparison have identical cones. The number
+of full cones is therefore even, so a seven-layer sorter
+can have at most eight of them. The second network in the
+table has eight cones of size eight and two of size six.
+The unrestricted minimum of seven also follows from this
+witness and Parberry's nine-wire lower bound \cite{parnine}
+by fixing an extreme input.
+\end{proof}
+
+\section{Constructions on ordered wires}\label{sec:examples}
+
+Wire numbers in every network below start at one. Each
+line of comparisons is simultaneous. The lesser key goes
+to the lesser index. Wires absent from a line are idle.
+
+\begin{table}[ht]
+\centering
+\caption{Two ten-wire sorters. The first three layers give
+ten full cones on the left and eight on the right. Each
+column is a separate network.}\label{tab:ten}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{rll}
+\toprule
+Layer & Depth eight, size 34 & Depth seven, size 31\\
+\midrule
+1&$(1,2)\,(3,4)\,(5,6)\,(7,8)\,(9,10)$&$(1,2)\,(3,4)\,(5,6)\,(7,8)\,(9,10)$\\
+2&$(1,9)\,(2,4)\,(3,5)\,(6,7)\,(8,10)$&$(1,3)\,(2,4)\,(5,8)\,(6,9)\,(7,10)$\\
+3&$(1,3)\,(2,6)\,(4,10)\,(5,8)\,(7,9)$&$(1,6)\,(2,5)\,(3,7)\,(4,8)\,(9,10)$\\
+4&$(2,7)\,(3,5)\,(4,8)\,(6,9)$&$(2,3)\,(4,6)\,(5,9)\,(7,10)$\\
+5&$(2,3)\,(4,6)\,(5,7)\,(8,9)$&$(1,2)\,(3,4)\,(5,7)\,(6,9)\,(8,10)$\\
+6&$(4,5)\,(6,7)$&$(2,3)\,(4,5)\,(6,7)\,(8,9)$\\
+7&$(1,2)\,(3,4)\,(5,6)\,(7,8)\,(9,10)$&$(3,4)\,(5,6)\,(7,8)$\\
+8&$(2,3)\,(4,5)\,(6,7)\,(8,9)$&\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{The two eighteen-wire witnesses. The rule
+\eqref{eq:strides} specifies the connections between the
+first four layers in each block.}\label{tab:eighteen}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rl}
+\toprule
+Layer & Strides $1,2,4$ \qquad Depth eleven, size 85\\
+\midrule
+1&$(1,2)\,(3,4)\,(5,6)\,(7,8)\,(9,10)\,(11,12)\,(13,14)\,(15,16)\,(17,18)$\\
+2&$(1,3)\,(2,18)\,(4,6)\,(5,8)\,(7,10)\,(9,12)\,(11,14)\,(13,16)\,(15,17)$\\
+3&$(1,15)\,(2,13)\,(3,8)\,(4,7)\,(5,9)\,(6,18)\,(10,11)\,(12,16)\,(14,17)$\\
+4&$(1,10)\,(2,4)\,(3,12)\,(5,15)\,(6,16)\,(7,14)\,(8,17)\,(9,13)\,(11,18)$\\
+5&$(2,5)\,(3,4)\,(6,11)\,(7,9)\,(8,13)\,(10,15)\,(12,14)\,(16,17)$\\
+6&$(3,7)\,(4,9)\,(5,10)\,(6,15)\,(8,12)\,(11,16)\,(13,14)$\\
+7&$(1,2)\,(3,5)\,(4,12)\,(6,9)\,(7,10)\,(8,15)\,(11,13)\,(14,16)\,(17,18)$\\
+8&$(2,5)\,(4,6)\,(8,10)\,(9,11)\,(12,15)\,(14,17)$\\
+9&$(4,8)\,(5,7)\,(6,10)\,(9,12)\,(11,15)\,(13,14)$\\
+10&$(4,7)\,(6,8)\,(9,10)\,(11,12)\,(13,15)$\\
+11&$(2,3)\,(4,5)\,(6,7)\,(8,9)\,(10,11)\,(12,13)\,(14,15)\,(16,17)$\\
+\midrule
+Layer & Strides $1,4,2$ \qquad Depth eleven, size 88\\
+\midrule
+1&$(1,2)\,(3,4)\,(5,6)\,(7,8)\,(9,10)\,(11,12)\,(13,14)\,(15,16)\,(17,18)$\\
+2&$(1,3)\,(2,18)\,(4,6)\,(5,7)\,(8,10)\,(9,12)\,(11,13)\,(14,16)\,(15,17)$\\
+3&$(1,9)\,(2,8)\,(3,13)\,(4,11)\,(5,15)\,(6,16)\,(7,14)\,(10,17)\,(12,18)$\\
+4&$(1,5)\,(2,4)\,(3,15)\,(6,8)\,(7,9)\,(10,11)\,(12,14)\,(13,17)\,(16,18)$\\
+5&$(3,8)\,(4,15)\,(5,7)\,(6,13)\,(9,11)\,(10,12)\,(14,16)$\\
+6&$(2,5)\,(3,7)\,(4,10)\,(6,9)\,(8,14)\,(11,13)\,(12,15)\,(16,17)$\\
+7&$(1,2)\,(3,6)\,(4,5)\,(7,10)\,(8,11)\,(9,12)\,(13,16)\,(14,15)\,(17,18)$\\
+8&$(3,4)\,(5,7)\,(6,9)\,(8,10)\,(11,13)\,(12,14)\,(15,16)$\\
+9&$(4,5)\,(6,7)\,(8,9)\,(10,12)\,(11,14)\,(13,15)$\\
+10&$(2,4)\,(5,6)\,(7,8)\,(9,10)\,(11,12)\,(13,14)\,(15,17)$\\
+11&$(2,3)\,(4,5)\,(6,7)\,(8,9)\,(10,11)\,(12,13)\,(14,15)\,(16,17)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:eighteen}]
+For each network in Table~\ref{tab:eighteen}, start at gate
+$0$ of the first layer and take either edge to gate $0$ of
+the second. The next gate of the first layer has index $-1$
+modulo nine. Thus both sets of labels decrease in this
+direction along the cycle.
+For a proposed next stride $d$, the gate labeled $i$ in the
+new layer must receive wires from $i$ and $i-d$. This test
+gives the indicated orders. With the bit of weight
+$2^{9(t-1)+i}$ recording $e_{ti}$, the least codes across
+labelings and duals are $19\,189\,227$ and $4\,130\,650$,
+respectively. In each case all eighteen fourth-layer cones
+have size sixteen.
+
+For the sorting check start from the set of integers
+$0,\ldots,2^{18}-1$. For each comparison $(i,j)$ replace each
+integer $x$ that has bits $1,0$ there by
+$x-2^{i-1}+2^{j-1}$. Retain one copy of each result. The
+numbers of words after successive layers are
+\begingroup\setlength{\arraycolsep}{3pt}
+\[
+\begin{array}{c|rrrrrr}
+ &1&2&3&4&5&6\\\hline
+1,2,4&19\,683&5\,778&2\,339&1\,004&385&156\\
+1,4,2&19\,683&5\,778&2\,150&825&372&180
+\end{array}
+\qquad
+\begin{array}{c|rrrrr}
+&7&8&9&10&11\\\hline
+1,2,4&101&57&36&27&19\\
+1,4,2&105&60&42&27&19
+\end{array}
+\]
+\endgroup
+An ascending network always has the nineteen sorted words
+among its outputs. Equality in the last column proves
+binary sorting. The zero-one principle completes the proof.
+\end{proof}
+
+The same calculation for Table~\ref{tab:ten} gives the
+successive counts
+\[
+\begin{aligned}
+     &243,\ 123,\ 65,\ 38,\ 25,\ 20,\ 15,\ 11,\\
+     &243,\ 108,\ 61,\ 38,\ 22,\ 14,\ 11 .
+\end{aligned}
+\]
+The final count of eleven proves both assertions of
+sortedness. The program also checks a six-wire example
+in five layers for the one-transition case.
+
+\subsection{Finding the examples}
+For the full cones we used the cyclic graph as a search
+parameter. The search varied the exit choices, the assignment
+of wires at the cut and the subsequent comparisons. An
+assignment at the cut is a temporary labeling. The rule of
+Lemma~\ref{lem:transfer} removes it. To evaluate a proposed
+network, we used binary tests drawn both from the initial
+pairs and from failures of the current candidate. We varied
+which adjacent pairs were compared in the final layer.
+A wrong bit outside the pair straddling the sorted boundary
+must be fixed before that last step. Counting these errors
+helped choose the preceding matching. The heuristic is
+only a means of obtaining witnesses. After removing
+comparisons that never exchange on any binary input we
+checked the displayed networks in full.
+
+\subsection{The two endpoint projections}
+There is an additional check on each eighteen-wire example.
+Mark any first comparison and label its two wires $1,18$,
+following these labels as in Lemma~\ref{lem:transfer}. Any
+later comparison of these same two wires can be erased.
+Wire $1$ can only decrease and wire $18$ can only increase.
+Delete a fixed minimum on input $1$, and in a separate copy
+delete a fixed maximum on input $18$.
+
+The two resulting sorters have the same comparisons entirely
+within wires $2$ through $17$ in each layer. Values on those
+wires may differ. The two outside wires are idle in layer one. Any
+later simultaneous contacts use different partners.
+Conversely, two such sorters on $[2,18]$ and $[1,17]$,
+sharing a perfect first matching on $[2,17]$, can be
+combined by taking the union of their matchings and adding
+$(1,18)$ in layer one. On every binary input the first
+layer leaves a zero on wire $1$ or a one on wire $18$.
+That endpoint is neutral from then on, and the corresponding
+projected sorter sorts all remaining positions. This is
+the compatible projection criterion of \cite{prior}.
+The replay checks both projections for all nine marks of
+each witness. It assumes no classification of seventeen-wire
+sorters.
+
+\section{Verification and limits}\label{sec:replay}
+
+The independent checker, the generator, the proof trees
+and all five example networks are in the
+\href{https://github.com/nazeeh111/open-mathematics/tree/9ae0b8e731a0fca86777d359f593a71b93cc40aa/problems/42-ten-layers/cones}{companion directory at revision \texttt{9ae0b8e7}}.
+The \href{https://github.com/nazeeh111/open-mathematics/blob/9ae0b8e731a0fca86777d359f593a71b93cc40aa/problems/42-ten-layers/cones-replay.zip}{archive \texttt{cones-replay.zip}} in its parent directory
+contains the checks with both reference examples.
+From the parent directory, or the root of the extracted
+archive, run
+\[
+                  \texttt{python3 -B cones/replay.py}
+\]
+using Python 3.10 or newer. The standard library suffices.
+For an independent run omit the optional checkpoint file.
+
+The program \texttt{check.py} separately simulates each
+binary input and compares the output list with the sorted input.
+A second simulation packs a column over all inputs into one
+integer and uses bitwise AND and OR for every gate. It checks
+the individual endpoint projections and verifies that every
+comparison in the five example networks exchanges on some
+input. The two reference sorters have $74$ comparisons on
+seventeen wires and $78$ on eighteen.
+
+As checks of the general arguments, the replay tries all
+$12$ Hamilton cycles on five labeled vertices and all
+$20\,160$ on nine, identifying opposite traversals.
+Exactly one and two cycles, respectively, admit matchings
+on every required window. The function \texttt{decode} in \texttt{moments.py} takes only
+the signs in \eqref{eq:score} and the dimensions. We compare
+its result with the actual diagram. It recovers the
+connections in all $1\,024$ ten-wire port assignments,
+the six-wire example and the two eighteen-wire examples.
+
+The finite lower bound in this archive is for the ten-wire
+restriction. Its verification uses integer and Boolean
+operations and depends on the checker, interpreter and
+machine. It is not formalized in a proof assistant.
+We use the published lower bounds at widths nine and
+seventeen without rerunning those computations.
+Even if both shapes in Figure~\ref{fig:orders} were excluded
+at depth ten, prefixes with smaller cones would still have
+to be considered. The constructions and the classification
+leave the unrestricted value $D(18)$ undecided.
+
+\section*{Acknowledgments}
+The reference networks are from Bert Dobbelaere's tables.
+The depth bounds used for comparison are due to the authors
+credited above. The author used AI assistance for the proofs,
+construction search, programming, independent checks and
+preparation of the manuscript. A search for examples with
+sixteen ancestors at every fourth-layer wire suggested the
+cyclic description.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{prior}
+N.~Abdul-Hadi, \emph{Two-layer filters and endpoint projections
+in the search for shallow sorting networks}, manuscript, 2026.
+\href{https://github.com/nazeeh111/open-mathematics/blob/594b1a59ce0786104783ead273ac2afe0d12aee0/problems/42-ten-layers/paper.pdf}{Text and references}.
+
+\bibitem{bb}
+S.~W. Al-Haj Baddar and K.~E. Batcher,
+\emph{An 11-step sorting network for 18 elements},
+Parallel Process. Lett. \textbf{19} (2009), 97--103.
+\href{https://doi.org/10.1142/S0129626409000092}{doi:10.1142/S0129626409000092}.
+
+\bibitem{br}
+W.~G. Bridges and H.~J. Ryser, \emph{Combinatorial designs
+and related systems}, J. Algebra \textbf{13} (1969), 432--446.
+
+\bibitem{bcz}
+D.~Bundala, M.~Codish, L.~Cruz-Filipe, P.~Schneider-Kamp and
+J.~Z\'avodn\'y, \emph{Optimal-depth sorting networks},
+\href{https://doi.org/10.1016/j.jcss.2016.09.004}{J. Comput.
+System Sci. \textbf{84} (2017), 185--204}.
+\href{https://arxiv.org/abs/1412.5302}{arXiv:1412.5302}.
+
+\bibitem{near}
+D.~de Caen, D.~A. Gregory, I.~G. Hughes and D.~L. Kreher,
+\emph{Near-factors of finite groups},
+\href{https://combinatorialpress.com/article/ars/Volume\%20029/volume-29-paper-7\%20A.pdf}{Ars Combin. \textbf{29} (1990), 53--63}.
+
+\bibitem{table}
+B.~Dobbelaere, \emph{Smallest and fastest sorting networks for
+a given number of inputs}.
+\href{https://bertdobbelaere.github.io/sorting_networks.html\#N18L77D12}{\texttt{N18L77D12}}
+and \href{https://bertdobbelaere.github.io/sorting_networks.html\#N18L78D11}{\texttt{N18L78D11}},
+accessed 1 January 2027.
+
+\bibitem{em}
+T.~Ehlers and M.~M\"uller, \emph{New bounds on optimal sorting
+networks}, Evolving Computability, Lecture Notes in Comput.
+Sci. \textbf{9136}, Springer, 2015,
+\href{https://doi.org/10.1007/978-3-319-20028-6_17}{167--176}.
+\href{https://arxiv.org/abs/1501.06946}{arXiv:1501.06946}.
+
+\bibitem{gmr}
+M.~C. Golumbic, A.~Mintz and U.~Rotics,
+\emph{An improvement on the complexity of factoring read-once
+Boolean functions},
+\href{https://doi.org/10.1016/j.dam.2008.02.011}{Discrete Appl.
+Math. \textbf{156} (2008), 1633--1636}.
+
+\bibitem{lv}
+C.~W.~H. Lam and J.~H. van Lint,
+\emph{Directed graphs with unique paths of fixed length},
+\href{https://doi.org/10.1016/0095-8956(78)90052-7}{J. Combin.
+Theory Ser.~B \textbf{24} (1978), 331--337}.
+
+\bibitem{mpr}
+D.~Mayhew, I.~Pivotto and G.~Royle,
+\emph{Structure of cubic Lehman matrices},
+\href{https://doi.org/10.37236/7947}{Electron. J. Combin.
+\textbf{26} (2019), no.~3, Paper 3.54}.
+
+\bibitem{record}
+D.~Munro, \emph{Fastest sorting network $D(18)$}, Leaps in Bounds.
+\href{https://leapsinbounds.org/constants/sorting-network-depth-18/}{Record},
+accessed 1 January 2027.
+
+\bibitem{parnine}
+I.~Parberry, \emph{A computer assisted optimal depth lower bound
+for nine-input sorting networks},
+\href{https://ianparberry.com/research/sortingnetworks/}{Math.
+Systems Theory \textbf{24} (1991), 101--116}.
+
+\bibitem{wl}
+Y.~Wu and Q.~Li, \emph{An approach to solving $A^k=J-I$},
+\href{https://doi.org/10.1016/S0024-3795(02)00669-9}{Linear
+Algebra Appl. \textbf{373} (2003), 121--142}.
+
+\bibitem{wlh}
+Y.~Wu, Q.~Li and X.~Huang,
+\emph{On the matrix equation $A^k=J-I$},
+\href{https://doi.org/10.1016/S0024-3795(99)00021-X}{Linear
+Algebra Appl. \textbf{295} (1999), 249--260}.
+\end{thebibliography}
+\end{document}

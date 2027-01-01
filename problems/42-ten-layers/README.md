@@ -34,6 +34,8 @@ The classification of the first two layers leaves [411 representatives](prefixes
 
 [Gaps in the binary images of sorting networks](gaps/paper.pdf) · [LaTeX source](gaps/paper.tex) · [Source bundle](gaps/gaps-arxiv.zip) · [Illustrated guide](gaps/) · [Offline checks](gaps-replay.zip)
 
+[Full input cones in comparator networks](cones/paper.pdf) · [LaTeX source](cones/paper.tex) · [Source bundle](cones/cones-arxiv.zip) · [Illustrated guide](cones/) · [Offline checks](cones-replay.zip)
+
 ## Reproduce the bounds
 
 From this directory run the following commands with Python 3.10 or later.
@@ -128,6 +130,20 @@ An optional [second checker](selection/#independent-graph-check) builds a graph 
 
 ~~~sh
 python3 -B selection/graph.py --resume .graph-work
+~~~
+
+## How many inputs can reach one wire?
+
+![The two possibilities when all fourth-layer wires have sixteen input ancestors](cones/cover.svg)
+
+A comparison gives both its outputs the union of the two incoming sets of ancestors. If every wire on eighteen inputs reaches the largest possible count of sixteen after layer four, there are just two ways of connecting the gates, up to labels and exit choices. In the figure, each dot is one comparison. Each dot sends one output straight and the other forward by the indicated step modulo nine. Both patterns admit eleven-layer sorters. Neither has been proved to need eleven.
+
+The [paper](cones/paper.pdf) classifies these patterns for a family of widths, counts the binary maps and shows how to recover the wiring from signs of pair correlations. At width ten the analogous restriction raises the minimum depth from seven to eight. A [seven-layer sorter](cones/eight10.txt) has eight full cones after layer three, the largest possible number at that depth. The [archive](cones-replay.zip) includes all 68 ten-wire proof trees and a separate checker.
+
+~~~sh
+python3 -B cones/replay.py
+python3 -B check.py 18 11 cones/order124.txt
+python3 -B check.py 18 11 cones/order142.txt
 ~~~
 
 ## How far apart can two consecutive outputs be?
