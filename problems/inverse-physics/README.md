@@ -16,7 +16,15 @@ Save the HTML file and open it offline. Choose **Fifth receiver** and set the er
 
 **Changing the kind of observation matters.** Give the experimenter exact mass, center of mass, any finite number of harmonic moments and fixed exterior potential readings as well. The ambiguity persists. One more scalar, the second moment of mass about the known center, certifies the ball. The [joint result](paper/map-inertia.tex) gives the sharp leading error for this comparison when that last measurement is noisy.
 
-**With all angles**, the [scattering paper](paper/schiffer.pdf) gives a proof for every ellipse in the plane and every ellipsoid in space. The rival may be any bounded C² sound-soft obstacle with connected exterior. The [exterior map paper](paper/exterior-maps.pdf) also proves uniqueness between members of a dense class of planar walls of unbounded complexity. Both results use one fixed frequency, direction and phase reference. **Arbitrary connected C² obstacles remain an open case here.**
+**With all angles**, the [scattering paper](paper/schiffer.pdf) gives a proof for every ellipse in the plane and every ellipsoid in space. The rival may be any bounded C² sound-soft obstacle with connected exterior. The [exterior map paper](paper/exterior-maps.pdf) also proves uniqueness when both planar walls have regular rational exterior maps, with no bound on the degrees or positions of the interior poles. A [separate argument](paper/period.tex) compares a finite Laurent map with any algebraic wall. Both results use one fixed frequency, direction and phase reference. **Arbitrary connected C² obstacles remain an open case here.**
+
+## Can feedback beat every fixed experiment?
+
+**One disk or two.** In a conducting tank, a single disk can change its size, position and conductivity to imitate a pair. You choose a pattern of current and get one number back. In a [proved example](paper/one-or-two.pdf), **28 adaptive readings suffice and every fixed list needs at least 48**.
+
+Open **One disk or two** in the [lab](https://github.com/nazeeh111/open-mathematics/raw/refs/heads/main/problems/inverse-physics/demo/index.html). Jump to shot 24 on sample A and take two readings. Watch the current reverse its phase. Choose **Compare** to test the same sample against a fixed grid. The lab recomputes the next current from the measured powers at each step.
+
+The theorem assumes full boundary access, a centered equal pair of known radius and conductivity, and fresh bounded errors. In the example the radius is one ten-millionth of the tank radius and the absolute precision is extreme. The [simulation](benchmarks/feedback.json) uses nonlinear transmission solutions. The [proof](paper/feedback-cost.tex) lets an adversary choose any permitted reading. As the noise approaches the resolution limit in the stated scaling, the optimal fixed budget divided by the adaptive one tends to **3√2**.
 
 ## See a reconstruction
 
@@ -46,7 +54,8 @@ These are research manuscripts with reproducible computations and bounded indepe
 |---|---|
 | [One wave and a hidden shape](paper/schiffer.pdf) · [TeX](paper/schiffer-source.zip) | Recognize ellipses and ellipsoids, recover their centers and differences of squared semiaxes, and see the limits of a general reconstruction rule. |
 | [Four matching readings](paper/four-receivers.pdf) · [TeX and proof checks](paper/four-receivers-source.zip) | Place the fifth receiver, see why finite samples can never certify a ball, and identify the mass moment that changes the answer. |
-| [Reading an exterior map](paper/exterior-maps.pdf) · [TeX](paper/exterior-maps-source.zip) | Recover a planar shape from a dense class using one complete pattern. Compare receiver counts with and without feedback for bounded degree. |
+| [Reading an exterior map](paper/exterior-maps.pdf) · [TeX](paper/exterior-maps-source.zip) | Distinguish rational exterior maps, compare a Laurent map with an algebraic rival, and quantify the loss of resolution for narrow features. |
+| [One disk or two?](paper/one-or-two.pdf) · [TeX and proof checks](paper/one-or-two-source.zip) | Find the hardest spacing, compute the price of feedback, and use the [controller](inverse_physics/feedback.py) to resolve a split. |
 | [One-sided recognition](paper/one-sided.pdf) · [TeX](paper/one-sided-source.zip) | Use a size bound on just one candidate. See why a very long connected object can still pass a test based on a positive potential. |
 | [One more measurement](paper/second-look.pdf) · [TeX](paper/second-look-source.zip) | Discover when feedback changes what can be measured. Try the heat-flow experiment, then see how choosing the receiver phase changes the noise threshold in scattering. |
 | [One noisy wave](paper/one-tone.pdf) · [TeX](paper/one-tone-source.zip) | Follow paths from infinity, learn why a guard band matters and see how one extra low-frequency amplitude can control all compatible shapes in a compact family. |

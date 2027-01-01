@@ -203,7 +203,7 @@ def finish(enabled, slots, read, horizon, data, weights, budget, events=None, *,
 
 
 def strategy(rows, slots, sign, horizon, data, priority=None, *,
-             threshold=None, events=None, weights=None, budget=None, priced=False):
+             threshold=None, events=None, weights=None, budget=None, priced=False, finisher=None):
     """Build a deterministic program, including the optional priority test.
 
     Maintain the original row identities even when two low parts become
@@ -310,8 +310,11 @@ def strategy(rows, slots, sign, horizon, data, priority=None, *,
         for row in sorted(costly, key=lambda p: ((p & ~cheap).bit_count(), p)):
             if not row & zero and scan(row):
                 return sign
-        success = finish(enabled, slots, read, horizon, data, weights, budget, events,
-                         priced=priced)
+        if finisher is None:
+            success = finish(enabled, slots, read, horizon, data, weights, budget, events,
+                             priced=priced)
+        else:
+            success = finisher(enabled, slots, read, horizon, data)
         return sign if success else flip
 
     def program(probe):
@@ -323,7 +326,7 @@ def strategy(rows, slots, sign, horizon, data, priority=None, *,
     return program
 
 
-def offered(pair, raw, parts, slots, sign, horizon, data, weights, budget):
+def offered(pair, raw, parts, slots, sign, horizon, data, weights, budget, *, finisher=None):
     """Try all subcube-enabling tests. No unknown rank is used."""
     options = [None]
     for i, plan in slots.items():
@@ -341,11 +344,13 @@ def offered(pair, raw, parts, slots, sign, horizon, data, weights, budget):
     different = len(weights) > horizon and (
         any(slots[i].fee > 16 for i in weights) or
         any((row & high).bit_count() > 16 for row in pair[sign]))
-    for priced in ((False, True) if different else (False,)):
+    for priced in ((False, True) if different and finisher is None else (False,)):
         for option in options:
             task = strategy(pair[sign], slots, sign, horizon, data, option,
-                            weights=weights, budget=budget, priced=priced)
+                            weights=weights, budget=budget, priced=priced, finisher=finisher)
             method = 'priority' if option else 'pairs'
+            if finisher is not None:
+                method = 'staged_' + method
             if priced:
                 method = 'priced_' + method
             yield guards.explicit(task, horizon, data), method, sign
@@ -368,7 +373,7 @@ def one_gate(pair, raw, parts, plans, horizon, data, weights, budget, trace=None
     return plan
 
 
-def compile_nodes(pair, hierarchy, horizon, data, bound, budget, trace=None):
+def compile_nodes(pair, hierarchy, horizon, data, bound, budget, trace=None, gate=one_gate):
     programs = {}
     for area, (blocks, _) in hierarchy.items():
         raw = sn.inside(pair, area)
@@ -382,12 +387,12 @@ def compile_nodes(pair, hierarchy, horizon, data, bound, budget, trace=None):
         slots = {i: programs[c] for i, c in parts.items()}
         outer = sn.quotient(raw, blocks)
         weights = {i: max(1, bound[v]-1) for i, v in parts.items() if not slots[i].chain}
-        programs[area] = one_gate(outer, raw, parts, slots, horizon, data, weights, budget, trace)
+        programs[area] = gate(outer, raw, parts, slots, horizon, data, weights, budget, trace)
     final = sn.union(pair[1])
     return programs[final]
 
 
-def compile_lists(pair, size, epsilon, stats=None, *, trace=None):
+def compile_lists(pair, size, epsilon, stats=None, *, trace=None, gate=one_gate):
     """Try increasing horizons. Count every interrupted occurrence."""
     eps = Fraction(epsilon)
     demand(size >= 1 and 0 < eps < 1, 'bad size or tolerance')
@@ -403,7 +408,7 @@ def compile_lists(pair, size, epsilon, stats=None, *, trace=None):
     horizon = 1
     while True:
         data['rounds'] += 1
-        program = compile_nodes(pair, nodes, horizon, data, bound, budget, trace)
+        program = compile_nodes(pair, nodes, horizon, data, bound, budget, trace, gate)
         chosen = guards.cutoff(program, n, horizon, eps)
         if chosen is not None:
             break

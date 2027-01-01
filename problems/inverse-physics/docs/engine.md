@@ -40,6 +40,28 @@ print(lab.predict("mid4"))
 
 Here mid4 measures through the center of slot 4, where the known profile has half its extra capacity on each side. The predicted boxes include measurement error and a rigorous allowance for departures from linear response. With unknown profiles, use the gap menu by leaving median_known false. The counts for this menu attain the lower bounds against all continuously placed sensors in the stated small-step regimes. Outside those regimes the program still uses safe intervals but the counts only optimize the finite box model.
 
+## Choose a current to distinguish one disk from two
+
+[SplitExperiment](../inverse_physics/feedback.py) operates on a continuum of possible disks. It needs the radius and polarization of each member of the hypothesized pair and the fractional margin η below the limiting noise diameter. The [model and proof](../paper/one-or-two.pdf) define the units and the permitted parameter regime. Both strategies receive exactly one scalar after each drive. Here is a complete replay using raw power losses.
+
+~~~python
+import json
+from pathlib import Path
+from inverse_physics.feedback import SplitExperiment
+
+trace = json.loads(Path("benchmarks/feedback.json").read_text())["traces"]["pair-feedback"]
+test = SplitExperiment(1e-7, 0.5, 0.001, adaptive=True)
+for step in trace["steps"]:
+    current = test.next_drive()
+    assert current.label == step["drive"]
+    test.observe(step["raw_reply"])
+assert test.verdict == "pair" and len(test.history) == 26
+~~~
+
+Each current has three pairs of cosine and sine coefficients in the real orthonormal basis. Divide the trigonometric sum by √π. Phases are radians in doubled-angle coordinates. Return the loss relative to the unit background in the original power units. The controller normalizes it after the nine opening shots. Query `next_drive()` again only for a new reading. It returns `None` after the decision. The controller assumes a member of one of the two specified classes. An answer for an out-of-class sample has no guarantee.
+
+The [precision checks](../tests/test_feedback.py) reject some radii in the mathematical regime. For instance at radius 10⁻¹⁸ a double can round away the entire useful deviation from the raw baseline. Both setup and direct opening tests screen the spacing of representable powers against the signal scale. These guards cannot certify every floating-point decision. A rigorous instrumental application would have to budget calibration and arithmetic errors too.
+
 ## Resettable experiments
 
 ~~~python
