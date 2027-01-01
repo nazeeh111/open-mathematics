@@ -75,3 +75,57 @@ jobs:
             exit 1
           fi
           grep 'error: type mismatch' "$RUNNER_TEMP/rejected.log"
+      - name: Check the geometric predicate in the public formal abstract
+        run: |
+          set -euo pipefail
+          python3 -B two-row/audit.py "$RUNNER_TEMP/replay.log"
+          repo="$RUNNER_TEMP/joint"
+          rev=a8e094c1c2a65634d0bfc2f6332c916cdc3f1342
+          git init -q "$repo"
+          git -C "$repo" remote add origin https://github.com/edemaine/lean-mapfolding.git
+          git -C "$repo" fetch -q --no-tags --depth=1 origin "$rev"
+          git -C "$repo" checkout -q --detach "$rev"
+          test "$(git -C "$repo" rev-parse HEAD)" = "$rev"
+          export LEAN_PATH="$RUNNER_TEMP/both/additions:$RUNNER_TEMP/both/base"
+          python3 -B two-row/joint/compare_joint.py "$repo" "$RUNNER_TEMP/comparison" --replay 2>&1 | tee "$RUNNER_TEMP/comparison.log"
+          tail -n 5 "$RUNNER_TEMP/comparison.log" >> "$GITHUB_STEP_SUMMARY"
+      - name: Rebuild the public joint classification and the Horn algorithm
+        run: |
+          set -euo pipefail
+          repo="$RUNNER_TEMP/joint"
+          unset LEAN_PATH ELAN_TOOLCHAIN
+          curl --fail --location --retry 4 --output "$RUNNER_TEMP/lean437.tar.zst" \
+            https://github.com/leanprover/lean4/releases/download/v4.37.0-rc2/lean-4.37.0-rc2-linux.tar.zst
+          test "$(stat --format=%s "$RUNNER_TEMP/lean437.tar.zst")" = 661206118
+          echo "21f6c1950765a2fcfd34d9925904fe0032f85ca0601df147037b38b3fe0a1ce6  $RUNNER_TEMP/lean437.tar.zst" | sha256sum -c -
+          tar --zstd -xf "$RUNNER_TEMP/lean437.tar.zst" -C "$RUNNER_TEMP"
+          export PATH="$RUNNER_TEMP/lean-4.37.0-rc2-linux/bin:$PATH" LEAN_NUM_THREADS=1
+          echo "$RUNNER_TEMP/lean-4.37.0-rc2-linux/bin" >> "$GITHUB_PATH"
+          test "$(cat "$repo/lean-toolchain")" = leanprover/lean4:v4.37.0-rc2
+          lean --version
+          python3 -B two-row/joint/public_dependencies.py "$repo" --prepare > "$RUNNER_TEMP/mathroots.txt"
+          cd "$repo"
+          mapfile -t roots < "$RUNNER_TEMP/mathroots.txt"
+          test "${#roots[@]}" -eq 245
+          df -h "$RUNNER_TEMP"
+          lake exe cache get "${roots[@]}"
+          df -h "$RUNNER_TEMP"
+          python3 -B checks/build.py +MapFolding.Abstract:olean +MapFolding.FastCorrectness:olean +MapFolding.FastCost:olean +MapFolding.NenwsGluing:olean +MapFolding.HornCorrectness:olean +MapFolding.Horn:olean
+          python3 -B checks/classification.py
+          git diff --exit-code
+      - name: Compare all two-row answers through five columns and replay the joint theorems
+        run: |
+          set -euo pipefail
+          root="$PWD"
+          unset LEAN_PATH ELAN_TOOLCHAIN
+          export LEAN_NUM_THREADS=1
+          cd "$RUNNER_TEMP/joint"
+          lean --version
+          lake env lean -j1 -M2048 --run checks/WorkedExample.lean
+          lake env lean -j1 -M2048 --run checks/Small.lean > "$RUNNER_TEMP/small.txt"
+          python3 -B checks/check_small.py < "$RUNNER_TEMP/small.txt"
+          python3 -B "$root/two-row/joint/compare_solver.py" < "$RUNNER_TEMP/small.txt"
+          lake env lean -j1 -M2048 --run checks/Replay.lean MapFolding.Abstract MapFolding.FastCorrectness MapFolding.FastCost MapFolding.HornCorrectness MapFolding.NenwsGluing
+          git diff --exit-code
+          cd "$root"
+          sha256sum -c --quiet "$RUNNER_TEMP/sources.sha256"

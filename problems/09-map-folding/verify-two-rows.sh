@@ -86,7 +86,8 @@ PaperCriterion OrientedSlice CapCell CapFill EndCell BalanceTape ChartRows Cycli
 MeasuredScans MeasuredRows MeasuredDecision ExactVisits
 ConsecutiveRanks TwoRows FlatChart ArticleExamples
 RAMCode RAMRange RAMWidth RAMInput RAMSlice RAMRules RAMPasses RAMProgram
-RAMBounded RAMCorrect RAMSteps RAMSchedule RAMCubic RAMSafety RAMExact MapClassification'
+RAMBounded RAMCorrect RAMSteps RAMSchedule RAMCubic RAMSafety RAMExact MapClassification
+LabelPositions LabelOrder GroupedInput'
 mkdir "$out/additions"
 for name in $modules KernelReplay; do
     cp "lean/$name.lean" "$out/additions/"
@@ -112,4 +113,6 @@ python3 "$root/two-row/checks/compare_lean.py" --width 6
 # invalid lengths, local rejection, one column, two columns and both
 # verdicts on locally valid maps of width five.
 python3 "$root/two-row/checks/compare_ram.py"
+# Check the explicit label permutation and the complement in each direction.
+python3 "$root/two-row/checks/compare_formats.py"
 lean -j 1 -s 131072 --run KernelReplay.lean "$@" $modules
